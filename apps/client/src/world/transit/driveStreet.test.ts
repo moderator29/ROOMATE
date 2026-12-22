@@ -186,3 +186,18 @@ describe('fifty metres down the Row', () => {
     }
   });
 });
+
+describe('leaving the kerb outside home', () => {
+  it('has nothing parked on its nose: straight ahead is a clear start', () => {
+    const lent = row([]).at(-1);
+    if (lent === undefined) throw new Error('no courtesy car');
+    const { x, z, facing } = lent.drawn;
+    const parked = parkedVehiclesOf(MARKET_ROW_LAYOUT);
+    const ahead = (car: { x: number; z: number }): boolean => {
+      const along = (car.x - x) * Math.sin(facing) + (car.z - z) * Math.cos(facing);
+      const aside = Math.abs((car.x - x) * Math.cos(facing) - (car.z - z) * Math.sin(facing));
+      return along > 0 && along < 10 && aside < 1.5;
+    };
+    expect(parkedClearOf(parked, [lent.drawn]).filter(ahead)).toHaveLength(0);
+  });
+});

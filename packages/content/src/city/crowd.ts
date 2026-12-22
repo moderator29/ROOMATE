@@ -1601,6 +1601,13 @@ export const HOP_ASIDE = {
   /** Stood aside at least this long, and at most this long if the car just sits there. */
   seconds: 3,
   mostSeconds: 12,
+  /**
+   * The horn is worth this long: whoever comes to the road in front of him
+   * in that time, this far ahead of the bumper, lets him by as well. Asked
+   * only on the beep, a stream of walkers held him at the crossing for good.
+   */
+  turnSeconds: 4,
+  turnAheadM: 9,
   /** Gone past means its body is this far from being level with them, metres. */
   pastM: 1,
   lines: [

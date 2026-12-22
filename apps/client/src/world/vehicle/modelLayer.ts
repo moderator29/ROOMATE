@@ -77,6 +77,8 @@ function finished(name: string, from: Material): Material {
       clearcoatRoughness: VEHICLE_FINISH.clearcoatRoughness,
     });
   }
+  /* Said to be covered already, so the weather lays no snow on the seats (`winter/snowCover.ts`). */
+  if (name === 'cabin') from.userData['roomateSnow'] = true;
   if (!(from instanceof MeshStandardMaterial)) return from;
   if (name === 'glass') {
     from.color.set(VEHICLE_FINISH.glassColour);

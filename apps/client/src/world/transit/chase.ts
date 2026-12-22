@@ -114,3 +114,138 @@ export function chaseShot(
     fov: lens.fov,
   };
 }
+
+/** A drag round the car, in degrees, and whether the finger is still on it. */
+export interface LookRound {
+  readonly yaw: number;
+  readonly tilt: number;
+  readonly held: boolean;
+}
+
+/** Everything the view keeps between frames. */
+export interface ChaseState {
+  /** 0 on foot, 1 in the chase view. */
+  readonly share: number;
+  /** The way it looks, degrees, before the player's own drag. */
+  readonly way: number;
+  readonly pace: number;
+  /** The window's shape as the lens has it: a turned phone is eased, not cut. */
+  readonly aspect: number;
+  /** How much of the arm is clear of walls. */
+  readonly clear: number;
+  readonly back: LookBack;
+  /** His drag as it is drawn, easing home once he has let go and is moving. */
+  readonly round: { readonly yaw: number; readonly tilt: number };
+}
+
+export const ON_FOOT: ChaseState = {
+  share: 0,
+  way: 0,
+  pace: 0,
+  aspect: 0,
+  clear: 1,
+  back: LOOK_AHEAD,
+  round: { yaw: 0, tilt: 0 },
+};
+
+export interface ChaseInput {
+  /** At the wheel, and nobody else holds the camera. */
+  readonly riding: boolean;
+  readonly car: ChasedCar;
+  readonly speedMps: number;
+  /** How near flat out, 0 to 1. */
+  readonly pace: number;
+  readonly aspect: number;
+  readonly drag: LookRound;
+  /** The way the lens on foot looks this frame, degrees: where the view starts from. */
+  readonly footWay: number;
+  /** The share of a level arm that has no building in it, from the car, looking along `bearing`. */
+  readonly openArm: (bearing: number, backM: number, upM: number) => number;
+  readonly reducedMotion: boolean;
+}
+
+export interface ChaseFrame {
+  readonly state: ChaseState;
+  /** The view from the car, or null when it has no part in this frame. */
+  readonly shot: ChaseShot | null;
+  /** How much of it to use, 0 to 1, already eased at both ends. */
+  readonly weight: number;
+  /** The way it looks, degrees: what the stick is read against. */
+  readonly way: number;
+}
+
+const easeOver = (seconds: number, ms: number): number => 1 - Math.exp((-seconds * 1000) / ms);
+const shortWay = (from: number, to: number): number =>
+  ((((to - from + 180) % 360) + 360) % 360) - 180;
+
+/**
+ * One frame of the view at the wheel. With `seconds` at 0 (the loading door
+ * is shut, the game is paused) nothing moves. With reduced motion it is a
+ * cut and not a glide, and speed changes neither the arm nor the lens.
+ */
+export function stepChase(last: ChaseState, input: ChaseInput, seconds: number): ChaseFrame {
+  const calm = input.reducedMotion;
+  const by = (ms: number): number => (calm ? (seconds > 0 ? 1 : 0) : easeOver(seconds, ms));
+  let share = last.share + ((input.riding ? 1 : 0) - last.share) * by(C.easeMs);
+  if (!input.riding && share < 0.002) share = 0;
+  if (share === 0) return { state: ON_FOOT, shot: null, weight: 0, way: input.footWay };
+
+  const fresh = last.share === 0;
+  const back = input.riding ? stepLookBack(last.back, input.speedMps, seconds) : last.back;
+  const nose = input.car.facing / DEG + (back.back ? 180 : 0);
+  const from = fresh ? input.footWay : last.way;
+  const way = from + shortWay(from, nose) * by(C.turnMs);
+
+  /* His own look round: his while he holds it, and while he stands. Moving, it goes home. */
+  const moving = Math.abs(input.speedMps) > C.backMps;
+  const home = input.drag.held || !moving ? 0 : easeOver(seconds, C.lookHomeMs / 3);
+  const start = input.drag.held || fresh ? input.drag : last.round;
+  const round = { yaw: start.yaw * (1 - home), tilt: start.tilt * (1 - home) };
+
+  const pace = last.pace + ((calm ? 0 : input.pace) - last.pace) * by(C.paceEaseMs);
+  const aspect = fresh ? input.aspect : last.aspect + (input.aspect - last.aspect) * by(C.aspectMs);
+  const lens = chaseLens(aspect, pace, input.car.length);
+  const bearing = (way + round.yaw) * DEG;
+  const open = input.openArm(bearing, lens.backM, lens.upM);
+  const clear = last.clear + (open - last.clear) * by(open < last.clear ? C.wallInMs : C.wallOutMs);
+  const shot = chaseShot(
+    input.car,
+    { ...lens, pitchDeg: lens.pitchDeg + round.tilt },
+    bearing,
+    Math.min(clear, open),
+  );
+  return {
+    state: { share, way, pace, aspect, clear, back, round },
+    shot,
+    weight: smooth(share),
+    way: way + round.yaw,
+  };
+}
+
+/**
+ * The view from the car laid over the view on foot, `weight` of the way:
+ * position, aim and lens in one go. On its way in or out it may pass over
+ * the car and never through it.
+ */
+export function blendShots(
+  foot: ChaseShot,
+  car: ChaseShot,
+  weight: number,
+  body: ChasedCar,
+): ChaseShot {
+  const mix = (a: number, b: number): number => a + (b - a) * weight;
+  const eye = {
+    x: mix(foot.eye.x, car.eye.x),
+    y: mix(foot.eye.y, car.eye.y),
+    z: mix(foot.eye.z, car.eye.z),
+  };
+  return {
+    eye: { ...eye, y: Math.max(eye.y, clearOfCar(eye.x, eye.z, body)) },
+    look: {
+      x: mix(foot.look.x, car.look.x),
+      y: mix(foot.look.y, car.look.y),
+      z: mix(foot.look.z, car.look.z),
+    },
+    fov: mix(foot.fov, car.fov),
+  };
+}

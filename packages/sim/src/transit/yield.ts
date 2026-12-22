@@ -116,15 +116,20 @@ export const NOT_WAITING: YieldWait = { blockedSeconds: 0, honked: false };
  * holding the vehicle (in its corridor, within its stopping gap). The horn
  * is `true` on the one step the wait passes `hornAfterSeconds`; clearing
  * the corridor resets the wait, so the next character gets a fresh one.
+ * `againSeconds` after a horn that did not clear it, it sounds again; left
+ * out, once is all there is.
  */
 export function stepYieldWait(
   wait: YieldWait,
   blocked: boolean,
   seconds: number,
+  againSeconds = Number.POSITIVE_INFINITY,
 ): { readonly wait: YieldWait; readonly horn: boolean } {
   if (!blocked) return { wait: NOT_WAITING, horn: false };
   const blockedSeconds = wait.blockedSeconds + Math.max(0, seconds);
-  const due = !wait.honked && blockedSeconds >= TRAFFIC.yieldCorridor.hornAfterSeconds;
+  const first = TRAFFIC.yieldCorridor.hornAfterSeconds;
+  const due = blockedSeconds >= (wait.honked ? first + againSeconds : first);
+  if (due && wait.honked) return { wait: { blockedSeconds: first, honked: true }, horn: true };
   return { wait: { blockedSeconds, honked: wait.honked || due }, horn: due };
 }
 

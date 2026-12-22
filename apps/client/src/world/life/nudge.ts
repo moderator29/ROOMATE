@@ -68,13 +68,14 @@ function placedBy(vehicle: CrowdVehicle, x: number, z: number): { along: number;
 }
 
 /** The hop out of the way of `car`, or null when they are not in it. */
-function hopFrom(car: CrowdVehicle, person: CrowdPerson): Aside | null {
+function hopFrom(car: CrowdVehicle, person: CrowdPerson, aheadM = 0): Aside | null {
   const c = TRAFFIC.yieldCorridor;
   const { along, across } = placedBy(car, person.x, person.z);
   const inTheWay = car.width / 2 + c.marginM + c.characterRadiusM;
   const reach = car.length / 2 + TRAFFIC.stopGapM + c.characterRadiusM + c.hornWithinM;
   /* Either end: a car backing up is held by whoever is behind it. */
-  if (Math.abs(across) > inTheWay || Math.abs(along) > reach) return null;
+  if (Math.abs(across) > inTheWay || Math.abs(along) > reach + (along > 0 ? aheadM : 0))
+    return null;
   const side = across < 0 ? -1 : 1;
   const move = side * (inTheWay + A.clearM) - across;
   const rx = Math.cos(car.facing);
@@ -113,6 +114,8 @@ export function createNudges(): Nudges {
   const drawn = new Map<string, Live>();
   const stoodAside = new Map<string, Aside>();
   let clock = 0;
+  /** Seconds left of his turn, since the horn. */
+  let turn = 0;
 
   /** Draw somebody hopping aside, waiting there, and going back to their day. */
   function drawAside(person: CrowdPerson, a: Aside, car: CrowdVehicle | null, dt: number): Live {
@@ -160,6 +163,7 @@ export function createNudges(): Nudges {
   return {
     step(people, vehicles, dt, driver = null) {
       clock += dt;
+      turn = driver === null ? 0 : driver.horn ? A.turnSeconds : Math.max(0, turn - dt);
       for (const [id, a] of stoodAside) {
         if (a.back === null || a.back < R.settleSeconds) continue;
         stoodAside.delete(id);
@@ -180,8 +184,8 @@ export function createNudges(): Nudges {
         const person = people[i];
         if (person === undefined || person.activity === 'sitting') continue;
         let aside = stoodAside.get(person.id) ?? null;
-        if (aside === null && driver?.horn === true) {
-          aside = hopFrom(driver.car, person);
+        if (aside === null && driver !== null && turn > 0) {
+          aside = hopFrom(driver.car, person, A.turnAheadM);
           if (aside !== null) {
             stoodAside.set(person.id, aside);
             startled.delete(person.id);

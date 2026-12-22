@@ -163,6 +163,8 @@ export const DRIVER_LIFE = {
   sill: [0.9, 1.2, 0.2] as const,
   /** The window goes down this long after the key. */
   windowMs: 900,
+  /** Still held up this long after his horn, he sounds it again. */
+  hornAgainSeconds: 5,
   /** Pushing on and going nowhere for this long, he is told what is in the way. */
   heldAfterSeconds: 0.6,
 } as const;

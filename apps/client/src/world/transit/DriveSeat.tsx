@@ -319,7 +319,7 @@ export function DriveSeat({
       /* Held up by somebody on foot for long enough, the car says so, once,
          and they hop out of its way (`life/nudge.ts`). */
       const held = past.held && Math.abs(asked.throttle) > 0;
-      const waited = stepYieldWait(wait.current, held, dt);
+      const waited = stepYieldWait(wait.current, held, dt, DRIVER_LIFE.hornAgainSeconds);
       wait.current = waited.wait;
       if (waited.horn) {
         playSound('hornCar');

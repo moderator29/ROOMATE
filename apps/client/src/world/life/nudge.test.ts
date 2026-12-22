@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { HOP_ASIDE, NUDGE_REACTION, TRAFFIC } from '@roomate/content';
-import type { CrowdPerson, CrowdVehicle } from '@roomate/sim';
+import { DRIVER_LIFE, HOP_ASIDE, NUDGE_REACTION, TRAFFIC, vehicleKind } from '@roomate/content';
+import {
+  NOT_WAITING,
+  parkedAt,
+  stepDrive,
+  stepPastPeople,
+  stepYieldWait,
+  type CrowdPerson,
+  type CrowdVehicle,
+} from '@roomate/sim';
 import { createNudges } from './nudge.ts';
 
 /** A car pointing +X, its bumper at x = 2. */
@@ -115,5 +123,53 @@ describe('getting out of the way of the car the player drives', () => {
     const people = [kerb];
     nudges.step(people, [CAR], 1 / 30, { car: CAR, horn: true });
     expect(people[0]).toBe(kerb);
+  });
+});
+
+describe('a car held up at a crossing that never empties', () => {
+  /** Walkers a second and a half apart, both ways, for as long as it takes. */
+  const crossingAt = (x: number, t: number): CrowdPerson[] => {
+    const people: CrowdPerson[] = [];
+    for (let k = Math.floor(t / 1.5) - 12; k <= t / 1.5; k += 1) {
+      const way = k % 2 === 0 ? 1 : -1;
+      const z = way * (-6 + 1.2 * (t - k * 1.5));
+      if (Math.abs(z) <= 6) people.push(person(`w${String(k)}`, x + (k % 3) * 0.6, z));
+    }
+    return people;
+  };
+
+  it('gets its turn, and nobody is touched', () => {
+    const kind = vehicleKind('hatchback');
+    const nudges = createNudges();
+    let state = parkedAt(-9, 0, Math.PI / 2);
+    let wait = NOT_WAITING;
+    let horn = false;
+    let passed = 0;
+    const dt = 1 / 30;
+    for (let t = 20; t < 80 && passed === 0; t += dt) {
+      const people = crossingAt(0, t);
+      const car = {
+        x: state.x,
+        z: state.z,
+        facing: state.facing,
+        length: kind.length,
+        width: kind.width,
+      };
+      nudges.step(people, [], dt, { car, horn });
+      const go = stepDrive(state, { throttle: 1, steer: 0, brake: false }, kind, dt);
+      const past = stepPastPeople(state, go, kind, people);
+      const waited = stepYieldWait(wait, past.held, dt, DRIVER_LIFE.hornAgainSeconds);
+      wait = waited.wait;
+      horn = waited.horn;
+      state = past.state;
+      for (const p of people) {
+        const inside =
+          Math.abs(p.x - state.x) < kind.length / 2 && Math.abs(p.z - state.z) < kind.width / 2;
+        expect(inside).toBe(false);
+      }
+      if (state.x > 6) passed = t - 20;
+    }
+    expect(passed).toBeGreaterThan(0);
+    expect(passed).toBeLessThan(25);
   });
 });

@@ -213,6 +213,9 @@ export function ownedKerbVehicles(
  * parked there, and two cars in one bay is the kind of thing the founder
  * circled in `docs/refs/founder/02-street-cars-wrong.png`. The dressing
  * gives way: it is scenery, and the player's car is not.
+ *
+ * The bay in front of his nose is left free as well. With a pickup standing
+ * there the first push on the stick went straight into its tail.
  */
 export function parkedClearOf(
   parked: readonly DrawnVehicle[],
@@ -220,7 +223,14 @@ export function parkedClearOf(
 ): readonly DrawnVehicle[] {
   if (mine.length === 0) return parked;
   return parked.filter((car) =>
-    mine.every((ours) => Math.hypot(ours.x - car.x, ours.z - car.z) > OWNED_KERB.takenM),
+    mine.every((ours) => {
+      const dx = car.x - ours.x;
+      const dz = car.z - ours.z;
+      if (Math.hypot(dx, dz) <= OWNED_KERB.takenM) return false;
+      const ahead = dx * Math.sin(ours.facing) + dz * Math.cos(ours.facing);
+      const aside = Math.abs(dx * Math.cos(ours.facing) - dz * Math.sin(ours.facing));
+      return ahead <= 0 || ahead > OWNED_KERB.aheadM || aside > OWNED_KERB.asideM;
+    }),
   );
 }
 

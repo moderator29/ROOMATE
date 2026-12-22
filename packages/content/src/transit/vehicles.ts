@@ -516,6 +516,9 @@ export const OWNED_KERB = {
   gapM: 5.6,
   /** A dressing car this close to an owned one is not drawn: the space is taken. */
   takenM: 3.2,
+  /** Nor one in front of its nose, this far ahead and this far to a side: he pulls straight out. */
+  aheadM: 11,
+  asideM: 1.8,
 } as const;
 
 /**
@@ -618,6 +621,13 @@ export const DRIVE_VIEW = {
     /** Never nearer the bodywork than this; with no room for it, over the roof by `roofM`. */
     offCarM: 0.7,
     roofM: 0.45,
+    /** Off a wall fast, and out again slowly. */
+    wallInMs: 90,
+    wallOutMs: 420,
+    /** Let go of, his own look round the car goes home in about this long, once it is moving. */
+    lookHomeMs: 1500,
+    /** A phone turned at the wheel: the lens goes over to the other hold in this. */
+    aspectMs: 260,
     /** With a wall behind, the arm is never shorter than this share. */
     shortest: 0.3,
   },

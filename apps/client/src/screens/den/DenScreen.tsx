@@ -17,7 +17,7 @@
 import { useState } from 'react';
 import { ScreenSheet } from '../../shell/ScreenSheet.tsx';
 import { Flame, ShieldCheck } from '../../ui/icons/index.ts';
-import { MILEPOSTS, formatNumber, t, type DenRow } from '@roomate/content';
+import { MILEPOSTS, PURSE, formatCoins, formatNumber, t, type DenRow } from '@roomate/content';
 import { levelBar, nextStop, road, streakAlive } from '@roomate/sim';
 import { Button, Meter, Panel, Sheet, cx } from '../../ui/index.ts';
 import { ProgressRing } from '../../hud/ProgressRing.tsx';
@@ -25,7 +25,9 @@ import { useGameStore } from '../../game/store.ts';
 import { useJar } from '../../state/jar.ts';
 import { useProfile } from '../../state/profile.ts';
 import { useRouter } from '../../state/router.ts';
-import { wipeSave } from '../../state/wipe.ts';
+import { playsOnServer } from '../../state/onePurse.ts';
+import { startOver } from '../../state/startOver.ts';
+import { useSession } from '../../auth/session.ts';
 import { useHudSlot } from '../../hud/hudSlots.ts';
 import { useToasts } from '../../state/toasts.ts';
 import { RaccoonPreview } from '../RaccoonPreview.tsx';
@@ -57,6 +59,9 @@ export function DenScreen(): React.JSX.Element {
   const pushToast = useToasts((s) => s.push);
   const [sheet, setSheet] = useState<DenSheet | null>(null);
   const nosy = useHudSlot('nosy') !== null;
+  /* Starting over keeps the server's purse, so the two builds say different things. */
+  const kept = playsOnServer();
+  const signedIn = useSession((s) => s.status) === 'signedIn';
 
   const bar = levelBar(profile.xp);
   const jar = useJar();
@@ -150,16 +155,29 @@ export function DenScreen(): React.JSX.Element {
             <DoRow
               key={row.id}
               row={row}
-              ask={{ title: t('den.wipe.title'), body: t('den.wipe.body') }}
+              ask={{
+                title: t('den.wipe.title'),
+                body: t(kept ? 'den.wipe.body.kept' : 'den.wipe.body'),
+              }}
               askAgain={{
-                title: t('den.wipe.again.title'),
-                body: t('den.wipe.again.body'),
-                go: t('den.wipe.again.go'),
+                title: t(signedIn ? 'den.wipe.again.title.account' : 'den.wipe.again.title'),
+                body: [
+                  kept
+                    ? t('den.wipe.again.body.kept')
+                    : t('den.wipe.again.body', { coins: formatCoins(PURSE.start) }),
+                  ...(signedIn ? [t('den.wipe.again.account')] : []),
+                ].join(' '),
+                go: t(kept ? 'den.wipe.again.go.kept' : 'den.wipe.again.go'),
               }}
               onDo={() => {
-                wipeSave();
-                pushToast(t('den.wipe.done'), 'warning');
-                go('create');
+                void startOver().then((how) => {
+                  if (how === 'offline') {
+                    pushToast(t('den.wipe.offline'), 'warning');
+                    return;
+                  }
+                  pushToast(t('den.wipe.done'), 'warning');
+                  go('create');
+                });
               }}
             />
           );

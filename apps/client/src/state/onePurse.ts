@@ -28,9 +28,11 @@ import {
   guestIdentity,
   guestKey,
   httpPurseTransport,
+  usePurseMirror,
   type PurseTransport,
   type ServerPurse,
 } from './serverPurse.ts';
+import { useProfile } from './profile.ts';
 import { useThings } from './things.ts';
 
 export type PurseKind = 'device' | 'server';
@@ -121,6 +123,17 @@ export function purseLink(): PurseLink {
 export function playsOnServer(): boolean {
   const value: unknown = import.meta.env['VITE_PURSE'];
   return value === 'server';
+}
+
+/**
+ * The balance to show beside something this build's purse pays for: the
+ * server's figure where the server pays, this device's own otherwise. Until
+ * the server has said, it is what this device last knew.
+ */
+export function useBalance(): number {
+  const held = useProfile((s) => s.coinsMinor);
+  const said = usePurseMirror((s) => s.view?.balanceMinor);
+  return playsOnServer() ? (said ?? held) : held;
 }
 
 /** The purse play spends. */

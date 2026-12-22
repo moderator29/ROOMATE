@@ -155,6 +155,11 @@ export function canTakeShift(shift: ShiftDef, standing: WorkStanding): WorkOffer
   return { ok: true };
 }
 
+/** What an unpaid run of practice teaches: a share of the same run worked for pay, rounded up. */
+export function practiceXp(xp: number): number {
+  return Math.ceil((xp * WORK.practiceXpPct) / 100);
+}
+
 /** Whether this odd job may be taken on. No paperwork, ever. */
 export function canTakeOddJob(job: OddJobDef, standing: WorkStanding): WorkOffer {
   if (standing.place !== job.placeId) return { ok: false, refusal: 'not-here' };

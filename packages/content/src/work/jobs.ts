@@ -61,6 +61,11 @@ export const WORK = {
   oddJobsPerDay: 4,
   /** How many proper shifts one day holds, across every site. */
   shiftsPerDay: 2,
+  /**
+   * Share of the experience a run teaches when it is practice and not paid.
+   * As many a day teach something as are paid; after that, nothing.
+   */
+  practiceXpPct: 50,
   /** Misses the Roster forgives before it lets you go. */
   missesAllowed: 2,
   /** Docked from a Roster day when its shift was missed. */

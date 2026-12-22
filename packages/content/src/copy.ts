@@ -1388,10 +1388,20 @@ export const SHELL_COPY = {
   'den.ask.keep': 'Leave it',
   'den.ask.go': 'Do it',
   'den.wipe.title': 'Start again?',
-  'den.wipe.body': 'This deletes this raccoon, their coins and everything they own.',
+  /* Two sets of words, because two different things happen. With the server's
+     purse the Coin and the shop things are the player's and stay; without it
+     this device is all there is. `state/startOver.ts` does what these say. */
+  'den.wipe.body': 'Goes: your days, level, story, home, Coin and everything you own.',
+  'den.wipe.body.kept':
+    'Goes: your days, level, story, home, vehicles and messages. Stays: your Coin and shop things.',
   'den.wipe.again.title': 'Really? There is no undo.',
-  'den.wipe.again.body': 'Press once more and the flat forgets you.',
+  'den.wipe.again.title.account': 'Really? Last chance to leave it.',
+  'den.wipe.again.body': 'The next raccoon starts on day one with {coins}.',
+  'den.wipe.again.body.kept': 'The next raccoon starts on day one with your Coin.',
+  'den.wipe.again.account': 'Your account keeps the old save until you replace it.',
   'den.wipe.again.go': 'Delete everything',
+  'den.wipe.again.go.kept': 'Delete this raccoon',
+  'den.wipe.offline': 'No answer, so nothing was deleted. Try again.',
   'den.wipe.done': 'Gone. A new raccoon, then.',
   'den.hints.done': 'The hints will teach you again in the flat.',
   'den.read.version': 'Build {build}',

@@ -365,6 +365,8 @@ export interface ThingsStore extends PersistedThings {
   readonly putDown: (lineId: number, x: number, z: number, rotation?: number) => Moved;
   /** Pick one back up: still owned, no longer standing anywhere. */
   readonly pickUp: (lineId: number) => void;
+  /** What the server's purse holds, for a new raccoon who starts with it (`startOver`). */
+  readonly takeOver: (items: readonly OwnedItem[]) => void;
   readonly reset: () => void;
 }
 
@@ -603,6 +605,11 @@ export const useThings = create<ThingsStore>((set, get) => {
     pickUp: (lineId) => {
       const { inventory, placements } = get();
       land(inventory, liftPlacement(placements, lineId));
+    },
+
+    takeOver: (items) => {
+      const nextId = items.reduce((top, line) => Math.max(top, line.id), 0) + 1;
+      land({ items, nextId }, []);
     },
 
     reset: () => {

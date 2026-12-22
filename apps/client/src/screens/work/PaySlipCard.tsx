@@ -19,12 +19,19 @@ import { Coins } from '../parts/Coins.tsx';
 import { useWork, type WorkDone } from './workStore.ts';
 import styles from './work.module.css';
 
-/** What the slip says in place of a figure. */
-const UNPAID = {
-  waiting: 'work.paid.waiting',
-  refused: 'work.paid.refused',
-  practice: 'work.paid.practice',
-} as const;
+/** What the slip says in place of a figure. A favour has no score to have done it for. */
+function unpaidLine({ pay, score }: WorkDone & { pay: Exclude<WorkDone['pay'], 'paid'> }): string {
+  switch (pay) {
+    case 'waiting':
+      return tw('work.paid.waiting');
+    case 'refused':
+      return tw('work.paid.refused');
+    case 'practice':
+      return tw('work.paid.practice');
+    case 'score-only':
+      return tw(score === null ? 'work.paid.scoreonly.odd' : 'work.paid.scoreonly');
+  }
+}
 
 export interface PaySlipCardProps {
   readonly done: WorkDone;
@@ -32,7 +39,9 @@ export interface PaySlipCardProps {
 
 export function PaySlipCard({ done }: PaySlipCardProps): React.JSX.Element {
   const clearDone = useWork((s) => s.clearDone);
-  const { slip, pay } = done;
+  const { slip, pay, score } = done;
+  /** Done without pay on purpose: nothing here moved a wage or a rung. */
+  const forPractice = pay === 'practice' || pay === 'score-only';
 
   /*
    * The pay landing is a thing that happened, not a button being pressed:
@@ -56,7 +65,7 @@ export function PaySlipCard({ done }: PaySlipCardProps): React.JSX.Element {
         <Coins amountMinor={slip.payMinor} size="hero" sign="in" exact testId="slip-total" />
       ) : (
         <p className={styles.slipLine} role="status" data-testid={`slip-${pay}`}>
-          {tw(UNPAID[pay])}
+          {unpaidLine({ ...done, pay })}
         </p>
       )}
 
@@ -70,9 +79,20 @@ export function PaySlipCard({ done }: PaySlipCardProps): React.JSX.Element {
       {slip.quality.outOf === 0 ? null : (
         <p className={styles.slipLine} data-testid="slip-quality">
           <Star size={18} strokeWidth={2.4} aria-hidden />
-          {tw(`work.paid.quality.${slip.quality.grade}`)}
+          {forPractice && slip.quality.grade === 'poor'
+            ? tw('work.paid.quality.poor.unpaid')
+            : tw(`work.paid.quality.${slip.quality.grade}`)}
         </p>
       )}
+
+      {forPractice && score !== null ? (
+        <p className={styles.slipLine} data-testid="slip-best">
+          <Star size={18} strokeWidth={2.4} aria-hidden />
+          {tw(score.isNew ? 'work.paid.best.new' : 'work.paid.best', {
+            pct: formatNumber(score.bestPct),
+          })}
+        </p>
+      ) : null}
 
       <ul className={styles.slip}>
         {/* How the wage was made up, once there is a wage. */}
@@ -115,24 +135,28 @@ export function PaySlipCard({ done }: PaySlipCardProps): React.JSX.Element {
             </li>
           </>
         ) : null}
-        <li className={styles.slipRow}>
-          <span>{tw('work.paid.xp')}</span>
-          <span className={styles.share}>{formatNumber(slip.xp)}</span>
-        </li>
+        {slip.xp === 0 ? null : (
+          <li className={styles.slipRow} data-testid="slip-xp">
+            <span>{tw('work.paid.xp')}</span>
+            <span className={styles.share}>{formatNumber(slip.xp)}</span>
+          </li>
+        )}
       </ul>
 
       {/* What the next rung is worth, so a rise is a thing to work towards
           rather than a number that turned up. Counted at this employer: the
-          sheet that offered the job says the same. */}
-      <p className={styles.slipLine} data-testid="slip-rung">
-        <TrendingUp size={18} strokeWidth={2.4} aria-hidden />
-        {slip.standing.nextIn === null || slip.standing.nextName === null
-          ? tw('work.paid.rise.top')
-          : tw('work.paid.rise.next', {
-              shifts: formatNumber(slip.standing.nextIn),
-              name: slip.standing.nextName,
-            })}
-      </p>
+          sheet that offered the job says the same. Practice climbs nothing. */}
+      {forPractice ? null : (
+        <p className={styles.slipLine} data-testid="slip-rung">
+          <TrendingUp size={18} strokeWidth={2.4} aria-hidden />
+          {slip.standing.nextIn === null || slip.standing.nextName === null
+            ? tw('work.paid.rise.top')
+            : tw('work.paid.rise.next', {
+                shifts: formatNumber(slip.standing.nextIn),
+                name: slip.standing.nextName,
+              })}
+        </p>
+      )}
 
       {done.levelledUp ? (
         <p className={styles.slipLine} data-testid="slip-level">

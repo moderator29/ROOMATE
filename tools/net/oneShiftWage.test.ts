@@ -18,14 +18,18 @@ import {
   shiftById,
 } from '../../packages/content/src/index.ts';
 import { purseGuestSchema } from '../../packages/shared/src/index.ts';
-import { STARTER_PURSE_RULES } from '../../packages/sim/src/index.ts';
+import { STARTER_PURSE_RULES, acquire } from '../../packages/sim/src/index.ts';
 import type * as WorkModule from '../../apps/client/src/screens/work/workStore.ts';
 import type * as EarnModule from '../../apps/client/src/state/earn.ts';
 import type * as GameModule from '../../apps/client/src/game/store.ts';
 import type * as JarModule from '../../apps/client/src/state/jar.ts';
 import type * as PlaceModule from '../../apps/client/src/world/place/placeStore.ts';
 import type * as ProfileModule from '../../apps/client/src/state/profile.ts';
+import type * as MirrorModule from '../../apps/client/src/state/serverPurse.ts';
+import type * as StartOverModule from '../../apps/client/src/state/startOver.ts';
+import type * as ThingsModule from '../../apps/client/src/state/things.ts';
 import type * as WipeModule from '../../apps/client/src/state/wipe.ts';
+import { adopt } from '../../apps/server/src/purse/ledger.js';
 import { Purse } from '../../apps/server/src/purse/service.js';
 import { MemoryPurseStore } from '../../apps/server/src/purse/store.js';
 import { servePurse, type PurseServer } from '../../apps/server/src/purse/testPurseServer.js';
@@ -47,6 +51,9 @@ interface Client {
   readonly place: typeof PlaceModule;
   readonly profile: typeof ProfileModule;
   readonly wipe: typeof WipeModule;
+  readonly startOver: typeof StartOverModule;
+  readonly things: typeof ThingsModule;
+  readonly mirror: typeof MirrorModule;
 }
 
 /** The client as a page loads it. Calling it again is a reload: only what was saved is left. */
@@ -60,6 +67,9 @@ async function open(): Promise<Client> {
     earn: await import('../../apps/client/src/state/earn.ts'),
     work: await import('../../apps/client/src/screens/work/workStore.ts'),
     wipe: await import('../../apps/client/src/state/wipe.ts'),
+    startOver: await import('../../apps/client/src/state/startOver.ts'),
+    things: await import('../../apps/client/src/state/things.ts'),
+    mirror: await import('../../apps/client/src/state/serverPurse.ts'),
   };
   givePapers(client);
   return client;
@@ -185,6 +195,10 @@ describe('with the server settling work', () => {
       qualityPct: 100,
     });
     expect(client.work.useWork.getState().earnedMinor).toBe(CARD);
+    // And the balance the screen shows is the one it was paid into.
+    await vi.waitFor(() => {
+      expect(client.mirror.usePurseMirror.getState().view?.balanceMinor).toBe(PURSE.start + CARD);
+    }, 5000);
     // How well it was played still teaches him something.
     expect(client.profile.useProfile.getState().xp).toBeGreaterThan(24);
   }, 30_000);
@@ -206,7 +220,7 @@ describe('with the server settling work', () => {
   it('says a third shift is practice before it starts, whatever day the device thinks it is', async () => {
     const client = await open();
     const store = client.work.useWork;
-    const left = () => client.work.payFor('shift', store.getState().payLeft);
+    const left = () => client.work.payFor('shift', client.work.workLeft(store.getState(), 4));
     await workShift(client, PORTER, 3);
     await answered(client);
     await vi.waitFor(() => expect(store.getState().payLeft).toMatchObject({ shifts: 1 }));
@@ -389,6 +403,179 @@ describe('starting over', () => {
     await client.earn.resendEarnings();
     expect(deviceGot(client)).toBe(0);
     expect(client.work.useWork.getState().earnedMinor).toBe(0);
+  }, 30_000);
+});
+
+describe('what the next raccoon starts with', () => {
+  const purseId = (): string =>
+    purseGuestSchema.parse(JSON.parse(saved.get('roomate.purse.guest.v1') ?? 'null')).playerId;
+
+  it('with a server purse: the Coin and the shop things it holds, put away, and no fresh 320', async () => {
+    await serve(true);
+    const client = await open();
+    await workShift(client, PORTER, 1);
+    await answered(client);
+    const noodles = await purse.intent(purseId(), {
+      intentId: 'buy-some-noodles',
+      kind: 'spend',
+      what: { type: 'item', id: 'instant-noodles' },
+    });
+    expect(noodles.ok).toBe(true);
+    // Nothing to wear is on sale yet, so the cap he has on is put in his purse by hand.
+    await purse.apply<null>(purseId(), (record) => {
+      const got = acquire(record.till.holdings.inventory, 'flat-cap', 1, {
+        count: 1,
+        paidMinor: 0,
+        place: 'worn',
+        stack: false,
+      });
+      if (!got.ok) throw new Error('the cap would not go on');
+      const mark = { intentId: '', type: '', id: '', count: 1 };
+      return { answer: null, next: adopt(record, { inventory: got.inventory }, mark, Date.now()) };
+    });
+    const { balanceMinor } = await purse.view(purseId());
+    expect(balanceMinor).not.toBe(PURSE.start);
+
+    expect(await client.startOver.startOver()).toBe('done');
+    expect(client.profile.useProfile.getState()).toMatchObject({
+      coinsMinor: balanceMinor,
+      xp: 0,
+      created: false,
+    });
+    const { items, placements } = client.things.useThings.getState();
+    expect(items.map((line) => [line.itemId, line.place]).sort()).toEqual([
+      ['flat-cap', 'carried'],
+      ['instant-noodles', 'carried'],
+    ]);
+    expect(placements).toEqual([]);
+    // Again and again, it is the same Coin.
+    await client.startOver.startOver();
+    expect((await purse.view(purseId())).balanceMinor).toBe(balanceMinor);
+    expect(client.profile.useProfile.getState().coinsMinor).toBe(balanceMinor);
+  }, 30_000);
+
+  it('with a server purse and no answer: nothing is deleted', async () => {
+    await serve(true);
+    const client = await open();
+    await workShift(client, PORTER, 1);
+    await answered(client);
+    const before = client.profile.useProfile.getState().xp;
+    line = 'gone';
+    expect(await client.startOver.startOver()).toBe('offline');
+    expect(client.profile.useProfile.getState().xp).toBe(before);
+    expect(client.work.useWork.getState().shiftsWorked).toBe(1);
+  }, 30_000);
+
+  it('with none: 320, and nothing else', async () => {
+    await serve(true);
+    vi.stubEnv('VITE_PURSE', '');
+    const client = await open();
+    playShift(client, PORTER, 1);
+    expect(await client.startOver.startOver()).toBe('done');
+    expect(client.profile.useProfile.getState().coinsMinor).toBe(PURSE.start);
+    expect(client.things.useThings.getState().items).toEqual([]);
+  }, 30_000);
+});
+
+describe('experience', () => {
+  /** Shifts that can be worked one after another, a different place each time. */
+  const ROUND = [PORTER, 'crate-sort', 'night-counter', 'bench-repairs', 'rail-and-press'];
+
+  /** Ten shifts, two a day of the flat's. What each was called, and what each taught. */
+  async function tenShifts(client: Client): Promise<{ said: string[]; taught: number[] }> {
+    const said: string[] = [];
+    const taught: number[] = [];
+    for (let n = 0; n < 10; n += 1) {
+      const id = ROUND[n % ROUND.length] ?? PORTER;
+      const before = client.profile.useProfile.getState().xp;
+      await workShift(client, id, 1 + n);
+      const done = client.work.useWork.getState().done;
+      const xp = client.profile.useProfile.getState().xp - before;
+      expect(done?.slip.xp).toBe(xp);
+      if (done?.pay === 'waiting') await answered(client);
+      const pay = client.work.useWork.getState().done?.pay ?? 'nothing';
+      said.push(pay);
+      taught.push(pay === 'paid' ? 100 : Math.round((100 * xp) / fullXp(id)));
+    }
+    return { said, taught };
+  }
+
+  /** A shift played as well as it can be teaches a fifth over the card. */
+  function fullXp(id: string): number {
+    return Math.round(((shiftById(id)?.xp ?? 0) * WORK.qualityCeilingPct) / 100);
+  }
+
+  it('ten shifts in one day of the purse, over ten of the flat’s: two paid, two at half, six for the score', async () => {
+    await serve(true);
+    const client = await open();
+    const { said, taught } = await tenShifts(client);
+    expect(said).toEqual([
+      'paid',
+      'paid',
+      'practice',
+      'practice',
+      ...Array.from({ length: 6 }, () => 'score-only'),
+    ]);
+    expect(taught.slice(2, 4).every((pct) => pct >= 50 && pct < 55)).toBe(true);
+    expect(taught.slice(4)).toEqual([0, 0, 0, 0, 0, 0]);
+    expect(client.work.useWork.getState().best[PORTER]).toBe(100);
+
+    // Neither a reload nor a new raccoon has any more to learn today.
+    const again = await open();
+    await workShift(again, PORTER, 20);
+    expect(again.work.useWork.getState().done?.pay).toBe('score-only');
+    startOver(again);
+    const { said: after } = await tenShifts(again);
+    expect(new Set(after)).toEqual(new Set(['score-only']));
+    expect(again.profile.useProfile.getState().xp).toBe(0);
+  }, 60_000);
+
+  it('odd jobs: four paid, four at half, and then a favour', async () => {
+    await serve(true);
+    const client = await open();
+    const job = oddJobById(BINS);
+    if (job === undefined) throw new Error('no bins');
+    const said: string[] = [];
+    let xp = 0;
+    for (let day = 1; day <= 10; day += 1) {
+      await client.work.useWork.getState().askPayLeft();
+      client.place.usePlace.getState().placeAt(job.placeId, { x: 0, z: 0, facing: 0 });
+      client.game.useGameStore.setState({ clock: { day, minuteOfDay: 600 } });
+      client.work.useWork.getState().settleDay(day);
+      expect(client.work.useWork.getState().takeOddJob(BINS)).toEqual({ ok: true });
+      if (client.work.useWork.getState().done?.pay === 'waiting') await answered(client);
+      said.push(client.work.useWork.getState().done?.pay ?? 'nothing');
+      xp = client.profile.useProfile.getState().xp;
+    }
+    expect(said.map((pay) => pay[0]).join('')).toBe('ppppppppss');
+    expect(said.filter((pay) => pay === 'paid')).toHaveLength(4);
+    expect(xp).toBe(4 * job.xp + 4 * Math.ceil(job.xp / 2));
+  }, 60_000);
+
+  it('a paid shift is spent as it is finished, whether or not the server has answered', async () => {
+    await serve(true);
+    const client = await open();
+    await client.work.useWork.getState().askPayLeft();
+    line = 'gone';
+    const said = ROUND.map((id, n) => {
+      playShift(client, id, 1 + n);
+      return client.work.useWork.getState().done?.pay;
+    });
+    expect(said).toEqual(['waiting', 'waiting', 'practice', 'practice', 'score-only']);
+  }, 30_000);
+
+  it('where the device pays, the flat’s own day is the one counted', async () => {
+    await serve(true);
+    vi.stubEnv('VITE_PURSE', '');
+    const client = await open();
+    const day = (n: number) =>
+      ['bench-repairs', 'rail-and-press', PORTER, 'crate-sort', 'night-counter'].map((id) => {
+        playShift(client, id, n);
+        return client.work.useWork.getState().done?.pay;
+      });
+    const full = ['paid', 'paid', 'practice', 'practice', 'score-only'];
+    expect(day(1)).toEqual(full);
+    expect(day(2)).toEqual(full);
   }, 30_000);
 });
 

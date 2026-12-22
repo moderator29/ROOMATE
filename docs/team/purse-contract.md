@@ -143,6 +143,28 @@ Built: with `params.venueId`, the server looks the venue up in content (`venueBy
 
 **Starting over is a new life** (22 December ruling). The device marks each life when the raccoon starts (`state/thisLife.ts`, sent as `params.life` on every earning), so a life can start with no line; the server gives the mark a number, its own, in the same write as the first thing that life is paid for (`PurseRecord.lives`). No mark is the purse's first life, whose keys are as they always were, so nothing paid before is paid again. A new life opens no more paid work: two shifts, four odd jobs, one Roster day and one day bonus in a day of the purse, however many lives are started in it. The mark goes with the save to another device.
 
+**What a job earns, said before it starts**: `useWorkPay('shift' | 'odd')` answers `'paid'`, `'practice'` or `'score-only'`. Practice teaches half the experience (`WORK.practiceXpPct`), as many times a day as there is pay (`shiftsPerDay`, `oddJobsPerDay`); after that a job runs for the score alone, and the store keeps the best (`best`, by shift id). `useWorkLeft()` answers `{ paid: { shifts, oddJobs } | null, practice: { shifts, oddJobs } }`; `paid` is null while nobody has said. The day is the purse's.
+
+**This does not make levels safe.** Experience, the practice count and the best score are kept on the device, and a changed browser can write any of them. Nothing worth Coin may depend on a level until experience is counted by the server, which comes after the switches.
+
+**Starting over** keeps the purse (`state/startOver.ts`): the server is asked first, then the raccoon is deleted, then the new one is shown the server's balance and shop things. Vehicles, tickets and stays are still kept on the device and go; the words in `den.wipe.body.kept` say so and must change with the step that moves them.
+
+**Which payments are live, and days played** (names agreed for others to build on; not built yet). Both are fields of `PurseView`, so of `GET /purse` and of the room's `purse` message:
+
+- `pays: string[]`: the names of what this server pays now, from `work`, `chores`, `day-bonus`, `days-played`, `gifts`, `selling`. A name that is not there is not paid. No field, no answer or an unknown name means no, and no card names Coin.
+- `days?: { played: number; today: boolean }`: real days played in all, and whether today is in it. It never falls, and it is the only count a player sees where there is a server. Absent, never nought, while a signed-in player's old count has not been carried over: show what is shown today, and go on calling `keep_streak_day`. Once it is there the browser stops calling it, so the table's figure is final.
+- `GET /purse/pays` answers `{ pays }` with no player named, for a page with no purse (the landing).
+- In the client: `usePays('days-played')`, false until the server has said so, and `useDaysPlayed()`.
+- With no server, `pays` is empty and the device counts its own days, as today.
+
+**Who counts a day**: the game server, on its own clock, with the purse, guests included. A day is a date in UTC, so no time zone can be moved to make two. It is played when the server has settled one thing the player did (a shift, an odd job, a chore), or has seen ten minutes of play: the minutes in a room, or alone, one call a minute from a flat that is on screen, counted no faster than its own clock runs. A changed browser can sit out the ten minutes; it cannot hurry a day, and all six prizes together are 1,595 Coin over a hundred days.
+
+**The count a signed-in player has now** is carried over once, by the server, from his row in `streaks`: the larger of its two numbers. Nothing a device sends is ever used. The server's role cannot read that table, so it needs one read-only function, `days_before`, written in `supabase/pending` and applied by nobody. A day the server counted itself while waiting is added only if it is later than the row's last day. Until that has happened `days` is absent for a signed-in player, and the screen keeps the chip it has today: no lower number is ever shown. Guests start at nought when the server starts counting.
+
+**Mileposts already behind a player when he is carried over** are paid or not by one setting, off until the coordinator says.
+
+**A prize** is `played:<days>`, a once-key of the purse, for ever, under `PURSE_SERVER_COINS`. Rows in the old `streak_milestones` mean the old wallet was paid, and what they mean here waits for an answer on whether any exist.
+
 Keys made from a day's number, and what keeps each apart:
 
 | Key                                                                                            | Whose day                              | After starting over                                                                           |
@@ -153,8 +175,6 @@ Keys made from a day's number, and what keeps each apart:
 | `chore:<id>:own-day-N`, `day-bonus:own-day-N`                                                  | the purse's own, on the server's clock | cannot come round again                                                                       |
 | `rent:<home>:<due>:<today>`                                                                    | the home's, on the server's clock      | cannot come round again                                                                       |
 | `ticket-`, `door-` and `buy-<day>-<minute>` ids (`NightSheet`, `DoorSheet`, `ForecourtScreen`) | the device's                           | can repeat at the same day and minute; to become random ids when spending moves to the server |
-
-A server prize for days played is keyed by its milepost (`played:30`), never by a day or a run of days.
 
 **Chores and the day bonus** keep their own switches and are paid by the room (`backend-contract.md`, sections 3 and 3b). An hourly ceiling (`PURSE_SERVER.earnPerHourMinor`) stands over everything.
 

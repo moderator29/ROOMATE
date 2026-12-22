@@ -347,7 +347,7 @@ export const DEN: readonly DenSection[] = [
       {
         id: 'wipe',
         label: 'Start again',
-        hint: 'Deletes this raccoon and everything they own.',
+        hint: 'A new raccoon from day one. This one is deleted.',
         kind: 'do',
         weight: 'grave',
       },

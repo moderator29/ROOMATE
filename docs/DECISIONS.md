@@ -4494,3 +4494,11 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **Pavement height is for drawing only.** Everyone stands on the pavement as drawn (0.14 m), through one shared function; the sim, the prediction and the server stay flat.
 - **On the landing page, the line that says what the game is sits above the headline**, in the sky, and Play stands alone at the bottom. A night picture ships only when a real night frame passes the contrast test.
 - **Nothing in the game mentions an activity nobody can reach yet**, and none scoring under 7 opens.
+
+## 22 December 2026: practice, and starting over with a purse (backend, the coordinator's rulings)
+
+- **Practice teaches half**, rounded up, of what the same run would have taught for pay, and only as often a day as there is pay: two shifts, four odd jobs. After that a job still runs, for the score alone. The day is the purse's, so working the flat's clock round brings no more, and starting over does not reopen it. With no server it is the flat's own day.
+- **A full day is no longer refused on this device either.** The third shift used to be turned away; it is practice now, in both builds, so the three words mean the same everywhere.
+- **Starting over keeps the purse.** The new raccoon begins with the Coin and shop things the server holds, not 320: a reset would hand Coin to anybody below 320, once a restart. With no server it is 320, as before, and the words before he presses are different because what happens is.
+- **The server is asked before anything is deleted.** No answer, nothing deleted.
+- **Friends are not mentioned**, because no list of them is kept anywhere in the game yet.

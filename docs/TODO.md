@@ -96,7 +96,11 @@ Priority B, connected lifestyle systems:
   - [x] Room by place: a flat is the home it was opened as, and the server says which (`homesRoom.test.ts`, `servedHomes.test.ts`); `loft-3b` joins the list when it is whole
   - [x] What is left of the day's paid work, before a shift starts; unpaid practice after that (`useWorkPay`, `GET /purse/work-left`)
   - [x] Each life has its own id, numbered by the server, in the day bonus key and the Roster run; "Start again" clears work, life, larder, jokes and saved places
-  - [ ] Ruling needed: does the server purse start again at 320 with a new raccoon, or keep its Coin
+  - [x] Starting over keeps the server's Coin and shop things; the words before he presses say what goes and what stays
+  - [x] Practice teaches half, two shifts and four odd jobs a day of the purse; after that, the score alone (`useWorkPay` says which of three)
+  - [ ] Days played: the server counts them (`days`, `pays` on the purse answer), pays `played:<days>` once; old count carried by `days_before`
+  - [ ] Every screen shows the server's balance where the server pays (`useBalance`; the work screen does), before any switch goes on
+  - [ ] After the switches: experience counted by the server
   - [ ] The comedy tick told who is busy, from holds, by the shared rule once it is on the base
   - [ ] Money 2: selling, the rent jar, Coin to housemates; 3: spending; 4: prizes, story, events, first visits
   - [ ] Build the action contract's first step: the `phase` message, three new phases, their timeouts, behind `ROOM_SERVER_ACTIONS` (off); waits for clip lengths in content

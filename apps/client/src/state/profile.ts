@@ -463,6 +463,8 @@ export interface ProfileStore extends PersistedProfile {
    * the answer here is the only chance to celebrate it once.
    */
   readonly addXp: (amount: number) => boolean;
+  /** Shows the balance the server's purse holds: a new life starts with it (`startOver`). */
+  readonly holdCoins: (balanceMinor: number) => void;
   /**
    * Sets the handle other players send coins to.
    *
@@ -514,6 +516,11 @@ export const useProfile = create<ProfileStore>((set, get) => ({
   addCoins: (amountMinor, note) => {
     if (note !== undefined) notePurse(Math.round(amountMinor), note);
     set({ coinsMinor: Math.max(0, Math.round(get().coinsMinor + amountMinor)) });
+    write(snapshot(get()));
+  },
+
+  holdCoins: (balanceMinor) => {
+    set({ coinsMinor: balanceMinor });
     write(snapshot(get()));
   },
 

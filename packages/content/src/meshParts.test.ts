@@ -37,9 +37,25 @@ describe('what a model wears as part of its mesh', () => {
     }
   });
 
-  it("marks the Student's glasses and his trainers", () => {
+  /*
+   * Counted by `tools/garments/mark.ts`. The glasses are the frame and the
+   * lenses and never the eyes behind them: with the Student's eyes taken too
+   * his list was 1,112, and with only his frame it was 799.
+   */
+  it('marks each flatmate glasses, the frame and the lenses and not the eyes', () => {
     expect(count(meshPart('student', 'eyewear'))).toBe(1016);
-    expect(count(meshPart('student', 'shoes'))).toBe(1162);
+    expect(count(meshPart('bosslady', 'eyewear'))).toBe(1016);
+    expect(count(meshPart('billpayer', 'eyewear'))).toBe(811);
+    expect(count(meshPart('freeloader', 'eyewear'))).toBe(608);
+    expect(count(meshPart('gymbro', 'eyewear'))).toBe(605);
+    expect(count(meshPart('landlord', 'eyewear'))).toBe(634);
+    expect(count(meshPart('boss', 'eyewear'))).toBe(698);
+  });
+
+  it('marks the shoes of every flatmate who wears them', () => {
+    expect(count(meshPart('student', 'shoes'))).toBe(1074);
+    for (const id of ['billpayer', 'freeloader', 'bosslady', 'cryptodegen', 'nightowl', 'gymbro'])
+      expect(count(meshPart(id, 'shoes')), id).toBeGreaterThan(500);
   });
 
   it('has only ones and noughts in a list', () => {
@@ -49,6 +65,7 @@ describe('what a model wears as part of its mesh', () => {
 
   it('answers undefined for a raccoon who wears none in his mesh, and for nobody', () => {
     expect(meshPart('boss', 'shoes')).toBeUndefined();
+    expect(meshPart('cryptodegen', 'eyewear')).toBeUndefined();
     expect(meshPart('nobody', 'eyewear')).toBeUndefined();
   });
 });

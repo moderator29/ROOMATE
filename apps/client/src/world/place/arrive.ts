@@ -8,12 +8,7 @@
  * what happens on the way out onto a street.
  */
 
-import {
-  SEED_PLACES,
-  counterpartOf,
-  interiorAt,
-  type PortalDef,
-} from '@roomate/content';
+import { SEED_PLACES, counterpartOf, interiorAt, type PortalDef } from '@roomate/content';
 import {
   arriveThrough,
   placeArrival,

@@ -43,6 +43,10 @@ export const GAIT_FEEL = {
   /** Ground speed that counts as on the move, starting and stopping, metres a second. */
   moveAbove: 0.12,
   moveBelow: 0.05,
+  /** Seconds without covering floor before he counts as stopped: three frames, so one dropped frame is not a stop. */
+  restAfter: 0.04,
+  /** Seconds of meaning to walk and covering no floor before he stands instead of treading air. */
+  stallAfter: 0.15,
   lock: {
     /** How far through its swing a lifted foot has given up where it was planted for the clip's path. */
     carry: 0.6,
@@ -57,6 +61,12 @@ export const GAIT_FEEL = {
      * its swing: the last of a landing is not travelled across the floor.
      */
     landWithin: 0.012,
+    /** A foot is never put down from higher than this share of his height: it comes down first. */
+    plantBelow: 0.07,
+    /** The fastest a foot in the air is moved to a new place, over the floor he covers: body heights a second. */
+    shiftSpeed: 3,
+    /** And the fastest its carry rises or falls. */
+    liftSpeed: 1.2,
     landAfter: 0.6,
     /**
      * And a foot going up stays planted until the clip has lifted its ball

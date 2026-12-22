@@ -46,6 +46,8 @@ interface FootHold {
   leftAt: number;
   /** How far a foot lifted early has got back to the clip's path, 0 to 1. */
   out: number;
+  /** How far above the clip a lifted foot is being carried, metres. */
+  lift: number;
   /** Where the ball of the foot is planted, the world's metres. */
   x: number;
   z: number;
@@ -68,6 +70,7 @@ const newHold = (): FootHold => ({
   early: false,
   leftAt: 0,
   out: 0,
+  lift: 0,
   x: 0,
   z: 0,
   facing: 0,
@@ -107,6 +110,9 @@ const shortest = (from: number, to: number): number =>
 
 const ease = (t: number): number => t * t * (3 - 2 * t);
 
+const toward = (from: number, to: number, most: number): number =>
+  from + Math.min(most, Math.max(-most, to - from));
+
 const ankle = new Vector3();
 const ball = new Vector3();
 const hip = new Vector3();
@@ -127,6 +133,8 @@ export class WalkRig {
   weight = 0;
   /** The foot planted and the foot in the air, for anything that keeps time with the steps. */
   readonly down: [boolean, boolean] = [true, true];
+  /** Meaning to walk and getting nowhere (a wall, a roommate in the doorway): he stands rather than tread air. */
+  stalled = false;
   private readonly legs: readonly WalkLeg[];
   private readonly holds: [FootHold, FootHold] = [newHold(), newHold()];
   private readonly hips: Object3D | undefined;
@@ -141,6 +149,8 @@ export class WalkRig {
   private striding = 0;
   private cut = true;
   private belt = 0;
+  /** Metres of floor covered this frame. */
+  private pace = 0;
 
   constructor(
     /** The group his feet stand at the origin of: build, lean and all. */
@@ -164,7 +174,9 @@ export class WalkRig {
   /**
    * Advances the stride by the floor covered since the last frame and puts
    * the clips there. `on` is whether the walk is the clip the rig is playing
-   * (or fading to); `blend` the seconds its crossfade takes.
+   * (or fading to); `blend` the seconds its crossfade takes. `wants` is
+   * whether he means to be moving at all: floor that passes while he does not
+   * is a lift or a train carrying him, and his planted feet go with it.
    */
   drive(
     delta: number,
@@ -172,6 +184,7 @@ export class WalkRig {
     on: boolean,
     actions: WalkActions,
     blend: number,
+    wants: boolean,
     /** Metres a second of floor passing under a raccoon shown walking on the spot (a stage, a sheet). */
     belt = 0,
   ): void {
@@ -185,10 +198,20 @@ export class WalkRig {
       covered = 0;
       this.cut = true;
     }
+    if (!wants && covered > 0) {
+      for (const hold of this.holds) {
+        hold.x += x - this.lastX;
+        hold.z += z - this.lastZ;
+        hold.fromX += x - this.lastX;
+        hold.fromZ += z - this.lastZ;
+      }
+      covered = 0;
+    }
     this.lastX = x;
     this.lastZ = z;
     this.belt = belt > 0 ? belt * delta : 0;
     covered += this.belt;
+    this.pace = covered;
     const { quick, long } = this.manner;
     if (this.legM === 0) this.legM = this.stride.legM * this.metres;
     const body = { metres: this.metres, legM: this.legM };
@@ -200,6 +223,8 @@ export class WalkRig {
         this.gait.stroll,
         this.gait.downMost,
       );
+
+    this.stalled = wants && !this.gait.moving && this.gait.since > GAIT_FEEL.stallAfter;
 
     const { walk, run } = actions;
     this.runFade = Math.min(1, Math.max(0, this.runFade + ((on ? 1 : -1) * delta) / blend));
@@ -293,7 +318,7 @@ export class WalkRig {
         hold.x = clipX;
         hold.z = clipZ;
         hold.facing = facing;
-        hold.offX = hold.offZ = hold.offTurn = 0;
+        hold.offX = hold.offZ = hold.offTurn = hold.lift = 0;
       }
       if (gait.moving) {
         const window = footWindow(this.stride, i as 0 | 1, gait.stroll, gait.downMost);
@@ -313,12 +338,16 @@ export class WalkRig {
           (feel.runLift + (feel.strollLift - feel.runLift) * gait.stroll) *
           this.striding;
         /* Down when the stride says so, or as soon as it is on the floor at the end of its swing. */
+        const height = ball.y + carried - sole;
         const wanted =
-          (inWindow && !hold.early) ||
+          (inWindow &&
+            !hold.early &&
+            height < feel.plantBelow * tall &&
+            hold.lift < feel.landWithin * tall) ||
           (!inWindow &&
             !hold.planted &&
             through > feel.landAfter &&
-            ball.y + carried - sole < feel.landWithin * tall);
+            height < feel.landWithin * tall);
         if (hold.stepping) {
           /* Setting off in the middle of a step on the spot: the step becomes the stride's. */
           hold.stepping = false;
@@ -337,10 +366,21 @@ export class WalkRig {
             : through >= 1
               ? 1
               : ease(Math.min(1, flown / feel.carry));
-          hold.offX = (hold.fromX - clipX) * (1 - gone);
-          hold.offZ = (hold.fromZ - clipZ) * (1 - gone);
+          /*
+           * Never faster than a foot moves: when the stride changes under a
+           * foot in the air (a run dropping to a stroll as he stops), it is
+           * carried to its new place, not found there.
+           */
+          const wantX = (hold.fromX - clipX) * (1 - gone);
+          const wantZ = (hold.fromZ - clipZ) * (1 - gone);
+          const away = Math.hypot(wantX - hold.offX, wantZ - hold.offZ);
+          const most = this.pace + feel.shiftSpeed * tall * delta;
+          const share = away > most ? most / away : 1;
+          hold.offX += (wantX - hold.offX) * share;
+          hold.offZ += (wantZ - hold.offZ) * share;
           hold.offTurn = hold.fromTurn * (1 - gone);
-          lift = carried;
+          hold.lift = toward(hold.lift, carried, feel.liftSpeed * tall * delta);
+          lift = hold.lift;
         }
         if (wanted && !hold.planted) {
           hold.planted = true;
@@ -364,6 +404,7 @@ export class WalkRig {
           hold.offX = hold.x - clipX;
           hold.offZ = hold.z - clipZ;
           hold.offTurn = hold.fromTurn;
+          hold.lift = 0;
         }
       } else if (!hold.planted && !hold.stepping) {
         /* Stopped with this foot in the air: it finishes its step onto the stance. */
@@ -393,7 +434,9 @@ export class WalkRig {
         x = hold.fromX + (clipX - hold.fromX) * e;
         z = hold.fromZ + (clipZ - hold.fromZ) * e;
         turned = hold.fromTurn * (1 - e);
-        lift = Math.sin(hold.step * Math.PI) * standing.stepLift * length;
+        /* What it was carried at when he stopped comes down with the step, never at once. */
+        hold.lift = toward(hold.lift, 0, feel.liftSpeed * tall * delta);
+        lift = Math.max(hold.lift, Math.sin(hold.step * Math.PI) * standing.stepLift * length);
         hold.offX = x - clipX;
         hold.offZ = z - clipZ;
         hold.offTurn = turned;

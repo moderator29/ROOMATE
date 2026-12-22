@@ -33,6 +33,8 @@ export interface GaitState {
   downMost: number;
   /** Seconds on the spot, or on the move, since the last change. */
   since: number;
+  /** Seconds since any floor was covered. */
+  rest: number;
 }
 
 export function createGait(): GaitState {
@@ -46,6 +48,7 @@ export function createGait(): GaitState {
     strideM: 1,
     downMost: 1,
     since: 0,
+    rest: 0,
   };
 }
 
@@ -135,9 +138,9 @@ export function stepGait(
   state.speed += (covering - state.speed) * (1 - Math.exp(-GAIT_FEEL.speedFollow * delta));
   const was = state.moving;
   /* Off the frame's own speed to start, so the first step is not a frame late. */
-  state.moving = was
-    ? Math.max(covering, state.speed) > GAIT_FEEL.moveBelow
-    : covering > GAIT_FEEL.moveAbove;
+  state.rest = covering > GAIT_FEEL.moveBelow ? 0 : state.rest + delta;
+  /* Stopped is stopped: a few frames of no floor, not the smoothed speed running down. */
+  state.moving = was ? state.rest < GAIT_FEEL.restAfter : covering > GAIT_FEEL.moveAbove;
   state.since = was === state.moving ? state.since + delta : 0;
   const now = strideAt(stride, Math.max(state.speed, covering * 0.5), body, quick, long);
   state.stroll = now.stroll;

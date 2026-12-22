@@ -17,7 +17,7 @@
 
 import { AnimationMixer, Group, Vector3, type AnimationAction, type Object3D } from 'three';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { MOVEMENT, STRIDES, type CharacterDef } from '@roomate/content';
+import { GAIT_FEEL, MOVEMENT, STRIDES, type CharacterDef } from '@roomate/content';
 import { stepMovement, type MoveInput, type MoverState, type Obstacles } from '@roomate/sim';
 import { applyNormalisation, measureNormalisation } from '../normaliseCharacter.ts';
 import { ClipPose } from '../clipPose.ts';
@@ -36,6 +36,8 @@ export interface WalkFrame {
   readonly z: number;
   readonly facing: number;
   readonly speed: number;
+  /** The clip the rig has chosen. */
+  readonly clip: Gait;
   /** The balls of his feet, left then right, the world's metres. */
   readonly balls: readonly [Vector3, Vector3];
   /** Whether the rig holds each foot planted (always false in `legacy`). */
@@ -55,6 +57,10 @@ export interface WalkerOptions {
   readonly legacy?: boolean;
   readonly joints?: boolean;
   readonly manner?: WalkManner;
+  /** Walls to walk into; open floor without. */
+  readonly obstacles?: Obstacles;
+  /** Metres a second the floor under him is moving along X, carrying him. */
+  readonly floorSpeed?: number;
 }
 
 export function createWalker(
@@ -106,15 +112,23 @@ export function createWalker(
   let state: MoverState = { x: 0, z: 0, facing: 0, speed: 0 };
   let current: Gait = 'idle';
   let time = 0;
+  let carried = 0;
   const blend = MOVEMENT.blendMs / 1000;
 
   const frame = (input: MoveInput, dt: number): WalkFrame => {
-    state = stepMovement(state, input, dt, OPEN);
-    outer.position.set(state.x, 0, state.z);
+    state = stepMovement(state, input, dt, options.obstacles ?? OPEN);
+    /* A floor that carries him (a lift, a train) moves the group and not the mover. */
+    carried += (options.floorSpeed ?? 0) * dt;
+    outer.position.set(state.x + carried, 0, state.z);
     outer.rotation.y = state.facing;
+    /* The same order as `CharacterRig`: the clips, the feet over them, then next frame's clip times. */
     mixer.update(dt);
     clipPose.take();
-    const gait = gaitForSpeed(state.speed, current);
+    if (options.legacy !== true) rig.plant(dt, state.facing, true);
+    outer.updateMatrixWorld(true);
+    clipPose.keep();
+    const speed = options.legacy !== true && rig.stalled ? 0 : state.speed;
+    const gait = gaitForSpeed(speed, current);
     const want: Gait = options.legacy === true ? gait : gait === 'idle' ? 'idle' : 'walk';
     if (want !== current) {
       const to = actions[want];
@@ -128,7 +142,6 @@ export function createWalker(
       const [min, max] = MOVEMENT.clipRateRange;
       actions[current].timeScale =
         authored > 0 ? Math.min(max, Math.max(min, state.speed / authored)) : 1;
-      outer.updateMatrixWorld(true);
     } else {
       rig.drive(
         dt,
@@ -136,11 +149,9 @@ export function createWalker(
         current === 'walk',
         { walk: actions.walk, run: actions.run },
         blend,
+        state.speed > GAIT_FEEL.moveBelow,
       );
-      rig.plant(dt, state.facing, true);
-      outer.updateMatrixWorld(true);
     }
-    clipPose.keep();
     time += dt;
     const joints = options.joints === true ? new Map<string, Vector3>() : undefined;
     if (joints !== undefined) {
@@ -148,8 +159,9 @@ export function createWalker(
     }
     return {
       time,
-      x: state.x,
+      x: state.x + carried,
       z: state.z,
+      clip: current,
       facing: state.facing,
       speed: state.speed,
       balls: [

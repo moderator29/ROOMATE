@@ -44,6 +44,7 @@ import {
   REST,
   LOOK_SCALE,
   STRIDES,
+  GAIT_FEEL,
   STAGE_FACING,
   SUNBURN_TINT,
   clampBuild,
@@ -445,7 +446,8 @@ function GlbRig({
       group.visible = seated.current;
     }
 
-    const speed = motion.current.speed;
+    /* Pushing at a wall covers no floor: he stands there, he does not tread air. */
+    const speed = walkRig.current?.stalled === true ? 0 : motion.current.speed;
     if (face.current !== null && faceDriver.current !== null) {
       const playingClip = isAuthoredClip(current.current) ? current.current : null;
       const eyeRoll = playingClip === 'eye-roll' && clipSeconds.current < 1.1;
@@ -676,7 +678,8 @@ function GlbRig({
       current.current === 'walk',
       { walk: actions['walk'] ?? null, run: actions['run'] ?? null },
       MOVEMENT.blendMs / 1000,
-      motion.current.onTheSpot === true ? speed : 0,
+      motion.current.speed > GAIT_FEEL.moveBelow,
+      motion.current.onTheSpot === true ? motion.current.speed : 0,
     );
     // Action clips are not locomotion and keep their authored pace.
     const playing = actions[current.current];

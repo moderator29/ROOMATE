@@ -28,11 +28,13 @@ What the system has no primitive for, on purpose: an uppercase label, a glass pa
 One rule, decided once:
 
 - **Ink is for anything drawn over the live world.** The HUD, a prompt beside an object, a toast, a quick sheet opened mid-play at night. Ink controls with light icons sit on any 3D frame and read.
-- **Daylight is for anywhere the player stops to choose or read.** Title, sign-in, character creation, wardrobe, shops, wallet, map, settings, pause, every full screen and every sheet by default.
+- **A sheet opened over play follows the clock.** Daylight by day, ink while the city's lamps are on (18:42 to 06:12, `LAMPS` in `packages/content`): the HUD's sheets, the quick shop, the Jar pulled up mid-play. It says `ground="clock"`. The ground is settled as the sheet opens and never turns over in the player's hands.
+- **One exception, the city map.** Its picture turns to night with the hour, so its own sheet and buttons turn with it, eased: `ground="clock-live"`, or `useGround('clock-live')` spread on whatever holds its buttons. No other full screen does this.
+- **Daylight is for anywhere the player stops to choose or read.** Title, sign-in, character creation, wardrobe, shops, wallet, map, settings, pause, every full screen, and every sheet that is not over play.
 - **The raccoon and the world supply the picture.** A full screen that has a raccoon or a place shows it, on a stage, with the interface on daylight beside or under it. A screen is never a stack of grey panels.
 - **Loading belongs to the screen it leads to.** The first load is daylight with the mark; there is no separate purple loading identity.
 
-A ground is set with `<Surface ground="day">` or `<Surface ground="ink">` (or `data-rm` on any element). Everything inside reads role tokens (`--rm-surface`, `--rm-text`, `--rm-fill` ...) and changes with it; a component never asks which ground it is on. Toasts set their own ground to ink.
+A ground is set with `<Surface ground="day">` or `<Surface ground="ink">` (or `data-rm` on any element). Everything inside reads role tokens (`--rm-surface`, `--rm-text`, `--rm-fill` ...) and changes with it; a component never asks which ground it is on. `Surface`, `Sheet` and the `useGround` hook take the same four words: `day`, `ink`, `clock`, `clock-live`. Toasts set their own ground to ink.
 
 ## 3. Tokens
 
@@ -88,7 +90,7 @@ Twelve words or fewer per line in the game. Numbers that change use `number` so 
 - One stroke weight (`--rm-icon-stroke`). An icon takes the colour of the text beside it. Never filled, never two-tone, never an emoji.
 - A kit component takes the glyph itself (`icon={Shirt}`), never an element, so no screen picks its own size or weight.
 - An icon alone is a button only with a `label`. If two icons could mean the same thing, one of them goes.
-- The coin is ours and is drawn only by `Price`.
+- **One coin mark.** ROOMATE's R in ink on a gold disc with a darker rim: flat, three colours, no gradient and no outline, heavy enough to read at 16 px on both grounds. It is `Coin` in the kit and `Price` draws it; nothing else draws a coin. The crown belongs to the logo, so `public/brand/coin.svg` is not used for money. Older screens that still show that file or the Lucide coins move to the kit's `Coin` as they are touched.
 
 ## 5. Components
 

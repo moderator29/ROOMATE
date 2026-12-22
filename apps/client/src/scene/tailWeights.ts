@@ -82,7 +82,8 @@ const PAW_BONE = /(Arm|Hand\w*)$/;
  */
 const RUFF_FULL = 0.4;
 
-const done = new WeakSet<BufferGeometry>();
+/** What is left to do to each skin that has been started on. */
+const mending = new WeakMap<BufferGeometry, (() => void)[]>();
 
 /** How sure it is that each point is tail, by where it hangs: `tailPieces`. */
 const tails = new WeakMap<BufferGeometry, Float32Array>();
@@ -486,24 +487,57 @@ function hangTail(mesh: SkinnedMesh, height: number): void {
 export function mendSkin(mesh: SkinnedMesh, of: 'body'): void;
 export function mendSkin(mesh: SkinnedMesh, of: 'cloth', tall: number): void;
 export function mendSkin(mesh: SkinnedMesh, of: 'body' | 'cloth', tall?: number): void {
+  const jobs = mendingOf(mesh, of, tall);
+  while (jobs.length > 0) jobs.shift()?.();
+}
+
+/**
+ * One job of a body's mending, for whoever has a frame to keep (`bodyReady.ts`):
+ * false when there was none left. Anybody who needs the skin before the last
+ * of them calls `mendSkin`, which does the rest there and then.
+ */
+export function mendSome(mesh: SkinnedMesh): boolean {
+  const job = mendingOf(mesh, 'body').shift();
+  job?.();
+  return job !== undefined;
+}
+
+/** What is left to do to this mesh's skin, in order. A geometry has it done once, whoever wears it. */
+function mendingOf(mesh: SkinnedMesh, of: 'body' | 'cloth', tall?: number): (() => void)[] {
   const { geometry } = mesh;
-  if (done.has(geometry)) return;
-  done.add(geometry);
-  if (!geometry.hasAttribute('skinWeight') || !geometry.hasAttribute('skinIndex')) return;
+  const known = mending.get(geometry);
+  if (known !== undefined) return known;
+  const jobs: (() => void)[] = [];
+  mending.set(geometry, jobs);
+  if (!geometry.hasAttribute('skinWeight') || !geometry.hasAttribute('skinIndex')) return jobs;
   geometry.computeBoundingBox();
   const box = geometry.boundingBox;
   const height = tall ?? (box === null ? 0 : box.max.y - box.min.y);
-  if (!(height > 0)) return;
-  if (of === 'body') steadyHead(mesh, height);
-  else settleCollar(mesh);
-  hangTail(mesh, height);
-  if (of === 'body') partFeet(mesh);
+  if (!(height > 0)) return jobs;
+  jobs.push(
+    () => {
+      if (of === 'body') steadyHead(mesh, height);
+      else settleCollar(mesh);
+    },
+    () => {
+      hangTail(mesh, height);
+    },
+  );
+  if (of === 'body')
+    jobs.push(() => {
+      partFeet(mesh);
+    });
   /* After the feet: closing them gives the mesh new vertices. */
-  easeArmpits(mesh, height);
+  jobs.push(() => {
+    easeArmpits(mesh, height);
+  });
   /* After the armpits, which are eased as they would be without it. */
-  if (of === 'body') freeRuff(mesh);
-  geometry.getAttribute('skinWeight').needsUpdate = true;
-  geometry.getAttribute('skinIndex').needsUpdate = true;
+  jobs.push(() => {
+    if (of === 'body') freeRuff(mesh);
+    geometry.getAttribute('skinWeight').needsUpdate = true;
+    geometry.getAttribute('skinIndex').needsUpdate = true;
+  });
+  return jobs;
 }
 
 /** Hangs every skinned mesh's tail off its hips and its head off its head joint. Safe to call again. */

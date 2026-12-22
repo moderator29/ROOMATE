@@ -73,9 +73,6 @@ export const EDIT: FilmEdit = {
   end: {
     ...END,
     crumb: 2.2,
-    sounds: [
-      { t: 0.1, file: 'assets/library/voiceover/A11.mp3', voice: true },
-      { t: 2, file: 'assets/library/voiceover/freeloader-munch.mp3', gain: -3 },
-    ],
+    sounds: [{ t: 2, file: 'assets/library/voiceover/freeloader-munch.mp3', gain: -3 }],
   },
 };

@@ -314,9 +314,13 @@ export const DO_NOT_TOUCH = shot(
   {
     light: 'night',
     redChair: FIFTH_CHAIR,
-    voices: [{ id: 'A01', who: 'freeloader', at: L + 2 }],
+    voices: [
+      { id: 'A01', who: 'freeloader', at: L + 2 },
+      /* From the dark behind us: he is not in the picture. */
+      { id: 'A11', who: 'billpayer', at: L + 6.5 },
+    ],
     scene: {
-      seconds: L + 6.4,
+      seconds: L + 9.2,
       hour: 3,
       struck: EVERY_CHAIR,
       dressing: [],
@@ -357,7 +361,7 @@ export const DO_NOT_TOUCH = shot(
           fov: 34,
         },
         {
-          t: L + 6.4,
+          t: L + 9.2,
           target: [TABLE.x + 0.08, 0.95, TABLE.z - 0.1],
           azimuth: -4,
           pitch: 17,
@@ -374,6 +378,13 @@ export const DO_NOT_TOUCH = shot(
       to: L + 5.8,
       text: 'It says "do not touch". Not "do not eat".',
       tone: 'whisper',
+    },
+    {
+      who: 'billpayer',
+      from: L + 6.5,
+      to: L + 9.1,
+      text: 'Fridge lock. Ordering it now.',
+      tone: 'say',
     },
   ],
 );

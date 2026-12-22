@@ -42,8 +42,6 @@ const PROFILE = {
   build: { height: 1, girth: 1 },
 };
 
-/** Long enough for a release to finish its glide, even at a software renderer's pace. */
-const MOMENT_MS = 700;
 /** Under this, in metres, he has not moved: the glide after a release is 0.1 m. */
 const STILL_M = 0.01;
 /** Frames a drift is measured over: a walk covers 0.15 m a frame at the mover's longest step. */
@@ -76,6 +74,21 @@ async function settle(page: Page): Promise<void> {
     (target) => (window.__roomatePerf as unknown as { frames: number }).frames >= target,
     start + 6,
     { timeout: 60_000 },
+  );
+}
+
+/**
+ * Let the game draw this many frames. Time in this spec is frames, never
+ * milliseconds: on a loaded machine a software renderer may draw one frame
+ * in the time a real phone draws sixty, and a push that was "held for 700
+ * ms" was sometimes held for no frame at all.
+ */
+async function advance(page: Page, count: number): Promise<void> {
+  const start = await frames(page);
+  await page.waitForFunction(
+    (target) => (window.__roomatePerf as unknown as { frames: number }).frames >= target,
+    start + count,
+    { timeout: 90_000 },
   );
 }
 
@@ -157,7 +170,7 @@ test('the raccoon rests unless the player moves him', async ({ page }, testInfo)
     await page.mouse.move(cx, cy);
     await page.mouse.down();
     await page.mouse.move(cx, cy - 30, { steps: 4 });
-    await page.waitForTimeout(MOMENT_MS);
+    await advance(page, 8);
     expect.soft(gap(from, await where(page)), 'walked while held').toBeGreaterThan(0.2);
     expect.soft(await driver(page), 'the player is driving').toBe('player');
     await page.mouse.up();
@@ -170,7 +183,7 @@ test('the raccoon rests unless the player moves him', async ({ page }, testInfo)
     await page.mouse.move(cx, cy);
     await page.mouse.down();
     await page.mouse.move(cx + 3, cy + 2);
-    await page.waitForTimeout(300);
+    await advance(page, 4);
     expect.soft(await drift(page), 'three pixels of jitter').toBeLessThan(STILL_M);
     await page.mouse.up();
   });
@@ -180,10 +193,10 @@ test('the raccoon rests unless the player moves him', async ({ page }, testInfo)
     await page.mouse.move(ex, cy);
     await page.mouse.down();
     await page.mouse.move(ex - 2, cy + 1);
-    await page.waitForTimeout(300);
+    await advance(page, 4);
     expect.soft(await drift(page), 'edge landing').toBeLessThan(STILL_M);
     await page.mouse.up();
-    await page.waitForTimeout(MOMENT_MS);
+    await advance(page, 8);
   });
 
   expect(errors, errors.join('\n')).toEqual([]);
@@ -202,31 +215,31 @@ test('the raccoon stops when the game is covered or left', async ({ page }, test
     await page.mouse.move(cx, cy);
     await page.mouse.down();
     await page.mouse.move(cx + 20, cy - 24, { steps: 3 });
-    await page.waitForTimeout(400);
+    await advance(page, 6);
     await page.evaluate(() => window.dispatchEvent(new Event('blur')));
     await settle(page);
     expect.soft(await drift(page), 'after blur').toBeLessThan(STILL_M);
     await page.mouse.up();
-    await page.waitForTimeout(300);
+    await advance(page, 4);
   });
 
   await test.step('9. the page being hidden with the stick held stops him', async () => {
     await page.mouse.move(cx, cy);
     await page.mouse.down();
     await page.mouse.move(cx - 20, cy + 24, { steps: 3 });
-    await page.waitForTimeout(400);
+    await advance(page, 6);
     await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
     await settle(page);
     expect.soft(await drift(page), 'after hide').toBeLessThan(STILL_M);
     await page.mouse.up();
-    await page.waitForTimeout(300);
+    await advance(page, 4);
   });
 
   await test.step('7. a sheet opening with the stick held stops him', async () => {
     await page.mouse.move(cx, cy);
     await page.mouse.down();
     await page.mouse.move(cx + 22, cy + 22, { steps: 3 });
-    await page.waitForTimeout(400);
+    await advance(page, 6);
     const pressed = await page.evaluate(() => {
       const key = document.querySelector<HTMLElement>('[data-testid="pause-button"]');
       key?.click();
@@ -264,24 +277,24 @@ test('the raccoon stops for a swallowed key and a turned phone', async ({ page }
         new KeyboardEvent('keyup', { code: 'MetaLeft', key: 'Meta', bubbles: true }),
       );
     });
-    await page.waitForTimeout(300);
+    await advance(page, 4);
     expect.soft(await drift(page), 'after a command-key chord').toBeLessThan(STILL_M);
     /* Whatever happened, put the key back up for the steps after this one. */
     await page.keyboard.press('KeyD');
-    await page.waitForTimeout(MOMENT_MS);
+    await advance(page, 8);
   });
 
   await test.step('turning the phone with the stick held stops him', async () => {
     await page.mouse.move(cx, cy);
     await page.mouse.down();
     await page.mouse.move(cx - 24, cy - 20, { steps: 3 });
-    await page.waitForTimeout(400);
+    await advance(page, 6);
     await page.setViewportSize({ width: 844, height: 390 });
     await settle(page);
     expect.soft(await drift(page), 'after a turn').toBeLessThan(STILL_M);
     await page.mouse.up();
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.waitForTimeout(MOMENT_MS);
+    await advance(page, 8);
   });
 
   expect(errors, errors.join('\n')).toEqual([]);
@@ -307,10 +320,10 @@ test('a thumb on the stick and a finger on the room is not a pinch', async ({ pa
     for (let step = 0; step <= 6; step += 1) {
       const finger = { id: 2, x: 150 + step * 34, y: 420 - step * 40 };
       await touch(cdp, step === 0 ? 'touchStart' : 'touchMove', [stick, finger]);
-      await page.waitForTimeout(40);
+      await advance(page, 1);
     }
     await touch(cdp, 'touchEnd', []);
-    await page.waitForTimeout(MOMENT_MS * 2);
+    await advance(page, 14);
     const after = await cameraDistance(page);
     expect
       .soft(Math.abs(after - before) / before, 'zoom changed by a stick thumb and an orbit finger')

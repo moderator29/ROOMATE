@@ -213,7 +213,6 @@ export function FurnitureModelView({
    * a piece on a faded wall goes with the wall (`camera/foregroundFade.ts`).
    * Its own materials are made only the first time it has to fade.
    */
-  const root = useRef<Group>(null);
   const elevation = object.elevation ?? 0;
   const hung = hangsOnWall(object);
   useEffect(() => {
@@ -242,7 +241,14 @@ export function FurnitureModelView({
             material.needsUpdate = true;
           }
         }
-        if (root.current !== null) root.current.visible = opacity > 0.02;
+        /*
+         * Gone is the material's own switch, not the group's: the piece is a
+         * still shadow caster (`render/stillCasters.ts`), and hiding the
+         * group would have the sun's kept shadow map drawn again each time a
+         * piece came or went as he walked. Its shadow stays on the floor.
+         */
+        const shown = opacity > 0.02;
+        for (const { material } of ghost) material.visible = shown;
       },
     );
     return () => {
@@ -264,7 +270,6 @@ export function FurnitureModelView({
 
   return (
     <group
-      ref={root}
       name={object.id}
       position={[object.x, object.elevation ?? 0, object.z]}
       rotation={[0, object.rotation * DEG + placed.turn, 0]}

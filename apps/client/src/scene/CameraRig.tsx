@@ -123,6 +123,11 @@ export function lowCameraShare(position: number): number {
   return t * t * (3 - 2 * t);
 }
 
+/** Behind `?debug=1` only: `camfade=0` leaves furniture alone, for a before and after of its cost. */
+const FADE_OFF =
+  typeof window !== 'undefined' &&
+  debugEnabled() &&
+  new URLSearchParams(window.location.search).get('camfade') === '0';
 const corner = new Vector3();
 /* Reused every frame: the lens and the point it watches, for the furniture fade. */
 const fadeEye: [number, number, number] = [0, 0, 0];
@@ -880,19 +885,21 @@ export function CameraRig({
     wallFadeUniforms.uFadeFocus.value.set(t[0], t[1], t[2]);
     /* Furniture in the way, and what hangs on a faded wall, in the same pass. */
     keepForeground(usingId, playerBody.y);
+    /* `?debug=1&camfade=0`: furniture is left alone, to measure what clearing it costs a frame. */
     fadeEye[0] = camera.position.x;
     fadeEye[1] = camera.position.y;
     fadeEye[2] = camera.position.z;
     fadeFocus[0] = t[0];
     fadeFocus[1] = t[1];
     fadeFocus[2] = t[2];
-    stepForegroundFade(
-      fadeEye,
-      fadeFocus,
-      wallFadeUniforms.uFadeStrength.value,
-      delta,
-      Math.tan((fov * Math.PI) / 360) * aspect,
-    );
+    if (!FADE_OFF)
+      stepForegroundFade(
+        fadeEye,
+        fadeFocus,
+        wallFadeUniforms.uFadeStrength.value,
+        delta,
+        Math.tan((fov * Math.PI) / 360) * aspect,
+      );
 
     // What the world lane reads to decide what to stream, and what the debug
     // read-out and the camera spec check.

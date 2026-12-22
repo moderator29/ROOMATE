@@ -476,7 +476,7 @@ export const REST = {
         trail: 0.6,
       },
       /** The soft shadow on the floor under feet that hang, metres. */
-      shadow: { acrossM: 0.52, longM: 0.4, aheadM: 0.05, overM: 0.028, opacity: 0.6 },
+      shadow: { acrossM: 0.52, longM: 0.4, aheadM: 0.05, overM: 0.028, opacity: 0.4 },
       swing: { everySeconds: 11, forSeconds: 3.6, beats: 2, degrees: 11 },
     },
     /** In upholstery his calf dents the front edge: how far past it his knee joint stops. */

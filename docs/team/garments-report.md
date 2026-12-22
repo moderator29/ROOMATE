@@ -191,10 +191,41 @@ Bill-Payer 5.6, the Musician 9.5 and the Meter Reader 4.2 (shoes wider than the
 trouser leg), the Gym Bro 19.0 (tail and nape). On it: Freeloader, Boss Lady,
 Crypto Degen, Rider, Cook, Nurse, Student, Tech Bro, Banker.
 
-Still seen: flat planes of fur at the nape of the Crypto Degen and the Tech
+Still seen then (all but the last fixed in round six): flat planes of fur at the nape of the Crypto Degen and the Tech
 Bro, and on the Crypto Degen's tail by the seat; a pale chip on the tongue of
 the Student's and the Tech Bro's shoes; slivers beside the Rider's chin strap;
 hems a little flared.
+
+## Round six: the last round on the suit (session C)
+
+- **The hem is made for its wearer.** The Banker's trousers ended crumpled over
+  his own shoes and that crumple, stretched, was the flare and the zigzag. The
+  file now stops under the knee where a leg is one clean ring (`legCut`), and
+  `liftedHem.ts` builds the rest: straight down, a level edge with a small
+  break on the instep, clear of his own shoe, closed inside, and moved all as
+  one by the ankle, so it cannot open in a stride.
+- **Nothing on a raccoon is repainted.** The flat grey planes were a strip of
+  one colour I put between his fur and his own clothes. It is gone. Where the
+  two meet, his fur's corners go in under the cloth too, so what shows is his
+  own fur running in. The back collar stands a little higher over it.
+- **The Rider's slivers** were ruff tips and strap pulled down with his collar.
+  A ruff over the neck joint is never pulled now.
+- **Shoe tops** under a hem stay whole: nothing of a shoe below the hem moves.
+- **The red blotch in the Banker's palm is his own texture**, there undressed.
+- **The new tests against the old code** (`b8589d20`): 9 of 13 fail there. The
+  other four hold what must not change (an arm inside a sleeve, a body far
+  off, cloth with no leg, a tube with no gap).
+
+Off the list as well: the Boss Lady (paws broader than the trouser leg). The
+Bill-Payer (0.7) and the Musician (0.5) are close with the new hem and stay
+off: no third round.
+
+**Scored on the final sheets** (`13a`, `13b` standing, `14a`, `14b` walking).
+Off, for faults of their own: the Cook (6), the Student (7), the Tech Bro (7).
+Left on the list: the Freeloader, Crypto Degen, Rider, Nurse and Banker, 8
+standing but **7 walking**. In a stride a thin dark slit stands out each side
+of the back collar. It is on every wearer, so it is the cloth, not the fit,
+and it is not fixed. The suit is not ready to release until it is.
 
 ## Which of the 103 inventory items this method can make
 

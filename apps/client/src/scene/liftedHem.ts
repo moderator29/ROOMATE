@@ -1,250 +1,186 @@
 /**
- * A trouser hem over the wearer's own shoe or paw.
+ * The end of a trouser leg, made for whoever wears it.
  *
- * The trousers were cut to the shoes of the raccoon they came off. On
- * another's they cut through a high top, or left its heel standing out
- * behind. Near the ankle the cloth is brought out to clear his foot by a
- * little, and where the foot runs on forward it rides up over the instep and
- * breaks there, as a trouser does.
+ * Cloth lifted off a raccoon ends crumpled over his own shoes, and that
+ * crumple fits nobody else: stretched to another's ankle it stood out like a
+ * torn bell. So the garment's file stops just under the knee, in one clean
+ * ring, and the rest of the leg is built here: straight down from that ring
+ * to a level edge, standing clear of the wearer's own shoe or paw all round,
+ * closed inside, and moved as one with his ankle so that it cannot open in a
+ * stride. It carries the colour of the cloth it hangs from.
  */
 
 import { weld } from './clothGrid.ts';
-import { jointAt, type ClothSurface, type SkinnedSurface } from './liftedReach.ts';
+import { jointAt, type SkinnedSurface } from './liftedReach.ts';
 
-/** How far over the ankle joint a hem is let out from, and under it a foot is measured to. */
-const OVER = 0.22;
-const UNDER = 0.13;
-/** The most a hem is brought out; where the foot is wider still it rides up instead. */
-const LET_OUT = 0.05;
-/** Behind, over a heel, it may stand out further: nothing there lets it ride up. */
-const LET_OUT_BEHIND = 0.12;
-const RIDE_UP = 0.13;
+/** Cloth as it is drawn: everything a vertex has, and the triangles. */
+export interface ClothMesh {
+  readonly position: ArrayLike<number>;
+  readonly normal: ArrayLike<number>;
+  readonly uv: ArrayLike<number>;
+  /** Four joint places a vertex, into `joints` as given to `hemLegs`. */
+  readonly skinIndex: ArrayLike<number>;
+  readonly skinWeight: ArrayLike<number>;
+  readonly index: ArrayLike<number>;
+}
+
+/** A trouser leg is cut no higher over the knee joint than this; a jacket's hem is. */
+const KNEE_OVER = 0.06;
+/** Rings from the cut to the hem. */
+const ROWS = 6;
+/** A hem hangs as low as this against the ankle joint, and is taken up as far as this if his foot is broad. */
+const LOWEST = -0.05;
+const HIGHEST = 0.12;
+const STEP = 0.01;
+/** It may stand this much wider than the leg it hangs from before it is taken up instead. */
+const WIDER = 0.035;
+/** And over a sloping shoe or a broad paw no more than this. */
+const WIDEST = 0.028;
+/** The shoe is measured from this far under the hem: its top slopes in under it, and must not come through. */
+const UNDER_IT = 0.03;
 /** Clear of the shoe by this. */
-const CLEAR = 0.014;
+const CLEAR = 0.016;
+/** The front of a hem rests on the instep: higher than the back by this, the one break it has. */
+const BREAK = 0.018;
+/** His foot is measured round the ankle this many ways, out to this far from its joint: a tail hangs further. */
 const SIDES = 24;
-const STEP = 0.02;
-const ROWS = Math.ceil((OVER + UNDER + RIDE_UP) / STEP);
+const NEAR = 0.32;
+/** A shoe's heel, whichever joint moves it, comes no higher over the ankle joint than this. */
+const HEEL = 0.03;
+/** The dark inside: this far up, and this much smaller. */
+const INSIDE_UP = 0.05;
+const INSIDE_IN = 0.3;
+/** Its rim lies just inside the hem's own edge, or the two would show through each other. */
+const RIM_IN = 0.05;
 
-export function drapeHems(
-  position: Float32Array,
-  cloth: Omit<ClothSurface, 'position'>,
+/**
+ * The cloth with its trouser legs finished on this wearer. `joints` names the
+ * joints `skinIndex` counts in. Cloth with no open leg comes back as it was.
+ * `dark` is the place on the map the inside of a sleeve is coloured from.
+ */
+export function hemLegs(
+  cloth: ClothMesh,
+  joints: readonly string[],
   body: SkinnedSurface,
   clothes: ArrayLike<number> | undefined,
-): void {
-  for (const side of ['Left', 'Right']) {
+  dark: readonly [number, number] | null,
+): ClothMesh {
+  const out = {
+    position: Array.from(cloth.position),
+    normal: Array.from(cloth.normal),
+    uv: Array.from(cloth.uv),
+    skinIndex: Array.from(cloth.skinIndex),
+    skinWeight: Array.from(cloth.skinWeight),
+    index: Array.from(cloth.index),
+  };
+  const before = out.index.length;
+  for (const side of ['Left', 'Right'] as const) {
     const ankle = jointAt(body, `${side}Foot`);
-    if (ankle === null) continue;
-    const low = ankle[1] - UNDER;
-    const moves = (names: readonly string[], skin: SkinLike, v: number): boolean => {
-      let share = 0;
-      for (let k = 0; k < 4; k += 1) {
-        const name = names[skin.skinIndex[v * 4 + k] ?? 0] ?? '';
-        if (name.startsWith(side) && /Leg|Foot|Toe/.test(name))
-          share += skin.skinWeight[v * 4 + k] ?? 0;
-      }
-      return share > 0.5;
-    };
-    const hem = [...new Set(Array.from(cloth.index))].filter(
-      (v) => (position[v * 3 + 1] ?? 0) < ankle[1] + OVER && moves(cloth.joints, cloth, v),
-    );
-    if (hem.length === 0) continue;
-    const top = ankle[1] + OVER;
-    centre(position, hem, body, side, ankle, top);
-    const middle = [0, 2].map(
-      (axis) => hem.reduce((sum, v) => sum + (position[v * 3 + axis] ?? 0), 0) / hem.length,
-    );
-    const bin = (x: number, z: number): number =>
-      Math.floor(
-        ((Math.atan2(z - (middle[1] ?? 0), x - (middle[0] ?? 0)) / (2 * Math.PI) + 1) % 1) * SIDES,
-      ) % SIDES;
-
-    /* How far his foot reaches each way round, height by height. */
-    const reach = new Float32Array(SIDES * ROWS);
-    const note = (x: number, y: number, z: number): void => {
-      const row = Math.floor((y - low) / STEP);
-      if (row < 0 || row >= ROWS) return;
-      const at = bin(x, z) * ROWS + row;
-      const far = Math.hypot(x - (middle[0] ?? 0), z - (middle[1] ?? 0));
-      reach[at] = Math.max(reach[at] ?? 0, far);
-    };
-    for (let t = 0; t < body.index.length / 3; t += 1) {
-      if (clothes?.[t] === 1) continue;
-      const c = [0, 1, 2].map((k) => body.index[t * 3 + k] ?? 0);
-      if (!c.every((v) => footOf(body, v, side))) continue;
-      const p = (k: number, axis: number): number => body.position[(c[k] ?? 0) * 3 + axis] ?? 0;
-      for (const [a, b, d] of SPREAD)
-        note(
-          p(0, 0) * a + p(1, 0) * b + p(2, 0) * d,
-          p(0, 1) * a + p(1, 1) * b + p(2, 1) * d,
-          p(0, 2) * a + p(1, 2) * b + p(2, 2) * d,
-        );
-    }
-    const footAt = (s: number, y: number): number => {
-      const row = Math.max(0, Math.floor((y - low) / STEP));
-      let most = 0;
-      for (let ds = -1; ds <= 1; ds += 1)
-        for (let dr = 0; dr <= 1; dr += 1)
-          most = Math.max(most, reach[((s + ds + SIDES) % SIDES) * ROWS + row + dr] ?? 0);
-      return most;
-    };
-
-    /* The hem as it was cut: how low it hangs and how wide it stands, each way round. */
-    const hangs = new Float32Array(SIDES).fill(Infinity);
-    const wide = new Float32Array(SIDES);
-    for (const v of hem) {
-      const x = position[v * 3] ?? 0;
-      const y = position[v * 3 + 1] ?? 0;
-      const z = position[v * 3 + 2] ?? 0;
-      const s = bin(x, z);
-      if (y >= (hangs[s] ?? Infinity)) continue;
-      hangs[s] = y;
-      wide[s] = Math.hypot(x - (middle[0] ?? 0), z - (middle[1] ?? 0));
-    }
-    if (hangs.every((y) => y === Infinity)) continue;
-    /* A side with no corner of the hem on it takes its neighbour's. */
-    for (let pass = 0; pass < SIDES; pass += 1)
-      for (let s = 0; s < SIDES; s += 1) {
-        const before = (s + SIDES - 1) % SIDES;
-        if (hangs[s] !== Infinity || hangs[before] === Infinity) continue;
-        hangs[s] = hangs[before] ?? 0;
-        wide[s] = wide[before] ?? 0;
-      }
-
-    /* How far up and out it must go to clear him, as one smooth line round the ankle. */
-    const up = new Float32Array(SIDES);
-    const out = new Float32Array(SIDES);
-    for (let s = 0; s < SIDES; s += 1) {
-      const y = hangs[s] ?? 0;
-      const far = wide[s] ?? 0;
-      const behind = Math.sin(((s + 0.5) / SIDES) * 2 * Math.PI) < -0.5;
-      const most = behind ? LET_OUT_BEHIND : LET_OUT;
-      let lift = 0;
-      while (lift < RIDE_UP && footAt(s, y + lift) + CLEAR > far + most) lift += STEP;
-      up[s] = lift;
-      out[s] = Math.min(most, Math.max(0, footAt(s, y + lift) + CLEAR - far));
-    }
-    const rise = eased(up, 1);
-    const letOut = eased(out, 2);
-
-    const welded = weld(position);
-    const moved = new Map<number, readonly [number, number, number]>();
-    for (const v of new Set(hem.map((one) => welded[one] ?? one))) {
-      const x = (position[v * 3] ?? 0) - (middle[0] ?? 0);
-      const y = position[v * 3 + 1] ?? 0;
-      const z = (position[v * 3 + 2] ?? 0) - (middle[1] ?? 0);
-      const far = Math.hypot(x, z) || 1e-6;
-      const turn = ((Math.atan2(z, x) / (2 * Math.PI) + 1) % 1) * SIDES - 0.5;
-      const down = Math.min(1, Math.max(0, (top - y) / (top - between(hangs, turn) || 1)));
-      const share = down * down * (3 - 2 * down);
-      const wider = 1 + (between(letOut, turn) * share) / far;
-      moved.set(v, [
-        (middle[0] ?? 0) + x * wider,
-        y + between(rise, turn) * share,
-        (middle[1] ?? 0) + z * wider,
-      ]);
-    }
-    /* Everything at the same place goes with it: a seam's other side, and the rim of the hem's dark end. */
-    welded.forEach((w, v) => {
-      const to = moved.get(w);
-      if (to !== undefined) position.set(to, v * 3);
-    });
+    const shin = joints.indexOf(`${side}Leg`);
+    const foot = joints.indexOf(`${side}Foot`);
+    const knee = jointAt(body, `${side}Leg`);
+    const loop = openLeg(cloth, ankle?.[0] ?? 0, (knee?.[1] ?? -Infinity) + KNEE_OVER);
+    if (ankle === null || shin < 0 || foot < 0 || loop.length < 3) continue;
+    const shoe = measure(body, clothes, side, ankle);
+    finish(out, loop, ankle, shoe, shin, foot, dark);
   }
+  return out.index.length === before ? cloth : out;
 }
 
-/** The most a hem is moved to sit over his ankle. */
-const SHIFT = 0.04;
-/** His ankle is measured from this far under its joint to this far over it. */
-const SHAFT = [-0.02, 0.08] as const;
-/** The rig stands an ankle well forward in some shoes: his heel is this far from it, his tail further. */
-const SHAFT_WIDE = 0.32;
+/** The open edge of a trouser leg, corner to corner: pairs of vertices as their own triangle has them. */
+function openLeg(cloth: ClothMesh, aside: number, under: number): (readonly [number, number])[] {
+  const welded = weld(cloth.position);
+  const uses = new Map<string, number>();
+  const key = (a: number, b: number): string => {
+    const wa = welded[a] ?? 0;
+    const wb = welded[b] ?? 0;
+    return wa < wb ? `${String(wa)},${String(wb)}` : `${String(wb)},${String(wa)}`;
+  };
+  const edges: (readonly [number, number])[] = [];
+  for (let t = 0; t < cloth.index.length; t += 3)
+    for (let e = 0; e < 3; e += 1) {
+      const a = cloth.index[t + e] ?? 0;
+      const b = cloth.index[t + ((e + 1) % 3)] ?? 0;
+      uses.set(key(a, b), (uses.get(key(a, b)) ?? 0) + 1);
+      edges.push([a, b]);
+    }
+  /* By place, not by joint: the rigging gave the inside of a leg to the hips and the other leg. */
+  const ofLeg = (v: number): boolean =>
+    (cloth.position[v * 3 + 1] ?? 0) < under && (cloth.position[v * 3] ?? 0) * aside > 0;
+  return edges.filter(([a, b]) => uses.get(key(a, b)) === 1 && ofLeg(a) && ofLeg(b));
+}
 
-/**
- * Moves the end of a trouser leg to stand round his own ankle: the raccoon
- * it came off may stand further forward on his feet, and a hem hung there
- * left the wearer's heel outside it.
- */
-function centre(
-  position: Float32Array,
-  hem: readonly number[],
+interface Shoe {
+  /** The middle of his ankle at a height. */
+  readonly middle: (y: number) => readonly [number, number];
+  /** How far from a middle his foot reaches this way round, anywhere at or over a height. */
+  readonly reach: (y: number, middle: readonly [number, number]) => Float32Array;
+}
+
+/** His foot and shin near the ankle, without his own trousers. */
+function measure(
   body: SkinnedSurface,
+  clothes: ArrayLike<number> | undefined,
   side: string,
   ankle: readonly number[],
-  top: number,
-): void {
-  const box = (
-    points: Iterable<number>,
-    from: ArrayLike<number>,
-  ): readonly [number, number] | null => {
-    const low = [Infinity, Infinity];
-    const high = [-Infinity, -Infinity];
-    for (const v of points)
-      [0, 2].forEach((axis, i) => {
-        low[i] = Math.min(low[i] ?? 0, from[v * 3 + axis] ?? 0);
-        high[i] = Math.max(high[i] ?? 0, from[v * 3 + axis] ?? 0);
-      });
-    if (low[0] === Infinity) return null;
-    return [((low[0] ?? 0) + (high[0] ?? 0)) / 2, ((low[1] ?? 0) + (high[1] ?? 0)) / 2];
+): Shoe {
+  const points: (readonly [number, number, number])[] = [];
+  /** His ankle with his own trousers on it: enough of it on every raccoon to find its middle. */
+  const all: (readonly [number, number, number])[] = [];
+  const footed = (v: number): boolean => {
+    let share = 0;
+    for (let k = 0; k < 4; k += 1) {
+      const name = body.joints[body.skinIndex[v * 4 + k] ?? 0] ?? '';
+      if (name.startsWith(side) && /tLeg$|Foot|Toe/.test(name))
+        share += body.skinWeight[v * 4 + k] ?? 0;
+    }
+    return share > 0.5;
   };
-  const level = (y: number): boolean =>
-    y > (ankle[1] ?? 0) - SHAFT[0] && y < (ankle[1] ?? 0) + SHAFT[1];
-  const shaft: number[] = [];
-  for (let v = 0; v < body.position.length / 3; v += 1) {
-    if (!level(body.position[v * 3 + 1] ?? 0) || !footOf(body, v, side, /tLeg$|Foot|Toe/)) continue;
-    /* A tail hangs to the ankle too, and the rigging gave some of it to the shin. */
-    const off = Math.hypot(
-      (body.position[v * 3] ?? 0) - (ankle[0] ?? 0),
-      (body.position[v * 3 + 2] ?? 0) - (ankle[2] ?? 0),
-    );
-    if (off < SHAFT_WIDE) shaft.push(v);
+  const shod = (v: number): boolean => {
+    let share = 0;
+    for (let k = 0; k < 4; k += 1)
+      if (/Foot|Toe/.test(body.joints[body.skinIndex[v * 4 + k] ?? 0] ?? ''))
+        share += body.skinWeight[v * 4 + k] ?? 0;
+    return share > 0.5;
+  };
+  for (let t = 0; t < body.index.length / 3; t += 1) {
+    const c = [0, 1, 2].map((k) => body.index[t * 3 + k] ?? 0);
+    if (!c.every(footed)) continue;
+    const at = (k: number, axis: number): number => body.position[(c[k] ?? 0) * 3 + axis] ?? 0;
+    for (const [a, b, d] of SPREAD) {
+      const p = [0, 1, 2].map((axis) => at(0, axis) * a + at(1, axis) * b + at(2, axis) * d);
+      const [x = 0, y = 0, z = 0] = p;
+      if (y < (ankle[1] ?? 0) + LOWEST - UNDER_IT || y > (ankle[1] ?? 0) + 2 * HIGHEST) continue;
+      if (Math.hypot(x - (ankle[0] ?? 0), z - (ankle[2] ?? 0)) > NEAR) continue;
+      all.push([x, y, z]);
+      /* Shin fur is taken in under the cloth; a shoe is not, nor a heel the shin moves. */
+      if (clothes?.[t] === 1 || (y > (ankle[1] ?? 0) + HEEL && !c.some(shod))) continue;
+      points.push([x, y, z]);
+    }
   }
-  const his = box(shaft, body.position);
-  const cut = box(
-    hem.filter((v) => level(position[v * 3 + 1] ?? 0)),
-    position,
-  );
-  if (his === null || cut === null) return;
-  const by = [his[0] - cut[0], his[1] - cut[1]].map((d) => Math.min(SHIFT, Math.max(-SHIFT, d)));
-  const welded = weld(position);
-  const drawn = new Set(hem.map((v) => welded[v] ?? v));
-  const y = Float32Array.from({ length: welded.length }, (_, v) => position[v * 3 + 1] ?? 0);
-  welded.forEach((w, v) => {
-    if (!drawn.has(w)) return;
-    const down = Math.min(1, Math.max(0, (top - (y[v] ?? 0)) / (top - (ankle[1] ?? 0))));
-    const share = down * down * (3 - 2 * down);
-    position[v * 3] = (position[v * 3] ?? 0) + (by[0] ?? 0) * share;
-    position[v * 3 + 2] = (position[v * 3 + 2] ?? 0) + (by[1] ?? 0) * share;
-  });
+  return {
+    middle: (y) => {
+      const level = all.filter((p) => p[1] >= y && p[1] < y + 0.06);
+      if (level.length === 0) return [ankle[0] ?? 0, ankle[2] ?? 0];
+      /* Between the outermost tenths: a tuft of tail the rigging gave to the shin is not his ankle. */
+      const span = (axis: 0 | 2): number => {
+        const sorted = level.map((p) => p[axis]).sort((p, q) => p - q);
+        const at = (share: number): number => sorted[Math.floor(share * (sorted.length - 1))] ?? 0;
+        return (at(0.1) + at(0.9)) / 2;
+      };
+      return [span(0), span(2)];
+    },
+    reach: (y, middle) => {
+      const out = new Float32Array(SIDES);
+      for (const [x, py, z] of points) {
+        if (py < y) continue;
+        const s = sideOf(x - middle[0], z - middle[1]);
+        out[s] = Math.max(out[s] ?? 0, Math.hypot(x - middle[0], z - middle[1]));
+      }
+      return out;
+    },
+  };
 }
-
-/**
- * One smooth line from what was asked side by side. Over `reach` sides of two
- * or more it is never less than was asked; a rise takes one, since a hem
- * that rides too high shows the dark inside it.
- */
-function eased(asked: Float32Array, reach: number): Float32Array {
-  const at = (from: Float32Array, s: number): number => from[(s + SIDES) % SIDES] ?? 0;
-  const most = asked.map((_, s) => {
-    let top = 0;
-    for (let d = -reach; d <= reach; d += 1) top = Math.max(top, at(asked, s + d));
-    return top;
-  });
-  return most.map((_, s) => {
-    let sum = 0;
-    for (let d = -2; d <= 2; d += 1) sum += at(most, s + d);
-    return sum / 5;
-  });
-}
-
-/** A value read between two sides. */
-function between(from: Float32Array, turn: number): number {
-  const a = Math.floor(turn);
-  const share = turn - a;
-  return (
-    (from[(a + SIDES) % SIDES] ?? 0) * (1 - share) + (from[(a + 1 + SIDES) % SIDES] ?? 0) * share
-  );
-}
-
-type SkinLike = Pick<ClothSurface, 'skinIndex' | 'skinWeight'>;
 
 /** Places over a triangle to measure it at. */
 const SPREAD: readonly (readonly [number, number, number])[] = [
@@ -257,12 +193,172 @@ const SPREAD: readonly (readonly [number, number, number])[] = [
   [1 / 3, 1 / 3, 1 / 3],
 ];
 
-/** Whether joints of this side, the foot's unless others are named, move most of a vertex. */
-function footOf(body: SkinnedSurface, v: number, side: string, which = /Foot|Toe/): boolean {
-  let share = 0;
-  for (let k = 0; k < 4; k += 1) {
-    const name = body.joints[body.skinIndex[v * 4 + k] ?? 0] ?? '';
-    if (name.startsWith(side) && which.test(name)) share += body.skinWeight[v * 4 + k] ?? 0;
+const turnOf = (x: number, z: number): number =>
+  ((Math.atan2(z, x) / (2 * Math.PI) + 1) % 1) * SIDES;
+const sideOf = (x: number, z: number): number => Math.floor(turnOf(x, z)) % SIDES;
+
+/** Never less than was asked anywhere, and round: no step from one side to the next. */
+function rounded(asked: Float32Array): Float32Array {
+  const at = (from: Float32Array, s: number): number => from[(s + SIDES) % SIDES] ?? 0;
+  const over = (reach: number, from: Float32Array, take: (a: number, b: number) => number) =>
+    from.map((_, s) => {
+      let sum = 0;
+      for (let d = -reach; d <= reach; d += 1) sum = take(sum, at(from, s + d));
+      return sum;
+    });
+  return over(3, over(3, asked, Math.max), (a, b) => a + b).map((sum) => sum / 7);
+}
+
+/** A value read between two sides. */
+function between(from: Float32Array, turn: number): number {
+  const a = Math.floor(turn - 0.5);
+  const share = turn - 0.5 - a;
+  return (
+    (from[(a + SIDES) % SIDES] ?? 0) * (1 - share) + (from[(a + 1 + SIDES) % SIDES] ?? 0) * share
+  );
+}
+
+interface Arrays {
+  position: number[];
+  normal: number[];
+  uv: number[];
+  skinIndex: number[];
+  skinWeight: number[];
+  index: number[];
+}
+
+function finish(
+  out: Arrays,
+  loop: readonly (readonly [number, number])[],
+  ankle: readonly number[],
+  shoe: Shoe,
+  shin: number,
+  foot: number,
+  dark: readonly [number, number] | null,
+): void {
+  const corners = [...new Set(loop.flat())];
+  const place = (v: number, axis: number): number => out.position[v * 3 + axis] ?? 0;
+  const mean = (axis: number): number =>
+    corners.reduce((sum, v) => sum + place(v, axis), 0) / corners.length;
+  const top = [mean(0), mean(2)] as const;
+  const girth =
+    corners.reduce((sum, v) => sum + Math.hypot(place(v, 0) - top[0], place(v, 2) - top[1]), 0) /
+    corners.length;
+
+  /* As low as it can hang without standing wider than a straight leg: a broad foot takes it up. */
+  let low = (ankle[1] ?? 0) + LOWEST;
+  while (low < (ankle[1] ?? 0) + HIGHEST) {
+    const most = Math.max(...shoe.reach(low, shoe.middle(low)));
+    if (most + CLEAR <= girth + WIDER) break;
+    low += STEP;
   }
-  return share > 0.5;
+  const middle = shoe.middle(low);
+  const wide = rounded(
+    shoe
+      .reach(low - UNDER_IT, middle)
+      .map((far) => Math.max(girth, Math.min(far + CLEAR, girth + WIDEST))),
+  );
+
+  /** A corner of the ring at `row`, hung from corner `v` of the cut. */
+  const hang = (v: number, row: number): { at: number[]; out: number[] } => {
+    const share = row / ROWS;
+    const ease = share * share * (3 - 2 * share);
+    const x = place(v, 0) - top[0];
+    const z = place(v, 2) - top[1];
+    const far = Math.hypot(x, z) || 1e-6;
+    const wider = far + (between(wide, turnOf(x, z)) - far) * ease;
+    /* Resting on the instep in front, and level behind it. */
+    const front = Math.max(0, z / far);
+    const y = place(v, 1) + (low + BREAK * front * front - place(v, 1)) * share;
+    return {
+      at: [
+        top[0] + (middle[0] - top[0]) * ease + (x / far) * wider,
+        y,
+        top[1] + (middle[1] - top[1]) * ease + (z / far) * wider,
+      ],
+      out: [x / far, 0, z / far],
+    };
+  };
+  const add = (
+    at: readonly number[],
+    normal: readonly number[],
+    uv: readonly number[],
+    weights: readonly (readonly [number, number])[],
+  ): number => {
+    const made = out.position.length / 3;
+    out.position.push(at[0] ?? 0, at[1] ?? 0, at[2] ?? 0);
+    out.normal.push(normal[0] ?? 0, normal[1] ?? 0, normal[2] ?? 0);
+    out.uv.push(uv[0] ?? 0, uv[1] ?? 0);
+    for (let k = 0; k < 4; k += 1) {
+      out.skinIndex.push(weights[k]?.[0] ?? 0);
+      out.skinWeight.push(weights[k]?.[1] ?? 0);
+    }
+    return made;
+  };
+  /** The ankle moves the hem, all of it alike; the cut keeps what moved it. */
+  const pull = (v: number, share: number): (readonly [number, number])[] => {
+    const sum = new Map<number, number>([
+      [shin, 0.5 * share],
+      [foot, 0.5 * share],
+    ]);
+    for (let k = 0; k < 4; k += 1) {
+      const joint = out.skinIndex[v * 4 + k] ?? 0;
+      sum.set(joint, (sum.get(joint) ?? 0) + (out.skinWeight[v * 4 + k] ?? 0) * (1 - share));
+    }
+    const four = [...sum].sort((a, b) => b[1] - a[1]).slice(0, 4);
+    const total = four.reduce((all, [, weight]) => all + weight, 0) || 1;
+    return four.map(([joint, weight]) => [joint, weight / total] as const);
+  };
+
+  const centre =
+    dark === null
+      ? -1
+      : add([middle[0], low + INSIDE_UP, middle[1]], [0, -1, 0], dark, [
+          [shin, 0.5],
+          [foot, 0.5],
+        ]);
+  for (const [a, b] of loop) {
+    /* Each side of the loop keeps the two places on the map its own triangle had: a seam stays a seam. */
+    const column = (v: number): number[] => {
+      const uv = [out.uv[v * 2] ?? 0, out.uv[v * 2 + 1] ?? 0];
+      const own = [0, 1, 2].map((axis) => out.normal[v * 3 + axis] ?? 0);
+      return Array.from({ length: ROWS + 1 }, (_, row) => {
+        const share = row / ROWS;
+        const { at, out: away } = hang(v, row);
+        const n = away.map((o, axis) => (own[axis] ?? 0) * (1 - share) + o * share);
+        const length = Math.hypot(...n) || 1;
+        return add(
+          at,
+          n.map((one) => one / length),
+          uv,
+          pull(v, share),
+        );
+      });
+    };
+    const left = column(a);
+    const right = column(b);
+    for (let row = 0; row < ROWS; row += 1) {
+      const [la = 0, lb = 0] = left.slice(row, row + 2);
+      const [ra = 0, rb = 0] = right.slice(row, row + 2);
+      /* The open edge ran a to b; what hangs from it runs b to a, as its neighbour would. */
+      out.index.push(ra, la, lb, ra, lb, rb);
+    }
+    if (dark === null) continue;
+    const inside = (v: number, up: number, share: number): number => {
+      const { at, out: away } = hang(v, ROWS);
+      return add(
+        [
+          (at[0] ?? 0) + (middle[0] - (at[0] ?? 0)) * share,
+          (at[1] ?? 0) + up,
+          (at[2] ?? 0) + (middle[1] - (at[2] ?? 0)) * share,
+        ],
+        away.map((one) => -one),
+        dark,
+        pull(v, 1),
+      );
+    };
+    const [ea, eb] = [inside(a, 0, RIM_IN), inside(b, 0, RIM_IN)];
+    const [fa, fb] = [inside(a, INSIDE_UP, INSIDE_IN), inside(b, INSIDE_UP, INSIDE_IN)];
+    out.index.push(eb, ea, fa, eb, fa, fb, fb, fa, centre);
+  }
 }

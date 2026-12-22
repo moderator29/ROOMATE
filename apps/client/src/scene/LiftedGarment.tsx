@@ -27,9 +27,7 @@ import {
   Vector3,
   type Material,
   type Object3D,
-  type InterleavedBufferAttribute,
   type Texture,
-  type TypedArray,
 } from 'three';
 import {
   BARE_FEET,
@@ -51,7 +49,7 @@ import {
   type FitSkeleton,
   type SkinnedSurface,
 } from './liftedFit.ts';
-import { drapeHems } from './liftedHem.ts';
+import { hemLegs } from './liftedHem.ts';
 import { tuck, type Tucked } from './liftedTuck.ts';
 import { mendSkin } from './tailWeights.ts';
 
@@ -121,28 +119,9 @@ interface Dressed {
 
 const DRESSED = new WeakMap<SkinnedMesh, Dressed>();
 
-/** An attribute with room for more vertices at the end, each a copy of one it has. */
-function longer(
-  attribute: BufferAttribute | InterleavedBufferAttribute,
-  copies: readonly number[],
-): BufferAttribute {
-  const { count, itemSize, normalized } = attribute;
-  const Numbers = attribute.array.constructor as new (length: number) => TypedArray;
-  const made = new BufferAttribute(
-    new Numbers((count + copies.length) * itemSize),
-    itemSize,
-    normalized,
-  );
-  for (let i = 0; i < count + copies.length; i += 1) {
-    const from = i < count ? i : (copies[i - count] ?? 0);
-    for (let k = 0; k < itemSize; k += 1) made.setComponent(i, k, attribute.getComponent(from, k));
-  }
-  return made;
-}
-
 /**
  * Draw the body without whatever his garments hide and tucked in under them:
- * the same skeleton and, where nothing moved, the same vertices.
+ * the same skeleton and, but for where he is tucked, the same vertices.
  */
 function redrawBody(body: SkinnedMesh, state: Dressed): void {
   state.view?.dispose();
@@ -158,45 +137,23 @@ function redrawBody(body: SkinnedMesh, state: Dressed): void {
   const tucks = [...state.tucks.values()];
   const own = plain(whole.getAttribute('position'));
   const position = Float32Array.from(own);
-  const flat = new Map<number, readonly [number, number]>();
-  for (const { position: tucked, flat: coloured } of tucks) {
-    if (tucked === undefined || coloured === undefined) continue;
+  for (const { position: tucked } of tucks) {
+    if (tucked === undefined) continue;
     for (let i = 0; i < own.length; i += 3) {
       if (tucked[i] === own[i] && tucked[i + 1] === own[i + 1] && tucked[i + 2] === own[i + 2])
         continue;
       for (let axis = 0; axis < 3; axis += 1) position[i + axis] = tucked[i + axis] ?? 0;
     }
-    for (let i = 0; i < coloured.length; i += 3)
-      flat.set(coloured[i] ?? 0, [coloured[i + 1] ?? 0, coloured[i + 2] ?? 0]);
   }
   const kept: number[] = [];
-  const copies: number[] = [];
-  const places: (readonly [number, number])[] = [];
-  const first = own.length / 3;
   for (let t = 0; t < index.count / 3; t += 1) {
     if (tucks.some((one) => one.hides[t] === 1)) continue;
-    const colour = flat.get(t);
-    for (let k = 0; k < 3; k += 1) {
-      const v = index.getX(t * 3 + k);
-      if (colour === undefined) kept.push(v);
-      else {
-        kept.push(first + copies.length);
-        copies.push(v);
-        places.push(colour);
-      }
-    }
+    kept.push(index.getX(t * 3), index.getX(t * 3 + 1), index.getX(t * 3 + 2));
   }
   const view = new BufferGeometry();
-  for (const [name, attribute] of Object.entries(whole.attributes)) {
-    if (name === 'position') continue;
-    view.setAttribute(name, copies.length === 0 ? attribute : longer(attribute, copies));
-  }
-  const places3 = new BufferAttribute(position, 3);
-  view.setAttribute('position', copies.length === 0 ? places3 : longer(places3, copies));
-  const uv = view.getAttribute('uv');
-  places.forEach(([u, v], i) => {
-    uv.setXY(first + i, u, v);
-  });
+  for (const [name, attribute] of Object.entries(whole.attributes))
+    view.setAttribute(name, attribute);
+  view.setAttribute('position', new BufferAttribute(position, 3));
   view.setIndex(kept);
   view.boundingBox = whole.boundingBox;
   view.boundingSphere = whole.boundingSphere;
@@ -285,7 +242,7 @@ function wholeOf(body: SkinnedMesh): BufferGeometry {
 /* ------------------------------------------------------------------ */
 
 /** What of the wearer is under a garment: bare feet leave his shoes out and tuck nothing. */
-type Under = { readonly hides: Uint8Array } & Partial<Pick<Tucked, 'position' | 'flat'>>;
+type Under = { readonly hides: Uint8Array } & Partial<Pick<Tucked, 'position'>>;
 
 interface Fit {
   readonly geometry: BufferGeometry;
@@ -350,14 +307,9 @@ function fit(
   const joints = new Uint16Array(skinIndex.length);
   for (let i = 0; i < skinIndex.length; i += 1) joints[i] = renumber[skinIndex[i] ?? 0] ?? 0;
 
-  const uvs = plain(uv);
-  const index = Uint32Array.from(clothIndex.array);
-  const solid = withoutCaps(index, uvs);
-  const caps = capsOf(index, uvs);
   const bare = {
     position: plain(whole.getAttribute('position')),
     index: bodyIndex.array,
-    uv: plain(whole.getAttribute('uv')),
     skinIndex: plain(whole.getAttribute('skinIndex')),
     skinWeight: plain(whole.getAttribute('skinWeight')),
     joints: to.joints,
@@ -366,27 +318,43 @@ function fit(
   const listed = meshPart(characterId, 'clothes');
   /* A list made for another model would call the wrong triangles his clothes. */
   const clothes = listed?.length === bodyIndex.count / 3 ? listed : undefined;
-  if (!feet)
-    drapeHems(
-      position,
-      { index: solid, skinIndex: joints, skinWeight, joints: to.joints },
-      bare,
-      clothes,
-    );
+  const uvs = plain(uv);
+  const [cap] = capsOf(clothIndex.array, uvs);
+  const cut = {
+    position,
+    normal,
+    uv: uvs,
+    skinIndex: joints,
+    skinWeight,
+    index: Uint32Array.from(clothIndex.array),
+  };
+  /* Trousers are finished on him; anything else comes back as it was. */
+  const made = feet
+    ? cut
+    : hemLegs(
+        cut,
+        to.joints,
+        bare,
+        clothes,
+        cap === undefined ? null : [uvs[cap * 2] ?? 0, uvs[cap * 2 + 1] ?? 0],
+      );
+  const solid = withoutCaps(made.index, made.uv);
+  const caps = capsOf(made.index, made.uv);
   const geometry = new BufferGeometry();
-  geometry.setAttribute('position', new BufferAttribute(position, 3));
-  geometry.setAttribute('normal', new BufferAttribute(normal, 3));
-  geometry.setAttribute('uv', new BufferAttribute(uvs, 2));
-  geometry.setAttribute('skinIndex', new BufferAttribute(joints, 4));
-  geometry.setAttribute('skinWeight', new BufferAttribute(skinWeight, 4));
-  geometry.setIndex(new BufferAttribute(index, 1));
+  const place = Float32Array.from(made.position);
+  geometry.setAttribute('position', new BufferAttribute(place, 3));
+  geometry.setAttribute('normal', new BufferAttribute(Float32Array.from(made.normal), 3));
+  geometry.setAttribute('uv', new BufferAttribute(Float32Array.from(made.uv), 2));
+  geometry.setAttribute('skinIndex', new BufferAttribute(Uint16Array.from(made.skinIndex), 4));
+  geometry.setAttribute('skinWeight', new BufferAttribute(Float32Array.from(made.skinWeight), 4));
+  geometry.setIndex(new BufferAttribute(Uint32Array.from(made.index), 1));
   geometry.computeBoundingSphere();
 
   const fittedCloth = {
-    position,
+    position: place,
     index: solid,
-    skinIndex: joints,
-    skinWeight,
+    skinIndex: made.skinIndex,
+    skinWeight: made.skinWeight,
     joints: to.joints,
     jointPosition: to.jointPosition,
   };
@@ -396,8 +364,8 @@ function fit(
     if (shoes === undefined || shoes.length !== bodyIndex.count / 3) return null;
     return { geometry, under: { hides: shoes }, cloth: fittedCloth, caps };
   }
-  const beneath = tuck(bare, fittedCloth, openEdges(position, solid), {
-    closed: caps.some((v) => CHEST.test(to.joints[joints[v * 4] ?? 0] ?? '')),
+  const beneath = tuck(bare, fittedCloth, openEdges(place, solid), {
+    closed: caps.some((v) => CHEST.test(to.joints[made.skinIndex[v * 4] ?? 0] ?? '')),
     clothes,
   });
   return { geometry, under: beneath, cloth: fittedCloth, caps };

@@ -11,7 +11,16 @@ import { weld } from './segment.ts';
  * triangles. Leaving whole triangles in or out ended a cuff in teeth.
  */
 export function cutSleeves(cloth: ClothArrays, reach: number): void {
-  const over = (v: number): number => Math.abs(cloth.position[v * 3] ?? 0) - reach;
+  cut(cloth, (v) => Math.abs(cloth.position[v * 3] ?? 0) - reach);
+}
+
+/** Cuts the trouser legs off level at this height: the game builds the rest for each wearer (`liftedHem.ts`). */
+export function cutLegs(cloth: ClothArrays, height: number): void {
+  cut(cloth, (v) => height - (cloth.position[v * 3 + 1] ?? 0));
+}
+
+/** Cuts away everything where `over` is above nothing. */
+function cut(cloth: ClothArrays, over: (v: number) => number): void {
   const made = new Map<string, number>();
   const between = (a: number, b: number): number => {
     const key = a < b ? `${String(a)},${String(b)}` : `${String(b)},${String(a)}`;

@@ -21,12 +21,12 @@ import { EXTMeshoptCompression, EXTTextureWebP } from '@gltf-transform/extension
 import { quantize, reorder } from '@gltf-transform/functions';
 import { MeshoptEncoder } from 'meshoptimizer';
 import sharp from 'sharp';
-import { capLoops, letDown, levelEdge, plugCollar, type ClothArrays } from './lib/cap.ts';
+import { capLoops, levelEdge, plugCollar, type ClothArrays } from './lib/cap.ts';
 import { preview } from './lib/preview.ts';
 import { skeletonOf } from './lib/skeleton.ts';
 import { segment } from './lib/segment.ts';
 import { glbIO, readBody, type Body, type Picture } from './lib/skin.ts';
-import { cutSleeves, evenOut } from './lib/tailor.ts';
+import { cutLegs, cutSleeves, evenOut } from './lib/tailor.ts';
 import { LIFT_SPECS } from './specs.ts';
 
 const CAST = resolve(import.meta.dirname, '../../apps/client/public/assets/raccoon');
@@ -166,9 +166,9 @@ async function main(): Promise<void> {
   };
   const triangles = index.length / 3;
   if (spec.reach !== undefined) cutSleeves(cloth, spec.reach);
-  evenOut(cloth, body.joints, /Shoulder|Arm$|Spine/, 4);
+  if (spec.legCut !== undefined) cutLegs(cloth, spec.legCut);
+  evenOut(cloth, body.joints, /Shoulder|Arm$|Spine|Leg$/, 4);
   if (spec.level !== undefined) levelEdge(cloth, spec.level);
-  if (spec.letDown !== undefined) letDown(cloth, spec.letDown.from, spec.letDown.by);
   const caps = capLoops(cloth, body.joints, new Set(spec.caps), picture.darkUv);
   if (spec.collarFloor !== undefined) {
     const { jointPosition } = skeletonOf(body);

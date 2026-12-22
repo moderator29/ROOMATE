@@ -26,10 +26,14 @@ export interface ClothArrays {
 
 /** How far inside a hem or a cuff its dark end stands: far enough in to read as the inside of a sleeve. */
 const RECESS = 0.035;
+/** A back collar is this much lower at its sides than in the middle. */
+const COLLAR_FALL = 0.022;
+
 /**
  * A back collar the fur hung over stops in a notch where nobody saw it. On
  * another raccoon the notch is seen, so its edge is brought up level: every
- * open-edge corner inside the box is raised to its top.
+ * open-edge corner inside the box is raised to its top in the middle, and to a
+ * little under it at the box's sides.
  */
 export function levelEdge(
   cloth: ClothArrays,
@@ -58,7 +62,9 @@ export function levelEdge(
       return at >= (box.from[axis] ?? 0) && at <= (box.to[axis] ?? 0);
     });
     if (!inside) return;
-    cloth.position[v * 3 + 1] = box.to[1] ?? 0;
+    const aside = Math.abs(cloth.position[v * 3] ?? 0) / Math.max(Math.abs(box.to[0] ?? 1), 1e-6);
+    const to = (box.to[1] ?? 0) - aside * aside * COLLAR_FALL;
+    cloth.position[v * 3 + 1] = Math.max(cloth.position[v * 3 + 1] ?? 0, to);
     raised += 1;
   });
   return raised;
@@ -110,14 +116,6 @@ export function plugCollar(
   });
   for (let i = 0; i < PLUG_SIDES; i += 1)
     cloth.index.push(centre, ring[(i + 1) % PLUG_SIDES] ?? 0, ring[i] ?? 0);
-}
-
-/** Lets a trouser leg down: everything under `from` is drawn out downwards `by` times. */
-export function letDown(cloth: ClothArrays, from: number, by: number): void {
-  for (let i = 1; i < cloth.position.length; i += 3) {
-    const y = cloth.position[i] ?? 0;
-    if (y < from) cloth.position[i] = from + (y - from) * by;
-  }
 }
 
 /**

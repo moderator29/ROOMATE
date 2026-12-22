@@ -76,20 +76,22 @@ export const LIFT_SPECS: Readonly<Record<string, LiftSpec>> = {
     keepShare: 0.1,
     reach: 0.722,
     without: { from: [-0.06, 0.335, 0.3], to: [0.06, 0.6, 0.7] },
-    level: { from: [-0.14, 0.3, -1], to: [0.14, 0.385, 0.2] },
+    level: { from: [-0.19, 0.3, -1], to: [0.19, 0.41, 0.23] },
     /* The hems and the cuffs: a clean dark end that a foot or a paw comes out of. */
-    caps: [...FEET, 'LeftLeg', 'RightLeg', 'LeftForeArm', 'RightForeArm', 'LeftHand', 'RightHand'],
-    /* The Banker's trousers break on his shoe tops; a lower shoe or a bare ankle showed a gap. */
-    letDown: { from: -0.72, by: 1.38 },
+    caps: ['LeftForeArm', 'RightForeArm', 'LeftHand', 'RightHand'],
+    legCut: -0.6,
     collarFloor: 0.31,
     notFor: {
       landlord: 'his own coat skirt hangs clear of the jacket behind, where a tail would',
       caretaker: 'a scrap of her own overalls shows at the root of the tail',
-      billpayer: 'the back of his shoe stands out through the hem',
-      musician: 'his high tops stand out behind the hem, and the fur of a wrist breaks one cuff',
+      bosslady:
+        'her paws are broader than the trouser leg: it flares over them and opens in a stride',
       gymbro: 'his tail is cut flat at the calf, and a tuft of his nape hangs over the collar',
       nightowl: 'his hood is part of his head, and its front edge tears at the suit collar',
       influencer: 'the collar of her own puffer stands round the neck',
+      cook: 'shin fur shows at the hem behind, and in slivers through its front in a stride',
+      student: 'the armhole opens dark in a stride, and paw fur streaks the cuff',
+      techbro: 'the back collar ends in a step, and paw fur streaks both cuffs in a stride',
     },
   },
 
@@ -185,8 +187,8 @@ export const LIFT_SPECS: Readonly<Record<string, LiftSpec>> = {
     /* Not offered yet: the tip of the Bill-Payer's tie still hangs from the belt in the cut. */
     onlyFor: [],
     keepShare: 0.02,
-    caps: [...FEET, 'LeftLeg', 'RightLeg'],
-    letDown: { from: -0.72, by: 1.38 },
+    caps: [],
+    legCut: -0.6,
   },
   /* The Freeloader's yellow T-shirt: the plain top that goes under a jacket. */
   'faded-tee': {

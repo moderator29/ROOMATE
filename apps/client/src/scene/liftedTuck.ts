@@ -10,19 +10,17 @@
  * corners are under. What crosses the edge of the cloth is therefore whole,
  * and its cut end is always inside the garment.
  *
- * A triangle between his fur and his own clothes, tucked, would smear his
- * shirt's colour over the gap: it is given the colour of the fur or the paw
- * it runs into. His model is not touched: this makes a second set of
+ * Between his fur and his own clothes there is always a triangle that is
+ * partly both. Tucked by its clothes alone it would smear his shirt over the
+ * gap, so the fur's corners of it go in under the cloth too, and what is
+ * seen at the edge is his own fur running in. Nothing on him is repainted.
+ * His model is not touched: this makes a second set of
  * numbers over the same skeleton.
  */
 
 import { ClothGrid, weld } from './clothGrid.ts';
 import { COVER, type ClothSurface, type CoverRule, type SkinnedSurface } from './liftedFit.ts';
 import { BEYOND, LEG, LIMBS, OWN, beyond, jointAt, reachOf } from './liftedReach.ts';
-
-export interface TuckBody extends SkinnedSurface {
-  readonly uv: ArrayLike<number>;
-}
 
 export interface TuckOptions {
   /**
@@ -39,11 +37,6 @@ export interface Tucked {
   readonly hides: Uint8Array<ArrayBuffer>;
   /** His vertices, those outside the cloth that belong under it brought in. */
   readonly position: Float32Array<ArrayBuffer>;
-  /**
-   * Triangles to be drawn in one flat colour: the triangle, and the vertex
-   * place on his colour map it takes it from (three numbers each: t, u, v).
-   */
-  readonly flat: Float32Array<ArrayBuffer>;
   /** One entry a triangle: 1 where it is his ruff or his tail, which hang outside a garment. */
   readonly hangs: Uint8Array<ArrayBuffer>;
 }
@@ -64,7 +57,7 @@ const UP_THE_SLEEVE = 0.04;
 const COLLAR_IN = 0.72;
 const COLLAR_UNDER = 0.05;
 /** The foot of a neck stands out past the collar by no more than this. */
-const THROAT_OVER = 0.09;
+const THROAT_OVER = 0.03;
 /** What the head moves is a beard over the collar unless it is this far under its edge. */
 const CHIN_OVER = 0.03;
 /** From this far under the neck joint up, a trunk vertex is judged as a neck. */
@@ -89,11 +82,11 @@ const HEAD = /Head|headfront/;
 
 const OPEN = 0;
 const UNDER = 1;
-/** Under the cloth, and brought there: what joins it to the open is recoloured. */
+/** Under the cloth, and brought there. */
 const DRAWN_IN = 2;
 
 export function tuck(
-  body: TuckBody,
+  body: SkinnedSurface,
   cloth: ClothSurface,
   rimEdge: ArrayLike<number>,
   options: TuckOptions,
@@ -107,7 +100,7 @@ export function tuck(
   const grid = new ClothGrid(cloth, rimEdge, 0.04, reach);
   const lies = reachOf(body, cloth);
   const joint = leadOf(body);
-  const { normal, fur, dressed, links } = survey(body, welded, options.clothes);
+  const { normal, dressed, links } = survey(body, welded, options.clothes);
   const collar = options.closed ? collarOf(body, cloth) : null;
 
   let clothFoot = Infinity;
@@ -160,7 +153,7 @@ export function tuck(
         now = DRAWN_IN;
       }
     } else if (paw || foot) {
-      if (!none && !grid.rim) {
+      if (!none && !grid.rim && (paw || y > clothFoot)) {
         if (!out)
           now = near <= rule.under && sheathed(body, v, name, lies.bone, grid) ? UNDER : OPEN;
         else if (
@@ -170,6 +163,19 @@ export function tuck(
           inside();
           now = UNDER;
         }
+      }
+      /* Shin fur at the edge of a hem is on its way in. */
+      if (
+        now === OPEN &&
+        !none &&
+        grid.rim &&
+        y > clothFoot &&
+        SHIN.test(name) &&
+        near <= SHOE_IN
+      ) {
+        upTheSleeve(lies.bone, body.joints.indexOf(limbOf(name)), grid.at, to);
+        now = UNDER;
+        position.set(to, v * 3);
       }
       if (
         !none &&
@@ -181,6 +187,7 @@ export function tuck(
       )
         now = UNDER;
     } else if (
+      y < neck + RUFF_OVER &&
       collar?.throat(x, HEAD.test(name) && z > (neckAt?.[2] ?? 0) ? y + CHIN_OVER : y, z) ===
         true &&
       dressed[v] !== 1 &&
@@ -279,36 +286,29 @@ export function tuck(
 
   const hides = new Uint8Array(triangles);
   const hangs = new Uint8Array(triangles);
-  const flat: number[] = [];
+  const cornersOf = (t: number): number[] =>
+    [0, 1, 2].map((k) => welded[body.index[t * 3 + k] ?? 0] ?? 0);
+  /* The seam of his fur and his own clothes: which corners follow the clothes in, and to where. */
+  const follows = new Map<number, number>();
   for (let t = 0; t < triangles; t += 1) {
-    const corners = [0, 1, 2].map((k) => body.index[t * 3 + k] ?? 0);
-    if (corners.some((v) => tail[welded[v] ?? v] === 1 || ruff?.[welded[v] ?? v] === 1))
-      hangs[t] = 1;
+    const corners = cornersOf(t);
+    if (corners.some((v) => tail[v] === 1 || ruff?.[v] === 1)) hangs[t] = 1;
+    const led = corners.find((v) => state[v] === DRAWN_IN && dressed[v] === 1);
     const open = corners.filter((v) => state[v] === OPEN);
-    if (open.length === 0) {
-      hides[t] = 1;
-      continue;
-    }
-    /* Fur runs on into the sleeve as fur; only his own clothes would show there as a strip. */
-    if (
-      !corners.some(
-        (v) =>
-          state[v] === DRAWN_IN && (options.clothes === undefined || dressed[welded[v] ?? v] === 1),
-      )
-    )
-      continue;
-    const beside = fur[welded[open[0] ?? 0] ?? 0] ?? -1;
-    const from = beside >= 0 ? beside : t;
-    let u = 0;
-    let w = 0;
-    for (let k = 0; k < 3; k += 1) {
-      const c = body.index[from * 3 + k] ?? 0;
-      u += (body.uv[c * 2] ?? 0) / 3;
-      w += (body.uv[c * 2 + 1] ?? 0) / 3;
-    }
-    flat.push(t, u, w);
+    if (led === undefined || open.length === 0) continue;
+    for (const v of open) follows.set(v, led);
   }
-  return { hides, position, flat: Float32Array.from(flat), hangs };
+  const inTo = Float32Array.from(position);
+  for (const [v, led] of follows) {
+    state[v] = UNDER;
+    for (let axis = 0; axis < 3; axis += 1) inTo[v * 3 + axis] = position[led * 3 + axis] ?? 0;
+  }
+  welded.forEach((w, v) => {
+    for (let axis = 0; axis < 3; axis += 1) inTo[v * 3 + axis] = inTo[w * 3 + axis] ?? 0;
+  });
+  for (let t = 0; t < triangles; t += 1)
+    if (cornersOf(t).every((v) => state[v] !== OPEN)) hides[t] = 1;
+  return { hides, position: inTo, hangs };
 }
 
 /** Outside the cloth by less than this is on it. */
@@ -369,8 +369,6 @@ function leadOf(body: SkinnedSurface): Uint16Array {
 interface Survey {
   /** Each welded vertex's own outward way. */
   readonly normal: Float32Array;
-  /** A triangle at each welded vertex that is his fur or paw and not his clothes, the farthest along; -1 for none. */
-  readonly fur: Int32Array;
   /** 1 where most of the triangles round a welded vertex are his own clothes. */
   readonly dressed: Uint8Array;
   /** The welded vertices each one shares an edge with. */
@@ -384,7 +382,6 @@ function survey(
 ): Survey {
   const count = welded.length;
   const normal = new Float32Array(count * 3);
-  const fur = new Int32Array(count).fill(-1);
   const round = new Uint16Array(count);
   const worn = new Uint16Array(count);
   const links: number[][] = Array.from({ length: count }, () => []);
@@ -404,7 +401,6 @@ function survey(
         normal[v * 3 + axis] = (normal[v * 3 + axis] ?? 0) + (n[axis] ?? 0);
       round[v] = (round[v] ?? 0) + 1;
       if (clothes?.[t] === 1) worn[v] = (worn[v] ?? 0) + 1;
-      else fur[v] = t;
       links[v]?.push(c[(k + 1) % 3] ?? 0, c[(k + 2) % 3] ?? 0);
     }
   }
@@ -415,18 +411,7 @@ function survey(
       normal[v * 3 + axis] = (normal[v * 3 + axis] ?? 0) / length;
   }
   const dressed = Uint8Array.from(round, (all, v) => ((worn[v] ?? 0) * 2 > all ? 1 : 0));
-  /* The best place to take a colour from is a triangle none of whose corners is on his clothes. */
-  const clean = new Int32Array(count).fill(-1);
-  for (let t = 0; t < body.index.length / 3; t += 1) {
-    const c = [0, 1, 2].map((k) => welded[body.index[t * 3 + k] ?? 0] ?? 0);
-    if (c.some((v) => (worn[v] ?? 0) > 0)) continue;
-    for (const v of c) clean[v] = t;
-  }
-  for (let v = 0; v < count; v += 1) {
-    const near = [v, ...(links[v] ?? [])].find((other) => (clean[other] ?? -1) >= 0);
-    if (near !== undefined) fur[v] = clean[near] ?? -1;
-  }
-  return { normal, fur, dressed, links };
+  return { normal, dressed, links };
 }
 
 function facing(normal: Float32Array, v: number, grid: ClothGrid): number {
@@ -505,7 +490,9 @@ function limbOf(name: string): string {
 const HEAD_OVER = 0.12;
 /** Fur that lies along the garment within this is his own shoulder, not a ruff over it. */
 const SHOULDER_NEAR = 0.12;
-/** Further from the neck than this it is a ruff's tip that lies on the shoulder, unless it is flat along it. */
+/** Over the neck joint by this, what lies along a shoulder is a ruff's tip. */
+const RUFF_OVER = 0.02;
+/** Further from the neck than this it is a ruff's tip that lies on the shoulder. */
 const RUFF_FROM = 0.28;
 
 /**
@@ -550,10 +537,11 @@ function ruffOf(
       )
         continue;
       if (
+        about &&
+        y < neck + RUFF_OVER &&
         grid.distance < SHOULDER_NEAR &&
         !grid.rim &&
-        (about || low) &&
-        facing(normal, other, grid) > (about ? 0.3 : 0.75)
+        facing(normal, other, grid) > 0.3
       )
         continue;
       out[other] = 1;

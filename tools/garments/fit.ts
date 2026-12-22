@@ -49,7 +49,7 @@ async function main(): Promise<void> {
       worn?.under.hides ?? meshPart(name, 'shoes') ?? new Uint8Array(wearer.index.length / 3);
     const shown = wearer.index.filter((_, at) => hides[Math.floor(at / 3)] !== 1);
     const bare = wearer.index.length / 3;
-    const dressed = (shown.length + cloth.index.length) / 3;
+    const dressed = (shown.length + (worn?.cloth.index.length ?? cloth.index.length)) / 3;
     console.log(
       `${name}: ${String(bare)} triangles bare, ${String(bare - shown.length / 3)} hidden, ` +
         `${String(cloth.index.length / 3)} of cloth, ${String(dressed)} dressed (${dressed <= 12000 ? 'within' : 'OVER'} 12,000), stands out ${(worn?.out ?? 0).toFixed(1)}`,

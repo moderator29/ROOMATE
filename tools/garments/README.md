@@ -59,8 +59,9 @@ and `LiftedGarment.tsx`:
   by corner and nothing of him is cut open at its edge; his own collar, cuffs
   and turn-ups go in with him (`meshPart(id, 'clothes')`, by colour, from
   `markSpecs.ts`). His model is untouched: it is a second set of numbers.
-- **The hem** (`liftedHem.ts`) is let out over his own heel and rides up on the
-  instep.
+- **The hem** (`liftedHem.ts`). Trousers are lifted only to under the knee
+  (`legCut` in the spec, where the leg is one clean ring); the rest of the leg
+  is built on each wearer, level and closed over his own shoe.
 - **The material.** The wearer's own material with the garment's map: the one
   character program, one more draw, no new shader.
 

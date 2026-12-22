@@ -19,107 +19,97 @@ export const LIFTED_FITS: Readonly<Record<string, readonly CharacterId[]>> = {
   /*
    * Stands out, by model (at most 0.5 fits: the banker it came off, and a tenth over):
    * boss            9.8  no, stands out
-   * billpayer       5.6  no, by eye: the back of his shoe stands out through the hem
+   * billpayer       0.7  no, stands out
    * freeloader      0.0  fits
-   * bosslady        0.0  fits
-   * landlord        0.0  no, by eye: his own coat skirt hangs clear of the jacket behind, where a tail would
+   * bosslady        4.2  no, by eye: her paws are broader than the trouser leg: it flares over them and opens in a stride
+   * landlord        0.1  no, by eye: his own coat skirt hangs clear of the jacket behind, where a tail would
    * cryptodegen     0.0  fits
    * nightowl        0.0  no, by eye: his hood is part of his head, and its front edge tears at the suit collar
-   * gymbro         19.0  no, by eye: his tail is cut flat at the calf, and a tuft of his nape hangs over the collar
+   * gymbro         18.6  no, by eye: his tail is cut flat at the calf, and a tuft of his nape hangs over the collar
    * rider           0.0  fits
-   * shopkeeper      5.4  no, stands out
-   * cook            0.0  fits
+   * shopkeeper      1.5  no, stands out
+   * cook            0.0  no, by eye: shin fur shows at the hem behind, and in slivers through its front in a stride
    * server          2.0  no, stands out
-   * caretaker       1.6  no, by eye: a scrap of her own overalls shows at the root of the tail
-   * meterreader     4.2  no, stands out
+   * caretaker       0.3  no, by eye: a scrap of her own overalls shows at the root of the tail
+   * meterreader     4.8  no, stands out
    * nurse           0.0  fits
-   * student         0.0  fits
-   * influencer      0.1  no, by eye: the collar of her own puffer stands round the neck
-   * musician        9.5  no, by eye: his high tops stand out behind the hem, and the fur of a wrist breaks one cuff
-   * techbro         0.0  fits
+   * student         0.0  no, by eye: the armhole opens dark in a stride, and paw fur streaks the cuff
+   * influencer      0.0  no, by eye: the collar of her own puffer stands round the neck
+   * musician        0.6  no, stands out
+   * techbro         0.0  no, by eye: the back collar ends in a step, and paw fur streaks both cuffs in a stride
    * banker          0.0  fits
    */
-  'full-suit': [
-    'freeloader',
-    'bosslady',
-    'cryptodegen',
-    'rider',
-    'cook',
-    'nurse',
-    'student',
-    'techbro',
-    'banker',
-  ],
+  'full-suit': ['freeloader', 'cryptodegen', 'rider', 'nurse', 'banker'],
   /*
-   * Stands out, by model (at most 106.1 fits: the musician it came off, and a tenth over):
+   * Stands out, by model (at most 105.2 fits: the musician it came off, and a tenth over):
    * boss           73.6  no, not yet seen clean
-   * billpayer     105.8  no, not yet seen clean
-   * freeloader    227.4  no, not yet seen clean
-   * bosslady       70.5  no, not yet seen clean
+   * billpayer     104.3  no, not yet seen clean
+   * freeloader    227.9  no, not yet seen clean
+   * bosslady       71.0  no, not yet seen clean
    * landlord       82.6  no, not yet seen clean
-   * cryptodegen    95.4  no, not yet seen clean
-   * nightowl       95.9  fits
-   * gymbro         90.7  no, not yet seen clean
-   * rider         111.0  no, stands out
+   * cryptodegen    94.8  no, not yet seen clean
+   * nightowl       97.3  fits
+   * gymbro         90.6  no, not yet seen clean
+   * rider         109.3  no, stands out
    * shopkeeper     79.5  no, not yet seen clean
-   * cook          137.8  no, not yet seen clean
+   * cook          135.5  no, not yet seen clean
    * server        138.6  no, not yet seen clean
    * caretaker      48.4  no, not yet seen clean
-   * meterreader   122.6  no, not yet seen clean
-   * nurse         104.0  fits
-   * student        82.5  fits
+   * meterreader   125.5  no, not yet seen clean
+   * nurse          98.3  fits
+   * student        77.9  fits
    * influencer     97.4  no, by eye: flecks of her own puffer come through the front panels
-   * musician       96.0  fits
-   * techbro        76.4  no, not yet seen clean
-   * banker         79.5  no, not yet seen clean
+   * musician       95.2  fits
+   * techbro        83.4  no, not yet seen clean
+   * banker         90.2  no, not yet seen clean
    */
   'denim-jacket': ['nightowl', 'nurse', 'student', 'musician'],
   /*
-   * Stands out, by model (at most 37.8 fits: the billpayer it came off, and a tenth over):
-   * boss           45.2  no, not yet seen clean
-   * billpayer      33.9  no, not yet seen clean
-   * freeloader     26.5  no, not yet seen clean
-   * bosslady       19.9  no, not yet seen clean
-   * landlord       39.5  no, not yet seen clean
-   * cryptodegen    19.0  no, not yet seen clean
-   * nightowl       24.9  no, not yet seen clean
-   * gymbro         46.5  no, not yet seen clean
-   * rider          20.5  no, not yet seen clean
-   * shopkeeper     41.9  no, not yet seen clean
-   * cook           38.0  no, not yet seen clean
-   * server         24.7  no, not yet seen clean
-   * caretaker      54.2  no, not yet seen clean
-   * meterreader    23.6  no, not yet seen clean
-   * nurse          14.4  no, not yet seen clean
-   * student        18.6  no, not yet seen clean
-   * influencer     37.2  no, not yet seen clean
-   * musician       21.9  no, not yet seen clean
-   * techbro        36.2  no, not yet seen clean
-   * banker         14.8  no, not yet seen clean
+   * Stands out, by model (at most 36.8 fits: the billpayer it came off, and a tenth over):
+   * boss           45.1  no, not yet seen clean
+   * billpayer      33.0  no, not yet seen clean
+   * freeloader     25.7  no, not yet seen clean
+   * bosslady       21.0  no, not yet seen clean
+   * landlord       39.4  no, not yet seen clean
+   * cryptodegen    17.4  no, not yet seen clean
+   * nightowl       22.7  no, not yet seen clean
+   * gymbro         52.5  no, not yet seen clean
+   * rider          19.0  no, not yet seen clean
+   * shopkeeper     42.2  no, not yet seen clean
+   * cook           35.6  no, not yet seen clean
+   * server         24.5  no, not yet seen clean
+   * caretaker      54.0  no, not yet seen clean
+   * meterreader    23.8  no, not yet seen clean
+   * nurse          13.8  no, not yet seen clean
+   * student        18.5  no, not yet seen clean
+   * influencer     37.1  no, not yet seen clean
+   * musician       23.6  no, not yet seen clean
+   * techbro        37.0  no, not yet seen clean
+   * banker         14.1  no, not yet seen clean
    */
   'smart-trousers': [],
   /*
-   * Stands out, by model (at most 235.1 fits: the freeloader it came off, and a tenth over):
+   * Stands out, by model (at most 235.6 fits: the freeloader it came off, and a tenth over):
    * boss          112.0  no, not yet seen clean
-   * billpayer     106.4  no, not yet seen clean
-   * freeloader    213.3  fits
-   * bosslady       83.2  no, not yet seen clean
+   * billpayer     105.3  no, not yet seen clean
+   * freeloader    213.7  fits
+   * bosslady       79.3  no, not yet seen clean
    * landlord      131.3  no, not yet seen clean
-   * cryptodegen   115.7  no, not yet seen clean
-   * nightowl      119.0  no, not yet seen clean
-   * gymbro        111.0  fits
-   * rider         122.2  no, not yet seen clean
+   * cryptodegen   109.9  no, not yet seen clean
+   * nightowl      120.5  no, not yet seen clean
+   * gymbro        109.7  fits
+   * rider         125.8  no, not yet seen clean
    * shopkeeper    144.7  no, not yet seen clean
-   * cook          176.3  no, not yet seen clean
+   * cook          172.6  no, not yet seen clean
    * server        182.2  no, not yet seen clean
    * caretaker      94.9  no, not yet seen clean
-   * meterreader   142.5  no, not yet seen clean
-   * nurse          85.8  no, not yet seen clean
-   * student        89.0  fits
+   * meterreader   137.8  no, not yet seen clean
+   * nurse          79.9  no, not yet seen clean
+   * student        83.5  fits
    * influencer    105.5  no, not yet seen clean
-   * musician      115.2  fits
-   * techbro        83.1  no, not yet seen clean
-   * banker         80.1  no, not yet seen clean
+   * musician      113.4  fits
+   * techbro        86.6  no, not yet seen clean
+   * banker         81.4  no, not yet seen clean
    */
   'faded-tee': ['freeloader', 'gymbro', 'student', 'musician'],
   /*
@@ -127,22 +117,22 @@ export const LIFTED_FITS: Readonly<Record<string, readonly CharacterId[]>> = {
    * boss           74.7  no, not yet seen clean
    * billpayer      40.8  fits
    * freeloader     35.9  no, not yet seen clean
-   * bosslady       27.2  no, not yet seen clean
+   * bosslady       26.2  no, not yet seen clean
    * landlord       88.9  no, not yet seen clean
-   * cryptodegen    52.8  no, not yet seen clean
-   * nightowl       50.3  no, not yet seen clean
+   * cryptodegen    45.5  no, not yet seen clean
+   * nightowl       48.3  no, not yet seen clean
    * gymbro         41.1  no, not yet seen clean
-   * rider          46.2  no, not yet seen clean
+   * rider          50.0  no, not yet seen clean
    * shopkeeper     87.4  no, not yet seen clean
-   * cook           76.9  no, not yet seen clean
+   * cook           74.1  no, not yet seen clean
    * server         91.9  no, not yet seen clean
    * caretaker      50.8  no, not yet seen clean
-   * meterreader   107.4  no, not yet seen clean
-   * nurse          35.8  no, not yet seen clean
-   * student        27.2  no, not yet seen clean
+   * meterreader   106.3  no, not yet seen clean
+   * nurse          34.9  no, not yet seen clean
+   * student        26.2  no, not yet seen clean
    * influencer     58.3  no, not yet seen clean
-   * musician       33.8  no, not yet seen clean
-   * techbro        29.8  no, not yet seen clean
+   * musician       34.2  no, not yet seen clean
+   * techbro        30.0  no, not yet seen clean
    * banker         47.5  no, not yet seen clean
    */
   'work-shirt': ['billpayer'],

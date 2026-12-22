@@ -57,8 +57,8 @@ export interface LiftSpec {
    * Left out, the measure decides.
    */
   readonly onlyFor?: readonly string[];
-  /** A trouser leg let down before its hem is closed: from this height, drawn out by this much. */
-  readonly letDown?: { readonly from: number; readonly by: number };
+  /** Trouser legs are cut off level here, under the knee, where they are one clean ring (`cutLegs`). */
+  readonly legCut?: number;
   /** The height of the dark floor inside a closed collar (`plugCollar`): a top that replaces the wearer's own. */
   readonly collarFloor?: number;
 }

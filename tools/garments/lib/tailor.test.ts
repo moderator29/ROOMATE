@@ -1,7 +1,7 @@
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { withoutCaps } from '../../../apps/client/src/scene/liftedFit.ts';
-import { cutSleeves } from './tailor.ts';
+import { cutLegs, cutSleeves } from './tailor.ts';
 import { neighbours, weld } from './segment.ts';
 import { readBody } from './skin.ts';
 
@@ -38,5 +38,21 @@ describe('the suit as it is cut', () => {
     expect(Math.max(...xs)).toBeCloseTo(0.5, 6);
     expect(xs.filter((x) => Math.abs(x - 0.5) < 1e-6).length).toBeGreaterThanOrEqual(2);
     expect(cloth.index.length).toBe(6);
+  });
+
+  it('cuts a trouser leg off level', () => {
+    const cloth = {
+      position: [0, 0, 0, 1, 0, 0, 0, -1, 0],
+      normal: [0, 0, 1, 0, 0, 1, 0, 0, 1],
+      uv: [0, 0, 1, 0, 0, 1],
+      joint: new Array<number>(12).fill(0),
+      weight: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
+      index: [0, 1, 2],
+    };
+    cutLegs(cloth, -0.6);
+    expect(Math.min(...cloth.index.map((v) => cloth.position[v * 3 + 1] ?? 0))).toBeCloseTo(
+      -0.6,
+      6,
+    );
   });
 });

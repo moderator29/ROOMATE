@@ -46,6 +46,8 @@ export interface MarkSpec {
     readonly seatDepth?: number;
     /** His own cuffs, on what his paws move. */
     readonly wrist?: Colours;
+    /** How far under the ankle joint his turn-ups hang, where that is lower than on the others. */
+    readonly turnUpUnder?: number;
     /** His own turn-ups, on what his feet move. */
     readonly ankle?: Colours;
   };
@@ -536,6 +538,7 @@ export const MARK_SPECS: Readonly<Record<string, MarkSpec>> = {
           [180, 175, 175],
         ],
       },
+      turnUpUnder: 0.12,
       neckTop: 0.05,
       neck: {
         cloth: [

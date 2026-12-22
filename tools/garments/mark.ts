@@ -199,7 +199,7 @@ function ownClothes(body: Body, spec: NonNullable<MarkSpec['clothes']>): Uint8Ar
           covers: body.joints.filter((joint) => /(Left|Right)(Foot|Leg)$/.test(joint)),
           cloth: spec.ankle.cloth,
           notCloth: spec.ankle.fur,
-          band: [at('LeftFoot', 1) - ANKLE_UNDER, at('LeftLeg', 1)],
+          band: [at('LeftFoot', 1) - (spec.turnUpUnder ?? ANKLE_UNDER), at('LeftLeg', 1)],
         };
   if (ankles !== null) zones.push(ankles);
   const out = new Uint8Array(body.index.length / 3);

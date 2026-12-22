@@ -48,7 +48,7 @@ export function Hero(): React.JSX.Element {
       aria-labelledby="hero-title"
       data-testid="site-hero"
     >
-      <div className={cx(scene.stage, styles.stage)}>
+      <div className={cx(scene.stage, styles.stage)} data-scene="">
         <div ref={back} className={cx(scene.box, styles.box)}>
           <TwoWay picture={HERO_SCENE} alt="" className={scene.picture} first />
         </div>

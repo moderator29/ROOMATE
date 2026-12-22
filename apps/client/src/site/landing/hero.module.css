@@ -116,6 +116,7 @@
 }
 
 .turn {
+  max-width: 9.5em;
   margin: 0;
   font-size: clamp(1.625rem, 2.6vw, 3.25rem);
   font-stretch: var(--site-wide);
@@ -209,6 +210,7 @@
 
   .turn {
     font-size: min(5.6vw, 3.4svh, 3rem);
+    max-width: none;
     white-space: nowrap;
   }
 
@@ -229,6 +231,10 @@
   .title {
     top: 58px;
     font-size: min(9.5vw, 24svh);
+  }
+
+  .box {
+    --fy: 1;
   }
 
   .words {

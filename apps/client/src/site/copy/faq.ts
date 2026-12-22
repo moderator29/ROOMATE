@@ -27,7 +27,7 @@ export const FAQ: readonly FaqGroup[] = [
         question: 'What is ROOMATE?',
         answer: [
           'A 3D life sim about raccoons who share a flat. You move into Flat 3B on Market Row, look after your raccoon, work, pay the rent and live with flatmates who have their own plans.',
-          'Then you go out: shops, a market hall, a hotel, an airport with real flights, and a city that keeps growing.',
+          'Then you go out: shops, a market hall, a hotel, an airport with flights you can board, and a city that keeps growing.',
         ],
       },
       {
@@ -109,7 +109,7 @@ export const FAQ: readonly FaqGroup[] = [
         id: 'friends',
         question: 'Can I play with friends?',
         answer: [
-          'Yes. With an account you can add friends, invite them into your household to share the flat and the bills, and chat with them.',
+          'Yes. With an account you can add friends and chat with them, and a flat code lets a friend walk straight into your flat.',
         ],
       },
       {

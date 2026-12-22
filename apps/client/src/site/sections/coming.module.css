@@ -33,7 +33,7 @@
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: clamp(20px, 3vw, 56px) clamp(12px, 2.6vw, 52px);
   padding: clamp(28px, 4vw, 72px) max(var(--site-gutter), env(safe-area-inset-right, 0px))
-    clamp(72px, 9vw, 160px);
+    max(calc(var(--site-dock) + 16px), 9vw);
   margin: 0 calc(-1 * var(--site-gutter));
   border-top: 14px solid var(--site-snow);
   background: var(--site-night-1);

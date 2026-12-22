@@ -1,8 +1,8 @@
 /**
  * Three in the morning: the questions people lie awake with. Choosing one
- * opens the fridge, and the answer is in the light. On a wide screen the
- * open door stands beside the questions; on a phone it opens under the one
- * that was asked.
+ * opens the fridge, and the answer is on the back wall, in the light, above
+ * four shelves that say who lives here. On a wide screen the fridge stands
+ * beside the questions; on a phone it opens under the one that was asked.
  */
 
 import { useState } from 'react';
@@ -21,7 +21,11 @@ const ITEMS = FAQ.flatMap((group) => group.items).filter((item) =>
 export function FaqBlock(): React.JSX.Element {
   const [open, setOpen] = useState(ITEMS[0]?.id);
   return (
-    <section id="s-faq" className={cx(shared.section, shared.late)} aria-labelledby="faq-title">
+    <section
+      id="s-faq"
+      className={cx(shared.section, shared.late, styles.kitchen)}
+      aria-labelledby="faq-title"
+    >
       <div className={shared.inner}>
         <SectionHead id="faq-title" title={FAQ_BLOCK.title} className={styles.head} />
         <ul className={styles.list}>
@@ -43,9 +47,19 @@ export function FaqBlock(): React.JSX.Element {
                   </button>
                 </h3>
                 <div id={`faq-${item.id}`} className={styles.fridge} hidden={!on}>
-                  {item.answer.map((line) => (
-                    <p key={line}>{line}</p>
-                  ))}
+                  <span className={styles.door} aria-hidden="true">
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                  <div className={styles.inside}>
+                    <div className={styles.answer}>
+                      {item.answer.map((line) => (
+                        <p key={line}>{line}</p>
+                      ))}
+                    </div>
+                    <Shelves />
+                  </div>
                 </div>
               </li>
             );
@@ -56,5 +70,23 @@ export function FaqBlock(): React.JSX.Element {
         </SiteLink>
       </div>
     </section>
+  );
+}
+
+/** Whose shelf is whose. The player's is the empty one. */
+function Shelves(): React.JSX.Element {
+  return (
+    <ul className={styles.shelves} aria-label={FAQ_BLOCK.shelves}>
+      {FAQ_BLOCK.shelf.map((shelf) => (
+        <li key={shelf.id} className={styles.shelf}>
+          <span className={styles.food} aria-hidden="true">
+            {shelf.food.map((kind, index) => (
+              <i key={`${kind}-${String(index)}`} className={styles[kind]} />
+            ))}
+          </span>
+          <span className={styles.label}>{shelf.label}</span>
+        </li>
+      ))}
+    </ul>
   );
 }

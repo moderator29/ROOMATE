@@ -33,7 +33,7 @@ export const STOPS = [
   { id: 's-characters', at: 8 * 60 + 30, label: 'The flatmates' },
   { id: 's-world', at: 12 * 60, label: 'The city' },
   { id: 's-gameplay', at: 15 * 60, label: 'Things that happen' },
-  { id: 's-together', at: 18 * 60, label: 'Splitting the rent' },
+  { id: 's-together', at: 18 * 60, label: 'Rent day' },
   { id: 's-coming', at: 20 * 60, label: 'What is coming' },
   { id: 's-news', at: 22 * 60, label: 'News' },
   { id: 's-early', at: 23 * 60 + 30, label: 'Early access' },

@@ -1,4 +1,8 @@
-/* Three in the morning: a dark kitchen and an open fridge. */
+/* Three in the morning: a dark kitchen and one open fridge. */
+
+.kitchen {
+  overflow: hidden;
+}
 
 .head {
   max-width: 18ch;
@@ -40,57 +44,190 @@
   }
 }
 
-/* The door swings on its left edge and the light comes out. */
+/* ---------- The fridge ---------- */
+
 .fridge {
-  padding: clamp(22px, 3.4vw, 64px);
-  margin: 6px 0 20px;
-  border-radius: var(--site-r);
-  background: var(--site-pearl-light);
+  position: relative;
+  margin: 8px 34px 28px 0;
   color: var(--site-ink);
-  font-size: clamp(1.125rem, 1.7vw, 1.75rem);
-  font-weight: 550;
-  line-height: 1.38;
+  perspective: 1200px;
+}
+
+/* The cabinet: cold steel round a lit box. */
+.inside {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: 12px solid var(--site-noon-shade);
+  border-radius: 20px;
+  background: var(--site-pearl-light);
+  animation: light var(--motion-smooth) var(--ease-enter);
+}
+
+/* The door, swung out to the right, with its three racks. */
+.door {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  width: 120px;
+  border: 10px solid var(--site-noon-shade);
+  border-radius: 0 18px 18px 0;
+  background: var(--site-snow-shade);
+  transform: rotateY(68deg);
   transform-origin: 0 50%;
   animation: swing var(--motion-cinema) var(--ease-enter);
 }
 
-.fridge p {
+.door i {
+  height: 16%;
+  background: var(--site-noon);
+  border-top: 6px solid var(--site-noon-shade);
+}
+
+.answer {
+  flex: 1;
+  padding: clamp(20px, 2.4vw, 44px);
+  font-size: clamp(1.0625rem, 1.55vw, 1.75rem);
+  font-weight: 600;
+  line-height: 1.38;
+}
+
+.answer p {
   margin: 0;
 }
 
-.fridge p + p {
-  margin-top: 0.8em;
+.answer p + p {
+  margin-top: 0.7em;
+}
+
+.shelves {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+/* One glass shelf: what stands on it, and whose it is on the edge. */
+.shelf {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: clamp(96px, 9vw, 150px);
+}
+
+.food {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  height: clamp(56px, 5.4vw, 96px);
+  padding: 0 clamp(14px, 1.6vw, 28px);
+}
+
+.food i {
+  display: block;
+  width: 1.9em;
+  font-size: clamp(14px, 1.3vw, 22px);
+}
+
+.label {
+  padding: 6px clamp(14px, 1.6vw, 28px) 7px;
+  background: var(--site-noon);
+  font-size: var(--site-t-caption);
+  font-weight: 750;
+  line-height: 1.2;
+}
+
+.milk {
+  height: 3.6em;
+  background: linear-gradient(var(--site-evening) 0 40%, var(--site-noon-shade) 40%);
+  clip-path: polygon(0 24%, 50% 0, 100% 24%, 100% 100%, 0 100%);
+}
+
+.jar {
+  height: 2.2em;
+  border-top: 0.5em solid var(--site-ink);
+  border-radius: 0.3em;
+  background: var(--site-dusk-shade);
+}
+
+.food .pizza {
+  width: 5em;
+  height: 0.9em;
+  background: var(--site-plaster-shade);
+  border-top: 0.2em solid var(--site-dusk);
+}
+
+.tub {
+  height: 1.5em;
+  background: var(--site-dusk);
+  border-top: 0.4em solid var(--site-ink);
+  border-radius: 0 0 0.5em 0.5em;
+}
+
+.can {
+  height: 2.4em;
+  border-radius: 0.25em;
+  background: linear-gradient(
+    var(--site-evening) 55%,
+    var(--site-dusk) 55% 78%,
+    var(--site-evening) 78%
+  );
 }
 
 @keyframes swing {
   from {
-    opacity: 0;
-    transform: perspective(1400px) rotateY(-50deg);
+    transform: rotateY(180deg);
+  }
+}
+
+@keyframes light {
+  from {
+    opacity: 0.25;
   }
 }
 
 @media (min-width: 960px) {
   .list {
-    min-height: clamp(360px, 32vw, 620px);
+    min-height: clamp(520px, 41vw, 780px);
   }
 
   .ask {
-    width: 46%;
+    width: 42%;
   }
 
   .question {
     padding: clamp(12px, 1.2vw, 22px) 0;
   }
 
+  /* It stands on the floor of the room, taller than the questions. */
   .fridge {
     position: absolute;
-    inset: 0 0 0 52%;
+    top: calc(-1 * clamp(80px, 9vw, 170px));
+    right: 70px;
+    bottom: 0;
+    left: 50%;
     margin: 0;
+  }
+
+  .inside {
+    height: 100%;
+    border-width: 18px;
+  }
+
+  .door {
+    width: 220px;
+    border-width: 16px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fridge {
+  .door,
+  .inside {
     animation: none;
   }
 }

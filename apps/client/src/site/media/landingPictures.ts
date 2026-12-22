@@ -36,8 +36,8 @@ export const HERO_SPOTS: Readonly<Record<string, { readonly wide: Rect; readonly
 /** The front of No. 14, dead straight on, and the glass of the lit window in it. */
 export const FACADE = both('facade');
 export const FACADE_GLASS: { readonly wide: Rect; readonly tall: Rect } = {
-  wide: [60.37, 31.92, 17.8, 35.02],
-  tall: [26.98, 49.76, 46.04, 25.47],
+  wide: [61.67, 34.44, 16.2, 31.85],
+  tall: [30.56, 50.93, 38.8, 21.48],
 };
 
 export const FLAT_ROOM = both('flat');
@@ -49,9 +49,8 @@ export const FLAT_SPOTS: Readonly<
 > = {
   fridge: { wide: [54.5, 33], tall: [36, 30] },
   cooker: { wide: [66.5, 36], tall: [74, 38] },
-  sofa: { wide: [30, 78], tall: [30, 73] },
+  sofa: { wide: [44, 70], tall: [30, 73] },
 };
 
-export const DOOR = both('door');
 /** Full-length flatmates on nothing, for the rent. */
 export const CUTOUT = (id: string): string => `/assets/portraits/${id}-body.png`;

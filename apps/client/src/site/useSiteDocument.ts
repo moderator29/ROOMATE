@@ -20,6 +20,8 @@ export function useSiteDocument(title: string): void {
     const root = document.documentElement;
     const viewport = document.querySelector<HTMLMetaElement>('meta[name="viewport"]');
     root.dataset['surface'] = 'site';
+    /* `index.html` painted the snow until now; `site.css` has it from here. */
+    delete root.dataset['boot'];
     viewport?.setAttribute('content', SITE_VIEWPORT);
     return () => {
       delete root.dataset['surface'];

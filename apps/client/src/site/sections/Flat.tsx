@@ -47,13 +47,15 @@ export function Flat(): React.JSX.Element {
     front.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${size.toFixed(4)})`;
     front.style.visibility = walk >= 1 ? 'hidden' : 'visible';
     back.style.transform = `scale(${(1.35 - 0.35 * walk).toFixed(4)})`;
+    /* Somebody inside switches the light on as the reader looks up. */
+    pane.style.setProperty('--dark', (0.86 * (1 - span(p, 0.02, 0.1))).toFixed(3));
     setInside(p > 0.7);
   });
 
   const line = FLAT.spots.find((spot) => spot.id === open);
   return (
     <section ref={section} id="s-flat" className={styles.flat} aria-labelledby="flat-title">
-      <div ref={stage} className={cx(scene.stage, styles.stage)}>
+      <div ref={stage} className={cx(scene.stage, styles.stage)} data-scene="">
         <div ref={room} className={cx(scene.box, styles.room)}>
           <TwoWay picture={FLAT_ROOM} alt={FLAT.sceneLabel} className={scene.picture} />
           <ul className={cx(styles.spots, inside && styles.on)} aria-label={FLAT.spotsLabel}>

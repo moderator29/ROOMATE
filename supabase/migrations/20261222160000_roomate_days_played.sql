@@ -1,3 +1,7 @@
+-- streak_settings.pays MUST NOT BE SWITCHED ON: it pays the old wallet,
+-- public.wallets, which play cannot spend. Who pays the purse in play is being
+-- agreed with the backend.
+--
 -- ROOMATE: days played, a count that never falls (docs/DECISIONS.md, 22
 -- December: "Days played are counted and never fall. Prizes come at total
 -- days").

@@ -75,11 +75,15 @@ Sixty pots of plenty each, by scripted hands, not people:
 
 **Stand-ins.** How a tool sits in a paw is one file, `toolAtPaw.ts`: it already keeps a point and a turn for each paw, which is what the everyday lane asked for. The knife, spoon, pan and stool are drawn here until theirs exist. The stool's hop is `stoolHop` (sim).
 
-**Not done.** The cold plate is chopping only, 15 seconds, with nothing to juggle: it is not a game yet by our own rule. Every sound is borrowed: a crate for the knife, a griddle for the pan. Nobody has played it with a thumb.
+**The food is what he bought** (22 December). `boardFor` takes the cupboards' own picks: carrots in, carrots on the board. `COOK_CUTS` (content) says what each thing looks like cut, 40 of them on ten shapes; a tin or packet is not cut but stands open by the hob, and what was in it lies in the pan (`COOK_TIPS`). It is only looks: the loads, slices and heat are the recipe's, and a test plays the same thumb over different shopping and gets the same run. Each slice is truly that stretch of that carrot (`cutShapes.ts`), and each end of it browns by itself (`cutLook.ts`): one never stirred is raw on top and black below, and lands on the plate black side up.
+
+**Not done.** The cold plate is chopping only, with nothing to juggle, so it is out of the game: it is made on the quiet sheet, as is a hot recipe with no hob. Every sound is borrowed: a crate for the knife, a griddle for the pan. Nobody has played it with a thumb.
 
 **The hunger bug, seen on screen** in the running flat: 82 percent, one bowl from the cupboards at the cooker, 100 percent, and 100 percent still after closing them for four seconds and opening them again.
 
 ## 4. Days played
+
+**`streak_settings.pays` must not be switched on: it pays the old wallet.** The lead is agreeing the right purse with the backend.
 
 The founder's rule: days are counted and never fall. The lead's ruling, 22 December: the same six amounts, once each, by days in all, paid by the server and only while its switch is on.
 
@@ -94,7 +98,9 @@ The founder's rule: days are counted and never fall. The lead's ruling, 22 Decem
 - Replaces `keep_streak_day`. It pays every milepost passed and not yet paid, so days reached while the switch is off are paid on the next day kept after it goes on. Check that this back pay is wanted.
 - Adds `streak_settings.pays`, false to begin with. No player can read or write it.
 - Never pays one twice: the once-key is the old one, `streak_milestones (profile_id, milestone)`. `tools/db/streaks.test.sql` gives a player the row the old rule wrote and shows nothing more is paid, and that the key itself refuses a second row.
-- It pays `wallets` and `ledger`, as the old function did. If coins live in `purses` by then, the payment has to move to the game server, and whoever has a `streak_milestones` row must be left out.
+- **It pays the wrong purse.** The six rewards go to `public.wallets`, the old account wallet, which play cannot spend. The switch must stay off until the lead and the backend have agreed who pays the purse in play. Whoever has a `streak_milestones` row must be left out of that milepost there too.
+- Where the old function is in place it has no switch, and pays that same old wallet by days in a row. The client cannot read its answer, so the game says nothing of it.
+- The browser cannot tell whether the rewards are live: players cannot read the switch and the answer does not carry it. Nothing may show the amounts until something says so.
 - **Order:** the new client selects `days_played`. Until the migration is applied that read fails and the chip says "Not synced yet"; the old function's answer has no `daysPlayed` either. Client and migration go live together, migration first.
 
 **For the HUD lane** (`hud/streak`; only the card's coins line was touched here, to keep the types true):

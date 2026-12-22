@@ -40,8 +40,8 @@ export const GOODS_BUDGET = { near: 2_000, far: 300 } as const;
 export const GOODS_BAY = {
   width: 1.8,
   depth: 0.4,
-  height: 1.52,
-  decks: [0.14, 0.47, 0.8, 1.13],
+  height: 1.54,
+  decks: [0.12, 0.47, 0.8, 1.13],
   /** Thickness of a shelf, a side panel and the back. */
   board: 0.024,
   side: 0.03,

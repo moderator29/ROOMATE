@@ -27,7 +27,7 @@ import { GOODS_BUILDERS, GOODS_MAKERS } from './index.ts';
 import { ART, TICKET_ROWS, type LabelId } from './labelArt.ts';
 import { SHEET_SIDE, SHEET_UNIT } from './labelPen.ts';
 import { measureGoods } from './measure.ts';
-import { bayParts, stockParts } from './shelf.ts';
+import { bayParts, joinedBays, stockParts } from './shelf.ts';
 
 const WRITE = process.env['GOODS_WRITE'] === '1';
 const OUT = fileURLToPath(
@@ -175,6 +175,33 @@ describe('a stocked bay', () => {
     const meshes = drawn(GOODS_BAY_BUILDERS[kind]());
     expect(meshes.length).toBeLessThanOrEqual(5);
     expect(GOODS_BAYS[name].length).toBeLessThanOrEqual(GOODS_BAY.decks.length);
+  });
+
+  it('says so when a thing is taller than the room under the next board', () => {
+    expect(() => stockParts([shelf(['framed-print'])])).toThrow(/framed-print is too tall/);
+  });
+
+  it('joins a whole shop of bays into the meshes one bay has', () => {
+    const wall = GOODS_BAY_NAMES.map((name, i) => ({
+      name,
+      at: [i * GOODS_BAY.width, 0, 0] as const,
+      turn: 0,
+    }));
+    const [first] = wall;
+    if (first === undefined) throw new Error('no bays');
+    const shop = joinedBays(wall, 'none');
+    expect(shop.length).toBeLessThanOrEqual(5);
+    const wide = (meshes: ReturnType<typeof joinedBays>): number =>
+      Math.max(
+        ...meshes.map(({ geometry }) => {
+          geometry.computeBoundingBox();
+          return geometry.boundingBox?.max.x ?? 0;
+        }),
+      );
+    /* The last bay stands where it was put: nothing is dropped on the way. */
+    expect(wide(shop) - wide(joinedBays([first], 'none'))).toBeCloseTo(
+      (GOODS_BAY_NAMES.length - 1) * GOODS_BAY.width,
+    );
   });
 
   it('says so when a shelf is given more than fits', () => {

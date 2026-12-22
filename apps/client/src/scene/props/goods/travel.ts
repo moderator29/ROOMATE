@@ -846,7 +846,7 @@ const snorkel: GoodsMaker = (fine, [rubber = T.cobalt, tube = T.mustard]) => {
       ),
     ),
     gloss(T.tomato, bar(fine, [-0.1015, 0.21, -0.0145], [-0.0985, 0.25, -0.0218], 0.0145, 10)),
-    matte(T.black, box(fine, [0.03, 0.02, 0.018], 0.005, [-0.042, 0.016, 0.062])),
+    matte(T.black, box(fine, [0.03, 0.02, 0.018], 0.005, [-0.042, 0.0125, 0.062])),
     matte(
       T.black,
       wire(

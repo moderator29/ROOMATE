@@ -87,7 +87,7 @@ const SPECS = {
 export type LabelId = keyof typeof SPECS;
 
 /** Rows of units kept at the foot of the sheet for the shelf tickets (`labels.ts`). */
-export const TICKET_ROWS = 8;
+export const TICKET_ROWS = 10;
 
 /** Lays the labels out in rows, the tallest first. */
 function packed(specs: Readonly<Record<string, Spec>>): Record<string, Label> {

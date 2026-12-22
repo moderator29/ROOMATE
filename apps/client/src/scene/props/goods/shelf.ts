@@ -10,8 +10,22 @@
  */
 
 import type { BufferGeometry } from 'three';
-import { GOODS_BAY, GOODS_PROPS, GOODS_TONE as T, type GoodsStocked } from '@roomate/content';
-import type { Part, Vec3 } from '../shapes.tsx';
+import {
+  GOODS_BAY,
+  GOODS_BAYS,
+  GOODS_PROPS,
+  GOODS_TONE as T,
+  type GoodsBayName,
+  type GoodsStocked,
+} from '@roomate/content';
+import {
+  composeMatrix,
+  type PaintedMesh,
+  paintParts,
+  type Part,
+  placeParts,
+  type Vec3,
+} from '../shapes.tsx';
 import { block, dice, flat, PROUD } from './form.ts';
 import { goodsPieces } from './index.ts';
 import { ticketed } from './labels.ts';
@@ -33,7 +47,7 @@ export function bayParts(fine = true): Part[] {
       block([w - side * 2, h - 0.06, back], 0.002, [0, h / 2 + 0.03, -d / 2 + back / 2], false),
       T.taupe,
     ),
-    made(block([w - side * 2, 0.1, d - 0.06], 0.004, [0, 0.05, -0.02], false), T.charcoal),
+    made(block([w - side * 2, 0.094, d - 0.06], 0.004, [0, 0.047, -0.02], false), T.charcoal),
     made(block([w, 0.05, d + 0.012], 0.008, [0, h + 0.025, 0.006], fine), T.oak),
     made(
       block([w - 0.12, 0.006, 0.004], 0.001, [0, h + 0.025, d / 2 + 0.0125], false),
@@ -77,7 +91,8 @@ function roomOf({ id, turn = 0 }: GoodsStocked): readonly [number, number] {
  * The goods on one bay, shelf by shelf from the bottom, and the tickets
  * under them. `near` says which rows are built in full: the front one for a
  * raccoon standing at the bay, all for a lens at arm's length, none for a
- * bay across the shop. A shelf given more than fits is an error, by name.
+ * bay across the shop. A shelf given more than fits, or a thing taller than the
+ * room under the next board, is an error by name.
  */
 export function stockParts(
   shelves: readonly (readonly GoodsStocked[])[],
@@ -90,6 +105,12 @@ export function stockParts(
   shelves.forEach((shelf, level) => {
     const deck = decks[level];
     if (deck === undefined) return;
+    const over = decks[level + 1];
+    const clear = (over === undefined ? GOODS_BAY.height : over - GOODS_BAY.board) - deck;
+    for (const { id } of shelf) {
+      if (GOODS_PROPS[id].height > clear)
+        throw new Error(`${id} is too tall for shelf ${String(level)}`);
+    }
     const row: Placed[] = shelf.map((item) => {
       const [wide, deep] = roomOf(item);
       return { item, wide, deep, facings: 1 };
@@ -148,3 +169,25 @@ export function stockParts(
   });
   return parts;
 }
+
+/** A stocked bay and where it stands: the middle of its foot, facing +z before it is turned. */
+export interface PlacedBay {
+  readonly name: GoodsBayName;
+  readonly at: Vec3;
+  /** Radians about the upright. */
+  readonly turn: number;
+}
+
+/**
+ * A whole shop's bays joined: one mesh a surface, five at most, whether it is
+ * one bay or twenty.
+ */
+export const joinedBays = (bays: readonly PlacedBay[], near: 'front' | 'none'): PaintedMesh[] =>
+  paintParts(
+    bays.flatMap(({ name, at, turn }) =>
+      placeParts(
+        [...bayParts(near === 'front'), ...stockParts(GOODS_BAYS[name], near)],
+        composeMatrix(at, [0, turn, 0]),
+      ),
+    ),
+  );

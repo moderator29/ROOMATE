@@ -21,6 +21,7 @@ import { Color, Frustum, Matrix4, Quaternion, Sphere, Vector3 } from 'three';
 import {
   BIKE_STYLES,
   CLOCK,
+  CROWD_LOD,
   CYCLING,
   FIGURE_HEIGHT_M,
   type BikeStyleId,
@@ -82,6 +83,8 @@ interface Bike {
   foot: number;
   steer: number;
   bellIn: number;
+  /** Too near the lens to be drawn (`life/farCopy.ts`). */
+  out: boolean;
 }
 
 const COATS = ['#3c5a7a', '#7a3f3a', '#4f6b4a', '#8a7a5a', '#2f3640', '#9a6a3a', '#5a4a6a'];
@@ -119,6 +122,7 @@ function bikeFor(id: number, avoid: CrowdModelId | null): Bike {
     foot: 0,
     steer: 0,
     bellIn: 0,
+    out: false,
   };
 }
 
@@ -304,7 +308,7 @@ export function Cyclists({
       bike.steer += ((stopped ? 0 : wander) - bike.steer) * ease;
 
       bike.bellIn = Math.max(0, bike.bellIn - dt);
-      if (rung.has(vehicle.id) && bike.bellIn === 0) {
+      if (rung.has(vehicle.id) && bike.bellIn === 0 && !bike.out) {
         playAt('busBell', { x: pose.x, y: 1, z: pose.z }, { cls: 'small', gain: 0.6 });
         bike.bellIn = CYCLING.bellEverySeconds;
       }
@@ -312,6 +316,11 @@ export function Cyclists({
       /* Ridden on, heard and walked round, but nobody is looking. */
       scratch.reach.center.set(pose.x, 0, pose.z);
       if (!scratch.frustum.intersectsSphere(scratch.reach)) continue;
+      /* The rider is always the far copy, so beside the lens neither he nor his bike is drawn. */
+      const { neverM, leaveM } = CROWD_LOD.farFromLens;
+      const fromLens = camera.position.distanceTo(scratch.reach.center);
+      bike.out = fromLens < (bike.out ? leaveM : neverM);
+      if (bike.out) continue;
 
       const base = baseOf(pose.x, pose.z, pose.facing, leg, scratch.base);
       parts.put(`frame:${bike.style}`, base, bike.colour);

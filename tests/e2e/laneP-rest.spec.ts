@@ -11,6 +11,7 @@
 
 import { test, expect, type Page } from '@playwright/test';
 import { walkTo } from './helpers/walk.ts';
+import { openVerbs } from './helpers/verbs.ts';
 
 /** A player who has been through creation, with the tour and the sound off. */
 const PROFILE = {
@@ -89,7 +90,7 @@ async function useVerb(page: Page, tag: string): Promise<void> {
     await button.click();
     return;
   }
-  await button.click();
+  await openVerbs(page);
   await page
     .getByRole('button', { name: new RegExp(tag, 'i') })
     .first()
@@ -140,7 +141,7 @@ test('a thing across the room is offered, with the way to it', async ({ page }, 
   // have to walk to. Before this, the second half simply was not offered.
   const button = page.getByTestId('action-button');
   await expect(button).toBeVisible({ timeout: 30_000 });
-  await button.click();
+  await openVerbs(page);
   const sheet = page.getByTestId('verb-sheet');
   await expect(sheet).toBeVisible({ timeout: 10_000 });
   await expect(sheet).toContainText('A few steps away');

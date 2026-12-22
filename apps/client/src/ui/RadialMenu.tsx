@@ -26,9 +26,10 @@ export interface RadialMenuProps {
   readonly arcFrom?: number;
   readonly arcTo?: number;
   /**
-   * Stack the pills straight up from the centre, this many pixels apart,
-   * instead of fanning them. For a key standing on the bottom edge, where an
-   * arc squeezes its top pills onto each other.
+   * Stack them as one tidy column over the centre, this many pixels apart,
+   * instead of fanning them: all one width, along the edge the key is on
+   * (`--column-edge` is how far that edge is from the centre). For a key in
+   * a corner, where an arc squeezes its top pills onto each other.
    */
   readonly column?: number;
   readonly centreIcon?: ReactNode;
@@ -75,7 +76,10 @@ export function RadialMenu({
   }, [open]);
 
   return (
-    <div className={cx(styles.wheel, open && styles.open)} data-testid={testId}>
+    <div
+      className={cx(styles.wheel, open && styles.open, column !== undefined && styles.column)}
+      data-testid={testId}
+    >
       {open ? (
         <div
           className={styles.scrim}
@@ -90,8 +94,9 @@ export function RadialMenu({
         ? actions.map((action, index) => {
             const degrees = arcFrom + ((arcTo - arcFrom) * index) / last;
             const radians = (degrees * Math.PI) / 180;
-            const x = column === undefined ? Math.cos(radians) * radius : 0;
-            const y = column === undefined ? -Math.sin(radians) * radius : -(index + 1) * column;
+            const x = Math.cos(radians) * radius;
+            const y =
+              column === undefined ? -Math.sin(radians) * radius : -(index + 1) * column - 8;
             return (
               <button
                 key={action.id}

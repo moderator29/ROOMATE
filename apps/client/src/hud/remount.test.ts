@@ -169,7 +169,7 @@ describe('the list of what to do with a thing', () => {
     expect(fridge.interactions.length).toBeGreaterThan(1);
     await patch({ nearby: [fridge] });
     leave = await mount(h(ActionPrompt, { game }));
-    await press('action-button');
+    await press('action-button', 'onContextMenu');
     expect(byTestId('verb-sheet')).not.toBeNull();
     await patch({ greetable: ['freeloader'] });
     expect(byTestId('verb-sheet')).not.toBeNull();
@@ -223,6 +223,29 @@ describe('the main key', () => {
     [...drawnAll(styles.actionButton ?? '?')].filter(
       (one) => one.getAttribute('data-leaving') !== null,
     ).length;
+
+  it('does the thing it names on a tap, and shows everything on a hold', async () => {
+    const done: string[] = [];
+    const taking = {
+      interact: (id: string, verb: string) => done.push(`${id} ${verb}`),
+    } as unknown as GameApi;
+    const all = { ...kettle, interactions: interactionsForKind('kettle') };
+    expect(all.interactions.length).toBeGreaterThan(1);
+    await patch({ nearby: [all] });
+    leave = await mount(h(ActionPrompt, { game: taking }));
+    await press('action-button', 'onPointerDown');
+    await pass(200);
+    await press('action-button', 'onPointerUp');
+    await press('action-button');
+    expect(done).toEqual([`kettle ${all.interactions[0]?.verb ?? ''}`]);
+    expect(byTestId('verb-sheet')).toBeNull();
+
+    await press('action-button', 'onPointerDown');
+    await pass(450);
+    expect(byTestId('verb-sheet')).not.toBeNull();
+    await press('action-button');
+    expect(done).toHaveLength(1);
+  });
 
   it('goes out as a picture of its last offer, and is gone when the motion is', async () => {
     await patch({ nearby: [kettle] });

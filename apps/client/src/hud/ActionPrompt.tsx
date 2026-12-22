@@ -1,11 +1,10 @@
 /**
  * The action button, bottom right, and the verb sheet behind it.
  *
- * The button names the nearest thing in reach and its first verb. Tapping
- * runs that verb when it is genuinely the only thing you could do; the
- * moment there is more than one, it opens a sheet of everything around
- * you — every object within reach, each with all of its verbs, nearest
- * object first.
+ * The button names the nearest thing in reach and its first verb. A tap
+ * does that. A hold opens the sheet of everything around you: every object
+ * within reach, each with all of its verbs, nearest first. Three dots on
+ * the key say there is more than the one thing.
  *
  * It used to list only the nearest object's verbs, which meant standing in
  * the kitchen offered you the fridge and nothing else, while the cooker,
@@ -34,7 +33,7 @@ import {
   type InteractionVerb,
   t,
 } from '@roomate/content';
-import { Sheet, tap, usePresence } from '../ui/index.ts';
+import { Sheet, haptic, tap, usePresence } from '../ui/index.ts';
 import { cx } from '../ui/cx.ts';
 import { Portrait } from '../kit/index.ts';
 import { DoingCard } from './DoingCard.tsx';
@@ -50,6 +49,9 @@ export interface ActionPromptProps {
 /** Must match `--motion-exit`, which the key's way out runs on. */
 const EXIT_MS = 180;
 
+/** How long the thumb rests on the key before it means "show me everything". */
+const HOLD_MS = 420;
+
 /** What the gold key offers now. */
 interface Offer {
   /** The thing itself: its mark, or the roommate's own face. */
@@ -61,7 +63,11 @@ interface Offer {
   readonly testId: string;
   /** The thing is across the room: he walks there first. */
   readonly walking?: boolean;
+  /** There is more to do here than the one thing on the key. */
+  readonly more?: boolean;
   readonly onPress: () => void;
+  /** Held: everything there is to do. A hello has nothing behind it. */
+  readonly onHold?: () => void;
 }
 
 /**
@@ -76,9 +82,24 @@ function MainKey({ offer }: { readonly offer: Offer | null }): React.JSX.Element
   useEffect(() => {
     if (offer !== null) last.current = offer;
   }, [offer]);
+  const press = useRef({ timer: 0, held: false });
+  const letGo = (): void => {
+    window.clearTimeout(press.current.timer);
+  };
+  useEffect(() => letGo, []);
   const shown = offer ?? (mounted ? last.current : null);
   if (shown === null) return null;
-  const { mark: Mark, word, about, spoken, testId, walking = false, onPress } = shown;
+  const {
+    mark: Mark,
+    word,
+    about,
+    spoken,
+    testId,
+    walking = false,
+    more = false,
+    onPress,
+    onHold,
+  } = shown;
   const leaving = offer === null;
   return (
     <button
@@ -89,7 +110,34 @@ function MainKey({ offer }: { readonly offer: Offer | null }): React.JSX.Element
       inert={leaving}
       data-walking={walking ? 'true' : undefined}
       aria-label={spoken}
-      onClick={onPress}
+      aria-haspopup={more ? 'dialog' : undefined}
+      onPointerDown={() => {
+        letGo();
+        press.current.held = false;
+        if (onHold === undefined) return;
+        press.current.timer = window.setTimeout(() => {
+          press.current.held = true;
+          haptic('open');
+          onHold();
+        }, HOLD_MS);
+      }}
+      onPointerUp={letGo}
+      onPointerLeave={letGo}
+      onPointerCancel={letGo}
+      /* A right click, the keyboard's menu key, and a phone that makes its own of a hold. */
+      onContextMenu={(event) => {
+        event.preventDefault();
+        letGo();
+        onHold?.();
+      }}
+      onClick={() => {
+        /* The lift at the end of a hold is not a press. */
+        if (press.current.held) {
+          press.current.held = false;
+          return;
+        }
+        onPress();
+      }}
     >
       <span key={`${testId}-${word}`} className={styles.offer}>
         {typeof Mark === 'string' ? (
@@ -103,6 +151,13 @@ function MainKey({ offer }: { readonly offer: Offer | null }): React.JSX.Element
           {word}
           {about === undefined ? null : <span className={styles.actionSub}>{about}</span>}
         </span>
+        {more ? (
+          <span className={styles.offerMore} aria-hidden>
+            <i />
+            <i />
+            <i />
+          </span>
+        ) : null}
       </span>
     </button>
   );
@@ -250,12 +305,12 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
           about: walking ? (name ?? ACTION_COPY.goToKicker) : sub,
           testId: 'action-button',
           walking,
+          more: total > 1,
           onPress: () => {
-            if (total > 1) {
-              setSheetOpen(true);
-              return;
-            }
             run(target.objectId, first.verb);
+          },
+          onHold: () => {
+            setSheetOpen(true);
           },
         }}
       />

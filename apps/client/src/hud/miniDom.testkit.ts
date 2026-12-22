@@ -243,14 +243,18 @@ export function byTestId(testId: string): MiniElement | null {
   return find(page.body, testId);
 }
 
-/** Presses it: the handler React holds for the element, as a real click would reach. */
-export function press(testId: string): Promise<void> {
+type Handler = 'onClick' | 'onPointerDown' | 'onPointerUp' | 'onContextMenu';
+
+/** Presses it: the handler React holds for the element, as a real touch would reach. */
+export function press(testId: string, how: Handler = 'onClick'): Promise<void> {
   const element = byTestId(testId);
   if (element === null) throw new Error(`Nothing on screen is "${testId}".`);
   const key = Object.keys(element).find((name) => name.startsWith('__reactProps$'));
-  const props = (element as unknown as Record<string, { onClick?: () => void }>)[key ?? ''];
+  const props = (
+    element as unknown as Record<string, Partial<Record<Handler, (event: object) => void>>>
+  )[key ?? ''];
   return settled(() => {
-    props?.onClick?.();
+    props?.[how]?.({ preventDefault: nothing });
   });
 }
 

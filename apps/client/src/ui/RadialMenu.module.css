@@ -78,6 +78,24 @@
     var(--focus-ring);
 }
 
+/* One column: the same width, flush with the screen's edge, nearest first. */
+.column .item {
+  left: var(--column-edge, 0);
+  justify-content: flex-start;
+  width: 144px;
+  transform: translate(-100%, calc(-50% + var(--y)));
+  animation-name: climb;
+}
+
+.column .item[data-leaving] {
+  animation-name: sink;
+}
+
+:global(html[data-stick='right']) .column .item {
+  left: calc(var(--column-edge, 0px) * -1);
+  transform: translate(0, calc(-50% + var(--y)));
+}
+
 /* Back into the key they came from, all together. */
 .wheel .item[data-leaving] {
   animation: flyBack var(--motion-exit) var(--ease-exit) forwards;
@@ -93,6 +111,20 @@
   position: fixed;
   inset: 0;
   z-index: -1;
+}
+
+@keyframes climb {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+
+@keyframes sink {
+  to {
+    opacity: 0;
+    translate: 0 14px;
+  }
 }
 
 @keyframes flyBack {

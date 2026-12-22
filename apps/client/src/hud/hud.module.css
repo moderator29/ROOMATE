@@ -449,6 +449,8 @@
  * its centre key is brought down to the bar's size.
  */
 .hud > .radial {
+  --column-edge: calc(var(--bar-key) / 2);
+
   position: absolute;
   right: calc(var(--safe-right) + var(--bar-in) + var(--bar-key) / 2);
   bottom: calc(var(--safe-bottom) + var(--s-4) + var(--lip-h) + var(--bar-key) / 2);
@@ -1022,8 +1024,7 @@
  * `RadialMenu` reports its state on the centre button, which is the only
  * handle it offers; this reads that instead of duplicating the state.
  */
-.hud:has([data-testid='radial-centre'][aria-expanded='true']) .cards,
-.hud:has([data-testid='radial-centre'][aria-expanded='true']) .actions {
+.hud:has([data-testid='radial-centre'][aria-expanded='true']) .emoteWrap {
   opacity: 0;
   transform: translateY(8px);
   pointer-events: none;
@@ -1136,8 +1137,8 @@
   position: absolute;
   /* Under the chip: over it is off the glass, and across it would sit on
      the digits it is explaining. */
-  top: calc(100% + var(--s-1));
-  right: -14px;
+  top: calc(100% + 14px);
+  right: -32px;
   z-index: 1;
   white-space: nowrap;
   padding: 3px var(--s-2);
@@ -2091,11 +2092,24 @@
     right: calc(var(--safe-right) + var(--s-3) + var(--key) + var(--s-2));
   }
 
+  /* How you are, the hour and purse, the keys: one line, even gaps between. */
+  .topRight {
+    left: calc(var(--safe-left) + var(--s-3) + 88px + var(--s-2));
+    pointer-events: none;
+  }
+
+  .topRight > * {
+    pointer-events: auto;
+  }
+
   .topRight .chip {
     flex: 0 1 auto;
     min-width: 0;
     justify-content: center;
     gap: var(--s-1);
+    height: 36px;
+    margin: 0 auto;
+    padding: 0 6px;
   }
 
   .chip .pill {
@@ -2159,6 +2173,8 @@
 
   /* The wheel, at the top left of the arc. */
   .hud > .radial {
+    --column-edge: calc(var(--arc-c) + var(--arc-d) - var(--s-3));
+
     right: calc(var(--safe-right) + var(--arc-c) + var(--arc-d));
     bottom: calc(var(--safe-bottom) + var(--arc-c) + var(--arc-d));
   }
@@ -2423,12 +2439,55 @@
   }
 }
 
-/* The roommate's own face, cut off at the chest by the word under it. */
+/* The roommate's own face on a light disc: dark fur on gold was a smudge. */
 .offerFace {
-  display: block;
+  display: grid;
   flex: none;
-  height: 34px;
+  justify-items: center;
+  width: 42px;
+  height: 42px;
+  margin: -4px 0 -2px;
   overflow: hidden;
+  border-radius: 50%;
+  background: var(--hud-ink);
+}
+
+/* Close in: eyes, mask and muzzle fill the disc. */
+.offerFace > * {
+  margin-top: 1px;
+  scale: 1.18;
+  transform-origin: 50% 30%;
+}
+
+/* More than the one thing: three dots, and a hold shows them all. */
+.offerMore {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  display: grid;
+  gap: 3px;
+}
+
+.offerMore i {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentcolor;
+  opacity: 0.7;
+}
+
+/* A hold is a press here, never the phone's own menu. */
+.hud button.actionButton {
+  touch-action: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+@media (orientation: landscape) {
+  .offerMore {
+    position: static;
+    align-self: center;
+  }
 }
 
 /* Read, not tinted: the hour colours what stands, never what is raised. */
@@ -2509,4 +2568,11 @@
 .topLeft:has(.statusCard:not([data-leaving])) .cards {
   opacity: 0;
   pointer-events: none;
+}
+
+/* The hour and the purse are read at a glance: a step up, where it fits. */
+@media (orientation: portrait) and (min-width: 380px) {
+  .chip .figure {
+    font-size: var(--t-heading);
+  }
 }

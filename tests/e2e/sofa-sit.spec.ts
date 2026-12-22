@@ -26,6 +26,7 @@
 import { mkdir } from 'node:fs/promises';
 import { test, expect, type Page } from '@playwright/test';
 import { walkTo } from './helpers/walk.ts';
+import { openVerbs } from './helpers/verbs.ts';
 
 const OUT = 'docs/screens/sofa';
 
@@ -125,10 +126,10 @@ async function watched(page: Page): Promise<Frame[]> {
 async function sitDown(page: Page): Promise<void> {
   const button = page.getByTestId('action-button');
   await expect(button).toBeVisible({ timeout: 30_000 });
-  await button.click();
+  await openVerbs(page);
   const sheet = page.getByTestId('verb-sheet');
   const sit = sheet.getByRole('button', { name: /sit/i }).first();
-  if (await sit.isVisible().catch(() => false)) await sit.click();
+  await sit.click();
   await expect(page.getByTestId('action-running')).toBeVisible({ timeout: 30_000 });
 }
 

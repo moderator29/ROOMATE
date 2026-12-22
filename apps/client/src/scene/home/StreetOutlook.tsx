@@ -32,6 +32,13 @@ const FACE = {
 } as const;
 /** The share of windows with somebody in, once it is dark. */
 const LIT = 0.55;
+/** Of those, the share with somebody stood at them. */
+const AT_WINDOW = 0.3;
+/** What a painted front weathers to, and how far these have gone. */
+const STONE = new Color('#a89680');
+const WEATHERED = 0.68;
+/** A gable end is plain stock brick, whatever colour the front was painted. */
+const GABLE = '#a48d78';
 
 type V = readonly [number, number, number];
 
@@ -43,6 +50,23 @@ class Painter {
     this.positions.push(...a, ...b, ...c, ...a, ...c, ...d);
     for (const paint of [colour, colour, top, colour, top, top]) {
       this.colours.push(paint.r, paint.g, paint.b);
+    }
+  }
+
+  /** Somebody at a window, head and shoulders and two ears, dark against the lamp behind them. */
+  neighbour(x: number, y: number, z: number, colour: Color): void {
+    const at = (dx: number, dy: number): V => [x + dx, y + dy, z];
+    this.quad(at(-0.25, 0), at(0.25, 0), at(0.2, 0.36), at(-0.2, 0.36), colour);
+    this.quad(at(-0.19, 0.38), at(0.19, 0.38), at(0.23, 0.6), at(-0.23, 0.6), colour);
+    this.quad(at(-0.23, 0.6), at(0.23, 0.6), at(0.13, 0.74), at(-0.13, 0.74), colour);
+    for (const s of [-1, 1]) {
+      this.quad(
+        at(s * 0.21, 0.62),
+        at(s * 0.09, 0.7),
+        at(s * 0.12, 0.84),
+        at(s * 0.2, 0.82),
+        colour,
+      );
     }
   }
 
@@ -80,8 +104,10 @@ function terrace(paint: Painter, light: SkyState, evening: number): void {
   const litShare = LIT * evening;
   const next = stock(1407);
   const { roofs } = MARKET_ROW.palette;
-  /* The Row's deeper paints: a pale house against a pale sky is nothing to look at. */
-  const facades = MARKET_ROW.palette.facades.slice(4);
+  /* The Row's paints, weathered most of the way to stone: a view to look past, never at. */
+  const facades = MARKET_ROW.palette.facades.map(
+    (hex) => `#${new Color(hex).lerp(STONE, WEATHERED).getHexString()}`,
+  );
   const warm = ['#ffcf7d', '#ffb861', '#ffe2ad'].map((hex) => new Color(hex));
   for (const [back, front, far, from, to, tallest] of [
     [-26, -15, 0.04, -34, 12, 5],
@@ -97,9 +123,50 @@ function terrace(paint: Painter, light: SkyState, evening: number): void {
       const x1 = x + wide - 0.12;
       paint.block(x, x1, STREET_Y, top, back, front, [
         shade(wall, 'front', far),
-        shade(wall, 'side', far),
+        shade(GABLE, 'side', far),
         shade(roof, 'roof', far),
       ]);
+      /* The end wall, where it stands clear of the house next door: a stair window to a floor, and a pipe. */
+      const gable = x1 + 0.02;
+      for (let f = Math.max(1, floors - 3); f < floors; f += 1) {
+        const y = STREET_Y + f * STOREY + 0.9;
+        for (const z of [front - 2.6, front - 6.4]) {
+          const pane = next() < litShare ? '#ffcf7d' : null;
+          paint.quad(
+            [gable, y - 0.1, z + 0.6],
+            [gable, y - 0.1, z - 0.6],
+            [gable, y + 1.75, z - 0.6],
+            [gable, y + 1.75, z + 0.6],
+            shade('#efe6d3', 'side', far),
+          );
+          for (const half of [-0.27, 0.27]) {
+            const glass = pane === null ? shade('#53687a', 'side', far) : new Color(pane);
+            paint.quad(
+              [gable + 0.02, y, z + half + 0.23],
+              [gable + 0.02, y, z + half - 0.23],
+              [gable + 0.02, y + 1.63, z + half - 0.23],
+              [gable + 0.02, y + 1.63, z + half + 0.23],
+              glass,
+              pane === null ? shade('#93b0c4', 'side', far) : glass,
+            );
+          }
+        }
+        const band = STREET_Y + f * STOREY + 0.3;
+        paint.quad(
+          [gable, band, front],
+          [gable, band, back],
+          [gable, band + 0.14, back],
+          [gable, band + 0.14, front],
+          shade('#c9b49a', 'side', far),
+        );
+      }
+      paint.quad(
+        [gable + 0.03, STREET_Y, front - 4.4],
+        [gable + 0.03, STREET_Y, front - 4.54],
+        [gable + 0.03, top, front - 4.54],
+        [gable + 0.03, top, front - 4.4],
+        shade('#4b4f52', 'side', far),
+      );
       /* A cornice, and a band at each floor. */
       paint.block(x - 0.12, x1 + 0.12, top - 0.22, top + 0.14, front - 0.2, front + 0.28, [
         shade('#ece2cd', 'front', far),
@@ -145,6 +212,9 @@ function terrace(paint: Painter, light: SkyState, evening: number): void {
             glass,
             upper,
           );
+          if (on && far < 0.1 && next() < AT_WINDOW) {
+            paint.neighbour(cx + (next() - 0.5) * 0.3, y, z + 0.03, new Color('#3a2416'));
+          }
           const bar = shade('#efe6d3', 'front', far);
           paint.quad(
             [cx - 0.03, y, z + 0.04],

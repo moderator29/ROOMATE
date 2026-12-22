@@ -106,10 +106,10 @@ export function rugPixels(): Weave {
   return { colour: out, height: high };
 }
 
-const JUTE: Rgb = [128, 96, 60];
-const JUTE_DARK: Rgb = [74, 54, 38];
+const JUTE: Rgb = [184, 160, 118];
+const JUTE_DARK: Rgb = [84, 98, 92];
 
-/** A jute mat: a close herringbone in natural fibre, with two dark bands inside its edge. */
+/** A jute mat: a close herringbone in natural fibre, with two blue-grey bands inside its edge. */
 export function matPixels(): Weave {
   const { width, height } = RUG_SHEET.mat;
   const out = Buffer.alloc(width * height * 3);

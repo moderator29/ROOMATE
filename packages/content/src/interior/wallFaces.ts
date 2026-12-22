@@ -16,6 +16,8 @@ export interface WallFace {
   readonly room: string | null;
   readonly treatment: WallTreatmentId;
   readonly wall: WallDef;
+  /** Which side of the plan's line it is on: 1 towards +z or +x, -1 the other way. */
+  readonly side: 1 | -1;
 }
 
 /** How far off a wall's face a room is looked for, in metres. */
@@ -85,6 +87,7 @@ export function wallFaces(home: InteriorDef): readonly WallFace[] {
         /* The same room goes on: do not cut its wall where another room ends. */
         if (next !== undefined && at((mark + next) / 2) === here) continue;
         faces.push({
+          side,
           room: here?.id ?? null,
           treatment: wall.treatment ?? here?.walls ?? 'plaster',
           wall: stretch(wall, [from, mark], side, [

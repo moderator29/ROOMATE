@@ -70,16 +70,23 @@ function linings(face: WallFace, heights: WallHeights): PlacedPart[] {
   const dx = wall.to[0] - wall.from[0];
   const dz = wall.to[1] - wall.from[1];
   const length = Math.hypot(dx, dz);
-  const deep = wall.thickness + proud * 2;
+  /*
+   * Proud on its own room's side and flush with the wall's middle on the
+   * other: lined right through, two rooms' linings would lie in one plane
+   * and flicker through each other along the jamb.
+   */
+  const deep = wall.thickness + proud;
+  const outward = Math.sign(face.side * (Math.abs(dx) > Math.abs(dz) ? dx : -dz)) || 1;
+  const mid = (outward * proud) / 2;
   const parts = (wall.openings ?? []).flatMap((opening): Part[] => {
     const start = Math.max(0, opening.at - opening.width / 2) - length / 2;
     const end = Math.min(length, opening.at + opening.width / 2) - length / 2;
     const head = opening.head ?? heights.doorHead;
     if (end - start < 0.3) return [];
     return [
-      box(lining, [start + a / 2, head / 2, 0], [a, head, deep]),
-      box(lining, [end - a / 2, head / 2, 0], [a, head, deep]),
-      box(lining, [(start + end) / 2, head - a / 2, 0], [end - start, a, deep]),
+      box(lining, [start + a / 2, head / 2, mid], [a, head, deep]),
+      box(lining, [end - a / 2, head / 2, mid], [a, head, deep]),
+      box(lining, [(start + end) / 2, head - a / 2, mid], [end - start, a, deep]),
     ];
   });
   return placeParts(

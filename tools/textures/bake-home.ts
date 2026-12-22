@@ -39,7 +39,7 @@ interface Source {
 const SOURCES: Readonly<Record<string, Source>> = {
   'old-brick': { slug: 'red_brick', grain: false, size: 1024 },
   velvet: { slug: 'velour_velvet', grain: true, size: 512, mean: 232 },
-  leather: { slug: 'brown_leather', grain: true, size: 512, mean: 214, matt: 0.62, creases: 2.6 },
+  leather: { slug: 'brown_leather', grain: true, size: 512, mean: 214, matt: 0.62, creases: 4 },
   timber: { slug: 'oak_veneer_01', grain: true, size: 512, mean: 214 },
 };
 

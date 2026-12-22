@@ -274,9 +274,9 @@ const SEAT_Z = SOFA.z + 0.2;
 /* Off to one side of him as the camera sees it: on the line to the lens the game clears it away. */
 const CLUB = { x: 6.78, z: 7.2 } as const;
 /** The low table beside it, with last night's supper still out. */
-const SUPPER = { x: 8.38, z: 6.18 } as const;
+const SUPPER = { x: 8.2, z: 6.22 } as const;
 /** The long table under the right-hand windows, a puzzle on it since the weekend. */
-const TABLE = { x: 8.4, z: 1.72, width: 2.3, depth: 0.82, height: 0.56 } as const;
+const TABLE = { x: 8.25, z: 1.72, width: 2.3, depth: 0.82, height: 0.56 } as const;
 /** The games corner: everything on the west wall under the clock shares this middle. */
 const GAMES = { z: 7.5, cabinet: 0.62 } as const;
 /** How high the tall windows run: nearly to the beams. */
@@ -353,7 +353,7 @@ const LIVING_ROOM: readonly InteriorObjectDef[] = [
   }),
   piece('floor-lamp', 'lamp', [1.72, 3.42], [0.42, 0.42, 1.52], 0),
   piece('log-basket', 'basket', [4.78, 0.6], [0.44, 0.38, 0.44], 0, { look: 'loft' }),
-  piece('palm', 'plant', [7.35, 0.7], [0.8, 0.8, 1.6], 0, { kit: 'kit/living/plant-monstera' }),
+  piece('palm', 'plant', [9.55, 0.62], [0.72, 0.72, 1.5], 0, { kit: 'kit/living/plant-monstera' }),
   piece('pendant', 'pendant-lamp', [5.4, 3.6], [1.05, 1.05, 1.9], 0, {
     kit: 'kit/luxe/pendant-rattan-dome',
     elevation: LIVING_HEIGHT - 1.9,
@@ -403,7 +403,7 @@ const LIVING_ROOM: readonly InteriorObjectDef[] = [
     look: 'loft',
     kit: 'loft/pizza-box',
   }),
-  piece('cat-bed', 'basket', [8.02, 5.18], [0.56, 0.56, 0.17], 0, {
+  piece('cat-bed', 'basket', [7.42, 5.12], [0.56, 0.56, 0.17], 0, {
     look: 'loft',
     kit: 'loft/cat-bed',
   }),
@@ -414,7 +414,7 @@ const LIVING_ROOM: readonly InteriorObjectDef[] = [
     kit: 'loft/puzzle-table',
     solid: true,
   }),
-  piece('table-lamp', 'table-lamp', [9.28, 1.56], [0.3, 0.3, 0.44], 0, {
+  piece('table-lamp', 'table-lamp', [9.12, 1.56], [0.3, 0.3, 0.44], 0, {
     look: 'loft',
     elevation: TABLE.height,
   }),
@@ -470,7 +470,7 @@ const LIVING_ROOM: readonly InteriorObjectDef[] = [
     kit: 'loft/record-crate',
   }),
   /* Why nobody climbs up to the gallery, yet. */
-  piece('ladder-note', 'sign', [0.79, 3.97], [0.26, 0.325, 0.01], 90, {
+  piece('ladder-note', 'sign', [0.79, 3.97], [0.26, 0.01, 0.325], 90, {
     look: 'loft',
     kit: 'loft/ladder-note',
     elevation: 1.1,
@@ -492,13 +492,13 @@ const SEEN_BEYOND: readonly InteriorObjectDef[] = [
     kit: 'loft/coat-rail',
     elevation: 0.72,
   }),
-  piece('hall-mirror', 'mirror', [0.165, 10.78], [0.52, 0.03, 1.24], 90, {
+  piece('hall-mirror', 'mirror', [0.165, 10.75], [0.62, 0.03, 0.78], 90, {
     room: 'loft-hall',
     look: 'loft',
     kit: 'loft/hall-mirror',
-    elevation: 0.42,
+    elevation: 0.98,
   }),
-  piece('hall-bike', 'bike-rack', [0.42, 11.9], [1.24, 0.3, 0.74], 90, {
+  piece('hall-bike', 'bike-rack', [0.42, 10.95], [1.24, 0.3, 0.74], 90, {
     room: 'loft-hall',
     look: 'loft',
     kit: 'loft/hall-bike',
@@ -541,8 +541,8 @@ const SHELL: HomeShell = {
   beams: { pitch: 1.65, width: 0.17, depth: 0.22, colour: '#7a5638' },
   light: {
     day: {
-      fill: 0.85,
-      reflection: 0.42,
+      fill: 1.15,
+      reflection: 0.5,
       key: { colour: '#ffe3b6', intensity: 5.6, from: [-4, 5.5, -8] },
     },
     evening: {
@@ -595,7 +595,7 @@ const SHELL: HomeShell = {
         at: [8.9, 2.35, 5.6],
         colour: '#ffd9a2',
         evening: 9,
-        day: 1.2,
+        day: 3.2,
         reach: 5.2,
       },
     ],

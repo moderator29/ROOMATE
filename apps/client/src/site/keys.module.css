@@ -1,0 +1,26 @@
+/*
+ * The site's own button family. The page looks nothing like the game's
+ * interface on purpose, so its buttons compose `press` from here where the
+ * game's compose from `ui/family.module.css`; `identity.test.ts` counts a
+ * site button that does neither. `press` clears the browser's button; what
+ * it looks like is the section's.
+ */
+
+.press {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* No weight of its own, so a section's sheet wins whichever loads first. */
+:where(.press) {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+}
+
+.press:disabled {
+  cursor: default;
+}

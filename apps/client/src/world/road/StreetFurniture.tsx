@@ -29,8 +29,10 @@ import {
   TorusGeometry,
   Vector3,
 } from 'three';
-import { ROAD_CLASSES, STREET_KIT as K } from '@roomate/content';
+import { MERGED_TILES, ROAD_CLASSES, STREET_KIT as K } from '@roomate/content';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { tileGeometry } from '../../perf/tileGeometry.ts';
+import { stillCaster } from '../../render/stillCasters.ts';
 import type { StreetPiece, StreetPieceKind } from './furnish.ts';
 import type { StreetlightSpot } from './streetlights.ts';
 import { roadMaterials } from './roadMaterials.ts';
@@ -352,8 +354,8 @@ function lampParts(
 
 /**
  * Every piece and lamp, merged into one geometry per material: a street's
- * whole kit is one draw call per material, about nine in all, however many
- * pieces stand on it.
+ * whole kit is about nine draw calls, and a few more where a material is
+ * heavy enough to be cut into tiles.
  */
 export function StreetFurniture({
   pieces,
@@ -405,11 +407,13 @@ export function StreetFurniture({
     for (const spot of lamps) for (const { part, frame } of lampParts(spot, lens)) add(part, frame);
     const identity = new Matrix4();
     for (const part of extra) add(part, identity);
-    return [...byMaterial.entries()].map(([material, list]) => {
+    return [...byMaterial.entries()].flatMap(([material, list]) => {
       const geometry = mergeGeometries(list) ?? new BufferGeometry();
       for (const g of list) g.dispose();
-      geometry.computeBoundingSphere();
-      return { material, geometry };
+      return tileGeometry(geometry, MERGED_TILES.tileM, MERGED_TILES.wholeUnder).map((tile) => ({
+        material,
+        geometry: tile,
+      }));
     });
   }, [pieces, lamps, lens, extra]);
   useEffect(
@@ -422,7 +426,8 @@ export function StreetFurniture({
     <group>
       {merged.map(({ material, geometry }) => (
         <mesh
-          key={material.uuid}
+          key={geometry.id}
+          ref={stillCaster}
           geometry={geometry}
           material={material}
           castShadow

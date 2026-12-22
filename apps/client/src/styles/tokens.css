@@ -1,4 +1,9 @@
 /*
+ * 22 December 2026: these older names now carry the daylight-and-ink
+ * palette of `system.css` (charcoal became ink navy, warm paper became
+ * daylight, both typefaces became Mona Sans), so a screen not yet moved to
+ * the kit already wears the one look. Nothing new is written against them.
+ *
  * ROOMATE design tokens.
  *
  * One palette, one type scale, one spacing scale, defined here and used
@@ -15,31 +20,31 @@
    * the accent layer only. Read by `map/ui/*.module.css`;
    * they move onto Lane 5's v2 tokens when those land.
    */
-  --m-ground: #e9e4da;
-  --m-land: #f1ece3;
-  --m-district: #ebe5da;
-  --m-block: #e3dccf;
+  --m-ground: #dde7f3;
+  --m-land: #eef3f9;
+  --m-district: #e6edf6;
+  --m-block: #dbe4f0;
   --m-road: #ffffff;
-  --m-lane: #cfc6b6;
-  --m-building: #ddd5c7;
-  --m-building-edge: #c9bfae;
-  --m-building-place: #d4cab9;
+  --m-lane: #b9c6d9;
+  --m-building: #d0dbe9;
+  --m-building-edge: #b6c3d6;
+  --m-building-place: #c4d1e2;
   --m-park: #cfe3c4;
-  --m-surface: rgb(247 244 238 / 96%);
+  --m-surface: rgb(243 247 252 / 97%);
   --m-surface-raise: #ffffff;
-  --m-surface-hover: #efe9de;
-  --m-line: rgb(28 26 23 / 10%);
-  --m-shadow: rgb(28 26 23 / 18%);
-  --m-text: #1c1a17;
-  --m-text-soft: #5f5a51;
-  --m-text-faint: #6a655c;
-  --m-primary: #1c1a17;
+  --m-surface-hover: #e6edf6;
+  --m-line: rgb(13 23 48 / 10%);
+  --m-shadow: rgb(13 23 48 / 18%);
+  --m-text: #0d1730;
+  --m-text-soft: #37435e;
+  --m-text-faint: #55617d;
+  --m-primary: #0d1730;
   --m-primary-ink: #ffffff;
   --m-route: #2f6fd0;
   --m-you: #2f6fd0;
   --m-open: #2b8a57;
   --m-shut: #c2402c;
-  --m-earned: #e8b54a;
+  --m-earned: #ffc02e;
   --m-control: 40px;
   --m-touch: 44px;
   --m-chip: 28px;
@@ -62,14 +67,14 @@
   --m-accent-housing: #d8c7a5;
   --m-accent-services: #a3adb9;
   --m-accent-area: #a3adb9;
-  --m-listed-edge: #b9ae9b;
-  --m-listed-fill: #e6dfd2;
-  --m-listed-hatch: #d8cfbf;
-  --m-building-place-edge: #b3a792;
+  --m-listed-edge: #a3b1c7;
+  --m-listed-fill: #dfe7f1;
+  --m-listed-hatch: #ccd7e6;
+  --m-building-place-edge: #9dabc2;
   --m-station: #ffffff;
-  --m-station-listed: #8d867a;
+  --m-station-listed: #7f8ca6;
   --m-route-casing: #ffffff;
-  --m-on-accent: #1c1a17;
+  --m-on-accent: #0d1730;
 
   /* World palette, sampled from reference 04. Owned by the scene work. */
   --c-wall-green: #7ba169;
@@ -83,19 +88,19 @@
   --c-shadow: #46503f;
 
   /* Interface palette, from the app board. Nothing is pure white or black. */
-  --c-night-deep: #0d0e10;
-  --c-night: #15161a;
-  --c-night-lift: #1f2125;
+  --c-night-deep: #050a17;
+  --c-night: #0d1730;
+  --c-night-lift: #16244a;
   /*
    * Borders carry meaning, so this clears WCAG 1.4.11 at 3:1 against every
    * surface it is drawn on: 3.30 on night lift, 3.70 on night, 3.95 on night
    * deep. The old #4b3d86 managed 1.53 and was decoration pretending to be a
    * boundary. Purely decorative hairlines use --c-night-line instead.
    */
-  --c-night-edge: #6d717a;
-  --c-night-line: #2b2d32;
-  --c-gold: #f2f0eb;
-  --c-gold-deep: #a4a6ac;
+  --c-night-edge: #7f8ca6;
+  --c-night-line: #243565;
+  --c-gold: #f3f7fc;
+  --c-gold-deep: #9dabc9;
   /*
    * The neutral base, 14 December 19:00 (QUALITY-BAR.md, the master
    * directive §2 and §13). The interface is near-black, charcoal, white and
@@ -109,12 +114,12 @@
    * and nothing else. ROOMATE purple is `--c-identity-*`: the logo and the
    * loading identity, and nothing else.
    */
-  --c-earned: #e8b54a;
-  --c-earned-deep: #a9761a;
-  --c-identity-night: #221a4a;
-  --c-identity-night-deep: #171233;
-  --c-identity-gold: #f5b427;
-  --c-identity-gold-deep: #c8830d;
+  --c-earned: #ffc02e;
+  --c-earned-deep: #b9770a;
+  --c-identity-night: #0d1730;
+  --c-identity-night-deep: #050a17;
+  --c-identity-gold: #ffc02e;
+  --c-identity-gold-deep: #b9770a;
   /*
    * The warning amber: the colour a need bar turns when the raccoon starts
    * complaining, and this token's only job. It was #f0a92b, four points of
@@ -142,23 +147,23 @@
    * 4.5:1 on them, warm for the living half and cool for the wet rooms, with
    * the balcony the one green thing in the flat.
    */
-  --c-plan-living: #26282d;
+  --c-plan-living: #1b2a52;
   --c-plan-cook: #33302c;
   --c-plan-wet: #23324f;
   --c-plan-sleep: #2a2b33;
   --c-plan-outside: #27432f;
-  --c-plan-shared: #1d1f23;
+  --c-plan-shared: #101b3a;
   /*
    * The map's world tints, one per level of the address, so a city, a block
    * and a landing never read as the same tile. Same rule as the floor tints
    * above: flat fills dark enough to carry cream labels at 4.5:1.
    */
-  --c-plan-city: #23252a;
+  --c-plan-city: #16244a;
   --c-plan-district: #2a4a36;
   --c-plan-block: #233a4d;
-  --c-plan-building: #303136;
-  --c-plan-floor: #1d1f23;
-  --c-plan-unit: #26282d;
+  --c-plan-building: #243565;
+  --c-plan-floor: #101b3a;
+  --c-plan-unit: #1b2a52;
   /*
    * The tints a destination is told apart by: one per purpose, not one per
    * level of the address. Eight shops on one street are eight `building`s,
@@ -167,7 +172,7 @@
    * enough to carry a cream label at 4.5:1, and no two are within a hair
    * of each other.
    */
-  --c-purpose-home: #2c2e34;
+  --c-purpose-home: #243565;
   --c-purpose-food: #2a4a36;
   --c-purpose-goods: #3a2a4e;
   --c-purpose-clothes: #4b2452;
@@ -177,7 +182,7 @@
   --c-purpose-care: #4d2535;
   --c-purpose-night: #3b2470;
   --c-purpose-green: #27432f;
-  --c-purpose-area: #1d1f23;
+  --c-purpose-area: #101b3a;
 
   /*
    * District accents (docs/design/DISTRICT-KITS.md, Lane 9's proposals).
@@ -201,8 +206,8 @@
    * diagram; the same boxes on water read as a map, which is what
    * `docs/refs/city/26-world-map-pick-a-home.jpg` gets right.
    */
-  --c-plan-water: #0e1317;
-  --c-plan-water-line: #17212a;
+  --c-plan-water: #050a17;
+  --c-plan-water-line: #101b3a;
 
   /*
    * The night surface, two steps past the card.
@@ -213,10 +218,10 @@
    * in four values close enough that nobody could tell them apart; they
    * are two values now because two is how many the interface needs.
    */
-  --c-night-floor: #111215;
-  --c-night-rise: #2d2f35;
+  --c-night-floor: #0a1226;
+  --c-night-rise: #243565;
   /* The key with the light on it: the centre of a glow. */
-  --c-gold-light: #fbfaf7;
+  --c-gold-light: #ffffff;
   /* Daylight behind a window or a vehicle view. The one pale sky we draw. */
   --c-sky-pale: #b9cfd6;
 
@@ -236,7 +241,7 @@
   --c-sky-bar: #49b6f0;
   --c-violet: #7c4ddb;
   --c-violet-deep: #4f2d94;
-  --c-jade: #2f9e6a;
+  --c-jade: #3aa876;
   --c-jade-deep: #1b6945;
   --c-coral: #e0533f;
   --c-coral-deep: #9d3022;
@@ -250,12 +255,12 @@
    */
   --c-jade-fill: #24794f;
   --c-coral-fill: #ba4433;
-  --c-coral-text: #f07a68;
+  --c-coral-text: #f48b7a;
   /* The key's ink on an off-white panel: 12.27. */
-  --c-gold-ink: #2a2c31;
-  --c-cream: #f2f0eb;
-  --c-cream-soft: #b2b4ba;
-  --c-ink: #0f1012;
+  --c-gold-ink: #0d1730;
+  --c-cream: #f3f7fc;
+  --c-cream-soft: #b7c3de;
+  --c-ink: #0d1730;
   /*
    * The two scrims: the wash a panel or a card is laid over, and the deeper
    * one a full-screen moment sits on. They are the same two near-blacks the
@@ -265,24 +270,24 @@
    * the strength each place needs. `tools/guards/palette.test.ts` is what
    * stops them being written by hand again.
    */
-  --c-scrim: #0f1012;
-  --c-scrim-deep: #070809;
+  --c-scrim: #050a17;
+  --c-scrim-deep: #03060f;
 
   /*
    * The neutral base (QUALITY-BAR.md, "Added 19:00"): near-black, charcoal,
    * greys and off-white, with no hue in them. Added by Lane 4 for the phone
    * ahead of design system v2; Lane 5 may rename or fold them into v2.
    */
-  --c-base-0: #0b0b0b;
-  --c-base-1: #111111;
-  --c-base-2: #141414;
-  --c-base-3: #1f1f1f;
-  --c-base-4: #2a2a2a;
-  --c-base-5: #303030;
-  --c-base-6: #5a5a58;
-  --c-base-7: #a3a3a0;
-  --c-base-8: #ececea;
-  --c-base-9: #f4f4f2;
+  --c-base-0: #03060f;
+  --c-base-1: #050a17;
+  --c-base-2: #0a1226;
+  --c-base-3: #0d1730;
+  --c-base-4: #16244a;
+  --c-base-5: #243565;
+  --c-base-6: #55617d;
+  --c-base-7: #9dabc9;
+  --c-base-8: #e6edf6;
+  --c-base-9: #f3f7fc;
   --c-base-10: #ffffff;
   /* The night quarter's accent, as content names it (NIGHTLIFE_ACCENT). */
   --c-accent-nightlife: #d13c8f;
@@ -293,17 +298,17 @@
    * screen in a slim graphite body, ink type, and the accents taken a step
    * deeper so they still read on a light screen.
    */
-  --c-device-body: #23211e;
-  --c-device-screen: #f7f4ee;
+  --c-device-body: #0d1730;
+  --c-device-screen: #f3f7fc;
   --c-device-raised: #ffffff;
-  --c-device-sunken: #ece7dd;
-  --c-device-hover: #efe9de;
-  --c-device-line: #e0d9cc;
-  --c-device-line-strong: #c9c0b0;
-  --c-device-ink: #1c1a17;
-  --c-device-muted: #6a655c;
+  --c-device-sunken: #e6edf6;
+  --c-device-hover: #dde7f3;
+  --c-device-line: #dde7f3;
+  --c-device-line-strong: #aebbd0;
+  --c-device-ink: #0d1730;
+  --c-device-muted: #55617d;
   --c-device-warn: #b55400;
-  --c-device-earned: #8a5d0e;
+  --c-device-earned: #8a5a00;
   --c-device-alert: #c2402c;
   --c-device-nightlife: #a8286f;
 
@@ -311,14 +316,14 @@
    * Names the scene, viewer and joystick already use. Kept as aliases so the
    * new palette reaches them without editing files other agents own.
    */
-  --c-ink-soft: #34363c;
+  --c-ink-soft: #37435e;
   --c-panel: var(--c-cream);
   --c-panel-edge: var(--c-ink);
   --c-brand: var(--c-gold);
   --c-brand-deep: var(--c-gold-deep);
   --c-danger: var(--c-coral);
   --c-success: var(--c-jade);
-  --c-overlay: rgb(15 16 18 / 72%);
+  --c-overlay: rgb(5 10 23 / 72%);
 
   /*
    * Type scale, phone first. A step smaller than the first pass: the founder
@@ -334,8 +339,8 @@
   --lh-heading: 1.12;
   --lh-body: 1.45;
 
-  --font-display: 'Baloo 2', system-ui, sans-serif;
-  --font-text: 'Nunito', system-ui, sans-serif;
+  --font-display: 'Mona Sans', 'Mona Sans Wait', system-ui, sans-serif;
+  --font-text: 'Mona Sans', 'Mona Sans Wait', system-ui, sans-serif;
 
   /* Spacing scale */
   --s-1: 0.25rem;
@@ -433,7 +438,7 @@
    * which is the look the founder rejected. The blur does the lifting and
    * the bevel only gives it an edge to land on.
    */
-  --shadow-ambient: 0 10px 22px -12px rgb(7 8 9 / 70%);
+  --shadow-ambient: 0 10px 22px -12px rgb(5 10 23 / 70%);
   /*
    * The in-play material: the kit's ink (`--rm-*`, system.css), a little
    * let through, with no frame and no blur behind it, which a phone would
@@ -452,11 +457,11 @@
   --hud-radius: var(--rm-r-m);
   /* What a HUD key is drawn at; a thumb still gets 44. */
   --hud-key: var(--rm-ctl-s);
-  --shadow-card: 0 var(--bevel-h) 0 rgb(15 16 18 / 55%), var(--shadow-ambient);
-  --shadow-lift: 0 14px 34px rgb(7 8 9 / 55%);
+  --shadow-card: 0 var(--bevel-h) 0 rgb(5 10 23 / 55%), var(--shadow-ambient);
+  --shadow-lift: 0 14px 34px rgb(5 10 23 / 55%);
   --shadow-glow: 0 0 24px rgb(255 255 255 / 14%);
   /* A pressed control sinks: the light that was under it is now inside it. */
-  --shadow-press: inset 0 2px 5px rgb(7 8 9 / 45%);
+  --shadow-press: inset 0 2px 5px rgb(5 10 23 / 45%);
 
   /*
    * The curved top light that makes a flat fill read as a moulded plastic

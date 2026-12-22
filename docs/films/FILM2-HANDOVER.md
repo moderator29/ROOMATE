@@ -21,6 +21,7 @@ Lane 3 handed Film 2 to lane 5. Branch: `lane3-restaurants-16dec`.
   - `noodle-bar`, 180 frames.
 
   They are in `/tmp/claude-0/s/645978994928/scratchpad/lane3/film2/`: the chunks in `chunk/`, each shot joined in `seg/`. 10 chunks are done.
+
 - **Left:** every other line in `docs/films/film2-chunks.txt`, 102 chunks. They are in close-ups-first order: market-row, club-inside, lift-ride, play-train, hero-corner, walk-home, square, snowball, play-street, station-hall, club-street, then the aerials and cards.
 - **Resume:** start vite on port 27195 from `apps/client`, then run `FILM2_DIR=<that folder> tools/film2/chunks.sh film2-chunks.txt`. Copy the chunk list into the folder first. The script takes `/tmp/roomate-render-film4.lock`, runs one browser at a time, skips finished chunks, retries 4 times and joins each shot when all its chunks are in.
 - **Then:** run `join.ts`, then `sound.ts` (below). This needs no browser and no new voice: F2-01 to F2-41 exist.
@@ -49,14 +50,14 @@ Join one shot's chunks in order, then the film, then the sound:
 
 Each shot opens `<page>?<query>&film=pitch2&shot=<id>&filmhold=1`; `render.ts` builds the URL from `PITCH2_SHOTS`.
 
-| Page | Shots |
-| --- | --- |
-| `index.html` | Street and aerial shots: `at=home-kerb`, `square` or `deep-end-front`, winter, sleet |
-| `rail.html` | `station-hall`, `station-aerial`, `train-door`, `play-train` (`view=interior`) |
-| `nightlife.html` | `club-inside` (`inside=deep-end`) |
-| `lift.html` | `lift-ride` |
-| `mall.html` | `noodle-bar` (`view=r-long-pull`), `pizza-room` (`view=r-doughwheel`) |
-| `film2-card.html` | `card-open`, `card-close` |
+| Page              | Shots                                                                                |
+| ----------------- | ------------------------------------------------------------------------------------ |
+| `index.html`      | Street and aerial shots: `at=home-kerb`, `square` or `deep-end-front`, winter, sleet |
+| `rail.html`       | `station-hall`, `station-aerial`, `train-door`, `play-train` (`view=interior`)       |
+| `nightlife.html`  | `club-inside` (`inside=deep-end`)                                                    |
+| `lift.html`       | `lift-ride`                                                                          |
+| `mall.html`       | `noodle-bar` (`view=r-long-pull`), `pizza-room` (`view=r-doughwheel`)                |
+| `film2-card.html` | `card-open`, `card-close`                                                            |
 
 ## Watch for
 

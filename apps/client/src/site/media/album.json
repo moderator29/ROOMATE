@@ -1,0 +1,134 @@
+{
+  "market-row": {
+    "width": 1600,
+    "height": 900,
+    "widths": [],
+    "blur": ""
+  },
+  "market-row-tall": {
+    "width": 960,
+    "height": 1200,
+    "widths": [],
+    "blur": ""
+  },
+  "flat": {
+    "width": 1600,
+    "height": 900,
+    "widths": [],
+    "blur": ""
+  },
+  "flat-tall": {
+    "width": 960,
+    "height": 1200,
+    "widths": [],
+    "blur": ""
+  },
+  "club": {
+    "width": 1600,
+    "height": 900,
+    "widths": [],
+    "blur": ""
+  },
+  "club-tall": {
+    "width": 960,
+    "height": 1200,
+    "widths": [],
+    "blur": ""
+  },
+  "glasswharf": {
+    "width": 1600,
+    "height": 900,
+    "widths": [],
+    "blur": ""
+  },
+  "glasswharf-tall": {
+    "width": 960,
+    "height": 1200,
+    "widths": [],
+    "blur": ""
+  },
+  "airport": {
+    "width": 1600,
+    "height": 900,
+    "widths": [],
+    "blur": ""
+  },
+  "airport-tall": {
+    "width": 960,
+    "height": 1200,
+    "widths": [],
+    "blur": ""
+  },
+  "coast": {
+    "width": 1600,
+    "height": 900,
+    "widths": [],
+    "blur": ""
+  },
+  "coast-tall": {
+    "width": 960,
+    "height": 1200,
+    "widths": [],
+    "blur": ""
+  },
+  "home": {
+    "width": 1600,
+    "height": 900,
+    "widths": [],
+    "blur": ""
+  },
+  "home-tall": {
+    "width": 960,
+    "height": 1200,
+    "widths": [],
+    "blur": ""
+  },
+  "station": {
+    "width": 1600,
+    "height": 900,
+    "widths": [],
+    "blur": ""
+  },
+  "station-tall": {
+    "width": 960,
+    "height": 1200,
+    "widths": [],
+    "blur": ""
+  },
+  "mall": {
+    "width": 1600,
+    "height": 900,
+    "widths": [],
+    "blur": ""
+  },
+  "mall-tall": {
+    "width": 960,
+    "height": 1200,
+    "widths": [],
+    "blur": ""
+  },
+  "lampside": {
+    "width": 1600,
+    "height": 900,
+    "widths": [],
+    "blur": ""
+  },
+  "lampside-tall": {
+    "width": 960,
+    "height": 1200,
+    "widths": [],
+    "blur": ""
+  },
+  "park": {
+    "width": 1600,
+    "height": 900,
+    "widths": [],
+    "blur": ""
+  },
+  "park-tall": {
+    "width": 960,
+    "height": 1200,
+    "widths": [],
+    "blur": ""
+  }
+}

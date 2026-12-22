@@ -173,16 +173,6 @@
   padding: var(--rm-sp-3);
 }
 
-.thumb {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 1;
-  margin-bottom: var(--rm-sp-2);
-  border-radius: var(--rm-r-m);
-  background: var(--rm-surface-sunken);
-  color: var(--rm-text-soft);
-}
-
 .cardTitle {
   composes: label from '../type.module.css';
   display: block;
@@ -207,4 +197,13 @@
   display: flex;
   flex-direction: column;
   gap: var(--rm-sp-4);
+}
+
+.stage {
+  height: 360px;
+}
+
+/* The measuring frame of `tools/design/cast-light.ts`. */
+.stageTall {
+  height: 640px;
 }

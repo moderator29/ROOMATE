@@ -16,6 +16,7 @@ import {
   Gamepad2 as LucideGamepad2,
   Hand as LucideHand,
   Keyboard as LucideKeyboard,
+  Link as LucideLink,
   LogIn as LucideLogIn,
   Check as LucideCheck,
   Mail as LucideMail,
@@ -57,6 +58,7 @@ import {
 import { familyIcon } from './family.tsx';
 
 export const ArrowUp = familyIcon(LucideArrowUp);
+export const Link = familyIcon(LucideLink);
 export const BookOpen = familyIcon(LucideBookOpen);
 export const ChevronDown = familyIcon(LucideChevronDown);
 export const Coins = familyIcon(LucideCoins);

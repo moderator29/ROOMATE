@@ -44,6 +44,7 @@ import { Surround, planBounds } from './Surround.tsx';
 import { PropEnvironment } from './props/PropEnvironment.tsx';
 import { WinterView } from './outside/WinterView.tsx';
 import { WindowRain } from './WindowRain.tsx';
+import { useGraphicsTier } from '../render/graphicsTier.ts';
 import { WorldLens } from '../film4/WorldLens.tsx';
 
 interface HouseSceneProps {
@@ -241,6 +242,8 @@ export function HouseScene({
     };
   }, [interior, rooms]);
 
+  const { settings } = useGraphicsTier();
+
   /* Held across renders: the water on the glass and the fall outside are built from these. */
   const glass = useMemo(
     () => ({
@@ -256,7 +259,8 @@ export function HouseScene({
       shadows={{ type: PCFShadowMap }}
       dpr={[1, 2]}
       gl={{
-        antialias: true,
+        /* The post stack smooths its own buffer; a second set of samples here is only cost. */
+        antialias: !settings.post,
         powerPreference: 'high-performance',
         /*
          * R3F defaults to ACES, which is a film curve: it desaturates the

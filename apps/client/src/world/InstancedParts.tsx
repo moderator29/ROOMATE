@@ -19,10 +19,11 @@
  * looking like nine at night.
  */
 
-import { useLayoutEffect, useMemo, useRef } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef } from 'react';
 import { Color, Euler, type InstancedMesh, Matrix4, Quaternion, Vector3 } from 'three';
 import { groupBy, paneGlow, type KitInstance } from '@roomate/world';
 import { LAMPS, NIGHT_WINDOWS } from '@roomate/content';
+import { stillCaster } from '../render/stillCasters.ts';
 import { batchOf, geometryForBatch, materialForBatch, type Batch } from './districtMaterials.ts';
 
 /** The batches with a body to them, which throw a shadow on the street. */
@@ -80,6 +81,14 @@ export function InstancedParts({
   hour = 0,
 }: InstancedPartsProps): React.JSX.Element | null {
   const ref = useRef<InstancedMesh>(null);
+  const hold = useCallback((mesh: InstancedMesh | null) => {
+    ref.current = mesh;
+    const release = stillCaster(mesh);
+    return () => {
+      ref.current = null;
+      release?.();
+    };
+  }, []);
   const geometry = useMemo(() => geometryForBatch(batch), [batch]);
   const material = useMemo(() => materialForBatch(batch), [batch]);
   if (batch === 'glow') material.opacity = Math.min(1, night);
@@ -143,7 +152,7 @@ export function InstancedParts({
 
   return (
     <instancedMesh
-      ref={ref}
+      ref={hold}
       // The count is fixed at construction, so a changed count is a new mesh.
       key={`${batch}-${instances.length}`}
       args={[geometry, material, instances.length]}

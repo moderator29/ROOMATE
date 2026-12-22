@@ -14,7 +14,15 @@
 
 import { Suspense, useEffect, useMemo, useRef } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
-import { BackSide, BufferAttribute, Color, PCFShadowMap, SphereGeometry } from 'three';
+import {
+  BackSide,
+  BufferAttribute,
+  Color,
+  InstancedMesh,
+  Mesh,
+  PCFShadowMap,
+  SphereGeometry,
+} from 'three';
 import {
   GRAPHICS_TIERS,
   LAMPS,
@@ -41,6 +49,8 @@ declare global {
   interface Window {
     /** What the lane costs, for the screenshot spec to read. */
     __homesCost?: RenderCost;
+    /** Draws and triangles held by each part of the lane, in or out of view. */
+    __homesParts?: () => Record<string, { draws: number; triangles: number }>;
   }
 }
 
@@ -121,6 +131,44 @@ function Player({ view }: { readonly view: 'chase' | 'shoulder' }): React.JSX.El
       <CharacterRig characterId="boss" motion={motion} player />
     </group>
   );
+}
+
+/**
+ * What each part of the lane holds, whether or not it is in view: draws and
+ * triangles by the named group it hangs under, counting every copy of an
+ * instanced mesh. Read by `tools/world/measure-lane.ts` to say where a
+ * budget goes.
+ */
+function Breakdown(): null {
+  const scene = useThree((state) => state.scene);
+  useEffect(() => {
+    window.__homesParts = () => {
+      const lane = scene.getObjectByName('leafy-lane');
+      const rows: Record<string, { draws: number; triangles: number }> = {};
+      for (const part of lane?.children ?? []) {
+        const row = { draws: 0, triangles: 0 };
+        part.traverse((node) => {
+          if (!(node instanceof Mesh)) return;
+          const geometry = (node as Mesh).geometry;
+          const count = geometry.index?.count ?? geometry.getAttribute('position').count;
+          const copies = node instanceof InstancedMesh ? node.count : 1;
+          row.draws += 1;
+          row.triangles += (count / 3) * copies;
+        });
+        const name = part.name === '' ? part.type : part.name;
+        const held = rows[name] ?? { draws: 0, triangles: 0 };
+        rows[name] = {
+          draws: held.draws + row.draws,
+          triangles: held.triangles + Math.round(row.triangles),
+        };
+      }
+      return rows;
+    };
+    return () => {
+      delete window.__homesParts;
+    };
+  }, [scene]);
+  return null;
 }
 
 /** Metres out to the sky dome: past everything on the lane, inside the camera's reach. */
@@ -267,6 +315,7 @@ export function HomesPreview(): React.JSX.Element {
         {view === 'chase' || view === 'shoulder' ? <Player view={view} /> : null}
         {still ? <Slow /> : null}
         <Measure onSample={(cost) => (window.__homesCost = cost)} />
+        <Breakdown />
       </Canvas>
     </div>
   );

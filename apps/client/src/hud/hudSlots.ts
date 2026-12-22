@@ -9,6 +9,11 @@
  *   Lane 24's copilot (`docs/design/COPILOT.md` §2). It is drawn at `--key`
  *   and keeps its own 44 px reach; the HUD hides it while the buttons are
  *   put away and while somebody is at the door.
+ * - `map`: a square window at the top left, under the status and the job, in
+ *   the flat and on the street: the small map, and the driving map while at
+ *   the wheel. Its side is `--hud-map` (96 px on a phone, 128 px on a tablet
+ *   or a desktop); fill it to the edge, the HUD rounds and rims it. It is put
+ *   away with the rest of the buttons and while somebody is at the door.
  *
  * Fill one with `registerHudSlot('nosy', NosyKey)` once, at start-up; take
  * it back with the function that returns.
@@ -17,7 +22,7 @@
 import type { ComponentType } from 'react';
 import { create } from 'zustand';
 
-export type HudSlotId = 'nosy';
+export type HudSlotId = 'nosy' | 'map';
 
 interface HudSlots {
   readonly slots: Partial<Record<HudSlotId, ComponentType>>;

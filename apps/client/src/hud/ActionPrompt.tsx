@@ -224,25 +224,32 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
   /*
    * One offer at a time. A stranger standing in front of you outranks the
    * post on the mat: two gold pills side by side was two primaries on a
-   * 390 pixel screen, and the bar is one slim row of keys.
+   * 390 pixel screen. What the hello stands in front of is still behind it:
+   * the key says there is more, and held it opens the list, so nobody at
+   * the cooker loses the cooker to a passer-by. Nor does one take away a
+   * list he is choosing from.
    */
-  /* Not over a list he is choosing from: a passer-by never takes it away. */
-  if (stranger !== undefined && !sheetOpen) {
-    return (
-      <MainKey
-        offer={{
+  const hello = (more: boolean): Offer | null =>
+    stranger === undefined || sheetOpen
+      ? null
+      : {
           mark: stranger,
           word: t('hud.greet'),
           spoken: t('hud.greet.to', { name: getCharacter(stranger).name }),
           testId: 'greet-button',
+          more,
           onPress: () => {
             tap();
             game.greet(stranger);
           },
-        }}
-      />
-    );
-  }
+          ...(more
+            ? {
+                onHold: () => {
+                  setSheetOpen(true);
+                },
+              }
+            : {}),
+        };
 
   /*
    * What he can act on, then what he would have to walk to.
@@ -258,7 +265,7 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
 
   const target = around[0];
   const first = target?.interactions[0];
-  if (target === undefined || first === undefined) return <MainKey offer={null} />;
+  if (target === undefined || first === undefined) return <MainKey offer={hello(false)} />;
   const name = objectLabel(target.kind);
   /*
    * The second line of the button, when there is one to add. `Slippers On`
@@ -299,20 +306,22 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
       {/* Across the room the key is ink and names the thing: an offer to
           walk there, and tapping it does both. */}
       <MainKey
-        offer={{
-          mark: markFor(first.id, first.verb),
-          word: first.tag,
-          about: walking ? (name ?? ACTION_COPY.goToKicker) : sub,
-          testId: 'action-button',
-          walking,
-          more: total > 1,
-          onPress: () => {
-            run(target.objectId, first.verb);
-          },
-          onHold: () => {
-            setSheetOpen(true);
-          },
-        }}
+        offer={
+          hello(true) ?? {
+            mark: markFor(first.id, first.verb),
+            word: first.tag,
+            about: walking ? (name ?? ACTION_COPY.goToKicker) : sub,
+            testId: 'action-button',
+            walking,
+            more: total > 1,
+            onPress: () => {
+              run(target.objectId, first.verb);
+            },
+            onHold: () => {
+              setSheetOpen(true);
+            },
+          }
+        }
       />
 
       <Sheet

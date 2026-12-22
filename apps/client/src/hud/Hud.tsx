@@ -189,6 +189,8 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
         </div>
       )}
 
+      {focused || hidden ? null : <HudSlot id="map" />}
+
       <div
         className={styles.topRight}
         data-testid="hud-corner"

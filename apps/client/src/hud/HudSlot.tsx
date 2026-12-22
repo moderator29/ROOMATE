@@ -10,7 +10,7 @@ export function HudSlot({ id }: { readonly id: HudSlotId }): React.JSX.Element |
   const Filled = useHudSlot(id);
   if (Filled === null) return null;
   return (
-    <div className={styles.slot} data-testid={`hud-slot-${id}`}>
+    <div className={id === 'map' ? styles.mapSlot : styles.slot} data-testid={`hud-slot-${id}`}>
       <Filled />
     </div>
   );

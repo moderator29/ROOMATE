@@ -467,6 +467,8 @@
   --hud-radius: var(--rm-r-m);
   /* What a HUD key is drawn at; a thumb still gets 44. */
   --hud-key: var(--rm-ctl-s);
+  /* The side of the small map's window (`hud/hudSlots.ts`). */
+  --hud-map: 96px;
   --shadow-card: 0 var(--bevel-h) 0 rgb(5 10 23 / 55%), var(--shadow-ambient);
   --shadow-lift: 0 14px 34px rgb(5 10 23 / 55%);
   --shadow-glow: 0 0 24px rgb(255 255 255 / 14%);

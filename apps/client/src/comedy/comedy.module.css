@@ -508,6 +508,11 @@
     top: calc(var(--safe-top) + 148px);
   }
 
+  /* Clear of the small map while there is one. */
+  :global(html):has([data-testid='hud-slot-map']) .chips {
+    top: calc(var(--hud-left-end, 96px) + var(--hud-map) + var(--s-2));
+  }
+
   /* The third line: the room's comfort chip has the end of the second. */
   .clipChip {
     top: calc(var(--safe-top) + var(--s-2) + (var(--hud-key) + var(--s-2)) * 2);

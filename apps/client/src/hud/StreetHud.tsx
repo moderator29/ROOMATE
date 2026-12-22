@@ -43,6 +43,8 @@ export function StreetHud(): React.JSX.Element {
         </div>
       )}
 
+      {hidden ? null : <HudSlot id="map" />}
+
       <div className={styles.topRight} data-testid="hud-corner">
         {hidden ? null : (
           <>

@@ -17,7 +17,7 @@ export interface NearBands {
 
 export interface Seen {
   readonly id: string;
-  /** Metres from the camera. */
+  /** Metres from the camera, less whatever this person's importance is worth (`RESIDENT_NEARER`). */
   readonly d: number;
 }
 

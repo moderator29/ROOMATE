@@ -99,6 +99,8 @@ function measure(
         if (still(b)) nearStill += 1;
       }
       if (j < i || (fixed(a) && fixed(b))) continue;
+      /* Two residents in a conversation stand as close as one is had (`CONVERSATION.ringM`). */
+      if (a.resident !== undefined && a.talk !== undefined && a.talk.id === b.talk?.id) continue;
       const gap =
         still(a) && still(b) && a.activity !== 'queuing' && b.activity !== 'queuing'
           ? CROWD.spacing.minGapMetres

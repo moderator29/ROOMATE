@@ -36,6 +36,7 @@ import {
   WORKWEAR,
   getPersonality,
   getWeather,
+  residentById,
   type PauseReason,
   type StopKind,
   type WeatherDef,
@@ -77,6 +78,20 @@ import { easeSpread, spaceOut, type SpreadOffset } from './spacing.js';
 import { assignPosts, stationArrival, waitArrival, type Arrival, type CrowdPost } from './posts.js';
 import { clearOfCast, clearOfVehicles, type CrowdCastSpot, type CrowdVehicle } from './vehicles.js';
 import type { Pastime } from './pastime.js';
+import {
+  createResidentCast,
+  residentsOut,
+  withReaction,
+  type ResidentCast,
+  type ResidentShown,
+} from './residents.js';
+import {
+  createReactions,
+  stepReactions,
+  type PlayerOnFoot,
+  type ReactionState,
+  type ResidentMemory,
+} from '../../residents/reactions.js';
 
 export type CrowdTier = 'near' | 'middle' | 'far';
 export type CrowdActivity = 'walking' | 'standing' | 'queuing' | 'talking' | 'sitting';
@@ -147,6 +162,8 @@ export interface CrowdPerson {
    * the street.
    */
   readonly carry?: Pastime;
+  /** Who this is, when it is one of the residents, and what they are doing about you (`residents.ts`). */
+  readonly resident?: ResidentShown;
 }
 
 export interface CrowdTalk {
@@ -154,6 +171,8 @@ export interface CrowdTalk {
   readonly members: readonly string[];
   /** A one-off outburst rather than a chat: this is what is said, all the way through. */
   readonly line?: string;
+  /** What these people in particular say, in turns (`scriptedBeat`), instead of the street's small talk. */
+  readonly lines?: readonly string[];
 }
 
 /** What the far tier is: people per pavement ring, and nobody in particular. */
@@ -230,6 +249,9 @@ export interface CrowdState {
    */
   readonly posts: Readonly<Record<string, CrowdPost>>;
   readonly rng: RngState;
+  /** The named people who live here (`residents.ts`), and how they stand with the player. */
+  readonly residents: ResidentCast;
+  readonly reactions: ReactionState;
 }
 
 export interface CrowdStepInput {
@@ -254,6 +276,8 @@ export interface CrowdStepInput {
    * keeps walking and steps round them, instead of being hidden.
    */
   readonly cast?: readonly CrowdCastSpot[];
+  /** The player on foot, for the residents to take notice of. Left out, nobody does. */
+  readonly player?: PlayerOnFoot | null;
 }
 
 export function createCrowd(
@@ -261,8 +285,11 @@ export function createCrowd(
   ground: CrowdGround,
   clock: SimClock,
   population: number = CROWD.population,
+  memory: ResidentMemory = {},
 ): CrowdState {
-  const citizens = makeCitizens(seed, ground, population);
+  const residents = createResidentCast(ground);
+  /* The residents are some of the population, not more of it. */
+  const citizens = makeCitizens(seed, ground, population - residents.walkers.length);
   return {
     seed,
     ground,
@@ -277,6 +304,8 @@ export function createCrowd(
     spread: {},
     posts: {},
     rng: createRng(seedFromString(`${seed}:crowd`)),
+    residents,
+    reactions: createReactions(memory),
   };
 }
 
@@ -409,6 +438,7 @@ function chooseFor(
   neighbours: readonly Mind[],
   rng: RngState,
   minuteOfDay: number,
+  seated: ReadonlySet<string>,
 ): { choice: Choice; rng: RngState } {
   const { ground } = state;
   const stall = stationNear(ground, 'market', mind.x, mind.z, CROWD.queue.joinMetres, minuteOfDay);
@@ -419,11 +449,12 @@ function chooseFor(
    * four overlapping pairs over a minute of the district were this, and
    * nothing else was.
    */
-  const taken = new Set(
-    neighbours
+  const taken = new Set<string | null>([
+    ...seated,
+    ...neighbours
       .filter((other) => other.id !== mind.id && other.activity === 'sitting')
       .map((other) => other.stationId),
-  );
+  ]);
   const bench = stationNear(ground, 'green', mind.x, mind.z, CROWD.rest.metres, minuteOfDay, taken);
   const queueLength = stall === undefined ? 0 : (state.queues[stall.id] ?? []).length;
 
@@ -491,6 +522,8 @@ function leaveQueues(
 interface StepWork {
   queues: Record<string, readonly string[]>;
   rng: RngState;
+  /** Benches a resident is on, by station id: nobody else sits there, and whoever was gets up. */
+  readonly seated: ReadonlySet<string>;
 }
 
 function advanceMind(
@@ -537,7 +570,9 @@ function advanceMind(
     const company =
       next.activity !== 'talking' ||
       neighbours.some((other) => other.id !== next.id && next.group.includes(other.id));
-    if (minute < next.untilMinute && company) {
+    const ousted =
+      next.activity === 'sitting' && next.stationId !== null && work.seated.has(next.stationId);
+    if (minute < next.untilMinute && company && !ousted) {
       const station = stationById(state.ground, next.stationId);
       const spot =
         next.activity === 'talking' && next.talkAt !== null
@@ -599,7 +634,7 @@ function advanceMind(
 
   if (minute < next.nextDecisionMinute) return next;
 
-  const chosen = chooseFor(state, next, neighbours, work.rng, context.minuteOfDay);
+  const chosen = chooseFor(state, next, neighbours, work.rng, context.minuteOfDay, work.seated);
   work.rng = chosen.rng;
   const choice = chosen.choice;
   const decided: Mind = { ...next, nextDecisionMinute: minute + CROWD.decideEveryMinutes };
@@ -744,6 +779,49 @@ function stepAsideFor(
   return { people, spread: spaced.spread };
 }
 
+/** Residents further from the player than this are drawn, and take no notice. */
+const REACT_WITHIN_M = 14;
+
+/** The residents out of doors within the crowd's reach, with what they make of the player. */
+function stepResidents(
+  state: CrowdState,
+  input: CrowdStepInput,
+  minute: number,
+): { people: readonly CrowdPerson[]; reactions: ReactionState } {
+  const { viewer } = input;
+  const reach = CROWD.tiers.middleMetres;
+  const out = residentsOut(state.residents, input.clock).filter(
+    (person) => Math.hypot(person.x - viewer.x, person.z - viewer.z) <= reach,
+  );
+  const close = out.flatMap((person) => {
+    const def = person.resident === undefined ? undefined : residentById(person.resident.id);
+    if (def === undefined || person.resident === undefined) return [];
+    if (Math.hypot(person.x - viewer.x, person.z - viewer.z) > REACT_WITHIN_M) return [];
+    return [
+      {
+        def,
+        x: person.x,
+        z: person.z,
+        facing: person.facing,
+        doing: person.resident.doing,
+        seated: person.seatY !== null,
+      },
+    ];
+  });
+  const stepped = stepReactions(state.reactions, {
+    dt: input.dtSeconds,
+    minute,
+    player: input.player ?? null,
+    people: close,
+  });
+  return {
+    people: out.map((person) =>
+      withReaction(person, stepped.reactions.get(person.resident?.id ?? '')),
+    ),
+    reactions: stepped.state,
+  };
+}
+
 export function stepCrowd(
   state: CrowdState,
   input: CrowdStepInput,
@@ -846,7 +924,12 @@ export function stepCrowd(
       );
     }
   }
-  const handed = assignPosts(arrivals, state.posts);
+  const reacted = stepResidents(state, input, minute);
+  const handed = assignPosts(
+    arrivals,
+    state.posts,
+    reacted.people.filter((person) => person.resident?.doing !== 'walk'),
+  );
   indoors += handed.inside.size;
   /*
    * The shift onto, off or between posts is carried in the eased offset
@@ -881,7 +964,19 @@ export function stepCrowd(
   const tiers: Record<string, CrowdTier> = {};
   for (const candidate of candidates) tiers[candidate.citizen.id] = candidate.tier;
 
-  const work: StepWork = { queues: { ...state.queues }, rng: state.rng };
+  const work: StepWork = {
+    queues: { ...state.queues },
+    rng: state.rng,
+    seated: new Set(
+      reacted.people.flatMap((person) =>
+        person.seatY === null
+          ? []
+          : state.ground.stations
+              .filter((s) => s.seatY !== undefined && s.x === person.x && s.z === person.z)
+              .map((s) => s.id),
+      ),
+    ),
+  };
   const nearIds = new Set(candidates.filter((c) => c.tier === 'near').map((c) => c.citizen.id));
 
   // Demotions first, so a mind that is going away releases its place in the
@@ -1078,6 +1173,8 @@ export function stepCrowd(
     }
   }
 
+  people.push(...reacted.people);
+
   const spaced = stepAsideFor(
     easeSpread(people, spaceOut(people, blocks), spreadIn, input.dtSeconds, blocks),
     people,
@@ -1110,6 +1207,7 @@ export function stepCrowd(
       spread: spaced.spread,
       posts: handed.posts,
       rng: work.rng,
+      reactions: reacted.reactions,
     },
     snapshot,
   };

@@ -74,12 +74,12 @@ function away(id: string, place: string, holds: number): ResidentSpotDef {
 export const RESIDENT_SPOTS: readonly ResidentSpotDef[] = [
   /* Number 14 and the corner it stands on. */
   street('fourteen-step', HOME_BUILDING, 'home', -18.3, 18.9, {
-    along: 1.7,
+    along: 0.9,
     out: 0.2,
     face: 'left',
   }),
   street('fourteen-door', HOME_BUILDING, 'home', -18.3, 18.9, {
-    along: -2.2,
+    along: -3.2,
     out: -0.1,
     face: 'in',
   }),
@@ -133,7 +133,7 @@ export const RESIDENT_TRAVEL = {
   paceMetresPerSecond: 1.12,
   /** City blocks, so walked round: this times the distance by streets, and the crossings. */
   detour: 1.12,
-  extraMetres: 14,
+  extraMetres: 19,
   /** The ride to another district, sim minutes. */
   rideMinutes: 25,
   /** Nobody goes anywhere for less than this. */

@@ -124,6 +124,8 @@ export interface Passers {
     readonly cast: readonly CrowdCastSpot[];
     /** The weather's share of the hour's people, and its pace: fewer and quicker in the rain. */
     readonly weather: { readonly density: number; readonly pace: number };
+    /** This many groups stay in, their places on the street taken by residents. */
+    readonly yielded?: number;
     /** Snow on the ground: the grit crew is out. */
     readonly snow: boolean;
     /** Raining: everybody hurries in close under the awnings, and nobody stops. */
@@ -274,12 +276,13 @@ export function createPassers(
   let paceScale = 1;
   let snowing = false;
   let raining = false;
+  let yielded = 0;
 
   const renew = (group: Group, index: number, hour: number): void => {
     const share =
       ((CROWD_DENSITY_BY_HOUR[((Math.floor(hour) % 24) + 24) % 24] ?? 0) / DENSIEST) * density;
     group.gritter = snowing && index < SNOW_CREW.gritters;
-    group.out = !group.gritter && roll() > share;
+    group.out = !group.gritter && (roll() > share || index < yielded);
     group.dir = roll() < 0.5 ? 1 : -1;
     group.pace = group.gritter
       ? SNOW_CREW.gritPace
@@ -472,8 +475,20 @@ export function createPassers(
   return {
     people,
     capacity: most,
-    step({ dt, hour, viewer, vehicles, cast, weather, snow, wet = false, signalClock }) {
+    step({
+      dt,
+      hour,
+      viewer,
+      vehicles,
+      cast,
+      weather,
+      snow,
+      wet = false,
+      signalClock,
+      yielded: taken = 0,
+    }) {
       raining = wet;
+      yielded = taken;
       if (rings.length === 0) return;
       density = weather.density;
       paceScale = weather.pace;

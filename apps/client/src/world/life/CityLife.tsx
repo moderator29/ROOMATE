@@ -52,6 +52,9 @@ import {
 } from '../presence/characterSpots.ts';
 import { vehicleFootprints } from '../presence/vehicleFootprints.ts';
 import { useCrowdLite } from './useCrowdLite.ts';
+import { createFootsteps } from './playerOnFoot.ts';
+import { useDriving } from '../../state/driving.ts';
+import { readResidentMemory, writeResidentMemory } from '../../state/residentMemory.ts';
 
 export interface CityLifeSample extends CrowdSnapshot {
   /** Milliseconds the last simulation tick took. Measured, never guessed. */
@@ -155,7 +158,11 @@ export function CityLife({
     [layout, market, crossings],
   );
   const start = useMemo<SimClock>(() => createClock(day, hours), [day, hours]);
-  const crowd = useRef(createCrowd(layout.def.seed, ground, start));
+  const [remembered] = useState(readResidentMemory);
+  const crowd = useRef(createCrowd(layout.def.seed, ground, start, CROWD.population, remembered));
+  const footsteps = useMemo(() => createFootsteps(), []);
+  /* Where the residents stand, for the passers-by to walk round. */
+  const residentSpots = useRef<CharacterSpot[]>([]);
   /* The people simply out, kept round the camera (`passers.ts`). */
   const passers = useMemo(
     () => createPassers(layout.def.seed, ground, crossings),
@@ -187,7 +194,14 @@ export function CityLife({
   // A new district, or a new hour from the harness, starts the street again.
   useEffect(() => {
     clock.current = start;
-    crowd.current = createCrowd(layout.def.seed, ground, start);
+    /* The residents keep what they know of you through a change of hour. */
+    crowd.current = createCrowd(
+      layout.def.seed,
+      ground,
+      start,
+      CROWD.population,
+      crowd.current.reactions.memory,
+    );
     roles.current = rolesOf(crowd.current);
     people.current = [];
   }, [ground, layout.def.seed, start]);
@@ -211,18 +225,26 @@ export function CityLife({
       vehicles: asCrowdVehicles(vehicleFootprints(), vehicles.current),
       /* The roommates playing a scene here: walked round, never through, never hidden. */
       cast: spotsOfKind('staged', cast.current),
+      player:
+        useDriving.getState().riding === null ? footsteps.step(viewerRef.current, delta) : null,
     });
     const simMs = performance.now() - began;
     cost.current.total += simMs;
     cost.current.ticks += 1;
+    if (stepped.state.reactions.memory !== crowd.current.reactions.memory) {
+      writeResidentMemory(stepped.state.reactions.memory);
+    }
     crowd.current = stepped.state;
     const hour = clockHour(now) + (now.minuteOfDay % 60) / 60;
+    const residents = stepped.snapshot.people.filter((person) => person.resident !== undefined);
+    residentSpots.current = residents.map(({ x, z }) => ({ x, z }));
     passers.step({
       dt: frozen ? 0 : dt,
       hour,
       viewer: viewerRef.current,
       vehicles: vehicles.current,
-      cast: cast.current,
+      cast: [...cast.current, ...residentSpots.current],
+      yielded: residents.length,
       weather: stepped.snapshot.weather,
       snow: snowCrew,
       wet: isWetWeather(stepped.snapshot.weather.id),

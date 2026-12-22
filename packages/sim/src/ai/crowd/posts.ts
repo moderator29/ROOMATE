@@ -202,6 +202,8 @@ function workOutSpot(ground: CrowdGround, station: CrowdStation, slot: number): 
 export function assignPosts(
   arrivals: readonly Arrival[],
   previous: Readonly<Record<string, CrowdPost>>,
+  /** Where residents stand: nobody is posted on top of them (`residents.ts`). */
+  residents: readonly Point[] = [],
 ): { posts: Record<string, CrowdPost>; inside: ReadonlySet<string> } {
   const posts: Record<string, CrowdPost> = {};
   const taken = new Map<string, Set<number>>();
@@ -229,7 +231,7 @@ export function assignPosts(
       spot,
       handed.filter((other) => other.stationId !== key),
       PEOPLE_PLACEMENT.outdoor,
-    );
+    ) || !hasRoom(spot, residents, PEOPLE_PLACEMENT.outdoor);
 
   const inside = new Set<string>();
   for (const arrival of arrivals) {

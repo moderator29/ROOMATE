@@ -121,3 +121,25 @@ export function conversationBeat(id: string, size: number, seconds: number): Tal
   }
   return { speaker: turn.speaker, acts, line: turn.line, murmur: turn.murmur, turn: index };
 }
+
+/** Seconds each line of a written exchange is held for. */
+const SCRIPT_TURN_S = 3.6;
+
+/**
+ * A written exchange (`CrowdTalk.lines`): the members take the lines in
+ * turn, the first member first, round and round. `line` is the place in
+ * those lines.
+ */
+export function scriptedBeat(lines: readonly string[], size: number, seconds: number): TalkBeat {
+  const members = Math.max(1, Math.floor(size));
+  const turn = Math.floor(Math.max(0, seconds) / SCRIPT_TURN_S);
+  const line = lines.length === 0 ? null : turn % lines.length;
+  const speaker = (line ?? turn) % members;
+  const acts: TalkAct[] = [];
+  const into = Math.max(0, seconds) - turn * SCRIPT_TURN_S;
+  for (let i = 0; i < members; i += 1) {
+    if (i === speaker) acts.push('speak');
+    else acts.push(into > SCRIPT_TURN_S * 0.55 && into < SCRIPT_TURN_S * 0.8 ? 'nod' : 'listen');
+  }
+  return { speaker, acts, line, murmur: 0, turn };
+}

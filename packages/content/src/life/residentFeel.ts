@@ -68,30 +68,42 @@ export const RESIDENT_REACT = {
 /** Too busy, or too asleep, to look up when somebody only walks past. */
 export const RESIDENT_HEEDLESS: ReadonlySet<ResidentDoing> = new Set(['nap']);
 
-/** Sums in `CrowdNear`: radians off the pose the clip left, and how fast. */
+/**
+ * The gestures as turns off the pose the clip left: `out` lifts an arm
+ * sideways, `raise` lifts it forward, `elbow` bends the forearm up. Radians,
+ * seconds, metres and beats a second.
+ */
 export const RESIDENT_GESTURE = {
-  /** The arm up beside the head, the forearm beating. */
-  wave: { raise: 2.35, out: 0.35, elbow: 0.55, swing: 0.38, hz: 2.1, inS: 0.28, outS: 0.35 },
+  /** The upper arm out level, the forearm up beside the head and beating. */
+  wave: { out: 1.2, raise: 0.3, elbow: 1.45, swing: 0.36, hz: 2, inS: 0.3, outS: 0.4 },
   /** Both forearms up, paws open, the chest back a little. */
   object: {
-    raise: 0.55,
-    out: 0.5,
-    elbow: 1.35,
-    lean: 0.12,
-    beat: 0.16,
+    raise: 0.5,
+    out: 0.42,
+    elbow: 1.3,
+    lean: 0.13,
+    beat: 0.18,
     hz: 1.7,
     inS: 0.16,
-    outS: 0.4,
+    outS: 0.45,
   },
-  startle: { hopM: 0.09, lean: 0.2, inS: 0.08 },
-  /** Asleep sitting up: chin on chest, a slow list to one side, and a catch back. */
-  nap: { chin: 0.62, list: 0.2, periodS: 7, catchAt: 0.9 },
+  startle: { hopM: 0.09, lean: 0.2, out: 0.9, elbow: 0.9, inS: 0.08, outS: 0.2 },
+  /** A turn of the chest towards somebody else's trouble. */
+  witness: { twist: 0.3, inS: 0.35, outS: 0.5 },
+  /** Asleep sitting up: chin on chest, listing slowly to one side, and a catch back at the end. */
+  nap: { chin: 0.6, list: 0.22, periodS: 7, catchShare: 0.12 },
   /** The phone at arm's length, chin up. */
-  film: { raise: 1.35, elbow: 0.25, chin: -0.1, bob: 0.05, hz: 0.5 },
-  /** Looking up at the thing that is broken, and scratching at it. */
-  inspect: { chin: -0.34, hz: 0.12 },
-  haggle: { elbow: 0.7, hz: 0.8 },
-  deliver: { raise: 0.55, elbow: 1.15 },
+  film: { raise: 1.15, elbow: 0.35, chin: -0.12, bob: 0.06, hz: 0.4 },
+  /** Head back, looking up at the thing that is broken, one paw to the chin. */
+  inspect: { chin: -0.3, raise: 0.35, elbow: 2, hz: 0.13, sway: 0.25 },
+  /** One paw out over the counter, tapping the point home. */
+  haggle: { raise: 0.45, elbow: 0.95, beat: 0.3, hz: 0.9 },
+  /** The parcel held in front, both arms round it. */
+  deliver: { raise: 0.3, elbow: 1.2, in: 0.12 },
+  /** Both paws on the broom, the shoulders going with it. */
+  sweep: { raise: 0.45, elbow: 0.85, twist: 0.16 },
+  /** Strumming nothing, eyes shut, knees going. */
+  perform: { raise: 0.35, elbow: 1.35, strum: 0.4, hz: 1.6, nod: 0.12 },
 } as const;
 
 /** The face each gesture wears, and each thing they do when nobody is about. */
@@ -127,6 +139,9 @@ export const RESIDENT_MUTTER: Readonly<Partial<Record<ResidentDoing, readonly st
   deliver: ['Two minutes!', 'It is definitely this door.', 'Hello? Parcel? Anyone?'],
   sweep: ['There. Clean.', 'Who sheds this much?', 'Every day. The same leaf.'],
 };
+
+/** Who is drawn as a full model first: a resident counts as this much nearer the lens than they are. */
+export const RESIDENT_NEARER = { byM: 4, reactingByM: 9 } as const;
 
 /** How often a mutter shows: this many seconds long, once in each stretch. */
 export const RESIDENT_MUTTER_EVERY = { stretchS: 13, showS: 3.6 } as const;

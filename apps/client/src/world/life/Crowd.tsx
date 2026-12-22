@@ -59,24 +59,31 @@ import {
   MOVEMENT,
   FIGURE_HEIGHT_M,
   CONVERSATION,
+  RESIDENT_NEARER,
   SLEET,
   type CrowdModelId,
 } from '@roomate/content';
-import { conversationBeat, pastimeOf, type CrowdPerson, type TalkAct } from '@roomate/sim';
+import {
+  conversationBeat,
+  pastimeOf,
+  scriptedBeat,
+  type CrowdPerson,
+  type TalkAct,
+} from '@roomate/sim';
 import { shadowGeometry, shadowMaterial } from './GroundShadow.tsx';
 import { FRAME, bakeFar, type RideFit } from './crowdBake.ts';
 import type { RideLink } from './rideLink.ts';
-import { castAvoiding, farUrl, hashUnit, modelIndex } from './crowdCasting.ts';
+import { castAvoiding, farUrl, hashUnit, modelIndex, residentModel } from './crowdCasting.ts';
 import { usePlayerFirst } from '../../perf/playerFirst.ts';
 import { CrowdNear, type NearCrowd, type NearSlot } from './CrowdNear.tsx';
 import { chooseNear } from './nearTier.ts';
-import { perfStats } from '../../perf/stats.ts';
+import { debugEnabled, perfStats } from '../../perf/stats.ts';
 import { useProfile } from '../../state/profile.ts';
 import { useGraphicsTier } from '../../render/graphicsTier.ts';
 import { useRelief } from '../../perf/relief.ts';
 import { umbrellaFor, umbrellaGeometry, umbrellaMaterial } from './umbrella.ts';
 import { TalkBubbles, type SaidNow } from './TalkBubbles.tsx';
-import { PROP_KINDS, placeProp, propGeometry, propMaterial } from './crowdProps.ts';
+import { PROP_KINDS, gripProp, placeProp, propGeometry, propMaterial } from './crowdProps.ts';
 
 interface CrowdProps {
   /** Rewritten in place every frame by the simulation. Never a React prop. */
@@ -217,11 +224,29 @@ function readConversations(
   const byId = new Map(people.map((person) => [person.id, person]));
   const seen = new Set<string>();
   for (const person of people) {
-    const talk = person.talk;
+    const { talk, resident } = person;
+    /* A resident speaking to you, or to nobody: over any conversation they are in. */
+    if (resident !== undefined && resident.say !== null) {
+      const { lookAt } = resident;
+      out.set(person.id, {
+        act: 'speak',
+        look:
+          lookAt === null ? person.facing : Math.atan2(lookAt.x - person.x, lookAt.z - person.z),
+        speaking: true,
+        text: resident.say,
+        murmur: false,
+        key: resident.sayKey,
+      });
+      continue;
+    }
     if (talk === undefined) continue;
     seen.add(talk.id);
     if (!began.has(talk.id)) began.set(talk.id, now);
-    const beat = conversationBeat(talk.id, talk.members.length, now - (began.get(talk.id) ?? now));
+    const into = now - (began.get(talk.id) ?? now);
+    const beat =
+      talk.lines === undefined
+        ? conversationBeat(talk.id, talk.members.length, into)
+        : scriptedBeat(talk.lines, talk.members.length, into);
     const place = talk.members.indexOf(person.id);
     const speakerId = talk.members[beat.speaker];
     const speaking = speakerId === person.id;
@@ -250,7 +275,7 @@ function readConversations(
       speaking,
       text: murmur
         ? (CONVERSATION.murmurs[beat.murmur] ?? '')
-        : (CONVERSATION.lines[beat.line] ?? ''),
+        : ((talk.lines ?? CONVERSATION.lines)[beat.line] ?? ''),
       murmur,
       key: `${talk.id}:${String(beat.turn)}`,
     });
@@ -277,7 +302,8 @@ function bubblesFor(
       z: person.z,
       text: said.text,
       murmur: said.murmur,
-      d,
+      /* Somebody speaking to you is read before anybody else on the street. */
+      d: person.resident?.gesture == null ? d : d - CONVERSATION.bubbleNearM,
     });
   }
   return out.sort((a, b) => a.d - b.d).slice(0, CONVERSATION.bubbleMax);
@@ -316,6 +342,7 @@ function CrowdDrawn({
     };
   }, [bake, ride]);
   const camera = useThree((state) => state.camera);
+  const watched = useMemo(() => debugEnabled(), []);
   const far = useRef<InstancedMesh>(null);
   const farLite = useRef<InstancedMesh>(null);
   const shade = useRef<InstancedMesh>(null);
@@ -366,6 +393,10 @@ function CrowdDrawn({
     () => ({
       slots: Array.from({ length: crowdNear }, () => null),
       ready: Array.from({ length: crowdNear }, () => null),
+      paws: Array.from({ length: crowdNear }, () => ({
+        left: new Vector3(),
+        right: new Vector3(),
+      })),
     }),
     [crowdNear],
   );
@@ -422,6 +453,8 @@ function CrowdDrawn({
           if (other.id === person.id) continue;
           const cast = drawn.current.get(other.id);
           if (cast === undefined) continue;
+          /* A resident's raccoon is theirs for as long as they are in sight. */
+          if (other.resident !== undefined) nearby.add(cast.model);
           if (Math.hypot(other.x - person.x, other.z - person.z) <= CROWD_LOD.castApartMetres) {
             nearby.add(cast.model);
           }
@@ -431,6 +464,7 @@ function CrowdDrawn({
           phase: hashUnit(person.id) * CROWD_LOD.walkFrames,
           model:
             castRef?.current.get(person.id) ??
+            residentModel(person.id, playerModel) ??
             castAvoiding(person.id, roles.get(person.id), nearby),
           at: { x: person.x, z: person.z },
         };
@@ -469,11 +503,17 @@ function CrowdDrawn({
       near.slots.slice(0, room).map((slot) => slot?.id ?? null),
       visible.map(({ person, info }) => ({
         id: person.id,
-        d: Math.hypot(
-          info.at.x - cam.x,
-          (person.floorY ?? 0) + (FIGURE_HEIGHT_M * person.look.height) / 2 - cam.y,
-          info.at.z - cam.z,
-        ),
+        d:
+          Math.hypot(
+            info.at.x - cam.x,
+            (person.floorY ?? 0) + (FIGURE_HEIGHT_M * person.look.height) / 2 - cam.y,
+            info.at.z - cam.z,
+          ) -
+          (person.resident === undefined
+            ? 0
+            : person.resident.gesture === null
+              ? RESIDENT_NEARER.byM
+              : RESIDENT_NEARER.reactingByM),
       })),
       NEAR_BANDS,
     );
@@ -533,6 +573,8 @@ function CrowdDrawn({
           talk: null,
           lookYaw: null,
           pastime: null,
+          resident: null,
+          propSeconds: 0,
         };
         slot.id = person.id;
         slot.model = info.model;
@@ -548,8 +590,16 @@ function CrowdDrawn({
         slot.tint.copy(s.colour);
         const said = talking.get(person.id);
         slot.talk = said?.act ?? null;
-        slot.lookYaw = said === undefined ? null : shortestTurn(info.facing, said.look);
+        const eye = person.resident?.lookAt ?? null;
+        slot.lookYaw =
+          eye !== null
+            ? shortestTurn(info.facing, Math.atan2(eye.x - info.at.x, eye.z - info.at.z))
+            : said === undefined
+              ? null
+              : shortestTurn(info.facing, said.look);
         slot.pastime = pastimeOf(person);
+        slot.resident = person.resident ?? null;
+        slot.propSeconds = state.clock.elapsedTime + hashUnit(person.id) * 3;
         near.slots[slotIndex] = slot;
       }
       const drawnNear = slotIndex !== undefined && near.ready[slotIndex] === person.id;
@@ -626,6 +676,8 @@ function CrowdDrawn({
           state.clock.elapsedTime + hashUnit(person.id) * 3,
           s.matrix,
         );
+        const paws = slotIndex === undefined ? undefined : near.paws[slotIndex];
+        if (drawnNear && paws !== undefined) gripProp(pastime, paws, s.matrix);
         handMesh.setMatrixAt(n, s.matrix);
         handCounts.set(pastime, n + 1);
       }
@@ -711,6 +763,14 @@ function CrowdDrawn({
     }
     perfStats.crowdNear = near.ready.filter((id) => id !== null).length;
     perfStats.crowdFar = farCount;
+    if (watched)
+      perfStats.residents = people.flatMap((person) =>
+        person.resident === undefined
+          ? []
+          : [
+              `${person.resident.id}:${person.resident.doing}:${person.resident.gesture ?? '-'}:${Math.hypot(person.x - viewer.x, person.z - viewer.z).toFixed(1)}`,
+            ],
+      );
     perfStats.crowdUmbrellas = brollyCount;
   });
 

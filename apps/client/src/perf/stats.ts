@@ -116,6 +116,8 @@ export interface PerfStats {
   /** The street's people: full models drawn, flipbook figures drawn. */
   crowdNear: number;
   crowdFar: number;
+  /** The residents on the street now: who, doing what, reacting how, metres away. */
+  residents: readonly string[];
   /** Umbrellas drawn over the crowd this frame (sleet, rain). */
   crowdUmbrellas: number;
   /** Street motion drawn: lamp banners, facade cloths (washing, curtains), pigeons. */
@@ -184,6 +186,7 @@ export const perfStats: PerfStats = {
   driveParked: 0,
   crowdNear: 0,
   crowdFar: 0,
+  residents: [],
   crowdUmbrellas: 0,
   streetBanners: 0,
   facadeCloths: 0,

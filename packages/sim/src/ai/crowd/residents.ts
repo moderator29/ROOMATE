@@ -1,0 +1,351 @@
+/**
+ * The residents, on the street: their timetable (`residents/timetable.ts`)
+ * walked on the crowd's own pavements, in the crowd's own list.
+ *
+ * They are drawn by the same renderer, spaced by the same rules and walk
+ * the same planned walks as every citizen. What differs is where the plan
+ * comes from: a named person's week rather than a role's hours, so they are
+ * out when it says they are and never rolled for.
+ *
+ * Pure: the ground, the tables and the clock.
+ */
+
+import {
+  CONVERSATION,
+  CROWD_KINDS,
+  PERSON_SCALE,
+  RESIDENTS,
+  RESIDENT_CHATS,
+  RESIDENT_SPOTS,
+  type ResidentDef,
+  type ResidentDoing,
+  type ResidentGesture,
+  type ResidentSpotDef,
+} from '@roomate/content';
+import type { SimClock } from '../../clock/clock.js';
+import {
+  ridesBetween,
+  walkMinutes,
+  whereIs,
+  type WeekStop,
+  type Whereabouts,
+} from '../../residents/timetable.js';
+import type { Reaction } from '../../residents/reactions.js';
+import type { CitizenLook } from './citizens.js';
+import { conversationId } from './conversation.js';
+import type { CrowdPerson } from './crowd.js';
+import { planWalk, walkAt, type WalkPlan } from './errands.js';
+import {
+  nearestPointOn,
+  pathLength,
+  poseAlong,
+  routeBetween,
+  type CrowdGround,
+  type CrowdStation,
+} from './ground.js';
+import type { Pastime } from './pastime.js';
+import type { Point } from '../navigate.js';
+
+export const RESIDENT_PREFIX = 'resident-';
+
+/** What the renderer is told about a resident, over the person it already draws. */
+export interface ResidentShown {
+  readonly id: string;
+  readonly doing: ResidentDoing | 'walk';
+  readonly gesture: ResidentGesture | null;
+  readonly gestureS: number;
+  readonly gestureLasts: number;
+  readonly lookAt: { readonly x: number; readonly z: number } | null;
+  readonly say: string | null;
+  readonly sayKey: string;
+}
+
+/** A station this far from the point the table names is a different thing. */
+const NEAR_M = 6;
+/** Two people talking stand this far round from the line of the frontage, so both faces show. */
+const CHAT_TURN = 0.75;
+
+/** The index residents are drawn under: past every citizen, short of the passers (`passers.ts`). */
+const FIRST_INDEX = 10_000;
+
+/** Fourteen people at their own size and in their own colours: nothing about them is rolled. */
+function lookOf(): CitizenLook {
+  const kind = CROWD_KINDS[0];
+  if (kind === undefined) throw new Error('The crowd has no kinds.');
+  return {
+    kind,
+    fur: '#ffffff',
+    hair: '#ffffff',
+    coat: '#ffffff',
+    height: PERSON_SCALE,
+    girth: 1,
+  };
+}
+
+/** Where a spot is on this ground, or null when the thing it hangs off is not there. */
+export function residentStation(ground: CrowdGround, spot: ResidentSpotDef): CrowdStation | null {
+  let base: Pick<CrowdStation, 'x' | 'z' | 'facing' | 'seatY'> | null = null;
+  if (spot.by === null) {
+    base = { x: spot.near.x, z: spot.near.z, facing: 0 };
+  } else {
+    let nearest = NEAR_M;
+    for (const station of ground.stations) {
+      if (station.kind !== spot.by) continue;
+      const d = Math.hypot(station.x - spot.near.x, station.z - spot.near.z);
+      if (d > nearest) continue;
+      nearest = d;
+      base = station;
+    }
+  }
+  if (base === null) return null;
+  const f = base.facing;
+  const along = spot.along ?? 0;
+  const out = spot.out ?? 0;
+  const x = base.x + Math.cos(f) * along - Math.sin(f) * out;
+  const z = base.z - Math.sin(f) * along - Math.cos(f) * out;
+  const turn = { in: 0, kept: 0, out: Math.PI, left: Math.PI / 2, right: -Math.PI / 2 }[spot.face];
+  return {
+    id: `spot-${spot.id}`,
+    kind: spot.by ?? 'errand',
+    x,
+    z,
+    facing: f + turn,
+    ...anchorOf(ground, x, z),
+    ...(base.seatY === undefined || along !== 0 || out !== 0 ? {} : { seatY: base.seatY }),
+  };
+}
+
+/** The pavement ring nearest a point, and the point on it. */
+function anchorOf(ground: CrowdGround, x: number, z: number): { way: number; at: number } {
+  let best = { way: 0, at: 0 };
+  let nearest = Number.POSITIVE_INFINITY;
+  ground.ways.forEach((way, index) => {
+    const at = nearestPointOn(way, x, z);
+    const point = way.points[at];
+    if (point === undefined) return;
+    const d = Math.hypot(point.x - x, point.z - z);
+    if (d < nearest) {
+      nearest = d;
+      best = { way: index, at };
+    }
+  });
+  return best;
+}
+
+/** A walk between two stops, laid on the pavement and paced. */
+export interface ResidentWalk {
+  readonly path: readonly Point[];
+  readonly length: number;
+  readonly minutes: number;
+  readonly plan: WalkPlan;
+}
+
+interface Walker {
+  readonly def: ResidentDef;
+  readonly index: number;
+  readonly look: CitizenLook;
+  /** Walks already laid, by the stop they lead to. */
+  readonly walks: Map<number, ResidentWalk>;
+}
+
+export interface ResidentCast {
+  readonly ground: CrowdGround;
+  readonly stations: ReadonlyMap<string, CrowdStation>;
+  readonly walkers: readonly Walker[];
+}
+
+/**
+ * The residents of this ground. Empty on ground that is not theirs: a
+ * street with none of their spots has none of them on it.
+ */
+export function createResidentCast(
+  ground: CrowdGround,
+  residents: readonly ResidentDef[] = RESIDENTS,
+): ResidentCast {
+  const stations = new Map<string, CrowdStation>();
+  for (const spot of RESIDENT_SPOTS) {
+    const station = residentStation(ground, spot);
+    if (station !== null) stations.set(spot.id, station);
+  }
+  const home = stations.size === RESIDENT_SPOTS.length;
+  const look = lookOf();
+  return {
+    ground,
+    stations,
+    walkers: home
+      ? residents.map((def, i) => ({ def, index: FIRST_INDEX + i, look, walks: new Map() }))
+      : [],
+  };
+}
+
+/** Where this person stands at a stop: the spot itself, or their side of a conversation at it. */
+export function residentPlace(cast: ResidentCast, def: ResidentDef, stop: WeekStop): CrowdStation {
+  const station = cast.stations.get(stop.spot.id);
+  if (station === undefined) throw new Error(`Nothing on this ground for ${stop.spot.id}.`);
+  if (stop.with === null) return station;
+  const side = def.id < stop.with ? 1 : -1;
+  const angle = station.facing + Math.PI / 2 + CHAT_TURN;
+  const r = CONVERSATION.ringM.pair * side;
+  return {
+    ...station,
+    x: station.x + Math.sin(angle) * r,
+    z: station.z + Math.cos(angle) * r,
+    facing: angle + (side > 0 ? Math.PI : 0),
+  };
+}
+
+/** The walk to a stop from the one before it, laid once. */
+export function residentWalk(
+  cast: ResidentCast,
+  walker: Pick<Walker, 'def' | 'walks'>,
+  from: WeekStop,
+  to: WeekStop,
+): ResidentWalk {
+  const known = walker.walks.get(to.index);
+  if (known !== undefined) return known;
+  const path = routeBetween(
+    cast.ground,
+    residentPlace(cast, walker.def, from),
+    residentPlace(cast, walker.def, to),
+  );
+  const length = pathLength(path);
+  const minutes = Math.max(0.5, walkMinutes(from.spot, to.spot));
+  const walk = {
+    path,
+    length,
+    minutes,
+    plan: planWalk(walker.def.id, to.index, path, length, minutes),
+  };
+  walker.walks.set(to.index, walk);
+  return walk;
+}
+
+const CARRY: Readonly<Partial<Record<ResidentDoing, Pastime>>> = {
+  sweep: 'sweeping',
+  'read-phone': 'phone',
+  film: 'phone',
+  deliver: 'parcel',
+};
+
+/** One resident as the crowd draws them, or null while they are behind a door or away. */
+function personFor(
+  cast: ResidentCast,
+  walker: Walker,
+  now: Whereabouts,
+  partners: ReadonlySet<string>,
+): CrowdPerson | null {
+  const { def } = walker;
+  const base = {
+    id: `${RESIDENT_PREFIX}${def.id}`,
+    index: walker.index,
+    tier: 'middle' as const,
+    look: walker.look,
+    workwear: null,
+  };
+  const shown = (doing: ResidentDoing | 'walk'): ResidentShown => ({
+    id: def.id,
+    doing,
+    gesture: null,
+    gestureS: 0,
+    gestureLasts: 0,
+    lookAt: null,
+    say: null,
+    sayKey: '',
+  });
+  if (now.kind === 'on-the-way') {
+    const { from, to } = now;
+    if (from.spot.away === true && to.spot.away === true) return null;
+    const walk = residentWalk(cast, walker, from, to);
+    /* The ride is before the walk coming back, and after it going out. */
+    const ride = ridesBetween(from.spot, to.spot) ? to.leg - walk.minutes : 0;
+    const into = from.spot.away === true ? now.into - ride : now.into;
+    if (into < 0 || (to.spot.away === true && into > walk.minutes)) return null;
+    const at = walkAt(walk.plan, into);
+    const pose = poseAlong(walk.path, at.metres);
+    const still = at.speedMetresPerSecond === 0;
+    const carry = to.doing === 'deliver' ? { carry: 'parcel' as const } : {};
+    return {
+      ...base,
+      x: pose.x,
+      z: pose.z,
+      facing: at.backwards ? pose.facing + Math.PI : pose.facing,
+      speed: at.speedMetresPerSecond,
+      activity: still ? 'standing' : 'walking',
+      seatY: null,
+      reason: at.reason,
+      ...carry,
+      resident: shown('walk'),
+    };
+  }
+  const { stop } = now;
+  if (stop.spot.indoors) return null;
+  const station = residentPlace(cast, def, stop);
+  const seated = station.seatY !== undefined;
+  const ids = stop.with === null ? [] : [def.id, stop.with].sort();
+  const talking = stop.with !== null && partners.has(stop.with);
+  const members = ids.map((id) => `${RESIDENT_PREFIX}${id}`);
+  const lines = RESIDENT_CHATS[ids.join('+')];
+  const carry = CARRY[stop.doing];
+  return {
+    ...base,
+    x: station.x,
+    z: station.z,
+    facing: station.facing,
+    speed: 0,
+    activity: seated ? 'sitting' : talking ? 'talking' : 'standing',
+    seatY: station.seatY ?? null,
+    reason: null,
+    ...(carry === undefined ? {} : { carry }),
+    ...(talking
+      ? {
+          talk: { id: conversationId(members), members, ...(lines === undefined ? {} : { lines }) },
+        }
+      : {}),
+    resident: shown(stop.doing),
+  };
+}
+
+/** Every resident out of doors now. */
+export function residentsOut(cast: ResidentCast, clock: SimClock): readonly CrowdPerson[] {
+  const where = cast.walkers.map((walker) => whereIs(walker.def, clock));
+  const chatting = new Set<string>();
+  cast.walkers.forEach((walker, i) => {
+    const now = where[i];
+    if (now?.kind === 'at' && now.stop.with !== null) chatting.add(walker.def.id);
+  });
+  return cast.walkers.flatMap((walker, i) => {
+    const now = where[i];
+    const person = now === undefined ? null : personFor(cast, walker, now, chatting);
+    return person === null ? [] : [person];
+  });
+}
+
+/** A resident with what they are doing about the player laid over them. */
+export function withReaction(person: CrowdPerson, reaction: Reaction | undefined): CrowdPerson {
+  const { resident } = person;
+  if (resident === undefined || reaction === undefined) return person;
+  const { gesture, lookAt } = reaction;
+  /* A hello and a telling-off are given facing you; a glance is only the head. */
+  const turns =
+    lookAt !== null && gesture !== 'notice' && gesture !== 'witness' && person.seatY === null;
+  const { talk, ...rest } = person;
+  return {
+    ...rest,
+    x: person.x + reaction.aside.x,
+    z: person.z + reaction.aside.z,
+    facing:
+      turns && gesture !== null
+        ? Math.atan2(lookAt.x - person.x, lookAt.z - person.z)
+        : person.facing,
+    ...(talk === undefined || (gesture !== null && gesture !== 'notice') ? {} : { talk }),
+    resident: {
+      ...resident,
+      gesture,
+      gestureS: reaction.gestureS,
+      gestureLasts: reaction.gestureLasts,
+      lookAt,
+      say: reaction.say,
+      sayKey: reaction.sayKey,
+    },
+  };
+}

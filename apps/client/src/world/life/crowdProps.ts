@@ -32,6 +32,7 @@ export const PROP_KINDS: readonly Pastime[] = [
   'sweeping',
   'case',
   'grit',
+  'parcel',
 ];
 
 function painted(geometry: BufferGeometry, hex: number): BufferGeometry {
@@ -111,6 +112,15 @@ export function propGeometry(kind: Pastime): BufferGeometry {
         painted(wheels, 0x1d2027),
       ]);
     }
+    case 'parcel': {
+      const box = new BoxGeometry(0.34, 0.24, 0.24);
+      box.translate(0, 0.06, 0.14);
+      const tape = new BoxGeometry(0.06, 0.244, 0.244);
+      tape.translate(0, 0.06, 0.14);
+      const label = new BoxGeometry(0.1, 0.07, 0.004);
+      label.translate(0.1, 0.1, 0.261);
+      return joined([painted(box, 0xb98a55), painted(tape, 0xd9bd8c), painted(label, 0xf4efe4)]);
+    }
     case 'case': {
       /* A cabin case on its wheels, a step behind, its handle up to the hand. */
       const body = new BoxGeometry(0.24, 0.34, 0.15);
@@ -178,6 +188,10 @@ export function placeProp(
     forward = 0.12;
     right = 0;
     up = 0.48;
+  } else if (kind === 'parcel') {
+    forward = 0.2;
+    right = 0;
+    up = 0.52;
   } else if (kind === 'case') {
     /* The hand hangs a little lower pulling a case: its wheels on the floor. */
     right = 0.22;
@@ -197,4 +211,28 @@ export function placeProp(
   spin.setFromEuler(turn);
   size.setScalar(scale);
   return out.compose(at, spin, size);
+}
+
+/** Which way each prop sits in a paw whose place is known: the same turns, about the paw itself. */
+const inPaw = new Vector3();
+const keep = new Quaternion();
+const scaleOf = new Vector3();
+
+/**
+ * Moves a prop `placeProp` has placed into the paws of a full model, whose
+ * bones say exactly where they are: the right one, or half way between the
+ * two for a thing held in both.
+ */
+export function gripProp(
+  kind: Pastime,
+  paws: { readonly left: Vector3; readonly right: Vector3 },
+  matrix: Matrix4,
+): Matrix4 {
+  matrix.decompose(at, keep, scaleOf);
+  if (kind === 'parcel' || kind === 'sweeping' || kind === 'grit') {
+    inPaw.addVectors(paws.left, paws.right).multiplyScalar(0.5);
+  } else {
+    inPaw.copy(paws.right);
+  }
+  return matrix.compose(inPaw, keep, scaleOf);
 }

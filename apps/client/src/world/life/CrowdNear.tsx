@@ -42,7 +42,7 @@ import {
   TALK_FEEL,
   type CrowdModelId,
 } from '@roomate/content';
-import type { CrowdActivity, Pastime, TalkAct } from '@roomate/sim';
+import type { CrowdActivity, Pastime, ResidentShown, TalkAct } from '@roomate/sim';
 import { applyPose, findBone, resolvePose } from '../../scene/studio/idlePose.ts';
 import { gaitForSpeed, poseGait, type Pose } from '../../scene/gait.ts';
 import {
@@ -62,6 +62,7 @@ import { FurDriver, installFur, type FurUniforms } from '../../scene/furLife.ts'
 import { installFace, type FaceSlots } from '../../scene/face/faceMesh.ts';
 import { FaceDriver } from '../../scene/face/faceDriver.ts';
 import { crowdFace, crowdTalk } from './crowdFace.ts';
+import { applyResident } from './residentAct.ts';
 
 /** What `Crowd.tsx` writes into a slot each frame. */
 export interface NearSlot {
@@ -85,12 +86,24 @@ export interface NearSlot {
   lookYaw: number | null;
   /** What is in their hands (`pastimeOf`): a phone is held up and read. */
   pastime: Pastime | null;
+  /** A resident, and what they are up to (`residentAct.ts`); null for anybody else. */
+  resident: ResidentShown | null;
+  /** The clock their prop is swung by, seconds. */
+  propSeconds: number;
+}
+
+/** Where a full model's paws are, in the world, as last drawn. */
+export interface Paws {
+  readonly left: Vector3;
+  readonly right: Vector3;
 }
 
 export interface NearCrowd {
   readonly slots: (NearSlot | null)[];
   /** The person each slot has actually drawn this frame, or null. */
   readonly ready: (string | null)[];
+  /** The paws of whoever each slot has drawn, for the things they hold (`gripProp`). */
+  readonly paws: readonly Paws[];
 }
 
 interface CrowdNearProps {
@@ -122,6 +135,13 @@ export function CrowdNear({ model, index, near }: CrowdNearProps): React.JSX.Ele
   const clipPose = useMemo(() => new ClipPose(scene), [scene]);
   /** The legs, bent knee-down over the sit while seated (`seatedLegs.ts`). */
   const legs = useMemo(() => findLegs((name) => findBone(scene, name)), [scene]);
+  const hands = useMemo(
+    () => ({
+      left: findBone(scene, 'mixamorig:LeftHand'),
+      right: findBone(scene, 'mixamorig:RightHand'),
+    }),
+    [scene],
+  );
   const youngRig = useMemo(() => resolveYoungRig(scene), [scene]);
   const playing = useRef<Pose>('idle');
   const person = useRef<string | null>(null);
@@ -273,16 +293,24 @@ export function CrowdNear({ model, index, near }: CrowdNearProps): React.JSX.Ele
           ? -TALK_FEEL.laughBack +
             TALK_FEEL.laughShake * Math.sin(beat * TALK_FEEL.laughHz * Math.PI * 2)
           : 0;
+    const filming = slot.resident?.doing === 'film';
     const lift = applyLife(lifeRig.current, life.current, {
       delta,
       speed,
       moving: MathUtils.clamp(speed / MOVEMENT.walkSpeed, 0, 1),
-      talking: act === 'speak' || act === 'laugh' || (act === null && slot.activity === 'talking'),
+      /* A resident's paws are busy with their own gesture (`residentAct.ts`) unless they are only chatting. */
+      talking:
+        (slot.resident === null ||
+          (slot.resident.doing === 'chat' && slot.resident.gesture === null)) &&
+        (act === 'speak' || act === 'laugh' || (act === null && slot.activity === 'talking')),
       lookAt: slot.lookYaw === null ? null : { yaw: slot.lookYaw, pitch: 0 },
-      nod: nod + (slot.pastime === 'phone' ? PASTIMES.phoneBow : 0),
-      hold: slot.pastime === 'phone' ? PASTIMES.phoneHold : 0,
+      nod: nod + (slot.pastime === 'phone' && !filming ? PASTIMES.phoneBow : 0),
+      hold: slot.pastime === 'phone' && !filming ? PASTIMES.phoneHold : 0,
     });
     group.position.y += lift;
+    if (slot.resident !== null) {
+      group.position.y += applyResident(lifeRig.current, slot.resident, slot.propSeconds);
+    }
     if (fur.current !== null) {
       furDriver.step(
         fur.current,
@@ -309,6 +337,12 @@ export function CrowdNear({ model, index, near }: CrowdNearProps): React.JSX.Ele
         0,
         { talk: crowdTalk(slot, faceSeconds.current), burst: laughs.current },
       );
+    }
+    const paws = near.paws[index];
+    if (paws !== undefined) {
+      group.updateMatrixWorld(true);
+      hands.left?.getWorldPosition(paws.left);
+      hands.right?.getWorldPosition(paws.right);
     }
     clipPose.keep();
 

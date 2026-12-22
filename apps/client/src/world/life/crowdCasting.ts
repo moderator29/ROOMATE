@@ -32,10 +32,12 @@ import {
   CROWD_MODEL_SPECIES,
   CROWD_SPECIES_WEIGHTS,
   CHARACTERS,
+  residentById,
   type CrowdCasting,
   type CrowdModelId,
   type CrowdSpecies,
 } from '@roomate/content';
+import { RESIDENT_PREFIX } from '@roomate/sim';
 
 const KEEPER_PREFIX = 'keeper-';
 
@@ -128,6 +130,20 @@ export function castAvoiding(
   const order = [...roleModels, ...kin.map((_, i) => kin[(start + i) % kin.length])];
   for (const model of order) if (model !== undefined && !avoid.has(model)) return model;
   return first;
+}
+
+/**
+ * The one raccoon a resident is, or null for anybody else. Never the
+ * player's own: their understudy plays them then.
+ */
+export function residentModel(
+  personId: string,
+  playerModel: CrowdModelId | null,
+): CrowdModelId | null {
+  if (!personId.startsWith(RESIDENT_PREFIX)) return null;
+  const def = residentById(personId.slice(RESIDENT_PREFIX.length));
+  if (def === undefined) return null;
+  return def.model === playerModel ? def.understudy : def.model;
 }
 
 /** The model's place in the far flipbook, which is laid out in content's order. */

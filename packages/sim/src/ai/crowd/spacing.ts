@@ -47,8 +47,12 @@ function pairHash(a: number, b: number): number {
   return Math.imul(a ^ Math.imul(b, 2654435761), 16777619) >>> 0;
 }
 
-/** Whether a person keeps the spot they were given: a keeper behind a counter, someone seated. */
+/**
+ * Whether a person keeps the spot they were given: a keeper behind a counter,
+ * someone seated, a resident where their day has put them.
+ */
 function isFixed(person: CrowdPerson): boolean {
+  if (person.resident !== undefined && person.resident.doing !== 'walk') return true;
   return person.id.startsWith('keeper-') || person.activity === 'sitting';
 }
 
@@ -104,7 +108,10 @@ function bodiesOf(people: readonly CrowdPerson[]): Body[] {
       fixed,
       hold: holdOf(person),
       /* A queue is a formation already spaced by `CROWD.queue`; pushed to the full gap it buckles into a knot. */
-      loose: fixed || moving(person) || person.activity === 'queuing',
+      loose:
+        (fixed && (person.resident === undefined || person.activity === 'sitting')) ||
+        moving(person) ||
+        person.activity === 'queuing',
       hash: hashOf(person.id),
     };
   });

@@ -276,6 +276,13 @@ function openPlace(
     };
   }
   if (id.startsWith('street:')) return streetStand(layout, id);
+  if (id.startsWith('kerb:')) {
+    /* `kerb:<x>:<z>:<degrees>`: anywhere on the pavement, in district metres. */
+    const [x, z, degrees] = id.slice('kerb:'.length).split(':').map(Number);
+    if (x === undefined || z === undefined || degrees === undefined) return null;
+    if (![x, z, degrees].every(Number.isFinite)) return null;
+    return { place: layout.def.id, landing: { x, z, facing: radiansFromDegrees(degrees) } };
+  }
   if (id.startsWith('the-overnight')) return overnightStand(layout, id);
   if (id === 'the-mend-front') {
     const stand = mendFrontStand(layout);

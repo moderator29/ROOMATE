@@ -4,8 +4,8 @@
  * queue, a phone. Pure, so the mapping is tested without a scene.
  */
 
-import { CROWD_FACES, type CrowdFaceCue, type Expression } from '@roomate/content';
-import type { CrowdActivity, Pastime, TalkAct } from '@roomate/sim';
+import { CROWD_FACES, RESIDENT_FACE, type CrowdFaceCue, type Expression } from '@roomate/content';
+import type { CrowdActivity, Pastime, ResidentShown, TalkAct } from '@roomate/sim';
 import { hashUnit } from './crowdCasting.ts';
 
 export interface CrowdFaceInput {
@@ -13,6 +13,8 @@ export interface CrowdFaceInput {
   readonly activity: CrowdActivity;
   readonly talk: TalkAct | null;
   readonly pastime: Pastime | null;
+  /** What a resident is doing, about you or on their own, which their face goes by first. */
+  readonly resident?: Pick<ResidentShown, 'doing' | 'gesture'> | null;
 }
 
 /** What the slot is doing, as a face cue; null for a walker or anyone with nothing on. */
@@ -28,6 +30,11 @@ export function crowdFaceCue(input: CrowdFaceInput): CrowdFaceCue | null {
 
 /** The expression, `seconds` into this person's stay in the slot; null is their own idle face. */
 export function crowdFace(input: CrowdFaceInput, seconds: number): Expression | null {
+  const { resident } = input;
+  if (resident?.gesture != null) return RESIDENT_FACE.gesture[resident.gesture];
+  const own =
+    resident == null || resident.doing === 'walk' ? undefined : RESIDENT_FACE.doing[resident.doing];
+  if (own !== undefined) return own;
   const cue = crowdFaceCue(input);
   if (cue === null) return null;
   const list = CROWD_FACES.byCue[cue];

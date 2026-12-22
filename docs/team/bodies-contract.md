@@ -10,6 +10,8 @@ const seat = freeSeat(object, 'sit', seatsTaken(reservations, object.id, me));
 const frame = seat === undefined ? undefined : restFrameFor(object, 'sit', seat);
 ```
 
+- **In a flat the server picks the seat.** It keeps the reservations (one player to a seat, bed or appliance) and returns the seat in `claimResult`. That answer is the seat: pass it to `restFrameFor`, and if it differs from the one predicted, move to the server's. If the claim is refused, nobody sits.
+- `freeSeat` above is only for choosing which seat to ask for and for predicting while the answer is on its way. Never seat a body on its result alone where there is a server.
 - `frame.head` (x, z): the seat's own point on the cushion. `frame.facing`: out of the furniture.
 - Cushion height: `frame.origin.y + REST.sitSink`. Data: `RestAnchor.surfaceY` in content; it matches the drawn cushion within 5.5 cm for every seat, held by `scene/clips/seatSweep.test.ts`.
 - `frame.front`: metres from that point to the front edge, or `'along'` for a seat the legs lie out on. The knees must pass it.

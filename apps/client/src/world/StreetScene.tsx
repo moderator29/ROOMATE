@@ -620,19 +620,21 @@ export function StreetScene({
           <KerbBoards />
         </group>
         <group name="street-crowd">
-          <CityLife
-            layout={MARKET_ROW_LAYOUT}
-            market={MARKET_ROW_MARKET}
-            viewerRef={viewer}
-            hours={hour}
-            day={today}
-            weather={weather.id}
-            onSky={setSky}
-            signalClockRef={signalClock}
-            ride={bikeRide}
-            breathe={winter}
-            snowCrew={winter}
-          />
+          <GroundProvider value={marketRowGround()}>
+            <CityLife
+              layout={MARKET_ROW_LAYOUT}
+              market={MARKET_ROW_MARKET}
+              viewerRef={viewer}
+              hours={hour}
+              day={today}
+              weather={weather.id}
+              onSky={setSky}
+              signalClockRef={signalClock}
+              ride={bikeRide}
+              breathe={winter}
+              snowCrew={winter}
+            />
+          </GroundProvider>
         </group>
         {/*
         The street draws without a shadow map, so without this the raccoon

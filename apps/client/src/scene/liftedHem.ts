@@ -12,7 +12,7 @@ import { weld } from './clothGrid.ts';
 import { jointAt, type ClothSurface, type SkinnedSurface } from './liftedReach.ts';
 
 /** How far over the ankle joint a hem is let out from, and under it a foot is measured to. */
-const OVER = 0.16;
+const OVER = 0.22;
 const UNDER = 0.13;
 /** The most a hem is brought out; where the foot is wider still it rides up instead. */
 const LET_OUT = 0.05;
@@ -46,6 +46,8 @@ export function drapeHems(
       (v) => (position[v * 3 + 1] ?? 0) < ankle[1] + OVER && moves(cloth.joints, cloth, v),
     );
     if (hem.length === 0) continue;
+    const top = ankle[1] + OVER;
+    centre(position, hem, body, side, ankle, top);
     const middle = [0, 2].map(
       (axis) => hem.reduce((sum, v) => sum + (position[v * 3 + axis] ?? 0), 0) / hem.length,
     );
@@ -120,7 +122,6 @@ export function drapeHems(
     const rise = eased(up);
     const letOut = eased(out);
 
-    const top = ankle[1] + OVER;
     const welded = weld(position);
     const moved = new Map<number, readonly [number, number, number]>();
     for (const v of new Set(hem.map((one) => welded[one] ?? one))) {
@@ -144,6 +145,70 @@ export function drapeHems(
       if (to !== undefined) position.set(to, v * 3);
     });
   }
+}
+
+/** The most a hem is moved to sit over his ankle. */
+const SHIFT = 0.12;
+/** His ankle is measured from this far under its joint to this far over it. */
+const SHAFT = [0.01, 0.08] as const;
+const SHAFT_WIDE = 0.2;
+
+/**
+ * Moves the end of a trouser leg to stand round his own ankle: the raccoon
+ * it came off may stand further forward on his feet, and a hem hung there
+ * left the wearer's heel outside it.
+ */
+function centre(
+  position: Float32Array,
+  hem: readonly number[],
+  body: SkinnedSurface,
+  side: string,
+  ankle: readonly number[],
+  top: number,
+): void {
+  const box = (
+    points: Iterable<number>,
+    from: ArrayLike<number>,
+  ): readonly [number, number] | null => {
+    const low = [Infinity, Infinity];
+    const high = [-Infinity, -Infinity];
+    for (const v of points)
+      [0, 2].forEach((axis, i) => {
+        low[i] = Math.min(low[i] ?? 0, from[v * 3 + axis] ?? 0);
+        high[i] = Math.max(high[i] ?? 0, from[v * 3 + axis] ?? 0);
+      });
+    if (low[0] === Infinity) return null;
+    return [((low[0] ?? 0) + (high[0] ?? 0)) / 2, ((low[1] ?? 0) + (high[1] ?? 0)) / 2];
+  };
+  const level = (y: number): boolean =>
+    y > (ankle[1] ?? 0) - SHAFT[0] && y < (ankle[1] ?? 0) + SHAFT[1];
+  const shaft: number[] = [];
+  for (let v = 0; v < body.position.length / 3; v += 1) {
+    if (!level(body.position[v * 3 + 1] ?? 0) || !footOf(body, v, side, /tLeg$|Foot|Toe/)) continue;
+    /* A tail hangs to the ankle too, and the rigging gave some of it to the shin. */
+    const off = Math.hypot(
+      (body.position[v * 3] ?? 0) - (ankle[0] ?? 0),
+      (body.position[v * 3 + 2] ?? 0) - (ankle[2] ?? 0),
+    );
+    if (off < SHAFT_WIDE) shaft.push(v);
+  }
+  const his = box(shaft, body.position);
+  const cut = box(
+    hem.filter((v) => level(position[v * 3 + 1] ?? 0)),
+    position,
+  );
+  if (his === null || cut === null) return;
+  const by = [his[0] - cut[0], his[1] - cut[1]].map((d) => Math.min(SHIFT, Math.max(-SHIFT, d)));
+  const welded = weld(position);
+  const drawn = new Set(hem.map((v) => welded[v] ?? v));
+  const y = Float32Array.from({ length: welded.length }, (_, v) => position[v * 3 + 1] ?? 0);
+  welded.forEach((w, v) => {
+    if (!drawn.has(w)) return;
+    const down = Math.min(1, Math.max(0, (top - (y[v] ?? 0)) / (top - (ankle[1] ?? 0))));
+    const share = down * down * (3 - 2 * down);
+    position[v * 3] = (position[v * 3] ?? 0) + (by[0] ?? 0) * share;
+    position[v * 3 + 2] = (position[v * 3 + 2] ?? 0) + (by[1] ?? 0) * share;
+  });
 }
 
 /** Never less than was asked for anywhere, and no step from one side to the next. */
@@ -179,12 +244,12 @@ const SPREAD: readonly (readonly [number, number, number])[] = [
   [1 / 3, 1 / 3, 1 / 3],
 ];
 
-/** Whether a foot joint of this side moves most of a vertex. */
-function footOf(body: SkinnedSurface, v: number, side: string): boolean {
+/** Whether joints of this side, the foot's unless others are named, move most of a vertex. */
+function footOf(body: SkinnedSurface, v: number, side: string, which = /Foot|Toe/): boolean {
   let share = 0;
   for (let k = 0; k < 4; k += 1) {
     const name = body.joints[body.skinIndex[v * 4 + k] ?? 0] ?? '';
-    if (name.startsWith(side) && /Foot|Toe/.test(name)) share += body.skinWeight[v * 4 + k] ?? 0;
+    if (name.startsWith(side) && which.test(name)) share += body.skinWeight[v * 4 + k] ?? 0;
   }
   return share > 0.5;
 }

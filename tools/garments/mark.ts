@@ -110,6 +110,7 @@ const ANKLE_UNDER = 0.06;
 const TRUNK = /^(Hips|Spine|Spine1|Spine2|Neck|Head|headfront|(Left|Right)(Shoulder|UpLeg|Leg))$/;
 
 const COLLAR_BEHIND = 0.07;
+const CUFF_PAST = 0.05;
 /** Over the ankle joint by this it is trouser, whoever he is. */
 const TURN_UP = 0.1;
 
@@ -170,6 +171,10 @@ function ownClothes(body: Body, spec: NonNullable<MarkSpec['clothes']>): Uint8Ar
     const back = at('Hips', 2) - (body.position[v + 2] ?? 0);
     return y < at('Hips', 1) + SEAT_OVER && y > at('LeftFoot', 1) + TURN_UP && back < seat;
   };
+  /** On a paw, only its end by the wrist can be his cuff: a black claw is not. */
+  const cuffed = (t: number): boolean =>
+    Math.abs(body.position[(body.index[t * 3] ?? 0) * 3] ?? 0) <
+    Math.abs(at('LeftHand', 0)) + CUFF_PAST;
   const ruffed = (t: number): boolean => {
     const v = (body.index[t * 3] ?? 0) * 3;
     const far = Math.hypot(
@@ -204,6 +209,7 @@ function ownClothes(body: Body, spec: NonNullable<MarkSpec['clothes']>): Uint8Ar
     found.forEach((on, t) => {
       const wide = Math.abs(body.position[(body.index[t * 3] ?? 0) * 3] ?? 0);
       if (seated(t)) out[t] = 1;
+      if (/Hand/.test(body.joints[lead[t] ?? 0] ?? '') && !cuffed(t)) return;
       if (on === 1 && (which !== 0 || (wide < NECK_WIDE && !ruffed(t)))) out[t] = 1;
     });
   });

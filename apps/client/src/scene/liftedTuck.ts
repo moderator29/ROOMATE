@@ -63,6 +63,8 @@ const COLLAR_IN = 0.72;
 const COLLAR_UNDER = 0.05;
 /** The foot of a neck stands out past the collar by no more than this. */
 const THROAT_OVER = 0.09;
+/** What the head moves is a beard over the collar unless it is this far under its edge. */
+const CHIN_OVER = 0.03;
 /** From this far under the neck joint up, a trunk vertex is judged as a neck. */
 const NECK_FROM = 0.1;
 /** Bins round a neck. */
@@ -74,6 +76,7 @@ const TAIL_ROOT = 0.04;
 const TAIL_UNDER_HIPS = 0.06;
 /** Fur that lies along the garment within this is the seat or the thigh inside it. */
 const SEAT_NEAR = 0.06;
+const TAIL_OUT = 0.2;
 
 const HAND = /Hand/;
 const FOOT = /Foot|Toe/;
@@ -113,7 +116,8 @@ export function tuck(
   }
   /* A top reaches his chest; trousers stop at the waist. */
   const isTop = clothTop >= (jointAt(body, 'Spine1')?.[1] ?? -Infinity);
-  const neck = jointAt(body, 'Neck')?.[1] ?? Infinity;
+  const neckAt = jointAt(body, 'Neck');
+  const neck = neckAt?.[1] ?? Infinity;
   const neckFrom = neck - NECK_FROM;
   const ankle = (jointAt(body, 'LeftFoot')?.[1] ?? -Infinity) + ANKLE_OVER;
   const tail = tailOf(body, welded, links, dressed, normal, grid);
@@ -159,7 +163,7 @@ export function tuck(
           now = near <= rule.under && sheathed(body, v, name, lies.bone, grid) ? UNDER : OPEN;
         else if (
           near <= FUR_IN ||
-          (near <= (paw ? PAW_IN : SHOE_IN) && facing(normal, v, grid) > 0.3)
+          (near <= (paw ? PAW_IN : SHOE_IN) && (SHIN.test(name) || facing(normal, v, grid) > 0.3))
         ) {
           inside();
           now = UNDER;
@@ -174,13 +178,18 @@ export function tuck(
         upTheSleeve(lies.bone, body.joints.indexOf(limbOf(name)), grid.at, to, [x, y, z])
       )
         now = UNDER;
-    } else if (HEAD.test(name) && dressed[v] !== 1) {
-      now = OPEN;
-    } else if (collar?.throat(x, y, z) === true && dressed[v] !== 1 && (none || out || grid.rim)) {
+    } else if (
+      collar?.throat(x, HEAD.test(name) && z > (neckAt?.[2] ?? 0) ? y + CHIN_OVER : y, z) ===
+        true &&
+      dressed[v] !== 1 &&
+      (none || out || grid.rim)
+    ) {
       /* The foot of his neck stands wider than the collar here and there: it goes down inside it. */
       collar.within(x, y, z, to);
       now = UNDER;
       position.set(to, v * 3);
+    } else if (HEAD.test(name) && dressed[v] !== 1) {
+      now = OPEN;
     } else if (ruff?.[v] === 1) {
       /* His ruff hangs over his shoulders, whichever joint the rigger gave it to. */
       if (
@@ -218,12 +227,12 @@ export function tuck(
         collar.within(x, y, z, to);
         now = DRAWN_IN;
       }
-    } else if (name === 'Neck') {
+    } else if (name === 'Neck' && y > neckFrom) {
       if (!none && !grid.rim && out && near <= NAPE_IN && facing(normal, v, grid) > 0.3) {
         inside();
         now = UNDER;
       }
-    } else if (OWN.has(name) || LEG.test(name)) {
+    } else if (OWN.has(name) || LEG.test(name) || name === 'Neck') {
       if (none || (out && near > rule.own)) {
         if (options.closed && dressed[v] === 1 && !none) {
           inside();
@@ -275,7 +284,14 @@ export function tuck(
       hides[t] = 1;
       continue;
     }
-    if (!corners.some((v) => state[v] === DRAWN_IN)) continue;
+    /* Fur runs on into the sleeve as fur; only his own clothes would show there as a strip. */
+    if (
+      !corners.some(
+        (v) =>
+          state[v] === DRAWN_IN && (options.clothes === undefined || dressed[welded[v] ?? v] === 1),
+      )
+    )
+      continue;
     const beside = fur[welded[open[0] ?? 0] ?? 0] ?? -1;
     const from = beside >= 0 ? beside : t;
     let u = 0;
@@ -573,7 +589,13 @@ function tailOf(
         body.position[other * 3 + 1] ?? 0,
         body.position[other * 3 + 2] ?? 0,
       );
-      if (grid.distance < SEAT_NEAR && !grid.rim && facing(normal, other, grid) > 0.3) continue;
+      if (
+        back(other) < TAIL_OUT &&
+        grid.distance < SEAT_NEAR &&
+        !grid.rim &&
+        facing(normal, other, grid) > 0.3
+      )
+        continue;
       out[other] = 1;
       stack.push(other);
     }

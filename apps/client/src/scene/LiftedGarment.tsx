@@ -30,7 +30,15 @@ import {
   type Texture,
 } from 'three';
 import { LIFTED_MODELS, WORN_MODELS } from '@roomate/content';
-import { carry, covered, fitted, openEdges, type FitSkeleton } from './liftedFit.ts';
+import {
+  carry,
+  covered,
+  fitted,
+  offTheHead,
+  openEdges,
+  withoutCaps,
+  type FitSkeleton,
+} from './liftedFit.ts';
 
 function isSkinned(object: Object3D): object is SkinnedMesh {
   return (object as Partial<SkinnedMesh>).isSkinnedMesh === true;
@@ -176,6 +184,8 @@ function fit(body: SkinnedMesh, whole: BufferGeometry, cloth: SkinnedMesh): Fit 
   const to = skeletonOf(body);
   const skinIndex = plain(cloth.geometry.getAttribute('skinIndex'));
   const skinWeight = plain(cloth.geometry.getAttribute('skinWeight'));
+  /* The collar is the neck's, not the head's (bodies' mend of the same rig fault, for cloth). */
+  offTheHead(skinIndex, skinWeight, from.joints);
   const { position, normal } = fitted(
     {
       position: plain(cloth.geometry.getAttribute('position')),
@@ -190,16 +200,18 @@ function fit(body: SkinnedMesh, whole: BufferGeometry, cloth: SkinnedMesh): Fit 
   const joints = new Uint16Array(skinIndex.length);
   for (let i = 0; i < skinIndex.length; i += 1) joints[i] = renumber[skinIndex[i] ?? 0] ?? 0;
 
+  const uvs = plain(uv);
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new BufferAttribute(position, 3));
   geometry.setAttribute('normal', new BufferAttribute(normal, 3));
-  geometry.setAttribute('uv', new BufferAttribute(plain(uv), 2));
+  geometry.setAttribute('uv', new BufferAttribute(uvs, 2));
   geometry.setAttribute('skinIndex', new BufferAttribute(joints, 4));
   geometry.setAttribute('skinWeight', new BufferAttribute(skinWeight, 4));
   const index = Uint32Array.from(clothIndex.array);
   geometry.setIndex(new BufferAttribute(index, 1));
   geometry.computeBoundingSphere();
 
+  const solid = withoutCaps(index, uvs);
   const hides = covered(
     {
       position: plain(whole.getAttribute('position')),
@@ -207,9 +219,10 @@ function fit(body: SkinnedMesh, whole: BufferGeometry, cloth: SkinnedMesh): Fit 
       skinIndex: plain(whole.getAttribute('skinIndex')),
       skinWeight: plain(whole.getAttribute('skinWeight')),
       joints: to.joints,
+      jointPosition: to.jointPosition,
     },
-    { position, index },
-    openEdges(position, index),
+    { position, index: solid },
+    openEdges(position, solid),
   );
   return { geometry, hides };
 }

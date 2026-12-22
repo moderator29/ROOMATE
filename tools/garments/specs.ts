@@ -71,6 +71,8 @@ export const LIFT_SPECS: Readonly<Record<string, LiftSpec>> = {
       },
     ],
     keepShare: 0.01,
+    /* The hems only: a paw fills a cuff, and a bare foot does not fill a hem cut for a shoe. */
+    caps: [...FEET, 'LeftLeg', 'RightLeg'],
   },
 
   /*
@@ -100,5 +102,6 @@ export const LIFT_SPECS: Readonly<Record<string, LiftSpec>> = {
       },
     ],
     keepShare: 0.02,
+    caps: [],
   },
 };

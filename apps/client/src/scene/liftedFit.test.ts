@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { carry, covered, fitted, openEdges, type FitSkeleton } from './liftedFit.ts';
+import {
+  carry,
+  covered,
+  fitted,
+  offTheHead,
+  openEdges,
+  withoutCaps,
+  type FitSkeleton,
+} from './liftedFit.ts';
 
 /** A square tube along Y from 0 to `length`, `half` wide, open at both ends, faces outward. */
 function tube(length: number, half: number): { position: Float32Array; index: Uint32Array } {
@@ -95,30 +103,62 @@ describe('the body under cloth', () => {
     const position = Float32Array.from(body.position, (value, i) =>
       i % 3 === 1 ? value + from : value,
     );
-    return { position, index: body.index, ...skin(8, 0), joints: [joint] };
+    return {
+      position,
+      index: body.index,
+      ...skin(8, 0),
+      joints: [joint, 'Hips', 'LeftUpLeg'],
+      /* The hips and legs stand well in front of everything here, at z 5: nothing is a tail. */
+      jointPosition: [0, 0, 0, 0, 0, -5, 0, 0, -5],
+    };
   };
+  const all = (value: number): number[] => new Array<number>(8).fill(value);
 
   it('finds the cuff and the shoulder as open edges and nothing else', () => {
     expect(rim.reduce((sum, open) => sum + open, 0)).toBe(8);
   });
 
   it('hides an arm inside the sleeve', () => {
-    const hidden = covered(limb(0.06, 0.2, 0.8, 'LeftArm'), sleeve, rim);
-    expect(Array.from(hidden)).toEqual(new Array(8).fill(1));
+    expect(Array.from(covered(limb(0.06, 0.2, 0.8, 'LeftArm'), sleeve, rim))).toEqual(all(1));
   });
 
-  it('hides an arm that is a little fatter than the sleeve rather than let it poke through', () => {
-    const hidden = covered(limb(0.14, 0.2, 0.8, 'LeftArm'), sleeve, rim);
-    expect(Array.from(hidden)).toEqual(new Array(8).fill(1));
+  it('hides an arm that is fatter than the sleeve rather than let it poke through', () => {
+    expect(Array.from(covered(limb(0.14, 0.2, 0.8, 'LeftArm'), sleeve, rim))).toEqual(all(1));
   });
 
-  it('leaves the hand past the cuff alone', () => {
-    const hidden = covered(limb(0.06, 1.05, 1.3, 'LeftHand'), sleeve, rim);
-    expect(Array.from(hidden)).toEqual(new Array(8).fill(0));
+  it("hides the wearer's own cuff past the end of the sleeve", () => {
+    expect(Array.from(covered(limb(0.12, 1.0, 1.1, 'LeftForeArm'), sleeve, rim))).toEqual(all(1));
+  });
+
+  it('leaves the paw past the cuff alone', () => {
+    expect(Array.from(covered(limb(0.06, 1.05, 1.3, 'LeftHand'), sleeve, rim))).toEqual(all(0));
+  });
+
+  it('hides a neck only just under a collar', () => {
+    expect(Array.from(covered(limb(0.08, 0.2, 0.8, 'Neck'), sleeve, rim))).toEqual(all(1));
+    expect(Array.from(covered(limb(0.02, 0.2, 0.8, 'Neck'), sleeve, rim))).toEqual(all(0));
   });
 
   it('leaves alone what is far outside the cloth', () => {
-    const hidden = covered(limb(0.5, 0.2, 0.8, 'Hips'), sleeve, rim);
-    expect(Array.from(hidden)).toEqual(new Array(8).fill(0));
+    expect(Array.from(covered(limb(0.5, 0.2, 0.8, 'Hips'), sleeve, rim))).toEqual(all(0));
+  });
+});
+
+describe('caps and collars', () => {
+  it('knows a cap by its one place on the colour map', () => {
+    const index = [0, 1, 2, 3, 4, 5];
+    const uv = [0, 0, 1, 0, 0, 1, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5];
+    expect(Array.from(withoutCaps(index, uv))).toEqual([0, 1, 2]);
+  });
+
+  it('gives what the head had of a collar to the neck', () => {
+    const skinIndex = Uint16Array.from([0, 1, 2, 0, 1, 2, 0, 0]);
+    const skinWeight = Float32Array.from([0.5, 0.25, 0.25, 0, 0.5, 0.5, 0, 0]);
+    offTheHead(skinIndex, skinWeight, ['Spine2', 'Head', 'Neck']);
+    expect(Array.from(skinIndex.slice(0, 4))).toEqual([0, 1, 2, 0]);
+    expect(Array.from(skinWeight.slice(0, 4))).toEqual([0.5, 0, 0.5, 0]);
+    /* No neck on the vertex yet: the head's place becomes the neck's. */
+    expect(Array.from(skinIndex.slice(4, 8))).toEqual([1, 2, 0, 0]);
+    expect(Array.from(skinWeight.slice(4, 8))).toEqual([0, 1, 0, 0]);
   });
 });

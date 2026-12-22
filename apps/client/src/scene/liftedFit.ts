@@ -178,6 +178,38 @@ export interface ClothSkin {
   readonly skinWeight: ArrayLike<number>;
 }
 
+/**
+ * Cloth is not moved by a head. The rig that skinned the cast gave part of a
+ * collar to the head joint, so a nod sheared the collar up the face. Whatever
+ * a vertex was given of the head goes to the neck instead, in place.
+ */
+export function offTheHead(
+  skinIndex: Uint16Array | Float32Array,
+  skinWeight: Float32Array,
+  joints: readonly string[],
+): void {
+  const neck = joints.indexOf('Neck');
+  if (neck < 0) return;
+  const head = joints.map((name) => COLLAR.has(name) && name !== 'Neck');
+  for (let v = 0; v < skinIndex.length / 4; v += 1) {
+    let moved = 0;
+    let neckAt = -1;
+    let headAt = -1;
+    for (let k = 0; k < 4; k += 1) {
+      const joint = skinIndex[v * 4 + k] ?? 0;
+      if (head[joint] === true && (skinWeight[v * 4 + k] ?? 0) > 0) {
+        moved += skinWeight[v * 4 + k] ?? 0;
+        skinWeight[v * 4 + k] = 0;
+        headAt = k;
+      } else if (joint === neck) neckAt = k;
+    }
+    if (moved === 0) continue;
+    const at = neckAt >= 0 ? neckAt : headAt;
+    skinIndex[v * 4 + at] = neck;
+    skinWeight[v * 4 + at] = (skinWeight[v * 4 + at] ?? 0) + moved;
+  }
+}
+
 /** The cloth's vertices and normals where they sit on the wearer at bind. */
 export function fitted(
   cloth: ClothSkin,
@@ -225,21 +257,38 @@ export interface CoverRule {
   readonly through: number;
   /**
    * How far through it may stand and be hidden when it is an island: a bulge
-   * of the wearer's own jumper with covered body all round it. A tail is not
-   * an island, because it runs on out into the open.
+   * with covered body all round it. What runs on out into the open is not.
    */
   readonly island: number;
-  /** How far through a sleeve or a trouser leg: nothing but the limb is in there. */
-  readonly limb: number;
+  /**
+   * How far from the cloth, through it or past its end, the wearer's own
+   * trunk and limbs are hidden: under a garment his own clothes are not
+   * drawn, to the wrist and the ankle.
+   */
+  readonly own: number;
   /** How deep under the cloth is still under it. */
   readonly under: number;
+  /** How deep under a collar a neck is hidden: no deeper, or the collar stands round a hole. */
+  readonly underCollar: number;
+  /** How far along his own surface from the open tail its root runs: the cloth's reach and a little. */
+  readonly tailRoot: number;
 }
 
 /** In the cast's bind space, where a raccoon stands two units tall. */
-export const COVER: CoverRule = { through: 0.045, island: 0.16, limb: 0.16, under: 0.24 };
+export const COVER: CoverRule = {
+  through: 0.045,
+  island: 0.16,
+  own: 0.2,
+  under: 0.24,
+  underCollar: 0.04,
+  tailRoot: 0.24,
+};
 
-/** Joints that are a limb inside a sleeve or a trouser leg. */
-const LIMBS = new Set([
+/** His own trunk and limbs: under a garment, what is on them is his own clothing. */
+const OWN = new Set([
+  'Hips',
+  'Spine',
+  'Spine1',
   'LeftArm',
   'LeftForeArm',
   'RightArm',
@@ -249,16 +298,18 @@ const LIMBS = new Set([
   'RightUpLeg',
   'RightLeg',
 ]);
+/** Where fur overhangs a collar. */
+const COLLAR = new Set(['Neck', 'Head', 'HeadTop_End', 'headfront']);
+const LEG = /(UpLeg|Leg|Foot)$/;
 
 export interface Surface {
   readonly position: ArrayLike<number>;
   readonly index: ArrayLike<number>;
 }
 
-export interface SkinnedSurface extends Surface {
+export interface SkinnedSurface extends Surface, FitSkeleton {
   readonly skinIndex: ArrayLike<number>;
   readonly skinWeight: ArrayLike<number>;
-  readonly joints: readonly string[];
 }
 
 /** The cloth's triangles in a grid of boxes, so a point asks only the ones near it. */
@@ -461,11 +512,10 @@ function weld(position: ArrayLike<number>): Uint32Array {
   return welded;
 }
 
-/** Whether the joint that moves most of each triangle is a limb. */
-function onLimb(body: SkinnedSurface): Uint8Array {
-  const limb = body.joints.map((name) => LIMBS.has(name));
+/** The joint that moves most of each triangle. */
+function leadJoint(body: SkinnedSurface): Uint16Array {
   const count = body.index.length / 3;
-  const out = new Uint8Array(count);
+  const out = new Uint16Array(count);
   const sum = new Float32Array(body.joints.length);
   for (let t = 0; t < count; t += 1) {
     sum.fill(0);
@@ -478,20 +528,93 @@ function onLimb(body: SkinnedSurface): Uint8Array {
     }
     let lead = 0;
     for (let j = 1; j < sum.length; j += 1) if ((sum[j] ?? 0) > (sum[lead] ?? 0)) lead = j;
-    out[t] = limb[lead] === true ? 1 : 0;
+    out[t] = lead;
   }
   return out;
 }
 
 const SHOWN = 0;
 const HIDDEN = 1;
-const MAYBE = 2;
+/** Hidden unless a walk from open body reaches it. */
+const MAYBE_OPEN = 2;
+/** Hidden unless a walk from the tail reaches it: the tail's own root. */
+const MAYBE_TAIL = 3;
+const TAIL = 4;
 
 /**
- * One entry for each of the body's triangles: 1 where the cloth covers it.
+ * Walk from every triangle in a `from` state through those in `through`,
+ * turning them `to`, no further than `reach` along the surface (measured
+ * centre to centre).
+ */
+function spread(
+  body: Surface,
+  state: Uint8Array,
+  centre: Float32Array,
+  from: readonly number[],
+  through: number,
+  to: number,
+  reach = Infinity,
+): void {
+  const welded = weld(body.position);
+  const count = body.index.length / 3;
+  const edges = new Map<number, number[]>();
+  const size = welded.length;
+  const edgeKey = (t: number, e: number): number => {
+    const a = welded[body.index[t * 3 + e] ?? 0] ?? 0;
+    const b = welded[body.index[t * 3 + ((e + 1) % 3)] ?? 0] ?? 0;
+    return Math.min(a, b) * size + Math.max(a, b);
+  };
+  const walked = new Float32Array(count).fill(Infinity);
+  const stack: number[] = [];
+  for (let t = 0; t < count; t += 1) {
+    const now = state[t] ?? SHOWN;
+    if (from.includes(now)) {
+      stack.push(t);
+      walked[t] = 0;
+    } else if (now !== through) continue;
+    for (let e = 0; e < 3; e += 1) {
+      const key = edgeKey(t, e);
+      const list = edges.get(key);
+      if (list === undefined) edges.set(key, [t]);
+      else list.push(t);
+    }
+  }
+  const reached: number[] = [];
+  for (let t = stack.pop(); t !== undefined; t = stack.pop()) {
+    for (let e = 0; e < 3; e += 1) {
+      for (const other of edges.get(edgeKey(t, e)) ?? []) {
+        if (state[other] !== through) continue;
+        const step = Math.hypot(
+          (centre[t * 3] ?? 0) - (centre[other * 3] ?? 0),
+          (centre[t * 3 + 1] ?? 0) - (centre[other * 3 + 1] ?? 0),
+          (centre[t * 3 + 2] ?? 0) - (centre[other * 3 + 2] ?? 0),
+        );
+        const far = (walked[t] ?? 0) + step;
+        if (far > reach || far >= (walked[other] ?? Infinity)) continue;
+        if (walked[other] === Infinity) reached.push(other);
+        walked[other] = far;
+        stack.push(other);
+      }
+    }
+  }
+  for (const t of reached) state[t] = to;
+}
+
+/**
+ * One entry for each of the body's triangles: 1 where it is not drawn under
+ * the cloth.
  *
  * `cloth` is the fitted cloth; `rimEdge` is one entry for each of its
  * triangle edges (three a triangle), 1 where that edge is open (`openEdges`).
+ *
+ * - His own trunk and limbs near the cloth are hidden whole, through it and
+ *   past its end: what is there is his own shirt, cuff or turn-up.
+ * - His tail never is: it is what runs out behind his legs clear of the cloth,
+ *   with its root.
+ * - His neck is hidden only just under a collar, so the collar is never a
+ *   ring round a hole.
+ * - Anything else (a shoulder, a paw, a foot) is hidden under the cloth or
+ *   just through it, and left alone past the cloth's open edge.
  */
 export function covered(
   body: SkinnedSurface,
@@ -499,11 +622,30 @@ export function covered(
   rimEdge: ArrayLike<number>,
   rule: CoverRule = COVER,
 ): Uint8Array<ArrayBuffer> {
-  const reach = Math.max(rule.through, rule.island, rule.limb, rule.under);
+  const reach = Math.max(rule.through, rule.island, rule.own, rule.under);
   const grid = new ClothGrid(cloth, rimEdge, 0.04, reach);
-  const limb = onLimb(body);
+  const lead = leadJoint(body);
+  const own = body.joints.map((name) => OWN.has(name));
+  const collar = body.joints.map((name) => COLLAR.has(name));
+  const leg = body.joints.map((name) => LEG.test(name));
+
+  /* Where his legs and hips stand: a tail is what runs out behind them, below the waist. */
+  let low = Infinity;
+  let high = -Infinity;
+  for (let i = 1; i < body.position.length; i += 3) {
+    low = Math.min(low, body.position[i] ?? 0);
+    high = Math.max(high, body.position[i] ?? 0);
+  }
+  let legBack = Infinity;
+  let waist = -Infinity;
+  body.joints.forEach((name, joint) => {
+    if (name === 'Hips') waist = (body.jointPosition[joint * 3 + 1] ?? 0) + 0.1 * (high - low);
+    if (LEG.test(name)) legBack = Math.min(legBack, body.jointPosition[joint * 3 + 2] ?? 0);
+  });
+
   const count = body.index.length / 3;
   const out = new Uint8Array(count);
+  const centre = new Float32Array(count * 3);
   for (let t = 0; t < count; t += 1) {
     let x = 0;
     let y = 0;
@@ -514,47 +656,59 @@ export function covered(
       y += (body.position[v * 3 + 1] ?? 0) / 3;
       z += (body.position[v * 3 + 2] ?? 0) / 3;
     }
+    centre.set([x, y, z], t * 3);
+    const joint = lead[t] ?? 0;
+    const tailPlace = z < legBack && y < waist && (own[joint] === true || leg[joint] === true);
     grid.nearest(x, y, z);
-    if (grid.distance === Infinity || grid.rim) continue;
+    if (grid.distance === Infinity || (grid.side >= 0 && grid.distance > rule.own)) {
+      if (tailPlace) out[t] = TAIL;
+      continue;
+    }
+    if (own[joint] === true) {
+      if (grid.side < 0) out[t] = grid.distance <= rule.under ? HIDDEN : SHOWN;
+      else if (grid.distance <= rule.through) out[t] = HIDDEN;
+      else out[t] = tailPlace ? MAYBE_TAIL : HIDDEN;
+      continue;
+    }
+    if (grid.rim) continue;
+    if (collar[joint] === true) {
+      if (grid.side < 0 && grid.distance <= rule.underCollar) out[t] = HIDDEN;
+      continue;
+    }
     if (grid.side < 0) out[t] = grid.distance <= rule.under ? HIDDEN : SHOWN;
-    else if (grid.distance <= (limb[t] === 1 ? rule.limb : rule.through)) out[t] = HIDDEN;
-    else if (grid.distance <= rule.island) out[t] = MAYBE;
+    else if (grid.distance <= rule.through) out[t] = HIDDEN;
+    else if (grid.distance <= rule.island) out[t] = MAYBE_OPEN;
   }
 
-  /*
-   * What stands a little through the cloth is hidden unless it runs on out
-   * into the open: walk from every shown triangle through the maybes.
-   */
-  const welded = weld(body.position);
-  const edges = new Map<number, number[]>();
-  const size = welded.length;
-  const edgeKey = (t: number, e: number): number => {
-    const a = welded[body.index[t * 3 + e] ?? 0] ?? 0;
-    const b = welded[body.index[t * 3 + ((e + 1) % 3)] ?? 0] ?? 0;
-    return Math.min(a, b) * size + Math.max(a, b);
-  };
-  for (let t = 0; t < count; t += 1) {
-    if (out[t] === HIDDEN) continue;
-    for (let e = 0; e < 3; e += 1) {
-      const key = edgeKey(t, e);
-      const list = edges.get(key);
-      if (list === undefined) edges.set(key, [t]);
-      else list.push(t);
-    }
-  }
-  const stack: number[] = [];
-  for (let t = 0; t < count; t += 1) if (out[t] === SHOWN) stack.push(t);
-  for (let t = stack.pop(); t !== undefined; t = stack.pop()) {
-    for (let e = 0; e < 3; e += 1) {
-      for (const other of edges.get(edgeKey(t, e)) ?? []) {
-        if (out[other] !== MAYBE) continue;
-        out[other] = SHOWN;
-        stack.push(other);
-      }
-    }
-  }
-  for (let t = 0; t < count; t += 1) if (out[t] === MAYBE) out[t] = HIDDEN;
+  spread(body, out, centre, [TAIL], MAYBE_TAIL, TAIL, rule.tailRoot);
+  spread(body, out, centre, [SHOWN, TAIL], MAYBE_OPEN, SHOWN);
+  for (let t = 0; t < count; t += 1) out[t] = out[t] === SHOWN || out[t] === TAIL ? 0 : 1;
   return out;
+}
+
+/**
+ * The cloth's triangles without its caps. A cap closes a hem or a cuff so
+ * nobody sees up a trouser leg; the lifting tool gives every corner of one
+ * the same place on the colour map, which is how it is known here. A cap is
+ * drawn, but it is not cloth a body can be under: a foot comes out through it.
+ */
+export function withoutCaps(
+  index: ArrayLike<number>,
+  uv: ArrayLike<number>,
+): Uint32Array<ArrayBuffer> {
+  const kept: number[] = [];
+  for (let t = 0; t < index.length; t += 3) {
+    const a = index[t] ?? 0;
+    const b = index[t + 1] ?? 0;
+    const c = index[t + 2] ?? 0;
+    const same =
+      uv[a * 2] === uv[b * 2] &&
+      uv[a * 2] === uv[c * 2] &&
+      uv[a * 2 + 1] === uv[b * 2 + 1] &&
+      uv[a * 2 + 1] === uv[c * 2 + 1];
+    if (!same) kept.push(a, b, c);
+  }
+  return Uint32Array.from(kept);
 }
 
 /** One entry for each triangle edge (three a triangle): 1 where no other triangle shares it. */

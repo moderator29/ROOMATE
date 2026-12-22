@@ -32,6 +32,8 @@ export interface LiftSpec {
   readonly parts: readonly LiftPart[];
   /** Pieces smaller than this share of the whole cut are dropped. */
   readonly keepShare: number;
+  /** Joints whose open ends are closed with a dark cap: the hems and cuffs (`cap.ts`). */
+  readonly caps: readonly string[];
 }
 
 /** Hue matters more than light: a fold in navy is still navy, and the map has shading baked in. */

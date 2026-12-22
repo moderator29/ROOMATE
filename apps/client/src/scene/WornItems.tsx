@@ -48,6 +48,7 @@ import {
   garmentFor,
   isReleasedSkinned,
   isSkinnedGarment,
+  liftedFits,
   showsOn,
   slotFor,
   workKitFor,
@@ -470,6 +471,7 @@ export function drawnWear(
 ): readonly { readonly slot: WearSlot; readonly itemId: string }[] {
   return worn(outfit).filter(
     (entry) =>
+      liftedFits(entry.itemId, characterId) &&
       (!UNDRAWN.has(entry.slot) ||
         workKitFor(entry.itemId) !== undefined ||
         liftedModel(entry.itemId) !== undefined ||

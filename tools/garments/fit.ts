@@ -16,6 +16,7 @@ import {
   covered,
   fitted,
   openEdges,
+  withoutCaps,
   type FitSkeleton,
 } from '../../apps/client/src/scene/liftedFit.ts';
 import { invertAffine, slice16 } from './lib/mat4.ts';
@@ -51,10 +52,17 @@ async function main(): Promise<void> {
       },
       carry(skeletonOf(cloth), skeletonOf(wearer)),
     );
+    const surface = {
+      ...wearer,
+      ...skeletonOf(wearer),
+      skinIndex: wearer.joint,
+      skinWeight: wearer.weight,
+    };
+    const solid = withoutCaps(cloth.index, cloth.uv);
     const hides = covered(
-      { ...wearer, skinIndex: wearer.joint, skinWeight: wearer.weight },
-      { position: fit.position, index: cloth.index },
-      openEdges(fit.position, cloth.index),
+      surface,
+      { position: fit.position, index: solid },
+      openEdges(fit.position, solid),
     );
     const shown = wearer.index.filter((_, at) => hides[Math.floor(at / 3)] !== 1);
     const bare = wearer.index.length / 3;

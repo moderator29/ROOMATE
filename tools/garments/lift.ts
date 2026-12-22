@@ -21,6 +21,7 @@ import { EXTMeshoptCompression, EXTTextureWebP } from '@gltf-transform/extension
 import { quantize, reorder } from '@gltf-transform/functions';
 import { MeshoptEncoder } from 'meshoptimizer';
 import sharp from 'sharp';
+import { capLoops, type ClothArrays } from './lib/cap.ts';
 import { preview } from './lib/preview.ts';
 import { segment } from './lib/segment.ts';
 import { glbIO, readBody, type Body, type Picture } from './lib/skin.ts';
@@ -32,9 +33,14 @@ const OUT = resolve(import.meta.dirname, '../../apps/client/public/assets/garmen
 /** Texels this far outside the garment's own triangles are kept, so filtering never reads black. */
 const BLEED = 6;
 const WEBP_QUALITY = 80;
+/** Side, in texels, of the dark square the caps are coloured from. */
+const DARK = 16;
 
 /** The colour map with only the garment's texels left in it. */
-async function garmentPicture(body: Body, kept: Uint8Array): Promise<Uint8Array> {
+async function garmentPicture(
+  body: Body,
+  kept: Uint8Array,
+): Promise<{ webp: Uint8Array; darkUv: [number, number] }> {
   const { width, height, data }: Picture = body.picture;
   const used = new Uint8Array(width * height);
   for (let t = 0; t < kept.length; t += 1) {
@@ -59,10 +65,21 @@ async function garmentPicture(body: Body, kept: Uint8Array): Promise<Uint8Array>
     out[i * 3 + 1] = data[i * 4 + 1] ?? 0;
     out[i * 3 + 2] = data[i * 4 + 2] ?? 0;
   }
+  /* A square nothing uses, left dark: where every cap looks (`cap.ts`). */
+  let darkUv: [number, number] | null = null;
+  for (let y = 0; y + DARK <= height && darkUv === null; y += DARK) {
+    for (let x = 0; x + DARK <= width && darkUv === null; x += DARK) {
+      let free = true;
+      for (let py = y; py < y + DARK && free; py += 1)
+        for (let px = x; px < x + DARK && free; px += 1) free = used[py * width + px] !== 1;
+      if (free) darkUv = [(x + DARK / 2) / width, (y + DARK / 2) / height];
+    }
+  }
+  if (darkUv === null) throw new Error('The colour map has no free square for the caps.');
   const webp = await sharp(out, { raw: { width, height, channels: 3 } })
     .webp({ quality: WEBP_QUALITY, effort: 6 })
     .toBuffer();
-  return new Uint8Array(webp);
+  return { webp: new Uint8Array(webp), darkUv };
 }
 
 /** The source's joints copied into the new file, parents and rest pose kept. */
@@ -130,20 +147,28 @@ async function main(): Promise<void> {
       index.push(to);
     }
   }
-  const take = (from: ArrayLike<number>, size: number): Float32Array<ArrayBuffer> => {
-    const out = new Float32Array(remap.size * size);
+  const take = (from: ArrayLike<number>, size: number): number[] => {
+    const out = new Array<number>(remap.size * size).fill(0);
     for (const [v, to] of remap)
       for (let k = 0; k < size; k += 1) out[to * size + k] = from[v * size + k] ?? 0;
     return out;
   };
+  const picture = await garmentPicture(body, kept);
+  const cloth: ClothArrays = {
+    position: take(body.position, 3),
+    normal: take(body.normal, 3),
+    uv: take(body.uv, 2),
+    joint: take(body.joint, 4),
+    weight: take(body.weight, 4),
+    index,
+  };
+  const triangles = index.length / 3;
+  const caps = capLoops(cloth, body.joints, new Set(spec.caps), picture.darkUv);
 
   const doc = new Document();
   doc.createExtension(EXTTextureWebP).setRequired(true);
   const buffer = doc.createBuffer();
-  const texture = doc
-    .createTexture(item)
-    .setImage(await garmentPicture(body, kept))
-    .setMimeType('image/webp');
+  const texture = doc.createTexture(item).setImage(picture.webp).setMimeType('image/webp');
   const sourceMaterial = body.primitive.getMaterial();
   const material = doc
     .createMaterial(item)
@@ -159,14 +184,14 @@ async function main(): Promise<void> {
       doc
         .createAccessor('index')
         .setType('SCALAR')
-        .setArray(Uint32Array.from(index))
+        .setArray(Uint32Array.from(cloth.index))
         .setBuffer(buffer),
     )
-    .setAttribute('POSITION', accessor('position', 'VEC3', take(body.position, 3)))
-    .setAttribute('NORMAL', accessor('normal', 'VEC3', take(body.normal, 3)))
-    .setAttribute('TEXCOORD_0', accessor('uv', 'VEC2', take(body.uv, 2)))
-    .setAttribute('JOINTS_0', accessor('joints', 'VEC4', Uint16Array.from(take(body.joint, 4))))
-    .setAttribute('WEIGHTS_0', accessor('weights', 'VEC4', take(body.weight, 4)));
+    .setAttribute('POSITION', accessor('position', 'VEC3', Float32Array.from(cloth.position)))
+    .setAttribute('NORMAL', accessor('normal', 'VEC3', Float32Array.from(cloth.normal)))
+    .setAttribute('TEXCOORD_0', accessor('uv', 'VEC2', Float32Array.from(cloth.uv)))
+    .setAttribute('JOINTS_0', accessor('joints', 'VEC4', Uint16Array.from(cloth.joint)))
+    .setAttribute('WEIGHTS_0', accessor('weights', 'VEC4', Float32Array.from(cloth.weight)));
   const { joints, roots } = copyJoints(body, doc);
   const skin = doc
     .createSkin(item)
@@ -209,8 +234,9 @@ async function main(): Promise<void> {
   mkdirSync(dirname(to), { recursive: true });
   writeFileSync(to, bytes);
   console.log(
-    `${item}: ${String(index.length / 3)} triangles of ${spec.source}'s ${String(kept.length)}, ` +
-      `${String(remap.size)} vertices, ${String(bytes.byteLength)} bytes -> ${to}`,
+    `${item}: ${String(triangles)} triangles of ${spec.source}'s ${String(kept.length)}, ` +
+      `${String(caps)} open ends capped (${String(cloth.index.length / 3)} triangles in the file), ` +
+      `${String(cloth.position.length / 3)} vertices, ${String(bytes.byteLength)} bytes -> ${to}`,
   );
 }
 

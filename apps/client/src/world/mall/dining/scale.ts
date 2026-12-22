@@ -10,6 +10,44 @@
 
 import type { Fitter } from '../fitKit.ts';
 
+/**
+ * A fitter that lays everything `rise` times as high and as tall, and as wide
+ * and as deep as it was: a chair or a table brought down to the raccoon's cut
+ * (`MALL_CUT`), with its seat mark.
+ */
+export function loweredFitter(f: Fitter, rise: number): Fitter {
+  return {
+    ...f,
+    put: (key, u, y, d, su, sy, sd, colour) => {
+      f.put(key, u, y * rise, d, su, sy * rise, sd, colour);
+    },
+    soft: (key, u, y, d, su, sy, sd, radius, colour) => {
+      f.soft(key, u, y * rise, d, su, sy * rise, sd, radius * rise, colour);
+    },
+    print: (u, y, d, width, height, du, dd, rect, lit) => {
+      f.print(u, y * rise, d, width, height * rise, du, dd, rect, lit);
+    },
+    mark: (spot) => {
+      f.mark(spot.seatY === undefined ? spot : { ...spot, seatY: spot.seatY * rise });
+    },
+    cyl: (key, u, y, d, radius, height, colour, top, segments) => {
+      f.cyl(key, u, y * rise, d, radius, height * rise, colour, top, segments);
+    },
+    ball: (key, u, y, d, radius, squash, colour) => {
+      f.ball(key, u, y * rise, d, radius, squash, colour);
+    },
+    card: (key, u, y, d, width, height, du, dd, colour) => {
+      f.card(key, u, y * rise, d, width, height * rise, du, dd, colour);
+    },
+    flat: (key, u, y, d, su, sd, colour) => {
+      f.flat(key, u, y * rise, d, su, sd, colour);
+    },
+    hoop: (key, u, y, d, radius, tube, colour) => {
+      f.hoop(key, u, y * rise, d, radius, tube, colour);
+    },
+  };
+}
+
 export function scaledFitter(f: Fitter, k: number, u0: number, y0: number, d0: number): Fitter {
   const u = (v: number): number => u0 + (v - u0) * k;
   const y = (v: number): number => y0 + (v - y0) * k;

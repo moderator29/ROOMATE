@@ -11,6 +11,7 @@
  */
 
 import {
+  MALL_CUT,
   MALL_FRONT,
   restaurantLook,
   type Brand,
@@ -157,11 +158,31 @@ const barber: Fit = (f, brand, seed) => {
   for (let i = 0; i < 3; i += 1) {
     const d = 2.6 + i * 2.2;
     f.put('steel', -f.w / 2 + 0.25, 1.6, d, 0.04, 1.2, 1.1);
-    f.put('goods', -f.w / 2 + 1.2, 0.55, d, 0.6, 0.16, 0.6, rgb(brand.palette.primary));
-    f.put('darkMetal', -f.w / 2 + 1.2, 0.25, d, 0.12, 0.5, 0.12);
-    f.put('goods', -f.w / 2 + 1.5, 0.95, d, 0.12, 0.7, 0.6, rgb(brand.palette.primary));
+    /* Pumped up for the clippers: a stool's height, with a bar for the feet. */
+    f.put(
+      'goods',
+      -f.w / 2 + 1.2,
+      MALL_CUT.stool - 0.08,
+      d,
+      0.6,
+      0.16,
+      0.6,
+      rgb(brand.palette.primary),
+    );
+    f.put('darkMetal', -f.w / 2 + 1.2, 0.15, d, 0.12, 0.3, 0.12);
+    f.put('steel', -f.w / 2 + 0.85, 0.2, d, 0.05, 0.03, 0.4);
+    f.put(
+      'goods',
+      -f.w / 2 + 1.5,
+      MALL_CUT.stool + 0.32,
+      d,
+      0.12,
+      0.7,
+      0.6,
+      rgb(brand.palette.primary),
+    );
     if (i < 2) {
-      f.mark({ kind: 'seat', u: -f.w / 2 + 1.25, d, du: -1, dd: 0, seatY: 0.63 });
+      f.mark({ kind: 'seat', u: -f.w / 2 + 1.25, d, du: -1, dd: 0, seatY: MALL_CUT.stool });
       f.mark({ kind: 'staff', u: -f.w / 2 + 1.3, d: d + 0.75, du: -0.6, dd: -1 });
     }
   }

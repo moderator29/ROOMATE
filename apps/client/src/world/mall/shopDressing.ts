@@ -37,6 +37,7 @@ export function shopDressing(): MallDressingPiece[] {
         z: model.z,
         facing: model.facing,
         scale: model.scale,
+        ...(model.rise === undefined ? {} : { rise: model.rise }),
       });
     }
   });

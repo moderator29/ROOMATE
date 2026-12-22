@@ -11,7 +11,7 @@
  * leaves seat, till, queue, staff and cook spots for the crowd.
  */
 
-import { MALL_FRONT, type RestaurantLook, type SeatingKind } from '@roomate/content';
+import { MALL_CUT, MALL_FRONT, type RestaurantLook, type SeatingKind } from '@roomate/content';
 import { rgb, type Fit, type Fitter, type Rgb } from '../fitKit.ts';
 import { colsOf, N, type Cols } from './cols.ts';
 import { COUNTERS } from './counters.ts';
@@ -22,9 +22,9 @@ import { MENUS, TABLEWARE } from './menus.ts';
 import { ALONG_MINUS, ALONG_PLUS, INTO, OUT, Place, type Facing } from './place.ts';
 import { roomPrint, type RoomPrint } from './print/roomPrint.ts';
 import { FLOORS, WALLS } from './rooms.ts';
-import { SEATING } from './seating.ts';
+import { SEATING, SEAT_MADE } from './seating.ts';
 import { TABLE_LENGTH, TABLE_TOP, TABLES, TABLEWARE_SCALE } from './tables.ts';
-import { scaledFitter } from './scale.ts';
+import { loweredFitter, scaledFitter } from './scale.ts';
 
 /** Half the clear walk down the middle, from the doors to the counter. */
 const AISLE = 0.9;
@@ -60,18 +60,21 @@ function room(f: Fitter, look: RestaurantLook): Room {
 }
 
 function sit(r: Room, kind: SeatingKind, u: number, d: number, face: Facing): void {
-  SEATING[kind](new Place(r.f, u, d, face), r.c);
+  const cut = SEAT_MADE[kind] > 0.6 ? MALL_CUT.stool : MALL_CUT.seat;
+  SEATING[kind](new Place(loweredFitter(r.f, cut / SEAT_MADE[kind]), u, d, face), r.c);
 }
 
 /** The room's table with its tableware on it. `face` turns its length: INTO lays it across the front. */
 function table(r: Room, u: number, d: number, face: Facing = INTO): void {
   const kind = r.look.table;
-  TABLES[kind](new Place(r.f, u, d, face), r.c);
+  const made = TABLE_TOP[kind];
+  /* A ledge to stand or perch at stays higher than a table, over the stools. */
+  const top = made > 0.9 ? MALL_CUT.bar : MALL_CUT.table;
+  TABLES[kind](new Place(loweredFitter(r.f, top / made), u, d, face), r.c);
   const k = TABLEWARE_SCALE[kind];
-  const top = TABLE_TOP[kind];
   const big = new Place(scaledFitter(r.f, k, u, top, d), u, d, face);
   TABLEWARE[r.look.tableware](big, r.c, top, TABLE_LENGTH[kind] / k);
-  tablePool(r.f, r.c, u, TABLE_TOP[r.look.table], d);
+  tablePool(r.f, r.c, u, top, d);
 }
 
 function lamp(r: Room, u: number, d: number, face: Facing = INTO): void {

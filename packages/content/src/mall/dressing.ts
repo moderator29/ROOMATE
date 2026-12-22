@@ -21,6 +21,8 @@ import {
   MALL_GALLERY_PLANTERS,
   foodCourtTables,
   foodHallClusters,
+  CAFE_SET_MADE,
+  MALL_CUT,
 } from './floor.js';
 
 export interface MallPlacement {
@@ -29,6 +31,8 @@ export interface MallPlacement {
   readonly z: number;
   readonly facing: number;
   readonly scale: number;
+  /** Height alone, as a share of `scale`: 1 when left out. A chair is cut lower, not made smaller. */
+  readonly rise?: number;
 }
 
 export interface MallDressingPiece {
@@ -51,7 +55,10 @@ function at(x: number, y: number, z: number, facing = 0, scale = 1): MallPlaceme
 
 function foodCourtTablesPlaced(): MallPlacement[] {
   const y = mallLevelY(MALL_FOOD_COURT.level);
-  return foodCourtTables().map((t, i) => at(t.x, y, t.z, (i % 2) * TURN));
+  return foodCourtTables().map((t, i) => ({
+    ...at(t.x, y, t.z, (i % 2) * TURN),
+    rise: MALL_CUT.table / CAFE_SET_MADE.table,
+  }));
 }
 
 /** Four chairs round each table, each turned to face it. */
@@ -59,9 +66,10 @@ function foodCourtChairs(): MallPlacement[] {
   const f = MALL_FOOD_COURT;
   const y = mallLevelY(f.level);
   return foodCourtTables().flatMap((t) =>
-    [0, TURN, 2 * TURN, 3 * TURN].map((turn) =>
-      at(t.x + Math.sin(turn) * f.chairOffset, y, t.z + Math.cos(turn) * f.chairOffset, turn),
-    ),
+    [0, TURN, 2 * TURN, 3 * TURN].map((turn) => ({
+      ...at(t.x + Math.sin(turn) * f.chairOffset, y, t.z + Math.cos(turn) * f.chairOffset, turn),
+      rise: MALL_CUT.seat / CAFE_SET_MADE.seat,
+    })),
   );
 }
 

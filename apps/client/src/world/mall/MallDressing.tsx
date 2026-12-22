@@ -11,7 +11,8 @@
  * (`world/frontage/Frontage.tsx`).
  */
 
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
 import { ModelBoundary } from '../../scene/ModelBoundary.tsx';
 import {
   BatchedMesh,
@@ -36,6 +37,7 @@ import {
 } from '@roomate/content';
 import { useAssetGLTF } from '../../perf/gltfLoaders.ts';
 import { useReleased } from '../landscape/useReleased.ts';
+import { MALL_TILES } from './mallTiles.ts';
 import { shopDressing } from './shopDressing.ts';
 import { stillCaster } from '../../render/stillCasters.ts';
 
@@ -105,10 +107,22 @@ function liftPart(scene: Object3D, name: string): Lifted {
   return { parts, width: box.max.x - box.min.x, depth: box.max.z - box.min.z };
 }
 
+/** Which of a piece's places are drawn: those this far from the player, metres, `from` up to `to`. */
+interface Band {
+  readonly from: number;
+  readonly to: number;
+  readonly viewerRef: { readonly current: { readonly x: number; readonly z: number } };
+}
+
 export function PieceInstances({
   piece,
+  casts = piece.shadow,
+  band,
 }: {
   readonly piece: MallDressingPiece;
+  /** Whether it is drawn into the sun's map as well. It has its shade on the floor either way. */
+  readonly casts?: boolean;
+  readonly band?: Band;
 }): React.JSX.Element {
   const { scene } = useAssetGLTF(furnitureModelUrl(piece.asset, piece.level));
   const meshes = useMemo(() => {
@@ -131,12 +145,12 @@ export function PieceInstances({
       piece.places.forEach((place) => {
         turn.setFromAxisAngle(up, place.facing);
         position.set(place.x, place.y, place.z);
-        scale.setScalar(place.scale);
+        scale.set(place.scale, place.scale * (place.rise ?? 1), place.scale);
         mesh.setMatrixAt(mesh.addInstance(shape), matrix.compose(position, turn, scale));
       });
       geometry.dispose();
       mesh.computeBoundingSphere();
-      mesh.castShadow = piece.shadow;
+      mesh.castShadow = casts;
       mesh.receiveShadow = true;
       return mesh;
     });
@@ -154,9 +168,27 @@ export function PieceInstances({
     shade.computeBoundingSphere();
     shade.renderOrder = 2;
     return [...models, shade];
-  }, [scene, piece]);
+  }, [scene, piece, casts]);
   useReleased(meshes, (gone) => {
     for (const mesh of gone) mesh.dispose();
+  });
+  const shown = useRef<boolean[]>([]);
+  useEffect(() => {
+    shown.current = [];
+  }, [meshes]);
+  useFrame(() => {
+    if (band === undefined) return;
+    const { x, z } = band.viewerRef.current;
+    piece.places.forEach((place, i) => {
+      const was = shown.current[i];
+      /* A step wider than it opened, so nothing standing on the line flickers. */
+      const slack = was === true ? MALL_TILES.bandSlackM : 0;
+      const away = Math.hypot(place.x - x, place.z - z);
+      const now = away >= band.from - slack && away < band.to + slack;
+      if (now === was) return;
+      shown.current[i] = now;
+      for (const mesh of meshes) if (mesh instanceof BatchedMesh) mesh.setVisibleAt(i, now);
+    });
   });
   return (
     <group>
@@ -167,12 +199,38 @@ export function PieceInstances({
   );
 }
 
+/**
+ * Furniture in the game: the half model beside him, the far one down the
+ * hall, and past `goneM` a chair is a few pixels under whoever sits on it.
+ */
+function NearAndFar({
+  piece,
+  viewerRef,
+}: {
+  readonly piece: MallDressingPiece;
+  readonly viewerRef: Band['viewerRef'];
+}): React.JSX.Element {
+  const { nearM, goneM } = MALL_TILES;
+  const near = useMemo(() => ({ from: -1, to: nearM, viewerRef }), [nearM, viewerRef]);
+  const far = useMemo(() => ({ from: nearM, to: goneM, viewerRef }), [nearM, goneM, viewerRef]);
+  /* Its shade on the floor is the near one's, wherever it stands. */
+  const light = useMemo(() => ({ ...piece, level: 2 as const, shadow: false }), [piece]);
+  return (
+    <>
+      <PieceInstances piece={piece} casts={false} band={near} />
+      <PieceInstances piece={light} band={far} />
+    </>
+  );
+}
+
 interface MallDressingProps {
   /** Stand only the furniture between these heights: the floor a player is on (the game). */
   readonly between?: readonly [number, number] | undefined;
+  /** Where the player is, when `between` is given. */
+  readonly viewerRef: Band['viewerRef'];
 }
 
-export function MallDressing({ between }: MallDressingProps): React.JSX.Element {
+export function MallDressing({ between, viewerRef }: MallDressingProps): React.JSX.Element {
   const pieces = useMemo(() => {
     const all = [...MALL_DRESSING, ...shopDressing()];
     if (between === undefined) return all;
@@ -187,7 +245,11 @@ export function MallDressing({ between }: MallDressingProps): React.JSX.Element 
     <>
       {pieces.map((piece, i) => (
         <ModelBoundary key={`${piece.asset}:${piece.part}:${String(i)}`} name={piece.asset}>
-          <PieceInstances piece={piece} />
+          {between !== undefined && piece.shadow ? (
+            <NearAndFar piece={piece} viewerRef={viewerRef} />
+          ) : (
+            <PieceInstances piece={piece} />
+          )}
         </ModelBoundary>
       ))}
     </>

@@ -88,7 +88,7 @@ export function Mall({
       ) : (
         <PlayShell hour={hour} floor={play.floor} viewerRef={viewerRef} />
       )}
-      <MallDressing between={between} />
+      <MallDressing between={between} viewerRef={viewerRef} />
       <MallSurfaces />
       <SockMobile />
       <ConcourseNotes />

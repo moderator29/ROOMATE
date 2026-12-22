@@ -18,6 +18,15 @@ import { MALL_UNITS } from './units.js';
 /** Where the atrium's columns stand along x, a metre back from the void on both sides. */
 export const MALL_COLUMN_XS: readonly number[] = [-22.5, -15, -7.5, 0, 7.5, 15, 22.5];
 
+/**
+ * The heights the mall's furniture is cut to, metres: the raccoon's cut
+ * (`docs/DECISIONS.md`, 22 December). Heights only: widths are left alone.
+ */
+export const MALL_CUT = { seat: 0.3, stool: 0.45, table: 0.56, bar: 0.74 } as const;
+
+/** What the gallery's cafe set was made at, so its models can be brought down to the cut. */
+export const CAFE_SET_MADE = { seat: 0.46, table: 0.74 } as const;
+
 /** One backless bench: its middle on plan, length along x, and the seat's height. */
 export interface MallBench {
   readonly x: number;
@@ -27,7 +36,7 @@ export interface MallBench {
   readonly faces: 1 | -1;
 }
 
-export const MALL_BENCH_SEAT_Y = 0.48;
+export const MALL_BENCH_SEAT_Y = MALL_CUT.seat;
 
 export const MALL_BENCHES: readonly MallBench[] = [-15, 6, 20].flatMap((x) => [
   { x, z: -4.2, length: 2.4, faces: -1 as const },
@@ -49,10 +58,10 @@ export const MALL_FOOD_COURT = {
   /** Table spacing across the hall, metres. */
   pitchX: 2.0,
   pitchZ: 2.65,
-  tableTop: 0.74,
+  tableTop: MALL_CUT.table,
   tableSize: 0.8,
   chairOffset: 0.62,
-  seatY: 0.46,
+  seatY: MALL_CUT.seat,
 } as const;
 
 /** Every food-court table's middle, row by row. */

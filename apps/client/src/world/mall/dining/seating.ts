@@ -218,6 +218,24 @@ const parlourChair: Piece = (p, c) => {
   p.seat(0, 0, CHAIR_Y);
 };
 
+/** The height each is built with its seat at, before it is brought down to the cut (`loweredFitter`). */
+export const SEAT_MADE: Readonly<Record<SeatingKind, number>> = {
+  'diner-booth': CHAIR_Y,
+  'swivel-stool': STOOL_Y + 0.02,
+  'timber-stool': STOOL_Y,
+  'bentwood-chair': CHAIR_Y,
+  'mismatched-chairs': CHAIR_Y,
+  'velvet-banquette': CHAIR_Y,
+  'dining-armchair': CHAIR_Y,
+  'steel-high-stool': STOOL_Y + 0.04,
+  'wire-chair': CHAIR_Y,
+  'bucket-pod': CHAIR_Y,
+  'communal-bench': CHAIR_Y,
+  'cube-stool': CHAIR_Y - 0.02,
+  'crate-stool': CHAIR_Y + 0.04,
+  'parlour-chair': CHAIR_Y,
+};
+
 export const SEATING: Readonly<Record<SeatingKind, Piece>> = {
   'diner-booth': dinerBooth,
   'swivel-stool': swivelStool,

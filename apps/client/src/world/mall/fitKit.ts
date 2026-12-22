@@ -9,7 +9,7 @@
  * `shopFitSpecial.ts` (the specialists and the anchors).
  */
 import { Color } from 'three';
-import type { Brand, UnitContract } from '@roomate/content';
+import { CAFE_SET_MADE, MALL_CUT, type Brand, type UnitContract } from '@roomate/content';
 import type { MallBuilder } from './mallGeometry.ts';
 import type { MallMaterialKey } from './mallMaterials.ts';
 
@@ -69,6 +69,8 @@ export interface FitModel {
   readonly du: number;
   readonly dd: number;
   readonly scale?: number;
+  /** Height alone, as a share of `scale` (`MallPlacement`). */
+  readonly rise?: number;
 }
 
 /** A gallery model placed in the world: what `fitModels` hands the dressing. */
@@ -81,6 +83,7 @@ export interface PlacedModel {
   readonly z: number;
   readonly facing: number;
   readonly scale: number;
+  readonly rise?: number;
 }
 
 /**
@@ -350,6 +353,7 @@ export function fitter(
         z: front.z + (alongX ? 0 : piece.u) - front.nz * piece.d,
         facing: Math.atan2(wx, wz),
         scale: piece.scale ?? 1,
+        ...(piece.rise === undefined ? {} : { rise: piece.rise }),
       });
     },
   };
@@ -472,9 +476,19 @@ export function backBoards(f: Fitter, count: number, brand: Brand, height = 0.75
 
 /** A cafe table with two chairs: the approved gallery set, with a seat mark on each chair. */
 export function cafeTable(f: Fitter, u: number, d: number): void {
-  for (const s of [-1, 1]) f.mark({ kind: 'seat', u: u + s * 0.6, d, du: -s, dd: 0, seatY: 0.47 });
+  for (const s of [-1, 1])
+    f.mark({ kind: 'seat', u: u + s * 0.6, d, du: -s, dd: 0, seatY: MALL_CUT.seat });
   const set = 'ph-outdoor-table-chair-set-01';
-  f.model({ asset: set, part: 'outdoor_table_chair_set_01_table', level: 1, u, d, du: 0, dd: 1 });
+  f.model({
+    asset: set,
+    part: 'outdoor_table_chair_set_01_table',
+    level: 1,
+    u,
+    d,
+    du: 0,
+    dd: 1,
+    rise: MALL_CUT.table / CAFE_SET_MADE.table,
+  });
   for (const s of [-1, 1]) {
     /* The chair's front is its -z: turned so that -z looks at the table. */
     f.model({
@@ -485,6 +499,7 @@ export function cafeTable(f: Fitter, u: number, d: number): void {
       d,
       du: s,
       dd: 0,
+      rise: MALL_CUT.seat / CAFE_SET_MADE.seat,
     });
   }
 }

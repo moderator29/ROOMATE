@@ -214,12 +214,12 @@ Coin is never in neither place: shares go into the jar first, and the jar then p
 
 ## 4. Walls and furniture in shared places (interiors built per place; streets wait)
 
-**Built, 22 December.** Session A answered and the lead ruled: interiors may be enforced now, per place, behind a checked list. `apps/server/src/rooms/enforcedInteriors.ts` is that list. A place on it gets the flat's wall check and the flat's hold rule from `interiorAt(place)` and `buildObstacles`, the same data the client draws. On it today: the grocer and the social venue, each checked by a test that floods its floor through the doorways to every spot a body stands to use a thing (`enforcedInteriors.test.ts`).
+**Built, 22 December.** Session A answered and the lead ruled: interiors may be enforced now, per place, behind a checked list. `apps/server/src/rooms/enforcedInteriors.ts` is that list. A place on it gets the flat's wall check and the flat's hold rule from `interiorAt(place)` and `buildObstacles`, the same data the client draws. On it today, ten places: the grocer, the social venue, the market hall, the club in the old baths, the hospital, hotel room 904, the lettings office, the landlord's house, the food court and the duplex's upper floor. Each passes two checks in `enforcedInteriors.test.ts`: every spot a body stands at is clear of the walls and reachable from every other, and a bot walks that tour through a real room, a body's width from the walls, there and back, without once being pulled back.
 
 - A body that is held (a settled hold) or riding is never wall-tested.
 - An open doorway leaf is never solid.
 - An unknown place id is refused by the server (`isPublicPlace`, the rule the client picks a room by; `placeRoom.test.ts`); the client's fallback to the flat is the client's alone.
-- The airport is not on the list: its security line is a solid the scene adds and `packages` does not have. Asked through the lead for it to move into `packages`.
+- Not on the list: any place with a lift in it (Number 14's landings, the hotel's lobby, ninth floor and roof, Tern House, the plaza), until rides are data (section 5); the airport, whose security line is a solid the scene adds and `packages` does not have; and the two showrooms, which have nothing to stand at yet.
 - Streets wait for `obstaclesAt(placeId)` in `packages/world`. Nobody has started it; outdoors stays speed and outer bounds only.
 
 The proposal as it was sent, kept for the reasoning:

@@ -132,6 +132,8 @@ app.get('/health', (req, res) => {
       // What THIS process holds, which with more than one is not the totals above.
       here: liveCounts(),
       draining: isDraining(),
+      // What this process was started with. Names and on or off only: never a value.
+      switches: SWITCHES,
       // What a process is costing, for the load tool and for whoever is on call.
       tick: tickReport(),
       loopDelayMs: { mean: loopDelay.mean / 1e6, max: loopDelay.max / 1e6 },
@@ -382,29 +384,50 @@ app.get('/rooms/:code', (req, res) => {
  * anything players use, so production says so loudly rather than quietly
  * forgetting what people earned.
  */
-function stores(): { purses: PurseStore; homes: HomeStore } {
+function stores(): {
+  kind: 'postgres' | 'files' | 'memory';
+  purses: PurseStore;
+  homes: HomeStore;
+} {
   // A connection string for the purse's own least-privilege role. Never the service-role key.
   const database = process.env['PURSE_DATABASE_URL'] ?? '';
   if (database !== '') {
     const db = purseDatabase(database);
-    return { purses: new PostgresPurseStore(db), homes: new PostgresHomeStore(db) };
+    return {
+      kind: 'postgres',
+      purses: new PostgresPurseStore(db),
+      homes: new PostgresHomeStore(db),
+    };
   }
   const dir = process.env['PURSE_DIR'] ?? '';
   // Households sit beside the purses, in a folder of their own.
   if (dir !== '') {
-    return { purses: new FilePurseStore(dir), homes: new FileHomeStore(join(dir, 'homes')) };
+    return {
+      kind: 'files',
+      purses: new FilePurseStore(dir),
+      homes: new FileHomeStore(join(dir, 'homes')),
+    };
   }
   if (ORIGINS.production) {
     console.error(
       'Neither PURSE_DATABASE_URL nor PURSE_DIR is set: purses are in memory and will not survive a restart.',
     );
   }
-  return { purses: new MemoryPurseStore(), homes: new MemoryHomeStore() };
+  return { kind: 'memory', purses: new MemoryPurseStore(), homes: new MemoryHomeStore() };
 }
 
 const kept = stores();
 // A flat's household between rooms, kept where the purses are.
 setSharedHomes(new Homes(kept.homes));
+
+/** What this process was started with, for `/health`. Never a value, only whether it is on. */
+const SWITCHES = {
+  purses: kept.kind,
+  claimOpen: process.env['PURSE_CLAIM_OPEN'] === '1',
+  serverChores: process.env['PURSE_SERVER_CHORES'] === '1',
+  serverHousehold: process.env['PURSE_SERVER_HOUSEHOLD'] === '1',
+  shared: SHARED,
+} as const;
 
 const identity = new CoinDesk(supabaseLinkFrom(process.env));
 /*
@@ -412,14 +435,14 @@ const identity = new CoinDesk(supabaseLinkFrom(process.env));
  * save. Off until the client sends the whole save, wardrobe included.
  */
 const purse = new Purse(kept.purses, STARTER_PURSE_RULES, Date.now, {
-  claimOpen: process.env['PURSE_CLAIM_OPEN'] === '1',
+  claimOpen: SWITCHES.claimOpen,
   // `PURSE_SERVER_CHORES=1`: the room pays the chores it watches and the
   // device's own ask is refused. Off: the device asks, as it does today.
-  serverChores: process.env['PURSE_SERVER_CHORES'] === '1',
+  serverChores: SWITCHES.serverChores,
   // `PURSE_SERVER_HOUSEHOLD=1`: the room's jar and cleanliness are the
   // flat's, the room pays the day bonus for a day it saw end clean, and the
   // device's own ask for one is refused. Off: the device asks, as today.
-  serverHousehold: process.env['PURSE_SERVER_HOUSEHOLD'] === '1',
+  serverHousehold: SWITCHES.serverHousehold,
 });
 // The rooms spend the same purse the routes do.
 setSharedPurse(purse);

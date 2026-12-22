@@ -4,6 +4,8 @@ For the lanes that draw what the server decides. Every switch is an environment 
 
 Shapes are in `docs/team/purse-contract.md` (money, owned things, clothes) and `docs/team/backend-contract.md` (holds, chores, household, rent). How to set a variable is `docs/team/RUNBOOK-server.md`.
 
+To see what a running server has on: `GET /health`, field `switches`. With nothing set every switch is off, which `apps/server/src/defaults.test.ts` holds by starting a real server with an empty environment.
+
 ## The switches
 
 | Switch                              | With it on, the server                                                                                                                                                                                                                                                                                                  | And refuses                                         | The client piece that must exist first                                                                                                                                                                                                                                                               |

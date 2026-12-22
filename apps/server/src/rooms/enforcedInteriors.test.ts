@@ -26,6 +26,7 @@ import { HOLD_MESSAGE, PLACE_ROOM, PRESENCE_MESSAGE, claimResultSchema } from '@
 import { buildObstacles, interactSpot, type Obstacles } from '@roomate/sim';
 import { PlaceRoom } from './PlaceRoom.js';
 import { ENFORCED_INTERIORS, isEnforcedInterior } from './enforcedInteriors.js';
+import { crossesAny } from './pose.js';
 import { freePort } from './freePort.js';
 
 const STEP = 0.2;
@@ -95,13 +96,23 @@ describe('the checked list', () => {
   });
 });
 
+/**
+ * The place room with no limit on pace, so a bot can cross a hall in a few
+ * poses. Walls, bounds and holds are the real room's.
+ */
+class WalkedPlace extends PlaceRoom {
+  protected override poseMaxSpeed(): number {
+    return 10_000;
+  }
+}
+
 let server: Server;
 let endpoint = '';
 
 beforeAll(async () => {
   const http = createServer();
   server = new Server({ transport: new WebSocketTransport({ server: http }) });
-  server.define(PLACE_ROOM, PlaceRoom).filterBy(['area']);
+  server.define(PLACE_ROOM, WalkedPlace).filterBy(['area']);
   const port = await freePort();
   endpoint = `http://localhost:${String(port)}`;
   await server.listen(port);
@@ -188,6 +199,132 @@ function eitherSideOfAWall(interior: InteriorDef): {
   }
   throw new Error('no wall with floor on one side');
 }
+
+/** How far from a wall the bot keeps its centre, as a body with a radius does. */
+const CLEAR = 0.25;
+
+function grown(walls: Obstacles, by: number): Obstacles['boxes'] {
+  return walls.boxes.map((box) => ({
+    minX: box.minX - by,
+    maxX: box.maxX + by,
+    minZ: box.minZ - by,
+    maxZ: box.maxZ + by,
+  }));
+}
+
+/**
+ * The cells from one spot to another across open floor, by the shortest
+ * way that keeps a body's width from the walls. A path that grazes a wall
+ * face proves nothing: no client can walk it, and a rounded coordinate
+ * turns touching into crossing.
+ */
+function pathBetween(
+  interior: InteriorDef,
+  walls: Obstacles,
+  from: { x: number; z: number },
+  to: { x: number; z: number },
+): { x: number; z: number }[] {
+  const wide = Math.ceil(interior.width / STEP);
+  const deep = Math.ceil(interior.depth / STEP);
+  const cell = (p: { x: number; z: number }): number =>
+    Math.floor(p.z / STEP) * wide + Math.floor(p.x / STEP);
+  const centre = (key: number): { x: number; z: number } => ({
+    x: ((key % wide) + 0.5) * STEP,
+    z: (Math.floor(key / wide) + 0.5) * STEP,
+  });
+  const goal = cell(to);
+  const near = grown(walls, CLEAR);
+  const tooClose = (x: number, z: number): boolean =>
+    near.some((b) => x > b.minX && x < b.maxX && z > b.minZ && z < b.maxZ);
+  const cameFrom = new Map<number, number>([[cell(from), -1]]);
+  const queue = [cell(from)];
+  for (let head = 0; head < queue.length && !cameFrom.has(goal); head += 1) {
+    const key = queue[head] ?? 0;
+    const cx = key % wide;
+    const cz = Math.floor(key / wide);
+    for (const [nx, nz] of [
+      [cx + 1, cz],
+      [cx - 1, cz],
+      [cx, cz + 1],
+      [cx, cz - 1],
+    ] as const) {
+      if (nx < 0 || nz < 0 || nx >= wide || nz >= deep) continue;
+      const next = nz * wide + nx;
+      const at = centre(next);
+      if (cameFrom.has(next) || inWall(walls, at.x, at.z)) continue;
+      // The thing being walked to may itself be against a wall: the last cell is let in.
+      if (next !== goal && tooClose(at.x, at.z)) continue;
+      cameFrom.set(next, key);
+      queue.push(next);
+    }
+  }
+  if (!cameFrom.has(goal)) throw new Error('no way across the floor with room for a body');
+  const cells: { x: number; z: number }[] = [];
+  for (let key = goal; key !== -1; key = cameFrom.get(key) ?? -1) cells.push(centre(key));
+  cells.reverse();
+  // As few straight legs as the walls allow, judged by the server's own test.
+  const clearOf = grown(walls, CLEAR / 2);
+  const legs: { x: number; z: number }[] = [];
+  let here = from;
+  let index = 0;
+  const stops = [...cells, to];
+  while (index < stops.length) {
+    let far = index;
+    for (let ahead = stops.length - 1; ahead > index; ahead -= 1) {
+      const stop = stops[ahead];
+      if (stop !== undefined && !crossesAny(here, stop, clearOf)) {
+        far = ahead;
+        break;
+      }
+    }
+    const next = stops[far];
+    if (next === undefined) break;
+    legs.push(next);
+    here = next;
+    index = far + 1;
+  }
+  return legs;
+}
+
+describe('a bot walks every enforced interior', () => {
+  it.each(ENFORCED_INTERIORS)(
+    '%s: from thing to thing through every doorway, never pulled back',
+    async (place) => {
+      const interior = interiorAt(place);
+      if (interior === null) throw new Error(`no interior at ${place}`);
+      const walls = wallsOf(interior);
+      const spots = interior.objects
+        .filter((object) => object.interactAt !== undefined)
+        .map((object) => interactSpot(object));
+      const start = spots[0];
+      if (start === undefined) throw new Error('nothing to stand at');
+      const bot = await stepIn(place, start);
+      await until(() => whereIs(bot) !== undefined);
+      let seq = 0;
+      let here = start;
+      // There and back again, so every doorway is crossed both ways.
+      for (const spot of [...spots.slice(1), start]) {
+        for (const leg of pathBetween(interior, walls, here, spot)) {
+          seq += 1;
+          bot.room.send(PRESENCE_MESSAGE.pose, { seq, x: leg.x, z: leg.z, facing: 0, speed: 2 });
+          await settle(60);
+        }
+        await until(() => {
+          const at = whereIs(bot);
+          return at !== undefined && Math.hypot(at.x - spot.x, at.z - spot.z) < 0.02;
+        }).catch(() => {
+          const at = whereIs(bot);
+          throw new Error(
+            `stuck at ${String(at?.x)}, ${String(at?.z)} on the way from ${String(here.x)}, ${String(here.z)} to ${String(spot.x)}, ${String(spot.z)}`,
+          );
+        });
+        here = spot;
+      }
+      await bot.room.leave();
+    },
+    30_000,
+  );
+});
 
 describe('an enforced interior, through a real place room', () => {
   const grocer = interiorAt(GROCER);

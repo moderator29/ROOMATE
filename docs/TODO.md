@@ -50,7 +50,8 @@ Priority B, connected lifestyle systems:
   - [x] The file purse store takes turns per purse across processes (the two-store race that failed under load); the home lease in the two-process CI job
   - [ ] The room's comedy director gated per player like the local game (waits on the HUD lane's constants on `d21-upright`)
   - [ ] Needs on the server; `docs/team/server-switches.md`
-  - [ ] Interiors enforced for the remaining interior places, one at a time; airport last
+  - [x] Eight more interiors enforced (ten in all), each walked by a bot in a real room; lift places and the airport wait
+  - [x] A server with nothing set starts, serves `/health` and has every switch off (`defaults.test.ts`)
   - [ ] Pay a chore for the action once `motion` reports it; airport security line into `packages`; riding (proposal in `backend-contract.md` 5)
 
 Priority C, the world:
@@ -95,6 +96,7 @@ Founder: `docs/refs/chat-prompts/2026-12-22-living-universe-transformation.md`. 
 - [ ] Market Row: modelled street kit in place of box furniture; the avenue's shop identities
 - [ ] The map screen and layout
 - [ ] The airport: check-in, security, gate, seats, people
+
 # DESIGN LANE `t22-design` (from 22 December 2026)
 
 Brief: the shared look, then the first journey. Rule: `docs/design/SYSTEM.md`. Recommendations: `docs/recommendations/t22-design.md`.

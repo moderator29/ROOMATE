@@ -139,6 +139,9 @@
   --rm-e-2: 0 -2px 8px rgb(13 23 48 / 6%), 0 -16px 40px -12px rgb(13 23 48 / 28%);
   --rm-e-3: 0 2px 6px rgb(5 10 23 / 16%), 0 18px 44px -10px rgb(5 10 23 / 42%);
   --rm-scrim: rgb(5 10 23 / 56%);
+  /* Behind the earned moment the room all but goes: the reward is the screen. */
+  --rm-scrim-deep: color-mix(in srgb, var(--rm-ink-950) 95%, transparent);
+  --rm-bad-press: color-mix(in srgb, var(--rm-bad-700) 84%, var(--rm-ink-950));
 
   /*
    * ---------- Motion ----------
@@ -183,6 +186,8 @@
 
   /* What always stands over the live game: ink the room still shows through. */
   --rm-surface-over: color-mix(in srgb, var(--rm-ink-900) 74%, transparent);
+  /* The hairline of light along the edge of a pane that stands over it. */
+  --rm-edge-over: rgb(255 255 255 / 14%);
 }
 
 /* ---------- Roles on daylight: the default ground ---------- */
@@ -190,6 +195,8 @@
 [data-rm='day'] {
   --rm-surface: var(--rm-day-50);
   --rm-surface-raised: var(--rm-day-0);
+  /* What is picked up off a raised row: one step nearer the light. */
+  --rm-surface-lifted: var(--rm-day-0);
   --rm-surface-sunken: var(--rm-day-100);
   --rm-text: var(--rm-ink-900);
   --rm-text-soft: var(--rm-ink-600);
@@ -222,6 +229,7 @@
 [data-rm='ink'] {
   --rm-surface: var(--rm-ink-900);
   --rm-surface-raised: var(--rm-ink-800);
+  --rm-surface-lifted: var(--rm-ink-700);
   --rm-surface-sunken: var(--rm-ink-950);
   --rm-text: var(--rm-day-0);
   --rm-text-soft: var(--rm-mist-200);
@@ -286,6 +294,7 @@
     --rm-dur-slow: 0ms;
     --rm-dur-scene: 0ms;
     --rm-dur-reveal: 0ms;
+    --rm-dur-breathe: 0ms;
     --rm-stagger: 0ms;
   }
 }
@@ -301,6 +310,7 @@ html[data-motion='reduced'] {
   --rm-dur-slow: 0ms;
   --rm-dur-scene: 0ms;
   --rm-dur-reveal: 0ms;
+  --rm-dur-breathe: 0ms;
   --rm-stagger: 0ms;
 }
 

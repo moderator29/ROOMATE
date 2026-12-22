@@ -22,14 +22,17 @@
  * rather than tabs.
  */
 
-import { useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Dices, Shuffle, Undo2 } from '../ui/icons/index.ts';
 import {
   CREATE_ACCESSORIES,
   CREATE_COPY,
   DEFAULT_ACCESSORY_IDS,
   PLAYABLE_CHARACTERS,
+  NAMED_ACT,
   PERSONALITIES,
+  STAGE_HOME,
+  STAGE_VIBES,
   WEAR_SLOTS,
   fitAccessories,
   NO_LOOK,
@@ -38,6 +41,7 @@ import {
   hasArt,
   t,
   toggleAccessory,
+  type StageAct,
   type WearSlot,
 } from '@roomate/content';
 import { createRng, seedFromString, type RngState } from '@roomate/sim';
@@ -51,8 +55,10 @@ import {
   Surface,
   Tabs,
 } from '../kit/index.ts';
+import { cx } from '../ui/cx.ts';
 import { tap } from '../ui/haptics.ts';
-import { useIsRoomy } from '../ui/useMediaQuery.ts';
+import { prefersReducedMotion } from '../ui/useReducedMotion.ts';
+import { useIsRoomy, useIsShort, useMediaQuery } from '../ui/useMediaQuery.ts';
 import { displayNameError, DISPLAY_NAME_MAX, useProfile } from '../state/profile.ts';
 import { useRouter } from '../state/router.ts';
 import { useWelcomeStep } from '../state/welcome.ts';
@@ -77,13 +83,14 @@ const ACCESSORY_SLOTS: readonly WearSlot[] = WEAR_SLOTS.filter((slot) =>
   CREATE_ACCESSORIES.some((look) => look.slot === slot),
 );
 
-function openingDraft(profile: ReturnType<typeof useProfile.getState>, rng: RngState): Draft {
+function openingDraft(profile: ReturnType<typeof useProfile.getState>): Draft {
   const dressed = profile.created;
   return {
     characterId: profile.characterId,
     personality: profile.personality,
     build: profile.build,
-    name: profile.name === '' ? rollName('', rng).name : profile.name,
+    /* No name is chosen for him: nobody moves in under one he has not seen. */
+    name: profile.name,
     accessoryIds: fitAccessories(
       profile.characterId,
       dressed
@@ -95,6 +102,26 @@ function openingDraft(profile: ReturnType<typeof useProfile.getState>, rng: RngS
   };
 }
 
+/**
+ * The top of the raccoon stays this far under the plate's top edge: the key
+ * row (12 px in, 44 px tall) and 12 px of clear air under it.
+ */
+const KEYS_CLEAR = 68;
+/** How long after the last letter he takes his name as settled. */
+const NAMED_AFTER_MS = 650;
+/**
+ * Upright, who he is stands over the foot of the stage: the count, the name
+ * and the line under it, and a hand's width of floor above them. The boards
+ * run on underneath into the ink of the choices.
+ */
+const NAME_CLEAR = 136;
+/** The same with the stage beside the choices: on a phone on its side, and where there is room. */
+const NAME_CLEAR_SHORT = 64;
+const NAME_CLEAR_WIDE = 150;
+/** One column, and two side by side: the same two layouts the stylesheet has. */
+const COLUMN_QUERY = '(max-width: 999px) and (min-height: 561px)';
+const BESIDE_QUERY = '(max-height: 560px) and (min-width: 560px), (min-width: 1000px)';
+
 export function CreateCharacterScreen(): React.JSX.Element {
   const go = useRouter((s) => s.go);
   const back = useRouter((s) => s.back);
@@ -104,19 +131,16 @@ export function CreateCharacterScreen(): React.JSX.Element {
   const completeWelcomeStep = useProfile((s) => s.completeWelcomeStep);
   const welcomeStep = useWelcomeStep();
   const roomy = useIsRoomy();
+  const column = useMediaQuery(COLUMN_QUERY);
+  const beside = useMediaQuery(BESIDE_QUERY);
+  const short = useIsShort();
 
   const rng = useRef<RngState>(createRng(seedFromString(String(Date.now()))));
-  const [history, setHistory] = useState(() =>
-    createHistory(openingDraft(useProfile.getState(), rng.current)),
-  );
+  const [history, setHistory] = useState(() => createHistory(openingDraft(useProfile.getState())));
   const [step, setStep] = useState<Step>('who');
   const [touched, setTouched] = useState(false);
   /* A step is done once the player has been to it; the name also has to pass. */
   const [visited, setVisited] = useState<readonly Step[]>([]);
-  const openStep = (next: Step): void => {
-    setVisited((seen) => (seen.includes(step) ? seen : [...seen, step]));
-    setStep(next);
-  };
 
   const draft = history.current;
   const { characterId, personality, build, name } = draft;
@@ -124,13 +148,78 @@ export function CreateCharacterScreen(): React.JSX.Element {
     setHistory((current) => applyChange(current, kind, { ...current.current, ...next }));
   };
 
+  /* The ones beside him in the tray, nearest first. */
+  const soon = useMemo(() => {
+    const at = PLAYABLE_CHARACTERS.findIndex((one) => one.id === characterId);
+    return [1, 2, 3, -1, 4]
+      .map((step) => PLAYABLE_CHARACTERS[at + step]?.id)
+      .filter((id) => id !== undefined);
+  }, [characterId]);
+
   const chosen = getCharacter(characterId);
   const blurb = PERSONALITIES.find((one) => one.id === personality)?.blurb ?? '';
   const nameError = touched ? displayNameError(name) : null;
   const outfit = outfitFrom(draft);
   const worn = useMemo(() => Object.values(outfit), [outfit]);
 
+  /*
+   * What he does about it: how he is, acted out once as it is picked, and a
+   * nod as his name goes up on the wall.
+   */
+  const [business, setBusiness] = useState({ key: 0, act: NAMED_ACT });
+  const perform = (act: StageAct): void => {
+    setBusiness((last) => ({ key: last.key + 1, act }));
+  };
+  const openStep = (next: Step): void => {
+    setVisited((seen) => (seen.includes(step) ? seen : [...seen, step]));
+    setStep(next);
+    if (next === 'vibe') perform(STAGE_VIBES[draft.personality]);
+  };
+  const named = displayNameError(name) === null ? name.trim() : '';
+  const approves = useRef(named);
+  useEffect(() => {
+    if (named === '' || named === approves.current) return;
+    /* Not at every letter: once the typing stops. */
+    const wait = window.setTimeout(() => {
+      approves.current = named;
+      setBusiness((last) => ({ key: last.key + 1, act: NAMED_ACT }));
+    }, NAMED_AFTER_MS);
+    return () => {
+      window.clearTimeout(wait);
+    };
+  }, [named]);
+
+  /* Moving in: everything is kept the moment the key is pressed; then he gets his boxes and goes. */
+  const [leaving, setLeaving] = useState(false);
+  const away = useRef(false);
+  const moveOn = (): void => {
+    if (away.current) return;
+    away.current = true;
+    if (welcomeStep?.id === 'character') {
+      completeWelcomeStep('character');
+      go('welcome');
+      return;
+    }
+    go('play');
+  };
+  const onward = useRef(moveOn);
+  onward.current = moveOn;
+  const left = useCallback(() => {
+    onward.current();
+  }, []);
+  useEffect(() => {
+    if (!leaving) return;
+    const wait = window.setTimeout(left, STAGE_HOME.leave.longest * 1000);
+    return () => {
+      window.clearTimeout(wait);
+    };
+  }, [leaving, left]);
+
   const finish = (): void => {
+    if (leaving) {
+      left();
+      return;
+    }
     if (displayNameError(name) !== null) {
       /* Never a dead key: it takes him to the one thing left to fix. */
       setTouched(true);
@@ -144,12 +233,8 @@ export function CreateCharacterScreen(): React.JSX.Element {
       else wear(itemId);
     }
     tap([12, 40, 12]);
-    if (welcomeStep?.id === 'character') {
-      completeWelcomeStep('character');
-      go('welcome');
-      return;
-    }
-    go('play');
+    if (prefersReducedMotion()) left();
+    else setLeaving(true);
   };
 
   const surprise = (): void => {
@@ -179,11 +264,15 @@ export function CreateCharacterScreen(): React.JSX.Element {
       role="group"
       aria-label={CREATE_COPY.rowRaccoon}
       data-testid="cast-strip"
+      /* A mouse wheel only turns one way: let it slide the line. */
+      onWheel={(event) => {
+        if (event.deltaX === 0) event.currentTarget.scrollLeft += event.deltaY;
+      }}
     >
       {PLAYABLE_CHARACTERS.map((character) => (
         <Choice
           key={character.id}
-          label={character.name.replace(/^The /, '')}
+          label={CREATE_COPY.tileNames[character.id] ?? character.name.replace(/^The /, '')}
           picture={<Portrait characterId={character.id} size="fill" label={character.name} />}
           selected={character.id === characterId}
           onClick={() => {
@@ -268,6 +357,7 @@ export function CreateCharacterScreen(): React.JSX.Element {
             selected={one.id === personality}
             onClick={() => {
               change({ personality: one.id }, 'personality');
+              perform(STAGE_VIBES[one.id]);
             }}
             testId={`personality-${one.id}`}
           />
@@ -280,7 +370,11 @@ export function CreateCharacterScreen(): React.JSX.Element {
   const rows: Readonly<Record<Step, React.JSX.Element>> = { who, name: naming, look, vibe };
 
   return (
-    <Surface ground="day" className={styles.screen} testId="create-screen">
+    <Surface
+      ground="ink"
+      className={cx(styles.screen, leaving && styles.leaving)}
+      testId="create-screen"
+    >
       <section className={styles.stage} aria-label={chosen.name}>
         <div className={styles.plate}>
           <RaccoonStage
@@ -288,38 +382,73 @@ export function CreateCharacterScreen(): React.JSX.Element {
             name={name.trim() === '' ? chosen.name : name}
             worn={worn}
             build={build}
+            headroom={KEYS_CLEAR}
+            footroom={
+              column
+                ? NAME_CLEAR
+                : beside
+                  ? short
+                    ? NAME_CLEAR_SHORT
+                    : NAME_CLEAR_WIDE
+                  : undefined
+            }
+            ground="ink"
+            place="home"
+            soon={soon}
+            sign={named}
+            business={business}
+            leaving={leaving}
+            onLeft={left}
+            className={styles.hero}
             testId="hero-preview"
           />
+          {/* The keys keep to the corners: the middle of the top is his head's. */}
           <header className={styles.top}>
-            <IconButton
-              icon={ArrowLeft}
-              label={t('nav.back')}
-              variant="secondary"
-              feedback="cancel"
-              onClick={() => {
-                back('home');
-              }}
-              testId="create-back"
-            />
             <div className={styles.topEnd}>
+              <IconButton
+                icon={ArrowLeft}
+                label={t('nav.back')}
+                variant="glass"
+                feedback="cancel"
+                onClick={() => {
+                  back('home');
+                }}
+                testId="create-back"
+              />
               <IconButton
                 icon={Undo2}
                 label={t('create.action.undo')}
-                variant="secondary"
+                variant="glass"
                 disabled={!canUndo(history)}
                 onClick={() => {
                   setHistory((current) => undo(current));
                 }}
                 testId="create-undo"
               />
-              <Button icon={Shuffle} onClick={surprise} testId="create-randomise">
+            </div>
+            {roomy ? (
+              <Button variant="glass" icon={Shuffle} onClick={surprise} testId="create-randomise">
                 {CREATE_COPY.surprise}
               </Button>
-            </div>
+            ) : (
+              <IconButton
+                icon={Shuffle}
+                label={CREATE_COPY.surprise}
+                variant="glass"
+                onClick={surprise}
+                testId="create-randomise"
+              />
+            )}
           </header>
         </div>
-        {/* Who he is, under his feet and never over them. Keyed, so a new raccoon's name arrives. */}
+        {/* Who he is, on the boards in front of his feet and never over them. Keyed, so a new raccoon's name arrives. */}
         <div className={styles.caption} key={characterId} aria-live="polite">
+          <p className={styles.count}>
+            {t('create.count', {
+              at: PLAYABLE_CHARACTERS.findIndex((one) => one.id === characterId) + 1,
+              of: PLAYABLE_CHARACTERS.length,
+            })}
+          </p>
           <h1 className={styles.who}>{chosen.name}</h1>
           <p className={styles.tagline}>{chosen.tagline}</p>
         </div>

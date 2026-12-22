@@ -1,6 +1,6 @@
 /*
- * The cut-outs are 768 by 1114, the raccoon standing, head in the top two
- * fifths. `head` shows that part in a square; `body` shows all of him.
+ * The cut-outs are in the shape 768 by 1114, the raccoon standing as the
+ * stage frames him, his head a third of the way down. `head` shows that part in a square; `body` shows all of him.
  */
 
 .portrait {
@@ -24,9 +24,9 @@
 
 .head .picture {
   position: absolute;
-  top: -6%;
-  left: -30%;
-  width: 160%;
+  top: -37%;
+  left: -39%;
+  width: 179%;
   height: auto;
 }
 

@@ -4443,6 +4443,13 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **What places a staged body runs after his clip**, called by the body itself. The rig joined the frame loop before the model did, so a clip could overwrite planted feet.
 - **Taken from `d21-bodies`, not merged:** the open sofa's model and data, `REST.seat` and `REST.cutFor`, `seatMeasure.ts` and its test, the seat part of `rest.ts` and `restFit.ts`, and the sofa points in `kindPoints.ts`. The glass house's two sofas now have their stand point on the floor in front of them.
 
+## 22 December 2026: creation's hall is lit by one lamp (lane `design`)
+
+- **The hall is a real set with one real shadow.** A lamp on the landing lights it through the doorway; the wall, the boxes and the raccoon stand in that light, so the bright shape on the boards is the door's and the long dark one is his. Why: light that was painted on never reached him, and the picture had no direction. One 1024 shadow map, and only a stage with a built place has it.
+- **The set has its own lighting function** (`moveInMaterial.ts`), apart from the scene's lights. Why: those are measured against the approved sheets, and the set must neither change them nor be washed out by them.
+- **A raccoon's edge light comes from beside him, never from straight behind.** Lit from behind, the turned-under tips of his fur show as a dotted line round every tuft.
+- **Keys over a stage are glass** (`variant="glass"`), a chosen tile is lifted ink in a gold ring, and a tab's bar is gold.
+
 ### 22 December 2026, later rulings (coordinator)
 
 - **The level.** Every view is scored on the eight lines of `docs/design/THE-LEVEL.md`; the lowest line is the score; under 8 is not rolled out. The founder's target is 9.

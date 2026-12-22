@@ -147,6 +147,7 @@ export const SHELL_COPY = {
   'create.build.reset.height': 'Reset height',
   'create.build.reset.girth': 'Reset build',
   'create.action.undo': 'Undo last change',
+  'create.count': '{at} of {of}',
   'create.name.heading': 'Name your raccoon',
   'create.name.label': 'Name',
   'create.name.placeholder': 'Scrapper',

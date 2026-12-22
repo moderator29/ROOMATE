@@ -9,7 +9,6 @@ import {
   accessoriesFor,
   clampBuild,
   getCharacter,
-  lookIn,
 } from '@roomate/content';
 import { createRng } from '@roomate/sim';
 import {
@@ -95,9 +94,12 @@ describe('randomise', () => {
       expect(PERSONALITIES.some((p) => p.id === draft.personality)).toBe(true);
       expect(clampBuild(draft.build)).toEqual(draft.build);
       expect(BUILD_PRESETS.some((b) => b.build.height === draft.build.height)).toBe(true);
-      for (const id of draft.accessoryIds) expect(lookIn(CREATE_ACCESSORIES, id).id).toBe(id);
+      const worn = draft.accessoryIds.map((id) =>
+        CREATE_ACCESSORIES.find((look) => look.id === id),
+      );
+      expect(worn).not.toContain(undefined);
       // One thing per slot: no raccoon wears two pairs of glasses.
-      const slots = draft.accessoryIds.map((id) => lookIn(CREATE_ACCESSORIES, id).slot);
+      const slots = worn.map((look) => look?.slot);
       expect(new Set(slots).size).toBe(slots.length);
     }
   });

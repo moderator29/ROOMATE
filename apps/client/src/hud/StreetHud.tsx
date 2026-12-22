@@ -15,6 +15,7 @@ import { CoinPill } from './CoinPill.tsx';
 import { HideHudKey } from './HideHudKey.tsx';
 import { HudSlot } from './HudSlot.tsx';
 import { useHudHidden } from './hudHidden.ts';
+import { useHudSlot } from './hudSlots.ts';
 import { StatusChip } from './StatusChip.tsx';
 import { Phone } from './phone/Phone.tsx';
 import { PhoneKey } from './phone/PhoneKey.tsx';
@@ -22,6 +23,7 @@ import { useSlotBelow } from './useSlotBelow.ts';
 import { cx } from '../ui/cx.ts';
 import { useInterfaceHour } from '../ui/useInterfaceHour.ts';
 import { useGameStore } from '../game/store.ts';
+import { useDriving } from '../state/driving.ts';
 import styles from './hud.module.css';
 import { StoryPill } from '../story/missions/index.ts';
 
@@ -30,6 +32,8 @@ export function StreetHud(): React.JSX.Element {
   useInterfaceHour(phase);
   const left = useRef<HTMLDivElement>(null);
   const hidden = useHudHidden((s) => s.hidden);
+  const atWheel = useDriving((s) => s.riding !== null);
+  const driveMap = useHudSlot('drive-map');
   useSlotBelow(left, hidden);
 
   return (
@@ -43,7 +47,7 @@ export function StreetHud(): React.JSX.Element {
         </div>
       )}
 
-      {hidden ? null : <HudSlot id="map" />}
+      {hidden ? null : <HudSlot id={atWheel && driveMap !== null ? 'drive-map' : 'map'} />}
 
       <div className={styles.topRight} data-testid="hud-corner">
         {hidden ? null : (

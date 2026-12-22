@@ -1755,6 +1755,12 @@ export function objectLabel(kind: ObjectKind): string | undefined {
   return OBJECT_LABEL[kind];
 }
 
+/** The same name at the head of a list: `the cooker` as `The cooker`. */
+export function objectHeading(kind: ObjectKind): string | undefined {
+  const name = OBJECT_LABEL[kind];
+  return name === undefined ? undefined : name.charAt(0).toUpperCase() + name.slice(1);
+}
+
 /** How close the raccoon has to be, in metres, for a verb to be offered. */
 export const INTERACT = {
   reachMetres: 1.3,
@@ -1894,7 +1900,6 @@ export const ACTION_COPY = {
   turningTo: 'Getting into position',
   /** Under the Stop button, and the sheet's own subtitle. */
   stopAnyTime: 'Stop any time',
-  optionalSheet: 'Optional. Pick one, or walk away.',
   /** When an automatic walk cannot get there. */
   cannotReach: 'Cannot get to it from here.',
   /** When the player takes the stick back mid-walk. */
@@ -1910,7 +1915,6 @@ export const ACTION_COPY = {
   /** The sheet's own title once it holds more than one thing. */
   aroundYou: 'Around you',
   /** Heads the half of the list he would have to walk to. */
-  aFewStepsAway: 'A few steps away',
 } as const;
 
 /**

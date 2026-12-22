@@ -22,11 +22,12 @@
  */
 
 import { Fragment, useEffect, useRef, useState } from 'react';
-import type { IconComponent } from '../ui/icons/index.ts';
+import { Footprints, type IconComponent } from '../ui/icons/index.ts';
 import {
   ACTION_COPY,
   VERB_LABEL,
   getCharacter,
+  objectHeading,
   objectLabel,
   objectSubtitle,
   type CharacterId,
@@ -34,12 +35,13 @@ import {
   t,
 } from '@roomate/content';
 import { Sheet, haptic, tap, usePresence } from '../ui/index.ts';
-import { cx } from '../ui/cx.ts';
 import { Portrait } from '../kit/index.ts';
 import { DoingCard } from './DoingCard.tsx';
+import { useInShot } from './useInShot.ts';
 import { markFor } from './verbIcon.ts';
 import { useGameStore } from '../game/store.ts';
 import type { GameApi } from '../game/types.ts';
+import row from '../ui/panelRow.module.css';
 import styles from './hud.module.css';
 
 export interface ActionPromptProps {
@@ -170,6 +172,13 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
   const action = useGameStore((s) => s.action);
   const approach = useGameStore((s) => s.approach);
   const [sheetOpen, setSheetOpen] = useState(false);
+  /*
+   * The hello, which only ever offers a roommate the player has not met:
+   * `greetablesInRange` drops anybody already greeted. The chips beside the
+   * pair carry the hello after that, with the rest of the approaches.
+   */
+  const stranger = greetable[0];
+  const strangerInShot = useInShot(stranger);
   /* Nothing left to choose, or already doing it: the list is done with, and
      must not be found open the next time there is something to do. */
   const spent = action !== null || approach !== null || nearby.length + within.length === 0;
@@ -214,23 +223,16 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
   }
 
   /*
-   * The hello pill, which only ever offers a roommate the player has not
-   * met: `greetablesInRange` drops anybody already greeted. The chips
-   * beside the pair carry the hello after that, with the rest of the
-   * approaches, so the two overlap for one roommate at most and only until
-   * the opening quest's hello has been said.
-   */
-  const stranger = greetable[0];
-  /*
    * One offer at a time. A stranger standing in front of you outranks the
    * post on the mat: two gold pills side by side was two primaries on a
-   * 390 pixel screen. What the hello stands in front of is still behind it:
+   * 390 pixel screen. One out of shot does not outrank what he is standing
+   * at: at the cooker the key says Cook. What the hello stands in front of is still behind it:
    * the key says there is more, and held it opens the list, so nobody at
    * the cooker loses the cooker to a passer-by. Nor does one take away a
    * list he is choosing from.
    */
   const hello = (more: boolean): Offer | null =>
-    stranger === undefined || sheetOpen
+    stranger === undefined || sheetOpen || (!strangerInShot && nearby.length > 0)
       ? null
       : {
           mark: stranger,
@@ -293,8 +295,8 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
         index,
     );
   const total = groups.reduce((sum, group) => sum + group.item.interactions.length, 0);
-  /** Where the walk-over half of the list starts, so it can be headed. */
-  const firstFar = groups.findIndex((group) => group.far);
+  /** Some of it is a walk away, which the footprints mark and one line explains. */
+  const someFar = groups.some((group) => group.far);
 
   const run = (objectId: string, verb: InteractionVerb): void => {
     tap();
@@ -326,54 +328,60 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
 
       <Sheet
         open={sheetOpen}
-        title={groups.length > 1 ? ACTION_COPY.aroundYou : (name ?? VERB_LABEL[first.verb])}
+        title={
+          groups.length > 1
+            ? ACTION_COPY.aroundYou
+            : (objectHeading(target.kind) ?? VERB_LABEL[first.verb])
+        }
         onClose={() => {
           setSheetOpen(false);
         }}
         testId="verb-sheet"
         half
       >
-        {/* With more than one object the group headings already say what
-            you are choosing between, so the intro line is just clutter. */}
-        <p className={styles.sheetLine}>
-          {firstFar >= 0 ? ACTION_COPY.goToHint : ACTION_COPY.optionalSheet}
-        </p>
-        {groups.map((group, groupIndex) => (
-          <Fragment key={group.item.objectId}>
-            {groupIndex === firstFar && firstFar > 0 ? (
-              <h3 className={styles.sheetGroup}>{ACTION_COPY.aFewStepsAway}</h3>
-            ) : null}
-            {groups.length > 1 && group.name !== undefined ? (
-              <h3 className={styles.sheetGroup}>{group.name}</h3>
-            ) : null}
-            {group.item.interactions.map((def, index) => (
-              <button
-                key={`${group.item.objectId}-${def.id}`}
-                type="button"
-                className={cx(styles.choice, styles.verb)}
-                data-testid={group.far ? 'choice-far' : 'choice-near'}
-                /* The stagger reads as one list, not one list per object, so
-                   it keeps counting across the groups rather than restarting.
-                   Capped so a kitchen full of things does not make the last
-                   row arrive half a second late. */
-                style={{ animationDelay: `${Math.min(groupIndex * 60 + index * 30, 400)}ms` }}
-                onClick={() => {
-                  setSheetOpen(false);
-                  run(group.item.objectId, def.verb);
-                }}
-              >
-                <span>
-                  <strong>{def.tag}</strong>
-                  <br />
-                  {/* Flavour, and it has to read as flavour: an ordinary
-                      line here sat at the same weight as the name above it
-                      and told the player what to do. */}
-                  <span className={styles.choiceFlavour}>{def.label}</span>
-                </span>
-              </button>
-            ))}
-          </Fragment>
-        ))}
+        <div className={styles.verbs}>
+          {someFar ? <p className={styles.sheetLine}>{ACTION_COPY.goToHint}</p> : null}
+          {groups.map((group, groupIndex) => (
+            <Fragment key={group.item.objectId}>
+              {groups.length > 1 && group.name !== undefined ? (
+                <h3 className={styles.sheetGroup}>{objectHeading(group.item.kind)}</h3>
+              ) : null}
+              {group.item.interactions.map((def, index) => {
+                const Mark = markFor(def.id, def.verb);
+                return (
+                  <button
+                    key={`${group.item.objectId}-${def.id}`}
+                    type="button"
+                    className={styles.verb}
+                    data-testid={group.far ? 'choice-far' : 'choice-near'}
+                    /* The stagger reads as one list, not one list per object,
+                       so it keeps counting across the groups. Capped so a
+                       kitchen full of things is not half a second late. */
+                    style={{ animationDelay: `${Math.min(groupIndex * 60 + index * 30, 400)}ms` }}
+                    onClick={() => {
+                      setSheetOpen(false);
+                      run(group.item.objectId, def.verb);
+                    }}
+                  >
+                    <span className={row.mark} aria-hidden>
+                      <Mark size={20} />
+                    </span>
+                    <span className={row.text}>
+                      <span className={row.name}>{def.tag}</span>
+                      {/* Flavour, and it has to read as flavour, not as an order. */}
+                      <span className={row.line}>{def.label}</span>
+                    </span>
+                    {group.far ? (
+                      <span className={row.end} aria-hidden>
+                        <Footprints size={18} />
+                      </span>
+                    ) : null}
+                  </button>
+                );
+              })}
+            </Fragment>
+          ))}
+        </div>
       </Sheet>
     </>
   );

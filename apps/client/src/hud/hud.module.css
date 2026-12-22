@@ -708,10 +708,6 @@
   color: var(--id-text-soft);
 }
 
-.verb strong {
-  font-size: var(--t-body);
-}
-
 .ring {
   /* Named, because the action card lays its ring, its words and its way out
      out by area; everywhere else the name is simply unused. */
@@ -770,10 +766,6 @@
   color: var(--rm-text-soft);
 }
 
-.sheetGroup::first-letter {
-  text-transform: uppercase;
-}
-
 .sheetGroup:first-child {
   margin-top: 0;
 }
@@ -791,12 +783,15 @@
   animation: rise var(--dur-base) var(--ease) backwards;
 }
 
-/* One thing to do: its name and its joke, and nothing to count. */
-.choice.verb {
-  grid-template-columns: minmax(0, 1fr);
-  min-height: 56px;
-  border: 0;
-  background: var(--rm-surface-raised);
+.verbs {
+  composes: list from '../ui/panelRow.module.css';
+}
+
+/* One thing to do: its mark, its name and its joke. */
+.verb {
+  composes: own from '../ui/family.module.css';
+  composes: row from '../ui/panelRow.module.css';
+  animation: rise var(--motion-enter) var(--ease-enter) backwards;
 }
 
 .choiceNumber {
@@ -917,6 +912,7 @@
   .needRow,
   .cards,
   .choice,
+  .verb,
   .bubbleSlot,
   .actionButton,
   .offer,
@@ -1587,7 +1583,7 @@
 .edgeLine {
   position: absolute;
   top: calc(40% - 28px);
-  left: 0;
+  left: var(--safe-left);
   z-index: 4;
   max-width: min(280px, 62%);
   margin: 0;
@@ -1604,7 +1600,7 @@
 }
 
 .edgeLine[data-side='right'] {
-  right: 0;
+  right: var(--safe-right);
   left: auto;
   border-right: 3px solid color-mix(in srgb, var(--accent) 60%, var(--hud-ink));
   border-left: 0;
@@ -2068,6 +2064,41 @@
 @media (min-width: 700px) and (min-height: 700px) {
   .mapSlot {
     --hud-map: 128px;
+  }
+}
+
+/* The driving map: the same window, larger, with the next turn along its foot. */
+.driveSlot {
+  composes: mapSlot;
+  width: var(--hud-drive);
+  height: calc(var(--hud-drive) + 48px);
+}
+
+/* Sideways it stands over the pedals, on the edge away from the stick. */
+@media (orientation: landscape) and (max-height: 699px) {
+  .driveSlot {
+    --hud-drive: 128px;
+
+    right: calc(var(--safe-right) + var(--s-3));
+    left: auto;
+  }
+
+  :global(html[data-stick='right']) .driveSlot {
+    right: auto;
+    left: calc(var(--safe-left) + var(--s-3));
+  }
+}
+
+/* The small phone: still clear of `Stop first`, which stands over Get out. */
+@media (orientation: landscape) and (max-height: 379px) {
+  .driveSlot {
+    --hud-drive: 100px;
+  }
+}
+
+@media (min-width: 700px) and (min-height: 700px) {
+  .driveSlot {
+    --hud-drive: 168px;
   }
 }
 

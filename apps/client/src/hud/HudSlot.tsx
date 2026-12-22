@@ -6,11 +6,17 @@
 import { useHudSlot, type HudSlotId } from './hudSlots.ts';
 import styles from './hud.module.css';
 
+const WINDOW: Readonly<Record<HudSlotId, string | undefined>> = {
+  nosy: styles.slot,
+  map: styles.mapSlot,
+  'drive-map': styles.driveSlot,
+};
+
 export function HudSlot({ id }: { readonly id: HudSlotId }): React.JSX.Element | null {
   const Filled = useHudSlot(id);
   if (Filled === null) return null;
   return (
-    <div className={id === 'map' ? styles.mapSlot : styles.slot} data-testid={`hud-slot-${id}`}>
+    <div className={WINDOW[id]} data-testid={`hud-slot-${id}`}>
       <Filled />
     </div>
   );

@@ -1,0 +1,10 @@
+/* Hangs by its foot, so a bubble's tail points down at its speaker. */
+.box {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: max-content;
+  max-width: 220px;
+  transform: translate(-50%, 0);
+  pointer-events: none;
+}

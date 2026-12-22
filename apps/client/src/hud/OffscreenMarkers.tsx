@@ -25,6 +25,7 @@
 
 import { useEffect, useRef } from 'react';
 import { CHARACTERS, MEET_QUEST_ID, OFFSCREEN_MARKS, t, type CharacterId } from '@roomate/content';
+import { safeSides } from '../overlay/safeArea.ts';
 import { readPlacement } from '../overlay/placements.ts';
 import { useGameStore } from '../game/store.ts';
 import { vars } from '../ui/index.ts';
@@ -68,7 +69,8 @@ export function OffscreenMarkers(): React.JSX.Element | null {
 
       const { element, x, y } = next;
       const side = x < width / 2 ? 'left' : 'right';
-      const left = side === 'left' ? 0 : width;
+      const safe = safeSides();
+      const left = side === 'left' ? safe.left : width - safe.right;
       /* One place on each edge, whoever it is and wherever he goes: only the
          arrow turns. */
       const top = height * OFFSCREEN_MARKS.at;

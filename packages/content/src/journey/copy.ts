@@ -11,13 +11,11 @@
 export const JOURNEY_COPY = {
   'journey.title': 'Your Journey',
   'journey.open': 'Open your journey',
-  'journey.close': 'Close your journey',
   'journey.day': 'Day {day} / {total}',
   'journey.day.aria': 'Day {day} of {total}',
   'journey.lease': 'Lease',
   'journey.needs': 'How you are doing',
   'journey.aspiration': 'Aspiration',
-  'journey.aspiration.steps': '{done} of {total} done',
   'journey.aspiration.next': 'Next: {step}',
   'journey.aspiration.complete': 'Done. Pick the next one.',
   'journey.achievements': 'Achievements',

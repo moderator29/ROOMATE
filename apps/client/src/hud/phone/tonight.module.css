@@ -6,10 +6,10 @@
 .card {
   display: grid;
   gap: var(--s-1);
-  margin-bottom: var(--s-2);
-  padding: var(--s-2) var(--s-3);
-  border-radius: var(--radius-m);
+  padding: var(--s-3);
+  border-radius: var(--rm-r-m);
   background: var(--phone-raised);
+  box-shadow: var(--hud-rim);
 }
 
 .head {

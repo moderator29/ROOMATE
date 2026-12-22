@@ -1,24 +1,10 @@
-/**
- * Your Journey, as a sheet over the flat: from the bottom edge held upright,
- * and from the right on a wider window, where it leaves the raccoon in sight.
- *
- * It is drawn into the body rather than where it is written, for the reason
- * `ui/Sheet.tsx` gives: the HUD's action bar is in its own stacking context
- * and would otherwise sit on top of the card's own close button.
- */
+/** Your Journey, on the same sheet as every other panel over the flat. */
 
-import { createPortal } from 'react-dom';
-import { X } from '../../ui/icons/index.ts';
 import { j } from '@roomate/content';
-import { SheetHandle, cx, feedback, usePresence } from '../../ui/index.ts';
-import { useDismissable } from '../../ui/useDismissable.ts';
+import { Sheet } from '../../ui/index.ts';
 import { useProfile } from '../../state/profile.ts';
 import { JourneyCard } from './JourneyCard.tsx';
 import { useJourney } from './useJourney.ts';
-import styles from './journey.module.css';
-
-/** Must match the slide in `journey.module.css`. */
-const EXIT_MS = 220;
 
 export interface JourneySheetProps {
   readonly open: boolean;
@@ -26,57 +12,20 @@ export interface JourneySheetProps {
 }
 
 export function JourneySheet({ open, onClose }: JourneySheetProps): React.JSX.Element | null {
-  const panel = useDismissable(open, onClose);
-  const { mounted, state } = usePresence(open, EXIT_MS);
   const characterId = useProfile((s) => s.characterId);
   const name = useProfile((s) => s.name);
   const view = useJourney();
+  if (!view) return null;
 
-  if (!mounted || !view) return null;
-  const leaving = state === 'leaving';
-
-  return createPortal(
-    <>
-      <div
-        className={cx(styles.scrim, leaving && styles.scrimOut)}
-        onClick={onClose}
-        aria-hidden="true"
+  return (
+    <Sheet open={open} title={j('journey.title')} onClose={onClose} testId="journey-sheet">
+      <JourneyCard
+        summary={view.summary}
+        characterId={characterId}
+        name={name}
+        rent={view.rent}
+        testId="journey-card"
       />
-      <div
-        className={cx(styles.sheet, leaving && styles.sheetOut)}
-        role="dialog"
-        aria-modal="true"
-        aria-label={j('journey.title')}
-        inert={leaving}
-        tabIndex={-1}
-        ref={panel}
-        data-testid="journey-sheet"
-      >
-        <SheetHandle onClose={onClose} />
-        <header className={styles.head}>
-          <h2 className={styles.badge}>{j('journey.title')}</h2>
-          <button
-            type="button"
-            className={styles.close}
-            onClick={() => {
-              feedback('none');
-              onClose();
-            }}
-            aria-label={j('journey.close')}
-            data-testid="journey-close"
-          >
-            <X size={20} strokeWidth={2.6} aria-hidden />
-          </button>
-        </header>
-        <JourneyCard
-          summary={view.summary}
-          characterId={characterId}
-          name={name}
-          rent={view.rent}
-          testId="journey-card"
-        />
-      </div>
-    </>,
-    document.body,
+    </Sheet>
   );
 }

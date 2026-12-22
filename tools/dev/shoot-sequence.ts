@@ -8,6 +8,8 @@
  * Each `<frame>` is `label|seconds|script`: the script (optional) runs in the
  * page, the clock is stepped by `seconds`, and a still is taken. A label that
  * starts with `-` runs and steps but takes no still. The dev server must be up.
+ * With `SHOOT_LIVE` set the page keeps its own clock (the game, the room preview)
+ * and `seconds` is waited instead of stepped.
  */
 
 import { existsSync, mkdirSync } from 'node:fs';
@@ -42,14 +44,22 @@ page.on('console', (m) => {
 });
 page.on('pageerror', (e) => errors.push(e.message));
 await page.goto(url);
-await page.waitForFunction('typeof window.roomateStep === "function"', undefined, {
-  timeout: 120_000,
-});
-/* Models stream in: step until the body is on the page, then let it settle. */
-await page.waitForTimeout(Number(process.env['SHOOT_SETTLE_MS'] ?? '6000'));
-await page.evaluate('window.roomateStep(0.5)');
-await page.waitForTimeout(1500);
-await page.evaluate('window.roomateStep(0.5)');
+/* A page with a clock of its own (`SHOOT_LIVE`) is waited on; a stepped one is stepped. */
+const live = process.env['SHOOT_LIVE'] !== undefined;
+const settle = Number(process.env['SHOOT_SETTLE_MS'] ?? '6000');
+if (live) {
+  await page.waitForSelector('canvas', { timeout: 120_000 });
+  await page.waitForTimeout(settle);
+} else {
+  await page.waitForFunction('typeof window.roomateStep === "function"', undefined, {
+    timeout: 120_000,
+  });
+  /* Models stream in: step until the body is on the page, then let it settle. */
+  await page.waitForTimeout(settle);
+  await page.evaluate('window.roomateStep(0.5)');
+  await page.waitForTimeout(1500);
+  await page.evaluate('window.roomateStep(0.5)');
+}
 
 const stills: { readonly label: string; readonly data: string }[] = [];
 for (const frame of frames) {
@@ -58,7 +68,10 @@ for (const frame of frames) {
     const read: unknown = await page.evaluate(script);
     if (read !== undefined && read !== null) console.log(label, JSON.stringify(read));
   }
-  if (Number(seconds) > 0) await page.evaluate(`window.roomateStep(${Number(seconds)})`);
+  if (Number(seconds) > 0) {
+    if (live) await page.waitForTimeout(Number(seconds) * 1000);
+    else await page.evaluate(`window.roomateStep(${Number(seconds)})`);
+  }
   if (label.startsWith('-')) continue;
   const shot = await page.screenshot({ type: 'jpeg', quality: 88 });
   stills.push({ label, data: shot.toString('base64') });

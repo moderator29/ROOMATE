@@ -39,6 +39,10 @@ import {
   FACE_DRAW,
   FACE_RIGS,
   clipChain,
+  BED_BEATS,
+  BED_IN_SECONDS,
+  bedClips,
+  seatBody,
   MOVEMENT,
   NEAR_FADE,
   REST,
@@ -66,7 +70,7 @@ import { holdFor, holdTime } from './studio/restClip.ts';
 import { applyGesture, gestureEnvelope, resolveGestures } from './studio/gesturePose.ts';
 import { gaitForSpeed, poseBeforeMeasured, type Pose } from './gait.ts';
 import type { RestFrame } from '@roomate/sim';
-import type { CharacterClip, StageClip, GestureKind, Outfit } from '@roomate/content';
+import type { BedClip, CharacterClip, StageClip, GestureKind, Outfit } from '@roomate/content';
 import {
   AUTHORED_CLIP_DEFS,
   CLIP_PACE,
@@ -113,7 +117,16 @@ import {
   startDrape,
   type DrapeGrid,
 } from './duvet.ts';
-import { fitRestFrame, lieStage, seatOrigin, type SeatedAt, type SitDrawing } from './restFit.ts';
+import { fitRestFrame, seatOrigin, type SeatedAt, type SitDrawing } from './restFit.ts';
+import {
+  bedBody,
+  bedMoment,
+  bedPlan,
+  bedShift,
+  createBedMoment,
+  type BedPlan,
+  type Point,
+} from './bedStage.ts';
 
 /** Scratch for the near-camera fade, so no frame allocates a vector. */
 const nearPoint = new Vector3();
@@ -128,12 +141,17 @@ const MAX_PLAUSIBLE_OFFSET = 2;
 const GIVE_UP_AFTER_FRAMES = 90;
 
 /**
- * Getting into bed, as the outer rig stages it (`lieStage`) for the inner
+ * Getting into bed, as the outer rig stages it (`bedStage.ts`) for the inner
  * one to draw: which clip is under the body, null when not lying down.
  */
 interface LieDrawing {
+  /** 0 upright, 1 lying. */
   tip: number;
-  pose: 'sit' | 'idle' | null;
+  pose: BedClip | null;
+  /** Seconds into `pose` to hold it at, or null to let it play. */
+  time: number | null;
+  /** How far his tail is folded up his back, out of the mattress's way. */
+  tuck: number;
 }
 
 import { LOOK_HEIGHT_M, type Motion, type MotionRef } from './motion.ts';
@@ -445,7 +463,8 @@ function GlbRig({
       const looking = lookFor(motion.current);
       faceDriver.current.update(
         delta,
-        motion.current.expression ?? clipFace(playingClip, clipSeconds.current),
+        motion.current.expression ??
+          clipFace(playingClip, lie?.current.time ?? clipSeconds.current),
         face.current,
         eyeRoll
           ? { x: Math.sin(clipSeconds.current * 2.6) * 0.5, y: 1 }
@@ -528,7 +547,7 @@ function GlbRig({
         );
         fur.current.roomateFurTuck.value = Math.max(
           sit?.current.weight ?? 0,
-          lie?.current.tip ?? 0,
+          lie?.current.tuck ?? 0,
           clipSits(current.current) ? 1 : 0,
         );
       }
@@ -581,8 +600,9 @@ function GlbRig({
     const action = motion.current.action;
     // An action only holds while they are standing on the spot. The moment
     // they move it drops, so no clip plays over a walk.
-    /* A bed is staged by the outer rig: the `lie` clip is a sleep on the knees. */
-    const staged: Pose | null = action === 'lie' ? (lie?.current.pose ?? 'lie') : action;
+    /* A bed is staged by the outer rig (`bedStage.ts`): the `lie` clip is a sleep on the knees. */
+    const inBedClip = lie?.current.pose ?? null;
+    const staged: Pose | BedClip | null = inBedClip ?? action;
     /*
      * The generated `sit` is a man lowering himself: its hips hang up to a
      * quarter of a metre behind him, in the backrest, and its head pokes
@@ -594,7 +614,8 @@ function GlbRig({
      * too: a sofa sleep is asked for with the sit action and the sleep-sofa
      * clip. Only a clip authored to move (the sneak) keeps playing on the move.
      */
-    const named = motion.current.clip ?? null;
+    /* In a staged bed the staging is the sleep: a scene's own lying clip would lie him the old way in it. */
+    const named = inBedClip !== null ? null : (motion.current.clip ?? null);
     const standIn = motion.current.clipFallback ?? null;
     /* A model without the named clip plays the scene's stand-in, else the nearest one it carries (`clipChain`). */
     const asked: StageClip | null =
@@ -672,6 +693,12 @@ function GlbRig({
        * it where the raccoon is sitting up; the mixer is taken off the
        * clock and that span is walked round instead.
        */
+      /* Getting into bed is scrubbed by how far in he is, forwards or back. */
+      const scrub = current.current === inBedClip ? (lie?.current.time ?? null) : null;
+      if (scrub !== null) {
+        playing.timeScale = 0;
+        playing.time = Math.min(scrub, playing.getClip().duration - 1e-3);
+      }
       const hold = current.current === 'sit' ? holdFor('sit') : undefined;
       if (hold === undefined) {
         held.current = 0;
@@ -868,6 +895,66 @@ function tiltOf(hips: Object3D, head: Object3D): number {
   return (Math.acos(MathUtils.clamp(up.y / length, -1, 1)) * 180) / Math.PI;
 }
 
+const UPWARD = new Vector3(0, 1, 0);
+const shift = new Vector3();
+
+/** The bones a bed is solved from (`bedStage.ts`). */
+interface BedBoneSet {
+  readonly hips: Object3D;
+  readonly chest: Object3D;
+  readonly head: Object3D;
+  readonly crown: Object3D;
+  readonly knees: readonly Object3D[];
+  readonly ankles: readonly Object3D[];
+}
+
+function findBedBones(root: Object3D): BedBoneSet | null {
+  const bone = (name: string): Object3D | undefined => findBone(root, `mixamorig:${name}`);
+  const hips = bone('Hips');
+  const chest = bone('Spine2');
+  const head = bone('Head');
+  if (!hips || !chest || !head) return null;
+  const present = (list: readonly (Object3D | undefined)[]): Object3D[] =>
+    list.filter((found): found is Object3D => found !== undefined);
+  return {
+    hips,
+    chest,
+    head,
+    crown: bone('HeadTop_End') ?? head,
+    knees: present([bone('LeftLeg'), bone('RightLeg')]),
+    ankles: present([bone('LeftFoot'), bone('RightFoot')]),
+  };
+}
+
+/** The middle of his head, as a share of the way from the base of his skull to the tip of the head bone. */
+const HEAD_MIDDLE = 0.65;
+
+const bonePoints = {
+  hips: new Vector3(),
+  chest: new Vector3(),
+  head: new Vector3(),
+  crown: new Vector3(),
+  knees: [new Vector3(), new Vector3()],
+  ankles: [new Vector3(), new Vector3()],
+};
+
+/** Where those bones are drawn, in `room`'s own frame. World matrices must be current. */
+function readBedBones(
+  bones: BedBoneSet,
+  room: Object3D,
+): { hips: Point; chest: Point; head: Point; knees: Point[]; ankles: Point[] } {
+  const at = (bone: Object3D, into: Vector3): Vector3 =>
+    room.worldToLocal(bone.getWorldPosition(into));
+  at(bones.crown, bonePoints.crown);
+  return {
+    hips: at(bones.hips, bonePoints.hips),
+    chest: at(bones.chest, bonePoints.chest),
+    head: at(bones.head, bonePoints.head).lerp(bonePoints.crown, HEAD_MIDDLE),
+    knees: bones.knees.map((bone, i) => at(bone, bonePoints.knees[i] ?? new Vector3())),
+    ankles: bones.ankles.map((bone, i) => at(bone, bonePoints.ankles[i] ?? new Vector3())),
+  };
+}
+
 /** The floor he stands on, in the world: his own group's zero. */
 function worldFloor(group: Object3D): number {
   return group.parent === null ? 0 : group.parent.getWorldPosition(atRoot).y;
@@ -963,7 +1050,13 @@ export function CharacterRig({
   const group = useRef<Group>(null);
   const buildGroup = useRef<Group>(null);
   /** Getting into bed: the clip to show and how far back he is tipped. */
-  const lie = useRef<LieDrawing>({ tip: 0, pose: null });
+  const lie = useRef<LieDrawing>({ tip: 0, pose: null, time: null, tuck: 0 });
+  const moment = useMemo(createBedMoment, []);
+  /** The bed he is getting into, kept while the frame and where he came from are the same. */
+  const planned = useRef<{ seat: RestFrame; x: number; z: number; plan: BedPlan } | null>(null);
+  const bedBones = useRef<BedBoneSet | null>(null);
+  /** His ankle over his sole, read while he still stands. */
+  const ankleM = useRef(0);
   /** How far onto the furniture the raccoon is, 0 on its feet, 1 settled. */
   const settled = useRef(0);
   /** The cover pulled up over him in bed, and the clock his breathing runs on. */
@@ -1045,8 +1138,8 @@ export function CharacterRig({
     }
     const lying = seat?.pose === 'lie';
     if (lying) {
-      /* Staged, so a straight ramp: each stage eases itself (`lieStage`). */
-      const seconds = target === 1 ? REST.lieSeconds : REST.lieRiseSeconds;
+      /* Staged, so a straight ramp: each beat eases itself (`bedStage.ts`). */
+      const seconds = target === 1 ? REST.bed.inSeconds : REST.bed.outSeconds;
       settled.current = MathUtils.clamp(
         settled.current + (target === 1 ? delta : -delta) / seconds,
         0,
@@ -1068,8 +1161,13 @@ export function CharacterRig({
       settled.current = 0;
       lie.current.tip = 0;
       lie.current.pose = null;
+      lie.current.time = null;
+      lie.current.tuck = 0;
+      planned.current = null;
+      bedBones.current = null;
       if (tipper) {
-        tipper.rotation.x = 0;
+        tipper.quaternion.identity();
+        tipper.position.set(0, 0, 0);
         tipper.scale.set(scale[0], scale[1], scale[2]);
       }
       if (cover.current) cover.current.visible = false;
@@ -1082,22 +1180,56 @@ export function CharacterRig({
       g.position.set(here.x, 0, here.z);
       g.rotation.y = here.facing;
     } else if (lying) {
-      const stage = lieStage(seat, here, k, heightM);
-      sit.current.weight = stage.pose === 'sit' ? 1 - MathUtils.smoothstep(stage.tip, 0, 0.3) : 0;
-      sit.current.floorY = worldFloor(g);
-      g.position.set(stage.x, stage.y, stage.z);
-      g.rotation.y = stage.facing;
-      lie.current.tip = stage.tip;
-      lie.current.pose = stage.pose;
-      /* About the feet, which is the wrapper's origin: he lies back, not over. */
-      if (tipper) tipper.rotation.x = (-Math.PI / 2) * stage.tip;
+      const was = planned.current;
+      const plan =
+        was !== null && was.seat === seat && was.x === here.x && was.z === here.z
+          ? was.plan
+          : bedPlan(seat, here, heightM);
+      planned.current = { seat, x: here.x, z: here.z, plan };
+      bedMoment(plan, here, k, moment);
+      const clips = bedClips(plan.side === 1);
+      const asleep = k >= 1 && target === 1;
+      lie.current.tip = moment.lying;
+      lie.current.tuck = MathUtils.smoothstep(k, 0, BED_BEATS.backed);
+      lie.current.pose = asleep ? clips.asleep : clips.into;
+      lie.current.time = asleep ? null : k * BED_IN_SECONDS;
+      sit.current.weight = 0;
+      /* The group is the bed's own frame, for the cover; the body moves inside it. */
+      g.position.set(plan.anchor.x, plan.anchor.y, plan.anchor.z);
+      g.rotation.y = plan.facing;
+      if (tipper) {
+        tipper.quaternion.setFromAxisAngle(UPWARD, -plan.facing).multiply(moment.turn);
+        if (bedBones.current === null) bedBones.current = findBedBones(tipper);
+        const bones = bedBones.current;
+        const room = g.parent;
+        if (bones !== null && room !== null) {
+          g.updateMatrixWorld(true);
+          const read = readBedBones(bones, room);
+          if (k < 0.02 || ankleM.current === 0) {
+            ankleM.current =
+              k < 0.02
+                ? Math.min(...read.ankles.map((ankle) => ankle.y)) -
+                  (plan.anchor.y + tipper.position.y)
+                : REST.bed.footM * 2 * scale[1];
+          }
+          const body = bedBody(seatBody(characterId), scale[0], scale[1], ankleM.current);
+          bedShift(plan, moment, read, body, 0, shift);
+          /* The room's move, in the bed's frame. */
+          shift.applyAxisAngle(UPWARD, -plan.facing);
+          tipper.position.add(shift);
+        } else {
+          /* No body yet: his shadow waits where the held point will be. */
+          tipper.position
+            .set(moment.x - plan.anchor.x, -plan.anchor.y * (1 - moment.lift), moment.z - plan.anchor.z)
+            .applyAxisAngle(UPWARD, -plan.facing);
+        }
+      }
       /*
-       * Asleep: a slow breath lifts his front, which once he is on his back
-       * is up. The body is scaled front to back about its own middle, so the
-       * chest rises and the back stays on the mattress.
+       * Asleep: a slow breath lifts his side. The body is scaled front to
+       * back about its own middle, and the cover rises and falls with it.
        */
       asleepFor.current += delta;
-      const flat = MathUtils.smoothstep(stage.tip, REST.cover.from, 1);
+      const flat = MathUtils.smoothstep(k, BED_BEATS.over, 1);
       const breath =
         1 +
         REST.breathDepth *
@@ -1106,15 +1238,15 @@ export function CharacterRig({
           (1 - Math.cos((asleepFor.current * 2 * Math.PI) / REST.breathSeconds));
       if (tipper) tipper.scale.set(scale[0], scale[1], scale[2] * breath);
       /*
-       * The duvet: once he is flat his body is read and the cloth draped over
+       * The duvet: once he is down his body is read and the cloth draped over
        * it, read again for a few seconds so a paw that moves stays under, and
-       * pulled up from his feet. It breathes with him and goes as he sits up.
+       * drawn up from his feet row by row. It goes back the same way.
        */
       const sheet = cover.current;
       if (sheet && tipper) {
-        const flatNow = stage.tip >= 0.995;
+        const flatNow = k >= BED_BEATS.over;
         if (!flatNow) {
-          if (flat <= 0.01) drape.current = null;
+          drape.current = null;
         } else {
           /* A new body (the model in place of the capsule) starts the reads again. */
           const size = bodyVertexCount(tipper);
@@ -1151,10 +1283,15 @@ export function CharacterRig({
           }
         }
         if (drape.current !== null) readFor.current += delta;
-        const drawn = MathUtils.smoothstep(readFor.current, 0, 0.8);
-        const pulled = drape.current === null ? 0 : flatNow ? drawn : Math.min(drawn, flat);
+        const pulled = drape.current === null ? 0 : moment.cover;
         sheet.visible = pulled > 0.01;
-        sheet.scale.set(1, breath, Math.max(pulled, 0.01));
+        sheet.scale.set(1, breath, 1);
+        if (drape.current !== null) {
+          /* Rows run from the foot: so many of them are up. */
+          const rows = drape.current.nz + 1;
+          const perRow = (drape.current.nx + 1) * 6;
+          sheet.geometry.setDrawRange(0, Math.ceil(rows * pulled) * perRow);
+        }
         /*
          * Under the cloth he is not drawn: the cut follows the duvet up
          * from his feet as it is pulled, and goes when he sits up.

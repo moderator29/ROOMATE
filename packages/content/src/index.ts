@@ -163,6 +163,7 @@ export * from './clips/authored.js';
 export * from './social/duets.js';
 export * from './clips/keys.js';
 export * from './clips/knock.js';
+export * from './clips/bed.js';
 export * from './clips/seatBody.js';
 export * from './clips/chores.js';
 export * from './clips/handTools.js';

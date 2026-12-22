@@ -1,0 +1,123 @@
+import { describe, expect, it } from 'vitest';
+import { Quaternion, Vector3 } from 'three';
+import { BED_BEATS, REST, SEAT_BODY_DEFAULT } from '@roomate/content';
+import type { RestFrame } from '@roomate/sim';
+import {
+  bedBody,
+  bedMoment,
+  bedPlan,
+  bedShift,
+  createBedMoment,
+  type BedBones,
+  type BedPlan,
+} from './bedStage.ts';
+
+/* Bed A in flat 3B: 1.2 m across, pillow at z 6.88, running towards +Z, top at 0.56. */
+const bed: RestFrame = {
+  origin: { x: 1.2, y: 0.56 + REST.lieLift, z: 6.88 + REST.lieLength },
+  head: { x: 1.2, z: 6.88 },
+  facing: 0,
+  pose: 'lie',
+  across: 1.2,
+};
+const standing = { x: 2.25, z: 7.5, facing: (270 * Math.PI) / 180 };
+const height = 1.478;
+const body = bedBody(SEAT_BODY_DEFAULT, 1, 1, 0.09);
+
+/** A stick figure in his own frame (x left, y up, z ahead): stood, or curled on a mattress. */
+function figure(lying: number): Record<'hips' | 'chest' | 'head' | 'knee' | 'ankle', Vector3> {
+  const legs = 1 - lying;
+  return {
+    hips: new Vector3(0, 0.4, 0),
+    chest: new Vector3(0, 0.75, 0.02),
+    head: new Vector3(0, 1.1, 0.05),
+    knee: new Vector3(0.1, 0.4 - 0.2 * legs, 0.2 * lying),
+    ankle: new Vector3(0.1, 0.4 - 0.31 * legs - 0.1 * lying, 0.1 * lying),
+  };
+}
+
+/** Where the solved body is `k` of the way in: the same two steps the rig takes each frame. */
+function bodyAt(plan: BedPlan, k: number): { bones: BedBones; lying: number } {
+  const moment = bedMoment(plan, standing, k, createBedMoment());
+  const local = figure(moment.legsUp);
+  const origin = new Vector3(standing.x, 0, standing.z);
+  const place = (turn: Quaternion): BedBones => {
+    const at = (p: Vector3): Vector3 => p.clone().applyQuaternion(turn).add(origin);
+    return {
+      hips: at(local.hips),
+      chest: at(local.chest),
+      head: at(local.head),
+      knees: [at(local.knee)],
+      ankles: [at(local.ankle)],
+    };
+  };
+  origin.add(bedShift(plan, moment, place(moment.turn), body, 0, new Vector3()));
+  return { bones: place(moment.turn), lying: moment.lying };
+}
+
+describe('getting into bed', () => {
+  const plan = bedPlan(bed, standing, height);
+
+  it('starts where he stopped, on his feet on the floor', () => {
+    const { bones } = bodyAt(plan, 0);
+    expect(bones.hips.x).toBeCloseTo(standing.x, 5);
+    expect(bones.hips.z).toBeCloseTo(standing.z, 5);
+    expect((bones.ankles[0]?.y ?? 0) - body.ankle).toBeCloseTo(0, 5);
+  });
+
+  it('backs up to the side he came from without going through the bed', () => {
+    const { bones } = bodyAt(plan, BED_BEATS.backed);
+    expect(bones.hips.x).toBeGreaterThan(bed.head.x + plan.half);
+    expect((bones.ankles[0]?.y ?? 0) - body.ankle).toBeCloseTo(0, 5);
+  });
+
+  it('sits on the edge with his backside on the mattress, not over it', () => {
+    const { bones } = bodyAt(plan, BED_BEATS.up);
+    expect(bones.hips.x).toBeLessThan(bed.head.x + plan.half);
+    expect(bones.hips.x).toBeGreaterThan(bed.head.x);
+    expect(bones.hips.y - body.seat).toBeCloseTo(plan.mattressY - REST.bed.sinkM, 5);
+  });
+
+  it('ends on his side with his head on the pillow and nothing in the mattress', () => {
+    const { bones } = bodyAt(plan, 1);
+    expect(bones.head.x).toBeCloseTo(bed.head.x, 5);
+    expect(bones.head.z).toBeCloseTo(bed.head.z, 5);
+    const top = plan.mattressY - REST.bed.sinkM;
+    expect(bones.hips.y - body.hipSide).toBeGreaterThanOrEqual(top - 1e-6);
+    expect(bones.chest.y - body.chestSide).toBeGreaterThanOrEqual(top - 1e-6);
+    expect(bones.head.y - body.headSide).toBeGreaterThanOrEqual(top + REST.bed.pillowM - 1e-6);
+    /* Something of him is on the bed: he is not held over it. */
+    const lowest = Math.min(
+      bones.hips.y - body.hipSide - top,
+      bones.chest.y - body.chestSide - top,
+      bones.head.y - body.headSide - top - REST.bed.pillowM,
+    );
+    expect(lowest).toBeCloseTo(0, 5);
+    /* Along the bed, his feet towards its foot, inside its width. */
+    expect(bones.hips.z).toBeGreaterThan(bones.head.z);
+    expect(Math.abs(bones.hips.x - bed.head.x)).toBeLessThan(plan.half);
+  });
+
+  it('faces the side he got in from, whichever side that is', () => {
+    const other = { ...standing, x: 0.15, facing: Math.PI / 2 };
+    const left = bedPlan(bed, standing, height);
+    const right = bedPlan(bed, other, height);
+    expect(left.side).toBe(-right.side);
+    const front = (p: BedPlan): Vector3 =>
+      new Vector3(0, 0, 1).applyQuaternion(bedMoment(p, standing, 1, createBedMoment()).turn);
+    expect(front(left).x).toBeGreaterThan(0.9);
+    expect(front(right).x).toBeLessThan(-0.9);
+  });
+
+  it('never jumps between two frames, in or out', () => {
+    let last = bodyAt(plan, 0).bones;
+    const frames = Math.round(REST.bed.outSeconds * 30);
+    for (let i = 1; i <= frames; i++) {
+      const next = bodyAt(plan, i / frames).bones;
+      for (const part of ['hips', 'head'] as const) {
+        expect(next[part].distanceTo(last[part] as Vector3)).toBeLessThan(0.09);
+      }
+      last = next;
+    }
+  });
+});

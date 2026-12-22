@@ -1,0 +1,260 @@
+/**
+ * Going to bed, asleep, and getting up (22 December).
+ *
+ * The founder's word for the old one was that it looked like he had fallen
+ * over: a standing body tipped flat on its back. A person goes to bed in
+ * beats, and these clips are those beats: back up to the bed, hop up onto
+ * its edge, a stretch, lean over sideways onto the pillow as the legs come
+ * up, curl, settle. Asleep he lies on his side, knees drawn up, paws by his
+ * face, breathing, and shifts now and then. Getting up is the same beats
+ * backwards, so the stretch on the edge of the bed is how he wakes.
+ *
+ * The clip is only the body. Where the body is (on the floor, on the edge,
+ * on the mattress with his head on the pillow) is solved from the drawn
+ * bones every frame (`scene/bedStage.ts`), so nothing here knows how high a
+ * bed is. The rig scrubs `bed-in` by how far into bed he is, which is why
+ * the key times are shares of `BED_BEATS` and not seconds of their own.
+ *
+ * Written for lying on his left side; the right is the mirror.
+ */
+
+import type { AuthoredClipDef, KeyPose } from './keys.js';
+import type { Expression } from '../face/expressions.js';
+import { STAND, k, mirrorClip } from './kit.js';
+
+/** Where each beat of getting into bed ends, as a share of the whole. */
+export const BED_BEATS = {
+  /** Turned round, backed up to the side of the bed. */
+  backed: 0.14,
+  /** Crouched, paws back on the mattress. */
+  crouched: 0.21,
+  /** Up: sat on the edge, legs hanging. */
+  up: 0.32,
+  /** The stretch done, a paw planted towards the pillow. */
+  sat: 0.5,
+  /** Laid over on his side, legs up, curled. */
+  over: 0.82,
+  /** Nestled, and the cover up. */
+  done: 1,
+} as const;
+
+/** The seconds the keys are written across; the rig scrubs it, so this is only its length. */
+export const BED_IN_SECONDS = 4;
+
+/** Asleep on his left side: curled, paws by his face, chin tucked. */
+const CURLED: KeyPose = {
+  spine: { x: 12, z: -3 },
+  chest: { x: 9 },
+  upperChest: { x: 4 },
+  neck: { x: 2, z: 6 },
+  /* Chin a little tucked, the head tipped up off the mattress onto the pillow. */
+  head: { x: 2, z: 10, y: 4 },
+  /* The under arm: forward and up, the paw by his nose on the pillow. */
+  lArm: { dir: [0.2, 0.3, 0.93] },
+  lFore: { dir: [-0.15, 0.92, 0.36] },
+  lHand: { x: -10 },
+  /* The top arm: across his chest, the paw down on the mattress by his chin. */
+  rArm: { dir: [0.3, -0.25, 0.92] },
+  rFore: { dir: [0.5, 0.72, 0.48] },
+  rHand: { x: -14 },
+  /* Knees drawn up and down onto the mattress, the top one further so it rests ahead of the other. */
+  lThigh: { x: -52, z: 24 },
+  lShin: { x: 78 },
+  lFoot: { x: 22 },
+  rThigh: { x: -74, z: 32 },
+  rShin: { x: 88 },
+  rFoot: { x: 26 },
+};
+
+/** Sat on the edge of the bed, legs hanging, a paw each side on the mattress. */
+const ON_EDGE: KeyPose = {
+  spine: { x: 6 },
+  chest: { x: 4 },
+  head: { x: -2 },
+  lArm: { dir: [0.62, -0.76, 0.18] },
+  lFore: { dir: [0.2, -0.97, 0.1] },
+  rArm: { dir: [-0.62, -0.76, 0.18] },
+  rFore: { dir: [-0.2, -0.97, 0.1] },
+  lThigh: { x: -84, z: 8 },
+  rThigh: { x: -84, z: -8 },
+  lShin: { x: 88 },
+  rShin: { x: 88 },
+  lFoot: { x: 14 },
+  rFoot: { x: 14 },
+};
+
+const at = (share: number): number => share * BED_IN_SECONDS;
+
+const BED_IN: AuthoredClipDef = {
+  free: true,
+  seconds: BED_IN_SECONDS,
+  loop: false,
+  keys: [
+    k(0, STAND),
+    /* Two small steps as he turns his back to the bed. */
+    k(at(0.045), STAND, {
+      spine: { x: 4, y: -8 },
+      head: { y: -22, x: 4 },
+      lThigh: { x: -30 },
+      lShin: { x: 46 },
+    }),
+    k(at(0.095), STAND, {
+      spine: { x: 4, y: -4 },
+      head: { y: -26, x: 6 },
+      rThigh: { x: -30 },
+      rShin: { x: 46 },
+    }),
+    k(at(BED_BEATS.backed), STAND, { head: { y: -18, x: 8 }, spine: { x: 6 } }),
+    /* Down, paws reaching back for the mattress. */
+    k(at(BED_BEATS.crouched), STAND, {
+      spine: { x: 24 },
+      chest: { x: 8 },
+      head: { x: -14 },
+      lArm: { dir: [0.5, -0.55, -0.67] },
+      lFore: { dir: [0.2, -0.9, -0.38] },
+      rArm: { dir: [-0.5, -0.55, -0.67] },
+      rFore: { dir: [-0.2, -0.9, -0.38] },
+      lThigh: { x: -46 },
+      rThigh: { x: -46 },
+      lShin: { x: 82 },
+      rShin: { x: 82 },
+      lFoot: { x: -34 },
+      rFoot: { x: -34 },
+    }),
+    /* The push: arms straight down behind him, legs leaving the floor. */
+    k(at(0.265), STAND, {
+      spine: { x: 10 },
+      head: { x: -6 },
+      lArm: { dir: [0.42, -0.86, -0.28] },
+      lFore: { dir: [0.2, -0.97, -0.1] },
+      rArm: { dir: [-0.42, -0.86, -0.28] },
+      rFore: { dir: [-0.2, -0.97, -0.1] },
+      lThigh: { x: -40, z: 6 },
+      rThigh: { x: -40, z: -6 },
+      lShin: { x: 30 },
+      rShin: { x: 30 },
+      lFoot: { x: 30 },
+      rFoot: { x: 30 },
+    }),
+    /* Landed: a little back, then forward as the mattress gives. */
+    k(at(BED_BEATS.up), ON_EDGE, { spine: { x: -6 }, head: { x: 6 } }),
+    k(at(0.355), ON_EDGE, { spine: { x: 12 }, chest: { x: 6 }, head: { x: -6 } }),
+    /* The stretch: both arms up and out, back arched, head back. */
+    k(at(0.41), ON_EDGE, {
+      spine: { x: -10 },
+      chest: { x: -8 },
+      head: { x: -20 },
+      lArm: { dir: [0.55, 0.8, -0.1] },
+      lFore: { dir: [0.2, 0.95, 0.2] },
+      rArm: { dir: [-0.6, 0.72, 0.1] },
+      rFore: { dir: [0.3, 0.9, 0.3] },
+      lShin: { x: 60 },
+      rShin: { x: 70 },
+    }),
+    k(at(0.455), ON_EDGE, {
+      spine: { x: 2 },
+      head: { x: 4, y: 12 },
+      lArm: { dir: [0.8, 0.1, 0.2] },
+      lFore: { dir: [0.6, -0.7, 0.2] },
+      rArm: { dir: [-0.7, -0.2, 0.5] },
+      rFore: { dir: [0.1, 0.5, 0.8] },
+    }),
+    /* A paw planted towards the pillow, looking at it. */
+    k(at(BED_BEATS.sat), ON_EDGE, {
+      spine: { x: 6, z: -8 },
+      head: { x: 6, y: 28, z: -6 },
+      lArm: { dir: [0.92, -0.36, 0.1] },
+      lFore: { dir: [0.55, -0.83, 0.05] },
+      rArm: { dir: [-0.5, -0.7, 0.5] },
+      rFore: { dir: [-0.1, -0.5, 0.86] },
+    }),
+    /* Over on his elbow, the legs coming up off the edge. */
+    k(at(0.62), ON_EDGE, {
+      spine: { x: 10, z: -12 },
+      chest: { x: 6, z: -6 },
+      head: { x: 6, y: 14, z: 10 },
+      lArm: { dir: [0.75, -0.1, 0.65] },
+      lFore: { dir: [0.1, 0.6, 0.79] },
+      rArm: { dir: [-0.1, -0.5, 0.86] },
+      rFore: { dir: [0.4, -0.2, 0.9] },
+      lThigh: { x: -70, z: 4 },
+      rThigh: { x: -62, z: 0 },
+      lShin: { x: 70 },
+      rShin: { x: 48 },
+      lFoot: { x: 20 },
+      rFoot: { x: 24 },
+    }),
+    k(at(0.73), CURLED, {
+      spine: { x: 12, z: -8 },
+      head: { x: 4, z: 8, y: 8 },
+      rArm: { dir: [0.1, -0.4, 0.91] },
+      rFore: { dir: [0.5, 0.2, 0.84] },
+      rThigh: { x: -58, z: 4 },
+      rShin: { x: 60 },
+    }),
+    /* Down: the head still a little off the pillow. */
+    k(at(BED_BEATS.over), CURLED, { head: { x: 4, z: 2, y: 6 } }),
+    /* A nestle into the pillow, then still. */
+    k(at(0.9), CURLED, { head: { x: 10, z: -12, y: 2 }, spine: { x: 16, z: -3 } }),
+    k(at(BED_BEATS.done), CURLED),
+  ],
+};
+
+/** Asleep. A long loop, so the shift in it comes round rarely enough to be noticed. */
+const BED_SLEEP: AuthoredClipDef = {
+  free: true,
+  seconds: 12.6,
+  loop: true,
+  breath: { degrees: 3.2, seconds: 4.2 },
+  keys: [
+    k(0, CURLED),
+    k(6.2, CURLED),
+    /* A shift in his sleep: the head rubs into the pillow, the top paw and knee move. */
+    k(7.1, CURLED, {
+      head: { x: 12, z: -12, y: 0 },
+      spine: { x: 17, z: -5 },
+      rArm: { dir: [0.24, -0.38, 0.9] },
+      rFore: { dir: [0.4, 0.62, 0.68] },
+      rThigh: { x: -66, z: 8 },
+      rShin: { x: 80 },
+    }),
+    k(8.1, CURLED, {
+      head: { x: 6, z: -6, y: 8 },
+      rArm: { dir: [0.34, -0.2, 0.92] },
+      rFore: { dir: [0.55, 0.74, 0.4] },
+    }),
+    k(9.2, CURLED),
+    k(12.6, CURLED),
+  ],
+};
+
+export const BED_CLIP_NAMES = ['bed-in', 'bed-in-right', 'bed-sleep', 'bed-sleep-right'] as const;
+export type BedClip = (typeof BED_CLIP_NAMES)[number];
+
+export const BED_CLIP_DEFS: Readonly<Record<BedClip, AuthoredClipDef>> = {
+  'bed-in': BED_IN,
+  'bed-in-right': mirrorClip(BED_IN),
+  'bed-sleep': BED_SLEEP,
+  'bed-sleep-right': mirrorClip(BED_SLEEP),
+};
+
+const IN_FACES = [
+  { at: at(0.38), expression: 'sleepy' },
+  { at: at(0.86), expression: 'asleep' },
+] as const satisfies readonly { readonly at: number; readonly expression: Expression }[];
+
+export const BED_CLIP_FACES: Readonly<
+  Record<BedClip, readonly { readonly at: number; readonly expression: Expression }[]>
+> = {
+  'bed-in': IN_FACES,
+  'bed-in-right': IN_FACES,
+  'bed-sleep': [{ at: 0, expression: 'asleep' }],
+  'bed-sleep-right': [{ at: 0, expression: 'asleep' }],
+};
+
+/** The clip that gets him into bed onto this side, and the one he sleeps in. */
+export function bedClips(leftSideDown: boolean): { readonly into: BedClip; readonly asleep: BedClip } {
+  return leftSideDown
+    ? { into: 'bed-in', asleep: 'bed-sleep' }
+    : { into: 'bed-in-right', asleep: 'bed-sleep-right' };
+}

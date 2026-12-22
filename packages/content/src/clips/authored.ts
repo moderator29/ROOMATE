@@ -10,6 +10,8 @@
  * Callers name a clip here and never a file: `Motion.clip` in the client.
  */
 
+import { BED_CLIP_NAMES } from './bed.js';
+
 /** Generated clips some models carry. A model without one plays `idle`. */
 export const LIFE_CLIPS = [
   'look-around',
@@ -139,6 +141,7 @@ export const AUTHORED_CLIPS = [
   ...ACTING_CLIPS,
   ...CHORE_CLIP_NAMES,
   ...TRAVEL_CLIPS,
+  ...BED_CLIP_NAMES,
 ] as const;
 export type AuthoredClip = (typeof AUTHORED_CLIPS)[number];
 

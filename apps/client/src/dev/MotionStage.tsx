@@ -30,6 +30,7 @@ import {
 } from '@roomate/content';
 import { interactSpot, restFrameFor, type RestFrame } from '@roomate/sim';
 import { CharacterRig, type Motion } from '../scene/CharacterRig.tsx';
+import { readBody } from '../scene/duvet.ts';
 import { Scenery } from '../scene/props/Prop.tsx';
 import { StudioLights } from '../scene/studio/StudioLights.tsx';
 import { Stepper } from './Stepper.tsx';
@@ -50,6 +51,8 @@ interface MotionOrder {
 interface MotionReading {
   readonly origin: readonly [number, number, number];
   readonly bones: Readonly<Record<string, readonly [number, number, number]>>;
+  /** The lowest of his drawn body, bar a stray hair: metres over the floor. */
+  readonly low: number;
 }
 
 declare global {
@@ -184,7 +187,12 @@ function Actor({
         child.getWorldPosition(at);
         bones[name] = [at.x, at.y, at.z];
       });
-      return { origin: [body.current.x, body.current.y, body.current.z], bones };
+      const drawn = holder.current === null ? [] : readBody(holder.current, holder.current);
+      const heights: number[] = [];
+      for (let i = 1; i < drawn.length; i += 3) heights.push(drawn[i] ?? 0);
+      heights.sort((a, b) => a - b);
+      const low = heights[Math.floor(heights.length * 0.01)] ?? 0;
+      return { origin: [body.current.x, body.current.y, body.current.z], bones, low };
     };
     return () => {
       delete window.motionSet;

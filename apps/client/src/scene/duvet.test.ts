@@ -64,15 +64,20 @@ describe('the draped duvet', () => {
     expect(Math.max(...h)).toBeGreaterThan(kept);
   });
 
-  it('tucks into the mattress at the sides and the foot, not at the chest', () => {
+  it('comes down to a thin rim at the sides and the foot, not at the chest', () => {
     const grid = startDrape(body(), HEIGHT, REST.cover);
     const h = drapeHeights(grid, REST.cover);
     const { nx, nz } = grid;
+    /* Low, but never under the made bed it lies on. */
+    const rim = (value: number | undefined): void => {
+      expect(value ?? 0).toBeGreaterThan(0);
+      expect(value ?? 0).toBeLessThan(REST.cover.thick);
+    };
     for (let r = 0; r < nz; r++) {
-      expect(h[r * nx]).toBeLessThan(0);
-      expect(h[r * nx + nx - 1]).toBeLessThan(0);
+      rim(h[r * nx]);
+      rim(h[r * nx + nx - 1]);
     }
-    for (let i = 0; i < nx; i++) expect(h[i]).toBeLessThan(0);
+    for (let i = 0; i < nx; i++) rim(h[i]);
     expect(h[(nz - 1) * nx + Math.floor(nx / 2)]).toBeGreaterThan(0.05);
   });
 
@@ -98,11 +103,11 @@ describe('the draped duvet', () => {
     expect(at(-0.4)).toBeLessThan(peak * 0.8);
   });
 
-  it('stays on the bed, and hangs over its edges', () => {
+  it('stays on the bed, inside its edges', () => {
     const grid = startDrape(body(), HEIGHT, REST.cover, { mattressY: 0, across: 0.5 });
-    expect(grid.half).toBeLessThanOrEqual(0.25 + 0.004 + 1e-6);
+    expect(grid.half).toBeLessThan(0.25);
     const mesh = drapeMesh(grid, REST.cover);
-    expect(Math.min(...mesh.positions.filter((_, i) => i % 3 === 1))).toBeLessThan(-0.1);
+    expect(Math.min(...mesh.positions.filter((_, i) => i % 3 === 1))).toBeGreaterThan(-0.05);
   });
 
   it('clears all of him where he stops being drawn, and keeps less of him below', () => {

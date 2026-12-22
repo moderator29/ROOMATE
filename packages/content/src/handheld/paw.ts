@@ -36,6 +36,11 @@ export const PAW = {
   acrossM: 0.015,
   /** How far along the fingers a pinched thing is held. */
   pinchM: 0.1,
+  /**
+   * How far the heel and the fingertips of an open paw stand proud of the
+   * middle of its palm: a flat thing laid on it rests on those.
+   */
+  cuppedM: 0.018,
   /** The share of a round thing's radius that sinks into the mitten. */
   sink: 0.3,
 } as const;
@@ -115,7 +120,12 @@ export function fisted(heightM: number): InPaw {
  * the palm's middle is under it.
  */
 export function onPalm(backM: number): InPaw {
-  return holding([0, 0, backM], [-PAW.palmM, PAW.alongM, PAW.acrossM], [-1, 0, 0], [0, 1, 0]);
+  return holding(
+    [0, 0, backM],
+    [-PAW.palmM - PAW.cuppedM, PAW.alongM, PAW.acrossM],
+    [-1, 0, 0],
+    [0, 1, 0],
+  );
 }
 
 /**

@@ -11,16 +11,18 @@
  */
 
 import {
+  ExtrudeGeometry,
   Group,
   Matrix4,
   Mesh,
   Quaternion,
+  Shape,
   SphereGeometry,
   Vector3,
   type BufferGeometry,
   type Object3D,
 } from 'three';
-import { HANDHELD_PROPS, MUG, SPLASH, type HandheldPropId } from '@roomate/content';
+import { HANDHELD_PROPS, MUG, SANDWICH, SPLASH, type HandheldPropId } from '@roomate/content';
 import { foodParts, type FoodKind } from '../props/food/index.ts';
 import { strand, turned } from '../props/food/form.ts';
 import { glass, gloss, matte, type Piece } from '../props/food/piece.ts';
@@ -263,10 +265,86 @@ function mug(): PropView {
   };
 }
 
+/**
+ * A sandwich's outline from above with `bites` taken out of its front
+ * (+z) edge: a rounded slab whose front is whatever the bites have left.
+ * Returned as x and z pairs, anticlockwise.
+ */
+function bitten(bites: number, out: number): [number, number][] {
+  const halfWide = SANDWICH.wideM / 2 + out;
+  const back = -SANDWICH.longM / 2 - out;
+  const front = SANDWICH.longM / 2 + out;
+  const corner = SANDWICH.cornerM;
+  const taken = SANDWICH.bites.slice(0, bites);
+  /* How far forward the food still goes at `x`: the front edge, or the back of a bite. */
+  const edge = (x: number): number => {
+    const round = Math.max(0, Math.abs(x) - (halfWide - corner));
+    let z = front - (corner - Math.sqrt(Math.max(0, corner * corner - round * round)));
+    for (const { acrossM, deepM, radiusM } of taken) {
+      const off = x - acrossM;
+      const reach = radiusM + out;
+      if (Math.abs(off) >= reach) continue;
+      /* A bite is a circle whose back is `deepM` in from the front edge. */
+      z = Math.min(z, SANDWICH.longM / 2 - deepM + radiusM - Math.sqrt(reach * reach - off * off));
+    }
+    return z;
+  };
+  const points: [number, number][] = [];
+  const steps = 36;
+  for (let i = 0; i <= steps; i += 1) {
+    const x = halfWide - (2 * halfWide * i) / steps;
+    points.push([x, edge(x)]);
+  }
+  points.push([-halfWide, back + corner], [-halfWide + corner, back]);
+  points.push([halfWide - corner, back], [halfWide, back + corner]);
+  return points;
+}
+
+/** One layer of the sandwich, `bites` gone, lying from `from` up. */
+function layer(bites: number, from: number, thick: number, out: number, colour: string): Mesh {
+  const outline = new Shape();
+  bitten(bites, out).forEach(([x, z], i) => {
+    /* Drawn in x and -z, then laid down: an extrusion grows along its own z. */
+    if (i === 0) outline.moveTo(x, -z);
+    else outline.lineTo(x, -z);
+  });
+  const shape = new ExtrudeGeometry(outline, { depth: thick, bevelEnabled: false, steps: 1 });
+  shape.rotateX(-Math.PI / 2).translate(0, from, 0);
+  return pieceMesh(matte(colour, shape));
+}
+
+/**
+ * A sandwich: bread, leaf, cheese, ham, bread (`SANDWICH`), built once for
+ * every number of bites so each bite swaps the whole thing for one with a
+ * tooth-shaped piece more gone, through every layer.
+ */
+function sandwich(): PropView {
+  const most = SANDWICH.bites.length;
+  const states = Array.from({ length: most + 1 }, (_, bites) => {
+    let from = 0;
+    const whole = new Group();
+    for (const { thickM, outM, colour } of SANDWICH.layers) {
+      whole.add(layer(bites, from, thickM, outM, colour));
+      from += thickM;
+    }
+    whole.visible = bites === 0;
+    return whole;
+  });
+  return {
+    root: group(...states),
+    set: ({ bites }: PropState) => {
+      states.forEach((whole, i) => {
+        whole.visible = i === Math.min(most, bites);
+      });
+    },
+  };
+}
+
 const BUILDERS: Readonly<Partial<Record<HandheldPropId, () => PropView>>> = {
   'water-bottle': waterBottle,
   'bottle-cap': bottleCap,
   mug,
+  sandwich,
 };
 
 /** One everyday thing, ready to place. A thing with no shape yet is an empty group. */

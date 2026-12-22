@@ -105,6 +105,52 @@ const R_AWAY: KeyPose = {
   rHand: { x: 0 },
 };
 
+/**
+ * A sandwich comes at his mouth from his right, across his face more than
+ * at it: his mouth is a forearm's length in front of his shoulder, and end
+ * on, the shortest arms in the cast could not get it there.
+ */
+const SANDWICH_TILT: PawVec = [0.82, 0.12, -0.56];
+
+/** Jaw working: a small nod. `down` is 0 or 1. */
+function chewing(down: number): KeyPose {
+  return { neck: { x: 1 + down * 2 }, head: { x: 2 + down * 4 } };
+}
+
+/** Chewing from `from` for `beats` nods, the right arm doing `arm` meanwhile. */
+function chew(from: number, beats: number, ...arm: readonly KeyPose[]): AuthoredClipDef['keys'] {
+  return Array.from({ length: beats * 2 }, (_, i) =>
+    k(from + i * 0.17, STAND, ...arm, chewing(i % 2 === 0 ? 1 : 0)),
+  );
+}
+
+/** One bite, its teeth closing at `at`: up to his mouth, the head coming to meet it, torn away. */
+function bite(at: number): AuthoredClipDef['keys'] {
+  return [
+    k(at - 0.35, STAND, R_MOUTH, { head: { x: -2 } }),
+    k(at - 0.08, STAND, R_MOUTH, { neck: { x: 3 }, head: { x: 5 } }),
+    k(at + 0.05, STAND, R_MOUTH, { neck: { x: 3 }, head: { x: 6 } }),
+    k(at + 0.28, STAND, R_MOUTH, { neck: { x: -2 }, head: { x: -5, y: 8 } }),
+  ];
+}
+
+/** Looking down at the floor in front of his feet, shoulders gone. */
+const LOOK_AT_FLOOR: KeyPose = {
+  spine: { x: 6 },
+  chest: { x: 6 },
+  neck: { x: 10 },
+  head: { x: 16 },
+  lShoulder: { z: 5 },
+  rShoulder: { z: -5 },
+};
+
+/** The paw that had it, still held out where it was, empty. */
+const R_EMPTY: KeyPose = {
+  rArm: { dir: [-0.3, -0.6, 0.74] },
+  rFore: { dir: [0.1, 0.35, 0.93] },
+  rHand: { x: 0 },
+};
+
 /** A mug at his lips lies less steeply than a bottle: tipped back at him, still mostly upright. */
 const MUG_TILT: PawVec = [0.1, 0.62, -0.78];
 
@@ -274,6 +320,68 @@ export const EVERYDAY_CLIP_DEFS: Readonly<Record<EverydayClip, AuthoredClipDef>>
       k(10.6, STAND),
     ],
   },
+  /*
+   * A sandwich. Taken off the worktop and looked at the way food is looked
+   * at; three bites, each one his head coming to meet it and tearing away,
+   * with chewing between while the sandwich waits at his chest and gets
+   * shorter; the last of it put back.
+   */
+  'eat-sandwich': {
+    seconds: 10.2,
+    loop: false,
+    toMouth: toMouth('sandwich', SANDWICH_TILT),
+    keys: [
+      k(0, STAND),
+      k(0.55, STAND, LEAN_IN, R_REACH),
+      k(0.9, STAND, LEAN_IN, R_REACH),
+      k(1.15, STAND, LEAN_IN, R_REACH, { head: { x: 12 } }),
+      k(1.75, STAND, R_CHEST, { head: { x: 10 } }),
+      ...bite(2.5),
+      k(3.05, STAND, R_CHEST, chewing(0)),
+      ...chew(3.2, 4, R_CHEST),
+      ...bite(4.9),
+      k(5.45, STAND, R_CHEST, chewing(0)),
+      ...chew(5.6, 3, R_CHEST),
+      ...bite(7.2),
+      k(7.75, STAND, R_CHEST, chewing(0)),
+      ...chew(7.9, 2, R_CHEST),
+      k(8.7, STAND, R_CHEST, { head: { x: 6 } }),
+      k(9.1, STAND, LEAN_IN, R_REACH),
+      k(9.4, STAND, LEAN_IN, R_REACH),
+      k(9.7, STAND, LEAN_IN, R_REACH, { head: { x: 6 } }),
+      k(10.2, STAND),
+    ],
+  },
+  /*
+   * One good bite. On the way up for the second it is simply not in his
+   * paw any more. He watches it land, looks at his paw, looks at the
+   * floor, and stands there with it.
+   */
+  'eat-sandwich-drop': {
+    seconds: 9.2,
+    loop: false,
+    toMouth: toMouth('sandwich', SANDWICH_TILT),
+    keys: [
+      k(0, STAND),
+      k(0.55, STAND, LEAN_IN, R_REACH),
+      k(0.9, STAND, LEAN_IN, R_REACH),
+      k(1.15, STAND, LEAN_IN, R_REACH, { head: { x: 12 } }),
+      k(1.75, STAND, R_CHEST, { head: { x: 10 } }),
+      ...bite(2.5),
+      k(3.05, STAND, R_CHEST, chewing(0)),
+      ...chew(3.2, 3, R_CHEST),
+      k(4.3, STAND, R_CHEST, { head: { x: 0 } }),
+      k(4.55, STAND, R_EMPTY, { head: { x: -2 }, rHand: { x: 30 } }),
+      k(4.75, STAND, R_EMPTY, { head: { x: 8 } }),
+      k(5.1, STAND, R_EMPTY, LOOK_AT_FLOOR),
+      k(6.0, STAND, R_EMPTY, LOOK_AT_FLOOR),
+      k(6.5, STAND, R_EMPTY, { head: { x: 12, y: -22 } }),
+      k(7.1, STAND, R_EMPTY, { head: { x: 12, y: -22 } }),
+      k(7.6, STAND, LOOK_AT_FLOOR),
+      k(8.6, STAND, LOOK_AT_FLOOR, { spine: { x: 9 } }),
+      k(9.2, STAND),
+    ],
+  },
 };
 
 /** The face each wears when nobody has asked for one, by seconds into it. */
@@ -299,6 +407,21 @@ export const EVERYDAY_CLIP_FACES: Readonly<
     { at: 5.9, expression: 'happy' },
     { at: 6.9, expression: 'neutral' },
     { at: 8.4, expression: 'happy' },
+  ],
+  'eat-sandwich': [
+    { at: 0, expression: 'neutral' },
+    { at: 1.2, expression: 'hungry' },
+    { at: 2.9, expression: 'happy' },
+    { at: 8.6, expression: 'smug' },
+  ],
+  'eat-sandwich-drop': [
+    { at: 0, expression: 'neutral' },
+    { at: 1.2, expression: 'hungry' },
+    { at: 2.9, expression: 'happy' },
+    { at: 4.55, expression: 'gasp' },
+    { at: 5.2, expression: 'sad' },
+    { at: 6.5, expression: 'suspicious' },
+    { at: 7.6, expression: 'pleading' },
   ],
   'sip-mug-hot': [
     { at: 0, expression: 'neutral' },

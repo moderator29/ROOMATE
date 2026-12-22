@@ -8,9 +8,9 @@
  * than life so that a thing fills a paw, as the foods are.
  */
 
-import { wrapped, type InPaw, type PawVec } from './paw.js';
+import { onPalm, wrapped, type InPaw, type PawVec } from './paw.js';
 
-export const HANDHELD_PROP_IDS = ['water-bottle', 'bottle-cap', 'mug'] as const;
+export const HANDHELD_PROP_IDS = ['water-bottle', 'bottle-cap', 'mug', 'sandwich'] as const;
 export type HandheldPropId = (typeof HANDHELD_PROP_IDS)[number];
 
 export interface HandheldProp {
@@ -31,6 +31,31 @@ export interface HandheldProp {
 }
 
 const UP: PawVec = [0, 1, 0];
+
+/**
+ * A sandwich, from underneath up: what each layer is, how thick, how far
+ * it sticks out past the bread, and its colour; and where each bite comes
+ * out of its front edge (across it, how deep in from the front, and the
+ * bite's radius, metres).
+ */
+export const SANDWICH = {
+  wideM: 0.088,
+  longM: 0.1,
+  thickM: 0.042,
+  cornerM: 0.012,
+  layers: [
+    { thickM: 0.013, outM: 0, colour: '#e6c58c' },
+    { thickM: 0.004, outM: 0.004, colour: '#7fb24a' },
+    { thickM: 0.006, outM: 0.001, colour: '#e9a54a' },
+    { thickM: 0.005, outM: 0.002, colour: '#d9695a' },
+    { thickM: 0.014, outM: 0, colour: '#e6c58c' },
+  ],
+  bites: [
+    { acrossM: 0.004, deepM: 0.012, radiusM: 0.027 },
+    { acrossM: -0.022, deepM: 0.026, radiusM: 0.026 },
+    { acrossM: 0.02, deepM: 0.036, radiusM: 0.027 },
+  ],
+} as const;
 
 /** Where on a mug's rim his lips go: 0.036 out from its middle, between the palm's side and his own. */
 const MUG_LIP: PawVec = [0.036 * Math.SQRT1_2, 0.088, -0.036 * Math.SQRT1_2];
@@ -60,6 +85,21 @@ export const HANDHELD_PROPS: Readonly<Record<HandheldPropId, HandheldProp>> = {
     grip: wrapped(0.04, 0.044, 0),
     mouth: { point: MUG_LIP, axis: UP },
     liquid: true,
+    level: true,
+  },
+  /*
+   * A sandwich, lying along the open paw from the wrist out past the
+   * fingers, the way a slice of anything is carried to a mouth: a raccoon's
+   * arm comes at his mouth from below and beside, so the paw is under it.
+   * The point that meets his lips is a bite's depth in from the front, so
+   * the first bite is taken from well inside it and the last is not eaten
+   * out of thin air.
+   */
+  sandwich: {
+    size: [SANDWICH.wideM, SANDWICH.thickM, SANDWICH.longM],
+    grip: onPalm(0.02),
+    mouth: { point: [0, SANDWICH.thickM / 2, SANDWICH.longM / 2 - 0.02], axis: [0, 0, 1] },
+    bites: 3,
     level: true,
   },
   /* Its cap, off, in the other paw. */

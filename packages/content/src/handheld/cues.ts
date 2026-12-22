@@ -66,6 +66,11 @@ export interface HandheldCue {
    * his paws meet only there.
    */
   readonly presented?: readonly (readonly [number, number])[];
+  /**
+   * When it slips out of the paw and falls: it tumbles to the floor at his
+   * feet and lies there for the rest of the clip (`DROP`).
+   */
+  readonly dropped?: number;
   /** Spans it is not kept level: tipped to a mouth, tipped out over a pan. */
   readonly tipped?: readonly (readonly [number, number])[];
   /** Turned this far about its own upright at its spot, degrees. */
@@ -120,6 +125,13 @@ export const REACH = {
   leaveSeconds: 0.28,
   /** Seconds a thing takes to come level, or to tip, in the paw. */
   tipSeconds: 0.3,
+} as const;
+
+/** A thing dropped: how it falls, drifts ahead of him and tumbles until it lands. */
+export const DROP = {
+  gravity: 9.8,
+  aheadPerSecond: 0.22,
+  tumblePerSecond: 7.5,
 } as const;
 
 /**
@@ -327,6 +339,48 @@ export const HANDHELD_CUES: Readonly<Partial<Record<EverydayClip, ClipCues>>> = 
       { at: 0.9, sound: 'pickUp' },
       { at: 2.9, sound: 'splash' },
       { at: 9.9, sound: 'putDown' },
+    ],
+  },
+  /* A sandwich: taken 0.9, bitten at 2.5, 4.9 and 7.2, the rest put down at 9.4. */
+  'eat-sandwich': {
+    props: [
+      {
+        prop: 'sandwich',
+        paw: 'right',
+        take: 0.9,
+        release: 9.4,
+        tipped: [
+          [2.1, 2.95],
+          [4.5, 5.35],
+          [6.8, 7.65],
+        ],
+      },
+    ],
+    bites: [2.5, 4.9, 7.2],
+    sounds: [
+      { at: 0.9, sound: 'pickUp' },
+      { at: 2.5, sound: 'cloth' },
+      { at: 4.9, sound: 'cloth' },
+      { at: 7.2, sound: 'cloth' },
+      { at: 9.4, sound: 'putDown' },
+    ],
+  },
+  /* One good bite, then it slips on the way back up at 4.55 and is on the floor by 4.9. */
+  'eat-sandwich-drop': {
+    props: [
+      {
+        prop: 'sandwich',
+        paw: 'right',
+        take: 0.9,
+        dropped: 4.55,
+        tipped: [[2.1, 2.95]],
+      },
+    ],
+    bites: [2.5],
+    sounds: [
+      { at: 0.9, sound: 'pickUp' },
+      { at: 2.5, sound: 'cloth' },
+      { at: 4.9, sound: 'putDown' },
     ],
   },
 };

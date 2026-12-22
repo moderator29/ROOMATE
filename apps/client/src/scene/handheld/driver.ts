@@ -26,6 +26,7 @@
 import { Group, MathUtils, Matrix4, Quaternion, Vector3, type Object3D } from 'three';
 import {
   HANDHELD_CUES,
+  DROP,
   HANDHELD_PROPS,
   PAW,
   REACH,
@@ -151,6 +152,8 @@ function setWorldTurn(bone: Object3D, world: Quaternion): void {
 interface Placed {
   readonly view: PropView;
   seen: boolean;
+  /** Where it was when it slipped out of his paw (`HandheldCue.dropped`), until the clip starts again. */
+  fell: { readonly at: Vector3; readonly turn: Quaternion } | null;
 }
 
 export class HandheldDriver {
@@ -218,7 +221,7 @@ export class HandheldDriver {
   private view(prop: HandheldPropId): Placed {
     const known = this.views.get(prop);
     if (known !== undefined) return known;
-    const made = { view: this.build(prop), seen: false };
+    const made: Placed = { view: this.build(prop), seen: false, fell: null };
     made.view.root.name = prop;
     made.view.root.visible = false;
     this.holder.add(made.view.root);
@@ -329,6 +332,7 @@ export class HandheldDriver {
       };
       base.getWorldPosition(baseAt);
       const began = this.last.clip !== clip || seconds < this.last.seconds;
+      if (began) for (const placed of this.views.values()) placed.fell = null;
       for (const paw of ['right', 'left'] as const) {
         if (began) {
           this.reach(this.sides[paw], bodyTurn, want);
@@ -423,7 +427,8 @@ export class HandheldDriver {
       want.copy(restAt).sub(offset.copy(hold.at).multiplyScalar(size).applyQuaternion(handWant));
       this.put(side, want, handWant.clone(), present);
     }
-    if (held && def.level === true) {
+    const gone = cue.dropped !== undefined && seconds >= cue.dropped;
+    if (held && !gone && def.level === true) {
       this.level(
         side,
         hold,
@@ -437,6 +442,34 @@ export class HandheldDriver {
         .copy(wrist)
         .add(offset.copy(hold.at).multiplyScalar(size).applyQuaternion(handWorld));
       root.quaternion.copy(handWorld).multiply(hold.turn);
+      if (cue.dropped !== undefined && gone) {
+        /* Out of his paw: from where it was then, down, a little ahead, turning over, to the floor. */
+        placed.fell ??= { at: root.position.clone(), turn: root.quaternion.clone() };
+        /* It lands on its top: its own origin, at its base, ends its thickness over the floor. */
+        const floor = baseAt.y + def.size[1] * size;
+        const drop = placed.fell.at.y - floor;
+        const lands = Math.sqrt(Math.max(0, (2 * drop) / DROP.gravity));
+        const falling = Math.min(seconds - cue.dropped, lands);
+        root.position
+          .copy(placed.fell.at)
+          .addScaledVector(this.ahead, DROP.aheadPerSecond * falling * size);
+        root.position.y = Math.max(
+          floor,
+          placed.fell.at.y - 0.5 * DROP.gravity * falling * falling,
+        );
+        if (falling < lands) {
+          fore.set(this.ahead.z, 0, -this.ahead.x);
+          root.quaternion
+            .setFromAxisAngle(fore, DROP.tumblePerSecond * falling)
+            .multiply(placed.fell.turn);
+        } else {
+          /* Landed: flat on the floor, face down, the way it was heading. */
+          root.quaternion
+            .setFromAxisAngle(UP, Math.atan2(this.ahead.x, this.ahead.z))
+            .multiply(yaw.setFromAxisAngle(fore.set(1, 0, 0), Math.PI));
+          root.position.y = floor;
+        }
+      }
     } else if (restKnown && where !== 'on' && this.surface) {
       root.position.copy(restAt);
       root.quaternion.copy(restTurn);

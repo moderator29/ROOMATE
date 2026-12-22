@@ -73,6 +73,8 @@ export const EVERYDAY_PHASES: Readonly<
   'drink-bottle-splutter': { holdFrom: 2.8, leaveFrom: 6.5 },
   'sip-mug': { holdFrom: 1.9, leaveFrom: 8.6 },
   'sip-mug-hot': { holdFrom: 1.8, leaveFrom: 9.2 },
+  'eat-sandwich': { holdFrom: 1.75, leaveFrom: 8.7 },
+  'eat-sandwich-drop': { holdFrom: 1.75, leaveFrom: 7.6 },
 };
 
 /** How long each phase of a clip runs, seconds: what the server times a hold by. */
@@ -126,6 +128,26 @@ export const HANDHELD_FLOWS: Readonly<Record<string, HandheldFlow>> = {
         needDeltas: { sanity: -2 },
         cleanlinessDelta: -1,
         line: 'Hot. Hot. Hot. Noted.',
+      },
+    ],
+  },
+  /* The fridge's own snack, eaten as a sandwich in the paw. */
+  'fridge-snack': {
+    standAt: 'object',
+    anchor: { surfaceM: 0.6, reachM: 0.15 },
+    cancelFrom: 1,
+    prop: 'sandwich',
+    changes: [{ what: 'sandwich-bites', stays: true }],
+    outcomes: [
+      { id: 'fine', weight: 7, clip: 'eat-sandwich' },
+      {
+        id: 'dropped',
+        weight: 1,
+        clip: 'eat-sandwich-drop',
+        /* One bite of three, and the floor has the rest. */
+        needDeltas: { hunger: -9, sanity: -3 },
+        cleanlinessDelta: -2,
+        line: 'Five second rule. Starting now.',
       },
     ],
   },

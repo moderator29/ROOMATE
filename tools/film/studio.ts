@@ -1,0 +1,437 @@
+/**
+ * A browser that films: opens a place once, lets it load small and unseen,
+ * and then draws exactly the frames that are kept.
+ *
+ * What makes it quick: loading and lead-up frames run at 320 by 180 with the
+ * draw calls dropped (`blind.ts`); a place stays open for every shot that
+ * uses it; a picture of the canvas alone is read in the same breath it was
+ * drawn, and only a shot with the page's HTML goes through the compositor.
+ * Software GL, offline: nothing here says anything about a frame rate.
+ */
+
+import { existsSync } from 'node:fs';
+import { chromium, type Browser, type CDPSession, type Page } from '@playwright/test';
+import type { WorldMove } from '../../packages/content/src/film/worldTour.ts';
+import type { StillSpec } from '../../apps/client/src/stills/stillStage.ts';
+import { seedScript } from '../perf/browser.ts';
+import { blindDraws } from './blind.ts';
+import { takeClock } from './clock.ts';
+import { handScript, Hands } from './hands.ts';
+import { FPS, placeOf, type FilmShot } from './shot.ts';
+
+/** The picture, in pixels. */
+export interface Size {
+  readonly width: number;
+  readonly height: number;
+}
+
+/** A shot with its functions already worked out, so it can wait in a file. */
+export interface PlainShot extends Omit<FilmShot, 'at' | 'upright'> {
+  /** What the stage holds at each frame, for an `acted` shot. */
+  readonly specs?: readonly StillSpec[];
+}
+
+/** Turns a shot into plain data for one framing. */
+export function plain(shot: FilmShot, upright: boolean): PlainShot {
+  const { at, upright: other, ...rest } = shot;
+  const lens = upright ? (other?.move ?? rest.move) : rest.move;
+  const stand = upright ? (other?.at ?? at) : at;
+  const frames = Math.round(shot.seconds * FPS);
+  return {
+    ...rest,
+    ...(lens === undefined ? {} : { move: lens }),
+    ...(stand === undefined
+      ? {}
+      : { specs: Array.from({ length: frames + 1 }, (_, i) => stand(i / FPS)) }),
+  };
+}
+
+type Stage = typeof globalThis & {
+  __filmStep?: (ms: number) => void;
+  __filmBlind?: boolean;
+  __filmReal?: () => number;
+  roomateWorldStart?: (atSeconds?: number) => void;
+  roomateWorldShot?: (shot: object) => void;
+  roomateWorldCovered?: () => boolean;
+  roomateFilmStart?: (fromMs?: number) => void;
+  /** The game's own count behind `debug=1`: how far along its world is. */
+  __roomatePerf?: { readonly worldStage?: string };
+  roomateFilm?: { readonly fps?: number; go: (frame: number) => void; busy: () => boolean };
+  roomateStill?: {
+    set: (spec: StillSpec) => void;
+    world: () => string;
+    tally: () => { readonly cast: number };
+  };
+};
+
+const SMALL = { width: 320, height: 180 } as const;
+const FRAME_MS = 1000 / FPS;
+/** While a place loads, time runs in longer steps. */
+const LOAD_MS = 60;
+/** Unseen time runs in steps of this many frames, under the tenth of a second the game takes in one go. */
+const STRIDE = 2;
+/** Frames really drawn, small, before a kept one: shaders are built and trails are laid. */
+const SIGHTED = 3;
+const JPEG = 95;
+const HIDE_HTML =
+  'body *:not(:has(canvas)):not(canvas) { visibility: hidden !important; } html, body, body * { background-color: transparent !important; }';
+
+const CHROME = [
+  '--no-sandbox',
+  '--use-gl=angle',
+  '--use-angle=swiftshader',
+  '--enable-unsafe-swiftshader',
+  '--disable-background-timer-throttling',
+  '--disable-backgrounding-occluded-windows',
+  '--disable-renderer-backgrounding',
+  '--force-color-profile=srgb',
+];
+
+export interface Times {
+  /** Seconds from asking for the place to it being ready; 0 when it was open already. */
+  load: number;
+  /** Seconds from there to the first kept frame. */
+  lead: number;
+  /** Seconds a kept frame, each, its unseen frames and its capture in it. */
+  frames: number[];
+  /** Of those, the seconds taking the picture off the page. */
+  capture: number[];
+}
+
+interface Place {
+  readonly key: string;
+  readonly page: Page;
+  readonly cdp: CDPSession;
+  readonly problems: Set<string>;
+  readonly inFlight: { count: number };
+}
+
+export type Kind = 'png' | 'jpeg';
+
+const pause = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms));
+
+export class Studio {
+  private browser: Browser | null = null;
+  private place: Place | null = null;
+  times: Times = { load: 0, lead: 0, frames: [], capture: [] };
+  private readonly url: string;
+  private readonly breathe: () => Promise<void>;
+
+  /** `breathe` is called between frames, so a turn on the render lock can be handed on. */
+  constructor(url: string, breathe: () => Promise<void> = () => Promise.resolve()) {
+    this.url = url;
+    this.breathe = breathe;
+  }
+
+  async close(): Promise<void> {
+    await this.browser?.close().catch(() => undefined);
+    this.browser = null;
+    this.place = null;
+  }
+
+  /** What went wrong in the page, for the log. */
+  problems(): readonly string[] {
+    return [...(this.place?.problems ?? [])];
+  }
+
+  /**
+   * Films `frames` (ascending, 24 a second) of one shot and hands over each
+   * picture. Everything before a wanted frame is run unseen, so a take can
+   * be taken up again part way.
+   */
+  async film(
+    shot: PlainShot,
+    size: Size,
+    frames: readonly number[],
+    kind: Kind,
+    keep: (frame: number, picture: Buffer) => Promise<void> | void,
+  ): Promise<void> {
+    this.times = { load: 0, lead: 0, frames: [], capture: [] };
+    const html = shot.html ?? shot.stage === 'play';
+    const play = shot.stage === 'play';
+    const across = play ? (shot.across ?? (size.height > size.width ? 432 : 960)) : size.width;
+    const dpr = size.width / across;
+    const full = { width: across, height: Math.round(size.height / dpr) };
+    const place = await this.open(shot, dpr, html, full);
+    const { page } = place;
+    const ready = Date.now();
+    /* The interface lays itself out for the size it is played at, so a hand finds its button. */
+    await page.setViewportSize(html ? full : SMALL);
+    await this.begin(place, shot);
+    const hands = new Hands(page, place.cdp, shot.hands ?? [], full);
+    const total = Math.round(shot.seconds * FPS);
+    let large = html;
+    let next = 0;
+    for (const wanted of frames) {
+      if (wanted > total) throw new Error(`${shot.id} has ${String(total)} frames`);
+      const from = Date.now();
+      while (next < wanted) {
+        const unseen = wanted - SIGHTED - next;
+        /* A hand lands on its own frame; without one the unseen stretch takes longer strides. */
+        const long = unseen > 0 && !hands.busy(next / FPS, (next + STRIDE) / FPS);
+        const count = long ? Math.min(STRIDE, unseen) : 1;
+        if (large && !html && unseen > 0) {
+          await page.setViewportSize(SMALL);
+          large = false;
+        }
+        await hands.at(next / FPS);
+        await this.step(place, shot, next, count, unseen > 0);
+        next += count;
+        await this.settled(place);
+        await this.breathe();
+      }
+      if (!large) {
+        await page.setViewportSize(full);
+        large = true;
+      }
+      await hands.at(wanted / FPS);
+      const picture = await this.shoot(place, shot, wanted, html, kind);
+      next = wanted + 1;
+      if (this.times.frames.length === 0) this.times.lead = (Date.now() - ready) / 1000;
+      this.times.frames.push((Date.now() - from) / 1000);
+      await keep(wanted, picture);
+      await this.breathe();
+    }
+    await hands.away();
+  }
+
+  /** Draws one frame at full size and takes it off the page. */
+  private async shoot(
+    place: Place,
+    shot: PlainShot,
+    frame: number,
+    html: boolean,
+    kind: Kind,
+  ): Promise<Buffer> {
+    await this.settled(place);
+    if (html) {
+      await this.step(place, shot, frame, 1, false);
+      const from = Date.now();
+      const { data } = await place.cdp.send('Page.captureScreenshot', {
+        format: kind,
+        ...(kind === 'jpeg' ? { quality: JPEG } : { optimizeForSpeed: true }),
+      });
+      this.times.capture.push((Date.now() - from) / 1000);
+      return Buffer.from(data, 'base64');
+    }
+    const { url, spent } = await place.page.evaluate(
+      ({ ms, type, quality, at, spec, first }) => {
+        const g = globalThis as Stage;
+        const film = g.roomateFilm;
+        if (spec !== null) g.roomateStill?.set(spec);
+        if (first !== null) film?.go((first + at / 24) * (film.fps ?? 30));
+        g.__filmStep?.(ms);
+        const began = g.__filmReal?.() ?? 0;
+        const [largest] = [...document.querySelectorAll('canvas')].sort(
+          (a, b) => b.width * b.height - a.width * a.height,
+        );
+        return {
+          url: largest?.toDataURL(`image/${type}`, quality) ?? '',
+          spent: (g.__filmReal?.() ?? 0) - began,
+        };
+      },
+      {
+        ms: FRAME_MS,
+        type: kind,
+        quality: JPEG / 100,
+        at: frame,
+        spec: shot.specs?.[frame] ?? null,
+        first: shot.stage === 'set' ? (shot.from ?? 0) : null,
+      },
+    );
+    if (url === '') throw new Error(`${shot.id}: the page has no canvas`);
+    this.times.capture.push(spent / 1000);
+    return Buffer.from(url.slice(url.indexOf(',') + 1), 'base64');
+  }
+
+  private async step(
+    place: Place,
+    shot: PlainShot,
+    frame: number,
+    count: number,
+    blind: boolean,
+  ): Promise<void> {
+    await place.page.evaluate(
+      ({ ms, at, spec, first, unseen }) => {
+        const g = globalThis as Stage;
+        const film = g.roomateFilm;
+        if (spec !== null) g.roomateStill?.set(spec);
+        if (first !== null) film?.go((first + at / 24) * (film.fps ?? 30));
+        g.__filmBlind = unseen;
+        g.__filmStep?.(ms);
+        g.__filmBlind = false;
+      },
+      {
+        ms: FRAME_MS * count,
+        at: frame,
+        spec: shot.specs?.[frame] ?? null,
+        first: shot.stage === 'set' ? (shot.from ?? 0) : null,
+        unseen: blind,
+      },
+    );
+  }
+
+  /** A file asked for in the middle of a shot is waited for; one that never comes, three seconds. */
+  private async settled(place: Place): Promise<void> {
+    let last = place.inFlight.count;
+    for (let same = 0; place.inFlight.count > 0 && same < 30; same += 1) {
+      await pause(100);
+      if (place.inFlight.count !== last) same = 0;
+      last = place.inFlight.count;
+    }
+    /* Whatever is still open now never ends: it is not waited for again. */
+    if (last > 0) place.inFlight.count = 0;
+  }
+
+  /** The shot's first frame: its lens, its people, and the time the world runs before it. */
+  private async begin(place: Place, shot: PlainShot): Promise<void> {
+    await place.page.evaluate((handed) => {
+      (globalThis as Stage).roomateWorldShot?.(handed);
+    }, lensOf(shot));
+    if (shot.stage === 'set') await this.ready(place, shot);
+    const lead = Math.round(((shot.lead ?? 0) * FPS) / STRIDE);
+    for (let i = 0; i < lead; i += 1) {
+      await this.step(place, shot, 0, STRIDE, true);
+      await this.breathe();
+    }
+    /* A pose and a crossfade come to rest before the shutter opens. */
+    if (shot.stage === 'acted')
+      for (let i = 0; i < 16; i += 1) await this.step(place, shot, 0, STRIDE, true);
+    await this.step(place, shot, 0, 1, false);
+    await place.page.evaluate(() => {
+      const g = globalThis as Stage;
+      g.roomateWorldStart?.(0);
+      g.roomateFilmStart?.(0);
+    });
+  }
+
+  /** The shot's place, loaded: the one already open when it is the same. */
+  private async open(shot: PlainShot, dpr: number, html: boolean, full: Size): Promise<Place> {
+    const address = placeOf(shot);
+    const key = `${address} ${String(dpr)} ${String(html)}`;
+    /* Real play changes its world, so each of its shots starts from a new page. */
+    if (this.place?.key === key && shot.stage !== 'play' && !this.place.page.isClosed())
+      return this.place;
+    const from = Date.now();
+    await this.place?.page
+      .context()
+      .close()
+      .catch(() => undefined);
+    this.place = null;
+    const bundled = '/opt/pw-browsers/chromium';
+    this.browser ??= await chromium.launch({
+      ...(existsSync(bundled) ? { executablePath: bundled } : {}),
+      args: CHROME,
+    });
+    const touch = shot.stage === 'play';
+    const context = await this.browser.newContext({
+      viewport: html ? full : SMALL,
+      /* A phone's layout with a film's drawing: the screen is told to be a large one. */
+      screen: { width: 1920, height: 1920 },
+      deviceScaleFactor: dpr,
+      hasTouch: touch,
+      isMobile: touch,
+    });
+    const hide = `document.addEventListener('DOMContentLoaded', () => {
+      const style = document.createElement('style');
+      style.textContent = ${JSON.stringify(HIDE_HTML)};
+      document.head.appendChild(style);
+    });`;
+    const scripts = [
+      /* tsx names functions with a helper the page does not have: give it one. */
+      `globalThis.__name = (f) => f; { const p = performance, n = p.now.bind(p); globalThis.__filmReal = n; }`,
+      `(${takeClock.toString()})(); (${blindDraws.toString()})(); (${handScript.toString()})();`,
+      seedScript('high'),
+      `globalThis.__filmShot = ${JSON.stringify(lensOf(shot))};`,
+      ...(html ? [] : [hide]),
+    ];
+    for (const content of scripts) await context.addInitScript({ content });
+    const page = await context.newPage();
+    page.setDefaultTimeout(170_000);
+    const problems = new Set<string>();
+    page.on('pageerror', (e) => problems.add(e.message.slice(0, 300)));
+    page.on('console', (m) => {
+      if (m.type() === 'error') problems.add(m.text().slice(0, 300));
+    });
+    const inFlight = { count: 0 };
+    page.on('request', () => (inFlight.count += 1));
+    const done = (): void => {
+      inFlight.count = Math.max(0, inFlight.count - 1);
+    };
+    page.on('requestfinished', done);
+    page.on('requestfailed', done);
+    const cdp = await context.newCDPSession(page);
+    const place: Place = { key, page, cdp, problems, inFlight };
+    this.place = place;
+    await page.goto(`${this.url}/${address}`, { waitUntil: 'domcontentloaded' });
+    await this.ready(place, shot);
+    this.times.load = (Date.now() - from) / 1000;
+    return place;
+  }
+
+  /** Steps the place, unseen, until it says it is drawn and nothing moves on the network. */
+  private async ready(place: Place, shot: PlainShot): Promise<void> {
+    const began = Date.now();
+    const game = shot.page.startsWith('index.html');
+    const cast = shot.specs?.[0]?.cast?.length ?? 0;
+    let quiet = 0;
+    let same = 0;
+    let waiting = -1;
+    for (let frames = 0; frames < 24 || quiet < 8; frames += 1) {
+      const state = await place.page.evaluate(
+        ({ ms, spec, first }) => {
+          const g = globalThis as Stage;
+          if (spec !== null) g.roomateStill?.set(spec);
+          if (first !== null) g.roomateFilm?.go(first * (g.roomateFilm.fps ?? 30));
+          g.__filmBlind = true;
+          g.__filmStep?.(ms);
+          g.__filmBlind = false;
+          return {
+            canvas: document.querySelector('canvas') !== null,
+            covered: g.roomateWorldCovered?.() ?? null,
+            film: g.roomateFilm === undefined ? null : g.roomateFilm.busy(),
+            world: g.roomateStill?.world() ?? g.__roomatePerf?.worldStage ?? null,
+            cast: g.roomateStill?.tally().cast ?? null,
+          };
+        },
+        {
+          ms: LOAD_MS,
+          spec: shot.specs?.[0] ?? null,
+          first: shot.stage === 'set' ? (shot.from ?? 0) : null,
+        },
+      );
+      if (Date.now() - began > 240_000)
+        throw new Error(
+          `${shot.id} never finished loading: ${JSON.stringify(state)}, ${String(place.inFlight.count)} files in flight. ${this.problems().slice(0, 4).join(' | ')}`,
+        );
+      await pause(40);
+      await this.breathe();
+      same = place.inFlight.count === waiting ? same + 1 : 0;
+      waiting = place.inFlight.count;
+      const busy =
+        (!state.canvas && shot.html !== true) ||
+        /* A request that never ends (a game server that is not there) does not hold the shot. */
+        (waiting > 0 && same < 40) ||
+        state.covered === true ||
+        /* The game says itself when its world is drawn; its shots carry `debug=1` for that. */
+        (game && state.world !== 'ready') ||
+        (shot.stage === 'set' && state.film !== false) ||
+        (shot.stage === 'acted' && (state.cast === null || state.cast < cast));
+      quiet = busy ? 0 : quiet + 1;
+    }
+  }
+}
+
+const HOLD: WorldMove = { kind: 'hold' };
+
+/** What the page's lens is given (`WorldLens.tsx`). */
+function lensOf(shot: PlainShot): object {
+  return {
+    id: shot.id,
+    page: shot.page,
+    query: shot.query,
+    seconds: shot.seconds,
+    move: shot.move ?? HOLD,
+    sound: [],
+  };
+}

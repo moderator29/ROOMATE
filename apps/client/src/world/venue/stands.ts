@@ -230,7 +230,8 @@ function openPlace(
     const query = new URLSearchParams(window.location.search);
     const x = Number(query.get('x') ?? 'NaN');
     const z = Number(query.get('z') ?? 'NaN');
-    if (!Number.isFinite(x) || !Number.isFinite(z)) return { place: place.id, landing: place.arrival };
+    if (!Number.isFinite(x) || !Number.isFinite(z))
+      return { place: place.id, landing: place.arrival };
     const turned = Number(query.get('f') ?? 'NaN');
     const facing = Number.isFinite(turned) ? turned : place.arrival.facing;
     return { place: place.id, landing: { x, z, facing } };

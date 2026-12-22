@@ -25,6 +25,7 @@ import {
 import { lampGlow } from '@roomate/sim';
 import { useGameStore } from '../../game/store.ts';
 import { RenderFoundation } from '../../render/foundation/RenderFoundation.tsx';
+import { lightHour } from '../winter/light.ts';
 import { GameSky } from './GameSky.tsx';
 import { LeafyLaneView } from './LeafyLaneView.tsx';
 
@@ -32,7 +33,7 @@ import { LeafyLaneView } from './LeafyLaneView.tsx';
 const CLOSE = { ...FERN_CLOSE, walkers: 3 } as const;
 /** Inside the indoor camera's 100 m far plane, which the close is drawn through. */
 const SKY_RADIUS = 92;
-/** The light follows the clock a quarter of an hour at a time, not every tick. */
+/** The light follows the season's own hour a quarter of an hour at a time, not every tick. */
 const STEPS_AN_HOUR = 4;
 
 export function FernClosePlace({
@@ -42,7 +43,7 @@ export function FernClosePlace({
   readonly focusRef: { readonly current: readonly [number, number, number] };
 }): React.JSX.Element {
   const hour = useGameStore(
-    (state) => Math.round((state.clock.minuteOfDay / 60) * STEPS_AN_HOUR) / STEPS_AN_HOUR,
+    ({ clock }) => Math.round(lightHour(clock.minuteOfDay / 60) * STEPS_AN_HOUR) / STEPS_AN_HOUR,
   );
   const night = lampGlow(hour, getWeather('bright'), LAMPS.onHour, LAMPS.offHour);
   /* The lamps that throw real light are the ones nearest the homes' doors, in the lane's metres. */

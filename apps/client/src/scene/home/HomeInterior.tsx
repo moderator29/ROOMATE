@@ -32,6 +32,7 @@ import { wallFadeUniforms } from '../camera/wallFade.ts';
 import { BodyShades } from './BodyShades.tsx';
 import { CatAndWool } from './CatAndWool.tsx';
 import { HearthFire } from './HearthFire.tsx';
+import { lightHour } from '../../world/winter/light.ts';
 import { HobLife } from './HobLife.tsx';
 import { HomeGlows } from './HomeGlows.tsx';
 import { HomeLamps } from './HomeLamps.tsx';
@@ -118,8 +119,12 @@ export function HomeInterior({
   focusRef,
   hour: clock,
 }: HomeInteriorProps): React.JSX.Element {
-  /* The clock ticks all day; the light, the glows and the street are worked out again every six minutes of it. */
-  const hour = Math.round(clock * 10) / 10;
+  /*
+   * The light's own hour, which runs ahead of the clock on a winter afternoon
+   * (`lightHour`), so the lamps in here come up as the street's do. All of it
+   * is worked out again every six minutes; the clocks on the walls tell the time.
+   */
+  const hour = Math.round(lightHour(clock) * 10) / 10;
   const style = INTERIOR_STYLES[home.style ?? 'modern-home'];
   const faces = useMemo(() => wallFaces(home), [home]);
   const objects = useMemo(

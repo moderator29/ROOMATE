@@ -37,6 +37,7 @@ import { Apartment } from './Apartment.tsx';
 import { InteriorRender } from './InteriorRender.tsx';
 import { CameraRig } from './CameraRig.tsx';
 import { cameraOffset } from './cameraFraming.ts';
+import { lightHour } from '../world/winter/light.ts';
 import { isInterior } from './cameraLadder.ts';
 import { useCameraLevel } from './cameraView.ts';
 import { Cutaway } from './lighting/Cutaway.tsx';
@@ -251,7 +252,7 @@ export function HouseScene({
   const ownLight =
     interior.shell === undefined
       ? {}
-      : { fillScale: homeLightAt(interior.shell, hour).fill, sunScale: 0 };
+      : { fillScale: homeLightAt(interior.shell, lightHour(hour)).fill, sunScale: 0 };
 
   /* Held across renders: the water on the glass and the fall outside are built from these. */
   const glass = useMemo(

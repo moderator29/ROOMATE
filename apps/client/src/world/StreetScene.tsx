@@ -39,6 +39,7 @@ import {
   CITY_FILM,
   CITY_LIGHT,
   MARKET_ROW_MARKET,
+  MARKET_ROW_KIT,
   pitch2Shot,
   SUNBURN_TINT,
   type CharacterId,
@@ -63,6 +64,7 @@ import { HeroCorner } from './heroCorner/HeroCorner.tsx';
 import { Frontage } from './frontage/Frontage.tsx';
 import { DeepEndFront } from './nightlife/deepEnd/DeepEndFront.tsx';
 import { KerbSnow } from './winter/KerbSnow.tsx';
+import { PawPrints } from './winter/PawPrints.tsx';
 import {
   HOME_LANDMARK,
   MARKET_ROW_LAYOUT,
@@ -76,7 +78,10 @@ import {
   MARKET_ROW_FACADE_SIGNS,
   MARKET_ROW_BANNERS,
   MARKET_ROW_TOWER_SIGNS,
+  MARKET_ROW_KIT_PLAN,
+  MARKET_ROW_BOX_LAYOUT,
 } from './marketRow.ts';
+import { KitStreet } from './kit/KitStreet.tsx';
 import { CityTowers } from './city/CityTowers.tsx';
 import { CitySigns } from './city/CitySigns.tsx';
 import { FacadeSigns } from './city/FacadeSigns.tsx';
@@ -484,10 +489,10 @@ export function StreetScene({
   const kit = useMemo(
     () => [
       ...marketStallInstances(MARKET_ROW_LAYOUT, MARKET_ROW_MARKET),
-      ...venueCounterInstances(MARKET_ROW_LAYOUT),
+      ...venueCounterInstances(MARKET_ROW_LAYOUT, MARKET_ROW_KIT_PLAN.counterPlaces),
       ...mendFrontInstances(MARKET_ROW_LAYOUT),
       ...overnightFrontInstances(MARKET_ROW_LAYOUT),
-      ...chimneyParts(MARKET_ROW_LAYOUT),
+      ...chimneyParts(MARKET_ROW_BOX_LAYOUT),
     ],
     [],
   );
@@ -525,6 +530,7 @@ export function StreetScene({
         {winter ? <Winter sleet={weather.id === 'sleet'} clear={weather.id === 'bright'} /> : null}
         {!winter && weather.id === 'rain' ? <RainStreet /> : null}
         {winter ? <KerbSnow layout={MARKET_ROW_LAYOUT} /> : null}
+        {winter ? <PawPrints /> : null}
         <Frontage plan={MARKET_ROW_FRONTAGE} winter={winter} />
         <DeepEndFront winter={winter} hour={clockSky.hour} night={sky.night} />
         {winter && filmShot === null ? (
@@ -573,7 +579,7 @@ export function StreetScene({
           <StreetBanners plan={MARKET_ROW_BANNERS} night={sky.night} />
           <StreetBanners plan={MARKET_ROW_TOWER_SIGNS} night={sky.night} />
         </group>
-        <HeroCorner layout={MARKET_ROW_LAYOUT} winter={winter} night={sky.night} />
+        <HeroCorner layout={MARKET_ROW_BOX_LAYOUT} winter={winter} night={sky.night} />
         {streetLevel ? (
           <StreetLevelView motionRef={motionRef} />
         ) : (
@@ -586,6 +592,7 @@ export function StreetScene({
         )}
         <DistrictView
           layout={MARKET_ROW_KIT_LAYOUT}
+          street={MARKET_ROW_LAYOUT}
           viewer={viewer.current}
           viewerRef={viewer}
           night={sky.night}
@@ -595,10 +602,20 @@ export function StreetScene({
           cold={winter || isWetWeather(weather.id)}
           signalClockRef={signalClock}
         />
-        <FacadeLife layout={MARKET_ROW_LAYOUT} cold={winter || isWetWeather(weather.id)} />
+        {/* The buildings rebuilt with the district kit: walls with depth, real shopfronts. */}
+        <KitStreet
+          kit={MARKET_ROW_KIT}
+          plots={MARKET_ROW_KIT_PLAN.plots}
+          signs={MARKET_ROW_KIT_PLAN.signs}
+          banners={MARKET_ROW_KIT_PLAN.banners}
+          counters={MARKET_ROW_KIT_PLAN.counters}
+          night={sky.night}
+          shadows={settings.shadows}
+        />
+        <FacadeLife layout={MARKET_ROW_BOX_LAYOUT} cold={winter || isWetWeather(weather.id)} />
         <Pigeons
           square={MARKET_ROW_LAYOUT.square}
-          buildings={MARKET_ROW_LAYOUT.buildings}
+          buildings={MARKET_ROW_BOX_LAYOUT.buildings}
           viewerRef={viewer}
         />
         <Planting plants={MARKET_ROW_PLANTING.plants} weather={weather.id} winter={winter} />

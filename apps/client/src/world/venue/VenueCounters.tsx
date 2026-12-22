@@ -45,13 +45,18 @@ const LEG_HIGH = 2.2;
  * counter is a `stall`, an awning an `awning`, a keeper a `post` and a
  * `crown`, and all four are shapes the district is already drawing.
  */
-export function venueCounterInstances(layout: DistrictLayout): readonly KitInstance[] {
+export function venueCounterInstances(
+  layout: DistrictLayout,
+  /** Places whose counter is drawn elsewhere (the district kit's rebuilt shops). */
+  drawnElsewhere?: ReadonlySet<string>,
+): readonly KitInstance[] {
   const counters: KitInstance[] = [];
   const awnings: KitInstance[] = [];
   const signs: KitInstance[] = [];
 
   streetCounters(layout).forEach((counter, index) => {
     const { venue, x, z, facing, entrance, out } = counter;
+    if (drawnElsewhere?.has(venue.place) === true) return;
     const width = venue.kind === 'market' ? 4.4 : 2.8;
     const { outfit, trim } = venue.keeper.look;
     /*

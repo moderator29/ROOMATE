@@ -38,6 +38,7 @@ import {
   firstPlace,
   honestClaimCapMinor,
   ownedOnce,
+  priceOf,
   stacksInBag,
   credit,
   debit,
@@ -54,7 +55,6 @@ import {
   type NightTicket,
   type PurseRules,
   type Till,
-  type TillRefusalCode,
   type Txn,
   type Wallet,
   type WalletClock,
@@ -357,35 +357,30 @@ function earnedLastHour(record: PurseRecord, now: number): number {
   return total;
 }
 
-const TILL_CODES: Readonly<Record<TillRefusalCode, PurseRefusal>> = {
-  'bad-intent': 'invalid',
-  mismatch: 'mismatch',
-  unknown: 'unknown',
-  owned: 'owned',
-  short: 'short',
-  refused: 'refused',
-};
-
 /** Buy a thing from the catalogue: commerce's `buyOnce`, and nothing else. */
 function decideItem(record: PurseRecord, intent: PurseIntent, now: number): Decision {
   const count = intent.what.count ?? 1;
   /*
-   * A shop must charge what it shows. The one function that prices a thing
-   * at a venue is not written yet, so until it is the server will not sell
-   * at any venue whose price is not the catalogue's: charging the catalogue
-   * price there would take a different amount from the one on the shelf.
+   * A shop charges what it shows: the price is `priceOf`, the one function
+   * the screen also calls, with the venue's own multiplier. A venue this
+   * server does not know sells nothing.
    */
   const venueId = intent.what.params?.['venueId'];
+  let unitPriceMinor: number | undefined;
   if (venueId !== undefined) {
     const venue = typeof venueId === 'string' ? venueById(venueId) : undefined;
-    if (venue?.priceMultiplier !== 1) return refuse(record, 'refused');
+    if (venue === undefined) return refuse(record, 'unknown');
+    unitPriceMinor = priceOf(intent.what.id, venue.priceMultiplier);
+    if (unitPriceMinor === undefined) return refuse(record, 'unknown');
   }
   const result = buyOnce(
     record.till,
     { id: intent.intentId, itemId: intent.what.id, count },
     purseClock(record, now),
+    unitPriceMinor,
   );
-  if (!result.ok) return refuse(record, TILL_CODES[result.code], result.shortByMinor);
+  // A till code is already a wire code: one list, in `packages/shared`.
+  if (!result.ok) return refuse(record, result.code, result.shortByMinor);
   if (result.replayed) {
     const before = answeredBefore(record, intent.intentId);
     return before === undefined

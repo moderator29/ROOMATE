@@ -14,6 +14,9 @@ import {
   CLIENT_MESSAGE,
   PURSE_MESSAGE,
   SERVER_MESSAGE,
+  SPIN_MESSAGE,
+  spinBeginAnswerSchema,
+  spinRevealAnswerSchema,
   purseAnswerSchema,
   purseViewSchema,
   purseWornAnswerSchema,
@@ -241,5 +244,54 @@ describe('buying and wearing in a room', () => {
     );
 
     await Promise.all([a.room.leave(), b.room.leave(), late.room.leave()]);
+  });
+});
+
+describe('the spin in a room', () => {
+  it('deals on the server, and everybody sees the raccoon that was dealt', async () => {
+    const ada = await purse.openGuest();
+    const flat = await openFlat();
+    const a = await asGuest(flat, 'Ada', ada);
+    const visitor = await walkIn(test.endpoint, flat, 'Vi', HERE);
+    const characterOf = (watcher: Player, id: string): string | undefined => {
+      let found: string | undefined;
+      (
+        watcher.room.state as {
+          players?: { forEach: (cb: (p: { characterId: string }, key: string) => void) => void };
+        }
+      ).players?.forEach((player, key) => {
+        if (key === id) found = player.characterId;
+      });
+      return found;
+    };
+    await until('both are in', () => characterOf(visitor, a.room.sessionId) === 'boss');
+
+    a.room.send(SPIN_MESSAGE.begin);
+    await until('a promise', () => received(a, SPIN_MESSAGE.beginAnswer).length === 1);
+    const promise = spinBeginAnswerSchema.parse(received(a, SPIN_MESSAGE.beginAnswer)[0]);
+    expect(promise.ok).toBe(true);
+    a.room.send(SPIN_MESSAGE.reveal, { clientSeed: '00112233445566778899aabbccddeeff' });
+    await until('a proof', () => received(a, SPIN_MESSAGE.revealAnswer).length === 1);
+    const answer = spinRevealAnswerSchema.parse(received(a, SPIN_MESSAGE.revealAnswer)[0]);
+    if (!answer.ok) throw new Error('expected a proof');
+    await until(
+      'the room shows who was dealt',
+      () => characterOf(visitor, a.room.sessionId) === answer.proof.characterId,
+    );
+
+    // She cannot pick: joining again as somebody else changes nothing.
+    await a.room.leave();
+    const again = await asGuest(flat, 'Ada', ada);
+    await until('she is back', () => characterOf(visitor, again.room.sessionId) !== undefined);
+    expect(characterOf(visitor, again.room.sessionId)).toBe(answer.proof.characterId);
+
+    // A visit has no account to deal to.
+    visitor.room.send(SPIN_MESSAGE.begin);
+    await until(
+      'an answer for the visit',
+      () => received(visitor, SPIN_MESSAGE.beginAnswer).length === 1,
+    );
+    expect(received(visitor, SPIN_MESSAGE.beginAnswer)[0]).toBeNull();
+    await Promise.all([again.room.leave(), visitor.room.leave()]);
   });
 });

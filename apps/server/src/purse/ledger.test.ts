@@ -4,8 +4,8 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { PURSE, PURSE_SERVER, WEAR_SLOTS, buyable, coins } from '@roomate/content';
-import { honestClaimCapMinor, ledgerBalances, type PurseRules } from '@roomate/sim';
+import { PURSE, PURSE_SERVER, VENUES, WEAR_SLOTS, buyable, coins } from '@roomate/content';
+import { honestClaimCapMinor, ledgerBalances, priceOf, type PurseRules } from '@roomate/sim';
 import { PURSE_WEAR_SLOTS, type PurseIntent } from '@roomate/shared';
 import {
   balanceOf,
@@ -173,6 +173,31 @@ describe('buying from the catalogue', () => {
       ok: false,
       code: 'owned',
     });
+  });
+});
+
+describe('buying at a venue', () => {
+  it("charges the venue's own price, the one the shelf shows, and refuses a venue nobody runs", () => {
+    const venue = VENUES.find((candidate) => candidate.priceMultiplier !== 1);
+    if (venue === undefined) throw new Error('no venue with a price of its own');
+    const shown = priceOf(NOODLES, venue.priceMultiplier);
+    expect(shown).not.toBe(price(NOODLES));
+    const at = (intentId: string, venueId: unknown): PurseIntent => ({
+      intentId,
+      kind: 'spend',
+      what: { type: 'item', id: NOODLES, params: { venueId: venueId as string } },
+    });
+    const bought = decideIntent(fresh(), at('press-0001', venue.id), RULES, NOW);
+    expect(bought.answer).toMatchObject({
+      ok: true,
+      balanceMinor: PURSE.start - (shown ?? 0),
+      receipt: { unitPriceMinor: shown },
+    });
+    for (const venueId of ['the-moon', 7, true]) {
+      const refused = decideIntent(fresh(), at('press-0002', venueId), RULES, NOW);
+      expect(refused.next).toBeUndefined();
+      expect(refused.answer).toMatchObject({ ok: false, code: 'unknown' });
+    }
   });
 });
 

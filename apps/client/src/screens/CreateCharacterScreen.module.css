@@ -85,7 +85,8 @@
   composes: display from '../kit/type.module.css';
 }
 
-.caption .long {
+/* One size for all eighteen: the longest name stays on one line on a 360 px phone. */
+.caption .who {
   font-size: calc(var(--rm-fs-display) * 0.82);
 }
 

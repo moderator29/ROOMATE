@@ -133,13 +133,19 @@ export function StudioGround({ settle, pool, set, cues }: StudioGroundProps): Re
     });
   }, [set, cues]);
 
-  useFrame(() => {
+  useFrame((state) => {
     const shown = material.uniforms['uSettle'];
     if (shown) shown.value = settle.current;
     const lit = material.uniforms['uPoolShown'];
     if (lit) lit.value = pool ? 1 : 0;
-    /* Nobody standing here leaves nothing on the floor. */
-    if (shown && cues !== undefined && !cues.standing) shown.value = 0;
+    /* His shadow goes with him: down with the lamp as he leaves, and none while nobody stands here. */
+    if (shown && cues !== undefined && cues.landedAt === null) {
+      const gone =
+        cues.leavingAt === null
+          ? 1
+          : (state.clock.elapsedTime - cues.leavingAt) / STAGE_HOME.alive.dip.out;
+      shown.value = cues.standing ? Math.max(0, 1 - gone) : 0;
+    }
   });
 
   useEffect(() => () => material.dispose(), [material]);

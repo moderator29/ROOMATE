@@ -125,7 +125,12 @@ export function MoveInLanding(): React.JSX.Element {
   const parts = useMemo(flight, []);
   const materials = useMemo(
     () => ({
-      wall: setMaterial({ colour: landing.wall }),
+      wall: setMaterial({
+        surface: 'landing',
+        colour: landing.wall,
+        second: landing.panelling,
+        third: landing.rail,
+      }),
       risers: setMaterial({ colour: stair.riser }),
       treads: setMaterial({ colour: stair.tread }),
       runner: setMaterial({ colour: stair.runner }),

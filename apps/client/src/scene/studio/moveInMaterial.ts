@@ -199,6 +199,19 @@ const SURFACE = {
       colour *= 1.0 - 0.5 * smoothstep(1.2, 2.9, vAt.y);
     }
   `,
+  /** The landing's walls: sage panels under a pale rail, as on the other side of the front door. */
+  landing: /* glsl */ `
+    float below = 1.0 - step(${n(landing.dado)}, vAt.y);
+    float along = abs(vFacing.x) > 0.5 ? vAt.z : vAt.x;
+    vec2 size = vec2(0.62, ${n(landing.dado - 0.3)});
+    vec2 cell = vec2(fract(along / size.x), (vAt.y - 0.2) / size.y);
+    vec2 edge = (vec2(0.5) - abs(cell - vec2(0.5))) * size;
+    float inset = min(edge.x, edge.y) - 0.06;
+    colour = mix(colour, uSecond, below);
+    colour *= 1.0 - below * 0.35 * (1.0 - smoothstep(0.0, 0.014, abs(inset)));
+    colour *= mix(1.0, 0.92, below * step(0.0, inset));
+    colour = mix(colour, uThird, step(abs(vAt.y - ${n(landing.dado)}), 0.028) + step(vAt.y, 0.13));
+  `,
   /** Painted timber at boot height: every heel in the building has met it. */
   scuffed: /* glsl */ `
     float scuff = smoothstep(0.56, 0.8, noise(vec2(vAt.x * 9.0, vAt.y * 60.0)) * 0.7 + noise(vec2(vAt.x * 44.0, vAt.y * 130.0)) * 0.42);

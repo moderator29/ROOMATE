@@ -51,7 +51,6 @@ import {
   Surface,
   Tabs,
 } from '../kit/index.ts';
-import { cx } from '../ui/cx.ts';
 import { tap } from '../ui/haptics.ts';
 import { useIsRoomy, useMediaQuery } from '../ui/useMediaQuery.ts';
 import { displayNameError, DISPLAY_NAME_MAX, useProfile } from '../state/profile.ts';
@@ -108,8 +107,6 @@ const KEYS_CLEAR = 68;
  * run on underneath into the ink of the choices.
  */
 const NAME_CLEAR = 136;
-/** Letters past which a name is set a size down, so it stays on one line on a small phone. */
-const LONG_NAME = 14;
 /** One column: everything the stylesheet does not put side by side. */
 const COLUMN_QUERY = '(max-width: 999px) and (min-height: 561px)';
 
@@ -363,9 +360,7 @@ export function CreateCharacterScreen(): React.JSX.Element {
               of: PLAYABLE_CHARACTERS.length,
             })}
           </p>
-          <h1 className={cx(styles.who, chosen.name.length >= LONG_NAME && styles.long)}>
-            {chosen.name}
-          </h1>
+          <h1 className={styles.who}>{chosen.name}</h1>
           <p className={styles.tagline}>{chosen.tagline}</p>
         </div>
       </section>

@@ -148,8 +148,16 @@ export const STAGE_HOME = {
    * his own colours are never touched.
    */
   lightFor: {
-    boss: { all: 1.12, face: 3.2 },
+    boss: { all: 1.12, face: 4.4 },
+    musician: { all: 1, face: 1 },
+    /* White cloth, white shoes: held under white. Measured over all eighteen on this stage. */
     billpayer: { all: 0.7, face: 0 },
+    techbro: { all: 0.82, face: 0 },
+    shopkeeper: { all: 0.86, face: 0 },
+    cryptodegen: { all: 0.92, face: 0 },
+    nurse: { all: 0.88, face: 0 },
+    server: { all: 0.9, face: 0 },
+    influencer: { all: 0.92, face: 0 },
   } as Readonly<Record<string, { readonly all: number; readonly face: number }>>,
   face: {
     colour: '#ffe6c4',
@@ -167,7 +175,7 @@ export const STAGE_HOME = {
       to: [1.15, 1.7, -0.25] as const,
     },
     glow: { size: 1.5, strength: 0.55, swell: 0.035, rate: 1.7 },
-    box: { first: 5.2, every: 8.5, for: 0.9, twist: 0.07, tilt: 0.035, hop: 0.016 },
+    box: { first: 5.2, every: 8.5, for: 0.9, twist: 0.13, tilt: 0.06, hop: 0.028 },
     /** A box with nothing in it jumps when he lands. */
     empty: { for: 0.62, up: 0.11 },
     /** The meter's wheel: turns a second when nothing is on, and when he is looking. */
@@ -206,7 +214,11 @@ export const STAGE_HOME = {
     glow: '#ffc06a',
     ambient: 0.22,
     strength: 2.7,
-    wall: '#e3bf8c',
+    wall: '#e8cba6',
+    /** The same sage panelling he waited in front of at the door of 3B. */
+    panelling: '#7d9a6c',
+    rail: '#f3e7d2',
+    dado: 0.98,
     left: 0.2,
     right: 1.95,
     back: -5.5,
@@ -264,7 +276,7 @@ export const STAGE_HOME = {
     ] as const,
     frame: 0.11,
     frameColour: '#ffe9c9',
-    leaf: '#31478a',
+    leaf: '#4b4340',
     brass: '#e6b04a',
     keep: { y: 0.98, size: [0.034, 0.13, 0.012] as const },
   },

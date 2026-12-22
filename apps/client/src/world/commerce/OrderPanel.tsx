@@ -120,7 +120,7 @@ export function OrderPanel({
       const item = brand.menu?.find((entry) => entry.id === answer.lineId)?.name ?? '';
       const what = answer.count === 1 ? item : `${String(answer.count)} x ${item}`;
       pushToast(`${brand.name}: ${what}. ${formatCoinsFull(answer.paidMinor)} paid.`, 'success');
-      setLine(`Order in: ${what}. Find a seat.`);
+      setLine(`${what}. Eaten before it reached the tray.`);
       setCount(1);
       return;
     }

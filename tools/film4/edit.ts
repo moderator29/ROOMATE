@@ -1,0 +1,53 @@
+/**
+ * The World, "Nearly there", cut for `tools/film/join.ts`: the first cut.
+ * The short film that stands alone is `editShort.ts`.
+ */
+
+import type { Cut, FilmEdit, Title } from '../film/edit.ts';
+import { SHOTS } from './shots/index.ts';
+
+const place = (text: string, under: string): readonly Title[] => [
+  { t: 0.3, until: 2.6, kind: 'place', text, under },
+];
+
+/** Every piece of the film by its shot: what is written over it, and how it follows the last. */
+export const PIECES = {
+  ridge: { shot: 'ridge' },
+  'map-day': { shot: 'map-day', melt: 0.4 },
+  'map-ride': { shot: 'map-ride' },
+  tub: { shot: 'tub', titles: place('The Green', '14:10') },
+  queue: { shot: 'queue' },
+  biscuit: { shot: 'biscuit' },
+  'map-train': { shot: 'map-train' },
+  platform: { shot: 'platform', titles: place('Riverside Central', '15:20') },
+  'taken-wide': { shot: 'taken-wide' },
+  taken: { shot: 'taken' },
+  escalator: { shot: 'escalator', titles: place('Glasswharf', '15:50') },
+  'map-dusk': { shot: 'map-dusk' },
+  gate: { shot: 'gate', titles: place('Riverside International', '16:40') },
+  belted: { shot: 'belted' },
+  sunset: { shot: 'sunset', melt: 0.5, titles: place('Gull Point', '17:50') },
+  lane: { shot: 'lane', melt: 0.5, titles: place('Fern Close', '19:30') },
+  glasshouse: { shot: 'glasshouse' },
+  supper: { shot: 'supper' },
+  'map-night': { shot: 'map-night' },
+  'dance-floor': { shot: 'dance-floor', titles: place('The Deep End', '23:10') },
+  'row-night': { shot: 'row-night', melt: 0.5 },
+  hush: { shot: 'hush', titles: place('Flat 3B', '00:05') },
+  down: { shot: 'down' },
+  sits: { shot: 'sits' },
+} as const satisfies Readonly<Record<string, Cut>>;
+
+export const END = {
+  seconds: 4,
+  line: 'Slow is smooth. Smooth is fast.',
+} as const;
+
+export const EDIT: FilmEdit = {
+  name: 'the-world',
+  shots: SHOTS,
+  cuts: Object.values(PIECES),
+  /* The music stops where he sits by the sea, and again at the flat's door. */
+  music: [],
+  end: END,
+};

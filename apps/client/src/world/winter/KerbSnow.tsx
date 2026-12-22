@@ -49,6 +49,8 @@ export function KerbSnow({ layout }: { readonly layout: DistrictLayout }): React
       roughness: KERB_SNOW.slush.roughness,
       metalness: 0,
       side: DoubleSide,
+      /* Flat on the ground: its far side is never in front of its near one, so once is enough. */
+      forceSinglePass: true,
       polygonOffset: true,
       polygonOffsetFactor: -2,
       polygonOffsetUnits: -2,

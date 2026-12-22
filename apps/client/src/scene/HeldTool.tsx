@@ -30,7 +30,6 @@ import {
   MeshStandardMaterial,
   type Object3D,
   Quaternion,
-  SphereGeometry,
   Vector3,
 } from 'three';
 import {
@@ -44,6 +43,7 @@ import {
 } from '@roomate/content';
 import type { MotionRef } from './motion.ts';
 import { BasketShape } from './BasketShape.tsx';
+import { SackShape, sackHang, sackSag, type SackHang } from './SackShape.tsx';
 import { SockShape } from './SockShape.tsx';
 
 /** What the rig is playing, written by the rig every frame. */
@@ -66,10 +66,9 @@ function matte(colour: string): Material {
 
 const box = new BoxGeometry(1, 1, 1);
 const tube = new CylinderGeometry(1, 1, 1, 14);
-const ball = new SphereGeometry(1, 14, 10);
 
 interface PieceProps {
-  readonly geometry: 'box' | 'tube' | 'ball';
+  readonly geometry: 'box' | 'tube';
   readonly colour: string;
   readonly at: readonly [number, number, number];
   readonly size: readonly [number, number, number];
@@ -77,7 +76,7 @@ interface PieceProps {
 }
 
 function Piece({ geometry, colour, at, size, turn = [0, 0, 0] }: PieceProps): React.JSX.Element {
-  const shape = geometry === 'box' ? box : geometry === 'tube' ? tube : ball;
+  const shape = geometry === 'box' ? box : tube;
   return (
     <mesh
       geometry={shape}
@@ -254,9 +253,7 @@ function ToolShape({ tool }: { readonly tool: HandTool }): React.JSX.Element {
     case 'mug':
       return <Piece geometry="tube" colour={C.mug} at={[0, 0, 0.03]} size={[0.04, 0.09, 0.04]} />;
     case 'bin-bag':
-      return (
-        <Piece geometry="ball" colour={C.binBag} at={[0, -0.2, 0.02]} size={[0.18, 0.24, 0.16]} />
-      );
+      return <SackShape />;
     case 'plug':
       return <Piece geometry="box" colour={C.plug} at={[0, 0, 0.03]} size={[0.045, 0.035, 0.06]} />;
     case 'remote':
@@ -330,6 +327,7 @@ export function toolsNow(
 }
 
 const UP = new Vector3(0, 1, 0);
+const ACROSS = new Vector3(1, 0, 0);
 const ahead = new Vector3();
 const upper = new Vector3();
 const lower = new Vector3();
@@ -366,6 +364,7 @@ export function HeldTools({
   const [mounted, setMounted] = useState<readonly HandTool[]>([]);
   const right = useRef(new Vector3());
   const left = useRef(new Vector3());
+  const sack = useRef<SackHang>({ lean: 0, weightAt: null });
 
   useFrame((_, delta) => {
     const shown = new Set<HandTool>();
@@ -446,8 +445,17 @@ export function HeldTools({
             group.position.y = floorY;
           }
           group.quaternion.copy(yaw);
+          if (def.tool === 'bin-bag') {
+            ahead.set(Math.sin(facing), 0, Math.cos(facing));
+            base.getWorldPosition(feetAt);
+            const pawAhead = ahead.dot(reach.subVectors(paw, feetAt)) / size;
+            tilt.setFromAxisAngle(ACROSS, sackHang(sack.current, pawAhead, delta).lean);
+            group.quaternion.multiply(tilt);
+            group.scale.y *= sackSag((paw.y - floorY) / size);
+          }
         }
       }
+      if (!out.current.has('bin-bag')) sack.current.weightAt = null;
     }
     for (const [tool, group] of groups.current) group.visible = shown.has(tool);
     const missing = [...shown].some((tool) => !mounted.includes(tool));

@@ -111,6 +111,24 @@ export const TOOL_LOOK = {
   brush: { length: 0.2, width: 0.06 },
   basket: { width: 0.44, depth: 0.32, height: 0.26 },
   rug: { width: 0.7, drop: 0.62 },
+  /**
+   * The tied bin bag, metres: its size from the knot down, its folds, how
+   * quickly its weight follows the paw (per second), the most it leans
+   * (radians), and how far off the floor it sags to, never lower.
+   */
+  sack: {
+    drop: 0.36,
+    radius: 0.145,
+    flat: 0.86,
+    around: 40,
+    folds: 10,
+    fold: 0.16,
+    lump: 0.09,
+    follow: 9,
+    mostLean: 0.32,
+    clear: 0.012,
+    leastTall: 0.6,
+  },
   colours: {
     handle: '#b98a5a',
     broomHead: '#3f6f8f',

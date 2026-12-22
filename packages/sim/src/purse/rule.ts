@@ -33,7 +33,13 @@ export interface PurseSight {
   readonly owned: Readonly<Record<string, number>>;
   /** The sim day of the purse's own life it is now, by the server's clock. */
   readonly day: number;
-  /** Everything this purse has been paid for, oldest first. */
+  /**
+   * Which of this player's lives is asking, by the server's own count: 1 is
+   * the first, and starting over makes the next. A day's number comes round
+   * again in every life, so a key made from one says which life as well.
+   */
+  readonly life: number;
+  /** Everything this purse has been paid for, oldest first, in every life. */
   readonly earned: readonly PastEarning[];
 }
 
@@ -52,8 +58,10 @@ export type PurseQuote =
       readonly amountMinor: number;
       /** The words for the ledger line. */
       readonly label: string;
-      /** Set for an earning that is paid once: `day-bonus:day-12`. */
+      /** Set for an earning that is paid once: `day-bonus:life-2:day-12`. */
       readonly onceKey?: string;
+      /** Set for an earning paid at most once in a day of the purse's own, whatever it was for. */
+      readonly oncePerDay?: boolean;
     }
   | { readonly ok: false; readonly code: 'unknown' | 'invalid' | 'owned' | 'limit' };
 

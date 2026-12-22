@@ -156,6 +156,8 @@ export const PURSE_SERVER = {
    * touch three. `income.test.ts` holds it between that and a twentieth more.
    */
   earnPerHourMinor: coins(3200),
+  /** How many of a player's lives a purse remembers by their marks. The day's limits, not this, are what hold earning. */
+  livesKept: 50,
   /** How many ledger lines a view carries, newest first. */
   entriesShown: 50,
   /** Guest purses one address may open in an hour. */

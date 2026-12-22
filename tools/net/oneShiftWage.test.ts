@@ -9,7 +9,14 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { PURSE, WORK, coins, oddJobById, shiftById } from '../../packages/content/src/index.ts';
+import {
+  CLOCK,
+  PURSE,
+  WORK,
+  coins,
+  oddJobById,
+  shiftById,
+} from '../../packages/content/src/index.ts';
 import { purseGuestSchema } from '../../packages/shared/src/index.ts';
 import { STARTER_PURSE_RULES } from '../../packages/sim/src/index.ts';
 import type * as WorkModule from '../../apps/client/src/screens/work/workStore.ts';
@@ -18,6 +25,7 @@ import type * as GameModule from '../../apps/client/src/game/store.ts';
 import type * as JarModule from '../../apps/client/src/state/jar.ts';
 import type * as PlaceModule from '../../apps/client/src/world/place/placeStore.ts';
 import type * as ProfileModule from '../../apps/client/src/state/profile.ts';
+import type * as WipeModule from '../../apps/client/src/state/wipe.ts';
 import { Purse } from '../../apps/server/src/purse/service.js';
 import { MemoryPurseStore } from '../../apps/server/src/purse/store.js';
 import { servePurse, type PurseServer } from '../../apps/server/src/purse/testPurseServer.js';
@@ -38,6 +46,7 @@ interface Client {
   readonly jar: typeof JarModule;
   readonly place: typeof PlaceModule;
   readonly profile: typeof ProfileModule;
+  readonly wipe: typeof WipeModule;
 }
 
 /** The client as a page loads it. Calling it again is a reload: only what was saved is left. */
@@ -50,13 +59,31 @@ async function open(): Promise<Client> {
     place: await import('../../apps/client/src/world/place/placeStore.ts'),
     earn: await import('../../apps/client/src/state/earn.ts'),
     work: await import('../../apps/client/src/screens/work/workStore.ts'),
+    wipe: await import('../../apps/client/src/state/wipe.ts'),
   };
-  client.jar.useJar.setState({ papers: [{ id: 'work-permit', issuedDay: 1 }] });
+  givePapers(client);
   return client;
 }
 
+function givePapers({ jar }: Client): void {
+  jar.useJar.setState({ papers: [{ id: 'work-permit', issuedDay: 1 }] });
+}
+
+/** "Start again" in the Den, and the new raccoon's papers. */
+function startOver(client: Client): void {
+  client.wipe.wipeSave();
+  givePapers(client);
+}
+
+/** How far the server's clock has been moved on, in milliseconds. */
+let later = 0;
+/** One day of the purse's own: 36 real minutes. */
+const PURSE_DAY_MS = CLOCK.secondsPerSimHour * 24 * 1000;
+
 async function serve(serverCoins: boolean): Promise<void> {
-  purse = new Purse(new MemoryPurseStore(), STARTER_PURSE_RULES, Date.now, { serverCoins });
+  purse = new Purse(new MemoryPurseStore(), STARTER_PURSE_RULES, () => Date.now() + later, {
+    serverCoins,
+  });
   server = await servePurse(purse);
   vi.stubEnv('VITE_SERVER_URL', server.url);
 }
@@ -65,6 +92,7 @@ const realFetch = globalThis.fetch;
 
 beforeEach(() => {
   line = 'up';
+  later = 0;
   saved.clear();
   vi.stubEnv('VITE_PURSE', 'server');
   vi.stubGlobal('window', {
@@ -132,6 +160,9 @@ async function serverGot(): Promise<number> {
   const guest = purseGuestSchema.parse(JSON.parse(saved.get('roomate.purse.guest.v1') ?? 'null'));
   return (await purse.view(guest.playerId)).balanceMinor - PURSE.start;
 }
+
+let runs = 0;
+const newRun = (): string => `test-run-${String((runs += 1))}`;
 
 const CARD = coins(210);
 /** The same shift by the device's own rule, played perfectly. */
@@ -238,6 +269,126 @@ describe('with the server settling work', () => {
       server: coins(90) - WORK.missDockMinor,
       device: 0,
     });
+  }, 30_000);
+});
+
+describe('starting over', () => {
+  beforeEach(() => serve(true));
+
+  const entries = async (type: string): Promise<number> => {
+    const guest = purseGuestSchema.parse(JSON.parse(saved.get('roomate.purse.guest.v1') ?? 'null'));
+    const view = await purse.view(guest.playerId);
+    return view.entries.filter((entry) => entry.type === type).length;
+  };
+
+  it('the new raccoon’s first shift, on day 1 at the same place, is worked and paid once', async () => {
+    const client = await open();
+    await workShift(client, PORTER, 1);
+    await answered(client);
+    startOver(client);
+    expect(client.work.useWork.getState()).toMatchObject({ shiftsWorked: 0, doneToday: [] });
+    await workShift(client, PORTER, 1);
+    await answered(client);
+    await client.earn.resendEarnings();
+    expect({ server: await serverGot(), device: deviceGot(client) }).toEqual({
+      server: 2 * CARD,
+      device: 0,
+    });
+  }, 30_000);
+
+  it('five times in one day of the purse is still two paid shifts, four odd jobs and one bonus', async () => {
+    const client = await open();
+    const job = oddJobById(BINS);
+    if (job === undefined) throw new Error('no bins');
+    const bonuses: string[] = [];
+    const bonus = async (): Promise<void> => {
+      const told = await new Promise<EarnModule.Earned>((settled) => {
+        client.earn.earnCoin(
+          { runId: newRun(), type: 'day-bonus', id: 'day-1', deviceMinor: 1, note: 'A clean day' },
+          { day: 1, minuteOfDay: 0 },
+          settled,
+        );
+      });
+      bonuses.push(told.state);
+    };
+    const live = async (): Promise<void> => {
+      await workShift(client, PORTER, 1);
+      await vi.waitFor(() => {
+        expect(client.work.useWork.getState().done?.pay).not.toBe('waiting');
+      }, 5000);
+      await client.work.useWork.getState().askPayLeft();
+      client.place.usePlace.getState().placeAt(job.placeId, { x: 0, z: 0, facing: 0 });
+      expect(client.work.useWork.getState().takeOddJob(BINS)).toEqual({ ok: true });
+      await vi.waitFor(() => {
+        expect(client.work.useWork.getState().done?.pay).not.toBe('waiting');
+      }, 5000);
+      await bonus();
+    };
+    await live();
+    for (let n = 0; n < 5; n += 1) {
+      startOver(client);
+      await live();
+    }
+    expect({
+      shifts: await entries('shift'),
+      oddJobs: await entries('odd-job'),
+      bonuses: await entries('day-bonus'),
+      device: deviceGot(client),
+    }).toEqual({ shifts: 2, oddJobs: 4, bonuses: 1, device: 0 });
+    expect(bonuses).toEqual(['paid', 'refused', 'refused', 'refused', 'refused', 'refused']);
+
+    // Refused for today, not for good: this life's day 1 is its own.
+    later = PURSE_DAY_MS;
+    await bonus();
+    expect(bonuses.at(-1)).toBe('paid');
+  }, 60_000);
+
+  it('a day on the Roster with the same number is another day', async () => {
+    const client = await open();
+    const dayOnTheBooks = async (): Promise<void> => {
+      client.work.useWork.setState({
+        roster: { rosterId: 'hall-books', signedDay: 1, misses: 0, lastPaidDay: 1 },
+      });
+      client.work.useWork.getState().settleDay(3);
+      await vi.waitFor(() => expect(saved.get('roomate.coin.asks.v1')).toBe('[]'), 5000);
+    };
+    await dayOnTheBooks();
+    startOver(client);
+    later = PURSE_DAY_MS;
+    await dayOnTheBooks();
+    expect(await entries('roster')).toBe(2);
+  }, 30_000);
+
+  it('with no line, a life still starts, and is paid when there is one', async () => {
+    const client = await open();
+    await workShift(client, PORTER, 1);
+    await answered(client);
+    line = 'gone';
+    startOver(client);
+    // He was told of a paid shift before the line went.
+    client.work.useWork.setState({ payLeft: { shifts: 1, oddJobs: 4, nextDayInMs: 60_000 } });
+    playShift(client, PORTER, 1);
+    expect(client.work.useWork.getState().done?.pay).toBe('waiting');
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    line = 'up';
+    await client.earn.resendEarnings();
+    expect(await serverGot()).toBe(2 * CARD);
+  }, 30_000);
+
+  it('a wage the last raccoon was still owed is not paid into the new one’s pocket', async () => {
+    await server.stop();
+    await serve(false);
+    const client = await open();
+    line = 'gone';
+    client.work.useWork.setState({ payLeft: 'device' });
+    playShift(client, PORTER, 1);
+    startOver(client);
+    expect(saved.get('roomate.coin.asks.v1')).toBe('[]');
+    line = 'up';
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    await client.earn.resendEarnings();
+    expect(deviceGot(client)).toBe(0);
+    expect(client.work.useWork.getState().earnedMinor).toBe(0);
   }, 30_000);
 });
 

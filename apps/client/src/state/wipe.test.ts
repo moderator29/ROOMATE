@@ -25,6 +25,12 @@ import { useProfile } from './profile.ts';
 import { useThings } from './things.ts';
 import { wipeSave } from './wipe.ts';
 
+/** Save files that belong to the player or the device, and outlive a raccoon. */
+const NOT_THE_RACCOONS: ReadonlySet<string> = new Set([
+  // Whether Nosy may answer, and how: a setting.
+  'copilot/settings.ts',
+]);
+
 const AT = { day: 201, minuteOfDay: 540 };
 
 /** One finished day, as the recap store stores them. */
@@ -128,22 +134,30 @@ describe('starting again', () => {
      * The real guard, and the reason it reads the source rather than the
      * stores: a store added later that forgets to join `wipeSave` is this
      * bug all over again, and no amount of testing the four we know about
-     * would catch the fifth. So: every module in this folder that persists
-     * something under a `roomate.` key must be imported here.
+     * would catch the fifth. So: every module in the client that persists
+     * something under a `roomate.` key must be imported here. It read this
+     * folder alone once, and the work, life, larder and comedy stores, which
+     * live with their screens, outlived the raccoon they belonged to.
      */
-    const here = fileURLToPath(new URL('.', import.meta.url));
-    const wipe = readFileSync(join(here, 'wipe.ts'), 'utf8');
-    const persists = readdirSync(here).filter((file) => {
-      if (!file.endsWith('.ts') || file.endsWith('.test.ts') || file === 'wipe.ts') return false;
-      return /'roomate\.[a-z]+\.v\d+'/.test(readFileSync(join(here, file), 'utf8'));
-    });
+    const src = fileURLToPath(new URL('..', import.meta.url));
+    const wipe = readFileSync(join(src, 'state/wipe.ts'), 'utf8');
+    const persists = readdirSync(src, { recursive: true, encoding: 'utf8' })
+      .map((file) => file.replaceAll('\\', '/'))
+      .filter((file) => {
+        if (!/\.tsx?$/.test(file) || file.includes('.test.')) return false;
+        if (NOT_THE_RACCOONS.has(file)) return false;
+        return /^const \w*KEY = 'roomate\.[a-z]+\.v\d+'/m.test(
+          readFileSync(join(src, file), 'utf8'),
+        );
+      });
 
     expect(persists.length, 'found no save files at all, so this guard is asleep').toBeGreaterThan(
       3,
     );
     for (const file of persists) {
+      const from = file.startsWith('state/') ? file.replace('state/', './') : `../${file}`;
       expect(
-        wipe.includes(`./${file}`),
+        wipe.includes(`'${from}'`),
         `${file} saves a player and the wipe never clears it`,
       ).toBe(true);
       /*
@@ -152,7 +166,7 @@ describe('starting again', () => {
        * which clears nothing at all. So the store's own hook has to be
        * called: every persisting module exports exactly one.
        */
-      const source = readFileSync(join(here, file), 'utf8');
+      const source = readFileSync(join(src, file), 'utf8');
       const hook = /export const (use[A-Z]\w*)/.exec(source)?.[1];
       expect(hook, `${file} saves a player but exports no store to clear`).toBeDefined();
       expect(

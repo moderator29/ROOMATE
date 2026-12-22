@@ -92,6 +92,8 @@ export interface ComedyState {
   readonly earn: (nickname: Nickname) => void;
   readonly episode: (day: number, episode: Episode) => void;
   readonly post: (post: Omit<ChatPost, 'id'>) => void;
+  /** The jokes were the last raccoon's (`wipeSave`). */
+  readonly reset: () => void;
 }
 
 /** Bubble ids well clear of the flat's own, which count up from one. */
@@ -202,6 +204,10 @@ export const useComedyView = create<ComedyState>((set, get) => ({
   post: (post) => {
     const id = `bit-${String(post.day)}-${String(Math.round(post.minute))}-${String(get().chat.length)}`;
     set({ chat: [...get().chat, { ...post, id }].slice(-CHAT_KEPT) });
+    writeKept(get());
+  },
+  reset: () => {
+    set({ nicknames: [], episodes: {}, chat: [], last: null, clipOffer: false });
     writeKept(get());
   },
 }));

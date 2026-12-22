@@ -34,6 +34,8 @@ function store(ids: readonly string[]): void {
 export interface SavedPlaces {
   readonly ids: readonly string[];
   readonly toggle: (id: string) => void;
+  /** Another raccoon's bookmarks go with them (`wipeSave`). */
+  readonly reset: () => void;
 }
 
 export const useSavedPlaces = create<SavedPlaces>((set, get) => ({
@@ -44,5 +46,9 @@ export const useSavedPlaces = create<SavedPlaces>((set, get) => ({
       : [...get().ids, id];
     store(ids);
     set({ ids });
+  },
+  reset: () => {
+    store([]);
+    set({ ids: [] });
   },
 }));

@@ -141,6 +141,21 @@ Built: with `params.venueId`, the server looks the venue up in content (`venueBy
 
 **What is left, asked before a shift starts** (the coordinator's ruling). `GET /purse/work-left` answers `{ settles, shifts, oddJobs, nextDayInMs }`, by the same count the rules refuse with. On the client: `askPayLeft()` on the work store asks, `useWorkPay('shift' | 'odd')` says `paid` or `practice`, and `payFor(kind, left)` is the plain function under it. Nothing left, or nobody to ask, is `practice`: offered as unpaid, for experience, and marked so before it is pressed. Whether a run is practice is fixed as it starts. The purse's day does not move on with settled work.
 
+**Starting over is a new life** (22 December ruling). The device marks each life when the raccoon starts (`state/thisLife.ts`, sent as `params.life` on every earning), so a life can start with no line; the server gives the mark a number, its own, in the same write as the first thing that life is paid for (`PurseRecord.lives`). No mark is the purse's first life, whose keys are as they always were, so nothing paid before is paid again. A new life opens no more paid work: two shifts, four odd jobs, one Roster day and one day bonus in a day of the purse, however many lives are started in it. The mark goes with the save to another device.
+
+Keys made from a day's number, and what keeps each apart:
+
+| Key                                                                                            | Whose day                              | After starting over                                                                           |
+| ---------------------------------------------------------------------------------------------- | -------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `day-bonus:day-N`, asked by a device                                                           | the device's                           | carries the life: `day-bonus:life-2:day-1`                                                    |
+| the Roster's run id                                                                            | the device's                           | carries the life's mark                                                                       |
+| shift and odd job run ids                                                                      | none: random for each run              | never had the fault                                                                           |
+| `chore:<id>:own-day-N`, `day-bonus:own-day-N`                                                  | the purse's own, on the server's clock | cannot come round again                                                                       |
+| `rent:<home>:<due>:<today>`                                                                    | the home's, on the server's clock      | cannot come round again                                                                       |
+| `ticket-`, `door-` and `buy-<day>-<minute>` ids (`NightSheet`, `DoorSheet`, `ForecourtScreen`) | the device's                           | can repeat at the same day and minute; to become random ids when spending moves to the server |
+
+A server prize for days played is keyed by its milepost (`played:30`), never by a day or a run of days.
+
 **Chores and the day bonus** keep their own switches and are paid by the room (`backend-contract.md`, sections 3 and 3b). An hourly ceiling (`PURSE_SERVER.earnPerHourMinor`) stands over everything.
 
 ## 9. Guests, visits and offline

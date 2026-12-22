@@ -43,6 +43,7 @@ import {
   wornOf,
   type PurseRecord,
 } from './ledger.js';
+import { parseRecord } from './store.js';
 
 const NOW = Date.parse('2026-12-22T10:00:00Z');
 
@@ -621,6 +622,91 @@ describe('wearing', () => {
       ok: false,
       code: 'not-worn-there',
     });
+  });
+});
+
+describe('starting over', () => {
+  const DAY = 36 * 60_000;
+  const FIRST = 'a1a1a1a1a1a1a1a1';
+  const SECOND = 'b2b2b2b2b2b2b2b2';
+  const bonus = (intentId: string, id: string, life?: string): PurseIntent => ({
+    intentId,
+    kind: 'earn',
+    what: { type: 'day-bonus', id, ...(life === undefined ? {} : { params: { life } }) },
+  });
+  const ask = (record: PurseRecord, intent: PurseIntent, now: number) => {
+    const decided = decideIntent(record, intent, STARTER_PURSE_RULES, now);
+    return {
+      said: decided.answer.ok ? 'paid' : decided.answer.code,
+      record: decided.next ?? record,
+    };
+  };
+
+  it('day 1 comes round again and is paid again, but not in the same day of the purse', () => {
+    const once = ask(fresh(), bonus('bonus-press-1', 'day-1', FIRST), NOW);
+    expect(once.said).toBe('paid');
+    expect(ask(once.record, bonus('bonus-press-2', 'day-1', SECOND), NOW + 1).said).toBe('limit');
+    const next = ask(once.record, bonus('bonus-press-2', 'day-1', SECOND), NOW + DAY);
+    expect(next.said).toBe('paid');
+    // The same life's same day is still one day, whichever device asks.
+    expect(ask(next.record, bonus('bonus-press-3', 'day-1', SECOND), NOW + 2 * DAY).said).toBe(
+      'done-already',
+    );
+    expect(ask(next.record, bonus('bonus-press-4', 'day-1', FIRST), NOW + 2 * DAY).said).toBe(
+      'done-already',
+    );
+  });
+
+  it('the server gives each life its number, once, when it is first paid', () => {
+    let record = fresh();
+    expect(record.lives).toEqual([]);
+    record = ask(record, bonus('bonus-press-1', 'day-1', FIRST), NOW).record;
+    // A refusal writes nothing, so a life nobody was paid for is not kept.
+    record = ask(record, bonus('bonus-press-2', 'day-1', SECOND), NOW + 1).record;
+    expect(record.lives).toEqual([{ number: 2, mark: FIRST, at: NOW }]);
+    record = ask(record, bonus('bonus-press-3', 'day-2', FIRST), NOW + DAY).record;
+    record = ask(record, bonus('bonus-press-4', 'day-1', SECOND), NOW + 2 * DAY).record;
+    expect(record.lives.map((life) => [life.number, life.mark])).toEqual([
+      [2, FIRST],
+      [3, SECOND],
+    ]);
+    expect(record.onceKeys).toEqual([
+      'day-bonus:life-2:day-1',
+      'day-bonus:life-2:day-2',
+      'day-bonus:life-3:day-1',
+    ]);
+  });
+
+  it('a purse from before lives were counted keeps its days: none is paid twice', () => {
+    const stored = JSON.parse(JSON.stringify(fresh())) as Record<string, unknown>;
+    delete stored['lives'];
+    const old = parseRecord({ ...stored, onceKeys: ['day-bonus:day-5'] });
+    expect(ask(old, bonus('bonus-press-1', 'day-5'), NOW).said).toBe('done-already');
+    expect(ask(old, bonus('bonus-press-2', 'day-6'), NOW).said).toBe('paid');
+  });
+
+  it('refuses a life that is not a mark, and writes nothing', () => {
+    const record = fresh();
+    for (const life of ['life-2', '', 'A1A1A1A1A1A1A1A1']) {
+      const asked = ask(record, bonus('bonus-press-1', 'day-1', life), NOW);
+      expect(asked.said).toBe('invalid');
+      expect(asked.record).toBe(record);
+    }
+  });
+
+  it('forgets the oldest marks and never gives a number twice', () => {
+    let record = fresh();
+    const mark = (n: number): string => n.toString(16).padStart(16, '0');
+    for (let n = 0; n < PURSE_SERVER.livesKept + 5; n += 1) {
+      record = ask(
+        record,
+        bonus(`bonus-press-${String(n)}`, 'day-1', mark(n)),
+        NOW + n * DAY,
+      ).record;
+    }
+    expect(record.lives).toHaveLength(PURSE_SERVER.livesKept);
+    expect(record.lives.at(-1)?.number).toBe(PURSE_SERVER.livesKept + 6);
+    expect(new Set(record.onceKeys).size).toBe(PURSE_SERVER.livesKept + 5);
   });
 });
 

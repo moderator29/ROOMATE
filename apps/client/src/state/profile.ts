@@ -46,6 +46,8 @@ import {
   touchStreak,
   type Streak,
 } from '@roomate/sim';
+// Read before this file first writes: with no raccoon on the device yet, a life starts here.
+import './thisLife.ts';
 import { WELCOME_STEP_IDS, type WelcomeStepId } from './welcomeSteps.ts';
 import { reportSaveIssue } from './saveHealth.ts';
 

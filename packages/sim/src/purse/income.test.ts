@@ -85,7 +85,7 @@ function afterMinor(day: Day): number {
     const paid = (type: string, id: string): number => {
       const quote = STARTER_PURSE_RULES.earn[type]?.(
         { type, id, count: 1, params: {}, dayKey: '2026-12-22' },
-        { balanceMinor: 0, owned: {}, day: 1000, earned },
+        { balanceMinor: 0, life: 1, owned: {}, day: 1000, earned },
       );
       if (quote === undefined || !quote.ok) throw new Error(`${type} ${id} was refused`);
       earned.push({ type, id, day: 1000 });

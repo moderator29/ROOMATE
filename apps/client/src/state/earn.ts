@@ -14,9 +14,15 @@
 
 import { z } from 'zod';
 import type { WalletClock } from '@roomate/sim';
-import { purseIntentSchema, type PurseIntent, type PurseRefusal } from '@roomate/shared';
+import {
+  purseIntentSchema,
+  purseLifeSchema,
+  type PurseIntent,
+  type PurseRefusal,
+} from '@roomate/shared';
 import { useJar } from './jar.ts';
 import { playsOnServer, purseLink } from './onePurse.ts';
+import { lifeMark } from './thisLife.ts';
 
 const ASKS_KEY = 'roomate.coin.asks.v1';
 /** More unanswered asks than this and the oldest are let go: it is a day's work many times over. */
@@ -47,6 +53,8 @@ const askSchema = z.object({
   id: z.string(),
   deviceMinor: z.number().int().nonnegative(),
   note: z.string(),
+  /** The life it was earned in. */
+  life: purseLifeSchema.nullable().catch(null).default(null),
   at: z.object({ day: z.number().int(), minuteOfDay: z.number() }),
 });
 type KeptAsk = z.infer<typeof askSchema>;
@@ -74,6 +82,8 @@ function writeAsks(asks: readonly KeptAsk[]): void {
  * keep the newest few hundred, and a day's work would push out the story's.
  */
 function payOnDevice(ask: KeptAsk): Earned {
+  // A raccoon who has been deleted is not paid into the next one's pocket.
+  if (ask.life !== lifeMark()) return { state: 'refused', code: 'device' };
   if (ask.deviceMinor <= 0) return { state: 'refused', code: 'device' };
   const paid = useJar.getState().earn(ask.deviceMinor, ask.note, ask.at);
   return paid.ok
@@ -91,7 +101,11 @@ async function askServer(ask: KeptAsk): Promise<Earned> {
   const intent: PurseIntent = {
     intentId: ask.runId,
     kind: 'earn',
-    what: { type: ask.type, id: ask.id },
+    what: {
+      type: ask.type,
+      id: ask.id,
+      ...(ask.life === null ? {} : { params: { life: ask.life } }),
+    },
   };
   const sent = await transport.intent(who, intent);
   if (!sent.sent) return { state: 'waiting' };
@@ -119,13 +133,25 @@ function send(ask: KeptAsk): Promise<Earned> {
  * pays, when the server has answered otherwise.
  */
 export function earnCoin(ask: EarnAsk, at: WalletClock, settled: (result: Earned) => void): void {
-  const kept: KeptAsk = { ...ask, at: { day: at.day, minuteOfDay: at.minuteOfDay } };
+  const kept: KeptAsk = {
+    ...ask,
+    life: lifeMark(),
+    at: { day: at.day, minuteOfDay: at.minuteOfDay },
+  };
   if (!playsOnServer()) {
     settled(payOnDevice(kept));
     return;
   }
   writeAsks([...readAsks().filter((one) => one.runId !== ask.runId), kept]);
-  void send(kept).then(settled);
+  void send(kept).then((result) => {
+    // Started over while it was in the air: there is nobody left to tell.
+    if (kept.life === lifeMark()) settled(result);
+  });
+}
+
+/** Let go of every wage not answered yet: the raccoon who was owed them is gone (`wipeSave`). */
+export function forgetEarnings(): void {
+  writeAsks([]);
 }
 
 /** Send again whatever has not been answered: on opening a screen that earns. */

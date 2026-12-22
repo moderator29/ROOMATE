@@ -53,18 +53,19 @@ import {
   type Wallet,
   type WalletClock,
 } from '@roomate/sim';
-import type {
-  PurseAnswer,
-  PurseClaimLocal,
-  PurseEntry,
-  PurseEntryKind,
-  PurseIntent,
-  PurseRefusal,
-  PurseView,
-  PurseWearSlot,
-  PurseWorkLeft,
-  PurseWorn,
-  PurseWornAnswer,
+import {
+  purseLifeSchema,
+  type PurseAnswer,
+  type PurseClaimLocal,
+  type PurseEntry,
+  type PurseEntryKind,
+  type PurseIntent,
+  type PurseRefusal,
+  type PurseView,
+  type PurseWearSlot,
+  type PurseWorkLeft,
+  type PurseWorn,
+  type PurseWornAnswer,
 } from '@roomate/shared';
 
 /** What the simulation's ledger line has no place for, kept beside it. */
@@ -103,6 +104,14 @@ export const NO_FLAT_THINGS: FlatThings = {
   barServed: [],
 };
 
+/** One life after the first: the server's number for it, and the device's mark. */
+export interface Life {
+  readonly number: number;
+  readonly mark: string;
+  /** Real time the server first heard of it. */
+  readonly at: number;
+}
+
 /** Everything the server keeps about one player's purse. */
 export interface PurseRecord {
   readonly playerId: string;
@@ -126,6 +135,11 @@ export interface PurseRecord {
    * repeat. See `Purse.give`.
    */
   readonly owed: readonly Owed[];
+  /**
+   * The lives this player has started since the first, oldest first, each
+   * written with the first thing it was paid for. Only the newest are kept.
+   */
+  readonly lives: readonly Life[];
   /** For a guest: a hash of the secret their browser holds. Never the secret. */
   readonly secretHash?: string | undefined;
 }
@@ -191,6 +205,7 @@ export function openRecord(playerId: string, now: number, secretHash?: string): 
     claimedLocal: false,
     spin: NO_SPINS,
     owed: [],
+    lives: [],
     secretHash,
   };
 }
@@ -287,6 +302,7 @@ export interface Change {
   readonly claimedLocal?: boolean;
   readonly spin?: SpinBook;
   readonly owed?: readonly Owed[];
+  readonly lives?: readonly Life[];
 }
 
 /**
@@ -321,6 +337,7 @@ export function adopt(
     claimedLocal: change.claimedLocal ?? record.claimedLocal,
     spin: change.spin ?? record.spin,
     owed: change.owed ?? record.owed,
+    lives: change.lives ?? record.lives,
   };
 }
 
@@ -348,6 +365,30 @@ function earningsOf(record: PurseRecord): PastEarning[] {
     found.push({ type: mark.type, id: mark.id, day: purseSimDay(record, mark.at) });
   });
   return found;
+}
+
+/**
+ * Which life an ask comes from, and the lives as they would be written if it
+ * is paid. A mark not heard before is a new life and gets the next number. No
+ * mark is the first life: a raccoon from before lives were counted. Null for
+ * a mark that is not one.
+ */
+function lifeOf(
+  record: PurseRecord,
+  params: PurseIntent['what']['params'],
+  now: number,
+): { readonly number: number; readonly lives: readonly Life[] } | null {
+  const said = params?.['life'];
+  if (said === undefined) return { number: 1, lives: record.lives };
+  const mark = purseLifeSchema.safeParse(said);
+  if (!mark.success) return null;
+  const known = record.lives.find((life) => life.mark === mark.data);
+  if (known !== undefined) return { number: known.number, lives: record.lives };
+  const number = (record.lives.at(-1)?.number ?? 1) + 1;
+  return {
+    number,
+    lives: [...record.lives, { number, mark: mark.data, at: now }].slice(-PURSE_SERVER.livesKept),
+  };
 }
 
 /** What this player earned in the hour before `now`. */
@@ -449,6 +490,10 @@ export function decideIntent(
 
   const rule = rules[intent.kind][intent.what.type];
   if (rule === undefined) return refuse(record, 'unknown');
+  const life = lifeOf(record, intent.what.params, now);
+  if (life === null) return refuse(record, 'invalid');
+  const day = purseSimDay(record, now);
+  const paidFor = earningsOf(record);
   const quote = rule(
     {
       type: intent.what.type,
@@ -460,8 +505,9 @@ export function decideIntent(
     {
       balanceMinor: balanceOf(record),
       owned: ownedCounts(record.till.holdings.inventory),
-      day: purseSimDay(record, now),
-      earned: earningsOf(record),
+      day,
+      life: life.number,
+      earned: paidFor,
     },
   );
   if (!quote.ok) return refuse(record, quote.code);
@@ -491,12 +537,23 @@ export function decideIntent(
   if (quote.onceKey !== undefined && record.onceKeys.includes(quote.onceKey)) {
     return refuse(record, 'done-already');
   }
+  if (
+    quote.oncePerDay === true &&
+    paidFor.some((line) => line.type === intent.what.type && line.day === day)
+  ) {
+    return refuse(record, 'limit');
+  }
   if (earnedLastHour(record, now) + quote.amountMinor > PURSE_SERVER.earnPerHourMinor) {
     return refuse(record, 'limit');
   }
   const earned = credit(wallet, quote.amountMinor, 'earn', quote.label, clock);
   if (!earned.ok) return refuse(record, 'invalid');
-  const next = adopt(record, { wallet: earned.wallet, onceKey: quote.onceKey }, mark, now);
+  const next = adopt(
+    record,
+    { wallet: earned.wallet, onceKey: quote.onceKey, lives: life.lives },
+    mark,
+    now,
+  );
   const entry = lastEntry(next);
   return entry === undefined
     ? refuse(record, 'invalid')

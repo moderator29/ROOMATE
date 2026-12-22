@@ -18,7 +18,7 @@
  * So the wipe is one call, in one place, and every store that persists
  * anything is named here. A store added later that forgets to join this list
  * is the same bug again, which is why `wipe.test.ts` reads the save keys off
- * the modules and fails when one of them is not cleared.
+ * every module in the client and fails when one of them is not cleared.
  *
  * The order matters. The profile goes first: the jar follows the profile's
  * handle, so clearing it there means the jar's own reset recomputes the
@@ -50,8 +50,18 @@ import { useThings } from './things.ts';
 import { useTickets } from '../world/nightlife/tickets/ticketStore.ts';
 import { useDailyStreak } from './dailyStreak.ts';
 import { useNotices } from './notices.ts';
+import { forgetEarnings } from './earn.ts';
+import { useThisLife } from './thisLife.ts';
+import { useComedyView } from '../comedy/useComedyView.ts';
+import { useSavedPlaces } from '../map/saved.ts';
+import { useLarder } from '../screens/larder/larderStore.ts';
+import { useLife } from '../screens/life/lifeStore.ts';
+import { useWork } from '../screens/work/workStore.ts';
 
 export function wipeSave(): void {
+  // First of all: whatever is earned from here on is another raccoon's.
+  useThisLife.getState().startOver();
+  forgetEarnings();
   useProfile.getState().reset();
   useJar.getState().reset();
   useDeal.getState().reset();
@@ -77,4 +87,9 @@ export function wipeSave(): void {
   useQuestsDone.getState().reset();
   useBadges.getState().reset();
   useFlatLog.getState().reset();
+  useWork.getState().reset();
+  useLife.getState().reset();
+  useLarder.getState().reset();
+  useComedyView.getState().reset();
+  useSavedPlaces.getState().reset();
 }

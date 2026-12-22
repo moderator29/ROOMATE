@@ -141,6 +141,10 @@ const recordSchema = z.object({
       id: z.string(),
     }),
   ),
+  /** Absent on a purse written before lives were counted. */
+  lives: z
+    .array(z.object({ number: z.number().int().min(2), mark: z.string(), at: z.number() }))
+    .default([]),
   secretHash: z.string().optional(),
 });
 

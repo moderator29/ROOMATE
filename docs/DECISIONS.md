@@ -4477,3 +4477,11 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **Nobody is let into work that will not pay without being told first** (the coordinator's ruling). The work screen asks what is left of the purse's day before a shift or an odd job starts; with nothing left, or no answer, it is offered as practice: experience, no Coin, no standing, marked before the press. The purse's day does not move on with settled work, or each paid shift would bring the next paid day closer.
 - **Pay for the best players is left as it is**: played perfectly, on the Roster and an old hand each fall by just over a tenth, and wages are not raised for it.
 - **The hourly ceiling stays 3,200 Coin,** in content, and a test ties it to the best three days there are plus at most a twentieth, so neither can move alone.
+
+## 22 December 2026: how a life gets its id (backend)
+
+- **The device marks a life, the server numbers it.** The mark is random and made when the raccoon starts, so starting over works with no line; the server gives it the next number the first time it pays that life, in the same write. A separate "start a life" request was dropped: it would fail offline, and could be sent for ever.
+- **No limit on how often a player starts over**, because it earns nothing: paid shifts, odd jobs, the Roster day and the day bonus are counted by the purse's day, across every life.
+- **A raccoon from before lives were counted is the purse's first life** and its keys do not change, so no day is paid twice.
+- **"Start again" now clears work, the Life screen, the larder, the flat's jokes and saved places too.** They outlived the raccoon, which is why a new one was told he had already worked today. The guard now reads the whole client, not one folder.
+- **Open, for the lead: the server's purse keeps its Coin and things when a player starts over.** On the device the new raccoon has a fresh 320. Which of the two is right must be ruled before the switches go on.

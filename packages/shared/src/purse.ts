@@ -33,6 +33,13 @@ export const purseThingIdSchema = z
   .max(80)
   .regex(/^[a-z0-9]+(?:[-_.:/][a-z0-9]+)*$/);
 
+/**
+ * The mark a device puts on one life: made when a raccoon starts, so that a
+ * life can start with no line. The server gives the life its own number the
+ * first time it hears the mark. Sent as `params.life`.
+ */
+export const purseLifeSchema = z.string().regex(/^[a-f0-9]{16}$/);
+
 const paramValueSchema = z.union([z.string().max(80), z.number().finite(), z.boolean()]);
 
 export const purseWhatSchema = z

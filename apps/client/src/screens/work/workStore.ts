@@ -58,6 +58,7 @@ import {
 } from '@roomate/sim';
 import { useProfile } from '../../state/profile.ts';
 import { useJar } from '../../state/jar.ts';
+import { lifeMark } from '../../state/thisLife.ts';
 import { newIntentId } from '../../state/intent.ts';
 import {
   askWorkLeft,
@@ -567,11 +568,12 @@ export const useWork = create<WorkStore>((set, get) => {
             const closed = closeRosterDay(def, roster, day, worked);
             roster = closed.state;
             if (closed.day.payMinor > 0) {
-              // Named by the day it is for, so a day is one run however often it is closed.
+              // Named by the life and the day it is for: one run however often that day is closed.
+              const life = lifeMark();
               useProfile.getState().addXp(closed.day.xp);
               bank(
                 {
-                  runId: `roster-${def.id}-${String(store.roster?.signedDay ?? 0)}-${String(day)}`,
+                  runId: `roster-${def.id}-${life === null ? '' : `${life}-`}${String(store.roster?.signedDay ?? 0)}-${String(day)}`,
                   type: 'roster',
                   id: def.id,
                 },

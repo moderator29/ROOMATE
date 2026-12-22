@@ -20,6 +20,7 @@ const ask = (type: string, id: string, params: PurseAsk['params'] = {}): PurseAs
 });
 
 const sight = (earned: readonly PastEarning[] = []): PurseSight => ({
+  life: 1,
   balanceMinor: 0,
   owned: {},
   day: DAY,

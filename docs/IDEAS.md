@@ -2791,3 +2791,11 @@ These are taken from `docs/RECOMMENDATIONS.md`, which has the full list (260 ite
 3. **Passkeys later.** Supabase Auth's WebAuthn sign-in, on the same accounts, would remove the password for phones that support it. Medium; needs the founder's yes and a dashboard setting.
 4. **Bot check on sign-up only.** Cloudflare Turnstile or Vercel BotID on `signup-start` and `reset-start` before the per-address limits are ever reached. Small, but a new service: founder's yes.
 5. **"Signed in on a new phone" email.** A quiet heads-up from hello@getroomate.app when an account signs in from a new browser. Medium (needs a device stamp table).
+
+## Landing, round two (22 December 2026, lane `d22-landing2`)
+
+1. **Which flatmate are you?** Five dry questions in one full-screen sheet, a result set in type (no picture needed), and that raccoon waiting at Play. Adds a flow people share. Medium.
+2. **The rota follows your own flat.** For a returning player the 10:00 section reads the save on the device: chores done today, coins in the jar, days to rent. Adds a reason to open the page again. Medium.
+3. **A "what was done to this picture" line.** A small key on every picture that opens its entry in the picture record: untouched, graded or retouched, and how. Adds trust; nobody else shows it. Small.
+4. **One full-screen postcard between sections.** A single clean frame, edge to edge, with only the place's name on it, starting with Fairlight Square at dusk. Adds scale and breath to a page that is mostly type. Small, once three clean frames exist.
+5. **A being-built strip from the build itself.** The districts in progress, read from the game's own district table with their state, so the page cannot promise a place the game does not have. Adds the big-world pitch honestly. Medium.

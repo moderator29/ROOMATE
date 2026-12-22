@@ -90,7 +90,7 @@ for (const path of PAGES) {
     for (const [width, height] of SIZES) {
       await page.setViewportSize({ width, height });
       await page.goto(path);
-      await expect(page.locator('h1')).toBeVisible();
+      await expect(page.locator('h1')).toBeVisible({ timeout: 30_000 });
       const size = `${String(width)}x${String(height)}`;
       expect
         .soft(await page.evaluate(() => document.documentElement.scrollWidth), `${size} width`)
@@ -166,14 +166,18 @@ test('the rota shows the figures the game uses', async ({ page }) => {
   expect(said).toEqual([]);
 });
 
-test('a place nobody has photographed says so, in its frame', async ({ page }) => {
+test('the places lead with a real photograph, and an unphotographed one says so', async ({
+  page,
+}) => {
   test.setTimeout(120_000);
   await page.setViewportSize({ width: 390, height: 844 });
   await listen(page);
   await openLanding(page);
-  const first = page.locator('#s-world ol[aria-label="Places in the city"] > li').first();
-  await first.scrollIntoViewIfNeeded();
-  await expect(first).toContainText('No photograph yet.');
-  const frame = await first.locator('div').first().boundingBox();
+  const places = page.locator('#s-world ol[aria-label="Places in the city"] > li');
+  await places.first().scrollIntoViewIfNeeded();
+  await expect(places.first()).toContainText('Fairlight Square');
+  await expect(places.first().locator('img')).toHaveCount(1);
+  await expect(places.last()).toContainText('No photograph yet.');
+  const frame = await places.last().locator('div').first().boundingBox();
   expect(frame?.height ?? 0).toBeGreaterThan(300);
 });

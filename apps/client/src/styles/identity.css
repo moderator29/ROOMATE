@@ -122,48 +122,59 @@
   --c-mark-ink: #120e26;
   --c-mark-shade: #c8830d;
   --c-mark-pearl: #fff6e4;
-  --site-pearl-light: #fff6da;
-  --site-snow: #f3f7fc;
+
+  /* GROUNDS: one per hour, flat. `-shade` is the same light on a second plane. */
+  --site-snow: #f3f7fc; /* 07:00, and every light surface */
   --site-snow-shade: #dde7f3;
-  --site-noon: #c4def7;
+  --site-noon: #c4def7; /* 12:00 */
   --site-noon-shade: #a9cdf0;
-  --site-plaster: #ffe2ae;
+  --site-plaster: #ffe2ae; /* 15:00 */
   --site-plaster-shade: #f7cd86;
-  --site-dusk: #ff9b54;
+  --site-dusk: #ff9b54; /* 18:00 */
   --site-dusk-shade: #ee8238;
-  --site-sunrise: #ffd3bd;
-  --site-sunrise-shade: #fbb999;
-  --site-evening: #1f3a78;
+  --site-evening: #1f3a78; /* 20:00 */
   --site-evening-shade: #2c4a90;
-  --site-night-0: #050a17;
-  --site-night-1: #0d1730;
-  --site-night-2: #16244a;
-  --site-night-3: #243565;
+  --site-night-1: #0d1730; /* 22:00, and ink surfaces such as the dock */
+  --site-night-2: #16244a; /* raised on night */
+  --site-night-3: #243565; /* raised again */
+  --site-night-0: #050a17; /* 03:00 */
+  --site-sunrise: #ffd3bd; /* 07:00 again */
+  --site-sunrise-shade: #fbb999;
+  --site-pearl-light: #fff6da; /* lamplight: a lit room, a note, a bubble */
+
+  /* TYPE COLOURS: ink on light grounds, snow or `--site-text*` on dark ones. */
   --site-ink: #0d1730;
   --site-ink-soft: #37435e;
-  /* Soft text on the warm hours. */
-  --site-ink-warm: #3a2410;
+  --site-ink-warm: #3a2410; /* soft text on plaster, dusk and sunrise */
+  /*
+   * What a component reads. They are set for night here; every hour class in
+   * `sections.module.css` points them at the ink above. So on an INK surface
+   * inside a day section, use `--site-snow`, not `--site-text`.
+   */
   --site-text: #ffffff;
   --site-text-soft: #ccd6ec;
   --site-text-faint: #9dabc9;
   --site-surface: var(--site-night-2);
   --site-line: color-mix(in srgb, var(--site-text) 14%, transparent);
   --site-line-strong: color-mix(in srgb, var(--site-text) 32%, transparent);
+
+  /* GOLD: the one important action, the crown, coins and lit windows. */
   --site-gold: #ffc02e;
-  --site-gold-light: #ffd467;
-  --site-gold-deep: #b9770a;
+  --site-gold-light: #ffd467; /* the same key, hovered */
+  --site-gold-deep: #b9770a; /* gold as text on a light ground */
   --site-on-gold: var(--site-ink);
-  --site-sky: #8fb4ff;
+  --site-sky: #8fb4ff; /* focus ring on dark grounds */
   --site-scrim: #050812;
+
+  /* TYPE: one family. Titles are its wide cut, set beside any display size. */
   --site-font-text: 'Mona Sans', 'Mona Sans Wait', system-ui, sans-serif;
   --site-font-display: var(--site-font-text);
   --site-font-headline: var(--site-font-text);
-  /* Titles are cut wide. Set beside any display size. */
   --site-wide: 125%;
   /*
-   * The type scale, fluid from a 360 px phone to a 1920 px desk. The big
-   * sizes also follow the height, so a phone on its side still fits a
-   * headline. Nothing reads under 14 px.
+   * The scale, fluid from a 360 px phone to a 1920 px desk. The big sizes
+   * also follow the height, so a phone on its side still fits a headline.
+   * Nothing reads under 14 px.
    */
   --site-t-mega: clamp(3rem, 16.4vw, 19rem);
   --site-t-title: max(min(11.4vw, 13vh, 3.5rem), clamp(2.125rem, min(6vw, 13vh), 6.5rem));
@@ -173,13 +184,15 @@
   --site-t-body: 1.0625rem;
   --site-t-small: 0.9375rem;
   --site-t-caption: 0.875rem;
+
+  /* ROOM */
   --site-gutter: clamp(20px, 4.2vw, 88px);
   --site-max: 1760px;
+  --site-section: clamp(104px, 14vw, 240px);
   /* The dock's height and its air. No content may rest inside it. */
   --site-dock: calc(96px + env(safe-area-inset-bottom, 0px));
-  --site-section: clamp(104px, 14vw, 240px);
-  --site-r: 10px;
-  --site-r-lg: 24px;
+  --site-r: 10px; /* keys, bubbles, pictures */
+  --site-r-lg: 24px; /* one large panel per screen at most */
   --motion-cinema: 900ms;
   --motion-film: 1400ms;
   --ease-cinema: cubic-bezier(0.7, 0, 0.2, 1);

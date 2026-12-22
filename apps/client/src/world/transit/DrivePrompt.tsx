@@ -84,7 +84,6 @@ export function DrivePrompt({ parked, enabled }: DrivePromptProps): React.JSX.El
   if (riding !== null) {
     return (
       <div className={styles.cluster} data-testid="drive-controls" data-stage={stage}>
-        <SpeedReadout />
         {refusal === null ? null : (
           <p className={styles.refusal} role="status">
             {refusal}
@@ -109,28 +108,32 @@ export function DrivePrompt({ parked, enabled }: DrivePromptProps): React.JSX.El
             <span className={styles.note}>{parked ? riding.label : tt('drive.out.stop')}</span>
           </span>
         </button>
-        <button
-          type="button"
-          className={cx(styles.pedal, braking && styles.held)}
-          data-testid="drive-brake"
-          aria-pressed={braking}
-          onPointerDown={() => {
-            tap();
-            setBraking(true);
-          }}
-          onPointerUp={() => {
-            setBraking(false);
-          }}
-          onPointerLeave={() => {
-            setBraking(false);
-          }}
-          onPointerCancel={() => {
-            setBraking(false);
-          }}
-        >
-          <Hand size={20} strokeWidth={2.6} aria-hidden />
-          <span>{tt('drive.brake')}</span>
-        </button>
+        {/* One row under Get out: the number, then the pedal at the thumb. */}
+        <div className={styles.row}>
+          <SpeedReadout />
+          <button
+            type="button"
+            className={cx(styles.pedal, braking && styles.held)}
+            data-testid="drive-brake"
+            aria-pressed={braking}
+            onPointerDown={() => {
+              tap();
+              setBraking(true);
+            }}
+            onPointerUp={() => {
+              setBraking(false);
+            }}
+            onPointerLeave={() => {
+              setBraking(false);
+            }}
+            onPointerCancel={() => {
+              setBraking(false);
+            }}
+          >
+            <Hand size={20} strokeWidth={2.6} aria-hidden />
+            <span>{tt('drive.brake')}</span>
+          </button>
+        </div>
       </div>
     );
   }

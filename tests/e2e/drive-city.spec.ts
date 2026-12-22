@@ -8,8 +8,8 @@
  * from the kerb outside Number 14.
  *
  * In order: walk to the driver's door, get in (door, belt, key), drive at
- * least fifty metres down Market Row, turn at the junction, stop on the
- * pedal, get out beside the car. Every claim is a number read from the
+ * least fifty metres down Market Row, turn at the junction, mount a kerb
+ * on purpose for the bump, stop on the pedal, get out beside the car. Every claim is a number read from the
  * drive itself; the stills are for a person to look at afterwards.
  *
  * It starts on the street beside the corner shop (`?at=`, a dev-server
@@ -185,6 +185,8 @@ test.describe('driving it yourself', () => {
     const thumb = await thumbDown(page);
     let fastest = 0;
     let shot = false;
+    let away = false;
+    let corner = false;
     let leg = 0;
     let now = seated;
     const deadline = Date.now() + 420_000;
@@ -199,6 +201,14 @@ test.describe('driving it yourself', () => {
       }
       if (leg === ROUTE.length - 1 && now.covered >= 52) break;
       await pushToward(page, thumb, target.x - now.x, target.z - now.z);
+      if (!away && now.covered > 1.5) {
+        away = true;
+        await page.screenshot({ path: `${OUT}/pulling-away-${size}.png` });
+      }
+      if (!corner && leg === 1) {
+        corner = true;
+        await page.screenshot({ path: `${OUT}/junction-${size}.png` });
+      }
       if (!shot && now.covered > 14 && now.speed > 3) {
         shot = true;
         await page.screenshot({ path: `${OUT}/driving-${size}.png` });
@@ -207,6 +217,16 @@ test.describe('driving it yourself', () => {
     }
     const rolling = await driveOf(page);
     const readout = Number((await page.getByTestId('drive-speed').innerText()).split(/\s/)[0]);
+
+    /* 3b. Up the kerb on purpose: a thump and a crawl, never a crash. */
+    const kerbBy = Date.now() + 20_000;
+    let bumped = rolling;
+    while (Date.now() < kerbBy && bumped.bumps === rolling.bumps) {
+      await pushToward(page, thumb, -1, 0.35);
+      await page.waitForTimeout(160);
+      bumped = await driveOf(page);
+    }
+    await page.screenshot({ path: `${OUT}/bump-${size}.png` });
     await touch(thumb.cdp, 'touchEnd', null);
 
     /* 4. Stop on the pedal. */
@@ -230,18 +250,20 @@ test.describe('driving it yourself', () => {
 
     await writeFile(
       `${OUT}/drive-${size}.json`,
-      `${JSON.stringify({ size, onFoot, seated, rolling, stopped, after, fastest, readout }, null, 2)}\n`,
+      `${JSON.stringify({ size, onFoot, seated, rolling, bumped, stopped, after, fastest, readout }, null, 2)}\n`,
     );
 
     /* It started from the car's own space, not from where he was standing. */
     expect(Math.hypot(seated.x - CAR_AT.x, seated.z - CAR_AT.z)).toBeLessThan(2);
     /* Fifty metres, and not in a straight line: he turned at the junction. */
     expect(stopped.covered, 'metres driven').toBeGreaterThanOrEqual(50);
-    expect(turned(seated.facing, stopped.facing), 'radians turned').toBeGreaterThan(1);
+    expect(turned(seated.facing, rolling.facing), 'radians turned').toBeGreaterThan(1);
     expect(Math.hypot(stopped.x - CAR_AT.x, stopped.z - CAR_AT.z)).toBeGreaterThan(35);
     /* At a road pace, and the read-out said so while it rolled. */
     expect(fastest, 'metres a second at best').toBeGreaterThan(5);
     expect(readout, 'the read-out, rolling').toBeGreaterThan(0);
+    /* The kerb was met as a bump, and the car was still a car afterwards. */
+    expect(bumped.bumps, 'bumps after the kerb').toBeGreaterThan(rolling.bumps);
     /* The pedal stopped it and he is on the ground beside it. */
     expect(Math.abs(stopped.speed)).toBeLessThan(0.3);
     expect(Math.hypot(after.x - stopped.x, after.z - stopped.z)).toBeLessThan(4);

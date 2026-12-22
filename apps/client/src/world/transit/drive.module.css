@@ -117,6 +117,17 @@
   font-weight: 600;
 }
 
+/* The number and the pedal share the lowest rung, inside the HUD's bottom band. */
+.row {
+  display: flex;
+  gap: var(--s-2);
+  align-items: stretch;
+}
+
+:global(html[data-stick='right']) .row {
+  flex-direction: row-reverse;
+}
+
 /*
  * The speed: a number and its unit on the HUD's own tokens (`--hud-*`).
  * Tabular figures and a fixed width, so the pill does not twitch as the
@@ -128,6 +139,7 @@
   align-items: baseline;
   justify-content: flex-end;
   min-width: 92px;
+  min-height: var(--touch-min);
   margin: 0;
   padding: var(--s-1) var(--s-3);
   border: 0;

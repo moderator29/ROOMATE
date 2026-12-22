@@ -44,6 +44,7 @@ import {
   OVERNIGHT_ROOM_904,
   MEND_CROWD,
   SEED_DISTRICT,
+  THE_GREEN,
   interiorAt,
   levelOf,
   knockLine,
@@ -215,6 +216,12 @@ const TrainRide = lazy(() =>
 );
 
 /* Gull Point, fetched only when a flight lands there (`state/trip.ts`). */
+/* The Green, the park and its lake (`world/theGreen`). */
+const GreenPlay = lazy(() =>
+  loadChunk(() => import('../world/theGreen/GreenPlay.tsx')).then((m) => ({
+    default: m.GreenPlay,
+  })),
+);
 const CoastPlay = lazy(() =>
   loadChunk(() => import('../world/coast/play/CoastPlay.tsx')).then((m) => ({
     default: m.CoastPlay,
@@ -273,6 +280,7 @@ export function FlatGame({
   /* The night showcase (the 3am thief) owns the flat, the camera and the cast while it plays. */
   const showcaseOn = useShowcase((s) => s.run !== null) && inFlat;
   const outside = place === SEED_DISTRICT;
+  const onGreen = place === THE_GREEN;
   const inMend = place === HOSPITAL;
   const inOvernight = isOvernightPlace(place);
   const inAirport = place === AIRPORT;
@@ -757,6 +765,18 @@ export function FlatGame({
         ) : away !== null ? (
           <Suspense fallback={null}>
             <CoastPlay
+              characterId={characterId}
+              start={start}
+              arrivals={arrivals}
+              input={driver}
+              hours={sceneHour}
+              focusRef={focus}
+              motionRef={motion}
+            />
+          </Suspense>
+        ) : onGreen ? (
+          <Suspense key={tries} fallback={null}>
+            <GreenPlay
               characterId={characterId}
               start={start}
               arrivals={arrivals}

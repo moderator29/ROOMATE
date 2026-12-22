@@ -1,35 +1,41 @@
 /**
- * The ROOMATE mark as drawing data (docs/LANDING-BRIEF.md §3).
- *
- * The letters are Sora ExtraBold (SIL OFL 1.1) outlined to paths with
- * -40 units of tracking, so the wordmark is the same shape on every device
- * and never waits on a font. The crown is drawn on a 24-unit grid so it
- * holds at 16 px: three peaks, the middle one tallest with a round jewel,
- * and a band with a notch under the jewel, cut where somebody took the last
- * slice. On the wordmark it sits on the first O, tipped six degrees, worn a
- * little too proudly.
+ * The founder's official ROOMATE mark, copied number for number from
+ * `public/brand/wordmark.svg` and `wordmark-mono.svg` so it can be drawn in
+ * the page. `marks.test.ts` fails if a path here and a path there differ.
  */
 
-/** The seven letters, in font units (1000 to the em), baseline at y = 0. */
-export const WORDMARK_LETTERS =
-  'M74 0V-736H260V0ZM514 0 309 -310H511L728 0ZM213 -224V-367H388Q421 -367 445 -380.0Q469 -393 482.5 -417.0Q496 -441 496 -473Q496 -506 482.5 -530.0Q469 -554 445 -567.0Q421 -580 388 -580H213V-736H377Q472 -736 541 -707.5Q610 -679 647 -623.5Q684 -568 684 -486V-470Q684 -388 646.5 -333.5Q609 -279 540.5 -251.5Q472 -224 377 -224Z M1132 20Q1032 20 958 -14.5Q884 -49 835 -105.5Q786 -162 762 -228.0Q738 -294 738 -356V-378Q738 -447 763 -513.5Q788 -580 838 -634.0Q888 -688 961.5 -720.0Q1035 -752 1132 -752Q1228 -752 1301.5 -720.0Q1375 -688 1425 -634.0Q1475 -580 1500.5 -513.5Q1526 -447 1526 -378V-356Q1526 -294 1501.5 -228.0Q1477 -162 1428 -105.5Q1379 -49 1305 -14.5Q1231 20 1132 20ZM1132 -154Q1180 -154 1218 -170.0Q1256 -186 1283 -215.0Q1310 -244 1324 -282.5Q1338 -321 1338 -366Q1338 -414 1323.5 -453.0Q1309 -492 1282 -520.0Q1255 -548 1217 -563.0Q1179 -578 1132 -578Q1084 -578 1046 -563.0Q1008 -548 981 -520.0Q954 -492 940 -453.0Q926 -414 926 -366Q926 -321 940 -282.5Q954 -244 981 -215.0Q1008 -186 1046 -170.0Q1084 -154 1132 -154Z M1956 20Q1856 20 1782 -14.5Q1708 -49 1659 -105.5Q1610 -162 1586 -228.0Q1562 -294 1562 -356V-378Q1562 -447 1587 -513.5Q1612 -580 1662 -634.0Q1712 -688 1785.5 -720.0Q1859 -752 1956 -752Q2052 -752 2125.5 -720.0Q2199 -688 2249 -634.0Q2299 -580 2324.5 -513.5Q2350 -447 2350 -378V-356Q2350 -294 2325.5 -228.0Q2301 -162 2252 -105.5Q2203 -49 2129 -14.5Q2055 20 1956 20ZM1956 -154Q2004 -154 2042 -170.0Q2080 -186 2107 -215.0Q2134 -244 2148 -282.5Q2162 -321 2162 -366Q2162 -414 2147.5 -453.0Q2133 -492 2106 -520.0Q2079 -548 2041 -563.0Q2003 -578 1956 -578Q1908 -578 1870 -563.0Q1832 -548 1805 -520.0Q1778 -492 1764 -453.0Q1750 -414 1750 -366Q1750 -321 1764 -282.5Q1778 -244 1805 -215.0Q1832 -186 1870 -170.0Q1908 -154 1956 -154Z M2422 0V-730H2680.0L2830 -345H2850.0L2999 -730H3262.0V0H3078.0V-623L3107 -621L2919 -147H2750.0L2561 -621L2592 -623V0Z M3304 0 3538 -730H3836.0L4078 0H3886.0L3698 -600L3751 -580H3619.0L3673 -600L3490 0ZM3495 -169 3551 -321H3828.0L3884 -169Z M4266 0V-588H4452.0V0ZM4066 -568V-730H4652.0V-568Z M4706 0V-730H4886.0V0ZM4866 0V-152H5174.0V0ZM4866 -295V-447H5153.0V-295ZM4866 -578V-730H5168.0V-578Z';
+export interface Letter {
+  readonly x: number;
+  readonly d: string;
+}
 
-/** The crown's peaks, on its 24-unit grid. */
+export const LETTERS: readonly Letter[] = [
+  { x: 0, d: 'M13,87V13M13,13H40A17,17 0 0 1 40,47H13M36,47L59,87' },
+  { x: 78, d: 'M13,50A25,37 0 1 0 63,50A25,37 0 1 0 13,50' },
+  { x: 160, d: 'M13,50A25,37 0 1 0 63,50A25,37 0 1 0 13,50' },
+  { x: 242, d: 'M13,87V13L42,57L71,13V87' },
+  { x: 332, d: 'M13,87L38,13L63,87M22,63H54' },
+  { x: 414, d: 'M13,13H57M35,13V87' },
+  { x: 490, d: 'M53,13H13V87H53M13,50H46' },
+];
+
 export const CROWN_PEAKS =
-  'M3.2 16.2 1.4 6.6Q1.3 5.7 2.1 6.2L7.5 10.6 11.2 3.7Q12 2.5 12.8 3.7L16.5 10.6 21.9 6.2Q22.7 5.7 22.6 6.6L20.8 16.2Z';
+  'M9,62L3,16C3,11 8,9 12,13L30,34L44,8C47,2 53,2 56,8L70,34L88,13C92,9 97,11 97,16L91,62Z';
+export const CROWN_BAND = 'M8,62H92A7,7 0 0 1 92,80H8A7,7 0 0 1 8,62Z';
+export const CROWN_PEARLS = [
+  { cx: 14, cy: 26, r: 6 },
+  { cx: 50, cy: 22, r: 8 },
+  { cx: 86, cy: 26, r: 6 },
+] as const;
 
-/** The crown's band, with the notch under the jewel. */
-export const CROWN_BAND =
-  'M3.6 17.6H10.5L12 19.3 13.5 17.6H20.4Q21 17.6 20.9 18.2L20.5 20.6Q20.4 21.2 19.8 21.2H4.2Q3.6 21.2 3.5 20.6L3.1 18.2Q3 17.6 3.6 17.6Z';
+/** Where the crown sits on the wordmark. */
+export const CROWN_ON_WORDMARK = 'translate(68 -69.56) scale(0.96) rotate(-8 50 86)';
+export const WORDMARK_VIEWBOX = '-14 -83.56 584 213.06';
+export const WORDMARK_ASPECT = 584 / 213.06;
+export const CROWN_VIEWBOX = '-6 -6 112 98';
 
-/** The jewel on the middle peak. */
-export const CROWN_JEWEL = { cx: 12, cy: 2.1, r: 1.75 } as const;
-
-/** Where the crown sits on the wordmark, in the wordmark's units. */
-export const CROWN_ON_WORDMARK = 'translate(775 -1290) scale(30) rotate(-6 12 12)';
-
-/** The wordmark's frame: the letters and the crown, with nothing to spare. */
-export const WORDMARK_VIEWBOX = '40 -1330 5170 1370';
-
-/** The wordmark's width over its height, for sizing without measuring. */
-export const WORDMARK_ASPECT = 5170 / 1370;
+/** The mark's own colours: the outline, the face, its shade and the pearls. */
+export const MARK_INK = 'var(--c-mark-ink)';
+export const MARK_GOLD = 'var(--c-identity-gold)';
+export const MARK_SHADE = 'var(--c-mark-shade)';
+export const MARK_PEARL = 'var(--c-mark-pearl)';

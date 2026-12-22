@@ -1,0 +1,36 @@
+/**
+ * Flat 3B, dressed and lit by the game for an hour of the day, with a
+ * director's camera and nobody in it until the still asks for them.
+ */
+
+import { useEffect } from 'react';
+import { DAY_HOME, DEAD_OF_NIGHT_HOME, FLAT_3B, NIGHT_HOME } from '@roomate/content';
+import { setDoorOpen } from '../game/doorSwing.ts';
+import { HouseScene } from '../scene/HouseScene.tsx';
+import { ContainerContents } from '../scene/things/ContainerContents.tsx';
+
+const STOCK = ['yoghurt-pot', 'fresh-milk', 'eggs-dozen', 'block-cheese', 'orange-fizz'];
+
+export function FlatSet({ query }: { readonly query: URLSearchParams }): React.JSX.Element {
+  const hour = Number(query.get('hour') ?? '20');
+  const open = query.get('fridge') === '1';
+  useEffect(() => {
+    setDoorOpen('fridge', open ? 1 : 0);
+  }, [open]);
+  const night = hour < 6 || hour >= 18;
+  const look = hour >= 1 && hour < 5 ? DEAD_OF_NIGHT_HOME : night ? NIGHT_HOME : DAY_HOME;
+  return (
+    <div style={{ position: 'fixed', inset: 0 }}>
+      <HouseScene
+        director
+        hours={hour}
+        interior={FLAT_3B}
+        extras={[]}
+        homeLight={look}
+        outside={query.get('outside') === 'winter' ? 'winter' : 'street'}
+      >
+        <ContainerContents objects={FLAT_3B.objects} chillerStock={STOCK} />
+      </HouseScene>
+    </div>
+  );
+}

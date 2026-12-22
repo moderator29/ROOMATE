@@ -36,20 +36,29 @@ const dot = (a: Vec3, b: Vec3): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2
 /**
  * @param focus what the shadows must cover (the player, the camera target)
  * @param toSun any vector pointing at the sun
- * @param half half the side of the covered square, in metres
+ * @param reach half the side of the covered square, in metres
  * @param mapSize the shadow map's edge, in texels
+ * @param step how far the focus moves before the box does, in metres; the box is half that wider
  */
-export function fitShadow(focus: Vec3, toSun: Vec3, half: number, mapSize: number): ShadowFit {
+export function fitShadow(
+  focus: Vec3,
+  toSun: Vec3,
+  reach: number,
+  mapSize: number,
+  step = 0,
+): ShadowFit {
+  const half = reach + step / 2;
   const sun = normalise(toSun);
   const up: Vec3 = Math.abs(sun[1]) > 0.99 ? [0, 0, 1] : [0, 1, 0];
   const right = normalise(cross(up, sun));
   const top = cross(sun, right);
   const texel = (half * 2) / mapSize;
-  const snap = (v: number): number => Math.round(v / texel) * texel;
-  // Snap the focus in the light's own plane; its depth along the sun is left alone.
+  const unit = texel * Math.max(1, Math.floor(step / texel));
+  const snap = (v: number): number => Math.round(v / unit) * unit;
+  // Snapped in the light's own plane; its depth along the sun only where the box is held.
   const u = snap(dot(focus, right));
   const v = snap(dot(focus, top));
-  const w = dot(focus, sun);
+  const w = step > 0 ? snap(dot(focus, sun)) : dot(focus, sun);
   const target: Vec3 = [
     right[0] * u + top[0] * v + sun[0] * w,
     right[1] * u + top[1] * v + sun[1] * w,

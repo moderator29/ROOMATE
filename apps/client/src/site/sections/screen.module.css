@@ -1,0 +1,32 @@
+/*
+ * One screen: the title at the top, the thing itself filling what is left,
+ * nothing under the dock. For a section that opens on something to touch.
+ */
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-height: 100svh;
+  padding: clamp(64px, 9svh, 104px) 0 var(--site-dock);
+}
+
+.head {
+  max-width: none;
+  margin-bottom: clamp(8px, 2.4svh, 28px);
+}
+
+/* One line of title where there is room for it. */
+@media (min-width: 1000px) {
+  .screen {
+    --site-t-title: clamp(2.5rem, min(5vw, 10svh), 6rem);
+  }
+}
+
+@media (max-height: 560px) {
+  .screen {
+    --site-t-title: clamp(1.75rem, 8svh, 2.5rem);
+
+    padding-top: 56px;
+  }
+}

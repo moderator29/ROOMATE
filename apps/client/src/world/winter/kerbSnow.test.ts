@@ -1,3 +1,5 @@
+import type { WebGLProgramParametersWithUniforms } from 'three';
+import { addSnowGrain } from './snowGrain.ts';
 import { describe, expect, it } from 'vitest';
 import { KERB, KERB_SNOW } from '@roomate/content';
 import { MARKET_ROW_LAYOUT } from '../marketRow.ts';
@@ -53,5 +55,22 @@ describe('the ploughed snow along the kerbs', () => {
 
   it('noise is the same every call', () => {
     expect(snowNoise(1.3, 2.7, 0.4, 5)).toBe(snowNoise(1.3, 2.7, 0.4, 5));
+  });
+});
+
+describe("the snow's glints", () => {
+  it('are round, smaller than the space between them, and gone before the lens can show their size', () => {
+    const { everyM, radiusM, clearM, fullM } = KERB_SNOW.grain;
+    expect(radiusM * 2).toBeLessThan(everyM / 2);
+    expect(clearM).toBeGreaterThanOrEqual(1.5);
+    expect(fullM).toBeGreaterThanOrEqual(3);
+    const shader = {
+      vertexShader: '',
+      fragmentShader: '#include <emissivemap_fragment>',
+    } as WebGLProgramParametersWithUniforms;
+    addSnowGrain(shader);
+    /* A crystal's own light is always cut to its speck: whole cells lit read as squares of paper. */
+    expect(shader.fragmentShader).toMatch(/length\( fract\( cell \) - 0\.5 \)/);
+    expect(shader.fragmentShader).toMatch(/crystal \) \* speck/);
   });
 });

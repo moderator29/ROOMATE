@@ -257,6 +257,7 @@ const OWN = new Set([
   'Hips',
   'Spine',
   'Spine1',
+  'Spine2',
   'LeftShoulder',
   'RightShoulder',
   'LeftArm',
@@ -280,6 +281,100 @@ export interface Surface {
 export interface SkinnedSurface extends Surface, FitSkeleton {
   readonly skinIndex: ArrayLike<number>;
   readonly skinWeight: ArrayLike<number>;
+}
+
+/** Fitted cloth: where it sits on the wearer, and which joints move it (by its own joint names). */
+export interface ClothSurface extends Surface {
+  readonly skinIndex: ArrayLike<number>;
+  readonly skinWeight: ArrayLike<number>;
+  readonly joints: readonly string[];
+}
+
+/** A limb the cloth runs along for at least this share of its bone is in a sleeve or a trouser leg. */
+const SLEEVE_SHARE = 0.6;
+const LIMBS = new Set([
+  'LeftArm',
+  'LeftForeArm',
+  'RightArm',
+  'RightForeArm',
+  'LeftUpLeg',
+  'LeftLeg',
+  'RightUpLeg',
+  'RightLeg',
+]);
+
+/** How far along each of the wearer's bones the cloth runs, and whether that sleeves the limb. */
+interface Reach {
+  /** Two numbers a joint: where along the bone (0 at the joint, 1 at the next) the cloth starts and ends. */
+  readonly span: Float32Array;
+  /** By joint: a limb the cloth runs along most of, a sleeve or a trouser leg. */
+  readonly sleeves: readonly boolean[];
+  /** By joint: where the bone starts and the way it runs, over its length squared (seven numbers). */
+  readonly bone: Float32Array;
+}
+
+/**
+ * Where the cloth lies along the wearer's own bones. For each of his joints,
+ * the cloth that the same joint moves is laid along the bone to the next
+ * joint. A jacket's hem lies on the tops of the thighs and reaches no
+ * further; a suit's trousers run the whole leg.
+ */
+function reachOf(body: FitSkeleton, cloth: ClothSurface): Reach {
+  const count = body.joints.length;
+  const span = new Float32Array(count * 2);
+  const bone = new Float32Array(count * 7);
+  const sleeves = body.joints.map((name, joint) => {
+    span[joint * 2] = Infinity;
+    span[joint * 2 + 1] = -Infinity;
+    const child = POINTS_AT[name];
+    const clothJoint = cloth.joints.indexOf(name);
+    const end = child === undefined ? null : jointAt(body, child);
+    if (clothJoint < 0 || end === null) return false;
+    const ax = body.jointPosition[joint * 3] ?? 0;
+    const ay = body.jointPosition[joint * 3 + 1] ?? 0;
+    const az = body.jointPosition[joint * 3 + 2] ?? 0;
+    const bx = end[0] - ax;
+    const by = end[1] - ay;
+    const bz = end[2] - az;
+    const length = bx * bx + by * by + bz * bz || 1;
+    bone.set([ax, ay, az, bx, by, bz, length], joint * 7);
+    let from = Infinity;
+    let to = -Infinity;
+    for (let v = 0; v < cloth.position.length / 3; v += 1) {
+      let weight = 0;
+      for (let k = 0; k < 4; k += 1)
+        if (cloth.skinIndex[v * 4 + k] === clothJoint) weight += cloth.skinWeight[v * 4 + k] ?? 0;
+      if (weight < 0.5) continue;
+      const along =
+        (((cloth.position[v * 3] ?? 0) - ax) * bx +
+          ((cloth.position[v * 3 + 1] ?? 0) - ay) * by +
+          ((cloth.position[v * 3 + 2] ?? 0) - az) * bz) /
+        length;
+      from = Math.min(from, along);
+      to = Math.max(to, along);
+    }
+    span[joint * 2] = from;
+    span[joint * 2 + 1] = to;
+    return LIMBS.has(name) && Math.min(1, to) - Math.max(0, from) >= SLEEVE_SHARE;
+  });
+  return { span, sleeves, bone };
+}
+
+/** Past the end of the cloth along a bone by more than this share of the bone, a body is beyond it. */
+const BEYOND = 0.08;
+
+/** Whether a point on a joint lies beyond where the cloth reaches along that joint's bone. */
+function beyond(reach: Reach, joint: number, x: number, y: number, z: number): boolean {
+  const from = reach.span[joint * 2] ?? Infinity;
+  const to = reach.span[joint * 2 + 1] ?? -Infinity;
+  if (from > to) return true;
+  const o = joint * 7;
+  const along =
+    ((x - (reach.bone[o] ?? 0)) * (reach.bone[o + 3] ?? 0) +
+      (y - (reach.bone[o + 1] ?? 0)) * (reach.bone[o + 4] ?? 0) +
+      (z - (reach.bone[o + 2] ?? 0)) * (reach.bone[o + 5] ?? 0)) /
+    (reach.bone[o + 6] ?? 1);
+  return along < from - BEYOND || along > to + BEYOND;
 }
 
 /** The cloth's triangles in a grid of boxes, so a point asks only the ones near it. */
@@ -379,6 +474,81 @@ class ClothGrid {
         }
     }
     if (this.distance > reach) this.distance = Infinity;
+  }
+
+  /**
+   * Whether a ray from a point meets the cloth within `far`: is there cloth
+   * over it, looking out from the body? Walks the boxes the ray crosses.
+   */
+  hits(
+    px: number,
+    py: number,
+    pz: number,
+    dx: number,
+    dy: number,
+    dz: number,
+    far: number,
+  ): boolean {
+    this.stamp += 1;
+    const steps = Math.ceil(far / (this.cell / 2));
+    for (let step = 0; step <= steps; step += 1) {
+      const at = (step / steps) * far;
+      const list = this.cells.get(
+        ClothGrid.key(
+          Math.floor((px + dx * at) / this.cell),
+          Math.floor((py + dy * at) / this.cell),
+          Math.floor((pz + dz * at) / this.cell),
+        ),
+      );
+      if (list === undefined) continue;
+      for (const t of list) {
+        if (this.seen[t] === this.stamp) continue;
+        this.seen[t] = this.stamp;
+        if (this.crosses(t, px, py, pz, dx, dy, dz, far)) return true;
+      }
+    }
+    return false;
+  }
+
+  /** Whether the ray crosses one triangle within `far` (Moller and Trumbore), from either side. */
+  private crosses(
+    t: number,
+    px: number,
+    py: number,
+    pz: number,
+    dx: number,
+    dy: number,
+    dz: number,
+    far: number,
+  ): boolean {
+    const c = this.corners;
+    const o = t * 9;
+    const ax = c[o] ?? 0;
+    const ay = c[o + 1] ?? 0;
+    const az = c[o + 2] ?? 0;
+    const e1x = (c[o + 3] ?? 0) - ax;
+    const e1y = (c[o + 4] ?? 0) - ay;
+    const e1z = (c[o + 5] ?? 0) - az;
+    const e2x = (c[o + 6] ?? 0) - ax;
+    const e2y = (c[o + 7] ?? 0) - ay;
+    const e2z = (c[o + 8] ?? 0) - az;
+    const hx = dy * e2z - dz * e2y;
+    const hy = dz * e2x - dx * e2z;
+    const hz = dx * e2y - dy * e2x;
+    const det = e1x * hx + e1y * hy + e1z * hz;
+    if (Math.abs(det) < 1e-12) return false;
+    const sx = px - ax;
+    const sy = py - ay;
+    const sz = pz - az;
+    const u = (sx * hx + sy * hy + sz * hz) / det;
+    if (u < 0 || u > 1) return false;
+    const qx = sy * e1z - sz * e1y;
+    const qy = sz * e1x - sx * e1z;
+    const qz = sx * e1y - sy * e1x;
+    const v = (dx * qx + dy * qy + dz * qz) / det;
+    if (v < 0 || u + v > 1) return false;
+    const along = (e2x * qx + e2y * qy + e2z * qz) / det;
+    return along >= 0 && along <= far;
   }
 
   /** Closest point on one triangle, noting when it lands on an open edge. */
@@ -577,8 +747,9 @@ function spread(
  * `cloth` is the fitted cloth; `rimEdge` is one entry for each of its
  * triangle edges (three a triangle), 1 where that edge is open (`openEdges`).
  *
- * - His own trunk and limbs near the cloth are hidden whole, through it and
- *   past its end: what is there is his own shirt, cuff or turn-up.
+ * - His own trunk and limbs near the cloth are hidden whole, through it and,
+ *   along a limb the cloth sleeves, past its end: what is there is his own
+ *   shirt, cuff or turn-up.
  * - His tail never is: it is what runs out behind his legs clear of the cloth,
  *   with its root.
  * - His neck is hidden only just under a collar, so the collar is never a
@@ -588,7 +759,7 @@ function spread(
  */
 export function covered(
   body: SkinnedSurface,
-  cloth: Surface,
+  cloth: ClothSurface,
   rimEdge: ArrayLike<number>,
   rule: CoverRule = COVER,
 ): Uint8Array<ArrayBuffer> {
@@ -613,7 +784,7 @@ export function covered(
  */
 export function standsOut(
   body: SkinnedSurface,
-  cloth: Surface,
+  cloth: ClothSurface,
   rimEdge: ArrayLike<number>,
   rule: CoverRule = COVER,
 ): number {
@@ -656,7 +827,7 @@ const NOT_UNDER_CLOTH = /^(Head|HeadTop_End|headfront)$|Hand|Foot|Toe/;
 /** Each of the body's triangles as shown, hidden or tail (see `covered`). */
 function cover(
   body: SkinnedSurface,
-  cloth: Surface,
+  cloth: ClothSurface,
   rimEdge: ArrayLike<number>,
   rule: CoverRule,
 ): Uint8Array<ArrayBuffer> {
@@ -666,6 +837,11 @@ function cover(
   const own = body.joints.map((name) => OWN.has(name));
   const collar = body.joints.map((name) => COLLAR.has(name));
   const leg = body.joints.map((name) => LEG.test(name));
+  const lies = reachOf(body, cloth);
+  const limb = body.joints.map((name) => LIMBS.has(name));
+  let clothFoot = Infinity;
+  for (let i = 1; i < cloth.position.length; i += 3)
+    clothFoot = Math.min(clothFoot, cloth.position[i] ?? 0);
 
   /* Where his legs and hips stand: a tail is what runs out behind them, below the waist. */
   let low = Infinity;
@@ -684,6 +860,30 @@ function cover(
   const count = body.index.length / 3;
   const out = new Uint8Array(count);
   const centre = new Float32Array(count * 3);
+  /** Whether there is cloth over a triangle of his, looking out along its face. */
+  const clothOver = (t: number): boolean => {
+    const p = [0, 1, 2].map((k) => (body.index[t * 3 + k] ?? 0) * 3);
+    const at = (k: number, axis: number): number => body.position[(p[k] ?? 0) + axis] ?? 0;
+    const ux = at(1, 0) - at(0, 0);
+    const uy = at(1, 1) - at(0, 1);
+    const uz = at(1, 2) - at(0, 2);
+    const wx = at(2, 0) - at(0, 0);
+    const wy = at(2, 1) - at(0, 1);
+    const wz = at(2, 2) - at(0, 2);
+    const nx = uy * wz - uz * wy;
+    const ny = uz * wx - ux * wz;
+    const nz = ux * wy - uy * wx;
+    const length = Math.hypot(nx, ny, nz) || 1;
+    return grid.hits(
+      (at(0, 0) + at(1, 0) + at(2, 0)) / 3,
+      (at(0, 1) + at(1, 1) + at(2, 1)) / 3,
+      (at(0, 2) + at(1, 2) + at(2, 2)) / 3,
+      nx / length,
+      ny / length,
+      nz / length,
+      rule.under,
+    );
+  };
   for (let t = 0; t < count; t += 1) {
     let x = 0;
     let y = 0;
@@ -703,6 +903,30 @@ function cover(
       continue;
     }
     if (own[joint] === true) {
+      /*
+       * Beyond where the cloth reaches, his own body is his own: his
+       * trousers below a jacket's hem. Along a limb that is measured on its
+       * bone; on his trunk it is simply below the cloth's lowest point (the
+       * joints of a trunk share their cloth too freely to measure by bone).
+       * There only what is right against the cloth goes. The one exception is a
+       * limb the cloth sleeves, hidden on to the wrist or the ankle: there it
+       * is the cuff of his own jumper past the end of a suit sleeve.
+       */
+      const past =
+        limb[joint] === true
+          ? lies.sleeves[joint] !== true && beyond(lies, joint, x, y, z)
+          : y < clothFoot - BEYOND;
+      if (past) {
+        if (!grid.rim && grid.distance <= rule.through) out[t] = HIDDEN;
+        continue;
+      }
+      /*
+       * His trunk where the nearest cloth is an open edge: in a jacket's
+       * open front it is his own shirt showing, as it should; under a suit
+       * jacket's hem it is under the trousers. Looking out from his body
+       * tells them apart: cloth over it, or none.
+       */
+      if (grid.rim && limb[joint] !== true && !clothOver(t)) continue;
       if (grid.side < 0) out[t] = grid.distance <= rule.under ? HIDDEN : SHOWN;
       else if (grid.distance <= rule.through) out[t] = HIDDEN;
       else out[t] = tailPlace ? MAYBE_TAIL : HIDDEN;

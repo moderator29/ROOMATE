@@ -87,34 +87,43 @@ export const LIFT_SPECS: Readonly<Record<string, LiftSpec>> = {
     },
   },
 
-  /*
-   * The Musician's denim jacket, open over whatever is under it. A first cut: the hem
-   * is ragged where the thighs move it, and it is not in `LIFTED_MODELS` yet.
-   */
+  /* The Musician's denim jacket, worn open over whatever is under it. */
   'denim-jacket': {
     source: 'musician',
     parts: [
+      /*
+       * Blue denim against a white tee, black jeans and brown fur. The hem
+       * hangs over the hips and the tops of the thighs. Buttons and the
+       * shadow under a pocket flap are grey and still jacket: a stray grey
+       * triangle inside the blue joins its neighbours.
+       */
       {
-        covers: ['Hips', 'Spine', 'Spine1', 'Spine2', 'Neck', ...ARMS],
+        covers: ['Hips', 'Spine', 'Spine1', 'Spine2', 'Neck', ...ARMS, 'LeftUpLeg', 'RightUpLeg'],
         cloth: [
           [80, 92, 125],
           [80, 118, 130],
           [45, 62, 88],
           [150, 160, 195],
           [118, 150, 165],
+          [60, 75, 100],
+          [100, 110, 135],
+          /* Copper buttons. */
+          [160, 120, 90],
+          [125, 88, 62],
         ],
         notCloth: [
           [85, 45, 35],
           [45, 25, 18],
-          [30, 30, 30],
-          [210, 210, 210],
-          [120, 120, 120],
-          [80, 80, 80],
+          [26, 26, 28],
+          [215, 215, 215],
         ],
       },
     ],
     keepShare: 0.02,
     caps: [],
+    notFor: {
+      influencer: 'flecks of her own puffer come through the front panels',
+    },
   },
   /*
    * Bare feet, off the Shopkeeper (of the five barefoot raccoons hers are the

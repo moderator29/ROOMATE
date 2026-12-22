@@ -57,7 +57,13 @@ async function main(): Promise<void> {
       skinWeight: wearer.weight,
     };
     const solid = withoutCaps(cloth.index, cloth.uv);
-    const fittedCloth = { position: fit.position, index: solid };
+    const fittedCloth = {
+      position: fit.position,
+      index: solid,
+      skinIndex: cloth.joint,
+      skinWeight: cloth.weight,
+      joints: cloth.joints,
+    };
     const rim = openEdges(fit.position, solid);
     const hides = feet
       ? (meshPart(name, 'shoes') ?? new Uint8Array(wearer.index.length / 3))

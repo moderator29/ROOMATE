@@ -5,8 +5,8 @@
  *
  * Every garment in `LIFT_SPECS` that has a file is fitted to every modelled
  * raccoon with the game's own arithmetic, and how far his body stands out
- * through it is measured (`standsOut`). A model at or under `FITS_UNDER` is
- * on the list unless the garment's spec rules him out by eye (`notFor`).
+ * through it is measured (`standsOut`). A model no more than a tenth over the
+ * raccoon the garment came off is on the list unless the garment's spec rules him out by eye (`notFor`).
  * The numbers are written beside the list in
  * `packages/content/src/liftedFits.ts`, so a changed threshold can be judged.
  */
@@ -32,12 +32,19 @@ const GARMENTS = resolve(import.meta.dirname, '../../apps/client/public/assets/g
 const OUT = resolve(import.meta.dirname, '../../packages/content/src/liftedFits.ts');
 
 /**
- * The most a model may stand out through a garment and still be offered it.
- * On the suit the cast falls into two groups with nothing between: fifteen
- * at 0.2 or under, and the Shopkeeper (1.2), the Server (2.2) and the Boss
- * (3.4), each of whom the eye rules out too.
+ * How much more than the raccoon the garment came off a model may stand out
+ * through it and still be offered it: his own number, this much over, and a
+ * little. On him the number is what the garment shows by design (nothing
+ * under a closed suit; his own shirt in the open front of a jacket).
+ *
+ * On the suit (his number 0) the cast falls into two groups with nothing
+ * between: fifteen at 0.2 or under, then the Shopkeeper 1.2, the Server 2.2
+ * and the Boss 3.4. On the denim jacket (his number 61.4) twelve are at 65.0
+ * or under and the next is the Caretaker at 71.0. The eye rules out every
+ * one the measure does.
  */
-const FITS_UNDER = 0.5;
+const OVER_SOURCE = 1.1;
+const AND_A_LITTLE = 0.5;
 
 /** Bare feet go on whoever has a list of his own shoes to leave out. */
 const BARE_FEET = 'bare-feet';
@@ -62,6 +69,7 @@ async function main(): Promise<void> {
     const solid = withoutCaps(cloth.index, cloth.uv);
     const lines: string[] = [];
     const fits: string[] = [];
+    const measured = new Map<string, number>();
     for (const name of modelled) {
       const wearer = await readBody(resolve(CAST, `${name}.glb`));
       const fit = fitted(
@@ -75,11 +83,21 @@ async function main(): Promise<void> {
       );
       const out = standsOut(
         { ...wearer, ...skeletonOf(wearer), skinIndex: wearer.joint, skinWeight: wearer.weight },
-        { position: fit.position, index: solid },
+        {
+          position: fit.position,
+          index: solid,
+          skinIndex: cloth.joint,
+          skinWeight: cloth.weight,
+          joints: cloth.joints,
+        },
         openEdges(fit.position, solid),
       );
+      measured.set(name, out);
+    }
+    const most = (measured.get(spec.source) ?? 0) * OVER_SOURCE + AND_A_LITTLE;
+    for (const [name, out] of measured) {
       const ruledOut = spec.notFor?.[name];
-      const passes = out <= FITS_UNDER && ruledOut === undefined;
+      const passes = out <= most && ruledOut === undefined;
       if (passes) fits.push(name);
       const why =
         ruledOut !== undefined ? `no, by eye: ${ruledOut}` : passes ? 'fits' : 'no, stands out';
@@ -87,7 +105,7 @@ async function main(): Promise<void> {
       console.log(`${item} ${name}: ${out.toFixed(1)} ${why}`);
     }
     rows.push(
-      `  /*\n   * Stands out, by model (at most ${String(FITS_UNDER)} fits):\n${lines.join('\n')}\n   */\n` +
+      `  /*\n   * Stands out, by model (at most ${most.toFixed(1)} fits: the ${spec.source} it came off, and a tenth over):\n${lines.join('\n')}\n   */\n` +
         `  '${item}': [\n${fits.map((name) => `    '${name}',`).join('\n')}\n  ],`,
     );
   }

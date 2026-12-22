@@ -37,6 +37,13 @@ export const LIFTED_MODELS: Readonly<Record<string, LiftedModel>> = {
     slots: ['body', 'legs'],
     released: false,
   },
+  /* The Musician's denim jacket, worn open: the wearer's own top shows in the front. */
+  'denim-jacket': {
+    model: '/assets/garments/denim-jacket.glb',
+    liftedFrom: 'musician',
+    slots: ['body'],
+    released: false,
+  },
   /*
    * Bare feet, off the Shopkeeper. Worn in the feet slot by a raccoon whose
    * model has shoes on: his own shoes stop being drawn (`meshParts.ts`) and

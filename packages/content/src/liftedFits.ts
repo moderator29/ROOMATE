@@ -17,7 +17,7 @@ import type { CharacterId } from './characters.js';
 
 export const LIFTED_FITS: Readonly<Record<string, readonly CharacterId[]>> = {
   /*
-   * Stands out, by model (at most 0.5 fits):
+   * Stands out, by model (at most 0.5 fits: the banker it came off, and a tenth over):
    * boss            3.4  no, stands out
    * billpayer       0.0  fits
    * freeloader      0.0  fits
@@ -49,6 +49,42 @@ export const LIFTED_FITS: Readonly<Record<string, readonly CharacterId[]>> = {
     'rider',
     'cook',
     'meterreader',
+    'nurse',
+    'student',
+    'musician',
+    'techbro',
+    'banker',
+  ],
+  /*
+   * Stands out, by model (at most 68.0 fits: the musician it came off, and a tenth over):
+   * boss           87.4  no, stands out
+   * billpayer      65.0  fits
+   * freeloader    131.8  no, stands out
+   * bosslady       48.8  fits
+   * landlord       94.4  no, stands out
+   * cryptodegen    64.5  fits
+   * nightowl       64.3  fits
+   * gymbro         56.0  fits
+   * rider          57.4  fits
+   * shopkeeper    116.2  no, stands out
+   * cook          110.3  no, stands out
+   * server        177.0  no, stands out
+   * caretaker      71.0  no, stands out
+   * meterreader    79.2  no, stands out
+   * nurse          59.0  fits
+   * student        49.0  fits
+   * influencer     53.0  no, by eye: flecks of her own puffer come through the front panels
+   * musician       61.4  fits
+   * techbro        39.0  fits
+   * banker         46.8  fits
+   */
+  'denim-jacket': [
+    'billpayer',
+    'bosslady',
+    'cryptodegen',
+    'nightowl',
+    'gymbro',
+    'rider',
     'nurse',
     'student',
     'musician',

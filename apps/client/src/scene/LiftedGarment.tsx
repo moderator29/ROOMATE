@@ -238,7 +238,7 @@ function fit(
       joints: to.joints,
       jointPosition: to.jointPosition,
     },
-    { position, index: solid },
+    { position, index: solid, skinIndex: joints, skinWeight, joints: to.joints },
     openEdges(position, solid),
   );
   return { geometry, hides };

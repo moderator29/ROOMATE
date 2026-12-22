@@ -126,6 +126,43 @@ the model's triangle count beside it (a list is not used on any other count).
   flare and lets a lifted thigh through the front of the jacket; it is to be
   judged on the sitting strip, which waits for motion's stage.
 
+## Round four (same day)
+
+- **Glasses are loose pieces.** On every model looked at, a frame and its
+  lenses are connected pieces of their own standing on the face, so they are
+  cut by shape (`loosePieces`), not colour. Lists for nine flatmates are in
+  `meshParts.ts` (`07-preview-glasses-left-out-seven-flatmates.jpg`). Under
+  them the Student, Boss Lady, Bill-Payer, Freeloader and Landlord have a
+  face with eyes; **the Boss and the Gym Bro have blank dark sockets**.
+  The Crypto Degen and the Night Owl wear none.
+- **Shoes** for eight of the nine by one automatic rule (what the foot joints
+  move, and the shoe-coloured top of the shin); the Boss is barefoot. Under
+  every one is a hole (`07b-…`). My first hand-made list for the Student left
+  flecks of heel behind; the automatic rule replaced it (1,074 triangles).
+- **Feet, measured** (`tools/garments/feet.ts`: the extent at bind of what
+  the left foot joints move, shoe triangles only for a shod raccoon). The
+  Shopkeeper's paw is 0.89 of the Student's shoe in length and **1.25 of it
+  in width**: it is the width that reads large. The Cook's is the narrowest
+  paw (0.284 wide): 1.07 of the Student's and the Bill-Payer's shoe width.
+  Two donors would do: the Cook's for slim feet (shoe width up to 0.30:
+  Student, Bill-Payer, Freeloader, Landlord), the Shopkeeper's for wide
+  (Boss Lady, Crypto Degen, Night Owl, Gym Bro). Not built yet.
+- **Garment two: the Musician's denim jacket** (1,940 triangles, 87 KB),
+  worn open. `08-…`, `08b-…` (the Student, standing and walking, from the
+  stage), `08c-…` (all twenty, tool preview).
+- **What a top taught the cover.** The rule that hid the wearer's own trunk
+  and limbs near cloth ate his hips and thighs below the jacket's hem and
+  his shirt in its open front. Now: a limb is hidden past the cloth's end
+  only where the cloth runs most of its bone (a sleeve); his trunk below the
+  cloth's lowest point is his own; and where the nearest cloth is an open
+  edge, a look outward from his body decides (cloth over it or none). I
+  broke the suit's back on the way (own shirts showed through it on all
+  twenty), saw it on the sheet, fixed it, and a test now holds it.
+- **The fit measure is relative to the source raccoon.** An open jacket
+  shows the wearer's shirt by design, so the number is never nothing: the
+  Musician's own is 61.4. A model fits at up to a tenth over the source.
+  Jacket: eleven models. Suit: unchanged, fourteen.
+
 ## Which of the 103 inventory items this method can make
 
 A first list from the cast picture; each is confirmed only when lifted and seen.

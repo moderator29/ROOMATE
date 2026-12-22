@@ -237,7 +237,14 @@ export const REST = {
       depthM: 0.35,
       mostCushionM: 0.34,
       mostDepthM: 0.4,
-      except: ['stool', 'bar-stool', 'lounger', 'exam-bed', 'deck-steps', 'wheelchair'],
+      except: [
+        'stool',
+        'bar-stool',
+        'lounger',
+        'exam-bed',
+        'deck-steps',
+        'wheelchair',
+      ] as readonly string[],
     },
   },
   /** The least gap between two raccoons sharing one piece of furniture. */

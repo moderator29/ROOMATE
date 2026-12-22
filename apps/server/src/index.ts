@@ -430,10 +430,12 @@ const SWITCHES = {
   serverHousehold: process.env['PURSE_SERVER_HOUSEHOLD'] === '1',
   shared: SHARED,
   flatmates: process.env['ROOM_SERVER_FLATMATES'] === '1',
+  devices: process.env['ROOM_SERVER_DEVICES'] === '1',
 } as const;
 
 // `ROOM_SERVER_FLATMATES=1`: a flat's room simulates its flatmates, once, for everybody in it.
-setRoomSwitches({ flatmates: SWITCHES.flatmates });
+// `ROOM_SERVER_DEVICES=1`: a flat's room keeps what each fan, AC and television is set to.
+setRoomSwitches({ flatmates: SWITCHES.flatmates, devices: SWITCHES.devices });
 // The first room should not pay for the engine compiling the agents' code.
 if (SWITCHES.flatmates) warmFlatmates();
 

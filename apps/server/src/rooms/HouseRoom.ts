@@ -23,6 +23,7 @@ import {
   PURSE_SERVER,
   HOME_SERVER,
   ROOMMATES,
+  INSULATION,
 } from '@roomate/content';
 import {
   buildObstacles,
@@ -70,6 +71,10 @@ import {
   splitRent,
   type RentPayer,
   type RentSplit,
+  createHomeState,
+  roomAt,
+  setDevice,
+  type HomeState as DeviceHome,
 } from '@roomate/sim';
 import {
   CLIENT_MESSAGE,
@@ -95,6 +100,11 @@ import {
   type PurseRefusal,
   jarPayIntentSchema,
   FLATMATE_MESSAGE,
+  DEVICE_MESSAGE,
+  deviceSetIntentSchema,
+  type DeviceAnswer,
+  type DeviceRefusal,
+  type DeviceSetIntent,
   type FlatmateSaid,
   homeJoinIntentSchema,
   homeLeaveIntentSchema,
@@ -168,7 +178,14 @@ import {
   type StayCheckInIntent,
   type BarOrderIntent,
 } from '@roomate/shared';
-import { FlatmateState, HoldState, HouseState, MemberView, PlayerState } from './schema.js';
+import {
+  DeviceStateView,
+  FlatmateState,
+  HoldState,
+  HouseState,
+  MemberView,
+  PlayerState,
+} from './schema.js';
 import { noteTick } from './tickStats.js';
 import { roomSwitches } from './roomSwitches.js';
 import {
@@ -200,7 +217,13 @@ import {
   type FlatBook,
 } from './household.js';
 import { sharedHomes, type HomeState, type Homes } from '../home/homes.js';
-import { homeIdOf, ownerOf, storedHousehold, type Member } from '../home/record.js';
+import {
+  homeIdOf,
+  ownerOf,
+  storedHousehold,
+  type Member,
+  type SavedDevice,
+} from '../home/record.js';
 import { memberKey, moveIn, moveOut, remove, withOwner, type Moved } from '../home/members.js';
 import { isDraining, roomClosed, roomOpened } from './live.js';
 import {
@@ -444,6 +467,10 @@ export class HouseRoom extends Room<{ state: HouseState }> {
   readonly #watched = new Map<string, WatchedChore>();
   /** A flat's jar, rent day and dirt, by the sim's own rules. Opened with the room. */
   #book: FlatBook = openBook({ day: 1, minuteOfDay: 0 });
+  /** What every device in the flat is set to, when this room keeps them (`devices-contract.md`). */
+  #devices: DeviceHome | null = null;
+  /** The device settings the saved home came with, for a room that does not keep devices. */
+  #devicesAsTaken: SavedDevice[] = [];
   /** The flatmates this room simulates, when it does (`flatmates.ts`). */
   #cast: FlatCast | null = null;
   #castSeed = 0;
@@ -589,6 +616,11 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       this.#publishHousehold();
       this.#hold = createFlatHold(opened.day);
       this.#holdClock = opened;
+      if (this.keepsDevices()) {
+        this.#devices = createHomeState(FLAT_3B, INSULATION[FLAT_3B.id] ?? 0.5);
+        this.state.devicesLive = true;
+        this.#publishDevices();
+      }
       if (this.runsFlatmates()) {
         this.#castSeed = this.flatmateSeed(code);
         this.#castObstacles = buildObstacles(FLAT_3B);
@@ -1133,6 +1165,9 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     this.#on(HOUSEHOLD_MESSAGE.jarPay, jarPayIntentSchema, (client, data) => {
       void this.#handleJarPay(client, data);
     });
+    this.#on(DEVICE_MESSAGE.set, deviceSetIntentSchema, (client, data) => {
+      this.#handleDeviceSet(client, data);
+    });
     this.#on(HOUSEHOLD_MESSAGE.homeJoin, homeJoinIntentSchema, (client) => {
       void this.#handleHome(client, 'joined');
     });
@@ -1278,6 +1313,11 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       minZ: arena.minZ - 1,
       maxZ: arena.maxZ + 1,
     };
+  }
+
+  /** Whether this room keeps the flat's devices. A test says so for itself. */
+  protected keepsDevices(): boolean {
+    return roomSwitches().devices;
   }
 
   /** Whether this room simulates its flatmates. A test says so for itself. */
@@ -1442,6 +1482,88 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     // The flatmates the room runs have bodies too.
     if (this.#cast !== null) bodies.push(...flatmateBodies(this.#cast));
     return bodies;
+  }
+
+  /**
+   * A player setting a device. The sim's own rule decides; the room adds
+   * only where the player has to be: in the device's room of the flat.
+   */
+  #handleDeviceSet(client: Client, intent: DeviceSetIntent): void {
+    const answer = (result: DeviceAnswer): void => {
+      client.send(DEVICE_MESSAGE.answer, result);
+    };
+    const refuse = (code: DeviceRefusal): void => {
+      answer({ ok: false, objectId: intent.objectId, code });
+    };
+    const home = this.#devices;
+    const player = this.state.players.get(client.sessionId);
+    if (home === null || player === undefined) {
+      refuse('not-live');
+      return;
+    }
+    const device = home.devices.find((candidate) => candidate.objectId === intent.objectId);
+    if (device === undefined) {
+      refuse('no-such-device');
+      return;
+    }
+    if (roomAt(FLAT_3B, player.x, player.z)?.id !== device.room) {
+      refuse('too-far');
+      return;
+    }
+    const set = setDevice(home, intent.objectId, intent.setting, intent.targetC);
+    if (!set.ok) {
+      refuse(set.reason);
+      return;
+    }
+    this.#devices = set.home;
+    this.#publishDevices();
+    void this.#saveHome();
+    const now = set.home.devices.find((candidate) => candidate.objectId === intent.objectId);
+    answer({
+      ok: true,
+      objectId: intent.objectId,
+      setting: now?.setting ?? intent.setting,
+      targetC: now?.targetC ?? device.targetC,
+    });
+  }
+
+  /** Write what each device is set to into the room's state. */
+  #publishDevices(): void {
+    const home = this.#devices;
+    if (home === null) return;
+    const shown = this.state.devices;
+    for (const device of home.devices) {
+      let view = shown.get(device.objectId);
+      if (view === undefined) {
+        view = new DeviceStateView();
+        view.objectId = device.objectId;
+        view.kind = device.kind;
+        shown.set(device.objectId, view);
+      }
+      if (view.setting !== device.setting) view.setting = device.setting;
+      if (view.targetC !== device.targetC) view.targetC = device.targetC;
+    }
+  }
+
+  /** The devices that are not as the flat opens with them: what a saved home keeps. */
+  #changedDevices(): SavedDevice[] {
+    const home = this.#devices;
+    // A room that does not keep devices hands back what the home came with, untouched:
+    // saving the household must not forget what a fan was set to.
+    if (home === null) return this.#devicesAsTaken;
+    const fresh = createHomeState(FLAT_3B, home.insulation);
+    return home.devices
+      .filter((device) => {
+        const was = fresh.devices.find((other) => other.objectId === device.objectId);
+        return (
+          was === undefined || was.setting !== device.setting || was.targetC !== device.targetC
+        );
+      })
+      .map((device) => ({
+        objectId: device.objectId,
+        setting: device.setting,
+        targetC: device.targetC,
+      }));
   }
 
   /**
@@ -1809,6 +1931,21 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       this.#homeId = homeId;
       this.#paidIn = [...taken.paidIn];
       this.#members = [...withOwner(taken.members, ownerOf(homeId), ownerName, Date.now())];
+      this.#devicesAsTaken = [...taken.devices];
+      // The flat's devices are as they were left: each saved one set again by the sim's own rule.
+      if (this.#devices !== null) {
+        for (const saved of taken.devices) {
+          const kind = this.#devices.devices.find((d) => d.objectId === saved.objectId)?.kind;
+          const set = setDevice(
+            this.#devices,
+            saved.objectId,
+            saved.setting,
+            kind === 'ac-split' ? saved.targetC : undefined,
+          );
+          if (set.ok) this.#devices = set.home;
+        }
+        this.#publishDevices();
+      }
       this.#homeSavedAt = Date.now();
       this.#calendar = openCalendar(this.nowMs(), taken.clock);
       const opened = this.#today();
@@ -1832,6 +1969,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       clock: this.#book.clock,
       paidIn: this.#paidIn,
       members: this.#members,
+      devices: this.#changedDevices(),
     };
   }
 

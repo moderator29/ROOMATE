@@ -36,9 +36,17 @@ export interface HomeRecord {
    * whether or not they are in on rent day.
    */
   readonly members: readonly Member[];
+  /** What each device was set to when the flat was last left. Only the ones not as content lists them. */
+  readonly devices: readonly SavedDevice[];
   /** The room keeping this household now, or null. */
   readonly lease: Lease | null;
   readonly savedAt: number;
+}
+
+export interface SavedDevice {
+  readonly objectId: string;
+  readonly setting: number;
+  readonly targetC: number;
 }
 
 export interface Member {
@@ -71,6 +79,10 @@ const recordSchema = z.object({
   // puts the owner back on the list when it takes the home.
   members: z
     .array(z.object({ purseId: z.string(), name: z.string(), since: z.number() }))
+    .default([]),
+  // A home saved before devices were kept reads as every device as content lists it.
+  devices: z
+    .array(z.object({ objectId: z.string(), setting: z.number().int(), targetC: z.number().int() }))
     .default([]),
   lease: z.object({ by: z.string(), until: z.number() }).nullable(),
   savedAt: z.number(),

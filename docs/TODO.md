@@ -52,6 +52,9 @@ Priority B, connected lifestyle systems:
   - [x] `docs/team/server-switches.md`
   - [x] Flatmates the room runs, behind `ROOM_SERVER_FLATMATES` (off): contract, cast, views, seats, two-client proof (`flatmatesRoom.test.ts`)
   - [ ] Flatmates: the client's `net/flatmates.ts` source; saved with the home; measured with the load tool; several players seen by the sim (bodies')
+  - [x] Flatmates: the client's `net/flatmates.ts` source; measured with the load tool at 240 flats; the sim change for several players written as a note
+  - [x] Devices a flat's room keeps (fans, AC, television), behind `ROOM_SERVER_DEVICES` (off), saved with the home; client adapter `net/devices.ts`
+  - [ ] Placed furniture saved with the home; character, profile and outfit presets on the server; session recovery after a restart
   - [ ] Needs on the server
   - [x] Eight more interiors enforced (ten in all), each walked by a bot in a real room; lift places and the airport wait
   - [x] A server with nothing set starts, serves `/health` and has every switch off (`defaults.test.ts`)

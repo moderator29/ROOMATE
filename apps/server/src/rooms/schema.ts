@@ -110,6 +110,16 @@ export class CalendarState extends Schema {
   @type('number') minuteOfDay = 0;
 }
 
+/** One device in the flat, as everybody in it reads what it is set to. */
+export class DeviceStateView extends Schema {
+  @type('string') objectId = '';
+  @type('string') kind = '';
+  /** Index into the device's settings; 0 is off. */
+  @type('uint8') setting = 0;
+  /** An AC's degrees. Kept while it is off, as a unit does. */
+  @type('int8') targetC = 0;
+}
+
 /**
  * One flatmate the room runs, as every client reads them: a leg to walk or
  * a thing to be on, never a position per frame (`flatmates.ts`).
@@ -180,6 +190,10 @@ export class HouseState extends Schema {
   @type({ map: HoldState }) holds = new MapSchema<HoldState>();
   /** The one calendar this room judges dates by: tickets, ledger lines. */
   @type(CalendarState) calendar = new CalendarState();
+  /** True when this room keeps the flat's devices. False: each device keeps its own. */
+  @type('boolean') devicesLive = false;
+  /** What each device is set to, by object id. Empty when the room keeps none. */
+  @type({ map: DeviceStateView }) devices = new MapSchema<DeviceStateView>();
   /** True when this room simulates the flat's flatmates. False: each device runs its own. */
   @type('boolean') flatmatesLive = false;
   /** The flatmates the room runs, by character id. Empty when it runs none. */

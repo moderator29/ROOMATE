@@ -21,6 +21,7 @@ import {
   SERVER_MESSAGE,
   SPIN_MESSAGE,
   HOUSEHOLD_MESSAGE,
+  DEVICE_MESSAGE,
 } from '@roomate/shared';
 import { RATE_LIMIT } from './budget.js';
 import { HouseRoom } from './HouseRoom.js';
@@ -55,6 +56,7 @@ const CLIENT_NAMES: readonly string[] = [
   HOUSEHOLD_MESSAGE.homeJoin,
   HOUSEHOLD_MESSAGE.homeLeave,
   HOUSEHOLD_MESSAGE.homeRemove,
+  DEVICE_MESSAGE.set,
 ];
 
 class OpenHouse extends HouseRoom {

@@ -27,6 +27,7 @@ function fresh(jar = 25_000): HomeState {
     clock: { day: 1, minuteOfDay: 420 },
     paidIn: [],
     members: [{ purseId: 'g_owner-of-the-flat', name: 'Ada', since: 1 }],
+    devices: [],
   };
 }
 

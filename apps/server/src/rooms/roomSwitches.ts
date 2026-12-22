@@ -7,9 +7,11 @@
 export interface RoomSwitches {
   /** `ROOM_SERVER_FLATMATES=1`: a flat's room simulates its flatmates (`flatmates.ts`). */
   readonly flatmates: boolean;
+  /** `ROOM_SERVER_DEVICES=1`: a flat's room keeps what each device is set to. */
+  readonly devices: boolean;
 }
 
-let switches: RoomSwitches = { flatmates: false };
+let switches: RoomSwitches = { flatmates: false, devices: false };
 
 export function roomSwitches(): RoomSwitches {
   return switches;

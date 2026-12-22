@@ -39,6 +39,8 @@ export interface Walker extends Point {
   readonly id: string;
   /** Where he is making for next; null for the player, whose mind nobody can read. */
   readonly heading: Point | null;
+  /** The rest of his way after that, so nobody waits for him in it. */
+  readonly onward: readonly Point[];
   /** Sim minutes he has been in the passage. */
   readonly passageMinutes: number;
   /** Already out of the way for somebody. */
@@ -122,6 +124,21 @@ function comesAt(p: Passage, me: number, other: Walker): boolean {
   return Math.abs(goes) > 0.1 && sign(goes) === sign(me - along(p, other));
 }
 
+/** How near his way comes to a spot. */
+function passesAt({ x, z, heading, onward }: Walker, spot: Point): number {
+  const way = [{ x, z }, ...(heading === null ? [] : [heading]), ...onward];
+  let least = Infinity;
+  way.forEach((a, i) => {
+    const b = way[i + 1] ?? a;
+    const [dx, dz] = [b.x - a.x, b.z - a.z];
+    const long = dx * dx + dz * dz;
+    const u = long === 0 ? 0 : ((spot.x - a.x) * dx + (spot.z - a.z) * dz) / long;
+    const k = Math.min(1, Math.max(0, u));
+    least = Math.min(least, Math.hypot(a.x + dx * k - spot.x, a.z + dz * k - spot.z));
+  });
+  return least;
+}
+
 /** Whom he should give way to now, and where; null when his way is clear. */
 export function givesWayTo(
   agent: Pick<Agent, 'id' | 'mover' | 'passageMinutes'>,
@@ -168,6 +185,8 @@ export function givesWayTo(
         const off = (along(p, recess.door) - here) * side;
         /* Towards the other one only as far as he is sure to get there first. */
         if (off > gap * P.shareAhead || Math.abs(off) >= least) continue;
+        /* Not in the doorway the other one is making for. */
+        if (passesAt(other, recess.spot) < P.clearM) continue;
         best = recess;
         least = Math.abs(off);
       }

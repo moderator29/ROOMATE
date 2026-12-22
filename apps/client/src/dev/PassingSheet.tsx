@@ -32,12 +32,12 @@ import { StudioLights } from '../scene/studio/StudioLights.tsx';
 import { Stepper } from './Stepper.tsx';
 
 const CORRIDOR_Z = 5.5;
-const EYE_X = 3.6;
-const LOOK_X = 7.4;
+const EYE_X = 6.4;
+const LOOK_X = 10.4;
 const OBSTACLES = buildObstacles(FLAT_3B);
 /** Where each starts, what they are after at the other end, and how long they have been in there. */
 const TRIPS = [
-  { x: 5.4, objectId: 'fridge', verb: 'raid', since: 2 },
+  { x: 5, objectId: 'bed-c', verb: 'sleep', since: 2 },
   { x: 10, objectId: 'bed-a', verb: 'sleep', since: 0 },
 ] as const;
 

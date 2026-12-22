@@ -378,13 +378,17 @@ function walkersFor(others: readonly Agent[], input: AgentsStepInput): Walker[] 
         x,
         z,
         heading,
+        onward: [...other.path.slice(1), ...(object === undefined ? [] : [interactSpot(object)])],
         passageMinutes,
         aside: givingWay !== null && !givingWay.over && !givingWay.leaving,
       },
     ];
   });
   if (input.player === null) return walking;
-  return [...walking, { ...input.player, heading: null, passageMinutes: Infinity, aside: false }];
+  return [
+    ...walking,
+    { ...input.player, heading: null, onward: [], passageMinutes: Infinity, aside: false },
+  ];
 }
 
 /**

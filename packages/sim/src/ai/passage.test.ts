@@ -23,6 +23,8 @@ const CORRIDOR = { from: 5.06, to: 5.94, middle: 5.5 } as const;
 /** Where its walls are open. */
 const DOORS = [2.3, 6, 8.25, 9, 10.5, 12.9];
 
+const VERB: Readonly<Record<string, Agent['verb']>> = { fridge: 'raid', shower: 'wash' };
+
 /** A roommate already in the corridor on his way to something at the other end. */
 function walking(id: CharacterId, x: number, objectId: string, since: number): Agent {
   const [agent] = createAgents(
@@ -40,7 +42,7 @@ function walking(id: CharacterId, x: number, objectId: string, since: number): A
     mover: { ...at, facing: 0, speed: 0 },
     activity: 'walking',
     targetObjectId: objectId,
-    verb: object.kind === 'fridge' ? 'raid' : 'sleep',
+    verb: VERB[object.kind] ?? 'sleep',
     path: routeBetween(FLAT_3B, at, object.interactAt),
     passageMinutes: since,
   };
@@ -120,6 +122,12 @@ describe('where two do not fit', () => {
     expect(seen.waited).toEqual(['boss']);
     expect(seen.deepest).toBeLessThan(0.01);
     expect(seen.inWall).toBeLessThan(0.02);
+  });
+
+  it('nobody waits in the doorway the other one wants', () => {
+    const seen = play([walking('freeloader', 6, 'shower', 2), walking('boss', 10, 'bed-a', 0)], 8);
+    expect(seen.waited).toEqual(['boss']);
+    expect(seen.deepest).toBeLessThan(0.01);
   });
 
   it('the household gives way to the player, however long it has been there', () => {

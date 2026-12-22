@@ -199,6 +199,8 @@ export const AI = {
     seesM: 3.6,
     /** How far beyond the wall he waits, so his head is out of the way as well. */
     recessM: 0.85,
+    /** The other one's way comes no nearer than this to where he waits. */
+    clearM: 0.6,
     /** A doorway nearer the other one is used only within this share of the way to him. */
     shareAhead: 0.35,
     /** At a door this near its recess he waits before going in, for anybody this near it. */

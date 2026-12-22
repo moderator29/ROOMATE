@@ -109,8 +109,8 @@ const PALS = [
   }),
 ];
 /** From the phone that takes the picture; its own light is the flash. */
-const PHONE_LENS = lens([-12.4, 1.0, 0.15], [-9, 0.74, 0.15], 34);
-const PHONE_LAMP = 34;
+const PHONE_LENS = lens([-12.55, 1.0, -0.12], [-9, 0.74, -0.12], 37);
+const PHONE_LAMP = 24;
 
 const HOOK: FilmShot = {
   id: 'hook-photo',
@@ -138,8 +138,8 @@ const DROP: FilmShot = {
     cuts: [
       {
         t: 0,
-        from: lens([-12.3, 3.6, 2.6], [2, 1.2, -0.4], 48),
-        to: lens([-10.6, 1.7, 1.2], [2, 0.2, -0.3], 44),
+        from: lens([-9.4, 1.7, 1.0], [2, 0.5, -0.2], 46),
+        to: lens([-7.9, 0.25, 0.55], [2, 0.0, -0.2], 42),
       },
     ],
   }),
@@ -154,14 +154,15 @@ const DANCE: FilmShot = {
     seconds: 4.6,
     stage: {
       cast: [actor('gymbro', -1.5, -0.7, 0, { y: -1.15, clip: 'dance-party', face: 'cheeky' })],
-      light: { fill: 16 },
+      /* The bar's light, on him alone: a lamp at the lens burnt out whoever danced near it. */
+      light: { face: { from: [-1.5, 1.6, 2.4], color: '#ffcf9a', strength: 1.2, who: ['gymbro'] } },
     },
     said: [{ id: 'F2-26', t: 0.5 }],
     cuts: [
       {
         t: 0,
-        from: lens([-1.75, -0.35, 3.4], [-1.45, -0.42, -0.7], 42),
-        to: lens([-1.65, -0.4, 2.7], [-1.45, -0.4, -0.7], 38),
+        from: lens([-1.6, -0.35, 2.05], [-1.48, -0.42, -0.7], 44),
+        to: lens([-1.56, -0.38, 1.6], [-1.48, -0.38, -0.7], 40),
       },
     ],
   }),

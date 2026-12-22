@@ -13,30 +13,10 @@ export function paintAll(slices: Slices): void {
   while (slices.next().done !== true);
 }
 
-export interface Spend {
-  /** Stop once `now` has reached this. */
-  readonly until: number;
-  readonly now: () => number;
-  /** Has what was drawn so far painted, so that the clock has it in. */
-  readonly settle: () => void;
-}
-
-/**
- * This many strokes between one settling and the next. To settle costs a copy
- * of the sheet, so not every stroke; and what is left unsettled is a block for
- * later, so not all of them together.
- */
-const SETTLE_EVERY = 6;
-
-/** As much as fits before `until`. True when it is finished. */
-export function paintUntil(slices: Slices, { until, now, settle }: Spend): boolean {
+/** As much as fits before `until`, by `now`. True when it is finished. */
+export function paintUntil(slices: Slices, until: number, now: () => number): boolean {
   do {
-    for (let k = 0; k < SETTLE_EVERY; k += 1) {
-      if (slices.next().done !== true) continue;
-      settle();
-      return true;
-    }
-    settle();
+    if (slices.next().done === true) return true;
   } while (now() < until);
   return false;
 }

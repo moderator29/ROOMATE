@@ -157,8 +157,6 @@ export class MapEngine {
   private painted: Painted | null = null;
   private making: Making | null = null;
   private readonly spare = document.createElement('canvas');
-  /** One pixel, for `look`. */
-  private readonly sip = document.createElement('canvas');
   /** The hour or the window changed: what is up is out of date, and stays up until there is better. */
   private stale = false;
   private shaded: MapFrame | null = null;
@@ -560,25 +558,9 @@ export class MapEngine {
     const { making } = this;
     if (making === null) return;
     const spend = this.painted === null ? SLICE_MS.first : SLICE_MS.next;
-    const done = paintUntil(making.slices, {
-      until: performance.now() + spend,
-      now: () => performance.now(),
-      settle: () => {
-        this.look(making.canvas);
-      },
-    });
-    if (!done) return;
+    if (!paintUntil(making.slices, performance.now() + spend, () => performance.now())) return;
     this.making = null;
     this.show(making);
-  }
-
-  /**
-   * A browser only writes down what is drawn on a sheet nobody sees, and paints
-   * the lot when it is first looked at: one long block, however small the slices
-   * were. Looking at one pixel of it has what is written painted now.
-   */
-  private look(canvas: HTMLCanvasElement): void {
-    this.sip.getContext('2d')?.drawImage(canvas, 0, 0, 1, 1, 0, 0, 1, 1);
   }
 
   private show({ canvas, picture }: Making): void {

@@ -806,6 +806,8 @@ export function paintSolids(
 
 /** This many houses and trees are painted before a slice may end. */
 const A_FEW = 24;
+/** And the light out of this many. */
+const A_ROW = 160;
 
 export function* solidSlices(
   ctx: Ink,
@@ -834,8 +836,10 @@ export function* solidSlices(
   yield;
   paintShadows(ctx, p, solids, trees, palette);
   yield;
-  paintLightOnGround(ctx, p, solids, palette);
-  yield;
+  for (let from = 0; from < solids.length; from += A_ROW) {
+    paintLightOnGround(ctx, p, solids.slice(from, from + A_ROW), palette);
+    yield;
+  }
   const lamps =
     palette.light.dark < 0.2 || scale < LAMPS_FROM
       ? []

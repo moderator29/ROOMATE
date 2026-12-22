@@ -1,8 +1,8 @@
 {
   "app": {
     "gradient": 6,
-    "uppercase": 2,
-    "letterspacing": 2
+    "uppercase": 1,
+    "letterspacing": 1
   },
   "comedy": {
     "uppercase": 2,

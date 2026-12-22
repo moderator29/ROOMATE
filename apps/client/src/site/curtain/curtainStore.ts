@@ -29,13 +29,20 @@ export const useCurtain = create<CurtainStore>((set, get) => ({
   origin: null,
   close: (route, origin) => {
     if (get().state === 'closing') return;
-    void loadGame();
+    /* A failure is met once the curtain has closed. */
+    loadGame(route).catch(() => undefined);
     set({ state: 'closing', route, origin: origin ?? null });
   },
   closed: () => {
     const { route } = get();
-    void loadGame().then(() => {
+    /*
+     * Into the game either way: if its code never came, the entrance asks
+     * once more and then says so with a retry, where the curtain on its own
+     * would have run its hairline for ever.
+     */
+    const enter = (): void => {
       useSurface.getState().enterGame(route);
-    });
+    };
+    loadGame(route).then(enter, enter);
   },
 }));

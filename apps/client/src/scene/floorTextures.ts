@@ -34,6 +34,21 @@ function hash(a: number, b: number, salt: number): number {
   return ((h >>> 0) % 65_536) / 65_536;
 }
 
+/** Each lattice's values, once: a map asks for the same few thousand a million times over. */
+const lattices = new Map<number, Float32Array>();
+
+function latticeOf(cells: number, salt: number): Float32Array {
+  const key = cells * 1_000 + salt;
+  const known = lattices.get(key);
+  if (known !== undefined) return known;
+  const made = new Float32Array(cells * cells);
+  for (let j = 0; j < cells; j += 1) {
+    for (let i = 0; i < cells; i += 1) made[j * cells + i] = hash(i, j, salt);
+  }
+  lattices.set(key, made);
+  return made;
+}
+
 /** Smooth value noise on a wrapping lattice of `cells` cells. */
 function noise(u: number, v: number, cells: number, salt: number): number {
   const x = u * cells;
@@ -44,10 +59,15 @@ function noise(u: number, v: number, cells: number, salt: number): number {
   const ty = y - y0;
   const sx = tx * tx * (3 - 2 * tx);
   const sy = ty * ty * (3 - 2 * ty);
-  const at = (i: number, j: number): number =>
-    hash(((i % cells) + cells) % cells, ((j % cells) + cells) % cells, salt);
-  const top = at(x0, y0) + (at(x0 + 1, y0) - at(x0, y0)) * sx;
-  const bottom = at(x0, y0 + 1) + (at(x0 + 1, y0 + 1) - at(x0, y0 + 1)) * sx;
+  const lattice = latticeOf(cells, salt);
+  const left = ((x0 % cells) + cells) % cells;
+  const right = (left + 1) % cells;
+  const upper = (((y0 % cells) + cells) % cells) * cells;
+  const lower = (upper + cells) % (cells * cells);
+  const a = lattice[upper + left] ?? 0;
+  const c = lattice[lower + left] ?? 0;
+  const top = a + ((lattice[upper + right] ?? 0) - a) * sx;
+  const bottom = c + ((lattice[lower + right] ?? 0) - c) * sx;
   return top + (bottom - top) * sy;
 }
 
@@ -161,5 +181,6 @@ export function floorMap(surface: FloorSurface): DataTexture {
   if (found) return found;
   const built = buildMap(FLOOR_SURFACES[surface]);
   maps.set(surface, built);
+  lattices.clear();
   return built;
 }

@@ -12,6 +12,7 @@
  */
 
 import { useEffect, useMemo } from 'react';
+import { Matrix4 } from 'three';
 import { ModelBoundary } from '../ModelBoundary.tsx';
 
 import {
@@ -31,6 +32,7 @@ import {
   decal,
   geometryFor,
   paintParts,
+  placeParts,
   type Part,
   type PlacedPart,
   type Surface,
@@ -275,14 +277,49 @@ export function Scenery({
         >
           {object.nodes.map((node) => (
             <group key={node.node} name={node.node} position={node.pivot}>
-              {node.parts.map((part, index) => (
-                <PartMesh key={`${node.node}-${index}`} part={part} pivot={node.pivot} />
-              ))}
+              {OWN_MATERIAL_NODES.has(node.node) ? (
+                node.parts.map((part, index) => (
+                  <PartMesh key={`${node.node}-${index}`} part={part} pivot={node.pivot} />
+                ))
+              ) : (
+                <NodeMeshes node={node} />
+              )}
             </group>
           ))}
         </group>
       ))}
     </group>
+  );
+}
+
+/** Nodes something lights part by part (`SceneLife` flickers the television's picture). */
+const OWN_MATERIAL_NODES: ReadonlySet<string> = new Set(['screen']);
+
+/**
+ * Everything on one moving node, a mesh for each surface. The node moves as
+ * a whole, so its parts need not be meshes of their own: the flat's 59 parts
+ * were a draw call each in the picture and another in the shadow map.
+ */
+function NodeMeshes({ node }: { readonly node: MovingNode }): React.JSX.Element {
+  const meshes = useMemo(() => {
+    const [x, y, z] = node.pivot;
+    return paintParts(placeParts(node.parts, new Matrix4().makeTranslation(-x, -y, -z)));
+  }, [node]);
+  useEffect(() => () => meshes.forEach((m) => m.geometry.dispose()), [meshes]);
+  return (
+    <>
+      {meshes.map((mesh) => (
+        <mesh
+          key={mesh.key}
+          geometry={mesh.geometry}
+          material={paintedMaterialFor(mesh.surface, mesh.opacity)}
+          castShadow={mesh.surface === 'solid'}
+          customDepthMaterial={cutDepthMaterial(mesh.surface === 'leaf')}
+          receiveShadow={takesShadow(mesh.surface)}
+          renderOrder={isDecal(mesh.surface) ? 2 : mesh.surface === 'glass' ? 1 : 0}
+        />
+      ))}
+    </>
   );
 }
 

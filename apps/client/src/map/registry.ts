@@ -18,7 +18,7 @@ import {
   type DestinationRecord,
 } from '@roomate/sim';
 import { districtDoors, districtStreets } from '@roomate/world';
-import { MARKET_ROW_LAYOUT } from '../world/marketRow.ts';
+import { MARKET_ROW_LAYOUT } from '../world/marketRowLayout.ts';
 
 /** Every door the generator laid in Market Row, in district metres. */
 export const DOORS = districtDoors(MARKET_ROW_LAYOUT);

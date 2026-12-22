@@ -21,7 +21,7 @@ Design lane, 22 December 2026. This is the one place the look is written down. I
 5. **One typeface, two cuts.** Mona Sans (SIL OFL 1.1), cut wide and heavy for display, normal width for text. Sentence case everywhere. No letterspaced capitals.
 6. **Small to the eye, 44 to the thumb.** Controls are 36, 44 or 52 px tall; nothing answers a touch smaller than 44. Text is never under 14 px.
 
-What the system has no primitive for, on purpose: an uppercase label, a glass panel, a card inside a card, a pill badge, an outline button. A screen built only from the kit cannot fall back into the old dashboard. `oneLook.test.ts` counts those patterns in the rest of the client and only lets the numbers fall (22 December: 55 uppercase rules, 82 opened-up trackings, 42 glass, 86 gradients, the public site aside).
+What the system has no primitive for, on purpose: an uppercase label, a glass panel, a card inside a card, a pill badge, an outline button. A screen built only from the kit cannot fall back into the old dashboard. `oneLook.test.ts` counts those patterns in the rest of the client and only lets the numbers fall (22 December, stylesheets and components together, the public site aside: 86 capitals, 82 opened-up trackings, 42 glass, 87 gradients), folder by folder (`oneLook.baseline.json`).
 
 ## 2. When daylight, when ink (the surface rule)
 
@@ -118,7 +118,7 @@ Rules for using them:
 
 - **One gold button per view.** If two things look important, one of them is not.
 - **A button says what it does** in one to three words: "Move in", "Buy", "Wear it". Never "OK", "Submit", "Continue" on its own.
-- **A refused control says why** nearby, or is not drawn. Never a dead button.
+- **A refused control says why** nearby, or is not drawn. Never a dead button. Refused, a button loses its fill and keeps only the outline of its shape, so it cannot be mistaken for a quiet one.
 - **Every wait has a loading state, every failure an `ErrorState` or a `bad` toast with a retry.**
 - **Controls make no sound.** A press gives a haptic through the kit; sounds belong to things that happened in the game.
 - **Names promise what opens.** A label is the name of the thing the player lands on, and the same word is that screen's title.
@@ -155,7 +155,35 @@ Mona Sans variable (weight 200 to 900, width 75 to 125%), SIL Open Font License 
 
 The older interface loads Baloo 2 (two weights) and Nunito (three): 5 latin files, 183,760 bytes. Once every screen is on the kit those go, and the first load is 85,636 bytes lighter than today. Until then a screen that mixes both pays for both; the first journey is moved first for that reason.
 
-## 9. Moving a screen onto the system
+## 9. The raccoon, and the cast under light
+
+**One raccoon everywhere.** The interface shows the real 3D model, lit and posed, through `RaccoonStage` (character creation, wardrobe, a shop's try-on, profile), and a still of that same model through `Portrait` (a row, a toast, an empty state, the stage's first paint). No drawn stand-in, no paper doll, no empty box. One stage per screen: it is one canvas, and it stops drawing off screen and when the tab is hidden.
+
+**The stage is a lit place.** It stands on the ground's own set (`STAGE_SETS` in `packages/content/src/stage.ts`): a sweep of light and a lit floor with a soft two-lobe contact shadow, in the daylight or the ink palette. `plate={false}` gives a see-through canvas where the screen itself is the backdrop.
+
+**The rig** (`STAGE_LIGHTS`, `CHARACTER_LIGHT`): no filmic tone mapping on the stage (colour goes straight from linear to the screen, so a bake is not washed out); a near-white sky and warm ground hemisphere at 3.1; a soft warm key from front left above at 2.3; a warm rim at 1.2 and a cool kicker at 0.5 behind; the character's own wrapped key and edge light at 0.10 and 0.14; environment at 0.45 for gold and lenses.
+
+**The grade.** Under plain white light the baked fur measures about 0.2 less saturated than the approved sheets, and the Boss's about a quarter too light. Light cannot put saturation back, so the character material lifts it: gain 1.3 times (1 - saturation), fading out under 0.3 so grey fur stays grey, and a per-character exposure (Boss 0.42, Bill-Payer 1.25). The models and their textures are not touched.
+
+**Measured** (22 December, daylight set, `docs/screens/t22-design/cast/`): HSV value and saturation of the same patch in the sheet and in the render.
+
+| Patch                | Value: sheet, before, after | Saturation: sheet, before, after |
+| -------------------- | --------------------------- | -------------------------------- |
+| Boss chest fur       | 0.37, 0.47, 0.39            | 0.59, 0.52, 0.54                 |
+| Boss brow fur        | 0.37, 0.51, 0.42            | 0.55, 0.43, 0.47                 |
+| Bill-Payer shirt     | 0.93, 0.80, 0.98            | 0.12, 0.03, 0.05                 |
+| Bill-Payer trousers  | 0.32, 0.12, 0.23            | 0.24, 0.09, 0.11                 |
+| Bill-Payer cheek fur | 0.53, 0.38, 0.51            | 0.26, 0.09, 0.08                 |
+| Freeloader T-shirt   | 0.99, 0.89, 1.00            | 0.84, 0.73, 0.88                 |
+| Freeloader cheek fur | 0.67, 0.55, 0.67            | 0.69, 0.59, 0.67                 |
+
+Value is within 0.05 of the sheet on every fur and cloth patch but the Bill-Payer's trousers (0.09 dark). Brown fur saturation is within 0.08. Not met: the Bill-Payer's greys are 0.07 to 0.18 under the sheet's saturation; his sheet is a lavender grey and his bake is a neutral one, and lifting a near-grey paints a false tint (tried: purple fur, teal trousers), so they are left neutral.
+
+**Method**, so anyone can repeat it: with the dev server up, `flock -w 1500 /tmp/roomate-render.lock pnpm tsx tools/design/cast-light.ts http://localhost:<port> <dir>` photographs each raccoon bare and facing front on the stage; `python3 tools/design/cast-light.py <dir>` samples named square patches (listed in that file, picked once by eye in both pictures) and prints both numbers and the difference. A change to the rig, the grade or a model is checked with it before it lands.
+
+**Still to do:** the baked portraits in `public/assets/portraits/` were rendered with the older rig and are a little paler than the stage; they are re-rendered with `pnpm portraits`. The flat's raccoons use the same material function but lose its shader when their materials are cloned (lane `bodies`); the proposal for the flat is in `docs/recommendations/t22-design.md`.
+
+## 10. Moving a screen onto the system
 
 1. Wrap it in `<Surface ground="day">` (or ink, by the rule in section 2).
 2. Replace `ui/` components with `kit/` ones; compose type from `kit/type.module.css`; read only `--rm-*` tokens.

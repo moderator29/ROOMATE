@@ -24,6 +24,23 @@ body,
   overscroll-behavior: none;
 }
 
+/*
+ * Coins and clocks read as plain numbers. The newer face draws its tabular
+ * figures with a slashed zero, so the feature is switched off for every
+ * screen still asking for it; inherited, it outranks `font-variant-numeric`.
+ */
+html {
+  font-feature-settings:
+    'tnum' 0,
+    'zero' 0;
+  /*
+   * The newer face is wider than the two it replaces. Set a little narrow
+   * (it has a width axis), words fit the boxes that were drawn for the old
+   * ones until each screen is rebuilt on the kit.
+   */
+  font-stretch: 92%;
+}
+
 body {
   font-family: var(--font-text);
   font-size: var(--t-body);

@@ -17,7 +17,7 @@ import {
   type Landing,
   type Mouth,
 } from '@roomate/world';
-import { buildingOnRow, streetDoorstep } from '../marketRow.ts';
+import { buildingOnRow, streetDoorstep } from '../marketRowLayout.ts';
 
 /** Built once. The world is data and it never changes while the tab is open. */
 export const WORLD = worldGraphFrom(SEED_PLACES);

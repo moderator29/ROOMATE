@@ -21,7 +21,8 @@ import { SCENES } from '../../../world/landscape/preview/scenes.ts';
 import { useGraphicsTier } from '../../graphicsTier.ts';
 import { FarGround } from '../FarGround.tsx';
 import { RenderFoundation } from '../RenderFoundation.tsx';
-import { useAnisotropy, useGradeLut, useLook, usePbrSet, usePhysicalSky } from '../hooks.ts';
+import { useAnisotropy, useGradeLut, useLook, usePbrSet } from '../hooks.ts';
+import { usePhysicalSky } from '../usePhysicalSky.ts';
 import { wearPbr } from '../pbr.ts';
 import { makeWetSurface } from '../wetSurface.ts';
 

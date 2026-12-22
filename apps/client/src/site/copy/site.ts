@@ -18,5 +18,8 @@ export const SITE_TEXT = {
   failedLine: 'Something broke while drawing it. A reload usually sorts it.',
   failedRetry: 'Reload the page',
   failedPlay: 'Go to the game',
+  droppedTitle: 'The signal wandered off.',
+  droppedLine: 'Part of the game did not arrive. Check your connection.',
+  droppedRetry: 'Try again',
   pageWait: 'Loading the page',
 } as const;

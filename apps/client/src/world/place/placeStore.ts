@@ -16,6 +16,7 @@
 import { create } from 'zustand';
 import { HOME_UNIT, MARKET_ROW, type PortalDef } from '@roomate/content';
 import { generateDistrict, type Landing } from '@roomate/world';
+import { beginWorld } from '../../perf/worldLoad.ts';
 import { landingFor } from './arrive.ts';
 import { standingAt } from '../venue/stands.ts';
 
@@ -43,6 +44,8 @@ export interface PlaceState {
    */
   readonly arrivals: number;
   readonly crossing: Crossing | null;
+  /** Put down somewhere new without a door (a cab, a bus), and it is not ready to be seen yet. */
+  readonly placing: boolean;
   /** The line a shut door answers with, until it is dismissed. */
   readonly refused: { readonly id: number; readonly line: string } | null;
   readonly take: (portal: PortalDef, now: number, landing?: Landing) => void;
@@ -88,6 +91,7 @@ export const usePlace = create<PlaceState>((set, get) => ({
   landing: OPENED?.landing ?? START,
   arrivals: 0,
   crossing: null,
+  placing: false,
   refused: null,
 
   take: (portal, now, landing) => {
@@ -96,6 +100,8 @@ export const usePlace = create<PlaceState>((set, get) => ({
       get().refuse(portal.shutLine ?? portal.label);
       return;
     }
+    /* The place on the other side starts from nothing, whatever this one had reached. */
+    beginWorld('code');
     set({
       place: portal.to,
       landing: landing ?? landingFor(portal),
@@ -113,7 +119,7 @@ export const usePlace = create<PlaceState>((set, get) => ({
   },
 
   settle: () => {
-    set({ crossing: null });
+    set({ crossing: null, placing: false });
   },
 
   refuse: (line) => {
@@ -125,6 +131,8 @@ export const usePlace = create<PlaceState>((set, get) => ({
   },
 
   placeAt: (place, landing) => {
-    set({ place, landing, arrivals: get().arrivals + 1, crossing: null, refused: null });
+    const placing = place !== get().place;
+    if (placing) beginWorld('code');
+    set({ place, landing, arrivals: get().arrivals + 1, crossing: null, placing, refused: null });
   },
 }));

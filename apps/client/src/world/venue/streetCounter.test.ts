@@ -56,7 +56,17 @@ describe('a counter on the pavement', () => {
         for (const b of spots.slice(i + 1))
           expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeGreaterThan(0.6);
       });
-      for (const p of here) expect(shop.outOf(p)).toBeGreaterThan(KIT_COUNTER.depth / 2 + BODY);
+      for (const p of here) {
+        const past =
+          Math.hypot(p.x - shop.counter.x, p.z - shop.counter.z) ** 2 - shop.outOf(p) ** 2;
+        const pastEnd = Math.sqrt(past) > KIT_COUNTER.width / 2 + BODY;
+        const before = shop.outOf(p) > KIT_COUNTER.depth / 2 + BODY;
+        expect(pastEnd || before, p.id).toBe(true);
+        /* Behind the first, nobody stands where people walk by. */
+        if (!before) expect(shop.outOf(p)).toBeLessThan(BODY);
+      }
+      const inTheWay = here.filter((p) => shop.outOf(p) > KIT_COUNTER.depth / 2);
+      expect(inTheWay.length).toBeLessThan(2);
     }
   });
 

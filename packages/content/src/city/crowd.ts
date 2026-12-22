@@ -1472,8 +1472,16 @@ export const PASSER_CROSSING = {
   lookSeconds: { min: 0.8, max: 2.2 },
   /** Pace on the road once the walking figure flashes. */
   hurry: 1.4,
-  /** How far along the kerb a group's own lane spreads where it waits, per metre of lane. */
-  spreadM: 1.1,
+  /**
+   * Where the groups waiting at one kerb stand: on the right of the way over,
+   * so the ones coming the other way pass, and the second behind the first.
+   * With both taken a group walks on: they all used to wait on the one spot,
+   * seven of them inside each other at the corner by Number 14. Metres.
+   */
+  waits: [
+    { right: 0.75, back: 0 },
+    { right: 0.75, back: 1.35 },
+  ],
 } as const;
 
 /**
@@ -1504,9 +1512,15 @@ export const COUNTER_QUEUE = {
   most: 3,
   /** Along the front from the middle of the counter to the one being served. */
   firstM: 0.75,
-  spacingM: 0.78,
+  /**
+   * The two behind stand past the counter's end, tucked in by the glass: in
+   * line with the first they filled the footway from the wall to the walkers.
+   */
+  nextM: 1.8,
+  tuckM: 0.75,
+  spacingM: 0.7,
   /** Nobody queues in a ruler-straight line. */
-  staggerM: 0.14,
+  staggerM: 0.1,
   drawWithinM: 60,
 } as const;
 
@@ -1532,9 +1546,10 @@ export const SNOW_CREW = {
   /**
    * Two neighbours beside Number 14's door, each brushing his snow onto the
    * other's step: one heap, and it never gets smaller. By the wall, so the
-   * middle of the pavement stays open. District metres.
+   * middle of the pavement stays open, and turned a little across it, so the
+   * nearer does not hide the other from the door. District metres, radians.
    */
-  feud: { x: -24.3, z: 16.95, reachM: 0.72, heapM: 0.34 },
+  feud: { x: -24.3, z: 17.15, reachM: 0.72, turn: 0.28, heapM: 0.34 },
 } as const;
 
 /**

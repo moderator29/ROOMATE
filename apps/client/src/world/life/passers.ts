@@ -70,6 +70,8 @@ interface Kerb {
 /** A group on its way over: to the kerb, waiting there, or on the zebra. */
 interface Crossing {
   readonly kerb: Kerb;
+  /** Which of the kerb's waiting places is theirs (`PASSER_CROSSING.waits`). */
+  readonly wait: number;
   stage: 'kerb' | 'wait' | 'over';
   from: { x: number; z: number };
   /** Metres covered of the current stage's straight line. */
@@ -401,19 +403,31 @@ export function createPassers(
 
   const live = new Set<string>();
 
-  /** Where a group waits at a kerb: spread along it by its own lane, so two groups stand side by side. */
-  const kerbSpot = (
-    group: Group,
-    end: { readonly x: number; readonly z: number },
-    kerb: Kerb,
-  ): { x: number; z: number } => {
-    const dx = kerb.far.x - kerb.near.x;
-    const dz = kerb.far.z - kerb.near.z;
-    const len = Math.hypot(dx, dz) || 1;
-    /* Along the kerb: across the way over. */
-    const spread = group.lane * X.spreadM;
-    return { x: end.x - (dz / len) * spread, z: end.z + (dx / len) * spread };
+  /** Where a group stands at either end of its way over: on the right, and back from the kerb while it waits. */
+  const kerbSpot = (cross: Crossing, at: 'near' | 'far'): { x: number; z: number } => {
+    const { near, far } = cross.kerb;
+    const len = Math.hypot(far.x - near.x, far.z - near.z) || 1;
+    const dx = (far.x - near.x) / len;
+    const dz = (far.z - near.z) / len;
+    const { right = 0, back = 0 } = X.waits[cross.wait] ?? {};
+    const off = at === 'near' ? back : 0;
+    const end = cross.kerb[at];
+    return { x: end.x + dz * right - dx * off, z: end.z - dx * right - dz * off };
   };
+
+  /** The first waiting place at a kerb nobody is on or on their way to, or -1. */
+  const freeWait = (kerb: Kerb): number =>
+    X.waits.findIndex(
+      (_, wait) =>
+        !groups.some(
+          ({ cross }) =>
+            cross !== null &&
+            cross.stage !== 'over' &&
+            cross.kerb.crossing === kerb.crossing &&
+            cross.kerb.near === kerb.near &&
+            cross.wait === wait,
+        ),
+    );
 
   /** A group that has just walked past a zebra's kerb may decide to cross there. */
   const maybeCross = (group: Group, ring: Ring, before: number): void => {
@@ -426,9 +440,12 @@ export function createPassers(
     for (const kerb of kerbs) {
       if (mod(kerb.s - from) > span) continue;
       if (roll() >= X.chance) return;
+      const wait = freeWait(kerb);
+      if (wait < 0) return;
       along(ring, group.s, at);
       group.cross = {
         kerb,
+        wait,
         stage: 'kerb',
         from: { x: at.x, z: at.z },
         done: 0,
@@ -445,7 +462,7 @@ export function createPassers(
     const { kerb } = cross;
     const nodeId = crossings[kerb.crossing]?.nodeId ?? null;
     if (cross.stage === 'kerb') {
-      const to = kerbSpot(group, kerb.near, kerb);
+      const to = kerbSpot(cross, 'near');
       cross.done += group.pace * dt;
       if (cross.done >= Math.hypot(to.x - cross.from.x, to.z - cross.from.z)) {
         cross.stage = 'wait';
@@ -470,7 +487,7 @@ export function createPassers(
     /* On the road: finish, hurrying once the figure flashes. */
     const flashing =
       nodeId !== null && clock !== undefined && signalAt(nodeId, clock).walk !== 'walk';
-    const to = kerbSpot(group, kerb.far, kerb);
+    const to = kerbSpot(cross, 'far');
     cross.done += group.pace * (flashing ? X.hurry : 1) * dt;
     if (cross.done >= Math.hypot(to.x - cross.from.x, to.z - cross.from.z)) {
       group.ring = kerb.farRing;
@@ -493,8 +510,7 @@ export function createPassers(
     if (cross === null) return;
     const { kerb } = cross;
     const waiting = cross.stage === 'wait';
-    const target =
-      cross.stage === 'over' ? kerbSpot(group, kerb.far, kerb) : kerbSpot(group, kerb.near, kerb);
+    const target = kerbSpot(cross, cross.stage === 'over' ? 'far' : 'near');
     const from = waiting ? target : cross.from;
     const len = Math.hypot(target.x - from.x, target.z - from.z);
     const k = len > 0 ? Math.min(1, cross.done / len) : 1;

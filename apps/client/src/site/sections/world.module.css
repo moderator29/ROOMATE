@@ -247,6 +247,54 @@
   transform: none;
 }
 
+/*
+ * A place nobody has photographed yet keeps its frame: its name on a sheet of
+ * snow, as large as the frame holds, and a plain note saying so.
+ */
+.unshot {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  align-content: end;
+  aspect-ratio: 16 / 9;
+  padding: clamp(16px, 2.4vw, 32px);
+  border-radius: var(--site-r);
+  background: var(--site-snow);
+  container-type: inline-size;
+}
+
+.sign {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin: 0;
+  color: var(--site-noon);
+  font-family: var(--site-font-display);
+  font-size: 19cqw;
+  font-stretch: var(--site-wide);
+  font-weight: 900;
+  line-height: 0.86;
+  letter-spacing: -0.05em;
+  text-align: center;
+  transform: translate(-50%, -50%) rotate(-6deg);
+  width: 120%;
+}
+
+.note {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--site-ink-soft);
+  font-size: var(--site-t-small);
+  font-weight: 650;
+}
+
+.note svg {
+  flex: none;
+}
+
 .words {
   display: grid;
   gap: 4px 40px;
@@ -365,8 +413,13 @@
 
 /* Upright: a taller picture, composed for it. */
 @media (max-aspect-ratio: 1/1) {
-  .photo {
+  .photo,
+  .unshot {
     aspect-ratio: 4 / 5;
+  }
+
+  .sign {
+    font-size: 27cqw;
   }
 }
 
@@ -387,11 +440,6 @@
 
 .name {
   composes: press from '../keys.module.css';
-}
-
-/* A photograph is shown once it has been taken; until then the words stand alone. */
-.print:not(:has(img)) {
-  display: none;
 }
 
 /* Upright: the words come up over the sea at the foot of the model. */

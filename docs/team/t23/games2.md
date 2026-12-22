@@ -30,6 +30,7 @@ The audit, the money ruling's first use and the shared kit are the first games l
 **Tests.** `apps/client/src/game/sceneWaits.test.ts` plays the real flat frame by frame with no page: chores off the wheel at six hours with three seeds each, the breath and the promised opening after it, and the sleeper. `desk.test.ts` gains two for the shared rule. Without the change nine of the ten new cases fail (the sleeper passes either way); with it all pass.
 
 **Not covered.**
+
 - Online, the room has to say who is busy. The rule is ready for it: in `HouseRoom.#tickComedy`, give each player `busy: [...this.#holds.values()].some((hold) => hold.by === id)`. For `backend`. Until then a shared flat behaves as today.
 - The house events, the pizza row and the landlord's knock open their own sheets and do not ask whether he is busy. Not part of this patch.
 - Not looked at in a browser: this was proven in node only.

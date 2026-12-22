@@ -21,6 +21,7 @@ import { ScrollText } from '../../ui/icons/index.ts';
 import { formatCoinsFull, j, ODDS_HINT, type ConfrontationDef } from '@roomate/content';
 import type { ChoiceOffer } from '@roomate/sim';
 import { Button, ChoiceButton, RaccoonMark, vars } from '../../ui/index.ts';
+import { useInputHold } from '../../input/useInputHold.ts';
 import styles from './confrontation.module.css';
 
 /** What a choice's small print says, when it has any. */
@@ -61,6 +62,7 @@ export function Confrontation({
   onDismiss,
 }: ConfrontationProps): React.JSX.Element {
   const settled = outcome !== null;
+  useInputHold(true);
 
   /*
    * Drawn into the document body, over everything. Inside the HUD it was

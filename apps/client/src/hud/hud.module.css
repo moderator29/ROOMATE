@@ -1685,7 +1685,7 @@
  * The one thing to do: the only gold key on the screen, and the only one
  * that glows. Everything else on the glass is ink.
  */
-.hud .actionButton {
+.hud button.actionButton {
   min-height: var(--bar-key);
   background: var(--hud-gold);
   border: 0;
@@ -1695,19 +1695,19 @@
   font-weight: 700;
 }
 
-.hud .actionButton:active:not(:disabled) {
+.hud button.actionButton:active:not(:disabled) {
   background: var(--hud-gold-press);
   box-shadow: none;
 }
 
 /* Across the room: an offer to walk there, not the thing itself yet. */
-.hud .actionButton[data-walking] {
+.hud button.actionButton[data-walking] {
   background: var(--hud-glass-press);
   box-shadow: var(--shadow-ambient);
   color: var(--hud-ink);
 }
 
-.hud .actionButton[data-walking]:active:not(:disabled) {
+.hud button.actionButton[data-walking]:active:not(:disabled) {
   background: var(--hud-raised);
 }
 
@@ -1774,6 +1774,12 @@
   .keyWord {
     display: none;
   }
+}
+
+/* The open wheel's words need the column to themselves. */
+.hud:has([data-testid='radial-centre'][aria-expanded='true']) [data-testid='pair-chips'] {
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* An open card stands over the world's labels and the edge tabs. */

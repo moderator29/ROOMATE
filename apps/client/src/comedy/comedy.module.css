@@ -214,25 +214,14 @@
   align-items: center;
   gap: var(--s-2);
   min-height: var(--chip);
-  padding: 4px var(--s-3) 4px calc(var(--s-2) + 4px);
+  padding: 4px var(--s-3) 4px var(--s-2);
   overflow: hidden;
-  border-radius: 9px;
+  border-radius: var(--hud-radius);
   font-family: var(--v2-font-body);
   font-size: var(--t-small);
   font-weight: var(--v2-weight-body);
   line-height: 1.25;
   animation: chipIn var(--motion-enter) var(--ease-out) both;
-}
-
-.chip::before {
-  content: '';
-  position: absolute;
-  top: 6px;
-  bottom: 6px;
-  left: 0;
-  width: 2px;
-  border-radius: 0 2px 2px 0;
-  background: var(--chip-accent, var(--v2-line-strong));
 }
 
 .chipMark {

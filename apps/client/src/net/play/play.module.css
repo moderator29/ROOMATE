@@ -126,7 +126,14 @@
   composes: chip chipPressable from '../../ui/family.module.css';
 }
 
-/* Drawn at `--key`, pressed at 44 (design system v2). */
+.bar .chipButton {
+  min-height: var(--hud-key);
+  border: 0;
+  border-radius: var(--hud-radius);
+  background: var(--hud-glass);
+}
+
+/* Drawn at `--hud-key`, pressed at 44 (design system v2). */
 .chipButton::before {
   content: '';
   position: absolute;

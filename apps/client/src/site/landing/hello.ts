@@ -1,11 +1,14 @@
 /**
  * What the hero says to whoever has just arrived: the greeting of their own
  * hour, and, where this device has a flat saved, how long until its rent.
- * Both are read once, before the first paint, so nothing changes under them.
+ * The rent is read once, before the first paint. The hour is looked at again
+ * every minute, so a page left open past sunset goes dark with the street.
  */
 
+import { create } from 'zustand';
 import { FLAT_SAVE_KEY } from '../account/siteAccount.ts';
 import { type HERO } from '../copy/landing.ts';
+import { shownAt } from './heroLights.ts';
 
 export type HourLook = keyof typeof HERO.hours;
 
@@ -49,6 +52,7 @@ export function flatDay(raw: string | null): FlatDay | null {
 }
 
 export interface Hello {
+  /** The light the hero has a picture for, as near the visitor's hour as it can get. */
   readonly look: HourLook;
   /** The visitor's own clock, in minutes after midnight. */
   readonly minutes: number;
@@ -64,16 +68,24 @@ function read(): Hello {
     /* Storage refused: a first visit, as far as anyone can tell. */
   }
   return {
-    look: lookAt(now.getHours()),
+    look: shownAt(lookAt(now.getHours())),
     minutes: now.getHours() * 60 + now.getMinutes(),
     flat,
   };
 }
 
-let said: Hello | null = null;
+/** One answer for the hero, the dock and the bar over them. */
+export const useHello = create<Hello>(read);
 
-/** The same answer for the hero and the dock, for as long as the page is open. */
-export function hello(): Hello {
-  said ??= read();
-  return said;
+const EVERY_MS = 60_000;
+
+/** Keeps the hour true for as long as the page is open; returns how to stop. */
+export function watchHour(): () => void {
+  const timer = window.setInterval(() => {
+    const { look, minutes } = read();
+    if (look !== useHello.getState().look) useHello.setState({ look, minutes });
+  }, EVERY_MS);
+  return () => {
+    window.clearInterval(timer);
+  };
 }

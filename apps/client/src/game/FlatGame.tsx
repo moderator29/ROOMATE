@@ -460,6 +460,7 @@ export function FlatGame({
   /* The chore's real body (`BODY_WORK`), phase by phase: one render per phase. */
   const actionClip = useGameStore((s) => s.action?.clip ?? null);
   const actionHeld = useGameStore((s) => s.action?.held ?? null);
+  const inHand = useGameStore((s) => s.inHand);
   /** The cushion the action in hand puts him on, when it is one you sit for. */
   const flatRest = useGameStore((s) => s.action?.rest ?? null);
   /* At the Mend the bed is the stay's, not the flat's: lying in bed one. */
@@ -678,7 +679,7 @@ export function FlatGame({
          */
         const neighbour = neighbourAtDoor(portal.objectId);
         if (neighbour !== null) {
-          const line = knockLine(neighbour, clock.minuteOfDay / 60);
+          const line = knockLine(neighbour, useGameStore.getState().clock.minuteOfDay / 60);
           const door = interior.objects.find((object) => object.id === portal.objectId);
           const spot = door === undefined ? null : knockSpot(door, characterId);
           if (spot === null) {
@@ -811,6 +812,7 @@ export function FlatGame({
                     carrying={carrying}
                     clip={cooking ? 'cook' : actionClip}
                     held={actionHeld}
+                    inHand={inFlat ? inHand : null}
                   />
                 </CharacterSunburn>
               ) : null}

@@ -34,15 +34,12 @@
 .snow {
   --site-surface: var(--site-snow-shade);
 
-  --hour-after: var(--site-noon);
-
   background: var(--site-snow);
 }
 
 .noon {
   --site-surface: var(--site-noon-shade);
 
-  --hour-before: var(--site-snow);
   --hour-after: var(--site-plaster);
 
   background: var(--site-noon);

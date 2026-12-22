@@ -32,6 +32,8 @@ const CODE_CHANGES_WITH: Readonly<Record<string, readonly string[]>> = {
   'world/road/roadMaterials.ts': ["`road-${kind}-${options.puddles ? 'p' : 'n'}`"],
   'world/districtMaterials.ts': ["`roomate-${ground ?? 'grain'}`"],
   'world/homes/laneMaterials.ts': ['key'],
+  /* A car's snow reads its own depth for each car; a roof's does not. Two codes, two names. */
+  'world/winter/snowCover.ts': ["`${key()}-roomate-snow${car === null ? '' : '-car'}`"],
   'render/foundation/shaderFamily.ts': ['`${key()}-${family}`'],
   /* Owed, not right: one face's code is every face's. To become a fixed `-face`. */
   'scene/face/faceMesh.ts': ['`${beforeKey()}-face-${key}`'],

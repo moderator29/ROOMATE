@@ -40,14 +40,19 @@ import {
   CAN_AT_LIPS_TILT,
   CLIP_FOLLOW,
   HIP_AHEAD_OF_MIDDLE_M,
+  LIPS_AHEAD_M,
   MOUTH_UNDER_NOSE_M,
   STAND_HIP_M,
   type AuthoredClipDef,
   type BodyPart,
+  type FaceRig,
   type KeyPose,
+  PAW,
 } from '@roomate/content';
+import { palmOf } from '../handheld/palm.ts';
 import { heldPlacement } from '../things/pawGrip.ts';
 import { socketDef } from '../wearSockets.ts';
+import { mouthVertex } from '../face/mouthSpot.ts';
 import { posedBox, posedPoints } from '../posedPoints.ts';
 
 const FPS = 30;
@@ -179,7 +184,11 @@ function strip(name: string): string {
 }
 
 /** Reads the rest pose off a model that no mixer has touched. */
-export function readRest(root: Object3D, idle: AnimationClip | null = null): RigRest | null {
+export function readRest(
+  root: Object3D,
+  idle: AnimationClip | null = null,
+  face: FaceRig | null = null,
+): RigRest | null {
   let mesh: SkinnedMesh | null = null;
   root.traverse((child) => {
     if (mesh === null && child instanceof SkinnedMesh) mesh = child;
@@ -250,7 +259,7 @@ export function readRest(root: Object3D, idle: AnimationClip | null = null): Rig
     root,
     contacts,
     get seat() {
-      seat ??= { rig: readSeatRig(root, parts, contacts, idle) };
+      seat ??= { rig: readSeatRig(root, parts, contacts, idle, face) };
       return seat.rig;
     },
   };
@@ -499,7 +508,7 @@ function buildTracks(def: AuthoredClipDef, rig: RigRest): KeyframeTrack[] {
       const w = (i: number): number => def.keys[i]?.pose[field] ?? 0;
       return Math.min(1, Math.max(0, catmull(w(i0), w(i1), w(i2), w(i3), u)));
     });
-    fitReach(rig, rig.seat, side, posed, hipValues, weights);
+    fitReach(rig, rig.seat, side, posed, hipValues, weights, def.toMouth);
   }
   for (const { bone, values } of posed) {
     tracks.push(
@@ -594,6 +603,7 @@ function readSeatRig(
   parts: Partial<Record<BodyPart, RestPart>>,
   contacts: readonly Object3D[],
   idle: AnimationClip | null,
+  face: FaceRig | null,
 ): SeatRig | null {
   const hips = parts.hips?.bone;
   if (hips === undefined || contacts.length === 0) return null;
@@ -606,7 +616,7 @@ function readSeatRig(
     mixer.clipAction(idle).play();
     mixer.setTime(0);
   }
-  const measured = measureSeatRig(root, hips, parts, contacts);
+  const measured = measureSeatRig(root, hips, parts, contacts, face);
   mixer?.stopAllAction();
   mixer?.uncacheRoot(root);
   root.updateMatrixWorld(true);
@@ -618,6 +628,7 @@ function measureSeatRig(
   hips: Object3D,
   parts: Partial<Record<BodyPart, RestPart>>,
   contacts: readonly Object3D[],
+  face: FaceRig | null,
 ): SeatRig | null {
   root.updateMatrixWorld(true);
   const box = new Box3();
@@ -664,7 +675,7 @@ function measureSeatRig(
     forward: new Vector3(0, 0, 1),
     contactFloor,
     legs,
-    mouth: measureMouth(root, parts.head?.bone, metres),
+    mouth: measureMouth(root, parts.head?.bone, metres, face),
   };
 }
 
@@ -674,7 +685,8 @@ const MOUTH_BELOW_SKULL_M = 0.04;
 const MOUTH_ABOVE_SKULL_M = 0.06;
 
 /**
- * His mouth: under the tip of his nose (`MOUTH_UNDER_NOSE_M`), the nose
+ * His mouth: the skin it is drawn on (`mouthVertex`), a lip's thickness out.
+ * For a body with no drawn face, under the tip of his nose (`MOUTH_UNDER_NOSE_M`), the nose
  * being the furthest-forward fur level with his skull joint, down his
  * middle. Higher up a cap's peak or a pair of shades can stick out
  * further, so the band is kept to the snout.
@@ -683,18 +695,27 @@ function measureMouth(
   root: Object3D,
   head: Object3D | undefined,
   metres: number,
+  face: FaceRig | null,
 ): SeatRig['mouth'] {
   if (head === undefined) return null;
   const skull = intoRoot(root, head.getWorldPosition(new Vector3())).clone();
   const v = new Vector3();
   const toRoot = new Matrix4().copy(root.matrixWorld).invert();
   let best = null as Vector3 | null;
+  let drawn = null as Vector3 | null;
   root.traverse((child) => {
     if (!(child instanceof SkinnedMesh)) return;
     const mesh = child as SkinnedMesh;
     const position = mesh.geometry.getAttribute('position');
     if (position === undefined) return;
     const points = posedPoints(mesh);
+    const at = face === null ? -1 : mouthVertex(position, face);
+    if (at >= 0) {
+      v.fromArray(points, at * 3)
+        .applyMatrix4(mesh.matrixWorld)
+        .applyMatrix4(toRoot);
+      if (drawn === null || v.z > drawn.z) drawn = v.clone();
+    }
     for (let i = 0; i < position.count; i += 1) {
       v.fromArray(points, i * 3)
         .applyMatrix4(mesh.matrixWorld)
@@ -705,6 +726,10 @@ function measureMouth(
       if (best === null || v.z > best.z) best = v.clone();
     }
   });
+  if (drawn !== null) {
+    drawn.z += LIPS_AHEAD_M / metres;
+    return { head, at: head.worldToLocal(drawn.applyMatrix4(root.matrixWorld)) };
+  }
   if (best === null) return null;
   const [down, back] = MOUTH_UNDER_NOSE_M;
   best.y -= down / metres;
@@ -883,12 +908,46 @@ const canWant = new Vector3();
 const tipTurn = new Quaternion();
 const NO_TURN = new Quaternion();
 
-/** Turns the paw so the can points `want` (world), by `weight` of the way. */
-function tipCan(hand: Object3D, want: Vector3, weight: number): void {
+/** Turns the paw so the can (its length `along`, in the paw's frame) points `want` (world), by `weight` of the way. */
+function tipCan(hand: Object3D, along: Vector3, want: Vector3, weight: number): void {
   hand.getWorldQuaternion(boneWorld);
-  canNow.copy(CAN_IN_PAW).applyQuaternion(boneWorld);
+  canNow.copy(along).applyQuaternion(boneWorld);
   tipTurn.setFromUnitVectors(canNow, want).slerp(NO_TURN, 1 - weight);
   turnInWorld(hand, tipTurn);
+}
+
+const offLine = new Vector3();
+const nearLine = new Vector3();
+const rollTurn = new Quaternion();
+
+/**
+ * Rolls the paw about the line of what it holds (`line`, world) so the paw
+ * is on the side of the thing nearest his own shoulder: the thing's end
+ * stays at his lips and his wrist comes as close to him as it can. A held
+ * thing reaches his mouth from underneath and outside, the way an arm
+ * comes; left as the keys rolled it, a short arm could not get there.
+ */
+function rollNear(
+  armBone: Object3D,
+  hand: Object3D,
+  endInPaw: Vector3,
+  line: Vector3,
+  lips: Vector3,
+  weight: number,
+): void {
+  hand.getWorldQuaternion(boneWorld);
+  /* From the wrist out to the thing's end, and the part of that across the line. */
+  offLine.copy(endInPaw).applyQuaternion(boneWorld);
+  const alongLine = offLine.dot(line);
+  offLine.addScaledVector(line, -alongLine);
+  /* Where the wrist would best be: toward the shoulder from the end, across the line. */
+  armBone.getWorldPosition(shoulderAt);
+  nearLine.copy(lips).addScaledVector(line, -alongLine).sub(shoulderAt);
+  nearLine.addScaledVector(line, -nearLine.dot(line));
+  if (offLine.lengthSq() < 1e-10 || nearLine.lengthSq() < 1e-10) return;
+  const angle =
+    Math.atan2(line.dot(reachAt.crossVectors(offLine, nearLine)), offLine.dot(nearLine)) * weight;
+  turnInWorld(hand, rollTurn.setFromAxisAngle(line, angle));
 }
 
 /** The rim's place in the world, for a paw posed as it is now. */
@@ -946,6 +1005,7 @@ function fitReach(
   posed: readonly Posed[],
   hipValues: Float32Array | null,
   weights: readonly number[],
+  held: AuthoredClipDef['toMouth'],
 ): void {
   const arm = posed.find((p) => p.part === `${side}Arm`);
   const fore = posed.find((p) => p.part === `${side}Fore`);
@@ -957,10 +1017,20 @@ function fitReach(
   const hips = rig.hips;
   const restLocal = posed.map(({ bone }) => bone.quaternion.clone());
   const restPosition = hips?.bone.position.clone() ?? null;
-  const rimInPaw = new Vector3(...RIM_IN_PAW_M);
-  if (side === 'l') rimInPaw.x = -rimInPaw.x;
+  /* A can's rim, or the end of whatever the clip says he holds (`toMouth`). */
+  const rimInPaw = new Vector3(...(held?.point ?? RIM_IN_PAW_M));
+  const along = held === undefined ? CAN_IN_PAW.clone() : new Vector3(...held.axis).normalize();
+  if (side === 'l') {
+    rimInPaw.x = -rimInPaw.x;
+    if (held !== undefined) along.x = -along.x;
+  }
+  if (held !== undefined) {
+    /* A thing lies out from this body's own palm, fat or thin (`palmOf`), as it will when drawn. */
+    const perUnit = (scaleOf(hand.matrixWorld) * seat.metres) / scaleOf(root.matrixWorld);
+    rimInPaw.x += (side === 'r' ? -1 : 1) * (palmOf(root, hand, perUnit) - PAW.palmM);
+  }
   rimInPaw.multiplyScalar(scaleOf(root.matrixWorld) / seat.metres);
-  const [tx, ty, tz] = CAN_AT_LIPS_TILT;
+  const [tx, ty, tz] = held?.tilt ?? CAN_AT_LIPS_TILT;
   const tilt = new Vector3(side === 'r' ? tx : -tx, ty, tz).normalize();
   weights.forEach((weight, f) => {
     if (weight <= 0) return;
@@ -980,7 +1050,8 @@ function fitReach(
     canWant.copy(tilt).transformDirection(root.matrixWorld);
     for (let i = 0; i < REACH_SETTLE; i += 1) {
       reachWrist(arm.bone, fore.bone, hand, wristGoal);
-      tipCan(hand, canWant, weight);
+      tipCan(hand, along, canWant, weight);
+      if (held !== undefined) rollNear(arm.bone, hand, rimInPaw, canWant, lipsAt, weight);
       rimOf(hand, rimInPaw, rimAt);
       wristGoal.add(lipsAt).sub(rimAt);
     }
@@ -1003,10 +1074,12 @@ const built = new WeakMap<Object3D, readonly AnimationClip[]>();
 export function authoredClips(
   source: Object3D,
   fileClips: readonly AnimationClip[] = [],
+  /** Where his mouth is drawn, for whatever he drinks from (`FACE_RIGS`). */
+  face: FaceRig | null = null,
 ): readonly AnimationClip[] {
   const known = built.get(source);
   if (known !== undefined) return known;
-  const rig = readRest(source, fileClips.find((clip) => clip.name === 'idle') ?? null);
+  const rig = readRest(source, fileClips.find((clip) => clip.name === 'idle') ?? null, face);
   const clips =
     rig === null
       ? []

@@ -26,6 +26,30 @@ export interface SnowCrew {
   near(viewer: { readonly x: number; readonly z: number }, out: CrowdPerson[]): void;
 }
 
+/** The two neighbours over one heap, face to face, brooms going (`SNOW_CREW.feud`). */
+function feud(seed: string, ground: CrowdGround): readonly CrowdPerson[] {
+  const { x, z, reachM } = SNOW_CREW.feud;
+  const looks = makeCitizens(`${seed}:snow-feud`, ground, 2);
+  return looks.map(({ look }, i): CrowdPerson => {
+    const side = i === 0 ? 1 : -1;
+    return {
+      id: `snow-feud:${String(i)}`,
+      index: 31_000 + i,
+      tier: 'middle',
+      x: x + side * reachM,
+      z,
+      facing: (-side * Math.PI) / 2,
+      speed: 0,
+      activity: 'standing',
+      look,
+      workwear: null,
+      seatY: null,
+      reason: null,
+      carry: 'sweeping',
+    };
+  });
+}
+
 export function createSnowCrew(seed: string, ground: CrowdGround): SnowCrew {
   const doors = ground.stations.filter(
     (station) =>
@@ -60,6 +84,7 @@ export function createSnowCrew(seed: string, ground: CrowdGround): SnowCrew {
     };
     return [person];
   });
+  crew.push(...feud(seed, ground));
   return {
     capacity: crew.length,
     near(viewer, out) {

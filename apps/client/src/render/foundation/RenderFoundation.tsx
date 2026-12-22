@@ -13,9 +13,10 @@
  * Each part can be left out where a scene already has its own (`parts`).
  */
 
-import type { LookDistrict } from '@roomate/content';
+import { SKY_FILL, type LookDistrict } from '@roomate/content';
 import { useGraphicsTier } from '../graphicsTier.ts';
 import { skyAt } from '../../scene/lighting/timeOfDay.ts';
+import { outdoorSun, type OutdoorSun } from '../../scene/lighting/outdoorSun.ts';
 import { Atmosphere } from './Atmosphere.tsx';
 import { HdriEnvironment } from './HdriEnvironment.tsx';
 import { SunShadow } from './SunShadow.tsx';
@@ -29,6 +30,8 @@ interface RenderFoundationProps {
   readonly hour: number;
   /** What the sun's shadow must cover; read every frame. */
   readonly focusRef: { readonly current: Vec3 };
+  /** How much cloud is over the sun, 0 to 1; out of doors only. */
+  readonly cloud?: number;
   /** Which parts to draw. All on by default; a scene with its own sun turns `sun` off. */
   readonly parts?: {
     readonly sky?: boolean;
@@ -38,16 +41,23 @@ interface RenderFoundationProps {
   };
 }
 
+/** Under a roof the sun is the rooms' own, never low enough to put a cut-open wall across the floor. */
+function roomSun(hour: number): Pick<OutdoorSun, 'toLight' | 'colour' | 'strength' | 'fill'> {
+  const sky = skyAt(hour, [0, 0]);
+  return { toLight: sky.sunPosition, colour: sky.sun, strength: sky.sunIntensity, fill: 0 };
+}
+
 export function RenderFoundation({
   district,
   hour,
   focusRef,
+  cloud = 0,
   parts = {},
 }: RenderFoundationProps): React.JSX.Element {
   const look = useLook(district, hour);
   const { settings } = useGraphicsTier();
-  const sky = skyAt(hour, [0, 0]);
-  const toSun: Vec3 = [sky.sunPosition[0], sky.sunPosition[1], sky.sunPosition[2]];
+  const roofed = district === 'interior' || district === 'mall';
+  const sun = roofed ? roomSun(hour) : outdoorSun(hour, cloud);
   return (
     <>
       {parts.sky === false ? null : (
@@ -59,12 +69,15 @@ export function RenderFoundation({
         />
       )}
       {parts.fog === false ? null : <Atmosphere colour={look.fog} density={look.fogDensity} />}
+      {roofed || parts.sun === false ? null : (
+        <hemisphereLight args={[SKY_FILL.sky, SKY_FILL.ground]} intensity={sun.fill} />
+      )}
       {parts.sun === false ? null : (
         <SunShadow
           focusRef={focusRef}
-          toSun={toSun}
-          colour={`#${sky.sun.getHexString()}`}
-          intensity={sky.sunIntensity * 2}
+          toSun={sun.toLight}
+          colour={`#${sun.colour.getHexString()}`}
+          intensity={sun.strength * 2}
           settings={settings}
         />
       )}

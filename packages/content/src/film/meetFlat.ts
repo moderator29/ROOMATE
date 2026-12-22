@@ -293,7 +293,7 @@ const MORNING_FREELOADER: readonly Blocking[] = [
   {
     from: GIVES_UP,
     to: CAT + 2.2,
-    path: [QUEUE_3, [9.0, 4.6], [6.5, 4.75], [5.6, 4.6], SOFA],
+    path: [QUEUE_3, [9.0, 4.6], [6.5, 4.6], [5.75, 4.6], [5.75, 3.2], [4.4, 3.1]],
     expression: 'happy',
     carry: ['face-towel'],
   },
@@ -440,7 +440,7 @@ export const MORNING_LAPSE = { from: LAPSE, to: GIVES_UP - 0.4 } as const;
 
 /* ------------------------------------------------------------ evening */
 
-const BILLS_SPOT: PlanPoint = [4.2, 2.95];
+const BILLS_SPOT: PlanPoint = [4.2, 2.6];
 const GYM_SIDE: PlanPoint = [2.85, 3.55];
 const BOSS_SIDE: PlanPoint = [5.55, 3.55];
 
@@ -483,7 +483,7 @@ const EVENING_BILL: readonly Blocking[] = [
     expression: 'frustrated',
   },
   { from: HUG_LINE, to: HUG, at: BILLS_SPOT, facing: 0, clip: 'talk', expression: 'embarrassed' },
-  { from: HUG, to: EVENING_END, at: [4.2, 3.0], facing: 0, clip: 'hug', expression: 'happy' },
+  { from: HUG, to: EVENING_END, at: [4.2, 2.7], facing: 180, clip: 'hug', expression: 'happy' },
 ];
 
 const EVENING_GYM: readonly Blocking[] = [
@@ -500,7 +500,7 @@ const EVENING_GYM: readonly Blocking[] = [
   {
     from: HUG,
     to: EVENING_END,
-    at: [3.75, 3.35],
+    at: [3.35, 2.85],
     look: 'billpayer',
     clip: 'hug',
     expression: 'happy',
@@ -521,7 +521,7 @@ const EVENING_OWL: readonly Blocking[] = [
   {
     from: HUG,
     to: EVENING_END,
-    at: [4.6, 3.4],
+    at: [4.65, 3.4],
     look: 'billpayer',
     clip: 'hug',
     expression: 'happy',
@@ -553,7 +553,7 @@ const EVENING_FREELOADER: readonly Blocking[] = [
   {
     from: HUG,
     to: CAT_SPOT + 0.6,
-    at: [3.95, 3.45],
+    at: [3.8, 3.4],
     look: 'billpayer',
     clip: 'hug',
     expression: 'happy',
@@ -581,7 +581,7 @@ const EVENING_BOSS: readonly Blocking[] = [
   {
     from: HUG,
     to: EVENING_END,
-    at: [4.85, 3.3],
+    at: [5.1, 2.85],
     look: 'billpayer',
     clip: 'hug',
     expression: 'happy',
@@ -645,7 +645,8 @@ export const MEET_EVENING: MeetFlatSet = {
     props: [],
     fridge: [],
     dressing: [],
-    struck: CEILING_FIXTURES,
+    /* The coffee table is pushed out of it: five of them will not fit round it. */
+    struck: [...CEILING_FIXTURES, 'coffee-table', 'books-coffee', 'mug-coffee', 'bowl-coffee'],
     camera: framed(EVENING_CAMERA),
     cues: [{ at: CAT_SPOT + 0.6, sound: 'stingDouble' }],
     witness: { at: [3.75, 0.45, 3.95], clip: 'loaf', watches: 'freeloader', from: CAT_SPOT - 0.6 },

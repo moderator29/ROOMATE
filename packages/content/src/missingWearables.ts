@@ -18,6 +18,7 @@
 import { catalogueItem } from './catalogue/index.js';
 import { sellableWithoutArt } from './foodWithoutArt.js';
 import { hasOwnObject } from './placeables.js';
+import { FOOD_PROPS } from './props/food.js';
 import { wearableFor, type WearSlot } from './wearables.js';
 import { WORN_MODELS } from './wornModels.js';
 
@@ -131,5 +132,5 @@ function isWornThing(itemId: string): boolean {
 export function forSale(itemId: string): boolean {
   if (MISSING.has(itemId)) return false;
   if (isWornThing(itemId)) return itemId in WORN_MODELS;
-  return sellableWithoutArt(itemId) || hasOwnObject(itemId);
+  return sellableWithoutArt(itemId) || itemId in FOOD_PROPS || hasOwnObject(itemId);
 }

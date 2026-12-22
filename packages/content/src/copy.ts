@@ -670,6 +670,8 @@ export const SHELL_COPY = {
   'till.keep': 'Keep shopping',
   'till.failed': 'That did not go through',
   'shop.back': 'Back',
+  'shop.toBag': 'Your things',
+  'shop.card.short': 'Short by {amount}',
   'purse.offline': 'Not connected. Nothing was charged.',
   'purse.device.notice': 'Saved on this device',
   'shop.fail.unsaved': 'This device would not save it. Nothing was charged.',

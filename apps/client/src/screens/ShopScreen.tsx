@@ -12,10 +12,17 @@
  */
 
 import { useMemo, useState } from 'react';
-import { formatCoinsFull, shopShelves, t, type Buyable, type ShelfId } from '@roomate/content';
+import {
+  SHOP_LINE,
+  formatCoinsFull,
+  shopShelves,
+  t,
+  type Buyable,
+  type ShelfId,
+} from '@roomate/content';
 import { priceOf, reviewPurchase } from '@roomate/sim';
 import { Card, EmptyState, IconButton, Price, Surface, Tabs, Thumb } from '../kit/index.ts';
-import { ArrowLeft, BadgeCheck } from '../ui/icons/index.ts';
+import { ArrowLeft, Backpack, BadgeCheck } from '../ui/icons/index.ts';
 import { feedback } from '../ui/index.ts';
 import { useProfile } from '../state/profile.ts';
 import { useThings } from '../state/things.ts';
@@ -128,6 +135,14 @@ export function ShopScreen(): React.JSX.Element {
         <span className={styles.purse}>
           <Price amountMinor={coinsMinor} testId="shop-purse" />
         </span>
+        <IconButton
+          icon={Backpack}
+          label={t('shop.toBag')}
+          onClick={() => {
+            go('inventory');
+          }}
+          testId="shop-to-bag"
+        />
       </header>
 
       {tabs.length > 2 ? (
@@ -143,6 +158,11 @@ export function ShopScreen(): React.JSX.Element {
       ) : null}
 
       <main className={styles.body}>
+        <p className={styles.line} data-testid="shop-line">
+          {filter === 'all'
+            ? SHOP_LINE
+            : (shelves.find((shelf) => shelf.id === filter)?.line ?? SHOP_LINE)}
+        </p>
         {shown.length === 0 ? (
           <EmptyState
             characterId={characterId}
@@ -172,6 +192,11 @@ export function ShopScreen(): React.JSX.Element {
                     <span className={styles.words}>
                       <span className={styles.name}>{item.name}</span>
                       <Price amountMinor={price} tone={short ? 'short' : 'plain'} />
+                      {short ? (
+                        <span className={styles.shortBy}>
+                          {t('shop.card.short', { amount: formatCoinsFull(price - coinsMinor) })}
+                        </span>
+                      ) : null}
                       {inventory.items.some((line) => line.itemId === item.id) ? (
                         <span className={styles.owned}>
                           <BadgeCheck size={16} aria-hidden />

@@ -42,6 +42,7 @@ const CHAIR = { at: [19.55, 0, -31.35], turn: -35 } as const;
 
 function aboard(t: number): StillSpec {
   return {
+    contact: true,
     light: { fill: 1.2 },
     chair: CHAIR,
     cast: [
@@ -112,6 +113,7 @@ export const RAIL: readonly ActedShot[] = [
           0,
           3.5,
         ),
+        contact: true,
         chair: onHead(him),
         cast: [
           him,

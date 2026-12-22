@@ -134,6 +134,8 @@ export interface StillSpec {
    * runs from the moment the page loaded.
    */
   readonly station?: number;
+  /** A soft dark on the floor under standing feet and the chair, for a room that throws no shadows. */
+  readonly contact?: boolean;
   /** Leave out every raccoon the page itself stands there. */
   readonly alone?: boolean;
 }

@@ -34,6 +34,7 @@ import { registerDirectorCamera } from '../scene/nearFade.ts';
 import { STATION_CLOCK } from './stationClock.ts';
 import type { Motion } from '../scene/motion.ts';
 import { FoodStage } from './food/FoodStage.tsx';
+import { ContactShade } from '../film4/ContactShade.tsx';
 import { RoomLight } from '../film4/RoomLight.tsx';
 import { ChairProp } from '../film4/ChairProp.tsx';
 import { SnowBank } from './SnowBank.tsx';
@@ -343,6 +344,7 @@ export function StillStage(): React.JSX.Element {
         <SnowBank key={`bank-${String(i)}`} bank={bank} />
       ))}
       {spec.light?.room === undefined ? null : <RoomLight share={spec.light.room} />}
+      {spec.contact === true ? <ContactShade cast={spec.cast ?? []} chair={spec.chair} /> : null}
       {spec.chair === undefined ? null : <ChairProp chair={spec.chair} />}
       {/* The photographer's bounce: it reaches the cast and dies before the houses. */}
       <pointLight

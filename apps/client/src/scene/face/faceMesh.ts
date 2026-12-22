@@ -191,7 +191,7 @@ function uniformsFor(rig: FaceRig): { uniforms: FaceUniforms; slots: FaceSlots }
     g: new Vector4(),
     style: new Vector4(
       STYLE_CODE[eye.style],
-      FACE_DRAW.lensShow,
+      lens?.show ?? FACE_DRAW.lensShow,
       rig.lashes === true ? 2 : 1,
       nose.rx,
     ),

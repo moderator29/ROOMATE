@@ -72,6 +72,29 @@ Paused or waiting on the founder:
 - [ ] His screenshot with the yellow circles (did not arrive with the message)
 - [ ] His word before anything goes to `main`; the live site still has the 17 December faults
 
+# WORLD (lane `t22-world`, from 22 December 2026)
+
+Founder: `docs/refs/chat-prompts/2026-12-22-living-universe-transformation.md`. Audit: `docs/team/world-audit.md`.
+
+- [x] Audit of the street, homes, shops and the flat, with pictures (`docs/screens/t22-world/audit/`)
+- [x] Prop builder: turned, bent and eased shapes; a triangle ceiling for the flat
+- [x] Flat 3B close-range props rebuilt: coat stand, stools, pouf, WC, basin, desk, mug, bottle
+- [x] TV shows the game's own footage
+- [x] Flat 3B: the horizon outside the windows is a baked still of our own lane, four lights of the day (not yet proved at the play camera)
+- [ ] Flat 3B: the near layer under the windows (the street three storeys down, in place of the slab and boxes)
+- [x] Flat 3B: wall art from the game's own places in place of the print models
+- [x] Flat 3B: glazing clear enough to see the street through; the baked lane in the windows (dev-camera pictures)
+- [x] Beds built with the duvet as a named node (`duvet`, `duvet-left`, `duvet-right`)
+- [ ] The 28 things on sale (`hasArt`, commerce) to the same close-range standard
+- [x] Lane harness: the game's own sky by day in place of the photographed one (not yet pictured)
+- [ ] Flat 3B: slippers, baskets, laptop, books, bin bag, fan, air conditioners, curtains, pinboards; candle, alarm clock and dumbbell as themselves
+- [ ] Flat 3B: small props wait for the modelled piece under them
+- [ ] Doors: panelled leaf, frame, lever (after `bodies` merges `AutoDoors.tsx`)
+- [ ] Fern Close in the game: the bungalow whole (plot, exterior, real door, furnished rooms)
+- [ ] The duplex, the same way
+- [ ] Market Row: modelled street kit in place of box furniture; the avenue's shop identities
+- [ ] The map screen and layout
+- [ ] The airport: check-in, security, gate, seats, people
 # DESIGN LANE `t22-design` (from 22 December 2026)
 
 Brief: the shared look, then the first journey. Rule: `docs/design/SYSTEM.md`. Recommendations: `docs/recommendations/t22-design.md`.

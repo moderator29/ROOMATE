@@ -8,13 +8,17 @@
  * once the geometry is baked into world space every part sharing a material
  * can be merged into one mesh. That is what keeps a phone at frame rate.
  *
- * References 03 to 06 and the isometric boards 20 to 25: chunky, matte,
- * softened edges, flat colour, no image maps anywhere.
+ * The locked look (`docs/ART-DIRECTION.md`) is real proportions with softened
+ * forms, so beside the plain box and cylinder there are turned shapes
+ * (`lathe`), bent rods (`tube`) and boxes eased on every edge (`soft`): a
+ * prop seen close by the upright camera is built from those, not from two
+ * recoloured primitives.
  */
 
 import {
   BoxGeometry,
   BufferAttribute,
+  CatmullRomCurve3,
   CircleGeometry,
   BufferGeometry,
   Color,
@@ -22,12 +26,15 @@ import {
   CylinderGeometry,
   ExtrudeGeometry,
   Euler,
+  LatheGeometry,
   Matrix3,
   Matrix4,
   PlaneGeometry,
   Quaternion,
   Shape,
   SphereGeometry,
+  TubeGeometry,
+  Vector2,
   Vector3,
 } from 'three';
 
@@ -80,6 +87,30 @@ export type PartShape =
   | { readonly form: 'decal'; readonly size: readonly [number, number] }
   /** A round patch lying on the floor: the pool a lamp paints. */
   | { readonly form: 'disc'; readonly radius: number }
+  /**
+   * A turned shape: a profile of [radius, height] points spun about the
+   * upright axis. A stool seat with a soft edge, a basin, a lamp foot, a mug.
+   */
+  | {
+      readonly form: 'lathe';
+      readonly profile: readonly (readonly [number, number])[];
+      readonly sides?: number;
+      /**
+       * Folds down its length: how many, and how deep as a share of the
+       * radius. Hanging cloth is a turned shape that pleats: a coat, a curtain.
+       */
+      readonly folds?: readonly [number, number];
+    }
+  /** A bent rod through the given points: a hook, a tap, a handle, a rail. */
+  | {
+      readonly form: 'tube';
+      readonly path: readonly Vec3[];
+      readonly radius: number;
+      readonly sides?: number;
+      readonly closed?: boolean;
+    }
+  /** A box with every edge eased: a cushion, a cistern, an appliance case. */
+  | { readonly form: 'soft'; readonly size: Vec3; readonly radius: number }
   /** Shaped once by its own builder and kept; every use of it is a copy. */
   | { readonly form: 'made'; readonly geometry: BufferGeometry };
 
@@ -142,6 +173,59 @@ export const cone = (
 export const ball = (colour: string, at: Vec3, radius: number, extra: PartExtra = {}): Part =>
   part({ form: 'ball', radius }, colour, at, extra);
 
+/** A turned shape from a [radius, height] profile, bottom to top. */
+export const lathe = (
+  colour: string,
+  at: Vec3,
+  profile: readonly (readonly [number, number])[],
+  extra: PartExtra & { readonly sides?: number; readonly folds?: readonly [number, number] } = {},
+): Part => {
+  const { sides, folds, ...rest } = extra;
+  return part(
+    {
+      form: 'lathe',
+      profile,
+      ...(sides === undefined ? {} : { sides }),
+      ...(folds === undefined ? {} : { folds }),
+    },
+    colour,
+    at,
+    rest,
+  );
+};
+
+/** A rod bent smoothly through `path`, in metres from the part's `at`. */
+export const tube = (
+  colour: string,
+  at: Vec3,
+  path: readonly Vec3[],
+  radius: number,
+  extra: PartExtra & { readonly sides?: number; readonly closed?: boolean } = {},
+): Part => {
+  const { sides, closed, ...rest } = extra;
+  return part(
+    {
+      form: 'tube',
+      path,
+      radius,
+      ...(sides === undefined ? {} : { sides }),
+      ...(closed === undefined ? {} : { closed }),
+    },
+    colour,
+    at,
+    rest,
+  );
+};
+
+/** A box with every edge eased by `radius`. */
+export const soft = (
+  colour: string,
+  at: Vec3,
+  size: Vec3,
+  radius: number,
+  extra: PartExtra = {},
+): Part => part({ form: 'soft', size, radius }, colour, at, extra);
+
 export const disc = (colour: string, at: Vec3, radius: number, extra: PartExtra = {}): Part =>
   part({ form: 'disc', radius }, colour, at, extra);
 
@@ -171,6 +255,8 @@ export function lightPool(colour: string, at: Vec3, radius: number): Part[] {
 const CORNER = 0.06;
 /** Round shapes are low-poly on purpose; this is the budget for a full turn. */
 const SIDES = 10;
+/** A turned shape is seen close and by its outline, so it gets a rounder turn. */
+const LATHE_SIDES = 12;
 
 function roundedGeometry(size: Vec3): BufferGeometry {
   const [w, h, d] = size;
@@ -195,6 +281,77 @@ function roundedGeometry(size: Vec3): BufferGeometry {
   return geometry;
 }
 
+/** A box eased on all twelve edges: a rounded plan, extruded with a bevel. */
+function softGeometry(size: Vec3, wanted: number): BufferGeometry {
+  const [w, h, d] = size;
+  const radius = Math.max(0.002, Math.min(wanted, w / 2.2, h / 2.2, d / 2.2));
+  const iw = w - radius * 2;
+  const id = d - radius * 2;
+  const corner = Math.min(radius, iw / 2, id / 2);
+  const shape = new Shape();
+  const x = -iw / 2;
+  const z = -id / 2;
+  shape.moveTo(x + corner, z);
+  shape.lineTo(x + iw - corner, z);
+  shape.quadraticCurveTo(x + iw, z, x + iw, z + corner);
+  shape.lineTo(x + iw, z + id - corner);
+  shape.quadraticCurveTo(x + iw, z + id, x + iw - corner, z + id);
+  shape.lineTo(x + corner, z + id);
+  shape.quadraticCurveTo(x, z + id, x, z + id - corner);
+  shape.lineTo(x, z + corner);
+  shape.quadraticCurveTo(x, z, x + corner, z);
+  const geometry = new ExtrudeGeometry(shape, {
+    depth: h - radius * 2,
+    bevelEnabled: true,
+    bevelSize: radius,
+    bevelThickness: radius,
+    bevelSegments: 1,
+    curveSegments: 1,
+  });
+  geometry.rotateX(-Math.PI / 2);
+  geometry.translate(0, -h / 2 + radius, 0);
+  return geometry;
+}
+
+function tubeGeometry(
+  path: readonly Vec3[],
+  radius: number,
+  sides: number,
+  closed: boolean,
+): BufferGeometry {
+  const curve = new CatmullRomCurve3(
+    path.map(([x, y, z]) => new Vector3(x, y, z)),
+    closed,
+    'catmullrom',
+    0.35,
+  );
+  const spans = path.length - (closed ? 0 : 1);
+  return new TubeGeometry(curve, Math.max(1, spans * 2), radius, sides, closed);
+}
+
+/** A turned shape, pleated if it has folds: each fold pulls the wall in and lets it out again. */
+function latheGeometry(
+  profile: readonly (readonly [number, number])[],
+  sides: number,
+  folds: readonly [number, number] | undefined,
+): BufferGeometry {
+  const geometry = new LatheGeometry(
+    profile.map(([radius, y]) => new Vector2(radius, y)),
+    sides,
+  );
+  if (folds === undefined) return geometry;
+  const [count, depth] = folds;
+  const position = geometry.getAttribute('position');
+  for (let i = 0; i < position.count; i += 1) {
+    const x = position.getX(i);
+    const z = position.getZ(i);
+    const pleat = 1 + depth * Math.cos(Math.atan2(z, x) * count);
+    position.setXYZ(i, x * pleat, position.getY(i), z * pleat);
+  }
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
 export function geometryFor(shape: PartShape): BufferGeometry {
   switch (shape.form) {
     case 'box':
@@ -207,6 +364,12 @@ export function geometryFor(shape: PartShape): BufferGeometry {
       return new ConeGeometry(shape.radius, shape.height, 5);
     case 'ball':
       return new SphereGeometry(shape.radius, 8, 6);
+    case 'lathe':
+      return latheGeometry(shape.profile, shape.sides ?? LATHE_SIDES, shape.folds);
+    case 'tube':
+      return tubeGeometry(shape.path, shape.radius, shape.sides ?? 5, shape.closed ?? false);
+    case 'soft':
+      return softGeometry(shape.size, shape.radius);
     case 'decal': {
       const plane = new PlaneGeometry(shape.size[0], shape.size[1]);
       plane.rotateX(-Math.PI / 2);

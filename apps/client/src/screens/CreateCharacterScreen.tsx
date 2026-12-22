@@ -179,6 +179,10 @@ export function CreateCharacterScreen(): React.JSX.Element {
       role="group"
       aria-label={CREATE_COPY.rowRaccoon}
       data-testid="cast-strip"
+      /* A mouse wheel only turns one way: let it slide the line. */
+      onWheel={(event) => {
+        if (event.deltaX === 0) event.currentTarget.scrollLeft += event.deltaY;
+      }}
     >
       {PLAYABLE_CHARACTERS.map((character) => (
         <Choice

@@ -191,14 +191,11 @@
     min-height: 0;
   }
 
-  /* Beside the stage the faces wrap into rows and the pane scrolls them. */
+  /* Beside the stage the faces stay one line that slides; nothing hides under the fold. */
   .scroller {
-    --rm-choice-w: 92px;
+    --rm-choice-w: 96px;
 
-    flex-wrap: wrap;
-    max-height: 100%;
-    overflow: hidden auto;
-    scroll-snap-type: none;
+    flex: none;
   }
 
   /* The key stays put at the foot of the pane; the rows scroll above it. */

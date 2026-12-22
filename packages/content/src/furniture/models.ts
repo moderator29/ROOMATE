@@ -80,7 +80,8 @@ export const FURNITURE_MODELS: Readonly<Partial<Record<ObjectKind, FurnitureMode
   'coffee-table': model('rm-coffee-table-round'),
   'side-table': model('ph-side-table-01'),
   sideboard: model('ph-modern-wooden-cabinet'),
-  'tv-stand': model('ph-modern-wooden-cabinet'),
+  /* The kit's own low oak unit: the slatted cabinet shimmered under the set. */
+  'tv-stand': model('kit-living-media-unit-oak'),
   bookcase: model('ph-wooden-display-shelves-01'),
   'shop-shelf': model('ph-steel-frame-shelves-01'),
   plant: model('ph-potted-plant-04', 'height'),
@@ -91,8 +92,8 @@ export const FURNITURE_MODELS: Readonly<Partial<Record<ObjectKind, FurnitureMode
   'picnic-table': model('ph-wooden-picnic-table'),
   'menu-board': model('ph-standing-chalkboard-01'),
   'park-lamp': model('ph-street-lamp-01', 'height'),
-  /* Our own (Meshy, the home set): no CC0 bed, wardrobe or appliance fits. */
-  bed: { ...model('rm-bed-upholstered-grey'), stands: 1 },
+  /* Our own (Meshy, the home set): no CC0 wardrobe or appliance fits. A bed is
+     built (`scene/props/kinds/fine.ts`), so its made duvet can be turned back. */
   wardrobe: model('rm-wardrobe-oak'),
   fridge: model('rm-fridge-steel'),
   cooker: model('rm-cooker-steel'),
@@ -103,8 +104,6 @@ export const FURNITURE_MODELS: Readonly<Partial<Record<ObjectKind, FurnitureMode
 };
 
 /** A single bed: the oak frame, so the two bedrooms are not twins. */
-const SINGLE_BED: FurnitureModel = { ...model('rm-bed-double-oak'), stands: 0.97 };
-
 /** A lamp standing on the floor and tall: the floor lamp, not the desk lamp. */
 const FLOOR_LAMP = model('rm-floor-lamp-linen', 'height');
 
@@ -114,7 +113,18 @@ const FLOOR_LAMP = model('rm-floor-lamp-linen', 'height');
  * where it is placed, so the data, the shop and the footprints keep the one
  * kind they already share.
  */
+/**
+ * Whether a wall object is a framed picture: a `picture` with no kit piece,
+ * or one that used to hold a print. A wall clock or a plaster relief is a
+ * `picture` by kind too, and keeps its own model.
+ */
+export function isPhotoFrame(object: Pick<InteriorObjectDef, 'kind' | 'kit'>): boolean {
+  return object.kind === 'picture' && (object.kit === undefined || object.kit.includes('/print-'));
+}
+
 export function furnitureModelFor(object: InteriorObjectDef): FurnitureModel | undefined {
+  /* A framed picture is a built frame with a photograph of the game in it (`scene/WallArt.tsx`). */
+  if (isPhotoFrame(object)) return undefined;
   if (object.kit !== undefined) {
     const piece = PROP_KIT.find((entry) => entry.id === object.kit);
     if (piece !== undefined) return model(piece.gallery);
@@ -123,7 +133,6 @@ export function furnitureModelFor(object: InteriorObjectDef): FurnitureModel | u
     const onFloor = (object.elevation ?? 0) < 0.05 && object.height >= 1.1;
     return onFloor ? FLOOR_LAMP : FURNITURE_MODELS['table-lamp'];
   }
-  if (object.kind === 'bed' && object.width <= 1.25) return SINGLE_BED;
   /* An island keeps its built waterfall ends and seating overhang. */
   if (object.kind === 'counter' && object.look === 'island') return undefined;
   return FURNITURE_MODELS[object.kind];
@@ -131,11 +140,7 @@ export function furnitureModelFor(object: InteriorObjectDef): FurnitureModel | u
 
 /** Every model the catalogue can ask for. */
 export const FURNITURE_ASSETS: readonly string[] = [
-  ...new Set([
-    ...Object.values(FURNITURE_MODELS).map((m) => m.asset),
-    FLOOR_LAMP.asset,
-    SINGLE_BED.asset,
-  ]),
+  ...new Set([...Object.values(FURNITURE_MODELS).map((m) => m.asset), FLOOR_LAMP.asset]),
 ];
 
 /** The served path of a furniture model at a level of detail. */

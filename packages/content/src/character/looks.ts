@@ -204,12 +204,3 @@ export function fitAccessories(
   const offered = accessoriesFor(characterId);
   return ids.filter((id) => offered.some((look) => look.id === id));
 }
-
-/** The option with this id, or the row's first tile when nothing matches. */
-export function lookIn(row: readonly LookChoice[], id: string): LookChoice {
-  const found = row.find((entry) => entry.id === id);
-  if (found !== undefined) return found;
-  const first = row[0];
-  if (first === undefined) throw new Error('A look row is empty.');
-  return first;
-}

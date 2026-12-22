@@ -9,7 +9,7 @@ The whole sheet, from a dev server on <port>:
 
     IDS=boss,billpayer,freeloader,cryptodegen,nightowl,gymbro,rider,shopkeeper,cook,server,caretaker,meterreader,nurse,student,influencer,musician,techbro,banker
     flock -w 1500 /tmp/roomate-render.lock timeout 175 \\
-      pnpm tsx tools/design/cast-light.ts http://localhost:<port> <dir> day $IDS 800
+      pnpm tsx tools/design/cast-light.ts http://localhost:<port> <dir> day $IDS
     python3 tools/design/cast-sheet.py <dir> docs/screens/<lane>/cast/all-eighteen-stage.jpg
 """
 

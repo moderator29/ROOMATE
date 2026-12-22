@@ -63,3 +63,7 @@ export const YOU = `${AT}/you.webp`;
 
 /** Full-length flatmates on nothing, for the rent. */
 export const CUTOUT = (id: string): string => `/assets/portraits/${id}-body.png`;
+
+/** Any of the cast at full height, cut out of the game; `second` is the pose they jump into. */
+export const CAST_CUT = (id: string, second = false): string =>
+  `/media/landing/cast/${id}${second ? '-poked' : ''}.webp`;

@@ -50,6 +50,9 @@ export const HUD_FIRST_MINUTE = {
   all: 75,
 } as const;
 
+/** Until he has finished this many missions, the flat's card offers him the story before the house's goals. */
+export const STORY_FIRST_MISSIONS = 2;
+
 /** The order of the Go sheet (`hud/go/goPlaces.ts`): what he needs now, then what is near. */
 export const GO_ORDER = {
   /** Hunger under this, and somewhere to eat comes first. A little before his stomach says so. */

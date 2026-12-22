@@ -255,6 +255,8 @@ export interface GameState {
   /** Roommates within saying-hello distance who have not been met yet. */
   readonly greetable: readonly CharacterId[];
   readonly action: RunningAction | null;
+  /** What he picked up and is walking about with (`TAKEN_ALONG`). */
+  readonly inHand: HandTool | null;
   /** The walk up to an action, while one is in progress. */
   readonly approach: ApproachView | null;
   readonly actionEvent: ActionEvent | null;
@@ -351,6 +353,7 @@ const INITIAL_GAME_STATE: GameState = {
   within: [],
   greetable: [],
   action: null,
+  inHand: null,
   approach: null,
   actionEvent: null,
   bubbles: [],

@@ -17,6 +17,7 @@ export * from './interact/seatMeasure.js';
 export * from './interact/gesture.js';
 export * from './interact/targets.js';
 export * from './interact/feet.js';
+export * from './interact/hands.js';
 export * from './interact/pair.js';
 export * from './economy/household.js';
 export * from './clean/floorDirt.js';

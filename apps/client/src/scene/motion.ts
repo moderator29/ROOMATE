@@ -73,6 +73,8 @@ export interface Motion {
    * The tools a chore clip holds are the clip's own (`CLIP_TOOLS`).
    */
   held?: HandTool | null;
+  /** What stayed in his paw when the pick-up was over (`TAKEN_ALONG`): he walks about with it. */
+  inHand?: HandTool | null;
   /** Sauce round the mouth, 0 to 1: evidence the face cannot hide. */
   sauce?: number;
   /**
@@ -90,6 +92,11 @@ export interface Motion {
   lookAt?: { readonly x: number; readonly y: number; readonly z: number } | null;
   /** Counts punchlines: each rise bursts the face (`FACE_FEEL.burst`). */
   burst?: number;
+  /**
+   * How high he is drawn standing, metres: the ground under him, eased over
+   * kerbs. The rig writes it; the camera, a name tag and a shadow read it.
+   */
+  stand?: number;
   /** Counts things noticed: each rise pricks his ears (`acting/notices.ts`). */
   prick?: number;
   /** Counts nods: each rise nods the head once (`NOD`). */

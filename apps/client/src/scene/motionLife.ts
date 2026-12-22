@@ -170,6 +170,10 @@ export interface WalkCarriage {
   readonly elbow: number;
   /** The chest carried out ahead of him. */
   readonly chest: number;
+  /** The arms carried out from his sides. */
+  readonly arms: number;
+  /** How far the last footfall has his body down this moment, metres. */
+  readonly thud: number;
   /** The head's own dip this moment, a beat behind the hips. */
   readonly bob: number;
   /** The shoulders turned to slip past somebody, radians to his left. */
@@ -310,9 +314,12 @@ export function applyLife(rig: LifeRig, state: LifeState, input: LifeInput): num
     ] as const) {
       const swing = s * sign * life.armSwing * (own?.armSwing ?? 1) * moving;
       turnInWorld(rig.arm[index], side, swing);
+      turnInWorld(rig.arm[index], forward, -sign * (own?.arms ?? 0) * moving);
       turnInWorld(rig.fore[index], side, -Math.max(0, -swing) * (life.elbowSwing / life.armSwing));
     }
-    lift = life.bounce * (own?.bounce ?? 1) * moving * (1 - Math.abs(s) - 0.5);
+    lift =
+      life.bounce * (own?.bounce ?? 1) * moving * (1 - Math.abs(s) - 0.5) -
+      (own?.thud ?? 0) * moving;
     if (own !== null) {
       /* How he carries himself: the chest, the roll over each foot, the chin. */
       turnInWorld(rig.spine, side, own.lean * own.on);

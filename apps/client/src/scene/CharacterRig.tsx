@@ -111,6 +111,7 @@ import { markPlayerModelReady, registerPlayerRig } from '../perf/playerFirst.ts'
 import { FaceDriver } from './face/faceDriver.ts';
 import { bendLegs, findLegs, readSoles, type Sole } from './seatedLegs.ts';
 import { bodiesHere, bodyAt, bodyHere, type BodyHere } from './bodiesHere.ts';
+import { createStand, stepStand, useGround } from './walk/ground.ts';
 import { slipPast } from './walk/slipPast.ts';
 import { findArms, gripPaws, restPaws } from './pawGrip.ts';
 import { pressSeat } from './props/seatPress.ts';
@@ -258,6 +259,7 @@ function GlbRig({
   const headLead = useRef(0);
   /** Radians a second he is turning, to his left. */
   const turning = useRef(0);
+  const ground = useGround();
   /** What he carries, 0 to 1, and his shoulders turned past somebody, radians: both eased. */
   const carriedWeight = useRef(0);
   const slip = useRef(0);
@@ -562,7 +564,7 @@ function GlbRig({
         turning.current = turn;
         carriedWeight.current = MathUtils.damp(
           carriedWeight.current,
-          CARRY_WEIGHT[motion.current.held ?? 'mug'] ?? 0,
+          CARRY_WEIGHT[motion.current.inHand ?? motion.current.held ?? 'mug'] ?? 0,
           GAIT_FEEL.pass.rate,
           delta,
         );
@@ -643,6 +645,7 @@ function GlbRig({
             speed,
             phase: walkRig.current?.gait.phase ?? 0,
             pricks: motion.current.prick ?? 0,
+            belly: GAIT_MANNER[characterId].belly,
           },
         );
         fur.current.roomateFurTuck.value = Math.max(
@@ -714,6 +717,8 @@ function GlbRig({
             motion.current.action === null &&
             (sit?.current.weight ?? 0) < 0.001 &&
             (lie?.current.tip ?? 0) < 0.001,
+          ground,
+          motion.current.stand ?? 0,
         );
       }
       clipPose.keep();
@@ -931,7 +936,7 @@ function farRead(renderer: WebGLRenderer, camera: Camera, body: Object3D): numbe
 
 /** Nothing in his paws and nothing they are closed on. */
 function handsFree(motion: Motion): boolean {
-  return (motion.held ?? null) === null && (motion.grip ?? null) === null;
+  return (motion.held ?? motion.inHand ?? motion.grip ?? null) === null;
 }
 
 /** On the move and turning, he looks into the turn; otherwise wherever he pleases. */
@@ -1179,12 +1184,17 @@ export function CharacterRig({
   useEffect(() => bodyHere(spot), [spot]);
   /** Whether his paws are taken: an action, a clip or a seat puts the clipboard away. */
   const handsBusy = useRef(false);
+  /** Up on the pavement or down on the road (`walk/ground.ts`). */
+  const ground = useGround();
+  const stand = useRef(createStand());
 
   useFrame((_, delta) => {
     const g = group.current;
     if (!g) return;
     const here = motion.current;
     const wanted = here.rest ?? null;
+    const standY = stepStand(stand.current, here, ground, delta);
+    here.stand = standY;
     handsBusy.current = here.action !== null || (here.clip ?? null) !== null || wanted !== null;
     const on = wanted === null ? here : { ...wanted.origin, facing: wanted.facing };
     spot.told.x = on.x;
@@ -1245,7 +1255,7 @@ export function CharacterRig({
         clipping.current = false;
       }
       asleepFor.current = 0;
-      g.position.set(stood.x, 0, stood.z);
+      g.position.set(stood.x, standY, stood.z);
       g.rotation.y = here.facing;
     } else if (lying) {
       const stage = lieStage(seat, { ...here, ...stood }, k, heightM);
@@ -1351,7 +1361,7 @@ export function CharacterRig({
       const at = seatedAt.current ?? seat.origin;
       g.position.set(
         MathUtils.lerp(stood.x, at.x, k),
-        MathUtils.lerp(0, at.y, k),
+        MathUtils.lerp(standY, at.y, k),
         MathUtils.lerp(stood.z, at.z, k),
       );
       g.rotation.y = here.facing + shortestTurn(here.facing, seat.facing) * k;

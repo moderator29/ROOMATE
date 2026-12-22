@@ -274,7 +274,8 @@ export const DEEP_END_FRONT = {
     door: '#2a1c16',
     fanlight: '#ffbf73',
     arch: { halfWidthM: 1.5, springM: 3.0 },
-    steps: { count: 3, riseM: 0.12, treadM: 0.36 },
+    /** Each step is this much narrower than the one under it. */
+    steps: { count: 3, riseM: 0.12, treadM: 0.36, widthM: 4.4, narrowerM: 0.2 },
     windows: { offsetM: 3.1, halfWidthM: 0.6, sillM: 1.5, tallM: 2.3 },
     band: { yM: 6.15, heightM: 0.72, words: 'PUBLIC BATHS  ·  MCMIV' },
     wave: { yM: 8.35, widthM: 6.4, ampM: 0.42, waves: 2.5, thickM: 0.14 },

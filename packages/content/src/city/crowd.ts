@@ -895,17 +895,10 @@ export const GROUND_SHADOW = {
   /** Darkest, at the middle, right under the feet. */
   opacity: 0.46,
   /**
-   * Clear of the ground, whichever ground it is.
-   *
-   * The district lays its tarmac four centimetres thick and its kerbed
-   * pavements fourteen, both measured up from zero, so a disc placed a
-   * finger's width off the origin is inside the pavement and invisible —
-   * which is exactly what the first pass of this drew, or rather did not.
-   * It sits above the taller of the two. On the road that leaves it a hand
-   * clear of the tarmac, which at the distance a street is seen from is
-   * under a pixel and costs nothing.
+   * Clear of the ground its owner stands on, wherever that is: the road, a
+   * pavement, a mall's floor. The ground's own height is the caller's.
    */
-  heightMetres: 0.155,
+  heightMetres: 0.015,
   /** Sides on the fan. Sixteen is round at the distance it is seen from. */
   sides: 16,
   /**

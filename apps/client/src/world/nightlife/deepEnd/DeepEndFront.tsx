@@ -36,9 +36,10 @@ import {
   type CanvasTexture,
 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { DEEP_END_FRONT, DEEP_END_LOT, FRONTAGE } from '@roomate/content';
+import { DEEP_END_FRONT, DEEP_END_LOT } from '@roomate/content';
 import { Parts } from '../../frontage/frontageParts.ts';
-import { buildingOnRow } from '../../marketRowLayout.ts';
+import { MARKET_ROW_LAYOUT, buildingOnRow } from '../../marketRowLayout.ts';
+import { deepEndDoor } from '../../road/frontSteps.ts';
 import { CharacterRig } from '../../../scene/CharacterRig.tsx';
 import type { Motion } from '../../../scene/motion.ts';
 import {
@@ -253,7 +254,7 @@ function entrance(p: Parts): void {
   for (let k = 0; k < st.count; k += 1) {
     const rise = (k + 1) * st.riseM;
     const tread = (st.count - k) * st.treadM;
-    const width = 4.4 - k * 0.2;
+    const width = st.widthM - k * st.narrowerM;
     p.box(S.stoneLight, [0, rise / 2, o + tread / 2], [width, rise, tread]);
   }
   const landing = st.count * st.riseM;
@@ -481,6 +482,7 @@ export function DeepEndFront({
   readonly night: number;
 }): React.JSX.Element | null {
   const lot = buildingOnRow(DEEP_END_LOT);
+  const door = useMemo(() => deepEndDoor(MARKET_ROW_LAYOUT), []);
   const width = lot === null ? 0 : lot.width + 0.2;
   const depth = lot === null ? 0 : lot.depth;
   const built = useMemo(() => {
@@ -539,20 +541,13 @@ export function DeepEndFront({
     },
     [painted],
   );
-  if (lot === null || built === null) return null;
-  const facing = (lot.facing * Math.PI) / 2;
-  const out = { x: Math.sin(facing), z: Math.cos(facing) };
-  /* The door on the wall: the entrance drawn back onto the front. */
-  const wall = lot.depth / 2;
-  const along = (lot.entrance.x - lot.x) * out.z - (lot.entrance.z - lot.z) * out.x;
-  const x = lot.x + out.x * wall + out.z * along;
-  const z = lot.z + out.z * wall - out.x * along;
+  if (door === null || built === null) return null;
   const o = S.outM;
   const band = S.band;
   const L = F.lights;
   const lit = Math.max(0.15, night);
   return (
-    <group position={[x, FRONTAGE.surfaceY, z]} rotation={[0, facing, 0]}>
+    <group position={[door.x, door.y, door.z]} rotation={[0, door.yaw, 0]}>
       <mesh geometry={built.ashlar} material={ashlar} castShadow receiveShadow />
       {built.solid === null ? null : (
         <mesh geometry={built.solid} material={solid} castShadow receiveShadow />

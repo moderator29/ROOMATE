@@ -64,6 +64,7 @@ import {
   type CrowdModelId,
 } from '@roomate/content';
 import { conversationBeat, pastimeOf, type CrowdPerson, type TalkAct } from '@roomate/sim';
+import { useGround } from '../../scene/walk/ground.ts';
 import { shadowGeometry, shadowMaterial } from './GroundShadow.tsx';
 import { farSolid, leaveOut, lensIn } from './farCopy.ts';
 import { localFrustum } from './localFrustum.ts';
@@ -395,6 +396,7 @@ function CrowdDrawn({
     },
     [brollyParts],
   );
+  const groundAt = useGround();
   const drawn = useRef(new Map<string, Drawn>());
   useEffect(() => {
     const people = drawn.current;
@@ -662,7 +664,8 @@ function CrowdDrawn({
       s.rotation.identity();
       s.position.set(
         info.at.x - GROUND_SHADOW.offsetMetres,
-        ground + GROUND_SHADOW.heightMetres,
+        /* On the ground he stands on; the place knows it where he has not been told. */
+        (person.floorY ?? groundAt(info.at.x, info.at.z)) + GROUND_SHADOW.heightMetres,
         info.at.z - GROUND_SHADOW.offsetMetres,
       );
       const patch = GROUND_SHADOW.radiusMetres * girth * (height / FIGURE_HEIGHT_M / 1.3);

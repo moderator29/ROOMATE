@@ -23,6 +23,11 @@ export const HERO_SCENE: TwoWays = {
   wide: `${AT}/hero-wide-empty.webp`,
   tall: `${AT}/hero-tall-empty.webp`,
 };
+/** The same street's lit windows and lamps, for whoever comes in the evening or at night. */
+export const HERO_LIGHTS: TwoWays = {
+  wide: `${AT}/hero-wide-lights.webp`,
+  tall: `${AT}/hero-tall-lights.webp`,
+};
 export const HERO_CAST: TwoWays = {
   wide: `${AT}/hero-wide-cast.webp`,
   tall: `${AT}/hero-tall-cast.webp`,
@@ -30,10 +35,10 @@ export const HERO_CAST: TwoWays = {
 
 /** Where each flatmate stands in the hero, for tapping: ears to waist, clear of the dock. */
 export const HERO_SPOTS: Readonly<Record<string, { readonly wide: Rect; readonly tall: Rect }>> = {
-  bosslady: { wide: [34.5, 38.5, 13.5, 32], tall: [1, 39, 24, 26] },
-  freeloader: { wide: [48, 42, 19.5, 29], tall: [25, 41.5, 28.5, 24] },
-  boss: { wide: [67.5, 38.5, 15.5, 32], tall: [53.5, 39, 23, 26] },
-  fourth: { wide: [83, 39.5, 13.5, 32], tall: [76.5, 39, 20, 26] },
+  bosslady: { wide: [34.5, 38.5, 13.5, 32], tall: [0, 41, 24, 24] },
+  freeloader: { wide: [48, 42, 19.5, 29], tall: [25, 43.5, 29, 23] },
+  boss: { wide: [67.5, 38.5, 15.5, 32], tall: [54, 40.5, 22, 24] },
+  fourth: { wide: [83, 39.5, 13.5, 32], tall: [76.5, 42, 23, 24] },
 };
 
 /** The front of No. 14, dead straight on, and the glass of the lit window in it. */

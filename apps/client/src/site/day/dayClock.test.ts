@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { STOPS } from '../copy/landing.ts';
-import { clockText, scrollAt, timeAt, type Mark } from './dayClock.ts';
+import { clockText, scrollAt, stopFrom, timeAt, type Mark } from './dayClock.ts';
 
 const marks: readonly Mark[] = [
   { id: 'top', at: 420, top: 0 },
@@ -27,6 +27,14 @@ describe('the day the page is', () => {
     for (const y of [0, 400, 800, 2000, 3200]) {
       expect(scrollAt(marks, timeAt(marks, y).minutes)).toBeCloseTo(y, -2);
     }
+  });
+
+  it('steps to the stop on either side, and no further than the ends', () => {
+    expect(stopFrom(marks, 0, 1)?.id).toBe('s-flat');
+    expect(stopFrom(marks, 800, 1)?.id).toBe('s-characters');
+    expect(stopFrom(marks, 1200, -1)?.id).toBe('s-flat');
+    expect(stopFrom(marks, 0, -1)).toBeNull();
+    expect(stopFrom(marks, 3200, 1)).toBeNull();
   });
 
   it('keeps small hours on the clock face', () => {

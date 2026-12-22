@@ -9,14 +9,15 @@
  * moment the game takes over.
  */
 
-import { useEffect } from 'react';
+import { useEffect, useLayoutEffect } from 'react';
 
 const GAME_VIEWPORT =
   'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover';
 const SITE_VIEWPORT = 'width=device-width, initial-scale=1.0, viewport-fit=cover';
 
 export function useSiteDocument(title: string): void {
-  useEffect(() => {
+  /* Before the first paint, or the game's fonts are fetched for one frame of it. */
+  useLayoutEffect(() => {
     const root = document.documentElement;
     const viewport = document.querySelector<HTMLMetaElement>('meta[name="viewport"]');
     root.dataset['surface'] = 'site';

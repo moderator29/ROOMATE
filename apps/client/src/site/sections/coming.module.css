@@ -85,8 +85,11 @@
   opacity: 1;
 }
 
+/* The word turns dark with its own light, never before it. */
 .on .building .status {
   color: var(--site-ink);
+  transition: color var(--motion-state) var(--ease-standard);
+  transition-delay: calc(400ms + var(--i) * 130ms);
 }
 
 .name,

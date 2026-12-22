@@ -115,6 +115,10 @@ test('the day can be driven from the keyboard', async ({ page }) => {
   await open(page);
   const dial = page.getByTestId('site-dial');
   await dial.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(dial).toHaveAttribute('aria-valuetext', /07:30, The flat/);
+  await page.keyboard.press('ArrowLeft');
+  await expect(dial).toHaveAttribute('aria-valuetext', /07:00, Good morning/);
   await page.keyboard.press('End');
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(5_000);
   await expect(dial).toHaveAttribute('aria-valuetext', /07:00, Move in/);

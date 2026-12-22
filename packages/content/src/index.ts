@@ -124,6 +124,7 @@ export * from './districts/duskCorner.js';
 export * from './districts/podiumPark.js';
 export * from './larder/index.js';
 export * from './work/index.js';
+export * from './games/index.js';
 export * from './life/index.js';
 export * from './pause/index.js';
 export * from './social/index.js';

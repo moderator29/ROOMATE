@@ -141,7 +141,7 @@ test('the shell screens, with a week behind them', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test('buying lands in the inventory, with a receipt on the way', async ({ page }) => {
+test('buying lands in the inventory, by way of the counter', async ({ page }) => {
   test.setTimeout(120_000);
   const viewport = page.viewportSize();
   if (!viewport) throw new Error('This spec needs a fixed viewport.');
@@ -153,15 +153,15 @@ test('buying lands in the inventory, with a receipt on the way', async ({ page }
 
   // A tin of noodles: cheap enough that the seeded purse can always take it.
   await page.getByTestId('shop-buy-instant-noodles').click();
-  await expect(page.getByTestId('shop-confirm-modal')).toBeVisible();
+  await expect(page.getByTestId('shop-picked')).toBeVisible();
   await page.waitForTimeout(500);
-  await page.screenshot({ path: `${OUT}/shop-confirm-${size}.png` });
+  await page.screenshot({ path: `${OUT}/shop-counter-${size}.png` });
   await page.getByTestId('shop-confirm').click();
 
-  await expect(page.getByTestId('shop-receipt')).toBeVisible();
-  await page.waitForTimeout(500);
-  await page.screenshot({ path: `${OUT}/shop-receipt-${size}.png` });
-  await page.getByTestId('shop-receipt-bag').click();
+  await expect(page.getByTestId('shop-flight')).toHaveCount(1);
+  await expect(page.getByTestId('shop-flight')).toHaveCount(0);
+  await page.screenshot({ path: `${OUT}/shop-sold-${size}.png` });
+  await page.getByTestId('shop-to-bag').click();
 
   // The purchase is in the inventory, and the count went up by one.
   await expect(page.getByTestId('inventory-screen')).toBeVisible();

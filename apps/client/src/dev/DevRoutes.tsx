@@ -36,6 +36,11 @@ const WearGrid = lazy(async () => {
   return { default: module.WearGrid };
 });
 
+const GarmentSheet = lazy(async () => {
+  const module = await import('./GarmentSheet.tsx');
+  return { default: module.GarmentSheet };
+});
+
 const FaceSheet = lazy(async () => {
   const module = await import('./FaceSheet.tsx');
   return { default: module.FaceSheet };
@@ -60,16 +65,6 @@ const DoorSheet = lazy(async () => {
 const ClipSheet = lazy(async () => {
   const module = await import('./ClipSheet.tsx');
   return { default: module.ClipSheet };
-});
-
-const SeatSheet = lazy(async () => {
-  const module = await import('./SeatSheet.tsx');
-  return { default: module.SeatSheet };
-});
-
-const DoorSheet = lazy(async () => {
-  const module = await import('./DoorSheet.tsx');
-  return { default: module.DoorSheet };
 });
 
 const PassingSheet = lazy(async () => {
@@ -107,6 +102,14 @@ export function DevRoutes({
           from={query.get('from') ?? 'front'}
           only={query.get('only') ?? ''}
         />
+      </Suspense>
+    );
+  }
+
+  if (query.has('garments')) {
+    return (
+      <Suspense fallback={<SceneLoading />}>
+        <GarmentSheet query={query} />
       </Suspense>
     );
   }
@@ -163,22 +166,6 @@ export function DevRoutes({
     return (
       <Suspense fallback={<SceneLoading />}>
         <ClipSheet query={query} />
-      </Suspense>
-    );
-  }
-
-  if (query.has('seats')) {
-    return (
-      <Suspense fallback={<SceneLoading />}>
-        <SeatSheet query={query} />
-      </Suspense>
-    );
-  }
-
-  if (query.has('doorwalk')) {
-    return (
-      <Suspense fallback={<SceneLoading />}>
-        <DoorSheet query={query} />
       </Suspense>
     );
   }

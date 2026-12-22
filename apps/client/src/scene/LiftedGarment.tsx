@@ -1,0 +1,346 @@
+/**
+ * A garment lifted off one of the cast (`tools/garments`), worn by somebody
+ * else: real cloth with its own seams, buttons and weave, on the wearer's own
+ * skeleton.
+ *
+ * The file holds the cloth as it sat on the raccoon it came from. Here it is
+ * carried onto the wearer joint by joint (`liftedFit.ts`), hung beside his
+ * body on his skeleton, and the part of his body the cloth covers stops
+ * being drawn, so nothing pokes through and nothing is drawn twice. His
+ * model is not changed: the cover is a second list of triangles over the
+ * same vertices, and taking the garment off puts the first list back.
+ *
+ * The cloth is drawn with the wearer's own material and the garment's colour
+ * map, so it is the same one character program as every raccoon: a garment
+ * adds a draw, never a shader.
+ */
+
+import { useEffect, useRef } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
+import { useGLTF } from '@react-three/drei';
+import {
+  BufferAttribute,
+  BufferGeometry,
+  Matrix4,
+  MeshStandardMaterial,
+  SkinnedMesh,
+  Vector3,
+  type Material,
+  type Object3D,
+  type Texture,
+} from 'three';
+import { LIFTED_MODELS, WORN_MODELS } from '@roomate/content';
+import { carry, covered, fitted, openEdges, type FitSkeleton } from './liftedFit.ts';
+
+function isSkinned(object: Object3D): object is SkinnedMesh {
+  return (object as Partial<SkinnedMesh>).isSkinnedMesh === true;
+}
+
+/** The skinned mesh with the most vertices under a root. */
+function largestSkinned(root: Object3D, garments: boolean): SkinnedMesh | null {
+  let best: SkinnedMesh | null = null;
+  root.traverse((child) => {
+    if (!isSkinned(child) || child.name.startsWith('garment-') !== garments) return;
+    const count = child.geometry.getAttribute('position').count;
+    if (best === null || count > best.geometry.getAttribute('position').count) best = child;
+  });
+  return best;
+}
+
+/** His body: never the face or a garment already on him. */
+function bodyOf(root: Object3D): SkinnedMesh | null {
+  return largestSkinned(root, false);
+}
+
+/** Read through an attribute, so quantised or normalised data arrives as plain numbers. */
+function plain(attribute: {
+  count: number;
+  itemSize: number;
+  getComponent: (i: number, k: number) => number;
+}): Float32Array {
+  const out = new Float32Array(attribute.count * attribute.itemSize);
+  for (let i = 0; i < attribute.count; i += 1) {
+    for (let k = 0; k < attribute.itemSize; k += 1)
+      out[i * attribute.itemSize + k] = attribute.getComponent(i, k);
+  }
+  return out;
+}
+
+const jointName = (name: string): string => name.replace(/^mixamorig:?/, '');
+
+/** Each joint where it stands at bind, in the mesh's own space (see `SkinnedGarment.sourceOf`). */
+function skeletonOf(mesh: SkinnedMesh): FitSkeleton {
+  const unbind = new Matrix4().copy(mesh.bindMatrix).invert();
+  const inverse = new Matrix4();
+  const at = new Vector3();
+  const jointPosition = new Float32Array(mesh.skeleton.boneInverses.length * 3);
+  mesh.skeleton.boneInverses.forEach((boneInverse, joint) => {
+    inverse.copy(boneInverse).invert().premultiply(unbind);
+    at.setFromMatrixPosition(inverse).toArray(jointPosition, joint * 3);
+  });
+  return { joints: mesh.skeleton.bones.map((bone) => jointName(bone.name)), jointPosition };
+}
+
+/* ------------------------------------------------------------------ */
+/* The cover: which of a body's triangles are drawn while he is dressed */
+/* ------------------------------------------------------------------ */
+
+interface Dressed {
+  /** His geometry as the model has it. */
+  readonly whole: BufferGeometry;
+  /** What each garment on him hides: one entry a triangle. */
+  readonly hides: Map<string, Uint8Array>;
+  /** The geometry drawn now, when it is not `whole`. */
+  view: BufferGeometry | null;
+}
+
+const DRESSED = new WeakMap<SkinnedMesh, Dressed>();
+
+/** Draw the body without whatever his garments hide, over the same vertices. */
+function redrawBody(body: SkinnedMesh, state: Dressed): void {
+  state.view?.dispose();
+  state.view = null;
+  if (state.hides.size === 0) {
+    body.geometry = state.whole;
+    DRESSED.delete(body);
+    return;
+  }
+  const index = state.whole.getIndex();
+  if (index === null) return;
+  const kept: number[] = [];
+  const masks = [...state.hides.values()];
+  for (let t = 0; t < index.count / 3; t += 1) {
+    if (masks.some((mask) => mask[t] === 1)) continue;
+    kept.push(index.getX(t * 3), index.getX(t * 3 + 1), index.getX(t * 3 + 2));
+  }
+  /* The same attributes, so no vertex is copied or uploaded twice. */
+  const view = new BufferGeometry();
+  for (const [name, attribute] of Object.entries(state.whole.attributes))
+    view.setAttribute(name, attribute);
+  view.setIndex(kept);
+  view.boundingBox = state.whole.boundingBox;
+  view.boundingSphere = state.whole.boundingSphere;
+  state.view = view;
+  body.geometry = view;
+}
+
+function hide(body: SkinnedMesh, itemId: string, mask: Uint8Array): void {
+  let state = DRESSED.get(body);
+  if (state === undefined) {
+    state = { whole: body.geometry, hides: new Map(), view: null };
+    DRESSED.set(body, state);
+  }
+  state.hides.set(itemId, mask);
+  redrawBody(body, state);
+}
+
+function unhide(body: SkinnedMesh, itemId: string): void {
+  const state = DRESSED.get(body);
+  if (state === undefined || !state.hides.delete(itemId)) return;
+  redrawBody(body, state);
+}
+
+/** His geometry as the model has it, dressed or not. */
+function wholeOf(body: SkinnedMesh): BufferGeometry {
+  return DRESSED.get(body)?.whole ?? body.geometry;
+}
+
+/* ------------------------------------------------------------------ */
+/* The fit: one garment on one model, worked out once                   */
+/* ------------------------------------------------------------------ */
+
+interface Fit {
+  readonly geometry: BufferGeometry;
+  readonly hides: Uint8Array;
+}
+
+/** By the wearer's geometry and the garment: every clone of one raccoon shares a fit. */
+const FITS = new Map<string, Fit | null>();
+
+function fitFor(body: SkinnedMesh, cloth: SkinnedMesh, itemId: string): Fit | null {
+  const whole = wholeOf(body);
+  const key = `${whole.uuid}:${itemId}`;
+  const known = FITS.get(key);
+  if (known !== undefined) return known;
+  const made = fit(body, whole, cloth);
+  FITS.set(key, made);
+  return made;
+}
+
+function fit(body: SkinnedMesh, whole: BufferGeometry, cloth: SkinnedMesh): Fit | null {
+  const bodyIndex = whole.getIndex();
+  const clothIndex = cloth.geometry.getIndex();
+  const uv = cloth.geometry.getAttribute('uv');
+  if (bodyIndex === null || clothIndex === null) return null;
+  const from = skeletonOf(cloth);
+  const to = skeletonOf(body);
+  const skinIndex = plain(cloth.geometry.getAttribute('skinIndex'));
+  const skinWeight = plain(cloth.geometry.getAttribute('skinWeight'));
+  const { position, normal } = fitted(
+    {
+      position: plain(cloth.geometry.getAttribute('position')),
+      normal: plain(cloth.geometry.getAttribute('normal')),
+      skinIndex,
+      skinWeight,
+    },
+    carry(from, to),
+  );
+  /* The cloth's joints by the wearer's numbering: the same names, in his order. */
+  const renumber = from.joints.map((name) => Math.max(0, to.joints.indexOf(name)));
+  const joints = new Uint16Array(skinIndex.length);
+  for (let i = 0; i < skinIndex.length; i += 1) joints[i] = renumber[skinIndex[i] ?? 0] ?? 0;
+
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new BufferAttribute(position, 3));
+  geometry.setAttribute('normal', new BufferAttribute(normal, 3));
+  geometry.setAttribute('uv', new BufferAttribute(plain(uv), 2));
+  geometry.setAttribute('skinIndex', new BufferAttribute(joints, 4));
+  geometry.setAttribute('skinWeight', new BufferAttribute(skinWeight, 4));
+  const index = Uint32Array.from(clothIndex.array);
+  geometry.setIndex(new BufferAttribute(index, 1));
+  geometry.computeBoundingSphere();
+
+  const hides = covered(
+    {
+      position: plain(whole.getAttribute('position')),
+      index: bodyIndex.array,
+      skinIndex: plain(whole.getAttribute('skinIndex')),
+      skinWeight: plain(whole.getAttribute('skinWeight')),
+      joints: to.joints,
+    },
+    { position, index },
+    openEdges(position, index),
+  );
+  return { geometry, hides };
+}
+
+/* ------------------------------------------------------------------ */
+/* The cloth's material: the wearer's own, with the garment's colours   */
+/* ------------------------------------------------------------------ */
+
+const CLOTH = new WeakMap<Material, Map<string, MeshStandardMaterial>>();
+
+/**
+ * The wearer's material with the garment's colour map. The same hooks and
+ * the same program key, so it compiles to the program his body already
+ * uses, and what tunes his material later (the room's light) is read here
+ * too each time he is dressed.
+ */
+function clothMaterial(body: SkinnedMesh, itemId: string, map: Texture | null): Material {
+  const worn: Material | Material[] = body.material;
+  const base = Array.isArray(worn) ? worn[0] : worn;
+  if (!(base instanceof MeshStandardMaterial)) return base ?? new MeshStandardMaterial();
+  let made = CLOTH.get(base);
+  if (made === undefined) {
+    made = new Map();
+    CLOTH.set(base, made);
+  }
+  let material = made.get(itemId);
+  if (material === undefined) {
+    material = base.clone();
+    material.name = `garment-${itemId}`;
+    material.map = map;
+    made.set(itemId, material);
+  }
+  material.onBeforeCompile = (shader, renderer) => {
+    base.onBeforeCompile(shader, renderer);
+  };
+  material.customProgramCacheKey = () => base.customProgramCacheKey();
+  material.envMap = base.envMap;
+  material.envMapIntensity = base.envMapIntensity;
+  return material;
+}
+
+/** How many lifted garments are on a raccoon now: the dev sheet waits for it before a picture. */
+let onNow = 0;
+export function liftedOnNow(): number {
+  return onNow;
+}
+
+/**
+ * Where the garment's file is, or undefined when the item is not a lifted
+ * garment. Read from the lifted registry, and from the shop's own once a row
+ * has been released into it, and only for a file in the garments folder: any
+ * other worn model is a rigid thing on a bone and is not drawn this way.
+ */
+export function liftedModel(itemId: string): string | undefined {
+  const model = LIFTED_MODELS[itemId]?.model ?? WORN_MODELS[itemId]?.model;
+  return model?.startsWith('/assets/garments/') === true ? model : undefined;
+}
+
+export interface LiftedGarmentProps {
+  readonly itemId: string;
+  /** The garment's file under the public assets. */
+  readonly model: string;
+  /** The character's own group; his skinned body is found inside it. */
+  readonly root: Object3D;
+}
+
+interface Placed {
+  readonly mesh: SkinnedMesh;
+  readonly body: SkinnedMesh;
+}
+
+export function LiftedGarment({ itemId, model, root }: LiftedGarmentProps): null {
+  const gltf = useGLTF(model);
+  const placed = useRef<Placed | null>(null);
+  const since = useRef(1);
+  const invalidate = useThree((state) => state.invalidate);
+
+  /* A stage that draws on demand has stopped by the time the cloth's file lands: ask for a frame. */
+  useEffect(() => {
+    invalidate();
+  }, [invalidate, gltf]);
+
+  useFrame((_, delta) => {
+    /* Dressed, the tree is walked twice a second: only a swapped model moves the body. */
+    since.current += delta;
+    if (placed.current !== null && placed.current.body.parent !== null && since.current < 0.5)
+      return;
+    since.current = 0;
+    const body = bodyOf(root);
+    if (placed.current !== null && placed.current.body === body) return;
+    if (placed.current !== null) {
+      placed.current.mesh.removeFromParent();
+      unhide(placed.current.body, itemId);
+      placed.current = null;
+      onNow -= 1;
+    }
+    if (body === null || body.parent === null) return;
+    const cloth = largestSkinned(gltf.scene, true);
+    if (cloth === null) return;
+    const made = fitFor(body, cloth, itemId);
+    if (made === null) return;
+    const clothMap: unknown = (cloth.material as Partial<MeshStandardMaterial>).map ?? null;
+    const mesh = new SkinnedMesh(
+      made.geometry,
+      clothMaterial(body, itemId, clothMap as Texture | null),
+    );
+    mesh.name = `garment-${itemId}`;
+    mesh.castShadow = body.castShadow;
+    mesh.receiveShadow = body.receiveShadow;
+    mesh.frustumCulled = false;
+    mesh.position.copy(body.position);
+    mesh.quaternion.copy(body.quaternion);
+    mesh.scale.copy(body.scale);
+    body.parent.add(mesh);
+    mesh.bind(body.skeleton, body.bindMatrix);
+    hide(body, itemId, made.hides);
+    placed.current = { mesh, body };
+    onNow += 1;
+    invalidate();
+  });
+
+  useEffect(
+    () => () => {
+      const now = placed.current;
+      if (now === null) return;
+      now.mesh.removeFromParent();
+      unhide(now.body, itemId);
+      placed.current = null;
+      onNow -= 1;
+    },
+    [itemId],
+  );
+  return null;
+}

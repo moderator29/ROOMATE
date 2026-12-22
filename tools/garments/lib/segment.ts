@@ -38,7 +38,11 @@ export interface LiftSpec {
 function distance(a: Rgb, b: Rgb): number {
   const la = (a[0] + a[1] + a[2]) / 3;
   const lb = (b[0] + b[1] + b[2]) / 3;
-  const chroma = Math.hypot(a[0] - la - (b[0] - lb), a[1] - la - (b[1] - lb), a[2] - la - (b[2] - lb));
+  const chroma = Math.hypot(
+    a[0] - la - (b[0] - lb),
+    a[1] - la - (b[1] - lb),
+    a[2] - la - (b[2] - lb),
+  );
   return chroma * 2 + Math.abs(la - lb) * 0.6;
 }
 
@@ -98,7 +102,8 @@ export function leadJoint(body: Body): Uint16Array {
     for (let k = 0; k < 3; k += 1) {
       const v = body.index[t * 3 + k] ?? 0;
       for (let j = 0; j < 4; j += 1)
-        sum[body.joint[v * 4 + j] ?? 0] = (sum[body.joint[v * 4 + j] ?? 0] ?? 0) + (body.weight[v * 4 + j] ?? 0);
+        sum[body.joint[v * 4 + j] ?? 0] =
+          (sum[body.joint[v * 4 + j] ?? 0] ?? 0) + (body.weight[v * 4 + j] ?? 0);
     }
     let best = 0;
     for (let j = 1; j < sum.length; j += 1) if ((sum[j] ?? 0) > (sum[best] ?? 0)) best = j;
@@ -126,7 +131,9 @@ export function segment(body: Body, spec: LiftSpec): Uint8Array {
       const colour = texel(
         body.picture,
         wa * (body.uv[a * 2] ?? 0) + wb * (body.uv[b * 2] ?? 0) + wc * (body.uv[c * 2] ?? 0),
-        wa * (body.uv[a * 2 + 1] ?? 0) + wb * (body.uv[b * 2 + 1] ?? 0) + wc * (body.uv[c * 2 + 1] ?? 0),
+        wa * (body.uv[a * 2 + 1] ?? 0) +
+          wb * (body.uv[b * 2 + 1] ?? 0) +
+          wc * (body.uv[c * 2 + 1] ?? 0),
       );
       const near = Math.min(...part.cloth.map((cloth) => distance(colour, cloth)));
       const far = Math.min(...part.notCloth.map((other) => distance(colour, other)));
@@ -148,7 +155,11 @@ export function segment(body: Body, spec: LiftSpec): Uint8Array {
         if (kept[n] === kept[t]) same += 1;
         else other += 1;
       }
-      if (other >= 2 && same <= 1 && (kept[t] === 0 ? covered.has(body.joints[lead[t] ?? 0] ?? '') : true))
+      if (
+        other >= 2 &&
+        same <= 1 &&
+        (kept[t] === 0 ? covered.has(body.joints[lead[t] ?? 0] ?? '') : true)
+      )
         next[t] = kept[t] === 1 ? 0 : 1;
     }
     kept.set(next);

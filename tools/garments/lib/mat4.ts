@@ -16,10 +16,18 @@ export function multiply(a: ArrayLike<number>, b: ArrayLike<number>): Float64Arr
 
 /** Inverse of an affine matrix (the last row is 0 0 0 1, as every bind matrix is). */
 export function invertAffine(m: ArrayLike<number>): Float64Array {
-  const a = m[0] ?? 0, b = m[4] ?? 0, c = m[8] ?? 0;
-  const d = m[1] ?? 0, e = m[5] ?? 0, f = m[9] ?? 0;
-  const g = m[2] ?? 0, h = m[6] ?? 0, i = m[10] ?? 0;
-  const tx = m[12] ?? 0, ty = m[13] ?? 0, tz = m[14] ?? 0;
+  const a = m[0] ?? 0,
+    b = m[4] ?? 0,
+    c = m[8] ?? 0;
+  const d = m[1] ?? 0,
+    e = m[5] ?? 0,
+    f = m[9] ?? 0;
+  const g = m[2] ?? 0,
+    h = m[6] ?? 0,
+    i = m[10] ?? 0;
+  const tx = m[12] ?? 0,
+    ty = m[13] ?? 0,
+    tz = m[14] ?? 0;
   const det = a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g);
   const s = 1 / det;
   const out = new Float64Array(16);

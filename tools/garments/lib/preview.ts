@@ -20,25 +20,32 @@ export interface PreviewMesh {
 const TINT: readonly [number, number, number] = [255, 0, 200];
 
 /**
- * Draw the meshes from each of the given headings (degrees about Y): side by
- * side, or `layered` into one figure, as a body and what it wears.
+ * Draw each figure from each of the given headings (degrees about Y), one
+ * figure a row. A figure is one mesh, or several drawn together: a body and
+ * what it wears.
  */
 export async function preview(
-  meshes: readonly PreviewMesh[],
+  figures: readonly (PreviewMesh | readonly PreviewMesh[])[],
   headings: readonly number[],
   out: string,
   cell = 300,
-  layered = false,
 ): Promise<void> {
   const cellH = cell;
-  const width = cell * headings.length * (layered ? 1 : meshes.length);
-  const rgb = new Uint8Array(width * cellH * 3).fill(120);
-  const depth = new Float32Array(width * cellH).fill(-Infinity);
+  const width = cell * headings.length;
+  const height = cellH * figures.length;
+  const rgb = new Uint8Array(width * height * 3).fill(120);
+  const depth = new Float32Array(width * height).fill(-Infinity);
   /* The cast's bind pose is a T two units tall about the origin; frame that. */
   const scale = cell / 2.1;
-  meshes.forEach((mesh, m) => {
+  const drawn = figures.flatMap((figure, row) =>
+    (Array.isArray(figure) ? (figure as readonly PreviewMesh[]) : [figure as PreviewMesh]).map(
+      (mesh) => ({ mesh, row }),
+    ),
+  );
+  drawn.forEach(({ mesh, row }) => {
     headings.forEach((heading, h) => {
-      const ox = ((layered ? 0 : m) * headings.length + h + 0.5) * cell;
+      const ox = (h + 0.5) * cell;
+      const oy = (row + 0.5) * cellH;
       const cos = Math.cos((heading * Math.PI) / 180);
       const sin = Math.sin((heading * Math.PI) / 180);
       const px = new Float32Array(mesh.position.length);
@@ -47,7 +54,7 @@ export async function preview(
         const y = mesh.position[i + 1] ?? 0;
         const z = mesh.position[i + 2] ?? 0;
         px[i] = ox + (x * cos + z * sin) * scale;
-        px[i + 1] = cellH / 2 - y * scale;
+        px[i + 1] = oy - y * scale;
         px[i + 2] = (-x * sin + z * cos) * scale;
       }
       for (let t = 0; t < mesh.index.length; t += 3) {
@@ -74,7 +81,7 @@ export async function preview(
         const x0 = Math.max(0, Math.floor(Math.min(ax, bx, cx)));
         const x1 = Math.min(width - 1, Math.ceil(Math.max(ax, bx, cx)));
         const y0 = Math.max(0, Math.floor(Math.min(ay, by, cy)));
-        const y1 = Math.min(cellH - 1, Math.ceil(Math.max(ay, by, cy)));
+        const y1 = Math.min(height - 1, Math.ceil(Math.max(ay, by, cy)));
         for (let y = y0; y <= y1; y += 1) {
           for (let x = x0; x <= x1; x += 1) {
             const w0 = ((bx - x) * (cy - y) - (cx - x) * (by - y)) / area;
@@ -88,7 +95,9 @@ export async function preview(
             const colour = keep
               ? texel(
                   mesh.picture,
-                  w0 * (mesh.uv[a * 2] ?? 0) + w1 * (mesh.uv[b * 2] ?? 0) + w2 * (mesh.uv[c * 2] ?? 0),
+                  w0 * (mesh.uv[a * 2] ?? 0) +
+                    w1 * (mesh.uv[b * 2] ?? 0) +
+                    w2 * (mesh.uv[c * 2] ?? 0),
                   w0 * (mesh.uv[a * 2 + 1] ?? 0) +
                     w1 * (mesh.uv[b * 2 + 1] ?? 0) +
                     w2 * (mesh.uv[c * 2 + 1] ?? 0),
@@ -102,7 +111,7 @@ export async function preview(
       }
     });
   });
-  await sharp(rgb, { raw: { width, height: cellH, channels: 3 } })
+  await sharp(rgb, { raw: { width, height, channels: 3 } })
     .jpeg({ quality: 85 })
     .toFile(out);
 }

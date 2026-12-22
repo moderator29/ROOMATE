@@ -20,7 +20,6 @@ import { useAnimations, useGLTF } from '@react-three/drei';
 import { BufferAttribute, BufferGeometry, MathUtils, Mesh, type Group } from 'three';
 import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import {
-  DEFAULT_BUILD,
   EXPRESSIONS,
   FACE_RIGS,
   STAGE_GREETING,

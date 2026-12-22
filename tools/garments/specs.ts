@@ -19,7 +19,14 @@ const ARMS = [
   'RightForeArm',
 ] as const;
 const LEGS = ['LeftUpLeg', 'LeftLeg', 'RightUpLeg', 'RightLeg'] as const;
-const FEET = ['LeftFoot', 'LeftToeBase', 'LeftToe_End', 'RightFoot', 'RightToeBase', 'RightToe_End'] as const;
+const FEET = [
+  'LeftFoot',
+  'LeftToeBase',
+  'LeftToe_End',
+  'RightFoot',
+  'RightToeBase',
+  'RightToe_End',
+] as const;
 
 const NAVY: readonly Rgb[] = [
   [24, 42, 92],
@@ -51,10 +58,47 @@ export const LIFT_SPECS: Readonly<Record<string, LiftSpec>> = {
         notCloth: [...GREY_FUR, DARK_PAW],
       },
       /* The hips carry the tail; the arms end in a cuff and a paw. */
-      { covers: ['Hips', ...ARMS], cloth: [...NAVY, [235, 235, 238]], notCloth: [...GREY_FUR, DARK_PAW] },
+      {
+        covers: ['Hips', ...ARMS],
+        cloth: [...NAVY, [235, 235, 238]],
+        notCloth: [...GREY_FUR, DARK_PAW],
+      },
       /* The trousers stop at the shoe. */
-      { covers: [...LEGS, ...FEET], cloth: NAVY, notCloth: [...GREY_FUR, DARK_PAW, [120, 62, 30], [70, 36, 20]] },
+      {
+        covers: [...LEGS, ...FEET],
+        cloth: NAVY,
+        notCloth: [...GREY_FUR, DARK_PAW, [120, 62, 30], [70, 36, 20]],
+      },
     ],
     keepShare: 0.01,
+  },
+
+  /*
+   * The Musician's denim jacket, open over whatever is under it. A first cut: the hem
+   * is ragged where the thighs move it, and it is not in `LIFTED_MODELS` yet.
+   */
+  'denim-jacket': {
+    source: 'musician',
+    parts: [
+      {
+        covers: ['Hips', 'Spine', 'Spine1', 'Spine2', 'Neck', ...ARMS],
+        cloth: [
+          [80, 92, 125],
+          [80, 118, 130],
+          [45, 62, 88],
+          [150, 160, 195],
+          [118, 150, 165],
+        ],
+        notCloth: [
+          [85, 45, 35],
+          [45, 25, 18],
+          [30, 30, 30],
+          [210, 210, 210],
+          [120, 120, 120],
+          [80, 80, 80],
+        ],
+      },
+    ],
+    keepShare: 0.02,
   },
 };

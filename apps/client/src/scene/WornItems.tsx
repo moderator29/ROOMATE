@@ -27,7 +27,7 @@
  * inheriting the skeleton's scale.
  */
 
-import { useMemo, useRef } from 'react';
+import { Suspense, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import {
   BoxGeometry,
@@ -72,6 +72,7 @@ import { fuseGeometry } from './mergeParts.ts';
 import { matte } from './wornMaterials.ts';
 import { fabric } from './fabric.ts';
 import { KitPiece } from './WornKit.tsx';
+import { LiftedGarment, liftedModel } from './LiftedGarment.tsx';
 import { SkinnedGarment } from './SkinnedGarment.tsx';
 
 /**
@@ -421,6 +422,15 @@ function WornPiece({ itemId, slot, root }: PieceProps): React.JSX.Element {
  * a tabard or a belt on the measured body, and a boot on each foot.
  */
 function Worn({ itemId, slot, root }: PieceProps): React.JSX.Element {
+  /* A garment lifted off the cast (`WORN_MODELS`) is real cloth and comes before any cut in code. */
+  const lifted = liftedModel(itemId);
+  if (lifted !== undefined) {
+    return (
+      <Suspense fallback={null}>
+        <LiftedGarment itemId={itemId} model={lifted} root={root} />
+      </Suspense>
+    );
+  }
   if (isSkinnedGarment(itemId)) return <SkinnedGarment itemId={itemId} root={root} />;
   const kit = workKitFor(itemId);
   if (kit === undefined || kit.rides === 'head') {
@@ -462,6 +472,7 @@ export function drawnWear(
     (entry) =>
       (!UNDRAWN.has(entry.slot) ||
         workKitFor(entry.itemId) !== undefined ||
+        liftedModel(entry.itemId) !== undefined ||
         isSkinnedGarment(entry.itemId)) &&
       showsOn(characterId, entry.slot),
   );

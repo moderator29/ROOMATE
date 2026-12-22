@@ -1,6 +1,8 @@
 import {
   Component,
   Suspense,
+  createContext,
+  useContext,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -8,11 +10,12 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react';
-import { useFrame } from '@react-three/fiber';
-import type { Group, Material, Mesh } from 'three';
+import { useFrame, useThree } from '@react-three/fiber';
+import type { Group } from 'three';
 import { MODEL_ARRIVAL } from '@roomate/content';
 import { perfStats } from '../perf/stats.ts';
 import { compileQuietly } from '../render/compileQuietly.ts';
+import { drawWith, seeThrough, wear, type Swap } from './arriveSwap.ts';
 
 export interface ModelBoundaryProps {
   /** What is loading, for the one dev warning if it fails. */
@@ -128,35 +131,8 @@ function Waiting({ mark }: { readonly mark: RefObject<boolean> }): null {
   return null;
 }
 
-interface Swap {
-  readonly mesh: Mesh;
-  readonly original: Material | Material[];
-  readonly clones: readonly Material[];
-  readonly opacity: readonly number[];
-}
-
 function reducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
-
-/** See-through copies of everything under `root`, worn until `restore`. */
-function wearClones(root: Group): Swap[] {
-  const swaps: Swap[] = [];
-  root.traverse((object) => {
-    const mesh = object as Mesh;
-    if (!mesh.isMesh) return;
-    const original = mesh.material;
-    const list = Array.isArray(original) ? original : [original];
-    const clones = list.map((material) => {
-      const copy = material.clone();
-      copy.transparent = true;
-      copy.opacity = 0;
-      return copy;
-    });
-    swaps.push({ mesh, original, clones, opacity: list.map((m) => m.opacity) });
-    mesh.material = Array.isArray(original) ? clones : (clones[0] ?? original);
-  });
-  return swaps;
 }
 
 /** Where a late model is: just here, having its shaders built, or fading up. */
@@ -166,12 +142,18 @@ type Arrival =
   | { readonly at: 'fading'; start: number; readonly swaps: readonly Swap[] };
 
 /**
+ * True under a film: its models are there on the frame they load. A film is
+ * drawn a frame at a time, so waiting for shaders would leave its actors out
+ * of the first frames of every set (frame 720 of Film 3, 22 December).
+ */
+export const ShownAtOnce = createContext(false);
+
+/**
  * Fades a late model in.
  *
  * Materials are shared between every copy of a model, so the fade works on
- * clones: each mesh gets see-through copies for a quarter of a second, and
- * its own materials back the moment the fade ends. A mesh whose material was
- * changed meanwhile keeps the new one.
+ * clones, worn only inside the draw (`arriveSwap.ts`). A mesh whose material
+ * was changed meanwhile keeps the new one.
  *
  * It stays hidden until its shaders are built. A see-through copy is a
  * different shader from the solid one, so an arrival used to stop two frames
@@ -184,22 +166,30 @@ function ArriveFade({
   readonly waited: RefObject<boolean>;
   readonly children: ReactNode;
 }): React.JSX.Element {
+  const filmed = useContext(ShownAtOnce);
+  const get = useThree((state) => state.get);
   const group = useRef<Group>(null);
   const arrival = useRef<Arrival | null>(null);
-  const worn = useRef<readonly Swap[]>([]);
+  const stopFading = useRef<(() => void) | null>(null);
 
   useLayoutEffect(() => {
     const root = group.current;
-    if (!waited.current || root === null) return;
+    if (filmed || !waited.current || root === null) return;
+    /*
+     * Nor on a page whose clock is stepped by hand: no shader is ready between
+     * its frames. Asked once, as he lands: a tab put away stops its clock too,
+     * and coming back must not fade the room in again.
+     */
+    if (get().frameloop === 'never') return;
     root.visible = false;
     arrival.current = { at: 'landed' };
     return () => {
-      restore(worn.current);
-      worn.current = [];
+      stopFading.current?.();
+      stopFading.current = null;
       arrival.current = null;
       root.visible = true;
     };
-  }, [waited]);
+  }, [waited, filmed, get]);
 
   useFrame(({ gl, camera, scene, clock }) => {
     const now = arrival.current;
@@ -212,8 +202,11 @@ function ArriveFade({
       const build = (): Promise<void> =>
         compileQuietly(gl, root, camera, scene, perfStats.postPasses > 0);
       const solid = build();
-      const swaps = reducedMotion() ? [] : wearClones(root);
-      worn.current = swaps;
+      const swaps = reducedMotion() ? [] : seeThrough(root);
+      const takeOff = wear(swaps);
+      const clear = swaps.length === 0 ? null : build();
+      takeOff();
+      if (swaps.length > 0) stopFading.current = drawWith(scene, swaps);
       const show = (): void => {
         /* Gone, or landed again, while the shaders were building. */
         if (arrival.current !== compiling) return;
@@ -221,7 +214,7 @@ function ArriveFade({
         arrival.current = swaps.length === 0 ? null : { at: 'fading', start: -1, swaps };
       };
       /* A build that fails is shown anyway: the draw reports it as it always has. */
-      Promise.all([solid, swaps.length === 0 ? null : build()]).then(show, show);
+      Promise.all([solid, clear]).then(show, show);
       return;
     }
 
@@ -235,22 +228,11 @@ function ArriveFade({
       });
     }
     if (t >= 1) {
-      restore(now.swaps);
-      worn.current = [];
+      stopFading.current?.();
+      stopFading.current = null;
       arrival.current = null;
     }
   });
 
   return <group ref={group}>{children}</group>;
-}
-
-function restore(swaps: readonly Swap[]): void {
-  for (const swap of swaps) {
-    const current = swap.mesh.material;
-    const stillOurs = Array.isArray(current)
-      ? current === (swap.clones as Material[]) || current.every((m, i) => m === swap.clones[i])
-      : swap.clones.includes(current);
-    if (stillOurs) swap.mesh.material = swap.original;
-    for (const clone of swap.clones) clone.dispose();
-  }
 }

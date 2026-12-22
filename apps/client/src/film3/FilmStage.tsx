@@ -15,6 +15,7 @@ import {
 } from 'three';
 import { ShotCamera, type Shot } from './ShotCamera.tsx';
 import { pendingStarted } from './loading.ts';
+import { ShownAtOnce } from '../scene/ModelBoundary.tsx';
 
 /** Mounted while anything under the set is still suspended. */
 export function Pending(): null {
@@ -67,7 +68,9 @@ export function FilmStage({
         {...(anchor === undefined ? {} : { anchor })}
         {...(seconds === undefined ? {} : { seconds })}
       />
-      <Suspense fallback={<Pending />}>{children}</Suspense>
+      <ShownAtOnce value>
+        <Suspense fallback={<Pending />}>{children}</Suspense>
+      </ShownAtOnce>
     </Canvas>
   );
 }

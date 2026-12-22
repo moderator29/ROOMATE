@@ -120,12 +120,12 @@ const DOOR_MS = 4_000;
  * Keeps a place that is being got ready (`perf/WorldWarmUp.tsx`) waiting for
  * the full models of the people beside the lens, as one more file still on
  * its way: they are then there when the door opens, and nobody is seen to
- * arrive. Calling what it returns says they are in.
+ * arrive. It holds from the moment the crowd mounts, before a file of it has
+ * been asked for. Calling what it returns says they are in.
  */
-function useDoorHeld(on: boolean): { current: (() => void) | null } {
+function useDoorHeld(): { current: (() => void) | null } {
   const settled = useRef<(() => void) | null>(null);
   useLayoutEffect(() => {
-    if (!on) return undefined;
     const item = 'crowd: beside the lens';
     DefaultLoadingManager.itemStart(item);
     const done = (): void => {
@@ -137,14 +137,14 @@ function useDoorHeld(on: boolean): { current: (() => void) | null } {
     const timer = window.setTimeout(done, DOOR_MS);
     settled.current = done;
     return done;
-  }, [on]);
+  }, []);
   return settled;
 }
 
 export function Crowd(props: CrowdProps): React.JSX.Element | null {
   // The player's own model is fetched first; see `perf/playerFirst.ts`.
   const go = usePlayerFirst();
-  const settled = useDoorHeld(go);
+  const settled = useDoorHeld();
   if (!go) return null;
   return (
     <ModelBoundary name="crowd">

@@ -7,7 +7,7 @@
  * after another and every texture sent to the card, with the phone deaf to
  * the thumb throughout. Here the scene is not drawn at all until:
  *
- *  1. the player's model is in and the files the scene asked for have
+ *  1. the place itself is mounted (`PlaceComing.tsx`), the player's model is in and the files the scene asked for have
  *     arrived (or the player has waited `STRAGGLERS_MS` for the rest, which
  *     then arrive as late models always have);
  *  2. the shaders are built, side by side where the browser can
@@ -38,7 +38,14 @@ import { useGraphicsTier } from '../render/graphicsTier.ts';
 import { holdPlayable, playerLoading } from './playerFirst.ts';
 import { sendSome, texturesUnder } from './sendTextures.ts';
 import { firstUse, whenDrawn, type FirstUse } from './firstUse.ts';
-import { beginWorld, holdDrawing, setWarming, worldProgress, worldReady } from './worldLoad.ts';
+import {
+  beginWorld,
+  holdDrawing,
+  placeOnItsWay,
+  setWarming,
+  worldProgress,
+  worldReady,
+} from './worldLoad.ts';
 
 /** How long nothing may be loading before the files count as here, in milliseconds. */
 const QUIET_MS = 150;
@@ -174,7 +181,8 @@ export function WorldWarmUp(): null {
   function waitForFiles(now: number): void {
     const before = filesBefore.current;
     worldProgress('files', files.loaded - before.loaded, files.total - before.total);
-    if (playerLoading()) return;
+    /* The place before its files: the time allowed for stragglers starts when both are in. */
+    if (playerLoading() || placeOnItsWay()) return;
     playerAt.current ??= now;
     const quiet = !files.loading && now - Math.max(files.quietSince, playerAt.current) > QUIET_MS;
     if (!quiet && now - playerAt.current < STRAGGLERS_MS) return;

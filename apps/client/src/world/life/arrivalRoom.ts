@@ -55,6 +55,8 @@ export function createArrivalRoom(): ArrivalRoom {
       if (kept.size === 0) return;
       let to = 0;
       for (const person of people) {
+        /* Behind their own counter, a keeper is in nobody's way. */
+        if (person.id.startsWith('keeper-')) kept.delete(person.id);
         if (kept.has(person.id) && far(person) > ARRIVAL_ROOM.returnM) kept.delete(person.id);
         if (!kept.has(person.id)) people[to++] = person;
       }

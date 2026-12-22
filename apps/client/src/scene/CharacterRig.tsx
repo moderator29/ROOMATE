@@ -63,8 +63,9 @@ import {
   applyNormalisation,
   measureNormalisation,
 } from './normaliseCharacter.ts';
-import { createRoomEnvironment } from './lighting/roomEnvironment.ts';
-import { CharacterEnvIntensity, CharacterSunburn } from './lighting/characterEnv.ts';
+import { createRoomEnvironment, ROOM_ENV_INTENSITY } from './lighting/roomEnvironment.ts';
+import { CharacterSunburn } from './lighting/characterEnv.ts';
+import { createPlaceLight, type PlaceLight } from './lighting/placeLight.ts';
 import { debugEnabled, perfStats } from '../perf/stats.ts';
 import { useCharacterLods } from '../perf/characterLod.ts';
 import { tuneCharacterMaterials } from './studio/characterMaterial.ts';
@@ -196,9 +197,9 @@ function GlbRig({
   const framesSeen = useRef(0);
   const renderer = useThree((state) => state.gl);
   const camera = useThree((state) => state.camera);
+  const place = useThree((state) => state.scene);
   const gltf = useGLTF(url);
-  /* Full strength indoors, less out of doors: see `lighting/characterEnv.ts`. */
-  const envIntensity = useContext(CharacterEnvIntensity);
+  const light = useRef<PlaceLight | null>(null);
   const sunburn = useContext(CharacterSunburn);
   // The player's model is in: the crowd may start loading (`perf/playerFirst.ts`).
   useEffect(() => {
@@ -365,9 +366,10 @@ function GlbRig({
    * carefully he is seated on it.
    */
   useEffect(() => {
+    const room = createRoomEnvironment(renderer);
     tuneCharacterMaterials(scene, renderer, characterId, {
-      environment: createRoomEnvironment(renderer),
-      intensity: envIntensity,
+      environment: room,
+      intensity: ROOM_ENV_INTENSITY,
     });
     scene.traverse((child) => {
       if (!(child instanceof Mesh)) return;
@@ -387,6 +389,7 @@ function GlbRig({
       for (const material of own) material.color.multiply(burn);
     }
     fading.current = own;
+    light.current = createPlaceLight(room);
     /* His face, in his own material: see `face/faceShader.ts`. */
     const rig = FACE_RIGS[characterId];
     face.current = rig === undefined ? null : installFace(scene, rig, characterId);
@@ -399,14 +402,14 @@ function GlbRig({
       fur.current = null;
       for (const material of own) material.dispose();
     };
-  }, [scene, renderer, characterId, envIntensity, sunburn]);
+  }, [scene, renderer, characterId, sunburn]);
 
   /*
    * His far levels (`perf/characterLod.ts`), on his own bones and in copies
    * of the materials made his own just above, fetched the first time he
    * stands far enough from the camera to want one.
    */
-  useCharacterLods(scene, url, `${characterId}:${envIntensity}:${sunburn}`);
+  useCharacterLods(scene, url, `${characterId}:${sunburn}`);
 
   /**
    * One frame of whatever small motion the simulation has this raccoon
@@ -469,6 +472,7 @@ function GlbRig({
     /* A film cuts: easing across a cut would draw a few frames of ghost. */
     solid.current = playCamera ? solid.current + (wantedSolid - solid.current) * ease : wantedSolid;
     applyFade(fading.current, solid.current);
+    light.current?.wear(scene, place);
     group.visible = solid.current > 0.02;
     if (debugEnabled()) {
       perfStats.nearestRaccoonM = Math.min(perfStats.nearestRaccoonM, fromCamera);

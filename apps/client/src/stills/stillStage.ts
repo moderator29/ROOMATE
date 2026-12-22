@@ -83,8 +83,6 @@ export interface StillSpec {
   readonly without?: readonly string[];
   /** The photographer's light: how bright the sky is shown, how thick the air, how strong the bounce on the cast. */
   readonly light?: { readonly sky?: number; readonly haze?: number; readonly fill?: number };
-  /** Under a sky rather than a room's lamps: softer reflections on the fur. */
-  readonly outdoor?: boolean;
 }
 
 /** What is standing in the scene, for aiming a shot. */

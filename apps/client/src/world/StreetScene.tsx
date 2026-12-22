@@ -128,11 +128,7 @@ import { venueCounterInstances } from './venue/VenueCounters.tsx';
 import { mendFrontInstances } from './hospital/mendFront.ts';
 import { overnightFrontInstances } from './leisure/overnightFront.ts';
 import { Footsteps } from '../audio/Footsteps.tsx';
-import {
-  CharacterEnvIntensity,
-  CharacterSunburn,
-  OUTDOOR_ENV_INTENSITY,
-} from '../scene/lighting/characterEnv.ts';
+import { CharacterSunburn } from '../scene/lighting/characterEnv.ts';
 import { useTrip } from '../state/trip.ts';
 import { SquareTone } from '../audio/SquareTone.tsx';
 import { EngineTone } from '../audio/EngineTone.tsx';
@@ -697,22 +693,20 @@ export function StreetScene({
         {/* The ear, at the raccoon's head, facing the way the camera faces. */}
         <SoundListener motion={motionRef} />
         {filming || filmShot !== null ? null : (
-          /* His fur under a sky, not the flat's room light; home from the coast, sunburnt (`characterEnv.ts`). */
-          <CharacterEnvIntensity value={OUTDOOR_ENV_INTENSITY}>
-            <CharacterSunburn value={sunburnt ? SUNBURN_TINT.amount : 0}>
-              <GroundProvider value={marketRowGround()}>
-                <LocalPlayer
-                  characterId={characterId}
-                  start={start}
-                  arrivals={arrivals}
-                  obstacles={MARKET_ROW_OBSTACLES}
-                  input={walking}
-                  onMove={onMove}
-                  rideRef={ride}
-                />
-              </GroundProvider>
-            </CharacterSunburn>
-          </CharacterEnvIntensity>
+          /* Home from the coast, sunburnt (`characterEnv.ts`). */
+          <CharacterSunburn value={sunburnt ? SUNBURN_TINT.amount : 0}>
+            <GroundProvider value={marketRowGround()}>
+              <LocalPlayer
+                characterId={characterId}
+                start={start}
+                arrivals={arrivals}
+                obstacles={MARKET_ROW_OBSTACLES}
+                input={walking}
+                onMove={onMove}
+                rideRef={ride}
+              />
+            </GroundProvider>
+          </CharacterSunburn>
         )}
         {/*
         The drive. Mounted only while the player is in something, so a

@@ -9,3 +9,5 @@ Typed by the founder to the lead of session D, word for word, in order.
 3. "Bro all this it's too stuck make it flexible to move like you know in e football look options that it won't show but default would show and make it moves clean sharp not and think of many many many things to include to make it lovely and high end clean and coordinator agent should cross check before then pushed to main"
 
 With message 3 came two pictures, saved beside this file: the stick in the flat, circled in red with the "Find your feet" card, and a settings list with the choices Fixed, Move (chosen) and Off.
+
+4. "Also in the films make it show different kind of homes and roommates going to other friend house different looks capture more new areas built the map flow to see the map flow etc working in the game and all new areas flows etc build the film also around there too so they understand this is a very big deep and industry game you feel me let the film sell it out well!"

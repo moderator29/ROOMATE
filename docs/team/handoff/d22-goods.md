@@ -2,6 +2,41 @@
 
 311 goods are built in code; 308 are fit to sell. Every one has been looked at in the game's own renderer at 390x844, near and in its light model. Pictures: `docs/screens/d22-goods/`.
 
+## The final round, for whoever takes this lane over
+
+You need nothing but this branch. Do it in this order.
+
+1. **Merge the base** that carries load's door fix (7969b0d4f in the coordinator's tree; `git log -S"fillingComing" -- apps/client/src/perf/worldLoad.ts` must find it). Expect conflicts in `docs/DECISIONS.md` and `docs/IDEAS.md` only: keep both sides. For anything under `apps/client/src/perf`, the base wins: this lane changes nothing there.
+2. **Make the switch:** `git apply docs/team/handoff/d22-goods-switch.patch`. Today the goods are announced with `PlaceComing`, so they count as the place itself, and after load's fix a lost download would keep a player outside. The patch adds `scene/props/GoodsComing.tsx` (`fillingComing()`), uses it in `Prop.tsx`, and brings four tests: goods fill the place and are not the place; they landed; they were lost; he left first. All four pass against load's 3153732cf. Then delete the patch file.
+3. **Check that exact commit,** each its own call: `/home/user/lanes/heavy.sh pnpm exec tsc --build`, then `pnpm lint` (`NODE_OPTIONS=--max-old-space-size=6144`: it dies at 4 GB), `pnpm test`, `pnpm build:client`.
+4. **First load** (render lock): `pnpm perf:first-load`. It must pass 8 MB (6.52 on e314589f8) and `docs/perf/first-load.json` must not name a `ShopGoods` chunk of the goods' own. Then `git checkout docs/perf`.
+5. **Shaders:** `pnpm perf:shaders --build --dist <folder>` through heavy.sh, then `pnpm perf:shaders --dist <folder>` under the render lock. The base stood at 123 of 127. This lane adds no material.
+6. **The door, three ways.** `git apply docs/team/handoff/d22-goods-green-crate.patch`; in `packages/content/src/city/grocer.ts` stand him at the mat for the picture (the counter's `interactAt` to `{ x: 5.2, z: 8.3, facing: 20 }`); start a fresh server; then `tools/goods/door.ts` with `late`, `never` and `fail` (its header has the command; one hold each). Wanted: `late` opens within a few seconds on bare shelves and the goods ease in; `never` and `fail` open on bare shelves and he can walk; none says STILL SHUT. `door.ts` is a tidied copy of the script used here and has not itself been run. Put `grocer.ts` back.
+7. **Film the shelf life** in that same shop, with at most two bays so that they are near: the price card on `general` swings when he walks past within 1.1 m, the fly on `home` circles the fruit bowl every 6.5 s. Nobody has seen either move. Both must be still with reduced motion on.
+8. **Hand the hash to commerce and places**, with the two install patches (the Green Crate, the mall's windows).
+
+After that, in this order: the windows seen in the mall; session D's eight foods (below); toy and sport bays.
+
+## Where it stands
+
+| Commit    | What                                                                  | Ran and passed                                                                                                             | Not run on it                                                |
+| --------- | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| e314589f8 | Goods, ten bays, held data, late loading                              | typecheck, lint, 11,337 tests, build, first load 6.52 MB                                                                   | shaders                                                      |
+| d7bf3e89c | With base 2a251fca1 and the door's own wait                           | typecheck, lint, 11,477 tests, build, door late, never and fail in the game                                                | first load, shaders                                          |
+| 64b9313a4 | Bare shelves, windows, life, the six household models, base 3b3db7284 | typecheck, lint, 11,655 tests                                                                                              | build, first load, shaders, door                             |
+| 61c24cc13 | Lit bays and windows, real pictures                                   | 6,055 scene, content and guard tests                                                                                       | typecheck, lint, all tests                                   |
+| the tip   | A stand of its own for every shop, the modern basin's upstand         | whole-repo typecheck (before `tools/goods/door.ts` was added), eslint on the files changed, the window, wall and kit tests | whole-repo lint, all tests, build, first load, shaders, door |
+
+**Bay scores:** first glance 8, density 8.5, material 7.5, **life 5 (lowest: nobody has seen it move)**, motion not scored, tickets 8.5, identity and humour 8.5, uniform 8. **Windows:** no score until one is seen in the mall.
+
+**The household models:** mug 424 triangles, slippers 788, laundry basket 1,076, toilet 1,364, basin 1,244, sink 804. They are in the flat and the other homes, except the sink: homes draw the approved model file, so ours is only in item pictures. b172d2262 moves the toilet's sit point from 0.42 to 0.30; nothing in the running game reads it yet, and nobody is seated on the pan.
+
+**The modern basin's tap** now comes out of a stone upstand that is part of the piece, so it is never in the air. The drawer still hangs from the wall. `scene/props/wallHung.test.ts` fails any home that places the modern basin or toilet without a wall behind it. No home uses either today.
+
+**Session D's eight foods** (d71328192 on `origin/t23-games2`; take them only once they are on the base): carrot-bunch, white-onion, mushroom-box, potato-sack, sweet-potato, spring-onion, bell-pepper, sweet-banana. Move each row from `PRODUCE_PROPS` to `FOOD_PROPS` and its maker into `MAKERS`, add its picture, measure grip and solid, look at it at shelf distance, then put it on the grocer's shelves. Leave the makers in `food/produce.ts`: the pan's cut pieces build on them. Some near models are over 2,000 triangles (up to 2,284); bring them down with that lane's agreement.
+
+**Other lanes' files changed here:** `scene/ModelBoundary.tsx` (`fade="once open"`), `thumbs/shapes.ts`, `stills/food/stillFood.ts`, `content/props/food.ts` (a type), `content/points/kindPoints.ts` (the toilet), `scene/props/kinds/*` (the six models).
+
 ## What is where
 
 | What                                                        | File                                                                          |
@@ -82,30 +117,43 @@ The floor in that shop: `packages/content/src/palette.ts`, `FLOOR.boardRun` is 1
 
 ## Shop windows (for the places and districts lanes)
 
-Six to ten chosen things a front, on blocks before a dark board under a strip of light: `GOODS_WINDOWS` in `props/goodsWindows.ts`, built by `goods/window.ts`. One list for each side of the door.
+Six to ten chosen things a front, before a lit board: `GOODS_WINDOWS` in `props/goodsWindows.ts`, built by `goods/window.ts`. One list for each side of the door. What they stand on is the shop's own (`GOODS_WINDOW_STANDS`, built by `goods/stand.ts`): ten shapes, no two shops alike, and no shape twice on one floor of the mall. `window.test.ts` reads the mall's real order from `MALL_UNITS` and fails if that changes; on the old window code it finds 1 kind of stand where there must be 16.
 
-| Name                | Shop              | Triangles from the pavement | He is at the glass |
-| ------------------- | ----------------- | --------------------------- | ------------------ |
-| `fullbar`           | Fullbar           | 2,212                       | 6,750              |
-| `callbox`           | Callbox           | 1,408                       | 4,384              |
-| `late-bloom`        | Late Bloom        | 2,237                       | 7,038              |
-| `tumble-box`        | Tumble Box        | 2,153                       | 6,837              |
-| `well-kept`         | Well Kept         | 1,266                       | 4,382              |
-| `velvet-hour`       | Velvet Hour       | 1,360                       | 3,486              |
-| `dog-ear-books`     | Dog-Ear Books     | 1,674                       | 3,742              |
-| `still-open`        | Still Open        | 1,644                       | 3,514              |
-| `aisle-nine`        | Aisle Nine        | 2,268                       | 6,064              |
-| `nestwell`          | Nestwell          | 2,019                       | 6,396              |
-| `late-shelf`        | The Late Shelf    | 1,487                       | 4,358              |
-| `half-moon-books`   | Half Moon Books   | 1,596                       | 4,666              |
-| `thimble-and-twine` | Thimble and Twine | 1,064                       | 3,916              |
-| `second-thread`     | Second Thread     | 1,661                       | 5,122              |
-| `penny-loaf`        | Penny Loaf        | 1,596                       | 5,902              |
-| `copper-kettle`     | The Copper Kettle | 2,469                       | 7,079              |
+| Name                | Shop              | Stand   | Triangles across the walk | He is at the glass |
+| ------------------- | ----------------- | ------- | ------------------------- | ------------------ |
+| `fullbar`           | Fullbar           | tiers   | 2,236                     | 6,774              |
+| `callbox`           | Callbox           | drums   | 1,528                     | 4,504              |
+| `late-bloom`        | Late Bloom        | logs    | 2,645                     | 7,446              |
+| `tumble-box`        | Tumble Box        | bricks  | 2,177                     | 6,861              |
+| `well-kept`         | Well Kept         | slabs   | 1,434                     | 4,550              |
+| `velvet-hour`       | Velvet Hour       | cloth   | 1,690                     | 3,816              |
+| `dog-ear-books`     | Dog-Ear Books     | books   | 2,418                     | 4,486              |
+| `still-open`        | Still Open        | crates  | 1,932                     | 3,802              |
+| `aisle-nine`        | Aisle Nine        | shelves | 2,292                     | 6,088              |
+| `nestwell`          | Nestwell          | stools  | 2,455                     | 6,832              |
+| `late-shelf`        | The Late Shelf    | crates  | 1,775                     | 4,646              |
+| `half-moon-books`   | Half Moon Books   | tiers   | 1,620                     | 4,690              |
+| `thimble-and-twine` | Thimble and Twine | cloth   | 1,346                     | 4,198              |
+| `second-thread`     | Second Thread     | stools  | 1,893                     | 5,354              |
+| `penny-loaf`        | Penny Loaf        | slabs   | 1,716                     | 6,022              |
+| `copper-kettle`     | The Copper Kettle | shelves | 2,493                     | 7,103              |
 
 Nothing for Glint Case, Off The Rail and Mirror Test: these goods hold no jewellery and no dresses.
 
-**Drawn for you.** Hand every front of a floor to `GoodsWindows` at once: three calls for all of them (painted things, printed labels, light strips), and at the one front he stands at (3.2 m) the two to four low things nearest the glass are in full: at most 6,000 triangles and two calls more, held by `window.test.ts`. `at` is the middle of the doorway on the floor, `turn` 0 faces +z, `aside` is from there to the middle of each side's glass (Glasswharf: 2.35 for a 7.5 m front). Fetch it late, as `GoodsBays` above.
+**In the mall, ready to install:** `git apply docs/team/handoff/d22-goods-mall-windows.patch`. It adds one file, `scene/props/goods/MallWindows.tsx`, which works out every front's place from `unitContract`. It typechecks; nobody has seen it in the mall yet. Mount it once a floor, inside the group that moves the mall, where the mall is drawn:
+
+```tsx
+const MallWindows = lazy(async () => ({
+  default: (await loadChunk(() => import('../../scene/props/goods/MallWindows.tsx'))).MallWindows,
+}));
+<ModelBoundary name="the shop windows" fallback={<GoodsComing />} fade="once open">
+  <MallWindows level={level} />
+</ModelBoundary>;
+```
+
+Then take away what those fronts show behind the glass today (`world/mall/shopFit.ts`, places' file): the display stands from 0.13 to 0.59 m behind the shop line. Look at each front at 390x844, across the walk and at the glass, and run `pnpm perf:frame` on that floor. The windows get no 8 until one has been seen there.
+
+**Drawn for you.** Hand every front of a floor to `GoodsWindows` at once: three calls for all of them (painted things, printed labels, light strips), and at the one front he stands at (3.2 m) the two to four low things nearest the glass are in full: at most 6,000 triangles and two calls more, held by `window.test.ts`. `at` is the middle of the doorway on the floor, `turn` 0 faces +z, `aside` is from there to the middle of each side's glass (2.35 for a 7.5 m front). Fetch it late, as `GoodsBays` above.
 
 ```tsx
 const WINDOWS = [{ name: 'callbox', at: [x, floorY, z], turn, aside: 2.35 }] as const;
@@ -139,8 +187,10 @@ pnpm goods:measure && pnpm exec prettier --write packages/content/src/props/good
 pnpm exec vitest run apps/client/src/scene/props/goods packages/content/src/props tools/guards/goodsLoadLate.test.ts
 cd apps/client && npx vite --port 5199 --strictPort
 flock -w 2400 /tmp/roomate-render.lock timeout 175 \
-  pnpm exec tsx tools/goods/shoot.ts http://localhost:5199 <out> @near   # or @far, @bays, or one name=query@WxHxDPR
+  pnpm exec tsx tools/goods/shoot.ts http://localhost:5199 <out> @near   # or @far, @bays, @windows, or one name=query@WxHxDPR
 ```
+
+Views worth knowing, each as `name=query@390x844x2` with `+` for `&`: `view=bay+bay=home+cam=close`, `view=bay+bare=1`, `view=window+name=callbox`, `view=window+name=callbox+cam=near+side=left`, `view=household+name=toilet`, `view=household+name=basin+look=modern`.
 
 One page load, about one picture a second. `/goods.html` is the stage; its options are at the top of `apps/client/src/dev/goods/main.ts`.
 
@@ -149,4 +199,9 @@ One page load, about one picture a second. `/goods.html` is the stage; its optio
 - Colourways must not change size or triangles, or the test fails.
 - The makers' light versions are drawn by angle: put a label on with `hugging` and the body's own sides, or its corners come through.
 - Do not edit client or content files while a shot is running: the page reloads.
+- Start a fresh server after a merge or any change under `packages/`: an old one serves old content beside new code. places' `tools/world/servedFresh.ts` checks for it.
+- One hold of the render lock is under three minutes: `@windows` is 48 pictures and just fits.
+- The stage has no bloom and its own sun: a colour looks greyer there than in a shop.
+- The goods' label sheet is inked after the typeface loads. A picture taken before that has blank labels.
+- Anything outside `scene/props/goods/` may only `import()` from it, or `goodsLoadLate.test.ts` fails.
 - The scratchpad is shared between lanes on this machine: use a folder of your own.

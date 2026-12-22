@@ -1,0 +1,182 @@
+diff --git a/apps/client/src/scene/props/GoodsComing.tsx b/apps/client/src/scene/props/GoodsComing.tsx
+new file mode 100644
+index 000000000..1db42f028
+--- /dev/null
++++ b/apps/client/src/scene/props/GoodsComing.tsx
+@@ -0,0 +1,17 @@
++/**
++ * Stands in for a shop's goods while they are on their way. They fill the
++ * place and are not the place itself (`fillingComing`): the door waits a few
++ * seconds for them, then opens on bare shelves, and they ease in when they
++ * come.
++ *
++ * It goes as soon as the goods stand there, as soon as they are known to be
++ * lost, and when he leaves first, so nothing is ever left waiting.
++ */
++
++import { useLayoutEffect } from 'react';
++import { fillingComing } from '../../perf/worldLoad.ts';
++
++export function GoodsComing(): null {
++  useLayoutEffect(fillingComing, []);
++  return null;
++}
+diff --git a/apps/client/src/scene/props/LateGoods.tsx b/apps/client/src/scene/props/LateGoods.tsx
+index dafd666a7..2b103b3b0 100644
+--- a/apps/client/src/scene/props/LateGoods.tsx
++++ b/apps/client/src/scene/props/LateGoods.tsx
+@@ -2,10 +2,9 @@
+  * The way to the shop's goods: their makers and their label sheet are a
+  * download of their own, asked for the first time a place has any.
+  *
+- * A shop with bare shelves is not a shop, so they count as part of the place:
+- * `PlaceComing` stands in for them, and the door waits for them as it waits
+- * for the place itself. It opens on full shelves. If they never come it opens
+- * all the same, and goods that land after that fade in.
++ * They fill the shop and are not the shop: `GoodsComing` stands in for them, the
++ * door waits a few seconds, then opens on bare shelves. Goods that land after
++ * that fade in.
+  */
+ 
+ import { lazy } from 'react';
+diff --git a/apps/client/src/scene/props/Prop.tsx b/apps/client/src/scene/props/Prop.tsx
+index 1c805cbc9..5e1ef3278 100644
+--- a/apps/client/src/scene/props/Prop.tsx
++++ b/apps/client/src/scene/props/Prop.tsx
+@@ -42,8 +42,8 @@ import {
+ } from './shapes.tsx';
+ import { cutDepthMaterial, materialFor, paintedMaterialFor } from './materials.ts';
+ import { BUILDERS } from './registry.ts';
+-import { PlaceComing } from '../../perf/PlaceComing.tsx';
+ import { shelvingParts } from './goodsShelving.ts';
++import { GoodsComing } from './GoodsComing.tsx';
+ import { LateGoods } from './LateGoods.tsx';
+ import type { GoodsObject } from './goods/ShopGoods.tsx';
+ import { FurnitureModelView } from './FurnitureModel.tsx';
+@@ -298,7 +298,7 @@ export function Scenery({
+           </ModelBoundary>
+         ))}
+       {goods.length > 0 && (
+-        <ModelBoundary name="the shop goods" fallback={<PlaceComing />} fade="once open">
++        <ModelBoundary name="the shop goods" fallback={<GoodsComing />} fade="once open">
+           <LateGoods objects={goods} swap={swap} still={still} />
+         </ModelBoundary>
+       )}
+diff --git a/apps/client/src/scene/props/goodsComing.test.ts b/apps/client/src/scene/props/goodsComing.test.ts
+new file mode 100644
+index 000000000..1c29a549f
+--- /dev/null
++++ b/apps/client/src/scene/props/goodsComing.test.ts
+@@ -0,0 +1,112 @@
++import { createElement as h, lazy, type ComponentType, type ReactNode } from 'react';
++import { act, createRoot } from '@react-three/fiber';
++import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
++import type { WebGLRenderer } from 'three';
++import { fillingOnItsWay, placeOnItsWay } from '../../perf/worldLoad.ts';
++import { ModelBoundary } from '../ModelBoundary.tsx';
++import { GoodsComing } from './GoodsComing.tsx';
++
++vi.hoisted(() => {
++  vi.stubGlobal('window', {
++    matchMedia: () => ({ matches: false }),
++    addEventListener: () => undefined,
++    location: { search: '' },
++    document: { createElement: () => ({}) },
++  });
++});
++beforeAll(() => {
++  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
++  vi.stubGlobal('requestAnimationFrame', () => 0);
++  vi.stubGlobal('cancelAnimationFrame', () => undefined);
++  vi.stubGlobal('reportError', () => undefined);
++  vi.spyOn(console, 'warn').mockImplementation(() => undefined);
++});
++afterAll(() => {
++  vi.unstubAllGlobals();
++  vi.restoreAllMocks();
++});
++
++/** A shop whose goods have been asked for and are not here yet. */
++async function shop(): Promise<{
++  readonly land: () => Promise<void>;
++  readonly lose: () => Promise<void>;
++  readonly leave: () => Promise<void>;
++}> {
++  let come: (goods: { default: ComponentType }) => void = () => undefined;
++  let fail: (why: Error) => void = () => undefined;
++  const Goods = lazy(
++    () =>
++      new Promise<{ default: ComponentType }>((resolve, reject) => {
++        come = resolve;
++        fail = reject;
++      }),
++  );
++  const root = createRoot({ addEventListener: () => undefined } as unknown as HTMLCanvasElement);
++  await root.configure({
++    gl: {
++      render: () => undefined,
++      setPixelRatio: () => undefined,
++      setSize: () => undefined,
++      shadowMap: {},
++      xr: { addEventListener: () => undefined, removeEventListener: () => undefined },
++    } as unknown as WebGLRenderer,
++    frameloop: 'never',
++    size: { width: 100, height: 100, top: 0, left: 0 },
++  });
++  const draw = (what: ReactNode): Promise<void> =>
++    act(async () => {
++      root.render(what);
++      await Promise.resolve();
++    });
++  const settle = (after: () => void): Promise<void> =>
++    act(async () => {
++      after();
++      await new Promise((done) => setTimeout(done, 0));
++    });
++  await draw(
++    h(ModelBoundary, {
++      name: 'the goods',
++      fallback: h(GoodsComing),
++      fade: 'once open',
++      children: h(Goods),
++    }),
++  );
++  return {
++    land: () => settle(() => come({ default: () => null })),
++    lose: () => settle(() => fail(new Error('lost'))),
++    leave: () => draw(null),
++  };
++}
++
++describe("a shop's goods on their way", () => {
++  it('fill the place: they are never the place itself, whose door would stay shut', async () => {
++    const one = await shop();
++    expect(fillingOnItsWay()).toBe(true);
++    expect(placeOnItsWay()).toBe(false);
++    await one.leave();
++  });
++
++  it('are waited for no longer once they land', async () => {
++    const one = await shop();
++    await one.land();
++    expect(fillingOnItsWay()).toBe(false);
++    await one.leave();
++    expect(fillingOnItsWay()).toBe(false);
++  });
++
++  it('are waited for no longer once they are lost', async () => {
++    const one = await shop();
++    await one.lose();
++    expect(fillingOnItsWay()).toBe(false);
++    await one.leave();
++  });
++
++  it('are waited for no longer when he leaves before they land', async () => {
++    const one = await shop();
++    await one.leave();
++    expect(fillingOnItsWay()).toBe(false);
++    /* Landing after he has gone changes nothing. */
++    await one.land();
++    expect(fillingOnItsWay()).toBe(false);
++  });
++});

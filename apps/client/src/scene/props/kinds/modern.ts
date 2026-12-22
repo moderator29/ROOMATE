@@ -332,7 +332,12 @@ export function fridge(o: InteriorObjectDef): Part[] {
   ];
 }
 
-/** A floating vanity: an oak drawer on the wall, a white stone basin on it, a wall tap. */
+/**
+ * A floating vanity: an oak drawer hung on the wall, a white stone basin on it
+ * and a tap out of the stone upstand behind. It belongs against a wall
+ * (`wallHung.test.ts` holds every home to that); the upstand is its own, so
+ * the tap is never in the air.
+ */
 export function basin(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d } = o;
   const top = 0.86;
@@ -340,7 +345,11 @@ export function basin(o: InteriorObjectDef): Part[] {
     box(C.oak, [0, top - 0.2, 0], [w, 0.34, d]),
     box(C.ink, [0, top - 0.2, d / 2 + 0.002], [w - 0.04, 0.008, 0.004]),
     ...bowl([C.appliance, C.chrome], w * 0.7, d * 0.8, 0.15, top + 0.12, 0.02),
-    cylinder(C.chrome, [0, top + 0.26, -d / 2 + 0.06], [0.012, 0.012, 0.16], {
+    box(C.stone, [0, top + 0.15, -d / 2 + 0.01], [w, 0.36, 0.02]),
+    cylinder(C.chrome, [0, top + 0.24, -d / 2 + 0.024], [0.026, 0.026, 0.008], {
+      turn: [Math.PI / 2, 0, 0],
+    }),
+    cylinder(C.chrome, [0, top + 0.24, -d / 2 + 0.1], [0.012, 0.012, 0.16], {
       turn: [Math.PI / 2, 0, 0],
     }),
   ];

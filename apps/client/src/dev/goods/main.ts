@@ -51,6 +51,7 @@ import {
   GOODS_IDS,
   GOODS_PROPS,
   GOODS_WINDOW_NAMES,
+  GOODS_WINDOWS,
   LIGHTING,
   PALETTE,
   type GoodsId,
@@ -63,7 +64,7 @@ import { ART, type LabelId } from '../../scene/props/goods/labelArt.ts';
 import { labelled } from '../../scene/props/goods/labels.ts';
 import { goodsPaper } from '../../scene/props/goodsPaper.ts';
 import { stockParts } from '../../scene/props/goods/shelf.ts';
-import { placedWindow } from '../../scene/props/goods/window.ts';
+import { placedWindow, windowWidth } from '../../scene/props/goods/window.ts';
 import { shelvingParts } from '../../scene/props/goodsShelving.ts';
 import { paintedMaterialFor, setPropEnvironment } from '../../scene/props/materials.ts';
 import { BUILDERS } from '../../scene/props/registry.ts';
@@ -198,23 +199,32 @@ function householdView(): void {
   aim(new Vector3(0, height * 0.55 + big * 1.6, big * 3), new Vector3(0, height * 0.5, 0), 30);
 }
 
-/** Shop windows (`GOODS_WINDOWS`), as he sees them from the pavement or, `&cam=near`, at the glass. */
+/** Shop windows (`GOODS_WINDOWS`), whole: from across the walk, or `&cam=near` at one side's glass. */
 function windowView(): void {
-  ground(12, 9, -0.6);
+  ground(20, 14, -0.6);
   const near = query.get('cam') === 'near';
   const asked = query.get('name');
   const name = GOODS_WINDOW_NAMES.find((one) => one === asked) ?? 'fullbar';
-  const meshes = paintParts(placedWindow({ name, at: [0, 0, 0], turn: 0, aside: 1.05 }, near));
+  const [left, right] = GOODS_WINDOWS[name].map(windowWidth);
+  const widest = Math.max(left ?? 0, right ?? 0);
+  const aside = widest / 2 + 0.3;
+  const meshes = paintParts(placedWindow({ name, at: [0, 0, 0], turn: 0, aside }, near));
   for (const { geometry, surface, opacity } of meshes) {
     const drawn = new Mesh(geometry, paintedMaterialFor(surface, opacity));
     drawn.receiveShadow = true;
     shapes.push(geometry);
     set.add(drawn);
   }
-  /* Across the walk both sides of the door are in the picture; at the glass, one of them. */
-  const aside = query.get('side') === 'left' ? -1.05 : 1.05;
-  if (near) aim(new Vector3(aside + 0.25, 1.3, 2.9), new Vector3(aside, 0.72, 0), 50);
-  else aim(new Vector3(0.9, 1.9, 8.6), new Vector3(0, 0.8, 0), 44);
+  const middle = near ? (query.get('side') === 'left' ? -aside : aside) : 0;
+  /* Back far enough for all of it, whatever shape the picture is, with a little air each side. */
+  const half = (near ? widest / 2 : aside + widest / 2) * 1.12;
+  const fov = 40;
+  const back = Math.max(2.4, half / (Math.tan((fov * Math.PI) / 360) * camera.aspect));
+  aim(
+    new Vector3(middle + back * 0.08, 0.72 + back * 0.16, back),
+    new Vector3(middle, 0.68, 0),
+    fov,
+  );
 }
 
 function bayView(): void {

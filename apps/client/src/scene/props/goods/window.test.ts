@@ -1,13 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import {
   GOODS_WINDOW_NAMES,
+  GOODS_WINDOW_STANDS,
   GOODS_WINDOWS,
   type GoodsWindowName,
   hasGoodsModel,
+  MALL_UNITS,
 } from '@roomate/content';
 import { paintParts } from '../shapes.tsx';
 import { frontAt } from './GoodsWindows.tsx';
-import { atTheGlass, type PlacedWindow, placedWindow, windowWidth } from './window.ts';
+import { atTheGlass, type PlacedWindow, placedWindow, windowParts, windowWidth } from './window.ts';
 
 /** Glass each side of the door, in metres, and the triangles the front may spend. */
 const FRONTS: Readonly<Record<GoodsWindowName, readonly [glass: number, triangles: number]>> = {
@@ -63,6 +65,47 @@ describe.each(GOODS_WINDOW_NAMES)('the window of %s', (name) => {
     if (far === undefined || near === undefined) throw new Error('no window');
     expect(weigh(near) - weigh(far)).toBeLessThanOrEqual(6_000);
     expect(near.length - far.length).toBeLessThanOrEqual(3);
+  });
+});
+
+/** Shops with a window set, side by side in the mall as it is let, floor by floor. */
+const FLOORS = (['g', 'l1', 'l2'] as const).map((level) => ({
+  level,
+  /* Along the south side, round the anchor at the east end, and back along the north. */
+  shops: (['south', 'east', 'north'] as const).flatMap((side) =>
+    MALL_UNITS.filter((unit) => unit.level === level && unit.side === side)
+      .sort((a, b) => (side === 'north' ? b.x0 - a.x0 : a.x0 - b.x0))
+      .flatMap(({ brandId }) => GOODS_WINDOW_NAMES.filter((name) => name === brandId)),
+  ),
+}));
+
+/** The stand a shop's window is built on, as shapes alone: the same few things put in every window. */
+function standOf(name: GoodsWindowName): string {
+  const same = GOODS_WINDOWS['well-kept'][0];
+  return windowParts(same, name)
+    .map(({ shape, at, scale }) =>
+      shape.form === 'made'
+        ? `made ${String(shape.geometry.getAttribute('position').count)}`
+        : JSON.stringify([shape, at, scale]),
+    )
+    .join('|');
+}
+
+describe('the stands', () => {
+  it('are no two alike, in what they are built of and not only in colour', () => {
+    const stands = new Map(GOODS_WINDOW_NAMES.map((name) => [name, standOf(name)]));
+    expect(new Set(stands.values()).size).toBe(GOODS_WINDOW_NAMES.length);
+  });
+
+  it.each(FLOORS)('are another shape for every shop on floor $level of the mall', ({ shops }) => {
+    const shapes = shops.map((name) => GOODS_WINDOW_STANDS[name].shape);
+    shapes.forEach((shape, i) => expect(shape, shops[i]).not.toBe(shapes[i + 1]));
+    expect(new Set(shapes).size).toBe(shapes.length);
+  });
+
+  it('counts every mall shop that has a window', () => {
+    const mall = FLOORS.flatMap(({ shops }) => shops);
+    expect(mall.length).toBe(10);
   });
 });
 

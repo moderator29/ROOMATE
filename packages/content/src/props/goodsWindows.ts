@@ -25,8 +25,6 @@ export type GoodsWindow = readonly [left: readonly GoodsShown[], right: readonly
 
 /** The display's own sizes, in metres. */
 export const GOODS_WINDOW = {
-  /** Top of the plinth: a raccoon's chest. */
-  plinth: 0.34,
   depth: 0.46,
   /** The dark board behind, from the floor. */
   board: 1.24,
@@ -188,4 +186,177 @@ export const GOODS_WINDOW_BACK: Readonly<Record<GoodsWindowName, GoodsTone>> = {
   'second-thread': 'deepSage',
   'penny-loaf': 'walnut',
   'copper-kettle': 'teal',
+};
+
+/**
+ * What the things in a window stand on. Every shape is built differently
+ * (`goods/stand.ts`), so two shops next to each other are never the same shop
+ * twice, and no two on one floor of the mall share one.
+ */
+export type StandShape =
+  /** Blocks in steps, each wider than the one on it. */
+  | 'tiers'
+  /** Slatted boxes, upside down. */
+  | 'crates'
+  /** Piles of large books. */
+  | 'books'
+  /** Sawn rounds of a tree. */
+  | 'logs'
+  /** A child's building blocks, not quite straight. */
+  | 'bricks'
+  /** Boards let into the wall, with air under them. */
+  | 'shelves'
+  /** Round pedestals. */
+  | 'drums'
+  /** Flat stones or boards laid on one another. */
+  | 'slabs'
+  /** Boxes under a pleated cloth. */
+  | 'cloth'
+  /** Small three-legged stools. */
+  | 'stools';
+
+export interface WindowStand {
+  readonly shape: StandShape;
+  /** What a pile is made of, bottom to top and round again. */
+  readonly tones: readonly [GoodsTone, ...GoodsTone[]];
+  /** The plinth: its colour, how high it is in metres, and what its front is. */
+  readonly plinth: GoodsTone;
+  readonly high: number;
+  readonly front: 'plain' | 'planks' | 'capped' | 'skirt';
+  /** The board over it all that hides the light. */
+  readonly header: GoodsTone;
+}
+
+export const GOODS_WINDOW_STANDS: Readonly<Record<GoodsWindowName, WindowStand>> = {
+  /* Ground floor. */
+  fullbar: {
+    shape: 'tiers',
+    tones: ['blue', 'sky', 'blue'],
+    plinth: 'steel',
+    high: 0.3,
+    front: 'plain',
+    header: 'charcoal',
+  },
+  'still-open': {
+    shape: 'crates',
+    tones: ['card', 'walnut'],
+    plinth: 'card',
+    high: 0.24,
+    front: 'planks',
+    header: 'card',
+  },
+  'dog-ear-books': {
+    shape: 'books',
+    tones: ['brick', 'forest', 'ochre', 'ink'],
+    plinth: 'oak',
+    high: 0.32,
+    front: 'capped',
+    header: 'walnut',
+  },
+  'late-bloom': {
+    shape: 'logs',
+    tones: ['walnut', 'sand'],
+    plinth: 'walnut',
+    high: 0.26,
+    front: 'planks',
+    header: 'leafDark',
+  },
+  'tumble-box': {
+    shape: 'bricks',
+    tones: ['tomato', 'lemon', 'sage'],
+    plinth: 'lemon',
+    high: 0.2,
+    front: 'plain',
+    header: 'tomato',
+  },
+  'aisle-nine': {
+    shape: 'shelves',
+    tones: ['cream', 'ochre'],
+    plinth: 'cream',
+    high: 0.34,
+    front: 'plain',
+    header: 'ochre',
+  },
+  /* Level 1. */
+  callbox: {
+    shape: 'drums',
+    tones: ['white'],
+    plinth: 'white',
+    high: 0.3,
+    front: 'plain',
+    header: 'white',
+  },
+  'well-kept': {
+    shape: 'slabs',
+    tones: ['white', 'stone'],
+    plinth: 'stone',
+    high: 0.28,
+    front: 'capped',
+    header: 'stone',
+  },
+  'velvet-hour': {
+    shape: 'cloth',
+    tones: ['blush'],
+    plinth: 'blush',
+    high: 0.34,
+    front: 'skirt',
+    header: 'brass',
+  },
+  nestwell: {
+    shape: 'stools',
+    tones: ['oak', 'walnut'],
+    plinth: 'oak',
+    high: 0.16,
+    front: 'planks',
+    header: 'oak',
+  },
+  /* Market Row. */
+  'late-shelf': {
+    shape: 'crates',
+    tones: ['sage', 'deepSage'],
+    plinth: 'walnut',
+    high: 0.3,
+    front: 'planks',
+    header: 'deepSage',
+  },
+  'half-moon-books': {
+    shape: 'tiers',
+    tones: ['walnut', 'oak', 'walnut'],
+    plinth: 'walnut',
+    high: 0.26,
+    front: 'capped',
+    header: 'walnut',
+  },
+  'thimble-and-twine': {
+    shape: 'cloth',
+    tones: ['cream'],
+    plinth: 'cream',
+    high: 0.28,
+    front: 'skirt',
+    header: 'oak',
+  },
+  'second-thread': {
+    shape: 'stools',
+    tones: ['terracotta', 'charcoal'],
+    plinth: 'sand',
+    high: 0.2,
+    front: 'plain',
+    header: 'terracotta',
+  },
+  'penny-loaf': {
+    shape: 'slabs',
+    tones: ['oak', 'sand'],
+    plinth: 'white',
+    high: 0.32,
+    front: 'capped',
+    header: 'white',
+  },
+  'copper-kettle': {
+    shape: 'shelves',
+    tones: ['copper', 'walnut'],
+    plinth: 'ink',
+    high: 0.3,
+    front: 'capped',
+    header: 'copper',
+  },
 };

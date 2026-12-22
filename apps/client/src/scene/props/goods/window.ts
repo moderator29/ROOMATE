@@ -1,6 +1,6 @@
 /**
- * A shop's window: a dark plinth and board under a strip of light, and a few
- * chosen things on blocks of different heights (`GOODS_WINDOWS`).
+ * A shop's window: a board under a strip of light, and a few chosen things at
+ * different heights (`GOODS_WINDOWS`) on that shop's own stand (`stand.ts`).
  *
  * Made to be poured into the front it stands behind. Seen across a gallery
  * everything but the printed labels is one plain painted surface, so all the
@@ -11,9 +11,9 @@
 import {
   GOODS_PROPS,
   GOODS_TONE as T,
-  type GoodsTone,
   GOODS_WINDOW,
   GOODS_WINDOW_BACK,
+  GOODS_WINDOW_STANDS,
   GOODS_WINDOWS,
   type GoodsShown,
   type GoodsWindowName,
@@ -28,8 +28,9 @@ import {
 } from '../shapes.tsx';
 import { LIT, litBoard } from '../goodsShelving.ts';
 import { goodsPieces } from './index.ts';
+import { plinthParts, standParts } from './stand.ts';
 
-const { plinth, depth, board, gap, margin } = GOODS_WINDOW;
+const { depth, board, gap, margin } = GOODS_WINDOW;
 
 /** What the board fades to at its foot, away from the light. */
 const SHADE = T.black;
@@ -67,15 +68,18 @@ export function atTheGlass(name: GoodsWindowName): ReadonlySet<GoodsShown> {
 /** One side of the door: its foot at the origin's middle, facing +z. `full` is what is built in full. */
 export function windowParts(
   things: readonly GoodsShown[],
-  back: GoodsTone,
+  name: GoodsWindowName,
   full: ReadonlySet<GoodsShown> = NONE,
 ): Part[] {
   const width = windowWidth(things);
+  const stand = GOODS_WINDOW_STANDS[name];
+  const back = GOODS_WINDOW_BACK[name];
+  const { high: plinth } = stand;
   const parts: Part[] = [
-    box(T.black, [0, plinth / 2, 0], [width, plinth, depth]),
+    ...plinthParts(stand, width),
     box(T[back], [0, (plinth + board) / 2, -depth / 2 + 0.012], [width, board - plinth, 0.024]),
     litBoard(T[back], SHADE, width, plinth, board, -depth / 2 + 0.025),
-    box(T.oak, [0, board + 0.02, -depth / 2 + 0.07], [width, 0.04, 0.14]),
+    box(T[stand.header], [0, board + 0.02, -depth / 2 + 0.07], [width, 0.04, 0.14]),
     box(LIT, [0, board - 0.006, -depth / 2 + 0.11], [width - 0.06, 0.012, 0.03], {
       surface: 'glow',
     }),
@@ -89,12 +93,13 @@ export function windowParts(
     const at: Vec3 = [x + room / 2, plinth + one.on, reach];
     x += room + gap;
     const fine = full.has(one);
-    /* A dark mat under it, so that it stands there: these cast no shadow. */
-    const mat = [room + 0.012, 0.003, Math.min(thick + 0.012, depth - 0.08)] as const;
-    parts.push(box(one.on > 0 ? T.walnut : T.graphite, [at[0], at[1] + 0.0005, at[2]], mat));
     if (one.on > 0) {
       const deep = Math.min(depth - 0.06, thick + 0.05);
-      parts.push(box(T.taupe, [at[0], plinth + one.on / 2, at[2]], [room + 0.03, one.on, deep]));
+      parts.push(...standParts(stand, { x: at[0], z: at[2], wide: room + 0.03, deep, up: one.on }));
+    } else {
+      /* A dark mat under it, so that it stands there: these cast no shadow. */
+      const mat = [room + 0.012, 0.003, Math.min(thick + 0.012, depth - 0.08)] as const;
+      parts.push(box(T.graphite, [at[0], at[1] + 0.0005, at[2]], mat));
     }
     for (const { surface, colour, shape } of goodsPieces(one.id, fine, one.way ?? 0)) {
       parts.push({
@@ -125,7 +130,7 @@ export function placedWindow({ name, at, turn, aside }: PlacedWindow, near = fal
   const full = near ? atTheGlass(name) : NONE;
   return GOODS_WINDOWS[name].flatMap((things, side) =>
     placeParts(
-      windowParts(things, GOODS_WINDOW_BACK[name], full),
+      windowParts(things, name, full),
       front.clone().multiply(composeMatrix([side === 0 ? -aside : aside, 0, 0], [0, 0, 0])),
     ),
   );

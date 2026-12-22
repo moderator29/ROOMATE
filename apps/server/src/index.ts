@@ -32,6 +32,8 @@ import { Purse, setSharedPurse } from './purse/service.js';
 import { FilePurseStore, MemoryPurseStore, type PurseStore } from './purse/store.js';
 import { PostgresPurseStore, purseDatabase } from './purse/postgresStore.js';
 import { Homes, setSharedHomes } from './home/homes.js';
+import { setRoomSwitches } from './rooms/roomSwitches.js';
+import { warmFlatmates } from './rooms/flatmates.js';
 import { FileHomeStore, MemoryHomeStore, PostgresHomeStore, type HomeStore } from './home/store.js';
 
 const PORT = Number(process.env['PORT'] ?? 2567);
@@ -427,7 +429,13 @@ const SWITCHES = {
   serverChores: process.env['PURSE_SERVER_CHORES'] === '1',
   serverHousehold: process.env['PURSE_SERVER_HOUSEHOLD'] === '1',
   shared: SHARED,
+  flatmates: process.env['ROOM_SERVER_FLATMATES'] === '1',
 } as const;
+
+// `ROOM_SERVER_FLATMATES=1`: a flat's room simulates its flatmates, once, for everybody in it.
+setRoomSwitches({ flatmates: SWITCHES.flatmates });
+// The first room should not pay for the engine compiling the agents' code.
+if (SWITCHES.flatmates) warmFlatmates();
 
 const identity = new CoinDesk(supabaseLinkFrom(process.env));
 /*

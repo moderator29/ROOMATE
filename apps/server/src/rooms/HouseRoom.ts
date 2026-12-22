@@ -22,6 +22,7 @@ import {
   type InteriorDef,
   PURSE_SERVER,
   HOME_SERVER,
+  ROOMMATES,
 } from '@roomate/content';
 import {
   buildObstacles,
@@ -93,6 +94,8 @@ import {
   type RentDone,
   type PurseRefusal,
   jarPayIntentSchema,
+  FLATMATE_MESSAGE,
+  type FlatmateSaid,
   homeJoinIntentSchema,
   homeLeaveIntentSchema,
   homeRemoveIntentSchema,
@@ -165,8 +168,17 @@ import {
   type StayCheckInIntent,
   type BarOrderIntent,
 } from '@roomate/shared';
-import { HoldState, HouseState, MemberView, PlayerState } from './schema.js';
+import { FlatmateState, HoldState, HouseState, MemberView, PlayerState } from './schema.js';
 import { noteTick } from './tickStats.js';
+import { roomSwitches } from './roomSwitches.js';
+import {
+  flatmateBodies,
+  flatmateSeats,
+  openCast,
+  recast,
+  stepCast,
+  type FlatCast,
+} from './flatmates.js';
 import {
   arriveAt,
   comedyGate,
@@ -432,6 +444,13 @@ export class HouseRoom extends Room<{ state: HouseState }> {
   readonly #watched = new Map<string, WatchedChore>();
   /** A flat's jar, rent day and dirt, by the sim's own rules. Opened with the room. */
   #book: FlatBook = openBook({ day: 1, minuteOfDay: 0 });
+  /** The flatmates this room simulates, when it does (`flatmates.ts`). */
+  #cast: FlatCast | null = null;
+  #castSeed = 0;
+  /** The flat with its furniture, as the flatmates walk it. */
+  #castObstacles: Obstacles | null = null;
+  /** Counts the room's ticks, so the flatmates are stepped on every second one. */
+  #castBeat = 0;
   /** Each player's own arrival, for comedy: when they came in and whether they have walked. */
   readonly #arrivals = new Map<string, Arrival>();
   /** The choice sheet the room has been told is up, if it is the waiting bit's. */
@@ -570,6 +589,13 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       this.#publishHousehold();
       this.#hold = createFlatHold(opened.day);
       this.#holdClock = opened;
+      if (this.runsFlatmates()) {
+        this.#castSeed = this.flatmateSeed(code);
+        this.#castObstacles = buildObstacles(FLAT_3B);
+        this.#cast = openCast(this.#castSeed, wholeMinute(opened));
+        this.state.flatmatesLive = true;
+        this.#publishFlatmates(Object.keys(this.#cast.views));
+      }
       /*
        * A flat outlives a moment with nobody in it. The host who pops out to
        * the shop comes back to the same code, and the friend who opens the
@@ -1254,6 +1280,25 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     };
   }
 
+  /** Whether this room simulates its flatmates. A test says so for itself. */
+  protected runsFlatmates(): boolean {
+    return roomSwitches().flatmates;
+  }
+
+  /** The seed of this room's flatmates. A test fixes it. */
+  protected flatmateSeed(code: string): number {
+    return comedySeedFor(code, this.roomId);
+  }
+
+  /**
+   * How many steps the flatmates take each time they are stepped: one. A
+   * test whose clock runs faster than the wall's takes as many more, so its
+   * flatmates keep pace with its clock.
+   */
+  protected flatmateStepsPerBeat(): number {
+    return 1;
+  }
+
   /** Where households are kept between rooms. A test hands in its own. */
   protected homes(): Homes {
     return sharedHomes();
@@ -1394,7 +1439,108 @@ export class HouseRoom extends Room<{ state: HouseState }> {
         z: frame?.origin.z ?? player.z,
       });
     }
+    // The flatmates the room runs have bodies too.
+    if (this.#cast !== null) bodies.push(...flatmateBodies(this.#cast));
     return bodies;
+  }
+
+  /**
+   * The cast after somebody came or went: a flatmate a player now plays is
+   * not simulated as well, and one nobody plays any more is back.
+   */
+  #recastFlatmates(): void {
+    if (this.#cast === null) return;
+    const played = ROOMMATES.filter((def) =>
+      [...this.state.players.values()].some((player) => player.characterId === def.id),
+    ).map((def) => def.id);
+    const before = this.#cast;
+    this.#cast = recast(before, this.#castSeed, played, this.state.players.size);
+    if (this.#cast === before) return;
+    this.#publishFlatmates(Object.keys(this.#cast.views));
+  }
+
+  /**
+   * On every second tick: the flatmates decide and walk, by the sim's own
+   * agents, and what changed goes into the room's state. Not while the flat
+   * stands empty: nothing is simulated for nobody.
+   */
+  #stepFlatmates(): void {
+    if (this.#cast === null || this.#castObstacles === null) return;
+    this.#castBeat += 1;
+    if (this.#castBeat % 2 !== 0) return;
+    const present = [...this.state.players.entries()].filter(([, player]) => player.connected);
+    if (present.length === 0) return;
+
+    // The sim's agents see one player. The room gives them whoever has been in longest.
+    let eldest: { id: string; x: number; z: number; atMs: number } | null = null;
+    for (const [id, player] of present) {
+      const atMs = this.#arrivals.get(id)?.atMs ?? Number.POSITIVE_INFINITY;
+      if (eldest === null || atMs < eldest.atMs) eldest = { id, x: player.x, z: player.z, atMs };
+    }
+    const held: Record<string, string> = {};
+    for (const hold of this.#holds.values()) held[hold.slot] = hold.by;
+    // A bit in progress directs its own cast: those flatmates are not stepped.
+    const run = this.#comedy?.director.running ?? null;
+    const staged = run === null ? [] : Object.values(run.cast);
+    const ownsHousehold = this.#purse.keepsHousehold;
+
+    const from = this.#cast.clock;
+    const to = wholeMinute(this.#today());
+    const steps = Math.max(1, Math.floor(this.flatmateStepsPerBeat()));
+    const span = Math.max(0, to.day * 1440 + to.minuteOfDay - (from.day * 1440 + from.minuteOfDay));
+    const changed = new Set<string>();
+    for (let index = 1; index <= steps; index += 1) {
+      const minute = from.day * 1440 + from.minuteOfDay + (span * index) / steps;
+      const now: SimClock =
+        index === steps ? to : { day: Math.floor(minute / 1440), minuteOfDay: minute % 1440 };
+      const stepped = stepCast(this.#cast, {
+        now,
+        held,
+        player: eldest === null ? null : { id: eldest.id, x: eldest.x, z: eldest.z },
+        staged,
+        household: ownsHousehold ? this.#book.household : null,
+        obstacles: this.#castObstacles,
+        interior: FLAT_3B,
+      });
+      this.#cast = stepped.cast;
+      if (ownsHousehold) this.#book = { ...this.#book, household: stepped.household };
+      for (const id of stepped.changed) changed.add(id);
+      for (const line of stepped.speech) {
+        const said: FlatmateSaid = { id: line.agentId, text: line.text.slice(0, 240) };
+        this.broadcast(FLATMATE_MESSAGE.said, said);
+      }
+    }
+    if (changed.size > 0) this.#publishFlatmates([...changed]);
+  }
+
+  /** Write these flatmates' views into the room's state, and take out any who have gone. */
+  #publishFlatmates(ids: readonly string[]): void {
+    const cast = this.#cast;
+    if (cast === null) return;
+    const shown = this.state.flatmates;
+    for (const id of [...shown.keys()]) {
+      if (cast.views[id] === undefined) shown.delete(id);
+    }
+    for (const id of ids) {
+      const view = cast.views[id];
+      if (view === undefined) continue;
+      let state = shown.get(id);
+      if (state === undefined) {
+        state = new FlatmateState();
+        shown.set(id, state);
+      }
+      state.id = view.id;
+      state.activity = view.activity;
+      state.atX = view.atX;
+      state.atZ = view.atZ;
+      state.walking = view.walking;
+      state.toX = view.toX;
+      state.toZ = view.toZ;
+      state.objectId = view.objectId;
+      state.verb = view.verb;
+      state.seat = view.seat;
+      state.since = view.since;
+    }
   }
 
   /** Using a shared thing: `holds.ts` decides, this answers and publishes. */
@@ -1447,8 +1593,31 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       this.#lastClaim.set(sessionId, now);
     }
 
+    // A seat a flatmate has is taken, exactly as one a player has: the room's
+    // flatmates are put beside the players' holds for this one decision.
+    const flatmateSlots = new Set<string>();
+    let judged: Holds = this.#holds;
+    if (this.#cast !== null) {
+      const withFlatmates = new Map(this.#holds);
+      for (const seat of flatmateSeats(this.#cast)) {
+        if (withFlatmates.has(seat.slot)) continue;
+        flatmateSlots.add(seat.slot);
+        withFlatmates.set(seat.slot, {
+          slot: seat.slot,
+          objectId: seat.objectId,
+          seat: seat.seat,
+          by: seat.by,
+          verb: intent.verb,
+          phase: 'settled',
+          until: Number.POSITIVE_INFINITY,
+          near: [],
+          dropped: false,
+        });
+      }
+      judged = withFlatmates;
+    }
     const done = claimHold(
-      this.#holds,
+      judged,
       {
         by: sessionId,
         objectId: intent.objectId,
@@ -1463,7 +1632,10 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       refuse(done.code, done.by);
       return;
     }
-    this.#setHolds(done.holds);
+    // The flatmates' seats are theirs to keep, in their own list: only the players' are the room's holds.
+    const kept = new Map(done.holds);
+    for (const slot of flatmateSlots) kept.delete(slot);
+    this.#setHolds(flatmateSlots.size === 0 ? done.holds : kept);
     const result: ClaimResult = {
       ok: true,
       requestId: intent.requestId,
@@ -2356,6 +2528,8 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     player.openTo = 'anyone';
 
     this.state.players.set(client.sessionId, player);
+    // A flatmate this player is playing is not simulated as well.
+    this.#recastFlatmates();
     void this.#publishMetadata();
   }
 
@@ -2436,6 +2610,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     this.#arrived.delete(sessionId);
     this.#arrivals.delete(sessionId);
     if (this.#sheet?.sessionId === sessionId) this.#sheet = null;
+    this.#recastFlatmates();
     this.#purses.delete(sessionId);
     this.#nightAnswers.delete(sessionId);
     this.#social.delete(sessionId);
@@ -3302,6 +3477,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     this.#sweepHolds();
     this.#finishChores();
     this.#stepHousehold();
+    this.#stepFlatmates();
     this.#dropFarCalls();
     this.#publishCalendar();
     this.#tickComedy();

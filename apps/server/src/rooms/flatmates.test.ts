@@ -201,6 +201,44 @@ describe('one list of who has what', () => {
   });
 });
 
+describe('a second player in the flat', () => {
+  it('does not break the flatmates: their needs stay real and they go on living, all day', () => {
+    // The agents are shown one player. A second is there all the same: holding a chair, standing about.
+    const held = { 'chair-1': 'second-player' };
+    const first = { id: 'first-player', x: 4.2, z: 3.1 };
+    let cast = openCast(7, MORNING);
+    let moves = 0;
+    for (let i = 0; i < HOUR * 24; i += 1) {
+      const next = step(cast, { held, player: first });
+      moves += next.changed.length;
+      cast = next.cast;
+      if (i % 50 !== 0) continue;
+      for (const agent of cast.agents.agents) {
+        for (const value of Object.values(agent.needs)) {
+          expect(Number.isFinite(value)).toBe(true);
+          expect(value).toBeGreaterThanOrEqual(0);
+          expect(value).toBeLessThanOrEqual(100);
+        }
+        expect(Number.isFinite(agent.mover.x) && Number.isFinite(agent.mover.z)).toBe(true);
+      }
+    }
+    expect(moves).toBeGreaterThan(50);
+    // Nobody took the second player's chair.
+    expect(flatmateSeats(cast).some((seat) => seat.slot === 'chair-1')).toBe(false);
+    // And the day went no worse for anybody than the same day with the first player alone.
+    const alone = run(openCast(7, MORNING), HOUR * 24, { player: first });
+    const lowest = (of: FlatCast): number =>
+      Math.min(...of.agents.agents.flatMap((agent) => Object.values(agent.needs)));
+    const spent = (of: FlatCast): number =>
+      of.agents.agents.reduce(
+        (sum, agent) => sum + Object.values(agent.needs).filter((value) => value <= 0).length,
+        0,
+      );
+    expect(spent(cast)).toBeLessThanOrEqual(spent(alone));
+    expect(lowest(cast)).toBeGreaterThanOrEqual(Math.min(lowest(alone), 1) - 1);
+  });
+});
+
 describe('a flatmate a bit is directing', () => {
   it('is not stepped, keeps what it holds, and carries on when let go', () => {
     const before = run(openCast(7, MORNING), HOUR);

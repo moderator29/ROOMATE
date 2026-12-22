@@ -110,6 +110,29 @@ export class CalendarState extends Schema {
   @type('number') minuteOfDay = 0;
 }
 
+/**
+ * One flatmate the room runs, as every client reads them: a leg to walk or
+ * a thing to be on, never a position per frame (`flatmates.ts`).
+ */
+export class FlatmateState extends Schema {
+  @type('string') id = '';
+  /** `idle`, `walking` or `using`. */
+  @type('string') activity = 'idle';
+  /** Where they were when this leg, or this use, began. */
+  @type('float32') atX = 0;
+  @type('float32') atZ = 0;
+  /** Whether there is somewhere they are walking to, and where. */
+  @type('boolean') walking = false;
+  @type('float32') toX = 0;
+  @type('float32') toZ = 0;
+  /** The thing in use, or being walked to. Empty for none. */
+  @type('string') objectId = '';
+  @type('string') verb = '';
+  @type('uint8') seat = 0;
+  /** The room's sim minute this leg or this use began. */
+  @type('number') since = 0;
+}
+
 /** One raccoon who lives in the flat, as everybody in it reads them. */
 export class MemberView extends Schema {
   /** What `homeRemove` names them by. Not their purse. */
@@ -155,6 +178,10 @@ export class HouseState extends Schema {
   @type({ map: HoldState }) holds = new MapSchema<HoldState>();
   /** The one calendar this room judges dates by: tickets, ledger lines. */
   @type(CalendarState) calendar = new CalendarState();
+  /** True when this room simulates the flat's flatmates. False: each device runs its own. */
+  @type('boolean') flatmatesLive = false;
+  /** The flatmates the room runs, by character id. Empty when it runs none. */
+  @type({ map: FlatmateState }) flatmates = new MapSchema<FlatmateState>();
   /** A flat's jar and cleanliness. Untouched in a shared place. */
   @type(HouseholdView) household = new HouseholdView();
 }

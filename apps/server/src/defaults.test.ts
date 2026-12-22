@@ -75,6 +75,7 @@ describe('a server started with nothing set', () => {
         serverChores: false,
         serverHousehold: false,
         shared: false,
+        flatmates: false,
       },
     });
   });
@@ -144,6 +145,10 @@ describe('a server started with nothing set', () => {
     expect(seen()?.live).toBe(false);
     expect(seen()?.saved).toBe(false);
     expect(seen()?.members.length).toBe(0);
+    // ROOM_SERVER_FLATMATES off: the room runs no flatmates; each device runs its own.
+    const state = room.state as { flatmatesLive?: boolean; flatmates?: { size: number } };
+    expect(state.flatmatesLive).toBe(false);
+    expect(state.flatmates?.size).toBe(0);
     await room.leave();
   });
 });

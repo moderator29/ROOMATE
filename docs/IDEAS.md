@@ -2808,3 +2808,11 @@ The full list is `docs/recommendations/UPGRADES-22DEC.md`: 208 items by area, a 
 - **A guard that clip lengths in content equal the clips.** The server times enter and leave from content; a test fails when a clip is recut and the number is not. Small, needs motion.
 - **Walkers at walking pace in streets.** A street lets everybody move at the fastest car's pace today. With a driver's seat held, only the driver gets a car's speed. Small, with the drive lane.
 - **A place id on every saved home.** So a home is never restored into the wrong floor when homes get different sizes. One nullable column. Small.
+
+## Landing, round two (22 December 2026, lane `d22-landing2`)
+
+1. **Which flatmate are you?** Five dry questions in one full-screen sheet, a result set in type (no picture needed), and that raccoon waiting at Play. Adds a flow people share. Medium.
+2. **The rota follows your own flat.** For a returning player the 10:00 section reads the save on the device: chores done today, coins in the jar, days to rent. Adds a reason to open the page again. Medium.
+3. **A "what was done to this picture" line.** A small key on every picture that opens its entry in the picture record: untouched, graded or retouched, and how. Adds trust; nobody else shows it. Small.
+4. **One full-screen postcard between sections.** A single clean frame, edge to edge, with only the place's name on it, starting with Fairlight Square at dusk. Adds scale and breath to a page that is mostly type. Small, once three clean frames exist.
+5. **A being-built strip from the build itself.** The districts in progress, read from the game's own district table with their state, so the page cannot promise a place the game does not have. Adds the big-world pitch honestly. Medium.

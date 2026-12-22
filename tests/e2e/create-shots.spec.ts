@@ -123,6 +123,24 @@ test.describe('the creator', () => {
     );
     expect(small, 'controls under 44px').toEqual([]);
 
+    /*
+     * Nobody moves in nameless. From any step the gold key, pressed with no
+     * name, opens Name with the field marked and stays on this screen.
+     */
+    const tabs = page.getByTestId('create-steps').getByRole('tab');
+    const steps = (await tabs.count()) > 0 ? ['Who', 'Vibe', 'Name'] : ['all'];
+    for (const step of steps) {
+      if (step !== 'all') await tabs.filter({ hasText: step }).click();
+      await page.getByTestId('start-button').click();
+      await expect(
+        page.getByTestId('create-screen'),
+        `moved in nameless from ${step}`,
+      ).toBeVisible();
+      await expect(page.getByTestId('name-field'), `Name not opened from ${step}`).toBeVisible();
+      await expect(page.getByTestId('name-field')).toHaveAttribute('aria-invalid', 'true');
+      await expect(page.getByTestId('create-screen').getByRole('alert')).toBeVisible();
+    }
+
     expect(errors, `console errors: ${errors.join(' | ')}`).toEqual([]);
     info.annotations.push({ type: 'frame', description: size });
   });

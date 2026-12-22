@@ -52,7 +52,7 @@ import {
   Tabs,
 } from '../kit/index.ts';
 import { tap } from '../ui/haptics.ts';
-import { useIsRoomy, useIsShort } from '../ui/useMediaQuery.ts';
+import { useIsRoomy } from '../ui/useMediaQuery.ts';
 import { displayNameError, DISPLAY_NAME_MAX, useProfile } from '../state/profile.ts';
 import { useRouter } from '../state/router.ts';
 import { useWelcomeStep } from '../state/welcome.ts';
@@ -77,13 +77,14 @@ const ACCESSORY_SLOTS: readonly WearSlot[] = WEAR_SLOTS.filter((slot) =>
   CREATE_ACCESSORIES.some((look) => look.slot === slot),
 );
 
-function openingDraft(profile: ReturnType<typeof useProfile.getState>, rng: RngState): Draft {
+function openingDraft(profile: ReturnType<typeof useProfile.getState>): Draft {
   const dressed = profile.created;
   return {
     characterId: profile.characterId,
     personality: profile.personality,
     build: profile.build,
-    name: profile.name === '' ? rollName('', rng).name : profile.name,
+    /* No name is chosen for him: nobody moves in under one he has not seen. */
+    name: profile.name,
     accessoryIds: fitAccessories(
       profile.characterId,
       dressed
@@ -104,12 +105,9 @@ export function CreateCharacterScreen(): React.JSX.Element {
   const completeWelcomeStep = useProfile((s) => s.completeWelcomeStep);
   const welcomeStep = useWelcomeStep();
   const roomy = useIsRoomy();
-  const short = useIsShort();
 
   const rng = useRef<RngState>(createRng(seedFromString(String(Date.now()))));
-  const [history, setHistory] = useState(() =>
-    createHistory(openingDraft(useProfile.getState(), rng.current)),
-  );
+  const [history, setHistory] = useState(() => createHistory(openingDraft(useProfile.getState())));
   const [step, setStep] = useState<Step>('who');
   const [touched, setTouched] = useState(false);
   /* A step is done once the player has been to it; the name also has to pass. */
@@ -319,18 +317,18 @@ export function CreateCharacterScreen(): React.JSX.Element {
                 testId="create-undo"
               />
             </div>
-            {short ? (
-              <IconButton
-                icon={Shuffle}
-                label={CREATE_COPY.surprise}
-                variant="primary"
-                onClick={surprise}
-                testId="create-randomise"
-              />
-            ) : (
+            {roomy ? (
               <Button icon={Shuffle} onClick={surprise} testId="create-randomise">
                 {CREATE_COPY.surprise}
               </Button>
+            ) : (
+              <IconButton
+                icon={Shuffle}
+                label={CREATE_COPY.surprise}
+                variant="secondary"
+                onClick={surprise}
+                testId="create-randomise"
+              />
             )}
           </header>
         </div>

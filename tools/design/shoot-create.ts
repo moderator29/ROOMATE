@@ -77,6 +77,23 @@ for (const size of sizeList.split(',')) {
   await page.getByTestId('start-button').click();
   await page.waitForTimeout(500);
   await shot('name-missing');
+  /*
+   * The keyboard up on an upright phone: where the browser shrinks the page
+   * for it, the field and the gold key must both still be on the screen.
+   */
+  if (width < 500) {
+    await page.setViewportSize({ width, height: height - 300 });
+    await page.getByTestId('name-field').focus();
+    await page.waitForTimeout(600);
+    await shot('keyboard');
+    const reach = await page.evaluate(`['name-field', 'start-button'].map((id) => {
+      const r = document.querySelector('[data-testid="' + id + '"]').getBoundingClientRect();
+      return id + ' ' + Math.round(r.top) + '-' + Math.round(r.bottom) + ' of ' + window.innerHeight;
+    }).join('; ')`);
+    console.log(`keyboard ${size}: ${String(reach)}`);
+    await page.setViewportSize({ width, height });
+    await page.waitForTimeout(300);
+  }
   await page.getByTestId('roll-name').click();
 
   await step('Vibe');

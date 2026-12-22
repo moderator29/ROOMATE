@@ -2,26 +2,26 @@
  * Seven in the morning again: the front door, from the inside.
  *
  * Two doors as big as the screen, numbered 1 and 4, open onto the street
- * the page began on. It is the same scene in the light of the next day, and
- * it has been your turn all along. The way in is where it was.
+ * the page began on, and it has been your turn all along. The picture stands
+ * alone, as it did at the top; the way in is where it was.
  */
 
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { cx } from '../../ui/cx.ts';
 import { useSiteAccount } from '../account/siteAccount.ts';
 import { FINAL } from '../copy/story.ts';
+import { setLastKey } from '../day/keyStore.ts';
 import { span, useScene } from '../day/useScene.ts';
-import { HERO_CAST, HERO_FULL } from '../media/landingPictures.ts';
 import scene from '../media/scene.module.css';
-import { TwoWay } from '../media/TwoWay.tsx';
 import { PlayKey } from '../PlayKey.tsx';
-import { SnowHeap } from '../landing/SnowHeap.tsx';
+import { Spill } from '../landing/Spill.tsx';
+import { HeroPicture } from '../landing/HeroPicture.tsx';
 import street from '../landing/hero.module.css';
 import shared from './sections.module.css';
 import styles from './final.module.css';
 
 export function Final(): React.JSX.Element {
-  const section = useRef<HTMLElement>(null);
+  const run = useRef<HTMLDivElement>(null);
   const left = useRef<HTMLSpanElement>(null);
   const right = useRef<HTMLSpanElement>(null);
   const outside = useRef<HTMLDivElement>(null);
@@ -31,7 +31,24 @@ export function Final(): React.JSX.Element {
   const signedIn = useSiteAccount((s) => s.status === 'signedIn');
   const openCard = useSiteAccount((s) => s.openCard);
 
-  useScene(section, (p) => {
+  /** The keys have risen, and are on the screen: together, the dock's own can go. */
+  const risen = useRef(false);
+  const inSight = useRef(false);
+  useEffect(() => {
+    const node = words.current;
+    if (node === null) return;
+    const watch = new IntersectionObserver(([entry]) => {
+      inSight.current = entry?.isIntersecting ?? false;
+      setLastKey(inSight.current && risen.current);
+    });
+    watch.observe(node);
+    return () => {
+      watch.disconnect();
+      setLastKey(false);
+    };
+  }, []);
+
+  useScene(run, (p) => {
     const open = span(p, 0.06, 0.82);
     if (left.current !== null) {
       left.current.style.transform = `rotateY(${(open * -100).toFixed(2)}deg)`;
@@ -50,6 +67,8 @@ export function Final(): React.JSX.Element {
       const up = span(p, 0.62, 0.96);
       words.current.style.transform = `translate3d(0, ${((1 - up) * 40).toFixed(1)}px, 0)`;
       words.current.style.opacity = up.toFixed(3);
+      risen.current = up > 0.5;
+      setLastKey(inSight.current && risen.current);
     }
     if (outside.current !== null) {
       outside.current.style.transform = `scale(${(1.12 - open * 0.12).toFixed(4)})`;
@@ -60,33 +79,23 @@ export function Final(): React.JSX.Element {
 
   return (
     <section
-      ref={section}
       id="s-final"
       className={cx(shared.sunrise, styles.final)}
       aria-labelledby="final-title"
     >
-      <div className={cx(scene.stage, street.stage, styles.stage)} data-scene="">
-        <div ref={outside} className={styles.outside}>
-          <div className={cx(scene.box, street.box, street.street)}>
-            <TwoWay picture={HERO_FULL} alt="" className={scene.picture} />
-          </div>
-          <span className={styles.light} aria-hidden="true" />
-          <div className={cx(scene.box, street.box, street.sky)}>
-            <h2 ref={title} id="final-title" className={street.title}>
-              {FINAL.title}
-            </h2>
-          </div>
-          <div className={cx(scene.box, street.box, street.front)}>
-            <TwoWay picture={HERO_CAST} alt={FINAL.sceneLabel} className={scene.picture} />
-          </div>
-          <div className={cx(scene.box, street.box, street.near)}>
-            <SnowHeap />
-          </div>
-          <span ref={glare} className={styles.glare} aria-hidden="true" />
-          <div ref={words} className={cx(street.words, styles.words)}>
-            <p className={street.turn}>{FINAL.turn}</p>
-            <p className={cx(street.lede, styles.lede)}>{FINAL.lede}</p>
-            <div className={cx(street.go, styles.keys)}>
+      <div ref={run} className={styles.run}>
+        <div className={cx(scene.stage, street.stage, styles.stage)} data-scene="">
+          <div ref={outside} className={styles.outside}>
+            <div className={cx(scene.box, street.box, street.street)}>
+              <HeroPicture look="morning" alt={FINAL.sceneLabel} />
+            </div>
+            <div className={cx(scene.box, street.box, street.sky)}>
+              <h2 ref={title} id="final-title" className={cx(street.title, styles.title)}>
+                {FINAL.title}
+              </h2>
+            </div>
+            <span ref={glare} className={styles.glare} aria-hidden="true" />
+            <div ref={words} className={cx(street.go, styles.go)}>
               <PlayKey
                 label={FINAL.play}
                 className={cx(street.play, styles.play)}
@@ -106,18 +115,25 @@ export function Final(): React.JSX.Element {
               )}
             </div>
           </div>
+          <span ref={left} className={styles.left} aria-hidden="true">
+            <i className={styles.lamp} />
+            <i className={styles.handle} />
+            <b>1</b>
+          </span>
+          <span ref={right} className={styles.right} aria-hidden="true">
+            <i className={styles.lamp} />
+            <i className={styles.handle} />
+            <i className={styles.letters} />
+            <b>4</b>
+          </span>
         </div>
-        <span ref={left} className={styles.left} aria-hidden="true">
-          <i className={styles.lamp} />
-          <i className={styles.handle} />
-          <b>1</b>
-        </span>
-        <span ref={right} className={styles.right} aria-hidden="true">
-          <i className={styles.lamp} />
-          <i className={styles.handle} />
-          <i className={styles.letters} />
-          <b>4</b>
-        </span>
+      </div>
+      <div className={cx(street.under, styles.under)}>
+        <div>
+          <p className={street.turn}>{FINAL.turn}</p>
+          <p className={street.lede}>{FINAL.lede}</p>
+        </div>
+        <Spill label={FINAL.box} />
       </div>
     </section>
   );

@@ -7,6 +7,7 @@
  * a date it was not given.
  */
 
+import type { Writer } from './day.ts';
 import type { Status } from './sections.ts';
 
 export const FLAT = {
@@ -187,54 +188,67 @@ export const TOMORROW = {
 } as const;
 
 export interface NewsItem {
-  readonly id: string;
+  readonly id: 'upright' | 'sleet' | 'travel' | 'bosslady';
+  /** Which floor of No. 14 it was said on; the newest is at the top. */
+  readonly floor: string;
   readonly date: string;
   readonly dateTime: string;
   readonly title: string;
   readonly body: string;
-  readonly image: string;
-  /** The same picture cut upright, for the side of a desk. */
-  readonly tall?: string;
+  /** What was said about it, and which of the four in 3B said it. */
+  readonly said: string;
+  readonly by: Writer;
 }
 
 /** Real updates from the studio's own log (docs/DECISIONS.md), newest first. */
 export const NEWS = {
   title: 'Said on the stairs',
+  lede: 'Real news, one floor at a time. The lift is thinking about it.',
   /** Shown only on a story less than seven days old on the reader's own clock. */
   fresh: 'This week',
+  post: 'Not for you',
+  /** On the lift's own display. */
+  lift: 'Thinking',
   items: [
     {
       id: 'upright',
+      floor: '3',
       date: '21 December 2026',
       dateTime: '2026-12-21',
       title: 'Hold your phone however you like',
       body: 'The game now plays upright, the way a phone is held. Sideways still works.',
-      image: '/media/landing/news-upright.webp',
-      tall: '/media/landing/news-upright-tall.webp',
+      said: 'I was holding it upside down.',
+      by: 'freeloader',
     },
     {
       id: 'sleet',
+      floor: '2',
       date: '16 December 2026',
       dateTime: '2026-12-16',
       title: 'Sleet comes to the city',
-      body: 'Rain and snow now fall together, the streets go wet and grey, and nobody owns the right coat.',
-      image: '/media/landing/hero-wide.webp',
+      body: 'Rain and snow now fall together, and the streets go wet and grey.',
+      said: 'It is not rain. It is not snow. It is rude.',
+      by: 'billpayer',
     },
     {
       id: 'travel',
+      floor: '1',
       date: '16 December 2026',
       dateTime: '2026-12-16',
       title: 'Seats at raccoon knee height',
-      body: 'Trains and planes now seat every raccoon at its own size, from the check-in desk to the window seat.',
-      image: '/media/reel/check-in.webp',
+      body: 'Trains and planes now seat every raccoon at its own size.',
+      said: 'My feet touch the floor. Tell nobody I cried.',
+      by: 'boss',
     },
     {
       id: 'bosslady',
+      floor: 'G',
       date: '15 December 2026',
       dateTime: '2026-12-15',
       title: 'The Boss Lady moves in',
-      body: 'Flat 3B gets a fourth flatmate, a clipboard and a whistle. The Boss is staying too.',
-      image: '/media/landing/news-bosslady.webp',
+      body: 'Flat 3B gets a fourth flatmate, a clipboard and a whistle.',
+      said: 'I have a whistle. You will hear about it.',
+      by: 'bosslady',
     },
   ] satisfies readonly NewsItem[],
 } as const;
@@ -277,6 +291,8 @@ export const FINAL = {
   title: 'Your turn.',
   turn: 'New day. Same street.',
   lede: 'They ate it again. Come and do something about it.',
+  /** On the box beside it, the second morning. */
+  box: 'This too',
   play: 'Play now',
   create: 'Create account',
   sceneLabel: 'The four flatmates in the snow outside, looking at you',

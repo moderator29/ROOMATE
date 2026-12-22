@@ -12,10 +12,11 @@ import { cx } from '../../ui/cx.ts';
 import { vars } from '../../ui/style.ts';
 import { useSiteAccount } from '../account/siteAccount.ts';
 import { HERO, NAV, STOPS } from '../copy/landing.ts';
-import { hello } from '../landing/hello.ts';
+import { useHello } from '../landing/hello.ts';
 import { setMenu } from '../landing/menuStore.ts';
 import { PlayKey } from '../PlayKey.tsx';
 import { clockText, DAY_END, DAY_START, goToStop, goToTime, startDay, useDay } from './dayClock.ts';
+import { useLastKey } from './keyStore.ts';
 import styles from './dayDock.module.css';
 
 const LENGTH = DAY_END - DAY_START;
@@ -35,13 +36,15 @@ export function DayDock(): React.JSX.Element {
   const minutes = useDay((s) => s.minutes);
   const stop = useDay((s) => s.stop);
   const again = useSiteAccount((s) => s.status === 'signedIn' || s.returning);
-  const [up, setUp] = useState(false);
+  const [past, setPast] = useState(false);
+  const last = useLastKey((s) => s.shown);
+  const up = past && !last;
 
   useEffect(startDay, []);
 
   useEffect(() => {
     const watch = new IntersectionObserver(([entry]) => {
-      setUp(entry !== undefined && !entry.isIntersecting && entry.boundingClientRect.top < 0);
+      setPast(entry !== undefined && !entry.isIntersecting && entry.boundingClientRect.top < 0);
     });
     const hero = document.getElementById('top');
     const mark = hero?.querySelector('[data-hero-end]');
@@ -52,7 +55,8 @@ export function DayDock(): React.JSX.Element {
   }, []);
 
   /* At the very top the page has not begun: it is still the visitor's own hour. */
-  const { look, minutes: theirs } = hello();
+  const look = useHello((s) => s.look);
+  const theirs = useHello((s) => s.minutes);
   const own = minutes === DAY_START && look !== 'morning';
   const time = clockText(own ? theirs : minutes);
   const label = own

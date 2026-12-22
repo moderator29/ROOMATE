@@ -2,6 +2,9 @@
 
 .final {
   position: relative;
+}
+
+.run {
   height: 220svh;
 }
 
@@ -12,14 +15,6 @@
 .outside {
   position: absolute;
   inset: 0;
-}
-
-/* The next day's sun is lower and warmer than yesterday's. */
-.light {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(var(--site-sunrise-shade), var(--site-sunrise) 34%, transparent 78%);
-  opacity: 0.88;
 }
 
 /* The first second after a dark hall: everything is too bright. */
@@ -35,20 +30,26 @@
   pointer-events: none;
 }
 
-/* The dock has its whole height here, so the words stand above it. */
-.stage .words {
-  will-change: transform, opacity;
+/* The dock may be tall here, so the keys stand over it. */
+.stage .go {
   bottom: var(--site-dock);
+  will-change: transform, opacity;
+  animation: none;
 }
 
-/* Higher up the heap, where it is narrower. */
-@media (min-aspect-ratio: 1/1) {
-  .words .lede {
-    max-width: 11.5em;
-  }
+/* One line, so it sits where two did. */
+.stage .title {
+  margin-top: 0.2em;
 }
 
-.create {
+/* The page ends here, under the dock at its tallest. */
+.final .under {
+  padding-bottom: calc(var(--site-dock) + 24px);
+}
+
+.stage .create {
+  background: var(--site-snow);
+  color: var(--site-ink);
   min-height: 56px;
 }
 
@@ -229,7 +230,7 @@
     width: auto;
   }
 
-  .stage .keys {
+  .stage .go {
     flex-wrap: nowrap;
     gap: 10px;
   }
@@ -254,7 +255,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .final {
+  .run {
     height: auto;
   }
 

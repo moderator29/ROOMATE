@@ -53,7 +53,7 @@
     <!--
       The site opens on snow, not on the game's night, and its first picture
       is asked for before the script that draws it. The game's addresses get
-      neither. The paths are `HERO_SCENE` and `HERO_CAST` in
+      neither. The path is `HERO_FULL` in
       `src/site/media/landingPictures.ts`; `heroPreload.test.ts` holds them
       together.
     -->
@@ -78,8 +78,7 @@
           } else link.fetchPriority = 'high';
           document.head.appendChild(link);
         }
-        ask('/media/landing/hero-' + shape + '-empty.webp', 'image');
-        ask('/media/landing/hero-' + shape + '-cast.webp', 'image');
+        ask('/media/landing/hero-' + shape + '.webp', 'image');
         ask('/fonts/mona-sans-latin.woff2', 'font', 'font/woff2');
       })();
     </script>

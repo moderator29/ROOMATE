@@ -13,6 +13,8 @@ export const LOOK_AT = {
   eyes: 0.2,
   /** The most the neck and head turn, radians either way: past it the body should turn. */
   maxYaw: 1.1,
+  /** The share of any look his head still makes with something at his lips: his eyes do the rest. */
+  sippingShare: 0.1,
   maxPitch: 0.45,
   /** The eye turn, radians, that puts the iris at the edge of its travel. */
   eyeReach: 0.4,

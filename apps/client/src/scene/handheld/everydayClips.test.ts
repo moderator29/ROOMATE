@@ -5,12 +5,14 @@
  * lips is at his lips. A clip added to `HANDHELD_CUES` is held to it here.
  */
 
+import { MathUtils } from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
   CHARACTERS,
   EVERYDAY_CLIP_DEFS,
   HANDHELD_CUES,
   HANDHELD_PROPS,
+  LOOK_AT,
   clearOf,
   type ClipCues,
   type EverydayClip,
@@ -53,8 +55,17 @@ function gap(moment: Moment, cue: HandheldCue): number {
 
 describe.each(CAST)('$id, at everything', ({ model }) => {
   let he: Performer;
+  let glancing: Performer;
   beforeAll(async () => {
     he = await loadPerformer(model);
+    /* As far as his head goes with a drink at his lips when somebody beside him speaks (`LOOK_AT`). */
+    const goes = LOOK_AT.sippingShare * (LOOK_AT.neck + LOOK_AT.head);
+    glancing = await loadPerformer(model, {
+      looking: {
+        left: MathUtils.radToDeg(LOOK_AT.maxYaw * goes),
+        down: MathUtils.radToDeg(LOOK_AT.maxPitch * goes),
+      },
+    });
   }, 120_000);
 
   it.each(CLIPS)(
@@ -106,6 +117,19 @@ describe.each(CAST)('$id, at everything', ({ model }) => {
       if (cue === undefined || end === undefined) throw new Error(`${clip} has nothing to eat`);
       for (const at of [...(cues.lips ?? []), ...(cues.bites ?? [])]) {
         const now = he.at(clip, at);
+        expect(now.thing(cue.prop).point(end).distanceTo(now.mouth), `at ${at}`).toBeLessThan(0.04);
+      }
+    },
+  );
+
+  it.each(CLIPS.filter(([, cues]) => (cues.lips ?? cues.bites) !== undefined))(
+    '%s: and still does when he glances away as he drinks',
+    (clip, cues) => {
+      const cue = cues.props.find((c) => HANDHELD_PROPS[c.prop].mouth !== undefined);
+      const end = cue === undefined ? undefined : HANDHELD_PROPS[cue.prop].mouth?.point;
+      if (cue === undefined || end === undefined) throw new Error(`${clip} has nothing to eat`);
+      for (const at of [...(cues.lips ?? []), ...(cues.bites ?? [])]) {
+        const now = glancing.at(clip, at);
         expect(now.thing(cue.prop).point(end).distanceTo(now.mouth), `at ${at}`).toBeLessThan(0.04);
       }
     },

@@ -83,7 +83,7 @@ import { WornItems } from './WornItems.tsx';
 import { Trimmings } from './Trimmings.tsx';
 import { CarriedThing } from './CarriedThing.tsx';
 import { HeldTools, type PlayingClip } from './HeldTool.tsx';
-import { HandheldDriver } from './handheld/driver.ts';
+import { HandheldDriver, sippingNow } from './handheld/driver.ts';
 import { HandheldProps, handheldReady } from './handheld/HandheldProps.tsx';
 import { jointPaws } from './handheld/pawJoints.ts';
 import { mendWeights } from './tailWeights.ts';
@@ -515,6 +515,7 @@ function GlbRig({
       spineHold.current +=
         (spineWanted - spineHold.current) * (1 - Math.exp(-BODY_FEEL.stanceFade * delta));
       clipPose.take();
+      if (lean.current) handheld?.remember(current.current, lean.current);
       applyPose(pose, stance.current, spineHold.current);
       drawGesture(delta);
       const lift = applyLife(lifeRig, life.current, {
@@ -524,6 +525,7 @@ function GlbRig({
         talking:
           (motion.current.talk ?? 0) > 0.05 && (!authoredNow || current.current === 'seated'),
         lookAt: lookFor(motion.current),
+        sipping: sippingNow(current.current, actions[current.current]?.time ?? 0),
         nod: nodNow(nod.current, motion.current.nod ?? 0, delta),
         idle: stance.current,
         peer: faceDriver.current?.peer() ?? 0,

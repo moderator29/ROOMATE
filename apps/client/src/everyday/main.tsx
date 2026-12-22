@@ -1,6 +1,6 @@
 /**
  * The everyday bench at `/everyday.html` (dev server only, never in a
- * build): one raccoon on a lit floor at a worktop his own height, playing
+ * build): one raccoon in a corner of kitchen (`Kitchen.tsx`), at a worktop his own height, playing
  * an everyday clip, with a camera that shows paw, thing and face. It is
  * where each action is stepped frame by frame and looked at
  * (`tests/e2e/everyday-strip.spec.ts`).
@@ -26,6 +26,7 @@ import '../styles/tokens.css';
 import { CharacterRig } from '../scene/CharacterRig.tsx';
 import { PropEnvironment } from '../scene/props/PropEnvironment.tsx';
 import type { Motion } from '../scene/motion.ts';
+import { Kitchen } from './Kitchen.tsx';
 
 declare global {
   interface Window {
@@ -131,11 +132,11 @@ function Bench(): React.JSX.Element {
 
   return (
     <>
-      <hemisphereLight args={['#fff6ea', '#a58f80', 1.15]} />
+      <hemisphereLight args={['#fff6ea', '#a58f80', 0.95]} />
       <directionalLight
         position={[2.5, 4.5, 4]}
         color="#fff0da"
-        intensity={2.1}
+        intensity={2.6}
         castShadow
         shadow-mapSize={[2048, 2048]}
         shadow-camera-left={-2}
@@ -151,21 +152,7 @@ function Bench(): React.JSX.Element {
         <planeGeometry args={[12, 12]} />
         <meshStandardMaterial color="#d9d2c3" roughness={0.9} />
       </mesh>
-      {/* A worktop built for a raccoon, a cupboard under it, and a wall behind him. */}
-      <group ref={top} position={[0, 0.5, 0.52]} visible={false}>
-        <mesh position-y={-0.02} castShadow receiveShadow>
-          <boxGeometry args={[1.3, 0.04, 0.5]} />
-          <meshStandardMaterial color="#b98a5a" roughness={0.55} />
-        </mesh>
-        <mesh position={[0, -0.54, 0]} castShadow receiveShadow>
-          <boxGeometry args={[1.24, 1, 0.44]} />
-          <meshStandardMaterial color="#2f5148" roughness={0.6} />
-        </mesh>
-      </group>
-      <mesh position={[0, 1.5, -1.1]} receiveShadow>
-        <planeGeometry args={[8, 4]} />
-        <meshStandardMaterial color="#8fa79b" roughness={0.95} />
-      </mesh>
+      <Kitchen top={top} />
       <group ref={actor}>
         <Suspense fallback={null}>
           <CharacterRig characterId={who} motion={motion} framed />

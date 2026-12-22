@@ -33,10 +33,10 @@ const CLIP = process.env['EVERYDAY_CLIP'] ?? 'drink-bottle';
 const WHO = process.env['EVERYDAY_WHO'] ?? 'boss';
 const AT = (process.env['EVERYDAY_AT'] ?? '0.4,0.9,2.3,3.4,4.6,5.6,7.9,9.3').split(',').map(Number);
 /** Where the camera stands from his head, metres: to his left, level, in front. */
-const FROM = (process.env['EVERYDAY_FROM'] ?? '1.45,0.25,2.9').split(',').map(Number);
+const FROM = (process.env['EVERYDAY_FROM'] ?? '1.05,0.22,2.9').split(',').map(Number);
 /** What it looks at, off his head, and how wide: whole upper body by default, a paw when asked. */
-const LOOK = (process.env['EVERYDAY_LOOK'] ?? '-0.06,-0.2,0.12').split(',').map(Number);
-const FOV = Number(process.env['EVERYDAY_FOV'] ?? '32');
+const LOOK = (process.env['EVERYDAY_LOOK'] ?? '-0.02,-0.14,0.12').split(',').map(Number);
+const FOV = Number(process.env['EVERYDAY_FOV'] ?? '25');
 const TAG = process.env['EVERYDAY_TAG'] ?? '';
 
 test('an everyday action, frame by frame', async ({ page }, info) => {

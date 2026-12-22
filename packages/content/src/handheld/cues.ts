@@ -130,6 +130,12 @@ export const REACH = {
   leaveSeconds: 0.28,
   /** Seconds a thing takes to come level, or to tip, in the paw. */
   tipSeconds: 0.3,
+  /**
+   * Around each moment a thing is at his lips his paw goes where his head
+   * goes: this long either side of it, and this long to join in and let go.
+   */
+  lipsSeconds: 0.15,
+  toLipsSeconds: 0.35,
 } as const;
 
 /** A thing dropped: how it falls, drifts ahead of him and tumbles until it lands. */

@@ -342,7 +342,7 @@ export const EVERYDAY_CLIP_DEFS: Readonly<Record<EverydayClip, AuthoredClipDef>>
       k(10.45, STAND, LEAN_IN, R_REACH),
       k(10.8, STAND, LEAN_IN, R_REACH),
       k(11.1, STAND, LET_GO),
-      k(11.45, STAND, { spine: { x: -3 }, chest: { x: -3 }, head: { x: -5 } }),
+      k(11.45, STAND, { spine: { x: -1 }, chest: { x: -2 }, head: { x: 3 } }),
       k(11.8, STAND),
     ],
   },

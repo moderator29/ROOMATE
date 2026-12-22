@@ -112,6 +112,10 @@ const scaleRead = new Vector3();
 const pointAt = new Vector3();
 const baseAt = new Vector3();
 const bodyBack = new Quaternion();
+const pawWas = new Matrix4();
+const headWas = new Matrix4();
+const headMove = new Matrix4();
+const lipsTurn = new Quaternion();
 
 /** A grip as a place and a turn three can use. */
 interface Hold {
@@ -148,6 +152,26 @@ function within(
     most = Math.max(most, Math.min(rise, fall));
   }
   return most;
+}
+
+/** How much a thing is at his lips, 0 to 1, eased in and out. */
+function lipsNow(cues: ClipCues, cue: HandheldCue, seconds: number): number {
+  const lips = [...(cues.lips ?? []), ...(cues.bites ?? [])].map(
+    (at) => [at - REACH.lipsSeconds, at + REACH.lipsSeconds] as const,
+  );
+  return within([...lips, ...(cue.tipped ?? [])], seconds, REACH.toLipsSeconds);
+}
+
+/** The same for whatever a clip has him eat or drink: 0 for a clip with nothing in it. */
+export function sippingNow(clip: string, seconds: number): number {
+  const cues: ClipCues | undefined = HANDHELD_CUES[clip as EverydayClip];
+  if (cues === undefined) return 0;
+  return Math.max(
+    0,
+    ...cues.props
+      .filter((cue) => HANDHELD_PROPS[cue.prop].mouth !== undefined)
+      .map((cue) => lipsNow(cues, cue, seconds)),
+  );
 }
 
 /** Sets a bone's turn in the world. */
@@ -351,15 +375,72 @@ export class HandheldDriver {
     setWorldTurn(side.arm.hand, handWorld);
   }
 
-  /** Turns the paw so the thing it holds stands upright, `weight` of the way. */
-  private level(side: Side, hold: Hold, weight: number): void {
-    if (weight <= 0.001) return;
-    side.arm.hand.getWorldQuaternion(handWorld);
-    axisNow.copy(UP).applyQuaternion(hold.turn).applyQuaternion(handWorld);
+  /** A paw's turn changed so the thing it holds stands upright, `weight` of the way. */
+  private levelled(paw: Quaternion, hold: Hold, weight: number): Quaternion {
+    if (weight <= 0.001) return paw;
+    axisNow.copy(UP).applyQuaternion(hold.turn).applyQuaternion(paw);
     turn.setFromUnitVectors(axisNow, UP);
-    handWant.copy(turn).multiply(handWorld);
-    handWorld.slerp(handWant, weight);
-    setWorldTurn(side.arm.hand, handWorld);
+    return paw.slerp(handWant.copy(turn).multiply(paw), weight);
+  }
+
+  /** His head's joint, found the first time it is asked for. */
+  private head: Object3D | null | undefined = undefined;
+  /** Where the clip alone had his head and his paws this frame, in his own frame. */
+  private readonly posed = {
+    head: new Matrix4(),
+    right: new Matrix4(),
+    left: new Matrix4(),
+    known: false,
+  };
+
+  /**
+   * Call with the clip posed and nothing else on him yet. Whatever turns
+   * his head after that (a look round, a breath, a feeling) would leave a
+   * bottle at his ear: the clip put it to his lips where the clip had them.
+   * Knowing where that was, `update` takes the paw along with the head.
+   */
+  remember(clip: string, base: Object3D): void {
+    this.posed.known = false;
+    if (this.sides === null || HANDHELD_CUES[clip as EverydayClip] === undefined) return;
+    const { right, left } = this.sides;
+    if (this.head === undefined) {
+      let top: Object3D = right.arm.upper;
+      while (top.parent !== null && top !== base) top = top.parent;
+      let found: Object3D | null = null;
+      top.traverse((child) => {
+        if (found === null && /^mixamorig:?Head$/.test(child.name)) found = child;
+      });
+      this.head = found;
+    }
+    if (this.head === null) return;
+    base.updateWorldMatrix(true, true);
+    const back = new Matrix4().copy(base.matrixWorld).invert();
+    this.posed.head.multiplyMatrices(back, this.head.matrixWorld);
+    this.posed.right.multiplyMatrices(back, right.arm.hand.matrixWorld);
+    this.posed.left.multiplyMatrices(back, left.arm.hand.matrixWorld);
+    this.posed.known = true;
+  }
+
+  /** Takes a paw to where the clip had it from his head, wherever his head is now, `weight` of the way. */
+  private withHead(
+    base: Object3D,
+    paw: Paw,
+    side: Side,
+    hold: Hold,
+    upright: number,
+    weight: number,
+  ): void {
+    if (weight <= 0.001 || !this.posed.known || this.head === undefined || this.head === null)
+      return;
+    /* The paw as the clip and the levelling alone would have it, then carried by what his head has done. */
+    pawWas.multiplyMatrices(base.matrixWorld, this.posed[paw]);
+    pawWas.decompose(want, handWant, scaleRead);
+    lipsTurn.copy(this.levelled(handWant.clone(), hold, upright));
+    headWas.multiplyMatrices(base.matrixWorld, this.posed.head);
+    headMove.multiplyMatrices(this.head.matrixWorld, headWas.invert());
+    want.applyMatrix4(headMove);
+    lipsTurn.premultiply(yaw.setFromRotationMatrix(headMove));
+    this.put(side, want.clone(), lipsTurn, weight);
   }
 
   /**
@@ -425,7 +506,7 @@ export class HandheldDriver {
           .add(offset.set(cx, cy, cz).multiplyScalar(arm));
       }
       this.centre.copy(this.latchedCentre).applyQuaternion(bodyTurn).add(baseAt);
-      for (const cue of cues.props) this.place(cue, cues, seconds, size, state);
+      for (const cue of cues.props) this.place(base, cue, cues, seconds, size, state);
     } else if (this.loose > 0 && this.sides !== null) {
       this.loose = Math.max(0, this.loose - LOOSEN_PER_FRAME);
       for (const { paw } of [this.sides.right, this.sides.left])
@@ -451,6 +532,7 @@ export class HandheldDriver {
   }
 
   private place(
+    base: Object3D,
     cue: HandheldCue,
     cues: ClipCues,
     seconds: number,
@@ -497,12 +579,18 @@ export class HandheldDriver {
       this.put(side, want, handWant.clone(), present);
     }
     const gone = cue.dropped !== undefined && seconds >= cue.dropped;
-    if (held && !gone && def.level === true) {
-      this.level(
-        side,
-        hold,
-        (1 - within(cue.tipped, seconds, REACH.tipSeconds)) * (1 - onIt) * (1 - present),
-      );
+    const free = (1 - onIt) * (1 - present);
+    const upright =
+      held && !gone && def.level === true
+        ? (1 - within(cue.tipped, seconds, REACH.tipSeconds)) * free
+        : 0;
+    if (upright > 0.001) {
+      side.arm.hand.getWorldQuaternion(handWorld);
+      setWorldTurn(side.arm.hand, this.levelled(handWorld, hold, upright));
+    }
+    if (held && !gone && def.mouth !== undefined) {
+      const there = lipsNow(cues, cue, seconds);
+      this.withHead(base, cue.paw, side, hold, upright, there * free);
     }
     if (held) {
       side.arm.hand.getWorldPosition(wrist);

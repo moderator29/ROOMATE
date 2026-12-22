@@ -8,7 +8,9 @@
 import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import {
   AnimationMixer,
+  Euler,
   Group,
+  MathUtils,
   Matrix4,
   type Object3D,
   Quaternion,
@@ -61,7 +63,14 @@ export async function loadPerformer(
    * False leaves his paws as the files have them: one joint, no fingers to
    * close. 'open' gives him fingers that nothing closes.
    */
-  { fingers = true }: { readonly fingers?: boolean | 'open' } = {},
+  {
+    fingers = true,
+    looking = null,
+  }: {
+    readonly fingers?: boolean | 'open';
+    /** Turns his head and chest over the clip as the life layer does: degrees left, degrees down. */
+    readonly looking?: { readonly left: number; readonly down: number } | null;
+  } = {},
 ): Promise<Performer> {
   const gltf = await loadFile(url);
   mendWeights(gltf.scene);
@@ -188,6 +197,21 @@ export async function loadPerformer(
       stop();
       stop = play(name, seconds);
       states.clear();
+      driver.remember(name, lean);
+      if (looking !== null) {
+        const turn = (name: string, left: number, down: number): void => {
+          const bone = find(name);
+          if (bone === undefined || bone.parent === null) throw new Error(`${url} has no ${name}`);
+          const parent = bone.parent.getWorldQuaternion(new Quaternion());
+          const world = new Quaternion().setFromEuler(
+            new Euler(MathUtils.degToRad(down), MathUtils.degToRad(left), 0, 'YXZ'),
+          );
+          bone.quaternion.premultiply(parent.clone().invert().multiply(world).multiply(parent));
+          bone.updateMatrixWorld(true);
+        };
+        turn('mixamorigSpine2', 0, looking.down / 3);
+        turn('mixamorigHead', looking.left, looking.down);
+      }
       driver.update(name, seconds, lean);
       root.updateMatrixWorld(true);
       const points: Vector3[] = [];

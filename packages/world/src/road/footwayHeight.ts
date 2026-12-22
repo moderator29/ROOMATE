@@ -45,8 +45,13 @@ export interface KerbLine {
 
 export type GroundHeight = (x: number, z: number) => number;
 
+/** The same, but null past the back of the footway, where the roads cannot say. */
+export type RoadGround = (x: number, z: number) => number | null;
+
 /** Kerbs are looked up by squares this big, metres. */
 const CELL = 8;
+/** Standing on the very edge of the footway is standing on it, metres. */
+const EDGE_M = 0.01;
 /** A point this far past the end of an island's kerb is off the island. */
 const PAST_END_M = 0.02;
 
@@ -70,13 +75,13 @@ function kerbTop(run: KerbLine, s: number): number {
   return height;
 }
 
-/** The ground `back` metres behind a kerb, `s` along it. */
-function behindKerb(run: KerbLine, s: number, back: number): number {
+/** The ground `back` metres behind a kerb, `s` along it; null once past what the road owns. */
+function behindKerb(run: KerbLine, s: number, back: number): number | null {
   if (run.island) {
     if (back > KERB.width + run.verge) return 0;
     return back <= KERB.width ? KERB.height : KERB.height - PAVEMENT.vergeDrop;
   }
-  if (back > KERB.width + run.verge + run.pavement) return 0;
+  if (back > KERB.width + run.verge + run.pavement + EDGE_M) return null;
   const kerb = kerbTop(run, s);
   if (back <= KERB.width) return kerb;
   if (run.verge > 0) {
@@ -89,10 +94,16 @@ function behindKerb(run: KerbLine, s: number, back: number): number {
   return kerb + (KERB.height - kerb) * ((back - KERB.width) / run.pavement);
 }
 
-const known = new WeakMap<readonly KerbLine[], GroundHeight>();
+const known = new WeakMap<readonly KerbLine[], RoadGround>();
 
-/** The height of the ground anywhere on these roads. Worked out once for each layout. */
+/** The height of the ground anywhere on these roads, nought past them. */
 export function footwayHeight(roads: { readonly kerbs: readonly KerbLine[] }): GroundHeight {
+  const ground = roadGround(roads);
+  return (x, z) => ground(x, z) ?? 0;
+}
+
+/** The ground the roads own, and null where they own none. Laid out once for each road plan. */
+export function roadGround(roads: { readonly kerbs: readonly KerbLine[] }): RoadGround {
   const before = known.get(roads.kerbs);
   if (before !== undefined) return before;
 
@@ -117,9 +128,9 @@ export function footwayHeight(roads: { readonly kerbs: readonly KerbLine[] }): G
     }
   }
 
-  const height: GroundHeight = (x, z) => {
+  const height: RoadGround = (x, z) => {
     let nearest = Number.POSITIVE_INFINITY;
-    let found = 0;
+    let found: number | null = 0;
     for (const { run, k } of cells.get(`${String(cellOf(x))}:${String(cellOf(z))}`) ?? []) {
       const a = run.points[k - 1];
       const b = run.points[k];

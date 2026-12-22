@@ -195,18 +195,25 @@ describe('buying and wearing in a room', () => {
     const first: PurseView = purseViewSchema.parse(received(a, PURSE_MESSAGE.purse)[0]);
     expect(first).toMatchObject({ playerId: ada.playerId, balanceMinor: PURSE.start });
 
-    const cap = buyable('flat-cap');
-    if (cap === undefined) throw new Error('the catalogue has no flat cap');
-    // Rich enough for a cap, by the one-time claim, sent over the room.
-    await ask(a, PURSE_MESSAGE.claimLocal, { statedMinor: PURSE.start + cap.priceMinor });
+    // Buying in a room spends the one purse, and the room shows the new balance.
+    const noodles = buyable('instant-noodles');
+    if (noodles === undefined) throw new Error('the catalogue has no noodles');
     const bought: PurseAnswer = purseAnswerSchema.parse(
-      await ask(a, PURSE_MESSAGE.intent, { kind: 'spend', what: { type: 'item', id: 'flat-cap' } }),
+      await ask(a, PURSE_MESSAGE.intent, {
+        kind: 'spend',
+        what: { type: 'item', id: 'instant-noodles' },
+      }),
     );
-    expect(bought).toMatchObject({ ok: true, replayed: false, owned: { 'flat-cap': 1 } });
+    expect(bought).toMatchObject({ ok: true, replayed: false, owned: { 'instant-noodles': 1 } });
     await until(
       'the room shows the new balance',
-      () => coinsOf(b, a.room.sessionId) === PURSE.start,
+      () => coinsOf(b, a.room.sessionId) === PURSE.start - noodles.priceMinor,
     );
+    // A cap is not on sale yet: it arrives with her old save, over the room.
+    await ask(a, PURSE_MESSAGE.claimLocal, {
+      statedMinor: PURSE.start,
+      owned: [{ itemId: 'flat-cap', count: 1 }],
+    });
 
     // Owned is not worn: nothing shows until she puts it on.
     expect(wornSeenBy(b)[a.room.sessionId]).toEqual([]);

@@ -37,6 +37,7 @@ import {
   Vector2,
   Vector3,
 } from 'three';
+import { PIECE_ATTRIBUTE } from '../camera/pieceTable.ts';
 
 export type Vec3 = readonly [number, number, number];
 
@@ -414,6 +415,12 @@ export function geometryFor(shape: PartShape): BufferGeometry {
 export interface PlacedPart {
   readonly part: Part;
   readonly matrix: Matrix4;
+  /**
+   * The slot of the piece this part belongs to (`camera/pieceTable.ts`), so a
+   * whole piece of merged furniture can be cleared from in front of the
+   * lens. Left out, the part is never cleared.
+   */
+  readonly piece?: number;
 }
 
 export interface MergedMesh {
@@ -560,7 +567,18 @@ function bakeGroups(
         }
       }
     }
+    const pieces = items.some(({ placed: one }) => (one.piece ?? 0) > 0)
+      ? new Float32Array(total)
+      : null;
+    if (pieces !== null) {
+      let from = 0;
+      for (const { placed: one, template } of items) {
+        pieces.fill(one.piece ?? 0, from, from + template.count);
+        from += template.count;
+      }
+    }
     const geometry = new BufferGeometry();
+    if (pieces !== null) geometry.setAttribute(PIECE_ATTRIBUTE, new BufferAttribute(pieces, 1));
     geometry.setAttribute('position', new BufferAttribute(position, 3));
     geometry.setAttribute('normal', new BufferAttribute(normal, 3));
     geometry.setAttribute('uv', new BufferAttribute(uv, 2));

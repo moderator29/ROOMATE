@@ -131,6 +131,7 @@ import {
   playCameraLive,
   solidity,
 } from './nearFade.ts';
+import { playerBody } from './cameraView.ts';
 import { cutaway } from './props/materials.ts';
 import { ClipPose } from './clipPose.ts';
 import { WalkRig, carriageFor, feetAreHis, paceOf } from './walk/walkRig.ts';
@@ -198,6 +199,7 @@ import { createFoot, reachFoot, stepFoot, type FootAim, type StepWindow } from '
 
 /** Scratch for the near-camera fade, so no frame allocates a vector. */
 const nearPoint = new Vector3();
+const playerChest = new Vector3();
 const onScreen = new Vector3();
 
 /**
@@ -504,14 +506,21 @@ function GlbRig({
     /*
      * A ghost while he stands between the camera and the player, solid
      * otherwise (`nearFade.ts`). The chest is the measuring point, the same
-     * height the cutaway tube aims at, and the player is where that tube
-     * points; with no tube running there is no player to hide.
+     * height the cutaway tube aims at. The player is where that tube points,
+     * or, out of doors where there is none, where his body was last drawn:
+     * without that nobody on a street ever faded, and a passer-by stood
+     * across the whole picture.
      */
     group.getWorldPosition(nearPoint);
     nearPoint.y += CUTAWAY.eye;
     const fromCamera = camera.position.distanceTo(nearPoint);
     const ease = Math.min(1, (delta * 1000) / NEAR_FADE.easeMs);
-    const focus = cutaway.uCutRadius.value > 0 ? cutaway.uCutFocus.value : null;
+    const focus =
+      cutaway.uCutRadius.value > 0
+        ? cutaway.uCutFocus.value
+        : playerBody.stamp > 0
+          ? playerChest.set(playerBody.x, playerBody.y + CUTAWAY.eye, playerBody.z)
+          : null;
     /*
      * Only someone standing in the way fades. The player never does, and
      * nobody in bed or on his way in or out of one does: a sleeper is below

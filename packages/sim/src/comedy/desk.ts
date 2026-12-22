@@ -135,7 +135,10 @@ export function tickComedyDesk(
     return { desk: next, stages, answered };
   }
 
-  if (!scene.actors.some((actor) => actor.isPlayer)) return { desk: next, stages, answered };
+  /* Nobody to play it to: no player here, or every one of them has their paws full. */
+  if (!scene.actors.some((actor) => actor.isPlayer && actor.busy !== true)) {
+    return { desk: next, stages, answered };
+  }
   const tick = tickComedy(next.director, scene, next.memory, bits);
   next = { ...next, director: tick.director };
   if (tick.started === null) return { desk: next, stages, answered };

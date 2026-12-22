@@ -45,7 +45,6 @@ export const WALL_MOUNTED: ReadonlySet<ObjectKind> = new Set<ObjectKind>([
   'postbox',
   'ac-split',
   'tv-wall',
-  'curtains',
   'garage-door',
 ]);
 
@@ -55,6 +54,24 @@ const FROM_CEILING: ReadonlySet<ObjectKind> = new Set<ObjectKind>([
   'ceiling-fan',
   'pendant-lamp',
 ]);
+
+/**
+ * What fills a hole in a wall or runs its length: it is the wall, and ends
+ * where the wall ends. Everything else on a wall is a thing of its own, and
+ * goes whole.
+ */
+const PART_OF_WALL: ReadonlySet<ObjectKind> = new Set<ObjectKind>([
+  'window',
+  'glazing',
+  'curtains',
+  'door',
+  'garage-door',
+]);
+
+/** True for what is cut where its wall is cut, rather than cleared whole. */
+export function cutWithItsWall(object: Pick<InteriorObjectDef, 'kind' | 'elevation'>): boolean {
+  return hangsOnWall(object) && PART_OF_WALL.has(object.kind);
+}
 
 /** Higher off the floor than any table or counter: a sconce, a wall cupboard, a high shelf. */
 const HUNG_ABOVE_M = 1.2;
@@ -68,20 +85,6 @@ export function hangsOnWall(object: Pick<InteriorObjectDef, 'kind' | 'elevation'
   if (WALL_MOUNTED.has(object.kind)) return true;
   return (object.elevation ?? 0) >= HUNG_ABOVE_M && !FROM_CEILING.has(object.kind);
 }
-
-/** The small things that sit on a surface and would be left behind by one. */
-const CARRIED_BY_SURFACE: ReadonlySet<ObjectKind> = new Set<ObjectKind>([
-  'mug',
-  'books',
-  'bowl',
-  'bottle',
-  'laptop',
-  'plant',
-  'cable',
-  'charger',
-  'towel',
-  'throw',
-]);
 
 /**
  * How far from a wall's centre line a prop can be and still be on it, in
@@ -114,20 +117,45 @@ function onACutWall(object: InteriorObjectDef, cut: readonly WallDef[]): boolean
   );
 }
 
-/** True when this prop is standing on top of one of the dropped shelves. */
-function standingOn(object: InteriorObjectDef, shelves: readonly InteriorObjectDef[]): boolean {
-  if (!CARRIED_BY_SURFACE.has(object.kind)) return false;
+/** The parts of an object this file reads. */
+type Placed = Pick<
+  InteriorObjectDef,
+  'id' | 'kind' | 'x' | 'z' | 'width' | 'depth' | 'height' | 'rotation' | 'elevation'
+>;
+
+/**
+ * Which of `under` this thing stands on, if any. The one answer to that
+ * question: a cut wall's shelf takes its books with it by it, and a counter
+ * cleared from in front of the lens takes its kettle (`camera/standing.ts`).
+ *
+ * It goes by where the thing is, not by a list of kinds: the list had left
+ * out the bread bin. What is itself fixed to a wall or hung from the ceiling
+ * stands on nothing, whatever is under it.
+ */
+export function standingOn<T extends Placed>(object: Placed, under: readonly T[]): T | undefined {
   const base = object.elevation ?? 0;
-  if (base <= 0) return false;
-  return shelves.some((shelf) => {
-    const top = (shelf.elevation ?? 0) + shelf.height;
-    if (Math.abs(base - top) > ON_SHELF) return false;
-    // The shelf's footprint, with a hand's width of slack at each end: a book
-    // is set down near an edge as often as in the middle.
-    const halfWidth = shelf.width / 2 + 0.1;
-    const halfDepth = shelf.depth / 2 + 0.1;
-    return Math.abs(object.x - shelf.x) <= halfWidth && Math.abs(object.z - shelf.z) <= halfDepth;
-  });
+  if (base <= 0 || WALL_MOUNTED.has(object.kind) || FROM_CEILING.has(object.kind)) return undefined;
+  let best: T | undefined;
+  let nearest = ON_SHELF;
+  for (const surface of under) {
+    if (surface.id === object.id) continue;
+    const gap = Math.abs(base - ((surface.elevation ?? 0) + surface.height));
+    if (gap > nearest) continue;
+    /*
+     * The surface's footprint, turned as it is turned, with a hand's width of
+     * slack at each edge: a book is set down near an edge as often as in the
+     * middle.
+     */
+    const turn = (surface.rotation * Math.PI) / 180;
+    const dx = object.x - surface.x;
+    const dz = object.z - surface.z;
+    const along = Math.abs(dx * Math.cos(turn) - dz * Math.sin(turn));
+    const across = Math.abs(dx * Math.sin(turn) + dz * Math.cos(turn));
+    if (along > surface.width / 2 + 0.1 || across > surface.depth / 2 + 0.1) continue;
+    nearest = gap;
+    best = surface;
+  }
+  return best;
 }
 
 /**
@@ -142,6 +170,6 @@ export function hiddenOnCutWalls(
   const dropped = objects.filter((object) => onACutWall(object, cut));
   if (dropped.length === 0) return new Set<string>();
   const shelves = dropped.filter((object) => object.kind === 'shelf');
-  const orphans = objects.filter((object) => standingOn(object, shelves));
+  const orphans = objects.filter((object) => standingOn(object, shelves) !== undefined);
   return new Set([...dropped, ...orphans].map((object) => object.id));
 }

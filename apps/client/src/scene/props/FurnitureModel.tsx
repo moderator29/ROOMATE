@@ -32,11 +32,13 @@ import {
   type InteriorObjectDef,
 } from '@roomate/content';
 import { useAssetGLTF } from '../../perf/gltfLoaders.ts';
+import { perfStats } from '../../perf/stats.ts';
 import { stillCaster } from '../../render/stillCasters.ts';
 import { takeCutaway } from './materials.ts';
 import { takeSeat } from '../seatDent.ts';
 import { watchForeground } from '../camera/foregroundFade.ts';
-import { hangsOnWall } from './wallMounts.ts';
+import { pieceSlot, setPieceSolid } from '../camera/pieceTable.ts';
+import { standingOf } from '../camera/standing.ts';
 
 const DEG = Math.PI / 180;
 
@@ -85,6 +87,8 @@ interface FurnitureModelProps {
   readonly fadeSeconds?: number;
   /** Which level of detail: 0 is the full model, 1 about two fifths of it. */
   readonly level?: 0 | 1;
+  /** The piece it stands on, which it is cleared with. */
+  readonly on?: string | undefined;
 }
 
 /**
@@ -98,8 +102,18 @@ interface Faded {
   readonly transparent: boolean;
 }
 
-function ownMaterials(root: Object3D): Faded[] {
+const owned = new WeakMap<Object3D, readonly Faded[]>();
+
+/*
+ * Once a copy, however often it is asked for: asked twice, the second swap
+ * left the caller holding materials that were no longer on the mesh, and the
+ * piece could not be cleared (React's development build asks twice).
+ */
+export function ownMaterials(root: Object3D): readonly Faded[] {
+  const known = owned.get(root);
+  if (known !== undefined) return known;
   const own: Faded[] = [];
+  owned.set(root, own);
   root.traverse((child) => {
     if (!(child instanceof Mesh)) return;
     const mesh = child as Mesh;
@@ -120,6 +134,7 @@ export function FurnitureModelView({
   model,
   fadeSeconds,
   level = 0,
+  on,
 }: FurnitureModelProps): React.JSX.Element {
   const { scene } = useAssetGLTF(furnitureModelUrl(model.asset, level));
   const placed = useMemo(() => {
@@ -197,7 +212,16 @@ export function FurnitureModelView({
     };
   }, [placed]);
 
+  const root = useRef<Group>(null);
   const age = useRef(0);
+  const landed = useRef(false);
+  useEffect(
+    () => () => {
+      if (landed.current) perfStats.dressingIn -= 1;
+      landed.current = false;
+    },
+    [],
+  );
   useEffect(() => {
     age.current = 0;
     for (const { material } of fading) {
@@ -213,6 +237,10 @@ export function FurnitureModelView({
     age.current = Math.min(fadeSeconds, age.current + delta);
     const k = age.current / fadeSeconds;
     const done = k >= 1;
+    if (done && !landed.current) {
+      landed.current = true;
+      perfStats.dressingIn += 1;
+    }
     const eased = k * k * (3 - 2 * k);
     for (const { material, opacity, transparent } of fading) {
       material.opacity = opacity * eased;
@@ -228,54 +256,41 @@ export function FurnitureModelView({
    * a piece on a faded wall goes with the wall (`camera/foregroundFade.ts`).
    * Its own materials are made only the first time it has to fade.
    */
-  const root = useRef<Group>(null);
-  const elevation = object.elevation ?? 0;
-  const hung = hangsOnWall(object);
+  const standing = useMemo(() => standingOf(object, on), [object, on]);
   useEffect(() => {
     let ghost: readonly (Faded & { readonly depth: boolean })[] | null = null;
-    const stop = watchForeground(
-      {
-        id: object.id,
-        x: object.x,
-        z: object.z,
-        reach: Math.hypot(object.width, object.depth) / 2,
-        top: elevation + object.height,
-        hung,
-      },
-      (opacity) => {
-        if (ghost === null && opacity >= 1) return;
-        ghost ??= (
-          fading.length > 0 ? fading : placed.tiles.flatMap((tile) => ownMaterials(tile.copy))
-        ).map((entry) => ({ ...entry, depth: entry.material.depthWrite }));
-        for (const { material, opacity: whole, transparent, depth } of ghost) {
-          material.opacity = whole * opacity;
-          const blended = transparent || opacity < 0.995;
-          /* A ghost writes no depth, or it would hide a raccoon drawn after it. */
-          material.depthWrite = opacity >= 0.995 ? depth : false;
-          if (material.transparent !== blended) {
-            material.transparent = blended;
-            material.needsUpdate = true;
-          }
+    const stop = watchForeground(standing, (opacity) => {
+      /* Its contact shadow is merged with everyone's, and leaves with it. */
+      setPieceSolid(pieceSlot(object.id), opacity);
+      if (ghost === null && opacity >= 1) return;
+      ghost ??= (
+        fading.length > 0 ? fading : placed.tiles.flatMap((tile) => ownMaterials(tile.copy))
+      ).map((entry) => ({ ...entry, depth: entry.material.depthWrite }));
+      for (const { material, opacity: whole, transparent, depth } of ghost) {
+        material.opacity = whole * opacity;
+        const blended = transparent || opacity < 0.995;
+        /* A ghost writes no depth, or it would hide a raccoon drawn after it. */
+        material.depthWrite = opacity >= 0.995 ? depth : false;
+        if (material.transparent !== blended) {
+          material.transparent = blended;
+          material.needsUpdate = true;
         }
-        if (root.current !== null) root.current.visible = opacity > 0.02;
-      },
-    );
+      }
+      /*
+       * Gone is the material's own switch, not the group's: the piece is a
+       * still shadow caster (`render/stillCasters.ts`), and hiding the
+       * group would have the sun's kept shadow map drawn again each time a
+       * piece came or went as he walked. Its shadow stays on the floor.
+       */
+      const shown = opacity > 0.02;
+      for (const { material } of ghost) material.visible = shown;
+    });
     return () => {
       stop();
       if (ghost !== null && fading.length === 0)
         for (const { material } of ghost) material.dispose();
     };
-  }, [
-    placed,
-    fading,
-    object.x,
-    object.z,
-    object.width,
-    object.depth,
-    object.height,
-    elevation,
-    hung,
-  ]);
+  }, [placed, fading, standing, object.id]);
 
   /* A bed somebody got out of is still that bed when its model is mounted again. */
   useEffect(

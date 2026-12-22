@@ -17,7 +17,7 @@ import { Button, Sheet } from '../ui/index.ts';
 import { Unfold } from '../ui/Unfold.tsx';
 import { useGameStore } from '../game/store.ts';
 import type { GameApi } from '../game/types.ts';
-import { useWorldLoad } from '../perf/worldLoad.ts';
+import { useRoomInSight } from '../perf/worldLoad.ts';
 import { useProfile } from '../state/profile.ts';
 import { ClockPill } from './ClockPill.tsx';
 import { useNewsOpen } from './useNewsOpen.ts';
@@ -38,7 +38,7 @@ export function HourAndRent({ game }: HourAndRentProps): React.JSX.Element {
   const [open, setOpen] = useState(false);
 
   const near = days <= QUEST_COPY.rentAlertDays;
-  const inSight = useWorldLoad((s) => s.stage === 'ready' && !s.curtainUp);
+  const inSight = useRoomInSight();
   /* News once a day, and only where it can be read. */
   const [told] = useNewsOpen(near && inSight ? `rent:${String(days)}` : null, NOTICE_MS);
 

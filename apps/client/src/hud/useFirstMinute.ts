@@ -6,7 +6,7 @@
  */
 
 import { useLayoutEffect, useState, useEffect } from 'react';
-import { useWorldLoad } from '../perf/worldLoad.ts';
+import { useRoomInSight } from '../perf/worldLoad.ts';
 import { useFlatCoachStep } from '../state/welcome.ts';
 import { partsToCome } from './firstMinute.ts';
 
@@ -14,7 +14,7 @@ const TICK_MS = 1000;
 
 export function useFirstMinute(): void {
   const step = useFlatCoachStep()?.id ?? null;
-  const seen = useWorldLoad((s) => s.stage === 'ready' && !s.curtainUp);
+  const seen = useRoomInSight();
   const [seconds, setSeconds] = useState(0);
   const toCome = partsToCome(step, seconds).join(' ');
   const waiting = toCome !== '' && seen;

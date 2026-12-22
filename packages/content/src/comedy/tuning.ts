@@ -22,6 +22,11 @@ export const COMEDY_TUNING = {
    * flat's own, so two flats do not open on the same second.
    */
   arrival: { quietSeconds: 20, walkedMetres: 1, settleMinutes: 3 },
+  /**
+   * Sim minutes left alone after a job a player chose is done, so a scene
+   * lands on a player looking at a clean sink and never on the last wipe.
+   */
+  afterJobMinutes: 2,
   /** How well a character fits a role nobody wrote them into. */
   defaultFit: 1,
   /** A real player is this much more likely to be cast in a role they fit. */

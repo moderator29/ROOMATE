@@ -100,11 +100,86 @@ What changed, and where:
 - **Upright he stands 0.3 m toward the stick's side**, so the action keys' column is clear of him (`CAMERA_INDOOR.upright.sideShift`); it follows the left-handed setting.
 - **A gamepad's right stick turns the camera and the triggers zoom**, at the limits a finger has (`input/padCamera.ts`). Not tried on a real pad.
 
+### Found on the way: the lens did not follow him onto a seat
+
+Unwind at the sofa ("Sprawl the sofa") and the raccoon was not in the picture. I first put it down to my ghosted sofa writing depth; a re-shoot proved that wrong. The read-out said why: the mover stayed at 4.20, 3.10, where he stood, while his body was drawn at 4.48, 0.57, 3.84, on the cushion. The rig watched the mover, so it framed the floor he had left, and his body lay low, behind the sofa's back and off the aim. (The 0.30 on `nearFadeMin` in that read-out was a roommate near the lens: the player's own raccoon is never near-faded.)
+
+Fixed in the camera only: the rig watches where his body is drawn (`playerBody` in `scene/cameraView.ts`, written by `LocalPlayer`), eased like any other move of the aim; and the piece he is on is drawn at 42% whenever any of it is on the lens's side of him. Stills and read-outs for the sofa, bed A and the balcony stool are in this folder as `rest-<name>-390x844.jpg` once their lock turns have run. `bodyPose` read "idle" during the sprawl; that has gone to lane `motion`.
+
+### What my pixel heights measured, and what they measure now
+
+Until 22 December the "box" was a box of the height a raccoon is meant to be, put through the real camera. It could not notice a body drawn at another size. `window.__roomateDrawnBox()` now takes the posed bounds of the skinned meshes standing where his body is; the shooter reports that and says which it used. World's play-camera frames, which read as 40% by eye, were reproduced on 14abc0b4a and on my tip with world's own entry: the same camera on both (3.95 m, 20 degrees, 70 degree lens), about 28% by the box, and about 28% measured in world's own frame. Seen from behind he reads bigger than he measures.
+
 Known and not fixed:
 
-- **Seated on the sofa he is behind its back.** The sofa faces north and the lens is south-east; he is now seen through it, which is honest but not good. The right fix is an action framing that turns the lens to the front of the piece, which needs the indoor turn to go further than 70 degrees each way. Now that walls fade from any side that may be possible; not tried.
+- **Seated on the sofa he is seen from behind, through it.** The right fix is an action framing that turns the lens to the front of the piece, which needs the indoor turn to go further than 70 degrees each way. Now that walls fade from any side that may be possible; not tried.
 - Furniture built from code parts and merged cannot be cleared one piece at a time. A tall one in the way is cut by the tube as before.
 - `tests/e2e/camera.spec.ts` has not been run against the new rest rule.
+
+## His size on screen is one number (22 December, latest ruling)
+
+The founder still read him as big. The rest framing is now a share of the screen's height, and the arm is worked out from it (`armForShare` in `scene/cameraFraming.ts`), so nothing about a room's size is in the rig.
+
+- `CAMERA_SUBJECT` in `packages/content/src/camera.ts`: `presets { roomInView: 0.2, closer: 0.25 }`, `rest: 'roomInView'`, pinch from 0.16 to 0.30, kept between sessions. Changing the default is that one word.
+- Upright, 18 degrees down, 70 degree lens: 20 percent is a 4.72 m arm, 25 percent is 3.78 m. The only clamp is the room's own ceiling.
+
+The pair, at 390x844: `docs/screens/t22-controls/pair-20-vs-25-390x844.jpg`. At each spot the moment is held (`?debug=1`, `__roomateHold`: the flat's sim and every animation stand still, the camera goes on) and both framings are taken of the same instant, so hour, pose and flatmates are the same and only the framing differs. Between spots the clock runs, 14:12 to 14:17. Stills are what the browser drew, then scaled into the sheet. Height is his posed outline: every third vertex of the skinned meshes, posed, through the real camera (`__roomateDrawnBox`). "Hidden" is a line from the lens to his feet, chest and head. Full rows in `measured/pair-20-390x844.json` and `pair-25-390x844.json`.
+
+| Place     | 20 percent       | 25 percent       | Hidden       |
+| --------- | ---------------- | ---------------- | ------------ |
+| Hall      | 20% (169 px)     | 25.1% (212.1 px) | 0 and 0 of 3 |
+| Living A  | 20.7% (174.4 px) | 26% (219.8 px)   | 0 and 0 of 3 |
+| Living B  | 20.2% (170.5 px) | 25.5% (214.9 px) | 0 and 0 of 3 |
+| Kitchen   | 20.2% (170.9 px) | 25.5% (215.3 px) | 0 and 0 of 3 |
+| Bathroom  | 20.4% (172.1 px) | 25.6% (216.4 px) | 0 and 0 of 3 |
+| Bedroom A | 20.3% (171.2 px) | 25.5% (214.9 px) | 0 and 0 of 3 |
+| Bedside   | 20.4% (171.8 px) | 25.6% (215.9 px) | 0 and 0 of 3 |
+| Bedroom C | 20.6% (174.2 px) | 26% (219.6 px)   | 0 and 0 of 3 |
+
+He is whole in all sixteen. What is left over 20 and 25 is the breath he is on and the reach of his muzzle toward the lens.
+
+**A correction.** This page said he read up to 3 points over because the room frame slid him nearer the lens. That was wrong: the room frame is off at the play zoom. It was the follow's slack. The aim may trail him by 0.34 m in any direction, and along the line to the lens that is his size. The slack in depth is now 0.05 m (`CAMERA_FEEL.deadzoneDepth`); across the screen it is unchanged. `cameraFollow.test.ts`.
+
+### Furniture in the way, second pass
+
+What the sheet of 22 December's morning showed and why:
+
+- **The kitchen counter was shredded and the bathroom fittings cut open.** Furniture built from code parts is merged into one mesh a surface, so it could not be hidden by the piece and a tube was cut through it. Each piece now has a slot in one small texture (`camera/pieceTable.ts`), written into its vertices by the merge, and is cleared whole. No draw call and no material added; four bytes a vertex on merged furniture. The tube cuts nothing under the low camera.
+- **The picture behind the hall's lens and the kettle never cleared.** The piece's own materials were swapped in twice by React's development build and the fade held the set that was not on the mesh. Swapped once a copy now. Development build only; `ownMaterials.test.ts`.
+- **A kettle hung in the air where its counter had been.** What stands on a piece goes with it (`camera/standing.ts`), and so does its contact shadow.
+- **Ghosts at rest.** A piece is here or gone, over 200 ms; it comes back 12 cm later than it went, so it does not flicker. Only the piece he is using may be see-through.
+- **What counts as in the way** is his outline: eighteen lines from the lens to him, against the piece's own box, turned as it is turned. It was a circle round the piece, which reached him from the side of a long counter.
+- **The dotted strip where a wall ends** is a line: the fade band is 3 cm, not 35.
+
+For lane `world`, not fixed here because the flat is being replaced: from the bathroom and the bedrooms the lens stands outside and the lower left of the picture is the facade below the floor; the light strips under the kitchen cupboards and over bedroom C's desk read as loose bars; the hall's slat wall ends in a broken line. For `bodies`: a flatmate close to the lens is a see-through ghost over the lower half (living B).
+
+### The first look on arrival
+
+On arriving, the lens stands a quarter to his front, holds two seconds and eases round behind him; walking ends it at once (`scene/camera/arrival.ts`, `CAMERA_ARRIVAL`). World's first-frame shots showed the two seconds were spent before anyone could see him. Two causes, both mine: the clock ran from the first frame his body was live, and the frames just after a room appears are long ones. The clock now counts only while the loading card and the curtain are off and he is drawn, and a frame counts for at most 100 ms. `arrival.test.ts` holds both.
+
+## Out of doors (22 December)
+
+The default view on the street looked at his back against a wall. The pitch was not why: at 11 degrees the horizon was already 36 percent down, behind a building. The rig took a bearing once, from the house's fixed angle, and kept it for as long as nothing stood behind the lens; it never asked what it was looking at.
+
+- **The picture is the data** (`CAMERA_STREET.frame`): where the horizon and his feet fall, how tall he is and how far off the middle, as shares of the screen, for a street and for a square. A room keeps `CAMERA_SUBJECT`. `lensFor` works out the lens; nothing is searched for. `outdoorFraming.test.ts` puts it through a real camera at the six playing sizes, and refuses the old numbers.
+- **The view runs along the street he is on**, toward the end he is going to (`scene/camera/streetHeading.ts`); in open ground it looks the way he goes, or the nearest way that is not a wall within 16 m. It is counted in metres he has really covered, averaged over 1.2 m, never in how he is turned or how fast he moves: standing turns nothing, and turning back brings the view round once, about 3 m later, with today's mover and with one that brakes and plants.
+- **Put down somewhere, the view starts behind him** (`arriveBehind.ts`, its own commit) and eases along the street in 520 ms, starting when the loading card is off.
+- **His drag wins.** While a finger is on the picture and for 1.2 s after, nothing turns it back; his drag is no longer smoothed.
+- **Nobody stands across the picture.** A person less than half way from the lens to him, and on the line, is not drawn. Out of doors nobody had ever faded: the fade did not know where he was.
+
+Measured at 390x844, midday, same light, districts' tip aca71b176 merged with this branch in a throwaway worktree (removed, never pushed): horizon / his height / feet, percent of the screen from the top; his middle, percent from the left; the way the view looks, degrees. Height and feet are his posed outline; the horizon comes from the pitch and lens the rig drew with. `tools/dev/shoot-outdoors.ts`, frames in `docs/screens/t22-controls/outdoors/`.
+
+| Place                       | Before                          | After                         |
+| --------------------------- | ------------------------------- | ----------------------------- |
+| Market Row, the corner shop | 36.1 / 31.9 / 75.2 / 47 / 325   | 37 / 20.3 / 66.8 / 45.5 / 90  |
+| Market Row, Number 14       | 36.1 / 122.8 / 169.4 / 13 / 325 | 37 / 19.2 / 65.8 / 46.4 / 270 |
+| Fairlight Square            | 36.1 / 22 / 67.3 / 48.4 / 125   | 36 / 19.5 / 64.8 / 44.9 / 0   |
+
+At Number 14 the old view was pulled in against his back by the wall behind it.
+
+Known: in the square one seated regular still fills the lower left corner; she is not drawn by the crowd or the flatmates' rig. Trees, poles and awnings close to the lens are not cleared.
+
+For `d22-drive`: the bearing is decided in one place in `CameraRig.tsx` (`way.heading`), on foot and at the wheel; `followRide` gives it the car's nose. `openCameraYaw` is gone, so the wrap round it becomes that call.
 
 ## Camera, first look (before any camera change)
 

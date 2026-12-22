@@ -18,6 +18,7 @@ import {
   type TowerBox,
 } from '@roomate/world';
 import { MARKET_ROW_LAYOUT } from './marketRowLayout.ts';
+import type { OutdoorWays } from '../scene/camera/streetHeading.ts';
 import {
   marketRowFrontage,
   marketRowObstacles,
@@ -124,3 +125,9 @@ export const MARKET_ROW_BANNERS: BannerPlan = planBanners({
   buildings: MARKET_ROW_LAYOUT.buildings,
   wall: MARKET_ROW_WALL.boxes,
 });
+
+/** The Row's streets and its square, for the camera to look along (`scene/camera/streetHeading.ts`). */
+export const MARKET_ROW_WAYS: OutdoorWays = {
+  streets: MARKET_ROW_LAYOUT.streets,
+  squares: MARKET_ROW_LAYOUT.square === null ? [] : [MARKET_ROW_LAYOUT.square],
+};

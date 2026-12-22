@@ -66,6 +66,9 @@ import {
   weeklyRentForHome,
   QUEST_COPY,
   COMEDY_TUNING,
+  NEEDS,
+  NEED_KEYS,
+  TOUR,
 } from '@roomate/content';
 import type { EmoteMark } from '@roomate/shared';
 import {
@@ -208,7 +211,9 @@ import { useProfile } from '../state/profile.ts';
 import { useNotices } from '../state/notices.ts';
 import { useNetStore } from '../net/store.ts';
 import { simHeldNow } from '../state/pause.ts';
-import { nextFlatStep, type WelcomeStepId } from '../state/welcomeSteps.ts';
+import { useTourCard } from '../state/tourCard.ts';
+import { roomInSight } from '../perf/worldLoad.ts';
+import { TOUR_START, stepTour, tourHolds, type Tour } from './tour.ts';
 import { useQuestsDone } from '../state/questsDone.ts';
 import { debugEnabled } from '../perf/stats.ts';
 import { feltInFlat } from '../screens/larder/feltInFlat.ts';
@@ -276,24 +281,11 @@ const MEAL_VERB = 'eat';
 /** The absolute sim minute a new raccoon arrives: the opening showcase counts from here. */
 const ARRIVED_MINUTE = CLOCK.startDay * 1440 + CLOCK.startHour * 60;
 
-/**
- * True while the first-run coach is still teaching the stick or the action
- * button: the opening bit waits for it rather than landing a five-answer
- * sheet on a player who has not walked yet (COM-148).
- */
-function stillCoaching(): boolean {
-  const step = coachStep();
-  return step !== null && COACH_BEFORE_COMEDY.has(step);
+/** He has done what one of the tour's first two cards asks, whichever card is up. */
+function learned(step: 'move' | 'interact'): void {
+  const { welcome, completeWelcomeStep } = useProfile.getState();
+  if (!welcome.skipped) completeWelcomeStep(step);
 }
-
-/** The card the first-run coach is on, if it is still teaching. */
-function coachStep(): WelcomeStepId | null {
-  const { done, skipped } = useProfile.getState().welcome;
-  return skipped ? null : (nextFlatStep(done)?.id ?? null);
-}
-
-/** The coach's steps the opening bit must not interrupt. */
-const COACH_BEFORE_COMEDY: ReadonlySet<WelcomeStepId> = new Set(['move', 'interact']);
 
 function isCulpritChoice(choice: ChoiceKind): choice is CulpritChoice {
   return (CULPRIT_CHOICES as readonly ChoiceKind[]).includes(choice);
@@ -1555,6 +1547,13 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     useComedy.getState().soloFlat === null ? (readFlatSave()?.comedy ?? null) : null;
   /* How far into this visit the player is: no scene lands on somebody still arriving. */
   let arrival: Arrival = arriveAt(options.spawn.x, options.spawn.z);
+  /* The sim minute he is left alone until: what he chose finishes first, and so does the tour. */
+  let aloneUntil = Number.NEGATIVE_INFINITY;
+  /* What the house has yet to roll for: it waits for him, and is never let go. */
+  let owed = { argument: false, phase: false };
+  let tour: Tour = TOUR_START;
+  /** Sim minutes of this visit that went by behind the loading door. */
+  let unseenMinutes = 0;
   const soloShop: SoloShop = {
     buy: (buyableId) => useThings.getState().buy(buyableId, wholeMinute(state.clock)).ok,
     cook: (recipeId) => useLarder.getState().cookRecipe(recipeId, 'cooker', state.clock.day).ok,
@@ -1570,8 +1569,101 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       cleanliness: state.household.cleanliness,
       landlord: state.landlord,
       larder: useLarder.getState().larder,
-      arriving: stillArriving(arrival, stillCoaching()),
+      /* A visit where he never takes a step is not left without a scene for ever. */
+      arriving:
+        arrival.seconds < TOUR.firstStepSeconds
+          ? stillArriving(arrival, stillCoaching())
+          : justIn(arrival) || stillCoaching(),
+      busy: leftAlone(),
     };
+  }
+
+  /** He is at something of his own, or a breath past it: nothing opens a sheet over him. */
+  function leftAlone(): boolean {
+    return simMinute() < aloneUntil;
+  }
+
+  /**
+   * True while the tour has a card up that is still his to answer: nothing
+   * opens a sheet over somebody being shown round (COM-148). Never for long:
+   * see `tour.ts`.
+   */
+  function stillCoaching(): boolean {
+    return tourHolds(tour, livedMinutes());
+  }
+
+  /** A scene or a house event has the player: the tour stands still, out of sight. */
+  function hasHim(): boolean {
+    return (
+      state.pendingEvent !== null ||
+      useShowcase.getState().run !== null ||
+      (useComedy.getState().soloFlat?.desk.director.running ?? null) !== null
+    );
+  }
+
+  function walkTheTour(seconds: number): void {
+    if (hasHim()) return;
+    const { welcome, completeWelcomeStep } = useProfile.getState();
+    const stepped = stepTour(tour, {
+      x: state.x,
+      z: state.z,
+      seconds,
+      done: welcome.done,
+      skipped: welcome.skipped,
+      inReach: useGameStore.getState().nearby.length > 0,
+      needLow: NEED_KEYS.some((key) => state.needs[key] < NEEDS.complainBelow),
+      quest: useGameStore.getState().quest !== null,
+      acting: state.action !== null,
+    });
+    tour = stepped.tour;
+    if (stepped.finished !== null) completeWelcomeStep(stepped.finished);
+  }
+
+  /** Last in the step: the clock may stop for an answer, and the card must be gone by then. */
+  function showTheTour(): void {
+    const card = hasHim() || !roomInSight() ? null : tour.card;
+    if (useTourCard.getState().card !== card) useTourCard.setState({ card });
+  }
+
+  /** Sim minutes of his new life he has been able to see. */
+  function livedMinutes(): number {
+    return simMinute() - ARRIVED_MINUTE - unseenMinutes;
+  }
+
+  function leaveAlone(): void {
+    const { afterJobMinutes } = COMEDY_TUNING;
+    const now = simMinute();
+    if (!roomInSight()) aloneUntil = Math.max(aloneUntil, now + afterJobMinutes);
+    if (stillCoaching()) {
+      const left = Math.max(0, TOUR.holdsUntilMinutes - livedMinutes());
+      aloneUntil = Math.max(aloneUntil, now + Math.min(TOUR.afterMinutes, left));
+    }
+    if (state.action !== null || state.approach !== null) {
+      aloneUntil = Math.max(aloneUntil, now + afterJobMinutes);
+    }
+  }
+
+  /** What the house has been waiting to put to him, at this hour of its clock. */
+  function rollHouse(clock: SimClock): void {
+    const rolls = [
+      ...(owed.argument ? [{ chance: 1, events: [FLAT_ARGUMENT] }] : []),
+      ...(owed.phase ? [{ chance: EVENT_CHANCE_PER_PHASE, events: undefined }] : []),
+    ];
+    owed = { argument: false, phase: false };
+    for (const { chance, events } of rolls) {
+      if (state.pendingEvent !== null) return;
+      const roll = rollEvent(state.director, clock, chance, events);
+      state.director = roll.state;
+      if (!roll.fired) continue;
+      state.pendingEvent = roll.fired;
+      state.eventOutcome = null;
+    }
+  }
+
+  /** Asleep: the one job the night's promised bit may cut short, and pays out as it does. */
+  function sleeping(): boolean {
+    const verb = state.action?.effects.verb;
+    return verb === 'sleep' || verb === 'nap';
   }
 
   function landComedy(solo: SoloComedy, answered: Answered, choice?: ChoiceKind): SoloComedy {
@@ -1619,11 +1711,14 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     if (usePlace.getState().place !== HOME_UNIT || useShowcase.getState().run !== null) {
       return solo;
     }
-    const scene = soloScene(soloFlat(), solo);
+    const flat = soloFlat();
+    const woken = sleeping();
+    if (flat.busy && !woken) return solo;
+    const scene = soloScene({ ...flat, busy: false }, solo);
     const due = showcaseDue(solo.showcase, scene, solo.desk.director.seed, ARRIVED_MINUTE);
     /* A promised bit keeps its own hour, but never lands the moment the flat opens. */
-    if (due === null || justIn(arrival)) return solo;
-    if (due.kind === 'opening' && stillCoaching()) return solo;
+    if (due === null || justIn(arrival) || stillCoaching()) return solo;
+    if (due.kind === 'opening' && woken) return solo;
     const begun = startShowcase(solo.desk, scene, due.bitIds);
     const run = begun.started;
     if (run === null) return { ...solo, desk: begun.desk };
@@ -1639,9 +1734,9 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     }
     const witness = run.cast.witness === undefined ? undefined : run.characters[run.cast.witness];
     /*
-     * Whatever he was doing, he is up and at the fridge now. A sleep (or
-     * anything else) cut short keeps the share of its needs he got, so the
-     * night's rest so far is not lost (COM-141).
+     * If he was asleep he is up and at the fridge now. The sleep cut short
+     * keeps the share of its needs he got, so the night's rest so far is not
+     * lost (COM-141). Anything else he chose has finished by now.
      */
     if (state.action !== null) note('cancel', performance.now());
     abandonAction();
@@ -1713,14 +1808,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     for (const line of flat.speech) say(line.text, nowMs, line.agentId);
     explainDecisions(nowMs);
 
-    if (flat.argument && !state.pendingEvent) {
-      const roll = rollEvent(state.director, nextClock, 1, [FLAT_ARGUMENT]);
-      state.director = roll.state;
-      if (roll.fired) {
-        state.pendingEvent = roll.fired;
-        state.eventOutcome = null;
-      }
-    }
+    if (flat.argument) owed = { ...owed, argument: true };
 
     const house = stepHousehold(
       state.household,
@@ -1765,9 +1853,15 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       );
     }
 
-    arrival = stepArrival(arrival, dtSeconds, state.x, state.z);
+    /* Behind the loading door the clock runs and he sees none of it: his own time has not begun. */
+    const seen = roomInSight();
+    if (!seen) unseenMinutes += dtHours * 60;
+    arrival = stepArrival(arrival, seen ? dtSeconds : 0, state.x, state.z);
+    if (seen) walkTheTour(dtSeconds);
+    leaveAlone();
     /* He has walked: that was the whole of the first lesson. */
-    if (arrival.walked && coachStep() === 'move') useProfile.getState().completeWelcomeStep('move');
+    if (arrival.walked) learned('move');
+    if (state.action !== null) learned('interact');
     stepComedy();
 
     // A day finished without going hungry counts towards the eating quest.
@@ -1793,15 +1887,12 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     const phase = clockPhase(nextClock);
     if (phase !== state.lastPhase) {
       state.lastPhase = phase;
-      if (!state.pendingEvent) {
-        const roll = rollEvent(state.director, nextClock, EVENT_CHANCE_PER_PHASE);
-        state.director = roll.state;
-        if (roll.fired) {
-          state.pendingEvent = roll.fired;
-          state.eventOutcome = null;
-        }
-      }
+      /* What the last part of the day still owes comes now, whatever he is at: late, never lost. */
+      if (owed.phase || owed.argument) rollHouse(previous);
+      owed = { ...owed, phase: true };
     }
+    if ((owed.phase || owed.argument) && !leftAlone()) rollHouse(nextClock);
+    showTheTour();
 
     const quests = stepQuests(state.quests, questContext());
     state.quests = quests.state;
@@ -2208,7 +2299,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       }
       state.met.add(characterId);
       /* The first press of the main key, whatever it did, is the second lesson. */
-      if (coachStep() === 'interact') useProfile.getState().completeWelcomeStep('interact');
+      learned('interact');
       say(GREETING[characterId] ?? GREETING.default, nowMs, characterId);
       tellStory({ type: 'talked', character: characterId });
       push();

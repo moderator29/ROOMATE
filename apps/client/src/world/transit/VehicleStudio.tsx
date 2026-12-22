@@ -72,7 +72,7 @@ function Showpiece({
       1,
     );
   });
-  return <VehicleFleetMesh capacity={1} handle={handle} prepare={[kindId]} />;
+  return <VehicleFleetMesh capacity={1} handle={handle} prepare={[kindId]} sky="day" />;
 }
 
 export interface VehicleStudioProps {

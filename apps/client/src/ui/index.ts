@@ -7,7 +7,6 @@
  */
 
 export { ActionTag, type ActionTagProps } from './ActionTag.tsx';
-export { AlertCard, type AlertCardProps } from './AlertCard.tsx';
 export { Avatar, type AvatarProps } from './Avatar.tsx';
 export { Badge, type BadgeProps, type BadgeTone } from './Badge.tsx';
 export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from './Button.tsx';

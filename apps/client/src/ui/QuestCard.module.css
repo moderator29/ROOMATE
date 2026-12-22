@@ -8,13 +8,18 @@
   position: relative;
   max-width: min(280px, 64vw);
   border-radius: var(--hud-radius);
-  background: var(--hud-glass);
+  background: var(--hud-still);
   color: var(--hud-ink);
-  box-shadow: var(--hud-rim), var(--hud-shadow);
+  box-shadow: var(--hud-rim);
+  transition:
+    background-color var(--motion-state) var(--ease-standard),
+    box-shadow var(--motion-state) var(--ease-standard);
 }
 
+/* News, or being read: lifted off the room until it folds. */
 .open {
-  background: var(--hud-glass-press);
+  background: var(--hud-lift);
+  box-shadow: var(--hud-rim), var(--hud-shadow);
 }
 
 .line {

@@ -11,6 +11,7 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { CalendarClock } from '../ui/icons/index.ts';
 import { formatNumber, PHASE_LABEL, t, WINTER, type DayPhase } from '@roomate/content';
 import { formatClock } from '@roomate/sim';
 import { weatherToday } from '../world/weatherNow.ts';
@@ -33,7 +34,12 @@ const PHASE_PITCH: Readonly<Record<DayPhase, number>> = {
 /** How long the turn-over runs. Matches `turnOver` in the stylesheet. */
 const TURN_MS = 620;
 
-export function ClockPill(): React.JSX.Element {
+export interface ClockPillProps {
+  /** Rent is near: the date's mark takes the sky's place, and the hour opens it. */
+  readonly due?: { readonly label: string; readonly onOpen: () => void } | undefined;
+}
+
+export function ClockPill({ due }: ClockPillProps): React.JSX.Element {
   const clock = useGameStore((s) => s.clock);
   const phase = useGameStore((s) => s.phase);
   /* The city's sky, the one the street and its sound are under. */
@@ -70,11 +76,37 @@ export function ClockPill(): React.JSX.Element {
     };
   }, [phase]);
 
+  const shape = cx(styles.pill, styles.clockPill, turning && styles.hourTurn);
+  const day = (
+    <>
+      <span className={styles.clockDay}>
+        {t('hud.clock.day', { day: formatNumber(clock.day) })}
+      </span>
+      <span className={cx(styles.clockDivider, styles.clockDay)} aria-hidden />
+      <span className={styles.figure}>{formatClock(clock)}</span>
+    </>
+  );
+
+  if (due !== undefined) {
+    return (
+      <button
+        type="button"
+        className={cx(shape, styles.clockDue)}
+        aria-label={`${formatClock(clock)}. ${due.label}`}
+        data-testid="clock-pill"
+        onClick={() => {
+          haptic('open');
+          due.onOpen();
+        }}
+      >
+        <CalendarClock size={16} aria-hidden />
+        {day}
+      </button>
+    );
+  }
+
   return (
-    <div
-      className={cx(styles.pill, styles.clockPill, turning && styles.hourTurn)}
-      data-testid="clock-pill"
-    >
+    <div className={shape} data-testid="clock-pill">
       <span
         className={styles.phaseIcon}
         role="img"
@@ -85,11 +117,7 @@ export function ClockPill(): React.JSX.Element {
       >
         <Icon size={16} aria-hidden />
       </span>
-      <span className={styles.clockDay}>
-        {t('hud.clock.day', { day: formatNumber(clock.day) })}
-      </span>
-      <span className={cx(styles.clockDivider, styles.clockDay)} aria-hidden />
-      <span className={styles.figure}>{formatClock(clock)}</span>
+      {day}
       {/* The hour and the sky have names as well as an icon, where there
           is room for them. On a phone the icon says both in 16 pixels. */}
       <span key={phase} className={styles.phaseWord}>

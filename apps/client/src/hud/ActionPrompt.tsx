@@ -22,20 +22,23 @@
  * cancel.
  */
 
-import { Fragment, useEffect, useState } from 'react';
-import { Footprints, Hand, UserRound, type IconComponent } from '../ui/icons/index.ts';
+import { Fragment, useEffect, useRef, useState } from 'react';
+import type { IconComponent } from '../ui/icons/index.ts';
 import {
   ACTION_COPY,
   VERB_LABEL,
   getCharacter,
   objectLabel,
   objectSubtitle,
+  type CharacterId,
   type InteractionVerb,
   t,
 } from '@roomate/content';
-import { Sheet, tap } from '../ui/index.ts';
+import { Sheet, tap, usePresence } from '../ui/index.ts';
 import { cx } from '../ui/cx.ts';
+import { Portrait } from '../kit/index.ts';
 import { DoingCard } from './DoingCard.tsx';
+import { VERB_ICON } from './verbIcon.ts';
 import { useGameStore } from '../game/store.ts';
 import type { GameApi } from '../game/types.ts';
 import styles from './hud.module.css';
@@ -44,8 +47,13 @@ export interface ActionPromptProps {
   readonly game: GameApi;
 }
 
-interface MainKeyProps {
-  readonly icon: IconComponent;
+/** Must match `--motion-exit`, which the key's way out runs on. */
+const EXIT_MS = 180;
+
+/** What the gold key offers now. */
+interface Offer {
+  /** The thing itself: its mark, or the roommate's own face. */
+  readonly mark: IconComponent | CharacterId;
   readonly word: string;
   /** What it acts on, for the ear: the eye has the thing itself in front of it. */
   readonly about?: string | undefined;
@@ -59,28 +67,38 @@ interface MainKeyProps {
 /**
  * The one gold key. It stays where it is while what it offers changes: the
  * mark and the word hand over inside it, so walking through a room never
- * makes the key itself come and go.
+ * makes the key itself come and go. With nothing left to offer it shrinks
+ * away as a picture of its last offer, which nothing can press.
  */
-function MainKey({
-  icon: Icon,
-  word,
-  about,
-  spoken,
-  testId,
-  walking = false,
-  onPress,
-}: MainKeyProps): React.JSX.Element {
+function MainKey({ offer }: { readonly offer: Offer | null }): React.JSX.Element | null {
+  const { mounted } = usePresence(offer !== null, EXIT_MS);
+  const last = useRef(offer);
+  useEffect(() => {
+    if (offer !== null) last.current = offer;
+  }, [offer]);
+  const shown = offer ?? (mounted ? last.current : null);
+  if (shown === null) return null;
+  const { mark: Mark, word, about, spoken, testId, walking = false, onPress } = shown;
+  const leaving = offer === null;
   return (
     <button
       type="button"
       className={styles.actionButton}
-      data-testid={testId}
+      data-testid={leaving ? undefined : testId}
+      data-leaving={leaving ? '' : undefined}
+      inert={leaving}
       data-walking={walking ? 'true' : undefined}
       aria-label={spoken}
       onClick={onPress}
     >
       <span key={`${testId}-${word}`} className={styles.offer}>
-        <Icon size={28} aria-hidden />
+        {typeof Mark === 'string' ? (
+          <span className={styles.offerFace} aria-hidden>
+            <Portrait characterId={Mark} size="m" label="" />
+          </span>
+        ) : (
+          <Mark size={28} aria-hidden />
+        )}
         <span className={styles.offerWord}>
           {word}
           {about === undefined ? null : <span className={styles.actionSub}>{about}</span>}
@@ -156,18 +174,18 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
   /* Not over a list he is choosing from: a passer-by never takes it away. */
   if (stranger !== undefined && !sheetOpen) {
     return (
-      <>
-        <MainKey
-          icon={UserRound}
-          word={t('hud.greet')}
-          spoken={t('hud.greet.to', { name: getCharacter(stranger).name })}
-          testId="greet-button"
-          onPress={() => {
+      <MainKey
+        offer={{
+          mark: stranger,
+          word: t('hud.greet'),
+          spoken: t('hud.greet.to', { name: getCharacter(stranger).name }),
+          testId: 'greet-button',
+          onPress: () => {
             tap();
             game.greet(stranger);
-          }}
-        />
-      </>
+          },
+        }}
+      />
     );
   }
 
@@ -184,9 +202,8 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
   const around = [...nearby, ...within];
 
   const target = around[0];
-  if (!target) return null;
-  const first = target.interactions[0];
-  if (!first) return null;
+  const first = target?.interactions[0];
+  if (target === undefined || first === undefined) return <MainKey offer={null} />;
   const name = objectLabel(target.kind);
   /*
    * The second line of the button, when there is one to add. `Slippers On`
@@ -224,20 +241,22 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
 
   return (
     <>
-      {/* Footprints rather than a hand when the thing is across the room:
-          the key is an offer to walk there, and tapping it does both. */}
+      {/* Across the room the key is ink and names the thing: an offer to
+          walk there, and tapping it does both. */}
       <MainKey
-        icon={walking ? Footprints : Hand}
-        word={first.tag}
-        about={walking ? (name ?? ACTION_COPY.goToKicker) : sub}
-        testId="action-button"
-        walking={walking}
-        onPress={() => {
-          if (total > 1) {
-            setSheetOpen(true);
-            return;
-          }
-          run(target.objectId, first.verb);
+        offer={{
+          mark: VERB_ICON[first.verb],
+          word: first.tag,
+          about: walking ? (name ?? ACTION_COPY.goToKicker) : sub,
+          testId: 'action-button',
+          walking,
+          onPress: () => {
+            if (total > 1) {
+              setSheetOpen(true);
+              return;
+            }
+            run(target.objectId, first.verb);
+          },
         }}
       />
 

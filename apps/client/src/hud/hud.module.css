@@ -525,6 +525,18 @@
  * the stagger read; the reduced-motion rule in global.css flattens both the
  * delay and the fill.
  */
+/* Shut, they go back down into the key together. */
+.emoteWrap .iconButton[data-leaving] {
+  animation: markBack var(--motion-exit) var(--ease-exit) forwards;
+}
+
+@keyframes markBack {
+  to {
+    opacity: 0;
+    transform: translateY(24px) scale(0.6);
+  }
+}
+
 .emoteWrap .iconButton {
   animation: pop var(--dur-base) var(--ease-back) backwards;
   animation-delay: calc(var(--i, 0) * var(--stagger));
@@ -1125,7 +1137,7 @@
   /* Under the chip: over it is off the glass, and across it would sit on
      the digits it is explaining. */
   top: calc(100% + var(--s-1));
-  right: 0;
+  right: -14px;
   z-index: 1;
   white-space: nowrap;
   padding: 3px var(--s-2);
@@ -1197,7 +1209,8 @@
 
 /* What lands on the purse passes over the cards under it. */
 .hud:has(.coinDelta) > .topRight,
-.hud:has(.coinFlight) > .topRight {
+.hud:has(.coinFlight) > .topRight,
+.hud:has(.notice) > .topRight {
   z-index: 7;
 }
 
@@ -2079,7 +2092,7 @@
   }
 
   .topRight .chip {
-    flex: 1 1 auto;
+    flex: 0 1 auto;
     min-width: 0;
     justify-content: center;
     gap: var(--s-1);
@@ -2396,4 +2409,104 @@
 .hud .iconButton:disabled,
 .hud button.actionButton:disabled {
   box-shadow: none;
+}
+
+/* Nothing left to do: the key shrinks into its corner. */
+.hud button.actionButton[data-leaving] {
+  animation: keyGoes var(--motion-exit) var(--ease-exit) forwards;
+}
+
+@keyframes keyGoes {
+  to {
+    opacity: 0;
+    transform: scale(0.72);
+  }
+}
+
+/* The roommate's own face, cut off at the chest by the word under it. */
+.offerFace {
+  display: block;
+  flex: none;
+  height: 34px;
+  overflow: hidden;
+}
+
+/* Read, not tinted: the hour colours what stands, never what is raised. */
+.statusCard::after {
+  content: none;
+}
+
+/* Sideways the row keeps its line while the objective opens beside it. */
+.hud > .topLeft {
+  align-items: flex-start;
+}
+
+/* Rent is near: the hour can be pressed, and wears the date's mark. */
+.clockDue {
+  composes: own from '../ui/family.module.css';
+  position: relative;
+  color: inherit;
+  cursor: pointer;
+}
+
+.clockDue svg {
+  color: var(--c-warn);
+}
+
+.clockDue::before {
+  content: '';
+  position: absolute;
+  inset: 50% -4px auto;
+  height: var(--touch-min);
+  translate: 0 -50%;
+}
+
+/* --- two levels ----------------------------------------------------------- */
+
+/*
+ * What always stands is quiet: thinner glass, no shadow, the room showing
+ * through. What has just changed is raised: solid, lighter, lifted off the
+ * room, and gone again in a few seconds. Never a third.
+ */
+.hud .card:not(.statusCard),
+.hud .iconButton,
+.hud .statusChip,
+.hud .topRight button:not(.coinKey, .clockDue),
+.radial [data-testid='radial-centre'] {
+  background: var(--hud-still);
+  box-shadow: var(--hud-rim);
+}
+
+.hud .statusCard,
+.notice,
+.coinDelta,
+.emoteWrap .iconButton:not([data-testid]),
+.radial button:not([data-testid='radial-centre']) {
+  background: var(--hud-lift);
+  box-shadow: var(--hud-rim), var(--hud-shadow);
+}
+
+.notice {
+  position: absolute;
+  top: calc(100% + var(--s-1));
+  right: 0;
+  z-index: 1;
+  padding: 6px 10px;
+  border-radius: var(--hud-radius);
+  color: var(--hud-ink);
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* The panel opens over the objective: that steps out while it stands. */
+.topLeft .cards {
+  transition: opacity var(--motion-state) var(--ease-standard);
+}
+
+.topLeft:has(.statusCard:not([data-leaving])) .cards {
+  opacity: 0;
+  pointer-events: none;
 }

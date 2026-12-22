@@ -1,49 +1,72 @@
 /**
- * The rent alert, bottom right on the board, wired to the household.
- *
- * The card is the shared one in `apps/client/src/ui`; this knows when rent is
- * close enough to shout about and what the View button opens.
+ * The hour, and the rent when it is near. The day it has news, one line
+ * hangs under the hour for a moment and folds back into it; the date's mark
+ * stays in the sky's place, and pressing the hour opens what is owed.
  */
 
 import { useState } from 'react';
-import { CalendarClock } from '../ui/icons/index.ts';
-import { ECONOMY_COPY, QUEST_COPY, formatCoins, formatCoinsFull, t } from '@roomate/content';
-import { AlertCard as AlertCardView, Button, Sheet } from '../ui/index.ts';
+import {
+  ECONOMY_COPY,
+  QUEST_COPY,
+  formatCoins,
+  formatCoinsFull,
+  formatNumber,
+  t,
+} from '@roomate/content';
+import { Button, Sheet } from '../ui/index.ts';
+import { Unfold } from '../ui/Unfold.tsx';
 import { useGameStore } from '../game/store.ts';
 import type { GameApi } from '../game/types.ts';
+import { useWorldLoad } from '../perf/worldLoad.ts';
 import { useProfile } from '../state/profile.ts';
+import { ClockPill } from './ClockPill.tsx';
+import { useNewsOpen } from './useNewsOpen.ts';
 import styles from './hud.module.css';
 
-export interface AlertCardProps {
+/** How long the line hangs before it folds into the hour. */
+const NOTICE_MS = 3000;
+
+export interface HourAndRentProps {
   readonly game: GameApi;
 }
 
-export function AlertCard({ game }: AlertCardProps): React.JSX.Element | null {
+export function HourAndRent({ game }: HourAndRentProps): React.JSX.Element {
   const days = useGameStore((s) => s.daysUntilRent);
   const balance = useGameStore((s) => s.household.balance);
   const rentMinor = useGameStore((s) => s.household.rentMinor);
   const purseMinor = useProfile((s) => s.coinsMinor);
   const [open, setOpen] = useState(false);
 
-  if (days > QUEST_COPY.rentAlertDays) return null;
+  const near = days <= QUEST_COPY.rentAlertDays;
+  const inSight = useWorldLoad((s) => s.stage === 'ready' && !s.curtainUp);
+  /* News once a day, and only where it can be read. */
+  const [told] = useNewsOpen(near && inSight ? `rent:${String(days)}` : null, NOTICE_MS);
 
-  const countdown = days === 0 ? 'Today' : days === 1 ? '1 day left' : `${days} days left`;
+  if (!near) return <ClockPill />;
+
+  const label =
+    days <= 0
+      ? t('rent.due.today')
+      : days === 1
+        ? t('rent.due.tomorrow')
+        : t('rent.due.days', { days: formatNumber(days) });
   const short = Math.max(0, rentMinor - balance);
   /* City money reaches the rent from here (SYS-114): as much as the purse holds, up to the gap. */
   const payable = Math.min(short, Math.max(0, purseMinor));
 
   return (
     <>
-      <AlertCardView
-        title={QUEST_COPY.rentAlertTitle}
-        countdown={countdown}
-        actionLabel={QUEST_COPY.rentAlertAction}
-        icon={<CalendarClock size={18} aria-hidden />}
-        onAction={() => {
-          setOpen(true);
+      <ClockPill
+        due={{
+          label,
+          onOpen: () => {
+            setOpen(true);
+          },
         }}
-        testId="alert-card"
       />
+      <Unfold open={told} from="above" className={styles.notice} testId="rent-notice">
+        <p role="status">{label}</p>
+      </Unfold>
 
       <Sheet
         open={open}

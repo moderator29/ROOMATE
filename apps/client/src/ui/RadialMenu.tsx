@@ -3,8 +3,12 @@ import type { ReactNode } from 'react';
 import { Sparkles, X } from './icons/index.ts';
 import { cx } from './cx.ts';
 import { tap } from './haptics.ts';
+import { usePresence } from './usePresence.ts';
 import { vars } from './style.ts';
 import styles from './RadialMenu.module.css';
+
+/** Must match `--motion-exit`, which the pills' way out runs on. */
+const EXIT_MS = 180;
 
 export interface RadialAction {
   readonly id: string;
@@ -55,6 +59,7 @@ export function RadialMenu({
   testId,
 }: RadialMenuProps): React.JSX.Element {
   const [open, setOpen] = useState(false);
+  const { mounted } = usePresence(open, EXIT_MS);
   const last = Math.max(1, actions.length - 1);
 
   // Escape closes the wheel, the same key that closes the sheet and the modal.
@@ -81,7 +86,7 @@ export function RadialMenu({
         />
       ) : null}
 
-      {open
+      {open || mounted
         ? actions.map((action, index) => {
             const degrees = arcFrom + ((arcTo - arcFrom) * index) / last;
             const radians = (degrees * Math.PI) / 180;
@@ -93,6 +98,8 @@ export function RadialMenu({
                 type="button"
                 className={styles.item}
                 disabled={action.disabled ?? false}
+                data-leaving={open ? undefined : ''}
+                inert={!open}
                 style={vars({
                   '--x': `${x.toFixed(1)}px`,
                   '--y': `${y.toFixed(1)}px`,

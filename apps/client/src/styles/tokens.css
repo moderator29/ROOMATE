@@ -445,6 +445,10 @@
    * pay for every frame. Gold is the one thing to do, or a thing earned.
    */
   --hud-glass: color-mix(in srgb, var(--rm-ink-900) 90%, transparent);
+  /* What stands all the time, thinner than what is being read. */
+  --hud-still: color-mix(in srgb, var(--rm-ink-900) 74%, transparent);
+  /* What has just changed: solid, a step lighter than the glass. */
+  --hud-lift: var(--rm-ink-800);
   --hud-glass-press: var(--rm-ink-900);
   --hud-raised: var(--rm-ink-700);
   --hud-edge: transparent;

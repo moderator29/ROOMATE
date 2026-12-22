@@ -17,8 +17,7 @@ import { t, type InteractionVerb } from '@roomate/content';
 import { Armchair, Brush, ChefHat, Settings, ShowerHead, Sparkles, Tv } from '../ui/icons/index.ts';
 import { ActionPanel } from './ActionPanel.tsx';
 import { ActionPrompt } from './ActionPrompt.tsx';
-import { AlertCard } from './AlertCard.tsx';
-import { ClockPill } from './ClockPill.tsx';
+import { HourAndRent } from './HourAndRent.tsx';
 import { Curtain } from './Curtain.tsx';
 import { CoinPill } from './CoinPill.tsx';
 import { EmoteButton } from './EmoteButton.tsx';
@@ -186,7 +185,6 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
           />
           <div className={styles.cards} data-testid="hud-cards">
             <StoryCardSlot quest={<QuestCard />} />
-            <AlertCard game={game} />
           </div>
         </div>
       )}
@@ -209,7 +207,7 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
             {phoneOpen || upright ? null : <StreakChip />}
             {phoneOpen && !upright ? null : (
               <div className={cx(styles.card, styles.chip)} data-testid="hud-clock">
-                <ClockPill />
+                <HourAndRent game={game} />
                 <CoinPill />
               </div>
             )}

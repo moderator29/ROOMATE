@@ -21,11 +21,23 @@ import { useWorldLoad } from '../perf/worldLoad.ts';
 import { beginPlacementFrame, publishPlacement } from '../overlay/placements.ts';
 import { ActionPrompt } from './ActionPrompt.tsx';
 import { Curtain } from './Curtain.tsx';
+import { HourAndRent } from './HourAndRent.tsx';
 import { OffscreenMarkers } from './OffscreenMarkers.tsx';
 import { PairChips } from './PairChips.tsx';
+import { QuestCard } from './QuestCard.tsx';
 import { RoomTitle } from './RoomTitle.tsx';
 import { SpeechLayer } from './SpeechLayer.tsx';
-import { byTestId, drawFrame, mount, openPage, pass, press, settled } from './miniDom.testkit.ts';
+import {
+  byTestId,
+  drawFrame,
+  drawnAll,
+  mount,
+  openPage,
+  pass,
+  press,
+  settled,
+} from './miniDom.testkit.ts';
+import { NEWS_MS } from './useNewsOpen.ts';
 import styles from './hud.module.css';
 
 const fresh = useGameStore.getState();
@@ -196,5 +208,77 @@ describe('the curtain over the room', () => {
     expect(up()).toBe(true);
     await gone();
     expect(up()).toBe(false);
+  });
+});
+
+describe('the main key', () => {
+  const kettle = {
+    objectId: 'kettle',
+    kind: 'kettle',
+    room: 'kitchen',
+    distance: 1,
+    interactions: interactionsForKind('kettle').slice(0, 1),
+  } as unknown as (typeof fresh.nearby)[number];
+  const leavingKeys = (): number =>
+    [...drawnAll(styles.actionButton ?? '?')].filter(
+      (one) => one.getAttribute('data-leaving') !== null,
+    ).length;
+
+  it('goes out as a picture of its last offer, and is gone when the motion is', async () => {
+    await patch({ nearby: [kettle] });
+    leave = await mount(h(ActionPrompt, { game }));
+    expect(byTestId('action-button')).not.toBeNull();
+    await patch({ nearby: [] });
+    expect(byTestId('action-button')).toBeNull();
+    expect(leavingKeys()).toBe(1);
+    await pass(200);
+    expect(leavingKeys()).toBe(0);
+  });
+});
+
+describe('rent that is near', () => {
+  it('is said once under the hour, folds, and stays to be pressed', async () => {
+    useWorldLoad.setState({ stage: 'ready' });
+    await patch({ daysUntilRent: 1 });
+    leave = await mount(h(HourAndRent, { game }));
+    expect(byTestId('rent-notice')?.textContent).toBe('Rent is due tomorrow');
+    await pass(3000);
+    await pass(200);
+    expect(byTestId('rent-notice')).toBeNull();
+    expect(byTestId('clock-pill')?.tagName).toBe('button');
+    await press('clock-pill');
+    expect(byTestId('rent-sheet')).not.toBeNull();
+  });
+
+  it('is not mentioned while it is far off', async () => {
+    useWorldLoad.setState({ stage: 'ready' });
+    await patch({ daysUntilRent: 5 });
+    leave = await mount(h(HourAndRent, { game }));
+    expect(byTestId('rent-notice')).toBeNull();
+    expect(byTestId('clock-pill')?.tagName).toBe('div');
+  });
+});
+
+describe('two pieces of news at once', () => {
+  it('stand one after the other, never together', async () => {
+    useWorldLoad.setState({ stage: 'ready' });
+    await patch({
+      daysUntilRent: 0,
+      quest: {
+        id: 'news-order',
+        kind: 'rent-paid',
+        title: 'Pay up',
+        condition: 'Pay the rent.',
+        reward: 100,
+      } as unknown as typeof fresh.quest,
+    });
+    leave = await mount(h('div', null, h(QuestCard), h(HourAndRent, { game })));
+    const asked = (): string | null =>
+      byTestId('quest-toggle')?.getAttribute('aria-expanded') ?? null;
+    expect(asked()).toBe('true');
+    expect(byTestId('rent-notice')).toBeNull();
+    await pass(NEWS_MS);
+    expect(asked()).toBe('false');
+    expect(byTestId('rent-notice')?.textContent).toBe('Rent is due today');
   });
 });

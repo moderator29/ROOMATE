@@ -1241,6 +1241,10 @@ export const SHELL_COPY = {
   'jar.note.garage': 'At the garage',
   'jar.note.cut': 'Your cut of the day',
   'jar.note.payIn': 'Into the rent jar',
+  /* The one-line notice under the hour, and the hour's own name while rent is near. */
+  'rent.due.today': 'Rent is due today',
+  'rent.due.tomorrow': 'Rent is due tomorrow',
+  'rent.due.days': 'Rent is due in {days} days',
   'rent.payIn': 'Pay in {amount} of yours',
   'rent.paidIn': 'Paid in. The jar looks less worried.',
   'rent.warned': 'Landlord: Rent was due. I am sure it is on its way.',

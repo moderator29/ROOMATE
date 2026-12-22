@@ -253,3 +253,17 @@ export function press(testId: string): Promise<void> {
     props?.onClick?.();
   });
 }
+
+/** Everything on the page wearing one class. */
+export function drawnAll(className: string): MiniElement[] {
+  const found: MiniElement[] = [];
+  const walk = (from: MiniNode): void => {
+    for (const child of from.childNodes) {
+      if (child instanceof MiniElement && child.className.split(' ').includes(className))
+        found.push(child);
+      walk(child);
+    }
+  };
+  walk(page.body);
+  return found;
+}

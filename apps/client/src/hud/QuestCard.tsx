@@ -81,7 +81,7 @@ export function QuestCard(): React.JSX.Element | null {
     };
   }, [event]);
 
-  const inSight = useWorldLoad((s) => s.stage === 'ready');
+  const inSight = useWorldLoad((s) => s.stage === 'ready' && !s.curtainUp);
   /* A job that counts whole things has news each time one is done; a share
      creeps. Nothing is news behind the loading cover: nobody could read it. */
   const news =

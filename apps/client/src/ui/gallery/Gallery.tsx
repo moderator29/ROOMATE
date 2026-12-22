@@ -25,7 +25,6 @@ import {
 } from '../icons/index.ts';
 import {
   ActionTag,
-  AlertCard,
   Avatar,
   Badge,
   ChipIcon,
@@ -592,12 +591,6 @@ export function Gallery(): React.JSX.Element {
             reward="120"
             open
             onToggle={noop}
-          />
-          <AlertCard
-            title="Rent due soon"
-            countdown="Two days left"
-            actionLabel="View"
-            onAction={() => {}}
           />
           <div className={styles.wrap}>
             <ActionTag

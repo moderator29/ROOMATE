@@ -147,9 +147,10 @@ test.describe('the phone', () => {
     await page.getByTestId('phone-back').click();
     await expect(page.getByTestId('phone-places')).toBeVisible();
 
-    // Back once more puts the phone away and stays in the game.
+    // Back once more puts the phone away and stays in the game. The flat is
+    // being built again under it, at two frames a second on a drawn GPU.
     await page.goBack();
-    await expect(page.getByTestId('phone')).toHaveCount(0);
+    await expect(page.getByTestId('phone')).toHaveCount(0, { timeout: 30_000 });
     await expect(page.getByTestId('hud')).toBeVisible();
   });
 

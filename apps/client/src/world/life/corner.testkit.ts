@@ -44,6 +44,7 @@ export function runCorner(
       weather: stepped.snapshot.weather,
       snow: false,
       signalClock: signalSeconds(clock.day, clock.minuteOfDay),
+      townsfolk: stepped.snapshot.people.filter((one) => one.resident === undefined),
       quiet: residents.filter((one) => one.resident?.doing !== 'walk'),
       yielded:
         RESIDENT_ROOM.groupsEach *

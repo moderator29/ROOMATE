@@ -472,13 +472,17 @@ function chooseFor(
     other.id !== mind.id &&
     other.activity === 'walking' &&
     Math.hypot(other.x - mind.x, other.z - mind.z) <= CROWD.talk.metres;
-  /* A chat has room round it: two of them side by side read as one knot of strangers. */
-  const crowded = neighbours.some(
+  /*
+   * Two may stop to talk where nobody else has. A second pair stopping beside
+   * the first made a knot of four on a corner that neither had chosen.
+   */
+  const room = !neighbours.some(
     (other) =>
+      other.id !== mind.id &&
       other.activity === 'talking' &&
-      Math.hypot(other.x - mind.x, other.z - mind.z) < CONVERSATION.apartM,
+      Math.hypot(other.x - mind.x, other.z - mind.z) < CROWD.talk.roomMetres,
   );
-  const partner = crowded ? undefined : neighbours.find(free);
+  const partner = room ? neighbours.find(free) : undefined;
   const third =
     partner === undefined || CONVERSATION.groupMax < 3
       ? undefined

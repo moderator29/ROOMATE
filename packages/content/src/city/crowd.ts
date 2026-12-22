@@ -409,10 +409,10 @@ export const CROWD = {
    * at the rush rather than all day. The furthest are the welded far
    * figure (`CITY_CROWD_LITE`), so the triangles stay about where they were.
  *
-   * 490 on 22 December: citizens now walk round a resident's corner or stay
-   * in (`RESIDENT_ROOM`), and these forty keep lunchtime as busy as it was.
+   * 510 on 22 December: citizens now walk round a resident's corner or stay
+   * in (`RESIDENT_ROOM`), and these sixty keep lunchtime as busy as it was.
    */
-  population: 490,
+  population: 510,
   /**
    * The three tiers, by metres from the player. Near is a handful of people
    * with a mind; middle is everyone you can make out, walking their routine;
@@ -561,6 +561,8 @@ export const CROWD = {
   /** Two people who know each other, stopping on the pavement. */
   talk: {
     metres: 2.6,
+    /** No nearer than this to people already talking: about two couples' worth of pavement. */
+    roomMetres: 5,
     /* Fifteen seconds of a real chat at 1.5 s a sim minute: long enough to see the turns. */
     minutes: 10,
     /** Warmth a chat is worth, so the same two stop again another day. */

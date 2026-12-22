@@ -274,6 +274,7 @@ export function CityLife({
             Math.hypot(spot.x - viewerRef.current.x, spot.z - viewerRef.current.z) <
             RESIDENT_ROOM.nearM,
         ).length,
+      townsfolk: stepped.snapshot.people.filter((person) => person.resident === undefined),
       quiet: residents.filter((person) => person.resident?.doing !== 'walk'),
       weather: stepped.snapshot.weather,
       snow: snowCrew,

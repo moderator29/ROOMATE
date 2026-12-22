@@ -73,6 +73,7 @@ import {
   type TalkAct,
 } from '@roomate/sim';
 import { shadowGeometry, shadowMaterial } from './GroundShadow.tsx';
+import { localFrustum } from './localFrustum.ts';
 import { FRAME, bakeFar, type RideFit } from './crowdBake.ts';
 import type { RideLink } from './rideLink.ts';
 import { castAvoiding, farUrl, hashUnit, modelIndex, residentModel } from './crowdCasting.ts';
@@ -448,8 +449,7 @@ function CrowdDrawn({
     const shadeMesh = shade.current;
     if (farMesh === null || shadeMesh === null) return;
     const s = scratch;
-    s.view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
-    s.frustum.setFromProjectionMatrix(s.view);
+    localFrustum(camera, farMesh, s.frustum, s.view);
     const viewer = viewerRef.current;
     const people = peopleRef.current;
     const playerModel = playerModelRef.current;

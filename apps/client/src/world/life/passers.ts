@@ -136,6 +136,8 @@ export interface Passers {
     readonly yielded?: number;
     /** Where residents are: groups pass through round them, and do not stop, wait or start there. */
     readonly quiet?: readonly { readonly x: number; readonly z: number }[];
+    /** The townsfolk out walking: two of them through a resident's corner are as good as a group. */
+    readonly townsfolk?: readonly { readonly x: number; readonly z: number }[];
     /** Snow on the ground: the grit crew is out. */
     readonly snow: boolean;
     /** Raining: everybody hurries in close under the awnings, and nobody stops. */
@@ -502,6 +504,7 @@ export function createPassers(
       signalClock,
       yielded: taken = 0,
       quiet: around = [],
+      townsfolk = [],
     }) {
       raining = wet;
       yielded = taken;
@@ -534,7 +537,7 @@ export function createPassers(
       }
       people.length = 0;
       live.clear();
-      let through = 0;
+      let through = quiet.length === 0 ? 0 : Math.floor(townsfolk.filter(isQuiet).length / 2);
       for (const group of groups) {
         const ring = rings[group.ring];
         if (group.out || ring === undefined || quiet.length === 0) continue;

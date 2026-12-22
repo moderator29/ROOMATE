@@ -32,6 +32,7 @@ import { AUTHORED_CLIP_DEFS, REST, isAuthoredClip } from '@roomate/content';
 import { tuckedPositions } from '../furLife.ts';
 import type { RestFrame } from '@roomate/sim';
 import { seatOrigin } from '../restFit.ts';
+import { findArms, restPaws } from '../pawGrip.ts';
 import { bendLegs, findLegs } from '../seatedLegs.ts';
 import { tailOnHips } from '../tailWeights.ts';
 import { authoredClips } from './authorClips.ts';
@@ -116,6 +117,7 @@ export async function loadBody(url: string): Promise<LoadedBody> {
   };
 
   const legs = findLegs((name) => scene.getObjectByName(name.replace(':', '')));
+  const arms = findArms((name) => scene.getObjectByName(name.replace(':', '')));
   const at = (bone: Object3D | undefined): Vector3 =>
     bone?.getWorldPosition(new Vector3()) ?? new Vector3();
   let ankleOver = 0;
@@ -174,6 +176,7 @@ export async function loadBody(url: string): Promise<LoadedBody> {
         const floor = frame.front === 'along' ? frame.origin.y + REST.sitSink : 0;
         const facing = new Vector3(Math.sin(frame.facing), 0, Math.cos(frame.facing));
         bendLegs(legs, facing, 1, floor + ankleOver);
+        if (name === 'seated') restPaws(arms, legs, REST.sitPawOverThighM, 1);
         const out = readBody(true);
         root.position.set(0, 0, 0);
         root.rotation.y = 0;

@@ -19,6 +19,7 @@
 
 import {
   BufferAttribute,
+  Material,
   MeshLambertMaterial,
   MeshStandardMaterial,
   SkinnedMesh,
@@ -211,17 +212,47 @@ export function installFur(root: Object3D, key: string): FurUniforms | null {
       roomateFurEarY: { value: shape.earY },
       roomateFurEarX: { value: shape.earX },
     };
-    const before = material.onBeforeCompile.bind(material);
-    const beforeKey = material.customProgramCacheKey.bind(material);
-    material.onBeforeCompile = (shader, renderer) => {
-      before(shader, renderer);
-      injectFur(shader, made);
-    };
-    material.customProgramCacheKey = () => `${beforeKey()}-fur-${key}`;
-    material.needsUpdate = true;
+    chainFur(material, made, key);
+    installed.set(material, { uniforms: made, key });
     uniforms = made;
   });
   return uniforms;
+}
+
+/** What each material's tail and ears are driven by, for his far levels to follow. */
+const installed = new WeakMap<Material, { readonly uniforms: FurUniforms; readonly key: string }>();
+
+function chainFur(material: Material, made: FurUniforms, key: string): void {
+  const before = material.onBeforeCompile.bind(material);
+  const beforeKey = material.customProgramCacheKey.bind(material);
+  material.onBeforeCompile = (shader, renderer) => {
+    before(shader, renderer);
+    injectFur(shader, made);
+  };
+  material.customProgramCacheKey = () => `${beforeKey()}-fur-${key}`;
+  material.needsUpdate = true;
+}
+
+/**
+ * Gives a far level the tail and ears of the full mesh it stands in for:
+ * marked on its own vertices, moved by the same values. A copied material
+ * carries no shader of ours, so past nine metres every sitter's tail stood
+ * straight out again, through the back of the chair.
+ */
+export function followFur(far: SkinnedMesh, full: Material | Material[]): void {
+  const worn = Array.isArray(full) ? full[0] : full;
+  const lead = worn === undefined ? undefined : installed.get(worn);
+  const material: unknown = far.material;
+  const hips = bindPlace(far, /Hips$/);
+  if (lead === undefined || hips === null || !(material instanceof Material)) return;
+  const shape = markFur(far.geometry, hips, bindPlace(far, /Head$/));
+  const made: FurUniforms = {
+    ...lead.uniforms,
+    roomateFurPivot: { value: shape.pivot ?? lead.uniforms.roomateFurPivot.value },
+    roomateFurEarY: { value: shape.earY },
+    roomateFurEarX: { value: shape.earX },
+  };
+  chainFur(material, made, `${lead.key}-far`);
 }
 
 /**

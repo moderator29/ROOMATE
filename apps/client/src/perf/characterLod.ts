@@ -33,6 +33,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { CHARACTER_LOD_BANDS, GATE_TIER, lodLevelFor } from '@roomate/content';
 import { ktx2LoaderFor } from './gltfLoaders.ts';
+import { followFur } from '../scene/furLife.ts';
 import { tailOnHips } from '../scene/tailWeights.ts';
 import { perfStats } from './stats.ts';
 
@@ -91,6 +92,7 @@ export function attachLods(scene: Object3D, far: readonly Object3D[]): SkinnedMe
       mesh.scale.copy(lod.scale);
       mesh.bindMode = lod.bindMode;
       mesh.bind(skeleton, lod.bindMatrix.clone());
+      followFur(mesh, base.material);
       mesh.castShadow = base.castShadow;
       mesh.receiveShadow = base.receiveShadow;
       mesh.frustumCulled = base.frustumCulled;

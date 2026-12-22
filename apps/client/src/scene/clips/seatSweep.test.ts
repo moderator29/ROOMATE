@@ -9,7 +9,7 @@
  */
 
 import { beforeAll, describe, expect, it } from 'vitest';
-import { Vector3 } from 'three';
+import { Line3, Vector3 } from 'three';
 import { CHARACTERS, INTERIORS, REST, type InteriorObjectDef } from '@roomate/content';
 import { restAnchorsFor, restFrameFor } from '@roomate/sim';
 import { seatGeometry } from '../props/seatGeometry.testkit.ts';
@@ -55,6 +55,27 @@ describe('every seat, every body', () => {
 
   it('finds the seats', () => {
     expect(SEATS.length).toBeGreaterThan(20);
+  });
+
+  it('lays both paws on his own thighs, sat with nothing to do', () => {
+    const wrong: string[] = [];
+    const sofa = SEATS.find(({ object }) => object.id === 'sofa');
+    const frame = sofa === undefined ? undefined : restFrameFor(sofa.object, 'sit', 0);
+    if (frame === undefined) throw new Error('No sofa to sit on.');
+    for (const [id, loaded] of cast) {
+      const body = loaded.sit(frame, 'seated');
+      for (const side of ['Left', 'Right']) {
+        const [hip, knee, wrist] = ['UpLeg', 'Leg', 'Hand'].map((b) => place(body, side + b));
+        if (hip === undefined || knee === undefined || wrist === undefined) continue;
+        const on = new Line3(hip, knee).closestPointToPoint(wrist, true, new Vector3());
+        const beside = Math.hypot(wrist.x - on.x, wrist.z - on.z);
+        const over = wrist.y - on.y;
+        if (beside > 0.05 || over < 0.08 || over > 0.17) {
+          wrong.push(`${id} ${side}: ${beside.toFixed(2)} off, ${over.toFixed(2)} over`);
+        }
+      }
+    }
+    expect(wrong).toEqual([]);
   });
 
   it('knows where the drawn cushion is, sits on it, and hangs both shins clear of it', async () => {

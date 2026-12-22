@@ -96,6 +96,8 @@ export const REST = {
   sitHipShare: 0.1935,
   /** How far the hip bone stays above the cushion: the backside under it. */
   sitHipOverSeatM: 0.14,
+  /** A resting wrist over the thigh bone: the thigh's own thickness, and the paw's. */
+  sitPawOverThighM: 0.12,
   /** Sat on a bed's edge, how far in from it his hips are: a thigh less his calf. */
   lieEdgeInM: 0.12,
   /**

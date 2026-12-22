@@ -101,7 +101,7 @@ import { markPlayerModelReady, registerPlayerRig } from '../perf/playerFirst.ts'
 import { FaceDriver } from './face/faceDriver.ts';
 import { bendLegs, findLegs } from './seatedLegs.ts';
 import { bodyHere } from './bodiesHere.ts';
-import { findArms, gripPaws } from './pawGrip.ts';
+import { findArms, gripPaws, restPaws } from './pawGrip.ts';
 import { applyYoung, resolveYoungRig } from './youngBody.ts';
 import { clipUnder, createBedClip, placeBedClip, releaseBedClip } from './bedClip.ts';
 import {
@@ -259,6 +259,8 @@ function GlbRig({
   /** The arms, closed on `motion.grip` when it is set (`pawGrip.ts`). */
   const arms = useMemo(() => findArms((name) => findBone(scene, name)), [scene]);
   const gripWeight = useRef(0);
+  /** How far his paws are laid on his lap. */
+  const lapWeight = useRef(0);
   const spine = useMemo(() => {
     if (!measured || !debugEnabled()) return null;
     const hips = findBone(scene, 'mixamorig:Hips');
@@ -551,6 +553,17 @@ function GlbRig({
             sit.current.floorY + ankleOver.current * rigScale.y,
           );
         }
+      }
+      /* Nothing to do with his paws: they lie on his lap, wherever his build puts it. */
+      const idleLap = sit !== null && motion.current.grip == null && current.current === 'seated';
+      lapWeight.current = MathUtils.damp(
+        lapWeight.current,
+        idleLap ? sit.current.weight : 0,
+        6,
+        delta,
+      );
+      if (lapWeight.current > 0.001 && legs.length > 0 && arms.length > 0) {
+        restPaws(arms, legs, REST.sitPawOverThighM * rigScale.y, lapWeight.current);
       }
       const grip = motion.current.grip ?? null;
       gripWeight.current = MathUtils.damp(gripWeight.current, grip === null ? 0 : 1, 5, delta);

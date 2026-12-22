@@ -98,6 +98,16 @@ export interface StillSpec {
     /** Metres each way that it throws shadows. */
     readonly reach: number;
   };
+  /** One lamp hung over a spot, throwing shadows, with the room's own lights turned down to `room` of themselves. */
+  readonly lamp?: {
+    readonly over: Vec3;
+    readonly at: Vec3;
+    readonly power: number;
+    readonly color: string;
+    /** Half the cone, in degrees. */
+    readonly wide: number;
+    readonly room: number;
+  };
   /** Leave out every raccoon the page itself stands there. */
   readonly alone?: boolean;
   /** Under a sky rather than a room's lamps: softer reflections on the fur. */

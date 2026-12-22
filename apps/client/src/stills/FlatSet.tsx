@@ -1,21 +1,31 @@
 /**
- * Flat 3B, or with `home=glasshouse` the glass house, dressed and lit by the
+ * Flat 3B, or with `home=glasshouse` the glass house and with `home=number-9`
+ * the Landlord's, dressed and lit by the
  * game for an hour of the day, with a director's camera and nobody in it
  * until the still asks for them. `clear=mug-coffee` puts things away first,
  * so a picture is taken without them and never touched up after.
  */
 
 import { useEffect, useMemo } from 'react';
-import { DAY_HOME, DEAD_OF_NIGHT_HOME, FLAT_3B, GLASSHOUSE, NIGHT_HOME } from '@roomate/content';
+import {
+  DAY_HOME,
+  DEAD_OF_NIGHT_HOME,
+  FLAT_3B,
+  GLASSHOUSE,
+  LANDLORD_HOME,
+  NIGHT_HOME,
+} from '@roomate/content';
 import { setDoorOpen } from '../game/doorSwing.ts';
 import { HouseScene } from '../scene/HouseScene.tsx';
 import { ContainerContents } from '../scene/things/ContainerContents.tsx';
 
+const HOMES = { flat: FLAT_3B, glasshouse: GLASSHOUSE, 'number-9': LANDLORD_HOME };
 const STOCK = ['yoghurt-pot', 'fresh-milk', 'eggs-dozen', 'block-cheese', 'orange-fizz'];
 
 export function FlatSet({ query }: { readonly query: URLSearchParams }): React.JSX.Element {
   const hour = Number(query.get('hour') ?? '20');
-  const asked = query.get('home') === 'glasshouse' ? GLASSHOUSE : FLAT_3B;
+  const name = query.get('home') ?? 'flat';
+  const asked = HOMES[name as keyof typeof HOMES] ?? FLAT_3B;
   const cleared = query.get('clear') ?? '';
   const home = useMemo(() => {
     const away = cleared.split(',');

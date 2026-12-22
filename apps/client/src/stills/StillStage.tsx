@@ -12,13 +12,16 @@ import { restFrameFor, type RestFrame } from '@roomate/sim';
 import {
   Bone,
   FogExp2,
+  Light,
   type PointLight,
+  type SpotLight,
   type Camera,
   Color,
   type Group,
   type Material,
   Mesh,
   MeshBasicMaterial,
+  MeshStandardMaterial,
   Object3D,
   PerspectiveCamera,
   Raycaster,
@@ -185,6 +188,58 @@ function Actor({ actor }: { readonly actor: StillActor }): React.JSX.Element {
   );
 }
 
+/** One warm lamp over a table, and the rest of the room turned down. */
+function OneLamp({ lamp }: { readonly lamp: NonNullable<StillSpec['lamp']> }): React.JSX.Element {
+  const scene = useThree((state) => state.scene);
+  const bulb = useRef<SpotLight>(null);
+  const own = useRef(new Map<object, { own: number; set: number }>());
+  const target = useMemo(() => {
+    const spot = new Object3D();
+    spot.position.set(...lamp.at);
+    spot.updateMatrixWorld();
+    return spot;
+  }, [lamp.at]);
+  /* After the room has lit itself for the frame. What it has set again has a new strength of its own. */
+  useFrame(() => {
+    const turned = (thing: object, strength: number): number => {
+      const last = own.current.get(thing);
+      const full = last !== undefined && last.set === strength ? last.own : strength;
+      own.current.set(thing, { own: full, set: full * lamp.room });
+      return full * lamp.room;
+    };
+    scene.environmentIntensity = lamp.room;
+    const seen = new Set<Material>();
+    scene.traverse((node) => {
+      if (node instanceof Light && node !== bulb.current && node.userData.photographers !== true)
+        node.intensity = turned(node, node.intensity);
+      /* The walls and floor carry a reflection of their own. The raccoons keep theirs. */
+      if (!(node instanceof Mesh) || node instanceof SkinnedMesh) return;
+      const worn = node.material as Material | Material[];
+      for (const one of Array.isArray(worn) ? worn : [worn]) {
+        if (!(one instanceof MeshStandardMaterial) || one.envMap === null || seen.has(one)) continue;
+        seen.add(one);
+        one.envMapIntensity = turned(one, one.envMapIntensity);
+      }
+    });
+  }, 0.4);
+  return (
+    <spotLight
+      ref={bulb}
+      position={[...lamp.over]}
+      target={target}
+      color={lamp.color}
+      intensity={lamp.power}
+      angle={(lamp.wide * Math.PI) / 180}
+      penumbra={0.9}
+      decay={2}
+      castShadow
+      shadow-mapSize={[2048, 2048]}
+      shadow-bias={-0.0005}
+      shadow-normalBias={0.02}
+    />
+  );
+}
+
 /** The photographer's own low sun. Only this stage ever mounts it. */
 function LowSun({ sun }: { readonly sun: NonNullable<StillSpec['sun']> }): React.JSX.Element {
   const target = useMemo(() => {
@@ -336,7 +391,15 @@ export function StillStage(): React.JSX.Element {
         <SnowBank key={`bank-${String(i)}`} bank={bank} />
       ))}
       {/* The photographer's bounce: it reaches the cast and dies before the houses. */}
-      <pointLight ref={fill} color="#fff3e2" distance={7} decay={2} intensity={0} />
+      <pointLight
+        ref={fill}
+        userData={{ photographers: true }}
+        color="#fff3e2"
+        distance={7}
+        decay={2}
+        intensity={0}
+      />
+      {spec.lamp === undefined ? null : <OneLamp lamp={spec.lamp} />}
       {spec.sun === undefined ? null : <LowSun sun={spec.sun} />}
       {spec.food === undefined ? null : <FoodStage foods={spec.food} />}
       <group ref={cast}>

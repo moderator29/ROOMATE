@@ -71,3 +71,11 @@ Sheets and modals rest the controls through the dismiss stack. The day recap, th
 - Final run, fixed code: `controls-rest.spec.ts` 2 passed at 390x844; `approach.spec.ts` 4 passed (844x390 and 390x844). That run held the render lock for 13.8 minutes, over the 3 minute rule; later runs are split.
 - R7 and R9 have unit or reading proof only, not a browser test.
 - The camera work (framing per device, zoom limits, the settle, wall and roof fading checks, gamepad camera) is milestone 2. One note from the first look: at 390x844 the resting frame can leave the raccoon small or out of the middle; pictures and pixel heights come with that milestone.
+
+## Camera, first look (before any camera change)
+
+Stills of the flat as it stands, one per playing size, in `docs/screens/t22-controls/before-flat-<size>.jpg`. Taken with a choice card up, without `origin/d21-bodies`, and not measured: they are the starting point for milestone 2, not proof of anything fixed.
+
+- 390x844: the raccoon stands left of centre and half under the card; a pouffe and a dark shape fill the lower right; the room does not read.
+- 1440x900: he is about a third of the screen's height, which is the "dominates the screen" the founder describes; a black object crosses the lower right corner of the lens.
+- Every size shares one framing rule today; none is composed for its hold.

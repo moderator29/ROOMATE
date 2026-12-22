@@ -14,7 +14,6 @@ import {
   ROAD_CLASSES,
   SEED_DISTRICT,
   STRIDES,
-  TOWER_QUAY,
   t,
 } from '@roomate/content';
 import {
@@ -176,7 +175,7 @@ function bandAt(id: string, lane: DriveLane, at: GuidePoint): string | null {
 }
 
 describe('at the wheel', () => {
-  for (const id of [SEED_DISTRICT, TOWER_QUAY]) {
+  for (const id of [SEED_DISTRICT]) {
     test(`${id}: every bay is a kerb space, the whole car in it, clear of doors, crossings and walls`, () => {
       const net = must(planOf(id).drive, 'roads');
       const area = areaOf(id);
@@ -245,7 +244,7 @@ describe('at the wheel', () => {
     }, 120_000);
   }
 
-  for (const id of [SEED_DISTRICT, TOWER_QUAY]) {
+  for (const id of [SEED_DISTRICT]) {
     test(`${id}: every lane, every turn and every bay is clear of buildings and inside the world`, () => {
       const net = must(planOf(id).drive, 'roads');
       const solids = guideSolids(areaOf(id));
@@ -281,11 +280,8 @@ describe('at the wheel', () => {
   }
 });
 
-test('water: nobody is sent off the quay wall or into the sea', () => {
-  for (const [id, edge] of [
-    [TOWER_QUAY, areaOf(TOWER_QUAY).solid.arena.minZ],
-    [COAST_HALT_ID, areaOf(COAST_HALT_ID).solid.arena.minZ],
-  ] as const) {
+test('water: nobody is sent into the sea', () => {
+  for (const [id, edge] of [[COAST_HALT_ID, areaOf(COAST_HALT_ID).solid.arena.minZ]] as const) {
     const { ground } = planOf(id).walk;
     for (let col = 0; col < ground.cols; col += 1) expect(ground.cost[col]).toBe(0);
     expect(footRoute(planOf(id).walk, { x: 0, z: edge - 30 }, { x: 0, z: 0 })).toBeNull();

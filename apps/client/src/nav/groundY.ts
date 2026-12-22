@@ -3,19 +3,13 @@
  * (`streetHeight`), built once for each place and kept.
  */
 
-import { COAST_HALT_ID, KERB, SEED_DISTRICT, TOWER_QUAY, TOWER_QUAY_ROADS } from '@roomate/content';
-import { BLOCK_TOP_Y, roadGround, streetHeight, type GroundHeight } from '@roomate/world';
+import { COAST_HALT_ID, KERB, SEED_DISTRICT } from '@roomate/content';
+import { streetHeight, type GroundHeight } from '@roomate/world';
 import { MARKET_ROW_LAYOUT } from '../world/marketRowLayout.ts';
 import { marketRowRoads } from '../world/marketRowSolid.ts';
-import { layoutRoads } from '../world/road/layout.ts';
 
 const MAKERS: Readonly<Record<string, () => GroundHeight>> = {
   [SEED_DISTRICT]: () => streetHeight(marketRowRoads(), MARKET_ROW_LAYOUT),
-  /* Laid out by hand, so it lists no blocks: behind its footways it is paved flush with them. */
-  [TOWER_QUAY]: () => {
-    const road = roadGround(layoutRoads(TOWER_QUAY_ROADS));
-    return (x, z) => road(x, z) ?? BLOCK_TOP_Y;
-  },
   [COAST_HALT_ID]: () => () => KERB.height,
 };
 

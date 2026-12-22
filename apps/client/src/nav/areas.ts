@@ -1,6 +1,6 @@
 /**
- * The guide's view of each place that is walked in the open: Market Row,
- * Tower Quay and Gull Point.
+ * The guide's view of each place that is walked in the open: Market Row and
+ * Gull Point. Tower Quay joins them with its own scene, when it opens.
  *
  * Only wiring. What is solid is the very set the raccoon bumps into, the road
  * is the one the road kit draws, and the crossings are the ones it paints
@@ -15,8 +15,6 @@ import {
   COAST_LAYOUT,
   MOVEMENT,
   SEED_DISTRICT,
-  TOWER_QUAY,
-  TOWER_QUAY_ROADS,
   streetName,
   type RoadNetwork,
 } from '@roomate/content';
@@ -48,11 +46,10 @@ import { groundOf } from './groundY.ts';
 import { coastObstacles } from '../world/coast/play/coastGround.ts';
 import { MARKET_ROW_LAYOUT } from '../world/marketRowLayout.ts';
 import { marketRowObstacles, marketRowRoads } from '../world/marketRowSolid.ts';
-import { layoutRoads, type RoadLayout } from '../world/road/layout.ts';
+import type { RoadLayout } from '../world/road/layout.ts';
 import { pedCrossings } from '../world/road/pedCrossings.ts';
 import { KIT_COUNTER } from '../world/kit/kitCounter.ts';
 import { streetCounters } from '../world/venue/stands.ts';
-import { quayKitPlan, quayDoors, quayObstacles } from '../world/towerQuay/quayPlan.ts';
 
 function nameOver(record: DestinationRecord): string {
   const building = ancestorOfKind(record.place, 'building');
@@ -120,26 +117,6 @@ function marketRow(): GuideArea {
   };
 }
 
-function towerQuay(): GuideArea {
-  const { plots } = quayKitPlan();
-  const doors = quayDoors(plots);
-  return {
-    id: TOWER_QUAY,
-    solid: quayObstacles(),
-    noGo: [],
-    roads: TOWER_QUAY_ROADS,
-    crossings: crossingsOf(layoutRoads(TOWER_QUAY_ROADS)),
-    parked: [],
-    landmarks: plots.flatMap((plot, k): readonly GuideLandmark[] => {
-      const door = doors[k];
-      return door === undefined || plot.shop === null
-        ? []
-        : [{ name: plot.shop.name, x: door.x, z: door.z }];
-    }),
-    streetNames: namesOf(TOWER_QUAY, TOWER_QUAY_ROADS),
-  };
-}
-
 function gullPoint(): GuideArea {
   const { bar } = COAST_BEACH;
   const { platform } = COAST_LAYOUT;
@@ -164,7 +141,6 @@ function gullPoint(): GuideArea {
 
 const MAKERS: Readonly<Record<string, () => GuideArea>> = {
   [SEED_DISTRICT]: marketRow,
-  [TOWER_QUAY]: towerQuay,
   [COAST_HALT_ID]: gullPoint,
 };
 

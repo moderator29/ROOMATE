@@ -13,7 +13,7 @@ import {
   ROAD_CLASSES,
   SEED_DISTRICT,
   STRIDES,
-  TOWER_QUAY,
+  GLASSWHARF,
   type CharacterId,
 } from '@roomate/content';
 import { lineIsClear, secondsUntilWalk, startFollowing } from '@roomate/sim';
@@ -93,7 +93,7 @@ test('from the flat, the way to a shop starts at the flat’s own door', () => {
 });
 
 test('another street is a ride, said as one', () => {
-  expect(useGuide.getState().toPlace(TOWER_QUAY)).toBe(true);
+  expect(useGuide.getState().toPlace(GLASSWHARF)).toBe(true);
   planFrom(SEED_DISTRICT, { x: -18, z: 19, facing: 0 }, false, null);
   expect(useGuide.getState().status).toBe('ride');
   expect(useGuide.getState().route).toBeNull();

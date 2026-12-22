@@ -37,6 +37,7 @@ import {
 } from '@roomate/content';
 import {
   add,
+  bendsOf,
   along,
   cumulative,
   distance,
@@ -269,11 +270,15 @@ function lineAlong(
 ): P2[] {
   const { points, dirs } = resample(seg.centre, from, to, 1.0);
   const tris: P2[] = [];
-  for (let k = 1; k < points.length; k += 1) {
-    const a = points[k - 1];
-    const b = points[k];
-    const da = dirs[k - 1];
-    const db = dirs[k];
+  /* One piece for each straight run: cut every metre, paint was half the road's triangles. */
+  const kept = bendsOf(points);
+  for (let k = 1; k < kept.length; k += 1) {
+    const from = kept[k - 1] ?? 0;
+    const to = kept[k] ?? 0;
+    const a = points[from];
+    const b = points[to];
+    const da = dirs[from];
+    const db = dirs[to];
     if (!a || !b || !da || !db) continue;
     const pa = add(a, scale(rightOf(da), offset));
     const pb = add(b, scale(rightOf(db), offset));

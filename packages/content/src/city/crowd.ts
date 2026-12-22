@@ -1554,6 +1554,9 @@ export const NUDGE_REACTION = {
  * it was built (`COAST_CROWD_LITE`); the street, the station, the mall and
  * the airport do it since they got busy (16 December), so more than twice
  * the people cost about the triangles the quiet street did.
+ *
+ * `fromMetres` is the distance on the high tier; a phone's tiers bring it
+ * closer (`GRAPHICS_TIERS.crowdLiteM`).
  */
 export const CITY_CROWD_LITE = { fromMetres: 46, cell: 0.11 } as const;
 

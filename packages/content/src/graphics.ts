@@ -71,6 +71,12 @@ export interface TierSettings {
    * the district, not the camera, so nothing changes as he walks.
    */
   readonly towerReliefM: number;
+  /**
+   * How far off, in metres, a passer-by is drawn as the lightest figure
+   * (`CITY_CROWD_LITE`): a few hundred triangles instead of eleven hundred.
+   * Never under 20: nobody close to the player gives anything up.
+   */
+  readonly crowdLiteM: number;
 }
 
 export const GRAPHICS_TIERS: Readonly<Record<GraphicsTier, TierSettings>> = {
@@ -88,6 +94,7 @@ export const GRAPHICS_TIERS: Readonly<Record<GraphicsTier, TierSettings>> = {
     crowdNear: 4,
     vehicleDetail: 0.35,
     towerReliefM: 120,
+    crowdLiteM: 24,
   },
   mid: {
     shadows: true,
@@ -104,6 +111,7 @@ export const GRAPHICS_TIERS: Readonly<Record<GraphicsTier, TierSettings>> = {
     crowdNear: 8,
     vehicleDetail: 0.55,
     towerReliefM: 200,
+    crowdLiteM: 30,
   },
   high: {
     shadows: true,
@@ -120,6 +128,7 @@ export const GRAPHICS_TIERS: Readonly<Record<GraphicsTier, TierSettings>> = {
     crowdNear: 16,
     vehicleDetail: 1,
     towerReliefM: Infinity,
+    crowdLiteM: 46,
   },
 };
 

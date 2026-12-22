@@ -6,7 +6,7 @@
 
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { AgXToneMapping, PCFShadowMap, type Group } from 'three';
+import { AgXToneMapping, PCFShadowMap, type Group, type Mesh } from 'three';
 import type { CharacterId } from '@roomate/content';
 import type { MoverState } from '@roomate/sim';
 import type { InputSource } from '../../input/useInput.ts';
@@ -20,7 +20,8 @@ import type { Motion } from '../../scene/motion.ts';
 import { StreetCostProbe } from '../StreetCostProbe.tsx';
 import { weatherToday } from '../weatherNow.ts';
 import { winterAsked } from '../winter/season.ts';
-import { greenCameraBlockers, greenObstacles, standAt } from './greenPlan.ts';
+import { greenCameraBlockers, greenObstacles, indoors, standAt } from './greenPlan.ts';
+import { contactShade } from './greenMaterials.ts';
 import { GreenScene } from './GreenScene.tsx';
 
 const AIM = 0.6;
@@ -57,6 +58,8 @@ export function GreenPlay({
   const viewerRef = useRef({ x: start.x, z: start.z });
   /* The park has a rise in it: he is lifted to the ground he stands on. */
   const lift = useRef<Group>(null);
+  const shade = useRef<Mesh>(null);
+  const shadeMaterial = useMemo(contactShade, []);
   const ground = useMemo(() => standAt(start.x, start.z), [start.x, start.z]);
   const viewer = useMemo(() => ({ x: start.x, z: start.z }), [start.x, start.z]);
   const onMove = useCallback(
@@ -71,6 +74,10 @@ export function GreenPlay({
       focusRef.current[0] = state.x;
       const here = standAt(state.x, state.z);
       if (lift.current !== null) lift.current.position.y = here;
+      if (shade.current !== null) {
+        shade.current.visible = indoors(state.x, state.z);
+        shade.current.position.set(state.x, here + 0.02, state.z);
+      }
       focusRef.current[1] = here + AIM;
       focusRef.current[2] = state.z;
     },
@@ -106,6 +113,9 @@ export function GreenPlay({
         zoom="wide"
         blockers={blockers}
       />
+      <mesh ref={shade} material={shadeMaterial} rotation-x={-Math.PI / 2} visible={false}>
+        <planeGeometry args={[0.86, 0.86]} />
+      </mesh>
       <group ref={lift} position-y={ground}>
         <CharacterEnvIntensity value={OUTDOOR_ENV_INTENSITY}>
           <LocalPlayer

@@ -52,6 +52,9 @@ const LEVEL = GREEN_PLAN.water.level;
 /** How much higher a tub stands on its blades than it floats. */
 const RAISED = TUB_DRAUGHT + GREEN_WINTER.skates.lift;
 
+/** How far off a duck is still worth drawing through the cafe's windows, metres. */
+const QUEUE_FROM_INDOORS = 32;
+
 export interface GreenLifeProps {
   readonly secondsRef: { readonly current: number };
   readonly viewerRef: { readonly current: { readonly x: number; readonly z: number } };
@@ -153,7 +156,12 @@ export function GreenLife({
   }
   /** The queue for the hole: shuffling up, bathing, or hurrying back with wet feet. */
   function waitTheirTurn(t: number): void {
+    /* From indoors, only the head of it is near enough to the glass to be seen. */
+    const { x, z } = viewerRef.current;
+    const reach = indoors(x, z) ? QUEUE_FROM_INDOORS : Number.POSITIVE_INFINITY;
+    let drawn = 0;
     queueAt(t).forEach((duck, i) => {
+      if (Math.hypot(duck.x - x, duck.z - z) > reach) return;
       const step = Math.sin(t * (duck.pace > 1 ? 21 : 11) + i * 1.9) * Math.min(1, duck.pace);
       /* Standing still, they lean out now and then to see what is taking so long. */
       const peer = duck.pace === 0 ? Math.max(0, Math.sin(t * 0.7 + i * 2.7) - 0.72) * 0.9 : 0;
@@ -172,10 +180,11 @@ export function GreenLife({
         ),
       );
       work.m.compose(work.at.set(duck.x, y, duck.z), work.q, work.size.setScalar(size));
-      made.ducks.setMatrixAt(i, work.m);
+      made.ducks.setMatrixAt(drawn, work.m);
+      drawn += 1;
     });
-    warmItself(t, GREEN_WINTER.queue.ducks);
-    made.ducks.count = GREEN_WINTER.queue.ducks + 1;
+    warmItself(t, drawn);
+    made.ducks.count = drawn + 1;
     made.ducks.instanceMatrix.needsUpdate = true;
   }
 

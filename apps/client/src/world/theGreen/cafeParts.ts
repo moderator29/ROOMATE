@@ -40,8 +40,8 @@ export const CAFE_PAINT = {
   icing: new Color('#efb0b4'),
   stone: new Color('#b9b0a2'),
   mortar: new Color('#7a6a5c'),
-  ember: new Color('#ff5a12'),
-  flame: new Color('#ffa53a'),
+  ember: new Color('#ff4306'),
+  flame: new Color('#ff8412'),
   lamp: new Color(GREEN_COLOURS.lamp),
 } as const;
 
@@ -51,7 +51,7 @@ export function turned(
   profile: readonly (readonly [number, number])[],
   at: At,
   colour: Color,
-  sides = 18,
+  sides = 14,
 ): void {
   const g = new LatheGeometry(
     profile.map(([x, y]) => new Vector2(x, y)),
@@ -81,5 +81,5 @@ export function contact(
   reach: number,
 ): void {
   const g = new PlaneGeometry(width + reach * 2, depth + reach * 2).rotateX(-Math.PI / 2);
-  kit.shade.add(g.translate(x, Y + 0.006, z));
+  kit.shade.add(g.translate(x, Y + 0.016, z));
 }

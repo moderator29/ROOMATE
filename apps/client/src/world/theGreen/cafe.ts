@@ -7,7 +7,7 @@
 
 import {
   CircleGeometry,
-  Color,
+  type Color,
   CylinderGeometry,
   ExtrudeGeometry,
   Shape,
@@ -423,7 +423,7 @@ function urn(kit: Kit, x: number, z: number, top: number): void {
     ],
     [x, top, z],
     P.copper,
-    30,
+    22,
   );
   for (const [y, r] of [
     [0.18, 0.222],
@@ -581,8 +581,7 @@ function floor(kit: Kit): void {
       const side = k % 2 === 0 ? 0.08 : -0.08;
       const px = a[0] + ((b[0] - a[0]) * k) / steps + side;
       const pz = a[1] + ((b[1] - a[1]) * k) / steps;
-      const wet = new CircleGeometry(0.07, 10).scale(1, 1.35, 1).rotateX(-Math.PI / 2);
-      kit.glass.add(wet.translate(px, Y + 0.018, pz));
+      contact(kit, px, pz, 0.02, 0.05, 0.075);
     }
   });
   /* What the boots let go of. */
@@ -591,8 +590,7 @@ function floor(kit: Kit): void {
     [1.3, -8.3, 0.24],
     [2.6, -8.2, 0.22],
   ] as const) {
-    const pool = new CircleGeometry(r, 20).scale(1.3, 0.8, 1).rotateX(-Math.PI / 2);
-    kit.glass.add(pool.translate(px, Y + 0.02, pz));
+    contact(kit, px, pz, r * 1.3, r * 0.7, 0.16);
   }
 }
 

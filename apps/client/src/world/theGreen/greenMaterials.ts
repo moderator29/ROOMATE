@@ -16,6 +16,7 @@ import {
   type Texture,
 } from 'three';
 import {
+  cafeMenu,
   GREEN_BOARDS,
   GREEN_CAFE_NAME,
   GREEN_CAFE_WORDS,
@@ -222,7 +223,7 @@ function paintSigns(g: CanvasRenderingContext2D, size: number, winter: boolean):
   g.fillRect(q * 2, q * 2, q, q);
   g.fillStyle = '#efe9d8';
   g.font = `700 ${String(q * 0.13)}px ${FONT}`;
-  GREEN_CAFE_WORDS.menu.forEach((line, i) => {
+  cafeMenu().forEach((line, i) => {
     g.fillText(line, q * 2.5, q * (2.22 + i * 0.19));
   });
 }
@@ -254,6 +255,19 @@ export type GreenMaterials = Record<GreenKey, MeshStandardMaterial | MeshBasicMa
 function bareOfSnow<T extends MeshStandardMaterial>(material: T): T {
   material.userData['roomateSnow'] = true;
   return material;
+}
+
+/** The dark a thing leaves on the floor it stands on: indoors the sun draws none. */
+export function contactShade(): MeshBasicMaterial {
+  return new MeshBasicMaterial({
+    color: '#1a0f08',
+    alphaMap: softSquare(),
+    transparent: true,
+    opacity: 0.78,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+  });
 }
 
 /** White in the middle, falling away to nothing: the shade under a thing's feet. */
@@ -384,15 +398,7 @@ export function greenMaterials(winter: boolean): GreenMaterials {
       ),
       'metal',
     ),
-    shade: new MeshBasicMaterial({
-      color: '#1a0f08',
-      alphaMap: softSquare(),
-      transparent: true,
-      opacity: 0.78,
-      depthWrite: false,
-      polygonOffset: true,
-      polygonOffsetFactor: -2,
-    }),
+    shade: contactShade(),
     crisp: indoors,
     snow: snowMaterial(),
     tracks: trackMaterial(),

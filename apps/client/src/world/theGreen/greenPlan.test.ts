@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import {
+  brandById,
+  cafeMenu,
+  cafeSeat,
   GREEN_BENCHES,
+  GREEN_CAFE,
+  GREEN_CAFE_NAME,
+  GREEN_CAFE_ORDER,
+  GREEN_CAFE_TABLES,
+  greenCafeCounter,
+  playerOrderSpot,
   GREEN_PATHS,
   GREEN_PLAN,
   GREEN_SEAT,
@@ -9,12 +18,15 @@ import {
   greenPoint,
 } from '@roomate/content';
 import { isWalkable } from '@roomate/sim';
+import { clearCameraFraction } from '@roomate/world';
 import { padsOf, pressAt, TRACK_METRES, trackAt } from './tracks.ts';
 import {
   BANDSTAND,
+  cafePeople,
   ducksAt,
   floorAt,
   greenBeds,
+  greenCameraBlockers,
   greenObstacles,
   greenPeople,
   greenPlumes,
@@ -252,5 +264,70 @@ describe('The Green', () => {
         );
       }
     }
+  });
+
+  it('lets him in off the deck, up to the counter and to every table', () => {
+    /* Spreads out from the doors in steps of a hand, as his feet could. */
+    const winter = greenObstacles(true);
+    const step = 0.15;
+    const open = new Set<string>();
+    const next: [number, number][] = [[0, 7]];
+    while (next.length > 0) {
+      const [i, k] = next.pop() ?? [0, 0];
+      const key = `${String(i)},${String(k)}`;
+      const p = house().world(i * step, k * step);
+      if (Math.abs(i) > 30 || k > 8 || k < -75 || open.has(key)) continue;
+      if (!isWalkable(p.x, p.z, RADIUS, winter)) continue;
+      open.add(key);
+      next.push([i + 1, k], [i - 1, k], [i, k + 1], [i, k - 1]);
+    }
+    const reach = (x: number, z: number, within: number): boolean =>
+      [...open].some((key) => {
+        const [i = 0, k = 0] = key.split(',').map(Number);
+        return Math.hypot(i * step - x, k * step - z) < within;
+      });
+    expect(reach(GREEN_CAFE_ORDER[0], GREEN_CAFE_ORDER[1], 0.2)).toBe(true);
+    expect(reach(GREEN_CAFE.entry.at[0], GREEN_CAFE.entry.at[1], 0.2)).toBe(true);
+    for (const table of GREEN_CAFE_TABLES)
+      for (const side of ['left', 'right'] as const) {
+        const [x, z] = cafeSeat(table, side).at;
+        expect(reach(x, z, 0.75), `${table.id} ${side}`).toBe(true);
+      }
+  });
+
+  it('takes an order where the shared counter looks for one, from a menu that is chalked up', () => {
+    const slot = greenCafeCounter();
+    const spot = playerOrderSpot(slot);
+    const meant = house().world(GREEN_CAFE_ORDER[0], GREEN_CAFE_ORDER[1]);
+    expect(Math.hypot(spot.x - meant.x, spot.z - meant.z)).toBeLessThan(0.01);
+    const brand = brandById(slot.brandId);
+    expect(brand?.name).toBe(GREEN_CAFE_NAME);
+    expect(cafeMenu()).toHaveLength(4);
+  });
+
+  it('keeps the way in through the doors open for the camera, and the walls shut', () => {
+    const blockers = greenCameraBlockers();
+    const h = house();
+    const crossing = (x: number): number => {
+      const look = h.world(x, -1.6);
+      const out = h.world(x, 2.8);
+      return clearCameraFraction(
+        blockers,
+        { x: look.x, y: 1.4, z: look.z },
+        { x: out.x - look.x, y: 1, z: out.z - look.z },
+      );
+    };
+    expect(crossing(0)).toBe(1);
+    expect(crossing(2.9)).toBeLessThan(0.6);
+  });
+
+  it('sits everyone in the cafe on a seat, and stands the keeper behind the counter', () => {
+    const inside = cafePeople();
+    for (const person of inside)
+      if (person.activity === 'sitting') expect(person.seatY).toBe(GREEN_SEAT.top);
+    const keeper = inside.find((person) => person.keeps === true);
+    const at = house().local(keeper?.x ?? 0, keeper?.z ?? 0);
+    const [, cz] = GREEN_CAFE.counter.at;
+    expect(at.z).toBeLessThan(cz - GREEN_CAFE.counter.depth / 2);
   });
 });

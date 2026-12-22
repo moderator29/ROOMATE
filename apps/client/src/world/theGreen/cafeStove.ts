@@ -4,7 +4,15 @@
  * everyone who came in off the ice.
  */
 
-import { CircleGeometry, CylinderGeometry, SphereGeometry, TorusGeometry, type Color } from 'three';
+import {
+  CircleGeometry,
+  CylinderGeometry,
+  LatheGeometry,
+  SphereGeometry,
+  TorusGeometry,
+  Vector2,
+  type Color,
+} from 'three';
 import { GREEN_CAFE, GREEN_SEAT } from '@roomate/content';
 import { wire } from '../districts/utility.ts';
 import type { Kit } from './build.ts';
@@ -111,7 +119,7 @@ export function addStove(kit: Kit): void {
   /* The fire behind its bars. */
   const face = z + 0.335;
   kit.glow.box([x - 0.05, Y + 0.55, face], [0.32, 0.26, 0.06], P.ember);
-  kit.glow.box([x - 0.07, Y + 0.5, face + 0.032], [0.2, 0.13, 0.012], P.flame);
+  kit.glow.box([x - 0.07, Y + 0.5, face + 0.032], [0.15, 0.08, 0.012], P.flame);
   for (let k = 0; k < 5; k++)
     kit.hall.box([x - 0.19 + k * 0.07, Y + 0.55, face + 0.045], [0.018, 0.28, 0.02], P.iron);
   for (const y of [0.4, 0.7])
@@ -184,8 +192,28 @@ export function addWetThings(kit: Kit, winter: boolean): void {
     const z = -5.9 + k * 0.33;
     rod(kit.hallMetal, [W - 0.08, Y + 1.5, z], [W - 0.17, Y + 1.53, z], 0.01, P.brass, 6);
     if (!winter) return;
-    const coat = new CylinderGeometry(0.04, 0.15, 0.62, 10, 1).scale(0.6, 1, 1);
-    kit.hall.add(coat.translate(W - 0.16, Y + 1.18, z), colour);
+    /* Shoulders, a skirt that falls, two sleeves with nobody in them, and a collar. */
+    const coat = new LatheGeometry(
+      [
+        new Vector2(0.15, 0),
+        new Vector2(0.115, 0.26),
+        new Vector2(0.125, 0.46),
+        new Vector2(0.1, 0.55),
+        new Vector2(0.035, 0.6),
+      ],
+      12,
+    ).scale(0.55, 1, 1);
+    kit.hall.add(coat.translate(W - 0.17, Y + 0.9, z), colour);
+    const sleeve = colour.clone().multiplyScalar(0.86);
+    for (const s of [-1, 1] as const)
+      rod(
+        kit.hall,
+        [W - 0.18, Y + 1.41, z + s * 0.1],
+        [W - 0.21, Y + 1.04, z + s * 0.155],
+        0.036,
+        sleeve,
+      );
+    disc(kit.hall, 0.05, 0.05, [W - 0.17, Y + 1.5, z], P.cream);
   });
   if (!winter) return;
   C.boots.forEach(([x, z], i) => {

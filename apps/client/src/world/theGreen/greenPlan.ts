@@ -602,6 +602,9 @@ export const DECK_TABLES: readonly P[] = [
   { x: 4.5, z: 2.9 },
 ];
 
+/** The crowd's sitting pose carries the hips ahead of the spot it is given: how far back that spot goes, metres. */
+const SIT_BACK = 0.17;
+
 /** Who is in the cafe: the keeper, someone being served, the bench by the stove, and the taken stools. */
 export function cafePeople(): GreenPerson[] {
   const h = house();
@@ -621,7 +624,7 @@ export function cafePeople(): GreenPerson[] {
       if (table.taken[i] !== true) return;
       const { at, look } = cafeSeat(table, side);
       out.push({
-        ...h.world(...at),
+        ...h.world(at[0] - Math.sin(look) * SIT_BACK, at[1] - Math.cos(look) * SIT_BACK),
         facing: h.turn + look,
         activity: 'sitting',
         seatY: GREEN_SEAT.top,

@@ -8,6 +8,10 @@
  * heights (`docs/DECISIONS.md`, 22 December).
  */
 
+import { brandById } from '../../brands/index.js';
+import type { UnitSlot } from '../../commerce/slots.js';
+import { greenHouse } from './greenLines.js';
+
 export type CafePoint = readonly [number, number];
 
 export interface CafeTable {
@@ -70,7 +74,7 @@ export const GREEN_CAFE_TABLES: readonly CafeTable[] = [
   { id: 'stove', at: [1.55, -6.75], turn: -0.5, taken: [false, true] },
   { id: 'lake', at: [-1.95, -4.35], turn: 1.25, taken: [false, true] },
   { id: 'park', at: [2.95, -4.2], turn: -0.1, taken: [true, true] },
-  { id: 'door-left', at: [-2.9, -1.75], turn: 0, taken: [false, true] },
+  { id: 'door-left', at: [-2.9, -1.75], turn: 0, taken: [false, false] },
   { id: 'door-right', at: [2.9, -1.75], turn: 0, taken: [true, false] },
 ];
 
@@ -92,6 +96,38 @@ export function cafeSeat(
   };
 }
 
+/** The brand that trades here (`brands/food.ts`): its menu, its prices and its hours. */
+export const GREEN_CAFE_BRAND = 'damp-biscuit';
+
+/** What the chalk board has room for: the first four lines of the brand's own menu. */
+export function cafeMenu(): readonly string[] {
+  return (brandById(GREEN_CAFE_BRAND)?.menu ?? []).slice(0, 4).map((line) => line.name);
+}
+
+/** Where he stands to order: at the urn's end of the counter, clear of whoever is being served. */
+export const GREEN_CAFE_ORDER: CafePoint = [-0.35, -8.15];
+
+/**
+ * The cafe's counter, as the shared ordering reads one (`playerOrderSpot`).
+ * A slot only faces along the grid and the boathouse stands at an angle, so
+ * this one is laid out from the spot he orders at, not from the counter.
+ */
+export function greenCafeCounter(): UnitSlot {
+  const at = greenHouse().world(GREEN_CAFE_ORDER[0], GREEN_CAFE_ORDER[1]);
+  const { width, depth, height } = GREEN_CAFE.counter;
+  return {
+    id: 'green-damp-biscuit',
+    brandId: GREEN_CAFE_BRAND,
+    x: at.x + width / 4,
+    z: at.z - depth / 2 - 0.75,
+    width,
+    depth,
+    height,
+    facing: 0,
+    sign: { bottom: 2.4, height: 0.86 },
+  };
+}
+
 /** Everyone else indoors: the keeper, whoever is being served, and the bench by the stove. */
 export const GREEN_CAFE_STANDS = [
   { id: 'keeper', at: [-0.12, -9.92], look: -0.1 },
@@ -100,7 +136,6 @@ export const GREEN_CAFE_STANDS = [
 ] as const satisfies readonly { id: string; at: CafePoint; look: number }[];
 
 export const GREEN_CAFE_WORDS = {
-  menu: ['Tea, hot', 'Tea, regretted', 'Biscuit, damp', 'Biscuit, very'],
   dry: ['THE DRY ONE', 'Not for sale.'],
   tub: ['No. 4', 'Retired. Sank with dignity.'],
 } as const;

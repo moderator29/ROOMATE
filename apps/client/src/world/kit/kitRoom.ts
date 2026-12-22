@@ -15,7 +15,7 @@
 
 import {
   BoxGeometry,
-  type BufferGeometry,
+  BufferGeometry,
   Color,
   CylinderGeometry,
   Float32BufferAttribute,
@@ -46,6 +46,8 @@ export interface ShopRoom {
   readonly seed: number;
   /** The shop's own colour, for its counter and its shelves' edges. */
   readonly paint: string;
+  /** Seen from across the road: the same room and colours, its stock in blocks. */
+  readonly plain?: boolean;
 }
 
 type V3 = readonly [number, number, number];
@@ -64,15 +66,41 @@ const smooth = (t: number): number => {
   return c * c * (3 - 2 * c);
 };
 
-/** Builds one room; `put` takes each finished piece, already coloured and shaded. */
+/** What a bulb gives and what the window gives, as shares of red, green and blue. */
+const BULB = [1.08, 0.86, 0.58] as const;
+const WINDOW = [0.96, 0.98, 1] as const;
+
+/** A metre cube's corners, normals and triangles, and room to work one box out in. */
+const CUBE = ((): {
+  readonly at: ArrayLike<number>;
+  readonly way: ArrayLike<number>;
+  readonly index: ArrayLike<number>;
+} => {
+  const cube = new BoxGeometry(1, 1, 1);
+  return {
+    at: cube.getAttribute('position').array,
+    way: cube.getAttribute('normal').array,
+    index: cube.index?.array ?? [],
+  };
+})();
+const BOX_AT = new Float32Array(CUBE.at.length);
+const BOX_WAY = new Float32Array(CUBE.way.length);
+const LIT = new Float32Array(3);
+
+/** Builds one room, every piece already coloured and shaded. */
 class Room {
   readonly lamps: V3[] = [];
   private turn = 0;
+  /*
+   * Every piece's corners, straight into one run. A shop is six hundred boxes,
+   * and a geometry made, unshared, lit and merged for each was most of the
+   * time a street took to build.
+   */
+  private readonly at: number[] = [];
+  private readonly way: number[] = [];
+  private readonly rgb: number[] = [];
 
-  constructor(
-    readonly room: ShopRoom,
-    private readonly put: (geometry: BufferGeometry) => void,
-  ) {
+  constructor(readonly room: ShopRoom) {
     const span = room.x1 - room.x0;
     const count = Math.max(2, Math.round(span / 1.9));
     for (let k = 0; k < count; k += 1) {
@@ -82,6 +110,13 @@ class Room {
         room.front - (room.front - room.back) * (k % 2 === 0 ? 0.36 : 0.56),
       ]);
     }
+    /* One low over the till: whoever serves has a lit counter behind their dark head. */
+    const till = tillOf(room);
+    if (till !== null) this.lamps.push([till.x, 1.62, till.z + 0.1]);
+  }
+
+  get plain(): boolean {
+    return this.room.plain === true;
   }
 
   roll(): number {
@@ -89,54 +124,114 @@ class Room {
     return hash2(this.room.seed * 0.61 + this.turn * 1.7, this.turn * 3.13 + 2.2);
   }
 
+  /** The room as one geometry. */
+  finish(): BufferGeometry {
+    const geometry = new BufferGeometry();
+    geometry.setAttribute('position', new Float32BufferAttribute(this.at, 3));
+    geometry.setAttribute('normal', new Float32BufferAttribute(this.way, 3));
+    geometry.setAttribute('color', new Float32BufferAttribute(this.rgb, 3));
+    return geometry;
+  }
+
+  /** How much light, red, green and blue, falls on a point facing (nx, ny, nz), into `LIT`. */
+  private light(x: number, y: number, z: number, nx: number, ny: number, nz: number): void {
+    const { room } = this;
+    const deep = (room.front - z) / (room.front - room.back);
+    /* Daylight and street light come in at the glass and fade toward the back. */
+    let day = 0.2 + 0.07 * ny + 0.3 * smooth(1 - deep) * (0.6 + 0.4 * nz);
+    let bulb = 0.07;
+    for (const lamp of this.lamps) {
+      const dx = lamp[0] - x;
+      const dy = lamp[1] - y;
+      const dz = lamp[2] - z;
+      const d = Math.max(0.12, Math.sqrt(dx * dx + dy * dy + dz * dz));
+      const face = (dx * nx + dy * ny + dz * nz) / d;
+      bulb += (1.15 * Math.max(0, face * 0.7 + 0.3)) / (0.5 + d * d * 1.15);
+    }
+    /* Corners hold shade: at the floor, and where the walls meet. */
+    const corner = Math.min(
+      y - 0.02,
+      (z - room.back) * 1.4,
+      (x - room.x0) * 1.4,
+      (room.x1 - x) * 1.4,
+    );
+    const shade = 0.62 + 0.38 * smooth(corner / 0.7);
+    day *= shade;
+    bulb = Math.min(1.25, bulb * shade);
+    for (let k = 0; k < 3; k += 1)
+      LIT[k] = Math.min(1.35, day * (WINDOW[k] ?? 1) + bulb * (BULB[k] ?? 1));
+  }
+
+  /** Lights a shape's corners once each and lays its triangles down. */
+  private lay(
+    corners: ArrayLike<number>,
+    normals: ArrayLike<number>,
+    index: ArrayLike<number> | null,
+    colour: Color,
+    glow: number,
+  ): void {
+    const count = corners.length / 3;
+    const lit = new Float32Array(corners.length);
+    for (let i = 0; i < count; i += 1) {
+      const o = i * 3;
+      if (glow > 0) LIT.fill(glow);
+      else
+        this.light(
+          corners[o] ?? 0,
+          corners[o + 1] ?? 0,
+          corners[o + 2] ?? 0,
+          normals[o] ?? 0,
+          normals[o + 1] ?? 0,
+          normals[o + 2] ?? 0,
+        );
+      lit[o] = colour.r * (LIT[0] ?? 0);
+      lit[o + 1] = colour.g * (LIT[1] ?? 0);
+      lit[o + 2] = colour.b * (LIT[2] ?? 0);
+    }
+    const uses = index === null ? count : index.length;
+    for (let i = 0; i < uses; i += 1) {
+      const o = (index === null ? i : (index[i] ?? 0)) * 3;
+      for (let k = 0; k < 3; k += 1) {
+        this.at.push(corners[o + k] ?? 0);
+        this.way.push(normals[o + k] ?? 0);
+        this.rgb.push(lit[o + k] ?? 0);
+      }
+    }
+  }
+
   /** A shape in the room's own metres, painted and lit. */
   add(geometry: BufferGeometry, colour: Color, glow = 0): void {
-    const g = geometry.index === null ? geometry : geometry.toNonIndexed();
-    if (g !== geometry) geometry.dispose();
-    const at = g.getAttribute('position');
-    const n = g.getAttribute('normal');
-    const rgb = new Float32Array(at.count * 3);
-    const { room } = this;
-    for (let i = 0; i < at.count; i += 1) {
-      const x = at.getX(i);
-      const y = at.getY(i);
-      const z = at.getZ(i);
-      const ny = n.getY(i);
-      let light = 0.4 + 0.12 * ny;
-      /* Daylight and street light come in at the glass and fade toward the back. */
-      light +=
-        0.2 * smooth(1 - (room.front - z) / (room.front - room.back)) * (0.6 + 0.4 * n.getZ(i));
-      for (const lamp of this.lamps) {
-        const dx = lamp[0] - x;
-        const dy = lamp[1] - y;
-        const dz = lamp[2] - z;
-        const d = Math.max(0.12, Math.hypot(dx, dy, dz));
-        const face = (dx * n.getX(i) + dy * ny + dz * n.getZ(i)) / d;
-        light += (0.95 * Math.max(0, face * 0.7 + 0.3)) / (0.55 + d * d * 0.8);
-      }
-      /* Corners hold shade: at the floor, and where the walls meet. */
-      const corner = Math.min(
-        y - 0.02,
-        (z - room.back) * 1.4,
-        (x - room.x0) * 1.4,
-        (room.x1 - x) * 1.4,
-      );
-      light *= 0.72 + 0.28 * smooth(corner / 0.5);
-      light = glow > 0 ? glow : Math.min(1.3, light);
-      rgb[i * 3] = colour.r * light;
-      rgb[i * 3 + 1] = colour.g * light * (glow > 0 ? 1 : 0.95);
-      rgb[i * 3 + 2] = colour.b * light * (glow > 0 ? 1 : 0.84);
-    }
-    g.setAttribute('color', new Float32BufferAttribute(rgb, 3));
-    this.put(g);
+    this.lay(
+      geometry.getAttribute('position').array,
+      geometry.getAttribute('normal').array,
+      geometry.index?.array ?? null,
+      colour,
+      glow,
+    );
+    geometry.dispose();
   }
 
   box(at: V3, size: V3, colour: Color, turn = 0, tilt = 0, glow = 0): void {
-    const g = new BoxGeometry(size[0], size[1], size[2]);
-    if (tilt !== 0) g.rotateX(tilt);
-    if (turn !== 0) g.rotateY(turn);
-    g.translate(at[0], at[1], at[2]);
-    this.add(g, colour, glow);
+    const ct = Math.cos(tilt);
+    const st = Math.sin(tilt);
+    const cy = Math.cos(turn);
+    const sy = Math.sin(turn);
+    /* Tipped about x, then turned about y, as `rotateX` and `rotateY` do. */
+    for (let i = 0; i < CUBE.at.length; i += 3) {
+      for (const [from, to, move] of [
+        [CUBE.at, BOX_AT, true],
+        [CUBE.way, BOX_WAY, false],
+      ] as const) {
+        const x = (from[i] ?? 0) * (move ? size[0] : 1);
+        const y = (from[i + 1] ?? 0) * (move ? size[1] : 1);
+        const z = (from[i + 2] ?? 0) * (move ? size[2] : 1);
+        const z1 = y * st + z * ct;
+        to[i] = x * cy + z1 * sy + (move ? at[0] : 0);
+        to[i + 1] = y * ct - z * st + (move ? at[1] : 0);
+        to[i + 2] = z1 * cy - x * sy + (move ? at[2] : 0);
+      }
+    }
+    this.lay(BOX_AT, BOX_WAY, CUBE.index, colour, glow);
   }
 
   /** An upright cylinder on `at`; an `open` one is a band round something, with no ends. */
@@ -150,7 +245,7 @@ class Room {
     glow = 0,
     open = false,
   ): void {
-    const g = new CylinderGeometry(top, r, h, sides, 1, open);
+    const g = new CylinderGeometry(top, r, h, this.plain ? Math.min(sides, 5) : sides, 1, open);
     g.translate(at[0], at[1] + h / 2, at[2]);
     this.add(g, colour, glow);
   }
@@ -164,7 +259,7 @@ class Room {
 }
 
 const FLOOR = ['#8a6a4a', '#a08a6c', '#6f5a48', '#b7a489'];
-const WALL = ['#e6d3b0', '#cfdccb', '#e3c3a4', '#c9d3dc', '#e8d9c0'];
+const WALL = ['#d9bd8e', '#a9b596', '#d6a67e', '#c98f6a', '#dcc49a'];
 const WOOD = col('#9a7048');
 const WOOD_DARK = col('#5b402c');
 const IRON = col('#2d2a28');
@@ -194,12 +289,15 @@ function shell(r: Room): void {
   const dado = wall.clone().multiplyScalar(0.58);
   const flat = (w: number, h: number, sx: number, sy: number): PlaneGeometry =>
     new PlaneGeometry(w, h, sx, sy);
-  const along = Math.max(4, Math.round(span / 0.7));
+  /* Fewer points to hang the light on when it is seen from across the road. */
+  const fine = r.plain ? 0.5 : 1;
+  const along = Math.max(3, Math.round((span / 0.7) * fine));
   /* Boards: each its own tone, running back from the street. */
-  const boards = Math.max(4, Math.round(span / 0.34));
+  const boards = Math.max(4, Math.round((span / 0.34) * fine));
+  r.box([mid, 0.055, (front + back) / 2], [span, 0.01, deep], IRON);
   const floor = col(FLOOR[seed % FLOOR.length] ?? '#8a6a4a');
   for (let k = 0; k < boards; k += 1) {
-    const g = flat(span / boards - 0.012, deep, 1, 4);
+    const g = flat(span / boards - 0.012, deep, 1, r.plain ? 2 : 4);
     g.rotateX(-Math.PI / 2);
     g.translate(x0 + (span * (k + 0.5)) / boards, 0.07, (front + back) / 2);
     r.add(g, floor.clone().multiplyScalar(0.84 + r.roll() * 0.3));
@@ -212,12 +310,12 @@ function shell(r: Room): void {
     [0.05, 0.95, dado],
     [0.95, ceiling, wall],
   ] as const) {
-    const rows = y0 < 0.5 ? 2 : 5;
+    const rows = r.plain ? (y0 < 0.5 ? 1 : 3) : y0 < 0.5 ? 2 : 5;
     const g = flat(span, y1 - y0, along, rows);
     g.translate(mid, (y0 + y1) / 2, back);
     r.add(g, colour);
     for (const side of [-1, 1] as const) {
-      const s = flat(deep, y1 - y0, 5, rows);
+      const s = flat(deep, y1 - y0, r.plain ? 3 : 5, rows);
       s.rotateY(side < 0 ? Math.PI / 2 : -Math.PI / 2);
       s.translate(side < 0 ? x0 : x1, (y0 + y1) / 2, (front + back) / 2);
       r.add(s, colour);
@@ -257,6 +355,18 @@ function shelves(
   r.box([(from + to) / 2, head, z + 0.025], [width + 0.08, 0.05, depth + 0.05], WOOD);
   levels.forEach((y, level) => {
     r.box([(from + to) / 2, y, z], [width, 0.035, depth], WOOD);
+    if (r.plain) {
+      const blocks = Math.max(1, Math.round(width / 0.62));
+      for (let k = 0; k < blocks; k += 1) {
+        const h = 0.15 + r.roll() * 0.13;
+        r.box(
+          [from + (width * (k + 0.5)) / blocks, y + 0.018 + h / 2, z + 0.03],
+          [width / blocks - 0.05, h, 0.2],
+          stock(r.roll()),
+        );
+      }
+      return;
+    }
     let x = from + 0.07;
     let guard = 0;
     while (x < to - 0.1 && guard < 90) {
@@ -266,12 +376,31 @@ function shelves(
   });
 }
 
+/** Where the shop's counter stands, for the ones that have one. */
+function tillOf(
+  room: ShopRoom,
+): { readonly x: number; readonly z: number; readonly width: number } | null {
+  if (room.display === DISPLAYS.grocer)
+    return {
+      x: (room.door + room.x1) / 2,
+      z: room.back + 1,
+      width: Math.min(1.9, room.x1 - room.door - 0.4),
+    };
+  if (room.display === DISPLAYS.cafe)
+    return {
+      x: (room.x0 + room.x1) / 2,
+      z: room.back + 0.95,
+      width: Math.min(3.4, (room.x1 - room.x0) * 0.62),
+    };
+  return null;
+}
+
 /** A counter with a panelled front, a top, and a till on it. */
 function counter(r: Room, x: number, z: number, width: number): void {
   const paint = col(r.room.paint);
   r.box([x, 0.4, z], [width, 0.7, 0.46], paint);
   r.box([x, 0.77, z], [width + 0.1, 0.05, 0.56], WOOD);
-  const panels = Math.max(2, Math.round(width / 0.5));
+  const panels = r.plain ? 0 : Math.max(2, Math.round(width / 0.5));
   for (let k = 0; k < panels; k += 1) {
     r.box(
       [x - width / 2 + (width * (k + 0.5)) / panels, 0.42, z + 0.238],
@@ -297,7 +426,7 @@ function dressForm(r: Room, x: number, y: number, z: number, cloth: Color): void
       [0.12, 0.96],
       [0.05, 0.99],
     ].map(([w, h]) => new Vector2(w, h)),
-    14,
+    r.plain ? 6 : 14,
   );
   coat.scale(1, 1, 0.74);
   coat.translate(x, y, z);
@@ -335,6 +464,10 @@ function crate(
       tilt,
     );
   }
+  if (r.plain) {
+    r.box([x, y + 0.09, z], [w - 0.04, 0.06, d - 0.04], fruit, 0, tilt);
+    return;
+  }
   const across = Math.max(3, Math.round(w / 0.12));
   for (let row = 0; row < 3; row += 1) {
     for (let k = 0; k < across; k += 1) {
@@ -364,8 +497,8 @@ function jars(r: Room, x: number, y: number, z: number): number {
   const kind = r.roll();
   const colour = stock(r.roll());
   if (kind < 0.4) {
-    r.tube([x + 0.05, y, z], 0.05, 0.13, colour, 7);
-    r.tube([x + 0.05, y + 0.04, z], 0.052, 0.055, PAPER, 7, 0.052, 0, true);
+    r.tube([x + 0.05, y, z], 0.05, 0.13, colour, 6);
+    r.tube([x + 0.05, y + 0.04, z], 0.052, 0.055, PAPER, 6, 0.052, 0, true);
   } else if (kind < 0.75) {
     r.tube([x + 0.05, y, z], 0.04, 0.17, colour, 6, 0.036);
     r.tube([x + 0.05, y + 0.17, z], 0.016, 0.07, colour, 5, 0.016, 0, true);
@@ -398,8 +531,8 @@ function clothesShop(r: Room): void {
   r.box([(x0 + x1) / 2, rail, back + 0.3], [x1 - x0 - 0.5, 0.025, 0.025], IRON);
   const count = Math.round((x1 - x0 - 0.8) / 0.13);
   for (let k = 0; k < count; k += 1) {
-    if (r.roll() > 0.88) continue;
-    const g = new BoxGeometry(0.055, 0.62, 0.34);
+    if (r.roll() > 0.88 || (r.plain && k % 3 !== 1)) continue;
+    const g = new BoxGeometry(r.plain ? 0.3 : 0.055, 0.62, 0.34);
     const at = g.getAttribute('position');
     for (let i = 0; i < at.count; i += 1) if (at.getY(i) > 0) at.setZ(i, at.getZ(i) * 0.62);
     g.computeVertexNormals();
@@ -436,9 +569,10 @@ function clothesShop(r: Room): void {
 const FRUIT = ['#d8412c', '#f09a26', '#8fbf3f', '#f2cf3e', '#7d3b6a', '#e8663a'];
 
 function grocer(r: Room): void {
-  const { x0, x1, back, front, door } = r.room;
+  const { x0, x1, front } = r.room;
   shelves(r, x0 + 0.15, x1 - 0.15, [0.95, 1.33, 1.71], (x, y, z) => jars(r, x, y, z));
-  counter(r, (door + x1) / 2, back + 1.0, Math.min(1.9, x1 - door - 0.4));
+  const till = tillOf(r.room);
+  if (till !== null) counter(r, till.x, till.z, till.width);
   for (const [a, b] of windows(r.room)) {
     const y = stage(r, a, b, 0.42);
     const across = Math.max(1, Math.round((b - a) / 0.62));
@@ -457,8 +591,10 @@ function grocer(r: Room): void {
 function cafe(r: Room): void {
   const { x0, x1, back, front, door } = r.room;
   const mid = (x0 + x1) / 2;
-  const width = Math.min(3.4, (x1 - x0) * 0.62);
-  counter(r, mid, back + 0.95, width);
+  const till = tillOf(r.room);
+  if (till === null) return;
+  const { width } = till;
+  counter(r, mid, till.z, width);
   /* The machine, cups on it, a cake under glass, and the board over it all. */
   const steel = col('#c3c7ca');
   r.box([mid - width * 0.2, 0.98, back + 0.93], [0.56, 0.36, 0.36], steel);
@@ -513,7 +649,7 @@ function bookshop(r: Room): void {
   shelves(r, x0 + 0.12, x1 - 0.12, [0.3, 0.72, 1.14, 1.56, 1.98], (x, y, z) => books(r, x, y, z));
   for (const [a, b] of windows(r.room)) {
     const y = stage(r, a, b, 0.6);
-    const across = Math.max(2, Math.round((b - a) / 0.3));
+    const across = Math.max(2, Math.round((b - a) / (r.plain ? 0.5 : 0.3)));
     for (let k = 0; k < across; k += 1) {
       const x = a + ((b - a) * (k + 0.5)) / across;
       const up = k % 2 === 0 ? 0 : 0.2;
@@ -521,6 +657,7 @@ function bookshop(r: Room): void {
       const h = 0.26 + r.roll() * 0.08;
       const cover = stock(r.roll());
       r.box([x, y + up + h / 2 + 0.01, front - 0.36 - up * 0.3], [0.2, h, 0.03], cover, 0, -0.16);
+      if (r.plain) continue;
       r.box(
         [x, y + up + h * 0.66, front - 0.338 - up * 0.3],
         [0.13, 0.045, 0.012],
@@ -537,6 +674,14 @@ function bookshop(r: Room): void {
       r.box([x + s * 0.44, 0.3, back + 1.35], [0.06, 0.5, 0.52], WOOD_DARK);
     for (let k = 0; k < 8; k += 1) {
       const high = 2 + Math.floor(r.roll() * 4);
+      if (r.plain) {
+        r.box(
+          [x - 0.36 + (k % 4) * 0.24, 0.585 + high * 0.018, back + 1.2 + Math.floor(k / 4) * 0.3],
+          [0.17, high * 0.036, 0.24],
+          stock(r.roll()),
+        );
+        continue;
+      }
       for (let j = 0; j < high; j += 1)
         r.box(
           [x - 0.36 + (k % 4) * 0.24, 0.603 + j * 0.036, back + 1.2 + Math.floor(k / 4) * 0.3],
@@ -576,13 +721,14 @@ function lobby(r: Room): void {
   plant(r, x1 - 0.45, back + 0.5);
 }
 
-/** Builds the shop's room, handing over each finished piece in local metres. */
-export function buildShopRoom(room: ShopRoom, put: (geometry: BufferGeometry) => void): void {
-  const r = new Room(room, put);
+/** Builds the shop's room, as one geometry in local metres. */
+export function buildShopRoom(room: ShopRoom): BufferGeometry {
+  const r = new Room(room);
   shell(r);
   if (room.display === DISPLAYS.clothes) clothesShop(r);
   else if (room.display === DISPLAYS.grocer) grocer(r);
   else if (room.display === DISPLAYS.cafe) cafe(r);
   else if (room.display === DISPLAYS.lobby) lobby(r);
   else bookshop(r);
+  return r.finish();
 }

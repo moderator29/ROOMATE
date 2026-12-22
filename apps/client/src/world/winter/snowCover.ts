@@ -63,9 +63,11 @@ float roomateCoverNoise( vec2 p ) {
               mix( roomateCoverHash( i + vec2( 0.0, 1.0 ) ), roomateCoverHash( i + vec2( 1.0, 1.0 ) ), u.x ), u.y );
 }
 float roomateCoverMask() {
-  float up = smoothstep( ${WINTER.coverFacing.toFixed(3)}, ${(WINTER.coverFacing + 0.25).toFixed(3)}, vRoomateSnowNormal.y );
   vec2 p = vRoomateSnowWorld.xz * ${WINTER.coverNoise.toFixed(3)} + vRoomateSnowWorld.y * 0.37;
   float n = roomateCoverNoise( p ) * 0.6 + roomateCoverNoise( p * 3.1 ) * 0.4;
+  /* Lying snow ends in an edge, wandering a little: over a car's rounded side it faded like a second coat of paint. */
+  float edge = ${(WINTER.coverFacing + 0.125).toFixed(3)} + ( n - 0.5 ) * 0.14;
+  float up = smoothstep( edge - 0.045, edge + 0.045, vRoomateSnowNormal.y );
   float drift = smoothstep( 0.05, 0.25, n + roomateCover * 0.35 - 0.12 );
   float above = step( ${WINTER.groundBelowM.toFixed(3)}, vRoomateSnowWorld.y );
   return up * drift * above * roomateCover;

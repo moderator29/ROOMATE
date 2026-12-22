@@ -19,7 +19,7 @@ import {
   districtPlot,
   type DistrictPlot,
 } from './riverside-layout.js';
-import { QUAY_PLAN } from '../districts/kit/towerQuay.js';
+import { MERIDIAN_SQUARE, QUAY_PLAN, QUAY_WALK } from '../districts/kit/towerQuay.js';
 import { HOME_PLACES } from '../homes/places.js';
 import { LANDLORD_PLACES } from '../landlord/places.js';
 
@@ -279,6 +279,15 @@ export const SHOP_LOTS = {
  * place drift apart again.
  */
 export const HOME_LOT = { x: -18.3, z: 11.5, width: 17.9, depth: 10.3 } as const;
+
+/**
+ * Where a raccoon first stands on Market Row, however he came: on the
+ * pavement outside Number 14, a few steps along from its door so the
+ * crossing's posts are behind the lens and not in it, looking west along the shops to Fairlight
+ * Square. It looked north until 22 December, straight at the wall, and half
+ * the first picture of the district was bare road.
+ */
+export const ROW_ARRIVAL = { x: HOME_LOT.x - 3, z: HOME_LOT.z + 6.5, facing: WEST } as const;
 export const MARKET_LOT = { x: 41, z: 11.5, width: 23.3, depth: 10.3 } as const;
 
 /**
@@ -332,16 +341,15 @@ const LISTED_DISTRICTS: readonly SeedPlace[] = RIVERSIDE_DISTRICTS.filter(
 ).map(listedDistrict);
 
 /**
- * Tower Quay: open, built from the district kit (`districts/kit/towerQuay.ts`).
- * A journey there puts a raccoon down on Quay Street, looking at the towers.
+ * Tower Quay, built from the district kit (`districts/kit/towerQuay.ts`). While
+ * its plot is `listed` it is one listed district like the others above; the
+ * plot turning `open` opens the district, its square and its quay walk. A
+ * journey there puts a raccoon down on Quay Street, looking at the towers.
  */
 const TOWER_QUAY_PLOT = districtPlot('tower-quay');
-/** Meridian Square, the plaza with the clock, and the walk along the river. */
-export const MERIDIAN_SQUARE = `${SEED_CITY}/tower-quay/meridian-square`;
-export const QUAY_WALK = `${SEED_CITY}/tower-quay/quay-walk`;
 const SQUARE = QUAY_PLAN.plaza;
 const BUILT_DISTRICTS: readonly SeedPlace[] =
-  TOWER_QUAY_PLOT === undefined
+  TOWER_QUAY_PLOT?.status !== 'open'
     ? []
     : [
         { ...listedDistrict(TOWER_QUAY_PLOT), arrival: QUAY_PLAN.arrival, status: 'open' },
@@ -423,9 +431,8 @@ export const SEED_PLACES: readonly SeedPlace[] = [
     line: 'Shops below, flats above, stalls at the end.',
     position: { x: MARKET_ROW_PLOT?.centre.x ?? 0, y: 0, z: MARKET_ROW_PLOT?.centre.z ?? 0 },
     size: { width: MARKET_ROW_PLOT?.size.width ?? 236, depth: MARKET_ROW_PLOT?.size.depth ?? 150 },
-    /* On the pavement outside Number 14's street door, where its block's own
-       arrival is: the district is arrived at home. */
-    arrival: { x: HOME_LOT.x, z: HOME_LOT.z + 7, facing: NORTH },
+    /* Outside Number 14's street door: the district is arrived at home. */
+    arrival: ROW_ARRIVAL,
     status: 'open',
     districtRef: 'market-row',
   },
@@ -435,7 +442,11 @@ export const SEED_PLACES: readonly SeedPlace[] = [
     line: 'Four streets round a courtyard nobody sweeps.',
     position: { x: HOME_LOT.x, y: 0, z: HOME_LOT.z },
     size: { width: HOME_LOT.width, depth: HOME_LOT.depth },
-    arrival: { x: 0, z: 7, facing: NORTH },
+    arrival: {
+      x: ROW_ARRIVAL.x - HOME_LOT.x,
+      z: ROW_ARRIVAL.z - HOME_LOT.z,
+      facing: ROW_ARRIVAL.facing,
+    },
     status: 'open',
   },
   {

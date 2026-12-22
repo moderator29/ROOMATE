@@ -64,6 +64,7 @@ import { HeroCorner } from './heroCorner/HeroCorner.tsx';
 import { Frontage } from './frontage/Frontage.tsx';
 import { DeepEndFront } from './nightlife/deepEnd/DeepEndFront.tsx';
 import { KerbSnow } from './winter/KerbSnow.tsx';
+import { PawPrints } from './winter/PawPrints.tsx';
 import {
   HOME_LANDMARK,
   MARKET_ROW_LAYOUT,
@@ -511,6 +512,7 @@ export function StreetScene({
         {winter ? <Winter sleet={weather.id === 'sleet'} clear={weather.id === 'bright'} /> : null}
         {!winter && weather.id === 'rain' ? <RainStreet /> : null}
         {winter ? <KerbSnow layout={MARKET_ROW_LAYOUT} /> : null}
+        {winter ? <PawPrints /> : null}
         <Frontage plan={MARKET_ROW_FRONTAGE} winter={winter} />
         <DeepEndFront winter={winter} hour={clockSky.hour} night={sky.night} />
         {winter && filmShot === null ? (
@@ -571,6 +573,7 @@ export function StreetScene({
         )}
         <DistrictView
           layout={MARKET_ROW_KIT_LAYOUT}
+          street={MARKET_ROW_LAYOUT}
           viewer={viewer.current}
           viewerRef={viewer}
           night={sky.night}
@@ -585,6 +588,7 @@ export function StreetScene({
           kit={MARKET_ROW_KIT}
           plots={MARKET_ROW_KIT_PLAN.plots}
           signs={MARKET_ROW_KIT_PLAN.signs}
+          banners={MARKET_ROW_KIT_PLAN.banners}
           counters={MARKET_ROW_KIT_PLAN.counters}
           night={sky.night}
           shadows={settings.shadows}

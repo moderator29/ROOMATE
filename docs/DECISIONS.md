@@ -4308,6 +4308,12 @@ The independent audit found play money living in the browser (`profile.coinsMino
 - **Decision.** A district is data: a `DistrictKit` (`packages/content/src/districts/kit/`) of building styles, ground, furniture, signs, trees, light and people, plus a plan of roads, plots, towers and hand-made hero places. The client builds it with `KitStreet` (buildings with real depth: window reveals, sills, cornices, fitted shopfronts, lit rooms), `KitRoads` (the road kit) and a scene of its own for the heroes.
 - **Why.** The founder asked for a very big, furnished world at 8 of 10. A thousand hand-made places cannot be built or drawn; a small number of kits with hand-made heroes can, and each district keeps an identity because its kit differs.
 - **Tower Quay is open.** It is reached by a journey from the map, not yet by a road from Market Row. Its place in the tree (`mainland/riverside/tower-quay`) is the one the layout and Tern House already used.
+
+## 22 December 2026: districts are built from a kit, and Market Row is the first in the game (districts lane)
+
+- **Decision.** A district is data: a `DistrictKit` (`packages/content/src/districts/kit/`) of building styles, ground, furniture, signs, trees, light and people, plus a plan of roads, plots, towers and hand-made hero places. The client builds it with `KitStreet` (buildings with real depth: window reveals, sills, cornices, fitted shopfronts, lit rooms), `KitRoads` (the road kit) and a scene of its own for the heroes.
+- **Why.** The founder asked for a very big, furnished world at 8 of 10. A thousand hand-made places cannot be built or drawn; a small number of kits with hand-made heroes can, and each district keeps an identity because its kit differs.
+- **Tower Quay is still being built.** It is made from the same kit and stays `listed`, so the map draws it dimmed and nobody can travel there until its weight and its winter are done.
 - **Seats are cut for raccoons** everywhere the kit builds one (bench 0.30 m, table 0.52 m, counter 0.78 to 0.80 m), by the coordinator's ruling.
 - **Budget.** A district may cost 150 draw calls and 300,000 triangles in view on the mid tier (`DISTRICT_BUDGET`), the frame lane's numbers. The kit merges per material and drops detail past 70 m.
 

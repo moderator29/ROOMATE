@@ -2,21 +2,7 @@
 
 Founder: `docs/refs/chat-prompts/2026-12-22-living-universe-transformation.md`. Shared brief: `docs/team/TRANSFORMATION.md`. Agents: `docs/team/REGISTER.md`. Base branch `claude/blissful-cray-scx7vo` (`fix-21dec` locally). Bar: 8 out of 10 in every area, looked at in the running game. Never main, never a deploy, no Vercel previews, nothing spent.
 
-Districts lane (`d22-districts`, 22 December; plan `docs/world/DISTRICTS-PLAN.md`):
-
-- [x] Audit and plan: the twelve districts, the kit's data shape, streaming and budgets, the scale ladder
-- [x] District kit: buildings with depth (`world/kit/`), tested for triangle cost near and far
-- [x] Market Row's first four buildings rebuilt with the kit; the hero corner no longer draws over them
-- [ ] Market Row's first thirty metres seen day and night at 390x844 and sent to the coordinator (render queue)
-- [x] Tower Quay built end to end: roads, 25 buildings, towers, Meridian Square, the quay walk, six things to use, open on the map and in the game
-- [x] Map: a district's panel lists what is open inside it; Meridian Square and the Quay Walk are destinations
-- [ ] Tower Quay seen in the browser at the four sizes, day and night, and fixed where it falls short
-- [ ] `pnpm perf:frame` on Market Row after the kit, against the frame lane's 149 calls and 363,000 triangles
-- [ ] The rest of Market Row: every box building and the painted wall on the kit; the road's night colour; bus shelter, bike stands, tree grates
-- [ ] Fern Close polish
-- [ ] Tower Quay: walking crowd and traffic, a door out of Tern House onto the quay, a sound bed, winter dressing
-- [ ] The next district (Silk Walk), same bar
-      Every ask he made on 21 and 22 December, with its status and proof: `docs/founder/ASKS-LEDGER.md` (190 rows; lane `d22-ledger`). The sub-lists below were brought level with it on 22 December at 07:30 UTC. "On the lane" means pushed to that branch and not yet merged into the base.
+Every ask he made on 21 and 22 December, with its status and proof: `docs/founder/ASKS-LEDGER.md` (190 rows; lane `d22-ledger`). The sub-lists below were brought level with it on 22 December at 07:30 UTC. "On the lane" means pushed to that branch and not yet merged into the base.
 
 Priority A, the core experience:
 

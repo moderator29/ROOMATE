@@ -28,7 +28,6 @@ const LOADERS: Readonly<Record<string, () => Promise<DistrictModule>>> = {
   lake: () => import('../lakeResort/LakeResort.tsx').then((m) => m.lakeResort),
   park: () => import('../podiumPark/PodiumPark.tsx').then((m) => m.podiumPark),
   corner: () => import('../duskCorner/DuskCorner.tsx').then((m) => m.duskCorner),
-  quay: () => import('../towerQuay/QuayScene.tsx').then((m) => m.towerQuay),
 };
 
 function query(name: string): string | null {

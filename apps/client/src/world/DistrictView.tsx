@@ -48,6 +48,13 @@ import { signalBodyParts, TrafficSignals } from './road/TrafficSignals.tsx';
 
 interface DistrictViewProps {
   readonly layout: DistrictLayout;
+  /**
+   * The whole street, when `layout` leaves out buildings something else
+   * draws. Their doors still keep lamps and trees off their steps, and their
+   * windows still light the pavement: without this a rebuilt shop had a lamp
+   * column on its doorstep and no light in front of its glass.
+   */
+  readonly street?: DistrictLayout;
   /** Where the player is standing, in district metres. */
   readonly viewer: { readonly x: number; readonly z: number };
   /** A moving viewer, read each frame. Wins over `viewer`. */
@@ -81,6 +88,7 @@ interface DistrictViewProps {
 
 export function DistrictView({
   layout,
+  street = layout,
   viewer,
   viewerRef,
   tuning = DISTRICT_LOD,
@@ -113,7 +121,7 @@ export function DistrictView({
     [poles, roads],
   );
   /* Doors are kept clear on the furniture line. */
-  const doors = useMemo(() => districtDoors(layout), [layout]);
+  const doors = useMemo(() => districtDoors(street), [street]);
   const lamps = useMemo(() => streetlightSpots(roads, doors), [roads, doors]);
   const pieces = useMemo(() => streetPieces(roads, doors), [roads, doors]);
   const lampLights = useMemo(() => roadLightsOf(lamps), [lamps]);
@@ -121,7 +129,7 @@ export function DistrictView({
   /* Lit shopfronts throw their own pools on the footway. */
   const pools = useMemo(
     (): readonly RoadLight[] =>
-      lightPools(layout, DISTRICT_ROAD_LIGHT.radius)
+      lightPools(street, DISTRICT_ROAD_LIGHT.radius)
         .filter((pool) => pool.id.startsWith('front-'))
         .map((pool) => ({
           x: pool.x,
@@ -132,7 +140,7 @@ export function DistrictView({
           range: DISTRICT_ROAD_LIGHT.range,
           coneCos: DISTRICT_ROAD_LIGHT.coneCos,
         })),
-    [layout],
+    [street],
   );
   const signalLights = useRef<readonly RoadLight[]>([]);
   useRoadLights(() => [

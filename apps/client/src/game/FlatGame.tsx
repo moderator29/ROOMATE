@@ -44,7 +44,6 @@ import {
   OVERNIGHT_ROOM_904,
   MEND_CROWD,
   SEED_DISTRICT,
-  TOWER_QUAY,
   interiorAt,
   levelOf,
   knockLine,
@@ -148,7 +147,6 @@ import { useTrainRide } from '../state/trainRide.ts';
 import { TrainRideHud } from '../world/rail/ride/TrainRideHud.tsx';
 import { useFlight } from '../state/flight.ts';
 import { TripBeat } from '../world/coast/play/TripBeat.tsx';
-import { QuayHud } from '../world/towerQuay/QuayHud.tsx';
 import { CoastTripHud } from '../world/coast/play/CoastTripHud.tsx';
 import { ActionFeedback } from './ActionFeedback.tsx';
 import { DeviceAnimator } from './devices/DeviceAnimator.tsx';
@@ -222,11 +220,6 @@ const TrainRide = lazy(() =>
 );
 
 /* Gull Point, fetched only when a flight lands there (`state/trip.ts`). */
-const QuayPlay = lazy(() =>
-  loadChunk(() => import('../world/towerQuay/QuayPlay.tsx')).then((m) => ({
-    default: m.QuayPlay,
-  })),
-);
 const CoastPlay = lazy(() =>
   loadChunk(() => import('../world/coast/play/CoastPlay.tsx')).then((m) => ({
     default: m.CoastPlay,
@@ -285,8 +278,6 @@ export function FlatGame({
   /* The night showcase (the 3am thief) owns the flat, the camera and the cast while it plays. */
   const showcaseOn = useShowcase((s) => s.run !== null) && inFlat;
   const outside = place === SEED_DISTRICT;
-  /* Tower Quay: the second district of Riverside a raccoon can walk (`world/towerQuay`). */
-  const onQuay = place === TOWER_QUAY;
   const inMend = place === HOSPITAL;
   const inOvernight = isOvernightPlace(place);
   const inAirport = place === AIRPORT;
@@ -779,18 +770,6 @@ export function FlatGame({
               motionRef={motion}
             />
           </Suspense>
-        ) : onQuay ? (
-          <Suspense fallback={null}>
-            <QuayPlay
-              characterId={characterId}
-              start={start}
-              arrivals={arrivals}
-              input={driver}
-              hours={sceneHour}
-              focusRef={focus}
-              motionRef={motion}
-            />
-          </Suspense>
         ) : outside ? (
           <Suspense key={tries} fallback={null}>
             <StreetScene
@@ -966,7 +945,6 @@ export function FlatGame({
         ) : (
           <PlaceTitle place={place} />
         )}
-        {onQuay ? <QuayHud at={motion} minuteOfDay={sceneHour * 60} /> : null}
         <TripBeat />
         {/*
         Go: every way out of here and every place in town, behind one key

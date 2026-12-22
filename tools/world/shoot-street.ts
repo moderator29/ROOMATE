@@ -10,12 +10,14 @@
  * `--path` opens another page of the client (the districts review page).
  * `--shots "name|path|query;name|path|query"` takes several in one browser,
  * most important first, so the second loads from the first one's cache.
+ * `--frames <n>` then takes n more, `--every <ms>` apart, for judging motion.
  * The pictures are the game's own frames; nothing is retouched.
  */
 
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { flag, launch, seedScript } from '../perf/browser.ts';
+import { arrived, WORLD_READY } from './arrived.ts';
 
 const base = flag('base-url') ?? 'http://127.0.0.1:5173';
 const query = flag('query') ?? '';
@@ -24,9 +26,6 @@ const out = flag('out') ?? 'docs/screens/d22-districts';
 const name = flag('name') ?? 'street';
 /** How long downloads must be quiet before the picture: models decode after they arrive. */
 const quietMs = Number(flag('quiet') ?? '5000');
-/** The game's own word that the world is drawn (`perf/worldLoad.ts`), read from the dev server's module. */
-const WORLD_READY =
-  "import('/src/perf/worldLoad.ts').then((m) => m.useWorldLoad.getState().stage === 'ready')";
 const ready = flag('ready') ?? WORLD_READY;
 /** A review page has no budget meter: its canvas is the sign it has drawn. */
 const HARNESS_READY = "document.querySelector('canvas') !== null";
@@ -68,12 +67,18 @@ try {
       const game = shot.path === '/';
       const full = game ? `${shot.query === '' ? '' : `${shot.query}&`}debug=1` : shot.query;
       await page.goto(`${base}${shot.path}?${full}${game ? '#play' : ''}`, { timeout: 120_000 });
-      await page.waitForFunction(game ? ready : HARNESS_READY, undefined, { timeout: 150_000 });
+      await arrived(page, game ? ready : HARNESS_READY);
       const until = Date.now() + 60_000;
       while (Date.now() - last < quietMs && Date.now() < until) await page.waitForTimeout(250);
       const file = join(out, `${shot.name}-${String(size.width)}x${String(size.height)}.jpg`);
       await page.screenshot({ path: file, type: 'jpeg', quality: 88, timeout: 60_000 });
       process.stdout.write(`${file}${errors.length > 0 ? ` errors: ${errors.join(' | ')}` : ''}\n`);
+      for (let k = 1; k <= Number(flag('frames') ?? '0'); k += 1) {
+        await page.waitForTimeout(Number(flag('every') ?? '400'));
+        const next = file.replace('.jpg', `-f${String(k).padStart(2, '0')}.jpg`);
+        await page.screenshot({ path: next, type: 'jpeg', quality: 80, timeout: 60_000 });
+        process.stdout.write(`${next}\n`);
+      }
       await page.close();
     }
     await context.close();

@@ -15,6 +15,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
+import { Vector3 } from 'three';
 import { CLOCK, CROWD, LAMPS, SLEET, isWetWeather, type WeatherId } from '@roomate/content';
 import {
   clockHour,
@@ -38,10 +39,13 @@ import type { RideLink } from './rideLink.ts';
 import { Breath } from '../winter/Breath.tsx';
 import { Lamps } from './Lamps.tsx';
 import { createPassers } from './passers.ts';
+import { useWorldLoad } from '../../perf/worldLoad.ts';
 import { districtRoads } from '../road/districtRoads.ts';
 import { pedCrossings } from '../road/pedCrossings.ts';
 import { createSnowCrew } from './snowCrew.ts';
 import { createTerrace } from './terrace.ts';
+import { createArrivalRoom } from './arrivalRoom.ts';
+import { createCounterQueue } from './counterQueue.ts';
 import { createNudges } from './nudge.ts';
 import {
   reportCharacters,
@@ -59,6 +63,9 @@ export interface CityLifeSample extends CrowdSnapshot {
   /** How far up the street lamps are, 0 to 1. */
   readonly lamps: number;
 }
+
+/** Which way the camera looks, written every frame. */
+const LOOK = new Vector3();
 
 interface CityLifeProps {
   readonly layout: DistrictLayout;
@@ -176,6 +183,20 @@ export function CityLife({
   /* On a good day, the terrace's stools filled (`terrace.ts`). */
   const terrace = useMemo(() => createTerrace(layout.def.seed, ground), [layout.def.seed, ground]);
   const sittersNear = useRef<CrowdPerson[]>([]);
+  /* Whoever is waiting at a shop's pavement counter (`counterQueue.ts`). */
+  const queue = useMemo(
+    () =>
+      createCounterQueue(
+        layout.def.seed,
+        ground,
+        new Map(
+          layout.buildings.flatMap((b) => (b.place === null ? [] : [[`door-${b.id}`, b.place]])),
+        ),
+      ),
+    [layout, ground],
+  );
+  const queueNear = useRef<CrowdPerson[]>([]);
+  const room = useMemo(() => createArrivalRoom(), []);
   const nudges = useMemo(() => createNudges(), []);
   const clock = useRef<SimClock>(start);
   const people = useRef<readonly CrowdPerson[]>([]);
@@ -200,7 +221,7 @@ export function CityLife({
     people.current = [];
   }, [opening, start]);
 
-  useFrame(({ clock: three }, delta) => {
+  useFrame(({ clock: three, camera }, delta) => {
     const dt = Math.min(delta, CLOCK.maxFrameSeconds);
     const previous = clock.current;
     const now = frozen ? previous : tickClock(previous, dt);
@@ -227,6 +248,8 @@ export function CityLife({
     const hour = clockHour(now) + (now.minuteOfDay % 60) / 60;
     passers.step({
       dt: frozen ? 0 : dt,
+      look: camera.getWorldDirection(LOOK),
+      shown: useWorldLoad.getState().stage === 'ready',
       hour,
       viewer: viewerRef.current,
       vehicles: vehicles.current,
@@ -245,6 +268,10 @@ export function CityLife({
       },
       sittersNear.current,
     );
+    queue.near(
+      { viewer: viewerRef.current, hour, density: stepped.snapshot.weather.density },
+      queueNear.current,
+    );
     if (snowCrew) {
       crew.near(viewerRef.current, crewNear.current);
     } else {
@@ -256,6 +283,9 @@ export function CityLife({
     for (const person of passers.people) all.push(person);
     for (const person of crewNear.current) all.push(person);
     for (const person of sittersNear.current) all.push(person);
+    for (const person of queueNear.current) all.push(person);
+    /* Nobody on the spot he lands on. */
+    room.step(all, viewerRef.current);
     reportCharacters(presence, all);
     /* Whoever an impatient car has crept up on, hopping back and telling it off. */
     nudges.step(all, vehicles.current, frozen ? 0 : dt);
@@ -286,7 +316,9 @@ export function CityLife({
       <CrowdEar peopleRef={people} viewerRef={viewerRef} />
       <Crowd
         peopleRef={people}
-        capacity={CROWD.population + passers.capacity + crew.capacity + terrace.capacity}
+        capacity={
+          CROWD.population + passers.capacity + crew.capacity + terrace.capacity + queue.capacity
+        }
         viewerRef={viewerRef}
         rolesRef={roles}
         lite={lite}

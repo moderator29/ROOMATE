@@ -238,7 +238,7 @@ export function areaNames(
                 (!own && astray(district.id, at) ? 9 : 0) +
                 (stands.some((other) => overlaps(other, box)) ? 26 : 0) +
                 covered(box, ownStand) * 40 +
-                (spot === over ? 28 : 0) +
+                (spot === over ? 28 : own && spot !== byIt[0] ? 9 : 0) +
                 Math.hypot(on.x - below.x, on.y - below.y) / 7,
             },
           ];

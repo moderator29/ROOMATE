@@ -60,6 +60,11 @@ const SeatSheet = lazy(async () => {
   return { default: module.SeatSheet };
 });
 
+const MotionStage = lazy(async () => {
+  const module = await import('../dev/MotionStage.tsx');
+  return { default: module.MotionStage };
+});
+
 const DoorSheet = lazy(async () => {
   const module = await import('../dev/DoorSheet.tsx');
   return { default: module.DoorSheet };
@@ -119,6 +124,14 @@ export function App(): React.JSX.Element {
     return (
       <Suspense fallback={<SceneLoading />}>
         <Showcase query={query} />
+      </Suspense>
+    );
+  }
+
+  if (isDev && query.has('motion')) {
+    return (
+      <Suspense fallback={<SceneLoading />}>
+        <MotionStage query={query} />
       </Suspense>
     );
   }

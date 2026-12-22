@@ -190,3 +190,19 @@
   font-size: var(--t-small);
   letter-spacing: 0.02em;
 }
+
+/* Held upright: along the bottom edge, half the height. */
+@media (orientation: portrait) {
+  .sheet {
+    top: auto;
+    left: calc(env(safe-area-inset-left) + var(--s-2));
+    width: auto;
+    max-width: 560px;
+    max-height: 54dvh;
+    margin: 0 auto;
+  }
+
+  .sheet[data-open='false'] {
+    transform: translateY(calc(100% + var(--s-4)));
+  }
+}

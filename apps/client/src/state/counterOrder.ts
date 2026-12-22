@@ -11,15 +11,20 @@
  * in the sim) runs here against the profile purse, exactly as the garage
  * does: the rule settles first, and only then does the coin leave the purse.
  *
+ * **What was paid for is eaten.** The moment an order settles, and only the
+ * first time it does, he is fed what he bought (`feed`), whether or not the
+ * panel is still open to say so.
+ *
  * **One balance, not two.** Solo, `profile.coinsMinor` is the purse and this
  * applies what the rule says moved. In a live flat the room's wallet is the
  * truth and the HUD reads it from the room; the profile is not touched.
  */
 
 import { create } from 'zustand';
-import { t } from '@roomate/content';
+import { brandById, nourishmentOf, t, type NeedKey } from '@roomate/content';
 import { orderAtCounter, type CounterReceipt, type SimClock } from '@roomate/sim';
 import type { CounterRefusal, OrderAtCounterIntent } from '@roomate/shared';
+import { feed } from './feed.ts';
 import { settleTill, tillWallet } from './jar.ts';
 
 /** What the till said about one order. */
@@ -65,6 +70,19 @@ export interface CounterOrderStore {
   readonly setSender: (sender: CounterSender | null) => void;
 }
 
+/** He eats what he paid for: every one of them, off the brand's own menu. */
+function serve(order: {
+  readonly brandId: string;
+  readonly lineId: string;
+  readonly count: number;
+}): void {
+  const each = nourishmentOf(brandById(order.brandId), order.lineId);
+  const all = Object.entries(each).map(
+    ([need, by]) => [need as NeedKey, by * order.count] as const,
+  );
+  feed(Object.fromEntries(all));
+}
+
 export const useCounterOrder = create<CounterOrderStore>((set, get) => ({
   waiting: null,
   answer: null,
@@ -94,8 +112,11 @@ export const useCounterOrder = create<CounterOrderStore>((set, get) => ({
       });
       return requestId;
     }
-    // A repeat moved nothing: the coins came off the first time.
-    if (!done.repeat) settleTill(done.wallet, -done.receipt.paidMinor, t('jar.note.order'));
+    // A repeat moved nothing: the coins came off, and he ate, the first time.
+    if (!done.repeat) {
+      settleTill(done.wallet, -done.receipt.paidMinor, t('jar.note.order'));
+      serve(done.receipt);
+    }
     set({
       receipts: done.receipts,
       answer: {
@@ -113,6 +134,7 @@ export const useCounterOrder = create<CounterOrderStore>((set, get) => ({
   settle: (answer) => {
     if (answer.requestId !== get().waiting) return;
     set({ waiting: null, answer });
+    if (answer.ok) serve(answer);
   },
 
   clear: () => set({ answer: null }),

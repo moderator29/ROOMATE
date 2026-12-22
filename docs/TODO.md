@@ -6,7 +6,7 @@ Districts lane (`d22-districts`, 22 December; plan `docs/world/DISTRICTS-PLAN.md
 
 - [x] Audit and plan: the twelve districts, the kit's data shape, streaming and budgets, the scale ladder
 - [x] District kit: buildings with depth (`world/kit/`), tested for triangle cost near and far
-- [x] Market Row's first four buildings rebuilt with the kit; the hero corner no longer draws over them
+- [x] Market Row's first seven buildings, both sides of the road, rebuilt with the kit (tests only, not yet seen in the game; handoff in `docs/team/handoff/d22-districts.md`)
 - [ ] Market Row's first thirty metres seen day and night at 390x844 and sent to the coordinator (render queue)
 - [x] Tower Quay built end to end: roads, 25 buildings, towers, Meridian Square, the quay walk, six things to use, open on the map and in the game
 - [x] Map: a district's panel lists what is open inside it; Meridian Square and the Quay Walk are destinations

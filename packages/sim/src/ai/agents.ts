@@ -34,6 +34,14 @@ import type { Obstacles } from '../world/collision.js';
 import { hoursBetween, type SimClock } from '../clock/clock.js';
 import { createNeeds, applyNeedDeltas, stepNeeds } from '../needs/needs.js';
 import { bodyOfAgent, placeIsFree } from './elbowRoom.js';
+import {
+  givesWayTo,
+  inPassage,
+  towardsRecess,
+  wayIsClear,
+  type GivingWay,
+  type Walker,
+} from './passage.js';
 import { findInteraction } from '../interact/catalogue.js';
 import { bodyExtras } from '../interact/interact.js';
 import { freeSeat, restCapacity, restPoseFor } from '../interact/rest.js';
@@ -192,6 +200,8 @@ export function createAgents(
       path: [],
       walkedMinutes: 0,
       stalledMinutes: 0,
+      passageMinutes: 0,
+      givingWay: null,
       wasAt: null,
       // Staggered, so the three never re-decide on the same tick.
       nextDecisionMinute: index * AI.staggerMinutes,
@@ -272,6 +282,7 @@ function abandon(work: Working, nextDecisionMinute: number): void {
     path: [],
     walkedMinutes: 0,
     stalledMinutes: 0,
+    givingWay: null,
     wasAt: null,
     mover: { ...work.agent.mover, speed: 0 },
     nextDecisionMinute,
@@ -315,6 +326,7 @@ function startUsing(work: Working, def: InteractionDef, minute: number, clock: S
   work.agent = {
     ...work.agent,
     activity: 'using',
+    givingWay: null,
     remainingMinutes: sleepMinutes(work.agent.id, def, clock),
     walkedMinutes: 0,
     stalledMinutes: 0,
@@ -351,6 +363,87 @@ function sleepMinutes(id: CharacterId, def: InteractionDef, clock: SimClock): nu
 /** Movement is sub-stepped so a coarse tick cannot overshoot a doorway. */
 const MAX_MOVE_STEP_SECONDS = 0.2;
 
+/** Everybody on the move he might meet in a passage. */
+function walkersFor(others: readonly Agent[], input: AgentsStepInput): Walker[] {
+  const walking = others.flatMap((other): Walker[] => {
+    if (other.activity !== 'walking') return [];
+    const object =
+      other.targetObjectId === null ? undefined : objectById(input.apartment, other.targetObjectId);
+    const heading = other.path[0] ?? (object === undefined ? other.mover : interactSpot(object));
+    const { x, z } = other.mover;
+    const { id, passageMinutes, givingWay } = other;
+    return [
+      {
+        id,
+        x,
+        z,
+        heading,
+        passageMinutes,
+        aside: givingWay !== null && !givingWay.over && !givingWay.leaving,
+      },
+    ];
+  });
+  if (input.player === null) return walking;
+  return [...walking, { ...input.player, heading: null, passageMinutes: Infinity, aside: false }];
+}
+
+/**
+ * Taking turns where two do not fit: true while he is stepping out of the
+ * way or waiting there, and his own walk stands still.
+ */
+function givesWay(
+  work: Working,
+  input: AgentsStepInput,
+  spot: Point,
+  others: readonly Agent[],
+): boolean {
+  const { apartment, obstacles, dtMinutes } = input;
+  const inside = inPassage(apartment, obstacles, work.agent.mover);
+  const passageMinutes = inside ? work.agent.passageMinutes + dtMinutes : 0;
+  work.agent = { ...work.agent, passageMinutes };
+  const was = work.agent.givingWay;
+  if (was?.over === true) return false;
+  const walkers = walkersFor(others, input);
+  const heading = work.agent.path[0] ?? spot;
+  const giving = was ?? givesWayTo(work.agent, heading, walkers, apartment, obstacles);
+  if (giving === null) return false;
+  const { mover } = work.agent;
+  const goTo = (aim: Point, now: GivingWay): true => {
+    const gone = Math.hypot(aim.x - mover.x, aim.z - mover.z) || 1;
+    const push = { x: (aim.x - mover.x) / gone, z: (aim.z - mover.z) / gone, run: false };
+    const moved = stepMovement(mover, push, input.dtSeconds, obstacles);
+    work.agent = { ...work.agent, mover: moved, givingWay: now };
+    return true;
+  };
+  const waitedMinutes = giving.waitedMinutes + dtMinutes;
+  const over = giving.waitedMinutes > AI.passage.patienceMinutes;
+  if (over || giving.leaving || wayIsClear(giving, walkers, apartment, obstacles)) {
+    const { door } = giving;
+    const back = door === null ? 0 : Math.hypot(door.x - mover.x, door.z - mover.z);
+    /* Square out of the doorway again, not slantwise into its frame. */
+    if (
+      door !== null &&
+      back > AI.passage.arrivedM &&
+      waitedMinutes < 2 * AI.passage.patienceMinutes
+    )
+      return goTo(door, { ...giving, waitedMinutes, leaving: true });
+    const path = trimRoute(mover, routeBetween(apartment, mover, spot));
+    work.agent = { ...work.agent, path, givingWay: over ? { ...giving, over } : null };
+    return false;
+  }
+  const aim = towardsRecess(giving, mover, apartment, obstacles);
+  if (aim !== null) return goTo(aim, { ...giving, waitedMinutes });
+  const other = walkers.find(({ id }) => id === giving.toId);
+  const facing =
+    other === undefined ? mover.facing : Math.atan2(other.x - mover.x, other.z - mover.z);
+  work.agent = {
+    ...work.agent,
+    mover: { ...mover, facing, speed: 0 },
+    givingWay: { ...giving, waitedMinutes },
+  };
+  return true;
+}
+
 function walk(
   work: Working,
   object: InteriorObjectDef,
@@ -359,6 +452,7 @@ function walk(
   others: readonly Agent[],
 ): void {
   const spot = interactSpot(object);
+  if (givesWay(work, input, spot, others)) return;
   let remaining = input.dtSeconds;
 
   while (remaining > 0) {

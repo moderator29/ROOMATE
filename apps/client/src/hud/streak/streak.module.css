@@ -1,6 +1,6 @@
 /*
- * The streak (IDENTITY.md §7): a flame and the days it has burned. The flame
- * is an outline until today is kept, then filled in gold.
+ * The days: a calendar leaf and how many. The leaf is ticked, in gold, once
+ * today counts.
  */
 
 .chip {
@@ -17,16 +17,10 @@
   font-size: var(--t-small);
   font-weight: 700;
   line-height: 1;
-  transition: opacity var(--dur-slow) var(--ease);
 }
 
 .pop {
   animation: streakPop var(--dur-base) var(--ease-out);
-}
-
-/* A broken streak goes quiet: the count is zero and the chip steps back. */
-.gone {
-  opacity: 0.6;
 }
 
 .glyph {
@@ -38,21 +32,9 @@
   color: var(--hud-quiet);
 }
 
-/* Kept today: the flame is lit. It is the one mark here that is earned. */
+/* Today counts: the leaf is ticked. It is the one mark here that is earned. */
 .chip[data-kept='yes'] .glyph {
   color: var(--hud-gold);
-}
-
-.ring {
-  position: absolute;
-  inset: -2px;
-  width: 28px;
-  height: 28px;
-  transform: rotate(-90deg);
-  fill: none;
-  stroke: var(--theme-accent, var(--c-accent));
-  stroke-width: 1.5;
-  stroke-linecap: round;
 }
 
 .count {

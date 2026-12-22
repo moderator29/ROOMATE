@@ -5,7 +5,7 @@
  * the reward is already in the wallet when this appears, never before.
  */
 
-import { Flame } from '../../ui/icons/index.ts';
+import { CalendarCheck } from '../../ui/icons/index.ts';
 import { formatCoins, t } from '@roomate/content';
 import { Button, Sheet } from '../../ui/index.ts';
 import { useDailyStreak } from '../../state/dailyStreak.ts';
@@ -28,7 +28,7 @@ export function StreakMilestone(): React.JSX.Element {
             <svg className={styles.sweep} viewBox="0 0 96 96">
               <circle cx="48" cy="48" r="44" />
             </svg>
-            <Flame size={18} strokeWidth={2} fill="currentColor" />
+            <CalendarCheck size={18} />
             <span className={styles.medalDays}>{milestone.days}</span>
           </span>
           <p className={styles.milestoneLine}>

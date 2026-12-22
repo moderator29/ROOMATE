@@ -4,7 +4,7 @@
  */
 
 import { useEffect } from 'react';
-import { Coins, Flame, MessageSquare, UserPlus } from '../../ui/icons/index.ts';
+import { CalendarCheck, Coins, MessageSquare, UserPlus } from '../../ui/icons/index.ts';
 import { t } from '@roomate/content';
 import { useNotices, type NoticeKind } from '../../state/notices.ts';
 import { messageTime } from './when.ts';
@@ -15,7 +15,7 @@ const ICON = { size: 18, strokeWidth: 2, 'aria-hidden': true } as const;
 const KIND_ICON: Record<NoticeKind, React.JSX.Element> = {
   message: <MessageSquare {...ICON} />,
   invite: <UserPlus {...ICON} />,
-  streak: <Flame {...ICON} />,
+  streak: <CalendarCheck {...ICON} />,
   reward: <Coins {...ICON} />,
 };
 

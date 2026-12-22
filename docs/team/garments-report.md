@@ -225,7 +225,10 @@ Off, for faults of their own: the Cook (6), the Student (7), the Tech Bro (7).
 Left on the list: the Freeloader, Crypto Degen, Rider, Nurse and Banker, 8
 standing but **7 walking**. In a stride a thin dark slit stands out each side
 of the back collar. It is on every wearer, so it is the cloth, not the fit,
-and it is not fixed. The suit is not ready to release until it is.
+and it is not fixed. The likely cause, measured but not yet proven by a fix:
+the dark sheet that closes the neck hole is flat, 0.38 wide and held by the
+chest bone alone, while the collar round it moves with the shoulders, so its
+edge comes through. The suit is not ready to release until it is gone.
 
 ## Which of the 103 inventory items this method can make
 

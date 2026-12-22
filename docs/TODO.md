@@ -18,15 +18,16 @@ Priority B, connected lifestyle systems:
   - [x] Shared holds in room state; multi-client tests with a killed socket (`holdsRoom.test.ts`)
   - [x] Poses stopped at walls, a run's pace indoors
   - [x] Audit `docs/team/backend-audit.md`; contract `docs/team/backend-contract.md`
-  - [x] One server purse: ledger rules, file and memory stores, HTTP routes, one-time capped claim (`apps/server/src/purse`)
-  - [ ] Client mirror of the purse (`commerce`); `claim` and `release` sent by the action system (`motion`)
-  - [ ] Flat pocket money, tickets, stays and garage onto the purse
-  - [ ] Postgres purse store, migration with row level security (repo only, nothing applied)
-  - [ ] Worn items and profile on the server; the spin decided by the server
-  - [ ] Load tool under `tools/`, measured run, `docs/team/SCALE-PLAN.md`
-  - [ ] `docs/ARCHITECTURE.md`
-- [ ] Raccoon inventory: every model, rig, clip and garment audited; then the exact list of files the founder needs to send (owner: `motion` with `commerce`)
-- [ ] NPC routines, neighbours, street life with purpose (after `motion`'s action system lands)
+  - [x] One server purse behind one small store (memory, files); HTTP and room transport into the same handler (`docs/team/purse-contract.md`)
+  - [x] The buy path is commerce's `buyOnce`, priced by `priceOf`; flat pocket money, tickets, stays and garage on the purse; room-memory purse deleted
+  - [x] Worn outfit on `PlayerState`; wear and take-off intents; purse pushed to its owner
+  - [x] Spin decided by the server; a gift as one write; claim carries the wardrobe (switched off), cap worked out from the wages
+  - [x] Purse migration with row level security and SQL test (repo only; never applied to the hosted project)
+  - [x] Load tool `tools/load`, measured runs, `docs/team/SCALE-PLAN.md`
+  - [ ] Client mirror of the purse and the claim's client half (`commerce`); `claim` and `release` sent by the action system (`motion`); spin screen calls the server
+  - [ ] Postgres store adapter (needs the user's choice of credential for the game server)
+  - [ ] The room's send-Coin path off Supabase `send_coin` and onto the purse; the door reads `worn` from the purse
+  - [ ] `docs/ARCHITECTURE.md`; proposal for walls and furniture in shared places
 
 Priority C, the world:
 - [ ] `world` (B): audit; one residential street with a bungalow and a duplex, whole inside and out; an avenue of shops with interiors; a richer map; then the airport

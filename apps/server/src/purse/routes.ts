@@ -16,6 +16,8 @@ import express from 'express';
 import { PURSE_SERVER } from '@roomate/content';
 import {
   PURSE_ROUTES,
+  SPIN_ROUTES,
+  spinRevealSchema,
   purseClaimLocalSchema,
   purseIntentSchema,
   purseTakeOffSchema,
@@ -201,6 +203,25 @@ export function purseRoutes(deps: PurseRouteDeps): express.Router {
       const parsed = purseTakeOffSchema.safeParse(body);
       if (!parsed.success) throw new BadBody();
       return deps.purse.takeOff(playerId, parsed.data.slot);
+    }),
+  );
+
+  router.get(
+    SPIN_ROUTES.state,
+    forPlayer((playerId) => deps.purse.spinState(playerId)),
+  );
+
+  router.post(
+    SPIN_ROUTES.begin,
+    forPlayer((playerId) => deps.purse.spinBegin(playerId)),
+  );
+
+  router.post(
+    SPIN_ROUTES.reveal,
+    forPlayer((playerId, body) => {
+      const parsed = spinRevealSchema.safeParse(body);
+      if (!parsed.success) throw new BadBody();
+      return deps.purse.spinReveal(playerId, parsed.data.clientSeed);
     }),
   );
 

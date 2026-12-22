@@ -19,6 +19,7 @@ import {
   PRESENCE_MESSAGE,
   PURSE_MESSAGE,
   SERVER_MESSAGE,
+  SPIN_MESSAGE,
 } from '@roomate/shared';
 import { RATE_LIMIT } from './budget.js';
 import { HouseRoom } from './HouseRoom.js';
@@ -46,6 +47,9 @@ const CLIENT_NAMES: readonly string[] = [
   PURSE_MESSAGE.claimLocal,
   PURSE_MESSAGE.wear,
   PURSE_MESSAGE.takeOff,
+  SPIN_MESSAGE.state,
+  SPIN_MESSAGE.begin,
+  SPIN_MESSAGE.reveal,
 ];
 
 class OpenHouse extends HouseRoom {

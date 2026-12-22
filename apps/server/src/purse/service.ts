@@ -14,7 +14,7 @@
 
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import type { WearSlot } from '@roomate/content';
-import { STARTER_PURSE_RULES, type PurseRules } from '@roomate/sim';
+import { STARTER_PURSE_RULES, credit, type PurseRules } from '@roomate/sim';
 import type {
   PurseAnswer,
   PurseClaimLocal,
@@ -22,21 +22,30 @@ import type {
   PurseIntent,
   PurseView,
   PurseWornAnswer,
+  SpinBeginAnswer,
+  SpinRevealAnswer,
+  SpinState,
 } from '@roomate/shared';
 import {
+  adopt,
   decideClaimLocal,
   decideIntent,
   decideTakeOff,
   decideWear,
   openRecord,
+  purseClock,
   viewOf,
   type Decision,
   type PurseRecord,
 } from './ledger.js';
+import { beginSpin, revealSpin, spinState } from './spin.js';
 import { MemoryPurseStore, type PurseStore } from './store.js';
 
 /** How many times a write is retried when somebody else wrote first. */
 const WRITE_TRIES = 5;
+
+/** For a write that moves no coins: no ledger line is added, so the mark is never used. */
+const NO_MARK = { intentId: '', type: '', id: '', count: 1 } as const;
 
 /** Thrown when a write kept losing. Nothing was written; the caller may retry. */
 export class PurseBusy extends Error {
@@ -180,7 +189,13 @@ export class Purse {
   }
 
   async view(playerId: string, before?: number, limit?: number): Promise<PurseView> {
-    return viewOf(await this.read(playerId), before, limit);
+    const record = await this.read(playerId);
+    // A debt left by a process that died: pay it now that somebody is looking.
+    if (record.owed.length > 0) {
+      await this.settle(playerId);
+      return viewOf(await this.read(playerId), before, limit);
+    }
+    return viewOf(record, before, limit);
   }
 
   /**
@@ -235,6 +250,121 @@ export class Purse {
     return this.apply(playerId, (record) =>
       decideClaimLocal(record, claim, this.#now(), this.#claimOpen),
     );
+  }
+
+  /**
+   * Take coins from one purse for another, as one write.
+   *
+   * `decide` takes the coins and, in the same record, writes that they are
+   * owed to the other purse. That one write is the gift: from then on the
+   * coins are either in the other purse or owed to it, never nowhere, and
+   * there is nothing to undo. `settle` then writes them into the other
+   * purse, marked with the transfer's id so that doing it twice does it
+   * once, and clears the debt. If the process dies in between, the debt is
+   * still in the record and is settled the next time the purse is read.
+   *
+   * Returns the giver's answer and, when it was settled now, what the taker
+   * has afterwards.
+   */
+  async give<A>(
+    fromId: string,
+    decide: (record: PurseRecord) => Decision<A>,
+  ): Promise<{ answer: A; takerBalanceMinor: number | null }> {
+    const answer = await this.apply(fromId, decide);
+    const balances = await this.settle(fromId);
+    return { answer, takerBalanceMinor: balances.at(-1) ?? null };
+  }
+
+  /** Write everything this purse owes into the purses it is owed to. */
+  async settle(fromId: string): Promise<number[]> {
+    const balances: number[] = [];
+    const owing = (await this.read(fromId)).owed;
+    for (const debt of owing) {
+      let paid: number | null;
+      try {
+        paid = await this.apply<number>(debt.to, (record) => {
+          const wallet = record.till.holdings.wallet;
+          // Written before, by a run that died before it could clear the debt.
+          if (record.marks.some((mark) => mark.intentId === debt.transferId)) {
+            return { answer: wallet.balanceMinor };
+          }
+          const got = credit(
+            wallet,
+            debt.amountMinor,
+            'transfer-in',
+            debt.note,
+            purseClock(record, this.#now()),
+            fromId.toLowerCase(),
+          );
+          if (!got.ok) return { answer: wallet.balanceMinor };
+          return {
+            answer: got.wallet.balanceMinor,
+            next: adopt(
+              record,
+              { wallet: got.wallet },
+              { intentId: debt.transferId, type: debt.type, id: debt.id, count: 1 },
+              this.#now(),
+            ),
+          };
+        });
+      } catch (error) {
+        if (error instanceof PurseBusy) throw error;
+        // The other purse is gone: a visit that ended. The coins come home.
+        paid = null;
+      }
+      await this.apply<null>(fromId, (record) => {
+        const owed = record.owed.filter((other) => other.transferId !== debt.transferId);
+        if (owed.length === record.owed.length) return { answer: null };
+        if (paid !== null) {
+          return { answer: null, next: adopt(record, { owed }, NO_MARK, this.#now()) };
+        }
+        const back = credit(
+          record.till.holdings.wallet,
+          debt.amountMinor,
+          'refund',
+          debt.note,
+          purseClock(record, this.#now()),
+        );
+        return {
+          answer: null,
+          next: adopt(
+            record,
+            back.ok ? { owed, wallet: back.wallet } : { owed },
+            { intentId: `back-${debt.transferId}`, type: debt.type, id: debt.id, count: 1 },
+            this.#now(),
+          ),
+        };
+      });
+      if (paid !== null) balances.push(paid);
+    }
+    return balances;
+  }
+
+  /** Where this player stands with the character spin. */
+  async spinState(playerId: string): Promise<SpinState> {
+    const record = await this.read(playerId);
+    return spinState(record.spin, playerId, this.#now());
+  }
+
+  /** Begin a spin: the server fixes its secret and promises it. */
+  spinBegin(playerId: string): Promise<SpinBeginAnswer> {
+    const secret = randomBytes(32).toString('hex');
+    return this.apply(playerId, (record) => {
+      const step = beginSpin(record.spin, playerId, secret, this.#now());
+      return step.next === undefined
+        ? { answer: step.answer }
+        : { answer: step.answer, next: adopt(record, { spin: step.next }, NO_MARK, this.#now()) };
+    });
+  }
+
+  /** Reveal the spin that was begun, with the device's own seed. */
+  spinReveal(playerId: string, clientSeed: string): Promise<SpinRevealAnswer> {
+    return this.apply(playerId, (record) => {
+      const step = revealSpin(record.spin, playerId, clientSeed, this.#now());
+      return step.next === undefined
+        ? { answer: step.answer }
+        : { answer: step.answer, next: adopt(record, { spin: step.next }, NO_MARK, this.#now()) };
+    });
   }
 
   wear(playerId: string, itemId: string): Promise<PurseWornAnswer> {

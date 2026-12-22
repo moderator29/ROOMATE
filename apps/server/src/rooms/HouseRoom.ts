@@ -24,7 +24,6 @@ import {
   buyVehicle,
   calendarAt,
   emptyInventory,
-  normaliseUsername,
   openCalendar,
   seedFromString,
   stepMovement,
@@ -64,6 +63,9 @@ import {
   HOLD_MESSAGE,
   NET,
   PURSE_MESSAGE,
+  SPIN_MESSAGE,
+  spinBeginSchema,
+  spinRevealSchema,
   purseAskSchema,
   purseClaimLocalSchema,
   purseIntentSchema,
@@ -138,6 +140,7 @@ import {
   type BarOrderIntent,
 } from '@roomate/shared';
 import { HoldState, HouseState, PlayerState } from './schema.js';
+import { noteTick } from './tickStats.js';
 import {
   NO_HOLDS,
   claimHold,
@@ -957,13 +960,16 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     this.#wirePresence();
     this.#wireHolds();
     this.#wirePurse();
+    this.#wireSpin();
     this.#stopPurse = this.#purse.onChange((record) => {
       this.#purseChanged(record);
     });
     this.#publishCalendar();
 
     this.setSimulationInterval(() => {
+      const began = performance.now();
       this.#tick(TICK_MS / 1000);
+      noteTick(performance.now() - began);
     }, TICK_MS);
   }
 
@@ -1513,6 +1519,8 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       this.#purses.set(client.sessionId, record);
       player.coinsMinor = balanceOf(record);
       player.worn.push(...Object.values(wornOf(record)));
+      // The spin is the server's: a dealt raccoon is the one they are.
+      if (record.spin.last !== null) player.characterId = record.spin.last.characterId;
     }
     this.#social.set(client.sessionId, freshSocial(Date.now()));
     this.#chat.set(client.sessionId, freshChat());
@@ -1867,6 +1875,37 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     });
   }
 
+  /** The character spin, over the room: the same three calls the routes make. */
+  #wireSpin(): void {
+    const spin = (client: Client, name: string, ask: (purseId: string) => Promise<unknown>) => {
+      const purseId = this.#purseIds.get(client.sessionId);
+      // A visit has no account to deal a raccoon to.
+      if (purseId === undefined || isSessionPurse(purseId)) {
+        client.send(name, null);
+        return;
+      }
+      ask(purseId)
+        .then((answer) => {
+          client.send(name, answer);
+        })
+        .catch((error: unknown) => {
+          console.error('A spin request failed in a room:', error);
+          client.send(name, null);
+        });
+    };
+    this.#on(SPIN_MESSAGE.state, spinBeginSchema, (client) => {
+      spin(client, SPIN_MESSAGE.stateAnswer, (purseId) => this.#purse.spinState(purseId));
+    });
+    this.#on(SPIN_MESSAGE.begin, spinBeginSchema, (client) => {
+      spin(client, SPIN_MESSAGE.beginAnswer, (purseId) => this.#purse.spinBegin(purseId));
+    });
+    this.#on(SPIN_MESSAGE.reveal, spinRevealSchema, (client, data) => {
+      spin(client, SPIN_MESSAGE.revealAnswer, (purseId) =>
+        this.#purse.spinReveal(purseId, data.clientSeed),
+      );
+    });
+  }
+
   /**
    * Put one request to the purse and send its answer to the asker. A null
    * answer means the purse could not be written: nothing moved, and the same
@@ -1907,6 +1946,11 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       if (!player) continue;
       const balance = balanceOf(record);
       if (player.coinsMinor !== balance) player.coinsMinor = balance;
+      const dealt = record.spin.last?.characterId;
+      if (dealt !== undefined && player.characterId !== dealt) {
+        player.characterId = dealt;
+        void this.#publishMetadata();
+      }
       const worn = Object.values(wornOf(record));
       const shown = [...player.worn];
       if (shown.length !== worn.length || shown.some((itemId, i) => itemId !== worn[i])) {
@@ -1975,8 +2019,8 @@ export class HouseRoom extends Room<{ state: HouseState }> {
    *
    * The order reads as the rules do: look, take from the giver, give to the
    * taker, tell everyone. The amount is never in scope until the review has
-   * handed one back. The two purses are two writes; if the second cannot be
-   * made the first is given back, so coins are never taken and not given.
+   * handed one back. Taking the coins and owing them to the taker is one
+   * write to the giver's purse, so they are never taken and not given.
    */
   async #handleGift(client: Client, toId: string, giftId: GiftId): Promise<void> {
     // The flat's pocket money stays in the flat. Strangers move real Coin.
@@ -2017,75 +2061,58 @@ export class HouseRoom extends Room<{ state: HouseState }> {
         count: 1,
       };
       type Taken =
-        | { ok: true; amountMinor: number; note: string; leftMinor: number }
-        | { ok: false; code: SocialRefusal };
-      const taken = await this.#withPurse<Taken>(fromId, (record) => {
-        const fromSocial = this.#socialOf(fromId);
-        if (fromSocial === undefined) return { answer: { ok: false, code: 'gone' } };
-        const wallet = record.till.holdings.wallet;
-        const verdict = reviewGift({
-          giftId,
-          fromId,
-          toId,
-          from: fromSocial,
-          to: this.#socialOf(toId),
-          wallet,
-          apartMetres: Math.hypot(giver.x - taker.x, giver.z - taker.z),
-          now,
+        { ok: true; amountMinor: number; leftMinor: number } | { ok: false; code: SocialRefusal };
+      let gave: { answer: Taken; takerBalanceMinor: number | null };
+      try {
+        gave = await this.#purse.give<Taken>(fromPurse, (record) => {
+          const fromSocial = this.#socialOf(fromId);
+          if (fromSocial === undefined) return { answer: { ok: false, code: 'gone' } };
+          const wallet = record.till.holdings.wallet;
+          const verdict = reviewGift({
+            giftId,
+            fromId,
+            toId,
+            from: fromSocial,
+            to: this.#socialOf(toId),
+            wallet,
+            apartMetres: Math.hypot(giver.x - taker.x, giver.z - taker.z),
+            now,
+          });
+          if (!verdict.ok) return { answer: { ok: false, code: verdict.code } };
+          const moved = carryGift(verdict.gift, wallet, toRecord.till.holdings.wallet, now);
+          if (!moved.ok) return { answer: { ok: false, code: moved.code } };
+          // Taken and owed in the one write: `Purse.give`.
+          const owed = [
+            ...record.owed,
+            {
+              transferId: mark.intentId,
+              to: toPurse,
+              amountMinor: moved.amountMinor,
+              note: verdict.gift.note,
+              type: 'gift',
+              id: giftId,
+            },
+          ];
+          return {
+            answer: {
+              ok: true,
+              amountMinor: moved.amountMinor,
+              leftMinor: moved.from.balanceMinor,
+            },
+            next: adopt(record, { wallet: moved.from, owed }, mark, now),
+          };
         });
-        if (!verdict.ok) return { answer: { ok: false, code: verdict.code } };
-        const moved = carryGift(verdict.gift, wallet, toRecord.till.holdings.wallet, now);
-        if (!moved.ok) return { answer: { ok: false, code: moved.code } };
-        return {
-          answer: {
-            ok: true,
-            amountMinor: moved.amountMinor,
-            note: verdict.gift.note,
-            leftMinor: moved.from.balanceMinor,
-          },
-          next: adopt(record, { wallet: moved.from }, mark, now),
-        };
-      });
-      if (taken === undefined) {
+      } catch (error) {
+        console.error('A gift could not be written:', error);
         this.#refuse(client, 'gift', 'failed');
         return;
       }
+      const taken = gave.answer;
       if (!taken.ok) {
         this.#refuse(client, 'gift', taken.code);
         return;
       }
-
-      const given = await this.#withPurse<number | null>(toId, (record) => {
-        const paid = credit(
-          record.till.holdings.wallet,
-          taken.amountMinor,
-          'transfer-in',
-          taken.note,
-          this.#walletClock(),
-          normaliseUsername(fromPurse),
-        );
-        if (!paid.ok) return { answer: null };
-        return {
-          answer: paid.wallet.balanceMinor,
-          next: adopt(record, { wallet: paid.wallet }, mark, now),
-        };
-      });
-      if (given === undefined || given === null) {
-        // The taker has gone or their purse would not write: give it back.
-        await this.#withPurse<null>(fromId, (record) => {
-          const back = credit(
-            record.till.holdings.wallet,
-            taken.amountMinor,
-            'refund',
-            taken.note,
-            this.#walletClock(),
-          );
-          if (!back.ok) return { answer: null };
-          return { answer: null, next: adopt(record, { wallet: back.wallet }, mark, Date.now()) };
-        });
-        this.#refuse(client, 'gift', 'gone');
-        return;
-      }
+      const given = gave.takerBalanceMinor ?? balanceOf(toRecord) + taken.amountMinor;
 
       const fromSocial = this.#socialOf(fromId);
       if (fromSocial !== undefined) {

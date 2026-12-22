@@ -21,7 +21,16 @@
  * 4. One new record: the coins, the things and the receipt, together.
  */
 
-import { PURSE, PURSE_SERVER, WEAR_SLOTS, buyable, slotFor, type WearSlot } from '@roomate/content';
+import {
+  PURSE,
+  PURSE_SERVER,
+  WEAR_SLOTS,
+  buyable,
+  slotFor,
+  venueById,
+  type WearSlot,
+} from '@roomate/content';
+import { NO_SPINS, type SpinBook } from './spin.js';
 import {
   EMPTY_GARAGE,
   acquire,
@@ -29,6 +38,7 @@ import {
   firstPlace,
   honestClaimCapMinor,
   ownedOnce,
+  priceOf,
   stacksInBag,
   credit,
   debit,
@@ -45,7 +55,6 @@ import {
   type NightTicket,
   type PurseRules,
   type Till,
-  type TillRefusalCode,
   type Txn,
   type Wallet,
   type WalletClock,
@@ -113,8 +122,28 @@ export interface PurseRecord {
   /** Every once-only earning already paid, oldest first. Never trimmed. */
   readonly onceKeys: readonly string[];
   readonly claimedLocal: boolean;
+  /** The character spin: what was dealt, and a spin begun and not revealed. */
+  readonly spin: SpinBook;
+  /**
+   * Coins taken from this purse for another and not yet written there. The
+   * taking and the owing are one write; the giving follows and is safe to
+   * repeat. See `Purse.give`.
+   */
+  readonly owed: readonly Owed[];
   /** For a guest: a hash of the secret their browser holds. Never the secret. */
   readonly secretHash?: string | undefined;
+}
+
+/** Coins on their way to another purse. */
+export interface Owed {
+  /** One per transfer. The line it becomes in the other purse carries it. */
+  readonly transferId: string;
+  readonly to: string;
+  readonly amountMinor: number;
+  readonly note: string;
+  /** What it was: `gift`. */
+  readonly type: string;
+  readonly id: string;
 }
 
 export interface Decision<A = PurseAnswer> {
@@ -164,6 +193,8 @@ export function openRecord(playerId: string, now: number, secretHash?: string): 
     flat: NO_FLAT_THINGS,
     onceKeys: [],
     claimedLocal: false,
+    spin: NO_SPINS,
+    owed: [],
     secretHash,
   };
 }
@@ -258,6 +289,8 @@ export interface Change {
   readonly flat?: FlatThings;
   readonly onceKey?: string | undefined;
   readonly claimedLocal?: boolean;
+  readonly spin?: SpinBook;
+  readonly owed?: readonly Owed[];
 }
 
 /**
@@ -290,6 +323,8 @@ export function adopt(
     flat: change.flat ?? record.flat,
     onceKeys: change.onceKey === undefined ? record.onceKeys : [...record.onceKeys, change.onceKey],
     claimedLocal: change.claimedLocal ?? record.claimedLocal,
+    spin: change.spin ?? record.spin,
+    owed: change.owed ?? record.owed,
   };
 }
 
@@ -322,24 +357,30 @@ function earnedLastHour(record: PurseRecord, now: number): number {
   return total;
 }
 
-const TILL_CODES: Readonly<Record<TillRefusalCode, PurseRefusal>> = {
-  'bad-intent': 'invalid',
-  mismatch: 'mismatch',
-  unknown: 'unknown',
-  owned: 'owned',
-  short: 'short',
-  refused: 'invalid',
-};
-
 /** Buy a thing from the catalogue: commerce's `buyOnce`, and nothing else. */
 function decideItem(record: PurseRecord, intent: PurseIntent, now: number): Decision {
   const count = intent.what.count ?? 1;
+  /*
+   * A shop charges what it shows: the price is `priceOf`, the one function
+   * the screen also calls, with the venue's own multiplier. A venue this
+   * server does not know sells nothing.
+   */
+  const venueId = intent.what.params?.['venueId'];
+  let unitPriceMinor: number | undefined;
+  if (venueId !== undefined) {
+    const venue = typeof venueId === 'string' ? venueById(venueId) : undefined;
+    if (venue === undefined) return refuse(record, 'unknown');
+    unitPriceMinor = priceOf(intent.what.id, venue.priceMultiplier);
+    if (unitPriceMinor === undefined) return refuse(record, 'unknown');
+  }
   const result = buyOnce(
     record.till,
     { id: intent.intentId, itemId: intent.what.id, count },
     purseClock(record, now),
+    unitPriceMinor,
   );
-  if (!result.ok) return refuse(record, TILL_CODES[result.code], result.shortByMinor);
+  // A till code is already a wire code: one list, in `packages/shared`.
+  if (!result.ok) return refuse(record, result.code, result.shortByMinor);
   if (result.replayed) {
     const before = answeredBefore(record, intent.intentId);
     return before === undefined

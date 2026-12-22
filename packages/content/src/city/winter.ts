@@ -115,7 +115,7 @@ export const WINTER = {
    * back to the clock by `endAt`, so half past five is blue dusk with the
    * windows and lamps lit, not grey daylight (15 December, the founder's
    * note on the 17.6 still). Hours. On the clock the sun is low and gold from
-   * half past three, the lamps come on at 16:39, it sets at 16:51 and it is
+   * half past three, the lamps come on at 16:39, the last of the sun goes at 17:14 and it is
    * full night at about 18:45 (`light.test.ts`); at 3.4 hours, until 22
    * December, over half of all play was in the dark.
    */

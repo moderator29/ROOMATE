@@ -8,7 +8,7 @@
  * goes down at the other end.
  *
  * Hours are the light's hours: in winter the afternoon's light runs ahead of
- * the clock (`WINTER.light`), so the sun sets at ten to five.
+ * the clock (`WINTER.light`), so the sun is down by a quarter past five.
  */
 
 /** The light out of doors at one hour. Bearing in degrees, 0 towards +Z and 90 towards +X. */

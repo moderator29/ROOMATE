@@ -29,7 +29,7 @@ describe('the winter light', () => {
   it.each([
     ['the sun low and gold', 15.5, 17],
     ['the lamps on', 16.65, LAMPS.onHour],
-    ['the sun down', 16.85, SUN_SET.dusk],
+    ['the sun down', 17.24, SUN_SET.dusk],
     ['full night', 18.75, 20.5],
   ])('has %s at %f on a winter clock', (_, clock, light) => {
     expect(Math.abs(lightHour(clock, true) - light)).toBeLessThan(0.08);

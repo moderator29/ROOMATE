@@ -3,7 +3,7 @@
  *
  * A late model fades in on copies of its materials. They used to be put on
  * its meshes for the length of the fade, and anything that copied what a mesh
- * wore in that quarter of a second kept a copy with no opacity: a far level
+ * wore during the fade kept a copy with no opacity: a far level
  * made then (`perf/characterLod.ts`) was a raccoon nobody could ever see, and
  * one put to bed then got up invisible (22 December). So the copies go on as
  * the renderer starts on the scene and come off as it finishes, and nothing

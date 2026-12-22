@@ -13,6 +13,7 @@
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { format, resolveConfig } from 'prettier';
 import { preview } from './lib/preview.ts';
 import { leadJoint, loosePieces, segment, type LiftPart, type Rgb } from './lib/segment.ts';
 import { readBody, texel, type Body } from './lib/skin.ts';
@@ -151,9 +152,8 @@ async function main(): Promise<void> {
     }
     rows.push(`  ${name}: {\n    ${fields.join(',\n    ')},\n  },`);
   }
-  writeFileSync(
-    OUT,
-    `/**
+  /* Written as the formatter would leave it, so a fresh run is never a formatting change. */
+  const source = `/**
  * What a cast model wears as part of its one mesh, as lists of triangles, so
  * the game can stop drawing it: shoes in bed, glasses asleep.
  *
@@ -210,8 +210,8 @@ export function meshPart(characterId: string, part: MeshPart): Uint8Array | unde
   }
   return out;
 }
-`,
-  );
+`;
+  writeFileSync(OUT, await format(source, { ...(await resolveConfig(OUT)), filepath: OUT }));
   console.log(`wrote ${OUT}`);
 }
 

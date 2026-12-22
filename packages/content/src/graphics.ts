@@ -37,6 +37,12 @@ export interface TierSettings {
   readonly ambientOcclusion: boolean;
   /** Glow on lamps, lit signs and tail lights. */
   readonly bloom: boolean;
+  /**
+   * Steps the glow is halved and grown back in, two full-screen passes each
+   * less one. A phone's screen is small enough that the last steps, a few
+   * pixels across, only lift the whole picture a hair.
+   */
+  readonly bloomSteps: number;
   /** Surface maps (normal, roughness, grain) streamed after first load. */
   readonly surfaceMaps: boolean;
   /**
@@ -63,6 +69,20 @@ export interface TierSettings {
    * and a street in view holds dozens.
    */
   readonly vehicleDetail: number;
+  /**
+   * Towers further than this from the nearest building a player can walk to,
+   * in metres, are drawn with painted walls only: no piers, ledges, mullions
+   * or roof shrubs. Those are 14 to 30 cm wide, a pixel or less from there on
+   * a phone, and were two thirds of the skyline's triangles. Measured from
+   * the district, not the camera, so nothing changes as he walks.
+   */
+  readonly towerReliefM: number;
+  /**
+   * How far off, in metres, a passer-by is drawn as the lightest figure
+   * (`CITY_CROWD_LITE`): a few hundred triangles instead of eleven hundred.
+   * Never under 20: nobody close to the player gives anything up.
+   */
+  readonly crowdLiteM: number;
 }
 
 export const GRAPHICS_TIERS: Readonly<Record<GraphicsTier, TierSettings>> = {
@@ -74,11 +94,14 @@ export const GRAPHICS_TIERS: Readonly<Record<GraphicsTier, TierSettings>> = {
     post: false,
     ambientOcclusion: false,
     bloom: false,
+    bloomSteps: 5,
     surfaceMaps: false,
     postSamples: 0,
     edgeFilter: false,
     crowdNear: 4,
     vehicleDetail: 0.35,
+    towerReliefM: 120,
+    crowdLiteM: 24,
   },
   mid: {
     shadows: true,
@@ -88,12 +111,15 @@ export const GRAPHICS_TIERS: Readonly<Record<GraphicsTier, TierSettings>> = {
     post: true,
     ambientOcclusion: false,
     bloom: true,
+    bloomSteps: 5,
     surfaceMaps: true,
     postSamples: 4,
     /* Four samples a pixel already smooth the edges. */
     edgeFilter: false,
     crowdNear: 8,
     vehicleDetail: 0.55,
+    towerReliefM: 200,
+    crowdLiteM: 30,
   },
   high: {
     shadows: true,
@@ -103,12 +129,15 @@ export const GRAPHICS_TIERS: Readonly<Record<GraphicsTier, TierSettings>> = {
     post: true,
     ambientOcclusion: true,
     bloom: true,
+    bloomSteps: 8,
     surfaceMaps: true,
     postSamples: 4,
     edgeFilter: true,
     /* The most there can be: `CROWD_LOD` says why sixteen. */
     crowdNear: 16,
     vehicleDetail: 1,
+    towerReliefM: Infinity,
+    crowdLiteM: 46,
   },
 };
 

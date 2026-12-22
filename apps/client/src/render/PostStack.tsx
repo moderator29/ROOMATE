@@ -80,7 +80,7 @@ export function PostStack({ settings, lut, sky }: PostStackProps): null {
   const camera = useThree((state) => state.camera);
   const size = useThree((state) => state.size);
 
-  const { postSamples, ambientOcclusion, bloom, edgeFilter } = settings;
+  const { postSamples, ambientOcclusion, bloom, bloomSteps, edgeFilter } = settings;
   const Occlusion = useOcclusion(ambientOcclusion);
   const composer = useMemo(() => {
     const made = new EffectComposer(gl, {
@@ -108,6 +108,7 @@ export function PostStack({ settings, lut, sky }: PostStackProps): null {
               luminanceSmoothing: POST_FX.bloomSmoothing,
               intensity: POST_FX.bloomIntensity,
               mipmapBlur: true,
+              levels: bloomSteps,
             }),
           ]
         : []),
@@ -126,7 +127,7 @@ export function PostStack({ settings, lut, sky }: PostStackProps): null {
     ];
     made.addPass(new EffectPass(camera, ...effects));
     return made;
-  }, [gl, scene, camera, postSamples, Occlusion, bloom, edgeFilter, lut, sky]);
+  }, [gl, scene, camera, postSamples, Occlusion, bloom, bloomSteps, edgeFilter, lut, sky]);
 
   /* The stack is sized here, not when it is built: a resize resizes it
      rather than rebuilding every pass. */

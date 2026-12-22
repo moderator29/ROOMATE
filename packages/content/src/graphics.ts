@@ -63,6 +63,14 @@ export interface TierSettings {
    * and a street in view holds dozens.
    */
   readonly vehicleDetail: number;
+  /**
+   * Towers further than this from the nearest building a player can walk to,
+   * in metres, are drawn with painted walls only: no piers, ledges, mullions
+   * or roof shrubs. Those are 14 to 30 cm wide, a pixel or less from there on
+   * a phone, and were two thirds of the skyline's triangles. Measured from
+   * the district, not the camera, so nothing changes as he walks.
+   */
+  readonly towerReliefM: number;
 }
 
 export const GRAPHICS_TIERS: Readonly<Record<GraphicsTier, TierSettings>> = {
@@ -79,6 +87,7 @@ export const GRAPHICS_TIERS: Readonly<Record<GraphicsTier, TierSettings>> = {
     edgeFilter: false,
     crowdNear: 4,
     vehicleDetail: 0.35,
+    towerReliefM: 120,
   },
   mid: {
     shadows: true,
@@ -94,6 +103,7 @@ export const GRAPHICS_TIERS: Readonly<Record<GraphicsTier, TierSettings>> = {
     edgeFilter: false,
     crowdNear: 8,
     vehicleDetail: 0.55,
+    towerReliefM: 200,
   },
   high: {
     shadows: true,
@@ -109,6 +119,7 @@ export const GRAPHICS_TIERS: Readonly<Record<GraphicsTier, TierSettings>> = {
     /* The most there can be: `CROWD_LOD` says why sixteen. */
     crowdNear: 16,
     vehicleDetail: 1,
+    towerReliefM: Infinity,
   },
 };
 

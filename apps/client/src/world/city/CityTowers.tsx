@@ -134,10 +134,18 @@ interface CityTowersProps {
   readonly shadows: boolean;
   /** The street's hour: which sky the glass mirrors and the haze is coloured by. */
   readonly hour: number;
+  /** Which towers nobody gets near (`towerReach.ts`); none, for a film or a train. */
+  readonly far?: (box: TowerBox) => boolean;
 }
 
-export function CityTowers({ boxes, night, shadows, hour }: CityTowersProps): React.JSX.Element {
-  const geometries = useMemo(() => towerGeometries(boxes), [boxes]);
+export function CityTowers({
+  boxes,
+  night,
+  shadows,
+  hour,
+  far,
+}: CityTowersProps): React.JSX.Element {
+  const geometries = useMemo(() => towerGeometries(boxes, far), [boxes, far]);
   const metal = useMemo(
     () =>
       withHaze(

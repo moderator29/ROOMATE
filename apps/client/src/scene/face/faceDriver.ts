@@ -321,7 +321,12 @@ export class FaceDriver {
     const breath = FACE_FEEL.breath;
     const inhale = 0.5 + 0.5 * Math.sin((this.seconds / breath.seconds) * Math.PI * 2);
     const n = this.farther(this.burst(this.popped(target)), act.far ?? 0);
-    const mouth = talkingMouth(n, this.lipLevel, this.lipShape);
+    const sip = act.sip ?? 0;
+    const mouth = sippingMouth(
+      talkingMouth(n, this.lipLevel, this.lipShape),
+      sip,
+      1 - 2 * (act.gulp ?? 0),
+    );
     const lid = n.lid * (1 - shut);
     const uneven = (FACE_FEEL.asymmetry[wanted] ?? 0) * n.lid;
     slots.a.set(lid, Math.max(0, lid - uneven * (1 - shut)), n.lidTilt, n.squint + shut * 0.2);
@@ -338,7 +343,7 @@ export class FaceDriver {
     );
     slots.c.set(
       n.browTilt,
-      n.mouthCurve + Math.sin(phase + 1.7) * micro.mouth,
+      n.mouthCurve * (1 - sip) + Math.sin(phase + 1.7) * micro.mouth,
       Math.min(
         MOUTH_LIMITS.maxOpen,
         Math.max(
@@ -350,7 +355,12 @@ export class FaceDriver {
       ),
       mouth.width,
     );
-    slots.d.set(n.mouthSkew, n.mouthWobble, mouth.teeth, n.tongue);
+    slots.d.set(
+      n.mouthSkew * (1 - sip),
+      n.mouthWobble * (1 - sip),
+      mouth.teeth,
+      n.tongue * (1 - sip),
+    );
     slots.e.set(n.blush, n.sweat, Math.max(n.sauce, sauce), this.seconds);
     slots.f.x = peer;
     slots.g.set(n.tears, n.sparkle, n.cheeksIn, 0);
@@ -365,6 +375,10 @@ export class FaceDriver {
 export interface FaceAct {
   readonly talk: number;
   readonly burst: number;
+  /** Something at his lips, 0 to 1 (`handheld/driver.ts`, `sippingNow`). */
+  readonly sip?: number;
+  /** How far through a swallow he is, 0 none to 1 the bottom of it (`gulpNow`). */
+  readonly gulp?: number;
   /** How small the head is on screen, 0 close to 1 far (`FACE_DRAW.shaded.far`). */
   readonly far?: number;
 }
@@ -400,6 +414,16 @@ export function talkingMouth(
     open: Math.min(MOUTH_LIMITS.maxOpen, Math.max(0, open)),
     width: Math.min(MOUTH_LIMITS.maxWidth, Math.max(MOUTH_LIMITS.minWidth, width)),
     teeth: Math.min(1, teeth),
+  };
+}
+
+/** The mouth with something at it: rounded to the rim, `gulp` (1 open to -1 on the swallow) working it, no teeth. */
+export function sippingMouth(mouth: LipShape, sip: number, gulp: number): LipShape {
+  const { open, width, gulp: depth } = FACE_FEEL.sip;
+  return {
+    open: mouth.open + (open + depth * gulp - mouth.open) * sip,
+    width: mouth.width + (width - mouth.width) * sip,
+    teeth: mouth.teeth * (1 - sip),
   };
 }
 

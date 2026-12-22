@@ -91,6 +91,13 @@ import { WornItems } from './WornItems.tsx';
 import { Trimmings } from './Trimmings.tsx';
 import { CarriedThing } from './CarriedThing.tsx';
 import { HeldTools, type PlayingClip } from './HeldTool.tsx';
+import { LedPaws } from './handheld/ledPaws.ts';
+import { HandheldDriver, gulpNow, hasHandheld, sippingNow } from './handheld/driver.ts';
+import { HandheldProps, handheldReady } from './handheld/HandheldProps.tsx';
+import { jointPaws } from './handheld/pawJoints.ts';
+import { mendWeights } from './tailWeights.ts';
+import { buildProp } from './handheld/shapes.ts';
+import { playSound } from '../audio/bus.ts';
 import { applyLife, createLifeState, eyesFor, lookToward, resolveLifeRig } from './motionLife.ts';
 import {
   applyFade,
@@ -199,8 +206,11 @@ function GlbRig({
   }, [player]);
   /* The file's own clips, and the authored ones built on its skeleton (`clips/authorClips.ts`). */
   const clips = useMemo(
-    () => [...onTheMark(gltf.animations), ...authoredClips(gltf.scene, gltf.animations)],
-    [gltf.animations, gltf.scene],
+    () => [
+      ...onTheMark(gltf.animations),
+      ...authoredClips(gltf.scene, gltf.animations, FACE_RIGS[characterId] ?? null),
+    ],
+    [characterId, gltf.animations, gltf.scene],
   );
   const { actions } = useAnimations(clips, wrapper);
   const current = useRef<Pose | CharacterClip>('idle');
@@ -241,7 +251,13 @@ function GlbRig({
   // Object3D.clone does not rebind a skeleton to the cloned bones, which
   // leaves the mesh skinned to the original and standing in the wrong place;
   // SkeletonUtils.clone is the one that rebinds.
-  const scene = useMemo(() => cloneSkeleton(gltf.scene), [gltf.scene]);
+  const scene = useMemo(() => {
+    const own = cloneSkeleton(gltf.scene);
+    /* The skin on the right joints first, then the paws' own (`handheld/pawJoints.ts`). */
+    mendWeights(own);
+    jointPaws(own);
+    return own;
+  }, [gltf.scene]);
   const pose = useMemo(() => resolvePose(scene, characterId), [scene, characterId]);
   const gestures = useMemo(() => resolveGestures(scene), [scene]);
   /*
@@ -298,6 +314,18 @@ function GlbRig({
   /** The arms, closed on `motion.grip` when it is set (`pawGrip.ts`). */
   const arms = useMemo(() => findArms((name) => findBone(scene, name)), [scene]);
   const gripWeight = useRef(0);
+  /** The everyday things in his paws, and his paws on them (`handheld/driver.ts`). */
+  const handheld = useMemo(
+    () => (arms.length === 2 ? new HandheldDriver(arms, buildProp, FACE_RIGS[characterId]) : null),
+    [arms, characterId],
+  );
+  /** His paws while a player leads them (`handheld/ledPaws.ts`). */
+  const ledPaws = useMemo(() => {
+    if (handheld === null) return null;
+    const made = new LedPaws(arms, findBone(scene, 'mixamorig:Spine') ?? null);
+    handheld.holder.add(made.holder);
+    return made;
+  }, [arms, handheld, scene]);
   /** How far his paws are laid on his lap. */
   const lapWeight = useRef(0);
   const spine = useMemo(() => {
@@ -500,6 +528,8 @@ function GlbRig({
         {
           talk: motion.current.talk ?? 0,
           burst: motion.current.burst ?? 0,
+          sip: sippingNow(current.current, actions[current.current]?.time ?? 0),
+          gulp: gulpNow(current.current, actions[current.current]?.time ?? 0),
           far: farRead(renderer, camera, group),
         },
       );
@@ -542,6 +572,7 @@ function GlbRig({
       spineHold.current +=
         (spineWanted - spineHold.current) * (1 - Math.exp(-BODY_FEEL.stanceFade * delta));
       clipPose.take();
+      if (lean.current) handheld?.remember(current.current, lean.current);
       applyPose(pose, stance.current, spineHold.current);
       drawGesture(delta);
       if (lean.current) {
@@ -622,6 +653,11 @@ function GlbRig({
           handsFree(motion.current) ? 1 : 0,
           slip.current,
         ),
+        /* Drinking, or in a clip that says where he looks with nobody speaking to him: his head is the clip's. */
+        sipping:
+          hasHandheld(current.current) && (motion.current.lookAt ?? null) === null
+            ? 1
+            : sippingNow(current.current, actions[current.current]?.time ?? 0),
         nod: nodNow(nod.current, motion.current.nod ?? 0, delta),
         idle: stance.current,
         peer: faceDriver.current?.peer() ?? 0,
@@ -692,7 +728,9 @@ function GlbRig({
       }
       /* Nothing to do with his paws: they lie on his lap, wherever his build puts it. */
       const idleLap =
-        sit !== null && (motion.current.grip ?? null) === null && current.current === 'seated';
+        sit !== null &&
+        (motion.current.grip ?? motion.current.led ?? null) === null &&
+        current.current === 'seated';
       lapWeight.current = MathUtils.damp(
         lapWeight.current,
         idleLap ? sit.current.weight : 0,
@@ -708,6 +746,11 @@ function GlbRig({
         lean.current?.updateMatrixWorld(true);
         gripPaws(arms, grip, gripWeight.current);
       }
+      if (handheld !== null && lean.current && handheldReady()) {
+        handheld.update(current.current, actions[current.current]?.time ?? 0, lean.current);
+        if (player) for (const sound of handheld.due) playSound(sound);
+      }
+      if (lean.current) ledPaws?.update(motion.current.led ?? null, delta, lean.current);
       /* Last, over everything: each foot held where it was put down. */
       if (walkRig.current) {
         walkRig.current.plant(
@@ -890,6 +933,7 @@ function GlbRig({
     <group ref={lean}>
       <primitive ref={wrapper} object={scene} />
       <HeldTools rig={scene} feet={lean} motion={motion} playing={nowPlaying} />
+      <HandheldProps driver={handheld} />
     </group>
   );
 }
@@ -936,7 +980,7 @@ function farRead(renderer: WebGLRenderer, camera: Camera, body: Object3D): numbe
 
 /** Nothing in his paws and nothing they are closed on. */
 function handsFree(motion: Motion): boolean {
-  return (motion.held ?? motion.inHand ?? motion.grip ?? null) === null;
+  return (motion.held ?? motion.inHand ?? motion.grip ?? motion.led ?? null) === null;
 }
 
 /** On the move and turning, he looks into the turn; otherwise wherever he pleases. */

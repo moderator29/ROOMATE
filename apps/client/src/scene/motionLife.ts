@@ -145,6 +145,8 @@ export interface LifeInput {
   readonly idle?: number;
   /** Peering over his shades, 0 to 1 (`FaceDriver.peer`): the chin dips so the eyes clear the frame. */
   readonly peer?: number;
+  /** Something at his lips, 0 to 1: his head keeps to it, whoever he is looking at (`LOOK_AT.sippingShare`). */
+  readonly sipping?: number;
   /** The idle clip is what is playing, so its head turn is held (`IDLE_HEAD`). */
   readonly idleClip?: boolean;
   /** A line or an emote is playing: the idle's head turn is taken out. */
@@ -370,19 +372,20 @@ export function applyLife(rig: LifeRig, state: LifeState, input: LifeInput): num
   const rate = target === null ? life.look.rate : LOOK_AT.rate;
   state.lookYaw = MathUtils.damp(state.lookYaw, state.wantYaw, rate, input.delta);
   state.lookPitch = MathUtils.damp(state.lookPitch, state.wantPitch, rate, input.delta);
+  const free = 1 - (input.sipping ?? 0) * (1 - LOOK_AT.sippingShare);
   if (target === null) {
-    const looking = (0.3 + 0.7 * still) * rig.lookScale;
+    const looking = (0.3 + 0.7 * still) * rig.lookScale * free;
     turnInWorld(rig.neck, UP, state.lookYaw * 0.4 * looking);
     turnInWorld(rig.head, UP, state.lookYaw * 0.6 * looking);
     turnInWorld(rig.head, side, state.lookPitch * looking);
   } else {
     /* Looking at somebody: neck and head take their shares, whatever he is doing. */
-    turnInWorld(rig.neck, UP, state.lookYaw * LOOK_AT.neck);
-    turnInWorld(rig.head, UP, state.lookYaw * LOOK_AT.head);
-    turnInWorld(rig.neck, side, state.lookPitch * LOOK_AT.neck);
-    turnInWorld(rig.head, side, state.lookPitch * LOOK_AT.head);
+    turnInWorld(rig.neck, UP, state.lookYaw * LOOK_AT.neck * free);
+    turnInWorld(rig.head, UP, state.lookYaw * LOOK_AT.head * free);
+    turnInWorld(rig.neck, side, state.lookPitch * LOOK_AT.neck * free);
+    turnInWorld(rig.head, side, state.lookPitch * LOOK_AT.head * free);
   }
-  turnInWorld(rig.head, side, input.nod ?? 0);
+  turnInWorld(rig.head, side, (input.nod ?? 0) * free);
 
   /* The idle's offered paw let down, so both arms hang when he just stands. */
   const relax = (input.idle ?? 0) * still * (Math.PI / 180);
@@ -393,16 +396,18 @@ export function applyLife(rig: LifeRig, state: LifeState, input: LifeInput): num
   const posture = input.posture ?? null;
   if (posture !== null) {
     const rad = Math.PI / 180;
-    turnInWorld(rig.spine, side, posture.spine * rad);
-    turnInWorld(rig.chest, side, posture.chest * rad);
+    /* A clip with something in his paws acts the feeling itself: his back adds only a little of it. */
+    const back = 1 - (input.sipping ?? 0) * (1 - LOOK_AT.sippingBack);
+    turnInWorld(rig.spine, side, posture.spine * back * rad);
+    turnInWorld(rig.chest, side, posture.chest * back * rad);
     /*
      * A body with a short or no neck (`lookScale` under 1, the Boss) takes
      * only its share of the head's drop; the rest goes into the chest, so a
      * slump bends the back instead of burying the head in the chest.
      */
-    turnInWorld(rig.head, side, posture.head * rig.lookScale * rad);
-    turnInWorld(rig.chest, side, posture.head * (1 - rig.lookScale) * rad);
-    turnInWorld(rig.head, forward, posture.tilt * rad);
+    turnInWorld(rig.head, side, posture.head * rig.lookScale * free * rad);
+    turnInWorld(rig.chest, side, posture.head * (1 - rig.lookScale) * back * rad);
+    turnInWorld(rig.head, forward, posture.tilt * free * rad);
     for (const [index, out] of [
       [0, 1],
       [1, -1],

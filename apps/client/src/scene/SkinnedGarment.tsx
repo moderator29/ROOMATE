@@ -9,6 +9,7 @@
  * share both.
  */
 
+import { handNameOf } from './handheld/pawJoints.ts';
 import { useEffect, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import {
@@ -88,7 +89,7 @@ function sourceOf(body: SkinnedMesh): SkinSource | null {
     skinIndex: plain(skinIndex),
     skinWeight: plain(skinWeight),
     index: Uint32Array.from(index.array),
-    joints: body.skeleton.bones.map((bone) => bone.name.replace(/^mixamorig:?/, '')),
+    joints: body.skeleton.bones.map((bone) => handNameOf(bone.name).replace(/^mixamorig:?/, '')),
     jointPosition,
   };
 }

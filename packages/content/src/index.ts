@@ -179,6 +179,7 @@ export * from './clips/stageRoom.js';
 export * from './clips/chores.js';
 export * from './clips/handTools.js';
 export * from './clips/bodyWork.js';
+export * from './handheld/index.js';
 export * from './apartment/floorDirt.js';
 export * from './clips/actingFeel.js';
 export * from './city/frontage.js';

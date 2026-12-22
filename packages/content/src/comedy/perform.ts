@@ -13,6 +13,7 @@
  * last link of every chain is a clip every model has.
  */
 
+import { EVERYDAY_CLIP_FALLBACK } from '../handheld/names.js';
 import type { AnimHint } from '../interactions.js';
 import type { CharacterClip } from '../clips/authored.js';
 import type { Expression } from '../face/expressions.js';
@@ -180,6 +181,8 @@ export const CLIP_FALLBACK: Readonly<Record<StageClip, readonly StageClip[]>> = 
   'crouch-hide': ['idle'],
   'plug-in': ['reach'],
   'press-remote': ['reach'],
+  /* The everyday clips (`handheld/`): a thing in the paw. */
+  ...EVERYDAY_CLIP_FALLBACK,
   /* The generated clips only seven models carry. */
   'look-around': ['idle'],
   phone: ['stand-use'],

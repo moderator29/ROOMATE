@@ -120,6 +120,7 @@ export const INTERACT_VERBS = [
   'sweep',
   'switch-on',
   'switch-off',
+  'drink',
 ] as const;
 export const interactVerbSchema = z.enum(INTERACT_VERBS);
 export type InteractVerb = z.infer<typeof interactVerbSchema>;

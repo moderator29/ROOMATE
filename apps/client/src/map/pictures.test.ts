@@ -8,7 +8,7 @@ const PUBLIC = fileURLToPath(new URL('../../public', import.meta.url));
 
 describe('pictures on a place card', () => {
   it('are the game as it was, never a retouched one', () => {
-    const known: Readonly<Record<string, readonly string[]>> = record;
+    const known: Readonly<Record<string, readonly unknown[]>> = record;
     for (const still of PLACE_STILLS) expect(known[`stills/${still}`]?.[0], still).toBe('graded');
   });
 

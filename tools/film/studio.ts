@@ -119,6 +119,15 @@ export interface Times {
   capture: number[];
 }
 
+/** What a page says about itself while it loads; null for what it does not have. */
+interface Said {
+  readonly canvas: boolean;
+  readonly covered: boolean | null;
+  readonly film: boolean | null;
+  readonly world: string | null;
+  readonly cast: number | null;
+}
+
 interface Place {
   readonly key: string;
   readonly page: Page;
@@ -452,7 +461,7 @@ export class Studio {
     let waiting = -1;
     for (let frames = 0; frames < 24 || quiet < 8; frames += 1) {
       const from = Date.now();
-      const state = await place.page.evaluate(
+      const state: Said = await place.page.evaluate(
         async ({ ms, spec, first }) => {
           const g = globalThis as Stage;
           if (spec !== null) {

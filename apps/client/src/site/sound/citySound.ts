@@ -21,7 +21,6 @@ const TONE: Readonly<Record<StopId, string>> = {
   's-characters': 'tone-room',
   's-day': 'tone-room',
   's-world': 'tone-birdsong',
-  's-gameplay': 'tone-street',
   's-together': 'tone-room',
   's-coming': 'tone-night-city',
   's-tomorrow': 'tone-row-night',

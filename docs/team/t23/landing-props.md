@@ -55,6 +55,16 @@ The green sofa again, four hours before it is carried out: the flatmates stand b
 
 If the whole joke can be one real frame each way (all standing; all ducked), that is better than cut-outs. **Ask the landing lane before shooting this row**: the layout is not settled.
 
+## Clips of the game moving (the section is off the page until these score 8)
+
+"Things that happen", at 15:00, came off the landing on 22 December: it scored 5, and its phone crop lost the joke. The clips themselves are kept and still play under Collections. Wanted, to bring it back:
+
+- **Two or three clips of the real game, filmed upright for 390x844.** Composed for that shape, not cropped from a wider one.
+- **The joke is readable inside the first second,** with the sound off, and the last frame meets the first so it can loop.
+- **One subject each,** faces to the camera, nothing important in the bottom 90 px (the clock bar lies there) or the top 60.
+- 4 to 6 seconds, no interface, no sound track; H.264 MP4, 780x1688, 900 KB each at most, with its own first frame as a WebP poster of 60 KB at most.
+- Record line: what was staged for the clip, in media's words. It is never called gameplay footage (`copy/pictureWords.test.ts`).
+
 ## Early access and Questions, one night scene (not started)
 
 One dark kitchen lit by the open fridge, and the door of the building with its bells. Order to follow once the layout stands. Nothing to shoot yet.

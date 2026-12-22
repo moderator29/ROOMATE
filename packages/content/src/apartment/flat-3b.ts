@@ -1548,39 +1548,41 @@ export const FLAT_3B: ApartmentDef = {
       id: 'toilet',
       kind: 'toilet',
       room: 'bathroom',
-      /* Off the partition with Bedroom C: against it, the cutaway that
-         opens her room showed a toilet beside her bed. */
-      x: 10.6,
-      z: 8.5,
+      /*
+       * All three fixtures stand down the west wall, in the order they are
+       * used: the lens looks from the south-east, and anything against the
+       * south or the east wall is taken away for it.
+       */
+      x: 9.48,
+      z: 8.42,
       width: 0.5,
       depth: 0.7,
       height: 0.8,
-      rotation: 0,
+      rotation: 90,
       solid: true,
       verbs: ['use'],
-      // Beside it, not in front of it: the shower stands down the room.
-      interactAt: { x: 9.85, z: 8.3, facing: 90 },
+      interactAt: { x: 10.2, z: 8.42, facing: 270 },
     },
     {
       id: 'basin',
       kind: 'basin',
       room: 'bathroom',
       x: 9.4,
-      z: 7,
+      z: 7.56,
       width: 0.5,
       depth: 0.55,
       height: 0.9,
       rotation: 90,
       solid: true,
       verbs: ['use'],
-      interactAt: { x: 10.15, z: 7, facing: 270 },
+      interactAt: { x: 10.15, z: 7.56, facing: 270 },
     },
     {
       id: 'mirror',
       kind: 'mirror',
       room: 'bathroom',
       x: 9.12,
-      z: 7,
+      z: 7.56,
       width: 0.5,
       depth: 0.06,
       height: 0.6,
@@ -1592,31 +1594,28 @@ export const FLAT_3B: ApartmentDef = {
        * spot for itself, the mirror picked one through its own wall, on
        * the balcony.
        */
-      interactAt: { x: 10.15, z: 7, facing: 270 },
+      interactAt: { x: 10.15, z: 7.56, facing: 270 },
     },
     {
       id: 'shower',
       kind: 'shower',
       room: 'bathroom',
-      /*
-       * Moved half a metre down the room, so the way through from the
-       * laundry nook above it is a doorway's width rather than a crack.
-       */
-      x: 11.45,
-      z: 7.35,
-      width: 1.1,
-      depth: 1.1,
+      /* Its two tiled walls are the room's own corner. The tray stops short of the door. */
+      x: 9.56,
+      z: 6.6,
+      width: 0.92,
+      depth: 1,
       height: 2.1,
-      rotation: 0,
+      rotation: 90,
       solid: true,
       verbs: ['use'],
-      interactAt: { x: 10.35, z: 7.35, facing: 90 },
+      interactAt: { x: 10.4, z: 6.7, facing: 270 },
     },
     {
       id: 'mat-bathroom',
       kind: 'rug',
       room: 'bathroom',
-      x: 10.3,
+      x: 10.6,
       z: 7.3,
       width: 1,
       depth: 0.7,
@@ -1628,8 +1627,8 @@ export const FLAT_3B: ApartmentDef = {
       id: 'basket-bathroom',
       kind: 'basket',
       room: 'bathroom',
-      x: 9.45,
-      z: 7.85,
+      x: 11.62,
+      z: 7.2,
       width: 0.5,
       depth: 0.35,
       height: 0.32,
@@ -1640,13 +1639,9 @@ export const FLAT_3B: ApartmentDef = {
       id: 'plant-bathroom',
       kind: 'plant',
       room: 'bathroom',
-      /*
-       * Between the basket and the toilet, against the far wall. It stood
-       * just inside the door at (9.4, 6.3), where it was walked through;
-       * solid there, it shut the bathroom and the laundry off.
-       */
-      x: 11.6,
-      z: 8.7,
+      /* The far corner by the door, out of everybody's way in and out. */
+      x: 11.68,
+      z: 6.4,
       width: 0.3,
       depth: 0.3,
       height: 0.45,

@@ -348,6 +348,10 @@ function doorLinings(wall: WallDef, heights: WallHeights, trim: string): Part[] 
   return parts;
 }
 
+/** How far past the walls the low camera may stand, in metres: its arm at the resting stop. */
+const LENS_OUT = 6;
+const BEYOND = '#7a6b5c';
+
 /** The ceiling over one room: a slab at the ceiling line, the floor above in section. */
 function roomCeiling(room: Footprint, colour: string, extra: PartExtra = {}): Part {
   const w = room.x[1] - room.x[0];
@@ -359,6 +363,15 @@ function roomCeiling(room: Footprint, colour: string, extra: PartExtra = {}): Pa
     [w, INTERIOR_KIT.ceilingSlab, d],
     extra,
   );
+}
+
+/** What is underfoot past the outer walls, for the low camera: plain, and a hair under the floors. */
+function groundBeyond(over: Footprint): Part {
+  const w = over.x[1] - over.x[0];
+  const d = over.z[1] - over.z[0];
+  return box(BEYOND, [over.x[0] + w / 2, -0.08, over.z[0] + d / 2], [w, 0.1, d], {
+    surface: 'floor',
+  });
 }
 
 /** Whether a room lies wholly in front of the room the player is in. */
@@ -735,6 +748,22 @@ const WholeInterior = memo(function WholeInterior({
       // left in the shade of the slab over it.
       for (const room of visible) {
         flat.push(roomCeiling(room, PROPS.applianceWhite, { surface: 'floor' }));
+      }
+      /*
+       * The lens stands south-east of him, and in a room on those two sides
+       * that is outside the wall. So the ceiling runs on over it, and plain
+       * ground under it, or the picture is topped by the sky and footed
+       * by the building's own face.
+       */
+      const { minX, maxX, minZ, maxZ } = bounds;
+      for (const over of [
+        { x: [minX, maxX + LENS_OUT], z: [maxZ, maxZ + LENS_OUT] },
+        { x: [maxX, maxX + LENS_OUT], z: [minZ, maxZ] },
+      ] as const) {
+        flat.push(
+          roomCeiling(over, PROPS.applianceWhite, { surface: 'floor' }),
+          groundBeyond(over),
+        );
       }
     } else if (style !== undefined && focusRoom !== null) {
       // The ceiling over every room behind the one the player is in, so the

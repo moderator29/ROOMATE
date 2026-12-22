@@ -83,7 +83,7 @@ export const FLAT_LIGHT: HomeLight = {
     fill: 0.06,
     reflection: 0.05,
     onBodies: 0.28,
-    key: { colour: '#7f9be0', intensity: 0.14, from: [-4.5, 6.5, -7] },
+    key: { colour: '#b4a898', intensity: 0.14, from: [-4.5, 6.5, -7] },
   },
   lamps: LAMPS,
   glows: [],

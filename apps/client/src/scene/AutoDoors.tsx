@@ -14,7 +14,15 @@
 
 import { useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { MeshStandardMaterial, type Group, type Object3D } from 'three';
+import {
+  BoxGeometry,
+  type BufferGeometry,
+  type InstancedMesh,
+  Matrix4,
+  MeshStandardMaterial,
+  type Group,
+  type Object3D,
+} from 'three';
 import { AUTO_DOOR, CUT_SECTION, type InteriorObjectDef, type WallDef } from '@roomate/content';
 import { playSound } from '../audio/index.ts';
 import { doorOpen, setApproachOpen } from '../game/doorSwing.ts';
@@ -69,6 +77,8 @@ export function AutoDoors({
   const hinges = useRef(new Map<string, Group[]>());
   const swings = useRef(new Map<string, Swing>());
   const leafOf = useRef(new Map<string, Object3D>());
+  const drawn = useRef<Record<Piece, InstancedMesh | null>>({ leaf: null, pull: null, edge: null });
+  const most = list.reduce((sum, door) => sum + door.leaves, 0);
 
   useFrame((_, delta) => {
     const step = Math.min(delta, 0.1);
@@ -140,6 +150,8 @@ export function AutoDoors({
       }
     }
 
+    drawLeaves(hinges.current.values(), drawn.current);
+
     perfStats.doorsHung = list.length + front.length;
     perfStats.doorsOpen = open;
   });
@@ -157,9 +169,68 @@ export function AutoDoors({
           }}
         />
       ))}
+      {most === 0
+        ? null
+        : PIECES.map((piece) => (
+            <instancedMesh
+              /* Made again when there are more leaves to hold, never written past its end. */
+              key={`${piece}-${String(most)}`}
+              ref={(mesh) => {
+                drawn.current[piece] = mesh;
+              }}
+              args={[pieceGeometry(piece), doorMaterials()[piece], most]}
+              /* A lever casts nothing: a hand's breadth of handle, and the edge is inside the leaf's own shadow. */
+              castShadow={piece === 'leaf'}
+              receiveShadow={piece === 'leaf'}
+              /* The leaves are all over the home: one box round them is the whole of it. */
+              frustumCulled={false}
+            />
+          ))}
     </group>
   );
 }
+
+/** What a leaf is made of. Each is one draw for every door in the home. */
+type Piece = 'leaf' | 'pull' | 'edge';
+const PIECES: readonly Piece[] = ['leaf', 'pull', 'edge'];
+
+/** A metre cube, which each leaf and each edge stretches to its own size. */
+let cube: BoxGeometry | null = null;
+const pieceGeometry = (piece: Piece): BufferGeometry =>
+  piece === 'pull' ? leverGeometry() : (cube ??= new BoxGeometry(1, 1, 1));
+
+/**
+ * Puts each instance where its hinge has swung it. Thirteen doors were 27
+ * draws and 14 more in the shadow map, for boxes; they are four now.
+ */
+function drawLeaves(
+  hinges: Iterable<readonly Group[]>,
+  drawn: Readonly<Record<Piece, InstancedMesh | null>>,
+): void {
+  const count: Record<Piece, number> = { leaf: 0, pull: 0, edge: 0 };
+  for (const leaves of hinges) {
+    for (const hinge of leaves) {
+      hinge.updateWorldMatrix(true, true);
+      for (const part of hinge.children) {
+        const piece = part.name as Piece;
+        const mesh = drawn[piece];
+        if (mesh === null || count[piece] >= mesh.instanceMatrix.count) continue;
+        mesh.getMatrixAt(count[piece], before);
+        if (!before.equals(part.matrixWorld)) {
+          mesh.setMatrixAt(count[piece], part.matrixWorld);
+          mesh.instanceMatrix.needsUpdate = true;
+        }
+        count[piece] += 1;
+      }
+    }
+  }
+  for (const piece of PIECES) {
+    const mesh = drawn[piece];
+    if (mesh !== null) mesh.count = count[piece];
+  }
+}
+
+const before = new Matrix4();
 
 const flip = (side: 1 | -1): 1 | -1 => (side === 1 ? -1 : 1);
 
@@ -205,11 +276,10 @@ interface DoorLeavesProps {
   readonly onHinges: (groups: Group[]) => void;
 }
 
-/** One doorway's leaf or pair, each on a hinge group at its jamb. */
+/** Where one doorway's leaf or pair is, each on a hinge group at its jamb; `drawLeaves` draws them. */
 function DoorLeaves({ door, height, onHinges }: DoorLeavesProps): React.JSX.Element {
   const groups = useRef<(Group | null)[]>([]);
   const { gap, thickness } = AUTO_DOOR;
-  const materials = doorMaterials();
   const span = door.width / door.leaves - gap * (door.leaves === 2 ? 1.5 : 2);
   const tall = height - gap * 2;
   const register = (index: number) => (group: Group | null) => {
@@ -225,28 +295,25 @@ function DoorLeaves({ door, height, onHinges }: DoorLeavesProps): React.JSX.Elem
         const reach = -end;
         return (
           <group key={end} ref={register(index)} position={[end * (door.width / 2 - gap), gap, 0]}>
-            <mesh
+            <object3D
+              name="leaf"
               position={[(reach * span) / 2, tall / 2, 0]}
-              material={materials.leaf}
-              castShadow
-              receiveShadow
-            >
-              <boxGeometry args={[span, tall, thickness]} />
-            </mesh>
-            {/* A black lever on both faces, at his elbow by the free edge; a cut leaf has none.
-                It casts nothing: a hand's breadth of handle was a draw call a door in the shadow map. */}
+              scale={[span, tall, thickness]}
+            />
+            {/* A black lever on both faces, at his elbow by the free edge; a cut leaf has none. */}
             {!door.cut && (
-              <mesh
+              <object3D
+                name="pull"
                 position={[reach * (span - AUTO_DOOR.lever.edge), LEVER_HEIGHT_M - gap, 0]}
                 rotation={[0, reach === 1 ? 0 : Math.PI, 0]}
-                geometry={leverGeometry()}
-                material={materials.pull}
               />
             )}
             {/* The edge band the eye reads as a solid door rather than a board. */}
-            <mesh position={[reach * (span - 0.004), tall / 2, 0]} material={materials.edge}>
-              <boxGeometry args={[0.008, tall, thickness + 0.002]} />
-            </mesh>
+            <object3D
+              name="edge"
+              position={[reach * (span - 0.004), tall / 2, 0]}
+              scale={[0.008, tall, thickness + 0.002]}
+            />
           </group>
         );
       })}

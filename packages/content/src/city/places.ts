@@ -301,6 +301,8 @@ export const GLASSWHARF_DISTRICT = `${SEED_CITY}/glasswharf`;
 export const GLASSWHARF_BLOCK = `${GLASSWHARF_DISTRICT}/plaza-block`;
 export const GLASSWHARF = `${GLASSWHARF_BLOCK}/glasswharf-plaza`;
 export const FORKYARD_PLACE = `${GLASSWHARF_BLOCK}/forkyard`;
+/** The mall behind the plaza's doors: three floors round a glass-roofed atrium. */
+export const GALLERIA_PLACE = `${GLASSWHARF_BLOCK}/galleria`;
 export const MOTOR_ROW_BLOCK = `${GLASSWHARF_DISTRICT}/motor-row`;
 export const KEYTURN_PLACE = `${MOTOR_ROW_BLOCK}/keyturn-motors`;
 export const SHORT_LEASE_SHOWROOM_PLACE = `${MOTOR_ROW_BLOCK}/short-lease-glasswharf`;
@@ -548,6 +550,15 @@ export const SEED_PLACES: readonly SeedPlace[] = [
     position: { x: 0, y: 0, z: 0 },
     size: { width: 48, depth: 32 },
     arrival: { x: 24, z: 30.4, facing: NORTH },
+    status: 'open',
+  },
+  {
+    id: GALLERIA_PLACE,
+    name: 'The Galleria',
+    line: 'Three floors of shops round a glass-roofed atrium.',
+    position: { x: 0, y: 0, z: 0 },
+    size: { width: 70, depth: 24 },
+    arrival: { x: 2.4, z: 12, facing: EAST },
     status: 'open',
   },
   {

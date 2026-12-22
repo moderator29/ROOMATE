@@ -19,6 +19,9 @@ import {
   FORKYARD_ARRIVAL,
   FORKYARD_COUNTERS,
   FORKYARD_PLACE,
+  GALLERIA_INTERIOR,
+  GALLERIA_OFFSET,
+  GALLERIA_PLACE,
   GLASSWHARF,
   GLASSWHARF_ARRIVAL,
   AIRPORT_GATE_DESK_ID,
@@ -334,6 +337,16 @@ function openPlace(
   if (id === 'glasswharf-fronts') {
     /* Mid-plaza, looking up at the shopfronts and the gallery above them. */
     return { place: GLASSWHARF, landing: { x: 21, z: 13.5, facing: Math.PI } };
+  }
+  if (id === 'galleria' || id === 'galleria-atrium' || id === 'galleria-east') {
+    /* Inside the doors; by the middle planter, looking up the atrium; at the supermarket's front. */
+    const at =
+      id === 'galleria'
+        ? (GALLERIA_INTERIOR.spawnPoints[0] ?? { x: 2.4, z: 12 })
+        : id === 'galleria-atrium'
+          ? { x: GALLERIA_OFFSET.x - 6, z: GALLERIA_OFFSET.z + 5.2 }
+          : { x: GALLERIA_OFFSET.x + 27.5, z: GALLERIA_OFFSET.z - 6 };
+    return { place: GALLERIA_PLACE, landing: { x: at.x, z: at.z, facing: Math.PI / 2 } };
   }
   if (id === 'forkyard') {
     return { place: FORKYARD_PLACE, landing: arrivalLanding(FORKYARD_ARRIVAL) };

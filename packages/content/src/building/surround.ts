@@ -77,6 +77,8 @@ export const INTERIOR_SETTINGS: Readonly<Record<string, InteriorSetting>> = {
    */
   'glasswharf-plaza': { storey: 0, landmark: 'market-hall', street: 'south' },
   forkyard: { storey: 2, landmark: 'market-hall', street: 'south' },
+  /* The mall draws its own world: the atrium, the roof and the street beyond its doors. */
+  galleria: { storey: 0, landmark: 'market-hall', street: 'south', ownGrounds: true },
   'keyturn-showroom': { storey: 0, landmark: 'market-hall', street: 'south' },
   'short-lease-showroom': { storey: 0, landmark: 'market-hall', street: 'south' },
   /*

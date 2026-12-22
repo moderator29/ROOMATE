@@ -26,6 +26,7 @@ import {
   AIRPORT,
   DEEP_END_OFFSET,
   DEEP_END_PLACE,
+  GALLERIA_PLACE,
   AIRPORT_CROWD,
   AT_WORK,
   MEND_ROUNDS,
@@ -187,6 +188,11 @@ import { StoryArc, storySteer, useStoryTravel } from '../story/cinema/index.ts';
 import { worldShotAsked } from '../film4/asked.ts';
 
 /* The Deep End's hall is fetched when somebody walks in, not on first load. */
+/* The mall behind the plaza's doors: its own chunk, fetched at the doors. */
+const GalleriaPlace = lazy(async () => ({
+  default: (await loadChunk(() => import('../world/mall/GalleriaPlace.tsx'))).GalleriaPlace,
+}));
+
 const DeepEndHall = lazy(async () => ({
   default: (await loadChunk(() => import('../world/nightlife/deepEnd/DeepEndHall.tsx')))
     .DeepEndHall,
@@ -278,6 +284,7 @@ export function FlatGame({
   const inOvernight = isOvernightPlace(place);
   const inAirport = place === AIRPORT;
   const inDeepEnd = place === DEEP_END_PLACE;
+  const inGalleria = place === GALLERIA_PLACE;
   /* Pitch film 2 directs the roommates itself: no player of our own in its shots (dev only). */
   const filmShot = useMemo(() => pitch2ShotAsked() ?? worldShotAsked(), []);
   /* On holiday: a boarded flight to the coast flies in the cabin, then lands him at Gull Point. */
@@ -785,7 +792,7 @@ export function FlatGame({
               extras={scenery}
               director={showcaseOn}
               {...(showcaseOn ? { hours: KITCHEN_3AM.hour, homeLight: DEAD_OF_NIGHT_HOME } : {})}
-              {...(inDeepEnd ? { outside: 'own' as const } : {})}
+              {...(inDeepEnd || inGalleria ? { outside: 'own' as const } : {})}
               {...(commerceLight === undefined ? {} : { hours: commerceLight })}
             >
               {filmShot === null && !showcaseOn ? (
@@ -888,6 +895,12 @@ export function FlatGame({
                       <group position={[DEEP_END_OFFSET.x, 0, DEEP_END_OFFSET.z]}>
                         <DeepEndHall open />
                       </group>
+                    </Suspense>
+                  ) : null}
+                  {inGalleria ? (
+                    /* The mall draws its own shell, shops, light and crowd, round its own middle. */
+                    <Suspense fallback={null}>
+                      <GalleriaPlace motion={motion} hour={sceneHour} />
                     </Suspense>
                   ) : null}
                   {inAirport ? (

@@ -46,6 +46,12 @@ import { MEND_DOOR_ID, THE_MEND } from '../city/hospital.js';
 import { RIVERSIDE_INTL } from '../flight/terminal.js';
 import { FORKYARD } from '../commerce/forkyard.js';
 import { GLASSWHARF_PLAZA } from '../commerce/glasswharf.js';
+import {
+  GALLERIA_DOOR_ID,
+  GALLERIA_INTERIOR,
+  GALLERIA_LIFT_ID,
+  GALLERIA_PLACE,
+} from '../mall/place.js';
 import { KEYTURN_SHOWROOM, SHORT_LEASE_SHOWROOM } from '../commerce/dealerships.js';
 import { NUMBER_14_FIFTH, NUMBER_14_GROUND, NUMBER_14_THIRD } from './number-14.js';
 import type { PortalDef } from './types.js';
@@ -96,6 +102,8 @@ export const INTERIORS: Readonly<Record<string, InteriorDef>> = {
   /* Glasswharf (Lane 11): the plaza, its food court and the motor row. */
   [GLASSWHARF]: GLASSWHARF_PLAZA,
   [FORKYARD_PLACE]: FORKYARD,
+  /* The mall behind the plaza's doors (lane `places`, 22 December). */
+  [GALLERIA_PLACE]: GALLERIA_INTERIOR,
   [KEYTURN_PLACE]: KEYTURN_SHOWROOM.interior,
   [SHORT_LEASE_SHOWROOM_PLACE]: SHORT_LEASE_SHOWROOM.interior,
   /* The showcase homes, Lane 26: `homes/places.ts`. */
@@ -441,11 +449,30 @@ export const PORTALS: readonly PortalDef[] = [
     seconds: PORTAL_TIMING.street,
   },
 
-  // ---- Glasswharf: the plaza's lift to the food court, and the escalator down ----
+  // ---- Glasswharf: the plaza's doors into the Galleria, its lifts up to the food court ----
   {
-    id: 'glasswharf-up',
+    id: 'glasswharf-in',
     from: GLASSWHARF,
     objectId: 'gw-doors',
+    kind: 'door',
+    to: GALLERIA_PLACE,
+    label: 'Into the Galleria',
+    note: 'Three floors of shops',
+    seconds: PORTAL_TIMING.door,
+  },
+  {
+    id: 'galleria-out',
+    from: GALLERIA_PLACE,
+    objectId: GALLERIA_DOOR_ID,
+    kind: 'door',
+    to: GLASSWHARF,
+    label: 'Out to the plaza',
+    seconds: PORTAL_TIMING.door,
+  },
+  {
+    id: 'galleria-up',
+    from: GALLERIA_PLACE,
+    objectId: GALLERIA_LIFT_ID,
     kind: 'lift',
     to: FORKYARD_PLACE,
     label: 'Up to Forkyard',
@@ -457,8 +484,8 @@ export const PORTALS: readonly PortalDef[] = [
     from: FORKYARD_PLACE,
     objectId: 'fy-escalator',
     kind: 'stair',
-    to: GLASSWHARF,
-    label: 'Down to the plaza',
+    to: GALLERIA_PLACE,
+    label: 'Down to the Galleria',
     note: 'Two floors down',
     seconds: flights(2),
   },

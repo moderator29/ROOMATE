@@ -193,4 +193,18 @@ export const PERF_SCENES: readonly PerfScene[] = [
     query: 'at=the-mend-bed',
     ci: false,
   },
+  {
+    id: 'galleria',
+    label: 'The Galleria, inside the doors',
+    kind: 'interior',
+    query: 'at=galleria',
+    ci: false,
+  },
+  {
+    id: 'galleria-atrium',
+    label: 'The Galleria, the atrium',
+    kind: 'interior',
+    query: 'at=galleria-atrium',
+    ci: false,
+  },
 ];

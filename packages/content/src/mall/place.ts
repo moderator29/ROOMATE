@@ -1,0 +1,221 @@
+/**
+ * The Galleria as a place a raccoon walks in: the ground floor's concourse.
+ *
+ * The building is drawn by the client's own mall (`world/mall/Mall.tsx`),
+ * not the interior kit, so this is the plan the feet and the camera read:
+ * the concourse between the two rows of shop fronts, from the entrance
+ * hall's doors to the supermarket's front, with everything that stands on
+ * it as a footprint. The plan's corner is the mall's (-40, -12); add
+ * `GALLERIA_OFFSET` to a mall coordinate to get a plan one.
+ *
+ * The shops themselves are behind their glass. Their doorways are where
+ * the shop sheets open; nobody walks through a fitted shop's shelves.
+ */
+
+import type { InteriorDef, InteriorObjectDef } from '../apartment/types.js';
+import { GALLERIA_PLACE } from '../city/places.js';
+import { ESCALATOR } from '../building/vertical.js';
+import {
+  ATRIUM_PLANTERS,
+  ENTRANCE_HALL,
+  ESCALATOR_RUN,
+  MALL_ESCALATORS,
+  MALL_LIFTS,
+  MALL_VOID,
+  SHOPFRONT_Z,
+} from './layout.js';
+import {
+  MALL_BENCHES,
+  MALL_COLUMN_XS,
+  MALL_INFO_DESK,
+  MALL_KIOSKS,
+  MALL_KIOSK_SIZE,
+} from './floor.js';
+import { MALL_LIFT } from './tuning.js';
+
+export { GALLERIA_PLACE };
+
+/** The supermarket's front: the concourse ends against it. */
+const EAST_FRONT_X = 30;
+
+/** Mall metres to plan metres. */
+export const GALLERIA_OFFSET = { x: -ENTRANCE_HALL.x0, z: SHOPFRONT_Z } as const;
+
+const PLAN_W = EAST_FRONT_X - ENTRANCE_HALL.x0;
+const PLAN_D = SHOPFRONT_Z * 2;
+const OX = GALLERIA_OFFSET.x;
+const OZ = GALLERIA_OFFSET.z;
+const ROOM = 'galleria-concourse';
+
+/** The glass doors to the plaza, in the west wall. */
+export const GALLERIA_DOOR_ID = 'galleria-door-plaza';
+/** The landing in front of the two glass lifts. */
+export const GALLERIA_LIFT_ID = 'galleria-lifts';
+
+/** Where a raccoon stands a pace inside the doors, in mall metres. */
+const DOOR_STAND_X = ENTRANCE_HALL.x0 + 2.4;
+
+function block(
+  id: string,
+  kind: InteriorObjectDef['kind'],
+  x0: number,
+  x1: number,
+  z0: number,
+  z1: number,
+  height: number,
+): InteriorObjectDef {
+  return {
+    id: `galleria-${id}`,
+    kind,
+    room: ROOM,
+    x: OX + (x0 + x1) / 2,
+    z: OZ + (z0 + z1) / 2,
+    width: x1 - x0,
+    depth: z1 - z0,
+    height,
+    rotation: 0,
+    solid: true,
+  };
+}
+
+const COLUMN = 0.4;
+const BENCH_DEPTH = 0.6;
+/** The ground floor's pair of escalators, side by side with their balustrades. */
+const GROUND_ESCALATORS = MALL_ESCALATORS.filter((e) => e.from === 'g');
+const ESCALATOR_HALF = ESCALATOR.overallWidth + 0.1;
+
+const lifts = MALL_LIFTS.map((lift) => lift.x);
+const LIFT_X = lifts[0] ?? 25;
+const LIFT_FACE = MALL_LIFTS[0]?.doorsFace ?? 1;
+
+export const GALLERIA_INTERIOR: InteriorDef = {
+  id: 'galleria',
+  name: 'The Galleria',
+  width: PLAN_W,
+  depth: PLAN_D,
+  cellSize: 0.25,
+  rooms: [
+    {
+      id: ROOM,
+      name: 'The concourse',
+      x: [0, PLAN_W],
+      z: [0, PLAN_D],
+      floor: 'tile',
+      warmth: 'warm',
+    },
+  ],
+  walls: [
+    { id: 'galleria-south', from: [0, 0], to: [PLAN_W, 0], kind: 'exterior', thickness: 0.3 },
+    {
+      id: 'galleria-north',
+      from: [0, PLAN_D],
+      to: [PLAN_W, PLAN_D],
+      kind: 'exterior',
+      thickness: 0.3,
+    },
+    {
+      id: 'galleria-east',
+      from: [PLAN_W, 0],
+      to: [PLAN_W, PLAN_D],
+      kind: 'exterior',
+      thickness: 0.3,
+    },
+    { id: 'galleria-west', from: [0, 0], to: [0, PLAN_D], kind: 'exterior', thickness: 0.3 },
+  ],
+  objects: [
+    ...ATRIUM_PLANTERS.map((p, index) =>
+      block(`planter-${String(index + 1)}`, 'planter-bed', p.x0, p.x1, p.z0, p.z1, 0.5),
+    ),
+    ...MALL_COLUMN_XS.flatMap((x) =>
+      [MALL_VOID.z0 - 1, MALL_VOID.z1 + 1].map((z, side) =>
+        block(
+          `column-${String(x)}-${side === 0 ? 's' : 'n'}`,
+          'terminal-column',
+          x - COLUMN,
+          x + COLUMN,
+          z - COLUMN,
+          z + COLUMN,
+          3.5,
+        ),
+      ),
+    ),
+    ...MALL_BENCHES.map((bench, index) =>
+      block(
+        `bench-${String(index + 1)}`,
+        'waiting-bench',
+        bench.x - bench.length / 2,
+        bench.x + bench.length / 2,
+        bench.z - BENCH_DEPTH / 2,
+        bench.z + BENCH_DEPTH / 2,
+        0.5,
+      ),
+    ),
+    ...MALL_KIOSKS.map((kiosk) =>
+      block(
+        kiosk.id,
+        'info-desk',
+        kiosk.x - MALL_KIOSK_SIZE.width / 2,
+        kiosk.x + MALL_KIOSK_SIZE.width / 2,
+        kiosk.z - MALL_KIOSK_SIZE.depth / 2,
+        kiosk.z + MALL_KIOSK_SIZE.depth / 2,
+        MALL_KIOSK_SIZE.counter,
+      ),
+    ),
+    block(
+      'info-desk',
+      'info-desk',
+      MALL_INFO_DESK.x - MALL_INFO_DESK.radius,
+      MALL_INFO_DESK.x + MALL_INFO_DESK.radius,
+      MALL_INFO_DESK.z - MALL_INFO_DESK.radius,
+      MALL_INFO_DESK.z + MALL_INFO_DESK.radius,
+      MALL_INFO_DESK.height,
+    ),
+    ...(GROUND_ESCALATORS[0] === undefined
+      ? []
+      : [
+          block(
+            'escalators',
+            'stair',
+            GROUND_ESCALATORS[0].x - 0.4,
+            GROUND_ESCALATORS[0].x + ESCALATOR_RUN + 0.4,
+            -ESCALATOR_HALF,
+            ESCALATOR_HALF,
+            2,
+          ),
+        ]),
+    /* The two glass shafts and the wall between them, with the landing to stand on. */
+    {
+      ...block(
+        'lift-shafts',
+        'glazing',
+        LIFT_X - MALL_LIFT.shaftDepth / 2,
+        LIFT_X + MALL_LIFT.shaftDepth / 2,
+        Math.min(...MALL_LIFTS.map((l) => l.z)) - MALL_LIFT.shaftWidth / 2,
+        Math.max(...MALL_LIFTS.map((l) => l.z)) + MALL_LIFT.shaftWidth / 2,
+        3.5,
+      ),
+      id: GALLERIA_LIFT_ID,
+      interactAt: {
+        x: OX + LIFT_X + LIFT_FACE * (MALL_LIFT.shaftDepth / 2 + 1.1),
+        z: OZ,
+        facing: LIFT_FACE === 1 ? 270 : 90,
+      },
+    },
+    /* The way out: the automatic doors onto the plaza. Not solid; the wall is the edge. */
+    {
+      id: GALLERIA_DOOR_ID,
+      kind: 'sliding-door',
+      room: ROOM,
+      x: 0.3,
+      z: OZ,
+      width: 0.3,
+      depth: 6,
+      height: 3,
+      rotation: 0,
+      solid: false,
+      interactAt: { x: OX + DOOR_STAND_X, z: OZ, facing: 270 },
+    },
+  ],
+  /* A pace inside the doors, looking down the atrium. */
+  spawnPoints: [{ x: OX + DOOR_STAND_X, z: OZ }],
+};

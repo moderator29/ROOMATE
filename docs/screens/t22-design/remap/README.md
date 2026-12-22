@@ -27,6 +27,18 @@ Cream and soft text rose or held on every surface (cream 14.1 to 18.4; soft text
 
 No state disappeared in the twelve: selected segments (Life, Settings), disabled keys (Work's "Start the shift"), progress bars, badges and the map's open and shut marks all still read. The loading and character creation screens are not pictured: both are being rebuilt on the kit in the main branch.
 
+## Second commit: the fixes asked for before the merge
+
+- **Home:** on a phone held upright the strapline under the wordmark is dropped from the card; the headline no longer runs under it.
+- **Slashed zeros:** the tabular and slashed-zero features are switched off at the root, so coins and clocks read as plain numbers on every screen that still asks for tabular figures.
+- **Width:** the newer face is set at 92% of its width for the older screens (it has a width axis), so words fit boxes drawn for the two faces it replaces. Segmented choices are set narrower still and sized by their own word.
+- **Sideways (844x390), ten screens shot** (`<screen>-after-844x390.jpg`, `sheet-after-844x390.jpg`) and what was cut is fixed: the Jar's four keys ("The Stash" ran into "The Trail") now stack in a narrow summary; the summary column is 44% wide rather than 36%; Life's "Both of them" and Settings' "Shoulder" fit; the flatmate card on Friends puts the face over the words instead of squeezing them to one word a line.
+- The upright stills were shot again after these changes (`<screen>-after-390x844.jpg`).
+
+## Daylight and ink, on purpose
+
+The map and the wardrobe stay light while the menus are ink. For the map that is intended: a map is somewhere the player stops to read and choose, which the surface rule in `docs/design/SYSTEM.md` puts on daylight. The wardrobe is light only because it already was; when it is rebuilt it stands on `RaccoonStage` and follows the same rule as character creation. The ink menus are the stopgap: each moves to daylight when it is rebuilt on the kit.
+
 ## Not checked
 
-Only 390x844 was shot. The HUD in play was not shot (it is session A's, and a 3D page): its plates read `--hud-*`, which follow the same ink values. Text that was sized to fit in the narrower older face may wrap elsewhere as it did on Home.
+390x844 and 844x390 were shot; tablet and desktop were not. The Den and the wardrobe were not shot sideways (each draws a 3D stage and the render queue was long). Still cut and not caused by this: Home's ten bottom tabs. The HUD in play was not shot (it is session A's, and a 3D page): its plates read `--hud-*`, which follow the same ink values. Text that was sized to fit in the narrower older face may wrap elsewhere as it did on Home.

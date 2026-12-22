@@ -1,5 +1,5 @@
 /**
- * See-through copies worn only while the picture is being drawn.
+ * Copies that can fade, worn only while the picture is being drawn.
  *
  * A late model fades in on copies of its materials. They used to be put on
  * its meshes for the length of the fade, and anything that copied what a mesh
@@ -19,7 +19,7 @@ export interface Swap {
   readonly opacity: readonly number[];
 }
 
-/** See-through copies of everything under `root`, worn by nothing yet. */
+/** Copies that can fade, of everything under `root`, worn by nothing yet. */
 export function seeThrough(root: Object3D): Swap[] {
   const swaps: Swap[] = [];
   root.traverse((object) => {
@@ -32,7 +32,12 @@ export function seeThrough(root: Object3D): Swap[] {
       /* three leaves these behind: without them he fades in with no face and somebody else's fur. */
       copy.onBeforeCompile = material.onBeforeCompile.bind(material);
       copy.customProgramCacheKey = material.customProgramCacheKey.bind(material);
-      copy.transparent = true;
+      /*
+       * A raccoon is two-sided, and blended he is drawn twice, the inside of
+       * his far side showing through the near one. Speckled he is drawn once
+       * and hides what is behind him. What was see-through already stays so.
+       */
+      if (!material.transparent) copy.alphaHash = true;
       copy.opacity = 0;
       return copy;
     });
@@ -45,6 +50,14 @@ export function seeThrough(root: Object3D): Swap[] {
 export function wear(swaps: readonly Swap[]): () => void {
   const worn = swaps.filter(({ mesh, original }) => mesh.material === original);
   for (const { mesh, original, clones } of worn) {
+    /* The bed cuts off what is under the duvet with a plane it puts on the original, whenever he lies down. */
+    const list = Array.isArray(original) ? original : [original];
+    clones.forEach((clone, i) => {
+      const from = list[i];
+      if (from === undefined) return;
+      clone.clippingPlanes = from.clippingPlanes;
+      clone.clipShadows = from.clipShadows;
+    });
     mesh.material = Array.isArray(original) ? [...clones] : (clones[0] ?? original);
   }
   return () => {

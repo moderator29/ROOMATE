@@ -157,9 +157,10 @@ export const ShownAtOnce = createContext(false);
  * clones, worn only inside the draw (`arriveSwap.ts`). A mesh whose material
  * was changed meanwhile keeps the new one.
  *
- * It stays hidden until its shaders are built and its textures are on the card. A see-through copy is a
- * different shader from the solid one, so an arrival used to stop two frames
- * dead: one as the fade began and one as it ended.
+ * It stays hidden until its shaders are built and its textures are on the
+ * card. A copy faded this way is a different shader from the solid one, so an
+ * arrival used to stop two frames dead: one as the fade began and one as it
+ * ended.
  */
 function ArriveFade({
   waited,

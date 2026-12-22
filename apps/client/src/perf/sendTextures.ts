@@ -9,7 +9,7 @@ import { type Material, type Mesh, type Object3D, Texture, type WebGLRenderer } 
 /** Milliseconds of one frame spent sending. */
 const BUDGET_MS = 10;
 
-/** Every texture worn under `root`, by its materials and their shaders. Hidden parts are left out. */
+/** Every texture the materials under `root` hold themselves: not one only their shader code knows. Hidden parts are left out. */
 export function texturesUnder(root: Object3D): Texture[] {
   const found = new Set<Texture>();
   const look = (object: Object3D): void => {

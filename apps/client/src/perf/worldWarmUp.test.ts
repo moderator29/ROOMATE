@@ -1,11 +1,12 @@
 import { createElement as h, lazy, Suspense, type ComponentType } from 'react';
 import { act, createRoot } from '@react-three/fiber';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import type { WebGLRenderer } from 'three';
+import { DefaultLoadingManager, Mesh, type WebGLRenderer } from 'three';
 import { GRAPHICS_TIERS } from '@roomate/content';
 import { PlaceComing } from './PlaceComing.tsx';
 import { WorldWarmUp } from './WorldWarmUp.tsx';
 import { useWorldLoad } from './worldLoad.ts';
+import { watchWait } from '../threshold/doorPhase.ts';
 
 /* What the device can carry is not the question here. */
 vi.mock('../render/graphicsTier.ts', () => ({
@@ -19,10 +20,14 @@ beforeEach(() => {
   vi.stubGlobal('cancelAnimationFrame', () => undefined);
   vi.stubGlobal('window', { setInterval, clearInterval });
 });
-afterEach(() => {
+afterEach(async () => {
+  await leave();
   vi.unstubAllGlobals();
   vi.useRealTimers();
 });
+
+/** Takes the canvas down: a place that never came must not count in the next test. */
+let leave = (): Promise<void> => Promise.resolve();
 
 /** A canvas with a place still being fetched, the warm-up watching it, and time to let pass. */
 async function arriving(): Promise<{
@@ -32,7 +37,20 @@ async function arriving(): Promise<{
 }> {
   let compiled = 0;
   const gl = {
-    render: () => undefined,
+    render: () => {
+      gl.info.render.frame += 1;
+    },
+    renderBufferDirect: () => undefined,
+    getContext: () => ({
+      fenceSync: () => ({}),
+      flush: () => undefined,
+      deleteSync: () => undefined,
+      getSyncParameter: () => 1,
+      clientWaitSync: () => 1,
+      SIGNALED: 1,
+      ALREADY_SIGNALED: 1,
+      CONDITION_SATISFIED: 1,
+    }),
     setPixelRatio: () => undefined,
     setSize: () => undefined,
     getRenderTarget: () => null,
@@ -42,7 +60,7 @@ async function arriving(): Promise<{
       return new Promise(() => undefined);
     },
     debug: {},
-    info: { programs: [] },
+    info: { programs: [], render: { frame: 0 } },
     shadowMap: {},
     xr: { addEventListener: () => undefined, removeEventListener: () => undefined },
   } as unknown as WebGLRenderer;
@@ -59,10 +77,16 @@ async function arriving(): Promise<{
     frameloop: 'never',
     size: { width: 390, height: 844, top: 0, left: 0 },
   });
+  leave = () =>
+    act(async () => {
+      root.unmount();
+      await Promise.resolve();
+    });
   let store: ReturnType<typeof root.render> | undefined;
   await act(async () => {
     store = root.render([
       h(WorldWarmUp, { key: 'warm' }),
+      h('primitive', { key: 'the player, who is always in', object: new Mesh() }),
       h(Suspense, { key: 'place', fallback: h(PlaceComing) }, h(Place)),
     ]);
     await Promise.resolve();
@@ -92,4 +116,39 @@ it('does not get a place ready before the place itself has come', async () => {
   await place.land();
   await place.wait(500);
   expect(place.compiled()).toBe(1);
+});
+
+it('never opens onto a place that does not come, and says it is stuck after 90 seconds', async () => {
+  const place = await arriving();
+  let said = '';
+  const stop = watchWait((phase) => {
+    said = phase;
+  });
+  await place.wait(89_000);
+  expect(useWorldLoad.getState().stage).toBe('files');
+  expect(said).toBe('slow');
+  await place.wait(2_000);
+  expect(said).toBe('stuck');
+  await place.wait(60_000);
+  expect(useWorldLoad.getState().stage).not.toBe('ready');
+  stop();
+}, 30_000);
+
+it('still gets ready a place that came after half a minute', async () => {
+  const place = await arriving();
+  await place.wait(30_000);
+  await place.land();
+  await place.wait(500);
+  expect(place.compiled()).toBe(1);
+}, 30_000);
+
+it('waits four seconds at most for a file that does not come, the people at the door among them', async () => {
+  const place = await arriving();
+  await place.land();
+  DefaultLoadingManager.itemStart('a late one');
+  await place.wait(3_800);
+  expect(place.compiled()).toBe(0);
+  await place.wait(400);
+  expect(place.compiled()).toBe(1);
+  DefaultLoadingManager.itemEnd('a late one');
 });

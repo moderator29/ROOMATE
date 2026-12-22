@@ -7,9 +7,10 @@
  * after another and every texture sent to the card, with the phone deaf to
  * the thumb throughout. Here the scene is not drawn at all until:
  *
- *  1. the place itself is mounted (`PlaceComing.tsx`), the player's model is in and the files the scene asked for have
- *     arrived (or the player has waited `STRAGGLERS_MS` for the rest, which
- *     then arrive as late models always have);
+ *  1. the place itself is mounted (`PlaceComing.tsx`), the player's model is
+ *     in and the files the scene asked for have arrived (or the player has
+ *     waited `STRAGGLERS_MS` for the rest, which then arrive as late models
+ *     always have);
  *  2. the shaders are built, side by side where the browser can
  *     (`KHR_parallel_shader_compile`), with the page still alive;
  *  3. the textures are on the card, a few milliseconds' worth a frame;
@@ -18,7 +19,8 @@
  *
  * Only then is the world `ready` (`worldLoad.ts`), and whatever covers it
  * may lift. `GIVE_UP_MS` ends the wait for stragglers: a scene that will not
- * settle is shown as it is. One with nothing in it is not shown at all.
+ * settle is shown as it is. One with nothing in it, or whose place has not
+ * come, is not shown at all.
  *
  * One per canvas, keyed by the place it draws, so walking from the flat to
  * the landing in the same canvas gets the same treatment.
@@ -160,6 +162,8 @@ export function WorldWarmUp(): null {
     () => {
       const now = performance.now();
       if (step.current === 'done') return;
+      /* Giving up is for stragglers. Without the place there is nothing to show: its door stays shut. */
+      if (placeOnItsWay()) startedAt.current = now;
       /* Drawing is the last of it, and has to be done whatever happens. */
       const drawing = step.current === 'first use' || step.current === 'frames';
       if (now - startedAt.current > GIVE_UP_MS && !drawing) step.current = 'first use';
@@ -254,7 +258,7 @@ export function WorldWarmUp(): null {
   }
 
   function countFrame(): void {
-    if (held) return;
+    if (held || placeOnItsWay()) return;
     if (drawnAtRelease.current < 0) drawnAtRelease.current = gl.info.render.frame;
     /* Frames of nothing are not a place: a scene that never filled stays behind its door. */
     if (gl.info.render.frame - drawnAtRelease.current >= FRAMES_FIRST && hasSomething(scene))

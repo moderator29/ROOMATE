@@ -37,3 +37,10 @@ html[data-stick='right'] .net-actions {
 .net-action--primary {
   font-size: 16px;
 }
+
+/* Held upright the row of keys takes the whole foot of the screen: the stick stands over it. */
+@media (orientation: portrait) {
+  .net-game [data-testid='joystick'] {
+    bottom: 76px;
+  }
+}

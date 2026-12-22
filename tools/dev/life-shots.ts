@@ -1,25 +1,25 @@
 /**
  * Photographs the living street, as a player standing on it sees it:
  *
- *   tsx tools/dev/life-shots.ts <port> <outDir> <name> <query> [WxH] [stills] [everyMs] [keys]
+ *   tsx tools/dev/life-shots.ts <port> <outDir> <name> <query> [WxH] [stills] [everyMs]
  *
  * Opens the game on play with a saved profile, waits for the street's own
  * full models to be drawn (never for a number of seconds), then takes
- * `stills` frames `everyMs` apart. `keys` is held down between the first and
- * the last still (`w`, `a+w`), so a reaction to the player walking up can be
- * seen in order. `LIFE_SWIPES` is a list of drags across the picture, one
- * before each still (`120:0,0:0`), to look round as a player does. Prints the frame's cost and who was near for each still.
+ * `stills` frames `everyMs` apart. Before each still the player may look round
+ * and walk, as a player does: `LIFE_SWIPES` is a list of drags (`120:0,0:0`) and
+ * `LIFE_WALKS` a list of milliseconds and keys (`,1300:w,,900:a+w`).
+ * Prints the cost and who was near for each still.
  */
 
 import { existsSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium } from '@playwright/test';
 
-const [port, outDir, name, query, size = '390x844', count = '1', every = '1500', keys = ''] =
+const [port, outDir, name, query, size = '390x844', count = '1', every = '1500'] =
   process.argv.slice(2);
 if (port === undefined || outDir === undefined || name === undefined || query === undefined) {
   console.error(
-    'Usage: tsx tools/dev/life-shots.ts <port> <outDir> <name> <query> [WxH] [stills] [everyMs] [keys]',
+    'Usage: tsx tools/dev/life-shots.ts <port> <outDir> <name> <query> [WxH] [stills] [everyMs]',
   );
   process.exit(1);
 }
@@ -82,11 +82,11 @@ try {
         : 0;
   }
   console.log('ready after', Math.round((Date.now() - from) / 1000), 's, steady', steady);
-  const held = keys === '' ? [] : keys.split('+');
   const stills = Number(count);
   const swipes = (process.env['LIFE_SWIPES'] ?? '')
     .split(',')
     .map((one) => one.split(':').map(Number) as [number, number]);
+  const walks = (process.env['LIFE_WALKS'] ?? '').split(',');
   for (let i = 0; i < stills; i += 1) {
     const [dx = 0, dy = 0] = swipes[i] ?? [];
     if (dx !== 0 || dy !== 0) {
@@ -101,15 +101,13 @@ try {
       await page.mouse.up();
       await page.waitForTimeout(Number(every));
     }
-    if (i === 1) {
-      /* Having looked round: walk this long, then stand and be looked at. */
-      const walkMs = Number(process.env['LIFE_WALK_MS'] ?? 0);
-      if (walkMs > 0) {
-        for (const key of held) await page.keyboard.down(key);
-        await page.waitForTimeout(walkMs);
-        for (const key of held) await page.keyboard.up(key);
-        held.length = 0;
-      }
+    /* Then walk, and stand to be looked at. One page load holds every still of a turn. */
+    const [walkMs = 0, way = ''] = (walks[i] ?? '').split(':');
+    if (Number(walkMs) > 0) {
+      const press = way.split('+');
+      for (const key of press) await page.keyboard.down(key);
+      await page.waitForTimeout(Number(walkMs));
+      for (const key of press) await page.keyboard.up(key);
     }
     const path = join(outDir, stills === 1 ? `${name}.jpg` : `${name}-${String(i + 1)}.jpg`);
     await page.screenshot({ path, type: 'jpeg', quality: 88 });
@@ -127,8 +125,6 @@ try {
       .map((key) => `${key}=${JSON.stringify(now[key])}`)
       .join(' ');
     console.log('saved', path, say);
-    if (i === 0) for (const key of held) await page.keyboard.down(key);
-    if (i === stills - 2) for (const key of held) await page.keyboard.up(key);
     if (i < stills - 1) await page.waitForTimeout(Number(every));
   }
   for (const error of errors) console.log('console:', error);

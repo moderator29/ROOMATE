@@ -64,6 +64,8 @@ citizens walk through a resident's corner and do not stand about in it.
 
 ## Honest state
 
+- The aimed arms are measured on all fourteen models in node and not yet seen in the game: the stills
+  in `docs/screens/t23-life/` were taken before them.
 - Stills only: no recording of the motion, and nothing run on a phone.
 - The saved memory is per device. Another player sees the same residents, but not your reactions.
 - A citizen standing where a resident is due goes inside at once, without walking there.

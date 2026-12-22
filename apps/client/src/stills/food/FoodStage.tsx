@@ -1,15 +1,19 @@
-/** Stands the pilot's foods on the studio floor or between a raccoon's paws. */
+/** Stands the shop's foods on the studio floor or between a raccoon's paws. */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { Box3, type Group, Mesh, type Object3D, Vector3 } from 'three';
-import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
-import { type FoodId, kitFood } from './kit.ts';
-import { MADE } from './made.ts';
+import { Box3, Group, Matrix4, Mesh, type Object3D, Vector3 } from 'three';
+import { FOOD_PROPS } from '@roomate/content';
+import { type FoodKind, foodParts } from '../../scene/props/food/index.ts';
+import { paintedMaterialFor } from '../../scene/props/materials.ts';
+import { paintParts, placeParts } from '../../scene/props/shapes.tsx';
+import { bowl } from './bowl.ts';
 
 export interface StillFood {
-  readonly id: FoodId;
-  readonly route: 'made' | 'kit';
+  /** A key of `FOOD_PROPS`, or the website's own cereal `bowl`. */
+  readonly id: string;
+  /** The version for hands across the room. */
+  readonly far?: boolean;
   readonly x?: number;
   readonly y?: number;
   readonly z?: number;
@@ -21,8 +25,8 @@ export interface StillFood {
 
 declare global {
   interface Window {
-    /** Weighs every food standing: its triangles, and itself as a file. */
-    roomateFood?: () => Promise<{ name: string; triangles: number; size: number[]; glb: string }[]>;
+    /** Every food standing: its triangles, its size, and what it took to build. */
+    roomateFood?: () => { name: string; triangles: number; size: number[]; ms: number }[];
   }
 }
 
@@ -47,27 +51,39 @@ function bone(root: Object3D, name: string): Object3D | null {
   return found;
 }
 
+/** Drawn exactly as the game draws a prop: painted, merged, one mesh a surface. */
+function stand(id: string, far: boolean): Group {
+  const known = FOOD_PROPS[id];
+  if (known === undefined) return bowl();
+  const began = performance.now();
+  const parts = foodParts(known.kind as FoodKind, known.height, !far);
+  const group = new Group();
+  for (const mesh of paintParts(placeParts(parts, new Matrix4()))) {
+    group.add(new Mesh(mesh.geometry, paintedMaterialFor(mesh.surface, mesh.opacity)));
+  }
+  group.userData['ms'] = performance.now() - began;
+  return group;
+}
+
 function Food({ food }: { readonly food: StillFood }): React.JSX.Element | null {
   const scene = useThree((state) => state.scene);
   const [shape, setShape] = useState<Group | null>(null);
   const spot = useRef<Group>(null);
-  const { id, route, held } = food;
+  const { id, held, far = false } = food;
   useEffect(() => {
     let wanted = true;
-    void document.fonts
-      .load('800 40px "Mona Sans"')
-      .then(() => (route === 'made' ? MADE[id]() : kitFood(id)))
-      .then((made) => {
-        made.traverse((node) => {
-          node.castShadow = true;
-          node.receiveShadow = true;
-        });
-        if (wanted) setShape(made);
+    void document.fonts.load('800 40px "Mona Sans"').then(() => {
+      const made = stand(id, far);
+      made.traverse((node) => {
+        node.castShadow = true;
+        node.receiveShadow = true;
       });
+      if (wanted) setShape(made);
+    });
     return () => {
       wanted = false;
     };
-  }, [id, route]);
+  }, [id, far]);
   const [palm, along] = useMemo(() => [new Vector3(), new Vector3()], []);
   useFrame(() => {
     if (held === undefined || spot.current === null) return;
@@ -93,7 +109,7 @@ function Food({ food }: { readonly food: StillFood }): React.JSX.Element | null 
   return (
     <group
       ref={spot}
-      name={`food-${route}-${id}`}
+      name={`food-${id}${far ? '-far' : ''}`}
       position={[food.x ?? 0, food.y ?? 0, food.z ?? 0]}
       rotation-y={((food.turn ?? 0) * Math.PI) / 180}
       scale={food.size ?? 1}
@@ -107,18 +123,12 @@ export function FoodStage({ foods }: { readonly foods: readonly StillFood[] }): 
   const root = useRef<Group>(null);
   useEffect(() => {
     window.roomateFood = () =>
-      Promise.all(
-        (root.current?.children ?? []).map(async (child) => {
-          const file = (await new GLTFExporter().parseAsync(child, {
-            binary: true,
-            maxTextureSize: 1024,
-          })) as ArrayBuffer;
-          let text = '';
-          for (const byte of new Uint8Array(file)) text += String.fromCharCode(byte);
-          const size = new Box3().setFromObject(child).getSize(new Vector3()).toArray();
-          return { name: child.name, triangles: trianglesOf(child), size, glb: btoa(text) };
-        }),
-      );
+      (root.current?.children ?? []).map((child) => ({
+        name: child.name,
+        triangles: trianglesOf(child),
+        size: new Box3().setFromObject(child).getSize(new Vector3()).toArray(),
+        ms: Number(child.children[0]?.userData['ms'] ?? 0),
+      }));
     return () => {
       delete window.roomateFood;
     };
@@ -126,7 +136,7 @@ export function FoodStage({ foods }: { readonly foods: readonly StillFood[] }): 
   return (
     <group ref={root}>
       {foods.map((food, i) => (
-        <Food key={`${food.route}-${food.id}-${String(i)}`} food={food} />
+        <Food key={`${food.id}-${String(i)}`} food={food} />
       ))}
     </group>
   );

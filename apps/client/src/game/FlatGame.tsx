@@ -76,6 +76,7 @@ import { Roommates } from '../scene/Roommates.tsx';
 import { FlatCat } from '../scene/pets/FlatCat.tsx';
 import { DressLate } from '../perf/arriveLate.ts';
 import { usePlayerIn } from '../perf/playerFirst.ts';
+import { PlaceComing } from '../perf/PlaceComing.tsx';
 import { WorldWarmUp } from '../perf/WorldWarmUp.tsx';
 import { loadChunk } from '../platform/loadChunk.ts';
 import { Kitchen3amStage } from '../comedy/showcase/Kitchen3amStage.tsx';
@@ -884,7 +885,7 @@ export function FlatGame({
               ) : inOvernight ? (
                 <>
                   {/* The Overnight's staff and the guests the hour puts there. */}
-                  <Suspense fallback={null}>
+                  <Suspense fallback={<PlaceComing />}>
                     <OvernightPeople place={place} />
                     <OvernightPlanting place={place} />
                   </Suspense>
@@ -893,20 +894,20 @@ export function FlatGame({
               ) : (
                 <>
                   {commerceLight === undefined ? null : (
-                    <Suspense fallback={null}>
+                    <Suspense fallback={<PlaceComing />}>
                       <CommercePlace place={place} hour={commerceLight} />
                     </Suspense>
                   )}
                   {inDeepEnd ? (
                     /* The club draws its own hall, light and crowd, centred on its plan. */
-                    <Suspense fallback={null}>
+                    <Suspense fallback={<PlaceComing />}>
                       <group position={[DEEP_END_OFFSET.x, 0, DEEP_END_OFFSET.z]}>
                         <DeepEndHall open />
                       </group>
                     </Suspense>
                   ) : null}
                   {inAirport ? (
-                    <Suspense fallback={null}>
+                    <Suspense fallback={<PlaceComing />}>
                       <PlacePeople crowd={AIRPORT_CROWD} />
                       <KerbTravellers />
                       <FlightBoards minute={airportMinute} />

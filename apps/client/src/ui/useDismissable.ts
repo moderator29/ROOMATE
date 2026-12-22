@@ -62,7 +62,8 @@ export function useDismissable(
     return () => {
       release();
       window.removeEventListener('keydown', onKey);
-      if (opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true });
+      if (opener instanceof HTMLElement && opener.isConnected)
+        opener.focus({ preventScroll: true });
     };
   }, [open, onClose]);
 

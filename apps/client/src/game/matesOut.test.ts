@@ -45,7 +45,7 @@ function live(player: CharacterId, from: SimClock, minutes: number) {
   let clock = from;
   let household = createHousehold();
   const seen: { minute: number; who: string; is: string }[] = [];
-  let held: string | null = null;
+  const held = new Map<string, string>();
   let inside = new Set(cast.map(({ id }) => id));
   for (let k = 0; k < minutes / STEP; k += 1) {
     const previousClock = clock;
@@ -69,7 +69,10 @@ function live(player: CharacterId, from: SimClock, minutes: number) {
     for (const { who, text } of step.said) seen.push({ minute, who, is: text });
     for (const id of inside) if (!now.has(id)) seen.push({ minute, who: id, is: 'gone' });
     for (const id of now) if (!inside.has(id)) seen.push({ minute, who: id, is: 'back' });
-    for (const id of now) held ??= mates.carrying(id, clock);
+    for (const id of now) {
+      const item = mates.carrying(id, clock);
+      if (item !== null) held.set(id, item);
+    }
     inside = now;
     expect(now.size + mates.count()).toBe(cast.length);
   }
@@ -106,7 +109,7 @@ describe('a flatmate goes out and comes home', () => {
     const at = (is: string) => his.find((one) => one.is === is)?.minute ?? 0;
     expect(Math.abs(at('gone') - (milk.leaves % 1440))).toBeLessThan(15);
     expect(at('back')).toBe(Math.round(milk.home % 1440));
-    expect(held).toBe('fresh-milk');
+    expect(held.get('billpayer')).toBe('fresh-milk');
   });
 
   it('is simply not there when the flat is opened while he is out', () => {

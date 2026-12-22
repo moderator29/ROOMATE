@@ -168,6 +168,7 @@ function placed(day: number, wish: Wish, world: OutingWorld): Outing | null {
 
 /** Everybody's outings on a day, in the order they leave. No two of them meet. */
 export function outingsOn(day: number, world: OutingWorld): readonly Outing[] {
+  if (day < OUTINGS.from) return [];
   const weekday = weekdayOf(day) as Weekday;
   const errands =
     weekday === OUTINGS.allIn ? [] : (writtenOn(weekday, world.cast) ?? drawnOn(day, world));

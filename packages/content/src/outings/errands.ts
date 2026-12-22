@@ -176,7 +176,7 @@ export const ERRANDS: readonly ErrandDef[] = [
     who: 'freeloader',
     place: SOCIAL_VENUE,
     stay: 45,
-    anyDay: { from: 21, to: 22 },
+    anyDay: null,
     brings: 'hat',
     lines: {
       out: 'One drink. I have never had two. Ask anybody.',
@@ -268,6 +268,8 @@ export const OUTINGS = {
   showsIt: 25,
   /** Drawn days: the fewest and the most errands wished for. Not all of them fit. */
   drawn: { least: 2, most: 4 },
+  /** The first day anybody goes out: on moving day they are all there to say hello to. */
+  from: 2,
   /** Nobody goes anywhere on this weekday. All in is the joke. Sunday is 6. */
   allIn: 6 as Weekday,
   /** Every day, everybody who lives there is home for these hours. */

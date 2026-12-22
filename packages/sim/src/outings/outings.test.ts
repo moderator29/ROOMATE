@@ -121,16 +121,19 @@ describe('the flatmates’ week', () => {
             expect(outing.leaves).toBeGreaterThanOrEqual(last + OUTINGS.between);
             expect(outing.leaves).toBeLessThan(outing.arrives);
             expect(outing.departs).toBeLessThan(outing.home);
+            const supper = (day - 1) * 1440 + 19 * 60 + 40;
+            expect(outing.home <= supper || outing.leaves >= supper + 40).toBe(true);
             last = outing.home;
           }
-          const from = (day - 1) * 1440 + 19 * 60 + 40;
-          for (let minute = from; minute < from + 40; minute += 1)
-            for (const who of cast) expect(mateWhereabouts(who, minute, world).at).toBe('home');
+          for (const minute of [19 * 60 + 40, 20 * 60, 20 * 60 + 19])
+            for (const who of cast)
+              expect(mateWhereabouts(who, (day - 1) * 1440 + minute, world).at).toBe('home');
         }
       }
   });
 
-  it('goes nowhere on a Sunday, and not the same way every week', () => {
+  it('goes nowhere on moving day or a Sunday, and not the same way every week', () => {
+    expect(said(1, ALL)).toEqual([]);
     expect(said(SUNDAY, ALL)).toEqual([]);
     const weeks = new Set([4, 11, 18, 25, 32].map((day) => said(day, ALL).join()));
     expect(weeks.size).toBeGreaterThan(3);

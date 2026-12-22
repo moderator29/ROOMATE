@@ -44,6 +44,8 @@ export interface PlaceState {
    */
   readonly arrivals: number;
   readonly crossing: Crossing | null;
+  /** Put down somewhere new without a door (a cab, a bus), and it is not ready to be seen yet. */
+  readonly placing: boolean;
   /** The line a shut door answers with, until it is dismissed. */
   readonly refused: { readonly id: number; readonly line: string } | null;
   readonly take: (portal: PortalDef, now: number, landing?: Landing) => void;
@@ -89,6 +91,7 @@ export const usePlace = create<PlaceState>((set, get) => ({
   landing: OPENED?.landing ?? START,
   arrivals: 0,
   crossing: null,
+  placing: false,
   refused: null,
 
   take: (portal, now, landing) => {
@@ -116,7 +119,7 @@ export const usePlace = create<PlaceState>((set, get) => ({
   },
 
   settle: () => {
-    set({ crossing: null });
+    set({ crossing: null, placing: false });
   },
 
   refuse: (line) => {
@@ -128,7 +131,9 @@ export const usePlace = create<PlaceState>((set, get) => ({
   },
 
   placeAt: (place, landing) => {
-    set({ place, landing, arrivals: get().arrivals + 1, crossing: null, refused: null });
+    const placing = place !== get().place;
+    if (placing) beginWorld('code');
+    set({ place, landing, arrivals: get().arrivals + 1, crossing: null, placing, refused: null });
   },
 }));
 

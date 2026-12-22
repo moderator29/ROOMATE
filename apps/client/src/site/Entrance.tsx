@@ -26,7 +26,7 @@ export function Entrance(): React.JSX.Element {
   if (surface.kind === 'game') {
     return (
       /* The same night and crown the curtain closed on, so a slow line shows it, not a blank. */
-      <ErrorBoundary fallback={<SiteFailure />}>
+      <ErrorBoundary fallback={(error) => <SiteFailure error={error} />}>
         <Suspense fallback={<Curtain held label={SITE_TEXT.entering} />}>
           <Game />
         </Suspense>

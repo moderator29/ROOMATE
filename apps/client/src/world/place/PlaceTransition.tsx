@@ -8,6 +8,8 @@
  * longest of all — or until the place is really ready to be drawn
  * (`perf/WorldWarmUp.tsx`), whichever is later, and then gets out of the way.
  * It used to lift on the clock alone, onto a world still building itself.
+ * Somebody put down by a cab or a bus took no door, and gets the same panel
+ * for as long as the place needs and no longer.
  *
  * Nothing here says "loading". A door shows a wipe and no words at all; a
  * stair and a lift say where they are taking you, and the lift says which
@@ -32,6 +34,7 @@ const MAX_WAIT_MS = 25_000;
 
 export function PlaceTransition(): React.JSX.Element | null {
   const crossing = usePlace((s) => s.crossing);
+  const placing = usePlace((s) => s.placing);
   const settle = usePlace((s) => s.settle);
 
   const ready = useWorldLoad((s) => s.stage === 'ready');
@@ -43,7 +46,16 @@ export function PlaceTransition(): React.JSX.Element | null {
   useEffect(() => {
     setWalked(false);
     setWaitedOut(false);
-    if (crossing === null) return;
+    if (crossing === null && !placing) return;
+    const enough = window.setTimeout(() => {
+      setWaitedOut(true);
+    }, MAX_WAIT_MS);
+    if (crossing === null) {
+      setWalked(true);
+      return () => {
+        window.clearTimeout(enough);
+      };
+    }
     // The world's own sounds for the crossing: a door, the stairs, the lift.
     playCrossing(crossing.portalId, crossing.kind, crossing.seconds + FADE_MS / 1000);
     const walk = window.setTimeout(
@@ -52,16 +64,13 @@ export function PlaceTransition(): React.JSX.Element | null {
       },
       crossing.seconds * 1000 + FADE_MS,
     );
-    const enough = window.setTimeout(() => {
-      setWaitedOut(true);
-    }, MAX_WAIT_MS);
     return () => {
       window.clearTimeout(walk);
       window.clearTimeout(enough);
     };
-  }, [crossing]);
+  }, [crossing, placing]);
 
-  const leaving = crossing !== null && walked && (ready || waitedOut);
+  const leaving = (crossing !== null || placing) && walked && (ready || waitedOut);
   useEffect(() => {
     if (!leaving) return;
     const timer = window.setTimeout(settle, FADE_MS);
@@ -70,25 +79,25 @@ export function PlaceTransition(): React.JSX.Element | null {
     };
   }, [leaving, settle]);
 
-  if (crossing === null) return null;
+  if (crossing === null && !placing) return null;
 
   /* A quick door says nothing, until the wait is no longer quick. */
-  const words = crossing.seconds >= WORDS_ABOVE_SECONDS || (walked && !ready);
-  const down = (crossing.note ?? '').toLowerCase().includes('down');
+  const words = (crossing?.seconds ?? 0) >= WORDS_ABOVE_SECONDS || (walked && !ready);
+  const down = (crossing?.note ?? '').toLowerCase().includes('down');
 
   return (
     <div
       className={styles.scrim}
       data-leaving={leaving ? 'true' : undefined}
       data-testid="place-transition"
-      data-portal={crossing.portalId}
+      data-portal={crossing?.portalId}
       role="status"
       aria-live="polite"
     >
       {words ? (
         <div className={styles.card}>
-          <span className={styles.where}>{crossing.toName}</span>
-          {crossing.note === null ? null : crossing.kind === 'lift' ? (
+          {crossing === null ? null : <span className={styles.where}>{crossing.toName}</span>}
+          {crossing === null || crossing.note === null ? null : crossing.kind === 'lift' ? (
             <span className={styles.plate}>
               <span className={styles.arrow}>
                 {down ? (

@@ -34,7 +34,7 @@ export function SceneLoading({ measured = false, onReload }: SceneLoadingProps):
   const slow = onReload !== undefined;
   return (
     <div
-      className={styles.loading}
+      className={cx(styles.loading, !measured && styles.appearing)}
       data-testid="scene-loading"
       role="status"
       aria-label={t('boot.label.assets')}

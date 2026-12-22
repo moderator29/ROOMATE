@@ -15,6 +15,10 @@
     ),
     var(--c-identity-night-deep);
   color: var(--c-cream-soft);
+}
+
+/* The measured card takes over from this same card, already up: fading in again would dim it. */
+.appearing {
   animation: fade var(--motion-enter) var(--ease-enter);
 }
 

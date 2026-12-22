@@ -7,12 +7,18 @@
  * Holders keep their slot out to the release distance so nobody flickers on
  * the edge, but a holder gives way to somebody a clear margin closer, so a
  * crowded frame never draws the person nearest the lens as the far copy.
+ * Too close for a far copy at all (`farCopy.ts`), he takes one from anybody
+ * further off who can still be drawn without it.
  */
 
 export interface NearBands {
   readonly radius: number;
   readonly release: number;
   readonly swapMargin: number;
+  /** Inside this, somebody without a full model cannot be drawn at all... */
+  readonly close: number;
+  /** ...so the lead he needs over another as close is this, and over anybody further, nothing. */
+  readonly closeMargin: number;
 }
 
 export interface Seen {
@@ -54,7 +60,9 @@ export function chooseNear(
         worst = i;
       }
     });
-    if (worst < 0 || entry.d + bands.swapMargin >= worstD) break;
+    const margin =
+      entry.d >= bands.close ? bands.swapMargin : worstD >= bands.close ? 0 : bands.closeMargin;
+    if (worst < 0 || entry.d + margin >= worstD) break;
     holders[worst] = entry.id;
   }
   return holders;

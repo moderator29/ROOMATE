@@ -9,7 +9,7 @@ import { footwayHeight, roadGround } from '@roomate/world';
 import { MARKET_ROW_LAYOUT } from '../marketRowLayout.ts';
 import { drawnTop } from './drawnGround.testkit.ts';
 import { districtRoadNetwork } from './districtNetwork.ts';
-import { kerbHeightAt, layoutRoads, type KerbRun, type RoadLayout } from './layout.ts';
+import { kerbHeightAt, layoutRoads, type RoadLayout } from './layout.ts';
 
 /**
  * Tower Quay's roads, as its lane has drawn them (`TOWER_QUAY_ROADS`): two
@@ -62,17 +62,6 @@ const ofClass = (classId: RoadClassId): RoadNetwork => ({
   ],
 });
 
-/**
- * The one place the kit and the height differ, up to 9 cm for the 0.9 m before
- * a drop: on the way down to a crossing the kit leaves the grass standing level
- * beside the falling kerb, and on the way up it paves it. The height treats the
- * two sides alike, as a path.
- */
-function onGrassRamp(run: KerbRun, s: number, back: number): boolean {
-  if (run.verge <= 0 || back <= KERB.width || back >= KERB.width + run.verge) return false;
-  return run.drops.some((d) => s >= d.from - KERB.dropRamp && s <= d.from + 1e-6);
-}
-
 /** Points along every kerb: on the road, on the stone, across the footway. */
 function* places(layout: RoadLayout): Generator<readonly [number, number, string]> {
   for (const run of layout.kerbs) {
@@ -94,9 +83,7 @@ function* places(layout: RoadLayout): Generator<readonly [number, number, string
       const steps = Math.max(1, Math.round(long / 0.7));
       for (let i = 0; i < steps; i += 1) {
         const t = (i + 0.5) / steps;
-        const s = (run.s[k - 1] ?? 0) + long * t;
         for (const back of [-1.5, -0.5, 0.15, 0.6, deep * 0.35, deep * 0.6, deep - 0.25]) {
-          if (onGrassRamp(run, s, back)) continue;
           const x = a.x + (b.x - a.x) * t + nx * back;
           const z = a.z + (b.z - a.z) * t + nz * back;
           yield [x, z, `${run.id} at ${back.toFixed(2)} behind`];

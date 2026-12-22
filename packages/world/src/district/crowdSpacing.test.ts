@@ -114,6 +114,26 @@ function measure(
 }
 
 /**
+ * What a piece of work costs this thread's processor, in milliseconds.
+ *
+ * Not the clock on the wall: three times a busy machine kept this thread
+ * waiting for a core and the crowd was blamed for it. And this thread alone,
+ * not `process.cpuUsage`, which adds in whatever else the process is doing
+ * (the compiler, the collector, another test file in a pool of threads).
+ */
+function costed<T>(work: () => T): { readonly made: T; readonly cpuMs: number } {
+  const before = process.threadCpuUsage();
+  const made = work();
+  const spent = process.threadCpuUsage(before);
+  return { made, cpuMs: (spent.user + spent.system) / 1000 };
+}
+
+/** The most the middle tick may cost the processor, in milliseconds. */
+const TICK_CEILING_MS = 12;
+/** How many times over the slowed crowd does its tick. */
+const SLOWED = 40;
+
+/**
  * The middle tick, not the mean: under a loaded four-core machine (the full
  * suite, a film render beside it) a handful of ticks land on a busy core and
  * stretch to tens of milliseconds, which moved the mean past the ceiling
@@ -138,11 +158,10 @@ function runAt(hour: number): Measure {
   for (let tick = 0; tick < TICKS; tick += 1) {
     const previousClock = clock;
     clock = tickClock(clock, DT);
-    // eslint-disable-next-line no-restricted-globals -- a cost test measures wall time; the sim under test never reads it
-    const began = performance.now();
-    const stepped = stepCrowd(state, { clock, previousClock, viewer: VIEWER, dtSeconds: DT });
-    // eslint-disable-next-line no-restricted-globals -- as above
-    ticks.push(performance.now() - began);
+    const input = { clock, previousClock, viewer: VIEWER, dtSeconds: DT };
+    const now = state;
+    const { made: stepped, cpuMs } = costed(() => stepCrowd(now, input));
+    ticks.push(cpuMs);
     state = stepped.state;
     if (tick % SAMPLE_EVERY !== SAMPLE_EVERY - 1) continue;
     const m = measure(stepped.snapshot);
@@ -232,6 +251,27 @@ describe('Market Row, at the hours it is busiest', () => {
    * spikes do not fail a sim that is as fast as it was.
    */
   it('steps the whole district in a few milliseconds a tick', () => {
-    for (const hour of HOURS) expect(RUNS.get(hour)?.msPerTick).toBeLessThan(12);
+    for (const hour of HOURS) expect(RUNS.get(hour)?.msPerTick).toBeLessThan(TICK_CEILING_MS);
+  });
+
+  it('charges a tick for work and not for waiting its turn', () => {
+    const waited = costed(() =>
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, TICK_CEILING_MS * 3),
+    );
+    expect(waited.cpuMs).toBeLessThan(TICK_CEILING_MS / 2);
+
+    /* The same tick done over and over is a crowd that many times slower, and goes over. */
+    const clock = createClock(3, 13);
+    const crowd = createCrowd(MARKET_ROW.seed, ground, clock);
+    const input = {
+      clock: tickClock(clock, DT),
+      previousClock: clock,
+      viewer: VIEWER,
+      dtSeconds: DT,
+    };
+    const slowed = costed(() => {
+      for (let again = 0; again < SLOWED; again += 1) stepCrowd(crowd, input);
+    });
+    expect(slowed.cpuMs).toBeGreaterThan(TICK_CEILING_MS);
   });
 });

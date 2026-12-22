@@ -166,6 +166,10 @@ Built: with `params.venueId`, the server looks the venue up in content (`venueBy
 
 **A prize** is `played:<days>`, a once-key of the purse, for ever, under `PURSE_SERVER_COINS`. Rows in the old `streak_milestones` mean the old wallet was paid, and what they mean here waits for an answer on whether any exist.
 
+**One balance on screen.** Every component reads `useBalance()`: the server's figure where a server keeps the purse, this device's where none does. It is brought by the first screen that asks, by every wage and purchase, and by the room's `purse` message; before the first answer it is what the server said last time. `tools/guards/oneBalance.test.ts` fails on a screen that reads the device's figure.
+
+**A day on the Roster** teaches as often as it pays: once in a day of the purse (`WORK.rosterDaysPerDay`).
+
 Keys made from a day's number, and what keeps each apart:
 
 | Key                                                                                            | Whose day                              | After starting over                                                                           |

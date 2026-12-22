@@ -180,11 +180,6 @@ export async function askWorkLeft(): Promise<PaidWorkLeft> {
   return sent.body.settles ? sent.body : 'device';
 }
 
-/** The balance as the server has it, for a screen that is opening. Each wage brings it again by itself. */
-export function askBalance(): void {
-  if (playsOnServer()) void purseLink().purse.refresh();
-}
-
 /** What is known before anybody has been asked: a build with no server purse never needs to. */
 export function workLeftUnasked(): PaidWorkLeft {
   return playsOnServer() ? null : 'device';

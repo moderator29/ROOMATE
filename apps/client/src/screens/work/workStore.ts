@@ -63,7 +63,6 @@ import { useJar } from '../../state/jar.ts';
 import { lifeMark } from '../../state/thisLife.ts';
 import { newIntentId } from '../../state/intent.ts';
 import {
-  askBalance,
   askWorkLeft,
   earnCoin,
   resendEarnings,
@@ -76,6 +75,7 @@ import {
   notePractice,
   practiceLeft,
   practisedIn,
+  rosterTeaches,
   type JobKind,
   type Practised,
   type PractiseDay,
@@ -451,6 +451,19 @@ export const useWork = create<WorkStore>((set, get) => {
   };
 
   /**
+   * What a day on the Roster teaches. Where this device pays, every day of
+   * the flat's is one. Where a server does, it is one in a day of the
+   * purse's, as its pay is: days run through on the flat's clock teach no more.
+   */
+  const rosterTaught = (xp: number): void => {
+    if (get().payLeft !== 'device') {
+      if (!rosterTeaches(practiseDay(), Date.now())) return;
+      notePractice('roster', practiseDay(), Date.now());
+    }
+    useProfile.getState().addXp(xp);
+  };
+
+  /**
    * One paid job fewer, at once: the server says the same when it answers,
    * and until then a second start must not be promised the same wage.
    */
@@ -693,7 +706,7 @@ export const useWork = create<WorkStore>((set, get) => {
             if (closed.day.payMinor > 0) {
               // Named by the life and the day it is for: one run however often that day is closed.
               const life = lifeMark();
-              useProfile.getState().addXp(closed.day.xp);
+              rosterTaught(closed.day.xp);
               bank(
                 {
                   runId: `roster-${def.id}-${life === null ? '' : `${life}-`}${String(store.roster?.signedDay ?? 0)}-${String(day)}`,
@@ -746,7 +759,6 @@ export function useWorkDay(): void {
     settleDay(day);
     void resendEarnings().then(askPayLeft);
   }, [settleDay, askPayLeft, day]);
-  useEffect(askBalance, []);
   /* The day that pays is the purse's: ask again as its next one starts. */
   const nextDayInMs = payLeft === null || payLeft === 'device' ? null : payLeft.nextDayInMs;
   useEffect(() => {

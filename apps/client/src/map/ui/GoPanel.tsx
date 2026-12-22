@@ -26,7 +26,6 @@ import { formatCoins, formatCoinsFull, formatNumber, t } from '@roomate/content'
 import { formatClock, type CityPoint, type DestinationRecord } from '@roomate/sim';
 import { useGameStore } from '../../game/store.ts';
 import { useJarClock } from '../../state/jar.ts';
-import { useProfile } from '../../state/profile.ts';
 import { cx, vars } from '../../ui/index.ts';
 import { mapMinute, minutesLabel } from '../format.ts';
 import { journeyView, useTravel, type Arrival } from '../travelStore.ts';
@@ -34,6 +33,7 @@ import { waysTo, type WayKind } from '../ways.ts';
 import { MapButton, MapChoice, MapIconButton } from './controls.tsx';
 import { accentOf } from './marks.tsx';
 import styles from './CityMap.module.css';
+import { useBalance } from '../../state/onePurse.ts';
 
 const MODE_ICON: Readonly<Record<WayKind, React.JSX.Element>> = {
   walk: <Footprints size={18} strokeWidth={2.2} />,
@@ -136,7 +136,7 @@ export function GoPanel({
   const departOn = useTravel((s) => s.departOn);
   const acknowledge = useTravel((s) => s.acknowledge);
   const clock = useGameStore((s) => s.clock);
-  const balanceMinor = useProfile((s) => s.coinsMinor);
+  const balanceMinor = useBalance();
   const at = useJarClock();
   const minuteOfDay = mapMinute(clock);
   const ways = useMemo(

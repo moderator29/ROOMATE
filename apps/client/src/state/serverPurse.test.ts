@@ -9,7 +9,9 @@ import {
   createServerPurse,
   guestIdentity,
   guestKey,
+  holdFromRoom,
   httpPurseTransport,
+  lastSaid,
   usePurseMirror,
   type PurseTransport,
   type Sent,
@@ -265,5 +267,38 @@ describe('this browser as a guest', () => {
     };
     expect(await guestKey(away)).toBeNull();
     expect(await guestIdentity(away)).toBeNull();
+  });
+});
+
+describe('what a room says about the purse', () => {
+  const view = (playerId: string, balanceMinor: number): PurseView => ({
+    playerId,
+    balanceMinor,
+    owned: {},
+    lines: [],
+    worn: {},
+    entries: [],
+    entriesTotal: 0,
+    claimedLocal: false,
+    pays: ['work', 'a-name-from-a-later-server'],
+  });
+
+  it('is held whole and kept for the next visit, and a visit’s pocket money is not', () => {
+    const kept = new Map<string, string>();
+    vi.stubGlobal('window', {
+      localStorage: {
+        getItem: (key: string) => kept.get(key) ?? null,
+        setItem: (key: string, value: string) => kept.set(key, value),
+      },
+    });
+    usePurseMirror.setState({ view: null, phase: 'empty' });
+    expect(lastSaid()).toBeNull();
+    holdFromRoom(view('g_somebody-here', 70_000));
+    expect(usePurseMirror.getState().view?.balanceMinor).toBe(70_000);
+    expect(lastSaid()).toBe(70_000);
+    holdFromRoom(view('s_a-visit', 32_000));
+    holdFromRoom({ balanceMinor: 5 });
+    expect(lastSaid()).toBe(70_000);
+    vi.unstubAllGlobals();
   });
 });

@@ -66,6 +66,8 @@ export const WORK = {
    * As many a day teach something as are paid; after that, nothing.
    */
   practiceXpPct: 50,
+  /** How many days on a Roster one day of the purse pays and teaches. */
+  rosterDaysPerDay: 1,
   /** Misses the Roster forgives before it lets you go. */
   missesAllowed: 2,
   /** Docked from a Roster day when its shift was missed. */

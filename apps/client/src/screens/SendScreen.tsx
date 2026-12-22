@@ -26,6 +26,7 @@ import { useRouter } from '../state/router.ts';
 import { ScreenSheet } from '../shell/ScreenSheet.tsx';
 import { Coins } from './parts/Coins.tsx';
 import styles from './SendScreen.module.css';
+import { useBalance } from '../state/onePurse.ts';
 
 /** A roommate's name for a chip, from their handle (their character id). */
 function nameOf(handle: string): string {
@@ -63,6 +64,7 @@ export function SendScreen(): React.JSX.Element {
   const go = useRouter((s) => s.go);
   const at = useJarClock();
   const wallet = useJar((s) => s.wallet);
+  const balance = useBalance();
   const send = useJar((s) => s.send);
 
   const [to, setTo] = useState('');
@@ -185,7 +187,7 @@ export function SendScreen(): React.JSX.Element {
   }
 
   const named = to.trim().toLowerCase();
-  const afterMinor = wallet.balanceMinor - amountMinor;
+  const afterMinor = balance - amountMinor;
 
   return (
     <ScreenSheet

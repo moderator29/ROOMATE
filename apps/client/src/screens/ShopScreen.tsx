@@ -33,7 +33,7 @@ import { useRouter } from '../state/router.ts';
 import { useEscapeBack } from '../state/useEscapeBack.ts';
 import { useToasts } from '../state/toasts.ts';
 import { newIntentId } from '../state/intent.ts';
-import { purse } from '../state/onePurse.ts';
+import { purse, useBalance } from '../state/onePurse.ts';
 import { TillSheet, type TillView } from './shop/TillSheet.tsx';
 import styles from './shop/shop.module.css';
 
@@ -44,7 +44,7 @@ export function ShopScreen(): React.JSX.Element {
   useJarInStep();
   const go = useRouter((s) => s.go);
   const back = useRouter((s) => s.back);
-  const coinsMinor = useProfile((s) => s.coinsMinor);
+  const coinsMinor = useBalance();
   const characterId = useProfile((s) => s.characterId);
   const playerBuild = useProfile((s) => s.build);
   const outfit = useProfile((s) => s.outfit);

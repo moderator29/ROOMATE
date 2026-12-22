@@ -16,6 +16,7 @@
  */
 
 import { create } from 'zustand';
+import { z } from 'zod';
 import { t } from '@roomate/content';
 import {
   PURSE_ROUTES,
@@ -114,6 +115,44 @@ export interface PurseMirror {
 /** What the screens read. Written only from a server answer. */
 export const usePurseMirror = create<PurseMirror>(() => ({ view: null, phase: 'empty' }));
 
+const SAID_KEY = 'roomate.purse.said.v1';
+
+/**
+ * What the server last said the balance was, on an earlier visit: shown for
+ * the moment before it answers, so a page never opens on another figure.
+ */
+export function lastSaid(): number | null {
+  try {
+    const kept = z.coerce
+      .number()
+      .int()
+      .nonnegative()
+      .safeParse(window.localStorage.getItem(SAID_KEY) ?? undefined);
+    return kept.success ? kept.data : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The only way a purse gets into the mirror: whole, and from the server. */
+function hold(view: PurseView): void {
+  usePurseMirror.setState({ view, phase: 'ready' });
+  try {
+    window.localStorage.setItem(SAID_KEY, String(view.balanceMinor));
+  } catch {
+    // The next visit shows the figure a moment later, that is all.
+  }
+}
+
+/**
+ * The room's `purse` message, sent whenever the purse changes. Pocket money
+ * for a visit is left out: that is not the purse this browser keeps.
+ */
+export function holdFromRoom(payload: unknown): void {
+  const said = purseViewSchema.safeParse(payload);
+  if (said.success && !said.data.playerId.startsWith('s_')) hold(said.data);
+}
+
 /** A refusal in the player's words. Till codes keep the till's own sentences. */
 function reasonFor(code: PurseRefusal): string {
   if (code === 'unknown' || code === 'invalid' || code === 'short') return TILL_REFUSAL[code];
@@ -162,7 +201,7 @@ export function createServerPurse({ transport, identity }: ServerPurseDeps): Ser
       usePurseMirror.setState({ phase: 'offline' });
       return false;
     }
-    usePurseMirror.setState({ view: got.body, phase: 'ready' });
+    hold(got.body);
     return true;
   };
 
@@ -204,10 +243,7 @@ export function createServerPurse({ transport, identity }: ServerPurseDeps): Ser
       /* The whole purse again, so lines, places and the ledger are the server's. */
       const fresh = await refresh();
       if (!fresh && held !== null) {
-        usePurseMirror.setState({
-          view: { ...held, balanceMinor: answer.balanceMinor, owned: answer.owned },
-          phase: 'ready',
-        });
+        hold({ ...held, balanceMinor: answer.balanceMinor, owned: answer.owned });
       }
       const receipt: PurchaseReceipt = answer.receipt ?? receiptFromEntry(ask.itemId, answer);
       return { ok: true, receipt, replayed: answer.replayed };

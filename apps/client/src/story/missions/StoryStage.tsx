@@ -33,6 +33,7 @@ import { StoryFace } from './StoryFace.tsx';
 import { usePlace } from '../../world/place/placeStore.ts';
 import { useStoryDirector } from '../cinema/director.ts';
 import styles from './missions.module.css';
+import { useBalance } from '../../state/onePurse.ts';
 
 function decisionOf(id: string): DecisionDef | null {
   for (const chapter of CHAPTERS) {
@@ -80,7 +81,7 @@ function Decision({
   readonly stage: Extract<Stage, { kind: 'decision' }>;
 }): React.JSX.Element | null {
   const player = useProfile((s) => s.characterId);
-  const balance = useProfile((s) => s.coinsMinor);
+  const balance = useBalance();
   const choose = useStoryRunner((s) => s.choose);
   const skip = useStoryRunner((s) => s.skip);
   const refusal = useStoryRunner((s) => s.refusal);

@@ -5,10 +5,10 @@ import { mapMinute } from '../map/format.ts';
 import { playerPoint, recordOf } from '../map/registry.ts';
 import { waysTo } from '../map/ways.ts';
 import { useGameStore } from '../game/store.ts';
-import { useProfile } from '../state/profile.ts';
 import { usePlace } from '../world/place/placeStore.ts';
 import { Button } from '../ui/index.ts';
 import styles from './nosy.module.css';
+import { useBalance } from '../state/onePurse.ts';
 
 /**
  * The confirm card (`docs/design/COPILOT.md` §6).
@@ -33,7 +33,7 @@ export function NosyConfirm({
   const from = usePlace((s) => s.place);
   const landing = usePlace((s) => s.landing);
   const clock = useGameStore((s) => s.clock);
-  const purse = useProfile((s) => s.coinsMinor);
+  const purse = useBalance();
 
   useEffect(() => {
     no.current?.focus();

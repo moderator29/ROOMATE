@@ -37,6 +37,7 @@ import { useProfile } from '../../state/profile.ts';
 import { useRouter } from '../../state/router.ts';
 import { SubHeader } from '../SubHeader.tsx';
 import styles from './yard.module.css';
+import { useBalance } from '../../state/onePurse.ts';
 
 type Filter = 'all' | 'bike' | 'car' | 'van';
 
@@ -65,7 +66,7 @@ export function ForecourtScreen(): React.JSX.Element {
   const back = useRouter((s) => s.back);
   const go = useRouter((s) => s.go);
   const clock = useJarClock();
-  const coinsMinor = useProfile((s) => s.coinsMinor);
+  const coinsMinor = useBalance();
   const name = useProfile((s) => s.name);
   const garage = useGarage((s) => s.garage);
   const buy = useGarage((s) => s.buy);

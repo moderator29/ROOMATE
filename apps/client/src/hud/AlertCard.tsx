@@ -11,8 +11,8 @@ import { ECONOMY_COPY, QUEST_COPY, formatCoins, formatCoinsFull, t } from '@room
 import { AlertCard as AlertCardView, Button, Sheet } from '../ui/index.ts';
 import { useGameStore } from '../game/store.ts';
 import type { GameApi } from '../game/types.ts';
-import { useProfile } from '../state/profile.ts';
 import styles from './hud.module.css';
+import { useBalance } from '../state/onePurse.ts';
 
 export interface AlertCardProps {
   readonly game: GameApi;
@@ -22,7 +22,7 @@ export function AlertCard({ game }: AlertCardProps): React.JSX.Element | null {
   const days = useGameStore((s) => s.daysUntilRent);
   const balance = useGameStore((s) => s.household.balance);
   const rentMinor = useGameStore((s) => s.household.rentMinor);
-  const purseMinor = useProfile((s) => s.coinsMinor);
+  const purseMinor = useBalance();
   const [open, setOpen] = useState(false);
 
   if (days > QUEST_COPY.rentAlertDays) return null;

@@ -100,8 +100,8 @@ Priority B, connected lifestyle systems:
   - [x] Practice teaches half, two shifts and four odd jobs a day of the purse; after that, the score alone (`useWorkPay` says which of three)
   - [x] Days played: the server counts them (`days`, `pays` on the purse answer), pays `played:<days>` once; old count carried by `days_before`
   - [ ] A guest who makes an account: his guest purse's days, like its Coin, do not follow him yet
-  - [ ] Vehicles, when they move to the server's purse, stay when a player starts over; `den.wipe.body.kept` changes with them, and `startOver.test.ts` holds the words to what is kept
-  - [ ] Every screen shows the server's balance where the server pays (`useBalance`; the work screen does), before any switch goes on
+  - [ ] Vehicles, when they move to the server's purse, stay when a player starts over; `den.wipe.body.kept` changes with them, and a test in `tools/net/oneShiftWage.test.ts` holds the words to what is kept
+  - [x] Every screen shows one balance, the server's where there is one (`useBalance`, held by `tools/guards/oneBalance.test.ts`)
   - [ ] After the switches: experience counted by the server
   - [ ] The comedy tick told who is busy, from holds, by the shared rule once it is on the base
   - [ ] Money 2: selling, the rent jar, Coin to housemates; 3: spending; 4: prizes, story, events, first visits

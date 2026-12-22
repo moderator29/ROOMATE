@@ -3,19 +3,19 @@
  *
  * The top bar once read the house purse while the desks charged the
  * player's own, so it said 250 beside a 1.3K ticket. The chip reads
- * `yoursMinor`; these check the Jar lands on the same number after the
+ * `useBalance` where no server keeps the purse; these check the Jar lands on the same number after the
  * purse moves behind its back, and after it moves the purse itself.
  */
 
 import { describe, expect, it } from 'vitest';
 import { coins } from '@roomate/content';
-import { useJar, yoursMinor } from '../state/jar.ts';
+import { useJar } from '../state/jar.ts';
 import { useProfile } from '../state/profile.ts';
 
 const AT = { day: 4, minuteOfDay: 600 };
 
 function agree(): void {
-  expect(useJar.getState().wallet.balanceMinor).toBe(yoursMinor(useProfile.getState()));
+  expect(useJar.getState().wallet.balanceMinor).toBe(useProfile.getState().coinsMinor);
 }
 
 describe("the coin chip and the Jar's yours", () => {
@@ -32,7 +32,7 @@ describe("the coin chip and the Jar's yours", () => {
     useJar.getState().sync(useProfile.getState().coinsMinor, AT);
     expect(useJar.getState().spend(coins(250), 'Ticket', AT).ok).toBe(true);
     agree();
-    expect(yoursMinor(useProfile.getState())).toBe(coins(1050));
+    expect(useProfile.getState().coinsMinor).toBe(coins(1050));
     expect(useJar.getState().earn(coins(40), 'Shift', AT).ok).toBe(true);
     agree();
   });

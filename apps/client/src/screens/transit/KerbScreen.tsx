@@ -25,7 +25,6 @@ import { clockAt, type FareQuote, type TransitRefusal } from '@roomate/sim';
 import { playMoment } from '../../audio/index.ts';
 import { Button, Sheet } from '../../ui/index.ts';
 import { KerbCar } from '../../world/transit/KerbCar.tsx';
-import { useProfile } from '../../state/profile.ts';
 import { useJarClock, useJarInStep } from '../../state/jar.ts';
 import { useRouter } from '../../state/router.ts';
 import { ScreenSheet } from '../../shell/ScreenSheet.tsx';
@@ -44,6 +43,7 @@ import {
 import { JarDrop } from './JarDrop.tsx';
 import { phaseOf, useKerb, type KerbPhase } from './useKerb.ts';
 import styles from './KerbScreen.module.css';
+import { useBalance } from '../../state/onePurse.ts';
 
 const ICON = 20;
 const STROKE = 2.4;
@@ -95,7 +95,7 @@ export function KerbScreen(): React.JSX.Element {
   const back = useRouter((s) => s.back);
   const clock = useJarClock();
   const at = { day: clock.day, minuteOfDay: kerbMinute(clock.minuteOfDay, clock.day) };
-  const coinsMinor = useProfile((s) => s.coinsMinor);
+  const coinsMinor = useBalance();
 
   const atId = useKerb((s) => s.atId);
   const destinationId = useKerb((s) => s.destinationId);

@@ -25,7 +25,6 @@ import { LifeLayout } from '../lifekit/LifeLayout.tsx';
 import { LifeSection } from '../lifekit/LifeSection.tsx';
 import { HandHeart } from '../lifekit/icons.ts';
 import { useGameStore } from '../../game/store.ts';
-import { useProfile } from '../../state/profile.ts';
 import { useRouter } from '../../state/router.ts';
 import { ScreenSheet } from '../../shell/ScreenSheet.tsx';
 import { Coins } from '../parts/Coins.tsx';
@@ -36,6 +35,7 @@ import { cleanlinessNow, fullName, useCarers, useLife, useLifeInStep } from './l
 import type { SpellRefusalId } from '@roomate/sim';
 import { useSavedDay } from '../lifekit/useSavedDay.ts';
 import styles from './life.module.css';
+import { useBalance } from '../../state/onePurse.ts';
 
 const ICON = 18;
 
@@ -106,7 +106,7 @@ export function LifeScreen(): React.JSX.Element {
   const back = useRouter((s) => s.back);
   const clock = useGameStore((s) => s.clock);
   const needs = useGameStore((s) => s.needs);
-  const purseMinor = useProfile((s) => s.coinsMinor);
+  const purseMinor = useBalance();
 
   const spell = useLife((s) => s.spell);
   const ending = useLife((s) => s.ending);

@@ -35,6 +35,8 @@ export type PractiseDay =
 const countSchema = z.object({
   shifts: z.number().int().nonnegative(),
   oddJobs: z.number().int().nonnegative(),
+  /** Days on the Roster that taught something. */
+  roster: z.number().int().nonnegative().default(0),
   day: z.union([z.object({ flatDay: z.number().int() }), z.object({ endsAt: z.number() })]),
 });
 type Count = z.infer<typeof countSchema>;
@@ -78,14 +80,24 @@ function freshDay(day: PractiseDay, now: number): Count['day'] {
   return { endsAt: known ? day.endsAt : now + PURSE_DAY_MS };
 }
 
-/** Count one practice that taught something. */
-export function notePractice(kind: JobKind, day: PractiseDay, now: number): void {
-  const count = countOf(day, now) ?? { ...NONE, day: freshDay(day, now) };
-  kept = {
+/** Count one practice, or one day on the Roster, that taught something. */
+export function notePractice(kind: JobKind | 'roster', day: PractiseDay, now: number): void {
+  const count = countOf(day, now) ?? { ...NONE, roster: 0, day: freshDay(day, now) };
+  keep({
     shifts: count.shifts + (kind === 'shift' ? 1 : 0),
     oddJobs: count.oddJobs + (kind === 'odd' ? 1 : 0),
+    roster: count.roster + (kind === 'roster' ? 1 : 0),
     day: count.day,
-  };
+  });
+}
+
+/** Whether a day on the Roster still teaches something in this day. */
+export function rosterTeaches(day: PractiseDay, now: number): boolean {
+  return (countOf(day, now)?.roster ?? 0) < WORK.rosterDaysPerDay;
+}
+
+function keep(count: Count): void {
+  kept = count;
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(kept));
   } catch {

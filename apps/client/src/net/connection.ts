@@ -77,6 +77,7 @@ import {
   type PoseIntent,
   comedyStageSchema,
   houseOpenedSchema,
+  PURSE_MESSAGE,
   type ComedyChoiceIntent,
   type ComedyStageMessage,
 } from '@roomate/shared';
@@ -85,6 +86,7 @@ import { holds } from './holds.ts';
 import { roomFlatmates } from './flatmates.ts';
 import { devices } from './devices.ts';
 import { roomHousehold } from './household.ts';
+import { holdFromRoom } from '../state/serverPurse.ts';
 
 const ROOM_NAME = 'house';
 
@@ -626,6 +628,7 @@ export class HouseConnection {
       }
     });
 
+    room.onMessage(PURSE_MESSAGE.purse, holdFromRoom);
     room.onMessage(SERVER_MESSAGE.socialRefused, (payload: unknown) => {
       const parsed = socialRefusedSchema.safeParse(payload);
       if (parsed.success) this.#handlers.onSocialRefused(parsed.data);

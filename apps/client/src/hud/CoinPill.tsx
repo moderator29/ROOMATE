@@ -17,15 +17,14 @@ import { formatCoins, t } from '@roomate/content';
 import { useEffect, useRef, useState } from 'react';
 import { cx } from '../ui/cx.ts';
 import { feedback, prefersReducedMotion, useCountUp } from '../ui/index.ts';
-import { yoursMinor } from '../state/jar.ts';
-import { useProfile } from '../state/profile.ts';
+import { useBalance } from '../state/onePurse.ts';
 import styles from './hud.module.css';
 
 /** How long the bump and the floating figure stay up. */
 const FLASH_MS = 700;
 
 export function CoinPill(): React.JSX.Element {
-  const balance = useProfile(yoursMinor);
+  const balance = useBalance();
   const shown = useCountUp(balance, 520);
   const previous = useRef(balance);
   // The change and its direction have to be held together in one piece of

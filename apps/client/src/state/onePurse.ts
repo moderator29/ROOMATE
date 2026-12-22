@@ -18,6 +18,7 @@
  * same intent again could work.
  */
 
+import { useEffect } from 'react';
 import { t } from '@roomate/content';
 import type { PurchaseReceipt, TillRefusalCode, WalletClock } from '@roomate/sim';
 import type { PurseGuest, PursePays } from '@roomate/shared';
@@ -28,6 +29,7 @@ import {
   guestIdentity,
   guestKey,
   httpPurseTransport,
+  lastSaid,
   usePurseMirror,
   type PurseTransport,
   type ServerPurse,
@@ -126,14 +128,20 @@ export function playsOnServer(): boolean {
 }
 
 /**
- * The balance to show beside something this build's purse pays for: the
- * server's figure where the server pays, this device's own otherwise. Until
- * the server has said, it is what this device last knew.
+ * The player's Coin: the one figure every screen shows. The server's where
+ * there is one, this device's own otherwise, and never both.
+ *
+ * Until the server has answered it is what it said last time. Only a browser
+ * that has never been answered shows the device's.
  */
 export function useBalance(): number {
   const held = useProfile((s) => s.coinsMinor);
   const said = usePurseMirror((s) => s.view?.balanceMinor);
-  return playsOnServer() ? (said ?? held) : held;
+  const unasked = usePurseMirror((s) => s.phase === 'empty');
+  useEffect(() => {
+    if (unasked && playsOnServer()) void purseLink().purse.refresh();
+  }, [unasked]);
+  return playsOnServer() ? (said ?? lastSaid() ?? held) : held;
 }
 
 /**

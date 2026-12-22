@@ -21,6 +21,7 @@ import { useStartRoute } from '../state/welcome.ts';
 import { LastNight } from './parts/LastNight.tsx';
 import { Press } from '../shell/Press.tsx';
 import styles from './HomeScreen.module.css';
+import { useBalance } from '../state/onePurse.ts';
 
 interface HomeRow {
   readonly route: Route;
@@ -82,6 +83,7 @@ export function HomeScreen(): React.JSX.Element {
    * goes to the flat instead of a column of tabs.
    */
   const railed = useMediaQuery(RAIL_QUERY);
+  const balance = useBalance();
   const rows = [profile.created ? LOOK_ROW : CREATE_ROW, ...OTHER_ROWS];
   const doors = railed ? QUICK_LINKS : [...RAIL_DOORS, ...QUICK_LINKS];
 
@@ -96,7 +98,7 @@ export function HomeScreen(): React.JSX.Element {
           level={bar.level}
           xpFraction={bar.fraction}
           xpLabel={t('home.xp', { into: formatNumber(bar.into), span: formatNumber(bar.span) })}
-          coinsMinor={profile.coinsMinor}
+          coinsMinor={balance}
           onAvatar={() => {
             // The Den is the profile screen: who this raccoon is, and
             // everything they can change. See docs/world/NAMING.md.

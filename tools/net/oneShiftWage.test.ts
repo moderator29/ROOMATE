@@ -16,6 +16,7 @@ import {
   coins,
   oddJobById,
   shiftById,
+  t,
 } from '../../packages/content/src/index.ts';
 import { purseGuestSchema } from '../../packages/shared/src/index.ts';
 import { STARTER_PURSE_RULES, acquire } from '../../packages/sim/src/index.ts';
@@ -278,6 +279,15 @@ describe('with the server settling work', () => {
     });
     client.work.useWork.getState().settleDay(4);
     await vi.waitFor(() => expect(saved.get('roomate.coin.asks.v1')).toBe('[]'), 5000);
+    // Two days he was missed on the flat's calendar teach what one does.
+    const oneDay = client.profile.useProfile.getState().xp;
+    expect(oneDay).toBeGreaterThan(0);
+    client.work.useWork.setState({
+      roster: { rosterId: 'hall-books', signedDay: 1, misses: 0, lastPaidDay: 1 },
+    });
+    client.work.useWork.getState().settleDay(4);
+    expect(client.profile.useProfile.getState().xp).toBe(oneDay);
+    await vi.waitFor(() => expect(saved.get('roomate.coin.asks.v1')).toBe('[]'), 5000);
     // Two forgiven misses on the device; one docked day from the server.
     expect({ server: await serverGot(), device: deviceGot(client) }).toEqual({
       server: coins(90) - WORK.missDockMinor,
@@ -452,6 +462,60 @@ describe('what the next raccoon starts with', () => {
     await client.startOver.startOver();
     expect((await purse.view(purseId())).balanceMinor).toBe(balanceMinor);
     expect(client.profile.useProfile.getState().coinsMinor).toBe(balanceMinor);
+  }, 30_000);
+
+  it('the words before he presses are what happens: each thing goes or stays as it says', async () => {
+    await serve(true);
+    const client = await open();
+    const { useGarage } = await import('../../apps/client/src/state/garage.ts');
+    const { usePhoneBook } = await import('../../apps/client/src/state/phoneBook.ts');
+    const { useFlatSave } = await import('../../apps/client/src/state/flatSave.ts');
+    const { useStorySave } = await import('../../apps/client/src/state/storySave.ts');
+    const { useDayRecap } = await import('../../apps/client/src/state/dayRecap.ts');
+    // Asking anything of the purse opens it.
+    await client.work.useWork.getState().askPayLeft();
+    await purse.intent(purseId(), {
+      intentId: 'buy-some-noodles',
+      kind: 'spend',
+      what: { type: 'item', id: 'instant-noodles' },
+    });
+    client.profile.useProfile.getState().addXp(500);
+    const car = {
+      id: 'v-1',
+      kindId: 'hatchback',
+      colour: 'red',
+      boughtOnDay: 1,
+      paidMinor: 1,
+      keptAt: 'home-kerb',
+      requestId: 'r-1',
+    } as const;
+    useGarage.setState({ garage: { vehicles: [car], nextId: 2 } });
+
+    /* What is behind each word: something to look at, or the store that is cleared. */
+    const cleared = new Map<string, () => boolean>([
+      ['level', () => client.profile.useProfile.getState().xp === 0],
+      ['vehicles', () => useGarage.getState().garage.vehicles.length === 0],
+    ]);
+    const resets = new Map([
+      ['days', vi.spyOn(useDayRecap.getState(), 'clear')],
+      ['story', vi.spyOn(useStorySave.getState(), 'reset')],
+      ['home', vi.spyOn(useFlatSave.getState(), 'reset')],
+      ['messages', vi.spyOn(usePhoneBook.getState(), 'reset')],
+    ]);
+    const kept = new Map<string, () => boolean>([
+      ['Coin', () => client.profile.useProfile.getState().coinsMinor < PURSE.start],
+      ['shop things', () => client.things.useThings.getState().items.length === 1],
+    ]);
+
+    expect(await client.startOver.startOver()).toBe('done');
+    const [, goes = '', stays = ''] =
+      /^Goes: your (.*)\. Stays: your (.*)\.$/.exec(t('den.wipe.body.kept')) ?? [];
+    const named = (list: string): string[] => list.split(/, | and /);
+    expect(named(goes).sort()).toEqual([...cleared.keys(), ...resets.keys()].sort());
+    expect(named(stays).sort()).toEqual([...kept.keys()].sort());
+    for (const [word, gone] of cleared) expect(gone(), word).toBe(true);
+    for (const [word, reset] of resets) expect(reset, word).toHaveBeenCalled();
+    for (const [word, still] of kept) expect(still(), word).toBe(true);
   }, 30_000);
 
   it('with a server purse and no answer: nothing is deleted', async () => {

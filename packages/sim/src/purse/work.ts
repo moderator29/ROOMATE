@@ -70,7 +70,7 @@ export const rosterRule: PurseRule = (ask, sight) => {
   const roster = rosterById(ask.id);
   if (roster === undefined) return NO;
   if (ask.count !== 1) return { ok: false, code: 'invalid' };
-  if (today(sight, 'roster').length > 0) return FULL;
+  if (today(sight, 'roster').length >= WORK.rosterDaysPerDay) return FULL;
   const turnedUp = today(sight, 'shift').some((line) => line.id === roster.expectsShiftId);
   if (turnedUp) return { ok: true, amountMinor: roster.dailyMinor, label: roster.name };
   let missed = 0;

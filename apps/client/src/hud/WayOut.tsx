@@ -52,13 +52,13 @@ import type { PortalInReach } from '../world/place/usePortals.ts';
 import { useTravel } from '../map/travelStore.ts';
 import { useGameStore } from '../game/store.ts';
 import { StoryChip, useStoryRun } from '../story/index.ts';
-import { useProfile } from '../state/profile.ts';
 import { goPlaces, type GoKind, type GoPlace } from './go/goPlaces.ts';
 import { mapMinute } from '../map/format.ts';
 import { playerPoint } from '../map/registry.ts';
 import { useJarClock } from '../state/jar.ts';
 import { ridesTheTrain, useTrainRide } from '../state/trainRide.ts';
 import styles from './wayOut.module.css';
+import { useBalance } from '../state/onePurse.ts';
 
 const ICON_PROPS = { size: 20, strokeWidth: 2.6, 'aria-hidden': true } as const;
 
@@ -165,7 +165,7 @@ export function WayOut({
   const refused = usePlace((s) => s.refused);
   const journey = useTravel((s) => s.journey);
   const refusal = useTravel((s) => s.refusal);
-  const coinsMinor = useProfile((s) => s.coinsMinor);
+  const coinsMinor = useBalance();
   const landing = usePlace((s) => s.landing);
   const clock = useGameStore((s) => s.clock);
   const at = useJarClock();

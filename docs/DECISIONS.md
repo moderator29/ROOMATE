@@ -4502,3 +4502,11 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **Starting over keeps the purse.** The new raccoon begins with the Coin and shop things the server holds, not 320: a reset would hand Coin to anybody below 320, once a restart. With no server it is 320, as before, and the words before he presses are different because what happens is.
 - **The server is asked before anything is deleted.** No answer, nothing deleted.
 - **Friends are not mentioned**, because no list of them is kept anywhere in the game yet.
+
+## 22 December 2026: days played, and one balance (backend, the coordinator's rulings)
+
+- **The game server counts the days**, guests included, by dates in UTC. A shift, an odd job or a chore the room saw makes the day; so do ten minutes, told once a minute and counted by the server's clock. A changed browser can sit out ten minutes: accepted, for prizes of 1,595 Coin in all over a hundred real days.
+- **An account hears no number until its old count is read.** A smaller number than he had is never shown. Days both counted are one.
+- **Prizes are `played:<days>`, once for the purse,** under the switch the wages use. Mileposts already behind a carried-over player wait on one setting, off.
+- **One balance on every screen,** the server's where there is one, held by a guard.
+- **The Postgres store writes whatever a purse holds,** and no longer a list of fields: the list had missed the lives a player starts, and would have missed the next field too.

@@ -186,6 +186,7 @@ import {
 } from '../story/missions/index.ts';
 import { StoryArc, storySteer, useStoryTravel } from '../story/cinema/index.ts';
 import { worldShotAsked } from '../film4/asked.ts';
+import { useBalance } from '../state/onePurse.ts';
 
 /* The Deep End's hall is fetched when somebody walks in, not on first load. */
 const DeepEndHall = lazy(async () => ({
@@ -589,7 +590,7 @@ export function FlatGame({
     if (place === undefined) return MEND_CROWD;
     return staffCrowd(MEND_CROWD, place, rotaStep * AT_WORK.auditStepMinutes, MEND_ROUNDS);
   }, [rotaStep]);
-  const coinsMinor = useProfile((s) => s.coinsMinor);
+  const coinsMinor = useBalance();
   const pushToast = useToasts((s) => s.push);
   const buyAt = useThings((s) => s.buyAt);
 

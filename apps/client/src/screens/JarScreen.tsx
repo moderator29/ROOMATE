@@ -45,6 +45,7 @@ import {
 } from './lifekit/icons.ts';
 import { useSavedDay } from './lifekit/useSavedDay.ts';
 import styles from './JarScreen.module.css';
+import { useBalance } from '../state/onePurse.ts';
 
 /** How many days of spending the runway line looks back over. */
 const BURN_WINDOW_DAYS = 7;
@@ -90,6 +91,7 @@ export function JarScreen(): React.JSX.Element {
   const back = useRouter((s) => s.back);
   const at = useJarClock();
   const wallet = useJar((s) => s.wallet);
+  const balance = useBalance();
   const potMinor = useJar((s) => s.potMinor);
   const goals = useJar((s) => s.goals);
   const requests = useJar((s) => s.requests);
@@ -102,7 +104,7 @@ export function JarScreen(): React.JSX.Element {
   const [refusals, setRefusals] = useState<Readonly<Record<number, string>>>({});
 
   const burn = dailyBurn(wallet.ledger, at.day, BURN_WINDOW_DAYS);
-  const runway = daysOfRunway(wallet.balanceMinor, burn);
+  const runway = daysOfRunway(balance, burn);
   const goal = nearestGoal(goals, potMinor);
   const owed = requestsToPay(requests, wallet.username);
   const waiting = requestsAwaiting(requests, wallet.username);
@@ -132,14 +134,7 @@ export function JarScreen(): React.JSX.Element {
           <>
             <Figure
               label={t('jar.balance.label')}
-              value={
-                <Coins
-                  exact
-                  amountMinor={wallet.balanceMinor}
-                  size="hero"
-                  testId="jar-balance-amount"
-                />
-              }
+              value={<Coins exact amountMinor={balance} size="hero" testId="jar-balance-amount" />}
               notes={[
                 Number.isFinite(runway)
                   ? t('jar.runway.days', { days: formatNumber(runway) })

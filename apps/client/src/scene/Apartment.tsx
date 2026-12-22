@@ -766,7 +766,7 @@ const WholeInterior = memo(function WholeInterior({
         { x: [maxX, maxX + LENS_OUT], z: [minZ, maxZ] },
       ] as const) {
         flat.push(
-          roomCeiling(over, PROPS.applianceWhite, { surface: 'floor' }),
+          roomCeiling(over, heights.full, PROPS.applianceWhite, { surface: 'floor' }),
           groundBeyond(over),
         );
       }

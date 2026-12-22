@@ -104,8 +104,10 @@ export const COOK_STANCE = {
   bellyGap: 0.005,
   /** How far under his shoulder a worktop is easy: higher, and he wants the stool. */
   easyUnderShoulder: 0.27,
-  /** He leans in over it, radians. */
-  lean: 0.1,
   /** How far past the edge a wrist is ever asked to go. */
   wristPast: 0.075,
+  /** How far past the edge the knife comes down, */
+  knifePast: 0.07,
+  /** and how much of his arm, past what his belly takes up, is kept back from it. */
+  knifeSpare: 0.04,
 } as const;

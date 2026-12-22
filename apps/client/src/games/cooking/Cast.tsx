@@ -6,28 +6,40 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { Euler, Vector3, type Group, type Mesh } from 'three';
+import { Mesh, MeshStandardMaterial, type Group } from 'three';
 import {
   COOKING,
   COOK_BODIES,
-  COOK_STANCE,
+  COOK_CUTS,
   type CharacterId,
   type Expression,
 } from '@roomate/content';
 import { cookStance, cookedPlate, fedPast, gasUp, stoolHop } from '@roomate/sim';
 import { CatRig } from '../../scene/CatRig.tsx';
 import { CharacterRig, type Motion } from '../../scene/CharacterRig.tsx';
-import { knifeDown, knifeWrist, spoonEnd, spoonWrist } from './cookHands.ts';
+import {
+  knifeDown,
+  knifeHold,
+  knifeLaid,
+  newHold,
+  panHold,
+  pointing,
+  spoonHold,
+  spoonLaid,
+  steadyHold,
+} from './cookHands.ts';
+import { COOK_TOOLS, PUSHER_LONG, SPOON_LONG } from './cookTools.ts';
+import { thickOf } from './cutShapes.ts';
+import { HeldTool } from './heldTool.ts';
 import { knifeShape, stirrerShape, stoolShape } from './kitchenShapes.ts';
-import { KITCHEN } from './look.ts';
+import { KITCHEN, boardPlace } from './look.ts';
 import { ease, pawTargets, standing } from '../kit/index.ts';
-import { type CookFrame, type FrameRef } from './frame.ts';
-import { knifeInPaw, newHold, stirrerInPaw } from './toolAtPaw.ts';
+import { PAN_TAKEN, panTip, type CookFrame, type FrameRef } from './frame.ts';
 
 /** The hop onto the stool, seconds, once the gas is lit. */
 const HOP_SECONDS = 0.62;
-/** After the plate is down: the tools go down and his paws are his own. */
-const DOWNED_AFTER = 1.2;
+/** Seconds after the last stir that the pan is back on the ring and his paws are his own. */
+const DOWNED_AFTER = PAN_TAKEN + 1.5;
 
 interface RoleProps {
   readonly frame: FrameRef;
@@ -54,40 +66,58 @@ function cookFace(now: CookFrame): Expression {
   return now.sinceEven < 0.7 ? 'happy' : 'neutral';
 }
 
-const end = new Vector3();
+/** How high the top of the food is over the board, metres. */
+function loadHigh(itemId: string | undefined): number {
+  const form = itemId === undefined ? undefined : COOK_CUTS[itemId]?.form;
+  return (form === undefined ? KITCHEN.food : thickOf(form)) * 2;
+}
+
+/** Seconds the spoon can lie still before the paw has something better to do. */
+const STILL = 0.9;
 
 function Cook({ frame, characterId }: RoleProps): React.JSX.Element {
-  const { top } = frame.current;
+  const { top, knifeZ } = frame.current;
   const stance = useMemo(
     () => cookStance(COOK_BODIES[characterId], top, KITCHEN.near),
     [characterId, top],
   );
-  /* His wrists as the rig takes them, left then right; how each is turned goes with it. */
-  const holds = useMemo(() => ({ left: newHold(), right: newHold() }), []);
-  const grip = useMemo<[Vector3, Vector3]>(() => [holds.left.at, holds.right.at], [holds]);
   const motion = useRef<Motion>(standing(0, 0, 0));
   const body = useRef<Group>(null);
-  const knife = useRef<Group>(null);
-  const spoon = useRef<Group>(null);
-  const lift = useRef(0);
-  const shapes = useMemo(
-    () => ({
+  const still = useRef({ x: 0, y: 0, seconds: 99 });
+  const off = useRef(1);
+  const kit = useMemo(() => {
+    const steel = new MeshStandardMaterial({ vertexColors: true, roughness: 0.3, metalness: 0.4 });
+    const wood = new MeshStandardMaterial({ vertexColors: true, roughness: 0.7 });
+    const shapes = {
       knife: knifeShape(),
-      spoon: stirrerShape(0.33, false),
+      spoon: stirrerShape(SPOON_LONG, false),
       stool: stoolShape(Math.max(0.04, stance.liftM)),
-    }),
-    [stance],
-  );
+    };
+    const steady = newHold();
+    const handle = newHold();
+    return {
+      shapes,
+      materials: [steel, wood],
+      knife: new HeldTool(COOK_TOOLS.knife, shapes.knife, steel),
+      spoon: new HeldTool(COOK_TOOLS.spoon, shapes.spoon, wood),
+      steady,
+      steadies: { thing: null, ...steady },
+      handle,
+      /* No shape: the pan and what is in it are the kitchen's to draw. */
+      lifts: { thing: COOK_TOOLS.pan, ...handle },
+    };
+  }, [stance]);
   useEffect(
     () => () => {
-      for (const shape of Object.values(shapes)) shape.dispose();
+      for (const shape of Object.values(kit.shapes)) shape.dispose();
+      for (const material of kit.materials) material.dispose();
     },
-    [shapes],
+    [kit],
   );
   useFrame((_, delta) => {
     const now = frame.current;
     const { state } = now;
-    const { board, pan, knife: cut } = KITCHEN;
+    const { knife, spoon, steady } = kit;
     const me = motion.current;
     const plated = state.phase === 'plate';
     me.expression = cookFace(now);
@@ -100,74 +130,62 @@ function Cook({ frame, characterId }: RoleProps): React.JSX.Element {
     if (g !== null) {
       g.position.set(stance.x, hop.feet, stance.z);
       g.scale.set(1 + (1 - hop.tall) * 0.5, hop.tall, 1 + (1 - hop.tall) * 0.5);
-      g.rotation.x = ease(g.rotation.x, up ? COOK_STANCE.lean : 0, 9, delta);
     }
 
-    const downed = plated && now.sincePlated > DOWNED_AFTER;
-    const { left, right } = holds;
-    knifeWrist(
-      right.at,
-      top,
-      stance.wristZ,
-      knifeDown(now.sinceCut),
-      state.load < state.board.length,
-    );
-    /* Tip up while it waits, flat to the board as it lands, and turned enough to be seen. */
-    right.turn.setFromEuler(
-      knifeTurn.set(0.04 - 0.24 * (1 - knifeDown(now.sinceCut)), 0.3, 0, 'YXZ'),
-    );
-    lift.current = ease(lift.current, plated ? 1 : 0, 6, delta);
-    spoonEnd(end, top, state.spoon, lift.current);
-    spoonWrist(left.at, top, stance.wristZ, end);
+    const load = state.board[state.load];
+    const past = load === undefined ? 0 : fedPast(state);
+    knifeLaid(knife.laid, top, knifeZ);
+    knifeHold(knife.work, top, knifeZ, knifeDown(now.sinceCut), load !== undefined);
+    const right = knife.step(up && !plated, delta);
 
-    if (knife.current !== null) {
-      if (downed || !up) {
-        /* On its side on the board. */
-        knife.current.position.set(cut.x, top + board.thick + 0.012, cut.z - 0.06);
-        knife.current.rotation.set(0, 0.25, Math.PI / 2);
-      } else knifeInPaw(knife.current, right);
-    }
-    if (spoon.current !== null) {
-      if (downed || !up) {
-        spoon.current.position.set(pan.x - 0.06, top + pan.sits + 0.03, pan.z - 0.02);
-        spoon.current.rotation.set(-0.35, 0, -1.2);
-      } else stirrerInPaw(spoon.current, end, left);
-    }
+    /* His left paw stirs when there is stirring to do, and keeps the food still when there is not. */
+    const s = still.current;
+    const moved = Math.hypot(state.spoon.x - s.x, state.spoon.y - s.y) > 0.05;
+    s.seconds = moved ? 0 : s.seconds + delta;
+    s.x = state.spoon.x;
+    s.y = state.spoon.y;
+    const here = load !== undefined && past > -1.2;
+    const stirs =
+      up && !plated && state.heated && (s.seconds < STILL || (state.pieces.length > 0 && !here));
+    spoonLaid(spoon.laid, top);
+    spoonHold(spoon.work, top, state.spoon, 0);
+    const spoons = spoon.step(stirs, delta);
+
+    /* Near its end what is under the knife is his paw, so he takes it away. */
+    const left = load === undefined ? 0 : load.length - past;
+    off.current = ease(off.current, here && left > 1.1 && now.sincePaw > 0.8 ? 0 : 1, 14, delta);
+    steadyHold(steady, top, knifeZ, loadHigh(load?.itemId), off.current);
+    panHold(kit.handle, top, panTip(now));
+    const lifting = plated && state.heated && now.sincePlated < DOWNED_AFTER;
+    const free = lifting ? kit.lifts : up && !plated && load !== undefined ? kit.steadies : null;
+    const has = spoons ?? (spoon.busy ? null : free);
+    me.led = right === null && has === null ? null : { right, left: has };
 
     /* He watches what is about to go wrong. The rig works in his own frame. */
-    const load = state.board[state.load];
-    const chopping = load !== undefined && fedPast(state) > -0.4 && !catching(now);
+    const chopping = load !== undefined && past > -0.4 && !catching(now);
     const at = plated || !up ? CAMERA_LOOK : chopping ? BOARD_LOOK : PAN_LOOK;
     me.lookAt = { x: at.x - stance.x, y: at.y + top - hop.feet, z: at.z - stance.z };
-    me.grip = downed || !up ? null : grip;
     me.clip =
-      plated && now.sincePlated > 1.4 && cookedPlate(state).grade === 'good' ? 'cheer' : null;
+      plated && now.sincePlated > DOWNED_AFTER + 0.3 && cookedPlate(state).grade === 'good'
+        ? 'cheer'
+        : null;
   });
   return (
     <>
-      <mesh geometry={shapes.stool} position={[stance.x, 0, stance.z]} castShadow receiveShadow>
+      <mesh geometry={kit.shapes.stool} position={[stance.x, 0, stance.z]} castShadow receiveShadow>
         <meshStandardMaterial vertexColors roughness={0.6} />
       </mesh>
       <group ref={body}>
         <CharacterRig characterId={characterId} motion={motion} player />
       </group>
-      <group ref={knife}>
-        <mesh geometry={shapes.knife} castShadow>
-          <meshStandardMaterial vertexColors roughness={0.3} metalness={0.4} />
-        </mesh>
-      </group>
-      <group ref={spoon}>
-        <mesh geometry={shapes.spoon} castShadow>
-          <meshStandardMaterial vertexColors roughness={0.7} />
-        </mesh>
-      </group>
+      <primitive object={kit.knife.lying} />
+      <primitive object={kit.spoon.lying} />
     </>
   );
 }
 
-const knifeTurn = new Euler();
 /** Where he looks, up from the worktop: well past the food, so his face stays in the light. */
-const BOARD_LOOK = { x: KITCHEN.knife.x * 2.4, y: 0.42, z: 1.5 };
+const BOARD_LOOK = { x: -0.4, y: 0.42, z: 1.5 };
 const PAN_LOOK = { x: KITCHEN.pan.x * 2, y: 0.5, z: 1.6 };
 const CAMERA_LOOK = { x: 0, y: 1.1, z: 3 };
 
@@ -178,25 +196,41 @@ const LURKS = 0.98;
 
 /** He pushes the food along with a wooden pusher and will not be hurried or slowed. */
 function Feeder({ frame, characterId }: RoleProps): React.JSX.Element {
-  const { top } = frame.current;
+  const { top, knifeZ } = frame.current;
   const stance = useMemo(
     () => cookStance(COOK_BODIES[characterId], top, KITCHEN.near),
     [characterId, top],
   );
-  const hold = useMemo(() => newHold(), []);
-  const grip = useMemo<[Vector3, Vector3]>(() => [new Vector3(), hold.at], [hold]);
-  const motion = useRef<Motion>(standing(0, 0, 0.55));
-  const tool = useRef<Mesh>(null);
-  const reach = useRef(0);
-  const shape = useMemo(() => stirrerShape(0.34, true), []);
-  useEffect(
-    () => () => {
-      shape.dispose();
-    },
-    [shape],
-  );
   const x = stance.x - BESIDE;
   const { z } = stance;
+  const motion = useRef<Motion>(standing(0, 0, 0.55));
+  const reach = useRef(0);
+  const kit = useMemo(() => {
+    const wood = new MeshStandardMaterial({ vertexColors: true, roughness: 0.7 });
+    const shape = stirrerShape(PUSHER_LONG, true);
+    const mesh = new Mesh(shape, wood);
+    mesh.castShadow = true;
+    const hold = newHold();
+    const rest = newHold();
+    rest.at.set(x - 0.08, top, KITCHEN.near + 0.06);
+    pointing(rest.turn, 0.3, 0, 1);
+    return {
+      shape,
+      wood,
+      hold,
+      led: {
+        left: { thing: COOK_TOOLS.pusher, ...hold, shape: mesh },
+        right: { thing: null, ...rest },
+      },
+    };
+  }, [top, x]);
+  useEffect(
+    () => () => {
+      kit.shape.dispose();
+      kit.wood.dispose();
+    },
+    [kit],
+  );
   useFrame((_, delta) => {
     const now = frame.current;
     const { state } = now;
@@ -205,21 +239,19 @@ function Feeder({ frame, characterId }: RoleProps): React.JSX.Element {
     const load = state.board[state.load];
     const flinch = now.sincePaw < 1.1;
     const feeding = load !== undefined && !flinch && now.running;
-    const tail = load === undefined ? -0.72 : knife.x + (fedPast(state) - load.length) * slice;
+    const tail = load === undefined ? 0.4 : (load.length - fedPast(state)) * slice;
     reach.current = ease(reach.current, feeding ? 1 : 0, flinch ? 22 : 6, delta);
-    /* The pusher at the back end of the food; his wrist behind it, over the end of the worktop. */
-    const behind = Math.max(-0.78, tail - 0.012);
-    end.set(
-      -0.72 + (behind + 0.72) * reach.current,
-      top + board.thick + 0.008 + (1 - reach.current) * 0.2,
-      knife.z,
+    /* The pusher at the back end of the food, its handle back over his own side of the worktop. */
+    const behind = boardPlace(knifeZ, Math.min(0.42, Math.max(0.09, tail + 0.012)), 0);
+    const { at, turn } = kit.hold;
+    at.set(
+      -0.34 + (behind.x + 0.34) * reach.current,
+      top + board.thick + 0.012 + (1 - reach.current) * 0.17,
+      behind.z,
     );
-    hold.at.set(end.x * 0.4 - 0.33, end.y + 0.15, stance.wristZ - 0.02);
-    if (tool.current !== null) stirrerInPaw(tool.current, end, hold);
-    grip[0].set(-0.5, top + 0.03, stance.wristZ - 0.03);
+    pointing(turn, at.x + 0.43, at.y - (top + 0.29), at.z - (KITCHEN.near + 0.08));
     const plate = state.phase === 'plate' ? cookedPlate(state) : null;
-    me.grip = plate === null ? grip : null;
-    if (tool.current !== null) tool.current.visible = plate === null;
+    me.led = plate === null ? kit.led : null;
     me.expression = flinch
       ? 'gasp'
       : plate !== null
@@ -230,18 +262,13 @@ function Feeder({ frame, characterId }: RoleProps): React.JSX.Element {
           ? 'smug'
           : 'cheeky';
     me.clip = plate?.grade === 'poor' && now.sincePlated > 1.1 ? 'laugh' : null;
-    const at = plate === null ? knife : KITCHEN.plate;
-    me.lookAt = { x: at.x - x, y: top + 0.3 - stance.liftM, z: at.z + 0.5 - z };
+    const look = plate === null ? { x: knife.x, z: knifeZ } : KITCHEN.plate;
+    me.lookAt = { x: look.x - x, y: top + 0.3 - stance.liftM, z: look.z + 0.5 - z };
   });
   return (
-    <>
-      <group position={[x, stance.liftM, z]}>
-        <CharacterRig characterId={characterId} motion={motion} framed />
-      </group>
-      <mesh ref={tool} geometry={shape} castShadow>
-        <meshStandardMaterial vertexColors roughness={0.7} />
-      </mesh>
-    </>
+    <group position={[x, stance.liftM, z]}>
+      <CharacterRig characterId={characterId} motion={motion} framed />
+    </group>
   );
 }
 

@@ -1,0 +1,10 @@
+import { GALLERIA_INTERIOR, GALLERIA_LEVEL_1_INTERIOR, GALLERIA_LEVEL_2_INTERIOR, GALLERIA_OFFSET, CONCOURSE_ARRIVAL, UPPER_ARRIVALS } from '@roomate/content';
+import { awayFrom, buildPlayFabric, shownInFull } from './src/world/mall/playFabric.ts';
+const t = (g: any) => (g.index?.count ?? g.getAttribute('position').count) / 3;
+for (const [floor, plan] of [['g', GALLERIA_INTERIOR], ['l1', GALLERIA_LEVEL_1_INTERIOR], ['l2', GALLERIA_LEVEL_2_INTERIOR]] as const) {
+  const f = buildPlayFabric(floor, 13); let fixed = 0; for (const { geometry } of f.casters.values()) fixed += t(geometry) * 2; for (const g of f.rails.values()) fixed += t(g);
+  const shop = f.shops.map(() => [0, 0]); for (const ps of f.pieces.values()) for (const p of ps) if (p.shop === undefined) fixed += t(p.geometry); else shop[p.shop]![p.full ? 0 : 1] += t(p.geometry);
+  const at = (x: number, z: number) => fixed + shop.reduce((s, [a, b], i) => s + (shownInFull(true, awayFrom(f.shops[i]!, x, z)) ? a! : b!), 0);
+  let worst = 0, wx = 0, wz = 0; for (let px = 1; px < plan.width; px += 1.5) for (let pz = 1; pz < plan.depth; pz += 1.5) { const n = at(px - GALLERIA_OFFSET.x, pz - GALLERIA_OFFSET.z); if (n > worst) { worst = n; wx = px - 40; wz = pz - 12; } }
+  const a = floor === 'g' ? CONCOURSE_ARRIVAL : UPPER_ARRIVALS[floor]; console.log(floor, 'fixed', Math.round(fixed), 'worst', Math.round(worst), 'at', wx, wz, 'arrival', Math.round(at(a.x, a.z)), 'calls', f.casters.size * 2 + f.pieces.size + f.rails.size);
+}

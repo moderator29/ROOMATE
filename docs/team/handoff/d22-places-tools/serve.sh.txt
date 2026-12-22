@@ -1,0 +1,1 @@
+cd /home/user/lanes/places/apps/client && exec ./node_modules/.bin/vite --port 5378 --strictPort --host 127.0.0.1

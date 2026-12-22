@@ -1,0 +1,52 @@
+import { writeFileSync } from 'node:fs';
+import { flag, launch, seedScript } from '../perf/browser.ts';
+import { mustBeFresh } from './servedFresh.ts';
+import { TIER_QUALITY } from '../../packages/content/src/perf/budgets.ts';
+const out = '/tmp/claude-0/s/044474819786/scratchpad/places/h2-'; const t0 = Date.now(); const T = () => (Date.now() - t0) / 1000; const say = (...a: unknown[]) => console.log(T().toFixed(0), ...a);
+const b = await launch(); const c = await b.newContext({ viewport: { width: 195, height: 422 }, hasTouch: true, isMobile: true }); const page = await c.newPage(); let errors = 0;
+page.on('pageerror', (e) => { errors += 1; say('PAGEERROR', e.message.slice(0, 200)); });
+await page.addInitScript('performance.setResourceTimingBufferSize(20000)'); await page.addInitScript(seedScript(TIER_QUALITY.mid));
+const src = (p: string) => `performance.getEntriesByType('resource').map((e) => e.name).findLast((n) => n.includes('${p}'))`;
+const order = (flag('order') ?? 'galleria-1,galleria-2,galleria').split(',');
+await page.goto(`http://127.0.0.1:5378/?at=${order[0]}&debug=1#play`, { timeout: 100000 });
+const ready = async (s: number) => { for (const until = Date.now() + s * 1000; Date.now() < until; await page.waitForTimeout(250)) if ((await page.evaluate(`(async()=>{const u=${src('/src/perf/worldLoad.ts')};return u===undefined?'':(await import(u)).useWorldLoad.getState().stage})()`)) === 'ready') return true; return false; };
+const setup = `(async () => { const u = performance.getEntriesByType('resource').map((e) => e.name).find((n) => n.includes('react-three_fiber')); const roots = [...(await import(u))._roots.values()]; const s = roots[0].store.getState(); const V = (window.__h ??= {}); V.s = s; V.him = null;
+  const shown = (o) => { for (let x = o; x; x = x.parent) if (!x.visible) return false; return true; }; V.shown = shown;
+  const spot = window.__roomatePerf; let best = 9e9; s.scene.traverse((o) => { if (!o.isSkinnedMesh || !shown(o) || !o.material.isMeshStandardMaterial || /lod/.test(o.name)) return; const p = o.skeleton.bones[0].getWorldPosition(s.camera.position.clone()); const d = Math.hypot(p.x - spot.bodyX, p.z - spot.bodyZ); if (d < best) { best = d; V.him = o; } }); V.off = best;
+  if (!V.hooked) { V.hooked = true; const P = performance.getEntriesByType('resource').map((e) => e.name).find((n) => /deps\\/postprocessing\\.js/.test(n)); if (P) { const C = (await import(P)).EffectComposer; const r = C.prototype.render; C.prototype.render = function (d) { V.composer = this; r.call(this, d); V.drawn = (V.drawn ?? 0) + 1; V.read?.(); }; } const g = s.gl.render; }
+  V.next = (n) => new Promise((d) => { const f = window.__roomatePerf.frames + n; const w = () => window.__roomatePerf.frames >= f ? d() : setTimeout(w, 30); w(); });
+  return V.him ? V.off.toFixed(2) + ' ' + V.him.name : null; })()`;
+const himIn = async (s: number) => { for (const until = Date.now() + s * 1000; Date.now() < until; await page.waitForTimeout(300)) { const r = await page.evaluate(setup); if (r !== null && Number(String(r).split(' ')[0]) < 1) return r; } return null; };
+const rgb = (js = '') => page.evaluate(`(async () => { const V = window.__h, { s, him } = V; ${js}; await V.next(3); const gl = s.gl.getContext(); const bone = him.skeleton.bones.find((x) => /spine2$/i.test(x.name)) ?? him.skeleton.bones[1]; const p = bone.getWorldPosition(s.camera.position.clone()).project(s.camera); const W = gl.drawingBufferWidth, H = gl.drawingBufferHeight; const x = Math.round((p.x + 1) / 2 * W), y = Math.round((p.y + 1) / 2 * H); const n = 9, px = new Uint8Array(n * n * 4);
+  await new Promise((d) => { const take = () => { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.readPixels(x - 4, y - 4, n, n, gl.RGBA, gl.UNSIGNED_BYTE, px); V.read = null; d(); }; if (V.composer && s.gl.info.autoReset === false) V.read = take; else { const o = s.scene.onAfterRender; s.scene.onAfterRender = (...a) => { o.apply(s.scene, a); s.scene.onAfterRender = o; take(); }; } });
+  let r = 0, g = 0, bl = 0; for (let i = 0; i < n * n; i += 1) { r += px[i * 4]; g += px[i * 4 + 1]; bl += px[i * 4 + 2]; } return [r, g, bl].map((v) => Math.round(v / n / n)).join(',') + ' @' + x + ',' + y; })()`);
+const pale = async (where: string) => {
+  const t = async (label: string, on: string, off = '') => { try { say('PALE', where, label, await rgb(on)); if (off) await page.evaluate(`(() => { const V = window.__h, { s, him } = V; ${off}; })()`); } catch (e) { say('PALE', where, label, 'FAILED', String(e).slice(0, 160)); } };
+  say('PALE', where, 'worn', await page.evaluate(`(() => { const m = window.__h.him.material; const i = m.map?.image; const L = []; window.__h.s.scene.traverse((o) => { if (o.isLight && window.__h.shown(o)) L.push(o.type + ' ' + o.intensity.toFixed(2)); }); return JSON.stringify({ mesh: window.__h.him.name, tris: (window.__h.him.geometry.index?.count ?? 0) / 3, colour: m.color.getHexString(), map: m.map ? [i?.width, i?.height, m.map.format, m.map.colorSpace, m.map.name] : null, env: m.envMapIntensity, sceneEnv: window.__h.s.scene.environmentIntensity, rough: m.roughness, metal: m.metalness, op: m.opacity, tr: m.transparent, L, passes: window.__h.composer?.passes.map((p) => p.constructor.name + ':' + (p.effects ?? []).map((e) => e.name).join('+')) }); })()`));
+  await t('as he is', '');
+  await t('discs off', `V.d = []; s.scene.traverse((o) => { if (o.isInstancedMesh && o.renderOrder === 1 && o.material.vertexColors && o.material.transparent && o.visible) { V.d.push(o); o.visible = false; } })`, 'V.d.forEach((o) => { o.visible = true; })');
+  await t('shafts off', `V.d = []; s.scene.traverse((o) => { if (o.isMesh && o.material.blending === 2 && o.visible) { V.d.push(o); o.visible = false; } })`, 'V.d.forEach((o) => { o.visible = true; })');
+  await t('fog off', 'V.f = s.scene.fog; if (V.f?.density !== undefined) { V.fd = V.f.density; V.f.density = 0; }', 'if (V.fd !== undefined) V.f.density = V.fd;');
+  await t('occlusion off', "V.p = V.composer?.passes.find((p) => /N8AO/i.test(p.constructor.name + p.name)); if (V.p) V.p.enabled = false;", 'if (V.p) V.p.enabled = true;');
+  await t('bloom off', "V.e = V.composer?.passes.flatMap((p) => p.effects ?? []).find((e) => /Bloom/.test(e.name)); if (V.e) { V.o = V.e.blendMode.opacity.value; V.e.blendMode.opacity.value = 0; }", 'if (V.e) V.e.blendMode.opacity.value = V.o;');
+  await t('grade off', "V.e = V.composer?.passes.flatMap((p) => p.effects ?? []).find((e) => /LUT/.test(e.name)); if (V.e) { V.o = V.e.blendMode.opacity.value; V.e.blendMode.opacity.value = 0; }", 'if (V.e) V.e.blendMode.opacity.value = V.o;');
+  await t('environment off', 'V.i = s.scene.environmentIntensity; s.scene.environmentIntensity = 0', 's.scene.environmentIntensity = V.i');
+  for (const k of ['Hemisphere', 'Ambient', 'Directional', 'Point', 'Spot']) await t(k + ' off', `V.l = []; s.scene.traverse((o) => { if (o.type === '${k}Light' && o.intensity > 0) { V.l.push([o, o.intensity]); o.intensity = 0; } })`, 'V.l.forEach(([o, i]) => { o.intensity = i; })');
+  await t('his own reflection 0', 'V.i = him.material.envMapIntensity; him.material.envMapIntensity = 0', 'him.material.envMapIntensity = V.i');
+  await t('his own reflection 1.15, as it was', 'V.i = him.material.envMapIntensity; him.material.envMapIntensity = 1.15', 'him.material.envMapIntensity = V.i');
+  await t('his own reflection 0.15', 'V.i = him.material.envMapIntensity; him.material.envMapIntensity = 0.15', 'him.material.envMapIntensity = V.i');
+  await t('his own reflection 0.45', 'V.i = him.material.envMapIntensity; him.material.envMapIntensity = 0.45', 'him.material.envMapIntensity = V.i');
+  await t('his map alone, unlit', `V.m = him.material; V.u ??= {}; const L2 = {}; const U = performance.getEntriesByType('resource').map((e) => e.name).find((n) => /deps\\/three\\.js/.test(n)); const { MeshBasicMaterial } = await import(U); him.material = new MeshBasicMaterial({ map: V.m.map, fog: false })`, 'him.material = V.m');
+};
+const picture = async (at: string, fresh = false) => {
+  if (!(await ready(75))) say(at, 'NEVER READY'); const him = await himIn(12); say(at, 'him', him); if (fresh) await mustBeFresh(page);
+  await page.setViewportSize({ width: 390, height: 844 }); await page.evaluate('window.__h.next(6)').catch(() => page.waitForTimeout(3000));
+  writeFileSync(`${out}${at}.png`, await page.screenshot({ timeout: 50000 })); say(at, 'COST', await page.evaluate(`(() => { const p = window.__roomatePerf; return JSON.stringify({ calls: p.drawCalls, tris: p.triangles, x: +p.x.toFixed(1), z: +p.z.toFixed(1), lens: +p.cameraDistance.toFixed(2), near: p.crowdNear, far: p.crowdFar, left: p.crowdLeftOut, lods: p.characterLods }); })()`));
+  await page.setViewportSize({ width: 195, height: 422 });
+};
+const go = (js: string) => page.evaluate(`(async () => { const { usePlace } = await import(${src('/src/world/place/placeStore.ts')}); const { standingAt } = await import(${src('/src/world/venue/stands.ts')}); const p = ${js}; usePlace.getState().placeAt(p.place, p.landing); })()`);
+for (const [i, at] of order.entries()) { if (i > 0) { await go(`standingAt({ buildings: [], lots: [] }, '${at}')`); await page.waitForTimeout(600); } try { await picture(at, i === 0); } catch (e) { say(at, 'FAILED', String(e).slice(0, 300)); } }
+if (flag('pale') !== undefined) await pale(order.at(-1)!);
+if (flag('pale') !== undefined) { await page.setViewportSize({ width: 390, height: 844 }); for (const n of [0.15, 0.45, 1.15]) { await page.evaluate(`(async () => { window.__h.him.material.envMapIntensity = ${n}; await window.__h.next(4); })()`); writeFileSync(`${out}fur-${n}.png`, await page.screenshot({ timeout: 50000 })); say('fur picture', n); } await page.setViewportSize({ width: 195, height: 422 }); }
+if (flag('pale') !== undefined) try { await go(`{ place: ${JSON.stringify(flag('home') ?? '')}, landing: { x: 2, z: 2.6, facing: 0 } }`); await page.waitForTimeout(600); await ready(40); say('flat him', await himIn(12)); await pale('flat'); writeFileSync(`${out}flat.png`, await page.screenshot({ timeout: 30000 })); } catch (e) { say('flat FAILED', String(e).slice(0, 300)); }
+say('errors', errors); await b.close();

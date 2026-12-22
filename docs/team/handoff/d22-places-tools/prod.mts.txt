@@ -1,0 +1,16 @@
+import { launch, seedScript } from '../perf/browser.ts';
+import { TIER_QUALITY } from '../../packages/content/src/perf/budgets.ts';
+const out = '/tmp/claude-0/s/044474819786/scratchpad/places/'; const b = await launch();
+for (const [name, q] of ([['old', '&oldstack=1'], ['fixed', '']] as const).filter(([n]) => process.argv.includes(n))) {
+  const c = await b.newContext({ viewport: { width: 195, height: 422 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
+  const page = await c.newPage(); page.on('pageerror', (e) => console.log('PAGEERROR', e.message.slice(0, 200)));
+  await page.addInitScript(seedScript(TIER_QUALITY.mid));
+  const t0 = Date.now(); await page.goto(`http://127.0.0.1:5379/?at=galleria&debug=1${q}#play`, { timeout: 60000 });
+  let p: any;
+  const read = `(() => { const p = window.__roomatePerf; const at = document.elementFromPoint(97, 200); return { calls: p?.drawCalls, tris: p?.triangles, passes: p?.postPasses, frames: p?.frames, near: p?.crowdNear, far: p?.crowdFar, place: document.querySelector('[data-testid=play-screen]')?.dataset.place, onTop: at?.tagName, text: document.body.innerText.slice(0, 80) }; })()`;
+  for (; Date.now() - t0 < 150000; await page.waitForTimeout(1000)) { p = await page.evaluate(read); if (p.onTop === 'CANVAS' && p.calls > 20) break; }
+  await page.waitForTimeout(4000); p = await page.evaluate(read);
+  console.log('PRODUCTION', name, Math.round((Date.now() - t0) / 1000) + ' s', JSON.stringify(p));
+  await page.screenshot({ path: `${out}prod-${name}.png`, timeout: 40000 }); await c.close();
+}
+await b.close();

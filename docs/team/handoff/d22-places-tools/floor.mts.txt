@@ -1,0 +1,39 @@
+import { writeFileSync } from 'node:fs';
+import { flag, launch, seedScript } from '../perf/browser.ts';
+import { mustBeFresh } from './servedFresh.ts';
+import { TIER_QUALITY } from '../../packages/content/src/perf/budgets.ts';
+const out = '/tmp/claude-0/s/044474819786/scratchpad/places/f1-'; const t0 = Date.now(); const T = () => (Date.now() - t0) / 1000; const say = (...a: unknown[]) => console.log(T().toFixed(0), ...a);
+const b = await launch(); const c = await b.newContext({ viewport: { width: 195, height: 422 }, hasTouch: true, isMobile: true }); const page = await c.newPage(); let errors = 0;
+page.on('pageerror', (e) => { errors += 1; say('PAGEERROR', e.message.slice(0, 200)); });
+await page.addInitScript('performance.setResourceTimingBufferSize(20000)'); await page.addInitScript(seedScript(TIER_QUALITY.mid));
+const src = (p: string) => `performance.getEntriesByType('resource').map((e) => e.name).findLast((n) => n.includes('${p}'))`;
+const order = (flag('order') ?? 'galleria-1,galleria-2,galleria').split(',');
+await page.goto(`http://127.0.0.1:5378/?at=${order[0]}&debug=1#play`, { timeout: 100000 });
+const ready = async (s: number) => { for (const until = Date.now() + s * 1000; Date.now() < until; await page.waitForTimeout(250)) if ((await page.evaluate(`(async()=>{const u=${src('/src/perf/worldLoad.ts')};return u===undefined?'':(await import(u)).useWorldLoad.getState().stage})()`)) === 'ready') return true; return false; };
+const setup = `(async () => { const u = performance.getEntriesByType('resource').map((e) => e.name).find((n) => n.includes('react-three_fiber')); const roots = [...(await import(u))._roots.values()]; const s = roots[0].store.getState(); const V = (window.__h ??= {}); V.s = s; V.him = null;
+  const shown = (o) => { for (let x = o; x; x = x.parent) if (!x.visible) return false; return true; }; V.shown = shown;
+  const spot = window.__roomatePerf; let best = 9e9; s.scene.traverse((o) => { if (!o.isSkinnedMesh || !shown(o) || !o.material.isMeshStandardMaterial || /lod/.test(o.name)) return; const p = o.skeleton.bones[0].getWorldPosition(s.camera.position.clone()); const d = Math.hypot(p.x - spot.bodyX, p.z - spot.bodyZ); if (d < best) { best = d; V.him = o; } }); V.off = best;
+  if (!V.hooked) { V.hooked = true; const P = performance.getEntriesByType('resource').map((e) => e.name).find((n) => /deps\\/postprocessing\\.js/.test(n)); if (P) { const C = (await import(P)).EffectComposer; const r = C.prototype.render; C.prototype.render = function (d) { V.composer = this; r.call(this, d); V.drawn = (V.drawn ?? 0) + 1; V.read?.(); }; } const g = s.gl.render; }
+  V.next = (n) => new Promise((d) => { const f = window.__roomatePerf.frames + n; const w = () => window.__roomatePerf.frames >= f ? d() : setTimeout(w, 30); w(); });
+  return V.him ? V.off.toFixed(2) + ' ' + V.him.name : null; })()`;
+const himIn = async (s: number) => { for (const until = Date.now() + s * 1000; Date.now() < until; await page.waitForTimeout(300)) { const r = await page.evaluate(setup); if (r !== null && Number(String(r).split(' ')[0]) < 1) return r; } return null; };
+const picture = async (at: string, fresh = false) => {
+  if (!(await ready(75))) say(at, 'NEVER READY'); const him = await himIn(12); say(at, 'him', him); if (fresh) await mustBeFresh(page);
+  await page.setViewportSize({ width: 390, height: 844 }); await page.evaluate('window.__h.next(6)').catch(() => page.waitForTimeout(3000));
+  writeFileSync(`${out}${at}.png`, await page.screenshot({ timeout: 50000 })); say(at, 'COST', await page.evaluate(`(() => { const p = window.__roomatePerf; return JSON.stringify({ calls: p.drawCalls, tris: p.triangles, x: +p.x.toFixed(1), z: +p.z.toFixed(1), lens: +p.cameraDistance.toFixed(2), near: p.crowdNear, far: p.crowdFar, left: p.crowdLeftOut, lods: p.characterLods }); })()`));
+  await page.setViewportSize({ width: 195, height: 422 });
+};
+const go = (js: string) => page.evaluate(`(async () => { const { usePlace } = await import(${src('/src/world/place/placeStore.ts')}); const { standingAt } = await import(${src('/src/world/venue/stands.ts')}); const p = ${js}; usePlace.getState().placeAt(p.place, p.landing); })()`);
+for (const [i, at] of order.entries()) { if (i > 0) { await go(`standingAt({ buildings: [], lots: [] }, '${at}')`); await page.waitForTimeout(600); } try { await picture(at, i === 0); } catch (e) { say(at, 'FAILED', String(e).slice(0, 300)); } }
+/* Walking off, half a second apart, then stopping: anticipation, feet, the crowd round him. */
+const strip = async (at: string) => {
+  const one = async (n: number) => writeFileSync(`${out}${at}-m${n}.png`, await page.screenshot({ timeout: 30000 }));
+  const where = () => page.evaluate(`(() => { const p = window.__roomatePerf; return [p.x, p.z, p.frames].map((v) => +v.toFixed(2)).join(','); })()`);
+  await page.locator('body').press('Shift').catch(() => undefined);
+  await page.keyboard.down('w'); const seen: unknown[] = [];
+  for (let n = 0; n < 6; n += 1) { await page.evaluate('window.__h.next(1)'); await one(n); seen.push(await where()); }
+  await page.keyboard.up('w'); for (let n = 6; n < 8; n += 1) { await page.evaluate('window.__h.next(2)'); await one(n); seen.push(await where()); }
+  say(at, 'MOTION x,z,frame', seen.join(' | '));
+};
+await strip(order.at(-1)!).catch((e) => say('strip FAILED', String(e).slice(0, 200)));
+say('errors', errors); await b.close();

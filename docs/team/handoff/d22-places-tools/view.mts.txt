@@ -1,0 +1,25 @@
+import { Frustum, Matrix4, PerspectiveCamera, Vector3, Sphere } from 'three';
+import { UPPER_ARRIVALS, MALL_DRESSING, mallLevelY, furnitureModelUrl, CAMERA_INDOOR } from '@roomate/content';
+import { awayFrom, buildPlayFabric, shownInFull } from './src/world/mall/playFabric.ts';
+import { shopDressing } from './src/world/mall/shopDressing.ts';
+import { MALL_TILES } from './src/world/mall/mallTiles.ts';
+import { existsSync, readFileSync } from 'node:fs';
+const trisOf = (g: any) => (g.index?.count ?? g.getAttribute('position').count) / 3;
+const glb = new Map<string, number>();
+const partTris = (asset: string, part: string, level: 0 | 1 | 2): number => { const k = asset + part + level; const was = glb.get(k); if (was !== undefined) return was; const f = 'public' + furnitureModelUrl(asset as never, level); if (!existsSync(f)) { console.log('no file', f); return 0; } const b = readFileSync(f); const j = JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString()); let n = 0; const walk = (i: number) => { const d = j.nodes[i]; if (d.mesh !== undefined) for (const p of j.meshes[d.mesh].primitives) n += j.accessors[p.indices ?? p.attributes.POSITION].count / 3; (d.children ?? []).forEach(walk); }; const at = j.nodes.findIndex((x: any) => x.name === part || x.name?.replace(/[\s.]/g, '') === part.replace(/[\s.]/g, '')); if (at < 0) console.log('no part', part); else walk(at); glb.set(k, n); return n; };
+for (const [floor, a] of Object.entries({ g: { x: 0, z: 0, facing: 0, ...(await import('@roomate/content')).GALLERIA_INTERIOR.spawnPoints[0] }, ...UPPER_ARRIVALS }) as any) {
+  let { x, z } = a; const o = (await import('@roomate/content')).GALLERIA_OFFSET; if (floor === 'g') { x -= o.x; z -= o.z; }
+  const face = (floor === 'g' ? 90 : a.facing) * Math.PI / 180; const y = mallLevelY(floor);
+  const cam = new PerspectiveCamera(CAMERA_INDOOR.fov, 390 / 844, 0.1, 200); cam.position.set(x - Math.sin(face) * 4.4, y + 2.1, z - Math.cos(face) * 4.4); cam.lookAt(new Vector3(x + Math.sin(face) * 2, y + 0.9, z + Math.cos(face) * 2)); cam.updateMatrixWorld(true);
+  const fr = new Frustum().setFromProjectionMatrix(new Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+  const f = buildPlayFabric(floor as never, 14); const full = f.shops.map((s) => shownInFull(true, awayFrom(s, x, z)));
+  const seen = (g: any) => { g.computeBoundingSphere(); return fr.intersectsSphere(g.boundingSphere); };
+  let cast = 0, plainly = 0; const by = new Map<string, number>(); const shops = new Map<number, number>();
+  for (const { key, geometry } of f.casters.values()) { cast += trisOf(geometry); by.set('caster ' + key, (by.get('caster ' + key) ?? 0) + trisOf(geometry) * (seen(geometry) ? 2 : 1)); }
+  for (const [k, g] of f.rails) by.set('rail ' + k, trisOf(g));
+  for (const [k, ps] of f.pieces) for (const p of ps) if ((p.shop === undefined || full[p.shop] === p.full) && seen(p.geometry)) { by.set('piece ' + k, (by.get('piece ' + k) ?? 0) + trisOf(p.geometry)); if (p.shop !== undefined) shops.set(p.shop, (shops.get(p.shop) ?? 0) + trisOf(p.geometry)); else plainly += trisOf(p.geometry); }
+  const fabric = [...by.values()].reduce((s, n) => s + n, 0); let dress = 0; const rows: [string, number][] = [];
+  for (const p of [...MALL_DRESSING, ...shopDressing()]) { let n = 0; for (const q of p.places) { if (Math.abs(q.y - y) > 4 || q.y < y - 0.5) continue; const away = Math.hypot(q.x - x, q.z - z); if (!fr.intersectsSphere(new Sphere(new Vector3(q.x, q.y + 0.4, q.z), 0.9))) continue; const lv = p.shadow ? (away < MALL_TILES.nearM ? p.level : away < MALL_TILES.goneM ? 2 : -1) : p.level; if (lv >= 0) n += partTris(p.asset, p.part, lv as 2); } dress += n; if (n) rows.push([p.part, n]); }
+  console.log('\n' + floor, 'fabric in view', Math.round(fabric), '| shops', JSON.stringify([...shops].map(([i, n]) => [i, Math.round(n), full[i] ? 'FULL' : 'plain'])), '| common', Math.round(plainly), '| furniture', Math.round(dress));
+  console.log('  top', [...by].sort((p, q) => q[1] - p[1]).slice(0, 9).map(([k, n]) => k + ' ' + Math.round(n)).join(', ')); console.log('  furn', rows.sort((p, q) => q[1] - p[1]).slice(0, 6).map(([k, n]) => k + ' ' + Math.round(n)).join(', '));
+}

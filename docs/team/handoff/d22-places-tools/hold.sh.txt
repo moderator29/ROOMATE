@@ -1,0 +1,4 @@
+cd /home/user/lanes/places
+curl -sf -o /dev/null http://127.0.0.1:5378/ || { echo "server down"; exit 1; }
+H=$(grep -o "HOME=.*" /tmp/claude-0/s/044474819786/scratchpad/places/home | cut -d= -f2)
+flock -w 5400 /tmp/roomate-render.lock timeout -k 5 174 pnpm exec tsx tools/world/.hold.mts --home "$H" "$@"; echo "hold-exit $?"

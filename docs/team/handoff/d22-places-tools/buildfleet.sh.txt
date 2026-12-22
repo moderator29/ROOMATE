@@ -1,0 +1,1 @@
+cd /home/user/lanes/places-view/apps/client && /home/user/lanes/heavy.sh pnpm exec vite build --outDir /tmp/claude-0/s/044474819786/scratchpad/places/prod-fleet --emptyOutDir > /tmp/claude-0/s/044474819786/scratchpad/places/buildfleet.log 2>&1; echo "build-exit $?"

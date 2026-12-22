@@ -1,0 +1,17 @@
+import { launch, seedScript } from '../perf/browser.ts';
+import { TIER_QUALITY } from '../../packages/content/src/perf/budgets.ts';
+const out = '/tmp/claude-0/s/044474819786/scratchpad/places/'; const b = await launch(); let errors = 0;
+const c = await b.newContext({ viewport: { width: 195, height: 422 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
+const page = await c.newPage();
+page.on('pageerror', (e) => { errors += 1; if (errors < 6) console.log('PAGEERROR', e.message.slice(0, 300)); });
+const said: string[] = [];
+page.on('console', (m) => { if (m.type() === 'error') said.push(m.text().slice(0, 200)); });
+await page.addInitScript(seedScript(TIER_QUALITY.mid));
+const t0 = Date.now(); await page.goto(`http://127.0.0.1:5379/?at=airport&stand=${process.argv[2] ?? '2,41,0'}&hour=12&debug=1#play`, { timeout: 60000 });
+const read = `(() => { const p = window.__roomatePerf; const at = document.elementFromPoint(97, 200); return { calls: p?.drawCalls, tris: p?.triangles, frames: p?.frames, x: p?.x, z: p?.z, place: document.querySelector('[data-testid=play-screen]')?.dataset.place, onTop: at?.tagName, text: document.body.innerText.slice(0, 80) }; })()`;
+let p: any; for (; Date.now() - t0 < 135000; await page.waitForTimeout(1000)) { p = await page.evaluate(read); if (p.onTop === 'CANVAS' && p.calls > 20) break; }
+await page.setViewportSize({ width: 390, height: 844 });
+for (let i = 0; i < 3; i += 1) { await page.waitForTimeout(3000); await page.screenshot({ path: `${out}fleetprod-${i}.png`, timeout: 40000 }); }
+p = await page.evaluate(read);
+console.log('PRODUCTION old fleet', Math.round((Date.now() - t0) / 1000) + ' s', JSON.stringify(p), 'page errors', errors, 'console errors', said.length, JSON.stringify([...new Set(said)].slice(0, 6)));
+await b.close();

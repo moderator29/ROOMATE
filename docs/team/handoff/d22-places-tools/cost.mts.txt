@@ -9,8 +9,11 @@ await page.addInitScript(seedScript(TIER_QUALITY.mid));
 for (const one of at.split(',')) {
 await page.goto('about:blank');
 await page.goto(`http://127.0.0.1:${port}/?at=${one}&debug=1#play`, { timeout: 100000 });
-await page.waitForFunction(`import('/src/perf/worldLoad.ts').then(m=>m.useWorldLoad.getState().stage==='ready')`, undefined, { timeout: 60000, polling: 500 });
-await page.waitForTimeout(12000);
+for (const until = Date.now() + 120000; ; await page.waitForTimeout(500)) {
+  const ok = await page.evaluate(`(async()=>{const u=performance.getEntriesByType('resource').map(e=>e.name).findLast(n=>n.includes('/src/perf/worldLoad.ts'));return u!==undefined&&(await import(u)).useWorldLoad.getState().stage==='ready'&&window.__roomatePerf?.crowdNear>3})()`);
+  if (ok) break; if (Date.now() > until) throw new Error('never ready');
+}
+await page.waitForTimeout(3000);
 console.log(one, await page.evaluate(`(async () => {
   const url = performance.getEntriesByType('resource').map((r) => r.name).find((n) => n.includes('react-three_fiber'));
   const f = await import(url); const root = [...f._roots.values()][0]; const s = root.store.getState(); const gl = s.gl;
@@ -18,12 +21,12 @@ console.log(one, await page.evaluate(`(async () => {
   gl.renderBufferDirect = function (cam, scene, g, m, obj, group) {
     const b0 = gl.info.render.calls, t0 = gl.info.render.triangles; o.call(this, cam, scene, g, m, obj, group);
     let p = obj, path = []; while (p && path.length < 5) { if (p.name) path.push(p.name); p = p.parent; }
-    const k = (cam.isPerspectiveCamera ? 'V ' : 'S ') + obj.type + (obj.isInstancedMesh ? 'x' + obj.count : '') + ' ' + (path.join('<') || '-') + ' m:' + (m.name || m.type) + ' ' + (m.color ? m.color.getHexString() : '');
+    const k = (cam.isPerspectiveCamera ? 'V ' : 'S ') + obj.type + (obj.isInstancedMesh ? 'x' + obj.count : '') + ' ' + (path.join('<') || '-') + ' g:' + (g.type + ':' + Math.round((g.index?.count ?? g.attributes.position?.count ?? 0) / 3)) + ' m:' + (m.name || m.type) + ' ' + (m.color ? m.color.getHexString() : '');
     const r = rows.get(k) ?? [0, 0]; r[0] += gl.info.render.calls - b0; r[1] += gl.info.render.triangles - t0; rows.set(k, r); };
   await new Promise((d) => { const n = gl.info.render.frame; const w = () => gl.info.render.frame > n + 40 ? d() : setTimeout(w, 100); rows.clear(); let one = false; const r = gl.info.reset.bind(gl.info); gl.info.reset = () => { r(); if (one) { d(); } else { rows.clear(); one = true; } }; });
   gl.renderBufferDirect = o;
   const seen = []; s.scene.traverse((x) => { if (x.isInstancedMesh || x.isSkinnedMesh) { let v = true, p = x; while (p) { v &&= p.visible; p = p.parent; } seen.push((x.isSkinnedMesh ? 'skin' : 'inst') + ' ' + (x.name || x.geometry.name || '-') + ' n=' + (x.count ?? 1) + ' vis=' + v + ' tris=' + (x.geometry.index ? x.geometry.index.count : x.geometry.attributes.position?.count ?? 0) / 3 + ' ' + x.material.type); } });
-  return 'BODIES ' + seen.join(' ~ ') + ' ~ ' + [...rows].sort((a, b) => b[1][1] - a[1][1]).slice(0, 14).map(([k, v]) => v[0] + ' calls ' + Math.round(v[1]) + ' tris  ' + k).join('\\n') + '\\nTOTAL ' + [...rows.values()].reduce((a, v) => [a[0] + v[0], a[1] + v[1]], [0, 0]);
+  return 'BODIES ' + seen.join(' ~ ') + ' ~ ' + [...rows].sort((a, b) => b[1][1] - a[1][1]).slice(0, 34).map(([k, v]) => v[0] + ' calls ' + Math.round(v[1]) + ' tris  ' + k).join('\\n') + '\\nTOTAL ' + [...rows.values()].reduce((a, v) => [a[0] + v[0], a[1] + v[1]], [0, 0]);
 })()`));
 }
 await b.close();

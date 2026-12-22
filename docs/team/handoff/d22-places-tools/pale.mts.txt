@@ -1,0 +1,44 @@
+import { flag, launch, seedScript } from '../perf/browser.ts';
+import { TIER_QUALITY } from '../../packages/content/src/perf/budgets.ts';
+import { execFileSync } from 'node:child_process';
+import { writeFileSync } from 'node:fs';
+const out = '/tmp/claude-0/s/044474819786/scratchpad/places/';
+const b = await launch();
+for (const q of (flag('q') ?? 'at=galleria').split(',')) {
+  const name = q.replace(/\W+/g, '-');
+  const c = await b.newContext({ viewport: { width: 195, height: 422 }, hasTouch: true, isMobile: true });
+  const page = await c.newPage();
+  await page.addInitScript('performance.setResourceTimingBufferSize(20000)');
+  await page.addInitScript(seedScript(TIER_QUALITY.mid));
+  await page.goto(`http://127.0.0.1:5378/?${q}&debug=1#play`, { timeout: 100000 });
+  for (const until = Date.now() + 90000; ; await page.waitForTimeout(250)) {
+    const stage = await page.evaluate(`(async()=>{const u=performance.getEntriesByType('resource').map(e=>e.name).findLast(n=>n.includes('/src/perf/worldLoad.ts'));return u===undefined?'':(await import(u)).useWorldLoad.getState().stage})()`);
+    if (stage === 'ready' && (await page.evaluate('window.__roomatePerf?.postPasses > 0'))) break;
+    if (Date.now() > until) throw new Error('never ready: ' + stage);
+  }
+  await page.waitForTimeout(6000);
+  await page.evaluate(`(async () => {
+    const u = performance.getEntriesByType('resource').map((e) => e.name).find((n) => n.includes('react-three_fiber'));
+    const s = [...(await import(u))._roots.values()][0].store.getState(); const T = window.__pale = { s };
+    s.scene.traverse((o) => { if (o.isSkinnedMesh && o.visible && !T.him && o.material.isMeshStandardMaterial && !String(o.name).includes('lod')) T.him = o; });
+    T.frames = (n) => new Promise((d) => { const f = s.gl.info.render.frame + n * 3; const w = () => s.gl.info.render.frame >= f ? d() : setTimeout(w, 50); w(); });
+    const o = s.gl.renderBufferDirect; T.drawn = null;
+    s.gl.renderBufferDirect = function (cam, sc, g, m, obj, gr) { if (obj === T.him && cam === s.camera) T.drawn = { type: m.type, sameAsWorn: m === obj.material, opacity: m.opacity, transparent: m.transparent, alphaHash: m.alphaHash, alphaTest: m.alphaTest, color: m.color?.getHexString(), roughness: m.roughness, envMapIntensity: m.envMapIntensity, emissive: m.emissive?.getHexString(), emissiveIntensity: m.emissiveIntensity, map: !!m.map }; return o.call(this, cam, sc, g, m, obj, gr); };
+  })()`);
+  const snap = async (label: string, js: string) => {
+    await page.evaluate(`(async () => { const { s, him, frames } = window.__pale; ${js}; await frames(3); })()`);
+    const buf = await page.screenshot({ timeout: 60000 });
+    writeFileSync(`${out}pale-${name}-${label}.png`, buf);
+    const at = (x: number, y: number) => execFileSync('convert', [`${out}pale-${name}-${label}.png`, '-crop', `7x7+${x - 3}+${y - 3}`, '-resize', '1x1!', '-format', '%[fx:round(255*u.r)],%[fx:round(255*u.g)],%[fx:round(255*u.b)]', 'info:']).toString();
+    const p = await page.evaluate(`(() => { const { s, him } = window.__pale; const v = s.camera.position.clone(); him.getWorldPosition(v); const b = him.skeleton.bones.find((x) => /spine/i.test(x.name)) ?? him.skeleton.bones[1]; b.getWorldPosition(v); v.project(s.camera); return [Math.round((v.x + 1) / 2 * s.size.width), Math.round((1 - v.y) / 2 * s.size.height)]; })()`) as [number, number];
+    console.log(name, label, 'pixel', p.join(','), 'rgb', at(Math.min(190, Math.max(4, p[0])), Math.min(416, Math.max(4, p[1]))));
+  };
+  await snap('as-is', '');
+  console.log(name, 'drawn with', JSON.stringify(await page.evaluate(`(() => { const { s, drawn } = window.__pale; const L = []; s.scene.traverse((o) => { if (o.isLight && o.visible) L.push(o.type + ' ' + o.intensity.toFixed(2)); }); return { drawn, fog: s.scene.fog ? [s.scene.fog.type ?? s.scene.fog.constructor.name, s.scene.fog.density, s.scene.fog.near, s.scene.fog.far, s.scene.fog.color.getHexString()] : null, env: s.scene.environmentIntensity, L, dist: s.camera.position.distanceTo(window.__pale.him.getWorldPosition(s.camera.position.clone())), nearFadeMin: window.__roomatePerf?.nearFadeMin }; })()`)));
+  await snap('no-fog', 's.scene.fog && (s.scene.fog.density = 0)');
+  await snap('no-env', 's.scene.environmentIntensity = 0');
+  await snap('magenta', `s.scene.environmentIntensity = 0; s.scene.traverse((o) => { if ((o.isMesh || o.isLine || o.isPoints) && o !== him) o.visible = false; }); const C = him.material.color.constructor; s.scene.background = new C(1, 0, 1)`);
+  await snap('green', `s.scene.background = new him.material.color.constructor(0, 1, 0)`);
+  await c.close();
+}
+await b.close();

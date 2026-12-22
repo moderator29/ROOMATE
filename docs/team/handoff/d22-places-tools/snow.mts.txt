@@ -1,0 +1,26 @@
+import { writeFileSync } from 'node:fs';
+import { launch, seedScript } from '../perf/browser.ts';
+import { mustBeFresh } from './servedFresh.ts';
+import { TIER_QUALITY } from '../../packages/content/src/perf/budgets.ts';
+const out = '/tmp/claude-0/s/044474819786/scratchpad/places/snow3-'; const t0 = Date.now(); const say = (...a: unknown[]) => console.log(((Date.now() - t0) / 1000).toFixed(0), ...a);
+const b = await launch(); const c = await b.newContext({ viewport: { width: 195, height: 422 }, hasTouch: true, isMobile: true }); const page = await c.newPage(); page.on('pageerror', (e) => say('PAGEERROR', e.message.slice(0, 200)));
+await page.addInitScript('performance.setResourceTimingBufferSize(20000)'); await page.addInitScript(seedScript(TIER_QUALITY.mid));
+await page.goto('http://127.0.0.1:5378/?at=corner-shop&hour=12.3&debug=1#play', { timeout: 100000 });
+const src = (p: string) => `performance.getEntriesByType('resource').map((e) => e.name).findLast((n) => n.includes('${p}'))`;
+for (const until = Date.now() + 110000; ; await page.waitForTimeout(300)) { if ((await page.evaluate(`(async()=>{const u=${src('/src/perf/worldLoad.ts')};return u===undefined?'':(await import(u)).useWorldLoad.getState().stage})()`)) === 'ready') break; if (Date.now() > until) { say('NEVER READY'); await b.close(); process.exit(1); } }
+say('ready'); await mustBeFresh(page); await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(1500);
+const shot = async (n: string) => { writeFileSync(`${out}${n}.png`, await page.screenshot({ timeout: 50000 })); say('shot', n, await page.evaluate(`(() => { const p = window.__roomatePerf; return JSON.stringify({ calls: p.drawCalls, tris: p.triangles, near: p.crowdNear, far: p.crowdFar, farNearestM: +p.crowdFarNearestM?.toFixed(1), x: +p.x.toFixed(1), z: +p.z.toFixed(1) }); })()`)); };
+await page.evaluate(`(async () => { const { usePlace } = await import(${src('/src/world/place/placeStore.ts')}); usePlace.getState().placeAt(usePlace.getState().place, { x: -21.3, z: 18, facing: 1.5 * Math.PI }); })()`);
+await page.waitForTimeout(5000);
+/* Turned as a player turns it, by dragging, until it looks west down the Row. */
+const heading = async () => Number(await page.evaluate(`(async () => { const u = ${src('react-three_fiber')}; const s = [...(await import(u))._roots.values()][0].store.getState(); const e = s.camera.matrixWorld.elements; return Math.atan2(-e[8], -e[10]) * 180 / Math.PI; })()`));
+const off = (h: number) => ((h - 270 + 540) % 360) - 180; let h0 = await heading(); let perPx = 0;
+for (let i = 0; i < 7 && Math.abs(off(h0)) > 12; i += 1) {
+  const dx = perPx === 0 ? 60 : Math.max(-150, Math.min(150, -off(h0) / perPx)); const x0 = dx > 0 ? 200 : 340;
+  await page.mouse.move(x0, 420); await page.mouse.down(); for (let k = 1; k <= 6; k += 1) { await page.mouse.move(x0 + (dx * k) / 6, 420); await page.waitForTimeout(60); } await page.mouse.up(); await page.waitForTimeout(1500);
+  const h1 = await heading(); const moved = ((h1 - h0 + 540) % 360) - 180; say('dragged', Math.round(dx), 'heading', h0.toFixed(0), '->', h1.toFixed(0)); if (Math.abs(moved) > 2) perPx = moved / dx; h0 = h1;
+}
+await page.waitForTimeout(4000);
+await shot('after');
+say('flags off', await page.evaluate(`(async () => { const u = ${src('react-three_fiber')}; const s = [...(await import(u))._roots.values()][0].store.getState(); let n = 0; s.scene.traverse((o) => { if (o.isInstancedMesh && o.userData.roomateNoSnow && o.material.isMeshLambertMaterial && o.geometry.getAttribute('aBake')) { o.userData = {}; n += 1; } }); return n; })()`));
+await page.waitForTimeout(9000); await shot('before'); await b.close();

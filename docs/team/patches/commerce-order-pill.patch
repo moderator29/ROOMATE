@@ -1,0 +1,874 @@
+From b8cfc16da1e4684a7487dfb5f10c25e3fd534daa Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 16:32:04 +0000
+Subject: [PATCH] The counter's pill stands where a thumb can reach it, on
+ either side
+
+The "Order here" pill was drawn off the bottom left corner. One element
+both placed itself (absolute) and took a control's `position: relative`,
+and with places fetched late whichever sheet landed last won. The pill is
+one component now: a wrapper that only says where it stands, and the
+control inside it. The two huds that worked round this need not any more.
+
+Held upright it stands over the Go key, clear of the stick, and it answers
+to a whole 44 px. Outside the flat the page never knew which side the stick
+was on, so nothing there kept to the other thumb: the flag now goes with
+the stick and not with the flat's HUD.
+
+A browser test measures it at 390x844, 360x740 and 844x390 with the stick
+on each side, as loaded and after a late sheet, and walks the whole errand:
+up to the counter, tap, order, pay, fed.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01M1K9uuiHm7Y7vn6rsbssVu
+---
+ apps/client/src/game/FlatGame.tsx             |   2 +
+ apps/client/src/hud/HudFlags.tsx              |  23 ++-
+ .../src/world/activity/ActivityDesk.tsx       |  24 +--
+ .../client/src/world/airport/AirportVisit.tsx |  22 +--
+ .../world/airport/cabin/play/CabinRideHud.tsx |  29 +--
+ .../airport/cabin/play/cabinRide.module.css   |  10 -
+ .../src/world/coast/play/CoastTripHud.tsx     |  27 +--
+ .../src/world/coast/play/trip.module.css      |  11 --
+ apps/client/src/world/commerce/OrderPanel.tsx |  38 ++--
+ apps/client/src/world/hospital/MendVisit.tsx  |  48 ++---
+ .../src/world/rail/ride/TrainRideHud.tsx      |  27 +--
+ apps/client/src/world/venue/CounterPrompt.tsx |  40 ++--
+ apps/client/src/world/venue/PromptPill.tsx    |  58 ++++++
+ apps/client/src/world/venue/prompt.module.css |  28 ++-
+ tests/e2e/order-pill.spec.ts                  | 179 ++++++++++++++++++
+ 15 files changed, 359 insertions(+), 207 deletions(-)
+ create mode 100644 apps/client/src/world/venue/PromptPill.tsx
+ create mode 100644 tests/e2e/order-pill.spec.ts
+
+diff --git a/apps/client/src/game/FlatGame.tsx b/apps/client/src/game/FlatGame.tsx
+index 815203da2..ee54462f8 100644
+--- a/apps/client/src/game/FlatGame.tsx
++++ b/apps/client/src/game/FlatGame.tsx
+@@ -88,6 +88,7 @@ import { ContainerContents } from '../scene/things/ContainerContents.tsx';
+ import { Joystick } from '../input/Joystick.tsx';
+ import { useInput, type InputSource } from '../input/useInput.ts';
+ import { Hud } from '../hud/Hud.tsx';
++import { StickFlag } from '../hud/HudFlags.tsx';
+ import { WayOut } from '../hud/WayOut.tsx';
+ import { StreetHud } from '../hud/StreetHud.tsx';
+ import { Footsteps } from '../audio/Footsteps.tsx';
+@@ -1079,6 +1080,7 @@ export function FlatGame({
+         {inFlat ? <ShowcaseOverlay /> : null}
+         <PlayNetBar selfAt={focus} />
+         <ContextTheme />
++        <StickFlag />
+         {inFlat ? (
+           <Hud game={game} {...(onSettings === undefined ? {} : { onSettings })} />
+         ) : (
+diff --git a/apps/client/src/hud/HudFlags.tsx b/apps/client/src/hud/HudFlags.tsx
+index e8811b08e..05fab8c85 100644
+--- a/apps/client/src/hud/HudFlags.tsx
++++ b/apps/client/src/hud/HudFlags.tsx
+@@ -25,6 +25,22 @@ export interface HudFlagsProps {
+ }
+ 
+ export function HudFlags({ panel }: HudFlagsProps): null {
++  useEffect(() => {
++    if (panel) document.documentElement.dataset.panel = 'on';
++    return () => {
++      delete document.documentElement.dataset.panel;
++    };
++  }, [panel]);
++
++  return null;
++}
++
++/**
++ * Which side the stick is on, as `data-stick`. It goes with the stick, not
++ * with the flat's HUD: out of doors there is no HUD, and the keys and pills
++ * there still have to keep to the other thumb.
++ */
++export function StickFlag(): null {
+   const stickSide = useProfile((state) => state.settings.stickSide);
+ 
+   useEffect(() => {
+@@ -34,12 +50,5 @@ export function HudFlags({ panel }: HudFlagsProps): null {
+     };
+   }, [stickSide]);
+ 
+-  useEffect(() => {
+-    if (panel) document.documentElement.dataset.panel = 'on';
+-    return () => {
+-      delete document.documentElement.dataset.panel;
+-    };
+-  }, [panel]);
+-
+   return null;
+ }
+diff --git a/apps/client/src/world/activity/ActivityDesk.tsx b/apps/client/src/world/activity/ActivityDesk.tsx
+index f61e0ee41..44d257072 100644
+--- a/apps/client/src/world/activity/ActivityDesk.tsx
++++ b/apps/client/src/world/activity/ActivityDesk.tsx
+@@ -44,12 +44,12 @@ import {
+   type SessionStage,
+   type SimClock,
+ } from '@roomate/sim';
+-import { Button, CoinChip, Sheet, tap } from '../../ui/index.ts';
++import { Button, CoinChip, Sheet } from '../../ui/index.ts';
+ import { useToasts } from '../../state/toasts.ts';
+ import { useActivity } from '../../state/activity.ts';
+ import { playSound } from '../../audio/bus.ts';
+ import type { GameApi } from '../../game/types.ts';
+-import promptStyles from '../venue/prompt.module.css';
++import { PromptPill } from '../venue/PromptPill.tsx';
+ import { ACTIVITY_ICONS } from './activityIcons.ts';
+ import { JumpExperience } from './JumpExperience.tsx';
+ import { useJump } from './jumpStore.ts';
+@@ -212,23 +212,15 @@ export function ActivityDesk({
+       ) : null}
+ 
+       {near !== null && !open && !jumping ? (
+-        <button
+-          type="button"
+-          className={promptStyles.prompt}
+-          data-testid="activity-desk-prompt"
+-          onClick={() => {
+-            tap();
++        <PromptPill
++          icon={<DeskIcon desk={near} />}
++          label={near.label}
++          testId="activity-desk-prompt"
++          onPress={() => {
+             setSaid(null);
+             setOpen(true);
+           }}
+-        >
+-          <span className={promptStyles.icon}>
+-            <DeskIcon desk={near} />
+-          </span>
+-          <span className={promptStyles.text}>
+-            <span>{near.label}</span>
+-          </span>
+-        </button>
++        />
+       ) : null}
+ 
+       {near !== null ? (
+diff --git a/apps/client/src/world/airport/AirportVisit.tsx b/apps/client/src/world/airport/AirportVisit.tsx
+index a77101979..e843c3317 100644
+--- a/apps/client/src/world/airport/AirportVisit.tsx
++++ b/apps/client/src/world/airport/AirportVisit.tsx
+@@ -13,11 +13,11 @@ import { useEffect, useState } from 'react';
+ import { PlaneTakeoff, ScanLine, Ticket as TicketIcon } from '../../ui/icons/index.ts';
+ import { AIRPORT_FLIGHT_COPY, AIRPORT_GATES, clockLabel } from '@roomate/content';
+ import { groupCalledAt, simMinute, type SimClock, type Ticket } from '@roomate/sim';
+-import { Sheet, tap } from '../../ui/index.ts';
++import { Sheet } from '../../ui/index.ts';
+ import { useToasts } from '../../state/toasts.ts';
+ import { useFlight } from '../../state/flight.ts';
+ import { playSound } from '../../audio/bus.ts';
+-import promptStyles from '../venue/prompt.module.css';
++import { PromptPill } from '../venue/PromptPill.tsx';
+ import { flightSpotAt, gateOf, type FlightSpot } from './flightSpots.ts';
+ import { BookingBody } from './desk/BookingBody.tsx';
+ import styles from './airport.module.css';
+@@ -153,23 +153,7 @@ function Prompt({
+   readonly testId: string;
+   readonly onPress: () => void;
+ }): React.JSX.Element {
+-  return (
+-    <button
+-      type="button"
+-      className={promptStyles.prompt}
+-      data-testid={testId}
+-      onClick={() => {
+-        tap();
+-        onPress();
+-      }}
+-    >
+-      <span className={promptStyles.icon}>{icon}</span>
+-      <span className={promptStyles.text}>
+-        <span>{label}</span>
+-        <span className={promptStyles.note}>{note}</span>
+-      </span>
+-    </button>
+-  );
++  return <PromptPill icon={icon} label={label} note={note} testId={testId} onPress={onPress} />;
+ }
+ 
+ /** Along the top while a pass is held: the flight, the seat, the gate and the time. */
+diff --git a/apps/client/src/world/airport/cabin/play/CabinRideHud.tsx b/apps/client/src/world/airport/cabin/play/CabinRideHud.tsx
+index 7d891521a..22cece165 100644
+--- a/apps/client/src/world/airport/cabin/play/CabinRideHud.tsx
++++ b/apps/client/src/world/airport/cabin/play/CabinRideHud.tsx
+@@ -7,9 +7,8 @@
+ import { CABIN_RIDE_COPY, FLIGHT_RIDE_COPY } from '@roomate/content';
+ import { flightRideAt, type FlightRidePhase, type Ticket } from '@roomate/sim';
+ import { PlaneLanding } from '../../../../ui/icons/index.ts';
+-import { tap } from '../../../../ui/index.ts';
+ import { cabinSeatOf, useCabinRide } from '../../../../state/cabinRide.ts';
+-import promptStyles from '../../../venue/prompt.module.css';
++import { PromptPill } from '../../../venue/PromptPill.tsx';
+ import styles from '../../airport.module.css';
+ import ride from './cabinRide.module.css';
+ 
+@@ -76,25 +75,13 @@ export function CabinRideHud({ ticket }: { readonly ticket: Ticket }): React.JSX
+           {CABIN_RIDE_COPY.seat} {ticket.seat}. {flightLine(phase)}
+         </span>
+       </div>
+-      <button
+-        type="button"
+-        className={`${promptStyles.prompt} ${ride.skip}`}
+-        data-testid="cabin-skip"
+-        onClick={() => {
+-          tap();
+-          skip();
+-        }}
+-      >
+-        <span className={promptStyles.icon}>
+-          <PlaneLanding size={20} strokeWidth={2.6} aria-hidden />
+-        </span>
+-        <span className={promptStyles.text}>
+-          <span>{down ? CABIN_RIDE_COPY.off : CABIN_RIDE_COPY.skip}</span>
+-          <span className={promptStyles.note}>
+-            {down ? CABIN_RIDE_COPY.offNote : CABIN_RIDE_COPY.skipNote}
+-          </span>
+-        </span>
+-      </button>
++      <PromptPill
++        icon={<PlaneLanding size={20} strokeWidth={2.6} aria-hidden />}
++        label={down ? CABIN_RIDE_COPY.off : CABIN_RIDE_COPY.skip}
++        note={down ? CABIN_RIDE_COPY.offNote : CABIN_RIDE_COPY.skipNote}
++        testId="cabin-skip"
++        onPress={skip}
++      />
+     </>
+   );
+ }
+diff --git a/apps/client/src/world/airport/cabin/play/cabinRide.module.css b/apps/client/src/world/airport/cabin/play/cabinRide.module.css
+index 6032462bb..2caa546fa 100644
+--- a/apps/client/src/world/airport/cabin/play/cabinRide.module.css
++++ b/apps/client/src/world/airport/cabin/play/cabinRide.module.css
+@@ -9,13 +9,3 @@
+ .chip.chip {
+   top: calc(var(--safe-top) + var(--s-2) + var(--key) + var(--s-2));
+ }
+-
+-/*
+- * The prompt composes `surface.module.css`'s `.reach` (position: relative);
+- * with the cabin loaded lazily that sheet can land last and drop the pill
+- * into the page flow off the bottom-left, as at Gull Point
+- * (`coast/play/trip.module.css`). Doubled class, so this holds in any order.
+- */
+-.skip.skip {
+-  position: absolute;
+-}
+diff --git a/apps/client/src/world/coast/play/CoastTripHud.tsx b/apps/client/src/world/coast/play/CoastTripHud.tsx
+index 1742c3565..9d8b577a9 100644
+--- a/apps/client/src/world/coast/play/CoastTripHud.tsx
++++ b/apps/client/src/world/coast/play/CoastTripHud.tsx
+@@ -6,9 +6,8 @@
+ import { useEffect, useState } from 'react';
+ import { COAST_LAYOUT, COAST_TRIP_COPY } from '@roomate/content';
+ import { PlaneTakeoff } from '../../../ui/icons/index.ts';
+-import { tap } from '../../../ui/index.ts';
+ import { useTrip } from '../../../state/trip.ts';
+-import promptStyles from '../../venue/prompt.module.css';
++import { PromptPill } from '../../venue/PromptPill.tsx';
+ import styles from './trip.module.css';
+ 
+ const P = COAST_LAYOUT.platform;
+@@ -44,23 +43,13 @@ export function CoastTripHud({
+         </div>
+       </div>
+       {halt ? (
+-        <button
+-          type="button"
+-          className={`${promptStyles.prompt} ${styles.flyHome}`}
+-          data-testid="coast-fly-home"
+-          onClick={() => {
+-            tap();
+-            flyHome();
+-          }}
+-        >
+-          <span className={promptStyles.icon}>
+-            <PlaneTakeoff size={22} />
+-          </span>
+-          <span className={promptStyles.text}>
+-            <span>{COAST_TRIP_COPY.flyHome}</span>
+-            <span className={promptStyles.note}>{COAST_TRIP_COPY.flyHomeNote}</span>
+-          </span>
+-        </button>
++        <PromptPill
++          icon={<PlaneTakeoff size={22} />}
++          label={COAST_TRIP_COPY.flyHome}
++          note={COAST_TRIP_COPY.flyHomeNote}
++          testId="coast-fly-home"
++          onPress={flyHome}
++        />
+       ) : null}
+     </>
+   );
+diff --git a/apps/client/src/world/coast/play/trip.module.css b/apps/client/src/world/coast/play/trip.module.css
+index 259ae713e..388181cbf 100644
+--- a/apps/client/src/world/coast/play/trip.module.css
++++ b/apps/client/src/world/coast/play/trip.module.css
+@@ -132,14 +132,3 @@
+     animation: none;
+   }
+ }
+-
+-/*
+- * The prompt pill sits in the action bar's corner by `position: absolute`,
+- * but it composes `surface.module.css`'s `.reach`, which is
+- * `position: relative`; whichever sheet loads later wins, and with the coast
+- * loaded lazily that is `.reach`, which drops the pill into the page flow
+- * off the bottom-left. Doubled class, so this holds in any load order.
+- */
+-.flyHome.flyHome {
+-  position: absolute;
+-}
+diff --git a/apps/client/src/world/commerce/OrderPanel.tsx b/apps/client/src/world/commerce/OrderPanel.tsx
+index 051dcdbc6..5d66df1ae 100644
+--- a/apps/client/src/world/commerce/OrderPanel.tsx
++++ b/apps/client/src/world/commerce/OrderPanel.tsx
+@@ -27,7 +27,7 @@ import { cx } from '../../ui/cx.ts';
+ import { playSound } from '../../audio/index.ts';
+ import { useCounterOrder } from '../../state/counterOrder.ts';
+ import { useToasts } from '../../state/toasts.ts';
+-import promptStyles from '../venue/prompt.module.css';
++import { PromptPill } from '../venue/PromptPill.tsx';
+ import styles from '../venue/counter.module.css';
+ import orderStyles from './order.module.css';
+ 
+@@ -43,31 +43,23 @@ export function OrderPrompt({ slot, clock, onOpen }: OrderPromptProps): React.JS
+   if (brand === undefined) return null;
+   const open = isOpenAt(brand.hours, clock.minuteOfDay);
+   return (
+-    <button
+-      type="button"
+-      className={cx(promptStyles.prompt, !open && promptStyles.shut)}
+-      data-testid="order-prompt"
+-      data-brand={brand.id}
+-      data-open={open ? 'yes' : 'no'}
+-      onClick={() => {
+-        tap();
+-        onOpen(slot);
+-      }}
+-    >
+-      <span className={promptStyles.icon}>
+-        {open ? (
++    <PromptPill
++      icon={
++        open ? (
+           <Utensils size={20} strokeWidth={2.6} aria-hidden />
+         ) : (
+           <Clock size={20} strokeWidth={2.6} aria-hidden />
+-        )}
+-      </span>
+-      <span className={promptStyles.text}>
+-        <span>{brand.name}</span>
+-        <span className={promptStyles.note}>
+-          {open ? 'Order here' : `Opens at ${clockLabel(brand.hours.opens)}`}
+-        </span>
+-      </span>
+-    </button>
++        )
++      }
++      label={brand.name}
++      note={open ? 'Order here' : `Opens at ${clockLabel(brand.hours.opens)}`}
++      shut={!open}
++      testId="order-prompt"
++      data={{ 'data-brand': brand.id, 'data-open': open ? 'yes' : 'no' }}
++      onPress={() => {
++        onOpen(slot);
++      }}
++    />
+   );
+ }
+ 
+diff --git a/apps/client/src/world/hospital/MendVisit.tsx b/apps/client/src/world/hospital/MendVisit.tsx
+index 97639d8bd..3525dcef6 100644
+--- a/apps/client/src/world/hospital/MendVisit.tsx
++++ b/apps/client/src/world/hospital/MendVisit.tsx
+@@ -44,13 +44,13 @@ import {
+   type SimClock,
+   type StayStage,
+ } from '@roomate/sim';
+-import { Button, CoinChip, Sheet, tap } from '../../ui/index.ts';
++import { Button, CoinChip, Sheet } from '../../ui/index.ts';
+ import { useToasts } from '../../state/toasts.ts';
+ import { useMend } from '../../state/mend.ts';
+ import { playSound } from '../../audio/bus.ts';
+ import { KeeperFace } from '../venue/KeeperFace.tsx';
+ import type { GameApi } from '../../game/types.ts';
+-import promptStyles from '../venue/prompt.module.css';
++import { PromptPill } from '../venue/PromptPill.tsx';
+ import styles from './mend.module.css';
+ import { OnDutyList } from '../people/OnDutyList.tsx';
+ 
+@@ -170,46 +170,30 @@ export function MendVisit({
+       ) : null}
+ 
+       {spot === 'desk' && !open ? (
+-        <button
+-          type="button"
+-          className={promptStyles.prompt}
+-          data-testid="mend-desk-prompt"
+-          onClick={() => {
+-            tap();
++        <PromptPill
++          icon={<HeartPulse size={20} strokeWidth={2.6} aria-hidden />}
++          label={MEND_COPY.deskPrompt}
++          note={deskName}
++          testId="mend-desk-prompt"
++          onPress={() => {
+             setSaid(null);
+             setOpen(true);
+           }}
+-        >
+-          <span className={promptStyles.icon}>
+-            <HeartPulse size={20} strokeWidth={2.6} aria-hidden />
+-          </span>
+-          <span className={promptStyles.text}>
+-            <span>{MEND_COPY.deskPrompt}</span>
+-            <span className={promptStyles.note}>{deskName}</span>
+-          </span>
+-        </button>
++        />
+       ) : null}
+ 
+       {spot === 'bed' && stage === 'called' ? (
+-        <button
+-          type="button"
+-          className={promptStyles.prompt}
+-          data-testid="mend-bed-prompt"
+-          onClick={() => {
+-            tap();
++        <PromptPill
++          icon={<BedDouble size={20} strokeWidth={2.6} aria-hidden />}
++          label={MEND_COPY.lieDown}
++          note="Bed one"
++          testId="mend-bed-prompt"
++          onPress={() => {
+             const done = lieDown(now);
+             if (done.ok) playSound('bed');
+             toast(done.line, done.ok ? 'info' : 'warning');
+           }}
+-        >
+-          <span className={promptStyles.icon}>
+-            <BedDouble size={20} strokeWidth={2.6} aria-hidden />
+-          </span>
+-          <span className={promptStyles.text}>
+-            <span>{MEND_COPY.lieDown}</span>
+-            <span className={promptStyles.note}>Bed one</span>
+-          </span>
+-        </button>
++        />
+       ) : null}
+ 
+       <Sheet
+diff --git a/apps/client/src/world/rail/ride/TrainRideHud.tsx b/apps/client/src/world/rail/ride/TrainRideHud.tsx
+index 5d0b4625b..26a12b665 100644
+--- a/apps/client/src/world/rail/ride/TrainRideHud.tsx
++++ b/apps/client/src/world/rail/ride/TrainRideHud.tsx
+@@ -7,8 +7,7 @@
+ import { TRAIN_RIDE_COPY } from '@roomate/content';
+ import type { TrainRidePhase } from '@roomate/sim';
+ import { TrainFront } from '../../../ui/icons/index.ts';
+-import { tap } from '../../../ui/index.ts';
+-import promptStyles from '../../venue/prompt.module.css';
++import { PromptPill } from '../../venue/PromptPill.tsx';
+ import styles from '../../airport/airport.module.css';
+ import ride from '../../airport/cabin/play/cabinRide.module.css';
+ 
+@@ -66,23 +65,13 @@ export function TrainRideHud({
+         <span className={styles.chipLine}>{rideLine(phase, toName)}</span>
+       </div>
+       {onSkip !== undefined && riding ? (
+-        <button
+-          type="button"
+-          className={`${promptStyles.prompt} ${ride.skip}`}
+-          data-testid="train-skip"
+-          onClick={() => {
+-            tap();
+-            onSkip();
+-          }}
+-        >
+-          <span className={promptStyles.icon}>
+-            <TrainFront size={20} strokeWidth={2.6} aria-hidden />
+-          </span>
+-          <span className={promptStyles.text}>
+-            <span>{TRAIN_RIDE_COPY.skip}</span>
+-            <span className={promptStyles.note}>{TRAIN_RIDE_COPY.skipNote}</span>
+-          </span>
+-        </button>
++        <PromptPill
++          icon={<TrainFront size={20} strokeWidth={2.6} aria-hidden />}
++          label={TRAIN_RIDE_COPY.skip}
++          note={TRAIN_RIDE_COPY.skipNote}
++          testId="train-skip"
++          onPress={onSkip}
++        />
+       ) : null}
+     </>
+   );
+diff --git a/apps/client/src/world/venue/CounterPrompt.tsx b/apps/client/src/world/venue/CounterPrompt.tsx
+index 769a3eda6..637b0ce6e 100644
+--- a/apps/client/src/world/venue/CounterPrompt.tsx
++++ b/apps/client/src/world/venue/CounterPrompt.tsx
+@@ -12,9 +12,7 @@ import { ShoppingBasket, Clock } from '../../ui/icons/index.ts';
+ import { clockLabel, type VenueDef } from '@roomate/content';
+ import { isOpenAt } from '@roomate/world';
+ import type { SimClock } from '@roomate/sim';
+-import { tap } from '../../ui/index.ts';
+-import { cx } from '../../ui/cx.ts';
+-import styles from './prompt.module.css';
++import { PromptPill } from './PromptPill.tsx';
+ 
+ export interface CounterPromptProps {
+   readonly venue: VenueDef | null;
+@@ -31,30 +29,22 @@ export function CounterPrompt({
+   const open = isOpenAt(venue, clock.minuteOfDay);
+ 
+   return (
+-    <button
+-      type="button"
+-      className={cx(styles.prompt, !open && styles.shut)}
+-      data-testid="counter-prompt"
+-      data-venue={venue.id}
+-      data-open={open ? 'yes' : 'no'}
+-      onClick={() => {
+-        tap();
+-        onOpen(venue);
+-      }}
+-    >
+-      <span className={styles.icon}>
+-        {open ? (
++    <PromptPill
++      icon={
++        open ? (
+           <ShoppingBasket size={20} strokeWidth={2.6} aria-hidden />
+         ) : (
+           <Clock size={20} strokeWidth={2.6} aria-hidden />
+-        )}
+-      </span>
+-      <span className={styles.text}>
+-        <span>{venue.name}</span>
+-        <span className={styles.note}>
+-          {open ? venue.keeper.name : `Opens at ${clockLabel(venue.hours.opens)}`}
+-        </span>
+-      </span>
+-    </button>
++        )
++      }
++      label={venue.name}
++      note={open ? venue.keeper.name : `Opens at ${clockLabel(venue.hours.opens)}`}
++      shut={!open}
++      testId="counter-prompt"
++      data={{ 'data-venue': venue.id, 'data-open': open ? 'yes' : 'no' }}
++      onPress={() => {
++        onOpen(venue);
++      }}
++    />
+   );
+ }
+diff --git a/apps/client/src/world/venue/PromptPill.tsx b/apps/client/src/world/venue/PromptPill.tsx
+new file mode 100644
+index 000000000..9a70ca348
+--- /dev/null
++++ b/apps/client/src/world/venue/PromptPill.tsx
+@@ -0,0 +1,58 @@
++/**
++ * The pill a raccoon is offered when he walks up to something: a counter, a
++ * desk, a bed, the way off a flight.
++ *
++ * Two elements on purpose. The outer one only says where the pill stands;
++ * the button inside only says what kind of control it is. A control brings
++ * `position: relative` with it for its 44 px reach, and with places loaded
++ * late that sheet can land after this one, which dropped the pill off the
++ * bottom left corner of the screen. Apart, no load order can move it.
++ */
++
++import { tap } from '../../ui/index.ts';
++import { cx } from '../../ui/cx.ts';
++import styles from './prompt.module.css';
++
++export interface PromptPillProps {
++  readonly icon: React.ReactNode;
++  readonly label: string;
++  /** A quieter second line. */
++  readonly note?: string | undefined;
++  /** Quiet rather than lit: there is nothing to do here yet. */
++  readonly shut?: boolean;
++  readonly testId: string;
++  /** What it belongs to, as `data-` attributes for the specs. */
++  readonly data?: Readonly<Record<`data-${string}`, string>>;
++  readonly onPress: () => void;
++}
++
++export function PromptPill({
++  icon,
++  label,
++  note,
++  shut = false,
++  testId,
++  data,
++  onPress,
++}: PromptPillProps): React.JSX.Element {
++  return (
++    <div className={styles.prompt}>
++      <button
++        type="button"
++        className={cx(styles.key, shut && styles.shut)}
++        data-testid={testId}
++        {...data}
++        onClick={() => {
++          tap();
++          onPress();
++        }}
++      >
++        <span className={styles.icon}>{icon}</span>
++        <span className={styles.text}>
++          <span>{label}</span>
++          {note === undefined ? null : <span className={styles.note}>{note}</span>}
++        </span>
++      </button>
++    </div>
++  );
++}
+diff --git a/apps/client/src/world/venue/prompt.module.css b/apps/client/src/world/venue/prompt.module.css
+index 720968141..2bfd200e7 100644
+--- a/apps/client/src/world/venue/prompt.module.css
++++ b/apps/client/src/world/venue/prompt.module.css
+@@ -8,19 +8,24 @@
+  */
+ 
+ .prompt {
+-  composes: control primary from '../../ui/family.module.css';
+   position: absolute;
+   right: calc(var(--safe-right) + var(--s-4) + var(--bar-key) + var(--s-2));
+   bottom: calc(var(--safe-bottom) + var(--s-4) + var(--lip-h));
+   z-index: 4;
+-  display: inline-flex;
+-  gap: var(--s-2);
+-  align-items: center;
++  display: flex;
++  min-height: var(--touch-min);
+   max-width: min(260px, 64vw);
++  animation: counterRise var(--dur-base) var(--ease) backwards;
++}
++
++/* The control itself, which is `relative`: it never says where it stands. */
++.key {
++  composes: control primary from '../../ui/family.module.css';
++  gap: var(--s-2);
++  min-width: 0;
+   padding: var(--s-2) var(--s-4);
+   font-size: var(--t-body);
+   text-align: left;
+-  animation: counterRise var(--dur-base) var(--ease) backwards;
+ }
+ 
+ /* A shut counter is not gold. It is quiet, and it carries the hour. */
+@@ -81,3 +86,16 @@
+     animation: none;
+   }
+ }
++
++/* Held upright: over the Go key, clear of the stick on the other side. */
++@media (orientation: portrait) {
++  .prompt {
++    right: calc(var(--safe-right) + var(--s-4));
++    bottom: calc(var(--safe-bottom) + var(--s-4) + var(--lip-h) + var(--bar-key) + var(--s-3));
++    max-width: min(260px, 58vw);
++  }
++
++  :global(html[data-stick='right']) .prompt {
++    left: calc(var(--safe-left) + var(--s-4));
++  }
++}
+diff --git a/tests/e2e/order-pill.spec.ts b/tests/e2e/order-pill.spec.ts
+new file mode 100644
+index 000000000..125a67493
+--- /dev/null
++++ b/tests/e2e/order-pill.spec.ts
+@@ -0,0 +1,179 @@
++/**
++ * The pill that feeds him: on the screen, under the thumb, and it works.
++ *
++ * It was once drawn off the bottom left corner of the phone, because one
++ * element both placed itself and took a control's `position: relative`, and
++ * whichever stylesheet landed last won. So it is measured twice here: as the
++ * page loaded, and again after a late sheet has brought that rule once more,
++ * as every place fetched on the way does.
++ *
++ * Then the whole errand, once, the way a player does it: walk up to the
++ * counter, tap the pill, order, pay, and be less hungry.
++ */
++
++import { test, expect, type Locator, type Page } from '@playwright/test';
++import { answerAnyBeat } from './helpers/comedy.ts';
++import { walkTo, where } from './helpers/walk.ts';
++
++const SIZES = [
++  { width: 390, height: 844 },
++  { width: 360, height: 740 },
++  { width: 844, height: 390 },
++] as const;
++
++/** What a thumb is already using down there. */
++const TAKEN = ['joystick', 'go-key', 'action-button'] as const;
++/** The room a slow machine needs to build the food court from cold. */
++const ARRIVES = 150_000;
++
++const FLAT = {
++  clock: { day: 4, minuteOfDay: 13 * 60 },
++  household: {
++    balance: 25_000,
++    cleanliness: 70,
++    rentPaidThroughDay: 0,
++    choresDone: 2,
++    lateFeesMinor: 0,
++  },
++  needs: { hunger: 38, energy: 60, hygiene: 60, social: 50, sanity: 65 },
++};
++
++async function atTheCounter(page: Page, stickSide: 'left' | 'right'): Promise<Locator> {
++  const profile = {
++    name: 'Scrapper',
++    characterId: 'boss',
++    created: true,
++    coinsMinor: 125_000,
++    settings: { stickSide, muted: true },
++    welcome: { done: [], skipped: true },
++    coached: true,
++  };
++  await page.addInitScript(
++    ([saved, flat]) => {
++      window.localStorage.setItem('roomate.profile.v2', saved ?? '');
++      window.localStorage.setItem('roomate.flat.v1', flat ?? '');
++    },
++    [JSON.stringify(profile), JSON.stringify(FLAT)],
++  );
++  await page.goto('/?at=forkyard-counter-0&hours=13&debug=1#play');
++  const pill = page.getByTestId('order-prompt');
++  await expect(pill).toHaveAttribute('data-open', 'yes', { timeout: ARRIVES });
++  await expect(page.getByTestId('scene-loading')).toHaveCount(0, { timeout: ARRIVES });
++  /* The opening scene puts every button away until it is answered. */
++  await answerAnyBeat(page, 20_000);
++  await expect(pill).toBeVisible();
++  return pill;
++}
++
++/** One more place arrives, and its stylesheet brings the control's own rule again. */
++async function aLateSheetLands(pill: Locator): Promise<void> {
++  await pill.evaluate((button) => {
++    const reach = [...button.classList].find((name) => name.includes('reach'));
++    if (reach === undefined) throw new Error('the pill is no longer a control with a reach');
++    const late = document.createElement('style');
++    late.textContent = `.${reach} { position: relative; }`;
++    document.head.append(late);
++  });
++}
++
++/**
++ * What is wrong with where the pill stands, or nothing. Read in one go: a
++ * comedy beat may put every button away between two questions.
++ */
++async function wrongWith(page: Page): Promise<string> {
++  return page.evaluate((taken) => {
++    const find = (id: string): Element | null => document.querySelector(`[data-testid="${id}"]`);
++    const pill = find('order-prompt');
++    if (pill === null || pill.closest('[inert]') !== null) return 'away';
++    const own = pill.getBoundingClientRect();
++    const at = `${String(own.x)},${String(own.y)} ${String(own.width)}x${String(own.height)}`;
++    if (own.left < 0 || own.top < 0) return `off the top or the left: ${at}`;
++    if (own.right > window.innerWidth || own.bottom > window.innerHeight) {
++      return `off the right or the bottom: ${at}`;
++    }
++    if (own.height < 44) return `too small for a thumb: ${at}`;
++    for (const id of taken) {
++      const box = find(id)?.getBoundingClientRect();
++      if (box === undefined || box.width === 0) continue;
++      const clear =
++        own.right <= box.left ||
++        box.right <= own.left ||
++        own.bottom <= box.top ||
++        box.bottom <= own.top;
++      if (!clear)
++        return `over ${id}: ${at} [stick ${document.documentElement.dataset['stick'] ?? 'unset'}]`;
++    }
++    const hit = document.elementFromPoint(own.x + own.width / 2, own.y + own.height / 2);
++    return pill.contains(hit) ? '' : `covered: ${at}`;
++  }, TAKEN);
++}
++
++async function atEverySize(page: Page, pill: Locator, stick: string): Promise<void> {
++  for (const order of ['as it loaded', 'after a late sheet']) {
++    if (order !== 'as it loaded') await aLateSheetLands(pill);
++    for (const size of SIZES) {
++      await page.setViewportSize(size);
++      /* It rises into place, and everything moves when the phone is turned. */
++      await expect
++        .poll(() => wrongWith(page), {
++          message: `${String(size.width)}x${String(size.height)}, stick ${stick}, ${order}`,
++          timeout: 30_000,
++        })
++        .toBe('');
++    }
++  }
++}
++
++/** How full he is, as his own status key says it. */
++async function hunger(page: Page): Promise<number> {
++  const said = await page.getByTestId('hud-status-toggle').getAttribute('aria-label');
++  return Number(/Hunger (\d+)/.exec(said ?? '')?.[1] ?? Number.NaN);
++}
++
++/* One pixel a pixel: this is about where things stand, on a machine that draws with its CPU. */
++test.use({ hasTouch: true, deviceScaleFactor: 1 });
++
++test.beforeEach(({ page: _ }, info) => {
++  test.skip(info.project.name !== 'phone-upright', 'Sizes are set here, once.');
++  test.setTimeout(170_000);
++});
++
++test('the pill is under the thumb when the stick is on the left', async ({ page }) => {
++  await atEverySize(page, await atTheCounter(page, 'left'), 'left');
++});
++
++test('he walks up to a counter, orders, pays and is fed', async ({ page }) => {
++  const errors: string[] = [];
++  page.on('pageerror', (error) => errors.push(error.message));
++  await page.setViewportSize(SIZES[0]);
++  const pill = await atTheCounter(page, 'left');
++
++  /* Away from the till, where there is nothing to press, and back to it. */
++  const till = await where(page);
++  await page.keyboard.down('ArrowDown');
++  await expect(pill).toHaveCount(0, { timeout: 20_000 });
++  await page.keyboard.up('ArrowDown');
++  await walkTo(page, till, 0.5);
++  await expect(pill).toBeVisible();
++  await page.screenshot({ path: 'test-results/order-pill-390x844.jpg', quality: 86 });
++
++  const before = await hunger(page);
++  expect(before).toBeGreaterThan(0);
++
++  await pill.tap();
++  await expect(page.getByTestId('order-panel')).toBeVisible();
++  await page.locator('[data-testid="order-menu"] button').first().click();
++  await page.getByTestId('order-pay').click();
++  await expect(page.getByTestId('order-line')).toContainText('Eaten');
++  await page.screenshot({ path: 'test-results/order-paid-390x844.jpg', quality: 86 });
++  await page.keyboard.press('Escape');
++  await expect(page.getByTestId('order-panel')).toHaveCount(0);
++
++  await expect.poll(() => hunger(page), { timeout: 20_000 }).toBeGreaterThan(before + 10);
++  await page.screenshot({ path: 'test-results/order-fed-390x844.jpg', quality: 86 });
++  expect(errors, errors.join(' | ')).toEqual([]);
++});
++
++test('the pill is under the other thumb when the stick is on the right', async ({ page }) => {
++  await atEverySize(page, await atTheCounter(page, 'right'), 'right');
++});
+-- 
+2.43.0
+

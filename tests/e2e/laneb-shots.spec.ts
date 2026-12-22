@@ -165,11 +165,11 @@ test('buying lands in the inventory, by way of the counter', async ({ page }) =>
 
   // The purchase is in the inventory, and the count went up by one.
   await expect(page.getByTestId('inventory-screen')).toBeVisible();
-  const tile = page.getByTestId('inventory-item-instant-noodles');
+  const tile = page.locator('[data-testid^="inventory-item-instant-noodles-"]');
   await expect(tile).toBeVisible();
   await expect(page.getByTestId('inventory-count')).toHaveText('10');
 
-  await page.getByTestId('inventory-open-instant-noodles').click();
+  await page.locator('[data-testid^="inventory-open-instant-noodles-"]').click();
   await expect(page.getByTestId('inventory-sheet')).toBeVisible();
   await page.waitForTimeout(500);
   await page.screenshot({ path: `${OUT}/inventory-sheet-${size}.png` });

@@ -134,12 +134,12 @@ export const FUR_LIFE = {
    * length, width and thickness shows, and where the curl is, to his left, up
    * and ahead of its root, in shares of his height.
    */
-  tuckUp: 0.35,
+  tuckUp: 0.3,
   tuckIn: 0.35,
   tuckFlat: 0.2,
   /** How sharply it folds at the root, so no fur is left half way, hanging through the seat. */
   tuckRoot: 1.6,
-  tuckTo: [0.16, -0.04, -0.02] as const,
+  tuckTo: [0.165, -0.04, -0.03] as const,
   /** An ear's twitch: how far, how quick, and how often each ear goes. */
   twitch: 0.45,
   twitchSeconds: 0.22,

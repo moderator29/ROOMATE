@@ -161,13 +161,7 @@ import { serveOrder } from './counterOrders.js';
 import { sellTicket } from './nightTickets.js';
 import { atTheBar, atTheDoor } from './nightOut.js';
 import { barServe, deskCheckIn } from './hotelDesk.js';
-import {
-  acceptPose,
-  crossesAny,
-  type Bounds,
-  type HeldPose,
-  type PoseLimits,
-} from './pose.js';
+import { acceptPose, crossesAny, type Bounds, type HeldPose, type PoseLimits } from './pose.js';
 import { CoinDesk, reviewCoinSend, supabaseLinkFrom } from './coin.js';
 import {
   carryGift,

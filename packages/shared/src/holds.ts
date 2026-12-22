@@ -32,7 +32,10 @@ export const holdObjectIdSchema = z
   .string()
   .min(1)
   .max(48)
-  .regex(/^[a-z0-9]+(?:[-_.:/][a-z0-9]+)*$/, 'An object id is lower-case words joined by - _ . : /');
+  .regex(
+    /^[a-z0-9]+(?:[-_.:/][a-z0-9]+)*$/,
+    'An object id is lower-case words joined by - _ . : /',
+  );
 
 /** One press, so a repeat of the same press gets the same answer. */
 export const holdRequestIdSchema = z

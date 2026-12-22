@@ -330,7 +330,7 @@ export function GreenWater({ hours, secondsRef, winter }: GreenWaterProps): Reac
     (u['uIceLight']?.value as Color)
       .copy(sky.keyColour)
       .multiplyScalar(sky.keyIntensity * Math.max(0.12, sky.keyDirection.y) * 0.42)
-      .add(ICE_SKY.copy(sky.fillSky).multiplyScalar(sky.fill * 0.42));
+      .add(ICE_SKY.copy(sky.horizon).multiplyScalar(sky.daylight * 0.42));
     (u['uSunDir']?.value as Vector3).copy(sky.keyDirection);
     (u['uSunColour']?.value as Color).copy(sky.keyColour).multiplyScalar(sky.keyIntensity);
   }, [made, sky]);

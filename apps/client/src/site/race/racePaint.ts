@@ -28,6 +28,8 @@ export interface Feel {
   readonly rush: number;
   /** Seconds since something last hit the ground. */
   readonly landed: number;
+  /** Seconds since he got home, 0 until then. */
+  readonly home: number;
   /** Where he has trodden, and which way up: newest last. */
   readonly prints: readonly number[];
   /** The colours the page draws with, from its own tokens. */
@@ -49,6 +51,8 @@ export interface View {
 
 /** The bottom of the armful, off his own middle: ahead of him, and up. */
 const ARMS = { ahead: 0.3, up: 0.43 } as const;
+/** Where the shopping is set down, ahead of him. */
+const STEP_AHEAD = 0.55;
 /** She walks on the far side of him, a little up the picture. */
 const FAR_SIDE = 0.1;
 /** Metres between one print and the next. */
@@ -57,6 +61,8 @@ export const PRINT_EVERY = 0.33;
 const LAMPS = [2.5, 10.2] as const;
 /** How much faster than the street the front layer goes by. */
 const FRONT = 1.7;
+/** The key, the clock bar and a breath, in pixels up from the foot of the picture. */
+const UNDER_PX = 166;
 const FLAKES = 46;
 
 const mix = (a: number, b: number, t: number): number => a + (b - a) * t;
@@ -68,12 +74,13 @@ const scatter = (n: number): number => part(Math.sin(n * 127.1) * 43758.5453);
 
 export function viewOf(width: number, height: number): View {
   const upright = height > width;
-  const metre = upright ? Math.min(width / 1.75, height / 2.7) : Math.min(width / 4, height / 2.5);
+  const metre = upright ? Math.min(width / 1.75, height / 2.7) : Math.min(width / 4, height / 2.2);
   return {
     width,
     height,
     metre,
-    ground: height * (upright ? 0.74 : 0.77),
+    /* On a phone the key and the clock bar lie under it, and he stands clear of both. */
+    ground: upright ? Math.min(height * 0.74, height - UNDER_PX) : height * 0.77,
     stands: upright ? 0.42 : 0.5,
   };
 }
@@ -144,7 +151,20 @@ function falling(race: Race, index: number): Spot {
   };
 }
 
-function spotOf(race: Race, index: number, bob: number): Spot {
+/** Home: he puts it all down on the step, and both their faces can be seen. */
+function putDown(race: Race, index: number, home: number): Spot {
+  const from = carried(race, index, 0);
+  const { ahead, up, high } = PIECES[SHOPPING[index] ?? 'eggs'];
+  const t = smooth((home - 0.25) / 0.7);
+  return {
+    x: mix(from.x, race.x + STEP_AHEAD + ahead, t),
+    up: mix(from.up, up + high / 2, t) + Math.sin(t * Math.PI) * 0.06,
+    turn: from.turn,
+  };
+}
+
+function spotOf(race: Race, index: number, bob: number, home: number): Spot {
+  if (race.phase === 'home') return putDown(race, index, home);
   if (race.phase === 'fall') return falling(race, index);
   if (race.phase !== 'gather') return carried(race, index, bob);
   const lain = falling({ ...race, since: RACE.falls }, index);
@@ -165,7 +185,9 @@ export function paint(
   feel: Feel,
 ): void {
   const { width, height, metre, ground } = view;
-  const left = feel.camera - (width * view.stands) / metre;
+  /* The camera stops where the street does. */
+  const last = STREET.across - STREET.start - width / metre;
+  const left = Math.max(-STREET.start, Math.min(last, feel.camera - (width * view.stands) / metre));
   const across = (x: number): number => (x - left) * metre;
 
   ctx.save();
@@ -255,13 +277,14 @@ export function paint(
     const scale = metre / STRIP_METRE;
     ctx.drawImage(
       art.strips[name],
-      Math.floor(part(through) * frames) * box[0],
+      /* A hair inside the frame, or its neighbour shows at the edge. */
+      Math.floor(part(through) * frames) * box[0] + 1,
       0,
-      box[0],
+      box[0] - 2,
       box[1],
-      across(x) - foot[0] * scale,
+      across(x) - (foot[0] - 1) * scale,
       y - foot[1] * scale,
-      box[0] * scale,
+      (box[0] - 2) * scale,
       box[1] * scale,
     );
   };
@@ -291,7 +314,7 @@ export function paint(
     /* The eggs go once. After that they are part of the street. */
     if (piece === 'eggs' && lostEggs) return;
     const { wide, high } = PIECES[piece];
-    const spot = spotOf(race, index, bob);
+    const spot = spotOf(race, index, bob, feel.home);
     ctx.save();
     ctx.translate(across(spot.x), ground - spot.up * metre);
     ctx.rotate(spot.turn);

@@ -71,6 +71,12 @@ async function inked(picture: Buffer, below = Infinity): Promise<Box> {
   return box;
 }
 
+/** The low sun throws his shadow past the edge of the frame, so the edge lets it go gently. */
+const fading = (w: number, h: number): Buffer =>
+  Buffer.from(
+    `<svg width="${String(w)}" height="${String(h)}"><linearGradient id="f"><stop offset=".9"/><stop offset=".995" stop-opacity="0"/></linearGradient><rect width="100%" height="100%" fill="url(#f)"/></svg>`,
+  );
+
 const kb = (file: string): string => `${(statSync(file).size / 1024).toFixed(0)} KB`;
 
 const [raw = '', street = '', out = ''] = process.argv.slice(2);
@@ -89,7 +95,12 @@ for (const [name, frames] of Object.entries(STRIPS)) {
   const [w, h] = [Math.round(width * scale), Math.round(height * scale)];
   const cells = await Promise.all(
     pictures.map((picture) =>
-      sharp(picture).extract({ left, top, width, height }).resize(w, h).png().toBuffer(),
+      sharp(picture)
+        .extract({ left, top, width, height })
+        .resize(w, h)
+        .composite([{ input: fading(w, h), blend: 'dest-in' }])
+        .png()
+        .toBuffer(),
     ),
   );
   const file = join(out, name);

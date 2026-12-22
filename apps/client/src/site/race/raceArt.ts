@@ -84,9 +84,9 @@ async function each<K extends string>(
 }
 
 /** Everything, or nothing: half a race is worse than the still under it. */
-export async function loadArt(upright: boolean): Promise<Art> {
+export async function loadArt(small: boolean): Promise<Art> {
   const [street, lamp, strips, pieces] = await Promise.all([
-    light(upright ? 'street-tall' : 'street-wide'),
+    light(small ? 'street-tall' : 'street-wide'),
     picture(`${AT}/lamp.webp`),
     each(Object.keys(STRIPS) as StripName[], light),
     each(Object.keys(PIECES) as Shopping[], (name) => picture(`${AT}/${PIECES[name].file}.webp`)),

@@ -21,6 +21,8 @@ export const RACE = {
   drops: 2,
   /** Seconds he takes to land, and to pick each thing up. */
   falls: 1.3,
+  /** And then nobody says anything, and the eggs lie in the snow. */
+  sits: 0.9,
   picks: 0.9,
   /** Steadying the armful costs this much of the time he ran. */
   steadies: 1.4,
@@ -30,7 +32,7 @@ export const RACE = {
   ladyStart: -1.6,
   lady: 1.18,
   /** She waits a little past the door. */
-  ladyStops: 0.75,
+  ladyStops: 1.02,
 } as const;
 
 /** What he was sent for, from the bottom of the armful to the top. */
@@ -92,12 +94,15 @@ function enter(race: Race, phase: Phase): Race {
 
 /** One small step of the race. `hurry` is the thumb. */
 export function step(race: Race, dt: number, hurry: boolean): Race {
-  if (race.phase === 'ready' || race.phase === 'home') return race;
+  if (race.phase === 'ready') return race;
+  const lady = Math.min(RACE.course + RACE.ladyStops, race.lady + RACE.lady * dt);
+  /* His clock has stopped; she finishes her step. */
+  if (race.phase === 'home') return lady === race.lady ? race : { ...race, lady };
   const now: Race = {
     ...race,
     time: race.time + dt,
     since: race.since + dt,
-    lady: Math.min(RACE.course + RACE.ladyStops, race.lady + RACE.lady * dt),
+    lady,
   };
   switch (race.phase) {
     case 'walk': {
@@ -122,7 +127,7 @@ export function step(race: Race, dt: number, hurry: boolean): Race {
     case 'steady':
       return now.since >= now.ran * RACE.steadies ? enter({ ...now, ran: 0 }, 'walk') : now;
     case 'fall':
-      return now.since >= RACE.falls ? enter({ ...now, ran: 0 }, 'gather') : now;
+      return now.since >= RACE.falls + RACE.sits ? enter({ ...now, ran: 0 }, 'gather') : now;
     case 'gather': {
       const arms = Math.min(UNBROKEN, Math.floor(now.since / RACE.picks));
       const x = Math.max(lies(now.fell, arms), now.x - RACE.walk * dt);

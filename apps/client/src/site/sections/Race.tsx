@@ -6,6 +6,7 @@
  */
 
 import { cx } from '../../ui/cx.ts';
+import { BRAND } from '../copy/landing.ts';
 import { SHOP_RUN } from '../copy/story.ts';
 import { clock } from '../race/raceRules.ts';
 import { useRace } from '../race/useRace.ts';
@@ -34,16 +35,20 @@ export function Race(): React.JSX.Element {
     >
       <div className={styles.scene} data-scene="">
         <div className={styles.words}>
-          <SectionHead id="race-title" title={SHOP_RUN.title} className={styles.head} />
+          <SectionHead
+            key={home ? 'end' : 'start'}
+            id="race-title"
+            title={home ? BRAND.motto : SHOP_RUN.title}
+            className={cx(styles.head, home && styles.motto)}
+          />
           <div className={styles.told} role="status">
             {home ? (
-              <p key="end" className={styles.end}>
-                {ended} <strong>{SHOP_RUN.motto}</strong>
+              <p key="end">
+                <span className="site-visually-hidden">{BRAND.motto}</span> {ended}
+                {now.spills > 0 ? <strong>{BRAND.mottoTwist}</strong> : null}
               </p>
             ) : (
-              <p key="lede" className={styles.lede}>
-                {SHOP_RUN.lede}
-              </p>
+              <p key="lede">{SHOP_RUN.lede}</p>
             )}
           </div>
           <dl className={styles.clocks} aria-hidden="true">

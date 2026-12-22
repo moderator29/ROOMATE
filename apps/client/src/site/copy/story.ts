@@ -55,7 +55,6 @@ export const SHOP_RUN = {
   walked: (time: string): string => `Walked. ${time}. All the eggs.`,
   nearly: (time: string): string => `Hurried a bit. ${time}. All the eggs, just.`,
   hurried: (time: string): string => `Hurried. ${time}. No eggs.`,
-  motto: 'Slow is smooth. Smooth is fast.',
   /** For anybody who hears the page: what the picture shows. */
   scene:
     'The Freeloader carries a tall armful of shopping home along Market Row, from The Late Shelf to Number 14. The Boss Lady walks behind him.',

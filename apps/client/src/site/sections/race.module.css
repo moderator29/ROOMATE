@@ -30,6 +30,17 @@
   margin-bottom: 0;
 }
 
+/* The slogan, once it has been earned: the largest thing on the screen, in the headline's two lines. */
+.motto h2 {
+  font-size: min(var(--site-t-title), 10.8vw);
+  white-space: nowrap;
+}
+
+.motto h2 > :nth-child(3)::after {
+  content: '\A';
+  white-space: pre;
+}
+
 .told {
   grid-column: 1;
   min-height: calc(var(--site-t-lede) * 2.8);
@@ -44,7 +55,9 @@
   line-height: 1.4;
 }
 
-.end strong {
+.told strong {
+  font-size: min(1em, 4.05vw);
+  white-space: nowrap;
   display: block;
   font-weight: 800;
 }
@@ -193,9 +206,5 @@
   .told {
     min-height: 0;
     margin-top: 2px;
-  }
-
-  .end strong {
-    display: inline;
   }
 }

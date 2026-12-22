@@ -548,6 +548,8 @@ for (const { width, height } of [
     await expect(street).toHaveAttribute('data-phase', 'fall', { timeout: 20_000 });
     await page.keyboard.up('Space');
     await expect(said).toContainText('No eggs.', { timeout: 90_000 });
+    await expect(said).toContainText('never smooth!');
+    await expect(scene.getByRole('heading')).toContainText('Slow is smooth.');
     /* The thumb that hurried him is not down for the next race. */
     await page.getByTestId('site-race-again').click();
     await expect(street).toHaveAttribute('data-phase', 'walk');

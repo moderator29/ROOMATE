@@ -16,6 +16,8 @@ const STEP_S = 1 / 60;
 const PRINTS = 14;
 /** Things hit the ground this long after he slips. */
 const LANDS_S = 0.62;
+/** From here up a screen shows the larger street's detail, upright too. */
+const DENSE = 2.5;
 /** A frame that took longer than this is a tab coming back, not a race. */
 const LONGEST_S = 0.1;
 /** How long each still of the flip-book is held. */
@@ -79,6 +81,7 @@ export function useRace(): Racing {
       clock: 0,
       fall: 0,
       camera: 0,
+      home: 0,
       rush: 0,
       landed: 9,
       prints: [] as number[],
@@ -95,8 +98,11 @@ export function useRace(): Racing {
       feel.fall += dt * (0.7 + feel.rush * 1.6);
       feel.landed = phase === 'fall' && since >= LANDS_S ? since - LANDS_S : 9;
       /* It gives him a little room when he hurries, and catches up with an ease. */
-      const ahead = x + (phase === 'run' ? 0.42 : 0.06);
-      feel.camera += (ahead - feel.camera) * (1 - Math.exp(-dt * (phase === 'run' ? 5.5 : 5)));
+      feel.home = phase === 'home' ? feel.home + dt : 0;
+      const ahead = x + (phase === 'home' ? 0.36 : phase === 'run' ? 0.42 : 0.06);
+      feel.camera +=
+        (ahead - feel.camera) *
+        (1 - Math.exp(-dt * (phase === 'home' ? 2.4 : phase === 'run' ? 5.5 : 5)));
       if (phase !== 'gather' && x - (feel.prints.at(-1) ?? -PRINT_EVERY) >= PRINT_EVERY)
         feel.prints = [...feel.prints, x].slice(-PRINTS);
     };
@@ -152,13 +158,15 @@ export function useRace(): Racing {
       ([entry]) => {
         if (entry?.isIntersecting !== true || asked) return;
         asked = true;
-        void loadArt(node.clientHeight > node.clientWidth).then((made) => {
-          if (gone) return;
-          art = made;
-          draw();
-          setDrawn(true);
-          go();
-        });
+        void loadArt(node.clientHeight > node.clientWidth && window.devicePixelRatio < DENSE).then(
+          (made) => {
+            if (gone) return;
+            art = made;
+            draw();
+            setDrawn(true);
+            go();
+          },
+        );
       },
       { rootMargin: '100% 0px' },
     );

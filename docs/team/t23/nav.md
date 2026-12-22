@@ -86,7 +86,10 @@ Dropping the shared pin on any map calls these by itself. `status` is `none`, `g
 - **Another district is a ride, never a line.** Market Row and Tower Quay are not joined in 3D.
 - **A turn is named by the street if it has a name, else by what stands at the corner, else plainly.** No street has a name in the data yet. The map lane will own them; they go in `GuideArea.streetNames`, by road segment.
 - **A car has parked when it has stopped within 4 m of its bay**, not when it goes by. Found on the drive trial: it said to park, at 18 km/h, up to 7 m early, and never found the way again if he drove on. Now a car that goes by its bay is off the way like any other.
-- **Paw prints on the pavement, chevrons in the lane.** Each print keeps its place, so he walks up to it.
+- **Paw prints on the pavement, one gold ribbon on the road.** Each print keeps its place, so he walks up to it. The ribbon starts at the bumper and stays bright past the turn, so a car over the turn does not hide where it goes.
+- **The pin is drawn over whatever stands in front of it, and waits at the edge of the picture when the door is out of it.** The street's camera often looks down the road and not at the door, so without this the prints led out of the picture.
+- **A turn is called in time, not metres**: 8 seconds ahead and never later than 60 m, then "Turn here" (`GUIDE_CALL`).
+- **With no coin, only home is promised.** The free long walk goes home and is never drawn as a route.
 
 ## Proved, and how
 
@@ -147,6 +150,104 @@ The car stood at x -28.12, z 23.20, heading -1.069 (radians, 0 is +z), speed 0, 
 - The times come from the signal second, which my harness counts beside the street's own clock (same start, same ticks). The clock in the pictures stands still at 10:36 because the game's loop does not run in the harness.
 - This lane's own pieces were mounted in the blue frame: the driving map, and the trail (one mesh of gold chevrons and the pin). Whether they have a part in it is not known.
 - The van's own position was **not recorded**: it is on the crossing at about x -31, westbound. It was still there at second 3151.1, when the turn ended.
+
+## Bays, for clearing the snow
+
+Read them in code: `bayStretches(net)` from `@roomate/sim` (`packages/sim/src/guide/lanes.ts`, commit `dec925a82`), with `net = guidePlan(address)?.drive` from `apps/client/src/nav/areas.ts`. Each stretch is a length of kerb, bumper to bumper, that a car may be sent to: segment, side looking along the segment, and metres from the segment's `from` end. The tables below are that call's answer on 22 December and go stale when a street changes; the call does not.
+
+A car stands parallel to the kerb, 4.4 m long and 1.85 m wide, its road side 0.1 m inside the parking band's line. That leaves 0.35 m between its flank and the kerb on Market Row.
+
+### Market Row: 65 stretches
+
+| Street         | Segment            | Side  | Metres along the segment | Length | First car's middle (x, z) | Last car's middle (x, z) |
+| -------------- | ------------------ | ----- | ------------------------ | ------ | ------------------------- | ------------------------ |
+| Long Way Round | `…market-row-n0-0` | right | 13.4 to 21.8             | 8.4    | -129.3, -62.4             | -129.3, -58.4            |
+| Long Way Round | `…market-row-n0-0` | right | 30.4 to 37.8             | 7.4    | -129.3, -45.4             | -129.3, -42.4            |
+| Long Way Round | `…market-row-n0-0` | left  | 14.2 to 21.6             | 7.4    | -118.7, -61.6             | -118.7, -58.6            |
+| Long Way Round | `…market-row-n0-0` | left  | 30.2 to 38.6             | 8.4    | -118.7, -45.6             | -118.7, -41.6            |
+| Long Way Round | `…market-row-n0-1` | right | 13.4 to 21.8             | 8.4    | -129.3, -10.4             | -129.3, -6.4             |
+| Long Way Round | `…market-row-n0-1` | right | 30.4 to 37.8             | 7.4    | -129.3, 6.6               | -129.3, 9.6              |
+| Long Way Round | `…market-row-n0-1` | left  | 14.2 to 21.6             | 7.4    | -118.7, -9.6              | -118.7, -6.6             |
+| Long Way Round | `…market-row-n0-1` | left  | 30.2 to 38.6             | 8.4    | -118.7, 6.4               | -118.7, 10.4             |
+| Long Way Round | `…market-row-n0-2` | right | 13.4 to 21.8             | 8.4    | -129.3, 41.6              | -129.3, 45.6             |
+| Long Way Round | `…market-row-n0-2` | right | 30.4 to 37.8             | 7.4    | -129.3, 58.6              | -129.3, 61.6             |
+| Long Way Round | `…market-row-n0-2` | left  | 14.2 to 21.6             | 7.4    | -118.7, 42.4              | -118.7, 45.4             |
+| Long Way Round | `…market-row-n0-2` | left  | 30.2 to 38.6             | 8.4    | -118.7, 58.4              | -118.7, 62.4             |
+| Fairlight Lane | `…market-row-n1-0` | left  | 14.2 to 21.6             | 7.4    | -56.7, -61.6              | -56.7, -58.6             |
+| Fairlight Lane | `…market-row-n1-0` | left  | 30.2 to 34.6             | 4.4    | -56.7, -45.6              | -56.7, -45.6             |
+| Fairlight Lane | `…market-row-n1-1` | left  | 17.2 to 21.6             | 4.4    | -56.7, -6.6               | -56.7, -6.6              |
+| Fairlight Lane | `…market-row-n1-1` | left  | 30.2 to 34.6             | 4.4    | -56.7, 6.4                | -56.7, 6.4               |
+| Fairlight Lane | `…market-row-n1-2` | left  | 17.2 to 21.6             | 4.4    | -56.7, 45.4               | -56.7, 45.4              |
+| Fairlight Lane | `…market-row-n1-2` | left  | 30.2 to 38.6             | 8.4    | -56.7, 58.4               | -56.7, 62.4              |
+| Bin Lane       | `…market-row-n2-0` | left  | 14.2 to 21.6             | 7.4    | 5.3, -61.6                | 5.3, -58.6               |
+| Bin Lane       | `…market-row-n2-0` | left  | 30.2 to 34.6             | 4.4    | 5.3, -45.6                | 5.3, -45.6               |
+| Bin Lane       | `…market-row-n2-1` | right | 30.4 to 34.8             | 4.4    | -5.3, 6.6                 | -5.3, 6.6                |
+| Bin Lane       | `…market-row-n2-1` | left  | 17.2 to 21.6             | 4.4    | 5.3, -6.6                 | 5.3, -6.6                |
+| Bin Lane       | `…market-row-n2-1` | left  | 30.2 to 34.6             | 4.4    | 5.3, 6.4                  | 5.3, 6.4                 |
+| Bin Lane       | `…market-row-n2-2` | left  | 17.2 to 21.6             | 4.4    | 5.3, 45.4                 | 5.3, 45.4                |
+| Bin Lane       | `…market-row-n2-2` | left  | 30.2 to 38.6             | 8.4    | 5.3, 58.4                 | 5.3, 62.4                |
+| Deposit Street | `…market-row-n3-0` | left  | 14.2 to 21.6             | 7.4    | 67.3, -61.6               | 67.3, -58.6              |
+| Deposit Street | `…market-row-n3-0` | left  | 30.2 to 34.6             | 4.4    | 67.3, -45.6               | 67.3, -45.6              |
+| Deposit Street | `…market-row-n3-1` | right | 30.4 to 34.8             | 4.4    | 56.7, 6.6                 | 56.7, 6.6                |
+| Deposit Street | `…market-row-n3-1` | left  | 17.2 to 21.6             | 4.4    | 67.3, -6.6                | 67.3, -6.6               |
+| Deposit Street | `…market-row-n3-1` | left  | 30.2 to 34.6             | 4.4    | 67.3, 6.4                 | 67.3, 6.4                |
+| Deposit Street | `…market-row-n3-2` | left  | 17.2 to 21.6             | 4.4    | 67.3, 45.4                | 67.3, 45.4               |
+| Deposit Street | `…market-row-n3-2` | left  | 30.2 to 38.6             | 8.4    | 67.3, 58.4                | 67.3, 62.4               |
+| Nearly There   | `…market-row-n4-0` | left  | 14.2 to 21.6             | 7.4    | 129.3, -61.6              | 129.3, -58.6             |
+| Nearly There   | `…market-row-n4-0` | left  | 30.2 to 38.6             | 8.4    | 129.3, -45.6              | 129.3, -41.6             |
+| Nearly There   | `…market-row-n4-1` | left  | 14.2 to 21.6             | 7.4    | 129.3, -9.6               | 129.3, -6.6              |
+| Nearly There   | `…market-row-n4-1` | left  | 30.2 to 38.6             | 8.4    | 129.3, 6.4                | 129.3, 10.4              |
+| Nearly There   | `…market-row-n4-2` | left  | 14.2 to 21.6             | 7.4    | 129.3, 42.4               | 129.3, 45.4              |
+| Nearly There   | `…market-row-n4-2` | left  | 30.2 to 38.6             | 8.4    | 129.3, 58.4               | 129.3, 62.4              |
+| Late Checkout  | `…market-row-e0-0` | left  | 14.2 to 26.6             | 12.4   | -107.6, -83.3             | -99.6, -83.3             |
+| Late Checkout  | `…market-row-e0-0` | left  | 35.2 to 48.6             | 13.4   | -86.6, -83.3              | -77.6, -83.3             |
+| Late Checkout  | `…market-row-e0-1` | left  | 14.2 to 26.6             | 12.4   | -45.6, -83.3              | -37.6, -83.3             |
+| Late Checkout  | `…market-row-e0-1` | left  | 35.2 to 48.6             | 13.4   | -24.6, -83.3              | -15.6, -83.3             |
+| Late Checkout  | `…market-row-e0-2` | right | 36.4 to 47.8             | 11.4   | 38.6, -72.7               | 45.6, -72.7              |
+| Late Checkout  | `…market-row-e0-2` | left  | 14.2 to 26.6             | 12.4   | 16.4, -83.3               | 24.4, -83.3              |
+| Late Checkout  | `…market-row-e0-2` | left  | 35.2 to 48.6             | 13.4   | 37.4, -83.3               | 46.4, -83.3              |
+| Late Checkout  | `…market-row-e0-3` | left  | 14.2 to 26.6             | 12.4   | 78.4, -83.3               | 86.4, -83.3              |
+| Late Checkout  | `…market-row-e0-3` | left  | 35.2 to 48.6             | 13.4   | 99.4, -83.3               | 108.4, -83.3             |
+| Plaster Street | `…market-row-e1-0` | left  | 22.2 to 26.6             | 4.4    | -99.6, -31.3              | -99.6, -31.3             |
+| Plaster Street | `…market-row-e1-0` | left  | 35.2 to 44.6             | 9.4    | -86.6, -31.3              | -81.6, -31.3             |
+| Plaster Street | `…market-row-e1-2` | right | 35.4 to 42.8             | 7.4    | 37.6, -20.7               | 40.6, -20.7              |
+| Market Row     | `…market-row-e2-1` | right | 17.4 to 26.8             | 9.4    | -42.4, 31.3               | -37.4, 31.3              |
+| Market Row     | `…market-row-e2-1` | right | 35.4 to 44.8             | 9.4    | -24.4, 31.3               | -19.4, 31.3              |
+| Market Row     | `…market-row-e2-1` | left  | 21.2 to 26.6             | 5.4    | -38.6, 20.7               | -37.6, 20.7              |
+| Market Row     | `…market-row-e2-1` | left  | 35.2 to 42.6             | 7.4    | -24.6, 20.7               | -21.6, 20.7              |
+| Market Row     | `…market-row-e2-2` | right | 17.4 to 26.8             | 9.4    | 19.6, 31.3                | 24.6, 31.3               |
+| Market Row     | `…market-row-e2-2` | right | 35.4 to 39.8             | 4.4    | 37.6, 31.3                | 37.6, 31.3               |
+| Market Row     | `…market-row-e2-2` | left  | 17.2 to 26.6             | 9.4    | 19.4, 20.7                | 24.4, 20.7               |
+| Arrears Road   | `…market-row-e3-0` | right | 13.4 to 26.8             | 13.4   | -108.4, 83.3              | -99.4, 83.3              |
+| Arrears Road   | `…market-row-e3-0` | right | 35.4 to 47.8             | 12.4   | -86.4, 83.3               | -78.4, 83.3              |
+| Arrears Road   | `…market-row-e3-1` | right | 13.4 to 26.8             | 13.4   | -46.4, 83.3               | -37.4, 83.3              |
+| Arrears Road   | `…market-row-e3-1` | right | 35.4 to 47.8             | 12.4   | -24.4, 83.3               | -16.4, 83.3              |
+| Arrears Road   | `…market-row-e3-2` | right | 13.4 to 26.8             | 13.4   | 15.6, 83.3                | 24.6, 83.3               |
+| Arrears Road   | `…market-row-e3-2` | right | 35.4 to 47.8             | 12.4   | 37.6, 83.3                | 45.6, 83.3               |
+| Arrears Road   | `…market-row-e3-3` | right | 13.4 to 26.8             | 13.4   | 77.6, 83.3                | 86.6, 83.3               |
+| Arrears Road   | `…market-row-e3-3` | right | 35.4 to 47.8             | 12.4   | 99.6, 83.3                | 107.6, 83.3              |
+
+### Tower Quay: 15 stretches
+
+| Street         | Segment                | Side  | Metres along the segment | Length | First car's middle (x, z) | Last car's middle (x, z) |
+| -------------- | ---------------------- | ----- | ------------------------ | ------ | ------------------------- | ------------------------ |
+| Plumb Lane     | `plumb-lane-quay`      | right | 21.6 to 42.0             | 20.4   | -35.6, -3.8               | -35.6, -19.8             |
+| Plumb Lane     | `plumb-lane-quay`      | left  | 21.8 to 42.2             | 20.4   | -44.4, -4.0               | -44.4, -20.0             |
+| Plumb Lane     | `plumb-lane-south`     | right | 21.6 to 57.0             | 35.4   | -44.4, 43.8               | -44.4, 74.8              |
+| Plumb Lane     | `plumb-lane-south`     | right | 68.6 to 82.0             | 13.4   | -44.4, 90.8               | -44.4, 99.8              |
+| Plumb Lane     | `plumb-lane-south`     | left  | 44.8 to 54.2             | 9.4    | -35.6, 67.0               | -35.6, 72.0              |
+| Plumb Lane     | `plumb-lane-south`     | left  | 54.8 to 60.2             | 5.4    | -35.6, 77.0               | -35.6, 78.0              |
+| Plumb Lane     | `plumb-lane-south`     | left  | 68.8 to 83.2             | 14.4   | -35.6, 91.0               | -35.6, 101.0             |
+| Halyard Street | `halyard-street-quay`  | right | 21.6 to 42.0             | 20.4   | 54.4, -3.8                | 54.4, -19.8              |
+| Halyard Street | `halyard-street-quay`  | left  | 21.8 to 42.2             | 20.4   | 45.6, -4.0                | 45.6, -20.0              |
+| Halyard Street | `halyard-street-south` | right | 21.6 to 50.0             | 28.4   | 45.6, 43.8                | 45.6, 67.8               |
+| Halyard Street | `halyard-street-south` | right | 50.6 to 57.0             | 6.4    | 45.6, 72.8                | 45.6, 74.8               |
+| Halyard Street | `halyard-street-south` | right | 64.6 to 80.0             | 15.4   | 45.6, 86.8                | 45.6, 97.8               |
+| Halyard Street | `halyard-street-south` | left  | 21.8 to 49.2             | 27.4   | 54.4, 44.0                | 54.4, 67.0               |
+| Halyard Street | `halyard-street-south` | left  | 50.8 to 56.2             | 5.4    | 54.4, 73.0                | 54.4, 74.0               |
+| Halyard Street | `halyard-street-south` | left  | 64.8 to 81.2             | 16.4   | 54.4, 87.0                | 54.4, 99.0               |
+
+Segment ids on Market Row are written short: `…` stands for `mainland/riverside/`.
 
 ## Found in the world
 

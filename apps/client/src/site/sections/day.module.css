@@ -5,10 +5,27 @@
  * appliance, not a card.
  */
 
+/* A kitchen with the blind half down: dark behind, so the fridge is what is lit. */
 .day {
-  padding-right: max(10px, env(safe-area-inset-right, 0px));
-  padding-left: max(10px, env(safe-area-inset-left, 0px));
+  --side-r: max(10px, env(safe-area-inset-right, 0px));
+  --side-l: max(10px, env(safe-area-inset-left, 0px));
+
+  padding: 148px var(--side-r) 0 var(--side-l);
   overflow-x: clip;
+  background:
+    linear-gradient(var(--site-ink) 0 8px, transparent 8px),
+    radial-gradient(
+      ellipse 90% 520px at 30% 120px,
+      color-mix(in srgb, var(--site-evening-shade) 92%, var(--site-sky)),
+      transparent
+    ),
+    linear-gradient(var(--site-evening), var(--site-night-2) 60%, var(--site-night-1));
+}
+
+/* The room is a room at any hour: no wash of the hour before or after. */
+.day::before,
+.day::after {
+  display: none;
 }
 
 .fridge {
@@ -16,16 +33,10 @@
   --enamel: var(--site-noon);
   --enamel-low: var(--site-noon-shade);
   --seal: var(--site-ink);
-  --steel: linear-gradient(
-    90deg,
-    var(--site-ink-soft),
-    var(--site-snow) 30%,
-    var(--site-snow-shade) 58%,
-    var(--site-ink-soft)
-  );
   --join: 9px;
 
   position: relative;
+  z-index: 1;
   display: grid;
   gap: var(--join);
   max-width: var(--site-max);
@@ -33,7 +44,7 @@
   padding: var(--join) var(--join) 0;
   border-radius: 34px 34px 14px 14px;
   background: var(--seal);
-  box-shadow: 0 26px 34px -20px color-mix(in srgb, var(--site-ink) 60%, transparent);
+  box-shadow: 0 0 60px color-mix(in srgb, var(--site-night-0) 60%, transparent);
 }
 
 /* Lit from the window on the left: a bright rim, a body, a turned-away edge. */
@@ -65,16 +76,11 @@
 /* ---------- Handles ---------- */
 
 .handle {
-  position: absolute;
+  composes: bar from './handle.module.css';
   right: 16px;
   bottom: 22px;
   width: 20px;
   height: 128px;
-  border-radius: 10px;
-  background: var(--steel);
-  box-shadow:
-    inset 0 -8px 8px -4px color-mix(in srgb, var(--site-ink) 40%, transparent),
-    -10px 14px 14px -4px color-mix(in srgb, var(--site-ink) 34%, transparent);
 }
 
 .long .handle {
@@ -564,8 +570,8 @@
 
 @media (min-width: 640px) {
   .day {
-    padding-right: max(var(--site-gutter), env(safe-area-inset-right, 0px));
-    padding-left: max(var(--site-gutter), env(safe-area-inset-left, 0px));
+    --side-r: max(var(--site-gutter), env(safe-area-inset-right, 0px));
+    --side-l: max(var(--site-gutter), env(safe-area-inset-left, 0px));
   }
 
   .top {
@@ -661,7 +667,7 @@
 
 @media (min-width: 1360px) {
   .fridge {
-    grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.6fr);
+    grid-template-columns: minmax(0, 0.71fr) minmax(0, 1.6fr);
   }
 
   .top {
@@ -669,7 +675,10 @@
     border-radius: 26px 16px 16px;
   }
 
+  /* Sized to the door, so it stays on two lines and off the handle. */
   .side {
+    --site-t-title: clamp(3.25rem, 3.9vw, 4.75rem);
+
     position: sticky;
     top: clamp(56px, 10svh, 112px);
     display: block;
@@ -687,7 +696,6 @@
     bottom: 60px;
     width: 26px;
     height: auto;
-    border-radius: 13px;
   }
 
   .top .handle {

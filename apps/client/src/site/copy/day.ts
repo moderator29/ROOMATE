@@ -58,6 +58,8 @@ export const DAY = {
   title: 'A day, in theory.',
   lede: 'This is the rota on the fridge. Nobody has read the rota.',
   lengthUnit: 'minutes is one whole day in the flat',
+  /** On the box on top of the fridge. It was breakfast. */
+  cereal: 'Was cereal',
   sheet: 'The rota',
   rules: 'Everybody. Every day. No swaps.',
   rotaLabel: 'The rota: a day in the flat, hour by hour',
@@ -148,8 +150,17 @@ export const FRIDGE = {
   you: 'You',
   excuse: 'It was like this when I got here.',
   excuseBy: 'freeloader',
+  inside: {
+    milk: 'Empty',
+    oldMilk: 'Also empty',
+    jar: 'Not jam',
+    jarToo: 'Still not',
+    swan: 'Art',
+    cake: 'Whose?',
+    pizza: 'Do not count these',
+    /** The missing remote (`docs/founder/COMEDY-LIBRARY.md`, 118). */
+    drawer: 'Salad only',
+    drawerToo: 'Evidence',
+  },
   inGame: 'You can do this in the game. Same result.',
-} as const satisfies Record<string, string | readonly string[]> & {
-  warningBy: Writer;
-  excuseBy: Writer;
-};
+} as const;

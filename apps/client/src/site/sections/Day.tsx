@@ -6,7 +6,7 @@
  * real figure from the game in each; and as each hour is reached a flatmate
  * slaps a note over the plan and crosses it out. The bottom door opens
  * (`Fridge.tsx`). A patch of window light crosses the doors as the reader
- * goes down the day. It is all page art: no picture of the game is used.
+ * goes down the day. The kitchen round it is dim (`Kitchen.tsx`). It is all page art: no picture of the game is used.
  */
 
 import { cx } from '../../ui/cx.ts';
@@ -15,6 +15,7 @@ import { Crown } from '../brand/Crown.tsx';
 import { DAY, DAY_FACTS, WRITERS, type DayHour } from '../copy/day.ts';
 import { useInView } from '../useInView.ts';
 import { Fridge } from './Fridge.tsx';
+import { Floor, OnTop } from './Kitchen.tsx';
 import { Paw } from './Paw.tsx';
 import { SectionHead } from './SectionHead.tsx';
 import styles from './day.module.css';
@@ -68,6 +69,7 @@ export function Day(): React.JSX.Element {
       aria-labelledby="day-title"
     >
       <div className={styles.fridge}>
+        <OnTop />
         <div className={cx(styles.door, styles.top)}>
           <div className={styles.side}>
             <SectionHead id="day-title" title={DAY.title} lede={DAY.lede} className={styles.head} />
@@ -111,6 +113,7 @@ export function Day(): React.JSX.Element {
         </div>
         <Fridge />
       </div>
+      <Floor />
     </section>
   );
 }

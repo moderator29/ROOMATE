@@ -134,7 +134,10 @@ test('the fridge opens, the pot goes, and the fridge shuts', async ({ page }) =>
   await key.focus();
   await page.keyboard.press('Enter');
   await expect(inside.getByText('Yours')).toBeVisible();
-  await expect(inside.getByText('It was like this when I got here.')).toBeVisible();
+  /* The label is left to be read before anybody takes the pot. */
+  await expect(inside.getByText('It was like this when I got here.')).toBeVisible({
+    timeout: 15_000,
+  });
   await expect(inside.getByText('Yours')).toHaveCount(0);
   await expect(key).toHaveAccessibleName('Close the fridge');
   await key.click();

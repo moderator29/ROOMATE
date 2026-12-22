@@ -1,0 +1,142 @@
+/* The Freeloader's arm. Its colours are the cast's: brown fur, a yellow tee. */
+
+.arm {
+  --fur: color-mix(in srgb, var(--site-dusk-shade) 50%, var(--site-ink-warm));
+  --fur-deep: color-mix(in srgb, var(--site-dusk-shade) 22%, var(--site-ink-warm));
+  --fur-light: color-mix(in srgb, var(--site-plaster-shade) 45%, var(--fur));
+
+  position: absolute;
+  top: -70px;
+  left: -60px;
+  width: 520px;
+  height: 210px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.front {
+  z-index: 2;
+}
+
+.behind {
+  filter: drop-shadow(0 12px 9px color-mix(in srgb, var(--site-ink) 45%, transparent));
+}
+
+.fur,
+.palm {
+  fill: url('#raccoon-fur');
+}
+
+/* The lamp is above it. */
+.lit {
+  stop-color: color-mix(in srgb, var(--fur-light) 70%, var(--fur));
+}
+
+.mid {
+  stop-color: var(--fur);
+}
+
+.dim {
+  stop-color: var(--fur-deep);
+}
+
+.palm {
+  stroke: var(--fur-deep);
+  stroke-width: 2.5;
+}
+
+.shade {
+  fill: var(--fur-deep);
+  opacity: 0.7;
+}
+
+.hair,
+.hairLight,
+.knuckles {
+  fill: none;
+  stroke: var(--fur-deep);
+  stroke-linecap: round;
+  stroke-width: 1.7;
+}
+
+.hairLight {
+  stroke: var(--fur-light);
+}
+
+.knuckles {
+  stroke: var(--fur-light);
+  stroke-width: 3;
+}
+
+.finger {
+  fill: none;
+  stroke: var(--fur-deep);
+  stroke-linecap: round;
+  stroke-width: 19;
+}
+
+/* The same finger again, thinner: lit, with the darker one left as its edge. */
+.fingerLight {
+  fill: none;
+  stroke: var(--fur);
+  stroke-linecap: round;
+  stroke-width: 14;
+}
+
+.pad {
+  fill: color-mix(in srgb, var(--site-sunrise-shade) 82%, var(--fur-deep));
+}
+
+.claw {
+  fill: color-mix(in srgb, var(--site-pearl-light) 70%, var(--fur-deep));
+  stroke: var(--fur-deep);
+  stroke-width: 1;
+}
+
+.sleeve {
+  fill: color-mix(in srgb, var(--site-plaster-shade) 55%, var(--site-dusk));
+}
+
+.fold {
+  fill: none;
+  stroke: color-mix(in srgb, var(--site-dusk-shade) 80%, var(--site-ink-warm));
+  stroke-linecap: round;
+  stroke-width: 5;
+  opacity: 0.35;
+}
+
+.hem {
+  fill: color-mix(in srgb, var(--site-dusk-shade) 78%, var(--site-ink-warm));
+}
+
+/* Open until it touches; `fridgeInside.module.css` times the reach these belong to. */
+.gripHand {
+  opacity: 0;
+  animation: closes 5200ms step-end both;
+}
+
+.openHand {
+  animation: opens 5200ms step-end both;
+}
+
+@keyframes closes {
+  from {
+    opacity: 0;
+  }
+
+  70%,
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes opens {
+  from {
+    opacity: 1;
+  }
+
+  70%,
+  to {
+    opacity: 0;
+  }
+}

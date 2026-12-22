@@ -1,0 +1,694 @@
+/*
+ * Inside the fridge: cold light from one lamp in the roof, falling off to
+ * blue at the bottom. Everything stands on glass.
+ */
+
+.inside {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 30px var(--deep) 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    var(--site-snow),
+    var(--site-noon) 42%,
+    color-mix(in srgb, var(--site-noon-shade) 62%, var(--site-evening))
+  );
+  box-shadow: inset 0 0 0 5px var(--site-snow-shade);
+  color: var(--site-ink);
+}
+
+/* The moulded back: ribs, side walls turning towards us, and the wet on it. */
+.wall {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--site-evening) 62%, transparent),
+      transparent var(--deep) calc(100% - var(--deep)),
+      color-mix(in srgb, var(--site-evening) 70%, transparent)
+    ),
+    repeating-linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--site-evening) 13%, transparent) 0 2px,
+      transparent 2px 22px,
+      color-mix(in srgb, var(--site-snow) 60%, transparent) 22px 24px
+    );
+}
+
+/* Condensation: three beads that let go of the wall now and then. */
+.wall i {
+  position: absolute;
+  top: 60px;
+  left: 31%;
+  width: 5px;
+  height: 11px;
+  border-radius: 5px 5px 6px 6px;
+  background: linear-gradient(transparent, var(--site-snow) 70%);
+  opacity: 0;
+}
+
+.wall i:nth-child(2) {
+  top: 190px;
+  left: 67%;
+  animation-delay: 2100ms;
+}
+
+.wall i:nth-child(3) {
+  top: 150px;
+  left: 12%;
+  animation-delay: 4300ms;
+}
+
+/* The lamp: a frosted cover, and the cone it throws. */
+.lamp {
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  right: 30%;
+  left: 30%;
+  height: 14px;
+  border-radius: 0 0 14px 14px;
+  background: linear-gradient(var(--site-pearl-light), var(--site-snow));
+  box-shadow:
+    0 2px 0 color-mix(in srgb, var(--site-ink) 18%, transparent),
+    0 0 50px 24px color-mix(in srgb, var(--site-snow) 90%, transparent);
+}
+
+.lamp::after {
+  position: absolute;
+  top: 0;
+  right: -60%;
+  left: -60%;
+  height: 330px;
+  background: radial-gradient(
+    ellipse at 50% 0,
+    color-mix(in srgb, var(--site-pearl-light) 95%, transparent),
+    transparent 68%
+  );
+  content: '';
+}
+
+/* Until the door gives, it is dark in here. */
+.inside::after {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  background: var(--site-night-1);
+  content: '';
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+:global([data-open]) .inside::after {
+  animation: lamp-on 760ms linear 520ms both;
+}
+
+@keyframes lamp-on {
+  from,
+  18%,
+  30%,
+  41% {
+    opacity: 0.9;
+  }
+
+  19%,
+  29% {
+    opacity: 0.35;
+  }
+
+  42% {
+    opacity: 0.12;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+/* ---------- Shelves ---------- */
+
+.shelf {
+  position: relative;
+  flex: none;
+}
+
+.row {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 5px;
+  padding: 0 6px;
+}
+
+.shelf + .shelf {
+  margin-top: 12px;
+}
+
+.shelf + .shelf .row {
+  min-height: 78px;
+}
+
+.wide {
+  display: none;
+}
+
+/* A sheet of glass seen from just above: its top, then its thick front edge. */
+.glass {
+  position: relative;
+  display: flex;
+  height: 27px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 calc(var(--deep) * -0.6);
+  padding: 0 calc(var(--deep) * 0.6 + 4px);
+  border-radius: 2px 2px 5px 5px;
+  background: linear-gradient(
+    color-mix(in srgb, var(--site-snow) 88%, transparent) 0 2px,
+    color-mix(in srgb, var(--site-noon) 72%, transparent) 2px 6px,
+    var(--site-snow) 6px 8px,
+    color-mix(in srgb, var(--site-sky) 60%, var(--site-evening)) 8px,
+    color-mix(in srgb, var(--site-evening) 88%, var(--site-sky))
+  );
+  box-shadow: 0 13px 14px -6px color-mix(in srgb, var(--site-ink) 48%, transparent);
+  color: var(--site-snow);
+  font-size: var(--site-t-caption);
+  font-weight: 700;
+}
+
+/* Paper strips slid into the edge of the shelf: whose it is. */
+.glass span {
+  margin-top: 7px;
+  line-height: 1;
+}
+
+.stolen {
+  transform: rotate(-4deg);
+  transform-origin: 0 100%;
+}
+
+.glass .you {
+  min-width: 84px;
+  margin-right: 46px;
+  text-align: center;
+}
+
+.place {
+  position: relative;
+  flex: none;
+  width: 88px;
+  height: 66px;
+  margin-right: 46px;
+}
+
+/* The ring it leaves. */
+.place::before {
+  position: absolute;
+  right: 12px;
+  bottom: -4px;
+  left: 12px;
+  height: 9px;
+  border: 2px solid color-mix(in srgb, var(--site-ink-warm) 60%, transparent);
+  border-radius: 50%;
+  content: '';
+}
+
+.pot,
+.grab {
+  position: absolute;
+  inset: 0;
+}
+
+.pot {
+  z-index: 1;
+}
+
+.grab {
+  z-index: 2;
+}
+
+.pot + .grab {
+  z-index: 3;
+}
+
+.grab:first-child {
+  z-index: 0;
+}
+
+/* ---------- The rack and the drawer ---------- */
+
+.foot {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  margin-top: 14px;
+}
+
+.rack {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 10px 8px;
+}
+
+/* One bar of steel across the front of the bottles. */
+.rail {
+  position: absolute;
+  right: calc(var(--deep) * -0.6);
+  bottom: 0;
+  left: calc(var(--deep) * -0.6);
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(
+    var(--site-snow),
+    var(--site-text-faint) 45%,
+    color-mix(in srgb, var(--site-ink) 70%, var(--site-text-faint))
+  );
+  box-shadow: 0 8px 9px -3px color-mix(in srgb, var(--site-ink) 45%, transparent);
+}
+
+.drawer {
+  position: relative;
+  min-height: 86px;
+  flex: 1;
+  margin: 10px calc(var(--deep) * -0.6) 10px;
+}
+
+.drawer:nth-child(3) {
+  display: none;
+}
+
+.salad {
+  position: absolute;
+  right: 5%;
+  bottom: 8px;
+  left: 5%;
+  display: flex;
+  align-items: flex-end;
+}
+
+.salad > :nth-child(2) {
+  margin-left: -14px;
+  transform: rotate(-6deg);
+}
+
+.salad > :nth-child(3) {
+  margin-left: auto;
+}
+
+/* Frosted, with a lip to pull and a bead of light along it. */
+.front {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 13px;
+  border-radius: 6px 6px 12px 12px;
+  background:
+    radial-gradient(circle at 18% 72%, var(--site-snow) 0 1.6px, transparent 2px),
+    radial-gradient(circle at 82% 78%, var(--site-snow) 0 2px, transparent 2.5px),
+    radial-gradient(circle at 74% 62%, var(--site-snow) 0 1.2px, transparent 1.7px),
+    linear-gradient(
+      color-mix(in srgb, var(--site-snow) 74%, transparent),
+      color-mix(in srgb, var(--site-noon) 34%, transparent) 40%,
+      color-mix(in srgb, var(--site-noon-shade) 40%, transparent)
+    );
+  box-shadow:
+    inset 0 3px 0 var(--site-snow),
+    inset 0 -4px 5px color-mix(in srgb, var(--site-evening) 36%, transparent),
+    inset 3px 0 0 color-mix(in srgb, var(--site-snow) 70%, transparent);
+}
+
+.front span {
+  padding: 5px 12px 6px;
+  border-radius: 3px;
+  background: var(--site-evening);
+  box-shadow: 0 2px 3px color-mix(in srgb, var(--site-ink) 40%, transparent);
+  color: var(--site-snow);
+  font-size: var(--site-t-caption);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* ---------- The reach ---------- */
+
+/*
+ * The pot is left alone under the lamp long enough to be read. The hand
+ * comes in open, stops to look round, takes the lid, and waits once more
+ * before it goes.
+ */
+:global([data-open]) .grab {
+  animation: reach 5200ms linear both;
+}
+
+:global([data-open]) .pot {
+  animation: gone 5200ms linear both;
+}
+
+@keyframes reach {
+  from,
+  44% {
+    transform: translate3d(380px, 6px, 0) rotate(3deg);
+    animation-timing-function: var(--ease-enter);
+  }
+
+  54% {
+    transform: translate3d(26px, -4px, 0);
+  }
+
+  58% {
+    transform: translate3d(34px, -7px, 0) rotate(-2deg);
+  }
+
+  63% {
+    transform: translate3d(28px, -4px, 0);
+    animation-timing-function: var(--ease-smooth);
+  }
+
+  66% {
+    transform: translate3d(12px, -16px, 0) rotate(-3deg);
+    animation-timing-function: var(--ease-exit);
+  }
+
+  70% {
+    transform: none;
+  }
+
+  72% {
+    transform: translate3d(0, 2px, 0);
+  }
+
+  83% {
+    transform: none;
+    animation-timing-function: var(--ease-smooth);
+  }
+
+  86% {
+    transform: translate3d(-7px, -6px, 0) rotate(-3deg);
+    animation-timing-function: var(--ease-exit);
+  }
+
+  to {
+    transform: translate3d(400px, -18px, 0) rotate(5deg);
+  }
+}
+
+@keyframes gone {
+  from,
+  70% {
+    transform: none;
+  }
+
+  72% {
+    transform: translate3d(0, 2px, 0) scale(1.03, 0.96);
+  }
+
+  83% {
+    transform: none;
+    animation-timing-function: var(--ease-smooth);
+  }
+
+  86% {
+    transform: translate3d(-7px, -6px, 0) rotate(-3deg);
+    animation-timing-function: var(--ease-exit);
+  }
+
+  to {
+    transform: translate3d(400px, -18px, 0) rotate(5deg);
+  }
+}
+
+/* ---------- Cold air ---------- */
+
+.mist {
+  position: absolute;
+  z-index: 4;
+  right: -10%;
+  bottom: 0;
+  left: -10%;
+  height: 60%;
+  background:
+    radial-gradient(ellipse 42% 46% at 28% 52%, var(--site-snow), transparent),
+    radial-gradient(ellipse 46% 40% at 72% 56%, var(--site-snow), transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global([data-open]) .mist {
+    animation: spill 2600ms var(--ease-smooth) 480ms both;
+  }
+
+  :global([data-open]) .wall i {
+    animation-name: bead;
+    animation-duration: 6400ms;
+    animation-iteration-count: infinite;
+    animation-timing-function: var(--ease-exit);
+  }
+}
+
+@keyframes spill {
+  from {
+    opacity: 0;
+    transform: translateY(-46%) scale(0.9, 0.6);
+  }
+
+  30% {
+    opacity: 0.85;
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(30%) scale(1.2, 1);
+  }
+}
+
+@keyframes bead {
+  from {
+    opacity: 0;
+    transform: none;
+  }
+
+  20%,
+  54% {
+    opacity: 0.9;
+    transform: translateY(2px);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(150px) scaleY(1.7);
+  }
+}
+
+/* ---------- What they said about it ---------- */
+
+.excuse {
+  position: absolute;
+  z-index: 3;
+  top: 178px;
+  right: 8px;
+  width: 172px;
+  margin: 0;
+}
+
+.slip {
+  display: grid;
+  gap: 6px;
+  padding: 14px 14px 10px;
+  border-radius: 2px 2px 16px 2px / 2px 2px 8px 2px;
+  background: linear-gradient(
+    color-mix(in srgb, var(--site-plaster-shade) 86%, var(--site-ink)),
+    var(--site-plaster-shade) 12px
+  );
+  box-shadow: 4px 14px 16px -6px color-mix(in srgb, var(--site-ink) 60%, transparent);
+  font-size: 1.0625rem;
+  font-weight: 750;
+  line-height: 1.22;
+  text-wrap: balance;
+  transform: rotate(-2.4deg);
+  animation: slip 460ms var(--ease-smooth) both;
+}
+
+@keyframes slip {
+  from {
+    opacity: 0;
+    transform: rotate(6deg) scale(1.25);
+  }
+
+  60% {
+    opacity: 1;
+    transform: rotate(-4deg) scale(0.97);
+  }
+}
+
+.signed {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--site-ink-warm);
+  font-size: var(--site-t-caption);
+  font-weight: 650;
+}
+
+.paw {
+  flex: none;
+  width: 17px;
+  transform: rotate(-14deg);
+}
+
+/* The narrowest phones: the same shopping, a little smaller. */
+@media (max-width: 380px) {
+  .row,
+  .rack,
+  .salad {
+    zoom: 0.9;
+  }
+}
+
+/* ---------- Wider ---------- */
+
+@media (min-width: 640px) {
+  .wide {
+    display: block;
+  }
+
+  .row > .wide:nth-child(n + 8) {
+    display: none;
+  }
+
+  .shelf + .shelf .row {
+    min-height: 84px;
+  }
+
+  /* The bottles and the drawer stand side by side. */
+  .foot {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 34px;
+  }
+
+  .rack {
+    align-self: end;
+    margin-bottom: 12px;
+    padding: 0 14px 8px 4px;
+  }
+
+  .rail {
+    right: 0;
+  }
+
+  .drawer {
+    margin: 4px calc(var(--deep) * -0.6) 12px 0;
+  }
+
+  .excuse {
+    right: 40px;
+    width: 200px;
+  }
+}
+
+/* A wide fridge has bigger shopping in it, and a second drawer. */
+@media (min-width: 1100px) {
+  .row > .wide:nth-child(n + 8) {
+    display: block;
+  }
+
+  .row,
+  .rack,
+  .salad {
+    zoom: 1.32;
+  }
+
+  .row {
+    padding: 0 8px;
+  }
+
+  .place {
+    margin-right: 92px;
+  }
+
+  .glass .you {
+    min-width: 116px;
+    margin-right: 128px;
+  }
+
+  .foot {
+    grid-template-columns: 1.35fr 1fr 0.86fr;
+    gap: 22px;
+  }
+
+  .drawer:nth-child(2) {
+    margin-right: 0;
+  }
+
+  .drawer:nth-child(3) {
+    display: block;
+    margin-left: -8px;
+  }
+
+  .excuse {
+    top: 222px;
+    right: 118px;
+    width: 232px;
+  }
+
+  .slip {
+    font-size: 1.25rem;
+  }
+}
+
+/* A phone on its side: everything a size down, so the whole fridge is on the screen. */
+@media (max-height: 560px) {
+  .inside {
+    padding-top: 18px;
+  }
+
+  .row,
+  .rack,
+  .salad {
+    zoom: 0.8;
+  }
+
+  .shelf + .shelf {
+    margin-top: 6px;
+  }
+
+  .glass {
+    height: 24px;
+  }
+
+  .foot {
+    margin-top: 8px;
+  }
+
+  .drawer {
+    min-height: 60px;
+  }
+
+  .front {
+    padding-top: 8px;
+  }
+
+  .excuse {
+    top: 104px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :global([data-open]) .inside::after {
+    opacity: 0;
+    animation: none;
+  }
+
+  .slip {
+    animation: none;
+  }
+}

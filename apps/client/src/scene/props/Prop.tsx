@@ -482,19 +482,21 @@ function LateDressing({
   /* For the stills, which wait for the home to be dressed (`perf/stats.ts`). */
   useEffect(() => {
     perfStats.dressingDue = modelled.length;
+    perfStats.dressingIn = 0;
   }, [modelled.length]);
   if (!here) return null;
   return (
     <>
       {modelled.map(({ object, model, on }) => (
-        <ModelBoundary key={object.id} name={object.id} fade={false}>
-          <FurnitureModelView
-            object={object}
-            model={model}
-            level={level}
-            on={on}
-            fadeSeconds={LATE_DRESSING.fadeSeconds}
-          />
+        <ModelBoundary
+          key={object.id}
+          name={object.id}
+          late
+          onShown={() => {
+            perfStats.dressingIn += 1;
+          }}
+        >
+          <FurnitureModelView object={object} model={model} level={level} on={on} />
         </ModelBoundary>
       ))}
     </>

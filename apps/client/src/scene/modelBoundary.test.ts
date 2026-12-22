@@ -52,6 +52,7 @@ async function stage(
   frameloop: 'never' | 'demand',
   around: (model: ReactNode) => ReactNode = (model) => model,
   player = false,
+  late = false,
 ): Promise<Stage> {
   const builds: (() => void)[] = [];
   let seen: { opacity: number } | null = null;
@@ -78,7 +79,7 @@ async function stage(
   const file = new Promise<void>((done) => {
     arrive = done;
   });
-  let landed = false;
+  let landed = late;
   let now = 0;
   /* Given his own materials as the rig does it, with a frame drawn just before. */
   const Raccoon = (): ReactNode => {
@@ -104,6 +105,7 @@ async function stage(
   const Rig = (): ReactNode =>
     h(ModelBoundary, {
       name: 'a raccoon',
+      late,
       children: h(Model),
       onShown: usePlayerShown(player),
     });
@@ -163,6 +165,13 @@ describe('a late model', () => {
     expect((await page.frame())?.opacity).toBe(0);
     for (let t = 0; t < MODEL_ARRIVAL.fadeMs; t += 1000 / 30) await page.frame();
     expect((await page.frame())?.opacity).toBe(1);
+  });
+
+  it('fades in what is asked for late, even when its file is already here', async () => {
+    const page = await stage('demand', undefined, false, true);
+    expect(await page.frame()).toBeNull();
+    await page.built();
+    expect((await page.frame())?.opacity).toBe(0);
   });
 
   it('still fades when his first frame took longer than the whole fade', async () => {

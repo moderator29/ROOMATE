@@ -390,12 +390,8 @@ function LateDressing({
   return (
     <>
       {modelled.map(({ object, model }) => (
-        <ModelBoundary key={object.id} name={object.id} fade={false}>
-          <FurnitureModelView
-            object={object}
-            model={model}
-            fadeSeconds={LATE_DRESSING.fadeSeconds}
-          />
+        <ModelBoundary key={object.id} name={object.id} late>
+          <FurnitureModelView object={object} model={model} />
         </ModelBoundary>
       ))}
     </>

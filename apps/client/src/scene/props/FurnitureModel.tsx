@@ -11,8 +11,7 @@
  * drawn as modules side by side, each fitted to its share of the run.
  */
 
-import { useEffect, useMemo, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useEffect, useMemo } from 'react';
 import {
   Box3,
   Color,
@@ -78,43 +77,9 @@ function prepare(scene: Object3D, tall: boolean, soft: boolean, look: FurnitureM
 interface FurnitureModelProps {
   readonly object: InteriorObjectDef;
   readonly model: FurnitureModel;
-  /** Fade up over this many seconds when it lands (late dressing); at once if left out. */
-  readonly fadeSeconds?: number;
 }
 
-/**
- * This copy's own materials, so its fade touches no other piece drawn from
- * the same model. The cutaway hook is carried over by hand: a material's
- * clone does not copy `onBeforeCompile`.
- */
-interface Faded {
-  readonly material: Material;
-  readonly opacity: number;
-  readonly transparent: boolean;
-}
-
-function ownMaterials(root: Object3D): Faded[] {
-  const own: Faded[] = [];
-  root.traverse((child) => {
-    if (!(child instanceof Mesh)) return;
-    const mesh = child as Mesh;
-    const swap = (material: Material): Material => {
-      const copy = material.clone();
-      copy.onBeforeCompile = material.onBeforeCompile.bind(material);
-      copy.customProgramCacheKey = material.customProgramCacheKey.bind(material);
-      own.push({ material: copy, opacity: material.opacity, transparent: material.transparent });
-      return copy;
-    };
-    mesh.material = Array.isArray(mesh.material) ? mesh.material.map(swap) : swap(mesh.material);
-  });
-  return own;
-}
-
-export function FurnitureModelView({
-  object,
-  model,
-  fadeSeconds,
-}: FurnitureModelProps): React.JSX.Element {
+export function FurnitureModelView({ object, model }: FurnitureModelProps): React.JSX.Element {
   const { scene } = useAssetGLTF(furnitureModelUrl(model.asset));
   const placed = useMemo(() => {
     prepare(scene, object.height > CUT_ABOVE, REST.seat.soft.includes(object.kind), model);
@@ -165,11 +130,6 @@ export function FurnitureModelView({
     object.depth,
   ]);
 
-  const fading = useMemo(
-    () =>
-      fadeSeconds === undefined ? [] : placed.tiles.flatMap((tile) => ownMaterials(tile.copy)),
-    [placed, fadeSeconds],
-  );
   /* Furniture stands still, so the sun's shadow of it is kept between frames. */
   useEffect(() => {
     const releases: (() => void)[] = [];
@@ -182,32 +142,6 @@ export function FurnitureModelView({
       for (const release of releases) release();
     };
   }, [placed]);
-
-  const age = useRef(0);
-  useEffect(() => {
-    age.current = 0;
-    for (const { material } of fading) {
-      material.transparent = true;
-      material.opacity = 0;
-    }
-    return () => {
-      for (const { material } of fading) material.dispose();
-    };
-  }, [fading]);
-  useFrame((_, delta) => {
-    if (fadeSeconds === undefined || fading.length === 0 || age.current >= fadeSeconds) return;
-    age.current = Math.min(fadeSeconds, age.current + delta);
-    const k = age.current / fadeSeconds;
-    const done = k >= 1;
-    const eased = k * k * (3 - 2 * k);
-    for (const { material, opacity, transparent } of fading) {
-      material.opacity = opacity * eased;
-      if (done) {
-        material.transparent = transparent;
-        material.needsUpdate = true;
-      }
-    }
-  });
 
   return (
     <group

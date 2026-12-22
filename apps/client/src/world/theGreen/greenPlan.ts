@@ -481,10 +481,11 @@ export function greenTrees(): PlantRecord[] {
 
 /** The flower beds along the walk: which side, and from how far ahead to how far. */
 export const BEDS = [
-  { side: -1, from: 2.2, to: 6.6 },
-  { side: 1, from: 4.4, to: 7.4 },
-  { side: 1, from: 9.4, to: 13.4 },
-  { side: -1, from: 9, to: 14 },
+  /* Low, because the board stands behind it and has to be read over it. */
+  { side: -1, from: 2.2, to: 6.6, low: true },
+  { side: 1, from: 4.4, to: 7.4, low: false },
+  { side: 1, from: 9.4, to: 13.4, low: false },
+  { side: -1, from: 9.6, to: 14, low: false },
 ] as const;
 
 /** A point beside the walk: this far ahead of the arrival, this far right of the walk's middle. */
@@ -512,12 +513,13 @@ export function greenBeds(winter = false): PlantRecord[] {
     for (let a = bed.from + 0.1; a < bed.to; a += 0.5) {
       const off = G.walk.width / 2 + 1.25;
       add('lavender', beside(a, bed.side * off), 0.5, 0.6);
-      add(
-        hash2(a, 4.4) > 0.4 ? 'hydrangea' : 'feather-grass',
-        beside(a + 0.2, bed.side * (off + 0.55)),
-        0.8,
-        0.95,
-      );
+      if (!bed.low)
+        add(
+          hash2(a, 4.4) > 0.4 ? 'hydrangea' : 'feather-grass',
+          beside(a + 0.2, bed.side * (off + 0.55)),
+          0.8,
+          0.95,
+        );
     }
   }
   /* Reeds and rushes in clumps along the water, left open where people come down to it. */

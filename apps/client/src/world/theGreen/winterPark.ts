@@ -19,7 +19,7 @@ import {
   TorusGeometry,
   Vector2,
 } from 'three';
-import { GREEN_PLAN, GREEN_WINTER, greenBearing, greenPoint } from '@roomate/content';
+import { GREEN_JETTY, GREEN_PLAN, GREEN_WINTER, greenBearing, greenPoint } from '@roomate/content';
 import { hash2 } from '../districts/noise.ts';
 import { bankProfile } from '../winter/kerbSnow.ts';
 import { snowNoise } from '../winter/snowNoise.ts';
@@ -33,8 +33,10 @@ import {
   distanceTo,
   groundAt,
   HOLE,
+  house,
   LOOP,
   QUEUE,
+  SHORE,
   shoreAt,
   WALK,
   type P,
@@ -318,7 +320,7 @@ function redStems(kit: Kit): void {
         for (let k = 0; k < 9; k++) {
           const turn = (k / 9) * Math.PI * 2 + hash2(seed, k);
           const lean = 0.1 + hash2(k, seed) * 0.2;
-          const tall = 0.5 + hash2(seed, k + 0.4) * 0.42;
+          const tall = (0.5 + hash2(seed, k + 0.4) * 0.42) * (bed.low ? 0.42 : 1);
           const g = new CylinderGeometry(0.006, 0.013, tall, 3, 1, true);
           g.translate(0, tall / 2, 0);
           g.rotateX(lean);
@@ -331,24 +333,84 @@ function redStems(kit: Kit): void {
   }
 }
 
-/** A mark pressed in the snow, laid over the ground point by point, so a slope never cuts it off. */
-export function flatDisc(
-  kit: Pick<Kit, 'crisp'>,
+/** The low winter sun a track is shaded by, as a way over the ground. */
+const SUN = { x: Math.sin(2.5), z: Math.cos(2.5) } as const;
+const FLOOR = PRINT.clone().multiplyScalar(0.8);
+const SHADE = PRINT.clone().multiplyScalar(0.46);
+const GLEAM = SNOW.clone().lerp(PRINT, 0.25);
+
+/**
+ * One pad pressed into the snow, laid over the ground point by point so a
+ * slope never cuts it off. The wall nearest the sun is in shade and the far
+ * one catches it, which is all that tells an eye a flat mark is a hollow.
+ * `rim` is how far the snow it pushed up stands round it, 0 for none.
+ */
+export function pressed(
+  kit: Pick<Kit, 'crisp' | 'snow'>,
   x: number,
   z: number,
   rx: number,
   rz: number,
   turn: number,
   sides = 7,
+  rim = 0,
 ): void {
-  const disc = new CylinderGeometry(0, 1, 0.0001, sides, 1, true);
-  disc.scale(rx, 1, rz);
-  disc.rotateY(turn);
-  disc.translate(x, 0, z);
-  const lift = distanceTo(WALK, false, x, z) < G.walk.width / 2 ? 0.062 : 0.016;
-  const at = disc.getAttribute('position');
-  for (let i = 0; i < at.count; i++) at.setY(i, groundAt(at.getX(i), at.getZ(i)) + lift);
-  kit.crisp.add(disc, PRINT);
+  const seed = x * 13.1 + z * 7.7;
+  const lift = distanceTo(WALK, false, x, z) < G.walk.width / 2 ? 0.06 : 0.014;
+  const [sin, cos] = [Math.sin(turn), Math.cos(turn)];
+  const at = (k: number, out: number, up: number): [number, number, number] => {
+    const a = ((k % sides) / sides) * Math.PI * 2;
+    const uneven = out * (0.86 + hash2(seed, k % sides) * 0.3);
+    const lx = Math.sin(a) * rx * uneven;
+    const lz = Math.cos(a) * rz * uneven;
+    const px = x + lx * cos + lz * sin;
+    const pz = z - lx * sin + lz * cos;
+    return [px, groundAt(px, pz) + lift + up, pz];
+  };
+  const shadeAt = (p: readonly number[]): Color => {
+    const toSun = (((p[0] ?? 0) - x) * SUN.x + ((p[2] ?? 0) - z) * SUN.z) / Math.max(rx, rz);
+    return toSun > 0
+      ? FLOOR.clone().lerp(SHADE, Math.min(1, toSun * 1.2))
+      : FLOOR.clone().lerp(GLEAM, Math.min(0.8, -toSun * 0.9));
+  };
+  const surface = (
+    into: Kit['snow'],
+    points: readonly number[][],
+    colours: readonly Color[],
+  ): void => {
+    const g = new BufferGeometry();
+    g.setAttribute('position', new Float32BufferAttribute(points.flat(), 3));
+    g.setAttribute(
+      'color',
+      new Float32BufferAttribute(
+        colours.flatMap((c) => [c.r, c.g, c.b]),
+        3,
+      ),
+    );
+    g.computeVertexNormals();
+    adopt(into, g);
+  };
+  const middle = [x, groundAt(x, z) + lift, z];
+  const floor: number[][] = [];
+  const tones: Color[] = [];
+  const ring: number[][] = [];
+  for (let k = 0; k < sides; k++) {
+    const [a, b] = [at(k, 1, 0), at(k + 1, 1, 0)];
+    floor.push(middle, a, b);
+    tones.push(FLOOR, shadeAt(a), shadeAt(b));
+    if (rim <= 0) continue;
+    const high = (n: number): number => rim * (0.5 + hash2(seed + 3, n % sides));
+    const [c, d] = [at(k, 1.16, high(k)), at(k + 1, 1.16, high(k + 1))];
+    const [e, f] = [at(k, 1.5, -0.012), at(k + 1, 1.5, -0.012)];
+    ring.push(a, c, b, b, c, d, c, e, d, d, e, f);
+  }
+  surface(kit.crisp, floor, tones);
+  if (ring.length > 0)
+    surface(
+      kit.snow,
+      ring,
+      ring.map(() => SNOW),
+    );
 }
 
 /** Tracks: a raccoon's feet, two by two, from one place to another by way of a few more. */
@@ -366,17 +428,19 @@ function rackOfPrints(kit: Kit, through: readonly (readonly [number, number])[])
       const wander = Math.sin(s * 1.1 + i) * 0.12;
       const x = a.x + ((b.x - a.x) * s) / length + Math.cos(turn) * (foot * 0.12 + wander);
       const z = a.z + ((b.z - a.z) * s) / length - Math.sin(turn) * (foot * 0.12 + wander);
-      flatDisc(kit, x, z, 0.062, 0.085, turn);
+      const step = turn + (hash2(s, i) - 0.5) * 0.5;
+      const deep = 0.9 + hash2(i + 5, s) * 0.25;
+      pressed(kit, x, z, 0.064 * deep, 0.084 * deep, step, 8, 0.014);
       for (let t = 0; t < 4; t++) {
         const spread = (t - 1.5) * 0.034;
         const reach = 0.108 - Math.abs(t - 1.5) * 0.012;
-        flatDisc(
+        pressed(
           kit,
-          x + Math.cos(turn) * spread + Math.sin(turn) * reach,
-          z - Math.sin(turn) * spread + Math.cos(turn) * reach,
-          0.017,
-          0.026,
-          turn,
+          x + Math.cos(step) * spread + Math.sin(step) * reach,
+          z - Math.sin(step) * spread + Math.cos(step) * reach,
+          0.017 * deep,
+          0.026 * deep,
+          step + (t - 1.5) * 0.16,
           5,
         );
       }
@@ -399,7 +463,7 @@ function duckPrints(kit: Kit): void {
       const x = a.x + (b.x - a.x) * t - Math.cos(turn) * off;
       const z = a.z + (b.z - a.z) * t + Math.sin(turn) * off;
       for (const toe of [-0.5, 0, 0.5]) {
-        flatDisc(
+        pressed(
           kit,
           x + Math.sin(turn + toe) * 0.03,
           z + Math.cos(turn + toe) * 0.03,
@@ -551,6 +615,66 @@ function queueRope(kit: Kit): void {
   });
 }
 
+/** What the wind has piled up on the ice: along the jetty's windward side, under the deck, against the banks. */
+function drifts(kit: Kit): void {
+  const level = G.water.level;
+  const heap = (
+    x: number,
+    z: number,
+    long: number,
+    wide: number,
+    high: number,
+    turn: number,
+  ): void => {
+    const g = new SphereGeometry(1, 12, 4, 0, Math.PI * 2, 0, Math.PI / 2);
+    const at = g.getAttribute('position');
+    for (let i = 0; i < at.count; i++) {
+      const lump = 0.8 + 0.45 * snowNoise(at.getX(i) * 2 + x, at.getZ(i) * 2 + z, 1.5, 31);
+      at.setXYZ(i, at.getX(i) * lump, at.getY(i) * lump, at.getZ(i) * lump);
+    }
+    g.scale(wide, high, long);
+    g.rotateY(turn);
+    g.translate(x, level - 0.02, z);
+    g.computeVertexNormals();
+    kit.snow.add(g, SNOW);
+  };
+  const h = house();
+  for (let k = 0; k < 7; k++) {
+    const p = h.world(GREEN_JETTY.x - 0.5 - hash2(k, 1.4) * 0.5, GREEN_JETTY.from + 0.3 + k * 0.92);
+    heap(
+      p.x,
+      p.z,
+      0.85 + hash2(k, 2.2) * 0.5,
+      0.55 + hash2(k, 3.3) * 0.4,
+      0.2 + hash2(k, 4.4) * 0.22,
+      h.turn,
+    );
+  }
+  for (let k = 0; k < 7; k++) {
+    const p = h.world(-1.6 + k * 1.2, G.boathouse.deck.depth + 0.25 + hash2(k, 7.1) * 0.35);
+    heap(p.x, p.z, 0.6 + hash2(k, 8.2) * 0.3, 0.95, 0.2 + hash2(k, 9.3) * 0.2, h.turn);
+  }
+  SHORE.forEach((p, i) => {
+    if (i % 5 !== 0 || hash2(i, 5.7) < 0.35) return;
+    const next = SHORE[(i + 1) % SHORE.length] ?? p;
+    const turn = Math.atan2(next.x - p.x, next.z - p.z);
+    const out = { x: p.x + (HOLE.x - p.x) * 0.02, z: p.z + (HOLE.z - p.z) * 0.02 };
+    if (
+      Math.hypot(out.x - HOLE.x, out.z - HOLE.z) < HOLE.radius + 2.6 ||
+      distanceTo(QUEUE, false, out.x, out.z) < 1.4
+    )
+      return;
+    heap(
+      out.x,
+      out.z,
+      1.6 + hash2(i, 1.1) * 1.4,
+      0.8 + hash2(i, 2.6) * 0.5,
+      0.18 + hash2(i, 3.9) * 0.2,
+      turn,
+    );
+  });
+}
+
 /** A striped sock under the ice: its colours seen through a hand's depth of it. */
 function sock(kit: Kit): void {
   const at = greenPoint(W.sock.at);
@@ -692,4 +816,5 @@ export function addWinterPark(kit: Kit): void {
   queueRope(kit);
   frozenBand(kit);
   sock(kit);
+  drifts(kit);
 }

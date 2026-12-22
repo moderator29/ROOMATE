@@ -171,15 +171,13 @@ const FRAGMENT = /* glsl */ `
       /* One hole, with a ragged lip; the rest is ice. */
       float edge = length(p - uHole.xy) - uHole.z - (iceNoise(p * 2.3) - 0.5) * 0.4;
       float frozen = smoothstep(-0.03, 0.05, edge);
-      float drift = iceNoise(p * 0.21) * 0.6 + iceNoise(p * 0.63 + 4.0) * 0.28 + iceNoise(p * 2.4) * 0.12;
-      /* Wind has swept it: snow only in ragged drifts, and thicker by the bank. */
-      float snowed = smoothstep(0.62, 0.7, drift + 0.2 * smoothstep(2.6, 0.2, d));
-      /* Black where it is thin, by the hole and out in the middle; blue-green where it is thick. */
-      float thick = clamp(iceNoise(p * 0.16 + 9.0) * 0.75 + iceNoise(p * 0.7 + 2.0) * 0.25 + 0.12, 0.0, 1.0)
-        * smoothstep(0.2, 2.6, edge);
-      vec3 deepIce = mix(vec3(0.015, 0.075, 0.095), vec3(0.16, 0.42, 0.47), thick);
-      /* Bubbles caught on the way up. */
-      deepIce += vec3(0.16, 0.22, 0.23) * step(0.93, iceNoise(p * 9.0)) * thick;
+      /* Snow lies over most of it, blown into patches and long low ridges. */
+      vec2 wind = vec2(dot(p, vec2(0.82, 0.57)), dot(p, vec2(-0.57, 0.82)));
+      vec2 lying = vec2(wind.x * 0.16, wind.y * 0.42);
+      float drift = iceNoise(lying) * 0.58 + iceNoise(lying * 2.9 + 4.0) * 0.28 + iceNoise(p * 2.2) * 0.14;
+      float snowed = smoothstep(0.36, 0.44, drift + 0.3 * smoothstep(3.2, 0.3, d));
+      /* The tubs keep their lanes swept, and the ducks the way round the hole. */
+      float swept = smoothstep(1.35, 0.55, edge + (iceNoise(p * 1.7) - 0.5) * 0.7);
       /* Cracks: long wandering lines, whiter where two meet. */
       vec2 bend = p + vec2(iceNoise(p * 0.5), iceNoise(p * 0.5 + 7.0)) * 2.6;
       float c1 = abs(iceNoise(bend * 0.24) - 0.5);
@@ -187,26 +185,43 @@ const FRAGMENT = /* glsl */ `
       float cracks = smoothstep(0.014, 0.0, c1) + smoothstep(0.012, 0.0, c2) * 0.6;
       /* What the skates have cut: three laps a tub, no two quite the same. */
       float cut = 0.0;
+      float lane = 0.0;
       for (int i = 0; i < ${GREEN_TUBS.length}; i++) {
         vec2 o = p - uRinks[i].xy;
         vec2 q = vec2(dot(o, uAhead), dot(o, vec2(-uAhead.y, uAhead.x))) / uRinks[i].zw;
         float r = length(q);
         float wide = (uRinks[i].z + uRinks[i].w) * 0.5;
         float wobble = (iceNoise(p * 0.9 + float(i) * 5.0) - 0.5) * 0.34;
+        lane = max(lane, smoothstep(0.95, 0.6, abs((r - 1.0) * wide) + (iceNoise(p * 1.3 + float(i)) - 0.5) * 0.5));
         for (int k = -1; k <= 1; k++) {
           float off = (r - 1.0) * wide + wobble * float(k + 2) * 0.5;
           cut += smoothstep(0.045, 0.0, abs(off - 0.27)) + smoothstep(0.045, 0.0, abs(off + 0.27));
         }
       }
-      vec3 ice = mix(deepIce, vec3(0.78, 0.92, 0.95), clamp(cracks * 0.9 + min(cut, 1.0) * 0.78, 0.0, 1.0));
-      ice = mix(ice, vec3(0.88, 0.92, 0.96), snowed);
+      swept = max(swept, lane);
+      snowed *= 1.0 - swept;
+      /* Bare and scoured it is pale grey-blue; only swept lanes are clear enough to be blue; by the hole it is thin, and black. */
+      float thin = smoothstep(1.5, 0.1, edge);
+      vec3 scoured = mix(vec3(0.44, 0.56, 0.63), vec3(0.62, 0.72, 0.78), iceNoise(p * 0.8 + 9.0));
+      vec3 glassy = mix(vec3(0.13, 0.31, 0.38), vec3(0.22, 0.43, 0.50), iceNoise(p * 0.7 + 2.0));
+      vec3 bare = mix(scoured, glassy, lane);
+      bare = mix(bare, vec3(0.012, 0.055, 0.07), thin);
+      bare += vec3(0.14, 0.18, 0.19) * step(0.93, iceNoise(p * 9.0)) * (1.0 - thin * 0.7);
+      vec3 ice = mix(bare, vec3(0.86, 0.94, 0.97), clamp(cracks * (0.9 - 0.4 * thin) + min(cut, 1.0) * 0.8, 0.0, 1.0));
+      /* The ridges catch the sun on one side and hold blue on the other. */
+      vec2 toSun = normalize(uSunDir.xz + 1e-4) * 0.5;
+      vec2 leeWind = vec2(dot(p - toSun, vec2(0.82, 0.57)), dot(p - toSun, vec2(-0.57, 0.82)));
+      vec2 lee = vec2(leeWind.x * 0.16, leeWind.y * 0.42);
+      float relief = clamp((drift - (iceNoise(lee) * 0.58 + iceNoise(lee * 2.9 + 4.0) * 0.28 + iceNoise((p - toSun) * 2.2) * 0.14)) * 3.4, -1.0, 1.0);
+      vec3 blown = mix(vec3(0.84, 0.89, 0.94), vec3(0.62, 0.72, 0.84), clamp(relief, 0.0, 1.0)) + max(-relief, 0.0) * 0.08;
+      ice = mix(ice, blown, snowed);
       /* Ice keeps the red out of what it gives back, whatever the sun's colour. */
       vec3 cold = mix(uIceLight, vec3(0.86, 1.0, 1.06) * dot(uIceLight, vec3(0.3, 0.59, 0.11)), 0.8);
       vec3 lit = ice * mix(cold, uIceLight, snowed);
       /* Polished between the drifts: the park is still in it, softly. */
       vec2 still = vMirror.xy / vMirror.w + (vec2(iceNoise(p * 5.0), iceNoise(p * 5.0 + 3.0)) - 0.5) * 0.006;
       vec3 sheen = texture2D(uReflection, clamp(still, 0.002, 0.998)).rgb;
-      lit = mix(lit, sheen, (1.0 - snowed) * mix(0.05, 0.34, pow(1.0 - clamp(view.y, 0.0, 1.0), 3.0)));
+      lit = mix(lit, sheen, (1.0 - snowed) * mix(0.03, 0.2, pow(1.0 - clamp(view.y, 0.0, 1.0), 3.0)));
       /* The lip of the hole: broken white, wet underneath. */
       float lip = smoothstep(0.2, 0.09, edge) * frozen;
       lit = mix(lit, vec3(0.90, 0.97, 1.0) * uIceLight, lip);

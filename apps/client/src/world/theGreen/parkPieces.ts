@@ -418,18 +418,18 @@ export const TUB_SEAT = 0.12;
 
 /** Two long blades, curled up at the front, bolted to the claw feet. */
 function addSkates(b: Batch): void {
-  const steel = new Color('#c4ccd4');
+  const steel = new Color('#4d5a66');
   for (const s of [-1, 1] as const) {
     const x = s * 0.27;
-    b.box([x, -0.1, 0], [0.028, 0.05, 1.7], steel);
-    const curl = new TorusGeometry(0.11, 0.02, 6, 10, Math.PI * 0.8);
+    b.box([x, -0.18, 0], [0.04, 0.08, 1.84], steel);
+    const curl = new TorusGeometry(0.11, 0.03, 6, 10, Math.PI * 0.8);
     curl.rotateY(-Math.PI / 2);
     curl.rotateX(-Math.PI / 2);
-    curl.translate(x, 0.01, 0.85);
+    curl.translate(x, -0.09, 0.92);
     b.add(curl, steel);
     for (const z of [-0.5, 0.5]) {
-      b.add(new CylinderGeometry(0.03, 0.05, 0.16, 8).translate(x, -0.02, z), BRASS);
-      b.add(new SphereGeometry(0.05, 8, 6).translate(x, -0.07, z), BRASS);
+      b.add(new CylinderGeometry(0.03, 0.045, 0.24, 8).translate(x, -0.05, z), BRASS);
+      b.add(new SphereGeometry(0.05, 8, 6).translate(x, -0.14, z), BRASS);
     }
   }
 }

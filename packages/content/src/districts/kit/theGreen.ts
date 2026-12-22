@@ -238,7 +238,7 @@ export const GREEN_WINTER = {
     aside: 1.1,
   },
   /** How much quicker the tubs go round on skates, and how high the blades lift them, metres. */
-  skates: { quicker: 1.9, lift: 0.13 },
+  skates: { quicker: 1.9, lift: 0.22 },
   /** What the ice closed over: a sock, one of a pair, as always. */
   sock: { at: [27.7, -0.5], turn: 0.7 },
   /** The raccoon somebody made out of snow. */

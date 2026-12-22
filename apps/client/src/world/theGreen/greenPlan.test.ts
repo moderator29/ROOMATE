@@ -10,7 +10,7 @@ import {
 } from '@roomate/content';
 import { isWalkable } from '@roomate/sim';
 import { Batch } from '../districts/batch.ts';
-import { flatDisc } from './winterPark.ts';
+import { pressed } from './winterPark.ts';
 import {
   BANDSTAND,
   ducksAt,
@@ -176,7 +176,7 @@ describe('The Green', () => {
     /* Half way down the walk, where the rise is steepest. */
     const at = greenPoint([11, 0.2]);
     const crisp = new Batch();
-    flatDisc({ crisp }, at.x, at.z, 0.09, 0.09, 0);
+    pressed({ crisp, snow: new Batch() }, at.x, at.z, 0.09, 0.09, 0);
     const mark = crisp.build()?.getAttribute('position');
     expect(mark?.count).toBeGreaterThan(0);
     for (let i = 0; i < (mark?.count ?? 0); i++) {

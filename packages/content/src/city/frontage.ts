@@ -119,7 +119,7 @@ export const KERB_SNOW = {
    */
   bank: {
     /** Sample spacing along the kerb, and rings across the bank. */
-    stepM: 0.3,
+    stepM: 0.24,
     rings: 7,
     /** Typical crest height and how far it reaches into the road. */
     heightM: 0.42,
@@ -138,7 +138,9 @@ export const KERB_SNOW = {
     /** How far it climbs over the kerb top towards the footway. */
     overKerbM: 0.32,
     /** Its ends taper over this length, at a crossing or a driveway. */
-    taperM: 1.4,
+    taperM: 2.2,
+    /** The steepest it rises along the kerb, metres up per metre along: loose snow slumps past this. */
+    steepest: 1.15,
   },
   /** The wet slush on the road in front of the bank: dark, glossy, ragged. */
   slush: {

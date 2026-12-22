@@ -5,8 +5,8 @@
  *     --base-url http://127.0.0.1:5271 --query "at=corner-shop&hour=11" \
  *     --sizes 390x844,1440x900 --out docs/screens/d22-districts --name row-day
  *
- * It waits for the scene, never for a count of seconds: the game says it has
- * a frame (`__roomateBudget`), then downloads must be quiet for five seconds (`--quiet`).
+ * It waits for the scene, never for a count of seconds: the game says the world
+ * is `ready` (`perf/worldLoad.ts`), then downloads must be quiet for five seconds (`--quiet`).
  * `--path` opens another page of the client (the districts review page).
  * `--shots "name|path|query;name|path|query"` takes several in one browser,
  * most important first, so the second loads from the first one's cache.
@@ -24,7 +24,10 @@ const out = flag('out') ?? 'docs/screens/d22-districts';
 const name = flag('name') ?? 'street';
 /** How long downloads must be quiet before the picture: models decode after they arrive. */
 const quietMs = Number(flag('quiet') ?? '5000');
-const ready = flag('ready') ?? 'window.__roomateBudget !== undefined';
+/** The game's own word that the world is drawn (`perf/worldLoad.ts`), read from the dev server's module. */
+const WORLD_READY =
+  "import('/src/perf/worldLoad.ts').then((m) => m.useWorldLoad.getState().stage === 'ready')";
+const ready = flag('ready') ?? WORLD_READY;
 /** A review page has no budget meter: its canvas is the sign it has drawn. */
 const HARNESS_READY = "document.querySelector('canvas') !== null";
 const sizes = (flag('sizes') ?? '390x844').split(',').map((size) => {

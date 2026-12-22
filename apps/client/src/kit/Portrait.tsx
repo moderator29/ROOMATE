@@ -1,25 +1,31 @@
-import type { CharacterId } from '@roomate/content';
+import { getCharacter, type CharacterId } from '@roomate/content';
+import { cx } from '../ui/cx.ts';
 import { RaccoonMark } from '../ui/RaccoonMark.tsx';
-
-/** The portrait's height in pixels at each step. */
-const HEAD = { s: 32, m: 44, l: 72 } as const;
-const BODY = { s: 72, m: 120, l: 200 } as const;
-/** A full-length portrait is this much taller than it is wide. */
-const BODY_RATIO = 1.45;
+import styles from './Portrait.module.css';
 
 export interface PortraitProps {
   readonly characterId: CharacterId;
-  /** `head` beside a name; `body` where a raccoon stands in for a picture. */
+  /** `head` beside a name or on a tile; `body` where a raccoon stands in for a picture. */
   readonly cut?: 'head' | 'body';
-  readonly size?: 's' | 'm' | 'l';
+  /** Head: 32, 44 or 72 px square. Body: 72, 120 or 200 px tall. `fill` takes its box. */
+  readonly size?: 's' | 'm' | 'l' | 'fill';
   /** Read out instead of the character's own name. */
   readonly label?: string | undefined;
 }
 
 /**
- * A still of the real raccoon: the model itself, rendered ahead of time in
- * the stage's light. For anywhere a face or a figure is wanted and a live
- * canvas is not: a row, a toast, an empty state, the first paint of a stage.
+ * Where the cast's cut-outs live: each one shot from the kit's own stage
+ * (`tools/design/cut-outs.ts`), so a tile and the big raccoon are plainly one
+ * character under one light.
+ */
+const cutOut = (characterId: CharacterId): string => `/kit/cast/${characterId}.webp`;
+
+/**
+ * A still of the real raccoon as the stage shows him: the same model, light
+ * and standing pose, on nothing. `head` is that picture cropped to head and shoulders, the same
+ * crop for every one of the cast. For anywhere a face or a figure is wanted
+ * and a live canvas is not: a row, a tile, an empty state, the first paint
+ * of a stage.
  */
 export function Portrait({
   characterId,
@@ -27,6 +33,25 @@ export function Portrait({
   size = 'm',
   label,
 }: PortraitProps): React.JSX.Element {
-  const pixels = cut === 'head' ? HEAD[size] : Math.round(BODY[size] / BODY_RATIO);
-  return <RaccoonMark characterId={characterId} variant={cut} size={pixels} title={label} />;
+  const character = getCharacter(characterId);
+  /* A raccoon still being made has no cut-out; he keeps the drawn mark. */
+  if (character.model === null) {
+    return <RaccoonMark characterId={characterId} variant={cut} title={label} />;
+  }
+  return (
+    <span
+      className={cx(styles.portrait, styles[cut], styles[size])}
+      role="img"
+      aria-label={label ?? character.name}
+    >
+      <img
+        className={styles.picture}
+        src={cutOut(characterId)}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        draggable={false}
+      />
+    </span>
+  );
 }

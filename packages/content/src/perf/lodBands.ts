@@ -28,6 +28,18 @@ export const CHARACTER_LOD_BANDS: Readonly<Record<DeviceTier, LodBands>> = {
   high: { lod1M: 14, lod2M: 34, hysteresisM: 2 },
 };
 
+/**
+ * The same for passers-by, who are eight at a time and nobody's own raccoon:
+ * only those at arm's length of the player are drawn in full. The street lens
+ * is wide, so at 6 m somebody is about a seventh of an upright phone, and at
+ * 8 m, where the far copy may take over for the rest, a tenth.
+ */
+export const CROWD_LOD_BANDS: Readonly<Record<DeviceTier, LodBands>> = {
+  low: { lod1M: 4.5, lod2M: 7, hysteresisM: 0.8 },
+  mid: { lod1M: 5, lod2M: 7.5, hysteresisM: 0.8 },
+  high: { lod1M: 9, lod2M: 24, hysteresisM: 1.5 },
+};
+
 /** 0, 1 or 2: the level for a character this far away, given the level it has now. */
 export function lodLevelFor(distanceM: number, current: 0 | 1 | 2, bands: LodBands): 0 | 1 | 2 {
   const { lod1M, lod2M, hysteresisM } = bands;

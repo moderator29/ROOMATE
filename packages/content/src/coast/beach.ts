@@ -123,7 +123,7 @@ export const COAST_CARD_FROM_M = 120;
  * share of a figure's height (coordinator, 15 December: "a simpler far
  * crowd body … turn it on for the coast").
  */
-export const COAST_CROWD_LITE = { fromMetres: 45, cell: 0.11 } as const;
+export const COAST_CROWD_LITE = { fromMetres: 45 } as const;
 
 /**
  * Home from Gull Point, he is sunburnt: his fur's colour is multiplied by this much of this red (past white in red,

@@ -185,6 +185,7 @@ Founder: `docs/refs/chat-prompts/2026-12-22-living-universe-transformation.md`. 
 - [ ] Market Row: modelled street kit in place of box furniture; the avenue's shop identities
 - [ ] The map screen and layout
 - [ ] The airport: check-in, security, gate, seats, people
+
 # DESIGN LANE `t22-design` (from 22 December 2026)
 
 Brief: the shared look, then the first journey. Rule: `docs/design/SYSTEM.md`. Recommendations: `docs/recommendations/t22-design.md`.

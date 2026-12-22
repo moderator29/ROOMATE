@@ -6,7 +6,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Refusal } from '../../lib/messages.ts';
-import type { Result } from '../../lib/economy.ts';
+import type { Result } from '../../lib/result.ts';
 
 export type Load<T> =
   | { readonly status: 'loading' }

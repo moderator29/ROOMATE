@@ -101,3 +101,54 @@ export function spreadOf(values: readonly number[]): Spread {
   const at = (i: number): number => Math.round(sorted[i] ?? 0);
   return { low: at(0), middle: at(sorted.length >> 1), high: at(sorted.length - 1) };
 }
+
+/** One stretch in which the page did nothing but work: a tap in it waits for its end. */
+export interface Stall {
+  readonly ms: number;
+  /** What it was spent in, each with everything it called; a function under itself counts once. */
+  readonly in: readonly { readonly where: string; readonly ms: number }[];
+}
+
+/** Every stretch of work without a pause longer than `overMs`, worst first. */
+export function stallsIn(profile: CpuProfile, overMs: number, top = 14): readonly Stall[] {
+  const byId = new Map(profile.nodes.map((node) => [node.id, node]));
+  const parent = new Map<number, number>();
+  for (const node of profile.nodes)
+    for (const child of node.children ?? []) parent.set(child, node.id);
+  const resting = (id: number): boolean => {
+    const name = byId.get(id)?.callFrame.functionName;
+    return name === '(idle)' || name === '(root)' || name === undefined;
+  };
+  const stalls: Stall[] = [];
+  let spent = new Map<number, number>();
+  let ms = 0;
+  const close = (): void => {
+    if (ms >= overMs) {
+      const totals = new Map<string, number>();
+      for (const [id, own] of spent) {
+        const seen = new Set<string>();
+        for (let at: number | undefined = id; at !== undefined; at = parent.get(at)) {
+          const node = byId.get(at);
+          if (node !== undefined && node.callFrame.functionName !== '(root)')
+            seen.add(placeOf(node));
+        }
+        for (const where of seen) totals.set(where, (totals.get(where) ?? 0) + own);
+      }
+      const ranked = [...totals].sort((a, b) => b[1] - a[1]).slice(0, top);
+      stalls.push({ ms: round(ms), in: ranked.map(([where, own]) => ({ where, ms: round(own) })) });
+    }
+    spent = new Map();
+    ms = 0;
+  };
+  profile.samples.forEach((id, index) => {
+    /* A sample's own time runs until the next one. */
+    const own = (profile.timeDeltas[index + 1] ?? 0) / 1000;
+    if (resting(id)) close();
+    else {
+      spent.set(id, (spent.get(id) ?? 0) + own);
+      ms += own;
+    }
+  });
+  close();
+  return stalls.sort((a, b) => b.ms - a.ms);
+}

@@ -4369,6 +4369,11 @@ Decided under the founder's delegation; each can be changed by his word.
 - **22 December 2026: a flat's room keeps what each device is set to, behind `ROOM_SERVER_DEVICES` (off).** The sim's own `HomeState` and `setDevice`; clients ask with `deviceSet` and read `state.devices`. Why: two friends in one flat each had their own fan and their own television. A device is set from its own room of the flat. With a saved home the settings are kept with it.
 - **A lamp is not a device yet, and the server does not invent one.** Content gives lamps no switch and the sim no state. The day a lamp is in `DEVICE_OF_KIND` the room carries it unchanged. Doors stay unheld: a leaf follows bodies, and positions are shared.
 
+## 22 December 2026: a rough model is not sold, and clothes fit by character
+
+- **A thing whose model is too plain to charge for leaves the shelf.** The founder's ruling, through the lead: "An item without a real render is NOT on sale. A faceted cone for a lamp must not reach a till." A placeable row can now be marked `rough` (the right thing, drawn too plainly) beside `stand-in` (drawn as something else); `fitToSell` is what the shelf and the till ask, and `hasOwnObject` still gives an owned thing its picture. Seven rows are marked today: three lamps and four rugs. They stay owned and stay where they stand. The list for world is `docs/team/commerce-shop-art.md`. Why a mark in the registry and not a list in the shop: the till on the server asks the same function, so nothing can be bought by naming its id.
+- **A garment fits a list of characters, not a range of girth.** Garments proved that builds are no longer applied to bodies and that what breaks a fit is the model itself (long fur, an apron of its own). `WORN_MODELS[id].fits` is `{ models: CharacterId[] }` and the check is `fitsWearer(itemId, characterId)`; `fitsBuild` is deleted.
+
 ## 22 December 2026: the landing, round two (lane `d22-landing2`)
 
 - **Places are shown best photograph first.** Fairlight Square leads, then the glass house, the mall and the station (graded, nothing painted), then the ones waiting to be shot again, then the unphotographed. Why: the media lane's ruling, and the strip opened on a place with no picture.
@@ -4407,3 +4412,17 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **One side pays a day's bonus.** The device's day watch added `PURSE.dayBonus` to the browser's purse on every clean day, whatever the server did. With `PURSE_SERVER_HOUSEHOLD=1` the room also paid the server's purse, so one day paid 60 Coin twice, into two purses (measured by `tools/net/oneDayBonus.test.ts`: 6,000 minor units in each). The switch is off today, so no player was paid twice. Now the device stands down in a room whose household is live, and on a day a room has already paid for; its recap shows what the server paid. A device with no room, or in a room that keeps notes only, pays as before.
 - **Sending Coin between players is off unless the server says `PURSE_SEND_COIN=1`.** The refusal (`unavailable`) comes before a purse is read. The client's button has its own switch, `VITE_SEND_COIN`; hiding a button is not a rule. Priced gifts inside a flat also move Coin, with a daily limit, and are left as they are: a separate feature nobody has asked to stop.
 - **`outer` is a slot on the wire before the catalogue has it,** so a jacket over a shirt can be claimed, worn and saved the day commerce adds the slot. The wire may be ahead of content by `outer` and by nothing else, which a test holds.
+
+### 22 December 2026, later rulings (coordinator)
+
+- **The level.** Every view is scored on the eight lines of `docs/design/THE-LEVEL.md`; the lowest line is the score; under 8 is not rolled out. The founder's target is 9.
+- **One motion and surface language.** The `--rm-*` tokens, with the HUD's values: press 90, state 140, enter 260, exit 180, tall enter 360, tall exit 240, scene 520, reveal 760 ms. Reduced motion is 0 ms, but a spinner or a running bar still turns, because it says "working".
+- **Driving.** The courtesy car at the home kerb is free. Bumps never hurt and never cost money. A raccoon on foot is never driven through. A driven car is a hold on its driver's seat: no new network message.
+- **Built places come into play** in this order: mall, station, Lampside, Gull Point, airport, the Mend. A view is at most 150 draw calls; inside a building at most 300,000 triangles, a street about 350,000.
+- **Clothes are released** only after a clean close sheet, standing and walking, on every listed model, and seated on three body types. Order: suit, denim jacket (its own `outer` slot), T-shirt, trousers, shoes.
+- **Shop goods** roll out from the code-made kit: 2,000 triangles near, 300 far, no paid generator.
+- **Sending Coin is off by default** (`VITE_SEND_COIN`) until the two-guest test passes.
+- **Loft 3B** is approved with the player's own room and a gallery at least 2.6 m wide; the living room alone must reach 8 first.
+- **Who builds which district.** The district lane: Market Row, Fern Close, Tower Quay. The new-areas lane: the Green, the Waterfront, Silk Walk, the Old Lanes, Hillcrest, Larkhill, Linden Gate, Ring Road. The places lane: Lampside and Airport Edge.
+- **What stands on a faded piece of furniture fades with it**, by the same amount.
+- **A walk-to stops within 20 cm of its spot** and gives up only on time he was really being walked.

@@ -35,7 +35,9 @@ import {
   TILL,
   WEAR_SLOTS,
   buyable,
+  fitsWearer,
   slotFor,
+  takenOffBy,
   type ObjectDef,
   VENUE_REFUSAL,
   venueById,
@@ -527,17 +529,29 @@ export const useThings = create<ThingsStore>((set, get) => {
       if (slot === undefined) return { ok: false, reason: NOT_WORN };
 
       /*
-       * One thing per slot. Whatever is on comes off first and goes back in
-       * the bag, so putting on a second cap leaves you holding the first
-       * rather than quietly losing it.
+       * A garment is never put on a character it breaks on, and whatever it
+       * shares a slot with comes off first and goes back in the bag: a
+       * second cap leaves you holding the first, and a suit takes off the
+       * top and the trousers it replaces (`takenOffBy` in `packages/content`).
        */
+      if (!fitsWearer(line.itemId, useProfile.getState().characterId)) {
+        return { ok: false, reason: NOT_YOUR_SIZE };
+      }
       let next = inventory;
-      const wearing = next.items.find(
-        (entry) => entry.place === 'worn' && slotFor(entry.itemId) === slot,
+      const coming = new Set(
+        takenOffBy(
+          outfitFrom({ items: [...inventory.items], nextId: 1, placements: [] }),
+          line.itemId,
+        ),
       );
-      if (wearing !== undefined && wearing.id !== lineId) {
+      for (const wearing of inventory.items) {
+        if (wearing.place !== 'worn' || wearing.id === lineId || !coming.has(wearing.itemId)) {
+          continue;
+        }
         const off = moveItem(next, wearing.id, 'carried');
         if (off.ok) next = off.inventory;
+        const slotOff = slotFor(wearing.itemId);
+        if (slotOff !== undefined) useProfile.getState().takeOff(slotOff);
       }
       const on = moveItem(next, lineId, 'worn');
       if (on.ok) next = on.inventory;
@@ -605,6 +619,7 @@ export const useThings = create<ThingsStore>((set, get) => {
  */
 const NOT_HELD = 'You do not own that.';
 const NOT_WORN = 'That is not something you put on.';
+const NOT_YOUR_SIZE = 'That does not fit you.';
 
 /**
  * How many of each thing the player is carrying, by item id.

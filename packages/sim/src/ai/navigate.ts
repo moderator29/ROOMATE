@@ -12,8 +12,8 @@
  * index, never on the iteration order of a map.
  */
 
-import { MOVEMENT, type InteriorDef } from '@roomate/content';
-import { isWalkable } from '../world/collision.js';
+import { MOVEMENT, NAVIGATION, type InteriorDef } from '@roomate/content';
+import { clearLine, isWalkable, type Obstacles } from '../world/collision.js';
 import { buildObstacles } from '../world/obstacles.js';
 
 export interface Point {
@@ -40,8 +40,7 @@ const GRIDS = new Map<string, NavGrid>();
  * the body is tempting — it opens doorways that furniture has narrowed — but
  * it only moves the failure from the search to the wall.
  */
-export function buildNavGrid(apartment: InteriorDef): NavGrid {
-  const cell = apartment.cellSize;
+export function buildNavGrid(apartment: InteriorDef, cell = apartment.cellSize): NavGrid {
   const cols = Math.ceil(apartment.width / cell);
   const rows = Math.ceil(apartment.depth / cell);
   const obstacles = buildObstacles(apartment);
@@ -78,7 +77,8 @@ function centreOf(grid: NavGrid, index: number): Point {
 }
 
 /** The nearest walkable cell, searched in rings so the answer is stable. */
-function walkableNear(grid: NavGrid, point: Point, maxRings = 6): number | undefined {
+function walkableNear(grid: NavGrid, point: Point): number | undefined {
+  const maxRings = Math.round(NAVIGATION.nearestFloorMetres / grid.cell);
   const start = cellIndex(grid, point);
   if (grid.walkable[start] === 1) return start;
   const col0 = start % grid.cols;
@@ -170,7 +170,9 @@ export function findPath(grid: NavGrid, from: Point, to: Point): readonly Point[
 
   // Keep only the cells where the route changes direction: a raccoon should
   // cross the living room in one go, not in forty little steps.
-  const corners: Point[] = [];
+  // The start's own cell comes first: he may be stood half a cell off it, and
+  // the line from there to the first corner is not the line the search took.
+  const corners: Point[] = [centreOf(grid, start)];
   for (let i = 0; i < cells.length; i += 1) {
     const cellAt = cells[i];
     const previous = i === 0 ? start : cells[i - 1];
@@ -193,7 +195,43 @@ function direction(grid: NavGrid, from: number, to: number): string {
   return `${dcol},${drow}`;
 }
 
-/** Convenience for callers that only have the apartment. */
+const OBSTACLES = new Map<string, Obstacles>();
+
+function obstaclesFor(apartment: InteriorDef): Obstacles {
+  const found = OBSTACLES.get(apartment.id);
+  if (found) return found;
+  const built = buildObstacles(apartment);
+  OBSTACLES.set(apartment.id, built);
+  return built;
+}
+
+/** The finer grids, baked only for a flat somebody has needed one in. */
+const FINE_GRIDS = new Map<string, NavGrid>();
+
+function fineGridFor(apartment: InteriorDef): NavGrid {
+  const found = FINE_GRIDS.get(apartment.id);
+  if (found) return found;
+  const built = buildNavGrid(apartment, NAVIGATION.fineCellMetres);
+  FINE_GRIDS.set(apartment.id, built);
+  return built;
+}
+
+/**
+ * The way from one point to another, for callers that only have the
+ * apartment. A gap just wider than a raccoon can fall between two cells of
+ * the flat's own grid, which leaves the floor behind it cut off on paper and
+ * open underfoot, or start him from the far side of a wall; when the flat's
+ * grid has no way he can really walk, a finer one is asked.
+ */
 export function routeBetween(apartment: InteriorDef, from: Point, to: Point): readonly Point[] {
-  return findPath(navGridFor(apartment), from, to);
+  const grid = navGridFor(apartment);
+  const route = findPath(grid, from, to);
+  const obstacles = obstaclesFor(apartment);
+  /* Nearest cell to him is not always his side of the wall. */
+  const joins = (a: Point, b: Point): boolean => clearLine(a, b, MOVEMENT.radius, obstacles);
+  const [first, last] = [route[0] ?? to, route[route.length - 1] ?? from];
+  const ends = isWalkable(to.x, to.z, MOVEMENT.radius, obstacles) ? joins(last, to) : true;
+  if (joins(from, first) && ends) return route;
+  const finer = findPath(fineGridFor(apartment), from, to);
+  return finer.length > 0 ? finer : route;
 }

@@ -1840,6 +1840,17 @@ export const REFUSAL = {
   unplugged: 'Not plugged in. The socket is right there.',
 } as const;
 
+/** Finding the way round a flat. */
+export const NAVIGATION = {
+  /**
+   * The cell, in metres, of the grid that is tried when the flat's own finds
+   * no way: fine enough for the narrowest gap a raccoon fits through.
+   */
+  fineCellMetres: 0.05,
+  /** How far to look for floor round a thing that is not floor itself. */
+  nearestFloorMetres: 1.5,
+} as const;
+
 /**
  * Walking to the thing before using it.
  *
@@ -1861,6 +1872,19 @@ export const APPROACH = {
    * rather than overshooting the spot it just reached.
    */
   turnTilt: 0.08,
+  /** How close to the spot itself the walk ends, in metres. */
+  arriveMetres: 0.2,
+  /**
+   * Room kept off furniture, in metres over his own radius, when he picks the
+   * straightest way on. Without it he shaves corners he then catches on.
+   */
+  cornerRoomMetres: 0.06,
+  /** How close to a corner of the route is round it, when nothing past it is in a straight line. */
+  cornerReachMetres: 0.12,
+  /** How hard he leans off a thing he is brushing past, against the pull of the way on. */
+  cornerLean: 0.8,
+  /** The least of his pace he keeps while he turns towards the way on. */
+  cornerFloor: 0.3,
   /** Further than this and the raccoon jogs rather than strolls over. */
   runBeyondMetres: 3.6,
   /**
@@ -1873,6 +1897,9 @@ export const APPROACH = {
   easeFloor: 0.35,
   /** Less gain than this, in metres, is not progress worth counting. */
   progressMetres: 0.06,
+  /** Sim minutes of getting nowhere before he takes small steps, and how small. */
+  creepAfterMinutes: 0.15,
+  creepTilt: 0.15,
   /**
    * Sim minutes of getting nowhere before the raccoon steps towards open
    * floor instead of into whatever it is standing against.
@@ -1883,25 +1910,14 @@ export const APPROACH = {
    */
   unwedgeMinutes: 0.7,
   /**
-   * Sim minutes of no progress before the walk gives up. The day runs at
-   * two thirds of a sim minute a real second, so this is about three real
+   * Sim minutes of no progress before the walk gives up, counted in the time
+   * the mover was stepped by: a slow machine steps him less than the clock
+   * moves, and must not run out of patience with a walk it is slowing down.
+   * The day runs at two thirds of a sim minute a real second, so this is about three real
    * seconds of getting nowhere — a raccoon wedged behind the sofa, not one
    * taking the long way round the table.
    */
   giveUpMinutes: 2,
-  /**
-   * The most sim time one step of the walk may count towards giving up.
-   *
-   * The give-up test asks "how long since any progress", and the honest
-   * clock for that is the sim's. But a single frame can be seconds long
-   * while a model decodes or a shader compiles, and on a cold desktop
-   * canvas the frame after the walk begins arrived four real seconds later
-   * — three sim minutes, past the limit, so the raccoon gave up before he
-   * had taken a step. A stall is time spent getting nowhere while the game
-   * is running, so one hitch counts for one step's worth and no more. The
-   * sim clamps its own frame for the same reason.
-   */
-  maxStallStepMinutes: 0.25,
   /**
    * The whole walk's budget, in sim minutes, however well it is going.
    *

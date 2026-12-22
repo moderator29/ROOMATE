@@ -65,10 +65,25 @@ function inside(blocker: CameraBlocker, point: Point3, margin: number, headroom:
   );
 }
 
+/**
+ * How much air there is between him and a building, metres; under nought by as
+ * much as he is inside its eaves. The lens is asked for no more than that:
+ * somebody at a shop front stood nearer to it than the margin, so every way
+ * out was shut from its first step, and the lens came down onto his head.
+ */
+function airAt(blocker: CameraBlocker, { x, z }: Point3): number {
+  return Math.max(blocker.minX - x, x - blocker.maxX, blocker.minZ - z, z - blocker.maxZ);
+}
+
 /** How far from a footprint a camera has to stay, and how finely to look. */
 export const CAMERA_CLEARANCE = {
   /** Metres of air between the lens and a wall. */
   margin: 0.6,
+  /**
+   * Metres of air between the lens and the front he stands at: past the
+   * hanging signs, which reach 0.84 m out from the wall over his head.
+   */
+  signs: 1.3,
   /**
    * Metres of air the lens needs **above** a roof before flying over it
    * counts as clear.
@@ -129,6 +144,10 @@ export function clearCameraFraction(
   );
   if (near.length === 0) return 1;
 
+  /* One for the whole front: the shop next door stands in the same line. */
+  const air = Math.min(...near.map((one) => airAt(one, look))) - 1e-6;
+  const margin = Math.min(clearance.margin, air);
+
   let clear = 1;
   for (let step = 1; step <= clearance.samples; step += 1) {
     const t = step / clearance.samples;
@@ -137,12 +156,40 @@ export function clearCameraFraction(
       y: look.y + offset.y * t,
       z: look.z + offset.z * t,
     };
-    if (near.some((blocker) => inside(blocker, at, clearance.margin, clearance.roofHeadroom))) {
+    if (near.some((blocker) => inside(blocker, at, margin, clearance.roofHeadroom))) {
       clear = (step - 1) / clearance.samples;
       break;
     }
   }
   return Math.max(clearance.leastFraction, clear);
+}
+
+/**
+ * The way back from somebody standing at a shop front, swung out from the
+ * wall: he may be nose to the glass, and the lens still looks past the signs
+ * that hang over the pavement and not into the back of one. Nothing for
+ * anybody further from the wall than the lens has to be.
+ */
+export function outFromWall(
+  blockers: readonly CameraBlocker[],
+  look: Point3,
+  offset: Point3,
+  signs: number = CAMERA_CLEARANCE.signs,
+): Point3 {
+  let front: CameraBlocker | undefined;
+  let air = signs;
+  for (const blocker of blockers) {
+    if (look.y >= blocker.top) continue;
+    const here = airAt(blocker, look);
+    if (here < air) [front, air] = [blocker, here];
+  }
+  if (front === undefined) return offset;
+  const { x, z } = look;
+  /* The side of it he is on: the wall runs on that way past the last shop. */
+  if (air === front.minX - x) return { ...offset, x: Math.min(offset.x, air - signs) };
+  if (air === x - front.maxX) return { ...offset, x: Math.max(offset.x, signs - air) };
+  if (air === front.minZ - z) return { ...offset, z: Math.min(offset.z, air - signs) };
+  return { ...offset, z: Math.max(offset.z, signs - air) };
 }
 
 const DEG = Math.PI / 180;

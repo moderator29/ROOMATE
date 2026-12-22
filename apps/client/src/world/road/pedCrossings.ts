@@ -22,7 +22,7 @@ export interface PedCrossing {
 }
 
 /** How far back from the kerb edge, onto the footway, a person waits. */
-export const KERB_WAIT_M = 0.7;
+export const KERB_WAIT_M = 0.45;
 
 export function pedCrossings(layout: RoadLayout): readonly PedCrossing[] {
   const out: PedCrossing[] = [];

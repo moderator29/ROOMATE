@@ -24,6 +24,7 @@ import { planFrontage, type FrontagePlan } from './frontage/plan.ts';
 import { MARKET_ROW_LAYOUT } from './marketRowLayout.ts';
 import { frontSteps, withSteps } from './road/frontSteps.ts';
 import { districtRoads } from './road/districtRoads.ts';
+import { pedCrossings } from './road/pedCrossings.ts';
 import { streetPieces } from './road/furnish.ts';
 
 /** Works a value out the first time it is read, and keeps it. */
@@ -93,6 +94,9 @@ export const marketRowGround = once(() =>
   withSteps(streetHeight(marketRowRoads(), MARKET_ROW_LAYOUT), frontSteps(MARKET_ROW_LAYOUT)),
 );
 
+/** A wall this near to where people wait to cross stays bare, metres. */
+const WAITERS_ACROSS_M = 4;
+
 /**
  * What the shops on the film streets put out on their own pavement: café
  * terraces, boards, crates, planters and lockers, and bikes on the road
@@ -100,10 +104,11 @@ export const marketRowGround = once(() =>
  */
 export const marketRowFrontage = once((): FrontagePlan => {
   const doors = MARKET_ROW_LAYOUT.buildings.map((b) => ({ x: b.entrance.x, z: b.entrance.z }));
+  const waits = pedCrossings(marketRowRoads()).flatMap(({ a, b }) => [a, b]);
   return planFrontage(
     MARKET_ROW_LAYOUT,
     streetPieces(marketRowRoads(), doors).filter((piece) => piece.kind === 'hoops'),
-    undefined,
+    (x, z) => waits.some((at) => Math.hypot(at.x - x, at.z - z) < WAITERS_ACROSS_M),
     new Set([DEEP_END_LOT]),
   );
 });

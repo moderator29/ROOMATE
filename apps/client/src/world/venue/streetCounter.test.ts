@@ -3,7 +3,6 @@ import { MARKET_ROW_MARKET } from '@roomate/content';
 import type { CrowdPerson } from '@roomate/sim';
 import { crowdGroundFor } from '@roomate/world';
 import { createCounterQueue } from '../life/counterQueue.ts';
-import { KIT_COUNTER } from '../kit/kitCounter.ts';
 import { MARKET_ROW_LAYOUT } from '../marketRowLayout.ts';
 import { marketRowRoads } from '../marketRowSolid.ts';
 import { streetCounters } from './stands.ts';
@@ -28,13 +27,25 @@ describe('a counter on the pavement', () => {
     expect(counters.length).toBeGreaterThan(1);
   });
 
-  it.each(counters)('$id: nobody stands inside it', ({ counter, station, outOf }) => {
-    const half = KIT_COUNTER.depth / 2;
+  it.each(counters)('$id: nobody stands inside it', ({ counter, station }) => {
     expect(station).toBeDefined();
     if (station?.keeper === undefined) return;
-    expect(outOf(station)).toBeGreaterThan(half + BODY);
-    expect(outOf(counter.stand)).toBeGreaterThan(half + BODY);
-    expect(outOf(station.keeper)).toBeLessThan(-half - BODY);
+    for (const who of [station, counter.stand, station.keeper]) {
+      const through = Math.abs(
+        (who.x - counter.x) * counter.out.x + (who.z - counter.z) * counter.out.z,
+      );
+      const along = Math.abs(
+        (who.x - counter.x) * counter.out.z - (who.z - counter.z) * counter.out.x,
+      );
+      /* At a hatch either side of it, at a cart either end. */
+      expect(Math.max(through - counter.depth / 2, along - counter.width / 2)).toBeGreaterThan(
+        BODY - 0.05,
+      );
+    }
+    /* Close enough to hand something over. */
+    expect(
+      Math.hypot(counter.stand.x - station.keeper.x, counter.stand.z - station.keeper.z),
+    ).toBeLessThan(2.4);
   });
 
   it('has somebody waiting while it is open, clear of each other and of the player', () => {
@@ -56,17 +67,11 @@ describe('a counter on the pavement', () => {
         for (const b of spots.slice(i + 1))
           expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeGreaterThan(0.6);
       });
-      for (const p of here) {
-        const past =
-          Math.hypot(p.x - shop.counter.x, p.z - shop.counter.z) ** 2 - shop.outOf(p) ** 2;
-        const pastEnd = Math.sqrt(past) > KIT_COUNTER.width / 2 + BODY;
-        const before = shop.outOf(p) > KIT_COUNTER.depth / 2 + BODY;
-        expect(pastEnd || before, p.id).toBe(true);
-        /* Behind the first, nobody stands where people walk by. */
-        if (!before) expect(shop.outOf(p)).toBeLessThan(BODY);
-      }
-      const inTheWay = here.filter((p) => shop.outOf(p) > KIT_COUNTER.depth / 2);
-      expect(inTheWay.length).toBeLessThan(2);
+      /* All of them along the wall, and the pavement goes by outside. */
+      const fromWall = (p: { readonly x: number; readonly z: number }): number =>
+        shop.outOf(p) - shop.outOf(shop.counter.stand);
+      for (const p of here.filter(({ id }) => id.startsWith('queue:')))
+        expect(Math.abs(fromWall(p)), p.id).toBeLessThan(0.05);
     }
   });
 

@@ -15,7 +15,7 @@
  * game scene can be measured.
  */
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { RENDER_QUALITY } from '@roomate/content';
 import { FRESH_QUALITY, nextQuality } from './qualitySteps.ts';
@@ -47,8 +47,12 @@ export function AdaptiveQuality(): null {
 
   useBudgetProbe();
 
-  /* The tier is changed on the way out of a scene, so the next one opens in it. */
-  useEffect(
+  /*
+   * The tier is changed on the way out of a scene, so the next one opens in
+   * it. A layout effect, because the next canvas chooses its edge smoothing
+   * once, as it is made: told a moment later it would have none at all.
+   */
+  useLayoutEffect(
     () => () => {
       if (state.current.struggling && reliefAllowed()) useRelief.setState({ tierDown: true });
     },

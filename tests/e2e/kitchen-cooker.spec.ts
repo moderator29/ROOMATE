@@ -3,14 +3,15 @@
  *
  * The wheel's Cook walks the raccoon to the cooker and the cupboards open
  * beside him, over the live flat, on the Larder's Cook tab. The cooker
- * offers the player one Cook, not two. A recipe on, his body cooks at the
- * hob while the pot counts down.
+ * offers the player one Cook, not two. A recipe opens the cooking game over
+ * it all, and walking out of that still leaves dinner.
  *
  * Stills at the four playing sizes go to `docs/screens/kitchen/`.
  */
 
 import { test, expect, type Page } from '@playwright/test';
 import { jpegShot } from './helpers/jpegShot.ts';
+import { cookThrough } from './helpers/cookThrough.ts';
 
 const PROFILE = {
   name: 'Maple',
@@ -68,7 +69,7 @@ test('Cook walks to the cooker and opens the recipes over the flat', async ({ pa
   await expect(page.locator('[data-testid^="recipe-"]').first()).toBeVisible();
   await jpegShot(page, `${OUT}/cook-over-flat-${size}.jpg`);
 
-  /* Something in, and a pot on: his body cooks at the hob. */
+  /* Something in, and a pot on. */
   await buyFor(page, 'starch');
   await buyFor(page, 'veg', 2);
   await buyFor(page, 'flavour');
@@ -78,10 +79,9 @@ test('Cook walks to the cooker and opens the recipes over the flat', async ({ pa
   const start = page.getByTestId('cook-pot-of-plenty');
   await expect(start).toBeEnabled({ timeout: 10_000 });
   await start.click();
-  await expect(page.getByTestId('cook-sheet')).toBeVisible();
+  await expect(page.getByTestId('cooking-start')).toBeVisible({ timeout: 120_000 });
   await jpegShot(page, `${OUT}/cooking-${size}.jpg`);
-  await expect(page.getByTestId('cook-close')).toBeVisible({ timeout: 30_000 });
-  await page.getByTestId('cook-close').click();
+  await cookThrough(page);
 
   /* A tap on the flat hands it back. */
   await page.getByTestId('sheet-scrim').click({ position: { x: 10, y: 10 } });

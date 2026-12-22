@@ -153,16 +153,14 @@ test.describe('the flows outside the flat are audible', () => {
     const start = page.getByTestId('cook-pot-of-plenty');
     await expect(start).toBeEnabled({ timeout: 10_000 });
     await start.click();
-    await expect(page.getByTestId('cook-sheet')).toBeVisible();
-    await heard(page, 'kettle');
-    await expect(page.getByTestId('cook-status')).toContainText(/pot of plenty/i, {
-      timeout: 20_000,
-    });
+    await page.getByTestId('cooking-start').click({ timeout: 90_000 });
+    await heard(page, 'griddleSizzle');
 
-    // And it is not left simmering behind a closed sheet.
-    await page.getByTestId('cook-close').click();
+    // And it is not left sizzling once he has walked out.
+    await page.getByTestId('cooking-pause').click();
+    await page.getByTestId('cooking-leave').click();
     await expect
-      .poll(async () => (await probe(page)).playing.includes('kettle'), { timeout: 10_000 })
+      .poll(async () => (await probe(page)).playing.includes('griddleSizzle'), { timeout: 10_000 })
       .toBe(false);
 
     // A bowl eaten is crockery: `VERB_SOUND.eat`, the cooker's own voice.
@@ -190,10 +188,8 @@ test.describe('the flows outside the flat are audible', () => {
     const start = page.getByTestId('cook-pot-of-plenty');
     await expect(start).toBeEnabled({ timeout: 10_000 });
     await start.click();
-    await expect(page.getByTestId('cook-sheet')).toBeVisible();
-    await expect(page.getByTestId('cook-pot')).toBeVisible();
-    /* The sheet slides in; photographing it halfway shows a sheet that is
-       half transparent and a pot nobody can read. */
+    await expect(page.getByTestId('cooking-start')).toBeVisible({ timeout: 90_000 });
+    /* The kitchen fades in; halfway it is a photograph of nothing much. */
     await page.waitForTimeout(600);
     await page.screenshot({ path: `${OUT}/cooking-${info.project.name}.png` });
 

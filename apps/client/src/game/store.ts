@@ -135,6 +135,8 @@ export interface Roommate {
    * remember about you, so the roster cannot invent a feeling.
    */
   readonly mark: EmoteMark;
+  /** Whether the player has said hello to them yet. */
+  readonly met: boolean;
 }
 
 /** Where a roommate is standing, for the scene to draw. */

@@ -22,7 +22,7 @@
  * cancel.
  */
 
-import { Fragment, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { Footprints, Hand, UserRound } from '../ui/icons/index.ts';
 import {
   ACTION_COPY,
@@ -71,6 +71,12 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
   const action = useGameStore((s) => s.action);
   const approach = useGameStore((s) => s.approach);
   const [sheetOpen, setSheetOpen] = useState(false);
+  /* Nothing left to choose, or already doing it: the list is done with, and
+     must not be found open the next time there is something to do. */
+  const spent = action !== null || approach !== null || nearby.length + within.length === 0;
+  useEffect(() => {
+    if (spent) setSheetOpen(false);
+  }, [spent]);
 
   if (action) {
     return (
@@ -122,7 +128,8 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
    * post on the mat: two gold pills side by side was two primaries on a
    * 390 pixel screen, and the bar is one slim row of keys.
    */
-  if (hello !== null) return hello;
+  /* Not over a list he is choosing from: a passer-by never takes it away. */
+  if (hello !== null && !sheetOpen) return hello;
 
   /*
    * What he can act on, then what he would have to walk to.

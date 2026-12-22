@@ -10,8 +10,8 @@
  * already somebody to walk to.
  *
  * It only appears while that quest is open, and a roommate drops out of it
- * for good the first time he says something to you: a greeting is the quest
- * being answered, and an arrow to somebody you have already met is noise.
+ * for good once you have said hello: an arrow to somebody you have already
+ * met is noise.
  *
  * The arrows use the same projection the nameplates do, so they cost no
  * extra work and never disagree with the plates about where a raccoon is.
@@ -34,16 +34,16 @@ export function OffscreenMarkers(): React.JSX.Element | null {
   const quest = useGameStore((s) => s.quest?.id ?? null);
   /* Close enough to greet, in shot or not: the main key already names them. */
   const beside = useGameStore((s) => s.greetable.length > 0);
-  const ids = useGameStore((s) => s.agents.map((a) => a.id).join(','));
-  // Whoever is mid-sentence. A roommate speaks when he is greeted, which is
-  // exactly the moment the arrow to him stops being useful.
-  const talking = useGameStore((s) => s.bubbles.map((b) => b.actorId).join(','));
+  /* Off the flat's own record of hellos, not one kept here: this unmounts
+     with the screen, and a note of its own forgot everybody each time. */
+  const ids = useGameStore((s) =>
+    s.roommates
+      /* The household lists the player too, who has no need of an arrow. */
+      .filter((mate) => !mate.met && s.agents.some((agent) => agent.id === mate.id))
+      .map((mate) => mate.id)
+      .join(','),
+  );
   const marks = useRef(new Map<CharacterId, HTMLDivElement>());
-  /** Everyone who has spoken to you at least once this session. */
-  const found = useRef(new Set<string>());
-
-  for (const id of talking.split(',')) if (id !== '') found.current.add(id);
-
   useEffect(() => {
     let frame = 0;
     const tick = (): void => {
@@ -59,7 +59,7 @@ export function OffscreenMarkers(): React.JSX.Element | null {
         // No fresh point this frame: his plate has gone, or the projector has
         // not published it. Either way there is nowhere to point.
         const at = readPlacement(`plate-${id}`);
-        if (at === null || found.current.has(id)) continue;
+        if (at === null) continue;
         const { x, y } = at;
         if (!at.hidden && x > 0 && x < width && y > 0 && y < height) company = true;
         else next ??= { element, x, y };

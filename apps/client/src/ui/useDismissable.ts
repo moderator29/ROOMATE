@@ -25,7 +25,7 @@ export function useDismissable(
      * it. See `dismissStack.ts`. */
     const release = holdDismiss();
     const opener = document.activeElement;
-    panel.current?.focus();
+    panel.current?.focus({ preventScroll: true });
 
     const onKey = (event: KeyboardEvent): void => {
       if (event.key === 'Escape') {
@@ -62,7 +62,8 @@ export function useDismissable(
     return () => {
       release();
       window.removeEventListener('keydown', onKey);
-      if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
+      if (opener instanceof HTMLElement && opener.isConnected)
+        opener.focus({ preventScroll: true });
     };
   }, [open, onClose]);
 

@@ -23,8 +23,8 @@
  *   depends on hover, and the dock takes no touch outside its own rows.
  */
 
-import { useState } from 'react';
-import { getCharacter, t, type PairApproachId } from '@roomate/content';
+import { useEffect, useState } from 'react';
+import { getCharacter, t, type CharacterId, type PairApproachId } from '@roomate/content';
 import { ChipIcon, tap } from '../ui/index.ts';
 import { ChevronUp, Lock } from '../ui/icons/index.ts';
 import { cx } from '../ui/cx.ts';
@@ -43,8 +43,15 @@ function shortName(name: string): string {
 }
 
 export function PairChips({ game }: PairChipsProps): React.JSX.Element | null {
-  const [open, setOpen] = useState(false);
   const pair = useGameStore((s) => s.pair);
+  /* Whose list is open, not whether one is: walking up to somebody else, or
+     back to the same one later, never opens a list nobody asked for. */
+  const [openFor, setOpenFor] = useState<CharacterId | null>(null);
+  const pairId = pair?.id ?? null;
+  useEffect(() => {
+    setOpenFor(null);
+  }, [pairId]);
+  const open = pairId !== null && openFor === pairId;
   const greetable = useGameStore((s) => s.greetable);
   const action = useGameStore((s) => s.action);
   const approach = useGameStore((s) => s.approach);
@@ -78,7 +85,7 @@ export function PairChips({ game }: PairChipsProps): React.JSX.Element | null {
 
   const take = (id: PairApproachId): void => {
     tap();
-    setOpen(false);
+    setOpenFor(null);
     game.pairAct(pair.id, id);
   };
 
@@ -117,7 +124,7 @@ export function PairChips({ game }: PairChipsProps): React.JSX.Element | null {
           data-testid="pair-toggle"
           onClick={() => {
             tap();
-            setOpen(!open);
+            setOpenFor(open ? null : pair.id);
           }}
         >
           <span className={styles.who}>{t('hud.pair.with', { name: shortName(pair.name) })}</span>

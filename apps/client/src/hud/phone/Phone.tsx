@@ -73,7 +73,7 @@ function walkTiles(event: React.KeyboardEvent<HTMLDivElement>): void {
   const tiles = [...event.currentTarget.querySelectorAll<HTMLElement>('button')];
   const at = tiles.findIndex((tile) => tile === document.activeElement);
   event.preventDefault();
-  tiles[(at + step + tiles.length) % tiles.length]?.focus();
+  tiles[(at + step + tiles.length) % tiles.length]?.focus({ preventScroll: true });
 }
 
 export function Phone(): React.JSX.Element | null {
@@ -116,7 +116,7 @@ export function Phone(): React.JSX.Element | null {
   /* After `useDismissable` has taken the focus: the first place is the start. */
   const firstTile = useRef<HTMLButtonElement | null>(null);
   useEffect(() => {
-    if (open && mounted && app === 'home') firstTile.current?.focus();
+    if (open && mounted && app === 'home') firstTile.current?.focus({ preventScroll: true });
   }, [open, mounted, app]);
 
   /* Opening the flat's news is reading it. Done here rather than in the list so
@@ -170,7 +170,11 @@ export function Phone(): React.JSX.Element | null {
         aria-hidden="true"
       />
       <div
-        className={cx(styles.phone, app === 'home' && styles.home, leaving && styles.leaving)}
+        className={cx(
+          styles.phone,
+          (app === 'home' || app === 'mates') && styles.home,
+          leaving && styles.leaving,
+        )}
         data-rm="ink"
         role="dialog"
         aria-modal="true"

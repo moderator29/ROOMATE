@@ -53,6 +53,7 @@ test.describe('the phone', () => {
 
     const key = page.getByTestId('phone-key');
     await expect(key).toBeVisible();
+    const pauseAt = await page.getByTestId('pause-button').boundingBox();
     await key.click();
 
     const phone = page.getByTestId('phone');
@@ -62,6 +63,8 @@ test.describe('the phone', () => {
     await expect(places.first()).toBeFocused();
     await page.keyboard.press('ArrowRight');
     await expect(places.nth(1)).toBeFocused();
+    // Nothing behind it has moved: taking the focus once scrolled the whole game aside.
+    expect(await page.getByTestId('pause-button').boundingBox()).toEqual(pauseAt);
     // Upright the status row stays in sight above the phone; sideways the phone has its own.
     if (view.height > view.width) {
       const row = await page.getByTestId('hud-clock').boundingBox();

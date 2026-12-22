@@ -43,6 +43,7 @@ import { hangsOnWall } from './wallMounts.ts';
 import { BUILDERS } from './registry.ts';
 import { FurnitureModelView } from './FurnitureModel.tsx';
 import { useDressingHere } from '../../perf/arriveLate.ts';
+import { stillCaster } from '../../render/stillCasters.ts';
 
 const DEG = Math.PI / 180;
 /** Footprint area, in square metres, that earns a prop a contact shadow. */
@@ -149,6 +150,11 @@ export interface SceneryProps {
   readonly walls?: readonly PlacedPart[];
   /** The interior's recolouring (`swap.ts`). Every part goes through it. */
   readonly swap?: MaterialSwap;
+  /**
+   * Set where no camera cuts a way through the props, so their shadow never
+   * changes and is kept between frames (`render/stillCasters.ts`).
+   */
+  readonly still?: boolean;
 }
 
 const NO_SWAP: MaterialSwap = {};
@@ -166,6 +172,7 @@ export function Scenery({
   structure,
   walls = NO_WALLS,
   swap = NO_SWAP,
+  still = false,
 }: SceneryProps): React.JSX.Element {
   const { merged, wallMeshes, moving, modelled } = useMemo(() => {
     const placed: PlacedPart[] = structure.map((p) => ({ ...p, part: swapped(p.part, swap) }));
@@ -250,11 +257,12 @@ export function Scenery({
   return (
     <group>
       {[
-        ...merged.map((mesh) => ({ mesh, wall: false, group: '' })),
-        ...wallMeshes.map((mesh) => ({ mesh, wall: true, group: 'wall|' })),
-      ].map(({ mesh, wall, group }) => (
+        ...merged.map((mesh) => ({ mesh, wall: false })),
+        ...wallMeshes.map((mesh) => ({ mesh, wall: true })),
+      ].map(({ mesh, wall }) => (
         <mesh
-          key={`${group}${mesh.key}`}
+          key={`${wall ? 'wall|' : ''}${mesh.key}`}
+          ref={still ? stillCaster : null}
           geometry={mesh.geometry}
           material={paintedMaterialFor(mesh.surface, mesh.opacity, wall)}
           castShadow={

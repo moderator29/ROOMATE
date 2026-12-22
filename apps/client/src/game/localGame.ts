@@ -515,9 +515,12 @@ function objectNameOf(home: InteriorDef, objectId: string): string | null {
 function resumeFlat(): FlatSave {
   const held = useGameStore.getState();
   const running = !(held.clock.day === 1 && held.clock.minuteOfDay === 0);
+  const saved = readFlatSave();
+  /* Saved as the last flat came down, so a closed screen brings them back too. */
+  const lasting = { met: saved?.met ?? [], daysFed: saved?.daysFed ?? 0 };
   const resumed: FlatSave = running
-    ? { clock: held.clock, household: held.household, needs: held.needs }
-    : (readFlatSave() ?? {
+    ? { ...lasting, clock: held.clock, household: held.household, needs: held.needs }
+    : (saved ?? {
         clock: createClock(),
         household: createHousehold(),
         needs: createNeeds(),
@@ -611,8 +614,8 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     rentPaidThrough: household.rentPaidThroughDay,
     emote: null,
     itemUse: null,
-    daysFed: 0,
-    met: new Set<CharacterId>(),
+    daysFed: resumed.daysFed ?? 0,
+    met: new Set<CharacterId>(resumed.met),
     lastPhase: clockPhase(resumed.clock),
     nextBubbleId: 1,
     reaction: null,
@@ -684,7 +687,13 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
   /** The day as it stands, to the save a reload starts from. */
   function save(): void {
     const comedy = useComedy.getState().soloFlat;
-    const day = { clock: state.clock, household: state.household, needs: state.needs };
+    const day: FlatSave = {
+      clock: state.clock,
+      household: state.household,
+      needs: state.needs,
+      met: [...state.met],
+      daysFed: state.daysFed,
+    };
     writeFlatSave(comedy === null ? day : { ...day, comedy });
   }
   let running = false;
@@ -1158,6 +1167,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
           /* One mark each, off what they remember rather than off the view:
              see `castMark`. A roommate the flat has not started yet is a
              stranger, which is what the greet prompt already says. */
+          met: state.met.has(mate.id),
           mark:
             agent === undefined
               ? 'question'

@@ -112,9 +112,12 @@
 .bar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--s-2);
   padding: 0 var(--s-2) 0 var(--s-3);
+}
+
+/* The name on the left, every key together on the right. */
+.bar > :first-child {
+  margin-inline-end: auto;
 }
 
 .heading {
@@ -476,7 +479,7 @@
     display: none;
   }
 
-  /* As tall as the places are, not most of the screen. */
+  /* As tall as what is in it, not most of the screen. */
   .phone.home {
     height: auto;
   }

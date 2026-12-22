@@ -82,9 +82,15 @@ export function SpeechLayer(): React.JSX.Element | null {
         () => {
           setLeaving((current) => [...current, bubble.id]);
         },
-        bubble.holdMs === undefined
-          ? Math.max(0, SPEECH_TIMING.holdSeconds * 1000 - FADE_MS)
-          : Math.max(0, bubble.bornAt + bubble.holdMs - FADE_MS - performance.now()),
+        /* From when it was said, not from now: this runs again with every new
+           line, and a fresh count left the older ones to vanish unfaded. */
+        Math.max(
+          0,
+          bubble.bornAt +
+            (bubble.holdMs ?? SPEECH_TIMING.holdSeconds * 1000) -
+            FADE_MS -
+            performance.now(),
+        ),
       ),
     );
     return () => {

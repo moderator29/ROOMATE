@@ -14,7 +14,9 @@
   position: relative;
   height: 100%;
   width: 100%;
-  overflow: hidden;
+  /* Cut, not hidden: nameplates and marks hang past the right edge, and a
+     hidden box still scrolls to them when something takes the focus. */
+  overflow: clip;
 }
 
 /* The last key of the top-right row, in the corner. */

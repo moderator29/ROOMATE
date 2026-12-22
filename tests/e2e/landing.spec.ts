@@ -259,6 +259,23 @@ for (const [width, height] of [
   });
 }
 
+test('coming back tomorrow names no coins, on any page of the calendar', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page);
+  const section = page.locator('#s-tomorrow');
+  const calendar = page.getByTestId('site-calendar');
+  const seen: string[] = [];
+  /* Eight pages, torn off by hand, and the ninth press hangs a new block. */
+  for (let sheet = 0; sheet < 8; sheet += 1) {
+    const top = calendar.locator('span[aria-hidden="false"]');
+    await expect(top).toBeVisible();
+    seen.push((await top.innerText()).replace(/\s+/g, ' '));
+    await calendar.click();
+  }
+  expect(new Set(seen).size).toBe(8);
+  expect(await section.innerHTML()).not.toMatch(/coin/i);
+});
+
 test('the day can be driven from the keyboard', async ({ page }) => {
   await open(page);
   const dial = page.getByTestId('site-dial');

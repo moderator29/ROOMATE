@@ -90,7 +90,7 @@ export const DAY = {
       id: 'work',
       at: '11:00',
       title: 'Earn money.',
-      plan: 'Paid jobs at the laptop. After the second one the clients go quiet.',
+      plan: 'Paid jobs at the laptop, for the jar. After two, the clients go quiet.',
       figure: F.gigs,
       unit: 'paid jobs a day',
       note: 'Using the laptop. It is a film about work.',

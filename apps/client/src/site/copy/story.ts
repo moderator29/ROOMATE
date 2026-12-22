@@ -153,35 +153,33 @@ export const COMING = {
 } as const;
 
 /**
- * Coming back. The game counts real days: one is kept when a signed-in
- * player finishes a day in the flat. The days that pay, and how much, are
- * `DAILY_STREAK`; `story.test.ts` holds these to it.
+ * Coming back. After the first two, the days are the ones `DAILY_STREAK`
+ * marks (`story.test.ts` holds them to it), and each page is a joke, not a
+ * promise. The database function that counts real days and pays for them is
+ * not live, and it pays a wallet play does not spend, so the page says
+ * neither that a day is counted nor that one is paid.
  */
 export const TOMORROW = {
   title: 'Come back tomorrow.',
-  lede: 'Sign in, finish one day in the flat, and a page comes off. Real days, not game ones.',
-  paidLabel: 'Days that pay, once each',
-  after: (days: number): string => `coins, day ${String(days)}`,
+  lede: 'The flat keeps your place. Nobody keeps your milk.',
+  daysLabel: 'The days on the calendar',
   day: 'Day',
-  coins: 'coins',
   tear: 'Tear off a page of the calendar',
   pages: [
-    { day: 1, who: 'boss', coins: null, line: 'You moved in. Nobody helped with the boxes.' },
-    { day: 2, who: 'freeloader', coins: null, line: 'You came back. They acted surprised.' },
-    { day: 3, who: 'nightowl', coins: 15, line: 'Somebody made you tea. It was your tea.' },
-    { day: 7, who: 'freeloader', coins: 40, line: 'A whole week. You have a side of the sofa.' },
-    { day: 14, who: 'bosslady', coins: 90, line: 'They have started blaming you by name.' },
+    { day: 1, who: 'boss', line: 'You moved in. Nobody helped with the boxes.' },
+    { day: 2, who: 'freeloader', line: 'You came back. They acted surprised.' },
+    { day: 3, who: 'nightowl', line: 'Somebody made you tea. It was your tea.' },
+    { day: 7, who: 'freeloader', line: 'A whole week. You have a side of the sofa.' },
+    { day: 14, who: 'bosslady', line: 'They have started blaming you by name.' },
     {
       day: 30,
       who: 'boss',
-      coins: 200,
       line: 'A month. The rota has your name on it. Only yours.',
     },
-    { day: 60, who: 'nightowl', coins: 450, line: 'You know which stair creaks, and why.' },
+    { day: 60, who: 'nightowl', line: 'You know which stair creaks, and why.' },
     {
       day: 100,
       who: 'freeloader',
-      coins: 800,
       line: 'A hundred days. It was your breakfast all along.',
     },
   ],

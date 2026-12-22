@@ -19,7 +19,9 @@ The page announces only what a player can already use. Each line is ticked by so
 | Seats at raccoon knee height     | On a train and on a plane, a seated raccoon has both feet on the floor                            | Planes: tested, every body in the cast, hips on the cushion and soles on the floor (`seatFit.test.ts`, 135 checks pass). Trains: the same cushion height and the same fitted clips, but no test of the bench itself. The story was reworded to say only that | [ ]    |
 | The Boss Lady moves in           | She lives in Flat 3B in a new save, with her clipboard and her whistle                            | She is one of the four flatmates on both, and both things are drawn on her                                                                                                                                                                                   | [ ]    |
 
-Also to check that day, on "Come back tomorrow": the coins and the days are the game's `DAILY_STREAK`, held by a test. The decision of 22 December (days played never fall) is not in the code yet, so the words were made true both ways; when it lands, the page may promise it.
+**"Come back tomorrow" names no coins.** The six amounts come back when streak prizes reach the purse the player spends and the browser can read that they do. Until then the page does not say that a day is counted either: `keep_streak_day` does both, it is not live, and it pays the old account wallet.
+
+The page's other money, each traced to the code that pays it on the player's device today (22 December): 320 in the pocket (`PURSE.start`), 250 in the jar, rent of 1,200 every seven days and 180 more when late (`ECONOMY`), 15 to 30 a chore into the jar and two paid laptop jobs a day, also into the jar (`packages/sim/src/economy/household.ts`). There is no other prize or gift on the page.
 
 A story that is not true that day comes off the page (`copy/story.ts`), or waits. The dates are the days the work was done; if it reaches players later, the date must change to that day. "This week" drops off by itself after seven days.
 

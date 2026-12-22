@@ -7,11 +7,17 @@ it('the bill on the landing is the rent the game charges', () => {
   expect(coins(RENT_COINS)).toBe(ECONOMY.rentAmount);
 });
 
-it('the calendar pays on the days the game pays, and the same coins', () => {
-  const paid = TOMORROW.pages.flatMap((page) =>
-    page.coins === null ? [] : [{ days: page.day, rewardMinor: coins(page.coins) }],
-  );
-  expect(paid).toEqual(DAILY_STREAK.milestones);
+it('the calendar stops on the days the game marks', () => {
+  const marked = TOMORROW.pages.map((page) => page.day).filter((day) => day > 2);
+  expect(marked).toEqual(DAILY_STREAK.milestones.map((one) => one.days));
+});
+
+it('the calendar promises no coins, which would not reach the purse', () => {
+  const said = JSON.stringify(TOMORROW);
+  expect(said).not.toMatch(/coin|prize|reward|sign in/i);
+  const numbers = new Set((said.match(/\d+/g) ?? []).map(Number));
+  const days = new Set<number>(TOMORROW.pages.map((page) => page.day));
+  expect([...numbers].filter((number) => !days.has(number))).toEqual([]);
 });
 
 it('the news runs newest first, down the stairs, and nothing is dated ahead of its day', () => {

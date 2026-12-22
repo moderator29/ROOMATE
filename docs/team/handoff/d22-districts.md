@@ -14,10 +14,11 @@ One agent works for the whole session now, one item at a time. The queue, in the
 
 **The clear lane.** `packages/content/src/city/pavementRoom.ts`: `RACCOON_WIDTH_M`, `PAVEMENT_ROOM.laneM` (1.48 m), and `PAVEMENT_PEOPLE` still to come. 23 metres of the Row are too narrow with nobody out, most of them at the market hall's stalls (x 30 to 47, z 19). The check does not count shop counters, pots or terrace chairs yet, nor calls and triangles along the street. Placement goes in after bodies and life: hooks in `posts.ts`, `spacing.ts`, `crowd.ts` and `passers.ts`, the rules in a file of their own.
 
+**The residents' spots are this lane's too**, settled together with the clear lane: the Caretaker with the snow pile, the Banker, the Shopkeeper, the Server and the Student (`packages/content/src/life/residentSpots.ts` on `t23-life`, their numbers in `docs/team/handoff/life.md` there; see first whether the Caretaker was already moved 10 cm). Alone, each leaves on a 2.30 m pavement: Shopkeeper 1.25 m, Student 1.25, Server 0.45, Banker blocked by the counter, Caretaker 1.25. Two things survive the move: the player still walks into the Caretaker's pile naturally, because that is the joke, so the pile lies at the lane's edge on the likely path and never closes it; and the Shopkeeper, the Server and the Student are still seen talking together. The order of landing (after life, or straight on bodies) waits for the lead's word.
+
 **The five pavement counters** (The Late Shelf, Second Thread, Nail and Bucket, The Long Room, The Short Lease) leave about 0.48 m beside a customer. Proposed: a hatch flush in the window, the customer 0.45 m from the glass (0.40 at The Short Lease). Not built; columns and doors not checked.
 
 **Not known yet:** what the brown box at the bottom left of that corner's picture is. Whether furniture between the lens and the player fades on the street (`foregroundFade.ts` is on the controls branch, not here).
-
 
 The lane keeps **Market Row, Fern Close and Tower Quay**. The Waterfront is this lane's too, after the cost work (22 December); Lampside and Airport Edge are with places. t23-map draws from this lane's data and t23-areas builds with this kit (`docs/world/DISTRICTS-PLAN.md`, section 9).
 

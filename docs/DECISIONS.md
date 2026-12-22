@@ -4354,3 +4354,8 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **Who builds which district.** The district lane: Market Row, Fern Close, Tower Quay. The new-areas lane: the Green, the Waterfront, Silk Walk, the Old Lanes, Hillcrest, Larkhill, Linden Gate, Ring Road. The places lane: Lampside and Airport Edge.
 - **What stands on a faded piece of furniture fades with it**, by the same amount.
 - **A walk-to stops within 20 cm of its spot** and gives up only on time he was really being walked.
+
+## 22 December 2026: hidden sending, and no thin shelves (lane `t22-commerce`)
+
+- **What `VITE_SEND_COIN` hides.** Off: the coin key beside another raccoon and its sheet, the four gifts (they are Coin), Send and Ask in the Jar (their old links open the Jar), requests to pay and the roommates' daily asks, the two Den settings about who may send or ask, and the milepost only a send can pass. Past sends stay in the Trail. One function answers for all of it (`canSendCoin` in `apps/client/src/state/sendCoin.ts`). It only hides; the server's own switch, `PURSE_SEND_COIN`, is what refuses. Gestures with no Coin in them (a hello, sharing food) stay. A test walks the whole client and fails on anything that can move Coin without asking that function.
+- **A shop shelf with fewer than four things folds into its neighbour** (`SHELF_FOLDS_UNDER`): plants and kit into home, home into furniture, which is then called "For the flat". Food and clothes never fold. A shelf that fills up stands alone again by itself. Why: a tab that opens on one plant reads as an unfinished shop.

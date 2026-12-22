@@ -81,6 +81,7 @@ import {
   type ComedyStageMessage,
 } from '@roomate/shared';
 import { serverUrl } from './config.ts';
+import { canSendCoin } from '../state/sendCoin.ts';
 
 const ROOM_NAME = 'house';
 
@@ -817,6 +818,7 @@ export class HouseConnection {
    * paying is this connection; the server's purse moves the coins.
    */
   sendCoin(intent: { requestId: string; to: string; amountMinor: number }): void {
+    if (!canSendCoin()) return;
     this.#room?.send(PRESENCE_MESSAGE.coinSend, intent);
   }
 
@@ -866,6 +868,8 @@ export class HouseConnection {
    * `apps/server/src/rooms/social.ts`.
    */
   sendGift(to: string, giftId: GiftId): void {
+    /* A gift is Coin with a name on it, so it is shut with the rest. */
+    if (!canSendCoin()) return;
     this.#room?.send(CLIENT_MESSAGE.gift, { to, giftId });
   }
 

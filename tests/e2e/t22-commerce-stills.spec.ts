@@ -33,6 +33,15 @@ for (const { width, height } of SIZES) {
       await expect(page.getByTestId(testId)).toBeVisible();
       await page.evaluate(() => document.fonts.ready.then(() => undefined));
       await page.waitForLoadState('networkidle');
+      /* Never a picture of a screen still sliding in: wait out every change that ends. */
+      await page.waitForFunction(() =>
+        document
+          .getAnimations()
+          .every(
+            (one) =>
+              one.playState !== 'running' || one.effect?.getComputedTiming().endTime === Infinity,
+          ),
+      );
       await page.screenshot({
         path: `${OUT}/${route}-${String(width)}x${String(height)}.jpg`,
         type: 'jpeg',

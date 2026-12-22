@@ -91,7 +91,7 @@ export const RIVERSIDE_DISTRICTS: readonly DistrictPlot[] = [
     centre: { x: 450, z: 60 },
     size: { width: 260, depth: 200 },
     character: 'towers-and-plazas',
-    status: 'listed',
+    status: 'open',
     filledBy: [10, 11, 20, 21],
     references: [
       '2026-12-14-quality-bar/ref-skyline-boulevard.jpg',

@@ -10,6 +10,8 @@
  * (`docs/world/DISTRICTS-PLAN.md`).
  */
 
+import type { SpeciesId } from '../../landscape/species.js';
+
 /** What a wall is made of. Each is one material in the client. */
 export type KitWallFinish = 'brick' | 'render' | 'stone';
 
@@ -125,7 +127,7 @@ export interface DistrictKit {
   readonly furniture: KitFurniture;
   readonly signage: KitSignage;
   /** The species its street trees are, from the landscape catalogue. */
-  readonly trees: readonly string[];
+  readonly trees: readonly SpeciesId[];
   readonly light: KitLight;
   readonly life: KitLife;
   readonly budget: KitBudget;

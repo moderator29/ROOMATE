@@ -50,9 +50,18 @@ export const MARKET_ROW_WALL = streetWall(MARKET_ROW_LAYOUT);
 export const MARKET_ROW_KIT_LAYOUT = {
   ...MARKET_ROW_LAYOUT,
   buildings: MARKET_ROW_LAYOUT.buildings.filter(
-    (building) =>
-      !MARKET_ROW_WALL.redrawn.has(building.id) && !MARKET_ROW_REBUILT.has(building.id),
+    (building) => !MARKET_ROW_WALL.redrawn.has(building.id) && !MARKET_ROW_REBUILT.has(building.id),
   ),
+};
+
+/**
+ * The Row without the buildings the district kit has rebuilt, for everything
+ * that dresses a box building by hand (the hero corner's windows, washing
+ * lines, chimney smoke): the kit's buildings carry their own.
+ */
+export const MARKET_ROW_BOX_LAYOUT = {
+  ...MARKET_ROW_LAYOUT,
+  buildings: MARKET_ROW_LAYOUT.buildings.filter((building) => !MARKET_ROW_REBUILT.has(building.id)),
 };
 
 /**

@@ -6,7 +6,7 @@
  *     --sizes 390x844,1440x900 --out docs/screens/d22-districts --name row-day
  *
  * It waits for the scene, never for a count of seconds: the game says it has
- * a frame (`__roomateBudget`), then downloads must be quiet for three seconds.
+ * a frame (`__roomateBudget`), then downloads must be quiet for five seconds (`--quiet`).
  * `--path` opens another page of the client (the districts review page).
  * The pictures are the game's own frames; nothing is retouched.
  */
@@ -20,6 +20,8 @@ const query = flag('query') ?? '';
 const path = flag('path') ?? '/';
 const out = flag('out') ?? 'docs/screens/d22-districts';
 const name = flag('name') ?? 'street';
+/** How long downloads must be quiet before the picture: models decode after they arrive. */
+const quietMs = Number(flag('quiet') ?? '5000');
 const ready = flag('ready') ?? 'window.__roomateBudget !== undefined';
 const sizes = (flag('sizes') ?? '390x844').split(',').map((size) => {
   const [w, h] = size.split('x').map(Number);
@@ -47,7 +49,7 @@ try {
     await page.goto(`${base}${path}?${full}${hash}`, { timeout: 120_000 });
     await page.waitForFunction(ready, undefined, { timeout: 150_000 });
     const until = Date.now() + 60_000;
-    while (Date.now() - last < 3_000 && Date.now() < until) await page.waitForTimeout(250);
+    while (Date.now() - last < quietMs && Date.now() < until) await page.waitForTimeout(250);
     const file = join(out, `${name}-${String(size.width)}x${String(size.height)}.jpg`);
     await page.screenshot({ path: file, type: 'jpeg', quality: 88, timeout: 60_000 });
     process.stdout.write(`${file}${errors.length > 0 ? ` errors: ${errors.join(' | ')}` : ''}\n`);

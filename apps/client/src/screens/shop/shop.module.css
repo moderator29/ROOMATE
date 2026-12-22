@@ -60,8 +60,20 @@
 .picture {
   display: grid;
   place-items: center;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 1;
+  overflow: hidden;
   background: var(--rm-surface-sunken);
+}
+
+/* Food is a cut-out with no room behind it, so it keeps air around it. */
+.packshot {
+  padding: var(--rm-sp-3);
+}
+
+/* The picture fills its card edge to edge: a room corner has no margin. */
+.picture > span {
+  width: 100%;
+  height: 100%;
 }
 
 .words {
@@ -81,9 +93,18 @@
   color: var(--rm-text-soft);
 }
 
+/* Not yet affordable is not a failure: quiet, never the warning colour. */
 .shortBy {
   composes: small from '../../kit/type.module.css';
-  color: var(--rm-warn);
+  color: var(--rm-text-faint);
+}
+
+.fills {
+  composes: small from '../../kit/type.module.css';
+  display: inline-flex;
+  align-items: center;
+  gap: var(--rm-sp-1);
+  color: var(--rm-text-soft);
 }
 
 .owned {
@@ -114,6 +135,6 @@
   }
 
   .picture {
-    aspect-ratio: 16 / 9;
+    aspect-ratio: 4 / 3;
   }
 }

@@ -4,8 +4,8 @@
  * Two environment variables and nothing else: `VITE_SUPABASE_URL` and
  * `VITE_SUPABASE_PUBLISHABLE_KEY`. The publishable key is the only key the
  * browser may ever hold — every rule about who may read or write what lives
- * in row level security on the server, and money moves only through the
- * three audited functions in `lib/economy.ts`.
+ * in row level security on the server. Money does not move through here at
+ * all: the purse is the game server's (`state/onePurse.ts`).
  *
  * A build with the variables missing is a real case: a reviewer running the
  * client with no `.env`, or a preview deploy where they were not set. That

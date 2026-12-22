@@ -55,6 +55,7 @@ import type { InputSource } from '../input/useInput.ts';
 import { useGameStore } from '../game/store.ts';
 import { debugHour } from '../perf/stats.ts';
 import { AdaptiveQuality } from '../perf/AdaptiveQuality.tsx';
+import { LetGoOfCanvas } from '../perf/LetGoOfCanvas.tsx';
 import { StreetCostProbe } from './StreetCostProbe.tsx';
 import { perfStats } from '../perf/stats.ts';
 import { DistrictView } from './DistrictView.tsx';
@@ -104,8 +105,7 @@ import { GroundShadow } from './life/GroundShadow.tsx';
 import { cycleLanesOfDistrict, lanesOfDistrict, roadsOfDistrict } from './transit/lanes.ts';
 import { Cyclists, bikeCapacity } from './transit/Cyclists.tsx';
 import { createRideLink } from './life/rideLink.ts';
-import { districtRoadNetwork } from './road/districtNetwork.ts';
-import { layoutRoads } from './road/layout.ts';
+import { districtRoads } from './road/districtRoads.ts';
 import { signalNodesOf } from './road/signalNodes.ts';
 import {
   ownedKerbVehicles,
@@ -231,10 +231,7 @@ export function StreetScene({
   const bikeRide = useMemo(() => createRideLink(bikeCapacity(cycleLanes)), [cycleLanes]);
   /* The junctions the road kit signals, so the cars obey the same poles
      and stop on the same painted lines. */
-  const signals = useMemo(
-    () => signalNodesOf(layoutRoads(districtRoadNetwork(MARKET_ROW_KIT_LAYOUT))),
-    [],
-  );
+  const signals = useMemo(() => signalNodesOf(districtRoads(MARKET_ROW_KIT_LAYOUT)), []);
   /*
    * Signal seconds, running: `CityLife` writes it from the street's own
    * clock every frame, and the heads on the poles and the cars at the lines
@@ -720,6 +717,7 @@ export function StreetScene({
         {/* The engine of the car he drives: idle, driving, pulling away. */}
         {riding === null ? null : <EngineTone kindId={riding.kindId} drivenRef={driven} />}
         <AdaptiveQuality />
+        <LetGoOfCanvas />
         <StreetCostProbe />
         <CityPost
           settings={settings}

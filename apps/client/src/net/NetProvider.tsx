@@ -7,6 +7,7 @@
  * interface renders.
  */
 
+import { roomGuestKey } from '../state/onePurse.ts';
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { CharacterId } from '@roomate/shared';
 import type { MoverState } from '@roomate/sim';
@@ -72,13 +73,8 @@ export interface NetSender {
   readonly sendRtcSignal: (signal: RtcSignalIntent) => void;
   /** Where this player's own raccoon is. Only the shipped game sends it. */
   readonly sendPose: (intent: PoseIntent) => void;
-  /** Coin to the raccoon in front of you, through the server and Supabase. */
-  readonly sendCoin: (intent: {
-    requestId: string;
-    to: string;
-    amountMinor: number;
-    accessToken: string;
-  }) => void;
+  /** Coin to the raccoon in front of you, through the server's purse. */
+  readonly sendCoin: (intent: { requestId: string; to: string; amountMinor: number }) => void;
 }
 
 export interface NetHandle {
@@ -282,6 +278,7 @@ export function NetProvider({
             coinsMinor: player.coinsMinor,
             openTo: player.openTo,
             liveMic: player.liveMic,
+            takesCoin: player.takesCoin,
             worn: player.worn.join(' '),
           })),
         );
@@ -413,12 +410,15 @@ export function NetProvider({
     store.setStatus('connecting');
     const begin = async (): Promise<void> => {
       const accessToken = (await tokenRef.current?.().catch(() => null)) ?? null;
+      /* Nobody signed in: this browser's guest key, so the visit has a purse that is kept. */
+      const guest = accessToken === null ? await roomGuestKey() : null;
       if (live.current !== connection) return;
       const fields = {
         name,
         characterId,
         ...(poseRef.current === undefined ? {} : { pose: poseRef.current }),
         ...(accessToken === null ? {} : { accessToken }),
+        ...(guest === null ? {} : { guest }),
       };
       if (area !== undefined) {
         await connection.join({ create: false, area, ...fields });

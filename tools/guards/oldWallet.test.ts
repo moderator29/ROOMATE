@@ -20,7 +20,7 @@ const KNOWN: Readonly<Record<string, string>> = {
   buy_item: '20261209032248_roomate_shop_and_money_movement.sql',
   sell_item: '20261209032248_roomate_shop_and_money_movement.sql',
   send_coin: '20261209032248_roomate_shop_and_money_movement.sql',
-  // Not ready to be switched on: it pays prizes for days played into the wallet nobody can spend.
+  // Installed on the live project, and never to be called: its prizes land where nobody can spend them.
   keep_streak_day: '20261214230000_roomate_daily_streaks.sql',
 };
 

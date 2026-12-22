@@ -24,8 +24,6 @@ export interface PlayedBook {
   readonly beatAt: number | null;
   /** Days seen before the old count was read. Null once there is nothing to wait for. */
   readonly waiting: readonly number[] | null;
-  /** How many of `days` were carried over from the old count. */
-  readonly carried: number;
 }
 
 /** What the count before the server's was, and the last day in it. */
@@ -47,7 +45,6 @@ export function newPlayedBook(hasOldCount: boolean): PlayedBook {
     minutes: 0,
     beatAt: null,
     waiting: hasOldCount ? [] : null,
-    carried: 0,
   };
 }
 
@@ -85,7 +82,7 @@ export function carryOver(book: PlayedBook, before: DaysBefore | null): PlayedBo
   if (book.waiting === null) return book;
   const old = before ?? { days: 0, lastDay: -1 };
   const since = book.waiting.filter((day) => day > old.lastDay).length;
-  return { ...book, days: old.days + since, waiting: null, carried: old.days };
+  return { ...book, days: old.days + since, waiting: null };
 }
 
 /** What a player is shown, or null while his old count has not been read. */
@@ -101,13 +98,10 @@ export function playedKey(days: number): string {
   return `played:${String(days)}`;
 }
 
-/** The mileposts reached and not paid. Those carried over as already passed wait for a ruling. */
+/** The mileposts reached that this purse has not paid, however many a carried count brings at once. */
 export function prizesDue(book: PlayedBook, paid: readonly string[]): readonly StreakMilestone[] {
   if (book.waiting !== null) return [];
   return DAILY_STREAK.milestones.filter(
-    ({ days }) =>
-      days <= book.days &&
-      (days > book.carried || PLAYED.payMilepostsCarriedOver) &&
-      !paid.includes(playedKey(days)),
+    ({ days }) => days <= book.days && !paid.includes(playedKey(days)),
   );
 }

@@ -154,7 +154,6 @@ const recordSchema = z.object({
       minutes: z.number().int().nonnegative(),
       beatAt: z.number().nullable(),
       waiting: z.array(z.number().int()).nullable(),
-      carried: z.number().int().nonnegative(),
     })
     .optional(),
   secretHash: z.string().optional(),

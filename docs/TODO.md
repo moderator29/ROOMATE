@@ -2881,8 +2881,8 @@ Lane 1 queue (deep queues, founder ruling b493cc6; in order after the rebuild):
       in; a rest day once a week; milestones 3/7/14/30/60/100 paid once through
       wallet and ledger, the gold sheet only after the ledger id comes back;
       evening reminder (Settings toggle); best on the profile; chip per
-      IDENTITY.md §7. Migration `20261214230000_roomate_daily_streaks.sql` is a
-      file only, **not applied** to the hosted project. Evidence:
+      IDENTITY.md §7. Migration `20261214230000_roomate_daily_streaks.sql` was a
+      file only then; applied to the hosted project on 17 December (corrected 22 December). Evidence:
       `tools/db/streaks.test.sql` (17 checks on local Postgres 16),
       `packages/sim/src/streak/daily.test.ts` (rules and SQL parity),
       `apps/client/src/state/dailyStreak.test.ts`, `tests/e2e/streak.spec.ts`,

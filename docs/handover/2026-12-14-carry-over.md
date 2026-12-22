@@ -37,6 +37,7 @@ Red on integration at hand-over: `scene/duvet.test.ts` (Lane 3's last duvet revi
 6. Parity: households online, real friendships, achievements to profile_achievements, live events, what memories are for.
 7. FRONTEND-INVENTORY rows. 10. call-arrives once a real phone call exists.
 8. Streak migration `20261214230000_roomate_daily_streaks.sql`: file only. Applying it needs the founder's yes. Known gap: a signed-in player can call keep_streak_day directly; closing it needs the service-role key on the game server.
+   - _Correction, 22 December 2026: it has been applied to the live project since 17 December. Its tables were empty when they were looked at. The game no longer calls the function; the game server counts days and pays (`docs/team/purse-contract.md`)._
 
 ## Lane 5: interface (local, `worktree-agent-a85d1b850bcda012b`)
 

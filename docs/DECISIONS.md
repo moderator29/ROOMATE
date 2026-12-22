@@ -4507,6 +4507,7 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 
 - **The game server counts the days**, guests included, by dates in UTC. A shift, an odd job or a chore the room saw makes the day; so do ten minutes, told once a minute and counted by the server's clock. A changed browser can sit out ten minutes: accepted, for prizes of 1,595 Coin in all over a hundred real days.
 - **An account hears no number until its old count is read.** A smaller number than he had is never shown. Days both counted are one.
-- **Prizes are `played:<days>`, once for the purse,** under the switch the wages use. Mileposts already behind a carried-over player wait on one setting, off.
+- **Prizes are `played:<days>`, once for the purse,** under the switch the wages use. A carried count's mileposts are paid with it: the purse never paid them, and the old wallet paid nobody.
 - **One balance on every screen,** the server's where there is one, held by a guard.
 - **The Postgres store writes whatever a purse holds,** and no longer a list of fields: the list had missed the lives a player starts, and would have missed the next field too.
+- **Correction: `20261214230000_roomate_daily_streaks.sql` IS applied to the live project, since 17 December,** with its two tables empty (the coordinator looked, read only, on 22 December). Notes that call it "file only" are out of date. It is never edited or moved; `keep_streak_day` goes by a later migration in `supabase/pending`, on the founder's word.

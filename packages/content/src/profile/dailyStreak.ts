@@ -41,9 +41,4 @@ export const PLAYED = {
   minuteSeconds: 55,
   /** How often a flat on screen says he is there, in seconds. */
   sayEverySeconds: 60,
-  /**
-   * Whether mileposts already behind a player when his old count is carried
-   * over are paid. Off until it is known if the old wallet ever paid any.
-   */
-  payMilepostsCarriedOver: false as boolean,
 } as const;

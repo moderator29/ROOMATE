@@ -152,7 +152,7 @@ Built: with `params.venueId`, the server looks the venue up in content (`venueBy
 **Which payments are live, and days played.** Both are fields of `PurseView`, so of `GET /purse` and of the room's `purse` message:
 
 - `pays: string[]`: the names of what this server pays now, from `work`, `chores`, `day-bonus`, `days-played`, `gifts` (`selling` joins them with its step). A name that is not there is not paid. No field, no answer or an unknown name means no, and no card names Coin.
-- `days?: { played: number; today: boolean }`: real days played in all, and whether today is in it. It never falls, and it is the only count a player sees where there is a server. Absent, never nought, while a signed-in player's old count has not been carried over: show what is shown today, and go on calling `keep_streak_day`. Once it is there the browser stops calling it, so the table's figure is final.
+- `days?: { played: number; today: boolean }`: real days played in all, and whether today is in it. It never falls, and it is the only count a player sees where there is a server. Absent, never nought, while a signed-in player's old count has not been carried over: show no count. The browser calls `keep_streak_day` in neither case.
 - In the client: `usePays('days-played')`, false until the server has said so, and `useDaysPlayed()`.
 - With no server, `pays` is empty and the device counts its own days, as today.
 
@@ -160,11 +160,9 @@ Built: with `params.venueId`, the server looks the venue up in content (`venueBy
 
 **Accepted, and known:** a changed browser can say it is there for ten minutes with nobody at it. It cannot hurry a day, and all six prizes together are 1,595 Coin over a hundred real days.
 
-**The count a signed-in player has now** is carried over once, by the server, from his row in `streaks`: the larger of its two numbers. Nothing a device sends is ever used. The server's role cannot read that table, so it needs one read-only function, `days_before`, written in `supabase/pending` and applied by nobody. A day the server counted itself while waiting is added only if it is later than the row's last day. Until that has happened `days` is absent for a signed-in player, and the screen keeps the chip it has today: no lower number is ever shown. Guests start at nought when the server starts counting.
+**The count a signed-in player has now** is carried over once, by the server, from his row in `streaks`: the larger of its two numbers. Nothing a device sends is ever used. The server's role cannot read that table, so it needs one read-only function, `days_before`, written in `supabase/pending` and applied by nobody. On 22 December the table was looked at on the live project and was empty; the read stays for anybody who plays the live version before this one. A day the server counted itself while waiting is added only if it is later than the row's last day. Until that has happened `days` is absent for a signed-in player, and the screen shows no count: no lower number is ever shown. Guests start at nought when the server starts counting.
 
-**Mileposts already behind a player when he is carried over** are paid or not by one setting, off until the coordinator says.
-
-**A prize** is `played:<days>`, a once-key of the purse, for ever, under `PURSE_SERVER_COINS`. Rows in the old `streak_milestones` mean the old wallet was paid, and what they mean here waits for an answer on whether any exist.
+**A prize** is `played:<days>`, a once-key of the purse, for ever, under `PURSE_SERVER_COINS`. Every milepost a carried count has passed is due at once: the purse never paid it, and the old wallet never paid anybody (checked 22 December: no rows).
 
 **One balance on screen.** Every component reads `useBalance()`: the server's figure where a server keeps the purse, this device's where none does. It is brought by the first screen that asks, by every wage and purchase, and by the room's `purse` message; before the first answer it is what the server said last time. `tools/guards/oneBalance.test.ts` fails on a screen that reads the device's figure.
 

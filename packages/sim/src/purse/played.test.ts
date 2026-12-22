@@ -91,11 +91,8 @@ describe('the mileposts', () => {
     expect(got).toEqual(DAILY_STREAK.milestones.map((one) => one.days));
   });
 
-  it('already passed when they were carried over are not paid until that is ruled', () => {
-    expect(PLAYED.payMilepostsCarriedOver).toBe(false);
+  it('are all due that a carried count has passed: the purse never paid them', () => {
     const book = carryOver(newPlayedBook(true), { days: 45, lastDay: today });
-    expect(prizesDue(book, [])).toEqual([]);
-    const on = { ...book, days: 60 };
-    expect(prizesDue(on, []).map((one) => one.days)).toEqual([60]);
+    expect(prizesDue(book, ['played:7']).map((one) => one.days)).toEqual([3, 14, 30]);
   });
 });

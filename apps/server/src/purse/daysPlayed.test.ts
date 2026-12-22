@@ -124,10 +124,13 @@ describe('an account with a count from before', () => {
     game.at(NOON + 1 * DAY + 60 * MINUTE);
     // Forty-five, and the one day after its last: today's is in both.
     expect((await game.purse.view(ACCOUNT)).days).toEqual({ played: 46, today: true });
-    // The mileposts behind him are not paid, and the next one will be.
-    expect((await game.purse.view(ACCOUNT)).balanceMinor).toBe(PURSE.start);
+    // The purse never paid the mileposts behind him, so it does, once, in one write.
+    const paid = await game.purse.view(ACCOUNT);
+    expect(
+      paid.entries.filter((entry) => entry.type === 'played').map((entry) => entry.id),
+    ).toEqual(['30', '14', '7', '3']);
     const asked = daysBefore.mock.calls.length;
-    await game.purse.view(ACCOUNT);
+    expect((await game.purse.view(ACCOUNT)).balanceMinor).toBe(paid.balanceMinor);
     expect(daysBefore.mock.calls.length).toBe(asked);
     error.mockRestore();
   });

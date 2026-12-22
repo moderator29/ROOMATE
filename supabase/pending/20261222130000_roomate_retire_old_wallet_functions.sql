@@ -12,10 +12,12 @@
 --   apps/client/src/lib/messages.ts     turns those functions' refusals into words
 --   apps/client/src/net/play/SendCoinSheet.tsx     written for send_coin's balance
 --   apps/client/src/lib/spin.ts         rpc spin_state, spin_begin, spin_reveal
+--   apps/client/src/lib/streak.ts       rpc keep_streak_day
 --   tools/db/spin.test.sql              the SQL test of the older spin (delete with it)
+--   tools/db/streaks.test.sql           the SQL test of keep_streak_day (delete with it)
 --
 -- Check before moving it:
---   grep -rn "buy_item\|sell_item\|send_coin\|spin_begin\|spin_reveal\|spin_state" apps packages
+--   grep -rn "buy_item\|sell_item\|send_coin\|spin_begin\|spin_reveal\|spin_state\|keep_streak_day" apps packages
 -- must find nothing outside apps/client/src/lib/database.types.ts.
 --
 -- NEVER RUN ANYWHERE. Written on 22 December 2026; not applied to the hosted
@@ -37,18 +39,15 @@
 -- They become read-only history. Dropping them is a separate decision for
 -- the user, after any balance worth keeping has been carried over.
 --
--- keep_streak_day IS NOT READY AND MUST NOT BE SWITCHED ON AS IT IS.
--- (20261214230000_roomate_daily_streaks.sql.) It pays six prizes into
+-- keep_streak_day MUST NOT BE TAKEN FOR READY. It is installed on the live
+-- project (20261214230000_roomate_daily_streaks.sql, applied 17 December;
+-- that file is never edited or moved). It pays six prizes into
 -- public.wallets, which no screen can spend from, any signed-in browser may
 -- call it without playing, and no money switch of the game server covers it.
--- That file is recorded as never applied to the hosted project (docs/TODO.md,
--- 14 December), and that has not been looked at since, so it is treated as
--- applied: it is not edited, and the change is the revoke below. Counting
--- days and paying for them is the game server's (purse-contract.md). Before
--- this runs, apps/client/src/lib/streak.ts must no longer call it.
---
--- Rows in public.streak_milestones mean the OLD wallet was paid. Whether any
--- exist on the live project is the coordinator's to answer first.
+-- The game server counts days and pays for them (purse-contract.md), so the
+-- function is dropped here. Its tables were empty on 22 December 2026 and are
+-- kept: public.streaks is read once a player by days_before (beside this
+-- file). Before this runs, the live site must be one that no longer calls it.
 
 revoke all on function public.buy_item(text) from public, anon, authenticated;
 revoke all on function public.sell_item(text) from public, anon, authenticated;
@@ -59,6 +58,7 @@ drop function if exists public.sell_item(text);
 drop function if exists public.send_coin(uuid, bigint);
 
 revoke all on function public.keep_streak_day(integer) from public, anon, authenticated;
+drop function if exists public.keep_streak_day(integer);
 
 -- The older spin. The exact signatures are in
 -- 20261215020000_roomate_character_spin.sql; check them against that file

@@ -68,7 +68,7 @@ describe('a record, to the database and back', () => {
       spin: { ...plain.spin, spins: 2 },
       owed: [{ transferId: 't-1', to: 'g_x', amountMinor: 5, note: 'n', type: 'gift', id: 'cake' }],
       lives: [{ number: 2, mark: 'a1'.repeat(8), at: NOW }],
-      played: { days: 9, lastDay: 20_000, minutes: 3, beatAt: NOW, waiting: [20_000], carried: 4 },
+      played: { days: 9, lastDay: 20_000, minutes: 3, beatAt: NOW, waiting: [20_000] },
     };
     // Every field differs from a new purse's, so one that is dropped cannot pass for its default.
     const blank = openRecord('g_somebody-else', NOW + 1);

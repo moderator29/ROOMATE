@@ -8,7 +8,7 @@
  *
  *   export { driveNow, useParkedVehicles } from '../world/transit/driveNav.ts';
  *
- * Until then the harness writes the car with `feedDrive`, and the parked cars
+ * Until then `DriveSeat` writes the car with `feedDrive`, and the parked cars
  * are the ones a player has driven somewhere and left.
  */
 
@@ -45,7 +45,7 @@ export function driveNow(): DriveNow {
   return now;
 }
 
-/** Harness only: stands in for the car's own report. */
+/** Written by `DriveSeat` once a frame. */
 export function feedDrive(next: DriveNow): void {
   Object.assign(now, next);
 }

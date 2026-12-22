@@ -37,6 +37,7 @@ export function StreetHud(): React.JSX.Element {
   const hidden = useHudHidden((s) => s.hidden);
   const atWheel = useDriving((s) => s.riding !== null);
   const driveMap = useHudSlot('drive-map');
+  const mapSlot = atWheel && driveMap !== null ? 'drive-map' : 'map';
   /* The chapter line stays only while it names a place he can drive to. */
   const forTheTrip = useStorySave((s) => currentObjective(s.story, CHAPTERS)?.kind === 'arrive');
   useSlotBelow(left, hidden);
@@ -64,7 +65,7 @@ export function StreetHud(): React.JSX.Element {
         </div>
       )}
 
-      {hidden ? null : <HudSlot id={atWheel && driveMap !== null ? 'drive-map' : 'map'} />}
+      {hidden ? null : <HudSlot key={mapSlot} id={mapSlot} />}
 
       <div className={styles.topRight} data-testid="hud-corner">
         {hidden ? null : (

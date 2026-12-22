@@ -17,37 +17,27 @@
  */
 
 import { BookOpen, Moon, Play } from '../../ui/icons/index.ts';
-import { CHAPTERS, clockLabel, getCharacter, storyLine } from '@roomate/content';
+import { CHAPTERS, clockLabel, storyLine } from '@roomate/content';
 import {
   currentObjective,
   missionById,
   nextMission,
   objectiveProgress,
   pendingDecision,
-  talkTarget,
   waitingOnHour,
   type StoryState,
 } from '@roomate/sim';
-import type { ObjectiveDef } from '@roomate/content';
 import { cx, feedback } from '../../ui/index.ts';
 import { useGameStore } from '../../game/store.ts';
 import { useProfile } from '../../state/profile.ts';
 import { useStorySave } from '../../state/storySave.ts';
 import { useStoryRunner } from './runner.ts';
+import { objectiveWords } from './objectiveWords.ts';
 import styles from './missions.module.css';
 
 export interface StoryCardProps {
   /** Open the mission's own card. */
   readonly onOpen: () => void;
-}
-
-function objectiveWords(
-  objective: ObjectiveDef,
-  player: ReturnType<typeof useProfile.getState>['characterId'],
-): string {
-  if (objective.kind !== 'talk') return objective.label;
-  const who = talkTarget(objective, player);
-  return objective.label.replace('{name}', who === null ? '' : getCharacter(who).name);
 }
 
 /** The hour the story's next mission is waiting for, as the clock reads. */

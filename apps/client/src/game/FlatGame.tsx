@@ -212,6 +212,14 @@ const CabinRide = lazy(() =>
   })),
 );
 
+/* The walking guide: the corner's small map and the prints on the ground (`nav/`). */
+const GuideCorner = lazy(() =>
+  loadChunk(() => import('../nav/GuideCorner.tsx')).then((m) => ({ default: m.GuideCorner })),
+);
+const GuideTrail = lazy(() =>
+  loadChunk(() => import('../nav/GuideTrail.tsx')).then((m) => ({ default: m.GuideTrail })),
+);
+
 /* The train ride, fetched only when a rail journey is paid for (`state/trainRide.ts`). */
 const TrainRide = lazy(() =>
   loadChunk(() => import('../world/rail/ride/TrainRide.tsx')).then((m) => ({
@@ -800,6 +808,9 @@ export function FlatGame({
               <WorldWarmUp key={place} />
               <RestWhenCovered />
               <PlayPresence motion={motion} projector />
+              <Suspense fallback={null}>
+                <GuideTrail />
+              </Suspense>
               <StoryArc from={motion} />
             </StreetScene>
           </Suspense>
@@ -1106,6 +1117,9 @@ export function FlatGame({
         <PlayNetBar selfAt={focus} />
         <ContextTheme />
         <StickFlag />
+        <Suspense fallback={null}>
+          <GuideCorner motion={motion} />
+        </Suspense>
         {inFlat ? (
           <Hud game={game} {...(onSettings === undefined ? {} : { onSettings })} />
         ) : (

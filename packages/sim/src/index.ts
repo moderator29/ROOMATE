@@ -64,6 +64,7 @@ export * from './travel/story.js';
 export * from './transit/index.js';
 export * from './coast/tram.js';
 export * from './work/index.js';
+export * from './games/index.js';
 export * from './atwork/index.js';
 export * from './larder/index.js';
 export * from './life/index.js';

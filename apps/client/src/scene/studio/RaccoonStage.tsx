@@ -38,6 +38,7 @@ import {
 import { PauseWhenHidden } from '../../perf/PauseWhenHidden.tsx';
 import { useRouter } from '../../state/router.ts';
 import { WornItems } from '../WornItems.tsx';
+import { useFramesUntil } from './useFramesUntil.ts';
 import { StudioGround } from './StudioGround.tsx';
 import { StudioLights } from './StudioLights.tsx';
 import { StudioSweep } from './StudioSweep.tsx';
@@ -112,13 +113,16 @@ const LENS = {
 function Framing(): null {
   const camera = useThree((state) => state.camera);
   const size = useThree((state) => state.size);
+  const invalidate = useThree((state) => state.invalidate);
   useEffect(() => {
     const aspect = size.height > 0 ? size.width / size.height : 1;
     const back = Math.max(1, STAGE_SHOW.lens.minAspect / aspect);
     const target = CHARACTER_HEIGHT_M * STAGE_SHOW.lens.eyeLine;
     camera.position.set(0, target + (LENS.eye - target) * back, LENS.distance * back);
     camera.lookAt(0, target, 0);
-  }, [camera, size.width, size.height]);
+    /* A still stage drew its frame before the camera moved. */
+    invalidate();
+  }, [camera, size.width, size.height, invalidate]);
   return null;
 }
 
@@ -137,6 +141,7 @@ interface ModelProps {
   readonly worn?: Outfit | undefined;
   readonly settle: Settle;
   readonly onStats?: ((stats: StageStats) => void) | undefined;
+  readonly onSeated?: (() => void) | undefined;
 }
 
 function Model({
@@ -150,6 +155,7 @@ function Model({
   worn,
   settle,
   onStats,
+  onSeated,
 }: ModelProps): React.JSX.Element {
   const wrapper = useRef<Group>(null);
   const breath = useRef<Group>(null);
@@ -168,6 +174,10 @@ function Model({
    * jeans standing up with nobody inside.
    */
   const [dressed, setDressed] = useState(false);
+  useFramesUntil(dressed);
+  useEffect(() => {
+    if (dressed) onSeated?.();
+  }, [dressed, onSeated]);
   const frames = useRef(0);
   /** The tallest reading so far: the raccoon standing, not mid-crouch. */
   const tallest = useRef<Normalisation | null>(null);
@@ -221,6 +231,8 @@ function Model({
     // The files do not honour the model contract, so the raccoon is measured
     // and seated once the mixer has posed it, exactly as the world rig does.
     if (!seated.current) {
+      // A still stage draws on demand; it keeps asking until he is seated.
+      state.invalidate();
       frames.current += 1;
       if (frames.current >= SEAT_AFTER_FRAMES) {
         const n = measureNormalisation(group, CHARACTER_HEIGHT_M);
@@ -347,6 +359,11 @@ export interface RaccoonStageProps {
   /** Called once the model is in, for the character test's read-out. */
   readonly onStats?: ((stats: StageStats) => void) | undefined;
   /**
+   * Called once he is measured, seated and drawn. He is hidden until then,
+   * so whatever stands in for him must stay up until this and not `onStats`.
+   */
+  readonly onSeated?: (() => void) | undefined;
+  /**
    * Stand him on one of the interface's two sets (a sweep and a lit floor in
    * the design system's palette). Left out, the canvas is see-through and
    * the screen behind is the backdrop.
@@ -364,6 +381,7 @@ export function RaccoonStage({
   build = DEFAULT_BUILD,
   worn,
   onStats,
+  onSeated,
   set,
 }: RaccoonStageProps): React.JSX.Element | null {
   const model = getCharacter(characterId).model;
@@ -396,6 +414,7 @@ export function RaccoonStage({
         worn={worn}
         settle={settle}
         onStats={onStats}
+        onSeated={onSeated}
       />
     </Canvas>
   );

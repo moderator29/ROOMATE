@@ -380,6 +380,7 @@ export function WayOut({
           hour={hour}
           here={place}
           {...(extras === undefined ? {} : { extras })}
+          onTake={onTake}
           onClose={() => {
             setBlockOpen(false);
           }}

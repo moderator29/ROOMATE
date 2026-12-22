@@ -45,7 +45,9 @@ export interface FlatTipsProps {
  */
 export function FlatTips({ hidden }: FlatTipsProps): React.JSX.Element | null {
   /* Read once: remembering the lesson mid-session must not cut it short. */
-  const [coached] = useState(() => useProfile.getState().coached);
+  const [remembered] = useState(() => useProfile.getState().coached);
+  /* The tour has taught it already: the stick was walked with, or something used. */
+  const coached = useProfile((s) => s.welcome.done.includes('move')) || remembered;
   const setCoached = useProfile((s) => s.setCoached);
   const stickSide = useProfile((s) => s.settings.stickSide);
   const action = useGameStore((s) => s.action);

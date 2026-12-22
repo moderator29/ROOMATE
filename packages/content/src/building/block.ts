@@ -144,6 +144,9 @@ export const BLOCK_COPY = {
   /** The prompt before anything is tapped. */
   pick: 'Tap a floor to see who is in.',
   close: 'Close',
+  /** The gold key: one door away, or the lift first. */
+  go: 'Go there',
+  goByLift: 'Out to the lift',
 } as const;
 
 /**

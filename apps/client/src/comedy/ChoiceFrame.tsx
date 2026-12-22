@@ -12,6 +12,7 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { MathUtils, PerspectiveCamera, Vector3 } from 'three';
+import { SPEECH_TIMING } from '@roomate/content';
 import { useGameStore, type AgentView } from '../game/store.ts';
 import { speaking } from '../scene/camera/speakerTurn.ts';
 import { prefersReducedMotion } from '../ui/index.ts';
@@ -69,13 +70,19 @@ function noteWhereHeIs(card: Element | null, him: Rect | null): void {
   card.dataset['playerBox'] = [him.left, him.top, him.right, him.bottom].map(Math.round).join(' ');
 }
 
-/** The last of the others to have spoken, while his line is up. */
+/** The last of the others to have spoken, while his line is up: in a scene, or answering the player. */
 function lastToSpeak(): AgentView | undefined {
   const id = useComedyView
     .getState()
     .bubbles.filter((one) => !isSelf(one.actorId))
     .at(-1)?.actorId;
-  return id === undefined ? undefined : useGameStore.getState().agents.find((one) => one.id === id);
+  const { agents, spokeTo } = useGameStore.getState();
+  const answering =
+    spokeTo !== null && performance.now() - spokeTo.at < SPEECH_TIMING.holdSeconds * 1000
+      ? spokeTo.id
+      : undefined;
+  const who = id ?? answering;
+  return who === undefined ? undefined : agents.find((one) => one.id === who);
 }
 
 export function ChoiceFrame({

@@ -6,6 +6,9 @@ import styles from './CoachMark.module.css';
 /** Where the card sits, and which way its pointer leans. */
 export type CoachAnchor = 'joystick' | 'actions' | 'needs' | 'quest' | 'pause' | 'centre';
 
+/** The anchors whose card stands under the top bar. */
+const UNDER_THE_BAR: readonly CoachAnchor[] = ['needs', 'quest', 'pause'];
+
 export interface CoachMarkProps {
   readonly title: string;
   readonly line: string;
@@ -45,7 +48,12 @@ export function CoachMark({
       data-world-rest=""
       data-leaving={leaving ? '' : undefined}
     >
-      <div className={styles.card} role="status">
+      {/* One hanging from the top bar is a part of it, to the bubbles under it. */}
+      <div
+        className={styles.card}
+        role="status"
+        data-top-strip={UNDER_THE_BAR.includes(anchor) ? '' : undefined}
+      >
         <span className={styles.pointer} aria-hidden />
         <p className={styles.heading}>{title}</p>
         <p className={styles.line}>{line}</p>

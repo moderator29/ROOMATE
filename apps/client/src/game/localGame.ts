@@ -372,6 +372,8 @@ interface LocalState {
   emote: { mark: EmoteMark; at: number } | null;
   /** The answer to the last use-this intent, for the screen that sent it. */
   itemUse: ItemUse | null;
+  /** The roommate he last spoke to, and when. */
+  spokeTo: { readonly id: CharacterId; readonly at: number } | null;
   daysFed: number;
   /** Who the player has said hello to. The opening quest counts these. */
   met: Set<CharacterId>;
@@ -625,6 +627,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     rentPaidThrough: household.rentPaidThroughDay,
     emote: null,
     itemUse: null,
+    spokeTo: null,
     daysFed: resumed.daysFed ?? 0,
     met: new Set<CharacterId>(resumed.met),
     lastPhase: clockPhase(resumed.clock),
@@ -1241,6 +1244,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       reaction: state.reaction,
       pair: pairNow(),
       itemUse: state.itemUse,
+      spokeTo: state.spokeTo,
       gesture:
         lookAt('local', state.x, state.z) ??
         gestureFor(gestureSeed, 'local', simMinute(), playerPersonality, state.needs),
@@ -2286,6 +2290,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
         characterId,
         result.response.tone === 'sharp' ? 'shout' : undefined,
       );
+      state.spokeTo = { id: characterId, at: nowMs };
       state.reaction = { actorId: characterId, mark: result.response.mark, at: nowMs };
       /* A prank that lands: his gasp, and the prankster's laugh. */
       if (approach === 'prank') react('prank-landed', characterId);
@@ -2331,6 +2336,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       state.met.add(characterId);
       /* The first press of the main key, whatever it did, is the second lesson. */
       learned('interact');
+      state.spokeTo = { id: characterId, at: nowMs };
       say(GREETING[characterId] ?? GREETING.default, nowMs, characterId);
       tellStory({ type: 'talked', character: characterId });
       push();

@@ -308,6 +308,8 @@ export interface GameState {
   readonly pair: PairView | null;
   /** The flat's answer to the last item the player tried to use. */
   readonly itemUse: ItemUse | null;
+  /** The roommate he last spoke to, and when (`performance.now()`): the lens turns to them. */
+  readonly spokeTo: { readonly id: CharacterId; readonly at: number } | null;
   /** The small idle motion the player's own raccoon is in the middle of. */
   readonly gesture: Gesture | null;
   /** The face a game event has put on the player's own raccoon, or null for his own. */
@@ -380,6 +382,7 @@ const INITIAL_GAME_STATE: GameState = {
   reaction: null,
   pair: null,
   itemUse: null,
+  spokeTo: null,
   gesture: null,
   expression: null,
   humour: [],

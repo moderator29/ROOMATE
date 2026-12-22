@@ -1462,6 +1462,8 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     useComedy.getState().soloFlat === null ? (readFlatSave()?.comedy ?? null) : null;
   /* How far into this visit the player is: no scene lands on somebody still arriving. */
   let arrival: Arrival = arriveAt(options.spawn.x, options.spawn.z);
+  /* The last sim minute he was walking to a job or doing it: what he chose finishes first. */
+  let lastBusyMinute = Number.NEGATIVE_INFINITY;
   const soloShop: SoloShop = {
     buy: (buyableId) => useThings.getState().buy(buyableId, wholeMinute(state.clock)).ok,
     cook: (recipeId) => useLarder.getState().cookRecipe(recipeId, 'cooker', state.clock.day).ok,
@@ -1478,7 +1480,14 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       landlord: state.landlord,
       larder: useLarder.getState().larder,
       arriving: stillArriving(arrival, stillCoaching()),
+      busy: simMinute() - lastBusyMinute < COMEDY_TUNING.afterJobMinutes,
     };
+  }
+
+  /** Asleep: the one job the night's promised bit may cut short, and pays out as it does. */
+  function sleeping(): boolean {
+    const verb = state.action?.effects.verb;
+    return verb === 'sleep' || verb === 'nap';
   }
 
   function landComedy(solo: SoloComedy, answered: Answered, choice?: ChoiceKind): SoloComedy {
@@ -1517,11 +1526,14 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     if (usePlace.getState().place !== HOME_UNIT || useShowcase.getState().run !== null) {
       return solo;
     }
-    const scene = soloScene(soloFlat(), solo);
+    const flat = soloFlat();
+    const woken = sleeping();
+    if (flat.busy && !woken) return solo;
+    const scene = soloScene({ ...flat, busy: false }, solo);
     const due = showcaseDue(solo.showcase, scene, solo.desk.director.seed, ARRIVED_MINUTE);
     /* A promised bit keeps its own hour, but never lands the moment the flat opens. */
     if (due === null || justIn(arrival)) return solo;
-    if (due.kind === 'opening' && stillCoaching()) return solo;
+    if (due.kind === 'opening' && (woken || stillCoaching())) return solo;
     const begun = startShowcase(solo.desk, scene, due.bitIds);
     const run = begun.started;
     if (run === null) return { ...solo, desk: begun.desk };
@@ -1537,9 +1549,9 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     }
     const witness = run.cast.witness === undefined ? undefined : run.characters[run.cast.witness];
     /*
-     * Whatever he was doing, he is up and at the fridge now. A sleep (or
-     * anything else) cut short keeps the share of its needs he got, so the
-     * night's rest so far is not lost (COM-141).
+     * If he was asleep he is up and at the fridge now. The sleep cut short
+     * keeps the share of its needs he got, so the night's rest so far is not
+     * lost (COM-141). Anything else he chose has finished by now.
      */
     if (state.action !== null) note('cancel', performance.now());
     abandonAction();
@@ -1664,6 +1676,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     }
 
     arrival = stepArrival(arrival, dtSeconds, state.x, state.z);
+    if (state.action !== null || state.approach !== null) lastBusyMinute = simMinute();
     /* He has walked: that was the whole of the first lesson. */
     if (arrival.walked && coachStep() === 'move') useProfile.getState().completeWelcomeStep('move');
     stepComedy();

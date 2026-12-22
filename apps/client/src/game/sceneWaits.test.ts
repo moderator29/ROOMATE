@@ -1,0 +1,151 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { COMEDY_TUNING, FLAT_3B, bitById, type InteractionVerb } from '@roomate/content';
+import { buildObstacles, stepMovement, type MoverState } from '@roomate/sim';
+
+/*
+ * The flat as the page runs it, frame by frame, with no page: the loop's
+ * animation frame is stepped by hand and the clock on the wall is ours.
+ */
+let nowMs = 0;
+let frame: ((at: number) => void) | null = null;
+
+beforeEach(() => {
+  vi.resetModules();
+  nowMs = 1000;
+  frame = null;
+  vi.stubGlobal('requestAnimationFrame', (run: (at: number) => void) => {
+    frame = run;
+    return 1;
+  });
+  vi.stubGlobal('cancelAnimationFrame', () => {
+    frame = null;
+  });
+  vi.stubGlobal('window', {
+    location: { search: '' },
+    setTimeout: () => 0,
+    clearTimeout: () => undefined,
+  });
+  vi.stubGlobal('document', {
+    hidden: false,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+  });
+  vi.spyOn(performance, 'now').mockImplementation(() => nowMs);
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+const OBSTACLES = buildObstacles(FLAT_3B);
+const HALL = { x: 2, z: 2.6 };
+const STEP = 1 / 20;
+/** These play whole mornings of the real flat, so a busy machine gets longer. */
+const PLAYED_MS = 60_000;
+const CHORES: readonly InteractionVerb[] = ['wash', 'tidy', 'fold', 'dry', 'water'];
+
+async function play(day: number, hour: number, seed: string) {
+  const { createLocalGame } = await import('./localGame.ts');
+  const { useGameStore } = await import('./store.ts');
+  const { useComedy } = await import('../state/comedy.ts');
+  const { useProfile } = await import('../state/profile.ts');
+  const { useShowcase } = await import('../comedy/showcase/useShowcase.ts');
+  useProfile.setState({ welcome: { done: [], skipped: true } });
+  const held = useGameStore.getState();
+  useGameStore.setState({
+    clock: { day, minuteOfDay: hour * 60 },
+    needs: { ...held.needs, hunger: 40 },
+    household: { ...held.household, cleanliness: 50 },
+  });
+  const game = createLocalGame({ spawn: HALL, playerId: 'boss', seed });
+  game.start();
+  let mover: MoverState = { ...HALL, facing: 0, speed: 0 };
+  const run = (seconds: number, until: () => boolean = () => false): number => {
+    for (let t = 0; t < seconds; t += STEP) {
+      if (until()) return t;
+      nowMs += STEP * 1000;
+      frame?.(nowMs);
+      mover = stepMovement(mover, game.autoWalk() ?? { x: 0, z: 0, run: false }, STEP, OBSTACLES);
+      game.onMove(mover, STEP);
+    }
+    return seconds;
+  };
+  return {
+    game,
+    run,
+    hud: () => useGameStore.getState(),
+    scene: () => {
+      const night = useShowcase.getState().run;
+      if (night !== null) return night.title;
+      const live = useComedy.getState().soloFlat?.desk.director.running ?? null;
+      return live === null ? null : (bitById(live.bitId)?.title ?? live.bitId);
+    },
+  };
+}
+
+type Flat = Awaited<ReturnType<typeof play>>;
+
+/** On the way to the job, or doing it. */
+function busy(flat: Flat): boolean {
+  return flat.game.autoWalk() !== null || flat.hud().action !== null;
+}
+
+/** Does chores off the wheel one after another; answers with what a scene cut into, if any. */
+function choresUntilScene(flat: Flat): { readonly scene: string | null; readonly cut: boolean } {
+  flat.run(COMEDY_TUNING.arrival.quietSeconds / 4);
+  for (let job = 0; job < 40; job += 1) {
+    flat.game.interactNearest(CHORES);
+    if (!busy(flat)) return { scene: null, cut: false };
+    flat.run(90, () => flat.scene() !== null || !busy(flat));
+    /* He was at it until this very frame: whether the scene froze the job or dropped it, it cut in. */
+    if (flat.scene() !== null) return { scene: flat.scene(), cut: true };
+    /* A look at the wheel between jobs, sometimes longer than the flat's own breath. */
+    flat.run(job % 3 === 2 ? 12 : 1);
+    if (flat.scene() !== null) return { scene: flat.scene(), cut: false };
+  }
+  return { scene: null, cut: false };
+}
+
+describe('a job the player chose finishes before a scene starts', () => {
+  it.each([
+    [1, 14],
+    [1, 19],
+    [2, 9.5],
+    [3, 12],
+    [2, 1.5],
+    [2, 2.9],
+  ])(
+    'day %d at %d: chores off the wheel are never cut into',
+    async (day, hour) => {
+      for (const seed of ['a', 'b', 'c']) {
+        vi.resetModules();
+        const met = choresUntilScene(await play(day, hour, seed));
+        expect(met.cut, `${seed}: ${met.scene ?? 'no scene'}`).toBe(false);
+      }
+    },
+    PLAYED_MS,
+  );
+
+  it('leaves him a breath, and then the opening he was promised still comes', async () => {
+    const flat = await play(1, 19, 'a');
+    flat.run(5);
+    flat.game.interactNearest(CHORES);
+    flat.run(90, () => !busy(flat));
+    expect(flat.scene()).toBeNull();
+    /* Sim minutes to real seconds at 90 seconds a sim hour. */
+    const breath = COMEDY_TUNING.afterJobMinutes * 1.5;
+    expect(flat.run(60, () => flat.scene() !== null)).toBeGreaterThan(breath - 0.2);
+    expect(flat.scene()).not.toBeNull();
+  });
+
+  it('still wakes a sleeper for the night he was promised', async () => {
+    const flat = await play(2, 2.5, 'a');
+    flat.run(1);
+    flat.game.interactNearest(['sleep']);
+    flat.run(60, () => flat.hud().action !== null);
+    expect(flat.hud().action).not.toBeNull();
+    flat.run(60, () => flat.scene() !== null);
+    expect(flat.scene()).toBe('The Midnight Snack');
+  });
+});

@@ -87,6 +87,8 @@ export interface SoloFlat {
   readonly larder: Larder;
   /** Still finding their feet: no bit starts yet (`arrival.ts`). */
   readonly arriving: boolean;
+  /** On the way to, or in the middle of, something he chose: it finishes before a bit starts. */
+  readonly busy: boolean;
 }
 
 function asleep(agent: Agent): boolean {
@@ -101,6 +103,7 @@ export function soloScene(flat: SoloFlat, solo: SoloComedy): ComedyScene {
     isPlayer: true,
     awake: true,
     home: true,
+    busy: flat.busy,
     needs: flat.needs,
   };
   const mates = flat.agents.map((agent): ComedyActor => ({

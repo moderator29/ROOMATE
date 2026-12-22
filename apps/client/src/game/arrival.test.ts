@@ -32,6 +32,7 @@ function firstScene(seed: string, player: NewPlayer, forSeconds: number): number
       landlord: createLandlord(),
       larder: emptyLarder(),
       arriving: stillArriving(arrival, s < player.coachDoneAt),
+      busy: false,
     };
     const ran = tickSolo(solo, flat);
     solo = ran.solo;

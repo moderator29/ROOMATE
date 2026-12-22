@@ -102,9 +102,10 @@ import { installFace, type FaceSlots } from './face/faceMesh.ts';
 import { ArrivingShadow } from './ArrivingShadow.tsx';
 import { markPlayerModelReady, registerPlayerRig } from '../perf/playerFirst.ts';
 import { FaceDriver } from './face/faceDriver.ts';
-import { bendLegs, findLegs } from './seatedLegs.ts';
+import { bendLegs, findLegs, readSoles, type Sole } from './seatedLegs.ts';
 import { bodyAt, bodyHere, type BodyHere } from './bodiesHere.ts';
 import { findArms, gripPaws, restPaws } from './pawGrip.ts';
+import { pressSeat } from './props/seatPress.ts';
 import { applyYoung, resolveYoungRig } from './youngBody.ts';
 import { clipUnder, createBedClip, placeBedClip, releaseBedClip } from './bedClip.ts';
 import {
@@ -260,8 +261,16 @@ function GlbRig({
   /** The legs, bent over the clip while he sits (`seatedLegs.ts`). */
   const legs = useMemo(() => findLegs((name) => findBone(scene, name)), [scene]);
   const seatedBend = useRef(0);
+  useEffect(
+    () => () => {
+      pressSeat(legs, 0, 0, 0, 0);
+    },
+    [legs],
+  );
   /** His ankle over his sole, before the build scales him: read standing. */
   const ankleOver = useRef(0.1);
+  /** And how each foot lies on the floor, read then too. */
+  const soles = useRef<readonly Sole[] | undefined>(undefined);
   /** The arms, closed on `motion.grip` when it is set (`pawGrip.ts`). */
   const arms = useMemo(() => findArms((name) => findBone(scene, name)), [scene]);
   const gripWeight = useRef(0);
@@ -436,6 +445,7 @@ function GlbRig({
           if (feet && lean.current) {
             lean.current.updateWorldMatrix(true, true);
             ankleOver.current = lean.current.worldToLocal(feet.getWorldPosition(atRoot)).y;
+            soles.current = readSoles(legs, lean.current.parent ?? lean.current);
           }
         }
       }
@@ -559,8 +569,22 @@ function GlbRig({
             facingAhead.set(0, 0, 1).applyQuaternion(facingTurn),
             seatedBend.current,
             sit.current.floorY + ankleOver.current * rigScale.y,
+            soles.current,
           );
         }
+      }
+      /* The cushion gives under him; a hard seat takes no notice. */
+      const [left, right] = legs;
+      if (left !== undefined && right !== undefined) {
+        left.thigh.getWorldPosition(hipHere);
+        hipHere.add(right.thigh.getWorldPosition(hipOther)).multiplyScalar(0.5);
+        pressSeat(
+          legs,
+          hipHere.x,
+          hipHere.y - REST.seat.hipOverSoftM,
+          hipHere.z,
+          REST.seat.dent.depthM * seatedBend.current,
+        );
       }
       /* Nothing to do with his paws: they lie on his lap, wherever his build puts it. */
       const idleLap =
@@ -775,6 +799,8 @@ function boneLength(from: Object3D, to: Object3D): number {
 }
 
 const rigScale = new Vector3();
+const hipHere = new Vector3();
+const hipOther = new Vector3();
 const fromBone = new Vector3();
 const toBone = new Vector3();
 const atBone = new Vector3();

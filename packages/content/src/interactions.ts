@@ -229,6 +229,12 @@ export const REST = {
     hipOverSoftM: 0.09,
     soft: ['sofa', 'armchair'] as readonly string[],
     /**
+     * The dent he makes in it, metres: how deep under his hips, how far out
+     * it eases to nothing, how far down the cushion's side it reaches, and
+     * how many sitters on screen are drawn with one.
+     */
+    dent: { depthM: 0.065, radiusM: 0.34, belowM: 0.16, slots: 8 },
+    /**
      * A seat cut for a raccoon, metres: his knee is under 0.35 off the floor
      * and his thigh 0.2 long. `cushionM` and `depthM` (backrest to lip) are
      * what to build to; nothing may pass the `most` values except the kinds

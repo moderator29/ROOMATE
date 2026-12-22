@@ -41,7 +41,7 @@ import { tuckedPositions } from '../furLife.ts';
 import type { RestFrame } from '@roomate/sim';
 import { seatOrigin } from '../restFit.ts';
 import { findArms, restPaws } from '../pawGrip.ts';
-import { bendLegs, findLegs } from '../seatedLegs.ts';
+import { bendLegs, findLegs, readSoles, type Sole } from '../seatedLegs.ts';
 import { mendWeights } from '../tailWeights.ts';
 import { authoredClips } from './authorClips.ts';
 import { onTheMark } from './onTheMark.ts';
@@ -142,10 +142,12 @@ export async function loadBody(url: string): Promise<LoadedBody> {
   const at = (bone: Object3D | undefined): Vector3 =>
     bone?.getWorldPosition(new Vector3()) ?? new Vector3();
   let ankleOver = 0;
+  let soles: Sole[] = [];
   posedIn('idle', 0, () => {
     applyNormalisation(wrapper, measureNormalisation(wrapper));
     root.updateMatrixWorld(true);
     ankleOver = at(legs[0]?.foot).y;
+    soles = readSoles(legs, root);
   });
 
   const upright = meshes.map((mesh) => mesh.geometry.getAttribute('position'));
@@ -199,7 +201,7 @@ export async function loadBody(url: string): Promise<LoadedBody> {
         root.updateMatrixWorld(true);
         const floor = frame.front === 'along' ? frame.origin.y + REST.sitSink : 0;
         const facing = new Vector3(Math.sin(frame.facing), 0, Math.cos(frame.facing));
-        bendLegs(legs, facing, 1, floor + ankleOver);
+        bendLegs(legs, facing, 1, floor + ankleOver, soles);
         if (name === 'seated') restPaws(arms, legs, REST.sitPawOverThighM, 1);
         const out = readBody(true);
         root.position.set(0, 0, 0);

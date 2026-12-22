@@ -235,6 +235,9 @@ export const REST = {
     cut: {
       cushionM: 0.3,
       depthM: 0.35,
+      /** Of a seat's width for each sitter: never scaled down, for their heads are up to 0.84 across. */
+      widthM: 0.75,
+      armrestM: 0.48,
       mostCushionM: 0.34,
       mostDepthM: 0.4,
       except: [
@@ -246,6 +249,23 @@ export const REST = {
         'wheelchair',
       ] as readonly string[],
     },
+  },
+  /**
+   * Everything else a body touches, cut for a raccoon like `seat.cut`:
+   * heights over the floor, metres. Measured off all twenty bodies on
+   * 22 December; elbows hang at 0.52 to 0.71 standing and 0.56 to 0.67 sat
+   * on a firm 0.30 seat.
+   */
+  cutFor: {
+    bedTopM: 0.34,
+    tableM: 0.56,
+    tableKneeRoomM: 0.5,
+    worktopM: 0.6,
+    /** How far in from the front edge a paw comes down: taps, hob and board belong within it. */
+    worktopReachM: 0.15,
+    stoolM: 0.45,
+    footrestM: 0.28,
+    doorHandleM: 0.62,
   },
   /** The least gap between two raccoons sharing one piece of furniture. */
   seatGap: 0.8,

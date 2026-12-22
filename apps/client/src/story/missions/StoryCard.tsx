@@ -4,10 +4,10 @@
  * Three states and only one at a time, which is the whole point of a story
  * being a line and not a board:
  *
- * - **Offered**: the next mission, its chapter, and the one gold key. The
- *   only thing on this pill a thumb is invited to press.
+ * - **Offered**: the next mission and its chapter, lifted off the room, with
+ *   a Play mark that breathes until it is pressed.
  * - **In hand**: the objective in front of the player, and how far along
- *   it is when it counts. Tapping it shows the mission's card, which is
+ *   it is when it counts. The mission's own name is on its card. Tapping it shows the mission's card, which is
  *   where the decision put off and "leave it for now" live.
  * - **Waiting on the hour**: the next mission, and when the street wakes.
  *
@@ -88,12 +88,9 @@ export function StoryCard({ onOpen }: StoryCardProps): React.JSX.Element | null 
         data-step={String(story.active?.step ?? 0)}
       >
         <span className={styles.ring} aria-hidden="true">
-          <BookOpen size={15} strokeWidth={2.6} />
+          <BookOpen size={14} />
         </span>
-        <span className={styles.words}>
-          <span className={styles.kicker}>{active.title}</span>
-          <span className={styles.objective}>{words}</span>
-        </span>
+        <span className={styles.objective}>{words}</span>
         {progress !== null && progress.total > 1 ? (
           <span className={styles.count}>
             {storyLine('progress', { done: progress.done, total: progress.total })}
@@ -118,14 +115,11 @@ export function StoryCard({ onOpen }: StoryCardProps): React.JSX.Element | null 
         data-testid="story-offer"
         data-mission={offered.id}
       >
-        {/* The one gold key on the pill: the ring itself is the Play. */}
         <span className={cx(styles.ring, styles.ringPlay)} aria-hidden="true">
-          <Play size={15} strokeWidth={3} fill="currentColor" />
+          <Play size={14} fill="currentColor" />
         </span>
-        <span className={styles.words}>
-          <span className={styles.kicker}>{storyLine('chapter', { number: offered.chapter })}</span>
-          <span className={styles.objective}>{offered.title}</span>
-        </span>
+        <span className={styles.objective}>{offered.title}</span>
+        <span className={styles.chapter}>{storyLine('chapter', { number: offered.chapter })}</span>
       </button>
     );
   }
@@ -136,12 +130,9 @@ export function StoryCard({ onOpen }: StoryCardProps): React.JSX.Element | null 
   return (
     <div className={cx(styles.card, styles.cardWaiting)} data-testid="story-waiting" role="status">
       <span className={styles.ring} aria-hidden="true">
-        <Moon size={15} strokeWidth={2.6} />
+        <Moon size={14} />
       </span>
-      <span className={styles.words}>
-        <span className={styles.kicker}>{waiting.title}</span>
-        <span className={styles.objective}>{storyLine('waitHours', { time: at })}</span>
-      </span>
+      <span className={styles.objective}>{storyLine('waitHours', { time: at })}</span>
     </div>
   );
 }

@@ -56,16 +56,19 @@ async function backToTheFlat(page: Page): Promise<void> {
   await expect(page.getByTestId('hud')).toBeVisible();
 }
 
-/* Three legs out of the flat and three back, and each return draws the room
-   again: on a desktop viewport that is well past the default budget. */
-test.setTimeout(240_000);
+/* Each leg is its own test: one after another they outlast a slow machine's patience. */
+test.setTimeout(170_000);
 
-test('a new player can find work, a shop and a forecourt from the flat', async ({ page }) => {
+function listen(page: Page): string[] {
   const errors: string[] = [];
   page.on('console', (message) => {
     if (message.type() === 'error') errors.push(message.text());
   });
+  return errors;
+}
 
+test('a new player can find work from the flat', async ({ page }) => {
+  const errors = listen(page);
   await enterTheFlat(page);
 
   // Find a job: the phone, the Work app, a real job, and what it is.
@@ -78,6 +81,13 @@ test('a new player can find work, a shop and a forecourt from the flat', async (
   await expect(page.getByTestId('job-next')).toBeVisible();
   await page.getByTestId('job-sheet').getByRole('button').first().click();
   await backToTheFlat(page);
+
+  expect(errors, errors.join('\n')).toEqual([]);
+});
+
+test('a new player can find a shop from the flat, and buy something', async ({ page }) => {
+  const errors = listen(page);
+  await enterTheFlat(page);
 
   // Visit a shop and buy something, and watch the purse move.
   await openPhone(page);
@@ -93,6 +103,13 @@ test('a new player can find work, a shop and a forecourt from the flat', async (
   await expect.poll(async () => purse(page)).toBeLessThan(before);
   await page.getByTestId('shop-receipt-keep').click();
   await backToTheFlat(page);
+
+  expect(errors, errors.join('\n')).toEqual([]);
+});
+
+test('a new player can find the forecourt from the flat', async ({ page }) => {
+  const errors = listen(page);
+  await enterTheFlat(page);
 
   // And the forecourt, which is the newest door of the three.
   await openPhone(page);

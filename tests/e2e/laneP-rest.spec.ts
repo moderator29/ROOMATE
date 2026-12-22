@@ -139,7 +139,8 @@ test('a thing across the room is offered, with the way to it', async ({ page }, 
   // The sheet holds what is under his nose and, under it, what he would
   // have to walk to. Before this, the second half simply was not offered.
   const button = page.getByTestId('action-button');
-  await expect(button).toBeVisible({ timeout: 30_000 });
+  /* A slow machine has the opening card up for most of a minute (44 s, 22 December), and the button comes after it. */
+  await expect(button).toBeVisible({ timeout: 90_000 });
   await button.click();
   const sheet = page.getByTestId('verb-sheet');
   await expect(sheet).toBeVisible({ timeout: 10_000 });

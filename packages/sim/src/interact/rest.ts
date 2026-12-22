@@ -14,6 +14,7 @@
  */
 
 import { REST, type AnimHint, type RestAnchor, type RestPose } from '@roomate/content';
+import { kindRestAnchors } from './points.js';
 import { seatAt, toEdge, type SeatMeasure } from './seatMeasure.js';
 
 /**
@@ -63,6 +64,7 @@ export function restAnchorsFor(object: RestObject, pose: RestPose): readonly Res
   const authored = object.restAt?.filter((anchor) => anchor.pose === pose) ?? [];
   if (authored.length > 0) return authored;
   if (pose !== 'sit') return [];
+  if (object.kind === 'toilet') return kindAnchors(object);
   if (object.kind !== 'chair' && object.kind !== 'stool') return [];
   /*
    * A chair's seat is a slab at a fixed height and its height is the top of
@@ -81,6 +83,19 @@ export function restAnchorsFor(object: RestObject, pose: RestPose): readonly Res
       pose: 'sit',
     },
   ];
+}
+
+/**
+ * The seat its kind has in the one table of places to sit (`KIND_POINTS`),
+ * for a piece no home writes anchors on: a toilet is sat on in the same
+ * place wherever it stands. Until 22 December no toilet had one, and he sat
+ * down on nothing beside it.
+ */
+function kindAnchors(object: RestObject): readonly RestAnchor[] {
+  const { kind, x, z, width, depth, height, rotation, elevation } = object;
+  if (width === undefined || depth === undefined) return [];
+  const piece = { id: kind, kind, x, z, width, depth, height, rotation };
+  return kindRestAnchors(elevation === undefined ? piece : { ...piece, elevation }, 'sit');
 }
 
 /**

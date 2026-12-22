@@ -221,6 +221,9 @@ describe('the flat runs without the player', () => {
     for (const id of run.shatteredShare.keys()) {
       const mean = households.reduce((sum, one) => sum + (one.get(id) ?? 0), 0) / seeds.length;
       expect(mean, `${id} shattered`).toBeLessThan(0.3);
+      /* And no one household is ruined: the worst of these is the Boss's 0.43. */
+      const worst = Math.max(...households.map((one) => one.get(id) ?? 0));
+      expect(worst, `${id} shattered in his worst household`).toBeLessThan(0.45);
     }
   }, 60_000);
 

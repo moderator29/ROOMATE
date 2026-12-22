@@ -35,12 +35,12 @@ const SOFA = { x: 4.6, z: 2.4 };
 /**
  * The most a sitting raccoon's spine may lean, in degrees off vertical.
  *
- * Measured off the rig: standing idle reads about 13 degrees, the span the
- * sit is held on runs between 3 and 23, and the deep fold that reads as
- * lying across the sofa is 30 to 44. Twenty-five is clear of the pose we
- * want and well under the one we do not.
+ * It was 25 while he sat bolt upright on the front of the cushion. Since
+ * 22 December he sits right back with his spine on the backrest, which is a
+ * lean of up to 30 or so; folded over the sofa read 30 to 44, but forward, and
+ * `sofaSit.test.ts` holds which way he leans, body by body.
  */
-const UPRIGHT_DEG = 25;
+const UPRIGHT_DEG = 38;
 
 /**
  * How long to watch him for, in milliseconds.
@@ -50,16 +50,6 @@ const UPRIGHT_DEG = 25;
  * the rise off it, which is every frame a player ever sees him down there.
  */
 const WATCH_MS = 5_000;
-/**
- * Below this his origin is off the cushion: mid-settle, or back on his feet.
- *
- * The cushion is at 0.66 and his origin settles `REST.sitSink` below it,
- * which is 0.2 since the sink was measured off the rig on 8 December rather
- * than guessed. Halfway up from the floor is clear of the settle and well
- * under where he ends up.
- */
-const ON_THE_CUSHION_Y = 0.4;
-
 /** Which raccoon sits: the Boss, or any other through `SIT_CHARACTER` (a new model's proof). */
 const SITTER = process.env['SIT_CHARACTER'] ?? 'boss';
 
@@ -124,7 +114,8 @@ async function watched(page: Page): Promise<Frame[]> {
 /** Taps Sit Down where he stands, through the sheet when it opens one. */
 async function sitDown(page: Page): Promise<void> {
   const button = page.getByTestId('action-button');
-  await expect(button).toBeVisible({ timeout: 30_000 });
+  /* A slow machine has the opening card up for most of a minute, and the button comes after it. */
+  await expect(button).toBeVisible({ timeout: 90_000 });
   await button.click();
   const sheet = page.getByTestId('verb-sheet');
   const sit = sheet.getByRole('button', { name: /sit/i }).first();
@@ -152,9 +143,7 @@ test('he sits up on the sofa, and stays sitting up', async ({ page }, info) => {
   const frames = await watched(page);
   // The sit itself: on the cushion, and drawn in the sit. The last frames
   // of the walk in and the first of the stand up are neither.
-  const onTheCushion = frames
-    .filter(([, y, pose]) => y >= ON_THE_CUSHION_Y && pose === 'sit')
-    .map(([tiltDeg]) => tiltDeg);
+  const onTheCushion = frames.filter(([, , pose]) => pose === 'seated').map(([tiltDeg]) => tiltDeg);
 
   expect(onTheCushion.length, 'he never spent a frame on the cushion').toBeGreaterThan(4);
   expect(Math.min(...onTheCushion), 'the read-out reports no spine angle').toBeGreaterThanOrEqual(

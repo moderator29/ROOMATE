@@ -28,11 +28,23 @@ Scale the canvas to its pixel ratio first; both painters work in screen pixels. 
 
 ## Colour
 
-`paletteAt(lightAt(minuteOfDay, weatherId))` in `draw/colours.ts` gives the hour's colours. Hold on to it; make a new one when the hour or weather moves.
+`paletteAt(lightAt(minuteOfDay, weatherId))` in `draw/colours.ts` gives the hour's colours. The season is the city's own unless a third argument says otherwise, so winter came to every map without a change of call; `palette.snowy` says whether snow lies. Hold on to it; make a new one when the hour or weather moves.
 
 - `palette.tokens`: `route`, `routeCase`, `you`, `car`, `pin`, `label`, `labelHalo`, and the ground (`land`, `road`, `roadMain`, `kerb`, `area.water` ...). The first seven flip between day and night and are never tinted by the weather.
 - `palette.lit(hex, shade)`: any other colour, as the hour lights it.
 - A district's colour is `district.accent`.
+
+## The river
+
+`RIVER_LINE` (`{ x, z, width }`, about 16 m apart) and `onRiver(x, z, margin)` from `@roomate/content`: one river, north of Tower Quay's front, the same one the map paints.
+
+## Words in the picture
+
+`paintCity` writes station names from the district level in, and never in a picture under 300 px wide, so a car's map stays clean. Pass `unnamed: true` to leave them out. `cityView(frame)` in `cityView.ts` is the opening view.
+
+## Walks and rides
+
+`walkBetween(from, to)` in `streets.ts`: `basis` is `street` only where one real street joins both ends; anything else is not a walk to offer. `roadLine(from, to)` is the line a ride is drawn along, a picture only.
 
 ## Calls
 

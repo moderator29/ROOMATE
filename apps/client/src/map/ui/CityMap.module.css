@@ -781,6 +781,11 @@
 }
 
 .pays {
+  --rm-coin: 20px;
+
+  display: flex;
+  align-items: center;
+  gap: var(--rm-sp-2);
   color: var(--rm-earned);
   font-weight: var(--rm-fw-strong);
 }

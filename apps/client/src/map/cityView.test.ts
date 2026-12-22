@@ -1,7 +1,7 @@
 /** The first picture: the city fills it, and every district in it has a name. */
 
 import { describe, expect, it } from 'vitest';
-import { cityView } from './cityView.ts';
+import { cityView, placeSpan } from './cityView.ts';
 import { cityDrawing } from './draw/city.ts';
 import { projectorOf, toScreen, type MapFrame } from './draw/projection.ts';
 import { areaNames } from './pinLayout.ts';
@@ -43,5 +43,30 @@ describe('the city, as the map opens', () => {
     const names = areaNames(drawing, view, frame, HOME).map((name) => name.district.id);
     for (const district of drawing.districts.filter((entry) => entry.centre.x < 800))
       expect(names, district.name).toContain(district.id);
+  });
+
+  it.each([
+    ['1180x820', { width: 1180, height: 820, left: 388, right: 0, top: 16, bottom: 16 }],
+    ['1440x900', { width: 1440, height: 900, left: 388, right: 0, top: 16, bottom: 16 }],
+    ['820x1180', { width: 820, height: 1180, left: 0, right: 0, top: 64, bottom: 150 }],
+  ])('keeps every open name on the map and clear of the zoom keys at %s', (_, frame) => {
+    const view = cityView(frame);
+    const p = projectorOf(view, frame);
+    const names = areaNames(drawing, view, frame, HOME);
+    for (const open of ['market-row', 'tower-quay', 'glasswharf'])
+      expect(names.map((name) => name.district.id)).toContain(open);
+    for (const name of names) {
+      const at = toScreen(p, name.at);
+      const under =
+        at.x > frame.width - 172 && at.y > frame.height - (frame.left > 0 ? 0 : frame.bottom) - 120;
+      expect(under, name.district.name).toBe(false);
+      expect(at.y, name.district.name).toBeLessThan(frame.height - frame.bottom);
+    }
+  });
+
+  it('stands back far enough to see the whole of a big place', () => {
+    const terminal = 'mainland/riverside/airport-edge/terminal-block/riverside-international';
+    expect(placeSpan(terminal, 34)).toBeGreaterThan(60);
+    expect(placeSpan('nowhere/at/all', 34)).toBe(34);
   });
 });

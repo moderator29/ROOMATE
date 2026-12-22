@@ -459,7 +459,8 @@ export class MapEngine {
       still.style.height = `${String(frame.height)}px`;
     }
     ctx.setTransform(width / frame.width, 0, 0, height / frame.height, 0, 0);
-    paintCity(ctx, { view: this.view, frame, palette: this.palette, drawing });
+    const unnamed = this.bound().level === 'city';
+    paintCity(ctx, { view: this.view, frame, palette: this.palette, drawing, unnamed });
     still.dataset.painted = 'yes';
     this.painted = {
       view: this.view,

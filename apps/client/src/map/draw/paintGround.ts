@@ -384,7 +384,7 @@ export const namedStations = (
 ): CityDrawing['stations'] =>
   freeWidth(frame) < NAMES_NEED_PX || levelOf(view, frame) === 'city' ? [] : drawing.stations;
 
-function paintStationNames(
+export function paintStationNames(
   ctx: Ink,
   p: Projector,
   frame: MapFrame,
@@ -409,12 +409,10 @@ function paintStationNames(
 export function paintStops(
   ctx: Ink,
   p: Projector,
-  frame: MapFrame,
   drawing: CityDrawing,
   palette: MapPalette,
 ): void {
   onGround(ctx, p, () => {
     paintDots(ctx, drawing, palette, p.view.scale);
   });
-  paintStationNames(ctx, p, frame, drawing, palette);
 }

@@ -17,10 +17,10 @@ import {
   t,
   type PlaceCategory,
 } from '@roomate/content';
-import { clockPhase, discover, formatClock, walkRoute, type Measured } from '@roomate/sim';
+import { clockPhase, discover, formatClock, type Measured } from '@roomate/sim';
 import { useGameStore } from '../../game/store.ts';
 import { skyIcon } from '../../hud/skyIcon.ts';
-import { Button, Icon, IconButton, type Ground } from '../../kit/index.ts';
+import { Button, Icon, IconButton, useGround } from '../../kit/index.ts';
 import { useGarage } from '../../state/garage.ts';
 import { useJarClock } from '../../state/jar.ts';
 import { useProfile } from '../../state/profile.ts';
@@ -34,10 +34,11 @@ import { lightAt, paletteAt } from '../draw/colours.ts';
 import type { MapFrame } from '../draw/projection.ts';
 import { distanceLabel, mapMinute, openingOf } from '../format.ts';
 import { SIM_MINUTES_PER_SECOND, openNow, ownCarAt, vehiclesAt, whoIsIn } from '../live.ts';
-import { CITY_WITHIN, cityView, cornersOf, districtRecords } from '../cityView.ts';
+import { CITY_WITHIN, cityView, cornersOf, districtRecords, placeSpan } from '../cityView.ts';
 import { fitView, viewAt } from '../motion.ts';
 import { areaNames, pinPoint, placePins, signposts } from '../pinLayout.ts';
-import { REGISTRY, STREETS, WALK_KPH, cityOf, playerPoint, recordOf } from '../registry.ts';
+import { REGISTRY, WALK_KPH, cityOf, playerPoint, recordOf } from '../registry.ts';
+import { streetsAt, walkBetween } from '../streets.ts';
 import { useSavedPlaces } from '../saved.ts';
 import { startJourney } from '../startJourney.ts';
 import { useTravel } from '../travelStore.ts';
@@ -258,7 +259,7 @@ export function CityMap(): React.JSX.Element {
     if (journeyRoute !== null && journey !== null) return journeyRoute;
     if (chosen !== null) return chosen.route;
     if (selected === null || selected.kind === 'district' || selected.id === hereId) return null;
-    const way = walkRoute(STREETS, player, pinPoint(selected));
+    const way = walkBetween(player, pinPoint(selected));
     return way.basis === 'street' ? way.points : null;
   }, [selected, player, hereId, journeyRoute, journey, chosen]);
 
@@ -299,7 +300,7 @@ export function CityMap(): React.JSX.Element {
     const all = discover(
       REGISTRY,
       { from: player, city: searching ? null : city, filter, search, limit: searching ? 20 : 40 },
-      STREETS,
+      streetsAt(player),
       WALK_KPH,
     );
     /* Kerbs and stations are on the map and under Transport; the list leads with places to go. */
@@ -323,7 +324,7 @@ export function CityMap(): React.JSX.Element {
         : discover(
             REGISTRY,
             { from: pinPoint(selected), city: selected.city, includeUnavailable: false },
-            STREETS,
+            streetsAt(pinPoint(selected)),
             WALK_KPH,
           )
             .filter((entry) => entry.record.id !== selected.id && entry.record.source === 'place')
@@ -332,7 +333,7 @@ export function CityMap(): React.JSX.Element {
   );
   const measuredSelected: Measured | null = useMemo(() => {
     if (selected === null) return null;
-    const way = walkRoute(STREETS, player, pinPoint(selected));
+    const way = walkBetween(player, pinPoint(selected));
     return {
       record: selected,
       metres: way.metres,
@@ -396,7 +397,7 @@ export function CityMap(): React.JSX.Element {
       engineRef.current?.fly(
         record.kind === 'district'
           ? fitView(cornersOf(record.place), framed, { margin: 18, closest: 2.6 })
-          : viewAt(pinPoint(record), PLACE_SPAN_M, framed),
+          : viewAt(pinPoint(record), placeSpan(record.place, PLACE_SPAN_M), framed),
       );
     },
     [side, sizes],
@@ -439,8 +440,9 @@ export function CityMap(): React.JSX.Element {
   const phase = clockPhase({ day: clock.day, minuteOfDay });
   /* A winter city is snowing whatever the day's roll, as the HUD's clock says. Sleet names itself. */
   const snowing = palette.snowy && weather.id !== 'sleet';
-  /* The one line that turns the sheet and the keys to ink after dark; the kit's hook replaces it. */
-  const ground: Ground = palette.light.night > 0.5 ? 'ink' : 'day';
+  /* The sheet and the keys turn with the city's lamps, as every sheet of the game does. */
+  /* Until the clock has run the map reads the hour a day begins at, and so must its sheet. */
+  const ground = useGround(minuteOfDay === clock.minuteOfDay ? 'clock-live' : 'day');
   const time = formatClock({ day: clock.day, minuteOfDay });
   const canGo =
     selected?.stage === 'open' && selected.kind !== 'district' && selected.id !== hereId;
@@ -605,7 +607,7 @@ export function CityMap(): React.JSX.Element {
       ref={root}
       className={cx(styles.root, side && styles.rootSide)}
       style={{ background: palette.tokens.land }}
-      data-rm={ground}
+      {...ground}
       data-testid="map-screen"
       data-level={settled?.level ?? 'city'}
       data-night={palette.light.night > 0.5 ? 'yes' : 'no'}

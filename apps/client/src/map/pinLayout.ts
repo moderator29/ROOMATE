@@ -45,11 +45,13 @@ const RANK = { landmark: 0, major: 1, local: 2 } as const;
 const PIN_GAP = 34;
 const EDGE = 26;
 /** How finely a name looks for room round its district, and how far to each side, in pixels. */
-const SEARCH = { x: 18, y: 14, reach: 108 } as const;
+const SEARCH = { x: 18, y: 14, reach: 108, wideReach: 216 } as const;
 /** A name keeps this far off the side of the screen, in pixels. */
 const MARGIN = 4;
 /** The corner the round keys stand in, in pixels: nothing is written under them. */
 const KEYS = { width: 116, height: 66 } as const;
+/** From this width the zoom keys stand among them, one above the other. */
+const WIDE_KEYS = { from: 600, width: 172, height: 126 } as const;
 
 const overlaps = (a: Box, b: Box): boolean =>
   a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
@@ -146,12 +148,17 @@ export function areaNames(
       (area) => area.district !== null && area.district !== id && inRing(area.ring, at.x, at.z),
     );
   const pin = toScreen(p, you);
+  const wide = frame.width >= WIDE_KEYS.from;
+  const keys = wide ? WIDE_KEYS : KEYS;
+  /* Beside a side sheet the keys stand at the foot of the screen itself. */
+  const foot = frame.left > 0 ? 0 : frame.bottom;
+  const reach = wide ? SEARCH.wideReach : SEARCH.reach;
   const taken: Box[] = [
     { x0: pin.x - 22, x1: pin.x + 22, y0: pin.y - 50, y1: pin.y },
     {
-      x0: frame.width - frame.right - KEYS.width,
+      x0: frame.width - frame.right - keys.width,
       x1: frame.width,
-      y0: frame.height - frame.bottom - KEYS.height,
+      y0: frame.height - foot - keys.height,
       y1: frame.height,
     },
   ];
@@ -177,7 +184,7 @@ export function areaNames(
         /* Everywhere over and round it; what each spot costs decides. */
         const spots: ScreenPoint[] = [];
         for (let y = Math.min(head.y, centre.y) - 24; y <= foot.y + 24; y += SEARCH.y)
-          for (let aside = -SEARCH.reach; aside <= SEARCH.reach; aside += SEARCH.x)
+          for (let aside = -reach; aside <= reach; aside += SEARCH.x)
             spots.push({ x: centre.x + aside, y });
         const low = frame.left + half + MARGIN;
         const high = frame.width - frame.right - half - MARGIN;
@@ -186,6 +193,7 @@ export function areaNames(
           /* A name that would run off the side is pulled in beside its district. */
           const on = { x: Math.max(low, Math.min(high, spot.x)), y: spot.y };
           const box: Box = { x0: on.x - half, x1: on.x + half, y0: on.y - 12, y1: on.y + 12 };
+          if (box.y1 > frame.height - frame.bottom + MARGIN) return [];
           if (taken.some((other) => overlaps(other, box))) return [];
           /* Never on a neighbour: a name belongs to the district it is nearest. */
           const at = toGround(p, on);

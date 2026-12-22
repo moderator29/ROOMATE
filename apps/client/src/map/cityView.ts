@@ -9,6 +9,7 @@
 import { SEED_CITY } from '@roomate/content';
 import type { CityPoint } from '@roomate/sim';
 import type { MapFrame, MapView } from './draw/projection.ts';
+import { cityDrawing } from './draw/city.ts';
 import { boxOf } from './draw/shapes.ts';
 import { fitView } from './motion.ts';
 import { REGISTRY, recordOf } from './registry.ts';
@@ -55,3 +56,26 @@ export const CITY_WITHIN = (() => {
     maxZ: Math.max(...zs),
   };
 })();
+
+/** Metres across a view of one place: a shop front fills it, and a terminal is seen whole. */
+export function placeSpan(place: string, least: number): number {
+  const { solids } = cityDrawing();
+  const groups = new Set(
+    solids.flatMap((s) => (s.place === place && s.group !== null ? [s.group] : [])),
+  );
+  const walls = solids.filter(
+    (solid) => solid.place === place || (solid.group !== null && groups.has(solid.group)),
+  );
+  if (walls.length === 0) return least;
+  const reach = (
+    from: (solid: (typeof walls)[number]) => number,
+    size: 'width' | 'depth',
+  ): number =>
+    Math.max(...walls.map((solid) => from(solid) + solid[size] / 2)) -
+    Math.min(...walls.map((solid) => from(solid) - solid[size] / 2));
+  return Math.max(
+    least,
+    reach((solid) => solid.x, 'width') * 0.7,
+    reach((solid) => solid.z, 'depth'),
+  );
+}

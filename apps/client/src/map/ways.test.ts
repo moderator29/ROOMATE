@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AIRPORT, GROCER, HOME_UNIT, MARKET_BUILDING, WAY_CHOICE, coins } from '@roomate/content';
+import { AIRPORT, GROCER, HOME_UNIT, MARKET_BUILDING, coins } from '@roomate/content';
 import { discover, taxiFareMinor, planJourneys } from '@roomate/sim';
 import { REGISTRY, STREETS, WALK_KPH, playerPoint, recordOf } from './registry.ts';
 import { waysTo } from './ways.ts';
@@ -64,12 +64,12 @@ describe('the ways to a place', () => {
     expect(ways.filter((way) => way.recommended)).toHaveLength(1);
   });
 
-  it('never sends him on a long walk when a ride is there', () => {
+  it('says nothing of walking to the airport, and picks the ride', () => {
     const ways = waysTo(record(AIRPORT), HOME, NOW, AFTERNOON, coins(500));
     const walk = ways.find((way) => way.kind === 'walk');
     const pick = ways.find((way) => way.recommended);
-    expect(walk?.minutes ?? 0).toBeGreaterThan(WAY_CHOICE.walkMostMinutes);
-    expect(pick?.kind).not.toBe('walk');
+    expect(walk).toBeUndefined();
+    expect(pick).toBeDefined();
     expect(ways.filter((way) => way.recommended)).toHaveLength(1);
   });
 

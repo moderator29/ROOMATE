@@ -3,8 +3,9 @@
  * place the map's journey numbers come from.
  *
  * - **Walk**: the same street route, metres and minutes the place panel and
- *   the list show (`navigation`'s `walkRoute`), so the confirm step and the
- *   panel can never disagree.
+ *   the list show (`streets.ts`), so the confirm step and the panel can never
+ *   disagree. Only where one real street joins both ends; elsewhere there is
+ *   no walk to offer and the map says nothing of one.
  * - **Taxi**: the Flag, the one taxi fare in the game (`HAIL_FARE`, quoted by
  *   `sim/transit`'s `quoteFlag`, the same as the Kerb), over that same street
  *   distance, with its wait. Refused in words when it is too close or the
@@ -24,7 +25,6 @@ import {
   tailwayPoseAlong,
   tailwayTrack,
   quoteFlag,
-  walkRoute,
   type CityPoint,
   type DestinationRecord,
   type DistanceBasis,
@@ -32,7 +32,8 @@ import {
   type TransitRefusal,
 } from '@roomate/sim';
 import { distanceLabel } from './format.ts';
-import { STREETS, WALK_KPH } from './registry.ts';
+import { WALK_KPH } from './registry.ts';
+import { roadLine, walkBetween } from './streets.ts';
 
 export type WayKind = 'walk' | 'taxi' | JourneyOption['mode'];
 
@@ -108,7 +109,7 @@ function trackBetween(line: TailwayLine, fromStop: string, toStop: string): read
 /** A planned journey as one line: its walks, and its rides along their tracks. */
 function routeOf(option: JourneyOption): readonly CityPoint[] {
   return option.legs.flatMap((leg) => {
-    if (leg.kind === 'walk') return [leg.from, leg.to];
+    if (leg.kind === 'walk') return roadLine(leg.from, leg.to);
     const line = tailwayLine(leg.lineId);
     return line === undefined ? [] : trackBetween(line, leg.fromStop, leg.toStop);
   });
@@ -124,7 +125,7 @@ export function walkTo(
   readonly points: readonly CityPoint[];
   readonly basis: DistanceBasis;
 } {
-  const route = walkRoute(STREETS, from, record.door ?? record.point);
+  const route = walkBetween(from, record.door ?? record.point);
   return {
     metres: route.metres,
     minutes: minutesAtSpeed(route.metres, WALK_KPH),
@@ -150,7 +151,7 @@ export function waysTo(
   const ways: Way[] = [];
   const walk = walkTo(from, record);
 
-  if (record.reachedBy.includes('walk')) {
+  if (record.reachedBy.includes('walk') && walk.basis === 'street') {
     ways.push({
       id: 'walk',
       kind: 'walk',
@@ -167,6 +168,7 @@ export function waysTo(
   }
 
   if (record.reachedBy.includes('taxi')) {
+    const drawn = roadLine(from, record.door ?? record.point);
     const quoted = quoteFlag(record.id, walk.metres, minuteOfDay);
     if (quoted.ok) {
       const wait = quoted.quote.waitSeconds / REAL_SECONDS_PER_SIM_MINUTE;
@@ -181,7 +183,7 @@ export function waysTo(
         available: quoted.quote.fareMinor <= balanceMinor,
         reason: quoted.quote.fareMinor <= balanceMinor ? null : t('travel.refuse.coins'),
         recommended: false,
-        route: walk.points,
+        route: drawn,
       });
     } else {
       ways.push({
@@ -195,7 +197,7 @@ export function waysTo(
         available: false,
         reason: TAXI_REFUSAL[quoted.reason],
         recommended: false,
-        route: walk.points,
+        route: drawn,
       });
     }
   }

@@ -121,7 +121,10 @@ export function BrowseList({
               const detail = here
                 ? t('map.here')
                 : record.stage === 'open'
-                  ? `${distanceLabel(metres, basis)} · ${minutesLabel(walkMinutes)}`
+                  ? [
+                      distanceLabel(metres, basis),
+                      ...(basis === 'street' ? [minutesLabel(walkMinutes)] : []),
+                    ].join(' · ')
                   : openingOf(record, minuteOfDay).text;
               return (
                 <Row

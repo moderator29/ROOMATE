@@ -7,9 +7,9 @@
  * one taxi fare, and whatever the timetable planner returns.
  */
 
-import { formatCoins, formatCoinsFull, formatNumber, t } from '@roomate/content';
+import { formatCoinsFull, formatNumber, t } from '@roomate/content';
 import { formatClock, type DestinationRecord } from '@roomate/sim';
-import { Button, List, Price, Progress, Row } from '../../kit/index.ts';
+import { Button, Coin, List, Price, Progress, Row } from '../../kit/index.ts';
 import { minutesLabel } from '../format.ts';
 import { journeyView, useTravel, type Arrival } from '../travelStore.ts';
 import type { Way } from '../ways.ts';
@@ -128,7 +128,9 @@ export function ArrivalCard({
         </div>
         <div data-testid="arrival-fare">
           <dt>{t('nav.paid')}</dt>
-          <dd>{arrival.coins === 0 ? t('travel.free') : formatCoins(arrival.coins)}</dd>
+          <dd>
+            <Price amountMinor={arrival.coins} />
+          </dd>
         </div>
         <div data-testid="arrival-clock">
           <dt>{t('nav.now')}</dt>
@@ -142,6 +144,7 @@ export function ArrivalCard({
           data-discovery-minor={String(arrival.discovery.amountMinor)}
           data-discovery-txn={String(arrival.discovery.txnId)}
         >
+          <Coin />
           {t('discovery.paid', { coins: formatCoinsFull(arrival.discovery.amountMinor) })}
         </p>
       )}

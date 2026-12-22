@@ -15,7 +15,7 @@ import {
   type CharacterId,
 } from '@roomate/content';
 import { wasRewarded, type DestinationRecord, type Measured } from '@roomate/sim';
-import { List, Portrait, Row } from '../../kit/index.ts';
+import { List, Portrait, Row, Coin } from '../../kit/index.ts';
 import { cx } from '../../ui/index.ts';
 import { useDiscoveries } from '../../state/discoveries.ts';
 import type { MapPalette } from '../draw/colours.ts';
@@ -23,6 +23,7 @@ import { cityDrawing } from '../draw/city.ts';
 import { paintCity } from '../draw/paintCity.ts';
 import { plainFrame } from '../draw/projection.ts';
 import { distanceLabel, minutesLabel, openingOf } from '../format.ts';
+import { placeSpan } from '../cityView.ts';
 import { viewAt } from '../motion.ts';
 import { stillOf, stillSource } from '../pictures.ts';
 import { discoveryRewardOf } from '../placePurpose.ts';
@@ -68,7 +69,7 @@ function DrawnPicture({
     element.height = PICTURE.height * ratio;
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     const size = REGISTRY.places.get(record.place)?.size.width ?? 60;
-    const span = record.kind === 'district' ? size * 0.62 : 34;
+    const span = record.kind === 'district' ? size * 0.62 : placeSpan(record.place, 34);
     const frame = plainFrame(PICTURE.width, PICTURE.height);
     paintCity(ctx, {
       view: viewAt(record.point, span, frame),
@@ -141,7 +142,7 @@ export function PlaceCard({
               {here ? t('map.here') : distanceLabel(measured.metres, measured.basis)}
             </dd>
           </div>
-          {here ? null : (
+          {here || measured.basis !== 'street' ? null : (
             <div>
               <dt>{t('nav.stat.walk')}</dt>
               <dd data-testid="panel-walk">{minutesLabel(measured.walkMinutes)}</dd>
@@ -164,6 +165,7 @@ export function PlaceCard({
       )}
       {pays > 0 ? (
         <p className={styles.pays} data-testid={`new-${record.place}`}>
+          <Coin />
           {t('map.discovery.pays', { coins: formatCoinsFull(pays) })}
         </p>
       ) : seen ? (

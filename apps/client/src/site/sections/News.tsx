@@ -3,9 +3,10 @@
  *
  * One story to a landing, the newest on the top floor, and what somebody
  * from 3B said about it on the way past. The stairs are on a timer, so each
- * landing's lamp comes on as it is reached and stays on. Upright the flights
- * go down one under another; on a desk they climb across the page. It is all
- * page art: no picture of the game is used, and the words need none of it.
+ * landing's lamp comes on as it is reached and stays on. On a desk every floor
+ * is as wide as the page, the flights cross it one way and then the other, and
+ * the rest of the building gets on with its evening (`StairLife.tsx`). It is
+ * all page art: no picture of the game is used, and the words need none of it.
  */
 
 import { cx } from '../../ui/cx.ts';
@@ -15,7 +16,8 @@ import { NEWS, type NewsItem } from '../copy/story.ts';
 import { useInView } from '../useInView.ts';
 import { Paw } from './Paw.tsx';
 import { SectionHead } from './SectionHead.tsx';
-import { FlightDown, FlightUp } from './Flights.tsx';
+import { Flight } from './Flights.tsx';
+import { Cat, StairLife } from './StairLife.tsx';
 import { Bike, Letterboxes, Lift, StairThing } from './StairThings.tsx';
 import styles from './news.module.css';
 import shared from './sections.module.css';
@@ -64,8 +66,8 @@ function Landing({
         <StairThing id={item.id} />
       </div>
       <span className={styles.slab} aria-hidden="true" />
-      <FlightDown />
-      <FlightUp />
+      <StairLife id={item.id} />
+      <Flight>{index === 0 ? <Cat /> : null}</Flight>
     </li>
   );
 }

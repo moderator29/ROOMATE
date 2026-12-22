@@ -351,173 +351,133 @@
   }
 }
 
-/* ---------- A desk: the stairs climb across the page ---------- */
+/* ---------- A desk: four storeys, each as wide as the page ---------- */
 
 @media (min-width: 1000px) and (min-aspect-ratio: 1/1) {
   .news {
-    --rise: 92px;
-    --gap: 74px;
-    --under: color-mix(in srgb, var(--site-night-0) 50%, var(--site-night-1));
+    --below: 330px;
+    --slab: 24px;
 
-    --mortar: color-mix(in srgb, var(--site-night-3) 17%, transparent);
-
-    padding-bottom: 0;
+    padding-top: 0;
+    padding-bottom: calc(var(--site-dock) + 20px);
   }
 
   .stairs {
-    min-height: max(100svh, 860px);
-    padding-bottom: calc(var(--site-dock) + 24px);
+    max-width: var(--site-max);
   }
 
+  /* The title has the top floor's wall to itself. */
   .head {
     position: absolute;
-    top: 0;
+    z-index: 5;
+    top: 74px;
     left: 0;
-    max-width: 30rem;
+    width: 36%;
+    max-width: none;
     margin: 0;
-  }
-
-  /* Laid out right to left, so the newest is the highest and the first read out. */
-  .landings {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    column-gap: var(--gap);
-    align-items: end;
-    direction: rtl;
-    padding-top: 6px;
   }
 
   .landing {
-    --lag: var(--i);
+    grid-template-areas: 'words thing flight life' 'slab slab slab slab';
+    grid-template-rows: calc(var(--below) - var(--slab)) var(--slab);
+    grid-template-columns: 27% 10% 27% 36%;
+    gap: 0;
+    align-items: end;
+    padding: 0;
+  }
 
-    display: block;
-    min-height: 372px;
-    margin-bottom: calc((3 - var(--i)) * var(--rise));
-    padding: 62px 0 var(--slab);
-    direction: ltr;
+  /* No flight comes down into the top floor, so its story stands in the middle. */
+  .landing:nth-child(1) {
+    z-index: 4;
+    grid-template-areas: 'flight words thing life' 'slab slab slab slab';
+    grid-template-rows: 356px var(--slab);
+    grid-template-columns: 47.5% 20% 7.5% 25%;
+  }
+
+  /* The phone, with parcels and a card either side of it. */
+  .landing:nth-child(1) .thing {
+    scale: 0.72;
+    transform-origin: 50% 100%;
+  }
+
+  .landing:nth-child(2) {
+    z-index: 3;
+  }
+
+  /* Back the other way. */
+  .landing:nth-child(3) {
+    z-index: 2;
+    grid-template-areas: 'life flight words thing' 'slab slab slab slab';
+    grid-template-columns: 37% 29% 24% 10%;
   }
 
   .landing::before {
-    inset: auto 0 var(--slab) calc(var(--gap) * -1);
-    height: 118px;
-    border-top: 3px solid var(--site-night-3);
-    background: color-mix(in srgb, var(--site-evening) 50%, var(--site-night-1));
-  }
-
-  .landing:first-child::before,
-  .landing:first-child .slab {
     right: -50vw;
-  }
-
-  .landing:last-child::before,
-  .landing:last-child .slab {
     left: -50vw;
-  }
-
-  /* Everything under a landing is the inside of the building. */
-  .landing::after {
-    position: absolute;
-    z-index: -1;
-    top: 100%;
-    right: 0;
-    left: calc(var(--gap) * -1);
-    height: 100vh;
-    /* Painted brick, two courses to a repeat. */
-    background:
-      linear-gradient(90deg, var(--mortar) 3px, transparent 3px) 0 0 / 58px 44px,
-      linear-gradient(90deg, var(--mortar) 3px, transparent 3px) 29px 22px / 58px 44px,
-      linear-gradient(var(--mortar) 3px, transparent 3px) 0 0 / 100% 22px,
-      var(--under);
-    /* Under the landing itself, and then under its stairs. */
-    clip-path: polygon(
-      var(--gap) -1px,
-      100% -1px,
-      100% 100%,
-      0 100%,
-      0 calc(var(--rise) - var(--slab)),
-      var(--gap) calc(var(--rise) - var(--slab))
-    );
-    content: '';
-  }
-
-  .landing:first-child::after {
-    right: -50vw;
-  }
-
-  .landing:last-child::after {
-    left: -50vw;
-    clip-path: none;
   }
 
   .slab {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    margin: 0;
+    grid-area: slab;
+    margin: 0 -50vw;
   }
 
-  /* Its thing stands beside what was said, never in front of it. */
-  .said {
-    margin-right: 108px;
+  .words {
+    grid-area: words;
+    padding-bottom: 24px;
   }
 
   .thing {
-    position: absolute;
-    right: 0;
-    bottom: var(--slab);
-    width: 104px;
-    transform: scale(0.84);
-    transform-origin: 100% 100%;
+    grid-area: thing;
+    align-self: end;
   }
 
   .floor {
     top: auto;
-    right: 0;
-    bottom: 0;
-    font-size: 17rem;
+    right: auto;
+    bottom: calc(var(--slab) - 0.09em);
+    left: 12%;
+    font-size: 20rem;
+  }
+
+  .landing:nth-child(1) .floor {
+    left: 56%;
+  }
+
+  .landing:nth-child(3) .floor {
+    left: 76%;
   }
 
   .lamp {
-    top: 14px;
-    right: 24px;
+    top: 16px;
+    right: auto;
+    left: 26%;
+    width: 76px;
+    height: 26px;
   }
 
+  .lamp::after {
+    width: 1080px;
+    height: 640px;
+  }
+
+  .landing:nth-child(1) .lamp {
+    top: 22px;
+    left: 66%;
+  }
+
+  .landing:nth-child(3) .lamp {
+    left: 89%;
+  }
+
+  /* Here the hall is on the ground floor's own wall (`StairLife.tsx`). */
   .under {
-    position: absolute;
-    right: 0;
-    bottom: calc(var(--site-dock) + 18px);
-    left: 0;
-    justify-content: space-between;
-    gap: 56px;
-    margin: 0;
-    padding: 0 0 6px;
-    background: none;
-  }
-
-  /* The bicycle goes under the low end; the lift needs the height. */
-  .under > :last-child {
-    order: -1;
+    display: none;
   }
 }
 
-@media (min-width: 1000px) and (max-width: 1320px) and (min-aspect-ratio: 1/1) {
-  .news {
-    --gap: 40px;
-  }
-
-  .stairs {
-    min-height: 960px;
-    padding-bottom: calc(var(--site-dock) + 96px);
-  }
-
-  .said {
-    margin-right: 84px;
-    padding: 11px 12px 10px;
-    font-size: 1rem;
-  }
-
-  .thing {
-    transform: scale(0.8);
-    transform-origin: 100% 100%;
+@media (min-width: 1000px) and (max-width: 1300px) and (min-aspect-ratio: 1/1) {
+  .landing:nth-child(1) .thing {
+    scale: 0.58;
+    translate: -4px 0;
   }
 }

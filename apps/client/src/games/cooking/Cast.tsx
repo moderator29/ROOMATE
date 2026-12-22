@@ -17,7 +17,6 @@ import {
 import { cookStance, cookedPlate, fedPast, gasUp, stoolHop } from '@roomate/sim';
 import { CatRig } from '../../scene/CatRig.tsx';
 import { CharacterRig, type Motion } from '../../scene/CharacterRig.tsx';
-import { CharacterEnvIntensity } from '../../scene/lighting/characterEnv.ts';
 import { knifeDown, knifeWrist, spoonEnd, spoonWrist } from './cookHands.ts';
 import { knifeShape, stirrerShape, stoolShape } from './kitchenShapes.ts';
 import { KITCHEN } from './look.ts';
@@ -25,9 +24,6 @@ import { ease, pawTargets, standing } from '../kit/index.ts';
 import { type CookFrame, type FrameRef } from './frame.ts';
 import { knifeInPaw, newHold, stirrerInPaw } from './toolAtPaw.ts';
 
-/** He is the one to watch, so the lamp holds on his fur a little more than on theirs. */
-const COOK_LIGHT = 0.58;
-const LAMPLIGHT = 0.5;
 /** The hop onto the stool, seconds, once the gas is lit. */
 const HOP_SECONDS = 0.62;
 /** After the plate is down: the tools go down and his paws are his own. */
@@ -153,9 +149,7 @@ function Cook({ frame, characterId }: RoleProps): React.JSX.Element {
         <meshStandardMaterial vertexColors roughness={0.6} />
       </mesh>
       <group ref={body}>
-        <CharacterEnvIntensity.Provider value={COOK_LIGHT}>
-          <CharacterRig characterId={characterId} motion={motion} player />
-        </CharacterEnvIntensity.Provider>
+        <CharacterRig characterId={characterId} motion={motion} player />
       </group>
       <group ref={knife}>
         <mesh geometry={shapes.knife} castShadow>
@@ -308,11 +302,11 @@ export function Cast({ frame, characterId }: RoleProps): React.JSX.Element {
     (one) => one !== characterId,
   );
   return (
-    <CharacterEnvIntensity.Provider value={LAMPLIGHT}>
+    <>
       <Cook frame={frame} characterId={characterId} />
       <Feeder frame={frame} characterId={pushes ?? 'freeloader'} />
       <Helper frame={frame} characterId={helps ?? 'bosslady'} />
       <Cat frame={frame} />
-    </CharacterEnvIntensity.Provider>
+    </>
   );
 }

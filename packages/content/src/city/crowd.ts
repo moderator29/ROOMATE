@@ -1441,6 +1441,19 @@ export const CITY_PASSERS = {
 } as const;
 
 /**
+ * How wide a walker goes round the camera (`world/life/roundLens.ts`): this
+ * far to one side of it, eased out from `fromM` in front of it to `fullM`, held
+ * for `holdM`, which takes them past it, and back in by `behindM` behind. Metres.
+ */
+export const LENS_BERTH = {
+  besideM: 1.15,
+  fromM: 4.6,
+  fullM: 1.8,
+  holdM: 1.9,
+  behindM: 3.4,
+} as const;
+
+/**
  * Passers-by crossing the road (the founder, 16 December: "the pedestrian
  * area too ... pedestrians roads and crosses"): at a zebra's kerb some of
  * the groups walking past cross there (`world/life/passers.ts`). At a

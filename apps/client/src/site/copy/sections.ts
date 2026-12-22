@@ -77,7 +77,7 @@ export const WORLD = {
       plot: 'fairlight-square',
       picture: 'square',
       tall: 'square-tall',
-      alt: 'Raccoons dancing by the bandstand in Fairlight Square',
+      alt: 'A cook and a waiter dancing by the snowy bandstand in Fairlight Square, the Landlord unmoved',
       things: ['Dance at The Deep End', 'Stay too late at The Long Night'],
     },
     {

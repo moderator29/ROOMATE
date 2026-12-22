@@ -266,6 +266,12 @@ test('Settings: each choice is kept, and can be tried on the spot', async ({ pag
   await tryIt();
 
   const mode = page.getByTestId('stick-mode-control');
+  /* Straight from a Move that has been pushed about: Fixed stands in its corner all the same. */
+  await mode.getByTestId('segment-fixed').tap();
+  const box = await page.getByTestId('joystick-trial').boundingBox();
+  const corner = await middle(page, 'joystick-pad');
+  expect(corner.x - (box?.x ?? 0), 'from the left').toBeCloseTo(16 + 61, 0);
+  expect((box?.y ?? 0) + (box?.height ?? 0) - corner.y, 'from the foot').toBeCloseTo(16 + 61, 0);
   await mode.getByTestId('segment-off').tap();
   await expect(page.getByTestId('stick-mode-note')).toHaveText(/still works/);
   await expect(page.getByTestId('joystick-trial').locator('*')).toHaveCount(0);

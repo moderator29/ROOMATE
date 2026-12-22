@@ -165,7 +165,7 @@
 /* Which way he is being sent: a small arrow head riding on the rim. */
 .heading {
   position: absolute;
-  inset: -13px;
+  inset: -9px;
   opacity: 0;
   transform: rotate(var(--heading, 0rad));
   transition: opacity var(--rm-dur-press) var(--rm-ease-out);

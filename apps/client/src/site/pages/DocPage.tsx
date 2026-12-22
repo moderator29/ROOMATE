@@ -108,12 +108,19 @@ export function DocPage({ page }: DocPageProps): React.JSX.Element {
   const current = useReading(ids);
   useArrival();
   const [open, setOpen] = useState(false);
+  const pages = useRef<HTMLElement>(null);
+  /* On a phone the row runs off the side: start it with this page in view. */
+  useEffect(() => {
+    const row = pages.current;
+    const here = row?.querySelector('[aria-current]');
+    if (row !== null && here instanceof HTMLElement) row.scrollLeft = here.offsetLeft - row.clientWidth / 3;
+  }, [page]);
   return (
     <>
       <Nav current={page} />
       <main id="main" tabIndex={-1} className={styles.page} data-testid={`site-page-${page}`}>
         <header className={cx(styles.top, sections[PAGE_HOUR[page]])}>
-          <nav className={styles.pages} aria-label={HELP.sections}>
+          <nav ref={pages} className={styles.pages} aria-label={HELP.sections}>
             {RELATED.map((link) => (
               <SiteLink
                 key={link.page}

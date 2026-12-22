@@ -34,7 +34,9 @@ import {
   workplaceById,
   APPROACH,
   clearedForBreakfast,
+  BREAKFAST_HOUR,
   DEAD_OF_NIGHT_HOME,
+  MORNING_HOME,
   KITCHEN_3AM,
   FLAT_3B,
   HOME_UNIT,
@@ -832,7 +834,9 @@ export function FlatGame({
               director={showcaseOn}
               {...(showcaseOn && showing === 'kitchen-3am'
                 ? { hours: KITCHEN_3AM.hour, homeLight: DEAD_OF_NIGHT_HOME }
-                : {})}
+                : showcaseOn
+                  ? { hours: BREAKFAST_HOUR, homeLight: MORNING_HOME }
+                  : {})}
               {...(inDeepEnd || inClose ? { outside: 'own' as const } : {})}
               {...(commerceLight === undefined ? {} : { hours: commerceLight })}
             >

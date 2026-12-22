@@ -16,8 +16,9 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import { ModelBoundary } from '../../scene/ModelBoundary.tsx';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Html, useGLTF } from '@react-three/drei';
-import type { Group } from 'three';
+import { type Group, PerspectiveCamera } from 'three';
 import {
+  CAMERA,
   CAT_LOOK,
   CONTAINER_TIMING,
   containerFor,
@@ -118,7 +119,7 @@ function Director({
 }): null {
   /* One reusable slot per camera key, so a frame allocates nothing (SYS-108). */
   const pool = useMemo(
-    () => scene.camera.map(() => ({ t: 0, values: [0, 0, 0, 0, 0, 0] })),
+    () => scene.camera.map(() => ({ t: 0, values: [0, 0, 0, 0, 0, 0, 0] })),
     [scene.camera],
   );
   const keys = useRef<{ t: number; values: number[] }[]>([]);
@@ -140,9 +141,10 @@ function Director({
       slot.values[3] = key.azimuth;
       slot.values[4] = key.pitch;
       slot.values[5] = key.distance;
+      slot.values[6] = key.fov ?? CAMERA.fov;
       live.push(slot);
     });
-    const [tx = 0, ty = 0, tz = 0, azimuth = 0, pitch = 45, distance = 8] = glide(
+    const [tx = 0, ty = 0, tz = 0, azimuth = 0, pitch = 45, distance = 8, fov = CAMERA.fov] = glide(
       live,
       sceneClock.time,
     );
@@ -154,7 +156,21 @@ function Director({
     );
     camera.lookAt(tx, ty, tz);
     directorAzimuth.current = azimuth * DEG;
+    if (camera instanceof PerspectiveCamera && Math.abs(camera.fov - fov) > 0.01) {
+      camera.fov = fov;
+      camera.updateProjectionMatrix();
+    }
   });
+  /* The lens goes back as it was found. */
+  const lens = useThree((state) => state.camera);
+  useEffect(
+    () => () => {
+      if (!(lens instanceof PerspectiveCamera)) return;
+      lens.fov = CAMERA.fov;
+      lens.updateProjectionMatrix();
+    },
+    [lens],
+  );
   return null;
 }
 
@@ -230,6 +246,7 @@ function Actor({
     m.expression = state.expression;
     m.sauce = state.sauce;
     m.crumbs = state.crumbs;
+    m.talk = state.chews ? chewing(sceneClock.time) : 0;
     m.gesture =
       state.gesture === null
         ? null
@@ -258,6 +275,10 @@ function Actor({
     </group>
   );
 }
+
+/** How far the jaw is down, mid-mouthful: a slow grind, with a rest in it. */
+const chewing = (t: number): number =>
+  Math.max(0, Math.sin(t * 8.4)) * 0.45 * (t % 2.6 < 2 ? 1 : 0);
 
 /** Just over the floor, so the floor never fights it. */
 const CONTACT_LIFT_M = 0.011;
@@ -366,19 +387,19 @@ function PropPiece({ prop }: { readonly prop: SceneProp }): React.JSX.Element {
   });
   return (
     <group ref={group} position={[...prop.at]} rotation={[0, prop.turn * DEG, 0]}>
-      <Piece kind={prop.kind} />
+      <Piece prop={prop} />
     </group>
   );
 }
 
-function Piece({ kind }: { readonly kind: SceneProp['kind'] }): React.JSX.Element {
-  switch (kind) {
+function Piece({ prop }: { readonly prop: SceneProp }): React.JSX.Element {
+  switch (prop.kind) {
     case 'pizza-box':
       return <PizzaBox />;
     case 'pizza-slice':
       return <PizzaSlice />;
     case 'cereal-box':
-      return <SpiltBox />;
+      return <SpiltBox name={prop.label} />;
     case 'empty-bowl':
       return <EmptyBowl />;
     case 'cereal-crumbs':

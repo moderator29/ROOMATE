@@ -118,6 +118,19 @@ export const DAY_HOME: HomeLightLook = {
 };
 
 /**
+ * Eight in the morning, for a scene: a low warm sun in at the street-side
+ * windows, long across the table and the boards, and the room behind it
+ * still half asleep. The clock's own sun is in the east at that hour, where
+ * the living room has no window, so left to it the room is only filled.
+ */
+export const MORNING_HOME: HomeLightLook = {
+  ...DAY_HOME,
+  fillScale: 0.5,
+  sunScale: 0,
+  key: { colour: '#ffb673', intensity: 5.2, from: [-4.2, 4.7, -9] },
+};
+
+/**
  * The dead of night, 1am to 5am (the 3am kitchen thief, COM-095). Every lamp
  * is off: the moon is at the window, the strip over the hob is the one warm
  * thing left on, and an open fridge is the key light.

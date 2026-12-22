@@ -250,6 +250,33 @@ function ToolShape({ tool }: { readonly tool: HandTool }): React.JSX.Element {
           />
         </>
       );
+    case 'log':
+      return (
+        <>
+          {/* Open at today, and a pencil laid down the middle of it. */}
+          <Piece
+            geometry="box"
+            colour={C.log}
+            at={[0, 0, 0.05]}
+            size={[0.2, 0.012, 0.15]}
+            turn={[0.5, 0, 0]}
+          />
+          <Piece
+            geometry="box"
+            colour={C.letters}
+            at={[0, 0.011, 0.054]}
+            size={[0.186, 0.008, 0.138]}
+            turn={[0.5, 0, 0]}
+          />
+          <Piece
+            geometry="tube"
+            colour={C.pencil}
+            at={[0.02, 0.024, 0.05]}
+            size={[0.005, 0.12, 0.005]}
+            turn={[Math.PI / 2 + 0.5, 0, 0.5]}
+          />
+        </>
+      );
     case 'mug':
       return <Piece geometry="tube" colour={C.mug} at={[0, 0, 0.03]} size={[0.04, 0.09, 0.04]} />;
     case 'bin-bag':
@@ -320,6 +347,10 @@ export function toolsNow(
     return inHand !== null && OWN_FEET.has(clip) ? [{ tool: inHand, grip: { kind: 'right' } }] : [];
   }
   const listed = toolsAt(clip, share);
+  /* Both paws up in front of him, and it is the log he has them on, not a phone. */
+  if (clip === 'phone-type' && pickedUp === 'log') {
+    return [...listed, { tool: 'log', grip: { kind: 'between' } }];
+  }
   if (clip === 'pick-up' && pickedUp !== null && share >= PICK_UP_FROM) {
     return [...listed, { tool: pickedUp, grip: { kind: 'right' } }];
   }

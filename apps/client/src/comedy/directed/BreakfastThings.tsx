@@ -5,8 +5,18 @@
  * here, small enough to need no file.
  */
 
-import { useLayoutEffect, useMemo, useRef } from 'react';
-import { Color, DoubleSide, type InstancedMesh, Matrix4, Mesh, Object3D, Vector2 } from 'three';
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import {
+  CanvasTexture,
+  Color,
+  DoubleSide,
+  type InstancedMesh,
+  Matrix4,
+  Mesh,
+  Object3D,
+  SRGBColorSpace,
+  Vector2,
+} from 'three';
 import { FOOD_PROPS } from '@roomate/content';
 import { foodParts } from '../../scene/props/food/index.ts';
 import { paintedMaterialFor } from '../../scene/props/materials.ts';
@@ -14,11 +24,45 @@ import { paintParts, placeParts } from '../../scene/props/shapes.tsx';
 
 const HERE = new Matrix4();
 const BOX = 'food-breakfast-cereal';
+/** Its size, should the shop ever stop selling it. */
+const SIZE = { width: 0.243, depth: 0.112, height: 0.304 } as const;
 
-/** The shop's cereal box, down on its back with its mouth open. */
-export function SpiltBox(): React.JSX.Element {
-  const tall = FOOD_PROPS[BOX]?.height ?? 0.3;
-  const deep = FOOD_PROPS[BOX]?.depth ?? 0.11;
+const LABEL = { wide: 0.2, high: 0.05, dots: 1024 } as const;
+
+/** A strip of paper with somebody's name on it, in his own capitals. */
+function nameStrip(name: string): CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = LABEL.dots;
+  canvas.height = (LABEL.dots * LABEL.high) / LABEL.wide;
+  const ink = canvas.getContext('2d');
+  if (ink !== null) {
+    ink.fillStyle = '#fff6d6';
+    ink.fillRect(0, 0, canvas.width, canvas.height);
+    ink.fillStyle = '#171d33';
+    ink.textAlign = 'center';
+    ink.textBaseline = 'middle';
+    const words = name.toUpperCase();
+    let size = canvas.height * 0.78;
+    const set = (): void => {
+      ink.font = `850 ${String(Math.round(size))}px 'Mona Sans', system-ui, sans-serif`;
+    };
+    set();
+    size *= Math.min(1, (canvas.width * 0.9) / Math.max(1, ink.measureText(words).width));
+    set();
+    ink.fillText(words, canvas.width / 2, canvas.height * 0.53);
+  }
+  const made = new CanvasTexture(canvas);
+  made.colorSpace = SRGBColorSpace;
+  made.anisotropy = 8;
+  return made;
+}
+
+/**
+ * The shop's cereal box, over on its side with its mouth open, and the name
+ * on it the right way up: whoever wrote it wrote it after it fell.
+ */
+export function SpiltBox({ name }: { readonly name?: string | undefined }): React.JSX.Element {
+  const { height: tall, depth: deep, width: wide } = FOOD_PROPS[BOX] ?? SIZE;
   const made = useMemo(
     () =>
       paintParts(placeParts(foodParts(BOX, tall), HERE)).map((painted) => {
@@ -32,13 +76,21 @@ export function SpiltBox(): React.JSX.Element {
       }),
     [tall],
   );
+  const strip = useMemo(() => (name === undefined ? null : nameStrip(name)), [name]);
+  useEffect(() => () => strip?.dispose(), [strip]);
   return (
-    <group position={[0, deep / 2, -tall / 2]} rotation={[Math.PI / 2, 0, 0]}>
-      <group rotation={[0, Math.PI, 0]}>
+    <group>
+      <group position={[tall / 2, wide / 2, 0]} rotation={[0, 0, Math.PI / 2]}>
         {made.map((mesh) => (
           <primitive key={mesh.uuid} object={mesh} />
         ))}
       </group>
+      {strip === null ? null : (
+        <mesh position={[0.02, wide * 0.56, deep / 2 + 0.004]} rotation={[0, 0, 0.05]}>
+          <planeGeometry args={[LABEL.wide, LABEL.high]} />
+          <meshStandardMaterial map={strip} roughness={0.9} />
+        </mesh>
+      )}
     </group>
   );
 }

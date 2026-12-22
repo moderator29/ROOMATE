@@ -63,6 +63,8 @@ export interface Blocking {
   readonly sauce?: number;
   /** Crumbs on his chin, 0 to 1 (`Motion.crumbs`). He has not noticed. */
   readonly crumbs?: number;
+  /** Still eating: the jaw works, with nothing in his paws to explain it. */
+  readonly chews?: true;
 }
 
 /** A line said over a raccoon's head, as a bubble. */
@@ -89,6 +91,8 @@ export interface SceneProp {
   readonly at: readonly [number, number, number];
   /** Degrees about y. */
   readonly turn: number;
+  /** A name on it, on a strip of paper. */
+  readonly label?: string;
   /** Seconds it is picked up; left out, it stays. */
   readonly takenAt?: number;
 }
@@ -109,6 +113,8 @@ export interface ShotKey {
   readonly pitch: number;
   /** Metres from the target. */
   readonly distance: number;
+  /** Degrees the lens sees, top to bottom. The home camera's own, unless it says. */
+  readonly fov?: number;
   /** A hard cut to this key: the glide before it holds, and starts again here. */
   readonly cut?: boolean;
 }

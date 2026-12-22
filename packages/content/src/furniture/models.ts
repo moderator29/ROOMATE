@@ -92,8 +92,8 @@ export const FURNITURE_MODELS: Readonly<Partial<Record<ObjectKind, FurnitureMode
   'picnic-table': model('ph-wooden-picnic-table'),
   'menu-board': model('ph-standing-chalkboard-01'),
   'park-lamp': model('ph-street-lamp-01', 'height'),
-  /* Our own (Meshy, the home set): no CC0 wardrobe or appliance fits. A bed is
-     built (`scene/props/kinds/fine.ts`), so its made duvet can be turned back. */
+  /* Our own (Meshy, the home set): no CC0 bed, wardrobe or appliance fits. */
+  bed: { ...model('rm-bed-upholstered-grey'), stands: 1 },
   wardrobe: model('rm-wardrobe-oak'),
   fridge: model('rm-fridge-steel'),
   cooker: model('rm-cooker-steel'),
@@ -105,6 +105,16 @@ export const FURNITURE_MODELS: Readonly<Partial<Record<ObjectKind, FurnitureMode
 
 /** A single bed: the oak frame, so the two bedrooms are not twins. */
 /** A lamp standing on the floor and tall: the floor lamp, not the desk lamp. */
+/**
+ * The single bed, cut into named parts (`tools/world/split-bed.ts`): the
+ * model is unchanged to look at, but its made duvet and its pillow are nodes
+ * of their own, so a sleeper's cover can take the made duvet's place.
+ */
+const SINGLE_BED: FurnitureModel = { ...model('rm-bed-double-oak'), stands: 0.97 };
+
+/** The names of a cut bed's parts, inside the group named for the bed's object id. */
+export const BED_NODES = { frame: 'frame', duvet: 'duvet', pillow: 'pillow-1' } as const;
+
 const FLOOR_LAMP = model('rm-floor-lamp-linen', 'height');
 
 /**
@@ -133,6 +143,7 @@ export function furnitureModelFor(object: InteriorObjectDef): FurnitureModel | u
     const onFloor = (object.elevation ?? 0) < 0.05 && object.height >= 1.1;
     return onFloor ? FLOOR_LAMP : FURNITURE_MODELS['table-lamp'];
   }
+  if (object.kind === 'bed' && object.width <= 1.25) return SINGLE_BED;
   /* An island keeps its built waterfall ends and seating overhang. */
   if (object.kind === 'counter' && object.look === 'island') return undefined;
   return FURNITURE_MODELS[object.kind];
@@ -140,7 +151,11 @@ export function furnitureModelFor(object: InteriorObjectDef): FurnitureModel | u
 
 /** Every model the catalogue can ask for. */
 export const FURNITURE_ASSETS: readonly string[] = [
-  ...new Set([...Object.values(FURNITURE_MODELS).map((m) => m.asset), FLOOR_LAMP.asset]),
+  ...new Set([
+    ...Object.values(FURNITURE_MODELS).map((m) => m.asset),
+    FLOOR_LAMP.asset,
+    SINGLE_BED.asset,
+  ]),
 ];
 
 /** The served path of a furniture model at a level of detail. */

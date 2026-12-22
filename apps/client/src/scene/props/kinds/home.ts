@@ -700,9 +700,9 @@ export function socket(o: InteriorObjectDef): Part[] {
       node: DEVICE_NODE.plug,
       pivot: plugAt,
     }),
-    // The lead: a real cable lying slack across the floor to the stand and up
-    // its back to the set. It was two 1 cm rods at right angles, which read
-    // as a wire frame standing beside the television.
+    // The lead: a real cable lying slack across the floor and in under the
+    // stand. It was two 1 cm rods at right angles, and the upright one stood
+    // free of the stand like a pole from the floor to the set's corner.
     tube(
       PROPS.charcoal,
       [0, floor, face],
@@ -711,8 +711,6 @@ export function socket(o: InteriorObjectDef): Part[] {
         [0.06, 0.006, SOCKET_LEAD.runM * 0.3],
         [-0.05, 0.006, SOCKET_LEAD.runM * 0.65],
         [0, 0.006, SOCKET_LEAD.runM - 0.03],
-        [0, SOCKET_LEAD.riseM * 0.35, SOCKET_LEAD.runM],
-        [0, SOCKET_LEAD.riseM, SOCKET_LEAD.runM],
       ],
       0.005,
       { sides: 5 },

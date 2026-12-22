@@ -7,17 +7,17 @@
  * thing is made: turned on a lathe where it is turned, bent where it is
  * bent, eased on its edges where it is moulded. They stay merged into the
  * room's painted meshes, so they cost triangles and no draw call
- * (`builtCost.test.ts` holds the flat to a ceiling).
+ * (`builtCost.test.ts` holds the flat to a ceiling). Porcelain and chrome are
+ * painted, not polished: a polished surface of their own was two more draws
+ * a frame for the whole room.
  *
  * The object's box in the content is still the truth: every piece fits its
  * width, depth and height, and anything sat on keeps its top where it was.
  */
 
-import { KIT_COLOURS, PALETTE, PROPS, REST, type InteriorObjectDef } from '@roomate/content';
+import { KIT_COLOURS, PALETTE, PROPS, type InteriorObjectDef } from '@roomate/content';
 import { ball, box, cylinder, disc, lathe, soft, tube, type Part, type Vec3 } from '../shapes.tsx';
 
-/** Polished: porcelain and chrome hold a highlight. */
-const GLOSS = { surface: 'gloss' } as const;
 const CHROME = KIT_COLOURS.chrome;
 
 /** Four points round a square of half-side `r` at height `y`, corners on the diagonals. */
@@ -388,7 +388,7 @@ export function toilet(o: InteriorObjectDef): Part[] {
         [rim * 0.5, seat * 0.62],
         [0, seat * 0.56],
       ],
-      { scale: oval, ...GLOSS },
+      { scale: oval },
     ),
     disc(PROPS.water, [0, seat * 0.7, centre], rim * 0.5, { scale: oval }),
     /* The seat: a ring with a soft top, a hair proud of the rim. */
@@ -424,10 +424,9 @@ export function toilet(o: InteriorObjectDef): Part[] {
       [0, seat + (h - seat) * 0.5 - 0.02, back + 0.1],
       [w * 0.8, h - seat, 0.18],
       0.03,
-      GLOSS,
     ),
-    soft(PROPS.porcelain, [0, h - 0.004, back + 0.102], [w * 0.84, 0.036, 0.2], 0.014, GLOSS),
-    cylinder(CHROME, [0, h + 0.017, back + 0.1], [0.026, 0.028, 0.012], GLOSS),
+    soft(PROPS.porcelain, [0, h - 0.004, back + 0.102], [w * 0.84, 0.036, 0.2], 0.014),
+    cylinder(CHROME, [0, h + 0.017, back + 0.1], [0.026, 0.028, 0.012]),
     /* The hinge blocks, and the feed pipe down to the wall valve. */
     ...[-1, 1].map((side) =>
       cylinder(
@@ -436,7 +435,6 @@ export function toilet(o: InteriorObjectDef): Part[] {
         [0.012, 0.012, 0.02],
         {
           turn: [0, 0, Math.PI / 2],
-          ...GLOSS,
         },
       ),
     ),
@@ -450,7 +448,6 @@ export function toilet(o: InteriorObjectDef): Part[] {
         [w * 0.33, seat * 0.34, back + 0.004],
       ],
       0.007,
-      GLOSS,
     ),
   ];
 }
@@ -478,7 +475,7 @@ export function basin(o: InteriorObjectDef): Part[] {
         [r * 0.5, h - 0.15],
         [0, h - 0.15],
       ],
-      { scale: [1, 1, 0.82], ...GLOSS },
+      { scale: [1, 1, 0.82] },
     ),
     lathe(
       PROPS.porcelain,
@@ -496,12 +493,12 @@ export function basin(o: InteriorObjectDef): Part[] {
         [r * 0.2, h - 0.118],
         [0, h - 0.12],
       ],
-      { scale: oval, ...GLOSS },
+      { scale: oval },
     ),
     disc(PROPS.water, [0, h - 0.085, 0.01], r * 0.56, { scale: oval }),
-    cylinder(CHROME, [0, h - 0.116, 0.01], [0.022, 0.022, 0.006], GLOSS),
+    cylinder(CHROME, [0, h - 0.116, 0.01], [0.022, 0.022, 0.006]),
     /* The tap: a foot, a swan neck, a lever. */
-    cylinder(CHROME, [0, h + 0.012, tapZ], [0.022, 0.026, 0.028], GLOSS),
+    cylinder(CHROME, [0, h + 0.012, tapZ], [0.022, 0.026, 0.028]),
     tube(
       CHROME,
       [0, 0, 0],
@@ -513,7 +510,7 @@ export function basin(o: InteriorObjectDef): Part[] {
         [0, h + 0.15, tapZ + 0.135],
       ],
       0.011,
-      { sides: 6, ...GLOSS },
+      { sides: 6 },
     ),
     tube(
       CHROME,
@@ -524,7 +521,6 @@ export function basin(o: InteriorObjectDef): Part[] {
         [0.085, h + 0.075, tapZ + 0.012],
       ],
       0.007,
-      GLOSS,
     ),
     soft(PROPS.linenBlue, [-r * 0.62, h + 0.012, -d * 0.2], [0.075, 0.024, 0.05], 0.01, {
       turn: [0, 0.5, 0],
@@ -570,7 +566,7 @@ export function desk(o: InteriorObjectDef): Part[] {
             [0.045, 0, 0],
           ],
           0.004,
-          { sides: 5, ...GLOSS },
+          { sides: 5 },
         ),
       ];
     }),
@@ -672,213 +668,4 @@ export function bottle(o: InteriorObjectDef): Part[] {
       { sides: 9 },
     ),
   ];
-}
-
-/**
- * The names of a bed's made duvet, so whoever puts a sleeper under a cover
- * can turn the made one back first (`scene/duvet.ts` draws the sleeper's).
- * A single bed has one; a double has a half each side of its centre line,
- * so one sleeper's half can go while the other stays made.
- */
-export const BED_NODE = {
-  duvet: 'duvet',
-  duvetLeft: 'duvet-left',
-  duvetRight: 'duvet-right',
-} as const;
-
-/** Wider than this, a bed sleeps two and its duvet is in two halves. */
-const DOUBLE_FROM = 1.25;
-/** How far the made duvet reaches up the bed from its foot, as a share of the mattress. */
-const DUVET_REACH = 0.66;
-const DUVET_THICK = 0.11;
-const PILLOW = { width: 0.62, depth: 0.38, height: 0.12 } as const;
-
-/** A cushion's crown: half an ellipse, turned, to be stretched over a pillow's case. */
-const CROWN: readonly (readonly [number, number])[] = [
-  [0.5, 0],
-  [0.46, 0.2],
-  [0.36, 0.36],
-  [0.2, 0.46],
-  [0, 0.5],
-];
-
-/**
- * A pillow lying at `at` (the middle of its underside), `high` at its crown:
- * a case with eased edges and a flange, plumped by a soft crown. Turned, it
- * stands against a headboard.
- */
-function pillow(colour: string, at: Vec3, width: number, high: number, turn?: Vec3): Part[] {
-  const lean = turn === undefined ? {} : { turn };
-  const [x, y, z] = at;
-  return [
-    soft(colour, [x, y + high * 0.3, z], [width, high * 0.6, PILLOW.depth], high * 0.3, {
-      ...lean,
-      smooth: true,
-    }),
-    lathe(colour, [x, y + high * 0.42, z], CROWN, {
-      sides: 14,
-      scale: [width * 0.94, high * 1.16, PILLOW.depth * 0.94],
-      ...lean,
-    }),
-  ];
-}
-
-/** The duvet names a bed of this width carries. */
-export function bedDuvetNodes(width: number): readonly string[] {
-  return width > DOUBLE_FROM ? [BED_NODE.duvetLeft, BED_NODE.duvetRight] : [BED_NODE.duvet];
-}
-
-/**
- * A bed: an oak platform on tapered legs, an upholstered headboard, a
- * mattress with a fitted sheet, plump pillows at the head, and a made duvet
- * turned back at the chest with a throw across its foot.
- *
- * The contract's numbers are read, never restated: the mattress top is the
- * rest anchor's `surfaceY` and each pillow is centred on a rest anchor. The
- * duvet is a node of its own (`BED_NODE`), in the palette's linen and white,
- * a shade off the sleeper's cover (`REST.cover`), so the made bed and the
- * slept-in one read as the same bedding.
- */
-export function bed(o: InteriorObjectDef): Part[] {
-  const { width: w, depth: d, height: h } = o;
-  const top = o.restAt?.[0]?.surfaceY ?? h * 0.93;
-  const mattress = 0.2;
-  const deck = top - mattress;
-  const head = -d / 2;
-  const length = d - 0.12;
-  /* The house palette, or the interior kit's on a kit bed: one bedding, two finishes. */
-  const kit = o.look === 'modern';
-  const wood = kit ? KIT_COLOURS.oak : PROPS.woodPale;
-  const legWood = kit ? KIT_COLOURS.timber : PALETTE.woodWarm;
-  const shadowLine = kit ? KIT_COLOURS.joinery : PROPS.charcoal;
-  const upholstery = kit ? KIT_COLOURS.sill : PROPS.rugStripe;
-  const cloth = kit ? KIT_COLOURS.cream : PROPS.linen;
-  const white = kit ? KIT_COLOURS.appliance : PROPS.applianceWhite;
-  const stitch = kit ? KIT_COLOURS.sill : PROPS.applianceShade;
-  const throwCloth = kit ? KIT_COLOURS.timber : PROPS.linenBlue;
-  /* Where each head lies, in the bed's own frame: the rest anchors, turned back by the bed's rotation. */
-  const turn = (o.rotation * Math.PI) / 180;
-  const heads = (o.restAt ?? []).map((rest): readonly [number, number, number] => {
-    const dx = rest.x - o.x;
-    const dz = rest.z - o.z;
-    return [
-      dx * Math.cos(turn) - dz * Math.sin(turn),
-      dx * Math.sin(turn) + dz * Math.cos(turn),
-      rest.pillowM ?? PILLOW.height,
-    ];
-  });
-  /* One pillow under each head, as high as the contract says it stands (`RestAnchor.pillowM`). */
-  const pillows = heads.length > 0 ? heads : [[0, head + 0.36, PILLOW.height] as const];
-  const pillowWidth = Math.min(PILLOW.width, w / pillows.length - 0.16);
-  const duvetLength = length * DUVET_REACH;
-  const duvetZ = d / 2 - 0.04 - duvetLength / 2;
-  const halves = bedDuvetNodes(w);
-
-  /* The headboard: a padded board of panels, each a cushion standing proud of its backing. */
-  const boardHeight = 0.86;
-  const boardBase = deck - 0.02;
-  const columns = Math.max(2, Math.round(w / 0.42));
-  const rows = 2;
-  const panelW = (w - 0.04) / columns;
-  const panelH = (boardHeight - 0.04) / rows;
-  const headboard: Part[] = [
-    soft(upholstery, [0, boardBase + boardHeight / 2, head + 0.035], [w, boardHeight, 0.07], 0.02),
-  ];
-  for (let column = 0; column < columns; column += 1) {
-    for (let row = 0; row < rows; row += 1) {
-      headboard.push(
-        soft(
-          upholstery,
-          [
-            -w / 2 + 0.02 + panelW * (column + 0.5),
-            boardBase + 0.02 + panelH * (row + 0.5),
-            head + 0.075,
-          ],
-          [panelW - 0.012, panelH - 0.012, 0.045],
-          0.02,
-        ),
-      );
-    }
-  }
-
-  const parts: Part[] = [
-    /* The frame: an oak rail round the mattress on a dark recessed plinth, on splayed tapered legs. */
-    soft(wood, [0, deck - 0.05, 0.02], [w + 0.03, 0.13, d - 0.02], 0.014),
-    box(shadowLine, [0, deck - 0.15, 0.02], [w - 0.1, 0.08, d - 0.16]),
-    ...corners(1, 0).map(([sx, , sz]) =>
-      tube(
-        legWood,
-        [0, 0, 0],
-        [
-          [sx * (w / 2 - 0.1), deck - 0.12, sz * (d / 2 - 0.14)],
-          [sx * (w / 2 - 0.05), 0.012, sz * (d / 2 - 0.08)],
-        ],
-        0.021,
-        { sides: 6 },
-      ),
-    ),
-    ...headboard,
-    /* The mattress, and the fitted sheet a hair proud of it at the head end. */
-    soft(stitch, [0, top - mattress / 2, 0.03], [w - 0.06, mattress, length], 0.045),
-    soft(
-      white,
-      [0, top - 0.018, head + 0.08 + (length * (1 - DUVET_REACH)) / 2],
-      [w - 0.07, 0.04, length * (1 - DUVET_REACH) + 0.1],
-      0.018,
-    ),
-    /* A plump pillow under each head, and a second stood against the headboard behind it. */
-    ...pillows.flatMap(([x, z, high]) => [
-      ...pillow(white, [x, top, Math.max(z, head + 0.16 + PILLOW.depth / 2)], pillowWidth, high),
-      ...pillow(stitch, [x, top + 0.2, head + 0.17], pillowWidth * 0.94, 0.13, [
-        Math.PI / 2 - 0.24,
-        0,
-        0,
-      ]),
-    ]),
-  ];
-  /* The made duvet: one piece on a single, a half each side of the centre line on a double. */
-  halves.forEach((node, i) => {
-    const half = halves.length === 1 ? w + 0.06 : w / 2 + 0.03;
-    const x = halves.length === 1 ? 0 : (i === 0 ? -1 : 1) * (half / 2);
-    const named = { node, pivot: [x, top, duvetZ] as Vec3 };
-    const surface = top + DUVET_THICK - 0.01;
-    parts.push(
-      /* The body of it, thick, falling a little over the sides and the foot. */
-      soft(
-        cloth,
-        [x, top + DUVET_THICK / 2 - 0.01, duvetZ + 0.02],
-        [half, DUVET_THICK, duvetLength + 0.08],
-        0.04,
-        named,
-      ),
-      /* Quilting: soft channels down its length, a shade deeper, standing a hair proud. */
-      ...[-1, 0, 1].map((line) =>
-        soft(
-          stitch,
-          [x + line * half * 0.25, surface + 0.004, duvetZ - 0.08],
-          [half * 0.2, 0.016, duvetLength - 0.34],
-          0.008,
-          named,
-        ),
-      ),
-      /* The sheet turned back over its top edge: a fat roll, then the flat of the turn-down. */
-      soft(
-        white,
-        [x, surface + 0.012, duvetZ - duvetLength / 2 + 0.03],
-        [half - 0.004, 0.06, 0.09],
-        0.028,
-        { ...named, smooth: true },
-      ),
-      soft(
-        white,
-        [x, surface + 0.004, duvetZ - duvetLength / 2 + 0.07 + REST.cover.fold.depth],
-        [half - 0.006, 0.02, REST.cover.fold.depth * 2],
-        0.009,
-        named,
-      ),
-      /* A folded throw across the foot, in the flat's blue: it goes with the duvet. */
-      soft(throwCloth, [x, surface + 0.018, d / 2 - 0.3], [half + 0.012, 0.045, 0.36], 0.02, named),
-    );
-  });
-  return parts;
 }

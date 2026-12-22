@@ -45,7 +45,7 @@
 
 .share,
 .friends {
-  --cat: min(18cqw, 44cqh);
+  --cat: min(16.5cqw, 42cqh);
   --name: clamp(30px, 2.8vw, 52px);
 }
 
@@ -122,6 +122,42 @@
   transform: none;
 }
 
+/* You: nobody there yet, and already owing. */
+.you {
+  position: relative;
+  opacity: 0;
+  transition: opacity var(--motion-cinema) var(--ease-enter);
+  transition-delay: calc(var(--i) * 80ms);
+}
+
+.on .you {
+  opacity: 1;
+}
+
+.you img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 384 / 557;
+}
+
+.you span {
+  position: absolute;
+  top: 57%;
+  right: 0;
+  left: 0;
+  font-size: calc(var(--cat) * 0.2);
+  font-stretch: var(--site-wide);
+  font-weight: 850;
+  line-height: 1;
+  text-align: center;
+}
+
+/* Everybody else has ducked: it was you all along. */
+.alone {
+  animation: due var(--motion-cinema) var(--ease-enter);
+}
+
 /* Asked for money: only the ears are left, listening. */
 .on .ducked {
   transform: translateY(80%);
@@ -167,10 +203,16 @@
   }
 }
 
+@media (max-width: 380px) {
+  .foot > button {
+    padding: 0 16px;
+  }
+}
+
 @media (max-aspect-ratio: 1/1) {
   .share,
   .friends {
-    --cat: min(34cqw, 42cqh);
+    --cat: min(27cqw, 42cqh);
   }
 
   .share {

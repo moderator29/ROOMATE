@@ -82,16 +82,23 @@
   margin-right: -12px;
 }
 
-/* On a wide screen the walls stand behind these two, so they get a tab of snow. */
+/* On a wide screen a wall in shade stands behind these two, so the type is snow. */
 @media (min-aspect-ratio: 1/1) {
-  .over .actions {
-    padding: 0 6px;
-    border-radius: var(--site-r);
-    background: var(--site-snow);
+  .over::before {
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    right: 0;
+    width: min(46%, 620px);
+    height: 190px;
+    background: radial-gradient(farthest-side at 100% 0, var(--site-ink), transparent);
+    content: '';
+    opacity: 0.72;
+    pointer-events: none;
   }
 
-  .over .menu {
-    margin-right: 0;
+  .over .actions {
+    color: var(--site-snow);
   }
 }
 

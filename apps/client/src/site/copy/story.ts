@@ -44,6 +44,8 @@ export const RENT_COINS = 1200;
 
 /** One rent jar, and nobody but the player reaching for it: how the game works. */
 export const TOGETHER = {
+  /** Written inside the empty outline beside the flatmates. */
+  you: 'you',
   title: 'Rent is due. Who has it?',
   lede: '1200 coins, every seven days. Tap a flatmate to ask for their share.',
   friendsLabel: 'Ask a flatmate for the rent',
@@ -113,7 +115,7 @@ export const COMING = {
     {
       id: 'seasons',
       title: 'Seasonal events',
-      body: 'The city dressed for the time of year, with things to do that only happen then.',
+      body: 'The city dressed for the time of year, with things to do only then.',
       status: 'planned',
     },
     {

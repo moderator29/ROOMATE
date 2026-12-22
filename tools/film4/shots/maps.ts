@@ -11,8 +11,9 @@ const row = (place: string): string => id(`row-${RIVERSIDE}/${place}`);
 const mark = (district: string): string => id(`mark-${RIVERSIDE}/${district}`);
 
 /** The map, opened where he stands, at an hour. */
-const map = (at: string, hour: number): { readonly page: string; readonly query: string } => ({
+const map = (at: string, hour: number): Pick<FilmShot, 'page' | 'query' | 'player'> => ({
   page: 'index.html',
+  player: { id: 'freeloader' },
   query: `at=${at}&debug=1&hour=${String(hour)}#map`,
 });
 

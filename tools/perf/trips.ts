@@ -17,20 +17,9 @@
  * software. No frame rate is measured or claimed.
  */
 
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-/* Vite belongs to the client's own package, and the tools borrow it from there. */
-import { build, preview } from '../../apps/client/node_modules/vite/dist/node/index.js';
 import { flag, has, launch, seedScript } from './browser.ts';
 import { HolderSearch } from './heapHolders.ts';
-
-const CLIENT = join(import.meta.dirname, '../../apps/client');
-
-const WAY_IN = `
-import { SEED_DISTRICT as tripStreet } from '@roomate/content';
-import { useWorldLoad as tripLoad } from '../../perf/worldLoad.ts';
-window.__trip = { usePlace, load: tripLoad, street: tripStreet };`;
+import { tripBuild } from './tripBuild.ts';
 
 /** Remembers every context without keeping one alive. */
 const WATCH = `(() => {
@@ -80,31 +69,7 @@ const go = (where: 'street' | 'home'): string => `(async () => {
 })()`;
 
 const trips = Number(flag('trips') ?? '5');
-const out = flag('dist') ?? mkdtempSync(join(tmpdir(), 'roomate-trips-'));
-if (flag('dist') === undefined || has('build')) {
-  await build({
-    root: CLIENT,
-    logLevel: 'error',
-    build: { outDir: out, emptyOutDir: true, sourcemap: false },
-    plugins: [
-      {
-        name: 'trip-way-in',
-        enforce: 'pre',
-        transform: (code: string, id: string) =>
-          id.endsWith('/world/place/placeStore.ts') ? `${code}\n${WAY_IN}` : null,
-      },
-    ],
-  });
-}
-if (has('build')) process.exit(0);
-
-const server = await preview({
-  root: CLIENT,
-  logLevel: 'error',
-  build: { outDir: out },
-  /* Port 0: whichever is free, so a run never lands on somebody else's server. */
-  preview: { port: 0 },
-});
+const server = await tripBuild(flag('dist'), has('build'));
 const browser = await launch();
 try {
   const context = await browser.newContext({
@@ -119,7 +84,7 @@ try {
   );
   await context.addInitScript(WATCH);
   const page = await context.newPage();
-  await page.goto(`${server.resolvedUrls?.local[0] ?? ''}?debug=1#play`, { waitUntil: 'commit' });
+  await page.goto(`${server.url}?debug=1#play`, { waitUntil: 'commit' });
   await page.waitForFunction(
     `performance.getEntriesByName('roomate:first-playable').length > 0`,
     undefined,
@@ -148,5 +113,4 @@ try {
 } finally {
   await browser.close();
   await server.close();
-  if (flag('dist') === undefined) rmSync(out, { recursive: true, force: true });
 }

@@ -409,7 +409,7 @@ function GlbRig({
     /* His face, in his own material: see `face/faceShader.ts`. */
     const rig = FACE_RIGS[characterId];
     face.current = rig === undefined ? null : installFace(scene, rig, characterId);
-    fur.current = installFur(scene, characterId);
+    fur.current = installFur(scene);
     faceDriver.current =
       rig === undefined ? null : new FaceDriver(rig, characterId.length * 2654435761);
     return () => {

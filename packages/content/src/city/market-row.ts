@@ -84,7 +84,7 @@ export const KERB_ZONE_LENGTH = { stop: 12.2, loading: 7.5 } as const;
  * stop is kept clear, and the hall's goods come in through one loading bay
  * on the kerb in front of it, west of its door and clear of the junction,
  * where the delivery van stands. District metres, as the stops are; the
- * hall's door is at x 43.9 on this kerb (`generateDistrict`).
+ * hall's door is at x 41 on this kerb (`generateDistrict`).
  */
 const MARKET_ROW_KERB_ZONES = [
   ...LOOP_ROUTE.stops.map((stop) => ({

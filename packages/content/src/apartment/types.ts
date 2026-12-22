@@ -176,6 +176,7 @@ export type ObjectKind =
   | 'food-peanut-butter'
   | 'food-honey-jar'
   | 'food-hot-sauce'
+  | 'food-breakfast-cereal'
   | 'food-tea-bags'
   | 'food-chocolate-bar'
   | 'food-yoghurt-pot'

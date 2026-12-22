@@ -37,6 +37,7 @@ const MAKERS = {
   'food-peanut-butter': week.peanut,
   'food-honey-jar': week.honey,
   'food-hot-sauce': week.hotSauce,
+  'food-breakfast-cereal': week.cereal,
   'food-tea-bags': week.tea,
   'food-chocolate-bar': week.chocolate,
   'food-yoghurt-pot': week.yoghurt,

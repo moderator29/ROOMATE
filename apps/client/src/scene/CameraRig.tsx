@@ -55,7 +55,7 @@ import { orbitReturn } from '../input/orbitGesture.ts';
 import { indoorArm } from './camera/indoorArm.ts';
 import { wallFadeUniforms } from './camera/wallFade.ts';
 import { keepForeground, stepForegroundFade } from './camera/foregroundFade.ts';
-import { clampPosition, settleAt } from '../input/zoomGesture.ts';
+import { clampPosition, restAt } from '../input/zoomGesture.ts';
 import { useGameStore } from '../game/store.ts';
 import { debugEnabled, perfStats } from '../perf/stats.ts';
 import { useProfile } from '../state/profile.ts';
@@ -382,16 +382,14 @@ export function CameraRig({
         topReachableIndex(),
         readableCeiling(aspect, size.height, outdoors),
       );
-      // Settle onto the nearest stop a moment after the player stops moving,
-      // unless they have pinched into the detail range, which has no stop.
+      // A moment after the player stops moving the camera rests: exactly
+      // where he left it up to the room stop, and on a whole stop above it
+      // (`restAt`). It no longer eases to a stop he did not choose.
       const held = gesture.current;
       const resting =
         !held.gesturing && performance.now() - held.movedAt > CAMERA_FEEL.settleAfterMs;
-      // A pinch may be held anywhere under the ceiling, but it settles on a
-      // whole stop: the last one that still fits, never part way onto a
-      // framing nothing is named after.
       const wantedPosition = resting
-        ? settleAt(held.position, Math.floor(ceiling.current))
+        ? restAt(held.position, ceiling.current, ladderIndexOf('room'))
         : clampPosition(held.position, ceiling.current);
       const easeMs =
         resting && !reducedMotion ? CAMERA_FEEL.ladderSettleMs : CAMERA_FEEL.zoomGestureEaseMs;

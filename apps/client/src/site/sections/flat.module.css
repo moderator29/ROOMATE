@@ -48,7 +48,7 @@
   isolation: isolate;
   background:
     linear-gradient(var(--site-plaster), var(--site-plaster)) 50% 50% / 3.4% 100% no-repeat,
-    linear-gradient(var(--site-plaster), var(--site-plaster)) 50% 36% / 100% 3% no-repeat;
+    linear-gradient(var(--site-plaster), var(--site-plaster)) 50% 33% / 100% 3.4% no-repeat;
 }
 
 .glass::before {
@@ -64,7 +64,7 @@
 .paint {
   position: absolute;
   top: 26%;
-  color: var(--site-snow);
+  color: var(--site-ink);
   left: calc(max(0px, (var(--w) - 100cqw) * 0.62) + var(--site-gutter));
   width: 38cqw;
 }

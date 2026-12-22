@@ -36,7 +36,7 @@
     max(calc(var(--site-dock) + 24px), 8vw);
   margin: 0 calc(-1 * var(--site-gutter));
   border-top: 14px solid var(--site-snow);
-  background: url('/media/landing/brick-night.webp') center top / 560px auto;
+  background: url('/media/landing/wall-night.webp') center top / 900px auto;
   list-style: none;
 }
 
@@ -51,7 +51,7 @@
 .frame {
   position: relative;
   display: block;
-  aspect-ratio: 536 / 604;
+  aspect-ratio: 772 / 780;
 }
 
 .frame > img {
@@ -65,10 +65,10 @@
 .glass,
 .note {
   position: absolute;
-  top: 18.54%;
-  left: 12.31%;
-  width: 75.37%;
-  height: 74.01%;
+  top: 13.89%;
+  left: 15.01%;
+  width: 70.18%;
+  height: 77.29%;
   overflow: hidden;
 }
 

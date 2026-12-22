@@ -241,11 +241,11 @@
 /* A tablet held upright: the picture runs taller than the screen, so it moves up. */
 @media (min-aspect-ratio: 3/5) and (max-aspect-ratio: 1/1) {
   .box {
-    --fy: 0.6;
+    --fy: 0.44;
   }
 
   .title {
-    top: 19.5%;
+    top: 16.5%;
   }
 
   .play {

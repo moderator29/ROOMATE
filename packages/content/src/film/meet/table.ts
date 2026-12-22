@@ -269,7 +269,7 @@ export const FIVE_CHAIRS = shot('chairs', {
   scene: {
     seconds: L + 6.5,
     hour: 23.5,
-    struck: [...EVERY_CHAIR, 'dumbbell-living'],
+    struck: [...EVERY_CHAIR, 'dumbbell-living', 'mirror-dining'],
     dressing: [
       chair('seat-1', TABLE.x - 0.42, TABLE.z - 0.72, 0),
       chair('seat-2', TABLE.x + 0.42, TABLE.z - 0.72, 0),

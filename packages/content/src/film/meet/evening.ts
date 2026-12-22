@@ -69,9 +69,9 @@ export const ALREADY_LAUGHING = shot('laughing', {
       },
     ],
     camera: [
-      { t: 0, target: [3.8, 0.66, 2.5], azimuth: -90, pitch: 15, distance: 3.7, fov: 40 },
-      { t: L + 0.6, target: [3.8, 0.66, 2.5], azimuth: -90, pitch: 15, distance: 3.6, fov: 40 },
-      { t: L + 4.8, target: [4.7, 0.72, 2.4], azimuth: -86, pitch: 15, distance: 3.1, fov: 40 },
+      { t: 0, target: [4.1, 0.66, 2.4], azimuth: -90, pitch: 15, distance: 3.3, fov: 40 },
+      { t: L + 0.6, target: [4.1, 0.66, 2.4], azimuth: -90, pitch: 15, distance: 3.2, fov: 40 },
+      { t: L + 4.8, target: [4.9, 0.74, 2.35], azimuth: -86, pitch: 14, distance: 2.7, fov: 40 },
     ],
   },
 });
@@ -144,14 +144,14 @@ export const QUICK_HUG = shot(
         /* Over the Bill-Payer's shoulder, at the face on it. */
         {
           t: IN,
-          target: [4.4, 0.9, 2.2],
-          azimuth: -52,
+          target: [4.3, 0.84, 2.2],
+          azimuth: -34,
           pitch: 12,
-          distance: 1.95,
+          distance: 2.5,
           fov: 38,
           cut: true,
         },
-        { t: L + 5.2, target: [4.4, 0.92, 2.2], azimuth: -58, pitch: 11, distance: 1.6, fov: 38 },
+        { t: L + 5.2, target: [4.3, 0.88, 2.2], azimuth: -40, pitch: 11, distance: 2.1, fov: 38 },
       ],
     },
   },

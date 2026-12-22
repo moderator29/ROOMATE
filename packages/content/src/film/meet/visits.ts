@@ -171,10 +171,8 @@ export const GLASSHOUSE_FIRE = shot(
         {
           id: 'gymbro',
           blocking: [
-            { from: 0, to: 20, at: [2.95, 1.6], look: [6.4, 2.7], clip: 'pose-flex', expression: 'smug' },
-          ], look: [6.4, 2.7], expression: 'smug' },
             {
-              from: GRIND,
+              from: 0,
               to: 20,
               at: [2.95, 1.6],
               look: [6.4, 2.7],
@@ -305,8 +303,8 @@ export const TABLE_FOR_SIX = shot('six', {
     seconds: L + 3.6,
     hour: 22,
     cast: [
-      stays('banker', [4.15, 6.05], { rest: 'chair-n1', look: 'shopkeeper', expression: 'giggle' }),
-      stays('shopkeeper', [4.85, 6.05], { rest: 'chair-n2', look: 'cook', expression: 'laughing' }),
+      stays('banker', [4.15, 6.05], { rest: 'chair-n1', look: 'shopkeeper', expression: 'happy' }),
+      stays('shopkeeper', [4.85, 6.05], { rest: 'chair-n2', look: 'cook', expression: 'happy' }),
       stays('caretaker', [5.55, 6.05], { rest: 'chair-n3', look: 'cook', expression: 'happy' }),
       {
         id: 'freeloader',
@@ -341,8 +339,8 @@ export const TABLE_FOR_SIX = shot('six', {
       }),
     ],
     camera: [
-      { t: 0, target: [4.75, 0.7, 6.95], azimuth: -118, pitch: 15, distance: 2.7, fov: 46 },
-      { t: L + 3.6, target: [4.6, 0.76, 7.05], azimuth: -122, pitch: 13, distance: 2.3, fov: 46 },
+      { t: 0, target: [4.75, 0.66, 6.85], azimuth: -104, pitch: 21, distance: 3.2, fov: 42 },
+      { t: L + 3.6, target: [4.6, 0.72, 7.0], azimuth: -110, pitch: 18, distance: 2.6, fov: 42 },
     ],
   },
 });

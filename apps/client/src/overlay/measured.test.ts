@@ -1,5 +1,5 @@
 /**
- * A label's size is read off the page once, not once a frame: each read after
+ * A label's size is never read off the page: each read after
  * a write is a layout of the whole page, and the labels over the world are
  * written every frame.
  */
@@ -90,7 +90,7 @@ afterEach(() => {
 const label = (element: Element): HTMLElement => element as unknown as HTMLElement;
 
 describe('the labels over the world', () => {
-  it('are measured once each, however many frames they are placed for', () => {
+  it('are placed for a minute of frames without asking the page once', () => {
     const pips = [40, 44, 60].map((wide) => new Element(wide, new Element(wide)));
     const plates = [90, 120].map((wide) => new Element(wide));
     for (let frame = 0; frame < 60; frame += 1) {
@@ -101,16 +101,19 @@ describe('the labels over the world', () => {
         applyAnchorFit(label(plate), 100 + frame, 300, 390, 844);
       }
     }
-    /* A width and a height for each of the five. It was 840 before. */
-    expect(reads).toBe(10);
+    /* It was 840 reads before, each after a write. */
+    expect(reads).toBe(0);
     expect(laidOut).toBeLessThanOrEqual(1);
   });
 
   it('are known by their new size as soon as their words change', () => {
     const plate = new Element(90);
+    sizeOf(label(plate));
+    /* The browser's first word on it, before it is ever painted. */
+    plate.grow(90);
     expect(sizeOf(label(plate)).width).toBe(90);
     plate.grow(140);
     expect(sizeOf(label(plate)).width).toBe(140);
-    expect(reads).toBe(2);
+    expect(reads).toBe(0);
   });
 });

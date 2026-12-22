@@ -30,19 +30,23 @@ function watch(element: Element): void {
   watcher.observe(element, { box: 'border-box' });
 }
 
+/** A label nobody has measured yet is taken for a finger's width, for the one frame until it is. */
+const UNTOLD: Size = { width: 44, height: 44 };
+
 /**
- * An element's own box, as `offsetWidth` and `offsetHeight` have it: read once
- * the first time it is asked for, and kept up by the browser from then on.
- * Call it as often as you like, after any write.
+ * An element's own box, as `offsetWidth` and `offsetHeight` have it. It is
+ * never read: tags come and go as he walks, and reading each new one was a
+ * layout of its own. The browser says how big it is before it is first
+ * painted, and again whenever its words change.
  */
 export function sizeOf(element: HTMLElement): Size {
   const known = sizes.get(element);
   if (known !== undefined) return known;
-  const size = { width: element.offsetWidth, height: element.offsetHeight };
-  if (typeof ResizeObserver === 'undefined') return size;
-  sizes.set(element, size);
+  if (typeof ResizeObserver === 'undefined')
+    return { width: element.offsetWidth, height: element.offsetHeight };
+  sizes.set(element, UNTOLD);
   watch(element);
-  return size;
+  return UNTOLD;
 }
 
 let glass: Size | null = null;

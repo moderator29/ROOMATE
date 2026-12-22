@@ -26,6 +26,14 @@ export interface PurseStore {
    * again.
    */
   write(next: PurseRecord, expected: number | null): Promise<boolean>;
+  /**
+   * Run `work` with this player's record held against every other writer
+   * that shares the store, other processes included, where the store can do
+   * that. A read, a decision and a write made inside it are one step: the
+   * write cannot lose to somebody else. A store without it relies on the
+   * version check alone, and its callers on reading and deciding again.
+   */
+  alone?<T>(playerId: string, work: () => Promise<T>): Promise<T>;
 }
 
 /** Purses in this process's memory. Gone when the process goes. */
@@ -223,6 +231,23 @@ export class FilePurseStore implements PurseStore {
       throw error;
     }
     return parseRecord(JSON.parse(text));
+  }
+
+  /**
+   * One player's turn, held with a lock file of its own, so two processes
+   * over one directory take turns at a purse instead of racing for it. The
+   * write inside still makes its own check under its own lock: a writer
+   * that does not take turns is refused all the same.
+   */
+  async alone<T>(playerId: string, work: () => Promise<T>): Promise<T> {
+    const path = this.#path(playerId);
+    await mkdir(this.#dir, { recursive: true });
+    const done = await lockFile(`${path}.turn`);
+    try {
+      return await work();
+    } finally {
+      await done();
+    }
   }
 
   write(next: PurseRecord, expected: number | null): Promise<boolean> {

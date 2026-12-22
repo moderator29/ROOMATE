@@ -12,7 +12,7 @@
  * same coins.
  */
 
-import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
+import { createHash, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import type { WearSlot } from '@roomate/content';
 import { STARTER_PURSE_RULES, credit, type PurseRules } from '@roomate/sim';
 import type {
@@ -287,18 +287,32 @@ export class Purse {
    * must be a function of the record it is given and nothing it remembers.
    */
   apply<A>(playerId: string, decide: (record: PurseRecord) => Decision<A>): Promise<A> {
-    return this.#inTurn(playerId, async () => {
+    return this.#inTurn(playerId, () => {
       const store = this.#storeFor(playerId);
-      for (let attempt = 0; attempt < WRITE_TRIES; attempt += 1) {
-        const record = await this.read(playerId);
-        const decision = decide(record);
-        if (decision.next === undefined) return decision.answer;
-        if (await store.write(decision.next, record.version)) {
-          this.#tell(decision.next);
-          return decision.answer;
+      const attempt = async (): Promise<A> => {
+        for (let tried = 0; tried < WRITE_TRIES; tried += 1) {
+          const record = await this.read(playerId);
+          const decision = decide(record);
+          if (decision.next === undefined) return decision.answer;
+          if (await store.write(decision.next, record.version)) {
+            this.#tell(decision.next);
+            return decision.answer;
+          }
+          // Lost to another process. Two that lose to each other and try
+          // again at once would lose to each other again: step back for a
+          // moment that is different for each, and longer every time.
+          await new Promise((resolve) => setTimeout(resolve, (tried + 1) * (5 + randomInt(20))));
         }
-      }
-      throw new PurseBusy();
+        throw new PurseBusy();
+      };
+      /*
+       * Where the store can hold the record against other processes, the
+       * read, the decision and the write are one step and the write cannot
+       * lose: without it, two processes pressing for one player could each
+       * lose every one of their tries to the other and answer "busy" for a
+       * purse that was never stuck (found by the two-store test under load).
+       */
+      return store.alone === undefined ? attempt() : store.alone(playerId, attempt);
     });
   }
 

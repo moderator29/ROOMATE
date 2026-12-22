@@ -363,6 +363,42 @@ describe('two processes over one directory of files', () => {
     expect(view.entriesTotal).toBe(17);
     await rm(shared, { recursive: true, force: true });
   });
+
+  it('take turns at one purse, so no write is ever lost to the other and none has to be tried again', async () => {
+    /*
+     * The test above failed about one run in three on a loaded machine:
+     * each process could lose all five of its tries to the other and answer
+     * "busy" for a purse that was never stuck. The file store now holds a
+     * player's turn across the read, the decision and the write. This counts
+     * the writes that lose, which is what there must be none of; the result
+     * no longer depends on how the two happen to be scheduled.
+     */
+    const shared = await mkdtemp(join(tmpdir(), 'roomate-purse-turns-'));
+    let lost = 0;
+    class Counting extends FilePurseStore {
+      override async write(next: PurseRecord, expected: number | null): Promise<boolean> {
+        const written = await super.write(next, expected);
+        if (!written) lost += 1;
+        return written;
+      }
+    }
+    const one = new Purse(new Counting(shared), RULES);
+    const two = new Purse(new Counting(shared), RULES);
+    const { playerId } = await one.openGuest();
+    const answers = await Promise.all(
+      Array.from({ length: 40 }, (_, i) =>
+        (i % 2 === 0 ? one : two).intent(playerId, {
+          intentId: `press-turn-${String(1000 + i)}`,
+          kind: 'spend',
+          what: { type: 'snack', id: 'crisps', count: 1 },
+        }),
+      ),
+    );
+    expect(lost).toBe(0);
+    expect(answers.filter((answer) => answer.ok)).toHaveLength(32);
+    expect((await one.view(playerId)).balanceMinor).toBe(0);
+    await rm(shared, { recursive: true, force: true });
+  });
 });
 
 describe('two server processes', () => {

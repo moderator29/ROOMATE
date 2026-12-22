@@ -22,6 +22,8 @@ export interface WorldLoad {
   readonly news: number;
   /** A file asked for since `begin` will not come. */
   readonly failed: boolean;
+  /** The place's own code will not come: there is nothing left to wait for. */
+  readonly lost: boolean;
 }
 
 /** What share of the bar each stage fills, in order. */
@@ -32,6 +34,7 @@ export const useWorldLoad = create<WorldLoad>(() => ({
   fraction: 0,
   news: 0,
   failed: false,
+  lost: false,
 }));
 
 /** The things that can move while a world is got ready, each with its own count. */
@@ -48,6 +51,7 @@ export function beginWorld(stage: 'code' | 'files'): void {
     fraction: stage === 'code' ? 0 : SHARE.code,
     news: now.news + 1,
     failed: false,
+    lost: false,
   }));
 }
 
@@ -76,6 +80,11 @@ export function worldProgress(stage: 'files' | 'shaders', done: number, total: n
 /** One of its files will not come. The rest still may, and may be enough. */
 export function worldFailed(): void {
   if (worldPending()) useWorldLoad.setState({ failed: true });
+}
+
+/** The place itself will not come, however long anybody waits. */
+export function worldLost(): void {
+  if (worldPending()) useWorldLoad.setState({ lost: true });
 }
 
 export function worldReady(): void {

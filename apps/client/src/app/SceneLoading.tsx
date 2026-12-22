@@ -1,7 +1,8 @@
-import { t } from '@roomate/content';
+import { t, thresholdOf } from '@roomate/content';
 import { Button } from '../ui/index.ts';
 import { CalmLine } from '../motto/CalmLine.tsx';
 import { useWorldLoad } from '../perf/worldLoad.ts';
+import { sentBackTo } from '../platform/comeBack.ts';
 import type { DoorPhase } from '../threshold/doorPhase.ts';
 import { Threshold } from '../threshold/Threshold.tsx';
 import styles from './SceneLoading.module.css';
@@ -38,6 +39,9 @@ export function SceneLoading({
   door = 'waiting',
   onReload,
 }: SceneLoadingProps): React.JSX.Element {
+  /* A page loaded again waits at the door he was standing at, not at home. */
+  const back = sentBackTo();
+  const way = (back === null ? null : thresholdOf(back.place)) ?? 'home';
   const fraction = useWorldLoad((s) => s.fraction);
   return (
     <div
@@ -46,7 +50,7 @@ export function SceneLoading({
       role="status"
       aria-label={t('boot.label.assets')}
     >
-      <Threshold door="home" named open={open} fraction={measured ? fraction : undefined}>
+      <Threshold door={way} named open={open} fraction={measured ? fraction : undefined}>
         {door === 'waiting' || door === 'open' || onReload === undefined ? (
           <CalmLine />
         ) : (

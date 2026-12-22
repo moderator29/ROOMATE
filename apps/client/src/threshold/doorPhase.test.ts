@@ -1,6 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { THRESHOLD_WAIT } from '@roomate/content';
-import { beginWorld, worldFailed, worldMoved, worldProgress } from '../perf/worldLoad.ts';
+import {
+  beginWorld,
+  worldFailed,
+  worldLost,
+  worldMoved,
+  worldProgress,
+} from '../perf/worldLoad.ts';
 import { watchWait } from './doorPhase.ts';
 
 const { slowMs, stuckMs, failedMs } = THRESHOLD_WAIT;
@@ -80,6 +86,13 @@ describe('the clock behind a door', () => {
     vi.advanceTimersByTime(failedMs - 1);
     expect(phase).toBe('slow');
     vi.advanceTimersByTime(1);
+    expect(phase).toBe('stuck');
+  });
+
+  it('offers a way out at once when the place itself is lost, and goes on offering it', () => {
+    worldLost();
+    expect(phase).toBe('stuck');
+    vi.advanceTimersByTime(slowMs);
     expect(phase).toBe('stuck');
   });
 

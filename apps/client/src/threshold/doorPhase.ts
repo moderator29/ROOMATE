@@ -34,7 +34,11 @@ export function watchWait(say: (phase: Waiting) => void): () => void {
   let still: ReturnType<typeof setInterval> | undefined;
   const listen = (): void => {
     clearInterval(still);
-    const { failed } = useWorldLoad.getState();
+    const { failed, lost } = useWorldLoad.getState();
+    if (lost) {
+      say('stuck');
+      return;
+    }
     let left = (failed ? THRESHOLD_WAIT.failedMs : THRESHOLD_WAIT.stuckMs) / TICK_MS;
     still = setInterval(() => {
       left -= 1;
@@ -46,11 +50,12 @@ export function watchWait(say: (phase: Waiting) => void): () => void {
   };
   const slow = setTimeout(() => {
     late = true;
-    say('slow');
+    if (!useWorldLoad.getState().lost) say('slow');
   }, THRESHOLD_WAIT.slowMs);
   listen();
   const unsubscribe = useWorldLoad.subscribe((now, before) => {
-    if (now.news !== before.news || now.failed !== before.failed) listen();
+    if (now.news !== before.news || now.failed !== before.failed || now.lost !== before.lost)
+      listen();
   });
   return () => {
     unsubscribe();

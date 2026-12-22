@@ -63,6 +63,40 @@ Third cut: the glass is clear; where a view has a baked still no houses are buil
 
 The bed is built from parts in place of the one-mesh models, so the made duvet is a node: `duvet` on a single, `duvet-left` and `duvet-right` on a double, inside the group named for the bed's object id. Mattress top is the rest anchor's `surfaceY` (0.56 in the flat, as before); each pillow is centred on a rest anchor and its top is 0.108 above the mattress.
 
+Fourth cut, after review:
+
+- The bed is the old model again (the coordinator's ruling: it is the better bed), cut by `tools/world/split-bed.ts` into three named nodes, `frame`, `duvet` and `pillow-1`, with one sheet laid where the duvet was. Nothing is redrawn and no number moved. The built bed is removed.
+- The shared glass is back at its old values. A home's window pane is a surface of its own (`pane`), so no other glass in the game changed.
+- The window still is shot down the lane: a near house with detail, the lane's trees and lamps, the far tree line; lit lamps at night. Its middle now faces each wall (the seams between its mirrored copies used to), and its horizon lies on the eye line.
+- The lane harness draws the game's own sky colours (`audit/harness-game-sky-day.jpg`); the bakes are packed as shot.
+- The TV's lead is a slack cable, not two rods. The TV's glow on the wall is not built: a flat disc behind the set had a hard edge and was taken out again. It needs a soft-edged decal.
+
+Draw calls, measured (`pnpm perf:frame --scenes flat --seconds 6`, 390x844, mid tier; both JSON files are in `docs/perf/t22-world/`). I measured the base `c46ab728` myself with the same command in a throwaway checkout, then this branch after the bed split, the gloss removal and the merges of `t22-controls` and `d21-bodies`:
+
+| Owner (picture + shadow draws)            |     Base | This branch | Whose, and why                                                                                                                                                                                                                                                                                 |
+| ----------------------------------------- | -------: | ----------: | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The built room (`Apartment > Scenery`)    |   10 + 3 |      13 + 3 | Mine: +1, the window pane's own surface. A polished surface for porcelain and chrome cost +1 and +1 and is removed. The other +2 arrived with the controls merge and are not separated here.                                                                                                   |
+| Named node groups (`NodeMeshes`)          | 2.6 + 13 |      3 + 13 | Level. The built bed's three duvets were +0.4 and +3; they went with it.                                                                                                                                                                                                                       |
+| Outside the window (`Surround > Scenery`) |    5 + 2 |       2 + 1 | Mine: -4. No box houses beyond the road, no neighbour against a window.                                                                                                                                                                                                                        |
+| Wall art                                  |        0 |           1 | Mine: +1, and eight print models are no longer drawn.                                                                                                                                                                                                                                          |
+| Horizon                                   |        1 |           1 | Level.                                                                                                                                                                                                                                                                                         |
+| Furniture models                          |      6.6 |          14 | Not a count of mine: this branch draws eleven fewer model files in the flat. The sample is the first seconds after the card, and more models had arrived in this run (13 frames) than in the base run (19). The cut bed is three nodes where it was one: +2 draws a pass for each bed in view. |
+| The cat                                   |        0 |           2 | Not mine: it had appeared in this run.                                                                                                                                                                                                                                                         |
+| Everything else                           |     45.4 |        45.9 | Level.                                                                                                                                                                                                                                                                                         |
+| **Whole frame**                           | **88.6** |    **98.9** | Triangles 125,443 and 123,987.                                                                                                                                                                                                                                                                 |
+
+So what this lane adds in the room is +2 (pane, wall art) and what it takes away is 4, before models; the rest of the difference is which models had loaded and the cat. A steady-state figure needs a longer sample than a render-lock turn allows; lane `frame` should confirm it. Built props by `builtCost.test.ts`: 20,634 triangles.
+
+Fern Close in the harness, measured with `tools/world/measure-lane.ts` (390x844, mid tier, people and cars on):
+
+| Framing           | Draw calls | Triangles |
+| ----------------- | ---------: | --------: |
+| From the pavement |         80 |   263,979 |
+| At the Glasshouse |         73 |   206,175 |
+| From above        |        117 |   314,982 |
+
+Against the outdoor place allowance in `docs/perf/RULES.md` (150 calls and 300,000 triangles, less 40 and 70,000 kept for people: 110 and 230,000), the pavement view is 34,000 triangles over and the view from above is 7 calls and 85,000 triangles over.
+
 What is not proved: the same views from the play camera. Upright, the game camera in the flat frames floor (living room at x 3.6, z 2.0 and x 5.2, z 3.2; kitchen 10.2, 2.2; bathroom 10.5, 7.8; bedroom A 2.4, 7.8; hall 1.3, 2.6; bedroom C 13.4, 7.8). Lane `controls` has those positions.
 
 ## Still open in the flat (next, in order)

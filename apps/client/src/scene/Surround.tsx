@@ -48,6 +48,7 @@ function outlookOf(interior: InteriorDef, setting: InteriorSetting): Outlook {
     },
   };
 }
+
 /** One empty list for good: a new one each time rebuilt everything outside the window. */
 const NOTHING_OF_ITS_OWN: readonly InteriorObjectDef[] = [];
 

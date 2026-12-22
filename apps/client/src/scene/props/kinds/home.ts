@@ -33,7 +33,7 @@ import {
   SOCKET_LEAD,
   type InteriorObjectDef,
 } from '@roomate/content';
-import { ball, box, cylinder, disc, lightPool, round, type Part } from '../shapes.tsx';
+import { ball, box, cylinder, disc, lightPool, round, tube, type Part } from '../shapes.tsx';
 
 export const DEVICE_NODE = {
   blades: 'blades',
@@ -700,16 +700,20 @@ export function socket(o: InteriorObjectDef): Part[] {
       node: DEVICE_NODE.plug,
       pivot: plugAt,
     }),
-    // The lead runs out across the floor to the stand and up its back to the set.
-    box(
+    // The lead: a real cable lying slack across the floor and in under the
+    // stand. It was two 1 cm rods at right angles, and the upright one stood
+    // free of the stand like a pole from the floor to the set's corner.
+    tube(
       PROPS.charcoal,
-      [0, floor + 0.005, face + SOCKET_LEAD.runM / 2],
-      [0.01, 0.01, SOCKET_LEAD.runM],
-    ),
-    box(
-      PROPS.charcoal,
-      [0, floor + SOCKET_LEAD.riseM / 2, face + SOCKET_LEAD.runM],
-      [0.01, SOCKET_LEAD.riseM, 0.01],
+      [0, floor, face],
+      [
+        [0, 0.006, 0.03],
+        [0.06, 0.006, SOCKET_LEAD.runM * 0.3],
+        [-0.05, 0.006, SOCKET_LEAD.runM * 0.65],
+        [0, 0.006, SOCKET_LEAD.runM - 0.03],
+      ],
+      0.005,
+      { sides: 5 },
     ),
   ];
 }

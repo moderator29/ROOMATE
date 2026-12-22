@@ -65,6 +65,8 @@ export type Surface =
   | 'pool'
   | 'gloss'
   | 'glass'
+  /** A home's window pane: glass clear enough to see the street through. */
+  | 'pane'
   /** Real plaster and oak slats (`INTERIOR_TEXTURES`), tiled in world metres. */
   | 'plaster'
   /** Printed paper: the foods' shared label sheet (`food/labels.ts`). */
@@ -110,7 +112,13 @@ export type PartShape =
       readonly closed?: boolean;
     }
   /** A box with every edge eased: a cushion, a cistern, an appliance case. */
-  | { readonly form: 'soft'; readonly size: Vec3; readonly radius: number }
+  | {
+      readonly form: 'soft';
+      readonly size: Vec3;
+      readonly radius: number;
+      /** A rounder ease, for cloth seen close: a pillow, a rolled sheet. */
+      readonly smooth?: boolean;
+    }
   /** Shaped once by its own builder and kept; every use of it is a copy. */
   | { readonly form: 'made'; readonly geometry: BufferGeometry };
 
@@ -223,8 +231,16 @@ export const soft = (
   at: Vec3,
   size: Vec3,
   radius: number,
-  extra: PartExtra = {},
-): Part => part({ form: 'soft', size, radius }, colour, at, extra);
+  extra: PartExtra & { readonly smooth?: boolean } = {},
+): Part => {
+  const { smooth, ...rest } = extra;
+  return part(
+    smooth === true ? { form: 'soft', size, radius, smooth } : { form: 'soft', size, radius },
+    colour,
+    at,
+    rest,
+  );
+};
 
 export const disc = (colour: string, at: Vec3, radius: number, extra: PartExtra = {}): Part =>
   part({ form: 'disc', radius }, colour, at, extra);
@@ -282,7 +298,7 @@ function roundedGeometry(size: Vec3): BufferGeometry {
 }
 
 /** A box eased on all twelve edges: a rounded plan, extruded with a bevel. */
-function softGeometry(size: Vec3, wanted: number): BufferGeometry {
+function softGeometry(size: Vec3, wanted: number, smooth = false): BufferGeometry {
   const [w, h, d] = size;
   const radius = Math.max(0.002, Math.min(wanted, w / 2.2, h / 2.2, d / 2.2));
   const iw = w - radius * 2;
@@ -305,8 +321,8 @@ function softGeometry(size: Vec3, wanted: number): BufferGeometry {
     bevelEnabled: true,
     bevelSize: radius,
     bevelThickness: radius,
-    bevelSegments: 1,
-    curveSegments: 1,
+    bevelSegments: smooth ? 3 : 1,
+    curveSegments: smooth ? 4 : 1,
   });
   geometry.rotateX(-Math.PI / 2);
   geometry.translate(0, -h / 2 + radius, 0);
@@ -369,7 +385,7 @@ export function geometryFor(shape: PartShape): BufferGeometry {
     case 'tube':
       return tubeGeometry(shape.path, shape.radius, shape.sides ?? 5, shape.closed ?? false);
     case 'soft':
-      return softGeometry(shape.size, shape.radius);
+      return softGeometry(shape.size, shape.radius, shape.smooth);
     case 'decal': {
       const plane = new PlaneGeometry(shape.size[0], shape.size[1]);
       plane.rotateX(-Math.PI / 2);

@@ -17,12 +17,14 @@ import {
   BufferAttribute,
   BufferGeometry,
   Matrix4,
+  MeshLambertMaterial,
   SRGBColorSpace,
   type Texture,
   TextureLoader,
   Vector3,
 } from 'three';
 import { isPhotoFrame, type InteriorObjectDef } from '@roomate/content';
+import { fadeNearCamera } from './camera/wallFade.ts';
 import { pictureMount } from './props/kinds/walls.ts';
 
 const ART_URL = '/assets/backdrops/wall-art.webp';
@@ -121,10 +123,22 @@ export function WallArt({
     };
   }, [hung]);
 
+  /*
+   * The photographs fade with the wall they hang on (`docs/team/camera-contract.md`,
+   * rule 2): the frames are merged into the wall meshes and take the shared
+   * fade, so the pictures in them must, or they would hang in the air.
+   */
+  const material = useMemo(() => {
+    const made = new MeshLambertMaterial();
+    fadeNearCamera(made);
+    return made;
+  }, []);
+  useEffect(() => () => material.dispose(), [material]);
+  useEffect(() => {
+    material.map = sheet;
+    material.needsUpdate = true;
+  }, [material, sheet]);
+
   if (geometry === null || sheet === null) return null;
-  return (
-    <mesh name="wall-art" geometry={geometry} receiveShadow>
-      <meshLambertMaterial map={sheet} />
-    </mesh>
-  );
+  return <mesh name="wall-art" geometry={geometry} material={material} receiveShadow />;
 }

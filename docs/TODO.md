@@ -55,6 +55,18 @@ Paused or waiting on the founder:
 - [ ] His screenshot with the yellow circles (did not arrive with the message)
 - [ ] His word before anything goes to `main`; the live site still has the 17 December faults
 
+# DESIGN LANE `t22-design` (from 22 December 2026)
+
+Brief: the shared look, then the first journey. Rule: `docs/design/SYSTEM.md`. Recommendations: `docs/recommendations/t22-design.md`.
+
+- [x] Milestone 1: tokens (`styles/system.css`), kit (`apps/client/src/kit/`), `SYSTEM.md`, dev gallery, `oneLook` guard, pictures in `docs/screens/t22-design/kit/`
+- [ ] `RaccoonStage`: the real model, lit and posed, one canvas, never an empty box; handed to commerce
+- [ ] Before pictures of loading, title, sign-in, character creation, first flat (`docs/screens/t22-design/before/`)
+- [ ] First journey rebuilt on the kit: loading, title, sign-in, character creation, first entry to the flat
+- [ ] `docs/design/JOURNEYS.md`: first open to first night, buying and wearing, going outside, returning next day; five-place navigation; Den and profile merged
+- [ ] `docs/refs/library/`: reference library, one section per lane
+- [ ] Sweep: pause, settings, dialogs, toasts onto the kit (agree with the HUD lane first)
+- [ ] Older `ui/` kit, `--c-*` tokens, Baloo 2 and Nunito deleted when the last screen has moved
 # WORLD (lane `t22-world`, from 22 December 2026)
 
 Founder: `docs/refs/chat-prompts/2026-12-22-living-universe-transformation.md`. Audit: `docs/team/world-audit.md`.
@@ -68,7 +80,10 @@ Founder: `docs/refs/chat-prompts/2026-12-22-living-universe-transformation.md`. 
 - [x] Flat 3B: wall art from the game's own places in place of the print models
 - [x] Flat 3B: glazing clear enough to see the street through; the baked lane in the windows (dev-camera pictures)
 - [x] Beds built with the duvet as a named node (`duvet`, `duvet-left`, `duvet-right`)
-- [ ] The 28 things on sale (`hasArt`, commerce) to the same close-range standard
+- [ ] Shop furniture, the eight cheapest first (laundry basket, footstool, side table, dining chair, bar stool, folding table and the next two), then the rest of the 28 on sale
+- [ ] TV glow on the wall at night (needs a soft-edged decal)
+- [ ] Rides declared as data (`docs/team/rides-answer.md`), if the lead schedules it
+- [ ] Fern Close under the outdoor budget: tile the lane's merged homes by lot, chunk the trees, cull by distance
 - [x] Lane harness: the game's own sky by day in place of the photographed one (not yet pictured)
 - [ ] Flat 3B: slippers, baskets, laptop, books, bin bag, fan, air conditioners, curtains, pinboards; candle, alarm clock and dumbbell as themselves
 - [ ] Flat 3B: small props wait for the modelled piece under them

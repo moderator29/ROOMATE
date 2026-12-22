@@ -522,8 +522,13 @@ export const SKYLINE = {
 export const PROP_SURFACES = {
   matte: { roughness: 0.82, env: 0.35 },
   gloss: { roughness: 0.3, env: 0.85 },
-  /* Clear enough to see the street through: at 0.32 a window read as a pale blue panel. */
-  glass: { roughness: 0.06, env: 0.7, opacity: 0.16 },
+  glass: { roughness: 0.06, env: 1.1, opacity: 0.32 },
+  /*
+   * A home's window pane: clear enough to see the street through. At the
+   * shared glass's 0.32 a window read as a pale blue panel with nothing
+   * behind it. Its own surface, so no other glass in the game changes.
+   */
+  pane: { roughness: 0.06, env: 0.7, opacity: 0.16 },
 } as const;
 
 /**

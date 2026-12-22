@@ -17,7 +17,7 @@ import {
   type FurnitureModel,
   type InteriorObjectDef,
 } from '@roomate/content';
-import { BUILDERS } from './registry.ts';
+import { EVERY_BUILDER as BUILDERS } from './everyBuilder.testkit.ts';
 import { composeMatrix, geometryFor } from './shapes.tsx';
 
 const PUBLIC = resolve(import.meta.dirname, '../../../public');

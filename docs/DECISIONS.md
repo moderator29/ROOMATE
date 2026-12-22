@@ -4407,6 +4407,15 @@ The independent audit found play money living in the browser (`profile.coinsMino
 - **The hero was not touched.** It is a layered composite on the record as retouched; rebuilding it round a single clean frame waits for that frame, so no second code path was written for a picture that does not exist.
 - **No quiz, trailer or new character picture this round**: new close-ups of the cast wait for the Boss's colour fix.
 
+## 22 December 2026: the goods on the shelves (lane `d22-goods`)
+
+- **Shelf goods are built in code, not downloaded.** Route B for everything that fits on a shelf. Why: no money and no sign-up are allowed, a built model takes two to four colourways for nothing, weighs no bytes on the wire, and shares the game's materials, which a downloaded scan does not. Route A stays open for furniture-sized things.
+- **One registry, one kind for each good.** `GOODS_PROPS` in `packages/content/src/props/goods.ts`, kinds `goods-<id>`, registered in `BUILDERS` beside the food. Sizes and triangle counts are measured from the makers and written by `pnpm goods:measure`; the test fails when a maker and its row disagree.
+- **No new shader program.** Labels are a new surface, `goods-print`, on the same lit material as the food's `print`, with a second 1024 px sheet. Cost: one more texture and one more draw call for each merged group.
+- **Budget: 2,000 triangles near, 300 across the shop** (the game's `prop` lod0 and the food's far limit). Why not the 1,200 of a small prop: a round thing near the lens needs 20 to 26 sides to show no facets, and a shelf shows only its front row in full.
+- **A bay is merged, not instanced.** All the stock on a bay becomes one mesh for each surface (five draw calls for the bay and everything on it); rows behind the front use the light models. Why: instancing would cost a draw call for each distinct good and colourway, and a bay holds about thirty.
+- **Labels are ink on white, tinted by the part's colour,** so one label serves every colourway. Brands are the game's own houses (Aisle Nine, Nestwell, Late Bloom); nothing real is named.
+
 ## 22 December 2026: the coordinator's rulings of the day (main session)
 
 Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 December (`docs/refs/chat-prompts/2026-12-22-big-universe-generational.md`). Each has its reason.
@@ -4527,6 +4536,17 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **Heavy things change the walk, not the speed** (`CARRY_WEIGHT`). What he picks up stays in his paw until he is where it belongs or his paws are wanted (`TAKEN_ALONG`): the bin bag goes to the front door, a mug to the sink. It is for drawing only: the chore counts when the pick-up ends. And a near shoulder goes back when somebody is passed close (`GAIT_FEEL.pass`).
 - **He steps up and down kerbs** (`walk/ground.ts`): the body is eased, each foot stands on its own ground, and he hops the kerb at a run. The street gives one height function to everybody drawn on it.
 - **The Boss has one big slow thing of his own**: a belly on its own spring (`FUR_LIFE.belly`), a heel that thuds, and arms held off his sides.
+
+### 22 December 2026, the shop's goods (lane `d22-goods`)
+
+- **The goods load with the shop.** Their makers, labels and tables are a chunk of their own (`scene/props/LateGoods.tsx`), and the door waits for them as for a late file (`scene/props/GoodsComing.tsx`). The till asks a bare list of ids (`props/goodsSale.ts`). `tools/guards/goodsLoadLate.test.ts` fails when anything on the way into the game reaches them.
+- **A paw's inputs are measured, never typed.** `pnpm goods:measure` reads where each good is taken and the solid the fingers stop at off the drawn model (`props/goodsHeld.ts`). A person says only which part is the handle (`HANDLE_AT`).
+- **Ink is always readable.** A label's paper is let down with white until it stands 3.6 to 1 from the ink, whatever colour the thing is.
+- **Held back from sale:** the fishing rod, the nail clippers and the small telescope, each with its reason in `GOODS_HELD_BACK`. A smaller range that is all right beats a full one with faults.
+- **The label sheet is 2048 px, not 1024** as first written, with room for 210 priced tickets in a session.
+- **Goods fill a shop, they are not the shop.** The door waits a few seconds for them and then opens on bare shelves, which the room draws itself, and the goods ease in. A lost download never keeps anybody outside.
+- **A window is six to ten chosen things, not a shelf of stock**, in light models from the pavement and in full only at the front he stands at. A shop these goods do not suit has no window set rather than a false one.
+- **The toilet's seat point moves from 0.42 to 0.30** with its new model, by the raccoon-cut table.
 
 ## 22 December 2026, afternoon: eight agents, and rulings on the way
 

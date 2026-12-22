@@ -136,7 +136,7 @@ export const KIND_POINTS: Readonly<Partial<Record<ObjectKind, readonly KindPoint
   beanbag: [seat(0.3)],
   ottoman: [seat(0, { surfaceOfHeight: 1, clip: 'sit-stool' })],
   pouf: [seat(0, { surfaceOfHeight: 1, clip: 'sit-stool' })],
-  toilet: [seat(0.42, { dv: 0.05 })],
+  toilet: [seat(0.3, { dv: 0.05 })],
   sofa: [
     /*
      * Two cushions on the flat's sofa: 2.2 m wide with 0.14 m arms. The

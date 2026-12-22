@@ -10,8 +10,8 @@ import { act, createRoot, extend, type RootStore, useThree } from '@react-three/
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { Group, Mesh, MeshStandardMaterial, type Scene, type WebGLRenderer } from 'three';
 import { MODEL_ARRIVAL } from '@roomate/content';
-import { placeOnItsWay } from '../perf/worldLoad.ts';
-import { ModelBoundary, ShownAtOnce } from './ModelBoundary.tsx';
+import { beginWorld, placeOnItsWay, worldReady } from '../perf/worldLoad.ts';
+import { ModelBoundary, type ModelBoundaryProps, ShownAtOnce } from './ModelBoundary.tsx';
 import { usePlayerShown } from './usePlayerShown.ts';
 
 /* Before anything is imported: without a window the renderer's hooks join in later than in a browser. */
@@ -51,6 +51,7 @@ interface Stage {
 async function stage(
   frameloop: 'never' | 'demand',
   around: (model: ReactNode) => ReactNode = (model) => model,
+  fade: ModelBoundaryProps['fade'] = true,
   player = false,
 ): Promise<Stage> {
   const builds: (() => void)[] = [];
@@ -104,6 +105,7 @@ async function stage(
   const Rig = (): ReactNode =>
     h(ModelBoundary, {
       name: 'a raccoon',
+      fade,
       children: h(Model),
       onShown: usePlayerShown(player),
     });
@@ -177,7 +179,7 @@ describe('a late model', () => {
   });
 
   it('keeps the door shut until the player can be seen, not only until he has loaded', async () => {
-    const page = await stage('demand', undefined, true);
+    const page = await stage('demand', undefined, true, true);
     expect(placeOnItsWay()).toBe(true);
     await page.land();
     expect(await page.frame()).toBeNull();
@@ -191,9 +193,28 @@ describe('a late model', () => {
     const other = await stage('demand');
     expect(placeOnItsWay()).toBe(false);
     await other.leave();
-    const player = await stage('demand', undefined, true);
+    const player = await stage('demand', undefined, true, true);
     expect(placeOnItsWay()).toBe(true);
     await player.leave();
     expect(placeOnItsWay()).toBe(false);
+  });
+});
+
+describe('a thing the door waits for', () => {
+  it('is there at once behind the door, so it is ready when the door opens', async () => {
+    beginWorld('files');
+    const page = await stage('demand', undefined, 'once open');
+    await page.land();
+    expect(await page.frame()).toEqual({ opacity: 1 });
+  });
+
+  it('fades in if the door had to open without it', async () => {
+    beginWorld('files');
+    const page = await stage('demand', undefined, 'once open');
+    worldReady();
+    await page.land();
+    expect(await page.frame()).toBeNull();
+    await page.built();
+    expect((await page.frame())?.opacity).toBe(0);
   });
 });

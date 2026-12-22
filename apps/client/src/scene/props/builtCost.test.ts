@@ -10,7 +10,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { FLAT_3B, furnitureModelFor, type InteriorDef } from '@roomate/content';
-import { BUILDERS } from './registry.ts';
+import { EVERY_BUILDER as BUILDERS } from './everyBuilder.testkit.ts';
 import { geometryFor } from './shapes.tsx';
 
 /** Triangles the flat's built props may spend, all rooms together. */

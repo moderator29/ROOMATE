@@ -15,6 +15,7 @@ import type { Group, Texture } from 'three';
 import { MODEL_ARRIVAL } from '@roomate/content';
 import { sendSome, texturesUnder } from '../perf/sendTextures.ts';
 import { perfStats } from '../perf/stats.ts';
+import { worldPending } from '../perf/worldLoad.ts';
 import { compileQuietly } from '../render/compileQuietly.ts';
 import { drawWith, seeThrough, wear, type Swap } from './arriveSwap.ts';
 
@@ -29,8 +30,10 @@ export interface ModelBoundaryProps {
   /**
    * Whether a late arrival fades in. Off for a boundary around a whole room:
    * fading every material in a flat at once costs more than the pop it hides.
+   * `'once open'` is for what the door waits for: it is simply there when the
+   * door opens, and fades in only if the door had to open without it.
    */
-  readonly fade?: boolean;
+  readonly fade?: boolean | 'once open';
   /** Called once the model can be seen, however late it came; never, if it does not come. */
   readonly onShown?: (() => void) | undefined;
 }
@@ -67,12 +70,12 @@ export function ModelBoundary({
           </>
         }
       >
-        {fade ? (
-          <ArriveFade waited={waited} onShown={onShown}>
+        {fade === false ? (
+          children
+        ) : (
+          <ArriveFade waited={waited} onlyOnceOpen={fade === 'once open'} onShown={onShown}>
             {children}
           </ArriveFade>
-        ) : (
-          children
         )}
       </Suspense>
     </Catch>
@@ -173,10 +176,12 @@ export const ShownAtOnce = createContext(false);
  */
 function ArriveFade({
   waited,
+  onlyOnceOpen,
   onShown,
   children,
 }: {
   readonly waited: RefObject<boolean>;
+  readonly onlyOnceOpen: boolean;
   readonly onShown: (() => void) | undefined;
   readonly children: ReactNode;
 }): React.JSX.Element {
@@ -190,6 +195,7 @@ function ArriveFade({
   useLayoutEffect(() => {
     const root = group.current;
     if (filmed || !waited.current || root === null) return;
+    if (onlyOnceOpen && worldPending()) return;
     /*
      * Nor on a page whose clock is stepped by hand: no shader is ready between
      * its frames. Asked once, as he lands: a tab put away stops its clock too,
@@ -203,7 +209,7 @@ function ArriveFade({
       arrival.current = null;
       root.visible = true;
     };
-  }, [waited, filmed, get]);
+  }, [waited, onlyOnceOpen, filmed, get]);
 
   /*
    * After the model's own effects, which is where a raccoon is given his own

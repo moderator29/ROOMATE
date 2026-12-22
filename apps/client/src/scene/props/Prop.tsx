@@ -17,6 +17,8 @@ import { ModelBoundary } from '../ModelBoundary.tsx';
 
 import {
   arrivesLate,
+  isGoodsBay,
+  isGoodsKind,
   LATE_DRESSING,
   PALETTE,
   swapColour,
@@ -38,6 +40,10 @@ import {
 import { cutDepthMaterial, materialFor, paintedMaterialFor } from './materials.ts';
 import { hangsOnWall } from './wallMounts.ts';
 import { BUILDERS } from './registry.ts';
+import { shelvingParts } from './goodsShelving.ts';
+import { GoodsComing } from './GoodsComing.tsx';
+import { LateGoods } from './LateGoods.tsx';
+import type { GoodsObject } from './goods/ShopGoods.tsx';
 import { isAnimatable, modelInRoom } from './drawnAs.ts';
 import { FurnitureModelView } from './FurnitureModel.tsx';
 import { useDressingHere } from '../../perf/arriveLate.ts';
@@ -201,6 +207,10 @@ export function Scenery({
   lightless = false,
   plain = false,
 }: SceneryProps): React.JSX.Element {
+  const goods = useMemo(
+    () => objects.filter((object): object is GoodsObject => isGoodsKind(object.kind)),
+    [objects],
+  );
   const { merged, wallMeshes, moving, modelled } = useMemo(() => {
     const placed: PlacedPart[] = structure.map((p) => ({ ...p, part: swapped(p.part, swap) }));
     /*
@@ -212,9 +222,21 @@ export function Scenery({
     const real: { readonly object: InteriorObjectDef; readonly model: FurnitureModel }[] = [];
 
     for (const object of objects) {
-      const build = BUILDERS[object.kind];
       const world = objectMatrix(object);
       const shadow = closed ? null : contactShadow(object);
+      if (isGoodsKind(object.kind)) {
+        /* The shop's goods come after (`LateGoods`): their shelves and the shade under them are here. */
+        const bare = isGoodsBay(object.kind) ? shelvingParts() : [];
+        const parts = shadow === null ? bare : [...bare, shadow];
+        placed.push(
+          ...placeParts(
+            parts.map((part) => swapped(part, swap)),
+            world,
+          ),
+        );
+        continue;
+      }
+      const build = BUILDERS[object.kind];
       const animatable = isAnimatable(object);
       const built = build(object);
       /*
@@ -303,6 +325,11 @@ export function Scenery({
             <FurnitureModelView object={object} model={model} level={closed ? 1 : 0} />
           </ModelBoundary>
         ))}
+      {goods.length > 0 && (
+        <ModelBoundary name="the shop goods" fallback={<GoodsComing />} fade="once open">
+          <LateGoods objects={goods} swap={swap} still={still} />
+        </ModelBoundary>
+      )}
       <LateDressing
         modelled={modelled.filter(({ object }) => arrivesLate(object))}
         level={closed ? 1 : 0}

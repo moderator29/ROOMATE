@@ -2826,6 +2826,20 @@ The full list is `docs/recommendations/UPGRADES-22DEC.md`: 208 items by area, a 
 4. **Tiredness in the step.** Low energy shortens the bounce and drops the tail, so a need is seen before a bar is read. Small.
 5. **A bag left where he drops it.** Put down early, the bin bag stays on that spot for a roommate to trip over, complain about or quietly kick along. Medium.
 
+## Goods (22 December 2026, lane `d22-goods`)
+
+1. **The thing you bought is the thing you carry.** The same goods model in the raccoon's paws on the way home, by its `hold` (wrap, handle, pinch, tray, both). Adds proof that a purchase is real. Medium; needs the motion lane's carry poses.
+2. **Colourway as a choice at the shelf.** The registry already holds two to four for every good; let the buyer pick, and keep the pick in the flat. Adds ownership for almost no art. Small for commerce, plus one field in the save.
+3. **Shelves that empty.** A bay drawn from stock counts, with gaps where the last one went and a ticket that says so. Adds life and a reason to come back tomorrow. Medium; the bay already lays out by facings.
+4. **A label a flatmate can write on.** The storage box says MINE or NOT YOURS; let the owner choose the word from a short list. Adds comedy between roommates. Small.
+5. **A goods stage in the pipeline.** `goods.html?view=sheet` shot on every pull request that touches a maker, so nobody ships a model unseen. Small.
+
+Round two (22 December 2026, lane `d22-goods`):
+
+1. **The shelf notices him.** The thing nearest his paw leans out a centimetre and its ticket tips up. Adds life to a shop and says what can be picked up without a prompt. Small.
+2. **Reduced to clear.** One faded good a day at the end of the bottom shelf, marked down by hand on a yellow ticket, with a dent. Adds a reason to look at every bay. Small, plus a price rule for commerce.
+3. **A flatmate's facing.** Each bay turns one thing the wrong way round, and tidying it earns a nod from the keeper. Adds a joke that is also a thing to do. Small.
+
 ## Everyday things (22 December 2026, lane `d22-everyday`)
 
 1. **He tastes it.** Now and then the wooden spoon goes from pan to mouth, and his face tells the flat how supper is going. The arm to the face and the spoon are both built. Small.

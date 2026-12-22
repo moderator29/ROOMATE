@@ -4,7 +4,7 @@ Stopped after the first round. **One run each, not the middle of three**, so rea
 
 ## Method
 
-Production build of `dff6e5704`, Flat 3B, day 2 at 14:00, 390x844 at one pixel per pixel, processor slowed four times once the world is in. No graphics chip: the 3D is drawn in software, which makes everything with the world behind it slower than a phone would be. "Whole" is from the tap to the last change of the page (and the last picture loaded) before 300 ms of quiet; coming back, it is until the loading door has gone. The script is `tools/overlays.mjs` beside this page (its paths are my scratch folder's; change `S`). Map drags and light steps were measured apart, on earlier builds, with the same slowing.
+Production build of `dff6e5704`, Flat 3B, day 2 at 14:00, 390x844 at one pixel per pixel, processor slowed four times once the world is in. No graphics chip: the 3D is drawn in software, which makes everything with the world behind it slower than a phone would be. "Whole" is from the tap to the last change of the page (and the last picture loaded) before 300 ms of quiet; coming back, it is until the loading door has gone. The script is `tools/overlays.mjs.txt` beside this page: take off `.txt` (kept so that lint leaves it alone) and change `S`, my scratch folder. Map drags and light steps were measured apart, on earlier builds, with the same slowing.
 
 ## Measured
 

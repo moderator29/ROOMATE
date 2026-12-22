@@ -16,6 +16,7 @@ import { stillCaster } from '../../render/stillCasters.ts';
 import { addKitBuilding, KIT_KEYS, kitBatches, kitRoomLevels } from './kitBuilding.ts';
 import type { KitKey, KitPlot } from './kitBuilding.ts';
 import { addKitCounter, type KitCounterSpot } from './kitCounter.ts';
+import { spillOver } from './spillOver.ts';
 
 /** How far past a boundary a building keeps the detail it has, so an edge never flickers. */
 const SLACK_M = 12;
@@ -96,6 +97,8 @@ export class PlotBatches {
     private readonly shadows: boolean,
     /** Without a moving viewer every building is in full from the start. */
     private readonly tiered: boolean,
+    /** What lies on the pavement under the windows, to be lit by them (`spillOver.ts`). */
+    private readonly lying: BufferGeometry | null = null,
   ) {
     this.group.name = 'kit-street';
     const nearest = counters.map((counter) =>
@@ -220,6 +223,12 @@ export class PlotBatches {
     const batches = kitBatches();
     addKitBuilding(batches, plot, this.kit, full, false);
     for (const counter of counters) addKitCounter(batches, counter);
+    const sheets = this.lying === null ? null : batches.spill.build();
+    if (sheets !== null && this.lying !== null) {
+      const lit = spillOver(this.lying, sheets);
+      batches.spill.addPainted(sheets);
+      if (lit !== null) batches.spill.addPainted(lit);
+    }
     return KIT_KEYS.flatMap((key) => {
       const geometry = batches[key].build();
       return geometry === null ? [] : [this.put(key, geometry, plots)];

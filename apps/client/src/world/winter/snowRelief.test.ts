@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FRONTAGE, HOME_LOT, SNOW_CREW, SNOW_RELIEF, WINDOW_LIGHT_LIFT_M } from '@roomate/content';
+import { FRONTAGE, HOME_LOT, SNOW_CREW, SNOW_RELIEF } from '@roomate/content';
 import { snowReliefGeometry } from './snowRelief.ts';
 
 const geometry = snowReliefGeometry();
@@ -40,10 +40,5 @@ describe('what lies in the snow outside Number 14', () => {
     const [door, end] = [line[0], line[line.length - 1] ?? line[0]];
     expect(Math.hypot(end[0] - SNOW_CREW.feud.x, end[1] - SNOW_CREW.feud.z)).toBeLessThan(0.8);
     expect(Math.abs(door[0] - HOME_LOT.x)).toBeLessThan(0.5);
-  });
-
-  it('lies under the light of the windows, all but the drift at the wall', () => {
-    for (const { up, z } of spots)
-      if (z > wall + SNOW_RELIEF.drift.widthM * 1.3) expect(up).toBeLessThan(WINDOW_LIGHT_LIFT_M);
   });
 });

@@ -18,6 +18,8 @@ export const LIQUID = {
 } as const;
 
 export const WATER_LOOK = { colour: '#8fd0f0', surface: '#d9f3ff', opacity: 0.5 } as const;
+/** The bottle's own plastic, where one looks along it: its tint, how solid, and how thin a line. */
+export const BOTTLE_EDGE = { colour: '#2f6f94', opacity: 0.9, power: 2.2 } as const;
 /** How much of the bottle is filled when it is new: up to its shoulder. */
 export const BOTTLE_FULL = 0.93;
 /** And a mug: a finger short of the brim, or it is on the floor. */

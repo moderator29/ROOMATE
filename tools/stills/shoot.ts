@@ -57,6 +57,7 @@ type Stage = typeof globalThis & {
     find: () => unknown;
     matte: () => string;
     boxes: () => unknown;
+    world: () => string;
     /** Shader programs the renderer has built, and how many of the cast have arrived. */
     tally: () => { readonly programs: number; readonly cast: number };
     parts: () => string[];
@@ -170,7 +171,7 @@ async function main(): Promise<void> {
     let same = 0;
     let frames = 0;
     let staged = false;
-    while (frames < 24 || quiet < 8) {
+    while (frames < 24 || quiet < (plan.page.startsWith('index.html') ? 1 : 8)) {
       if ((Date.now() - began) / 1000 > (flag('live') === undefined ? 150 : 270)) {
         for (const p of [...problems].slice(0, 6)) console.log('page:', p);
         throw new Error(
@@ -206,7 +207,18 @@ async function main(): Promise<void> {
       /* A few requests never end (a game server that is not there): a count that
          has stood still this long is as loaded as it will be. */
       const loadingStill = inFlight > 0 && same < 30;
-      quiet = loadingStill || (!staged && plan.own !== true) ? 0 : quiet + 1;
+      /* The game says itself when its world is drawn. The harness pages have no
+         such word, so there a quiet network has to do. Either way the cast must be in. */
+      const [world, cast] = await page
+        .evaluate(() => {
+          const still = (globalThis as Stage).roomateStill;
+          return [still?.world(), still?.tally().cast ?? 0] as const;
+        })
+        .catch(() => ['code', 0] as const);
+      const castIn = cast >= (first?.spec.cast?.length ?? 0);
+      const inGame = plan.page.startsWith('index.html');
+      const waits = inGame ? world !== 'ready' : loadingStill;
+      quiet = waits || !castIn || (!staged && plan.own !== true) ? 0 : quiet + 1;
     }
     loading = false;
     console.log(`loaded ${since()}, ${String(frames)} frames`);

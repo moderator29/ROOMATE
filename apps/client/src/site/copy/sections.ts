@@ -54,7 +54,7 @@ export const WORLD = {
       plot: 'market-row',
       picture: 'market-row',
       tall: 'market-row-tall',
-      alt: 'Market Row on a snowy morning, raccoons outside the shops',
+      alt: 'Market Row on a snowy morning: one raccoon sweeps the crossing, two watch',
       things: ['The market hall, a grocer and a corner shop', 'Clothes, tools and sofas'],
     },
     {

@@ -41,5 +41,5 @@ export function paintPortrait(
     x: district.centre.x - 6,
     z: district.centre.z + (height * 0.41) / (SCALE * Math.cos(MAP_LIMITS.leanFar)),
   };
-  paintLandmark(ctx, p, district.id, foot, palette, height * 0.8);
+  paintLandmark(ctx, p, district.id, foot, palette, { tall: height * 0.8 });
 }

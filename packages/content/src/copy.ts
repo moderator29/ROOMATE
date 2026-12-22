@@ -1101,7 +1101,7 @@ export const SHELL_COPY = {
   'nav.zoom.out': 'Zoom out',
   'nav.locate': 'Show where you are',
   'nav.taxi.near': 'Too close for a taxi. It is a short walk.',
-  'nav.taxi.hours': 'No taxis at this hour.',
+  'nav.taxi.hours': 'No taxis now. First taxi {time}.',
   'nav.taxi.here': 'You are already here.',
   'nav.taxi.nowhere': 'No taxi goes there.',
   'nav.way.taxi': '{wait} min wait',

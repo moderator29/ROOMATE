@@ -20,6 +20,7 @@
 
 import {
   CLOCK,
+  HAIL_FARE,
   HOME_UNIT,
   WAY_CHOICE,
   clockLabel,
@@ -74,12 +75,15 @@ export interface Way {
 /** Real seconds per sim minute, from the one clock. */
 const REAL_SECONDS_PER_SIM_MINUTE = CLOCK.secondsPerSimHour / 60;
 
+/** Said with the hour the fare table itself starts the first car. */
+const NO_TAXIS = t('nav.taxi.hours', { time: clockLabel(HAIL_FARE.servesFromMinute) });
+
 const TAXI_REFUSAL: Readonly<Record<TransitRefusal, string>> = {
   near: t('nav.taxi.near'),
-  hours: t('nav.taxi.hours'),
+  hours: NO_TAXIS,
   here: t('nav.taxi.here'),
   short: t('nav.taxi.near'),
-  loopHours: t('nav.taxi.hours'),
+  loopHours: NO_TAXIS,
   nowhere: t('nav.taxi.nowhere'),
   none: t('nav.taxi.nowhere'),
 };

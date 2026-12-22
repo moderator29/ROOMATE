@@ -7,11 +7,14 @@
  */
 
 import { memo, useCallback } from 'react';
-import { t, type CharacterId } from '@roomate/content';
+import { LANDMARK_WORDS, t, type CharacterId } from '@roomate/content';
 import type { CityPoint } from '@roomate/sim';
 import { Icon, Portrait } from '../../kit/index.ts';
 import { cx, vars } from '../../ui/index.ts';
-import type { AreaName, PlacePin } from '../pinLayout.ts';
+import { landmarkAt } from '../draw/landmarks/anchors.ts';
+import { headOf } from '../draw/landmarks/index.ts';
+import type { DrawnDistrict } from '../draw/types.ts';
+import { nameWidth, type AreaName, type PlacePin } from '../pinLayout.ts';
 import { AreaKey, MapPinKey } from './controls.tsx';
 import { closedWords } from '../closed.ts';
 import { CarFront, Hammer } from './icons.ts';
@@ -47,6 +50,51 @@ function Carried({ engine, id, at, className, children }: CarriedProps): React.J
   );
 }
 
+/** Room round a landmark's word and between it and the side of the screen. */
+const SAID_PAD_PX = 16;
+
+/** A landmark that was tapped, and has something to say about it. */
+export interface Said {
+  readonly district: DrawnDistrict;
+  /** How close the map was, which is how tall the landmark stood. */
+  readonly scale: number;
+  /** How far across the screen it stood, and how wide the screen is. */
+  readonly screen: { readonly x: number; readonly width: number };
+  /** When, so that a second tap says it again. */
+  readonly turn: number;
+}
+
+function LandmarkWord({
+  engine,
+  said,
+}: {
+  readonly engine: MapEngine | null;
+  readonly said: Said;
+}): React.JSX.Element | null {
+  const { district, scale, screen, turn } = said;
+  const word = LANDMARK_WORDS[district.id];
+  if (word === undefined) return null;
+  /* Beside the edge it is pushed in, and its tail stays over the landmark. */
+  const half = nameWidth(word) / 2 + SAID_PAD_PX;
+  const aside = Math.max(half - screen.x, Math.min(screen.width - half - screen.x, 0));
+  return (
+    <Carried engine={engine} id="said" at={landmarkAt(district)} className={styles.onTop}>
+      <span
+        key={turn}
+        className={styles.said}
+        style={{
+          ...vars({ '--aside': `${String(aside)}px` }),
+          bottom: headOf(district.id, scale) + 8,
+        }}
+        role="status"
+        data-testid={`said-${district.id}`}
+      >
+        {word}
+      </span>
+    </Carried>
+  );
+}
+
 export interface MapPinsProps {
   readonly engine: MapEngine | null;
   readonly areas: readonly AreaName[];
@@ -57,6 +105,7 @@ export interface MapPinsProps {
   /** The way they are travelling, while a journey runs. */
   readonly riding: string | null;
   readonly car: CityPoint | null;
+  readonly said: Said | null;
   readonly onPick: (id: string) => void;
   readonly onGather: (at: CityPoint) => void;
 }
@@ -86,6 +135,7 @@ function MapPinsInner({
   characterId,
   riding,
   car,
+  said,
   onPick,
   onGather,
 }: MapPinsProps): React.JSX.Element {
@@ -156,6 +206,8 @@ function MapPinsInner({
           </span>
         </Carried>
       ))}
+
+      {said === null ? null : <LandmarkWord engine={engine} said={said} />}
 
       <Carried engine={engine} id="you" at={you} className={styles.onTop}>
         <span className={styles.you} role="img" aria-label={t('map.here')} data-testid="map-player">

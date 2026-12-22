@@ -22,6 +22,9 @@ function detailOf(way: Way): string {
   return [minutesLabel(way.minutes), way.detail].filter((part) => part !== '').join(' · ');
 }
 
+/** Nothing to pay and nothing to press: it is there to say why, so it is a line to read, not a faded key. */
+const notRunning = (way: Way): boolean => !way.available && way.fareMinor === 0;
+
 export function WaysList({
   ways,
   chosen,
@@ -63,9 +66,13 @@ export function WaysList({
               }
               disabled={!way.available}
               selected={chosen?.id === way.id}
-              onClick={() => {
-                onChoose(way.id);
-              }}
+              onClick={
+                notRunning(way)
+                  ? undefined
+                  : () => {
+                      onChoose(way.id);
+                    }
+              }
               testId={`travel-${way.id}`}
             />
           ))}

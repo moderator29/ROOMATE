@@ -14,15 +14,21 @@ export interface PortraitProps {
 }
 
 /**
- * Where the cast's cut-outs live: each one shot from the kit's own stage
+/**
+ * The cast's cut-outs, each shot from the kit's own stage
  * (`tools/design/cut-outs.ts`), so a tile and the big raccoon are plainly one
- * character under one light.
+ * character under one light; and the head and shoulders of each cut out small
+ * (`tools/portraits/cast-heads.ts`): a row of a dozen faces is not a dozen
+ * whole raccoons to fetch.
  */
-const cutOut = (characterId: CharacterId): string => `/kit/cast/${characterId}.webp`;
+const PICTURE = {
+  head: (characterId: CharacterId): string => `/assets/portraits/cast/${characterId}.webp`,
+  body: (characterId: CharacterId): string => `/kit/cast/${characterId}.webp`,
+};
 
 /**
  * A still of the real raccoon as the stage shows him: the same model, light
- * and standing pose, on nothing. `head` is that picture cropped to head and shoulders, the same
+ * and standing pose, on nothing. `head` is that picture cut to head and shoulders, the same
  * crop for every one of the cast. For anywhere a face or a figure is wanted
  * and a live canvas is not: a row, a tile, an empty state, the first paint
  * of a stage.
@@ -46,7 +52,7 @@ export function Portrait({
     >
       <img
         className={styles.picture}
-        src={cutOut(characterId)}
+        src={PICTURE[cut](characterId)}
         alt=""
         loading="lazy"
         decoding="async"

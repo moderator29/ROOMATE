@@ -4547,3 +4547,10 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **A thing worked by a thumb has no clip** (`Motion.led`): whoever runs the action says where the working end goes, and arm, wrist and fingers follow on every body. He leans from the hips when it is past his reach.
 - **A knife lies under the palm and runs across him**, never fisted and never straight ahead. Why: a fist folds the wrist past 100 degrees.
 - **The inside of his skin and sleeves is drawn in shade** (`FUR_LIFE.insideShade`). Why: a gaping hem read as a torn flap.
+
+## 22 December 2026 (evening): the words that sell ROOMATE, and what the shared branch takes
+
+- **The headline is his:** "Good morning. Someone ate your breakfast." Under it: "Your flat. Your roommates. Your problem." The key says "Play ROOMATE". "Free in your browser" leaves the hero, the share picture and the page's meta tags. That the game opens in a browser and is free to play is said quietly where it helps: near the end of the page, in the questions and in the guide. Reason, in his words: "sell the experience, not the price". He may sell premium things later.
+- **The shared branch takes everything that works,** not only what scores 8. Unfinished places stay shut (the Loft, Tower Quay). Main still waits for his word; every batch is kept ready for it.
+- **The Green is open.** The map draws a place as open when it can be walked into, not when it has rooms.
+- **Whoever the room puts out keeps no place in it:** the 60 seconds to come back are for a lost connection, not for somebody disconnected for a message the game does not have.

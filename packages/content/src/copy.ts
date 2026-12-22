@@ -442,7 +442,7 @@ export const SHELL_COPY = {
   'recap.nicknames': 'New names: {names}',
   /* Comedy, on screen (COMEDY.md §4). */
   'comedy.choice.label': 'Your move',
-  'comedy.choice.wait': 'Say nothing and you improvise in {seconds}s.',
+  'comedy.choice.wait': 'Or you improvise in {seconds}s',
   'comedy.chips.label': 'What it changed',
   'comedy.clip': 'Clip it',
   'comedy.clip.label': 'Clip the last bit and share it',

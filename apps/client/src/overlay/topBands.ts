@@ -8,7 +8,7 @@
 /** How far below the screen's top, or a top bar's foot, a bubble keeps. */
 const TOP_GAP = 6;
 
-interface Band {
+export interface Band {
   readonly left: number;
   readonly right: number;
   readonly bottom: number;

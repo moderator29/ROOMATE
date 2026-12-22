@@ -59,8 +59,10 @@ export function ChoiceSheet(): React.JSX.Element | null {
     const taken = window.innerWidth - element.getBoundingClientRect().left;
     root.dataset['comedySheet'] = '';
     root.style.setProperty('--comedy-sheet', `${String(Math.round(taken))}px`);
+    root.style.setProperty('--comedy-sheet-height', `${String(element.offsetHeight)}px`);
     return () => {
       delete root.dataset['comedySheet'];
+      root.style.removeProperty('--comedy-sheet-height');
       root.style.removeProperty('--comedy-sheet');
     };
   }, [open]);
@@ -86,7 +88,11 @@ export function ChoiceSheet(): React.JSX.Element | null {
       data-testid="comedy-choice"
     >
       <header className={styles.sheetHead}>
-        <span className={styles.kicker}>{t('comedy.choice.label')}</span>
+        <span className={styles.kicker} data-testid="comedy-answer-in">
+          {answerIn === null
+            ? t('comedy.choice.label')
+            : t('comedy.choice.wait', { seconds: answerIn })}
+        </span>
         {choice.title === '' ? null : <h2 className={styles.ask}>{choice.title}</h2>}
       </header>
       <ul className={styles.answers}>
@@ -114,11 +120,6 @@ export function ChoiceSheet(): React.JSX.Element | null {
           );
         })}
       </ul>
-      {answerIn === null ? null : (
-        <p className={styles.answerIn} data-testid="comedy-answer-in">
-          {t('comedy.choice.wait', { seconds: answerIn })}
-        </p>
-      )}
     </section>
   );
 }

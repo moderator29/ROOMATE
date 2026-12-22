@@ -42,7 +42,7 @@ export function CoachMark({
   testId,
 }: CoachMarkProps): React.JSX.Element {
   return (
-    <div className={cx(styles.host, styles[anchor])} data-testid={testId}>
+    <div className={cx(styles.host, styles[anchor])} data-testid={testId} data-world-rest="">
       <div className={styles.card} role="status">
         <span className={styles.pointer} aria-hidden />
         <p className={styles.heading}>{title}</p>

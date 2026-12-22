@@ -25,6 +25,7 @@ import { useFrame } from '@react-three/fiber';
 import { Vector3 } from 'three';
 import {
   DRIVE_FEEL,
+  DRIVER_LIFE,
   DRIVE_VIEW,
   CYCLING,
   RIDER,
@@ -63,7 +64,9 @@ import {
 import type { InputSource } from '../../input/useInput.ts';
 import { driveView, playerFacing } from '../../scene/cameraView.ts';
 import { perfStats } from '../../perf/stats.ts';
-import { useDriving, type DrivableVehicle } from '../../state/driving.ts';
+import { useDriving, type DrivableVehicle, type HeldBy } from '../../state/driving.ts';
+import { LOOK_HEIGHT_M } from '../../scene/motion.ts';
+import { AT_EASE, driverPose, stepDriverLife } from './driverLife.ts';
 import type { Ride } from '../../scene/LocalPlayer.tsx';
 import type { DrawnVehicle } from '../vehicle/drawn.ts';
 import { seatFrameOf, worldOf } from '../vehicles/seat.ts';
@@ -116,6 +119,9 @@ export interface DriveSeatProps {
   /** True while the vehicle has stopped. The prompt polls it. */
   readonly stoppedRef: { current: boolean };
 }
+
+/** How far off the point he looks at is, metres. */
+const LOOK_M = 6;
 
 /** Beside the driver's door, facing it, in the hero car's own frame. */
 const HERO_DOOR = waitSpot('driver');
@@ -179,6 +185,9 @@ export function DriveSeat({
   /* The body on its springs, eased; and how long somebody has held it up. */
   const body = useRef<Springs>(AT_REST_ON_SPRINGS);
   const grip = useMemo(() => [new Vector3(), new Vector3()] as const, []);
+  /* How long he has pushed at something that will not move, and what he does with himself. */
+  const heldFor = useRef(0);
+  const life = useRef(AT_EASE);
   /* The one small thing that happens on getting in, and whether it has. */
   const gag = useRef<GetInGag | null>(null);
   const wait = useRef<YieldWait>(NOT_WAITING);
@@ -284,6 +293,7 @@ export function DriveSeat({
     let asked = stickToDrive(stick, state.current, brakeRef.current || out);
     const steps = Math.max(1, Math.ceil(seconds / DRIVE_FEEL.stepSeconds));
     const dt = seconds / steps;
+    let against: HeldBy | null = null;
     for (let step = 0; step < steps; step += 1) {
       const from = state.current;
       asked = stickToDrive(stick, from, brakeRef.current || out);
@@ -298,6 +308,7 @@ export function DriveSeat({
          the car stops short of them or is held off their toes (DECISIONS
          92611891). The driver is not in the list, he is in the seat. */
       const past = stepPastPeople(from, among.state, kind, people);
+      against = past.held ? 'people' : among.against;
       /* Held up by somebody on foot for long enough, the car says so, once,
          and they hop out of its way (`life/nudge.ts`). */
       const held = past.held && Math.abs(asked.throttle) > 0;
@@ -313,6 +324,14 @@ export function DriveSeat({
       state.current = past.state;
     }
     const next = state.current;
+    /* Pushing on and going nowhere looks like a broken game unless it says what is in the way. */
+    const stuck =
+      against !== null && Math.abs(asked.throttle) > 0.2 && Math.abs(next.speedMps) < 0.5;
+    heldFor.current = stuck ? heldFor.current + seconds : 0;
+    useDriving
+      .getState()
+      .setHeldBy(heldFor.current > DRIVER_LIFE.heldAfterSeconds ? against : null);
+    life.current = stepDriverLife(life.current, next.speedMps, seconds);
     if (rider !== null) {
       const still = Math.abs(next.speedMps) < CYCLING.footDownMps;
       footDown.current +=
@@ -438,6 +457,7 @@ export function DriveSeat({
       foot === null ? { ...HERO_DOOR, y: 0 } : { x: foot.x, y: 0, z: foot.z },
       next,
     );
+    const pose = driverPose(life.current, asked.steer, next.steer, share);
     rideRef.current =
       beats === null
         ? {
@@ -456,6 +476,16 @@ export function DriveSeat({
             clip: beats.clip,
             face,
             grip: held,
+            ...(held === null
+              ? {}
+              : {
+                  tilt: pose.lean,
+                  lookAt: {
+                    x: stands.x + Math.sin(next.facing + pose.look.yaw) * LOOK_M,
+                    y: LOOK_HEIGHT_M + Math.tan(pose.look.pitch) * LOOK_M,
+                    z: stands.z + Math.cos(next.facing + pose.look.yaw) * LOOK_M,
+                  },
+                }),
           };
 
     /* The camera is bolted to the car (`chase.ts`); this is where the rest of the scene looks for him. */

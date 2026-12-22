@@ -141,6 +141,9 @@ export const TRANSIT_COPY = {
   'drive.taken': 'Somebody else has the wheel.',
   'drive.brake': 'Brake',
   /* What he says on getting in (`GET_IN_GAGS`), thought rather than announced. */
+  'drive.held.people': 'Somebody is crossing. After you.',
+  'drive.held.vehicle': 'Nose to tail. Steer round it.',
+  'drive.held.wall': 'That is a wall. Try reverse.',
   'drive.gag.horn': 'That was the horn.',
   'drive.gag.seat': 'Who drives this? A giraffe?',
   'drive.gag.mirror': 'Mirror. Seat. Snack. Go.',

@@ -42,6 +42,7 @@ export function DrivePrompt({ parked, enabled }: DrivePromptProps): React.JSX.El
   const braking = useDriving((s) => s.braking);
   const stage = useDriving((s) => s.stage);
   const refusal = useDriving((s) => s.refusal);
+  const heldBy = useDriving((s) => s.heldBy);
   const getOut = useDriving((s) => s.getOut);
   const setBraking = useDriving((s) => s.setBraking);
   const clearRefusal = useDriving((s) => s.clearRefusal);
@@ -84,9 +85,9 @@ export function DrivePrompt({ parked, enabled }: DrivePromptProps): React.JSX.El
   if (riding !== null) {
     return (
       <div className={styles.cluster} data-testid="drive-controls" data-stage={stage}>
-        {refusal === null ? null : (
-          <p className={styles.refusal} role="status">
-            {refusal}
+        {refusal === null && heldBy === null ? null : (
+          <p className={styles.refusal} role="status" data-testid="drive-held">
+            {refusal ?? (heldBy === null ? null : tt(`drive.held.${heldBy}`))}
           </p>
         )}
         <button

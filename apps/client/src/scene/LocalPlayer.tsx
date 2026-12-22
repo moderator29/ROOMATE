@@ -56,6 +56,8 @@ export interface Ride {
   readonly feet?: readonly [Vector3, Vector3] | null;
   /** How far over he is with the bike, radians to the left. */
   readonly tilt?: number;
+  /** A point in the world he looks at: into the corner, the mirror. */
+  readonly lookAt?: { readonly x: number; readonly y: number; readonly z: number };
   /** The face he makes for now; absent, his own. */
   readonly face?: Expression | null;
 }
@@ -274,6 +276,8 @@ export function LocalPlayer({
     motion.current.held = held;
     /* His mouth moves with his voice, and he looks at whoever talks to him. */
     FLAT_CAST.act(LOCAL_SPEAKER, motion.current, nowSeconds());
+    /* At the wheel his eyes are on the road, whoever is talking. */
+    if (ride?.lookAt !== undefined) motion.current.lookAt = ride.lookAt;
     /* In a seat he is not on the road; stepping up to the door he is, and nothing drives through him. */
     reportCharacters(presence, ride !== null && ride.rest !== null ? NOBODY : standing);
     onMove?.(next, dt);

@@ -140,6 +140,22 @@ export const COURTESY_CAR = {
   colour: '#3f6f8c',
 } as const;
 
+/** What the driver does at the wheel (`driverLife.ts`): radians, metres a second, seconds. */
+export const DRIVER_LIFE = {
+  /** How far his head goes round into a corner at full lock. */
+  lookYaw: 0.8,
+  /** How far he leans with it, flat out. */
+  leanRad: 0.11,
+  /** Pulling up from more than this he looks in the mirror, up and to his right. */
+  mirrorAfterMps: 3,
+  stoppedMps: 0.3,
+  mirrorSeconds: 1.1,
+  mirrorYaw: 0.6,
+  mirrorPitch: 0.18,
+  /** Pushing on and going nowhere for this long, he is told what is in the way. */
+  heldAfterSeconds: 0.6,
+} as const;
+
 /**
  * One small thing goes wrong, or right, every time he gets in. The first is
  * always the horn: he climbs in elbow first and the whole street hears it.

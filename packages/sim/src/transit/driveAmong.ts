@@ -47,6 +47,8 @@ export interface Bump {
 export interface DriveStep {
   readonly state: DriveState;
   readonly bump: Bump | null;
+  /** What it is up against this step, however gently it got there. */
+  readonly against: 'wall' | 'vehicle' | null;
 }
 
 /**
@@ -128,7 +130,7 @@ export function stepDriveAmong(
   seconds: number,
   world: DriveWorld,
 ): DriveStep {
-  if (seconds <= 0) return { state, bump: null };
+  if (seconds <= 0) return { state, bump: null, against: null };
   const feel = DRIVE_FEEL;
   const near = world.vehicles.filter(
     (box) =>
@@ -142,14 +144,16 @@ export function stepDriveAmong(
 
   if (met === null) {
     const roads = world.roads;
-    if (roads === null || onRoad(next.x, next.z, roads)) return { state: next, bump: null };
+    if (roads === null || onRoad(next.x, next.z, roads))
+      return { state: next, bump: null, against: null };
     const fast = Math.abs(next.speedMps);
-    if (fast <= feel.kerb.crawlMps) return { state: next, bump: null };
+    if (fast <= feel.kerb.crawlMps) return { state: next, bump: null, against: null };
     const slowed = Math.max(feel.kerb.crawlMps, fast - feel.kerb.dragMps2 * seconds);
     const mounted = onRoad(state.x, state.z, roads) && fast > feel.kerb.bumpAboveMps;
     return {
       state: { ...next, speedMps: Math.sign(next.speedMps) * slowed },
       bump: mounted ? { what: 'kerb', speedMps: fast } : null,
+      against: null,
     };
   }
 
@@ -167,11 +171,13 @@ export function stepDriveAmong(
       coveredM: state.coveredM + (next.coveredM - state.coveredM) * share,
       speedMps: after,
     };
-    if (blockedBy(state, part, kind, world, near) === null) return { state: part, bump };
+    if (blockedBy(state, part, kind, world, near) === null)
+      return { state: part, bump, against: met };
   }
   const held: DriveState = { ...state, facing: next.facing, steer: next.steer, speedMps: after };
-  if (blockedBy(state, held, kind, world, near) === null) return { state: held, bump };
-  return { state: { ...state, steer: next.steer, speedMps: after }, bump };
+  if (blockedBy(state, held, kind, world, near) === null)
+    return { state: held, bump, against: met };
+  return { state: { ...state, steer: next.steer, speedMps: after }, bump, against: met };
 }
 
 /** Metres from the bodywork to a point beside or in front of it; 0 inside. */

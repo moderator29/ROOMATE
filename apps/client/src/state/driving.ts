@@ -89,6 +89,9 @@ export function stillThere(vehicleId: string, pose: LeftPose, today: number): bo
  */
 export type DriveStage = 'in' | 'ready' | 'out';
 
+/** What a car that will not go is held up by. */
+export type HeldBy = 'people' | 'vehicle' | 'wall';
+
 export interface DrivingStore {
   /** The vehicle in reach of the player's paw, or null. */
   readonly nearby: DrivableVehicle | null;
@@ -116,6 +119,9 @@ export interface DrivingStore {
    * here because it is a fact about the drive rather than about the screen.
    */
   readonly refusal: string | null;
+  /** What he is pushing against and going nowhere, or null while the way is clear. */
+  readonly heldBy: HeldBy | null;
+  readonly setHeldBy: (what: HeldBy | null) => void;
   readonly setNearby: (vehicle: DrivableVehicle | null) => void;
   readonly setKerb: (kerb: readonly DrivableVehicle[]) => void;
   /** Remember where one was parked. Called once, when the player gets out. */
@@ -142,6 +148,12 @@ export const useDriving = create<DrivingStore>((set, get) => ({
   braking: false,
   stage: 'in',
   refusal: null,
+  heldBy: null,
+
+  setHeldBy: (what) => {
+    if (get().heldBy === what) return;
+    set({ heldBy: what });
+  },
 
   setNearby: (vehicle) => {
     const held = get().nearby;
@@ -180,7 +192,7 @@ export const useDriving = create<DrivingStore>((set, get) => ({
 
   stepOut: () => {
     if (get().riding === null) return;
-    set({ riding: null, braking: false, refusal: null, stage: 'in' });
+    set({ riding: null, braking: false, refusal: null, heldBy: null, stage: 'in' });
   },
 
   refuse: (line) => {

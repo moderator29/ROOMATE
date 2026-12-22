@@ -31,6 +31,7 @@ import {
   CROWD_MODEL_IDS,
   CROWD_MODEL_SPECIES,
   CROWD_SPECIES_WEIGHTS,
+  KEEPERS_ONLY,
   CHARACTERS,
   type CrowdCasting,
   type CrowdModelId,
@@ -61,9 +62,11 @@ function pick(list: readonly CrowdCasting[], roll: number): CrowdModelId {
 
 const SPECIES: readonly CrowdSpecies[] = ['raccoon', 'townsfolk'];
 
-/** Everybody of one species, in the roster's own order. */
+/** Everybody of one species a passer-by may be, in the roster's own order. */
 export function modelsOf(species: CrowdSpecies): readonly CrowdModelId[] {
-  return CROWD_MODEL_IDS.filter((model) => CROWD_MODEL_SPECIES[model] === species);
+  return CROWD_MODEL_IDS.filter(
+    (model) => CROWD_MODEL_SPECIES[model] === species && !KEEPERS_ONLY.has(model),
+  );
 }
 
 /**

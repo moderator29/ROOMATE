@@ -86,7 +86,16 @@ export function stepDrive(
     const drop = DRIVING.brakeMps2 * seconds;
     speed = speed > 0 ? Math.max(0, speed - drop) : Math.min(0, speed + drop);
   } else if (input.throttle !== 0) {
-    speed += clamp(input.throttle, -1, 1) * DRIVING.accelMps2 * seconds;
+    /* Asking for the other way while it still rolls is the brake first: a
+       car going forward does not float to a stop because the stick came
+       back, it stops as hard as the pedal would. */
+    const asked = clamp(input.throttle, -1, 1);
+    if (speed !== 0 && Math.sign(asked) !== Math.sign(speed)) {
+      const drop = DRIVING.brakeMps2 * Math.abs(asked) * seconds;
+      speed = speed > 0 ? Math.max(0, speed - drop) : Math.min(0, speed + drop);
+    } else {
+      speed += asked * DRIVING.accelMps2 * seconds;
+    }
   } else {
     const drop = DRIVING.coastMps2 * seconds;
     speed = speed > 0 ? Math.max(0, speed - drop) : Math.min(0, speed + drop);

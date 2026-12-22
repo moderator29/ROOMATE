@@ -120,6 +120,8 @@ interface KindIds {
 
 const position = new Vector3();
 const turn = new Quaternion();
+const leaning = new Quaternion();
+const tilt = new Quaternion();
 const unitScale = new Vector3(1, 1, 1);
 const vehicleMatrix = new Matrix4();
 const wheelLocal = new Matrix4();
@@ -131,6 +133,7 @@ const lampState = new Vector4();
 const shadowScale = new Vector3();
 const Y_AXIS = new Vector3(0, 1, 0);
 const X_AXIS = new Vector3(1, 0, 0);
+const Z_AXIS = new Vector3(0, 0, 1);
 const riderLocal = new Matrix4();
 const riderMatrix = new Matrix4();
 const riderFur = new Color();
@@ -463,7 +466,18 @@ export class VehicleFleet {
       const lod: Lod = away < VEHICLE_LOOK.detailM * this.detail ? 'near' : 'far';
       position.set(vehicle.x, 0, vehicle.z);
       turn.setFromAxisAngle(Y_AXIS, vehicle.facing);
-      vehicleMatrix.compose(position, turn, unitScale);
+      /* A driven car leans on its springs; the shadow under it stays flat. */
+      const roll = vehicle.roll ?? 0;
+      const pitch = vehicle.pitch ?? 0;
+      if (roll === 0 && pitch === 0) {
+        vehicleMatrix.compose(position, turn, unitScale);
+      } else {
+        leaning
+          .copy(turn)
+          .multiply(tilt.setFromAxisAngle(X_AXIS, pitch))
+          .multiply(tilt.setFromAxisAngle(Z_AXIS, -roll));
+        vehicleMatrix.compose(position, leaning, unitScale);
+      }
 
       const model = VEHICLE_MODELS[vehicle.kindId];
       if (this.models !== null && model !== undefined && this.models.cars.has(model)) {

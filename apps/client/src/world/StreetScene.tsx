@@ -101,13 +101,18 @@ import { NightLights } from '../render/NightLights.tsx';
 import { STREET_WET } from './detailMap.ts';
 import { CityLife } from './life/CityLife.tsx';
 import { GroundShadow } from './life/GroundShadow.tsx';
-import { cycleLanesOfDistrict, lanesOfDistrict } from './transit/lanes.ts';
+import { cycleLanesOfDistrict, lanesOfDistrict, roadsOfDistrict } from './transit/lanes.ts';
 import { Cyclists, bikeCapacity } from './transit/Cyclists.tsx';
 import { createRideLink } from './life/rideLink.ts';
 import { districtRoadNetwork } from './road/districtNetwork.ts';
 import { layoutRoads } from './road/layout.ts';
 import { signalNodesOf } from './road/signalNodes.ts';
-import { ownedKerbVehicles, parkedClearOf, parkedVehiclesOf } from './transit/parked.ts';
+import {
+  ownedKerbVehicles,
+  parkedClearOf,
+  parkedVehiclesOf,
+  withCourtesyCar,
+} from './transit/parked.ts';
 import { drivablesOf, nearestDrivable } from './transit/drivable.ts';
 import { DriveSeat } from './transit/DriveSeat.tsx';
 import { DrivePrompt } from './transit/DrivePrompt.tsx';
@@ -142,6 +147,9 @@ const CAMERA_AIM_HEIGHT = 0.6;
  * milliseconds. Eight times a second, the rate the counter prompt polls at.
  */
 const NEARBY_POLL_MS = 125;
+
+/** The Row's carriageways: where a driven car may go at its own pace. */
+const MARKET_ROW_ROADS = roadsOfDistrict(MARKET_ROW_LAYOUT);
 
 export interface StreetSceneProps {
   readonly characterId: CharacterId;
@@ -247,7 +255,12 @@ export function StreetScene({
   const left = useDriving((s) => s.left);
   const riding = useDriving((s) => s.riding);
   const kerb = useMemo(() => {
-    const row = ownedKerbVehicles(MARKET_ROW_LAYOUT, HOME_LANDMARK, ownGarage.vehicles);
+    /* The player's own, and the one car anybody may take, last in the row. */
+    const row = ownedKerbVehicles(
+      MARKET_ROW_LAYOUT,
+      HOME_LANDMARK,
+      withCourtesyCar(ownGarage.vehicles),
+    );
     return row.map((pair) => {
       const moved = left[pair.record.id];
       return moved === undefined
@@ -680,6 +693,8 @@ export function StreetScene({
             vehicle={riding}
             input={input}
             obstacles={MARKET_ROW_OBSTACLES}
+            roads={MARKET_ROW_ROADS}
+            hour={clockSky.hour}
             drivenRef={driven}
             rideRef={ride}
             focusRef={focusRef}

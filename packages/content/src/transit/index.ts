@@ -1,6 +1,7 @@
 /** Getting about the city: the vehicles, the fares, the routes, the traffic. */
 
 export * from './vehicles.js';
+export * from './driveFeel.js';
 export * from './fares.js';
 export * from './routes.js';
 export * from './traffic.js';

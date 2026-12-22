@@ -28,6 +28,12 @@ export interface DrawnVehicle {
   readonly spin?: number;
   /** How far the front wheels are over, in radians. Left is positive. */
   readonly steer?: number;
+  /**
+   * How far the body is over on its springs, in radians: `roll` positive
+   * drops the +X side, `pitch` positive drops the nose. Level when left out.
+   */
+  readonly roll?: number;
+  readonly pitch?: number;
   /** Lamps; dark and parked when left out. */
   readonly lamps?: VehicleLamps;
   /**

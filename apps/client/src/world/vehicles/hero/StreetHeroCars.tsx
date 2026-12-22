@@ -108,7 +108,8 @@ function DrivenHeroCar({
         rolledM,
         pitch: pitch.current,
         roll: roll.current,
-        braking: brakeRef.current,
+        /* The pedal, or the stick pulled back: the drive says which lamps are lit. */
+        braking: brakeRef.current || (pose.lamps?.tail ?? 0) >= 1,
         dash: hero?.dash ?? 1,
       },
       hero?.door ?? doorSwing(since.current),

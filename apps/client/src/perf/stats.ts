@@ -113,6 +113,8 @@ export interface PerfStats {
    */
   driveSpeedMps: number;
   driveParked: number;
+  /** How many times the driven car has met a wall, a vehicle or a kerb at pace. */
+  driveBumps: number;
   /** The street's people: full models drawn, flipbook figures drawn. */
   crowdNear: number;
   crowdFar: number;
@@ -182,6 +184,7 @@ export const perfStats: PerfStats = {
   facing: 0,
   driveSpeedMps: 0,
   driveParked: 0,
+  driveBumps: 0,
   crowdNear: 0,
   crowdFar: 0,
   crowdUmbrellas: 0,

@@ -17,7 +17,7 @@
  * every device draws the same street without a seed being threaded through.
  */
 
-import { OWNED_KERB, VEHICLE_KINDS, type VehicleKind } from '@roomate/content';
+import { COURTESY_CAR, OWNED_KERB, VEHICLE_KINDS, type VehicleKind } from '@roomate/content';
 import { kerbSpots, type DistrictLayout, type DressingRecord } from '@roomate/world';
 import type { OwnedVehicle, TrafficLane } from '@roomate/sim';
 import type { DrawnVehicle } from '../vehicle/drawn.ts';
@@ -222,4 +222,28 @@ export function parkedClearOf(
   return parked.filter((car) =>
     mine.every((ours) => Math.hypot(ours.x - car.x, ours.z - car.z) > OWNED_KERB.takenM),
   );
+}
+
+/**
+ * The player's row with the courtesy car at the end of it.
+ *
+ * Everybody finds one car at their kerb they may take (`COURTESY_CAR`),
+ * whether or not they own any. It is a record in the row's own shape so the
+ * street parks it, draws it and opens its door exactly as it does a bought
+ * one, and it goes last so a bought car keeps the place it always had. It
+ * is never written to the garage: it cannot be sold and costs nothing.
+ */
+export function withCourtesyCar(owned: readonly OwnedVehicle[]): readonly OwnedVehicle[] {
+  return [
+    ...owned,
+    {
+      id: COURTESY_CAR.id,
+      kindId: COURTESY_CAR.kindId,
+      colour: COURTESY_CAR.colour,
+      boughtOnDay: 0,
+      paidMinor: 0,
+      keptAt: 'home-kerb',
+      requestId: '',
+    },
+  ];
 }

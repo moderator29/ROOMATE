@@ -22,21 +22,39 @@
 
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { DRIVE_VIEW, HERO_CAR, collectionModelForKind, vehicleKind } from '@roomate/content';
+import {
+  DRIVE_VIEW,
+  HERO_CAR,
+  TRAFFIC,
+  VEHICLE_LOOK,
+  VEHICLE_SHAPE,
+  collectionModelForKind,
+  lampsOnAt,
+  vehicleKind,
+} from '@roomate/content';
 import {
   isParked,
   parkedAt,
   seatHeight,
   seatSpot,
   exitSpot,
+  bodySpots,
   corridorGap,
-  stepDriveClear,
+  easeLean,
+  leanOf,
+  LEVEL,
+  NOT_WAITING,
+  stepDriveAmong,
+  stepYieldWait,
+  stickToDrive,
   stopShort,
   topSpeedOf,
-  type DriveInput,
+  type Bounds,
   type DriveState,
+  type Lean,
   type Obstacles,
   type RestFrame,
+  type YieldWait,
 } from '@roomate/sim';
 import type { InputSource } from '../../input/useInput.ts';
 import { playerFacing } from '../../scene/cameraView.ts';
@@ -47,7 +65,9 @@ import type { DrawnVehicle } from '../vehicle/drawn.ts';
 import { seatFrameOf, worldOf } from '../vehicles/seat.ts';
 import { seatRest } from '../vehicles/hero/ride.ts';
 import { characterSpots } from '../presence/characterSpots.ts';
+import { vehicleFootprints } from '../presence/vehicleFootprints.ts';
 import { playSound } from '../../audio/bus.ts';
+import { bumpSound } from './bumps.ts';
 import { heroGetIn, heroGetOut } from './heroBeats.ts';
 
 /** A tab that was hidden must not teleport a car down the street. */
@@ -59,6 +79,10 @@ export interface DriveSeatProps {
   readonly input: InputSource;
   /** The buildings. A car cannot be driven through one. */
   readonly obstacles: Obstacles;
+  /** The carriageways. Off them a car is held to a crawl. */
+  readonly roads: readonly Bounds[];
+  /** The hour on the street's clock, for the lamps. */
+  readonly hour: number;
   /** The vehicle's pose, written every frame for `Traffic` to draw. */
   readonly drivenRef: { current: DrawnVehicle | null };
   /** Where the raccoon's body and mover go, written every frame. */
@@ -70,30 +94,6 @@ export interface DriveSeatProps {
   readonly walkersRef: { current: readonly { x: number; z: number }[] };
   /** True while the vehicle has stopped. The prompt polls it. */
   readonly stoppedRef: { current: boolean };
-}
-
-/**
- * The stick, as a car reads it.
- *
- * The stick is already in world metres by the time it gets here — the
- * camera's bearing is taken out of it in `useInput` — so this is two dot
- * products: how much of the push is the way the nose points, and how much
- * of it is to one side. Pointing where you want to go is the only scheme
- * that works with one thumb and a camera that swings; a fixed "up is
- * accelerate" needs a wheel and a second thumb.
- */
-export function driveInputFrom(
-  stick: { readonly x: number; readonly z: number },
-  facing: number,
-  brake: boolean,
-): DriveInput {
-  const along = { x: Math.sin(facing), z: Math.cos(facing) };
-  const right = { x: Math.cos(facing), z: -Math.sin(facing) };
-  return {
-    throttle: stick.x * along.x + stick.z * along.z,
-    steer: stick.x * right.x + stick.z * right.z,
-    brake,
-  };
 }
 
 /** The hero car's driver's seat, in the world, for a car standing at `pose`. */
@@ -113,6 +113,8 @@ export function DriveSeat({
   vehicle,
   input,
   obstacles,
+  roads,
+  hour,
   drivenRef,
   rideRef,
   focusRef,
@@ -144,6 +146,11 @@ export function DriveSeat({
   /* Read in the frame loop without making the drive re-render on a press. */
   const brakeRef = useRef(braking);
   brakeRef.current = braking;
+  const hourRef = useRef(hour);
+  hourRef.current = hour;
+  /* The body on its springs, eased; and how long somebody has held it up. */
+  const lean = useRef<Lean>(LEVEL);
+  const wait = useRef<YieldWait>(NOT_WAITING);
 
   /* A fresh vehicle is a fresh drive: getting out of one and into another
      must not inherit the first one's speed. */
@@ -154,6 +161,8 @@ export function DriveSeat({
     seated.current = 0;
     leaving.current = 0;
     heard.current = new Set();
+    lean.current = LEVEL;
+    wait.current = NOT_WAITING;
   }, [vehicle.vehicleId, vehicle.x, vehicle.z, vehicle.facing]);
 
   /* Anything but the hero car is got out of at once: no belt, no door to swing. */
@@ -196,8 +205,21 @@ export function DriveSeat({
     }
     /* The stick does nothing until the engine is running, nor once he is getting out. */
     const stick = beats === null || (beats.ready && !out) ? input.read() : { x: 0, z: 0 };
-    const asked = driveInputFrom(stick, state.current.facing, brakeRef.current || out);
-    const free = stepDriveClear(state.current, asked, kind, seconds, obstacles);
+    const asked = stickToDrive(stick, state.current, brakeRef.current || out);
+    /* Among everything else on the street: buildings, the traffic, the cars
+       at the kerb, and the kerb itself. Its own footprint is never in the
+       list: the fleet reports the road's vehicles, not the player's. */
+    const among = stepDriveAmong(state.current, asked, kind, seconds, {
+      obstacles,
+      vehicles: vehicleFootprints(),
+      roads,
+    });
+    const free = among.state;
+    if (among.bump !== null) {
+      const cue = bumpSound(among.bump);
+      playSound(cue.sound, cue.options);
+      perfStats.driveBumps += 1;
+    }
     /* However hard the stick is pushed, the car stops short of anybody in
        its path (DECISIONS 92611891): the driver is not in the list, he is
        in the seat. */
@@ -213,9 +235,19 @@ export function DriveSeat({
       characterSpots(),
     );
     const next = stopShort(state.current, free, gap);
+    /* Held up by somebody on foot for long enough, the car says so: once. */
+    const held = Number.isFinite(gap) && gap <= TRAFFIC.stopGapM && Math.abs(asked.throttle) > 0;
+    const waited = stepYieldWait(wait.current, held, seconds);
+    wait.current = waited.wait;
+    if (waited.horn) playSound('hornCar');
+    lean.current = easeLean(lean.current, leanOf(state.current, next, seconds), seconds);
     const rolled = next.coveredM - state.current.coveredM;
     state.current = next;
     spin.current = (spin.current + rolled / kind.wheelRadius) % (Math.PI * 2);
+
+    const night = lampsOnAt(hourRef.current);
+    /* Brake lamps: the pedal, the stick pulled back, or getting out. */
+    const slowing = asked.brake || Math.sign(asked.throttle) * next.speedMps < -0.05;
 
     /* The car, in the fleet's spare slot. */
     drivenRef.current = {
@@ -225,7 +257,20 @@ export function DriveSeat({
       kindId: vehicle.kindId,
       colour: vehicle.colour,
       spin: spin.current,
-      steer: next.steer,
+      /* The sim's wheel is -1 to 1; the picture's is radians. */
+      steer: next.steer * VEHICLE_SHAPE.steerMax,
+      roll: lean.current.roll,
+      pitch: lean.current.pitch,
+      lamps: {
+        head: night ? VEHICLE_LOOK.levels.headNight : VEHICLE_LOOK.levels.headDay,
+        tail: slowing
+          ? VEHICLE_LOOK.levels.brake
+          : night
+            ? VEHICLE_LOOK.levels.tailNight
+            : VEHICLE_LOOK.levels.tailDay,
+        indicator: 'none',
+        reverse: next.speedMps < -0.05,
+      },
       // The player's engine, heard from the seat; the id is outside the road's.
       ...(beats === null || beats.engine
         ? { sound: { id: -1, speedMps: next.speedMps, throttle: Math.abs(asked.throttle) } }
@@ -284,7 +329,8 @@ export function DriveSeat({
 
     viewerRef.current.x = next.x;
     viewerRef.current.z = next.z;
-    walkersRef.current = [{ x: next.x, z: next.z }];
+    /* The whole body, not its middle: the van behind stops at the bumper. */
+    walkersRef.current = bodySpots(next, kind);
 
     perfStats.x = next.x;
     perfStats.z = next.z;

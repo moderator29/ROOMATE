@@ -183,3 +183,25 @@ export function laneNearest(
   }
   return best;
 }
+
+/**
+ * The carriageways, as boxes on the ground: each street between its kerbs.
+ *
+ * What a driven car reads to know the road from the pavement
+ * (`stepDriveAmong`). The same half-width the lanes are set from, so a car
+ * in the parking band at the kerb is on the road and one with its middle
+ * past the kerbstone is not. Crossing streets overlap at the junction,
+ * which is what makes a junction all road.
+ */
+export function roadsOfDistrict(layout: DistrictLayout): readonly Bounds[] {
+  return layout.streets.map((street) => {
+    const half = Math.max(1.6, street.width / 2 - layout.def.grid.pavement);
+    const alongX = street.axis === 'x';
+    return {
+      minX: Math.min(street.from.x, street.to.x) - (alongX ? 0 : half),
+      maxX: Math.max(street.from.x, street.to.x) + (alongX ? 0 : half),
+      minZ: Math.min(street.from.z, street.to.z) - (alongX ? half : 0),
+      maxZ: Math.max(street.from.z, street.to.z) + (alongX ? half : 0),
+    };
+  });
+}

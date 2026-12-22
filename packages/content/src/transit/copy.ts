@@ -139,6 +139,9 @@ export const TRANSIT_COPY = {
   'drive.out': 'Get out',
   'drive.out.stop': 'Stop first',
   'drive.brake': 'Brake',
+  /* The read-out beside the pedal: a number and its unit, nothing else. */
+  'drive.speed.unit': 'km/h',
+  'drive.speed.label': 'Speed',
 
   // The traffic read-out on the harness. Developer tool, never a player.
   'kerb.traffic.count': '{count} moving',

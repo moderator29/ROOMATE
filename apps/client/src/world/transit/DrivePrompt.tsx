@@ -22,6 +22,7 @@ import { tap } from '../../ui/index.ts';
 import { cx } from '../../ui/cx.ts';
 import { useDriving } from '../../state/driving.ts';
 import styles from './drive.module.css';
+import { SpeedReadout } from './SpeedReadout.tsx';
 import { isTyping } from '../../input/typing.ts';
 
 export interface DrivePromptProps {
@@ -83,6 +84,7 @@ export function DrivePrompt({ parked, enabled }: DrivePromptProps): React.JSX.El
   if (riding !== null) {
     return (
       <div className={styles.cluster} data-testid="drive-controls" data-stage={stage}>
+        <SpeedReadout />
         {refusal === null ? null : (
           <p className={styles.refusal} role="status">
             {refusal}

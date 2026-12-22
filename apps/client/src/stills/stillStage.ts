@@ -39,6 +39,12 @@ export interface StillActor {
   readonly talk?: number;
   /** Sat down: the height of the seat under him, metres. */
   readonly seat?: number;
+  /** Sat down the game's own way: a thing in one of the homes, and which of its seats. */
+  readonly on?: {
+    readonly home: 'flat' | 'glasshouse';
+    readonly thing: string;
+    readonly seat: number;
+  };
   /** What his paw is closed on. */
   readonly held?: HandTool;
   /** Things from the wardrobe, by where they are worn. */

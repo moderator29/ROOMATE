@@ -7,7 +7,8 @@
 
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { REST } from '@roomate/content';
+import { FLAT_3B, GLASSHOUSE, REST } from '@roomate/content';
+import { restFrameFor, type RestFrame } from '@roomate/sim';
 import {
   Bone,
   FogExp2,
@@ -138,6 +139,24 @@ function boxOf(root: Object3D, camera: Camera): [number, number, number, number]
   return box;
 }
 
+/** Where he sits: the game's own seat when the spec names one, else a bare height. */
+function restOf({ on, seat, x, z, facing }: StillActor): RestFrame | null {
+  if (on !== undefined) {
+    const home = on.home === 'flat' ? FLAT_3B : GLASSHOUSE;
+    const thing = home.objects.find((one) => one.id === on.thing);
+    const frame = thing === undefined ? undefined : restFrameFor(thing, 'sit', on.seat);
+    if (frame === undefined) throw new Error(`no seat ${on.thing} in the ${on.home}`);
+    return frame;
+  }
+  if (seat === undefined) return null;
+  return {
+    origin: { x, y: Math.max(0, seat - REST.sitSink), z },
+    head: { x, z },
+    facing: (facing * Math.PI) / 180,
+    pose: 'sit',
+  };
+}
+
 function Actor({
   actor,
   outdoor,
@@ -152,24 +171,17 @@ function Actor({
   );
   useEffect(() => {
     const m = motion.current;
+    const rest = restOf(actor);
     m.x = actor.x;
     m.z = actor.z;
-    m.facing = (actor.facing * Math.PI) / 180;
+    m.facing = rest?.facing ?? (actor.facing * Math.PI) / 180;
     m.speed = actor.speed ?? 0;
-    m.action = actor.action ?? null;
+    m.action = actor.action ?? (actor.on === undefined ? null : 'sit');
     m.clip = actor.clip ?? null;
     m.expression = actor.face ?? null;
     m.talk = actor.talk ?? 0;
     m.held = actor.held ?? null;
-    m.rest =
-      actor.seat === undefined
-        ? null
-        : {
-            origin: { x: actor.x, y: Math.max(0, actor.seat - REST.sitSink), z: actor.z },
-            head: { x: actor.x, z: actor.z },
-            facing: m.facing,
-            pose: 'sit',
-          };
+    m.rest = rest;
     m.lookAt =
       actor.look === undefined ? null : { x: actor.look[0], y: actor.look[1], z: actor.look[2] };
   }, [actor, motion]);

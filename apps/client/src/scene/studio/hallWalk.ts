@@ -25,6 +25,7 @@ export class HallWalk {
   speed = 0;
   private path: HallPoint[] = [];
   private stops = true;
+  private faces = 0;
   private spin = 0;
 
   /** `running` is for one who is already on his way when he is first seen. */
@@ -34,10 +35,14 @@ export class HallWalk {
     if (running) this.speed = run.speed;
   }
 
-  /** Sends him along a path from where he is. `stops` brakes him into its last point. */
-  go(path: readonly HallPoint[], stops: boolean): void {
+  /**
+   * Sends him along a path from where he is. `stops` brakes him into its last
+   * point, where he turns to face `faces`: the lens, unless told otherwise.
+   */
+  go(path: readonly HallPoint[], stops: boolean, faces = 0): void {
     this.path = [...path];
     this.stops = stops;
+    this.faces = faces;
   }
 
   /** Standing at the end of his path. */
@@ -66,7 +71,7 @@ export class HallWalk {
 
   private advance(by: number): void {
     const next = this.path[0];
-    let facing = 0;
+    let facing = this.faces;
     if (next === undefined) this.speed = 0;
     else {
       const [toX, toZ] = [next[0] - this.x, next[1] - this.z];
@@ -84,7 +89,7 @@ export class HallWalk {
       /* A corner is cut; the mark is stood on. */
       if (far - stride < (this.path.length > 1 ? run.corner : run.close)) this.path.shift();
       /* He squares up over the last of it, so he arrives already facing you. */
-      if (this.stops && this.remaining() < run.squareUp) facing = 0;
+      if (this.stops && this.remaining() < run.squareUp) facing = this.faces;
     }
     const round = Math.atan2(Math.sin(facing - this.heading), Math.cos(facing - this.heading));
     this.spin += (round * run.turnStiffness - this.spin * run.turnDamping) * by;

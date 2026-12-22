@@ -11,6 +11,25 @@
   overflow: hidden;
 }
 
+/*
+ * Moving in. Everything that was his to choose steps back, and he has the
+ * hall to himself.
+ */
+.leaving .pane,
+.leaving .caption,
+.leaving .top {
+  opacity: 0;
+  transform: translateY(var(--rm-sp-4));
+  transition:
+    opacity var(--rm-dur-exit) var(--rm-ease-move),
+    transform var(--rm-dur-exit) var(--rm-ease-move);
+  pointer-events: none;
+}
+
+.leaving .top {
+  transform: translateY(calc(-1 * var(--rm-sp-4)));
+}
+
 /* ---------- The stage: the raccoon, large ---------- */
 
 .stage {
@@ -208,18 +227,38 @@
     flex-direction: row;
   }
 
-  .stage {
-    padding: calc(var(--safe-top) + var(--rm-sp-3)) 0 calc(var(--safe-bottom) + var(--rm-sp-3))
-      calc(var(--safe-left) + var(--rm-sp-3));
+  /*
+   * The hall's floor goes down into ink under his name, and its near side
+   * into the ink of the choices: no box behind the words, no seam beside them.
+   */
+  .stage::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(to left, var(--rm-surface), transparent 56px),
+      linear-gradient(
+        to top,
+        var(--rm-surface),
+        color-mix(in srgb, var(--rm-surface) 72%, transparent) 14%,
+        transparent 44%
+      );
+    pointer-events: none;
   }
 
-  /* Beside the pane there is room on the plate: the name goes back over its foot. */
+  /* Beside the pane there is room on the plate: the name stands over its foot. */
   .caption {
     position: absolute;
-    bottom: calc(var(--safe-bottom) + var(--rm-sp-6));
-    left: calc(var(--safe-left) + var(--rm-sp-8));
+    bottom: calc(var(--safe-bottom) + var(--rm-sp-4));
+    left: calc(var(--safe-left) + var(--rm-gutter));
+    z-index: 1;
     padding: 0;
-    pointer-events: none;
+    background: none;
+  }
+
+  /* The keys stay over the fade. */
+  .top {
+    z-index: 1;
   }
 
   .pane {

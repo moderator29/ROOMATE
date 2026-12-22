@@ -9,14 +9,14 @@
 
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { BoxGeometry, Vector3, type BufferGeometry, type Mesh } from 'three';
+import { BoxGeometry, MathUtils, Vector3, type BufferGeometry, type Mesh } from 'three';
 import { STAGE_HOME, arrivalOf, type CharacterId } from '@roomate/content';
 import { useCalm } from './calm.ts';
 import { shuffleAt, type HallCues } from './hallCues.ts';
 import { setMaterial } from './moveInMaterial.ts';
 import { setWords } from './setWords.ts';
 
-const { boxes, alive } = STAGE_HOME;
+const { boxes, alive, leave } = STAGE_HOME;
 
 type MovingBox = (typeof boxes)[number];
 
@@ -113,8 +113,26 @@ function Box({ box, says, empty, cues }: BoxProps): React.JSX.Element {
         swing = Math.sin(at * Math.PI * 2) * (1 - at);
       }
     }
+    const { carried } = cues;
+    if ((his || occupied) && carried.up > 0) {
+      /* In his arms: the big one against his chest, the socks riding on top and not quite with it. */
+      const rides = occupied ? Math.sin(clock * 13) * 0.05 * carried.up : 0;
+      const ahead = leave.ahead;
+      const lift = carried.up;
+      it.position.set(
+        MathUtils.lerp(box.at[0], carried.x + Math.sin(carried.heading) * ahead, lift),
+        MathUtils.lerp(on, on + leave.height, lift) + height / 2,
+        MathUtils.lerp(box.at[1], carried.z + Math.cos(carried.heading) * ahead, lift),
+      );
+      const round = Math.atan2(
+        Math.sin(carried.heading + Math.PI - box.turn),
+        Math.cos(carried.heading + Math.PI - box.turn),
+      );
+      it.rotation.set(0, box.turn + round * lift, rides);
+      return;
+    }
     it.rotation.set(0, box.turn + swing * alive.box.twist, swing * alive.box.tilt);
-    it.position.y = on + height / 2 + up;
+    it.position.set(box.at[0], on + height / 2 + up, box.at[1]);
   });
   return (
     <mesh

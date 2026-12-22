@@ -33,6 +33,7 @@ import { MoveInDoor } from './MoveInDoor.tsx';
 import { MoveInLanding } from './MoveInLanding.tsx';
 import { MoveInMeter } from './MoveInMeter.tsx';
 import { MoveInProp } from './MoveInProp.tsx';
+import { MoveInSign } from './MoveInSign.tsx';
 import { setClock, setMaterial } from './moveInMaterial.ts';
 import { setWords } from './setWords.ts';
 
@@ -53,10 +54,12 @@ export interface MoveInSetProps {
   readonly characterId: CharacterId;
   /** Whose words are on the big box: the last one's until he has run past it. */
   readonly boxOf: CharacterId;
+  /** What he is called: it hangs on the wall. Empty, the nail is bare. */
+  readonly sign: string;
   readonly cues: HallCues;
 }
 
-export function MoveInSet({ characterId, boxOf, cues }: MoveInSetProps): React.JSX.Element {
+export function MoveInSet({ characterId, boxOf, sign, cues }: MoveInSetProps): React.JSX.Element {
   const materials = useMemo(
     () => ({
       wall: setMaterial({ surface: 'panelled', colour: wall.colour, second: wall.panelling }),
@@ -189,6 +192,7 @@ export function MoveInSet({ characterId, boxOf, cues }: MoveInSetProps): React.J
       <DustInTheLight />
       <MoveInBoxes characterId={boxOf} cues={cues} />
       <MoveInMeter cues={cues} />
+      <MoveInSign says={sign} />
 
       {/* Our own models. Each waits for its file alone: the hall is up before them. */}
       {Object.values(props).map((prop) => (

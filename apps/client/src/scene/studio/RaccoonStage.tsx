@@ -18,6 +18,7 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'rea
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { useAnimations, useGLTF } from '@react-three/drei';
 import {
+  AnimationClip,
   BufferAttribute,
   BufferGeometry,
   MathUtils,
@@ -44,6 +45,7 @@ import {
   type CharacterBuild,
   type CharacterId,
   type Outfit,
+  type StageAct,
   type StageSet,
 } from '@roomate/content';
 import {
@@ -58,6 +60,8 @@ import { ClipPose } from '../clipPose.ts';
 import { authoredClips } from '../clips/authorClips.ts';
 import { FaceDriver } from '../face/faceDriver.ts';
 import { installFace, type FaceSlots } from '../face/faceMesh.ts';
+import { HeldTools, type PlayingClip } from '../HeldTool.tsx';
+import type { Motion } from '../motion.ts';
 import { WornItems } from '../WornItems.tsx';
 import { useFramesUntil } from './useFramesUntil.ts';
 import { StudioGround } from './StudioGround.tsx';
@@ -77,6 +81,18 @@ const NOTICED = { ...STAGE_HOME.alive.box, for: STAGE_HOME.alive.box.for + 0.5 }
 const LENS_AHEAD = 1;
 /** Between one quiet fetch and the next, so none of them is felt. */
 const SOON_AFTER_MS = 250;
+
+/** The clip `armsOf` makes. */
+const ARMS_CLIP = 'carry-arms';
+
+/** Only the shoulders, arms and paws of a clip. */
+function armsOf(clip: AnimationClip): AnimationClip {
+  return new AnimationClip(
+    ARMS_CLIP,
+    clip.duration,
+    clip.tracks.filter((track) => /(Shoulder|Arm|Hand)\w*\./.test(track.name)),
+  );
+}
 
 /** Frames to let the mixer pose the skeleton before it is measured. */
 const SEAT_AFTER_FRAMES = 3;
@@ -208,6 +224,17 @@ interface HallRole {
   readonly onPassBox: () => void;
   /** He is out of sight. */
   readonly onGone: (key: number) => void;
+  /** The last bit of business asked of him; a new `key` is a new asking. */
+  readonly business?: StageBusiness | undefined;
+  /** He is moving in: he gets his boxes and goes out at the door. */
+  readonly leaving?: boolean | undefined;
+  readonly onLeft?: (() => void) | undefined;
+}
+
+/** Something for him to do, once. */
+export interface StageBusiness {
+  readonly key: number;
+  readonly act: StageAct;
 }
 
 interface ModelProps {
@@ -268,7 +295,10 @@ function Model({
     if (opens) onSeated?.();
     else if (actorKey !== undefined) onReady?.(actorKey);
   }, [dressed, opens, actorKey, onReady, onSeated]);
-  const told = useRef({ stopped: false, passed: false, gone: false });
+  const told = useRef({ stopped: false, passed: false, gone: false, left: false, act: 0 });
+  /* What is in his paws while he does it: a sock, a phone (`HeldTools`). */
+  const held = useRef<Motion>({ x: 0, z: 0, facing: 0, speed: 0, action: null });
+  const playing = useRef<PlayingClip>({ name: '', time: 0, duration: 0 });
   const frames = useRef(0);
   /** The tallest reading so far: the raccoon standing, not mid-crouch. */
   const tallest = useRef<Normalisation | null>(null);
@@ -284,10 +314,12 @@ function Model({
    * the game: the generated idle holds his arms out from his sides. Built
    * the first time it is played, from the source body.
    */
-  const clips = useMemo(
-    () => [...gltf.animations, ...authoredClips(gltf.scene, gltf.animations)],
-    [gltf.animations, gltf.scene],
-  );
+  const clips = useMemo(() => {
+    const all = [...gltf.animations, ...authoredClips(gltf.scene, gltf.animations)];
+    const carry = all.find((one) => one.name === 'carry-basket');
+    /* For carrying his boxes at a run: the arms of one clip, over the legs of another. */
+    return carry === undefined ? all : [...all, armsOf(carry)];
+  }, [gltf.animations, gltf.scene]);
   const { actions } = useAnimations(clips, wrapper);
   const atEase = standClipFor(characterId);
   const atRest = clip === 'idle' && (actions[atEase] ?? null) !== null;
@@ -298,6 +330,8 @@ function Model({
   /* In a built place he looks about him: at his box, the meter, whatever just moved. */
   const look = useMemo(() => (cues === undefined ? null : new StageLook(scene)), [cues, scene]);
   const arrival = useMemo(() => arrivalOf(characterId), [characterId]);
+  /* The face he ends his arrival on is the one he keeps for the box of socks: he is not surprised by it. */
+  const settled = arrival.beats.at(-1)?.face ?? null;
   const soles = useMemo(
     () =>
       ['LeftFoot', 'LeftToeBase', 'RightFoot', 'RightToeBase'].map((name) =>
@@ -425,7 +459,33 @@ function Model({
       if (actor.part === 'coming') return;
       part.play(actor.part, actor.first);
       if (animated) part.step(delta);
-      part.drive(actions[atEase] ?? null, actions['run'] ?? null);
+      if (hall.leaving === true && actor.part === 'here') part.moveOut();
+      const asked = hall.business;
+      if (asked !== undefined && asked.key !== told.current.act && part.since !== null) {
+        told.current.act = asked.key;
+        actions[asked.act.clip]?.reset().play();
+        part.perform(asked.act);
+      }
+      const doing = part.doing();
+      const business = doing === null ? null : (actions[doing.clip] ?? null);
+      const arms = actions[ARMS_CLIP] ?? null;
+      if (arms !== null && !arms.isRunning()) arms.play();
+      part.drive(actions[atEase] ?? null, actions['run'] ?? null, business, arms);
+      held.current.facing = part.walk.heading;
+      playing.current.name = part.acting() > 0.5 ? (doing?.clip ?? '') : '';
+      playing.current.time = business?.time ?? 0;
+      playing.current.duration = business?.getClip().duration ?? 0;
+      if (hall.leaving === true) {
+        const { carried } = hall.cues;
+        carried.up = part.carrying();
+        carried.x = part.walk.x;
+        carried.z = part.walk.z;
+        carried.heading = part.walk.heading;
+        if (part.left() && !told.current.left) {
+          told.current.left = true;
+          hall.onLeft?.();
+        }
+      }
       const { x, z } = part.walk;
       seat.current?.position.set(x, 0, z);
       if (actor.part === 'here') hall.cues.unseen = part.since === null && z < STAGE_HOME.wall.z;
@@ -452,8 +512,9 @@ function Model({
     // His own standing clip is that stance already, authored facing front.
     const sinceLanded = part?.since ?? state.clock.elapsedTime - landedAt.current;
     const called = cues !== undefined && cues.calledAt !== null && standing;
-    const beat =
-      cues !== undefined && animated && standing && !called ? beatAt(arrival, sinceLanded) : null;
+    const doing = part?.doing() ?? null;
+    const free = standing && !called && doing === null;
+    const beat = cues !== undefined && animated && free ? beatAt(arrival, sinceLanded) : null;
     /*
      * What he is looking at: the door, the moment somebody else is asked for;
      * else his own beats; else the box that is not just socks.
@@ -462,7 +523,7 @@ function Model({
       cues !== undefined &&
       animated &&
       !calm &&
-      standing &&
+      free &&
       shuffleAt(state.clock.elapsedTime - 0.22, NOTICED) > 0;
     const at = called ? 'stairs' : (beat?.look ?? (noticing ? 'socks' : null));
     const turnBy = called ? 0.8 : (beat?.turn ?? (noticing ? 0.8 : 0));
@@ -492,7 +553,7 @@ function Model({
           ? greets
             ? greeting
             : null
-          : (beat?.face ?? (noticing ? 'suspicious' : null));
+          : (doing?.face ?? beat?.face ?? (noticing ? settled : null));
       /* The eyes get there before the head does. */
       const eyes =
         look === null || spot === null
@@ -533,8 +594,10 @@ function Model({
       settle.current = 1;
       /* He leans into the run and back out of it, and his knees give as he stops. */
       group.rotation.order = 'YXZ';
-      group.rotation.x = part.lean;
-      const give = STAGE_HOME.run.settle.squash * (opens ? 0 : part.settling());
+      group.rotation.x = part.lean + part.crouching() * 0.45;
+      const give =
+        STAGE_HOME.run.settle.squash * (opens ? 0 : part.settling()) +
+        STAGE_HOME.leave.crouch * part.crouching();
       shown.scale.set(1 + give * 0.5, 1 - give, 1 + give * 0.5);
       return;
     }
@@ -577,6 +640,9 @@ function Model({
       <group ref={breath}>
         <primitive ref={wrapper} object={scene} />
       </group>
+      {hall === undefined || !dressed ? null : (
+        <HeldTools rig={scene} feet={seat} motion={held} playing={playing} />
+      )}
       {/*
         The same sockets the flat uses, so the cap the wardrobe shows you is
         the cap that walks around the living room.
@@ -602,6 +668,7 @@ export type StagePlace = 'home';
 function Studio({
   characterId,
   boxOf,
+  sign,
   settle,
   cues,
   set,
@@ -609,6 +676,7 @@ function Studio({
 }: {
   readonly characterId: CharacterId;
   readonly boxOf: CharacterId;
+  readonly sign: string;
   readonly settle: Settle;
   readonly cues: HallCues;
   readonly set: StageSet | undefined;
@@ -623,7 +691,7 @@ function Studio({
   if (place === 'home') {
     return (
       <>
-        <MoveInSet characterId={characterId} boxOf={boxOf} cues={cues} />
+        <MoveInSet characterId={characterId} boxOf={boxOf} sign={sign} cues={cues} />
         <StudioGround settle={settle} pool={false} cues={cues} />
       </>
     );
@@ -685,6 +753,13 @@ export interface RaccoonStageProps {
    * not by a wait.
    */
   readonly soon?: readonly CharacterId[] | undefined;
+  /** In the hall: what he is called, on the wall. */
+  readonly sign?: string | undefined;
+  /** In the hall: something for him to do, once for each new `key`. */
+  readonly business?: StageBusiness | undefined;
+  /** In the hall: he picks up his boxes and goes out at the door; `onLeft` once he has. */
+  readonly leaving?: boolean | undefined;
+  readonly onLeft?: (() => void) | undefined;
   /** Stand him in a built place: `home` is the hall of the flat as he moves in. */
   readonly place?: StagePlace | undefined;
 }
@@ -796,6 +871,10 @@ export function RaccoonStage({
   onFramed,
   set,
   soon,
+  sign = '',
+  business,
+  leaving,
+  onLeft,
   place,
 }: RaccoonStageProps): React.JSX.Element | null {
   const model = getCharacter(characterId).model;
@@ -845,6 +924,7 @@ export function RaccoonStage({
       <Studio
         characterId={hall.here}
         boxOf={hall.boxOf}
+        sign={sign}
         settle={settle}
         cues={cues}
         set={set}
@@ -862,7 +942,7 @@ export function RaccoonStage({
                 {...shared}
                 characterId={actor.id}
                 url={url}
-                hall={{ actor, cues, ...hall.told }}
+                hall={{ actor, cues, business, leaving, onLeft, ...hall.told }}
               />
             </Suspense>
           );

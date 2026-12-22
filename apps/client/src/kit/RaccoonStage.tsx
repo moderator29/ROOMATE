@@ -9,7 +9,7 @@ import {
 } from '@roomate/content';
 import { cx } from '../ui/cx.ts';
 import { ErrorBoundary } from '../ui/ErrorBoundary.tsx';
-import type { StageClip, StageTurn } from '../scene/studio/RaccoonStage.tsx';
+import type { StageBusiness, StageClip, StageTurn } from '../scene/studio/RaccoonStage.tsx';
 import { Portrait } from './Portrait.tsx';
 import { Progress } from './Progress.tsx';
 import type { Ground } from './Surface.tsx';
@@ -49,6 +49,13 @@ export interface RaccoonStageProps {
   readonly plate?: boolean;
   /** Stand him in a built place instead of on a set: `home` is the hall as he moves in. */
   readonly place?: 'home' | undefined;
+  /** In the hall: what he is called, on the wall. */
+  readonly sign?: string | undefined;
+  /** In the hall: something for him to do, once for each new `key`. */
+  readonly business?: StageBusiness | undefined;
+  /** In the hall: he picks up his boxes and goes out at the door; `onLeft` once he has. */
+  readonly leaving?: boolean | undefined;
+  readonly onLeft?: (() => void) | undefined;
   /** Who is likely to be picked next: fetched quietly once he stands, so the next one is quick. */
   readonly soon?: readonly CharacterId[] | undefined;
   /** Hold him on one frame: no idle, no blink. For a still picture or a measurement. */
@@ -95,6 +102,10 @@ export function RaccoonStage({
   plate = true,
   place,
   soon,
+  sign,
+  business,
+  leaving,
+  onLeft,
   still: held = false,
   interactive = true,
   pose = 'idle',
@@ -230,6 +241,10 @@ export function RaccoonStage({
                 set={plate ? ground : undefined}
                 place={place}
                 soon={soon}
+                sign={sign}
+                business={business}
+                leaving={leaving}
+                onLeft={onLeft}
                 {...(build === undefined ? {} : { build })}
               />
             </div>

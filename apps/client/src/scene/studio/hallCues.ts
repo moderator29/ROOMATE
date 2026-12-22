@@ -28,6 +28,8 @@ export interface HallCues {
   unseen: boolean;
   /** He is looking at the meter, and it is running. */
   metering: boolean;
+  /** His boxes in his arms: how far they are up, 0 to 1, and where. */
+  readonly carried: { up: number; x: number; z: number; heading: number };
 }
 
 export function createHallCues(): HallCues {
@@ -37,6 +39,7 @@ export function createHallCues(): HallCues {
     feet: Array.from({ length: HALL_FEET }, () => new Vector3(0, NOWHERE, 0)),
     unseen: false,
     metering: false,
+    carried: { up: 0, x: 0, z: 0, heading: 0 },
   };
 }
 

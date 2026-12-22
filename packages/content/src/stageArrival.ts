@@ -10,7 +10,9 @@
  */
 
 import type { CharacterId } from './characters.js';
+import type { AuthoredClip } from './clips/authored.js';
 import type { Expression } from './face/expressions.js';
+import type { PersonalityId } from './personalities.js';
 
 /** The things in the hall there are to look at. Where they are: `STAGE_HOME.spots`. */
 export type HallSpot = 'box' | 'socks' | 'meter' | 'stairs';
@@ -107,3 +109,30 @@ export function beatAt(arrival: StageArrival, sinceLanded: number): ArrivalBeat 
     arrival.beats.find((beat) => sinceLanded >= beat.at && sinceLanded < beat.at + beat.for) ?? null
   );
 }
+
+/**
+ * What he does when the player says how he is: one short bit of business,
+ * played where he stands and over in a moment. The words under the keys say
+ * it; this shows it.
+ */
+export interface StageAct {
+  readonly clip: AuthoredClip;
+  readonly seconds: number;
+  readonly face: Expression;
+}
+
+export const STAGE_VIBES: Readonly<Record<PersonalityId, StageAct>> = {
+  /* Nothing is urgent. */
+  chill: { clip: 'shrug', seconds: 1.7, face: 'happy' },
+  /* He leaves a trail, and has just found the end of it. */
+  messy: { clip: 'sock-sniff', seconds: 2.6, face: 'disgusted' },
+  /* Three jobs, two paws, one phone. */
+  hustler: { clip: 'phone-type', seconds: 2.4, face: 'scheming' },
+  /* Awake at three, and there is a tune in it. */
+  nightowl: { clip: 'dance-groove', seconds: 2.6, face: 'sleepy' },
+  /* You. The rota. Now. */
+  bossy: { clip: 'argue-point', seconds: 1.9, face: 'deadpan' },
+};
+
+/** His name has gone up on the wall: he approves of it. */
+export const NAMED_ACT: StageAct = { clip: 'pose-nod', seconds: 1.5, face: 'proud' };

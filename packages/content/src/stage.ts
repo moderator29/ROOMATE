@@ -190,11 +190,11 @@ export const STAGE_HOME = {
    * Metres, seconds and radians.
    */
   run: {
-    from: [0.1, -2.1] as const,
+    from: [0.05, -2.14] as const,
     /** Along the landing, square through the doorway so his tail clears it, then to his mark. */
     inBy: [
-      [0.97, -2.04],
-      [0.93, -1.15],
+      [0.8, -2.08],
+      [0.82, -1.2],
       [0, 0],
     ] as const,
     outBy: [
@@ -318,7 +318,7 @@ export const STAGE_HOME = {
     dado: 1.22,
     panel: 0.52,
     /** Where the last tenant's picture hung: the paint under it never saw the sun. */
-    patch: { at: [-0.1, 1.83] as const, size: [0.52, 0.42] as const },
+    patch: { at: [-0.1, 1.83] as const, size: [0.66, 0.36] as const },
   },
   skirting: { height: 0.16, depth: 0.04, colour: '#5168b0' },
   /** The open doorway: its middle, width and height, and its joinery. */
@@ -394,6 +394,44 @@ export const STAGE_HOME = {
     { at: [2.3, -0.7], size: [0.5, 0.4, 0.46], turn: -0.4, words: 'MISC.' },
     { at: [2.26, -0.72], size: [0.36, 0.3, 0.34], turn: 0.2, on: 0.4 },
   ],
+  /**
+   * His name, on the nail the last tenant's picture hung from. It swings a
+   * little as it goes up and whenever it is changed.
+   */
+  sign: {
+    nail: [-0.1, 1.965, -1.43] as const,
+    size: [0.58, 0.27, 0.02] as const,
+    drop: 0.05,
+    frame: '#8a5528',
+    paper: '#f6ecd8',
+    ink: '#1c2a55',
+    says: 'LIVES HERE',
+    swing: { knock: 1.9, stiffness: 58, damping: 3.6 },
+  },
+  /**
+   * Moving in: he crouches to his boxes, comes up with both of them, and goes
+   * out at the front door the way he came. Metres and seconds.
+   */
+  leave: {
+    toBoxes: [[-0.2, -0.26]] as const,
+    /** Facing the boxes, in radians. */
+    facing: -2.35,
+    reach: 0.2,
+    lift: 0.3,
+    /** Where the big box rides: ahead of him, and off the floor. */
+    ahead: 0.44,
+    height: 0.33,
+    crouch: 0.13,
+    outBy: [
+      [0.5, -0.5],
+      [0.93, -1.15],
+      [0.95, -2.02],
+      [2.1, -2.1],
+    ] as const,
+    outAt: 1.75,
+    /** On a phone that cannot keep up, the player is not made to wait for him. */
+    longest: 2.6,
+  },
   /** What he did it with, still on the boards: a roll of tape and the marker. */
   roll: { at: [-0.6, 0.02], out: 0.075, core: 0.045, wide: 0.05 },
   pen: { at: [-0.4, 0.12], long: 0.14, thick: 0.011, turn: 0.7, cap: '#c8322b' },

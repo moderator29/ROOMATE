@@ -660,7 +660,7 @@ export const SHELL_COPY = {
   'till.kept.in': 'Kept in',
   'till.kept.bag': 'Your bag',
   'till.kept.flat': 'The flat, ready to place',
-  'till.turn': 'Drag to turn',
+  'till.stage.name': 'Your raccoon wearing it',
   'till.youHave': 'You have',
   'till.left': 'Left',
   'till.wear': 'Wear it',

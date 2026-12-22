@@ -15,22 +15,25 @@ import {
   formatCoinsFull,
   showsOn,
   t,
+  worn,
   type CharacterBuild,
   type CharacterId,
   type Buyable,
   type Outfit,
 } from '@roomate/content';
 import { priceOf, type ItemPlace } from '@roomate/sim';
-import { Button, ErrorState, List, Price, Row, Sheet } from '../../kit/index.ts';
+import {
+  Button,
+  ErrorState,
+  List,
+  Price,
+  RaccoonStage,
+  Row,
+  Sheet,
+  Thumb,
+} from '../../kit/index.ts';
 import { Backpack, Home, Shirt } from '../../ui/icons/index.ts';
-import { useIsShort } from '../../ui/index.ts';
-import { ItemThumb } from '../../thumbs/index.ts';
-import { RaccoonPreview } from '../RaccoonPreview.tsx';
 import styles from './till.module.css';
-
-/** How tall the raccoon stands in the sheet, upright and on a short screen. */
-const STAGE_HEIGHT = 240;
-const SHORT_STAGE_HEIGHT = 150;
 
 /**
  * How long a new receipt ignores its buttons. The second tap of a double tap
@@ -86,7 +89,6 @@ export function TillSheet({
   onPlace,
   onSee,
 }: TillSheetProps): React.JSX.Element | null {
-  const short = useIsShort();
   const receiptFor = view?.stage === 'receipt' ? view.lineId : null;
   const [settled, setSettled] = useState(false);
   useEffect(() => {
@@ -183,20 +185,18 @@ export function TillSheet({
       <div className={styles.till}>
         {slot === undefined ? (
           <div className={styles.picture} aria-hidden="true">
-            <ItemThumb kind="prop" id={item.id} fallback={null} large />
+            <Thumb itemId={item.id} size="l" />
           </div>
         ) : (
           <div className={styles.stage}>
-            <RaccoonPreview
+            <RaccoonStage
               characterId={characterId}
-              height={short ? SHORT_STAGE_HEIGHT : STAGE_HEIGHT}
-              interactive
-              placeholder="none"
+              name={t('till.stage.name')}
+              worn={worn(shows ? { ...outfit, [slot]: item.id } : outfit).map((one) => one.itemId)}
               build={build}
-              worn={shows ? { ...outfit, [slot]: item.id } : outfit}
+              interactive
               testId="shop-try-on"
             />
-            <span className={styles.hint}>{t('till.turn')}</span>
           </div>
         )}
 
@@ -204,11 +204,11 @@ export function TillSheet({
           <dl className={styles.sums}>
             <dt className={styles.sumLabel}>{t('shop.receipt.paid')}</dt>
             <dd className={styles.sumValue}>
-              <Price amountMinor={shown.paidMinor} exact testId="shop-receipt-paid" />
+              <Price amountMinor={shown.paidMinor} testId="shop-receipt-paid" />
             </dd>
             <dt className={styles.sumLabel}>{t('till.left')}</dt>
             <dd className={styles.sumValue}>
-              <Price amountMinor={shown.leftMinor} exact testId="shop-receipt-left" />
+              <Price amountMinor={shown.leftMinor} testId="shop-receipt-left" />
             </dd>
           </dl>
         ) : (
@@ -216,12 +216,11 @@ export function TillSheet({
             <Price
               amountMinor={priceMinor}
               size="l"
-              exact
               tone={cannotAfford ? 'short' : 'plain'}
               testId="shop-till-price"
             />
             <span className={styles.have}>
-              {t('till.youHave')} <Price amountMinor={purseMinor} size="s" exact />
+              {t('till.youHave')} <Price amountMinor={purseMinor} size="s" />
             </span>
           </div>
         )}

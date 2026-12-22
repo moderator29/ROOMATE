@@ -14,8 +14,8 @@
 import { useMemo, useState } from 'react';
 import { formatCoinsFull, shopShelves, t, type Buyable, type ShelfId } from '@roomate/content';
 import { priceOf, reviewPurchase } from '@roomate/sim';
-import { Card, EmptyState, IconButton, Price, Surface, Tabs } from '../kit/index.ts';
-import { ArrowLeft, BadgeCheck, Store } from '../ui/icons/index.ts';
+import { Card, EmptyState, IconButton, Price, Surface, Tabs, Thumb } from '../kit/index.ts';
+import { ArrowLeft, BadgeCheck } from '../ui/icons/index.ts';
 import { feedback } from '../ui/index.ts';
 import { useProfile } from '../state/profile.ts';
 import { useThings } from '../state/things.ts';
@@ -25,7 +25,6 @@ import { useEscapeBack } from '../state/useEscapeBack.ts';
 import { useToasts } from '../state/toasts.ts';
 import { newIntentId } from '../state/intent.ts';
 import { purse } from '../state/onePurse.ts';
-import { ItemThumb } from '../thumbs/index.ts';
 import { TillSheet, type TillView } from './shop/TillSheet.tsx';
 import styles from './shop/shop.module.css';
 
@@ -48,10 +47,10 @@ export function ShopScreen(): React.JSX.Element {
   const [paying, setPaying] = useState(false);
 
   const shelves = useMemo(() => shopShelves(), []);
-  const tabs = useMemo(
+  const tabs = useMemo<readonly { readonly id: Filter; readonly label: string }[]>(
     () => [
-      { id: 'all' as Filter, label: t('shop.filter.all') },
-      ...shelves.map((shelf) => ({ id: shelf.id as Filter, label: shelf.label })),
+      { id: 'all', label: t('shop.filter.all') },
+      ...shelves.map((shelf) => ({ id: shelf.id, label: shelf.label })),
     ],
     [shelves],
   );
@@ -121,7 +120,7 @@ export function ShopScreen(): React.JSX.Element {
         />
         <h1 className={styles.title}>{t('shop.title')}</h1>
         <span className={styles.purse}>
-          <Price amountMinor={coinsMinor} exact testId="shop-purse" />
+          <Price amountMinor={coinsMinor} testId="shop-purse" />
         </span>
       </header>
 
@@ -140,7 +139,7 @@ export function ShopScreen(): React.JSX.Element {
       <main className={styles.body}>
         {shown.length === 0 ? (
           <EmptyState
-            icon={Store}
+            characterId={characterId}
             title={t('shop.empty.title')}
             detail={t('shop.empty.line')}
             testId="shop-empty"
@@ -162,11 +161,11 @@ export function ShopScreen(): React.JSX.Element {
                     testId={`shop-buy-${item.id}`}
                   >
                     <span className={styles.picture}>
-                      <ItemThumb kind="prop" id={item.id} fallback={null} large />
+                      <Thumb itemId={item.id} size="l" />
                     </span>
                     <span className={styles.words}>
                       <span className={styles.name}>{item.name}</span>
-                      <Price amountMinor={price} exact tone={short ? 'short' : 'plain'} />
+                      <Price amountMinor={price} tone={short ? 'short' : 'plain'} />
                       {inventory.items.some((line) => line.itemId === item.id) ? (
                         <span className={styles.owned}>
                           <BadgeCheck size={16} aria-hidden />

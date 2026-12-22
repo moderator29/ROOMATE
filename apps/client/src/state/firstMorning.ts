@@ -12,15 +12,13 @@
 
 import { BREAKFAST_HOUR, BREAKFAST_OPENS, CLOCK } from '@roomate/content';
 import { createClock, type SimClock } from '@roomate/sim';
-import { usePlayNet } from '../net/play/playStore.ts';
+import { inCompany } from './company.ts';
 import { useComedy } from './comedy.ts';
 import { readFlatSave } from './flatSave.ts';
 import { useStorySave } from './storySave.ts';
 
 export function breakfastWaits(): boolean {
-  if (!BREAKFAST_OPENS) return false;
-  const { hosting, flatCode } = usePlayNet.getState();
-  if (hosting || flatCode !== null) return false;
+  if (!BREAKFAST_OPENS || inCompany()) return false;
   const { story } = useStorySave.getState();
   return (
     story.active === null &&

@@ -64,7 +64,7 @@ async function createStep(page: Page, name: string): Promise<void> {
 }
 
 test('a brand new player walks the whole flow', async ({ page }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(480_000);
   const errors: string[] = [];
   watch(page, errors);
   await page.addInitScript(`window.localStorage.clear()`);
@@ -80,7 +80,9 @@ test('a brand new player walks the whole flow', async ({ page }) => {
   await throughTheDoor(page);
   await page.getByTestId('play-button').click();
   await expect(page.getByTestId('flat-screen')).toBeVisible({ timeout: 60_000 });
-  await expect(page.getByTestId('flat-coach')).toContainText('Find your feet', { timeout: 60_000 });
+  /* His first minute is the breakfast, and nothing teaches him the stick across it. */
+  await expect(page.getByTestId('comedy-choice')).toBeVisible({ timeout: 150_000 });
+  await expect(page.getByTestId('flat-coach')).toHaveCount(0);
 
   // And the creator is still there, one tap from the title screen.
   await page.goto('/#create');

@@ -29,12 +29,12 @@ const SIZE = { width: 0.243, depth: 0.112, height: 0.304 } as const;
 
 const LABEL = { wide: 0.2, high: 0.05, dots: 1024 } as const;
 
-/** A strip of paper with somebody's name on it, in capitals. */
+/** A strip of paper with somebody's name on it, in his own hand. */
 function nameStrip(name: string): CanvasTexture {
   const [wide, high] = [LABEL.dots, (LABEL.dots * LABEL.high) / LABEL.wide];
   return paperTexture(wide, high, (ink) => {
     ink.textAlign = 'center';
-    letter(ink, name.toUpperCase(), wide / 2, high * 0.53, wide * 0.9, high * 0.78);
+    letter(ink, name, wide / 2, high * 0.53, wide * 0.9, high * 0.78);
   });
 }
 
@@ -117,7 +117,7 @@ export function EmptyBowl(): React.JSX.Element {
       </mesh>
       <group position={[0.03, 0.03, 0.01]} rotation={[0, -0.5, 0.62]}>
         <mesh position={[0.075, 0, 0]} rotation={[0, 0, Math.PI / 2]} castShadow>
-          <capsuleGeometry args={[0.0045, 0.12, 4, 10]} />
+          <cylinderGeometry args={[0.0045, 0.0045, 0.13, 10]} />
           <meshStandardMaterial color="#c9ced6" roughness={0.25} metalness={0.85} />
         </mesh>
         <mesh scale={[1.5, 0.45, 1]} castShadow>

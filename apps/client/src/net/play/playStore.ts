@@ -8,6 +8,7 @@
  */
 
 import { create } from 'zustand';
+import { companyKnownBy } from '../../state/company.ts';
 import { forgetRoomInUrl, roomCodeFromLocation } from '../config.ts';
 
 interface PlayNetStore {
@@ -37,3 +38,8 @@ export const usePlayNet = create<PlayNetStore>((set) => ({
     set({ hosting: false, flatCode: null });
   },
 }));
+
+companyKnownBy(() => {
+  const { hosting, flatCode } = usePlayNet.getState();
+  return hosting || flatCode !== null;
+});

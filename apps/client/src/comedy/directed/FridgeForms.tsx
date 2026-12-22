@@ -40,7 +40,7 @@ function Form({ title, name, signed, x, tilt }: FormProps): React.JSX.Element {
     return paperTexture(wide, high, (ink) => {
       const edge = wide * 0.09;
       const across = wide - edge * 2;
-      letter(ink, title.toUpperCase(), edge, high * 0.14, across, high * 0.17);
+      letter(ink, title, edge, high * 0.14, across, high * 0.17);
       letter(ink, name, edge, high * 0.42, across, high * 0.13, 600);
       ink.fillRect(edge, high * 0.5, across, 4);
       if (signed) {

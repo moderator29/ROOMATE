@@ -31,9 +31,22 @@ export interface HomeRecord {
    * proof that it arrived.
    */
   readonly paidIn: readonly string[];
+  /**
+   * Who lives here, the owner first. A member owes a share of the rent
+   * whether or not they are in on rent day.
+   */
+  readonly members: readonly Member[];
   /** The room keeping this household now, or null. */
   readonly lease: Lease | null;
   readonly savedAt: number;
+}
+
+export interface Member {
+  readonly purseId: string;
+  /** The name they last went by in this flat, for the list on the fridge. */
+  readonly name: string;
+  /** Real time they moved in, in milliseconds. */
+  readonly since: number;
 }
 
 export type StoredHousehold = Pick<
@@ -54,6 +67,11 @@ const recordSchema = z.object({
   }),
   clock: z.object({ day: z.number().int().positive(), minuteOfDay: z.number().min(0).max(1440) }),
   paidIn: z.array(z.string()),
+  // A home saved before homes had members reads as having none; the room
+  // puts the owner back on the list when it takes the home.
+  members: z
+    .array(z.object({ purseId: z.string(), name: z.string(), since: z.number() }))
+    .default([]),
   lease: z.object({ by: z.string(), until: z.number() }).nullable(),
   savedAt: z.number(),
 });
@@ -68,6 +86,11 @@ const SAFE_HOME_ID = /^h_[a-z]_[A-Za-z0-9_-]{8,64}$/;
 
 export function isHomeId(value: string): boolean {
   return SAFE_HOME_ID.test(value);
+}
+
+/** The purse of the player whose home this is. */
+export function ownerOf(homeId: string): string {
+  return homeId.slice(2);
 }
 
 /** The home of the player whose purse this is. */

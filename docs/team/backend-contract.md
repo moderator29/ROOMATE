@@ -184,21 +184,31 @@ All of this is behind the same switch as 3b, `PURSE_SERVER_HOUSEHOLD`, off today
 
 One press pays once: make `intentId` once per press and reuse it on a retry. The purse's ledger line is the proof the Coin left and the home's own list is the proof it arrived; if the room dies between the two, the Coin is counted into the jar when that player next walks into the flat (within the hour).
 
+**Who lives there.** A home has members, kept with it, the owner first and always. A member owes a share of the rent; somebody who is only round owes nothing. `state.household.members` is the list everybody reads: `{ key, name, isOwner, sessionId }`, where `sessionId` is theirs while they are in the room and empty while they are out, and `key` is what the owner names them by (never a purse id). Three intents, each answered to the asker with `homeAnswer`:
+
+| Intent                  | Who                                                               | Refused with                                                                                              |
+| ----------------------- | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `homeJoin {}`           | anybody in the flat with a lasting purse, while the owner is home | `not-saved`, `visitor`, `already`, `full` (8 members), `owner-out`                                        |
+| `homeLeave {}`          | a member who is not the owner                                     | `not-saved`, `not-member`, `owner-stays`, `rent-owing` (nobody moves out from under a rent that is owing) |
+| `homeRemove { member }` | the owner, naming a `key` from the list                           | `not-saved`, `not-owner`, `not-member`, `owner-stays`                                                     |
+
+`homeAnswer` is `{ ok: true, what: 'joined' | 'left' | 'removed', members }` or `{ ok: false, code }`. A raccoon may live in more than one home and owes a share in each.
+
 **Rent day.** When a rent day comes (`ECONOMY.rentEveryDays`), in this order:
 
 1. That day's bonus, if the day before ended clean (3b).
 2. The jar pays what it can.
-3. What it cannot cover is split between the flatmates who are home and have a lasting purse, from their own purses: even shares, and a flatmate who cannot cover an even share pays all they have while the others split what is left (`splitRent` in `packages/sim/src/purse/rent.ts`). Each share is a ledger line of type `rent`, labelled "Rent, your share", or "Rent, your share and a bit of somebody else's" for whoever covered.
-4. If the jar and everybody's purses together cannot cover it, nobody is charged. The rent is missed, the late fee goes on the notice (`lateFeesMinor`), and it is asked for again once each sim day until it is paid.
+3. What it cannot cover is split between the home's **members** (below), from their own purses, whether or not they are in the room: even shares, and a member who cannot cover an even share pays all they have while the others split what is left (`splitRent` in `packages/sim/src/purse/rent.ts`). Each share is a ledger line of type `rent`, labelled "Rent, your share", or "Rent, your share and a bit of somebody else's" for whoever covered. A member who is out finds the line when they are next in.
+4. If the jar and every member's purse together cannot cover it, nobody is charged. The rent is missed, a late fee goes on the notice (`lateFeesMinor`), and it is asked for again once each sim day, with another fee each day it is missed, until it is paid.
+5. **Late fees** are collected with the rent when there is enough for both, split the same way, and by themselves once the rent is up to date: asked once a sim day, all of them or none, and a fee that cannot be paid does not grow. They go out of the jar.
 
-Each player in the flat is then sent `rentDone { day, paid, rentMinor, fromJarMinor, shareMinor, fairMinor, lateFeesMinor, jarMinor }`. `shareMinor` is what that player paid and `fairMinor` what an even split asked of each: a share above the fair one means they covered for somebody. With the switch off `rentDone` is still sent, with `shareMinor: 0`, for the room's own note jar.
+Each player in the room is then sent `rentDone { day, paid, rentMinor, fromJarMinor, shareMinor, fairMinor, feesPaidMinor, lateFeesMinor, jarMinor }`. `shareMinor` is what that player paid and `fairMinor` what an even split asked of each: a share above the fair one means they covered for somebody. A fees-only day is a `rentDone` with `rentMinor: 0`. With the switch off `rentDone` is still sent, with `shareMinor: 0`, for the room's own note jar.
 
 Coin is never in neither place: shares go into the jar first, and the jar then pays the rent whole or not at all. A share taken for a rent that still could not be paid stays in the jar towards the next try.
 
 **Not covered, and said plainly:**
 
-- **Who is a flatmate** is who is home on rent day. A flatmate who is out pays nothing and owes nothing afterwards; a friend who is round at midnight with a lasting purse is asked for a share. A list of who lives in a home is the missing piece.
-- **Late fees** stand on the notice and are collected by nobody yet. The sim adds one for each day a rent stays missed.
+- **A member who never comes back** stays a share on the list until the owner moves them out. Nothing reminds the owner.
 - **The floor's own dirt** (`floorDirt`) is not saved; the flat's cleanliness is.
 - Tested with two stores over one directory and, in CI, against Postgres as the least-privilege role; two real server processes fighting over one home is the same lease and has not been run as a two-process test.
 

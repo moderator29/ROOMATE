@@ -26,6 +26,7 @@ function fresh(jar = 25_000): HomeState {
     },
     clock: { day: 1, minuteOfDay: 420 },
     paidIn: [],
+    members: [{ purseId: 'g_owner-of-the-flat', name: 'Ada', since: 1 }],
   };
 }
 
@@ -126,6 +127,25 @@ describe.each([
     await homes.take(HOME, 'room-1', () => fresh());
     await homes.release(HOME, 'room-2');
     expect(await homes.take(HOME, 'room-2', () => fresh())).toBe('busy');
+  });
+});
+
+describe('who lives there', () => {
+  it('is kept with the home, and a home saved before homes had members reads as having none', async () => {
+    const { dir, store } = await fileStore();
+    const homes = new Homes(store, () => 1_000_000);
+    await homes.take(HOME, 'room-1', () => fresh());
+    const two = [...fresh().members, { purseId: 'g_a-second-flatmate', name: 'Bo', since: 2 }];
+    await homes.save(HOME, 'room-1', { ...fresh(), members: two });
+    expect((await store.read(HOME))?.members).toEqual(two);
+
+    const old = homeIdOf('g_saved-long-ago-1');
+    const { members: _dropped, ...rest } = fresh();
+    await writeFile(
+      join(dir, `${old}.json`),
+      JSON.stringify({ homeId: old, version: 1, ...rest, lease: null, savedAt: 1 }),
+    );
+    expect((await store.read(old))?.members).toEqual([]);
   });
 });
 

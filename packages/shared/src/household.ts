@@ -82,6 +82,11 @@ export type JarPaid = z.infer<typeof jarPaidSchema>;
  * share above the fair one means they covered for somebody who could not.
  * When the jar and everybody's purses together cannot cover the rent,
  * nobody is charged: `paid` is false and a late fee goes on the notice.
+ *
+ * The flatmates are the home's members, in the room or not; only those in
+ * the room get this message. Late fees are asked for with the rent when
+ * there is enough for both, and by themselves once the rent is up to date:
+ * that is a `rentDone` with `rentMinor: 0` and `feesPaidMinor` above nothing.
  */
 export const rentDoneSchema = z.object({
   /** The rent day this was for, on the room's calendar. */
@@ -92,6 +97,8 @@ export const rentDoneSchema = z.object({
   fromJarMinor: z.number().int().nonnegative(),
   shareMinor: z.number().int().nonnegative(),
   fairMinor: z.number().int().nonnegative(),
+  /** Late fees taken off the notice this time, out of the jar. */
+  feesPaidMinor: z.number().int().nonnegative(),
   /** Fees standing on the notice after this rent day. */
   lateFeesMinor: z.number().int().nonnegative(),
   /** The jar afterwards. */
@@ -99,10 +106,68 @@ export const rentDoneSchema = z.object({
 });
 export type RentDone = z.infer<typeof rentDoneSchema>;
 
+/**
+ * Living in a home. A member owes a share of the rent whether or not they
+ * are in on rent day; somebody who is only round owes nothing.
+ *
+ * - `homeJoin {}`: move in to the flat this room is. The owner must be home.
+ * - `homeLeave {}`: move out. Not the owner, and not while rent is owing.
+ * - `homeRemove { member }`: the owner moves somebody out, by the `key`
+ *   the member list in `state.household.members` shows for them.
+ *
+ * Each is answered to the asker with `homeAnswer`; everybody reads the new
+ * list from the state.
+ */
+export const homeJoinIntentSchema = z.object({}).strict();
+export const homeLeaveIntentSchema = z.object({}).strict();
+export const homeRemoveIntentSchema = z
+  .object({ member: z.string().regex(/^[0-9a-f]{12}$/) })
+  .strict();
+export type HomeRemoveIntent = z.infer<typeof homeRemoveIntentSchema>;
+
+/** Why a move in, a move out or a removal was turned down. */
+export const HOME_REFUSALS = [
+  /** This flat's household is not kept by the server, so nobody can live in it yet. */
+  'not-saved',
+  /** A visit's pocket money cannot pay rent: a purse that lasts is needed. */
+  'visitor',
+  /** Already lives here. */
+  'already',
+  /** No room: the home has as many members as it takes. */
+  'full',
+  /** The owner is not home to let them in. */
+  'owner-out',
+  /** Does not live here. */
+  'not-member',
+  /** The owner cannot move out of their own home, or be moved out of it. */
+  'owner-stays',
+  /** Rent is owing: nobody moves out until it is paid. */
+  'rent-owing',
+  /** Only the owner may move somebody out. */
+  'not-owner',
+] as const;
+export const homeRefusalSchema = z.enum(HOME_REFUSALS);
+export type HomeRefusal = z.infer<typeof homeRefusalSchema>;
+
+export const homeAnswerSchema = z.discriminatedUnion('ok', [
+  z.object({
+    ok: z.literal(true),
+    what: z.enum(['joined', 'left', 'removed']),
+    /** How many live here now. */
+    members: z.number().int().positive(),
+  }),
+  z.object({ ok: z.literal(false), code: homeRefusalSchema }),
+]);
+export type HomeAnswer = z.infer<typeof homeAnswerSchema>;
+
 /** Message names for the above. */
 export const HOUSEHOLD_MESSAGE = {
   dayDone: 'dayDone',
   jarPay: 'jarPay',
   jarPaid: 'jarPaid',
   rentDone: 'rentDone',
+  homeJoin: 'homeJoin',
+  homeLeave: 'homeLeave',
+  homeRemove: 'homeRemove',
+  homeAnswer: 'homeAnswer',
 } as const;

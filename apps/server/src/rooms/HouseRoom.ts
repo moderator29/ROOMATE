@@ -67,6 +67,8 @@ import {
   type WalletClock,
   createHousehold,
   splitRent,
+  type RentPayer,
+  type RentSplit,
 } from '@roomate/sim';
 import {
   CLIENT_MESSAGE,
@@ -91,6 +93,10 @@ import {
   type RentDone,
   type PurseRefusal,
   jarPayIntentSchema,
+  homeJoinIntentSchema,
+  homeLeaveIntentSchema,
+  homeRemoveIntentSchema,
+  type HomeAnswer,
   HOUSEHOLD_MESSAGE,
   type ChoreDone,
   type ClaimResult,
@@ -158,11 +164,12 @@ import {
   type StayCheckInIntent,
   type BarOrderIntent,
 } from '@roomate/shared';
-import { HoldState, HouseState, PlayerState } from './schema.js';
+import { HoldState, HouseState, MemberView, PlayerState } from './schema.js';
 import { noteTick } from './tickStats.js';
 import {
   choreIntoBook,
   openBook,
+  payFees,
   payIntoBook,
   rentOwing,
   settleRent,
@@ -171,7 +178,8 @@ import {
   type FlatBook,
 } from './household.js';
 import { sharedHomes, type HomeState, type Homes } from '../home/homes.js';
-import { homeIdOf, storedHousehold } from '../home/record.js';
+import { homeIdOf, ownerOf, storedHousehold, type Member } from '../home/record.js';
+import { memberKey, moveIn, moveOut, remove, withOwner, type Moved } from '../home/members.js';
 import { isDraining, roomClosed, roomOpened } from './live.js';
 import {
   NO_HOLDS,
@@ -425,6 +433,8 @@ export class HouseRoom extends Room<{ state: HouseState }> {
   #homeId: string | null = null;
   /** Set by the first join, which is the only one that may take a home. */
   #homeTaking: Promise<void> | null = null;
+  /** Who lives in the saved home, the owner first. */
+  #members: Member[] = [];
   /** Payments already counted into the jar: `purse id:intent id`. */
   #paidIn: string[] = [];
   #homeSavedAt = 0;
@@ -1058,6 +1068,15 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     this.#on(HOUSEHOLD_MESSAGE.jarPay, jarPayIntentSchema, (client, data) => {
       void this.#handleJarPay(client, data);
     });
+    this.#on(HOUSEHOLD_MESSAGE.homeJoin, homeJoinIntentSchema, (client) => {
+      void this.#handleHome(client, 'joined');
+    });
+    this.#on(HOUSEHOLD_MESSAGE.homeLeave, homeLeaveIntentSchema, (client) => {
+      void this.#handleHome(client, 'left');
+    });
+    this.#on(HOUSEHOLD_MESSAGE.homeRemove, homeRemoveIntentSchema, (client, data) => {
+      void this.#handleHome(client, 'removed', data.member);
+    });
     this.#wirePurse();
     this.#wireSpin();
     this.#stopPurse = this.#purse.onChange((record) => {
@@ -1540,10 +1559,18 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     for (const event of stepped.events) {
       if (event.kind !== 'rent-paid' && event.kind !== 'rent-missed') continue;
       const paid = event.kind === 'rent-paid';
-      this.#tellRent(event.day, paid, paid ? this.#book.household.rentMinor : 0, new Map(), 0);
+      this.#tellRent({
+        day: event.day,
+        paid,
+        rentMinor: this.#book.household.rentMinor,
+        fromJarMinor: paid ? this.#book.household.rentMinor : 0,
+        feesPaidMinor: 0,
+        shares: new Map(),
+        fairMinor: 0,
+      });
     }
     if (holdRent && !this.#rentBusy && this.#rentTriedDay !== now.day) {
-      if (rentOwing(this.#book) !== null) {
+      if (rentOwing(this.#book) !== null || this.#book.household.lateFeesMinor > 0) {
         // A day's bonus lands before that day's rent is asked for.
         this.#rentBusy = true;
         void Promise.allSettled(daysTold).then(() => this.#collectRent());
@@ -1563,12 +1590,13 @@ export class HouseRoom extends Room<{ state: HouseState }> {
    * still while nobody was home. A home another room is keeping is left
    * alone, and this room's household stays its own.
    */
-  async #takeHome(homeId: string): Promise<void> {
+  async #takeHome(homeId: string, ownerName: string): Promise<void> {
     try {
       const taken = await this.#homes.take(homeId, this.roomId, () => this.#homeState());
       if (taken === 'busy') return;
       this.#homeId = homeId;
       this.#paidIn = [...taken.paidIn];
+      this.#members = [...withOwner(taken.members, ownerOf(homeId), ownerName, Date.now())];
       this.#homeSavedAt = Date.now();
       this.#calendar = openCalendar(this.nowMs(), taken.clock);
       const opened = this.#today();
@@ -1591,6 +1619,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       household: storedHousehold(this.#book.household),
       clock: this.#book.clock,
       paidIn: this.#paidIn,
+      members: this.#members,
     };
   }
 
@@ -1699,9 +1728,11 @@ export class HouseRoom extends Room<{ state: HouseState }> {
   }
 
   /**
-   * Rent day, with a saved home: the jar pays what it can, the flatmates
-   * who are home split the rest from their own purses, and only then is the
-   * rent taken. Asked once a sim day while any rent is owing.
+   * Rent day, with a saved home: the jar pays what it can, the home's
+   * members split the rest from their own purses whether or not they are
+   * in, and only then is the rent taken. Late fees are asked for with the
+   * rent when there is enough for both, and by themselves once the rent is
+   * up to date. Asked once a sim day while anything is owing.
    */
   async #collectRent(): Promise<void> {
     const homeId = this.#homeId;
@@ -1716,50 +1747,72 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       // More than one rent day can be owing; each is asked for in turn until one is missed.
       for (let round = 0; round < 4; round += 1) {
         const due = rentOwing(this.#book);
-        if (due === null) break;
-        const rent = this.#book.household.rentMinor;
-        const fromJar = Math.min(rent, this.#book.household.balance);
-        const shares = new Map<string, number>();
-        let fair = 0;
-        if (rent > fromJar) {
-          const payers: { sessionId: string; purseId: string; balanceMinor: number }[] = [];
-          for (const client of this.clients) {
-            const purseId = this.#purseIds.get(client.sessionId);
-            if (purseId === undefined || isSessionPurse(purseId)) continue;
-            const balanceMinor = balanceOf(await this.#purse.read(purseId));
-            payers.push({ sessionId: client.sessionId, purseId, balanceMinor });
+        const fees = this.#book.household.lateFeesMinor;
+        if (due === null && fees <= 0) break;
+        const rent = due === null ? 0 : this.#book.household.rentMinor;
+        const jar = this.#book.household.balance;
+
+        const payers: RentPayer[] = [];
+        for (const member of this.#members) {
+          const balanceMinor = await this.#purse.read(member.purseId).then(balanceOf, () => 0);
+          payers.push({ id: member.purseId, balanceMinor });
+        }
+        // Rent and fees together if there is enough for both; else the rent alone.
+        const wanted = due === null ? [fees] : [rent + fees, rent];
+        let split: RentSplit | null = null;
+        let covered = false;
+        for (const target of wanted) {
+          if (target <= jar) {
+            covered = true;
+            break;
           }
-          const split = splitRent(
-            rent - fromJar,
-            payers.map((payer) => ({ id: payer.sessionId, balanceMinor: payer.balanceMinor })),
-          );
-          fair = split?.fairMinor ?? 0;
-          for (const share of split?.shares ?? []) {
-            const payer = payers.find((one) => one.sessionId === share.id);
-            if (payer === undefined || share.amountMinor <= 0) continue;
-            const intentId = `rent:${homeId}:${String(due)}:${String(today)}`;
-            const paid = await this.#purse.jarPay(payer.purseId, {
-              intentId,
-              homeId,
-              amountMinor: share.amountMinor,
-              type: 'rent',
-              label:
-                share.amountMinor > (split?.fairMinor ?? 0)
-                  ? 'Rent, your share and a bit of somebody else’s'
-                  : 'Rent, your share',
-            });
-            if (!paid.ok) continue;
-            this.#countPayment(payer.purseId, intentId, paid.amountMinor);
-            shares.set(payer.sessionId, paid.amountMinor);
+          split = splitRent(target - jar, payers);
+          if (split !== null) {
+            covered = true;
+            break;
           }
         }
-        const settled = settleRent(this.#book);
-        this.#book = settled.book;
-        const paid = settled.events.some(
-          (event) => event.kind === 'rent-paid' && event.day === due,
-        );
-        this.#tellRent(due, paid, paid ? fromJar : 0, shares, fair);
-        if (!paid) break;
+
+        const shares = new Map<string, number>();
+        for (const share of split?.shares ?? []) {
+          if (share.amountMinor <= 0) continue;
+          const intentId = `rent:${homeId}:${String(due ?? 'fees')}:${String(today)}`;
+          const paid = await this.#purse.jarPay(share.id, {
+            intentId,
+            homeId,
+            amountMinor: share.amountMinor,
+            type: 'rent',
+            label:
+              share.amountMinor > (split?.fairMinor ?? 0)
+                ? 'Rent, your share and a bit of somebody else’s'
+                : 'Rent, your share',
+          });
+          if (!paid.ok) continue;
+          this.#countPayment(share.id, intentId, paid.amountMinor);
+          shares.set(share.id, paid.amountMinor);
+        }
+        const collected = [...shares.values()].reduce((sum, amount) => sum + amount, 0);
+
+        let paid = covered;
+        if (due !== null) {
+          const settled = settleRent(this.#book);
+          this.#book = settled.book;
+          paid = settled.events.some((event) => event.kind === 'rent-paid' && event.day === due);
+        }
+        const cleared = payFees(this.#book);
+        this.#book = cleared.book;
+        const spent = (paid ? rent : 0) + cleared.paidMinor;
+        this.#tellRent({
+          day: due ?? today,
+          paid,
+          rentMinor: rent,
+          fromJarMinor: Math.max(0, spent - collected),
+          feesPaidMinor: cleared.paidMinor,
+          shares,
+          fairMinor: split?.fairMinor ?? 0,
+        });
+        // Another round only for another rent day: fees that could not ride along wait for tomorrow.
+        if (!paid || due === null || rentOwing(this.#book) === null) break;
       }
     } catch (error) {
       console.error('Rent could not be collected:', error);
@@ -1770,22 +1823,27 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     }
   }
 
-  #tellRent(
-    day: number,
-    paid: boolean,
-    fromJarMinor: number,
-    shares: ReadonlyMap<string, number>,
-    fairMinor: number,
-  ): void {
+  /** Tell everybody in the flat how a rent day went. `shares` is by purse. */
+  #tellRent(told: {
+    readonly day: number;
+    readonly paid: boolean;
+    readonly rentMinor: number;
+    readonly fromJarMinor: number;
+    readonly feesPaidMinor: number;
+    readonly shares: ReadonlyMap<string, number>;
+    readonly fairMinor: number;
+  }): void {
     const { household } = this.#book;
     for (const client of this.clients) {
+      const purseId = this.#purseIds.get(client.sessionId);
       const done: RentDone = {
-        day,
-        paid,
-        rentMinor: household.rentMinor,
-        fromJarMinor,
-        shareMinor: shares.get(client.sessionId) ?? 0,
-        fairMinor,
+        day: told.day,
+        paid: told.paid,
+        rentMinor: told.rentMinor,
+        fromJarMinor: told.fromJarMinor,
+        shareMinor: purseId === undefined ? 0 : (told.shares.get(purseId) ?? 0),
+        fairMinor: told.fairMinor,
+        feesPaidMinor: told.feesPaidMinor,
         lateFeesMinor: household.lateFeesMinor,
         jarMinor: household.balance,
       };
@@ -1811,6 +1869,84 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       shown.lateFeesMinor = household.lateFeesMinor;
     }
     if (shown.choresDone !== household.choresDone) shown.choresDone = household.choresDone;
+    this.#publishMembers();
+  }
+
+  /** The list of who lives here, rewritten only when it or who is in the room has changed. */
+  #publishMembers(): void {
+    const shown = this.state.household.members;
+    const sessionOf = new Map<string, string>();
+    for (const [sessionId, purseId] of this.#purseIds) sessionOf.set(purseId, sessionId);
+    const ownerId = this.#homeId === null ? '' : ownerOf(this.#homeId);
+    const next = (this.#homeId === null ? [] : this.#members).map((member) => ({
+      key: memberKey(member.purseId),
+      name: member.name,
+      isOwner: member.purseId === ownerId,
+      sessionId: sessionOf.get(member.purseId) ?? '',
+    }));
+    const same =
+      shown.length === next.length &&
+      next.every((member, index) => {
+        const was = shown[index];
+        return (
+          was !== undefined &&
+          was.key === member.key &&
+          was.name === member.name &&
+          was.isOwner === member.isOwner &&
+          was.sessionId === member.sessionId
+        );
+      });
+    if (same) return;
+    shown.clear();
+    for (const member of next) {
+      const view = new MemberView();
+      view.key = member.key;
+      view.name = member.name;
+      view.isOwner = member.isOwner;
+      view.sessionId = member.sessionId;
+      shown.push(view);
+    }
+  }
+
+  /** Moving in, moving out, and the owner moving somebody out. */
+  async #handleHome(
+    client: Client,
+    what: 'joined' | 'left' | 'removed',
+    removeKey?: string,
+  ): Promise<void> {
+    const answer = (result: HomeAnswer): void => {
+      client.send(HOUSEHOLD_MESSAGE.homeAnswer, result);
+    };
+    const homeId = this.#homeId;
+    const purseId = this.#purseIds.get(client.sessionId);
+    const player = this.state.players.get(client.sessionId);
+    if (homeId === null || purseId === undefined || player === undefined) {
+      answer({ ok: false, code: 'not-saved' });
+      return;
+    }
+    const ownerId = ownerOf(homeId);
+    let moved: Moved;
+    if (what === 'joined') {
+      const ownerHome = [...this.#purseIds.values()].includes(ownerId);
+      moved = moveIn(
+        this.#members,
+        { purseId, name: player.name, lasting: !isSessionPurse(purseId) },
+        ownerHome,
+        Date.now(),
+      );
+    } else if (what === 'left') {
+      moved = moveOut(this.#members, purseId, ownerId, rentOwing(this.#book) !== null);
+    } else {
+      moved = remove(this.#members, purseId, removeKey ?? '', ownerId);
+    }
+    if (!moved.ok) {
+      answer(moved);
+      return;
+    }
+    this.#members = [...moved.members];
+    this.#publishMembers();
+    await this.#saveHome();
+    answer({ ok: true, what, members: this.#members.length });
   }
 
   /**
@@ -2133,7 +2269,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     if (this.isFlat && this.#homeTaking === null) {
       this.#homeTaking =
         record !== null && !isSessionPurse(record.playerId) && this.#purse.keepsHousehold
-          ? this.#takeHome(homeIdOf(record.playerId))
+          ? this.#takeHome(homeIdOf(record.playerId), join.name)
           : Promise.resolve();
     }
     await this.#homeTaking;
@@ -2167,6 +2303,11 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       player.takesCoin = !isSessionPurse(record.playerId);
       player.worn.push(...Object.values(wornOf(record)));
       this.#countMissed(record);
+      // A member's name on the list is the one they last walked in under.
+      this.#members = this.#members.map((member) =>
+        member.purseId === record.playerId ? { ...member, name: join.name } : member,
+      );
+      this.#publishMembers();
       // The spin is the server's: a dealt raccoon is the one they are.
       if (record.spin.last !== null) player.characterId = record.spin.last.characterId;
     }
@@ -2251,6 +2392,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     const purseId = this.#purseIds.get(sessionId);
     if (purseId !== undefined) this.#purse.closeVisit(purseId);
     this.#purseIds.delete(sessionId);
+    this.#publishMembers();
     this.#arrived.delete(sessionId);
     this.#purses.delete(sessionId);
     this.#nightAnswers.delete(sessionId);

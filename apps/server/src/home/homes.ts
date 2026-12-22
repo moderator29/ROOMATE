@@ -13,13 +13,14 @@
 import { HOME_SERVER } from '@roomate/content';
 import type { SimClock } from '@roomate/sim';
 import { MemoryHomeStore, type HomeStore } from './store.js';
-import type { HomeRecord, StoredHousehold } from './record.js';
+import type { HomeRecord, Member, StoredHousehold } from './record.js';
 
 /** What a room hands over to be kept. */
 export interface HomeState {
   readonly household: StoredHousehold;
   readonly clock: SimClock;
   readonly paidIn: readonly string[];
+  readonly members: readonly Member[];
 }
 
 const TRIES = 5;
@@ -72,6 +73,7 @@ export class Homes {
         version: stored.version + 1,
         household: state.household,
         clock: state.clock,
+        members: state.members,
         paidIn: state.paidIn.slice(-HOME_SERVER.paidInKept),
         lease: this.#lease(by),
         savedAt: this.#now(),

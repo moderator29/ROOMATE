@@ -110,6 +110,16 @@ export class CalendarState extends Schema {
   @type('number') minuteOfDay = 0;
 }
 
+/** One raccoon who lives in the flat, as everybody in it reads them. */
+export class MemberView extends Schema {
+  /** What `homeRemove` names them by. Not their purse. */
+  @type('string') key = '';
+  @type('string') name = '';
+  @type('boolean') isOwner = false;
+  /** Their session in this room while they are in it, else empty. */
+  @type('string') sessionId = '';
+}
+
 /**
  * The flat's household as the room keeps it. `live` says whose numbers
  * count: false, and each device still works its own out and these are only
@@ -131,6 +141,8 @@ export class HouseholdView extends Schema {
   @type('number') rentPaidThroughDay = 0;
   @type('number') lateFeesMinor = 0;
   @type('number') choresDone = 0;
+  /** Who lives here and owes a share of the rent, the owner first. Empty when not saved. */
+  @type([MemberView]) members = new ArraySchema<MemberView>();
 }
 
 export class HouseState extends Schema {

@@ -16,8 +16,10 @@ import { matchMaker } from '@colyseus/core';
 import { ECONOMY, PURSE, coins } from '@roomate/content';
 import {
   HOUSEHOLD_MESSAGE,
+  homeAnswerSchema,
   jarPaidSchema,
   rentDoneSchema,
+  type HomeAnswer,
   type JarPaid,
   type RentDone,
 } from '@roomate/shared';
@@ -41,11 +43,14 @@ import {
 
 /** A windfall for the tests that need a flatmate who can pay rent. */
 const WINDFALL = coins(600);
+/** Enough, with two plain purses, for a missed rent but not for its late fee as well. */
+const SMALL_WIN = coins(250);
 const RULES: PurseRules = {
   ...STARTER_PURSE_RULES,
   earn: {
     ...STARTER_PURSE_RULES.earn,
     windfall: () => ({ ok: true, amountMinor: WINDFALL, label: 'A windfall' }),
+    smallwin: () => ({ ok: true, amountMinor: SMALL_WIN, label: 'A small win' }),
   },
 };
 
@@ -169,13 +174,53 @@ function rents(player: Player): RentDone[] {
   );
 }
 
-async function windfall(purse: Purse, playerId: string): Promise<void> {
+let wins = 0;
+async function windfall(purse: Purse, playerId: string, type = 'windfall'): Promise<void> {
+  wins += 1;
   const answer = await purse.intent(playerId, {
-    intentId: `windfall-${playerId}`,
+    intentId: `win-${String(wins)}-${playerId}`.slice(0, 64),
     kind: 'earn',
-    what: { type: 'windfall', id: 'test' },
+    what: { type, id: 'test' },
   });
   expect(answer).toMatchObject({ ok: true });
+}
+
+interface MemberSeen {
+  key: string;
+  name: string;
+  isOwner: boolean;
+  sessionId: string;
+}
+
+function membersSeenBy(player: Player): MemberSeen[] {
+  const list = (
+    player.room.state as
+      | { household?: { members?: { forEach: (cb: (member: MemberSeen) => void) => void } } }
+      | undefined
+  )?.household?.members;
+  const out: MemberSeen[] = [];
+  list?.forEach((member) => {
+    out.push({
+      key: member.key,
+      name: member.name,
+      isOwner: member.isOwner,
+      sessionId: member.sessionId,
+    });
+  });
+  return out;
+}
+
+async function home(
+  player: Player,
+  message: string,
+  payload: Record<string, unknown> = {},
+): Promise<HomeAnswer> {
+  const before = received(player, HOUSEHOLD_MESSAGE.homeAnswer).length;
+  player.room.send(message, payload);
+  await until(`an answer to ${message}`, () => {
+    return received(player, HOUSEHOLD_MESSAGE.homeAnswer).length > before;
+  });
+  return homeAnswerSchema.parse(received(player, HOUSEHOLD_MESSAGE.homeAnswer).at(-1));
 }
 
 /** Jump the flats' clocks to three sim minutes into `day`. */
@@ -372,13 +417,115 @@ describe('Coin into the jar', () => {
   }, 30_000);
 });
 
+describe('who lives in a home', () => {
+  it('starts with the owner, takes a flatmate in while the owner is home, and shows everybody the list', async () => {
+    active = serverKeeps;
+    const owner = await serverKeeps.openGuest();
+    const mate = await serverKeeps.openGuest();
+    const flat = await openFlat();
+    const ada = await comeHome(owner, 'Ada', flat);
+    await until('the owner is on the list', () => membersSeenBy(ada).length === 1);
+    expect(membersSeenBy(ada)[0]).toMatchObject({
+      name: 'Ada',
+      isOwner: true,
+      sessionId: ada.room.sessionId,
+    });
+    // Nothing on the list is a purse id.
+    expect(membersSeenBy(ada)[0]?.key).not.toContain(owner.playerId.slice(2, 10));
+
+    const bo = await comeHome(mate, 'Bo', flat);
+    expect(await home(bo, HOUSEHOLD_MESSAGE.homeJoin)).toEqual({
+      ok: true,
+      what: 'joined',
+      members: 2,
+    });
+    expect(await home(bo, HOUSEHOLD_MESSAGE.homeJoin)).toEqual({ ok: false, code: 'already' });
+    await until('both see two members', () => {
+      return membersSeenBy(ada).length === 2 && membersSeenBy(bo).length === 2;
+    });
+    expect(membersSeenBy(ada)[1]).toMatchObject({ name: 'Bo', isOwner: false });
+
+    // A visitor cannot live here, and nobody moves in while the owner is out.
+    const visitor = await comeHome(null, 'Cy', flat);
+    expect(await home(visitor, HOUSEHOLD_MESSAGE.homeJoin)).toEqual({ ok: false, code: 'visitor' });
+    const late = await serverKeeps.openGuest();
+    await ada.room.leave();
+    const di = await comeHome(late, 'Di', flat);
+    expect(await home(di, HOUSEHOLD_MESSAGE.homeJoin)).toEqual({ ok: false, code: 'owner-out' });
+    await until('the owner shows as out', () => membersSeenBy(bo)[0]?.sessionId === '');
+
+    await Promise.all([bo.room.leave(), visitor.room.leave(), di.room.leave()]);
+    await shut(flat);
+
+    // The list is the home's: it is there in the next room.
+    const next = await openFlat();
+    const back = await comeHome(owner, 'Ada', next);
+    await until('the list is back', () => membersSeenBy(back).length === 2);
+    expect(membersSeenBy(back).map((member) => member.name)).toEqual(['Ada', 'Bo']);
+    await back.room.leave();
+    await shut(next);
+  }, 40_000);
+
+  it('lets a member move out, only the owner move somebody out, and the owner do neither to themselves', async () => {
+    active = serverKeeps;
+    const owner = await serverKeeps.openGuest();
+    const flat = await openFlat();
+    const ada = await comeHome(owner, 'Ada', flat);
+    const bo = await comeHome(await serverKeeps.openGuest(), 'Bo', flat);
+    const cy = await comeHome(await serverKeeps.openGuest(), 'Cy', flat);
+    expect(await home(bo, HOUSEHOLD_MESSAGE.homeLeave)).toEqual({ ok: false, code: 'not-member' });
+    expect(await home(bo, HOUSEHOLD_MESSAGE.homeJoin)).toMatchObject({ ok: true, members: 2 });
+    expect(await home(cy, HOUSEHOLD_MESSAGE.homeJoin)).toMatchObject({ ok: true, members: 3 });
+    await until('three on the list', () => membersSeenBy(ada).length === 3);
+    const [adaSeen, boSeen, cySeen] = membersSeenBy(ada);
+
+    expect(await home(ada, HOUSEHOLD_MESSAGE.homeLeave)).toEqual({
+      ok: false,
+      code: 'owner-stays',
+    });
+    expect(await home(bo, HOUSEHOLD_MESSAGE.homeRemove, { member: cySeen?.key })).toEqual({
+      ok: false,
+      code: 'not-owner',
+    });
+    expect(await home(ada, HOUSEHOLD_MESSAGE.homeRemove, { member: adaSeen?.key })).toEqual({
+      ok: false,
+      code: 'owner-stays',
+    });
+    expect(await home(ada, HOUSEHOLD_MESSAGE.homeRemove, { member: cySeen?.key })).toEqual({
+      ok: true,
+      what: 'removed',
+      members: 2,
+    });
+    expect(await home(bo, HOUSEHOLD_MESSAGE.homeLeave)).toEqual({
+      ok: true,
+      what: 'left',
+      members: 1,
+    });
+    await until('only the owner is left', () => membersSeenBy(ada).length === 1);
+    expect(boSeen?.name).toBe('Bo');
+    await Promise.all([ada.room.leave(), bo.room.leave(), cy.room.leave()]);
+    await shut(flat);
+  }, 40_000);
+
+  it('has no members where the device keeps the household', async () => {
+    active = deviceKeeps;
+    const flat = await openFlat();
+    const there = await comeHome(await deviceKeeps.openGuest(), 'Eve', flat);
+    expect(membersSeenBy(there)).toEqual([]);
+    expect(await home(there, HOUSEHOLD_MESSAGE.homeJoin)).toEqual({ ok: false, code: 'not-saved' });
+    await there.room.leave();
+    await shut(flat);
+  }, 30_000);
+});
+
 describe('rent day', () => {
   const RENT_DAY = ECONOMY.rentEveryDays;
   const SHORTFALL = ECONOMY.rentAmount - ECONOMY.startBalance;
   /** What a flatmate has by rent day with nothing but the first clean day's bonus. */
   const PLAIN = PURSE.start + PURSE.dayBonus;
 
-  async function flatOfTwo(
+  /** A flat whose owner is the first of `rich`, with the rest moved in as members. */
+  async function flatOf(
     rich: readonly boolean[],
   ): Promise<{ flat: Flat; players: Player[]; ids: string[] }> {
     active = serverKeeps;
@@ -388,7 +535,11 @@ describe('rent day', () => {
     for (const [index, isRich] of rich.entries()) {
       const guest = await serverKeeps.openGuest();
       if (isRich) await windfall(serverKeeps, guest.playerId);
-      players.push(await comeHome(guest, `Mate${String(index)}`, flat));
+      const player = await comeHome(guest, `Mate${String(index)}`, flat);
+      if (index > 0) {
+        expect(await home(player, HOUSEHOLD_MESSAGE.homeJoin)).toMatchObject({ ok: true });
+      }
+      players.push(player);
       ids.push(guest.playerId);
     }
     return { flat, players, ids };
@@ -399,8 +550,8 @@ describe('rent day', () => {
     await shut(flat);
   }
 
-  it('takes the jar first and splits the rest evenly between the flatmates at home', async () => {
-    const { flat, players, ids } = await flatOfTwo([true, true]);
+  it('takes the jar first and splits the rest evenly between the members', async () => {
+    const { flat, players, ids } = await flatOf([true, true]);
     const [a, b] = players;
     if (a === undefined || b === undefined) throw new Error('nobody home');
     await jumpToDay(a, RENT_DAY);
@@ -413,6 +564,7 @@ describe('rent day', () => {
       fromJarMinor: ECONOMY.startBalance,
       shareMinor: fair,
       fairMinor: fair,
+      feesPaidMinor: 0,
       lateFeesMinor: 0,
       jarMinor: 0,
     });
@@ -432,8 +584,8 @@ describe('rent day', () => {
     await leaveAll(flat, players);
   }, 40_000);
 
-  it('has the flatmate who can pay cover for the one who is short, and says so on the line', async () => {
-    const { flat, players, ids } = await flatOfTwo([true, false]);
+  it('has the member who can pay cover for the one who is short, and says so on the line', async () => {
+    const { flat, players, ids } = await flatOf([true, false]);
     const [rich, poor] = players;
     if (rich === undefined || poor === undefined) throw new Error('nobody home');
     await jumpToDay(rich, RENT_DAY);
@@ -453,8 +605,50 @@ describe('rent day', () => {
     await leaveAll(flat, players);
   }, 40_000);
 
-  it('charges nobody for a rent that cannot be paid, puts the fee on the notice and asks again next day', async () => {
-    const { flat, players, ids } = await flatOfTwo([false, false]);
+  it('asks a member who is out for their share all the same, and nothing of a friend who is only round', async () => {
+    active = serverKeeps;
+    const owner = await serverKeeps.openGuest();
+    const member = await serverKeeps.openGuest();
+    const friend = await serverKeeps.openGuest();
+    for (const guest of [owner, member, friend]) await windfall(serverKeeps, guest.playerId);
+    const flat = await openFlat();
+    const ada = await comeHome(owner, 'Ada', flat);
+    const bo = await comeHome(member, 'Bo', flat);
+    expect(await home(bo, HOUSEHOLD_MESSAGE.homeJoin)).toMatchObject({ ok: true });
+    // Bo goes out for the week. Cy comes round and does not move in.
+    await bo.room.leave();
+    const cy = await comeHome(friend, 'Cy', flat);
+
+    await jumpToDay(ada, RENT_DAY);
+    await until('those at home are told', () => rents(ada).length === 1 && rents(cy).length === 1);
+    const fair = Math.ceil(SHORTFALL / 2);
+    expect(rents(ada)[0]).toMatchObject({ paid: true, shareMinor: fair, fairMinor: fair });
+    expect(rents(cy)[0]).toMatchObject({ paid: true, shareMinor: 0 });
+
+    const away = await serverKeeps.view(member.playerId);
+    expect(away.entries.find((entry) => entry.type === 'rent')).toMatchObject({
+      amountMinor: -(SHORTFALL - fair),
+      label: 'Rent, your share',
+    });
+    const round = await serverKeeps.view(friend.playerId);
+    expect(round.entries.some((entry) => entry.type === 'rent')).toBe(false);
+    await Promise.all([ada.room.leave(), cy.room.leave()]);
+    await shut(flat);
+  }, 40_000);
+
+  it('will not let a member move out from under a rent that is owing', async () => {
+    const { flat, players } = await flatOf([false, false]);
+    const [a, b] = players;
+    if (a === undefined || b === undefined) throw new Error('nobody home');
+    await jumpToDay(a, RENT_DAY);
+    await until('the rent is missed', () => rents(b).length === 1);
+    expect(rents(b)[0]).toMatchObject({ paid: false });
+    expect(await home(b, HOUSEHOLD_MESSAGE.homeLeave)).toEqual({ ok: false, code: 'rent-owing' });
+    await leaveAll(flat, players);
+  }, 40_000);
+
+  it('charges nobody for a rent that cannot be paid, grows the notice daily, then takes rent and fees together', async () => {
+    const { flat, players, ids } = await flatOf([false, false]);
     const [a, b] = players;
     if (a === undefined || b === undefined) throw new Error('nobody home');
     await jumpToDay(a, RENT_DAY);
@@ -466,6 +660,7 @@ describe('rent day', () => {
       fromJarMinor: 0,
       shareMinor: 0,
       fairMinor: 0,
+      feesPaidMinor: 0,
       lateFeesMinor: ECONOMY.lateFee,
       jarMinor: ECONOMY.startBalance,
     });
@@ -484,39 +679,70 @@ describe('rent day', () => {
       lateFeesMinor: ECONOMY.lateFee * 2,
     });
 
-    // One of them comes into money: the next day the arrears are paid.
+    // Both come into money: the next day the rent and both fees are paid together.
     await windfall(serverKeeps, ids[0] ?? '');
     await windfall(serverKeeps, ids[1] ?? '');
     await jumpToDay(a, RENT_DAY + 2);
     await until('paid at last', () => rents(a).length === 3);
-    expect(rents(a)[2]).toMatchObject({ day: RENT_DAY, paid: true });
-    expect(householdSeenBy(a)?.rentPaidThroughDay).toBe(RENT_DAY);
+    const owed = ECONOMY.rentAmount + ECONOMY.lateFee * 2 - ECONOMY.startBalance;
+    expect(rents(a)[2]).toEqual({
+      day: RENT_DAY,
+      paid: true,
+      rentMinor: ECONOMY.rentAmount,
+      fromJarMinor: ECONOMY.startBalance,
+      shareMinor: Math.ceil(owed / 2),
+      fairMinor: Math.ceil(owed / 2),
+      feesPaidMinor: ECONOMY.lateFee * 2,
+      lateFeesMinor: 0,
+      jarMinor: 0,
+    });
+    expect(householdSeenBy(a)).toMatchObject({ rentPaidThroughDay: RENT_DAY, lateFeesMinor: 0 });
     await leaveAll(flat, players);
   }, 60_000);
 
-  it('leaves a visitor’s pocket money out of the split', async () => {
-    active = serverKeeps;
-    const owner = await serverKeeps.openGuest();
-    await windfall(serverKeeps, owner.playerId);
-    await serverKeeps.intent(owner.playerId, {
-      intentId: `windfall-2-${owner.playerId}`,
-      kind: 'earn',
-      what: { type: 'windfall', id: 'test' },
-    });
-    const flat = await openFlat();
-    const there = await comeHome(owner, 'Kit', flat);
-    const visitor = await comeHome(null, 'Lu', flat);
-    await jumpToDay(there, RENT_DAY);
-    await until('both are told', () => rents(there).length === 1 && rents(visitor).length === 1);
-    expect(rents(there)[0]).toMatchObject({
+  it('takes the rent alone when there is not enough for the fee as well, and the fee by itself later', async () => {
+    const { flat, players, ids } = await flatOf([false, false]);
+    const [a, b] = players;
+    if (a === undefined || b === undefined) throw new Error('nobody home');
+    await jumpToDay(a, RENT_DAY);
+    await until('the rent is missed', () => rents(a).length === 1);
+
+    // Enough between them for the rent, not for the rent and its two fees.
+    await windfall(serverKeeps, ids[0] ?? '', 'smallwin');
+    await jumpToDay(a, RENT_DAY + 1);
+    await until('the rent is paid', () => rents(a).length === 2);
+    expect(rents(a)[1]).toMatchObject({
+      day: RENT_DAY,
       paid: true,
-      shareMinor: SHORTFALL,
-      fairMinor: SHORTFALL,
+      feesPaidMinor: 0,
+      lateFeesMinor: ECONOMY.lateFee,
     });
-    expect(rents(visitor)[0]).toMatchObject({ paid: true, shareMinor: 0 });
-    await Promise.all([there.room.leave(), visitor.room.leave()]);
-    await shut(flat);
-  }, 40_000);
+    const left = PLAIN * 2 + SMALL_WIN - SHORTFALL;
+    expect(left).toBeLessThan(ECONOMY.lateFee);
+
+    // The fee stands, and is asked for by itself: not enough yet, and it does not grow.
+    await jumpToDay(a, RENT_DAY + 2);
+    await until('the fee is asked for', () => rents(a).length === 3);
+    expect(rents(a)[2]).toMatchObject({
+      paid: false,
+      rentMinor: 0,
+      shareMinor: 0,
+      lateFeesMinor: ECONOMY.lateFee,
+    });
+
+    await windfall(serverKeeps, ids[1] ?? '', 'smallwin');
+    await jumpToDay(a, RENT_DAY + 3);
+    await until('the fee is paid', () => rents(a).length === 4);
+    expect(rents(a)[3]).toMatchObject({
+      paid: true,
+      rentMinor: 0,
+      feesPaidMinor: ECONOMY.lateFee,
+      lateFeesMinor: 0,
+    });
+    const shares = (rents(a)[3]?.shareMinor ?? 0) + (rents(b)[3]?.shareMinor ?? 0);
+    expect(shares).toBe(ECONOMY.lateFee);
+    await leaveAll(flat, players);
+  }, 60_000);
 
   it('takes rent from the jar alone, and tells everybody, when the device keeps the household', async () => {
     active = deviceKeeps;

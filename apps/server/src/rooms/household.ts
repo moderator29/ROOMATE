@@ -155,3 +155,22 @@ export function settleRent(book: FlatBook): { book: FlatBook; events: readonly H
   const settled = chargeRentThrough(book.household, book.clock.day);
   return { book: { ...book, household: settled.household }, events: settled.events };
 }
+
+/**
+ * Take the late fees standing on the notice out of the jar, all of them or
+ * none: only once the rent is up to date, and only when the jar holds them.
+ * Answers what was taken.
+ */
+export function payFees(book: FlatBook): { book: FlatBook; paidMinor: number } {
+  const fees = book.household.lateFeesMinor;
+  if (fees <= 0 || rentOwing(book) !== null || book.household.balance < fees) {
+    return { book, paidMinor: 0 };
+  }
+  return {
+    book: {
+      ...book,
+      household: { ...book.household, balance: book.household.balance - fees, lateFeesMinor: 0 },
+    },
+    paidMinor: fees,
+  };
+}

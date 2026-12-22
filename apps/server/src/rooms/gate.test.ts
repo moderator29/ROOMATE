@@ -52,6 +52,9 @@ const CLIENT_NAMES: readonly string[] = [
   SPIN_MESSAGE.begin,
   SPIN_MESSAGE.reveal,
   HOUSEHOLD_MESSAGE.jarPay,
+  HOUSEHOLD_MESSAGE.homeJoin,
+  HOUSEHOLD_MESSAGE.homeLeave,
+  HOUSEHOLD_MESSAGE.homeRemove,
 ];
 
 class OpenHouse extends HouseRoom {

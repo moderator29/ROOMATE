@@ -180,6 +180,8 @@ export const HOME_SERVER = {
   /** The least and the most one payment into the jar may be. */
   payInMinMinor: coins(1),
   payInMaxMinor: coins(5000),
+  /** How many raccoons may live in one home, the owner included. */
+  maxMembers: 8,
 } as const;
 
 /** One letter for a day's work, read off the numbers the sim reported. */

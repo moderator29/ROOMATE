@@ -209,8 +209,9 @@ export function stepApproach(
 ): ApproachStep {
   const toSpot = distance(approach.spot, actor);
 
-  // As close as he gets: turn to face it, then go.
-  if (approach.phase === 'turning' || atTheSpot(approach, actor, obstacles)) {
+  // As close as he gets: turn to face it, then go. Moved off it while he turns, he walks back.
+  const kept = approach.phase === 'turning' && toSpot <= APPROACH.leaveMetres;
+  if (kept || atTheSpot(approach, actor, obstacles)) {
     if (facingTarget(approach, actor)) return { kind: 'arrived' };
     return {
       kind: 'moving',

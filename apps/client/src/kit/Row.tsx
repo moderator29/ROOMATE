@@ -11,7 +11,7 @@ export interface RowProps {
   /** One quieter line under the title. */
   readonly detail?: string | undefined;
   readonly icon?: IconComponent | undefined;
-  /** In place of the icon: a thumbnail, an avatar. */
+  /** A picture where there is one: a `Thumb`, a `Portrait`. Wins over `icon`. */
   readonly leading?: ReactNode;
   /** At the far end: a Price, a count, a Toggle. */
   readonly trailing?: ReactNode;
@@ -38,8 +38,8 @@ export function Row({
     <>
       {leading ??
         (icon === undefined ? null : (
-          <span className={styles.well}>
-            <Icon icon={icon} size="m" />
+          <span className={styles.mark}>
+            <Icon icon={icon} size="l" />
           </span>
         ))}
       <span className={styles.words}>

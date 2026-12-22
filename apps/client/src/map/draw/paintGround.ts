@@ -12,6 +12,7 @@ import { RIVER_LINE } from '@roomate/content';
 import type { MapFrame, MapView, Projector } from './projection.ts';
 import { screenX, screenY, toScreen } from './projection.ts';
 import { freeWidth, levelOf } from '../motion.ts';
+import { paintAll, type Slices } from './slices.ts';
 import type { CityDrawing, CityPoint, DrawnArea, DrawnRoad, RoadRank } from './types.ts';
 
 type Ink = CanvasRenderingContext2D;
@@ -317,6 +318,16 @@ export function paintGround(
   drawing: CityDrawing,
   palette: MapPalette,
 ): void {
+  paintAll(groundSlices(ctx, p, frame, drawing, palette));
+}
+
+export function* groundSlices(
+  ctx: Ink,
+  p: Projector,
+  frame: MapFrame,
+  drawing: CityDrawing,
+  palette: MapPalette,
+): Slices {
   const { scale } = p.view;
   ctx.fillStyle = palette.tokens.land;
   ctx.fillRect(0, 0, frame.width, frame.height);
@@ -332,6 +343,9 @@ export function paintGround(
       palette,
     );
     paintTrodden(ctx, drawing, palette);
+  });
+  yield;
+  onGround(ctx, p, () => {
     fillAreas(
       ctx,
       dry.filter((area) => area.state === 'planned' && area.kind !== 'wharf'),
@@ -343,13 +357,25 @@ export function paintGround(
       trace(ctx, pool.ring, true);
       ctx.fill();
     }
+  });
+  yield;
+  onGround(ctx, p, () => {
     paintWater(ctx, waters, palette, scale);
+  });
+  yield;
+  onGround(ctx, p, () => {
     fillAreas(
       ctx,
       dry.filter((area) => area.state === 'open' || area.kind === 'wharf'),
       palette,
     );
+  });
+  yield;
+  onGround(ctx, p, () => {
     paintRoads(ctx, roads, palette, scale);
+  });
+  yield;
+  onGround(ctx, p, () => {
     paintLamps(ctx, roads, palette, scale);
     paintRails(ctx, drawing, palette, scale);
   });

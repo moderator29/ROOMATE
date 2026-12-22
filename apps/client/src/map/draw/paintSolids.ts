@@ -20,6 +20,7 @@ import {
 } from './glow.ts';
 import { nearness, screenX, screenY, type MapFrame, type Projector } from './projection.ts';
 import { rollFrom } from './shapes.ts';
+import { paintAll, type Slices } from './slices.ts';
 import type { CityDrawing, CityPoint, DrawnSolid, DrawnTree } from './types.ts';
 
 type Ink = CanvasRenderingContext2D;
@@ -797,6 +798,19 @@ export function paintSolids(
   drawing: CityDrawing,
   palette: MapPalette,
 ): void {
+  paintAll(solidSlices(ctx, p, frame, drawing, palette));
+}
+
+/** This many houses and trees are painted before a slice may end. */
+const A_FEW = 24;
+
+export function* solidSlices(
+  ctx: Ink,
+  p: Projector,
+  frame: MapFrame,
+  drawing: CityDrawing,
+  palette: MapPalette,
+): Slices {
   const { scale } = p.view;
   const seen = (x: number, z: number, reach: number, up: number): boolean => {
     const sx = screenX(p, x, z);
@@ -814,7 +828,9 @@ export function paintSolids(
     .map((tree) => (thin && tree.state === 'scenery' ? { ...tree, r: tree.r * 1.35 } : tree))
     .filter((tree) => seen(tree.x, tree.z, tree.r, tree.r * 2));
 
+  yield;
   paintShadows(ctx, p, solids, trees, palette);
+  yield;
   paintLightOnGround(ctx, p, solids, palette);
   const lamps =
     palette.light.dark < 0.2 || scale < LAMPS_FROM
@@ -824,6 +840,7 @@ export function paintSolids(
           .flatMap(lampsAlong)
           .filter((lamp) => seen(lamp.x, lamp.z, 12, 6));
   paintPools(ctx, p, lamps, palette);
+  yield;
 
   /* Nearest last. A landmark's parts are painted together, from the ground up. */
   const groupKey = new Map<string, number>();
@@ -860,5 +877,9 @@ export function paintSolids(
         },
       });
   items.sort((a, b) => a.key - b.key || a.step - b.step);
-  for (const item of items) item.draw();
+  yield;
+  for (const [k, item] of items.entries()) {
+    item.draw();
+    if (k % A_FEW === A_FEW - 1) yield;
+  }
 }

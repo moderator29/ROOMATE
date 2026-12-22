@@ -6,13 +6,14 @@
  */
 
 import type { MapPalette } from './colours.ts';
-import { paintGround, paintStationNames, paintStops, paintStreetNames } from './paintGround.ts';
+import { groundSlices, paintStationNames, paintStops, paintStreetNames } from './paintGround.ts';
 import { freeWidth } from '../motion.ts';
 import { ROOM_PX, landmarkAt, landmarksShown } from './landmarks/anchors.ts';
 import { paintBeam, paintNight, paintRiverLight } from './moonlight.ts';
 import { paintLandmark, paintLandmarkMoving, pointOf } from './landmarks/index.ts';
 import { paintVeil } from './veil.ts';
-import { paintSolids } from './paintSolids.ts';
+import { solidSlices } from './paintSolids.ts';
+import { paintAll, type Slices } from './slices.ts';
 import {
   nearness,
   projectorOf,
@@ -63,22 +64,33 @@ export function paintLandmarkLife(
 }
 
 export function paintCity(ctx: CanvasRenderingContext2D, options: PaintOptions): void {
+  paintAll(citySlices(ctx, options));
+}
+
+/** The same picture, a few strokes at a time (`slices.ts`). */
+export function* citySlices(ctx: CanvasRenderingContext2D, options: PaintOptions): Slices {
   const { frame, drawing, palette } = options;
   const p = projectorOf(options.view, frame);
-  paintGround(ctx, p, frame, drawing, palette);
+  yield* groundSlices(ctx, p, frame, drawing, palette);
+  yield;
   if (options.unnamed !== true) paintStreetNames(ctx, p, frame, drawing, palette);
-  paintSolids(ctx, p, frame, drawing, palette);
+  yield* solidSlices(ctx, p, frame, drawing, palette);
+  yield;
   paintStops(ctx, p, drawing, palette);
   /* Over it all, the mist on what is shut; and out of it, the landmarks. */
   if (freeWidth(frame) >= ROOM_PX)
     for (const district of drawing.districts)
       if (district.state !== 'open') paintVeil(ctx, p, district, palette);
   if (freeWidth(frame) >= ROOM_PX) {
+    yield;
     paintNight(ctx, p, frame, drawing, palette);
+    yield;
     paintRiverLight(ctx, p, frame, drawing, palette);
   }
   const stillOnly = options.stillOnly === true;
-  for (const { id, at } of marksOf(p, frame, drawing))
+  for (const { id, at } of marksOf(p, frame, drawing)) {
+    yield;
     paintLandmark(ctx, p, id, at, palette, { stillOnly });
+  }
   if (options.unnamed !== true) paintStationNames(ctx, p, frame, drawing, palette);
 }

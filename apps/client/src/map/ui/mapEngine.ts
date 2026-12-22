@@ -14,7 +14,7 @@
 import type { CityPoint } from '@roomate/sim';
 import type { MapPalette } from '../draw/colours.ts';
 import type { Box } from '../draw/shapes.ts';
-import { paintCity, paintLandmarkLife } from '../draw/paintCity.ts';
+import { citySlices, paintLandmarkLife } from '../draw/paintCity.ts';
 import {
   farShare,
   paintEdges,
@@ -31,6 +31,7 @@ import {
   type ScreenPoint,
 } from '../draw/projection.ts';
 import { landmarkAt, landmarkBox, landmarksShown } from '../draw/landmarks/anchors.ts';
+import { paintUntil, type Slices } from '../draw/slices.ts';
 import type { CityDrawing, DrawnDistrict } from '../draw/types.ts';
 import {
   MAP_LIMITS,
@@ -55,6 +56,8 @@ const STRETCH = { most: 1.4, least: 0.72 } as const;
 /** Never more than this many pixels in the still picture: a phone's memory is not ours to fill. */
 const MOST_PIXELS = 5_200_000;
 const REST_MS = 90;
+/** A frame gives the next picture this long, and the first one, which nobody can pan yet, longer. */
+const SLICE_MS = { first: 14, next: 6 } as const;
 /** One pixel of the shade covers this many of the screen's: it is all soft. */
 const SHADE_PX = 6;
 const IDLE_FRAME_MS = 33;
@@ -96,6 +99,13 @@ interface Painted {
   readonly height: number;
   /** The pixels the last paint was made at, for each screen pixel. */
   readonly ratio: number;
+}
+
+/** The next picture, being painted behind the one that is up. */
+interface Making {
+  readonly picture: Painted;
+  readonly canvas: HTMLCanvasElement;
+  readonly slices: Slices;
 }
 
 export interface MapEngineOptions {
@@ -145,6 +155,10 @@ export class MapEngine {
   private thrown: { vx: number; vy: number } | null = null;
   private held = false;
   private painted: Painted | null = null;
+  private making: Making | null = null;
+  private readonly spare = document.createElement('canvas');
+  /** The hour or the window changed: what is up is out of date, and stays up until there is better. */
+  private stale = false;
   private shaded: MapFrame | null = null;
   private movedAt = 0;
   private rested = false;
@@ -179,7 +193,7 @@ export class MapEngine {
 
   setPalette(palette: MapPalette): void {
     this.palette = palette;
-    this.painted = null;
+    this.stale = true;
     this.shaded = null;
   }
 
@@ -196,7 +210,7 @@ export class MapEngine {
     this.frameStarts = performance.now();
     if (resized) {
       this.frame = frame;
-      this.painted = null;
+      this.stale = true;
     }
     this.touch();
   }
@@ -437,7 +451,8 @@ export class MapEngine {
 
   /** Slides the painted city into place, and paints it again when it no longer serves. */
   private keepPicture(p: Projector, resting: boolean): void {
-    if (!this.serves(p, resting)) this.paintStill(resting);
+    if (this.making === null && !this.serves(p, resting)) this.making = this.beginPicture(resting);
+    this.goOn();
     const { painted } = this;
     if (painted === null) return;
     const { x, y, stretch } = this.laid(p, painted);
@@ -459,7 +474,7 @@ export class MapEngine {
 
   private serves(p: Projector, resting: boolean): boolean {
     const { painted, view, frame } = this;
-    if (painted === null) return false;
+    if (painted === null || this.stale) return false;
     const stretch = view.scale / painted.view.scale;
     if (resting)
       return (
@@ -497,10 +512,12 @@ export class MapEngine {
     return Math.min(most, resting ? screen : Math.min(screen, 1.4));
   }
 
-  private paintStill(resting: boolean): void {
-    const { still, drawing } = this.options;
-    const ctx = still.getContext('2d', { alpha: false });
-    if (ctx === null || this.frame.width < 1) return;
+  /** Sets up the next picture of where the map is now. What is up stays up. */
+  private beginPicture(resting: boolean): Making | null {
+    const { spare: canvas } = this;
+    const { drawing } = this.options;
+    const ctx = canvas.getContext('2d', { alpha: false });
+    if (ctx === null || this.frame.width < 1) return null;
     const ratio = this.ratioFor(resting);
     const mx = Math.round(this.frame.width * SPARE.x);
     const my = Math.round(this.frame.height * SPARE.y);
@@ -514,36 +531,56 @@ export class MapEngine {
     };
     const width = Math.round(frame.width * ratio);
     const height = Math.round(frame.height * ratio);
-    if (still.width !== width || still.height !== height) {
-      still.width = width;
-      still.height = height;
-      still.style.width = `${String(frame.width)}px`;
-      still.style.height = `${String(frame.height)}px`;
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
     }
     ctx.setTransform(width / frame.width, 0, 0, height / frame.height, 0, 0);
+    this.stale = false;
     const unnamed = this.bound().level === 'city';
-    paintCity(ctx, {
-      view: this.view,
-      frame,
-      palette: this.palette,
-      drawing,
-      unnamed,
-      stillOnly: true,
-    });
+    const { view, palette } = this;
+    return {
+      canvas,
+      slices: citySlices(ctx, { view, frame, palette, drawing, unnamed, stillOnly: true }),
+      picture: {
+        view,
+        frame,
+        middle: toScreen(projectorOf(view, frame), { x: view.cx, z: view.cz }),
+        width: frame.width,
+        height: frame.height,
+        ratio,
+      },
+    };
+  }
+
+  /** One frame's worth of the next picture; when it is done, it goes up. */
+  private goOn(): void {
+    const { making } = this;
+    if (making === null) return;
+    const spend = this.painted === null ? SLICE_MS.first : SLICE_MS.next;
+    if (!paintUntil(making.slices, performance.now() + spend, () => performance.now())) return;
+    this.making = null;
+    this.show(making);
+  }
+
+  private show({ canvas, picture }: Making): void {
+    const { still } = this.options;
+    const ctx = still.getContext('2d', { alpha: false });
+    if (ctx === null) return;
+    if (still.width !== canvas.width || still.height !== canvas.height) {
+      still.width = canvas.width;
+      still.height = canvas.height;
+    }
+    still.style.width = `${String(picture.width)}px`;
+    still.style.height = `${String(picture.height)}px`;
+    ctx.drawImage(canvas, 0, 0);
     if (still.dataset.painted !== 'yes') {
       still.dataset.painted = 'yes';
       this.born = performance.now();
       /* The first picture takes a moment to draw, and the rise over the city waits for it. */
       if (this.flight !== null) this.flight = { ...this.flight, starts: this.born };
     }
-    this.painted = {
-      view: this.view,
-      frame,
-      middle: toScreen(projectorOf(this.view, frame), { x: this.view.cx, z: this.view.cz }),
-      width: frame.width,
-      height: frame.height,
-      ratio,
-    };
+    this.painted = picture;
   }
 
   private paintMoving(p: Projector, seconds: number): void {

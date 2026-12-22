@@ -115,10 +115,8 @@
   font-size: var(--t-title);
 }
 
-.reward {
+.line {
   margin: 0;
-  color: var(--c-earned);
-  font-variant-numeric: tabular-nums;
 }
 
 @keyframes streakSweep {

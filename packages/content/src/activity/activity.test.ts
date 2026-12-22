@@ -62,7 +62,7 @@ describe('activities as data', () => {
 
   it('reaches every tower venue by the lift, at a real floor', () => {
     const lifted = ACTIVITY_VENUES.filter((v) => v.access.kind === 'lift');
-    expect(lifted.map((v) => v.id)).toEqual(expect.arrayContaining(['sky-club', 'quay-roofs']));
+    expect(lifted.map((v) => v.id)).toEqual(['quay-roofs']);
     for (const venue of lifted) {
       if (venue.access.kind !== 'lift') continue;
       expect(venue.access.floor, venue.id).toBeGreaterThan(0);

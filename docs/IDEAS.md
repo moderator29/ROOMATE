@@ -2824,6 +2824,7 @@ The full list is `docs/recommendations/UPGRADES-22DEC.md`: 208 items by area, a 
 2. **Sneaking.** The lightest stick at night walks on the toes, tail held still, ears turning to each room. Gives pranks a body. Medium.
 3. **Two on one heavy thing.** A sofa or a wardrobe carried by two roommates, one walking backwards. A joke and a reason to cooperate. Large.
 4. **Tiredness in the step.** Low energy shortens the bounce and drops the tail, so a need is seen before a bar is read. Small.
+5. **A bag left where he drops it.** Put down early, the bin bag stays on that spot for a roommate to trip over, complain about or quietly kick along. Medium.
 
 ## Goods (22 December 2026, lane `d22-goods`)
 
@@ -2838,3 +2839,10 @@ Round two (22 December 2026, lane `d22-goods`):
 1. **The shelf notices him.** The thing nearest his paw leans out a centimetre and its ticket tips up. Adds life to a shop and says what can be picked up without a prompt. Small.
 2. **Reduced to clear.** One faded good a day at the end of the bottom shelf, marked down by hand on a yellow ticket, with a dent. Adds a reason to look at every bay. Small, plus a price rule for commerce.
 3. **A flatmate's facing.** Each bay turns one thing the wrong way round, and tidying it earns a nod from the keeper. Adds a joke that is also a thing to do. Small.
+
+## Everyday things (22 December 2026, lane `d22-everyday`)
+
+1. **He tastes it.** Now and then the wooden spoon goes from pan to mouth, and his face tells the flat how supper is going. The arm to the face and the spoon are both built. Small.
+2. **The last of the tea, carried.** A mug too full is walked across the room slowly, eyes on the rim; a roommate running past is the joke. Medium.
+3. **The tray with one thing too many.** Each extra plate makes him step more carefully, and the stack leans before it goes. Needs the two-paw hold. Medium.
+4. **The good knife.** One roommate owns it and notices from any room when somebody else picks it up. Small.

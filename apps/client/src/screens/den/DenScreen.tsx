@@ -18,10 +18,9 @@ import { useState } from 'react';
 import { ScreenSheet } from '../../shell/ScreenSheet.tsx';
 import { Flame, ShieldCheck } from '../../ui/icons/index.ts';
 import { MILEPOSTS, formatNumber, t, type DenRow } from '@roomate/content';
-import { levelBar, nextStop, road, streakAlive } from '@roomate/sim';
+import { levelBar, nextStop, road } from '@roomate/sim';
 import { Button, Meter, Panel, Sheet, cx } from '../../ui/index.ts';
 import { ProgressRing } from '../../hud/ProgressRing.tsx';
-import { useGameStore } from '../../game/store.ts';
 import { useJar } from '../../state/jar.ts';
 import { useProfile } from '../../state/profile.ts';
 import { useRouter } from '../../state/router.ts';
@@ -53,7 +52,6 @@ export function DenScreen(): React.JSX.Element {
   const profile = useProfile();
   const setSetting = useProfile((s) => s.setSetting);
   const setCoached = useProfile((s) => s.setCoached);
-  const day = useGameStore((s) => s.clock.day);
   const pushToast = useToasts((s) => s.push);
   const [sheet, setSheet] = useState<DenSheet | null>(null);
   const nosy = useHudSlot('nosy') !== null;
@@ -63,7 +61,6 @@ export function DenScreen(): React.JSX.Element {
   const counters = milepostCounters(profile, jar);
   const stops = road(counted(MILEPOSTS), counters);
   const next = nextStop(stops);
-  const alive = streakAlive(profile.streak, day);
   const handle = profile.handle === '' ? null : profile.handle;
   const blurb = profile.blurb === '' ? null : profile.blurb;
 
@@ -199,16 +196,13 @@ export function DenScreen(): React.JSX.Element {
                 >
                   {handle ?? t('den.unnamed')}
                 </span>
-                <span
-                  className={cx(styles.nights, !alive && styles.lapsed)}
-                  data-testid="den-nights"
-                >
+                <span className={styles.nights} data-testid="den-nights">
                   <Flame size={14} strokeWidth={2.8} aria-hidden="true" />
-                  {profile.streak.days === 0
+                  {profile.nights.count === 0
                     ? t('den.nights.none')
-                    : profile.streak.days === 1
+                    : profile.nights.count === 1
                       ? t('den.nights.one')
-                      : t('den.nights.n', { days: formatNumber(profile.streak.days) })}
+                      : t('den.nights.n', { days: formatNumber(profile.nights.count) })}
                 </span>
                 <span className={styles.blurb}>{blurb ?? t('den.blurb.none')}</span>
               </div>
@@ -246,9 +240,6 @@ export function DenScreen(): React.JSX.Element {
                   tone="gold"
                   testId="den-xp"
                 />
-                {alive || profile.streak.days === 0 ? null : (
-                  <span className={styles.note}>{t('den.nights.lapsed')}</span>
-                )}
               </div>
             </div>
           </Panel>

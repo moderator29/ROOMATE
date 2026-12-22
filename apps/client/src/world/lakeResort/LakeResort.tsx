@@ -13,7 +13,7 @@ import { SeaEnvironment } from '../sea/SeaEnvironment.tsx';
 import { SkyDome } from '../sea/SkyDome.tsx';
 import { DistrictLight } from '../districts/DistrictLight.tsx';
 import { DistrictSea } from '../districts/DistrictSea.tsx';
-import { Landforms } from '../districts/Landforms.tsx';
+import { Landforms, type CrownDraw } from '../districts/Landforms.tsx';
 import { hash2 } from '../districts/noise.ts';
 import { placePeople, type PersonSpot } from '../districts/people.ts';
 import type { DistrictModule, DistrictSceneProps } from '../districts/types.ts';
@@ -24,6 +24,18 @@ import { lightHour } from '../winter/light.ts';
 const R = LAKE_RESORT;
 const D = R.deck;
 const LO = R.lodge;
+
+/**
+ * The woods on the ridges round the lake: every tree that shows from the
+ * grounds or the lodge's terrace, and none behind a crest. The nearest are
+ * under a hundred metres off, so each tree stays a tree.
+ */
+export const WOODS: CrownDraw = {
+  share: 1,
+  detail: 1,
+  groundStep: 9,
+  eyes: [-150, 0, LO.x1].flatMap((x) => [R.lake.shoreZ, 60].map((z) => [x, 12, z] as const)),
+};
 
 function clearOfBuilt(x: number, z: number, margin: number): boolean {
   const onDeck = x > D.x0 - margin && x < D.x1 + margin && z > D.z0 - margin && z < D.z1 + margin;
@@ -180,7 +192,7 @@ function Scene({ minuteOfDay, viewer, raccoon }: DistrictSceneProps): React.JSX.
         deep={R.lake.deep}
         calm={1}
       />
-      <Landforms specs={LAKE_RESORT_LAND} />
+      <Landforms specs={LAKE_RESORT_LAND} crowns={WOODS} />
       <Resort night={night} />
       <Planting plants={plantList} wind={0.15} />
       <group position-y={D.height}>

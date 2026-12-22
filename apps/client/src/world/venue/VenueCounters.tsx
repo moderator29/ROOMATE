@@ -20,22 +20,24 @@
  * rather than draw calls.
  */
 
-import type { DistrictLayout, KitInstance } from '@roomate/world';
+import { STREET_COUNTER, type DistrictLayout, type KitInstance } from '@roomate/world';
+import { MARKET_STALL_BUILT } from '@roomate/content';
 import { streetCounters } from './stands.ts';
 
 /**
  * Heights in metres, measured against the raccoon's own 1.1 m.
  *
- * A counter at a raccoon's chest, an awning well clear of its ears, a
- * signboard above that on the shopfront. The first pass had all three a
- * third too big, which made every stall read as a shed and buried the
- * keeper behind its own counter.
+ * An awning well clear of its ears and a signboard above that on the
+ * shopfront; the counter at the market's own worktop.
  */
-const COUNTER_TOP = 0.86;
+const COUNTER_TOP = MARKET_STALL_BUILT.height;
 const AWNING_AT = 2.34;
 const SIGN_AT = 2.74;
 /** The legs that hold the canopy up, out at the kerb. */
 const LEG_HIGH = 2.2;
+/** How far out from the door the canopy's middle and its legs stand, over `STREET_COUNTER`. */
+const CANOPY_OUT = 0.25;
+const LEGS_OUT = 0.62;
 
 /**
  * Every pavement counter in the district, as kit instances.
@@ -57,7 +59,7 @@ export function venueCounterInstances(
   streetCounters(layout).forEach((counter, index) => {
     const { venue, x, z, facing, entrance, out } = counter;
     if (drawnElsewhere?.has(venue.place) === true) return;
-    const width = venue.kind === 'market' ? 4.4 : 2.8;
+    const width = venue.kind === 'market' ? 4.4 : STREET_COUNTER.width;
     const { outfit, trim } = venue.keeper.look;
     /*
      * The canopy takes the district's own awning palette rather than the
@@ -96,7 +98,7 @@ export function venueCounterInstances(
         tiltX: 0,
         sx: width,
         sy: COUNTER_TOP,
-        sz: 0.9,
+        sz: STREET_COUNTER.depth,
         colour: trim,
       });
 
@@ -108,7 +110,7 @@ export function venueCounterInstances(
        * painted slab with a name on it. It covers the goods now, and the
        * person serving stands in daylight between it and his own shopfront.
        */
-      const canopyAt = at(0.95);
+      const canopyAt = at(CANOPY_OUT);
       awnings.push({
         part: 'awning',
         x: canopyAt.x,
@@ -142,7 +144,7 @@ export function venueCounterInstances(
        * a coloured plate hanging in the air over a counter, which is what
        * made the whole row read as slabs rather than as shops.
        */
-      const legOut = at(1.42);
+      const legOut = at(LEGS_OUT);
       for (const side of [-1, 1]) {
         const half = ((width + 0.5) / 2 - 0.12) * side;
         awnings.push({

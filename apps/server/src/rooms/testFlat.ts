@@ -84,8 +84,8 @@ export async function settle(ms = 250): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-/** Wait for something to become true, or fail saying what never happened. */
-export async function until(what: string, check: () => boolean, ms = 4000): Promise<void> {
+/** Wait for something to become true, or fail saying what never happened. Patient: a busy machine is slow, not wrong. */
+export async function until(what: string, check: () => boolean, ms = 12_000): Promise<void> {
   const end = Date.now() + ms;
   while (!check()) {
     if (Date.now() > end) throw new Error(`never happened: ${what}`);

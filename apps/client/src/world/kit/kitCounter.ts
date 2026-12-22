@@ -18,7 +18,7 @@ import type { KitBatches } from './kitBuilding.ts';
 import { DISPLAYS } from './kitTextures.ts';
 
 /** Metres. The top is a raccoon's waist, not a person's. */
-export const KIT_COUNTER = { top: 0.78, depth: 0.5 } as const;
+export const KIT_COUNTER = { top: 0.78, depth: 0.5, width: 2.6 } as const;
 
 const TIMBER = new Color('#9a744e');
 const PLINTH = new Color('#2f3030');

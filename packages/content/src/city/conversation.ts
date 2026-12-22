@@ -109,6 +109,8 @@ export const PASTIMES = {
  * vertex shader.
  */
 export const FUR_LIFE = {
+  /** How bright the inside of his skin and sleeves is against the outside. */
+  insideShade: 0.55,
   /** The tail is looked for in this band round the hips: below, above. */
   tailBand: [0.32, 0.1] as const,
   /** It counts as a tail when it reaches this far past the small of the back. */
@@ -160,6 +162,13 @@ export const FUR_LIFE = {
     /** Seconds: a frame longer than this moves the tail no further than this one would. */
     longestFrame: 0.1,
   },
+  /**
+   * How far a tail may swing before it caves in, measured on each model
+   * (`tailRoom`): never past `most` radians, looked for in steps this big,
+   * and only while it keeps this share of its volume. The first `free` of
+   * that is untouched; the rest eases off.
+   */
+  room: { most: 1.2, step: 0.05, keeps: 0.88, free: 0.5 },
   /**
    * A big belly (`GaitManner.belly`), hung on a spring of its own: where its
    * middle is off the hips (up, forward) and how far round it reaches (across,

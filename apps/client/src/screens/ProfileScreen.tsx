@@ -115,8 +115,7 @@ export function ProfileScreen(): React.JSX.Element {
             <span className={styles.sub}>{t('den.level', { level: bar.level })}</span>
             {streak.lastDay < 0 ? null : (
               <span className={styles.sub} data-testid="profile-streak">
-                {t('streak.label', { count: streak.current })} ·{' '}
-                {t('streak.best', { count: streak.best })}
+                {t('streak.label', { count: streak.days })}
               </span>
             )}
             <span className={styles.blurb}>{personality.blurb}</span>

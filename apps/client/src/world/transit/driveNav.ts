@@ -88,15 +88,31 @@ export function roadAt(
   return { streetId: street.id, axis: street.axis, alongM };
 }
 
+const watching = new Set<() => void>();
+
+/**
+ * Told in the very frame the drive moved on, after `driveNow()` has the new
+ * numbers: for something that writes one of them straight to the screen.
+ * Not for React state. Returns what stops it.
+ */
+export function onDrive(tell: () => void): () => void {
+  watching.add(tell);
+  return () => {
+    watching.delete(tell);
+  };
+}
+
 /** Written by `DriveSeat` once a frame, and by nothing else. */
 export function reportDrive(next: Omit<DriveNow, 'driving'>): void {
   Object.assign(now, next, { driving: true });
+  for (const tell of watching) tell();
 }
 
 /** He is out of it: the numbers stay, as where it was left. */
 export function endDrive(): void {
   now.driving = false;
   now.speedMps = 0;
+  for (const tell of watching) tell();
 }
 
 export interface ParkedVehicle {

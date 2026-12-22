@@ -375,7 +375,7 @@ export function StreetScene({
        * the ear used to stay at the kerb he left, and a run into the car
        * left his footsteps playing for the whole drive.
        */
-      followPlayer(motionRef.current, state, driveNow());
+      followPlayer(motionRef.current, state, ride.current.rest === null ? null : driveNow());
       return;
     }
     focusRef.current[0] = state.x;

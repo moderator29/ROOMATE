@@ -101,12 +101,12 @@ export const DRIVE_FEEL = {
     pool: 48,
     exhaust: {
       /** Puffs a second standing still, and flat out. */
-      idleHz: 5,
-      runHz: 9,
+      idleHz: 9,
+      runHz: 14,
       lifeS: 1.5,
       startM: 0.07,
-      endM: 0.62,
-      opacity: 0.3,
+      endM: 0.85,
+      opacity: 0.42,
       /** From the tail: how far across, as a share of the width, and how high, metres. */
       acrossShare: 0.32,
       heightM: 0.24,
@@ -132,8 +132,6 @@ export const DRIVE_FEEL = {
   bodySpotEveryM: 0.9,
   /** The read-out: at or under this many metres a second it shows zero. */
   readoutZeroMps: 0.25,
-  /** Times a second the read-out is refreshed. A number, not a needle. */
-  readoutHz: 6,
 } as const;
 
 /**

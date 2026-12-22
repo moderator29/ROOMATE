@@ -67,7 +67,7 @@ import { useDriving, type DrivableVehicle } from '../../state/driving.ts';
 import type { Ride } from '../../scene/LocalPlayer.tsx';
 import type { DrawnVehicle } from '../vehicle/drawn.ts';
 import { seatFrameOf, worldOf } from '../vehicles/seat.ts';
-import { seatRest } from '../vehicles/hero/ride.ts';
+import { seatRest, waitSpot } from '../vehicles/hero/ride.ts';
 import { characterSpots } from '../presence/characterSpots.ts';
 import { reportDrivenCar, soundDrivenHorn } from '../presence/drivenCar.ts';
 import { vehicleFootprints } from '../presence/vehicleFootprints.ts';
@@ -80,7 +80,17 @@ import { wheelGrip } from '../vehicles/hero/wheelGrip.ts';
 import { endDrive, reportDrive, roadAt } from './driveNav.ts';
 import { MARKET_ROW_LAYOUT } from '../marketRowLayout.ts';
 import { drivePace } from './driveBench.ts';
-import { heroGetIn, heroGetOut } from './heroBeats.ts';
+import {
+  BEAT_START,
+  GET_IN,
+  GET_OUT_CONTACTS,
+  getInContacts,
+  heroGetIn,
+  heroGetOut,
+  stepBeat,
+  walkUp,
+} from './heroBeats.ts';
+import { drivenRig } from '../vehicles/hero/drivenRig.ts';
 
 export interface DriveSeatProps {
   readonly vehicle: DrivableVehicle;
@@ -106,6 +116,9 @@ export interface DriveSeatProps {
   /** True while the vehicle has stopped. The prompt polls it. */
   readonly stoppedRef: { current: boolean };
 }
+
+/** Beside the driver's door, facing it, in the hero car's own frame. */
+const HERO_DOOR = waitSpot('driver');
 
 /** The hero car's driver's seat, in the world, for a car standing at `pose`. */
 export function heroSeatFrame(pose: { x: number; z: number; facing: number }): RestFrame {
@@ -148,15 +161,16 @@ export function DriveSeat({
   const stage = useDriving((s) => s.stage);
   const stageRef = useRef(stage);
   stageRef.current = stage;
-  /* Seconds since he started getting out, and the beats already sounded. */
-  const leaving = useRef(0);
+  /* The clocks getting in and getting out are played by, and the beats already sounded. */
+  const entering = useRef(BEAT_START);
+  const leaving = useRef(BEAT_START);
+  /* His walk up to the door, from wherever he stood when he asked to get in. */
+  const walk = useRef<ReturnType<typeof walkUp> | null>(null);
   const heard = useRef(new Set<string>());
   const state = useRef<DriveState>(parkedAt(vehicle.x, vehicle.z, vehicle.facing));
   /* How far the wheels have turned: the metres covered over the radius. A
      picture of the drive rather than part of it, so it is not in the sim. */
   const spin = useRef(0);
-  /* Seconds since he got in: the climb in plays before the hands go to the wheel. */
-  const seated = useRef(0);
   /* How far ahead the camera is looking, eased, so pulling away does not
      throw the lens up the road and stopping does not snatch it back. */
   const lead = useRef(0);
@@ -182,8 +196,9 @@ export function DriveSeat({
     state.current = parkedAt(vehicle.x, vehicle.z, vehicle.facing);
     spin.current = 0;
     lead.current = 0;
-    seated.current = 0;
-    leaving.current = 0;
+    entering.current = BEAT_START;
+    leaving.current = BEAT_START;
+    walk.current = null;
     heard.current = new Set();
     body.current = AT_REST_ON_SPRINGS;
     gag.current = hero ? nextGetInGag() : null;
@@ -229,11 +244,30 @@ export function DriveSeat({
   /* Before everything that draws from it: the car, then him in it, then the lens. */
   useFrame((_, delta) => {
     const seconds = Math.min(delta, DRIVE_FEEL.frameMaxSeconds) * drivePace();
-    seated.current += delta;
     const out = stageRef.current === 'out';
-    if (out) leaving.current += delta;
-    /* The hero car's beats: climb in, belt, key; and belt off, door, out. */
-    const beats = hero ? (out ? heroGetOut(leaving.current) : heroGetIn(seated.current)) : null;
+    /* The hero car's beats: up to the door, in, belt, key; and belt off, door, out. */
+    if (walk.current === null) {
+      const { x, z, facing } = state.current;
+      const dx = viewerRef.current.x - x;
+      const dz = viewerRef.current.z - z;
+      const [sin, cos] = [Math.sin(facing), Math.cos(facing)];
+      walk.current = walkUp({ x: dx * cos - dz * sin, z: dx * sin + dz * cos });
+    }
+    const up = walk.current;
+    if (hero && out) leaving.current = stepBeat(leaving.current, delta, GET_OUT_CONTACTS);
+    else if (hero)
+      entering.current = stepBeat(
+        entering.current,
+        delta,
+        getInContacts(up.seconds),
+        /* No car yet: he waits at the handle, and never sits on nothing. */
+        drivenRig.shown ? undefined : up.seconds,
+      );
+    const beats = hero
+      ? out
+        ? heroGetOut(leaving.current.at)
+        : heroGetIn(entering.current.at, up)
+      : null;
     if (beats !== null) {
       for (const cue of beats.cues) {
         if (heard.current.has(cue.id)) continue;
@@ -398,7 +432,15 @@ export function DriveSeat({
         held,
       );
     }
-    const face = out ? null : playGetInGag(gag.current, seated.current);
+    const face = out
+      ? null
+      : playGetInGag(gag.current, entering.current.at - up.seconds - GET_IN.climb);
+    /* On his feet beside the hero car, he is where the beats walk him, and that is where he is let go. */
+    const foot = beats?.foot ?? null;
+    const stands = worldOf(
+      foot === null ? { ...HERO_DOOR, y: 0 } : { x: foot.x, y: 0, z: foot.z },
+      next,
+    );
     rideRef.current =
       beats === null
         ? {
@@ -408,7 +450,16 @@ export function DriveSeat({
             rest,
             ...(rider === null ? {} : { grip: rider.grip, feet: rider.feet, tilt: roll }),
           }
-        : { x: door.x, z: door.z, facing: next.facing, rest, clip: beats.clip, face, grip: held };
+        : {
+            x: stands.x,
+            z: stands.z,
+            facing: next.facing + (foot?.facing ?? HERO_DOOR.facing),
+            rest: foot === null ? rest : null,
+            speed: foot?.speed ?? 0,
+            clip: beats.clip,
+            face,
+            grip: held,
+          };
 
     /*
      * The camera. It aims at the cabin and runs ahead of it in proportion to

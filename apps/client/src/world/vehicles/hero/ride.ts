@@ -151,7 +151,7 @@ function handleBack(seat: HeroSeat): number {
 }
 
 /** Where he waits for his door to swing open, on the line he walks up. */
-function handleSpot(seat: HeroSeat): { x: number; z: number } {
+export function handleSpot(seat: HeroSeat): { x: number; z: number } {
   const w = waitSpot(seat);
   const a = awaySpot(seat);
   const k = handleBack(seat) / Math.hypot(a.x - w.x, a.z - w.z);
@@ -159,7 +159,7 @@ function handleSpot(seat: HeroSeat): { x: number; z: number } {
 }
 
 /** Seconds every rider takes to step between his door's spot and the open door, either way. */
-const STEP_S = Math.max(...HERO_SEATS.map(handleBack)) / R.walkMps;
+export const STEP_S = Math.max(...HERO_SEATS.map(handleBack)) / R.walkMps;
 
 /** The clips each row plays: sat, belting, unbelting. */
 function seatClips(seat: HeroSeat): {
@@ -424,6 +424,7 @@ export function tripAt(seconds: number, crew: readonly Passenger[]): RideFrame {
       /* The nose lifts as it pulls away and dips as it brakes. */
       pitch: -0.006 * d.accel,
       dash: dashAt(b, seconds),
+      speedMps: d.speed,
       braking: d.accel < 0 || (seconds >= b.stopped && seconds < b.engineOff),
     },
     along: d.along,

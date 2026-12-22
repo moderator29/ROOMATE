@@ -27,6 +27,7 @@ import {
   Group,
   type Material,
   Mesh,
+  MeshBasicMaterial,
   MeshPhysicalMaterial,
   MeshStandardMaterial,
   type Object3D,
@@ -42,6 +43,7 @@ import {
   type HeroDoor,
   type HeroLivery,
 } from '@roomate/content';
+import { readoutKph } from '@roomate/sim';
 import {
   DIALS_MOUNT,
   SCREEN_MOUNT,
@@ -54,7 +56,7 @@ import {
   type CabinSlot,
 } from './cabin.ts';
 import { WHEEL_TURN_PER_STEER } from './wheelGrip.ts';
-import { cabinTextures } from './cabinTextures.ts';
+import { DIAL, cabinTextures } from './cabinTextures.ts';
 
 /** The file's parts, by mesh name (`body.paint`, `door.fl.glass`, `wheel.tyre`). */
 export interface HeroCarSource {
@@ -113,6 +115,13 @@ interface Extras {
   hinges?: HeroCarSource['hinges'];
 }
 
+let ready: HeroCarSource | null = null;
+
+/** The file, if it has already come: a car that can be drawn this frame. */
+export function heroCarSource(): HeroCarSource | null {
+  return ready;
+}
+
 /** Load the hero car's file once per tab. */
 export function loadHeroCar(): Promise<HeroCarSource> {
   if (loading !== null) return loading;
@@ -127,11 +136,12 @@ export function loadHeroCar(): Promise<HeroCarSource> {
       parts.set(object.name.replace(/_/g, '.'), flat);
     });
     const extras = gltf.scene.userData as Extras;
-    return {
+    ready = {
       parts,
       wheels: extras.wheels ?? { frontZ: 1.1, rearZ: -1.3, trackHalf: 0.7, radius: 0.3 },
       hinges: extras.hinges ?? { front: { z: 0.69, x: 0.84 }, rear: { z: -0.3, x: 0.86 } },
     };
+    return ready;
   });
   return loading;
 }
@@ -152,6 +162,8 @@ export interface HeroCarState {
   readonly braking: boolean;
   /** The dials and the screen: 0 dark (engine off), 1 lit, more while they sweep at the key. */
   readonly dash: number;
+  /** Metres a second, for the needle: the same speed the panel shows. */
+  readonly speedMps?: number;
 }
 
 export const PARKED: HeroCarState = {
@@ -186,6 +198,8 @@ export interface HeroCarRig {
     readonly head: MeshStandardMaterial | null;
     readonly tail: MeshStandardMaterial | null;
   };
+  /** The needles, turned about their own pins. */
+  readonly needles: { readonly speed: Group; readonly revs: Group };
   /** The dials and the screen, lit with the engine. */
   readonly dash: readonly { readonly material: MeshStandardMaterial; readonly glow: number }[];
   readonly radius: number;
@@ -297,6 +311,55 @@ function lampMaterial(from: Material, colour: string): MeshStandardMaterial | nu
 }
 
 /** A face that shows a texture, `w` by `h`, looking along -Z, tilted about X. */
+/** Kilometres an hour each gear is good for, as the rev needle tells it. */
+const GEAR_KPH = 26;
+
+/** How far round each needle is, 0 to 1: the speed is the panel's own figure. */
+export function dialShares(speedMps: number, engine: boolean): { speed: number; revs: number } {
+  const kph = readoutKph(speedMps);
+  const inGear = (kph % GEAR_KPH) / GEAR_KPH;
+  return {
+    speed: Math.min(1, kph / DIAL.maxKph),
+    revs: !engine ? 0 : kph === 0 ? 0.11 : 0.2 + 0.35 * inGear,
+  };
+}
+
+/** A needle's turn on its pin, radians, for how far round the dial it is (`paintDials`). */
+export function needleTurn(share: number): number {
+  return -(DIAL.fromRad + DIAL.sweepRad * share);
+}
+
+/** The needles over the two dials: the print has the figures, these have the drive. */
+function dialNeedles(dials: Mesh): {
+  needles: HeroCarRig['needles'];
+  dispose: () => void;
+} {
+  const [w, h] = DIALS_MOUNT.size;
+  const across = w / DIAL.texture[0];
+  const up = h / DIAL.texture[1];
+  const { tailPx, reachPx } = DIAL.needle;
+  const geometry = new PlaneGeometry(tailPx + reachPx, 5).translate((reachPx - tailPx) / 2, 0, 0);
+  const material = new MeshBasicMaterial({ color: '#ff7a3a', toneMapped: false });
+  const over = (centreX: number): Group => {
+    /* Squashed as the print is, to fit the same glass. */
+    const pin = new Group();
+    pin.position.set((centreX - DIAL.texture[0] / 2) * across, 0, 0.002);
+    pin.scale.set(across, up, 1);
+    const needle = new Group();
+    needle.add(new Mesh(geometry, material));
+    pin.add(needle);
+    dials.add(pin);
+    return needle;
+  };
+  return {
+    needles: { speed: over(DIAL.speedAt), revs: over(DIAL.revsAt) },
+    dispose: () => {
+      geometry.dispose();
+      material.dispose();
+    },
+  };
+}
+
 function face(texture: Texture, w: number, h: number, glow: number): Mesh {
   const material = new MeshStandardMaterial({
     map: texture,
@@ -441,6 +504,7 @@ export function buildHeroCar(
   const dials = face(t.dials, DIALS_MOUNT.size[0], DIALS_MOUNT.size[1], 0.9);
   dials.position.set(...DIALS_MOUNT.at);
   dials.rotation.x = DIALS_MOUNT.tilt;
+  const { needles, dispose: dropNeedles } = dialNeedles(dials);
   cabin.add(dials);
   const screen = face(t.screen, SCREEN_MOUNT.size[0], SCREEN_MOUNT.size[1], 0.75);
   screen.position.set(...SCREEN_MOUNT.at);
@@ -451,7 +515,7 @@ export function buildHeroCar(
       ? [{ material: mesh.material, glow: i === 0 ? HERO_CAR.dash.litGlow : 0.75 }]
       : [],
   );
-  owned.push(dials.material as Material, screen.material as Material);
+  owned.push(dials.material as Material, screen.material as Material, { dispose: dropNeedles });
   sprung.add(cabin);
 
   /* The steering wheel: a tilt on the column, a turn about its own axis. */
@@ -498,6 +562,7 @@ export function buildHeroCar(
     doors,
     cabin,
     steering,
+    needles,
     wheels,
     paint,
     lamps: { head, tail },
@@ -531,6 +596,9 @@ export function poseHeroCar(rig: HeroCarRig, state: HeroCarState): void {
     rig.doors[door].rotation.y = (sign * open * (HERO_CAR.door.openDeg[door] * Math.PI)) / 180;
   }
   rig.steering.rotation.z = -state.steer * WHEEL_TURN_PER_STEER;
+  const { speed, revs } = dialShares(state.speedMps ?? 0, state.dash > 0);
+  rig.needles.speed.rotation.z = needleTurn(speed);
+  rig.needles.revs.rotation.z = needleTurn(revs);
   const spin = state.rolledM / rig.radius;
   for (const wheel of rig.wheels) {
     wheel.steer.rotation.y = wheel.front ? state.steer : 0;

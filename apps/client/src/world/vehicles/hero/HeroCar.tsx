@@ -15,12 +15,13 @@
  * drawn (the street's fleet still draws its own car where it stands).
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { createPortal, useFrame } from '@react-three/fiber';
 import type { HeroLivery } from '@roomate/content';
 import {
   PARKED,
   buildHeroCar,
+  heroCarSource,
   loadHeroCar,
   poseHeroCar,
   type HeroCarRig,
@@ -46,8 +47,9 @@ export function HeroCar({
   rigRef,
   children,
 }: HeroCarProps): React.JSX.Element | null {
-  const [source, setSource] = useState<HeroCarSource | null>(null);
+  const [source, setSource] = useState<HeroCarSource | null>(heroCarSource);
   useEffect(() => {
+    if (source !== null) return undefined;
     let live = true;
     void loadHeroCar().then((loaded) => {
       if (live) setSource(loaded);
@@ -55,11 +57,12 @@ export function HeroCar({
     return () => {
       live = false;
     };
-  }, []);
+  }, [source]);
 
   const [rig, setRig] = useState<HeroCarRig | null>(null);
-  useEffect(() => {
-    if (source === null) return;
+  /* Before the next frame is drawn, so a car handed from the kerb to the drive is never missing. */
+  useLayoutEffect(() => {
+    if (source === null) return undefined;
     const built = buildHeroCar(source, livery, paint);
     poseHeroCar(built, state?.current ?? PARKED);
     setRig(built);

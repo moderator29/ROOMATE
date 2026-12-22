@@ -77,6 +77,19 @@ function poolTexture(): Texture | null {
   return made;
 }
 
+/**
+ * The quad's near edge at z 0, reaching to z 1: placed at a bumper, it throws
+ * forward. Turned half round, because the texture is bright at v 0 and a
+ * plane laid flat has v 0 at its far edge: every car's brake light lay in
+ * the road metres behind it, cut off sharp.
+ */
+export function glowQuad(): PlaneGeometry {
+  return new PlaneGeometry(1, 1)
+    .rotateX(-Math.PI / 2)
+    .rotateY(Math.PI)
+    .translate(0, 0, 0.5);
+}
+
 /** A lamp's level into how much road light it throws, 0 to 1. */
 function throwOf(level: number): number {
   return Math.max(0, (level - POOLS.from) / (1 - POOLS.from));
@@ -86,9 +99,7 @@ export class VehicleGlow {
   readonly mesh: InstancedMesh;
 
   constructor(capacity: number) {
-    const quad = new PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
-    /* The quad's near edge at z 0, reaching to z 1: placed at a bumper, it throws forward. */
-    quad.translate(0, 0, 0.5);
+    const quad = glowQuad();
     const material = new MeshBasicMaterial({
       map: poolTexture(),
       transparent: true,

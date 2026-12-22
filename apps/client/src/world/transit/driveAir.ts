@@ -23,6 +23,8 @@ export interface AirPuff {
   startM: number;
   endM: number;
   opacity: number;
+  /** Its own shape, 0 to 1. */
+  seed: number;
 }
 
 export interface AirSource {
@@ -63,16 +65,26 @@ export function createDriveAir(): DriveAirState {
     startM: 0,
     endM: 0,
     opacity: 0,
+    seed: 0,
   }));
   let next = 0;
   let count = 0;
   let exhaustDue = 0;
   let sprayDue = 0;
 
-  const put = (puff: Omit<AirPuff, 'age'>): void => {
+  /**
+   * `ago` is how long before the end of the frame it left. Put down where it
+   * would be by now: a slow frame lets go of several at once, and left on
+   * one spot they were one white ball.
+   */
+  const put = (puff: Omit<AirPuff, 'age' | 'seed'>, ago: number): void => {
     const slot = puffs[next];
     next = (next + 1) % puffs.length;
-    if (slot !== undefined) Object.assign(slot, puff, { age: 0 });
+    if (slot === undefined) return;
+    Object.assign(slot, puff, { age: ago, seed: scatter(count, 8) * 0.5 + 0.5 });
+    slot.x += puff.dx * ago;
+    slot.y += puff.dy * ago;
+    slot.z += puff.dz * ago;
   };
 
   return {
@@ -97,6 +109,11 @@ export function createDriveAir(): DriveAirState {
         x: source.x + sin * along + cos * across,
         z: source.z + cos * along - sin * across,
       });
+      /* Where the car was `ago` seconds back: what it left then, it left there. */
+      const back = (at: { x: number; z: number }, ago: number): { x: number; z: number } => ({
+        x: at.x - sin * source.speedMps * ago,
+        z: at.z - cos * source.speedMps * ago,
+      });
 
       const e = AIR.exhaust;
       /* A bicycle has nothing to breathe out. */
@@ -106,41 +123,50 @@ export function createDriveAir(): DriveAirState {
         while (exhaustDue >= 1) {
           exhaustDue -= 1;
           count += 1;
-          const at = from(tail - 0.04, -kind.width * e.acrossShare);
+          const ago = Math.min(exhaustDue / hz, seconds);
+          const at = back(from(tail - 0.04, -kind.width * e.acrossShare), ago);
           const push = e.driftMps * (1 + source.throttle);
-          put({
-            ...at,
-            y: e.heightM,
-            dx: -sin * push + scatter(count, 1) * 0.12,
-            dy: e.riseMps * (1 + scatter(count, 2) * 0.3),
-            dz: -cos * push + scatter(count, 3) * 0.12,
-            life: e.lifeS * (1 + scatter(count, 4) * 0.2),
-            startM: e.startM,
-            endM: e.endM,
-            opacity: e.opacity * (0.7 + 0.3 * source.throttle),
-          });
+          put(
+            {
+              ...at,
+              y: e.heightM,
+              dx: -sin * push + scatter(count, 1) * 0.12,
+              dy: e.riseMps * (1 + scatter(count, 2) * 0.3),
+              dz: -cos * push + scatter(count, 3) * 0.12,
+              life: e.lifeS * (1 + scatter(count, 4) * 0.2),
+              startM: e.startM,
+              endM: e.endM,
+              opacity: e.opacity * (0.7 + 0.3 * source.throttle),
+            },
+            ago,
+          );
         }
       } else exhaustDue = 0;
 
       const s = AIR.spray;
       if (source.wet > s.fromWet && pace > s.fromMps) {
-        sprayDue += s.hz * Math.min(1, pace / 12) * seconds;
+        const hz = s.hz * Math.min(1, pace / 12);
+        sprayDue += hz * seconds;
         while (sprayDue >= 1) {
           sprayDue -= 1;
           count += 1;
           const side = kind.wheels === 2 ? 0 : (count % 2 === 0 ? 1 : -1) * kind.width * 0.42;
-          const at = from(-kind.length * kind.axleAlong - kind.wheelRadius, side);
-          put({
-            ...at,
-            y: 0.08,
-            dx: sin * pace * 0.35 + scatter(count, 5) * 0.3,
-            dy: s.riseMps * (0.7 + 0.3 * scatter(count, 6)),
-            dz: cos * pace * 0.35 + scatter(count, 7) * 0.3,
-            life: s.lifeS,
-            startM: s.startM,
-            endM: s.endM,
-            opacity: s.opacity * Math.min(1, source.wet),
-          });
+          const ago = Math.min(sprayDue / hz, seconds);
+          const at = back(from(-kind.length * kind.axleAlong - kind.wheelRadius, side), ago);
+          put(
+            {
+              ...at,
+              y: 0.08,
+              dx: sin * pace * 0.35 + scatter(count, 5) * 0.3,
+              dy: s.riseMps * (0.7 + 0.3 * scatter(count, 6)),
+              dz: cos * pace * 0.35 + scatter(count, 7) * 0.3,
+              life: s.lifeS,
+              startM: s.startM,
+              endM: s.endM,
+              opacity: s.opacity * Math.min(1, source.wet),
+            },
+            ago,
+          );
         }
       } else sprayDue = 0;
     },

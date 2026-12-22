@@ -44,9 +44,12 @@ export interface Ride {
   readonly x: number;
   readonly z: number;
   readonly facing: number;
-  readonly rest: RestFrame;
-  /** What he does in the seat: hands on the wheel, say. Absent: the plain sit. */
-  readonly clip?: CharacterClip;
+  /** His seat, or null while he is on his feet beside it, getting in or out. */
+  readonly rest: RestFrame | null;
+  /** How fast he is walking beside it, metres a second, for his legs. */
+  readonly speed?: number;
+  /** What he does there: hands on the wheel, say. Absent: the plain sit. Null: his own walk. */
+  readonly clip?: CharacterClip | null;
   /** Where his paws close, left then right, in the world: a wheel's rim, a handlebar. */
   readonly grip?: readonly [Vector3, Vector3] | null;
   /** Where his ankles go, left then right, in the world: pegs, pedals, the road. */
@@ -211,7 +214,7 @@ export function LocalPlayer({
      * given the seat to settle onto.
      */
     const walked = ride
-      ? { x: ride.x, z: ride.z, facing: ride.facing, speed: 0 }
+      ? { x: ride.x, z: ride.z, facing: ride.facing, speed: ride.speed ?? 0 }
       : stepMovement(
           state.current,
           input.read(),
@@ -242,7 +245,7 @@ export function LocalPlayer({
     /* Riding, he is sitting: the rest frame puts him in the seat and the
        sit clip folds him into it. Without the clip he stands in the car and
        his head comes through the roof. */
-    motion.current.action = ride ? 'sit' : action;
+    motion.current.action = ride ? (ride.rest === null ? null : 'sit') : action;
     motion.current.rest = ride ? ride.rest : rest;
     /* A seat's own clip is the ride's, and goes with it when he gets out. */
     if (ride?.clip !== undefined) {
@@ -271,7 +274,8 @@ export function LocalPlayer({
     motion.current.held = held;
     /* His mouth moves with his voice, and he looks at whoever talks to him. */
     FLAT_CAST.act(LOCAL_SPEAKER, motion.current, nowSeconds());
-    reportCharacters(presence, ride ? NOBODY : standing);
+    /* In a seat he is not on the road; stepping up to the door he is, and nothing drives through him. */
+    reportCharacters(presence, ride !== null && ride.rest !== null ? NOBODY : standing);
     onMove?.(next, dt);
   }, -1);
 

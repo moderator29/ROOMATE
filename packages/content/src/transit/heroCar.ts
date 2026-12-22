@@ -206,8 +206,15 @@ export const HERO_CAR = {
     doorSeconds: 1.7,
     /** In the game the belt goes on as the door swings shut behind him. */
     beltAfterIn: 0.2,
+    /** The key turns this long after the belt's click, while his other paw is still on it. */
+    startAfterClick: 0.15,
     /** The stick drives once the engine has caught, this long after the key. */
     readyAfterStart: 0.6,
+    /** How fast he steps up to his door, metres a second, and the furthest he is walked. */
+    walkMps: 2,
+    walkMaxM: 3,
+    /** Frame time owed past this is let go, seconds: a hidden tab is not a slow frame. */
+    beatOwedMaxS: 1.5,
   },
 } as const;
 

@@ -110,27 +110,33 @@ function paintCarpet(): Texture {
   return finish(c, true);
 }
 
-/** The cluster: a speed dial and a rev dial in warm white on black, lit. */
+/** Where the dials are on their print, in pixels, for the needles laid over it (`heroCar.ts`). */
+export const DIAL = {
+  texture: [512, 256],
+  speedAt: 128,
+  revsAt: 384,
+  maxKph: 220,
+  /** Lower left, clockwise over the top. */
+  fromRad: Math.PI * 0.75,
+  sweepRad: Math.PI * 1.5,
+  needle: { tailPx: 12, reachPx: 82 },
+} as const;
+
+/** The cluster: a speed dial and a rev dial in warm white on black, lit. The needles are not in it. */
 function paintDials(): Texture {
-  const w = 512;
-  const h = 256;
+  const [w, h] = DIAL.texture;
   const { c, g } = canvas(w, h);
   g.fillStyle = '#07090c';
   g.fillRect(0, 0, w, h);
-  const dial = (cx: number, max: number, step: number, needle: number, red: number): void => {
+  const dial = (cx: number, max: number, step: number, red: number): void => {
     const r = 104;
-    const from = Math.PI * 0.75;
-    const sweep = Math.PI * 1.5;
+    const from = DIAL.fromRad;
+    const sweep = DIAL.sweepRad;
     g.lineCap = 'round';
     g.strokeStyle = '#1d2a33';
     g.lineWidth = 10;
     g.beginPath();
     g.arc(cx, 128, r - 8, from, from + sweep);
-    g.stroke();
-    g.strokeStyle = '#e8b84a';
-    g.lineWidth = 4;
-    g.beginPath();
-    g.arc(cx, 128, r - 8, from, from + sweep * needle);
     g.stroke();
     for (let v = 0; v <= max; v += step / 2) {
       const a = from + (v / max) * sweep;
@@ -150,20 +156,13 @@ function paintDials(): Texture {
         g.fillText(String(v), cx + Math.cos(a) * (r - 44), 128 + Math.sin(a) * (r - 44));
       }
     }
-    const a = from + sweep * needle;
-    g.strokeStyle = '#ff7a3a';
-    g.lineWidth = 4;
-    g.beginPath();
-    g.moveTo(cx - Math.cos(a) * 12, 128 - Math.sin(a) * 12);
-    g.lineTo(cx + Math.cos(a) * (r - 22), 128 + Math.sin(a) * (r - 22));
-    g.stroke();
     g.fillStyle = '#20262c';
     g.beginPath();
     g.arc(cx, 128, 13, 0, Math.PI * 2);
     g.fill();
   };
-  dial(128, 220, 20, 0.32, 999);
-  dial(384, 8, 1, 0.22, 6.5);
+  dial(DIAL.speedAt, DIAL.maxKph, 20, 999);
+  dial(DIAL.revsAt, 8, 1, 6.5);
   return finish(c, false);
 }
 

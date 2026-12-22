@@ -28,21 +28,38 @@ import { createDriveAir } from './driveAir.ts';
 const VERTEX = `
 attribute float aSize;
 attribute float aFade;
+attribute float aSeed;
 uniform float uPx;
 varying float vFade;
+varying float vSeed;
 void main() {
   vec4 view = modelViewMatrix * vec4(position, 1.0);
   gl_Position = projectionMatrix * view;
   gl_PointSize = uPx * aSize / max(0.2, -view.z);
   vFade = aFade;
+  vSeed = aSeed;
 }`;
 
 const FRAGMENT = `
 uniform vec3 uTint;
 varying float vFade;
+varying float vSeed;
+float hash(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 45758.5); }
+float cloud(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+             mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
 void main() {
-  float d = length(gl_PointCoord - 0.5) * 2.0;
-  float a = (1.0 - smoothstep(0.1, 1.0, d)) * vFade;
+  /* A wisp, not a disc: its edge is eaten into, each one its own way. */
+  vec2 p = gl_PointCoord - 0.5;
+  float torn = cloud(p * 5.0 + vSeed * 37.0) * 0.65 + cloud(p * 11.0 + vSeed * 91.0) * 0.35;
+  float d = length(p) * 2.0 + (torn - 0.5) * 0.7;
+  float soft = clamp(1.0 - d, 0.0, 1.0);
+  float edge = 1.0 - smoothstep(0.75, 1.0, length(p) * 2.0);
+  float a = soft * soft * edge * (0.55 + 0.9 * torn) * vFade;
   if (a < 0.003) discard;
   gl_FragColor = vec4(uTint, a);
 }`;
@@ -69,6 +86,7 @@ export function DriveAir({ drivenRef, cold, night }: DriveAirProps): React.JSX.E
     g.setAttribute('position', new BufferAttribute(new Float32Array(POOL * 3), 3));
     g.setAttribute('aSize', new BufferAttribute(new Float32Array(POOL), 1));
     g.setAttribute('aFade', new BufferAttribute(new Float32Array(POOL), 1));
+    g.setAttribute('aSeed', new BufferAttribute(new Float32Array(POOL), 1));
     const m = new ShaderMaterial({
       vertexShader: VERTEX,
       fragmentShader: FRAGMENT,
@@ -118,15 +136,18 @@ export function DriveAir({ drivenRef, cold, night }: DriveAirProps): React.JSX.E
     const position = geometry.getAttribute('position');
     const sizes = geometry.getAttribute('aSize');
     const fades = geometry.getAttribute('aFade');
+    const seeds = geometry.getAttribute('aSeed');
     air.puffs.forEach((puff, i) => {
       const k = puff.life > 0 ? Math.min(1, puff.age / puff.life) : 1;
       position.setXYZ(i, puff.x, puff.y, puff.z);
+      seeds.setX(i, puff.seed);
       sizes.setX(i, puff.startM + (puff.endM - puff.startM) * Math.sqrt(k));
       fades.setX(i, puff.opacity * Math.min(1, k / 0.1) * (1 - k) * (1 - k));
     });
     position.needsUpdate = true;
     sizes.needsUpdate = true;
     fades.needsUpdate = true;
+    seeds.needsUpdate = true;
 
     /* The fleet lights the road for the kinds it draws; the hero car's is lit here. */
     if (pose.kindId !== HERO_CAR.street.kind) {

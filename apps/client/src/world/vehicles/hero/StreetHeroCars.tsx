@@ -17,7 +17,8 @@ import type { DrawnVehicle } from '../../vehicle/drawn.ts';
 import { playSound } from '../../../audio/bus.ts';
 import { CarBelt } from './CarBelt.tsx';
 import { HeroCar } from './HeroCar.tsx';
-import { PARKED, type HeroCarState } from './heroCar.ts';
+import { drivenRig } from './drivenRig.ts';
+import { PARKED, type HeroCarRig, type HeroCarState } from './heroCar.ts';
 
 /** How open the driver's door is, `seconds` into getting in or out: open, then shut. */
 export function doorSwing(seconds: number): number {
@@ -74,9 +75,17 @@ function DrivenHeroCar({
   const since = useRef(0);
   const brakeRef = useRef(braking);
   brakeRef.current = braking;
+  const rig = useRef<HeroCarRig | null>(null);
+  useEffect(
+    () => () => {
+      drivenRig.shown = false;
+    },
+    [],
+  );
   useFrame((_, delta) => {
     const group = place.current;
     const pose = drivenRef.current;
+    drivenRig.shown = rig.current !== null;
     if (group === null) return;
     group.visible = pose !== null;
     if (pose === null) return;
@@ -100,6 +109,7 @@ function DrivenHeroCar({
         /* The pedal, or the stick pulled back: the drive says which lamps are lit. */
         braking: brakeRef.current || (pose.lamps?.tail ?? 0) >= 1,
         dash: hero?.dash ?? 1,
+        speedMps: pose.sound?.speedMps ?? 0,
       },
       hero?.door ?? doorSwing(since.current),
     );
@@ -109,7 +119,7 @@ function DrivenHeroCar({
   const [belted, setBelted] = useState(false);
   return (
     <group ref={place}>
-      <HeroCar livery="private" paint={colour} state={state}>
+      <HeroCar livery="private" paint={colour} state={state} rigRef={rig}>
         {belted ? <CarBelt seat="driver" /> : null}
       </HeroCar>
     </group>

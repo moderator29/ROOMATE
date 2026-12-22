@@ -14,7 +14,7 @@ Shapes are in `docs/team/purse-contract.md` (money, owned things, clothes) and `
 | `PURSE_SERVER_HOUSEHOLD`            | makes the flat's jar, cleanliness and rent day the room's (`state.household.live`); pays the day bonus (`dayDone`); keeps the household between rooms; takes Coin into the jar (`jarPay`); keeps the home's members (`homeJoin`, `homeLeave`, `homeRemove`); takes rent and late fees from members' purses (`rentDone`) | the device's `earn` of type `day-bonus` (`unknown`) | all of: the HUD draws the jar, cleanliness and rent from `state.household` and stops stepping its own in a shared flat; the day's recap shows the bonus from `dayDone`; paying into rent sends `jarPay`; there is a way to move in and out and a list of who lives there; rent day shows `rentDone`. |
 | `REDIS_URL` with `PUBLIC_ADDRESS`   | shares rooms and presence between server processes                                                                                                                                                                                                                                                                      | nothing                                             | none in the client. A host that gives each process its own public address.                                                                                                                                                                                                                           |
 
-Not a switch, already on: the purse itself (buying, owning, wearing, gifts, sending Coin, the spin). The server decides those today for any client that asks it; what is missing is the client asking (`VITE_PURSE`, commerce's mirror).
+Not a switch, already on: the purse itself (buying, owning, wearing, gifts, sending Coin, the spin). The server decides those today for any client that asks it; what is missing is the client asking (commerce's purse mirror).
 
 ## What each one needs from the server side before it is trusted
 
@@ -25,7 +25,7 @@ Not a switch, already on: the purse itself (buying, owning, wearing, gifts, send
 ## The order to turn them on
 
 1. **Storage first:** `PURSE_DIR` on a disk that outlives the process (or Postgres). Needs the founder's host setting. Nothing else is worth turning on while a restart forgets every purse.
-2. **The purse mirror in the client** (`VITE_PURSE`, commerce): balance, shop, wardrobe and gifts read and written through the server. No server switch; it is the client beginning to ask.
+2. **The purse mirror in the client** (commerce): balance, shop, wardrobe and gifts read and written through the server. No server switch; it is the client beginning to ask.
 3. **`PURSE_CLAIM_OPEN`**, once the mirror sends the whole save. Turn it on with the mirror or just after, so existing players bring what they have. It can stay on.
 4. **`PURSE_SERVER_CHORES`**, once the action system sends holds for chores and shows the wage from `choreDone`. Small, and it proves the pattern: one payer, told by a message.
 5. **`PURSE_SERVER_HOUSEHOLD`** last. It is the largest: five things to draw (jar, day's end, pay-in, members, rent day), and it moves real Coin out of purses on rent day. Do not turn it on with any of the five missing: a player would be charged rent they cannot see.

@@ -1,0 +1,364 @@
+/**
+ * The breakfast table, in the morning and in the dead of night: the film's
+ * first two shots and its last two. The staging agrees with the game's own
+ * opening (`comedy/breakfast.ts`), seen from the chair nobody is in.
+ */
+
+import type { InteriorObjectDef } from '../../apartment/types.js';
+import type { PlanPoint, SceneProp } from '../../comedy/directed.js';
+import { LEAD_S, shot } from './shot.js';
+
+const L = LEAD_S;
+/** The table in Flat 3B: its middle, and its top. */
+const TABLE = { x: 7, z: 3.2, top: 0.75 } as const;
+const MIDDLE: PlanPoint = [TABLE.x, TABLE.z];
+const at = (x: number, z: number): PlanPoint => [TABLE.x + x, TABLE.z + z];
+
+/** What stands on the table by day, and what a body would have to stand in. */
+const CLEARED = ['laptop-table', 'mug-table', 'fan-standing', 'chair-1', 'chair-2'];
+const EVERY_CHAIR = [...CLEARED, 'chair-3', 'chair-4'];
+
+/** The name on the box. It is the one looking. */
+const YOU = 'You';
+
+const WRECK: readonly SceneProp[] = [
+  { id: 'bowl', kind: 'empty-bowl', at: [TABLE.x + 0.36, TABLE.top, TABLE.z + 0.1], turn: 0 },
+  {
+    id: 'box',
+    kind: 'cereal-box',
+    at: [TABLE.x - 0.16, TABLE.top, TABLE.z + 0.06],
+    turn: -9,
+    label: YOU,
+  },
+  { id: 'crumbs', kind: 'cereal-crumbs', at: [TABLE.x, TABLE.top, TABLE.z], turn: 0 },
+];
+
+/** The lens, as somebody in the fifth chair would see the table. */
+const FIFTH: PlanPoint = at(0, 1.6);
+
+const chair = (id: string, x: number, z: number, rotation: number): InteriorObjectDef => ({
+  id,
+  kind: 'chair',
+  room: 'living',
+  x,
+  z,
+  width: 0.45,
+  depth: 0.45,
+  height: 0.9,
+  rotation,
+  solid: true,
+});
+
+const STOPS = L + 1.5;
+const TURNS = L + 1.05;
+
+/** 1. Out of the fifth chair: three look at us, and the fourth stops chewing. */
+export const MORNING_TABLE = shot('morning', {
+  light: 'morning',
+  sounds: [{ at: L, sound: 'freeloader-munch', gain: 0.8 }],
+  scene: {
+    seconds: L + 3.2,
+    hour: 8,
+    struck: EVERY_CHAIR,
+    props: WRECK,
+    cast: [
+      {
+        id: 'boss',
+        blocking: [
+          {
+            from: 0,
+            to: TURNS,
+            at: at(-1.05, -0.4),
+            look: MIDDLE,
+            clip: 'hands-hips',
+            expression: 'suspicious',
+          },
+          {
+            from: TURNS,
+            to: 9,
+            at: at(-1.05, -0.4),
+            look: FIFTH,
+            clip: 'hands-hips',
+            expression: 'suspicious',
+          },
+        ],
+      },
+      {
+        id: 'billpayer',
+        blocking: [
+          {
+            from: 0,
+            to: TURNS + 0.2,
+            at: at(-0.45, -0.9),
+            look: MIDDLE,
+            clip: 'phone-type',
+            held: 'log',
+            expression: 'suspicious',
+          },
+          {
+            from: TURNS + 0.2,
+            to: 9,
+            at: at(-0.45, -0.9),
+            look: FIFTH,
+            clip: 'phone-type',
+            held: 'log',
+            expression: 'deadpan',
+          },
+        ],
+      },
+      {
+        id: 'bosslady',
+        blocking: [
+          {
+            from: 0,
+            to: TURNS - 0.2,
+            at: at(0.4, -0.9),
+            look: MIDDLE,
+            clip: 'pose-arms-folded',
+            expression: 'suspicious',
+          },
+          {
+            from: TURNS - 0.2,
+            to: 9,
+            at: at(0.4, -0.9),
+            look: FIFTH,
+            clip: 'pose-arms-folded',
+            expression: 'suspicious',
+          },
+        ],
+      },
+      {
+        id: 'freeloader',
+        blocking: [
+          {
+            from: 0,
+            to: STOPS,
+            at: at(1.05, -0.4),
+            look: at(0.3, 0.3),
+            chews: true,
+            crumbs: 1,
+            expression: 'happy',
+          },
+          { from: STOPS, to: 9, at: at(1.05, -0.4), look: FIFTH, crumbs: 1, expression: 'guilty' },
+        ],
+      },
+    ],
+    camera: [
+      {
+        t: 0,
+        target: [TABLE.x, 0.9, TABLE.z - 0.2],
+        azimuth: 3,
+        pitch: 5,
+        distance: 1.95,
+        fov: 46,
+      },
+      {
+        t: L + 3.2,
+        target: [TABLE.x, 0.9, TABLE.z - 0.2],
+        azimuth: 0,
+        pitch: 4,
+        distance: 1.82,
+        fov: 46,
+      },
+    ],
+  },
+});
+
+/** 2. The box, and whose name is on it. Her eyes come up over the top. */
+export const THE_BOX = shot('box', {
+  light: 'morning',
+  scene: {
+    seconds: L + 2.8,
+    hour: 8,
+    struck: EVERY_CHAIR,
+    props: WRECK,
+    cast: [
+      {
+        id: 'bosslady',
+        blocking: [
+          {
+            from: 0,
+            to: L + 1.1,
+            at: at(-0.02, -0.85),
+            look: at(-0.16, 0.06),
+            clip: 'hands-hips',
+            expression: 'suspicious',
+          },
+          {
+            from: L + 1.1,
+            to: 9,
+            at: at(-0.02, -0.85),
+            look: FIFTH,
+            clip: 'hands-hips',
+            expression: 'side-eye',
+          },
+        ],
+      },
+    ],
+    camera: [
+      {
+        t: 0,
+        target: [TABLE.x - 0.06, 0.95, TABLE.z + 0.06],
+        azimuth: -10,
+        pitch: 7,
+        distance: 1.35,
+        fov: 32,
+      },
+      {
+        t: L + 2.8,
+        target: [TABLE.x - 0.08, 0.93, TABLE.z + 0.06],
+        azimuth: -5,
+        pitch: 5,
+        distance: 1.05,
+        fov: 32,
+      },
+    ],
+  },
+});
+
+/** The old red school chair The World's film carries home the night before. */
+const FIFTH_CHAIR: InteriorObjectDef = {
+  ...chair('chair-fifth', TABLE.x, TABLE.z + 0.98, 180),
+  kit: 'loft/chair-school',
+  width: 0.38,
+  depth: 0.4,
+  height: 0.68,
+};
+const NEW_BOX: SceneProp = {
+  id: 'new-box',
+  kind: 'cereal-box',
+  at: [TABLE.x + 0.2, TABLE.top, TABLE.z + 0.12],
+  turn: -6,
+  standing: true,
+  label: YOU,
+};
+const FIFTH_BOWL: SceneProp = {
+  id: 'fifth-bowl',
+  kind: 'empty-bowl',
+  at: [TABLE.x - 0.12, TABLE.top, TABLE.z + 0.26],
+  turn: 20,
+};
+
+/** 17. Four of the five chairs are taken. The lens comes down behind the fifth. */
+export const FIVE_CHAIRS = shot('chairs', {
+  light: 'evening',
+  scene: {
+    seconds: L + 6.5,
+    hour: 23.5,
+    struck: EVERY_CHAIR,
+    dressing: [
+      chair('seat-1', TABLE.x - 0.42, TABLE.z - 0.72, 0),
+      chair('seat-2', TABLE.x + 0.42, TABLE.z - 0.72, 0),
+      chair('seat-3', TABLE.x - 1.02, TABLE.z, 90),
+      chair('seat-4', TABLE.x + 1.02, TABLE.z, 270),
+      FIFTH_CHAIR,
+    ],
+    props: [NEW_BOX, FIFTH_BOWL],
+    cast: [
+      {
+        id: 'billpayer',
+        blocking: [{ from: 0, to: 20, at: at(-0.42, -0.72), rest: 'seat-1', expression: 'happy' }],
+      },
+      {
+        id: 'bosslady',
+        blocking: [{ from: 0, to: 20, at: at(0.42, -0.72), rest: 'seat-2', expression: 'giggle' }],
+      },
+      {
+        id: 'boss',
+        blocking: [{ from: 0, to: 20, at: at(-1.02, 0), rest: 'seat-3', expression: 'laughing' }],
+      },
+      {
+        id: 'freeloader',
+        blocking: [{ from: 0, to: 20, at: at(1.02, 0), rest: 'seat-4', expression: 'happy' }],
+      },
+    ],
+    camera: [
+      { t: 0, target: [TABLE.x, 0.75, TABLE.z], azimuth: 24, pitch: 24, distance: 3.4, fov: 40 },
+      {
+        t: L + 1,
+        target: [TABLE.x, 0.75, TABLE.z],
+        azimuth: 22,
+        pitch: 23,
+        distance: 3.3,
+        fov: 40,
+      },
+      {
+        t: L + 6.5,
+        target: [TABLE.x, 0.82, TABLE.z + 0.3],
+        azimuth: 3,
+        pitch: 12,
+        distance: 2.1,
+        fov: 40,
+      },
+    ],
+  },
+});
+
+const RISES = L + 1.2;
+/** 18. Shot 2 again, in the dark. */
+export const DO_NOT_TOUCH = shot(
+  'untouched',
+  {
+    light: 'night',
+    voices: [{ id: 'A01', who: 'freeloader', at: L + 2 }],
+    scene: {
+      seconds: L + 6.4,
+      hour: 3,
+      struck: EVERY_CHAIR,
+      dressing: [FIFTH_CHAIR],
+      props: [{ ...NEW_BOX, label: 'You. Do not touch' }, FIFTH_BOWL],
+      doors: [{ objectId: 'fridge', opens: 0, shuts: 99 }],
+      cast: [
+        {
+          id: 'freeloader',
+          blocking: [
+            { from: 0, to: RISES, path: [at(1.5, -0.8), at(0.34, -0.82)], expression: 'scheming' },
+            {
+              from: RISES,
+              to: L + 2,
+              at: at(0.34, -0.82),
+              look: at(0.2, 0.12),
+              expression: 'love-struck',
+            },
+            { from: L + 2, to: L + 5.8, at: at(0.34, -0.82), look: FIFTH, expression: 'cheeky' },
+            {
+              from: L + 5.8,
+              to: 20,
+              at: at(0.34, -0.82),
+              look: FIFTH,
+              clip: 'caught-freeze',
+              expression: 'guilty',
+            },
+          ],
+        },
+      ],
+      camera: [
+        {
+          t: 0,
+          target: [TABLE.x + 0.24, 0.98, TABLE.z + 0.06],
+          azimuth: -10,
+          pitch: 5,
+          distance: 1.55,
+          fov: 34,
+        },
+        {
+          t: L + 6.4,
+          target: [TABLE.x + 0.26, 0.98, TABLE.z + 0.06],
+          azimuth: -5,
+          pitch: 4,
+          distance: 1.25,
+          fov: 34,
+        },
+      ],
+    },
+  },
+  [
+    {
+      who: 'freeloader',
+      from: L + 2,
+      to: L + 5.8,
+      text: 'It says "do not touch". Not "do not eat".',
+      tone: 'whisper',
+    },
+  ],
+);

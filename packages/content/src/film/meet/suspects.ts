@@ -1,0 +1,321 @@
+/** The four roommates, one at a time: what each wants, does and looks like doing it. */
+
+import type { PlanPoint } from '../../comedy/directed.js';
+import { LEAD_S, shot } from './shot.js';
+
+const L = LEAD_S;
+
+const BOSS_STOPS: PlanPoint = [5.5, 1.75];
+const BOSS_SAYS = L + 0.4;
+
+/** 3. The Boss inspects his flat, and presents himself. */
+export const THE_BOSS = shot(
+  'boss',
+  {
+    light: 'morning',
+    voices: [{ id: 'F1-01', who: 'boss', at: BOSS_SAYS }],
+    scene: {
+      seconds: L + 5.9,
+      hour: 8,
+      struck: ['plant-tv', 'chair-1', 'laptop-table'],
+      cast: [
+        {
+          id: 'boss',
+          blocking: [
+            { from: 0, to: L + 1.7, path: [[2.9, 1.9], BOSS_STOPS], expression: 'proud' },
+            {
+              from: L + 1.7,
+              to: L + 4.1,
+              at: BOSS_STOPS,
+              facing: 40,
+              clip: 'hands-hips',
+              expression: 'proud',
+            },
+            {
+              from: L + 4.1,
+              to: 20,
+              at: BOSS_STOPS,
+              facing: 40,
+              clip: 'pose-nod',
+              expression: 'smug',
+            },
+          ],
+        },
+      ],
+      camera: [
+        {
+          t: 0,
+          follow: 'boss',
+          target: [0.1, 0.8, 0],
+          azimuth: 48,
+          pitch: 5,
+          distance: 2.7,
+          fov: 38,
+        },
+        {
+          t: L + 1.9,
+          follow: 'boss',
+          target: [0.1, 0.86, 0],
+          azimuth: 42,
+          pitch: 5,
+          distance: 2.2,
+          fov: 38,
+        },
+        {
+          t: L + 5.9,
+          follow: 'boss',
+          target: [0.02, 0.92, 0],
+          azimuth: 38,
+          pitch: 4,
+          distance: 1.5,
+          fov: 38,
+        },
+      ],
+    },
+  },
+  [
+    {
+      who: 'boss',
+      from: BOSS_SAYS,
+      to: BOSS_SAYS + 5.3,
+      text: 'Captain of the flat. Chores, rent, morale. Mostly morale.',
+      tone: 'say',
+    },
+  ],
+);
+
+const LEDGER: PlanPoint = [10.75, 2.35];
+const PAYS = L + 0.9;
+/** 4. The Bill-Payer writes it down, says it, and writes that down. */
+export const THE_BILL_PAYER = shot(
+  'billpayer',
+  {
+    light: 'morning',
+    voices: [
+      { id: 'F1-03', who: 'billpayer', at: PAYS },
+      { id: 'billpayer-sigh', who: 'billpayer', at: PAYS + 2.4 },
+    ],
+    scene: {
+      seconds: L + 4.2,
+      hour: 8,
+      struck: [],
+      cast: [
+        {
+          id: 'billpayer',
+          blocking: [
+            {
+              from: 0,
+              to: PAYS,
+              at: LEDGER,
+              facing: -78,
+              clip: 'phone-type',
+              held: 'log',
+              expression: 'frustrated',
+            },
+            {
+              from: PAYS,
+              to: PAYS + 2.4,
+              at: LEDGER,
+              facing: -70,
+              clip: 'phone-type',
+              held: 'log',
+              expression: 'deadpan',
+            },
+            {
+              from: PAYS + 2.4,
+              to: 20,
+              at: LEDGER,
+              facing: -78,
+              clip: 'phone-type',
+              held: 'log',
+              expression: 'sad',
+            },
+          ],
+        },
+      ],
+      camera: [
+        { t: 0, target: [10.75, 0.86, 2.35], azimuth: -62, pitch: 6, distance: 2.1, fov: 36 },
+        { t: L + 4.2, target: [10.75, 0.9, 2.35], azimuth: -66, pitch: 5, distance: 1.65, fov: 36 },
+      ],
+    },
+  },
+  [
+    {
+      who: 'billpayer',
+      from: PAYS,
+      to: PAYS + 2.3,
+      text: 'I pay the bills. All of them.',
+      tone: 'say',
+    },
+  ],
+);
+
+const DOOR_C: PlanPoint = [12.9, 6.7];
+const STANDS: PlanPoint = [12.6, 5.5];
+/** 5a. Her door opens. */
+export const THE_BOSS_LADY = shot('bosslady', {
+  light: 'morning',
+  scene: {
+    seconds: L + 3,
+    hour: 8,
+    cast: [
+      {
+        id: 'bosslady',
+        blocking: [
+          { from: 0, to: L + 0.1, at: DOOR_C, facing: 180, expression: 'deadpan' },
+          {
+            from: L + 0.1,
+            to: L + 1.6,
+            path: [DOOR_C, [12.9, 5.75], STANDS],
+            expression: 'deadpan',
+          },
+          {
+            from: L + 1.6,
+            to: 20,
+            at: STANDS,
+            facing: 270,
+            clip: 'pose-arms-folded',
+            expression: 'side-eye',
+          },
+        ],
+      },
+    ],
+    camera: [
+      { t: 0, target: [12.6, 0.78, 5.55], azimuth: -90, pitch: 2, distance: 2.6, fov: 34 },
+      { t: L + 3, target: [12.6, 0.88, 5.5], azimuth: -90, pitch: 2, distance: 1.9, fov: 34 },
+    ],
+  },
+});
+
+/** 5b. What she sees. */
+export const IN_A_ROW = shot('row', {
+  light: 'morning',
+  scene: {
+    seconds: L + 2.2,
+    hour: 8,
+    struck: ['chair-2', 'chair-4', 'plant-corner', 'fan-standing'],
+    cast: [
+      {
+        id: 'boss',
+        blocking: [{ from: 0, to: 20, at: [8.35, 2.5], facing: 0, expression: 'nervous' }],
+      },
+      {
+        id: 'billpayer',
+        blocking: [
+          {
+            from: 0,
+            to: 20,
+            at: [9.05, 2.5],
+            facing: 0,
+            clip: 'phone-type',
+            held: 'log',
+            expression: 'nervous',
+          },
+        ],
+      },
+      {
+        id: 'freeloader',
+        blocking: [
+          {
+            from: 0,
+            to: 20,
+            at: [9.75, 2.5],
+            facing: 0,
+            clip: 'hide-behind-back',
+            crumbs: 1,
+            expression: 'guilty',
+          },
+        ],
+      },
+    ],
+    camera: [
+      { t: 0, target: [9.05, 0.75, 2.5], azimuth: -6, pitch: 5, distance: 2.35, fov: 40 },
+      { t: L + 2.2, target: [9.05, 0.78, 2.5], azimuth: -3, pitch: 5, distance: 2.2, fov: 40 },
+    ],
+  },
+});
+
+const VIBES = L + 0.5;
+const TESTING = VIBES + 2.95;
+/** 6. The Freeloader has not got up. He has eaten. */
+export const THE_FREELOADER = shot(
+  'freeloader',
+  {
+    light: 'morning',
+    voices: [
+      { id: 'F1-05', who: 'freeloader', at: VIBES },
+      { id: 'A03', who: 'freeloader', at: TESTING },
+    ],
+    scene: {
+      seconds: L + 6.6,
+      hour: 8,
+      struck: ['tv', 'tv-stand'],
+      cast: [
+        {
+          id: 'freeloader',
+          blocking: [
+            {
+              from: 0,
+              to: 20,
+              at: [4.2, 3.84],
+              rest: 'sofa',
+              restPose: 'lie',
+              crumbs: 1,
+              chews: true,
+              expression: 'cheeky',
+            },
+          ],
+        },
+        {
+          id: 'bosslady',
+          blocking: [
+            {
+              from: 0,
+              to: 20,
+              at: [4.75, 4.66],
+              look: [3.5, 3.84],
+              clip: 'pose-arms-folded',
+              expression: 'deadpan',
+            },
+          ],
+        },
+        {
+          id: 'billpayer',
+          blocking: [
+            {
+              from: 0,
+              to: 20,
+              at: [3.95, 4.66],
+              look: [3.5, 3.84],
+              clip: 'phone-type',
+              held: 'log',
+              expression: 'suspicious',
+            },
+          ],
+        },
+      ],
+      camera: [
+        { t: 0, target: [4.1, 0.75, 3.9], azimuth: 172, pitch: 14, distance: 2.6, fov: 38 },
+        {
+          t: TESTING - 0.1,
+          target: [4.0, 0.75, 3.9],
+          azimuth: 168,
+          pitch: 13,
+          distance: 2.4,
+          fov: 38,
+        },
+        {
+          t: TESTING - 0.05,
+          target: [3.55, 0.7, 3.8],
+          azimuth: 150,
+          pitch: 18,
+          distance: 1.35,
+          fov: 36,
+          cut: true,
+        },
+        { t: L + 6.6, target: [3.55, 0.7, 3.8], azimuth: 148, pitch: 17, distance: 1.2, fov: 36 },
+      ],
+    },
+  },
+  [],
+);

@@ -67,6 +67,7 @@ export const SCAR_DAYS: Readonly<Record<FlatScar, number>> = {
   'fridge-lock': 5,
   'fridge-camera': 4,
   'rota-on-wall': 7,
+  'forms-on-fridge': 7,
   'thermostat-sign': 3,
   'smoke-stain': 2,
   'bathroom-timer': 4,

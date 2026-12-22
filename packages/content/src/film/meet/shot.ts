@@ -1,0 +1,64 @@
+/**
+ * One shot of the film Meet the Roommates
+ * (`docs/films/meet-the-roommates/shots.md`): a directed scene on one of the
+ * game's own interiors, in one light, with the voices that move its mouths.
+ */
+
+import { FLAT_3B } from '../../apartment/flat-3b.js';
+import type { InteriorDef } from '../../apartment/types.js';
+import type { DirectedLine, DirectedScene } from '../../comedy/directed.js';
+import { CEILING_FIXTURES } from '../../comedy/film1Set.js';
+import type { TakeSound, TakeVoice } from '../meetSlots.js';
+
+export type MeetLight = 'morning' | 'day' | 'evening' | 'night';
+
+export interface MeetShot {
+  readonly id: string;
+  readonly interior: InteriorDef;
+  readonly light: MeetLight;
+  readonly scene: DirectedScene;
+  /** Seconds at the head that are only there for poses to settle: cut off. */
+  readonly lead: number;
+  readonly voices: readonly TakeVoice[];
+  readonly sounds: readonly TakeSound[];
+}
+
+/** The run-up every shot has unless it says. */
+export const LEAD_S = 0.8;
+
+/** What a scene says for itself here; the rest is empty. */
+export type SceneParts = Pick<DirectedScene, 'seconds' | 'hour' | 'cast' | 'camera'> &
+  Partial<DirectedScene>;
+
+export interface ShotParts {
+  readonly light: MeetLight;
+  readonly interior?: InteriorDef;
+  readonly scene: SceneParts;
+  readonly voices?: readonly TakeVoice[];
+  readonly sounds?: readonly TakeSound[];
+}
+
+/** A shot, with a line for each voice so whoever speaks turns to the lens. */
+export function shot(id: string, parts: ShotParts, spoken: readonly DirectedLine[] = []): MeetShot {
+  const interior = parts.interior ?? FLAT_3B;
+  return {
+    id,
+    interior,
+    light: parts.light,
+    lead: LEAD_S,
+    voices: parts.voices ?? [],
+    sounds: parts.sounds ?? [],
+    scene: {
+      id: `meet-${id}`,
+      title: 'Meet the Roommates',
+      scenarios: [],
+      lines: spoken,
+      doors: [],
+      props: [],
+      fridge: [],
+      dressing: [],
+      ...parts.scene,
+      struck: [...(interior === FLAT_3B ? CEILING_FIXTURES : []), ...(parts.scene.struck ?? [])],
+    },
+  };
+}

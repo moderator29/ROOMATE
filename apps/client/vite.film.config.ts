@@ -15,6 +15,7 @@ import base from './vite.config.ts';
 const pages = [
   'film1',
   'film1takes',
+  'meet',
   'film2-card',
   'film3',
   'index',

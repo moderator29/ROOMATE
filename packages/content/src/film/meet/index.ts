@@ -1,0 +1,36 @@
+/** The film Meet the Roommates, shot by shot, in the order of the cut. */
+
+import type { MeetShot } from './shot.js';
+import { DO_NOT_TOUCH, FIVE_CHAIRS, MORNING_TABLE, THE_BOX } from './table.js';
+import { IN_A_ROW, THE_BILL_PAYER, THE_BOSS, THE_BOSS_LADY, THE_FREELOADER } from './suspects.js';
+import {
+  GLASSHOUSE_FIRE,
+  PROTEIN_BAR,
+  TABLE_FOR_SIX,
+  THE_FRIDGE,
+  THE_KNOCK,
+  THE_NIGHT_OWL,
+} from './visits.js';
+import { ALREADY_LAUGHING, QUICK_HUG } from './evening.js';
+
+export type { MeetLight, MeetShot } from './shot.js';
+
+export const MEET_SHOTS: readonly MeetShot[] = [
+  MORNING_TABLE,
+  THE_BOX,
+  THE_BOSS,
+  THE_BILL_PAYER,
+  THE_BOSS_LADY,
+  IN_A_ROW,
+  THE_FREELOADER,
+  THE_KNOCK,
+  THE_NIGHT_OWL,
+  THE_FRIDGE,
+  GLASSHOUSE_FIRE,
+  PROTEIN_BAR,
+  TABLE_FOR_SIX,
+  ALREADY_LAUGHING,
+  QUICK_HUG,
+  FIVE_CHAIRS,
+  DO_NOT_TOUCH,
+];

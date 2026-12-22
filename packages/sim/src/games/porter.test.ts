@@ -1,0 +1,140 @@
+import { describe, expect, it } from 'vitest';
+import { PORTER } from '@roomate/content';
+import {
+  createPorter,
+  porterFlight,
+  porterInput,
+  porterPlace,
+  porterReads,
+  porterTop,
+  replayPorter,
+  stepPorter,
+  type PorterState,
+} from './porter.js';
+
+type Thumb = (state: PorterState) => number;
+
+const still: Thumb = () => 0;
+
+/** Goes where the next one lands, allowing for the lean. `late` is ticks after the throw before he looks. */
+function chaser(late: number, aimError: number): Thumb {
+  return (state) => {
+    const one = state.throws[state.next];
+    if (one === undefined || state.phaseTick < one.tick + late)
+      return porterInput(state.x / PORTER.reach);
+    const last = state.held.length - 1;
+    const lean = last < 0 ? 0 : porterPlace(state, last).x - state.x;
+    const wobble = (state.next % 2 === 0 ? 1 : -1) * aimError;
+    return porterInput((one.landsAt - lean + wobble) / PORTER.reach);
+  };
+}
+
+function play(seed: number, thumb: Thumb): { end: PorterState; inputs: number[]; topples: number } {
+  let state = createPorter(seed);
+  const inputs: number[] = [];
+  let input = 0;
+  let topples = 0;
+  while (state.phase !== 'done') {
+    if (porterReads(state)) {
+      input = thumb(state);
+      inputs.push(input);
+    }
+    state = stepPorter(state, input);
+    topples += state.events.filter((e) => e.kind === 'topple').length;
+    if (state.tick > 20_000) throw new Error('A run never ended.');
+  }
+  return { end: state, inputs, topples };
+}
+
+const SEEDS = Array.from({ length: 40 }, (_, i) => i * 7919 + 1);
+const share = (end: PorterState): number =>
+  end.results.reduce((sum, r) => sum + r.carried, 0) /
+  end.results.reduce((sum, r) => sum + r.thrown, 0);
+const average = (thumb: Thumb): number =>
+  SEEDS.reduce((sum, seed) => sum + share(play(seed, thumb).end), 0) / SEEDS.length;
+
+describe('the porter', () => {
+  it('plays the same run from the same seed and thumb', () => {
+    const run = play(42, chaser(10, 0.05));
+    expect(replayPorter(42, run.inputs)).toEqual({ ...run.end });
+  });
+
+  it('drops the first crate where he stands, so a new player catches one', () => {
+    for (const seed of SEEDS) {
+      let state = createPorter(seed);
+      while (state.next === 0) state = stepPorter(state, 0);
+      expect(state.held).toHaveLength(1);
+    }
+  });
+
+  it('can be done in full, and rewards the better thumb', () => {
+    const sharp = average(chaser(8, 0));
+    const loose = average(chaser(35, 0.17));
+    const idle = average(still);
+    expect(sharp).toBeGreaterThan(0.95);
+    expect(loose).toBeLessThan(sharp - 0.05);
+    expect(loose).toBeGreaterThan(0.4);
+    expect(idle).toBeLessThan(0.45);
+  });
+
+  it('topples for a careless thumb, keeps what was at the bottom, and takes the points back', () => {
+    let seen = 0;
+    for (const seed of SEEDS) {
+      let state = createPorter(seed);
+      const thumb: Thumb = chaser(20, 0.17);
+      let input = 0;
+      while (state.phase !== 'done') {
+        if (porterReads(state)) input = thumb(state);
+        const after = stepPorter(state, input);
+        const fell = after.events.find((e) => e.kind === 'topple');
+        if (fell !== undefined) {
+          seen += 1;
+          expect(after.held.length).toBe(PORTER.sway.keeps);
+          expect(after.score).toBeLessThan(state.score + PORTER.points.crate);
+        }
+        state = after;
+      }
+      expect(state.score).toBeGreaterThanOrEqual(0);
+    }
+    expect(seen).toBeGreaterThan(0);
+  });
+
+  it('puts every throw where he can reach it', () => {
+    for (const seed of SEEDS) {
+      let state = createPorter(seed);
+      while (state.phase !== 'done') {
+        for (const one of state.throws) {
+          expect(Math.abs(one.landsAt)).toBeLessThanOrEqual(PORTER.reach);
+        }
+        state = stepPorter(state, 0);
+      }
+    }
+  });
+
+  it('throws higher than the tallest tower', () => {
+    const tallest = porterTop(
+      ['apples', 'apples', 'apples', 'apples', 'apples', 'apples', 'apples', 'duck'].map(
+        (load) => ({ load: load as 'apples' | 'duck', off: 0, cracked: false }),
+      ),
+    );
+    const one = { load: 'apples', landsAt: 0, tick: 0 } as const;
+    const heights = Array.from({ length: PORTER.flightTicks }, (_, i) => porterFlight(one, i).y);
+    expect(Math.max(...heights)).toBeGreaterThan(tallest);
+  });
+
+  it('refuses a list no run could have made', () => {
+    const run = play(5, chaser(8, 0));
+    expect(replayPorter(5, run.inputs.slice(0, 50))).toBeNull();
+    expect(replayPorter(5, [...run.inputs.slice(0, -1), 101])).toBeNull();
+    expect(replayPorter(5, [...run.inputs.slice(0, -1), 0.5])).toBeNull();
+    expect(
+      replayPorter(
+        5,
+        Array.from({ length: 5_000 }, () => 0),
+      ),
+    ).toBeNull();
+    /* Another seed's list is a worse run, not a refusal: the crates land elsewhere. */
+    const other = replayPorter(6, run.inputs);
+    expect(other === null || share(other) < share(run.end)).toBe(true);
+  });
+});

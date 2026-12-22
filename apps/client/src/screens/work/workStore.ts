@@ -191,6 +191,8 @@ export interface WorkStore extends PersistedWork {
   readonly answer: (optionId: string) => void;
   readonly carryOn: () => void;
   readonly finishShift: () => void;
+  /** The shift was played, not answered: one grade a beat, then the payslip. */
+  readonly playedShift: (grades: readonly BeatGrade[]) => void;
   readonly walkOut: () => void;
   readonly takeOddJob: (jobId: string) => WorkResult;
   readonly clearDone: () => void;
@@ -390,6 +392,13 @@ export const useWork = create<WorkStore>((set, get) => {
         done: { slip, name: shift.name, placeName: shift.placeName, levelledUp },
       });
       keep();
+    },
+
+    playedShift: (grades) => {
+      const run = get().run;
+      if (run === null) return;
+      set({ run: { ...run, grades: grades.slice(0, run.beats.length) } });
+      get().finishShift();
     },
 
     walkOut: () => {

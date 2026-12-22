@@ -10,17 +10,64 @@
  * nothing depends on hover.
  */
 
+import { lazy, Suspense, useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Hammer } from '../../ui/icons/index.ts';
 import { BEATS_PER_SHIFT, formatNumber, shiftById, tw } from '@roomate/content';
 import { Button, Meter, Panel } from '../../ui/index.ts';
 import { useWork, type ShiftRun } from './workStore.ts';
+import { ErrorBoundary } from '../../ui/ErrorBoundary.tsx';
+import { useProfile } from '../../state/profile.ts';
+import { useGameStore } from '../../game/store.ts';
+import { loadChunk } from '../../platform/loadChunk.ts';
 import styles from './work.module.css';
+
+/** The game and three.js with it: fetched when a porter's shift starts, never with the menus. */
+const PorterGame = lazy(async () => {
+  const module = await loadChunk(() => import('../../games/porter/index.ts'));
+  return { default: module.PorterGame };
+});
 
 export interface ShiftRunViewProps {
   readonly run: ShiftRun;
 }
 
+/** Hauling is played; every other trade is still answered on the card. */
 export function ShiftRunView({ run }: ShiftRunViewProps): React.JSX.Element {
+  const [onPaper, setOnPaper] = useState(false);
+  const characterId = useProfile((s) => s.characterId);
+  const day = useGameStore((s) => s.clock.day);
+  const playedShift = useWork((s) => s.playedShift);
+  const walkOut = useWork((s) => s.walkOut);
+  if (shiftById(run.shiftId)?.kind !== 'haul' || onPaper) return <ShiftCard run={run} />;
+  /* If the game itself does not arrive, the shift is still worked, on the card. */
+  return createPortal(
+    <ErrorBoundary fallback={<PaperInstead onPaper={setOnPaper} />}>
+      <Suspense fallback={null}>
+        <PorterGame
+          characterId={characterId}
+          runId={`${run.shiftId}:${String(day)}`}
+          onShift={playedShift}
+          onLeave={walkOut}
+          onBroken={() => {
+            setOnPaper(true);
+          }}
+        />
+      </Suspense>
+    </ErrorBoundary>,
+    document.body,
+  );
+}
+
+/** Rendered only when the game would not load: hands the shift to the card. */
+function PaperInstead({ onPaper }: { readonly onPaper: (paper: boolean) => void }): null {
+  useEffect(() => {
+    onPaper(true);
+  }, [onPaper]);
+  return null;
+}
+
+function ShiftCard({ run }: ShiftRunViewProps): React.JSX.Element {
   const answer = useWork((s) => s.answer);
   const carryOn = useWork((s) => s.carryOn);
   const finishShift = useWork((s) => s.finishShift);

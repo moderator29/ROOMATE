@@ -60,9 +60,9 @@ test('a shift pays, and the Trail says what it was for', async ({ page }) => {
   });
   await seedWork(page);
 
-  await openWork(page, 'hall-porter', '1:6:0');
-  await expect(page.getByTestId('shift-hall-porter')).toBeVisible();
-  await page.getByTestId('start-hall-porter').click();
+  await openWork(page, 'crate-sort', '1:12:0');
+  await expect(page.getByTestId('shift-crate-sort')).toBeVisible();
+  await page.getByTestId('start-crate-sort').click();
 
   await workTheShift(page, 'first');
 
@@ -72,14 +72,14 @@ test('a shift pays, and the Trail says what it was for', async ({ page }) => {
   await expect(page.getByTestId('slip-punctuality')).toContainText(/on time/i);
   const total = await page.getByTestId('slip-total').innerText();
   const paid = Number.parseInt(total.replace(/[^0-9]/g, ''), 10);
-  // The hall porter pays 210 before shares; a good run pays more.
-  expect(paid).toBeGreaterThanOrEqual(210);
+  // The crate sorter pays 170 before shares; a good run pays more.
+  expect(paid).toBeGreaterThanOrEqual(170);
 
   await page.getByTestId('slip-done').click();
 
   // The coins are in the Jar, and the Trail names the shift.
   await hashTo(page, 'trail');
-  await expect(page.getByText('Hall porter at Market hall')).toBeVisible();
+  await expect(page.getByText('Crate sorter at The Green Crate')).toBeVisible();
 
   expect(errors).toEqual([]);
 });
@@ -88,8 +88,8 @@ test('turning up late pays less, and says so', async ({ page }) => {
   await seedWork(page);
 
   // On time, at the top of the hour.
-  await openWork(page, 'hall-porter', '1:6:0');
-  await page.getByTestId('start-hall-porter').click();
+  await openWork(page, 'crate-sort', '1:12:0');
+  await page.getByTestId('start-crate-sort').click();
   await workTheShift(page, 'first');
   const onTime = Number.parseInt(
     (await page.getByTestId('slip-total').innerText()).replace(/[^0-9]/g, ''),
@@ -97,9 +97,9 @@ test('turning up late pays less, and says so', async ({ page }) => {
   );
 
   // The same shift, the next hour, half an hour after the call.
-  await page.goto('/?work=hall-porter&clock=1:7:30#work');
-  await expect(page.getByTestId('shift-hall-porter')).toContainText(/late/i);
-  await page.getByTestId('start-hall-porter').click();
+  await page.goto('/?work=crate-sort&clock=1:13:30#work');
+  await expect(page.getByTestId('shift-crate-sort')).toContainText(/late/i);
+  await page.getByTestId('start-crate-sort').click();
   await workTheShift(page, 'first');
 
   await expect(page.getByTestId('slip-punctuality')).toContainText(/30 minutes late/i);

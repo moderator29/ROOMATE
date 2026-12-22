@@ -131,6 +131,29 @@ container has no GPU and renders in software, so it cannot be measured here at
 all. It has to be read off a real phone, and it is the one result that could
 still change the plan.
 
+### First deploy: check the site's addresses
+
+None of this can be proved before a deploy: a local server does not read
+`vercel.json`. Do it on the first deploy the founder allows, with `SITE` as its
+address.
+
+1. **The lost page.** `curl -sI $SITE/no-such-page` must answer `404`, and
+   `curl -s $SITE/no-such-page | grep cupboard` must find "This is a cupboard."
+   That is `apps/client/public/404.html`. If it answers `200`, or shows the
+   landing, something is rewriting unknown paths to `index.html`: look at
+   `rewrites` in `vercel.json` and the project's framework setting. If it shows
+   Vercel's own 404, `404.html` did not reach `apps/client/dist`.
+2. **It works from a deep address too.** Open `$SITE/a/b/c` in a browser: the
+   raccoon's picture and the font load, the cord turns the light off, and
+   "Back to the street" goes to `/`.
+3. **The six pages.** For `guide faq collections privacy terms rules`,
+   `curl -s $SITE/<page> | grep '<title>'` must show that page's own title, not
+   the landing's, with status `200`. `$SITE/play` must open the game.
+4. **The share pictures.** `VITE_SITE_URL` must be set for the build, or chats
+   show no picture. `curl -s $SITE/guide | grep og:image` must give a full
+   `https://` address ending in `/share/guide.jpg`, and opening it shows the
+   picture. Then paste `$SITE` and `$SITE/guide` into a chat and look.
+
 ---
 
 ## 1. The game server on Railway

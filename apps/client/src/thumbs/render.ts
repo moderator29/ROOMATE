@@ -37,7 +37,7 @@ import {
   ACESFilmicToneMapping,
 } from 'three';
 import type { InteriorObjectDef } from '@roomate/content';
-import { propShapeFor } from './standIns.ts';
+import { bakedPictureFor, propShapeFor } from './shapes.ts';
 import { BUILDERS } from '../scene/props/registry.ts';
 import { composeMatrix, paintParts, placeParts } from '../scene/props/shapes.tsx';
 import { paintedMaterialFor } from '../scene/props/materials.ts';
@@ -112,11 +112,14 @@ export function canPicture(kind: ThumbKind, id: string): boolean {
 
 /** A picture already made this session, without asking for one. */
 export function cachedPicture(kind: ThumbKind, id: string): string | null | undefined {
-  return pictures.get(keyOf(kind, id));
+  /* A picture baked ahead of time is used as it is: nothing to render. */
+  return bakedPictureFor(id) ?? pictures.get(keyOf(kind, id));
 }
 
 /** The picture of this thing, rendered once and then remembered. */
 export function renderPicture(kind: ThumbKind, id: string): Promise<string | null> {
+  const baked = bakedPictureFor(id);
+  if (baked !== undefined) return Promise.resolve(baked);
   const key = keyOf(kind, id);
   const known = pictures.get(key);
   if (known !== undefined) return Promise.resolve(known);

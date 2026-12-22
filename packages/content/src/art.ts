@@ -13,9 +13,9 @@
  *   one. It is empty on purpose (22 December): every worn thing in the game
  *   was a few boxes and spheres built in code, and none sat right on a head.
  *   `docs/team/garment-inventory.md` lists them and the files needed.
- * - **Food and drink** have a model when `FOOD_MODELS` holds one. The media
- *   lane's `props/food` registry fills it, in this shape; until it lands
- *   there is no food model in the game.
+ * - **Food and drink** have a model when the shared food registry
+ *   (`FOOD_PROPS` in `props/food.ts`) holds a row for them. A food without
+ *   one is still sold, as a name and a price (`foodWithoutArt.ts`).
  * - Anything else has none.
  *
  * An item with no art stays in the data, owned things stay owned and worn
@@ -26,17 +26,15 @@ import { brandMenuLine } from './brands/index.js';
 import { buyable } from './buyables.js';
 import { sellableWithoutArt } from './foodWithoutArt.js';
 import { hasOwnObject } from './placeables.js';
-import { WORN_MODELS, type ModelRegistry } from './wornModels.js';
-
-/** Models for food and drink, by item id. Filled from the shared `props/food` registry. */
-export const FOOD_MODELS: ModelRegistry = {};
+import { FOOD_PROPS } from './props/food.js';
+import { WORN_MODELS } from './wornModels.js';
 
 /** Whether the game has a real model, and so a real picture, of this thing. */
 export function hasArt(itemId: string): boolean {
   const item = buyable(itemId);
   if (item === undefined) return false;
   if (item.wearSlot !== undefined) return itemId in WORN_MODELS;
-  if (item.consumable) return itemId in FOOD_MODELS;
+  if (item.consumable) return itemId in FOOD_PROPS;
   return hasOwnObject(itemId);
 }
 

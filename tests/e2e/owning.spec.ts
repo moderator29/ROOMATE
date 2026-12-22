@@ -17,6 +17,7 @@
  */
 
 import { test, expect, type Page } from '@playwright/test';
+import { answerAnyBeat } from './helpers/comedy';
 
 const OUT = 'docs/screens/laneG';
 
@@ -371,6 +372,8 @@ test.describe('buying something means owning it', () => {
     await page.goto('/#play');
     await atScreen(page, 'play-screen');
     await page.waitForTimeout(2_000);
+    /* The opening scene puts every HUD key away until it is answered. */
+    await answerAnyBeat(page, 20_000);
 
     // The pocket sheet is where a thing is used, because that is where the
     // needs bar is in front of you.

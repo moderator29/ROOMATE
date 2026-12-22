@@ -11,11 +11,11 @@
  */
 
 /** One row of a model registry: the file the game draws the thing from. */
-export interface ModelEntry {
+interface ModelEntry {
   /** Path of the model under the client's public assets. */
   readonly model: string;
 }
 
-export type ModelRegistry = Readonly<Record<string, ModelEntry>>;
+type ModelRegistry = Readonly<Record<string, ModelEntry>>;
 
 export const WORN_MODELS: ModelRegistry = {};

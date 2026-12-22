@@ -44,6 +44,69 @@
   animation: land var(--motion-smooth) var(--ease-enter) 260ms both;
 }
 
+/* The flat, for as long as the game takes to arrive. */
+.flat {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: var(--site-snow);
+  animation: light var(--motion-cinema) var(--ease-enter) both;
+}
+
+.flat::after {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% 50%,
+    color-mix(in srgb, var(--c-identity-night-deep) 78%, transparent),
+    color-mix(in srgb, var(--c-identity-night-deep) 30%, transparent) 60%,
+    color-mix(in srgb, var(--c-identity-night-deep) 92%, transparent)
+  );
+  content: '';
+}
+
+.leaving {
+  opacity: 0;
+  transition: opacity var(--motion-state) var(--ease-smooth);
+  animation: none;
+}
+
+.room {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.wait {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  bottom: calc(40px + env(safe-area-inset-bottom, 0px));
+  left: 0;
+  font-family: var(--site-font-text);
+  font-size: 1.125rem;
+  font-weight: 650;
+  text-align: center;
+}
+
+@keyframes light {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flat {
+    animation: none;
+  }
+
+  .leaving {
+    transition: none;
+  }
+}
+
 @keyframes shut {
   from {
     transform: scaleY(0);

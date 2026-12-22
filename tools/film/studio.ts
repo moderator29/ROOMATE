@@ -59,7 +59,7 @@ type Stage = typeof globalThis & {
   roomateWorldCovered?: () => boolean;
   roomateFilmStart?: (fromMs?: number) => void;
   /** The game's own count behind `debug=1`: how far along its world is. */
-  __roomatePerf?: { readonly worldStage?: string };
+  __roomatePerf?: { readonly worldStage?: string; readonly nearFadeMin?: number };
   roomateFilm?: { readonly fps?: number; go: (frame: number) => void; busy: () => boolean };
   roomateStill?: {
     set: (spec: StillSpec) => void;
@@ -100,6 +100,8 @@ const ROUND_STILL_MS = 2_000;
 /** Frames really drawn, small, before a kept one: shaders are built and trails are laid. */
 const SIGHTED = 3;
 const JPEG = 95;
+/** A body drawn less solid than this has been faded for standing near the lens. */
+const WHOLE = 0.99;
 const HIDE_HTML =
   'body *:not(:has(canvas)):not(canvas) { visibility: hidden !important; } html, body, body * { background-color: transparent !important; }';
 
@@ -233,6 +235,15 @@ export class Studio {
         throw new Error(
           `${shot.id}: a picture of ${String(got.width)}x${String(got.height)} where ${String(size.width)}x${String(size.height)} was asked`,
         );
+      const solid = await page.evaluate(
+        () => (globalThis as Stage).__roomatePerf?.nearFadeMin ?? 1,
+      );
+      if (solid < WHOLE) {
+        /* Nobody is ever half there on film: he stands elsewhere, or the lens does. */
+        const said = `${shot.id}: somebody is see-through (${solid.toFixed(2)}) at ${(wanted / FPS).toFixed(2)} s`;
+        if (exact) throw new Error(said);
+        console.log(`  GHOST ${said}`);
+      }
       next = wanted + 1;
       if (this.times.frames.length === 0) this.times.lead = (Date.now() - ready) / 1000;
       this.times.frames.push((Date.now() - from) / 1000);

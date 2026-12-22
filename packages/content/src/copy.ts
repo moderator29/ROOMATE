@@ -339,7 +339,7 @@ export const SHELL_COPY = {
   'welcome.household.action': 'Enter the flat',
 
   'welcome.move.title': 'Learn to move',
-  'welcome.move.line': 'Drag the stick and walk into another room.',
+  'welcome.move.line': 'Drag the stick to walk.',
 
   'welcome.interact.title': 'Learn to interact',
   'welcome.interact.line': 'Stand close to something, then tap the action button.',
@@ -901,6 +901,9 @@ export const SHELL_COPY = {
   'hud.quest.open': 'What it asks',
   'hud.quest.close': 'Fold the job away',
   'hud.quest.reward': 'Reward',
+  'hud.meet': 'Meet {name}',
+  'hud.greet': 'Say hello',
+  'hud.greet.to': 'Say hello to {name}',
   'hud.pair.with': 'Talk to {name}',
   'hud.pair.open': 'What you can do with {name}',
   'hud.pair.close': 'Fold the list away',

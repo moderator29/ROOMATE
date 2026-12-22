@@ -20,11 +20,11 @@ import styles from './hud.module.css';
 /** How long the finished or missed moment holds the card's place. */
 const MOMENT_MS = 3200;
 
-/** How long a new job stands open before it folds to its line. */
-const INTRO_MS = 6000;
+/** How long a new job, or a step of one, stands open before it folds to its line. */
+const INTRO_MS = 4000;
 
-/** The jobs already introduced on this visit. */
-const introduced = new Set<string>();
+/** When each job and each step of one was first shown on this visit. */
+const introduced = new Map<string, number>();
 
 /** Kinds that count whole things, so the chip reads "2 of 3", not "67%" (UI-278). */
 const COUNTED: ReadonlySet<QuestDef['kind']> = new Set([
@@ -85,20 +85,27 @@ export function QuestCard(): React.JSX.Element | null {
     };
   }, [event]);
 
-  const id = quest?.id ?? null;
+  /* A job that counts whole things has news each time one is done; a share creeps. */
+  const news =
+    quest === null ? null : COUNTED.has(quest.kind) ? `${quest.id}:${String(value)}` : quest.id;
   const [open, setOpen] = useState(false);
-  /* A job new to this visit says what it asks, once, and then folds itself. */
+  /* News says itself once and then folds. Timed from when it was first shown,
+     so a card drawn again part-way keeps its time instead of starting over. */
   useEffect(() => {
-    if (id === null || introduced.has(id)) return;
-    introduced.add(id);
+    if (news === null) return;
+    const now = performance.now();
+    const since = introduced.get(news) ?? now;
+    introduced.set(news, since);
+    const left = since + INTRO_MS - now;
+    if (left <= 0) return;
     setOpen(true);
     const timer = window.setTimeout(() => {
       setOpen(false);
-    }, INTRO_MS);
+    }, left);
     return () => {
       window.clearTimeout(timer);
     };
-  }, [id]);
+  }, [news]);
 
   if (moment !== null) return <QuestMoment event={moment} />;
   if (!quest) return null;

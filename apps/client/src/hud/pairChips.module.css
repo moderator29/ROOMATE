@@ -60,6 +60,11 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+/* A name and not a key: nothing to press. */
+.name {
+  pointer-events: none;
+}
+
 /* Drawn at 32, pressed at 44. */
 .head::before {
   content: '';

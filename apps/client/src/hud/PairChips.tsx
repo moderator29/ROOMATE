@@ -24,7 +24,7 @@
  */
 
 import { useState } from 'react';
-import { t, type PairApproachId } from '@roomate/content';
+import { getCharacter, t, type PairApproachId } from '@roomate/content';
 import { ChipIcon, tap } from '../ui/index.ts';
 import { ChevronUp, Lock } from '../ui/icons/index.ts';
 import { cx } from '../ui/cx.ts';
@@ -35,6 +35,11 @@ import styles from './pairChips.module.css';
 
 export interface PairChipsProps {
   readonly game: GameApi;
+}
+
+/** "The Bill-Payer" is "Bill-Payer" where there is no room for an article. */
+function shortName(name: string): string {
+  return name.replace(/^The\s+/, '');
 }
 
 export function PairChips({ game }: PairChipsProps): React.JSX.Element | null {
@@ -50,12 +55,24 @@ export function PairChips({ game }: PairChipsProps): React.JSX.Element | null {
   /* Not while he is already doing something: a raccoon mid-chore is not
      standing having a conversation, and the card for that action owns the
      corner the answer would land in. */
-  if (pair === null || action !== null || approach !== null) return null;
+  if (action !== null || approach !== null) return null;
   if (level !== 'character' && level !== 'room') return null;
 
-  /* One offer at a time: a stranger is met on the main key, and what else
-     there is to do with them opens once the hello has been said. */
-  if (greetable.some((id) => id === pair.id)) return null;
+  /* One offer at a time: a stranger is met on the main key, and this only
+     says who they are. What else there is to do opens once hello is said. */
+  const stranger = greetable[0];
+  if (stranger !== undefined) {
+    return (
+      <div className={styles.layer} data-hud-rest="">
+        <div className={styles.dock}>
+          <span className={cx(styles.head, styles.name)} data-testid="greet-name" aria-hidden>
+            {shortName(getCharacter(stranger).name)}
+          </span>
+        </div>
+      </div>
+    );
+  }
+  if (pair === null) return null;
   const { offers } = pair;
   if (offers.length === 0) return null;
 
@@ -103,9 +120,7 @@ export function PairChips({ game }: PairChipsProps): React.JSX.Element | null {
             setOpen(!open);
           }}
         >
-          <span className={styles.who}>
-            {t('hud.pair.with', { name: pair.name.replace(/^The\s+/, '') })}
-          </span>
+          <span className={styles.who}>{t('hud.pair.with', { name: shortName(pair.name) })}</span>
           <ChevronUp className={cx(styles.caret, open && styles.caretOpen)} size={14} aria-hidden />
         </button>
       </div>

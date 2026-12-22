@@ -40,41 +40,26 @@ import { useGameStore } from '../game/store.ts';
 import type { CharacterId } from '@roomate/content';
 import type { GameApi } from '../game/types.ts';
 import styles from './hud.module.css';
-import own from './greetPrompt.module.css';
 
 export interface ActionPromptProps {
   readonly game: GameApi;
 }
 
-/**
- * The jade-iconed pill that offers a roommate.
- *
- * Its own function so the component above reads as one decision per line.
- * The label is split for the eye — the verb large, the name under it — and
- * joined again for a screen reader, which would otherwise announce two
- * fragments with nothing between them.
- */
+/** The key that offers a roommate. Who it is stands on the tab above it (`PairChips.tsx`). */
 function greetButton(id: CharacterId, game: GameApi): React.JSX.Element {
-  const { name } = getCharacter(id);
-  /* "The Bill-Payer" on the key is "Bill-Payer": the button has no room for
-     an article, and the accessible name keeps it. */
-  const short = name.replace(/^The\s+/, '');
   return (
     <button
       type="button"
-      className={cx(styles.actionButton, own.greet)}
+      className={styles.actionButton}
       data-testid="greet-button"
-      aria-label={`Say hello to ${name}`}
+      aria-label={t('hud.greet.to', { name: getCharacter(id).name })}
       onClick={() => {
         tap();
         game.greet(id);
       }}
     >
       <UserRound size={20} aria-hidden />
-      <span aria-hidden>
-        <span className={own.verb}>Say hello</span>
-        <span className={own.who}>{short}</span>
-      </span>
+      <span aria-hidden>{t('hud.greet')}</span>
     </button>
   );
 }

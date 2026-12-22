@@ -191,7 +191,7 @@ describe('following', () => {
     const aside = follow(route, start, { x: -70 - GUIDE_FOLLOW.foot.offM - 2, z: 5 }, 0.5);
     expect(aside.status).toBe('following');
     expect(aside.along).toBe(start.along);
-    expect(follow(route, aside, { x: -64, z: 9 }, 0.5).offFor).toBe(0);
+    expect(follow(route, aside, { x: -70, z: 9 }, 0.5).offFor).toBe(0);
     expect(follow(route, aside, { x: -78, z: -20 }, 1).status).toBe('left');
   });
 

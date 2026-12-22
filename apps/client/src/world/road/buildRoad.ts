@@ -21,7 +21,7 @@
 import { BufferAttribute, BufferGeometry, Color } from 'three';
 import { KERB, MARKINGS, MERGED_TILES, PAVEMENT } from '@roomate/content';
 import { tileGeometry } from '../../perf/tileGeometry.ts';
-import { add, distance, normalise, p2, scale, sub, type P2 } from './geometry2d.ts';
+import { add, bendsOf, distance, normalise, p2, scale, sub, type P2 } from './geometry2d.ts';
 import { kerbHeightAt, offsetRun, type KerbRun, type RoadLayout } from './layout.ts';
 
 export type RoadPart = 'asphalt' | 'gutter' | 'kerb' | 'paving' | 'tactile' | 'verge' | 'paint';
@@ -112,12 +112,10 @@ function quad(
 /** Insert points at a run's drop edges and ramp ends, so the profile bends where it should. */
 function densify(run: KerbRun): KerbRun {
   if (run.drops.length === 0 || run.centre) return run;
-  const marks = run.drops.flatMap((d) => [
-    d.from - KERB.dropRamp,
-    d.from,
-    d.to,
-    d.to + KERB.dropRamp,
-  ]);
+  /* In order along the kerb: one long straight piece can hold several. */
+  const marks = run.drops
+    .flatMap((d) => [d.from - KERB.dropRamp, d.from, d.to, d.to + KERB.dropRamp])
+    .sort((a, b) => a - b);
   const points: P2[] = [];
   const outward: P2[] = [];
   const s: number[] = [];
@@ -148,6 +146,13 @@ function densify(run: KerbRun): KerbRun {
   return { ...run, points, outward, s };
 }
 
+/** The run with only the samples where it bends: a straight kerb is one long piece. */
+function thinned(run: KerbRun): KerbRun {
+  const keep = new Set(bendsOf(run.points, offsetRun(run, 1)));
+  const at = <T>(list: readonly T[]): T[] => list.filter((_, k) => keep.has(k));
+  return { ...run, points: at(run.points), outward: at(run.outward), s: at(run.s) };
+}
+
 const inDrop = (run: KerbRun, s: number, kind?: 'crossing' | 'driveway'): boolean =>
   run.drops.some(
     (d) => (kind === undefined || d.kind === kind) && s > d.from - 0.01 && s < d.to + 0.01,
@@ -160,7 +165,7 @@ const onDriveway = (run: KerbRun, s: number): boolean =>
   );
 
 function kerbRun(run: KerbRun, out: Record<RoadPart, Builder>): void {
-  const r = densify(run);
+  const r = densify(thinned(run));
   const W = KERB.width;
   const c = KERB.chamfer;
   const n = r.points.length;
@@ -478,11 +483,14 @@ export function buildRoadGeometry(
       const lane = strip.band.kind === 'running' || strip.band.kind === 'bus';
       const w = strip.band.width;
       const cols = lane ? [0, 0.5, 1] : [0, 1];
-      for (let k = 1; k < strip.left.length; k += 1) {
-        const la = strip.left[k - 1];
-        const lb = strip.left[k];
-        const ra = strip.right[k - 1];
-        const rb = strip.right[k];
+      const kept = bendsOf(strip.left, strip.right);
+      for (let k = 1; k < kept.length; k += 1) {
+        const from = kept[k - 1] ?? 0;
+        const to = kept[k] ?? 0;
+        const la = strip.left[from];
+        const lb = strip.left[to];
+        const ra = strip.right[from];
+        const rb = strip.right[to];
         if (!la || !lb || !ra || !rb) continue;
         for (let c = 1; c < cols.length; c += 1) {
           const f0 = cols[c - 1] ?? 0;

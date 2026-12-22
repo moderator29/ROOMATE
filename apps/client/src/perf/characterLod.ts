@@ -35,7 +35,7 @@ import { CHARACTER_LOD_BANDS, GATE_TIER, lodLevelFor } from '@roomate/content';
 import { ktx2LoaderFor } from './gltfLoaders.ts';
 import { followFur } from '../scene/furLife.ts';
 import { FAR_LEVEL } from '../scene/normaliseCharacter.ts';
-import { tailOnHips } from '../scene/tailWeights.ts';
+import { mendWeights } from '../scene/tailWeights.ts';
 import { perfStats } from './stats.ts';
 
 /** The two far files for a model URL: `/a/b/boss.glb` becomes `/a/b/lod/boss.lod1.glb` and `.lod2.glb`. */
@@ -85,7 +85,7 @@ export function attachLods(scene: Object3D, far: readonly Object3D[]): SkinnedMe
         own as Bone[],
         lod.skeleton.boneInverses.map((inverse) => inverse.clone()),
       );
-      tailOnHips(lod);
+      mendWeights(lod);
       const mesh = new SkinnedMesh(lod.geometry, wearing(base.material, lod.material));
       mesh.name = `${base.name}-lod${level}`;
       mesh.position.copy(lod.position);

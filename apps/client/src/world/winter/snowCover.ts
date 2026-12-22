@@ -9,7 +9,9 @@
  * of how far the surface faces up, a world-space noise (so drifts stay put
  * as the camera moves) and one shared amount. Under the cover the surface
  * goes blue-white, rough and dull. The ground has its own winter
- * (`STREET_SNOW` in `detailMap.ts`) and characters are never covered.
+ * (`STREET_SNOW` in `detailMap.ts`). Nobody who lives in the street is
+ * covered: a skinned body is passed over here, and one drawn any other way
+ * says so itself, with `userData.roomateNoSnow` (`streetBodies.test.ts`).
  */
 
 import {

@@ -164,6 +164,9 @@ interface Viewer {
   readonly floorY?: number;
 }
 
+/** The far copies are people: the winter's cover knows a body by its skin, and these have none. */
+const BODIES = { roomateNoSnow: true };
+
 /** A floor gap above this is another storey. */
 const STOREY_GAP_M = 2;
 
@@ -804,6 +807,7 @@ function CrowdDrawn({
         ref={far}
         args={[bake.geometry, bake.material, farCapacity]}
         frustumCulled={false}
+        userData={BODIES}
         onUpdate={(mesh) => {
           mesh.setColorAt(0, new Color('#ffffff'));
           mesh.count = 0;
@@ -814,6 +818,7 @@ function CrowdDrawn({
           ref={farLite}
           args={[bake.lite.geometry, bake.lite.material, capacity]}
           frustumCulled={false}
+          userData={BODIES}
           onUpdate={(mesh) => {
             mesh.setColorAt(0, new Color('#ffffff'));
             mesh.count = 0;

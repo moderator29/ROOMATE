@@ -4,10 +4,12 @@ export { PaySlipCard, type PaySlipCardProps } from './PaySlipCard.tsx';
 export {
   MISSES_ALLOWED,
   parseWork,
+  payFor,
   signedRoster,
   useWork,
   useWorkDay,
   useWorkHarness,
+  useWorkPay,
   workStanding,
   type PersistedWork,
   type ShiftRun,

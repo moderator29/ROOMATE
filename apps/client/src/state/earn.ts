@@ -133,3 +133,28 @@ export async function resendEarnings(): Promise<void> {
   if (!playsOnServer()) return;
   for (const ask of readAsks()) await send(ask);
 }
+
+/**
+ * How much paid work is left before a shift is started: a count when the
+ * server settles work, `device` when this device pays and its own day is
+ * the limit, and null when the server could not be asked.
+ */
+export type PaidWorkLeft =
+  | { readonly shifts: number; readonly oddJobs: number; readonly nextDayInMs: number }
+  | 'device'
+  | null;
+
+export async function askWorkLeft(): Promise<PaidWorkLeft> {
+  if (!playsOnServer()) return 'device';
+  const { transport, identity } = purseLink();
+  const who = await identity();
+  if (who === null) return null;
+  const sent = await transport.workLeft(who);
+  if (!sent.sent) return null;
+  return sent.body.settles ? sent.body : 'device';
+}
+
+/** What is known before anybody has been asked: a build with no server purse never needs to. */
+export function workLeftUnasked(): PaidWorkLeft {
+  return playsOnServer() ? null : 'device';
+}

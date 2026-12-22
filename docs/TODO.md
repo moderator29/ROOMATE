@@ -94,7 +94,7 @@ Priority B, connected lifestyle systems:
   - [x] A claim nobody answered is a no; a late yes is handed back (`net/holds.ts`)
   - [x] Money 1: shift wages, odd jobs and the Roster settled by the server behind `PURSE_SERVER_COINS` (off); `state/earn.ts`; `tools/net/oneShiftWage.test.ts`, `income.test.ts`, `tools/guards/coinPaths.test.ts`
   - [x] Room by place: a flat is the home it was opened as, and the server says which (`homesRoom.test.ts`, `servedHomes.test.ts`); `loft-3b` joins the list when it is whole
-  - [ ] What is left of the day's paid work, before a shift starts; unpaid practice after that
+  - [x] What is left of the day's paid work, before a shift starts; unpaid practice after that (`useWorkPay`, `GET /purse/work-left`)
   - [ ] The comedy tick told who is busy, from holds, by the shared rule once it is on the base
   - [ ] Money 2: selling, the rent jar, Coin to housemates; 3: spending; 4: prizes, story, events, first visits
   - [ ] Build the action contract's first step: the `phase` message, three new phases, their timeouts, behind `ROOM_SERVER_ACTIONS` (off); waits for clip lengths in content

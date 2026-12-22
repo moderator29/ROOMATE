@@ -293,6 +293,17 @@ describe.each([SEND, GIFT])('$name between two guests', (way) => {
   }, 30_000);
 });
 
+describe('a gift from a client that names no press', () => {
+  it('is refused with the switch on as well: its retry would be a second gift', async () => {
+    const pair = await together();
+    pair.a.room.send(CLIENT_MESSAGE.gift, { to: pair.b.room.sessionId, giftId: 'brew' });
+    await until('it is answered', () => GIFT.answers(pair).length === 1);
+    expect(GIFT.answers(pair)).toEqual(['unavailable']);
+    expect(await gained()).toEqual(NOTHING);
+    await apart(pair);
+  }, 30_000);
+});
+
 describe('one press used for two different things', () => {
   it('is refused for a gift to somebody else: it was for Bo, not for Cy', async () => {
     const pair = await together();

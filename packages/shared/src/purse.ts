@@ -309,10 +309,26 @@ export const purseGuestSchema = z.object({
 export type PurseGuest = z.infer<typeof purseGuestSchema>;
 
 /** The routes, so the client and the server spell them the same way. */
+/**
+ * What `GET /purse/work-left` answers: how much paid work the player's day
+ * still holds, asked before a shift starts so that nobody works one that
+ * will not pay.
+ */
+export const purseWorkLeftSchema = z.object({
+  /** False when this server leaves work to the device: the counts then mean nothing. */
+  settles: z.boolean(),
+  shifts: z.number().int().nonnegative(),
+  oddJobs: z.number().int().nonnegative(),
+  /** Real milliseconds until the purse's next day, when both are full again. */
+  nextDayInMs: z.number().int().positive(),
+});
+export type PurseWorkLeft = z.infer<typeof purseWorkLeftSchema>;
+
 export const PURSE_ROUTES = {
   guest: '/purse/guest',
   view: '/purse',
   intents: '/purse/intents',
+  workLeft: '/purse/work-left',
   claimLocal: '/purse/claim-local',
   wear: '/purse/wear',
   takeOff: '/purse/take-off',

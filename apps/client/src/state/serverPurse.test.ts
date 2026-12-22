@@ -57,6 +57,7 @@ function pretendServer(balance: number): Pretend {
       guest: () =>
         Promise.resolve({ sent: true, body: { playerId: 'guest-1', secret: 's'.repeat(32) } }),
       view: () => Promise.resolve(server.drop-- > 0 ? lost() : { sent: true, body: view() }),
+      workLeft: () => Promise.resolve({ sent: false }),
       intent: (_identity, intent) => {
         if (server.drop-- > 0) return Promise.resolve(lost());
         server.intents.push(intent);

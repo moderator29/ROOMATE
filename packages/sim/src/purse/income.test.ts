@@ -155,6 +155,7 @@ describe('a day of work, before and after the server pays for it', () => {
       odd.slice(0, WORK.oddJobsPerDay).reduce((sum, pay) => sum + pay, 0) +
       FLAT;
     expect(PURSE_SERVER.earnPerHourMinor).toBeGreaterThanOrEqual(best * 3);
-    expect(PURSE_SERVER.earnPerHourMinor).toBeLessThan(best * 3.5);
+    // And no more than a twentieth above it: a wage or the ceiling moved alone fails here.
+    expect(PURSE_SERVER.earnPerHourMinor).toBeLessThanOrEqual(best * 3 * 1.05);
   });
 });

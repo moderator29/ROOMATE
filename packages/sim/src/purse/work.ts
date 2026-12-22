@@ -19,8 +19,21 @@ import type { PastEarning, PurseQuote, PurseRule, PurseSight } from './rule.js';
 const NO: PurseQuote = { ok: false, code: 'unknown' };
 const FULL: PurseQuote = { ok: false, code: 'limit' };
 
-function today(sight: PurseSight, type: string): readonly PastEarning[] {
+function today(sight: Pick<PurseSight, 'earned' | 'day'>, type: string): readonly PastEarning[] {
   return sight.earned.filter((line) => line.type === type && line.day === sight.day);
+}
+
+/** How much paid work the purse's day still holds. The rules below refuse at nought. */
+export function paidWorkLeft(sight: Pick<PurseSight, 'earned' | 'day'>): {
+  readonly shifts: number;
+  readonly oddJobs: number;
+} {
+  const left = (type: string, most: number): number =>
+    Math.max(0, most - today(sight, type).length);
+  return {
+    shifts: left('shift', WORK.shiftsPerDay),
+    oddJobs: left('odd-job', WORK.oddJobsPerDay),
+  };
 }
 
 /** One shift worked: a set wage for the shift and the rung, two a day. */
@@ -28,7 +41,7 @@ export const shiftRule: PurseRule = (ask, sight) => {
   const shift = shiftById(ask.id);
   if (shift === undefined) return NO;
   if (ask.count !== 1) return { ok: false, code: 'invalid' };
-  if (today(sight, 'shift').length >= WORK.shiftsPerDay) return FULL;
+  if (paidWorkLeft(sight).shifts === 0) return FULL;
   const settledHere = sight.earned.filter(
     (line) => line.type === 'shift' && shiftById(line.id)?.placeId === shift.placeId,
   ).length;
@@ -40,7 +53,7 @@ export const oddJobRule: PurseRule = (ask, sight) => {
   const job = oddJobById(ask.id);
   if (job === undefined) return NO;
   if (ask.count !== 1) return { ok: false, code: 'invalid' };
-  if (today(sight, 'odd-job').length >= WORK.oddJobsPerDay) return FULL;
+  if (paidWorkLeft(sight).oddJobs === 0) return FULL;
   return { ok: true, amountMinor: job.payMinor, label: job.name };
 };
 

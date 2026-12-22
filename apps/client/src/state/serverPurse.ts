@@ -22,11 +22,13 @@ import {
   purseAnswerSchema,
   purseGuestSchema,
   purseViewSchema,
+  purseWorkLeftSchema,
   type PurseAnswer,
   type PurseGuest,
   type PurseIntent,
   type PurseRefusal,
   type PurseView,
+  type PurseWorkLeft,
 } from '@roomate/shared';
 import { TILL_REFUSAL, firstPlace, type PurchaseReceipt } from '@roomate/sim';
 import { buyable } from '@roomate/content';
@@ -40,6 +42,8 @@ export interface PurseTransport {
   readonly guest: () => Promise<Sent<PurseGuest>>;
   readonly view: (identity: string) => Promise<Sent<PurseView>>;
   readonly intent: (identity: string, intent: PurseIntent) => Promise<Sent<PurseAnswer>>;
+  /** How much paid work the player's day still holds. */
+  readonly workLeft: (identity: string) => Promise<Sent<PurseWorkLeft>>;
 }
 
 type Fetcher = (input: string, init?: RequestInit) => Promise<Response>;
@@ -70,6 +74,12 @@ export function httpPurseTransport(base: string, fetcher: Fetcher): PurseTranspo
     guest: () => ask(PURSE_ROUTES.guest, { method: 'POST' }, read(purseGuestSchema)),
     view: (identity) =>
       ask(PURSE_ROUTES.view, { headers: { Authorization: identity } }, read(purseViewSchema)),
+    workLeft: (identity) =>
+      ask(
+        PURSE_ROUTES.workLeft,
+        { headers: { Authorization: identity } },
+        read(purseWorkLeftSchema),
+      ),
     intent: (identity, intent) =>
       ask(
         PURSE_ROUTES.intents,

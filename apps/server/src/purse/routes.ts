@@ -170,6 +170,11 @@ export function purseRoutes(deps: PurseRouteDeps): express.Router {
     }),
   );
 
+  router.get(
+    PURSE_ROUTES.workLeft,
+    forPlayer((playerId) => deps.purse.workLeft(playerId)),
+  );
+
   router.post(
     PURSE_ROUTES.intents,
     forPlayer((playerId, body) => {

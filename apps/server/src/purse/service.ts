@@ -22,6 +22,7 @@ import type {
   PurseIntent,
   PurseView,
   PurseWearSlot,
+  PurseWorkLeft,
   PurseWornAnswer,
   SpinBeginAnswer,
   SpinRevealAnswer,
@@ -42,6 +43,7 @@ import {
   openRecord,
   purseClock,
   viewOf,
+  workLeftOf,
   type Decision,
   type PurseRecord,
   type SeenChore,
@@ -374,6 +376,12 @@ export class Purse {
   /** Coin out of this purse for a flat's rent jar. The room counts it in. */
   jarPay(playerId: string, pay: JarPay): Promise<JarPayAnswer> {
     return this.apply(playerId, (record) => decideJarPay(record, pay, this.#now()));
+  }
+
+  /** What paid work the player's day still holds, by the count the rules themselves use. */
+  async workLeft(playerId: string): Promise<PurseWorkLeft> {
+    const record = await this.read(playerId);
+    return { settles: this.#serverCoins, ...workLeftOf(record, this.#now()) };
   }
 
   intent(playerId: string, intent: PurseIntent): Promise<PurseAnswer> {

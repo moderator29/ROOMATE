@@ -59,7 +59,14 @@ import {
 import { useProfile } from '../../state/profile.ts';
 import { useJar } from '../../state/jar.ts';
 import { newIntentId } from '../../state/intent.ts';
-import { earnCoin, resendEarnings, type Earned } from '../../state/earn.ts';
+import {
+  askWorkLeft,
+  earnCoin,
+  resendEarnings,
+  workLeftUnasked,
+  type Earned,
+  type PaidWorkLeft,
+} from '../../state/earn.ts';
 import { useGameStore } from '../../game/store.ts';
 import { usePlace } from '../../world/place/placeStore.ts';
 
@@ -166,6 +173,8 @@ export interface ShiftRun {
   /** Made as the shift starts: one run is paid once. */
   readonly runId: string;
   readonly shiftId: string;
+  /** Said before it started: experience only, no pay. */
+  readonly practice: boolean;
   readonly beats: readonly BeatDef[];
   /** Which beat is on screen. */
   readonly at: number;
@@ -183,7 +192,7 @@ export interface WorkDone {
   readonly placeName: string;
   readonly levelledUp: boolean;
   /** Where the wage has got to. Nothing is called paid until it is. */
-  readonly pay: Earned['state'];
+  readonly pay: Earned['state'] | 'practice';
 }
 
 export type WorkResult =
@@ -192,8 +201,12 @@ export type WorkResult =
 export interface WorkStore extends PersistedWork {
   readonly run: ShiftRun | null;
   readonly done: WorkDone | null;
+  /** What is left of the day's paid work, as whoever pays has said it. */
+  readonly payLeft: PaidWorkLeft;
   /** What the Roster said when it last paid, docked or ended. */
   readonly rosterNote: string | null;
+  /** Asks again what is left. On opening a screen that offers work, and after each wage. */
+  readonly askPayLeft: () => Promise<void>;
   readonly startShift: (shiftId: string) => WorkResult;
   readonly answer: (optionId: string) => void;
   readonly carryOn: () => void;
@@ -207,6 +220,25 @@ export interface WorkStore extends PersistedWork {
   /** Rolls the day over and settles any Roster days that have finished. */
   readonly settleDay: (today: number) => void;
   readonly reset: () => void;
+}
+
+/**
+ * Whether a shift or an odd job started now would be paid.
+ *
+ * To be asked, and shown, before anything starts: nobody is let into work
+ * that will not pay without being told. `practice` is offered for
+ * experience only. Not knowing is not a yes, so an unanswered question is
+ * practice as well.
+ */
+export function payFor(kind: 'shift' | 'odd', left: PaidWorkLeft): 'paid' | 'practice' {
+  if (left === 'device') return 'paid';
+  if (left === null) return 'practice';
+  return (kind === 'shift' ? left.shifts : left.oddJobs) > 0 ? 'paid' : 'practice';
+}
+
+/** `payFor`, kept in step with what the server last said. */
+export function useWorkPay(kind: 'shift' | 'odd'): 'paid' | 'practice' {
+  return useWork((s) => payFor(kind, s.payLeft));
 }
 
 /** The sim clock, as the rest of the shell holds it. */
@@ -289,6 +321,7 @@ export const useWork = create<WorkStore>((set, get) => {
         keep();
       }
       told(result);
+      if (get().payLeft !== 'device') void get().askPayLeft();
     });
   };
 
@@ -323,9 +356,10 @@ export const useWork = create<WorkStore>((set, get) => {
    * A shift also counts against the place it was worked at, because standing
    * is per employer: five shifts spread over five sites is a first day at all
    * five, and `standingAt` in the simulation reads that count alone. An odd
-   * job counts against nobody — there is no one there who knows you.
+   * job counts against nobody — there is no one there who knows you. Practice
+   * is not work: it is done for the day and counts for nothing else.
    */
-  const markDone = (id: string, kind: 'shift' | 'odd', placeId?: string): void => {
+  const markDone = (id: string, kind: 'shift' | 'odd' | 'practice', placeId?: string): void => {
     const store = get();
     const here = placeId === undefined ? {} : { [placeId]: siteCount(store, placeId) + 1 };
     set({
@@ -343,7 +377,12 @@ export const useWork = create<WorkStore>((set, get) => {
     ...stored,
     run: null,
     done: null,
+    payLeft: workLeftUnasked(),
     rosterNote: null,
+
+    askPayLeft: async () => {
+      set({ payLeft: await askWorkLeft() });
+    },
 
     startShift: (shiftId) => {
       const shift: ShiftDef | undefined = shiftById(shiftId);
@@ -357,6 +396,7 @@ export const useWork = create<WorkStore>((set, get) => {
         run: {
           runId: newIntentId(),
           shiftId,
+          practice: payFor('shift', get().payLeft) === 'practice',
           beats: beatsForShift(shift, standing.clock.day),
           at: 0,
           grades: [],
@@ -404,6 +444,13 @@ export const useWork = create<WorkStore>((set, get) => {
       });
       spendMinutes(shift.minutes);
       const levelledUp = useProfile.getState().addXp(slip.xp);
+      if (run.practice) {
+        markDone(shift.id, 'practice');
+        const { name, placeName } = shift;
+        set({ run: null, done: { slip, name, placeName, levelledUp, pay: 'practice' } });
+        keep();
+        return;
+      }
       markDone(shift.id, 'shift', shift.placeId);
       const roster = get().roster;
       const worked =
@@ -442,6 +489,13 @@ export const useWork = create<WorkStore>((set, get) => {
       const slip = payForOddJob(job);
       spendMinutes(job.minutes);
       const levelledUp = useProfile.getState().addXp(slip.xp);
+      if (payFor('odd', get().payLeft) === 'practice') {
+        markDone(job.id, 'practice');
+        const { name, placeName } = job;
+        set({ done: { slip, name, placeName, levelledUp, pay: 'practice' } });
+        keep();
+        return { ok: true };
+      }
       markDone(job.id, 'odd');
       keep();
       bank(
@@ -560,10 +614,21 @@ export const MISSES_ALLOWED = WORK.missesAllowed;
 export function useWorkDay(): void {
   const day = useGameStore((s) => s.clock.day);
   const settleDay = useWork((s) => s.settleDay);
+  const askPayLeft = useWork((s) => s.askPayLeft);
+  const payLeft = useWork((s) => s.payLeft);
   useEffect(() => {
     settleDay(day);
-    void resendEarnings();
-  }, [settleDay, day]);
+    void resendEarnings().then(askPayLeft);
+  }, [settleDay, askPayLeft, day]);
+  /* The day that pays is the purse's: ask again as its next one starts. */
+  const nextDayInMs = payLeft === null || payLeft === 'device' ? null : payLeft.nextDayInMs;
+  useEffect(() => {
+    if (nextDayInMs === null) return undefined;
+    const timer = window.setTimeout(() => void askPayLeft(), nextDayInMs + 1000);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [askPayLeft, nextDayInMs]);
 }
 
 /**

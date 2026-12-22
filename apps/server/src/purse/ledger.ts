@@ -29,6 +29,7 @@ import {
   buyOnce,
   firstPlace,
   ownedOnce,
+  paidWorkLeft,
   priceAt,
   type Seller,
   stacksInBag,
@@ -61,6 +62,7 @@ import type {
   PurseRefusal,
   PurseView,
   PurseWearSlot,
+  PurseWorkLeft,
   PurseWorn,
   PurseWornAnswer,
 } from '@roomate/shared';
@@ -667,6 +669,15 @@ const SIM_DAY_MS = CLOCK.secondsPerSimHour * 24 * 1000;
  */
 export function purseSimDay(record: Pick<PurseRecord, 'openedAt'>, now: number): number {
   return Math.floor(Math.max(0, now - record.openedAt) / SIM_DAY_MS) + 1;
+}
+
+/** How much paid work this purse's day still holds, and when the next day starts. */
+export function workLeftOf(record: PurseRecord, now: number): Omit<PurseWorkLeft, 'settles'> {
+  const day = purseSimDay(record, now);
+  return {
+    ...paidWorkLeft({ day, earned: earningsOf(record) }),
+    nextDayInMs: Math.max(1, Math.ceil(record.openedAt + day * SIM_DAY_MS - now)),
+  };
 }
 
 /**

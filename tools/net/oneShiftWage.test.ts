@@ -27,8 +27,8 @@ const BINS = 'shift-the-bins';
 
 let server: PurseServer;
 let purse: Purse;
-/** `drop`: the server settles the ask and the answer is lost on the way back. */
-let line: 'up' | 'down' | 'drop' = 'up';
+/** `drop`: the ask is settled and the answer lost on the way back. `gone`: nothing answers at all. */
+let line: 'up' | 'down' | 'drop' | 'gone' = 'up';
 const saved = new Map<string, string>();
 
 interface Client {
@@ -76,6 +76,7 @@ beforeEach(() => {
     location: { protocol: 'http:', hostname: 'localhost', search: '', pathname: '/' },
   });
   vi.stubGlobal('fetch', async (input: string, init?: RequestInit) => {
+    if (line === 'gone') throw new TypeError('no server');
     const asksForCoin = input.endsWith('/purse/intents');
     if (asksForCoin && line === 'down') throw new TypeError('the line is down');
     const response = await realFetch(input, init);
@@ -90,7 +91,13 @@ afterEach(async () => {
   await server.stop();
 });
 
-function workShift({ work, game, place }: Client, id = PORTER, day = 3): void {
+async function workShift(client: Client, id = PORTER, day = 3): Promise<void> {
+  // What the board does on opening: asks what is left before anything is offered.
+  await client.work.useWork.getState().askPayLeft();
+  playShift(client, id, day);
+}
+
+function playShift({ work, game, place }: Client, id: string, day: number): void {
   const shift = shiftById(id);
   if (shift === undefined) throw new Error(`no shift ${id}`);
   place.usePlace.getState().placeAt(shift.placeId, { x: 0, z: 0, facing: 0 });
@@ -135,7 +142,7 @@ describe('with the server settling work', () => {
 
   it('a shift pays the card’s wage there, nothing here, and the slip shows that wage', async () => {
     const client = await open();
-    workShift(client);
+    await workShift(client);
     expect(client.work.useWork.getState().done?.pay).toBe('waiting');
     await answered(client);
     expect({ server: await serverGot(), device: deviceGot(client) }).toEqual({
@@ -155,6 +162,7 @@ describe('with the server settling work', () => {
     const client = await open();
     const job = oddJobById(BINS);
     if (job === undefined) throw new Error('no bins');
+    await client.work.useWork.getState().askPayLeft();
     client.place.usePlace.getState().placeAt(job.placeId, { x: 0, z: 0, facing: 0 });
     expect(client.work.useWork.getState().takeOddJob(BINS)).toEqual({ ok: true });
     await answered(client);
@@ -164,19 +172,58 @@ describe('with the server settling work', () => {
     });
   }, 30_000);
 
-  it('a device that says it is another day is not paid for a third shift', async () => {
+  it('says a third shift is practice before it starts, whatever day the device thinks it is', async () => {
     const client = await open();
-    workShift(client, PORTER, 3);
+    const store = client.work.useWork;
+    const left = () => client.work.payFor('shift', store.getState().payLeft);
+    await workShift(client, PORTER, 3);
     await answered(client);
-    workShift(client, 'crate-sort', 4);
+    await vi.waitFor(() => expect(store.getState().payLeft).toMatchObject({ shifts: 1 }));
+    await workShift(client, 'crate-sort', 4);
+    await answered(client);
+    await vi.waitFor(() =>
+      expect(store.getState().payLeft).toMatchObject({ shifts: 0, oddJobs: 4 }),
+    );
+    expect(left()).toBe('practice');
+
+    const two = await serverGot();
+    const taught = client.profile.useProfile.getState().xp;
+    const known = store.getState().shiftsWorked;
+    await workShift(client, PORTER, 5);
+    // Told so on the slip as well, at once: nothing was asked and nothing is on its way.
+    expect(store.getState().done?.pay).toBe('practice');
+    expect(saved.get('roomate.coin.asks.v1')).toBe('[]');
+    expect(client.profile.useProfile.getState().xp).toBeGreaterThan(taught);
+    expect(store.getState().shiftsWorked).toBe(known);
+    expect({ server: await serverGot(), device: deviceGot(client) }).toEqual({
+      server: two,
+      device: 0,
+    });
+  }, 30_000);
+
+  it('the last paid shift worked in another tab first: the server says no, and nothing is paid here', async () => {
+    const client = await open();
+    await workShift(client, PORTER, 3);
+    await answered(client);
+    await workShift(client, 'crate-sort', 4);
     await answered(client);
     const two = await serverGot();
-    workShift(client, PORTER, 5);
+    // What this tab last heard is out of date.
+    client.work.useWork.setState({ payLeft: { shifts: 1, oddJobs: 4, nextDayInMs: 60_000 } });
+    playShift(client, PORTER, 5);
     await answered(client, 'refused');
     expect({ server: await serverGot(), device: deviceGot(client) }).toEqual({
       server: two,
       device: 0,
     });
+  }, 30_000);
+
+  it('with nobody to ask it is practice: not knowing is not a promise', async () => {
+    const client = await open();
+    line = 'gone';
+    await workShift(client);
+    expect(client.work.useWork.getState().done?.pay).toBe('practice');
+    expect(deviceGot(client)).toBe(0);
   }, 30_000);
 
   it('days on the Roster that went by while he was away are not paid in a heap', async () => {
@@ -202,7 +249,7 @@ describe('when the line goes down', () => {
     async (how) => {
       const client = await open();
       line = how;
-      workShift(client);
+      await workShift(client);
       await vi.waitFor(() => expect(saved.get('roomate.coin.asks.v1')).toContain(PORTER), 5000);
       await new Promise((resolve) => setTimeout(resolve, 200));
       expect(client.work.useWork.getState().done?.pay).toBe('waiting');
@@ -226,7 +273,7 @@ describe('with the server leaving work to the device', () => {
   it('the device pays what it worked out, once, and the server nothing', async () => {
     await serve(false);
     const client = await open();
-    workShift(client);
+    await workShift(client);
     await answered(client);
     await client.earn.resendEarnings();
     expect({ server: await serverGot(), device: deviceGot(client) }).toEqual({
@@ -239,7 +286,7 @@ describe('with the server leaving work to the device', () => {
     await serve(true);
     vi.stubEnv('VITE_PURSE', '');
     const client = await open();
-    workShift(client);
+    await workShift(client);
     expect(client.work.useWork.getState().done?.pay).toBe('paid');
     expect(deviceGot(client)).toBe(PLAYED);
     expect(saved.has('roomate.purse.guest.v1')).toBe(false);

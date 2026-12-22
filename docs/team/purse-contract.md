@@ -139,6 +139,8 @@ Built: with `params.venueId`, the server looks the venue up in content (`venueBy
 
 **Work.** A shift pays the wage on its card, raised by the rung the server has counted at that place (`STANDING`: 7 percent more after every five shifts, three times), in whole Coins; two a day. An odd job pays its card; four a day. A day on the Roster pays once a day and never for days gone by: in full when the server settled the expected shift that day, docked when it did not, and nothing after two docked days running until the shift is worked. Grades, lateness and any score are not read. A run id pays once. What the server cannot see, and does not pretend to: that the shift was really played, where he stood, the hour, his level or his papers. The two a day is what bounds that.
 
+**What is left, asked before a shift starts** (the coordinator's ruling). `GET /purse/work-left` answers `{ settles, shifts, oddJobs, nextDayInMs }`, by the same count the rules refuse with. On the client: `askPayLeft()` on the work store asks, `useWorkPay('shift' | 'odd')` says `paid` or `practice`, and `payFor(kind, left)` is the plain function under it. Nothing left, or nobody to ask, is `practice`: offered as unpaid, for experience, and marked so before it is pressed. Whether a run is practice is fixed as it starts. The purse's day does not move on with settled work.
+
 **Chores and the day bonus** keep their own switches and are paid by the room (`backend-contract.md`, sections 3 and 3b). An hourly ceiling (`PURSE_SERVER.earnPerHourMinor`) stands over everything.
 
 ## 9. Guests, visits and offline

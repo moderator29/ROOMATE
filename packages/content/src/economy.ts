@@ -153,7 +153,7 @@ export const PURSE_SERVER = {
   /**
    * The most one player may earn in any hour, across every rule. Three of
    * the best days there are, since a sim day is 36 minutes and an hour can
-   * touch three: `income.test.ts` holds it above that.
+   * touch three. `income.test.ts` holds it between that and a twentieth more.
    */
   earnPerHourMinor: coins(3200),
   /** How many ledger lines a view carries, newest first. */

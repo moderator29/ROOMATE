@@ -42,6 +42,7 @@ import { Clock, Hammer, Info, MapPin, Stamp, Timer, TriangleAlert } from '../lif
 import { useRouter } from '../../state/router.ts';
 import { useJar, useJarInStep } from '../../state/jar.ts';
 import { useProfile } from '../../state/profile.ts';
+import type { PaidWorkLeft } from '../../state/earn.ts';
 import { Coins } from '../parts/Coins.tsx';
 import { ScreenSheet } from '../../shell/ScreenSheet.tsx';
 import {
@@ -50,6 +51,7 @@ import {
   useWork,
   useWorkDay,
   useWorkHarness,
+  useWorkPay,
   workStanding,
 } from './workStore.ts';
 import { JobSheet } from './JobSheet.tsx';
@@ -122,6 +124,17 @@ function PlaceLead({ placeName }: { readonly placeName: string }): React.JSX.Ele
   return brand === undefined ? null : <BrandTile brand={brand} />;
 }
 
+/** What is left of the day's paid work, said before anything is started. */
+function payLeftNotes(left: PaidWorkLeft): readonly string[] {
+  if (left === 'device') return [];
+  if (left === null) return [tw('work.left.unknown')];
+  if (left.shifts === 0 && left.oddJobs === 0) return [tw('work.left.none')];
+  return [
+    tw('work.left.shifts', { count: formatNumber(left.shifts) }),
+    tw('work.left.odd', { count: formatNumber(left.oddJobs) }),
+  ];
+}
+
 function hourText(hour: number): string {
   return formatClock({ day: 1, minuteOfDay: (hour % 24) * 60 });
 }
@@ -144,6 +157,9 @@ export function WorkScreen(): React.JSX.Element {
   const signOnTo = useWork((s) => s.signOnTo);
   const handKeysBack = useWork((s) => s.handKeysBack);
   const purseMinor = useProfile((s) => s.coinsMinor);
+  const payLeft = useWork((s) => s.payLeft);
+  const shiftPay = useWorkPay('shift');
+  const oddPay = useWorkPay('odd');
 
   const [refusal, setRefusal] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -235,6 +251,7 @@ export function WorkScreen(): React.JSX.Element {
                       }),
                     ]),
                 ...(elsewhere ? [tw('work.summary.there')] : []),
+                ...payLeftNotes(payLeft),
               ]}
               testId="work-now"
             />
@@ -297,7 +314,11 @@ export function WorkScreen(): React.JSX.Element {
                   <div className={styles.head}>
                     <PlaceLead placeName={shift.placeName} />
                     <h3 className={styles.name}>{shift.name}</h3>
-                    <Coins amountMinor={shift.payMinor} size="row" testId={`pay-${shift.id}`} />
+                    {shiftPay === 'paid' ? (
+                      <Coins amountMinor={shift.payMinor} size="row" testId={`pay-${shift.id}`} />
+                    ) : (
+                      <Badge tone="quiet">{tw('work.practice')}</Badge>
+                    )}
                   </div>
                   <p className={styles.line}>{shift.line}</p>
                   <p className={styles.meta}>
@@ -349,9 +370,11 @@ export function WorkScreen(): React.JSX.Element {
                       testId={`start-${shift.id}`}
                     >
                       {offer.ok
-                        ? late > 0
-                          ? tw('work.status.late')
-                          : tw('work.start')
+                        ? shiftPay === 'practice'
+                          ? tw('work.start.practice')
+                          : late > 0
+                            ? tw('work.status.late')
+                            : tw('work.start')
                         : offer.refusal === 'not-here'
                           ? tw('work.start.there')
                           : tw('work.start')}
@@ -377,7 +400,11 @@ export function WorkScreen(): React.JSX.Element {
                   <div className={styles.head}>
                     <PlaceLead placeName={job.placeName} />
                     <h3 className={styles.name}>{job.name}</h3>
-                    <Coins amountMinor={job.payMinor} size="row" testId={`pay-${job.id}`} />
+                    {oddPay === 'paid' ? (
+                      <Coins amountMinor={job.payMinor} size="row" testId={`pay-${job.id}`} />
+                    ) : (
+                      <Badge tone="quiet">{tw('work.practice')}</Badge>
+                    )}
                   </div>
                   <p className={styles.line}>{job.line}</p>
                   <p className={styles.meta}>
@@ -403,7 +430,7 @@ export function WorkScreen(): React.JSX.Element {
                     >
                       {!offer.ok && offer.refusal === 'not-here'
                         ? tw('work.start.there')
-                        : tw('work.start.odd')}
+                        : tw(oddPay === 'practice' ? 'work.start.practice' : 'work.start.odd')}
                     </Button>
                   </div>
                   {offer.ok || offer.refusal === 'not-here' ? null : (

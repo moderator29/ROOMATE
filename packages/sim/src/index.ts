@@ -97,4 +97,5 @@ export * from './face/reaction.js';
 export * from './social/duet.js';
 export * from './purse/rule.js';
 export * from './purse/starter.js';
+export { paidWorkLeft } from './purse/work.js';
 export * from './purse/rent.js';

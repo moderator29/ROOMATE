@@ -19,6 +19,13 @@ import { Coins } from '../parts/Coins.tsx';
 import { useWork, type WorkDone } from './workStore.ts';
 import styles from './work.module.css';
 
+/** What the slip says in place of a figure. */
+const UNPAID = {
+  waiting: 'work.paid.waiting',
+  refused: 'work.paid.refused',
+  practice: 'work.paid.practice',
+} as const;
+
 export interface PaySlipCardProps {
   readonly done: WorkDone;
 }
@@ -49,7 +56,7 @@ export function PaySlipCard({ done }: PaySlipCardProps): React.JSX.Element {
         <Coins amountMinor={slip.payMinor} size="hero" sign="in" exact testId="slip-total" />
       ) : (
         <p className={styles.slipLine} role="status" data-testid={`slip-${pay}`}>
-          {tw(pay === 'waiting' ? 'work.paid.waiting' : 'work.paid.refused')}
+          {tw(UNPAID[pay])}
         </p>
       )}
 

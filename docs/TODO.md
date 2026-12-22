@@ -81,6 +81,11 @@ Priority B, connected lifestyle systems:
   - [ ] Flatmates: the client's `net/flatmates.ts` source; saved with the home; measured with the load tool; several players seen by the sim (bodies')
   - [x] Flatmates: the client's `net/flatmates.ts` source; measured with the load tool at 240 flats; the sim change for several players written as a note
   - [x] Devices a flat's room keeps (fans, AC, television), behind `ROOM_SERVER_DEVICES` (off), saved with the home; client adapter `net/devices.ts`
+  - [x] Devices come from the room's own place, not one named flat (`devicesRoom.test.ts`, "a room of another place")
+  - [x] Action contract, server half (`docs/team/action-contract.md`); the plan page in `docs/team/SCALE-PLAN.md` section 11; what is tied to the present flat (`docs/team/place-ties.md`)
+  - [ ] Build the action contract's first step: the `phase` message, three new phases, their timeouts, behind `ROOM_SERVER_ACTIONS` (off); waits for clip lengths in content
+  - [ ] The room is told its place and builds its floor from it (`place-ties.md` rows 1, 3, 4, 5, 9); waits for world's new id
+  - [ ] Placed furniture saved with the home; outfit and profile presets on the server; what a player sees after a restart, measured
   - [ ] Placed furniture saved with the home; character, profile and outfit presets on the server; session recovery after a restart
   - [ ] Needs on the server
   - [x] Eight more interiors enforced (ten in all), each walked by a bot in a real room; lift places and the airport wait

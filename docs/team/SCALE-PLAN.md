@@ -165,3 +165,49 @@ tools/dev/heavy.sh tools/load/run.sh 2610 12 "25:0 100:0 240:0 0:10 0:40"
 ```
 
 Arguments: port, seconds per run, and a list of `flats:places`. Each flat holds 4 bots and each place 16. Use ports 2610 to 2619. To measure a server's ceiling, run the bots from other machines with `tools/load/bots.ts --url <server>` and stay under about 900 bots per bot process. For two processes: `tools/dev/heavy.sh tools/load/run-two.sh 12 120 0` (seconds, flats per bot group, places per bot group); it needs `redis-server` on the machine and uses ports 2610, 2611 and 2617.
+
+## 11. What is not built: one page (plan only, 22 December)
+
+Sizes: S is days, M is a week or two, L is more. "Needs" names what must exist first. **Founder** marks what needs his account or money. Every item is behind a switch that is off, with tests against a real server, and its migration in the repo only.
+
+| What                                                                                                                                                                                                                                                                                                | Size                    | Needs                                                                                                          | Founder                                                           |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- | -------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| **Jobs and rewards decided by the server.** A shift is an action the room times (`docs/team/action-contract.md`); pay goes through the purse with a key per shift, as chore pay does. Achievements are rows written by the server when a rule in `packages/sim` says so, never claimed by a client. | M                       | The action contract; the job rules moved from the client into `packages/sim` (economy lane)                    | No                                                                |
+| **Messages that outlive a room** ("while you were out", the fridge board). One table of notes per home and per player, written by the room, read on join. Push to a phone that is closed is a different thing and is not planned.                                                                   | S for notes, L for push | Saved homes (built); for more than one process, Postgres                                                       | Postgres role for real players; push needs a push service account |
+| **Invitations and friends.** A friend is a pair of purse ids, both sides agreed. An invite is a short-lived code for a flat that names its process. "Friends land in the same copy of a place" is matchmaking preferring a copy a friend is in.                                                     | M                       | Accounts (a guest's friends die with the browser); shared presence across processes (built behind `REDIS_URL`) | Redis and Postgres accounts                                       |
+| **Regions and autoscaling.** Stages 2 and 3 in section 6.                                                                                                                                                                                                                                           | L                       | Stage 1 running on a real host with metrics                                                                    | Host, Redis, metrics accounts; money every month                  |
+| **Cost per active player.** Cannot be honest before stage 1 runs on the real host: it is the host's price divided by the players one process held there. The method is section 10 run on that host; what is measured here is one machine shared with other work.                                    | S once hosted           | A hosted process and a price                                                                                   | The host's bill                                                   |
+| **Monitoring and error tracking.** Tick time, loop delay, rooms, players, purse write time, exported; errors reported.                                                                                                                                                                              | S                       | Nothing in code                                                                                                | Two accounts                                                      |
+
+### A world of many districts: what a room is
+
+- **One room per place, as today.** A district, a shop interior, a home and a train carriage are each a room with a cap, found by place id. Thousands of places do not mean thousands of open rooms: a room exists only while somebody is in it, and section 3's numbers are per open room.
+- **Handover is leave and join, not a moving boundary.** Walking through a door or over a district edge, the client joins the next place's room and leaves the last one once the next has answered, so there is never a moment in neither. The next room may be on another process; the matchmaker's answer already carries the address (section 3a).
+- **What follows the player** is what is not in a room: the purse, owned things, the worn outfit, the home they belong to, friends. Needs must join that list (they are each client's own today). What does not follow: a seat, a hold, a place in a queue; those end when he leaves, as they do now.
+- **A handover ticket stops a jump.** The room being left signs "this player left through exit E at time T"; the room being joined puts them at E's other side and nowhere else. Without it a client can name any spawn. Size S on top of the join that exists.
+- **District edges.** A player near an edge does not see across it. If the design wants that, it is stage 4's interest management and is L. Until asked for, edges are placed where a view is closed (a tunnel, a bridge, a bend).
+- **Friends in the same copy** and **16 in a place** stay as in section 7.
+- Size of the whole: M, after the world lane fixes how places are named and joined.
+
+### A driven car: who is right about where it is
+
+The client drives and predicts, as it does on foot. The server does not simulate the car; it refuses what a car cannot do. The smallest rule that stops a teleport is the one the pose already has, with the car's own numbers:
+
+1. A car is a thing in the room with one driver (a hold on its driver's seat, so two clients cannot drive one car).
+2. While driving, the driver's pose is the car's. Each pose is checked as now: not further from the last accepted one than **the car's top speed from content × the time since, plus the slack**, and inside the place's bounds. A pose that fails is refused and the client is sent back to the last good one.
+3. Top speed comes from the vehicle's row in content, not from the message. Today the check uses the fastest vehicle for everybody in a street (`MULTIPLAYER.maxPoseSpeed`), so a walker may move at car speed; with the seat known, a walker gets walking speed and a driver gets that car's.
+4. Getting out puts the player at the car, within reach. The car stays where its last accepted pose left it and is in room state for everybody.
+5. Not checked at first: walls and other cars (the server holds no street geometry). That is a second step, with the district's solids from content, and it is the same code as the enforced interiors.
+
+The message wanted from `d22-drive`: nothing new for moving. The driver keeps sending the pose it sends now, and the car is named by the hold.
+
+```ts
+// in
+claim   { requestId, objectId: carId, verb: 'drive' }      // take the wheel
+pose    { x, z, facing, speed }                             // as now, 10 a second; it is the car's while driving
+release { objectId: carId }                                 // get out
+// out, in room state, for everybody
+cars[carId] { modelId, x, z, facing, speed, driver /* session id or '' */ }
+```
+
+No velocity vector, no "I am at", no top speed and no car position apart from the driver's pose ever comes from the client. Passengers are holds on the other seats and send no pose while seated. Size M; needs the vehicle table in content with a top speed per model, and the drive lane's word on reverse and on being pushed.

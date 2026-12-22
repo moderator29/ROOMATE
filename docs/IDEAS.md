@@ -2801,3 +2801,10 @@ The full list is `docs/recommendations/UPGRADES-22DEC.md`: 208 items by area, a 
 3. **U-097 and U-098 Getting into the car is the start of driving.** Door, seat, the camera swings behind, and an upright phone layout with steering under the left thumb and a pedal strip under the right. Large; drive, controls, HUD.
 4. **U-020, U-021 and U-022 The HUD on the edges, one action key, and presses with weight.** Choice cards become bottom sheets, one round key shows the nearest thing, every key sinks and ticks with a haptic and no sound. Small to medium; HUD, design.
 5. **U-001, U-005, U-006 and U-010 The first three screens as one product.** Loading is the flat's front door, one ink logo, the title is the live flat, and character creation puts the raccoon on a stage that fills the screen. Small to medium; load, design.
+
+## 22 December, backend: from the action contract and the districts plan
+
+- **A handover ticket between rooms.** The room a player leaves signs which exit they took; the room they join puts them at its other side. Stops a client naming any spawn in a world of many places. Small.
+- **A guard that clip lengths in content equal the clips.** The server times enter and leave from content; a test fails when a clip is recut and the number is not. Small, needs motion.
+- **Walkers at walking pace in streets.** A street lets everybody move at the fastest car's pace today. With a driver's seat held, only the driver gets a car's speed. Small, with the drive lane.
+- **A place id on every saved home.** So a home is never restored into the wrong floor when homes get different sizes. One nullable column. Small.

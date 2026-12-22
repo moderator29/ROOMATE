@@ -122,12 +122,21 @@ float districtNoise(vec2 p) {
     u.y
   );
 }
+/* A graphics card reads a map's size off a block of two by two pixels. Where a
+   curved piece turns from one axis to the next, pixels of one block chose
+   differently and left a broken line of stray pixels along the turn: all four
+   choose by the normal at the middle of their block. */
+vec3 districtFacing() {
+  vec2 side = mod(floor(gl_FragCoord.xy), 2.0) - 0.5;
+  return vDistrictNormal - side.x * dFdx(vDistrictNormal) - side.y * dFdy(vDistrictNormal);
+}
 vec2 districtUv() {
-  vec3 n = abs(vDistrictNormal);
+  vec3 facing = districtFacing();
+  vec3 n = abs(facing);
   vec2 p;
   if (n.y >= n.x && n.y >= n.z) p = vec2(vDistrictWorld.x, -vDistrictWorld.z);
-  else if (n.x >= n.z) p = vec2(vDistrictWorld.z * sign(vDistrictNormal.x), vDistrictWorld.y);
-  else p = vec2(-vDistrictWorld.x * sign(vDistrictNormal.z), vDistrictWorld.y);
+  else if (n.x >= n.z) p = vec2(vDistrictWorld.z * sign(facing.x), vDistrictWorld.y);
+  else p = vec2(-vDistrictWorld.x * sign(facing.z), vDistrictWorld.y);
   return p * uDistrictTile;
 }
 `;
@@ -141,8 +150,30 @@ const MACRO = /* glsl */ `
 }
 `;
 
-function patch(
-  shader: WebGLProgramParametersWithUniforms,
+/** The varyings three samples a standard material's maps with, and the switch that declares each. */
+const MAP_UVS = {
+  vMapUv: 'USE_MAP',
+  vNormalMapUv: 'USE_NORMALMAP',
+  vRoughnessMapUv: 'USE_ROUGHNESSMAP',
+  vMetalnessMapUv: 'USE_METALNESSMAP',
+  vAoMapUv: 'USE_AOMAP',
+} as const;
+
+/*
+ * Every map is read where the point is in the world. Told to the compiler,
+ * just after three declares the names, and not done by searching the text:
+ * this runs before three writes its `#include` lines out, so a search of
+ * main() found none of them and every face wore one whole tile whatever its
+ * size (until 22 December). The lines themselves stay, because other patches
+ * look for them (`winter/snowCover.ts`).
+ */
+const SAMPLE_BY_WORLD = Object.entries(MAP_UVS)
+  .map(([name, on]) => `#ifdef ${on}\n#define ${name} dUv\n#endif`)
+  .join('\n');
+
+/** Exported for its test: what every material here does to three's shader. */
+export function patch(
+  shader: Pick<WebGLProgramParametersWithUniforms, 'uniforms' | 'vertexShader' | 'fragmentShader'>,
   tile: { value: number },
   macro: { value: number },
 ): void {
@@ -151,12 +182,11 @@ function patch(
   shader.vertexShader = shader.vertexShader
     .replace('#include <common>', `#include <common>\n${VERTEX_PARS}`)
     .replace('#include <project_vertex>', `#include <project_vertex>\n${VERTEX_MAIN}`);
-  const [head = '', body = ''] = shader.fragmentShader.split('void main() {');
-  const uvNames = /\b(vMapUv|vNormalMapUv|vRoughnessMapUv|vMetalnessMapUv|vAoMapUv)\b/g;
-  shader.fragmentShader =
-    head.replace('#include <common>', `#include <common>\n${FRAGMENT_PARS}`) +
-    'void main() {\n  dUv = districtUv();' +
-    body.replace(uvNames, 'dUv').replace('#include <map_fragment>', MACRO);
+  shader.fragmentShader = shader.fragmentShader
+    .replace('#include <common>', `#include <common>\n${FRAGMENT_PARS}`)
+    .replace('#include <uv_pars_fragment>', `#include <uv_pars_fragment>\n${SAMPLE_BY_WORLD}`)
+    .replace('void main() {', 'void main() {\n  dUv = districtUv();')
+    .replace('#include <map_fragment>', MACRO);
 }
 
 /** True for a material whose maps belong to the shared cache. */

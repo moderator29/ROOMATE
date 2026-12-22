@@ -28,11 +28,13 @@ What the system has no primitive for, on purpose: an uppercase label, a glass pa
 One rule, decided once:
 
 - **Ink is for anything drawn over the live world.** The HUD, a prompt beside an object, a toast, a quick sheet opened mid-play at night. Ink controls with light icons sit on any 3D frame and read.
-- **Daylight is for anywhere the player stops to choose or read.** Title, sign-in, character creation, wardrobe, shops, wallet, map, settings, pause, every full screen and every sheet by default.
+- **A sheet opened over play follows the clock.** Daylight by day, ink while the city's lamps are on (18:42 to 06:12, `LAMPS` in `packages/content`): the HUD's sheets, the quick shop, the Jar pulled up mid-play. It says `ground="clock"`. The ground is settled as the sheet opens and never turns over in the player's hands.
+- **One exception, the city map.** Its picture turns to night with the hour, so its own sheet and buttons turn with it, eased: `ground="clock-live"`, or `useGround('clock-live')` spread on whatever holds its buttons. No other full screen does this.
+- **Daylight is for anywhere the player stops to choose or read.** Title, sign-in, character creation, wardrobe, shops, wallet, map, settings, pause, every full screen, and every sheet that is not over play.
 - **The raccoon and the world supply the picture.** A full screen that has a raccoon or a place shows it, on a stage, with the interface on daylight beside or under it. A screen is never a stack of grey panels.
 - **Loading belongs to the screen it leads to.** The first load is daylight with the mark; there is no separate purple loading identity.
 
-A ground is set with `<Surface ground="day">` or `<Surface ground="ink">` (or `data-rm` on any element). Everything inside reads role tokens (`--rm-surface`, `--rm-text`, `--rm-fill` ...) and changes with it; a component never asks which ground it is on. Toasts set their own ground to ink.
+A ground is set with `<Surface ground="day">` or `<Surface ground="ink">` (or `data-rm` on any element). Everything inside reads role tokens (`--rm-surface`, `--rm-text`, `--rm-fill` ...) and changes with it; a component never asks which ground it is on. `Surface`, `Sheet` and the `useGround` hook take the same four words: `day`, `ink`, `clock`, `clock-live`. Toasts set their own ground to ink.
 
 ## 3. Tokens
 
@@ -88,7 +90,7 @@ Twelve words or fewer per line in the game. Numbers that change use `number` so 
 - One stroke weight (`--rm-icon-stroke`). An icon takes the colour of the text beside it. Never filled, never two-tone, never an emoji.
 - A kit component takes the glyph itself (`icon={Shirt}`), never an element, so no screen picks its own size or weight.
 - An icon alone is a button only with a `label`. If two icons could mean the same thing, one of them goes.
-- **One coin mark.** The crown from the wordmark on a gold disc: the brand's coin (`public/brand/coin.svg`) drawn flat for the interface (gold face, darker rim, the crown in ink; no gradient, no outline) so it reads at 16 px on both grounds. It is `Coin` in the kit and `Price` draws it; nothing else draws a coin. The letter-in-a-circle the kit first shipped and the Lucide coins in older screens are retired as screens move over.
+- **One coin mark.** ROOMATE's R in ink on a gold disc with a darker rim: flat, three colours, no gradient and no outline, heavy enough to read at 16 px on both grounds. It is `Coin` in the kit and `Price` draws it; nothing else draws a coin. The crown belongs to the logo, so `public/brand/coin.svg` is not used for money. Older screens that still show that file or the Lucide coins move to the kit's `Coin` as they are touched.
 
 ## 5. Components
 
@@ -157,13 +159,9 @@ The older interface loads Baloo 2 (two weights) and Nunito (three): 5 latin file
 
 ## 9. The raccoon, and the cast under light
 
-**One raccoon everywhere.** The interface shows the real 3D model, lit and posed, through `RaccoonStage` (character creation, wardrobe, a shop's try-on, profile), and a still of that same model through `Portrait`: the cast's posed cut-outs in `public/media/landing/cast/` (the media lane's, the same pictures the landing page uses), whole or cropped to head and shoulders with one crop for every raccoon. No drawn stand-in, no paper doll, no T-pose, no empty box. One stage per screen: it is one canvas, and it stops drawing off screen and when the tab is hidden.
+**One raccoon everywhere.** The interface shows the real 3D model, lit and posed, through `RaccoonStage` (character creation, wardrobe, a shop's try-on, profile), and a still of that same model through `Portrait` (a row, a toast, an empty state, the stage's first paint). No drawn stand-in, no paper doll, no empty box. One stage per screen: it is one canvas, and it stops drawing off screen and when the tab is hidden.
 
 **The stage is a lit place.** It stands on the ground's own set (`STAGE_SETS` in `packages/content/src/stage.ts`): a sweep of light and a lit floor with a soft two-lobe contact shadow, in the daylight or the ink palette. `plate={false}` gives a see-through canvas where the screen itself is the backdrop.
-
-**A sense of place, and of life.** On a set the sweep carries a floor line and a doorway of light behind him (`STAGE_PLACE`): enough to say he has just come in, and nothing else. He breathes and shifts his weight, and his head is held with his body so the idle cannot lift his chin or turn him away. When he is picked his face makes its one reaction (`STAGE_GREETING`, from the expressions the game already has) and then rests; a newly picked raccoon steps in from the side instead of popping. `still` holds one frame for a picture or a measurement.
-
-**What a stage may offer to change.** Only what has a real model. Worn things are listed only when `hasArt` says they have a fitted model (none today, so creation has no Look step). Build is not offered: it scales the model per axis (girth and height, 0.9 to 1.15), and a rescaled raccoon has not been shown to fit a seat, a bed or a grip.
 
 **The rig** (`STAGE_LIGHTS`, `CHARACTER_LIGHT`): no filmic tone mapping on the stage (colour goes straight from linear to the screen, so a bake is not washed out); a near-white sky and warm ground hemisphere at 3.1; a soft warm key from front left above at 2.3; a warm rim at 1.2 and a cool kicker at 0.5 behind; the character's own wrapped key and edge light at 0.10 and 0.14; environment at 0.45 for gold and lenses.
 
@@ -182,21 +180,6 @@ The older interface loads Baloo 2 (two weights) and Nunito (three): 5 latin file
 | Freeloader cheek fur | 0.67, 0.55, 0.67            | 0.69, 0.59, 0.67                 |
 
 Value is within 0.05 of the sheet on every fur and cloth patch but the Bill-Payer's trousers (0.09 dark). Brown fur saturation is within 0.08. Not met: the Bill-Payer's greys are 0.07 to 0.18 under the sheet's saturation; his sheet is a lavender grey and his bake is a neutral one, and lifting a near-grey paints a false tint (tried: purple fur, teal trousers), so they are left neutral.
-
-**Lenses, raccoon by raccoon** (each checked against his own sheet in `docs/refs/characters/`, 22 December):
-
-| On his sheet                                  | Who                                                    | On the stage                                                                                                                                                                                                                             |
-| --------------------------------------------- | ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Dark sunglasses, eyes hidden                  | Boss, Shopkeeper, Cook, Server, Caretaker, Musician    | Dark lenses, eyes hidden: as drawn. The Boss's lens measures 0.14 median luminance against 0.09 on his sheet, highlight 0.42 to 0.52 against 0.51.                                                                                       |
-| Dark sunglasses with at most a hint of an eye | Crypto Degen, Night Owl, Gym Bro, Tech Bro, Influencer | Crypto Degen, Night Owl and Gym Bro are drawn by the face rig with eyes showing through a tint, which is more than their sheets show and is the face rig's choice for expression; Tech Bro and Influencer are dark, as their sheets are. |
-| Clear or lightly tinted glasses, eyes read    | Bill-Payer, Freeloader                                 | Eyes with an iris and a pupil behind the lens. Lens luminance, sheet to stage: Bill-Payer 0.12 to 0.15, Freeloader 0.15 to 0.14; white of the eye, Freeloader 0.53 to 0.59.                                                              |
-| Clear glasses, eyes read                      | Night Nurse, Student                                   | Clear glasses with the eyes showing: as drawn.                                                                                                                                                                                           |
-| No glasses                                    | Meter Man                                              | No glasses: as drawn. His sheet has heavy lids; the stage's greeting opens them.                                                                                                                                                         |
-| Dark sunglasses, eyes hidden                  | Delivery Rider, Banker                                 | Both are drawn by the face rig with open eyes and no dark lens, which is more eye than their sheets show: the same knowing question as the three above.                                                                                  |
-
-So no lens on the stage is darker than its sheet. The open question is the other way round (five raccoons show more eye than their sheets: Crypto Degen, Night Owl, Gym Bro, Delivery Rider and Banker), and it belongs to the face rig's owner.
-
-**The whole cast on one sheet** (`docs/screens/t22-design/cast/all-eighteen-stage.jpg`): `tools/design/cast-light.ts` with the eighteen ids and a settle of 800 ms, then `tools/design/cast-sheet.py`; the exact commands are at the top of that file. The stage is held on one frame (`still`), so two runs give the same picture.
 
 **Method**, so anyone can repeat it: with the dev server up, `flock -w 1500 /tmp/roomate-render.lock pnpm tsx tools/design/cast-light.ts http://localhost:<port> <dir>` photographs each raccoon bare and facing front on the stage; `python3 tools/design/cast-light.py <dir>` samples named square patches (listed in that file, picked once by eye in both pictures) and prints both numbers and the difference. A change to the rig, the grade or a model is checked with it before it lands.
 

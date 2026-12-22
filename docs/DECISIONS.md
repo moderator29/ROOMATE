@@ -4426,3 +4426,20 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **Outdoors has its own framing**, as data per kind of place: a lower camera with the horizon about 35 to 40 percent from the top, settling along the street. Rooms keep theirs. The player's own drag always wins.
 - **Turning back on himself** he brakes, plants, then swings round (`MOVEMENT.pivot`); the speeds do not change.
 - **Coin gifts between players are hidden, not refused,** while sending Coin is off.
+- **Work pays a fixed wage.** The server cannot see a game being played, so no Coin rides on a score a phone reports. Skill earns the best score, a stamp and standing at that job, which opens better shifts. Wages move from the device to the server behind a switch, one payment per run.
+- **An activity is offered only when it can be played.** The 22 December audit (`docs/team/t23/games.md` on `t23-games`) found 15 of 17 activities out of reach and every game at 3 or under. They stay hidden until each is a real game of 40 to 90 seconds, then get a desk where they belong.
+- **One finger system:** the joints in `scene/handheld` (everyday lane), for every hand, held or empty.
+- **Sheets over play follow the clock** (`ground="clock"`): daylight in the day, ink from 18:42 to 06:12. Full screens stay on daylight; creation stays on ink, as a stage over a live scene. The city map turns with the hour.
+- **One coin:** the kit's R. The crown stays in the wordmark, which is the founder's.
+- **A cut-out of a real render may be page art** on the landing page, recorded, never captioned as a game scene.
+
+## 22 December 2026, midday: camera, names, needs, winter light, the long walk home
+
+- **The player stands at about 20 percent of the screen's height**, indoors and outdoors. Why: the founder said the character still looks a bit big; a pair sheet at 20 and 25 percent showed more of the room at 20 with nothing hiding him. Models are not rescaled. He can still ask for 25.
+- **Residents carry their approved names** (the Caretaker, the Cook), and no flatmate's model plays a stranger. Personal names only on his word.
+- **Needs change through the running flat, never around it.** The flat keeps its own copy of hunger, energy and the rest, so a screen that writes them from outside is undone a moment later. Every screen that feeds, tires or cheers uses `awayNeeds` (see `screens/larder/feltInFlat.ts`).
+- **No scene starts on a player who is doing or walking to a chosen job.** One exception: the 3am scene may wake a sleeper, because it is written for that and gives the lost sleep back.
+- **The long walk home is always free.** From anywhere in the city to the flat, costing time and no Coin, shown as a journey. Nobody can be stranded.
+- **Winter light on the clock:** gold from 15:30, lamps 16:39, last sun 17:14, full night about 18:45. Before, it was night by 18:00 and most play was in the dark.
+- **Pay follows what the server counts** (shifts done at a place), never the phone's word on how well one was played.
+- **The landing headline is "Someone ate your breakfast."** with one line on what the game is and Play. The top picture may later move as a quiet loop; the three films stay paused.

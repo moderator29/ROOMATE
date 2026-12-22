@@ -75,6 +75,21 @@ export function addWind(shader: WebGLProgramParametersWithUniforms): void {
     .replace('#include <project_vertex>', PROJECT);
 }
 
+/**
+ * Lights both sides of a leaf or a card alike.
+ *
+ * A plant's normals say how its crown is lit, not which way a card faces.
+ * three.js turns the normal round on the back of a two-sided surface, so a
+ * card lit from above was lit from below when seen from behind: black, beside
+ * its neighbour in full sun. The normal is put back as it was built.
+ */
+export function lightBothSides(shader: { fragmentShader: string }): void {
+  shader.fragmentShader = shader.fragmentShader.replace(
+    '#include <normal_fragment_begin>',
+    '#include <normal_fragment_begin>\nnormal = normalize( vNormal );',
+  );
+}
+
 /** A Lambert material that sways in `PLANT_WIND`. */
 export function plantMaterial(
   map: Texture,

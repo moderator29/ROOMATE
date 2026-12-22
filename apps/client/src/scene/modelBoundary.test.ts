@@ -5,12 +5,22 @@
  * the time between frames.
  */
 
-import { createElement as h, type ReactNode } from 'react';
-import { act, createRoot, extend, type RootStore } from '@react-three/fiber';
+import { createElement as h, type ReactNode, useEffect } from 'react';
+import { act, createRoot, extend, type RootStore, useThree } from '@react-three/fiber';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { Group, Mesh, MeshStandardMaterial, type Scene, type WebGLRenderer } from 'three';
 import { MODEL_ARRIVAL } from '@roomate/content';
 import { ModelBoundary, ShownAtOnce } from './ModelBoundary.tsx';
+
+/* Before anything is imported: without a window the renderer's hooks join in later than in a browser. */
+vi.hoisted(() => {
+  vi.stubGlobal('window', {
+    matchMedia: () => ({ matches: false }),
+    addEventListener: () => undefined,
+    location: { search: '' },
+    document: { createElement: () => ({}) },
+  });
+});
 
 beforeAll(() => {
   vi.useFakeTimers({ toFake: ['performance'] });
@@ -19,11 +29,6 @@ beforeAll(() => {
   vi.stubGlobal('requestAnimationFrame', () => 0);
   vi.stubGlobal('cancelAnimationFrame', () => undefined);
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
-  vi.stubGlobal('window', {
-    matchMedia: () => ({ matches: false }),
-    addEventListener: () => undefined,
-    location: { search: '' },
-  });
 });
 afterAll(() => {
   vi.unstubAllGlobals();
@@ -69,10 +74,20 @@ async function stage(
     arrive = done;
   });
   let landed = false;
+  let now = 0;
+  /* Given his own materials as the rig does it, with a frame drawn just before. */
+  const Raccoon = (): ReactNode => {
+    const get = useThree((state) => state.get);
+    useEffect(() => {
+      get().advance(now);
+      mesh.material = mesh.material.clone();
+    }, [get]);
+    return h('primitive', { object: mesh });
+  };
   const Model = (): ReactNode => {
     // eslint-disable-next-line @typescript-eslint/only-throw-error -- how Suspense waits
     if (!landed) throw file;
-    return h('primitive', { object: mesh });
+    return h(Raccoon);
   };
   const root = createRoot({ addEventListener: () => undefined } as unknown as HTMLCanvasElement);
   await root.configure({
@@ -87,7 +102,6 @@ async function stage(
   });
   if (store === undefined) throw new Error('No scene.');
   const { getState } = store;
-  let now = 0;
   return {
     land: () =>
       act(async () => {

@@ -185,13 +185,21 @@ function ArriveFade({
      */
     if (get().frameloop === 'never') return;
     root.visible = false;
-    arrival.current = { at: 'landed' };
     return () => {
       stopFading.current?.();
       stopFading.current = null;
       arrival.current = null;
       root.visible = true;
     };
+  }, [waited, filmed, get]);
+
+  /*
+   * After the model's own effects, which is where a raccoon is given his own
+   * materials. A frame drawn before them copied the ones he was about to lose,
+   * and he popped in solid (22 December).
+   */
+  useEffect(() => {
+    if (group.current?.visible === false) arrival.current = { at: 'landed' };
   }, [waited, filmed, get]);
 
   useFrame(({ gl, camera, scene }, delta) => {

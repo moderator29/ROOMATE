@@ -392,11 +392,28 @@ export const useLife = create<LifeStore>((set, get) => {
  * the same opening hour the flat will show when a player walks in.
  */
 export function useLifeInStep(): void {
-  const tick = useLife((s) => s.tick);
-  const clock = useGameStore((s) => s.clock);
-  useEffect(() => {
-    tick();
-  }, [tick, clock.day, clock.minuteOfDay]);
+  useEffect(() => followClock(), []);
+}
+
+/**
+ * Step a Spell once a sim minute, outside React.
+ *
+ * It runs from the shell, the root of everything on screen. Subscribed as
+ * state it drew the whole app again, scene and all, on every tick of the
+ * clock, and with a Spell running it saved the game as often. A Spell works
+ * from the hours that have passed, so a minute's step loses nothing.
+ */
+export function followClock(): () => void {
+  let stepped = '';
+  const step = (): void => {
+    const { day, minuteOfDay } = useGameStore.getState().clock;
+    const minute = `${day}:${Math.floor(minuteOfDay)}`;
+    if (minute === stepped) return;
+    stepped = minute;
+    useLife.getState().tick();
+  };
+  step();
+  return useGameStore.subscribe(step);
 }
 
 /**

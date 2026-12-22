@@ -28,7 +28,8 @@ export class PartInTheHall {
   private readonly natural: number;
 
   constructor(id: CharacterId, standing: boolean) {
-    this.walk = new HallWalk(standing ? [0, 0] : run.from);
+    this.walk = standing ? new HallWalk([0, 0]) : new HallWalk(run.from, Math.PI / 2, true);
+    this.lastSpeed = this.walk.speed;
     this.since = standing ? 0 : null;
     this.natural = (runCycle.metres[id] ?? 1.7) / runCycle.seconds;
   }
@@ -40,7 +41,13 @@ export class PartInTheHall {
     if (part === 'here' && !first) this.walk.go(run.inBy, true);
     if (part === 'going') {
       /* From the doorway he comes on in before he turns off. */
-      const outBy = this.walk.z < -0.5 ? [[0.1, -0.05] as const, ...run.outBy] : run.outBy;
+      const { x, z } = this.walk;
+      const outBy =
+        z < -1
+          ? [[0.8, -0.9] as const, [0.1, 0.1] as const, ...run.outBy]
+          : z < -0.4 || x > 0.4
+            ? [[0.1, 0.1] as const, ...run.outBy]
+            : run.outBy;
       this.walk.go(outBy, false);
       this.since = null;
     }
@@ -60,7 +67,7 @@ export class PartInTheHall {
 
   /** How much of him is running, 0 to 1; the rest is standing. */
   running(): number {
-    return ease(clamp01(this.walk.speed / 1.4));
+    return ease(clamp01(this.walk.speed / 2.2));
   }
 
   /** Sets his legs to the ground he covers. */

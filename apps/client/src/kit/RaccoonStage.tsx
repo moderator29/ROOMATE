@@ -49,6 +49,8 @@ export interface RaccoonStageProps {
   readonly plate?: boolean;
   /** Stand him in a built place instead of on a set: `home` is the hall as he moves in. */
   readonly place?: 'home' | undefined;
+  /** Who is likely to be picked next: fetched quietly once he stands, so the next one is quick. */
+  readonly soon?: readonly CharacterId[] | undefined;
   /** Hold him on one frame: no idle, no blink. For a still picture or a measurement. */
   readonly still?: boolean;
   /** Drag, or the arrow keys, turn him round. */
@@ -92,6 +94,7 @@ export function RaccoonStage({
   ground = 'day',
   plate = true,
   place,
+  soon,
   still: held = false,
   interactive = true,
   pose = 'idle',
@@ -226,6 +229,7 @@ export function RaccoonStage({
                 onFramed={framed}
                 set={plate ? ground : undefined}
                 place={place}
+                soon={soon}
                 {...(build === undefined ? {} : { build })}
               />
             </div>

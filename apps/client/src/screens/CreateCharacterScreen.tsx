@@ -138,6 +138,14 @@ export function CreateCharacterScreen(): React.JSX.Element {
     setHistory((current) => applyChange(current, kind, { ...current.current, ...next }));
   };
 
+  /* The ones beside him in the tray, nearest first. */
+  const soon = useMemo(() => {
+    const at = PLAYABLE_CHARACTERS.findIndex((one) => one.id === characterId);
+    return [1, 2, 3, -1, 4]
+      .map((step) => PLAYABLE_CHARACTERS[at + step]?.id)
+      .filter((id) => id !== undefined);
+  }, [characterId]);
+
   const chosen = getCharacter(characterId);
   const blurb = PERSONALITIES.find((one) => one.id === personality)?.blurb ?? '';
   const nameError = touched ? displayNameError(name) : null;
@@ -310,6 +318,7 @@ export function CreateCharacterScreen(): React.JSX.Element {
             footroom={column ? NAME_CLEAR : undefined}
             ground="ink"
             place="home"
+            soon={soon}
             className={styles.hero}
             testId="hero-preview"
           />

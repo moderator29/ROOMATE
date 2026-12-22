@@ -27,9 +27,11 @@ export class HallWalk {
   private stops = true;
   private spin = 0;
 
-  constructor(at: HallPoint, heading = 0) {
+  /** `running` is for one who is already on his way when he is first seen. */
+  constructor(at: HallPoint, heading = 0, running = false) {
     [this.x, this.z] = at;
     this.heading = heading;
+    if (running) this.speed = run.speed;
   }
 
   /** Sends him along a path from where he is. `stops` brakes him into its last point. */

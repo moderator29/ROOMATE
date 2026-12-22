@@ -190,9 +190,11 @@ export const STAGE_HOME = {
    * Metres, seconds and radians.
    */
   run: {
-    from: [0.12, -1.86] as const,
+    from: [0.1, -2.1] as const,
+    /** Along the landing, square through the doorway so his tail clears it, then to his mark. */
     inBy: [
-      [0.86, -1.5],
+      [0.97, -2.04],
+      [0.93, -1.15],
       [0, 0],
     ] as const,
     outBy: [
@@ -202,11 +204,11 @@ export const STAGE_HOME = {
     /** Gone: out past the edge of the widest stage. */
     outAt: -3,
     /** Past this he is in front of the big box, and what is written on it can change. */
-    hidesBox: -0.5,
-    speed: 4.3,
+    hidesBox: -0.22,
+    speed: 4.8,
     push: 26,
     brake: 13,
-    corner: 0.2,
+    corner: 0.16,
     close: 0.012,
     squareUp: 0.42,
     turnStiffness: 190,
@@ -215,6 +217,8 @@ export const STAGE_HOME = {
     /** How far he leans into it at full speed, and the give in his knees as he stops. */
     lean: 0.16,
     settle: { seconds: 0.34, squash: 0.045 },
+    /** How wide a berth he needs, tail and all: two bodies, a body and a box. */
+    berth: 0.42,
     /** The soonest one hand-over can follow another: a thumb run along the tray. */
     between: 0.35,
   },
@@ -376,7 +380,7 @@ export const STAGE_HOME = {
    * wrote on it. The big one says what `STAGE_ARRIVALS` gives him to say.
    */
   boxes: [
-    { at: [-0.63, -0.72], size: [0.46, 0.42, 0.42], turn: 0.1, his: true },
+    { at: [-0.66, -0.72], size: [0.46, 0.42, 0.42], turn: 0.1, his: true },
     {
       at: [-0.66, -0.74],
       size: [0.36, 0.26, 0.34],

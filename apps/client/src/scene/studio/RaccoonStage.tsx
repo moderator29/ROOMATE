@@ -14,7 +14,7 @@
  * replaces rendered the model a second time into a depth target every frame.
  */
 
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { useAnimations, useGLTF } from '@react-three/drei';
 import {
@@ -75,6 +75,8 @@ import { applyPose, breathAt, findBone, resolvePose, settleAt, weightShiftAt } f
 /** The box he keeps an eye on, and where the lens is when he turns back to it. */
 const NOTICED = { ...STAGE_HOME.alive.box, for: STAGE_HOME.alive.box.for + 0.5 };
 const LENS_AHEAD = 1;
+/** Between one quiet fetch and the next, so none of them is felt. */
+const SOON_AFTER_MS = 250;
 
 /** Frames to let the mixer pose the skeleton before it is measured. */
 const SEAT_AFTER_FRAMES = 3;
@@ -677,6 +679,12 @@ export interface RaccoonStageProps {
    * the screen behind is the backdrop.
    */
   readonly set?: StageSet | undefined;
+  /**
+   * Who is likely to be asked for next. Their files are fetched quietly once
+   * the first raccoon stands, so a tap is answered by somebody coming in and
+   * not by a wait.
+   */
+  readonly soon?: readonly CharacterId[] | undefined;
   /** Stand him in a built place: `home` is the hall of the flat as he moves in. */
   readonly place?: StagePlace | undefined;
 }
@@ -787,6 +795,7 @@ export function RaccoonStage({
   footroom,
   onFramed,
   set,
+  soon,
   place,
 }: RaccoonStageProps): React.JSX.Element | null {
   const model = getCharacter(characterId).model;
@@ -794,10 +803,30 @@ export function RaccoonStage({
   const settle = useRef(animated ? 0 : 1);
   const [cues] = useState(createHallCues);
   const calm = useCalm();
-  const hall = useHall(characterId, cues, place !== undefined && animated && !calm, onSeated);
+  const [stood, setStood] = useState(false);
+  const landed = useCallback(() => {
+    setStood(true);
+    onSeated?.();
+  }, [onSeated]);
+  const hall = useHall(characterId, cues, place !== undefined && animated && !calm, landed);
+  useEffect(() => {
+    if (!stood || soon === undefined) return;
+    const waits = soon.map((id, i) =>
+      window.setTimeout(
+        () => {
+          const url = getCharacter(id).model;
+          if (url !== null) useGLTF.preload(url);
+        },
+        SOON_AFTER_MS * (i + 1),
+      ),
+    );
+    return () => {
+      for (const wait of waits) window.clearTimeout(wait);
+    };
+  }, [stood, soon]);
   if (model === null) return null;
 
-  const shared = { animated, clip, turn, rock, worn, settle, onStats, onSeated };
+  const shared = { animated, clip, turn, rock, worn, settle, onStats, onSeated: landed };
   return (
     <Canvas
       camera={{ position: [0, LENS.eye, LENS.distance], fov: STAGE_SHOW.lens.fov }}

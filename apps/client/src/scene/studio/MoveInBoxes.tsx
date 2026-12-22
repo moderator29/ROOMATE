@@ -64,6 +64,7 @@ function Box({ box, says, empty, cues }: BoxProps): React.JSX.Element {
   const [width, height, depth] = box.size;
   const on = 'on' in box ? box.on : 0;
   const occupied = 'occupied' in box;
+  const his = 'his' in box;
   const mesh = useRef<Mesh>(null);
   const card = useMemo(() => cardBox(width, height, depth), [width, height, depth]);
   const words = says.join('\n');
@@ -85,9 +86,11 @@ function Box({ box, says, empty, cues }: BoxProps): React.JSX.Element {
                 0.38,
                 words.includes('\n') ? 0.2 : 0.25,
                 -0.04,
+                his ? 0.43 : 0.5,
+                his ? 0.74 : 0.84,
               ),
       }),
-    [words, width, height, depth],
+    [words, his, width, height, depth],
   );
   const calm = useCalm();
   useFrame((state) => {

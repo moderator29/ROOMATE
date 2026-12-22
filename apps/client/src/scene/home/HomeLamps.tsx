@@ -16,7 +16,7 @@ import {
   homeLightAt,
   lampAt,
   ROOM_LAMPS_DRAWN,
-  type HomeShell,
+  type HomeLight,
   type InteriorRoomDef,
 } from '@roomate/content';
 import { useGraphicsTier } from '../../render/graphicsTier.ts';
@@ -32,10 +32,13 @@ export function HomeLamps({
   shell,
   room,
   hour,
+  drawn = ROOM_LAMPS_DRAWN,
 }: {
-  readonly shell: HomeShell;
+  readonly shell: { readonly light: HomeLight };
   readonly room: InteriorRoomDef;
   readonly hour: number;
+  /** How many lamps this home has room for: one number for all of its rooms. */
+  readonly drawn?: number;
 }): React.JSX.Element {
   useEffect(() => {
     setPoolsPainted(false);
@@ -70,8 +73,8 @@ export function HomeLamps({
   }, [across, below, above]);
 
   const wanted = useMemo(
-    () => shell.light.lamps.filter((lamp) => lamp.room === room.id).slice(0, ROOM_LAMPS_DRAWN),
-    [shell, room.id],
+    () => shell.light.lamps.filter((lamp) => lamp.room === room.id).slice(0, drawn),
+    [shell, room.id, drawn],
   );
   const lit = useRef(wanted);
   const bulbs = useRef<(PointLight | null)[]>([]);
@@ -134,7 +137,7 @@ export function HomeLamps({
         shadow-normalBias={0.025}
         shadow-radius={1.4}
       />
-      {Array.from({ length: ROOM_LAMPS_DRAWN }, (_, i) => (
+      {Array.from({ length: drawn }, (_, i) => (
         <pointLight
           key={i}
           ref={(bulb) => {

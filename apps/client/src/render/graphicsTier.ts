@@ -3,11 +3,12 @@
  *
  * The Settings choice wins when the player has made one. On `auto`, a
  * touch device with a small screen is a phone and draws `mid`; anything
- * else draws `high`. The frame-rate ladder in `AdaptiveQuality` still
- * drops the pixel ratio under load; the tier decides what is drawn at all.
+ * else draws `high`. `AdaptiveQuality` drops the pixel ratio under load, and
+ * a device that still cannot keep up opens its next scene a tier down.
  */
 
 import { GRAPHICS_TIERS, type GraphicsTier, type TierSettings } from '@roomate/content';
+import { useRelief } from '../perf/relief.ts';
 import { useProfile, type GraphicsQuality } from '../state/profile.ts';
 
 export interface DeviceHint {
@@ -20,11 +21,23 @@ export interface DeviceHint {
 /** A phone's short side is under this, in CSS pixels. */
 const PHONE_SHORT_SIDE = 540;
 
-export function tierFor(quality: GraphicsQuality, device: DeviceHint): GraphicsTier {
+/** The tier below: what a device that could not keep up draws next. */
+const TIER_BELOW: Readonly<Record<GraphicsTier, GraphicsTier>> = {
+  high: 'mid',
+  mid: 'low',
+  low: 'low',
+};
+
+export function tierFor(
+  quality: GraphicsQuality,
+  device: DeviceHint,
+  tierDown = false,
+): GraphicsTier {
   if (quality === 'low') return 'low';
   if (quality === 'medium') return 'mid';
   if (quality === 'high') return 'high';
-  return device.coarse && device.shortSide < PHONE_SHORT_SIDE ? 'mid' : 'high';
+  const tier = device.coarse && device.shortSide < PHONE_SHORT_SIDE ? 'mid' : 'high';
+  return tierDown ? TIER_BELOW[tier] : tier;
 }
 
 function deviceHint(): DeviceHint {
@@ -47,6 +60,7 @@ export function useGraphicsTier(): {
   readonly settings: TierSettings;
 } {
   const quality = useProfile((state) => state.settings.quality);
-  const tier = tierFor(quality, deviceHint());
+  const tierDown = useRelief((state) => state.tierDown);
+  const tier = tierFor(quality, deviceHint(), tierDown);
   return { tier, settings: GRAPHICS_TIERS[tier] };
 }

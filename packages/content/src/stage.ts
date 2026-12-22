@@ -78,26 +78,46 @@ export const STAGE_GROUND = {
 } as const;
 
 /**
+ * The two sets a raccoon can stand on in the interface, one per ground of
+ * the design system (`docs/design/SYSTEM.md`): a daylight sweep and an ink
+ * one, in the interface's own palette, so the stage reads as a lit place
+ * that belongs to the screen round it. `panel` is the colour the sweep melts
+ * into at its edges and must be the ground's sunken surface.
+ */
+export const STAGE_SETS = {
+  day: {
+    sweep: { core: '#ffffff', mid: '#e9f0f8', edge: '#d3dfee', panel: '#e6edf6', warm: '#ffd467' },
+    ground: { pool: '#ffffff', rim: '#dbe5f1', shadow: '#2b3142', strength: 1 },
+  },
+  ink: {
+    sweep: { core: '#33477f', mid: '#16244a', edge: '#050a17', panel: '#050a17', warm: '#ffc02e' },
+    ground: { pool: '#3a4f8a', rim: '#101b3a', shadow: '#02050c', strength: 1.15 },
+  },
+} as const;
+
+export type StageSet = keyof typeof STAGE_SETS;
+
+/**
  * The light rig. Soft and even from the front, as the references are, with
  * one warm rim behind to cut the silhouette out of the backdrop and a weaker
  * kicker on the other side for the tail.
  */
 export const STAGE_LIGHTS = {
-  ambient: { sky: '#dfe3ff', ground: '#3b3a38', intensity: 1.35 },
+  ambient: { sky: '#f6f7ff', ground: '#b8ab9c', intensity: 3.1 },
   key: {
     colour: '#fff4e2',
-    intensity: 1.75,
+    intensity: 2.3,
     position: [2.1, 3.3, 3.0] as const,
   },
   rim: {
     colour: '#ffcb79',
-    intensity: 2.6,
+    intensity: 1.2,
     position: [-2.7, 2.3, -3.2] as const,
   },
   /** The second edge, for the tail side. Cooler and much weaker. */
   kicker: {
     colour: '#9fb4ff',
-    intensity: 1.0,
+    intensity: 0.5,
     position: [3.0, 1.5, -2.6] as const,
   },
   /**
@@ -109,7 +129,7 @@ export const STAGE_LIGHTS = {
   env: {
     width: 64,
     height: 32,
-    intensity: 0.85,
+    intensity: 0.45,
     /** Overhead, at the horizon and underfoot. */
     top: '#6c6d74',
     horizon: '#2b2d32',
@@ -396,15 +416,35 @@ export const CHARACTER_LIGHT = {
     /** How far round the form the light wraps, 0 a hard terminator. */
     wrap: 0.5,
     /** Added light, as a share of the surface's own colour. */
-    intensity: 0.32,
+    intensity: 0.1,
     colour: [1, 0.96, 0.9] as const,
   },
   rim: {
     /** Fresnel exponent: higher is a thinner edge. */
     power: 3,
-    intensity: 0.28,
+    intensity: 0.14,
     colour: [1, 0.95, 0.88] as const,
     /** Mostly on the lit side of the edge, a little all round. */
     keySide: 0.65,
+  },
+  /**
+   * The grade (22 December). Under plain white light the cast's baked fur
+   * measures about 0.2 less saturated than the approved sheets, and no light
+   * can put that back: light only multiplies what the texture holds. So the
+   * material lifts saturation where there is little of it and leaves cloth
+   * that is already saturated alone: gain times (1 - saturation), fading out below `greyBelow`.
+   * `exposure` is the same idea for a bake that is too light or too dark.
+   * The textures and the models are not touched. Measured with
+   * `tools/design/cast-light.py`.
+   */
+  grade: {
+    saturationGain: 1.3,
+    /** Under this saturation the lift fades out, so grey fur stays grey. */
+    greyBelow: 0.3,
+    /**
+     * A raccoon whose bake is lighter or darker than his sheet under the
+     * same white light. The Boss's fur is baked about a quarter too light.
+     */
+    exposure: { boss: 0.42, billpayer: 1.25 } as Record<string, number>,
   },
 } as const;

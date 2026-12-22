@@ -6,20 +6,12 @@
  * sheet, which is what VISION section 7 asks for.
  */
 
-import { FLAT_3B, formatNumber, t, type CopyId } from '@roomate/content';
-import type { EmoteMark } from '@roomate/shared';
+import { FLAT_3B, formatNumber, t } from '@roomate/content';
 import { useState } from 'react';
 import { Avatar, PlayerListPanel, ReactionMark, Sheet, type PlayerEntry } from '../ui/index.ts';
 import { useGameStore } from '../game/store.ts';
+import { MARK_COPY } from './markCopy.ts';
 import styles from './hud.module.css';
-
-/** What each mark says out loud, for a screen reader. Named, not composed. */
-const MARK_COPY: Readonly<Record<EmoteMark, CopyId>> = {
-  heart: 'hud.roommates.mark.heart',
-  alert: 'hud.roommates.mark.alert',
-  zzz: 'hud.roommates.mark.zzz',
-  question: 'hud.roommates.mark.question',
-};
 
 /** How many Flat 3B sleeps. The flat owns the figure, not this panel. */
 const CAPACITY = FLAT_3B.sleeps;

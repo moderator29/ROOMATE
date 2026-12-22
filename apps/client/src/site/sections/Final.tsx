@@ -14,7 +14,6 @@ import { setLastKey } from '../day/keyStore.ts';
 import { span, useScene } from '../day/useScene.ts';
 import scene from '../media/scene.module.css';
 import { PlayKey } from '../PlayKey.tsx';
-import { Spill } from '../landing/Spill.tsx';
 import { HeroPicture } from '../landing/HeroPicture.tsx';
 import street from '../landing/hero.module.css';
 import shared from './sections.module.css';
@@ -94,6 +93,7 @@ export function Final(): React.JSX.Element {
                 <h2 ref={title} id="final-title" className={cx(street.title, styles.title)}>
                   {FINAL.title}
                 </h2>
+                <p className={cx(street.what, styles.again)}>{FINAL.lede}</p>
               </div>
             </div>
             <span ref={glare} className={styles.glare} aria-hidden="true" />
@@ -129,13 +129,6 @@ export function Final(): React.JSX.Element {
             <b>4</b>
           </span>
         </div>
-      </div>
-      <div className={cx(street.under, styles.under)}>
-        <div>
-          <p className={street.turn}>{FINAL.turn}</p>
-          <p className={street.lede}>{FINAL.lede}</p>
-        </div>
-        <Spill label={FINAL.box} />
       </div>
     </section>
   );

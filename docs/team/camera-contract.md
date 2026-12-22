@@ -14,13 +14,15 @@ Metres; degrees for angles; y is up.
 
 ## Rules for anything with walls
 
-1. **Give the rig the rooms.** `<CameraRig indoors rooms={rooms} />`, `rooms: readonly RoomSpan[]` (`scene/roomFrame.ts`): one axis-aligned span per room, touching where rooms join. The lens is kept inside the union of the spans, 0.25 m in from the outside (`CAMERA_INDOOR.wallMargin`). A room missing from the list is a room the lens cannot enter: the arm shortens to nothing at its door.
-2. **Walls fade; they are never cut, lowered or removed.** Every wall, door leaf, frame and anything fixed to a wall (shelves, pictures, wall cupboards, curtains) takes the shared fade: `fadeNearCamera(material)` from `scene/camera/wallFade.ts`. One call per material, no draw call added, no per-wall id. A wall without it fills the frame when the lens is beside it.
+1. **Give the rig the rooms.** `<CameraRig indoors rooms={rooms} />`, `rooms: readonly RoomSpan[]` (`scene/roomFrame.ts`): one axis-aligned span per room, touching where rooms join. They frame the room he is in.
+2. **The lens may stand outside the building (changed 22 December).** The arm is held under the ceiling and by nothing else: it used to be kept inside the outer walls, and in every room on the south or east edge it collapsed to 1.3 m and his face filled a phone. So every wall, outer walls included, and everything fixed to a wall takes the shared fade: `fadeNearCamera(material)` from `scene/camera/wallFade.ts`. One call per material, no draw call added, no per-wall id. A wall is gone entirely where it stands between him and the lens (from 0.1 m in front of him, over 0.35 m); behind him and level with him it is whole.
+   - What counts as fixed to a wall: the kinds in `WALL_MOUNTED` (`scene/props/wallMounts.ts`), and anything else whose `elevation` is 1.2 m or more and is not hung from the ceiling. Add a new wall-mounted kind to that set, or it will hang in the air with its back to the lens.
+   - **Nothing may stand within 5 m outside an outer wall except what the window view already draws** (sky, the baked street, the horizon). A neighbour's box, a facade shell round the flat or a void will be seen through the faded wall from the south and east sides.
 3. **Build walls full height, both faces, with thickness.** The fade shows the far side and the top of a wall. A single-sided plane shows a hole.
 4. **Split long walls at room joins.** The fade is per fragment, so this is not needed for the fade; it is needed so a wall's shadow and its far face belong to the room they are in.
 5. **Ceiling height** is `INTERIOR_KIT.ceiling` for the kit. A room with a different height (a double-height hall, an attic) must say so before it is built: the arm keeps the lens 0.3 m under the ceiling it is told about, and a lower real ceiling will be in front of the lens. Tell `controls`; the span gets a `ceiling` field.
 6. **Smallest room: 2.4 m on its short side.** The arm cannot go under 1.2 m (`CAMERA_INDOOR.minArm`) without him filling the lens. Corridors: 1.2 m wide or more, and no longer than 6 m without a room opening off them.
-7. **Nothing free-standing taller than 1.5 m in the middle of a room** unless it takes the fade. The lens orbits; a wardrobe island blocks it from half the bearings.
+7. **Furniture in the way goes to a ghost, whole.** A piece drawn from a model that stands between the lens and him and would cover part of him, or stands right under the lens, is drawn at 14% (`scene/camera/foregroundFade.ts`, `CAMERA_FOREGROUND`). It needs nothing from you if it is placed through `FurnitureModelView`. Furniture built from code parts and merged cannot do this: keep such pieces under 0.5 m high, or give them a model. Pieces over 1.2 m also take the cutaway tube.
 8. **Doorways: 0.9 m clear or more, 2.0 m high or more.** The camera follows through a doorway on the arm; the lintel takes the fade.
 
 ## Rules for roofs and upper floors
@@ -41,7 +43,7 @@ Metres; degrees for angles; y is up.
 ## What the camera promises back
 
 - It moves for four reasons only: the player's gesture; following the player; a shot another lane names through `cameraDirector`; arrival at a place. Anything else is a bug: report it to `controls`.
-- It never puts the lens through a wall given as a room span or a blocker.
+- Indoors the lens is never inside a wall's thickness for more than the frame it crosses it, and the wall it has crossed is already gone. Outdoors it is never inside a blocker.
 - It never rescales a model to change how large he reads. Size on screen is distance, lens and framing.
 - Zoom limits, per device and hold, are published in `packages/content` (`CAMERA_LADDER`, `CAMERA_INDOOR`, `CAMERA_STREET`), and the raccoon's height on screen at each resting stop is recorded in `docs/team/controls-report.md` once milestone 2 measures it.
 

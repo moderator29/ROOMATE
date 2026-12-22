@@ -48,6 +48,9 @@ import {
 import { ACTING_CLIP_DEFS, ACTING_CLIP_FACES } from './acting.js';
 import { CHORE_CLIP_DEFS, CHORE_CLIP_FACES } from './chores.js';
 import { TRAVEL_CLIP_DEFS, TRAVEL_CLIP_FACES } from './travel.js';
+import { BED_CLIP_DEFS, BED_CLIP_FACES } from './bed.js';
+import { SIT_CLIP_DEFS } from './sit.js';
+import { STAND_CLIP_DEFS } from './standing.js';
 import { EVERYDAY_CLIP_DEFS, EVERYDAY_CLIP_FACES } from '../handheld/clips.js';
 
 export {
@@ -218,7 +221,9 @@ const HIGH_FIVE: AuthoredClipDef = {
 };
 
 export const AUTHORED_CLIP_DEFS: Readonly<Record<AuthoredClip, AuthoredClipDef>> = {
-  /* ---- Rest. Built to lie back in the bed staging: on his back, one arm flung up. */
+  /* ---- Rest. Built to lie back in the bed staging: on his back, a paw on his belly, the
+   * other arm flung out with its paw open beside his head: his arms are shorter
+   * than his head is wide, so up past his ear it went through it. */
   'sleep-bed': {
     free: true,
     seconds: 4.4,
@@ -226,30 +231,30 @@ export const AUTHORED_CLIP_DEFS: Readonly<Record<AuthoredClip, AuthoredClipDef>>
     breath: { degrees: 3, seconds: 4.4 },
     keys: [
       k(0, STAND, L_HAND_ON_BELLY, {
-        rArm: { dir: [-0.55, 0.8, 0.1] },
-        rFore: { dir: [0.75, 0.6, 0.1] },
-        head: { x: 6, z: 22, y: -10 },
-        neck: { z: 6 },
+        rArm: { dir: [-0.97, -0.22, 0.05] },
+        rFore: { dir: [-0.72, 0.68, 0.12] },
+        head: { x: 6, z: -14, y: 14 },
+        neck: { z: -5 },
         lThigh: { x: -22, z: 14 },
         lShin: { x: 38 },
         lFoot: { x: 20 },
         rFoot: { x: 24 },
       }),
       k(2.2, STAND, L_HAND_ON_BELLY, {
-        rArm: { dir: [-0.55, 0.8, 0.1] },
-        rFore: { dir: [0.75, 0.6, 0.1] },
-        head: { x: 9, z: 24, y: -12 },
-        neck: { z: 6 },
+        rArm: { dir: [-0.97, -0.22, 0.05] },
+        rFore: { dir: [-0.72, 0.68, 0.12] },
+        head: { x: 9, z: -16, y: 16 },
+        neck: { z: -5 },
         lThigh: { x: -22, z: 14 },
         lShin: { x: 38 },
         lFoot: { x: 20 },
         rFoot: { x: 24 },
       }),
       k(4.4, STAND, L_HAND_ON_BELLY, {
-        rArm: { dir: [-0.55, 0.8, 0.1] },
-        rFore: { dir: [0.75, 0.6, 0.1] },
-        head: { x: 6, z: 22, y: -10 },
-        neck: { z: 6 },
+        rArm: { dir: [-0.97, -0.22, 0.05] },
+        rFore: { dir: [-0.72, 0.68, 0.12] },
+        head: { x: 6, z: -14, y: 14 },
+        neck: { z: -5 },
         lThigh: { x: -22, z: 14 },
         lShin: { x: 38 },
         lFoot: { x: 20 },
@@ -1335,6 +1340,9 @@ export const AUTHORED_CLIP_DEFS: Readonly<Record<AuthoredClip, AuthoredClipDef>>
   ...ACTING_CLIP_DEFS,
   ...CHORE_CLIP_DEFS,
   ...TRAVEL_CLIP_DEFS,
+  ...BED_CLIP_DEFS,
+  ...SIT_CLIP_DEFS,
+  ...STAND_CLIP_DEFS,
   ...EVERYDAY_CLIP_DEFS,
 };
 
@@ -1389,6 +1397,7 @@ export const CLIP_FACES: Partial<
   ...ACTING_CLIP_FACES,
   ...CHORE_CLIP_FACES,
   ...TRAVEL_CLIP_FACES,
+  ...BED_CLIP_FACES,
   ...EVERYDAY_CLIP_FACES,
 };
 

@@ -3,12 +3,11 @@
     "gradient": 3
   },
   "comedy": {
-    "uppercase": 2,
-    "letterspacing": 1,
+    "uppercase": 1,
     "glass": 2
   },
   "copilot": {
-    "glass": 3,
+    "glass": 1,
     "gradient": 2
   },
   "dev": {
@@ -32,13 +31,11 @@
     "gradient": 6
   },
   "hud": {
-    "uppercase": 8,
-    "letterspacing": 10,
-    "glass": 7,
-    "gradient": 1
+    "uppercase": 4,
+    "letterspacing": 3,
+    "glass": 2
   },
   "input": {
-    "glass": 1,
     "uppercase": 1
   },
   "motto": {
@@ -50,24 +47,22 @@
   "net": {
     "gradient": 1,
     "letterspacing": 1,
-    "glass": 4
+    "glass": 3
   },
   "perf": {
     "letterspacing": 1,
     "glass": 1
   },
   "screens": {
-    "uppercase": 20,
-    "letterspacing": 22,
+    "uppercase": 18,
+    "letterspacing": 20,
     "gradient": 28,
     "glass": 1
   },
   "shell": {
-    "glass": 1,
-    "gradient": 5
+    "gradient": 4
   },
   "story": {
-    "glass": 3,
     "uppercase": 3,
     "letterspacing": 4
   },
@@ -75,9 +70,9 @@
     "gradient": 3
   },
   "ui": {
-    "letterspacing": 10,
-    "glass": 4,
-    "uppercase": 7,
+    "letterspacing": 9,
+    "glass": 2,
+    "uppercase": 6,
     "gradient": 9
   },
   "welcome": {

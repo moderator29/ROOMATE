@@ -4,6 +4,7 @@
  */
 
 .map {
+  composes: own from '../ui/family.module.css';
   position: relative;
   /* A plain button centres what is in it: the map starts at the top edge. */
   display: flex;
@@ -21,7 +22,6 @@
   color: var(--rm-text);
   font-family: var(--rm-font);
   text-align: left;
-  cursor: pointer;
   pointer-events: auto;
   touch-action: manipulation;
 }

@@ -27,6 +27,7 @@ import { cx } from '../ui/cx.ts';
 import { dismissHeld } from '../ui/dismissStack.ts';
 import { feedback } from '../ui/feedback.ts';
 import { usePresence } from '../ui/usePresence.ts';
+import { SheetHandle } from '../ui/SheetHandle.tsx';
 import { useDismissable } from '../ui/useDismissable.ts';
 import {
   askNosy,
@@ -419,6 +420,7 @@ function NosySheet({
       ref={panel}
       data-testid="nosy-sheet"
     >
+      <SheetHandle onClose={onClose} />
       <header className={styles.head}>
         {view === 'privacy' ? (
           <button

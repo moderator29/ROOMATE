@@ -1,20 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
+import { prefersReducedMotion } from './useReducedMotion.ts';
 
 /**
  * Ease a number towards its target instead of snapping to it.
  *
  * Coins, XP and stats all land through here, so a reward reads as something
  * that happened rather than a value that changed. Reduced motion jumps
- * straight to the target.
+ * straight to the target. `opensAt` is what it reads as it first appears: a
+ * panel that opens on its numbers gives nought, and they run up to be read.
  */
-export function useCountUp(target: number, durationMs = 650): number {
-  const [value, setValue] = useState(target);
-  const from = useRef(target);
+export function useCountUp(target: number, durationMs = 650, opensAt = target): number {
+  const [value, setValue] = useState(() => (prefersReducedMotion() ? target : opensAt));
+  const from = useRef(opensAt);
   const frame = useRef(0);
 
   useEffect(() => {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced || durationMs <= 0) {
+    if (prefersReducedMotion() || durationMs <= 0) {
       from.current = target;
       setValue(target);
       return;

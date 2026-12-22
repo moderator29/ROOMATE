@@ -270,6 +270,10 @@
 
 /* Upright: the headline over the four, Play under the thumb and over the dock. */
 @media (max-aspect-ratio: 1/1) {
+  .run {
+    height: 102svh;
+  }
+
   .box {
     --fx: 0.5;
     --fy: 1;
@@ -403,5 +407,17 @@
   .go,
   .says {
     animation: none;
+  }
+}
+
+@media (max-width: 700px) and (max-aspect-ratio: 1/1) {
+  /* The box is in the picture above and on the fridge below. Twice is the joke. */
+  .under {
+    padding-top: 34px;
+    padding-bottom: 36px;
+  }
+
+  .under > :not(.words) {
+    display: none;
   }
 }

@@ -270,6 +270,7 @@ export function StreetStory({
       <StagedCast
         blocking={blocking}
         restMs={4000}
+        overGame={time === undefined}
         {...(time === undefined ? {} : { time })}
         onPose={(pose, t) => {
           holder.current.t = t;

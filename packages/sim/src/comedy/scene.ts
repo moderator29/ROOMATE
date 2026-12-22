@@ -43,6 +43,11 @@ export interface ComedyScene {
    * The caller says so; the engine does not guess.
    */
   readonly critical: boolean;
+  /**
+   * The player is still arriving (`COMEDY_TUNING.arrival`): the director does
+   * not look, and does not roll. Left out by a caller with no such moment.
+   */
+  readonly arriving?: boolean;
 }
 
 /** The sim minute since day one began. */

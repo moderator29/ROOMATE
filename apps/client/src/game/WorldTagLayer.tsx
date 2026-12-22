@@ -19,6 +19,7 @@ import { tagAnchor } from '@roomate/sim';
 import { Hand } from '../ui/icons/index.ts';
 import { ActionTag, cx, useIsWide } from '../ui/index.ts';
 import { clearAnchor, setAnchor, type WorldPoint } from './anchors.ts';
+import { playArea, underControl } from '../overlay/holdInside.ts';
 import { useGameStore } from './store.ts';
 import type { GameApi } from './types.ts';
 import styles from '../hud/hud.module.css';
@@ -39,14 +40,22 @@ export function WorldTagLayer({ game }: WorldTagLayerProps): React.JSX.Element {
     (id: string, point: () => WorldPoint) => (element: HTMLDivElement | null) => {
       /* A pip fades out with the camera, so past the room stop it is placed
          but reserves no room: see `fadesWithMarks` in `anchors.ts`. */
-      if (element) setAnchor(id, element, point, { fadesWithMarks: true });
-      else clearAnchor(id);
+      if (element) {
+        setAnchor(id, element, point, {
+          fadesWithMarks: true,
+          /* A thumb on the stick must not find a pip under it. */
+          afterPlace: (x, y) => {
+            const size = { width: element.offsetWidth, height: element.offsetHeight };
+            if (underControl(x, y, size, playArea().controls)) element.style.visibility = 'hidden';
+          },
+        });
+      } else clearAnchor(id);
     },
     [],
   );
 
   return (
-    <div className={styles.worldLayer} data-testid="world-tags">
+    <div className={styles.worldLayer} data-testid="world-tags" data-world-rest="">
       {/*
         `nearby` arrives sorted by distance, so the first entry is the one
         the action button is aimed at — and it is the one entry this layer

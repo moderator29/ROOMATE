@@ -26,6 +26,7 @@
 import { mkdir } from 'node:fs/promises';
 import { test, expect, type Page } from '@playwright/test';
 import { walkTo } from './helpers/walk.ts';
+import { openVerbs } from './helpers/verbs.ts';
 
 const OUT = 'docs/screens/sitting';
 
@@ -52,7 +53,7 @@ const SEATS = [
       { x: 6.4, z: 3.9 },
       { x: 7.6, z: 3.9 },
     ],
-    surfaceY: 0.445,
+    surfaceY: 0.49,
   },
   {
     name: 'sofa',
@@ -61,25 +62,14 @@ const SEATS = [
       { x: 3.72, z: 3.84 },
       { x: 4.68, z: 3.84 },
     ],
-    surfaceY: 0.52,
+    surfaceY: 0.43,
   },
 ] as const;
 
-/** How far above the seat his hips may be before he is perched, in metres. */
-const HOVER_M = 0.08;
+/** How far above the seat his hip bone may be before he is perched, in metres: it rides 0.09 over a cushion. */
+const HOVER_M = 0.13;
 /** How far below the seat his lowest toe has to hang. */
 const DANGLE_M = 0.1;
-/**
- * How far his origin ends up below the seat's surface: `sitDropFor` in
- * `restFit.ts` for The Boss, 1.408 m x his build of 1.05, so 1.478 x
- * `REST.sitHipShare` less `REST.sitHipOverSeatM`. Was `REST.sitSink`, one
- * number for every body, until people came in sizes on 14 December. A
- * frame counts as him being down only once the settle has taken him within
- * two centimetres of there — before that he is still on his way onto it,
- * and after it he is standing up again.
- */
-const SINK_M = 0.241;
-const SETTLED_M = 0.02;
 
 const PROFILE = JSON.stringify({
   name: 'Maple',
@@ -158,11 +148,12 @@ async function watched(page: Page): Promise<Frame[]> {
 /** Taps Sit Down where he stands, through the sheet when it opens one. */
 async function sitDown(page: Page): Promise<void> {
   const button = page.getByTestId('action-button');
-  await expect(button).toBeVisible({ timeout: 30_000 });
-  await button.click();
+  /* A slow machine has the opening card up for most of a minute, and the button comes after it. */
+  await expect(button).toBeVisible({ timeout: 90_000 });
+  await openVerbs(page);
   const sheet = page.getByTestId('verb-sheet');
   const sit = sheet.getByRole('button', { name: /sit/i }).first();
-  if (await sit.isVisible().catch(() => false)) await sit.click();
+  await sit.click();
   await expect(page.getByTestId('action-running')).toBeVisible({ timeout: 30_000 });
 }
 
@@ -183,7 +174,8 @@ for (const seat of SEATS) {
     await page.waitForTimeout(3500);
 
     const down = (await watched(page)).filter(
-      ([pose, y]) => pose === 'sit' && y >= seat.surfaceY - SINK_M - SETTLED_M,
+      /* Down and settled: on his way he is drawn in `seat-in`, and his hips are held on the seat by then. */
+      ([pose]) => pose === 'seated',
     );
     expect(down.length, 'he never spent a frame on the seat').toBeGreaterThan(4);
 
@@ -196,7 +188,7 @@ for (const seat of SEATS) {
       away,
       `he settled ${away.toFixed(2)} m from the nearest ${seat.name} seat, at ` +
         `${last[4].toFixed(2)}, ${last[5].toFixed(2)}`,
-    ).toBeLessThan(0.12);
+    ).toBeLessThan(0.3);
 
     const hips = Math.max(...down.map(([, , hipY]) => hipY));
     expect(

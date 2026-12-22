@@ -9,12 +9,13 @@
  * (`REST.sitHipShare` of its height) less the backside under them. The sim
  * stays one frame per anchor; only the drawing knows the build.
  *
- * Lying down is left as the sim placed it: nobody has read the `lie` clip
- * off the rig yet (`REST.lieLift`), so there is no measurement to fit to.
+ * Lying down is solved from the drawn bones instead: see `bedStage.ts`.
  */
 
-import { REST } from '@roomate/content';
+import { Vector3 } from 'three';
+import { REST, SPINE_HEIGHTS_M } from '@roomate/content';
 import type { RestFrame } from '@roomate/sim';
+import type { PawsRest } from './seatedPaws.ts';
 
 /** How far under a seat's surface the origin of a body `heightM` tall goes. */
 export function sitDropFor(heightM: number): number {
@@ -28,7 +29,7 @@ export interface DrawnHip {
   /** To his left: some clips put his weight on one hip. */
   readonly aside: number;
   readonly thigh: number;
-  /** How far his back reaches behind his hips (`seatBody`). */
+  /** How far his seat and the small of his back reach behind his hips. */
   readonly back: number;
 }
 
@@ -39,12 +40,136 @@ export interface SitDrawing {
   /** The floor under his feet, in the world. */
   floorY: number;
   hip: DrawnHip | null;
+  /** How far he leans back on what is behind him, radians (`reclineFor`). */
+  recline: number;
+  /** How far his paws are in his lap while he is on his way down. */
+  lap: number;
+  /** Where the staging has him look, as a turn from where he faces; null to look where he likes. */
+  look: { readonly yaw: number; readonly pitch: number } | null;
+  /** How his paws rest on this seat, or null while he is not on one. */
+  paws: PawsRest | null;
+  /** Where that paw came down, in the world, or null. */
+  paw: Vector3 | null;
+  /** The middle of the seat's front edge, in the world, for a heel to rest on; null with none. */
+  lip: Vector3 | null;
+  /** That edge is upholstery down to the floor. */
+  lipSoft: boolean;
+  /** How far his feet hang off the floor, 0 with them on it to 1 (`seatedFeet.ts`). */
+  hang: number;
+  /** Puts him on the seat, called when his clip is on his bones; null where nothing stages him. */
+  land: (() => void) | null;
 }
 
 export interface SeatedAt {
   readonly x: number;
   readonly y: number;
   readonly z: number;
+}
+
+/** How far ahead of the seat's anchor his hip bone goes. */
+export function seatForward(frame: RestFrame, hip: Pick<DrawnHip, 'back' | 'thigh'>): number {
+  const front = frame.front ?? REST.seat.frontM;
+  if (front === 'along') return 0;
+  /* The backrest where the small of his back is: it slopes, and is read further up. */
+  const over = (frame.hipOver ?? REST.sitHipOverSeatM) - REST.seat.backReadAtM;
+  const leaning =
+    frame.back === undefined ? 0 : hip.back - frame.back - over * (frame.backSlope ?? 0);
+  const past = frame.hipOver === undefined ? REST.seat.kneeClearM : REST.seat.kneeClearSoftM;
+  return Math.max(0, leaning, front + past - hip.thigh);
+}
+
+/** The table he lays his arms on, in the room: its top, and a point on its near edge. */
+export function tableEdge(frame: RestFrame, into = new Vector3()): PawsRest['table'] {
+  if (frame.table === undefined || !REST.seat.table.armsOn) return null;
+  const { topY, nearM } = frame.table;
+  into.set(
+    frame.head.x + Math.sin(frame.facing) * nearM,
+    topY,
+    frame.head.z + Math.cos(frame.facing) * nearM,
+  );
+  return { topY, edge: into };
+}
+
+/** A point on the line his knees stay in front of, by the seat's front edge; null where his legs lie along it. */
+export function seatLip(frame: RestFrame, into = new Vector3()): Vector3 | null {
+  const front = frame.front ?? REST.seat.frontM;
+  if (front === 'along') return null;
+  const { kneePastM } = REST.seat.feet.hang;
+  const past = front + (frame.hipOver === undefined ? kneePastM.firm : kneePastM.soft);
+  return into.set(
+    frame.head.x + Math.sin(frame.facing) * past,
+    frame.origin.y,
+    frame.head.z + Math.cos(frame.facing) * past,
+  );
+}
+
+const DEG = Math.PI / 180;
+
+/** Where his spine bends, metres over his hip bone: each joint gives back its share of the lean. */
+const SPINE_BENDS_M = [0.06, 0.16, 0.28] as const;
+
+/** Whether any of his back is on the backrest with his pelvis rolled back `roll` radians. */
+function backTouches(
+  frame: RestFrame,
+  back: number,
+  top: number,
+  hipAhead: number,
+  spine: readonly number[],
+  scale: number,
+  roll: number,
+): boolean {
+  const hipOver = frame.hipOver ?? REST.sitHipOverSeatM;
+  const give = (roll * REST.seat.recline.curl) / SPINE_BENDS_M.length;
+  /* The bend he has reached: how high up him, and where the curl has carried it to. */
+  let from = 0;
+  let behind = 0;
+  let over = hipOver;
+  let angle = roll;
+  let bend = 0;
+  for (let i = 0; i < spine.length; i += 1) {
+    const up = SPINE_HEIGHTS_M[i] ?? 0;
+    const next = SPINE_BENDS_M[bend];
+    if (next !== undefined && up > next) {
+      behind += Math.sin(angle) * (next - from) * scale;
+      over += Math.cos(angle) * (next - from) * scale;
+      from = next;
+      angle -= give;
+      bend += 1;
+    }
+    const out = (spine[i] ?? 0) * scale;
+    const height = over + Math.cos(angle) * (up - from) * scale - Math.sin(angle) * out;
+    if (height < 0 || height > top) continue;
+    const reach = behind + Math.sin(angle) * (up - from) * scale + Math.cos(angle) * out;
+    const face = hipAhead + back + (height - REST.seat.backReadAtM) * (frame.backSlope ?? 0);
+    if (reach >= face + (frame.hipOver === undefined ? 0 : REST.seat.recline.pressM)) return true;
+  }
+  return false;
+}
+
+/** How finely the lean is looked for: a whole degree is 6 mm at his shoulders. */
+const LEAN_STEP_DEG = 0.25;
+
+/**
+ * How far his pelvis rolls back for his back to meet the backrest, radians.
+ * `spine` is his own back (`SeatBody.spine`), `hipAhead` how far his hip bone
+ * is in front of the seat's anchor. Tried a degree at a time up to what the
+ * seat allows: the first at which any of him touches the drawn slope.
+ */
+export function reclineFor(
+  frame: RestFrame,
+  hipAhead: number,
+  spine: readonly number[],
+  scale: number,
+): number {
+  if (frame.back === undefined || frame.backTop === undefined) return 0;
+  const { softLeast, softMost, hardMost } = REST.seat.recline;
+  const soft = frame.hipOver !== undefined;
+  const most = soft ? softMost : hardMost;
+  for (let lean = soft ? softLeast : 0; lean < most; lean += LEAN_STEP_DEG) {
+    if (backTouches(frame, frame.back, frame.backTop, hipAhead, spine, scale, lean * DEG))
+      return lean * DEG;
+  }
+  return most * DEG;
 }
 
 /**
@@ -54,10 +179,7 @@ export interface SeatedAt {
  * still passes the front edge.
  */
 export function seatOrigin(frame: RestFrame, hip: DrawnHip): SeatedAt {
-  const front = frame.front ?? REST.seat.frontM;
-  const leaning = frame.back === undefined ? 0 : hip.back - frame.back;
-  const clearing = front === 'along' ? 0 : front + REST.seat.kneeClearM - hip.thigh;
-  const forward = front === 'along' ? 0 : Math.max(0, leaning, clearing);
+  const forward = seatForward(frame, hip);
   const ahead = forward - hip.ahead;
   const sin = Math.sin(frame.facing);
   const cos = Math.cos(frame.facing);
@@ -73,79 +195,4 @@ export function fitRestFrame(frame: RestFrame, heightM: number): RestFrame {
   if (frame.pose !== 'sit' || frame.exact === true) return frame;
   const y = frame.origin.y + REST.sitSink - sitDropFor(heightM);
   return { ...frame, origin: { ...frame.origin, y: Math.max(0, y) } };
-}
-
-/** Where a lying-down body is drawn on one frame of getting into bed. */
-export interface LieStage {
-  readonly x: number;
-  readonly y: number;
-  readonly z: number;
-  /** Radians, as the mover reports facing. */
-  readonly facing: number;
-  /** 0 upright, 1 flat on the back: the tip about the feet. */
-  readonly tip: number;
-  /** The clip under it: sitting on the edge, then the body laid out. */
-  readonly pose: 'sit' | 'idle';
-}
-
-const smooth = (from: number, to: number, value: number): number => {
-  const t = Math.min(1, Math.max(0, (value - from) / (to - from)));
-  return t * t * (3 - 2 * t);
-};
-
-function turnTowards(a: number, b: number, k: number): number {
-  return a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
-}
-
-/**
- * One frame of getting into bed, `k` from 0 (standing where he stopped)
- * to 1 (asleep on his back). Played with `k` falling, it is getting up.
- *
- * Stage one walks the last step and sits on the edge of the bed, beside
- * its middle and facing out the way he came. Stage two turns him along
- * the bed and lies him back, his feet towards the foot and his head on
- * the pillow (`frame.head`), lifted by the depth of his back so he lies
- * on the quilt rather than in it.
- */
-export function lieStage(
-  frame: RestFrame,
-  from: { readonly x: number; readonly z: number; readonly facing: number },
-  k: number,
-  heightM: number,
-): LieStage {
-  const ahead = { x: Math.sin(frame.facing), z: Math.cos(frame.facing) };
-  const reach = heightM * REST.lieHeadShare;
-  const feet = { x: frame.head.x + ahead.x * reach, z: frame.head.z + ahead.z * reach };
-  const middle = { x: (frame.head.x + feet.x) / 2, z: (frame.head.z + feet.z) / 2 };
-  /* Out towards where he came from, square to the bed. */
-  const side = (from.x - middle.x) * ahead.z - (from.z - middle.z) * ahead.x >= 0 ? 1 : -1;
-  const out = { x: ahead.z * side, z: -ahead.x * side };
-  /* Near enough the side of it that his shins hang over, not through the mattress. */
-  const edgeOut = Math.max(REST.lieEdgeM, (frame.across ?? 0) / 2 - REST.lieEdgeInM);
-  const edge = { x: middle.x + out.x * edgeOut, z: middle.z + out.z * edgeOut };
-  const surface = frame.origin.y - REST.lieLift;
-  const edgeY = Math.max(0, surface - sitDropFor(heightM));
-  const outFacing = Math.atan2(out.x, out.z);
-  const lyingY = surface + REST.lieLift + heightM * REST.lieBackShare;
-
-  const toEdge = smooth(0, REST.lieEdgeShare, k);
-  const down = smooth(REST.lieEdgeShare, 1, k);
-  if (down <= 0) {
-    return {
-      x: from.x + (edge.x - from.x) * toEdge,
-      y: edgeY * toEdge,
-      z: from.z + (edge.z - from.z) * toEdge,
-      facing: turnTowards(from.facing, outFacing, toEdge),
-      tip: 0,
-      pose: toEdge > 0.5 ? 'sit' : 'idle',
-    };
-  }
-  return {
-    x: edge.x + (feet.x - edge.x) * down,
-    y: edgeY + (lyingY - edgeY) * down,
-    z: edge.z + (feet.z - edge.z) * down,
-    facing: turnTowards(outFacing, frame.facing, smooth(0, 0.6, down)),
-    tip: smooth(0.25, 1, down),
-    pose: down < 0.45 ? 'sit' : 'idle',
-  };
 }

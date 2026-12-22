@@ -32,6 +32,8 @@ export function takeClock(): void {
     Math: Math;
     Event: { prototype: object };
     __filmStep?: (ms: number) => void;
+    __filmNow?: () => number;
+    __filmSeed?: (from: number) => void;
   };
   /** Under this a timer is somebody giving way, not a wait anyone sees. */
   const GIVE_WAY = 20;
@@ -92,6 +94,12 @@ export function takeClock(): void {
     let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+
+  /* A shot starts at a set moment with a set chance, however long its place took to load. */
+  page.__filmNow = () => now;
+  page.__filmSeed = (from) => {
+    seed = from;
   };
 
   const played = new WeakMap<Animation, number>();

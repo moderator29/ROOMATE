@@ -13,10 +13,10 @@ import { existsSync } from 'node:fs';
 import { chromium, type Browser, type CDPSession, type Page } from '@playwright/test';
 import type { WorldMove } from '../../packages/content/src/film/worldTour.ts';
 import type { StillSpec } from '../../apps/client/src/stills/stillStage.ts';
-import { seedScript } from '../perf/browser.ts';
 import { blindDraws } from './blind.ts';
 import { takeClock } from './clock.ts';
 import { handScript, Hands } from './hands.ts';
+import { playerScript } from './player.ts';
 import { FPS, placeOf, type FilmShot } from './shot.ts';
 
 /** The picture, in pixels. */
@@ -50,6 +50,8 @@ type Stage = typeof globalThis & {
   __filmStep?: (ms: number) => void;
   __filmBlind?: boolean;
   __filmReal?: () => number;
+  __filmNow?: () => number;
+  __filmSeed?: (from: number) => void;
   roomateWorldStart?: (atSeconds?: number) => void;
   roomateWorldShot?: (shot: object) => void;
   roomateWorldCovered?: () => boolean;
@@ -70,6 +72,12 @@ const FRAME_MS = 1000 / FPS;
 const LOAD_MS = 60;
 /** Unseen time runs in steps of this many frames, under the tenth of a second the game takes in one go. */
 const STRIDE = 2;
+/**
+ * A shot starts on a round moment of the page's clock, in milliseconds, and
+ * with the same chance each time: how long a place took to load must not
+ * decide where its cars are, or a take could not be taken up again.
+ */
+const ROUND_MS = 20_000;
 /** Frames really drawn, small, before a kept one: shaders are built and trails are laid. */
 const SIGHTED = 3;
 const JPEG = 95;
@@ -145,6 +153,8 @@ export class Studio {
     frames: readonly number[],
     kind: Kind,
     keep: (frame: number, picture: Buffer) => Promise<void> | void,
+    /** Unseen frames one at a time, exactly as if they were drawn: for a take taken up again. */
+    exact = false,
   ): Promise<void> {
     this.times = { load: 0, lead: 0, frames: [], capture: [] };
     const html = shot.html ?? shot.stage === 'play';
@@ -168,7 +178,7 @@ export class Studio {
       while (next < wanted) {
         const unseen = wanted - SIGHTED - next;
         /* A hand lands on its own frame; without one the unseen stretch takes longer strides. */
-        const long = unseen > 0 && !hands.busy(next / FPS, (next + STRIDE) / FPS);
+        const long = !exact && unseen > 0 && !hands.busy(next / FPS, (next + STRIDE) / FPS);
         const count = long ? Math.min(STRIDE, unseen) : 1;
         if (large && !html && unseen > 0) {
           await page.setViewportSize(SMALL);
@@ -215,14 +225,22 @@ export class Studio {
       return Buffer.from(data, 'base64');
     }
     const { url, spent } = await place.page.evaluate(
-      ({ ms, type, quality, at, spec, first }) => {
+      async ({ ms, type, quality, at, spec, first }) => {
         const g = globalThis as Stage;
         const film = g.roomateFilm;
-        if (spec !== null) g.roomateStill?.set(spec);
+        if (spec !== null) {
+          g.roomateStill?.set(spec);
+          /* The stage is React's: its change is in the scene once React has had its turn. */
+          await new Promise((done) => {
+            const { port1, port2 } = new MessageChannel();
+            port1.onmessage = done;
+            port2.postMessage(0);
+          });
+        }
         if (first !== null) film?.go((first + at / 24) * (film.fps ?? 30));
         g.__filmStep?.(ms);
         const began = g.__filmReal?.() ?? 0;
-        const [largest] = [...document.querySelectorAll('canvas')].sort(
+        const [largest] = Array.from(document.querySelectorAll('canvas')).sort(
           (a, b) => b.width * b.height - a.width * a.height,
         );
         return {
@@ -252,10 +270,18 @@ export class Studio {
     blind: boolean,
   ): Promise<void> {
     await place.page.evaluate(
-      ({ ms, at, spec, first, unseen }) => {
+      async ({ ms, at, spec, first, unseen }) => {
         const g = globalThis as Stage;
         const film = g.roomateFilm;
-        if (spec !== null) g.roomateStill?.set(spec);
+        if (spec !== null) {
+          g.roomateStill?.set(spec);
+          /* The stage is React's: its change is in the scene once React has had its turn. */
+          await new Promise((done) => {
+            const { port1, port2 } = new MessageChannel();
+            port1.onmessage = done;
+            port2.postMessage(0);
+          });
+        }
         if (first !== null) film?.go((first + at / 24) * (film.fps ?? 30));
         g.__filmBlind = unseen;
         g.__filmStep?.(ms);
@@ -289,6 +315,17 @@ export class Studio {
       (globalThis as Stage).roomateWorldShot?.(handed);
     }, lensOf(shot));
     if (shot.stage === 'set') await this.ready(place, shot);
+    const behind = await place.page.evaluate((round) => {
+      const g = globalThis as Stage;
+      const now = g.__filmNow?.() ?? 0;
+      g.__filmSeed?.(0x1f1e2b1);
+      return Math.ceil((now + 1) / round) * round - now;
+    }, ROUND_MS);
+    const even = Math.ceil(behind / (FRAME_MS * STRIDE));
+    for (let i = 0; i < even; i += 1) {
+      await this.step(place, shot, 0, behind / even / FRAME_MS, true);
+      await this.breathe();
+    }
     const lead = Math.round(((shot.lead ?? 0) * FPS) / STRIDE);
     for (let i = 0; i < lead; i += 1) {
       await this.step(place, shot, 0, STRIDE, true);
@@ -308,7 +345,7 @@ export class Studio {
   /** The shot's place, loaded: the one already open when it is the same. */
   private async open(shot: PlainShot, dpr: number, html: boolean, full: Size): Promise<Place> {
     const address = placeOf(shot);
-    const key = `${address} ${String(dpr)} ${String(html)}`;
+    const key = `${address} ${String(dpr)} ${String(html)} ${JSON.stringify(shot.player ?? null)}`;
     /* Real play changes its world, so each of its shots starts from a new page. */
     if (this.place?.key === key && shot.stage !== 'play' && !this.place.page.isClosed())
       return this.place;
@@ -341,7 +378,7 @@ export class Studio {
       /* tsx names functions with a helper the page does not have: give it one. */
       `globalThis.__name = (f) => f; { const p = performance, n = p.now.bind(p); globalThis.__filmReal = n; }`,
       `(${takeClock.toString()})(); (${blindDraws.toString()})(); (${handScript.toString()})();`,
-      seedScript('high'),
+      playerScript(shot.player),
       `globalThis.__filmShot = ${JSON.stringify(lensOf(shot))};`,
       ...(html ? [] : [hide]),
     ];
@@ -379,9 +416,17 @@ export class Studio {
     let waiting = -1;
     for (let frames = 0; frames < 24 || quiet < 8; frames += 1) {
       const state = await place.page.evaluate(
-        ({ ms, spec, first }) => {
+        async ({ ms, spec, first }) => {
           const g = globalThis as Stage;
-          if (spec !== null) g.roomateStill?.set(spec);
+          if (spec !== null) {
+            g.roomateStill?.set(spec);
+            /* The stage is React's: its change is in the scene once React has had its turn. */
+            await new Promise((done) => {
+              const { port1, port2 } = new MessageChannel();
+              port1.onmessage = done;
+              port2.postMessage(0);
+            });
+          }
           if (first !== null) g.roomateFilm?.go(first * (g.roomateFilm.fps ?? 30));
           g.__filmBlind = true;
           g.__filmStep?.(ms);

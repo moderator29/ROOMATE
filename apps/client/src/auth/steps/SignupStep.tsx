@@ -78,6 +78,7 @@ export function SignupStep(): React.JSX.Element {
           loading={busy === 'send'}
           loadingLabel={t('account.busy.signup')}
           feedback="confirm"
+          size="l"
           testId="account-submit"
         >
           {t('account.action.continue')}

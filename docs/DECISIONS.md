@@ -4231,6 +4231,19 @@ Builds the entry above. What was decided, and why.
 - **Branch pushes cost nothing on Vercel**: only `main` builds there (deployment list checked 22 December). No preview is ever requested.
 - **Order of work**: movement and actions first, then controls and camera, HUD and first screens, then shops and wallet, then one street, one avenue and the airport. More cities, countryside, police scenes and driving wait until the core is at the bar.
 
+## 22 December 2026: going to bed is acted in beats and solved from the body (lane `motion`)
+
+- **Sleep is a sequence, not a tip.** Until today a bed was a standing body rotated flat about its feet with a duvet over all of it. Now `bed-in` (`packages/content/src/clips/bed.ts`) acts the beats (back up to the bed, hop onto the edge, stretch, lean over onto the pillow as the legs come up, curl) and `bed-sleep` is a sleeper on his side, knees up, paws by his face, with a shift every twelve seconds. Getting up is the same clip scrubbed backwards, so he always leaves by the edge he sat on and stands beside the bed. Why scrubbed and not played: the rig already knows how far in he is, so a change of mind half way simply runs back from where he is.
+- **Where the body is comes from its own bones, every frame** (`apps/client/src/scene/bedStage.ts`). The held point is his hips while he sits and the middle of his head once he lies; the lowest of hips, chest, head, knees and ankles is rested on whatever is under it (floor, mattress, pillow). Why: nineteen bodies and several bed heights cannot share one offset, which is what left bodies floating or sunk. His head is the biggest thing on him, so once he lies his body slopes from the propped head down to his hips until both are carried.
+- **Everything about the bed is read from the rest frame of the bodies contract** (pillow, facing, width, mattress height). No bed dimension is written in motion code, so a remodelled bed needs no change here as long as its anchor stays true.
+- **One duvet: the bed's own.** Lane `world` gave every bed's made duvet a node of its own (`BED_NODE`). As he backs up to the bed it is turned back to the foot; from then on the made node is hidden and the duvet is drawn by the rig in the node's own colours, flat while he gets in, then draped over the body he is and brought to his chest with his paw. Getting up it goes back the same way and the made node is shown again. Below the turned edge he is not drawn, so the cloth is smoothed into one ridge along his line and held to his true shape only at the edge. A bed with no such node (a ward bed) gets the same cover in `REST.cover`'s colours.
+- **He lowers onto an elbow before his head goes to the pillow, and lies with his face a little up** (62 degrees onto his side), never tipping face first. He sits on the very edge with his knees past it, so short legs hang down the side of the bed, and he sits nearer where he walked up than where his hips will lie when that saves steps.
+- **Feet are planted or stepping, never dragged** (`scene/footPlant.ts`): on the way round to the bedside each foot stays where it was put while the body moves over it, then steps in an arc to where the body now wants it; the leg is bent to reach it. Three steps, the hips dropped five centimetres so a planted leg can reach. The same two functions are for any short move of a standing body (the last step to a chair is next).
+- **The pillow's height is read from the rest anchor** (`pillowM`, lane `bodies`), with 65% of it left under a head.
+- **A body that arrives already in bed is not cut until its model has finished fading in**, and getting up puts a material back only if the mesh still wears the bed's copy. The cut used to be taken from the see-through copies a late model fades in with (`ModelBoundary`), so anybody born asleep (a roommate in bed when the player walks in) got up invisible.
+- **A scene's own `sleep-bed` clip is ignored in a staged bed**, where it would lay the old pose inside the new one. The clip stays for the films that play it away from a bed frame.
+- `tools/dev/shoot-sequence.ts` and `?motion=` (`apps/client/src/dev/MotionStage.tsx`) are how any action is judged from now on: one raccoon, one object, the page's own clock, tiled stills.
+
 ## 22 December 2026: navigation becomes five places
 
 Decided by the coordinator under the founder's delegation ("any big decisions please think of the best way that help the platform").
@@ -4380,6 +4393,13 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **Budgets kept.** `crowdNear` stays 8; the HUD covers at most 35 percent upright and 55 sideways; a media street shot may hold the render lock six minutes.
 - **Disk.** New worktrees are sparse (no `docs/screens`, no `docs/refs`); finished, clean, pushed worktrees are removed; no frame dumps are committed.
 - **Still the founder's alone:** pushing to `main`, any deploy or preview, spending money or credits, the game server's host, a new logo, which Rider picture is right, the Boss's chain.
+
+## 22 December 2026: creation's hall is lit by one lamp (lane `design`)
+
+- **The hall is a real set with one real shadow.** A lamp on the landing lights it through the doorway; the wall, the boxes and the raccoon stand in that light, so the bright shape on the boards is the door's and the long dark one is his. Why: light that was painted on never reached him, and the picture had no direction. One 1024 shadow map, and only a stage with a built place has it.
+- **The set has its own lighting function** (`moveInMaterial.ts`), apart from the scene's lights. Why: those are measured against the approved sheets, and the set must neither change them nor be washed out by them.
+- **A raccoon's edge light comes from beside him, never from straight behind.** Lit from behind, the turned-under tips of his fur show as a dotted line round every tuft.
+- **Keys over a stage are glass** (`variant="glass"`), a chosen tile is lifted ink in a gold ring, and a tab's bar is gold.
 
 ### 22 December 2026, later rulings (coordinator)
 

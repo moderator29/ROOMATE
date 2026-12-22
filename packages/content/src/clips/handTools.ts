@@ -129,6 +129,7 @@ export const TOOL_LOOK = {
     sponge: '#f2c94c',
     sock: '#f3f1ea',
     sockStripe: '#c94f4f',
+    sockHole: '#33241d',
     letters: '#f6f1e3',
     mug: '#e46e55',
     binBag: '#2f3437',

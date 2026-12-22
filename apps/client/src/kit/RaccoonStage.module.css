@@ -47,14 +47,27 @@
   display: grid;
   place-items: center;
   height: 100%;
+  padding: 9% 0 12%;
   pointer-events: none;
+}
+
+/* A new raccoon steps in from the side he was picked from. */
+.swap {
+  animation: step var(--rm-dur-enter) var(--rm-ease-out) both;
+}
+
+@keyframes step {
+  from {
+    opacity: 0;
+    transform: translateX(24px) scale(0.97);
+  }
 }
 
 /* He comes up over his portrait; he does not appear. */
 .lit {
   height: 100%;
   opacity: 0;
-  transition: opacity var(--rm-dur-slow) var(--rm-ease-out);
+  transition: opacity var(--rm-dur-enter) var(--rm-ease-out);
 }
 
 .litIn {

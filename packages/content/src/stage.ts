@@ -87,15 +87,442 @@ export const STAGE_GROUND = {
 export const STAGE_SETS = {
   day: {
     sweep: { core: '#ffffff', mid: '#e9f0f8', edge: '#d3dfee', panel: '#e6edf6', warm: '#ffd467' },
-    ground: { pool: '#ffffff', rim: '#dbe5f1', shadow: '#2b3142', strength: 1 },
+    ground: { pool: '#ffffff', rim: '#dbe5f1', shadow: '#4a5670', strength: 0.62 },
+    place: { door: '#ffffff', floor: '#cfdbea' },
   },
   ink: {
     sweep: { core: '#33477f', mid: '#16244a', edge: '#050a17', panel: '#050a17', warm: '#ffc02e' },
-    ground: { pool: '#3a4f8a', rim: '#101b3a', shadow: '#02050c', strength: 1.15 },
+    ground: { pool: '#3a4f8a', rim: '#101b3a', shadow: '#02050c', strength: 0.8 },
+    place: { door: '#2c3f75', floor: '#0a1226' },
   },
 } as const;
 
 export type StageSet = keyof typeof STAGE_SETS;
+
+/**
+ * The moving-in set (22 December): the hall of the flat on the evening he
+ * arrives. An ink wall, oak boards, the front door open on a lit landing with
+ * the stairs going up, his boxes still taped shut. It is a stage set, not a
+ * room of the game: nothing here is walked on.
+ *
+ * One lamp does the work. It hangs on the landing, behind him and to his
+ * side, and its light comes through the doorway and nowhere else: along the
+ * boards, round his edge, and past him as his shadow.
+ *
+ * Metres, with the raccoon standing at the origin and facing the camera.
+ */
+export const STAGE_HOME = {
+  /** The landing's light as it comes through the door. */
+  light: {
+    /** Where it stands for what it lights and shades in the hall. */
+    from: [2.35, 2.75, -3.35] as const,
+    colour: '#ffb765',
+    /**
+     * On the boards and the boxes. On him it is only a breath: a hard light
+     * from straight behind lights the turned-under tips of his fur, which
+     * show as a dotted line round every tuft. His edge is `onHim.rim`.
+     */
+    onSet: 6.4,
+    onRaccoon: 0.8,
+    /** The cone it is cast in, and the size of its one shadow map. */
+    angle: 0.86,
+    shadowMap: 1024,
+    /** A shadow's edge in shadow-map pixels: at the thing that throws it, and per metre away. */
+    edge: 1.2,
+    edgePerMetre: 9,
+  },
+  /**
+   * The studio's four lights as they are in this hall: the front of him goes
+   * from the lamp's warmth on one side to the evening's blue on the other.
+   */
+  onHim: {
+    ambient: { sky: '#eef0ff', ground: '#c99a68', intensity: 2.35 },
+    key: { colour: '#ffe1b4', intensity: 3.1, position: [3.0, 2.7, 2.3] as const },
+    rim: { colour: '#ffb765', intensity: 3.4, position: [3.4, 2.0, -0.55] as const },
+    kicker: { colour: '#6f8dff', intensity: 1.9, position: [-3.2, 1.6, -0.35] as const },
+  },
+  /**
+   * How much of the hall's light one raccoon takes, where the same for all is
+   * wrong for him: `all` scales the front light so white cloth keeps its
+   * folds, `face` adds a small soft light on the face alone. It is light, so
+   * his own colours are never touched.
+   */
+  lightFor: {
+    boss: { all: 1.12, face: 4.4 },
+    musician: { all: 1, face: 1 },
+    /* White cloth, white shoes: held under white. Measured over all eighteen on this stage. */
+    billpayer: { all: 0.7, face: 0 },
+    techbro: { all: 0.82, face: 0 },
+    shopkeeper: { all: 0.86, face: 0 },
+    cryptodegen: { all: 0.92, face: 0 },
+    nurse: { all: 0.88, face: 0 },
+    server: { all: 0.9, face: 0 },
+    influencer: { all: 0.92, face: 0 },
+  } as Readonly<Record<string, { readonly all: number; readonly face: number }>>,
+  face: {
+    colour: '#ffe6c4',
+    from: [1.1, 1.55, 2.6] as const,
+    at: [0, 1.22, 0.2] as const,
+    angle: 0.13,
+  },
+  /**
+   * A little from beside the lens into the doorway, for him alone: with only
+   * the stairs' light behind him, the side of him we see came in black. It is
+   * narrow, so it has let go of him by the time he is on his mark.
+   */
+  arriving: {
+    colour: '#ffe1c0',
+    from: [0.1, 1.5, 3.4] as const,
+    at: [0.95, 0.75, -1.6] as const,
+    angle: 0.15,
+    strength: 2.6,
+  },
+  /** What moves in the hall besides him. Metres, seconds and radians. */
+  alive: {
+    dust: {
+      count: 60,
+      size: 2.6,
+      strength: 0.75,
+      from: [-0.95, 0.1, -1.2] as const,
+      to: [1.15, 1.7, -0.25] as const,
+    },
+    glow: { size: 1.5, strength: 0.55, swell: 0.035, rate: 1.7 },
+    box: { first: 5.2, every: 8.5, for: 0.9, twist: 0.13, tilt: 0.06, hop: 0.028 },
+    /** A box with nothing in it jumps as he stops beside it. */
+    empty: { for: 0.62, up: 0.11 },
+    /** The meter's wheel: turns a second when nothing is on, and when he is looking. */
+    meter: { idle: 0.12, runs: 1.9 },
+    /** Somebody going up the stairs, seen only as a shadow on the wall. */
+    passer: { first: 2.5, every: 14, for: 4.2 },
+  },
+  /**
+   * One raccoon gives way to the next. The new one comes in at the front door
+   * and runs to his mark; the one who was here is already off into the flat,
+   * past his boxes. `from` is behind the wall, out of sight of any screen.
+   * Metres, seconds and radians.
+   */
+  run: {
+    from: [0, -3.6] as const,
+    /**
+     * He waits at the back of the landing, behind the hall's own wall, where
+     * no screen however wide can see him, and comes out from behind the
+     * doorpost nearly face on. From the stairs' side, or straight along the
+     * landing, he leans half a metre ahead of his own feet and an upright
+     * phone cuts him in half; the doorway's near side is all the room there is.
+     */
+    inBy: [
+      [0.7, -2.2],
+      [0.62, -1.15],
+      [0, 0],
+    ] as const,
+    /** The way he faces as he sets off: along the first of it. */
+    setsOff: 0.47,
+    outBy: [
+      [-0.5, 0.36],
+      [-3.4, 0.46],
+    ] as const,
+    /** Gone: out past the edge of the widest stage. */
+    outAt: -3,
+    /** Past this he is in front of the big box, and what is written on it can change. */
+    hidesBox: -0.22,
+    speed: 4.8,
+    push: 26,
+    brake: 13,
+    corner: 0.16,
+    close: 0.012,
+    squareUp: 0.42,
+    turnStiffness: 190,
+    turnDamping: 23,
+    longestFrame: 0.1,
+    /** How far he leans into it at full speed, and the give in his knees as he stops. */
+    lean: 0.16,
+    settle: { seconds: 0.34, squash: 0.045 },
+    /** How wide a berth he needs, tail and all: two bodies, a body and a box. */
+    berth: 0.42,
+    /** The soonest one hand-over can follow another: a thumb run along the tray. */
+    between: 0.35,
+  },
+  /**
+   * Ground one full cycle of each raccoon's run clip covers, in metres, and
+   * how long the clip takes. Measured off the shipped models by lane
+   * `d22-walk` (`STRIDES` in `packages/content/src/gait/strides.ts` there);
+   * read from that table instead once it is on the base.
+   */
+  runCycle: {
+    seconds: 0.7,
+    metres: {
+      boss: 1.378,
+      billpayer: 1.776,
+      freeloader: 1.817,
+      bosslady: 1.891,
+      landlord: 1.61,
+      cryptodegen: 1.764,
+      nightowl: 1.863,
+      gymbro: 2.029,
+      rider: 1.867,
+      shopkeeper: 1.344,
+      cook: 1.452,
+      server: 1.525,
+      caretaker: 1.537,
+      meterreader: 1.972,
+      nurse: 1.911,
+      student: 1.894,
+      influencer: 1.902,
+      musician: 1.706,
+      techbro: 2.027,
+      banker: 1.949,
+    } as Readonly<Record<string, number>>,
+  },
+  /** How he looks at a thing: a spring, so he leads in, arrives and settles. */
+  look: { stiffness: 62, damping: 11.5, spine: 0.3, neck: 0.3, head: 0.4, most: 1.05, dip: 0.09 },
+  spots: {
+    box: [-0.95, 0.35, -0.2] as const,
+    socks: [-1.0, 0.75, -0.25] as const,
+    meter: [-1.25, 1.15, -0.55] as const,
+    stairs: [1.3, 1.5, -0.35] as const,
+  },
+  /** What the hall has of its own: evening blue from above, warmth off the boards. */
+  hall: {
+    sky: '#5f76c4',
+    ground: '#8a5a34',
+    ambient: 0.5,
+    /** The soft light on this side of the wall, from beside the lens. */
+    fill: '#ffe2bd',
+    fillFrom: [1.4, 2.2, 3.2] as const,
+    fillStrength: 0.42,
+  },
+  /** The landing: a warm globe in its own small room. */
+  landing: {
+    lamp: [0.86, 1.74, -2.5] as const,
+    lampRadius: 0.1,
+    lampColour: '#fff1cf',
+    glow: '#ffc06a',
+    ambient: 0.22,
+    strength: 2.7,
+    wall: '#e8cba6',
+    /** The same sage panelling he waited in front of at the door of 3B. */
+    panelling: '#7d9a6c',
+    rail: '#f3e7d2',
+    dado: 0.98,
+    left: 0.2,
+    right: 1.95,
+    back: -5.5,
+    ceiling: 3.1,
+  },
+  /** The flight up: its first riser, one step, and how many are drawn. */
+  stair: {
+    left: 0.86,
+    width: 1.0,
+    z: -2.95,
+    rise: 0.17,
+    going: 0.27,
+    steps: 10,
+    tread: '#8a5528',
+    riser: '#f4e6cd',
+    runner: '#6e262c',
+    runnerEdge: '#f0c869',
+    runnerWidth: 0.56,
+    rail: '#5a3216',
+    post: '#f4e6cd',
+    string: '#f4e6cd',
+    railHeight: 0.74,
+  },
+  wall: {
+    z: -1.45,
+    thick: 0.12,
+    width: 14,
+    height: 4.2,
+    colour: '#33498c',
+    /** The panelling below its rail is the deeper paint. */
+    panelling: '#273a75',
+    dado: 1.22,
+    panel: 0.52,
+    /** Where the last tenant's picture hung: the paint under it never saw the sun. */
+    patch: { at: [-0.1, 1.83] as const, size: [0.66, 0.36] as const },
+  },
+  skirting: { height: 0.16, depth: 0.04, colour: '#5168b0' },
+  /** The open doorway: its middle, width and height, and its joinery. */
+  door: {
+    x: 0.86,
+    width: 0.92,
+    height: 2.24,
+    /** The moulding round it, as a profile: across it from the opening, and out from the wall. */
+    moulding: [
+      [0, 0.012],
+      [0.004, 0.034],
+      [0.016, 0.046],
+      [0.028, 0.04],
+      [0.034, 0.026],
+      [0.074, 0.032],
+      [0.082, 0.05],
+      [0.1, 0.056],
+      [0.108, 0.044],
+      [0.11, 0],
+    ] as const,
+    frame: 0.11,
+    frameColour: '#ffe9c9',
+    leaf: '#4b4340',
+    brass: '#e6b04a',
+    keep: { y: 0.98, size: [0.034, 0.13, 0.012] as const },
+  },
+  floor: {
+    size: 14,
+    plank: 0.13,
+    board: 1.35,
+    light: '#a8713d',
+    dark: '#74481f',
+    /** How much the boards shine back at the lens where the light falls. */
+    shine: 0.5,
+  },
+  /**
+   * The dark under each foot, in metres from the line heel to toe. Warm: it
+   * is on oak. `trail` is the start of his long shadow, drawn out from the
+   * foot along the lamp's light, so the two are one shadow.
+   */
+  contact: {
+    colour: '#170b04',
+    tight: { radius: 0.15, strength: 0.95 },
+    soft: { radius: 0.3, strength: 0.42 },
+    trail: { x: -0.23, z: 0.33, radius: 0.13, strength: 0.6 },
+    /** How far the toes reach past the toe joint, as a share of the foot. */
+    toes: 0.6,
+  },
+  mat: {
+    at: [0.61, -0.36],
+    size: [0.48, 0.44],
+    turn: 0.05,
+    colour: '#a37c4b',
+    edge: '#2a1c10',
+    words: ['WIPE', 'PAWS'],
+  },
+  /**
+   * His boxes: middle on the floor, size, a turn in radians, and what he
+   * wrote on it. The big one says what `STAGE_ARRIVALS` gives him to say.
+   */
+  boxes: [
+    { at: [-0.66, -0.72], size: [0.46, 0.42, 0.42], turn: 0.1, his: true },
+    {
+      at: [-0.66, -0.74],
+      size: [0.36, 0.26, 0.34],
+      turn: -0.1,
+      on: 0.42,
+      words: 'SOCKS',
+      occupied: true,
+    },
+    { at: [-0.54, -1.18], size: [0.34, 0.46, 0.3], turn: 0.1 },
+    { at: [-2.1, -0.9], size: [0.6, 0.44, 0.5], turn: -0.3, words: 'NOT MINE' },
+    { at: [2.3, -0.7], size: [0.5, 0.4, 0.46], turn: -0.4, words: 'MISC.' },
+    { at: [2.26, -0.72], size: [0.36, 0.3, 0.34], turn: 0.2, on: 0.4 },
+  ],
+  /**
+   * His name, on the nail the last tenant's picture hung from. It swings a
+   * little as it goes up and whenever it is changed.
+   */
+  sign: {
+    nail: [-0.1, 1.965, -1.43] as const,
+    size: [0.58, 0.27, 0.02] as const,
+    drop: 0.05,
+    frame: '#8a5528',
+    paper: '#f6ecd8',
+    ink: '#1c2a55',
+    says: 'LIVES HERE',
+    swing: { knock: 1.9, stiffness: 58, damping: 3.6 },
+  },
+  /**
+   * Moving in: he crouches to his boxes, comes up with both of them, and goes
+   * out at the front door the way he came. Metres and seconds.
+   */
+  leave: {
+    toBoxes: [[-0.2, -0.26]] as const,
+    /** Facing the boxes, in radians. */
+    facing: -2.35,
+    reach: 0.2,
+    lift: 0.3,
+    /** Where the big box rides: ahead of him, and off the floor. */
+    ahead: 0.44,
+    height: 0.33,
+    crouch: 0.13,
+    outBy: [
+      [0.5, -0.5],
+      [0.87, -1.15],
+      [0.89, -2.02],
+      [2.1, -2.1],
+    ] as const,
+    outAt: 1.75,
+    /** On a phone that cannot keep up, the player is not made to wait for him. */
+    longest: 2.6,
+  },
+  /** What he did it with, still on the boards: a roll of tape and the marker. */
+  roll: { at: [-0.6, 0.02], out: 0.075, core: 0.045, wide: 0.05 },
+  pen: { at: [-0.4, 0.12], long: 0.14, thick: 0.011, turn: 0.7, cap: '#c8322b' },
+  /** The timber the hooks are screwed to. */
+  rail: { at: [-0.77, 1.47, -1.44], size: [0.6, 0.09, 0.022], colour: '#a8713d' },
+  card: '#c49a66',
+  cardEdge: '#e4c698',
+  tape: '#d9b983',
+  tapeRoll: '#ecdcae',
+  ink: '#3a2412',
+  /** The electricity, always running. On the wall by the coat. */
+  meter: {
+    at: [-0.53, 1.22, -1.42],
+    size: [0.17, 0.23, 0.07],
+    case: '#e9e2d2',
+    glass: '#10182c',
+    mark: '#e5484d',
+  },
+  /** Our own models, by gallery name: where they stand and how tall or wide they are. */
+  props: {
+    hooks: { model: 'kit-hall-coat-hooks', at: [-0.8, 1.39, -1.43], width: 0.48, turn: 0 },
+    plant: {
+      model: 'kit-living-plant-calathea',
+      at: [-0.5, 0.46, -1.18],
+      height: 0.42,
+      turn: 0.6,
+    },
+    stand: { model: 'kit-hall-umbrella-stand', at: [1.62, 0, -1.2], height: 0.62, turn: 0.3 },
+  },
+  /** Somebody's coat, hung by its loop: where from, and how long it is. */
+  coat: { at: [-0.84, 1.45, -1.4], length: 0.66, colour: '#b04a30', button: '#e6b04a' },
+  /** A lamp already plugged in, out where a wide screen can see it. */
+  lamp: { x: -2.75, z: -1.05, height: 1.5, shade: '#ffd27a', pole: '#2a3a6e' },
+} as const;
+
+/**
+ * The faintest sense of a place behind him on a set: the line where the wall
+ * meets the floor, and a doorway of light he has just come through. Fractions
+ * of the canvas height, measured from its foot. Nothing else: no furniture,
+ * no clutter.
+ */
+export const STAGE_PLACE = {
+  floorLine: 0.3,
+  doorHalfWidth: 0.2,
+  doorTop: 0.9,
+  doorStrength: 0.7,
+  softness: 0.012,
+} as const;
+
+/**
+ * What each raccoon's face does for a moment when he is picked: his one
+ * reaction, from the expressions the game already has. Anyone not named
+ * winks.
+ */
+export const STAGE_GREETING: Readonly<Record<string, string>> = {
+  boss: 'smug',
+  billpayer: 'deadpan',
+  freeloader: 'cheeky',
+  cryptodegen: 'scheming',
+  nightowl: 'yawn',
+  gymbro: 'proud',
+  rider: 'happy',
+  nurse: 'happy',
+  influencer: 'starstruck',
+  musician: 'love-struck',
+  student: 'nervous',
+  banker: 'suspicious',
+  techbro: 'giggle',
+};
+/** How long the reaction holds before his face rests, in seconds. */
+export const STAGE_GREETING_SECONDS = 1.8;
 
 /**
  * The light rig. Soft and even from the front, as the references are, with
@@ -266,8 +693,12 @@ export const STAGE_SHOW = {
   sweepMinHeight: 280,
   /** The settle on entry, in milliseconds, and how far he rises into it. */
   entryMs: 620,
-  entryRise: 0.08,
-  entryScale: 0.93,
+  /**
+   * The arrival: he drops the last `drop` metres onto the stage, lands at
+   * `land` of the way through `ms`, and his weight settles (`squash` of his
+   * height, given back to his width) over the rest.
+   */
+  entry: { ms: 760, drop: 0.2, land: 0.58, squash: 0.07 },
   /** The turntable: how far it swings either side, in radians, and how slowly. */
   turntableRadians: 0.16,
   turntableSeconds: 16,

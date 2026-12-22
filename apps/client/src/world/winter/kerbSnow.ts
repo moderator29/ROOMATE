@@ -108,8 +108,24 @@ export function kerbBankGeometry(
     const salt = saltOf(run.id);
     const cum = cumulative(run.points);
     const count = Math.max(2, Math.ceil((stretch.to - stretch.from) / b.stepM));
-    const ringWidth = across + 3;
+    /*
+     * Two rings over the kerb top, `across + 1` down the face, one under the
+     * road. This said one fewer until 22 December, so every row of triangles
+     * was laced a point further round than the last: the bank was a pleat of
+     * slivers from its own foot to the next row's top, and where it tapered
+     * one of them stood up on the pavement as the founder's dark "shard".
+     */
+    const ringWidth = across + 4;
     const bankStart = bank.position.length / 3;
+    /* The road is on one hand of a run or the other: wind the skin so it faces the sky either way. */
+    const first = sampleAt(run.points, cum, stretch.from).at;
+    const next = sampleAt(run.points, cum, stretch.from + b.stepM).at;
+    const out0 = outwardAt(run, cum, stretch.from);
+    const flip = (next.z - first.z) * -out0.x - (next.x - first.x) * -out0.z < 0;
+    const face = (into: number[], p: number, q: number, r: number): void => {
+      if (flip) into.push(p, r, q);
+      else into.push(p, q, r);
+    };
     const slushStart = slush.position.length / 3;
     for (let k = 0; k <= count; k += 1) {
       const s = stretch.from + ((stretch.to - stretch.from) * k) / count;
@@ -179,10 +195,12 @@ export function kerbBankGeometry(
       for (let j = 0; j < ringWidth - 1; j += 1) {
         const a = bankStart + k * ringWidth + j;
         const c = a + ringWidth;
-        bank.index.push(a, c, a + 1, a + 1, c, c + 1);
+        face(bank.index, a, c, a + 1);
+        face(bank.index, a + 1, c, c + 1);
       }
       const a = slushStart + k * 2;
-      slush.index.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
+      face(slush.index, a, a + 2, a + 1);
+      face(slush.index, a + 1, a + 2, a + 3);
     }
   }
   return { bank: build(bank, 3), slush: build(slush, 4) };

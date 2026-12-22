@@ -65,7 +65,8 @@ Two kits exist: `MARKET_ROW_KIT` and `TOWER_QUAY_KIT` (`kits.ts`).
 
 - `kitBuilding.ts` builds one plot: a wall with depth (panes set back behind masonry piers and spandrels), every window with a sill, a head and a frame, arched heads where the style asks, string courses, balconies with railings, window boxes, a shopfront with pilasters, a panelled stall riser, mullioned glass, a door, a named board and a striped awning with a valance or lamps on swan necks, a house door with a hood and steps, a cornice on dentils or a coped parapet, and the roof's own kit (stair head, plant, chimneys with pots, a drainpipe).
 - `kitTextures.ts` paints what cannot be geometry: a brick bond with its relief, one sheet of sixteen rooms and five shop displays behind the glass with a second sheet saying what glows at night, and a sheet of shop names.
-- `KitStreet.tsx` draws plots as one merged mesh per material per 64 m tile: seven materials, so seven draw calls a tile.
+- `KitStreet.tsx` draws plots as one merged mesh per material per 64 m tile: nine materials, so nine draw calls a tile near you and seven far off.
+- `kitRoom.ts` furnishes the shop behind the glass: a real room three metres deep with a boarded floor, shelves of stock, a counter and hanging lamps (tailor, grocer, café, bookshop, lobby), its light worked out once per corner so it costs no lamp and no texture.
 - `kitCounter.ts` is a pavement counter cut for a 1.31 m raccoon (top at 0.78 m).
 
 ### Streaming and level of detail
@@ -80,7 +81,7 @@ Two kits exist: `MARKET_ROW_KIT` and `TOWER_QUAY_KIT` (`kits.ts`).
 ### Budgets, per district, mid tier, in view
 
 - **150 draw calls. 300,000 triangles.** The same as the street's budget in `docs/perf/BUDGETS.md`.
-- A kit street's share: 7 draw calls a tile in view (at most 4 tiles in view on a phone: 28), 14,000 triangles a building in full (test-held), about 90,000 for the buildings in view.
+- A kit street's share: 9 draw calls a tile near you, 7 past that (about 32 on a phone), 14,000 triangles a building in full (test-held), about 90,000 for the buildings in view.
 - Roads, furniture and planting: 30 calls. Towers and skyline: 8. Crowd and traffic: 40. Sky, light, post and the player: the rest.
 - Textures: three painted sheets a district (panes 1024 by 512 twice, signs 2048 by 1024), plus the shared baked sets. No download for the kit's own pictures.
 
@@ -158,3 +159,17 @@ A raccoon on foot is kept inside x -150 to 150, z -49.3 to 112 (`quayObstacles`)
 - **On the map:** the district is open, and Meridian Square and the Quay Walk are destinations a journey lands at. A district's panel now lists what is open inside it.
 - **Seats:** bench tops 0.30 m, 0.36 m deep; stools 0.30 m; table tops 0.52 m; the kiosk counter 0.80 m (`QUAY_SEAT`, tested).
 - **Not there yet:** no moving traffic or walking crowd (people stand, sit and queue), no interiors behind the shopfronts except Tern House, no bus shelter or tram stop of its own, no sound bed, no winter dressing, and Tern House's lobby has no door back out to the quay (leaving is by the map).
+
+## 9. Build a district with the kit
+
+For any lane taking a district. Nothing in the builder is edited; five pieces of data and one scene make a district.
+
+1. **Who has what** (22 December). The districts lane: **Market Row, Fern Close, Tower Quay**. The places lane: **Lampside, Airport Edge**. The areas lane (`t23-areas`) starts with **the Waterfront**. Free: the Ring Road, Silk Walk, the Old Lanes, the Green, Larkhill, Hillcrest, Linden Gate.
+2. **The kit.** Add one `DistrictKit` to `packages/content/src/districts/kit/kits.ts` (`types.ts` says what each field does) and its shop names to `KIT_SHOP_NAMES`. Give it walls, a window cut, a shopfront cut and a lamp colour no other district has: that is its identity from across a street.
+3. **The plan.** Roads as a `RoadNetwork` (drawn by the road kit, `KitRoads.tsx`), and plots: centre, width, depth, `out` (which way the front looks, radians about y, 0 is +z), storeys, shop or house, `doorX`. `towerQuay.ts` in content and `quayPlan.ts` in the client are the pattern.
+4. **The buildings.** `<KitStreet kit plots signs counters night viewerRef shadows />`. Pass `viewerRef` so far tiles drop to their outline. A shop's `display` is one of `DISPLAYS`; its room comes with it.
+5. **The street.** `StreetFurniture` for benches, bins, lamps, cabinets and cycle hoops, `TrafficSignals` for signals, `signalBodyParts` for their poles and housings. They are merged by material: add parts, not meshes.
+6. **Light at night.** Hand lamps to `useRoadLights` with a real cut-off (`STREETLIGHT.coneCos`, 0.72): pools with dark between them. A wide cone turns the road brown.
+7. **Then the heroes**: two or three hand-made places, people with somewhere to go, a sound bed, winter, and the map card. Shoot at 390x844 by day and by night with `tools/world/shoot-street.ts`, and on Market Row `?at=spot:<x>:<z>:<degrees>` stands the raccoon anywhere.
+
+The map draws from the same data: buildings from the plots (`x`, `z`, `width`, `depth`, `out`, `storeys`), roads from the `RoadNetwork`, colour from the kit's `accent`.

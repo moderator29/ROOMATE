@@ -130,8 +130,8 @@ export function DistrictView({
           z: pool.z,
           colour: DISTRICT_ROAD_LIGHT.colour,
           intensity: DISTRICT_ROAD_LIGHT.intensity * pool.strength,
-          range: pool.radius * 2.2,
-          coneCos: 0.05,
+          range: DISTRICT_ROAD_LIGHT.range,
+          coneCos: DISTRICT_ROAD_LIGHT.coneCos,
         })),
     [layout],
   );

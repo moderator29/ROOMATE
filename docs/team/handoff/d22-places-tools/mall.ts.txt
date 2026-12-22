@@ -1,0 +1,22 @@
+import { writeFileSync } from 'node:fs'; import { Vector3, BoxGeometry } from 'three';
+const R = '/home/user/ROOMATE/.claude/worktrees/d22-places/apps/client/src/world/mall/';
+const { MallBuilder } = await import(R + 'mallGeometry.ts'); const { buildMallShell } = await import(R + 'shellModel.ts'); const { buildMallFloor } = await import(R + 'floorModel.ts'); const { buildMallPlanting } = await import(R + 'plantingModel.ts'); const { buildShopFronts } = await import(R + 'ShopFronts.tsx'); const { buildEscalator } = await import(R + 'escalatorModel.ts');
+const { buildConcourse } = await import(R + 'concourseModel.ts'); const { sockGeometry, hungSocks } = await import(R + 'sockModel.ts');
+const { SOCK_MOBILE, MALL_ESCALATORS } = await import('/home/user/ROOMATE/.claude/worktrees/d22-places/packages/content/src/index.ts');
+import { render, playCam, sunMap, type Part } from './raster.ts';
+const C: Record<string, [string, number?, boolean?]> = { floor: ['#cfc4b4'], inlay: ['#4a4742'], mosaic: ['#ffffff'], unitFloor: ['#c9b89f'], plaster: ['#e4d9c7'], stone: ['#d8cbb6'], darkMetal: ['#26262a'], steel: ['#9fa3a6'], glass: ['#b9d2cf', .13], skyGlass: ['#dbeaf0', .3], timber: ['#9a6a42'], lightLine: ['#ffe7c4', 0, true], shopGlow: ['#ffe9c8', 0, true], fascia: ['#1f2024'], matting: ['#2d2f33'], soil: ['#3a2c22'], leaf: ['#557f3c'], leafDark: ['#34592c'], bark: ['#6b5a4a'], carpet: ['#3b2a2c'], brass: ['#b08d4f'], leafCard: ['#4d7a35'], goods: ['#ffffff'], goodsGlow: ['#ffffff', 0, true], brick: ['#7a4a38'], tile: ['#e9e4da'], concrete: ['#9a9894'], deck: ['#8d8e8f'], paint: ['#ece8dc'], paintYellow: ['#e2b43c'], travertine: ['#d9c8ad'], marble: ['#ece6dc'], marbleDark: ['#2b2826'], slatWall: ['#b88a5c'], warmPool: ['#ffcf8f', .15], dusk: ['#000', .3], print: ['#ddd'], printGlow: ['#ffe9c0', 0, true] };
+const b = new MallBuilder(); const rails = new MallBuilder();
+const T = Date.now(); buildMallShell(b); buildMallFloor(b); buildMallPlanting(b); buildConcourse(b); buildShopFronts(b, 13, { fitted: (u: any) => u.level === (process.argv[5] ?? 'g') }); for (const e of MALL_ESCALATORS) buildEscalator(b, rails, e);
+const parts: Part[] = []; let tris = 0;
+for (const [k, g] of b.build()) { const c = C[k as string] ?? ['#ff00ff']; const t = (g.index ? g.index.count : g.getAttribute('position').count) / 3; tris += t; if (process.env.V) console.log(k, t); parts.push({ g, colour: c[0], alpha: c[1] || undefined, glow: c[2], check: k === 'floor' ? 1.2 : undefined }); }
+for (const g of rails.build().values()) parts.push({ g, colour: '#222' });
+const sun = sunMap(parts, new Vector3(.25, .85, -.45));
+const lvl = { g: 0, l1: 5.5, l2: 11 }[process.argv[5] ?? 'g'] ?? 0;
+for (const h of hungSocks()) { const g = sockGeometry(); g.scale(h.scale, h.scale, h.scale); g.rotateY(h.turn); g.translate(h.x + SOCK_MOBILE.x, h.y, h.z); parts.push({ g, colour: h.colour }); }
+const [W, H] = (process.argv[4] ?? '390x844').split('x').map(Number);
+for (const [i, v] of process.argv[2]!.split(';').entries()) {
+  const [x, z, yaw, share] = v.split(',').map(Number);
+  const me = new BoxGeometry(.5, 1.35, .4).translate(x!, .675 + lvl, z!);
+  writeFileSync((process.argv[3] ?? 'mall') + i + '.ppm', render([...parts, { g: me, colour: '#8a6248' }], playCam(x!, z!, yaw!, 0, share ?? .2, lvl), W!, H!, sun));
+}
+console.log('tris', tris, 'ms', Date.now() - T);

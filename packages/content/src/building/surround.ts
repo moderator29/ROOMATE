@@ -91,6 +91,20 @@ export const INTERIOR_SETTINGS: Readonly<Record<string, InteriorSetting>> = {
     ownGrounds: true,
     hall: true,
   },
+  'galleria-level-1': {
+    storey: 0,
+    landmark: 'market-hall',
+    street: 'south',
+    ownGrounds: true,
+    hall: true,
+  },
+  'galleria-level-2': {
+    storey: 0,
+    landmark: 'market-hall',
+    street: 'south',
+    ownGrounds: true,
+    hall: true,
+  },
   'riverside-central': {
     storey: 0,
     landmark: 'market-hall',

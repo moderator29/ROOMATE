@@ -26,7 +26,7 @@ import {
   AIRPORT,
   DEEP_END_OFFSET,
   DEEP_END_PLACE,
-  GALLERIA_PLACE,
+  GALLERIA_FLOOR_OF,
   RIVERSIDE_CENTRAL_PLACE,
   AIRPORT_CROWD,
   AT_WORK,
@@ -290,7 +290,9 @@ export function FlatGame({
   const inOvernight = isOvernightPlace(place);
   const inAirport = place === AIRPORT;
   const inDeepEnd = place === DEEP_END_PLACE;
-  const inGalleria = place === GALLERIA_PLACE;
+  /* Which of the mall's three floors he is on, if he is in the mall. */
+  const galleriaFloor = GALLERIA_FLOOR_OF[place];
+  const inGalleria = galleriaFloor !== undefined;
   const inStation = place === RIVERSIDE_CENTRAL_PLACE;
   /* Pitch film 2 directs the roommates itself: no player of our own in its shots (dev only). */
   const filmShot = useMemo(() => pitch2ShotAsked() ?? worldShotAsked(), []);
@@ -904,10 +906,15 @@ export function FlatGame({
                       </group>
                     </Suspense>
                   ) : null}
-                  {inGalleria ? (
+                  {galleriaFloor !== undefined ? (
                     /* The mall draws its own shell, shops, light and crowd, round its own middle. */
                     <Suspense fallback={null}>
-                      <GalleriaPlace motion={motion} hour={sceneHour} />
+                      <GalleriaPlace
+                        key={galleriaFloor}
+                        motion={motion}
+                        hour={sceneHour}
+                        floor={galleriaFloor}
+                      />
                     </Suspense>
                   ) : null}
                   {inStation ? (

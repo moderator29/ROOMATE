@@ -16,9 +16,13 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import {
   CONCOURSE_NOTES,
   CONCOURSE_STALLS,
+  DOUGHNUT_SHRINE,
+  LONG_QUEUE,
   MALL_ESCALATORS,
   ORIGINAL_BIN,
+  SHOPFRONT_Z,
   STALL_SIZE,
+  mallLevelY,
 } from '@roomate/content';
 
 const CELL_W = 640;
@@ -44,6 +48,8 @@ const BRASS = { ground: '#caa257', ink: '#2a2115' } as const;
 
 function notes(): readonly Note[] {
   const bin = ORIGINAL_BIN;
+  const queue = LONG_QUEUE;
+  const shrine = DOUGHNUT_SHRINE;
   const foot = MALL_ESCALATORS[0]?.x ?? -21.5;
   return [
     ...CONCOURSE_STALLS.map((stall) => ({
@@ -78,6 +84,48 @@ function notes(): readonly Note[] {
       ...CONCOURSE_NOTES.socks,
       ...BRASS,
       faces: [{ x: foot - 0.95, y: 0.92, z: 0, width: 1.3, turn: -Math.PI / 2, lean: -0.25 }],
+    },
+    {
+      ...queue.sign,
+      ground: '#23405e',
+      ink: '#fbf1dc',
+      faces: [0, Math.PI].map((side) => ({
+        x: queue.x0 - 0.3 + (side === 0 ? -0.02 : 0.02),
+        y: mallLevelY('l1') + 1.45,
+        z: queue.z0 + 0.1,
+        width: 1.25,
+        turn: -Math.PI / 2 + side,
+        lean: 0,
+      })),
+    },
+    {
+      ...queue.shutter,
+      ground: '#23262a',
+      ink: '#ffd98a',
+      faces: [
+        {
+          x: (queue.x0 + queue.x1) / 2,
+          y: mallLevelY('l1') + 1.9,
+          z: SHOPFRONT_Z - 0.16,
+          width: 2.5,
+          turn: Math.PI,
+          lean: 0,
+        },
+      ],
+    },
+    {
+      ...shrine.note,
+      ...BRASS,
+      faces: [
+        {
+          x: shrine.x - shrine.tape - 0.02,
+          y: mallLevelY('l2') + 0.42,
+          z: shrine.z,
+          width: 1.5,
+          turn: -Math.PI / 2,
+          lean: -0.2,
+        },
+      ],
     },
   ];
 }

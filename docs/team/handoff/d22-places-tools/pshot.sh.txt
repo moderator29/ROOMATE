@@ -1,0 +1,4 @@
+#!/bin/bash
+# pshot <at list> [extra flags] : merges d22-places into the view and photographs
+cd /home/user/ROOMATE/.claude/worktrees/d22-places-view
+exec flock -w 2400 /tmp/roomate-render.lock timeout 175 npx tsx ../d22-places/tools/world/shoot-places.ts --base-url http://127.0.0.1:5378 --out /tmp/claude-0/s/645978994928/scratchpad/pshots --at "$@"

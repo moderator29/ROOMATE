@@ -17,6 +17,11 @@
 
 import {
   mallLetBrands,
+  CONCOURSE_STALLS,
+  DOUGHNUT_SHRINE,
+  LONG_QUEUE,
+  ORIGINAL_BIN,
+  STALL_SIZE,
   ESCALATOR,
   MALL_BENCHES,
   MALL_BENCH_SEAT_Y,
@@ -196,6 +201,63 @@ function talkers(busy: number, rand: Rand): StillPerson[] {
   return out;
 }
 
+/**
+ * The people at the mall's three jokes (`mall/concourse.ts`): the line for
+ * nothing on Level 1, the mourners round the doughnut on Level 2, and the
+ * admirers at the Original Bin. The line keeps the same length for as long as
+ * there is anybody in the mall to be in it.
+ */
+function jokePeople(busy: number): StillPerson[] {
+  if (busy === 0) return [];
+  const out: StillPerson[] = [];
+  const q = LONG_QUEUE;
+  const gap = (q.z1 - q.z0) / q.lanes;
+  /* Back from the front of the queue, down one lane and up the next. */
+  const perLane = Math.ceil(q.waiting / q.lanes);
+  for (let i = 0; i < q.waiting; i += 1) {
+    const back = Math.floor(i / perLane);
+    const lane = q.lanes - 1 - back;
+    const along = 0.6 + ((i % perLane) + 0.5) * ((q.x1 - q.x0 - 1.2) / perLane);
+    const east = back % 2 === 0;
+    out.push({
+      id: `long-queue-${i}`,
+      role: 'mall-shopper',
+      x: east ? q.x1 - along : q.x0 + along,
+      y: mallLevelY('l1'),
+      z: q.z0 + gap * (lane + 0.5),
+      facing: east ? Math.PI / 2 : -Math.PI / 2,
+      activity: 'queuing',
+      seatY: null,
+    });
+  }
+  const round = (
+    id: string,
+    spot: { x: number; y: number; z: number; r: number },
+    count: number,
+    from: number,
+  ): void => {
+    for (let i = 0; i < count; i += 1) {
+      const a = from + (i * Math.PI) / Math.max(1, count);
+      out.push({
+        id: `${id}-${i}`,
+        role: 'mall-shopper',
+        x: spot.x + Math.sin(a) * spot.r,
+        y: spot.y,
+        z: spot.z + Math.cos(a) * spot.r,
+        facing: a + Math.PI,
+        activity: 'standing',
+        seatY: null,
+      });
+    }
+  };
+  const d = DOUGHNUT_SHRINE;
+  const mourners = Math.round(d.mourners * Math.min(1, busy * 1.5));
+  round('mourner', { x: d.x, y: mallLevelY('l2'), z: d.z, r: d.tape + 0.75 }, mourners, -0.6);
+  const bin = ORIGINAL_BIN;
+  round('admirer', { x: bin.x, y: 0, z: bin.z, r: bin.rope + 0.75 }, Math.round(3 * busy), 0.4);
+  return out;
+}
+
 /** Each kiosk's seller inside the hatch, and whoever is waiting at it. */
 function kioskPeople(hour: number, busy: number, rand: Rand): StillPerson[] {
   const out: StillPerson[] = [];
@@ -230,6 +292,37 @@ function kioskPeople(hour: number, busy: number, rand: Rand): StillPerson[] {
     }
   }
   return out;
+}
+
+/** Whoever minds each market stall, behind its counter, and one person thinking about it. */
+function stallKeepers(busy: number): StillPerson[] {
+  if (busy === 0) return [];
+  return CONCOURSE_STALLS.flatMap((stall): StillPerson[] => {
+    const facing = stall.faces > 0 ? 0 : Math.PI;
+    const keeper: StillPerson = {
+      id: `${stall.id}-keeper`,
+      role: 'mall-cashier',
+      x: stall.x,
+      y: 0,
+      z: stall.z - stall.faces * (STALL_SIZE.depth / 2 + 0.35),
+      facing,
+      activity: 'standing',
+      seatY: null,
+      coat: stall.stripes[0],
+    };
+    if (busy < 0.35) return [keeper];
+    const buyer: StillPerson = {
+      id: `${stall.id}-buyer`,
+      role: 'mall-shopper',
+      x: stall.x + 0.2,
+      y: 0,
+      z: stall.z + stall.faces * (STALL_SIZE.depth / 2 + 1.15),
+      facing: facing + Math.PI,
+      activity: 'standing',
+      seatY: null,
+    };
+    return [keeper, buyer];
+  });
 }
 
 /** The rota's people at the mall this hour: guards, cleaners and the desk. */
@@ -311,6 +404,8 @@ export function mallCast(hour: number, ownFlows: readonly string[] = []): MallCa
       ...sitters(busy, rand),
       ...talkers(busy, rand),
       ...kioskPeople(hour, busy, rand),
+      ...stallKeepers(busy),
+      ...jokePeople(busy),
     ],
     moving: [...staff.moving, ...shoppers(busy, rand)],
   };

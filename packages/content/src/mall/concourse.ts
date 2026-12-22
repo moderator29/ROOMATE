@@ -161,3 +161,49 @@ export const CONCOURSE_POOLS = {
   stall: { radius: 2.1, colour: '#ffc983', strength: 0.5 },
   plinth: { radius: 1.7, colour: '#ffe2ad', strength: 0.85 },
 } as const;
+
+/** The upper galleries' inlay: one ribbon down each side, straighter than the ground floor's. */
+export const GALLERY_INLAY = {
+  l1: { ribbon: '#8c3b2e', ribbonLight: '#b4553d' },
+  l2: { ribbon: '#23405e', ribbonLight: '#3b6288' },
+  /** The film reel set in Level 2's floor, outside the cinema. */
+  reel: { x: -30.6, z: 0, radius: 3.1 },
+  middle: 10.1,
+  sway: 0.28,
+  wave: 15,
+  width: 1.1,
+} as const;
+
+/**
+ * Level 1's joke: a rope maze to the one shutter in the mall that has never
+ * gone up. Everybody in it joined because somebody else had.
+ */
+export const LONG_QUEUE = {
+  /** The shut unit it leads to (`units.ts`, `l1-n6`). */
+  unit: 'l1-n6',
+  x0: 22.9,
+  x1: 29.3,
+  z0: 8.75,
+  z1: 11.35,
+  /** Rope runs along x inside the maze, first to last. */
+  lanes: 3,
+  postHeight: 0.72,
+  velvet: '#23405e',
+  /** How many are in it. */
+  waiting: 9,
+  sign: { name: 'Queue here', line: 'For what is at the front of the queue.' },
+  shutter: { name: 'Opening soon', line: 'Now serving 4. You are 6,012.' },
+} as const;
+
+/** Level 2's: a dropped doughnut, taped off and mourned. */
+export const DOUGHNUT_SHRINE = {
+  x: -12.4,
+  z: 8.9,
+  /** Half the side of the taped square. */
+  tape: 1.15,
+  icing: '#ef8fb1',
+  sponge: '#d79a4e',
+  /** Who has come: how many stand round it. */
+  mourners: 4,
+  note: { name: 'Gone too soon', line: 'Dropped at 12.04. The five-second rule was not enough.' },
+} as const;

@@ -21,6 +21,9 @@ import {
   FORKYARD_PLACE,
   CONCOURSE_ARRIVAL,
   GALLERIA_INTERIOR,
+  GALLERIA_LEVEL_1,
+  GALLERIA_LEVEL_2,
+  UPPER_ARRIVALS,
   RIVERSIDE_CENTRAL_PLACE,
   STATION_INTERIOR,
   STATION_OFFSET,
@@ -353,6 +356,32 @@ function openPlace(
     return {
       place: GALLERIA_PLACE,
       landing: { x: at.x, z: at.z, facing: (CONCOURSE_ARRIVAL.facing * Math.PI) / 180 },
+    };
+  }
+  if (id === 'galleria-1' || id === 'galleria-2') {
+    /* The two upper floors, where the escalator and the map put him. */
+    const place = id === 'galleria-1' ? GALLERIA_LEVEL_1 : GALLERIA_LEVEL_2;
+    const floor = id === 'galleria-1' ? 'l1' : 'l2';
+    const { x, z, facing } = UPPER_ARRIVALS[floor];
+    return {
+      place,
+      landing: {
+        x: GALLERIA_OFFSET.x + x,
+        z: GALLERIA_OFFSET.z + z,
+        facing: (facing * Math.PI) / 180,
+      },
+    };
+  }
+  if (id === 'galleria-queue' || id === 'galleria-doughnut') {
+    /* The two floors' jokes, from a few paces off. */
+    const queue = id === 'galleria-queue';
+    return {
+      place: queue ? GALLERIA_LEVEL_1 : GALLERIA_LEVEL_2,
+      landing: {
+        x: GALLERIA_OFFSET.x + (queue ? 19.6 : -16.6),
+        z: GALLERIA_OFFSET.z + 9.6,
+        facing: queue ? Math.PI / 2 : 1.7,
+      },
     };
   }
   if (id === 'station' || id === 'station-gates') {

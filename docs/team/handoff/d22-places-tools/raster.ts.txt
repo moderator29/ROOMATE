@@ -1,0 +1,54 @@
+/* A small z-buffer renderer for merged static geometry: composition without a browser. */
+import { Matrix4, PerspectiveCamera, OrthographicCamera, Vector3, Color, type BufferGeometry } from 'three';
+export interface Part { g: BufferGeometry; colour: string; glow?: boolean; alpha?: number; check?: number }
+const srgb = (v: number) => 255 * Math.pow(Math.min(1, Math.max(0, v)), 1 / 2.2);
+const V = new Float64Array(3 * 8), O = new Float64Array(8 * 8);
+/* vertex: x y z w b0 b1 b2 */
+function tri(m: ArrayLike<number>, w: number, h: number, p: Float64Array, put: (i: number, a: number, b: number, c: number, z: number) => void): void {
+  let out = 0, behind = 0, l = 0, r = 0, t = 0, bt = 0;
+  for (let i = 0; i < 3; i++) { const x = p[i * 3]!, y = p[i * 3 + 1]!, z = p[i * 3 + 2]!; const o = i * 8;
+    const cx = m[0]! * x + m[4]! * y + m[8]! * z + m[12]!, cy = m[1]! * x + m[5]! * y + m[9]! * z + m[13]!, cw = m[3]! * x + m[7]! * y + m[11]! * z + m[15]!;
+    V[o] = cx; V[o + 1] = cy; V[o + 2] = m[2]! * x + m[6]! * y + m[10]! * z + m[14]!; V[o + 3] = cw; V[o + 4] = i === 0 ? 1 : 0; V[o + 5] = i === 1 ? 1 : 0; V[o + 6] = i === 2 ? 1 : 0;
+    if (cw < .1) behind++; if (cx < -cw) l++; if (cx > cw) r++; if (cy < -cw) bt++; if (cy > cw) t++; }
+  if (behind === 3 || l === 3 || r === 3 || t === 3 || bt === 3) return;
+  let n = 0;
+  for (let i = 0; i < 3; i++) { const a = i * 8, b = ((i + 1) % 3) * 8; const A = V[a + 3]! >= .1, B = V[b + 3]! >= .1; if (A) { for (let k = 0; k < 7; k++) O[n * 8 + k] = V[a + k]!; n++; } if (A !== B) { const f = (.1 - V[a + 3]!) / (V[b + 3]! - V[a + 3]!); for (let k = 0; k < 7; k++) O[n * 8 + k] = V[a + k]! + (V[b + k]! - V[a + k]!) * f; n++; } }
+  for (let q = 1; q + 1 < n; q++) { const a = 0, b = q * 8, c = (q + 1) * 8; const ia = 1 / O[a + 3]!, ib = 1 / O[b + 3]!, ic = 1 / O[c + 3]!;
+    const ax = (O[a]! * ia * .5 + .5) * w, ay = (.5 - O[a + 1]! * ia * .5) * h, bx = (O[b]! * ib * .5 + .5) * w, by = (.5 - O[b + 1]! * ib * .5) * h, cx = (O[c]! * ic * .5 + .5) * w, cy = (.5 - O[c + 1]! * ic * .5) * h;
+    const ar = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay); if (Math.abs(ar) < 1e-9) continue;
+    const x0 = Math.max(0, Math.floor(Math.min(ax, bx, cx))), x1 = Math.min(w - 1, Math.ceil(Math.max(ax, bx, cx))), y0 = Math.max(0, Math.floor(Math.min(ay, by, cy))), y1 = Math.min(h - 1, Math.ceil(Math.max(ay, by, cy)));
+    const za = O[a + 2]! * ia, zb = O[b + 2]! * ib, zc = O[c + 2]! * ic;
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const px = x + .5, py = y + .5; const w0 = ((bx - px) * (cy - py) - (cx - px) * (by - py)) / ar, w1 = ((cx - px) * (ay - py) - (ax - px) * (cy - py)) / ar, w2 = 1 - w0 - w1; if (w0 < 0 || w1 < 0 || w2 < 0) continue;
+      const ka = w0 * ia, kb = w1 * ib, kc = w2 * ic, s = 1 / (ka + kb + kc); put(y * w + x, (ka * O[a + 4]! + kb * O[b + 4]! + kc * O[c + 4]!) * s, (ka * O[a + 5]! + kb * O[b + 5]! + kc * O[c + 5]!) * s, (ka * O[a + 6]! + kb * O[b + 6]! + kc * O[c + 6]!) * s, w0 * za + w1 * zb + w2 * zc); } }
+}
+const p9 = new Float64Array(9);
+function each(g: BufferGeometry, f: (a: number) => void): void { const P = g.getAttribute('position').array, I = g.index?.array; const n = I ? I.length : P.length / 3; for (let i = 0; i < n; i += 3) { let a0 = 0; for (let k = 0; k < 3; k++) { const v = I ? I[i + k]! : i + k; if (k === 0) a0 = v; p9[k * 3] = P[v * 3]!; p9[k * 3 + 1] = P[v * 3 + 1]!; p9[k * 3 + 2] = P[v * 3 + 2]!; } f(a0); } }
+const SM = 1400;
+export interface Sun { m: number[]; map: Float32Array; L: Vector3 }
+export function sunMap(parts: Part[], sun: Vector3, half = 48): Sun {
+  const sc = new OrthographicCamera(-half, half, half, -half, 1, 250); sc.position.copy(sun.clone().normalize().multiplyScalar(100)); sc.lookAt(0, 0, 0); sc.updateMatrixWorld(); sc.updateProjectionMatrix();
+  const m = new Matrix4().multiplyMatrices(sc.projectionMatrix, sc.matrixWorldInverse).elements.slice(); const map = new Float32Array(SM * SM).fill(1e9);
+  for (const p of parts) if (!p.glow && !p.alpha) each(p.g, () => tri(m, SM, SM, p9, (i, _a, _b, _c, z) => { if (z < map[i]!) map[i] = z; }));
+  return { m, map, L: sun.clone().normalize() };
+}
+export function render(parts: Part[], cam: { eye: Vector3; at: Vector3; fov: number }, W: number, H: number, sun: Sun, sky = '#cfe3ef'): Buffer {
+  const c = new PerspectiveCamera(cam.fov, W / H, 0.1, 300); c.position.copy(cam.eye); c.lookAt(cam.at); c.updateMatrixWorld(); c.updateProjectionMatrix();
+  const pm = new Matrix4().multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse).elements.slice(); const { m: s, map, L } = sun;
+  const depth = new Float32Array(W * H).fill(1e9), col = new Float32Array(W * H * 3), S = new Color(sky); for (let i = 0; i < W * H; i++) { col[i * 3] = S.r; col[i * 3 + 1] = S.g; col[i * 3 + 2] = S.b; }
+  for (const pass of [0, 1]) for (const p of parts) { if ((p.alpha ? 1 : 0) !== pass) continue; const N = p.g.getAttribute('normal').array, K = p.g.getAttribute('color')?.array; const base = new Color(p.colour);
+    each(p.g, (a) => { const nx = N[a * 3]!, ny0 = N[a * 3 + 1]!, nz = N[a * 3 + 2]!; let R = base.r, G = base.g, B = base.b; if (K) { R *= K[a * 3]!; G *= K[a * 3 + 1]!; B *= K[a * 3 + 2]!; }
+      const face = (cam.eye.x - p9[0]!) * nx + (cam.eye.y - p9[1]!) * ny0 + (cam.eye.z - p9[2]!) * nz < 0 ? -1 : 1; const nl = (nx * L.x + ny0 * L.y + nz * L.z) * face, ny = ny0 * face; const amb = .42 + .16 * ny;
+      tri(pm, W, H, p9, (i, u, v, w, z) => { if (z >= depth[i]!) return; let l = 1;
+        if (!p.glow) { l = amb; const x = p9[0]! * u + p9[3]! * v + p9[6]! * w, y = p9[1]! * u + p9[4]! * v + p9[7]! * w, zz = p9[2]! * u + p9[5]! * v + p9[8]! * w;
+          if (nl > 0) { const X = x + nx * face * .06, Y = y + ny * .06, Z = zz + nz * face * .06; const sx = Math.floor(((s[0]! * X + s[4]! * Y + s[8]! * Z + s[12]!) * .5 + .5) * SM), sy = Math.floor((.5 - (s[1]! * X + s[5]! * Y + s[9]! * Z + s[13]!) * .5) * SM), sz = s[2]! * X + s[6]! * Y + s[10]! * Z + s[14]!; if (!(sx >= 0 && sy >= 0 && sx < SM && sy < SM && map[sy * SM + sx]! < sz - .002)) l += .85 * nl; }
+          if (p.check && ((Math.floor(x / p.check) + Math.floor(zz / p.check)) & 1)) l *= .93; }
+        const k = i * 3; if (p.alpha) { col[k] = col[k]! * (1 - p.alpha) + R * p.alpha; col[k + 1] = col[k + 1]! * (1 - p.alpha) + G * p.alpha; col[k + 2] = col[k + 2]! * (1 - p.alpha) + B * p.alpha; return; }
+        depth[i] = z; col[k] = R * l; col[k + 1] = G * l; col[k + 2] = B * l; }); }); }
+  const out = Buffer.alloc(W * H * 3); for (let i = 0; i < W * H * 3; i++) out[i] = srgb(col[i]!); return Buffer.concat([Buffer.from(`P6 ${W} ${H} 255\n`), out]);
+}
+/** The street lens upright, which halls use: pitch 11, fov 70, 5 m back, aimed 0.65 over his middle. */
+export function playCam(x: number, z: number, yawDeg: number, y = 0, share = 0.2, floor = 0) {
+  const pitch = 11 * Math.PI / 180, arm = 5, yaw = yawDeg * Math.PI / 180;
+  const at = new Vector3(x, y + floor + .68 + .65, z); const eye = at.clone().add(new Vector3(Math.sin(yaw) * Math.cos(pitch) * arm, Math.sin(pitch) * arm, Math.cos(yaw) * Math.cos(pitch) * arm));
+  return { eye, at, fov: 70 };
+}

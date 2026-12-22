@@ -110,11 +110,11 @@ function floors(b: Builder, level: MallLevelId): void {
       b.span('inlay', x - 0.12, 0, -SHOPFRONT_Z + 0.4, x + 0.12, 0.003, SHOPFRONT_Z - 0.4);
     return;
   }
-  /* A dark polished walkway band along the shop fronts, as the gallery reference has. */
+  /* A dark line along the shop fronts; the walk itself is the concourse's inlay. */
   for (const z of [-SHOPFRONT_Z, SHOPFRONT_Z]) {
     const inward = z < 0 ? 1 : -1;
-    const za = z + inward * 0.6;
-    const zb = z + inward * 2.2;
+    const za = z + inward * 0.35;
+    const zb = z + inward * 0.6;
     b.span('inlay', -30, y - FINISH, Math.min(za, zb), 30, y + 0.003, Math.max(za, zb));
   }
   for (const edge of voidEdges(level, false)) {

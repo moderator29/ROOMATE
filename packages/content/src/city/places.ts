@@ -307,6 +307,9 @@ export const GLASSWHARF = `${GLASSWHARF_BLOCK}/glasswharf-plaza`;
 export const FORKYARD_PLACE = `${GLASSWHARF_BLOCK}/forkyard`;
 /** The mall behind the plaza's doors: three floors round a glass-roofed atrium. */
 export const GALLERIA_PLACE = `${GLASSWHARF_BLOCK}/galleria`;
+/** Its two upper floors, up the escalators or the glass lifts. */
+export const GALLERIA_LEVEL_1 = `${GLASSWHARF_BLOCK}/galleria-level-1`;
+export const GALLERIA_LEVEL_2 = `${GLASSWHARF_BLOCK}/galleria-level-2`;
 export const MOTOR_ROW_BLOCK = `${GLASSWHARF_DISTRICT}/motor-row`;
 export const KEYTURN_PLACE = `${MOTOR_ROW_BLOCK}/keyturn-motors`;
 export const SHORT_LEASE_SHOWROOM_PLACE = `${MOTOR_ROW_BLOCK}/short-lease-glasswharf`;
@@ -564,6 +567,25 @@ export const SEED_PLACES: readonly SeedPlace[] = [
     size: { width: 70, depth: 24 },
     /* `CONCOURSE_ARRIVAL` on the plan (`mall/place.ts`); its test holds the two together. */
     arrival: { x: 10.4, z: 13.9, facing: (96 * Math.PI) / 180 },
+    status: 'open',
+  },
+  {
+    id: GALLERIA_LEVEL_1,
+    name: 'Galleria, Level 1',
+    line: 'Clothes, haircuts, and a queue nobody can explain.',
+    position: { x: 0, y: 0, z: 0 },
+    size: { width: 70, depth: 24 },
+    /* `UPPER_ARRIVALS` on the plan (`mall/upperFloors.ts`). */
+    arrival: { x: 31.9, z: 13.4, facing: Math.PI / 5 },
+    status: 'open',
+  },
+  {
+    id: GALLERIA_LEVEL_2,
+    name: 'Galleria, Level 2',
+    line: 'The cinema, the counters, and a doughnut we lost.',
+    position: { x: 0, y: 0, z: 0 },
+    size: { width: 70, depth: 24 },
+    arrival: { x: 11.6, z: 12, facing: EAST },
     status: 'open',
   },
   {

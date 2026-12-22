@@ -11,7 +11,7 @@
 
 import { useCallback, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { GALLERIA_OFFSET, GALLERIA_PLAY } from '@roomate/content';
+import { GALLERIA_OFFSET, GALLERIA_PLAY, mallLevelY, type MallLevelId } from '@roomate/content';
 import { useCrowdLite } from '../life/useCrowdLite.ts';
 import type { Sensed } from './EntranceDoors.tsx';
 import { LiftDesk } from './Lifts.tsx';
@@ -25,12 +25,15 @@ interface GalleriaPlaceProps {
   readonly motion: { readonly current: { readonly x: number; readonly z: number } };
   /** The hour of the day, 0 to 24. */
   readonly hour: number;
+  /** The floor he is on. His feet are always at nought: the mall is lowered to them. */
+  readonly floor: MallLevelId;
 }
 
 /** A raccoon's head, for the light's focus. */
 const HEAD = 0.9;
 
-export function GalleriaPlace({ motion, hour }: GalleriaPlaceProps): React.JSX.Element {
+export function GalleriaPlace({ motion, hour, floor }: GalleriaPlaceProps): React.JSX.Element {
+  const floorY = mallLevelY(floor);
   const desk = useMemo(() => new LiftDesk(), []);
   const began = useRef<number | null>(null);
   const seconds = useCallback((): number => {
@@ -39,7 +42,7 @@ export function GalleriaPlace({ motion, hour }: GalleriaPlaceProps): React.JSX.E
     return now - began.current;
   }, []);
   /* The player in the mall's own metres: the doors sense them, the crowd is drawn round them. */
-  const viewer = useRef({ x: 0, z: 0, floorY: 0 });
+  const viewer = useRef({ x: 0, z: 0, floorY });
   const focus = useRef<readonly [number, number, number]>([0, HEAD, 0]);
   const here = useRef<Sensed[]>([{ x: 0, z: 0 }]);
   useFrame(() => {
@@ -52,13 +55,13 @@ export function GalleriaPlace({ motion, hour }: GalleriaPlaceProps): React.JSX.E
   });
   const sensed = useCallback((): readonly Sensed[] => here.current, []);
   const lite = useCrowdLite();
-  const play = useMemo(() => ({ floor: 'g' as const, crowd: GALLERIA_PLAY.crowd, lite }), [lite]);
+  const play = useMemo(() => ({ floor, crowd: GALLERIA_PLAY.crowd, lite }), [floor, lite]);
   /* Whole hours: the light and the shops' hours do not need the minute. */
   const whole = Math.floor(hour);
   const night = whole < 7 || whole >= 19;
 
   return (
-    <group position={[GALLERIA_OFFSET.x, 0, GALLERIA_OFFSET.z]}>
+    <group position={[GALLERIA_OFFSET.x, -floorY, GALLERIA_OFFSET.z]}>
       <MallLight hour={whole} />
       <MallLook hour={whole} focusRef={focus} />
       <Mall

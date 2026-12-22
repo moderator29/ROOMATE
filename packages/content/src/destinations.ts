@@ -32,6 +32,7 @@ import {
   CORNER_SHOP,
   DEALER,
   FORKYARD_PLACE,
+  GALLERIA_PLACE,
   GLASSWHARF,
   GLASSWHARF_DISTRICT,
   GROCER,
@@ -205,6 +206,15 @@ export const DESTINATIONS: readonly DestinationEntry[] = [
     hours: 'always',
     activities: ['Look at the fronts', 'Sit by the water'],
     keywords: ['plaza', 'mall', 'shops', 'glasswharf'],
+  },
+  {
+    place: GALLERIA_PLACE,
+    purpose: 'goods',
+    prominence: 'major',
+    /* The atrium never shuts; each shop keeps its brand's hours. */
+    hours: 'always',
+    activities: ['Walk the three floors', 'Join a queue', 'Visit the Original Bin'],
+    keywords: ['mall', 'galleria', 'shops', 'shopping', 'atrium', 'escalator', 'clothes', 'toys'],
   },
   {
     place: FORKYARD_PLACE,

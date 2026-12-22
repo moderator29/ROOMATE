@@ -10,6 +10,9 @@ import {
   CONCOURSE_INLAY,
   CONCOURSE_POOLS,
   CONCOURSE_STALLS,
+  DOUGHNUT_SHRINE,
+  GALLERY_INLAY,
+  LONG_QUEUE,
   MALL_COLUMN_XS,
   MALL_UNITS,
   MALL_VOID,
@@ -17,6 +20,7 @@ import {
   SHOPFRONT_Z,
   SOCK_MOBILE,
   STALL_SIZE,
+  mallLevelY,
   type ConcourseStall,
 } from '@roomate/content';
 import { rgb, type Rgb } from './fitKit.ts';
@@ -75,14 +79,22 @@ function round(
   return out;
 }
 
+interface Ribbon {
+  readonly x0: number;
+  readonly x1: number;
+  readonly middle: number;
+  readonly sway: number;
+  readonly wave: number;
+}
+
 /** A band along a weaving line, `from` to `to` metres off its middle. */
-function weave(side: number, from: number, to: number): Corner[] {
-  const r = CONCOURSE_INLAY.ribbon;
+function weave(r: Ribbon, side: number, from: number, to: number): Corner[] {
+  const { step } = CONCOURSE_INLAY.ribbon;
   const middle = (x: number): number =>
     side * (r.middle + r.sway * Math.sin(((x - r.x0) / r.wave) * Math.PI * 2));
   const out: Corner[] = [];
-  for (let x = r.x0; x < r.x1 - 1e-6; x += r.step) {
-    const next = Math.min(x + r.step, r.x1);
+  for (let x = r.x0; x < r.x1 - 1e-6; x += step) {
+    const next = Math.min(x + step, r.x1);
     const [a, b, c, d]: readonly [Corner, Corner, Corner, Corner] = [
       [x, middle(x) + from],
       [next, middle(next) + from],
@@ -92,6 +104,69 @@ function weave(side: number, from: number, to: number): Corner[] {
     out.push(a, b, c, a, c, d);
   }
   return out;
+}
+
+/** One ribbon: its colour, a lighter stripe down the middle and a brass line along each edge. */
+function ribbonInlay(
+  b: Builder,
+  r: Ribbon,
+  y: number,
+  side: number,
+  width: number,
+  dark: Rgb,
+  light: Rgb,
+): void {
+  const half = width / 2;
+  const line = CONCOURSE_INLAY.ribbon.edge / 2;
+  b.inlay('mosaic', y + LAY, weave(r, side, -half, half), dark);
+  b.inlay('mosaic', y + LAY * 1.6, weave(r, side, -half * 0.22, half * 0.22), light);
+  for (const edge of [-half, half])
+    b.inlay(
+      'mosaic',
+      y + LAY * 2,
+      weave(r, side, edge - line, edge + line),
+      rgb(CONCOURSE_INLAY.colours.edge),
+    );
+}
+
+/** The galleries' own ribbons, one down each side of the drop, a colour to a floor. */
+function galleryInlay(b: Builder): void {
+  const g = GALLERY_INLAY;
+  for (const level of ['l1', 'l2'] as const)
+    for (const side of [-1, 1])
+      ribbonInlay(
+        b,
+        { x0: -29.8, x1: 29.8, middle: g.middle, sway: g.sway, wave: g.wave },
+        mallLevelY(level),
+        side,
+        g.width,
+        rgb(g[level].ribbon),
+        rgb(g[level].ribbonLight),
+      );
+  /* A film reel in the floor outside the cinema. */
+  const y = mallLevelY('l2');
+  const { x, z, radius } = g.reel;
+  const blue = rgb(g.l2.ribbon);
+  const cream = rgb(CONCOURSE_INLAY.colours.cream);
+  b.inlay('mosaic', y + LAY, round(x, z, radius, 0, 1, 0, 48), blue);
+  b.inlay('mosaic', y + LAY * 1.6, round(x, z, radius * 0.9, 0, 1, 0, 48), cream);
+  for (let i = 0; i < 6; i += 1) {
+    const a = (i / 6) * Math.PI * 2;
+    const at = radius * 0.56;
+    b.inlay(
+      'mosaic',
+      y + LAY * 2,
+      round(x + Math.cos(a) * at, z + Math.sin(a) * at, radius * 0.22, 0, 1, 0, 24),
+      blue,
+    );
+  }
+  b.inlay('mosaic', y + LAY * 2, round(x, z, radius * 0.16, 0, 1, 0, 24), blue);
+  b.inlay(
+    'mosaic',
+    y + LAY * 2.2,
+    round(x, z, radius, radius - 0.08, 1, 0, 48),
+    rgb(CONCOURSE_INLAY.colours.edge),
+  );
 }
 
 /** The two green ribbons edged in brass, the paw inside the doors, and the rounds at the crossings. */
@@ -105,18 +180,7 @@ function floorInlay(b: Builder): void {
     clay: rgb(colours.clay),
     ink: rgb(colours.ink),
   };
-  const half = ribbon.width / 2;
-  for (const side of [-1, 1]) {
-    b.inlay('mosaic', LAY, weave(side, -half, half), c.ribbon);
-    b.inlay('mosaic', LAY * 1.6, weave(side, -half * 0.22, half * 0.22), c.light);
-    for (const edge of [-half, half])
-      b.inlay(
-        'mosaic',
-        LAY * 2,
-        weave(side, edge - ribbon.edge / 2, edge + ribbon.edge / 2),
-        c.edge,
-      );
-  }
+  for (const side of [-1, 1]) ribbonInlay(b, ribbon, 0, side, ribbon.width, c.ribbon, c.light);
   /* The paw: a clay ring round a cream round, the print in ink, toes toward the shops. */
   const { x, z, pad, ring, ringWidth } = paw;
   b.inlay('mosaic', LAY, round(x, z, ring, 0, 1, 0, 48), c.cream);
@@ -138,6 +202,135 @@ function floorInlay(b: Builder): void {
     b.inlay('mosaic', LAY * 2, round(r.x, r.z, r.radius * 0.4), c.ribbon);
     b.inlay('mosaic', LAY * 2.2, round(r.x, r.z, r.radius, r.radius - 0.07), c.edge);
   }
+}
+
+/** Brass posts at each corner, a slack rope from one to the next. A rope back to the first closes it. */
+function ropeRun(
+  b: Builder,
+  floor: number,
+  corners: readonly Corner[],
+  height: number,
+  velvet: Rgb,
+): void {
+  corners.forEach((post, i) => {
+    const first = corners[0];
+    const again =
+      i > 0 && first !== undefined && Math.hypot(post[0] - first[0], post[1] - first[1]) < 0.01;
+    if (!again) {
+      b.cylinder('brass', post[0], floor, post[1], 0.15, 0.03, 14);
+      b.cylinder('brass', post[0], floor + 0.03, post[1], 0.022, height, 8);
+      b.blob('brass', post[0], floor + height + 0.06, post[1], 0.05, 1, 0, undefined, 1);
+    }
+    const next = corners[i + 1];
+    if (next === undefined) return;
+    /* The rope hangs in a curve: short straight lengths, each a bar. */
+    const lengths = 6;
+    const sag = (t: number): number => floor + height - 0.05 - Math.sin(t * Math.PI) * 0.17;
+    const run = Math.hypot(next[0] - post[0], next[1] - post[1]) / lengths;
+    for (let k = 0; k < lengths; k += 1) {
+      const t0 = k / lengths;
+      const t1 = (k + 1) / lengths;
+      const rise = sag(t1) - sag(t0);
+      const t = (t0 + t1) / 2;
+      b.box(
+        'goods',
+        post[0] + (next[0] - post[0]) * t,
+        (sag(t0) + sag(t1)) / 2,
+        post[1] + (next[1] - post[1]) * t,
+        Math.hypot(run, rise) + 0.02,
+        0.045,
+        0.045,
+        {
+          colour: velvet,
+          rotY: -Math.atan2(next[1] - post[1], next[0] - post[0]),
+          rotZ: Math.atan2(rise, run),
+        },
+      );
+    }
+  });
+}
+
+/** Level 1's queue: lanes of rope doubling back on themselves, to a shutter that has never gone up. */
+function longQueue(b: Builder): void {
+  const q = LONG_QUEUE;
+  const y = mallLevelY('l1');
+  const velvet = rgb(q.velvet);
+  const gap = (q.z1 - q.z0) / q.lanes;
+  for (let i = 0; i <= q.lanes; i += 1) {
+    const z = q.z0 + gap * i;
+    /* Each inner rope stops short at alternate ends: that is the way through. */
+    const inner = i > 0 && i < q.lanes;
+    const x0 = q.x0 + (inner && i % 2 === 0 ? 0.95 : 0);
+    const x1 = q.x1 - (inner && i % 2 === 1 ? 0.95 : 0);
+    const posts = 5;
+    ropeRun(
+      b,
+      y,
+      Array.from({ length: posts }, (_, k): Corner => [x0 + ((x1 - x0) * k) / (posts - 1), z]),
+      q.postHeight,
+      velvet,
+    );
+  }
+  /* The ticket machine at the far end, still giving out numbers. */
+  b.softBox('goods', q.x1 - 0.1, y + 0.55, q.z1 + 0.32, 0.34, 1.1, 0.24, 0.03, {
+    colour: rgb('#d9573d'),
+  });
+  b.box('goodsGlow', q.x1 - 0.1, y + 0.88, q.z1 + 0.19, 0.24, 0.18, 0.02, {
+    colour: rgb('#ffe2a0'),
+  });
+  /* The board at the mouth of the maze. */
+  b.cylinder('brass', q.x0 - 0.3, y, q.z0 + 0.1, 0.17, 0.03, 16);
+  b.cylinder('brass', q.x0 - 0.3, y + 0.03, q.z0 + 0.1, 0.022, 1.25, 8);
+}
+
+/** Level 2's: the doughnut where it fell, taped off, with flowers and candles. */
+function doughnutShrine(b: Builder): void {
+  const d = DOUGHNUT_SHRINE;
+  const y = mallLevelY('l2');
+  const { x, z } = d;
+  /* Chalk round it, a warm light on it, and the thing itself, icing down. */
+  b.inlay('paint', y + LAY * 2.4, round(x, z, 0.46, 0.42), undefined);
+  b.card('warmPool', x, y + 0.03, z, 3.2, 3.2, 0, FLAT, {
+    colour: scaled(rgb(CONCOURSE_POOLS.plinth.colour), CONCOURSE_POOLS.plinth.strength),
+  });
+  b.ring('goods', x, y + 0.055, z, 0.16, 0.075, 0.7, 0.1, rgb(d.sponge), 22, 10);
+  b.ring('goods', x, y + 0.085, z, 0.16, 0.07, 0.62, 0.1, rgb(d.icing), 22, 10);
+  for (let i = 0; i < 12; i += 1) {
+    const a = i * 2.4;
+    const r = 0.13 + hash(i) * 0.06;
+    b.box('goods', x + Math.cos(a) * r, y + 0.135, z + Math.sin(a) * r, 0.035, 0.012, 0.012, {
+      colour: BLOOMS[i % BLOOMS.length] ?? ([1, 1, 1] as const),
+      rotY: a * 3,
+    });
+  }
+  ropeRun(
+    b,
+    y,
+    [
+      [x - d.tape, z - d.tape],
+      [x + d.tape, z - d.tape],
+      [x + d.tape, z + d.tape],
+      [x - d.tape, z + d.tape],
+      [x - d.tape, z - d.tape],
+    ],
+    0.62,
+    rgb('#f2c230'),
+  );
+  /* Flowers leant along the shop side and candles that have been there a while. */
+  for (let i = 0; i < 7; i += 1)
+    bunch(b, x - 0.8 + i * 0.27, y + 0.12, z + 0.72 + hash(i) * 0.14, i * 7 + 3, 1.15);
+  for (let i = 0; i < 9; i += 1) {
+    const a = 3.5 + i * 0.36;
+    const cx = x + Math.cos(a) * 0.72;
+    const cz = z + Math.sin(a) * 0.66;
+    const h = 0.08 + hash(i + 20) * 0.12;
+    b.cylinder('paint', cx, y, cz, 0.04, h, 10);
+    b.blob('lightLine', cx, y + h + 0.03, cz, 0.018, 1.9, 0, undefined, 0);
+  }
+  /* The framed portrait on its easel. */
+  b.softBox('timber', x + 0.72, y + 0.62, z + 0.5, 0.5, 0.56, 0.04, 0.012, { rotY: 0.5 });
+  for (const dx of [-0.17, 0.17])
+    b.box('timber', x + 0.72 + dx, y + 0.18, z + 0.5 - dx * 0.5, 0.03, 0.4, 0.03);
 }
 
 /** The bin on its plinth: ribbed zinc, a lid sat a little open, brass posts and a slack red rope. */
@@ -186,45 +379,20 @@ function originalBin(b: Builder): void {
     colour: rgb('#e8b83a'),
     rotZ: -0.7,
   });
-  const velvet = rgb(o.velvet);
-  const posts: readonly Corner[] = [
-    [x - o.rope, z - o.rope],
-    [x + o.rope, z - o.rope],
-    [x + o.rope, z + o.rope],
-    [x - o.rope, z + o.rope],
-  ];
-  posts.forEach((post, i) => {
-    b.cylinder('brass', post[0], 0, post[1], 0.15, 0.03, 18);
-    b.cylinder('brass', post[0], 0.03, post[1], 0.022, o.postHeight, 10);
-    b.blob('brass', post[0], o.postHeight + 0.06, post[1], 0.05, 1, 0, undefined, 1);
-    const next = posts[(i + 1) % posts.length];
-    if (next === undefined) return;
-    /* The rope hangs in a curve: short straight lengths, each a rounded bar. */
-    const lengths = 7;
-    const sag = (t: number): number => o.postHeight - 0.05 - Math.sin(t * Math.PI) * 0.2;
-    for (let k = 0; k < lengths; k += 1) {
-      const t0 = k / lengths;
-      const t1 = (k + 1) / lengths;
-      const run = Math.hypot(next[0] - post[0], next[1] - post[1]) / lengths;
-      const rise = sag(t1) - sag(t0);
-      const t = (t0 + t1) / 2;
-      b.softBox(
-        'goods',
-        post[0] + (next[0] - post[0]) * t,
-        (sag(t0) + sag(t1)) / 2,
-        post[1] + (next[1] - post[1]) * t,
-        Math.hypot(run, rise) + 0.02,
-        0.05,
-        0.05,
-        0.024,
-        {
-          colour: velvet,
-          rotY: -Math.atan2(next[1] - post[1], next[0] - post[0]),
-          rotZ: Math.atan2(rise, run),
-        },
-      );
-    }
-  });
+  const { rope } = o;
+  ropeRun(
+    b,
+    0,
+    [
+      [x - rope, z - rope],
+      [x + rope, z - rope],
+      [x + rope, z + rope],
+      [x - rope, z + rope],
+      [x - rope, z - rope],
+    ],
+    o.postHeight,
+    rgb(o.velvet),
+  );
   /* The brass plaque's stand, in front; its words are `ConcourseNotes.tsx`. */
   b.box('darkMetal', x - o.rope - 0.32, 0.4, z - 0.45, 0.03, 0.8, 0.03);
   const p = CONCOURSE_POOLS.plinth;
@@ -482,6 +650,9 @@ export function buildConcourse(b: Builder): void {
   planterBlooms(b);
   originalBin(b);
   sculptureFrame(b);
+  galleryInlay(b);
+  longQueue(b);
+  doughnutShrine(b);
   for (const stall of CONCOURSE_STALLS) {
     stallFrame(b, stall);
     if (stall.kind === 'flowers') flowerStall(b, stall);

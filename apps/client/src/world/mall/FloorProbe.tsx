@@ -4,31 +4,47 @@
  * drawn, and the floor materials reflect that instead of a generic room.
  * Lane 9's study: "a mall without floor reflections reads as a warehouse".
  * One capture, so it costs one six-sided render at load and nothing after.
+ *
+ * The probe stands in the mall's own metres, wherever the scene has put the
+ * mall, and waits until the scene is being drawn (`perf/WorldWarmUp.tsx`):
+ * a capture behind the loading card built every shader the slow way.
  */
 
 import { useEffect, useMemo, useRef } from 'react';
+import { drawingHeld } from '../../perf/worldLoad.ts';
 import { useFrame, useThree } from '@react-three/fiber';
-import { CubeCamera, HalfFloatType, type MeshStandardMaterial, WebGLCubeRenderTarget } from 'three';
+import {
+  CubeCamera,
+  HalfFloatType,
+  type MeshStandardMaterial,
+  type Object3D,
+  WebGLCubeRenderTarget,
+} from 'three';
 import { mallMaterials, type MallMaterialKey } from './mallMaterials.ts';
 
 const REFLECTIVE: readonly MallMaterialKey[] = ['floor', 'inlay', 'unitFloor'];
 /** Frames to wait so the shell, the lights and the environment are all in. */
 const SETTLE_FRAMES = 4;
 
-export function FloorProbe(): null {
+/** `eyeY`: eye height on the floor he walks, in the mall's metres. */
+export function FloorProbe({ eyeY }: { readonly eyeY: number }): React.JSX.Element {
   const gl = useThree((state) => state.gl);
   const scene = useThree((state) => state.scene);
   const frames = useRef(0);
   const probe = useMemo(() => {
     const target = new WebGLCubeRenderTarget(256, { type: HalfFloatType });
     const camera = new CubeCamera(0.1, 400, target);
-    camera.position.set(-1, 1.6, 0);
     return { target, camera };
   }, []);
 
+  const stand = useRef<Object3D>(null);
+
   useFrame(() => {
+    if (stand.current === null || drawingHeld()) return;
     frames.current += 1;
     if (frames.current !== SETTLE_FRAMES) return;
+    stand.current.getWorldPosition(probe.camera.position);
+    probe.camera.updateMatrixWorld();
     probe.camera.update(gl, scene);
     const materials = mallMaterials();
     for (const key of REFLECTIVE) {
@@ -50,5 +66,5 @@ export function FloorProbe(): null {
     },
     [probe],
   );
-  return null;
+  return <object3D ref={stand} position={[-1, eyeY, 0]} />;
 }

@@ -103,7 +103,7 @@ export function Mall({
         lite={play?.lite}
         {...(ownFlows === undefined ? {} : { ownFlows })}
       />
-      <FloorProbe />
+      <FloorProbe eyeY={(play === undefined ? 0 : mallLevelY(play.floor)) + 1.6} />
     </group>
   );
 }

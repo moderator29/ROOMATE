@@ -1,0 +1,1 @@
+cd /tmp/claude-0/s/645978994928/scratchpad/sk; rm -f $2*.ppm; NODE_OPTIONS=--max-old-space-size=2000 /home/user/ROOMATE/node_modules/.bin/tsx --tsconfig tsconfig.json ${5:-mall}.ts "$1" $2 ${3:-390x844} $4 && montage $2*.ppm -tile x1 -geometry +4+0 $2.jpg

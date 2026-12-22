@@ -50,13 +50,16 @@ const ROOM = 'galleria-concourse';
 
 /** The glass doors to the plaza, in the west wall. */
 export const GALLERIA_DOOR_ID = 'galleria-door-plaza';
+/** The foot of the escalators up to Level 1. */
+export const GALLERIA_ESCALATORS_ID = 'galleria-escalators';
 /** The landing in front of the two glass lifts. */
 export const GALLERIA_LIFT_ID = 'galleria-lifts';
 
 /** Where he comes in, on the plan. Coming through the doors lands here too (`arriveThrough`). */
 const ARRIVAL = { x: OX + CONCOURSE_ARRIVAL.x, z: OZ + CONCOURSE_ARRIVAL.z } as const;
 
-function block(
+/** One solid footprint, in mall metres, on a floor's plan. */
+export function hallBlock(
   id: string,
   kind: InteriorObjectDef['kind'],
   x0: number,
@@ -64,11 +67,12 @@ function block(
   z0: number,
   z1: number,
   height: number,
+  room: string = ROOM,
 ): InteriorObjectDef {
   return {
     id: `galleria-${id}`,
     kind,
-    room: ROOM,
+    room,
     x: OX + (x0 + x1) / 2,
     z: OZ + (z0 + z1) / 2,
     width: x1 - x0,
@@ -125,11 +129,11 @@ export const GALLERIA_INTERIOR: InteriorDef = {
   ],
   objects: [
     ...ATRIUM_PLANTERS.map((p, index) =>
-      block(`planter-${String(index + 1)}`, 'planter-bed', p.x0, p.x1, p.z0, p.z1, 0.5),
+      hallBlock(`planter-${String(index + 1)}`, 'planter-bed', p.x0, p.x1, p.z0, p.z1, 0.5),
     ),
     ...MALL_COLUMN_XS.flatMap((x) =>
       [MALL_VOID.z0 - 1, MALL_VOID.z1 + 1].map((z, side) =>
-        block(
+        hallBlock(
           `column-${String(x)}-${side === 0 ? 's' : 'n'}`,
           'terminal-column',
           x - COLUMN,
@@ -141,7 +145,7 @@ export const GALLERIA_INTERIOR: InteriorDef = {
       ),
     ),
     ...MALL_BENCHES.map((bench, index) =>
-      block(
+      hallBlock(
         `bench-${String(index + 1)}`,
         'waiting-bench',
         bench.x - bench.length / 2,
@@ -152,7 +156,7 @@ export const GALLERIA_INTERIOR: InteriorDef = {
       ),
     ),
     ...MALL_KIOSKS.map((kiosk) =>
-      block(
+      hallBlock(
         kiosk.id,
         'info-desk',
         kiosk.x - MALL_KIOSK_SIZE.width / 2,
@@ -164,7 +168,7 @@ export const GALLERIA_INTERIOR: InteriorDef = {
       ),
     ),
     ...CONCOURSE_STALLS.map((stall) =>
-      block(
+      hallBlock(
         stall.id,
         'info-desk',
         stall.x - STALL_SIZE.width / 2,
@@ -174,7 +178,7 @@ export const GALLERIA_INTERIOR: InteriorDef = {
         STALL_SIZE.awning,
       ),
     ),
-    block(
+    hallBlock(
       'original-bin',
       'display-case',
       ORIGINAL_BIN.x - ORIGINAL_BIN.rope,
@@ -183,7 +187,7 @@ export const GALLERIA_INTERIOR: InteriorDef = {
       ORIGINAL_BIN.z + ORIGINAL_BIN.rope,
       1.3,
     ),
-    block(
+    hallBlock(
       'info-desk',
       'info-desk',
       MALL_INFO_DESK.x - MALL_INFO_DESK.radius,
@@ -195,20 +199,23 @@ export const GALLERIA_INTERIOR: InteriorDef = {
     ...(GROUND_ESCALATORS[0] === undefined
       ? []
       : [
-          block(
-            'escalators',
-            'stair',
-            GROUND_ESCALATORS[0].x - 0.4,
-            GROUND_ESCALATORS[0].x + ESCALATOR_RUN + 0.4,
-            -ESCALATOR_HALF,
-            ESCALATOR_HALF,
-            /* A storey tall at its head: the camera keeps out of the whole run. */
-            3.6,
-          ),
+          {
+            ...hallBlock(
+              'escalators',
+              'stair',
+              GROUND_ESCALATORS[0].x - 0.4,
+              GROUND_ESCALATORS[0].x + ESCALATOR_RUN + 0.4,
+              -ESCALATOR_HALF,
+              ESCALATOR_HALF,
+              /* A storey tall at its head: the camera keeps out of the whole run. */
+              3.6,
+            ),
+            interactAt: { x: OX - 22.45, z: OZ - 2.3, facing: 60 },
+          },
         ]),
     /* The two glass shafts and the wall between them, with the landing to stand on. */
     {
-      ...block(
+      ...hallBlock(
         'lift-shafts',
         'glazing',
         LIFT_X - MALL_LIFT.shaftDepth / 2,
@@ -221,7 +228,8 @@ export const GALLERIA_INTERIOR: InteriorDef = {
       interactAt: {
         x: OX + LIFT_X + LIFT_FACE * (MALL_LIFT.shaftDepth / 2 + 1.1),
         z: OZ,
-        facing: LIFT_FACE === 1 ? 270 : 90,
+        /* Side on to the doors, so coming out he looks along the landing, not into the front opposite. */
+        facing: 0,
       },
     },
     /* The way out: the automatic doors onto the plaza. Not solid; the wall is the edge. */

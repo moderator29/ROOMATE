@@ -12,3 +12,4 @@ export * from './banners.js';
 export * from './restaurants.js';
 export * from './place.js';
 export * from './concourse.js';
+export * from './upperFloors.js';

@@ -1,0 +1,31 @@
+import { flag, launch, seedScript } from '/home/user/ROOMATE/.claude/worktrees/d22-places/tools/perf/browser.ts';
+import { TIER_QUALITY } from '/home/user/ROOMATE/.claude/worktrees/d22-places/packages/content/src/perf/budgets.ts';
+const at = flag('at') ?? 'galleria';
+const secs = Number(flag('secs') ?? '75');
+const b = await launch();
+const c = await b.newContext({ viewport: { width: 195, height: 422 }, hasTouch: true, isMobile: true });
+const page = await c.newPage();
+page.on('pageerror', (e) => console.log('PAGEERROR', e.message.slice(0, 400), (e.stack ?? '').slice(0, 600)));
+page.on('console', (m) => { if (m.type() !== 'debug' && !m.text().includes('ReadPixels')) console.log(m.type(), m.text().slice(0, 700)); });
+await page.addInitScript(seedScript(TIER_QUALITY.mid));
+await page.goto(`http://127.0.0.1:5378/?at=${at}&debug=1#play`, { timeout: 100000 });
+const t0 = Date.now();
+const look = `(async () => {
+  const w = await import('/src/perf/worldLoad.ts');
+  const url = performance.getEntriesByType('resource').map((r) => r.name).find((n) => n.includes('react-three_fiber'));
+  const f = url ? await import(url) : null;
+  const out = { stage: w.useWorldLoad.getState(), held: w.drawingHeld(), url: !!url, veil: document.querySelectorAll('[class*=eil],[class*=eveal]').length, perf: { t: window.__roomatePerf?.triangles, d: window.__roomatePerf?.drawCalls, f: window.__roomatePerf?.frames, p: window.__roomatePerf?.postPasses, dpr: window.__roomatePerf?.dpr }, roots: [] };
+  for (const [canvas, root] of f?._roots ?? []) {
+    const s = root.store.getState(); const kids = [];
+    const count = (o) => { let n = 0; o.traverseVisible((x) => { if (x.isMesh) n += 1; }); return n; };
+    for (const k of s.scene.children) kids.push([k.type, k.name, k.visible, count(k)]);
+    out.roots.push({ frameloop: s.frameloop, priority: s.internal.priority, active: s.internal.active, subs: s.internal.subscribers.map((x) => x.priority).filter(Boolean), kids, cam: s.camera.position.toArray().map((n) => +n.toFixed(2)), lost: s.gl.getContext().isContextLost(), programs: s.gl.info.programs?.length, frame: s.gl.info.render.frame });
+  }
+  return JSON.stringify(out);
+})()`;
+while (Date.now() - t0 < secs * 1000) {
+  await page.waitForTimeout(12000);
+  console.log(Math.round((Date.now() - t0) / 1000), await page.evaluate(look).catch((e: Error) => e.message.slice(0, 300)));
+}
+await page.screenshot({ path: '/tmp/claude-0/s/645978994928/scratchpad/probe-' + at + '.png' }).catch(() => 0);
+await b.close();

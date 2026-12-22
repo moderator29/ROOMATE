@@ -24,6 +24,7 @@
 
 import { Mesh, MeshStandardMaterial, type Object3D } from 'three';
 import { NEAR_FADE } from '@roomate/content';
+import { carryTuning } from './studio/characterMaterial.ts';
 
 /** Live play cameras (the game's third-person `CameraRig`) and directors' cameras (a film's shot). */
 const cameras = { play: 0, director: 0 };
@@ -92,6 +93,7 @@ export function ownMaterials(root: Object3D): readonly MeshStandardMaterial[] {
     const material: unknown = child.material;
     if (!(material instanceof MeshStandardMaterial)) return;
     const copy = material.clone();
+    carryTuning(material, copy);
     /* His alone: `bedClip.ts` may change it in place without touching anybody else. */
     copy.userData['ownedByRig'] = true;
     child.material = copy;

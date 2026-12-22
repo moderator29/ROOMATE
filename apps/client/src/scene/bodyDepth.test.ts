@@ -9,7 +9,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { BoxGeometry, Group, LessEqualDepth, Mesh, MeshStandardMaterial, Texture } from 'three';
-import type { WebGLRenderer } from 'three';
+import type { WebGLProgramParametersWithUniforms, WebGLRenderer } from 'three';
 import { applyFade, ownMaterials } from './nearFade.ts';
 import { tuneCharacterMaterials } from './studio/characterMaterial.ts';
 
@@ -47,5 +47,23 @@ describe('a raccoon and what is in front of it', () => {
     for (const [path, source] of files) {
       expect(source, path).not.toMatch(/gl_FragDepth|gl_Position\.z|depthTest|polygonOffset/);
     }
+  });
+
+  it('keeps the fur, metal and glass it was tuned with in his own copy', () => {
+    const root = new Group();
+    const mesh = new Mesh(new BoxGeometry(), new MeshStandardMaterial());
+    root.add(mesh);
+    const studio = { environment: new Texture(), intensity: 1 };
+    tuneCharacterMaterials(root, {} as WebGLRenderer, 'boss', studio);
+    const tuned = mesh.material;
+    ownMaterials(root);
+    expect(mesh.material).not.toBe(tuned);
+    expect(mesh.material.customProgramCacheKey()).toBe('roomate-character-boss');
+    const shader = { uniforms: {}, vertexShader: '', fragmentShader: '#include <common>' };
+    mesh.material.onBeforeCompile(
+      shader as unknown as WebGLProgramParametersWithUniforms,
+      {} as WebGLRenderer,
+    );
+    expect(shader.fragmentShader).toContain('roomateHsv');
   });
 });

@@ -16,7 +16,14 @@
  * a tiny environment once and hands it over with the material.
  */
 
-import { Mesh, MeshStandardMaterial, type Object3D, type Texture, type WebGLRenderer } from 'three';
+import {
+  Mesh,
+  MeshStandardMaterial,
+  type Material,
+  type Object3D,
+  type Texture,
+  type WebGLRenderer,
+} from 'three';
 import { CHARACTER_LIGHT, STAGE_LIGHTS, STAGE_MATERIAL } from '@roomate/content';
 import { createStudioEnvironment } from './studioEnvironment.ts';
 
@@ -125,6 +132,26 @@ export interface CharacterLighting {
 /** Materials already tuned. The GLB cache shares them between every mount. */
 const tuned = new WeakSet<MeshStandardMaterial>();
 
+/** What the tuning put on each material, so a copy can be given it too. */
+const hooks = new WeakMap<
+  Material,
+  { readonly key: () => string; readonly compile: MeshStandardMaterial['onBeforeCompile'] }
+>();
+
+/**
+ * Gives a copied material the tuning of the one it was copied from. three's
+ * `clone` leaves shader hooks behind, and every raccoon in the game wears a
+ * copy, so from 10 to 22 December the chain was plastic, the lenses were
+ * matt and nobody had the character light outside the studio.
+ */
+export function carryTuning(from: Material, to: Material): void {
+  const tuning = hooks.get(from);
+  if (tuning === undefined) return;
+  to.customProgramCacheKey = tuning.key;
+  to.onBeforeCompile = tuning.compile;
+  hooks.set(to, tuning);
+}
+
 /**
  * Sorts every standard material under `root` into fur, gold and glass, and
  * gives it something to reflect. Safe to call on every mount: the work is
@@ -154,14 +181,17 @@ export function tuneCharacterMaterials(
     // is the same function for every raccoon: without a key of our own, the
     // first character compiled would lend its shader to the other two and
     // the Freeloader's cotton T-shirt would come out as sheet gold.
-    material.customProgramCacheKey = () => `roomate-character-${characterId}`;
-    material.onBeforeCompile = (shader) => {
+    const key = (): string => `roomate-character-${characterId}`;
+    const compile: MeshStandardMaterial['onBeforeCompile'] = (shader) => {
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', `#include <common>\n${HSV}`)
         .replace('#include <roughnessmap_fragment>', body)
         .replace('#include <metalnessmap_fragment>', '')
         .replace('#include <opaque_fragment>', CHARACTER_LIGHT_CHUNK);
     };
+    material.customProgramCacheKey = key;
+    material.onBeforeCompile = compile;
+    hooks.set(material, { key, compile });
     material.needsUpdate = true;
   });
 }

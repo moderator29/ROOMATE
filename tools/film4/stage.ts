@@ -4,8 +4,9 @@
  *   flock -w 1500 /tmp/roomate-render.lock timeout 170 npx tsx tools/film4/stage.ts \
  *     --shots row,lake [--at 0,0.5,1] [--size 960x540] [--url http://127.0.0.1:21234] [--out <dir>]
  *
- * Shots that share a page and a query share one load of it. Before each
- * picture the last second and a half is played small, so legs, arms and
+ * Shots that share a page and a query share one load of it, and pages follow
+ * one another while the turn lasts; what did not fit is named. Before each
+ * picture the last second is played small, so legs, arms and
  * faces are where the film will have them. The final takes are drawn by
  * `tools/film/`. Software GL: nothing here says anything about a frame rate.
  */
@@ -34,7 +35,9 @@ type Stage = typeof globalThis & {
 
 const FPS = 24;
 const SMALL = { width: 320, height: 180 } as const;
-const LEAD_S = 1.5;
+const LEAD_S = 1;
+/** Seconds into a turn after which no further page is opened: a load and its pictures take about one minute. */
+const LAST_LOAD_S = 95;
 
 const set = (page: Page, spec: StillSpec): Promise<void> =>
   page.evaluate((s) => (globalThis as Stage).roomateStill?.set(s), spec);
@@ -54,7 +57,7 @@ async function load(page: Page, url: string, first: FilmShot, since: () => numbe
   let was = -1;
   let same = 0;
   for (let frames = 0; frames < 24 || quiet < (game ? 2 : 10); frames += 1) {
-    if (since() > 140)
+    if (since() > 90)
       throw new Error(`never loaded: ${String(flying)} in flight, staged ${String(staged)}`);
     try {
       await step(page, 1000 / 60);
@@ -87,22 +90,21 @@ async function main(): Promise<void> {
     if (shot === undefined) throw new Error(`no shot ${id}`);
     return shot;
   });
-  const first = shots[0];
-  if (first === undefined) throw new Error('--shots a,b');
-  for (const s of shots)
-    if (s.page !== first.page || s.query !== first.query)
-      throw new Error(`${s.id} is on another page than ${first.id}`);
+  const groups = new Map<string, FilmShot[]>();
+  for (const shot of shots) {
+    const key = `${shot.page}?${shot.query}`;
+    groups.set(key, [...(groups.get(key) ?? []), shot]);
+  }
   const marks = (flag('at') ?? '0,0.5,1').split(',').map(Number);
   const [width = 960, height = 540] = (flag('size') ?? '960x540').split('x').map(Number);
   const url = flag('url') ?? `http://127.0.0.1:${String(worktreePort())}`;
-  const out = resolve(
-    flag('out') ?? '/tmp/claude-0/s/831840337654/scratchpad/film-world/stills',
-  );
+  const out = resolve(flag('out') ?? '/tmp/claude-0/s/831840337654/scratchpad/film-world/stills');
   mkdirSync(out, { recursive: true });
   const began = Date.now();
   const since = (): number => (Date.now() - began) / 1000;
   const browser = await launch();
-  try {
+  /** One page of the game: loaded, and every moment asked of it drawn. */
+  const visit = async (first: FilmShot, group: readonly FilmShot[]): Promise<void> => {
     const context = await browser.newContext({ viewport: SMALL, deviceScaleFactor: 1 });
     await context.addInitScript({ content: `var __name = (f) => f; (${takeClock.toString()})();` });
     await context.addInitScript({ content: seedScript('high') });
@@ -121,7 +123,8 @@ async function main(): Promise<void> {
       if (m.type() === 'error') problems.add(m.text().slice(0, 200));
     });
     try {
-      await load(page, url, first, since);
+      const from = since();
+      await load(page, url, first, () => since() - from);
       console.log(`loaded ${since().toFixed(0)}s`);
       if (process.argv.includes('--find'))
         console.log(
@@ -134,13 +137,14 @@ async function main(): Promise<void> {
         );
       for (const floor of (flag('floors') ?? '').split(';').filter((f) => f !== '')) {
         const [x = 0, y = 0, z = 0] = floor.split(',').map(Number);
-        const under = await page.evaluate(
-          (p) => (globalThis as Stage).roomateStill?.floor(...p),
-          [x, y, z] as [number, number, number],
-        );
+        const under = await page.evaluate((p) => (globalThis as Stage).roomateStill?.floor(...p), [
+          x,
+          y,
+          z,
+        ] as [number, number, number]);
         console.log(`floor ${floor}: ${String(under)}`);
       }
-      for (const shot of shots)
+      for (const shot of group)
         for (const mark of marks) {
           const end = Math.round(shot.seconds * mark * FPS);
           const from = Math.max(0, end - Math.round(LEAD_S * FPS));
@@ -168,6 +172,18 @@ async function main(): Promise<void> {
         }
     } finally {
       for (const p of [...problems].slice(0, 6)) console.log('page:', p);
+      await context.close();
+    }
+  };
+  try {
+    for (const group of groups.values()) {
+      const first = group[0];
+      if (first === undefined) continue;
+      if (since() > LAST_LOAD_S) console.log(`no time for ${group.map((s) => s.id).join()}`);
+      else
+        await visit(first, group).catch((error: unknown) => {
+          console.log(`${first.id}: ${String(error).slice(0, 300)}`);
+        });
     }
   } finally {
     await browser.close();

@@ -5,7 +5,9 @@
  * only: nothing in a shipped bundle reaches it.
  */
 
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
+import { Bone, Euler, type Group, Matrix4, type Object3D, Quaternion, Vector3 } from 'three';
 import { LOFT_3B } from '@roomate/content';
 import { oddChair } from '../scene/props/kinds/loft/corners.ts';
 import { materialFor } from '../scene/props/materials.ts';
@@ -16,6 +18,65 @@ import type { StageChair } from '../stills/stillStage.ts';
 const FILM_RED = '#d63a24';
 const AS_IN_THE_LOFT = '#b3512f';
 const DEG = Math.PI / 180;
+/** On a head it lies on its back: how far under its middle its back is, metres. */
+const BACK_UNDER = 0.2;
+/** Frames his pose is given to settle before the chair is set on his head for good. */
+const SETTLED = 8;
+const ONE = new Vector3(1, 1, 1);
+
+/** The bone his head turns on, or null while he is still loading. */
+function headOf(scene: Object3D, id: string): Bone | null {
+  let head: Bone | null = null;
+  scene.getObjectByName(`still-${id}`)?.traverse((node) => {
+    if (node instanceof Bone && /head$/i.test(node.name)) head ??= node;
+  });
+  return head;
+}
+
+/** Keeps the chair on a head: hung on the bone itself, so it is never a frame behind. */
+function usePerch(on: StageChair['on'], turn: number): { readonly current: Group | null } {
+  const group = useRef<Group>(null);
+  const scene = useThree((state) => state.scene);
+  const waited = useRef(0);
+  const id = on?.id;
+  const up = on?.up ?? 0;
+  const back = on?.back ?? 0;
+  const facing = useRef(turn);
+  facing.current = turn;
+  useEffect(() => {
+    waited.current = 0;
+    const hung = group.current;
+    const home = hung?.parent ?? null;
+    return () => {
+      if (hung !== null && home !== null) home.add(hung);
+    };
+  }, [id, up, back]);
+  useFrame(() => {
+    const chair = group.current;
+    if (id === undefined || chair === null) return;
+    const head = headOf(scene, id);
+    chair.visible = head !== null;
+    if (head === null || chair.parent === head) return;
+    waited.current += 1;
+    head.updateWorldMatrix(true, false);
+    const yaw = facing.current * DEG;
+    const place = new Vector3().setFromMatrixPosition(head.matrixWorld);
+    place.x -= Math.sin(yaw) * back;
+    place.z -= Math.cos(yaw) * back;
+    place.y += up + BACK_UNDER;
+    /* On its back: that lies on his head like a cap, the seat stands up behind it, the legs trail. */
+    const over = new Quaternion().setFromEuler(new Euler(-Math.PI / 2, yaw + Math.PI, 0, 'YXZ'));
+    const world = new Matrix4().compose(place, over, ONE);
+    if (waited.current < SETTLED) {
+      world.decompose(chair.position, chair.quaternion, chair.scale);
+      return;
+    }
+    head.add(chair);
+    world.premultiply(head.matrixWorld.clone().invert());
+    world.decompose(chair.position, chair.quaternion, chair.scale);
+  });
+  return group;
+}
 
 export function ChairProp({ chair }: { readonly chair: StageChair }): React.JSX.Element | null {
   const meshes = useMemo(() => {
@@ -32,12 +93,21 @@ export function ChairProp({ chair }: { readonly chair: StageChair }): React.JSX.
     },
     [meshes],
   );
+  const perch = usePerch(chair.on, chair.turn);
+  const put =
+    chair.on === undefined
+      ? {
+          position: [...chair.at] as [number, number, number],
+          rotation: [(chair.tilt ?? 0) * DEG, chair.turn * DEG, (chair.roll ?? 0) * DEG, 'YXZ'] as [
+            number,
+            number,
+            number,
+            'YXZ',
+          ],
+        }
+      : {};
   return (
-    <group
-      name="film-chair"
-      position={[...chair.at]}
-      rotation={[(chair.tilt ?? 0) * DEG, chair.turn * DEG, (chair.roll ?? 0) * DEG, 'YXZ']}
-    >
+    <group ref={perch} name="film-chair" {...put}>
       {meshes.map((mesh) => (
         <mesh
           key={mesh.key}

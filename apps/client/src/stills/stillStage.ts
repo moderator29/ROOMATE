@@ -65,6 +65,12 @@ export interface StageChair {
   /** Degrees its front goes down, and its right side. */
   readonly tilt?: number;
   readonly roll?: number;
+  /**
+   * On its back on somebody's head, both his paws free: who, how far above
+   * his head bone it lies, and how far behind it its feet are, metres.
+   * It rides on the head itself, so it nods when he does; `at` is not used.
+   */
+  readonly on?: { readonly id: CharacterId; readonly up: number; readonly back: number };
 }
 
 /** A ploughed ridge of snow, for the foreground of a winter street. */

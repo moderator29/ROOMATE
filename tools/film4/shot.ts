@@ -42,6 +42,9 @@ export function glide(a: StillLens, b: StillLens, t: number, from: number, to: n
   return { pos: mixed(a.pos, b.pos, u), look: mixed(a.look, b.look, u), fov: mix(a.fov, b.fov, u) };
 }
 
+/** The red chair's seat above the floor, metres. */
+const CHAIR_SEAT = 0.3;
+
 export interface Stride {
   readonly x: number;
   readonly z: number;
@@ -99,38 +102,31 @@ export function walk(
   return { x, z, facing: 0, speed: 0, gone: 0 };
 }
 
-/** How he holds the chair out before him: ahead of him, off his floor, and leant back. */
-const HOLD = {
-  ahead: 0.4,
-  up: 0.2,
-  lean: -12,
-  paws: 0.4,
-  seat: 0.27,
-  bob: 0.012,
-  step: 0.62,
-} as const;
+/** The chair on its back on his head, as he walks: how high it lies, and how far back its feet are. */
+const PERCH = { up: 0.44, back: 0.38 } as const;
 
-/** He and the chair, carried: both paws at the sides of the seat, it rising a little with each step. */
-export function carrying(
-  who: StillActor,
-  gone = 0,
+export function onHead(who: StillActor): StageChair {
+  return { at: [who.x, who.y ?? 0, who.z], turn: who.facing, on: { id: who.id, ...PERCH } };
+}
+
+/** How far behind the middle of the chair he sits, metres, so that his back meets its back. */
+const SAT_BACK = 0.1;
+
+/** Him on the chair: where the chair stands, and what he is doing on it. */
+export function sitting(
+  spot: { readonly x: number; readonly y: number; readonly z: number; readonly turn: number },
+  who: Omit<StillActor, 'x' | 'y' | 'z' | 'facing' | 'seat'>,
 ): { readonly actor: StillActor; readonly chair: StageChair } {
-  const turn = (who.facing * Math.PI) / 180;
-  const lift = Math.abs(Math.sin((gone / HOLD.step) * Math.PI)) * HOLD.bob;
-  const floor = who.y ?? 0;
+  const turn = (spot.turn * Math.PI) / 180;
   return {
     actor: {
       ...who,
-      armful: { ahead: HOLD.ahead - 0.06, up: HOLD.up + HOLD.seat + lift, apart: HOLD.paws },
+      x: spot.x - Math.sin(turn) * SAT_BACK,
+      y: spot.y,
+      z: spot.z - Math.cos(turn) * SAT_BACK,
+      facing: spot.turn,
+      seat: CHAIR_SEAT,
     },
-    chair: {
-      at: [
-        who.x + Math.sin(turn) * HOLD.ahead,
-        floor + HOLD.up + lift,
-        who.z + Math.cos(turn) * HOLD.ahead,
-      ],
-      turn: who.facing,
-      tilt: HOLD.lean,
-    },
+    chair: { at: [spot.x, spot.y, spot.z], turn: spot.turn },
   };
 }

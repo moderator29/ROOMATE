@@ -22,68 +22,68 @@ Agreed with the other films: the empty chair at a full table belongs to Meet the
 
 The lowest of the eight lines is the score. "New" is a still shot on this branch today. "Old" is an earlier picture, which must be shot again before the place is trusted.
 
-| Place | Can a player go there | Seen | Score | In the film |
-| --- | --- | --- | --- | --- |
-| The Green, winter: lake, tubs on skates, duck queue | Yes | new | 9 | Yes, twice |
-| The Damp Biscuit, the cafe at The Green | Yes | old | 8 | Yes |
-| The city map, day and night | Yes | old | 9 | Yes, four times |
-| Market Row, street and shops | Yes | old | 7.5 | Yes: first shot and last street |
-| Fairlight Square at night | Yes | old | 8 | Long cut |
-| Market hall and the six shops | Yes | not yet | ? | The Long Room, if its still is good |
-| Flat 3B, Number 14 | Yes, home | old | 7.5 | The ending |
-| Loft 3B | **No, shut** | old | 9 | **No**: a player cannot get in. The first to add when it opens |
-| Glasshouse, Fern Close | Yes, empty today | old | 5 outside, ? inside | Doorstep, when `check` has the hosts |
-| Number 4, Fern Close | Yes, empty today | old | 5 outside, ? inside | Doorstep, the same |
-| Studio 12A and Tern House | Yes, empty today | not yet | ? | The host's face only |
-| Riverside Central, hall and platforms | Yes | old | 8 | Yes |
-| The train | Yes | not yet | ? | Yes |
-| Glasswharf mall, inside | Yes | old | 8 | Yes |
-| Glasswharf plaza, outside | Yes | old | 4 | No: flat white ground, a pink block, bare posts |
-| Forkyard, the food court | Yes | not yet | ? | Long cut |
-| Riverside International, hall and gate | Yes | old | 7.5 | Yes |
-| The plane's cabin | Yes | not yet | ? | Yes |
-| Gull Point: beach, promenade, tram, bar | Yes, by plane | old | 8 | Yes |
-| Gull Point harbour and yachts | Yes | old | 8 outside, 5 in the saloon | Outside, at night |
-| The Deep End, the club | Yes, from the square | not yet | ? | Yes |
-| Lampside street | **No, shut** | old | 8 | No, unless the lead says so |
-| The Mend, the hospital | Yes | old | 6 | No: bare floor, flat light |
-| Sports centre: gym, pool, hall | To be checked | old | 5 | No: its page calls itself a stand-in shell |
-| The parachute jump | To be checked | old | 4 | No: the ground is a pattern |
-| Tower Quay | **No, shut** | old | ? | No |
-| Silk Walk, Old Lanes, Waterfront, Hillcrest, Linden Gate, Ring Road | **No, not built** | on the map | none | Only as they stand on the map |
+| Place                                                               | Can a player go there | Seen       | Score                      | In the film                                                    |
+| ------------------------------------------------------------------- | --------------------- | ---------- | -------------------------- | -------------------------------------------------------------- |
+| The Green, winter: lake, tubs on skates, duck queue                 | Yes                   | new        | 9                          | Yes, twice                                                     |
+| The Damp Biscuit, the cafe at The Green                             | Yes                   | old        | 8                          | Yes                                                            |
+| The city map, day and night                                         | Yes                   | old        | 9                          | Yes, four times                                                |
+| Market Row, street and shops                                        | Yes                   | old        | 7.5                        | Yes: first shot and last street                                |
+| Fairlight Square at night                                           | Yes                   | old        | 8                          | Long cut                                                       |
+| Market hall and the six shops                                       | Yes                   | not yet    | ?                          | The Long Room, if its still is good                            |
+| Flat 3B, Number 14                                                  | Yes, home             | old        | 7.5                        | The ending                                                     |
+| Loft 3B                                                             | **No, shut**          | old        | 9                          | **No**: a player cannot get in. The first to add when it opens |
+| Glasshouse, Fern Close                                              | Yes, empty today      | old        | 5 outside, ? inside        | Doorstep, when `check` has the hosts                           |
+| Number 4, Fern Close                                                | Yes, empty today      | old        | 5 outside, ? inside        | Doorstep, the same                                             |
+| Studio 12A and Tern House                                           | Yes, empty today      | not yet    | ?                          | The host's face only                                           |
+| Riverside Central, hall and platforms                               | Yes                   | old        | 8                          | Yes                                                            |
+| The train                                                           | Yes                   | not yet    | ?                          | Yes                                                            |
+| Glasswharf mall, inside                                             | Yes                   | old        | 8                          | Yes                                                            |
+| Glasswharf plaza, outside                                           | Yes                   | old        | 4                          | No: flat white ground, a pink block, bare posts                |
+| Forkyard, the food court                                            | Yes                   | not yet    | ?                          | Long cut                                                       |
+| Riverside International, hall and gate                              | Yes                   | old        | 7.5                        | Yes                                                            |
+| The plane's cabin                                                   | Yes                   | not yet    | ?                          | Yes                                                            |
+| Gull Point: beach, promenade, tram, bar                             | Yes, by plane         | old        | 8                          | Yes                                                            |
+| Gull Point harbour and yachts                                       | Yes                   | old        | 8 outside, 5 in the saloon | Outside, at night                                              |
+| The Deep End, the club                                              | Yes, from the square  | not yet    | ?                          | Yes                                                            |
+| Lampside street                                                     | **No, shut**          | old        | 8                          | No, unless the lead says so                                    |
+| The Mend, the hospital                                              | Yes                   | old        | 6                          | No: bare floor, flat light                                     |
+| Sports centre: gym, pool, hall                                      | To be checked         | old        | 5                          | No: its page calls itself a stand-in shell                     |
+| The parachute jump                                                  | To be checked         | old        | 4                          | No: the ground is a pattern                                    |
+| Tower Quay                                                          | **No, shut**          | old        | ?                          | No                                                             |
+| Silk Walk, Old Lanes, Waterfront, Hillcrest, Linden Gate, Ring Road | **No, not built**     | on the map | none                       | Only as they stand on the map                                  |
 
 ## The shot list
 
 "HUD" means the real interface is on screen, with a thumb. "Bodies" is what `check` should look at first.
 
-| # | Shot | Seconds | Place, hour | What happens, start to end | Lens | Sound | Caption or line | Bodies |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `ridge` | 3.5 | Market Row, 11:02 | A red chair glides along above a wall of ploughed snow, by itself. Two people turn. The lens rises: the Freeloader is under it | Long, level, then up 1 m | Street, one squeak a step | none | Paws on the seat; feet on the pavement |
-| 2 | `message` HUD | 2.5 | His phone | The Boss: "We are one chair short." He types "On it." | The phone, filling the frame | Buzz, taps | In the message | none |
-| 3 | `map-day` HUD | 3.5 | City map, day | The clouds part, the city stands up. Thumb on Flat 3B: 130 m, 2 min. Then the thumb slides to The Green | The map's own flight | Paper, soft wind | none | none |
-| 4 | `tub` | 3 | The Green, 14:10 | A bathtub with a sail skates across the whole frame. Behind it he walks out along the jetty with the chair | Wide, low over the ice | Blades, wind | Title: The Green | Feet on the boards |
-| 5 | `queue` | 5 | The Green, 14:40 | Along a queue of ducks for the one hole in the ice, to its end: him, on the chair, in the queue. A clean duck pushes in | Low slide back and up | Ducks, one at a time | "Five more minutes. Or days." (F1-42) | Seat, feet, tail beside the back |
-| 6 | `biscuit` | 3 | The Damp Biscuit, 15:00 | Every stool is taken. He puts the chair at the counter. The tea arrives before he sits | Eye level, a push | Kettle, cups | none | Paws leaving the chair |
-| 7 | `map-train` HUD | 2 | City map | One tap: Riverside Central. The route runs along the line | Map | Tap, train far off | none | none |
-| 8 | `platform` | 3.5 | Riverside Central | Down a full platform with the chair, to the doors as they open | Tracking back before him | Hall, brakes | Title: Riverside Central | Chair clear of the crowd; feet |
-| 9 | `taken` | 4 | The train | A full carriage, one empty chair in the aisle. The Banker asks. He shakes his head without looking up. The Banker sulks | Low aisle, a push | Rails, murmur | Message: "Where is the chair?" "Nearly there." | Seated legs; the Banker and the chair |
-| 10 | `escalator` | 4 | Glasswharf mall | The chair goes up on its own step. He stands behind it like a parent. Somebody coming down stares back | From above, falling behind | Atrium, escalator hum | Title: Glasswharf | Chair feet on one tread; his feet |
-| 11 | `long-room` | 3 | The Long Room | He stops for breath among the furniture. A price ticket is already on his chair | Eye level, push to the ticket | Shop bell | none | Paws |
-| 12 | `lane` | 2.5 | Fern Close | The close from the air, trees, drives, one red dot going up a path | Aerial, coming down 6 m | Birds, a mower far off | Title: Fern Close | none, small |
-| 13 | `doors` | 5.4 | Glasshouse, Number 4, Studio 12A | He knocks at two doors; each opens on a different home, the host looks at the chair and shakes the head. At 12A only the Night Owl's face, a door opening and shutting | The same framing, one rhythm | Knock, door, knock, door | "Not this one." | The knock must touch; door and tail |
-| 14 | `map-flight` HUD | 2.5 | City map, dusk | He zooms out, and out, to Airport Edge. The Boss: "It is 130 metres." | Map | Tap, a jet | In the message | none |
-| 15 | `gate` | 3 | The gate | Every gate seat is taken, somebody across three. He sits on his own chair at the end of the row, comfortable. A plane rolls past the glass | Slow slide along the row | Hall, chime | Title: Riverside International | Seat; neighbours clear |
-| 16 | `belted` | 3.5 | The cabin | The chair has the window seat and a seat belt. He has the middle. He leans over to look out past it | From the row in front | Cabin, belt click | "The armrest is mine." (F3-25) | Heads and seat backs; the chair in the seat |
-| 17 | `sunset` | 5 | Gull Point, 18:20 | The chair at the edge of the sea, him on it, the sun going down. The phone buzzes. He turns to it, happy | Low, a slow push | Waves only: the music drops out | Message: "WHERE ARE YOU" "Nearly there." | Seat on sand; feet |
-| 18 | `harbour` | 2.5 | Gull Point harbour, 20:00 | A boat runs out over the lit water, the chair standing in the bow | Wide, level with the water | Engine, water | none | Chair on the deck |
-| 19 | `map-night` HUD | 2.5 | City map, night | The whole city lit. "The long walk home." He taps it, and stops at the square on the way | Map | Music comes back | none | none |
-| 20 | `dance-floor` | 5 | The Deep End, 23:10 | From the deck over a full floor, everybody dancing round one thing: the chair under the mirror ball. He is asleep on it | High, down to his face | The drop | none | Dancers clear of the chair |
-| 21 | `row-night` | 4.5 | Market Row, 23:50 | From the roofs, straight down: an empty white street and one red dot crossing it. Then the ridge from shot 1, the chair gliding the other way | Aerial, then as shot 1 | Snow hush, one squeak a step | none | As 1 |
-| 22 | `hush` | 4 | Flat 3B, 00:05 | The door opens on the end of a very good evening: cups, a paper hat on the lamp, all of them asleep in a heap on the sofa. One plate is kept warm, and there is a gap at the table. He tiptoes the chair across | Wide and low, a slow slide | A clock, snoring | none | Sleepers on the sofa, nobody through anybody; sneaking feet |
-| 23 | `down` | 2.5 | The same | The chair goes down in the gap, so carefully. It squeaks. An ear moves. Nobody wakes | Close on the chair's feet, then up to his face | One squeak | none | Paws leaving the seat; the ear |
-| 24 | `sits` | 3 | The same | He sits, and lets go of the whole day. His face lights blue: a message | Low, across the table | Sigh, buzz | Message: "Where is the chair?" | Sitting down; legs under the table |
-| 25 | `nearly` | 2.5 | The same | A look at the bedroom door. A look at the chair under him. He types. Asleep before it is sent | Close on the face | One tap | "Nearly there." | Face, paws on the phone |
-| 26 | `end-card` | 4 | End card | ROOMATE. The chair slides in from the side with nobody on it | Card | Key-turn click | ROOMATE | none |
+| #   | Shot             | Seconds | Place, hour                      | What happens, start to end                                                                                                                                                                                      | Lens                                           | Sound                           | Caption or line                                | Bodies                                                      |
+| --- | ---------------- | ------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- | ------------------------------- | ---------------------------------------------- | ----------------------------------------------------------- |
+| 1   | `ridge`          | 3.5     | Market Row, 11:02                | A red chair glides along above a wall of ploughed snow, by itself. Two people turn. The lens rises: the Freeloader is under it                                                                                  | Long, level, then up 1 m                       | Street, one squeak a step       | none                                           | Paws on the seat; feet on the pavement                      |
+| 2   | `message` HUD    | 2.5     | His phone                        | The Boss: "We are one chair short." He types "On it."                                                                                                                                                           | The phone, filling the frame                   | Buzz, taps                      | In the message                                 | none                                                        |
+| 3   | `map-day` HUD    | 3.5     | City map, day                    | The clouds part, the city stands up. Thumb on Flat 3B: 130 m, 2 min. Then the thumb slides to The Green                                                                                                         | The map's own flight                           | Paper, soft wind                | none                                           | none                                                        |
+| 4   | `tub`            | 3       | The Green, 14:10                 | A bathtub with a sail skates across the whole frame. Behind it he walks out along the jetty with the chair                                                                                                      | Wide, low over the ice                         | Blades, wind                    | Title: The Green                               | Feet on the boards                                          |
+| 5   | `queue`          | 5       | The Green, 14:40                 | Along a queue of ducks for the one hole in the ice, to its end: him, on the chair, in the queue. A clean duck pushes in                                                                                         | Low slide back and up                          | Ducks, one at a time            | "Five more minutes. Or days." (F1-42)          | Seat, feet, tail beside the back                            |
+| 6   | `biscuit`        | 3       | The Damp Biscuit, 15:00          | Every stool is taken. He puts the chair at the counter. The tea arrives before he sits                                                                                                                          | Eye level, a push                              | Kettle, cups                    | none                                           | Paws leaving the chair                                      |
+| 7   | `map-train` HUD  | 2       | City map                         | One tap: Riverside Central. The route runs along the line                                                                                                                                                       | Map                                            | Tap, train far off              | none                                           | none                                                        |
+| 8   | `platform`       | 3.5     | Riverside Central                | Down a full platform with the chair, to the doors as they open                                                                                                                                                  | Tracking back before him                       | Hall, brakes                    | Title: Riverside Central                       | Chair clear of the crowd; feet                              |
+| 9   | `taken`          | 4       | The train                        | A full carriage, one empty chair in the aisle. The Banker asks. He shakes his head without looking up. The Banker sulks                                                                                         | Low aisle, a push                              | Rails, murmur                   | Message: "Where is the chair?" "Nearly there." | Seated legs; the Banker and the chair                       |
+| 10  | `escalator`      | 4       | Glasswharf mall                  | The chair goes up on its own step. He stands behind it like a parent. Somebody coming down stares back                                                                                                          | From above, falling behind                     | Atrium, escalator hum           | Title: Glasswharf                              | Chair feet on one tread; his feet                           |
+| 11  | `long-room`      | 3       | The Long Room                    | He stops for breath among the furniture. A price ticket is already on his chair                                                                                                                                 | Eye level, push to the ticket                  | Shop bell                       | none                                           | Paws                                                        |
+| 12  | `lane`           | 2.5     | Fern Close                       | The close from the air, trees, drives, one red dot going up a path                                                                                                                                              | Aerial, coming down 6 m                        | Birds, a mower far off          | Title: Fern Close                              | none, small                                                 |
+| 13  | `doors`          | 5.4     | Glasshouse, Number 4, Studio 12A | He knocks at two doors; each opens on a different home, the host looks at the chair and shakes the head. At 12A only the Night Owl's face, a door opening and shutting                                          | The same framing, one rhythm                   | Knock, door, knock, door        | "Not this one."                                | The knock must touch; door and tail                         |
+| 14  | `map-flight` HUD | 2.5     | City map, dusk                   | He zooms out, and out, to Airport Edge. The Boss: "It is 130 metres."                                                                                                                                           | Map                                            | Tap, a jet                      | In the message                                 | none                                                        |
+| 15  | `gate`           | 3       | The gate                         | Every gate seat is taken, somebody across three. He sits on his own chair at the end of the row, comfortable. A plane rolls past the glass                                                                      | Slow slide along the row                       | Hall, chime                     | Title: Riverside International                 | Seat; neighbours clear                                      |
+| 16  | `belted`         | 3.5     | The cabin                        | The chair has the window seat and a seat belt. He has the middle. He leans over to look out past it                                                                                                             | From the row in front                          | Cabin, belt click               | "The armrest is mine." (F3-25)                 | Heads and seat backs; the chair in the seat                 |
+| 17  | `sunset`         | 5       | Gull Point, 18:20                | The chair at the edge of the sea, him on it, the sun going down. The phone buzzes. He turns to it, happy                                                                                                        | Low, a slow push                               | Waves only: the music drops out | Message: "WHERE ARE YOU" "Nearly there."       | Seat on sand; feet                                          |
+| 18  | `harbour`        | 2.5     | Gull Point harbour, 20:00        | A boat runs out over the lit water, the chair standing in the bow                                                                                                                                               | Wide, level with the water                     | Engine, water                   | none                                           | Chair on the deck                                           |
+| 19  | `map-night` HUD  | 2.5     | City map, night                  | The whole city lit. "The long walk home." He taps it, and stops at the square on the way                                                                                                                        | Map                                            | Music comes back                | none                                           | none                                                        |
+| 20  | `dance-floor`    | 5       | The Deep End, 23:10              | From the deck over a full floor, everybody dancing round one thing: the chair under the mirror ball. He is asleep on it                                                                                         | High, down to his face                         | The drop                        | none                                           | Dancers clear of the chair                                  |
+| 21  | `row-night`      | 4.5     | Market Row, 23:50                | From the roofs, straight down: an empty white street and one red dot crossing it. Then the ridge from shot 1, the chair gliding the other way                                                                   | Aerial, then as shot 1                         | Snow hush, one squeak a step    | none                                           | As 1                                                        |
+| 22  | `hush`           | 4       | Flat 3B, 00:05                   | The door opens on the end of a very good evening: cups, a paper hat on the lamp, all of them asleep in a heap on the sofa. One plate is kept warm, and there is a gap at the table. He tiptoes the chair across | Wide and low, a slow slide                     | A clock, snoring                | none                                           | Sleepers on the sofa, nobody through anybody; sneaking feet |
+| 23  | `down`           | 2.5     | The same                         | The chair goes down in the gap, so carefully. It squeaks. An ear moves. Nobody wakes                                                                                                                            | Close on the chair's feet, then up to his face | One squeak                      | none                                           | Paws leaving the seat; the ear                              |
+| 24  | `sits`           | 3       | The same                         | He sits, and lets go of the whole day. His face lights blue: a message                                                                                                                                          | Low, across the table                          | Sigh, buzz                      | Message: "Where is the chair?"                 | Sitting down; legs under the table                          |
+| 25  | `nearly`         | 2.5     | The same                         | A look at the bedroom door. A look at the chair under him. He types. Asleep before it is sent                                                                                                                   | Close on the face                              | One tap                         | "Nearly there."                                | Face, paws on the phone                                     |
+| 26  | `end-card`       | 4       | End card                         | ROOMATE. The chair slides in from the side with nobody on it                                                                                                                                                    | Card                                           | Key-turn click                  | ROOMATE                                        | none                                                        |
 
 **Lengths:** 3.5 + 2.5 + 3.5 + 3 + 5 + 3 + 2 + 3.5 + 4 + 4 + 3 + 2.5 + 5.4 + 2.5 + 3 + 3.5 + 5 + 2.5 + 2.5 + 5 + 4.5 + 4 + 2.5 + 3 + 2.5 + 4 = 89.9 seconds. If a place has to go, it is 11 or 18.
 
@@ -91,17 +91,17 @@ The lowest of the eight lines is the score. "New" is a still shot on this branch
 
 ## Cuts that match
 
-| From | To | What carries the eye |
-| --- | --- | --- |
-| 1 ridge | 2 message | The red chair becomes the red dot of an unread message |
-| 4 tub | 5 queue | The tub leaves the frame to the left, the ducks begin at the left |
-| 8 platform | 9 taken | The doors shut across the frame |
-| 9 taken | 10 escalator | The chair stays at the same place and size; the world behind it changes |
-| 13 doors | 14 map | The last door shuts; the map's clouds open |
-| 16 belted | 17 sunset | The round window becomes the sun |
-| 17 sunset | 18 harbour | The horizon stays on the same line |
-| 20 dance floor | 21 row at night | The mirror ball's spots become snow |
-| 21 row at night | 1 ridge | The first shot again, the other way, at night |
+| From            | To              | What carries the eye                                                    |
+| --------------- | --------------- | ----------------------------------------------------------------------- |
+| 1 ridge         | 2 message       | The red chair becomes the red dot of an unread message                  |
+| 4 tub           | 5 queue         | The tub leaves the frame to the left, the ducks begin at the left       |
+| 8 platform      | 9 taken         | The doors shut across the frame                                         |
+| 9 taken         | 10 escalator    | The chair stays at the same place and size; the world behind it changes |
+| 13 doors        | 14 map          | The last door shuts; the map's clouds open                              |
+| 16 belted       | 17 sunset       | The round window becomes the sun                                        |
+| 17 sunset       | 18 harbour      | The horizon stays on the same line                                      |
+| 20 dance floor  | 21 row at night | The mirror ball's spots become snow                                     |
+| 21 row at night | 1 ridge         | The first shot again, the other way, at night                           |
 
 ## The longer cut (2:20 to 3:20): what is added
 

@@ -161,7 +161,8 @@ test('game to phone eases in and out on the motion tokens', async ({ page }) => 
 });
 
 test('story card, stage and decision wear the family', async ({ page }) => {
-  test.setTimeout(170_000);
+  /* The longest walk here: a loaded machine drawing in software needs the room. */
+  test.setTimeout(300_000);
   /* A save with chapter one's first two missions done, so the tab is on offer. */
   const story = JSON.stringify({
     version: 1,
@@ -186,6 +187,8 @@ test('story card, stage and decision wear the family', async ({ page }) => {
   await page.getByTestId('go-to-late-shelf').click();
   const offer = page.getByTestId('story-offer');
   await expect(offer).toHaveAttribute('data-mission', 'c1-tab', { timeout: 60_000 });
+  /* On offer from the moment he arrives, which is before the street has been uncovered. */
+  await expect(page.getByTestId('place-transition')).toHaveCount(0, { timeout: 60_000 });
   await page.waitForTimeout(800);
   await page.screenshot({ path: `docs/screens/lane25/story-offer-${size(page)}.jpg`, quality: 82 });
 

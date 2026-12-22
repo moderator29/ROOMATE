@@ -28,6 +28,7 @@ import { cx } from '../ui/cx.ts';
 import { haptic } from '../ui/haptics.ts';
 import { byAKey } from './keysOnGlass.ts';
 import { onRest } from './lifecycle.ts';
+import { clickForSecondThumb } from './secondThumb.ts';
 import { StickMachine, type PointerKind, type Spot } from './stick.ts';
 import styles from './joystick.module.css';
 
@@ -113,6 +114,9 @@ export function Joystick({ onChange, side, trial = false }: JoystickProps): Reac
       publish();
     };
   }, [machine, publish]);
+
+  /* The other thumb's buttons, while this one walks. */
+  useEffect(() => (trial ? undefined : clickForSecondThumb(() => machine.held)), [machine, trial]);
 
   const start = useCallback(
     (e: React.PointerEvent<HTMLDivElement>): void => {

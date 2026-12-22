@@ -4,7 +4,7 @@
   height: 196px;
   overflow: hidden;
   border-radius: var(--rm-r-m);
-  background: linear-gradient(160deg, var(--rm-ink-600), var(--rm-ink-800));
+  background: var(--rm-ink-600);
 }
 
 /* On the other thumb's side, clear of the stick. */

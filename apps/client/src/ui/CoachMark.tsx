@@ -63,7 +63,7 @@ export function CoachMark({
           )}
           {actionLabel === undefined || onAction === undefined ? null : (
             /* Ink, not gold: the gold on the screen is the thing to do in the room. */
-            <Button size="l" variant="primary" onClick={onAction} testId="coach-action">
+            <Button size="l" variant="secondary" onClick={onAction} testId="coach-action">
               {actionLabel}
             </Button>
           )}

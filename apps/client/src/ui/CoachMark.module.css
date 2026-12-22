@@ -75,6 +75,18 @@
   pointer-events: auto;
 }
 
+/* A real key, and the quieter of the two: a tint of the card, never the solid one. */
+.card .foot [data-testid='coach-skip'] {
+  border-color: transparent;
+  background: var(--rm-quiet);
+  box-shadow: none;
+  color: var(--c-device-ink);
+}
+
+.card .foot [data-testid='coach-skip']:active {
+  background: var(--rm-quiet-press);
+}
+
 /*
  * A hint beside the control it is about, never a card over the player. The
  * words are two short lines, the host lets a thumb through, and only its own

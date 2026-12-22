@@ -7,7 +7,8 @@
 import { STICK } from '@roomate/content';
 import { nearAny } from './stick.ts';
 
-const KEYS = 'button, a[href], [role="button"], input, select, textarea';
+/** Everything on the glass a finger can press. */
+export const KEYS = 'button, a[href], [role="button"], input, select, textarea';
 /** Taller than any key: a cover or a whole row of the screen, not something to miss. */
 const TALLEST_KEY = 140;
 

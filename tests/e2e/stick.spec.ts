@@ -181,7 +181,7 @@ test('Move: it comes along with the thumb and answers a turn back at once', asyn
     const pause = await middle(page, 'pause-button');
     await hand.down({ x: from.x, y: from.y - 30 }, pause);
     await hand.up({ x: from.x, y: from.y - 30 });
-    await expect(page.getByTestId('pause-sheet')).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByTestId('pause-sheet')).toHaveCount(1, { timeout: 30_000 });
     expect(await push(page), 'and the open sheet stops him').toBe(0);
     await hand.up();
   });

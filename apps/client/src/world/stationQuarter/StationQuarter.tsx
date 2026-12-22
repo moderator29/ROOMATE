@@ -40,13 +40,14 @@ const TRACKS = [
 /**
  * The ridges stand 230 metres off and more: one crown for a clump of trees,
  * and none behind the crest. They were ten thousand crowns, 800,000
- * triangles, most of them on the far side of the hill.
+ * triangles, most of them on the far side of the hill. Fewer and wider than
+ * this, the crest against the sky was a row of separate balls.
  */
 export const RIDGES: CrownDraw = {
-  share: 0.22,
+  share: 0.45,
   detail: 0,
-  groundStep: 14,
-  clump: 1.9,
+  groundStep: 10,
+  clump: 1.4,
   eyes: [Q.lotsFrom, 0, Q.lotsTo].flatMap((x) =>
     [-Q.backFrontZ, 0, Q.backFrontZ].map((z) => [x, PLATFORM_TOP + 3, z] as const),
   ),

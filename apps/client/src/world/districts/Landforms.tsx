@@ -276,7 +276,8 @@ export function buildLand(
       m.compose(
         new Vector3(
           spec.x + lx * cos + lz * sin,
-          spec.level + h + size * 0.55,
+          /* A clump sits down into the hill: raised like a single tree, the crest's stood off it. */
+          spec.level + h + (size * 0.55) / clump,
           spec.z - lx * sin + lz * cos,
         ),
         q,

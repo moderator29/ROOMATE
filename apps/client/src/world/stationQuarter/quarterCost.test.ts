@@ -62,11 +62,11 @@ describe('Kestrel Rise', () => {
     }
   });
 
-  it('has a wooded ridge either side for a tenth of what it cost', () => {
+  it('has a wooded ridge either side for an eighth of what it cost', () => {
     const { ground, crowns } = buildLand(STATION_QUARTER_LAND, RIDGES);
     /* Twenty triangles a crown at `detail` nought. */
     const cost = (ground.index?.count ?? 0) / 3 + crowns.length * 20;
     expect(crowns.length).toBeGreaterThan(600);
-    expect(cost).toBeLessThan(60_000);
+    expect(cost).toBeLessThan(92_000);
   });
 });

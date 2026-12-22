@@ -13,7 +13,6 @@
  */
 
 import { createHash, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
-import type { WearSlot } from '@roomate/content';
 import { STARTER_PURSE_RULES, credit, type PurseRules } from '@roomate/sim';
 import type {
   PurseAnswer,
@@ -22,6 +21,7 @@ import type {
   PurseGuest,
   PurseIntent,
   PurseView,
+  PurseWearSlot,
   PurseWornAnswer,
   SpinBeginAnswer,
   SpinRevealAnswer,
@@ -488,7 +488,7 @@ export class Purse {
     return this.apply(playerId, (record) => decideWear(record, itemId, this.#now()));
   }
 
-  takeOff(playerId: string, slot: WearSlot): Promise<PurseWornAnswer> {
+  takeOff(playerId: string, slot: PurseWearSlot): Promise<PurseWornAnswer> {
     return this.apply(playerId, (record) => decideTakeOff(record, slot, this.#now()));
   }
 }

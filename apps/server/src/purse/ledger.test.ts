@@ -531,8 +531,10 @@ describe('the claim carries the wardrobe', () => {
 });
 
 describe('wearing', () => {
-  it('uses the same slots on the wire as the catalogue does', () => {
-    expect([...PURSE_WEAR_SLOTS]).toEqual([...WEAR_SLOTS]);
+  it('carries every slot the catalogue has, in its order, and is ahead of it only by outer', () => {
+    const catalogue: readonly string[] = WEAR_SLOTS;
+    const shared = PURSE_WEAR_SLOTS.filter((slot) => slot !== 'outer' || catalogue.includes(slot));
+    expect(shared).toEqual(catalogue);
   });
 
   it('puts on only what is owned, one thing to a slot, and takes it off again', () => {

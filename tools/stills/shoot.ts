@@ -280,7 +280,7 @@ async function main(): Promise<void> {
     };
     for (const shot of shots) await take(shot);
     /* Held open, the plan is read again each time it is saved: framing by eye,
-       on a page that has already loaded, until the time is up or `stop` is set. */
+       on a page that has already loaded, until the time is up or a plan with `stop` is shot. */
     const until = began + Number(flag('live') ?? '0') * 1000;
     let last = planText;
     while (Date.now() < until) {
@@ -289,9 +289,9 @@ async function main(): Promise<void> {
       if (next === last) continue;
       last = next;
       const again = JSON.parse(next) as Plan & { readonly stop?: boolean };
-      if (again.stop === true) break;
       for (const shot of again.shots) await take(shot);
       console.log(`round done ${since()}`);
+      if (again.stop === true) break;
     }
     for (const p of [...problems].slice(0, 6)) console.log('page:', p);
   } finally {

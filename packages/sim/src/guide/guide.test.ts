@@ -7,6 +7,7 @@ import { describe, expect, test } from 'vitest';
 import {
   GUIDE_FOLLOW,
   GUIDE_MARKER,
+  GUIDE_TURN,
   GUIDE_WALK,
   MOVEMENT,
   type RoadNetwork,
@@ -254,6 +255,33 @@ describe('following', () => {
     expect(must(nextStep(steps, first.along - 5)).step).toBe(first);
     expect(must(nextStep(steps, first.along)).step).not.toBe(steps.length > 1 ? first : null);
     expect(must(nextStep(steps, route.metres + 10)).inM).toBe(0);
+  });
+
+  test('the last metres are the door’s own: no turn is said there, only that he is here', () => {
+    const plan = walkGuide(AREA);
+    const walked = must(footRoute(plan, { x: 20, z: -8 }, { x: 40, z: -8 }));
+    /** Straight on, then a bend with so many metres left. */
+    const bendingAt = (leftM: number) => {
+      const points = [
+        { x: 0, z: -8 },
+        { x: 20, z: -8 },
+        { x: 20, z: -8 - leftM },
+      ];
+      return stepsOf(AREA, { ...walked, points, metres: 20 + leftM }, 'The Late Shelf');
+    };
+    const says = (leftM: number) =>
+      bendingAt(leftM)
+        .filter((step) => step.say !== 'cross')
+        .map((step) => step.say);
+    expect(says(GUIDE_TURN.lastM + 3)).toEqual(['left', 'arrive']);
+    expect(says(GUIDE_TURN.lastM - 2)).toEqual(['arrive']);
+    /* So from six metres out the next thing said is the place, all the way in. */
+    const steps = bendingAt(GUIDE_TURN.lastM - 2);
+    for (let left = GUIDE_TURN.lastM; left >= 0; left -= 0.5) {
+      const next = must(nextStep(steps, 20 + GUIDE_TURN.lastM - 2 - left));
+      expect(next.step.say).toBe('arrive');
+      expect(next.step.by).toBe('The Late Shelf');
+    }
   });
 });
 

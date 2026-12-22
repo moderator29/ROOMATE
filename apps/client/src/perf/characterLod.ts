@@ -14,6 +14,9 @@
  * away to want one, and nothing waits for them: until they arrive he is
  * drawn in full, so a raccoon never pops in or waits on a download, and a
  * flat where everybody stands close fetches nothing at all.
+ *
+ * Under a street's sun the lightest level also throws his shadow at every
+ * distance (`render/shadowOnly.ts`), so there the files are fetched at once.
  */
 
 import { useEffect, useMemo, useRef } from 'react';
@@ -34,6 +37,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import { CHARACTER_LOD_BANDS, GATE_TIER, lodLevelFor } from '@roomate/content';
 import { ktx2LoaderFor } from './gltfLoaders.ts';
 import { followFur } from '../scene/furLife.ts';
+import { SHADOW_ONLY_LAYER, takesShadowOnly } from '../render/shadowOnly.ts';
 import { FAR_LEVEL } from '../scene/normaliseCharacter.ts';
 import { mendWeights } from '../scene/tailWeights.ts';
 import { perfStats } from './stats.ts';
@@ -106,6 +110,39 @@ export function attachLods(scene: Object3D, far: readonly Object3D[]): SkinnedMe
   });
 }
 
+/**
+ * Hands his shadow to the lightest level: a copy of each of its meshes that
+ * only the sun sees, on the same bones, while the mesh it stands in for and
+ * his other far levels cast nothing. His clothes keep their own shadows.
+ * Null, with nothing changed, for somebody who throws none.
+ */
+export function castLight(
+  full: readonly SkinnedMesh[],
+  levels: readonly (readonly SkinnedMesh[])[],
+): SkinnedMesh[] | null {
+  const lightest = levels[levels.length - 1] ?? [];
+  /* Paired by place, as `attachLods` pairs them. */
+  const body = full.slice(0, lightest.length);
+  if (body.length === 0 || !body.every((mesh) => mesh.castShadow)) return null;
+  const made = lightest.map((lod) => {
+    const mesh = new SkinnedMesh(lod.geometry, lod.material);
+    mesh.name = `${lod.name}-shadow`;
+    mesh.position.copy(lod.position);
+    mesh.quaternion.copy(lod.quaternion);
+    mesh.scale.copy(lod.scale);
+    mesh.bindMode = lod.bindMode;
+    mesh.bind(lod.skeleton, lod.bindMatrix);
+    mesh.layers.set(SHADOW_ONLY_LAYER);
+    mesh.castShadow = true;
+    mesh.frustumCulled = lod.frustumCulled;
+    mesh.userData[FAR_LEVEL] = true;
+    lod.parent?.add(mesh);
+    return mesh;
+  });
+  for (const mesh of [...body, ...levels.flat()]) mesh.castShadow = false;
+  return made;
+}
+
 function mapOf(material: Material | Material[]): Texture | null {
   const first = Array.isArray(material) ? material[0] : material;
   return (first as MeshStandardMaterial | undefined)?.map ?? null;
@@ -162,9 +199,12 @@ function farScene(url: string, gl: WebGLRenderer): Promise<Object3D> {
 export function useCharacterLods(scene: Object3D, url: string, tuned: unknown): void {
   const camera = useThree((state) => state.camera);
   const gl = useThree((state) => state.gl);
+  const root = useThree((state) => state.scene);
+  const casting = useRef<SkinnedMesh[] | null>(null);
   const levels = useRef<SkinnedMesh[][] | null>(null);
   const full = useRef<SkinnedMesh[]>([]);
   const asked = useRef(false);
+  const casts = useRef(false);
   const level = useRef<0 | 1 | 2>(0);
   /* Bumped whenever the raccoon or his materials change, so a fetch that lands late is dropped. */
   const generation = useRef(0);
@@ -172,6 +212,7 @@ export function useCharacterLods(scene: Object3D, url: string, tuned: unknown): 
 
   useEffect(() => {
     asked.current = false;
+    casts.current = skinnedIn(scene).some((mesh) => mesh.castShadow);
     level.current = 0;
     return () => {
       generation.current += 1;
@@ -183,7 +224,13 @@ export function useCharacterLods(scene: Object3D, url: string, tuned: unknown): 
           else material.dispose();
         }
       }
-      for (const mesh of full.current) mesh.visible = true;
+      /* They wear the far level's material, disposed with it above. */
+      for (const mesh of casting.current ?? []) mesh.removeFromParent();
+      full.current.forEach((mesh, at) => {
+        mesh.visible = true;
+        if (at < (casting.current?.length ?? 0)) mesh.castShadow = true;
+      });
+      casting.current = null;
       levels.current = null;
     };
   }, [scene, url, tuned]);
@@ -191,7 +238,7 @@ export function useCharacterLods(scene: Object3D, url: string, tuned: unknown): 
   useFrame(() => {
     scene.getWorldPosition(where);
     const wanted = lodLevelFor(where.distanceTo(camera.position), level.current, BANDS);
-    if (wanted > 0 && !asked.current) {
+    if (!asked.current && (wanted > 0 || (casts.current && takesShadowOnly(root)))) {
       asked.current = true;
       const [one, two] = characterLodUrls(url);
       const mine = generation.current;
@@ -200,6 +247,7 @@ export function useCharacterLods(scene: Object3D, url: string, tuned: unknown): 
           if (mine !== generation.current || levels.current !== null) return;
           full.current = skinnedIn(scene);
           levels.current = attachLods(scene, far);
+          if (takesShadowOnly(root)) casting.current = castLight(full.current, levels.current);
         },
         () => {
           /* No far files: he stays at full detail, which is correct, only dearer. */

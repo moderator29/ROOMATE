@@ -10,12 +10,12 @@
  * culled (`perf/tileGeometry.ts`). It reports how many pixels differ. A
  * shadow that trailed, or a tile that vanished, would show here. The pictures
  * are the canvas alone, so they come out even where one frame takes seconds.
- * Options: `--size 844x390`, `--dsf 2`, `--moments <n>`, `--settle <ms>`.
+ * Options: `--size 844x390`, `--dsf 2`, `--moments <n>`, `--tier low`, `--settle <ms>`.
  */
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { TIER_QUALITY } from '../../packages/content/src/perf/budgets.ts';
+import { TIER_QUALITY, type DeviceTier } from '../../packages/content/src/perf/budgets.ts';
 import { flag, launch, seedScript } from './browser.ts';
 import { PERF_SCENES } from './scenes.ts';
 
@@ -131,7 +131,7 @@ async function main(): Promise<void> {
     });
     const page = await context.newPage();
     await page.addInitScript(ROOTS);
-    await page.addInitScript(seedScript(TIER_QUALITY.mid));
+    await page.addInitScript(seedScript(TIER_QUALITY[(flag('tier') ?? 'mid') as DeviceTier]));
     await page.goto(
       `${baseUrl}/?${[scene.query, 'debug=1'].filter((q) => q !== '').join('&')}#play`,
       {

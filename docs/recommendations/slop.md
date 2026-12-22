@@ -5,7 +5,7 @@ What, why, size, state. Detail and evidence are in `docs/audit/SLOP-AUDIT.md`.
 | What | Why | Size | State |
 |---|---|---|---|
 | Delete unreferenced files and exports with no user | Dead code hides what is live | Small | Built (5 files, 27 exports) |
-| An import-graph guard in `tools/guards` that fails on a source file nothing imports | Stops the dead pile growing back | Small | Next |
+| A guard that fails on a package export nothing reads, with an allowlist that only shrinks | Stops the dead pile growing back | Small | Built (`tools/guards/exports.test.ts`) |
 | A guard on new comments that name a lane or a wave | 647 such comments today; history belongs in git | Small | Next |
 | Move picture scripts out of `tests/e2e` into `tools/stills` | 85 of 168 specs are picture scripts; green means little | Medium | Next, after lanes merge their specs |
 | One level component, one raccoon portrait component, one coin icon | Each is drawn three ways today | Medium | Needs design and commerce |

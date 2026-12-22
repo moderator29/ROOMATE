@@ -170,7 +170,26 @@ And the scope point: `world/` holds 781 files across some twenty places. The fou
 
 - Deleted, nothing imported them: `render/SkyLight.tsx`, `scene/duet/useDuet.ts`, `world/recs/InteriorModules.tsx`, `world/vehicle/design/nearPool.ts`, `screens/together/` (two files and a test).
 - Removed 27 exports with no user anywhere in the repo, and the imports and one helper they alone kept alive: in `audio/` (4), `lib/economy.ts` (the unused client `sendCoin`), `map/standing.ts`, `net/connection.ts`, `screens/transit`, `screens/work`, `state/` (2), `world/` (13), `packages/content/src/homes/build.ts` (2).
-- Left for its owner: the unused `PortalPrompt` component (`world/place/PortalPrompt.tsx:61`), because the file's helper is live and the HUD lane is in that area; and about 300 names in `packages/content` and `packages/sim` that only tests use, which need a decision per name, not a script.
+- Later, on the coordinator's yes: the unused `PortalPrompt` component and its stylesheet are gone; its one live helper, `noteAdds`, is now `world/place/portalNote.ts`.
+- A guard, `tools/guards/exports.test.ts`: a value exported from `packages/content`, `packages/sim` or `packages/shared` must be read by some source file that is not a test. The 240 that fail today are listed in `tools/guards/exports.allow.json`, and that list may only shrink: a new unused export fails, and so does a listed name once it is used or deleted, until its line is removed. Checked both ways by adding a probe export and a stale entry.
+
+## Agreed, pending merge
+
+Both accepted by the coordinator on 22 December; neither starts until the lanes have merged, because both touch files the lanes are editing.
+
+**The 240 unused package exports.**
+
+1. A function nobody calls goes, with its test.
+2. A data table stays only if the owning lane names its consumer inside this transformation; otherwise it goes. World signs off on city, homes and leisure; commerce on catalogue; motion on clips.
+3. Deletions go in batches of about thirty per folder, each with a typecheck of that package and a matching cut to `exports.allow.json`.
+4. The job is done when the allowlist is empty and the file is deleted.
+
+**Picture scripts in `tests/e2e`.** Split by what a test does, not by its file name: only five spec files have no assertion at all, and most lane-named specs mix assertions with screenshots.
+
+1. Tests that only take pictures move to `tools/stills/` under their own Playwright config, outside `pnpm test:e2e`.
+2. Mixed specs keep their assertions and lose their wait-then-screenshot pairs.
+3. Files named for a lane are renamed for the feature they cover.
+4. Three commits, in that order.
 
 ## Handed to lanes
 

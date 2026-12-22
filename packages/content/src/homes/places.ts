@@ -341,7 +341,13 @@ export const HOME_SETTINGS: Readonly<Record<string, InteriorSetting>> = {
   [DUPLEX_GROUND.id]: { storey: 0, landmark: 'number-14', street: 'south', view: 'duplex-row' },
   [DUPLEX_UPPER.id]: { storey: 1, landmark: 'number-14', street: 'south', view: 'duplex-row' },
   /* The close draws its own lane, sky and homes: nothing of the Row stands round it. */
-  [FERN_CLOSE_GROUND.id]: { storey: 0, landmark: 'number-14', street: 'south', ownGrounds: true },
+  [FERN_CLOSE_GROUND.id]: {
+    storey: 0,
+    landmark: 'number-14',
+    street: 'south',
+    ownGrounds: true,
+    openAir: true,
+  },
 };
 
 /**

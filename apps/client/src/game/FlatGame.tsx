@@ -126,6 +126,7 @@ import { commerceHour, useOrderCounter } from '../world/commerce/useOrderCounter
 import { PlacePeople, type LeadRequest } from '../world/people/PlacePeople.tsx';
 import { LandlordAtDoor } from '../world/landlord/LandlordAtDoor.tsx';
 import { LandlordPeople } from '../world/landlord/LandlordPeople.tsx';
+import { lampsOn } from '../world/visits/lampsOn.ts';
 import { callOn } from '../world/visits/callOn.ts';
 import { HostAtHome } from '../world/visits/HostAtHome.tsx';
 import { ActivityDesk } from '../world/activity/ActivityDesk.tsx';
@@ -853,6 +854,7 @@ export function FlatGame({
               {...(showcaseOn ? { hours: KITCHEN_3AM.hour, homeLight: DEAD_OF_NIGHT_HOME } : {})}
               {...(inDeepEnd || inClose ? { outside: 'own' as const } : {})}
               {...(commerceLight === undefined ? {} : { hours: commerceLight })}
+              {...lampsOn(place, interior, sceneHour)}
             >
               {filmShot === null && !showcaseOn ? (
                 /* Home from the coast, he wears the sun indoors too (`state/trip.ts`). */

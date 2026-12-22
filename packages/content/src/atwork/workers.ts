@@ -363,10 +363,10 @@ const SITE_CREW: readonly WorkerDef[] = [
   staff('site-mags', 'Mags', 'Labourer', 'musician', build(0.96, 1), [
     shift(PLOT_SEVEN_ID, 'scaffold-b', MON_TO_FRI, 7, 16, 'site-crew', { breaks: SITE_BREAKS }),
   ]),
-  staff('site-nell', 'Nell', 'Night security', 'nightowl', build(1, 1.04), [
+  staff('site-nell', 'Nell', 'Night security', 'nurse', build(1, 1.04), [
     shift(PLOT_SEVEN_ID, 'night-patrol', MON_TO_THU, 18, 6, 'site-security'),
   ]),
-  staff('site-jett', 'Jett', 'Night security', 'gymbro', build(0.97, 0.95), [
+  staff('site-jett', 'Jett', 'Night security', 'caretaker', build(0.97, 0.95), [
     shift(PLOT_SEVEN_ID, 'night-patrol', FRI_TO_SUN, 18, 6, 'site-security'),
   ]),
 ];
@@ -399,7 +399,7 @@ const COURT_STAFF: readonly WorkerDef[] = [
       breaks: COURT_LUNCH,
     }),
   ]),
-  staff('court-marsh', 'Marsh', 'Door security', 'gymbro', build(1.04, 1.12), [
+  staff('court-marsh', 'Marsh', 'Door security', 'rider', build(1.04, 1.12), [
     shift(HEARING_HOUSE_ID, 'door', MON_TO_FRI, 8.5, 17.5, 'door-security'),
   ]),
 ];
@@ -422,13 +422,13 @@ const TOWER_STAFF: readonly WorkerDef[] = [
   staff('tower-paz', 'Paz', 'Receptionist', 'student', build(1.03, 0.98), [
     shift('ledger-house', 'reception', MON_TO_FRI, 13, 18.5, 'staff-pass'),
   ]),
-  staff('tower-grant', 'Grant', 'Lobby security', 'gymbro', build(1.06, 1.1), [
+  staff('tower-grant', 'Grant', 'Lobby security', 'musician', build(1.06, 1.1), [
     shift('ledger-house', 'gates', MON_TO_THU, 7, 19, 'door-security'),
   ]),
   staff('tower-ola', 'Ola', 'Lobby security', 'rider', build(1.04, 1.06), [
     shift('ledger-house', 'gates', FRI_TO_SUN, 7, 19, 'door-security'),
   ]),
-  staff('tower-vik', 'Vik', 'Night security', 'nightowl', build(1.05, 1.08), [
+  staff('tower-vik', 'Vik', 'Night security', 'cook', build(1.05, 1.08), [
     shift('ledger-house', 'gates', MON_TO_THU, 19, 7, 'door-security'),
   ]),
   staff('tower-hart', 'Hart', 'Night security', 'meterreader', build(0.96, 1.04), [
@@ -479,7 +479,7 @@ const MALL_STAFF: readonly WorkerDef[] = [
     'security-round',
     'door-security',
     [
-      ['gymbro', build(1, 1.04)],
+      ['musician', build(1, 1.04)],
       ['caretaker', build(1.06, 1)],
     ],
     WEEKDAY_SPLIT,
@@ -505,7 +505,7 @@ const MALL_STAFF: readonly WorkerDef[] = [
     'security-round',
     'door-security',
     [
-      ['nightowl', build(0.98, 0.96)],
+      ['nurse', build(0.98, 0.96)],
       ['meterreader', build(1.06, 1.06)],
     ],
     FRI_TO_SUN,

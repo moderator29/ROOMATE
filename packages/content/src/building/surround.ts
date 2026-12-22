@@ -36,6 +36,8 @@ export interface InteriorSetting {
    * piers and landside), so no borrowed street or block is built round it.
    */
   readonly ownGrounds?: boolean;
+  /** A street or a close: under the sky, for all that it is walked on a plan like a room's. */
+  readonly openAir?: boolean;
   /**
    * What the windows look out on (`homes/windowViews.ts`). The Market Row
    * terrace when absent; a home names the view its district has.

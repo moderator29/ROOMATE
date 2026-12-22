@@ -8,7 +8,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { AnimationMixer, Quaternion, SkinnedMesh, Vector3, type Object3D } from 'three';
+import { AnimationMixer, SkinnedMesh, Vector3, type Object3D, type Quaternion } from 'three';
 import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import {
   AUTHORED_CLIP_DEFS,
@@ -138,12 +138,13 @@ describe.each(RIDERS)('%s on a bicycle', (id) => {
       const v = new Vector3();
       root.traverse((node) => {
         if (!(node instanceof SkinnedMesh)) return;
+        const mesh = node as SkinnedMesh;
         /* As the street bakes him: tail up, as on any seat (`crowdBake.ts`). */
-        const tucked = tuckedPositions(node);
-        if (tucked !== null) node.geometry.setAttribute('position', tucked);
-        for (let i = 0; i < node.geometry.getAttribute('position').count; i += 1) {
-          node.getVertexPosition(i, v);
-          low = Math.min(low, v.applyMatrix4(node.matrixWorld).y);
+        const tucked = tuckedPositions(mesh);
+        if (tucked !== null) mesh.geometry.setAttribute('position', tucked);
+        for (let i = 0; i < mesh.geometry.getAttribute('position').count; i += 1) {
+          mesh.getVertexPosition(i, v);
+          low = Math.min(low, v.applyMatrix4(mesh.matrixWorld).y);
         }
       });
       const off = (low - road) / leg;

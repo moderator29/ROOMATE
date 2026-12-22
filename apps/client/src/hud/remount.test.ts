@@ -7,6 +7,7 @@
 import { createElement as h } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  HUD_CURTAIN,
   MEET_QUEST_ID,
   PAIR_CHIPS,
   SPEECH_TIMING,
@@ -16,8 +17,10 @@ import {
 import { interactionsForKind } from '@roomate/sim';
 import { useGameStore, type AgentView, type Bubble, type Roommate } from '../game/store.ts';
 import type { GameApi } from '../game/types.ts';
+import { useWorldLoad } from '../perf/worldLoad.ts';
 import { beginPlacementFrame, publishPlacement } from '../overlay/placements.ts';
 import { ActionPrompt } from './ActionPrompt.tsx';
+import { Curtain } from './Curtain.tsx';
 import { OffscreenMarkers } from './OffscreenMarkers.tsx';
 import { PairChips } from './PairChips.tsx';
 import { RoomTitle } from './RoomTitle.tsx';
@@ -166,5 +169,32 @@ describe('the list of what to do with a thing', () => {
     await pass(1000);
     expect(byTestId('action-button')).not.toBeNull();
     expect(byTestId('verb-sheet')).toBeNull();
+  });
+});
+
+describe('the curtain over the room', () => {
+  const up = (): boolean => useWorldLoad.getState().curtainUp;
+
+  it('says it is up from its first draw until it has fully lifted', async () => {
+    expect(up()).toBe(false);
+    leave = await mount(h(Curtain));
+    expect(byTestId('flat-curtain')).not.toBeNull();
+    expect(up()).toBe(true);
+    /* No canvas ever comes here, so the longest wait lifts it. */
+    const later = Date.now() + HUD_CURTAIN.maxMs + 100;
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(later);
+    await drawFrame();
+    clock.mockRestore();
+    expect(up()).toBe(true);
+    await pass(HUD_CURTAIN.liftMs + 100);
+    expect(byTestId('flat-curtain')).toBeNull();
+    expect(up()).toBe(false);
+  });
+
+  it('says it is down when the screen goes before it lifts', async () => {
+    const gone = await mount(h(Curtain));
+    expect(up()).toBe(true);
+    await gone();
+    expect(up()).toBe(false);
   });
 });

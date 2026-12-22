@@ -28,6 +28,7 @@ import {
   type CatalogueCategory,
   type CatalogueItem,
 } from '../catalogue/index.js';
+import { buyable } from '../buyables.js';
 import { forSale } from '../missingWearables.js';
 import { INDEPENDENT_BRANDS } from '../brands/independents.js';
 import { KEEPERS, type KeeperDef } from './keepers.js';
@@ -326,7 +327,16 @@ export function venueStock(venue: VenueDef): readonly CatalogueItem[] {
 export function venueStockLines(
   venue: VenueDef,
 ): readonly { readonly id: string; readonly priceMinor: number }[] {
-  return venueStock(venue).map((item) => ({ id: item.id, priceMinor: item.price }));
+  /*
+   * The base price is the one `buyable` gives, which is what the till
+   * charges from. A thing on both the corner shop's list and the catalogue
+   * (the slippers) had two base prices, so a counter's tag and its receipt
+   * could disagree.
+   */
+  return venueStock(venue).map((item) => ({
+    id: item.id,
+    priceMinor: buyable(item.id)?.priceMinor ?? item.price,
+  }));
 }
 
 /** Whether this venue carries that line at all. */

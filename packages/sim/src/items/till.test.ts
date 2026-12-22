@@ -3,9 +3,10 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { TILL, buyable } from '@roomate/content';
+import { SHOP_ITEMS, TILL, buyable } from '@roomate/content';
 import { ledgerBalances, openWallet, type WalletClock } from '../economy/wallet.js';
 import { countOf, emptyInventory } from './owned.js';
+import { priceOf, scaledPriceMinor } from './price.js';
 import {
   buyOnce,
   isIntentId,
@@ -43,6 +44,8 @@ describe('an intent id', () => {
     expect(isIntentId('short')).toBe(false);
     expect(isIntentId('has spaces in it')).toBe(false);
     expect(isIntentId('x'.repeat(TILL.intentIdMax + 1))).toBe(false);
+    expect(isIntentId('x'.repeat(TILL.intentIdMax))).toBe(true);
+    expect(isIntentId('x'.repeat(TILL.intentIdMin))).toBe(true);
   });
 });
 
@@ -106,7 +109,7 @@ describe('buying once', () => {
 
   it('refuses a malformed intent before looking at anything else', () => {
     const done = buyOnce(till(), intent('no', FOOD), AT);
-    expect(done.ok ? '' : done.code).toBe('bad-intent');
+    expect(done.ok ? '' : done.code).toBe('invalid');
   });
 
   it('says how many coins short, and leaves the till exactly as it was', () => {
@@ -180,5 +183,27 @@ describe('the review a screen draws its button from', () => {
     expect(ownedOnce(cap)).toBe(true);
     expect(ownedOnce(lamp)).toBe(false);
     expect(ownedOnce(food)).toBe(false);
+  });
+});
+
+describe('one price', () => {
+  it('the shelf card, the till and the receipt agree for every thing the corner shop sells', () => {
+    for (const item of SHOP_ITEMS) {
+      const shown = priceOf(item.id);
+      /* The card prints `item.price`; the till prints `priceOf`. */
+      expect(shown, item.id).toBe(item.price);
+      const done = buyOnce(till(10_000_000), intent(`price-${item.id}`, item.id), AT, shown);
+      if (!done.ok) throw new Error(`${item.id}: ${done.reason}`);
+      expect(done.receipt.paidMinor, item.id).toBe(shown);
+      expect(done.receipt.unitPriceMinor, item.id).toBe(shown);
+    }
+  });
+
+  it('a multiplier rounds to a whole coin and never under one', () => {
+    expect(scaledPriceMinor(3_500, 1)).toBe(3_500);
+    expect(scaledPriceMinor(3_500, 0.72)).toBe(2_500);
+    expect(scaledPriceMinor(3_500, 1.28)).toBe(4_500);
+    expect(scaledPriceMinor(100, 0.1)).toBe(100);
+    expect(priceOf('a-yacht')).toBeUndefined();
   });
 });

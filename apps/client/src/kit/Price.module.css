@@ -1,0 +1,79 @@
+/*
+ * Price. The coin is ours, drawn flat in the two golds so it reads on
+ * daylight and on ink alike; the number takes the colour of its meaning.
+ */
+
+.price {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--rm-coin-gap);
+  color: var(--rm-text);
+  font-family: var(--rm-font);
+  font-size: var(--rm-price);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.s {
+  --rm-price: var(--rm-fs-small);
+  --rm-coin: 16px;
+  --rm-coin-gap: 4px;
+}
+
+.m {
+  --rm-price: var(--rm-fs-lead);
+  --rm-coin: 20px;
+  --rm-coin-gap: 6px;
+}
+
+.l {
+  --rm-price: var(--rm-fs-title);
+  --rm-coin: 28px;
+  --rm-coin-gap: 8px;
+
+  font-stretch: var(--rm-wide);
+  font-weight: var(--rm-fw-display);
+}
+
+.coin {
+  flex: none;
+  width: var(--rm-coin);
+  height: var(--rm-coin);
+}
+
+.rim {
+  fill: var(--rm-gold-800);
+}
+
+.face {
+  fill: var(--rm-gold-500);
+}
+
+.mark {
+  fill: none;
+  stroke: var(--rm-gold-800);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.earned {
+  color: var(--rm-earned);
+}
+
+.short {
+  color: var(--rm-bad);
+}
+
+.free {
+  color: var(--rm-ok);
+}
+
+.was {
+  color: var(--rm-text-faint);
+  font-size: var(--rm-fs-small);
+  font-weight: var(--rm-fw-text);
+  font-stretch: 100%;
+}

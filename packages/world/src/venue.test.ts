@@ -19,7 +19,7 @@ import {
   venueStocks,
   type VenueDef,
 } from '@roomate/content';
-import { emptyInventory, openWallet, type Holdings } from '@roomate/sim';
+import { buyOnce, emptyInventory, openWallet, priceOf, type Holdings } from '@roomate/sim';
 import {
   buyAtVenue,
   compareVenues,
@@ -28,6 +28,7 @@ import {
   minutesUntilOpen,
   orderTotalMinor,
   priceAtVenue,
+  quoteAtVenue,
 } from './venue.js';
 
 const AT = (hour: number) => ({ day: 3, minuteOfDay: hour * 60 });
@@ -457,5 +458,38 @@ describe('the venue price is the price the wallet loses', () => {
     );
     expect(orderTotalMinor(GROCER, stock, 'moon-on-a-stick', 1)).toBe(0);
     expect(orderTotalMinor(GROCER, stock, line.id, 0)).toBe(0);
+  });
+});
+
+describe('one price at every counter', () => {
+  it('the tag, the quote and the receipt agree for every venue and everything it stocks', () => {
+    let checked = 0;
+    for (const venue of VENUES) {
+      const stock = venueStockLines(venue);
+      const at = { day: 3, minuteOfDay: venue.hours.opens };
+      for (const line of stock) {
+        const tag = priceOf(line.id, venue.priceMultiplier);
+        expect(tag, `${venue.id} ${line.id}`).toBe(priceAtVenue(venue, line.priceMinor));
+        const quote = quoteAtVenue({ venue, stock, itemId: line.id, count: 1, at, carrying: 0 });
+        if (!quote.ok) throw new Error(`${venue.id} ${line.id}: ${quote.code}`);
+        expect(quote.unitPriceMinor).toBe(tag);
+        const done = buyOnce(
+          {
+            holdings: {
+              wallet: openWallet('ada', 100_000_000, at),
+              inventory: emptyInventory(),
+            },
+            receipts: [],
+          },
+          { id: `tag-${String(checked).padStart(6, '0')}`, itemId: line.id, count: 1 },
+          at,
+          quote.unitPriceMinor,
+        );
+        if (!done.ok) throw new Error(`${venue.id} ${line.id}: ${done.reason}`);
+        expect(done.receipt.paidMinor).toBe(tag);
+        checked += 1;
+      }
+    }
+    expect(checked).toBeGreaterThan(50);
   });
 });

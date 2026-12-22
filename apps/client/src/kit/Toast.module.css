@@ -1,0 +1,83 @@
+.stack {
+  position: fixed;
+  top: calc(var(--safe-top) + var(--rm-sp-3));
+  right: calc(var(--safe-right) + var(--rm-sp-3));
+  left: calc(var(--safe-left) + var(--rm-sp-3));
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--rm-sp-2);
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--rm-sp-3);
+  width: 100%;
+  max-width: 440px;
+  min-height: 56px;
+  padding: var(--rm-sp-2) var(--rm-sp-2) var(--rm-sp-2) var(--rm-sp-4);
+  border-radius: var(--rm-r-m);
+  background: var(--rm-surface);
+  box-shadow: var(--rm-e-3);
+  color: var(--rm-text);
+  font-family: var(--rm-font);
+  pointer-events: auto;
+  animation: arrive var(--rm-dur-base) var(--rm-ease-out) both;
+}
+
+.leaving {
+  animation: leave var(--rm-dur-base) var(--rm-ease-in) both;
+}
+
+.words {
+  flex: 1;
+  min-width: 0;
+  padding: var(--rm-sp-1) 0;
+}
+
+.title {
+  composes: label from './type.module.css';
+}
+
+.detail {
+  composes: small from './type.module.css';
+  margin-top: 2px;
+  line-height: 1.3;
+}
+
+.info .mark {
+  color: var(--rm-link);
+}
+
+.ok .mark {
+  color: var(--rm-ok);
+}
+
+.warn .mark {
+  color: var(--rm-warn);
+}
+
+.bad .mark {
+  color: var(--rm-bad);
+}
+
+.earned .mark {
+  color: var(--rm-earned);
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+
+@keyframes leave {
+  to {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}

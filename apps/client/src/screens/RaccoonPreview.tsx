@@ -44,6 +44,12 @@ export interface RaccoonPreviewProps {
    */
   readonly worn?: Outfit | undefined;
   readonly onStats?: ((stats: StageStats) => void) | undefined;
+  /**
+   * What stands in while the model loads. The drawn raccoon suits the title
+   * screen; a small preview inside a sheet waits empty instead, so two
+   * different raccoons are never on screen at once.
+   */
+  readonly placeholder?: 'drawn' | 'none';
   readonly testId?: string;
 }
 
@@ -63,6 +69,7 @@ export function RaccoonPreview({
   build,
   worn,
   onStats,
+  placeholder = 'drawn',
   testId,
 }: RaccoonPreviewProps): React.JSX.Element {
   const turn = useRef<StageTurn>({ yaw: 0, dragging: false });
@@ -99,17 +106,19 @@ export function RaccoonPreview({
     if (turnTo !== undefined) turn.current.yaw = turnTo;
   }, [turnTo]);
 
-  const fallback = (
-    <span className={styles.flat}>
-      <RaccoonMark characterId={characterId} variant="body" size={Math.round(height * 0.8)} />
-    </span>
-  );
+  const fallback =
+    placeholder === 'none' ? null : (
+      <span className={styles.flat}>
+        <RaccoonMark characterId={characterId} variant="body" size={Math.round(height * 0.8)} />
+      </span>
+    );
 
   return (
     <div
       className={cx(styles.stage, interactive && styles.grab, grow && styles.grow)}
       style={grow ? { minHeight: `${String(height)}px` } : { height: `${String(height)}px` }}
       data-testid={testId}
+      data-ready={ready ? 'yes' : 'no'}
       {...(interactive
         ? {
             onPointerDown: (event: React.PointerEvent<HTMLDivElement>) => {

@@ -109,8 +109,17 @@ export function planFrontage(
     const free = (u: number): boolean => Math.abs(u - door) > F.doorClearM && Math.abs(u) < half;
     const pick = pickOf(b.id, 1);
     shop += 1;
-    /* A house puts nothing out: a trade board stood at Number 14's door, in its tenants' way. */
-    if (b.landmarkId === HOME_LANDMARK || keepClear(front.x, front.z)) continue;
+    if (keepClear(front.x, front.z)) continue;
+    if (b.landmarkId === HOME_LANDMARK) {
+      /* Flats, not a shop: a pair of pots by the step and the tenants' parcel lockers along the wall. */
+      const pots = at(door + F.home.potsM, 0.4);
+      built.push({ kind: 'planters', x: pots.x, z: pots.z, facing: front.facing, pick });
+      blocks.push(square(pots.x, pots.z, 0.45));
+      const lockers = at(door + F.home.lockersM, 0.24);
+      built.push({ kind: 'lockers', x: lockers.x, z: lockers.z, facing: front.facing, pick });
+      blocks.push(square(lockers.x, lockers.z, 0.65));
+      continue;
+    }
     if (shop % F.terraceEvery === 0 && b.width >= 7) {
       /* A café terrace: tables in a row along the glass, two chairs each, a parasol, a heater. */
       const t = F.terrace;

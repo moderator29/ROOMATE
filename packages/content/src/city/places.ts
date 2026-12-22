@@ -281,12 +281,13 @@ export const SHOP_LOTS = {
 export const HOME_LOT = { x: -18.3, z: 11.5, width: 17.9, depth: 10.3 } as const;
 
 /**
- * Where a raccoon first stands on Market Row, however he came: the middle of
- * the pavement outside Number 14, looking west along the shops to Fairlight
+ * Where a raccoon first stands on Market Row, however he came: on the
+ * pavement outside Number 14, nearer its wall than the kerb so the crossing's
+ * signal pole is not in the lens behind him, looking west along the shops to Fairlight
  * Square. It looked north until 22 December, straight at the wall, and half
  * the first picture of the district was bare road.
  */
-export const ROW_ARRIVAL = { x: HOME_LOT.x, z: HOME_LOT.z + 7, facing: WEST } as const;
+export const ROW_ARRIVAL = { x: HOME_LOT.x, z: HOME_LOT.z + 6.5, facing: WEST } as const;
 export const MARKET_LOT = { x: 43.9, z: 11.5, width: 23.3, depth: 10.3 } as const;
 
 /**

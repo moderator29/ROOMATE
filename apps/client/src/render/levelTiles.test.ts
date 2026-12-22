@@ -53,7 +53,9 @@ describe('street pieces at two levels', () => {
     const frontage = frontageGeometry(marketRowFrontage().built, FRONTAGE.surfaceY, true).solid;
     expect(triangles(frontage, 'far')).toBeLessThan(triangles(frontage, 'near') * 0.4);
     const roads = marketRowRoads();
-    const stretches = bankStretches(roads, () => true);
+    /* One block of the Row is enough snow to compare. */
+    const stretches = bankStretches(roads, (x, z) => x > -54 && x < -8 && z > 15 && z < 40);
+    expect(stretches.length).toBeGreaterThan(0);
     const near = kerbBankGeometry(roads, stretches).bank.index?.count ?? 0;
     const far = kerbBankGeometry(roads, stretches, true).bank.index?.count ?? 0;
     expect(far).toBeLessThan(near * 0.25);

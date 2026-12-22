@@ -35,19 +35,19 @@ const atClubKerb = (x: number, z: number): boolean =>
   Math.abs(z - CLUB_LOT.entrance.z) < CLUB_KERB.across;
 
 /**
- * The Late Shelf's delivery, stood at the kerb between the shop and Number
- * 14: the near thing on the road side of the first view down the Row. Gives
- * its place up to a car of the player's own (`parkedClearOf`).
+ * A neighbour's car at the kerb between the Late Shelf and Number 14: the
+ * near thing on the road side of the first view down the Row. A car and not a
+ * van, which stood as a white wall across half the street. Gives its place up
+ * to a car of the player's own (`parkedClearOf`).
  */
-const ROW_DELIVERY: DressingRecord = {
-  id: 'late-shelf-delivery',
+const ROW_NEIGHBOUR: DressingRecord = {
+  id: 'row-neighbour',
   kind: 'car',
-  x: -24.2,
-  z: 20.65,
+  x: -23.8,
+  z: 20.6,
   rotationY: Math.PI / 2,
   scale: 1,
   colour: GENERATED.def.palette.trim,
-  bay: 'loading',
 };
 
 export const MARKET_ROW_LAYOUT = {
@@ -56,7 +56,7 @@ export const MARKET_ROW_LAYOUT = {
     ...GENERATED.dressing.filter(
       (item) => item.kind === 'stall' || (item.kind === 'car' && !atClubKerb(item.x, item.z)),
     ),
-    ROW_DELIVERY,
+    ROW_NEIGHBOUR,
   ],
 };
 
@@ -122,8 +122,8 @@ export function streetDoorstep(landmarkId: string = HOME_LANDMARK): {
   };
 }
 
-/** A pace out of the door: the middle of the pavement, not the kerb. */
-const DOORSTEP_OUT_M = 0.75;
+/** Out from the entrance point, which is itself a pace clear of the door (`ROW_ARRIVAL`). */
+const DOORSTEP_OUT_M = 0.25;
 
 /**
  * The way a raccoon looks as he steps out: along the shopfronts, whichever

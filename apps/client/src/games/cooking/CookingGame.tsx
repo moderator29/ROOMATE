@@ -7,7 +7,7 @@
  * run went well, went badly or was walked out of.
  */
 
-import { useMemo, useRef } from 'react';
+import { useMemo } from 'react';
 import { COOKING_COPY, formatNumber, type CharacterId, type RecipeDef } from '@roomate/content';
 import {
   boardFor,
@@ -23,7 +23,6 @@ import { playSound } from '../../audio/index.ts';
 import { haptic } from '../../ui/haptics.ts';
 import { GameScreen, type GameResult, type GameSpec, type GameTalk } from '../kit/index.ts';
 import { CookingScene } from './CookingScene.tsx';
-import type { CookHandle } from './frame.ts';
 import { opinionOf } from './serveUp.ts';
 
 /** How far out an arrow key puts the spoon, as a share of the pan. */
@@ -107,6 +106,8 @@ function resultOf(end: CookState, practice: boolean): GameResult {
       .filter(([, count]) => count > 0)
       .map(([label, count]) => [label, formatNumber(count)] as const),
     note: practice ? COOKING_COPY.practice : COOKING_COPY.same,
+    /* The plate is the joke: it stays lit behind the card. */
+    clear: true,
   };
 }
 
@@ -142,7 +143,6 @@ export function CookingGame({
 }: CookingGameProps): React.JSX.Element {
   const spec = useMemo(() => specFor(recipe, bought, heated), [recipe, bought, heated]);
   const opened = useMemo(() => tippedIn(bought), [bought]);
-  const held = useRef<CookHandle | null>(null);
   return (
     <GameScreen
       game={spec}
@@ -150,24 +150,21 @@ export function CookingGame({
       onEvent={happened}
       result={(end, { practice }) => resultOf(end, practice)}
       onFirst={onDinner}
-      onLeave={() => {
-        if ((held.current?.run.tick ?? 0) > 0) onDinner();
+      onLeave={(begun) => {
+        if (begun) onDinner();
         else onClose();
       }}
       onBroken={onBroken}
     >
-      {(handle, calm) => {
-        held.current = handle;
-        return (
-          <CookingScene
-            handle={handle}
-            characterId={characterId}
-            worktopM={worktopM}
-            opened={opened}
-            calm={calm}
-          />
-        );
-      }}
+      {(handle, calm) => (
+        <CookingScene
+          handle={handle}
+          characterId={characterId}
+          worktopM={worktopM}
+          opened={opened}
+          calm={calm}
+        />
+      )}
     </GameScreen>
   );
 }

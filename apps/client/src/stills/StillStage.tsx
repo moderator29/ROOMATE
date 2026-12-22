@@ -27,6 +27,7 @@ import {
   Vector3,
   type WebGLRenderer,
 } from 'three';
+import { useWorldLoad } from '../perf/worldLoad.ts';
 import { CharacterRig } from '../scene/CharacterRig.tsx';
 import { registerDirectorCamera } from '../scene/nearFade.ts';
 import type { Motion } from '../scene/motion.ts';
@@ -207,6 +208,7 @@ export function StillStage(): React.JSX.Element {
           id: one.name.replace('still-', ''),
           box: boxOf(one, camera),
         })),
+      world: () => useWorldLoad.getState().stage,
       tally: () => {
         let arrived = 0;
         for (const one of cast.current?.children ?? []) {

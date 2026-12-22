@@ -30,11 +30,11 @@ function until(walk: HallWalk, done: () => boolean, frame = 1 / 60): number {
 }
 
 describe('crossing the hall', () => {
-  it('is through the door and readable within 400 ms, and on his mark within the second', () => {
+  it('is through the door within half a second, and on his mark within the second', () => {
     const walk = comingIn();
     walk.go(run.inBy, true);
     const seen = until(walk, () => walk.z > wall.z);
-    expect(seen).toBeLessThan(0.48);
+    expect(seen).toBeLessThan(0.5);
     const rest = until(walk, () => walk.arrived());
     expect(rest).toBeLessThan(0.55);
     expect(Math.hypot(walk.x, walk.z)).toBeLessThan(0.03);

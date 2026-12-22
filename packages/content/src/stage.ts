@@ -202,7 +202,7 @@ export const STAGE_HOME = {
    * Metres, seconds and radians.
    */
   run: {
-    from: [0, -3.6] as const,
+    from: [-0.02, -3.58] as const,
     /**
      * He waits at the back of the landing, behind the hall's own wall, where
      * no screen however wide can see him, and comes out from behind the

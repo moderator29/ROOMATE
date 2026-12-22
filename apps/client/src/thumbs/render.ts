@@ -25,18 +25,21 @@ import {
   AmbientLight,
   Box3,
   type BufferGeometry,
+  CircleGeometry,
   DirectionalLight,
   Group,
   HemisphereLight,
   Mesh,
+  MeshBasicMaterial,
   PerspectiveCamera,
+  PlaneGeometry,
   Scene,
   SRGBColorSpace,
   Vector3,
   WebGLRenderer,
   ACESFilmicToneMapping,
 } from 'three';
-import type { InteriorObjectDef } from '@roomate/content';
+import { PALETTE, PROPS, type InteriorObjectDef } from '@roomate/content';
 import { bakedPictureFor, propShapeFor } from './shapes.ts';
 import { BUILDERS } from '../scene/props/registry.ts';
 import { composeMatrix, paintParts, placeParts } from '../scene/props/shapes.tsx';
@@ -56,7 +59,7 @@ export type ThumbKind = 'prop';
 type Build = (id: string) => Group | null;
 
 /** Pixels on each side of the picture: a 64px tile at 2x, with room to spare. */
-const SIZE = 192;
+const SIZE = 384;
 /** How long the renderer waits for another request before it lets go. */
 const IDLE_MS = 4000;
 /** A three-quarter view from a little above, the way a catalogue shoots it. */
@@ -147,8 +150,12 @@ function draw(kind: ThumbKind, id: string): string | null {
     return null;
   }
 
+  /* Framed on the thing alone, before the room it stands in is added. */
+  const camera = frame(subject);
   const scene = new Scene();
   scene.add(subject);
+  const corner = roomCorner(subject);
+  scene.add(corner.group);
   scene.add(new HemisphereLight(0xfff4e6, 0x2a2c31, 1.1));
   scene.add(new AmbientLight(0xffffff, 0.25));
   const key = new DirectionalLight(0xfff1dc, 2.2);
@@ -158,14 +165,82 @@ function draw(kind: ThumbKind, id: string): string | null {
   rim.position.set(-2.5, 1.5, -2);
   scene.add(rim);
 
-  gl.render(scene, frame(subject));
+  gl.render(scene, camera);
   const url = gl.domElement.toDataURL('image/png');
   release(subject);
+  corner.dispose();
   scheduleRelease();
   return url;
 }
 
 /** The geometry each built subject owns, so it can be let go after its picture. */
+/** How far the floor and walls reach past the thing, as a share of its size. */
+const CORNER_REACH = 2.6;
+/** The contact shadow: three discs, widest and faintest first. */
+const SHADOW_RINGS: readonly { readonly scale: number; readonly opacity: number }[] = [
+  { scale: 1.25, opacity: 0.07 },
+  { scale: 1.0, opacity: 0.09 },
+  { scale: 0.72, opacity: 0.11 },
+];
+
+/**
+ * A lit corner of a room for the thing to stand in: a floor, two walls
+ * behind it and a soft shadow where it meets the floor.
+ *
+ * A bare model on an empty card floats and shows every flat face. Standing
+ * on a floor with its shadow it reads as a thing in a home, which is what it
+ * is, and nothing about the model is hidden. The walls and floor take the
+ * flat's own colours.
+ */
+function roomCorner(subject: Group): { readonly group: Group; readonly dispose: () => void } {
+  const box = new Box3().setFromObject(subject);
+  const size = box.getSize(new Vector3());
+  const centre = box.getCenter(new Vector3());
+  const span = Math.max(size.x, size.z, size.y * 0.6) * CORNER_REACH;
+  const group = new Group();
+  const made: BufferGeometry[] = [];
+  const mats: MeshBasicMaterial[] = [];
+  const add = (geometry: BufferGeometry, colour: string, opacity = 1): Mesh => {
+    const material = new MeshBasicMaterial({
+      color: colour,
+      transparent: opacity < 1,
+      opacity,
+      depthWrite: opacity === 1,
+    });
+    made.push(geometry);
+    mats.push(material);
+    const mesh = new Mesh(geometry, material);
+    group.add(mesh);
+    return mesh;
+  };
+
+  const floorY = box.min.y - 0.001;
+  const floor = add(new PlaneGeometry(span, span), PALETTE.floorWood);
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.set(centre.x, floorY, centre.z);
+  /* The camera looks from +X and +Z, so the walls stand on the far two sides. */
+  const back = add(new PlaneGeometry(span, span), PROPS.linen);
+  back.position.set(centre.x, floorY + span / 2, centre.z - span / 2);
+  const side = add(new PlaneGeometry(span, span), PROPS.linen);
+  side.rotation.y = Math.PI / 2;
+  side.position.set(centre.x - span / 2, floorY + span / 2, centre.z);
+
+  const footprint = Math.max(size.x, size.z) * 0.62;
+  SHADOW_RINGS.forEach((ring, index) => {
+    const disc = add(new CircleGeometry(footprint * ring.scale, 40), '#000000', ring.opacity);
+    disc.rotation.x = -Math.PI / 2;
+    disc.position.set(centre.x, floorY + 0.002 * (index + 1), centre.z);
+  });
+
+  return {
+    group,
+    dispose: () => {
+      for (const geometry of made) geometry.dispose();
+      for (const material of mats) material.dispose();
+    },
+  };
+}
+
 const owned = new WeakMap<Group, readonly BufferGeometry[]>();
 
 /** Let the geometry go once the picture is taken; materials are shared. */

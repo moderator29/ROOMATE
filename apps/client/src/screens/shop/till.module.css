@@ -42,7 +42,13 @@
 .shortLine {
   composes: body from '../../kit/type.module.css';
   margin: 0;
-  color: var(--rm-warn);
+  color: var(--rm-text-soft);
+}
+
+.failLine {
+  composes: body from '../../kit/type.module.css';
+  margin: 0;
+  color: var(--rm-bad);
 }
 
 .sums {

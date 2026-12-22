@@ -14,6 +14,7 @@
 import { useMemo, useState } from 'react';
 import {
   SHOP_LINE,
+  fillsOf,
   formatCoinsFull,
   shopShelves,
   t,
@@ -22,7 +23,7 @@ import {
 } from '@roomate/content';
 import { priceOf, reviewPurchase } from '@roomate/sim';
 import { Card, EmptyState, IconButton, Price, Surface, Tabs, Thumb } from '../kit/index.ts';
-import { ArrowLeft, Backpack, BadgeCheck } from '../ui/icons/index.ts';
+import { ArrowLeft, Backpack, BadgeCheck, Utensils } from '../ui/icons/index.ts';
 import { feedback } from '../ui/index.ts';
 import { useProfile } from '../state/profile.ts';
 import { useThings } from '../state/things.ts';
@@ -51,7 +52,7 @@ export function ShopScreen(): React.JSX.Element {
   const putOn = useThings((s) => s.putOn);
   const at = useJarClock();
   const pushToast = useToasts((s) => s.push);
-  const [filter, setFilter] = useState<Filter>('all');
+  const [chosen, setFilter] = useState<Filter | null>(null);
   const [till, setTill] = useState<TillView | null>(null);
   const [paying, setPaying] = useState(false);
 
@@ -64,6 +65,8 @@ export function ShopScreen(): React.JSX.Element {
     ],
     [shelves],
   );
+  /* Opens on Food when there is any: what a new player can afford and wants. */
+  const filter: Filter = chosen ?? (shelves.some((shelf) => shelf.id === 'food') ? 'food' : 'all');
   const shown: readonly Buyable[] =
     filter === 'all'
       ? shelves.flatMap((shelf) => shelf.items)
@@ -176,6 +179,7 @@ export function ShopScreen(): React.JSX.Element {
             {shown.map((item) => {
               const price = priceOf(item.id) ?? item.priceMinor;
               const short = coinsMinor < price;
+              const fills = fillsOf(item.id);
               return (
                 <li key={item.id} data-testid={`shop-item-${item.id}`}>
                   <Card
@@ -192,7 +196,13 @@ export function ShopScreen(): React.JSX.Element {
                     </span>
                     <span className={styles.words}>
                       <span className={styles.name}>{item.name}</span>
-                      <Price amountMinor={price} tone={short ? 'short' : 'plain'} />
+                      <Price amountMinor={price} />
+                      {fills === undefined ? null : (
+                        <span className={styles.fills}>
+                          <Utensils size={16} aria-hidden />
+                          {t('shop.fills', { amount: String(fills) })}
+                        </span>
+                      )}
                       {short ? (
                         <span className={styles.shortBy}>
                           {t('shop.card.short', { amount: formatCoinsFull(price - coinsMinor) })}

@@ -44,6 +44,7 @@ import {
   OVERNIGHT_ROOM_904,
   MEND_CROWD,
   SEED_DISTRICT,
+  THE_GREEN,
   TOWER_QUAY,
   interiorAt,
   levelOf,
@@ -225,6 +226,12 @@ const QuayPlay = lazy(() =>
     default: m.QuayPlay,
   })),
 );
+/* The Green, the park and its lake (`world/theGreen`). */
+const GreenPlay = lazy(() =>
+  loadChunk(() => import('../world/theGreen/GreenPlay.tsx')).then((m) => ({
+    default: m.GreenPlay,
+  })),
+);
 const CoastPlay = lazy(() =>
   loadChunk(() => import('../world/coast/play/CoastPlay.tsx')).then((m) => ({
     default: m.CoastPlay,
@@ -283,6 +290,7 @@ export function FlatGame({
   const outside = place === SEED_DISTRICT;
   /* Tower Quay: the second district of Riverside a raccoon can walk (`world/towerQuay`). */
   const onQuay = place === TOWER_QUAY;
+  const onGreen = place === THE_GREEN;
   const inMend = place === HOSPITAL;
   const inOvernight = isOvernightPlace(place);
   const inAirport = place === AIRPORT;
@@ -773,6 +781,18 @@ export function FlatGame({
         ) : onQuay ? (
           <Suspense fallback={null}>
             <QuayPlay
+              characterId={characterId}
+              start={start}
+              arrivals={arrivals}
+              input={driver}
+              hours={sceneHour}
+              focusRef={focus}
+              motionRef={motion}
+            />
+          </Suspense>
+        ) : onGreen ? (
+          <Suspense fallback={null}>
+            <GreenPlay
               characterId={characterId}
               start={start}
               arrivals={arrivals}

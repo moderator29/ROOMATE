@@ -1,0 +1,153 @@
+/**
+ * The Green, drawn: the sky and the light, the land and its paths, the lake
+ * and everything the lake shows upside down, the boathouse, the islet, the
+ * trees, the towers of the city past them, and the life. One scene for the
+ * game and for the district harness, so what is reviewed is what is played.
+ */
+
+import { useEffect, useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
+import { GREEN_PLAN } from '@roomate/content';
+import { CityTowers } from '../city/CityTowers.tsx';
+import { DistrictLight } from '../districts/DistrictLight.tsx';
+import type { DistrictModule, DistrictSceneProps } from '../districts/types.ts';
+import { Planting } from '../landscape/Planting.tsx';
+import { StageRaccoon } from '../recs/StageRaccoon.tsx';
+import { SeaEnvironment } from '../sea/SeaEnvironment.tsx';
+import { SkyDome } from '../sea/SkyDome.tsx';
+import { addBoathouse } from './boathouse.ts';
+import { emptyKit, stand } from './build.ts';
+import { GrassNear } from './GrassNear.tsx';
+import { CASTS, GREEN_KEYS, greenMaterials, lightMaterials } from './greenMaterials.ts';
+import { GreenLife } from './GreenLife.tsx';
+import { greenBeds, greenTowers, greenTrees, groundAt, house } from './greenPlan.ts';
+import { GreenWater, MIRRORED } from './GreenWater.tsx';
+import { addPaths, lawnGeometry } from './landGeometry.ts';
+import { addPark } from './parkPieces.ts';
+
+const G = GREEN_PLAN;
+
+function useLand(night: number): React.JSX.Element {
+  const meshes = useMemo(() => {
+    const kit = emptyKit();
+    addPaths(kit.gravel, kit.plain);
+    const h = house();
+    stand(kit, h.at.x, 0, h.at.z, h.turn, addBoathouse);
+    addPark(kit);
+    const built = GREEN_KEYS.map((key) => [key, kit[key].build()] as const);
+    const lawn = lawnGeometry();
+    return [['lawn', lawn] as const, ...built.filter(([key]) => key !== 'lawn')];
+  }, []);
+  const materials = useMemo(greenMaterials, []);
+  useEffect(() => {
+    lightMaterials(materials, night);
+  }, [materials, night]);
+  useEffect(
+    () => () => {
+      for (const [, geometry] of meshes) geometry?.dispose();
+    },
+    [meshes],
+  );
+  useEffect(
+    () => () => {
+      for (const key of GREEN_KEYS) materials[key].dispose();
+    },
+    [materials],
+  );
+  return (
+    <>
+      {meshes.map(([key, geometry]) =>
+        geometry === null ? null : (
+          <mesh
+            key={key}
+            name={`green-${key}`}
+            geometry={geometry}
+            material={materials[key]}
+            castShadow={CASTS.has(key)}
+            receiveShadow={key !== 'glow' && key !== 'glass'}
+          />
+        ),
+      )}
+    </>
+  );
+}
+
+function Land({ night }: { readonly night: number }): React.JSX.Element {
+  return useLand(night);
+}
+
+export interface GreenSceneProps extends DistrictSceneProps {
+  /** Where the player is, kept up to date, for the grass at his feet and the crowd. */
+  readonly viewerRef?: { readonly current: { readonly x: number; readonly z: number } };
+  readonly shadows?: boolean;
+}
+
+export function GreenScene({
+  minuteOfDay,
+  viewer,
+  raccoon,
+  frozen,
+  viewerRef,
+  shadows = true,
+}: GreenSceneProps): React.JSX.Element {
+  const hours = minuteOfDay / 60;
+  const night = hours < 6.2 || hours > 19 ? 1 : hours > 17.8 ? (hours - 17.8) / 1.2 : 0;
+  const trees = useMemo(greenTrees, []);
+  const beds = useMemo(greenBeds, []);
+  const towers = useMemo(greenTowers, []);
+  /* Without a player, the camera is who things are measured from. */
+  const lens = useRef({ x: viewer.x, z: viewer.z });
+  const seconds = useRef(20);
+  useFrame(({ camera }, delta) => {
+    lens.current.x = camera.position.x;
+    lens.current.z = camera.position.z;
+    if (!frozen) seconds.current += Math.min(delta, 0.1);
+  });
+  const here = viewerRef ?? lens;
+  return (
+    <>
+      <SeaEnvironment hours={hours} />
+      <DistrictLight hours={hours} fogNear={G.fog.near} fogFar={G.fog.far} reach={62} />
+      <group name={MIRRORED}>
+        <SkyDome hours={hours} tier="mid" />
+        <Land night={night} />
+        <CityTowers boxes={towers} night={night} shadows={false} hour={hours} />
+        <Planting plants={trees} wind={0.3} castShadow={shadows} />
+      </group>
+      <Planting plants={beds} wind={0.35} />
+      <GreenWater hours={hours} secondsRef={seconds} />
+      <GrassNear viewerRef={here} />
+      <GreenLife secondsRef={seconds} viewerRef={here} shadows={shadows} />
+      {raccoon === null ? null : (
+        <StageRaccoon
+          characterId="boss"
+          x={raccoon.x}
+          y={raccoon.y}
+          z={raccoon.z}
+          facing={(raccoon.facing * 180) / Math.PI}
+        />
+      )}
+    </>
+  );
+}
+
+const A = G.arrival;
+const up = groundAt(A.x, A.z) + 0.05;
+const back = { x: A.x - Math.sin(A.facing) * 4.48, z: A.z - Math.cos(A.facing) * 4.48 };
+
+export const theGreen: DistrictModule = {
+  id: 'green',
+  title: 'The Green',
+  bestMinute: 15 * 60 + 20,
+  raccoon: { x: A.x, y: up, z: A.z, facing: A.facing },
+  shots: {
+    /* From the rise where a raccoon arrives, over the lake. */
+    street: {
+      eye: [back.x, up + 2.08, back.z],
+      at: [A.x, up + 1.05, A.z],
+      fov: 55,
+    },
+    above: { eye: [A.x - 30, 70, A.z - 40], at: [-6, 0, 0], fov: 48 },
+  },
+  Scene: GreenScene,
+};

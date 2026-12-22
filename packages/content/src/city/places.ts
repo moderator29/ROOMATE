@@ -19,6 +19,7 @@ import {
   districtPlot,
   type DistrictPlot,
 } from './riverside-layout.js';
+import { GREEN_PLAN } from '../districts/kit/theGreen.js';
 import { QUAY_PLAN } from '../districts/kit/towerQuay.js';
 import { HOME_PLACES } from '../homes/places.js';
 import { LANDLORD_PLACES } from '../landlord/places.js';
@@ -371,6 +372,13 @@ const BUILT_DISTRICTS: readonly SeedPlace[] =
         },
       ];
 
+/** The Green: open, the park and the lake (`districts/kit/theGreen.ts`). */
+const GREEN_PLOT = districtPlot('the-green');
+const OPEN_GREEN: readonly SeedPlace[] =
+  GREEN_PLOT === undefined
+    ? []
+    : [{ ...listedDistrict(GREEN_PLOT), arrival: GREEN_PLAN.arrival, status: 'open' }];
+
 /** Market Row's own plot: its size on the map is the layout's. */
 const MARKET_ROW_PLOT = districtPlot('market-row');
 /** Airport Edge's plot, for Lane 1's terminal district. */
@@ -565,6 +573,7 @@ export const SEED_PLACES: readonly SeedPlace[] = [
    */
   ...LISTED_DISTRICTS,
   ...BUILT_DISTRICTS,
+  ...OPEN_GREEN,
   {
     id: GLASSWHARF_DISTRICT,
     name: 'Glasswharf',

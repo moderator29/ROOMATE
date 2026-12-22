@@ -1,0 +1,110 @@
+/**
+ * The Green in play: the park (`GreenScene.tsx`) with the player in it.
+ * Mounted by the game in place of the Row while he is here, and loaded only
+ * then, so none of it is in the first load.
+ */
+
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { Canvas } from '@react-three/fiber';
+import { AgXToneMapping, PCFShadowMap, type Group } from 'three';
+import type { CharacterId } from '@roomate/content';
+import type { MoverState } from '@roomate/sim';
+import type { InputSource } from '../../input/useInput.ts';
+import { AdaptiveQuality } from '../../perf/AdaptiveQuality.tsx';
+import { CameraRig } from '../../scene/CameraRig.tsx';
+import { LocalPlayer } from '../../scene/LocalPlayer.tsx';
+import { CharacterEnvIntensity, OUTDOOR_ENV_INTENSITY } from '../../scene/lighting/characterEnv.ts';
+import type { Motion } from '../../scene/motion.ts';
+import { greenCameraBlockers, floorAt, greenObstacles } from './greenPlan.ts';
+import { GreenScene } from './GreenScene.tsx';
+
+const AIM = 0.6;
+/** The gravel lies this far over the lawn. */
+const PATH = 0.05;
+
+export interface GreenPlayProps {
+  readonly characterId: CharacterId;
+  readonly start: MoverState;
+  readonly arrivals: number;
+  readonly input: InputSource;
+  /** The game's hour when he arrives, for the sun. */
+  readonly hours: number;
+  readonly focusRef: { current: [number, number, number] };
+  readonly motionRef: { current: Motion };
+  readonly children?: React.ReactNode;
+}
+
+export function GreenPlay({
+  characterId,
+  start,
+  arrivals,
+  input,
+  hours,
+  focusRef,
+  motionRef,
+  children,
+}: GreenPlayProps): React.JSX.Element {
+  const obstacles = useMemo(greenObstacles, []);
+  const blockers = useMemo(greenCameraBlockers, []);
+  /* The sun is set on arrival: the sky and the crowd are not rebuilt for each tick of the clock. */
+  const [arrivedAt] = useState(hours);
+  const viewerRef = useRef({ x: start.x, z: start.z });
+  /* The park has a rise in it: he is lifted to the ground he stands on. */
+  const lift = useRef<Group>(null);
+  const ground = useMemo(() => floorAt(start.x, start.z) + PATH, [start.x, start.z]);
+  const viewer = useMemo(() => ({ x: start.x, z: start.z }), [start.x, start.z]);
+  const onMove = useCallback(
+    (state: MoverState) => {
+      const m = motionRef.current;
+      m.x = state.x;
+      m.z = state.z;
+      m.facing = state.facing;
+      m.speed = state.speed;
+      viewerRef.current.x = state.x;
+      viewerRef.current.z = state.z;
+      focusRef.current[0] = state.x;
+      const here = floorAt(state.x, state.z) + PATH;
+      if (lift.current !== null) lift.current.position.y = here;
+      focusRef.current[1] = here + AIM;
+      focusRef.current[2] = state.z;
+    },
+    [motionRef, focusRef],
+  );
+  return (
+    <Canvas
+      shadows={{ enabled: true, type: PCFShadowMap }}
+      dpr={[1, 2]}
+      gl={{ antialias: true, powerPreference: 'high-performance', toneMapping: AgXToneMapping }}
+      camera={{ fov: 50, near: 0.3, far: 2400, position: [start.x, 8, start.z + 10] }}
+      data-testid="green-play"
+    >
+      <GreenScene
+        minuteOfDay={Math.round(arrivedAt * 60)}
+        frozen={false}
+        viewer={viewer}
+        viewerRef={viewerRef}
+        raccoon={null}
+      />
+      <AdaptiveQuality />
+      <CameraRig
+        target={[start.x, ground + AIM, start.z]}
+        targetRef={focusRef}
+        zoom="wide"
+        blockers={blockers}
+      />
+      <group ref={lift} position-y={ground}>
+        <CharacterEnvIntensity value={OUTDOOR_ENV_INTENSITY}>
+          <LocalPlayer
+            characterId={characterId}
+            start={start}
+            arrivals={arrivals}
+            obstacles={obstacles}
+            input={input}
+            onMove={onMove}
+          />
+        </CharacterEnvIntensity>
+      </group>
+      {children}
+    </Canvas>
+  );
+}

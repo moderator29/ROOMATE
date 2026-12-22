@@ -137,11 +137,11 @@ export const RIVERSIDE_DISTRICTS: readonly DistrictPlot[] = [
   {
     id: 'the-green',
     name: 'The Green',
-    line: 'Parks, water and benches. Opens after Lampside.',
+    line: 'A lake, a bandstand and boats that are bathtubs.',
     centre: { x: -420, z: 300 },
     size: { width: 300, depth: 200 },
     character: 'park-and-lake',
-    status: 'listed',
+    status: 'open',
     filledBy: [18, 28],
     references: ['2026-12-14-architecture-interiors/ref-community-clubhouse-pool-park.jpg'],
   },

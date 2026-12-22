@@ -5,6 +5,7 @@
  * clips and faces.
  */
 
+import type { WorldStage } from '../perf/worldLoad.ts';
 import type { StillFood } from './food/stillFood.ts';
 import type {
   AnimHint,
@@ -49,12 +50,6 @@ export interface StillActor {
   readonly held?: HandTool;
   /** Things from the wardrobe, by where they are worn. */
   readonly worn?: Outfit;
-  /** The size of the shadow under the feet outdoors, against the player's own. */
-  readonly shadow?: number;
-  /** Leaves off the brows the game paints over the fur, as on the approved sheet. */
-  readonly browless?: boolean;
-  /** Drawn apart in the matte's blue, so this one can be finished on their own. */
-  readonly apart?: boolean;
 }
 
 /** A ploughed ridge of snow, for the foreground of a winter street. */
@@ -88,8 +83,6 @@ export interface StillSpec {
   readonly without?: readonly string[];
   /** The photographer's light: how bright the sky is shown, how thick the air, how strong the bounce on the cast. */
   readonly light?: { readonly sky?: number; readonly haze?: number; readonly fill?: number };
-  /** Trimmings the cast leaves off for this picture. */
-  readonly unworn?: readonly string[];
   /** Under a sky rather than a room's lamps: softer reflections on the fur. */
   readonly outdoor?: boolean;
 }
@@ -110,6 +103,8 @@ declare global {
       matte: () => string;
       /** The box round each staged raccoon as drawn, in per cent: left, top, right, bottom. */
       boxes: () => { id: string; box: readonly [number, number, number, number] }[];
+      /** How far along the game's own world is; `ready` once two real frames are drawn. */
+      world: () => WorldStage;
       /** Shader programs the renderer has built, and how many of the cast have arrived. */
       tally: () => { readonly programs: number; readonly cast: number };
       /** The page's own top-level parts, by name, with how much each draws. */

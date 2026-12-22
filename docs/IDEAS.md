@@ -2801,3 +2801,11 @@ The full list is `docs/recommendations/UPGRADES-22DEC.md`: 208 items by area, a 
 3. **U-097 and U-098 Getting into the car is the start of driving.** Door, seat, the camera swings behind, and an upright phone layout with steering under the left thumb and a pedal strip under the right. Large; drive, controls, HUD.
 4. **U-020, U-021 and U-022 The HUD on the edges, one action key, and presses with weight.** Choice cards become bottom sheets, one round key shows the nearest thing, every key sinks and ticks with a haptic and no sound. Small to medium; HUD, design.
 5. **U-001, U-005, U-006 and U-010 The first three screens as one product.** Loading is the flat's front door, one ink logo, the title is the live flat, and character creation puts the raccoon on a stage that fills the screen. Small to medium; load, design.
+
+## Landing, round two (22 December 2026, lane `d22-landing2`)
+
+1. **Which flatmate are you?** Five dry questions in one full-screen sheet, a result set in type (no picture needed), and that raccoon waiting at Play. Adds a flow people share. Medium.
+2. **The rota follows your own flat.** For a returning player the 10:00 section reads the save on the device: chores done today, coins in the jar, days to rent. Adds a reason to open the page again. Medium.
+3. **A "what was done to this picture" line.** A small key on every picture that opens its entry in the picture record: untouched, graded or retouched, and how. Adds trust; nobody else shows it. Small.
+4. **One full-screen postcard between sections.** A single clean frame, edge to edge, with only the place's name on it, starting with Fairlight Square at dusk. Adds scale and breath to a page that is mostly type. Small, once three clean frames exist.
+5. **A being-built strip from the build itself.** The districts in progress, read from the game's own district table with their state, so the page cannot promise a place the game does not have. Adds the big-world pitch honestly. Medium.

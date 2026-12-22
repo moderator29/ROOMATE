@@ -4231,7 +4231,6 @@ Builds the entry above. What was decided, and why.
 - **Branch pushes cost nothing on Vercel**: only `main` builds there (deployment list checked 22 December). No preview is ever requested.
 - **Order of work**: movement and actions first, then controls and camera, HUD and first screens, then shops and wallet, then one street, one avenue and the airport. More cities, countryside, police scenes and driving wait until the core is at the bar.
 
-
 ## 22 December 2026: navigation becomes five places
 
 Decided by the coordinator under the founder's delegation ("any big decisions please think of the best way that help the platform").
@@ -4325,3 +4324,36 @@ The independent audit found play money living in the browser (`profile.coinsMino
 - **Alone, no random scene starts until the player has walked, played 20 seconds of this visit and finished the coach's first two steps** (`COMEDY_TUNING.arrival`, `game/arrival.ts`). The director does not roll at all before then; its first look comes at least 3 sim minutes later, at a minute drawn from the flat's seed. Promised scenes keep their own hour but wait out the 20 seconds too.
 - **Why it happened every time:** a player's flat used the fixed seed `flat-3b`, so the 30% roll on the first tick gave the same scene in second 0 of every new session. A player's visit now draws its own dice; the comedy seed is kept in the flat's save. Tests and previews still name a seed.
 - **While an answer is owed the HUD dims in place**: a press on a resting key nudges the sheet, he slows to a stand, world prompts step out, pause stays live, and the sheet says how long before the game answers for the player.
+
+## 22 December 2026: the landing, round two (lane `d22-landing2`)
+
+- **Places are shown best photograph first.** Fairlight Square leads, then the glass house, the mall and the station (graded, nothing painted), then the ones waiting to be shot again, then the unphotographed. Why: the media lane's ruling, and the strip opened on a place with no picture.
+- **A place with no photograph keeps its frame and says so.** No stand-in picture and no hidden card.
+- **The landing gained a stop at 10:00, "A day, in theory".** It uses no pictures on purpose, so it cannot fall foul of the picture rule, and every figure in it is tested against the game's tables.
+- **The hero was not touched.** It is a layered composite on the record as retouched; rebuilding it round a single clean frame waits for that frame, so no second code path was written for a picture that does not exist.
+- **No quiz, trailer or new character picture this round**: new close-ups of the cast wait for the Boss's colour fix.
+
+## 22 December 2026: the coordinator's rulings of the day (main session)
+
+Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 December (`docs/refs/chat-prompts/2026-12-22-big-universe-generational.md`). Each has its reason.
+
+- **Order of work now.** Movement first (walking, sitting, sleeping, hand-held actions), then the rebuilt home, then the world's places and districts, driving, the first screens and the HUD. Films stay paused. Why: his words, "the biggest problem is character movement and actions", and the rooms at "1.2/10".
+- **No retouched game pictures.** Allowed: camera, time, weather, posing, removing a set object, noted extra lights, cropping, one even grade. Not allowed: painting, compositing, darkening one character, resizing characters, switching off face parts. `apps/client/src/site/media/pictureRecord.json` and its test hold the record; the re-shoot list only shrinks. Why: the hero was scored 8.5 on a composite.
+- **A shot waits for the world, never for seconds.** A stills tool waits for the world-load stage `ready` and a seated skinned mesh. Why: early shots produced the "missing raccoon" pictures.
+- **Numbers are measured.** A size on screen comes from the posed outline, a slide from the clip, a count from a test. Never pixel-counted from a picture, and never a phone figure without a phone.
+- **Standing rule for every lane.** Re-read your own diff before a push; every bug fix has a test the old code fails; your own mistakes are reported at once; "done" needs a picture looked at or a spec run on the tip; "seen" means seen on the stage. Why: his words, "stop making mistakes ... always cross check".
+- **Play camera.** Upright default: the raccoon is 20 percent of the screen height, pinch 16 to 30, remembered (`CAMERA_SUBJECT.presets` on `t22-controls`). The founder is shown 20 beside 25 and picks. Why: "this character still look big", and the recommendations lane found the same. Models are never rescaled.
+- **The world is cut for raccoons.** One table in content (`REST.seat.cut`, `REST.cutFor`), measured against all 20 bodies: seat 0.30 high and 0.35 deep, 0.75 wide per sitter, armrest 0.48, bed top 0.34, table and desk 0.56 with knee room 0.50, worktop, island and basin 0.60 with things to reach within 0.15 of the front edge, stool 0.45 with a footrest at 0.28, door handle 0.62. Height and depth are scaled, width is not. Feet that cannot reach hang toes-down. A guard fails a seat over 0.34 high or 0.40 deep without a named exception.
+- **The home is rebuilt from scratch as Loft 3B** (`docs/design/LOFT-3B-PLAN.md` on `t22-world`): 26 by 18 m, the player's own room added, kit first (wall treatments per room, ceiling per interior, lamp pools, rooms drawn only in view). The first proof is the living room alone at 8 or better; the old flat stays until the switch, behind a flag, and for the films. The second home is a different type (a townhouse with stairs) on the same kit.
+- **No place may look like the rejected sheet.** Every area (roads, malls, station, beach, shops) is rebuilt view by view to 8 or better, first view shown alone before the rest. Districts are built from kits plus hero places; quality over count.
+- **Walking.** Sim speeds stay (2.2 and 3.6 m/s). Full stick is a trot, light stick a stroll; legs are driven by ground really covered from stride data measured per raccoon; turns are stepped. Measured before: 79 to 96 cm of foot slide per step. Lane `d22-walk` owns locomotion; `motion` keeps standing, sitting and sleep.
+- **Faces stay in the shader.** Look and react come from a head and neck turn with the eyes leading, ears and tail on their own bones, and one "notice" queue. No face bones, no extra quads. Why: weeks of work on approved models against two days.
+- **One action system** (`docs/team/action-contract.md` on `t22-motion`): approach, align, enter, hold, leave, with cancel; the server holds the seat. Hand-held actions (`d22-everyday`) are its first customer.
+- **The Boss's colour.** Room light on raccoons 1.15 to about 0.15; his texture regraded to the approved sheet by a deterministic tool with the original kept, then the 0.42 grade removed. Anything derived from raccoon colours is frozen until then.
+- **Clothes.** A garment is sold only to models it is measured to fit (`fits: { models }`), and released only after clean stage sheets standing and walking and two seated frames on three body types. An empty shelf is better than a bad garment.
+- **Goods.** A shop tab with nothing fit to sell is hidden. Lane `d22-goods` makes the catalogue's missing models (333 of 354 had none) from CC0 sources and a hand-built kit; no paid generator without the founder's word.
+- **Shader programs.** The load lane owns one material factory per family and a guard on the street's program count (154 measured, aim 100 to 110), and warms programs in slices behind the loading card.
+- **Shared flatmates** are built server-first behind `ROOM_SERVER_FLATMATES` (off). The backend lands last.
+- **Budgets kept.** `crowdNear` stays 8; the HUD covers at most 35 percent upright and 55 sideways; a media street shot may hold the render lock six minutes.
+- **Disk.** New worktrees are sparse (no `docs/screens`, no `docs/refs`); finished, clean, pushed worktrees are removed; no frame dumps are committed.
+- **Still the founder's alone:** pushing to `main`, any deploy or preview, spending money or credits, the game server's host, a new logo, which Rider picture is right, the Boss's chain.

@@ -38,8 +38,7 @@ import type { RideLink } from './rideLink.ts';
 import { Breath } from '../winter/Breath.tsx';
 import { Lamps } from './Lamps.tsx';
 import { createPassers } from './passers.ts';
-import { districtRoadNetwork } from '../road/districtNetwork.ts';
-import { layoutRoads } from '../road/layout.ts';
+import { districtRoads } from '../road/districtRoads.ts';
 import { pedCrossings } from '../road/pedCrossings.ts';
 import { createSnowCrew } from './snowCrew.ts';
 import { createTerrace } from './terrace.ts';
@@ -141,7 +140,7 @@ export function CityLife({
 }: CityLifeProps): React.JSX.Element {
   const lite = useCrowdLite();
   /* The road kit's zebras, so people cross where the paint is (`pedCrossings`). */
-  const crossings = useMemo(() => pedCrossings(layoutRoads(districtRoadNetwork(layout))), [layout]);
+  const crossings = useMemo(() => pedCrossings(districtRoads(layout)), [layout]);
   /*
    * The townsfolk cross at the mid-block zebras, where the traffic gives way
    * to them at any time; the lights' crossings are the passers-by's, who
@@ -155,7 +154,16 @@ export function CityLife({
     [layout, market, crossings],
   );
   const start = useMemo<SimClock>(() => createClock(day, hours), [day, hours]);
-  const crowd = useRef(createCrowd(layout.def.seed, ground, start));
+  /*
+   * Planned once a street, not once a render: everybody's whole day is a
+   * tenth of a second of work, and handed straight to `useRef` it was done
+   * again, and dropped, each time the lamps or the sky moved on.
+   */
+  const opening = useMemo(
+    () => createCrowd(layout.def.seed, ground, start),
+    [layout.def.seed, ground, start],
+  );
+  const crowd = useRef(opening);
   /* The people simply out, kept round the camera (`passers.ts`). */
   const passers = useMemo(
     () => createPassers(layout.def.seed, ground, crossings),
@@ -187,10 +195,10 @@ export function CityLife({
   // A new district, or a new hour from the harness, starts the street again.
   useEffect(() => {
     clock.current = start;
-    crowd.current = createCrowd(layout.def.seed, ground, start);
-    roles.current = rolesOf(crowd.current);
+    crowd.current = opening;
+    roles.current = rolesOf(opening);
     people.current = [];
-  }, [ground, layout.def.seed, start]);
+  }, [opening, start]);
 
   useFrame(({ clock: three }, delta) => {
     const dt = Math.min(delta, CLOCK.maxFrameSeconds);

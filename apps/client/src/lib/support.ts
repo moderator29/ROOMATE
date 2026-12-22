@@ -21,7 +21,7 @@ import {
 import type { Json } from './database.types.ts';
 import { supabase } from './supabase.ts';
 import { unconfiguredRefusal, type Refusal } from './messages.ts';
-import type { Result } from './economy.ts';
+import type { Result } from './result.ts';
 
 /** What a ticket carries about the game, when the player agreed to share it. */
 export interface TicketContext {

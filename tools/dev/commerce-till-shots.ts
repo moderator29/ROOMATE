@@ -63,20 +63,53 @@ for (const size of sizeList.split(',')) {
     });
   };
 
+  /**
+   * Ready to be pictured: no item picture still rendering, and no sheet or
+   * card still moving. Never a count of seconds.
+   */
+  const settled = async (): Promise<void> => {
+    /* A picture that never arrives is a fault to see, not a reason to stop. */
+    await page
+      .waitForFunction(
+        () =>
+          /* Pictures are rendered as they come near the screen: ask of those on it. */
+          Array.from(document.querySelectorAll<HTMLElement>('[data-art="loading"]')).every(
+            (well) => {
+              const box = well.getBoundingClientRect();
+              return box.bottom < 0 || box.top > window.innerHeight;
+            },
+          ) &&
+          document
+            .getAnimations()
+            .every(
+              (motion) =>
+                motion.playState !== 'running' ||
+                motion.effect?.getComputedTiming().iterations === Infinity,
+            ),
+        undefined,
+        { timeout: 40_000 },
+      )
+      .catch(() => {
+        console.log(`${size}: a picture on screen was still rendering after 40 s`);
+      });
+  };
+
   await page.goto(`${base}/#shop`);
   await page.locator('[data-testid="shop-screen"] [data-art="ready"]').first().waitFor({
     timeout: 90_000,
   });
-  await page.waitForTimeout(6000);
+  await settled();
   await shot('shop');
-  const food = page.getByRole('tab', { name: 'Food' });
-  if ((await food.count()) > 0) {
-    await food.click();
-    await page.waitForTimeout(3500);
-    await shot('shop-food');
-    await page.getByRole('tab', { name: 'All' }).click();
-    await page.waitForTimeout(800);
+  /* Every other shelf, then back to the one the shop opens on. */
+  for (const name of (process.env['SHOOT_TABS'] ?? 'Furniture,Home').split(',')) {
+    const tab = page.getByRole('tab', { name });
+    if ((await tab.count()) === 0) continue;
+    await tab.click();
+    await settled();
+    await shot(`shop-${name.toLowerCase()}`);
   }
+  await page.getByRole('tab', { name: 'All' }).click();
+  await settled();
 
   let first = true;
   for (const item of items) {
@@ -84,19 +117,21 @@ for (const size of sizeList.split(',')) {
     await card.scrollIntoViewIfNeeded({ timeout: 20_000 });
     await card.click();
     await page.locator('[data-testid="shop-confirm"]').waitFor({ timeout: 20_000 });
-    await page.waitForTimeout(2500);
+    await settled();
     await shot(`till-${item}`);
     if (first) {
       first = false;
       await page.locator('[data-testid="shop-confirm"]').click();
       await page.locator('[data-testid="shop-receipt"]').waitFor({ timeout: 20_000 });
-      await page.waitForTimeout(1200);
+      await settled();
       await shot(`receipt-${item}`);
       await page.locator('[data-testid="shop-receipt-keep"]').click();
     } else {
       await page.locator('[data-testid="shop-confirm-keep"]').click();
     }
-    await page.waitForTimeout(700);
+    await page
+      .locator('[data-testid="shop-confirm"]')
+      .waitFor({ state: 'detached', timeout: 20_000 });
   }
   if (errors.length > 0)
     console.log(`${size} console errors:\n  ${[...new Set(errors)].join('\n  ')}`);

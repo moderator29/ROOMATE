@@ -20,11 +20,13 @@
 
 import { t } from '@roomate/content';
 import type { PurchaseReceipt, TillRefusalCode, WalletClock } from '@roomate/sim';
+import type { PurseGuest } from '@roomate/shared';
 import { accessToken } from '../auth/session.ts';
 import { serverUrl } from '../net/config.ts';
 import {
   createServerPurse,
   guestIdentity,
+  guestKey,
   httpPurseTransport,
   type ServerPurse,
 } from './serverPurse.ts';
@@ -118,4 +120,15 @@ function playsOnServer(): boolean {
 /** The purse play spends. */
 export function purse(): Purse {
   return playsOnServer() ? serverPurse() : devicePurse;
+}
+
+/**
+ * This browser's guest purse key, for joining a room when nobody is signed
+ * in: the same key the HTTP purse uses, so a guest has one purse in a room
+ * and out of it. Null when the server cannot be reached; the visit then has
+ * pocket money for that connection only, as the contract says.
+ */
+export async function roomGuestKey(): Promise<PurseGuest | null> {
+  const base = serverUrl().replace(/^ws/, 'http');
+  return guestKey(httpPurseTransport(base, (input, init) => fetch(input, init)));
 }

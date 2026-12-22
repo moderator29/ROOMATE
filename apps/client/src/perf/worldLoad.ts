@@ -18,6 +18,8 @@ export interface WorldLoad {
   readonly stage: WorldStage;
   /** 0 to 1, only ever forward until the next `begin`. */
   readonly fraction: number;
+  /** The flat's curtain (`hud/Curtain.tsx`) is over the room: true until it has fully lifted. */
+  readonly curtainUp: boolean;
   /** Goes up each time anything at all arrives, even when the bar cannot move for it. */
   readonly news: number;
   /** A file asked for since `begin` will not come. */
@@ -32,6 +34,7 @@ const SHARE = { code: 0.2, files: 0.55, shaders: 0.25 } as const;
 export const useWorldLoad = create<WorldLoad>(() => ({
   stage: 'code',
   fraction: 0,
+  curtainUp: false,
   news: 0,
   failed: false,
   lost: false,

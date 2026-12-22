@@ -15,6 +15,7 @@ import { Final } from './Final.tsx';
 import { Flat } from './Flat.tsx';
 import { Gameplay } from './Gameplay.tsx';
 import { News } from './News.tsx';
+import { Race } from './Race.tsx';
 import { Together } from './Together.tsx';
 import { Tomorrow } from './Tomorrow.tsx';
 import { WorldExplorer } from './WorldExplorer.tsx';
@@ -23,6 +24,7 @@ const SECTIONS = [
   Flat,
   Characters,
   Day,
+  Race,
   WorldExplorer,
   Gameplay,
   Together,

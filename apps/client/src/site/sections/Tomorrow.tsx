@@ -1,16 +1,18 @@
 /**
  * Nine at night: the wall calendar, and why anybody comes back.
  *
- * Scrolling tears the pages off, from the first day to the hundredth. The
+ * Once it is on the screen it tears its own pages off, from the first day to
+ * the hundredth, and stops there. A touch stops it doing it by itself, and
+ * tears one by hand; with less motion it only moves when it is pressed. The
  * days are the ones the game marks (`DAILY_STREAK`); `copy/story.test.ts`
- * holds the page to them. Pressing the calendar tears one page by hand.
+ * holds the page to them.
  */
 
-import { useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { cx } from '../../ui/cx.ts';
 import { vars } from '../../ui/style.ts';
 import { TOMORROW } from '../copy/story.ts';
-import { lessMotion, span, useScene } from '../day/useScene.ts';
+import { lessMotion, span } from '../day/useScene.ts';
 import { CAST_CUT } from '../media/landingPictures.ts';
 import scene from '../media/scene.module.css';
 import { SectionHead } from './SectionHead.tsx';
@@ -18,16 +20,20 @@ import shared from './sections.module.css';
 import styles from './tomorrow.module.css';
 
 const LAST = TOMORROW.pages.length - 1;
-/** The share of the scroll the pages use; the last one is left to be read. */
-const TEARS = 0.92;
+/** Long enough to read a page, and how long it takes to come off. */
+const READ_MS = 2300;
+const TEAR_MS = 760;
 
 export function Tomorrow(): React.JSX.Element {
-  const section = useRef<HTMLElement>(null);
+  const calendar = useRef<HTMLButtonElement>(null);
   const sheets = useRef<(HTMLSpanElement | null)[]>([]);
   const [top, setTop] = useState(0);
+  const [seen, setSeen] = useState(false);
+  const [byHand, setByHand] = useState(false);
+  const frame = useRef(0);
 
   /** Lays the block out with `torn` pages off it; a half is a page mid-tear. */
-  const tear = (torn: number): void => {
+  const tear = useCallback((torn: number): void => {
     sheets.current.forEach((sheet, index) => {
       if (sheet === null) return;
       if (index > torn + 1) {
@@ -47,36 +53,57 @@ export function Tomorrow(): React.JSX.Element {
       sheet.style.visibility = off === 1 ? 'hidden' : 'visible';
     });
     setTop(Math.min(LAST, Math.floor(torn + 0.45)));
-  };
+  }, []);
 
-  useScene(
-    section,
-    (p) => {
-      tear(Math.min(1, p / TEARS) * LAST);
+  /** From one page to the next. After the last, a new block is hung. */
+  const turn = useCallback(
+    (from: number): void => {
+      window.cancelAnimationFrame(frame.current);
+      if (from === LAST || lessMotion()) {
+        tear(from === LAST ? 0 : from + 1);
+        return;
+      }
+      const began = performance.now();
+      const step = (now: number): void => {
+        const share = Math.min(1, Math.max(0, (now - began) / TEAR_MS));
+        tear(from + share);
+        if (share < 1) frame.current = window.requestAnimationFrame(step);
+      };
+      frame.current = window.requestAnimationFrame(step);
     },
-    0,
+    [tear],
   );
 
-  const next = (): void => {
-    const to = top === LAST ? 0 : top + 1;
-    const node = section.current;
+  useEffect(() => {
+    tear(0);
+    const node = calendar.current;
     if (node === null) return;
-    if (lessMotion()) {
-      tear(to);
-      return;
-    }
-    const box = node.getBoundingClientRect();
-    const room = box.height - window.innerHeight;
-    window.scrollTo({
-      top: box.top + window.scrollY + (to / LAST) * TEARS * room,
-      behavior: 'smooth',
-    });
-  };
+    const watch = new IntersectionObserver(
+      ([entry]) => {
+        setSeen(entry?.isIntersecting ?? false);
+      },
+      { threshold: 0.6 },
+    );
+    watch.observe(node);
+    return () => {
+      watch.disconnect();
+      window.cancelAnimationFrame(frame.current);
+    };
+  }, [tear]);
+
+  useEffect(() => {
+    if (!seen || byHand || top === LAST || lessMotion()) return;
+    const wait = window.setTimeout(() => {
+      turn(top);
+    }, READ_MS);
+    return () => {
+      window.clearTimeout(wait);
+    };
+  }, [seen, byHand, top, turn]);
 
   const page = TOMORROW.pages[top];
   return (
     <section
-      ref={section}
       id="s-tomorrow"
       className={cx(shared.evening, styles.tomorrow)}
       aria-labelledby="tomorrow-title"
@@ -98,9 +125,16 @@ export function Tomorrow(): React.JSX.Element {
         </div>
 
         <button
+          ref={calendar}
           type="button"
           className={styles.block}
-          onClick={next}
+          onPointerDown={() => {
+            setByHand(true);
+          }}
+          onClick={() => {
+            setByHand(true);
+            turn(top);
+          }}
           aria-label={TOMORROW.tear}
           data-testid="site-calendar"
         >

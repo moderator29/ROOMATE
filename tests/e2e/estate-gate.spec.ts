@@ -12,10 +12,7 @@
 
 import { expect, test } from '@playwright/test';
 
-test('a visitor is let in, a stranger is not, and a court is booked and paid', async ({
-  page,
-}, testInfo) => {
-  test.skip(testInfo.project.name === 'phone-upright', 'The yard is a landscape page.');
+test('a visitor is let in, a stranger is not, and a court is booked and paid', async ({ page }) => {
   test.setTimeout(180_000);
   await page.goto('/recs.html?scene=estate&hours=12&day=5&people=off');
   const stage = page.getByTestId('estate-stage');

@@ -14,6 +14,7 @@ import * as living from './kinds/living.ts';
 import * as rooms from './kinds/rooms.ts';
 import * as walls from './kinds/walls.ts';
 import * as clutter from './kinds/clutter.ts';
+import * as fine from './kinds/fine.ts';
 import * as building from './kinds/building.ts';
 import * as mess from './kinds/mess.ts';
 import * as park from './kinds/park.ts';
@@ -29,6 +30,7 @@ import * as airport from './kinds/airport.ts';
 import * as kit from './kinds/kit.ts';
 import * as modern from './kinds/modern.ts';
 import * as market from './kinds/market.ts';
+import { loftPiece } from './kinds/loft.ts';
 import { FOOD_BUILDERS } from './food/index.ts';
 
 export type PropBuilder = (object: InteriorObjectDef) => Part[];
@@ -39,7 +41,7 @@ const withLook =
   (object) =>
     object.look === undefined ? house(object) : kit(object);
 
-export const BUILDERS: Record<ObjectKind, PropBuilder> = {
+const HOUSE_BUILDERS: Record<ObjectKind, PropBuilder> = {
   ...FOOD_BUILDERS,
 
   fridge: withLook(kitchen.fridge, modern.fridge),
@@ -54,7 +56,7 @@ export const BUILDERS: Record<ObjectKind, PropBuilder> = {
 
   table: living.table,
   chair: living.chair,
-  stool: living.stool,
+  stool: fine.stool,
   sofa: withLook(living.sofa, modern.sofa),
   tv: living.tv,
   'tv-stand': living.tvStand,
@@ -66,10 +68,10 @@ export const BUILDERS: Record<ObjectKind, PropBuilder> = {
 
   bed: withLook(rooms.bed, modern.bed),
   wardrobe: rooms.wardrobe,
-  desk: rooms.desk,
-  toilet: withLook(rooms.toilet, modern.toilet),
+  desk: fine.desk,
+  toilet: withLook(fine.toilet, modern.toilet),
   shower: withLook(rooms.shower, modern.shower),
-  basin: withLook(rooms.basin, modern.basin),
+  basin: withLook(fine.basin, modern.basin),
   mirror: rooms.mirror,
 
   picture: walls.picture,
@@ -86,10 +88,10 @@ export const BUILDERS: Record<ObjectKind, PropBuilder> = {
   lift: building.lift,
   postbox: building.postbox,
 
-  mug: clutter.mug,
+  mug: fine.mug,
   books: clutter.books,
   bowl: clutter.bowl,
-  bottle: clutter.bottle,
+  bottle: fine.bottle,
   laptop: clutter.laptop,
   slippers: clutter.slippers,
   basket: clutter.basket,
@@ -115,7 +117,7 @@ export const BUILDERS: Record<ObjectKind, PropBuilder> = {
   /* The social venue: sheets `batch-2A-social-venue-kit.png` and
      `bonus-venue-entertainment.png`. */
   'bar-counter': venue.barCounter,
-  'bar-stool': venue.barStool,
+  'bar-stool': fine.barStool,
   banquette: venue.banquette,
   armchair: venue.armchair,
   'cafe-table': venue.cafeTable,
@@ -125,7 +127,7 @@ export const BUILDERS: Record<ObjectKind, PropBuilder> = {
   speaker: venue.speaker,
   'dj-booth': venue.djBooth,
   'rope-barrier': venue.ropeBarrier,
-  'coat-stand': venue.coatStand,
+  'coat-stand': fine.coatStand,
   'menu-board': venue.menuBoard,
   'bin-station': venue.binStation,
   'drinks-machine': venue.drinksMachine,
@@ -147,7 +149,7 @@ export const BUILDERS: Record<ObjectKind, PropBuilder> = {
   'vending-machine': lounge.vendingMachine,
   'egg-chair': lounge.eggChair,
   ottoman: lounge.ottoman,
-  pouf: lounge.pouf,
+  pouf: fine.pouf,
   'side-table': lounge.sideTable,
   'desk-fan': lounge.deskFan,
   'clothes-rail': lounge.clothesRail,
@@ -309,3 +311,11 @@ export const BUILDERS: Record<ObjectKind, PropBuilder> = {
   'cheese-stall': market.cheeseStall,
   'crate-stack': market.crateStack,
 };
+
+/** What draws each kind: the loft's own piece where the object asks for one, or the house build. */
+export const BUILDERS = Object.fromEntries(
+  Object.entries(HOUSE_BUILDERS).map(([kind, house]): [string, PropBuilder] => [
+    kind,
+    (object) => (object.look === 'loft' ? loftPiece(object) : house(object)),
+  ]),
+) as Record<ObjectKind, PropBuilder>;

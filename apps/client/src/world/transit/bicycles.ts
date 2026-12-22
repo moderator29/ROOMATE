@@ -367,6 +367,8 @@ function cranks(): BufferGeometry {
 export interface BikeKit {
   readonly shapes: Readonly<Record<BikeStyleId, BikeShape>>;
   readonly wheel: BufferGeometry;
+  /** The wheel past `VEHICLE_LOOK.wheelM`. */
+  readonly wheelFar: BufferGeometry;
   readonly cranks: BufferGeometry;
   readonly material: MeshLambertMaterial;
   dispose(): void;
@@ -403,11 +405,13 @@ function paintedMaterial(): MeshLambertMaterial {
 export function buildBikeKit(): BikeKit {
   const shapes = { city: city(), road: road(), cargo: cargo() };
   const wheel = spokedWheel();
+  const wheelFar = spokedWheel('far');
   const crankSet = cranks();
   const material = paintedMaterial();
   return {
     shapes,
     wheel,
+    wheelFar,
     cranks: crankSet,
     material,
     dispose() {
@@ -416,6 +420,7 @@ export function buildBikeKit(): BikeKit {
         shape.front.dispose();
       }
       wheel.dispose();
+      wheelFar.dispose();
       crankSet.dispose();
       material.dispose();
     },

@@ -2,7 +2,8 @@
   position: fixed;
   inset: 0;
   z-index: 40;
-  background: var(--c-overlay);
+  /* A light dim: he can still see his flat. */
+  background: color-mix(in srgb, var(--rm-ink-950) 24%, transparent);
   animation: fade var(--motion-smooth) var(--ease-smooth);
 }
 
@@ -11,59 +12,69 @@
   z-index: 41;
   display: flex;
   flex-direction: column;
-  background: var(--c-night);
-  border: var(--outline-w) solid var(--c-night-edge);
-  box-shadow: var(--shadow-lift);
+  background: var(--rm-surface);
+  color: var(--rm-text);
+  border: 0;
+  box-shadow: var(--rm-e-2);
   outline: none;
 }
 
-/* Paper: the night tokens renamed to the device's, so everything inside turns light. */
+/* It takes focus so a reader starts here; it is not a control to ring. */
+.panel:focus-visible {
+  outline: none;
+  box-shadow: var(--rm-e-2);
+}
+
+/* Daylight: the night tokens renamed to the device's, so everything inside turns light. */
 .light {
   composes: light from './finish.module.css';
 }
 
 .panel.light {
-  background: var(--c-device-screen);
-  border-color: var(--c-device-line);
-  color: var(--c-device-ink);
+  background: var(--rm-surface);
+  color: var(--rm-text);
 }
 
-/* Phone: a bottom sheet that springs up. */
+/*
+ * Upright: a bottom sheet that springs up. As tall as what is in it, and
+ * never so tall that the world above it is gone. On a tablet it is a card's
+ * width in the middle of the bottom edge rather than a banner.
+ */
 .panel {
-  left: var(--safe-left);
-  right: var(--safe-right);
-  bottom: 0;
-  max-height: 78vh;
-  border-radius: var(--radius-l) var(--radius-l) 0 0;
+  left: 0;
+  right: 0;
+  bottom: var(--keyboard, 0px);
+  max-width: 640px;
+  max-height: min(82dvh, calc(100dvh - var(--safe-top) - 72px - var(--keyboard, 0px)));
+  margin: 0 auto;
+  border-radius: var(--rm-r-l) var(--rm-r-l) 0 0;
   padding-bottom: var(--safe-bottom);
   animation: riseIn var(--motion-smooth) var(--ease-smooth);
 }
 
-/* iPad and desktop: a side panel, because the room is there to use. */
-@media (min-width: 768px) {
+/* A long list opens at half, so the game is still there above it. */
+@media (orientation: portrait) {
+  .panel {
+    transition: max-height var(--motion-state) var(--ease-smooth);
+  }
+
+  .half {
+    max-height: min(50dvh, calc(100dvh - var(--safe-top) - 72px - var(--keyboard, 0px)));
+  }
+}
+
+/* Wider than it is tall: a side panel, because the room is there to use. */
+@media (orientation: landscape) {
   .panel {
     left: auto;
     top: 0;
     bottom: 0;
     width: min(420px, 42vw);
     max-height: none;
-    border-radius: var(--radius-l) 0 0 var(--radius-l);
+    margin: 0;
+    border-radius: var(--rm-r-l) 0 0 var(--rm-r-l);
     padding-top: var(--safe-top);
     animation: slideIn var(--motion-smooth) var(--ease-smooth);
-  }
-}
-
-.grabber {
-  width: 44px;
-  height: 5px;
-  margin: var(--s-2) auto 0;
-  border-radius: var(--radius-pill);
-  background: var(--c-night-edge);
-}
-
-@media (min-width: 768px) {
-  .grabber {
-    display: none;
   }
 }
 
@@ -76,15 +87,11 @@
 }
 
 .title {
-  font-family: var(--font-display);
-  font-size: var(--t-heading);
-  font-weight: 700;
-}
-
-.close {
-  composes: iconKey from './family.module.css';
-  display: grid;
-  place-items: center;
+  font-family: var(--rm-font);
+  font-size: var(--rm-fs-heading);
+  font-stretch: var(--rm-wide);
+  font-weight: var(--rm-fw-display);
+  line-height: var(--rm-lh-heading);
 }
 
 /*
@@ -153,7 +160,7 @@
   animation: fallOut var(--dur-base) var(--ease-smooth) forwards;
 }
 
-@media (min-width: 768px) {
+@media (orientation: landscape) {
   .panelOut {
     animation: slideOut var(--dur-base) var(--ease-smooth) forwards;
   }
@@ -184,28 +191,12 @@
 }
 
 /*
- * A short screen is always a side sheet, however narrow it is. CLAUDE.md
- * section 3: a bottom sheet eats the horizon on a phone held sideways, and
- * at 390 pixels of height a sheet capped at 78vh is the whole game. The
- * block above already catches the two landscape phones we target, which are
- * both wider than 768; this catches anything shorter and narrower.
- *
- * The 560px is SHORT_QUERY in ui/useMediaQuery.ts.
+ * A phone held sideways: the same side panel, a little narrower, with less
+ * air. SHORT_QUERY in ui/useMediaQuery.ts.
  */
-@media (max-height: 560px) {
+@media (max-height: 560px) and (orientation: landscape) {
   .panel {
-    left: auto;
-    top: 0;
-    bottom: 0;
     width: min(380px, 52vw);
-    max-height: none;
-    border-radius: var(--radius-l) 0 0 var(--radius-l);
-    padding-top: var(--safe-top);
-    animation: slideIn var(--motion-smooth) var(--ease-smooth);
-  }
-
-  .grabber {
-    display: none;
   }
 
   .header {
@@ -214,9 +205,5 @@
 
   .body {
     padding: 0 var(--s-3) var(--s-3);
-  }
-
-  .panelOut {
-    animation: slideOut var(--dur-base) var(--ease-smooth) forwards;
   }
 }

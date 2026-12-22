@@ -17,6 +17,7 @@
 
 import { test, expect, type Page } from '@playwright/test';
 import { answerAnyBeat } from './helpers/comedy';
+import { playTogether } from './helpers/together.ts';
 
 /** A rectangle on screen, in CSS pixels. */
 interface Box {
@@ -339,15 +340,6 @@ test.describe('HUD layout', () => {
     test(`nothing collides with the stick on the ${stickSide}`, async ({ page }) => {
       const viewport = page.viewportSize();
       if (!viewport) throw new Error('This spec needs a fixed viewport.');
-      /*
-       * A phone held upright gets the card asking for it to be turned
-       * (CLAUDE.md §3: portrait proves the rotate card and is never a
-       * layout), so there is no arrangement behind it to hold to a ruling.
-       * The sibling test below has skipped it for this reason all along;
-       * these two did not, and were quietly measuring a screen the game
-       * never shows.
-       */
-      test.skip(viewport.height > viewport.width, 'Upright gets the rotate card.');
       const view: Box = { x: 0, y: 0, width: viewport.width, height: viewport.height };
 
       await openFlat(page, stickSide);
@@ -591,15 +583,6 @@ test.describe('HUD layout', () => {
   test('the HUD keeps to the corners and leaves the middle alone', async ({ page }) => {
     const viewport = page.viewportSize();
     if (!viewport) throw new Error('This spec needs a fixed viewport.');
-    /*
-     * A phone held upright gets the card asking for it to be turned
-     * (CLAUDE.md §3: portrait proves the rotate card and is never a
-     * layout), so there is no arrangement behind it to hold to a ruling.
-     * The sibling test below has skipped it for this reason all along;
-     * these two did not, and were quietly measuring a screen the game
-     * never shows.
-     */
-    test.skip(viewport.height > viewport.width, 'Upright gets the rotate card.');
     await openFlat(page, 'left');
     await cornerRuling(page, viewport);
   });
@@ -619,15 +602,9 @@ test.describe('HUD layout', () => {
   test('the connected bar keeps to the corners too', async ({ page }) => {
     const viewport = page.viewportSize();
     if (!viewport) throw new Error('This spec needs a fixed viewport.');
-    /*
-     * A phone held upright gets the card asking for it to be turned
-     * (CLAUDE.md §3), and that card takes the taps this test needs. There
-     * is no layout to measure behind it.
-     */
-    test.skip(viewport.height > viewport.width, 'Upright gets the rotate card.');
     await openFlat(page, 'left');
     await answerAnyBeat(page);
-    await page.getByTestId('play-together').click();
+    await playTogether(page);
     const chip = page.getByTestId('net-here');
     // The chip is there at once, reading "Connecting"; what matters is
     // whether it gets to "connected", so this is polled rather than read.

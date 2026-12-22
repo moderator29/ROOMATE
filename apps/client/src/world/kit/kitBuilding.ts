@@ -24,7 +24,12 @@ import {
   CylinderGeometry,
   ConeGeometry,
 } from 'three';
-import { KERB, type DistrictKit, type KitBuildingStyle } from '@roomate/content';
+import {
+  KERB,
+  WINDOW_LIGHT_LIFT_M,
+  type DistrictKit,
+  type KitBuildingStyle,
+} from '@roomate/content';
 import { Batch } from '../districts/batch.ts';
 import { hash2 } from '../districts/noise.ts';
 import type { LevelTile } from '../../render/levelTiles.ts';
@@ -273,7 +278,12 @@ interface Frame {
 }
 
 /** The warm light of a lit room on the snow under its window: bright at the wall, wider and gone by the kerb. */
-const SPILL = { y: KERB.height + 0.018, reach: 2.6, widen: 0.55, colour: '#ffb060' } as const;
+const SPILL = {
+  y: KERB.height + WINDOW_LIGHT_LIFT_M,
+  reach: 2.6,
+  widen: 0.55,
+  colour: '#ffb060',
+} as const;
 
 function windowSpill(cx: number, w: number, zf: number): BufferGeometry {
   const near = new Color(SPILL.colour);

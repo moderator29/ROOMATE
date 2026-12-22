@@ -383,7 +383,7 @@
   top: 0;
   left: 0;
   will-change: transform;
-  opacity: calc(1 - var(--off, 0));
+  opacity: calc(1 - var(--off, 1));
   animation: bubbleIn var(--dur-base) var(--ease-back);
 }
 
@@ -542,4 +542,16 @@
   .ringLive::after {
     animation: none;
   }
+}
+
+/* A bottom sheet is as tall as what is in it, so the talk says how tall. */
+@media (orientation: portrait) {
+  .sheet {
+    height: min(54dvh, 520px, calc(100dvh - var(--safe-top) - 190px - var(--keyboard, 0px)));
+  }
+}
+
+/* Says whether the microphone is open; the key inside is what stands in the row. */
+.mic {
+  display: contents;
 }

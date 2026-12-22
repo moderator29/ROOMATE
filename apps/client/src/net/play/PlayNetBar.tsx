@@ -210,7 +210,7 @@ export function PlayNetBar({ selfAt }: PlayNetBarProps): React.JSX.Element {
     <>
       {connected ? <Live selfAt={selfAt} /> : null}
       {/* Who else is here: a reading, in the left column's slot. */}
-      <div className={cx(styles.bar, styles.barLine)} data-testid="play-net">
+      <div className={cx(styles.bar, styles.barLine)} data-testid="play-net" data-hud-rest="">
         {chip}
       </div>
       {/*
@@ -219,7 +219,7 @@ export function PlayNetBar({ selfAt }: PlayNetBarProps): React.JSX.Element {
         room. Two to a row, so four keys are a block rather than a rail.
       */}
       {connected ? (
-        <div className={styles.keys} data-testid="play-net-keys">
+        <div className={styles.keys} data-testid="play-net-keys" data-hud-rest="">
           <ChatButton />
           <LiveMicButton />
           {inFlat ? (

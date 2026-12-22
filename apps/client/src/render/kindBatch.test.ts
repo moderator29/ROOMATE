@@ -30,6 +30,12 @@ describe('kindBatch', () => {
     expect(b.mesh.getMatrixAt(0, new Matrix4()).elements[12]).toBe(3);
   });
 
+  it('is coloured before anything is put in, so its shader is built once', () => {
+    /* What three asks when it chooses the shader. */
+    const { _colorsTexture } = batch(2).mesh as unknown as { _colorsTexture: unknown };
+    expect(_colorsTexture).not.toBeNull();
+  });
+
   it('gives a slot the shape and colour of whoever has it now', () => {
     const b = batch(2);
     b.begin();

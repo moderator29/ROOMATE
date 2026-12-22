@@ -80,29 +80,35 @@
   opacity: 1;
 }
 
+/*
+ * Every face below is doubled with `.control`, so the glass composed into
+ * it cannot win on source order and leave the one key that matters looking
+ * like the rest (the cascade note in DECISIONS, wave 53).
+ */
+
 /* The one action that matters on this screen: off-white on the charcoal. */
-.primary {
+.control.primary {
   background: var(--c-gold);
   border-color: var(--c-gold);
   color: var(--c-ink);
 }
 
 @media (hover: hover) {
-  .primary:hover:not(:disabled) {
+  .control.primary:hover:not(:disabled) {
     background: var(--c-gold-light);
     border-color: var(--c-gold-light);
   }
 }
 
-.primary:active:not(:disabled) {
+.control.primary:active:not(:disabled) {
   filter: brightness(0.92);
 }
 
-.secondary {
+.control.secondary {
   border-color: var(--id-line-strong);
 }
 
-.ghost {
+.control.ghost {
   background: transparent;
   border-color: transparent;
   color: var(--c-cream-soft);
@@ -111,34 +117,34 @@
 }
 
 @media (hover: hover) {
-  .ghost:hover:not(:disabled) {
+  .control.ghost:hover:not(:disabled) {
     background: var(--id-hover);
     border-color: transparent;
     color: var(--c-cream);
   }
 }
 
-.ghost:active:not(:disabled) {
+.control.ghost:active:not(:disabled) {
   background: var(--id-press);
   box-shadow: none;
 }
 
 /* Throws something away: leaving a flat, deleting a save. */
-.danger {
+.control.danger {
   background: var(--c-coral-fill);
   border-color: var(--c-coral);
   color: var(--c-cream);
 }
 
 @media (hover: hover) {
-  .danger:hover:not(:disabled) {
+  .control.danger:hover:not(:disabled) {
     background: var(--c-coral-fill);
     border-color: var(--c-coral-text);
   }
 }
 
 /* A quiet confirm beside a primary: neutral with a green edge. */
-.calm {
+.control.calm {
   border-color: var(--c-jade);
 }
 
@@ -146,16 +152,6 @@
  * Gold: the one key on a screen that spends coins or sets the player off —
  * "Confirm and go", "Pay", "Start your life" (coordinator, waves 52 and 90).
  * Real gold with graphite type; never a filter, never a second key.
- */
-.gold {
-  background: var(--c-earned);
-  border-color: color-mix(in srgb, var(--c-device-ink) 12%, var(--c-earned));
-  color: var(--c-device-ink);
-}
-
-/*
- * Doubled, so the glass face composed into every control cannot win on
- * source order (the cascade note in DECISIONS, wave 53).
  */
 .control.gold {
   background: var(--c-earned);

@@ -75,7 +75,7 @@ test.describe.configure({ mode: 'serial' });
 
 test('the building kit, every framing, day and night', async ({ page }, info) => {
   test.skip(
-    info.project.name === 'phone-upright',
+    info.project.name.includes('upright'),
     'A harness, not a layout: the four playing sizes only.',
   );
   test.setTimeout(3_600_000);

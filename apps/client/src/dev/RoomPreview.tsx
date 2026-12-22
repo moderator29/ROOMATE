@@ -1,10 +1,15 @@
 import { Suspense, useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
+import { PerspectiveCamera, SkinnedMesh, Vector3 } from 'three';
+import { wallFadeUniforms } from '../scene/camera/wallFade.ts';
+import { posedPoints } from '../scene/posedPoints.ts';
 import { characterIdSchema } from '@roomate/shared';
 import {
   ANIM_HINTS,
   CAMERA,
   FLAT_3B,
+  HOME_FLAG,
+  LOFT_3B,
   BUILD_RANGE,
   CHARACTER_SIZE,
   DEFAULT_BUILD,
@@ -34,14 +39,17 @@ function Standing({
   characterId,
   x,
   z,
+  facing = 340,
   build,
 }: {
   readonly characterId: string;
   readonly x: number;
   readonly z: number;
+  /** Degrees, 0 towards +z. */
+  readonly facing?: number;
   readonly build?: CharacterBuild;
 }): React.JSX.Element {
-  const motion = useStaticMotion(x, z, 340);
+  const motion = useStaticMotion(x, z, facing);
   const picked = characterIdSchema.safeParse(characterId);
   return (
     <CharacterRig
@@ -53,11 +61,19 @@ function Standing({
 }
 
 /**
- * Dev only: `guest=x,z` stands a second raccoon there, a flatmate in the
+ * Dev only: `guest=x,z` (and the way he faces, in degrees) stands a second raccoon there, a flatmate in the
  * household's list, so whatever reacts to flatmates (a door opening as one
  * walks up) can be filmed beside the player's own spot.
  */
-function Guest({ x, z }: { readonly x: number; readonly z: number }): React.JSX.Element {
+function Guest({
+  x,
+  z,
+  facing,
+}: {
+  readonly x: number;
+  readonly z: number;
+  readonly facing: number;
+}): React.JSX.Element {
   useEffect(() => {
     const before = useGameStore.getState().agents;
     useGameStore.setState({
@@ -66,7 +82,7 @@ function Guest({ x, z }: { readonly x: number; readonly z: number }): React.JSX.
           id: 'billpayer',
           x,
           z,
-          facing: 0,
+          facing: (facing * Math.PI) / 180,
           speed: 0,
           anim: null,
           clip: null,
@@ -82,8 +98,8 @@ function Guest({ x, z }: { readonly x: number; readonly z: number }): React.JSX.
       ],
     });
     return () => useGameStore.setState({ agents: before });
-  }, [x, z]);
-  return <Standing characterId="billpayer" x={x} z={z} />;
+  }, [x, z, facing]);
+  return <Standing characterId="billpayer" x={x} z={z} facing={facing} />;
 }
 
 /**
@@ -195,6 +211,35 @@ function RestDriver({
   const rise = Number(query.get('rise') ?? 'NaN');
   const placed = useRef(false);
   const since = useRef(query.has('settled') ? 1 : 0);
+  const scene = useThree((state) => state.scene);
+  useEffect(() => {
+    /* What every skinned mesh is drawn with, for a script that wants to know why a body looks wrong. */
+    const read = (): string[] => {
+      const out: string[] = [];
+      scene.traverse((child) => {
+        const mesh = child as SkinnedMesh;
+        if (!mesh.isSkinnedMesh) return;
+        const first = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
+        if (first === undefined) return;
+        out.push(
+          [
+            mesh.name,
+            mesh.visible ? 'shown' : 'hidden',
+            `opacity ${first.opacity.toFixed(2)}`,
+            first.transparent ? 'blended' : 'solid',
+            `planes ${first.clippingPlanes?.length ?? 0}`,
+            first.userData['ownedByRig'] === true ? 'own' : 'shared',
+            first.userData['bedCopy'] === true ? 'bed copy' : '',
+          ].join(' '),
+        );
+      });
+      return out;
+    };
+    (globalThis as Record<string, unknown>)['__roomateSkins'] = read;
+    return () => {
+      delete (globalThis as Record<string, unknown>)['__roomateSkins'];
+    };
+  }, [scene]);
   useFrame((_, delta) => {
     if (object === undefined) return;
     const stand = object.interactAt;
@@ -239,6 +284,116 @@ function CatLineUp(): React.JSX.Element {
   );
 }
 
+/** A raccoon's drawn body on the glass, in CSS pixels. */
+interface Outline {
+  readonly name: string;
+  readonly top: number;
+  readonly bottom: number;
+  readonly left: number;
+  readonly right: number;
+}
+
+/**
+ * Dev only: `window.__roomateOutlines()` gives every raccoon's box on
+ * screen, off every vertex in the pose it is drawn in, so his share of the
+ * screen is measured and never read off a picture. Beside it, the count of
+ * shaders compiled and the lens, for the same script.
+ */
+function OutlineReader(): null {
+  const get = useThree((state) => state.get);
+  useEffect(() => {
+    const read = (): Outline[] => {
+      const { scene, camera, size } = get();
+      const found: Outline[] = [];
+      const p = new Vector3();
+      scene.traverse((node) => {
+        if (!(node instanceof SkinnedMesh) || !node.visible) return;
+        const mesh = node as SkinnedMesh;
+        const points = posedPoints(mesh);
+        const box = { top: Infinity, bottom: -Infinity, left: Infinity, right: -Infinity };
+        for (let i = 0; i < points.length; i += 3) {
+          p.fromArray(points, i).applyMatrix4(mesh.matrixWorld).project(camera);
+          const x = (p.x * 0.5 + 0.5) * size.width;
+          const y = (0.5 - p.y * 0.5) * size.height;
+          box.top = Math.min(box.top, y);
+          box.bottom = Math.max(box.bottom, y);
+          box.left = Math.min(box.left, x);
+          box.right = Math.max(box.right, x);
+        }
+        found.push({ name: mesh.name, ...box });
+      });
+      return found;
+    };
+    const host = window as unknown as {
+      __roomateOutlines?: () => Outline[];
+      __roomatePrograms?: () => number;
+      __roomateLens?: () => readonly number[];
+    };
+    host.__roomateOutlines = read;
+    /* How many shaders the room has compiled, and where the lens is with where it looks. */
+    host.__roomatePrograms = () => get().gl.info.programs?.length ?? 0;
+    host.__roomateLens = () => {
+      const { camera } = get();
+      const ahead = camera.getWorldDirection(new Vector3());
+      return [...camera.position.toArray(), ...ahead.toArray()].map(
+        (n) => Math.round(n * 100) / 100,
+      );
+    };
+  }, [get]);
+  return null;
+}
+
+/** `name=x,y,z` from the query, or null. */
+function devPoint3(query: URLSearchParams, name: string): readonly [number, number, number] | null {
+  const parts = (query.get(name) ?? '').split(',').map(Number);
+  const [x, y, z] = parts;
+  if (parts.length !== 3 || x === undefined || y === undefined || z === undefined) return null;
+  return parts.every(Number.isFinite) ? [x, y, z] : null;
+}
+
+/**
+ * Dev only: `eye=x,y,z&look=x,y,z` holds the camera at a fixed point looking
+ * at another, in the room's metres. For pictures of a wall, a window or what
+ * hangs on it, which the room's own camera looks down past. Mounted after
+ * the rig, so it has the last word each frame.
+ */
+function DevEye({ query }: { readonly query: URLSearchParams }): null {
+  const eye = useMemo(() => devPoint3(query, 'eye'), [query]);
+  const look = useMemo(() => devPoint3(query, 'look'), [query]);
+  const fov = Number(query.get('fov') ?? 'NaN');
+  useFrame(({ camera }) => {
+    if (eye === null || look === null) return;
+    if (Number.isFinite(fov) && camera instanceof PerspectiveCamera && camera.fov !== fov) {
+      camera.fov = fov;
+      camera.updateProjectionMatrix();
+    }
+    camera.position.set(eye[0], eye[1], eye[2]);
+    camera.lookAt(look[0], look[1], look[2]);
+    /* The near walls fade for this lens, as they do for the rig's own. */
+    wallFadeUniforms.uFadeEye.value.copy(camera.position);
+  });
+  return null;
+}
+
+/**
+ * Dev only: who else is in the loft for a picture: `sofa=<character>` sits
+ * one on the seat nearest the camera, the way the game seats him.
+ */
+function LoftHousehold({ query }: { readonly query: URLSearchParams }): React.JSX.Element {
+  const sofa = LOFT_3B.objects.find((one) => one.id === 'loft-sofa');
+  const picked = characterIdSchema.safeParse(query.get('sofa'));
+  const motion = useStaticMotion(2.4, 3.2, 90);
+  if (sofa !== undefined && picked.success) {
+    motion.current.action = 'sit';
+    motion.current.rest = restFrameFor(sofa, 'sit', 0) ?? null;
+  }
+  return (
+    <Suspense fallback={null}>
+      {picked.success ? <CharacterRig characterId={picked.data} motion={motion} /> : null}
+    </Suspense>
+  );
+}
+
 /** Dev only: the room with one raccoon in it, for screenshots and eyeballing. */
 export function RoomPreview({ query }: RoomPreviewProps): React.JSX.Element {
   const picked = characterIdSchema.safeParse(query.get('character'));
@@ -254,7 +409,9 @@ export function RoomPreview({ query }: RoomPreviewProps): React.JSX.Element {
   /* So `?debug=1` reads the body back: the lie-down spec measures it. */
   const body = useRef({ x: 0, y: 0, z: 0 }).current;
   /* `?room&place=<place id>` shows any interior the world has, not only the flat. */
-  const interior = INTERIORS[query.get('place') ?? ''];
+  /* `?room&home=loft-3b` is the rebuilt home, behind its flag until it is whole. */
+  const interior =
+    query.get(HOME_FLAG.query) === HOME_FLAG.loft ? LOFT_3B : INTERIORS[query.get('place') ?? ''];
   const resting = (interior?.objects ?? FLAT_3B.objects).find(
     (one) => one.id === query.get('rest'),
   );
@@ -262,7 +419,9 @@ export function RoomPreview({ query }: RoomPreviewProps): React.JSX.Element {
   const at = (query.get('at') ?? '').split(',').map(Number);
   const standing = at.length === 2 && at.every(Number.isFinite) ? at : undefined;
   const guestAt = (query.get('guest') ?? '').split(',').map(Number);
-  const guest = guestAt.length === 2 && guestAt.every(Number.isFinite) ? guestAt : undefined;
+  const guest = guestAt.length >= 2 && guestAt.every(Number.isFinite) ? guestAt : undefined;
+  const face = Number(query.get('face') ?? 'NaN');
+  if (Number.isFinite(face)) motion.current.facing = (face * Math.PI) / 180;
   if (standing !== undefined) {
     motion.current.x = standing[0] ?? 0;
     motion.current.z = standing[1] ?? 0;
@@ -285,12 +444,18 @@ export function RoomPreview({ query }: RoomPreviewProps): React.JSX.Element {
       <HouseScene
         plan={query.has('plan')}
         focus={aim}
+        {...(query.has('distance') ? { distance: Number(query.get('distance')) } : {})}
         extras={mess}
         {...(interior === undefined ? {} : { interior })}
       >
         <CostMeter />
+        <OutlineReader />
+        <DevEye query={query} />
+        {interior === LOFT_3B ? <LoftHousehold query={query} /> : null}
         <RestDriver query={query} motion={motion} />
-        {guest === undefined ? null : <Guest x={guest[0] ?? 0} z={guest[1] ?? 0} />}
+        {guest === undefined ? null : (
+          <Guest x={guest[0] ?? 0} z={guest[1] ?? 0} facing={guest[2] ?? 0} />
+        )}
         {query.has('ghost') ? <Ghosts characterId={characterId} at={aim} /> : null}
         {query.has('cats') ? <CatLineUp /> : null}
         {query.has('builds') ? (

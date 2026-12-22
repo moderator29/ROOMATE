@@ -3,7 +3,7 @@ import { GAIT_FEEL } from '@roomate/content';
 import { bodyAt, type BodyHere } from '../bodiesHere.ts';
 import { slipPast } from './slipPast.ts';
 
-const body = (x: number, z: number): BodyHere => bodyAt('gymbro', false, { x, z, facing: 0 });
+const body = (x: number, z: number): BodyHere => bodyAt('boss', true, { x, z, facing: 0 });
 const he = { x: 0, z: 0, facing: 0 };
 
 describe('slipping past somebody', () => {
@@ -22,6 +22,9 @@ describe('slipping past somebody', () => {
     /* His own place a frame ago, at a run on a slow phone, hides nobody. */
     expect(slipPast(he, [body(0, -0.24), body(0.5, 0)])).toBe(slipPast(he, [body(0.5, 0)]));
     expect(slipPast(he, [{ ...body(0.5, 0), resting: true }])).toBe(0);
+    /* Drawn a step aside from where he is, his own body is still not somebody to slip past. */
+    const own = body(0.3, 0);
+    expect(slipPast(he, [own], own.aside)).toBe(0);
     expect(slipPast(he, [body(GAIT_FEEL.pass.reachMetres + 0.1, 0)])).toBe(0);
   });
 

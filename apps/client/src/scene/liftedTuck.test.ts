@@ -76,7 +76,8 @@ describe('the wearer tucked under a sleeve', () => {
   it('gives a strip between his own cuff and his paw the colour of the paw', () => {
     /* His jumper to just past the cuff, then the paw. */
     const body = part(0.12, 'LeftForeArm', 0.8, 1.02, 1.1, 1.3);
-    body.uv.forEach((_, i) => ((body.uv as Float32Array)[i] = i < 16 ? 0.25 : 0.75));
+    const uv = body.uv as Float32Array;
+    for (let i = 0; i < uv.length; i += 1) uv[i] = i < 16 ? 0.25 : 0.75;
     for (let v = 8; v < 16; v += 1) (body.skinIndex as Uint16Array)[v * 4] = 4;
     const clothes = Uint8Array.from({ length: 24 }, (_, t) => (t < 16 ? 1 : 0));
     const { flat, hides } = tuck(body, sleeve, rim, { closed: false, clothes });

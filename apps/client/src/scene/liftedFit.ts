@@ -196,11 +196,6 @@ export interface CoverRule {
   /** How far through the cloth a body may stand and still be hidden rather than poke out. */
   readonly through: number;
   /**
-   * How far through it may stand and be hidden when it is an island: a bulge
-   * with covered body all round it. What runs on out into the open is not.
-   */
-  readonly island: number;
-  /**
    * How far from the cloth, through it or past its end, the wearer's own
    * trunk and limbs are hidden: under a garment his own clothes are not
    * drawn, to the wrist and the ankle.
@@ -208,24 +203,14 @@ export interface CoverRule {
   readonly own: number;
   /** How deep under the cloth is still under it. */
   readonly under: number;
-  /** How deep under a collar a neck is hidden: no deeper, or the collar stands round a hole. */
-  readonly underCollar: number;
-  /** How far along his own surface from the open tail its root runs: the cloth's reach and a little. */
-  readonly tailRoot: number;
 }
 
 /** In the cast's bind space, where a raccoon stands two units tall. */
 export const COVER: CoverRule = {
   through: 0.045,
-  island: 0.16,
   own: 0.2,
   under: 0.24,
-  underCollar: 0.04,
-  tailRoot: 0.24,
 };
-
-/** Where fur overhangs a collar. */
-const COLLAR = new Set(['Neck', 'Head', 'HeadTop_End', 'headfront']);
 
 /** Inside the outer cloth by less than this, an inner triangle would flicker through it. */
 const TOO_CLOSE_UNDER = 0.012;

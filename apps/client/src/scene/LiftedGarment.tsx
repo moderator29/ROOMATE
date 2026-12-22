@@ -285,7 +285,7 @@ function wholeOf(body: SkinnedMesh): BufferGeometry {
 /* ------------------------------------------------------------------ */
 
 /** What of the wearer is under a garment: bare feet leave his shoes out and tuck nothing. */
-type Under = Pick<Tucked, 'hides'> & Partial<Tucked>;
+type Under = { readonly hides: Uint8Array } & Partial<Pick<Tucked, 'position' | 'flat'>>;
 
 interface Fit {
   readonly geometry: BufferGeometry;

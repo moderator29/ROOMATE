@@ -103,7 +103,7 @@ export function tuck(
   const triangles = body.index.length / 3;
   const welded = weld(body.position);
   const position = Float32Array.from(body.position);
-  const reach = Math.max(rule.own, rule.under, rule.island);
+  const reach = Math.max(rule.own, rule.under);
   const grid = new ClothGrid(cloth, rimEdge, 0.04, reach);
   const lies = reachOf(body, cloth);
   const joint = leadOf(body);

@@ -18,7 +18,10 @@
  * big raccoon head to the neck and the shoulders as well, up past the eyes,
  * so a turn or a step sheared the face by up to 14 cm at the muzzle, and
  * glasses that are part of the art slid off it (22 December). From the head
- * joint up it is all head, blended in over the jaw.
+ * joint up it is all head, blended in over the jaw. The ruff hangs below the
+ * joint, and the tool had given its hem to the arms, so it is let go of them:
+ * held at the top by the head and at the hem by a hanging arm it was
+ * pulled out into spikes (`freeRuff`).
  *
  * The armpits are `armpitWeights.ts`.
  *
@@ -57,6 +60,13 @@ const HEAD_FULL = 0.045;
 /** A raised paw is never head. */
 const PAW_BONE = /(Arm|Hand\w*)$/;
 
+/**
+ * Skin the head holds this much of, against what an arm does, is ruff and
+ * lets go of the arm. Less, and the change of hands is squeezed into one row
+ * of a coarse ruff and pulls there instead.
+ */
+const RUFF_FULL = 0.4;
+
 const done = new WeakSet<BufferGeometry>();
 
 function smooth(from: number, to: number, x: number): number {
@@ -78,6 +88,42 @@ export function bindPlace(mesh: SkinnedMesh, name: RegExp): Vector3 | null {
   return new Vector3()
     .setFromMatrixPosition(world)
     .applyMatrix4(new Matrix4().copy(mesh.bindMatrix).invert());
+}
+
+/**
+ * Gives the head what an arm was given of the ruff.
+ *
+ * The bodies were modelled with their arms out, the ruff lying along the
+ * shoulder, and its hem was shared between the head and the upper arm. With
+ * the top of the same fur given to the head outright (`steadyHead`), an arm
+ * at his side drew the hem down after it: spikes under both cheeks, 7.5% of
+ * the Shopkeeper's height too long as he walked (found 22 December).
+ */
+function freeRuff({ geometry, skeleton }: SkinnedMesh): void {
+  const names = skeleton.bones.map((bone) => bone.name.replace(/:/g, ''));
+  const headIndex = names.findIndex((name) => /Head$/.test(name));
+  if (headIndex < 0) return;
+  const isArm = names.map((name) => PAW_BONE.test(name));
+  const weights = geometry.getAttribute('skinWeight');
+  const joints = geometry.getAttribute('skinIndex');
+  for (let i = 0; i < weights.count; i += 1) {
+    let own = -1;
+    let arm = 0;
+    for (let s = 0; s < 4; s += 1) {
+      const joint = joints.getComponent(i, s);
+      const weight = weights.getComponent(i, s);
+      if (isArm[joint] === true) arm += weight;
+      if (joint === headIndex && weight > 0) own = s;
+    }
+    if (own < 0 || arm <= 0) continue;
+    const head = weights.getComponent(i, own);
+    const share = smooth(0, RUFF_FULL, head / (head + arm));
+    for (let s = 0; s < 4; s += 1) {
+      if (isArm[joints.getComponent(i, s)] === true)
+        weights.setComponent(i, s, weights.getComponent(i, s) * (1 - share));
+    }
+    weights.setComponent(i, own, head + arm * share);
+  }
 }
 
 /** Gives the head joint everything above it, whoever the rigger gave it to. */
@@ -322,6 +368,8 @@ export function mendSkin(mesh: SkinnedMesh, of: 'body' | 'cloth', tall?: number)
   if (of === 'body') partFeet(mesh);
   /* After the feet: closing them gives the mesh new vertices. */
   easeArmpits(mesh, height);
+  /* After the armpits, which are eased as they would be without it. */
+  if (of === 'body') freeRuff(mesh);
   geometry.getAttribute('skinWeight').needsUpdate = true;
   geometry.getAttribute('skinIndex').needsUpdate = true;
 }

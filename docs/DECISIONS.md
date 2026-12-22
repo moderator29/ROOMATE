@@ -4244,7 +4244,6 @@ Builds the entry above. What was decided, and why.
 - **A scene's own `sleep-bed` clip is ignored in a staged bed**, where it would lay the old pose inside the new one. The clip stays for the films that play it away from a bed frame.
 - `tools/dev/shoot-sequence.ts` and `?motion=` (`apps/client/src/dev/MotionStage.tsx`) are how any action is judged from now on: one raccoon, one object, the page's own clock, tiled stills.
 
-
 ## 22 December 2026: navigation becomes five places
 
 Decided by the coordinator under the founder's delegation ("any big decisions please think of the best way that help the platform").
@@ -4332,6 +4331,7 @@ The independent audit found play money living in the browser (`profile.coinsMino
 - **22 December 2026: `pg` 8.23.1 is added to the game server** (and `@types/pg` 8.23.1 for its types), the first new dependency of this work. Why: the purse must be kept in Postgres before a second server process can run, and the game server must connect as a database role of its own rather than hold the service-role key, which rules out the REST interface the other server code uses with a key. `pg` is the standard Postgres client for Node, with no native build step. The store is written against a one-method interface, so the library is used in one file (`apps/server/src/purse/postgresStore.ts`).
 - **The game server's database credential is a least-privilege login role,** a member of `roomate_game`, which can execute `purse_read` and `purse_write` and nothing else. One variable, `PURSE_DATABASE_URL`. Creating the role on the hosted project is the founder's step (`docs/DEPLOY.md`, "The purse").
 - **Coin between players moves through the purse** (`Purse.give`, one write), not Supabase's `send_coin`. Guests can send and take Coin; a visit's pocket money cannot. A token in the intent is no longer read: who pays is the connection. The server's Supabase link is now used only to ask who a signed-in player is. `send_coin`, `buy_item` and `sell_item` are still called by client files (`lib/economy.ts`, `lib/wallet.ts`, `screens/account/LiveShop.tsx`, `net/play/SendCoinSheet.tsx` reads the old shape); the migration that drops them follows the deletion of those files, which are commerce's.
+
 ## 22 December 2026: bodies take up room (lane `bodies`)
 
 - **Doors open for whoever may go through them, before he gets there**, stop against a body, and stay open while somebody stands in the way. A locked door stays shut, and one being knocked at stays shut until the knock is done.
@@ -4405,6 +4405,7 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **Sitting down takes 2.1 seconds and getting up 1.5**, 0.7 when he has already been sent somewhere. It was 0.6 and 0.45, which was a slide.
 - **What places a staged body runs after his clip**, called by the body itself. The rig joined the frame loop before the model did, so a clip could overwrite planted feet.
 - **Taken from `d21-bodies`, not merged:** the open sofa's model and data, `REST.seat` and `REST.cutFor`, `seatMeasure.ts` and its test, the seat part of `rest.ts` and `restFit.ts`, and the sofa points in `kindPoints.ts`. The glass house's two sofas now have their stand point on the floor in front of them.
+
 ### 22 December 2026, later rulings (coordinator)
 
 - **The level.** Every view is scored on the eight lines of `docs/design/THE-LEVEL.md`; the lowest line is the score; under 8 is not rolled out. The founder's target is 9.

@@ -48,6 +48,10 @@ class TestHouse extends HouseRoom {
     return purse;
   }
 
+  protected override sendsCoin(): boolean {
+    return true;
+  }
+
   protected override reconnectSeconds(): number {
     return reconnectSeconds;
   }

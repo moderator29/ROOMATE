@@ -50,6 +50,10 @@ class TestHouse extends HouseRoom {
   protected override purse(): Purse {
     return purse;
   }
+
+  protected override sendsCoin(): boolean {
+    return true;
+  }
 }
 
 let test: TestServer;

@@ -189,9 +189,21 @@ export type GiftId = z.infer<typeof giftIdSchema>;
 /** A Colyseus session id, as a client may name one. */
 export const sessionIdSchema = z.string().min(1).max(32);
 
+/** One press that moves Coin to another player. */
+export const transferRequestIdSchema = z
+  .string()
+  .min(6)
+  .max(40)
+  .regex(/^[A-Za-z0-9-]+$/);
+
 export const giftIntentSchema = z.object({
   to: sessionIdSchema,
   giftId: giftIdSchema,
+  /**
+   * The client's own id for the press, sent again on every retry of it: the
+   * same id gives once. Without one, a retry is a second gift.
+   */
+  requestId: transferRequestIdSchema.optional(),
 });
 export type GiftIntent = z.infer<typeof giftIntentSchema>;
 
@@ -567,6 +579,8 @@ export const SOCIAL_REFUSALS = [
   'link',
   /** The word filter caught it. Nothing was sent. */
   'unkind',
+  /** Coin does not move between players on this server (`PURSE_SEND_COIN`). */
+  'unavailable',
 ] as const;
 export const socialRefusalSchema = z.enum(SOCIAL_REFUSALS);
 export type SocialRefusal = z.infer<typeof socialRefusalSchema>;

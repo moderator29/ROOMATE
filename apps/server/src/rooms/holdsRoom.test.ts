@@ -30,6 +30,10 @@ import {
 let reconnectSeconds = 30;
 
 class TestHouse extends HouseRoom {
+  protected override sendsCoin(): boolean {
+    return true;
+  }
+
   protected override reconnectSeconds(): number {
     return reconnectSeconds;
   }

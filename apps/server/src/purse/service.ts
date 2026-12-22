@@ -52,6 +52,9 @@ import { MemoryPurseStore, type PurseStore } from './store.js';
 /** How many times a write is retried when somebody else wrote first. */
 const WRITE_TRIES = 5;
 
+/** How long after a debt could not be paid it is tried again, in milliseconds. */
+const SETTLE_AGAIN_MS = 2000;
+
 /** For a write that moves no coins: no ledger line is added, so the mark is never used. */
 const NO_MARK = { intentId: '', type: '', id: '', count: 1 } as const;
 
@@ -249,13 +252,34 @@ export class Purse {
   }
 
   async view(playerId: string, before?: number, limit?: number): Promise<PurseView> {
+    return viewOf(await this.arrive(playerId), before, limit);
+  }
+
+  /**
+   * The record of a player who has just turned up, with what they owe paid.
+   *
+   * A debt is left by a process that died between the two writes of a gift.
+   * If it cannot be paid now either, it stays written down and the player is
+   * let in all the same.
+   */
+  async arrive(playerId: string): Promise<PurseRecord> {
     const record = await this.read(playerId);
-    // A debt left by a process that died: pay it now that somebody is looking.
-    if (record.owed.length > 0) {
-      await this.settle(playerId);
-      return viewOf(await this.read(playerId), before, limit);
+    if (record.owed.length === 0) return record;
+    await this.#settleOrLater(playerId);
+    return this.read(playerId);
+  }
+
+  /** Pay what is owed; when it cannot be written, try once more shortly. Never throws. */
+  async #settleOrLater(playerId: string, again = true): Promise<number[]> {
+    try {
+      return await this.settle(playerId);
+    } catch (error) {
+      console.error('Coin owed to another purse could not be paid yet:', error);
+      if (again) {
+        setTimeout(() => void this.#settleOrLater(playerId, false), SETTLE_AGAIN_MS).unref();
+      }
+      return [];
     }
-    return viewOf(record, before, limit);
   }
 
   /**
@@ -380,15 +404,17 @@ export class Purse {
    * once, and clears the debt. If the process dies in between, the debt is
    * still in the record and is settled the next time the purse is read.
    *
-   * Returns the giver's answer and, when it was settled now, what the taker
-   * has afterwards.
+   * Throws only when nothing was written. Returns the giver's answer and,
+   * when it was settled now, what the taker has afterwards; null means the
+   * coins are owed and will be paid.
    */
   async give<A>(
     fromId: string,
     decide: (record: PurseRecord) => Decision<A>,
   ): Promise<{ answer: A; takerBalanceMinor: number | null }> {
     const answer = await this.apply(fromId, decide);
-    const balances = await this.settle(fromId);
+    // Taken and owed is given: that the second write has to wait is not a no.
+    const balances = await this.#settleOrLater(fromId);
     return { answer, takerBalanceMinor: balances.at(-1) ?? null };
   }
 

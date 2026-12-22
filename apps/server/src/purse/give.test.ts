@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest';
 import { PURSE, coins } from '@roomate/content';
 import { STARTER_PURSE_RULES, debit } from '@roomate/sim';
 import { adopt, balanceOf, type Decision, type PurseRecord } from './ledger.js';
-import { Purse, PurseBusy } from './service.js';
+import { Purse } from './service.js';
 import { MemoryPurseStore, type PurseStore } from './store.js';
 
 const AMOUNT = coins(50);
@@ -77,9 +77,11 @@ describe('giving', () => {
       },
     };
     const crashing = new Purse(dying, STARTER_PURSE_RULES);
-    await expect(
-      crashing.give(a.playerId, takeFor(b.playerId, 'gift-0001')),
-    ).rejects.toBeInstanceOf(PurseBusy);
+    // Given, though not there yet: an error here would be read as "nothing moved".
+    expect(await crashing.give(a.playerId, takeFor(b.playerId, 'gift-0001'))).toEqual({
+      answer: true,
+      takerBalanceMinor: null,
+    });
     // The coins have left the giver and are written down as owed: not lost.
     const giver = await store.read(a.playerId);
     expect(giver === null ? 0 : balanceOf(giver)).toBe(PURSE.start - AMOUNT);

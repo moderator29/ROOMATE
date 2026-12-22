@@ -760,6 +760,23 @@ export function decideJarPay(
   };
 }
 
+/** What a transfer out of this purse was: who it was for, and how much. */
+export interface PastTransfer {
+  readonly to: string;
+  readonly amountMinor: number;
+  /** What it was: the gift's id, or `send`. */
+  readonly id: string;
+}
+
+/** The transfer this purse made under that id, or undefined if it made none. */
+export function transferOf(record: PurseRecord, transferId: string): PastTransfer | undefined {
+  const index = record.marks.findIndex((mark) => mark.intentId === transferId);
+  const mark = record.marks[index];
+  const txn = record.till.holdings.wallet.ledger[index];
+  if (mark === undefined || txn === undefined) return undefined;
+  return { to: txn.counterparty, amountMinor: txn.amountMinor, id: mark.id };
+}
+
 /** Every payment this purse made into that home's jar since `since`, oldest first. */
 export function jarPaymentsOf(
   record: PurseRecord,

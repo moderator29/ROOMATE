@@ -169,7 +169,7 @@ import {
   characterIdSchema,
   type InteractVerb,
   type SimEvent,
-  type GiftId,
+  type GiftIntent,
   type SocialRefusal,
   type VehicleBoughtMessage,
   type VehicleRefusedMessage,
@@ -270,6 +270,8 @@ import {
   type Mark,
   type PurseRecord,
   jarPaymentsOf,
+  transferOf,
+  type PastTransfer,
   type JarPayAnswer,
 } from '../purse/ledger.js';
 import {
@@ -1038,7 +1040,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
      * number — outbound only, as the server's own statement of what it did.
      */
     this.#on(CLIENT_MESSAGE.gift, giftIntentSchema, (client, data) => {
-      void this.#handleGift(client, data.to, data.giftId);
+      void this.#handleGift(client, data);
     });
 
     /*
@@ -2444,6 +2446,31 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       return purseId === undefined || isSessionPurse(purseId) ? null : purseId;
     };
     const fromPurse = lasting(fromId);
+    // One id for both ends of the transfer: the giver's line and the taker's.
+    const transferId = `coin-${fromPurse ?? ''}-${intent.requestId}`;
+    if (fromPurse !== null) {
+      // This press may have gone through before, in a room that is gone.
+      const past = await this.#pastTransfer(fromPurse, transferId);
+      if (past === null) {
+        refuse('failed');
+        return;
+      }
+      if (past !== undefined) {
+        const paidTo = lasting(intent.to)?.toLowerCase();
+        if (past.amountMinor !== intent.amountMinor || (paidTo ?? past.to) !== past.to) {
+          refuse('failed');
+          return;
+        }
+        client.send(PRESENCE_MESSAGE.coinResult, {
+          ok: true,
+          requestId: intent.requestId,
+          to: intent.to,
+          amountMinor: past.amountMinor,
+          balanceMinor: giver.coinsMinor,
+        } satisfies CoinResult);
+        return;
+      }
+    }
     const toPurse = lasting(intent.to);
     const now = Date.now();
     const fromSocial = this.#social.get(fromId);
@@ -2474,17 +2501,16 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     // Stamped before the write, so a second tap during it is `too-soon`.
     this.#lastCoin.set(fromId, now);
 
-    // One id for both ends of the transfer: the giver's line and the taker's.
-    const transferId = `coin-${fromPurse}-${intent.requestId}`;
     const mark = { intentId: transferId, type: 'coin', id: 'send', count: 1 };
     type Taken = { ok: true; leftMinor: number } | { ok: false; code: CoinRefusal };
     let result: CoinResult;
+    let landed = false;
     try {
       const gave = await this.#purse.give<Taken>(fromPurse, (record) => {
         const wallet = record.till.holdings.wallet;
-        // This press was written before, by a room that has since forgotten it.
-        if (record.marks.some((line) => line.intentId === transferId)) {
-          return { answer: { ok: true, leftMinor: wallet.balanceMinor } };
+        // Written a moment ago from another room: asked again, it is answered from the record.
+        if (transferOf(record, transferId) !== undefined) {
+          return { answer: { ok: false, code: 'too-soon' } };
         }
         if (wallet.balanceMinor < intent.amountMinor)
           return { answer: { ok: false, code: 'short' } };
@@ -2513,6 +2539,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
           next: adopt(record, { wallet: paid.wallet, owed }, mark, now),
         };
       });
+      landed = gave.takerBalanceMinor !== null;
       result = gave.answer.ok
         ? {
             ok: true,
@@ -2534,13 +2561,27 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       this.#coinAnswers.delete(oldest.value);
     }
     client.send(PRESENCE_MESSAGE.coinResult, result);
-    if (!result.ok) return;
+    // Not there yet is not told as there: it shows in their purse when it is.
+    if (!result.ok || !landed) return;
     const receiver = this.clients.find((other) => other.sessionId === intent.to);
     receiver?.send(PRESENCE_MESSAGE.coinReceived, {
       from: fromId,
       name: giver.name,
       amountMinor: intent.amountMinor,
     });
+  }
+
+  /** What a press moved before now; undefined for nothing, null when the purse cannot be read. */
+  async #pastTransfer(
+    purseId: string,
+    transferId: string,
+  ): Promise<PastTransfer | undefined | null> {
+    try {
+      return transferOf(await this.#purse.read(purseId), transferId);
+    } catch (error) {
+      console.error('A purse could not be read for a press:', error);
+      return null;
+    }
   }
 
   /**
@@ -2558,9 +2599,9 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     guest: PresenceJoin['guest'],
   ): Promise<PurseRecord | null> {
     try {
-      if (profile !== null) return await this.#purse.read(accountPlayerId(profile));
+      if (profile !== null) return await this.#purse.arrive(accountPlayerId(profile));
       if (guest !== undefined && (await this.#purse.isGuest(guest.playerId, guest.secret))) {
-        return await this.#purse.read(guest.playerId);
+        return await this.#purse.arrive(guest.playerId);
       }
     } catch (error) {
       // The store did not answer. They still get in, on pocket money.
@@ -3183,14 +3224,46 @@ export class HouseRoom extends Room<{ state: HouseState }> {
    * handed one back. Taking the coins and owing them to the taker is one
    * write to the giver's purse, so they are never taken and not given.
    */
-  async #handleGift(client: Client, toId: string, giftId: GiftId): Promise<void> {
+  async #handleGift(client: Client, intent: GiftIntent): Promise<void> {
     // The flat's pocket money stays in the flat. Strangers move real Coin.
     if (!this.isFlat) return;
+    // A priced gift is Coin sent to another player: the same switch, before anything is read.
+    if (!this.sendsCoin()) {
+      this.#refuse(client, 'gift', 'unavailable');
+      return;
+    }
+    const { to: toId, giftId, requestId } = intent;
     const fromId = client.sessionId;
     const giver = this.state.players.get(fromId);
     const taker = this.state.players.get(toId);
     const fromPurse = this.#purseIds.get(fromId);
     if (!giver || this.#socialOf(fromId) === undefined || fromPurse === undefined) return;
+    const transferId =
+      requestId === undefined
+        ? `gift-${fromId}-${String(Date.now())}`
+        : `gift-${fromPurse}-${requestId}`;
+    if (requestId !== undefined) {
+      // This press may have gone through before, here or in a room that is gone.
+      const past = await this.#pastTransfer(fromPurse, transferId);
+      if (past === null || (past !== undefined && past.id !== giftId)) {
+        this.#refuse(client, 'gift', 'failed');
+        return;
+      }
+      if (past !== undefined) {
+        // Told to the giver alone: nothing has moved for anybody else to see.
+        const again: SimEvent = {
+          kind: 'gift',
+          from: fromId,
+          to: toId,
+          giftId,
+          amountMinor: past.amountMinor,
+          fromBalanceMinor: giver.coinsMinor,
+          toBalanceMinor: taker?.coinsMinor ?? 0,
+        };
+        client.send(SERVER_MESSAGE.simEvents, [again]);
+        return;
+      }
+    }
     const toPurse = this.#purseIds.get(toId);
     const toRecord = this.#purses.get(toId);
     if (!taker || toPurse === undefined || toRecord === undefined) {
@@ -3216,7 +3289,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     try {
       const now = Date.now();
       const mark = {
-        intentId: `gift-${fromId}-${String(now)}`,
+        intentId: transferId,
         type: 'gift',
         id: giftId,
         count: 1,
@@ -3228,6 +3301,10 @@ export class HouseRoom extends Room<{ state: HouseState }> {
         gave = await this.#purse.give<Taken>(fromPurse, (record) => {
           const fromSocial = this.#socialOf(fromId);
           if (fromSocial === undefined) return { answer: { ok: false, code: 'gone' } };
+          // Written a moment ago from another room: asked again, it is answered from the record.
+          if (transferOf(record, transferId) !== undefined) {
+            return { answer: { ok: false, code: 'too-soon' } };
+          }
           const wallet = record.till.holdings.wallet;
           const verdict = reviewGift({
             giftId,
@@ -3273,7 +3350,8 @@ export class HouseRoom extends Room<{ state: HouseState }> {
         this.#refuse(client, 'gift', taken.code);
         return;
       }
-      const given = gave.takerBalanceMinor ?? balanceOf(toRecord) + taken.amountMinor;
+      // Owed and not there yet: what they have is what they had.
+      const given = gave.takerBalanceMinor ?? balanceOf(toRecord);
 
       const fromSocial = this.#socialOf(fromId);
       if (fromSocial !== undefined) {

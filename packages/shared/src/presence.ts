@@ -18,6 +18,7 @@ import {
   playerNameSchema,
   roomCodeSchema,
   sessionIdSchema,
+  transferRequestIdSchema,
 } from './protocol.js';
 import { purseGuestKeySchema } from './purse.js';
 
@@ -103,11 +104,7 @@ export type PresenceJoin = z.infer<typeof presenceJoinSchema>;
  */
 export const coinSendIntentSchema = z
   .object({
-    requestId: z
-      .string()
-      .min(6)
-      .max(40)
-      .regex(/^[A-Za-z0-9-]+$/),
+    requestId: transferRequestIdSchema,
     to: sessionIdSchema,
     amountMinor: z.number().int().positive().max(100_000_000),
     /** No longer read: who is paying is the connection. Kept so an older client is not refused. */

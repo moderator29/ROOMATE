@@ -620,7 +620,6 @@ export function CounterScene({
                 clip={CLIP_OF[mood]}
                 turn={turn}
                 rock={false}
-                build={KEEPER.build}
                 settle={settle}
                 onSeated={onReady}
               />

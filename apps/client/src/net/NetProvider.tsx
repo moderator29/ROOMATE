@@ -12,6 +12,8 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState } from 
 import type { CharacterId } from '@roomate/shared';
 import type { MoverState } from '@roomate/sim';
 import { useCounterOrder } from '../state/counterOrder.ts';
+import { useGiftPress } from '../state/giftPress.ts';
+import { plugTills, unplugTills } from './tills.ts';
 import { useComedy } from '../state/comedy.ts';
 import type {
   EmoteMark,
@@ -201,10 +203,7 @@ export function NetProvider({
       onStatus: (status, failure) => {
         if (live.current !== connection) return;
         if (failure?.kind === 'roomNotFound') joined.current = null;
-        // The counters order through the room only while there is one to answer.
-        useCounterOrder
-          .getState()
-          .setSender(status === 'connected' ? (intent) => connection.orderAtCounter(intent) : null);
+        plugTills(connection, { status, area });
         // A bit waiting on this player is answered through the room while there is one.
         useComedy
           .getState()
@@ -290,6 +289,9 @@ export function NetProvider({
       onSimEvent: (event) => {
         if (live.current !== connection) return;
         for (const listener of listeners.current) listener(event);
+        if (event.kind === 'gift' && event.from === connection.sessionId) {
+          useGiftPress.getState().answered();
+        }
       },
       onPing: (ms) => {
         if (live.current !== connection) return;
@@ -298,6 +300,7 @@ export function NetProvider({
       onSocialRefused: (refused) => {
         if (live.current !== connection) return;
         useNetStore.getState().setRefused(refused);
+        if (refused.of === 'gift') useGiftPress.getState().answered();
       },
       onChat: (line) => {
         if (live.current !== connection) return;
@@ -448,7 +451,7 @@ export function NetProvider({
       // Each mount owns its own connection, so React's development
       // double-mount can never close the one that is actually playing.
       if (live.current === connection) live.current = null;
-      useCounterOrder.getState().setSender(null);
+      unplugTills();
       ticketWire.plug(null);
       remotes.current.clear();
       pending.current = [];
@@ -471,7 +474,9 @@ export function NetProvider({
         sendInteract: (objectId, verb) => live.current?.sendInteract(objectId, verb),
         sendEmote: (mark) => live.current?.sendEmote(mark),
         sendSay: (phraseId) => live.current?.sendSay(phraseId),
-        sendGift: (to, giftId) => live.current?.sendGift(to, giftId),
+        sendGift: (to, giftId) => {
+          useGiftPress.getState().press(to, giftId);
+        },
         sendReach: (openTo) => live.current?.sendReach(openTo),
         sendReport: (about, reasonId) => live.current?.sendReport(about, reasonId),
         sendChat: (text) => live.current?.sendChat(text),

@@ -44,13 +44,13 @@ import {
   type SimClock,
   type StayStage,
 } from '@roomate/sim';
-import { Button, CoinChip, Sheet, tap } from '../../ui/index.ts';
+import { Button, CoinChip, Sheet } from '../../ui/index.ts';
 import { useToasts } from '../../state/toasts.ts';
 import { useMend } from '../../state/mend.ts';
 import { playSound } from '../../audio/bus.ts';
 import { KeeperFace } from '../venue/KeeperFace.tsx';
 import type { GameApi } from '../../game/types.ts';
-import promptStyles from '../venue/prompt.module.css';
+import { PromptPill } from '../venue/PromptPill.tsx';
 import styles from './mend.module.css';
 import { OnDutyList } from '../people/OnDutyList.tsx';
 
@@ -170,46 +170,30 @@ export function MendVisit({
       ) : null}
 
       {spot === 'desk' && !open ? (
-        <button
-          type="button"
-          className={promptStyles.prompt}
-          data-testid="mend-desk-prompt"
-          onClick={() => {
-            tap();
+        <PromptPill
+          icon={<HeartPulse size={20} strokeWidth={2.6} aria-hidden />}
+          label={MEND_COPY.deskPrompt}
+          note={deskName}
+          testId="mend-desk-prompt"
+          onPress={() => {
             setSaid(null);
             setOpen(true);
           }}
-        >
-          <span className={promptStyles.icon}>
-            <HeartPulse size={20} strokeWidth={2.6} aria-hidden />
-          </span>
-          <span className={promptStyles.text}>
-            <span>{MEND_COPY.deskPrompt}</span>
-            <span className={promptStyles.note}>{deskName}</span>
-          </span>
-        </button>
+        />
       ) : null}
 
       {spot === 'bed' && stage === 'called' ? (
-        <button
-          type="button"
-          className={promptStyles.prompt}
-          data-testid="mend-bed-prompt"
-          onClick={() => {
-            tap();
+        <PromptPill
+          icon={<BedDouble size={20} strokeWidth={2.6} aria-hidden />}
+          label={MEND_COPY.lieDown}
+          note="Bed one"
+          testId="mend-bed-prompt"
+          onPress={() => {
             const done = lieDown(now);
             if (done.ok) playSound('bed');
             toast(done.line, done.ok ? 'info' : 'warning');
           }}
-        >
-          <span className={promptStyles.icon}>
-            <BedDouble size={20} strokeWidth={2.6} aria-hidden />
-          </span>
-          <span className={promptStyles.text}>
-            <span>{MEND_COPY.lieDown}</span>
-            <span className={promptStyles.note}>Bed one</span>
-          </span>
-        </button>
+        />
       ) : null}
 
       <Sheet

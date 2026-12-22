@@ -14,7 +14,6 @@ import {
 } from '@roomate/content';
 import { ITEM_PLACES, type ItemPlace, type OwnedItem } from '@roomate/sim';
 import { Badge, Button, Chip, EmptyState, Modal, Sheet, TabBar, vars } from '../ui/index.ts';
-import { Coin } from '../kit/index.ts';
 import { Figure } from './lifekit/Figure.tsx';
 import { LifeLayout } from './lifekit/LifeLayout.tsx';
 import { LifeSection } from './lifekit/LifeSection.tsx';
@@ -30,6 +29,7 @@ import { ItemIcon } from './parts/itemIcons.tsx';
 import { AboveSheet } from './lifekit/AboveSheet.tsx';
 import { ScreenSheet } from '../shell/ScreenSheet.tsx';
 import styles from './parts/itemGrid.module.css';
+import { CoinMark } from './parts/Coins.tsx';
 
 /**
  * The bag: every thing the player owns, and where each one is.
@@ -146,7 +146,7 @@ export function InventoryScreen(): React.JSX.Element {
                 notes={[
                   <>
                     {t('inventory.worth')}
-                    <Coin className={styles.coin} />
+                    <CoinMark size={16} />
                     {formatCoinsFull(worth)}
                   </>,
                 ]}
@@ -283,7 +283,7 @@ export function InventoryScreen(): React.JSX.Element {
               <dd className={styles.receiptValue}>{formatNumber(open.count)}</dd>
               <dt className={styles.receiptLabel}>{t('inventory.paid')}</dt>
               <dd className={styles.receiptValue}>
-                <Coin className={styles.coin} />
+                <CoinMark size={16} />
                 {formatCoinsFull(open.paidMinor)}
               </dd>
               <dt className={styles.receiptLabel}>{SHELF[open.place].label}</dt>
@@ -443,7 +443,7 @@ export function InventoryScreen(): React.JSX.Element {
               <span className={styles.name}>{buyable(selling.itemId)?.name ?? ''}</span>
               <span className={styles.line}>{t('inventory.sell.line')}</span>
               <span className={styles.price}>
-                <Coin className={styles.coin} />
+                <CoinMark size={18} />
                 {formatCoinsFull(sellPriceMinor(selling.itemId))}
               </span>
             </div>

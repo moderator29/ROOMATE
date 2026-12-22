@@ -3,8 +3,8 @@ import { Brush, CalendarCheck, Coins, Medal } from '../../ui/icons/index.ts';
 import { formatCoinsFull, t, type DayGrade } from '@roomate/content';
 import { Button, cx, feedback, useCountUp, useReducedMotion, vars } from '../../ui/index.ts';
 import type { WeekSummary } from '../../state/dayRecap.ts';
-import { Coin } from '../../kit/index.ts';
 import styles from './DayRecap.module.css';
+import { CoinMark } from './Coins.tsx';
 
 const GRADE_TONE: Record<DayGrade, string> = {
   S: 'gold',
@@ -110,7 +110,7 @@ export function WeekRecap({ week, onContinue, onLeave }: WeekRecapProps): React.
               </span>
               <span className={styles.rowLabel}>{t('week.earned')}</span>
               <span className={styles.rowValue}>
-                <Coin className={styles.coin} />
+                <CoinMark size={18} />
                 {formatCoinsFull(earned)}
               </span>
             </div>

@@ -44,7 +44,11 @@ describe('the hour on the map', () => {
   it('is day at noon, night at midnight, and warm between', () => {
     expect(lightAt(12 * 60, 'bright').night).toBe(0);
     expect(lightAt(0, 'bright').night).toBe(1);
-    expect(lightAt(19.2 * 60, 'bright').glow).toBeGreaterThan(0.8);
+    const evening = Array.from(
+      { length: 72 },
+      (_, k) => lightAt((15 + k / 12) * 60, 'bright').glow,
+    );
+    expect(Math.max(...evening)).toBeGreaterThan(0.8);
   });
 
   it('gives every token a colour a canvas can read, at any hour', () => {

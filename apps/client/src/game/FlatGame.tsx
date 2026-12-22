@@ -87,6 +87,7 @@ import { ContainerContents } from '../scene/things/ContainerContents.tsx';
 import { Joystick } from '../input/Joystick.tsx';
 import { useInput, type InputSource } from '../input/useInput.ts';
 import { Hud } from '../hud/Hud.tsx';
+import { StickFlag } from '../hud/HudFlags.tsx';
 import { WayOut } from '../hud/WayOut.tsx';
 import { StreetHud } from '../hud/StreetHud.tsx';
 import { Footsteps } from '../audio/Footsteps.tsx';
@@ -1095,6 +1096,7 @@ export function FlatGame({
         {inFlat ? <ShowcaseOverlay /> : null}
         <PlayNetBar selfAt={focus} />
         <ContextTheme />
+        <StickFlag />
         {inFlat ? (
           <Hud game={game} {...(onSettings === undefined ? {} : { onSettings })} />
         ) : (

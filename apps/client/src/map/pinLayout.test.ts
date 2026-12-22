@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { HOME_UNIT } from '@roomate/content';
-import { landmarkAt } from './draw/landmarks/anchors.ts';
+import { landmarkAt, landmarkBox } from './draw/landmarks/anchors.ts';
 import { cityDrawing } from './draw/city.ts';
 import { projectorOf, toScreen } from './draw/projection.ts';
 import { fitView, viewAt } from './motion.ts';
-import { areaNames, placePins, signposts } from './pinLayout.ts';
+import { cityView } from './cityView.ts';
+import { areaNames, nameWidth, placePins, signposts } from './pinLayout.ts';
 import { REGISTRY, playerPoint } from './registry.ts';
 
 const FRAME = { width: 390, height: 844, left: 0, right: 0, top: 64, bottom: 150 };
@@ -61,6 +62,20 @@ describe('names on the city view', () => {
       for (const other of apart)
         expect(outside(other, at), `${district.name} on ${other.name}`).toBeGreaterThanOrEqual(own);
     }
+  });
+
+  it('keeps The Ring Road off the clock of Tower Quay on the smallest phone', () => {
+    const small = { width: 360, height: 740, left: 0, right: 0, top: 64, bottom: 150 };
+    const view = cityView(small);
+    const p = projectorOf(view, small);
+    const road = areaNames(cityDrawing(), view, small, HOME).find(
+      (name) => name.district.id === 'ring-road',
+    );
+    const quay = DISTRICTS.find((district) => district.id === 'tower-quay');
+    if (road === undefined || quay === undefined) throw new Error('no name to read');
+    const clock = landmarkBox(toScreen(p, landmarkAt(quay)), view.scale, quay.id);
+    const right = toScreen(p, road.at).x + nameWidth(road.district.name) / 2;
+    expect(right).toBeLessThan(clock.x0 + 4);
   });
 
   it('writes nothing under the keys in the corner', () => {

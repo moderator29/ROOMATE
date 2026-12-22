@@ -1,4 +1,6 @@
 .chip {
+  --rm-coin: 18px;
+
   display: inline-flex;
   align-items: center;
   gap: var(--s-2);
@@ -9,12 +11,6 @@
   border-radius: var(--radius-pill);
   background: color-mix(in srgb, var(--c-night-deep) 88%, transparent);
   box-shadow: var(--shadow-ambient);
-}
-
-.coin {
-  --rm-coin: 18px;
-
-  display: block;
 }
 
 .label {

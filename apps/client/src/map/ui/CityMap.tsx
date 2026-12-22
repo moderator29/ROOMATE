@@ -8,7 +8,7 @@
  * weather, and nothing on it is offered that a player cannot reach.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   WINTER,
   AIRPORT_DISTRICT,
@@ -18,12 +18,13 @@ import {
   type PlaceCategory,
   HOME_UNIT,
 } from '@roomate/content';
-import { clockPhase, discover, formatClock, type Measured } from '@roomate/sim';
+import { clockPhase, discover, formatClock, simMinutesFor, type Measured } from '@roomate/sim';
 import { useGameStore } from '../../game/store.ts';
 import { skyIcon } from '../../hud/skyIcon.ts';
 import { Button, Icon, IconButton, useGround } from '../../kit/index.ts';
 import { useGarage } from '../../state/garage.ts';
 import { useJarClock } from '../../state/jar.ts';
+import { dayBegun, endWatch, minuteNow, wakeDay, watchFrame } from '../../state/oneClock.ts';
 import { useProfile } from '../../state/profile.ts';
 import { useRouter } from '../../state/router.ts';
 import { holdDismiss } from '../../ui/dismissStack.ts';
@@ -31,10 +32,10 @@ import { cx, useReducedMotion } from '../../ui/index.ts';
 import { usePlace } from '../../world/place/placeStore.ts';
 import { weatherToday } from '../../world/weatherNow.ts';
 import { cityDrawing } from '../draw/city.ts';
-import { lightAt, paletteAt } from '../draw/colours.ts';
-import type { MapFrame } from '../draw/projection.ts';
+import { isDark, lightAt, paletteAt } from '../draw/colours.ts';
+import type { MapFrame, ScreenPoint } from '../draw/projection.ts';
 import { distanceLabel, mapMinute, openingOf } from '../format.ts';
-import { SIM_MINUTES_PER_SECOND, openNow, ownCarAt, vehiclesAt, whoIsIn } from '../live.ts';
+import { openNow, ownCarAt, vehiclesAt, whoIsIn } from '../live.ts';
 import { CITY_WITHIN, cityView, cornersOf, districtRecords, placeSpan } from '../cityView.ts';
 import { fitView, viewAt } from '../motion.ts';
 import { areaNames, pinPoint, placePins, signposts } from '../pinLayout.ts';
@@ -63,7 +64,7 @@ import {
 } from './icons.ts';
 import { markOf } from './marks.tsx';
 import { MapEngine, type Settled } from './mapEngine.ts';
-import { MapPins } from './MapPins.tsx';
+import { MapPins, type Said } from './MapPins.tsx';
 import { MapSheet, sheetSizes, type SheetRest } from './MapSheet.tsx';
 import { PlaceCard } from './PlaceCard.tsx';
 import { useMapGestures } from './useMapGestures.ts';
@@ -76,6 +77,8 @@ type SheetView = 'list' | 'place' | 'go';
 const TOP_PX = 64;
 const SIDE_PX = 364;
 const SIDE_FROM_PX = 900;
+/** How long a landmark's word stays up. */
+const SAID_MS = 2400;
 const STREET_SPAN_M = 150;
 const PLACE_SPAN_M = 74;
 /** Two on a phone, with room to say how far and whether it is open; three where there is width. */
@@ -103,7 +106,17 @@ function useSize(target: React.RefObject<HTMLElement | null>): { width: number; 
 const isFarHome = ({ record, basis }: Measured): boolean =>
   record.id === HOME_UNIT && basis !== 'street';
 
-export function CityMap(): React.JSX.Element {
+/** After a reload the day is still on the disk: it is woken before anything reads the hour. */
+export function CityMap(): React.JSX.Element | null {
+  const [awake, setAwake] = useState(() => dayBegun());
+  useLayoutEffect(() => {
+    wakeDay();
+    setAwake(true);
+  }, []);
+  return awake ? <OpenMap /> : null;
+}
+
+function OpenMap(): React.JSX.Element {
   const back = useRouter((s) => s.back);
   const go = useRouter((s) => s.go);
   const reduced = useReducedMotion();
@@ -248,7 +261,31 @@ export function CityMap(): React.JSX.Element {
     firstPalette.current = palette;
     engine?.setPalette(palette);
   }, [engine, palette]);
-  useMapGestures(stage, engineRef);
+  const [said, setSaid] = useState<Said | null>(null);
+  const onTap = useRef((at: ScreenPoint): void => {
+    const now = engineRef.current;
+    const under = now?.landmarkUnder(at) ?? null;
+    if (now === null || under === null) return;
+    const { district, foot } = under;
+    now.stir(district.id);
+    setSaid({
+      district,
+      scale: now.current.scale,
+      screen: { x: foot.x, width: frameRef.current.width },
+      turn: performance.now(),
+    });
+  });
+  useEffect(() => {
+    if (said === null) return undefined;
+    const done = window.setTimeout(() => {
+      setSaid(null);
+    }, SAID_MS);
+    return () => {
+      window.clearTimeout(done);
+    };
+  }, [said]);
+  useMapGestures(stage, engineRef, onTap);
+  useWatch(engineRef);
   usePlayback();
 
   /* ---------- Ways, and the line drawn for them ---------- */
@@ -285,12 +322,11 @@ export function CityMap(): React.JSX.Element {
 
   useEffect(() => {
     engine?.setLive({
-      /* The city's clock keeps running while the map is open, so its trains do too. */
-      vehicles: (seconds) => vehiclesAt(minute + seconds * SIM_MINUTES_PER_SECOND),
+      vehicles: (seconds) => vehiclesAt(minuteFor(seconds)),
       route,
       follow: null,
     });
-  }, [engine, minute, route]);
+  }, [engine, route]);
 
   /* Setting off is a moment: the whole way is framed, then the traveller runs it. */
   const setOff = riding !== null;
@@ -636,7 +672,7 @@ export function CityMap(): React.JSX.Element {
       {...ground}
       data-testid="map-screen"
       data-level={settled?.level ?? 'city'}
-      data-night={palette.light.night > 0.5 ? 'yes' : 'no'}
+      data-night={isDark(palette.light) ? 'yes' : 'no'}
     >
       <div
         ref={stage}
@@ -657,6 +693,7 @@ export function CityMap(): React.JSX.Element {
           you={traveller ?? player}
           characterId={characterId}
           riding={riding}
+          said={said}
           car={settled?.level === 'city' ? null : car}
           onPick={pick}
           onGather={(at) => {
@@ -786,6 +823,36 @@ export function CityMap(): React.JSX.Element {
       </MapSheet>
     </div>
   );
+}
+
+/**
+ * The minute the trains are read at. On the way somewhere it is the journey's
+ * own; before his first day has begun nothing is spent, and they only show the
+ * city going about its business.
+ */
+function minuteFor(seconds: number): number {
+  const { clock } = useGameStore.getState();
+  if (!dayBegun(clock)) return clock.day * 1440 + mapMinute(clock) + simMinutesFor(seconds);
+  const journey = useTravel.getState().journey;
+  return minuteNow() + (journey?.phase === 'travelling' ? journey.elapsedMinutes : 0);
+}
+
+/** The day goes on while he looks at the map, and stops with a hidden tab or a journey's own minutes. */
+function useWatch(engine: React.RefObject<MapEngine | null>): void {
+  useEffect(() => {
+    let last = performance.now();
+    let frame = requestAnimationFrame(function step(now: number) {
+      frame = requestAnimationFrame(step);
+      const elapsed = (now - last) / 1000;
+      last = now;
+      if (engine.current !== null && useTravel.getState().journey?.phase !== 'travelling')
+        watchFrame(elapsed);
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      endWatch();
+    };
+  }, [engine]);
 }
 
 /**

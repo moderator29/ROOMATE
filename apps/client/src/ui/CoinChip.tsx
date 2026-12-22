@@ -38,7 +38,7 @@ export function CoinChip({ amountMinor, onAdd, testId, label }: CoinChipProps): 
 
   return (
     <div className={styles.chip} data-testid={testId}>
-      <Coin className={styles.coin} />
+      <Coin />
       {label === undefined ? null : <span className={styles.label}>{label}</span>}
       <span className={styles.amount}>{formatCoins(rolling)}</span>
       {onAdd ? (

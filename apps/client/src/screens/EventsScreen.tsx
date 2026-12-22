@@ -24,11 +24,11 @@ import { cellDay, rentWeekOf } from './eventsWeek.ts';
 import { isRoute, useRouter } from '../state/router.ts';
 import { ScreenSheet } from '../shell/ScreenSheet.tsx';
 import { TonightPanel } from '../world/nightlife/tickets/TonightPanel.tsx';
-import { Coin } from '../kit/index.ts';
 import { LifeLayout } from './lifekit/LifeLayout.tsx';
 import { LifeSection } from './lifekit/LifeSection.tsx';
 import { useSavedDay } from './lifekit/useSavedDay.ts';
 import styles from './EventsScreen.module.css';
+import { CoinMark } from './parts/Coins.tsx';
 
 /** The lease is one week, so the calendar is one week long. */
 const WEEK = Array.from({ length: ECONOMY.rentEveryDays }, (_, index) => index + 1);
@@ -145,7 +145,7 @@ export function EventsScreen(): React.JSX.Element {
                     <span className={styles.dayNumber}>{day}</span>
                     <span className={styles.dayMark} aria-hidden="true">
                       {rentDay ? (
-                        <Coin className={styles.coin} />
+                        <CoinMark size={16} />
                       ) : done ? (
                         <Check size={16} strokeWidth={3} />
                       ) : null}
@@ -158,7 +158,7 @@ export function EventsScreen(): React.JSX.Element {
               <span className={styles.rentTitle}>{t('events.rent.title')}</span>
               <span className={styles.note}>{t('events.rent.line')}</span>
               <span className={styles.rentAmount}>
-                <Coin className={styles.coin} />
+                <CoinMark size={18} />
                 {formatCoinsFull(rentMinor)}
               </span>
             </div>
@@ -190,7 +190,7 @@ export function EventsScreen(): React.JSX.Element {
                   <span className={styles.questLine}>{done ? quest.done : quest.condition}</span>
                   <span className={styles.note}>
                     {t('events.quest.due.n', { day: quest.dueDay })} · {t('events.quest.reward')}{' '}
-                    <Coin className={styles.coin} />
+                    <CoinMark size={16} />
                     {formatCoinsFull(quest.reward)}
                   </span>
                 </li>
@@ -271,7 +271,7 @@ export function EventsScreen(): React.JSX.Element {
                       target: formatNumber(DAY_CHORE_TARGET),
                     })}
                     {' · '}
-                    {formatPercent(day.cleanliness)} · <Coin className={styles.coin} />
+                    {formatPercent(day.cleanliness)} · <CoinMark size={16} />
                     {formatCoinsFull(day.balanceEnd)}
                   </span>
                   <span className={styles.logLine}>{day.line}</span>

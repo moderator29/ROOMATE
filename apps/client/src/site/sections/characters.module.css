@@ -6,6 +6,9 @@
 .cast {
   --spot: min(62vw, 380px);
 
+  /* The rota after it stands in the same morning light: no change of hour. */
+  --hour-after: var(--site-snow);
+
   overflow: clip;
   padding-top: 0;
   padding-right: 0;

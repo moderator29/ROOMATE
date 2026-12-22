@@ -36,6 +36,13 @@ export const MULTIPLAYER = {
   maxPoseSpeed: Math.max(MOVEMENT.runSpeed, FASTEST_VEHICLE) * 1.25,
   /** Slack on top of that, in metres, for the very first pose after a gap. */
   poseSlackMetres: 1.5,
+  /** Indoors nobody drives: a flat holds a pose to a run times this. */
+  flatPoseHeadroom: 1.5,
+  /**
+   * A pose held back at a wall for this long is believed again, in seconds,
+   * so a client and a server that disagree about a wall cannot stay apart.
+   */
+  poseBlockedResyncSeconds: 3,
   /**
    * How far from the middle of a public place a pose may be, in metres. The
    * district is the biggest place there is; nothing is further than this.
@@ -43,6 +50,29 @@ export const MULTIPLAYER = {
   placeHalfExtentMetres: 400,
   /** Retry waits after the server could not be reached, in seconds. */
   retrySeconds: [3, 8, 20, 45] as readonly number[],
+} as const;
+
+/**
+ * Holding a shared thing: a seat, a bed, a cooker. The server's numbers;
+ * the client reads the same ones to know when to ask again.
+ */
+export const HOLDS = {
+  /** How far away a player may be when they pick a thing to walk to, in metres. */
+  claimMetres: 14,
+  /** How long they have to get there before the thing is free again. */
+  approachSeconds: 10,
+  /** How close counts as there. A little over the reach, for a late pose. */
+  arriveMetres: 1.9,
+  /** Further than this from the thing and the hold is let go. */
+  leashMetres: 3.2,
+  /** A settled hold lasts this long without being asked for again. */
+  leaseSeconds: 45,
+  /** How often the client asks again while it is still using the thing. */
+  renewSeconds: 15,
+  /** How long a dropped player's hold waits for them to come back. */
+  dropGraceSeconds: 15,
+  /** Between two claims from one player, in milliseconds. */
+  cooldownMs: 250,
 } as const;
 
 /** Sending Coin to the raccoon in front of you. */

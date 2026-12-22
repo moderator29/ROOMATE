@@ -65,6 +65,22 @@ export class PlayerState extends Schema {
   @type('boolean') connected = true;
 }
 
+/**
+ * One shared thing in use: a seat, a bed, a cooker. Keyed in `holds` by its
+ * slot (the object id, or `sofa#1` for a seat). Written only by the room,
+ * from `holds.ts`; a client asks with `claim` and draws what is here.
+ */
+export class HoldState extends Schema {
+  @type('string') objectId = '';
+  @type('uint8') seat = 0;
+  /** The session id of whoever has it. */
+  @type('string') by = '';
+  /** What they are doing with it: `sit`, `sleep`, `cook`. */
+  @type('string') verb = '';
+  /** `approach` while they walk to it, `settled` once they are there. */
+  @type('string') phase = 'approach';
+}
+
 export class FridgeState extends Schema {
   @type('boolean') open = false;
   /** Who opened it, so the client can play the reach on the right raccoon. */
@@ -90,6 +106,8 @@ export class HouseState extends Schema {
   @type('string') area = '';
   @type({ map: PlayerState }) players = new MapSchema<PlayerState>();
   @type(FridgeState) fridge = new FridgeState();
+  /** Who is using which shared thing, by slot. */
+  @type({ map: HoldState }) holds = new MapSchema<HoldState>();
   /** The one calendar this room judges dates by: tickets, ledger lines. */
   @type(CalendarState) calendar = new CalendarState();
 }

@@ -8,9 +8,11 @@
  */
 
 import { CloseCode, Room, matchMaker, type Client } from '@colyseus/core';
+import type { z } from 'zod';
 import {
   COMEDY_BITS,
   FLAT_3B,
+  HOLDS,
   INTERACT,
   LIVE_VOICE,
   MOVEMENT,
@@ -30,6 +32,9 @@ import {
   seedFromString,
   stepMovement,
   isWalkable,
+  interactSpot,
+  interactionsForKind,
+  restCapacity,
   wholeMinute,
   type Calendar,
   type Garage,
@@ -60,8 +65,14 @@ import {
 } from '@roomate/sim';
 import {
   CLIENT_MESSAGE,
+  HOLD_MESSAGE,
   NET,
   PRESENCE_MESSAGE,
+  claimIntentSchema,
+  releaseIntentSchema,
+  type ClaimIntent,
+  type ClaimResult,
+  type HoldEnded,
   SERVER_MESSAGE,
   coinSendIntentSchema,
   poseIntentSchema,
@@ -124,7 +135,17 @@ import {
   type StayCheckInIntent,
   type BarOrderIntent,
 } from '@roomate/shared';
-import { HouseState, PlayerState } from './schema.js';
+import { HoldState, HouseState, PlayerState } from './schema.js';
+import {
+  NO_HOLDS,
+  claimHold,
+  holderDropped,
+  holderReturned,
+  releaseHolds,
+  sweepHolds,
+  type Holdable,
+  type Holds,
+} from './holds.js';
 import {
   answer as answerGroup,
   createGroup,
@@ -140,7 +161,13 @@ import { serveOrder } from './counterOrders.js';
 import { sellTicket } from './nightTickets.js';
 import { atTheBar, atTheDoor } from './nightOut.js';
 import { barServe, deskCheckIn } from './hotelDesk.js';
-import { acceptPose, type Bounds, type HeldPose, type PoseLimits } from './pose.js';
+import {
+  acceptPose,
+  crossesAny,
+  type Bounds,
+  type HeldPose,
+  type PoseLimits,
+} from './pose.js';
 import { CoinDesk, reviewCoinSend, supabaseLinkFrom } from './coin.js';
 import {
   carryGift,
@@ -220,6 +247,20 @@ function iceServers(): IceServers {
   return { servers };
 }
 
+/**
+ * The hard ceiling on messages from one connection in one second.
+ *
+ * The allowance in `budget.ts` is the rule a player meets: past it a message
+ * is dropped, and only a client that keeps at it is shown the door. This is
+ * the backstop under it, enforced by the transport before any handler runs:
+ * several times what the game can send at its busiest, so nobody playing
+ * ever reaches it, and a script that does is disconnected at once.
+ */
+const HARD_MESSAGES_PER_SECOND = 240;
+
+/** What the gate does with a payload that is not the shape it should be. */
+type Invalid = (client: Client) => void;
+
 /** The only place there is in Stage 0: Flat 3B. */
 const HOME_LOCATION_ID = 'flat-3b';
 
@@ -287,6 +328,14 @@ export class HouseRoom extends Room<{ state: HouseState }> {
   override state = new HouseState();
 
   readonly #obstacles: Obstacles = buildObstacles(FLAT_3B);
+  /** The flat's walls alone, doorways open: what a reported pose may not pass through. */
+  readonly #walls: Obstacles = buildObstacles({ ...FLAT_3B, objects: [] });
+  /** Every message name this room answers, each wired through `#gate`. */
+  readonly #wired = new Set<string>();
+  /** Who holds which seat, bed or appliance. Mirrored into `state.holds`. */
+  #holds: Holds = NO_HOLDS;
+  /** When each session last asked for a new hold, for the cooldown. */
+  readonly #lastClaim = new Map<string, number>();
   readonly #pending = new Map<string, PendingInput>();
   readonly #budgets = new Map<string, Budget>();
   /**
@@ -413,9 +462,9 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     // Patch at the tick rate: a patch between ticks carries nothing new, and
     // the client's interpolation is built around one snapshot per tick.
     this.setPatchRate(TICK_MS);
+    this.maxMessagesPerSecond = HARD_MESSAGES_PER_SECOND;
 
-    this.onMessage(CLIENT_MESSAGE.move, (client, payload: unknown) => {
-      if (!this.#allow(client)) return;
+    this.#on(CLIENT_MESSAGE.move, moveIntentSchema, (client, data) => {
       /*
        * A move intent is stepped through the flat's own obstacles, so it
        * means nothing in a shared place: the walls it would be checked
@@ -424,41 +473,30 @@ export class HouseRoom extends Room<{ state: HouseState }> {
        * holds to a speed and the place's edges (finding 15).
        */
       if (!this.isFlat) return;
-      const parsed = moveIntentSchema.safeParse(payload);
-      if (!parsed.success) return;
       const player = this.state.players.get(client.sessionId);
       if (!player) return;
       // Ignore anything older than what we have already applied, so a
       // reordered packet cannot rewind a raccoon.
-      if (parsed.data.seq <= player.lastSeq) return;
+      if (data.seq <= player.lastSeq) return;
       // One input is kept per tick: a client that sends faster than the tick
       // rate gets no extra ground, which is the point.
-      this.#pending.set(client.sessionId, parsed.data);
+      this.#pending.set(client.sessionId, data);
     });
 
-    this.onMessage(CLIENT_MESSAGE.interact, (client, payload: unknown) => {
-      if (!this.#allow(client)) return;
-      const parsed = interactIntentSchema.safeParse(payload);
-      if (!parsed.success) return;
+    this.#on(CLIENT_MESSAGE.interact, interactIntentSchema, (client, data) => {
       if (!this.#offCooldown(client.sessionId, 'interact')) return;
-      this.#handleInteract(client.sessionId, parsed.data.objectId, parsed.data.verb);
+      this.#handleInteract(client.sessionId, data.objectId, data.verb);
     });
 
-    this.onMessage(CLIENT_MESSAGE.emote, (client, payload: unknown) => {
-      if (!this.#allow(client)) return;
-      const parsed = emoteIntentSchema.safeParse(payload);
-      if (!parsed.success) return;
+    this.#on(CLIENT_MESSAGE.emote, emoteIntentSchema, (client, data) => {
       if (!this.state.players.has(client.sessionId)) return;
       // An emote reaches every client, so it is cooled down harder than the
       // message allowance alone: four players cannot be made to flicker.
       if (!this.#offCooldown(client.sessionId, 'emote')) return;
-      this.#emit([{ kind: 'emote', by: client.sessionId, mark: parsed.data.mark }]);
+      this.#emit([{ kind: 'emote', by: client.sessionId, mark: data.mark }]);
     });
 
-    this.onMessage(CLIENT_MESSAGE.say, (client, payload: unknown) => {
-      if (!this.#allow(client)) return;
-      const parsed = sayIntentSchema.safeParse(payload);
-      if (!parsed.success) return;
+    this.#on(CLIENT_MESSAGE.say, sayIntentSchema, (client, data) => {
       const speaker = this.#socialOf(client.sessionId);
       if (speaker === undefined) return;
       const now = Date.now();
@@ -471,7 +509,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       // The id crosses, never the words: the client draws the line itself.
       // Sent person by person rather than broadcast, so a mute holds.
       this.#deliver('say', client.sessionId, SERVER_MESSAGE.simEvents, [
-        { kind: 'say', by: client.sessionId, phraseId: parsed.data.phraseId },
+        { kind: 'say', by: client.sessionId, phraseId: data.phraseId },
       ]);
     });
 
@@ -481,25 +519,28 @@ export class HouseRoom extends Room<{ state: HouseState }> {
      * and then for the rate. What goes out is the tidied line the server
      * judged — the sender's own bubble included — never what was typed.
      */
-    this.onMessage(CLIENT_MESSAGE.chat, (client, payload: unknown) => {
-      if (!this.#allow(client)) return;
-      const parsed = chatIntentSchema.safeParse(payload);
-      if (!parsed.success) {
-        this.#refuse(client, 'chat', 'too-long');
-        return;
-      }
-      const chat = this.#chat.get(client.sessionId);
-      if (chat === undefined) return;
-      const now = Date.now();
-      const verdict = reviewText(chat, parsed.data.text, now);
-      if (!verdict.ok) {
-        this.#refuse(client, 'chat', verdict.code);
-        return;
-      }
-      this.#chat.set(client.sessionId, noteText(chat, verdict.text, now));
-      const line: ChatLine = { id: this.#nextLineId++, by: client.sessionId, text: verdict.text };
-      this.#deliver('text', client.sessionId, SERVER_MESSAGE.chat, line);
-    });
+    this.#on(
+      CLIENT_MESSAGE.chat,
+      chatIntentSchema,
+      (client, data) => {
+        const chat = this.#chat.get(client.sessionId);
+        if (chat === undefined) return;
+        const now = Date.now();
+        const verdict = reviewText(chat, data.text, now);
+        if (!verdict.ok) {
+          this.#refuse(client, 'chat', verdict.code);
+          return;
+        }
+        this.#chat.set(client.sessionId, noteText(chat, verdict.text, now));
+        const line: ChatLine = { id: this.#nextLineId++, by: client.sessionId, text: verdict.text };
+        this.#deliver('text', client.sessionId, SERVER_MESSAGE.chat, line);
+      },
+      {
+        invalid: (client) => {
+          this.#refuse(client, 'chat', 'too-long');
+        },
+      },
+    );
 
     /*
      * A voice note, in two kinds of message: a head saying what is coming,
@@ -507,62 +548,67 @@ export class HouseRoom extends Room<{ state: HouseState }> {
      * has to come up in chunks; it goes down whole. Nothing of it is kept
      * once it has been sent on.
      */
-    this.onMessage(CLIENT_MESSAGE.voiceStart, (client, payload: unknown) => {
-      if (!this.#allow(client)) return;
-      const parsed = voiceStartIntentSchema.safeParse(payload);
-      if (!parsed.success) {
-        this.#refuse(client, 'voice', 'failed');
-        return;
-      }
-      const chat = this.#chat.get(client.sessionId);
-      if (chat === undefined) return;
-      const step = startClip(chat, parsed.data, Date.now());
-      if (!step.ok) {
-        this.#refuse(client, 'voice', step.code);
-        return;
-      }
-      this.#chat.set(client.sessionId, step.state);
-    });
+    this.#on(
+      CLIENT_MESSAGE.voiceStart,
+      voiceStartIntentSchema,
+      (client, data) => {
+        const chat = this.#chat.get(client.sessionId);
+        if (chat === undefined) return;
+        const step = startClip(chat, data, Date.now());
+        if (!step.ok) {
+          this.#refuse(client, 'voice', step.code);
+          return;
+        }
+        this.#chat.set(client.sessionId, step.state);
+      },
+      {
+        invalid: (client) => {
+          this.#refuse(client, 'voice', 'failed');
+        },
+      },
+    );
 
-    this.onMessage(CLIENT_MESSAGE.voiceChunk, (client, payload: unknown) => {
-      if (!this.#allow(client)) return;
-      const chat = this.#chat.get(client.sessionId);
-      if (chat === undefined) return;
-      const parsed = voiceChunkIntentSchema.safeParse(payload);
-      if (!parsed.success) {
-        // A piece that is not a piece spoils the clip it claimed to be part of.
-        this.#chat.set(client.sessionId, { ...chat, clip: undefined });
-        this.#refuse(client, 'voice', 'failed');
-        return;
-      }
-      const step = addChunk(chat, parsed.data, Date.now());
-      this.#chat.set(client.sessionId, step.state);
-      if (!step.ok) {
-        this.#refuse(client, 'voice', step.code);
-        return;
-      }
-      if (step.done === null) return;
-      const note: VoiceNote = {
-        id: this.#nextLineId++,
-        by: client.sessionId,
-        mime: step.done.mime,
-        durationMs: step.done.durationMs,
-        data: step.done.data,
-      };
-      this.#deliver('voice', client.sessionId, SERVER_MESSAGE.voice, note);
-    });
+    this.#on(
+      CLIENT_MESSAGE.voiceChunk,
+      voiceChunkIntentSchema,
+      (client, data) => {
+        const chat = this.#chat.get(client.sessionId);
+        if (chat === undefined) return;
+        const step = addChunk(chat, data, Date.now());
+        this.#chat.set(client.sessionId, step.state);
+        if (!step.ok) {
+          this.#refuse(client, 'voice', step.code);
+          return;
+        }
+        if (step.done === null) return;
+        const note: VoiceNote = {
+          id: this.#nextLineId++,
+          by: client.sessionId,
+          mime: step.done.mime,
+          durationMs: step.done.durationMs,
+          data: step.done.data,
+        };
+        this.#deliver('voice', client.sessionId, SERVER_MESSAGE.voice, note);
+      },
+      {
+        invalid: (client) => {
+          // A piece that is not a piece spoils the clip it claimed to be part of.
+          const chat = this.#chat.get(client.sessionId);
+          if (chat === undefined) return;
+          this.#chat.set(client.sessionId, { ...chat, clip: undefined });
+          this.#refuse(client, 'voice', 'failed');
+        },
+      },
+    );
 
-    this.onMessage(CLIENT_MESSAGE.chatPrefs, (client, payload: unknown) => {
-      if (!this.#allow(client)) return;
-      const parsed = chatPrefsIntentSchema.safeParse(payload);
-      if (!parsed.success) return;
+    this.#on(CLIENT_MESSAGE.chatPrefs, chatPrefsIntentSchema, (client, data) => {
       const chat = this.#chat.get(client.sessionId);
       if (chat === undefined) return;
       this.#chat.set(client.sessionId, {
         ...chat,
-        hearText: parsed.data.text,
-        hearVoice: parsed.data.voice,
-        hearLive: parsed.data.live,
+        hearText: data.text,
+        hearVoice: data.voice,
+        hearLive: data.live,
       });
       /*
        * The ICE servers go back in answer to the first settings push rather
@@ -572,7 +618,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       client.send(SERVER_MESSAGE.iceServers, iceServers());
       // Switching live voice off switches the microphone off with it.
       const player = this.state.players.get(client.sessionId);
-      if (player && !parsed.data.live) player.liveMic = false;
+      if (player && !data.live) player.liveMic = false;
     });
 
     /*
@@ -582,14 +628,11 @@ export class HouseRoom extends Room<{ state: HouseState }> {
      * cooldown of its own: it is a patch to everybody in the place, so
      * flicking it is a way to cost sixteen phones work (finding 3).
      */
-    this.onMessage(CLIENT_MESSAGE.liveMic, (client, payload: unknown) => {
-      if (!this.#allow(client)) return;
-      const parsed = liveMicIntentSchema.safeParse(payload);
-      if (!parsed.success) return;
+    this.#on(CLIENT_MESSAGE.liveMic, liveMicIntentSchema, (client, data) => {
       const player = this.state.players.get(client.sessionId);
       const chat = this.#chat.get(client.sessionId);
       if (!player || chat === undefined) return;
-      const wanted = parsed.data.on && chat.hearLive;
+      const wanted = data.on && chat.hearLive;
       if (wanted === player.liveMic) return;
       const now = Date.now();
       const last = this.#lastMic.get(client.sessionId);
@@ -613,16 +656,13 @@ export class HouseRoom extends Room<{ state: HouseState }> {
      *
      * Signalling is counted on its own allowance: see `#allowSignal`.
      */
-    this.onMessage(CLIENT_MESSAGE.rtcSignal, (client, payload: unknown) => {
-      if (!this.#allowSignal(client)) return;
-      const parsed = rtcSignalIntentSchema.safeParse(payload);
-      if (!parsed.success) return;
-      const to = this.clients.find((other) => other.sessionId === parsed.data.to);
+    this.#onSignal(CLIENT_MESSAGE.rtcSignal, rtcSignalIntentSchema, (client, data) => {
+      const to = this.clients.find((other) => other.sessionId === data.to);
       if (to === undefined || to.sessionId === client.sessionId) return;
       if (!this.#mayReach('live', client.sessionId, to.sessionId)) return;
       if (this.#apartMetres(client.sessionId, to.sessionId) > LIVE_VOICE.callMetres) return;
       const pair = pairKey(client.sessionId, to.sessionId);
-      if (parsed.data.kind === 'offer') {
+      if (data.kind === 'offer') {
         // One offer per pair per cooldown: each one rebuilds a peer
         // connection at the other end, so a flood of them is work a
         // stranger can make somebody else's phone do (finding 3).
@@ -633,10 +673,10 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       }
       const signal: RtcSignal = {
         from: client.sessionId,
-        kind: parsed.data.kind,
-        data: parsed.data.data,
+        kind: data.kind,
+        data: data.data,
       };
-      if (parsed.data.kind === 'bye') this.#calls.delete(pair);
+      if (data.kind === 'bye') this.#calls.delete(pair);
       else this.#calls.add(pair);
       to.send(SERVER_MESSAGE.rtcSignal, signal);
     });
@@ -648,11 +688,8 @@ export class HouseRoom extends Room<{ state: HouseState }> {
      * acknowledgement the sender's phone turns into "delivered" is the
      * truth. A refusal goes back to the sender alone, as a code.
      */
-    this.onMessage(CLIENT_MESSAGE.dm, (client, payload: unknown) => {
-      if (!this.#allow(client)) return;
-      const parsed = dmIntentSchema.safeParse(payload);
-      if (!parsed.success) return;
-      const { to: toId, text, ref } = parsed.data;
+    this.#on(CLIENT_MESSAGE.dm, dmIntentSchema, (client, data) => {
+      const { to: toId, text, ref } = data;
       const refuse = (code: Extract<DmAck, { ok: false }>['code']): void => {
         const ack: DmAck = { ok: false, ref, code };
         client.send(SERVER_MESSAGE.dmAck, ack);
@@ -690,24 +727,27 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     });
 
     /* A read mark and a typing mark: relayed as they are, to one player who may hear. */
-    this.onMessage(CLIENT_MESSAGE.dmRead, (client, payload: unknown) => {
-      if (!this.#allowSignal(client)) return;
-      const parsed = dmReadIntentSchema.safeParse(payload);
-      if (!parsed.success || parsed.data.to === client.sessionId) return;
-      const to = this.clients.find((other) => other.sessionId === parsed.data.to);
+    this.#onSignal(CLIENT_MESSAGE.dmRead, dmReadIntentSchema, (client, data) => {
+      if (data.to === client.sessionId) return;
+      const to = this.clients.find((other) => other.sessionId === data.to);
       if (to === undefined || !this.#mayReach('dm', client.sessionId, to.sessionId)) return;
-      to.send(SERVER_MESSAGE.dmRead, { by: client.sessionId, upTo: parsed.data.upTo });
+      to.send(SERVER_MESSAGE.dmRead, { by: client.sessionId, upTo: data.upTo });
     });
 
-    this.onMessage(CLIENT_MESSAGE.dmTyping, (client, payload: unknown) => {
-      const parsed = dmTypingIntentSchema.safeParse(payload);
-      if (!parsed.success || parsed.data.to === client.sessionId) return;
+    /*
+     * Counted on the signalling allowance like the read mark. It used to be
+     * counted on nothing at all: the typing cooldown stopped it being
+     * carried, but every one was still parsed, so it was the one message a
+     * client could send without limit.
+     */
+    this.#onSignal(CLIENT_MESSAGE.dmTyping, dmTypingIntentSchema, (client, data) => {
+      if (data.to === client.sessionId) return;
       const chat = this.#chat.get(client.sessionId);
       if (chat === undefined) return;
       const now = Date.now();
       if (!mayMarkTyping(chat, now)) return;
       this.#chat.set(client.sessionId, { ...chat, typingAt: now });
-      const to = this.clients.find((other) => other.sessionId === parsed.data.to);
+      const to = this.clients.find((other) => other.sessionId === data.to);
       if (to === undefined || !this.#mayReach('dm', client.sessionId, to.sessionId)) return;
       to.send(SERVER_MESSAGE.dmTyping, { by: client.sessionId });
     });
@@ -718,11 +758,8 @@ export class HouseRoom extends Room<{ state: HouseState }> {
      * member who may hear from the sender — judged by the same floor as a
      * direct message.
      */
-    this.onMessage(CLIENT_MESSAGE.groupCreate, (client, payload: unknown) => {
-      if (!this.#allow(client)) return;
-      const parsed = groupCreateIntentSchema.safeParse(payload);
-      if (!parsed.success) return;
-      const { ref, name, invite } = parsed.data;
+    this.#on(CLIENT_MESSAGE.groupCreate, groupCreateIntentSchema, (client, data) => {
+      const { ref, name, invite } = data;
       const reachable = invite.filter(
         (to) => this.#isHere(to) && this.#mayReach('dm', client.sessionId, to),
       );
@@ -746,11 +783,8 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       for (const to of step.group.invited) this.#sendInvite(step.group, client.sessionId, to);
     });
 
-    this.onMessage(CLIENT_MESSAGE.groupInvite, (client, payload: unknown) => {
-      if (!this.#allow(client)) return;
-      const parsed = groupInviteIntentSchema.safeParse(payload);
-      if (!parsed.success) return;
-      const { group: id, to } = parsed.data;
+    this.#on(CLIENT_MESSAGE.groupInvite, groupInviteIntentSchema, (client, data) => {
+      const { group: id, to } = data;
       if (!this.#isHere(to) || !this.#mayReach('dm', client.sessionId, to)) return;
       const step = inviteTo(this.#groups, id, client.sessionId, to);
       if (!step.ok) return;
@@ -759,30 +793,21 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       this.#sendInvite(step.group, client.sessionId, to);
     });
 
-    this.onMessage(CLIENT_MESSAGE.groupAnswer, (client, payload: unknown) => {
-      if (!this.#allow(client)) return;
-      const parsed = groupAnswerIntentSchema.safeParse(payload);
-      if (!parsed.success) return;
-      const step = answerGroup(this.#groups, parsed.data.group, client.sessionId, parsed.data.join);
+    this.#on(CLIENT_MESSAGE.groupAnswer, groupAnswerIntentSchema, (client, data) => {
+      const step = answerGroup(this.#groups, data.group, client.sessionId, data.join);
       if (!step.ok) return;
       this.#groups = step.groups;
       this.#tellMembers(step.group);
-      if (!parsed.data.join) client.send(SERVER_MESSAGE.groupGone, { id: step.group.id });
+      if (!data.join) client.send(SERVER_MESSAGE.groupGone, { id: step.group.id });
     });
 
-    this.onMessage(CLIENT_MESSAGE.groupLeave, (client, payload: unknown) => {
-      if (!this.#allow(client)) return;
-      const parsed = groupLeaveIntentSchema.safeParse(payload);
-      if (!parsed.success) return;
-      this.#leaveGroups(client.sessionId, parsed.data.group);
-      client.send(SERVER_MESSAGE.groupGone, { id: parsed.data.group });
+    this.#on(CLIENT_MESSAGE.groupLeave, groupLeaveIntentSchema, (client, data) => {
+      this.#leaveGroups(client.sessionId, data.group);
+      client.send(SERVER_MESSAGE.groupGone, { id: data.group });
     });
 
-    this.onMessage(CLIENT_MESSAGE.groupSend, (client, payload: unknown) => {
-      if (!this.#allow(client)) return;
-      const parsed = groupSendIntentSchema.safeParse(payload);
-      if (!parsed.success) return;
-      const { group: id, text, ref } = parsed.data;
+    this.#on(CLIENT_MESSAGE.groupSend, groupSendIntentSchema, (client, data) => {
+      const { group: id, text, ref } = data;
       const group = this.#groups.get(id);
       if (group === undefined || !group.members.includes(client.sessionId)) {
         client.send(SERVER_MESSAGE.groupAck, { ok: false, ref, code: 'gone' });
@@ -812,15 +837,12 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       client.send(SERVER_MESSAGE.groupAck, { ok: true, ref, id: message.id, text: verdict.text });
     });
 
-    this.onMessage(CLIENT_MESSAGE.mute, (client, payload: unknown) => {
-      if (!this.#allow(client)) return;
-      const parsed = muteIntentSchema.safeParse(payload);
-      if (!parsed.success) return;
+    this.#on(CLIENT_MESSAGE.mute, muteIntentSchema, (client, data) => {
       const state = this.#socialOf(client.sessionId);
-      if (state === undefined || parsed.data.about === client.sessionId) return;
+      if (state === undefined || data.about === client.sessionId) return;
       this.#social.set(
         client.sessionId,
-        parsed.data.on ? mute(state, parsed.data.about) : unmute(state, parsed.data.about),
+        data.on ? mute(state, data.about) : unmute(state, data.about),
       );
     });
 
@@ -834,11 +856,8 @@ export class HouseRoom extends Room<{ state: HouseState }> {
      * figure then goes out on the receipt so both players see the same
      * number — outbound only, as the server's own statement of what it did.
      */
-    this.onMessage(CLIENT_MESSAGE.gift, (client, payload: unknown) => {
-      if (!this.#allow(client)) return;
-      const parsed = giftIntentSchema.safeParse(payload);
-      if (!parsed.success) return;
-      this.#handleGift(client, parsed.data.to, parsed.data.giftId);
+    this.#on(CLIENT_MESSAGE.gift, giftIntentSchema, (client, data) => {
+      this.#handleGift(client, data.to, data.giftId);
     });
 
     /*
@@ -847,94 +866,67 @@ export class HouseRoom extends Room<{ state: HouseState }> {
      * price comes out of the catalogue on this side, and the request id is
      * what makes a double tap cost one vehicle rather than two.
      */
-    this.onMessage(CLIENT_MESSAGE.buyVehicle, (client, payload: unknown) => {
-      if (!this.#allow(client)) return;
-      const parsed = buyVehicleIntentSchema.safeParse(payload);
-      if (!parsed.success) return;
-      this.#handleBuyVehicle(client, parsed.data.kindId, parsed.data.requestId);
+    this.#on(CLIENT_MESSAGE.buyVehicle, buyVehicleIntentSchema, (client, data) => {
+      this.#handleBuyVehicle(client, data.kindId, data.requestId);
     });
 
     /*
      * Buying a ticket for a night out. A night's id and a request id, never
      * a price: the night is rebuilt and priced on this side.
      */
-    this.onMessage(CLIENT_MESSAGE.buyTicket, (client, payload: unknown) => {
-      if (!this.#allow(client)) return;
-      const parsed = buyTicketIntentSchema.safeParse(payload);
-      if (!parsed.success) return;
-      this.#handleBuyTicket(client, parsed.data.eventId, parsed.data.requestId);
+    this.#on(CLIENT_MESSAGE.buyTicket, buyTicketIntentSchema, (client, data) => {
+      this.#handleBuyTicket(client, data.eventId, data.requestId);
     });
 
     /*
      * An order at a brand's counter. Brand, line, count and request id,
      * never a price: the menu is read on this side (`counterOrders.ts`).
      */
-    this.onMessage(CLIENT_MESSAGE.orderAtCounter, (client, payload: unknown) => {
-      if (!this.#allow(client)) return;
-      const parsed = orderAtCounterIntentSchema.safeParse(payload);
-      if (!parsed.success) return;
-      this.#handleOrderAtCounter(client, parsed.data);
+    this.#on(CLIENT_MESSAGE.orderAtCounter, orderAtCounterIntentSchema, (client, data) => {
+      this.#handleOrderAtCounter(client, data);
     });
     /* At a venue's door and its bar: names and a request id, never a price. */
-    this.onMessage(CLIENT_MESSAGE.enterVenue, (client, payload: unknown) => {
-      if (!this.#allow(client)) return;
-      const parsed = enterVenueIntentSchema.safeParse(payload);
-      if (!parsed.success) return;
-      this.#handleEnterVenue(client, parsed.data);
+    this.#on(CLIENT_MESSAGE.enterVenue, enterVenueIntentSchema, (client, data) => {
+      this.#handleEnterVenue(client, data);
     });
-    this.onMessage(CLIENT_MESSAGE.orderDrink, (client, payload: unknown) => {
-      if (!this.#allow(client)) return;
-      const parsed = orderDrinkIntentSchema.safeParse(payload);
-      if (!parsed.success) return;
-      this.#handleOrderDrink(client, parsed.data);
+    this.#on(CLIENT_MESSAGE.orderDrink, orderDrinkIntentSchema, (client, data) => {
+      this.#handleOrderDrink(client, data);
     });
     /**
      * A hotel desk and its bar: a hotel, a room type or an item, and a
      * request id. Priced, roomed and charged on this side (`hotelDesk.ts`).
      */
-    this.onMessage(CLIENT_MESSAGE.stayCheckIn, (client, payload: unknown) => {
-      if (!this.#allow(client)) return;
-      const parsed = stayCheckInIntentSchema.safeParse(payload);
-      if (!parsed.success) return;
-      this.#handleCheckIn(client, parsed.data);
+    this.#on(CLIENT_MESSAGE.stayCheckIn, stayCheckInIntentSchema, (client, data) => {
+      this.#handleCheckIn(client, data);
     });
-    this.onMessage(CLIENT_MESSAGE.barOrder, (client, payload: unknown) => {
-      if (!this.#allow(client)) return;
-      const parsed = barOrderIntentSchema.safeParse(payload);
-      if (!parsed.success) return;
-      this.#handleBarOrder(client, parsed.data);
+    this.#on(CLIENT_MESSAGE.barOrder, barOrderIntentSchema, (client, data) => {
+      this.#handleBarOrder(client, data);
     });
 
-    this.onMessage(CLIENT_MESSAGE.reach, (client, payload: unknown) => {
-      if (!this.#allow(client)) return;
-      const parsed = reachIntentSchema.safeParse(payload);
-      if (!parsed.success) return;
+    this.#on(CLIENT_MESSAGE.reach, reachIntentSchema, (client, data) => {
       const state = this.#socialOf(client.sessionId);
       const player = this.state.players.get(client.sessionId);
       if (state === undefined || !player) return;
-      this.#social.set(client.sessionId, setReach(state, parsed.data.openTo));
-      player.openTo = parsed.data.openTo;
+      this.#social.set(client.sessionId, setReach(state, data.openTo));
+      player.openTo = data.openTo;
     });
 
-    this.onMessage(CLIENT_MESSAGE.report, (client, payload: unknown) => {
-      if (!this.#allow(client)) return;
-      const parsed = reportIntentSchema.safeParse(payload);
-      if (!parsed.success) return;
+    this.#on(CLIENT_MESSAGE.report, reportIntentSchema, (client, data) => {
       const reporter = this.#socialOf(client.sessionId);
       if (reporter === undefined) return;
       const now = Date.now();
-      const review = reviewReport(reporter, client.sessionId, parsed.data.about, now);
+      const review = reviewReport(reporter, client.sessionId, data.about, now);
       if (!review.ok) {
         this.#refuse(client, 'report', review.code);
         return;
       }
-      this.#social.set(client.sessionId, noteReport(reporter, parsed.data.about, now));
+      this.#social.set(client.sessionId, noteReport(reporter, data.about, now));
       this.#reports.push({
         at: now,
         by: client.sessionId,
-        about: parsed.data.about,
-        reasonId: parsed.data.reasonId,
-        lines: this.#chat.get(parsed.data.about)?.recent ?? [],
+        about: data.about,
+        reasonId: data.reasonId,
+        lines: this.#chat.get(data.about)?.recent ?? [],
       });
       if (this.#reports.length > MAX_REPORTS_KEPT) this.#reports.shift();
     });
@@ -944,15 +936,13 @@ export class HouseRoom extends Room<{ state: HouseState }> {
      * a result. The desk checks the run is live, that this player is its
      * chooser and that the bit offers it; anything else changes nothing.
      */
-    this.onMessage(CLIENT_MESSAGE.comedyChoice, (client, payload: unknown) => {
-      if (!this.#allow(client)) return;
-      const parsed = comedyChoiceIntentSchema.safeParse(payload);
-      if (!parsed.success || this.#comedy === null) return;
+    this.#on(CLIENT_MESSAGE.comedyChoice, comedyChoiceIntentSchema, (client, data) => {
+      if (this.#comedy === null) return;
       const now = wholeMinute(this.#today());
       const done = answerComedy(
         this.#comedy,
         client.sessionId,
-        parsed.data,
+        data,
         { day: now.day, minute: now.minuteOfDay },
         this.comedyBits(),
       );
@@ -961,21 +951,74 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       this.#playAnswered(done.answered);
     });
 
-    this.onMessage(CLIENT_MESSAGE.ping, (client, payload: unknown) => {
-      if (!this.#allow(client)) return;
-      const parsed = pingIntentSchema.safeParse(payload);
-      if (!parsed.success) return;
+    this.#on(CLIENT_MESSAGE.ping, pingIntentSchema, (client, data) => {
       // Echo the client's own clock reading: the client measures the round
       // trip, so the two clocks never have to agree.
-      client.send(SERVER_MESSAGE.pong, { t: parsed.data.t });
+      client.send(SERVER_MESSAGE.pong, { t: data.t });
     });
 
     this.#wirePresence();
+    this.#wireHolds();
     this.#publishCalendar();
 
     this.setSimulationInterval(() => {
       this.#tick(TICK_MS / 1000);
     }, TICK_MS);
+  }
+
+  /**
+   * The one way a message from a client reaches this room.
+   *
+   * Every handler is wired through here and nowhere else, so three things
+   * are true of every message by construction rather than by remembering:
+   * it is counted against the sender's allowance before anything else is
+   * done with it, it is parsed by its zod schema, and the handler is only
+   * ever handed the parsed value, never what was sent. The frame itself was
+   * already held to 4 KB by the transport, and to `HARD_MESSAGES_PER_SECOND`.
+   * `gate.test.ts` fails if a message is wired any other way.
+   */
+  #gate<S extends z.ZodType>(
+    name: string,
+    schema: S,
+    allowed: (client: Client) => boolean,
+    handle: (client: Client, data: z.output<S>) => void,
+    invalid: Invalid | undefined,
+  ): void {
+    if (this.#wired.has(name)) throw new Error(`The message "${name}" is wired twice.`);
+    this.#wired.add(name);
+    this.onMessage(name, (client: Client, payload: unknown) => {
+      if (!allowed(client)) return;
+      const parsed = schema.safeParse(payload);
+      if (!parsed.success) {
+        invalid?.(client);
+        return;
+      }
+      handle(client, parsed.data);
+    });
+  }
+
+  /** A message counted on the ordinary allowance. */
+  #on<S extends z.ZodType>(
+    name: string,
+    schema: S,
+    handle: (client: Client, data: z.output<S>) => void,
+    options: { readonly invalid?: Invalid } = {},
+  ): void {
+    this.#gate(name, schema, (client) => this.#allow(client), handle, options.invalid);
+  }
+
+  /** A message counted on the signalling allowance: see `#allowSignal`. */
+  #onSignal<S extends z.ZodType>(
+    name: string,
+    schema: S,
+    handle: (client: Client, data: z.output<S>) => void,
+  ): void {
+    this.#gate(name, schema, (client) => this.#allowSignal(client), handle, undefined);
+  }
+
+  /** The names this room answers. For the test that checks none is missing. */
+  protected get wiredMessages(): ReadonlySet<string> {
+    return this.#wired;
   }
 
   /**
@@ -1048,12 +1091,174 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     return new CoinDesk(supabaseLinkFrom(process.env));
   }
 
+  /**
+   * The fastest a reported pose may travel here, in metres a second. Nobody
+   * drives in a flat, so a flat holds a pose to a run; a shared place keeps
+   * the quickest vehicle's pace.
+   */
+  protected poseMaxSpeed(): number {
+    return MOVEMENT.runSpeed * MULTIPLAYER.flatPoseHeadroom;
+  }
+
+  /**
+   * Whether the straight line between two points passes through something
+   * solid here. A flat: its walls, doorways open. Furniture is left out on
+   * purpose, because a raccoon on the sofa is inside the sofa's box.
+   * A shared place answers no: the server does not hold its walls.
+   */
+  protected poseBlocked(from: { x: number; z: number }, to: { x: number; z: number }): boolean {
+    return crossesAny(from, to, this.#walls.boxes);
+  }
+
+  /** How long a dropped player keeps their place, in seconds. A seam for tests. */
+  protected reconnectSeconds(): number {
+    return MULTIPLAYER.reconnectSeconds;
+  }
+
   #poseLimits(): PoseLimits {
     return {
-      maxSpeed: MULTIPLAYER.maxPoseSpeed,
+      maxSpeed: this.poseMaxSpeed(),
       slack: MULTIPLAYER.poseSlackMetres,
       bounds: this.poseBounds(),
+      blocked: (from, to) => this.poseBlocked(from, to),
+      blockedResyncMs: MULTIPLAYER.poseBlockedResyncSeconds * 1000,
     };
+  }
+
+  /**
+   * What the room knows about a thing a player wants to hold.
+   *
+   * A flat has its furniture's data, so the seats are counted and the
+   * distance is checked here. null: no such thing. `not-that`: it is there
+   * and cannot be used that way. `PlaceRoom` overrides this.
+   */
+  protected holdable(objectId: string, verb: ClaimIntent['verb']): Holdable | 'not-that' | null {
+    const object = FLAT_3B.objects.find((candidate) => candidate.id === objectId);
+    if (object === undefined) return null;
+    const def = interactionsForKind(object.kind).find((candidate) => candidate.verb === verb);
+    if (def === undefined && object.verbs?.some((allowed) => allowed === verb) !== true) {
+      return 'not-that';
+    }
+    return {
+      kind: 'known',
+      capacity: def === undefined ? 1 : restCapacity(object, def.anim),
+      near: [interactSpot(object), { x: object.x, z: object.z }],
+    };
+  }
+
+  /** Using a shared thing: `holds.ts` decides, this answers and publishes. */
+  #wireHolds(): void {
+    this.#on(HOLD_MESSAGE.claim, claimIntentSchema, (client, data) => {
+      this.#handleClaim(client, data);
+    });
+    this.#on(HOLD_MESSAGE.release, releaseIntentSchema, (client, data) => {
+      if (!this.state.players.has(client.sessionId)) return;
+      this.#setHolds(releaseHolds(this.#holds, client.sessionId, data.objectId).holds);
+    });
+  }
+
+  #handleClaim(client: Client, intent: ClaimIntent): void {
+    const sessionId = client.sessionId;
+    const player = this.state.players.get(sessionId);
+    if (!player) return;
+    const refuse = (code: Extract<ClaimResult, { ok: false }>['code'], by?: string): void => {
+      const result: ClaimResult = {
+        ok: false,
+        requestId: intent.requestId,
+        objectId: intent.objectId,
+        code,
+        ...(by === undefined ? {} : { by }),
+      };
+      client.send(HOLD_MESSAGE.claimResult, result);
+    };
+
+    const holdable = this.holdable(intent.objectId, intent.verb);
+    if (holdable === null) {
+      refuse('unknown');
+      return;
+    }
+    if (holdable === 'not-that') {
+      refuse('not-that');
+      return;
+    }
+
+    const now = Date.now();
+    // Keeping a hold alive is not a new claim and is never cooled down.
+    const keeping = [...this.#holds.values()].some(
+      (hold) => hold.by === sessionId && hold.objectId === intent.objectId,
+    );
+    if (!keeping) {
+      const last = this.#lastClaim.get(sessionId);
+      if (last !== undefined && now - last < HOLDS.cooldownMs) {
+        refuse('too-soon');
+        return;
+      }
+      this.#lastClaim.set(sessionId, now);
+    }
+
+    const done = claimHold(
+      this.#holds,
+      {
+        by: sessionId,
+        objectId: intent.objectId,
+        verb: intent.verb,
+        seat: intent.seat,
+        at: { x: player.x, z: player.z },
+        now,
+      },
+      holdable,
+    );
+    if (!done.ok) {
+      refuse(done.code, done.by);
+      return;
+    }
+    this.#setHolds(done.holds);
+    const result: ClaimResult = {
+      ok: true,
+      requestId: intent.requestId,
+      objectId: done.hold.objectId,
+      seat: done.hold.seat,
+      phase: done.hold.phase,
+    };
+    client.send(HOLD_MESSAGE.claimResult, result);
+  }
+
+  /** Keep the new holds and write the difference into the room state. */
+  #setHolds(next: Holds): void {
+    if (next === this.#holds) return;
+    this.#holds = next;
+    const shown = this.state.holds;
+    for (const slot of [...shown.keys()]) {
+      if (!next.has(slot)) shown.delete(slot);
+    }
+    for (const hold of next.values()) {
+      const was = shown.get(hold.slot);
+      if (was !== undefined && was.by === hold.by) {
+        if (was.verb !== hold.verb) was.verb = hold.verb;
+        if (was.phase !== hold.phase) was.phase = hold.phase;
+        continue;
+      }
+      const state = new HoldState();
+      state.objectId = hold.objectId;
+      state.seat = hold.seat;
+      state.by = hold.by;
+      state.verb = hold.verb;
+      state.phase = hold.phase;
+      shown.set(hold.slot, state);
+    }
+  }
+
+  /** Once a tick: let go of holds that ran out or were walked away from. */
+  #sweepHolds(): void {
+    const swept = sweepHolds(this.#holds, Date.now(), (id) => this.state.players.get(id));
+    if (swept.ended.length === 0) return;
+    this.#setHolds(swept.holds);
+    for (const { hold, why } of swept.ended) {
+      const ended: HoldEnded = { objectId: hold.objectId, seat: hold.seat, why };
+      this.clients
+        .find((other) => other.sessionId === hold.by)
+        ?.send(HOLD_MESSAGE.holdEnded, ended);
+    }
   }
 
   /**
@@ -1061,15 +1266,12 @@ export class HouseRoom extends Room<{ state: HouseState }> {
    * player reports, and sending Coin to whoever is in front of you.
    */
   #wirePresence(): void {
-    this.onMessage(PRESENCE_MESSAGE.pose, (client, payload: unknown) => {
-      if (!this.#allow(client)) return;
-      const parsed = poseIntentSchema.safeParse(payload);
-      if (!parsed.success) return;
+    this.#on(PRESENCE_MESSAGE.pose, poseIntentSchema, (client, data) => {
       const player = this.state.players.get(client.sessionId);
       if (!player) return;
       const held = acceptPose(
         this.#poses.get(client.sessionId) ?? null,
-        parsed.data,
+        data,
         Date.now(),
         this.#poseLimits(),
       );
@@ -1083,11 +1285,8 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       player.lastSeq = held.seq;
     });
 
-    this.onMessage(PRESENCE_MESSAGE.coinSend, (client, payload: unknown) => {
-      if (!this.#allow(client)) return;
-      const parsed = coinSendIntentSchema.safeParse(payload);
-      if (!parsed.success) return;
-      void this.#sendCoin(client, parsed.data);
+    this.#on(PRESENCE_MESSAGE.coinSend, coinSendIntentSchema, (client, data) => {
+      void this.#sendCoin(client, data);
     });
   }
 
@@ -1304,14 +1503,17 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     // A dropped player is not steering, so their raccoon stops rather than
     // walking on into a wall.
     this.#pending.delete(client.sessionId);
+    // What they hold waits a short while for them, not the whole window.
+    this.#setHolds(holderDropped(this.#holds, client.sessionId, Date.now()));
     // `taken` counts connected players only, so it is wrong the moment one
     // drops: republish, or the next joiner's picker steers them away from a
     // raccoon nobody is wearing.
     void this.#publishMetadata();
 
     try {
-      await this.allowReconnection(client, MULTIPLAYER.reconnectSeconds);
+      await this.allowReconnection(client, this.reconnectSeconds());
       player.connected = true;
+      this.#setHolds(holderReturned(this.#holds, client.sessionId, Date.now()));
       void this.#publishMetadata();
     } catch {
       this.#remove(client.sessionId);
@@ -1350,6 +1552,8 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     this.#pending.delete(sessionId);
     this.#budgets.delete(sessionId);
     this.#lastAction.delete(sessionId);
+    this.#setHolds(releaseHolds(this.#holds, sessionId).holds);
+    this.#lastClaim.delete(sessionId);
     /*
      * The wallet goes with the session, because there is nowhere to keep it.
      * Stated plainly rather than hidden: until there are accounts, coins
@@ -1951,6 +2155,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       this.#closeFridge();
     }
 
+    this.#sweepHolds();
     this.#dropFarCalls();
     this.#publishCalendar();
     this.#tickComedy();

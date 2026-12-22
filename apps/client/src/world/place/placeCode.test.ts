@@ -6,6 +6,7 @@ import { SEED_DISTRICT } from '@roomate/content';
 import { ChunkLoadError } from '../../platform/loadChunk.ts';
 import { comeBack } from '../../platform/comeBack.ts';
 import { placeOnItsWay, useWorldLoad } from '../../perf/worldLoad.ts';
+import { useTrainRide } from '../../state/trainRide.ts';
 import { fetched, tryAgain } from './placeCode.ts';
 import { usePlace } from './placeStore.ts';
 
@@ -87,4 +88,16 @@ it('loads the page again at the same door when the request hangs', async () => {
   expect(comeBack).toHaveBeenCalledExactlyOnceWith({ place: SEED_DISTRICT, landing: LANDING });
   expect(usePlace.getState().tries).toBe(tries);
   expect(asked).toBe(1);
+});
+
+it('sets him down where he paid to go when the ride itself is lost', async () => {
+  const skip = vi.fn();
+  useTrainRide.setState({ skip });
+  await drawn(fetched(() => Promise.reject(new ChunkLoadError('gone'))));
+  usePlace.setState({ aboard: { kind: 'train', name: 'Market Row' } });
+  const { tries } = usePlace.getState();
+  tryAgain();
+  expect(skip).toHaveBeenCalledOnce();
+  expect(comeBack).not.toHaveBeenCalled();
+  expect(usePlace.getState().tries).toBe(tries);
 });

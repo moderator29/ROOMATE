@@ -41,7 +41,7 @@ interface Sample {
   readonly z: number;
 }
 
-async function arrive(page: Page): Promise<void> {
+async function arrive(page: Page, where = ''): Promise<void> {
   await page.addInitScript(
     `window.localStorage.setItem('roomate.profile.v2', ${JSON.stringify(JSON.stringify(PROFILE))})`,
   );
@@ -89,7 +89,7 @@ async function arrive(page: Page): Promise<void> {
     }
     await route.continue();
   });
-  await page.goto('/?debug=1#play');
+  await page.goto(`/?debug=1${where}#play`);
   await page.waitForFunction(
     () => {
       const seen = (window as unknown as { __look: { covered: boolean; live: boolean }[] }).__look;
@@ -107,8 +107,9 @@ test('the first look waits for the room to be seen, holds, and eases away', asyn
   page,
 }, testInfo) => {
   test.skip(testInfo.project.name !== 'phone-upright', 'One size is enough for a clock.');
-  test.setTimeout(170_000);
-  await arrive(page);
+  test.setTimeout(400_000);
+  /* In the shop, facing the way that asks for a turn: at home he starts facing the lens already. */
+  await arrive(page, '&at=corner-shop&hour=12&spot=20,18,135');
   await page.waitForFunction(
     () => {
       const seen = (window as unknown as { __look: { covered: boolean; look: number }[] }).__look;

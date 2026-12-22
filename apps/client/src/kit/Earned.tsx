@@ -9,7 +9,6 @@ import { formatCoinsFull } from '@roomate/content';
 import { Button } from './Button.tsx';
 import styles from './Earned.module.css';
 
-/** Must match `--rm-dur-base`, the exit in Earned.module.css. */
 /** Must match `--rm-dur-exit`, which the way out runs on. */
 const EXIT_MS = 180;
 

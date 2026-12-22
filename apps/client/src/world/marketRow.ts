@@ -10,6 +10,8 @@
  * out of it. So it is generated here, once, and read from everywhere.
  */
 
+import type { FrontagePlan } from './frontage/plan.ts';
+import { cartSigns, streetCarts } from './venue/streetCarts.ts';
 import {
   cameraBlockersOf,
   streetWall,
@@ -38,7 +40,10 @@ export { MARKET_ROW_LAYOUT, HOME_LANDMARK } from './marketRowLayout.ts';
 
 export const MARKET_ROW_PLANTING = marketRowPlanting();
 export const MARKET_ROW_TOWERS = marketRowTowers();
-export const MARKET_ROW_FRONTAGE = marketRowFrontage();
+export const MARKET_ROW_FRONTAGE: FrontagePlan = {
+  ...marketRowFrontage(),
+  built: [...marketRowFrontage().built, ...streetCarts(MARKET_ROW_LAYOUT)],
+};
 export const MARKET_ROW_OBSTACLES = marketRowObstacles();
 
 /**
@@ -107,6 +112,7 @@ export const MARKET_ROW_SIGNS: readonly SignQuad[] = [
     MARKET_ROW_LAYOUT.buildings,
     new Set([...MARKET_ROW_WALL.redrawn, ...MARKET_ROW_REBUILT]),
   ),
+  ...cartSigns(MARKET_ROW_LAYOUT),
 ];
 
 /** The towers' tenants: crown names, tall banners, roof signs and plates (`towerSignage.ts`). */

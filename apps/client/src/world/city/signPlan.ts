@@ -10,7 +10,7 @@
  * device. Landmarks keep their own fronts and are left alone.
  */
 
-import { NEW_BRANDS, type Brand } from '@roomate/content';
+import { BRANDS, NEW_BRANDS, type Brand } from '@roomate/content';
 import { rotationOf, type BuildingRecord } from '@roomate/world';
 
 export interface SignQuad {
@@ -76,5 +76,5 @@ export function shopSigns(
 /** The brands a set of signs needs, once each, in a stable order for the atlas. */
 export function brandsOf(signs: readonly SignQuad[]): readonly Brand[] {
   const ids = [...new Set(signs.map((sign) => sign.brandId))].sort();
-  return ids.flatMap((id) => NEW_BRANDS.filter((brand) => brand.id === id));
+  return ids.flatMap((id) => BRANDS.filter((brand) => brand.id === id));
 }

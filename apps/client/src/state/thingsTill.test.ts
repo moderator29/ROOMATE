@@ -149,7 +149,10 @@ describe('the one purse, on a device', () => {
     const { one } = await boot(storage());
     const none = await one
       .purse()
-      .buy({ intentId: 'intent-test-0010', itemId: 'laundry-basket', count: 1, venueId: 'no-such' }, AT);
+      .buy(
+        { intentId: 'intent-test-0010', itemId: 'laundry-basket', count: 1, venueId: 'no-such' },
+        AT,
+      );
     expect(none.ok ? '' : none.code).toBe('venue');
   });
 

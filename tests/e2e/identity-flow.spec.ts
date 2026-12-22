@@ -5,13 +5,15 @@
  * pop, that the controls on screen are family members, and photographs the
  * result at every playing size into `docs/screens/lane25/`.
  *
- *  - First page to game: pressing Play raises the flow veil over the title,
+ *  - First page to game: the menu's gold key raises the flow veil over the title,
  *    the world mounts behind the game-reveal veil, and that veil lifts.
  *  - Game to phone: the phone slides in on the identity enter timing and
  *    leaves on the shorter exit timing, both read from the motion tokens.
  */
 
 import { test, expect, type Page } from '@playwright/test';
+import { answerAnyBeat } from './helpers/comedy.ts';
+import { throughTheDoor } from './helpers/frontDoor.ts';
 
 const PROFILE = JSON.stringify({
   name: 'Scrapper',
@@ -35,11 +37,29 @@ function size(page: Page): string {
   return `${String(view.width)}x${String(view.height)}`;
 }
 
-/** A motion token's value, as the page resolves it. */
-async function token(page: Page, name: string): Promise<string> {
+interface Timing {
+  readonly ms: number;
+  readonly easing: string;
+}
+
+/**
+ * A pair of motion tokens as the browser resolves them. Asked of an element
+ * that wears them, because a built stylesheet writes `260ms` as `.26s`.
+ */
+async function tokens(page: Page, duration: string, easing: string): Promise<Timing> {
   return page.evaluate(
-    (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim(),
-    name,
+    ([length, curve]) => {
+      const probe = document.createElement('i');
+      probe.style.animation = `probe var(${length}) var(${curve})`;
+      document.body.append(probe);
+      const style = getComputedStyle(probe);
+      const raw = style.animationDuration.trim();
+      const ms = Number.parseFloat(raw) * (raw.endsWith('ms') ? 1 : 1000);
+      const easing = style.animationTimingFunction;
+      probe.remove();
+      return { ms, easing };
+    },
+    [duration, easing] as const,
   );
 }
 
@@ -60,16 +80,13 @@ async function motionOf(
   });
 }
 
-test.beforeEach(({ page }) => {
-  const view = page.viewportSize();
-  test.skip(view !== null && view.height > view.width, 'Upright only proves the rotate card.');
-});
-
 test('first page to game hands over under the veil', async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(170_000);
   await seed(page);
   await page.goto('/#title');
-  const play = page.getByRole('button', { name: 'Play', exact: true });
+  /* The door opens on the tap that unlocks the sound; the menu's gold key is Play. */
+  await throughTheDoor(page);
+  const play = page.getByTestId('play-button');
   await expect(play).toBeVisible({ timeout: 30_000 });
   await page.waitForTimeout(800);
   await page.screenshot({ path: `docs/screens/lane25/title-${size(page)}.jpg`, quality: 82 });
@@ -86,22 +103,22 @@ test('first page to game hands over under the veil', async ({ page }) => {
 });
 
 test('game to phone eases in and out on the motion tokens', async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(170_000);
   await seed(page);
   await page.goto('/#play');
   await expect(page.getByTestId('hud')).toBeVisible({ timeout: 60_000 });
   await expect(page.getByTestId('game-reveal')).toHaveCount(0, { timeout: 30_000 });
+  await answerAnyBeat(page);
 
-  const enter = await token(page, '--motion-enter');
-  const exit = await token(page, '--motion-exit');
-  const easeEnter = await token(page, '--ease-enter');
-  const easeExit = await token(page, '--ease-exit');
+  /* The phone moves on the smooth pair, and leaves on the quicker exit (`phone.module.css`). */
+  const enter = await tokens(page, '--motion-smooth', '--ease-smooth');
+  const exit = await tokens(page, '--motion-exit', '--ease-smooth');
 
   await page.getByTestId('phone-key').first().click();
   const opening = await motionOf(page, 'phone');
   expect(opening.name).toContain('phoneIn');
-  expect(opening.ms).toBe(Number.parseFloat(enter));
-  expect(opening.easing).toBe(easeEnter);
+  expect(opening.ms).toBe(enter.ms);
+  expect(opening.easing).toBe(enter.easing);
 
   await page.waitForTimeout(600);
   await page.screenshot({ path: `docs/screens/lane25/phone-${size(page)}.jpg`, quality: 82 });
@@ -129,11 +146,11 @@ test('game to phone eases in and out on the motion tokens', async ({ page }) => 
   );
   await page.getByTestId('phone-close').click();
   const closing = await watching;
-  expect(closing?.name).toContain('phoneOut');
-  expect(closing?.ms).toBe(Number.parseFloat(exit));
-  expect(closing?.easing).toBe(easeExit);
+  expect(closing.name).toContain('phoneOut');
+  expect(closing.ms).toBe(exit.ms);
+  expect(closing.easing).toBe(exit.easing);
   /* An exit is always quicker than its entrance. */
-  expect(Number.parseFloat(exit)).toBeLessThan(Number.parseFloat(enter));
+  expect(exit.ms).toBeLessThan(enter.ms);
   await expect(page.getByTestId('phone')).toHaveCount(0);
 
   /* Every icon drawn on the game screen belongs to the family. */
@@ -144,7 +161,8 @@ test('game to phone eases in and out on the motion tokens', async ({ page }) => 
 });
 
 test('story card, stage and decision wear the family', async ({ page }) => {
-  test.setTimeout(180_000);
+  /* The longest walk here: a loaded machine drawing in software needs the room. */
+  test.setTimeout(300_000);
   /* A save with chapter one's first two missions done, so the tab is on offer. */
   const story = JSON.stringify({
     version: 1,
@@ -163,11 +181,14 @@ test('story card, stage and decision wear the family', async ({ page }) => {
   await page.goto('/#play');
   await expect(page.getByTestId('hud')).toBeVisible({ timeout: 60_000 });
   await expect(page.getByTestId('game-reveal')).toHaveCount(0, { timeout: 30_000 });
+  await answerAnyBeat(page);
 
   await page.getByTestId('go-key').click();
   await page.getByTestId('go-to-late-shelf').click();
   const offer = page.getByTestId('story-offer');
   await expect(offer).toHaveAttribute('data-mission', 'c1-tab', { timeout: 60_000 });
+  /* On offer from the moment he arrives, which is before the street has been uncovered. */
+  await expect(page.getByTestId('place-transition')).toHaveCount(0, { timeout: 60_000 });
   await page.waitForTimeout(800);
   await page.screenshot({ path: `docs/screens/lane25/story-offer-${size(page)}.jpg`, quality: 82 });
 
@@ -192,6 +213,9 @@ test('story card, stage and decision wear the family', async ({ page }) => {
 
   /* Every choice on the stage is a family row: v2's row surface and corner. */
   const option = page.locator('[data-testid^="story-option-"]').first();
-  const radius = await option.evaluate((el) => getComputedStyle(el).borderTopLeftRadius);
-  expect(radius).toBe(await token(page, '--radius-m'));
+  const corner = await option.evaluate((el) => {
+    const style = getComputedStyle(el);
+    return { worn: style.borderTopLeftRadius, family: style.getPropertyValue('--radius-m').trim() };
+  });
+  expect(corner.worn).toBe(corner.family);
 });

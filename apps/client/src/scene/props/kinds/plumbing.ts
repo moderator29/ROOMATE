@@ -34,7 +34,11 @@ export const TOILET_SEAT = { height: 0.3, depth: 0.35, width: 0.36 } as const;
  * The pan and the seat round it, their middle at `z`. `foot` is the pan's
  * outline up from what carries it: a floor, or nothing for one hung on a wall.
  */
-export function pan(porcelain: string, seat: string, z: number, foot: Outline): Part[] {
+export function pan(
+  [porcelain, seat, water]: readonly [string, string, string],
+  z: number,
+  foot: Outline,
+): Part[] {
   const { height, depth, width } = TOILET_SEAT;
   const [across, deep] = [width / 2, depth / 2];
   const rim = height - 0.022;
@@ -58,7 +62,7 @@ export function pan(porcelain: string, seat: string, z: number, foot: Outline): 
       ),
     ),
     made(
-      PROPS.water,
+      water,
       oval(
         [
           [0.42, rim - 0.092],
@@ -122,7 +126,7 @@ export function toilet(o: InteriorObjectDef): Part[] {
   const middle = back + tank + 0.05 + depth / 2;
   const tall = h - height - 0.06;
   return [
-    ...pan(white, PROPS.applianceWhite, middle, [
+    ...pan([white, PROPS.applianceWhite, PROPS.water], middle, [
       [0, 0],
       [0.72, 0],
       [0.74, 0.02],
@@ -184,7 +188,7 @@ export function tap(colour: string, foot: Vec3, high: number, reach: number): Pa
 
 /** An oval bowl hung under its own rim, whose top is at `top`. */
 export function bowl(
-  colour: string,
+  [colour, plughole]: readonly [string, string],
   across: number,
   deep: number,
   tall: number,
@@ -215,7 +219,7 @@ export function bowl(
       ),
     ),
     /* The plughole, and what never quite drains. */
-    cylinder(PROPS.steel, [0, top - tall * 0.775, z], [0.02, 0.02, 0.006]),
+    cylinder(plughole, [0, top - tall * 0.775, z], [0.02, 0.02, 0.006]),
   ];
 }
 
@@ -242,7 +246,7 @@ export function basin(o: InteriorObjectDef): Part[] {
         [0, 0, -d * 0.12],
       ),
     ),
-    ...bowl(white, w, d * 0.92, 0.17, h, d * 0.04),
+    ...bowl([white, PROPS.steel], w, d * 0.92, 0.17, h, d * 0.04),
     made(white, bevelled([w * 0.86, 0.05, 0.14], 0.018, [0, h - 0.018, ledge])),
     ...tap(PROPS.steel, [0, h + 0.005, ledge], 0.16, 0.15),
     ...[-1, 1].flatMap((side) => [
@@ -255,7 +259,11 @@ export function basin(o: InteriorObjectDef): Part[] {
 }
 
 /** A square bowl let into a worktop: four walls and a floor, open at the top. */
-export function sunkBowl(colour: string, floor: string, size: Vec3, at: Vec3): Part[] {
+export function sunkBowl(
+  [colour, floor, drain]: readonly [string, string, string],
+  size: Vec3,
+  at: Vec3,
+): Part[] {
   const [w, deepDown, d] = size;
   const [x, top, z] = at;
   const wall = 0.012;
@@ -266,7 +274,7 @@ export function sunkBowl(colour: string, floor: string, size: Vec3, at: Vec3): P
       box(colour, [x, y, z + side * (d / 2 - wall / 2)], [w - wall * 2, deepDown, wall]),
     ]),
     box(floor, [x, top - deepDown + 0.006, z], [w - wall * 2, 0.012, d - wall * 2]),
-    cylinder(PROPS.charcoal, [x, top - deepDown + 0.014, z], [0.026, 0.026, 0.006]),
+    cylinder(drain, [x, top - deepDown + 0.014, z], [0.026, 0.026, 0.006]),
   ];
 }
 
@@ -329,7 +337,11 @@ export function sink(o: InteriorObjectDef): Part[] {
         [(w - across) / 2 + 0.015, slab, deep],
       ),
     ),
-    ...sunkBowl(PROPS.applianceShade, PROPS.steel, [across, 0.17, deep], [0, h + 0.005, z]),
+    ...sunkBowl(
+      [PROPS.applianceShade, PROPS.steel, PROPS.charcoal],
+      [across, 0.17, deep],
+      [0, h + 0.005, z],
+    ),
     ...tap(PROPS.steel, [0, h, -d / 2 + 0.07], 0.26, 0.2),
     box(PROPS.steel, [0.055, h + 0.05, -d / 2 + 0.07], [0.07, 0.012, 0.014], { turn: [0, 0, 0.3] }),
     /* The sponge, where it always is. */

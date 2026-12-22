@@ -308,7 +308,7 @@ export function sink(o: InteriorObjectDef): Part[] {
         [(w - wide) / 2 + 0.01, SLAB, d - 0.22],
       ),
     ),
-    ...sunkBowl(C.chrome, C.chrome, [wide, 0.18, d - 0.22], [0, top - 0.004, 0.02]),
+    ...sunkBowl([C.chrome, C.chrome, C.ink], [wide, 0.18, d - 0.22], [0, top - 0.004, 0.02]),
     // The tap: a high arc and a lever.
     ...tap(C.chrome, [0, top, -d / 2 + 0.07], 0.32, 0.22),
     box(C.chrome, [0.04, top + 0.06, -d / 2 + 0.07], [0.06, 0.012, 0.012]),
@@ -339,7 +339,7 @@ export function basin(o: InteriorObjectDef): Part[] {
   return [
     box(C.oak, [0, top - 0.2, 0], [w, 0.34, d]),
     box(C.ink, [0, top - 0.2, d / 2 + 0.002], [w - 0.04, 0.008, 0.004]),
-    ...bowl(C.appliance, w * 0.7, d * 0.8, 0.15, top + 0.12, 0.02),
+    ...bowl([C.appliance, C.chrome], w * 0.7, d * 0.8, 0.15, top + 0.12, 0.02),
     cylinder(C.chrome, [0, top + 0.26, -d / 2 + 0.06], [0.012, 0.012, 0.16], {
       turn: [Math.PI / 2, 0, 0],
     }),
@@ -353,7 +353,7 @@ export function toilet(o: InteriorObjectDef): Part[] {
   return [
     box(C.stone, [0, 0.55, -d / 2 + 0.08], [w, 1.1, 0.16]),
     box(C.chrome, [0, 0.95, -d / 2 + 0.165], [0.2, 0.14, 0.008]),
-    ...pan(C.appliance, C.appliance, middle, [
+    ...pan([C.appliance, C.appliance, C.water], middle, [
       [0, 0.09],
       [0.4, 0.09],
       [0.72, 0.13],

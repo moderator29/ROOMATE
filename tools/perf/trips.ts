@@ -48,7 +48,7 @@ const COUNT = `(async () => {
   const held = window.__contexts.map((one) => one.deref()).filter(Boolean);
   const now = await window.__roomateBudget?.sample(3);
   return { made: window.__contexts.length, held: held.length, alive: held.filter((one) => !one.isContextLost()).length,
-    textures: now?.gpuTextures, geometries: now?.gpuGeometries, heapMB: Math.round(performance.memory.usedJSHeapSize / 1e6) };
+    textures: now?.gpuTextures, geometries: now?.gpuGeometries, programs: now?.programs, heapMB: Math.round(performance.memory.usedJSHeapSize / 1e6) };
 })()`;
 
 const go = (where: 'street' | 'home'): string => `(async () => {
@@ -111,7 +111,9 @@ try {
     deviceScaleFactor: 1,
     serviceWorkers: 'block',
   });
-  await context.addInitScript(seedScript('medium'));
+  await context.addInitScript(
+    seedScript((flag('quality') ?? 'medium') as 'low' | 'medium' | 'high'),
+  );
   await context.addInitScript(WATCH);
   const page = await context.newPage();
   await page.goto(`${server.resolvedUrls?.local[0] ?? ''}?debug=1#play`, { waitUntil: 'commit' });

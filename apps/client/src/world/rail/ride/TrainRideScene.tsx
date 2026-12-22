@@ -24,7 +24,6 @@ import {
   RAIL_STOP_X,
   TRAIN_RIDE,
   TRAIN_RIDE_SHOTS,
-  type CharacterBuild,
   type CharacterId,
   type GraphicsTier,
   type Outfit,
@@ -61,7 +60,6 @@ export interface TrainRideSceneProps {
   readonly fromName: string;
   readonly toName: string;
   readonly characterId: CharacterId;
-  readonly build?: CharacterBuild | undefined;
   readonly worn?: Outfit | undefined;
   /** The sim hour: a sunny midday by default. */
   readonly hour?: number;
@@ -215,12 +213,10 @@ function Lens({
 function Rider({
   frameRef,
   characterId,
-  build,
   worn,
 }: {
   readonly frameRef: { readonly current: TrainRideFrame };
   readonly characterId: CharacterId;
-  readonly build?: CharacterBuild | undefined;
   readonly worn?: Outfit | undefined;
 }): React.JSX.Element {
   const motion = useMemo<MotionRef>(
@@ -244,16 +240,7 @@ function Rider({
   });
   /* Where his body really is, for the debug read-out (`?debug=1`): hips and toes off the floor. */
   const body = useMemo(() => ({ x: 0, y: 0, z: 0 }), []);
-  return (
-    <CharacterRig
-      characterId={characterId}
-      motion={motion}
-      build={build}
-      worn={worn}
-      body={body}
-      player
-    />
-  );
+  return <CharacterRig characterId={characterId} motion={motion} worn={worn} body={body} player />;
 }
 
 export function TrainRideScene({
@@ -262,7 +249,6 @@ export function TrainRideScene({
   fromName,
   toName,
   characterId,
-  build,
   worn,
   hour = 13,
   tier = 'high',
@@ -366,7 +352,7 @@ export function TrainRideScene({
           <group ref={castGroup}>
             <RideCast secondsRef={secondsRef} insideRef={insideRef} />
           </group>
-          <Rider frameRef={frameRef} characterId={characterId} build={build} worn={worn} />
+          <Rider frameRef={frameRef} characterId={characterId} worn={worn} />
         </group>
       </group>
       <Lens

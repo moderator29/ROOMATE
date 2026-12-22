@@ -35,7 +35,6 @@ import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.j
 import {
   BODY_FEEL,
   CUTAWAY,
-  DEFAULT_BUILD,
   FACE_DRAW,
   FACE_RIGS,
   clipChain,
@@ -887,21 +886,18 @@ function shortestTurn(a: number, b: number): number {
 }
 
 /**
- * The scale a build becomes. The build itself is content: `CharacterBuild`,
- * `BUILD_RANGE` and `clampBuild` all live in `packages/content`, and the rig
- * clamps whatever it is handed so no stored or hand-edited number can make
- * something that is not a raccoon.
+ * How big a raccoon is drawn: as he was modelled, whoever he is and whatever
+ * build a saved profile carries. A build used to stretch him, height one way
+ * and girth the other, which squashed the face the founder approved. Only a
+ * child is smaller, by the same amount every way (`youngBody.ts` gives him
+ * his own proportions).
  *
- * It is applied to a wrapper, never to the skinned mesh: the model is seated
- * with its feet on that wrapper's origin, so scaling about it keeps the feet
- * on the floor, and the mixer, the skeleton and the clips never see it.
- * Nothing the simulation reads changes — the collision radius is a tuning
- * number in `packages/content`, so a wider raccoon still walks the same
- * doorways and the client and the server stay in step.
+ * It is applied to a wrapper, never to the skinned mesh, so the feet stay on
+ * the floor and the mixer, the skeleton and the clips never see it.
  */
-export function buildScale(build: CharacterBuild = DEFAULT_BUILD): [number, number, number] {
-  const fitted = clampBuild(build);
-  return [fitted.girth, fitted.height, fitted.girth];
+export function buildScale(build?: CharacterBuild): [number, number, number] {
+  const size = build?.young === true ? clampBuild(build).height : 1;
+  return [size, size, size];
 }
 
 export interface CharacterRigProps {
@@ -995,7 +991,7 @@ export function CharacterRig({
   const anchor = useRef<RestFrame | null>(null);
   const character = getCharacter(characterId);
   const model = character?.model ?? STAND_IN_MODEL;
-  const scale = useMemo(() => buildScale(build ?? character?.build), [build, character?.build]);
+  const scale = useMemo(() => buildScale(build), [build]);
   /** The duvet's drape over him, read off his lying body, and how long he has been read. */
   const drape = useRef<DrapeGrid | null>(null);
   const readFor = useRef(0);
@@ -1235,7 +1231,7 @@ export function CharacterRig({
             motion={motion}
             characterId={characterId}
             measured={body !== undefined}
-            young={(build ?? character?.build)?.young === true}
+            young={build?.young === true}
             lie={lie}
             player={player}
             framed={framed}

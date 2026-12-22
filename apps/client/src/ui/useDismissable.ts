@@ -39,7 +39,7 @@ export function useDismissable(
       const stops = Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE));
       if (stops.length === 0) {
         event.preventDefault();
-        root.focus();
+        root.focus({ preventScroll: true });
         return;
       }
 
@@ -51,10 +51,10 @@ export function useDismissable(
       const active = document.activeElement;
       if (event.shiftKey && (active === first || active === root)) {
         event.preventDefault();
-        last.focus();
+        last.focus({ preventScroll: true });
       } else if (!event.shiftKey && active === last) {
         event.preventDefault();
-        first.focus();
+        first.focus({ preventScroll: true });
       }
     };
 

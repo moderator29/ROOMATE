@@ -13,6 +13,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { answerAnyBeat } from './helpers/comedy.ts';
 import { jpegShot } from './helpers/jpegShot.ts';
+import { keepVisit, openVisit } from './helpers/visit.ts';
 
 const PROFILE = JSON.stringify({
   name: 'Scrapper',
@@ -99,62 +100,6 @@ test.describe('the phone', () => {
     info.annotations.push({ type: 'frame', description: size });
   });
 
-  test('sends a message to a roommate, who reads it and answers', async ({ page }) => {
-    const view = page.viewportSize();
-    if (!view) throw new Error('This spec needs a fixed viewport.');
-    const size = `${String(view.width)}x${String(view.height)}`;
-
-    await openFlat(page);
-    await page.getByTestId('phone-key').click();
-    await page.getByTestId('phone-place-mates').click();
-    await page.getByTestId('phone-app-messages').click();
-    await expect(page.getByTestId('phone-threads')).toBeVisible();
-
-    // Who to message: the cast in the flat, each with a presence dot read
-    // off the running flat.
-    await page.getByTestId('phone-new-chat').click();
-    await expect(page.getByTestId('phone-contacts')).toBeVisible();
-    await expect(page.getByTestId('presence-dot').first()).toBeVisible();
-    await jpegShot(page, `${OUT}/contacts-${size}.jpg`);
-
-    // An awake roommate: one whose dot is not asleep.
-    const awake = page
-      .locator('[data-testid="phone-contact"]:has([data-presence="online"])')
-      .first();
-    await expect(awake).toBeVisible();
-    await awake.click();
-    await expect(page.getByTestId('phone-conversation')).toBeVisible();
-
-    await page.getByTestId('phone-compose').fill('Any food left?');
-    await page.getByTestId('phone-send').click();
-    const mine = page.getByTestId('phone-msg-mine').last();
-    await expect(mine).toContainText('Any food left?');
-    await expect(page.getByTestId('phone-compose')).toHaveValue('');
-
-    // Read, then typing, then an answer — reported by the flat, not faked.
-    await expect(page.getByTestId('phone-msg-status').last()).toHaveAttribute(
-      'data-status',
-      'read',
-      {
-        timeout: 10_000,
-      },
-    );
-    await expect(page.getByTestId('phone-msg-theirs').first()).toBeVisible({ timeout: 10_000 });
-    await jpegShot(page, `${OUT}/conversation-${size}.jpg`);
-
-    // It is still there after a reload.
-    await page.reload();
-    await expect(page.getByTestId('hud')).toBeVisible({ timeout: 30_000 });
-    await answerAnyBeat(page);
-    await page.getByTestId('phone-key').click();
-    await page.getByTestId('phone-place-mates').click();
-    await page.getByTestId('phone-app-messages').click();
-    await expect(page.getByTestId('phone-thread-row')).toHaveCount(1);
-    await jpegShot(page, `${OUT}/messages-${size}.jpg`);
-    await page.getByTestId('phone-thread-row').click();
-    await expect(page.getByTestId('phone-msg-mine')).toContainText('Any food left?');
-  });
-
   test('starts a group with the flat', async ({ page }) => {
     const view = page.viewportSize();
     if (!view) throw new Error('This spec needs a fixed viewport.');
@@ -224,5 +169,71 @@ test.describe('the phone', () => {
     await page.getByTestId('nosy-field').fill('Where is the moon base?');
     await page.getByTestId('nosy-send').click();
     await expect(page.getByTestId('nosy-answer').last()).not.toHaveAttribute('data-kind', 'answer');
+  });
+});
+
+test.describe.serial('a message on the phone', () => {
+  test.setTimeout(300_000);
+  const VISIT = 'message';
+
+  test('sends a message to a roommate, who reads it and answers', async ({ page }) => {
+    const view = page.viewportSize();
+    if (!view) throw new Error('This spec needs a fixed viewport.');
+    const size = `${String(view.width)}x${String(view.height)}`;
+
+    await openFlat(page);
+    await page.getByTestId('phone-key').click();
+    await page.getByTestId('phone-place-mates').click();
+    await page.getByTestId('phone-app-messages').click();
+    await expect(page.getByTestId('phone-threads')).toBeVisible();
+
+    // Who to message: the cast in the flat, each with a presence dot read
+    // off the running flat.
+    await page.getByTestId('phone-new-chat').click();
+    await expect(page.getByTestId('phone-contacts')).toBeVisible();
+    await expect(page.getByTestId('presence-dot').first()).toBeVisible();
+    await jpegShot(page, `${OUT}/contacts-${size}.jpg`);
+
+    // An awake roommate: one whose dot is not asleep.
+    const awake = page
+      .locator('[data-testid="phone-contact"]:has([data-presence="online"])')
+      .first();
+    await expect(awake).toBeVisible();
+    await awake.click();
+    await expect(page.getByTestId('phone-conversation')).toBeVisible();
+
+    await page.getByTestId('phone-compose').fill('Any food left?');
+    await page.getByTestId('phone-send').click();
+    const mine = page.getByTestId('phone-msg-mine').last();
+    await expect(mine).toContainText('Any food left?');
+    await expect(page.getByTestId('phone-compose')).toHaveValue('');
+
+    // Read, then typing, then an answer — reported by the flat, not faked.
+    await expect(page.getByTestId('phone-msg-status').last()).toHaveAttribute(
+      'data-status',
+      'read',
+      {
+        timeout: 10_000,
+      },
+    );
+    await expect(page.getByTestId('phone-msg-theirs').first()).toBeVisible({ timeout: 10_000 });
+    await jpegShot(page, `${OUT}/conversation-${size}.jpg`);
+    await keepVisit(page, VISIT);
+  });
+
+  test('the message is still there after a reload', async ({ page }) => {
+    const view = page.viewportSize();
+    if (!view) throw new Error('This spec needs a fixed viewport.');
+    const size = `${String(view.width)}x${String(view.height)}`;
+
+    await openVisit(page, VISIT);
+    await answerAnyBeat(page);
+    await page.getByTestId('phone-key').click();
+    await page.getByTestId('phone-place-mates').click();
+    await page.getByTestId('phone-app-messages').click();
+    await expect(page.getByTestId('phone-thread-row')).toHaveCount(1);
+    await jpegShot(page, `${OUT}/messages-${size}.jpg`);
+    await page.getByTestId('phone-thread-row').click();
+    await expect(page.getByTestId('phone-msg-mine')).toContainText('Any food left?');
   });
 });

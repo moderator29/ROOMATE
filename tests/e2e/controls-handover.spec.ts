@@ -135,7 +135,7 @@ test('a walk to something in the flat ends when he leaves the flat', async ({ pa
   test.setTimeout(300_000);
   await open(page);
   /* The opening scene hides the HUD until it is answered. */
-  await answerAnyBeat(page, 20_000);
+  await answerAnyBeat(page);
   await expect(page.getByTestId('hud')).toBeVisible();
   const home = await page.getByTestId('play-screen').getAttribute('data-place');
 

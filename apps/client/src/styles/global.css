@@ -24,6 +24,12 @@ body,
   overscroll-behavior: none;
 }
 
+/* Cut, not hidden: a hidden box still scrolls when something in it takes the
+   focus, and the whole game slid aside with the phone open. */
+#root {
+  overflow: clip;
+}
+
 /*
  * Coins and clocks read as plain numbers. The newer face draws its tabular
  * figures with a slashed zero, so the feature is switched off for every

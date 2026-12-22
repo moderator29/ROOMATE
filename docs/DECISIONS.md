@@ -4382,3 +4382,12 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 
 - **What `VITE_SEND_COIN` hides.** Off: the coin key beside another raccoon and its sheet, the four gifts (they are Coin), Send and Ask in the Jar (their old links open the Jar), requests to pay and the roommates' daily asks, the two Den settings about who may send or ask, and the milepost only a send can pass. Past sends stay in the Trail. One function answers for all of it (`canSendCoin` in `apps/client/src/state/sendCoin.ts`). It only hides; the server's own switch, `PURSE_SEND_COIN`, is what refuses. Gestures with no Coin in them (a hello, sharing food) stay. A test walks the whole client and fails on anything that can move Coin without asking that function.
 - **A shop shelf with fewer than four things folds into its neighbour** (`SHELF_FOLDS_UNDER`): plants and kit into home, home into furniture, which is then called "For the flat". Food and clothes never fold. A shelf that fills up stands alone again by itself. Why: a tab that opens on one plant reads as an unfinished shop.
+
+## 22 December 2026, afternoon: streaks, a new life, pavements, the landing line
+
+- **Days played are counted and never fall.** This replaces the streak that started again after two missed days. Prizes come at total days. Why: nobody should lose something for having a life outside the game.
+- **Starting over is a new life with its own id, made by the server**, so a first day's wage is not refused as already paid. The daily limit of paid shifts and odd jobs stays with the purse, so starting over is never a way to earn.
+- **He is told what is left to earn before he starts a shift.** With nothing left, a shift is unpaid practice, clearly marked.
+- **Pavement height is for drawing only.** Everyone stands on the pavement as drawn (0.14 m), through one shared function; the sim, the prediction and the server stay flat.
+- **On the landing page, the line that says what the game is sits above the headline**, in the sky, and Play stands alone at the bottom. A night picture ships only when a real night frame passes the contrast test.
+- **Nothing in the game mentions an activity nobody can reach yet**, and none scoring under 7 opens.

@@ -36,7 +36,7 @@ import {
   type MeetStar,
 } from '@roomate/content';
 import { CharacterRig } from '../../scene/CharacterRig.tsx';
-import { ModelBoundary } from '../../scene/ModelBoundary.tsx';
+import { ModelBoundary, ShownAtOnce } from '../../scene/ModelBoundary.tsx';
 import type { Motion } from '../../scene/motion.ts';
 import { filmSeconds, smooth } from '../clock.ts';
 import { waitFor } from '../loading.ts';
@@ -401,18 +401,20 @@ export function LineupSet(): React.JSX.Element {
         <Stage />
         <Spot />
         <Flashes />
-        <ModelBoundary name="line-up cast">
-          <Suspense fallback={null}>
-            {everyone.map((id) => (
-              <Walker key={id} id={id} lips={lips} />
-            ))}
-            <Ready
-              onReady={() => {
-                ready.current = true;
-              }}
-            />
-          </Suspense>
-        </ModelBoundary>
+        <ShownAtOnce value>
+          <ModelBoundary name="line-up cast">
+            <Suspense fallback={null}>
+              {everyone.map((id) => (
+                <Walker key={id} id={id} lips={lips} />
+              ))}
+              <Ready
+                onReady={() => {
+                  ready.current = true;
+                }}
+              />
+            </Suspense>
+          </ModelBoundary>
+        </ShownAtOnce>
       </Canvas>
     </div>
   );

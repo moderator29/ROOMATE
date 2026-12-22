@@ -71,12 +71,7 @@ import { HouseScene } from '../scene/HouseScene.tsx';
 import type { Motion } from '../scene/CharacterRig.tsx';
 import { LocalPlayer } from '../scene/LocalPlayer.tsx';
 import { driveNow, resolveDrive } from '../input/drive.ts';
-import {
-  CharacterEnvIntensity,
-  CharacterSunburn,
-  OUTDOOR_ENV_INTENSITY,
-} from '../scene/lighting/characterEnv.ts';
-import { ROOM_ENV_INTENSITY } from '../scene/lighting/roomEnvironment.ts';
+import { CharacterSunburn } from '../scene/lighting/characterEnv.ts';
 import { cancelKnock, knockSpot, knockWalk, startKnock } from './playerKnock.ts';
 import { useFootwearSwap } from './useFootwearSwap.ts';
 import { Roommates } from '../scene/Roommates.tsx';
@@ -303,8 +298,6 @@ export function FlatGame({
   const galleriaFloor = GALLERIA_FLOOR_OF[place];
   const inGalleria = galleriaFloor !== undefined;
   const inStation = place === RIVERSIDE_CENTRAL_PLACE;
-  /* A hall with a sun of its own, not the flat's walls: at their strength his brown fur goes beige. */
-  const furLight = inGalleria || inStation ? OUTDOOR_ENV_INTENSITY : ROOM_ENV_INTENSITY;
   /* Pitch film 2 directs the roommates itself: no player of our own in its shots (dev only). */
   const filmShot = useMemo(() => pitch2ShotAsked() ?? worldShotAsked(), []);
   /* On holiday: a boarded flight to the coast flies in the cabin, then lands him at Gull Point. */
@@ -823,27 +816,25 @@ export function FlatGame({
             >
               {filmShot === null && !showcaseOn ? (
                 /* Home from the coast, he wears the sun indoors too (`state/trip.ts`). */
-                <CharacterEnvIntensity value={furLight}>
-                  <CharacterSunburn value={sunburnt ? SUNBURN_TINT.amount : 0}>
-                    <LocalPlayer
-                      key={fromShowcase ? `resume-${String(resume.count)}` : 'player'}
-                      characterId={characterId}
-                      start={start}
-                      arrivals={arrivals}
-                      obstacles={walkable}
-                      input={driver}
-                      onMove={onMove}
-                      action={playerAction}
-                      rest={playerRest}
-                      gesture={playerGesture}
-                      expression={playerFace}
-                      worn={outfit}
-                      carrying={carrying}
-                      clip={cooking ? 'cook' : actionClip}
-                      held={actionHeld}
-                    />
-                  </CharacterSunburn>
-                </CharacterEnvIntensity>
+                <CharacterSunburn value={sunburnt ? SUNBURN_TINT.amount : 0}>
+                  <LocalPlayer
+                    key={fromShowcase ? `resume-${String(resume.count)}` : 'player'}
+                    characterId={characterId}
+                    start={start}
+                    arrivals={arrivals}
+                    obstacles={walkable}
+                    input={driver}
+                    onMove={onMove}
+                    action={playerAction}
+                    rest={playerRest}
+                    gesture={playerGesture}
+                    expression={playerFace}
+                    worn={outfit}
+                    carrying={carrying}
+                    clip={cooking ? 'cook' : actionClip}
+                    held={actionHeld}
+                  />
+                </CharacterSunburn>
               ) : null}
               {showcaseOn ? (
                 <>

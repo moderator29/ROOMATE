@@ -29,7 +29,7 @@ import {
 } from 'three';
 import { FUR_LIFE } from '@roomate/content';
 import { joinFamily } from '../render/foundation/shaderFamily.ts';
-import { bindPlace, mendWeights } from './tailWeights.ts';
+import { bindPlace, hangsWithTail, mendWeights } from './tailWeights.ts';
 
 const ATTRIBUTE = 'roomateFur';
 
@@ -173,7 +173,11 @@ export function markFur(geometry: BufferGeometry, hips: Vector3, head: Vector3 |
       /* Past the root behind him, or round to one side of it: a curled tail is all tail. */
       const past = Math.max(rootZ - z, Math.abs(x - hips.x) - height * 0.2);
       const behind = smooth(hips.z - height * 0.06, hips.z - height * 0.12, z);
-      const tail = band * behind * smooth(0, reach * 0.35, past);
+      /* Or it hangs with the tail, however near his legs it lies. */
+      const tail = Math.max(
+        band * behind * smooth(0, reach * 0.35, past),
+        hangsWithTail(geometry, i),
+      );
       values[i * 2] = tail;
       across += tail * (x - hips.x);
       fur += tail;

@@ -42,6 +42,7 @@ import {
   type InteriorObjectDef,
 } from '@roomate/content';
 import { hasPicture } from '../hud/around/pictures.ts';
+import { ktx2LoaderFor } from '../perf/gltfLoaders.ts';
 import { modelInRoom } from '../scene/props/drawnAs.ts';
 import { BUILDERS } from '../scene/props/registry.ts';
 import { interiorSwap } from '../scene/props/swap.ts';
@@ -69,8 +70,6 @@ const subjects = new Map<string, Subject>();
 for (const home of Object.values(INTERIORS))
   for (const object of home.objects)
     if (hasPicture(object.kind)) subjects.set(`${home.id}/${object.id}`, { home, object });
-
-const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 
 function dress(material: Material, look: FurnitureModel): void {
   if (!(material instanceof MeshStandardMaterial)) return;
@@ -125,6 +124,9 @@ const renderer = new WebGLRenderer({
   antialias: true,
   preserveDrawingBuffer: true,
 });
+const loader = new GLTFLoader()
+  .setMeshoptDecoder(MeshoptDecoder)
+  .setKTX2Loader(ktx2LoaderFor(renderer));
 renderer.setSize(SIZE, SIZE, false);
 renderer.setClearColor(0x000000, 0);
 renderer.toneMapping = ACESFilmicToneMapping;

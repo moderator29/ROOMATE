@@ -105,6 +105,33 @@ export const FORKYARD_TOTEM = { x: 44.2, z: 12.6, height: 5.2, width: 1.4 } as c
 /** The flush water grid, five jets by four, walkable when it is off. */
 export const WATER_GRID = { x: 24, z: 19, columns: 5, rows: 4, pitch: 1.4 } as const;
 
+/**
+ * A jet of the grid, in metres: a thin column of water, not a post. It
+ * rests ankle-high and climbs to just over a raccoon's head (1.31 m), so
+ * a raccoon beside one is standing in a fountain and can still be seen.
+ */
+export const WATER_JETS = {
+  /** Radius at the nozzle and at the top of the column. */
+  base: 0.034,
+  tip: 0.012,
+  /** How far the crown falls out from the column before it lands. */
+  crown: 0.2,
+  /** Height at rest, and how much the wave adds. */
+  rest: 0.12,
+  reach: 1.4,
+  /** The wave down the grid: its speed, and how far each column lags the last. */
+  waveSpeed: 1.4,
+  columnLag: 0.7,
+  /** The splash ring's radius on the slab, and how fast its ripples run out. */
+  ring: 0.48,
+  rippleSpeed: 0.55,
+  water: '#bfe3ee',
+  waterNight: '#7fdcff',
+  core: '#ffffff',
+  /** How much brighter than lit the water is after dark, lit from below. */
+  nightGlow: 0.9,
+} as const;
+
 /* ---------------------------------------------------------------- walls */
 
 const WALLS: readonly WallDef[] = [

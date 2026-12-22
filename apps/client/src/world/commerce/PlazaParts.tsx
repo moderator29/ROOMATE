@@ -4,9 +4,9 @@
  * water grid. Positions come from `commerce/glasswharf.ts`.
  */
 
-import { useMemo, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
-import { Object3D, type InstancedMesh } from 'three';
+import { useEffect, useMemo } from 'react';
+import { CircleGeometry } from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {
   FORKYARD_TENANTS,
   GLASSWHARF_DOORS,
@@ -15,6 +15,7 @@ import {
   type Brand,
 } from '@roomate/content';
 import { directoryTexture } from './brandTextures.ts';
+import { WaterJets } from './WaterJets.tsx';
 
 const STONE = '#d9d3c7';
 const STONE_DARK = '#8f8a80';
@@ -143,62 +144,42 @@ export function ForkyardTotem({ x, z, height, width, night }: TotemProps): React
 /**
  * The flush water grid: jets rise in a wave and fall quiet, on the slabs
  * rather than in a basin, so it is walkable when it is off. Lit from below
- * after dark.
+ * after dark. The water itself is `WaterJets`.
  */
 export function WaterGrid({ night }: { readonly night: boolean }): React.JSX.Element {
   const { x, z, columns, rows, pitch } = WATER_GRID;
-  const count = columns * rows;
-  const jets = useRef<InstancedMesh>(null);
-  const dummy = useMemo(() => new Object3D(), []);
-  const cells = useMemo(
-    () =>
-      Array.from({ length: count }, (_, i) => ({
-        x: x + ((i % columns) - (columns - 1) / 2) * pitch,
-        z: z + (Math.floor(i / columns) - (rows - 1) / 2) * pitch,
-        phase: (i % columns) * 0.7,
-      })),
-    [count, x, z, columns, rows, pitch],
-  );
-  useFrame(({ clock }) => {
-    const mesh = jets.current;
-    if (mesh === null) return;
-    const t = clock.elapsedTime;
-    cells.forEach((cell, i) => {
-      /* A wave down the grid, then a quiet beat: water on stone, not a fountain show. */
-      const wave = Math.max(0, Math.sin(t * 1.4 - cell.phase));
-      const rise = 0.15 + wave * 1.4;
-      dummy.position.set(cell.x, rise / 2, cell.z);
-      dummy.scale.set(1, rise, 1);
-      dummy.updateMatrix();
-      mesh.setMatrixAt(i, dummy.matrix);
+  /* Every nozzle's steel collar, one mesh. */
+  const nozzles = useMemo(() => {
+    const discs = Array.from({ length: columns * rows }, (_, i) => {
+      const disc = new CircleGeometry(0.085, 14);
+      disc.rotateX(-Math.PI / 2);
+      disc.translate(
+        x + ((i % columns) - (columns - 1) / 2) * pitch,
+        0.02,
+        z + (Math.floor(i / columns) - (rows - 1) / 2) * pitch,
+      );
+      return disc;
     });
-    mesh.instanceMatrix.needsUpdate = true;
-  });
+    const merged = mergeGeometries(discs, false);
+    for (const disc of discs) disc.dispose();
+    return merged;
+  }, [x, z, columns, rows, pitch]);
+  useEffect(() => () => nozzles.dispose(), [nozzles]);
   return (
     <group>
       {/* The wet slab the jets stand in. */}
       <mesh position={[x, 0.012, z]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[columns * pitch + 0.6, rows * pitch + 0.6]} />
-        <meshStandardMaterial color="#9fb0b6" roughness={0.12} metalness={0.25} />
+        <meshStandardMaterial color="#8fa3aa" roughness={0.08} metalness={0.3} />
       </mesh>
-      {cells.map((cell, i) => (
-        <mesh key={i} position={[cell.x, 0.02, cell.z]} rotation={[-Math.PI / 2, 0, 0]}>
-          <circleGeometry args={[0.12, 12]} />
-          {night ? (
-            <meshBasicMaterial color="#7fe0ff" toneMapped={false} />
-          ) : (
-            <meshStandardMaterial color="#6d7479" metalness={0.7} roughness={0.3} />
-          )}
-        </mesh>
-      ))}
-      <instancedMesh ref={jets} args={[undefined, undefined, count]}>
-        <cylinderGeometry args={[0.045, 0.07, 1, 8]} />
+      <mesh geometry={nozzles}>
         {night ? (
-          <meshBasicMaterial color="#bdeeff" transparent opacity={0.75} toneMapped={false} />
+          <meshBasicMaterial color="#7fe0ff" toneMapped={false} />
         ) : (
-          <meshStandardMaterial color="#e6f6fb" transparent opacity={0.7} roughness={0.1} />
+          <meshStandardMaterial color="#6d7479" metalness={0.7} roughness={0.3} />
         )}
-      </instancedMesh>
+      </mesh>
+      <WaterJets x={x} z={z} columns={columns} rows={rows} pitch={pitch} night={night} />
       {/* The rill along its south edge, lit from below by night. */}
       <mesh position={[x, 0.015, z + (rows * pitch) / 2 + 0.6]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[columns * pitch + 2, 0.24]} />

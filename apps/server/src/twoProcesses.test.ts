@@ -89,15 +89,25 @@ async function startServer(port: number, redisUrl: string): Promise<Running> {
       DEAD_PROCESS_CHECK_MS: '1000',
       NODE_ENV: 'development',
     },
-    stdio: 'ignore',
+    stdio: ['ignore', 'ignore', 'pipe'],
+  });
+  // What it said if it never came up: a server that will not start is the
+  // one failure here that the test cannot explain by itself.
+  let said = '';
+  child.stderr.on('data', (chunk: Buffer) => {
+    said = (said + chunk.toString('utf8')).slice(-2000);
   });
   children.push(child);
   const running: Running = { url: `http://localhost:${String(port)}`, child };
-  await until(
-    `the server on ${String(port)} answers`,
-    async () => (await health(running)) !== null,
-    40_000,
-  );
+  try {
+    await until(
+      `the server on ${String(port)} answers`,
+      async () => (await health(running)) !== null,
+      40_000,
+    );
+  } catch (error) {
+    throw new Error(`${error instanceof Error ? error.message : 'no answer'}\n${said}`);
+  }
   return running;
 }
 

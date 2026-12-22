@@ -116,6 +116,11 @@ jobs:
       - name: Install
         run: pnpm install --frozen-lockfile
 
+      # The servers are started as real processes, which read the packages'
+      # built output.
+      - name: Build the server and what it imports
+        run: pnpm exec tsc --build apps/server
+
       - name: Two processes, one Redis
         run: pnpm exec vitest run apps/server/src/twoProcesses.test.ts
         env:

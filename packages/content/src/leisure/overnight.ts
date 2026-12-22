@@ -1681,8 +1681,8 @@ const ROOF_PIECES: readonly Piece[] = [
     size: [1.8, 0.6, 0.8],
     rotation: 180,
     solid: true,
-    /* Three to the bench, the park bench's own row (`KIND_POINTS`). */
-    restAt: [-0.547, 0, 0.547].map((dx): RestAnchor => ({
+    /* Two to the bench: three put the wide heads through each other. */
+    restAt: [-0.41, 0.41].map((dx): RestAnchor => ({
       x: 2.25 + dx,
       z: 17.2,
       surfaceY: 0.4,

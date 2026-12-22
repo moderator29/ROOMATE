@@ -187,7 +187,7 @@ export const OVERNIGHT_STAFF: readonly StaffDef[] = [
 /** The doorman, on the street under the canopy. Drawn by the street, not the lobby. */
 export const OVERNIGHT_DOORMAN = {
   name: 'Hale',
-  model: 'billpayer' as CharacterId,
+  model: 'caretaker' as CharacterId,
   from: 6,
   to: 24,
 } as const;

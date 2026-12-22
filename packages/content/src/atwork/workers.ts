@@ -179,8 +179,8 @@ export const KEEPER_BODIES: Readonly<
   orla: { model: 'cook', build: build(0.95, 0.96) },
   tam: { model: 'server', build: build(1.03, 1.04) },
   bruno: { model: 'caretaker', build: build(1.08, 1.12) },
-  noor: { model: 'billpayer', build: build(0.96, 0.98) },
-  dace: { model: 'boss', build: build(1.04, 0.95) },
+  noor: { model: 'influencer', build: build(0.96, 0.98) },
+  dace: { model: 'banker', build: build(1.04, 0.95) },
 };
 
 /** What each keeper wears behind their counter (`CAST-AT-WORK.md` §5). */
@@ -544,7 +544,7 @@ const MALL_STAFF: readonly WorkerDef[] = [
     'cleaning-round',
     'porter-tabard',
     [
-      ['freeloader', build(1.02, 1.02)],
+      ['techbro', build(1.02, 1.02)],
       ['student', build(1.04, 1.02)],
     ],
     WEEKDAY_SPLIT,

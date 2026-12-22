@@ -231,7 +231,7 @@ export interface CentrePeopleProps {
 const STAFF = {
   desk: 'shopkeeper',
   lifeguard: 'caretaker',
-  instructor: 'boss',
+  instructor: 'meterreader',
 } as const satisfies Readonly<Record<string, CharacterId>>;
 
 const SWIMMERS: readonly {

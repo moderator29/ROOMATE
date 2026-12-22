@@ -22,7 +22,7 @@ import {
   ExtrudeGeometry,
   Shape,
   CylinderGeometry,
-  IcosahedronGeometry,
+  ConeGeometry,
 } from 'three';
 import type { DistrictKit, KitBuildingStyle } from '@roomate/content';
 import { Batch } from '../districts/batch.ts';
@@ -898,7 +898,7 @@ function houseFront(f: Frame, ground: number): void {
 
 /**
  * A clipped evergreen in a clay pot: a rimmed, tapered pot, earth, and a cone
- * of small tufts in three greens. It was two boxes, one on the other, and
+ * of sprigs in a few greens. It was two boxes, one on the other, and
  * read as crates.
  */
 function pottedEvergreen(f: Frame, x: number, z: number, seed: number): void {
@@ -911,19 +911,24 @@ function pottedEvergreen(f: Frame, x: number, z: number, seed: number): void {
   pot(0.15, 0.2, 0.34, 0, POT);
   pot(0.225, 0.225, 0.06, 0.33, POT.clone().multiplyScalar(1.12));
   pot(0.18, 0.18, 0.02, 0.38, EARTH);
-  const tufts = 34;
-  for (let k = 0; k < tufts; k += 1) {
-    const up = k / (tufts - 1);
+  /* Sprigs, thin and pointed, each growing out and up from the stem: it stands beside the first view. */
+  const sprigs = 190;
+  for (let k = 0; k < sprigs; k += 1) {
+    const up = (k + 0.5) / sprigs;
     const turn = k * 2.39996 + seed;
-    const out = 0.2 * (1 - up) ** 0.8;
-    const size = 0.105 - up * 0.045;
-    const g = new IcosahedronGeometry(size, 0);
-    g.scale(1, 1.25, 1);
+    const out = 0.215 * (1 - up) ** 0.75 + 0.012;
+    const long = 0.13 - up * 0.04;
+    const g = new ConeGeometry(0.03, long, 4, 1, true);
+    g.translate(0, long / 2, 0);
+    g.rotateX(1.05 - up * 0.75);
     g.rotateY(turn);
-    g.rotateZ((k % 5) * 0.4);
-    g.translate(x + Math.cos(turn) * out, 0.46 + up * 0.66, z + Math.sin(turn) * out);
-    site.add('trim', g, LEAF.clone().multiplyScalar(0.62 + ((k * 7) % 5) * 0.11));
+    g.translate(x + Math.sin(turn) * out * 0.72, 0.42 + up * 0.72, z + Math.cos(turn) * out * 0.72);
+    site.add('trim', g, LEAF.clone().multiplyScalar(0.5 + ((k * 7) % 6) * 0.1));
   }
+  /* The dark inside it, so nothing shows through. */
+  const heart = new ConeGeometry(0.17, 0.78, 9, 1, true);
+  heart.translate(x, 0.79, z);
+  site.add('trim', heart, LEAF.clone().multiplyScalar(0.32));
 }
 
 /** Plain windows on a side the street does not face: a pane, a sill and a head. */

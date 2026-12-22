@@ -112,6 +112,50 @@ export const FRONTAGE = {
 } as const;
 
 /** The gutter in winter: the ridge of ploughed snow, and the slush beside it. */
+/**
+ * What lies in the snow outside Number 14 (`world/winter/snowRelief.ts`):
+ * the drift against the wall, the path swept from the door to the heap two
+ * neighbours keep brushing at each other (`SNOW_CREW.feud`), and the track of
+ * a sledge. District metres.
+ */
+export const SNOW_RELIEF = {
+  /** Off the pavement, so it never fights with it. */
+  liftM: 0.004,
+  drift: {
+    stepM: 0.3,
+    /** From the middle of the door: clear of the step, and as far as the front goes. */
+    doorM: 1.3,
+    reachM: 6.6,
+    heightM: [0.07, 0.3],
+    widthM: 0.5,
+    heapM: 1.7,
+  },
+  path: {
+    stepM: 0.22,
+    widthM: 0.72,
+    bermM: 0.09,
+    line: [
+      [-18.3, 17.1],
+      [-18.7, 17.6],
+      [-20.2, 17.75],
+      [-22.2, 17.55],
+      [-23.8, 17.3],
+    ],
+  },
+  sledge: {
+    stepM: 0.6,
+    apartM: 0.4,
+    lipM: 0.022,
+    line: [
+      [-11.5, 18.95],
+      [-16, 18.6],
+      [-20, 18.82],
+      [-25, 18.55],
+      [-31, 18.75],
+    ],
+  },
+} as const;
+
 export const KERB_SNOW = {
   /**
    * The ploughed bank along each kerb (16 December, the founder circled the

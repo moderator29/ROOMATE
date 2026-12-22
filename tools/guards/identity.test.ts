@@ -124,7 +124,7 @@ describe('one motion language', () => {
     'ui/family.module.css',
     'app/Router.module.css',
     'app/GameReveal.module.css',
-    'app/FlowMark.module.css',
+    'app/SceneLoading.module.css',
   ];
 
   it.each(MOTION_SHEETS)('%s writes no raw duration or curve', (sheet) => {
@@ -179,7 +179,8 @@ describe('buttons outside the family only go down', () => {
     const found: string[] = [];
     for (const path of files(CLIENT, (n) => n.endsWith('.tsx'))) {
       const name = relative(CLIENT, path).split('\\').join('/');
-      if (MEMBERS.has(name) || HARNESS.test(name)) continue;
+      /* The kit (`kit/`, 22 December) is the newer family; `oneLook.test.ts` polices it. */
+      if (MEMBERS.has(name) || HARNESS.test(name) || name.startsWith('kit/')) continue;
       const source = read(path);
       const sheets = new Map(
         [...source.matchAll(/import (\w+) from '([^']+\.module\.css)'/g)].map((m) => [

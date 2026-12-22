@@ -10,7 +10,7 @@
 
 import { useEffect, useState } from 'react';
 import { PORTAL_REACH, interiorAt, portalsAt, type PortalDef } from '@roomate/content';
-import { buildingOnRow } from '../marketRow.ts';
+import { buildingOnRow } from '../marketRowLayout.ts';
 import { perfStats } from '../../perf/stats.ts';
 
 /** How often reach is tested, in milliseconds. */

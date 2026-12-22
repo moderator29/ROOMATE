@@ -11,6 +11,7 @@ import { FRONTAGE, type MallDressingPiece } from '@roomate/content';
 import { PieceInstances } from '../mall/MallDressing.tsx';
 import { frontageGeometry } from './frontageParts.ts';
 import type { FrontagePlan } from './plan.ts';
+import { stillCaster } from '../../render/stillCasters.ts';
 
 const TERRACE = 'ph-outdoor-table-chair-set-01';
 const BOARD = 'ph-standing-chalkboard-01';
@@ -73,7 +74,7 @@ export function Frontage({
         </Suspense>
       ))}
       {built.solid === null ? null : (
-        <mesh geometry={built.solid} material={solid} castShadow receiveShadow />
+        <mesh ref={stillCaster} geometry={built.solid} material={solid} castShadow receiveShadow />
       )}
       {built.glow === null ? null : <mesh geometry={built.glow} material={glow} />}
     </group>

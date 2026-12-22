@@ -10,7 +10,8 @@
 import { useMemo, type ComponentProps } from 'react';
 import { PostStack } from '../../render/PostStack.tsx';
 import { FarGround } from '../../render/foundation/FarGround.tsx';
-import { useGradeLut, useLook, usePhysicalSky } from '../../render/foundation/hooks.ts';
+import { useGradeLut, useLook } from '../../render/foundation/hooks.ts';
+import { usePhysicalSky } from '../../render/foundation/usePhysicalSky.ts';
 import { CitySky } from './CitySky.tsx';
 import { winterGrade } from '../winter/winterLook.ts';
 import { WinterSky } from '../winter/WinterSky.tsx';

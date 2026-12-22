@@ -20,7 +20,7 @@
  * before bloom and tone mapping.
  */
 
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { AgXToneMapping, Color, HalfFloatType, NoToneMapping, type Texture } from 'three';
 import {
@@ -38,9 +38,33 @@ import {
   ToneMappingMode,
   VignetteEffect,
 } from 'postprocessing';
-import { N8AOPostPass } from 'n8ao';
+import type { N8AOPostPass } from 'n8ao';
 import { POST_FX, type TierSettings } from '@roomate/content';
 import { perfStats } from '../perf/stats.ts';
+import { drawingHeld } from '../perf/worldLoad.ts';
+import { loadChunk } from '../platform/loadChunk.ts';
+
+/** The occlusion pass, once fetched: only the high tier draws it, so only it downloads it. */
+let aoPass: typeof N8AOPostPass | null = null;
+
+function useOcclusion(wanted: boolean): typeof N8AOPostPass | null {
+  const [pass, setPass] = useState<typeof N8AOPostPass | null>(() => aoPass);
+  useEffect(() => {
+    if (!wanted || pass !== null) return;
+    let live = true;
+    loadChunk(() => import('n8ao'))
+      .then((module) => {
+        aoPass = module.N8AOPostPass;
+        if (live) setPass(() => module.N8AOPostPass);
+      })
+      /* Corners a little lighter without it, nothing worse. */
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [wanted, pass]);
+  return wanted ? pass : null;
+}
 
 interface PostStackProps {
   readonly settings: TierSettings;
@@ -57,14 +81,15 @@ export function PostStack({ settings, lut, sky }: PostStackProps): null {
   const size = useThree((state) => state.size);
 
   const { postSamples, ambientOcclusion, bloom, edgeFilter } = settings;
+  const Occlusion = useOcclusion(ambientOcclusion);
   const composer = useMemo(() => {
     const made = new EffectComposer(gl, {
       frameBufferType: HalfFloatType,
       multisampling: Math.min(postSamples, gl.capabilities.maxSamples),
     });
     made.addPass(new RenderPass(scene, camera));
-    if (ambientOcclusion) {
-      const ao = new N8AOPostPass(scene, camera);
+    if (Occlusion !== null) {
+      const ao = new Occlusion(scene, camera);
       ao.configuration.aoRadius = POST_FX.aoRadius;
       ao.configuration.intensity = POST_FX.aoIntensity;
       ao.configuration.distanceFalloff = POST_FX.aoDistanceFalloff;
@@ -101,7 +126,7 @@ export function PostStack({ settings, lut, sky }: PostStackProps): null {
     ];
     made.addPass(new EffectPass(camera, ...effects));
     return made;
-  }, [gl, scene, camera, postSamples, ambientOcclusion, bloom, edgeFilter, lut, sky]);
+  }, [gl, scene, camera, postSamples, Occlusion, bloom, edgeFilter, lut, sky]);
 
   /* The stack is sized here, not when it is built: a resize resizes it
      rather than rebuilding every pass. */
@@ -127,6 +152,8 @@ export function PostStack({ settings, lut, sky }: PostStackProps): null {
    * across the stack and read off once it is done.
    */
   useFrame((_, delta) => {
+    /* Still behind its loading card: `perf/WorldWarmUp.tsx` says when. */
+    if (drawingHeld()) return;
     gl.info.autoReset = false;
     gl.info.reset();
     composer.render(delta);

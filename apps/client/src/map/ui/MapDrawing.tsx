@@ -15,7 +15,7 @@ import { memo } from 'react';
 import { SEED_CITY, TAILWAY_LINES, TAILWAY_STOPS } from '@roomate/content';
 import type { CityPoint, DestinationRecord } from '@roomate/sim';
 import { vars } from '../../ui/index.ts';
-import { MARKET_ROW_LAYOUT } from '../../world/marketRow.ts';
+import { MARKET_ROW_LAYOUT } from '../../world/marketRowLayout.ts';
 import type { MapCamera, MapLevelId, MapViewport } from '../camera.ts';
 import { REGISTRY, STREETS } from '../registry.ts';
 import { accentOf } from './marks.tsx';

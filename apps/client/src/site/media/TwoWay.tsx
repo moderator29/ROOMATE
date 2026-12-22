@@ -11,9 +11,10 @@ export interface TwoWayProps {
   readonly className?: string | undefined;
   /** The first thing on the page: fetched before anything else. */
   readonly first?: boolean | undefined;
+  readonly onLoad?: (() => void) | undefined;
 }
 
-export function TwoWay({ picture, alt, className, first }: TwoWayProps): React.JSX.Element {
+export function TwoWay({ picture, alt, className, first, onLoad }: TwoWayProps): React.JSX.Element {
   return (
     <picture>
       <source media={UPRIGHT} srcSet={picture.tall} />
@@ -21,6 +22,7 @@ export function TwoWay({ picture, alt, className, first }: TwoWayProps): React.J
         className={className}
         src={picture.wide}
         alt={alt}
+        onLoad={onLoad}
         decoding="async"
         loading={first === true ? 'eager' : 'lazy'}
         fetchPriority={first === true ? 'high' : 'auto'}

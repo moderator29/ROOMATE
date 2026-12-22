@@ -45,7 +45,7 @@ export function SiteApp({ surface }: SiteAppProps): React.JSX.Element {
   }, [wake]);
 
   return (
-    <ErrorBoundary fallback={<SiteFailure />}>
+    <ErrorBoundary fallback={(error) => <SiteFailure error={error} />}>
       {surface.kind === 'landing' ? (
         <Landing />
       ) : (

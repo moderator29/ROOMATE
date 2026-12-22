@@ -1,0 +1,39 @@
+import { describe, expect, it } from 'vitest';
+import { summariseProfile, type CpuProfile } from './frameProfile.ts';
+
+const node = (id: number, functionName: string, children: readonly number[] = []) => ({
+  id,
+  callFrame: { functionName, url: 'http://127.0.0.1:5201/src/Walk.tsx?t=1', lineNumber: id },
+  children,
+});
+
+/** `step` calls `turn`; the machine idles first. */
+const PROFILE: CpuProfile = {
+  nodes: [node(1, '(root)', [2, 3]), node(2, '(idle)'), node(3, 'step', [4]), node(4, 'turn')],
+  samples: [2, 3, 4, 4],
+  timeDeltas: [9000, 1000, 2000, 3000],
+};
+
+describe('summariseProfile', () => {
+  it('counts script a frame and leaves the idle time out', () => {
+    expect(summariseProfile(PROFILE, 2).scriptMs).toBe(3);
+  });
+
+  it('charges a function with what it called, dearest first, by file and line', () => {
+    expect(summariseProfile(PROFILE, 1).rows).toEqual([
+      { where: 'Walk.tsx:4 step', totalMs: 6, selfMs: 1 },
+      { where: 'Walk.tsx:5 turn', totalMs: 5, selfMs: 5 },
+    ]);
+  });
+
+  it('counts a function that calls itself once', () => {
+    const own = { ...node(4, 'step'), callFrame: node(3, 'step').callFrame };
+    const again: CpuProfile = {
+      ...PROFILE,
+      nodes: [node(1, '(root)', [2, 3]), node(2, '(idle)'), node(3, 'step', [4]), own],
+    };
+    expect(summariseProfile(again, 1).rows).toEqual([
+      { where: 'Walk.tsx:4 step', totalMs: 6, selfMs: 6 },
+    ]);
+  });
+});

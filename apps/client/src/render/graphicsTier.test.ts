@@ -16,4 +16,10 @@ describe('the graphics tier', () => {
     expect(tierFor('auto', DESK)).toBe('high');
     expect(tierFor('auto', { coarse: true, shortSide: 820 })).toBe('high');
   });
+
+  it('draws one tier down on a device that could not keep up, unless the player chose', () => {
+    expect(tierFor('auto', PHONE, true)).toBe('low');
+    expect(tierFor('auto', DESK, true)).toBe('mid');
+    expect(tierFor('high', PHONE, true)).toBe('high');
+  });
 });

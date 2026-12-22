@@ -11,7 +11,7 @@
 import { INTERIORS, SEED_DISTRICT, TRAVEL_LANDING } from '@roomate/content';
 import { travelTarget, type PlaceFacts, type TravelTarget } from '@roomate/sim';
 import { ancestryOf, clearLanding, type PlaceNode } from '@roomate/world';
-import { MARKET_ROW_OBSTACLES } from '../world/marketRow.ts';
+import { marketRowObstacles } from '../world/marketRowSolid.ts';
 import { WORLD } from '../world/place/arrive.ts';
 import { asPlaceId } from './mapSource.ts';
 import { DOORS } from './registry.ts';
@@ -71,7 +71,7 @@ export function targetFor(to: string): TravelTarget | null {
    * Blocks D, G and H landed inside a building, with the camera inside its
    * walls. The street is the one place with obstacles to stand clear of.
    */
-  const standing = clearLanding(target.landing, MARKET_ROW_OBSTACLES, TRAVEL_LANDING);
+  const standing = clearLanding(target.landing, marketRowObstacles(), TRAVEL_LANDING);
   if (standing === null) return null;
   return { ...target, landing: { ...target.landing, x: standing.x, z: standing.z } };
 }

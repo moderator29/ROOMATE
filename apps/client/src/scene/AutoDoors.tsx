@@ -232,12 +232,12 @@ function DoorLeaves({ door, height, onHinges }: DoorLeavesProps): React.JSX.Elem
             >
               <boxGeometry args={[span, tall, thickness]} />
             </mesh>
-            {/* A slim black pull on both faces, at hand height by the free edge; a cut leaf has none. */}
+            {/* A slim black pull on both faces, at hand height by the free edge; a cut leaf has none.
+                It casts nothing: two centimetres of handle was a draw call a door in the shadow map. */}
             {!door.cut && (
               <mesh
                 position={[reach * (span - 0.09), Math.min(1.0, tall * 0.62), 0]}
                 material={materials.pull}
-                castShadow
               >
                 <boxGeometry args={[0.022, Math.min(0.34, tall * 0.4), thickness + 0.05]} />
               </mesh>

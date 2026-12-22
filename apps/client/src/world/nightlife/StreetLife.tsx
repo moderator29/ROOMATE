@@ -100,7 +100,7 @@ export function StreetLife({ night, viewer }: LifeProps): React.JSX.Element {
     [night],
   );
 
-  useFrame(({ clock }) => {
+  useFrame(({ clock, camera }) => {
     const t = clock.getElapsedTime();
     const moving: DrawnVehicle[] = MOVING.map((car) => {
       const travelled = (car.offset + t * car.speed) % ROAD_SPAN;
@@ -115,7 +115,7 @@ export function StreetLife({ night, viewer }: LifeProps): React.JSX.Element {
         lamps,
       };
     });
-    fleet.current?.write([...parked, ...moving], 0, capacity, undefined, t);
+    fleet.current?.write([...parked, ...moving], 0, capacity, camera.position, t);
 
     const mesh = lights.current;
     if (mesh === null) return;

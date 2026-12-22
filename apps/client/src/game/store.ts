@@ -39,6 +39,7 @@ import type {
   DeviceState,
 } from '@roomate/sim';
 import { createLandlord } from '@roomate/sim';
+import { keepUnchanged } from './keepSame.ts';
 import { ECONOMY } from '@roomate/content';
 
 /** A line somebody in the flat is saying right now. */
@@ -380,6 +381,6 @@ const INITIAL_GAME_STATE: GameState = {
 export const useGameStore = create<GameStore>((set) => ({
   ...INITIAL_GAME_STATE,
   patch: (next) => {
-    set(next);
+    set((before) => keepUnchanged(before, next));
   },
 }));

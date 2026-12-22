@@ -104,6 +104,7 @@ import { ClipPose } from './clipPose.ts';
 import { FurDriver, installFur, type FurUniforms } from './furLife.ts';
 import { installFace, type FaceSlots } from './face/faceMesh.ts';
 import { ArrivingShadow } from './ArrivingShadow.tsx';
+import { bedDuvetNodes } from './props/kinds/fine.ts';
 import { markPlayerModelReady, registerPlayerRig } from '../perf/playerFirst.ts';
 import { FaceDriver } from './face/faceDriver.ts';
 import { bendLegs, findLegs } from './seatedLegs.ts';
@@ -126,6 +127,7 @@ import {
   bedMoment,
   bedPlan,
   bedShift,
+  coverEdge,
   createBedMoment,
   type BedPlan,
   type BedRest,
@@ -903,6 +905,60 @@ function tiltOf(hips: Object3D, head: Object3D): number {
 
 /** A late model's fade-in, and a little over. */
 const BODY_ARRIVED_S = MODEL_ARRIVAL.fadeMs / 1000 + 0.25;
+/** No body to drape over: the cover lies flat. */
+const NOBODY = new Float32Array(0);
+
+/** A bed's own made duvet: its nodes, its colours, and how wide one sleeper's part of it is. */
+interface MadeDuvet {
+  readonly nodes: readonly Object3D[];
+  readonly colours: { readonly colour: string; readonly sheetColour: string } | null;
+  readonly across: number | undefined;
+}
+
+const nodeAt = new Vector3();
+const bedAt = new Vector3();
+
+/**
+ * The made duvet of the bed this sleeper is in: of every bed's duvet in the
+ * scene (`BED_NODE`), the nearest to him, if it is near enough to be his.
+ * A bed drawn without one (a ward bed, a lounger) gives none, and the cover
+ * is then drawn in its own colours across the whole bed.
+ */
+function findMadeDuvet(scene: Object3D, sleeper: Object3D, across: number | undefined): MadeDuvet {
+  const names = across === undefined ? [] : bedDuvetNodes(across);
+  sleeper.getWorldPosition(bedAt);
+  let nearest: Object3D | null = null;
+  let least = MADE_DUVET_WITHIN_M;
+  scene.traverse((child) => {
+    if (!names.includes(child.name)) return;
+    const away = child.getWorldPosition(nodeAt).distanceTo(bedAt);
+    if (away < least) {
+      least = away;
+      nearest = child;
+    }
+  });
+  const found = nearest as Object3D | null;
+  if (found === null) return { nodes: [], colours: null, across };
+  const shades: string[] = [];
+  found.traverse((child) => {
+    if (!(child instanceof Mesh)) return;
+    const material = (child as Mesh).material;
+    const first = Array.isArray(material) ? material[0] : material;
+    if (first !== undefined && 'color' in first && first.color instanceof Color) {
+      shades.push(`#${first.color.getHexString()}`);
+    }
+  });
+  const [colour, sheetColour] = shades;
+  return {
+    nodes: [found],
+    colours: colour === undefined ? null : { colour, sheetColour: sheetColour ?? colour },
+    /* A double's duvet is in two halves: his is half the bed. */
+    across: across === undefined ? undefined : across / names.length,
+  };
+}
+
+/** A made duvet further than this from where he lies is some other bed's. */
+const MADE_DUVET_WITHIN_M = 1.6;
 const UPWARD = new Vector3(0, 1, 0);
 const bodyTurn = new Quaternion();
 const bodyAhead = new Vector3();
@@ -1072,6 +1128,10 @@ export function CharacterRig({
   /** The bed he is getting into, kept while the frame and where he came from are the same. */
   const planned = useRef<{ seat: RestFrame; x: number; z: number; plan: BedPlan } | null>(null);
   const bedBones = useRef<BedBoneSet | null>(null);
+  /** What the cover is draped over, the bed's own made duvet it stands in for, and the scene to find that in. */
+  const draped = useRef<'flat' | 'body' | null>(null);
+  const madeDuvet = useRef<MadeDuvet | null>(null);
+  const scene = useThree((state) => state.scene);
   /** Whether he has been read since he fell still, and how far up him the cover is drawn. */
   const readAsleep = useRef(false);
   const coverUp = useRef(0);
@@ -1125,6 +1185,13 @@ export function CharacterRig({
     gl.localClippingEnabled = true;
   }, [gl]);
   useEffect(() => () => releaseBedClip(bed), [bed]);
+  /* Gone with a bed's duvet turned back: the bed is made again. */
+  useEffect(
+    () => () => {
+      for (const node of madeDuvet.current?.nodes ?? []) node.visible = true;
+    },
+    [],
+  );
   /*
    * Worn things look their socket up in the rig, which does not exist on the
    * first render. One flag after mount is cheaper than a callback ref that
@@ -1208,6 +1275,11 @@ export function CharacterRig({
         tipper.scale.set(scale[0], scale[1], scale[2]);
       }
       if (cover.current) cover.current.visible = false;
+      if (madeDuvet.current !== null) {
+        for (const node of madeDuvet.current.nodes) node.visible = true;
+        madeDuvet.current = null;
+      }
+      draped.current = null;
       drape.current = null;
       if (clipping.current) {
         releaseBedClip(bed);
@@ -1294,7 +1366,11 @@ export function CharacterRig({
             );
             footGoal.set(
               MathUtils.lerp(footAt.x, footAim.x, stepping),
-              MathUtils.lerp(footAt.y, ankleM.current + footAim.lift * REST.bed.stepLiftM, stepping),
+              MathUtils.lerp(
+                footAt.y,
+                ankleM.current + footAim.lift * REST.bed.stepLiftM,
+                stepping,
+              ),
               MathUtils.lerp(footAt.z, footAim.z, stepping),
             );
             room.localToWorld(footGoal);
@@ -1333,9 +1409,11 @@ export function CharacterRig({
           (1 - Math.cos((asleepFor.current * 2 * Math.PI) / REST.breathSeconds));
       if (tipper) tipper.scale.set(scale[0], scale[1], scale[2] * breath);
       /*
-       * The duvet: once he is down his body is read and the cloth draped over
-       * it, read again for a few seconds so a paw that moves stays under, and
-       * drawn up from his feet row by row. It goes back the same way.
+       * The duvet is the bed's own. Made, it is the bed's (`BED_NODE`). As he
+       * backs up to the bed it is turned back to the foot, and from then on it
+       * is drawn here: flat while he gets in, draped over the body he is once
+       * he is down and drawn up to his chest with his paw. Getting up it goes
+       * back the same way and the bed is made again.
        */
       const sheet = cover.current;
       if (sheet && tipper) {
@@ -1345,10 +1423,16 @@ export function CharacterRig({
          * taken from those drew him invisible under the cover.
          */
         if (bedBones.current !== null) bodyFor.current += delta;
-        const flatNow = k >= BED_BEATS.over && bodyFor.current > BODY_ARRIVED_S;
-        if (!flatNow) {
+        const arrived = bodyFor.current > BODY_ARRIVED_S;
+        const coverOn = k > BED_BEATS.backed && arrived;
+        const down = k >= BED_BEATS.over && arrived;
+        if (!coverOn) {
           drape.current = null;
+          draped.current = null;
         } else {
+          if (madeDuvet.current === null) madeDuvet.current = findMadeDuvet(scene, g, seat.across);
+          const look = madeDuvet.current;
+          const tuning = look.colours === null ? REST.cover : { ...REST.cover, ...look.colours };
           /* A new body (the model in place of the capsule) starts the reads again. */
           const size = bodyVertexCount(tipper);
           const changed = size !== bodySize.current;
@@ -1360,29 +1444,35 @@ export function CharacterRig({
             readFor.current = 0;
             nextRead.current = 0;
           }
-          if (
-            drape.current === null ||
-            changed ||
-            still ||
-            (readFor.current < REST.cover.readSeconds && readFor.current >= nextRead.current)
-          ) {
-            g.updateMatrixWorld(true);
-            const points = readBody(tipper, g);
-            if (drape.current === null) readFor.current = 0;
-            if (drape.current === null || changed || still) {
-              reads.current = [points];
-              bodySize.current = size;
-              readFor.current = Math.min(readFor.current, 0.8);
-            } else {
-              reads.current.push(points);
+          const first = down && draped.current !== 'body';
+          const again =
+            down &&
+            (first ||
+              changed ||
+              still ||
+              (readFor.current < REST.cover.readSeconds && readFor.current >= nextRead.current));
+          if (drape.current === null || again) {
+            if (again) {
+              g.updateMatrixWorld(true);
+              const points = readBody(tipper, g);
+              if (first) readFor.current = 0;
+              if (first || changed || still) {
+                reads.current = [points];
+                bodySize.current = size;
+                readFor.current = Math.min(readFor.current, 0.8);
+              } else {
+                reads.current.push(points);
+              }
+              nextRead.current = readFor.current + 0.5;
             }
-            drape.current = startDrape(joinReads(reads.current), heightM, REST.cover, {
+            /* Until he is down there is nobody under it: it lies flat. */
+            drape.current = startDrape(again ? joinReads(reads.current) : NOBODY, heightM, tuning, {
               mattressY: seat.origin.y - REST.lieLift - g.position.y,
-              across: seat.across,
+              across: look.across,
               foot: plan.foot,
             });
-            nextRead.current = readFor.current + 0.5;
-            const shaped = drapeMesh(drape.current, REST.cover);
+            draped.current = again ? 'body' : 'flat';
+            const shaped = drapeMesh(drape.current, tuning);
             const geometry = new BufferGeometry();
             geometry.setAttribute('position', new BufferAttribute(shaped.positions, 3));
             geometry.setAttribute('color', new BufferAttribute(shaped.colours, 3));
@@ -1393,23 +1483,26 @@ export function CharacterRig({
             sheet.position.set(0, shaped.origin.y, shaped.origin.z);
           }
         }
-        if (drape.current !== null) readFor.current += delta;
-        const pulled = drape.current === null ? 0 : moment.cover;
-        sheet.visible = pulled > 0.01;
+        if (draped.current === 'body') readFor.current += delta;
+        const laid = drape.current;
+        sheet.visible = laid !== null;
+        /* One duvet: while this one is drawn, the made one is not. */
+        if (madeDuvet.current !== null) {
+          for (const node of madeDuvet.current.nodes) node.visible = laid === null;
+        }
         sheet.scale.set(1, breath, 1);
-        if (drape.current !== null) {
+        if (laid !== null) {
           /* Rows run from the foot: so many of them are up. */
-          const rows = drape.current.nz + 1;
-          const perRow = (drape.current.nx + 1) * 6;
-          /* Quickly up to his hips, where his paw takes it, then up to his chest with the paw. */
-          const laid = drape.current;
+          const rows = laid.nz + 1;
+          const perRow = (laid.nx + 1) * 6;
+          const span = laid.zFoot - laid.zTop;
           const hipZ = -heightM * (REST.lieHeadShare - REST.bed.hipFromHeadShare);
-          const toHip = MathUtils.clamp((laid.zFoot - hipZ) / (laid.zFoot - laid.zTop), 0, 1);
-          const { reachShare } = REST.bed.pull;
-          const up =
-            pulled < reachShare
-              ? (pulled / reachShare) * toHip
-              : toHip + ((pulled - reachShare) / (1 - reachShare)) * (1 - toHip);
+          const up = coverEdge(
+            k,
+            moment.cover,
+            MathUtils.clamp((laid.zFoot - REST.bed.turnBackM) / span, 0, 1),
+            MathUtils.clamp((laid.zFoot - hipZ) / span, 0, 1),
+          );
           sheet.geometry.setDrawRange(0, Math.ceil(rows * up) * perRow);
           coverUp.current = up;
         }
@@ -1417,11 +1510,10 @@ export function CharacterRig({
          * Under the cloth he is not drawn: the cut follows the duvet up
          * from his feet as it is pulled, and goes when he sits up.
          */
-        const grid = drape.current;
-        if (grid !== null && pulled > 0.01) {
-          if (!clipping.current || flatNow) clipUnder(tipper, bed);
+        if (laid !== null && down) {
+          clipUnder(tipper, bed);
           clipping.current = true;
-          const cut = grid.zFoot - (grid.zFoot - clipLine(grid, REST.cover)) * coverUp.current;
+          const cut = laid.zFoot - (laid.zFoot - clipLine(laid, REST.cover)) * coverUp.current;
           placeBedClip(bed, g, cut);
         } else if (clipping.current) {
           releaseBedClip(bed);

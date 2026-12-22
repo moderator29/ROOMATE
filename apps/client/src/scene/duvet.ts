@@ -107,7 +107,8 @@ export function startDrape(
     bed?.mattressY ?? (lows.length > 0 ? (lows[Math.floor(lows.length * 0.04)] ?? 0) : 0);
   /* Over his sides and down, but never off the bed into the air. */
   const onBed = bed?.across === undefined ? Infinity : bed.across / 2 - INSIDE;
-  const half = Math.max(widest + 0.02, Math.min(widest + t.sideMargin, onBed));
+  /* On a bed it is the bed's duvet, edge to edge; anywhere else it is as wide as he is and a margin. */
+  const half = Number.isFinite(onBed) ? Math.max(onBed, widest + 0.02) : widest + t.sideMargin;
   const nx = Math.max(3, Math.ceil((half * 2) / t.cell) + 1);
   const nz = Math.max(3, Math.ceil((zFoot - zTop) / t.cell) + 1);
   const grid: DrapeGrid = {

@@ -7,6 +7,7 @@ import {
   bedMoment,
   bedPlan,
   bedShift,
+  coverEdge,
   createBedMoment,
   type BedBones,
   type BedPlan,
@@ -68,7 +69,8 @@ describe('getting into bed', () => {
   it('backs up to the side he came from without going through the bed', () => {
     const { bones } = bodyAt(plan, BED_BEATS.backed);
     expect(bones.hips.x).toBeGreaterThan(bed.head.x + plan.half);
-    expect((bones.ankles[0]?.y ?? 0) - body.ankle).toBeCloseTo(0, 5);
+    /* His hips are dropped a little so a planted leg can reach: the rig bends the legs to the floor. */
+    expect((bones.ankles[0]?.y ?? 0) - body.ankle).toBeCloseTo(-REST.bed.stepDipM, 5);
   });
 
   it('sits on the edge with his backside on the mattress, not over it', () => {
@@ -85,12 +87,12 @@ describe('getting into bed', () => {
     const top = plan.mattressY - REST.bed.sinkM;
     expect(bones.hips.y - body.hipSide).toBeGreaterThanOrEqual(top - 1e-6);
     expect(bones.chest.y - body.chestSide).toBeGreaterThanOrEqual(top - 1e-6);
-    expect(bones.head.y - body.headSide).toBeGreaterThanOrEqual(top + REST.bed.pillowM - 1e-6);
+    expect(bones.head.y - body.headSide).toBeGreaterThanOrEqual(top + plan.pillowM - 1e-6);
     /* Something of him is on the bed: he is not held over it. */
     const lowest = Math.min(
       bones.hips.y - body.hipSide - top,
       bones.chest.y - body.chestSide - top,
-      bones.head.y - body.headSide - top - REST.bed.pillowM,
+      bones.head.y - body.headSide - top - plan.pillowM,
     );
     expect(lowest).toBeCloseTo(0, 5);
     /* Along the bed, his feet towards its foot, inside its width. */
@@ -110,6 +112,23 @@ describe('getting into bed', () => {
     /* And up a little, never down into the pillow. */
     expect(front(left).y).toBeGreaterThan(0.2);
     expect(front(right).y).toBeGreaterThan(0.2);
+  });
+
+  it('turns the duvet back before he gets in and brings it to his chest after', () => {
+    const back = 0.2;
+    const hips = 0.7;
+    expect(coverEdge(0, 0, back, hips)).toBe(1);
+    expect(coverEdge(BED_BEATS.crouched, 0, back, hips)).toBeCloseTo(back, 6);
+    expect(coverEdge(BED_BEATS.over, 0, back, hips)).toBeCloseTo(back, 6);
+    expect(coverEdge(1, REST.bed.pull.reachShare, back, hips)).toBeCloseTo(hips, 6);
+    expect(coverEdge(1, 1, back, hips)).toBe(1);
+    /* And it only ever moves one way at a time on the way in. */
+    let last = coverEdge(BED_BEATS.over, 0, back, hips);
+    for (let i = 1; i <= 50; i++) {
+      const next = coverEdge(1, i / 50, back, hips);
+      expect(next).toBeGreaterThanOrEqual(last);
+      last = next;
+    }
   });
 
   it('never jumps between two frames, in or out', () => {

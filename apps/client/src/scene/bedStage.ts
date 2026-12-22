@@ -50,13 +50,21 @@ export interface BedPlan {
   readonly half: number;
   /** From `anchor` on to the foot of the mattress, or undefined where the bed does not say. */
   readonly foot: number | undefined;
+  /** The pillow's top over the mattress, with his head's weight on it. */
+  readonly pillowM: number;
 }
 
 export function bedPlan(frame: RestFrame, from: Spot, heightM: number): BedPlan {
   const ahead = { x: Math.sin(frame.facing), z: Math.cos(frame.facing) };
   const reach = heightM * REST.lieHeadShare;
   const mattressY = frame.origin.y - REST.lieLift;
-  const along = heightM * REST.bed.hipFromHeadShare;
+  /*
+   * He sits about where his hips will lie, but nearer where he walked up
+   * than that if he can: fewer steps along the bed's side to get there.
+   */
+  const hips = heightM * REST.bed.hipFromHeadShare;
+  const came = (from.x - frame.head.x) * ahead.x + (from.z - frame.head.z) * ahead.z;
+  const along = Math.min(Math.max(came, hips - REST.bed.sitSlackM), hips + REST.bed.sitSlackM);
   const middle = { x: frame.head.x + ahead.x * along, z: frame.head.z + ahead.z * along };
   const side = (from.x - middle.x) * ahead.z - (from.z - middle.z) * ahead.x >= 0 ? 1 : -1;
   const out = { x: ahead.z * side, z: -ahead.x * side };
@@ -82,6 +90,10 @@ export function bedPlan(frame: RestFrame, from: Spot, heightM: number): BedPlan 
     mattressY,
     half,
     foot: typeof frame.front === 'number' ? frame.front - reach : undefined,
+    pillowM:
+      frame.pillowM === undefined || frame.pillowM <= 0
+        ? REST.bed.pillowM
+        : frame.pillowM * REST.bed.pillowSquash,
   };
 }
 
@@ -187,6 +199,23 @@ export function bedMoment(
   return moment;
 }
 
+/**
+ * How far up the bed the duvet's edge is, as a share of the way from the
+ * foot of the mattress to his chest. Made, it is at the top (1). As he backs
+ * up to the bed it is turned back to `back`, past where his feet will be.
+ * Once he is down (`cover` rising from 0) it comes up to his hips, where
+ * his paw takes it, and then to his chest with the paw.
+ */
+export function coverEdge(k: number, cover: number, back: number, hips: number): number {
+  const turned = smooth(BED_BEATS.backed, BED_BEATS.crouched, k);
+  if (cover <= 0) return mix(1, back, turned);
+  const reach = REST.bed.pull.reachShare;
+  const taken = Math.max(back, hips);
+  return cover < reach
+    ? mix(back, taken, cover / reach)
+    : mix(taken, 1, (cover - reach) / (1 - reach));
+}
+
 /** Where his bones are this frame, in the room. */
 export interface BedBones {
   readonly hips: Point;
@@ -261,7 +290,7 @@ export function bedShift(
   const bed = floorY + plan.mattressY - REST.bed.sinkM;
   const { lying, legsUp } = moment;
   const hipsOver = over(bones.hips, mix(body.seat, body.hipSide, lying), bed, 1);
-  const headOver = over(bones.head, body.headSide, bed + REST.bed.pillowM, lying);
+  const headOver = over(bones.head, body.headSide, bed + plan.pillowM, lying);
   let onBed = Math.min(hipsOver, headOver);
   onBed = Math.min(onBed, over(bones.chest, body.chestSide, bed, lying));
   if (rest !== undefined) {

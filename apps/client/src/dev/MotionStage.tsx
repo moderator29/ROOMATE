@@ -192,6 +192,8 @@ function Actor({
     window.motionRead = (): MotionReading => {
       const bones: Record<string, readonly [number, number, number]> = {};
       holder.current?.traverse((child: Object3D) => {
+        /* Bones only: a socket or a worn thing can carry a bone's name. */
+        if (!('isBone' in child) || child.isBone !== true) return;
         const name = READ_BONES.find(
           (bone) => child.name.replace(/[:_]/g, '') === `mixamorig${bone.replace(/_/g, '')}`,
         );

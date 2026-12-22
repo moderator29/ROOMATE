@@ -191,6 +191,10 @@ export const REST = {
     rollDegrees: 62,
     /** The pillow's top over the mattress, squashed under a head. */
     pillowM: 0.07,
+    /** How much of a pillow's height is left under a head: the rest is squashed. */
+    pillowSquash: 0.65,
+    /** Turned back, the duvet's edge is this far past where his feet will lie, towards the foot. */
+    turnBackM: 0.06,
     /** How far a body sinks into bedding. */
     sinkM: 0.02,
     /** What is under each bone when he lies on his side, as shares of `SeatBody`. */
@@ -211,7 +215,9 @@ export const REST = {
     slopeMost: 0.6,
     /** Stepping round to the bedside: how high a foot lifts, and how far his hips drop so his legs can reach. */
     stepLiftM: 0.045,
-    stepDipM: 0.035,
+    stepDipM: 0.05,
+    /** How far along the bed from where his hips will lie he may sit down, to save steps. */
+    sitSlackM: 0.2,
     /** How high the hop over the edge of the mattress goes. */
     hopM: 0.07,
     /** Lying, the middle of his head is this far from the pillow's point towards the side he faces. */

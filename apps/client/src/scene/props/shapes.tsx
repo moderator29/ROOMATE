@@ -65,6 +65,8 @@ export type Surface =
   | 'pool'
   | 'gloss'
   | 'glass'
+  /** A home's window pane: glass clear enough to see the street through. */
+  | 'pane'
   /** Real plaster and oak slats (`INTERIOR_TEXTURES`), tiled in world metres. */
   | 'plaster'
   | 'oak-slats';

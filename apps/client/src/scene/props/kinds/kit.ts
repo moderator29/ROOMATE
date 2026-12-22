@@ -34,7 +34,7 @@ export function glazing(o: InteriorObjectDef): Part[] {
     // One sheet of glass, tinted a breath so it reads as glass and not air.
     // Lit glass, not a painted veil: an unlit pane stayed pale at 3am.
     box(C.glass, [0, h / 2, 0], [w - f, h - f, 0.012], {
-      surface: 'glass',
+      surface: 'pane',
       opacity: K.glazing.glass,
     }),
     // A stone sill on the inside face, and the blind's cassette at the head.

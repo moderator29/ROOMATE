@@ -84,7 +84,7 @@ const isDecal = (surface: Surface): boolean => surface === 'soft' || surface ===
  * their own shadows; they only stop catching them.
  */
 const takesShadow = (surface: Surface): boolean =>
-  !isDecal(surface) && surface !== 'leaf' && surface !== 'glass';
+  !isDecal(surface) && surface !== 'leaf' && surface !== 'glass' && surface !== 'pane';
 
 const ORIGIN: Vec3 = [0, 0, 0];
 const UNIT: Vec3 = [1, 1, 1];
@@ -254,7 +254,9 @@ export function Scenery({
           // in the shade of a wardrobe the camera has cleared away.
           customDepthMaterial={cutDepthMaterial(mesh.surface === 'leaf')}
           receiveShadow={takesShadow(mesh.surface)}
-          renderOrder={isDecal(mesh.surface) ? 2 : mesh.surface === 'glass' ? 1 : 0}
+          renderOrder={
+            isDecal(mesh.surface) ? 2 : mesh.surface === 'glass' || mesh.surface === 'pane' ? 1 : 0
+          }
         />
       ))}
       {/* Each model waits on its own file, so one slow download hides nothing else. */}

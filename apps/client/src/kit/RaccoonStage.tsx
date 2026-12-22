@@ -127,7 +127,6 @@ export function RaccoonStage({
   }, []);
   /* He is hidden until he is measured and seated. Two frames after that the
    * canvas has painted him, and only then does the portrait step aside. */
-   * and only then does the portrait step aside. */
   const landed = useCallback(() => {
     window.requestAnimationFrame(() => {
       window.requestAnimationFrame(() => {

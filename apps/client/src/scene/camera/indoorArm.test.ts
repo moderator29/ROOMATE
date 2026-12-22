@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CAMERA_INDOOR, INTERIOR_KIT } from '@roomate/content';
 import { armUnderCeiling, indoorArm } from './indoorArm.ts';
-import { characterFraction, indoorLens } from '../cameraFraming.ts';
+import { indoorLens } from '../cameraFraming.ts';
 
 describe('the indoor arm', () => {
   it('keeps the lens under the ceiling', () => {
@@ -24,7 +24,7 @@ describe('the indoor arm', () => {
     /* There is no place argument left to get it wrong with. The upright phone's own lens: */
     const lens = indoorLens(390 / 844);
     const arm = indoorArm(lens.roomArm, INTERIOR_KIT.ceiling, lens.pitch, lens.aimHeight);
-    expect(arm).toBeGreaterThan(3.5);
+    expect(arm).toBeCloseTo(lens.roomArm, 6);
   });
 
   it.each([
@@ -37,9 +37,10 @@ describe('the indoor arm', () => {
   ])('frames him at a quarter to a third of the screen at rest: %s', (_, width, height) => {
     const lens = indoorLens(width / height);
     const arm = indoorArm(lens.roomArm, INTERIOR_KIT.ceiling, lens.pitch, lens.aimHeight);
-    /* His height over what the lens sees at that distance; his box on screen runs a little over this. */
-    const share = characterFraction(arm, lens.pitch, lens.fov);
-    expect(share).toBeGreaterThan(0.21);
-    expect(share).toBeLessThan(0.31);
+    /* His drawn height over what the lens sees at that distance: his outline on the glass. */
+    const tall = CAMERA_INDOOR.subjectHeight * Math.cos((lens.pitch * Math.PI) / 180);
+    const share = tall / (2 * arm * Math.tan((lens.fov * Math.PI) / 360));
+    expect(share).toBeGreaterThanOrEqual(0.25);
+    expect(share).toBeLessThanOrEqual(0.32);
   });
 });

@@ -643,9 +643,9 @@ export const CAMERA_INDOOR = {
    * The target at every hold is the same: the raccoon whole in frame at a
    * quarter to a third of the screen's height at the resting stop, with the
    * room and its far wall ahead of him. On a wide screen that used to be a
-   * 34 degree look-down, which the ceiling held to a 2.8 m arm: he stood
-   * half the screen tall (measured 22 December). A shallower look lets the
-   * arm run to 5 m under the same ceiling.
+   * 34 degree look-down, which the ceiling held to a 2.8 m arm. A shallower
+   * look lets the arm run as long as the framing wants under the same
+   * ceiling.
    */
   /** Degrees below the horizon. */
   pitch: 18,
@@ -654,8 +654,15 @@ export const CAMERA_INDOOR = {
   /** The point on him the camera aims at, above the floor, in metres. */
   aimHeight: 0.9,
   /** The arm's length at the room stop and at the close stop, in metres, before the ceiling limits it. */
-  roomArm: 5,
-  closeArm: 3,
+  roomArm: 4.2,
+  closeArm: 2.6,
+  /**
+   * How tall he stands as drawn, ears included, in metres: measured off the
+   * posed body on 22 December (1.34 to 1.35). The framing is tuned to this,
+   * not to the height a person is meant to be: the first tuning used that
+   * and he came out a fifth smaller on the glass than the numbers said.
+   */
+  subjectHeight: 1.35,
   /**
    * How far the aim stands to the side of him, in metres, toward the action
    * keys, so he stands a little toward the stick's side and the gold key's
@@ -663,10 +670,11 @@ export const CAMERA_INDOOR = {
    */
   sideShift: 0,
   /**
-   * A phone held upright: a wider lens and a higher aim. Looking down 20
-   * degrees lets the arm run to nearly 4 m under the ceiling.
+   * A phone held upright: a wider lens and a higher aim. At 3.95 m, the
+   * most the ceiling allows, his outline measured 21 to 23 percent of the
+   * screen after a walk; 3.2 m puts him at a quarter to three tenths.
    */
-  upright: { pitch: 20, fov: 70, aimHeight: 1.15, roomArm: 4.2, closeArm: 2.6, sideShift: 0.3 },
+  upright: { pitch: 20, fov: 70, aimHeight: 1.15, roomArm: 3.2, closeArm: 2.1, sideShift: 0.3 },
   /** How far under the ceiling the lens stays, in metres. */
   ceilingClearance: 0.3,
   /** The shortest the arm is ever pulled in to, in metres; nearer than this he fills the lens. */

@@ -28,7 +28,7 @@ const KNOCKS: PlanPoint = [
   DOOR_12A.x,
   DOOR_12A.z + DOOR_12A.half + (KNOCK_REACH_M.billpayer ?? KNOCK_REACH_DEFAULT_M),
 ];
-const SHUT = 3;
+const SHUT = L;
 /** A door holds shut only for somebody knocking, so he is at it before we look, and starts again. */
 const RAP = SHUT + 0.05;
 
@@ -36,8 +36,6 @@ const RAP = SHUT + 0.05;
 export const THE_KNOCK = shot('knock', {
   light: 'day',
   interior: TERN_LANDING_12,
-  /* The door is still swinging shut from the last one through it. */
-  lead: SHUT,
   sounds: [{ at: RAP + DOOR_KNOCK_RAPS.soundAt, sound: 'knock', gain: 0.3 }],
   scene: {
     seconds: SHUT + 3.4,
@@ -124,8 +122,7 @@ export const THE_FRIDGE = shot('fridge', {
     fridge: ['milk', 'eggs', 'leftover-pizza'],
     doors: [{ objectId: 'fridge', opens: L + 0.5, shuts: 99 }],
     cast: [
-      stays('nightowl', [5.2, 2.25], { look: [6.2, 4.2], clip: 'talk', expression: 'neutral' }),
-      stays('boss', [6.1, 2.5], { look: 'nightowl', clip: 'listen', expression: 'happy' }),
+      stays('nightowl', [5.2, 2.25], { look: [6.6, 4.4], clip: 'talk', expression: 'neutral' }),
       {
         id: 'freeloader',
         blocking: [
@@ -174,7 +171,8 @@ export const GLASSHOUSE_FIRE = shot(
         {
           id: 'gymbro',
           blocking: [
-            { from: 0, to: GRIND, at: [2.95, 1.6], look: [6.4, 2.7], expression: 'smug' },
+            { from: 0, to: 20, at: [2.95, 1.6], look: [6.4, 2.7], clip: 'pose-flex', expression: 'smug' },
+          ], look: [6.4, 2.7], expression: 'smug' },
             {
               from: GRIND,
               to: 20,
@@ -185,7 +183,7 @@ export const GLASSHOUSE_FIRE = shot(
             },
           ],
         },
-        stays('techbro', [3.75, 0.85], { look: 'gymbro', clip: 'listen', expression: 'deadpan' }),
+        stays('techbro', [1.75, 0.95], { look: 'gymbro', clip: 'listen', expression: 'deadpan' }),
         stays('boss', [1.4, 4.15], {
           rest: 'chair-woven-2',
           look: 'gymbro',
@@ -198,8 +196,8 @@ export const GLASSHOUSE_FIRE = shot(
         }),
       ],
       camera: [
-        { t: 0, target: [2.3, 0.72, 2.3], azimuth: 80, pitch: 13, distance: 3.3, fov: 44 },
-        { t: L + 3.2, target: [2.3, 0.78, 2.1], azimuth: 77, pitch: 11, distance: 2.7, fov: 44 },
+        { t: 0, target: [2.3, 0.72, 2.6], azimuth: 80, pitch: 13, distance: 3.3, fov: 44 },
+        { t: L + 3.2, target: [2.3, 0.78, 2.45], azimuth: 77, pitch: 11, distance: 3.0, fov: 44 },
       ],
     },
   },

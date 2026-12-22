@@ -15,6 +15,7 @@ export * from './apartment/flat-3b.js';
 export * from './apartment/mess.js';
 export * from './apartment/footprint.js';
 export * from './palette.js';
+export * from './controls.js';
 export * from './materialPass.js';
 export * from './clock.js';
 export * from './clips/slots.js';

@@ -69,6 +69,7 @@ import {
 import { HouseScene } from '../scene/HouseScene.tsx';
 import type { Motion } from '../scene/CharacterRig.tsx';
 import { LocalPlayer } from '../scene/LocalPlayer.tsx';
+import { driveNow, resolveDrive } from '../input/drive.ts';
 import { CharacterSunburn } from '../scene/lighting/characterEnv.ts';
 import { knockSpot, startKnock } from './playerKnock.ts';
 import { useFootwearSwap } from './useFootwearSwap.ts';
@@ -380,34 +381,43 @@ export function FlatGame({
     () => ({
       read: () => {
         const own = input.read();
-        /* The night showcase is a scene: nobody walks out of it. */
-        if (useShowcase.getState().run !== null) return { ...own, x: 0, z: 0 };
-        /* In a bed at the Mend nobody walks anywhere until it is done. */
-        if (inMend && mendLying(useMend.getState().stay, useGameStore.getState().clock)) {
-          return { ...own, x: 0, z: 0 };
-        }
-        /* Asleep in room 904: the stick wakes nobody; the prompt gets him up. */
-        if (inOvernight && useStay.getState().asleep) return { ...own, x: 0, z: 0 };
-        /* In the Overnight's moving lift car: nobody walks out of a shaft. */
-        if (useLiftRide.getState().ride !== null) return { ...own, x: 0, z: 0 };
-        if (!inFlat) {
-          /* A journey playing on this street walks the raccoon itself; the
-             stick still wins the moment it is pushed. */
-          if (Math.hypot(own.x, own.z) > 0) return own;
-          return storySteer(motion.current) ?? own;
-        }
-        const auto = game.autoWalk();
-        if (auto === null) return own;
-        if (Math.hypot(own.x, own.z) >= APPROACH.cancelTilt) {
-          game.cancelApproach();
-          return own;
-        }
-        return auto;
+        const held =
+          /* The night showcase is a scene: nobody walks out of it. */
+          useShowcase.getState().run !== null ||
+          /* In a bed at the Mend nobody walks anywhere until it is done. */
+          (inMend && mendLying(useMend.getState().stay, useGameStore.getState().clock)) ||
+          /* Asleep in room 904: the stick wakes nobody; the prompt gets him up. */
+          (inOvernight && useStay.getState().asleep) ||
+          /* In the Overnight's moving lift car: nobody walks out of a shaft. */
+          useLiftRide.getState().ride !== null ||
+          /* Between two places, behind the curtain, there is no floor to walk on. */
+          usePlace.getState().crossing !== null;
+        /* Who is driving is decided in one place (`input/drive.ts`). */
+        const drive = resolveDrive({
+          own,
+          held,
+          approach: inFlat ? game.autoWalk() : null,
+          /* A journey playing on this street walks the raccoon itself. */
+          story: inFlat || held ? null : storySteer(motion.current),
+          cancelTilt: APPROACH.cancelTilt,
+        });
+        if (drive.dropApproach) game.cancelApproach();
+        driveNow.driver = drive.driver;
+        perfStats.driver = drive.driver;
+        perfStats.inputDevice = driveNow.device;
+        return drive.input;
       },
       setStick: input.setStick,
     }),
     [input, game, inFlat, inMend, inOvernight],
   );
+  /*
+   * A walk to something in the flat ends when he leaves the flat. It used to
+   * be kept, unseen, and resumed by itself the moment he came home.
+   */
+  useEffect(() => {
+    if (!inFlat) game.cancelApproach();
+  }, [inFlat, game]);
 
   // The camera and the world tags read this every frame; it must not go
   // through React state.

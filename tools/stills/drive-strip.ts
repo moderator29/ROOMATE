@@ -295,7 +295,11 @@ async function main(): Promise<void> {
     };
     const drivable = async (at: Place): Promise<void> => {
       await getIn(at);
-      while ((await stage()) !== 'ready' && left() > 20_000) await page.waitForTimeout(100);
+      /* The climb has its own part: here it is run through, a contact to a frame. */
+      await pace(1500);
+      while ((await stage()) !== 'ready' && left() > 20_000) await page.waitForTimeout(50);
+      await pace(STEP_MS);
+      say(`at the wheel at ${at.x.toFixed(1)}, ${at.z.toFixed(1)}`);
     };
     const leave = async (): Promise<void> => {
       await touch('touchEnd', null);
@@ -318,6 +322,7 @@ async function main(): Promise<void> {
           const [name, kph] = next;
           const r = await until((now) => now.frames > start.frames && now.carKph >= 0, 20_000);
           await push(r, Math.sin(at.facing), Math.cos(at.facing));
+          console.log(`  ${String(r.carKph)} km/h at ${r.x.toFixed(1)}, ${r.z.toFixed(1)}`);
           if (r.carKph >= kph) {
             await shot(name);
             wanted.shift();
@@ -349,6 +354,9 @@ async function main(): Promise<void> {
       while (left() > 25_000 && names.length > 0) {
         const r = await read(page);
         const turned = Math.abs(r.facing - at.facing);
+        console.log(
+          `  ${String(r.carKph)} km/h at ${r.x.toFixed(1)}, ${r.z.toFixed(1)} turned ${turned.toFixed(2)}`,
+        );
         if (r.x > 8) await push(r, -1, 0);
         else await push(r, 0, 1);
         if (turned >= (angles[0] ?? 9)) {

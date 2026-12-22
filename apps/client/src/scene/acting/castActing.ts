@@ -13,6 +13,7 @@
 import { RIPPLE } from '@roomate/content';
 import { lineOf, talkLevel, talkers } from '../face/lipFlap.ts';
 import { LOOK_HEIGHT_M, type Motion } from '../motion.ts';
+import { Notices, type Seen } from './notices.ts';
 
 /** The player's own raccoon, whatever his network id: how his voice and his ears are found. */
 export const LOCAL_SPEAKER = 'local';
@@ -21,11 +22,6 @@ export const LOCAL_SPEAKER = 'local';
 const EARSHOT_M = 9;
 /** Seconds a listener keeps looking after the line has ended, before looking away. */
 const LINGER_S = 0.9;
-
-interface Spot {
-  readonly x: number;
-  readonly z: number;
-}
 
 interface Listener {
   /** Whom he is looking at now, and whom he will turn to at `turnAt`. */
@@ -40,6 +36,8 @@ interface Listener {
   bursts: number;
   /** A per-listener spread on the ripple, 0 to 1, from his id. */
   spread: number;
+  /** What he notices when nobody is talking. */
+  readonly notices: Notices;
 }
 
 /** A number from 0 to 1 that is always the same for an id. */
@@ -52,9 +50,9 @@ function spreadOf(id: string): number {
 export class CastActing {
   private readonly listeners = new Map<string, Listener>();
   /** Where each member stood on his last frame: how the others find a voice. */
-  private readonly spots = new Map<string, Spot>();
+  private readonly spots = new Map<string, Seen>();
 
-  private where(id: string): Spot | null {
+  private where(id: string): Seen | null {
     return this.spots.get(id) ?? null;
   }
 
@@ -70,6 +68,7 @@ export class CastActing {
         nods: 0,
         bursts: 0,
         spread: spreadOf(id),
+        notices: new Notices(),
       };
       this.listeners.set(id, state);
     }
@@ -82,10 +81,15 @@ export class CastActing {
    */
   act(id: string, motion: Motion, now: number): void {
     const state = this.listener(id);
-    const self = { x: motion.x, z: motion.z };
+    const self: Seen = {
+      x: motion.x,
+      z: motion.z,
+      facing: motion.facing,
+      doing: motion.clip ?? motion.action,
+    };
     this.spots.set(id, self);
     motion.talk = talkLevel(id, now);
-    const where = (one: string): Spot | null => this.where(one);
+    const where = (one: string): Seen | null => this.where(one);
     const heard = talkers(now).find((one) => {
       if (one === id) return false;
       const spot = where(one);
@@ -124,10 +128,13 @@ export class CastActing {
       state.lineFrom = -1;
     }
 
-    const target = state.looking === null ? null : where(state.looking);
+    /* A voice comes first; with nobody talking he looks at what he has just noticed. */
+    const noticed = state.notices.step(id, self, this.spots, now);
+    const target = where(state.looking ?? noticed ?? '');
     motion.lookAt = target === null ? null : { x: target.x, y: LOOK_HEIGHT_M, z: target.z };
     motion.nod = state.nods;
     motion.burst = state.bursts;
+    motion.prick = state.notices.pricks;
   }
 
   /** Forget a listener who has gone. */

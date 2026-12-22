@@ -2,8 +2,8 @@
  * Seven in the morning on Market Row.
  *
  * The greeting is set across the whole street, over the sky and behind the
- * flatmates' ears: the empty street and the four of them are two aligned
- * files and the words go between. The greeting and the light are the visitor's
+ * flatmates' ears: the street with the four in it is one photograph, the four
+ * are cut from that same photograph, and the words go between. The greeting and the light are the visitor's
  * own hour; somebody with a flat is told when its rent is due (`hello.ts`). Tap a flatmate and it says where it was. As the
  * page leaves, the street comes closer and the words sink behind it.
  */
@@ -14,7 +14,7 @@ import { vars } from '../../ui/style.ts';
 import { HERO } from '../copy/landing.ts';
 import { useSiteAccount } from '../account/siteAccount.ts';
 import { lessMotion, useScene } from '../day/useScene.ts';
-import { CAST_CUT, HERO_LIGHTS, HERO_SCENE, HERO_SPOTS } from '../media/landingPictures.ts';
+import { CAST_CUT, HERO_FULL, HERO_SCENE, HERO_SPOTS } from '../media/landingPictures.ts';
 import { placed } from '../media/place.ts';
 import place from '../media/place.module.css';
 import scene from '../media/scene.module.css';
@@ -24,6 +24,7 @@ import { hello } from './hello.ts';
 import { HeroCast } from './HeroCast.tsx';
 import { loosen } from './looseLetters.ts';
 import { Snowfall } from './Snowfall.tsx';
+import { SnowHeap } from './SnowHeap.tsx';
 import { SnowTrail } from './SnowTrail.tsx';
 import styles from './hero.module.css';
 
@@ -39,9 +40,11 @@ export function Hero(): React.JSX.Element {
   const { look, flat } = hello();
   const headline = HERO.hours[look];
   const [talking, setTalking] = useState<string | null>(null);
+  const [landed, setLanded] = useState(lessMotion);
   const section = useRef<HTMLElement>(null);
   const back = useRef<HTMLDivElement>(null);
   const front = useRef<HTMLDivElement>(null);
+  const heap = useRef<HTMLDivElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
 
   useScene(
@@ -50,6 +53,7 @@ export function Hero(): React.JSX.Element {
       const near = `scale(${(1 + p * 0.14).toFixed(4)})`;
       if (back.current !== null) back.current.style.transform = near;
       if (front.current !== null) front.current.style.transform = near;
+      if (heap.current !== null) heap.current.style.transform = near;
       if (title.current !== null) {
         title.current.style.transform = `translate3d(0, ${(p * 60).toFixed(2)}%, 0)`;
       }
@@ -88,16 +92,14 @@ export function Hero(): React.JSX.Element {
       data-testid="site-hero"
     >
       <div className={cx(scene.stage, styles.stage)} data-scene="" data-look={look}>
-        <div ref={back} className={cx(scene.box, styles.box, styles.street)} data-street="">
+        <div ref={back} className={cx(scene.box, styles.box, styles.street)}>
           <TwoWay picture={HERO_SCENE} alt="" className={scene.picture} first />
-          {look === 'evening' || look === 'night' ? (
-            <TwoWay
-              picture={HERO_LIGHTS}
-              alt=""
-              className={cx(scene.picture, styles.lights)}
-              first
-            />
-          ) : null}
+          <TwoWay
+            picture={HERO_FULL}
+            alt=""
+            className={cx(scene.picture, styles.landed, !landed && styles.unlanded)}
+            first
+          />
           {flat?.rentIn === 0 ? (
             <img
               className={styles.landlord}
@@ -134,12 +136,15 @@ export function Hero(): React.JSX.Element {
 
         <div
           ref={front}
-          data-cast=""
           className={cx(scene.box, styles.box, styles.front)}
           role="group"
           aria-label={HERO.castLabel}
         >
-          <HeroCast />
+          <HeroCast
+            onLanded={() => {
+              setLanded(true);
+            }}
+          />
           {HERO.cast.map((member, index) => {
             const spot = HERO_SPOTS[member.id];
             const on = talking === member.id;
@@ -169,6 +174,10 @@ export function Hero(): React.JSX.Element {
               </button>
             );
           })}
+        </div>
+
+        <div ref={heap} className={cx(scene.box, styles.box, styles.near)}>
+          <SnowHeap />
         </div>
 
         <SnowTrail />

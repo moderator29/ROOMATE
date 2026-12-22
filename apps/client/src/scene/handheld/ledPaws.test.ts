@@ -46,6 +46,14 @@ const workOf = ({ thing, shape }: LedPaw): Vector3 => {
   );
 };
 
+/**
+ * Degrees his chest hangs back of the plain idle: more than any carriage in
+ * the game has it. On the bench the Boss's pan hung behind the worktop and
+ * paws hovered over what they steadied, though from the plain idle every
+ * arm reached (22 December); he leans to his work now.
+ */
+const SLOUCH = 8;
+
 /** What each paw asked of him, checked against what an arm can do. */
 function sound(
   { led, report }: { led: LedPaw; report: LedReport | null },
@@ -55,20 +63,23 @@ function sound(
   if (report === null) return;
   expect(report.wristDegrees).toBeLessThan(most.wrist);
   expect(Math.abs(report.twist)).toBeLessThan(most.twist);
-  /* The Boss's arm ends short of the far side of his own belly; what he holds stays in his paw. */
-  expect(report.short).toBeLessThan(0.065);
+  expect(report.short).toBeLessThan(0.003);
   if (led.thing !== null) expect(workOf(led).distanceTo(led.at)).toBeLessThan(report.short + 0.003);
 }
 
 describe('Led paws', () => {
-  it.each(CAST)('chop, stir and steady as $id would', async ({ model }) => {
+  it.each(CAST)('chop, stir and steady as $id would', async ({ id, model }) => {
     const he = await loadPerformer(model);
     /* A worktop at his own height: where a paw takes a mug from, less how high it holds one. */
     const top = he.at('sip-mug', 0).spots.right.y - 0.15;
     const belly = bellyAt(he.at('idle', 0), top);
+    /* The Boss's arms are short for his belly: his knife works this much nearer. */
+    /* And the slim ones turn a pan's handle back past their side, or it folds the wrist. */
+    const slim = belly < 0.15;
+    const near = id === 'boss' ? 0.05 : 0;
     const chop = tool(
       HELD_TOOLS['chef-knife'],
-      new Vector3(-0.06, top, belly + 0.07),
+      new Vector3(-0.06, top, belly + 0.07 - near),
       pointing([0.95, 0, 0.3]),
     );
     const steady: LedPaw = {
@@ -76,7 +87,7 @@ describe('Led paws', () => {
       at: new Vector3(0.03, top + 0.03, belly + 0.08),
       turn: pointing([-0.7, 0, 1]),
     };
-    const one = he.led({ right: chop, left: steady });
+    const one = he.led({ right: chop, left: steady }, SLOUCH);
     sound({ led: chop, report: one.report('right') }, { wrist: 70, twist: 30 });
     sound({ led: steady, report: one.report('left') }, { wrist: 70, twist: 55 });
     /* It rests on what it steadies: not over it, not in it. */
@@ -85,17 +96,17 @@ describe('Led paws', () => {
 
     const stir = tool(
       HELD_TOOLS['wooden-spoon'],
-      new Vector3(-0.07, top + 0.02, belly + 0.09),
+      new Vector3(-0.07, top + 0.02, belly + 0.09 - near),
       pointing([0.3, -1, 0.35]),
     );
     const pan = tool(
       HELD_TOOLS['fry-pan'],
-      new Vector3(-0.05, top, belly + 0.13),
-      pointing([-1, 0, 0.1]),
+      new Vector3(-0.05, top, belly + (slim ? 0.17 : 0.13)),
+      pointing([-1, 0, slim ? 0.58 : 0.1]),
     );
-    const two = he.led({ right: stir, left: pan });
+    const two = he.led({ right: stir, left: pan }, SLOUCH);
     sound({ led: stir, report: two.report('right') }, { wrist: 40, twist: 105 });
-    sound({ led: pan, report: two.report('left') }, { wrist: 80, twist: 60 });
+    sound({ led: pan, report: two.report('left') }, { wrist: 50, twist: 60 });
   });
 
   it('go to a thing open, then have it, without it hopping', async () => {

@@ -60,6 +60,7 @@ import {
   type RoundHold,
 } from './armReach.ts';
 import { palmOf } from './palm.ts';
+import { Evenly } from './evenly.ts';
 import { reachIn, setWorldTurn } from './reachIn.ts';
 import { EASY, closePaw, fitPaw, pawBones, type PawBones, type PawClose } from './pawFit.ts';
 
@@ -274,6 +275,7 @@ export class HandheldDriver {
   }
   /** Sounds due since the last frame. */
   readonly due: HandheldSound[] = [];
+  private readonly even = new Evenly();
   private last: { clip: string; seconds: number } = { clip: '', seconds: 0 };
 
   constructor(
@@ -552,7 +554,9 @@ export class HandheldDriver {
       );
       this.approaches.set(paw, approach);
     }
-    const mouth = head.localToWorld(this.lips.inHead.clone());
+    const mouth = this.even.out(head.localToWorld(this.lips.inHead.clone()));
+    const neck = pour.end.clone().applyQuaternion(hold.turn).multiplyScalar(pour.size);
+    const grip = hold.at.clone().multiplyScalar(pour.size);
     /* Turned with his face, and only as far as it is turned: not with its nod. */
     head.getWorldQuaternion(handWorld);
     fore.set(0, 0, 1).applyQuaternion(this.headRest(base, head).invert().premultiply(handWorld));
@@ -562,7 +566,9 @@ export class HandheldDriver {
       lipsTurn
         .copy(pawRound(round, side.sign, approach.round, tip, approach.spin))
         .premultiply(facing);
-      want.copy(round.fromEnd).applyQuaternion(lipsTurn).add(mouth);
+      /* The bottle is stiff however he is stretched: from his lips to its foot out in the world. */
+      want.copy(mouth).sub(offset.copy(neck).applyQuaternion(lipsTurn));
+      this.even.into(want).sub(offset.copy(grip).applyQuaternion(lipsTurn));
       return want.distanceTo(shoulderAt);
     };
     const wanted = MathUtils.lerp(least, Math.max(least, pour.tip), pour.share);
@@ -614,7 +620,7 @@ export class HandheldDriver {
     }
     const cues: ClipCues | undefined = HANDHELD_CUES[clip as EverydayClip];
     if (cues !== undefined && this.sides !== null) {
-      base.updateWorldMatrix(true, true);
+      this.even.begin(base);
       const size = base.getWorldScale(scaleRead).y;
       const palmHand = this.sides.right.arm.hand;
       const metres = palmHand.getWorldScale(scaleRead).x / Math.max(1e-6, size);
@@ -669,6 +675,14 @@ export class HandheldDriver {
       }
       this.centre.copy(this.latchedCentre).applyQuaternion(bodyTurn).add(baseAt);
       for (const cue of cues.props) this.place(base, cue, cues, seconds, size, state);
+      this.even.end();
+      for (const spot of [this.spots.right, this.spots.left, this.centre]) this.even.out(spot);
+      for (const { view, seen } of this.views.values()) {
+        if (view.drip?.visible === true) this.even.out(view.drip.position);
+        if (!seen) continue;
+        this.even.out(view.root.position);
+        view.root.updateMatrixWorld(true);
+      }
     } else if (this.loose > 0 && this.sides !== null) {
       this.loose = Math.max(0, this.loose - LOOSEN_PER_FRAME);
       for (const { paw } of [this.sides.right, this.sides.left])

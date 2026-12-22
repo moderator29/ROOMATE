@@ -304,10 +304,10 @@ function GlbRig({
   /** His paws while a player leads them (`handheld/ledPaws.ts`). */
   const ledPaws = useMemo(() => {
     if (handheld === null) return null;
-    const made = new LedPaws(arms);
+    const made = new LedPaws(arms, findBone(scene, 'mixamorig:Spine') ?? null);
     handheld.holder.add(made.holder);
     return made;
-  }, [arms, handheld]);
+  }, [arms, handheld, scene]);
   /** How far his paws are laid on his lap. */
   const lapWeight = useRef(0);
   const spine = useMemo(() => {

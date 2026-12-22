@@ -27,6 +27,7 @@ import { CharacterRig } from '../scene/CharacterRig.tsx';
 import { PropEnvironment } from '../scene/props/PropEnvironment.tsx';
 import type { Motion } from '../scene/motion.ts';
 import { Kitchen } from './Kitchen.tsx';
+import { LINES, Lineup, type Line } from './Lineup.tsx';
 
 declare global {
   interface Window {
@@ -35,6 +36,8 @@ declare global {
       play: (clip: string | null) => void;
       /** Puts somebody else on the bench, without loading the page again. */
       cast: (who: string) => void;
+      /** Several bodies side by side at one thing instead of him (`Lineup.tsx`). */
+      line: (line: string) => void;
       /** Whether he is drawn: a skinned mesh in the scene, opaque. */
       ready: () => boolean;
       /** Where his head, his right paw and the worktop are, metres. */
@@ -48,6 +51,7 @@ declare global {
 const query = new URLSearchParams(window.location.search);
 const known = (id: string | null): CharacterId => CHARACTERS.find((c) => c.id === id)?.id ?? 'boss';
 const first = query.get('clip');
+const lineOf = (id: string | null): Line | null => LINES.find((l) => l === id) ?? null;
 
 function Bench(): React.JSX.Element {
   const scene = useThree((s) => s.scene);
@@ -60,6 +64,7 @@ function Bench(): React.JSX.Element {
   );
   const [, redraw] = useState(0);
   const [who, setWho] = useState(() => known(query.get('who')));
+  const [line, setLine] = useState(() => lineOf(query.get('line')));
   const aim = useRef({ from: [1.15, 1.0, 1.7], at: [0, 0.72, 0.1], fov: 24 });
 
   useEffect(() => {
@@ -91,16 +96,21 @@ function Bench(): React.JSX.Element {
         }
         setWho(known(id));
       },
+      line: (id) => {
+        setLine(lineOf(id));
+      },
       ready: () => {
         let drawn = false;
+        let waiting = false;
         actor.current?.traverse((child) => {
-          if (!(child instanceof SkinnedMesh)) return;
+          if (!(child instanceof SkinnedMesh) || !child.visible) return;
           const materials: readonly Material[] = Array.isArray(child.material)
             ? child.material
             : [child.material];
-          if (child.visible && materials.every((m) => m.opacity >= 0.99)) drawn = true;
+          if (materials.every((m) => m.opacity >= 0.99)) drawn = true;
+          else waiting = true;
         });
-        return drawn;
+        return drawn && !waiting;
       },
       find: () => ({
         head: bone('Head').toArray(),
@@ -164,11 +174,15 @@ function Bench(): React.JSX.Element {
         <planeGeometry args={[12, 12]} />
         <meshStandardMaterial color="#d9d2c3" roughness={0.9} />
       </mesh>
-      <Kitchen top={top} />
+      {line === null && <Kitchen top={top} />}
       <group ref={actor}>
-        <Suspense fallback={null}>
-          <CharacterRig key={who} characterId={who} motion={motion} framed />
-        </Suspense>
+        {line === null ? (
+          <Suspense fallback={null}>
+            <CharacterRig key={who} characterId={who} motion={motion} framed />
+          </Suspense>
+        ) : (
+          <Lineup key={line} line={line} />
+        )}
       </group>
     </>
   );

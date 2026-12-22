@@ -19,6 +19,7 @@ import { test, expect, type Page } from '@playwright/test';
 interface Bench {
   play: (clip: string | null) => void;
   cast: (who: string) => void;
+  line: (line: string) => void;
   ready: () => boolean;
   find: () => { head: number[]; paw: number[]; top: number };
   look: (from: readonly number[], at: readonly number[], fov?: number) => void;

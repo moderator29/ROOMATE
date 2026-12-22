@@ -52,7 +52,11 @@ What suits these arms, measured on all twenty at a worktop of each one's own hei
 | Spoon, right | 0.07 to his right, 0.09 on | down, leaning a little ahead, left |
 | Pan, left    | 0.05 to his right, 0.13 on | straight across to his right       |
 
-A knife pointed straight ahead does not work: its length pushes his paw back into his belly and folds the wrist past 100°. The Boss falls 6 cm short of the knife point and the pan at these places; bring his work closer or lean him from the hips.
+A knife pointed straight ahead does not work: its length pushes his paw back into his belly and folds the wrist past 100°.
+
+He leans to work that is past his arms, from the hips, 16° at most, and stands straight again when it is within reach. The Boss needs his knife and spoon 5 cm nearer than the table says: his arms are short for his belly.
+
+A pan's handle rises 20° when the pan lies flat; `turn` says how the **pan** lies. The slim ones (Nurse, Boss Lady, Student) hold it straightest turned 30° ahead and 4 cm further on: the Nurse's wrist bends 38° there and 80° at the place in the table.
 
 ## Limits
 

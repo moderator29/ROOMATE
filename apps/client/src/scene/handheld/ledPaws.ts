@@ -23,7 +23,8 @@ import {
   type PawBones,
   type PawClose,
 } from './pawFit.ts';
-import { reachIn } from './reachIn.ts';
+import { Evenly } from './evenly.ts';
+import { reachIn, setWorldTurn } from './reachIn.ts';
 
 /** What one paw is asked to do this frame. */
 export interface LedPaw {
@@ -77,6 +78,9 @@ interface Side {
   report: LedReport | null;
   /** The turn of what he holds this frame, and how far round it his paw has settled. */
   readonly way: Quaternion;
+  /** Where his wrist has to be for it, and how his hand is turned there. */
+  readonly wrist: Vector3;
+  readonly hand: Quaternion;
   spun: number | null;
 }
 
@@ -101,6 +105,9 @@ const handTurn = new Quaternion();
 const offset = new Vector3();
 const scale = new Vector3();
 const slope = new Quaternion();
+const tilt = new Quaternion();
+const pivot = new Vector3();
+const across = new Vector3();
 const X = new Vector3(1, 0, 0);
 const Y = new Vector3(0, 1, 0);
 const NOWHERE = [0, 0, 0] as const;
@@ -113,8 +120,15 @@ export class LedPaws {
   private readonly holds = new Map<string, Hold>();
   private readonly closes = new Map<string, PawClose>();
   private palm: number | null = null;
+  /** How far he leans to his work now, radians. */
+  private leaning = 0;
+  private readonly even = new Evenly();
 
-  constructor(arms: readonly Arm[]) {
+  /** `spine` is the joint just over his hips, which he leans from; without one he stands straight. */
+  constructor(
+    arms: readonly Arm[],
+    private readonly spine: Object3D | null = null,
+  ) {
     this.holder.name = 'led';
     const [left, right] = arms;
     const side = (arm: Arm, sign: 1 | -1): Side => ({
@@ -126,6 +140,8 @@ export class LedPaws {
       last: null,
       report: null,
       way: new Quaternion(),
+      wrist: new Vector3(),
+      hand: new Quaternion(),
       spun: null,
     });
     this.sides =
@@ -136,7 +152,10 @@ export class LedPaws {
 
   /** Whether either paw is led, or still on its way back. */
   get busy(): boolean {
-    return this.sides !== null && PAWS.some((paw) => (this.sides?.[paw].weight ?? 0) > 0.001);
+    return (
+      this.leaning > 0.001 ||
+      (this.sides !== null && PAWS.some((paw) => (this.sides?.[paw].weight ?? 0) > 0.001))
+    );
   }
 
   report(paw: Paw): LedReport | null {
@@ -147,7 +166,8 @@ export class LedPaws {
   update(led: Led | null, delta: number, base: Object3D): void {
     const { sides } = this;
     if (sides === null || (led === null && !this.busy)) return;
-    base.updateWorldMatrix(true, true);
+    const { even } = this;
+    even.begin(base);
     (base.parent ?? base).getWorldQuaternion(body);
     const size = base.getWorldScale(scale).y;
     const metres = sides.right.arm.hand.getWorldScale(scale).x / Math.max(1e-6, size);
@@ -171,16 +191,56 @@ export class LedPaws {
         side.spun = null;
         continue;
       }
-      this.lead(base, paw, side, side.last, now !== null, size, metres);
+      this.aim(base, paw, side, side.last, size, metres);
     }
+    this.lean(delta, led === null);
+    for (const paw of PAWS) {
+      const side = sides[paw];
+      if (side.last === null) continue;
+      this.lead(base, paw, side, side.last, (led?.[paw] ?? null) !== null, size, metres);
+    }
+    even.end();
   }
 
-  private lead(
+  /** Leans him from the hips as far as his arms need to get to their work, and no further. */
+  private lean(delta: number, over: boolean): void {
+    const { spine, sides } = this;
+    if (spine === null || sides === null) return;
+    const step = MathUtils.DEG2RAD / 2;
+    let most = 0;
+    spine.getWorldPosition(pivot);
+    across.copy(X).applyQuaternion(body);
+    for (const paw of PAWS) {
+      const { last, arm, wrist: to } = sides[paw];
+      if (last === null || over) continue;
+      const [a, b, c] = [arm.upper, arm.fore, arm.hand].map((bone) =>
+        bone.getWorldPosition(new Vector3()),
+      ) as [Vector3, Vector3, Vector3];
+      const reach = (a.distanceTo(b) + b.distanceTo(c)) * LED.stretch;
+      a.sub(pivot);
+      let best = 0;
+      let nearest = Number.POSITIVE_INFINITY;
+      for (let angle = 0; angle <= LED.leanMost * MathUtils.DEG2RAD; angle += step) {
+        const far = b.copy(a).applyAxisAngle(across, angle).add(pivot).distanceTo(to);
+        if (far >= nearest) continue;
+        nearest = far;
+        best = angle;
+        if (far <= reach) break;
+      }
+      most = Math.max(most, best);
+    }
+    this.leaning = MathUtils.damp(this.leaning, most, LED.leanEase, delta);
+    if (this.leaning < 0.001) return;
+    spine.getWorldQuaternion(slope);
+    setWorldTurn(spine, slope.premultiply(tilt.setFromAxisAngle(across, this.leaning)));
+  }
+
+  /** Works out where his wrist goes for what this paw is asked: into `side.wrist` and `side.hand`. */
+  private aim(
     base: Object3D,
     paw: Paw,
     side: Side,
-    { thing, at, turn, shape, reaching }: LedPaw,
-    his: boolean,
+    { thing, at, turn }: LedPaw,
     size: number,
     metres: number,
   ): void {
@@ -194,7 +254,24 @@ export class LedPaws {
       way.multiply(slope.setFromAxisAngle(X, thing.rise * MathUtils.DEG2RAD));
     if (thing?.anySide === true) this.spin(side, rest, thing, at, hold, size);
     this.wristFor(way, at, thing, hold, size);
-    const pose = reachIn(side.arm, rest, body, wrist, handTurn, side.weight);
+    side.wrist.copy(wrist);
+    side.hand.copy(handTurn);
+  }
+
+  private lead(
+    base: Object3D,
+    paw: Paw,
+    side: Side,
+    { thing, shape, reaching }: LedPaw,
+    his: boolean,
+    size: number,
+    metres: number,
+  ): void {
+    const rest = this.restFor(base, paw, side);
+    if (rest === null) return;
+    const close = this.closeFor(base, paw, side, thing, metres);
+    const hold = this.holdFor(base, paw, side, thing, close, metres);
+    const pose = reachIn(side.arm, rest, body, side.wrist, side.hand, side.weight);
     side.report = {
       short: pose.short / size,
       wristDegrees: pose.wristDegrees,
@@ -210,6 +287,7 @@ export class LedPaws {
       offset.copy(hold.at).multiplyScalar(size).applyQuaternion(handTurn).add(wrist),
     );
     shape.quaternion.copy(handTurn).multiply(hold.turn);
+    this.even.out(shape.position);
     shape.scale.setScalar(size);
     this.holder.add(shape);
   }
@@ -228,7 +306,8 @@ export class LedPaws {
       .set(...(thing?.work ?? NOWHERE))
       .multiplyScalar(size)
       .applyQuaternion(way);
-    wrist.copy(at).sub(offset);
+    /* The thing is stiff however he is stretched, so its origin is found out in the world. */
+    this.even.into(wrist.copy(at).sub(offset));
     wrist.sub(offset.copy(hold.at).multiplyScalar(size).applyQuaternion(handTurn));
   }
 

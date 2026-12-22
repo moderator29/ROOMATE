@@ -133,4 +133,16 @@ export const STEADY = { knuckle: 36, finger: 64, slope: 14 } as const;
  * second; the step a round handle is tried round by, degrees; and what a
  * degree of twist down the arm costs against one of bend at the wrist.
  */
-export const LED = { ease: 9, spinDegrees: 12, twistCost: 0.35 } as const;
+export const LED = {
+  ease: 9,
+  spinDegrees: 12,
+  twistCost: 0.35,
+  /**
+   * Work past his arms and he leans to it from the hips: until his arm
+   * wants no more than `stretch` of its length, `leanMost` degrees at most,
+   * getting there `leanEase` of the way a second.
+   */
+  stretch: 0.97,
+  leanMost: 16,
+  leanEase: 5,
+} as const;

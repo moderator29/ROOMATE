@@ -384,3 +384,14 @@
     line-height: 1.35;
   }
 }
+
+/* Desks taller than the picture: crop from the left, so the last one has air. */
+@media (min-aspect-ratio: 3/2) and (min-width: 1200px) {
+  .box {
+    --fx: 1;
+  }
+
+  .words {
+    width: min(580px, 0.34 * var(--w) - (var(--w) - 100cqw) - var(--site-gutter));
+  }
+}

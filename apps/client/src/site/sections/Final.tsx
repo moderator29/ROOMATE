@@ -65,7 +65,7 @@ export function Final(): React.JSX.Element {
           </div>
           <div className={cx(street.words, styles.words)}>
             <p className={street.turn}>{FINAL.turn}</p>
-            <p className={street.lede}>{FINAL.lede}</p>
+            <p className={cx(street.lede, styles.lede)}>{FINAL.lede}</p>
             <div className={cx(street.go, styles.keys)}>
               <PlayKey
                 label={FINAL.play}

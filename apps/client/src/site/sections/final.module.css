@@ -27,6 +27,13 @@
   bottom: var(--site-dock);
 }
 
+/* Higher up the heap, where it is narrower. */
+@media (min-aspect-ratio: 1/1) {
+  .words .lede {
+    max-width: 11.5em;
+  }
+}
+
 .create {
   min-height: 56px;
 }

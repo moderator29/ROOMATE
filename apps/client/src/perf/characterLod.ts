@@ -35,7 +35,6 @@ import { CHARACTER_LOD_BANDS, GATE_TIER, lodLevelFor } from '@roomate/content';
 import { ktx2LoaderFor } from './gltfLoaders.ts';
 import { followFur } from '../scene/furLife.ts';
 import { FAR_LEVEL } from '../scene/normaliseCharacter.ts';
-import { carryTuning } from '../scene/studio/characterMaterial.ts';
 import { tailOnHips } from '../scene/tailWeights.ts';
 import { perfStats } from './stats.ts';
 
@@ -117,7 +116,6 @@ function wearing(full: Material | Material[], far: Material | Material[]): Mater
   const source = Array.isArray(full) ? full[0] : full;
   const copy = (source ?? (Array.isArray(far) ? far[0] : far))?.clone();
   if (copy === undefined) throw new Error('A skinned mesh with no material.');
-  if (source !== undefined) carryTuning(source, copy);
   const map = mapOf(far);
   const target = copy as MeshStandardMaterial;
   if (map !== null && target.map !== undefined) target.map = map;

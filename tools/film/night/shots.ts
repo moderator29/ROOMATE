@@ -39,8 +39,8 @@ const PLAN: FilmShot = {
           face: 'deadpan',
           look: [2.3, 0.9, 2.3],
         }),
-        actor('gymbro', 1.2, 3.65, 95, { clip: 'pose-arms-folded', face: 'cheeky' }),
-        actor('freeloader', 1.45, 2.85, 95, { face: 'happy', look: [4.2, 0.8, 3.9] }),
+        actor('gymbro', 1.0, 3.9, 95, { clip: 'pose-arms-folded', face: 'cheeky' }),
+        actor('freeloader', 1.3, 3.15, 95, { face: 'happy', look: [4.2, 0.8, 3.9] }),
         OWL,
       ],
       /* He came from outside, early: his things are where he stepped out of them. */
@@ -99,9 +99,9 @@ const AT_PHONE = [-12.4, 1.0, 0] as const;
  * where the Night Owl would have stood.
  */
 const PALS = [
-  actor('billpayer', -9.0, -0.95, 292, { face: 'deadpan', look: AT_PHONE }),
-  actor('gymbro', -9.75, -0.62, 262, { clip: 'basket-squat', face: 'giggle', look: AT_PHONE }),
-  actor('boss', -9.15, -0.3, 276, { face: 'cheeky', look: AT_PHONE }),
+  actor('billpayer', -9.0, -1.42, 288, { face: 'deadpan', look: AT_PHONE }),
+  actor('gymbro', -9.6, -0.86, 262, { face: 'giggle', look: AT_PHONE }),
+  actor('boss', -9.1, -0.28, 276, { face: 'cheeky', look: AT_PHONE }),
   actor('freeloader', -9.3, 0.38, 258, {
     face: 'happy',
     look: AT_PHONE,
@@ -172,7 +172,7 @@ const PHOTO: FilmShot = {
     cuts: [
       { t: 0, from: PHONE_LENS },
       { t: 2.7, from: lens([-11.3, 1.0, -0.6], [-9.2, 0.85, -0.15], 34) },
-      { t: 4.9, from: lens([-11.7, 0.95, -1.1], [-9.75, 0.8, -0.62], 32) },
+      { t: 4.9, from: lens([-11.7, 0.98, -0.35], [-9.6, 0.86, -0.86], 32) },
     ],
   }),
 };
@@ -191,7 +191,7 @@ const STEP_TOP = 0.31;
 const away = (x: number, z: number): string => `spot=${String(x)},${String(z)},90`;
 
 /** Three-quarter on to the door, low, the lit window at their backs. */
-const KEY_LENS = lens([STEP.x + 3.1, 1.05, 22.3], [STEP.x + 0.15, 0.82, 17.9], 36);
+const KEY_LENS = lens([STEP.x + 1.35, 0.95, 22.2], [STEP.x + 0.1, 0.8, 18.1], 35);
 const speaker = (x: number, z: number, side: number): ReturnType<typeof lens> =>
   lens([x + side, 1.12, z + 2.1], [x, 1.02, z], 30);
 
@@ -216,7 +216,7 @@ const KEY: FilmShot = {
           face: 'cheeky',
         }),
         /* The music stopped an hour ago. */
-        actor('gymbro', STEP.x - 1.5, STEP.z + 0.75, 55, {
+        actor('gymbro', STEP.x - 1.25, STEP.z + 0.55, 50, {
           y: PAVE,
           clip: 'dance-groove',
           face: 'deadpan',
@@ -243,7 +243,7 @@ const KEY: FilmShot = {
     ],
     cuts: [
       { t: 0, from: KEY_LENS },
-      { t: 2.85, from: speaker(STEP.x - 1.5, STEP.z + 0.75, 0.7) },
+      { t: 2.85, from: speaker(STEP.x - 1.25, STEP.z + 0.55, 0.7) },
       { t: 4.4, from: KEY_LENS },
       { t: 6.65, from: lens([STEP.x + 1.5, 0.85, 19.9], [STEP.x + 0.7, 0.72, 17.6], 34) },
     ],
@@ -328,23 +328,23 @@ const OUT: FilmShot = {
     seconds: 3.2,
     stage: {
       cast: [
-        actor('boss', -12.6, 19.0, 88, { y: PAVE, face: 'cheeky' }),
-        actor('gymbro', -13.5, 19.75, 80, { y: PAVE, face: 'giggle' }),
-        actor('freeloader', -13.9, 18.55, 94, { y: PAVE, face: 'happy' }),
-        actor('billpayer', -15.3, 19.2, 90, { y: PAVE, face: 'deadpan' }),
+        actor('boss', -37.6, 19.0, 88, { y: PAVE, face: 'cheeky' }),
+        actor('gymbro', -38.5, 19.75, 80, { y: PAVE, face: 'giggle' }),
+        actor('freeloader', -38.9, 18.55, 94, { y: PAVE, face: 'happy' }),
+        actor('billpayer', -40.3, 19.2, 90, { y: PAVE, face: 'deadpan' }),
       ],
     },
     walks: {
-      boss: [-8.2, 19.0],
-      gymbro: [-8.7, 19.7],
-      freeloader: [-9.7, 18.6],
-      billpayer: [-11.4, 19.2],
+      boss: [-33.2, 19.0],
+      gymbro: [-33.7, 19.7],
+      freeloader: [-34.7, 18.6],
+      billpayer: [-36.4, 19.2],
     },
     cuts: [
       {
         t: 0,
-        from: lens([-4.4, 0.85, 19.9], [-14, 1.0, 19.1], 40),
-        to: lens([-3.6, 0.85, 20.0], [-14, 1.0, 19.1], 40),
+        from: lens([-29.4, 0.95, 19.5], [-39, 1.0, 19.1], 40),
+        to: lens([-28.6, 0.95, 19.5], [-39, 1.0, 19.1], 40),
       },
     ],
   }),
@@ -409,42 +409,40 @@ const MAP: FilmShot = {
   ],
 };
 
-/* ------------------------------------------------------------ the stall */
+/* ------------------------------------------------------------ the noodles */
 
-/** The coffee cart in front of the market hall: its keeper stands at 35, 18.85. */
-const CART = { x: 35, z: 18.85 } as const;
+/** Long Pull, upstairs in the Glasswharf mall: the aisle between its counters. */
+const L2 = 11;
+const AISLE = { x: 18.2, z: -16.2 } as const;
 const SAMPLE: FilmShot = {
   id: 'sample',
   stage: 'acted',
-  page: 'index.html',
-  query: `${STREET}&at=home-kerb&${away(20, 18.75)}&hour=17.33`,
+  page: 'mall.html',
+  query: 'panel=off&hour=19&view=r-long-pull',
   ...staged({
     seconds: 6.3,
     stage: {
       cast: [
-        actor('freeloader', CART.x - 0.5, CART.z + 2.1, 200, {
-          y: PAVE,
-          face: 'giggle',
-          held: 'mug',
-        }),
-        actor('billpayer', CART.x + 0.45, CART.z + 2.3, 250, { y: PAVE, face: 'deadpan' }),
+        actor('freeloader', AISLE.x - 0.25, AISLE.z, 12, { y: L2, face: 'happy' }),
+        actor('billpayer', AISLE.x + 0.5, AISLE.z + 0.35, 305, { y: L2, face: 'deadpan' }),
       ],
+      food: [{ id: 'food-noodle-bowl', held: 'freeloader' }],
     },
     said: [
-      { id: 'F2-05', t: 0.8 },
+      { id: 'F2-05', t: 0.7 },
       { id: 'F2-07', t: 3.4 },
     ],
-    beats: [{ t: 2.4, cast: { freeloader: { face: 'guilty' }, billpayer: { face: 'eye-roll' } } }],
+    beats: [
+      { t: 2.3, cast: { freeloader: { face: 'guilty' }, billpayer: { face: 'eye-roll' } } },
+      { t: 3.3, cast: { billpayer: { face: 'deadpan', facing: 340 } } },
+    ],
     cuts: [
       {
         t: 0,
-        from: lens([CART.x + 3.6, 1.3, CART.z + 5.2], [CART.x - 0.1, 0.95, CART.z + 1.6], 36),
-        to: lens([CART.x + 2.9, 1.25, CART.z + 4.8], [CART.x - 0.1, 0.95, CART.z + 1.8], 34),
+        from: lens([18.35, L2 + 1.2, -13.1], [18.05, L2 + 0.85, AISLE.z], 40),
+        to: lens([18.3, L2 + 1.15, -13.6], [18.1, L2 + 0.85, AISLE.z], 36),
       },
-      {
-        t: 3.2,
-        from: lens([CART.x - 0.9, 1.15, CART.z + 4.3], [CART.x + 0.45, 1.0, CART.z + 2.3], 32),
-      },
+      { t: 3.2, from: lens([18.0, L2 + 1.1, -13.9], [18.65, L2 + 0.95, AISLE.z + 0.35], 34) },
     ],
   }),
 };

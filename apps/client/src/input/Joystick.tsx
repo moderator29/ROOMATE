@@ -205,7 +205,9 @@ export function Joystick({ onChange, side, trial = false }: JoystickProps): Reac
         </div>
       ) : null}
       {mode === 'off' ? null : (
+        /* A new one for each mode: Move leaves its last place written on the pad. */
         <div
+          key={mode}
           ref={pad}
           className={styles.pad}
           data-testid={mode === 'fixed' ? 'joystick-pad' : 'joystick-live'}

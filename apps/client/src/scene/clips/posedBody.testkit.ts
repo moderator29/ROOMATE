@@ -79,6 +79,7 @@ export async function loadBody(url: string): Promise<LoadedBody> {
   const gltf = await new Promise<GLTF>((done, fail) => {
     new GLTFLoader().parse(bytes, '', done, fail);
   });
+  /* The tail follows the hips on the source body, before anything is built from it. */
   tailOnHips(gltf.scene);
   /* Built from the source body and played on a clone of it, as in the game. */
   const clips: readonly AnimationClip[] = [

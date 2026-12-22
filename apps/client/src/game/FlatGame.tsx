@@ -738,6 +738,8 @@ export function FlatGame({
          * the title above, in the game's own words.
          */
         data-place={place}
+        /* What the scene is dressing the raccoon in, for the purchase spec. */
+        data-worn={Object.values(outfit).join(' ')}
       >
         {onTrain !== null ? (
           <Suspense fallback={null}>

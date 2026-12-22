@@ -6,6 +6,7 @@
  */
 
 import { createServer } from 'node:http';
+import { monitorEventLoopDelay } from 'node:perf_hooks';
 import { randomInt } from 'node:crypto';
 import { Server, matchMaker } from '@colyseus/core';
 import { WebSocketTransport } from '@colyseus/ws-transport';
@@ -19,6 +20,13 @@ import {
   writeAllowed as isWriteAllowed,
 } from './origins.js';
 import { release, reserve, sweepReservations } from './rooms/reservations.js';
+import { resetTicks, tickReport } from './rooms/tickStats.js';
+import { STARTER_PURSE_RULES } from '@roomate/sim';
+import { CoinDesk, supabaseLinkFrom } from './rooms/coin.js';
+import { purseRoutes } from './purse/routes.js';
+import { Purse, setSharedPurse } from './purse/service.js';
+import { FilePurseStore, MemoryPurseStore, type PurseStore } from './purse/store.js';
+import { PostgresPurseStore, purseDatabase } from './purse/postgresStore.js';
 
 const PORT = Number(process.env['PORT'] ?? 2567);
 const ROOM_NAME = HOUSE_ROOM;
@@ -60,7 +68,7 @@ app.use((req, res, next) => {
   if (typeof origin === 'string' && originAllowed(origin)) {
     res.setHeader('Access-Control-Allow-Origin', origin);
     res.setHeader('Vary', 'Origin');
-    res.setHeader('Access-Control-Allow-Headers', 'content-type');
+    res.setHeader('Access-Control-Allow-Headers', 'content-type, authorization');
     res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
   }
   if (req.method === 'OPTIONS') {
@@ -70,12 +78,18 @@ app.use((req, res, next) => {
   next();
 });
 
-/** Railway and the client both poll this. */
-app.get('/health', (_req, res) => {
+/** How late the event loop is running: the first thing to rise when a process is full. */
+const loopDelay = monitorEventLoopDelay({ resolution: 10 });
+loopDelay.enable();
+
+/** Railway and the client both poll this. `?reset=1` starts a new measuring window (not in production). */
+app.get('/health', (req, res) => {
   void (async () => {
     const rooms = await matchMaker.query({ name: ROOM_NAME });
     const places = await matchMaker.query({ name: PLACE_ROOM });
     const players = [...rooms, ...places].reduce((total, room) => total + room.clients, 0);
+    const cpu = process.cpuUsage();
+    const memory = process.memoryUsage();
     res.json({
       ok: true,
       rooms: rooms.length,
@@ -84,13 +98,35 @@ app.get('/health', (_req, res) => {
       maxPlayersPerRoom: NET.maxPlayers,
       uptimeSeconds: Math.round(process.uptime()),
       at: new Date().toISOString(),
+      // What a process is costing, for the load tool and for whoever is on call.
+      tick: tickReport(),
+      loopDelayMs: { mean: loopDelay.mean / 1e6, max: loopDelay.max / 1e6 },
+      cpuMs: { user: cpu.user / 1000, system: cpu.system / 1000 },
+      memoryMb: { rss: memory.rss / 1_048_576, heapUsed: memory.heapUsed / 1_048_576 },
     });
+    if (!ORIGINS.production && req.query['reset'] === '1') {
+      resetTicks();
+      loopDelay.reset();
+    }
   })().catch(() => {
     res.status(503).json({ ok: false });
   });
 });
 
-const RATE = { windowMs: 60_000, maxCreatesPerIp: 20, maxLookupsPerIp: 120 };
+/**
+ * `ROOM_CREATES_PER_MINUTE` raises the per-address limit on opening flats. It
+ * exists for the load tool, which opens hundreds from one address, and is
+ * ignored in production so it cannot be left on by mistake.
+ */
+const CREATES_PER_MINUTE = Number(process.env['ROOM_CREATES_PER_MINUTE'] ?? Number.NaN);
+const RATE = {
+  windowMs: 60_000,
+  maxCreatesPerIp:
+    !ORIGINS.production && Number.isInteger(CREATES_PER_MINUTE) && CREATES_PER_MINUTE > 0
+      ? CREATES_PER_MINUTE
+      : 20,
+  maxLookupsPerIp: 120,
+};
 
 type Budget = Map<string, { windowStart: number; count: number }>;
 
@@ -280,6 +316,49 @@ app.get('/rooms/:code', (req, res) => {
     res.status(500).json({ error: 'Could not look that house up.' });
   });
 });
+
+/**
+ * The purse: one balance per player, kept here and nowhere else.
+ *
+ * `PURSE_DATABASE_URL` is a Postgres connection string for the purse's own
+ * role, and is what more than one server process must use. Failing that,
+ * `PURSE_DIR` names a directory on a disk that outlives the process (a
+ * Railway volume), and purses are files in it: one process only. Without it they are held in
+ * memory and lost on a restart, which is right for a laptop and wrong for
+ * anything players use, so production says so loudly rather than quietly
+ * forgetting what people earned.
+ */
+function purseStore(): PurseStore {
+  // A connection string for the purse's own least-privilege role. Never the service-role key.
+  const database = process.env['PURSE_DATABASE_URL'] ?? '';
+  if (database !== '') return new PostgresPurseStore(purseDatabase(database));
+  const dir = process.env['PURSE_DIR'] ?? '';
+  if (dir !== '') return new FilePurseStore(dir);
+  if (ORIGINS.production) {
+    console.error(
+      'Neither PURSE_DATABASE_URL nor PURSE_DIR is set: purses are in memory and will not survive a restart.',
+    );
+  }
+  return new MemoryPurseStore();
+}
+
+const identity = new CoinDesk(supabaseLinkFrom(process.env));
+/*
+ * `PURSE_CLAIM_OPEN=1` switches on the one-time claim of a browser's old
+ * save. Off until the client sends the whole save, wardrobe included.
+ */
+const purse = new Purse(purseStore(), STARTER_PURSE_RULES, Date.now, {
+  claimOpen: process.env['PURSE_CLAIM_OPEN'] === '1',
+});
+// The rooms spend the same purse the routes do.
+setSharedPurse(purse);
+app.use(
+  purseRoutes({
+    purse,
+    whoIs: (accessToken) => identity.identify(accessToken),
+    writeAllowed,
+  }),
+);
 
 /** Anything else is a mistyped URL, answered in JSON like the rest. */
 app.use((_req, res) => {

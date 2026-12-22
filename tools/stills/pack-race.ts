@@ -13,7 +13,7 @@ import { join } from 'node:path';
 import sharp from 'sharp';
 
 /** Saturation, then a contrast curve: ImageMagick's, over the whole frame. */
-const GRADE = ['-modulate', '100,116', '-sigmoidal-contrast', '4.6x56%'];
+const GRADE = ['-modulate', '100,116', '-sigmoidal-contrast', '3.8x54%'];
 /** Pixels to a metre in the raw strips, and in the packed ones. */
 const RAW_METRE = 360.2;
 const METRE = 300;
@@ -28,7 +28,7 @@ const STRIPS: Readonly<Record<string, readonly number[]>> = {
   stand: [1],
   steady: [0],
   fall: [1, 2, 3, 4, 5, 6, 8, 10],
-  pick: [1, 2, 4, 6, 8, 11, 13, 14, 15],
+  pick: [1, 3, 5, 8, 11, 13, 15],
   lady: every(9, 31, 2),
   ladyStands: [0],
 };
@@ -100,7 +100,7 @@ for (const [name, frames] of Object.entries(STRIPS)) {
     .png()
     .toBuffer();
   /* AVIF is half the weight; the few browsers without it get the other. */
-  await sharp(row).avif({ quality: 48, effort: 6 }).toFile(`${file}.avif`);
+  await sharp(row).avif({ quality: 38, effort: 7 }).toFile(`${file}.avif`);
   await sharp(row).webp({ quality: 62, alphaQuality: 60, effort: 6 }).toFile(`${file}.webp`);
   const foot = [Math.round((FOOT[0] - left) * scale), Math.round((FOOT[1] - top) * scale)];
   console.log(

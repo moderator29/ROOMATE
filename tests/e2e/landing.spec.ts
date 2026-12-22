@@ -514,3 +514,50 @@ test('rent day by keyboard, with less motion: the excuse is said, then the shrug
   await expect(scene.getByRole('button', { name: 'The Boss Lady', exact: true })).toBeFocused();
   await expect(said).toContainText('Tap a flatmate');
 });
+
+for (const { width, height } of [
+  { width: 390, height: 844 },
+  { width: 844, height: 390 },
+  { width: 1440, height: 900 },
+]) {
+  test(`the shop run: walking wins, hurrying costs the eggs, at ${String(width)}x${String(height)}`, async ({
+    page,
+  }) => {
+    test.setTimeout(150_000);
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    const scene = page.locator('#s-race');
+    await scene.waitFor({ state: 'attached' });
+    const arrive = (): Promise<void> =>
+      scene.evaluate((node) => {
+        node.scrollIntoView({ behavior: 'instant', block: 'start' });
+      });
+    await arrive();
+    const said = scene.getByRole('status');
+    const street = page.getByTestId('site-race');
+    /* Nobody touches anything: he gets there, with all of it. */
+    await expect(street).toHaveAttribute('data-phase', 'walk', { timeout: 30_000 });
+    await expect(said).toContainText('Walked. 0:14. All the eggs.', { timeout: 60_000 });
+    await expect(said).toContainText('Slow is smooth. Smooth is fast.');
+
+    await page.getByTestId('site-race-again').click();
+    const key = page.getByTestId('site-race-hurry');
+    await key.focus();
+    await page.keyboard.down('Space');
+    await expect(street).toHaveAttribute('data-phase', 'run');
+    await expect(street).toHaveAttribute('data-phase', 'fall', { timeout: 20_000 });
+    await page.keyboard.up('Space');
+    await expect(said).toContainText('No eggs.', { timeout: 90_000 });
+    /* The thumb that hurried him is not down for the next race. */
+    await page.getByTestId('site-race-again').click();
+    await expect(street).toHaveAttribute('data-phase', 'walk');
+  });
+}
+
+test('the shop run lets a scroll through, starting on its key', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const key = page.getByTestId('site-race-hurry');
+  await key.waitFor({ state: 'attached' });
+  expect(await key.evaluate((node) => getComputedStyle(node).touchAction)).toBe('pan-y');
+});

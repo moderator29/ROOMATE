@@ -3,7 +3,8 @@
  *
  * Walking never drops anything. Running is faster, and for two seconds it
  * looks like the answer; then the armful wobbles, and then it is on the
- * pavement, and all of it has to be picked up again. Letting go in time
+ * pavement, and has to be picked up again: all but the eggs, which will
+ * not be needing it. Letting go in time
  * saves the shopping, and costs the time it takes to steady it. The Boss
  * Lady sets off behind him and does not hurry at any point.
  *
@@ -20,7 +21,7 @@ export const RACE = {
   drops: 2,
   /** Seconds he takes to land, and to pick each thing up. */
   falls: 1.3,
-  picks: 0.72,
+  picks: 0.9,
   /** Steadying the armful costs this much of the time he ran. */
   steadies: 1.4,
   /** How far back along the pavement the furthest thing rolls, metres. */
@@ -28,11 +29,15 @@ export const RACE = {
   /** Where she sets off, behind him, and how she walks. */
   ladyStart: -1.6,
   lady: 1.18,
+  /** She waits a little past the door. */
+  ladyStops: 0.75,
 } as const;
 
 /** What he was sent for, from the bottom of the armful to the top. */
-export const SHOPPING = ['bread', 'milk', 'juice', 'cereal', 'eggs'] as const;
+export const SHOPPING = ['cereal', 'bread', 'milk', 'cone', 'eggs'] as const;
 export type Shopping = (typeof SHOPPING)[number];
+/** What can be picked up again. */
+const UNBROKEN = SHOPPING.length - 1;
 
 export type Phase = 'ready' | 'walk' | 'run' | 'steady' | 'fall' | 'gather' | 'home';
 
@@ -50,8 +55,11 @@ export interface Race {
   readonly fell: number;
   /** How many of the shopping are back in his arms. */
   readonly arms: number;
-  /** How often it has all gone on the pavement. */
+  /** He has run at all. */
+  readonly hurried: boolean;
+  /** How often it has all gone on the pavement, and where the eggs did. */
   readonly spills: number;
+  readonly eggs: number | null;
 }
 
 export const READY: Race = {
@@ -63,7 +71,9 @@ export const READY: Race = {
   ran: 0,
   fell: 0,
   arms: SHOPPING.length,
+  hurried: false,
   spills: 0,
+  eggs: null,
 };
 
 /** How far the armful has gone, 0 to 1: this is seen before anything drops. */
@@ -87,11 +97,12 @@ export function step(race: Race, dt: number, hurry: boolean): Race {
     ...race,
     time: race.time + dt,
     since: race.since + dt,
-    lady: Math.min(RACE.course, race.lady + RACE.lady * dt),
+    lady: Math.min(RACE.course + RACE.ladyStops, race.lady + RACE.lady * dt),
   };
   switch (race.phase) {
     case 'walk': {
-      if (hurry) return enter(now, 'run');
+      /* Once he has met the door he walks the last of it, whatever the thumb says. */
+      if (hurry && now.fell !== RACE.course) return enter({ ...now, hurried: true }, 'run');
       const x = Math.min(RACE.course, now.x + RACE.walk * dt);
       return x === RACE.course ? enter({ ...now, x }, 'home') : { ...now, x };
     }
@@ -102,7 +113,10 @@ export function step(race: Race, dt: number, hurry: boolean): Race {
       /* A door does not open for somebody running at it. */
       const down = ran >= RACE.drops || x === RACE.course;
       return down
-        ? enter({ ...now, x, ran, fell: x, arms: 0, spills: now.spills + 1 }, 'fall')
+        ? enter(
+            { ...now, x, ran, fell: x, arms: 0, spills: now.spills + 1, eggs: now.eggs ?? x },
+            'fall',
+          )
         : { ...now, x, ran };
     }
     case 'steady':
@@ -110,11 +124,10 @@ export function step(race: Race, dt: number, hurry: boolean): Race {
     case 'fall':
       return now.since >= RACE.falls ? enter({ ...now, ran: 0 }, 'gather') : now;
     case 'gather': {
-      const arms = Math.min(SHOPPING.length, Math.floor(now.since / RACE.picks));
+      const arms = Math.min(UNBROKEN, Math.floor(now.since / RACE.picks));
       const x = Math.max(lies(now.fell, arms), now.x - RACE.walk * dt);
-      if (arms < SHOPPING.length) return { ...now, x, arms };
-      /* If it fell at the door, he is already there. */
-      return enter({ ...now, x, arms }, now.fell === RACE.course ? 'home' : 'walk');
+      if (arms < UNBROKEN) return { ...now, x, arms };
+      return enter({ ...now, x, arms }, 'walk');
     }
   }
 }

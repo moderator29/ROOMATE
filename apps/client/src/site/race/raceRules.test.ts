@@ -60,9 +60,10 @@ describe('the race home', () => {
     expect(slow.end.lady).toBeGreaterThanOrEqual(slow.end.x);
   });
 
-  it('everything that fell is picked up, furthest last', () => {
+  it('everything that fell is picked up but the eggs', () => {
     expect(lies(5, 0)).toBe(5);
     expect(lies(5, SHOPPING.length - 1)).toBeCloseTo(5 - RACE.rolls);
-    expect(fast.end.arms).toBe(SHOPPING.length);
+    expect(fast.end.arms).toBe(SHOPPING.length - 1);
+    expect(fast.end.eggs).not.toBeNull();
   });
 });

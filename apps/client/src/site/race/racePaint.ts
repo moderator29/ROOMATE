@@ -1,16 +1,39 @@
 /**
- * Draws one moment of the race: the real street behind, and the cast's own
- * frames walking over it. Everything is placed in metres along the
- * pavement, so his feet, her feet and the shopping share one ground.
+ * Draws one moment of the race: the real street behind, the cast's own
+ * frames walking over it, and the weather and a lamp in front. Everything is
+ * placed in metres along the pavement, so his feet, her feet and the
+ * shopping share one ground, and the three layers pass at three speeds.
  */
 
-import { PLATE, SHOPPING_ART, STRIPS, type StripName } from './raceArt.ts';
-import { lies, RACE, SHOPPING, wobble, type Race } from './raceRules.ts';
+import {
+  type Art,
+  PIECES,
+  STREET,
+  STRIDE,
+  STRIP_METRE,
+  STRIPS,
+  type StripName,
+} from './raceArt.ts';
+import { lies, RACE, SHOPPING, type Race, wobble } from './raceRules.ts';
 
-export interface Art {
-  readonly plate: CanvasImageSource;
-  readonly strips: Readonly<Record<StripName, CanvasImageSource>>;
-  readonly shopping: readonly CanvasImageSource[];
+/** What the page knows that the rules do not: how the picture itself feels. */
+export interface Feel {
+  /** Seconds the scene has run. */
+  readonly clock: number;
+  /** How far the snow has come down: slower while he takes his time. */
+  readonly fall: number;
+  /** Where the camera is along the pavement, eased after him. */
+  readonly camera: number;
+  /** 0 calm to 1 hurried, eased. */
+  readonly rush: number;
+  /** Seconds since something last hit the ground. */
+  readonly landed: number;
+  /** Where he has trodden, and which way up: newest last. */
+  readonly prints: readonly number[];
+  /** The colours the page draws with, from its own tokens. */
+  readonly ink: string;
+  readonly snow: string;
+  readonly yolk: string;
 }
 
 export interface View {
@@ -20,23 +43,39 @@ export interface View {
   readonly metre: number;
   /** Where the pavement under him is, down the screen. */
   readonly ground: number;
-  /** Where he stands across the screen, 0 to 1, and she beside him. */
+  /** Where he stands across the screen, 0 to 1. */
   readonly stands: number;
 }
 
-/** The armful, off his own middle: ahead of him, and up. */
-const ARMS = { ahead: 0.36, up: 0.6 } as const;
+/** The bottom of the armful, off his own middle: ahead of him, and up. */
+const ARMS = { ahead: 0.3, up: 0.43 } as const;
 /** She walks on the far side of him, a little up the picture. */
-const FAR_SIDE = 0.09;
+const FAR_SIDE = 0.1;
+/** Metres between one print and the next. */
+export const PRINT_EVERY = 0.33;
+/** Where a lamp stands in front: he goes by each at a walk or a run, and falls at neither. */
+const LAMPS = [2.5, 10.2] as const;
+/** How much faster than the street the front layer goes by. */
+const FRONT = 1.7;
+const FLAKES = 46;
 
 const mix = (a: number, b: number, t: number): number => a + (b - a) * t;
 const held = (t: number): number => Math.min(1, Math.max(0, t));
 const smooth = (t: number): number => held(t) * held(t) * (3 - 2 * held(t));
+const part = (n: number): number => n - Math.floor(n);
+/** A steady scatter: the same flake is always the same flake. */
+const scatter = (n: number): number => part(Math.sin(n * 127.1) * 43758.5453);
 
 export function viewOf(width: number, height: number): View {
   const upright = height > width;
-  const metre = upright ? Math.min(width / 2.5, height / 4.6) : Math.min(width / 5.2, height / 2.7);
-  return { width, height, metre, ground: height * (upright ? 0.67 : 0.74), stands: upright ? 0.38 : 0.45 };
+  const metre = upright ? Math.min(width / 1.75, height / 2.7) : Math.min(width / 4, height / 2.5);
+  return {
+    width,
+    height,
+    metre,
+    ground: height * (upright ? 0.74 : 0.77),
+    stands: upright ? 0.42 : 0.5,
+  };
 }
 
 /** Which of his strips, and how far through it. */
@@ -46,41 +85,16 @@ function pose(race: Race): readonly [StripName, number] {
     case 'home':
       return ['stand', 0];
     case 'walk':
-      return ['walk', race.x / STRIPS.walk.stride];
+      return ['walk', race.x / STRIDE.walk];
     case 'run':
-      return ['run', race.x / STRIPS.run.stride];
+      return ['run', race.x / STRIDE.run];
     case 'steady':
-      return ['stand', 0];
+      return ['steady', 0];
     case 'fall':
-      return ['fall', held(race.since / RACE.falls) * 0.999];
+      return ['fall', held(race.since / (RACE.falls * 0.8)) * 0.999];
     case 'gather':
       return ['pick', race.since / RACE.picks];
   }
-}
-
-function strip(
-  ctx: CanvasRenderingContext2D,
-  art: Art,
-  view: View,
-  name: StripName,
-  through: number,
-  x: number,
-  y: number,
-): void {
-  const { frames, box, foot, metre } = STRIPS[name];
-  const at = Math.floor((through - Math.floor(through)) * frames);
-  const scale = view.metre / metre;
-  ctx.drawImage(
-    art.strips[name],
-    at * box[0],
-    0,
-    box[0],
-    box[1],
-    x - foot[0] * scale,
-    y - foot[1] * scale,
-    box[0] * scale,
-    box[1] * scale,
-  );
 }
 
 interface Spot {
@@ -89,29 +103,44 @@ interface Spot {
   readonly turn: number;
 }
 
-/** Where a thing is in the armful, leaning further the higher it stands. */
-function carried(race: Race, index: number, moving: number): Spot {
+/** Where a thing rides in the armful. The lean grows with the height, so it starts at the eggs. */
+function carried(race: Race, index: number, bob: number): Spot {
+  const name = SHOPPING[index] ?? 'eggs';
+  const { ahead, up, high } = PIECES[name];
   const gone = wobble(race);
-  const sway = Math.sin(race.time * 11) * gone * 0.16 + gone * gone * 0.12;
-  const under = SHOPPING_ART.slice(0, index).reduce((sum, one) => sum + one.tall, 0);
+  const share = up / PIECES.eggs.up;
+  const sway = (Math.sin(race.time * 10.5) * 0.5 + 0.16 * gone) * gone;
+  const lean = sway * share * share;
+  const rattle = Math.sin(race.time * 31 + index * 2) * gone * 0.012;
   return {
-    x: race.x + ARMS.ahead - Math.sin(sway) * under + Math.sin(race.time * 17 + index) * gone * 0.02,
-    up: ARMS.up + under * Math.cos(sway) + moving,
-    turn: -sway * (1 + index * 0.25),
+    x: race.x + ARMS.ahead + ahead + Math.sin(sway) * up * share + rattle,
+    up: ARMS.up + up + high / 2 + bob * (1 + share * 0.5) + Math.abs(rattle) * 2,
+    turn: lean * 1.6,
   };
 }
+
+/** How long after he slips each thing leaves: the eggs first. */
+const leaves = (index: number): number => (SHOPPING.length - 1 - index) * 0.06;
 
 /** Off the top of the armful, over, and one small bounce. */
 function falling(race: Race, index: number): Spot {
   const from = carried({ ...race, ran: RACE.drops, x: race.fell }, index, 0);
-  const t = held((race.since - index * 0.05) / (RACE.falls * 0.8));
-  const to = lies(race.fell, index) + ARMS.ahead + 0.5;
-  const bounce = t < 0.7 ? 0 : Math.sin(((t - 0.7) / 0.3) * Math.PI) * 0.08;
-  const fall = held(t / 0.7);
+  const t = held((race.since - leaves(index)) / (RACE.falls * 0.72));
+  const { high, wide } = PIECES[SHOPPING[index] ?? 'eggs'];
+  /* The cone lands on its base, because it would; the rest roll over. */
+  const over =
+    SHOPPING[index] === 'cone' || SHOPPING[index] === 'eggs' ? 2 : index % 2 === 0 ? 1.5 : 1;
+  const flat = over % 1 === 0 ? high / 2 : wide / 2;
+  const drop = held(t / 0.72);
+  const bounce = t < 0.72 ? 0 : Math.sin(((t - 0.72) / 0.28) * Math.PI) * 0.09;
   return {
-    x: mix(from.x, to, smooth(t)),
-    up: Math.max(0, from.up + 1.1 * fall - (from.up + 1.1) * fall * fall) + bounce,
-    turn: (index % 2 === 0 ? 1 : -1) * smooth(t) * Math.PI * 0.5,
+    x: mix(from.x, lies(race.fell, index) + 0.62, smooth(t)),
+    up:
+      Math.max(
+        flat,
+        mix(from.up, flat, drop * drop) + Math.sin(drop * Math.PI) * (0.25 + 0.1 * index),
+      ) + bounce,
+    turn: from.turn + smooth(t) * Math.PI * over,
   };
 }
 
@@ -119,48 +148,218 @@ function spotOf(race: Race, index: number, bob: number): Spot {
   if (race.phase === 'fall') return falling(race, index);
   if (race.phase !== 'gather') return carried(race, index, bob);
   const lain = falling({ ...race, since: RACE.falls }, index);
-  const into = held((race.since / RACE.picks - index - 0.45) / 0.45);
+  const t = smooth((race.since / RACE.picks - index - 0.5) / 0.5);
   const arms = carried(race, index, 0);
-  const t = smooth(into);
   return {
     x: mix(lain.x, arms.x, t),
-    up: mix(lain.up, arms.up, t) + Math.sin(t * Math.PI) * 0.15,
-    turn: mix(lain.turn, arms.turn, t),
+    up: mix(lain.up, arms.up, t) + Math.sin(t * Math.PI) * 0.12,
+    turn: mix(lain.turn % (Math.PI * 2), arms.turn, t),
   };
 }
 
-export function paint(ctx: CanvasRenderingContext2D, art: Art, view: View, race: Race): void {
-  const { width, metre, ground } = view;
-  const left = race.x - (width * view.stands) / metre;
+export function paint(
+  ctx: CanvasRenderingContext2D,
+  art: Art,
+  view: View,
+  race: Race,
+  feel: Feel,
+): void {
+  const { width, height, metre, ground } = view;
+  const left = feel.camera - (width * view.stands) / metre;
   const across = (x: number): number => (x - left) * metre;
 
-  const scale = metre / PLATE.metre;
+  ctx.save();
+  if (feel.landed < 0.32) {
+    const jolt = (1 - feel.landed / 0.32) ** 2 * 5;
+    ctx.translate(Math.sin(feel.landed * 70) * jolt, Math.cos(feel.landed * 55) * jolt);
+  }
+
   ctx.drawImage(
-    art.plate,
-    across(0) - PLATE.start * scale,
-    ground - PLATE.ground * scale,
-    PLATE.width * scale,
-    PLATE.height * scale,
+    art.street,
+    across(-STREET.start),
+    ground - STREET.ground * metre,
+    STREET.across * metre,
+    STREET.down * metre,
   );
 
-  const lady = race.phase === 'ready' || race.lady >= RACE.course ? 'ladyStands' : 'lady';
-  strip(ctx, art, view, lady, race.lady / STRIPS.lady.stride, across(race.lady), ground - FAR_SIDE * metre);
+  /* Where he has been, in the snow. */
+  ctx.fillStyle = feel.ink;
+  feel.prints.forEach((x, i) => {
+    ctx.globalAlpha = 0.17 * held((i + 4) / 10);
+    ctx.beginPath();
+    ctx.ellipse(
+      across(x),
+      ground + (i % 2 === 0 ? -0.012 : 0.022) * metre,
+      0.075 * metre,
+      0.017 * metre,
+      0,
+      0,
+      Math.PI * 2,
+    );
+    ctx.fill();
+  });
+
+  ctx.globalAlpha = 1;
+
+  /* The eggs, where they stopped being eggs. */
+  const inTheAir = race.spills === 1 && race.phase === 'fall' && feel.landed > 5;
+  const lostEggs = race.eggs !== null && !inTheAir;
+  if (race.eggs !== null && lostEggs) {
+    const { wide, high } = PIECES.eggs;
+    const x = across(lies(race.eggs, SHOPPING.length - 1) + 0.62);
+    ctx.globalAlpha = 0.95;
+    ctx.fillStyle = feel.yolk;
+    for (const [dx, dy, r] of [
+      [-0.14, 0.012, 0.075],
+      [0.03, 0.024, 0.1],
+      [0.17, 0.006, 0.05],
+    ] as const) {
+      ctx.beginPath();
+      ctx.ellipse(
+        x + dx * metre,
+        ground + dy * metre,
+        r * metre,
+        r * 0.24 * metre,
+        0,
+        0,
+        Math.PI * 2,
+      );
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    ctx.drawImage(
+      art.pieces.eggs,
+      x - (wide / 2) * metre,
+      ground - high * 0.86 * metre,
+      wide * metre,
+      high * metre,
+    );
+    ctx.fillStyle = feel.ink;
+  }
+
+  /** The dark where a body meets the ground, softest at its edge. */
+  const contact = (x: number, y: number, wide: number, strong: number): void => {
+    ctx.save();
+    ctx.translate(across(x), y);
+    ctx.scale(wide * metre, 0.035 * metre);
+    const dark = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+    dark.addColorStop(0, feel.ink);
+    dark.addColorStop(1, 'transparent');
+    ctx.globalAlpha = strong;
+    ctx.fillStyle = dark;
+    ctx.fillRect(-1, -1, 2, 2);
+    ctx.restore();
+  };
+  const strip = (name: StripName, through: number, x: number, y: number): void => {
+    const { frames, box, foot } = STRIPS[name];
+    const scale = metre / STRIP_METRE;
+    ctx.drawImage(
+      art.strips[name],
+      Math.floor(part(through) * frames) * box[0],
+      0,
+      box[0],
+      box[1],
+      across(x) - foot[0] * scale,
+      y - foot[1] * scale,
+      box[0] * scale,
+      box[1] * scale,
+    );
+  };
+
+  const far = ground - FAR_SIDE * metre;
+  contact(race.lady, far, 0.3, 0.6);
+  if (race.phase === 'ready' || race.lady >= RACE.course + RACE.ladyStops)
+    strip('ladyStands', 0, race.lady, far);
+  else strip('lady', race.lady / STRIDE.lady, race.lady, far);
 
   const [name, through] = pose(race);
-  strip(ctx, art, view, name, through, across(race.x), ground);
+  contact(race.x, ground, race.phase === 'fall' ? 0.46 : 0.3, 0.7);
+  ctx.save();
+  /* Thumb down: he leans into it and stretches. */
+  const lean = race.phase === 'run' ? feel.rush : 0;
+  const spring = race.phase === 'run' ? Math.max(0, 1 - race.since / 0.3) : 0;
+  ctx.translate(across(race.x), ground);
+  ctx.transform(1 + spring * 0.1, 0, -0.1 * lean, 1 - spring * 0.1, 0, 0);
+  ctx.translate(-across(race.x), -ground);
+  strip(name, through, race.x, ground);
 
   const stepping = race.phase === 'walk' || race.phase === 'run';
-  const bob = stepping ? Math.abs(Math.sin(through * Math.PI * 2)) * (race.phase === 'run' ? 0.05 : 0.018) : 0;
-  SHOPPING.forEach((_, index) => {
-    const picture = art.shopping[index];
-    const shape = SHOPPING_ART[index];
-    if (picture === undefined || shape === undefined) return;
+  const bob = stepping
+    ? Math.abs(Math.sin(part(through) * Math.PI * 2)) * (race.phase === 'run' ? 0.05 : 0.014)
+    : 0;
+  SHOPPING.forEach((piece, index) => {
+    /* The eggs go once. After that they are part of the street. */
+    if (piece === 'eggs' && lostEggs) return;
+    const { wide, high } = PIECES[piece];
     const spot = spotOf(race, index, bob);
-    const [w, h] = [shape.wide * metre, shape.high * metre];
     ctx.save();
-    ctx.translate(across(spot.x), ground - (spot.up + shape.high / 2) * metre);
+    ctx.translate(across(spot.x), ground - spot.up * metre);
     ctx.rotate(spot.turn);
-    ctx.drawImage(picture, -w / 2, -h / 2, w, h);
+    ctx.drawImage(
+      art.pieces[piece],
+      (-wide / 2) * metre,
+      (-high / 2) * metre,
+      wide * metre,
+      high * metre,
+    );
     ctx.restore();
   });
+  ctx.restore();
+
+  /* In no hurry, he hums. */
+  if (race.phase === 'walk' && race.since > 1.2) {
+    const t = part((race.since - 1.2) / 1.9);
+    const size = 0.055 * metre;
+    ctx.save();
+    ctx.globalAlpha = Math.sin(t * Math.PI);
+    ctx.fillStyle = feel.snow;
+    ctx.strokeStyle = feel.snow;
+    ctx.lineWidth = size * 0.3;
+    ctx.lineCap = 'round';
+    ctx.translate(
+      across(race.x) + Math.sin(t * 5) * size - size * 2,
+      ground - (1.14 + t * 0.3) * metre,
+    );
+    ctx.rotate(0.18);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, size * 0.72, size * 0.52, -0.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(size * 0.6, 0);
+    ctx.lineTo(size * 0.6, -size * 2.3);
+    ctx.quadraticCurveTo(size * 1.5, -size * 1.9, size * 1.3, -size * 1.1);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  /* Snow: near flakes large and quick, far ones small and slow; all of it slower when he is. */
+  ctx.fillStyle = feel.snow;
+  for (let i = 0; i < FLAKES; i += 1) {
+    const near = scatter(i + 1);
+    const falls = (0.035 + near * 0.07) * feel.fall;
+    const x = part(
+      scatter(i + 50) - feel.camera * (0.12 + near * 0.3) + Math.sin(feel.clock * 0.5 + i) * 0.02,
+    );
+    ctx.globalAlpha = 0.4 + near * 0.5;
+    ctx.beginPath();
+    ctx.arc(
+      x * (width + 20) - 10,
+      part(scatter(i + 90) + falls) * (height + 20) - 10,
+      1 + near * near * 3.4,
+      0,
+      Math.PI * 2,
+    );
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  /* A lamp goes by close to the lens, faster than the street. */
+  const tall = height * 1.12;
+  const wide = tall * (339 / 867);
+  for (const at of LAMPS) {
+    const x = width / 2 + (at - feel.camera) * FRONT * metre;
+    if (x > -wide && x < width + wide)
+      ctx.drawImage(art.lamp, x - wide / 2, height - tall * 0.92, wide, tall);
+  }
+  ctx.restore();
 }

@@ -87,6 +87,7 @@ import { WorldWarmUp } from '../perf/WorldWarmUp.tsx';
 import { loadChunk } from '../platform/loadChunk.ts';
 import { ShowcaseStage } from '../comedy/showcase/ShowcaseStage.tsx';
 import { ShowcaseOverlay } from '../comedy/showcase/ShowcaseOverlay.tsx';
+import { FridgeForms } from '../comedy/directed/FridgeForms.tsx';
 import { useWaking } from '../comedy/showcase/useWaking.ts';
 import { useShowcase } from '../comedy/showcase/useShowcase.ts';
 import { useKitchen } from '../state/kitchen.ts';
@@ -909,6 +910,7 @@ export function FlatGame({
                   <ChoiceFrame focusRef={focus} />
                   <TagProjector />
                   <PropAnimator objects={interior.objects} />
+                  <FridgeForms objects={interior.objects} player={characterId} />
                   <FocusRing />
                   <StandSpot />
                   {/*

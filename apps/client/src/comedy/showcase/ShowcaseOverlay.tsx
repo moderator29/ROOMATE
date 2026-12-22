@@ -49,7 +49,12 @@ export function ShowcaseOverlay({ room }: { readonly room: InteriorDef }): React
       show.close(at ?? [9.3, 2.4]);
       const view = useComedyView.getState();
       for (const { who, chip } of chips) view.addChip(who, chip);
-      setDipped(false);
+      /* The flat is put back in the frame after this one: it rises on a whole room, not on the work. */
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          setDipped(false);
+        });
+      });
     }, half);
     return () => {
       window.clearTimeout(swap);

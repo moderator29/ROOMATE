@@ -7,16 +7,16 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import {
-  CanvasTexture,
+  type CanvasTexture,
   Color,
   DoubleSide,
   type InstancedMesh,
   Matrix4,
   Mesh,
   Object3D,
-  SRGBColorSpace,
   Vector2,
 } from 'three';
+import { letter, paperTexture } from './paperTexture.ts';
 import { FOOD_PROPS } from '@roomate/content';
 import { foodParts } from '../../scene/props/food/index.ts';
 import { paintedMaterialFor } from '../../scene/props/materials.ts';
@@ -29,32 +29,13 @@ const SIZE = { width: 0.243, depth: 0.112, height: 0.304 } as const;
 
 const LABEL = { wide: 0.2, high: 0.05, dots: 1024 } as const;
 
-/** A strip of paper with somebody's name on it, in his own capitals. */
+/** A strip of paper with somebody's name on it, in capitals. */
 function nameStrip(name: string): CanvasTexture {
-  const canvas = document.createElement('canvas');
-  canvas.width = LABEL.dots;
-  canvas.height = (LABEL.dots * LABEL.high) / LABEL.wide;
-  const ink = canvas.getContext('2d');
-  if (ink !== null) {
-    ink.fillStyle = '#fff6d6';
-    ink.fillRect(0, 0, canvas.width, canvas.height);
-    ink.fillStyle = '#171d33';
+  const [wide, high] = [LABEL.dots, (LABEL.dots * LABEL.high) / LABEL.wide];
+  return paperTexture(wide, high, (ink) => {
     ink.textAlign = 'center';
-    ink.textBaseline = 'middle';
-    const words = name.toUpperCase();
-    let size = canvas.height * 0.78;
-    const set = (): void => {
-      ink.font = `850 ${String(Math.round(size))}px 'Mona Sans', system-ui, sans-serif`;
-    };
-    set();
-    size *= Math.min(1, (canvas.width * 0.9) / Math.max(1, ink.measureText(words).width));
-    set();
-    ink.fillText(words, canvas.width / 2, canvas.height * 0.53);
-  }
-  const made = new CanvasTexture(canvas);
-  made.colorSpace = SRGBColorSpace;
-  made.anisotropy = 8;
-  return made;
+    letter(ink, name.toUpperCase(), wide / 2, high * 0.53, wide * 0.9, high * 0.78);
+  });
 }
 
 /**

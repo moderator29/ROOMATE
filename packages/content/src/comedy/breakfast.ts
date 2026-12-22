@@ -678,6 +678,9 @@ const morning = (when: BreakfastChoice, who: BitRole, line: string): CallbackDef
   beats: [look(who, 'culprit'), say(who, line)],
 });
 
+/** What is printed at the top of each form on the fridge. */
+export const FRIDGE_FORMS = { victim: 'Victim', suspect: 'Suspect' } as const;
+
 /** What is said about it the next morning. */
 const MORNING_AFTER: readonly CallbackDef[] = [
   morning('own-it', 'authority', 'Nothing is missing. Would you like to confess anyway?'),

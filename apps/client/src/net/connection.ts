@@ -105,6 +105,8 @@ export interface NetPlayer {
   readonly openTo: Reach;
   /** True while their microphone is on for live voice. */
   readonly liveMic: boolean;
+  /** True when this player has a purse a gift can land in, signed in or guest. */
+  readonly takesCoin: boolean;
   /** What they have on, as item ids: the server's own list, one to a slot. */
   readonly worn: readonly string[];
 }
@@ -193,6 +195,8 @@ interface JoinFields {
   readonly pose?: Pose;
   /** The player's Supabase token, so the server can tell who they are. Never stored. */
   readonly accessToken?: string;
+  /** This browser's guest purse key, when nobody is signed in. */
+  readonly guest?: { readonly playerId: string; readonly secret: string };
 }
 
 /** A house the server has opened and is holding a code for. */
@@ -225,6 +229,7 @@ function joinOptions(request: JoinFields): Record<string, unknown> {
     characterId: request.characterId,
     ...(request.pose === undefined ? {} : { pose: request.pose }),
     ...(request.accessToken === undefined ? {} : { accessToken: request.accessToken }),
+    ...(request.guest === undefined ? {} : { guest: request.guest }),
   };
 }
 
@@ -261,6 +266,8 @@ interface RawPlayer {
   coinsMinor: number;
   openTo: string;
   liveMic: boolean;
+  /** Absent from a server older than the purse. */
+  takesCoin?: boolean;
   /** Absent from a server older than the purse. */
   worn?: Iterable<string>;
 }
@@ -561,6 +568,7 @@ export class HouseConnection {
           coinsMinor: player.coinsMinor,
           openTo: toReach(player.openTo),
           liveMic: player.liveMic === true,
+          takesCoin: player.takesCoin === true,
           worn: player.worn === undefined ? [] : [...player.worn],
         });
       });
@@ -805,15 +813,10 @@ export class HouseConnection {
   }
 
   /**
-   * Send Coin to the raccoon in front of you: who, how much, and this
-   * player's own token. No balance and no price: Supabase moves the money.
+   * Send Coin to the raccoon in front of you: who and how much. Who is
+   * paying is this connection; the server's purse moves the coins.
    */
-  sendCoin(intent: {
-    requestId: string;
-    to: string;
-    amountMinor: number;
-    accessToken: string;
-  }): void {
+  sendCoin(intent: { requestId: string; to: string; amountMinor: number }): void {
     this.#room?.send(PRESENCE_MESSAGE.coinSend, intent);
   }
 

@@ -104,7 +104,7 @@
 
 .destructive:active:not(:disabled),
 .destructive[data-force='pressed'] {
-  background: color-mix(in srgb, var(--rm-bad-700) 84%, var(--rm-ink-950));
+  background: var(--rm-bad-press);
 }
 
 /* Hover belongs to a pointer; a thumb leaves no hover behind it. */

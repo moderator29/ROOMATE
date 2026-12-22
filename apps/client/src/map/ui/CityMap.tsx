@@ -62,6 +62,7 @@ import { PlaceList, type ListTab } from './PlaceList.tsx';
 import { PlacePanel } from './PlacePanel.tsx';
 import { useMapGestures } from './useMapGestures.ts';
 import styles from './CityMap.module.css';
+import { useLeaving } from '../../ui/leaving.ts';
 
 type SheetView = 'list' | 'place' | 'go';
 
@@ -354,8 +355,9 @@ export function CityMap(): React.JSX.Element {
   }, [view, back, clearDestination, toList]);
 
   /* Escape belongs to the sheet while it is showing a place or a journey. */
+  const leaving = useLeaving();
   useEffect(() => {
-    if (view === 'list') return;
+    if (view === 'list' || leaving) return;
     const release = holdDismiss();
     const onKey = (event: KeyboardEvent): void => {
       if (event.key === 'Escape') stepBack();
@@ -365,7 +367,7 @@ export function CityMap(): React.JSX.Element {
       release();
       window.removeEventListener('keydown', onKey);
     };
-  }, [view, stepBack]);
+  }, [view, stepBack, leaving]);
 
   const goLevel = (target: Exclude<MapLevelId, 'destination'>): void => {
     if (target === 'city') flyTo(fitBounds(CITY_BOUNDS, viewport, CITY_MARGIN_PX, CITY_TOP_PX));

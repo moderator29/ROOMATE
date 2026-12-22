@@ -17,6 +17,7 @@
  */
 
 import { createPortal } from 'react-dom';
+import { useLeaving } from '../../ui/leaving.ts';
 import { ScrollText } from '../../ui/icons/index.ts';
 import { formatCoinsFull, j, ODDS_HINT, type ConfrontationDef } from '@roomate/content';
 import type { ChoiceOffer } from '@roomate/sim';
@@ -61,6 +62,9 @@ export function Confrontation({
   onDismiss,
 }: ConfrontationProps): React.JSX.Element {
   const settled = outcome !== null;
+  const leaving = useLeaving();
+  /* On the body, so it would outlast the game it belongs to. */
+  if (leaving) return null;
 
   /*
    * Drawn into the document body, over everything. Inside the HUD it was

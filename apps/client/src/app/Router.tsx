@@ -7,6 +7,7 @@ import { LightsOut } from '../screens/den/LightsOut.tsx';
 import { useLifeInStep } from '../screens/life/lifeStore.ts';
 import { rememberLastAction } from '../support/context.ts';
 import { listenForWorldNotices } from '../audio/worldNotices.ts';
+import { Leaving } from '../ui/leaving.ts';
 import { SceneLoading } from './SceneLoading.tsx';
 import { GameReveal } from './GameReveal.tsx';
 import { motionMs } from '../ui/motion.ts';
@@ -230,7 +231,7 @@ const HEAVY: ReadonlySet<Route> = new Set<Route>(['play']);
 /** How a screen change moves: a page sliding over, or a hand-over under a veil. */
 type Crossing = 'slide' | 'veil';
 
-interface Leaving {
+interface Crossed {
   /** The visit that is ending: the same mounted screen, not another one of its kind. */
   readonly visit: number;
   readonly route: Route;
@@ -293,7 +294,7 @@ export function Router(): React.JSX.Element {
   const [shown, setShown] = useState(route);
   /* One number a visit, so the screen being left stays the very one the player was on. */
   const [visit, setVisit] = useState(0);
-  const [leaving, setLeaving] = useState<Leaving | null>(null);
+  const [leaving, setLeaving] = useState<Crossed | null>(null);
   /* How the current screen arrived. It outlives the crossing, so the screen
      keeps its entrance class and never replays a different one. */
   const [arrival, setArrival] = useState<Crossing>('slide');
@@ -367,9 +368,11 @@ export function Router(): React.JSX.Element {
             inert={page.going}
             data-page={page.going ? 'going' : 'here'}
           >
-            <Suspense fallback={page.going ? null : <SceneLoading />}>
-              <Page route={page.route} />
-            </Suspense>
+            <Leaving value={page.going}>
+              <Suspense fallback={page.going ? null : <SceneLoading />}>
+                <Page route={page.route} />
+              </Suspense>
+            </Leaving>
           </div>
         ))}
       {veil ? (

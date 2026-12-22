@@ -26,6 +26,7 @@ import { useComedy } from './comedy.ts';
 import { flatRunning } from './feed.ts';
 import { readFlatSave, writeFlatSave } from './flatSave.ts';
 import { useJar } from './jar.ts';
+import { passOutings, useOutings } from './outings.ts';
 import { simHeldNow } from './pause.ts';
 import { useProfile } from './profile.ts';
 
@@ -45,7 +46,8 @@ export function wakeDay(): void {
   if (dayBegun()) return;
   const saved = readFlatSave();
   if (saved === null) return;
-  const { clock, household, needs } = saved;
+  const { clock, household, needs, stayedIn } = saved;
+  useOutings.getState().keep(stayedIn ?? []);
   useGameStore.getState().patch({ clock, household, needs, phase: clockPhase(clock) });
 }
 
@@ -54,7 +56,13 @@ function write(): void {
   const { clock, household, needs } = useGameStore.getState();
   /* The flat's comedy memory rides in the same save, and stays in it. */
   const comedy = useComedy.getState().soloFlat ?? readFlatSave()?.comedy;
-  writeFlatSave({ clock, household, needs, ...(comedy === undefined ? {} : { comedy }) });
+  writeFlatSave({
+    clock,
+    household,
+    needs,
+    stayedIn: useOutings.getState().stayedIn,
+    ...(comedy === undefined ? {} : { comedy }),
+  });
 }
 
 /** Spends sim minutes on the day: his needs, the flat's dirt and rent, and the hour. */
@@ -65,6 +73,7 @@ export function spendMinutes(minutes: number): void {
   const mates = houseCast(player);
   const { clock, needs, household } = store;
   const { day } = passTime({ clock, needs, household }, minutes, 1 + mates.length);
+  passOutings(clock, day.clock);
   store.patch({ ...day, phase: clockPhase(day.clock) });
   if (day.clock.day > clock.day)
     useJar.getState().hearRoommates(

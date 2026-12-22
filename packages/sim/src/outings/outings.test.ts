@@ -141,9 +141,11 @@ describe('the flatmates’ week', () => {
     const start = (SATURDAY - 1) * 1440;
     const at = (who: CharacterId, hour: number) => mateWhereabouts(who, start + hour * 60, world);
     expect(at('freeloader', 21.9)).toEqual({ at: 'home' });
+    expect(at('freeloader', 22 + 1 / 60)).toMatchObject({ at: 'stairs', back: false });
     expect(at('freeloader', 22.5)).toMatchObject({ at: 'way', back: false });
     expect(at('freeloader', 23.6)).toMatchObject({ at: 'place' });
     expect(at('freeloader', 24.5)).toMatchObject({ at: 'way', back: true });
+    expect(at('freeloader', 25 + 26 / 60)).toMatchObject({ at: 'stairs', back: true });
     expect(at('freeloader', 25.5)).toEqual({ at: 'home' });
   });
 

@@ -149,6 +149,8 @@ export interface AgentView {
   /** The body's real clip for the chore in hand (`BODY_WORK`), over the hint. */
   readonly clip: CharacterClip | null;
   readonly held: HandTool | null;
+  /** The thing he has just brought home, by catalogue id, or null. */
+  readonly carrying: string | null;
   /** The floor patch they are sweeping and how far through, so the crumbs move for them too. */
   readonly sweeping: { readonly patchId: string; readonly progress: number } | null;
   /** Where they are settling onto, when that clip is a sit or a lie. */

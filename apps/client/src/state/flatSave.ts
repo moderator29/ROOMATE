@@ -24,6 +24,7 @@ import { parseComedySave, toComedySave } from './soloComedySave.ts';
 import type { SoloComedy } from '../game/soloComedy.ts';
 import { useGameStore } from '../game/store.ts';
 import { useComedy } from './comedy.ts';
+import { useOutings } from './outings.ts';
 
 const STORAGE_KEY = 'roomate.flat.v1';
 
@@ -31,6 +32,8 @@ export interface FlatSave {
   readonly clock: SimClock;
   readonly household: HouseholdState;
   readonly needs: Needs;
+  /** Outings that were called off because somebody was needed (`state/outings.ts`). */
+  readonly stayedIn?: readonly string[] | undefined;
   /** The solo flat's comedy memory, once it has any. */
   readonly comedy?: SoloComedy;
 }
@@ -65,6 +68,8 @@ const saveSchema = z.object({
       typeof needValue
     >,
   ),
+  /* A save from before the flatmates went out has none. */
+  stayedIn: z.array(z.string().max(80)).max(40).optional().catch(undefined),
   comedy: z.unknown().optional(),
 });
 
@@ -124,6 +129,7 @@ export const useFlatSave = create<FlatSaveStore>(() => ({
       reportSaveIssue('blocked');
     }
     useComedy.getState().forgetSolo();
+    useOutings.getState().keep([]);
     useGameStore.getState().patch({
       clock: { day: 1, minuteOfDay: 0 },
       household: {

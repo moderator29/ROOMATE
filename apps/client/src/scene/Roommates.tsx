@@ -75,14 +75,19 @@ function Roommate({
   });
   useEffect(() => () => FLAT_CAST.forget(characterId), [characterId]);
 
+  const carrying = useGameStore(
+    (state) => state.agents.find((agent) => agent.id === characterId)?.carrying ?? null,
+  );
+  const inPaws = useMemo(() => (carrying === null ? undefined : [carrying]), [carrying]);
+
   if (!seed || !home) return null;
-  return <CharacterRig characterId={characterId} motion={motion} makesWay />;
+  return <CharacterRig characterId={characterId} motion={motion} carrying={inPaws} makesWay />;
 }
 
 /**
  * Every roommate the simulation is running, drawn once each.
  *
- * The cast only changes when a game starts, so this subscribes to the ids
+ * The cast only changes when somebody goes out or comes in, so this subscribes to the ids
  * alone: the positions are read per frame off the store instead, and never
  * re-render React.
  */

@@ -221,6 +221,9 @@ import {
   type SoloShop,
 } from './soloComedy.ts';
 import { houseCast, startingRoommates } from './household.ts';
+import { recordOf } from '../map/registry.ts';
+import { createMatesOut } from './matesOut.ts';
+import { passOutings, useOutings } from '../state/outings.ts';
 import {
   useGameStore,
   type ActionEvent,
@@ -520,9 +523,11 @@ function objectNameOf(home: InteriorDef, objectId: string): string | null {
 function resumeFlat(): FlatSave {
   const held = useGameStore.getState();
   const running = !(held.clock.day === 1 && held.clock.minuteOfDay === 0);
+  const saved = running ? null : readFlatSave();
+  if (saved !== null) useOutings.getState().keep(saved.stayedIn ?? []);
   const resumed: FlatSave = running
     ? { clock: held.clock, household: held.household, needs: held.needs }
-    : (readFlatSave() ?? {
+    : (saved ?? {
         clock: createClock(),
         household: createHousehold(),
         needs: createNeeds(),
@@ -625,6 +630,13 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
   };
 
   const roommates = startingRoommates(options.playerId, cast);
+  /** Who has gone out, and what they come back with. */
+  const matesOut = createMatesOut(
+    home,
+    cast.map((def) => def.id),
+  );
+  /** Everybody who lives here, in or out: the washing up and the rent do not ask who is in. */
+  const housemates = (): number => state.agents.agents.length + matesOut.count();
   /** Each roommate's grievance count and when it last grew: a fresh one shows as surprise. */
   const startled = new Map<CharacterId, { count: number; at: number }>();
   /**
@@ -683,7 +695,12 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
   /** The day as it stands, to the save a reload starts from. */
   function save(): void {
     const comedy = useComedy.getState().soloFlat;
-    const day = { clock: state.clock, household: state.household, needs: state.needs };
+    const day = {
+      clock: state.clock,
+      household: state.household,
+      needs: state.needs,
+      stayedIn: useOutings.getState().stayedIn,
+    };
     writeFlatSave(comedy === null ? day : { ...day, comedy });
   }
   let running = false;
@@ -1153,12 +1170,16 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
            the same schedule and routes that move them (PARITY §7). */
         const room = agent === undefined ? undefined : roomAt(home, agent.mover.x, agent.mover.z);
         const label = agent?.goal ? GOAL_LABEL[agent.goal] : 'Idling';
+        const goneTo = matesOut.goneTo(mate.id);
+        const gone = goneTo === null ? null : (recordOf(goneTo)?.name ?? null);
         return {
           ...mate,
           doing:
-            room === undefined
-              ? label
-              : t('hud.roommates.where', { doing: label, room: room.name }),
+            gone !== null
+              ? t('hud.roommates.out', { place: gone })
+              : room === undefined
+                ? label
+                : t('hud.roommates.where', { doing: label, room: room.name }),
           /* One mark each, off what they remember rather than off the view:
              see `castMark`. A roommate the flat has not started yet is a
              stranger, which is what the greet prompt already says. */
@@ -1192,6 +1213,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
                   1 - agent.remainingMinutes / Math.max(1e-6, using.durationMinutes),
                 ),
           held: using === undefined ? null : (PICKED_UP[using.id] ?? null),
+          carrying: matesOut.carrying(agent.id, state.clock),
           sweeping: agentSweep(home, agent, using),
           rest: restOf(home, agent.targetObjectId, anim, agent.seat),
           /*
@@ -1227,7 +1249,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       clock: state.clock,
       daysFed: state.daysFed,
       roommatesMet: state.met.size,
-      roommatesTotal: state.agents.agents.length,
+      roommatesTotal: housemates(),
     };
   }
 
@@ -1634,6 +1656,10 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     state.agents = flat.state;
     state.household = flat.household;
     for (const line of flat.speech) say(line.text, nowMs, line.agentId);
+    passOutings(previous, nextClock);
+    const mates = matesOut.step(state.agents, nextClock);
+    state.agents = mates.agents;
+    for (const line of mates.said) say(line.text, nowMs, line.who);
     explainDecisions(nowMs);
 
     if (flat.argument && !state.pendingEvent) {
@@ -1648,7 +1674,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     const house = stepHousehold(
       state.household,
       dtHours,
-      1 + state.agents.agents.length,
+      1 + housemates(),
       nextClock,
       previous.day,
     );

@@ -33,6 +33,19 @@ export interface OutingLines {
 export type OutingBring =
   'hooks' | 'brochure' | 'carrots' | 'milk' | 'crisps' | 'receipts' | 'whistle' | 'lamp' | 'hat';
 
+/**
+ * What of it can be drawn in his paws: the shops' own things (`catalogue`).
+ * The rest is only spoken of. It is never the player's, and never for sale.
+ */
+const IN_HIS_PAWS: Partial<Record<OutingBring, string>> = {
+  hooks: 'coat-hooks',
+  carrots: 'carrot-bunch',
+  milk: 'fresh-milk',
+  lamp: 'desk-lamp-warm',
+};
+
+export const carriedItem = (bring: OutingBring): string | null => IN_HIS_PAWS[bring] ?? null;
+
 export interface ErrandDef {
   readonly id: string;
   readonly who: CharacterId;
@@ -246,6 +259,13 @@ export const OUTINGS = {
   between: 5,
   /** From the flat to the street, and up again: the stairs, and finding a key. */
   stairs: 3,
+  /**
+   * Minutes before the hour that he gets up and makes for the door. Past the
+   * hour by as much again he is out, whoever is standing in the hall.
+   */
+  toTheDoor: 14,
+  /** Minutes he goes about with what he brought before it is put away. */
+  showsIt: 25,
   /** Drawn days: the fewest and the most errands wished for. Not all of them fit. */
   drawn: { least: 2, most: 4 },
   /** Nobody goes anywhere on this weekday. All in is the joke. Sunday is 6. */

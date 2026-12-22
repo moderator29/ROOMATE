@@ -71,6 +71,7 @@ function Guest({ x, z }: { readonly x: number; readonly z: number }): React.JSX.
           anim: null,
           clip: null,
           held: null,
+          carrying: null,
           sweeping: null,
           rest: null,
           gesture: null,

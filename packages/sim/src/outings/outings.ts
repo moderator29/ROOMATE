@@ -146,8 +146,9 @@ function placed(day: number, wish: Wish, world: OutingWorld): Outing | null {
   const start = (day - 1) * DAY;
   const arrives = wish.work ? wish.at : wish.at + way;
   const departs = arrives + wish.stay;
-  if (!world.open(wish.place, arrives % DAY) || !world.open(wish.place, (departs - 1) % DAY))
-    return null;
+  /* The rota keeps a shift to the hours its place is staffed; a customer has to find it open. */
+  const shut = [arrives, departs - 1].some((minute) => !world.open(wish.place, minute % DAY));
+  if (shut && !wish.work) return null;
   const outing = {
     id: `${String(day)}:${wish.who}:${wish.key}`,
     who: wish.who,
@@ -193,7 +194,9 @@ const dayAt = (minute: number): number => Math.floor(minute / DAY) + 1;
 /** Where one of them is. */
 export type MateWhereabouts =
   | { readonly at: 'home' }
-  /** Between the flat's door and the place's: `gone` runs 0 to 1 the way he is going. */
+  /** Out of the flat and not yet in the street, or the other way about. */
+  | { readonly at: 'stairs'; readonly outing: Outing; readonly back: boolean }
+  /** On the pavement: `gone` runs 0 to 1 the way he is going. */
   | {
       readonly at: 'way';
       readonly outing: Outing;
@@ -235,8 +238,9 @@ export function mateWhereabouts(
   if (outing === null) return { at: 'home' };
   if (minute >= outing.arrives && minute < outing.departs) return { at: 'place', outing };
   const back = minute >= outing.departs;
-  const from = back ? outing.departs : outing.leaves;
-  const to = back ? outing.home : outing.arrives;
+  const from = back ? outing.departs : outing.leaves + OUTINGS.stairs;
+  const to = back ? outing.home - OUTINGS.stairs : outing.arrives;
+  if (minute < from || minute >= to) return { at: 'stairs', outing, back };
   return { at: 'way', outing, back, gone: (minute - from) / (to - from) };
 }
 

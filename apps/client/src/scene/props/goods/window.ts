@@ -96,7 +96,7 @@ export function windowParts(
       const deep = Math.min(depth - 0.06, thick + 0.05);
       parts.push(box(T.taupe, [at[0], plinth + one.on / 2, at[2]], [room + 0.03, one.on, deep]));
     }
-    for (const { surface, colour, shape } of goodsPieces(one.id, fine, 0)) {
+    for (const { surface, colour, shape } of goodsPieces(one.id, fine, one.way ?? 0)) {
       parts.push({
         shape: { form: 'made', geometry: shape },
         colour,

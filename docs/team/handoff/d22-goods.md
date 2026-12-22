@@ -86,22 +86,22 @@ Six to ten chosen things a front, on blocks before a dark board under a strip of
 
 | Name                | Shop              | Triangles from the pavement | He is at the glass |
 | ------------------- | ----------------- | --------------------------- | ------------------ |
-| `fullbar`           | Fullbar           | 2,088                       | 6,626              |
-| `callbox`           | Callbox           | 1,296                       | 4,272              |
-| `late-bloom`        | Late Bloom        | 2,257                       | 7,058              |
-| `tumble-box`        | Tumble Box        | 2,041                       | 6,725              |
-| `well-kept`         | Well Kept         | 1,154                       | 4,270              |
-| `velvet-hour`       | Velvet Hour       | 1,248                       | 3,374              |
-| `dog-ear-books`     | Dog-Ear Books     | 1,562                       | 3,630              |
-| `still-open`        | Still Open        | 1,532                       | 3,402              |
-| `aisle-nine`        | Aisle Nine        | 2,132                       | 5,928              |
-| `nestwell`          | Nestwell          | 1,895                       | 6,272              |
-| `late-shelf`        | The Late Shelf    | 1,375                       | 4,246              |
-| `half-moon-books`   | Half Moon Books   | 1,484                       | 4,554              |
-| `thimble-and-twine` | Thimble and Twine | 976                         | 3,828              |
-| `second-thread`     | Second Thread     | 1,573                       | 5,034              |
-| `penny-loaf`        | Penny Loaf        | 1,508                       | 5,814              |
-| `copper-kettle`     | The Copper Kettle | 2,357                       | 6,967              |
+| `fullbar`           | Fullbar           | 2,212                       | 6,750              |
+| `callbox`           | Callbox           | 1,408                       | 4,384              |
+| `late-bloom`        | Late Bloom        | 2,237                       | 7,038              |
+| `tumble-box`        | Tumble Box        | 2,153                       | 6,837              |
+| `well-kept`         | Well Kept         | 1,266                       | 4,382              |
+| `velvet-hour`       | Velvet Hour       | 1,360                       | 3,486              |
+| `dog-ear-books`     | Dog-Ear Books     | 1,674                       | 3,742              |
+| `still-open`        | Still Open        | 1,644                       | 3,514              |
+| `aisle-nine`        | Aisle Nine        | 2,268                       | 6,064              |
+| `nestwell`          | Nestwell          | 2,019                       | 6,396              |
+| `late-shelf`        | The Late Shelf    | 1,487                       | 4,358              |
+| `half-moon-books`   | Half Moon Books   | 1,596                       | 4,666              |
+| `thimble-and-twine` | Thimble and Twine | 1,064                       | 3,916              |
+| `second-thread`     | Second Thread     | 1,661                       | 5,122              |
+| `penny-loaf`        | Penny Loaf        | 1,596                       | 5,902              |
+| `copper-kettle`     | The Copper Kettle | 2,469                       | 7,079              |
 
 Nothing for Glint Case, Off The Rail and Mirror Test: these goods hold no jewellery and no dresses.
 

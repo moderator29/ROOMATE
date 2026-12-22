@@ -16,6 +16,8 @@ export interface GoodsShown {
   readonly on: 0 | 0.14 | 0.28 | 0.42;
   /** Radians it is turned from facing the street. */
   readonly turn?: number;
+  /** Which of its colourways, so that two shops do not show the same red kettle. */
+  readonly way?: number;
 }
 
 /** The two sides of the door. */
@@ -45,6 +47,8 @@ const low = on(0.14);
 const mid = on(0.28);
 const high = on(0.42);
 
+const inWay = (shown: GoodsShown, way: number): GoodsShown => ({ ...shown, way });
+
 export const GOODS_WINDOWS = {
   /* The mall. */
   fullbar: [
@@ -67,8 +71,8 @@ export const GOODS_WINDOWS = {
     [mid('over-ear-cans'), plinth('wireless-earbuds'), high('phone-handset'), low('power-bank')],
   ],
   'late-bloom': [
-    [plinth('watering-can', 1.15), mid('flowering-plant'), low('herb-pots'), high('vase-tall')],
-    [mid('bonsai-tree'), plinth('window-box'), high('hanging-plant'), low('garden-gnome', -0.3)],
+    [plinth('watering-can', 1.15), mid('fake-plant'), low('herb-pots'), high('vase-tall')],
+    [mid('bonsai-tree'), plinth('window-box'), high('desk-cactus'), low('garden-gnome', -0.3)],
   ],
   'tumble-box': [
     [plinth('rubber-duck', 0.4), mid('board-game'), low('football-ball'), high('jigsaw-puzzle')],
@@ -92,10 +96,15 @@ export const GOODS_WINDOWS = {
     [mid('sketch-pad'), plinth('jigsaw-puzzle'), high('bedside-lamp'), low('cookery-book', -0.3)],
   ],
   'still-open': [
-    [low('laundry-powder'), high('kettle-fast'), plinth('foil-roll'), mid('washing-up-liquid')],
+    [
+      low('laundry-powder'),
+      inWay(high('kettle-fast'), 2),
+      plinth('foil-roll'),
+      mid('washing-up-liquid'),
+    ],
     [
       plinth('hand-torch-led', 0.5),
-      high('desk-radio-fm'),
+      inWay(high('desk-radio-fm'), 2),
       low('bin-liners'),
       mid('spare-batteries-pack'),
     ],
@@ -110,7 +119,7 @@ export const GOODS_WINDOWS = {
     ],
     [
       low('bowl-set'),
-      high('kettle-fast'),
+      inWay(high('kettle-fast'), 1),
       plinth('duffel-bag'),
       mid('board-game'),
       low('washing-up-liquid'),
@@ -128,8 +137,13 @@ export const GOODS_WINDOWS = {
   ],
   /* Market Row. */
   'late-shelf': [
-    [low('washing-up-liquid'), high('kettle-fast'), plinth('laundry-powder'), mid('dish-sponges')],
-    [plinth('foil-roll'), high('desk-radio-fm'), low('mug-set'), mid('bleach-bottle')],
+    [
+      low('washing-up-liquid'),
+      inWay(high('kettle-fast'), 3),
+      plinth('laundry-powder'),
+      mid('dish-sponges'),
+    ],
+    [plinth('foil-roll'), inWay(high('desk-radio-fm'), 1), low('mug-set'), mid('bleach-bottle')],
   ],
   'half-moon-books': [
     [low('paperback-novel'), high('old-map-print'), plinth('cookery-book', 0.3), mid('sketch-pad')],

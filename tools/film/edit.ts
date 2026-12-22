@@ -21,6 +21,8 @@ export interface Title {
   readonly kind: 'place' | 'name' | 'line';
   readonly text: string;
   readonly under?: string;
+  /** A `line` elsewhere than the middle: over a face or the thing it is about, it hides the joke. */
+  readonly at?: 'high' | 'low';
   /** A character id, for `name`. */
   readonly who?: string;
 }
@@ -155,7 +157,18 @@ export function subjectX(
 export async function editFrom(file: string): Promise<FilmEdit> {
   const path = resolve(file);
   if (!existsSync(path)) throw new Error(`No edit at ${path}`);
-  const { EDIT } = (await import(pathToFileURL(path).href)) as { EDIT?: FilmEdit };
-  if (EDIT === undefined) throw new Error(`${path} exports no EDIT`);
-  return EDIT;
+  const { EDIT, SHOTS } = (await import(pathToFileURL(path).href)) as {
+    EDIT?: FilmEdit;
+    SHOTS?: readonly FilmShot[];
+  };
+  if (EDIT !== undefined) return EDIT;
+  if (SHOTS === undefined) throw new Error(`${path} exports neither EDIT nor SHOTS`);
+  /* No edit yet: the shots in their own order, to judge the story by. */
+  return {
+    name: 'rough',
+    shots: SHOTS,
+    cuts: SHOTS.map((shot) => ({ shot: shot.id })),
+    music: [{ file: 'synth:night', t: 0, gain: -8 }],
+    end: { seconds: 5, line: 'Your flat. Your roommates. Your problem.' },
+  };
 }

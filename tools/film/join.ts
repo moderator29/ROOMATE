@@ -3,6 +3,7 @@
  *
  *   npx tsx tools/film/join.ts --edit <edit.ts> --takes <folder of takes> --out <film.mp4>
  *     [--upright] [--plain]
+ *   npx tsx tools/film/join.ts --edit <edit.ts or shots.ts> --stills <folder,folder> --out <film.mp4>
  *
  * Every piece is cut on whole frames and passed on without loss, so a frame
  * is squeezed once, at the very end, by one encoder with one setting: the
@@ -13,6 +14,9 @@
  * The upright film takes `<id>.mp4` from `<takes>-upright`; a shot that
  * has none is cut out of its wide take round its `subject`, and named: that
  * is softer, and a lens of its own is better.
+ *
+ * `--stills` makes the rough film from stills instead (`rough.ts`), at
+ * 1280x720. A shot list with no edit is cut in its own order.
  *
  * No 3D is drawn, so no render lock. The film is refused if a take is
  * missing, if the takes come from two builds, or if the finished file does
@@ -27,6 +31,7 @@ import { flag, has } from '../perf/browser.ts';
 import { editFrom, onFilm, pieces, subjectX, type Piece, type Placed, type Title } from './edit.ts';
 import { gradeFilter } from './grade.ts';
 import { finish, lay } from './mix.ts';
+import { roughPiece, stillsOf } from './rough.ts';
 import { sheets } from './sheet.ts';
 import { FPS, type Caption, type FilmShot } from './shot.ts';
 import type { Size } from './studio.ts';
@@ -56,12 +61,19 @@ const ffmpeg = (args: readonly string[]): void => {
 };
 
 const asked = flag('edit');
-if (asked === undefined || flag('takes') === undefined || flag('out') === undefined)
+const rough = flag('stills')?.split(',') ?? null;
+if (
+  asked === undefined ||
+  (flag('takes') === undefined && rough === null) ||
+  flag('out') === undefined
+)
   throw new Error('--edit <edit.ts> --takes <folder> --out <film.mp4>');
 const takes = resolve(flag('takes') ?? '');
 const out = resolve(flag('out') ?? '');
 const upright = has('upright');
-const size: Size = upright ? { width: 1080, height: 1920 } : { width: 1920, height: 1080 };
+const long = rough === null ? 1920 : 1280;
+const short = (long / 16) * 9;
+const size: Size = upright ? { width: short, height: long } : { width: long, height: short };
 const fit = `${String(size.width)}:${String(size.height)}`;
 const edit = await editFrom(asked);
 const { list, end } = pieces(edit);
@@ -113,7 +125,16 @@ function cutPiece(piece: Piece, file: string): void {
   const { cut, shot, from, to, length } = piece;
   const grab = `trim=start_frame=${String(from)}:end_frame=${String(to)},setpts=PTS-STARTPTS${graded(shot)}`;
   const ending = ['-map', '[v]', '-frames:v', String(length), ...EXACT, file];
-  if (cut.print !== undefined) {
+  if (rough !== null) {
+    const stills = stillsOf(shot.id, rough, upright);
+    if (stills.length === 0) notes.add(`${shot.id} has no still`);
+    const { inputs, graph } = roughPiece(piece, stills, size);
+    ffmpeg([
+      ...[...inputs, '-filter_complex'],
+      `${graph};[v]${TO_FILM},format=yuv420p[out]`,
+      ...['-map', '[out]', ...ending.slice(2)],
+    ]);
+  } else if (cut.print !== undefined) {
     const { file: take } = takeOf(shot.id, upright);
     ffmpeg(['-i', take, '-filter_complex', print(grab, length), ...ending]);
   } else if (cut.phoneOver !== undefined && !upright) {

@@ -81,17 +81,22 @@ export class Hands {
   private readonly hands: readonly Hand[];
   private readonly full: { readonly width: number; readonly height: number };
   private readonly touches: Touch[];
+  /** A take fails when a hand finds nothing to press; a still says so and goes on. */
+  private readonly strict: boolean;
+  private readonly missed = new Set<string>();
 
   constructor(
     page: Page,
     cdp: CDPSession,
     hands: readonly Hand[],
     full: { readonly width: number; readonly height: number },
+    strict: boolean,
   ) {
     this.page = page;
     this.cdp = cdp;
     this.hands = hands;
     this.full = full;
+    this.strict = strict;
     this.touches = hands.map(() => ({ x: 0, y: 0, down: false, done: false }));
   }
 
@@ -113,7 +118,8 @@ export class Hands {
       }
       const end = endOf(hand);
       if (t < hand.t - COME || (touch.done && t > end + LEAVE)) continue;
-      if (!touch.down && !touch.done) await this.aim(hand, touch);
+      if (!touch.down && !touch.done) await this.aim(hand, touch, t);
+      if (touch.x === 0 && touch.y === 0) continue;
       const rest = { x: touch.x, y: touch.y };
       if (t >= hand.t && !touch.down && !touch.done) {
         touch.down = true;
@@ -172,7 +178,7 @@ export class Hands {
   }
 
   /** Where the touch lands, looked up until it is down: a button may still be sliding in. */
-  private async aim(hand: Exclude<Hand, { kind: 'key' }>, touch: Touch): Promise<void> {
+  private async aim(hand: Exclude<Hand, { kind: 'key' }>, touch: Touch, t: number): Promise<void> {
     const { width, height } = this.full;
     if (hand.kind === 'drag') {
       touch.x = hand.from[0] * width;
@@ -199,7 +205,15 @@ export class Hands {
     } else if (hand.at !== undefined) {
       touch.x = hand.at[0] * width;
       touch.y = hand.at[1] * height;
-    } else throw new Error(`Nothing on the page is ${String(hand.on)}`);
+    } else {
+      const said = `Nothing on the page is ${String(hand.on)}`;
+      /* Until the press itself it may still be on its way in. */
+      if (t < hand.t) return;
+      if (this.strict) throw new Error(said);
+      if (!this.missed.has(said)) console.log(`  HAND ${said} at ${t.toFixed(2)} s`);
+      this.missed.add(said);
+      touch.done = true;
+    }
   }
 
   private async send(

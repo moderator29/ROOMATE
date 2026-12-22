@@ -19,7 +19,7 @@ export const purseIntentIdSchema = z
   .max(64)
   .regex(/^[A-Za-z0-9_-]+$/);
 
-/** A rule's name: `item`, `chore`, `day-bonus`. */
+/** A rule's name: `item`, `chore`, `day-bonus`, `shift`. */
 export const purseTypeSchema = z
   .string()
   .min(1)
@@ -204,7 +204,7 @@ export const PURSE_REFUSALS = [
   'claimed',
   /** That intent id was already used for a different thing. A client fault. */
   'mismatch',
-  /** The one-time claim is not switched on yet on this server. */
+  /** This server does not settle that yet: nothing was written, and the device still does. */
   'not-open',
 ] as const;
 export const purseRefusalSchema = z.enum(PURSE_REFUSALS);

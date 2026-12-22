@@ -52,6 +52,9 @@ import { MemoryPurseStore, type PurseStore } from './store.js';
 /** How many times a write is retried when somebody else wrote first. */
 const WRITE_TRIES = 5;
 
+/** What `serverCoins` switches on, by the intent's type. */
+const SERVER_COIN_TYPES: ReadonlySet<string> = new Set(['shift', 'odd-job', 'roster']);
+
 /** How long after a debt could not be paid it is tried again, in milliseconds. */
 const SETTLE_AGAIN_MS = 2000;
 
@@ -109,6 +112,7 @@ export class Purse {
   readonly #claimOpen: boolean;
   readonly #serverChores: boolean;
   readonly #serverHousehold: boolean;
+  readonly #serverCoins: boolean;
   /** The tail of each player's queue of decisions. */
   readonly #turns = new Map<string, Promise<void>>();
   readonly #listeners = new Set<Listener>();
@@ -130,6 +134,12 @@ export class Purse {
    * asks (`earn`, type `day-bonus`) and a day the room saw end is noted and
    * not paid. On: the room pays the days it saw end clean, and the device's
    * ask is refused.
+   *
+   * `serverCoins` is the switch for everything else a player is paid or
+   * charged for (`docs/team/purse-contract.md`, section 8a). Off: those asks
+   * are refused with `not-open`, nothing is written, and the device settles
+   * them as it always did. On: the server's rule settles them, once for each
+   * id.
    */
   constructor(
     store: PurseStore,
@@ -139,6 +149,7 @@ export class Purse {
       readonly claimOpen?: boolean;
       readonly serverChores?: boolean;
       readonly serverHousehold?: boolean;
+      readonly serverCoins?: boolean;
     } = {},
   ) {
     this.#store = store;
@@ -147,6 +158,7 @@ export class Purse {
     this.#claimOpen = options.claimOpen ?? false;
     this.#serverChores = options.serverChores ?? false;
     this.#serverHousehold = options.serverHousehold ?? false;
+    this.#serverCoins = options.serverCoins ?? false;
   }
 
   #storeFor(playerId: string): PurseStore {
@@ -369,6 +381,9 @@ export class Purse {
       // The other half of `serverHousehold`: when the room pays the day, the device cannot.
       if (this.#serverHousehold && intent.kind === 'earn' && intent.what.type === 'day-bonus') {
         return { answer: { ok: false, code: 'unknown', balanceMinor: balanceOf(record) } };
+      }
+      if (!this.#serverCoins && SERVER_COIN_TYPES.has(intent.what.type)) {
+        return { answer: { ok: false, code: 'not-open', balanceMinor: balanceOf(record) } };
       }
       // The other half of `serverChores`: when the room pays, the device cannot.
       if (this.#serverChores && intent.kind === 'earn' && intent.what.type === 'chore') {

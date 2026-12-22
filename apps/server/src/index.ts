@@ -12,7 +12,14 @@ import { join } from 'node:path';
 import { Server, matchMaker } from '@colyseus/core';
 import { WebSocketTransport } from '@colyseus/ws-transport';
 import express from 'express';
-import { HOUSE_ROOM, NET, PLACE_ROOM, mintRoomCode, roomCodeSchema } from '@roomate/shared';
+import {
+  HOUSE_ROOM,
+  NET,
+  PLACE_ROOM,
+  mintRoomCode,
+  openCoinPaths,
+  roomCodeSchema,
+} from '@roomate/shared';
 import { BuildingFull, HouseRoom, MAX_ROOMS } from './rooms/HouseRoom.js';
 import { PlaceRoom } from './rooms/PlaceRoom.js';
 import {
@@ -33,6 +40,7 @@ import { FilePurseStore, MemoryPurseStore, type PurseStore } from './purse/store
 import { PostgresPurseStore, purseDatabase } from './purse/postgresStore.js';
 import { Homes, setSharedHomes } from './home/homes.js';
 import { setRoomSwitches } from './rooms/roomSwitches.js';
+import { moneySwitches } from './purse/moneySwitches.js';
 import { warmFlatmates } from './rooms/flatmates.js';
 import { FileHomeStore, MemoryHomeStore, PostgresHomeStore, type HomeStore } from './home/store.js';
 
@@ -422,16 +430,22 @@ const kept = stores();
 // A flat's household between rooms, kept where the purses are.
 setSharedHomes(new Homes(kept.homes));
 
+const money = moneySwitches(process.env, ORIGINS.production);
+if (money.held.length > 0) {
+  console.error(
+    `Not turned on: ${money.held.join(', ')}. Coin still moves on the device for: ${openCoinPaths()
+      .map((path) => path.id)
+      .join(', ')}.`,
+  );
+}
+
 /** What this process was started with, for `/health`. Never a value, only whether it is on. */
 const SWITCHES = {
   purses: kept.kind,
-  claimOpen: process.env['PURSE_CLAIM_OPEN'] === '1',
-  serverChores: process.env['PURSE_SERVER_CHORES'] === '1',
-  serverHousehold: process.env['PURSE_SERVER_HOUSEHOLD'] === '1',
+  ...money.switches,
   shared: SHARED,
   flatmates: process.env['ROOM_SERVER_FLATMATES'] === '1',
   devices: process.env['ROOM_SERVER_DEVICES'] === '1',
-  sendCoin: process.env['PURSE_SEND_COIN'] === '1',
 } as const;
 
 // `ROOM_SERVER_FLATMATES=1`: a flat's room simulates its flatmates, once, for everybody in it.
@@ -459,6 +473,10 @@ const purse = new Purse(kept.purses, STARTER_PURSE_RULES, Date.now, {
   // flat's, the room pays the day bonus for a day it saw end clean, and the
   // device's own ask for one is refused. Off: the device asks, as today.
   serverHousehold: SWITCHES.serverHousehold,
+  // `PURSE_SERVER_COINS=1`: the server settles work, and in time everything
+  // else a player is paid or charged for. Off: those asks are refused and
+  // the device settles them.
+  serverCoins: SWITCHES.serverCoins,
 });
 // The rooms spend the same purse the routes do.
 setSharedPurse(purse);

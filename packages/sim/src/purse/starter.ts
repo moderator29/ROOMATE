@@ -1,12 +1,12 @@
 /**
- * The first earning rules: the wage for a chore and the bonus for a clean
- * day. Enough for the path from a button to a ledger line to work end to
- * end; the shape they keep is `rule.ts`. Buying is not here: see
- * `items/till.ts`.
+ * Every rule the server prices by: the wage for a chore, the bonus for a
+ * clean day, and work (`work.ts`). The shape they keep is `rule.ts`. Buying
+ * is not here: see `items/till.ts`.
  */
 
 import { PURSE } from '@roomate/content';
 import type { PurseRule, PurseRules } from './rule.js';
+import { oddJobRule, rosterRule, shiftRule } from './work.js';
 
 /** The wage for one finished chore. */
 const chore: PurseRule = (ask) => {
@@ -29,5 +29,11 @@ const dayBonus: PurseRule = (ask) => {
 
 export const STARTER_PURSE_RULES: PurseRules = {
   spend: {},
-  earn: { chore, 'day-bonus': dayBonus },
+  earn: {
+    chore,
+    'day-bonus': dayBonus,
+    shift: shiftRule,
+    'odd-job': oddJobRule,
+    roster: rosterRule,
+  },
 };

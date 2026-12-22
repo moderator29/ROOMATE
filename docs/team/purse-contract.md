@@ -102,7 +102,7 @@ PurseClaimLocal = { intentId, statedMinor, owned?: { itemId, count, worn? }[] /*
 | `done-already` | A once-only earning already paid                                 |
 | `limit`        | Earning faster than the game can pay                             |
 | `claimed`      | The one-time claim was used                                      |
-| `not-open`     | The claim is switched off on this server                         |
+| `not-open`     | This server does not settle that: nothing was written            |
 
 ## 7. Price
 
@@ -110,11 +110,37 @@ One function computes the price: `priceOf(itemId, multiplier)` in `packages/sim/
 
 Built: with `params.venueId`, the server looks the venue up in content (`venueById`), prices with that venue's `priceMultiplier`, and passes the result to `buyOnce` as `unitPriceMinor`. With no `venueId` it is the catalogue price. A `venueId` the server does not know answers `unknown`. Open: market stalls and mall brands keep their multipliers in other tables (`city/market.ts`, brand shelves); a purchase there needs its venue found the same way before it can be sold. Commerce to say which lookups the screens use.
 
-## 8. Earning
+## 8. One path for every Coin, in and out
 
-The server prices an earning with a rule in `packages/sim/src/purse` (`PurseRule`: given the ask and what the player has, an amount, a label and an optional once-key). Built: `chore` (the chore wage) and `day-bonus` (once per sim day id). The server adds an hourly ceiling per player and the once-key check.
+**The principle** (the coordinator's ruling, 22 December): Coin follows what the server can count, never what a device claims. One message carries every movement, the `PurseIntent` of section 5. Its id is made once for the thing being settled (a run, a press, a ticket) and sent unchanged until it is answered.
 
-Open: streak milestones and the spin, which move to the server whole. **What no rule can fix:** the world runs on the device, so the server cannot see a chore done. It decides how much and how often; it does not witness the work.
+**Who decides what**
+
+| Question             | Decided by                                                                                                                                                                                                    |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| How much             | A `PurseRule` in `packages/sim/src/purse`, one per type. It reads content, what the purse owns, and what the purse has been paid for before (`PurseSight.earned`, `day`). It never reads a score or an amount |
+| How often            | The same rule, by counting `earned`. A day is the purse's own sim day: 36 real minutes on the server's clock since the purse was opened. A device's clock, a slept night or a reload moves nothing            |
+| Once                 | The id. The same id is answered as it was the first time; the same id for another thing is `mismatch`                                                                                                         |
+| Whether it is served | `PURSE_SERVER_COINS`. Off: refused with `not-open`, nothing written, and the device settles it as it always did                                                                                               |
+
+**Earning on the client** is `earnCoin` in `apps/client/src/state/earn.ts`, and nothing else. In a build that plays on the server's purse it asks, keeps the ask until it is answered, and says `paid`, `waiting` or `refused`. The device pays only when told `not-open`, or in a build with no server purse. The screen never says paid before it is.
+
+**Spending will be the same path turned round** (`spendCoin`, not built): ask, wait, and hand the thing over on `ok: true` and never before. On `short` or any other no: nothing handed over, nothing half begun, one plain line. With no answer: nothing handed over, and the same id is asked again, so a charge whose answer was lost ends as one charge and the thing. What was bought (a vehicle, a ticket, a room) is recorded in the same write, in the purse's own record, so a sale later is of a thing the server knows is owned.
+
+**The list, in the order it is built.** `COIN_PATHS` in `packages/shared/src/coinPaths.ts` is the living copy, held to the client's code by `tools/guards/coinPaths.test.ts`. A live server turns no money switch on while a path is open (`moneySwitches.ts`), whatever its environment says.
+
+| #   | Path                                                                                       | Types                                                | State  |
+| --- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------- | ------ |
+| 0   | Chore wages and the day bonus                                                              | paid by the room, or `chore`, `day-bonus`            | closed |
+| 1   | Shifts, odd jobs, the Roster                                                               | `shift`, `odd-job`, `roster`                         | closed |
+| 2   | Selling things and vehicles: the server's own record of what is owned and what was paid    | `sell`, `sell-vehicle`                               | open   |
+| 3   | Spending: vehicles and garage; tickets and fares; bars, counters, rooms, meals; life bills | `item` (built), `vehicle`, `fare`, `counter`, `bill` | open   |
+| 4   | Activity prizes and refunds, story, life events, first visits                              | `activity`, `story`, `event`, `visit`                | open   |
+| 5   | Sending Coin to a housemate the game plays                                                 | to decide                                            | open   |
+
+**Work.** A shift pays the wage on its card, raised by the rung the server has counted at that place (`STANDING`: 7 percent more after every five shifts, three times), in whole Coins; two a day. An odd job pays its card; four a day. A day on the Roster pays once a day and never for days gone by: in full when the server settled the expected shift that day, docked when it did not, and nothing after two docked days running until the shift is worked. Grades, lateness and any score are not read. A run id pays once. What the server cannot see, and does not pretend to: that the shift was really played, where he stood, the hour, his level or his papers. The two a day is what bounds that.
+
+**Chores and the day bonus** keep their own switches and are paid by the room (`backend-contract.md`, sections 3 and 3b). An hourly ceiling (`PURSE_SERVER.earnPerHourMinor`) stands over everything.
 
 ## 9. Guests, visits and offline
 
@@ -127,7 +153,7 @@ Open: streak milestones and the spin, which move to the server whole. **What no 
 
 `purseClaimLocal` carries what the browser held: its balance and what it owned. Once per player.
 
-- **Balance**: the lesser of what is stated and the cap replaces the starting balance. The cap is `honestClaimCapMinor()` in `packages/sim/src/purse/claimCap.ts`: the starting purse plus three sim days of a full house of chores, the day bonus, and the day's two proper shifts at the average shift's plain pay, worked out from the economy and work tables (2,260.01 Coin today). The ledger line records the stated and the granted figure.
+- **Balance**: the lesser of what is stated and the cap replaces the starting balance. The cap is `PURSE_SERVER.claimCapMinor`, a number of its own (2,260.01 Coin): it was three days of honest earning on the tables of 22 December and does not follow a wage raise. `claimCap.test.ts` reports how far the tables have moved from it. The ledger line records the stated and the granted figure.
 - **Things**: every stated line the catalogue sells is carried over at no cost. A thing owned once is one. Other things are held to 99 a line. What was worn goes on, one to a slot. Unknown ids are dropped and counted in the line's label.
 - **Switched off.** The server refuses with `not-open`, and does not use the claim up, unless `PURSE_CLAIM_OPEN=1`. It stays off until the client sends the whole save, so no wardrobe can vanish.
 

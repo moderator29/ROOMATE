@@ -4,6 +4,7 @@ export * from './roomCode.js';
 export * from './presence.js';
 export * from './holds.js';
 export * from './purse.js';
+export * from './coinPaths.js';
 export * from './household.js';
 export * from './flatmates.js';
 export * from './devices.js';

@@ -113,6 +113,8 @@ export const WORK_COPY = {
   'work.paid.total': 'Into the Jar',
   'work.paid.xp': 'Learned something',
   'work.paid.done': 'Done',
+  'work.paid.waiting': 'The wage is on its way. It comes by itself.',
+  'work.paid.refused': 'No pay for this one. The day has paid its shifts.',
   'work.paid.level': 'A level up. The work is telling.',
   'work.paid.note': '{job} at {place}',
   'work.paid.oddnote': '{job}, cash in hand',

@@ -74,6 +74,7 @@ describe('a server started with nothing set', () => {
         claimOpen: false,
         serverChores: false,
         serverHousehold: false,
+        serverCoins: false,
         shared: false,
         flatmates: false,
         devices: false,

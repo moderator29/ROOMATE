@@ -13,9 +13,10 @@
  *   own data. The store hands over how late the raccoon was and how the
  *   beats went, and is told what it came to. A rate never travels on
  *   anything a player could edit.
- * - **Coins move through the Jar, which moves them through the wallet.**
- *   `useJar.earn` writes the ledger entry and the purse in one call, so the
- *   Trail and the balance cannot disagree about a day's work.
+ * - **One side pays.** Every wage goes through `earnCoin` under the run's
+ *   own id. Where the server settles work it names the wage, from its own
+ *   count, and the slip shows that wage; everywhere else this device pays
+ *   what the simulation worked out. Experience is given here either way.
  */
 
 import { useEffect } from 'react';
@@ -44,6 +45,7 @@ import {
   minutesLate,
   payForOddJob,
   payForShift,
+  settledSlip,
   rosterCovers,
   signOff,
   signOn,
@@ -56,6 +58,8 @@ import {
 } from '@roomate/sim';
 import { useProfile } from '../../state/profile.ts';
 import { useJar } from '../../state/jar.ts';
+import { newIntentId } from '../../state/intent.ts';
+import { earnCoin, resendEarnings, type Earned } from '../../state/earn.ts';
 import { useGameStore } from '../../game/store.ts';
 import { usePlace } from '../../world/place/placeStore.ts';
 
@@ -159,6 +163,8 @@ const ROSTER_DAYS_KEPT = 14;
 
 /** A shift in flight: the beats, the answers so far, how late it started. */
 export interface ShiftRun {
+  /** Made as the shift starts: one run is paid once. */
+  readonly runId: string;
   readonly shiftId: string;
   readonly beats: readonly BeatDef[];
   /** Which beat is on screen. */
@@ -176,6 +182,8 @@ export interface WorkDone {
   readonly name: string;
   readonly placeName: string;
   readonly levelledUp: boolean;
+  /** Where the wage has got to. Nothing is called paid until it is. */
+  readonly pay: Earned['state'];
 }
 
 export type WorkResult =
@@ -260,23 +268,46 @@ export const useWork = create<WorkStore>((set, get) => {
   };
 
   /**
-   * Put a wage in the Jar, award the experience, and move the counters.
+   * Be paid for one run of work, once, by whichever side pays.
    *
-   * Both callers hand over figures a simulation function worked out —
-   * `payForShift`, `payForOddJob` or `closeRosterDay`. Nothing in this file
-   * multiplies a rate by anything.
-   *
-   * Only ever money in. Work never moves a coin out of the wallet, so it
-   * can never eat the daily send allowance that `safety.ts` counts.
+   * `deviceMinor` is a figure a simulation function worked out
+   * (`payForShift`, `payForOddJob` or `closeRosterDay`) and is what is paid
+   * only when this device is the one that pays. Nothing in this file
+   * multiplies a rate by anything. The counters move by what was really
+   * paid, when it was.
    */
-  const bank = (amountMinor: number, xp: number, note: string): boolean => {
-    if (amountMinor <= 0) return false;
-    const paid = useJar.getState().earn(amountMinor, note, clockNow());
-    if (!paid.ok) return false;
-    const levelledUp = xp > 0 ? useProfile.getState().addXp(xp) : false;
-    useProfile.getState().addCounters({ coinsEarned: amountMinor });
-    set({ earnedMinor: get().earnedMinor + amountMinor });
-    return levelledUp;
+  const bank = (
+    run: { readonly runId: string; readonly type: string; readonly id: string },
+    deviceMinor: number,
+    note: string,
+    told: (result: Earned) => void = () => undefined,
+  ): void => {
+    earnCoin({ ...run, deviceMinor, note }, clockNow(), (result) => {
+      if (result.state === 'paid') {
+        useProfile.getState().addCounters({ coinsEarned: result.amountMinor });
+        set({ earnedMinor: get().earnedMinor + result.amountMinor });
+        keep();
+      }
+      told(result);
+    });
+  };
+
+  /** The slip of a run, brought up to what became of its wage. Another slip is left alone. */
+  const settleSlip = (done: WorkDone, slip: (paidMinor: number) => PaySlip) => {
+    set({ done });
+    return (result: Earned): void => {
+      const shown = get().done;
+      if (shown !== done) return;
+      set({
+        done: {
+          ...done,
+          pay: result.state,
+          ...(result.state === 'paid' && result.by === 'server'
+            ? { slip: slip(result.amountMinor) }
+            : {}),
+        },
+      });
+    };
   };
 
   /** Spend the sim minutes the work took, the way a journey spends them. */
@@ -324,6 +355,7 @@ export const useWork = create<WorkStore>((set, get) => {
       set({
         done: null,
         run: {
+          runId: newIntentId(),
           shiftId,
           beats: beatsForShift(shift, standing.clock.day),
           at: 0,
@@ -371,11 +403,7 @@ export const useWork = create<WorkStore>((set, get) => {
         shiftsHere: siteCount(get(), shift.placeId),
       });
       spendMinutes(shift.minutes);
-      const levelledUp = bank(
-        slip.payMinor,
-        slip.xp,
-        tw('work.paid.note', { job: shift.name, place: shift.placeName }),
-      );
+      const levelledUp = useProfile.getState().addXp(slip.xp);
       markDone(shift.id, 'shift', shift.placeId);
       const roster = get().roster;
       const worked =
@@ -386,9 +414,17 @@ export const useWork = create<WorkStore>((set, get) => {
         run: null,
         rosterWorked: worked,
         timesLate: get().timesLate + (slip.late ? 1 : 0),
-        done: { slip, name: shift.name, placeName: shift.placeName, levelledUp },
       });
       keep();
+      bank(
+        { runId: run.runId, type: 'shift', id: shift.id },
+        slip.payMinor,
+        tw('work.paid.note', { job: shift.name, place: shift.placeName }),
+        settleSlip(
+          { slip, name: shift.name, placeName: shift.placeName, levelledUp, pay: 'waiting' },
+          (paidMinor) => settledSlip(shift, paidMinor, slip.xp, slip.standing),
+        ),
+      );
     },
 
     walkOut: () => {
@@ -405,10 +441,18 @@ export const useWork = create<WorkStore>((set, get) => {
       if (!offer.ok) return offer;
       const slip = payForOddJob(job);
       spendMinutes(job.minutes);
-      const levelledUp = bank(slip.payMinor, slip.xp, tw('work.paid.oddnote', { job: job.name }));
+      const levelledUp = useProfile.getState().addXp(slip.xp);
       markDone(job.id, 'odd');
-      set({ done: { slip, name: job.name, placeName: job.placeName, levelledUp } });
       keep();
+      bank(
+        { runId: newIntentId(), type: 'odd-job', id: job.id },
+        slip.payMinor,
+        tw('work.paid.oddnote', { job: job.name }),
+        settleSlip(
+          { slip, name: job.name, placeName: job.placeName, levelledUp, pay: 'waiting' },
+          () => slip,
+        ),
+      );
       return { ok: true };
     },
 
@@ -469,9 +513,15 @@ export const useWork = create<WorkStore>((set, get) => {
             const closed = closeRosterDay(def, roster, day, worked);
             roster = closed.state;
             if (closed.day.payMinor > 0) {
+              // Named by the day it is for, so a day is one run however often it is closed.
+              useProfile.getState().addXp(closed.day.xp);
               bank(
+                {
+                  runId: `roster-${def.id}-${String(store.roster?.signedDay ?? 0)}-${String(day)}`,
+                  type: 'roster',
+                  id: def.id,
+                },
                 closed.day.payMinor,
-                closed.day.xp,
                 tw('work.trail.roster', { place: def.placeName }),
               );
             }
@@ -512,6 +562,7 @@ export function useWorkDay(): void {
   const settleDay = useWork((s) => s.settleDay);
   useEffect(() => {
     settleDay(day);
+    void resendEarnings();
   }, [settleDay, day]);
 }
 

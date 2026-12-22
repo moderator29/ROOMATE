@@ -31,6 +31,18 @@ export interface PurseSight {
   readonly balanceMinor: number;
   /** Item id to how many they own. */
   readonly owned: Readonly<Record<string, number>>;
+  /** The sim day of the purse's own life it is now, by the server's clock. */
+  readonly day: number;
+  /** Everything this purse has been paid for, oldest first. */
+  readonly earned: readonly PastEarning[];
+}
+
+/** One thing a purse was paid for before. */
+export interface PastEarning {
+  readonly type: string;
+  readonly id: string;
+  /** The sim day of the purse's life it was paid on. */
+  readonly day: number;
 }
 
 export type PurseQuote =
@@ -43,7 +55,7 @@ export type PurseQuote =
       /** Set for an earning that is paid once: `day-bonus:day-12`. */
       readonly onceKey?: string;
     }
-  | { readonly ok: false; readonly code: 'unknown' | 'invalid' | 'owned' };
+  | { readonly ok: false; readonly code: 'unknown' | 'invalid' | 'owned' | 'limit' };
 
 export type PurseRule = (ask: PurseAsk, sight: PurseSight) => PurseQuote;
 

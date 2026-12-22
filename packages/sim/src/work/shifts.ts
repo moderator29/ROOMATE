@@ -316,6 +316,38 @@ export function payForShift(shift: ShiftDef, worked: WorkedShift): PaySlip {
 }
 
 /**
+ * The set wage for a shift: the rate on the card, and the rung this place
+ * has put the raccoon on. What the server pays, from its own count of the
+ * shifts it has settled there; nothing a device says about how the shift
+ * went is in it.
+ */
+export function settledWage(shift: ShiftDef, settledHere: number): number {
+  return wholeCoins(share(shift.payMinor, standingAt(settledHere).risePct));
+}
+
+/** The slip for a shift the server paid: the wage it named, and no share it did not use. */
+export function settledSlip(
+  shift: ShiftDef,
+  paidMinor: number,
+  xp: number,
+  standing: Standing,
+): PaySlip {
+  return {
+    baseMinor: shift.payMinor,
+    latePct: 100,
+    qualityPct: 100,
+    rosterPct: 100,
+    risePct: Math.round((paidMinor * 100) / shift.payMinor),
+    standing,
+    payMinor: paidMinor,
+    xp,
+    late: false,
+    minutesLate: 0,
+    quality: { points: 0, outOf: 0, fraction: 0, grade: 'fine' },
+  };
+}
+
+/**
  * What an odd job is worth: the rate on the card, and nothing else.
  *
  * No lateness, because an odd job has no hour, and no quality, because it is

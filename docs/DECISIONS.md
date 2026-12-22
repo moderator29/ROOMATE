@@ -4436,3 +4436,12 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **Outdoors has its own framing**, as data per kind of place: a lower camera with the horizon about 35 to 40 percent from the top, settling along the street. Rooms keep theirs. The player's own drag always wins.
 - **Turning back on himself** he brakes, plants, then swings round (`MOVEMENT.pivot`); the speeds do not change.
 - **Coin gifts between players are hidden, not refused,** while sending Coin is off.
+
+## 22 December 2026: Coin follows what the server can count (the coordinator's ruling, lane `backend`)
+
+- **A shift pays a set wage for the shift and the rung,** and the rung is counted from shifts the server itself has settled for that player at that place. Grades and lateness leave the pay: the server cannot see them. They still earn experience and standing's look. The Roster pays or docks from the server's own count, once a day, and never for days gone by.
+- **On the first day,** an existing player keeps standing's look for the shifts their device remembers; the rung that is paid starts at the server's count, which is none.
+- **Base wages are not raised.** Worked out from the tables (`packages/sim/src/purse/income.test.ts`): a normal day (two shifts played well but not perfectly, one odd job, four chores and the bonus) goes from 729 to 677 Coin, down 7.2 percent, inside the tenth that was allowed.
+- **The claim cap is a number of its own in content** (`PURSE_SERVER.claimCapMinor`, 2,260.01 Coin) and does not follow a wage raise. **This replaces the ruling earlier the same day that it is computed from the tables.** The computation lives in `claimCap.test.ts` only, to say how far the two have drifted: nothing today.
+- **No money switch can be turned on for players until every path is closed.** `COIN_PATHS` lists the paths, a guard holds the list to the client's code, and a live server ignores the five money switches while one is open and says so at the start. On a developer's machine they can be tried one at a time.
+- **The hourly ceiling on earning is 3,200 Coin** (was 1,500): a sim day is 36 real minutes, one hour can touch three of them, and the best day there is would have been refused.

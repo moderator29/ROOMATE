@@ -28,7 +28,6 @@ import {
   acquire,
   buyOnce,
   firstPlace,
-  honestClaimCapMinor,
   ownedOnce,
   priceAt,
   type Seller,
@@ -46,6 +45,7 @@ import {
   type HotelStay,
   type Inventory,
   type NightTicket,
+  type PastEarning,
   type PurseRules,
   type Till,
   type Txn,
@@ -337,6 +337,17 @@ function answeredBefore(record: PurseRecord, intentId: string): PurseEntry | und
   return txn === undefined || mark === undefined ? undefined : entryOf(txn, mark);
 }
 
+/** Everything this purse has been paid for, for a rule that counts. */
+function earningsOf(record: PurseRecord): PastEarning[] {
+  const found: PastEarning[] = [];
+  record.till.holdings.wallet.ledger.forEach((txn, index) => {
+    const mark = record.marks[index];
+    if (txn.kind !== 'earn' || mark === undefined) return;
+    found.push({ type: mark.type, id: mark.id, day: purseSimDay(record, mark.at) });
+  });
+  return found;
+}
+
 /** What this player earned in the hour before `now`. */
 function earnedLastHour(record: PurseRecord, now: number): number {
   const since = now - 3_600_000;
@@ -444,7 +455,12 @@ export function decideIntent(
       params: intent.what.params ?? {},
       dayKey: new Date(now).toISOString().slice(0, 10),
     },
-    { balanceMinor: balanceOf(record), owned: ownedCounts(record.till.holdings.inventory) },
+    {
+      balanceMinor: balanceOf(record),
+      owned: ownedCounts(record.till.holdings.inventory),
+      day: purseSimDay(record, now),
+      earned: earningsOf(record),
+    },
   );
   if (!quote.ok) return refuse(record, quote.code);
   // A rule is trusted for the price, not for arithmetic: a broken one must
@@ -526,7 +542,7 @@ function carryOwned(
  * The one-time claim of what a browser held before the purse moved here.
  *
  * The stated balance, up to what an honest player could have earned
- * (`honestClaimCapMinor`), replaces the starting balance the purse was
+ * (`PURSE_SERVER.claimCapMinor`), replaces the starting balance the purse was
  * opened with, and the things the browser owned are carried over with it,
  * once and never again. The line's label keeps the stated figure, so a
  * claim above the start is on the record and a player above the cap can be
@@ -552,7 +568,7 @@ export function decideClaimLocal(
   if (record.claimedLocal) return refuse(record, 'claimed');
   if (!open) return refuse(record, 'not-open');
   const wallet = record.till.holdings.wallet;
-  const granted = Math.min(statedMinor, honestClaimCapMinor());
+  const granted = Math.min(statedMinor, PURSE_SERVER.claimCapMinor);
   // What the browser held stands in for the starting balance this purse was
   // opened with; anything earned or spent here since then is kept. A purse
   // never goes below nothing.

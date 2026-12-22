@@ -28,6 +28,7 @@ import {
   guestIdentity,
   guestKey,
   httpPurseTransport,
+  type PurseTransport,
   type ServerPurse,
 } from './serverPurse.ts';
 import { useThings } from './things.ts';
@@ -81,7 +82,14 @@ export const devicePurse: Purse = {
   },
 };
 
-let server: ServerPurse | null = null;
+/** The way to the server's purse, for the one other file that asks it: `state/earn.ts`. */
+export interface PurseLink {
+  readonly transport: PurseTransport;
+  readonly identity: () => Promise<string | null>;
+  readonly purse: ServerPurse;
+}
+
+let link: PurseLink | null = null;
 
 /**
  * The server's purse, made once.
@@ -89,18 +97,16 @@ let server: ServerPurse | null = null;
  * Signed in, the player is their account; otherwise this browser's guest
  * key, which the server mints the first time it is asked.
  */
-function serverPurse(): ServerPurse {
-  if (server !== null) return server;
+export function purseLink(): PurseLink {
+  if (link !== null) return link;
   const base = serverUrl().replace(/^ws/, 'http');
   const transport = httpPurseTransport(base, (input, init) => fetch(input, init));
-  server = createServerPurse({
-    transport,
-    identity: async () => {
-      const token = await accessToken();
-      return token === undefined ? guestIdentity(transport) : `Bearer ${token}`;
-    },
-  });
-  return server;
+  const identity = async (): Promise<string | null> => {
+    const token = await accessToken();
+    return token === undefined ? guestIdentity(transport) : `Bearer ${token}`;
+  };
+  link = { transport, identity, purse: createServerPurse({ transport, identity }) };
+  return link;
 }
 
 /**
@@ -112,14 +118,14 @@ function serverPurse(): ServerPurse {
  * build against backend's server; the default flips in the piece of work
  * that moves earning over and deletes the device write paths.
  */
-function playsOnServer(): boolean {
+export function playsOnServer(): boolean {
   const value: unknown = import.meta.env['VITE_PURSE'];
   return value === 'server';
 }
 
 /** The purse play spends. */
 export function purse(): Purse {
-  return playsOnServer() ? serverPurse() : devicePurse;
+  return playsOnServer() ? purseLink().purse : devicePurse;
 }
 
 /**

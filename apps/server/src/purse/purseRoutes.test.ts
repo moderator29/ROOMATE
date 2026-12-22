@@ -25,7 +25,7 @@ import {
   type PurseGuest,
   type PurseView,
 } from '@roomate/shared';
-import { honestClaimCapMinor, type PurseRules } from '@roomate/sim';
+import { type PurseRules } from '@roomate/sim';
 import { purseRoutes } from './routes.js';
 import { Purse } from './service.js';
 import { FilePurseStore, MemoryPurseStore, type PurseStore } from './store.js';
@@ -259,12 +259,12 @@ describe('the one-time claim', () => {
     const claim = (intentId: string, statedMinor: number) =>
       call(running, 'POST', PURSE_ROUTES.claimLocal, auth, { intentId, statedMinor });
     const first = purseAnswerSchema.parse((await claim('claim-0001', coins(1_000_000))).json);
-    expect(first).toMatchObject({ ok: true, balanceMinor: honestClaimCapMinor() });
+    expect(first).toMatchObject({ ok: true, balanceMinor: PURSE_SERVER.claimCapMinor });
     const second = purseAnswerSchema.parse((await claim('claim-0002', coins(1_000_000))).json);
     expect(second).toMatchObject({ ok: false, code: 'claimed' });
     const seen = await view(running, auth);
     expect(seen.claimedLocal).toBe(true);
-    expect(seen.balanceMinor).toBe(honestClaimCapMinor());
+    expect(seen.balanceMinor).toBe(PURSE_SERVER.claimCapMinor);
     expect((await claim('claim-0003', -5)).status).toBe(400);
   });
 });

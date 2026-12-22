@@ -141,16 +141,21 @@ export const PURSE = {
  */
 export const PURSE_SERVER = {
   /**
-   * How many days of honest earning the one-time claim of a browser's old
-   * balance is believed for, on top of the starting purse. The cap itself is
-   * worked out from the wages: `honestClaimCapMinor` in `packages/sim`.
+   * The most a browser's old balance is believed for in the one-time claim.
+   * A number of its own: raising a wage does not raise it. It was three days
+   * of honest earning on the tables of 22 December 2026, and
+   * `claimCap.test.ts` says how far the tables have moved from it since.
    */
-  claimDays: 3,
+  claimCapMinor: 226_001,
   /** The most owned lines a claim may carry, and the most of one thing. */
   claimLines: 300,
   claimCountPerLine: 99,
-  /** The most one player may earn in any hour, across every rule. */
-  earnPerHourMinor: coins(1500),
+  /**
+   * The most one player may earn in any hour, across every rule. Three of
+   * the best days there are, since a sim day is 36 minutes and an hour can
+   * touch three: `income.test.ts` holds it above that.
+   */
+  earnPerHourMinor: coins(3200),
   /** How many ledger lines a view carries, newest first. */
   entriesShown: 50,
   /** Guest purses one address may open in an hour. */

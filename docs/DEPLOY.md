@@ -498,4 +498,6 @@ To take it back: remove `PURSE_DATABASE_URL` (purses fall back to `PURSE_DIR` or
 
 **Also the founder's, when the client is ready:** `PURSE_CLAIM_OPEN=1` switches on the one-time claim of a browser's old save. Leave it unset until the lead says the client sends the whole save.
 
+**The five money switches do nothing in production yet.** `PURSE_CLAIM_OPEN`, `PURSE_SERVER_CHORES`, `PURSE_SERVER_HOUSEHOLD`, `PURSE_SERVER_COINS` and `PURSE_SEND_COIN` are ignored, and named in an error line at the start, while any Coin still moves on the device (`COIN_PATHS` in `packages/shared/src/coinPaths.ts`).
+
 **Coin between players, sent or as a priced gift, is off** unless the game server has `PURSE_SEND_COIN=1`. Unset, or anything but `1`: every send and every gift is refused (`unavailable`) before a purse is read. The buttons are the client's own switch, `VITE_SEND_COIN`, set on Vercel at build time. Turn the server on first, then the client; turn the client off first, then the server. `/health` shows it under `switches.sendCoin`.

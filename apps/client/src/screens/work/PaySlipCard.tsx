@@ -25,7 +25,7 @@ export interface PaySlipCardProps {
 
 export function PaySlipCard({ done }: PaySlipCardProps): React.JSX.Element {
   const clearDone = useWork((s) => s.clearDone);
-  const { slip } = done;
+  const { slip, pay } = done;
 
   /*
    * The pay landing is a thing that happened, not a button being pressed:
@@ -35,8 +35,8 @@ export function PaySlipCard({ done }: PaySlipCardProps): React.JSX.Element {
    * figure in full. One beat per slip, on the slip the shift produced.
    */
   useEffect(() => {
-    playMoment('pay-taken');
-  }, [done]);
+    if (pay === 'paid') playMoment('pay-taken');
+  }, [pay]);
 
   return (
     <Panel tone="gold" testId="pay-slip">
@@ -45,7 +45,13 @@ export function PaySlipCard({ done }: PaySlipCardProps): React.JSX.Element {
         <span className={styles.quiet}>{tw('work.at', { place: done.placeName })}</span>
       </div>
 
-      <Coins amountMinor={slip.payMinor} size="hero" sign="in" exact testId="slip-total" />
+      {pay === 'paid' ? (
+        <Coins amountMinor={slip.payMinor} size="hero" sign="in" exact testId="slip-total" />
+      ) : (
+        <p className={styles.slipLine} role="status" data-testid={`slip-${pay}`}>
+          {tw(pay === 'waiting' ? 'work.paid.waiting' : 'work.paid.refused')}
+        </p>
+      )}
 
       <p className={styles.slipLine} data-testid="slip-punctuality">
         <Clock size={18} strokeWidth={2.4} aria-hidden />
@@ -62,41 +68,46 @@ export function PaySlipCard({ done }: PaySlipCardProps): React.JSX.Element {
       )}
 
       <ul className={styles.slip}>
-        <li className={styles.slipRow}>
-          <span>{tw('work.paid.base')}</span>
-          <Coins amountMinor={slip.baseMinor} size="row" exact testId="slip-base" />
-        </li>
-        {slip.latePct === 100 ? null : (
-          <li className={styles.slipRow} data-testid="slip-late">
-            <span>{tw('work.paid.lateline')}</span>
-            <span className={styles.share}>{formatPercent(slip.latePct)}</span>
-          </li>
-        )}
-        {slip.quality.outOf === 0 ? null : (
-          <li className={styles.slipRow} data-testid="slip-share">
-            <span>{tw('work.paid.qualityline')}</span>
-            <span className={styles.share}>{formatPercent(slip.qualityPct)}</span>
-          </li>
-        )}
-        {slip.rosterPct === 100 ? null : (
-          <li className={styles.slipRow} data-testid="slip-roster">
-            <span>{tw('work.paid.rosterline')}</span>
-            <span className={styles.share}>{formatPercent(slip.rosterPct)}</span>
-          </li>
-        )}
-        {/* The rung this site pays. A rise earned over five shifts was being
+        {/* How the wage was made up, once there is a wage. */}
+        {pay === 'paid' ? (
+          <>
+            <li className={styles.slipRow}>
+              <span>{tw('work.paid.base')}</span>
+              <Coins amountMinor={slip.baseMinor} size="row" exact testId="slip-base" />
+            </li>
+            {slip.latePct === 100 ? null : (
+              <li className={styles.slipRow} data-testid="slip-late">
+                <span>{tw('work.paid.lateline')}</span>
+                <span className={styles.share}>{formatPercent(slip.latePct)}</span>
+              </li>
+            )}
+            {slip.quality.outOf === 0 ? null : (
+              <li className={styles.slipRow} data-testid="slip-share">
+                <span>{tw('work.paid.qualityline')}</span>
+                <span className={styles.share}>{formatPercent(slip.qualityPct)}</span>
+              </li>
+            )}
+            {slip.rosterPct === 100 ? null : (
+              <li className={styles.slipRow} data-testid="slip-roster">
+                <span>{tw('work.paid.rosterline')}</span>
+                <span className={styles.share}>{formatPercent(slip.rosterPct)}</span>
+              </li>
+            )}
+            {/* The rung this site pays. A rise earned over five shifts was being
             paid into the Jar without a word, which is the same silence the
             deductions above were written to break. */}
-        {slip.risePct === 100 ? null : (
-          <li className={styles.slipRow} data-testid="slip-rise">
-            <span>{tw('work.paid.riseline', { name: slip.standing.name })}</span>
-            <span className={styles.share}>{formatPercent(slip.risePct)}</span>
-          </li>
-        )}
-        <li className={styles.slipTotal}>
-          <span>{tw('work.paid.total')}</span>
-          <Coins amountMinor={slip.payMinor} size="row" exact sign="in" />
-        </li>
+            {slip.risePct === 100 ? null : (
+              <li className={styles.slipRow} data-testid="slip-rise">
+                <span>{tw('work.paid.riseline', { name: slip.standing.name })}</span>
+                <span className={styles.share}>{formatPercent(slip.risePct)}</span>
+              </li>
+            )}
+            <li className={styles.slipTotal}>
+              <span>{tw('work.paid.total')}</span>
+              <Coins amountMinor={slip.payMinor} size="row" exact sign="in" />
+            </li>
+          </>
+        ) : null}
         <li className={styles.slipRow}>
           <span>{tw('work.paid.xp')}</span>
           <span className={styles.share}>{formatNumber(slip.xp)}</span>

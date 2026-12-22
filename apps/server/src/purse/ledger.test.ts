@@ -18,7 +18,6 @@ import {
   onSale,
 } from '@roomate/content';
 import {
-  honestClaimCapMinor,
   ledgerBalances,
   priceAt,
   priceOf,
@@ -103,7 +102,7 @@ const fresh = (): PurseRecord => openRecord('u_test-player', NOW);
 function rich(): PurseRecord {
   const claimed = decideClaimLocal(
     fresh(),
-    { intentId: 'claim-rich', statedMinor: honestClaimCapMinor() },
+    { intentId: 'claim-rich', statedMinor: PURSE_SERVER.claimCapMinor },
     NOW,
     true,
   ).next;
@@ -401,11 +400,11 @@ describe('the one-time claim of a browser balance', () => {
       NOW,
       true,
     );
-    expect(decision.answer.balanceMinor).toBe(honestClaimCapMinor());
+    expect(decision.answer.balanceMinor).toBe(PURSE_SERVER.claimCapMinor);
     const entry = decision.next === undefined ? undefined : entriesOf(decision.next).at(-1);
     expect(entry).toMatchObject({ kind: 'claim-local' });
     expect(entry?.label).toContain(String(coins(9_999_999)));
-    expect(entry?.label).toContain(String(honestClaimCapMinor()));
+    expect(entry?.label).toContain(String(PURSE_SERVER.claimCapMinor));
   });
 
   it('cannot be made twice, and a repeat of the same press writes nothing', () => {
@@ -527,6 +526,58 @@ describe('the claim carries the wardrobe', () => {
       true,
     );
     expect(later.answer).toMatchObject({ ok: true, balanceMinor: coins(400) });
+  });
+});
+
+describe('work the server pays for', () => {
+  const SIM_DAY = CLOCK.secondsPerSimHour * 24 * 1000;
+  const shift = (
+    runId: string,
+    id = 'hall-porter',
+    params?: Record<string, number>,
+  ): PurseIntent => ({
+    intentId: runId,
+    kind: 'earn',
+    what: { type: 'shift', id, ...(params === undefined ? {} : { params }) },
+  });
+  const work = (record: PurseRecord, intent: PurseIntent, now = NOW) =>
+    decideIntent(record, intent, STARTER_PURSE_RULES, now);
+  const worked = (record: PurseRecord, intent: PurseIntent, now = NOW): PurseRecord => {
+    const decision = work(record, intent, now);
+    if (decision.next === undefined) throw new Error('expected a write');
+    return decision.next;
+  };
+
+  it('pays one run once, with the wage on its card whatever score came with it', () => {
+    const paid = worked(fresh(), shift('run-00000001', 'hall-porter', { score: 1_000_000 }));
+    expect(balanceOf(paid)).toBe(PURSE.start + coins(210));
+    sound(paid);
+    const again = work(paid, shift('run-00000001'), NOW + 5000);
+    expect(again.next).toBeUndefined();
+    expect(again.answer).toMatchObject({ ok: true, replayed: true, balanceMinor: balanceOf(paid) });
+    // The same run handed in for a better job is not that run.
+    expect(work(paid, shift('run-00000001', 'night-counter')).answer).toMatchObject({
+      ok: false,
+      code: 'mismatch',
+    });
+  });
+
+  it('holds a day to two by its own clock, so a device that says it is tomorrow gets nothing', () => {
+    let record = worked(fresh(), shift('run-00000001'));
+    record = worked(record, shift('run-00000002', 'crate-sort'));
+    const claim = shift('run-00000003', 'night-counter', { day: 9 });
+    expect(work(record, claim, NOW + 60_000).answer).toMatchObject({ ok: false, code: 'limit' });
+    expect(work(record, claim, NOW + SIM_DAY - 1).answer).toMatchObject({ code: 'limit' });
+    expect(work(record, claim, NOW + SIM_DAY).answer).toMatchObject({ ok: true });
+  });
+
+  it('counts rungs from what it has settled itself', () => {
+    let record = fresh();
+    for (let day = 0; day < 5; day += 1) {
+      record = worked(record, shift(`run-0000000${String(day)}`), NOW + day * SIM_DAY);
+    }
+    const sixth = work(record, shift('run-00000009'), NOW + 5 * SIM_DAY).answer;
+    expect(sixth).toMatchObject({ ok: true, entry: { amountMinor: coins(225) } });
   });
 });
 

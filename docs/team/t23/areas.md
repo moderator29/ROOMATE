@@ -52,7 +52,7 @@ Everything is written in metres ahead of the arrival and to its right (`packages
 - **Night.** Warm pools under the lanterns, lit cafe windows, strings of bulbs over the deck, all of it again in the water, and dark lawns between.
 - **Names.** Crumb Walk, The Long Waddle (round the lake), Second Thoughts (the bridge), Plug Jetty.
 
-- **Winter** (`GREEN_WINTER`, shown while `seasonNow()` says so; summer is kept). The lake freezes but for one hole. Twenty-three ducks queue for it behind a rope, nine seconds each, and the clean one hurries back to the end. The tubs are on skates. The band stands in its blocks of ice, back in spring, halfway through the chorus. Somebody built a snow raccoon with breadsticks for arms. Red stems stand where the tulips were. Snow cover, snowfall, breath, bank shapes, snow grain, bare trees and the short afternoon are the street's own (`world/winter`), not copies.
+- **Winter** (`GREEN_WINTER`, shown while `seasonNow()` says so; summer is kept). The lake freezes but for one hole. Twenty-four ducks queue for it behind a rope, nine seconds each, and the clean one hurries back to the end. The tubs are on skates. The band stands in its blocks of ice, back in spring, halfway through the chorus. Somebody built a snow raccoon with breadsticks for arms. Red stems stand where the tulips were. Snow cover, snowfall, breath, bank shapes, snow grain, bare trees and the short afternoon are the street's own (`world/winter`), not copies.
 
 ### Checklist
 
@@ -63,7 +63,9 @@ Everything is written in metres ahead of the arrival and to its right (`packages
 - [ ] Coordinator's word on the winter arrival (light waits for the new sky: `lightHour` replaces one line in `GreenScene.tsx`)
 - [x] The far tree cards, fixed at the source (8f651cb1a), and near leaves with the same cause (98d97e40e): three turns a normal round on the back of a two-sided surface, so a plant seen from behind was lit from below. The cards can be merged alone; the leaves need the cards first. Before and after in `docs/screens/t23-areas/`
 - [x] Shaders on The Green, counted with the street's own census: 70 of 127, no faults
-- [ ] The cafe's inside, furnished to the bar
+- [x] The Damp Biscuit, inside (`GREEN_CAFE`, content `districts/kit/greenCafe.ts`): counter, stove, tables from the seat table, the one dry biscuit under glass, tub number four on its ropes. Walked into from the deck, no loading; the camera follows through the doors. Proofs `docs/screens/t23-areas/cafe-*.jpg`
+- [x] Order something hot, through the shared counter: the brand `damp-biscuit`, and one line in `orderCountersAt`. The chalk board is the first four lines of the brand's menu
+- [ ] The four weekend regulars (the life lane's data) take over their seats: `cafeSeat`, `GREEN_CAFE_STANDS`
 - [ ] Night, with pools of light
 - [ ] Its own door (`docs/design/ARRIVALS.md`)
 - [ ] The rink's shape and the ducks' places as data in content, for the tub-skating game (the `games` lane builds it; this lane owns the lake, tubs, ducks and jetty)
@@ -80,7 +82,11 @@ Everything is written in metres ahead of the arrival and to its right (`packages
 
 ## Requests (through the lead)
 
-None open. The snow's square sparkle close to the lens is with the frame lane. The `surfaceMaterial.ts` fix is on the base and this lane's workaround is gone. The far tree cards are this lane's own work now. The season is ruled: winter.
+- **HUD lane:** the counter pill (`world/venue/prompt.module.css`) is drawn off the bottom left corner in every place that has one, the Forkyard too. `.reach` in `ui/surface.module.css` sets `position: relative`, which beats the pill's own `position: absolute`. Measured on the base ff6dd6d0f: x -64, y 828 at 390x844.
+- **Sound lane, later:** the cafe wants a stove's crackle, an urn's slow bubble, cups, and the wind only when the doors are near; the lake wants blades on ice and an impatient queue.
+- **Staff rota (lead to say who edits it):** a keeper at The Damp Biscuit 8:00 to 18:00 every day.
+
+Closed: the snow's square sparkle close to the lens is with the frame lane. The `surfaceMaterial.ts` fix is on the base and this lane's workaround is gone. The far tree cards are this lane's own work now. The season is ruled: winter.
 
 ## Decisions
 

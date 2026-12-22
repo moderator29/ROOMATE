@@ -66,7 +66,7 @@ export function disc(
   thick: number,
   at: At,
   colour: Color,
-  sides = 16,
+  sides = 13,
 ): void {
   b.add(new CylinderGeometry(radius, radius, thick, sides).translate(at[0], at[1], at[2]), colour);
 }

@@ -206,8 +206,8 @@ function table(kit: Kit, n: number): void {
   if (t === undefined) return;
   const [x, z] = t.at;
   const top = GREEN_SEAT.table;
-  disc(kit.hall, 0.46, 0.036, [x, Y + top - 0.018, z], P.top, 28);
-  disc(kit.hall, 0.44, 0.02, [x, Y + top - 0.045, z], P.darkOak, 24);
+  disc(kit.hall, 0.46, 0.036, [x, Y + top - 0.018, z], P.top, 22);
+  disc(kit.hall, 0.44, 0.02, [x, Y + top - 0.045, z], P.darkOak, 16);
   turned(
     kit.hall,
     [
@@ -221,7 +221,7 @@ function table(kit: Kit, n: number): void {
     ],
     [x, Y, z],
     P.iron,
-    16,
+    12,
   );
   contact(kit, x, z, 0.62, 0.62, 0.3);
   (['left', 'right'] as const).forEach((side, i) => {
@@ -264,7 +264,7 @@ function table(kit: Kit, n: number): void {
     const y = Y + top + 0.2 + (k % 2) * 0.05;
     const tip: At = [jx + Math.cos(a) * 0.07, y, jz + Math.sin(a) * 0.07];
     rod(kit.hall, [jx, Y + top + 0.08, jz], tip, 0.004, P.darkOak, 4);
-    kit.hall.add(new SphereGeometry(0.016, 8, 6).translate(...tip), P.red);
+    kit.hall.add(new SphereGeometry(0.016, 6, 4).translate(...tip), P.red);
   }
 }
 
@@ -581,7 +581,7 @@ function floor(kit: Kit): void {
       const side = k % 2 === 0 ? 0.08 : -0.08;
       const px = a[0] + ((b[0] - a[0]) * k) / steps + side;
       const pz = a[1] + ((b[1] - a[1]) * k) / steps;
-      contact(kit, px, pz, 0.02, 0.05, 0.075);
+      contact(kit, px, pz, 0.01, 0.03, 0.06);
     }
   });
   /* What the boots let go of. */

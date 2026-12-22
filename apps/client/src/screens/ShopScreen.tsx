@@ -1,31 +1,38 @@
 /**
- * The shop: a short shelf of real things, each a true picture of itself.
+ * The shop: a counter with the keeper behind it, and his shelves below.
  *
- * Built on the design kit, on daylight (docs/design/SYSTEM.md). Only things
- * with real art are listed (`shopShelves` in `packages/content`), so the
- * grid is a few large cards rather than a long list of stand-ins. A card
- * opens the till; the till buys through the one purse under one intent id.
+ * A tap on a shelf puts the thing on the counter; Buy, the one gold action,
+ * buys what is on the counter through the one purse under one intent id.
+ * Only things with real art are here (`shopShelves` in `packages/content`),
+ * and the first shelf is what would do this raccoon most good right now
+ * (`needsNow` in `packages/sim`).
  *
  * The screen does no money maths. What a thing costs is `priceOf`, whether
  * the purse covers it is `reviewPurchase`, and what is left comes back on
- * the receipt.
+ * the receipt. Nothing moves on screen until that receipt is in hand.
+ *
+ * A thing that is worn is tried on first, in the till's own sheet.
  */
 
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  SHOP_LINE,
-  fillsOf,
+  KEEPER_LINES,
+  NEEDS,
+  SHOP_COUNTER,
   formatCoinsFull,
   shopShelves,
+  soldLine,
   t,
   type Buyable,
   type ShelfId,
 } from '@roomate/content';
-import { priceOf, reviewPurchase } from '@roomate/sim';
-import { Card, EmptyState, IconButton, Price, Surface, Tabs, Thumb } from '../kit/index.ts';
-import { ArrowLeft, Backpack, BadgeCheck, Utensils } from '../ui/icons/index.ts';
-import { cx } from '../ui/cx.ts';
-import { feedback } from '../ui/index.ts';
+import { needsNow, ownedOnce, priceOf, reviewPurchase } from '@roomate/sim';
+import { EmptyState, IconButton, Price, Surface, Tabs } from '../kit/index.ts';
+import { ArrowLeft, Backpack } from '../ui/icons/index.ts';
+import { feedback, useReducedMotion } from '../ui/index.ts';
+import { useCountUp } from '../ui/useCountUp.ts';
+import { useGameStore } from '../game/store.ts';
+import { readFlatSave } from '../state/flatSave.ts';
 import { useProfile } from '../state/profile.ts';
 import { useThings } from '../state/things.ts';
 import { useJar, useJarClock, useJarInStep } from '../state/jar.ts';
@@ -34,10 +41,31 @@ import { useEscapeBack } from '../state/useEscapeBack.ts';
 import { useToasts } from '../state/toasts.ts';
 import { newIntentId } from '../state/intent.ts';
 import { purse } from '../state/onePurse.ts';
+import type { KeeperMood } from '../scene/shop/CounterScene.tsx';
+import { useSavedDay } from './lifekit/useSavedDay.ts';
+import { Shelves, type ShelfOfGoods } from './shop/Shelves.tsx';
+import { ShopCounter } from './shop/ShopCounter.tsx';
 import { TillSheet, type TillView } from './shop/TillSheet.tsx';
+import { dropInBag } from './shop/toTheBag.ts';
 import styles from './shop/shop.module.css';
 
-type Filter = ShelfId | 'all';
+/** How long what he says stays up. */
+const SAID_MS = 5_200;
+
+/** The thing just sold, while it is in the air. */
+interface Flight {
+  readonly picture: string;
+  readonly from: DOMRect;
+}
+
+/** His hunger: the running day's, else the saved one's, else a new raccoon's. */
+function useHunger(): number {
+  useSavedDay();
+  const live = useGameStore((s) => s.roommates.length > 0);
+  const hunger = useGameStore((s) => s.needs.hunger);
+  const [saved] = useState(() => readFlatSave() !== null);
+  return live || saved ? hunger : NEEDS.start.hunger;
+}
 
 export function ShopScreen(): React.JSX.Element {
   useEscapeBack();
@@ -53,81 +81,216 @@ export function ShopScreen(): React.JSX.Element {
   const putOn = useThings((s) => s.putOn);
   const at = useJarClock();
   const pushToast = useToasts((s) => s.push);
-  const [chosen, setFilter] = useState<Filter | null>(null);
-  const [till, setTill] = useState<TillView | null>(null);
-  const [paying, setPaying] = useState(false);
+  const hunger = useHunger();
+  const still = useReducedMotion();
 
-  /* Clothes that do not fit this raccoon's build are never put in front of him. */
-  const shelves = useMemo(() => shopShelves(characterId), [characterId]);
-  const tabs = useMemo<readonly { readonly id: Filter; readonly label: string }[]>(
-    () => [
-      { id: 'all', label: t('shop.filter.all') },
-      ...shelves.map((shelf) => ({ id: shelf.id, label: shelf.label })),
-    ],
-    [shelves],
+  /* Clothes that do not fit this raccoon are never put in front of him. */
+  const stock = useMemo(() => shopShelves(characterId), [characterId]);
+  const [chosen, setChosen] = useState<ShelfId | null>(null);
+  const tab = chosen ?? stock[0]?.id ?? 'food';
+  /* Worked out when he walks in and when the tab turns, not under his thumb
+     each time a coin moves: a shelf must not shuffle as he reaches for it. */
+  const cameWith = useRef({ hunger, coinsMinor });
+  const now = useMemo(
+    () =>
+      needsNow(
+        stock.flatMap((shelf) => shelf.items),
+        cameWith.current,
+      ),
+    [stock],
   );
-  /* Opens on Food when there is any: what a new player can afford and wants. */
-  const filter: Filter = chosen ?? (shelves.some((shelf) => shelf.id === 'food') ? 'food' : 'all');
-  const shown: readonly Buyable[] =
-    filter === 'all'
-      ? shelves.flatMap((shelf) => shelf.items)
-      : (shelves.find((shelf) => shelf.id === filter)?.items ?? []);
+  const shelves = useMemo<readonly ShelfOfGoods[]>(() => {
+    const open = stock.find((shelf) => shelf.id === tab);
+    if (open === undefined) return [];
+    if (tab !== 'food' || now.items.length === 0) return [open];
+    const first = new Set(now.items.map((item) => item.id));
+    return [
+      {
+        id: 'now',
+        label: t(now.hungry ? 'shop.now.hungry' : 'shop.now.fed'),
+        line: t(now.hungry ? 'shop.now.hungry.line' : 'shop.now.fed.line'),
+        items: now.items,
+      },
+      { ...open, items: open.items.filter((item) => !first.has(item.id)) },
+    ];
+  }, [stock, tab, now]);
+
+  const [pickedItem, setPicked] = useState<Buyable | null>(null);
+  const picked = pickedItem ?? shelves[0]?.items[0] ?? null;
+  const [intentId, setIntentId] = useState(newIntentId);
+  const [failure, setFailure] = useState<{ line: string; retry: boolean } | null>(null);
+  const [paying, setPaying] = useState(false);
+  const [settling, setSettling] = useState(false);
+  const [toPlace, setToPlace] = useState(false);
+  const [serial, setSerial] = useState(0);
+  const [flight, setFlight] = useState<Flight | null>(null);
+  const [mood, setMood] = useState<KeeperMood>('waiting');
+  /* He says hello once he is there to say it. */
+  const [line, setLine] = useState<string | null>(null);
+  const greet = useCallback(() => {
+    setLine((said) => said ?? (now.hungry ? KEEPER_LINES.hungry : KEEPER_LINES.fed));
+  }, [now.hungry]);
+  const sales = useRef(0);
+  const thingAt = useRef<HTMLSpanElement>(null);
+  const bag = useRef<HTMLSpanElement>(null);
+
+  /** The till, for a thing that is worn: tried on before it is bought. */
+  const [till, setTill] = useState<TillView | null>(null);
+
+  useEffect(() => {
+    if (line === null) return undefined;
+    const timer = window.setTimeout(() => {
+      setLine(null);
+    }, SAID_MS);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [line]);
+  useEffect(() => {
+    if (mood === 'waiting') return undefined;
+    const timer = window.setTimeout(() => {
+      setMood('waiting');
+    }, SHOP_COUNTER.reactMs);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [mood, serial]);
+  useEffect(() => {
+    if (!settling) return undefined;
+    const timer = window.setTimeout(() => {
+      setSettling(false);
+    }, SHOP_COUNTER.settleMs);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [settling]);
 
   /**
-   * How many coins short the purse is for the thing on the till. Asked of
-   * the same rule the purchase runs, against the wallet as it stands: reading
-   * it here must not write a catch-up line in the middle of a render.
+   * How many coins short the purse is. Asked of the same rule the purchase
+   * runs, against the wallet as it stands: reading it here must not write a
+   * catch-up line in the middle of a render.
    */
   const shortBy = (itemId: string): number => {
     const review = reviewPurchase({ wallet, inventory }, itemId);
     return !review.ok && review.code === 'short' ? review.shortByMinor : 0;
   };
+  const costs = useCallback((item: Buyable) => priceOf(item.id) ?? item.priceMinor, []);
+  const ownedCount = (itemId: string): number =>
+    inventory.items.reduce((sum, one) => (one.itemId === itemId ? sum + one.count : sum), 0);
 
-  const confirm = (item: Buyable, intentId: string): void => {
+  const pick = (item: Buyable): void => {
     if (paying) return;
+    if (item.wearSlot !== undefined) {
+      setTill({ stage: 'ask', item, intentId: newIntentId() });
+      return;
+    }
+    const short = shortBy(item.id);
+    setPicked(item);
+    setIntentId(newIntentId());
+    setFailure(null);
+    setToPlace(false);
+    setSerial((n) => n + 1);
+    setMood('fetching');
+    setLine(
+      short > 0
+        ? KEEPER_LINES.short.replace('{amount}', formatCoinsFull(short))
+        : item.placeable
+          ? `${item.line} ${KEEPER_LINES.scaleModel}`
+          : item.line,
+    );
+  };
+
+  /** Send one purchase to the purse, and hand back what to say if it was refused. */
+  const send = async (
+    item: Buyable,
+    id: string,
+    onYes: (
+      place: 'flat' | 'bag',
+      receipt: { paidMinor: number; leftMinor: number; lineId: number },
+    ) => void,
+  ): Promise<{ line: string; retry: boolean } | null> => {
+    const done = await purse().buy({ intentId: id, itemId: item.id, count: 1 }, at);
+    if (done.ok) {
+      if (!done.replayed) feedback('coin');
+      onYes(done.receipt.place === 'flat' ? 'flat' : 'bag', done.receipt);
+      return null;
+    }
+    feedback('error');
+    return {
+      line:
+        done.code === 'short'
+          ? t('shop.short.by', { amount: formatCoinsFull(done.shortByMinor) })
+          : done.reason,
+      retry: done.retry,
+    };
+  };
+
+  const buy = (): void => {
+    /* A tap in the moment after a sale is the second half of the one that made it. */
+    if (picked === null || paying || settling || flight !== null) return;
     setPaying(true);
-    void purse()
-      .buy({ intentId, itemId: item.id, count: 1 }, at)
-      .then((done) => {
-        if (done.ok) {
-          if (!done.replayed) feedback('coin');
-          setTill({
-            stage: 'receipt',
-            item,
-            paidMinor: done.receipt.paidMinor,
-            leftMinor: done.receipt.leftMinor,
-            place: done.receipt.place,
-            lineId: done.receipt.lineId,
-          });
-          return;
-        }
-        feedback('error');
-        /*
-         * The till stays open and says why, in place. A refusal that could
-         * pass on a second try keeps this intent, so trying again can only
-         * ever be the same one purchase.
-         */
-        const line =
-          done.code === 'short'
-            ? t('shop.short.by', { amount: formatCoinsFull(done.shortByMinor) })
-            : done.reason;
-        setTill({ stage: 'ask', item, intentId, failure: { line, retry: done.retry } });
+    setFailure(null);
+    void send(picked, intentId, (place) => {
+      const shown = document.querySelector<HTMLImageElement>(
+        `[data-testid="shop-item-${picked.id}"] img:last-of-type`,
+      );
+      if (shown !== null && thingAt.current !== null) {
+        setFlight({ picture: shown.src, from: thingAt.current.getBoundingClientRect() });
+      }
+      setToPlace(place === 'flat');
+      setMood('selling');
+      setLine(soldLine(sales.current));
+      sales.current += 1;
+      setIntentId(newIntentId());
+      setSettling(true);
+    })
+      .then((refused) => {
+        /* A refusal that could pass on a second try keeps this intent, so
+           trying again can only ever be the same one purchase. */
+        setFailure(refused);
+        if (refused !== null) setLine(KEEPER_LINES.failed);
       })
       .finally(() => {
         setPaying(false);
       });
   };
 
-  const wearNow = (lineId: number): void => {
-    const on = putOn(lineId);
-    setTill(null);
-    if (on.ok) go('wardrobe');
-    else pushToast(on.reason, 'warning');
+  const fly = useCallback(
+    (thing: HTMLImageElement | null) => {
+      if (thing === null || flight === null || bag.current === null) return;
+      void dropInBag(thing, flight.from, bag.current)
+        .catch(() => undefined)
+        .finally(() => {
+          setFlight(null);
+          setSerial((n) => n + 1);
+        });
+    },
+    [flight],
+  );
+
+  const buyWorn = (item: Buyable, id: string): void => {
+    if (paying) return;
+    setPaying(true);
+    void send(item, id, (_place, receipt) => {
+      setTill({ stage: 'receipt', item, place: 'carried', ...receipt });
+    })
+      .then((refused) => {
+        if (refused !== null) setTill({ stage: 'ask', item, intentId: id, failure: refused });
+      })
+      .finally(() => {
+        setPaying(false);
+      });
   };
+
+  /* Whole coins while it runs, so the figure counts and never shows a fraction. */
+  const counting = useCountUp(coinsMinor);
+  const purseShown = counting === coinsMinor ? coinsMinor : Math.round(counting / 100) * 100;
+  const have = picked === null ? 0 : ownedCount(picked.id);
+  const already = picked !== null && ownedOnce(picked) && have > 0;
 
   return (
     <Surface ground="day" className={styles.screen} testId="shop-screen">
-      <header className={styles.header}>
+      <header className={styles.header} data-rm="ink">
         <IconButton
           icon={ArrowLeft}
           label={t('shop.back')}
@@ -138,91 +301,90 @@ export function ShopScreen(): React.JSX.Element {
         />
         <h1 className={styles.title}>{t('shop.title')}</h1>
         <span className={styles.purse}>
-          <Price amountMinor={coinsMinor} testId="shop-purse" />
+          <Price amountMinor={purseShown} testId="shop-purse" />
         </span>
-        <IconButton
-          icon={Backpack}
-          label={t('shop.toBag')}
-          onClick={() => {
-            go('inventory');
-          }}
-          testId="shop-to-bag"
-        />
+        <span className={styles.bag} ref={bag}>
+          <IconButton
+            icon={Backpack}
+            label={t('shop.toBag')}
+            onClick={() => {
+              go('inventory');
+            }}
+            testId="shop-to-bag"
+          />
+        </span>
       </header>
 
-      {tabs.length > 2 ? (
-        <div className={styles.tabs}>
-          <Tabs
-            items={tabs}
-            value={filter}
-            onChange={setFilter}
-            label={t('shop.heading')}
-            testId="shop-tabs"
-          />
-        </div>
-      ) : null}
+      {picked === null ? null : (
+        <ShopCounter
+          item={picked}
+          priceMinor={costs(picked)}
+          shortByMinor={shortBy(picked.id)}
+          hunger={hunger}
+          owned={have}
+          onCounter={flight === null}
+          serial={serial}
+          mood={mood}
+          line={line}
+          still={still}
+          paying={paying}
 
-      <main className={styles.body}>
-        <p className={styles.line} data-testid="shop-line">
-          {filter === 'all'
-            ? SHOP_LINE
-            : (shelves.find((shelf) => shelf.id === filter)?.line ?? SHOP_LINE)}
-        </p>
-        {shown.length === 0 ? (
-          <EmptyState
-            characterId={characterId}
-            title={t('shop.empty.title')}
-            detail={t('shop.empty.line')}
-            testId="shop-empty"
-          />
-        ) : (
-          <ul className={styles.grid}>
-            {shown.map((item) => {
-              const price = priceOf(item.id) ?? item.priceMinor;
-              const short = coinsMinor < price;
-              const fills = fillsOf(item.id);
-              return (
-                <li key={item.id} data-testid={`shop-item-${item.id}`}>
-                  <Card
-                    flush
-                    className={styles.card}
-                    ariaLabel={`${item.name}, ${formatCoinsFull(price)}`}
-                    onClick={() => {
-                      setTill({ stage: 'ask', item, intentId: newIntentId() });
-                    }}
-                    testId={`shop-buy-${item.id}`}
-                  >
-                    <span className={cx(styles.picture, item.consumable && styles.packshot)}>
-                      <Thumb itemId={item.id} size="l" />
-                    </span>
-                    <span className={styles.words}>
-                      <span className={styles.name}>{item.name}</span>
-                      <Price amountMinor={price} />
-                      {fills === undefined ? null : (
-                        <span className={styles.fills}>
-                          <Utensils size={16} aria-hidden />
-                          {t('shop.fills', { amount: String(fills) })}
-                        </span>
-                      )}
-                      {short ? (
-                        <span className={styles.shortBy}>
-                          {t('shop.card.short', { amount: formatCoinsFull(price - coinsMinor) })}
-                        </span>
-                      ) : null}
-                      {inventory.items.some((line) => line.itemId === item.id) ? (
-                        <span className={styles.owned}>
-                          <BadgeCheck size={16} aria-hidden />
-                          {t('shop.owned')}
-                        </span>
-                      ) : null}
-                    </span>
-                  </Card>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </main>
+          failure={failure}
+          already={already}
+          onReady={greet}
+          toPlace={toPlace}
+          thingRef={thingAt}
+          onBuy={buy}
+          onPlace={() => {
+            go('place');
+          }}
+        />
+      )}
+
+      <div className={styles.rest}>
+        {stock.length > 1 ? (
+          <div className={styles.tabs}>
+            <Tabs
+              items={stock.map((shelf) => ({ id: shelf.id, label: shelf.label }))}
+              value={tab}
+              onChange={setChosen}
+              label={t('shop.heading')}
+              testId="shop-tabs"
+            />
+          </div>
+        ) : null}
+        <main className={styles.body} key={tab}>
+          {picked === null ? (
+            <div className={styles.empty}>
+              <EmptyState
+                characterId={characterId}
+                title={t('shop.empty.title')}
+                detail={t('shop.empty.line')}
+                testId="shop-empty"
+              />
+            </div>
+          ) : (
+            <Shelves
+              shelves={shelves}
+              pickedId={picked.id}
+              priceOf={costs}
+              purseMinor={coinsMinor}
+              isOwned={(itemId) => ownedCount(itemId) > 0}
+              onPick={pick}
+            />
+          )}
+        </main>
+      </div>
+
+      {flight === null ? null : (
+        <img
+          className={styles.flying}
+          src={flight.picture}
+          alt=""
+          ref={fly}
+          data-testid="shop-flight"
+        />
+      )}
 
       <TillSheet
         view={till}
@@ -233,12 +395,17 @@ export function ShopScreen(): React.JSX.Element {
         build={playerBuild}
         outfit={outfit}
         onBuy={() => {
-          if (till?.stage === 'ask') confirm(till.item, till.intentId);
+          if (till?.stage === 'ask') buyWorn(till.item, till.intentId);
         }}
         onClose={() => {
           setTill(null);
         }}
-        onWear={wearNow}
+        onWear={(lineId) => {
+          const on = putOn(lineId);
+          setTill(null);
+          if (on.ok) go('wardrobe');
+          else pushToast(on.reason, 'warning');
+        }}
         onPlace={() => {
           setTill(null);
           go('place');

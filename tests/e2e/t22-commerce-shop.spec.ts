@@ -1,0 +1,138 @@
+/**
+ * The shop view: a counter, a keeper and real shelves, at the playing sizes.
+ *
+ * Stills wait for the keeper to be standing there and for the goods in view
+ * to be on their shelves, never for a number of seconds.
+ */
+
+import { mkdir } from 'node:fs/promises';
+import { test, expect, type Page } from '@playwright/test';
+
+const OUT = process.env['STILLS_OUT'] ?? 'docs/screens/t22-commerce/after';
+const SLOW = 60_000;
+
+const PROFILE = {
+  name: 'Scrapper',
+  characterId: 'boss',
+  created: true,
+  coinsMinor: 4_200,
+  settings: { muted: true },
+  welcome: { done: [], skipped: true },
+  coached: true,
+};
+
+const FLAT = {
+  clock: { day: 4, minuteOfDay: 18 * 60 },
+  household: {
+    balance: 25_000,
+    cleanliness: 70,
+    rentPaidThroughDay: 0,
+    choresDone: 2,
+    lateFeesMinor: 0,
+  },
+  needs: { hunger: 38, energy: 60, hygiene: 60, social: 50, sanity: 65 },
+};
+
+async function openShop(page: Page, coinsMinor = PROFILE.coinsMinor): Promise<void> {
+  await page.addInitScript(
+    ([profile, flat]) => {
+      if (window.sessionStorage.getItem('seeded') !== null) return;
+      window.sessionStorage.setItem('seeded', '1');
+      window.localStorage.setItem('roomate.profile.v2', profile ?? '');
+      window.localStorage.setItem('roomate.flat.v1', flat ?? '');
+    },
+    [JSON.stringify({ ...PROFILE, coinsMinor }), JSON.stringify(FLAT)],
+  );
+  await page.goto('/#shop');
+  await drawn(page);
+}
+
+/** He is behind the counter, and every shelf in view has its goods and its wood. */
+async function drawn(page: Page): Promise<void> {
+  await expect(page.locator('[data-testid="shop-counter"] [data-ready="true"]')).toBeVisible({
+    timeout: SLOW,
+  });
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() => {
+          const seen = (one: Element): boolean => {
+            const box = one.getBoundingClientRect();
+            return box.top < window.innerHeight && box.bottom > 0;
+          };
+          return [...document.querySelectorAll('[data-art],[data-wood]')].filter(
+            (one) =>
+              seen(one) &&
+              (one.getAttribute('data-art') === 'loading' ||
+                one.getAttribute('data-wood') === 'loading'),
+          ).length;
+        }),
+      { timeout: SLOW },
+    )
+    .toBe(0);
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+}
+
+const SIZES = (process.env['SHOP_SIZES'] ?? '390x844,360x740,844x390,820x1180,1180x820,1440x900')
+  .split(',')
+  .map((size) => size.split('x').map(Number) as [number, number]);
+
+for (const [width, height] of SIZES) {
+  test(`the shop at ${String(width)}x${String(height)}`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'phone-upright', 'Sizes are set here, once.');
+    test.setTimeout(150_000);
+    const errors: string[] = [];
+    page.on('console', (message) => {
+      if (message.type() === 'error') errors.push(message.text());
+    });
+    page.on('pageerror', (error) => errors.push(error.message));
+    await mkdir(OUT, { recursive: true });
+    await page.setViewportSize({ width, height });
+    await openShop(page);
+    const shoot = (name: string): Promise<Buffer> =>
+      page.screenshot({
+        path: `${OUT}/${name}-${String(width)}x${String(height)}.jpg`,
+        type: 'jpeg',
+        quality: 88,
+      });
+    await expect(page.getByTestId('shop-keeper-line')).toBeVisible();
+    await page.waitForTimeout(700);
+    await shoot('shop');
+    if (width === 390 && process.env['SHOP_FRAMES'] !== undefined) {
+      await page.getByTestId('shop-buy-tinned-fish').scrollIntoViewIfNeeded();
+      await page.getByTestId('shop-buy-tinned-fish').click();
+      for (let at = 0; at < 6; at += 1) await shoot(`tap-${String(at)}`);
+      /* Held still from its first moment, so a software-drawn frame catches the flight. */
+      await page.evaluate(() => {
+        const play = Element.prototype.animate;
+        Element.prototype.animate = function held(this: Element, ...asked) {
+          const one = play.apply(this, asked);
+          if (this.getAttribute('data-testid') === 'shop-flight') one.pause();
+          return one;
+        };
+      });
+      await page.getByTestId('shop-confirm').click();
+      const flight = page.getByTestId('shop-flight');
+      await expect(flight).toBeAttached();
+      for (const share of [0.12, 0.4, 0.62, 0.86]) {
+        await flight.evaluate((thing, at) => {
+          for (const one of thing.getAnimations()) {
+            one.currentTime = Number(one.effect?.getComputedTiming().duration ?? 0) * at;
+          }
+        }, share);
+        await shoot(`flight-${String(share * 100)}`);
+      }
+      await flight.evaluate((thing) => {
+        for (const one of thing.getAnimations()) one.finish();
+      });
+      await expect(flight).toHaveCount(0);
+      await shoot('sold');
+      await page.getByRole('tab', { name: 'For the flat' }).click();
+      await page.getByTestId('shop-buy-laundry-basket').click();
+      await drawn(page);
+      await page.waitForTimeout(900);
+      await shoot('shop-flat');
+    }
+    expect(errors, errors.join(' | ')).toEqual([]);
+  });
+}

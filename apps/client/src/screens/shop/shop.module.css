@@ -6,13 +6,26 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  background: var(--rm-hour-noon);
 }
 
+/* Over the lit scene, so it is ink's words and ink's keys. */
 .header {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  right: 0;
+  left: 0;
   display: flex;
   align-items: center;
   gap: var(--rm-sp-3);
-  padding: calc(var(--rm-sp-3) + env(safe-area-inset-top)) var(--rm-gutter) var(--rm-sp-3);
+  padding: calc(var(--rm-sp-3) + env(safe-area-inset-top)) var(--rm-gutter) 0;
+  color: var(--rm-text);
+  pointer-events: none;
+}
+
+.header > * {
+  pointer-events: auto;
 }
 
 .title {
@@ -26,8 +39,23 @@
   flex: none;
 }
 
+.bag {
+  display: inline-flex;
+  flex: none;
+}
+
+.rest {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
 .tabs {
+  flex: none;
   padding: 0 var(--rm-gutter);
+  background: var(--rm-surface-raised);
 }
 
 .body {
@@ -35,106 +63,36 @@
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: var(--rm-sp-4) var(--rm-gutter) calc(var(--rm-sp-8) + env(safe-area-inset-bottom));
+  padding-bottom: calc(var(--rm-sp-8) + env(safe-area-inset-bottom));
 }
 
-/* A few large cards: two across on a phone, more as the screen widens. */
-.grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--rm-sp-3);
-  margin: 0 auto;
-  padding: 0;
-  list-style: none;
-  max-width: 1280px;
+.empty {
+  margin: var(--rm-sp-6) var(--rm-gutter);
+  padding: var(--rm-sp-6);
+  border-radius: var(--rm-r-l);
+  background: var(--rm-surface-raised);
 }
 
-.card {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  height: 100%;
-  text-align: left;
+/* The thing on its way from the counter to the bag. */
+.flying {
+  position: fixed;
+  z-index: 3;
+  top: 0;
+  left: 0;
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+  object-position: 50% 100%;
+  pointer-events: none;
 }
 
-.picture {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 1;
-  overflow: hidden;
-  background: var(--rm-surface-sunken);
-}
-
-/* Food is a cut-out with no room behind it, so it keeps air around it. */
-.packshot {
-  padding: var(--rm-sp-3);
-}
-
-/* The picture fills its card edge to edge: a room corner has no margin. */
-.picture > span {
-  width: 100%;
-  height: 100%;
-}
-
-.words {
-  display: flex;
-  flex-direction: column;
-  gap: var(--rm-sp-1);
-  padding: var(--rm-sp-3);
-}
-
-.name {
-  composes: label from '../../kit/type.module.css';
-}
-
-.line {
-  composes: lead from '../../kit/type.module.css';
-  margin: 0 0 var(--rm-sp-4);
-  color: var(--rm-text-soft);
-}
-
-/* Not yet affordable is not a failure: quiet, never the warning colour. */
-.shortBy {
-  composes: small from '../../kit/type.module.css';
-  color: var(--rm-text-faint);
-}
-
-.fills {
-  composes: small from '../../kit/type.module.css';
-  display: inline-flex;
-  align-items: center;
-  gap: var(--rm-sp-1);
-  color: var(--rm-text-soft);
-}
-
-.owned {
-  composes: small from '../../kit/type.module.css';
-  display: inline-flex;
-  align-items: center;
-  gap: var(--rm-sp-1);
-  color: var(--rm-ok);
-}
-
-@media (min-width: 600px) {
-  .grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+@media (max-height: 560px), (min-width: 1000px) and (orientation: landscape) {
+  .screen {
+    flex-direction: row;
   }
-}
 
-@media (min-width: 1000px) {
-  .grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--rm-sp-4);
-  }
-}
-
-@media (max-height: 560px) {
   .header {
-    padding-top: calc(var(--rm-sp-2) + env(safe-area-inset-top));
-    padding-bottom: var(--rm-sp-2);
-  }
-
-  .picture {
-    aspect-ratio: 4 / 3;
+    width: 44%;
+    max-width: 480px;
   }
 }

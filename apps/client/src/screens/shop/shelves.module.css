@@ -1,0 +1,188 @@
+/* The shop's wall and what stands on it. The wood is a picture of real boards. */
+
+.wall {
+  color: var(--rm-text);
+}
+
+.shelf {
+  padding-top: var(--rm-sp-3);
+}
+
+.heading {
+  composes: heading from '../../kit/type.module.css';
+  margin: 0;
+  padding: 0 var(--rm-gutter);
+}
+
+.line {
+  composes: small from '../../kit/type.module.css';
+  margin: 0;
+  padding: 0 var(--rm-gutter);
+  color: var(--rm-text);
+}
+
+.board {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(var(--many), minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  background-position: 0 0;
+  background-repeat: repeat-x;
+  background-size: auto calc(var(--stand) + var(--edge) + var(--ticket));
+  list-style: none;
+}
+
+.place {
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+
+.good {
+  display: grid;
+  grid-template-rows: calc(var(--stand) + var(--edge)) var(--ticket);
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.good:focus-visible {
+  outline: 3px solid var(--rm-focus);
+  outline-offset: -3px;
+  border-radius: var(--rm-r-s);
+}
+
+.stand {
+  position: relative;
+  display: block;
+  height: var(--stand);
+}
+
+.thing,
+.shade {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: 50% 100%;
+  user-select: none;
+  animation: putOut var(--rm-dur-enter) var(--rm-ease-out) both;
+}
+
+.thing {
+  z-index: 1;
+  transition: translate var(--rm-dur-base) var(--rm-ease-spring);
+}
+
+.shade {
+  right: auto;
+  left: 50%;
+  z-index: 0;
+  width: calc(100% * var(--reach));
+  max-width: none;
+  margin-left: calc(-50% * var(--reach));
+  transition: opacity var(--rm-dur-base) var(--rm-ease-out);
+}
+
+/* The board shades the wall just under it. */
+.board::after {
+  content: '';
+  position: absolute;
+  top: calc(var(--stand) + var(--edge));
+  right: 0;
+  left: 0;
+  height: var(--rm-sp-2);
+  background: var(--rm-ink-900);
+  opacity: 0.16;
+}
+
+/* The one on the counter is off its shelf: up, with its shadow left behind. */
+.good[aria-pressed='true'] .thing {
+  translate: 0 -10px;
+}
+
+.good[aria-pressed='true'] .shade {
+  opacity: 0.5;
+}
+
+.good:active .thing {
+  translate: 0 -4px;
+}
+
+/* The ticket on the shelf's edge. */
+.ticket {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 3px;
+  margin: -6px var(--rm-sp-1) var(--rm-sp-3);
+  padding: 0 var(--rm-sp-1);
+  border-radius: var(--rm-r-s);
+  background: var(--rm-surface-raised);
+  box-shadow: var(--rm-e-1);
+  transition:
+    background var(--rm-dur-fast) var(--rm-ease-out),
+    color var(--rm-dur-fast) var(--rm-ease-out);
+}
+
+.goodName {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--rm-fs-small);
+  font-weight: var(--rm-fw-strong);
+  line-height: 1.15;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cost {
+  display: flex;
+  align-items: center;
+  gap: var(--rm-sp-2);
+}
+
+/* A shelf of coins is a shelf of gold: on a ticket the coin is only a mark. */
+.cost svg {
+  width: 12px;
+  height: 12px;
+}
+
+/* Beyond the purse for now: said in words, and as solid as the rest. */
+.short {
+  color: var(--rm-warn);
+  font-size: var(--rm-fs-small);
+  font-weight: var(--rm-fw-strong);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.good[aria-pressed='true'] .ticket {
+  box-shadow:
+    0 0 0 2.5px var(--rm-fill),
+    var(--rm-e-1);
+}
+
+@media (hover: hover) {
+  .good:hover .thing {
+    translate: 0 -4px;
+  }
+}
+
+@keyframes putOut {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}

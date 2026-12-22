@@ -37,6 +37,7 @@ export * from './wornModels.js';
 export * from './foodWithoutArt.js';
 export * from './art.js';
 export * from './shelves.js';
+export * from './shopCounter.js';
 export * from './catalogue/index.js';
 export * from './profile/documents.js';
 export * from './profile/den.js';

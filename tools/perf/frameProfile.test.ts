@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { summariseProfile, type CpuProfile } from './frameProfile.ts';
+import { spreadOf, summariseProfile, type CpuProfile } from './frameProfile.ts';
 
 const node = (id: number, functionName: string, children: readonly number[] = []) => ({
   id,
@@ -35,5 +35,15 @@ describe('summariseProfile', () => {
     expect(summariseProfile(again, 1).rows).toEqual([
       { where: 'Walk.tsx:4 step', totalMs: 6, selfMs: 6 },
     ]);
+  });
+});
+
+describe('spreadOf', () => {
+  it('gives the least, the middle and the most, whatever the order', () => {
+    expect(spreadOf([101, 88, 90])).toEqual({ low: 88, middle: 90, high: 101 });
+  });
+
+  it('is all zero when no frame was drawn', () => {
+    expect(spreadOf([])).toEqual({ low: 0, middle: 0, high: 0 });
   });
 });

@@ -14,7 +14,7 @@ import { layoutRoads } from '../road/layout.ts';
 import { bankStretches, kerbBankGeometry } from './kerbSnow.ts';
 import { addSnowGrain } from './snowGrain.ts';
 import { tileGeometry } from '../../perf/tileGeometry.ts';
-import { stillCaster } from '../../render/stillCasters.ts';
+import { TileBatch } from '../../render/TileBatch.tsx';
 
 /** How far past a film area the banks carry on, metres, so a shot's edge is not a cliff. */
 const MARGIN = 24;
@@ -30,7 +30,7 @@ function inFilmStreets(x: number, z: number): boolean {
 }
 
 export function KerbSnow({ layout }: { readonly layout: DistrictLayout }): React.JSX.Element {
-  const meshes = useMemo(() => {
+  const { banks, snow, slush } = useMemo(() => {
     const roads = layoutRoads(districtRoadNetwork(layout));
     const shapes = kerbBankGeometry(roads, bankStretches(roads, inFilmStreets));
     const snow = new MeshStandardMaterial({
@@ -55,31 +55,25 @@ export function KerbSnow({ layout }: { readonly layout: DistrictLayout }): React
       polygonOffsetUnits: -2,
     });
     wet.userData.roomateSnow = true;
-    const banks = tileGeometry(shapes.bank, BANK_TILE_M).map((tile) => {
-      const bank = new Mesh(tile, snow);
-      bank.castShadow = true;
-      bank.receiveShadow = true;
-      return bank;
-    });
+    const banks = tileGeometry(shapes.bank, BANK_TILE_M);
     const slush = new Mesh(shapes.slush, wet);
     slush.receiveShadow = true;
     slush.renderOrder = 1;
-    return [...banks, slush];
+    return { banks, snow, slush };
   }, [layout]);
   useEffect(
     () => () => {
-      for (const mesh of meshes) {
-        mesh.geometry.dispose();
-        mesh.material.dispose();
-      }
+      for (const tile of banks) tile.dispose();
+      snow.dispose();
+      slush.geometry.dispose();
+      slush.material.dispose();
     },
-    [meshes],
+    [banks, snow, slush],
   );
   return (
     <>
-      {meshes.map((mesh) => (
-        <primitive key={mesh.id} object={mesh} ref={stillCaster} />
-      ))}
+      <TileBatch tiles={banks} material={snow} castShadow receiveShadow />
+      <primitive object={slush} />
     </>
   );
 }

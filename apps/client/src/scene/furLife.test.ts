@@ -125,8 +125,8 @@ describe('a raccoon’s tail and ears', () => {
     const run = (turn: number, seconds: number): number[] => {
       const out: number[] = [];
       for (let i = 0; i < seconds * 60; i += 1) {
-        driver.step(uniforms, 1 / 60, 0, false, { turn, speed: 0, phase: 0 });
-        calm.step(plain, 1 / 60, 0, false, { turn: 0, speed: 0, phase: 0 });
+        driver.step(uniforms, 1 / 60, 0, false, { turn, speed: 0, phase: 0, pricks: 0 });
+        calm.step(plain, 1 / 60, 0, false, { turn: 0, speed: 0, phase: 0, pricks: 0 });
         /* The same sway and flicks on both, so the difference is the turn's own. */
         out.push(uniforms.roomateFurTail.value - plain.roomateFurTail.value);
       }
@@ -143,12 +143,12 @@ describe('a raccoon’s tail and ears', () => {
     const uniforms = installFur(skinned().root, 'x') as FurUniforms;
     const driver = new FurDriver(5);
     const { most, tipReach } = FUR_LIFE.trail;
-    driver.step(uniforms, 30, 1, false, { turn: 40, speed: 3.6, phase: 0.3 });
+    driver.step(uniforms, 30, 1, false, { turn: 40, speed: 3.6, phase: 0.3, pricks: 0 });
     for (let i = 0; i < 120; i += 1) {
       expect(Math.abs(uniforms.roomateFurTail.value)).toBeLessThan(2 * most);
       expect(Math.abs(uniforms.roomateFurTip.value)).toBeLessThan(2 * most * tipReach);
       expect(Math.abs(uniforms.roomateFurLift.value)).toBeLessThan(2 * most);
-      driver.step(uniforms, 1 / 60, 1, false, { turn: 0, speed: 3.6, phase: 0.3 });
+      driver.step(uniforms, 1 / 60, 1, false, { turn: 0, speed: 3.6, phase: 0.3, pricks: 0 });
     }
   });
 

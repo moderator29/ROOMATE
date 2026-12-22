@@ -595,6 +595,7 @@ function GlbRig({
             turn: turning.current,
             speed,
             phase: walkRig.current?.gait.phase ?? 0,
+            pricks: motion.current.prick ?? 0,
           },
         );
         fur.current.roomateFurTuck.value = Math.max(

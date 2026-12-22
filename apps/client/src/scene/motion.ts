@@ -90,6 +90,8 @@ export interface Motion {
   lookAt?: { readonly x: number; readonly y: number; readonly z: number } | null;
   /** Counts punchlines: each rise bursts the face (`FACE_FEEL.burst`). */
   burst?: number;
+  /** Counts things noticed: each rise pricks his ears (`acting/notices.ts`). */
+  prick?: number;
   /** Counts nods: each rise nods the head once (`NOD`). */
   nod?: number;
   /**

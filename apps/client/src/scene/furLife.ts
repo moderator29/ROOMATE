@@ -315,6 +315,8 @@ export interface FurBody {
   readonly speed: number;
   /** How far through a stride he is, 0 to 1, the left foot landing at 0. */
   readonly phase: number;
+  /** Counts things noticed: each rise twitches both ears at once. */
+  readonly pricks: number;
 }
 
 /** Times the tail's sway and flicks and the ears' twitches for one body. */
@@ -326,6 +328,7 @@ export class FurDriver {
   private nextFlick: number;
   private readonly twitch = [0, 0];
   private readonly nextTwitch: [number, number];
+  private pricks = 0;
   /** The tail on its spring, and the tip on its own behind it: where, and how fast. */
   private readonly root = { at: 0, speed: 0 };
   private readonly tip = { at: 0, speed: 0 };
@@ -379,6 +382,8 @@ export class FurDriver {
     uniforms.roomateFurTip.value = this.tip.at - this.root.at;
     uniforms.roomateFurLift.value =
       f.lift * (0.4 + 0.6 * flickShape) + f.walkLift * (1 - still) + this.rise.at;
+    if (body !== null && body.pricks > this.pricks) this.twitch.fill(1);
+    this.pricks = body?.pricks ?? this.pricks;
     for (const side of [0, 1] as const) {
       const left = (this.nextTwitch[side] ?? 0) - delta;
       this.nextTwitch[side] = left;

@@ -100,11 +100,22 @@ What changed, and where:
 - **Upright he stands 0.3 m toward the stick's side**, so the action keys' column is clear of him (`CAMERA_INDOOR.upright.sideShift`); it follows the left-handed setting.
 - **A gamepad's right stick turns the camera and the triggers zoom**, at the limits a finger has (`input/padCamera.ts`). Not tried on a real pad.
 
+### Found on the way: the lens did not follow him onto a seat
+
+Unwind at the sofa ("Sprawl the sofa") and the raccoon was not in the picture. I first put it down to my ghosted sofa writing depth; a re-shoot proved that wrong. The read-out said why: the mover stayed at 4.20, 3.10, where he stood, while his body was drawn at 4.48, 0.57, 3.84, on the cushion. The rig watched the mover, so it framed the floor he had left, and his body lay low, behind the sofa's back and off the aim. (The 0.30 on `nearFadeMin` in that read-out was a roommate near the lens: the player's own raccoon is never near-faded.)
+
+Fixed in the camera only: the rig watches where his body is drawn (`playerBody` in `scene/cameraView.ts`, written by `LocalPlayer`), eased like any other move of the aim; and the piece he is on is drawn at 42% whenever any of it is on the lens's side of him. Stills and read-outs for the sofa, bed A and the balcony stool are in this folder as `rest-<name>-390x844.jpg` once their lock turns have run. `bodyPose` read "idle" during the sprawl; that has gone to lane `motion`.
+
+### What my pixel heights measured, and what they measure now
+
+Until 22 December the "box" was a box of the height a raccoon is meant to be, put through the real camera. It could not notice a body drawn at another size. `window.__roomateDrawnBox()` now takes the posed bounds of the skinned meshes standing where his body is; the shooter reports that and says which it used. World's play-camera frames, which read as 40% by eye, were reproduced on 14abc0b4a and on my tip with world's own entry: the same camera on both (3.95 m, 20 degrees, 70 degree lens), about 28% by the box, and about 28% measured in world's own frame. Seen from behind he reads bigger than he measures.
+
 Known and not fixed:
 
-- **Seated on the sofa he is behind its back.** The sofa faces north and the lens is south-east; he is now seen through it, which is honest but not good. The right fix is an action framing that turns the lens to the front of the piece, which needs the indoor turn to go further than 70 degrees each way. Now that walls fade from any side that may be possible; not tried.
+- **Seated on the sofa he is seen from behind, through it.** The right fix is an action framing that turns the lens to the front of the piece, which needs the indoor turn to go further than 70 degrees each way. Now that walls fade from any side that may be possible; not tried.
 - Furniture built from code parts and merged cannot be cleared one piece at a time. A tall one in the way is cut by the tube as before.
 - `tests/e2e/camera.spec.ts` has not been run against the new rest rule.
+- The wide holds (844x390, tablets on their side, 1440x900) are reframed in data and held by a unit test of his share, but not yet shot.
 
 ## Camera, first look (before any camera change)
 

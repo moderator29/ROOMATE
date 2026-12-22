@@ -822,6 +822,7 @@ export function FlatGame({
               interior={interior}
               extras={scenery}
               director={showcaseOn}
+              byClock={inFlat}
               {...(showcaseOn ? { hours: KITCHEN_3AM.hour, homeLight: DEAD_OF_NIGHT_HOME } : {})}
               {...(inDeepEnd || inClose ? { outside: 'own' as const } : {})}
               {...(commerceLight === undefined ? {} : { hours: commerceLight })}

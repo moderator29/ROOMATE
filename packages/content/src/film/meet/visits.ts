@@ -46,7 +46,7 @@ export const THE_KNOCK = shot('knock', {
           { from: RAP, to: 20, at: KNOCKS, facing: 180, clip: 'door-knock', expression: 'nervous' },
         ],
       },
-      stays('boss', [5.05, 1.25], { look: [6, 0.2], clip: 'hands-hips', expression: 'proud' }),
+      stays('boss', [5.05, 1.25], { look: [6, 0.2], clip: 'hands-hips', expression: 'smug' }),
       stays('bosslady', [5.0, 2.0], {
         look: [6, 0.2],
         clip: 'pose-arms-folded',
@@ -157,14 +157,14 @@ export const GLASSHOUSE_FIRE = shot(
         {
           id: 'gymbro',
           blocking: [
-            { from: 0, to: GRIND, at: [2.9, 1.55], facing: 40, expression: 'proud' },
+            { from: 0, to: GRIND, at: [2.9, 1.55], facing: 40, expression: 'smug' },
             {
               from: GRIND,
               to: 20,
               at: [2.9, 1.55],
               facing: 40,
               clip: 'pose-flex',
-              expression: 'proud',
+              expression: 'smug',
             },
           ],
         },

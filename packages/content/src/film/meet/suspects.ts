@@ -22,14 +22,14 @@ export const THE_BOSS = shot(
         {
           id: 'boss',
           blocking: [
-            { from: 0, to: L + 1.7, path: [[2.9, 1.9], BOSS_STOPS], expression: 'proud' },
+            { from: 0, to: L + 1.7, path: [[2.9, 1.9], BOSS_STOPS], expression: 'smug' },
             {
               from: L + 1.7,
               to: L + 4.1,
               at: BOSS_STOPS,
               facing: 40,
               clip: 'hands-hips',
-              expression: 'proud',
+              expression: 'smug',
             },
             {
               from: L + 4.1,
@@ -117,7 +117,7 @@ export const THE_BILL_PAYER = shot(
               to: PAYS + 2.4,
               at: LEDGER,
               facing: -70,
-              clip: 'phone-type',
+              clip: 'talk',
               held: 'log',
               expression: 'deadpan',
             },
@@ -197,7 +197,7 @@ export const IN_A_ROW = shot('row', {
     cast: [
       {
         id: 'boss',
-        blocking: [{ from: 0, to: 20, at: [8.35, 2.5], facing: 0, expression: 'nervous' }],
+        blocking: [{ from: 0, to: 20, at: [7.98, 2.5], facing: 0, expression: 'nervous' }],
       },
       {
         id: 'billpayer',
@@ -205,7 +205,7 @@ export const IN_A_ROW = shot('row', {
           {
             from: 0,
             to: 20,
-            at: [9.05, 2.5],
+            at: [8.68, 2.5],
             facing: 0,
             clip: 'phone-type',
             held: 'log',
@@ -219,7 +219,7 @@ export const IN_A_ROW = shot('row', {
           {
             from: 0,
             to: 20,
-            at: [9.75, 2.5],
+            at: [9.36, 2.5],
             facing: 0,
             clip: 'hide-behind-back',
             crumbs: 1,
@@ -229,8 +229,8 @@ export const IN_A_ROW = shot('row', {
       },
     ],
     camera: [
-      { t: 0, target: [9.05, 0.75, 2.5], azimuth: -6, pitch: 5, distance: 2.35, fov: 40 },
-      { t: L + 2.2, target: [9.05, 0.78, 2.5], azimuth: -3, pitch: 5, distance: 2.2, fov: 40 },
+      { t: 0, target: [8.66, 0.78, 2.5], azimuth: -6, pitch: 5, distance: 2.35, fov: 40 },
+      { t: L + 2.2, target: [8.66, 0.8, 2.5], azimuth: -3, pitch: 5, distance: 2.2, fov: 40 },
     ],
   },
 });

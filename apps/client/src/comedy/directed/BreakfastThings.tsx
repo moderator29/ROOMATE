@@ -7,16 +7,16 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import {
-  CanvasTexture,
+  type CanvasTexture,
   Color,
   DoubleSide,
   type InstancedMesh,
   Matrix4,
   Mesh,
   Object3D,
-  SRGBColorSpace,
   Vector2,
 } from 'three';
+import { letter, paperTexture, wordsWide } from './paperTexture.ts';
 import { FOOD_PROPS } from '@roomate/content';
 import { foodParts } from '../../scene/props/food/index.ts';
 import { paintedMaterialFor } from '../../scene/props/materials.ts';
@@ -27,39 +27,31 @@ const BOX = 'food-breakfast-cereal';
 /** Its size, should the shop ever stop selling it. */
 const SIZE = { width: 0.243, depth: 0.112, height: 0.304 } as const;
 
-const LABEL = { wide: 0.2, high: 0.05, dots: 1024 } as const;
+/** The strip with his name on it, metres: its height, and the most it may run to on each side of the box. */
+const LABEL = { high: 0.045, dots: 160, lying: 0.15, standing: 0.2 } as const;
 
-/** A strip of paper with somebody's name on it, in his own capitals. */
-function nameStrip(name: string): CanvasTexture {
-  const canvas = document.createElement('canvas');
-  canvas.width = LABEL.dots;
-  canvas.height = (LABEL.dots * LABEL.high) / LABEL.wide;
-  const ink = canvas.getContext('2d');
-  if (ink !== null) {
-    ink.fillStyle = '#fff6d6';
-    ink.fillRect(0, 0, canvas.width, canvas.height);
-    ink.fillStyle = '#171d33';
+interface Strip {
+  readonly page: CanvasTexture;
+  /** As wide as the words on it, in metres. */
+  readonly wide: number;
+}
+
+/** A strip of paper with somebody's name on it, no longer than the name. */
+function nameStrip(name: string, most: number): Strip {
+  const high = LABEL.dots;
+  const letters = high * 0.78;
+  const room = high * 0.7;
+  const wide = Math.min((high * most) / LABEL.high, wordsWide(name, letters) + room);
+  const page = paperTexture(Math.round(wide), high, (ink) => {
     ink.textAlign = 'center';
-    ink.textBaseline = 'middle';
-    const words = name.toUpperCase();
-    let size = canvas.height * 0.78;
-    const set = (): void => {
-      ink.font = `850 ${String(Math.round(size))}px 'Mona Sans', system-ui, sans-serif`;
-    };
-    set();
-    size *= Math.min(1, (canvas.width * 0.9) / Math.max(1, ink.measureText(words).width));
-    set();
-    ink.fillText(words, canvas.width / 2, canvas.height * 0.53);
-  }
-  const made = new CanvasTexture(canvas);
-  made.colorSpace = SRGBColorSpace;
-  made.anisotropy = 8;
-  return made;
+    letter(ink, name, wide / 2, high * 0.53, wide - room * 0.6, letters);
+  });
+  return { page, wide: (wide * LABEL.high) / high };
 }
 
 /**
  * The shop's cereal box: over on its side with its mouth open, or up on its
- * end and new. The name on it is the right way up either way.
+ * end and new. Its own name stays clear of his, whichever way it is. His is the right way up either way.
  */
 export function CerealBox({
   name,
@@ -82,8 +74,11 @@ export function CerealBox({
       }),
     [tall],
   );
-  const strip = useMemo(() => (name === undefined ? null : nameStrip(name)), [name]);
-  useEffect(() => () => strip?.dispose(), [strip]);
+  const strip = useMemo(
+    () => (name === undefined ? null : nameStrip(name, standing ? LABEL.standing : LABEL.lying)),
+    [name, standing],
+  );
+  useEffect(() => () => strip?.page.dispose(), [strip]);
   return (
     <group>
       <group
@@ -96,11 +91,15 @@ export function CerealBox({
       </group>
       {strip === null ? null : (
         <mesh
-          position={[standing ? 0 : 0.02, standing ? tall * 0.5 : wide * 0.56, deep / 2 + 0.004]}
+          position={[
+            standing ? 0 : tall * 0.18,
+            standing ? tall * 0.3 : wide * 0.5,
+            deep / 2 + 0.004,
+          ]}
           rotation={[0, 0, 0.05]}
         >
-          <planeGeometry args={[LABEL.wide, LABEL.high]} />
-          <meshStandardMaterial map={strip} roughness={0.9} />
+          <planeGeometry args={[strip.wide, LABEL.high]} />
+          <meshStandardMaterial map={strip.page} roughness={0.9} />
         </mesh>
       )}
     </group>
@@ -136,7 +135,7 @@ export function EmptyBowl(): React.JSX.Element {
       </mesh>
       <group position={[0.03, 0.03, 0.01]} rotation={[0, -0.5, 0.62]}>
         <mesh position={[0.075, 0, 0]} rotation={[0, 0, Math.PI / 2]} castShadow>
-          <capsuleGeometry args={[0.0045, 0.12, 4, 10]} />
+          <cylinderGeometry args={[0.0045, 0.0045, 0.13, 10]} />
           <meshStandardMaterial color="#c9ced6" roughness={0.25} metalness={0.85} />
         </mesh>
         <mesh scale={[1.5, 0.45, 1]} castShadow>

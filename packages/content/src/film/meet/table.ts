@@ -77,7 +77,7 @@ export const MORNING_TABLE = shot('morning', {
             from: TURNS,
             to: 9,
             at: at(-1.06, -0.12),
-            facing: 70,
+            look: at(0.2, 0.9),
             clip: 'desk-type',
             expression: 'suspicious',
           },
@@ -304,7 +304,7 @@ export const DO_NOT_TOUCH = shot(
       hour: 3,
       struck: EVERY_CHAIR,
       dressing: [FIFTH_CHAIR],
-      props: [{ ...NEW_BOX, label: 'You. Do not touch' }, FIFTH_BOWL],
+      props: [{ ...NEW_BOX, label: 'Do not touch' }, FIFTH_BOWL],
       doors: [{ objectId: 'fridge', opens: 0, shuts: 99 }],
       cast: [
         {

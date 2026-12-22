@@ -17,10 +17,11 @@
 
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { Color, Frustum, Matrix4, Quaternion, Sphere, Vector3, type InstancedMesh } from 'three';
+import { Color, Frustum, Matrix4, Quaternion, Sphere, Vector3 } from 'three';
 import {
   BIKE_STYLES,
   CLOCK,
+  CROWD_LOD,
   CYCLING,
   FIGURE_HEIGHT_M,
   type BikeStyleId,
@@ -39,6 +40,8 @@ import {
 import { playAt } from '../../audio/engine/engine.ts';
 import { useProfile } from '../../state/profile.ts';
 import { RIDERS } from '../life/crowdBake.ts';
+import { kindBatch } from '../../render/kindBatch.ts';
+import { useReleased } from '../landscape/useReleased.ts';
 import { hashUnit } from '../life/crowdCasting.ts';
 import type { CrowdRider, RideLink } from '../life/rideLink.ts';
 import {
@@ -80,6 +83,8 @@ interface Bike {
   foot: number;
   steer: number;
   bellIn: number;
+  /** Too near the lens to be drawn (`life/farCopy.ts`). */
+  out: boolean;
 }
 
 const COATS = ['#3c5a7a', '#7a3f3a', '#4f6b4a', '#8a7a5a', '#2f3640', '#9a6a3a', '#5a4a6a'];
@@ -117,6 +122,7 @@ function bikeFor(id: number, avoid: CrowdModelId | null): Bike {
     foot: 0,
     steer: 0,
     bellIn: 0,
+    out: false,
   };
 }
 
@@ -159,7 +165,9 @@ const scratch = {
   reach: new Sphere(new Vector3(), CYCLING.seenMarginM),
 };
 const AXLE = new Vector3(1, 0, 0);
-const HIDDEN = new Matrix4().makeScale(0, 0, 0);
+type BikePart = `frame:${BikeStyleId}` | `front:${BikeStyleId}` | 'wheel' | 'cranks';
+/** A frame, a front end, two wheels and the cranks. */
+const PARTS_OF_A_BIKE = 5;
 const METAL = new Color('#c4c8cc');
 
 /** The base matrix of a bike: on the road at its pose, turned, drawn at its rider's leg. */
@@ -220,10 +228,23 @@ export function Cyclists({
   const characterId = useProfile((s) => s.characterId);
   const avoid = RIDERS.find((model) => model === characterId) ?? null;
 
-  const frames = useRef(new Map<BikeStyleId, InstancedMesh>());
-  const fronts = useRef(new Map<BikeStyleId, InstancedMesh>());
-  const wheels = useRef<InstancedMesh>(null);
-  const cranks = useRef<InstancedMesh>(null);
+  const parts = useMemo(
+    () =>
+      kindBatch<BikePart>(
+        [
+          ...STYLE_IDS.flatMap((id) => [
+            [`frame:${id}`, kit.shapes[id].frame] as const,
+            [`front:${id}`, kit.shapes[id].front] as const,
+          ]),
+          ['wheel', kit.wheel],
+          ['cranks', kit.cranks],
+        ],
+        kit.material,
+        capacity * PARTS_OF_A_BIKE,
+      ),
+    [kit, capacity],
+  );
+  useReleased(parts, (gone) => gone.dispose());
 
   useFrame(({ camera }, delta) => {
     const dt = Math.min(delta, 0.1);
@@ -241,14 +262,9 @@ export function Cyclists({
 
     const mine = spots.current;
     mine.length = 0;
-    const counts = new Map<BikeStyleId, number>();
-    let wheelCount = 0;
-    let crankCount = 0;
     let riders = 0;
     const fits = link.fits;
-    const wheelMesh = wheels.current;
-    const crankMesh = cranks.current;
-    if (wheelMesh === null || crankMesh === null) return;
+    parts.begin();
 
     scratch.view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
     scratch.frustum.setFromProjectionMatrix(scratch.view);
@@ -292,7 +308,7 @@ export function Cyclists({
       bike.steer += ((stopped ? 0 : wander) - bike.steer) * ease;
 
       bike.bellIn = Math.max(0, bike.bellIn - dt);
-      if (rung.has(vehicle.id) && bike.bellIn === 0) {
+      if (rung.has(vehicle.id) && bike.bellIn === 0 && !bike.out) {
         playAt('busBell', { x: pose.x, y: 1, z: pose.z }, { cls: 'small', gain: 0.6 });
         bike.bellIn = CYCLING.bellEverySeconds;
       }
@@ -300,37 +316,29 @@ export function Cyclists({
       /* Ridden on, heard and walked round, but nobody is looking. */
       scratch.reach.center.set(pose.x, 0, pose.z);
       if (!scratch.frustum.intersectsSphere(scratch.reach)) continue;
+      /* The rider is always the far copy, so beside the lens neither he nor his bike is drawn. */
+      const { neverM, leaveM } = CROWD_LOD.farFromLens;
+      const fromLens = camera.position.distanceTo(scratch.reach.center);
+      bike.out = fromLens < (bike.out ? leaveM : neverM);
+      if (bike.out) continue;
 
       const base = baseOf(pose.x, pose.z, pose.facing, leg, scratch.base);
-      const n = counts.get(bike.style) ?? 0;
-      counts.set(bike.style, n + 1);
-      const frameMesh = frames.current.get(bike.style);
-      const frontMesh = fronts.current.get(bike.style);
-      frameMesh?.setMatrixAt(n, base);
-      frameMesh?.setColorAt(n, bike.colour);
+      parts.put(`frame:${bike.style}`, base, bike.colour);
       const steer = steerOf(bike.steer, scratch.steer);
-      frontMesh?.setMatrixAt(n, scratch.out.multiplyMatrices(base, steer));
-      frontMesh?.setColorAt(n, bike.colour);
+      parts.put(`front:${bike.style}`, scratch.out.multiplyMatrices(base, steer), bike.colour);
 
-      wheelMesh.setMatrixAt(
-        wheelCount,
-        scratch.out.multiplyMatrices(base, wheelAt(shape.rear, bike.spin, scratch.part)),
-      );
-      wheelMesh.setColorAt(wheelCount, METAL);
-      wheelCount += 1;
+      const rear = wheelAt(shape.rear, bike.spin, scratch.part);
+      parts.put('wheel', scratch.out.multiplyMatrices(base, rear), METAL);
       const frontRoll = bike.spin * (shape.rear.radius / shape.wheel.radius);
       const front = wheelAt(shape.wheel, frontRoll, scratch.part);
       if (shape.wheelSteers) front.premultiply(steer);
-      wheelMesh.setMatrixAt(wheelCount, scratch.out.multiplyMatrices(base, front));
-      wheelMesh.setColorAt(wheelCount, METAL);
-      wheelCount += 1;
+      parts.put('wheel', scratch.out.multiplyMatrices(base, front), METAL);
 
       scratch.spinTurn.setFromAxisAngle(AXLE, bike.crank);
       scratch.at.set(BIKE_POINTS.bb[0], BIKE_POINTS.bb[1], BIKE_POINTS.bb[2]);
       scratch.scale.set(1, 1, 1);
       scratch.part.compose(scratch.at, scratch.spinTurn, scratch.scale);
-      crankMesh.setMatrixAt(crankCount, scratch.out.multiplyMatrices(base, scratch.part));
-      crankCount += 1;
+      parts.put('cranks', scratch.out.multiplyMatrices(base, scratch.part), METAL);
 
       /* The rider: hips on the saddle, which the bike carries. */
       if (riders < link.capacity) {
@@ -362,22 +370,7 @@ export function Cyclists({
     link.count = riders;
     reportCharacters(source, mine);
 
-    for (const id of STYLE_IDS) {
-      const frameMesh = frames.current.get(id);
-      const frontMesh = fronts.current.get(id);
-      const count = counts.get(id) ?? 0;
-      for (const mesh of [frameMesh, frontMesh]) {
-        if (mesh === undefined) continue;
-        mesh.count = count;
-        mesh.instanceMatrix.needsUpdate = true;
-        if (mesh.instanceColor !== null) mesh.instanceColor.needsUpdate = true;
-      }
-    }
-    wheelMesh.count = wheelCount;
-    wheelMesh.instanceMatrix.needsUpdate = true;
-    if (wheelMesh.instanceColor !== null) wheelMesh.instanceColor.needsUpdate = true;
-    crankMesh.count = crankCount;
-    crankMesh.instanceMatrix.needsUpdate = true;
+    parts.end();
 
     if (bikes.current.size > capacity * 2) {
       const live = new Set(state.current.vehicles.map((v) => v.id));
@@ -385,49 +378,5 @@ export function Cyclists({
     }
   });
 
-  const prime = (mesh: InstancedMesh | null): void => {
-    if (mesh === null) return;
-    mesh.setMatrixAt(0, HIDDEN);
-    mesh.setColorAt(0, METAL);
-    mesh.count = 0;
-  };
-
-  return (
-    <group>
-      {STYLE_IDS.map((id) => (
-        <group key={id}>
-          <instancedMesh
-            ref={(mesh) => {
-              if (mesh === null) frames.current.delete(id);
-              else frames.current.set(id, mesh);
-            }}
-            args={[kit.shapes[id].frame, kit.material, capacity]}
-            frustumCulled={false}
-            onUpdate={prime}
-          />
-          <instancedMesh
-            ref={(mesh) => {
-              if (mesh === null) fronts.current.delete(id);
-              else fronts.current.set(id, mesh);
-            }}
-            args={[kit.shapes[id].front, kit.material, capacity]}
-            frustumCulled={false}
-            onUpdate={prime}
-          />
-        </group>
-      ))}
-      <instancedMesh
-        ref={wheels}
-        args={[kit.wheel, kit.material, capacity * 2]}
-        frustumCulled={false}
-        onUpdate={prime}
-      />
-      <instancedMesh
-        ref={cranks}
-        args={[kit.cranks, kit.material, capacity]}
-        frustumCulled={false}
-        onUpdate={prime}
-      />
-    </group>
-  );
+  return <primitive object={parts.mesh} />;
 }

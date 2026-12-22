@@ -76,6 +76,8 @@ import { Roommates } from '../scene/Roommates.tsx';
 import { FlatCat } from '../scene/pets/FlatCat.tsx';
 import { DressLate } from '../perf/arriveLate.ts';
 import { usePlayerIn } from '../perf/playerFirst.ts';
+import { PlaceComing } from '../perf/PlaceComing.tsx';
+import { RestWhenCovered } from '../perf/RestWhenCovered.tsx';
 import { WorldWarmUp } from '../perf/WorldWarmUp.tsx';
 import { loadChunk } from '../platform/loadChunk.ts';
 import { Kitchen3amStage } from '../comedy/showcase/Kitchen3amStage.tsx';
@@ -262,6 +264,8 @@ export function FlatGame({
   const place = usePlace((s) => s.place);
   const landing = usePlace((s) => s.landing);
   const arrivals = usePlace((s) => s.arrivals);
+  /* A place that would not come is built again from nothing, canvas and all. */
+  const tries = usePlace((s) => s.tries);
   const crossing = usePlace((s) => s.crossing);
   const take = usePlace((s) => s.take);
   const clearRefusal = usePlace((s) => s.clearRefusal);
@@ -379,6 +383,8 @@ export function FlatGame({
     ...(seed === undefined ? {} : { seed }),
   });
 
+  /** True for a frame the flat's own walk had his legs: the walk's give-up clock runs only then. */
+  const walkedByFlat = useRef(false);
   /*
    * The stick, with the flat's own hand over it.
    *
@@ -410,17 +416,19 @@ export function FlatGame({
           /* Between two places, behind the curtain, there is no floor to walk on. */
           usePlace.getState().crossing !== null;
         /* Who is driving is decided in one place (`input/drive.ts`). */
+        const knock = knockWalk(motion.current);
         const drive = resolveDrive({
           own,
           held,
           /* A knock is a walk to something he chose to use, like any other. */
-          approach: knockWalk(motion.current) ?? (inFlat ? game.autoWalk() : null),
+          approach: knock ?? (inFlat ? game.autoWalk() : null),
           /* A journey playing on this street walks the raccoon itself. */
           story: inFlat || held ? null : storySteer(motion.current),
           cancelTilt: APPROACH.cancelTilt,
         });
         if (held || drive.dropApproach) cancelKnock();
         if (drive.dropApproach) game.cancelApproach();
+        walkedByFlat.current = drive.driver === 'approach' && knock === null;
         driveNow.driver = drive.driver;
         perfStats.driver = drive.driver;
         perfStats.inputDevice = driveNow.device;
@@ -491,7 +499,7 @@ export function FlatGame({
   const playerGesture = useGameStore((s) => s.gesture);
   const playerFace = useGameStore((s) => s.expression);
   const onMove = useCallback(
-    (state: MoverState): void => {
+    (state: MoverState, steppedSeconds: number): void => {
       focus.current[0] = state.x;
       focus.current[2] = state.z;
       motion.current.x = state.x;
@@ -507,7 +515,8 @@ export function FlatGame({
        */
       perfStats.x = state.x;
       perfStats.z = state.z;
-      game.onMove(state);
+      game.onMove(state, walkedByFlat.current ? steppedSeconds : 0);
+      walkedByFlat.current = false;
     },
     [game],
   );
@@ -762,7 +771,7 @@ export function FlatGame({
             />
           </Suspense>
         ) : outside ? (
-          <Suspense fallback={null}>
+          <Suspense key={tries} fallback={null}>
             <StreetScene
               characterId={characterId}
               start={start}
@@ -772,13 +781,14 @@ export function FlatGame({
               motionRef={motion}
             >
               <WorldWarmUp key={place} />
+              <RestWhenCovered />
               <PlayPresence motion={motion} projector />
               <StoryArc from={motion} />
             </StreetScene>
           </Suspense>
         ) : (
           /* The game holds the home's dressing back until the player is in. */
-          <DressLate.Provider value>
+          <DressLate.Provider key={tries} value>
             <HouseScene
               focusRef={focus}
               interior={interior}
@@ -855,6 +865,7 @@ export function FlatGame({
             */}
               <AdaptiveQuality />
               <WorldWarmUp key={place} />
+              <RestWhenCovered />
               {/*
               The ear. Both of these only ever ran in the multiplayer harness, so
               the flat — which is the game the founder tests — had silent floors
@@ -869,7 +880,7 @@ export function FlatGame({
               ) : inOvernight ? (
                 <>
                   {/* The Overnight's staff and the guests the hour puts there. */}
-                  <Suspense fallback={null}>
+                  <Suspense fallback={<PlaceComing />}>
                     <OvernightPeople place={place} />
                     <OvernightPlanting place={place} />
                   </Suspense>
@@ -878,20 +889,20 @@ export function FlatGame({
               ) : (
                 <>
                   {commerceLight === undefined ? null : (
-                    <Suspense fallback={null}>
+                    <Suspense fallback={<PlaceComing />}>
                       <CommercePlace place={place} hour={commerceLight} />
                     </Suspense>
                   )}
                   {inDeepEnd ? (
                     /* The club draws its own hall, light and crowd, centred on its plan. */
-                    <Suspense fallback={null}>
+                    <Suspense fallback={<PlaceComing />}>
                       <group position={[DEEP_END_OFFSET.x, 0, DEEP_END_OFFSET.z]}>
                         <DeepEndHall open />
                       </group>
                     </Suspense>
                   ) : null}
                   {inAirport ? (
-                    <Suspense fallback={null}>
+                    <Suspense fallback={<PlaceComing />}>
                       <PlacePeople crowd={AIRPORT_CROWD} />
                       <KerbTravellers />
                       <FlightBoards minute={airportMinute} />

@@ -10,7 +10,9 @@ Priority A, the core experience:
   - [x] Audit with pictures of sleep before and after (`docs/team/motion-audit.md`, on the lane)
   - [x] A standing clip of his own for each of the cast (`adcd813c`, on the lane)
   - [ ] Sleep: rebuilt in beats with the bed's own duvet (`84c6dd29`, on the lane); waiting to be accepted and merged (ledger A-024)
-  - [ ] Next, none started: walking without foot slide, starts, stops and turns (A-026, A-028); a gait per raccoon (A-027); chores (A-029); one action system that sends `claim` and `release` (A-030); sitting poses per seat (A-025); faces (A-032)
+  - [x] On `d22-walk`, not merged: walk-to reaches everything on the grid; feet held; weight in starts, stops and turns (A-026, A-028); a manner per raccoon (A-027); a notice queue; passing close; the body for heavy carrying
+  - [ ] Carrying across the flat: `bins-out` holds the bag only while he stands at the bin, so nobody ever walks with one. The sim has to keep `held` on the way to the chute; the walk is ready for it (`ladenManner`)
+  - [ ] Next, none started: walk to stand onto `standClipFor` once motion's branch and the walk meet; chores (A-029); one action system that sends `claim` and `release` (A-030); sitting poses per seat (A-025); faces (A-032)
 - [ ] `controls` (B): the "moves by itself" report traced and fixed with tests; camera framing and distance per device; zoom; interior and exterior transitions; wall and roof fading
   - [x] "Moves by itself": ten causes fixed, on the base (`docs/team/controls-report.md`, `tests/e2e/controls-rest.spec.ts`, merge `2ab06c3b`)
   - [x] Gamepad and keyboard as first-class devices (`apps/client/src/input/gamepad.ts`)
@@ -40,6 +42,9 @@ Priority B, connected lifestyle systems:
 - [ ] `commerce` (B): shops, wardrobe, inventory, wallet, history, streak and progression, wired end to end; suits and outfits that fit and survive a reload
   - [x] On the base: one till with an intent id, so no double charge (`packages/sim/src/items/till.ts`, `till.test.ts`); only things with real art are sold; the shop on the kit (`f91f996e`); audit `docs/team/commerce-audit.md`
   - [x] On the lane: the old account wallet removed, Send Coin through the purse (`28d6c025`)
+  - [x] On the lane (22 December): the shop opens on Food, best first; not-yet-affordable is quiet; rough models (lamps, rugs) leave the shelf until world raises them (`docs/team/commerce-shop-art.md`); clothes fit by character, not girth; a scroll guard on the shop, till and receipt at both holds
+  - [ ] Now: the shop's first view at 390x844 rebuilt to the founder's bar (item large and lit, on a shelf, afford state at a glance, motion on pick); then the strip shop, till, receipt with the motion written frame by frame
+  - [ ] `first-journey` needs a hold longer than 175 s to finish on this machine; `play-together`'s Coin test still asks for two signed-in accounts and must be rewritten for guests on the purse
   - [ ] Next: the client mirror of the purse, so money and owned things leave the device (A-095, A-098); shops with their own character and a bag that sorts (A-099, A-100); reasons to return beyond the streak (A-102, no owner yet)
   - [ ] `garments` (B, lane `t22-garments`, agent 14): the Banker's suit lifted and fitted to any raccoon (`35330c5b`, on the lane); 103 worn things still have no real model (`docs/team/garment-inventory.md`, A-092)
 - [ ] `backend` (B): validation of every message, persistence, shared objects, reconnection, honest scale plan with measurements

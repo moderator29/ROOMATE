@@ -13,16 +13,15 @@
  *   changes here until the answer: then the room's `coinsMinor` is the
  *   balance.
  *
- * A drink's restores (`NightMenuLine.restores`) are applied through the
- * sim's `applyNeedDeltas` once it is served, either way. The queue is the
- * sim's `queueWait` over `occupancyAt`.
+ * What a line restores (`NightMenuLine.restores`) reaches him through the
+ * running flat (`state/feed.ts`) when it is served, either way, and once.
+ * The queue is the sim's `queueWait` over `occupancyAt`.
  */
 
 import { create } from 'zustand';
 import { nightMenuLine, nightVenueById, type NightVenue, t } from '@roomate/content';
 import {
   admitGuest,
-  applyNeedDeltas,
   occupancyAt,
   orderAtBar,
   queueWait,
@@ -37,7 +36,7 @@ import type {
   VenueEnteredMessage,
   VenueRefusedMessage,
 } from '@roomate/shared';
-import { useGameStore } from '../../../game/store.ts';
+import { feed } from '../../../state/feed.ts';
 import { settleTill, tillWallet } from '../../../state/jar.ts';
 import { ticketWire } from './ticketWire.ts';
 
@@ -89,9 +88,7 @@ export function queueNow(venue: NightVenue, clock: SimClock, seed: number): Nigh
 /** A served drink does to the raccoon what the menu says, through the sim. */
 function drink(lineId: string): void {
   const restores = nightMenuLine(lineId)?.line.restores;
-  if (restores === undefined || Object.keys(restores).length === 0) return;
-  const store = useGameStore.getState();
-  store.patch({ needs: applyNeedDeltas(store.needs, restores) });
+  if (restores !== undefined) feed(restores);
 }
 
 export const useNightOut = create<NightOutStore>((set, get) => ({
@@ -203,7 +200,9 @@ export const useNightOut = create<NightOutStore>((set, get) => ({
   },
 
   receiveServed: (message) => {
-    drink(message.lineId);
+    /* One drink an order: a second word about the same one pours nothing. */
+    const asked = get().bar[message.venueId];
+    if (asked?.kind === 'waiting' && asked.requestId === message.requestId) drink(message.lineId);
     set({
       bar: {
         ...get().bar,

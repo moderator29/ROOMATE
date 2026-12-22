@@ -95,7 +95,7 @@ describe('Led paws', () => {
     );
     const two = he.led({ right: stir, left: pan });
     sound({ led: stir, report: two.report('right') }, { wrist: 40, twist: 105 });
-    sound({ led: pan, report: two.report('left') }, { wrist: 100, twist: 35 });
+    sound({ led: pan, report: two.report('left') }, { wrist: 80, twist: 60 });
   });
 
   it('go to a thing open, then have it, without it hopping', async () => {

@@ -10,12 +10,13 @@ import {
   ExtrudeGeometry,
   Group,
   LatheGeometry,
+  MathUtils,
   Shape,
   SphereGeometry,
   Vector2,
   type Object3D,
 } from 'three';
-import { TOOL_SIZES, type ToolId } from '@roomate/content';
+import { PAN_JOINS, TOOL_SIZES, type ToolId } from '@roomate/content';
 import { gloss, matte } from '../props/food/piece.ts';
 import { pieceMesh } from './pieceMesh.ts';
 
@@ -83,7 +84,7 @@ function spoon(): Object3D {
 }
 
 function pan(): Object3D {
-  const { handleM, radiusM, acrossM, deepM, wallM } = TOOL_SIZES.pan;
+  const { handleM, radiusM, acrossM, deepM, wallM, rise } = TOOL_SIZES.pan;
   const r = acrossM / 2;
   /* Turned about its own middle, open side up, then laid with its underside to +z. */
   const body = new LatheGeometry(
@@ -98,7 +99,11 @@ function pan(): Object3D {
     ],
     36,
   );
-  body.rotateX(-Math.PI / 2).translate(0, handleM + r, radiusM);
+  body
+    .rotateX(-Math.PI / 2)
+    .translate(0, r, deepM * PAN_JOINS)
+    .rotateX(-MathUtils.degToRad(rise))
+    .translate(0, handleM, 0);
   const neck = new BoxGeometry(radiusM * 1.6, 0.03, radiusM);
   neck.translate(0, handleM, 0);
   const root = new Group();

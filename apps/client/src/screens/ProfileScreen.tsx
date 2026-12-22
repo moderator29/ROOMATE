@@ -11,8 +11,6 @@ import { useBadges } from '../state/badges.ts';
 import { useRouter } from '../state/router.ts';
 import { useDailyStreak } from '../state/dailyStreak.ts';
 import { AccountPanel, useSession } from '../auth/index.ts';
-import { useWalletInStep } from '../lib/wallet.ts';
-import { BalancePanel, HoldingsPanel, LedgerPanel, PostPanel } from './account/WalletPanels.tsx';
 import { SkillsPanel } from './account/SkillsPanel.tsx';
 import { NicknamesPanel } from '../comedy/NicknamesPanel.tsx';
 import styles from './ProfileScreen.module.css';
@@ -73,7 +71,6 @@ export function ProfileScreen(): React.JSX.Element {
    * moment a player signs out. The local purse below is a different number
    * and says so: it belongs to the flat this browser has been playing.
    */
-  useWalletInStep();
   const signedIn = useSession((s) => s.status) === 'signedIn';
   const streak = useDailyStreak((s) => s.streak);
   const profile = useProfile();
@@ -133,10 +130,6 @@ export function ProfileScreen(): React.JSX.Element {
       <div className={styles.columns}>
         <AccountPanel />
         {signedIn ? <CloudSavePanel /> : null}
-        {signedIn ? <BalancePanel /> : null}
-        {signedIn ? <LedgerPanel /> : null}
-        {signedIn ? <PostPanel /> : null}
-        {signedIn ? <HoldingsPanel /> : null}
         <SkillsPanel />
         <NicknamesPanel />
 

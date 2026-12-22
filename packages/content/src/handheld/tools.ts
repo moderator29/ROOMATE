@@ -23,6 +23,12 @@ export interface HeldThing {
   readonly work: PawVec;
   /** The same all round (a spoon's handle): his paw takes it from whichever side his wrist likes. */
   readonly anySide?: true;
+  /**
+   * Degrees its handle rises from the working end when the thing itself
+   * lies flat, as a pan's does: whoever leads it says how the pan is
+   * turned, and his paw finds the handle up there.
+   */
+  readonly rise?: number;
 }
 
 /**
@@ -55,10 +61,13 @@ function stirring(heightM: number): InPaw {
 export const TOOL_SIZES = {
   knife: { handleM: 0.13, radiusM: 0.013, bladeM: 0.15, deepM: 0.045, thickM: 0.0024 },
   spoon: { longM: 0.3, radiusM: 0.0085, bowlM: 0.05, bowlWideM: 0.042 },
-  pan: { handleM: 0.16, radiusM: 0.0125, acrossM: 0.24, deepM: 0.042, wallM: 0.004 },
+  pan: { handleM: 0.16, radiusM: 0.0125, acrossM: 0.24, deepM: 0.042, wallM: 0.004, rise: 20 },
 } as const;
 
 const { knife, spoon, pan } = TOOL_SIZES;
+/** How far up its side the handle joins, as a share of its depth. */
+export const PAN_JOINS = 0.7;
+const PAN_RISE = (pan.rise * Math.PI) / 180;
 
 export const TOOL_IDS = ['chef-knife', 'wooden-spoon', 'fry-pan'] as const;
 export type ToolId = (typeof TOOL_IDS)[number];
@@ -101,7 +110,14 @@ export const HELD_TOOLS: Readonly<Record<ToolId, HeldThing>> = {
       ],
     },
     /* The middle of its underside: what stands on the ring. */
-    work: [0, pan.handleM + pan.acrossM / 2, pan.radiusM],
+    work: [
+      0,
+      pan.handleM +
+        (pan.acrossM / 2) * Math.cos(PAN_RISE) +
+        pan.deepM * PAN_JOINS * Math.sin(PAN_RISE),
+      pan.deepM * PAN_JOINS * Math.cos(PAN_RISE) - (pan.acrossM / 2) * Math.sin(PAN_RISE),
+    ],
+    rise: pan.rise,
   },
 };
 

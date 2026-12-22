@@ -308,7 +308,7 @@ function kerbRun(run: KerbRun, out: Record<RoadPart, Builder>): void {
       const a1 = vOut[k - 1];
       const b1 = vOut[k];
       if (a0 && b0 && a1 && b1) {
-        if (dropped || (ha < footTop - 0.005 && !r.island)) {
+        if (dropped || (Math.min(ha, hb) < footTop - 0.005 && !r.island)) {
           /* A paved path across the verge, falling to the dropped kerb; a
              driveway's is a concrete crossover. */
           quad(
@@ -538,9 +538,10 @@ export function buildRoadGeometry(
       piece.colour === 'cycle' ? piece.wear * 0.3 : piece.wear,
       0,
     ];
+    const lift = MARKINGS.lift + (piece.colour === 'cycle' ? 0 : MARKINGS.overLane);
     for (let k = 0; k + 2 < piece.tris.length; k += 3) {
       const at = (p: P2 | undefined): Corner3 => ({
-        p: [p?.x ?? 0, MARKINGS.lift, p?.z ?? 0],
+        p: [p?.x ?? 0, lift, p?.z ?? 0],
         uv: [p?.x ?? 0, p?.z ?? 0],
         road: wear,
         colour,

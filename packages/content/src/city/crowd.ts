@@ -558,6 +558,8 @@ export const CROWD = {
   /** Two people who know each other, stopping on the pavement. */
   talk: {
     metres: 2.6,
+    /** No nearer than this to people already talking: about two couples' worth of pavement. */
+    roomMetres: 5,
     /* Fifteen seconds of a real chat at 1.5 s a sim minute: long enough to see the turns. */
     minutes: 10,
     /** Warmth a chat is worth, so the same two stop again another day. */
@@ -1584,9 +1586,24 @@ export const CROWD_LOD = {
    * by side do not trade the slot every frame.
    */
   nearSwapMarginMetres: 3,
+  /**
+   * The same, for somebody close enough that the far copy may not be drawn:
+   * he is left out without a full model, so a small lead is enough, and none
+   * at all against a holder who can still be drawn as the far copy.
+   */
+  nearSwapCloseMetres: 0.75,
+  /** A full model is fetched for anybody this near with none to hold yet, metres. */
+  nearFetchMetres: 12,
   /** The far copy's triangle target, before meshoptimizer's own rounding. */
   farTriangles: 1100,
   farTexturePx: 256,
+  /**
+   * How near the lens the far copy may be drawn, metres: it starts to go at
+   * `leaveM`, is never drawn inside `neverM`, and comes back past `backM`.
+   * Somebody nearer than that with no full model is left out: one figure
+   * fewer is better than a broken one beside the lens (22 December).
+   */
+  farFromLens: { neverM: 6, leaveM: 7, backM: 8, fadeS: 0.25 },
   /** The near copy's texture is cut to this on load; the files are 1024. */
   nearTexturePx: 512,
   /** Frames in the far walk flipbook. Blended in pairs, so eight is smooth. */
@@ -1671,8 +1688,8 @@ export const MOTION_LIFE = {
   /** Metres the body rises between steps, at walking pace. */
   bounce: 0.035,
   /** How far the shoulders counter-turn against the hips while walking. */
-  shoulderTwist: 0.12,
-  /** The head stays level while the body leans: share of the lean taken back. */
+  shoulderTwist: 0.2,
+  /** The head stays level while the body rolls from foot to foot: the share of the roll taken back. */
   headSteady: 0.6,
   /**
    * On the move, how much of the head's forward tip is taken back so the
@@ -1680,6 +1697,14 @@ export const MOTION_LIFE = {
    * the head bowed, and the founder saw the Boss walk looking at his feet.
    */
   headLevel: 0.9,
+  /** The head stays facing ahead while the shoulders turn under it: the share of their turn given back. */
+  headAhead: 0.85,
+  /** The wrist hangs this far, radians, and lags the swing by up to this much. */
+  wristHang: 0.25,
+  wristLag: 0.55,
+  /** And drops this much more at the front of the swing, so a hand is never held out flat. */
+  wristFront: 0.6,
+  wristRate: 9,
   /** A talker's hands move: radians on the forearm, and how fast. */
   talkGesture: 0.5,
   talkSeconds: 1.7,

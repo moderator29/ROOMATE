@@ -18,16 +18,34 @@ export interface WorldLoad {
   readonly stage: WorldStage;
   /** 0 to 1, only ever forward until the next `begin`. */
   readonly fraction: number;
+  /** Goes up each time anything at all arrives, even when the bar cannot move for it. */
+  readonly news: number;
+  /** A file asked for since `begin` will not come. */
+  readonly failed: boolean;
 }
 
 /** What share of the bar each stage fills, in order. */
 const SHARE = { code: 0.2, files: 0.55, shaders: 0.25 } as const;
 
-export const useWorldLoad = create<WorldLoad>(() => ({ stage: 'code', fraction: 0 }));
+export const useWorldLoad = create<WorldLoad>(() => ({
+  stage: 'code',
+  fraction: 0,
+  news: 0,
+  failed: false,
+}));
+
+/* What the last progress said, to tell a new count from the same one again. */
+let counted = '';
 
 /** A new world is on its way: the bar starts again. */
 export function beginWorld(stage: 'code' | 'files'): void {
-  useWorldLoad.setState({ stage, fraction: stage === 'code' ? 0 : SHARE.code });
+  counted = '';
+  useWorldLoad.setState((now) => ({
+    stage,
+    fraction: stage === 'code' ? 0 : SHARE.code,
+    news: now.news + 1,
+    failed: false,
+  }));
 }
 
 /** How much of a stage is done. `total` 0 means nothing was asked for yet. */
@@ -37,9 +55,19 @@ export function worldProgress(stage: 'files' | 'shaders', done: number, total: n
   const part = total === 0 ? 0 : Math.min(1, done / total);
   const reached =
     stage === 'files' ? SHARE.code + SHARE.files * part : 1 - SHARE.shaders * (1 - part);
-  const fraction = Math.max(now.fraction, reached);
-  if (fraction === now.fraction && stage === now.stage) return;
-  useWorldLoad.setState({ stage, fraction });
+  const count = `${stage} ${String(done)}`;
+  if (count === counted) return;
+  counted = count;
+  useWorldLoad.setState({
+    stage,
+    fraction: Math.max(now.fraction, reached),
+    news: now.news + 1,
+  });
+}
+
+/** One of its files will not come. The rest still may, and may be enough. */
+export function worldFailed(): void {
+  if (worldPending()) useWorldLoad.setState({ failed: true });
 }
 
 export function worldReady(): void {
@@ -63,4 +91,56 @@ export function holdDrawing(on: boolean): void {
 
 export function drawingHeld(): boolean {
   return held;
+}
+
+/*
+ * Places whose own code or shell is still on its way. A place fetched when it
+ * is walked to is no file to three.js's loading manager, so the wait for
+ * files saw a quiet moment and opened the door on a mall not yet there, and
+ * its people came in seconds after him (22 December).
+ */
+let coming = 0;
+
+/** A place is on its way from now until the returned call, which may be made twice. */
+export function placeComing(): () => void {
+  coming += 1;
+  let here = false;
+  return () => {
+    if (here) return;
+    here = true;
+    coming -= 1;
+  };
+}
+
+/** Whether the place itself is still to come: nothing else of it can be waited for yet. */
+export function placeOnItsWay(): boolean {
+  return coming > 0;
+}
+
+/*
+ * Pictures a scene takes of itself, a mirror for its glass, draw everything
+ * in it at once. Behind the card they wait until each shader has been drawn
+ * with, or they undo the point of using them a few at a time.
+ */
+let warming = false;
+const waiting = new Set<() => void>();
+
+/** Runs `take` now, or once the world being got ready can bear it. Returns what calls it off. */
+export function whenWarm(take: () => void): () => void {
+  if (!warming) {
+    take();
+    return () => undefined;
+  }
+  waiting.add(take);
+  return () => {
+    waiting.delete(take);
+  };
+}
+
+export function setWarming(on: boolean): void {
+  warming = on;
+  if (on) return;
+  const due = [...waiting];
+  waiting.clear();
+  for (const take of due) take();
 }

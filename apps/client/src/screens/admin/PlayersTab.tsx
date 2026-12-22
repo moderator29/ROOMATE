@@ -8,7 +8,7 @@ import { useState } from 'react';
 import { Search, UserRound } from '../../ui/icons/index.ts';
 import { SUPPORT_LIMITS, formatCoinsFull, t } from '@roomate/content';
 import { Button, EmptyState, Field, Panel } from '../../ui/index.ts';
-import type { Result } from '../../lib/economy.ts';
+import type { Result } from '../../lib/result.ts';
 import { fetchPlayerLedger, findPlayers, type FoundPlayer, type StaffMe } from '../../lib/staff.ts';
 import { onDay, when } from '../../support/when.ts';
 import { GrantRole } from './GrantRole.tsx';

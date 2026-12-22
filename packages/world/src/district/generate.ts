@@ -254,10 +254,22 @@ function widenLot(lots: LotRecord[], lot: LotRecord, want: number): LotRecord {
   const alongX = lot.facing === 0 || lot.facing === 2;
   const have = alongX ? lot.width : lot.depth;
   if (have >= want) return lot;
-  const grow = (want - have) / 2;
+  /*
+   * It grows both ways, but never past the ends of its own side of the block:
+   * a lot on a corner takes all of it from its neighbours. Grown evenly, the
+   * market hall stood across the pavement with its east wall 12 cm out in the
+   * road (22 December).
+   */
+  const side = lots.filter((other) => other.blockId === lot.blockId && other.facing === lot.facing);
+  const from = Math.min(...side.map((other) => (alongX ? other.x : other.z)));
+  const to = Math.max(
+    ...side.map((other) => (alongX ? other.x + other.width : other.z + other.depth)),
+  );
+  const start = alongX ? lot.x : lot.z;
+  const at = Math.max(from, Math.min(start - (want - have) / 2, to - want));
   const widened: LotRecord = alongX
-    ? { ...lot, x: lot.x - grow, width: want }
-    : { ...lot, z: lot.z - grow, depth: want };
+    ? { ...lot, x: at, width: want }
+    : { ...lot, z: at, depth: want };
 
   for (let i = lots.length - 1; i >= 0; i -= 1) {
     const other = lots[i];

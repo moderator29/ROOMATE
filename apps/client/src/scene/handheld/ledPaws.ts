@@ -190,6 +190,8 @@ export class LedPaws {
     const hold = this.holdFor(base, paw, side, thing, close, metres);
     const way = side.way.copy(turn);
     if (thing === null) way.multiply(slope.setFromAxisAngle(X, STEADY.slope * MathUtils.DEG2RAD));
+    if (thing?.rise !== undefined)
+      way.multiply(slope.setFromAxisAngle(X, thing.rise * MathUtils.DEG2RAD));
     if (thing?.anySide === true) this.spin(side, rest, thing, at, hold, size);
     this.wristFor(way, at, thing, hold, size);
     const pose = reachIn(side.arm, rest, body, wrist, handTurn, side.weight);

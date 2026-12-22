@@ -32,6 +32,9 @@ const PLACES: readonly { readonly id: string; readonly x: number; readonly z: nu
   { id: 'bedroom-a', x: 2.4, z: 7.8 },
   { id: 'bedside', x: 2.2, z: 7.2 },
   { id: 'bedroom-c', x: 13.4, z: 7.8 },
+  /* The east edge: what is seen through the faded outer wall. */
+  { id: 'study', x: 13.6, z: 2.6 },
+  { id: 'terrace', x: 16.4, z: 2.4 },
 ];
 
 const PROFILE = {
@@ -125,7 +128,11 @@ const browser = await chromium.launch({
   ],
 });
 
-const wanted = only === undefined ? PLACES : PLACES.filter((p) => only.split(',').includes(p.id));
+/* The eight in the flat's rooms are the fixed set; the east edge is asked for by name. */
+const wanted =
+  only === undefined
+    ? PLACES.filter((p) => p.id !== 'study' && p.id !== 'terrace')
+    : PLACES.filter((p) => only.split(',').includes(p.id));
 
 for (const size of sizeList.split(',')) {
   const [w = 390, h = 844] = size.split('x').map(Number);

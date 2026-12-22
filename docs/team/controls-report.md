@@ -71,6 +71,41 @@ Sheets and modals rest the controls through the dismiss stack. The day recap, th
 - Final run, fixed code: `controls-rest.spec.ts` 2 passed at 390x844; `approach.spec.ts` 4 passed (844x390 and 390x844). That run held the render lock for 13.8 minutes, over the 3 minute rule; later runs are split.
 - The camera work (framing per device, zoom limits, the settle, wall and roof fading checks, gamepad camera) is milestone 2. One note from the first look: at 390x844 the resting frame can leave the raccoon small or out of the middle; pictures and pixel heights come with that milestone.
 
+## Camera: the upright flat (milestone 2, first part)
+
+**The question:** does the camera start too close because of a collision pull-in against a wall, or because of the ladder's default? **The pull-in.** The ladder's resting stop asks for a 4.2 m arm everywhere. The house bearing puts the lens south-east of him, and the indoor arm was held inside the flat's outer walls, so in every room on the south or east edge it was cut to its 1.34 m minimum.
+
+Measured with `tools/dev/shoot-camera.ts` at 390x844, the raccoon stood at eight fixed places (lane `world`'s seven and the bedside). Height is his box on screen, through the real camera.
+
+| Place     | Before: arm, height, share     | After: arm, height, share |
+| --------- | ------------------------------ | ------------------------- |
+| Hall      | 3.90 m, 233 px, 27.6%          | 3.95 m, 229 px, 27.1%     |
+| Living A  | 3.90 m, 241 px, 28.6%          | 3.95 m, 239 px, 28.3%     |
+| Living B  | 3.90 m, 244 px, 28.9%          | 3.95 m, 241 px, 28.6%     |
+| Kitchen   | 3.90 m, 244 px, 28.9%          | 3.95 m, 239 px, 28.3%     |
+| Bathroom  | 1.34 m, 771 px, 91.4%, cropped | 3.95 m, 249 px, 29.5%     |
+| Bedroom A | 1.34 m, 584 px, 69.2%, cropped | 3.95 m, 230 px, 27.3%     |
+| Bedside   | 2.19 m, 388 px, 46.0%          | 3.95 m, 225 px, 26.7%     |
+| Bedroom C | 1.34 m, 774 px, 91.7%, cropped | 3.95 m, 249 px, 29.5%     |
+
+Sheets: `docs/screens/t22-controls/before-sheet-390x844.jpg`, `after-sheet-390x844.jpg`; numbers in the `.json` beside them. Both were taken before `origin/d21-bodies` drew everyone at one size; the true numbers after that merge replace these when the re-shoot is in.
+
+What changed, and where:
+
+- **The arm is held under the ceiling and by nothing else** (`scene/camera/indoorArm.ts`). The outer-wall rule is gone, with lane `bodies`' agreement: one rule, not two.
+- **A wall between him and the lens is gone entirely**, from 0.1 m in front of him over a 0.35 m dithered edge (`CAMERA_INDOOR.fade*`). It was 82% gone over 1.4 m, which left a haze of dots over the room once the lens stood outside it, and the dotted patch the HUD lane's still showed.
+- **What hangs on a wall goes with it.** Wall-mounted kinds, and anything fixed 1.2 m or more up a wall, are merged into the wall meshes (same material, no draw call of their own). Models on a wall are hidden by the same test.
+- **Furniture drawn from a model** (`scene/camera/foregroundFade.ts`): cleared when it stands within 2.4 m of the lens and in view; drawn at 14% when it stands between the lens and him and covers him above the waist; left alone in front of his legs. The piece he is using is never taken away: if it is in the way it is drawn at 42% so he shows through it. One pass a frame from the rig, material references only, no React state. Measured on this machine: 0.016 ms a frame for 150 pieces.
+- **The zoom rests where the player left it** up to the room stop (`restAt`); above it the stops are different cameras and it still comes to a whole one. His zoom is kept between rooms and sessions (`scene/camera/zoomMemory.ts`).
+- **Upright he stands 0.3 m toward the stick's side**, so the action keys' column is clear of him (`CAMERA_INDOOR.upright.sideShift`); it follows the left-handed setting.
+- **A gamepad's right stick turns the camera and the triggers zoom**, at the limits a finger has (`input/padCamera.ts`). Not tried on a real pad.
+
+Known and not fixed:
+
+- **Seated on the sofa he is behind its back.** The sofa faces north and the lens is south-east; he is now seen through it, which is honest but not good. The right fix is an action framing that turns the lens to the front of the piece, which needs the indoor turn to go further than 70 degrees each way. Now that walls fade from any side that may be possible; not tried.
+- Furniture built from code parts and merged cannot be cleared one piece at a time. A tall one in the way is cut by the tube as before.
+- `tests/e2e/camera.spec.ts` has not been run against the new rest rule.
+
 ## Camera, first look (before any camera change)
 
 Stills of the flat as it stands, one per playing size, in `docs/screens/t22-controls/before-flat-<size>.jpg`. Taken with a choice card up, without `origin/d21-bodies`, and not measured: they are the starting point for milestone 2, not proof of anything fixed.

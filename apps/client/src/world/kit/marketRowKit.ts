@@ -14,6 +14,7 @@
 import {
   KIT_SHOP_NAMES,
   MARKET_ROW_KIT,
+  venueAt,
   type DistrictKit,
   type KitBuildingStyle,
 } from '@roomate/content';
@@ -200,6 +201,9 @@ export function marketRowKitPlan(layout: DistrictLayout): MarketRowKitPlan {
             name,
             signSlot: slot,
             display,
+            ...(building.place !== null && venueAt(building.place)?.hatch === true
+              ? { hatch: true }
+              : {}),
             ...(slogan === undefined ? {} : { sloganSlot: slogan }),
             /* At the end nearer Number 14, where the first view of the Row comes from. */
             ...(bannerSlot < 0 || bannerSlot >= BANNER_SLOTS
@@ -226,7 +230,7 @@ export function marketRowKitPlan(layout: DistrictLayout): MarketRowKitPlan {
   const counterPlaces = new Set<string>();
   for (const counter of streetCounters(layout)) {
     const plot = rebuiltPlaces.get(counter.venue.place);
-    if (plot === undefined || counter.venue.kind === 'market') continue;
+    if (plot === undefined || counter.kind !== 'hatch') continue;
     counterPlaces.add(counter.venue.place);
     counters.push({
       x: counter.x,

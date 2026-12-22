@@ -356,7 +356,7 @@ test('every door on Market Row: the way ends at it, and no print lies in anythin
     /* On the step, close enough to touch the door; or on the customer's side of the counter. */
     if (counter === undefined) expect(apartM(at, door), place).toBeLessThan(0.9);
     else {
-      expect(apartM(at, counter), place).toBeLessThan(0.9);
+      expect(apartM(at, counter.stand), place).toBeLessThan(0.9);
       const { ground } = plan.walk;
       expect(ground.cost[squareAt(ground, at)], place).toBeLessThan(GUIDE_WALK.cost.carriageway);
     }

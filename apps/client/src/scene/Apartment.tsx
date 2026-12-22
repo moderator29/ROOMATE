@@ -9,7 +9,7 @@
  * top. Walls the camera looks over are cut to a lip so it can see in.
  */
 
-import { useMemo, useRef, useState } from 'react';
+import { memo, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Matrix4 } from 'three';
 import {
@@ -349,10 +349,9 @@ function doorLinings(wall: WallDef, heights: WallHeights, trim: string): Part[] 
 }
 
 /** The ceiling over one room: a slab at the ceiling line, the floor above in section. */
-function roomCeiling(room: Footprint, colour: string, extra: PartExtra = {}): Part {
+function roomCeiling(room: Footprint, top: number, colour: string, extra: PartExtra = {}): Part {
   const w = room.x[1] - room.x[0];
   const d = room.z[1] - room.z[0];
-  const top = INTERIOR_KIT.ceiling;
   return box(
     colour,
     [room.x[0] + w / 2, top + INTERIOR_KIT.ceilingSlab / 2, room.z[0] + d / 2],
@@ -639,7 +638,8 @@ export function Apartment({
 /** What hangs from a ceiling, and so goes when the ceilings do. */
 const CEILING_HUNG: ReadonlySet<string> = new Set(['ceiling-light', 'ceiling-fan', 'pendant-lamp']);
 
-function WholeInterior({
+/** Kept while only the hour moves: nothing it builds goes by the clock. */
+const WholeInterior = memo(function WholeInterior({
   apartment,
   rooms,
   extras,
@@ -653,7 +653,13 @@ function WholeInterior({
   );
   const style: InteriorStyle | undefined =
     apartment.style === undefined ? undefined : INTERIOR_STYLES[apartment.style];
-  const heights = style === undefined ? LEGACY_HEIGHTS : KIT_HEIGHTS;
+  const heights = useMemo<WallHeights>(
+    () =>
+      style === undefined
+        ? LEGACY_HEIGHTS
+        : { ...KIT_HEIGHTS, full: apartment.ceiling ?? KIT_HEIGHTS.full },
+    [style, apartment.ceiling],
+  );
   const swap = useMemo(
     () => interiorSwap(apartment.id, apartment.style),
     [apartment.id, apartment.style],
@@ -733,14 +739,14 @@ function WholeInterior({
       // room is lit by its glazing, its downlights and its lamps, not
       // left in the shade of the slab over it.
       for (const room of visible) {
-        flat.push(roomCeiling(room, PROPS.applianceWhite, { surface: 'floor' }));
+        flat.push(roomCeiling(room, heights.full, PROPS.applianceWhite, { surface: 'floor' }));
       }
     } else if (style !== undefined && focusRoom !== null) {
       // The ceiling over every room behind the one the player is in, so the
       // building reads as storeys rather than open-topped boxes.
       for (const room of visible) {
         if (room === focusRoom || inFrontOf(room, focusRoom)) continue;
-        flat.push(roomCeiling(room, CEILING.colour));
+        flat.push(roomCeiling(room, heights.full, CEILING.colour));
       }
     }
     const floorAndCeiling = placeParts(flat, world);
@@ -836,7 +842,9 @@ function WholeInterior({
   return (
     <>
       <Scenery objects={props} structure={structure} walls={wallPlaced} swap={swap} />
-      {style === undefined ? null : <InteriorFloors rooms={visible} style={style} />}
+      {style === undefined ? null : (
+        <InteriorFloors rooms={visible} style={style} lamplit={apartment.light !== undefined} />
+      )}
       <KitLife objects={objects} />
       <WallArt objects={objects} />
       <DevHide />
@@ -851,4 +859,4 @@ function WholeInterior({
       )}
     </>
   );
-}
+});

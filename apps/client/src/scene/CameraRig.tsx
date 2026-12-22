@@ -50,7 +50,7 @@ import {
   type CameraViewId,
   type CameraZoom,
 } from '@roomate/content';
-import { clearCameraFraction, type CameraBlocker } from '@roomate/world';
+import { clearCameraFraction, outFromWall, type CameraBlocker } from '@roomate/world';
 import { useZoomGesture } from '../input/useZoomGesture.ts';
 import { useOrbitDrag } from '../input/useOrbitDrag.ts';
 import { orbitReturn } from '../input/orbitGesture.ts';
@@ -1054,9 +1054,11 @@ export function CameraRig({
      * The way back, with the buildings in it. A wanted offset that runs
      * through a facade is shortened to the last point the raccoon is still
      * visible from, and the shortening itself is eased — a camera that
-     * snapped in at a corner would read as a cut.
+     * snapped in at a corner would read as a cut. At a shop front it swings
+     * out first, clear of the signs.
      */
     if (blockers !== undefined && blockers.length > 0) {
+      if (outdoors) offset.copy(outFromWall(blockers, look.current, offset));
       const wantedClear = clearCameraFraction(
         blockers,
         { x: look.current.x, y: look.current.y, z: look.current.z },

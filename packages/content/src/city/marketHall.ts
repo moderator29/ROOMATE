@@ -86,6 +86,8 @@ const FITTINGS: readonly InteriorObjectDef[] = [
 export const MARKET_HALL_INTERIOR: InteriorDef = {
   id: 'market-hall',
   name: 'Market hall',
+  style: 'hall',
+  ceiling: 4.2,
   width: W,
   depth: D,
   cellSize: 0.25,

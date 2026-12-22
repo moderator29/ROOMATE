@@ -27,8 +27,7 @@ import {
   type SimClock,
 } from '@roomate/sim';
 import { generateDistrict } from './generate.js';
-import { facingRadians } from './kit.js';
-import { STREET_COUNTER, crowdGroundFor } from './crowdGround.js';
+import { streetCounterOf, crowdGroundFor } from './crowdGround.js';
 import { districtSurfaceAt } from './surface.js';
 
 const layout = generateDistrict(MARKET_ROW);
@@ -121,22 +120,26 @@ describe('the crowd ground', () => {
       return venue !== undefined && venue.kind !== 'market' && interiorAt(venue.place) === null;
     });
     expect(shops.length).toBeGreaterThan(3);
-    for (const { id, entrance } of shops) {
-      const facing = facingRadians(entrance.facing) + Math.PI;
+    for (const building of shops) {
+      const { id } = building;
+      const counter = streetCounterOf(building);
+      const { facing } = counter;
       const [sin, cos] = [Math.sin(facing), Math.cos(facing)];
       const inside = (at: { readonly x: number; readonly z: number }): boolean => {
-        const [dx, dz] = [at.x - entrance.x, at.z - entrance.z];
+        const [dx, dz] = [at.x - counter.at.x, at.z - counter.at.z];
         const along = Math.abs(dx * cos - dz * sin);
-        const through = Math.abs(dx * sin + dz * cos - STREET_COUNTER.counter);
-        const room = STREET_COUNTER.clear - 0.01;
-        return along < STREET_COUNTER.width / 2 + room && through < STREET_COUNTER.depth / 2 + room;
+        const through = Math.abs(dx * sin + dz * cos);
+        const room = 0.24;
+        return along < counter.width / 2 + room && through < counter.depth / 2 + room;
       };
       const shop = station(`door-${id}`);
       const keeper = shop?.keeper;
       expect(keeper, `${id} has nobody behind it`).toBeDefined();
       if (shop === undefined || keeper === undefined) continue;
       expect(inside(keeper), `${id}: the keeper`).toBe(false);
-      expect(districtSurfaceAt(layout, keeper.x, keeper.z), `${id}: the keeper`).toBe('pavement');
+      /* At a cart he is out on the pavement; behind a hatch, in his own doorway. */
+      if (counter.kind === 'cart')
+        expect(districtSurfaceAt(layout, keeper.x, keeper.z), `${id}: the keeper`).toBe('pavement');
       for (let place = 0; place < CROWD.queue.maxLength; place += 1) {
         const at = queueSpot(shop, place);
         expect(inside(at), `${id}: place ${String(place)} in the queue`).toBe(false);
@@ -147,8 +150,8 @@ describe('the crowd ground', () => {
       /* Nor does anybody walk through it: the crowd is pushed out, and no route aims in. */
       const middle = outOfBlocks(
         ground.blocks,
-        entrance.x + sin * STREET_COUNTER.counter,
-        entrance.z + cos * STREET_COUNTER.counter,
+        counter.at.x + sin * 0.01,
+        counter.at.z + cos * 0.01,
       );
       expect(inside(middle), `${id}: a passer-by`).toBe(false);
       for (const way of ground.ways)
@@ -257,7 +260,7 @@ describe('the crowd ground', () => {
     expect(counters.length).toBeGreaterThan(3);
     for (const { x, z, facing, halfThrough } of counters) {
       const [sin, cos] = [Math.sin(facing), Math.cos(facing)];
-      for (const through of [0.3, -0.05, -0.6, -1]) {
+      for (const through of [0.3, 0, -0.05, -0.3]) {
         const out = outOfBlocks(ground.blocks, x + sin * through, z + cos * through);
         const now = (out.x - x) * sin + (out.z - z) * cos;
         expect(now, `from ${String(through)}`).toBeGreaterThan(halfThrough - 0.01);

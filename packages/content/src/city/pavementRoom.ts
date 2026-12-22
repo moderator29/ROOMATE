@@ -18,4 +18,6 @@ export const PAVEMENT_ROOM = {
    * down in it. Walkers use it.
    */
   laneM: RACCOON_WIDTH_M * 2,
+  /** From the wall to the middle of whoever stands with their back or their nose to it. */
+  wallM: 0.4,
 } as const;

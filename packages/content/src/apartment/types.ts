@@ -6,7 +6,7 @@
  * Units are metres, Y up, as in BUILD_SPEC "Apartment world spec".
  */
 
-import type { HomeShell } from '../interior/shell.js';
+import type { HomeLight, HomeShell } from '../interior/shell.js';
 import type { GoodsKind } from '../props/goods.js';
 import type { GoodsBayKind } from '../props/goodsBays.js';
 
@@ -57,7 +57,8 @@ export type FloorSurface =
 export type WallTreatmentId = 'plaster' | 'old-brick' | 'forest-paint';
 
 /** The interior kit's styles: `interior/styles.ts`. */
-export type InteriorStyleId = 'modern-home' | 'clinical';
+export type InteriorStyleId =
+  'modern-home' | 'clinical' | 'grocer' | 'hall' | 'bar' | 'hotel' | 'showroom';
 
 /**
  * One room of any interior, named by a plain string.
@@ -686,6 +687,8 @@ export interface InteriorDef {
    * `interior/styles.ts`, full-height walls and ceilings. Wins over `finish`.
    */
   readonly style?: InteriorStyleId;
+  /** Floor to ceiling in metres, on a style. Left out, the kit's own: a hall stands taller. */
+  readonly ceiling?: number;
   /** Floor plan size in metres. */
   readonly width: number;
   readonly depth: number;
@@ -707,6 +710,11 @@ export interface InteriorDef {
    * drawn only when they are in view.
    */
   readonly shell?: HomeShell;
+  /**
+   * Real lamps by the hour for a home that is not on the kit: it is lit as
+   * one, and built as it always was.
+   */
+  readonly light?: HomeLight;
 }
 
 /**
@@ -742,6 +750,8 @@ export interface ApartmentDef {
   readonly rooms: readonly RoomDef[];
   readonly walls: readonly WallDef[];
   readonly objects: readonly ObjectDef[];
+  /** Real lamps by the hour, as on `InteriorDef`. */
+  readonly light?: HomeLight;
   /** Where a raccoon appears when it joins. */
   readonly spawnPoints: readonly { readonly x: number; readonly z: number }[];
   /**

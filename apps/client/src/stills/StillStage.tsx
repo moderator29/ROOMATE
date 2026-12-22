@@ -221,6 +221,15 @@ export function StillStage(): React.JSX.Element {
           id: one.name.replace('still-', ''),
           box: boxOf(one, camera),
         })),
+      tally: () => {
+        let arrived = 0;
+        for (const one of cast.current?.children ?? []) {
+          let skinned = false;
+          one.traverse((node) => (skinned ||= node instanceof SkinnedMesh));
+          if (skinned) arrived += 1;
+        }
+        return { programs: gl.info.programs?.length ?? 0, cast: arrived };
+      },
       parts: () =>
         scene.children.map((child) => {
           let meshes = 0;

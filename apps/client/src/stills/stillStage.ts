@@ -104,6 +104,8 @@ declare global {
       matte: () => string;
       /** The box round each staged raccoon as drawn, in per cent: left, top, right, bottom. */
       boxes: () => { id: string; box: readonly [number, number, number, number] }[];
+      /** Shader programs the renderer has built, and how many of the cast have arrived. */
+      tally: () => { readonly programs: number; readonly cast: number };
       /** The page's own top-level parts, by name, with how much each draws. */
       parts: () => string[];
       /** What a ray straight down from a point lands on: the floor's height. */

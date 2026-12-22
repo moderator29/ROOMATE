@@ -158,14 +158,14 @@ export const WORLD = {
     },
     {
       id: 'park',
-      name: 'The Green',
-      line: 'Grass, water and half the city pretending to jog.',
+      name: 'Terrace Gardens',
+      line: 'Seats, fire pits and half the city pretending to jog.',
       status: 'building',
       plot: 'park',
       picture: 'park',
       tall: 'park-tall',
-      alt: 'Raccoons on the lawns of a park by the water',
-      things: ['Lawns, benches and a lake'],
+      alt: 'Three raccoons in Terrace Gardens below a wide stair of wooden seats',
+      things: ['A pool up on the deck', 'Paths, planting and somewhere to sit'],
     },
   ] as readonly Place[],
 } as const;

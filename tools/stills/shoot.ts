@@ -55,6 +55,8 @@ type Stage = typeof globalThis & {
     find: () => unknown;
     matte: () => string;
     boxes: () => unknown;
+    /** Shader programs the renderer has built, and how many of the cast have arrived. */
+    tally: () => { readonly programs: number; readonly cast: number };
     parts: () => string[];
     floor: (x: number, y: number, z: number) => number | null;
   };
@@ -65,9 +67,23 @@ const FRAME_MS = 1000 / 60;
 const SETTLE_MS = 60;
 const SMALL = { width: 320, height: 180 } as const;
 
+/** A frame longer than this to draw is worth a line in the log, milliseconds. */
+const SLOW_MS = 3000;
+
 async function step(page: Page, count: number, frame = FRAME_MS): Promise<void> {
   for (let i = 0; i < count; i += 1) {
-    await page.evaluate((ms) => (globalThis as Stage).__filmStep?.(ms), frame);
+    const from = Date.now();
+    const [before, after] = await page.evaluate((ms) => {
+      const stage = globalThis as Stage;
+      const was = stage.roomateStill?.tally();
+      stage.__filmStep?.(ms);
+      return [was, stage.roomateStill?.tally()];
+    }, frame);
+    const took = Date.now() - from;
+    if (took > SLOW_MS)
+      console.log(
+        `one frame took ${(took / 1000).toFixed(1)}s: ${JSON.stringify({ before, after })}`,
+      );
   }
 }
 
@@ -159,6 +175,7 @@ async function main(): Promise<void> {
             still?.set(spec);
             return still !== undefined;
           }, first.spec);
+          if (staged) console.log(`stage up ${since()}`);
         }
       } catch (error) {
         /* The dev server reloads the page the first time it bundles a library. */

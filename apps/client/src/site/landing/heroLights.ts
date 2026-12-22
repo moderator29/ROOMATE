@@ -38,3 +38,15 @@ export const CLEAR_SKY: { readonly wide: Rect; readonly tall: Rect } = {
   wide: [37, 7, 29, 16],
   tall: [22, 11, 56, 23],
 };
+
+/** The same for the headline, which is large and needs less: where it is three lines, and two. */
+export const HEADLINE_SKY: { readonly wide: readonly Rect[]; readonly tall: readonly Rect[] } = {
+  wide: [
+    [37, 10, 29, 30],
+    [35, 21, 33, 17],
+  ],
+  tall: [
+    [12, 16, 74, 24],
+    [9, 30, 82, 14],
+  ],
+};

@@ -1,7 +1,7 @@
 /**
- * The line on the hero is read straight off a photograph, with no shade
+ * The hero's words are read straight off a photograph, with no shade
  * behind it, so the sky has to be plain enough. This looks at every pixel of
- * the sky the line can stand in, in every light there is a frame for, against
+ * the sky they can stand in, in every light there is a frame for, against
  * the type that light is written over in: ink by day, snow after sunset.
  */
 
@@ -10,9 +10,11 @@ import { readFileSync } from 'node:fs';
 import sharp from 'sharp';
 import { expect, it } from 'vitest';
 import type { Rect } from '../media/landingPictures.ts';
-import { CLEAR_SKY, LIGHTS, TYPE } from './heroLights.ts';
+import { CLEAR_SKY, HEADLINE_SKY, LIGHTS, TYPE } from './heroLights.ts';
 
 const LEAST = 4.5;
+/** For type as large as the headline. */
+const LEAST_LARGE = 3;
 
 /**
  * Frames shot before the line existed. They are waiting to be replaced, and
@@ -70,13 +72,19 @@ for (const hour of ['morning', 'afternoon', 'evening', 'night'] as const) {
   const frame = LIGHTS[hour];
   if (frame === undefined) continue;
   for (const shape of ['tall', 'wide'] as const) {
-    it(`reads at 4.5 to 1 or better on the ${shape} ${hour} frame`, async () => {
+    it(`can be read on the ${shape} ${hour} frame`, async () => {
       const picture = file(frame[shape]);
       const id = createHash('sha256').update(picture).digest('hex').slice(0, 16);
       if (BEFORE_THE_LINE.has(id)) return;
-      expect(await worst(picture, CLEAR_SKY[shape], type(TYPE[hour]))).toBeGreaterThanOrEqual(
+      const over = type(TYPE[hour]);
+      expect(await worst(picture, CLEAR_SKY[shape], over), 'the line').toBeGreaterThanOrEqual(
         LEAST,
       );
+      for (const place of HEADLINE_SKY[shape]) {
+        expect(await worst(picture, place, over), 'the headline').toBeGreaterThanOrEqual(
+          LEAST_LARGE,
+        );
+      }
     });
   }
 }

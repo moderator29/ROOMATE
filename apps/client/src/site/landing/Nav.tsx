@@ -11,7 +11,6 @@ import { BRAND, NAV } from '../copy/landing.ts';
 import { useSiteAccount } from '../account/siteAccount.ts';
 import { PlayKey } from '../PlayKey.tsx';
 import { SiteLink } from '../SiteLink.tsx';
-import { useHello } from './hello.ts';
 import { setMenu, useMenu } from './menuStore.ts';
 import { Timetable } from './Timetable.tsx';
 import styles from './nav.module.css';
@@ -24,7 +23,6 @@ export interface NavProps {
 }
 
 export function Nav({ current, overHero = false }: NavProps): React.JSX.Element {
-  const dark = useHello((s) => s.look === 'night' || s.look === 'evening');
   const open = useMenu((s) => s.open);
   const status = useSiteAccount((s) => s.status);
   const name = useSiteAccount((s) => s.name);
@@ -35,10 +33,7 @@ export function Nav({ current, overHero = false }: NavProps): React.JSX.Element 
       <a className={styles.skip} href="#main">
         {NAV.skip}
       </a>
-      <header
-        className={cx(styles.bar, overHero && styles.over, overHero && dark && styles.overNight)}
-        data-testid="site-nav"
-      >
+      <header className={cx(styles.bar, overHero && styles.over)} data-testid="site-nav">
         <SiteLink href="/" className={styles.home} ariaLabel={BRAND.homeLabel}>
           <RoomateMark height={48} reveal={overHero} label={BRAND.markLabel} />
         </SiteLink>

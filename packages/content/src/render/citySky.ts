@@ -150,11 +150,21 @@ export const CITY_SKY_KEYS: readonly CitySkyKey[] = [
   {
     hour: 16,
     zenith: '#387ccc',
-    horizon: '#ccdce8',
-    glow: '#ffe6bc',
+    horizon: '#b8d6ee',
+    glow: '#d8e6f0',
     cloudLit: '#fff2dc',
     cloudShade: '#b0b8cc',
     cloudCover: 0.38,
+    night: 0,
+  },
+  {
+    hour: 17,
+    zenith: '#4a84c4',
+    horizon: '#f4dcb6',
+    glow: '#ffd09a',
+    cloudLit: '#ffe2bc',
+    cloudShade: '#a49cb4',
+    cloudCover: 0.4,
     night: 0,
   },
   {

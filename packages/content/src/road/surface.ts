@@ -95,8 +95,12 @@ export const WET = {
   puddleSky: 2.5,
   /** A lamp's reflection in the wet reaches this many times its pool's range. */
   reflectionReach: 4,
-  /** The brightest the sun's own glare off the road may get. A low sun down a wet street burned half of it out to white. */
-  sunGlare: 0.5,
+  /**
+   * The share of the sun's own glare the road shows. All of it, down a wet
+   * street at a low sun, burned half the road out to white. A share and not
+   * a ceiling: a ceiling flattens a shadow's soft edge into teeth.
+   */
+  sunGlare: 0.15,
 } as const;
 
 /** Lights on the ground: streetlamp pools and their wet reflections. */

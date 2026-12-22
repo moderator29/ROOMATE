@@ -1416,6 +1416,13 @@ export const CITY_PASSERS = {
   laneJitterM: 0.25,
   /** Shoulder to shoulder in a group, and how far a third walks behind. */
   besideM: 0.62,
+  /** How fast one steps aside for somebody, on top of their walk, metres a second. */
+  giveWayMps: 1.2,
+  /** Getting less than this share of a step along, they are up against something. */
+  heldShare: 0.2,
+  /** The room they give each townsperson within `givesRoomWithinM` of the player, centre to centre. */
+  givesRoomM: 0.55,
+  givesRoomWithinM: 15,
   behindM: 0.7,
   pace: { min: 0.95, max: 1.45 },
   /** Chance a second a walking group stops at a window, and for how long. */

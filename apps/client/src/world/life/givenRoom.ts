@@ -4,7 +4,7 @@
  * very spot a player stood at the counter, one body inside the other.
  */
 
-import { CROWD } from '@roomate/content';
+import { CITY_PASSERS, CROWD } from '@roomate/content';
 import type { CrowdCastSpot } from '@roomate/sim';
 import { spotsOfKind, type CharacterSpot } from '../presence/characterSpots.ts';
 
@@ -18,4 +18,20 @@ export function givenRoom(out: CrowdCastSpot[]): CrowdCastSpot[] {
     for (const { x, z } of spotsOfKind(kind, found)) out.push({ x, z, room });
   }
   return out;
+}
+
+/**
+ * And for the passers-by (`passers.ts`), the townsfolk near the player too:
+ * the two are walked by different rules, and used to walk through each other.
+ */
+export function andTownsfolk(
+  cast: CrowdCastSpot[],
+  people: readonly CharacterSpot[],
+  viewer: CharacterSpot,
+): CrowdCastSpot[] {
+  const { givesRoomM: room, givesRoomWithinM } = CITY_PASSERS;
+  for (const { x, z } of people) {
+    if (Math.hypot(x - viewer.x, z - viewer.z) < givesRoomWithinM) cast.push({ x, z, room });
+  }
+  return cast;
 }

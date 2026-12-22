@@ -39,7 +39,7 @@ import type { RideLink } from './rideLink.ts';
 import { Breath } from '../winter/Breath.tsx';
 import { Lamps } from './Lamps.tsx';
 import { createPassers } from './passers.ts';
-import { givenRoom } from './givenRoom.ts';
+import { andTownsfolk, givenRoom } from './givenRoom.ts';
 import { districtRoads } from '../road/districtRoads.ts';
 import { pedCrossings } from '../road/pedCrossings.ts';
 import { createSnowCrew } from './snowCrew.ts';
@@ -227,7 +227,7 @@ export function CityLife({
       hour,
       viewer: viewerRef.current,
       vehicles: vehicles.current,
-      cast: cast.current,
+      cast: andTownsfolk(cast.current, stepped.snapshot.people, viewerRef.current),
       weather: stepped.snapshot.weather,
       snow: snowCrew,
       wet: isWetWeather(stepped.snapshot.weather.id),

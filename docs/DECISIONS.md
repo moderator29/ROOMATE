@@ -4285,3 +4285,14 @@ The independent audit found play money living in the browser (`profile.coinsMino
 - **Elbow room in the hold rule is the bodies contract's two functions,** asked at the claim (`hasElbowRoom`) and on arriving (`placeIsFree`). A blocked arrival stays an approach on its deadline; no new refusal code.
 - **A stopping server process drains** (`DRAIN_SECONDS`, 15): no new rooms, clients told `closing`, then exit. Rooms are not handed over; players rejoin by code.
 - **22 December 2026 (lead's ruling): a watched chore's wage is once per chore per SIM day of the purse's own life,** the same key as the day bonus (`purseSimDay`). Why: the economy tables and the claim cap count four chores a day in sim days, and once per real day would make the server-paid game about a tenth as generous as the device-paid one. One clock for all earning; the hourly ceiling stays the limit on abuse. `ledger.test.ts` holds that a full sim day of server pay equals what `honestClaimCapMinor` counts as a day of chores.
+
+## 22 December 2026: navigation becomes five places
+
+Decided by the coordinator under the founder's delegation ("any big decisions please think of the best way that help the platform").
+
+- The ten bottom tabs, clipped on a phone, become five places with one-word names: **Flat, Me, City, Wallet, Mates**, plus one gear for settings and help. The plan and the five journeys are in `docs/design/JOURNEYS.md` (design lane, session B).
+- Why: ten tabs cannot fit a 360 px phone, several named screens that were empty, and the founder scored the first screens 2 to 2.5.
+- A label is the title of what it opens. A screen is named for what is on it today ("My week" while only the player is ranked, "Flatmates" until another player can be added).
+- Old routes redirect; whoever replaces a screen deletes the old one in the same change.
+- Design owns the shell and routes; the HUD lane owns the one key that opens the places over the paused game.
+- Build order: first open to first night, then Wallet, then the rest.

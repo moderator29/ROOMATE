@@ -70,6 +70,10 @@ export interface ComedyState {
   readonly catchCam: string | null;
   /** The five answers, when the choice is the player's own. */
   readonly choice: ChoiceOffer | null;
+  /** Whole seconds until the game answers for the player; null when nobody knows. */
+  readonly answerIn: number | null;
+  /** Counts taps on a key that is resting under the choice: the sheet nudges on each. */
+  readonly nudges: number;
   readonly chips: readonly ComedyChip[];
   /** The run on stage, so a second one waits its turn. */
   readonly playing: string | null;
@@ -161,6 +165,8 @@ export const useComedyView = create<ComedyState>((set, get) => ({
   bubbles: [],
   catchCam: null,
   choice: null,
+  answerIn: null,
+  nudges: 0,
   chips: [],
   playing: null,
   replaying: false,

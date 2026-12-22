@@ -66,7 +66,7 @@ export function PairChips({ game }: PairChipsProps): React.JSX.Element | null {
   };
 
   return (
-    <div className={styles.layer} data-testid="pair-chips">
+    <div className={styles.layer} data-testid="pair-chips" data-hud-rest="">
       <div className={styles.dock}>
         {open ? (
           <ul className={styles.stack} data-testid="pair-list">

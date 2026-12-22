@@ -259,6 +259,7 @@ export function WayOut({
       <div
         className={styles.key}
         data-testid="go-slot"
+        data-hud-rest=""
         /* Which ways out are in reach, for the end-to-end specs to wait on. */
         data-ways={shown.map(({ portal }) => portal.id).join(' ')}
       >

@@ -178,7 +178,7 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
         away. Everything between is room.
       */}
       {hidden ? null : (
-        <div className={styles.topLeft} ref={left} data-top-strip="">
+        <div className={styles.topLeft} ref={left} data-top-strip="" data-hud-rest="">
           <StatusChip
             onJourney={() => {
               setJourneyOpen(true);
@@ -191,7 +191,12 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
         </div>
       )}
 
-      <div className={styles.topRight} data-testid="hud-corner" data-top-strip="">
+      <div
+        className={styles.topRight}
+        data-testid="hud-corner"
+        data-top-strip=""
+        data-hud-rest="keys"
+      >
         {/*
           One thing on screen at a time (the founder, 9 December). Somebody
           at the door, or the journey open, takes the room: the hour, the
@@ -215,7 +220,7 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
         {focused || hidden ? null : <HudSlot id="nosy" />}
         {focused ? null : <HideHudKey />}
         {hidden ? null : (
-          <span className={styles.settingsButton}>
+          <span className={styles.settingsButton} data-hud-live="">
             <IconButton
               icon={Settings}
               size="s"
@@ -242,7 +247,7 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
           and not in a sheet. */}
       {focused || hidden ? null : <PairChips game={game} />}
 
-      <div className={cx(styles.radial, hidden && styles.away)}>
+      <div className={cx(styles.radial, hidden && styles.away)} data-hud-rest="">
         <RadialMenu
           actions={actions}
           /* The key stands on the bottom bar, where an arc squeezes its top
@@ -265,7 +270,11 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
         />
       </div>
 
-      <div className={cx(styles.actions, hidden && styles.away)} data-testid="hud-actions">
+      <div
+        className={cx(styles.actions, hidden && styles.away)}
+        data-testid="hud-actions"
+        data-hud-rest=""
+      >
         <EmoteButton game={game} />
         {/* The contextual panel while it is being proved against the flat,
             the action button otherwise: INTERACTION-CONTRACT §6 step 4. */}

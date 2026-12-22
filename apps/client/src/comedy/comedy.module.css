@@ -150,6 +150,17 @@
   color: var(--v2-text-soft);
 }
 
+/* What happens if they say nothing, said quietly. */
+.answerIn {
+  margin: 0;
+  padding: 0 var(--s-1);
+  font-family: var(--v2-font-body);
+  font-size: var(--t-small);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  color: var(--v2-text-soft);
+}
+
 @keyframes sheetIn {
   from {
     opacity: 0;

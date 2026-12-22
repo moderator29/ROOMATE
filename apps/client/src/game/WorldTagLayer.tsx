@@ -46,7 +46,7 @@ export function WorldTagLayer({ game }: WorldTagLayerProps): React.JSX.Element {
   );
 
   return (
-    <div className={styles.worldLayer} data-testid="world-tags">
+    <div className={styles.worldLayer} data-testid="world-tags" data-world-rest="">
       {/*
         `nearby` arrives sorted by distance, so the first entry is the one
         the action button is aimed at — and it is the one entry this layer

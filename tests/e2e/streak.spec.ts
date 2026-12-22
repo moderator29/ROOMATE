@@ -42,7 +42,7 @@ async function openWith(page: Page, back: number, current: number): Promise<void
   await page.goto('/#play');
   await expect(page.getByTestId('hud')).toBeVisible({ timeout: 30_000 });
   /* The opening beat puts the chip away until it is answered. */
-  await answerAnyBeat(page, 40_000);
+  await answerAnyBeat(page);
 }
 
 /** The top row carries the chip; held upright it is in the "How you are" card. */

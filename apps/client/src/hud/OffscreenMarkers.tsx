@@ -91,7 +91,12 @@ export function OffscreenMarkers(): React.JSX.Element | null {
   if (quest !== MEET_QUEST_ID || ids === '') return null;
 
   return (
-    <div className={styles.markLayer} aria-hidden="true" data-testid="offscreen-markers">
+    <div
+      className={styles.markLayer}
+      aria-hidden="true"
+      data-testid="offscreen-markers"
+      data-world-rest=""
+    >
       {(ids.split(',') as CharacterId[]).map((id) => {
         const character = CHARACTERS.find((c) => c.id === id);
         if (!character) return null;

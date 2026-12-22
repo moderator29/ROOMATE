@@ -940,6 +940,10 @@ export const CAMERA_SPEAKER = {
   armScales: [1, 1.2, 1.45],
   /** A step back counts as this many degrees of turning. */
   stepBackDegrees: 20,
+  /** How far the aim may leave him for the speaker, as a share of the way between them. */
+  aimShares: [0, 0.25, 0.5],
+  /** And each of those steps counts as this many degrees: he is the middle of the picture until he cannot be. */
+  stepAsideDegrees: 25,
   /** How long the turn takes to settle, in milliseconds. */
   settleMs: 420,
   /** Quiet for this long, in milliseconds, and the lens goes back. */

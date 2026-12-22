@@ -2,9 +2,9 @@
  * Turns the indoor lens to whoever is speaking.
  *
  * A joke whose teller is off the picture is a caption. While somebody speaks
- * the lens takes the smallest turn, and a step back if it must, that has the
- * player and the speaker side by side in the picture, neither behind the
- * other. Where no turn the room allows does that, it stays where it is.
+ * the lens takes the smallest turn, with a step back and an aim between the
+ * two if it must, that has the player and the speaker side by side in the
+ * picture, neither behind the other. Where no turn the room allows does that, it stays where it is.
  *
  * Pure: bearings in degrees, the lens standing at `yaw` from the player.
  */
@@ -19,9 +19,11 @@ export interface SpeakerShot {
   readonly turn: number;
   /** How much longer the arm is. */
   readonly arm: number;
+  /** How far the aim leaves the player for the speaker: 0 is him, 0.5 is half way. */
+  readonly aim: number;
 }
 
-export const NO_TURN: SpeakerShot = { turn: 0, arm: 1 };
+export const NO_TURN: SpeakerShot = { turn: 0, arm: 1, aim: 0 };
 
 export interface SpeakerScene {
   /** From the player to the speaker, in metres. */
@@ -34,41 +36,55 @@ export interface SpeakerScene {
   readonly to: number;
   /** The arm along the floor, in metres. */
   readonly arm: number;
+  /** The longest the ceiling lets that arm be. */
+  readonly longest: number;
   /** Half of what the lens sees across, in degrees. */
   readonly halfView: number;
 }
 
-/** Whether both are seen, and neither hides the other, from `yaw` at `arm` metres. */
-export function bothInShot(scene: SpeakerScene, yaw: number, arm: number): boolean {
+/** Whether both are seen, and neither hides the other, in this shot. */
+export function bothInShot(scene: SpeakerScene, { turn, arm: scale, aim }: SpeakerShot): boolean {
   const { inside, nearest, nearestShare, bodyMetres } = CAMERA_SPEAKER;
-  const sin = Math.sin(yaw * DEG);
-  const cos = Math.cos(yaw * DEG);
-  /* Along the way the lens looks, and across it: the player is at `arm`, on the line. */
-  const depth = arm - (scene.dx * sin + scene.dz * cos);
-  const across = scene.dx * cos - scene.dz * sin;
-  if (depth < Math.max(nearest, arm * nearestShare)) return false;
-  const seen = Math.abs(across / depth);
-  if (seen > Math.tan(scene.halfView * DEG) * inside) return false;
+  const yaw = (scene.yaw + turn) * DEG;
+  const arm = scene.arm * scale;
+  const near = Math.max(nearest, arm * nearestShare);
+  const edge = Math.tan(scene.halfView * DEG) * inside;
+  /* Along the way the lens looks, and across it, from the point it aims at. */
+  const depthOff = scene.dx * Math.sin(yaw) + scene.dz * Math.cos(yaw);
+  const acrossOff = scene.dx * Math.cos(yaw) - scene.dz * Math.sin(yaw);
+  const seen = (share: number): { depth: number; at: number } => {
+    const depth = arm - depthOff * share;
+    return { depth, at: (acrossOff * share) / depth };
+  };
+  const player = seen(-aim);
+  const speaker = seen(1 - aim);
+  if (Math.min(player.depth, speaker.depth) < near) return false;
+  if (Math.max(Math.abs(player.at), Math.abs(speaker.at)) > edge) return false;
   /* The nearer one is the wider on the glass. */
-  return seen >= (bodyMetres / 2) * (1 / Math.min(depth, arm));
+  return Math.abs(player.at - speaker.at) >= bodyMetres / 2 / Math.min(player.depth, speaker.depth);
 }
 
 /** The smallest move that has both in the picture, or null where there is none. */
 export function speakerShot(scene: SpeakerScene): SpeakerShot | null {
+  const { armScales, aimShares, stepBackDegrees, stepAsideDegrees } = CAMERA_SPEAKER;
   let best: SpeakerShot | null = null;
   let cost = Number.POSITIVE_INFINITY;
-  for (const [i, scale] of CAMERA_SPEAKER.armScales.entries()) {
-    const back = i * CAMERA_SPEAKER.stepBackDegrees;
-    for (let turn = 0; turn <= scene.to - scene.from; turn += STEP) {
-      for (const signed of turn === 0 ? [0] : [turn, -turn]) {
-        const yaw = scene.yaw + signed;
-        if (yaw < scene.from || yaw > scene.to || turn + back >= cost) continue;
-        if (!bothInShot(scene, yaw, scene.arm * scale)) continue;
-        best = { turn: signed, arm: scale };
-        cost = turn + back;
+  const reach = Math.max(1, scene.longest / scene.arm);
+  for (const [i, wanted] of armScales.entries())
+    for (const [j, aim] of aimShares.entries()) {
+      const arm = Math.min(wanted, reach);
+      const moved = i * stepBackDegrees + j * stepAsideDegrees;
+      for (let step = 0; step <= scene.to - scene.from; step += STEP) {
+        if (step + moved >= cost) break;
+        for (const turn of step === 0 ? [0] : [step, -step]) {
+          const yaw = scene.yaw + turn;
+          if (yaw < scene.from || yaw > scene.to) continue;
+          if (step + moved >= cost || !bothInShot(scene, { turn, arm, aim })) continue;
+          best = { turn, arm, aim };
+          cost = step + moved;
+        }
       }
     }
-  }
   return best;
 }
 
@@ -105,11 +121,7 @@ export function watchSpeaker(
   watch.quietMs = 0;
   const now: SpeakerScene = { ...scene, dx: speaking.x - player.x, dz: speaking.z - player.z };
   /* Settled on somebody still in the picture: it does not fidget with his every step. */
-  if (
-    watch.id === speaking.id &&
-    bothInShot(now, scene.yaw + watch.shot.turn, scene.arm * watch.shot.arm)
-  )
-    return watch.shot;
+  if (watch.id === speaking.id && bothInShot(now, watch.shot)) return watch.shot;
   watch.id = speaking.id;
   watch.shot = speakerShot(now) ?? watch.shot;
   return watch.shot;

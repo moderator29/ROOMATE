@@ -10,7 +10,7 @@ import {
   type SpeakerWatch,
 } from './speakerTurn.ts';
 
-const ROOM = { yaw: 0, from: -70, to: 70, arm: 2.6, halfView: 17 };
+const ROOM = { yaw: 0, from: -70, to: 70, arm: 2.6, longest: 4, halfView: 17 };
 const at = (dx: number, dz: number): SpeakerScene => ({ ...ROOM, dx, dz });
 
 describe('the lens turning to whoever speaks', () => {
@@ -20,11 +20,11 @@ describe('the lens turning to whoever speaks', () => {
 
   it('steps round for somebody hidden behind him, and has both after', () => {
     const scene = at(0, -2);
-    expect(bothInShot(scene, 0, ROOM.arm)).toBe(false);
+    expect(bothInShot(scene, NO_TURN)).toBe(false);
     const shot = speakerShot(scene);
     if (shot === null) throw new Error('no shot');
     expect(Math.abs(shot.turn)).toBeGreaterThan(0);
-    expect(bothInShot(scene, shot.turn, ROOM.arm * shot.arm)).toBe(true);
+    expect(bothInShot(scene, shot)).toBe(true);
   });
 
   it('turns to somebody off to the side, never past what the room allows', () => {
@@ -32,27 +32,26 @@ describe('the lens turning to whoever speaks', () => {
       const shot = speakerShot(at(dx, 0));
       if (shot === null) throw new Error('no shot');
       expect(Math.abs(shot.turn)).toBeLessThanOrEqual(70);
-      expect(bothInShot(at(dx, 0), shot.turn, ROOM.arm * shot.arm)).toBe(true);
+      expect(bothInShot(at(dx, 0), shot)).toBe(true);
     }
   });
 
-  it('never takes a view that puts the speaker against the glass', () => {
-    /* The Boss Lady at the far end of the flat, 4.6 m off: the lens went and stood beside her. */
+  it('has both of them from one end of the living room to the other', () => {
+    /* The Boss Lady 4.6 m off, held upright: the lens once went and stood beside her head. */
     const scene: SpeakerScene = {
       dx: 4.6,
-      dz: -0.5,
+      dz: -0.4,
       yaw: 45,
-      from: -90,
-      to: 90,
-      arm: 4.7,
-      halfView: 17,
+      from: -25,
+      to: 115,
+      arm: 4.4,
+      longest: 5.85,
+      halfView: 17.9,
     };
     const shot = speakerShot(scene);
     if (shot === null) throw new Error('no shot');
-    const yaw = ((scene.yaw + shot.turn) * Math.PI) / 180;
-    const arm = scene.arm * shot.arm;
-    const depth = arm - (scene.dx * Math.sin(yaw) + scene.dz * Math.cos(yaw));
-    expect(depth).toBeGreaterThan(arm * CAMERA_SPEAKER.nearestShare);
+    expect(bothInShot(scene, shot)).toBe(true);
+    expect(scene.arm * shot.arm).toBeLessThanOrEqual(scene.longest);
   });
 
   it('gives up on somebody standing behind the lens', () => {

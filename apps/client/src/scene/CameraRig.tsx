@@ -428,6 +428,7 @@ export function CameraRig({
     host.__roomateBlocked = blocked;
     host.__roomateDrawnBox = drawn;
     return () => {
+      delete host.__roomateShare;
       if (host.__roomateSkins === skins) delete host.__roomateSkins;
       if (host.__roomateBlocked === blocked) delete host.__roomateBlocked;
       if (host.__roomateDrawnBox === drawn) delete host.__roomateDrawnBox;
@@ -922,7 +923,10 @@ export function CameraRig({
         arrival.current = first;
         /* The hold starts when the loading card and the curtain are off and he is drawn, not at mount. */
         arrivalSeen.current ||=
-          !playerLoading() && !worldPending() && !useWorldLoad.getState().curtainUp;
+          !playerLoading() &&
+          !worldPending() &&
+          !useWorldLoad.getState().curtainUp &&
+          !useWorldLoad.getState().veilUp;
         /*
          * Walking by the mover's own speed: the aim passing from the place he
          * was put to his body reads as a step, and it spent the hold on the

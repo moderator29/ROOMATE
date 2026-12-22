@@ -37,6 +37,8 @@ interface Sample {
   readonly live: boolean;
   readonly look: number;
   readonly yaw: number;
+  readonly x: number;
+  readonly z: number;
 }
 
 async function arrive(page: Page): Promise<void> {
@@ -46,7 +48,14 @@ async function arrive(page: Page): Promise<void> {
   await page.addInitScript(() => {
     const host = window as unknown as {
       __look: unknown[];
-      __roomatePerf?: { frames: number; arrivalLook: number; cameraYaw: number; bodyX: number };
+      __roomatePerf?: {
+        frames: number;
+        arrivalLook: number;
+        cameraYaw: number;
+        bodyX: number;
+        x: number;
+        z: number;
+      };
     };
     host.__look = [];
     let last = -1;
@@ -63,6 +72,8 @@ async function arrive(page: Page): Promise<void> {
           live: perf.bodyX !== 0,
           look: perf.arrivalLook,
           yaw: perf.cameraYaw,
+          x: perf.x,
+          z: perf.z,
         });
       }
       window.requestAnimationFrame(watch);
@@ -152,9 +163,20 @@ test('walking ends the first look at once', async ({ page }, testInfo) => {
     { timeout: 60_000, polling: 50 },
   );
   await page.keyboard.up('KeyW');
+  /* From his first step, not from the key: a slow machine takes a while to hear the key. */
   const seen = (await samples(page)).slice(from - 1);
+  const start = seen[0];
+  const stepped = seen.findIndex(
+    (s) => Math.hypot(s.x - (start?.x ?? 0), s.z - (start?.z ?? 0)) > 0.05,
+  );
+  const leaving = seen.findIndex((s) => s.look < 1);
+  expect(stepped, 'he walked').toBeGreaterThan(0);
+  expect(leaving, 'the look leaves within three frames of his first step').toBeLessThanOrEqual(
+    stepped + 3,
+  );
+  /* And it was his step that ended it, not the clock running out. */
   let held = 0;
-  for (let i = 1; i < seen.length && (seen[i]?.look ?? 0) >= 1; i += 1)
+  for (let i = 1; i < leaving; i += 1)
     held += Math.min((seen[i]?.at ?? 0) - (seen[i - 1]?.at ?? 0), LONGEST_FRAME_MS);
-  expect(held, 'the hold was cut short').toBeLessThan(HOLD_MS * 0.5);
+  expect(held, 'the hold was cut short').toBeLessThan(HOLD_MS);
 });

@@ -20,6 +20,8 @@ export interface WorldLoad {
   readonly fraction: number;
   /** The flat's curtain (`hud/Curtain.tsx`) is over the room: true until it has fully lifted. */
   readonly curtainUp: boolean;
+  /** The loading card (`app/GameReveal.tsx`) is over the world: true until it has fully lifted, not only until the world is ready. */
+  readonly veilUp: boolean;
 }
 
 /** What share of the bar each stage fills, in order. */
@@ -29,6 +31,7 @@ export const useWorldLoad = create<WorldLoad>(() => ({
   stage: 'code',
   fraction: 0,
   curtainUp: false,
+  veilUp: false,
 }));
 
 /** A new world is on its way: the bar starts again. */

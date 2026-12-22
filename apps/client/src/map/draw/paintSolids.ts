@@ -8,8 +8,19 @@
 
 import { WIND } from '@roomate/content';
 import { MAP_DAY, MAP_NIGHT, fade, mix, roomsLit, type MapPalette } from './colours.ts';
+import {
+  LAMPS_FROM,
+  isLit,
+  lampsAlong,
+  paintLampPost,
+  paintPools,
+  paintSpills,
+  shining,
+  type Spill,
+} from './glow.ts';
 import { nearness, screenX, screenY, type MapFrame, type Projector } from './projection.ts';
 import { rollFrom } from './shapes.ts';
+import { paintAll, type Slices } from './slices.ts';
 import type { CityDrawing, CityPoint, DrawnSolid, DrawnTree } from './types.ts';
 
 type Ink = CanvasRenderingContext2D;
@@ -30,9 +41,9 @@ const farness = (scale: number): number => clamp((1.3 - scale) / 0.9, 0, 1);
 export function liftOf(scale: number): (metres: number) => number {
   const far = farness(scale);
   const low = 1 + far * 0.7;
-  /* In a street a tower stops at about its podium; from a district on it is a tower again. */
+  /* In a street a tower stops a few floors over its podium; from a district on it is a tower again. */
   const near = clamp((scale - 1.7) / 1.6, 0, 1);
-  const cap = 26 - near * 15 + far * 74;
+  const cap = 26 - near * 9 + far * 74;
   return (metres) => {
     const first = Math.min(metres, 16) * low;
     const rest = Math.max(0, metres - 16) * 0.62;
@@ -111,10 +122,20 @@ function cornersOf(b: Placed): readonly CityPoint[] {
  * One sun for the whole map, low in the west-north-west. Metres a shadow runs
  * east and south for each metre of height: long, and longer in winter.
  */
-export const SUN_RUN = {
+const SUN_RUN = {
   summer: { x: 0.74, z: 0.26, most: 46 },
   winter: { x: 1.12, z: 0.38, most: 58 },
 } as const;
+
+/** How long shadows run now: seen from across the city the moon lays them out twice as far. */
+export function runOf(
+  { light }: MapPalette,
+  scale: number,
+): { readonly x: number; readonly z: number; readonly most: number } {
+  const run = SUN_RUN[light.season];
+  const by = 1 + light.dark * farness(scale) * 0.9;
+  return { x: run.x * by, z: run.z * by, most: run.most * (1 + light.dark * 0.5) };
+}
 
 /** Which way the prevailing wind comes from, as a step on the ground. */
 export const WIND_FROM = {
@@ -151,7 +172,7 @@ function paintShadows(
   trees: readonly DrawnTree[],
   palette: MapPalette,
 ): void {
-  const run = SUN_RUN[palette.light.season];
+  const run = runOf(palette, p.view.scale);
   ctx.beginPath();
   for (const b of solids) {
     const from = Math.min(b.foot, run.most);
@@ -233,6 +254,9 @@ function onWall(ctx: Ink, p: Projector, wall: Wall, foot: number, draw: () => vo
   ctx.restore();
 }
 
+/** Two lamps, and the blue of a screen. */
+const ROOM_LIGHTS = ['#ffdc94', '#ffc267', '#9cc8ff'] as const;
+
 const WINDOW_PX = { across: 3.4, up: 3.6 } as const;
 
 function paintWindows(
@@ -263,12 +287,23 @@ function paintWindows(
   const h = stepY * (glass ? 0.62 : 0.54);
   const { night } = palette.light;
   /* Winter days are short: a few rooms have their lamps on at noon. */
-  const share = roomsLit(palette.light) * (glass ? 0.86 : 1);
-  const lights = new Path2D();
+  const share =
+    solid.allNight === true
+      ? Math.max(night * 0.8, roomsLit(palette.light))
+      : roomsLit(palette.light) * (glass ? 0.86 : 1);
+  /* The stairs keep a light on whoever is asleep. */
+  const stairs =
+    wall.front && !glass && solid.floors > 2 && night > 0.3
+      ? Math.floor(rollFrom(`stairs:${solid.id}`)() * columns)
+      : -1;
+  const lights = ROOM_LIGHTS.map(() => new Path2D());
   const panes = new Path2D();
   for (let r = 0; r < rows; r += 1) {
     for (let c = 0; c < columns; c += 1) {
-      const pane = roll() < share ? lights : panes;
+      const up = roll() < share || c === stairs;
+      /* No two rooms are lit alike, and somebody has always left the screen on. */
+      const lamp = c === stairs ? 0 : (r * 7 + c * 5 + solid.floors) % 13;
+      const pane = up ? (lights[lamp > 2 ? lamp % 2 : lamp] ?? panes) : panes;
       pane.rect(stepX * c + (stepX - w) / 2, from + stepY * r + (stepY - h) * 0.55, w, h);
     }
   }
@@ -278,10 +313,23 @@ function paintWindows(
       ? palette.lit(MAP_DAY.window, 0.7)
       : palette.tokens.window;
   ctx.fill(panes);
-  if (share > 0) {
-    ctx.fillStyle = MAP_NIGHT.window;
-    ctx.fill(lights);
-  }
+  if (share === 0 && stairs < 0) return;
+  ROOM_LIGHTS.forEach((colour, k) => {
+    const lit = lights[k];
+    if (lit === undefined) return;
+    ctx.fillStyle = night > 0.3 ? colour : MAP_NIGHT.window;
+    ctx.fill(lit);
+  });
+  if (night < 0.3 || w * p.view.scale < 2.8) return;
+  /* A little of it gets into the wall round the glass. */
+  const [warm] = lights;
+  if (warm === undefined) return;
+  shining(ctx, () => {
+    ctx.globalAlpha = 0.22 * night;
+    ctx.strokeStyle = ROOM_LIGHTS[1];
+    ctx.lineWidth = Math.min(stepX - w, stepY - h) * 0.9;
+    ctx.stroke(warm);
+  });
 }
 
 /** A house somebody is home in: one or two warm windows, in the evening more than at noon. */
@@ -394,13 +442,104 @@ function snowCap(ctx: Ink, p: Projector, b: Placed, palette: MapPalette): void {
     );
   };
   lay(rim, tokens.snowShade);
+  if (palette.light.night > 0.3 && px > 14) {
+    moonlit(ctx, p, inset(b, rim), palette);
+    return;
+  }
   if (px > 7) lay(rim + 0.9 / p.view.scale, tokens.snow);
   else lay(rim, tokens.snow);
+}
+
+/** By night the moon takes the near corner of a snowy roof and lets go of the far one. */
+function moonlit(ctx: Ink, p: Projector, b: Placed, palette: MapPalette): void {
+  const { snow, snowShade } = palette.tokens;
+  const ring = cornersOf(b).map((c) => ({
+    x: screenX(p, c.x, c.z),
+    y: screenY(p, c.x, c.z, b.top),
+  }));
+  const xs = ring.map(({ x }) => x);
+  const ys = ring.map(({ y }) => y);
+  const across = ctx.createLinearGradient(
+    Math.min(...xs),
+    Math.min(...ys),
+    Math.max(...xs),
+    Math.max(...ys),
+  );
+  across.addColorStop(0, mix(snow, '#dfe8ff', 0.42));
+  across.addColorStop(0.45, snow);
+  across.addColorStop(1, mix(snow, snowShade, 0.75));
+  ctx.beginPath();
+  ring.forEach(({ x, y }, k) => {
+    if (k === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.closePath();
+  ctx.fillStyle = across;
+  ctx.fill();
 }
 
 /** A sketch's roof is its district's own, a shade paler than anything that is built. */
 function roofColour(b: Placed): string {
   return b.solid.state === 'planned' ? mix(b.solid.roof, '#ffffff', 0.12) : b.solid.roof;
+}
+
+/** The street's own light climbs the first few metres of a wall, and gives it a foot. */
+function paintStreetlight(
+  ctx: Ink,
+  p: Projector,
+  wall: Wall,
+  b: Placed,
+  palette: MapPalette,
+): void {
+  const { dark } = palette.light;
+  if (dark < 0.15 || p.view.scale < LAMPS_FROM || b.foot > 1) return;
+  onWall(ctx, p, wall, b.foot, () => {
+    const climb = ctx.createLinearGradient(0, 0, 0, 9);
+    climb.addColorStop(0, fade('#ffb46a', 0.34 * dark));
+    climb.addColorStop(0.5, fade('#ffb46a', 0.1 * dark));
+    climb.addColorStop(1, fade('#ffb46a', 0));
+    ctx.fillStyle = climb;
+    ctx.fillRect(0, 0, wall.length, Math.min(9, b.top - b.foot));
+  });
+}
+
+/** How much light comes out of a wall, 0 to 1: its shop, its rooms, whoever is up. */
+function lightFrom(b: Placed, wall: Wall, palette: MapPalette): number {
+  const { solid } = b;
+  if (solid.state === 'planned' || b.foot > 1) return 0;
+  const rooms = roomsLit(palette.light);
+  if (solid.state === 'scenery')
+    return rollFrom(`${solid.id}${wall.front ? 'f' : 's'}`)() > rooms ? 0 : 0.75;
+  if (solid.allNight === true) return 1;
+  return Math.min(1, rooms + (solid.shop !== null && wall.front ? 0.7 : 0.08));
+}
+
+function paintLightOnGround(
+  ctx: Ink,
+  p: Projector,
+  solids: readonly Placed[],
+  palette: MapPalette,
+): void {
+  const { dark } = palette.light;
+  if (dark < 0.15) return;
+  const near = p.view.scale >= LAMPS_FROM;
+  const spills = solids.flatMap((b) =>
+    wallsOf(p, b).flatMap((wall): Spill[] => {
+      const light = lightFrom(b, wall, palette);
+      if (light < 0.1) return [];
+      return [
+        {
+          at: { x: (wall.a.x + wall.b.x) / 2, z: (wall.a.z + wall.b.z) / 2 },
+          nx: wall.nx,
+          nz: wall.nz,
+          wide: wall.length * 1.35 + 3,
+          reach: near ? 9 : 14,
+          alpha: light * dark * 0.62,
+        },
+      ];
+    }),
+  );
+  paintSpills(ctx, p, spills, '#ffb866');
 }
 
 function paintWalls(
@@ -425,6 +564,7 @@ function paintWalls(
       colour,
     );
     if (b.solid.state === 'planned') continue;
+    paintStreetlight(ctx, p, side, b, palette);
     if (b.solid.state === 'scenery') {
       paintHomeLights(ctx, p, side, b, palette);
       continue;
@@ -648,6 +788,9 @@ function paintTree(ctx: Ink, p: Projector, tree: DrawnTree, palette: MapPalette)
 
 /* ---------- All of it ---------- */
 
+/** A lamp has a post from here in, in pixels a metre. */
+const POSTS_FROM = 1.1;
+
 export function paintSolids(
   ctx: Ink,
   p: Projector,
@@ -655,6 +798,19 @@ export function paintSolids(
   drawing: CityDrawing,
   palette: MapPalette,
 ): void {
+  paintAll(solidSlices(ctx, p, frame, drawing, palette));
+}
+
+/** This many houses and trees are painted before a slice may end. */
+const A_FEW = 24;
+
+export function* solidSlices(
+  ctx: Ink,
+  p: Projector,
+  frame: MapFrame,
+  drawing: CityDrawing,
+  palette: MapPalette,
+): Slices {
   const { scale } = p.view;
   const seen = (x: number, z: number, reach: number, up: number): boolean => {
     const sx = screenX(p, x, z);
@@ -672,7 +828,19 @@ export function paintSolids(
     .map((tree) => (thin && tree.state === 'scenery' ? { ...tree, r: tree.r * 1.35 } : tree))
     .filter((tree) => seen(tree.x, tree.z, tree.r, tree.r * 2));
 
+  yield;
   paintShadows(ctx, p, solids, trees, palette);
+  yield;
+  paintLightOnGround(ctx, p, solids, palette);
+  const lamps =
+    palette.light.dark < 0.2 || scale < LAMPS_FROM
+      ? []
+      : drawing.roads
+          .filter(isLit)
+          .flatMap(lampsAlong)
+          .filter((lamp) => seen(lamp.x, lamp.z, 12, 6));
+  paintPools(ctx, p, lamps, palette);
+  yield;
 
   /* Nearest last. A landmark's parts are painted together, from the ground up. */
   const groupKey = new Map<string, number>();
@@ -699,6 +867,19 @@ export function paintSolids(
       },
     })),
   ];
+  if (scale >= POSTS_FROM)
+    for (const lamp of lamps)
+      items.push({
+        key: nearness(p, lamp.x, lamp.z),
+        step: 0,
+        draw: () => {
+          paintLampPost(ctx, p, lamp, palette);
+        },
+      });
   items.sort((a, b) => a.key - b.key || a.step - b.step);
-  for (const item of items) item.draw();
+  yield;
+  for (const [k, item] of items.entries()) {
+    item.draw();
+    if (k % A_FEW === A_FEW - 1) yield;
+  }
 }

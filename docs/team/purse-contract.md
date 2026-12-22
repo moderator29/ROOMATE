@@ -81,6 +81,7 @@ PurseClaimLocal = { intentId, statedMinor, owned?: { itemId, count, worn? }[] /*
 - `lines` are the simulation's `OwnedItem`s: `{ id, itemId, count, place, acquiredDay, paidMinor, stacks }`.
 - `entries` pages back with `before` (skip that many of the newest) and `limit` (up to 50).
 - `PlayerState.worn` is a list of item ids, at most one to a slot, written only from the player's own record.
+- Slots are `PURSE_WEAR_SLOTS`: `head`, `face`, `neck`, `body`, `outer`, `back`, `legs`, `hands`, `feet`. `outer` (a jacket over a top) is on the wire, claimed and saved now (`outerSlot.test.ts`); content's `WEAR_SLOTS` does not have it yet, so nothing can fill it until commerce adds the slot and moves a jacket into it.
 
 ## 6. One intent id, one set of refusal codes
 

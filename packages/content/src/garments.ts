@@ -129,16 +129,16 @@ export const GARMENTS: readonly GarmentDef[] = [
   {
     itemId: 'denim-jacket',
     cut: 'jacket',
-    slot: 'body',
+    slot: 'outer',
     colour: PROPS.linenBlue,
     trim: PROPS.sky,
   },
-  { itemId: 'rain-coat', cut: 'raincoat', slot: 'body', colour: PROPS.gold, trim: PROPS.charcoal },
+  { itemId: 'rain-coat', cut: 'raincoat', slot: 'outer', colour: PROPS.gold, trim: PROPS.charcoal },
   // Row two: puffer, overalls, apron, hi-vis vest, shorts.
   {
     itemId: 'puffer-coat',
     cut: 'puffer',
-    slot: 'body',
+    slot: 'outer',
     colour: PROPS.cushion,
     trim: PROPS.cushionShade,
   },
@@ -215,14 +215,14 @@ export const GARMENT_ALIKES: readonly GarmentDef[] = [
   {
     itemId: 'bomber-jacket',
     cut: 'jacket',
-    slot: 'body',
+    slot: 'outer',
     colour: PROPS.rail,
     trim: PALETTE.accent,
   },
   {
     itemId: 'leather-jacket',
     cut: 'jacket',
-    slot: 'body',
+    slot: 'outer',
     colour: PALETTE.woodWarm,
     trim: PROPS.charcoal,
   },
@@ -244,14 +244,14 @@ export const GARMENT_ALIKES: readonly GarmentDef[] = [
   {
     itemId: 'wool-overcoat',
     cut: 'raincoat',
-    slot: 'body',
+    slot: 'outer',
     colour: PALETTE.shadow,
     trim: PROPS.charcoal,
   },
   {
     itemId: 'dressing-gown',
     cut: 'raincoat',
-    slot: 'body',
+    slot: 'outer',
     colour: PROPS.linenBlue,
     trim: PROPS.linen,
   },
@@ -326,13 +326,13 @@ export const GARMENT_ALIKES: readonly GarmentDef[] = [
   {
     itemId: 'smart-blazer',
     cut: 'jacket',
-    slot: 'body',
+    slot: 'outer',
     colour: PROPS.linenDeep,
     trim: PROPS.linen,
   },
   { itemId: 'waistcoat', cut: 'vest', slot: 'body', colour: PALETTE.shadow, trim: PROPS.linen },
   { itemId: 'linen-shirt', cut: 'jacket', slot: 'body', colour: PROPS.linen, trim: PROPS.linen },
-  { itemId: 'poncho-wrap', cut: 'raincoat', slot: 'body', colour: PROPS.cork, trim: PROPS.rug },
+  { itemId: 'poncho-wrap', cut: 'raincoat', slot: 'outer', colour: PROPS.cork, trim: PROPS.rug },
 ];
 
 /**

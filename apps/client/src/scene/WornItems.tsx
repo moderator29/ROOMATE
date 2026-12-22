@@ -245,6 +245,9 @@ function Unknown(): React.JSX.Element {
   return <Part name="unknown" colour={PROPS.woodPale} />;
 }
 
+/** The slots whose garments change the shape on the floor. */
+const CASTS_SHADOW: ReadonlySet<WearSlot> = new Set<WearSlot>(['body', 'outer', 'legs', 'back']);
+
 /**
  * A garment off the wearables sheet, on the raccoon.
  *
@@ -262,7 +265,7 @@ function Garment({ itemId }: { readonly itemId: string }): React.JSX.Element {
    * the floor, so they cast; a cap and a scarf do not, and in a shadowed
    * scene each mesh that casts is drawn a second time. See `Part`.
    */
-  const shadow = garment.slot === 'body' || garment.slot === 'legs' || garment.slot === 'back';
+  const shadow = CASTS_SHADOW.has(garment.slot);
   const cloth = fabricFor(itemId, garment.cut);
   return (
     <group>
@@ -447,7 +450,7 @@ function Worn({ itemId, slot, root }: PieceProps): React.JSX.Element {
  * panels and a belt is a band, each stretched to the body it is on, so they
  * are drawn in these slots where a jumper is not.
  */
-const UNDRAWN: ReadonlySet<WearSlot> = new Set<WearSlot>(['body', 'legs']);
+const UNDRAWN: ReadonlySet<WearSlot> = new Set<WearSlot>(['body', 'outer', 'legs']);
 
 /**
  * What is drawn of an outfit on this raccoon: nothing the model cannot show.

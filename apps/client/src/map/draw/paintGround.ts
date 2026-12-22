@@ -5,12 +5,14 @@
  * wide as the road is, and leans with the view.
  */
 
-import { fade, mix, type MapPalette } from './colours.ts';
+import { fade, isDark, mix, type MapPalette } from './colours.ts';
+import { LAMPS_FROM, isLit, lampsAlong } from './glow.ts';
 import { ROOM_PX, landmarkAt, landmarkBox, landmarksShown } from './landmarks/anchors.ts';
 import { RIVER_LINE } from '@roomate/content';
 import type { MapFrame, MapView, Projector } from './projection.ts';
 import { screenX, screenY, toScreen } from './projection.ts';
 import { freeWidth, levelOf } from '../motion.ts';
+import { paintAll, type Slices } from './slices.ts';
 import type { CityDrawing, CityPoint, DrawnArea, DrawnRoad, RoadRank } from './types.ts';
 
 type Ink = CanvasRenderingContext2D;
@@ -228,13 +230,12 @@ function paintRoads(
   ctx.setLineDash([]);
 }
 
-/** Metres between two lamps on one side of a road. */
-const LAMP_EVERY = 27;
-
 /**
  * Street lamps after dark, on every road that is used: the avenues, the
  * suburbs' own streets, and the streets of a district that is open. One that
- * is not built has nobody to light it for, and stays dark.
+ * is not built has nobody to light it for, and stays dark. From across the
+ * city a lit road is a warm line with its lamps along it; closer in each lamp
+ * stands in a pool of its own (`glow.ts`).
  */
 function paintLamps(
   ctx: Ink,
@@ -242,11 +243,9 @@ function paintLamps(
   palette: MapPalette,
   scale: number,
 ): void {
-  const { night } = palette.light;
-  if (night < 0.15) return;
-  const lit = roads.filter(
-    (road) => road.rank !== 'path' && (road.rank === 'avenue' || road.state !== 'planned'),
-  );
+  const { dark } = palette.light;
+  if (dark < 0.15 || scale >= LAMPS_FROM) return;
+  const lit = roads.filter(isLit);
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   for (const [wide, alpha] of [
@@ -257,34 +256,17 @@ function paintLamps(
       ctx.beginPath();
       trace(ctx, road.points, false);
       ctx.lineWidth = Math.max(road.width, LEAST_PX[road.rank] / scale) * wide;
-      ctx.strokeStyle = fade(LAMP, alpha * night);
+      ctx.strokeStyle = fade(LAMP, alpha * dark);
       ctx.stroke();
     }
   }
-  ctx.fillStyle = fade('#ffe2ad', night);
+  ctx.fillStyle = fade('#ffe2ad', dark);
   ctx.beginPath();
   for (const road of lit) {
     const size = (road.rank === 'lane' ? 0.6 : 0.95) / scale;
-    const every = road.rank === 'lane' ? LAMP_EVERY * 1.3 : LAMP_EVERY;
-    let left = every / 2;
-    let side = 1;
-    for (let k = 0; k + 1 < road.points.length; k += 1) {
-      const a = road.points[k];
-      const b = road.points[k + 1];
-      if (a === undefined || b === undefined) continue;
-      const length = Math.hypot(b.x - a.x, b.z - a.z);
-      if (length === 0) continue;
-      const dx = (b.x - a.x) / length;
-      const dz = (b.z - a.z) / length;
-      const off = road.width / 2 + 1;
-      for (; left < length; left += every) {
-        side = -side;
-        const x = a.x + dx * left - dz * off * side;
-        const z = a.z + dz * left + dx * off * side;
-        ctx.moveTo(x + size, z);
-        ctx.arc(x, z, size, 0, Math.PI * 2);
-      }
-      left -= length;
+    for (const { x, z } of lampsAlong(road)) {
+      ctx.moveTo(x + size, z);
+      ctx.arc(x, z, size, 0, Math.PI * 2);
     }
   }
   ctx.fill();
@@ -336,6 +318,16 @@ export function paintGround(
   drawing: CityDrawing,
   palette: MapPalette,
 ): void {
+  paintAll(groundSlices(ctx, p, frame, drawing, palette));
+}
+
+export function* groundSlices(
+  ctx: Ink,
+  p: Projector,
+  frame: MapFrame,
+  drawing: CityDrawing,
+  palette: MapPalette,
+): Slices {
   const { scale } = p.view;
   ctx.fillStyle = palette.tokens.land;
   ctx.fillRect(0, 0, frame.width, frame.height);
@@ -351,6 +343,9 @@ export function paintGround(
       palette,
     );
     paintTrodden(ctx, drawing, palette);
+  });
+  yield;
+  onGround(ctx, p, () => {
     fillAreas(
       ctx,
       dry.filter((area) => area.state === 'planned' && area.kind !== 'wharf'),
@@ -362,13 +357,25 @@ export function paintGround(
       trace(ctx, pool.ring, true);
       ctx.fill();
     }
+  });
+  yield;
+  onGround(ctx, p, () => {
     paintWater(ctx, waters, palette, scale);
+  });
+  yield;
+  onGround(ctx, p, () => {
     fillAreas(
       ctx,
       dry.filter((area) => area.state === 'open' || area.kind === 'wharf'),
       palette,
     );
+  });
+  yield;
+  onGround(ctx, p, () => {
     paintRoads(ctx, roads, palette, scale);
+  });
+  yield;
+  onGround(ctx, p, () => {
     paintLamps(ctx, roads, palette, scale);
     paintRails(ctx, drawing, palette, scale);
   });
@@ -397,7 +404,7 @@ export function paintStreetNames(
 ): void {
   if (freeWidth(frame) < ROOM_PX) return;
   const { scale } = p.view;
-  const pale = palette.snowy || palette.light.night > 0.5;
+  const pale = palette.snowy || isDark(palette.light);
   ctx.save();
   ctx.font = "600 14px 'Mona Sans', system-ui, sans-serif";
   ctx.textAlign = 'center';
@@ -441,7 +448,7 @@ export function paintStationNames(
   drawing: CityDrawing,
   palette: MapPalette,
 ): void {
-  const night = palette.light.night > 0.5;
+  const night = isDark(palette.light);
   ctx.font = "600 14px 'Mona Sans', system-ui, sans-serif";
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';

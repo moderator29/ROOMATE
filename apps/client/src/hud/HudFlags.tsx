@@ -25,6 +25,22 @@ export interface HudFlagsProps {
 }
 
 export function HudFlags({ panel }: HudFlagsProps): null {
+  useEffect(() => {
+    if (panel) document.documentElement.dataset.panel = 'on';
+    return () => {
+      delete document.documentElement.dataset.panel;
+    };
+  }, [panel]);
+
+  return null;
+}
+
+/**
+ * Which side the stick is on, as `data-stick`. It goes with the stick, not
+ * with the flat's HUD: out of doors there is no HUD, and the keys and pills
+ * there still have to keep to the other thumb.
+ */
+export function StickFlag(): null {
   const stickSide = useProfile((state) => state.settings.stickSide);
 
   useEffect(() => {
@@ -33,13 +49,6 @@ export function HudFlags({ panel }: HudFlagsProps): null {
       delete document.documentElement.dataset.stick;
     };
   }, [stickSide]);
-
-  useEffect(() => {
-    if (panel) document.documentElement.dataset.panel = 'on';
-    return () => {
-      delete document.documentElement.dataset.panel;
-    };
-  }, [panel]);
 
   return null;
 }

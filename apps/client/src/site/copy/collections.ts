@@ -34,7 +34,8 @@ export const COLLECTIONS_TEXT = {
   playable: 'Playable',
   resident: 'Runs the place',
   slots: {
-    body: 'Tops and coats',
+    body: 'Tops',
+    outer: 'Jackets and coats',
     legs: 'Bottoms',
     head: 'Hats',
     neck: 'Neck',

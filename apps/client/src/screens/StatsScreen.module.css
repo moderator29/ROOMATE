@@ -103,8 +103,3 @@
   font-variant-numeric: tabular-nums;
 }
 
-.coin {
-  display: inline-block;
-  vertical-align: -2px;
-  margin-right: 2px;
-}

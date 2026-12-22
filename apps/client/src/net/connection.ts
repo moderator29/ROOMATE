@@ -17,7 +17,6 @@ import {
   type CharacterId,
   socialRefusedSchema,
   type EmoteMark,
-  type GiftId,
   type InteractVerb,
   type PhraseId,
   type Reach,
@@ -82,6 +81,7 @@ import {
 } from '@roomate/shared';
 import { serverUrl } from './config.ts';
 import { canSendCoin } from '../state/sendCoin.ts';
+import type { GiftPress } from '../state/giftPress.ts';
 
 const ROOM_NAME = 'house';
 
@@ -863,14 +863,15 @@ export class HouseConnection {
   /**
    * Ask the server to give somebody a gift.
    *
+   * The id is the press's own, the same on every try (`state/giftPress.ts`).
    * Note what is not here: an amount. The server reads the price out of its
    * own table, which is the whole point. See `docs/FEEL.md` section 12 and
    * `apps/server/src/rooms/social.ts`.
    */
-  sendGift(to: string, giftId: GiftId): void {
+  sendGift({ to, giftId, requestId }: GiftPress): void {
     /* A gift is Coin with a name on it, so it is shut with the rest. */
     if (!canSendCoin()) return;
-    this.#room?.send(CLIENT_MESSAGE.gift, { to, giftId });
+    this.#room?.send(CLIENT_MESSAGE.gift, { to, giftId, requestId });
   }
 
   /** Tell the server who this player will hear from. */

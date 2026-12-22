@@ -24,7 +24,10 @@ describe("the street's shaders", () => {
   it('as last recorded are within the budget, and none is built twice for nothing', () => {
     const shaders = JSON.parse(readFileSync(RECORD, 'utf8')) as StreetShader[];
     expect(shaders.length).toBeGreaterThan(0);
-    expect(shaderFaults(shaders, STREET_SHADERS)).toEqual([]);
+    expect(
+      shaderFaults(shaders, STREET_SHADERS),
+      'This reads the last recording, not the game: run pnpm perf:shaders after adding a material.',
+    ).toEqual([]);
   });
 
   it('are read from the name three gives them', () => {

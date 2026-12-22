@@ -34,18 +34,31 @@ export const useWorldLoad = create<WorldLoad>(() => ({
   failed: false,
 }));
 
-/* What the last progress said, to tell a new count from the same one again. */
-let counted = '';
+/** The things that can move while a world is got ready, each with its own count. */
+type Moving = 'files' | 'shaders' | 'textures' | 'first use';
+
+/* The most of each so far, to tell something new from the same count said again. */
+const most = new Map<Moving, number>();
 
 /** A new world is on its way: the bar starts again. */
 export function beginWorld(stage: 'code' | 'files'): void {
-  counted = '';
+  most.clear();
   useWorldLoad.setState((now) => ({
     stage,
     fraction: stage === 'code' ? 0 : SHARE.code,
     news: now.news + 1,
     failed: false,
   }));
+}
+
+/**
+ * So many of these are done. More than before is news: a wait in which files,
+ * shaders, textures or first draws still move is slow, never stuck.
+ */
+export function worldMoved(what: Moving, done: number): void {
+  if (!worldPending() || done <= (most.get(what) ?? -1)) return;
+  most.set(what, done);
+  useWorldLoad.setState((now) => ({ news: now.news + 1 }));
 }
 
 /** How much of a stage is done. `total` 0 means nothing was asked for yet. */
@@ -55,14 +68,9 @@ export function worldProgress(stage: 'files' | 'shaders', done: number, total: n
   const part = total === 0 ? 0 : Math.min(1, done / total);
   const reached =
     stage === 'files' ? SHARE.code + SHARE.files * part : 1 - SHARE.shaders * (1 - part);
-  const count = `${stage} ${String(done)}`;
-  if (count === counted) return;
-  counted = count;
-  useWorldLoad.setState({
-    stage,
-    fraction: Math.max(now.fraction, reached),
-    news: now.news + 1,
-  });
+  if (done <= (most.get(stage) ?? -1)) return;
+  useWorldLoad.setState({ stage, fraction: Math.max(now.fraction, reached) });
+  worldMoved(stage, done);
 }
 
 /** One of its files will not come. The rest still may, and may be enough. */

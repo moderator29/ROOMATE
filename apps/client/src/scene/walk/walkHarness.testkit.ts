@@ -57,6 +57,8 @@ export interface Walker {
   walk(input: (time: number) => MoveInput, seconds: number, hz?: number): WalkFrame[];
   readonly rig: WalkRig;
   readonly floorY: number;
+  /** Puts him somewhere else between two frames, as a door or a taxi does. */
+  put(x: number, z: number, facing?: number): void;
 }
 
 export interface WalkerOptions {
@@ -69,6 +71,8 @@ export interface WalkerOptions {
   readonly ground?: GroundHeight;
   /** Metres a second the floor under him is moving along X, carrying him. */
   readonly floorSpeed?: number;
+  /** Walks on the spot, the floor passing under him, as a stage or a sheet shows him. */
+  readonly onTheSpot?: boolean;
 }
 
 export function createWalker(
@@ -135,6 +139,7 @@ export function createWalker(
     carried += (options.floorSpeed ?? 0) * dt;
     const ground = options.ground ?? FLAT;
     const stood = stepStand(stand, state, ground, dt);
+    if (options.onTheSpot === true) state = { ...state, x: 0, z: 0 };
     outer.position.set(state.x + carried, stood, state.z);
     outer.rotation.y = state.facing;
     /* The same order as `CharacterRig`: the clips, the feet over them, then next frame's clip times. */
@@ -171,6 +176,7 @@ export function createWalker(
         { walk: actions.walk, run: actions.run },
         blend,
         state.speed > GAIT_FEEL.moveBelow,
+        options.onTheSpot === true ? state.speed : 0,
       );
     }
     time += dt;
@@ -199,6 +205,9 @@ export function createWalker(
   return {
     rig,
     floorY,
+    put(x, z, facing = state.facing) {
+      state = { ...state, x, z, facing };
+    },
     walk(input, seconds, hz = 60) {
       const frames: WalkFrame[] = [];
       const dt = 1 / hz;

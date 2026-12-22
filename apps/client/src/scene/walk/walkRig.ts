@@ -26,6 +26,7 @@ import type { GroundHeight } from '@roomate/world';
 import { FLAT } from './ground.ts';
 import type { WalkCarriage } from '../motionLife.ts';
 import { createBodyWeight, leanOf, stepBodyWeight, type BodyLean } from './bodyWeight.ts';
+import { PlaceWatch } from './placed.ts';
 import {
   clipTime,
   createGait,
@@ -195,14 +196,19 @@ export class WalkRig {
   readonly down: [boolean, boolean] = [true, true];
   /** Meaning to walk and getting nowhere (a wall, a roommate in the doorway): he stands rather than tread air. */
   stalled = false;
+  /** Put somewhere new this frame, not walked there: nothing carried over from the old place holds. */
+  placed = true;
   private readonly legs: readonly WalkLeg[];
   private readonly holds: [FootHold, FootHold] = [newHold(), newHold()];
   private readonly hips: Object3D | undefined;
   private readonly clipHips = new Vector3();
   private readonly drawnHips = new Vector3(Number.NaN, 0, 0);
-  private readonly pushes = createBodyWeight();
+  private pushes = createBodyWeight();
+  private readonly watch = new PlaceWatch();
   private lastX = Number.NaN;
   private lastZ = 0;
+  /** Whether he meant to be moving, last frame. */
+  private wanted = false;
   private metres = 1;
   private legM = 0;
   private runFade = 0;
@@ -255,19 +261,8 @@ export class WalkRig {
     const z = m[14] ?? 0;
     this.metres = Math.hypot(m[8] ?? 0, m[9] ?? 0, m[10] ?? 1);
     let covered = Number.isNaN(this.lastX) ? 0 : Math.hypot(x - this.lastX, z - this.lastZ);
-    if (Number.isNaN(this.lastX) || covered > GAIT_FEEL.cutM) {
-      covered = 0;
-      this.cut = true;
-    }
-    if (!wants && covered > 0) {
-      for (const hold of this.holds) {
-        hold.x += x - this.lastX;
-        hold.z += z - this.lastZ;
-        hold.fromX += x - this.lastX;
-        hold.fromZ += z - this.lastZ;
-      }
-      covered = 0;
-    }
+    if (!wants) covered = 0;
+    this.wanted = wants;
     this.lastX = x;
     this.lastZ = z;
     this.belt = belt > 0 ? belt * delta : 0;
@@ -311,9 +306,37 @@ export class WalkRig {
   /**
    * The lean and the bend of the knees his last change of pace or heading
    * asks for (`bodyWeight.ts`). Call before the feet are held, and tip his
-   * body by it: the feet stay down and the legs take up the bend.
+   * body by it: the feet stay down and the legs take up the bend. First of
+   * the three each frame: it is where he is found to have been put somewhere.
    */
   weigh(delta: number, speed: number, facing: number): BodyLean {
+    this.body.updateWorldMatrix(true, false);
+    const at = this.body.matrixWorld.elements;
+    const x = at[12] ?? 0;
+    const z = at[14] ?? 0;
+    this.placed = this.watch.step(x, z, delta);
+    if (!this.placed && !this.wanted && speed <= GAIT_FEEL.moveBelow) {
+      /* A lift or a train is carrying him: his planted feet go with it, before they are held. */
+      for (const hold of this.holds) {
+        hold.x += x - this.lastX;
+        hold.z += z - this.lastZ;
+        hold.fromX += x - this.lastX;
+        hold.fromZ += z - this.lastZ;
+        hold.atX += x - this.lastX;
+        hold.atZ += z - this.lastZ;
+      }
+      this.lastX = x;
+      this.lastZ = z;
+    }
+    if (this.placed) {
+      this.cut = true;
+      /* The floor between the two places was not covered. */
+      this.lastX = x;
+      this.lastZ = z;
+      this.pushes = createBodyWeight();
+      this.pushes.vx = Math.sin(facing) * speed;
+      this.pushes.vz = Math.cos(facing) * speed;
+    }
     stepBodyWeight(this.pushes, delta, speed, facing, this.manner.heavy);
     const lean = leanOf(this.pushes, facing);
     return { ...lean, crouch: lean.crouch * this.legM };
@@ -369,6 +392,7 @@ export class WalkRig {
     ahead.set(Math.sin(facing), 0, Math.cos(facing));
     const standing = GAIT_FEEL.standing;
     let drop = 0;
+    if (gait.moving && delta > feel.slowFrame) this.cut = true;
     const cutNow = this.cut;
     for (let i = 0; i < 2; i += 1) {
       const leg = this.legs[i] as WalkLeg;

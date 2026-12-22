@@ -21,12 +21,14 @@
  * Nothing here sells coins for real money, and nothing ever will.
  */
 
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { create } from 'zustand';
 import { z } from 'zod';
+import { readFlatSave } from './flatSave.ts';
 import {
   askFor,
   cancelRequest,
+  createClock,
   credit,
   debit,
   declineRequest,
@@ -846,9 +848,21 @@ export function useJarClock(): WalletClock {
   const ledger = useJar((s) => s.ledger);
   const lastFinished = history.reduce((top, day) => Math.max(top, day.day), 0);
   const lastWritten = ledger.reduce((top, txn) => Math.max(top, txn.day), 0);
+  /*
+   * Outside the flat the live clock has not started, and every line bought
+   * from a menu was stamped 00:00. The flat's saved clock is the time the
+   * player left it at, and a fresh flat starts at the sim's own first minute,
+   * so a line says the hour the player would see on walking back in.
+   */
+  const stopped = clock.day === 1 && clock.minuteOfDay === 0;
+  const resting = useMemo(
+    () => (stopped ? (readFlatSave()?.clock ?? createClock()) : null),
+    [stopped],
+  );
+  const now = resting ?? clock;
   return {
-    day: Math.max(1, clock.day, lastFinished + 1, lastWritten),
-    minuteOfDay: clock.minuteOfDay,
+    day: Math.max(1, now.day, lastFinished + 1, lastWritten),
+    minuteOfDay: now.minuteOfDay,
   };
 }
 

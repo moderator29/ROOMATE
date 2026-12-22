@@ -290,7 +290,8 @@ export type BoughtOnce =
   | { readonly ok: true; readonly receipt: PurchaseReceipt; readonly replayed: boolean }
   | {
       readonly ok: false;
-      readonly code: TillRefusalCode | 'unsaved';
+      /** `venue` is the counter's own refusal: shut, not stocked, arms full. */
+      readonly code: TillRefusalCode | 'unsaved' | 'venue';
       readonly reason: string;
       readonly shortByMinor: number;
     };
@@ -321,7 +322,7 @@ export interface ThingsStore extends PersistedThings {
    * Buy under an intent id. Sent twice, it charges once and answers with the
    * same receipt; it is refused, with nothing charged, if the save is refused.
    */
-  readonly buyOnce: (intent: PurchaseIntent, at: WalletClock) => BoughtOnce;
+  readonly buyOnce: (intent: PurchaseIntent, at: WalletClock, venueId?: string) => BoughtOnce;
   /** Buy one, or several. The coins and the line move together or not at all. */
   readonly buy: (itemId: string, at: WalletClock, count?: number, intentId?: string) => Bought;
   /**
@@ -418,6 +419,33 @@ export const useThings = create<ThingsStore>((set, get) => {
     return { ok: true, receipt: done.receipt, replayed: false };
   };
 
+  /**
+   * The venue's gates and its price, before the one till. Nothing here works
+   * out a price: the multiplier is applied inside the rules and handed to
+   * `buyOnce`, which is the only thing that moves a coin.
+   */
+  const quoteHere = (
+    venueId: string,
+    itemId: string,
+    count: number,
+    at: WalletClock,
+  ):
+    | { readonly ok: true; readonly unitPriceMinor: number }
+    | { readonly ok: false; readonly reason: string } => {
+    const venue = venueById(venueId);
+    if (venue === undefined) return { ok: false, reason: VENUE_REFUSAL['not-stocked'] };
+    const quote = quoteAtVenue({
+      venue,
+      stock: venueStockLines(venue),
+      itemId,
+      count,
+      at,
+      carrying: itemsIn(get().inventory, 'carried').length,
+    });
+    if (!quote.ok) return { ok: false, reason: quote.line ?? VENUE_REFUSAL[quote.code] };
+    return quote;
+  };
+
   /** The older receipt shape, with the line the purchase wrote. */
   const receiptWithLine = (receipt: PurchaseReceipt): Bought => {
     const line = get().items.find((entry) => entry.id === receipt.lineId);
@@ -435,7 +463,12 @@ export const useThings = create<ThingsStore>((set, get) => {
     ...stored,
     inventory: inventoryFrom(stored),
 
-    buyOnce: (intent, at) => settle(intent, at),
+    buyOnce: (intent, at, venueId) => {
+      if (venueId === undefined) return settle(intent, at);
+      const quote = quoteHere(venueId, intent.itemId, intent.count, at);
+      if (!quote.ok) return { ok: false, code: 'venue', reason: quote.reason, shortByMinor: 0 };
+      return settle(intent, at, quote.unitPriceMinor);
+    },
 
     buy: (itemId, at, count = 1, intentId = newIntentId()) => {
       const done = settle({ id: intentId, itemId, count }, at);
@@ -444,22 +477,8 @@ export const useThings = create<ThingsStore>((set, get) => {
     },
 
     buyAt: (venueId, itemId, at, count = 1, intentId = newIntentId()) => {
-      const venue = venueById(venueId);
-      if (venue === undefined) return { ok: false, reason: VENUE_REFUSAL['not-stocked'] };
-      /*
-       * The venue's gates and its price first, then the one till. Nothing
-       * here works out a price: the multiplier is applied inside the rules
-       * and handed to `buyOnce`, which is the only thing that moves a coin.
-       */
-      const quote = quoteAtVenue({
-        venue,
-        stock: venueStockLines(venue),
-        itemId,
-        count,
-        at,
-        carrying: itemsIn(get().inventory, 'carried').length,
-      });
-      if (!quote.ok) return { ok: false, reason: quote.line ?? VENUE_REFUSAL[quote.code] };
+      const quote = quoteHere(venueId, itemId, count, at);
+      if (!quote.ok) return quote;
       const done = settle({ id: intentId, itemId, count }, at, quote.unitPriceMinor);
       if (!done.ok) return { ok: false, reason: done.reason };
       const bought = receiptWithLine(done.receipt);

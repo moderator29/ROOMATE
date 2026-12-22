@@ -58,6 +58,8 @@ export type TillView =
 
 export interface TillSheetProps {
   readonly view: TillView | null;
+  /** The answer is on its way: Buy waits and cannot be pressed again. */
+  readonly paying: boolean;
   readonly purseMinor: number;
   /** How many coins short, or zero when the purse covers it. */
   readonly shortByMinor: number;
@@ -73,6 +75,7 @@ export interface TillSheetProps {
 
 export function TillSheet({
   view,
+  paying,
   purseMinor,
   shortByMinor,
   characterId,
@@ -157,6 +160,8 @@ export function TillSheet({
         <Button
           variant="primary"
           feedback="none"
+          loading={paying}
+          loadingLabel={t('shop.paying')}
           disabled={cannotAfford || (failure !== undefined && !failure.retry)}
           onClick={onBuy}
           testId="shop-confirm"

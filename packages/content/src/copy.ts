@@ -668,6 +668,7 @@ export const SHELL_COPY = {
   'till.see': 'See your things',
   'till.keep': 'Keep shopping',
   'till.failed': 'That did not go through',
+  'purse.device.notice': 'Saved on this device',
   'shop.fail.unsaved': 'This device would not save it. Nothing was charged.',
   'shop.retry': 'Try again',
   'shop.short.by': 'You need {amount} more coins.',

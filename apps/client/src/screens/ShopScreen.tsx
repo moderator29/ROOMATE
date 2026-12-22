@@ -26,6 +26,7 @@ import { LiveShop } from './account/LiveShop.tsx';
 import { TillSheet, type TillView } from './shop/TillSheet.tsx';
 import { purseSource } from '../state/purse.ts';
 import { newIntentId } from '../state/intent.ts';
+import { purse } from '../state/onePurse.ts';
 import { ItemThumb } from '../thumbs/index.ts';
 import { ItemIcon } from './parts/itemIcons.tsx';
 import { PlaceMark } from './lifekit/PlaceMark.tsx';
@@ -82,7 +83,7 @@ function LocalShop(): React.JSX.Element {
   const characterId = useProfile((s) => s.characterId);
   const playerBuild = useProfile((s) => s.build);
   const outfit = useProfile((s) => s.outfit);
-  const buyOnce = useThings((s) => s.buyOnce);
+  const [paying, setPaying] = useState(false);
   const putOn = useThings((s) => s.putOn);
   const at = useJarClock();
   const pushToast = useToasts((s) => s.push);
@@ -102,30 +103,38 @@ function LocalShop(): React.JSX.Element {
    * rather than being worked out here. A refusal is the wallet's own sentence.
    */
   const confirm = (item: ShopItemDef, intentId: string): void => {
-    const done = buyOnce({ id: intentId, itemId: item.id, count: 1 }, at);
-    if (done.ok) {
-      if (!done.replayed) feedback('coin');
-      setTill({
-        stage: 'receipt',
-        item,
-        paidMinor: done.receipt.paidMinor,
-        leftMinor: done.receipt.leftMinor,
-        place: done.receipt.place,
-        lineId: done.receipt.lineId,
+    if (paying) return;
+    setPaying(true);
+    void purse()
+      .buy({ intentId, itemId: item.id, count: 1 }, at)
+      .then((done) => {
+        if (done.ok) {
+          if (!done.replayed) feedback('coin');
+          setTill({
+            stage: 'receipt',
+            item,
+            paidMinor: done.receipt.paidMinor,
+            leftMinor: done.receipt.leftMinor,
+            place: done.receipt.place,
+            lineId: done.receipt.lineId,
+          });
+          return;
+        }
+        feedback('error');
+        /*
+         * The till stays open and says why, in place. A refusal that could
+         * pass on a second try keeps this intent, so trying again can only
+         * ever be the same one purchase.
+         */
+        const line =
+          done.code === 'short'
+            ? t('shop.short.by', { amount: formatCoinsFull(done.shortByMinor) })
+            : done.reason;
+        setTill({ stage: 'ask', item, intentId, failure: { line, retry: done.retry } });
+      })
+      .finally(() => {
+        setPaying(false);
       });
-      return;
-    }
-    feedback('error');
-    /*
-     * The till stays open and says why, in place. A save the device refused
-     * can be tried again under the same intent; coins that are not there
-     * cannot, so that one says how many are missing instead.
-     */
-    const line =
-      done.code === 'short'
-        ? t('shop.short.by', { amount: formatCoinsFull(done.shortByMinor) })
-        : done.reason;
-    setTill({ stage: 'ask', item, intentId, failure: { line, retry: done.code === 'unsaved' } });
   };
 
   const wearNow = (lineId: number): void => {
@@ -262,6 +271,7 @@ function LocalShop(): React.JSX.Element {
 
       <TillSheet
         view={till}
+        paying={paying}
         purseMinor={coinsMinor}
         shortByMinor={till?.stage === 'ask' ? Math.max(0, till.item.price - coinsMinor) : 0}
         characterId={characterId}

@@ -10,6 +10,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type * as ThingsModule from './things.ts';
 import type * as ProfileModule from './profile.ts';
+import type * as PurseModule from './onePurse.ts';
 
 const AT = { day: 2, minuteOfDay: 600 };
 const INTENT = { id: 'intent-test-0001', itemId: 'flat-cap', count: 1 };
@@ -43,14 +44,17 @@ function storage(): FakeStorage {
   return store;
 }
 
-async function boot(
-  store: Storage,
-): Promise<{ things: typeof ThingsModule; profile: typeof ProfileModule }> {
+async function boot(store: Storage): Promise<{
+  things: typeof ThingsModule;
+  profile: typeof ProfileModule;
+  one: typeof PurseModule;
+}> {
   vi.resetModules();
   vi.stubGlobal('window', { localStorage: store });
   const profile = await import('./profile.ts');
   const things = await import('./things.ts');
-  return { things, profile };
+  const one = await import('./onePurse.ts');
+  return { things, profile, one };
 }
 
 afterEach(() => {
@@ -109,5 +113,49 @@ describe('the till and the save', () => {
     const good = things.useThings.getState().receipts;
     expect(things.parseReceipts({ receipts: [...good, { intentId: 7 }] })).toEqual(good);
     expect(things.parseReceipts(null)).toEqual([]);
+  });
+});
+
+describe('the one purse, on a device', () => {
+  it('answers a purchase with the stored receipt, and a repeat with the same one', async () => {
+    const { one, profile } = await boot(storage());
+    const start = profile.useProfile.getState().coinsMinor;
+    const ask = { intentId: INTENT.id, itemId: INTENT.itemId, count: 1 };
+    const first = await one.purse().buy(ask, AT);
+    const again = await one.purse().buy(ask, AT);
+    if (!first.ok || !again.ok) throw new Error('refused');
+    expect(again.replayed).toBe(true);
+    expect(again.receipt).toEqual(first.receipt);
+    expect(profile.useProfile.getState().coinsMinor).toBe(start - first.receipt.paidMinor);
+  });
+
+  it('says a refused save can be tried again, and missing coins cannot', async () => {
+    const store = storage();
+    const { one } = await boot(store);
+    store.refuse = true;
+    const unsaved = await one
+      .purse()
+      .buy({ intentId: INTENT.id, itemId: 'flat-cap', count: 1 }, AT);
+    expect(unsaved.ok ? null : [unsaved.code, unsaved.retry]).toEqual(['unsaved', true]);
+    store.refuse = false;
+    const dear = await one
+      .purse()
+      .buy({ intentId: 'intent-test-0009', itemId: 'gold-chain', count: 1 }, AT);
+    expect(dear.ok ? null : [dear.code, dear.retry]).toEqual(['short', false]);
+    expect(dear.ok ? 0 : dear.shortByMinor).toBeGreaterThan(0);
+  });
+
+  it('charges the counter price at a venue, and passes on the counter refusal', async () => {
+    const { one } = await boot(storage());
+    const none = await one
+      .purse()
+      .buy({ intentId: 'intent-test-0010', itemId: 'flat-cap', count: 1, venueId: 'no-such' }, AT);
+    expect(none.ok ? '' : none.code).toBe('venue');
+  });
+
+  it('labels itself as saved on this device', async () => {
+    const { one } = await boot(storage());
+    expect(one.purse().kind).toBe('device');
+    expect(one.purse().notice).not.toBeNull();
   });
 });

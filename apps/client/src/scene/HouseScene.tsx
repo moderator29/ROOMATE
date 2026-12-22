@@ -15,6 +15,7 @@
  */
 
 import { useMemo, useRef } from 'react';
+import { MakeWay } from './MakeWay.tsx';
 import { ModelBoundary } from './ModelBoundary.tsx';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { NeutralToneMapping, PCFShadowMap, Vector3 } from 'three';
@@ -347,6 +348,7 @@ export function HouseScene({
         )}
         {outside === 'own' ? null : <SceneLife steamAt={steamAt} motesAt={motesAt} />}
         {outside === 'own' ? null : <WindowRain bounds={glass.bounds} windows={glass.windows} />}
+        <MakeWay interior={interior} />
         {children}
         <WorldLens />
       </ModelBoundary>

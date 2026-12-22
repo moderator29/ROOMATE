@@ -190,6 +190,8 @@ export interface Blocked<K extends string> {
   readonly direct: () => void;
   /** Whether an actor is on stage at film second `t`; absent, always. */
   readonly present?: (k: K, t: number) => boolean;
+  /** Whether there is floor to stand on at a spot; absent, everywhere. */
+  readonly floor?: (x: number, z: number) => boolean;
 }
 
 /**
@@ -198,25 +200,29 @@ export interface Blocked<K extends string> {
  * blocking is run through once, off the clock, to know who steps aside.
  */
 export function castPlacer<K extends string>(
-  { cast, who, direct, present }: Blocked<K>,
+  { cast, who, direct, present, floor }: Blocked<K>,
   from: number,
   to: number,
 ): (t: number) => void {
   const keys = Object.keys(cast) as K[];
-  const plan = keepApart(from, to, (t) =>
-    atFilmSeconds(t, () => {
-      direct();
-      return keys
-        .filter((k) => present?.(k, t) !== false)
-        .map((k) => {
-          const { x, z, facing, clip, action, rest } = cast[k];
-          const seat = rest ?? null;
-          const head = headRoom(who[k], clip ?? action, seat !== null);
-          if (seat === null) return { id: k, x, z, facing, head, held: false };
-          const { origin, facing: faces } = seat;
-          return { id: k, x: origin.x, z: origin.z, facing: faces, head, held: true };
-        });
-    }),
+  const plan = keepApart(
+    from,
+    to,
+    (t) =>
+      atFilmSeconds(t, () => {
+        direct();
+        return keys
+          .filter((k) => present?.(k, t) !== false)
+          .map((k) => {
+            const { x, z, facing, clip, action, rest } = cast[k];
+            const seat = rest ?? null;
+            const head = headRoom(who[k], clip ?? action, seat !== null);
+            if (seat === null) return { id: k, x, z, facing, head, held: false };
+            const { origin, facing: faces } = seat;
+            return { id: k, x: origin.x, z: origin.z, facing: faces, head, held: true };
+          });
+      }),
+    floor,
   );
   const stepped = new Map<K, { readonly x: number; readonly z: number }>();
   return (t) => {
@@ -251,13 +257,20 @@ export function Actors<K extends string>({
   direct,
   hidden = [],
   present,
+  floor,
   lift,
   burn,
 }: ActorsProps<K>): React.JSX.Element {
   const groups = useMemo(() => new Map<K, Group>(), []);
   useLips();
   /* A set's blocking is the same function of the film's clock at every render, so it is read once. */
-  const blocked = useRef({ cast, who, direct, ...(present === undefined ? {} : { present }) });
+  const blocked = useRef({
+    cast,
+    who,
+    direct,
+    ...(present === undefined ? {} : { present }),
+    ...(floor === undefined ? {} : { floor }),
+  });
   const place = useMemo(() => {
     const { from, to } = takeOffSetAt(filmSeconds());
     return castPlacer(blocked.current, from, to);

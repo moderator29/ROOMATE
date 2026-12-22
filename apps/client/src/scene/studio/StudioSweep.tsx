@@ -14,7 +14,7 @@
 
 import { useEffect, useMemo } from 'react';
 import { Color, ShaderMaterial } from 'three';
-import { STAGE_BACKDROP } from '@roomate/content';
+import { STAGE_BACKDROP, STAGE_SETS, type StageSet } from '@roomate/content';
 import { SCREEN_QUAD_VERTEX, SRGB_OUT, glsl as n } from '../lighting/screenQuad.ts';
 
 const FRAGMENT = /* glsl */ `
@@ -55,16 +55,19 @@ const FRAGMENT = /* glsl */ `
 export interface StudioSweepProps {
   /** Canvas width over height, so the centre of light stays round. */
   readonly aspect: number;
+  /** One of the interface's two sets; left out, the character test's own. */
+  readonly set?: StageSet | undefined;
 }
 
-export function StudioSweep({ aspect }: StudioSweepProps): React.JSX.Element {
+export function StudioSweep({ aspect, set }: StudioSweepProps): React.JSX.Element {
   const { material, uniforms } = useMemo(() => {
+    const look = set === undefined ? undefined : STAGE_SETS[set].sweep;
     const values = {
-      uCore: { value: new Color(STAGE_BACKDROP.core) },
-      uMid: { value: new Color(STAGE_BACKDROP.mid) },
-      uEdge: { value: new Color(STAGE_BACKDROP.edge) },
-      uWarm: { value: new Color(STAGE_BACKDROP.warmColour) },
-      uPanel: { value: new Color(STAGE_BACKDROP.panel) },
+      uCore: { value: new Color(look?.core ?? STAGE_BACKDROP.core) },
+      uMid: { value: new Color(look?.mid ?? STAGE_BACKDROP.mid) },
+      uEdge: { value: new Color(look?.edge ?? STAGE_BACKDROP.edge) },
+      uWarm: { value: new Color(look?.warm ?? STAGE_BACKDROP.warmColour) },
+      uPanel: { value: new Color(look?.panel ?? STAGE_BACKDROP.panel) },
       uAspect: { value: 1 },
     };
     return {
@@ -81,7 +84,7 @@ export function StudioSweep({ aspect }: StudioSweepProps): React.JSX.Element {
         toneMapped: false,
       }),
     };
-  }, []);
+  }, [set]);
 
   useEffect(() => {
     uniforms.uAspect.value = aspect;

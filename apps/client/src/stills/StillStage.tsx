@@ -32,6 +32,7 @@ import { registerDirectorCamera } from '../scene/nearFade.ts';
 import type { Motion } from '../scene/motion.ts';
 import { CharacterEnvIntensity, OUTDOOR_ENV_INTENSITY } from '../scene/lighting/characterEnv.ts';
 import { ROOM_ENV_INTENSITY } from '../scene/lighting/roomEnvironment.ts';
+import { FoodStage } from './food/FoodStage.tsx';
 import { FootShadow } from './FootShadow.tsx';
 import { SnowBank } from './SnowBank.tsx';
 import type { StillActor, StillSpec, Vec3 } from './stillStage.ts';
@@ -287,6 +288,7 @@ export function StillStage(): React.JSX.Element {
       ))}
       {/* The photographer's bounce: it reaches the cast and dies before the houses. */}
       <pointLight ref={fill} color="#fff3e2" distance={7} decay={2} intensity={0} />
+      {spec.food === undefined ? null : <FoodStage foods={spec.food} />}
       <group ref={cast}>
         <Suspense fallback={null}>
           {(spec.cast ?? []).map((actor, i) => (

@@ -93,6 +93,22 @@ export const FIRST_LOAD_BUDGET = {
 } as const;
 
 /**
+ * The most script each step of opening the game may need, everything it
+ * imports included, as served (brotli). Set just above where they stood on
+ * 22 December, so that a place or a screen imported outright instead of
+ * lazily fails `pnpm perf:chunks` on the branch that did it. They only go
+ * down: `docs/perf/LOADING-RULES.md`.
+ */
+export const SCRIPT_BUDGETS = {
+  /** The landing, before Play is pressed. */
+  main: 110_000,
+  /** The game's shell: boot, title, routing. */
+  App: 580_000,
+  /** The flat, up to standing in it. */
+  FlatScreen: 1_500_000,
+} as const;
+
+/**
  * The moment the first load ends: the player's raccoon has loaded and the
  * flat has drawn it (`apps/client/src/perf/playerFirst.ts`). A standard
  * `performance.mark`, so the production build carries no debug global.

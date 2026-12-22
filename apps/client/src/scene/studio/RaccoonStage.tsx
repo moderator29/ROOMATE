@@ -20,13 +20,13 @@ import { useAnimations, useGLTF } from '@react-three/drei';
 import { BufferAttribute, BufferGeometry, MathUtils, Mesh, type Group } from 'three';
 import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import {
-  DEFAULT_BUILD,
   STAGE_FACING,
   STAGE_SHOW,
   getCharacter,
   type CharacterBuild,
   type CharacterId,
   type Outfit,
+  type StageSet,
 } from '@roomate/content';
 import {
   CHARACTER_HEIGHT_M,
@@ -131,7 +131,6 @@ interface ModelProps {
   readonly clip: StageClip;
   readonly turn: { readonly current: StageTurn };
   readonly rock: boolean;
-  readonly build: CharacterBuild;
   /** What the raccoon has on, for the wardrobe and the shop's try-on. */
   readonly worn?: Outfit | undefined;
   readonly settle: Settle;
@@ -145,7 +144,6 @@ function Model({
   clip,
   turn,
   rock,
-  build,
   worn,
   settle,
   onStats,
@@ -281,17 +279,14 @@ function Model({
     shown.rotation.z = shift.roll;
   });
 
-  // Height and build scale the whole raccoon, outside the group the
-  // normalisation seats, so the two never fight over one transform.
   return (
-    <group ref={seat} scale={[build.girth, build.height, build.girth]}>
+    <group ref={seat}>
       <group ref={breath}>
         <primitive ref={wrapper} object={scene} />
       </group>
       {/*
         The same sockets the flat uses, so the cap the wardrobe shows you is
-        the cap that walks around the living room. Inside the build wrapper,
-        where a metre is a metre on this raccoon.
+        the cap that walks around the living room.
       */}
       {worn === undefined || !mounted || !dressed ? null : (
         <WornItems outfit={worn} characterId={characterId} root={seat.current} />
@@ -308,16 +303,23 @@ function Model({
  * there would be a photographer's backdrop hung in the middle of the
  * screen. The ground and the lights travel with him everywhere.
  */
-function Studio({ settle }: { readonly settle: Settle }): React.JSX.Element {
+function Studio({
+  settle,
+  set,
+}: {
+  readonly settle: Settle;
+  readonly set: StageSet | undefined;
+}): React.JSX.Element {
   const size = useThree((state) => state.size);
   const route = useRouter((state) => state.route);
   const aspect = size.height > 0 ? size.width / size.height : 1;
-  const sweep = route === 'raccoon' && size.height >= STAGE_SHOW.sweepMinHeight;
+  const sweep =
+    set !== undefined || (route === 'raccoon' && size.height >= STAGE_SHOW.sweepMinHeight);
   return (
     <>
       <StudioLights />
-      {sweep ? <StudioSweep aspect={aspect} /> : null}
-      <StudioGround settle={settle} pool={sweep} />
+      {sweep ? <StudioSweep aspect={aspect} set={set} /> : null}
+      <StudioGround settle={settle} pool={sweep} set={set} />
     </>
   );
 }
@@ -332,12 +334,18 @@ export interface RaccoonStageProps {
   readonly turn: { readonly current: StageTurn };
   /** The slow turntable rock. Off on the creator, where he faces the player. */
   readonly rock?: boolean;
-  /** Height and build. Defaults to the raccoon exactly as it was generated. */
+  /** Taken and not drawn: every raccoon is shown as he was modelled (`buildScale`). */
   readonly build?: CharacterBuild;
   /** What the raccoon has on, by slot. */
   readonly worn?: Outfit | undefined;
   /** Called once the model is in, for the character test's read-out. */
   readonly onStats?: ((stats: StageStats) => void) | undefined;
+  /**
+   * Stand him on one of the interface's two sets (a sweep and a lit floor in
+   * the design system's palette). Left out, the canvas is see-through and
+   * the screen behind is the backdrop.
+   */
+  readonly set?: StageSet | undefined;
 }
 
 /** One raccoon on a transparent canvas, sized by its container. */
@@ -347,9 +355,9 @@ export function RaccoonStage({
   clip = 'idle',
   turn,
   rock = true,
-  build = DEFAULT_BUILD,
   worn,
   onStats,
+  set,
 }: RaccoonStageProps): React.JSX.Element | null {
   const model = getCharacter(characterId).model;
   // A still card has no settle to play: its ground is there from the first frame.
@@ -361,6 +369,7 @@ export function RaccoonStage({
       camera={{ position: [0, LENS.eye, LENS.distance], fov: STAGE_SHOW.lens.fov }}
       dpr={[1, 2]}
       gl={{ antialias: true, alpha: true }}
+      flat
       frameloop={animated ? 'always' : 'demand'}
       onCreated={({ camera }) => {
         camera.lookAt(0, CHARACTER_HEIGHT_M * STAGE_SHOW.lens.eyeLine, 0);
@@ -368,7 +377,7 @@ export function RaccoonStage({
     >
       <PauseWhenHidden resting={animated ? 'always' : 'demand'} />
       <Framing />
-      <Studio settle={settle} />
+      <Studio settle={settle} set={set} />
       <Model
         characterId={characterId}
         url={model}
@@ -376,7 +385,6 @@ export function RaccoonStage({
         clip={clip}
         turn={turn}
         rock={rock}
-        build={build}
         worn={worn}
         settle={settle}
         onStats={onStats}

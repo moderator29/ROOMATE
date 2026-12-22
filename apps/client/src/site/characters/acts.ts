@@ -6,7 +6,6 @@
  */
 
 import type { CharacterClip, CharacterId, Expression } from '@roomate/content';
-import type { StillId } from '../media/Still.tsx';
 
 /** How they fidget (characters.module.css). */
 export type Fidget = 'sway' | 'bob' | 'tap' | 'sag' | 'shiver';
@@ -15,8 +14,8 @@ export interface Act {
   readonly move: Fidget;
   readonly waits: readonly [CharacterClip, Expression];
   readonly reacts: readonly [CharacterClip, Expression];
-  readonly still: StillId;
-  readonly poked: StillId;
+  /** Whether there is a second pose to jump into. */
+  readonly second: boolean;
 }
 
 function act<Id extends CharacterId>(
@@ -25,7 +24,7 @@ function act<Id extends CharacterId>(
   waits: Act['waits'],
   reacts: Act['reacts'],
 ): Act {
-  return { move, waits, reacts, still: `cast-${id}`, poked: `cast-${id}-poked` };
+  return { move, waits, reacts, second: id !== 'cryptodegen' };
 }
 
 export const ACTS: Readonly<Record<CharacterId, Act>> = {

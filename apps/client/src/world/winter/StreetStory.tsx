@@ -192,13 +192,7 @@ export function StreetStory({
   const { blocking, fallAt, moments } = useMemo(() => {
     const laid = layBeats(scene.beats, { cast: scene.roles, level: 0 });
     const fall = laid.directions.find((d) => d.beat === 'fall');
-    const blocked = blockScene(
-      laid.directions,
-      scene,
-      { objects: [], rooms: [] },
-      laid.endMs,
-      scene.ice.slideM,
-    );
+    const blocked = blockScene(laid.directions, scene, null, laid.endMs, scene.ice.slideM);
     return {
       blocking: blocked,
       fallAt: fall === undefined ? -1 : fall.atMs + fall.ms * 0.45,

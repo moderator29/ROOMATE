@@ -16,7 +16,7 @@
   --id-ink-3: var(--c-night-rise);
   --id-text: var(--c-cream);
   --id-text-soft: var(--c-cream-soft);
-  --id-text-faint: #8d9097;
+  --id-text-faint: #9dabc9;
   --id-line: color-mix(in srgb, var(--c-cream) 14%, transparent);
   --id-line-strong: color-mix(in srgb, var(--c-cream) 28%, transparent);
   --id-hover: color-mix(in srgb, var(--c-cream) 8%, transparent);
@@ -33,11 +33,13 @@
      a crisp system face for reading, the brand face for titles only; gold
      only for the one important action or as a thin accent line. Screens
      move onto these one at a time, with before and after shots. */
-  --v2-ink-base: #0e0b16;
-  --v2-on-gold: #1a1208;
-  --v2-ink: color-mix(in srgb, #0e0b16 70%, transparent);
-  --v2-letterbox: #07060b;
-  --v2-ink-strong: color-mix(in srgb, #0e0b16 84%, transparent);
+  --v2-ink-base: #0d1730;
+  --v2-on-gold: #0d1730;
+  --v2-ink: color-mix(in srgb, #0d1730 70%, transparent);
+  --v2-letterbox: #050a17;
+  --v2-ink-strong: color-mix(in srgb, #0d1730 84%, transparent);
+  --v2-ink-row: color-mix(in srgb, #f3f7fc 6%, transparent);
+  --v2-ink-row-hover: color-mix(in srgb, #f3f7fc 11%, transparent);
   --v2-blur: blur(22px) saturate(1.35);
   --v2-line: color-mix(in srgb, var(--c-cream) 12%, transparent);
   --v2-line-strong: color-mix(in srgb, var(--c-cream) 24%, transparent);

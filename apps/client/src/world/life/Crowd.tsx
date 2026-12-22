@@ -13,7 +13,7 @@
  * breath are held back until there is an upright one to build from:
  * `docs/DECISIONS.md`, 11 December.
  *
- * - **Near.** The nearest `CROWD_LOD.nearCount` people within
+ * - **Near.** The nearest `crowdNear` people (`GRAPHICS_TIERS`) within
  *   `nearRadiusMetres` of the camera, on screen, are the full skinned model
  *   (`CrowdNear.tsx`): the player's own clips, stabiliser and life layer.
  *   One draw call each.
@@ -51,6 +51,7 @@ import {
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {
   CROWD_LOD,
+  STRAINED_CROWD_SHARE,
   CYCLING,
   CROWD_MODEL_IDS,
   GROUND_SHADOW,
@@ -71,6 +72,8 @@ import { CrowdNear, type NearCrowd, type NearSlot } from './CrowdNear.tsx';
 import { chooseNear } from './nearTier.ts';
 import { perfStats } from '../../perf/stats.ts';
 import { useProfile } from '../../state/profile.ts';
+import { useGraphicsTier } from '../../render/graphicsTier.ts';
+import { useRelief } from '../../perf/relief.ts';
 import { umbrellaFor, umbrellaGeometry, umbrellaMaterial } from './umbrella.ts';
 import { TalkBubbles, type SaidNow } from './TalkBubbles.tsx';
 import { PROP_KINDS, placeProp, propGeometry, propMaterial } from './crowdProps.ts';
@@ -356,15 +359,18 @@ function CrowdDrawn({
   const characterId = useProfile((state) => state.characterId);
   const playerModelRef = useRef<CrowdModelId | null>(null);
   playerModelRef.current = crowdModelOf(characterId);
+  /* The scene's own number for as long as it is up: slots hold people, and never move under them. */
+  const { crowdNear: forTier } = useGraphicsTier().settings;
+  const [crowdNear] = useState(forTier);
   const near = useMemo<NearCrowd>(
     () => ({
-      slots: Array.from({ length: CROWD_LOD.nearCount }, () => null),
-      ready: Array.from({ length: CROWD_LOD.nearCount }, () => null),
+      slots: Array.from({ length: crowdNear }, () => null),
+      ready: Array.from({ length: crowdNear }, () => null),
     }),
-    [],
+    [crowdNear],
   );
   const [models, setModels] = useState<readonly (CrowdModelId | null)[]>(() =>
-    Array.from({ length: CROWD_LOD.nearCount }, () => null),
+    Array.from({ length: crowdNear }, () => null),
   );
   const shown = useRef(models);
 
@@ -456,8 +462,11 @@ function CrowdDrawn({
     /* The near tier, measured from the camera (`nearTier.ts`). */
     const byId = new Map(visible.map((entry) => [entry.person.id, entry]));
     const cam = camera.position;
+    const room = useRelief.getState().strained
+      ? Math.ceil(crowdNear * STRAINED_CROWD_SHARE)
+      : crowdNear;
     const holders = chooseNear(
-      near.slots.map((slot) => slot?.id ?? null),
+      near.slots.slice(0, room).map((slot) => slot?.id ?? null),
       visible.map(({ person, info }) => ({
         id: person.id,
         d: Math.hypot(
@@ -469,7 +478,7 @@ function CrowdDrawn({
       NEAR_BANDS,
     );
 
-    const wanted = holders.map((id) => (id === null ? null : (byId.get(id)?.info.model ?? null)));
+    const wanted = near.slots.map((_, i) => byId.get(holders[i] ?? '')?.info.model ?? null);
     if (wanted.some((model, i) => model !== null && model !== shown.current[i])) {
       const next = wanted.map((model, i) => model ?? shown.current[i] ?? null);
       shown.current = next;
@@ -494,7 +503,6 @@ function CrowdDrawn({
     for (const { person, info } of visible) {
       const m = modelIndex(info.model);
       const height = FIGURE_HEIGHT_M * person.look.height;
-      const girth = person.look.girth;
       const seat = bake.seat[m] ?? 0.4;
       const ground = person.floorY ?? 0;
       const y = ground + (person.seatY === null ? 0 : Math.max(0, person.seatY - seat * height));
@@ -518,7 +526,6 @@ function CrowdDrawn({
           speed: 0,
           activity: 'standing',
           height: 1,
-          girth: 1,
           young: false,
           tint: new Color(),
           talk: null,
@@ -534,7 +541,6 @@ function CrowdDrawn({
         slot.speed = person.speed;
         slot.activity = person.activity;
         slot.height = height;
-        slot.girth = girth;
         slot.young = person.look.kind.young === true;
         slot.tint.copy(s.colour);
         const said = talking.get(person.id);
@@ -573,7 +579,7 @@ function CrowdDrawn({
         const breath = 1 + Math.sin(t * 1.7) * 0.012 * idle;
         s.rotation.setFromAxisAngle(s.up, info.facing + sway);
         s.position.set(info.at.x, y, info.at.z);
-        s.scale.set(height * girth, height * breath, height * girth);
+        s.scale.set(height, height * breath, height);
         s.matrix.compose(s.position, s.rotation, s.scale);
         const away = Math.hypot(info.at.x - camera.position.x, info.at.z - camera.position.z);
         if (liteMesh !== null && liteData !== null && away >= liteFrom) {
@@ -598,7 +604,7 @@ function CrowdDrawn({
         ground + GROUND_SHADOW.heightMetres,
         info.at.z - GROUND_SHADOW.offsetMetres,
       );
-      const patch = GROUND_SHADOW.radiusMetres * girth * (height / FIGURE_HEIGHT_M / 1.3);
+      const patch = GROUND_SHADOW.radiusMetres * (height / FIGURE_HEIGHT_M / 1.3);
       s.scale.set(patch, 1, patch);
       s.matrix.compose(s.position, s.rotation, s.scale);
       shadeMesh.setMatrixAt(shadeCount, s.matrix);
@@ -637,8 +643,8 @@ function CrowdDrawn({
       }
     }
 
-    holders.forEach((id, i) => {
-      if (id === null) near.slots[i] = null;
+    near.slots.forEach((_, i) => {
+      if ((holders[i] ?? null) === null) near.slots[i] = null;
     });
     if (drawn.current.size > capacity * 2) {
       for (const id of [...drawn.current.keys()]) if (!seen.has(id)) drawn.current.delete(id);

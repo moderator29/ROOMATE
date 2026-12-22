@@ -181,6 +181,22 @@
   composes: press from '../keys.module.css';
 }
 
+/* The smallest phones: smaller keys, so the line keeps its two lines. */
+@media (max-width: 380px) {
+  .plate {
+    gap: 10px;
+  }
+
+  .keys {
+    gap: 6px;
+  }
+
+  .keys button {
+    width: 46px;
+    height: 46px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .words {
     animation: none;

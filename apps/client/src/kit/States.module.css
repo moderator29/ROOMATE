@@ -1,29 +1,20 @@
+/*
+ * Empty and failed: a raccoon beside one line, on the screen's own ground.
+ * The raccoon is to the left and the words read from him, like a caption.
+ */
+
 .state {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: var(--rm-sp-2);
-  max-width: 320px;
-  margin-inline: auto;
-  padding: var(--rm-sp-8) var(--rm-sp-4);
+  gap: var(--rm-sp-4);
+  padding: var(--rm-sp-4) 0;
   color: var(--rm-text);
   font-family: var(--rm-font);
-  text-align: center;
 }
 
-.art {
-  display: grid;
-  place-items: center;
-  width: 72px;
-  height: 72px;
-  margin-bottom: var(--rm-sp-2);
-  border-radius: var(--rm-r-l);
-  background: var(--rm-quiet);
-  color: var(--rm-text-soft);
-}
-
-.artBad {
-  color: var(--rm-bad);
+.words {
+  flex: 1;
+  min-width: 0;
 }
 
 .title {
@@ -32,11 +23,25 @@
 
 .detail {
   composes: body from './type.module.css';
+  margin-top: var(--rm-sp-1);
   color: var(--rm-text-soft);
 }
 
 .action {
-  margin-top: var(--rm-sp-3);
+  margin-top: var(--rm-sp-4);
+}
+
+.waiting {
+  display: flex;
+  align-items: center;
+  gap: var(--rm-sp-3);
+  padding: var(--rm-sp-4) 0;
+  color: var(--rm-text);
+  font-family: var(--rm-font);
+}
+
+.waiting .detail {
+  margin-top: 0;
 }
 
 .skeleton {

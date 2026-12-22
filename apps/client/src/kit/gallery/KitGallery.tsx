@@ -9,12 +9,12 @@
  */
 
 import { useState, type ReactNode } from 'react';
+import { CHARACTERS } from '@roomate/content';
 import {
   ArrowRight,
   Bell,
   Eye,
   Home,
-  Inbox,
   Map as MapIcon,
   Search,
   Settings,
@@ -26,6 +26,8 @@ import {
 import {
   Button,
   Card,
+  DayBar,
+  Earned,
   EmptyState,
   ErrorState,
   Field,
@@ -33,8 +35,10 @@ import {
   IconButton,
   List,
   LoadingState,
+  Portrait,
   Price,
   Progress,
+  RaccoonStage,
   Row,
   Segmented,
   Sheet,
@@ -42,6 +46,7 @@ import {
   Spinner,
   Surface,
   Tabs,
+  Thumb,
   Toast,
   Toggle,
   type ButtonVariant,
@@ -65,11 +70,12 @@ const SWATCHES = [
   ['day-0', 'day-50', 'day-100', 'day-200', 'day-300', 'mist-200', 'mist-400'],
   ['gold-300', 'gold-500', 'gold-600', 'gold-800', 'sky-300', 'sky-600'],
   ['ok-300', 'ok-600', 'warn-300', 'warn-700', 'bad-300', 'bad-600', 'bad-700'],
+  ['hour-morning', 'hour-noon', 'hour-afternoon', 'hour-dusk', 'hour-evening', 'hour-night'],
 ] as const;
-const WEAR = [
-  { id: 'hoodie', title: 'Grey hoodie', cost: 45000 },
-  { id: 'jacket', title: 'Rain jacket', cost: 120000 },
-  { id: 'vest', title: 'String vest', cost: 0 },
+const GOODS = [
+  { id: 'fast-kettle', title: 'Fast kettle', cost: 45000 },
+  { id: 'bluetooth-speaker', title: 'Speaker', cost: 120000 },
+  { id: 'stopped-clock', title: 'Stopped clock', cost: 0 },
 ] as const;
 
 const nothing = (): void => undefined;
@@ -93,6 +99,10 @@ function TypeBoard(): React.JSX.Element {
         <p className={styles.lead}>Four raccoons, one flat, and a jar that is never full.</p>
         <p className={styles.body}>Body, 15 px. Somebody ate the last of the cereal again.</p>
         <p className={styles.small}>Small, 14 px: the floor. Nothing is set smaller.</p>
+      </Block>
+      <Block title="The day bar: ROOMATE's own piece">
+        <DayBar minutes={7 * 60} label="Good morning" size="hero" />
+        <DayBar minutes={18 * 60 + 40} label="Rent is due" />
       </Block>
       <Block title="Colour">
         {SWATCHES.map((row) => (
@@ -278,13 +288,31 @@ function ControlBoard(): React.JSX.Element {
   );
 }
 
-function ListBoard(): React.JSX.Element {
-  const [pick, setPick] = useState<string>('hoodie');
+function ListBoard({ ground }: { ground: Ground }): React.JSX.Element {
+  const [pick, setPick] = useState<string>('fast-kettle');
+  const query = new URLSearchParams(window.location.search);
+  const asked = query.get('stage');
+  const bare = query.get('bare') !== null;
+  const stage = CHARACTERS.find((c) => c.id === asked)?.id;
   return (
     <>
+      {stage !== undefined ? (
+        <Block title="Raccoon stage: the real model, dressed">
+          <div className={bare ? styles.stageTall : styles.stage}>
+            <RaccoonStage
+              testId="kit-stage"
+              characterId={stage}
+              name="Biscuit"
+              ground={ground}
+              worn={bare ? [] : ['flat-cap', 'gold-chain']}
+              interactive={!bare}
+            />
+          </div>
+        </Block>
+      ) : null}
       <Block title="Card: pick one">
         <div className={styles.cards}>
-          {WEAR.map((item) => (
+          {GOODS.map((item) => (
             <Card
               key={item.id}
               onClick={() => {
@@ -292,9 +320,7 @@ function ListBoard(): React.JSX.Element {
               }}
               selected={pick === item.id}
             >
-              <span className={styles.thumb}>
-                <Icon icon={Shirt} size="art" />
-              </span>
+              <Thumb itemId={item.id} />
               <span className={styles.cardTitle}>{item.title}</span>
               <Price amountMinor={item.cost} size="s" />
             </Card>
@@ -318,7 +344,7 @@ function ListBoard(): React.JSX.Element {
             onClick={nothing}
           />
           <Row
-            icon={Inbox}
+            leading={<Portrait characterId="billpayer" size="m" />}
             title="Chores paid"
             detail="Dishes, twice"
             trailing={<Price amountMinor={12000} tone="earned" size="s" />}
@@ -329,6 +355,7 @@ function ListBoard(): React.JSX.Element {
       <Block title="Price">
         <div className={styles.line}>
           <Price amountMinor={124000} size="l" />
+          <Price amountMinor={2400000} compact />
           <Price amountMinor={45000} wasMinor={60000} />
           <Price amountMinor={12000} tone="earned" />
           <Price amountMinor={2400000} tone="short" />
@@ -349,8 +376,24 @@ function FeedbackBoard({ ground, sheet }: { ground: Ground; sheet: boolean }): R
   const [retrying, setRetrying] = useState(false);
   const [open, setOpen] = useState(sheet);
   const [fit, setFit] = useState<'s' | 'm' | 'l'>('m');
+  const [earned, setEarned] = useState(
+    new URLSearchParams(window.location.search).get('earned') === 'open',
+  );
   return (
     <>
+      <Earned
+        open={earned}
+        kind="reward"
+        title="Chore paid"
+        detail="Dishes, twice. Somebody noticed."
+        amountMinor={12000}
+        picture={<Portrait characterId="billpayer" cut="body" size="l" />}
+        actionLabel="Pocket it"
+        testId="kit-earned"
+        onDone={() => {
+          setEarned(false);
+        }}
+      />
       <Block title="Toast">
         <div className={styles.stack}>
           <Toast tone="earned" title="Chore paid" detail="12 coins for the dishes." />
@@ -369,35 +412,30 @@ function FeedbackBoard({ ground, sheet }: { ground: Ground; sheet: boolean }): R
           <Toast tone="info" title="Nosy moved in next door" />
         </div>
       </Block>
-      <Block title="Empty">
-        <Card>
-          <EmptyState
-            icon={Shirt}
-            title="Nothing to wear yet"
-            detail="Clothes you buy on the avenue hang here."
-            action={{ label: 'Go shopping', onClick: nothing }}
-          />
-        </Card>
+      <Block title="Empty: a raccoon and one line">
+        <EmptyState
+          characterId="freeloader"
+          title="Nothing to wear yet"
+          detail="Clothes you buy on the avenue hang here."
+          action={{ label: 'Go shopping', onClick: nothing }}
+        />
       </Block>
       <Block title="Error">
-        <Card>
-          <ErrorState
-            title="The flat did not answer"
-            detail="Check your signal. Nothing you did is lost."
-            retrying={retrying}
-            onRetry={() => {
-              setRetrying(true);
-              window.setTimeout(() => {
-                setRetrying(false);
-              }, 1600);
-            }}
-          />
-        </Card>
+        <ErrorState
+          characterId="billpayer"
+          title="The flat did not answer"
+          detail="Check your signal. Nothing you did is lost."
+          retrying={retrying}
+          onRetry={() => {
+            setRetrying(true);
+            window.setTimeout(() => {
+              setRetrying(false);
+            }, 1600);
+          }}
+        />
       </Block>
       <Block title="Loading and sheet">
-        <Card>
-          <LoadingState label="Finding your flat" />
-        </Card>
+        <LoadingState label="Finding your flat" />
         <div className={styles.line}>
           <Spinner size="s" label="Loading" />
           <Spinner size="m" label="Loading" />
@@ -407,6 +445,15 @@ function FeedbackBoard({ ground, sheet }: { ground: Ground; sheet: boolean }): R
             <Skeleton width="90%" />
           </div>
         </div>
+        <Button
+          testId="open-earned"
+          variant="primary"
+          onClick={() => {
+            setEarned(true);
+          }}
+        >
+          Earn something
+        </Button>
         <Button
           testId="open-sheet"
           onClick={() => {
@@ -490,7 +537,7 @@ export function KitGallery(): React.JSX.Element {
         {view === 'type' ? <TypeBoard /> : null}
         {view === 'buttons' ? <ButtonBoard /> : null}
         {view === 'controls' ? <ControlBoard /> : null}
-        {view === 'lists' ? <ListBoard /> : null}
+        {view === 'lists' ? <ListBoard ground={ground} /> : null}
         {view === 'feedback' ? (
           <FeedbackBoard ground={ground} sheet={query.get('sheet') === 'open'} />
         ) : null}

@@ -27,6 +27,15 @@ export const STAGE_ROOM = {
   wallM: 0.2,
   ticksPerSecond: 20,
   passes: 40,
+  /** In live play he makes way for a body he will meet within this long, seconds. */
+  foresightSeconds: 0.7,
+  /** Passing in the corridor he goes this close to the wall, metres: it is narrower than two heads. */
+  squeezeM: 0.16,
+  /** What each head gives when the walls leave no more room: ears against ears, metres. */
+  earM: 0.05,
+  /** How briskly he takes the step aside in live play, per second, and the fastest he goes. */
+  stepRate: 16,
+  stepSpeed: 2.6,
 } as const;
 
 /** A head from above: how far ahead of his feet it is, how far to his left, and how wide. */

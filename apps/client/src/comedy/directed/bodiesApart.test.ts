@@ -35,7 +35,7 @@ import {
   type InteriorDef,
   type TakeInterior,
 } from '@roomate/content';
-import { layBeats, restFrameFor, scriptScene } from '@roomate/sim';
+import { layBeats, restFrameFor, scriptScene, stageFloor } from '@roomate/sim';
 import { BodyRooms, overlap, type Placed, type Room } from '../../scene/clips/bodyRoom.testkit.ts';
 import { castPlacer, type Blocked } from '../../film3/cast.tsx';
 import { setFilmFrame } from '../../film3/clock.ts';
@@ -62,10 +62,38 @@ beforeAll(async () => {
   await rooms.load(CHARACTERS.map((c) => c.id));
 }, 120_000);
 
-/** Every clash in a run, each pair told once at its worst. */
-function clashes(seconds: number, from: number, at: (t: number) => readonly Placed[]): string[] {
+/** Half a trunk against a table's edge: nearer than this and he is in it, metres. */
+const EDGE_M = 0.15;
+
+type Floor = (x: number, z: number) => boolean;
+
+/** Who is on his feet inside a piece of furniture or a wall, each told once, the first time. */
+function inFurniture(here: readonly Placed[], t: number, floor: Floor): [string, string][] {
+  return here
+    .filter((who) => who.rest === null && (who.lift ?? 0) < 0.1)
+    .filter(({ x, z }) => !floor(x, z))
+    .map(({ id, x, z }) => [
+      id,
+      `${id} stands in the furniture at ${x.toFixed(2)}, ${z.toFixed(2)}, ${t.toFixed(1)} s`,
+    ]);
+}
+
+/** Every clash in a run, each pair told once at its worst, and anybody stood in the furniture. */
+function clashes(
+  seconds: number,
+  from: number,
+  at: (t: number) => readonly Placed[],
+  room: InteriorDef | null = null,
+): string[] {
   const worst = new Map<string, { depth: number; said: string }>();
+  const floor = room === null ? null : stageFloor(room, EDGE_M);
+  const stuck = new Map<string, string>();
   for (let t = from; t <= seconds; t += EVERY) {
+    if (floor !== null) {
+      for (const [id, said] of inFurniture(at(t), t, floor)) {
+        if (!stuck.has(id)) stuck.set(id, said);
+      }
+    }
     const here = at(t).map((who): Room | null => rooms.at(who, t));
     here.forEach((a, i) => {
       for (const b of here.slice(i + 1)) {
@@ -81,7 +109,7 @@ function clashes(seconds: number, from: number, at: (t: number) => readonly Plac
       }
     });
   }
-  return [...worst.values()].map((w) => w.said);
+  return [...[...worst.values()].map((w) => w.said), ...stuck.values()];
 }
 
 const INTERIORS: Readonly<Record<Exclude<TakeInterior, 'market-row'>, InteriorDef>> = {
@@ -105,16 +133,20 @@ function directed(scene: DirectedScene, interior: InteriorDef | null): string[] 
           ],
         };
   const staged = stageCast(scene, room);
-  return clashes(scene.seconds, 0, (t) =>
-    scene.cast.flatMap(({ id }): Placed[] => {
-      const s = staged.state(id, t);
-      if (s === undefined) return [];
-      const seat = room?.objects.find((o) => o.id === s.rest);
-      const rest = seat === undefined ? null : (restFrameFor(seat, s.restPose, s.seat) ?? null);
-      return [
-        { id, x: s.x, z: s.z, facing: s.facing, speed: s.speed, clip: s.clip ?? s.action, rest },
-      ];
-    }),
+  return clashes(
+    scene.seconds,
+    0,
+    (t) =>
+      scene.cast.flatMap(({ id }): Placed[] => {
+        const s = staged.state(id, t);
+        if (s === undefined) return [];
+        const seat = room?.objects.find((o) => o.id === s.rest);
+        const rest = seat === undefined ? null : (restFrameFor(seat, s.restPose, s.seat) ?? null);
+        return [
+          { id, x: s.x, z: s.z, facing: s.facing, speed: s.speed, clip: s.clip ?? s.action, rest },
+        ];
+      }),
+    room,
   );
 }
 
@@ -149,9 +181,13 @@ describe('the flat, directed', () => {
     const inside = take.interior === 'market-row' ? null : INTERIORS[take.interior];
     scenes.push([`take ${id}`, take.scene, inside]);
   }
-  it.each(scenes)('%s', (_name, scene, interior) => {
-    expect(directed(scene, interior)).toEqual([]);
-  });
+  it.each(scenes)(
+    '%s',
+    (_name, scene, interior) => {
+      expect(directed(scene, interior)).toEqual([]);
+    },
+    60_000,
+  );
 });
 
 const lastOf = <T>(all: readonly T[], is: (one: T) => boolean): T | undefined =>
@@ -172,36 +208,40 @@ describe('the scripted beats', () => {
       'beats' in script
         ? layBeats(script.beats, { cast: script.roles, level: 0 })
         : scriptScene(script);
-    const flat = script === GATE_SCENE ? FLAT_3B : { objects: [], rooms: [] };
+    const flat = script === GATE_SCENE ? FLAT_3B : null;
     const slide = script === STREET_SCENE ? STREET_SCENE.ice.slideM : undefined;
     const blocking = blockScene(laid.directions, script, flat, laid.endMs, slide);
     const lead = shot?.scene?.fromS ?? 0;
     const seconds = shot?.seconds ?? laid.endMs / 1000;
     expect(
-      clashes(seconds, 0, (t) =>
-        poseAt(blocking, Math.min(laid.endMs, Math.max(0, (t - lead) * 1000)))
-          .actors.filter((a) => a.onStage)
-          .flatMap((a): Placed[] => {
-            const own = (shot?.acting ?? []).filter(
-              (x) => x.who === a.character && t >= x.fromS && t < x.toS,
-            );
-            if (own.some((x) => x.hidden === true)) return [];
-            const at = lastOf(own, (x) => x.at !== undefined)?.at;
-            const clip = lastOf(own, (x) => x.clip !== undefined)?.clip ?? a.clip;
-            return [
-              {
-                id: a.character,
-                x: at?.x ?? a.x,
-                z: at?.z ?? a.z,
-                facing: at === undefined ? a.facing : (at.facingDeg * Math.PI) / 180,
-                speed: at === undefined ? a.speed : 0,
-                clip,
-                rest: null,
-                pitch: a.pitch,
-                lift: lastOf(own, (x) => x.lift !== undefined)?.lift ?? 0,
-              },
-            ];
-          }),
+      clashes(
+        seconds,
+        0,
+        (t) =>
+          poseAt(blocking, Math.min(laid.endMs, Math.max(0, (t - lead) * 1000)))
+            .actors.filter((a) => a.onStage)
+            .flatMap((a): Placed[] => {
+              const own = (shot?.acting ?? []).filter(
+                (x) => x.who === a.character && t >= x.fromS && t < x.toS,
+              );
+              if (own.some((x) => x.hidden === true)) return [];
+              const at = lastOf(own, (x) => x.at !== undefined)?.at;
+              const clip = lastOf(own, (x) => x.clip !== undefined)?.clip ?? a.clip;
+              return [
+                {
+                  id: a.character,
+                  x: at?.x ?? a.x,
+                  z: at?.z ?? a.z,
+                  facing: at === undefined ? a.facing : (at.facingDeg * Math.PI) / 180,
+                  speed: at === undefined ? a.speed : 0,
+                  clip,
+                  rest: null,
+                  pitch: a.pitch,
+                  lift: lastOf(own, (x) => x.lift !== undefined)?.lift ?? 0,
+                },
+              ];
+            }),
+        script === GATE_SCENE ? FLAT_3B : null,
       ),
     ).toEqual([]);
   });
@@ -262,19 +302,33 @@ describe('film 3, set by set', () => {
       const { cast, who, present, lift } = props;
       const place = castPlacer(props, span.from, span.to);
       expect(
-        clashes(span.to - 0.05, span.from, (t) => {
-          setFilmFrame(Math.round(t * TAKE_OFF_FPS));
-          place(t);
-          return Object.entries(cast).flatMap(([k, m]): Placed[] => {
-            const as = who[k];
-            if (as === undefined || present?.(k, t) === false) return [];
-            const { x, z, facing, speed } = m;
-            const clip = m.clip ?? (m.rest === null ? m.action : null) ?? null;
-            return [
-              { id: as, x, z, facing, speed, clip, rest: m.rest ?? null, lift: lift?.(k, t) ?? 0 },
-            ];
-          });
-        }),
+        clashes(
+          span.to - 0.05,
+          span.from,
+          (t) => {
+            setFilmFrame(Math.round(t * TAKE_OFF_FPS));
+            place(t);
+            return Object.entries(cast).flatMap(([k, m]): Placed[] => {
+              const as = who[k];
+              if (as === undefined || present?.(k, t) === false) return [];
+              const { x, z, facing, speed } = m;
+              const clip = m.clip ?? (m.rest === null ? m.action : null) ?? null;
+              return [
+                {
+                  id: as,
+                  x,
+                  z,
+                  facing,
+                  speed,
+                  clip,
+                  rest: m.rest ?? null,
+                  lift: lift?.(k, t) ?? 0,
+                },
+              ];
+            });
+          },
+          id === 'motto' || id === 'flat' ? FLAT_3B : null,
+        ),
       ).toEqual([]);
     },
     60_000,

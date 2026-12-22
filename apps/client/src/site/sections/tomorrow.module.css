@@ -1,8 +1,6 @@
 /* Nine at night: a tear-off calendar as tall as the wall it hangs on. */
 
 .tomorrow {
-  --hour-before: var(--site-night-2);
-
   position: relative;
   height: 460svh;
   color: var(--site-text);
@@ -94,6 +92,7 @@
   height: var(--tall);
   color: var(--site-ink);
   text-align: center;
+  perspective: 1500px;
 }
 
 .binding {

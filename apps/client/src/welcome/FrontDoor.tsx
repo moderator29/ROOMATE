@@ -13,7 +13,7 @@
  * glance in the bottom right. The middle is the scene.
  */
 
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import {
   DEFAULT_CHARACTER_ID,
   FRONT_DOOR,
@@ -41,8 +41,23 @@ import { MottoIntro } from '../motto/MottoIntro.tsx';
 import { MottoLine } from '../motto/MottoLine.tsx';
 import { frontGlance } from './glance.ts';
 import { startFrontDoor, useFrontDoor } from './frontDoorState.ts';
-import { TitleScene } from './TitleScene.tsx';
+import { loadChunk } from '../platform/loadChunk.ts';
+import type { TitleSceneProps } from './TitleScene.tsx';
 import styles from './frontDoor.module.css';
+
+/**
+ * The live seafront brings three.js with it, so the still stands until it is
+ * here. If its code never comes the still simply stays: the menu over it
+ * works without it.
+ */
+const TitleScene = lazy(async () => {
+  try {
+    const module = await loadChunk(() => import('./TitleScene.tsx'));
+    return { default: module.TitleScene };
+  } catch {
+    return { default: ({ fallback }: TitleSceneProps) => <>{fallback}</> };
+  }
+});
 
 export interface FrontDoorProps {
   readonly onPlay: () => void;
@@ -346,7 +361,9 @@ export function FrontDoor(props: FrontDoorProps): React.JSX.Element {
   return (
     <div className={styles.door} data-beat={beat} data-testid="title-screen">
       <div className={styles.world} aria-hidden>
-        <TitleScene player={player} fallback={still} />
+        <Suspense fallback={<NightCity />}>
+          <TitleScene player={player} fallback={still} />
+        </Suspense>
       </div>
       <span className={styles.shade} aria-hidden />
 

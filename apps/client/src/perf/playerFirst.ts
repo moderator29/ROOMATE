@@ -21,6 +21,8 @@ let pending = 0;
 let registered = false;
 /** Whether the first-playable moment has passed: the player's model drawn and presented. */
 let playable = false;
+/** Worlds being got ready behind their card (`WorldWarmUp.tsx`): nobody can play in one yet. */
+let warming = 0;
 const listeners = new Set<() => void>();
 
 function notify(): void {
@@ -60,12 +62,28 @@ export function markPlayerModelReady(): void {
   if (ready) return;
   ready = true;
   notify();
-  markFirstPlayable();
+  if (warming === 0) markFirstPlayable();
+}
+
+/**
+ * Holds the first-playable moment back while a world is still being got
+ * ready behind its loading card: a model that has arrived is not a game
+ * somebody can play. Returns the release, which may be called twice.
+ */
+export function holdPlayable(): () => void {
+  let holding = true;
+  warming += 1;
+  return () => {
+    if (!holding) return;
+    holding = false;
+    warming -= 1;
+    if (warming === 0 && ready && !playable) markFirstPlayable();
+  };
 }
 
 /**
  * Marks the end of the first load (`FIRST_PLAYABLE_MARK`) two frames after
- * the player's model is in: the first frame draws it, the second has been
+ * the player's model is in and the world is on screen: the first frame draws it, the second has been
  * presented. `perf:first-load` counts what was asked for up to this mark.
  */
 function markFirstPlayable(): void {

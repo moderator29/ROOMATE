@@ -9,7 +9,6 @@ import { Canvas, useFrame } from '@react-three/fiber';
 import { AgXToneMapping, Color } from 'three';
 import { FLIGHT_RIDE_LENS, type CharacterId, type Outfit } from '@roomate/content';
 import { useCabinRide } from '../../../../state/cabinRide.ts';
-import { useProfile } from '../../../../state/profile.ts';
 import type { CabinSeat } from '../CabinPeople.tsx';
 import { FlightRideScene } from './FlightRideScene.tsx';
 
@@ -29,7 +28,6 @@ export interface CabinRideProps {
 }
 
 export function CabinRide({ characterId, seat, worn }: CabinRideProps): React.JSX.Element {
-  const build = useProfile((profile) => profile.build);
   const secondsRef = useRef(useCabinRide.getState().seconds);
   return (
     <Canvas
@@ -40,13 +38,7 @@ export function CabinRide({ characterId, seat, worn }: CabinRideProps): React.JS
       data-testid="cabin-ride"
     >
       <Clock secondsRef={secondsRef} />
-      <FlightRideScene
-        secondsRef={secondsRef}
-        seat={seat}
-        characterId={characterId}
-        build={build}
-        worn={worn}
-      />
+      <FlightRideScene secondsRef={secondsRef} seat={seat} characterId={characterId} worn={worn} />
     </Canvas>
   );
 }

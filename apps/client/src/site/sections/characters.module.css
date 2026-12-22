@@ -279,38 +279,6 @@
   padding-bottom: 12px;
 }
 
-/* A phone on its side: the plate stands either side of them, not under. */
-@media (max-height: 560px) and (min-aspect-ratio: 1/1) {
-  .cast {
-    --spot: 100vw;
-  }
-
-  .first {
-    position: relative;
-  }
-
-  .first > .across:first-child p {
-    display: none;
-  }
-
-  .plate {
-    position: absolute;
-    z-index: 3;
-    right: 0;
-    bottom: var(--site-dock);
-    left: 0;
-    pointer-events: none;
-  }
-
-  .plate button {
-    pointer-events: auto;
-  }
-
-  .plate .tagline {
-    max-width: 20ch;
-  }
-}
-
 /* ---------- Who they are ---------- */
 
 .about {
@@ -472,5 +440,92 @@
 
   .keys {
     gap: 2px;
+  }
+
+  .keys button {
+    padding: 0 16px;
+    font-size: 1rem;
+    white-space: nowrap;
+  }
+}
+
+/* A phone on its side: the words stand either side of them, not over and under. */
+@media (max-height: 560px) and (min-aspect-ratio: 1/1) {
+  .cast {
+    --spot: 100vw;
+
+    padding-bottom: 0;
+  }
+
+  .first {
+    position: relative;
+    height: 100svh;
+    padding-top: 28px;
+  }
+
+  .first > .across:first-child {
+    position: absolute;
+    z-index: 3;
+    top: 40px;
+    left: 0;
+    width: 40vw;
+    pointer-events: none;
+  }
+
+  .first > .across:first-child p {
+    display: none;
+  }
+
+  .name {
+    top: auto;
+    bottom: 4%;
+    font-size: min(21vw, calc(88vw / var(--letters)));
+  }
+
+  .plate {
+    position: absolute;
+    z-index: 3;
+    right: 0;
+    bottom: var(--site-dock);
+    left: 0;
+    pointer-events: none;
+  }
+
+  .plate button {
+    pointer-events: auto;
+  }
+
+  .plate .tagline {
+    max-width: 20ch;
+  }
+
+  .about {
+    position: absolute;
+    z-index: 3;
+    top: 40px;
+    right: 0;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    width: calc(27vw + var(--site-gutter));
+    margin: 0;
+    padding-left: 0;
+  }
+
+  .about .where {
+    display: none;
+  }
+
+  .habits p {
+    font-size: 1.125rem;
+  }
+
+  .keys {
+    gap: 0;
+  }
+
+  .keys button {
+    padding: 0 14px;
+    font-size: var(--site-t-small);
+    white-space: nowrap;
   }
 }

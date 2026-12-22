@@ -958,8 +958,6 @@ export interface CrowdKind {
   /** Multipliers on the shared body, so a kind is not a new rig. */
   readonly headScale: number;
   readonly heightScale: number;
-  /** Left out: their own girth. Below one, a slighter build. */
-  readonly girthScale?: number;
   /** A child: drawn with `CHARACTER_SIZE.youngBones` proportions. */
   readonly young?: true;
 }
@@ -994,7 +992,6 @@ export const CROWD_KINDS: readonly CrowdKind[] = [
     species: 'raccoon',
     headScale: 1,
     heightScale: 0.95,
-    girthScale: 0.88,
   },
   {
     /* The young: about seven tenths of an adult, with a child's proportions. */
@@ -1077,9 +1074,8 @@ export const CROWD_LOOKS = {
     '#d9d4cd',
   ],
   skins: ['#f0c9a6', '#e3ab80', '#c98d63', '#a66f49', '#7d5236', '#55371f'],
-  /** Height and girth multipliers, the same narrow range the cast uses. */
+  /** How tall, against the kind's own height: a narrow range, and the same every way. */
   height: { min: CHARACTER_SIZE.adult.min, max: CHARACTER_SIZE.adult.max },
-  girth: { min: 0.9, max: 1.12 },
 } as const;
 
 /**
@@ -1560,7 +1556,7 @@ export const CITY_CROWD_LITE = { fromMetres: 46, cell: 0.11 } as const;
 /**
  * What the crowd costs, and where it stops paying full price.
  *
- * The nearest `nearCount` people inside `nearRadiusMetres` of the camera are
+ * The nearest `crowdNear` people (by device tier, `GRAPHICS_TIERS`) inside `nearRadiusMetres` of the camera are
  * the full skinned model, each its own draw call. Everybody else is the far
  * copy (`tools/roster/make-crowd-lod.ts`), baked into a walk flipbook and
  * drawn in one call for the whole street. A person keeps their full model
@@ -1569,11 +1565,10 @@ export const CITY_CROWD_LITE = { fromMetres: 46, cell: 0.11 } as const;
  */
 export const CROWD_LOD = {
   /*
-   * Sixteen full models out to 22 m since 16 December (was ten to 16 m):
+   * Full models out to 22 m since 16 December, sixteen at most (was ten to 16 m):
    * the busy street put many more people at talking distance, and the far
    * copy was reading as a toy beside the full ones at platform distance.
    */
-  nearCount: 16,
   nearRadiusMetres: 22,
   nearReleaseMetres: 25,
   /**

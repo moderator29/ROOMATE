@@ -46,4 +46,17 @@ describe('the game waits for its player', () => {
     unmount();
     expect(fresh.gamePlayerIn()).toBe(true);
   });
+
+  it('is not playable while the world is still behind its card', async () => {
+    vi.resetModules();
+    const fresh = await import('./playerFirst.ts');
+    const release = fresh.holdPlayable();
+    const unmount = fresh.registerPlayerRig();
+    fresh.markPlayerModelReady();
+    expect(fresh.gamePlayerIn()).toBe(false);
+    release();
+    release();
+    expect(fresh.gamePlayerIn()).toBe(true);
+    unmount();
+  });
 });

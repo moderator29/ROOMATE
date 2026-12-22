@@ -41,6 +41,13 @@
   background: none;
 }
 
+/* Somebody who comes at night finds the street dark (`landing/hello.ts`). */
+.overNight {
+  --site-text: var(--site-snow);
+
+  color: var(--site-snow);
+}
+
 .home {
   display: flex;
   align-items: center;

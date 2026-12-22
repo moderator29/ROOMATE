@@ -4307,3 +4307,18 @@ Decided by the coordinator under the founder's delegation ("any big decisions pl
 - **A member who is out on rent day is asked for their share all the same,** from their purse, and finds the ledger line when they are next in. Why: they chose to live there, and a share that could be dodged by logging off would fall on whoever stayed. **When they cannot pay,** they pay what they have and the others cover, exactly as for a member who is home; if all the members together cannot cover it nobody is charged and the rent is missed. A friend who is only round is never asked.
 - **A raccoon may live in more than one home** and owes a share in each. Why not one home each: it needs a second record kept in step with the first, and living in two flats already costs two rents.
 - **Late fees are collected,** out of the jar: with the rent when the jar and the members can cover both, and by themselves, once a sim day, when the rent is up to date. All of them or none; a fee that cannot be paid stands and does not grow. Rent comes first: taking a fee while rent is still missed would only make the next miss more likely.
+
+## 22 December 2026: coordinator's rulings of the day
+
+Decided under the founder's delegation; each can be changed by his word.
+
+- **The phone is the one way in.** The top row holds two keys on a small phone, so the phone key stays and its home screen is the five places. Messages and notices live in Mates.
+- **No scene in a new player's first moments.** The random scene picker rolled on the flat's first tick with a fixed seed, so every new player lost their keys 13 seconds in. No random scene until the player has walked, 20 seconds have passed and the coach's first two steps are done. Keys that cannot be used dim in place; they are never removed.
+- **Raccoons are never rescaled, in creation or in play.** The build choice was a per-axis scale of the model. It is out of creation, and the player and cast draw at authored proportions in play whatever an old save holds.
+- **Creation offers only what is real.** The Look step is gone until a worn thing has a real fitted model.
+- **Clothing starts with no credits.** A pilot lifts the Banker's suit from his own model onto the player's raccoon. Nothing bought or generated.
+- **The old bed stays.** Two rebuilt beds were weaker than the old model, so the old one is split into parts (duvet, pillows) instead. Where an existing model is better than what the shape kit builds, keep and adapt it.
+- **One coin mark:** the brand's crown coin, in the kit as `Coin` and `Price`.
+- **The camera belongs to the controls lane.** It may pass the flat's outer wall, which fades like an inner one; the old outer-wall clamp goes when that is proven.
+- **Old landing media removed** (30 files, 6 MB) from the working branch; `main` still serves its own copies.
+- **Two render locks** on the build machine: one for pages that draw the 3D game, one for pages that do not.

@@ -1,143 +1,134 @@
-# Handoff: the places lane (`d22-places`), 22 December, 10:30 UTC
+# Handoff: the places lane (`d22-places`), 22 December, 16:10 UTC
 
-Moving to its own machine because the shared one ran out of memory.
+The lane stops here because the founder asked for fewer agents. Nothing is thrown away: every
+commit is on `origin/d22-places`. **No floor of the mall is at 8, so the mall stays closed.**
+The tip is WIP: see "What ran on what".
 
-Order of work given to the lane: 1 mall, 2 station, 3 Lampside, 4 Gull Point and its
-Salty Gull sign, 5 airport, 6 the Mend, 7 Glasswharf jets and plain fronts. Also an audit
-table of every public place, and a list of shop types with no stock. The bar (`LEVEL.md`):
-eight lines, the lowest is the score, below 8 is fixed before moving on. The mall is the
-showpiece: light through the atrium, dark accents, stocked fronts, shoppers with somewhere
-to go, one joke a floor. Every place keeps its id, position, entrance, hours and one-line
-identity in content for the map lane.
+## Done
 
-**No item is finished.** First pictures of the mall in the game: `docs/screens/d22-places/mall/`.
+| Commit                    | What                                                                                                | Where                  |
+| ------------------------- | --------------------------------------------------------------------------------------------------- | ---------------------- |
+| `474183d96`, `a43295e1b`  | No far figure beside the lens; the door waits for a place's code                                    | base                   |
+| `2f69e97b0`               | The traffic's fleet survives React's dev replay                                                     | base                   |
+| `2305dfca6`               | `mustBeFresh(page)`: no picture of old code                                                         | sent for the base      |
+| `d73c12751`               | Snow lies on roofs, not on people (far crowd, drivers, passengers)                                  | sent for the base      |
+| `af777da0b`               | Far figures: shared light directions, black texture gaps filled. **Take this hash, not the merge.** | to send: all green     |
+| `7c0c04e85`               | Full models go to people on the player's own floor first                                            | branch only, see below |
+| `b06a41f7f`               | The mall's shadow discs 1.2 cm up. A stopgap: drop it when the walk lane's discs follow the ground  | branch only            |
+| `0a7594a27`, `13ee011b3`  | Level 1's queue reaches him, Level 2 turned so the sign reads, ground floor beside the Original Bin | branch only, unseen    |
+| `72866f854`               | The mall's shoppers step round each other (`mall/people/sidestep.ts`)                               | branch only, unseen    |
+| `e8330aca3` and before it | Each floor held to its own cost (`mallCost.test.ts`)                                                | branch only            |
 
-## Done and checked
+## The floors today
 
-| Commit     | What                                                                                                                                      | Checked by                                                                               |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `ed508ac4` | Glasswharf's water jets                                                                                                                   | tests; no picture                                                                        |
-| `d6b56b68` | Riverside Central as a place you walk into                                                                                                | tests; no picture                                                                        |
-| `32c45896` | `tools/world/shoot-places.ts`, perf scenes, before pictures                                                                               | used                                                                                     |
-| `6701ed88` | Hall camera (`hallBlockers.ts`), ground floor inlay, sock sculpture, Original Bin, three stalls, blooms, tiled fittings, new arrival spot | client typecheck exit 0 just before the last small edits; 123 tests; eslint; sketch only |
+Measured on fresh code, today's camera, 390x844, mid tier, 0 page errors, **before** the new
+arrivals, the new light and the fur change. Pictures: `docs/screens/d22-places/mall/*-hold1-*`.
+Limits: 150 calls, 300,000 triangles for the whole measured view.
 
-## Unproven: the last commit, marked WIP
+| Floor   | Calls | Triangles | Score | Lowest line                                                                          |
+| ------- | ----- | --------- | ----- | ------------------------------------------------------------------------------------ |
+| Ground  | 123   | 287,218   | 5     | First glance, density, identity: nose in a planter, bare lower half, the joke unseen |
+| Level 1 | 90    | 248,792   | 5     | Density: bare lower half, the queue small and far                                    |
+| Level 2 | 130   | 265,700   | 6     | Material: chalky fur; he hid part of the "Gone too soon" sign                        |
 
-- Levels 1 and 2 as places (`content/mall/upperFloors.ts`), ids
-  `.../plaza-block/galleria-level-1` and `-level-2`, with portals by escalator and lift.
-  Forkyard is now reached from Level 2, not by lift from the ground floor.
-- The jokes: a rope maze to a shutter that never opens (Level 1), a mourned doughnut
-  (Level 2). Their people, and the stalls' keepers, are in `mallCast.ts`.
-- `FloorProbe.tsx` used to capture at world (-1, 1.6, 0), outside the mall as the game
-  places it. It now stands in the mall's metres and waits until drawing is let go.
-- The Galleria is a map destination for the first time (`destinations.ts`).
-- Content typecheck passed before the film reel was added. **The client typecheck was never
-  completed on this commit: killed twice for memory (137), then stopped.** eslint NOT RUN on it.
-- Tests on it: `world/mall` 56 of 56. The wider run (70 files) was 596 of 599; the night
-  cast failure was then fixed. The other two: `riverside-layout` needs `docs/refs`, which
-  this checkout left out; `crowdSpacing` is a timing test, 16.7 ms against 12, on a loaded
-  machine. Neither has been re-run on a quiet one.
+Line 5 (motion) has never been scored: there is no run of frames yet.
 
-## Solved: why the mall drew black (22 December, session E)
+## Not done, and the exact next step
 
-Two faults, neither of them the suspects named before (`FloorProbe`, `WorldWarmUp`).
+1. **Three arrivals.** Wait for the new base (new light, bodies' fur, load's doors, `d73c12751`,
+   `2305dfca6`), merge it, restart the server, then shoot each floor with `floor.mts.txt`: a
+   picture, calls, triangles and eight frames of walking off. Score all eight lines. Do it again
+   with the new camera (`origin/t22-controls`, `e064a000c`, not proven indoors), labelled as such.
+   If an arrival faces the wrong way there, do not move it: send the picture. Look for:
+   the last raccoon in Level 1's queue facing the player (not confirmed in any picture), no two
+   shoppers in one spot, the crack lines on far figures at the nearest one drawn.
+2. **Fur table.** Bodies is making one reflection value per kind of place. When it is on the base,
+   set the mall and Riverside Central in it, not in `FlatGame.tsx`. Under the OLD light 0.45 was
+   right in the atrium: back of his head 95,73,47, against 59,37,19 at 0.15 and 146,121,93 at 1.15;
+   his fur colour is 107,67,48 (`fur-reflection-015-045-115.jpg`). Measure again under the new
+   light with `hold.mts.txt --order galleria-1 --pale yes`. The flat was never measured.
+3. **Step aside.** Agreed: one file survives, in `world/life`, owned by districts (`roundLens.ts`,
+   `8c7660107`) or bodies (`givenRoom.ts`, `pavement.ts` on `origin/d21-bodies`). When it is on the
+   base, port `MallPeople.tsx` to it, move the tests over, delete `mall/people/sidestep.ts`.
+   Our `life/arrivalRoom.ts` is districts' older copy: take theirs, its `step` has changed.
+   The lens fade (gone under 1.5 m, back past 2 m) goes to that file too.
+4. **Goods windows.** Not `61c24cc13`: wait for goods' next hash with varied plinths. The ground
+   floor had 12,782 triangles to spare. Raise that floor's share in `mallCost.test.ts` on purpose,
+   in the commit that installs them, with the measured view still under both limits. The bays wait
+   for load's fix on the base.
+5. **Floors to 8.** After item 1. If the ground floor needs triangles back, the biggest part is
+   the goods on the stalls and in the windows, about 35,000 in view from the old arrival.
+6. **`7c0c04e85`** (own floor first): eslint clean, `nearTier`, `farCopy` and `crowdWeld` tests green
+   on the tip; typecheck, lint and the rest NOT RUN on it alone. Cherry-pick on the base, run typecheck, lint and `world/life`,
+   and send. A place without `floorY` on its viewer, so every street, is unchanged.
+7. **Seats at 0.30**: in content (`MALL_CUT`, `seats.test.ts`), never seen. One picture of
+   somebody sitting in Level 2's food hall.
+8. **Skydive to its end**: never run. `skydive.mts.txt`, with the server up. It should reach the
+   certificate, close, and show the airport drawing again.
+9. **Does the old fleet fail for players?** Never answered. The production build with the old
+   `VehicleFleet.tsx` is made by `buildfleet.sh.txt` from `2a251fca1` plus
+   `places-view-stand-spot.patch.txt`; serve the folder on 5379 and run `fleetprod.mts.txt`. The fix
+   is on the base either way, so this only says how bad it was.
+10. **`pnpm perf:shaders`**: not run since `LightShafts` and the far crowd's shader changed.
+11. **Tilt Hall (`l1-n4`)**: not started. A sign with no game behind it. Until a game opens, give the
+    front an honest, funny reason to be shut, not the shutter joke again. Then the room: one named
+    cabinet with a standing spot that carries the prompt, its screen a mesh of its own, cabinets
+    along the side, the back clear for a 9 m bowling lane. The unit is 15 m wide and 10 m deep:
+    confirm the clear depth and say if 9 m does not fit. Nothing may promise a game yet.
+12. **Station with people and a train**: not started in the game. Riverside Central is a place
+    (`d6b56b68`) with no picture. Ask what districts have finished there first. Then the cinema,
+    Gull Point as a winter beach day, the airport, the Mend, Glasswharf's fronts.
 
-1. **Black, 0 draw calls. Development builds only.** `PostStack` made its composer in a
-   memo and disposed it in an effect. React's StrictMode replays the effects of whatever
-   mounts after the canvas, so the replay disposed the composer (which empties its passes)
-   and nothing made another: it went on holding the frame and drew nothing. The flat's
-   stack mounts with its canvas, which React does not replay. Shown by running the old code
-   with only StrictMode taken out of the served page: it drew. Now one effect builds and
-   disposes it. `render/postStack.test.ts`.
-2. **No shoppers. A player would have met this one.** `Crowd` tested people in the mall's
-   metres against a frustum in the world's. `life/localFrustum.ts` and its test.
+## What ran on what
 
-## Measured
-
-**Nothing counts yet.** Every picture and number taken from the dev server on 5378 between
-12:50 and 14:15 on 22 December is void: the server had lived through a merge and served an
-old `content/city/crowd.ts` beside new code. A walker's head was turned by a number that was
-not there, so walkers had no heads. `tools/world/servedFresh.ts` now holds every module a
-page loaded against the disk, and `shoot-places.ts` refuses the picture if one differs.
-Restart the server after every merge and every change in `packages/`.
-
-The first cost of the three floors, before the cost work: 207 calls and 422,697 triangles
-(ground), 135 and 323,523 (Level 1), 223 and 617,635 (Level 2). The limits inside a building
-are 150 and 300,000. From the code, what the fabric and furniture draw from each arrival is
-about 144,000, 62,000 and 117,000 triangles, before the player, the crowd and the socks.
-`world/mall/mallCost.test.ts` holds the fabric to its share.
-
-## Faults, and where each stands
-
-- **Shoppers in shards beside the lens**: solved, on the base (`life/farCopy.ts`).
-- **Level 1's arrival inside the escalator's head**: moved in content; no picture yet.
-- **Seats at 0.46**: 0.30 in content (`MALL_CUT`); no picture yet.
-- **Green feet**: the street's shadow disc is 15 cm up, to clear a kerb. The mall passes
-  `shadeMetres` to `Crowd`, a stopgap to drop when the walk lane's shadows follow the ground.
-- **The player beige**: he wears the flat's walls as his reflection, at 1.15, on top of the
-  mall's own sun. The bodies lane's `e0d585835` cures it at its source for every room; until it
-  is on the base his fur in the mall is a known fault and not this lane's.
-- **No rings on his tail from behind**: in his texture (`boss.glb`), for the bodies lane.
-  Both sides of him, drawn with the texture alone and no light:
-  `docs/screens/d22-places/boss-texture-front-and-back.png`.
-- **The door can open before the player is shown** (`ArriveFade` waits for his shaders and
-  the door does not): with the loading lane.
+- **`af777da0b`** (far figures): typecheck 0, lint 0; life, winter, transit, roster and guards 273
+  of 273; **full suite 7,835 passed, 0 failed, 4 skipped, 752 files.** Not seen in the game's own light:
+  `crowd-near-far-before-far-after-same-light.png` was drawn outside it.
+- **`2305dfca6`**: typecheck 0, lint 0, its own test green. Full suite NOT RUN.
+- **`d73c12751`**: typecheck 0, lint 0, life + winter + transit + vehicle + guards 503 of 503.
+  Full suite NOT RUN by this lane. The street picture is not a proof (nobody far in view).
+- **`2f69e97b0`**: typecheck 0, lint 0, vehicle, vehicles, transit, airport 344 of 344.
+- **`97ef71534`** (branch): typecheck 0. Lint found only three untracked tool files.
+- **The tip**: whole-repo typecheck, lint and full suite **NOT RUN**. Run on parts of it: eslint on
+  every touched folder, `content/mall` 28, `mall/people` 12, `mallCost` 10, all green.
+- `50eff0b46`, the switch for the far-copy rule: never needed. 104 of 105, `zebraRoutes` timed out;
+  typecheck and lint NOT RUN. Its patch is beside the tools.
 
 ## Commands
 
-The tools that lived in `/tmp` are in `docs/team/handoff/d22-places-tools/`, saved as `.txt`
-so lint and typecheck leave them alone. Drop the suffix and fix the absolute paths inside.
+Tools are in `docs/team/handoff/d22-places-tools/`, saved as `.txt` so lint leaves them alone. Copy
+one to `tools/world/.<name>.mts` (`view`, `flat`, `lit`, `worst` go in `apps/client/`) and fix the
+paths inside: they write to this session's scratch folder. Do not commit the copies: lint fails on them.
 
-```sh
-# The camera is not in the base yet. The view worktree is only this merge, never pushed:
-git worktree add --detach ../d22-places-view origin/t22-controls
-cd ../d22-places-view && git merge d22-places      # it merged clean here, twice
-pnpm install
-cd apps/client && npx vite --port 5378 --strictPort --host 127.0.0.1
+    # the server, from apps/client; restart it after every merge and every change in packages/
+    ./node_modules/.bin/vite --port 5378 --strictPort --host 127.0.0.1
 
-# One place, from the view worktree. Vantages are in world/venue/stands.ts:
-# galleria, galleria-atrium, galleria-east, galleria-1, galleria-2, galleria-queue,
-# galleria-doughnut, station, station-gates
-flock -w 2400 /tmp/roomate-render.lock timeout 175 npx tsx ../d22-places/tools/world/shoot-places.ts \
-  --base-url http://127.0.0.1:5378 --out <dir> --at galleria --near-only --patience 140
+    # one floor, picture and cost; it refuses if the server serves old code
+    flock -w 5400 /tmp/roomate-render.lock timeout -k 5 174 pnpm exec tsx tools/world/shoot-places.ts \
+      --base-url http://127.0.0.1:5378 --out <folder> --near-only --patience 80 --at galleria-1
+    # vantages: galleria, galleria-1, galleria-2, airport-skydive, corner-shop
 
-# What the scene is doing when it will not draw
-timeout 150 npx tsx probe.mts --at galleria --secs 100
+    # one floor with eight frames of walking; one floor a hold, it takes about 90 s
+    ... tsx tools/world/.floor.mts --order galleria-1
 
-# Offline sketch, about 20 s, no browser: "x,z,yaw;..." name size floor
-./go.sh "-29.6,1.9,276;-21,5.4,285" out 390x844 g      # V=1 prints triangles by material
-```
+    # far figures' textures again, from the full models; the same files every time
+    pnpm exec tsx tools/roster/make-crowd-lod.ts --textures
 
-The sketch shows shape and rough light only: no textures, signs, crowd or banners.
-Yaw 270 puts the camera to the west, looking east. ImageMagick's `montage` is needed.
+    # what a floor's fabric costs at its worst spot, no renderer
+    pnpm exec tsx --tsconfig tsview.json .worst.mts
 
 ## Traps
 
-- `tsc` reads other packages' built types: after a content change use `tsc --build`, or
-  every new export looks missing.
-- Exit 137 is a killed process, not a result. Put typecheck, lint and long test runs
-  through `ROOMATE_HEAVY_SLOTS=1 tools/dev/heavy.sh`.
-- The mall is built round its own middle: plan = mall + (40, 12) (`GALLERIA_OFFSET`).
-  On the upper floors the mall is lowered under him; his feet stay at y 0.
-- The arrival in `city/places.ts` repeats numbers from `mall/`; a test holds the ground
-  floor's together, none holds the two upper floors'.
-- Counted offline, ground floor fitted: about 186,000 static triangles in all, before
-  the camera leaves any out and before the crowd. The view's limit is 150 calls and
-  300,000 triangles.
-- `d22-places` here is a sparse checkout without `docs/refs` or other lanes' pictures.
-
-## Next three steps
-
-1. Finish the client typecheck and eslint, run the probe, find why the mall draws black,
-   and fix it with a test.
-2. Shoot `galleria`, `galleria-1`, `galleria-2` at 390x844 through the new camera, look,
-   measure calls and triangles per floor, score on the eight lines, fix the lowest line.
-   Still to do there: light shafts and a darker fill, shop sheets in play (`GalleriaPlace`
-   does not pass `onEnterUnit`), and the other five sizes. Report it alone.
-3. The station the same way: the arrival is 2.8 m inside the doors, so the lens is pulled
-   in by the front wall, and the train ride does not yet arrive into the hall.
-
-Not started: Lampside, Gull Point, the airport, the Mend, the rest of Glasswharf's fronts,
-the audit table, the list of shop types with no stock, the check that every place has
-hours and a line for the map. Before pictures of Forkyard, the airport, the Mend and
-Glasswharf are in `docs/screens/d22-places/before/`; the mall's sketches are in `sketch/`.
+- **A dev server that lived through a merge** served an old `city/crowd.ts` beside new code. Every
+  walker's head was turned by a missing number and vanished. All pictures and numbers from port 5378
+  between 12:50 and 14:15 on 22 December are void.
+- **StrictMode replays effects** of what mounts after the canvas: anything made in a memo and
+  destroyed in a cleanup comes back dead, in development only. Use `useReleased`. But leave
+  `InteriorFloors.tsx` alone: its reflection is shared by everybody.
+- **An edit reloads the page under a running shoot.** Do not touch `apps/` or `packages/` while one runs.
+- **Three floors do not fit one 175 s hold.** Two at most.
+- **The player can be missing** in a picture: he is hidden until his own shaders are built.
+  `hold.mts` and `floor.mts` wait until he is shown.
+- **Today's outdoor camera does not look down Market Row**, so a crowd picture there needs the new one.
+- `crowdFar` and `raccoonsArriving` say nothing about the player.
+- The Boss has no rings on the back of his tail: it is his texture (`boss-texture-front-and-back.png`).

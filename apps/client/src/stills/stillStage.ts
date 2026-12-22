@@ -44,6 +44,10 @@ export interface StillActor {
   readonly worn?: Outfit;
   /** The size of the shadow under the feet outdoors, against the player's own. */
   readonly shadow?: number;
+  /** Leaves off the brows the game paints over the fur, as on the approved sheet. */
+  readonly browless?: boolean;
+  /** Drawn apart in the matte's blue, so this one can be finished on their own. */
+  readonly apart?: boolean;
 }
 
 /** A ploughed ridge of snow, for the foreground of a winter street. */

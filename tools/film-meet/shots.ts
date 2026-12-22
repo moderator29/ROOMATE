@@ -107,13 +107,16 @@ const PLAYED: readonly FilmShot[] = [
     query: 'play&debug=1&hour=8&comedy=missing-milk&pace=3',
     seconds: 9,
     lead: 4,
+    /* He is asked about it himself: we are the one with the crumbs. */
+    player: { id: 'freeloader' },
     hands: [{ kind: 'tap', t: 5.6, on: id('comedy-answer-blame') }],
   },
   {
     id: 'map',
     stage: 'play',
     page: 'index.html',
-    query: 'at=home-kerb&debug=1&hour=9#map',
+    query: 'at=home-kerb&debug=1&hour=10#map',
+    player: { id: 'billpayer' },
     seconds: 5,
     hands: [
       { kind: 'tap', t: 0.9, on: id('mark-mainland/riverside/larkhill') },

@@ -4,6 +4,8 @@
  */
 
 import { useState } from 'react';
+import { ACTS } from '../characters/acts.ts';
+import { Still } from '../media/Still.tsx';
 import { Play } from '../../ui/icons/site.ts';
 import {
   districts,
@@ -15,28 +17,19 @@ import {
   wearables,
   type PlaceCard,
 } from '../collections/collect.ts';
-import { COLLECTION_IDS, COLLECTIONS_TEXT as T } from '../copy/collections.ts';
+import { type COLLECTION_IDS, COLLECTIONS_TEXT as T } from '../copy/collections.ts';
 import { GAMEPLAY, WORLD } from '../copy/sections.ts';
 import { StatusBadge } from '../sections/StatusBadge.tsx';
 import styles from './collections.module.css';
 import page from './docPage.module.css';
 
-const CLIPS = '/media/clips';
+const REEL = '/media/reel';
 
-function Head({
-  id,
-  index,
-}: {
-  readonly id: (typeof COLLECTION_IDS)[number];
-  readonly index: number;
-}) {
+function Head({ id }: { readonly id: (typeof COLLECTION_IDS)[number] }) {
   return (
     <>
-      <h2 className={page.sectionTitle}>
-        <span className={page.sectionIndex}>{String(index + 1).padStart(2, '0')}</span>
-        {T.sections[id].title}
-      </h2>
-      <p className={styles.lede}>{T.sections[id].lede}</p>
+      <h2>{T.sections[id].title}</h2>
+      <p>{T.sections[id].lede}</p>
     </>
   );
 }
@@ -54,10 +47,8 @@ function Places({
       <ul className={styles.places}>
         {items.map((place) => (
           <li key={place.id} className={styles.place}>
-            <div className={styles.placeTop}>
-              <strong>{place.name}</strong>
-              <StatusBadge status={place.status} />
-            </div>
+            <strong>{place.name}</strong>
+            <StatusBadge status={place.status} />
             <p>{place.line}</p>
           </li>
         ))}
@@ -81,8 +72,8 @@ function Clip({
       {playing ? (
         <video
           className={styles.mediaFrame}
-          src={`${CLIPS}/${id}.mp4`}
-          poster={`${CLIPS}/${id}.webp`}
+          src={`${REEL}/${id}.mp4`}
+          poster={`${REEL}/${id}.webp`}
           controls
           autoPlay
           muted
@@ -97,9 +88,9 @@ function Clip({
           }}
           aria-label={`${T.playClip}: ${title}`}
         >
-          <img className={styles.mediaFrame} src={`${CLIPS}/${id}.webp`} alt="" loading="lazy" />
+          <img className={styles.mediaFrame} src={`${REEL}/${id}.webp`} alt="" loading="lazy" />
           <span className={styles.playDot} aria-hidden="true">
-            <Play size={20} />
+            <Play size={24} />
           </span>
         </button>
       )}
@@ -112,25 +103,29 @@ function Clip({
 }
 
 export function CollectionsBody(): React.JSX.Element {
-  const [characters, outfits, places, vehicles, media] = COLLECTION_IDS;
   return (
     <>
       <section id="characters" className={page.section} tabIndex={-1}>
-        <Head id={characters ?? 'characters'} index={0} />
+        <Head id="characters" />
         <ul className={styles.raccoons}>
           {raccoons().map((r) => (
             <li key={r.id} className={styles.raccoon}>
-              <img src={r.head} alt="" loading="lazy" width={96} height={96} />
+              <Still
+                id={ACTS[r.id].still}
+                alt=""
+                sizes="(max-width: 700px) 44vw, 260px"
+                className={styles.cut}
+              />
               <strong>{r.name}</strong>
-              <span className={styles.tagline}>{r.tagline}</span>
-              <span className={styles.tag}>{r.playable ? T.playable : T.resident}</span>
+              <span>{r.tagline}</span>
+              <em>{r.playable ? T.playable : T.resident}</em>
             </li>
           ))}
         </ul>
       </section>
 
       <section id="outfits" className={page.section} tabIndex={-1}>
-        <Head id={outfits ?? 'outfits'} index={1} />
+        <Head id="outfits" />
         {wearables().map((group) => (
           <div key={group.slot}>
             <h3 className={styles.group}>{T.slots[group.slot]}</h3>
@@ -151,13 +146,13 @@ export function CollectionsBody(): React.JSX.Element {
       </section>
 
       <section id="places" className={page.section} tabIndex={-1}>
-        <Head id={places ?? 'places'} index={2} />
+        <Head id="places" />
         <Places title={T.venues} items={venues()} />
         <Places title={T.districts} items={districts()} />
       </section>
 
       <section id="vehicles" className={page.section} tabIndex={-1}>
-        <Head id={vehicles ?? 'vehicles'} index={3} />
+        <Head id="vehicles" />
         <h3 className={styles.group}>
           {T.onTheRoad} <StatusBadge status="available" />
         </h3>
@@ -211,7 +206,7 @@ export function CollectionsBody(): React.JSX.Element {
       </section>
 
       <section id="media" className={page.section} tabIndex={-1}>
-        <Head id={media ?? 'media'} index={4} />
+        <Head id="media" />
         <h3 className={styles.group}>{T.clips}</h3>
         <div className={styles.gallery}>
           {GAMEPLAY.clips.map((clip) => (
@@ -220,13 +215,13 @@ export function CollectionsBody(): React.JSX.Element {
         </div>
         <h3 className={styles.group}>{T.stills}</h3>
         <div className={styles.gallery}>
-          {WORLD.districts.map((place) => (
+          {WORLD.places.map((place) => (
             <figure key={place.id} className={styles.media}>
-              <img
+              <Still
+                id={place.picture}
+                alt={place.alt}
+                sizes="(max-width: 700px) 90vw, 440px"
                 className={styles.mediaFrame}
-                src={place.image}
-                alt={place.name}
-                loading="lazy"
               />
               <figcaption>
                 <strong>{place.name}</strong>

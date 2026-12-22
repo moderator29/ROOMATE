@@ -1,0 +1,11 @@
+.frame {
+  display: contents;
+}
+
+/* The placeholder sits under the picture and is covered as it paints. */
+.picture {
+  display: block;
+  max-width: 100%;
+  background-position: center;
+  background-size: cover;
+}

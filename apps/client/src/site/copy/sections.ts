@@ -125,7 +125,7 @@ export const WORLD = {
       plot: 'home',
       picture: 'flat',
       tall: 'flat-tall',
-      alt: 'The kitchen and living room of Flat 3B with the flatmates in it',
+      alt: 'The kitchen of Flat 3B in the evening: one raccoon doing the bills, three not helping',
       things: ['Cook, sleep, queue for the shower', 'Chores, bills and rent day'],
     },
     {

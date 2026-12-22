@@ -4325,6 +4325,11 @@ The independent audit found play money living in the browser (`profile.coinsMino
 - **Why it happened every time:** a player's flat used the fixed seed `flat-3b`, so the 30% roll on the first tick gave the same scene in second 0 of every new session. A player's visit now draws its own dice; the comedy seed is kept in the flat's save. Tests and previews still name a seed.
 - **While an answer is owed the HUD dims in place**: a press on a resting key nudges the sheet, he slows to a stand, world prompts step out, pause stays live, and the sheet says how long before the game answers for the player.
 
+## 22 December 2026: a rough model is not sold, and clothes fit by character
+
+- **A thing whose model is too plain to charge for leaves the shelf.** The founder's ruling, through the lead: "An item without a real render is NOT on sale. A faceted cone for a lamp must not reach a till." A placeable row can now be marked `rough` (the right thing, drawn too plainly) beside `stand-in` (drawn as something else); `fitToSell` is what the shelf and the till ask, and `hasOwnObject` still gives an owned thing its picture. Seven rows are marked today: three lamps and four rugs. They stay owned and stay where they stand. The list for world is `docs/team/commerce-shop-art.md`. Why a mark in the registry and not a list in the shop: the till on the server asks the same function, so nothing can be bought by naming its id.
+- **A garment fits a list of characters, not a range of girth.** Garments proved that builds are no longer applied to bodies and that what breaks a fit is the model itself (long fur, an apron of its own). `WORN_MODELS[id].fits` is `{ models: CharacterId[] }` and the check is `fitsWearer(itemId, characterId)`; `fitsBuild` is deleted.
+
 ## 22 December 2026: the landing, round two (lane `d22-landing2`)
 
 - **Places are shown best photograph first.** Fairlight Square leads, then the glass house, the mall and the station (graded, nothing painted), then the ones waiting to be shot again, then the unphotographed. Why: the media lane's ruling, and the strip opened on a place with no picture.
@@ -4357,3 +4362,25 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **Budgets kept.** `crowdNear` stays 8; the HUD covers at most 35 percent upright and 55 sideways; a media street shot may hold the render lock six minutes.
 - **Disk.** New worktrees are sparse (no `docs/screens`, no `docs/refs`); finished, clean, pushed worktrees are removed; no frame dumps are committed.
 - **Still the founder's alone:** pushing to `main`, any deploy or preview, spending money or credits, the game server's host, a new logo, which Rider picture is right, the Boss's chain.
+
+### 22 December 2026, later rulings (coordinator)
+
+- **The level.** Every view is scored on the eight lines of `docs/design/THE-LEVEL.md`; the lowest line is the score; under 8 is not rolled out. The founder's target is 9.
+- **One motion and surface language.** The `--rm-*` tokens, with the HUD's values: press 90, state 140, enter 260, exit 180, tall enter 360, tall exit 240, scene 520, reveal 760 ms. Reduced motion is 0 ms, but a spinner or a running bar still turns, because it says "working".
+- **Driving.** The courtesy car at the home kerb is free. Bumps never hurt and never cost money. A raccoon on foot is never driven through. A driven car is a hold on its driver's seat: no new network message.
+- **Built places come into play** in this order: mall, station, Lampside, Gull Point, airport, the Mend. A view is at most 150 draw calls; inside a building at most 300,000 triangles, a street about 350,000.
+- **Clothes are released** only after a clean close sheet, standing and walking, on every listed model, and seated on three body types. Order: suit, denim jacket (its own `outer` slot), T-shirt, trousers, shoes.
+- **Shop goods** roll out from the code-made kit: 2,000 triangles near, 300 far, no paid generator.
+- **Sending Coin is off by default** (`VITE_SEND_COIN`) until the two-guest test passes.
+- **Loft 3B** is approved with the player's own room and a gallery at least 2.6 m wide; the living room alone must reach 8 first.
+- **Who builds which district.** The district lane: Market Row, Fern Close, Tower Quay. The new-areas lane: the Green, the Waterfront, Silk Walk, the Old Lanes, Hillcrest, Larkhill, Linden Gate, Ring Road. The places lane: Lampside and Airport Edge.
+- **What stands on a faded piece of furniture fades with it**, by the same amount.
+- **A walk-to stops within 20 cm of its spot** and gives up only on time he was really being walked.
+
+## 22 December 2026: furniture in front of the lens goes whole (lane `controls`)
+
+- **A piece in the way of the low indoor camera is cleared whole, with everything that stands on it, over 200 ms.** The tube that cut a curved hole through merged furniture is off under that camera. Why: at the cooker it sliced the long counter and left the board and the bottles in the air. Each merged piece has a slot in one small texture, so this costs no draw call and no material.
+- **`standingOn` in `props/wallMounts.ts` is the one answer to what stands on what,** by where a thing is and with the footprint turned; there is no list of kinds to forget one from.
+- **The follow camera has almost no slack along the line to the lens** (0.05 m; 0.34 m across the screen as before). Why: slack in depth is his size, and it made the ruled 20 percent read as 22 to 23.
+- **A wall ends at a line, not a strip of dots:** the fade band is 3 cm. The lens may stand 0.2 m under a ceiling, so the farthest zoom is a true 16 percent under 2.8 m.
+- **The 20 beside 25 percent pair is one held instant shot twice,** so only the framing differs. The founder picks; the default stays 20 until he does.

@@ -38,7 +38,6 @@ import { NetSpeechLayer } from '../../hud/chat/NetSpeechLayer.tsx';
 import { useChatWiring } from '../../hud/chat/useChatWiring.ts';
 import { useLiveVoice } from '../../hud/chat/useLiveVoice.ts';
 import { SendCoinSheet } from './SendCoinSheet.tsx';
-import { purseSource } from '../../state/purse.ts';
 import { usePlayNet } from './playStore.ts';
 import { nearestWithin } from './nearest.ts';
 import styles from './play.module.css';
@@ -147,7 +146,8 @@ export function PlayNetBar({ selfAt }: PlayNetBarProps): React.JSX.Element {
   const others = roommates.filter((mate) => !mate.isYou && mate.connected).length;
   const inFlat = isPrivateFlat(place);
   const alone = inFlat && !hosting && flatCode === null;
-  const frontName = roommates.find((mate) => mate.sessionId === inFront)?.name ?? '';
+  const front = roommates.find((mate) => mate.sessionId === inFront);
+  const frontName = front?.name ?? '';
   const coinName = roommates.find((mate) => mate.sessionId === coinTo)?.name ?? '';
 
   const invite = useCallback(() => {
@@ -229,7 +229,8 @@ export function PlayNetBar({ selfAt }: PlayNetBarProps): React.JSX.Element {
               testId="copy-invite"
             />
           ) : null}
-          {inFront === null || purseSource() !== 'account' ? null : (
+          {/* Offered only to somebody the server says a gift can land with. */}
+          {inFront === null || front?.takesCoin !== true ? null : (
             <IconButton
               icon={<Coins size={20} aria-hidden />}
               label={mp('coin.prompt', { name: frontName })}

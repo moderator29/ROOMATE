@@ -35,6 +35,7 @@ import {
   type CloudsQualityPreset,
 } from '@takram/three-clouds';
 import { PHYSICAL_SKY } from '@roomate/content';
+import { lendRenderer } from './lendRenderer.ts';
 
 type Vec3 = readonly [number, number, number];
 
@@ -126,7 +127,8 @@ export function makePhysicalSky(
 ): PhysicalSky {
   const frame = worldToEcef();
   const sun = new Vector3(0, 1, 0);
-  const generator = new PrecomputedTexturesGenerator(renderer);
+  const loan = lendRenderer(renderer);
+  const generator = new PrecomputedTexturesGenerator(loan.renderer);
   /* Past the edge of the world the ground runs on to the horizon in the
      colour of distant land, so the sky never sits on a black band. */
   const atmosphere = new AtmosphereParameters({
@@ -188,6 +190,8 @@ export function makePhysicalSky(
       clouds?.dispose();
       noise?.dispose();
       generator.dispose();
+      /* Not finished yet, it would wait for an idle moment to stop. */
+      loan.takeBack();
     },
   };
 }

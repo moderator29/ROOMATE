@@ -8,7 +8,7 @@
  * any other garment that is being lifted separately.
  */
 
-import type { LiftPart, LiftSpec, Rgb } from './lib/segment.ts';
+import type { LiftSpec, Rgb } from './lib/segment.ts';
 
 const ARMS = [
   'LeftShoulder',
@@ -137,67 +137,4 @@ export const LIFT_SPECS: Readonly<Record<string, LiftSpec>> = {
     keepShare: 0.05,
     caps: [],
   },
-};
-
-const HEAD = ['Head', 'HeadTop_End', 'headfront', 'Neck'] as const;
-
-/**
- * What a cast model wears as part of its one mesh, that the game may need to
- * stop drawing: shoes in bed, glasses asleep. One row a raccoon; `mark.ts`
- * turns the rows into the triangle lists in `packages/content/src/meshParts.ts`.
- * A raccoon with no row for a part does not wear it.
- */
-export interface MarkSpec {
-  readonly shoes?: readonly LiftPart[];
-  /** The frame, by colour. The lenses are whatever the frame rings (`closedOff`). */
-  readonly eyewear?: readonly LiftPart[];
-}
-
-export const MARK_SPECS: Readonly<Record<string, MarkSpec>> = {
-  student: {
-    /* Green canvas trainers with cream toes and soles, under tan turn-ups. */
-    shoes: [
-      {
-        covers: [...FEET, 'LeftLeg', 'RightLeg'],
-        band: [-1, -0.78],
-        cloth: [
-          [225, 222, 205],
-          [110, 125, 80],
-          [70, 85, 55],
-          [170, 165, 150],
-          [40, 45, 35],
-          [90, 105, 70],
-          [20, 25, 18],
-          [250, 250, 240],
-          [55, 65, 45],
-          [35, 40, 28],
-        ],
-        notCloth: [
-          [190, 150, 80],
-          [150, 115, 60],
-        ],
-      },
-    ],
-    /* Round black frames; the mask fur behind them is a dark grey, not black. */
-    eyewear: [
-      {
-        covers: HEAD,
-        cloth: [[4, 4, 4]],
-        notCloth: [
-          [42, 42, 44],
-          [110, 110, 112],
-          [200, 200, 195],
-          [40, 14, 14],
-        ],
-        front: 0.4,
-      },
-    ],
-  },
-  /*
-   * The Boss is barefoot. His shades are not listed yet: the lenses are dark
-   * slabs standing off his face inside a frame the colour of his darkest fur,
-   * and colour alone takes fur with the frame or leaves the frame behind.
-   * They need the cut by shape (what stands proud of the face), not by colour.
-   */
-  boss: {},
 };

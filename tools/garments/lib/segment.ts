@@ -212,67 +212,67 @@ export function segment(body: Body, spec: LiftSpec): Uint8Array {
   return kept;
 }
 
-/** How far back from the front of a frame a floating lens may stand, in the mesh's units. */
-const LENS_DEPTH = 0.09;
+/** A lens comes within this of the front of its frame; an eye behind it does not. */
+const LENS_BACK = 0.04;
 
 /**
- * What the marked triangles close off: every piece of the rest of the surface
- * on `joints` with fewer than `most` triangles that touches them, or lies
- * wholly inside the box they fill. A pair of glasses is marked by its dark
- * frame; the lenses are the two small pieces the frame rings, joined to it
- * or floating in it, and they go with it.
+ * The loose pieces of a model on `joints`: every connected piece of the
+ * surface other than the body itself (the largest) that those joints alone
+ * move and that lies wholly inside the box. The cast's glasses are made this
+ * way: a frame and its lenses are pieces of their own, standing on the face,
+ * with the face and its eyes whole behind them.
  */
-export function closedOff(
+export function loosePieces(
   body: Body,
-  kept: Uint8Array,
   joints: ReadonlySet<string>,
-  most: number,
+  box: { readonly height: readonly [number, number]; readonly front: number },
 ): Uint8Array {
-  const count = kept.length;
+  const count = body.index.length / 3;
   const lead = leadJoint(body);
   const beside = neighbours(body.index, weld(body.position));
   const piece = new Int32Array(count).fill(-1);
-  const out = Uint8Array.from(kept);
-  const lo = [Infinity, Infinity, Infinity];
-  const hi = [-Infinity, -Infinity, -Infinity];
-  for (let i = 0; i < body.index.length; i += 1) {
-    if (kept[Math.floor(i / 3)] !== 1) continue;
-    for (let axis = 0; axis < 3; axis += 1) {
-      const at = body.position[(body.index[i] ?? 0) * 3 + axis] ?? 0;
-      lo[axis] = Math.min(lo[axis] ?? 0, at);
-      hi[axis] = Math.max(hi[axis] ?? 0, at);
-    }
-  }
-  const inside = (t: number): boolean => {
-    for (let k = 0; k < 3; k += 1)
-      for (let axis = 0; axis < 3; axis += 1) {
-        const at = body.position[(body.index[t * 3 + k] ?? 0) * 3 + axis] ?? 0;
-        if (at < (lo[axis] ?? 0) || at > (hi[axis] ?? 0)) return false;
-        /* A lens stands at the front of the frame; an eye is on the face behind it. */
-        if (axis === 2 && at < (hi[2] ?? 0) - LENS_DEPTH) return false;
-      }
-    return true;
-  };
+  const pieces: number[][] = [];
   for (let start = 0; start < count; start += 1) {
-    if (kept[start] === 1 || piece[start] !== -1) continue;
+    if (piece[start] !== -1) continue;
     const members: number[] = [];
     const stack = [start];
-    piece[start] = start;
-    let touches = false;
+    piece[start] = pieces.length;
     for (let t = stack.pop(); t !== undefined; t = stack.pop()) {
       members.push(t);
       for (let e = 0; e < 3; e += 1) {
         const n = beside[t * 3 + e] ?? -1;
-        if (n >= 0 && kept[n] === 1) touches = true;
-        if (n >= 0 && kept[n] !== 1 && piece[n] === -1) {
-          piece[n] = start;
+        if (n >= 0 && piece[n] === -1) {
+          piece[n] = pieces.length;
           stack.push(n);
         }
       }
     }
-    if (members.length >= most || !(touches || members.every(inside))) continue;
+    pieces.push(members);
+  }
+  const most = Math.max(...pieces.map((members) => members.length));
+  const found: { members: number[]; fore: number }[] = [];
+  for (const members of pieces) {
+    if (members.length === most) continue;
     if (!members.every((t) => joints.has(body.joints[lead[t] ?? 0] ?? ''))) continue;
-    for (const t of members) out[t] = 1;
+    let low = Infinity;
+    let high = -Infinity;
+    let fore = -Infinity;
+    for (const t of members)
+      for (let k = 0; k < 3; k += 1) {
+        const v = (body.index[t * 3 + k] ?? 0) * 3;
+        low = Math.min(low, body.position[v + 1] ?? 0);
+        high = Math.max(high, body.position[v + 1] ?? 0);
+        fore = Math.max(fore, body.position[v + 2] ?? 0);
+      }
+    if (low < box.height[0] || high > box.height[1] || fore < box.front) continue;
+    found.push({ members, fore });
+  }
+  /* An eye can be a loose piece too, on the face behind the lens: it does not come so far forward. */
+  const front = Math.max(...found.map((one) => one.fore));
+  const out = new Uint8Array(count);
+  for (const one of found) {
+    if (one.fore < front - LENS_BACK) continue;
+    for (const t of one.members) out[t] = 1;
   }
   return out;
 }

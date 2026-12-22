@@ -56,5 +56,14 @@ export const LIFTED_FITS: Readonly<Record<string, readonly CharacterId[]>> = {
     'banker',
   ],
   /* Whoever has a list of his own shoes' triangles to leave out (`MESH_PARTS`). */
-  'bare-feet': ['student'],
+  'bare-feet': [
+    'student',
+    'billpayer',
+    'freeloader',
+    'bosslady',
+    'cryptodegen',
+    'nightowl',
+    'gymbro',
+    'landlord',
+  ],
 };

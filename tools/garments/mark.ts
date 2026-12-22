@@ -5,7 +5,7 @@
  *
  *   pnpm tsx tools/garments/mark.ts [--preview <folder>]
  *
- * Every raccoon in `MARK_SPECS` (`specs.ts`) is marked and the data file is
+ * Every raccoon in `MARK_SPECS` (`markSpecs.ts`) is marked and the data file is
  * written whole. `--preview` draws each part twice without a browser: marked
  * in pink, and with the marked triangles left out, which shows what is
  * underneath (on these one-surface models, usually nothing).
@@ -14,15 +14,12 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { preview } from './lib/preview.ts';
-import { closedOff, segment, type LiftPart } from './lib/segment.ts';
-import { readBody, type Body } from './lib/skin.ts';
-import { MARK_SPECS } from './specs.ts';
+import { leadJoint, loosePieces, segment, type LiftPart, type Rgb } from './lib/segment.ts';
+import { readBody, texel, type Body } from './lib/skin.ts';
+import { MARK_SPECS } from './markSpecs.ts';
 
 const CAST = resolve(import.meta.dirname, '../../apps/client/public/assets/raccoon');
 const OUT = resolve(import.meta.dirname, '../../packages/content/src/meshParts.ts');
-
-/** A lens has fewer triangles than this; a face has thousands. */
-const LENS_MOST = 400;
 
 /** One bit a triangle, lowest bit first, as base64. */
 function pack(marked: Uint8Array): string {
@@ -33,11 +30,63 @@ function pack(marked: Uint8Array): string {
   return Buffer.from(bytes).toString('base64');
 }
 
-function mark(body: Body, parts: readonly LiftPart[], lenses: boolean): Uint8Array {
-  /* A frame is one piece; a nose the same colour is a small one beside it. */
-  const kept = segment(body, { source: '', parts, keepShare: lenses ? 0.15 : 0.05, caps: [] });
-  if (!lenses) return kept;
-  return closedOff(body, kept, new Set(parts.flatMap((part) => part.covers)), LENS_MOST);
+function mark(body: Body, parts: readonly LiftPart[]): Uint8Array {
+  return segment(body, { source: '', parts, keepShare: 0.05, caps: [] });
+}
+
+const HEAD: ReadonlySet<string> = new Set(['Head', 'HeadTop_End', 'headfront']);
+/** Glasses reach at least this far forward; a loose piece behind it is an ear or a hood. */
+const EYEWEAR_FRONT = 0.4;
+
+const FEET = /Foot|Toe/;
+const SHIN = /(Left|Right)Leg$/;
+/** Below this height a shin may be the top of a shoe; above it, it shows what a shin looks like. */
+const ANKLE_BAND = -0.78;
+const SHIN_ABOVE = -0.7;
+
+/** The commonest colours of the triangles a test picks, coarsely: enough to tell shoe from shin. */
+function commonColours(
+  body: Body,
+  pick: (joint: string, height: number) => boolean,
+  most: number,
+): Rgb[] {
+  const lead = leadJoint(body);
+  const seen = new Map<string, number>();
+  for (let t = 0; t < lead.length; t += 1) {
+    const a = body.index[t * 3] ?? 0;
+    const b = body.index[t * 3 + 1] ?? 0;
+    const c = body.index[t * 3 + 2] ?? 0;
+    if (!pick(body.joints[lead[t] ?? 0] ?? '', body.position[a * 3 + 1] ?? 0)) continue;
+    const colour = texel(
+      body.picture,
+      ((body.uv[a * 2] ?? 0) + (body.uv[b * 2] ?? 0) + (body.uv[c * 2] ?? 0)) / 3,
+      ((body.uv[a * 2 + 1] ?? 0) + (body.uv[b * 2 + 1] ?? 0) + (body.uv[c * 2 + 1] ?? 0)) / 3,
+    );
+    const key = colour.map((value) => Math.round(value / 24) * 24).join(',');
+    seen.set(key, (seen.get(key) ?? 0) + 1);
+  }
+  return [...seen]
+    .sort((x, y) => y[1] - x[1])
+    .slice(0, most)
+    .map(([key]) => {
+      const [r = 0, g = 0, b = 0] = key.split(',').map(Number);
+      return [r, g, b] as const;
+    });
+}
+
+/** A shoe spec read off the model itself (`'auto'` in `MARK_SPECS`). */
+function shoeParts(body: Body): LiftPart[] {
+  const shoe = commonColours(body, (joint) => FEET.test(joint), 10);
+  const shin = commonColours(body, (joint, height) => SHIN.test(joint) && height > SHIN_ABOVE, 8);
+  return [
+    { covers: body.joints.filter((joint) => FEET.test(joint)), cloth: shoe, notCloth: [] },
+    {
+      covers: body.joints.filter((joint) => SHIN.test(joint)),
+      cloth: shoe,
+      notCloth: shin,
+      band: [-1, ANKLE_BAND],
+    },
+  ];
 }
 
 async function main(): Promise<void> {
@@ -48,11 +97,17 @@ async function main(): Promise<void> {
     const body = await readBody(resolve(CAST, `${name}.glb`));
     const count = body.index.length / 3;
     const fields = [`triangles: ${String(count)}`];
-    const sets: [string, Uint8Array, { y: number; times: number }][] = [];
-    if (spec.shoes !== undefined)
-      sets.push(['shoes', mark(body, spec.shoes, false), { y: -0.8, times: 3 }]);
+    const sets: [string, Uint8Array, { y: number; times: number; z?: number }][] = [];
+    if (spec.shoes !== undefined) {
+      const parts = spec.shoes === 'auto' ? shoeParts(body) : spec.shoes;
+      sets.push(['shoes', mark(body, parts), { y: -0.8, times: 3 }]);
+    }
     if (spec.eyewear !== undefined)
-      sets.push(['eyewear', mark(body, spec.eyewear, true), { y: 0.62, times: 2.6 }]);
+      sets.push([
+        'eyewear',
+        loosePieces(body, HEAD, { height: spec.eyewear, front: EYEWEAR_FRONT }),
+        { y: 0.56, times: 3.4, z: 0.4 },
+      ]);
     for (const [part, marked, look] of sets) {
       const n = marked.reduce((sum, on) => sum + on, 0);
       const span = [Infinity, -Infinity, Infinity, -Infinity];
@@ -103,7 +158,7 @@ async function main(): Promise<void> {
  * the game can stop drawing it: shoes in bed, glasses asleep.
  *
  * GENERATED by \`pnpm tsx tools/garments/mark.ts\` from \`MARK_SPECS\` in
- * \`tools/garments/specs.ts\`. Do not edit by hand.
+ * \`tools/garments/markSpecs.ts\`. Do not edit by hand.
  *
  * The format: each list is one bit for each triangle of the model's body
  * mesh, in the order of its index buffer as the file has it, lowest bit of

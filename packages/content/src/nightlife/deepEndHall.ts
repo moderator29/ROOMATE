@@ -88,6 +88,8 @@ export const DEEP_END_HALL = {
       { at: [5.6, 4.0, 0], colour: '#ffd9b0', intensity: 8, reach: 5 },
       { at: [-7, 2.8, -6.4], colour: '#ffb46b', intensity: 12, reach: 7 },
       { at: [-1, 2.8, -6.4], colour: '#ffb46b', intensity: 12, reach: 7 },
+      /* The door's own lamp: whoever stands at the pool's edge has a lit face, and not only a lit head. */
+      { at: [-11.4, 2.0, -0.4], colour: '#ffd2a0', intensity: 11, reach: 7 },
       { at: [-6, 2.4, 6.6], colour: '#ff8ab8', intensity: 3, reach: 5 },
       { at: [1.5, 2.4, 6.6], colour: '#ffb07a', intensity: 3, reach: 5 },
       /* Uplights warming the vault, so the roof reads instead of going black. */
@@ -125,10 +127,9 @@ const FLOOR = -DEEP_END_HALL.pool.depth;
 /**
  * Dancers on the pool floor, spread through it and turned towards the DJ.
  *
- * No delivery rider on the floor: his crash helmet is his look, and from the
- * film's camera behind the dancers it read as a green head with no face.
- * He waits at the bar for his order instead, turned to the room so his
- * face shows. Off duty, the nurse and the shopkeeper dance in his places.
+ * No delivery rider in here: his crash helmet and jacket are his look, and
+ * under coloured light they read as a green raccoon with no face, on the
+ * floor and at the bar alike. The nurse and the shopkeeper are out instead.
  */
 const DANCERS: readonly ClubPerson[] = (
   [
@@ -139,7 +140,7 @@ const DANCERS: readonly ClubPerson[] = (
     ['nurse', -1.4, -2.4, 60, 'dance'],
     ['server', -0.4, 0.8, 90, 'cheer'],
     ['cryptodegen', 0.8, -1.2, 75, 'dance'],
-    ['bosslady', 1.6, 2.0, 100, 'dance'],
+    ['shopkeeper', 1.6, 2.0, 100, 'dance'],
     ['banker', 2.6, -2.6, 85, 'dance'],
     ['student', 3.4, 0.2, 90, 'cheer'],
     ['influencer', -6.2, 0.6, 85, 'dance'],
@@ -149,7 +150,7 @@ const DANCERS: readonly ClubPerson[] = (
     ['student', -1.0, 2.9, 110, 'dance'],
     ['banker', 0.2, -3.0, 80, 'dance'],
     ['server', 2.0, -0.2, 90, 'dance'],
-    ['bosslady', 3.0, -1.6, 95, 'cheer'],
+    ['nurse', 3.0, -1.6, 95, 'cheer'],
     ['cryptodegen', -2.6, 1.0, 85, 'dance'],
     ['influencer', 4.6, -0.8, 100, 'dance'],
   ] as const
@@ -173,7 +174,7 @@ export const DEEP_END_PEOPLE: readonly ClubPerson[] = [
   /* At the bar, waiting to be served. */
   { id: 'bar-pax-1', model: 'banker', x: -6.6, y: 0, z: -5.6, facingDeg: 180, clip: 'talk' },
   { id: 'bar-pax-2', model: 'student', x: -4.2, y: 0, z: -5.7, facingDeg: 170, clip: 'laugh' },
-  { id: 'bar-pax-3', model: 'rider', x: 0.4, y: 0, z: -5.6, facingDeg: 20, clip: 'listen' },
+  { id: 'bar-pax-3', model: 'shopkeeper', x: 0.4, y: 0, z: -5.6, facingDeg: 20, clip: 'listen' },
   /* In the booths. */
   { id: 'booth-1', model: 'influencer', x: -9.6, y: 0, z: 7.4, facingDeg: 180, clip: 'laugh' },
   { id: 'booth-2', model: 'techbro', x: -4.6, y: 0, z: 7.4, facingDeg: 180, clip: 'talk' },

@@ -84,7 +84,7 @@ export const RIDERS: readonly CrowdModelId[] = [
   'techbro',
   'influencer',
   'caretaker',
-  'billpayer',
+  'banker',
 ];
 
 /**
@@ -380,6 +380,8 @@ function framesOf(gltf: GLTF, rides: boolean): ModelFrames | null {
   const riding: Float32Array[] = [];
   let ride: RideFit | null = null;
   if (rides) {
+    /* Sat on a saddle his tail goes up his back as on any seat: hung down, it swept the road. */
+    if (tucked !== null) geometry.setAttribute('position', tucked);
     const hip = new Vector3();
     let leg = 0;
     for (let f = 0; f <= CYCLING.rideFrames; f += 1) {
@@ -407,6 +409,7 @@ function framesOf(gltf: GLTF, rides: boolean): ModelFrames | null {
         };
       }
     }
+    geometry.setAttribute('position', upright);
   }
   mixer.stopAllAction();
 

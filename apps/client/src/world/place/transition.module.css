@@ -1,123 +1,46 @@
 /*
- * The crossing.
- *
- * Not a black screen with a word on it. A warm panel slides up over the
- * scene in the game's own colours, says where you are going and — in a lift,
- * where the wait is real — which floor, then slides away as the next place
- * finishes mounting behind it. The hold is the portal's own honest time, so
- * a door is a step and the lift makes you wait for it.
+ * The crossing. The doors are `threshold/`; this lays them over the scene
+ * and sets what their label says.
  */
 
-.scrim {
+.crossing {
   position: absolute;
   inset: 0;
   /* Over the other players' chip and keys (40), so nothing shines through a crossing. */
   z-index: 45;
-  display: grid;
-  place-items: center;
-  background: var(--c-night-deep);
-  animation: crossIn var(--dur-base) var(--ease) both;
+  animation: arrive var(--rm-dur-base) var(--rm-ease-out) backwards;
 }
 
-.scrim[data-leaving] {
-  animation: crossOut var(--dur-base) var(--ease) forwards;
-}
-
-.card {
-  display: grid;
-  gap: var(--s-2);
-  justify-items: center;
-  padding: var(--s-4) var(--s-5);
-  text-align: center;
+.crossing[data-leaving] {
+  pointer-events: none;
 }
 
 .where {
-  color: var(--c-cream);
-  font-family: var(--font-display);
-  font-size: var(--t-title);
-  font-weight: 800;
-  line-height: var(--lh-heading);
+  font-size: var(--rm-fs-heading);
+  font-stretch: var(--rm-wide);
+  font-weight: var(--rm-fw-display);
+  line-height: var(--rm-lh-heading);
 }
 
 /* The lift's own indicator: the one place a number is worth reading. */
-.plate {
+.note {
   display: inline-flex;
-  gap: var(--s-2);
+  gap: var(--rm-sp-2);
   align-items: center;
-  padding: var(--s-2) var(--s-4);
-  border: var(--outline-w) solid var(--c-gold-deep);
-  border-radius: var(--radius-m);
-  background: var(--c-night);
-  color: var(--c-gold);
-  font-family: var(--font-display);
-  font-size: var(--t-heading);
-  font-weight: 800;
-  letter-spacing: 0.04em;
+  color: var(--rm-gold-300);
+  font-weight: var(--rm-fw-strong);
 }
 
-.arrow {
-  display: grid;
-  place-items: center;
-  animation: nudge 900ms var(--ease-io) infinite;
+/* A stuck door's two ways out. */
+.ways {
+  display: flex;
+  gap: var(--rm-sp-2);
+  justify-content: center;
+  margin-top: var(--rm-sp-1);
 }
 
-/* How far through the wait we are, so nothing stands still with no sign. */
-.bar {
-  width: min(180px, 48vw);
-  height: 6px;
-  overflow: hidden;
-  border-radius: var(--radius-pill);
-  background: var(--c-night-lift);
-}
-
-.fill {
-  height: 100%;
-  border-radius: var(--radius-pill);
-  background: var(--c-gold);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform var(--dur-base) var(--ease);
-}
-
-@keyframes crossIn {
+@keyframes arrive {
   from {
     opacity: 0;
-    transform: translateY(14px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes crossOut {
-  to {
-    opacity: 0;
-  }
-}
-
-@keyframes nudge {
-  0%,
-  100% {
-    transform: translateY(-2px);
-  }
-
-  50% {
-    transform: translateY(2px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .scrim {
-    animation: crossIn 1ms linear both;
-  }
-
-  .scrim[data-leaving] {
-    animation: crossOut 1ms linear forwards;
-  }
-
-  .arrow {
-    animation: none;
   }
 }

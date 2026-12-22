@@ -1,64 +1,74 @@
 /**
- * The thumb stick, drawn where the thumb lands (D-001, 14 December).
+ * The thumb stick (D-001, 14 December; made to follow the thumb, 22 December).
  *
- * The whole lower corner of the thumb's side is the stick's zone: put a
- * thumb down anywhere in it and the pad appears under it; lift it and the
- * pad fades back to a faint ghost in the corner that says a stick is there.
- * Touch is the main input, so this is a real control rather than a
- * fallback, and nobody has to look down to find it.
+ * How it stands is the player's choice (`STICK_MODES`):
+ * - Move: put a thumb down anywhere in the zone and the stick is under it.
+ *   Go past the rim and it comes along. Lift, and it fades to a light ghost
+ *   in the corner that says a stick is there.
+ * - Fixed: it stays in its corner, and only the ground round it is the stick's.
+ * - Off: it works as Move does and nothing is ever drawn.
  *
- * It sits bottom left by default and can be mirrored to the right, which is
- * what the left-handed setting asks for.
+ * Its side, size, strength and feel come from the profile too, so every
+ * screen with a stick obeys the same settings without being told.
  *
  * This file is only the drawing and the browser's events. What the stick
- * says is `stick.ts`, and it says "at rest" after every kind of ending:
- * a lift, a cancel, lost capture, a button going up somewhere the zone did
- * not see, the stick leaving the screen while held, and everything
+ * says is `stick.ts`, and it says "at rest" after every kind of ending: a
+ * lift, a cancel, lost capture, a button going up somewhere the zone did not
+ * see, the stick leaving the screen while held, and everything
  * `lifecycle.ts` calls a rest.
+ *
+ * A moving thumb never renders React: the knob is written straight to the
+ * page in the same event, so it cannot lag behind the finger.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { STICK } from '@roomate/content';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { STICK, STICK_SCALE, STICK_SHAPES, STICK_STRENGTH } from '@roomate/content';
+import { useProfile } from '../state/profile.ts';
 import { cx } from '../ui/cx.ts';
+import { haptic } from '../ui/haptics.ts';
+import { byAKey } from './keysOnGlass.ts';
 import { onRest } from './lifecycle.ts';
-import { padCentre, StickMachine, type PointerKind } from './stick.ts';
+import { StickMachine, type PointerKind, type Spot } from './stick.ts';
 import styles from './joystick.module.css';
-
-/**
- * The knob, and the pad it rides in. The pad has to be at least
- * 2 * (radius + KNOB / 2) across or the knob rides outside it at full tilt.
- * Both stay well above the 44 px minimum touch target.
- */
-const KNOB = 46;
-const PAD = (STICK.radiusPx + KNOB / 2) * 2;
 
 /** Which bottom corner the stick lives in. */
 export type JoystickSide = 'left' | 'right';
 
 interface JoystickProps {
   readonly onChange: (x: number, z: number, run: boolean) => void;
-  /**
-   * Which thumb drives. Defaults to the left, so a caller that says nothing
-   * gets exactly what it got before the setting existed.
-   */
-  readonly side?: JoystickSide;
-}
-
-interface Held {
-  /** Where the pad's centre stands, in the zone's own pixels. */
-  readonly x: number;
-  readonly y: number;
+  /** Which thumb drives. Left out, it is the side chosen in Settings. */
+  readonly side?: JoystickSide | undefined;
+  /** To try in Settings: the zone is the whole of the box it is put in. */
+  readonly trial?: boolean | undefined;
 }
 
 function kindOf(pointerType: string): PointerKind {
   return pointerType === 'mouse' || pointerType === 'pen' ? pointerType : 'touch';
 }
 
-export function Joystick({ onChange, side = 'left' }: JoystickProps): React.JSX.Element {
+function middleOf(element: Element): Spot {
+  const box = element.getBoundingClientRect();
+  return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+}
+
+export function Joystick({ onChange, side, trial = false }: JoystickProps): React.JSX.Element {
+  const mode = useProfile((s) => s.settings.stickMode);
+  const size = useProfile((s) => s.settings.stickSize);
+  const look = useProfile((s) => s.settings.stickLook);
+  const feel = useProfile((s) => s.settings.stickFeel);
+  const chosenSide = useProfile((s) => s.settings.stickSide);
+
   const zone = useRef<HTMLDivElement>(null);
-  const machine = useMemo(() => new StickMachine(), []);
-  const [held, setHeld] = useState<Held | null>(null);
-  const [knob, setKnob] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const pad = useRef<HTMLDivElement>(null);
+  const knob = useRef<HTMLDivElement>(null);
+  /** The zone's own corner on the glass, read once at each press. */
+  const origin = useRef<Spot>({ x: 0, y: 0 });
+  const radius = STICK.radiusPx * STICK_SCALE[size];
+  const knobPx = STICK.knobPx * STICK_SCALE[size];
+  const machine = useMemo(
+    () => new StickMachine({ radius, shape: STICK_SHAPES[feel] }),
+    [radius, feel],
+  );
   const changed = useRef(onChange);
   changed.current = onChange;
 
@@ -66,9 +76,28 @@ export function Joystick({ onChange, side = 'left' }: JoystickProps): React.JSX.
   const publish = useCallback((): void => {
     const { x, z, run } = machine.vector;
     changed.current(x, z, run);
-    setKnob({ ...machine.knob });
-    if (!machine.held) setHeld(null);
-  }, [machine]);
+
+    const ground = zone.current;
+    if (ground === null) return;
+    /* The moment he breaks into a run is felt once, under the thumb. */
+    if (run && !('run' in ground.dataset)) haptic('edge');
+    ground.toggleAttribute('data-held', machine.held);
+    ground.toggleAttribute('data-push', x !== 0 || z !== 0);
+    ground.toggleAttribute('data-run', run);
+
+    if (knob.current !== null) {
+      const at = machine.knob;
+      knob.current.style.transform = `translate3d(${String(at.x)}px, ${String(at.y)}px, 0)`;
+    }
+    if (pad.current === null || !machine.held) return;
+    if (x !== 0 || z !== 0) {
+      pad.current.style.setProperty('--heading', `${String(Math.atan2(x, -z))}rad`);
+    }
+    if (mode === 'move') {
+      const { x: cx, y: cy } = machine.centre;
+      pad.current.style.transform = `translate3d(${String(cx - origin.current.x)}px, ${String(cy - origin.current.y)}px, 0)`;
+    }
+  }, [machine, mode]);
 
   useEffect(() => {
     const stopRest = onRest((reason) => {
@@ -78,10 +107,10 @@ export function Joystick({ onChange, side = 'left' }: JoystickProps): React.JSX.
     });
     return () => {
       stopRest();
-      /* Taken off the screen while held — boarding, a scene starting — is a
+      /* Taken off the screen while held (boarding, a scene starting) is a
          let-go. Without this the last push outlived the stick. */
       machine.reset();
-      changed.current(0, 0, false);
+      publish();
     };
   }, [machine, publish]);
 
@@ -90,24 +119,30 @@ export function Joystick({ onChange, side = 'left' }: JoystickProps): React.JSX.
       const element = zone.current;
       if (element === null) return;
       if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (byAKey(e.clientX, e.clientY)) return;
       const took = machine.press({
         id: e.pointerId,
         x: e.clientX,
         y: e.clientY,
         kind: kindOf(e.pointerType),
         primary: e.isPrimary,
+        ...(mode === 'fixed' && pad.current !== null
+          ? { centre: middleOf(pad.current) }
+          : {
+              room: Math.min(
+                e.clientX,
+                window.innerWidth - e.clientX,
+                window.innerHeight - e.clientY,
+              ),
+            }),
       });
       if (!took) return;
       element.setPointerCapture(e.pointerId);
-      /* The pad is drawn wholly inside the zone; the stick's centre is the thumb. */
       const box = element.getBoundingClientRect();
-      setHeld({
-        x: padCentre(e.clientX - box.left, box.width, PAD),
-        y: padCentre(e.clientY - box.top, box.height, PAD),
-      });
+      origin.current = { x: box.left, y: box.top };
       publish();
     },
-    [machine, publish],
+    [machine, mode, publish],
   );
 
   const move = useCallback(
@@ -129,13 +164,28 @@ export function Joystick({ onChange, side = 'left' }: JoystickProps): React.JSX.
     [machine, publish],
   );
 
+  const strength = STICK_STRENGTH[look];
+
   return (
     <div
       ref={zone}
-      className={cx(styles.zone, side === 'right' && styles.right)}
-      data-testid="joystick"
+      className={cx(
+        styles.zone,
+        (side ?? chosenSide) === 'right' && styles.right,
+        mode === 'fixed' && styles.fixed,
+        trial && styles.trial,
+      )}
+      style={
+        {
+          '--pad': `${String(radius * 2 + knobPx)}px`,
+          '--knob': `${String(knobPx)}px`,
+          '--rest': strength.rest,
+          '--held': strength.held,
+        } as React.CSSProperties
+      }
+      data-testid={trial ? 'joystick-trial' : 'joystick'}
+      data-mode={mode}
       data-hud-rest=""
-      data-held={held === null ? undefined : ''}
       onPointerDown={start}
       onPointerMove={move}
       onPointerUp={end}
@@ -145,26 +195,25 @@ export function Joystick({ onChange, side = 'left' }: JoystickProps): React.JSX.
         e.preventDefault();
       }}
     >
-      <div
-        className={cx(styles.pad, held === null && styles.resting)}
-        style={{
-          width: PAD,
-          height: PAD,
-          ...(held === null
-            ? {}
-            : { left: held.x - PAD / 2, top: held.y - PAD / 2, right: 'auto', bottom: 'auto' }),
-        }}
-        data-testid="joystick-pad"
-      >
+      {mode === 'move' ? (
+        <div className={styles.ghost} data-testid="joystick-pad" aria-hidden="true">
+          <span className={styles.ghostKnob} />
+        </div>
+      ) : null}
+      {mode === 'off' ? null : (
         <div
-          className={cx(styles.knob, held !== null && styles.knobHeld)}
-          style={{
-            width: KNOB,
-            height: KNOB,
-            transform: `translate(${String(knob.x)}px, ${String(knob.y)}px)`,
-          }}
-        />
-      </div>
+          ref={pad}
+          className={styles.pad}
+          data-testid={mode === 'fixed' ? 'joystick-pad' : 'joystick-live'}
+          aria-hidden="true"
+        >
+          <div className={styles.face}>
+            <span className={styles.rim} />
+            <span className={styles.heading} />
+            <div ref={knob} className={styles.knob} />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

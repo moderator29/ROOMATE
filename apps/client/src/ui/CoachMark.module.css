@@ -66,37 +66,13 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--s-2);
-  min-height: 28px;
-  margin-top: var(--s-1);
+  flex-wrap: wrap;
+  margin-top: var(--s-2);
 }
 
 .foot > * {
+  flex: 1 1 auto;
   pointer-events: auto;
-}
-
-/* The words are a line; the press is a thumb's 44 px. */
-.skip {
-  composes: skip from './family.module.css';
-  position: relative;
-  text-decoration: underline;
-}
-
-.skip::before {
-  position: absolute;
-  inset: -12px -8px;
-  content: '';
-}
-
-/* Written against the card, so the glass the skip key composes cannot win. */
-.card .skip {
-  width: auto;
-  min-height: 0;
-  padding: 0;
-  border: 0;
-  color: var(--c-device-muted);
-  background: transparent;
-  box-shadow: none;
-  backdrop-filter: none;
 }
 
 /*
@@ -105,19 +81,42 @@
  * keys take a press. Each stands clear of the next thing the tour brings in.
  */
 .card {
-  width: 212px;
+  width: 236px;
 }
 
-/* On the stick, with its pointer at it. */
+/*
+ * The stick's own lesson stands at the top on the stick's side, well off the
+ * ground a thumb steers from and off the raccoon. The stick breathes while it
+ * is up, which is what points at it.
+ */
 .joystick {
-  bottom: calc(var(--safe-bottom) + 128px);
+  top: calc(var(--safe-top) + 58px);
   left: calc(var(--safe-left) + var(--s-3));
 }
 
 .joystick .pointer {
-  bottom: -8px;
-  left: 45px;
-  transform: rotate(45deg);
+  display: none;
+}
+
+:global(html):has(.joystick:not([data-leaving])) :global([data-testid='joystick-pad']) {
+  animation: breathe var(--rm-dur-breathe) var(--rm-ease-move) infinite alternate;
+}
+
+@keyframes breathe {
+  to {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :global(html):has(.joystick) :global([data-testid='joystick-pad']) {
+    animation: none;
+  }
+}
+
+:global(html[data-motion='reduced']):has(.joystick) :global([data-testid='joystick-pad']) {
+  animation: none;
 }
 
 /* Over the main key; higher once Do and React stand round it. */
@@ -190,11 +189,6 @@
   left: auto;
 }
 
-:global(html[data-stick='right']) .joystick .pointer {
-  right: 45px;
-  left: auto;
-}
-
 :global(html[data-stick='right']) .actions {
   right: auto;
   left: calc(var(--safe-left) + var(--s-3));
@@ -205,16 +199,28 @@
   left: 32px;
 }
 
-/* Bigger controls on a tablet and a desktop. A phone on its side is wide too, and short. */
-@media (min-width: 820px) and (min-height: 600px) {
-  .joystick {
-    bottom: calc(var(--safe-bottom) + 150px);
-  }
-}
-
 @media (max-height: 560px) and (orientation: landscape) {
   .quest,
   .centre {
     top: calc(var(--safe-top) + 100px);
+  }
+
+  /* The screen is short: the words and the key side by side, above the thumb's ground. */
+  .joystick {
+    top: calc(var(--safe-top) + var(--s-3));
+  }
+
+  .joystick .card {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    column-gap: var(--s-3);
+    width: 318px;
+    padding-bottom: var(--s-2);
+  }
+
+  .joystick .foot {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+    margin-top: 0;
   }
 }

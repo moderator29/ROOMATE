@@ -100,6 +100,8 @@ export function underBar(
 
 const CONTROLS = [
   '[data-testid="joystick-pad"]',
+  /* Under the thumb while it is held. */
+  '[data-testid="joystick"][data-held] [data-testid="joystick-live"] > *',
   '[data-testid="hud-actions"]',
   '[data-testid="go-slot"]',
   '[data-testid="counter-prompt"]',

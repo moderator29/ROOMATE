@@ -210,7 +210,7 @@ const HUD_PARTS: readonly string[] = [
 ];
 
 /** Everything kept out of the middle of the room: the chrome and its neighbours. */
-const EDGE_PARTS: readonly string[] = [...HUD_PARTS, 'hud-actions', 'joystick', 'counter-prompt'];
+const EDGE_PARTS: readonly string[] = [...HUD_PARTS, 'hud-actions', 'joystick-pad', 'counter-prompt'];
 
 /**
  * The founder's "about 15%", now held at every size (D-001, 14 December).

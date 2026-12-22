@@ -1,99 +1,213 @@
 /*
- * The stick's zone and the pad drawn under the thumb (`Joystick.tsx`).
+ * The stick's zone and what is drawn in it (`Joystick.tsx`).
  *
- * The zone is the outer quarter of the screen on the thumb's side, from the
- * bottom edge up to just under the top line of the HUD: a thumb landing
- * anywhere in it gets a stick. It is invisible; the pad is what is drawn.
+ * The zone is the ground on the driving thumb's side, from the bottom edge
+ * up as far as a thumb reaches: a thumb landing anywhere in it gets the
+ * stick. It is invisible, and every key is drawn over it.
+ *
+ * `--pad`, `--knob`, `--rest` and `--held` come from the player's settings.
  */
 
 .zone {
+  --inset: var(--s-4);
+
   position: absolute;
-  left: var(--safe-left);
-  bottom: var(--safe-bottom);
-  width: min(25vw, 300px);
-  height: 62%;
+  left: 0;
+  bottom: 0;
+  width: min(42vw, 480px);
+  height: 74%;
+  overflow: visible;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .right {
   left: auto;
-  right: var(--safe-right);
+  right: 0;
+}
+
+/* Held upright: half the width and as high as a thumb goes. */
+@media (orientation: portrait) {
+  .zone {
+    width: 50vw;
+    height: 46%;
+  }
+}
+
+/* In its corner: only the pad and a thumb's width round it are the stick's. */
+.zone.fixed {
+  width: calc(var(--safe-left) + var(--pad) + var(--inset) * 2);
+  height: calc(var(--safe-bottom) + var(--pad) + var(--inset) * 2);
+}
+
+.zone.fixed.right {
+  width: calc(var(--safe-right) + var(--pad) + var(--inset) * 2);
+}
+
+/* To try in Settings: the box it was put in, and nothing outside it. */
+.zone.trial {
+  inset: 0;
+  width: auto;
+  height: auto;
 }
 
 /*
- * The pad. At rest it is a faint ghost in the corner, so a player knows the
- * game has a stick; held, it stands under the thumb at full strength.
- *
- * In the HUD's own colours: night panel, a cream edge, the knob in cream as
- * the brightest thing in the control and the part that moves.
+ * Waiting: a ring and a small dot, so a player knows the game has a stick
+ * and the room still shows through it.
  */
-.pad {
+.ghost {
   position: absolute;
+  left: calc(var(--safe-left) + var(--inset));
+  bottom: calc(var(--safe-bottom) + var(--inset));
   display: grid;
   place-items: center;
+  width: calc(var(--pad) * 0.76);
+  height: calc(var(--pad) * 0.76);
   border-radius: 50%;
-  background: color-mix(in srgb, var(--hud-glass-press) 42%, transparent);
-  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--hud-ink) 26%, transparent);
+  background: color-mix(in srgb, var(--hud-glass-press) 22%, transparent);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--hud-ink) 62%, transparent);
+  opacity: var(--rest);
   pointer-events: none;
-  transition: opacity var(--dur-base) var(--ease);
+  transition: opacity var(--rm-dur-enter) var(--rm-ease-out);
 }
 
-.resting {
-  left: var(--s-4);
-  bottom: var(--s-4);
-  opacity: 0.45;
-  transform: scale(0.82);
-  transform-origin: bottom left;
-}
-
-.right .resting {
+.right .ghost {
   left: auto;
-  right: var(--s-4);
-  transform-origin: bottom right;
+  right: calc(var(--safe-right) + var(--inset));
+}
+
+.ghostKnob {
+  width: 34%;
+  height: 34%;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--hud-ink) 82%, transparent);
+}
+
+.zone[data-held] .ghost {
+  opacity: 0;
+  transition: opacity var(--rm-dur-press) var(--rm-ease-in);
+}
+
+/* A point on the zone; the face hangs round it. */
+.pad {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.fixed .pad {
+  top: auto;
+  left: calc(var(--safe-left) + var(--inset) + var(--pad) / 2);
+  bottom: calc(var(--safe-bottom) + var(--inset) + var(--pad) / 2);
+}
+
+.fixed.right .pad {
+  left: auto;
+  right: calc(var(--safe-right) + var(--inset) + var(--pad) / 2);
+}
+
+/*
+ * In the HUD's own colours: night glass, a light rim, and the knob as the
+ * brightest thing in the control and the part that moves.
+ */
+.face {
+  position: absolute;
+  top: calc(var(--pad) / -2);
+  left: calc(var(--pad) / -2);
+  display: grid;
+  place-items: center;
+  width: var(--pad);
+  height: var(--pad);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--hud-glass-press) 20%, transparent) 0%,
+    color-mix(in srgb, var(--hud-glass-press) 46%, transparent) 100%
+  );
+  opacity: 0;
+  transform: scale(0.9);
+  transition:
+    opacity var(--rm-dur-exit) var(--rm-ease-in),
+    transform var(--rm-dur-exit) var(--rm-ease-in);
+}
+
+.fixed .face {
+  opacity: var(--rest);
+  transform: none;
+}
+
+.zone[data-held] .face {
+  opacity: var(--held);
+  transform: none;
+  transition:
+    opacity var(--rm-dur-press) var(--rm-ease-out),
+    transform var(--rm-dur-press) var(--rm-ease-out);
+}
+
+/* The rim lights as he breaks into a run, and goes out as he drops back. */
+.rim {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--hud-ink) 42%, transparent);
+  transition: box-shadow var(--rm-dur-press) var(--rm-ease-out);
+}
+
+.zone[data-run] .rim {
+  box-shadow:
+    inset 0 0 0 2.5px var(--hud-ink),
+    0 0 14px 0 color-mix(in srgb, var(--hud-ink) 46%, transparent);
+}
+
+/* Which way he is being sent: a small arrow head riding on the rim. */
+.heading {
+  position: absolute;
+  inset: -13px;
+  opacity: 0;
+  transform: rotate(var(--heading, 0rad));
+  transition: opacity var(--rm-dur-press) var(--rm-ease-out);
+}
+
+.heading::before {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 16px;
+  height: 9px;
+  margin-left: -8px;
+  background: var(--hud-ink);
+  clip-path: polygon(50% 0, 100% 100%, 50% 72%, 0 100%);
+  content: '';
+}
+
+.zone[data-push] .heading {
+  opacity: 0.9;
 }
 
 .knob {
+  width: var(--knob);
+  height: var(--knob);
   border-radius: 50%;
   background: var(--hud-ink);
   box-shadow: 0 4px 12px -4px color-mix(in srgb, var(--hud-glass-press) 70%, transparent);
-  transition: transform 160ms var(--ease-enter);
+  transition: transform var(--rm-dur-fast) var(--rm-ease-out);
+  will-change: transform;
 }
 
 /* Following the thumb: no easing, or the knob lags behind it. */
-.knobHeld {
+.zone[data-held] .knob {
   transition: none;
 }
 
-/* The buttons put away for a look at the room: the ghost goes too, the
-   stick still answers a thumb. */
-:global(html[data-hud='hidden']) .resting {
+/* The buttons put away for a look at the room: the stick goes too, and
+   still answers a thumb. */
+:global(html[data-hud='hidden']) .zone:not(.trial, [data-held]) :is(.ghost, .face) {
   opacity: 0;
-}
-
-/*
- * Held upright the zone is the lower left: nearly half the width, so the
- * pad has room to stand under a thumb anywhere in it, and no higher than a
- * thumb reaches. The arc has the other half (`hud/hud.module.css`).
- */
-@media (orientation: portrait) {
-  .zone {
-    width: min(46vw, 340px);
-    height: 38%;
-  }
-
-  .resting {
-    left: var(--s-4);
-    bottom: var(--s-4);
-    opacity: 0.8;
-    transform: scale(0.8);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pad,
-  .knob {
-    transition: none;
-  }
 }

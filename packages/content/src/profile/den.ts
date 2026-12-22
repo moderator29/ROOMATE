@@ -193,9 +193,20 @@ export const DEN: readonly DenSection[] = [
     ],
   },
   {
-    id: 'playing',
-    title: 'Playing',
+    id: 'controls',
+    title: 'Controls',
     rows: [
+      {
+        id: 'stickMode',
+        label: 'Movement stick',
+        hint: 'Off still works. You just never see it.',
+        kind: 'choice',
+        options: [
+          { id: 'move', label: 'Move' },
+          { id: 'fixed', label: 'Fixed' },
+          { id: 'off', label: 'Off' },
+        ],
+      },
       {
         id: 'stickSide',
         label: 'Stick side',
@@ -206,6 +217,44 @@ export const DEN: readonly DenSection[] = [
           { id: 'right', label: 'Right' },
         ],
       },
+      {
+        id: 'stickSize',
+        label: 'Stick size',
+        kind: 'choice',
+        options: [
+          { id: 'medium', label: 'Medium' },
+          { id: 'small', label: 'Small' },
+          { id: 'large', label: 'Large' },
+        ],
+      },
+      {
+        id: 'stickFeel',
+        label: 'Stick sensitivity',
+        hint: 'Quick runs from a shorter push.',
+        kind: 'choice',
+        options: [
+          { id: 'even', label: 'Normal' },
+          { id: 'gentle', label: 'Gentle' },
+          { id: 'quick', label: 'Quick' },
+        ],
+      },
+      {
+        id: 'stickLook',
+        label: 'Stick strength',
+        hint: 'How strong it looks over the room.',
+        kind: 'choice',
+        options: [
+          { id: 'clear', label: 'Normal' },
+          { id: 'faint', label: 'Faint' },
+          { id: 'bold', label: 'Strong' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'playing',
+    title: 'Playing',
+    rows: [
       {
         id: 'quality',
         label: 'Picture',

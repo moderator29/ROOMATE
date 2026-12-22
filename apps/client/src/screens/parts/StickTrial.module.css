@@ -1,0 +1,53 @@
+/* A patch of floor to push about on: ink, so the stick reads as it does in the game. */
+.box {
+  position: relative;
+  height: 196px;
+  overflow: hidden;
+  border-radius: var(--rm-r-m);
+  background: linear-gradient(160deg, var(--rm-ink-600), var(--rm-ink-800));
+}
+
+/* On the other thumb's side, clear of the stick. */
+.answer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  width: 46%;
+  color: var(--rm-day-0);
+  pointer-events: none;
+}
+
+.box[data-side='right'] .answer {
+  right: auto;
+  left: 0;
+}
+
+.ground {
+  display: grid;
+  place-items: center;
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--rm-day-0) 9%, transparent);
+}
+
+.paw {
+  display: grid;
+  place-items: center;
+  transform: translate(calc(var(--x, 0) * 34px), calc(var(--z, 0) * 34px)) rotate(var(--turn, 0rad));
+  transition: transform var(--rm-dur-press) var(--rm-ease-out);
+}
+
+.says {
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+}

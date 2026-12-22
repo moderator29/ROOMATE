@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { ScreenSheet } from '../shell/ScreenSheet.tsx';
 import {
   Gamepad2,
-  Hand,
   Info,
   MessageCircle,
   MonitorSmartphone,
@@ -34,6 +33,7 @@ import {
 import { useRouter } from '../state/router.ts';
 import { useToasts } from '../state/toasts.ts';
 import { Press } from '../shell/Press.tsx';
+import { StickSettings } from './parts/StickSettings.tsx';
 import { MottoSignOff } from '../motto/MottoSignOff.tsx';
 import styles from './SettingsScreen.module.css';
 
@@ -69,7 +69,7 @@ const CAMERA_HINT: Record<CameraViewId, string> = {
   closeIn: t('settings.camera.closeIn.hint'),
 };
 
-type SectionId = 'view' | 'sound' | 'display' | 'feel' | 'controls' | 'about';
+type SectionId = 'view' | 'sound' | 'display' | 'controls' | 'about';
 
 interface Section {
   readonly id: SectionId;
@@ -77,7 +77,7 @@ interface Section {
   readonly icon: React.JSX.Element;
 }
 
-/** The seven categories, in the order a player reaches for them. */
+/** The categories, in the order a player reaches for them. */
 const SECTIONS: readonly Section[] = [
   {
     id: 'view',
@@ -94,7 +94,6 @@ const SECTIONS: readonly Section[] = [
     label: t('settings.display.heading'),
     icon: <SunMedium size={18} aria-hidden="true" />,
   },
-  { id: 'feel', label: t('settings.feel.heading'), icon: <Hand size={18} aria-hidden="true" /> },
   {
     id: 'controls',
     label: t('settings.coach.heading'),
@@ -104,7 +103,7 @@ const SECTIONS: readonly Section[] = [
 ];
 
 /**
- * Every setting the game has, in five groups, written to localStorage the
+ * Every setting the game has, in its groups, written to localStorage the
  * moment it changes and acted on at once: the volumes drive the sound bus,
  * the display group drives the document element, and the vibration switch
  * gates every buzz the shell makes.
@@ -332,48 +331,23 @@ export function SettingsScreen(): React.JSX.Element {
               </Panel>
             </div>
           ) : null}
-          {section === 'feel' ? (
-            <div className={styles.section} key="feel">
-              <Panel title={t('settings.feel.heading')}>
-                <div className={styles.group}>
-                  <span className={styles.label}>{t('settings.stick.heading')}</span>
-                  <div className={styles.segments}>
-                    <SegmentedControl
-                      label={t('settings.stick.heading')}
-                      options={[
-                        { id: 'left', label: t('settings.stick.left') },
-                        { id: 'right', label: t('settings.stick.right') },
-                      ]}
-                      value={settings.stickSide}
-                      onChange={(stickSide) => {
-                        setSetting('stickSide', stickSide);
-                      }}
-                      block
-                      testId="stick-side-control"
-                    />
-                  </div>
-                  <p className={styles.note}>{t('settings.stick.note')}</p>
-                  <div className={styles.divider} />
-                  <Toggle
-                    label={t('settings.haptics.label')}
-                    hint={
-                      vibration ? t('settings.haptics.hint') : t('settings.haptics.unsupported')
-                    }
-                    checked={settings.haptics && vibration}
-                    disabled={!vibration}
-                    onChange={(value) => {
-                      setSetting('haptics', value);
-                      if (value) feedback('confirm');
-                    }}
-                    testId="haptics-toggle"
-                  />
-                </div>
-              </Panel>
-            </div>
-          ) : null}
           {section === 'controls' ? (
             <div className={styles.section} key="controls">
-              <Panel title={t('settings.coach.heading')}>
+              <StickSettings />
+              <Panel title={t('settings.touch.heading')}>
+                <Toggle
+                  label={t('settings.haptics.label')}
+                  hint={vibration ? t('settings.haptics.hint') : t('settings.haptics.unsupported')}
+                  checked={settings.haptics && vibration}
+                  disabled={!vibration}
+                  onChange={(value) => {
+                    setSetting('haptics', value);
+                    if (value) feedback('confirm');
+                  }}
+                  testId="haptics-toggle"
+                />
+              </Panel>
+              <Panel title={t('settings.tips.heading')}>
                 <p className={styles.note}>{t('settings.coach.note')}</p>
                 <div className={styles.danger}>
                   <Button

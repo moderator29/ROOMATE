@@ -61,6 +61,8 @@ export interface HomeShell {
     readonly depth: number;
     readonly colour: string;
   };
+  /** Where the cat plays with her wool, and the way she bats it (radians, 0 is +z). */
+  readonly cat?: { readonly at: readonly [number, number, number]; readonly facing: number };
   readonly light: {
     readonly day: LightLevels;
     readonly evening: LightLevels;

@@ -86,6 +86,13 @@ An island in the middle of the room, south of the hob, broke this. The kitchen i
 | Table for six        | x 11 to 13.4, z 5.6 to 7.4                                             | South-west, on the boards                                              |
 | Kept clear           | from the cooker's front to (17.9, 4.3), 1.2 m either side of that line | The lens looks along it. Stools and a rug at most, nothing over 0.30 m |
 
+**What he uses is where he can reach it** (the coordinator, 22 December; built only when the kitchen is):
+
+- **Worktop, sink and cooker tops at 0.60 m**, not the 0.92 to 0.94 of today's homes. This replaces the 0.66 in section 4.
+- **Anything a paw must touch stands within 0.08 m of the front edge**, on every counter, homes and shops alike. This replaces 0.15 everywhere. Things only looked at may stand further back.
+- **A place for the step stool.** A short raccoon hooks it out, hops up and works from there. The everyday lane builds the stool, the hop and the one shared model, so none is modelled here. It gets a place tucked under the island or beside the cooker, out of the walkway, with clear floor in front of both the cooker and the sink to pull it out onto.
+- **Food at the island:** stools at the height that lets him rest his elbows on the 0.60 top.
+
 A test holds it when the kitchen is furnished: no `counter`, `sink`, `table`, `sideboard` or `fridge` box crosses the line from the resting lens to the cooker.
 
 ## 3. Flows per room (his "many more flows")

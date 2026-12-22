@@ -111,45 +111,43 @@ export function clubChair(o: InteriorObjectDef): Part[] {
   const arm = 0.17;
   const hide = (colour: string, at: Vec3, size: Vec3, form: CushionForm): Part =>
     made(colour, at, cushion(size, form), { surface: 'leather' });
-  /* Piping: along the back's crown and down its edges, and round the front of each arm. */
-  const piping = (path: readonly Vec3[]): Part =>
-    tube('#5c3a24', [0, 0, 0], path, 0.0085, { sides: 5 });
+  /* The welt between two hides: a shade darker than they are, and no thicker than a bootlace. */
+  const welt = (path: readonly Vec3[]): Part =>
+    tube('#74492d', [0, 0, 0], path, 0.0055, { sides: 5 });
   const side = w / 2 - 0.045;
-  const crown = h + 0.025;
+  /* The back is three stuffed channels, as deep hide is made up, each with its own give. */
+  const channels = 3;
+  const wide = (w - 0.02) / channels;
   return [
     hide('#6a4329', [0, 0.15, 0], [w - 0.05, 0.16, d - 0.05], { round: 0.05, puff: 0, shade: 0.6 }),
-    hide(tan, [0, 0.43, back + 0.11], [w - 0.02, h - 0.12, 0.22], {
-      round: 0.1,
-      puff: 0.02,
-      detail: 10,
-      shade: 0.5,
+    ...Array.from({ length: channels }, (_, i) => {
+      const middle = i === 1;
+      return hide(
+        middle ? '#8b5c3c' : tan,
+        [(i - 1) * (wide - 0.006), 0.43 + (middle ? 0.008 : 0), back + 0.11],
+        [wide + 0.012, h - 0.12, 0.215],
+        { round: 0.085, puff: 0.022, detail: 9, shade: 0.5, worn: 0.3 },
+      );
     }),
     ...[-1, 1].map((s) =>
       hide(tan, [s * (w / 2 - arm / 2), 0.29, 0.03], [arm + 0.02, 0.36, d - 0.06], {
         round: 0.085,
         puff: 0.016,
-        detail: 7,
+        detail: 8,
         shade: 0.5,
+        worn: 0.42,
       }),
     ),
     hide('#94643f', [0, SEAT - 0.09 - CROWN, 0.1], [w - arm * 2, 0.18, d - 0.22], {
       round: 0.06,
       puff: CROWN,
-      detail: 7,
+      detail: 8,
+      worn: 0.3,
     }),
-    piping([
-      [-side, 0.14, back - 0.012],
-      [-side, 0.5, back - 0.016],
-      [-side + 0.05, crown - 0.03, back + 0.045],
-      [0, crown, back + 0.05],
-      [side - 0.05, crown - 0.03, back + 0.045],
-      [side, 0.5, back - 0.016],
-      [side, 0.14, back - 0.012],
-    ]),
-    piping([
-      [-side, 0.29, back - 0.02],
-      [0, 0.29, back - 0.034],
-      [side, 0.29, back - 0.02],
+    welt([
+      [-side, 0.235, back - 0.004],
+      [0, 0.225, back - 0.012],
+      [side, 0.235, back - 0.004],
     ]),
     stuffed(
       C.ochre,

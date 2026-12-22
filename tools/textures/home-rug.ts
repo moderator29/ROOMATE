@@ -5,12 +5,14 @@
  * own drawing, from no country's craft, seeded so it bakes the same twice.
  */
 
-/** Where the rug and the portrait sit on the shared sheet, in pixels. */
+/** Where each printed thing sits on the shared sheet, in pixels. */
 export const RUG_SHEET = {
   width: 1408,
-  height: 1472,
+  height: 1624,
   rug: { left: 0, top: 0, width: 1408, height: 972 },
   portrait: { left: 0, top: 984, width: 384, height: 480 },
+  mat: { left: 396, top: 984, width: 640, height: 640 },
+  note: { left: 1048, top: 984, width: 352, height: 440 },
 } as const;
 
 type Rgb = readonly [number, number, number];
@@ -56,10 +58,17 @@ const mix = (a: Rgb, b: Rgb, t: number): Rgb => [
   a[2] + (b[2] - a[2]) * t,
 ];
 
-/** The rug as raw RGB, row by row. */
-export function rugPixels(): Buffer {
+/** Something woven: its colour, and how high it stands at each point, 0 to 1. */
+export interface Weave {
+  readonly colour: Buffer;
+  readonly height: Float32Array;
+}
+
+/** The rug, row by row. */
+export function rugPixels(): Weave {
   const { width, height } = RUG_SHEET.rug;
   const out = Buffer.alloc(width * height * 3);
+  const high = new Float32Array(width * height);
   const ratio = width / height;
   for (let y = 0; y < height; y += 1) {
     for (let x = 0; x < width; x += 1) {
@@ -87,11 +96,130 @@ export function rugPixels(): Buffer {
       const dye = 0.93 + 0.14 * noise(u * 9, v * 7, 7);
       const brushed = 0.95 + 0.1 * smooth(0.42, 0.58, noise(u * 3.4, v * 2.6, 19));
       const light = tuft * dye * brushed * carve;
+      high[y * width + x] = (0.35 + 0.5 * tuft * brushed) * carve ** 2;
       const at = (y * width + x) * 3;
       for (let c = 0; c < 3; c += 1) {
         out[at + c] = Math.max(0, Math.min(255, Math.round((colour[c] ?? 0) * light)));
       }
     }
   }
+  return { colour: out, height: high };
+}
+
+const JUTE: Rgb = [128, 96, 60];
+const JUTE_DARK: Rgb = [74, 54, 38];
+
+/** A jute mat: a close herringbone in natural fibre, with two dark bands inside its edge. */
+export function matPixels(): Weave {
+  const { width, height } = RUG_SHEET.mat;
+  const out = Buffer.alloc(width * height * 3);
+  const high = new Float32Array(width * height);
+  const band = 20;
+  const cord = 5;
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      const rim = Math.min(x, y, width - 1 - x, height - 1 - y);
+      /* The cords lean one way in one band and back in the next. */
+      const way = Math.floor(x / band) % 2 === 0 ? 1 : -1;
+      const run = (y + way * (x % band) * 0.7) / cord;
+      const over = Math.abs((((run % 1) + 1) % 1) - 0.5) * 2;
+      const round = Math.sqrt(Math.max(0, 1 - over * over));
+      const gap = Math.min(x % band, band - (x % band)) < 2 ? 0.9 : 1;
+      const fibre = 0.84 + 0.3 * noise(x / 1.7, y / 1.7, 31) * hash(x, y >> 1, 33);
+      const age = 0.9 + 0.2 * noise(x / 90, y / 70, 35);
+      const base = mix(JUTE, JUTE_DARK, (rim > 26 && rim < 58) || (rim > 72 && rim < 80) ? 0.9 : 0);
+      const light = (0.62 + 0.42 * round) * gap * fibre * age;
+      high[y * width + x] = round * gap;
+      const at = (y * width + x) * 3;
+      for (let c = 0; c < 3; c += 1) {
+        out[at + c] = Math.max(0, Math.min(255, Math.round((base[c] ?? 0) * light)));
+      }
+    }
+  }
+  return { colour: out, height: high };
+}
+
+/** How many creases a tile of hide has, and the shortest and longest, as shares of the tile. */
+const CREASES = { count: 210, short: 0.05, long: 0.24, lean: 0.5 } as const;
+
+/**
+ * Creases in worn hide, as a height field that tiles. Each is a stroke that
+ * starts from nothing, bends a little, deepens and runs out again; most lie
+ * roughly one way, as folds do where a seat gives, and some fork off.
+ */
+export function creaseHeights(size: number): Float32Array {
+  const high = new Float32Array(size * size).fill(1);
+  for (let k = 0; k < CREASES.count; k += 1) {
+    const pick = (salt: number): number => hash(k, salt, 71);
+    /* Long ones are few. */
+    const length = size * (CREASES.short + (CREASES.long - CREASES.short) * pick(1) ** 3);
+    const deep = 0.25 + 0.6 * (length / (size * CREASES.long));
+    const wide = 1.3 + 2.4 * pick(2) * (length / (size * CREASES.long)) + 0.4;
+    let heading = (pick(3) - 0.5) * 2 * CREASES.lean + (pick(4) > 0.82 ? 1.1 : 0);
+    let x = pick(5) * size;
+    let y = pick(6) * size;
+    const steps = Math.round(length);
+    for (let i = 0; i < steps; i += 1) {
+      const t = i / steps;
+      heading += (noise(i / 23, k * 7.3, 73) - 0.5) * 0.07;
+      x += Math.cos(heading);
+      y += Math.sin(heading);
+      const taper = Math.sin(t * Math.PI) ** 0.7;
+      const reach = Math.ceil(wide * 2);
+      for (let dy = -reach; dy <= reach; dy += 1) {
+        for (let dx = -reach; dx <= reach; dx += 1) {
+          const px = Math.floor(x) + dx;
+          const py = Math.floor(y) + dy;
+          const off = Math.hypot(px + 0.5 - x, py + 0.5 - y) / (wide * (0.5 + 0.5 * taper));
+          if (off >= 1) continue;
+          const at = (((py % size) + size) % size) * size + (((px % size) + size) % size);
+          high[at] = Math.min(high[at] ?? 1, 1 - deep * taper * (1 - off * off) ** 1.5);
+        }
+      }
+    }
+  }
+  return high;
+}
+
+/** An OpenGL normal map of a surface, from how high it stands. `wraps` where the tile meets itself. */
+export function normalsOf(
+  high: Float32Array,
+  width: number,
+  height: number,
+  strength: number,
+  wraps = false,
+): Buffer {
+  const out = Buffer.alloc(width * height * 3);
+  const held = (n: number, most: number): number =>
+    wraps ? (n + most) % most : Math.min(most - 1, Math.max(0, n));
+  const at = (x: number, y: number): number => high[held(y, height) * width + held(x, width)] ?? 0;
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      const nx = (at(x - 1, y) - at(x + 1, y)) * strength;
+      const ny = (at(x, y + 1) - at(x, y - 1)) * strength;
+      const long = Math.hypot(nx, ny, 1);
+      const i = (y * width + x) * 3;
+      out[i] = Math.round((nx / long) * 127 + 128);
+      out[i + 1] = Math.round((ny / long) * 127 + 128);
+      out[i + 2] = Math.round((1 / long) * 127 + 128);
+    }
+  }
   return out;
+}
+
+/** What Bill-Payer has pinned to the ladder. */
+export function noteSvg(): string {
+  const { width, height } = RUG_SHEET.note;
+  const line = (y: number, text: string, size: number, fill = '#2b2f3a'): string =>
+    `<text x="50%" y="${String(y)}" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-weight="700" font-size="${String(size)}" fill="${fill}">${text}</text>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${String(width)}" height="${String(height)}">
+    <rect width="100%" height="100%" fill="#f3e7c4"/>
+    <rect width="100%" height="46" fill="#c4532f"/>
+    ${line(118, 'RUNG 4', 56)}
+    ${line(176, 'IS ON ORDER', 38)}
+    ${line(254, 'It costs 6 Coin.', 32)}
+    ${line(298, 'We are splitting it.', 30)}
+    ${line(372, 'DO NOT CLIMB', 38, '#a63a22')}
+    ${line(414, 'Bill-Payer', 26)}
+  </svg>`;
 }

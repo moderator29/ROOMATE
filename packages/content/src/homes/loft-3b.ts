@@ -60,6 +60,18 @@ export const LOFT_CUT = {
   pouf: 0.28,
 } as const;
 
+/**
+ * What a frame of the home may cost, everything counted: every raccoon, the
+ * cat, shadows and the picture's finish. `tools/world/shoot-home.ts` holds a
+ * still to them. They are guesses until a real phone runs the room.
+ */
+export const HOME_BUDGET = {
+  upright: { draws: 111, triangles: 150_000 },
+  sideways: { draws: 130, triangles: 200_000 },
+  /** Tablets, both ways, and desktops. */
+  wide: { draws: 150, triangles: 300_000 },
+} as const;
+
 const W = 26;
 const D = 18;
 /** Where the day rooms end and the gallery begins, and the gallery's far side: 2.6 m between. */
@@ -259,9 +271,14 @@ const SOFA = { x: 5.35, z: 2.75, width: 2.75, depth: 0.86 } as const;
 /** The middle of a seat, forward of the sofa's own middle: the back takes the rest. */
 const SEAT_Z = SOFA.z + 0.2;
 /** The club chair in front, seen from behind on the way in. */
-const CLUB = { x: 7.26, z: 7.12 } as const;
+/* Off to one side of him as the camera sees it: on the line to the lens the game clears it away. */
+const CLUB = { x: 6.78, z: 7.2 } as const;
 /** The low table beside it, with last night's supper still out. */
 const SUPPER = { x: 8.38, z: 6.18 } as const;
+/** The long table under the right-hand windows, a puzzle on it since the weekend. */
+const TABLE = { x: 8.4, z: 1.72, width: 2.3, depth: 0.82, height: 0.56 } as const;
+/** The games corner: everything on the west wall under the clock shares this middle. */
+const GAMES = { z: 7.5, cabinet: 0.62 } as const;
 /** How high the tall windows run: nearly to the beams. */
 const TALL = 4.3;
 /** The gallery over the library: its deck, and what stands on it. */
@@ -273,8 +290,12 @@ const GALLERY = { deck: 2.74, depth: 1.3, length: 5.9 } as const;
  * The far end is the show: books floor to ceiling on the west with a gallery
  * halfway up them, tall windows on the street to the north, and the fire
  * between, with the Boss's own portrait over it because he hung it there.
- * Two places to sit: the sofa round the fire, and a reading chair under the
- * gallery. Nearer the door a third, the club chair, with supper beside it.
+ * Three places in the one room: the sofa round that fire, with a reading
+ * chair under the gallery; a long table by the right-hand windows with a
+ * puzzle on it and no two chairs alike; and a games corner under the mill
+ * clock, with the big screen, the records and two bean bags. Nearest the
+ * door is the club chair, with supper beside it and what people have left
+ * round it: a cushion with the controller on, a pizza box, the cat's bed.
  *
  * The rug keeps clear of the walls so the boards show all round.
  */
@@ -305,6 +326,7 @@ const LIVING_ROOM: readonly InteriorObjectDef[] = [
     solid: true,
   }),
   piece('rug', 'rug', [5.4, 3.72], [4.2, 2.9, 0.02], 0, { look: 'loft' }),
+  piece('mat', 'rug', [7.95, 6.78], [2.9, 2.2, 0.01], 0, { look: 'loft', kit: 'loft/mat' }),
   piece('sofa', 'sofa', [SOFA.x, SOFA.z], [SOFA.width, SOFA.depth, LOFT_CUT.sofaBack], 0, {
     look: 'loft',
     solid: true,
@@ -330,11 +352,6 @@ const LIVING_ROOM: readonly InteriorObjectDef[] = [
     restAt: [{ x: 2.18, z: 4.37, surfaceY: LOFT_CUT.seat, facing: 60, pose: 'sit' }],
   }),
   piece('floor-lamp', 'lamp', [1.72, 3.42], [0.42, 0.42, 1.52], 0),
-  piece('records', 'sideboard', [0.4, 7.35], [2.2, 0.42, 0.62], 90, { look: 'loft', solid: true }),
-  piece('mill-clock', 'clock', [0.19, 7.35], [1.5, 0.07, 1.5], 90, {
-    look: 'loft',
-    elevation: 1.85,
-  }),
   piece('log-basket', 'basket', [4.78, 0.6], [0.44, 0.38, 0.44], 0, { look: 'loft' }),
   piece('palm', 'plant', [7.35, 0.7], [0.8, 0.8, 1.6], 0, { kit: 'kit/living/plant-monstera' }),
   piece('pendant', 'pendant-lamp', [5.4, 3.6], [1.05, 1.05, 1.9], 0, {
@@ -342,9 +359,6 @@ const LIVING_ROOM: readonly InteriorObjectDef[] = [
     elevation: LIVING_HEIGHT - 1.9,
   }),
   piece('ukulele', 'books', [2.42, 0.66], [0.2, 0.12, 0.62], 10, { kit: 'loft/ukulele' }),
-  piece('slippers', 'slippers', [8.12, 7.32], [0.26, 0.28, 0.09], 205, {
-    kit: 'kit/living/slippers-pair',
-  }),
   /* The near seat, its back to the door, and supper beside it. */
   piece('club-chair', 'armchair', [CLUB.x, CLUB.z], [0.96, 0.86, 0.74], 180, {
     look: 'loft',
@@ -377,8 +391,133 @@ const LIVING_ROOM: readonly InteriorObjectDef[] = [
     look: 'loft',
     elevation: LOFT_CUT.sideTable,
   }),
+  /* What people left, in twos and threes, off the way from the doors to the sofa. */
+  piece('slippers', 'slippers', [8.0, 7.62], [0.26, 0.28, 0.09], 205, {
+    kit: 'kit/living/slippers-pair',
+  }),
+  piece('floor-seat', 'ottoman', [8.16, 6.98], [0.56, 0.56, 0.15], 12, {
+    look: 'loft',
+    kit: 'loft/floor-seat',
+  }),
+  piece('pizza', 'food-cold-pizza', [8.66, 7.34], [0.36, 0.36, 0.05], 128, {
+    look: 'loft',
+    kit: 'loft/pizza-box',
+  }),
+  piece('cat-bed', 'basket', [8.02, 5.18], [0.56, 0.56, 0.17], 0, {
+    look: 'loft',
+    kit: 'loft/cat-bed',
+  }),
+
+  /* The long table by the windows. */
+  piece('puzzle-table', 'table', [TABLE.x, TABLE.z], [TABLE.width, TABLE.depth, TABLE.height], 0, {
+    look: 'loft',
+    kit: 'loft/puzzle-table',
+    solid: true,
+  }),
+  piece('table-lamp', 'table-lamp', [9.28, 1.56], [0.3, 0.3, 0.44], 0, {
+    look: 'loft',
+    elevation: TABLE.height,
+  }),
+  piece('chair-spindle', 'chair', [7.86, 2.44], [0.4, 0.4, 0.74], 172, {
+    look: 'loft',
+    kit: 'loft/chair-spindle',
+    solid: true,
+  }),
+  piece('chair-school', 'chair', [8.84, 2.62], [0.38, 0.4, 0.68], 204, {
+    look: 'loft',
+    kit: 'loft/chair-school',
+    solid: true,
+  }),
+  piece('chair-cafe', 'chair', [8.1, 0.98], [0.4, 0.4, 0.76], 0, {
+    look: 'loft',
+    kit: 'loft/chair-cafe',
+    solid: true,
+  }),
+  piece('chair-stool', 'stool', [9.02, 0.98], [0.34, 0.34, 0.3], 0, {
+    look: 'loft',
+    kit: 'loft/chair-stool',
+    solid: true,
+  }),
+
+  /* The games corner under the clock. */
+  piece('games-mat', 'rug', [1.95, GAMES.z - 0.25], [2.3, 2.3, 0.01], 90, {
+    look: 'loft',
+    kit: 'loft/mat',
+  }),
+  piece('records', 'sideboard', [0.4, GAMES.z], [2.7, 0.42, GAMES.cabinet], 90, {
+    look: 'loft',
+    solid: true,
+  }),
+  piece('mill-clock', 'clock', [0.19, GAMES.z], [1.5, 0.07, 1.5], 90, {
+    look: 'loft',
+    elevation: 1.85,
+  }),
+  piece('big-screen', 'tv', [0.42, GAMES.z - 0.52], [1.62, 0.2, 0.98], 90, {
+    look: 'loft',
+    kit: 'loft/big-screen',
+    elevation: GAMES.cabinet,
+  }),
+  piece('bean-bag-rust', 'beanbag', [2.02, 6.5], [0.82, 0.86, 0.6], 292, {
+    look: 'loft',
+    kit: 'loft/bean-bag-rust',
+  }),
+  piece('bean-bag-teal', 'beanbag', [1.72, 7.6], [0.86, 0.88, 0.58], 258, {
+    look: 'loft',
+    kit: 'loft/bean-bag-teal',
+  }),
+  piece('record-crate', 'basket', [1.02, 8.42], [0.36, 0.38, 0.32], 68, {
+    look: 'loft',
+    kit: 'loft/record-crate',
+  }),
+  /* Why nobody climbs up to the gallery, yet. */
+  piece('ladder-note', 'sign', [0.79, 3.97], [0.26, 0.325, 0.01], 90, {
+    look: 'loft',
+    kit: 'loft/ladder-note',
+    elevation: 1.1,
+  }),
   piece('ceiling-light', 'ceiling-light', [9.5, 7.6], [0.4, 0.4, 0.05], 0, {
     elevation: LIVING_HEIGHT - 0.05,
+  }),
+];
+
+/**
+ * The two rooms seen past the living room when the phone is held sideways:
+ * the hall's green wall with everybody's coats, the mirror and a bicycle,
+ * and one shape in the kitchen until that room is built.
+ */
+const SEEN_BEYOND: readonly InteriorObjectDef[] = [
+  piece('coats', 'coat-stand', [0.16, 9.72], [1.08, 0.24, 0.86], 90, {
+    room: 'loft-hall',
+    look: 'loft',
+    kit: 'loft/coat-rail',
+    elevation: 0.72,
+  }),
+  piece('hall-mirror', 'mirror', [0.165, 10.78], [0.52, 0.03, 1.24], 90, {
+    room: 'loft-hall',
+    look: 'loft',
+    kit: 'loft/hall-mirror',
+    elevation: 0.42,
+  }),
+  piece('hall-bike', 'bike-rack', [0.42, 11.9], [1.24, 0.3, 0.74], 90, {
+    room: 'loft-hall',
+    look: 'loft',
+    kit: 'loft/hall-bike',
+    solid: true,
+  }),
+  piece('gallery-runner', 'rug', [6.55, 10.3], [3.4, 1.04, 0.02], 0, {
+    room: 'loft-gallery',
+    look: 'loft',
+    kit: 'loft/runner',
+  }),
+  piece('boots', 'slippers', [5.3, 9.42], [1.3, 0.3, 0.6], 180, {
+    room: 'loft-gallery',
+    look: 'loft',
+    kit: 'loft/boot-row',
+  }),
+  piece('fridge', 'fridge', [10.75, 0.5], [0.72, 0.62, 1.46], 0, {
+    room: 'loft-kitchen',
+    look: 'loft',
+    solid: true,
   }),
 ];
 
@@ -397,12 +536,13 @@ const SHELL_WINDOWS: readonly InteriorObjectDef[] = [
 
 const SHELL: HomeShell = {
   ceiling: 3.2,
-  ceilingColour: '#f4ead8',
+  ceilingColour: '#fbf3e4',
+  cat: { at: [7.4, 0, 5.7], facing: 0.4 },
   beams: { pitch: 1.65, width: 0.17, depth: 0.22, colour: '#7a5638' },
   light: {
     day: {
-      fill: 0.5,
-      reflection: 0.3,
+      fill: 0.85,
+      reflection: 0.42,
       key: { colour: '#ffe3b6', intensity: 5.6, from: [-4, 5.5, -8] },
     },
     evening: {
@@ -452,23 +592,89 @@ const SHELL: HomeShell = {
       {
         id: 'kitchen',
         room: LIVING,
-        at: [9.3, 2.6, 7.4],
-        colour: '#ffdfb4',
-        evening: 2.8,
+        at: [8.9, 2.35, 5.6],
+        colour: '#ffd9a2',
+        evening: 9,
         day: 1.2,
-        reach: 5,
+        reach: 5.2,
       },
     ],
     glows: [
+      /* The lamp on the puzzle table, on the table and on the boards under it. */
+      {
+        room: LIVING,
+        at: [9.1, 0.56, 1.7],
+        size: [0.9, 0.5],
+        faces: 'up',
+        colour: '#ffc67a',
+        strength: 0.55,
+        day: 0,
+      },
+      {
+        room: LIVING,
+        at: [8.7, 0.004, 2.1],
+        size: [2, 1.5],
+        faces: 'up',
+        colour: '#ffbe70',
+        strength: 0.2,
+        day: 0,
+      },
+      /* The big screen, on the wall round it and the mat in front. */
+      {
+        room: LIVING,
+        at: [0.17, 1.15, GAMES.z - 0.42],
+        size: [1.5, 1],
+        faces: 'east',
+        colour: '#5f9fc0',
+        strength: 0.4,
+        day: 0.03,
+      },
+      {
+        room: LIVING,
+        at: [1.6, 0.014, GAMES.z - 0.35],
+        size: [1.4, 1.3],
+        faces: 'up',
+        colour: '#5f9fc0',
+        strength: 0.24,
+        day: 0.02,
+      },
+      /* The hall's lamp on its green wall and its floor, and the kitchen's on its white one. */
+      {
+        room: 'loft-hall',
+        at: [0.17, 1.5, 10.1],
+        size: [1.8, 1.4],
+        faces: 'east',
+        colour: '#ffbf72',
+        strength: 0.4,
+        day: 0.1,
+      },
+      {
+        room: 'loft-hall',
+        at: [1.2, 0.004, 10.1],
+        size: [1.6, 1.4],
+        faces: 'up',
+        colour: '#ffbf72',
+        strength: 0.3,
+        day: 0.05,
+      },
+      {
+        room: 'loft-kitchen',
+        at: [11.2, 1.5, 0.16],
+        size: [1.7, 1.4],
+        faces: 'south',
+        colour: '#ffc988',
+        strength: 0.4,
+        day: 0.06,
+      },
       /* Strip lights under the library's shelves, below and above. */
       ...[1.0, 1.44, 1.88, 2.32, 3.4, 3.84, 4.28].map((y) => ({
         room: LIVING,
         at: [0.5, y - 0.06, 2.62] as const,
-        size: [2.6, 0.2] as const,
+        size: [2.6, 0.11] as const,
         faces: 'east' as const,
         colour: '#ffb95e',
-        strength: 0.26,
-        day: 0.02,
+        strength: 0.07,
+        day: 0,
       })),
       {
         room: LIVING,
@@ -502,7 +708,7 @@ export const LOFT_3B: InteriorDef = {
   cellSize: 0.25,
   rooms: ROOMS,
   walls: WALLS,
-  objects: [...LIVING_ROOM, ...SHELL_WINDOWS],
+  objects: [...LIVING_ROOM, ...SEEN_BEYOND, ...SHELL_WINDOWS],
   spawnPoints: [
     { x: 6.3, z: 5.7 },
     { x: 5.2, z: 5.9 },

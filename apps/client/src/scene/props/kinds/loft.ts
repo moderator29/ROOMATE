@@ -9,12 +9,23 @@
  */
 
 import type { InteriorObjectDef, ObjectKind } from '@roomate/content';
-import { BufferGeometry, Float32BufferAttribute } from 'three';
-import { ball, box, cylinder, tube, type Part, type Vec3 } from '../shapes.tsx';
+import { ball, box, cylinder, type Part } from '../shapes.tsx';
 import { cloth } from '../softForms.ts';
 import { trailing } from './loft/odds.ts';
+import {
+  beanBag,
+  bigScreen,
+  coatRail,
+  hallBike,
+  hallMirror,
+  oddChair,
+  puzzleTable,
+  recordCrate,
+  roundFridge,
+} from './loft/corners.ts';
 import { hearth } from './loft/hearth.ts';
 import { C, CLOTH, made, TIMBER } from './loft/kit.ts';
+import { bootRow, catBed, floorSeat, pizzaBox } from './loft/left.ts';
 import { gallery, library } from './loft/library.ts';
 import {
   clubChair,
@@ -26,6 +37,8 @@ import {
   recordCabinet,
   velvetSofa,
 } from './loft/seating.ts';
+
+type Builder = (object: InteriorObjectDef) => Part[];
 
 /** A steel-framed mill window: slim bars in a grid, a deep oak sill inside. */
 function millWindow(o: InteriorObjectDef): Part[] {
@@ -76,7 +89,10 @@ function drapes(o: InteriorObjectDef): Part[] {
   ];
 }
 
-/** The mill's own clock, off the tower: iron hands on a white dial as wide as he is tall. */
+/**
+ * The mill's own clock, off the tower: a white dial as wide as he is tall.
+ * Its hands move, so they are drawn apart (`home/MillClockHands.tsx`).
+ */
 function millClock(o: InteriorObjectDef): Part[] {
   const r = o.width / 2;
   const mid = o.height / 2;
@@ -106,101 +122,8 @@ function millClock(o: InteriorObjectDef): Part[] {
       ),
     );
   }
-  /* Ten past ten, and it has been for years. */
-  for (const [a, long, wide] of [
-    [-1.05, 0.5, 0.055],
-    [1.05, 0.74, 0.04],
-  ] as const) {
-    parts.push(
-      box(
-        C.soot,
-        [(Math.sin(a) * long * r) / 2, mid + (Math.cos(a) * long * r) / 2, 0.066],
-        [wide, long * r, 0.012],
-        {
-          turn: [0, 0, -a],
-        },
-      ),
-    );
-  }
   parts.push({ ...cylinder(C.brass, [0, mid, 0.075], [0.05, 0.05, 0.02], face), surface: 'gloss' });
   return parts;
-}
-
-/** How much of the rug's near corner has been kicked over, along each edge. Metres. */
-export const TURNED = 0.62;
-
-/**
- * The rug's own body: its thickness in a corded edge all round, and the
- * near corner turned over on itself, canvas side up, where somebody always
- * trips. `LoftPrints` lays the pattern on what is left.
- */
-function tuftedRug(o: InteriorObjectDef): Part[] {
-  const x = o.width / 2;
-  const z = o.depth / 2;
-  const cord = { ...CLOTH, sides: 6 };
-  const edge = '#434f56';
-  const run = (from: readonly [number, number], to: readonly [number, number]): Part =>
-    tube(
-      edge,
-      [0, 0.009, 0],
-      [
-        [from[0], 0, from[1]],
-        [(from[0] + to[0]) / 2, 0, (from[1] + to[1]) / 2],
-        [to[0], 0, to[1]],
-      ],
-      0.0095,
-      cord,
-    );
-  /* The flap: the corner folded back over a soft roll. */
-  const steps = 5;
-  const flap: Vec3[] = [];
-  const at = (across: number, k: number): Vec3 => {
-    /* `across` runs along the fold, `k` from the fold to the tip. */
-    const half = TURNED / 2;
-    const lift = 0.035 * Math.sin(Math.min(1, k * 1.25) * Math.PI) + 0.03;
-    const mid: readonly [number, number] = [x - half, z - half];
-    const along = (across * (1 - k) * TURNED) / 2;
-    return [mid[0] + along - half * k, lift, mid[1] - along - half * k];
-  };
-  for (let i = 0; i < steps; i += 1) {
-    const k0 = i / steps;
-    const k1 = (i + 1) / steps;
-    flap.push(at(-1, k0), at(1, k0), at(1, k1), at(-1, k0), at(1, k1), at(-1, k1));
-  }
-  return [
-    run([-x, -z], [x, -z]),
-    run([-x, -z], [-x, z]),
-    run([-x, z], [x - TURNED, z]),
-    run([x, -z], [x, z - TURNED]),
-    tube(
-      edge,
-      [0, 0.026, 0],
-      [
-        [x - TURNED, 0, z],
-        [x - TURNED / 2, 0.012, z - TURNED / 2],
-        [x, 0, z - TURNED],
-      ],
-      0.014,
-      cord,
-    ),
-    made('#c4ab84', [0, 0, 0], sheet(flap), CLOTH),
-  ];
-}
-
-/** Triangles seen from both sides, their weave in metres. */
-function sheet(corners: readonly Vec3[]): BufferGeometry {
-  const both = [...corners, ...[...corners].reverse()];
-  const geometry = new BufferGeometry();
-  geometry.setAttribute('position', new Float32BufferAttribute(both.flat(), 3));
-  geometry.setAttribute(
-    'uv',
-    new Float32BufferAttribute(
-      both.flatMap(([px, , pz]) => [px, pz]),
-      2,
-    ),
-  );
-  geometry.computeVertexNormals();
-  return geometry;
 }
 
 /** The plant beside supper, spilling down past the table's edge. */
@@ -208,9 +131,7 @@ const spillingPlant = (o: InteriorObjectDef): Part[] =>
   trailing([0, 0, 0], 63, { pot: o.width * 0.3, fall: 0.46, round: true });
 
 /** The kinds the loft builds for itself. */
-export const LOFT_BUILDERS: Readonly<
-  Partial<Record<ObjectKind, (object: InteriorObjectDef) => Part[]>>
-> = {
+const LOFT_BUILDERS: Readonly<Partial<Record<ObjectKind, Builder>>> = {
   glazing: millWindow,
   curtains: drapes,
   bookcase: library,
@@ -218,7 +139,6 @@ export const LOFT_BUILDERS: Readonly<
   clock: millClock,
   sofa: velvetSofa,
   fireplace: hearth,
-  rug: tuftedRug,
   'coffee-table': coffeeTable,
   'side-table': drumTable,
   'table-lamp': gourdLamp,
@@ -227,4 +147,31 @@ export const LOFT_BUILDERS: Readonly<
   armchair: clubChair,
   plant: spillingPlant,
   rail: gallery,
+  fridge: roundFridge,
 };
+
+/** Pieces told apart by name, where one kind has several in the room (`kit: 'loft/...'`). */
+const LOFT_PIECES: Readonly<Record<string, Builder>> = {
+  'loft/floor-seat': floorSeat,
+  'loft/pizza-box': pizzaBox,
+  'loft/cat-bed': catBed,
+  'loft/boot-row': bootRow,
+  'loft/puzzle-table': puzzleTable,
+  'loft/chair-spindle': oddChair,
+  'loft/chair-school': oddChair,
+  'loft/chair-stool': oddChair,
+  'loft/chair-cafe': oddChair,
+  'loft/big-screen': bigScreen,
+  'loft/bean-bag-rust': beanBag,
+  'loft/bean-bag-teal': beanBag,
+  'loft/record-crate': recordCrate,
+  'loft/coat-rail': coatRail,
+  'loft/hall-mirror': hallMirror,
+  'loft/hall-bike': hallBike,
+};
+
+/** The loft's own build of an object that asks for one, or nothing: rugs and notes are print alone. */
+export function loftPiece(object: InteriorObjectDef): Part[] {
+  const build = LOFT_PIECES[object.kit ?? ''] ?? LOFT_BUILDERS[object.kind];
+  return build?.(object) ?? [];
+}

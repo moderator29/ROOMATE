@@ -5,7 +5,8 @@
  * The lamps drawn are always the same number (`ROOM_LAMPS_DRAWN`): three
  * compiles the count into every shader, so a room with two lamps lights two
  * and leaves the others dark, and walking from room to room compiles
- * nothing. None of them casts a shadow; the key does.
+ * nothing. None of them casts a shadow; the key does, and what the room
+ * itself throws is kept between frames (`render/StillShadows.ts`).
  */
 
 import { useEffect, useMemo, useRef } from 'react';
@@ -19,6 +20,7 @@ import {
   type InteriorRoomDef,
 } from '@roomate/content';
 import { useGraphicsTier } from '../../render/graphicsTier.ts';
+import { useStillShadows } from '../../render/useStillShadows.ts';
 import { setPoolsPainted } from '../props/materials.ts';
 
 /** Metres the key's shadow is drawn either side of the room's middle. */
@@ -76,6 +78,9 @@ export function HomeLamps({
       bulb.intensity += (wanted - bulb.intensity) * ease;
     });
   });
+
+  /* The room stands still, so its part of the key's shadow is drawn once and kept. */
+  useStillShadows(light, true);
 
   return (
     <>

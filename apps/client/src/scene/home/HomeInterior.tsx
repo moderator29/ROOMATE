@@ -7,7 +7,7 @@
  * built the first time it is seen, so a big home costs what is in view.
  */
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { addAfterEffect, useThree } from '@react-three/fiber';
 import { PerspectiveCamera, Vector3 } from 'three';
 import {
@@ -28,12 +28,15 @@ import { Scenery } from '../props/Prop.tsx';
 import type { PlacedPart } from '../props/shapes.tsx';
 import { interiorSwap } from '../props/swap.ts';
 import { WallArt } from '../WallArt.tsx';
+import { wallFadeUniforms } from '../camera/wallFade.ts';
 import { BodyShades } from './BodyShades.tsx';
+import { CatAndWool } from './CatAndWool.tsx';
 import { HearthFire } from './HearthFire.tsx';
 import { HomeGlows } from './HomeGlows.tsx';
 import { HomeLamps } from './HomeLamps.tsx';
 import { ObjectShades } from './ObjectShades.tsx';
 import { LoftPrints } from './LoftPrints.tsx';
+import { MillClockHands } from './MillClockHands.tsx';
 import { StreetOutlook } from './StreetOutlook.tsx';
 import { SunShafts } from './SunShafts.tsx';
 import { ceilingParts, faceParts, heightsOf } from './roomParts.ts';
@@ -43,6 +46,12 @@ const NOTHING: readonly PlacedPart[] = [];
 const NO_CUT: ReadonlySet<string> = new Set();
 /** The view is worked out again every this many frames: a room is due before it is seen. */
 const EVERY = 4;
+/**
+ * Over how many metres a near wall goes. The dots of a wide fade show as a
+ * ragged seam where a faded wall meets a beam or a ceiling that stays, so in
+ * a home this tall the wall ends in a clean line instead.
+ */
+const WALL_ENDS_OVER = 0.01;
 
 export interface HomeInteriorProps {
   readonly home: InteriorDef;
@@ -116,6 +125,14 @@ export function HomeInterior({
       extras === undefined || extras.length === 0 ? home.objects : [...home.objects, ...extras],
     [home.objects, extras],
   );
+  useEffect(() => {
+    const soft: { value: number } = wallFadeUniforms.uFadeSoft;
+    const before = soft.value;
+    soft.value = WALL_ENDS_OVER;
+    return () => {
+      soft.value = before;
+    };
+  }, []);
   const { inView, here } = useRooms(home, focusRef);
   const built = useRef(new Set<string>());
   for (const id of inView) built.current.add(id);
@@ -125,6 +142,11 @@ export function HomeInterior({
       {room === undefined ? null : <HomeLamps shell={shell} room={room} hour={hour} />}
       <StreetOutlook hour={hour} />
       <BodyShades />
+      {shell.cat === undefined ? null : (
+        <Suspense fallback={null}>
+          <CatAndWool at={shell.cat.at} facing={shell.cat.facing} />
+        </Suspense>
+      )}
       <Outside faces={faces} objects={objects} rooms={home.rooms} shell={shell} />
       {home.rooms
         .filter((r) => built.current.has(r.id))
@@ -138,6 +160,7 @@ export function HomeInterior({
             faces={faces}
             objects={objects}
             hour={hour}
+            clock={clock}
             visible={inView.has(r.id)}
           />
         ))}
@@ -172,7 +195,7 @@ function Outside({
       .filter((face) => face.room === null)
       .flatMap((face) => faceParts({ ...face, treatment: 'old-brick' }, objects, heights));
   }, [faces, objects, rooms, shell]);
-  return <Scenery objects={[]} structure={NOTHING} walls={parts} closed />;
+  return <Scenery objects={[]} structure={NOTHING} walls={parts} closed still />;
 }
 
 function Room({
@@ -183,6 +206,7 @@ function Room({
   faces,
   objects,
   hour,
+  clock,
   visible,
 }: {
   readonly room: InteriorRoomDef;
@@ -192,6 +216,8 @@ function Room({
   readonly faces: readonly WallFace[];
   readonly objects: readonly InteriorObjectDef[];
   readonly hour: number;
+  /** The hour as it really is, for the clock on the wall. */
+  readonly clock: number;
   readonly visible: boolean;
 }): React.JSX.Element {
   const rooms = useMemo(() => [room], [room]);
@@ -229,6 +255,7 @@ function Room({
         walls={walls}
         swap={swap}
         closed
+        still
         lightless={!lit}
       />
       <InteriorFloors rooms={rooms} style={style} />
@@ -241,6 +268,11 @@ function Room({
         .filter((o) => o.kind === 'fireplace' && o.look === 'loft')
         .map((o) => (
           <HearthFire key={o.id} hearth={o} />
+        ))}
+      {own
+        .filter((o) => o.kind === 'clock' && o.look === 'loft')
+        .map((o) => (
+          <MillClockHands key={o.id} clock={o} hour={clock} />
         ))}
       <SunShafts objects={own} shell={shell} hour={hour} />
     </group>

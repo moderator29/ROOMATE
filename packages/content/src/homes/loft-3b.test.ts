@@ -3,7 +3,7 @@ import { roomWays, wallFaces } from '../interior/wallFaces.js';
 import { eveningShare, homeLightAt, lampAt, ROOM_LAMPS_DRAWN } from '../interior/shell.js';
 import { INTERIORS } from '../building/index.js';
 import { LOFT_PLACE, LOFT_UNIT, SEED_PLACES } from '../city/places.js';
-import { HOME_FLAG, LOFT_3B, LOFT_CUT, loftIsHome } from './loft-3b.js';
+import { HOME_BUDGET, HOME_FLAG, LOFT_3B, LOFT_CUT, loftIsHome } from './loft-3b.js';
 
 const shell = LOFT_3B.shell;
 if (shell === undefined) throw new Error('the loft has lost its shell');
@@ -68,6 +68,49 @@ describe('the loft’s plan', () => {
         expect(clear, `${String(spot.x)},${String(spot.z)} stands in ${o.id}`).toBe(true);
       }
     }
+  });
+
+  it('keeps his way through clear: from every door to the sofa, nothing on the floor in it', () => {
+    /* The straight walks he makes most, as far as the edge of the big rug. */
+    const walks = [
+      { from: [6, 8.8], to: [5.4, 5.5] },
+      { from: [2, 8.9], to: [3.6, 5.5] },
+      { from: [9.9, 4.2], to: [7.7, 4.2] },
+    ] as const;
+    const onFloor = LOFT_3B.objects.filter(
+      (o) => o.room === 'loft-living' && (o.elevation ?? 0) < 0.05 && o.height > 0.03,
+    );
+    const blocked = walks.flatMap(({ from, to }) =>
+      Array.from({ length: 21 }, (_, i) => {
+        const x = from[0] + ((to[0] - from[0]) * i) / 20;
+        const z = from[1] + ((to[1] - from[1]) * i) / 20;
+        return onFloor
+          .filter((o) => {
+            const turn = (o.rotation * Math.PI) / 180;
+            const dx = x - o.x;
+            const dz = z - o.z;
+            const across = Math.abs(dx * Math.cos(turn) - dz * Math.sin(turn));
+            const ahead = Math.abs(dx * Math.sin(turn) + dz * Math.cos(turn));
+            return across < o.width / 2 + 0.2 && ahead < o.depth / 2 + 0.2;
+          })
+          .map((o) => o.id);
+      }).flat(),
+    );
+    expect([...new Set(blocked)]).toEqual([]);
+  });
+
+  it('gives no two chairs at the long table the same make', () => {
+    const chairs = LOFT_3B.objects.filter((o) => o.kit?.startsWith('loft/chair-') === true);
+    expect(chairs.length).toBeGreaterThanOrEqual(4);
+    expect(new Set(chairs.map((o) => o.kit)).size).toBe(chairs.length);
+  });
+
+  it('asks more of a bigger screen and never less', () => {
+    const { upright, sideways, wide } = HOME_BUDGET;
+    expect(upright.draws).toBeLessThan(sideways.draws);
+    expect(sideways.draws).toBeLessThan(wide.draws);
+    expect(upright.triangles).toBeLessThan(sideways.triangles);
+    expect(sideways.triangles).toBeLessThan(wide.triangles);
   });
 
   it('cuts seats to a raccoon and leaves their length alone', () => {

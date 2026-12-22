@@ -23,12 +23,20 @@ export interface CushionForm {
   readonly detail?: number;
   /** How dark its underside is, 0 to 1. */
   readonly shade?: number;
+  /** How much paler use has rubbed the middle of its top, 0 to 1. */
+  readonly worn?: number;
 }
 
 /** A stuffed cushion of the given size, middle at the origin. */
 export function cushion(size: Vec3, form: CushionForm = {}): BufferGeometry {
   const [w, h, d] = size;
-  const { round = Math.min(w, h, d) * 0.42, puff = 0.018, detail = 8, shade = 0.42 } = form;
+  const {
+    round = Math.min(w, h, d) * 0.42,
+    puff = 0.018,
+    detail = 8,
+    shade = 0.42,
+    worn = 0,
+  } = form;
   const r = Math.min(round, w / 2.02, h / 2.02, d / 2.02);
   const longest = Math.max(w, h, d);
   const across = (side: number): number => Math.max(4, Math.round((detail * side) / longest));
@@ -63,7 +71,9 @@ export function cushion(size: Vec3, form: CushionForm = {}): BufferGeometry {
     p.copy(core).addScaledVector(out, r + swell);
     position.setXYZ(i, p.x, p.y, p.z);
     normal.setXYZ(i, out.x, out.y, out.z);
-    const lit = 1 - shade * (1 - up) ** 1.6;
+    /* Rubbed pale where he sits, off centre as everybody's is, and never on its side. */
+    const rubbed = worn * Math.max(0, out.y) * Math.max(0, 1 - (u - 0.12) ** 2 * 1.5 - t * t * 1.3);
+    const lit = (1 - shade * (1 - up) ** 1.6) * (1 + rubbed);
     colour.set([lit, lit, lit], i * 3);
   }
   built.setAttribute('color', new BufferAttribute(colour, 3));

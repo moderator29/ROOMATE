@@ -26,7 +26,6 @@ import {
 import { HouseScene } from '../scene/HouseScene.tsx';
 import { useGameStore } from '../game/store.ts';
 import { CharacterRig, useStaticMotion, type MotionRef } from '../scene/CharacterRig.tsx';
-import { CatAndWool } from '../scene/home/CatAndWool.tsx';
 import { CatRig } from '../scene/CatRig.tsx';
 import { restFrameFor } from '@roomate/sim';
 import { exposeStatsForDebug, perfStats } from '../perf/stats.ts';
@@ -257,7 +256,8 @@ interface Outline {
 /**
  * Dev only: `window.__roomateOutlines()` gives every raccoon's box on
  * screen, off every vertex in the pose it is drawn in, so his share of the
- * screen is measured and never read off a picture.
+ * screen is measured and never read off a picture. Beside it, the count of
+ * shaders compiled and the lens, for the same script.
  */
 function OutlineReader(): null {
   const get = useThree((state) => state.get);
@@ -284,7 +284,21 @@ function OutlineReader(): null {
       });
       return found;
     };
-    (window as unknown as { __roomateOutlines?: () => Outline[] }).__roomateOutlines = read;
+    const host = window as unknown as {
+      __roomateOutlines?: () => Outline[];
+      __roomatePrograms?: () => number;
+      __roomateLens?: () => readonly number[];
+    };
+    host.__roomateOutlines = read;
+    /* How many shaders the room has compiled, and where the lens is with where it looks. */
+    host.__roomatePrograms = () => get().gl.info.programs?.length ?? 0;
+    host.__roomateLens = () => {
+      const { camera } = get();
+      const ahead = camera.getWorldDirection(new Vector3());
+      return [...camera.position.toArray(), ...ahead.toArray()].map(
+        (n) => Math.round(n * 100) / 100,
+      );
+    };
   }, [get]);
   return null;
 }
@@ -323,8 +337,7 @@ function DevEye({ query }: { readonly query: URLSearchParams }): null {
 
 /**
  * Dev only: who else is in the loft for a picture: `sofa=<character>` sits
- * one on the seat nearest the camera, the way the game seats him, and the
- * cat has the wool.
+ * one on the seat nearest the camera, the way the game seats him.
  */
 function LoftHousehold({ query }: { readonly query: URLSearchParams }): React.JSX.Element {
   const sofa = LOFT_3B.objects.find((one) => one.id === 'loft-sofa');
@@ -337,7 +350,6 @@ function LoftHousehold({ query }: { readonly query: URLSearchParams }): React.JS
   return (
     <Suspense fallback={null}>
       {picked.success ? <CharacterRig characterId={picked.data} motion={motion} /> : null}
-      <CatAndWool at={[7.4, 0, 5.7]} facing={0.4} />
     </Suspense>
   );
 }

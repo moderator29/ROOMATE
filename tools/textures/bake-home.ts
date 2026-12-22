@@ -1,7 +1,7 @@
 /**
  * Bakes the rebuilt home's surfaces: old brick, velvet, leather and timber from
- * Poly Haven (CC0), and the living room's printed sheet (the rug and the
- * portrait over the fire), which is drawn here from our own shapes and our
+ * Poly Haven (CC0), and the living room's printed sheet (the rug, the jute
+ * mat, the note on the ladder and the portrait over the fire), which is drawn here from our own shapes and our
  * own cast portrait.
  *
  * Usage: `NODE_USE_ENV_PROXY=1 pnpm tsx tools/textures/bake-home.ts [id ...]`
@@ -16,10 +16,11 @@ import { createHash } from 'node:crypto';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import sharp from 'sharp';
-import { RUG_SHEET, rugPixels } from './home-rug.ts';
+import { creaseHeights, matPixels, normalsOf, noteSvg, RUG_SHEET, rugPixels } from './home-rug.ts';
 
 const OUT = 'apps/client/public/assets/textures/interior';
 const PRINTS = 'apps/client/public/assets/backdrops/loft-living-prints.webp';
+const PRINTS_NORMAL = 'apps/client/public/assets/backdrops/loft-living-prints-normal.webp';
 const USER_AGENT = 'asset-fetch/1.0';
 
 interface Source {
@@ -29,12 +30,16 @@ interface Source {
   readonly size: number;
   /** A grain's mean, 0 to 255. */
   readonly mean?: number;
+  /** The smoothest it is ever let get, 0 to 1: its roughness is squeezed up over this. */
+  readonly matt?: number;
+  /** How deep the folds of long use go, laid over its own grain. */
+  readonly creases?: number;
 }
 
 const SOURCES: Readonly<Record<string, Source>> = {
   'old-brick': { slug: 'red_brick', grain: false, size: 1024 },
   velvet: { slug: 'velour_velvet', grain: true, size: 512, mean: 232 },
-  leather: { slug: 'brown_leather', grain: true, size: 512, mean: 222 },
+  leather: { slug: 'brown_leather', grain: true, size: 512, mean: 214, matt: 0.62, creases: 2.6 },
   timber: { slug: 'oak_veneer_01', grain: true, size: 512, mean: 214 },
 };
 
@@ -79,12 +84,18 @@ async function bakeMaterial(id: string, source: Source): Promise<void> {
   const { size } = source;
   const drawn = source.grain ? await grain(colour, size, source.mean ?? 236) : colour;
   await sharp(drawn).resize(size, size).webp({ quality: 80 }).toFile(join(dir, 'color.webp'));
-  await sharp(await download(files, 'nor_gl'))
-    .resize(size, size)
-    .webp({ quality: 80 })
-    .toFile(join(dir, 'normal.webp'));
+  const lie = sharp(await download(files, 'nor_gl')).resize(size, size);
+  if (source.creases !== undefined) {
+    const folds = normalsOf(creaseHeights(size), size, size, source.creases, true);
+    lie.composite([
+      { input: folds, raw: { width: size, height: size, channels: 3 }, blend: 'overlay' },
+    ]);
+  }
+  await lie.webp({ quality: 80 }).toFile(join(dir, 'normal.webp'));
+  const matt = source.matt ?? 0;
   await sharp(await download(files, 'Rough'))
     .resize(size / 2, size / 2)
+    .linear(1 - matt, matt * 255)
     .webp({ quality: 76 })
     .toFile(join(dir, 'rough.webp'));
   console.log(`${id}: baked from ${source.slug}`);
@@ -92,7 +103,7 @@ async function bakeMaterial(id: string, source: Source): Promise<void> {
 
 /** The rug fills the top of the sheet; the portrait sits under it. */
 async function bakePrints(): Promise<void> {
-  const { width, height, rug, portrait } = RUG_SHEET;
+  const { width, height, rug, portrait, mat, note } = RUG_SHEET;
   const face = await sharp('apps/client/public/assets/portraits/boss-head.png')
     .resize(portrait.width, portrait.height, { fit: 'contain', background: '#00000000' })
     .toBuffer();
@@ -102,19 +113,38 @@ async function bakePrints(): Promise<void> {
         <stop offset="0" stop-color="#7a5a34"/><stop offset="0.55" stop-color="#4a3524"/><stop offset="1" stop-color="#241a14"/>
       </radialGradient></defs><rect width="100%" height="100%" fill="url(#g)"/></svg>`,
   );
+  const woven = [
+    { weave: rugPixels(), at: rug, strength: 1.5 },
+    { weave: matPixels(), at: mat, strength: 1.3 },
+  ];
+  const laid = (input: Buffer, at: typeof rug | typeof mat) => ({
+    input,
+    raw: { width: at.width, height: at.height, channels: 3 as const },
+    left: at.left,
+    top: at.top,
+  });
   await sharp({ create: { width, height, channels: 3, background: '#2c2621' } })
     .composite([
-      {
-        input: rugPixels(),
-        raw: { width: rug.width, height: rug.height, channels: 3 },
-        left: rug.left,
-        top: rug.top,
-      },
+      ...woven.map(({ weave, at }) => laid(weave.colour, at)),
       { input: ground, left: portrait.left, top: portrait.top },
       { input: face, left: portrait.left, top: portrait.top + 10 },
+      { input: Buffer.from(noteSvg()), left: note.left, top: note.top },
     ])
     .webp({ quality: 84 })
     .toFile(PRINTS);
+  /* Flat everywhere but the wool and the jute. Half the size: light only needs the lie of it. */
+  const relief = await sharp({ create: { width, height, channels: 3, background: '#8080ff' } })
+    .composite(
+      woven.map(({ weave, at, strength }) =>
+        laid(normalsOf(weave.height, at.width, at.height, strength), at),
+      ),
+    )
+    .png()
+    .toBuffer();
+  await sharp(relief)
+    .resize(width / 2, height / 2)
+    .webp({ quality: 74 })
+    .toFile(PRINTS_NORMAL);
   console.log('loft-living-prints: drawn');
 }
 

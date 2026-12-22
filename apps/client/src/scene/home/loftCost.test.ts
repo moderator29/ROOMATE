@@ -1,7 +1,7 @@
 /**
  * What the loft's built pieces cost. They are merged into the room's painted
  * meshes, so triangles are their whole price, and the room draws them twice:
- * once in the picture and once in the key's shadow. `BUILT_COST=1` prints
+ * once in the picture and, when the light moves, once in the key's shadow. `BUILT_COST=1` prints
  * the table by object.
  */
 
@@ -12,10 +12,10 @@ import { geometryFor } from '../props/shapes.tsx';
 
 /**
  * Triangles the living room's built pieces may spend: a room two storeys high
- * and three seats deep. The frame's own limit is 150,000, shadows included,
- * and `tools/world/shoot-home.ts` measures that.
+ * with three places in it. The frame's own limits are `HOME_BUDGET`, and
+ * `tools/world/shoot-home.ts` holds a still to them.
  */
-const LIVING_CEILING = 42_000;
+const LIVING_CEILING = 56_000;
 
 describe('the loft living room', () => {
   it('keeps its built pieces under their triangle ceiling', () => {

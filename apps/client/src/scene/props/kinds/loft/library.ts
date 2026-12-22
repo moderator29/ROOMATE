@@ -291,7 +291,10 @@ export function library(o: InteriorObjectDef): Part[] {
   return parts;
 }
 
-/** A timber ladder leaning on the shelves, its feet a stride out. */
+/** The rung that is on order, counting from the floor. Its note is `loft/ladder-note`. */
+const MISSING_RUNG = 4;
+
+/** A timber ladder leaning on the shelves, its feet a stride out and one rung short. */
 function ladder(x: number, z: number, tall: number): Part[] {
   const lean = 0.17;
   const middle = z + (tall / 2) * lean;
@@ -302,8 +305,9 @@ function ladder(x: number, z: number, tall: number): Part[] {
         turn: [-lean, 0, 0],
       }),
     ),
-    ...Array.from({ length: 7 }, (_, k) => {
-      const y = (k + 1) * 0.3;
+    ...Array.from({ length: 7 }, (_, k) => k + 1).flatMap((rung) => {
+      const y = rung * 0.3;
+      if (rung === MISSING_RUNG) return [];
       return box(C.oak, [x, y, middle - (y - tall / 2) * lean], [0.36, 0.026, 0.085], TIMBER);
     }),
   ];

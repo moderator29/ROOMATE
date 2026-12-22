@@ -8,12 +8,14 @@
  * raccoon to be drawn and for the downloads to stop, never for a number of
  * seconds. With each still goes what the frame cost, counted at the WebGL
  * calls over whole frames (every pass, shadows included), and each
- * raccoon's share of the screen, off his posed outline.
+ * raccoon's share of the screen, off his posed outline. A still over the
+ * home's budget for its size (`HOME_BUDGET`) fails the run.
  */
 
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium } from '@playwright/test';
+import { HOME_BUDGET } from '../../packages/content/src/homes/loft-3b.ts';
 
 const [base, outDir, sizeList = '390x844', ...shots] = process.argv.slice(2);
 if (base === undefined || outDir === undefined || shots.length === 0) {
@@ -45,7 +47,17 @@ interface Outline {
 type Host = {
   __cost?: { frames: [number, number][] };
   __roomateOutlines?: () => Outline[];
+  __roomatePrograms?: () => number;
+  __roomateLens?: () => readonly number[];
 };
+
+/** What this size may cost: a phone by how it is held, anything bigger as one. */
+const budgetFor = (width: number, height: number): { draws: number; triangles: number } =>
+  Math.min(width, height) >= 540
+    ? HOME_BUDGET.wide
+    : width > height
+      ? HOME_BUDGET.sideways
+      : HOME_BUDGET.upright;
 
 const raccoons = (query: string): number => (query.includes('sofa=') ? 2 : 1);
 const bundled = '/opt/pw-browsers/chromium';
@@ -113,10 +125,21 @@ for (const size of sizeList.split(',')) {
         share: Math.round(((o.bottom - o.top) / tall) * 1000) / 10,
         box: [o.left, o.top, o.right, o.bottom].map(Math.round),
       }));
-      return { drawCalls: middle?.[0], triangles: middle?.[1], raccoons: outlines };
+      return {
+        drawCalls: middle?.[0],
+        triangles: middle?.[1],
+        raccoons: outlines,
+        programs: host.__roomatePrograms?.(),
+        lens: host.__roomateLens?.(),
+      };
     }, height);
-    rows.push({ name, size, file, ...row, errors });
-    console.log(JSON.stringify({ name, size, ...row, errors: errors.slice(0, 5) }));
+    const budget = budgetFor(width, height);
+    const within =
+      (row.drawCalls ?? Infinity) <= budget.draws &&
+      (row.triangles ?? Infinity) <= budget.triangles;
+    if (!within) process.exitCode = 2;
+    rows.push({ name, size, file, ...row, within, errors });
+    console.log(JSON.stringify({ name, size, ...row, within, errors: errors.slice(0, 5) }));
     await context.close();
   }
 }

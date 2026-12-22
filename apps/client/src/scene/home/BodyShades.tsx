@@ -15,7 +15,7 @@ import { shadeMap } from './featherMap.ts';
 
 const MOST = 12;
 /** Metres across, how far off the floor (over a rug's pile), and how dark. */
-const SHADE = { across: 0.92, y: 0.017, dark: 0.7, colour: '#1a100a' } as const;
+const SHADE = { across: 0.92, y: 0.024, dark: 0.7, colour: '#1a100a' } as const;
 
 const place = new Matrix4();
 

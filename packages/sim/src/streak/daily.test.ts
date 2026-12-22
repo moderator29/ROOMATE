@@ -1,13 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { DAILY_STREAK, MILEPOST_LINES, SHELL_COPY } from '@roomate/content';
-import {
-  daysFromRuns,
-  daysReached,
-  keepDay,
-  newDailyStreak,
-  type DailyStreak,
-} from './daily.js';
+import { daysFromRuns, daysReached, keepDay, newDailyStreak, type DailyStreak } from './daily.js';
 
 describe('days played', () => {
   it('starts at one, and the same day twice counts once', () => {

@@ -187,6 +187,7 @@ export function JumpExperience({
   return (
     <div className={styles.experience} data-testid="jump-experience" data-phase={view.phase}>
       <Canvas
+        resize={{ offsetSize: true }}
         className={styles.canvas}
         dpr={[1, 2]}
         gl={{

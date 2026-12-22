@@ -185,7 +185,7 @@ export class Studio {
     const play = shot.stage === 'play';
     const across = play ? (shot.across ?? (size.height > size.width ? 432 : 960)) : size.width;
     const dpr = size.width / across;
-    const full = { width: across, height: Math.round(size.height / dpr) };
+    const full = { width: across, height: Math.ceil(size.height / dpr - 1e-6) };
     const place = await this.open(shot, dpr, html, full);
     const { page } = place;
     const ready = Date.now();
@@ -224,7 +224,7 @@ export class Studio {
         large = true;
       }
       await hands.at(wanted / FPS);
-      const picture = await this.shoot(place, shot, wanted, html, kind, full);
+      const picture = await this.shoot(place, shot, wanted, html, kind, size, dpr);
       const got = sizeOf(picture);
       if (Math.abs(got.width - size.width) > 1 || Math.abs(got.height - size.height) > 1)
         throw new Error(
@@ -267,7 +267,8 @@ export class Studio {
     frame: number,
     html: boolean,
     kind: Kind,
-    full: Size,
+    size: Size,
+    dpr: number,
   ): Promise<Buffer> {
     await this.settled(place);
     if (html) {
@@ -276,8 +277,8 @@ export class Studio {
       const { data } = await place.cdp.send('Page.captureScreenshot', {
         format: kind,
         ...(kind === 'jpeg' ? { quality: JPEG } : { optimizeForSpeed: true }),
-        /* Asked for by its box, a page comes in the screen's own pixels; asked for whole, in CSS ones. */
-        clip: { x: 0, y: 0, width: full.width, height: full.height, scale: 1 },
+        /* A page is handed over in CSS pixels unless it is asked for at the screen's own scale. */
+        clip: { x: 0, y: 0, width: size.width / dpr, height: size.height / dpr, scale: dpr },
       });
       this.times.capture.push((Date.now() - from) / 1000);
       return Buffer.from(data, 'base64');

@@ -582,6 +582,7 @@ export function CounterScene({
   }, []);
   return (
     <Canvas
+      resize={{ offsetSize: true }}
       shadows={{ type: PCFShadowMap }}
       camera={{ position: EYE.from, fov: EYE.fov, near: 0.1, far: 8 }}
       dpr={[1, 2]}

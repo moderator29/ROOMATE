@@ -76,14 +76,22 @@ export interface OtherVehicle {
   readonly topM: number;
 }
 
+/** This near a vehicle the lens is over its roof whether or not it has had time to get there. */
+const HARD_M = 0.25;
+
 const offBox = (x: number, z: number, box: OtherVehicle): number =>
   Math.hypot(Math.max(box.minX - x, 0, x - box.maxX), Math.max(box.minZ - z, 0, z - box.maxZ));
 
 /** How high the lens has to be to stay out of every other vehicle: over the roof at one, on a slope beside it. */
-export function clearOfOthers(x: number, z: number, others: readonly OtherVehicle[]): number {
+export function clearOfOthers(
+  x: number,
+  z: number,
+  others: readonly OtherVehicle[],
+  fromM: number = C.overOthersM,
+): number {
   let high = 0;
   for (const box of others) {
-    const near = smooth((2 * C.overOthersM - offBox(x, z, box)) / C.overOthersM);
+    const near = smooth((2 * fromM - offBox(x, z, box)) / fromM);
     if (near > 0) high = Math.max(high, (box.topM + C.roofM) * near);
   }
   return high;
@@ -138,12 +146,13 @@ export function chaseShot(
   bearing: number,
   clear: number,
   others: readonly OtherVehicle[] = [],
+  lift = 0,
 ): ChaseShot {
   const back = lens.backM * Math.max(C.shortest, clear);
   const [sin, cos] = [Math.sin(bearing), Math.cos(bearing)];
   const x = car.x - sin * back;
   const z = car.z - cos * back;
-  const y = Math.max(lens.upM, clearOfCar(x, z, car), clearOfOthers(x, z, others));
+  const y = Math.max(lens.upM, clearOfCar(x, z, car), lift, clearOfOthers(x, z, others, HARD_M));
   /* Raised, it looks further down, so the car it was raised over stays in the picture. */
   const slope = Math.tan(lens.pitchDeg * DEG) + (y - lens.upM) / Math.max(back, 1);
   return {
@@ -175,6 +184,8 @@ export interface ChaseState {
   readonly clear: number;
   /** And of other vehicles. */
   readonly behind: number;
+  /** How high other vehicles have it, metres. */
+  readonly lift: number;
   readonly back: LookBack;
   /** His drag as it is drawn, easing home once he has let go and is moving. */
   readonly round: { readonly yaw: number; readonly tilt: number };
@@ -188,6 +199,7 @@ export const ON_FOOT: ChaseState = {
   aspect: 0,
   clear: 1,
   behind: 1,
+  lift: 0,
   back: LOOK_AHEAD,
   round: { yaw: 0, tilt: 0 },
 };
@@ -262,15 +274,23 @@ export function stepChase(last: ChaseState, input: ChaseInput, seconds: number):
   const behind = fresh
     ? room
     : last.behind + (room - last.behind) * by(room < last.behind ? C.othersInMs : C.othersOutMs);
+  const arm = lens.backM * Math.max(C.shortest, Math.min(clear, open, behind));
+  const over = clearOfOthers(
+    input.car.x - Math.sin(bearing) * arm,
+    input.car.z - Math.cos(bearing) * arm,
+    input.others,
+  );
+  const lift = last.lift + (over - last.lift) * by(over > last.lift ? C.riseMs : C.sinkMs);
   const shot = chaseShot(
     input.car,
     { ...lens, pitchDeg: lens.pitchDeg + round.tilt },
     bearing,
     Math.min(clear, open, behind),
     input.others,
+    lift,
   );
   return {
-    state: { share, way, pace, side, aspect, clear, behind, back, round },
+    state: { share, way, pace, side, aspect, clear, behind, lift, back, round },
     shot,
     weight: smooth(share),
     way: way + round.yaw,
@@ -298,7 +318,11 @@ export function blendShots(
   return {
     eye: {
       ...eye,
-      y: Math.max(eye.y, clearOfCar(eye.x, eye.z, body), clearOfOthers(eye.x, eye.z, others)),
+      y: Math.max(
+        eye.y,
+        clearOfCar(eye.x, eye.z, body),
+        clearOfOthers(eye.x, eye.z, others, HARD_M),
+      ),
     },
     look: {
       x: mix(foot.look.x, car.look.x),

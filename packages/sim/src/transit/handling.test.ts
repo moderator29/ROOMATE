@@ -315,7 +315,8 @@ describe('what the traffic sees of a driven car', () => {
         const nose = pose.x + kind.length / 2;
         if (pose.x - kind.length / 2 < tail && nose > tail)
           deepest = Math.max(deepest, nose - tail);
-        if (nose < tail && tail - nose < 6 && vehicle.speedMps < 0.2) stoppedBehind = true;
+        if (nose < tail && tail - nose < DRIVE_FEEL.roomBehindM + 4 && vehicle.speedMps < 0.2)
+          stoppedBehind = true;
       }
     }
     expect(deepest).toBe(0);

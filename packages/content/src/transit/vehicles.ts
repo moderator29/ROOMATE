@@ -642,7 +642,10 @@ export const DRIVE_VIEW = {
      * where it cannot, the lens goes over its roof, rising from this far off.
      */
     offOthersM: 0.5,
-    overOthersM: 1.8,
+    overOthersM: 1,
+    /** It rises over one in about this long, sooner than it comes down; whatever the time, never through its roof. */
+    riseMs: 200,
+    sinkMs: 700,
     othersInMs: 220,
     othersOutMs: 800,
     /** Off a wall fast, and out again slowly. */

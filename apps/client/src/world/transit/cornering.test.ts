@@ -13,6 +13,7 @@ import {
   stickToDrive,
   topSpeedOf,
   type DriveState,
+  type DriveWorld,
 } from '@roomate/sim';
 import { MARKET_ROW_LAYOUT } from '../marketRowLayout.ts';
 import { ON_FOOT, stepChase, type ChaseInput } from './chase.ts';
@@ -21,6 +22,12 @@ import { lanesOfDistrict, roadsOfDistrict } from './lanes.ts';
 const KIND = vehicleKind(COURTESY_CAR.kindId);
 const ROADS = roadsOfDistrict(MARKET_ROW_LAYOUT);
 const WORLD = { obstacles: MARKET_ROW_LAYOUT.obstacles, vehicles: [], roads: ROADS };
+/** Nothing but tarmac, for what the wheel alone does to the pace. */
+const OPEN = {
+  obstacles: { boxes: [], arena: { minX: -999, maxX: 999, minZ: -999, maxZ: 999 } },
+  vehicles: [],
+  roads: null,
+};
 const STEP = 1 / 30;
 const PACE_MPS = 40 / 3.6;
 
@@ -44,7 +51,13 @@ interface Run {
 }
 
 /** Drives at `from`, puts the thumb over (`side` 1 left, -1 right, by `thumb` radians) `lateM` past it. */
-function corner(from: DriveState, lateM: number, side: number, thumb = Math.PI / 2): Run {
+function corner(
+  from: DriveState,
+  lateM: number,
+  side: number,
+  thumb = Math.PI / 2,
+  world: DriveWorld = WORLD,
+): Run {
   const viewOf = (car: DriveState): ChaseInput => ({
     riding: true,
     car: { ...car, length: KIND.length, width: KIND.width, height: 1.8 },
@@ -71,7 +84,7 @@ function corner(from: DriveState, lateM: number, side: number, thumb = Math.PI /
     const over = car.coveredM >= lateM && !done;
     const way = (frame.way * Math.PI) / 180 + (over ? side * thumb : 0);
     const stick = { x: Math.sin(way), z: Math.cos(way) };
-    const step = stepDriveAmong(car, stickToDrive(stick, car, false), KIND, STEP, WORLD);
+    const step = stepDriveAmong(car, stickToDrive(stick, car, false), KIND, STEP, world);
     car = step.state;
     if (step.bump !== null) bumps += 1;
     if (!onTheRoad(car)) kerbed = true;
@@ -124,13 +137,13 @@ describe('a corner with the thumb hard over', () => {
   });
 
   it('is taken at a corner’s pace, and he pulls away as the thumb comes back', () => {
-    const { slowest, after } = corner(parkedAt(0, 0, 0), 0, 1);
+    const { slowest, after } = corner(parkedAt(0, 0, 0), 0, 1, Math.PI / 2, OPEN);
     expect(slowest).toBeLessThan(PACE_MPS * 0.75);
     expect(after).toBeGreaterThan(slowest + 1);
   });
 
   it('costs a gentle thumb no speed at all', () => {
-    const { slowest } = corner(parkedAt(0, 0, 0), 0, 1, 0.25);
+    const { slowest } = corner(parkedAt(0, 0, 0), 0, 1, 0.25, OPEN);
     expect(slowest).toBeGreaterThanOrEqual(PACE_MPS);
   });
 });

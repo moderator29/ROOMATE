@@ -225,7 +225,7 @@ const FIFTH_CHAIR: InteriorObjectDef = {
 const NEW_BOX: SceneProp = {
   id: 'new-box',
   kind: 'cereal-box',
-  at: [TABLE.x + 0.2, TABLE.top, TABLE.z + 0.12],
+  at: [TABLE.x + 0.04, TABLE.top, TABLE.z + 0.16],
   turn: -6,
   standing: true,
   label: YOU,
@@ -233,9 +233,17 @@ const NEW_BOX: SceneProp = {
 const FIFTH_BOWL: SceneProp = {
   id: 'fifth-bowl',
   kind: 'empty-bowl',
-  at: [TABLE.x - 0.12, TABLE.top, TABLE.z + 0.26],
+  at: [TABLE.x - 0.24, TABLE.top, TABLE.z + 0.28],
   turn: 20,
 };
+
+/** Theirs are licked clean. */
+const THEIR_BOWLS: readonly SceneProp[] = [
+  { id: 'bowl-1', kind: 'empty-bowl', at: [TABLE.x - 0.34, TABLE.top, TABLE.z - 0.28], turn: 40 },
+  { id: 'bowl-2', kind: 'empty-bowl', at: [TABLE.x + 0.36, TABLE.top, TABLE.z - 0.28], turn: 110 },
+  { id: 'bowl-3', kind: 'empty-bowl', at: [TABLE.x - 0.54, TABLE.top, TABLE.z + 0.04], turn: 200 },
+  { id: 'bowl-4', kind: 'empty-bowl', at: [TABLE.x + 0.54, TABLE.top, TABLE.z + 0.04], turn: 300 },
+];
 
 /** 17. Four of the five chairs are taken. The lens comes down behind the fifth. */
 export const FIVE_CHAIRS = shot('chairs', {
@@ -243,7 +251,7 @@ export const FIVE_CHAIRS = shot('chairs', {
   scene: {
     seconds: L + 6.5,
     hour: 23.5,
-    struck: EVERY_CHAIR,
+    struck: [...EVERY_CHAIR, 'dumbbell-living'],
     dressing: [
       chair('seat-1', TABLE.x - 0.42, TABLE.z - 0.72, 0),
       chair('seat-2', TABLE.x + 0.42, TABLE.z - 0.72, 0),
@@ -251,7 +259,7 @@ export const FIVE_CHAIRS = shot('chairs', {
       chair('seat-4', TABLE.x + 1.02, TABLE.z, 270),
       FIFTH_CHAIR,
     ],
-    props: [NEW_BOX, FIFTH_BOWL],
+    props: [NEW_BOX, FIFTH_BOWL, ...THEIR_BOWLS],
     cast: [
       {
         id: 'billpayer',
@@ -282,10 +290,10 @@ export const FIVE_CHAIRS = shot('chairs', {
       },
       {
         t: L + 6.5,
-        target: [TABLE.x, 0.82, TABLE.z + 0.3],
-        azimuth: 3,
-        pitch: 12,
-        distance: 2.1,
+        target: [TABLE.x, 0.7, TABLE.z + 0.35],
+        azimuth: 5,
+        pitch: 19,
+        distance: 2.35,
         fov: 40,
       },
     ],
@@ -310,19 +318,19 @@ export const DO_NOT_TOUCH = shot(
         {
           id: 'freeloader',
           blocking: [
-            { from: 0, to: RISES, path: [at(1.5, -0.8), at(0.34, -0.82)], expression: 'scheming' },
+            { from: 0, to: RISES, path: [at(1.5, -0.8), at(0.46, -0.8)], expression: 'scheming' },
             {
               from: RISES,
               to: L + 2,
-              at: at(0.34, -0.82),
+              at: at(0.46, -0.8),
               look: at(0.2, 0.12),
               expression: 'love-struck',
             },
-            { from: L + 2, to: L + 5.8, at: at(0.34, -0.82), look: FIFTH, expression: 'cheeky' },
+            { from: L + 2, to: L + 5.8, at: at(0.46, -0.8), look: FIFTH, expression: 'cheeky' },
             {
               from: L + 5.8,
               to: 20,
-              at: at(0.34, -0.82),
+              at: at(0.46, -0.8),
               look: FIFTH,
               clip: 'caught-freeze',
               expression: 'guilty',
@@ -333,7 +341,7 @@ export const DO_NOT_TOUCH = shot(
       camera: [
         {
           t: 0,
-          target: [TABLE.x + 0.24, 0.98, TABLE.z + 0.06],
+          target: [TABLE.x + 0.26, 0.98, TABLE.z + 0.06],
           azimuth: -10,
           pitch: 5,
           distance: 1.55,
@@ -341,7 +349,7 @@ export const DO_NOT_TOUCH = shot(
         },
         {
           t: L + 6.4,
-          target: [TABLE.x + 0.26, 0.98, TABLE.z + 0.06],
+          target: [TABLE.x + 0.28, 0.98, TABLE.z + 0.06],
           azimuth: -5,
           pitch: 4,
           distance: 1.25,

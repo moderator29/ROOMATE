@@ -328,7 +328,7 @@ export const TABLE_FOR_SIX = shot('six', {
             to: 20,
             at: [4.15, 7.55],
             rest: 'chair-s1',
-            look: [1.8, 6.4],
+            look: [2.8, 5.8],
             crumbs: 1,
             chews: true,
             expression: 'cheeky',
@@ -343,8 +343,8 @@ export const TABLE_FOR_SIX = shot('six', {
       }),
     ],
     camera: [
-      { t: 0, target: [4.95, 0.68, 6.75], azimuth: -90, pitch: 14, distance: 3.7, fov: 36 },
-      { t: L + 3.6, target: [4.85, 0.74, 6.85], azimuth: -92, pitch: 12, distance: 2.8, fov: 36 },
+      { t: 0, target: [4.75, 0.7, 6.95], azimuth: -118, pitch: 15, distance: 2.7, fov: 46 },
+      { t: L + 3.6, target: [4.6, 0.76, 7.05], azimuth: -122, pitch: 13, distance: 2.3, fov: 46 },
     ],
   },
 });

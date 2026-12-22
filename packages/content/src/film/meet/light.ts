@@ -31,17 +31,17 @@ const lit = (
 export const SUPPER_LIGHT: HomeLightLook = {
   ...NIGHT_HOME,
   fillScale: 0.34,
-  key: { colour: '#9fb4e8', intensity: 0.5, from: [-1.5, 8, -8] },
+  key: { colour: '#ffcf9c', intensity: 0.5, from: [-1.5, 8, -8] },
   lamps: [
     /* Flat 3B. */
-    lit('table', 2.2, 5.5, 5, true),
+    lit('table', 2.2, 7, 5, true),
     lit('sofa', 2.3, 4.2, 5),
     lit('lamp-floor', 1.5, 3, 4.5),
     lit('lamp', 1.2, 2.2, 4),
     lit('cooker', 1.6, 1.6, 3),
     /* Number 4. */
-    lit('dining-table', 2.1, 6, 5, true),
-    lit('island', 2, 3, 4),
+    lit('dining-table', 2.1, 11, 6, true),
+    lit('island', 2, 5, 5),
     lit('floor-lamp', 1.5, 3, 4.5),
     lit('lamp-living', 1.1, 2, 3.5),
   ],

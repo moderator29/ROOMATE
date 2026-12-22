@@ -6,6 +6,18 @@ import { LEAD_S, shot } from './shot.js';
 
 const L = LEAD_S;
 
+/** The coffee table with what is on it, the television, and the seat in front of the lens. */
+const CLEARED: readonly string[] = [
+  'tv',
+  'tv-stand',
+  'coffee-table',
+  'books-coffee',
+  'mug-coffee',
+  'bowl-coffee',
+  'pouf-blue-living',
+  'dumbbell-living',
+];
+
 const party = (
   id: CharacterId,
   at: PlanPoint,
@@ -32,14 +44,14 @@ export const ALREADY_LAUGHING = shot('laughing', {
   scene: {
     seconds: L + 4.8,
     hour: 23,
-    struck: ['tv', 'tv-stand', 'coffee-table'],
+    struck: CLEARED,
     doors: [{ objectId: 'door-front', opens: L + 0.2, shuts: 99 }],
     cast: [
       party('gymbro', [5.0, 2.35], [2.0, 2.5], 'pose-flex', 'smug'),
-      party('nightowl', [4.3, 1.55], 'gymbro', 'laugh', 'crying-laughing'),
+      party('nightowl', [3.95, 1.45], [2.2, 2.4], 'laugh', 'crying-laughing'),
       party('bosslady', [5.75, 1.75], [2.4, 2.4], 'laugh', 'laughing'),
       party('boss', [5.8, 3.0], [2.4, 2.8], 'cheer', 'laughing'),
-      party('billpayer', [3.55, 1.95], 'gymbro', 'laugh', 'giggle'),
+      party('billpayer', [6.55, 2.35], [2.4, 2.6], 'laugh', 'giggle'),
       {
         id: 'freeloader',
         blocking: [
@@ -57,9 +69,9 @@ export const ALREADY_LAUGHING = shot('laughing', {
       },
     ],
     camera: [
-      { t: 0, target: [3.6, 0.7, 2.6], azimuth: -90, pitch: 13, distance: 3.7, fov: 40 },
-      { t: L + 0.6, target: [3.6, 0.7, 2.6], azimuth: -90, pitch: 13, distance: 3.6, fov: 40 },
-      { t: L + 4.8, target: [4.5, 0.74, 2.5], azimuth: -86, pitch: 13, distance: 3.1, fov: 40 },
+      { t: 0, target: [3.8, 0.66, 2.5], azimuth: -90, pitch: 15, distance: 3.7, fov: 40 },
+      { t: L + 0.6, target: [3.8, 0.66, 2.5], azimuth: -90, pitch: 15, distance: 3.6, fov: 40 },
+      { t: L + 4.8, target: [4.7, 0.72, 2.4], azimuth: -86, pitch: 15, distance: 3.1, fov: 40 },
     ],
   },
 });
@@ -75,7 +87,7 @@ export const QUICK_HUG = shot(
     scene: {
       seconds: L + 5.2,
       hour: 23.2,
-      struck: ['tv', 'tv-stand', 'coffee-table'],
+      struck: CLEARED,
       cast: [
         {
           id: 'billpayer',
@@ -128,7 +140,7 @@ export const QUICK_HUG = shot(
       ],
       camera: [
         { t: 0, target: [4.35, 0.85, 2.1], azimuth: 14, pitch: 12, distance: 2.7, fov: 38 },
-        { t: L + 5.2, target: [4.3, 0.9, 2.15], azimuth: -12, pitch: 11, distance: 2.0, fov: 38 },
+        { t: L + 5.2, target: [4.3, 0.9, 2.15], azimuth: 4, pitch: 11, distance: 2.0, fov: 38 },
       ],
     },
   },

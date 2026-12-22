@@ -5,7 +5,7 @@
 
 import { lazy, Suspense, useEffect } from 'react';
 import { ErrorBoundary } from '../ui/ErrorBoundary.tsx';
-import { useSiteAccount } from './account/siteAccount.ts';
+import { mayBeSignedIn, useSiteAccount } from './account/siteAccount.ts';
 import { Curtain } from './curtain/Curtain.tsx';
 import { Landing } from './landing/Landing.tsx';
 import { PAGE_TITLES, SITE_TEXT } from './copy/site.ts';
@@ -33,8 +33,9 @@ export function SiteApp({ surface }: SiteAppProps): React.JSX.Element {
   const wake = useSiteAccount((s) => s.wake);
   useSiteDocument(surface.kind === 'landing' ? PAGE_TITLES.landing : PAGE_TITLES[surface.page]);
 
-  /* The account client is woken once the page has gone quiet. */
+  /* Woken once the page is quiet, and only where somebody has signed in before. */
   useEffect(() => {
+    if (!mayBeSignedIn()) return undefined;
     const idle = window.requestIdleCallback?.(wake, { timeout: 4000 });
     const timer = idle === undefined ? window.setTimeout(wake, 2500) : 0;
     return () => {
@@ -44,7 +45,7 @@ export function SiteApp({ surface }: SiteAppProps): React.JSX.Element {
   }, [wake]);
 
   return (
-    <ErrorBoundary fallback={<SiteFailure />}>
+    <ErrorBoundary fallback={(error) => <SiteFailure error={error} />}>
       {surface.kind === 'landing' ? (
         <Landing />
       ) : (

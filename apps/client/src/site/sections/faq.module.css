@@ -1,95 +1,291 @@
-.layout {
-  display: grid;
-  gap: 24px;
+/* Three in the morning: a dark kitchen and one open fridge. */
+
+.kitchen {
+  overflow: hidden;
 }
 
-@media (min-width: 900px) {
-  .layout {
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-    align-items: start;
-  }
+.head {
+  max-width: 18ch;
 }
 
 .list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+  position: relative;
+  padding: 0;
+  margin: 0 0 clamp(28px, 3vw, 56px);
+  list-style: none;
 }
 
-.item {
-  border: 1px solid var(--site-line);
-  border-radius: 18px;
-  background: var(--site-night-1);
-  transition:
-    border-color var(--motion-state) var(--ease-smooth),
-    background var(--motion-state) var(--ease-smooth);
-}
-
-.item[open] {
-  border-color: color-mix(in srgb, var(--site-gold) 45%, transparent);
-  background: var(--site-night-2);
+.ask {
+  margin: 0;
+  font: inherit;
 }
 
 .question {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  min-height: 60px;
-  padding: 14px 20px;
+  composes: press from '../keys.module.css';
+  width: 100%;
+  min-height: 56px;
+  padding: 12px 0;
+  color: var(--site-text-faint);
+  font-size: clamp(1.375rem, 2.6vw, 3rem);
+  font-weight: 750;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  text-align: left;
+  transition: color var(--motion-state) var(--ease-smooth);
+}
+
+.question[aria-expanded='true'] {
   color: var(--site-text);
-  font-family: var(--site-font-display);
-  font-size: var(--site-t-body);
-  font-weight: 600;
-  list-style: none;
-  cursor: pointer;
 }
 
-.question::-webkit-details-marker {
-  display: none;
+@media (hover: hover) {
+  .question:hover {
+    color: var(--site-text);
+  }
 }
 
-.question:focus-visible {
-  outline: 2px solid var(--site-gold);
-  outline-offset: 2px;
-  border-radius: 18px;
-}
+/* ---------- The light ---------- */
 
-.sign {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--site-text) 8%, transparent);
-  color: var(--site-gold-light);
-  transition: transform var(--motion-smooth) var(--ease-cinema);
-}
-
-.item[open] .sign {
-  transform: rotate(45deg);
+.light {
+  position: relative;
+  min-height: 270px;
+  padding: 20px var(--site-gutter) 122px;
+  margin: 2px calc(-1 * var(--site-gutter)) 8px;
+  background: linear-gradient(var(--site-snow), var(--site-pearl-light) 60%);
+  color: var(--site-ink);
+  overflow: hidden;
+  animation: open var(--motion-cinema) var(--ease-enter);
 }
 
 .answer {
-  padding: 0 20px 18px;
-  color: var(--site-text-soft);
-  font-size: var(--site-t-body);
-  line-height: 1.6;
-  animation: open var(--motion-smooth) var(--ease-smooth);
+  max-width: 34rem;
+  font-size: clamp(1.0625rem, 1.5vw, 1.75rem);
+  font-weight: 600;
+  line-height: 1.38;
 }
 
 .answer p {
-  margin: 0 0 10px;
+  margin: 0;
 }
 
-.answer p:last-child {
-  margin-bottom: 0;
+.answer p + p {
+  margin-top: 0.7em;
 }
 
-@keyframes open {
+/* Cut off at the waist by the edge of the light: they are nearer than it is. */
+.caught {
+  position: absolute;
+  right: 4%;
+  bottom: -166px;
+  width: 208px;
+  height: auto;
+  animation: caught var(--motion-cinema) var(--ease-enter);
+}
+
+/* The breakfast. Nobody was hiding it. */
+.bowl {
+  composes: press from '../keys.module.css';
+  position: absolute;
+  bottom: 10px;
+  left: max(var(--site-gutter), 12%);
+  width: 104px;
+}
+
+.bowl img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.bowl:active {
+  transform: scale(var(--press-scale));
+}
+
+.owns {
+  position: absolute;
+  bottom: 84px;
+  left: max(var(--site-gutter), 12%);
+  max-width: 156px;
+  padding: 12px 16px;
+  margin: 0;
+  border-radius: var(--site-r) var(--site-r) var(--site-r) 0;
+  background: var(--site-ink);
+  color: var(--site-snow);
+  font-weight: 600;
+  animation: owns var(--motion-smooth) var(--ease-enter);
+}
+
+@keyframes owns {
   from {
     opacity: 0;
-    transform: translateY(-6px);
+    transform: translateY(10px);
+  }
+}
+
+/* The door swings and the light widens from its hinge. */
+@keyframes open {
+  from {
+    clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%);
+  }
+}
+
+@keyframes caught {
+  from {
+    transform: translateX(46%);
+  }
+}
+
+@media (min-width: 960px),
+  (min-width: 640px) and (max-height: 560px),
+  (min-width: 700px) and (min-height: 900px) {
+  .kitchen {
+    display: flex;
+    align-items: center;
+    min-height: 100svh;
+    padding-top: 72px;
+    padding-bottom: calc(var(--site-dock) + 24px);
+  }
+
+  .head {
+    max-width: 44%;
+  }
+
+  .list {
+    position: static;
+  }
+
+  .ask {
+    width: 44%;
+  }
+
+  .question {
+    padding: clamp(8px, 1vw, 20px) 0;
+    font-size: clamp(1.375rem, 2.2vw, 2.75rem);
+  }
+
+  .light {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 46%;
+    padding: clamp(72px, 13svh, 170px) var(--site-gutter) 0 17%;
+    margin: 0;
+    clip-path: polygon(22% 0, 100% 0, 100% 100%, 0 100%);
+  }
+
+  .caught {
+    right: 6%;
+    bottom: calc(var(--site-dock) - 24px);
+    width: min(34svh, 24vw);
+  }
+
+  .bowl,
+  .owns {
+    right: calc(6% + min(34svh, 24vw));
+    left: auto;
+  }
+
+  .bowl {
+    bottom: calc(var(--site-dock) - 10px);
+    width: clamp(104px, 9vw, 168px);
+  }
+
+  .owns {
+    bottom: calc(var(--site-dock) + 96px);
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .light,
+  .owns,
+  .caught {
+    animation: none;
+  }
+}
+
+/* A small phone: the next question still shows above the dock. */
+@media (max-width: 700px) and (max-height: 780px) {
+  .kitchen {
+    padding-top: 64px;
+  }
+
+  .light {
+    padding-top: 14px;
+    padding-bottom: 88px;
+  }
+
+  .caught {
+    bottom: -180px;
+    width: 180px;
+  }
+}
+
+/* A phone on its side: the same slant, set small. */
+@media (max-height: 560px) and (min-width: 640px) {
+  .kitchen {
+    --site-t-title: 2rem;
+
+    padding-top: 14px;
+    padding-bottom: 88px;
+  }
+
+  .head {
+    margin-bottom: 10px;
+  }
+
+  .list {
+    margin-bottom: 10px;
+  }
+
+  .question {
+    min-height: 44px;
+    padding: 4px 0;
+    font-size: 1.1875rem;
+  }
+
+  .light {
+    min-height: 0;
+    padding: 28px 28px 0 15%;
+  }
+
+  .answer {
+    font-size: 1rem;
+    line-height: 1.32;
+  }
+
+  .caught {
+    display: none;
+  }
+}
+
+/* A tablet held upright: the fridge stands the whole height of the screen. */
+@media (min-width: 700px) and (max-width: 959px) and (min-height: 900px) {
+  .kitchen {
+    --site-t-title: 3.25rem;
+  }
+
+  .question {
+    font-size: 1.75rem;
+    padding: 16px 0;
+  }
+
+  .light {
+    padding: 15svh 32px 0 17%;
+  }
+
+  .answer {
+    font-size: 1.3125rem;
+  }
+
+  .caught {
+    right: 8%;
+    width: 38vw;
+  }
+
+  .bowl,
+  .owns {
+    right: 40%;
   }
 }

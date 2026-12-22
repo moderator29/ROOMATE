@@ -26,14 +26,17 @@
 
 .segment {
   composes: chip chipPressable from './family.module.css';
-  flex: 1 1 0;
+  /* Sized by its own word, so a short choice gives room to a long one. */
+  flex: 1 1 auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--s-2);
   min-width: 0;
-  padding: 0 var(--s-3);
+  padding: 0 var(--s-2);
   font-size: var(--t-small);
+  /* Three choices on a short phone: narrower letters before a cut word. */
+  font-stretch: 78%;
 }
 
 .selected {

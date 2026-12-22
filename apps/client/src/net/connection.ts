@@ -105,6 +105,8 @@ export interface NetPlayer {
   readonly openTo: Reach;
   /** True while their microphone is on for live voice. */
   readonly liveMic: boolean;
+  /** What they have on, as item ids: the server's own list, one to a slot. */
+  readonly worn: readonly string[];
 }
 
 export interface FridgeView {
@@ -259,6 +261,8 @@ interface RawPlayer {
   coinsMinor: number;
   openTo: string;
   liveMic: boolean;
+  /** Absent from a server older than the purse. */
+  worn?: Iterable<string>;
 }
 
 interface RawState {
@@ -557,6 +561,7 @@ export class HouseConnection {
           coinsMinor: player.coinsMinor,
           openTo: toReach(player.openTo),
           liveMic: player.liveMic === true,
+          worn: player.worn === undefined ? [] : [...player.worn],
         });
       });
       this.#handlers.onState(

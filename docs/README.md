@@ -8,6 +8,24 @@ the map. Thirty seconds should be enough to find anything.
 
 ---
 
+## Where the project stands (22 December 2026)
+
+| File                       | What it is                                                                                   |
+| -------------------------- | -------------------------------------------------------------------------------------------- |
+| `founder/ASKS-LEDGER.md`   | Every ask the founder made on 21 and 22 December, with status, proof and owner               |
+| `founder/ASSETS-NEEDED.md` | Each raccoon's sheet, model, textures and source file, and what the founder needs to send    |
+| `design/PLAYER-JOURNEY.md` | First open to day three on a phone held upright: the screen at each step, what can go wrong  |
+| `technical/OVERVIEW.md`    | The code on one page, with a diagram: how a tap becomes a server decision, where state lives |
+| `ARCHITECTURE.md`          | The full account of client, server, purse and accounts, and what is not yet as drawn         |
+| `design/SYSTEM.md`         | The look: daylight and ink. The rules                                                        |
+| `design/SYSTEM-INDEX.md`   | Where each token and kit component is in the code, and how far the screens have moved        |
+| `refs/INDEX.md`            | Every reference folder: what each board is for and whether it still counts                   |
+| `team/TRANSFORMATION.md`   | The shared brief for the lanes                                                               |
+
+The lists further down this page were written between 7 and 15 December. Where they disagree with `../CLAUDE.md` sections 0 and 1, `../CLAUDE.md` wins: the founder's chat first, then `founder/FOUNDER-DIRECTION.md`, `ART-DIRECTION.md`, `founder/COMEDY-LIBRARY.md`, `TODO.md` and `DECISIONS.md`. The line under "What is built" that says only Gate 1 is being built is history; the game now has a city, shops, accounts and more, and `TODO.md` is the true state.
+
+---
+
 ## Start here
 
 | File                    | What it is                                                                     |

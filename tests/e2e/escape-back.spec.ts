@@ -97,11 +97,14 @@ test.describe('Escape on a keyboard', () => {
     await openShell(page, 'shop');
     await expect(page.getByTestId('shop-screen')).toBeVisible({ timeout: 30_000 });
 
-    /* The bag starts empty, so the sheet needs something to open on. A tin
-     * of noodles, bought the way a player buys one. */
-    await page.getByTestId('shop-buy-instant-noodles').click();
+    /* The bag starts empty, so the sheet needs something to open on. A
+     * lamp, bought the way a player buys one, then on to the Bag from the
+     * Shop so history holds the Shop behind it. */
+    await page.getByTestId('shop-buy-desk-lamp').click();
     await page.getByTestId('shop-confirm').click();
-    await page.getByTestId('shop-receipt-bag').click();
+    await page.getByTestId('shop-receipt-keep').click();
+    await expect(page.getByTestId('shop-receipt')).toBeHidden();
+    await page.getByTestId('shop-to-bag').click();
     await expect(page.getByTestId('inventory-screen')).toBeVisible({ timeout: 10_000 });
 
     /* By what the button says, not by a test id: the tile's id carries the

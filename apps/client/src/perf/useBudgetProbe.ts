@@ -89,28 +89,28 @@ export function useBudgetProbe(): void {
         let triangles = 0;
         let passes = 0;
         let startedAt = 0;
-        let callsAtStart = 0;
-        let trianglesAtStart = 0;
         let frameAtStart = 0;
         const autoReset = gl.info.autoReset;
         /*
          * With the automatic reset off, the counters run across every
          * `render()` in the frame, so a post-processing pass or a second
-         * render is counted rather than wiped by the next one.
+         * render is counted rather than wiped by the next one. The counters
+         * start each frame at nothing because the post stack clears them
+         * itself just before it draws: a difference taken across that came
+         * out as a few calls for a whole street.
          */
         gl.info.autoReset = false;
 
         const stopBefore = addEffect(() => {
           startedAt = performance.now();
-          callsAtStart = gl.info.render.calls;
-          trianglesAtStart = gl.info.render.triangles;
+          gl.info.reset();
           frameAtStart = gl.info.render.frame;
         });
         const stopAfter = addAfterEffect(() => {
           if (startedAt === 0) return;
           times.push(performance.now() - startedAt);
-          calls = Math.max(calls, gl.info.render.calls - callsAtStart);
-          triangles = Math.max(triangles, gl.info.render.triangles - trianglesAtStart);
+          calls = Math.max(calls, gl.info.render.calls);
+          triangles = Math.max(triangles, gl.info.render.triangles);
           passes = Math.max(passes, gl.info.render.frame - frameAtStart);
           if (times.length < frames) return;
 

@@ -4221,3 +4221,117 @@ Builds the entry above. What was decided, and why.
 - The rotate card, the orientation setting and the landscape lock are deleted; the manifest says `any`. The founder's order. Phone upright 390x844 is the main target (CLAUDE.md section 3).
 - The raccoons' babble no longer plays in the game. Mouths still move with the bubble. The 17 December change that set the voice slider to 0 had muted players' voice chat instead, and is undone. The films' captions, removed the same day by mistake, are back.
 - The renderer never drops under a pixel ratio of 1 (17 December had set phones to 1 and 0.75, which blurred the game without removing the cause of the lag).
+
+## 22 December 2026: the transformation; engine stays; two sessions; films paused
+
+- **We stay on the web engine** (three.js, React Three Fiber, Colyseus). The founder's word, 22 December, after asking which engine suits the game. Why: tap-a-link play on phones is where the players are, everything is built on it, and the faults he sees come from how things were built. A desktop release for Steam is this same build in a desktop shell, decided when the game is at the bar. A second repo on a native engine cannot be merged back, because code does not carry between engines; only designs, models, data and rules do.
+- **One brief and one look for every agent**: `docs/team/TRANSFORMATION.md`. Daylight and ink, one gold action, compact ink HUD, glow only for the active or earned thing. The landing page's tokens are the seed of the shared tokens; lane `design` owns them.
+- **Two cloud sessions, 13 agents, limit 17.** Session A: frame, load, upright (HUD), bodies, landing, media, slop. Session B (session_01M1K9utdNpUoM9hPhTN3Pq5): motion, world, design, commerce, controls, backend. Register: `docs/team/REGISTER.md`.
+- **Films are paused** on his word ("pause the video agent until its work is needed"). Nothing deleted.
+- **Branch pushes cost nothing on Vercel**: only `main` builds there (deployment list checked 22 December). No preview is ever requested.
+- **Order of work**: movement and actions first, then controls and camera, HUD and first screens, then shops and wallet, then one street, one avenue and the airport. More cities, countryside, police scenes and driving wait until the core is at the bar.
+
+## 22 December 2026: navigation becomes five places
+
+Decided by the coordinator under the founder's delegation ("any big decisions please think of the best way that help the platform").
+
+- The ten bottom tabs, clipped on a phone, become five places with one-word names: **Flat, Me, City, Wallet, Mates**, plus one gear for settings and help. The plan and the five journeys are in `docs/design/JOURNEYS.md` (design lane, session B).
+- Why: ten tabs cannot fit a 360 px phone, several named screens that were empty, and the founder scored the first screens 2 to 2.5.
+- A label is the title of what it opens. A screen is named for what is on it today ("My week" while only the player is ranked, "Flatmates" until another player can be added).
+- Old routes redirect; whoever replaces a screen deletes the old one in the same change.
+- Design owns the shell and routes; the HUD lane owns the one key that opens the places over the paused game.
+- Build order: first open to first night, then Wallet, then the rest.
+
+## 22 December 2026: one look, daylight and ink (design lane, `t22-design`)
+
+- **One token source and one kit.** `apps/client/src/styles/system.css` (`--rm-*`) and `apps/client/src/kit/` are the shared look every lane builds on; the written rule is `docs/design/SYSTEM.md`. Why a new folder and not an edit of `ui/` in place: the older kit is used by 128 stylesheets and by the HUD session A is rebuilding, and changing it under them would break screens nobody could check in time. Screens move over one at a time; `ui/` and the `--c-*` tokens are deleted when the last one has moved.
+- **The game takes the landing page's typeface.** Mona Sans variable, SIL OFL 1.1, one 98 KB file cut wide for display and normal for text. No new dependency: the two font files are the same ones `d21-landing` self-hosts. Baloo 2 and Nunito go when the last screen leaves the older kit (85 KB lighter than today).
+- **The surface rule:** ink over the live world, daylight wherever the player stops to choose or read. No third look; the purple loading identity ends.
+- **The system has no uppercase label, glass, gradient, nested card, pill badge or outline button**, and `tools/guards/oneLook.test.ts` lets the counts of those in the rest of the client only fall.
+- **Tabs hold five at most** (`MAX_TABS`); a sixth throws. Ten bottom tabs is regrouped, not scrolled.
+- **Desktop, keyboard and controller are first class** (the founder, 22 December: the web build is also the desktop release): visible focus on every control, one Tab stop per set with arrow keys inside, layouts at 1440x900 that are not stretched phones.
+
+## 22 December 2026: coordinator's rulings of the day
+
+Decided under the founder's delegation; each can be changed by his word.
+
+- **The phone is the one way in.** The top row holds two keys on a small phone, so the phone key stays and its home screen is the five places. Messages and notices live in Mates.
+- **No scene in a new player's first moments.** The random scene picker rolled on the flat's first tick with a fixed seed, so every new player lost their keys 13 seconds in. No random scene until the player has walked, 20 seconds have passed and the coach's first two steps are done. Keys that cannot be used dim in place; they are never removed.
+- **Raccoons are never rescaled, in creation or in play.** The build choice was a per-axis scale of the model. It is out of creation, and the player and cast draw at authored proportions in play whatever an old save holds.
+- **Creation offers only what is real.** The Look step is gone until a worn thing has a real fitted model.
+- **Clothing starts with no credits.** A pilot lifts the Banker's suit from his own model onto the player's raccoon. Nothing bought or generated.
+- **The old bed stays.** Two rebuilt beds were weaker than the old model, so the old one is split into parts (duvet, pillows) instead. Where an existing model is better than what the shape kit builds, keep and adapt it.
+- **One coin mark:** the brand's crown coin, in the kit as `Coin` and `Price`.
+- **The camera belongs to the controls lane.** It may pass the flat's outer wall, which fades like an inner one; the old outer-wall clamp goes when that is proven.
+- **Old landing media removed** (30 files, 6 MB) from the working branch; `main` still serves its own copies.
+- **Two render locks** on the build machine: one for pages that draw the 3D game, one for pages that do not.
+
+## 22 December 2026: one purse, owned by the server (lane `backend`, branch `t22-backend`)
+
+The independent audit found play money living in the browser (`profile.coinsMinor` in localStorage), a second balance in Supabase on a different scale, and a third in each flat's room memory. Decided, with the lead:
+
+- **One purse per player, held by the game server, in the game's own scale** (minor units, 100 to a Coin, `COIN_MINOR`). The Supabase `wallets` table and its `buy_item` and `send_coin` functions count whole Coin and are retired by the purse migration, not converted: nothing live depends on them (`sendCoin` has no caller, the wallet is read only on account screens).
+- **Every earn and spend is a ledger entry the server decided.** The client sends what it wants (`item`, `chore`), never an amount. The amount comes from a pure rule in `packages/sim/src/purse/` (commerce owns the rules; backend owns the server, the wire, the store). Each intent carries an id made once per press; a repeat returns the first answer and writes nothing.
+- **Buying and owning are one write.** A rule's `grants` go into the player's owned items in the same store write as the entry, so a purchase cannot take the money and lose the item.
+- **Guests get a server purse keyed to this browser.** `POST /purse/guest` mints an id and a secret, kept in the browser; the server stores only a hash of the secret. Not Supabase anonymous auth for now: that needs a change on the hosted project, which nobody applies without the user's word. Signing up moves the guest purse into the account once.
+- **Offline: browse, do not spend or earn.** No queue of offline spends: a queue is a second ledger on the device, which is the fault being removed.
+- **The one-time claim of a browser's save is capped at what an honest player could have earned, and the cap is computed, not typed.** (Corrected the same day: the first entry here said 5,000 Coin, which against a 320 start rewarded editing the browser about fifteen times over.) The cap is `honestClaimCapMinor()` in `packages/sim/src/purse/claimCap.ts`: the starting purse plus seven days of a full house of chores and the day bonus, read from the economy tables, with a test. Corrected again the same day, on the lead's word that an honest player also works: the week now includes the day's two proper shifts (`WORK.shiftsPerDay`) at the average of `SHIFTS[].payMinor`, plain pay. Left out on purpose: the quality and roster bonuses, and odd jobs, which a day holds instead of shifts. Today the tables come to 4,846.69 Coin. **That is close to the 5,000 that was thrown out**; the difference is that it now follows the wages and has a test, so if it is still too generous the place to change it is `PURSE_SERVER.claimDays` or what counts as an honest day, not a typed figure. The browser states what it holds; the server grants the lesser, once per player, and the ledger line records both figures, so any claim above the start is on the record.
+- **The claim carries the wardrobe as well as the balance, and is switched off until it can.** Owned things the catalogue sells are carried over at no cost, one of anything owned once, what was worn put back on. The server refuses the claim without using it up unless `PURSE_CLAIM_OPEN=1`; that is set only when the client sends the whole save.
+- **The purse owns the ledger, not the rules.** Buying from the catalogue is commerce's `buyOnce` in `packages/sim/src/items/till.ts`; the server stores its `Till` whole and has no purchase rule of its own. `packages/sim/src/purse` keeps earning rules and the claim cap only.
+- **Two ways in, one handler.** A room message while in a room, HTTP outside one, both through the same zod schemas in `packages/shared` and the same purse methods.
+- **Every entry is idempotent for ever.** The intent id of every ledger line is kept and never trimmed, in the file store as well as, later, Postgres.
+- **The room-memory purse is deleted,** not left beside the new one. A client that names no purse gets pocket money for the visit only, which can be given only to another visit: walking in and out mints nothing that lasts.
+- **What this does not make true.** The world still runs on the device, so the server prices a chore and limits how fast earning is believable (once-keys and an hourly ceiling); it does not see the chore done. That closes only when chores run on the server.
+- **Why HTTP routes on the game server and not room messages:** the shell is often in no room, a purse must survive changing rooms and processes, and a request with an id is the simplest thing to make idempotent and to scale behind a load balancer. The room mirrors the balance for other players to see.
+- **Guest and offline, settled by the lead the same day:** everyone, guests included, gets a server purse keyed to an anonymous identity the device keeps; signed in but offline is read only, with the same intent id resent on reconnect; a device purse exists only in a build with no server at all, labelled, never able to send coins, earn shared rewards or appear on anything shared. Depends on the game server's address being set in the live build (`server.json` ships empty; `VITE_SERVER_URL` is not visible from the repository).
+- **An intent id reused for a different thing is refused (`mismatch`),** not answered with the first receipt, following commerce's `buyOnce`.
+- The shared page for all of this is `docs/team/purse-contract.md`.
+- **The spin is decided by the game server,** for accounts and guests alike, kept with the purse record. It replaces two layers: the database's `character_spins` functions, which only their own test called, and the deal made on the device, which is the one players met. The commit and reveal are unchanged, so the device's `verifySpin` still checks the answer. The device deal and `lib/spin.ts` are deleted by whoever owns the spin screen when it calls the server.
+- **A gift is one write.** The giver's record takes the coins and records them as owed to the taker in the same write; the taker's line is written after, marked with the transfer's id, and the debt cleared. No refund path. Tested by killing the store between the two.
+- **The purse migration drops nothing.** `supabase/migrations/20261222120000_roomate_purse.sql` adds `purses` and `purse_ledger` with row level security on and no policy, reachable only through two functions granted to `service_role` and a no-login role `roomate_game`. It has never been applied to the hosted project. Which credential the game server uses is not decided: `docs/DEPLOY.md` keeps the service-role key off the game server's host, so it needs the user.
+
+## 22 December 2026: only things with real art are sold (commerce lane)
+
+- **Decision.** A thing is on a shelf only when `hasArt(itemId)` (`packages/content/src/art.ts`) is true. The flag is derived from the model registries and never typed beside an item: the placeables registry for things that stand in the flat (a row marked `standIn` does not count), `WORN_MODELS` for things that are worn, `FOOD_MODELS` for food and drink (filled from the shared `props/food` registry when media lands it).
+- **Why.** The coordinator's ruling: better thirty real things than 548 bowls. The shop was a list of stand-in pictures, and every worn thing was boxes and spheres that read as a bug on the raccoon.
+- **Effect today.** The shop lists 28 things: furniture, homeware and plants. No worn thing and no food is sold anywhere. Worn things are also refused at every counter (`forSale`). Owned things stay owned; worn things stay worn.
+- **Not decided here.** Food still sells at street counters and through the larder's recipe list, because taking it away would leave hunger with no answer until the ten first-day foods land. The lead rules on that.
+- **One price.** `priceOf(itemId, multiplier)` in `packages/sim/src/items/price.ts` is the only place a price is worked out; shelf card, counter tag and receipt are tested to agree.
+
+- **The claim cap is three sim days, not seven** (the coordinator's ruling, 22 December). `PURSE_SERVER.claimDays` is 3: the starting purse plus three days of four chores, the day bonus and two average shifts, 2,260.01 Coin on today's tables. Why three: the cap has to cover a real early tester's honest balance, not a week of maximum play, and it is play money with no cash value. Same function, same test. The claim stays switched off until the client sends the whole save and the mirror is in.
+- **22 December 2026: `pg` 8.23.1 is added to the game server** (and `@types/pg` 8.23.1 for its types), the first new dependency of this work. Why: the purse must be kept in Postgres before a second server process can run, and the game server must connect as a database role of its own rather than hold the service-role key, which rules out the REST interface the other server code uses with a key. `pg` is the standard Postgres client for Node, with no native build step. The store is written against a one-method interface, so the library is used in one file (`apps/server/src/purse/postgresStore.ts`).
+- **The game server's database credential is a least-privilege login role,** a member of `roomate_game`, which can execute `purse_read` and `purse_write` and nothing else. One variable, `PURSE_DATABASE_URL`. Creating the role on the hosted project is the founder's step (`docs/DEPLOY.md`, "The purse").
+- **Coin between players moves through the purse** (`Purse.give`, one write), not Supabase's `send_coin`. Guests can send and take Coin; a visit's pocket money cannot. A token in the intent is no longer read: who pays is the connection. The server's Supabase link is now used only to ask who a signed-in player is. `send_coin`, `buy_item` and `sell_item` are still called by client files (`lib/economy.ts`, `lib/wallet.ts`, `screens/account/LiveShop.tsx`, `net/play/SendCoinSheet.tsx` reads the old shape); the migration that drops them follows the deletion of those files, which are commerce's.
+
+## 22 December 2026: the landing, round two (lane `d22-landing2`)
+
+- **Places are shown best photograph first.** Fairlight Square leads, then the glass house, the mall and the station (graded, nothing painted), then the ones waiting to be shot again, then the unphotographed. Why: the media lane's ruling, and the strip opened on a place with no picture.
+- **A place with no photograph keeps its frame and says so.** No stand-in picture and no hidden card.
+- **The landing gained a stop at 10:00, "A day, in theory".** It uses no pictures on purpose, so it cannot fall foul of the picture rule, and every figure in it is tested against the game's tables.
+- **The hero was not touched.** It is a layered composite on the record as retouched; rebuilding it round a single clean frame waits for that frame, so no second code path was written for a picture that does not exist.
+- **No quiz, trailer or new character picture this round**: new close-ups of the cast wait for the Boss's colour fix.
+
+## 22 December 2026: the coordinator's rulings of the day (main session)
+
+Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 December (`docs/refs/chat-prompts/2026-12-22-big-universe-generational.md`). Each has its reason.
+
+- **Order of work now.** Movement first (walking, sitting, sleeping, hand-held actions), then the rebuilt home, then the world's places and districts, driving, the first screens and the HUD. Films stay paused. Why: his words, "the biggest problem is character movement and actions", and the rooms at "1.2/10".
+- **No retouched game pictures.** Allowed: camera, time, weather, posing, removing a set object, noted extra lights, cropping, one even grade. Not allowed: painting, compositing, darkening one character, resizing characters, switching off face parts. `apps/client/src/site/media/pictureRecord.json` and its test hold the record; the re-shoot list only shrinks. Why: the hero was scored 8.5 on a composite.
+- **A shot waits for the world, never for seconds.** A stills tool waits for the world-load stage `ready` and a seated skinned mesh. Why: early shots produced the "missing raccoon" pictures.
+- **Numbers are measured.** A size on screen comes from the posed outline, a slide from the clip, a count from a test. Never pixel-counted from a picture, and never a phone figure without a phone.
+- **Standing rule for every lane.** Re-read your own diff before a push; every bug fix has a test the old code fails; your own mistakes are reported at once; "done" needs a picture looked at or a spec run on the tip; "seen" means seen on the stage. Why: his words, "stop making mistakes ... always cross check".
+- **Play camera.** Upright default: the raccoon is 20 percent of the screen height, pinch 16 to 30, remembered (`CAMERA_SUBJECT.presets` on `t22-controls`). The founder is shown 20 beside 25 and picks. Why: "this character still look big", and the recommendations lane found the same. Models are never rescaled.
+- **The world is cut for raccoons.** One table in content (`REST.seat.cut`, `REST.cutFor`), measured against all 20 bodies: seat 0.30 high and 0.35 deep, 0.75 wide per sitter, armrest 0.48, bed top 0.34, table and desk 0.56 with knee room 0.50, worktop, island and basin 0.60 with things to reach within 0.15 of the front edge, stool 0.45 with a footrest at 0.28, door handle 0.62. Height and depth are scaled, width is not. Feet that cannot reach hang toes-down. A guard fails a seat over 0.34 high or 0.40 deep without a named exception.
+- **The home is rebuilt from scratch as Loft 3B** (`docs/design/LOFT-3B-PLAN.md` on `t22-world`): 26 by 18 m, the player's own room added, kit first (wall treatments per room, ceiling per interior, lamp pools, rooms drawn only in view). The first proof is the living room alone at 8 or better; the old flat stays until the switch, behind a flag, and for the films. The second home is a different type (a townhouse with stairs) on the same kit.
+- **No place may look like the rejected sheet.** Every area (roads, malls, station, beach, shops) is rebuilt view by view to 8 or better, first view shown alone before the rest. Districts are built from kits plus hero places; quality over count.
+- **Walking.** Sim speeds stay (2.2 and 3.6 m/s). Full stick is a trot, light stick a stroll; legs are driven by ground really covered from stride data measured per raccoon; turns are stepped. Measured before: 79 to 96 cm of foot slide per step. Lane `d22-walk` owns locomotion; `motion` keeps standing, sitting and sleep.
+- **Faces stay in the shader.** Look and react come from a head and neck turn with the eyes leading, ears and tail on their own bones, and one "notice" queue. No face bones, no extra quads. Why: weeks of work on approved models against two days.
+- **One action system** (`docs/team/action-contract.md` on `t22-motion`): approach, align, enter, hold, leave, with cancel; the server holds the seat. Hand-held actions (`d22-everyday`) are its first customer.
+- **The Boss's colour.** Room light on raccoons 1.15 to about 0.15; his texture regraded to the approved sheet by a deterministic tool with the original kept, then the 0.42 grade removed. Anything derived from raccoon colours is frozen until then.
+- **Clothes.** A garment is sold only to models it is measured to fit (`fits: { models }`), and released only after clean stage sheets standing and walking and two seated frames on three body types. An empty shelf is better than a bad garment.
+- **Goods.** A shop tab with nothing fit to sell is hidden. Lane `d22-goods` makes the catalogue's missing models (333 of 354 had none) from CC0 sources and a hand-built kit; no paid generator without the founder's word.
+- **Shader programs.** The load lane owns one material factory per family and a guard on the street's program count (154 measured, aim 100 to 110), and warms programs in slices behind the loading card.
+- **Shared flatmates** are built server-first behind `ROOM_SERVER_FLATMATES` (off). The backend lands last.
+- **Budgets kept.** `crowdNear` stays 8; the HUD covers at most 35 percent upright and 55 sideways; a media street shot may hold the render lock six minutes.
+- **Disk.** New worktrees are sparse (no `docs/screens`, no `docs/refs`); finished, clean, pushed worktrees are removed; no frame dumps are committed.
+- **Still the founder's alone:** pushing to `main`, any deploy or preview, spending money or credits, the game server's host, a new logo, which Rider picture is right, the Boss's chain.

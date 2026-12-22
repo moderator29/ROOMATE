@@ -2,8 +2,8 @@
  * The mall's real models (`MALL_DRESSING`): each approved gallery piece is
  * loaded once, the named part is lifted out of its file with its own
  * transforms baked in, stood on its footprint's middle, and drawn as one
- * instanced mesh per material for every place it stands. Twenty-four tables
- * and ninety-six chairs are two draw calls, with the model's own CC0 maps.
+ * batch per material for every place it stands. Twenty-four tables
+ * and ninety-six chairs are two draw calls, less the ones out of view, with the model's own CC0 maps.
  *
  * Loaded only when the mall is mounted, behind its own Suspense, so the rest
  * of the mall never waits on a chair. The shops' own models (`shopDressing.ts`)
@@ -11,9 +11,10 @@
  * (`world/frontage/Frontage.tsx`).
  */
 
-import { useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 import { ModelBoundary } from '../../scene/ModelBoundary.tsx';
 import {
+  BatchedMesh,
   Box3,
   type BufferGeometry,
   CanvasTexture,
@@ -34,11 +35,13 @@ import {
   type MallDressingPiece,
 } from '@roomate/content';
 import { useAssetGLTF } from '../../perf/gltfLoaders.ts';
+import { useReleased } from '../landscape/useReleased.ts';
 import { shopDressing } from './shopDressing.ts';
+import { stillCaster } from '../../render/stillCasters.ts';
 
 interface Part {
   readonly geometry: BufferGeometry;
-  readonly material: Material | Material[];
+  readonly material: Material;
 }
 
 /** A soft round shade, dark in the middle and clear at the rim, drawn once. */
@@ -92,10 +95,12 @@ function liftPart(scene: Object3D, name: string): Lifted {
   const parts: Part[] = [];
   source.traverse((child) => {
     if (!(child instanceof Mesh)) return;
+    /* A glTF primitive is one mesh with one material. */
+    const material = child.material as Material;
     const geometry = (child.geometry as BufferGeometry).clone();
     geometry.applyMatrix4(child.matrixWorld);
     geometry.applyMatrix4(pivot);
-    parts.push({ geometry, material: child.material as Material | Material[] });
+    parts.push({ geometry, material });
   });
   return { parts, width: box.max.x - box.min.x, depth: box.max.z - box.min.z };
 }
@@ -114,14 +119,22 @@ export function PieceInstances({
     const scale = new Vector3();
     const lifted = liftPart(scene, piece.part);
     const models = lifted.parts.map((part) => {
-      const mesh = new InstancedMesh(part.geometry, part.material, piece.places.length);
-      piece.places.forEach((place, i) => {
+      /* A batch, so a table behind the camera is not drawn with the one in front of it. */
+      const { geometry } = part;
+      const mesh = new BatchedMesh(
+        piece.places.length,
+        geometry.getAttribute('position').count,
+        geometry.index?.count ?? 0,
+        part.material,
+      );
+      const shape = mesh.addGeometry(geometry);
+      piece.places.forEach((place) => {
         turn.setFromAxisAngle(up, place.facing);
         position.set(place.x, place.y, place.z);
         scale.setScalar(place.scale);
-        mesh.setMatrixAt(i, matrix.compose(position, turn, scale));
+        mesh.setMatrixAt(mesh.addInstance(shape), matrix.compose(position, turn, scale));
       });
-      mesh.instanceMatrix.needsUpdate = true;
+      geometry.dispose();
       mesh.computeBoundingSphere();
       mesh.castShadow = piece.shadow;
       mesh.receiveShadow = true;
@@ -142,19 +155,13 @@ export function PieceInstances({
     shade.renderOrder = 2;
     return [...models, shade];
   }, [scene, piece]);
-  useEffect(
-    () => () => {
-      for (const mesh of meshes) {
-        if (mesh.geometry !== SHADE_PLANE) mesh.geometry.dispose();
-        mesh.dispose();
-      }
-    },
-    [meshes],
-  );
+  useReleased(meshes, (gone) => {
+    for (const mesh of gone) mesh.dispose();
+  });
   return (
     <group>
       {meshes.map((mesh) => (
-        <primitive key={mesh.uuid} object={mesh} />
+        <primitive key={mesh.uuid} object={mesh} ref={stillCaster} />
       ))}
     </group>
   );

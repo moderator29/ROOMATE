@@ -1,0 +1,90 @@
+{
+  "market-row": {
+    "raw": "market-row",
+    "widths": [480, 960, 1600]
+  },
+  "market-row-tall": {
+    "raw": "market-row-tall",
+    "widths": [480, 960]
+  },
+  "flat": {
+    "raw": "flat",
+    "widths": [480, 960, 1600]
+  },
+  "flat-tall": {
+    "raw": "flat-tall",
+    "widths": [480, 960]
+  },
+  "square": {
+    "raw": "square",
+    "widths": [480, 960, 1600]
+  },
+  "square-tall": {
+    "raw": "square-tall",
+    "widths": [480, 960]
+  },
+  "glasswharf": {
+    "raw": "glasswharf",
+    "widths": [480, 960, 1600]
+  },
+  "glasswharf-tall": {
+    "raw": "glasswharf-tall",
+    "widths": [480, 960]
+  },
+  "airport": {
+    "raw": "airport",
+    "widths": [480, 960, 1600]
+  },
+  "airport-tall": {
+    "raw": "airport-tall",
+    "widths": [480, 960]
+  },
+  "coast": {
+    "raw": "coast",
+    "widths": [480, 960, 1600]
+  },
+  "coast-tall": {
+    "raw": "coast-tall",
+    "widths": [480, 960]
+  },
+  "home": {
+    "raw": "home",
+    "widths": [480, 960, 1600]
+  },
+  "home-tall": {
+    "raw": "home-tall",
+    "widths": [480, 960]
+  },
+  "station": {
+    "raw": "station",
+    "widths": [480, 960, 1600]
+  },
+  "station-tall": {
+    "raw": "station-tall",
+    "widths": [480, 960]
+  },
+  "mall": {
+    "raw": "mall",
+    "widths": [480, 960, 1280]
+  },
+  "mall-tall": {
+    "raw": "mall-tall",
+    "widths": [480, 960]
+  },
+  "lampside": {
+    "raw": "lampside",
+    "widths": [480, 960, 1600]
+  },
+  "lampside-tall": {
+    "raw": "lampside-tall",
+    "widths": [480, 960]
+  },
+  "park": {
+    "raw": "park",
+    "widths": [480, 960, 1600]
+  },
+  "park-tall": {
+    "raw": "park-tall",
+    "widths": [480, 960]
+  }
+}

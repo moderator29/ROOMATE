@@ -1,32 +1,31 @@
-# Agent register (both sessions, hard limit 17)
+# Agent register (both sessions)
 
-| #   | Session | Lane          | Branch       | State (22 Dec)                                |
-| --- | ------- | ------------- | ------------ | --------------------------------------------- |
-| 1   | A       | frame         | d21-frame    | running                                       |
-| 2   | A       | load          | d21-load     | running                                       |
-| 3   | A       | upright (HUD) | d21-upright  | running                                       |
-| 4   | A       | bodies        | d21-bodies   | running                                       |
-| 5   | A       | landing       | d21-landing  | running                                       |
-| 6   | A       | media         | d21-media    | running                                       |
-| 7   | A       | slop auditor  | d21-slop     | starting                                      |
-| -   | A       | films         | d21-films    | paused on the founder's word, work kept       |
-| 8   | B       | motion        | t22-motion   | running since 22 Dec; milestone 1 in progress |
-| 9   | B       | world         | t22-world    | running since 22 Dec; milestone 1 in progress |
-| 10  | B       | design        | t22-design   | running since 22 Dec; milestone 1 in progress |
-| 11  | B       | commerce      | t22-commerce | running since 22 Dec; milestone 1 in progress |
-| 12  | B       | controls      | t22-controls | running since 22 Dec; milestone 1 in progress |
-| 13  | B       | backend       | t22-backend  | running since 22 Dec; milestone 1 in progress |
+The founder asked for more hands on 22 December; the count moves as lanes finish and start. State as of 22 December, 08:00 UTC.
 
-## Session B (lead on `t22-lead`)
+| Session | Lane          | Branch          | State                                                          |
+| ------- | ------------- | --------------- | -------------------------------------------------------------- |
+| A       | frame         | `d21-frame`     | running: street cuts, input response, budget notes             |
+| A       | load          | `d21-load`      | running: arrival fade (in review), shader program count        |
+| A       | upright (HUD) | `d21-upright`   | running: HUD finish, live proofs owed                          |
+| A       | bodies        | `d21-bodies`    | running: raccoon-size seats, Boss colour, doors                |
+| A       | media         | `d21-media`     | running: clean pictures of places, then hero                   |
+| A       | places        | `d22-places`    | running: public interiors, mall first                          |
+| A       | districts     | `d22-districts` | running: district kits, Market Row, roads                      |
+| A       | drive         | `d22-drive`     | running: cars and bikes the player drives                      |
+| A       | everyday      | `d22-everyday`  | running: hand-held actions, bottle first                       |
+| A       | walk          | `d22-walk`      | running: no foot slide, starts, stops, turns, look and react   |
+| A       | goods         | `d22-goods`     | running: models for the shop's catalogue                       |
+| A       | ledger        | `d22-ledger`    | finished and merged (`docs/founder/ASKS-LEDGER.md`)            |
+| A       | recs          | `d22-recs`      | finished and merged (`docs/recommendations/UPGRADES-22DEC.md`) |
+| A       | landing       | `d22-landing2`  | finished and merged (round two, 7.5; waits for clean pictures) |
+| A       | slop auditor  | `d21-slop`      | finished; branch not merged (guide and audit)                  |
+| A       | films         | `d21-films`     | paused on the founder's word, work kept                        |
+| C       | motion        | `t22-motion`    | running: sleep, sofa sit, action contract                      |
+| C       | world         | `t22-world`     | running: Loft 3B kit and living room                           |
+| C       | design        | `t22-design`    | running: creation, first screens                               |
+| C       | commerce      | `t22-commerce`  | running: shop, purse, specs on tip                             |
+| C       | controls      | `t22-controls`  | running: camera, input                                         |
+| C       | backend       | `t22-backend`   | running: rooms, purse, lands last                              |
+| C       | garments      | `t22-garments`  | running: fit, stage sheets                                     |
 
-Rules for these lanes: `docs/team/SESSION-B.md`. Worktrees under `.claude/worktrees/t22-<lane>`. One shared render lock for 3D pages, two heavy slots.
-
-| Lane                                                              | First milestone                                         | Client port | Server port |
-| ----------------------------------------------------------------- | ------------------------------------------------------- | ----------- | ----------- |
-| motion                                                            | action audit with frame sequences; sleep fixed          | 5301        | 2601        |
-| world                                                             | world audit; the bungalow, whole                        | 5302        | 2602        |
-| design                                                            | shared tokens, components, `docs/design/SYSTEM.md`      | 5303        | 2603        |
-| commerce                                                          | money-path audit; purchase proven end to end            | 5304        | 2604        |
-| controls                                                          | the moves-by-itself report, causes fixed and tested     | 5305        | 2605        |
-| backend                                                           | message audit; validation, shared objects, reconnection | 5306        | 2606        |
-| garments (added 22 Dec on the coordinator's word, agent 14 of 17) | the Banker's suit lifted onto a second raccoon          | 5307        | 2607        |
+Session A is coordinated from the main session. Session B stopped on a usage limit; session C (lead on `t22-lead`, `session_01M1K9uuiHm7Y7vn6rsbssVu`) took over its seven lanes from what was on origin. Rules: `docs/team/SESSION-C.md`.

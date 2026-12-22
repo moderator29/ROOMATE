@@ -17,6 +17,11 @@ export const CYCLING = {
    * the whole bike is drawn at this share of a grown-up's.
    */
   scale: 0.72,
+  /**
+   * A bike and its rider are drawn while a ball of this radius, metres, is in
+   * view: wider than the pair, so the camera's turn never outruns them.
+   */
+  seenMarginM: 3,
   /** Under this, metres a second, a stopped rider puts a foot down. */
   footDownMps: 0.25,
   /** How long the foot takes to go down or come back up, seconds. */

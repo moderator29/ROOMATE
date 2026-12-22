@@ -1,29 +1,42 @@
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
-import { createReadStream, existsSync, statSync } from 'node:fs';
-import { extname, resolve, sep } from 'node:path';
+import { createReadStream, existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { sharedAs } from './src/site/copy/share.ts';
+import { SITE_PAGES } from './src/site/siteRoute.ts';
 import { WORKTREE_META, worktreeId } from '../../tools/dev/worktree.ts';
 
+/** Below this a shared chunk costs more as a request than it saves as bytes. */
+const SMALLEST_CHUNK = 24 * 1024;
+
+const isWorkspace = (id: string): boolean =>
+  /[/\\]packages[/\\](content|shared|sim|world)[/\\]/.test(id);
+
 /**
- * Keep the heavy libraries out of the entry chunk so the first paint is small.
- * Vite 8 runs Rolldown, which accepts `manualChunks` only as a function.
+ * How the script is cut up.
+ *
+ * The workspace packages are data tables and rules that every screen needs a
+ * different slice of. Held in one chunk each they cost the first screen the
+ * whole game's tables (1.8 MB of script to parse for the account card). They
+ * are cut by who uses them instead: the slice every entry shares in one
+ * chunk, the slice only the 3D game needs in another. This only works while
+ * the packages say `"sideEffects": false`, which lets the bundler follow a
+ * name through the barrel file to the one module behind it.
  */
-function manualChunks(id: string): string | undefined {
-  /*
-   * The workspace packages in chunks of their own. Left to the bundler,
-   * they were folded into whichever game chunk used them first, and the
-   * title screen, which needs a few of their numbers, imported those game
-   * chunks whole: 944 KB of script before the first screen, against a
-   * 450 KB budget (`docs/perf/BUDGETS.md`).
-   */
-  if (/[/\\]packages[/\\](content|shared)[/\\]/.test(id)) return 'content';
-  if (/[/\\]packages[/\\](sim|world)[/\\]/.test(id)) return 'sim';
-  if (!id.includes('node_modules')) return undefined;
-  if (/node_modules[/\\](three|three-stdlib)[/\\]/.test(id)) return 'three';
-  if (/node_modules[/\\](react|react-dom|scheduler)[/\\]/.test(id)) return 'react';
-  return undefined;
-}
+const codeSplitting = {
+  groups: [
+    { name: 'three', test: /node_modules[/\\](three|three-stdlib)[/\\]/, priority: 3 },
+    { name: 'react', test: /node_modules[/\\](react|react-dom|scheduler)[/\\]/, priority: 3 },
+    {
+      name: 'rules',
+      test: isWorkspace,
+      priority: 2,
+      entriesAware: true,
+      entriesAwareMergeThreshold: SMALLEST_CHUNK,
+    },
+  ],
+};
 
 /**
  * Resolve the workspace packages to their source, not their built `dist`.
@@ -66,7 +79,7 @@ const input = {
 /**
  * Make the share card's image absolute when we know where the game lives.
  *
- * `og:image` is `/og.png` in the page, and a relative URL there is a gamble:
+ * `og:image` is `/share/home.jpg` in the page, and a relative URL there is a gamble:
  * some scrapers resolve it against the page and some — Facebook's among them
  * — want an absolute one and show nothing without it. The first time anybody
  * pastes the game into a chat is not when we want to find that out.
@@ -85,12 +98,30 @@ function absoluteShareCard(): Plugin {
         const site = process.env['VITE_SITE_URL']?.trim().replace(/\/$/, '');
         if (!site) return html;
         return html
-          .replace('content="/og.png"', `content="${site}/og.png"`)
+          .replace('content="/share/', `content="${site}/share/`)
           .replace(
             '<meta property="og:type" content="website" />',
             `<meta property="og:type" content="website" />\n    <meta property="og:url" content="${site}/" />`,
           );
       },
+    },
+  };
+}
+
+/**
+ * A page of HTML for each public address, so a pasted link unfolds as that
+ * page (`src/site/copy/share.ts`). It is the finished `index.html` with its
+ * own title, line and picture; `vercel.json` serves `/guide` from
+ * `guide.html`, and the app inside reads the address as it always did.
+ */
+function sharePages(): Plugin {
+  return {
+    name: 'roomate-share-pages',
+    apply: 'build',
+    writeBundle({ dir }) {
+      if (dir === undefined) return;
+      const html = readFileSync(join(dir, 'index.html'), 'utf8');
+      for (const page of SITE_PAGES) writeFileSync(join(dir, `${page}.html`), sharedAs(html, page));
     },
   };
 }
@@ -167,7 +198,7 @@ function worktreeMeta(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), absoluteShareCard(), assetGalleryData(), worktreeMeta()],
+  plugins: [react(), absoluteShareCard(), sharePages(), assetGalleryData(), worktreeMeta()],
   define: { 'import.meta.env.VITE_BUILD_ID': JSON.stringify(buildId) },
   /*
    * The repository keeps one `.env`, at its root, and `.env.example` beside
@@ -195,6 +226,12 @@ export default defineConfig({
      * browser never asks for one.
      */
     sourcemap: 'hidden',
-    rollupOptions: { input, output: { manualChunks } },
+    /*
+     * The rules packages read each other's tables as they load, and cut into
+     * several files some of those files import each other in a circle: without
+     * strict order one of them ran before its data existed and the game never
+     * opened. `pnpm perf:chunks` opens every file of a build to prove it.
+     */
+    rolldownOptions: { input, output: { codeSplitting, strictExecutionOrder: true } },
   },
 });

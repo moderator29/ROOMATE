@@ -35,6 +35,7 @@ const CLIENT = join(REPO, 'apps/client/src');
 /** Where a curve may be written out: the token sheets and the two motion seams. */
 const CURVE_SHEETS = new Set([
   'styles/tokens.css',
+  'styles/system.css',
   'styles/identity.css',
   'shell/motion.css',
   'screens/lifekit/motion.css',

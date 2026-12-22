@@ -1,0 +1,305 @@
+/*
+ * The ROOMATE look, in one place (22 December 2026): daylight and ink.
+ *
+ * Flat confident colour, deep ink navy for surfaces and type, warm gold for
+ * the one important action and anything earned, and one typeface cut wide
+ * for display and at normal width for text. Lifted from the landing page so
+ * the site and the game are one product. `docs/design/SYSTEM.md` is the
+ * written rule; `apps/client/src/kit/` is the set of components built on it.
+ *
+ * Every name starts `--rm-`. The older `--c-*`, `--t-*` and `--s-*` names in
+ * tokens.css belong to the charcoal interface this replaces and are moved
+ * onto these screen by screen; nothing new is written against them.
+ *
+ * Two layers:
+ *   1. the palette and the scales, which never change;
+ *   2. the roles (`--rm-surface`, `--rm-text` ...), which a component reads
+ *      and which flip between the two grounds, daylight and ink. A component
+ *      never asks which ground it is on.
+ */
+
+:root {
+  /* ---------- Palette: ink ---------- */
+  --rm-ink-950: #050a17;
+  --rm-ink-900: #0d1730;
+  --rm-ink-800: #16244a;
+  --rm-ink-700: #243565;
+  --rm-ink-600: #37435e;
+  --rm-ink-500: #55617d;
+  --rm-ink-450: #5b6a92;
+  --rm-ink-400: #7f8ca6;
+
+  /* ---------- Palette: daylight ---------- */
+  --rm-day-0: #ffffff;
+  --rm-day-50: #f3f7fc;
+  --rm-day-100: #e6edf6;
+  --rm-day-200: #dde7f3;
+  --rm-day-300: #aebbd0;
+  /* Type on ink: white, then two quieter steps (12.2 and 7.7 to 1 on ink). */
+  --rm-mist-200: #ccd6ec;
+  --rm-mist-400: #9dabc9;
+
+  /* ---------- Palette: gold, the one important action and anything earned ---------- */
+  --rm-gold-300: #ffd467;
+  --rm-gold-500: #ffc02e;
+  --rm-gold-600: #f0ac12;
+  --rm-gold-800: #8a5a00;
+
+  /*
+   * ---------- Palette: meaning ----------
+   * Each has a fill that carries white type at 4.5 to 1 or better, and a
+   * bright step that reads as type or a mark on ink.
+   */
+  --rm-ok-600: #17794a;
+  --rm-ok-300: #5fd39a;
+  --rm-warn-700: #9a4a00;
+  --rm-warn-300: #ffa25e;
+  --rm-bad-600: #c8322b;
+  --rm-bad-700: #b3261e;
+  --rm-bad-300: #ff8a7a;
+  --rm-sky-600: #1d4fc4;
+  --rm-sky-300: #8fb4ff;
+
+  /*
+   * ---------- Palette: the day ----------
+   * The light at each part of the day, from the landing page, as flat steps:
+   * morning snow, noon, warm afternoon, dusk, evening, night.
+   */
+  --rm-hour-morning: #dde7f3;
+  --rm-hour-noon: #a9cdf0;
+  --rm-hour-afternoon: #f7cd86;
+  --rm-hour-dusk: #ee8238;
+  --rm-hour-evening: #2c4a90;
+  --rm-hour-night: #243565;
+
+  /* ---------- Type ---------- */
+  --rm-font: 'Mona Sans', 'Mona Sans Wait', system-ui, sans-serif;
+  /* Display is the same family cut wide; text sits at its normal width. */
+  --rm-wide: 125%;
+  /* The huge figure: a clock, a reward, a price that is the point. */
+  --rm-fs-numeral: 4rem;
+  --rm-fs-display: 2.5rem;
+  --rm-fs-title: 1.75rem;
+  --rm-fs-heading: 1.25rem;
+  --rm-fs-lead: 1.0625rem;
+  --rm-fs-body: 0.9375rem;
+  /* 14 px: the floor. Nothing in the game is set smaller. */
+  --rm-fs-small: 0.875rem;
+  --rm-lh-display: 1.02;
+  --rm-lh-heading: 1.15;
+  --rm-lh-text: 1.45;
+  --rm-fw-text: 450;
+  --rm-fw-strong: 650;
+  --rm-fw-display: 800;
+
+  /* ---------- Space: a 4 px base ---------- */
+  --rm-sp-1: 4px;
+  --rm-sp-2: 8px;
+  --rm-sp-3: 12px;
+  --rm-sp-4: 16px;
+  --rm-sp-5: 20px;
+  --rm-sp-6: 24px;
+  --rm-sp-8: 32px;
+  --rm-sp-10: 40px;
+  --rm-sp-12: 48px;
+  --rm-sp-16: 64px;
+  /* The page's side margin on a phone, and the thumb's reach from an edge. */
+  --rm-gutter: 20px;
+
+  /* ---------- Corners ---------- */
+  --rm-r-s: 8px;
+  --rm-r-m: 12px;
+  --rm-r-l: 20px;
+  /* A dot, an avatar, a switch. Never a button, never a badge. */
+  --rm-r-round: 999px;
+
+  /* ---------- Sizes ---------- */
+  --rm-touch: 44px;
+  --rm-ctl-s: 36px;
+  --rm-ctl-m: 44px;
+  --rm-ctl-l: 52px;
+  --rm-icon-s: 16px;
+  --rm-icon-m: 20px;
+  --rm-icon-l: 24px;
+  --rm-icon-art: 40px;
+  /* Lucide's own weight on its 24 unit grid; ours are drawn to match. */
+  --rm-icon-stroke: 2;
+
+  /*
+   * ---------- Elevation ----------
+   * Light, not ink: a soft navy shadow under the thing, never a frame
+   * round it. Four steps and no more.
+   *   0  flat on its ground
+   *   1  a card you can pick
+   *   2  a sheet or a menu over the screen
+   *   3  a toast or a dialog over everything
+   */
+  --rm-e-0: none;
+  --rm-e-1: 0 1px 2px rgb(13 23 48 / 8%), 0 6px 16px -6px rgb(13 23 48 / 14%);
+  --rm-e-2: 0 -2px 8px rgb(13 23 48 / 6%), 0 -16px 40px -12px rgb(13 23 48 / 28%);
+  --rm-e-3: 0 2px 6px rgb(5 10 23 / 16%), 0 18px 44px -10px rgb(5 10 23 / 42%);
+  --rm-scrim: rgb(5 10 23 / 56%);
+
+  /*
+   * ---------- Motion ----------
+   *   press   the control answering under the thumb
+   *   fast    a colour or a state changing
+   *   base    something arriving or leaving: a toast, a row, a tab's mark
+   *   slow    a sheet, a scrim, a whole panel
+   *   scene   one screen handing over to the next
+   *
+   *   out     quick away, soft landing: anything arriving
+   *   in      for something leaving
+   *   move    the motto's curve (`--ease-smooth`): calm at both ends, for
+   *           anything that travels
+   *   spring  a small overshoot, kept for the earned thing only
+   */
+  /*
+   * One language with the HUD (ruling of 22 December). A key answers in
+   * `press`; a state changes in `fast`; a panel comes in over `enter` and
+   * goes out over `exit`, and out is always quicker than in. A full-height
+   * sheet may take the `-tall` pair. `base` and `slow` are for a thing that
+   * moves where it stands; `scene` is one place to another, `reveal` a place
+   * shown for the first time.
+   */
+  --rm-dur-press: 90ms;
+  --rm-dur-fast: 140ms;
+  --rm-dur-base: 220ms;
+  --rm-dur-enter: 260ms;
+  --rm-dur-exit: 180ms;
+  --rm-dur-enter-tall: 360ms;
+  --rm-dur-exit-tall: 240ms;
+  --rm-dur-slow: 360ms;
+  --rm-dur-scene: 520ms;
+  --rm-dur-reveal: 760ms;
+  --rm-dur-spin: 800ms;
+  --rm-dur-run: 1200ms;
+  --rm-dur-breathe: 1400ms;
+  --rm-stagger: 40ms;
+  --rm-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --rm-ease-in: cubic-bezier(0.55, 0, 0.75, 0.2);
+  --rm-ease-move: cubic-bezier(0.45, 0, 0.2, 1);
+  --rm-ease-spring: cubic-bezier(0.34, 1.4, 0.5, 1);
+
+  /* What always stands over the live game: ink the room still shows through. */
+  --rm-surface-over: color-mix(in srgb, var(--rm-ink-900) 74%, transparent);
+}
+
+/* ---------- Roles on daylight: the default ground ---------- */
+:root,
+[data-rm='day'] {
+  --rm-surface: var(--rm-day-50);
+  --rm-surface-raised: var(--rm-day-0);
+  --rm-surface-sunken: var(--rm-day-100);
+  --rm-text: var(--rm-ink-900);
+  --rm-text-soft: var(--rm-ink-600);
+  --rm-text-faint: var(--rm-ink-500);
+  /* A divider between rows. Never a frame round a card. */
+  --rm-line: var(--rm-day-200);
+  /* The edge of something you type in or switch: 3 to 1 on its ground. */
+  --rm-edge: var(--rm-ink-400);
+  /* The solid control: ink on daylight. */
+  --rm-fill: var(--rm-ink-900);
+  --rm-fill-hover: var(--rm-ink-800);
+  --rm-fill-press: var(--rm-ink-950);
+  --rm-on-fill: var(--rm-day-0);
+  /* The quiet control: a tint of the ground. */
+  --rm-quiet: color-mix(in srgb, var(--rm-ink-900) 10%, transparent);
+  --rm-quiet-hover: color-mix(in srgb, var(--rm-ink-900) 15%, transparent);
+  --rm-quiet-press: color-mix(in srgb, var(--rm-ink-900) 21%, transparent);
+  --rm-off: var(--rm-day-100);
+  --rm-on-off: var(--rm-ink-400);
+  --rm-earned: var(--rm-gold-800);
+  --rm-ok: var(--rm-ok-600);
+  --rm-warn: var(--rm-warn-700);
+  --rm-bad: var(--rm-bad-700);
+  --rm-link: var(--rm-sky-600);
+  --rm-focus: var(--rm-ink-900);
+  --rm-card-shadow: var(--rm-e-1);
+}
+
+/* ---------- Roles on ink ---------- */
+[data-rm='ink'] {
+  --rm-surface: var(--rm-ink-900);
+  --rm-surface-raised: var(--rm-ink-800);
+  --rm-surface-sunken: var(--rm-ink-950);
+  --rm-text: var(--rm-day-0);
+  --rm-text-soft: var(--rm-mist-200);
+  --rm-text-faint: var(--rm-mist-400);
+  --rm-line: var(--rm-ink-700);
+  --rm-edge: var(--rm-ink-450);
+  --rm-fill: var(--rm-day-0);
+  --rm-fill-hover: var(--rm-day-100);
+  --rm-fill-press: var(--rm-day-200);
+  --rm-on-fill: var(--rm-ink-900);
+  --rm-quiet: color-mix(in srgb, var(--rm-day-0) 13%, transparent);
+  --rm-quiet-hover: color-mix(in srgb, var(--rm-day-0) 19%, transparent);
+  --rm-quiet-press: color-mix(in srgb, var(--rm-day-0) 25%, transparent);
+  --rm-off: var(--rm-ink-800);
+  --rm-on-off: var(--rm-ink-450);
+  --rm-earned: var(--rm-gold-500);
+  --rm-ok: var(--rm-ok-300);
+  --rm-warn: var(--rm-warn-300);
+  --rm-bad: var(--rm-bad-300);
+  --rm-link: var(--rm-sky-300);
+  --rm-focus: var(--rm-day-0);
+  /* On ink a card is told apart by its lighter fill, not by a shadow. */
+  --rm-card-shadow: 0 0 0 0 transparent;
+}
+
+/* Tablet and desktop have the room for the larger step. */
+@media (min-width: 768px) and (min-height: 600px) {
+  :root {
+    --rm-fs-numeral: 6rem;
+    --rm-fs-display: 3.5rem;
+    --rm-fs-title: 2.125rem;
+    --rm-fs-heading: 1.375rem;
+    --rm-fs-lead: 1.125rem;
+    --rm-fs-body: 1rem;
+    --rm-gutter: 32px;
+  }
+}
+
+/* A phone on its side: height is what ran out. 14 px stays the floor. */
+@media (max-height: 560px) {
+  :root {
+    --rm-fs-numeral: 3rem;
+    --rm-fs-display: 1.75rem;
+    --rm-fs-title: 1.375rem;
+    --rm-fs-heading: 1.125rem;
+    --rm-fs-lead: 1rem;
+    --rm-ctl-l: 44px;
+    --rm-gutter: 16px;
+  }
+}
+
+/* Less motion, asked of the phone or chosen in Settings: nothing travels. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --rm-dur-press: 0ms;
+    --rm-dur-fast: 0ms;
+    --rm-dur-base: 0ms;
+    --rm-dur-enter: 0ms;
+    --rm-dur-exit: 0ms;
+    --rm-dur-enter-tall: 0ms;
+    --rm-dur-exit-tall: 0ms;
+    --rm-dur-slow: 0ms;
+    --rm-dur-scene: 0ms;
+    --rm-dur-reveal: 0ms;
+    --rm-stagger: 0ms;
+  }
+}
+
+html[data-motion='reduced'] {
+  --rm-dur-press: 0ms;
+  --rm-dur-fast: 0ms;
+  --rm-dur-base: 0ms;
+  --rm-dur-enter: 0ms;
+  --rm-dur-exit: 0ms;
+  --rm-dur-enter-tall: 0ms;
+  --rm-dur-exit-tall: 0ms;
+  --rm-dur-slow: 0ms;
+  --rm-dur-scene: 0ms;
+  --rm-dur-reveal: 0ms;
+  --rm-stagger: 0ms;
+}

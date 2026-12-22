@@ -1,0 +1,174 @@
+/*
+ * Sheet. Bottom sheet upright; side sheet on a short sideways screen
+ * (max-height 560 px, `SHORT_QUERY` in ui/useMediaQuery.ts) and from 768 px
+ * wide. A solid surface with soft light under it: no glass, no frame.
+ */
+
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  font-family: var(--rm-font);
+  color: var(--rm-text);
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--rm-scrim);
+  animation: fade var(--rm-dur-slow) var(--rm-ease-out) both;
+}
+
+.scrimOut {
+  animation: fadeOut var(--rm-dur-slow) var(--rm-ease-in) both;
+}
+
+.panel {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  max-height: min(88dvh, 100dvh - var(--safe-top) - var(--rm-sp-6));
+  border-radius: var(--rm-r-l) var(--rm-r-l) 0 0;
+  background: var(--rm-surface);
+  box-shadow: var(--rm-e-2);
+  outline: none;
+  transform: translateY(var(--rm-drag, 0));
+  animation: rise var(--rm-dur-slow) var(--rm-ease-move) both;
+}
+
+.panel:focus-visible {
+  outline: none;
+  box-shadow: var(--rm-e-2);
+}
+
+.panelOut {
+  animation: sink var(--rm-dur-slow) var(--rm-ease-in) both;
+}
+
+/* Under the thumb it follows at once; it eases only when let go. */
+.dragging {
+  animation: none;
+}
+
+.header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--rm-sp-3);
+  padding: var(--rm-sp-5) var(--rm-sp-3) var(--rm-sp-2) var(--rm-gutter);
+  touch-action: none;
+}
+
+.grabber {
+  position: absolute;
+  top: var(--rm-sp-2);
+  left: 50%;
+  width: 36px;
+  height: 4px;
+  margin-left: -18px;
+  border-radius: var(--rm-r-round);
+  background: var(--rm-edge);
+  opacity: 0.5;
+}
+
+.titles {
+  flex: 1;
+  min-width: 0;
+}
+
+.title {
+  composes: heading from './type.module.css';
+}
+
+.detail {
+  composes: small from './type.module.css';
+  margin-top: 2px;
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  padding: var(--rm-sp-2) var(--rm-gutter) var(--rm-sp-5);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.body:last-child {
+  padding-bottom: calc(var(--rm-sp-5) + var(--safe-bottom));
+}
+
+.footer {
+  display: flex;
+  gap: var(--rm-sp-3);
+  padding: var(--rm-sp-3) var(--rm-gutter) calc(var(--rm-sp-4) + var(--safe-bottom));
+  background: var(--rm-surface);
+  box-shadow: 0 -1px 0 var(--rm-line);
+}
+
+.footer > * {
+  flex: 1;
+}
+
+/* Sideways on a phone, and anything wide: it comes in from the right. */
+@media (max-height: 560px), (min-width: 768px) {
+  .panel {
+    inset: 0 0 0 auto;
+    width: min(420px, 62vw);
+    max-height: none;
+    padding-right: var(--safe-right);
+    border-radius: var(--rm-r-l) 0 0 var(--rm-r-l);
+    transform: none;
+    animation-name: slideIn;
+  }
+
+  .panelOut {
+    animation-name: slideOut;
+  }
+
+  .header {
+    padding-top: calc(var(--rm-sp-3) + var(--safe-top));
+    touch-action: auto;
+  }
+
+  .grabber {
+    display: none;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fadeOut {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes sink {
+  to {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes slideOut {
+  to {
+    transform: translateX(100%);
+  }
+}

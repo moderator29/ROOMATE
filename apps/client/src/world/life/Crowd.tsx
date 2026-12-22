@@ -13,7 +13,7 @@
  * breath are held back until there is an upright one to build from:
  * `docs/DECISIONS.md`, 11 December.
  *
- * - **Near.** The nearest `CROWD_LOD.nearCount` people within
+ * - **Near.** The nearest `crowdNear` people (`GRAPHICS_TIERS`) within
  *   `nearRadiusMetres` of the camera, on screen, are the full skinned model
  *   (`CrowdNear.tsx`): the player's own clips, stabiliser and life layer.
  *   One draw call each.
@@ -51,6 +51,7 @@ import {
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {
   CROWD_LOD,
+  STRAINED_CROWD_SHARE,
   CYCLING,
   CROWD_MODEL_IDS,
   GROUND_SHADOW,
@@ -71,6 +72,8 @@ import { CrowdNear, type NearCrowd, type NearSlot } from './CrowdNear.tsx';
 import { chooseNear } from './nearTier.ts';
 import { perfStats } from '../../perf/stats.ts';
 import { useProfile } from '../../state/profile.ts';
+import { useGraphicsTier } from '../../render/graphicsTier.ts';
+import { useRelief } from '../../perf/relief.ts';
 import { umbrellaFor, umbrellaGeometry, umbrellaMaterial } from './umbrella.ts';
 import { TalkBubbles, type SaidNow } from './TalkBubbles.tsx';
 import { PROP_KINDS, placeProp, propGeometry, propMaterial } from './crowdProps.ts';
@@ -88,6 +91,8 @@ interface CrowdProps {
   readonly viewerRef: { readonly current: Viewer };
   /** Each citizen's role, by id, for casting. Keepers are cast by counter. */
   readonly rolesRef: { readonly current: ReadonlyMap<string, string> };
+  /** Who a place has cast itself, by id, because who fits where matters there (a cabin's seats). */
+  readonly castRef?: { readonly current: ReadonlyMap<string, CrowdModelId> };
   /**
    * Draw people this far from the camera, and further, as the welded far
    * figure (`crowdBake.ts`, `FarLite`): a few hundred triangles each. Off
@@ -283,6 +288,7 @@ function CrowdDrawn({
   capacity,
   viewerRef,
   rolesRef,
+  castRef,
   lite,
   umbrellas = 0,
   ride,
@@ -353,15 +359,18 @@ function CrowdDrawn({
   const characterId = useProfile((state) => state.characterId);
   const playerModelRef = useRef<CrowdModelId | null>(null);
   playerModelRef.current = crowdModelOf(characterId);
+  /* The scene's own number for as long as it is up: slots hold people, and never move under them. */
+  const { crowdNear: forTier } = useGraphicsTier().settings;
+  const [crowdNear] = useState(forTier);
   const near = useMemo<NearCrowd>(
     () => ({
-      slots: Array.from({ length: CROWD_LOD.nearCount }, () => null),
-      ready: Array.from({ length: CROWD_LOD.nearCount }, () => null),
+      slots: Array.from({ length: crowdNear }, () => null),
+      ready: Array.from({ length: crowdNear }, () => null),
     }),
-    [],
+    [crowdNear],
   );
   const [models, setModels] = useState<readonly (CrowdModelId | null)[]>(() =>
-    Array.from({ length: CROWD_LOD.nearCount }, () => null),
+    Array.from({ length: crowdNear }, () => null),
   );
   const shown = useRef(models);
 
@@ -420,7 +429,9 @@ function CrowdDrawn({
         info = {
           facing: person.facing,
           phase: hashUnit(person.id) * CROWD_LOD.walkFrames,
-          model: castAvoiding(person.id, roles.get(person.id), nearby),
+          model:
+            castRef?.current.get(person.id) ??
+            castAvoiding(person.id, roles.get(person.id), nearby),
           at: { x: person.x, z: person.z },
         };
         drawn.current.set(person.id, info);
@@ -451,8 +462,11 @@ function CrowdDrawn({
     /* The near tier, measured from the camera (`nearTier.ts`). */
     const byId = new Map(visible.map((entry) => [entry.person.id, entry]));
     const cam = camera.position;
+    const room = useRelief.getState().strained
+      ? Math.ceil(crowdNear * STRAINED_CROWD_SHARE)
+      : crowdNear;
     const holders = chooseNear(
-      near.slots.map((slot) => slot?.id ?? null),
+      near.slots.slice(0, room).map((slot) => slot?.id ?? null),
       visible.map(({ person, info }) => ({
         id: person.id,
         d: Math.hypot(
@@ -464,7 +478,7 @@ function CrowdDrawn({
       NEAR_BANDS,
     );
 
-    const wanted = holders.map((id) => (id === null ? null : (byId.get(id)?.info.model ?? null)));
+    const wanted = near.slots.map((_, i) => byId.get(holders[i] ?? '')?.info.model ?? null);
     if (wanted.some((model, i) => model !== null && model !== shown.current[i])) {
       const next = wanted.map((model, i) => model ?? shown.current[i] ?? null);
       shown.current = next;
@@ -632,8 +646,8 @@ function CrowdDrawn({
       }
     }
 
-    holders.forEach((id, i) => {
-      if (id === null) near.slots[i] = null;
+    near.slots.forEach((_, i) => {
+      if ((holders[i] ?? null) === null) near.slots[i] = null;
     });
     if (drawn.current.size > capacity * 2) {
       for (const id of [...drawn.current.keys()]) if (!seen.has(id)) drawn.current.delete(id);

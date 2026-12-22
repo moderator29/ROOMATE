@@ -12,6 +12,7 @@
  */
 
 import { useEffect, useMemo } from 'react';
+import { Matrix4 } from 'three';
 import { ModelBoundary } from '../ModelBoundary.tsx';
 
 import {
@@ -31,6 +32,7 @@ import {
   decal,
   geometryFor,
   paintParts,
+  placeParts,
   type Part,
   type PlacedPart,
   type Surface,
@@ -40,6 +42,7 @@ import { cutDepthMaterial, materialFor, paintedMaterialFor } from './materials.t
 import { BUILDERS } from './registry.ts';
 import { FurnitureModelView } from './FurnitureModel.tsx';
 import { useDressingHere } from '../../perf/arriveLate.ts';
+import { stillCaster } from '../../render/stillCasters.ts';
 
 const DEG = Math.PI / 180;
 /** Footprint area, in square metres, that earns a prop a contact shadow. */
@@ -146,6 +149,11 @@ export interface SceneryProps {
   readonly walls?: readonly PlacedPart[];
   /** The interior's recolouring (`swap.ts`). Every part goes through it. */
   readonly swap?: MaterialSwap;
+  /**
+   * Set where no camera cuts a way through the props, so their shadow never
+   * changes and is kept between frames (`render/stillCasters.ts`).
+   */
+  readonly still?: boolean;
 }
 
 const NO_SWAP: MaterialSwap = {};
@@ -163,6 +171,7 @@ export function Scenery({
   structure,
   walls = NO_WALLS,
   swap = NO_SWAP,
+  still = false,
 }: SceneryProps): React.JSX.Element {
   const wallMeshes = useMemo(
     () => paintParts(walls.map((p) => ({ ...p, part: swapped(p.part, swap) }))),
@@ -245,6 +254,7 @@ export function Scenery({
       ].map(({ mesh, wall }) => (
         <mesh
           key={`${wall ? 'wall|' : ''}${mesh.key}`}
+          ref={still ? stillCaster : null}
           geometry={mesh.geometry}
           material={paintedMaterialFor(mesh.surface, mesh.opacity, wall)}
           castShadow={
@@ -275,14 +285,49 @@ export function Scenery({
         >
           {object.nodes.map((node) => (
             <group key={node.node} name={node.node} position={node.pivot}>
-              {node.parts.map((part, index) => (
-                <PartMesh key={`${node.node}-${index}`} part={part} pivot={node.pivot} />
-              ))}
+              {OWN_MATERIAL_NODES.has(node.node) ? (
+                node.parts.map((part, index) => (
+                  <PartMesh key={`${node.node}-${index}`} part={part} pivot={node.pivot} />
+                ))
+              ) : (
+                <NodeMeshes node={node} />
+              )}
             </group>
           ))}
         </group>
       ))}
     </group>
+  );
+}
+
+/** Nodes something lights part by part (`SceneLife` flickers the television's picture). */
+const OWN_MATERIAL_NODES: ReadonlySet<string> = new Set(['screen']);
+
+/**
+ * Everything on one moving node, a mesh for each surface. The node moves as
+ * a whole, so its parts need not be meshes of their own: the flat's 59 parts
+ * were a draw call each in the picture and another in the shadow map.
+ */
+function NodeMeshes({ node }: { readonly node: MovingNode }): React.JSX.Element {
+  const meshes = useMemo(() => {
+    const [x, y, z] = node.pivot;
+    return paintParts(placeParts(node.parts, new Matrix4().makeTranslation(-x, -y, -z)));
+  }, [node]);
+  useEffect(() => () => meshes.forEach((m) => m.geometry.dispose()), [meshes]);
+  return (
+    <>
+      {meshes.map((mesh) => (
+        <mesh
+          key={mesh.key}
+          geometry={mesh.geometry}
+          material={paintedMaterialFor(mesh.surface, mesh.opacity)}
+          castShadow={mesh.surface === 'solid'}
+          customDepthMaterial={cutDepthMaterial(mesh.surface === 'leaf')}
+          receiveShadow={takesShadow(mesh.surface)}
+          renderOrder={isDecal(mesh.surface) ? 2 : mesh.surface === 'glass' ? 1 : 0}
+        />
+      ))}
+    </>
   );
 }
 

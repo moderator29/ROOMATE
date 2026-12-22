@@ -17,7 +17,7 @@
 import { useMemo, useRef } from 'react';
 import { ModelBoundary } from './ModelBoundary.tsx';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { NeutralToneMapping, PCFShadowMap, Vector3 } from 'three';
+import { AgXToneMapping, PCFShadowMap, Vector3 } from 'three';
 import {
   CAMERA,
   DEFAULT_HOUR,
@@ -44,6 +44,7 @@ import { Surround, planBounds } from './Surround.tsx';
 import { PropEnvironment } from './props/PropEnvironment.tsx';
 import { WinterView } from './outside/WinterView.tsx';
 import { WindowRain } from './WindowRain.tsx';
+import { useGraphicsTier } from '../render/graphicsTier.ts';
 import { WorldLens } from '../film4/WorldLens.tsx';
 
 interface HouseSceneProps {
@@ -241,6 +242,8 @@ export function HouseScene({
     };
   }, [interior, rooms]);
 
+  const { settings } = useGraphicsTier();
+
   /* Held across renders: the water on the glass and the fall outside are built from these. */
   const glass = useMemo(
     () => ({
@@ -256,17 +259,15 @@ export function HouseScene({
       shadows={{ type: PCFShadowMap }}
       dpr={[1, 2]}
       gl={{
-        antialias: true,
+        /* The post stack smooths its own buffer; a second set of samples here is only cost. */
+        antialias: !settings.post,
         powerPreference: 'high-performance',
         /*
-         * R3F defaults to ACES, which is a film curve: it desaturates the
-         * greens and pulls the midtones down, and the flat came out muddy
-         * under it. Reference 04 is flat, clean, saturated colour, which is
-         * what the Khronos neutral curve preserves while still rolling off a
-         * highlight instead of clipping it. The exposure lift is small and
-         * deliberate: the references are a bright room.
+         * The curve the post stack uses, for the tier that has no stack: with
+         * any other here, the room turned yellow the moment a slow phone
+         * stepped down. Where the stack runs it does this itself.
          */
-        toneMapping: NeutralToneMapping,
+        toneMapping: AgXToneMapping,
         toneMappingExposure: LIGHTING.exposure,
       }}
       camera={{

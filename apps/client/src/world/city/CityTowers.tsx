@@ -36,6 +36,7 @@ import {
   PBR_SETS,
   type TowerFacade,
 } from '@roomate/content';
+import { TileBatch } from '../../render/TileBatch.tsx';
 import type { TowerBox } from '@roomate/world';
 import { paintFacade } from './facadeMaps.ts';
 import { towerGeometries } from './towerGeometry.ts';
@@ -133,10 +134,18 @@ interface CityTowersProps {
   readonly shadows: boolean;
   /** The street's hour: which sky the glass mirrors and the haze is coloured by. */
   readonly hour: number;
+  /** Which towers nobody gets near (`towerReach.ts`); none, for a film or a train. */
+  readonly far?: (box: TowerBox) => boolean;
 }
 
-export function CityTowers({ boxes, night, shadows, hour }: CityTowersProps): React.JSX.Element {
-  const geometries = useMemo(() => towerGeometries(boxes), [boxes]);
+export function CityTowers({
+  boxes,
+  night,
+  shadows,
+  hour,
+  far,
+}: CityTowersProps): React.JSX.Element {
+  const geometries = useMemo(() => towerGeometries(boxes, far), [boxes, far]);
   const metal = useMemo(
     () =>
       withHaze(
@@ -256,45 +265,23 @@ export function CityTowers({ boxes, night, shadows, hour }: CityTowersProps): Re
 
   useEffect(
     () => () => {
-      for (const geometry of geometries.facades.values()) geometry.dispose();
-      geometries.metal.dispose();
-      geometries.glow.dispose();
-      geometries.matte.dispose();
-      geometries.stone.dispose();
+      const { facades, metal: frames, glow: lights, matte: roofs, stone: piers } = geometries;
+      for (const tiles of [...facades.values(), frames, lights, roofs, piers])
+        for (const tile of tiles) tile.dispose();
     },
     [geometries],
   );
 
+  const both = { castShadow: shadows, receiveShadow: shadows };
   return (
     <group>
-      {[...geometries.facades.entries()].map(([facade, geometry]) => (
-        <mesh
-          key={facade}
-          geometry={geometry}
-          material={facadeMaterial(facade)}
-          castShadow={shadows}
-          receiveShadow={shadows}
-        />
+      {[...geometries.facades.entries()].map(([facade, tiles]) => (
+        <TileBatch key={facade} tiles={tiles} material={facadeMaterial(facade)} {...both} />
       ))}
-      <mesh
-        geometry={geometries.metal}
-        material={metal}
-        castShadow={shadows}
-        receiveShadow={shadows}
-      />
-      <mesh geometry={geometries.glow} material={glow} />
-      <mesh
-        geometry={geometries.matte}
-        material={matte}
-        castShadow={shadows}
-        receiveShadow={shadows}
-      />
-      <mesh
-        geometry={geometries.stone}
-        material={stone}
-        castShadow={shadows}
-        receiveShadow={shadows}
-      />
+      <TileBatch tiles={geometries.metal} material={metal} {...both} />
+      <TileBatch tiles={geometries.glow} material={glow} castShadow={false} receiveShadow={false} />
+      <TileBatch tiles={geometries.matte} material={matte} {...both} />
+      <TileBatch tiles={geometries.stone} material={stone} {...both} />
     </group>
   );
 }

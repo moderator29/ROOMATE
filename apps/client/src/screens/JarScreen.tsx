@@ -133,7 +133,12 @@ export function JarScreen(): React.JSX.Element {
             <Figure
               label={t('jar.balance.label')}
               value={
-                <Coins amountMinor={wallet.balanceMinor} size="hero" testId="jar-balance-amount" />
+                <Coins
+                  exact
+                  amountMinor={wallet.balanceMinor}
+                  size="hero"
+                  testId="jar-balance-amount"
+                />
               }
               notes={[
                 Number.isFinite(runway)
@@ -143,7 +148,7 @@ export function JarScreen(): React.JSX.Element {
                   ? [
                       <>
                         {t('jar.stash.held')}
-                        <Coins amountMinor={potMinor} size="small" />
+                        <Coins exact amountMinor={potMinor} size="small" />
                       </>,
                     ]
                   : []),
@@ -208,7 +213,7 @@ export function JarScreen(): React.JSX.Element {
               />
               <span className={styles.goalNote}>
                 {goal.reached ? t('jar.goal.reached') : t('jar.goal.short')}
-                {goal.reached ? null : <Coins amountMinor={goal.shortMinor} size="small" />}
+                {goal.reached ? null : <Coins exact amountMinor={goal.shortMinor} size="small" />}
               </span>
             </button>
           )}

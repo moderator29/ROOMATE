@@ -16,6 +16,7 @@ import {
   Gamepad2 as LucideGamepad2,
   Hand as LucideHand,
   Keyboard as LucideKeyboard,
+  Link as LucideLink,
   LogIn as LucideLogIn,
   Check as LucideCheck,
   Mail as LucideMail,
@@ -36,6 +37,7 @@ import {
   X as LucideX,
   Briefcase as LucideBriefcase,
   Bus as LucideBus,
+  CameraOff as LucideCameraOff,
   Car as LucideCar,
   ChevronLeft as LucideChevronLeft,
   ChevronRight as LucideChevronRight,
@@ -57,6 +59,7 @@ import {
 import { familyIcon } from './family.tsx';
 
 export const ArrowUp = familyIcon(LucideArrowUp);
+export const Link = familyIcon(LucideLink);
 export const BookOpen = familyIcon(LucideBookOpen);
 export const ChevronDown = familyIcon(LucideChevronDown);
 export const Coins = familyIcon(LucideCoins);
@@ -83,6 +86,7 @@ export const VolumeX = familyIcon(LucideVolumeX);
 export const X = familyIcon(LucideX);
 export const Briefcase = familyIcon(LucideBriefcase);
 export const Bus = familyIcon(LucideBus);
+export const CameraOff = familyIcon(LucideCameraOff);
 export const Car = familyIcon(LucideCar);
 export const ChevronLeft = familyIcon(LucideChevronLeft);
 export const ChevronRight = familyIcon(LucideChevronRight);

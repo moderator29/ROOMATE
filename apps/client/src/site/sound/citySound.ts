@@ -1,70 +1,102 @@
 /**
- * The city at night under the site, off until somebody asks for it.
+ * The day under the site, off until somebody asks for it.
  *
- * One quiet loop the game already owns (`tone-night-city`, made in
- * `tools/audio/make-sounds.ts`), played through a plain audio element so
- * the landing never loads the game's sound engine. It starts only from a
- * tap on the sound key, which is also what lets an iPhone play it, fades
- * in and out instead of cutting, and rests while the tab is hidden.
+ * Quiet loops the game already owns (`tools/audio/make-sounds.ts`), one for
+ * each hour of the page: the street, the flat, birds at noon, the fridge at
+ * three. Scrolling into another hour fades one into the next. They play
+ * through plain audio elements, so the landing never loads the game's sound
+ * engine, and a loop is fetched only when its hour comes with the sound on.
+ * It starts only from a tap on the sound key, which is also what lets an
+ * iPhone play it, and rests while the tab is hidden.
  */
 
 import { create } from 'zustand';
+import type { StopId } from '../copy/landing.ts';
+import { useDay } from '../day/dayClock.ts';
 
-const SRC = '/assets/audio/tone-night-city.mp3';
+const AT = '/assets/audio';
+const TONE: Readonly<Record<StopId, string>> = {
+  top: 'tone-street',
+  's-flat': 'tone-room',
+  's-characters': 'tone-room',
+  's-day': 'tone-room',
+  's-world': 'tone-birdsong',
+  's-gameplay': 'tone-street',
+  's-together': 'tone-room',
+  's-coming': 'tone-night-city',
+  's-tomorrow': 'tone-row-night',
+  's-news': 'tone-night',
+  's-early': 'tone-night',
+  's-faq': 'fridge-hum',
+  's-final': 'tone-birdsong',
+};
 /** Under the page, never over it. */
 const LEVEL = 0.35;
-const FADE_MS = 900;
+const FADE_MS = 1200;
 const STEP_MS = 50;
 
-let player: HTMLAudioElement | null = null;
+const players = new Map<string, HTMLAudioElement>();
 let fader = 0;
 
-function fadeTo(target: number, then?: () => void): void {
-  const audio = player;
-  if (audio === null) return;
+/** What should be heard now; nothing when it is off or the tab is hidden. */
+function wanted(): string | null {
+  if (!useCitySound.getState().on || document.visibilityState === 'hidden') return null;
+  return TONE[useDay.getState().stop];
+}
+
+/** Every loop moves to its level together, so one hour runs into the next. */
+function mix(): void {
   window.clearInterval(fader);
   const step = (LEVEL * STEP_MS) / FADE_MS;
   fader = window.setInterval(() => {
-    const next =
-      audio.volume < target
-        ? Math.min(target, audio.volume + step)
-        : Math.max(target, audio.volume - step);
-    audio.volume = next;
-    if (next === target) {
-      window.clearInterval(fader);
-      then?.();
+    const now = wanted();
+    let moving = false;
+    for (const [tone, audio] of players) {
+      const target = tone === now ? LEVEL : 0;
+      if (audio.volume === target) {
+        if (target === 0 && !audio.paused) audio.pause();
+        continue;
+      }
+      moving = true;
+      audio.volume =
+        audio.volume < target
+          ? Math.min(target, audio.volume + step)
+          : Math.max(target, audio.volume - step);
     }
+    if (!moving) window.clearInterval(fader);
   }, STEP_MS);
 }
 
-function start(): Promise<void> {
-  if (player === null) {
-    player = new Audio(SRC);
-    player.loop = true;
-    player.preload = 'auto';
-    document.addEventListener('visibilitychange', rest);
+function play(): Promise<void> {
+  const tone = wanted();
+  mix();
+  if (tone === null) return Promise.resolve();
+  let audio = players.get(tone);
+  if (audio === undefined) {
+    audio = new Audio(`${AT}/${tone}.mp3`);
+    audio.loop = true;
+    audio.volume = 0;
+    players.set(tone, audio);
   }
-  player.volume = 0;
-  return player.play().then(() => {
-    fadeTo(LEVEL);
+  return audio.paused ? audio.play() : Promise.resolve();
+}
+
+/** A browser that says no leaves the key showing silence. */
+function follow(): void {
+  play().catch(() => {
+    useCitySound.setState({ on: false });
   });
 }
 
-function stop(): void {
-  fadeTo(0, () => player?.pause());
-}
+let following = false;
 
-/** Hidden tab: silence. Back again: the city again, if it was on. */
-function rest(): void {
-  if (!useCitySound.getState().on) return;
-  if (document.visibilityState === 'hidden') {
-    window.clearInterval(fader);
-    player?.pause();
-  } else {
-    void start().catch(() => {
-      useCitySound.setState({ on: false });
-    });
-  }
+function begin(): void {
+  if (following) return;
+  following = true;
+  document.addEventListener('visibilitychange', follow);
+  useDay.subscribe((day, before) => {
+    if (day.stop !== before.stop && useCitySound.getState().on) follow();
+  });
 }
 
 export interface CitySoundStore {
@@ -75,15 +107,8 @@ export interface CitySoundStore {
 export const useCitySound = create<CitySoundStore>((set, get) => ({
   on: false,
   toggle: () => {
-    if (get().on) {
-      set({ on: false });
-      stop();
-      return;
-    }
-    set({ on: true });
-    /* A browser that still says no leaves the key showing silence. */
-    start().catch(() => {
-      set({ on: false });
-    });
+    set({ on: !get().on });
+    begin();
+    follow();
   },
 }));

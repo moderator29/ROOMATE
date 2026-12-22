@@ -93,6 +93,7 @@ import { useGraphicsTier } from '../render/graphicsTier.ts';
 import { RenderFoundation } from '../render/foundation/RenderFoundation.tsx';
 import { SurfaceStreamer } from '../render/SurfaceStreamer.tsx';
 import { CityPost } from './city/CityPost.tsx';
+import { beyondReach } from './city/towerReach.ts';
 import { TowerShadows } from './city/TowerShadows.tsx';
 import { RowPaving } from './city/RowPaving.tsx';
 import { StreetLevelView, streetLevelAsked } from '../render/StreetLevelView.tsx';
@@ -278,6 +279,10 @@ export function StreetScene({
    * shadows, the post stack and the streamed surfaces it draws.
    */
   const { tier, settings } = useGraphicsTier();
+  const farTower = useMemo(
+    () => beyondReach(MARKET_ROW_LAYOUT, settings.towerReliefM),
+    [settings.towerReliefM],
+  );
   const streetLevel = useMemo(() => streetLevelAsked(), []);
   const winter = useMemo(() => winterAsked(), []);
   /* A winter afternoon is short: the light runs ahead of the clock (`winter/light.ts`). */
@@ -534,18 +539,24 @@ export function StreetScene({
             viewerRef={viewer}
           />
         ) : null}
-        <CityTowers
-          boxes={MARKET_ROW_CITY_BOXES}
-          night={sky.night}
-          shadows={settings.shadows}
-          hour={sky.hour}
-        />
-        <TowerShadows boxes={MARKET_ROW_CITY_BOXES} hour={sky.hour} focusRef={focusRef} />
-        <CitySigns signs={MARKET_ROW_SIGNS} night={sky.night} />
-        <FacadeSigns signs={MARKET_ROW_FACADE_SIGNS} night={sky.night} />
-        <Festoons night={sky.night} />
-        <StreetBanners plan={MARKET_ROW_BANNERS} night={sky.night} />
-        <StreetBanners plan={MARKET_ROW_TOWER_SIGNS} night={sky.night} />
+        {/* Named, so a staged still can clear the skyline and the road (`stills/`). */}
+        <group name="street-skyline">
+          <CityTowers
+            boxes={MARKET_ROW_CITY_BOXES}
+            night={sky.night}
+            shadows={settings.shadows}
+            hour={sky.hour}
+            far={farTower}
+          />
+          <TowerShadows boxes={MARKET_ROW_CITY_BOXES} hour={sky.hour} focusRef={focusRef} />
+          <CitySigns signs={MARKET_ROW_SIGNS} night={sky.night} />
+          <FacadeSigns signs={MARKET_ROW_FACADE_SIGNS} night={sky.night} />
+        </group>
+        <group name="street-banners">
+          <Festoons night={sky.night} />
+          <StreetBanners plan={MARKET_ROW_BANNERS} night={sky.night} />
+          <StreetBanners plan={MARKET_ROW_TOWER_SIGNS} night={sky.night} />
+        </group>
         <HeroCorner layout={MARKET_ROW_LAYOUT} winter={winter} night={sky.night} />
         {streetLevel ? (
           <StreetLevelView motionRef={motionRef} />
@@ -575,27 +586,29 @@ export function StreetScene({
           viewerRef={viewer}
         />
         <Planting plants={MARKET_ROW_PLANTING.plants} weather={weather.id} winter={winter} />
-        <Traffic
-          drivenRef={fleetDriven}
-          lanes={lanes}
-          seed={MARKET_ROW_LAYOUT.def.seed}
-          hours={clockSky.hour}
-          signals={signals}
-          clockRef={signalClock}
-          parked={parked}
-          walkersRef={walkers}
-          viewerRef={viewer}
-          snow={winter}
-          {...(filming || filmShot !== null ? { lensClearM: CITY_FILM.lensClearM } : {})}
-        />
-        <Cyclists
-          lanes={cycleLanes}
-          seed={MARKET_ROW_LAYOUT.def.seed}
-          hours={clockSky.hour}
-          signals={signals}
-          clockRef={signalClock}
-          link={bikeRide}
-        />
+        <group name="street-traffic">
+          <Traffic
+            drivenRef={fleetDriven}
+            lanes={lanes}
+            seed={MARKET_ROW_LAYOUT.def.seed}
+            hours={clockSky.hour}
+            signals={signals}
+            clockRef={signalClock}
+            parked={parked}
+            walkersRef={walkers}
+            viewerRef={viewer}
+            snow={winter}
+            {...(filming || filmShot !== null ? { lensClearM: CITY_FILM.lensClearM } : {})}
+          />
+          <Cyclists
+            lanes={cycleLanes}
+            seed={MARKET_ROW_LAYOUT.def.seed}
+            hours={clockSky.hour}
+            signals={signals}
+            clockRef={signalClock}
+            link={bikeRide}
+          />
+        </group>
         <HeroVehicles parked={owned.models} riding={riding} drivenRef={driven} braking={braking} />
         {/*
         Fairlight Square: the park and the venue's terrace, drawn only
@@ -603,20 +616,24 @@ export function StreetScene({
       */}
         <SquareView layout={MARKET_ROW_LAYOUT} viewerRef={viewer} />
         {/* The Loop's stops, each with its live Tailway departure panel (Lane 14). */}
-        <KerbBoards />
-        <CityLife
-          layout={MARKET_ROW_LAYOUT}
-          market={MARKET_ROW_MARKET}
-          viewerRef={viewer}
-          hours={hour}
-          day={today}
-          weather={weather.id}
-          onSky={setSky}
-          signalClockRef={signalClock}
-          ride={bikeRide}
-          breathe={winter}
-          snowCrew={winter}
-        />
+        <group name="street-boards">
+          <KerbBoards />
+        </group>
+        <group name="street-crowd">
+          <CityLife
+            layout={MARKET_ROW_LAYOUT}
+            market={MARKET_ROW_MARKET}
+            viewerRef={viewer}
+            hours={hour}
+            day={today}
+            weather={weather.id}
+            onSky={setSky}
+            signalClockRef={signalClock}
+            ride={bikeRide}
+            breathe={winter}
+            snowCrew={winter}
+          />
+        </group>
         {/*
         The street draws without a shadow map, so without this the raccoon
         is a sticker laid on the pavement — the founder's own reading of

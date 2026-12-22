@@ -123,6 +123,7 @@ const {
   lidTilt,
   squintLift,
   browLight,
+  browStep,
   browDark,
   lidLift,
 } = FACE_DRAW;
@@ -373,13 +374,17 @@ if (vRoomateMask > 0.01 && roomateFaceStyle.z > 0.5) {
     // Behind shades the brow is bigger, so its edge is softer: fur, not paint.
     float browSoft = max(0.0012, w * roomateFaceF.z);
     float brow = roomateCover(d, px, browSoft);
-    // Drawn to stand out from the fur under them: on a dark mask the brow
-    // goes light, and a dark brow on pale fur keeps its own colour.
+    // Always his own colour. Where the fur under it is as dark, the shape
+    // carries it and its value moves one small step off the fur, never to a
+    // pale patch: the Boss is deep brown all over, brows too.
     const vec3 lum = vec3(0.299, 0.587, 0.114);
     float under = dot(col, lum);
     float own = dot(roomateFaceBrowColour, lum);
-    vec3 far = under > 0.45 ? ${rgb(browDark)} : ${rgb(browLight)};
-    vec3 bc = mix(far, roomateFaceBrowColour, smoothstep(0.22, 0.4, abs(own - under)));
+    float seenUnder = sqrt(max(under, 0.0));
+    float seenOwn = sqrt(max(own, 0.0001));
+    float side = seenOwn <= seenUnder && seenUnder > ${n(browStep * 2)} ? -1.0 : 1.0;
+    float apart = seenUnder + side * max(side * (seenOwn - seenUnder), ${n(browStep)});
+    vec3 bc = roomateFaceBrowColour * (apart * apart) / max(own, 0.0001);
     bc *= 0.88 + 0.24 * roomateNoise(p * 220.0);
     // A soft edge in the other tone, so the stroke reads at any size.
     float edge = roomateCover(d - w * 0.28, px, browSoft) * (1.0 - brow) * (1.0 - roomateFaceF.z);

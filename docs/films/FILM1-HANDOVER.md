@@ -8,16 +8,16 @@ Paused on the founder's order so Films 3 and 4 get the machine. Nothing is rende
 
 Picture captured (1280x720, 30 fps, 100-frame chunks, each checked for frame count and a blank picture):
 
-| Set | Frames | Done |
-| --- | --- | --- |
-| 10 nextdoor (knock at 3C) | 318 | all, joined |
-| 11 nurseflat (inside 3C) | 270 | all, joined |
-| 16 lobby (Tern House) | 228 | all, joined |
-| 15 cab | 420 | 0 to 300 (chunks 00000, 00100, 00200); 300 to 420 left |
-| 17 lift | 336 | 0 to 100; 100 to 336 left |
-| 19 studio | 216 | 100 to 200 only; 0 to 100 and 200 to 216 left |
-| 18 friend (bell at 12A, hug) | 408 | none |
-| 00 hook to 09 landlord, 12 stairwell to 14 ride, 20 mall to 23 endcard | about 9,150 | none |
+| Set                                                                    | Frames      | Done                                                   |
+| ---------------------------------------------------------------------- | ----------- | ------------------------------------------------------ |
+| 10 nextdoor (knock at 3C)                                              | 318         | all, joined                                            |
+| 11 nurseflat (inside 3C)                                               | 270         | all, joined                                            |
+| 16 lobby (Tern House)                                                  | 228         | all, joined                                            |
+| 15 cab                                                                 | 420         | 0 to 300 (chunks 00000, 00100, 00200); 300 to 420 left |
+| 17 lift                                                                | 336         | 0 to 100; 100 to 336 left                              |
+| 19 studio                                                              | 216         | 100 to 200 only; 0 to 100 and 200 to 216 left          |
+| 18 friend (bell at 12A, hug)                                           | 408         | none                                                   |
+| 00 hook to 09 landlord, 12 stairwell to 14 ride, 20 mall to 23 endcard | about 9,150 | none                                                   |
 
 About 1,220 of 11,343 frames are done. The rest is about 100 chunks, roughly 5 hours with the machine to itself.
 
@@ -38,32 +38,32 @@ Serve the client with Vite: `pnpm --filter @roomate/client exec vite --port <por
 
 ## Sets (n, id, kind, film frames)
 
-| n | id | kind | frames | status |
-|---|----|------|--------|--------|
-| 00 | hook | main | 0–132 | done |
-| 01 | motto | main | 132–312 | done |
-| 02 | lineup | main | 312–1596 | 900 of 1284 done (chunks 0, 300, 600) |
-| 03 | select | main | 1596–1812 | missing |
-| 04 | aerial | main | 1812–2016 | missing |
-| 05 | morning | main | 2016–3012 | missing |
-| 06 | night | main | 3012–3930 | missing |
-| 07 | bedroom | take | 3930–4530 | missing |
-| 08 | laundry | take | 4530–5070 | missing |
-| 09 | landlord | take | 5070–5790 | missing |
-| 10 | nextdoor | take | 5790–6108 | missing (new: the knock at 3C) |
-| 11 | nurseflat | take | 6108–6378 | missing (new: inside Flat 3C) |
-| 12 | stairwell | take | 6378–6858 | missing |
-| 13 | street | take | 6858–7518 | missing (sleet) |
-| 14 | ride | main | 7518–7908 | missing |
-| 15 | cab | main | 7908–8328 | missing (new: hail a cab, back seat) |
-| 16 | lobby | take | 8328–8556 | missing (new: Tern House lobby) |
-| 17 | lift | main | 8556–8892 | missing (new: inside the lift) |
-| 18 | friend | take | 8892–9300 | missing (new: the bell at 12A) |
-| 19 | studio | take | 9300–9516 | missing (new: inside Studio 12A) |
-| 20 | mall | main | 9516–10158 | missing |
-| 21 | roof | take | 10158–10518 | missing (sleet) |
-| 22 | evening | main | 10518–11148 | missing |
-| 23 | endcard | main | 11148–11343 | missing |
+| n   | id        | kind | frames      | status                                |
+| --- | --------- | ---- | ----------- | ------------------------------------- |
+| 00  | hook      | main | 0–132       | done                                  |
+| 01  | motto     | main | 132–312     | done                                  |
+| 02  | lineup    | main | 312–1596    | 900 of 1284 done (chunks 0, 300, 600) |
+| 03  | select    | main | 1596–1812   | missing                               |
+| 04  | aerial    | main | 1812–2016   | missing                               |
+| 05  | morning   | main | 2016–3012   | missing                               |
+| 06  | night     | main | 3012–3930   | missing                               |
+| 07  | bedroom   | take | 3930–4530   | missing                               |
+| 08  | laundry   | take | 4530–5070   | missing                               |
+| 09  | landlord  | take | 5070–5790   | missing                               |
+| 10  | nextdoor  | take | 5790–6108   | missing (new: the knock at 3C)        |
+| 11  | nurseflat | take | 6108–6378   | missing (new: inside Flat 3C)         |
+| 12  | stairwell | take | 6378–6858   | missing                               |
+| 13  | street    | take | 6858–7518   | missing (sleet)                       |
+| 14  | ride      | main | 7518–7908   | missing                               |
+| 15  | cab       | main | 7908–8328   | missing (new: hail a cab, back seat)  |
+| 16  | lobby     | take | 8328–8556   | missing (new: Tern House lobby)       |
+| 17  | lift      | main | 8556–8892   | missing (new: inside the lift)        |
+| 18  | friend    | take | 8892–9300   | missing (new: the bell at 12A)        |
+| 19  | studio    | take | 9300–9516   | missing (new: inside Studio 12A)      |
+| 20  | mall      | main | 9516–10158  | missing                               |
+| 21  | roof      | take | 10158–10518 | missing (sleet)                       |
+| 22  | evening   | main | 10518–11148 | missing                               |
+| 23  | endcard   | main | 11148–11343 | missing                               |
 
 The finished chunks are in `/tmp/claude-0/s/645978994928/scratchpad/l2f1/`:
 

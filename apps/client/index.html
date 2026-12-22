@@ -6,10 +6,10 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
     />
-    <meta name="theme-color" content="#171233" />
+    <meta name="theme-color" content="#050a17" />
     <meta
       name="description"
-      content="ROOMATE: Life in the Trenches. Four raccoons, one flat, one rent day."
+      content="A raccoon life sim about sharing a flat, paying the rent and surviving the day. Free in your browser."
     />
     <link rel="icon" href="/favicon.png" sizes="32x32" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
@@ -26,11 +26,8 @@
     <meta name="apple-mobile-web-app-title" content="ROOMATE" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="ROOMATE: Life in the Trenches" />
-    <meta
-      property="og:description"
-      content="Four raccoons, one flat, one rent day. Survive. Decide. Repeat."
-    />
-    <meta property="og:image" content="/og.png" />
+    <meta property="og:description" content="Someone ate your breakfast. Free in your browser." />
+    <meta property="og:image" content="/share/home.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -45,9 +42,47 @@
       html,
       body {
         margin: 0;
-        background: #171233;
+        background: #050a17;
+      }
+
+      html[data-boot='site'],
+      html[data-boot='site'] body {
+        background: #f3f7fc;
       }
     </style>
+    <!--
+      The site opens on snow, not on the game's night, and its first picture
+      is asked for before the script that draws it. The game's addresses get
+      neither. The paths are `HERO_SCENE` and `HERO_CAST` in
+      `src/site/media/landingPictures.ts`; `heroPreload.test.ts` holds them
+      together.
+    -->
+    <script>
+      (function () {
+        var path = location.pathname;
+        /* The plain cases only; `siteRoute.ts` decides, this just gets ahead. */
+        if (!/^\/(guide|faq|collections|privacy|terms|rules)?$/.test(path)) return;
+        if (location.search !== '' || /^#(?!s-|top)./.test(location.hash)) return;
+        if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) return;
+        document.documentElement.dataset.boot = 'site';
+        if (path !== '/') return;
+        var shape = matchMedia('(max-aspect-ratio: 1/1)').matches ? 'tall' : 'wide';
+        function ask(href, as, type) {
+          var link = document.createElement('link');
+          link.rel = 'preload';
+          link.as = as;
+          link.href = href;
+          if (type) {
+            link.type = type;
+            link.crossOrigin = '';
+          } else link.fetchPriority = 'high';
+          document.head.appendChild(link);
+        }
+        ask('/media/landing/hero-' + shape + '-empty.webp', 'image');
+        ask('/media/landing/hero-' + shape + '-cast.webp', 'image');
+        ask('/fonts/mona-sans-latin.woff2', 'font', 'font/woff2');
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

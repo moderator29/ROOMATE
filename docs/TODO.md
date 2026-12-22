@@ -1,3 +1,122 @@
+# THE TRANSFORMATION (from 22 December 2026)
+
+Founder: `docs/refs/chat-prompts/2026-12-22-living-universe-transformation.md`. Shared brief: `docs/team/TRANSFORMATION.md`. Agents: `docs/team/REGISTER.md`. Base branch `claude/blissful-cray-scx7vo` (`fix-21dec` locally). Bar: 8 out of 10 in every area, looked at in the running game. Never main, never a deploy, no Vercel previews, nothing spent.
+
+Every ask he made on 21 and 22 December, with its status and proof: `docs/founder/ASKS-LEDGER.md` (190 rows; lane `d22-ledger`). The sub-lists below were brought level with it on 22 December at 07:30 UTC. "On the lane" means pushed to that branch and not yet merged into the base.
+
+Priority A, the core experience:
+
+- [ ] `motion` (B): action audit with frame sequences; locomotion blending, starts, stops, turns, no foot slide; gait and idle life per personality; one action system for every object; sleep that looks like a person sleeping; sitting per furniture; chores that look like the chore
+  - [x] Audit with pictures of sleep before and after (`docs/team/motion-audit.md`, on the lane)
+  - [x] A standing clip of his own for each of the cast (`adcd813c`, on the lane)
+  - [ ] Sleep: rebuilt in beats with the bed's own duvet (`84c6dd29`, on the lane); waiting to be accepted and merged (ledger A-024)
+  - [ ] Next, none started: walking without foot slide, starts, stops and turns (A-026, A-028); a gait per raccoon (A-027); chores (A-029); one action system that sends `claim` and `release` (A-030); sitting poses per seat (A-025); faces (A-032)
+- [ ] `controls` (B): the "moves by itself" report traced and fixed with tests; camera framing and distance per device; zoom; interior and exterior transitions; wall and roof fading
+  - [x] "Moves by itself": ten causes fixed, on the base (`docs/team/controls-report.md`, `tests/e2e/controls-rest.spec.ts`, merge `2ab06c3b`)
+  - [x] Gamepad and keyboard as first-class devices (`apps/client/src/input/gamepad.ts`)
+  - [x] On the lane, not merged: zoom kept where the player left it (`24141da8`, `7913c7b2`); walls and furniture in the way fade (`7122e4c4`); wide holds framed (`644da964`); gamepad camera (`a5e43d09`)
+  - [ ] Next: an outdoor camera for Fern Close (world's row 14); the camera on the sleeper; browser tests for causes R7 and R9; a run on a real phone (needs the founder, A-051)
+- [ ] `bodies` (A): doors that block and open, seat contract, cabin passengers, knocking, traffic that stops for bodies, camera through walls; `docs/team/bodies-contract.md`
+  - [x] On the base: faces keep their shape (`14bbb2ce`); a changed raccoon on a stage is seated afresh (`c73a9db0`)
+  - [x] On the lane, not merged: nobody walks through anybody indoors (`b5e382dc`); what is drawn on the floor is solid (`69c2d044`); every way to sit or lie is on its anchor (`8801aa07`); carrying on the spot stays on the spot (`2d4ef70a`)
+  - [ ] Next: door leaf, frame and lever with `world` (A-041); doors seen the same by every player (A-048); the films' faults shown fixed in a new render (waits for the founder, A-160)
+- [ ] `upright` (A, the HUD lane): top status, objective, Play Together, task list, joystick and action tray, compact with 44 px targets; contextual prompts; every screen upright
+  - [x] On the lane, not merged: ink keys at 36 and 40 px pressed at 44, gold on the main action only, a folding objective, one room chip, locked rows that say why, the streak flame (`docs/recommendations/upright.md` rows 1 to 7; pictures `docs/screens/d21-upright/after/`)
+  - [x] The phone is the five places (`9265b0b0`, on the lane)
+  - [ ] Next: keys that sleep when unused, a stick the player can move and size, one queue for notices (`upright.md` rows 8 to 12); HUD tested in shops, mini-games and multiplayer (A-073); his circled screenshot (A-063)
+- [ ] `design` (B): shared tokens, components, icon family, motion rules (`docs/design/SYSTEM.md`); loading, title, sign-in, character creation, first entry rebuilt
+  - [x] On the base: tokens, kit, `docs/design/SYSTEM.md`, the `oneLook` guard, the values-only remap (`242fcd12`)
+  - [x] On the lane, not merged: character creation rebuilt on the kit (`027354a2`, `87758a16`; `docs/screens/t22-design/create/`); `docs/design/JOURNEYS.md`; `docs/refs/library/README.md` started
+  - [ ] Next, none started: loading, title, sign-in and first entry to the flat (A-076); the menu shell as five places (A-082); dialogs, toasts and settings onto the kit (A-086); several directions compared (A-079, no page found)
+- [ ] `frame` (A): frame cost fixes seen in a browser; `docs/perf/RULES.md` kept as the budget every lane obeys
+  - [x] On the base: the city in one batch a material, culled by tile (`154d38b8`); roads 181k triangles to 64k (`ccf5ad4d`); the clock no longer redraws the app (`e55f17e3`)
+  - [ ] On the lane: the street's crowd planned once (`bb9b0fc6`); a thumb timer (`45bc3a72`). A frame rate on a real phone needs the founder (A-149)
+- [ ] `load` (A): time to playable, frozen flat after the card, shader stalls, memory; `docs/perf/LOADING-RULES.md`
+  - [x] On the base: the flat's picture is there for the wait (`c500eb8f`); no black arrivals (`3dcd345b`)
+  - [ ] On the lane: old canvases let go (`fab84099`), the one-canvas plan (`docs/perf/ONE-CANVAS.md`), a late raccoon fades up (`659dde81`)
+
+Priority B, connected lifestyle systems:
+
+- [ ] `commerce` (B): shops, wardrobe, inventory, wallet, history, streak and progression, wired end to end; suits and outfits that fit and survive a reload
+  - [x] On the base: one till with an intent id, so no double charge (`packages/sim/src/items/till.ts`, `till.test.ts`); only things with real art are sold; the shop on the kit (`f91f996e`); audit `docs/team/commerce-audit.md`
+  - [x] On the lane: the old account wallet removed, Send Coin through the purse (`28d6c025`)
+  - [ ] Next: the client mirror of the purse, so money and owned things leave the device (A-095, A-098); shops with their own character and a bag that sorts (A-099, A-100); reasons to return beyond the streak (A-102, no owner yet)
+  - [ ] `garments` (B, lane `t22-garments`, agent 14): the Banker's suit lifted and fitted to any raccoon (`35330c5b`, on the lane); 103 worn things still have no real model (`docs/team/garment-inventory.md`, A-092)
+- [ ] `backend` (B): validation of every message, persistence, shared objects, reconnection, honest scale plan with measurements
+  - [x] One gate for every message; hostile-payload, flood and oversize tests (`gate.test.ts`)
+  - [x] Shared holds in room state; multi-client tests with a killed socket (`holdsRoom.test.ts`)
+  - [x] Poses stopped at walls, a run's pace indoors
+  - [x] Audit `docs/team/backend-audit.md`; contract `docs/team/backend-contract.md`
+  - [x] One server purse behind one small store (memory, files); HTTP and room transport into the same handler (`docs/team/purse-contract.md`)
+  - [x] The buy path is commerce's `buyOnce`, priced by `priceOf`; flat pocket money, tickets, stays and garage on the purse; room-memory purse deleted
+  - [x] Worn outfit on `PlayerState`; wear and take-off intents; purse pushed to its owner
+  - [x] Spin decided by the server; a gift as one write; claim carries the wardrobe (switched off), cap worked out from the wages
+  - [x] Purse migration with row level security and SQL test (repo only; never applied to the hosted project)
+  - [x] Load tool `tools/load`, measured runs, `docs/team/SCALE-PLAN.md`
+  - [ ] Client mirror of the purse and the claim's client half (`commerce`); `claim` and `release` sent by the action system (`motion`); spin screen calls the server
+  - [x] Postgres store adapter behind `PURSE_DATABASE_URL`, tested in CI as a least-privilege role; founder's steps in `docs/DEPLOY.md`
+  - [x] Send-Coin through the purse; the Supabase money path removed from the server
+  - [x] `docs/ARCHITECTURE.md`
+  - [ ] Buy path refuses items without art (waiting for commerce's function name)
+  - [ ] Market stalls and mall brands priced through `priceOf` (commerce extends it)
+  - [ ] Migration that drops the old wallet functions, after commerce deletes the client files that call them
+  - [ ] The door reads `worn` from the purse; proposal for walls and furniture in shared places
+  - [ ] Two processes on this machine behind a switch, measured
+
+Priority C, the world:
+
+- [ ] `world` (B): audit; one residential street with a bungalow and a duplex, whole inside and out; an avenue of shops with interiors; a richer map; then the airport
+  - [x] On the lane, not merged: audit with scores (`docs/team/world-audit.md`); rounded prop shapes, flat props, bed and windows rebuilt (`096ddabf`, `6b911742`); Fern Close in the game with front doors into the bungalow and the duplex (`a1e55700`, pictures to follow)
+  - [ ] Next, none started: the avenue of shops with interiors (A-120); the street kit on Market Row (A-134); the map (A-122); the airport (A-121); evening and night on the street (A-126)
+- [ ] Vehicles and traffic rules; public services and police scenes; second district; rural edge (queued behind the street and the avenue)
+  - [ ] Not started and no owner: people with routines (A-127), meeting and greeting (A-128), a review of every mini-game (A-085), small street events (A-143), a discovery system (A-142)
+  - [ ] Waiting on purpose (`docs/DECISIONS.md`, 22 December, order of work): more cities, countryside, police and public services, driving. The written proposals he asked for are also not started: universe structure (A-170), police (A-137), vehicles (A-138), the character pipeline (A-169), a dated research register (A-020)
+
+The site and the standing review:
+
+- [ ] `landing`, `media` (A): the site at 8 out of 10, real hero render, cast, city, clips, docs and legal pages; `docs/recommendations/landing-59.md` reworked toward looks, motion and honest excitement
+  - [x] On the base: the new page (`8bced1c0`; `docs/screens/d21-landing/` at seven sizes); `docs/recommendations/landing-59.md` reworked, 59 rows, 19 still Next
+  - [ ] Next: the founder's rating of the new page; pictures of the docs pages at the playing sizes (A-157); a press section (A-158); a guard that no number on the site is invented (A-159); media's rule against retouched pictures merged (`eb0aef62`, on the lane)
+- [ ] `slop` (A): field guide, audit, contained clean-up, reviews of every lane's pictures
+  - [x] On the lane, not merged and 154 commits behind the base: field guide with sources, audit with forty screens at 390 wide (`docs/audit/`), 27 unused exports removed (`0dcb7a57`), a guard on unused exports (`16c49e03`)
+  - [ ] Next: merge it; one review scale for every lane (A-023); walk every screen for dead buttons (A-081)
+- [ ] Visual reference library with sources (`docs/refs/library/`), owned by `design` with one section per lane
+  - [ ] Started on `t22-design` (57 lines, 21 links, no images; world and commerce sections empty). An index of the founder's own boards: `docs/refs/INDEX.md` (lane `d22-ledger`)
+- [ ] Player journey maps and an architecture overview (`docs/design/JOURNEYS.md`, `docs/ARCHITECTURE.md`), owned by `design` and `backend`
+  - [x] `docs/ARCHITECTURE.md` on the base; a one-page map with a diagram: `docs/technical/OVERVIEW.md` (lane `d22-ledger`)
+  - [ ] `docs/design/JOURNEYS.md` is on `t22-design`, not merged; first open to day three with what can go wrong: `docs/design/PLAYER-JOURNEY.md` (lane `d22-ledger`). Social and travel journeys are not written
+- [ ] Coordinator: review pictures, merge lanes into the base, full checks on the merged base, two independent audits
+  - [ ] `docs/team/REGISTER.md` on the base is stale: 13 agents, session B "starting"; `t22-lead` has 14 of 17; today's lanes are in neither (A-005)
+  - [ ] The twenty questions with recommended answers (A-016) and the Meshy balance check (A-015): no record found
+- [x] `ledger` (A, lane `d22-ledger`): `docs/founder/ASKS-LEDGER.md`, `docs/founder/ASSETS-NEEDED.md`, the four index pages, and `tools/guards/ledger.test.ts`
+- [ ] His later messages of 22 December (`docs/refs/chat-prompts/2026-12-22-big-universe-generational.md`; ledger section L, rows A-174 to A-190). None has an entry in a lane's queue yet:
+  - [ ] The flat's rooms rebuilt: bigger, different rooms, quality furnishings; no room anywhere left at the look he scored 1.2 (A-188, A-189)
+  - [ ] Roads, malls, the train and the beach from his 2 to 8 or 9 (A-190)
+  - [ ] Legs on the sofa as he pictured them (A-177); everyday actions with real hands, drinking from a bottle (A-182)
+  - [ ] A written plan for a world of thousands of places, each area with its own look (A-180, A-181)
+  - [ ] Driving from inside the car (A-184); the car bug he sent (A-185)
+  - [ ] An answer to "is this character too big" (A-178) and to "any questions for me" (A-175)
+  - [ ] A standing recommendations agent (A-186); more chaos and comedy (A-187)
+
+Paused or waiting on the founder:
+
+- [ ] Films 1, 2 and 3: paused on his word; resume notes `docs/films/RESUME-22DEC.md` on `d21-films`
+- [ ] His screenshot with the yellow circles (did not arrive with the message)
+- [ ] His word before anything goes to `main`; the live site still has the 17 December faults
+
+# DESIGN LANE `t22-design` (from 22 December 2026)
+
+Brief: the shared look, then the first journey. Rule: `docs/design/SYSTEM.md`. Recommendations: `docs/recommendations/t22-design.md`.
+
+- [x] Milestone 1: tokens (`styles/system.css`), kit (`apps/client/src/kit/`), `SYSTEM.md`, dev gallery, `oneLook` guard, pictures in `docs/screens/t22-design/kit/`
+- [ ] `RaccoonStage`: the real model, lit and posed, one canvas, never an empty box; handed to commerce
+- [ ] Before pictures of loading, title, sign-in, character creation, first flat (`docs/screens/t22-design/before/`)
+- [ ] First journey rebuilt on the kit: loading, title, sign-in, character creation, first entry to the flat
+- [ ] `docs/design/JOURNEYS.md`: first open to first night, buying and wearing, going outside, returning next day; five-place navigation; Den and profile merged
+- [ ] `docs/refs/library/`: reference library, one section per lane
+- [ ] Sweep: pause, settings, dialogs, toasts onto the kit (agree with the HUD lane first)
+- [ ] Older `ui/` kit, `--c-*` tokens, Baloo 2 and Nunito deleted when the last screen has moved
+
 # MOBILE, LANDING AND FILMS (from 21 December 2026)
 
 Founder: `docs/refs/chat-prompts/2026-12-21-mobile-first-landing-revamp.md`. Base branch `fix-21dec`.
@@ -8,7 +127,12 @@ Founder: `docs/refs/chat-prompts/2026-12-21-mobile-first-landing-revamp.md`. Bas
 - [ ] `upright`: every screen and the HUD at 390x844, 360x740, 820x1180; e2e follows
 - [ ] `bodies`: doors, collision, sitting, clipping, knocking, camera through walls
 - [ ] `films`: Films 1, 2 and 3 rendered again with the fixes
+  - [ ] Paused on his word of 22 December; fixes so far are on `d21-films` (`8e8c51ec`, `c769b10e`); no new render exists
 - [ ] `landing`: hero, navigation, motion, page structure (Play key contrast, 539 px overflow on a 390 px phone)
+  - [x] Merged into the base (`8bced1c0`); see the transformation section above for what is next
+  - [x] Round two (`d22-landing2`): critique by section (`docs/recommendations/landing-critique-22dec.md`), "A day, in theory" at 10:00 with tested figures, places led by Fairlight Square, a frame for unphotographed places, keyboard rings, `tests/e2e/site-finish.spec.ts`
+  - [ ] Hero, flat, front and cast rebuilt on clean frames when the media lane lands them
+  - [ ] "Which flatmate are you?" (59 list, 25); the rota read from a returning player's save
 - [ ] `media`: HD stills and clips, characters, world, docs and legal pages
 - [ ] Two independent audits, fixes, then main on the founder's word
 

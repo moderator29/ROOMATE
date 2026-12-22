@@ -1,0 +1,57 @@
+# Session C: rules every `t22-*` lane works by (22 December 2026)
+
+Session C replaces session B, which a usage limit stopped. `docs/team/SESSION-B.md` still holds for the bar, the founder's rule on mistakes and the report format. Where the two differ, this page wins.
+
+## Your checkout
+
+- Worktree `/home/user/ROOMATE/.claude/worktrees/t22-<lane>`, on the existing branch `t22-<lane>`, dependencies installed. Edit nothing outside it. Continue the branch; never restart it.
+- It is sparse: `docs/screens` and `docs/refs` are not on disk. They are in git. Read one with `git show HEAD:<path> > <scratch file>`, or bring a folder in with `git sparse-checkout add <folder>`. To commit a proof under `docs/screens/t22-<lane>/`, add that folder first.
+- The clone is shallow, and the stash is shared by every worktree: do not stash, make a WIP commit.
+- First: `git fetch origin claude/blissful-cray-scx7vo && git merge --no-edit FETCH_HEAD`. Keep both sides of a conflict in `docs/`.
+- Session B's unpushed work is lost. What is on origin is all there is.
+- Other lanes are read, not merged, unless your brief says so: `git fetch origin <branch>`, then `git show FETCH_HEAD:<path>`.
+
+## Pushing
+
+- Only `git push origin t22-<lane>`. Never `main` or another branch, never a force-push, rebase or rewrite. No pull request, no merge of one, no deploy, no preview.
+- Before each push: re-read your whole diff, then eslint and tests for what you changed, `vitest run tools/guards`, and the **whole-repo** `pnpm typecheck`. Push only after you have seen each command's exit code and its summary line. Do not pipe a check into `tail` without `set -o pipefail`.
+- Commits end with exactly:
+
+  ```
+  Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+  Claude-Session: https://claude.ai/code/session_01M1K9uuiHm7Y7vn6rsbssVu
+  ```
+
+  No model name anywhere else in the repository.
+
+## The machine: 4 cores, 15 GB, no GPU, seven lanes
+
+- `heavy <cmd>` runs one heavy job at a time across all lanes: every typecheck, eslint, vitest, build, and any Playwright page with no 3D canvas. A whole-repo typecheck takes about 50 s alone. Vitest with `--maxWorkers=2`.
+- `render <cmd>` holds the one render lock for any page that draws the 3D game, and kills the job at 175 s. Batch your stills in one browser and one hold.
+- Both queue. If your shell call times out waiting, run the command in the background and work on something else. Never go round a lock.
+- Dev servers: only your own ports, `--strictPort`, stopped by their own process id when idle. Stop only what you started.
+- Wait for the world-load stage `ready` and a seated skinned mesh before a picture, never a number of seconds.
+- Keep commands short. Scripts that check or measure finish in about a minute. Independent light checks go in one call, side by side.
+- Playwright with `--trace off`. No frame dumps committed.
+
+## Hard limits
+
+- Never touch the hosted database (no Supabase tool at all) and never use a Vercel tool. Never spend money or credits, or sign up for anything. Never print a key.
+- Never rename or rescale an approved raccoon. Never fake a money event. No retouched pictures. No frame rate without a device. No other game named outside `docs/refs`.
+
+## Proof
+
+- First view alone, scored honestly, target 8 to 9. Say what stops it being higher.
+- A bug fix has a test that the old code fails; say that you ran it against the old code.
+- "Done" is a picture you looked at or a spec run on the tip. A number comes with how it was measured.
+- Your own mistake is reported at once.
+
+| Lane     | Client port | Server port |
+| -------- | ----------- | ----------- |
+| motion   | 5301        | 2601        |
+| world    | 5302        | 2602        |
+| design   | 5303        | 2603        |
+| commerce | 5304        | 2604        |
+| controls | 5305        | 2605        |
+| backend  | 5306        | 2606        |
+| garments | 5307        | 2607        |

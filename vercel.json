@@ -30,11 +30,29 @@
       ]
     },
     {
-      "source": "/assets/(.*)",
+      "source": "/assets/([^/]+)",
       "headers": [
         {
           "key": "Cache-Control",
           "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/assets/([^/]+)/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=2592000"
+        }
+      ]
+    },
+    {
+      "source": "/(fonts|basis|vehicles|media|brand)/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=2592000"
         }
       ]
     },
@@ -50,8 +68,12 @@
   ],
   "rewrites": [
     {
-      "source": "/(play|guide|faq|collections|privacy|terms|rules)",
+      "source": "/play",
       "destination": "/index.html"
+    },
+    {
+      "source": "/:page(guide|faq|collections|privacy|terms|rules)",
+      "destination": "/:page.html"
     }
   ]
 }

@@ -14,45 +14,48 @@ html[data-surface='site'] #root {
 }
 
 html[data-surface='site'] {
-  background: var(--site-night-1);
-  scroll-padding-top: 72px;
-  color-scheme: dark;
+  background: var(--site-snow);
+  scroll-padding-top: 0;
+  color-scheme: light;
 }
 
 html[data-surface='site'] body {
-  background: var(--site-night-1);
-  color: var(--site-text);
+  background: var(--site-snow);
+  color: var(--site-ink);
   font-family: var(--site-font-text);
   font-size: 1rem;
   line-height: 1.6;
   touch-action: auto;
   -webkit-user-select: text;
   user-select: text;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 html[data-surface='site'] ::selection {
   background: color-mix(in srgb, var(--site-gold) 40%, transparent);
-  color: var(--site-text);
+  color: inherit;
 }
 
-html[data-surface='site'] a {
+html:where([data-surface='site']) :where(a) {
   color: inherit;
   text-decoration: none;
 }
 
+/* A list that scrolls sideways takes the keyboard without a tabindex of its own. */
 html[data-surface='site'] a:focus-visible,
 html[data-surface='site'] button:focus-visible,
+html[data-surface='site'] summary:focus-visible,
+html[data-surface='site'] ol:focus-visible,
+html[data-surface='site'] ul:focus-visible,
 html[data-surface='site'] [tabindex]:focus-visible {
-  outline: 2px solid var(--site-gold);
+  outline: 3px solid currentcolor;
   outline-offset: 3px;
   box-shadow: none;
 }
 
-html[data-surface='site'] h1,
-html[data-surface='site'] h2,
-html[data-surface='site'] h3 {
+html:where([data-surface='site']) :where(h1, h2, h3) {
   font-family: var(--site-font-display);
+  font-stretch: var(--site-wide);
 }
 
 .site-visually-hidden {

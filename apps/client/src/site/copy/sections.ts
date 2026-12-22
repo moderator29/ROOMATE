@@ -1,8 +1,8 @@
 /**
- * Every word on the landing below the hero, one block per section, in page
- * order (docs/LANDING-BRIEF.md §5).
+ * The words of the landing's three picture sections: the cast, the city and
+ * the clips. The rest of the landing keeps its own in `story.ts`.
  *
- * The rule for this file is the founder's: nothing here describes something
+ * The rule in both files is the founder's: nothing here describes something
  * the game does not do. A place or feature that is still being built says
  * so in its status, and nothing carries a date it was not given. Statuses:
  *
@@ -12,498 +12,225 @@
  *   - `planned`: decided and written down, not started.
  */
 
+import type { StillId } from '../media/Still.tsx';
+
 export type Status = 'available' | 'building' | 'planned';
 
 export const STATUS_LABEL: Readonly<Record<Status, string>> = {
-  available: 'Available',
-  building: 'In development',
+  available: 'Playable now',
+  building: 'In the works',
   planned: 'Planned',
 };
 
-export const TICKER = {
-  label: 'Things overheard in the flat',
-  lines: [
-    'Rent is coming. It always was.',
-    'Somebody finished it and nobody did.',
-    'Three ideas for rent. Two are legal.',
-    'One jar. Nobody remembers buying it.',
-    'Rent paid. The landlord looks almost disappointed.',
-    'The fridge is a cold, empty room.',
-    'Window shopping is still shopping. Technically.',
-    'Payday exists. Somewhere ahead. Allegedly.',
-  ],
-} as const;
-
-export const GAME = {
-  number: '01',
-  kicker: 'The game',
-  title: 'Four raccoons. One flat. One rent.',
-  lede: 'ROOMATE is a 3D life sim in your browser. You move into Flat 3B, above the shops on Market Row, with raccoons who have their own plans for the fridge.',
-  chapters: [
-    {
-      id: 'what',
-      label: 'What it is',
-      title: 'A life, shared badly.',
-      body: 'Eat, sleep, work a shift, pay the bills, argue about the dishes. Then step out into a city that is already busy.',
-    },
-    {
-      id: 'mission',
-      label: 'Why we make it',
-      title: 'Everyday life, but funnier.',
-      body: 'We want the ordinary day to turn into a story: a friendship, a feud, a missing yoghurt, a night out that went too far.',
-    },
-    {
-      id: 'vision',
-      label: 'Where it is going',
-      title: 'A world worth coming back to.',
-      body: 'A living city people want to explore, return to and share, growing one street, one flat and one raccoon at a time.',
-    },
-  ],
-  motto: 'Slow is smooth. Smooth is fast.',
-  mottoBody:
-    'Plan ahead, pay the rent early, label your food. Living with these raccoons is never smooth anyway.',
-} as const;
-
-export interface District {
+export interface Place {
   readonly id: string;
   readonly name: string;
   readonly line: string;
   readonly status: Status;
-  readonly image: string;
+  /** The plot of the map its pin stands on (`world/mapPlan.ts`). */
+  readonly plot: string;
+  readonly picture: StillId;
+  readonly tall?: StillId;
   readonly alt: string;
   readonly things: readonly string[];
 }
 
 export const WORLD = {
-  number: '02',
-  kicker: 'The world',
-  title: 'Step outside. The city is already up.',
-  lede: 'Pick a place. The ones marked available are in the game today; the rest are being built.',
+  title: 'Go outside. It gets bigger.',
+  lede: 'It snowed. Colour means you can walk in today. White means we are still digging.',
+  mapLabel: 'Map of the city. Drag to look around, or press a place.',
+  key: 'Not to scale. Neither is the rent.',
   pick: 'Places in the city',
-  explore: 'Play here',
-  allPlaces: 'All places',
-  building: 'Being built now. Not playable yet.',
-  districts: [
+  explore: 'Go there',
+  previous: 'Previous place',
+  next: 'Next place',
+  building: 'Still being built. You can look, not touch.',
+  unshot: 'No photograph yet. The photographer missed the tram.',
+  /**
+   * Best photograph first: the ones with nothing painted in lead, the ones
+   * waiting to be shot again follow, and the unphotographed come last.
+   */
+  places: [
     {
-      id: 'flat',
-      name: 'Flat 3B',
-      line: 'Home, technically. A kitchen that works and a rota nobody follows.',
+      id: 'fairlight-square',
+      name: 'Fairlight Square',
+      line: 'A bandstand, a bar that never shuts and a club in a drained pool.',
       status: 'available',
-      image: '/media/world/flat.webp',
-      alt: 'The kitchen of Flat 3B with two raccoons by the fridge',
-      things: ['Cook and eat', 'Sleep, shower, queue', 'Chores and bills', 'Argue, make up'],
+      plot: 'fairlight-square',
+      picture: 'square',
+      tall: 'square-tall',
+      alt: 'A cook and a waiter dancing by the snowy bandstand in Fairlight Square, the Landlord unmoved',
+      things: ['Dance at The Deep End', 'Stay too late at The Long Night'],
     },
     {
       id: 'market-row',
       name: 'Market Row',
-      line: 'Shops below, flats above, stalls at the end.',
+      line: 'Your street. Shops below, flats above, somebody shouting in between.',
       status: 'available',
-      image: '/media/world/market-row.webp',
-      alt: 'The corner of Market Row in the snow, raccoons outside the shops',
-      things: [
-        'The market hall',
-        'Grocer and corner shop',
-        'Clothes and hardware stalls',
-        'The Overnight hotel',
-      ],
+      plot: 'market-row',
+      picture: 'market-row',
+      tall: 'market-row-tall',
+      alt: 'Market Row on a snowy morning: one raccoon sweeps the crossing, two watch',
+      things: ['The market hall, a grocer and a corner shop', 'Clothes, tools and sofas'],
     },
     {
-      id: 'airport',
-      name: 'Riverside International',
-      line: 'Check in, drop the bag, sit at the gate, fly.',
+      id: 'glasswharf',
+      name: 'Glasswharf',
+      line: 'Lit fronts, a food court and two showrooms you cannot afford yet.',
       status: 'available',
-      image: '/media/world/airport.webp',
-      alt: 'Raccoons at airport security with their boarding passes',
-      things: ['Check-in desks', 'Security', 'The gate and the flight', 'Departures board'],
+      plot: 'glasswharf',
+      picture: 'glasswharf',
+      tall: 'glasswharf-tall',
+      alt: 'Three raccoons on the plaza at Glasswharf, shops on two floors behind them',
+      things: ['Eight counters at Forkyard', 'Cars and bikes on Motor Row'],
     },
     {
-      id: 'lampside',
-      name: 'Lampside',
-      line: 'Bright signs, a late lane and a club in the old baths.',
-      status: 'building',
-      image: '/media/world/lampside.webp',
-      alt: 'Late Lane at night with lit signs and string lights',
-      things: ['Bars and a club', 'A queue at the door', 'Tickets and late food'],
+      id: 'homes',
+      name: 'Better homes',
+      line: 'A studio by the river, a glass house, a family stair. Look round. Sigh.',
+      status: 'available',
+      plot: 'homes',
+      picture: 'home',
+      tall: 'home-tall',
+      alt: 'The glass house: the owner with folded arms, a laughing guest on the sofa',
+      things: ['Tern House, twelfth floor', 'Two houses on Fern Close'],
     },
     {
       id: 'mall',
       name: 'The mall',
-      line: 'Escalators, a food court and every shop you need for a new look.',
+      line: 'Three floors, two escalators and one raccoon going the wrong way.',
       status: 'building',
-      image: '/media/world/mall.webp',
-      alt: 'The mall atrium with trees, escalators and shoppers',
-      things: ['Shops on three floors', 'Food court', 'Escalators and lifts'],
-    },
-    {
-      id: 'saltmere',
-      name: 'Saltmere',
-      line: 'Docks, ferries and cheaper rent along the coast.',
-      status: 'building',
-      image: '/media/world/saltmere.webp',
-      alt: 'A coastal station with a train and the sea beyond',
-      things: ['The coast line by train', 'Beach and promenade', 'Ferries'],
-    },
-    {
-      id: 'lake',
-      name: 'The lake resort',
-      line: 'Loungers, a pool and a sunburn waiting to happen.',
-      status: 'building',
-      image: '/media/world/lake.webp',
-      alt: 'A raccoon by the resort pool with loungers and umbrellas',
-      things: ['Pool and loungers', 'Lakeside walks'],
-    },
-    {
-      id: 'park',
-      name: 'Podium Park',
-      line: 'Lawns, steps and half the city out jogging.',
-      status: 'building',
-      image: '/media/world/park.webp',
-      alt: 'A busy park with raccoons on the lawns and steps',
-      things: ['Lawns and steps', 'A crowd on a sunny day'],
+      plot: 'mall',
+      picture: 'mall',
+      tall: 'mall-tall',
+      alt: 'Three raccoons posing in front of the escalators in the mall',
+      things: ['Shops round a glass atrium', 'A food court with nowhere to sit'],
     },
     {
       id: 'station',
-      name: 'Station Quarter',
-      line: 'Platforms, trains and somebody always running for one.',
+      name: 'Riverside Central',
+      line: 'The trains already run. The grand hall is still having its hall put in.',
       status: 'building',
-      image: '/media/world/station.webp',
-      alt: 'A raccoon on a station platform beside a train',
-      things: ['Platforms and trains', 'The ticket hall'],
+      plot: 'station',
+      picture: 'station',
+      tall: 'station-tall',
+      alt: 'Three raccoons on a platform at Riverside Central between two trains',
+      things: ['You can ride the train today', 'You cannot loiter on the platform yet'],
     },
     {
-      id: 'palm-corner',
-      name: 'Palm Corner',
-      line: 'Palms, cafés and the sky going pink.',
-      status: 'building',
-      image: '/media/world/palm-corner.webp',
-      alt: 'A street corner at dusk with palm trees and lit cafés',
-      things: ['Cafés on the corner', 'Dusk light'],
+      id: 'flat',
+      name: 'Flat 3B',
+      line: 'Home. Third floor, slow lift, loud neighbours. You are the neighbours.',
+      status: 'available',
+      plot: 'home',
+      picture: 'flat',
+      tall: 'flat-tall',
+      alt: 'The kitchen and living room of Flat 3B with the flatmates in it',
+      things: ['Cook, sleep, queue for the shower', 'Chores, bills and rent day'],
     },
-  ] satisfies readonly District[],
+    {
+      id: 'airport',
+      name: 'Riverside International',
+      line: 'Check in, take your shoes off. You have no shoes. Proceed.',
+      status: 'available',
+      plot: 'airport',
+      picture: 'airport',
+      tall: 'airport-tall',
+      alt: 'Airport check-in: one furious raccoon between one on the phone and one asleep',
+      things: ['Desks, security and the gate', 'A real flight, in a real seat'],
+    },
+    {
+      id: 'gull-point',
+      name: 'Gull Point',
+      line: 'One flight away. It has never snowed here and they will tell you so.',
+      status: 'available',
+      plot: 'gull-point',
+      picture: 'coast',
+      tall: 'coast-tall',
+      alt: 'Three raccoons on the sand outside a beach bar called The Salty Gull',
+      things: ['Sand, a kiosk and a tram', 'A sunburn that comes home with you'],
+    },
+    {
+      id: 'lampside',
+      name: 'Lampside',
+      line: 'A whole district of bad decisions, lit beautifully.',
+      status: 'building',
+      plot: 'lampside',
+      picture: 'lampside',
+      tall: 'lampside-tall',
+      alt: 'Three raccoons in a wet Lampside street at night under lit signs',
+      things: ['Bars, a late lane, a queue at the door'],
+    },
+    {
+      id: 'park',
+      name: 'Terrace Gardens',
+      line: 'Seats, fire pits and half the city pretending to jog.',
+      status: 'building',
+      plot: 'park',
+      picture: 'park',
+      tall: 'park-tall',
+      alt: 'Planting and paths at Terrace Gardens',
+      things: ['A pool up on the deck', 'Paths, planting and somewhere to sit'],
+    },
+  ] as readonly Place[],
 } as const;
 
-export interface TraitDef {
-  readonly id: 'tidiness' | 'temper' | 'appetite' | 'work' | 'fun';
-  readonly label: string;
-}
-
 export const CHARACTERS = {
-  number: '03',
-  kicker: 'The characters',
-  title: 'Everyone in this flat is a character.',
-  lede: 'The raccoons you live with, and the city full of others. Pick one.',
-  pick: 'Pick a raccoon',
-  playable: 'Playable',
-  inCity: 'Met in the city',
-  flatmate: 'Flatmate in 3B',
-  says: 'First thing they say',
-  traits: 'How they live',
-  traitsNote: 'Read from the game’s own tuning for this raccoon.',
-  personality: 'Personality',
-  all: 'Meet every raccoon',
+  title: 'These are your flatmates. Also sorry.',
+  lede: 'Push the queue along. They will not like it.',
+  queue: 'The raccoons, in a queue. Drag it, or use the arrows.',
+  previous: 'Previous raccoon',
+  next: 'Next raccoon',
+  playable: 'You can be this one',
+  inCity: 'You will meet this one',
+  flatmate: 'Lives in 3B',
+  poke: 'Poke',
+  all: 'See everybody',
   moveIn: 'Move in as',
-  yours: 'Your raccoon',
+  yours: 'This is you now',
   yoursNote: 'Make an account and they move in with you.',
-  traitLabels: [
-    { id: 'tidiness', label: 'Tidiness' },
-    { id: 'temper', label: 'Temper' },
-    { id: 'appetite', label: 'Appetite' },
-    { id: 'work', label: 'Work' },
-    { id: 'fun', label: 'Fun' },
-  ] satisfies readonly TraitDef[],
 } as const;
 
 export interface Clip {
   readonly id: string;
   readonly title: string;
   readonly line: string;
-  readonly tag: string;
+  /** Where its subject stands across the frame, for the upright cut. */
+  readonly at: string;
 }
 
 export const GAMEPLAY = {
-  number: '04',
-  kicker: 'Gameplay',
-  title: 'Short clips, straight from the game.',
-  lede: 'No trailer cuts. These are the game running, captured as it plays.',
-  play: 'Play clip',
-  pause: 'Pause clip',
-  full: 'Watch full screen',
-  close: 'Close',
+  title: 'Nobody told them they were being filmed.',
+  lede: 'Scenes from the game, staged for the camera. Everybody overacted.',
+  reel: 'Clips from the game. Swipe or use the arrows.',
+  previous: 'Previous clip',
+  next: 'Next clip',
+  pause: 'Pause the clips',
+  play: 'Play the clips',
   clips: [
     {
-      id: 'fridge',
-      title: 'The fridge raid',
-      line: 'Food poisoning does not respect office hours.',
-      tag: 'Flat life',
-    },
-    {
-      id: 'argue',
-      title: 'A small disagreement',
-      line: 'Somebody ate somebody’s food. Again.',
-      tag: 'Roommates',
-    },
-    {
-      id: 'snow',
-      title: 'Snow on Market Row',
-      line: 'Winter in the city, and nobody is dressed for it.',
-      tag: 'The city',
-    },
-    {
-      id: 'table',
+      id: 'flat',
       title: 'House meeting',
-      line: 'Chores are on the agenda. Nobody is on the agenda.',
-      tag: 'Flat life',
-    },
-    { id: 'corner', title: 'The corner shop', line: 'Mostly your cereal.', tag: 'The city' },
-    {
-      id: 'cast',
-      title: 'Meet the flat',
-      line: 'Four raccoons, four opinions about the rent.',
-      tag: 'Characters',
+      line: 'Nobody called it. Everybody came.',
+      at: '58%',
     },
     {
-      id: 'aerial',
-      title: 'Over the Row',
-      line: 'The whole street, the traffic and the weather.',
-      tag: 'The city',
+      id: 'gate',
+      title: 'Gate one',
+      line: 'It was his protein bar. It was in your pocket.',
+      at: '32%',
+    },
+    {
+      id: 'check-in',
+      title: 'The queue at check-in',
+      line: 'Four raccoons, no passports, one basketball.',
+      at: '36%',
+    },
+    {
+      id: 'club',
+      title: 'The Deep End',
+      line: 'They drained the pool. Nobody left.',
+      at: '46%',
     },
   ] satisfies readonly Clip[],
-} as const;
-
-export const PILLARS = {
-  number: '05',
-  kicker: 'What you do',
-  title: 'Six ways to spend a day.',
-  items: [
-    {
-      id: 'live',
-      title: 'Live together',
-      body: 'A real flat with furniture, chores, bills and a rota nobody follows.',
-      status: 'available',
-    },
-    {
-      id: 'explore',
-      title: 'Explore freely',
-      body: 'Streets, shops, a market hall, a hotel and an airport with real flights.',
-      status: 'available',
-    },
-    {
-      id: 'build',
-      title: 'Build your life',
-      body: 'Work shifts, earn coins, pay the rent and decide what is worth buying.',
-      status: 'available',
-    },
-    {
-      id: 'express',
-      title: 'Express yourself',
-      body: 'Get dealt your raccoon, dress it, buy a new look on Market Row.',
-      status: 'available',
-    },
-    {
-      id: 'connect',
-      title: 'Connect with others',
-      body: 'Share a household with friends, chat, send coins, split the bills.',
-      status: 'available',
-    },
-    {
-      id: 'unexpected',
-      title: 'Expect the unexpected',
-      body: 'Pranks, grudges and roommates who remember exactly what you did.',
-      status: 'available',
-    },
-  ] satisfies readonly { id: string; title: string; body: string; status: Status }[],
-} as const;
-
-export interface RoadmapItem {
-  readonly id: string;
-  readonly title: string;
-  readonly body: string;
-  readonly status: Status;
-}
-
-export const COMING = {
-  number: '06',
-  kicker: 'What’s coming',
-  title: 'The city keeps growing.',
-  lede: 'What is in the game, what is being built and what is next. No dates until they are real.',
-  filterLabel: 'Show',
-  all: 'Everything',
-  items: [
-    {
-      id: 'flat',
-      title: 'Life in Flat 3B',
-      body: 'Needs, chores, bills, rent day and four flatmates with schedules.',
-      status: 'available',
-    },
-    {
-      id: 'travel',
-      title: 'Trains and flights',
-      body: 'Check in, board and fly; ride the train with a seat that fits a raccoon.',
-      status: 'available',
-    },
-    {
-      id: 'cars',
-      title: 'Cars with makers and plates',
-      body: 'A showroom on Motor Row, keys, and a car that drives the city.',
-      status: 'available',
-    },
-    {
-      id: 'weather',
-      title: 'Weather in the city',
-      body: 'Snow on every sill, and sleet when rain and snow fall together.',
-      status: 'available',
-    },
-    {
-      id: 'nightlife',
-      title: 'Lampside after dark',
-      body: 'Bars, a club in the old baths, a queue at the door and tickets.',
-      status: 'building',
-    },
-    {
-      id: 'districts',
-      title: 'New districts',
-      body: 'The coast at Saltmere, a lake resort, a park and a station quarter.',
-      status: 'building',
-    },
-    {
-      id: 'mall',
-      title: 'The mall',
-      body: 'Three floors of shops, escalators and a food court.',
-      status: 'building',
-    },
-    {
-      id: 'pets',
-      title: 'Pets',
-      body: 'A cat and a dog with their own habits, and opinions about the sofa.',
-      status: 'building',
-    },
-    {
-      id: 'actions',
-      title: 'Real physical actions',
-      body: 'Raccoons that actually pick things up, sit properly and carry the shopping.',
-      status: 'building',
-    },
-    {
-      id: 'seasons',
-      title: 'Seasonal events',
-      body: 'The city dressed for the time of year, with things to do that only happen then.',
-      status: 'planned',
-    },
-  ] satisfies readonly RoadmapItem[],
-} as const;
-
-export interface NewsItem {
-  readonly id: string;
-  readonly date: string;
-  readonly dateTime: string;
-  readonly tag: string;
-  readonly title: string;
-  readonly body: string;
-  readonly image: string;
-}
-
-/** Real updates from the studio's own log (docs/DECISIONS.md), newest first. */
-export const NEWS = {
-  number: '07',
-  kicker: 'News',
-  title: 'From the studio.',
-  lede: 'Development notes, straight from the work.',
-  items: [
-    {
-      id: 'sleet',
-      date: '16 December 2026',
-      dateTime: '2026-12-16',
-      tag: 'The city',
-      title: 'Sleet comes to the city',
-      body: 'Rain and snow now fall together, the streets go wet and grey, and nobody owns the right coat.',
-      image: '/media/clips/snow.webp',
-    },
-    {
-      id: 'travel',
-      date: '16 December 2026',
-      dateTime: '2026-12-16',
-      tag: 'Travel',
-      title: 'Seats at raccoon knee height',
-      body: 'Trains and planes now seat every raccoon at its own size, from the check-in desk to the window seat.',
-      image: '/media/world/airport.webp',
-    },
-    {
-      id: 'crowd',
-      date: '16 December 2026',
-      dateTime: '2026-12-16',
-      tag: 'The city',
-      title: 'The busy city',
-      body: 'The crowd on the street is now our own raccoon cast, and every car wears a maker’s badge and a plate.',
-      image: '/media/clips/aerial.webp',
-    },
-    {
-      id: 'bosslady',
-      date: '15 December 2026',
-      dateTime: '2026-12-15',
-      tag: 'Characters',
-      title: 'The Boss Lady moves in',
-      body: 'Flat 3B gets a fourth flatmate, a clipboard and a whistle. The Boss is staying too.',
-      image: '/media/clips/table.webp',
-    },
-  ] satisfies readonly NewsItem[],
-} as const;
-
-export const FAQ_BLOCK = {
-  number: '08',
-  kicker: 'Questions',
-  title: 'Asked, answered.',
-  all: 'Read every answer',
-} as const;
-
-export const COMMUNITY = {
-  number: '09',
-  kicker: 'Together',
-  title: 'Better with real roommates.',
-  lede: 'Bring your friends into the flat. Everyone sees the same mess.',
-  points: [
-    {
-      id: 'household',
-      title: 'One household',
-      body: 'Invite friends to share your flat, your fridge and your bills.',
-    },
-    {
-      id: 'friends',
-      title: 'Friends and chat',
-      body: 'Add friends, talk in the flat, send coins.',
-    },
-    {
-      id: 'saves',
-      title: 'Your flat, saved',
-      body: 'Sign in and the flat follows you to any device.',
-    },
-  ],
-  rules: 'Read the community rules',
-  invite: 'Make an account to invite friends',
-} as const;
-
-export const FINAL = {
-  kicker: 'Your room is ready',
-  title: 'Move in tonight.',
-  lede: 'Free in your browser, on a phone held sideways, a tablet or a computer.',
-  play: 'Play now',
-  create: 'Create account',
-  guide: 'Read how to play',
-} as const;
-
-export const EARLY = {
-  number: '10',
-  kicker: 'Early access',
-  title: 'Get in before the city fills up.',
-  lede: 'Leave an email. We write when new places and features open, and never more than that.',
-  label: 'Email address',
-  placeholder: 'you@example.com',
-  join: 'Get early access',
-  sending: 'Sending',
-  sent: 'Check your inbox. One tap on the link and you are on the list.',
-  confirmed: 'You are on the list. See you in the city.',
-  expired: 'That link has expired. Leave your email again for a fresh one.',
-  bad: 'That email does not look right.',
-  failed: 'Could not reach the list just now.',
-  retry: 'Try again',
-  privacy: 'We only use it for early access. Read the privacy policy.',
 } as const;

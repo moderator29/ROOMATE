@@ -38,7 +38,7 @@ import {
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { DEEP_END_FRONT, DEEP_END_LOT, FRONTAGE } from '@roomate/content';
 import { Parts } from '../../frontage/frontageParts.ts';
-import { buildingOnRow } from '../../marketRow.ts';
+import { buildingOnRow } from '../../marketRowLayout.ts';
 import { CharacterRig } from '../../../scene/CharacterRig.tsx';
 import type { Motion } from '../../../scene/motion.ts';
 import {

@@ -48,3 +48,15 @@ Scores are out of 10, for what a visitor sees today. "Before" is the page as rou
 - The flatmates section still opens on retouched cut-outs; a layout that needs no cut-out was not built.
 - No trailer, no quiz, no player pictures (59 list, numbers 25, 28, 55).
 - First paint was measured on this build machine only, not on a phone.
+
+## First paint, measured
+
+The built page (`vite build`, served by `vite preview`, so with no compression), in the build machine's software browser, as a 390x844 phone on a slow connection (1.6 Mbit/s down, 150 ms delay) with the processor slowed four times. Three runs.
+
+| What                                           | Result             |
+| ---------------------------------------------- | ------------------ |
+| First paint of anything                        | 1.6 to 1.8 seconds |
+| Largest picture painted (the hero)             | 4.0 to 4.3 seconds |
+| Everything the landing downloads, all sections | 811 KB             |
+
+Not measured: a real phone, the page before this round, and the page behind the host's compression. The hero picture is what the four seconds wait for.

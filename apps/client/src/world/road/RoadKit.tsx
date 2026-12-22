@@ -2,7 +2,7 @@
  * A road network, drawn: the road kit's one entry point for a scene.
  *
  * Give it a `RoadNetwork` (content data) and it lays out, builds and draws
- * the whole thing in seven meshes, one per material. Lights on the road
+ * the whole thing, a few tiles for each of its seven materials. Lights on the road
  * (streetlamps, signal heads, shop fronts) are handed in as plain points
  * and reach the road's materials through `useRoadLights`, not as scene
  * lights, so a street of thirty lamps costs no more draw calls than a street
@@ -11,10 +11,12 @@
 
 import { useEffect, useMemo } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { Color, Vector3 } from 'three';
+import { Color } from 'three';
 import { ROAD_LIGHTS, type RoadNetwork } from '@roomate/content';
+import { stillCaster } from '../../render/stillCasters.ts';
 import { buildRoadGeometry, type RoadPart } from './buildRoad.ts';
 import { layoutRoads, type RoadLayout } from './layout.ts';
+import { nearestLights } from './nearestLights.ts';
 import { streamRoadAssets } from './roadAssets.ts';
 import { roadMaterials, roadUniforms, setRoadWetness } from './roadMaterials.ts';
 
@@ -50,25 +52,24 @@ export function RoadKit({
   useEffect(() => setRoadWetness(wetness), [wetness]);
   useEffect(
     () => () => {
-      for (const g of Object.values(geometries)) g.dispose();
+      for (const tiles of Object.values(geometries)) for (const tile of tiles) tile.dispose();
     },
     [geometries],
   );
   return (
     <group>
-      {ORDER.map((part) => {
-        const geometry = geometries[part];
-        if (!geometry) return null;
-        return (
+      {ORDER.flatMap((part) =>
+        (geometries[part] ?? []).map((tile) => (
           <mesh
-            key={part}
-            geometry={geometry}
+            key={tile.id}
+            ref={stillCaster}
+            geometry={tile}
             material={materials[part]}
             receiveShadow
             castShadow={CASTS.has(part)}
           />
-        );
-      })}
+        )),
+      )}
     </group>
   );
 }
@@ -98,35 +99,30 @@ export function useRoadLights(
   on = 1,
 ): void {
   const colours = useMemo(() => new Map<string, Color>(), []);
-  const scratch = useMemo(() => new Vector3(), []);
+  const nearest = useMemo<number[]>(() => [], []);
   useFrame(({ camera }) => {
     const u = roadUniforms;
-    const all =
-      typeof source === 'function'
-        ? source()
-        : source.map((l) => ({ ...l, intensity: l.intensity * on }));
-    const lights = all.filter((l) => l.intensity > 0.001);
+    const fixed = typeof source !== 'function';
+    const lights = fixed ? source : source();
+    const scale = fixed ? on : 1;
     camera.updateMatrixWorld();
-    const cam = camera.position;
-    const order = lights
-      .map((l, i) => ({ i, d: (l.x - cam.x) ** 2 + (l.z - cam.z) ** 2 }))
-      .sort((a, b) => a.d - b.d)
-      .slice(0, ROAD_LIGHTS.maxLights);
-    order.forEach(({ i }, slot) => {
-      const l = lights[i];
+    const { x, z } = camera.position;
+    const count = scale > 0 ? nearestLights(lights, x, z, ROAD_LIGHTS.maxLights, nearest) : 0;
+    for (let slot = 0; slot < count; slot += 1) {
+      const l = lights[nearest[slot] ?? -1];
       const pos = u.uRoadLightPos.value[slot];
       const col = u.uRoadLightColor.value[slot];
-      if (!l || !pos || !col) return;
+      if (!l || !pos || !col) continue;
       let c = colours.get(l.colour);
       if (!c) {
         c = new Color(l.colour);
         colours.set(l.colour, c);
       }
-      scratch.set(l.x, l.y, l.z).applyMatrix4(camera.matrixWorldInverse);
-      pos.copy(scratch);
-      col.set(c.r * l.intensity, c.g * l.intensity, c.b * l.intensity, l.coneCos ?? -2);
+      pos.set(l.x, l.y, l.z).applyMatrix4(camera.matrixWorldInverse);
+      const strength = l.intensity * scale;
+      col.set(c.r * strength, c.g * strength, c.b * strength, l.coneCos ?? -2);
       u.uRoadLightRange.value[slot] = l.range;
-    });
-    u.uRoadLightCount.value = order.length;
+    }
+    u.uRoadLightCount.value = count;
   });
 }

@@ -7,15 +7,13 @@ import { useEffect } from 'react';
 import { Characters } from './Characters.tsx';
 import { Coming } from './Coming.tsx';
 import { EarlyAccess } from './EarlyAccess.tsx';
-import { Community } from './Community.tsx';
 import { FaqBlock } from './FaqBlock.tsx';
 import { Final } from './Final.tsx';
+import { Flat } from './Flat.tsx';
 import { Gameplay } from './Gameplay.tsx';
 import { News } from './News.tsx';
-import { Pillars } from './Pillars.tsx';
-import { Season } from './Season.tsx';
-import { TheGame } from './TheGame.tsx';
-import { Ticker } from './Ticker.tsx';
+import { Together } from './Together.tsx';
+import { Tomorrow } from './Tomorrow.tsx';
 import { WorldExplorer } from './WorldExplorer.tsx';
 
 export function Below(): React.JSX.Element {
@@ -26,18 +24,16 @@ export function Below(): React.JSX.Element {
   }, []);
   return (
     <>
-      <Ticker />
-      <Season />
-      <TheGame />
-      <WorldExplorer />
+      <Flat />
       <Characters />
+      <WorldExplorer />
       <Gameplay />
-      <Pillars />
+      <Together />
       <Coming />
+      <Tomorrow />
       <News />
-      <FaqBlock />
-      <Community />
       <EarlyAccess />
+      <FaqBlock />
       <Final />
     </>
   );

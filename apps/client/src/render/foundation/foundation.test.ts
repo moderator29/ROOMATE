@@ -102,4 +102,19 @@ describe('the fitted sun shadow', () => {
     ];
     expect(toSun[1]).toBeGreaterThan(0);
   });
+
+  it('holds still while the player walks a step, and always covers the reach round them', () => {
+    const sun: [number, number, number] = [0.4, 0.8, 0.3];
+    const boxes = Array.from({ length: 200 }, (_, i) => {
+      const focus: [number, number, number] = [i * 0.05, 0, 5];
+      const fit = fitShadow(focus, sun, 24, 1024, 3);
+      expect(Math.hypot(...fit.target.map((v, k) => v - (focus[k] ?? 0)))).toBeLessThan(
+        Math.sqrt(3) * 1.5 + 1e-6,
+      );
+      expect(fit.half).toBe(25.5);
+      return fit.target.join(' ');
+    });
+    /* Ten metres of walking in 200 frames: a handful of moves, not 200. */
+    expect(new Set(boxes).size).toBeLessThan(12);
+  });
 });

@@ -1,9 +1,10 @@
 /**
  * A road layout, turned into geometry: one merged mesh per material.
  *
- * However long the street, the road costs seven draw calls (asphalt, gutter,
- * kerb, paving, tactile, verge, paint), because every segment, junction and
- * corner of a network is written into the same seven buffers. Nothing here
+ * Every segment, junction and corner of a network is written into the same
+ * seven buffers (asphalt, gutter, kerb, paving, tactile, verge, paint), and
+ * the big ones are then cut into tiles (`perf/tileGeometry.ts`), so a street
+ * costs a draw call per material per tile in view. Nothing here
  * decides where things go; `layout.ts` did that. This file only builds
  * faces, normals and coordinates for them:
  *
@@ -18,7 +19,8 @@
  */
 
 import { BufferAttribute, BufferGeometry, Color } from 'three';
-import { KERB, MARKINGS, PAVEMENT } from '@roomate/content';
+import { KERB, MARKINGS, MERGED_TILES, PAVEMENT } from '@roomate/content';
+import { tileGeometry } from '../../perf/tileGeometry.ts';
 import { add, distance, normalise, p2, scale, sub, type P2 } from './geometry2d.ts';
 import { kerbHeightAt, offsetRun, type KerbRun, type RoadLayout } from './layout.ts';
 
@@ -58,8 +60,6 @@ class Builder {
     g.setAttribute('aRoad', new BufferAttribute(new Float32Array(this.road), 2));
     if (this.colour.length > 0)
       g.setAttribute('color', new BufferAttribute(new Float32Array(this.colour), 3));
-    g.computeBoundingSphere();
-    g.computeBoundingBox();
     return g;
   }
 }
@@ -457,8 +457,10 @@ function kerbRun(run: KerbRun, out: Record<RoadPart, Builder>): void {
   }
 }
 
-/** Seven geometries, one per material, for a whole network. */
-export function buildRoadGeometry(layout: RoadLayout): Partial<Record<RoadPart, BufferGeometry>> {
+/** Each material's geometry for a whole network, in tiles that are culled apart. */
+export function buildRoadGeometry(
+  layout: RoadLayout,
+): Partial<Record<RoadPart, readonly BufferGeometry[]>> {
   const out: Record<RoadPart, Builder> = {
     asphalt: new Builder(),
     gutter: new Builder(),
@@ -539,10 +541,10 @@ export function buildRoadGeometry(layout: RoadLayout): Partial<Record<RoadPart, 
     }
   }
 
-  const geometries: Partial<Record<RoadPart, BufferGeometry>> = {};
+  const geometries: Partial<Record<RoadPart, readonly BufferGeometry[]>> = {};
   for (const part of Object.keys(out) as RoadPart[]) {
     const g = out[part].build();
-    if (g) geometries[part] = g;
+    if (g) geometries[part] = tileGeometry(g, MERGED_TILES.tileM, MERGED_TILES.wholeUnder);
   }
   return geometries;
 }

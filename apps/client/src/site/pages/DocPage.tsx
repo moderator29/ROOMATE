@@ -1,17 +1,25 @@
 /**
- * A reading page: How to Play, the FAQ, the Community Rules, the Privacy
- * Policy and the Terms of Service share one layout. A scene header from
- * the game with the title and the last-updated line, a contents rail that
- * follows you down the page, the sections, and the way on.
+ * A reading page: How to Play, the FAQ, the Collections, the Community
+ * Rules, the Privacy Policy and the Terms of Service share one layout. A
+ * title as wide as the screen on the light of its own hour, a question box
+ * that answers as you type, contents that follow you down the page (a strip
+ * that opens on a phone), and the text itself, set to be read.
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { cx } from '../../ui/cx.ts';
-import { ChevronRight } from '../../ui/icons/site.ts';
-import { Crown } from '../brand/Crown.tsx';
+import {
+  ChevronDown,
+  ChevronRight,
+  CircleHelp,
+  Coins,
+  Gamepad2,
+  House,
+} from '../../ui/icons/site.ts';
 import { DOC_TEXT, DOCS, type DocSection } from '../copy/docs.ts';
 import { COLLECTION_IDS, COLLECTIONS_PAGE, COLLECTIONS_TEXT } from '../copy/collections.ts';
 import { FAQ } from '../copy/faq.ts';
+import { HELP } from '../copy/help.ts';
 import { Footer } from '../landing/Footer.tsx';
 import { Nav } from '../landing/Nav.tsx';
 import { PlayKey } from '../PlayKey.tsx';
@@ -20,15 +28,19 @@ import type { SitePage } from '../siteRoute.ts';
 import { CollectionsBody } from './CollectionsBody.tsx';
 import { DocBody } from './DocBody.tsx';
 import { FaqBody } from './FaqBody.tsx';
-import { FAQ_PAGE, RELATED } from './pageMeta.ts';
+import { takeArrival, jumpTo } from './arrival.ts';
+import { AskBox } from './AskBox.tsx';
+import { FAQ_PAGE, PAGE_HOUR, RELATED } from './pageMeta.ts';
+import sections from '../sections/sections.module.css';
 import styles from './docPage.module.css';
+
+const QUICK_ICONS = { house: House, coins: Coins, pad: Gamepad2, help: CircleHelp } as const;
 
 export interface DocPageProps {
   readonly page: SitePage;
 }
 
 interface Head {
-  readonly kicker: string;
   readonly title: string;
   readonly intro: string;
   readonly updated: string;
@@ -75,64 +87,110 @@ function useReading(ids: readonly string[]): string | undefined {
   return current;
 }
 
-function jumpTo(id: string): void {
-  const node = document.getElementById(id);
-  if (node === null) return;
-  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  node.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
-  node.focus({ preventScroll: true });
-}
-
 /** A link such as `/collections#places` opens the page at that section. */
-function useArrival(ids: readonly string[]): void {
+function useArrival(): void {
   const first = useRef(true);
   useEffect(() => {
     if (!first.current) return;
     first.current = false;
-    const target = window.location.hash.slice(1);
-    if (ids.includes(target))
+    const target = takeArrival();
+    /* A single question of the FAQ is a place to arrive at too. */
+    if (target !== '' && document.getElementById(target) !== null)
       window.requestAnimationFrame(() => {
         jumpTo(target);
       });
-  }, [ids]);
+  }, []);
 }
 
 export function DocPage({ page }: DocPageProps): React.JSX.Element {
   const head = useMemo(() => headFor(page), [page]);
   const ids = useMemo(() => head.toc.map((t) => t.id), [head]);
   const current = useReading(ids);
-  useArrival(ids);
+  useArrival();
+  const [open, setOpen] = useState(false);
+  const pages = useRef<HTMLElement>(null);
+  /* On a phone the row runs off the side: start it with this page in view. */
+  useEffect(() => {
+    const row = pages.current;
+    const here = row?.querySelector('[aria-current]');
+    if (row !== null && here instanceof HTMLElement) row.scrollLeft = here.offsetLeft - row.clientWidth / 3;
+  }, [page]);
   return (
     <>
       <Nav current={page} />
       <main id="main" tabIndex={-1} className={styles.page} data-testid={`site-page-${page}`}>
-        <header className={styles.scene}>
-          <img className={styles.sceneImage} src="/media/hero-still.webp" alt="" />
-          <span className={styles.sceneShade} aria-hidden="true" />
-          <Crown size={180} className={styles.watermark} />
-          <div className={styles.sceneWords}>
-            <p className={styles.kicker}>{head.kicker}</p>
-            <h1 className={styles.title}>{head.title}</h1>
-            <p className={styles.intro}>{head.intro}</p>
-            <p className={styles.updated}>
-              {DOC_TEXT.updated} <time dateTime={head.updatedIso}>{head.updated}</time>
-            </p>
+        <header className={cx(styles.top, sections[PAGE_HOUR[page]])}>
+          <nav ref={pages} className={styles.pages} aria-label={HELP.sections}>
+            {RELATED.map((link) => (
+              <SiteLink
+                key={link.page}
+                href={`/${link.page}`}
+                ariaCurrent={link.page === page ? 'page' : undefined}
+              >
+                {link.label}
+              </SiteLink>
+            ))}
+          </nav>
+          <h1>{head.title}</h1>
+          <div className={styles.under}>
+            <div>
+              <p className={styles.intro}>{head.intro}</p>
+              <p className={styles.updated}>
+                {DOC_TEXT.updated} <time dateTime={head.updatedIso}>{head.updated}</time>
+              </p>
+            </div>
+            <AskBox page={page} />
           </div>
+          {page === 'guide' ? (
+            <div className={styles.quick}>
+              <h2>{HELP.start}</h2>
+              <ul>
+                {HELP.quick.map((one) => {
+                  const Icon = QUICK_ICONS[one.icon];
+                  return (
+                    <li key={one.to}>
+                      <button
+                        type="button"
+                        className={styles.quickKey}
+                        onClick={() => {
+                          jumpTo(one.to);
+                        }}
+                      >
+                        <Icon size={28} />
+                        {one.label}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ) : null}
         </header>
 
         <div className={styles.layout}>
           <nav className={styles.toc} aria-label={DOC_TEXT.contents}>
-            <p className={styles.tocTitle}>{DOC_TEXT.contents}</p>
-            <ol className={styles.tocList}>
+            <button
+              type="button"
+              className={styles.tocKey}
+              aria-expanded={open}
+              onClick={() => {
+                setOpen(!open);
+              }}
+            >
+              {head.toc.find((item) => item.id === current)?.title ?? DOC_TEXT.contents}
+              <ChevronDown size={20} />
+            </button>
+            <ol className={cx(open && styles.tocOpen)}>
               {head.toc.map((item) => (
                 <li key={item.id}>
                   <a
                     href={`#${item.id}`}
-                    className={cx(styles.tocLink, current === item.id && styles.tocOn)}
+                    className={cx(current === item.id && styles.tocOn)}
                     aria-current={current === item.id ? 'location' : undefined}
                     onClick={(event) => {
                       /* No hash in the address: on this site a hash means the game. */
                       event.preventDefault();
+                      setOpen(false);
                       jumpTo(item.id);
                     }}
                   >
@@ -155,16 +213,16 @@ export function DocPage({ page }: DocPageProps): React.JSX.Element {
             ) : page === 'collections' ? (
               <CollectionsBody />
             ) : (
-              <DocBody doc={DOCS[page]} />
+              <DocBody page={page} doc={DOCS[page]} />
             )}
 
             <footer className={styles.next}>
-              <p className={styles.nextTitle}>{DOC_TEXT.related}</p>
+              <h2>{DOC_TEXT.related}</h2>
               <div className={styles.nextLinks}>
                 {RELATED.filter((link) => link.page !== page).map((link) => (
-                  <SiteLink key={link.page} href={`/${link.page}`} className={styles.nextLink}>
+                  <SiteLink key={link.page} href={`/${link.page}`}>
                     {link.label}
-                    <ChevronRight size={16} />
+                    <ChevronRight size={22} />
                   </SiteLink>
                 ))}
               </div>

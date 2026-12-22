@@ -12,7 +12,7 @@ import { house } from './greenPlan.ts';
 
 const B = GREEN_PLAN.boathouse;
 
-export function keepRoomLight<T extends MeshStandardMaterial>(material: T, name: string): T {
+export function keepRoomLight<T extends MeshStandardMaterial>(material: T): T {
   const h = house();
   const into = new Matrix4().makeRotationY(h.turn).setPosition(h.at.x, B.floor, h.at.z).invert();
   const before = material.onBeforeCompile.bind(material);
@@ -47,6 +47,6 @@ export function keepRoomLight<T extends MeshStandardMaterial>(material: T, name:
         }`,
       );
   };
-  material.customProgramCacheKey = () => `green-room-${name}`;
+  material.customProgramCacheKey = () => 'green-room';
   return material;
 }

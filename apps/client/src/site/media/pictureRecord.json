@@ -56,6 +56,9 @@
   "food": ["graded", "The shop's foods, cut out of the studio, no shadow."],
   "guide": ["graded", ""],
   "reel": ["graded", ""],
-  "stills/square": ["graded", "A light near the camera on the three. Not cropped."],
+  "stills/square": [
+    "graded",
+    "A light near the camera on the three. Not cropped. Next pass: the Cook and the Server need different poses."
+  ],
   "stills/square-tall": ["graded", "A light near the camera on the three. Not cropped."]
 }

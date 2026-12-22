@@ -22,7 +22,13 @@ import {
   type BufferGeometry,
   type Material,
 } from 'three';
-import { KERB, QUAY_PLAN, TOWER_QUAY_KIT } from '@roomate/content';
+import {
+  KERB,
+  QUAY_PLAN,
+  TOWER_QUAY_BLOCKS,
+  TOWER_QUAY_FAR_M,
+  TOWER_QUAY_KIT,
+} from '@roomate/content';
 import { Batch } from '../districts/batch.ts';
 import { hash2 } from '../districts/noise.ts';
 import { surfaceMaterial } from '../districts/surfaceMaterial.ts';
@@ -58,22 +64,6 @@ const RED = new Color('#b8322a');
 const WHITE = new Color('#f1eee6');
 const KIOSK = new Color('#1f3a44');
 const CREAM = new Color('#efe6d2');
-
-/** A flat slab of ground between two corners, its top at the kerb's height. */
-function slab(
-  b: Batch,
-  minX: number,
-  maxX: number,
-  minZ: number,
-  maxZ: number,
-  colour: Color,
-): void {
-  b.box(
-    [(minX + maxX) / 2, Y / 2 - 0.2, (minZ + maxZ) / 2],
-    [maxX - minX, Y + 0.4, maxZ - minZ],
-    colour,
-  );
-}
 
 /** A bench for raccoons: cast ends, three slats to sit on, two to lean on. */
 function bench(b: Batch, x: number, z: number, facing: number): void {
@@ -133,23 +123,20 @@ function planter(b: Batch, x: number, z: number, w: number, d: number): void {
   b.box([x, Y + 0.78, z], [w - 0.24, 0.52, d - 0.24], hash2(x, z) > 0.5 ? LEAF : LEAF_DARK);
 }
 
-function build(): Record<Key, BufferGeometry | null> {
+/** The whole of it, by material (`quayCost.test.ts` counts it). */
+export function quayGroundParts(): Record<Key, BufferGeometry | null> {
   const b = Object.fromEntries(KEYS.map((key) => [key, new Batch()])) as Record<Key, Batch>;
-  const main = corridorHalf('main');
   const lane = corridorHalf('commercial');
-  const north = Q.boulevardZ - main;
-  const south = Q.boulevardZ + main;
-  const far = 330;
-  /* The blocks between the roads, out past the district's edge to the far towers. */
-  const columns: (readonly [number, number])[] = [
-    [-far, Q.plumbLaneX - lane],
-    [Q.plumbLaneX + lane, Q.halyardStreetX - lane],
-    [Q.halyardStreetX + lane, far],
-  ];
-  for (const [x0, x1] of columns) {
-    slab(b.paving, x0, x1, Q.quay.fromZ, north, WHITE);
-    slab(b.paving, x0, x1, south, 260, WHITE);
-  }
+  const north = Q.boulevardZ - corridorHalf('main');
+  const south = Q.boulevardZ + corridorHalf('main');
+  const far = TOWER_QUAY_FAR_M;
+  /* The ground people stand on, as the plan has it: granite on the quay walk, paving behind. */
+  for (const { x, z, width, depth, stone } of TOWER_QUAY_BLOCKS)
+    b[stone].box(
+      [x, Y / 2 - 0.2, z],
+      [width, Y + 0.4, depth],
+      stone === 'granite' ? GRANITE : WHITE,
+    );
   /* Under the roads and past their ends: one asphalt ground, so nothing shows through. */
   b.asphalt.box([0, -0.26, 113], [1600, 0.4, 294], new Color('#ffffff'));
   /* Where the walkable district ends: planters across the pavements, so the edge is seen. */
@@ -167,11 +154,6 @@ function build(): Record<Key, BufferGeometry | null> {
   b.trim.box([-146.5, Y + 2.62, south - 0.9], [1.9, 0.36, 0.05], KIOSK);
   b.signs.quad([-146.5, Y + 2.62, south - 0.93], 1.8, 0.1125, Math.PI, signUv(1));
   b.signs.quad([-146.5, Y + 2.62, south - 0.87], 1.8, 0.1125, 0, signUv(1));
-  /* The lanes stop short of the water: the quay walk runs unbroken across their ends. */
-  slab(b.granite, -far, far, Q.quay.edgeZ, Q.quay.fromZ, GRANITE);
-  for (const x of [Q.plumbLaneX, Q.halyardStreetX]) {
-    slab(b.granite, x - lane, x + lane, Q.quay.fromZ, -30 + 0.02, GRANITE);
-  }
   /* Meridian Square: granite laid over the block, a darker band round it and across it. */
   const p = Q.plaza;
   b.granite.box(
@@ -424,7 +406,7 @@ export interface QuayGroundProps {
 }
 
 export function QuayGround({ night, minuteRef, shadows }: QuayGroundProps): React.JSX.Element {
-  const geometries = useMemo(build, []);
+  const geometries = useMemo(quayGroundParts, []);
   const face = useMemo(() => {
     if (typeof document === 'undefined') return null;
     const canvas = document.createElement('canvas');

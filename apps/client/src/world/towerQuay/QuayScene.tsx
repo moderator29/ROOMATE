@@ -13,12 +13,13 @@ import {
   ROAD_CLASSES,
   TOWER_QUAY_KIT,
   TOWER_QUAY_ROADS,
+  vehicleKind,
   type SpeciesId,
+  type VehicleKindId,
 } from '@roomate/content';
 import type { PlantRecord } from '@roomate/world';
 import { CityTowers } from '../city/CityTowers.tsx';
 import { DistrictLight } from '../districts/DistrictLight.tsx';
-import { KerbCars, type KerbSpot } from '../districts/KerbCars.tsx';
 import { hash2 } from '../districts/noise.ts';
 import { placePeople } from '../districts/people.ts';
 import type { DistrictModule, DistrictSceneProps } from '../districts/types.ts';
@@ -26,9 +27,11 @@ import { KitRoads } from '../kit/KitRoads.tsx';
 import { KitStreet } from '../kit/KitStreet.tsx';
 import { Planting } from '../landscape/Planting.tsx';
 import { Crowd } from '../life/Crowd.tsx';
+import type { DrawnVehicle } from '../vehicle/drawn.ts';
 import { StageRaccoon } from '../recs/StageRaccoon.tsx';
 import { SeaEnvironment } from '../sea/SeaEnvironment.tsx';
 import { SkyDome } from '../sea/SkyDome.tsx';
+import { QuayCars } from './QuayCars.tsx';
 import { QuayGround } from './QuayGround.tsx';
 import { corridorHalf, quayDoors, quayKitPlan, quayPeople, quayTowerBoxes } from './quayPlan.ts';
 
@@ -89,15 +92,26 @@ function plants(): PlantRecord[] {
   return out;
 }
 
+/** What people who work in towers leave at the kerb. */
+const PARKED: readonly VehicleKindId[] = ['sedan', 'compact', 'suv', 'hatchback', 'coupe', 'van'];
+
 /** Cars at the kerb in the parking bays of the two lanes. */
-function parked(): KerbSpot[] {
-  const out: KerbSpot[] = [];
+function parked(): DrawnVehicle[] {
+  const out: DrawnVehicle[] = [];
   const half = ROAD_CLASSES.commercial.bands.reduce((total, band) => total + band.width, 0) / 2;
   for (const laneX of [Q.plumbLaneX, Q.halyardStreetX]) {
     for (const side of [-1, 1] as const) {
       for (let z = 52; z <= 108; z += 6.2) {
         if (hash2(laneX + side, z) < 0.34) continue;
-        out.push({ x: laneX + side * (half - 1.15), z, facing: side === 1 ? 0 : Math.PI });
+        const kindId = PARKED[(out.length * 5 + 1) % PARKED.length] ?? 'sedan';
+        const { colours } = vehicleKind(kindId);
+        out.push({
+          x: laneX + side * (half - 1.15),
+          z,
+          facing: side === 1 ? 0 : Math.PI,
+          kindId,
+          colour: colours[(out.length * 3) % colours.length] ?? '#8a9097',
+        });
       }
     }
   }
@@ -161,7 +175,7 @@ export function QuayScene({
       />
       <CityTowers boxes={towers} night={night} shadows={false} hour={hours} />
       <Planting plants={plantList} wind={0.3} />
-      <KerbCars spots={cars} near={6} seed={7} />
+      <QuayCars cars={cars} night={night > 0.5} />
       <Crowd
         peopleRef={peopleRef}
         capacity={peopleRef.current.length}

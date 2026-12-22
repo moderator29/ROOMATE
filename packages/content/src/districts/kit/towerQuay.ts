@@ -48,7 +48,7 @@ export const QUAY_PLAN = {
 } as const;
 
 /** How far the ground runs past the district's own edge, to the towers on the horizon, metres. */
-const FAR_M = 330;
+export const TOWER_QUAY_FAR_M = 330;
 const SOUTH_END_Z = 260;
 
 /** Half the width of a road with its pavements. */
@@ -60,9 +60,16 @@ interface Slab {
   readonly z: number;
   readonly width: number;
   readonly depth: number;
+  /** What it is laid in. */
+  readonly stone: 'paving' | 'granite';
 }
 
-const between = (minX: number, maxX: number, minZ: number, maxZ: number): Slab => ({
+const between = (
+  stone: Slab['stone'],
+  [minX, maxX]: readonly [number, number],
+  [minZ, maxZ]: readonly [number, number],
+): Slab => ({
+  stone,
   x: minX,
   z: minZ,
   width: maxX - minX,
@@ -78,17 +85,19 @@ export const TOWER_QUAY_BLOCKS: readonly Slab[] = (() => {
   const { quay, boulevardZ, plumbLaneX, halyardStreetX } = QUAY_PLAN;
   const [main, lane] = [halfRoad('main'), halfRoad('commercial')];
   const columns = [
-    [-FAR_M, plumbLaneX - lane],
+    [-TOWER_QUAY_FAR_M, plumbLaneX - lane],
     [plumbLaneX + lane, halyardStreetX - lane],
-    [halyardStreetX + lane, FAR_M],
+    [halyardStreetX + lane, TOWER_QUAY_FAR_M],
   ] as const;
   return [
-    ...columns.flatMap(([minX, maxX]) => [
-      between(minX, maxX, quay.fromZ, boulevardZ - main),
-      between(minX, maxX, boulevardZ + main, SOUTH_END_Z),
+    ...columns.flatMap((across) => [
+      between('paving', across, [quay.fromZ, boulevardZ - main]),
+      between('paving', across, [boulevardZ + main, SOUTH_END_Z]),
     ]),
-    between(-FAR_M, FAR_M, quay.edgeZ, quay.fromZ),
-    ...[plumbLaneX, halyardStreetX].map((x) => between(x - lane, x + lane, quay.fromZ, -29.98)),
+    between('granite', [-TOWER_QUAY_FAR_M, TOWER_QUAY_FAR_M], [quay.edgeZ, quay.fromZ]),
+    ...[plumbLaneX, halyardStreetX].map((x) =>
+      between('granite', [x - lane, x + lane], [quay.fromZ, -29.98]),
+    ),
   ];
 })();
 

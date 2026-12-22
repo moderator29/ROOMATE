@@ -18,6 +18,7 @@ import { join } from 'node:path';
 import { LAMPS } from '../../packages/content/src/city/crowd.ts';
 import { TIER_QUALITY } from '../../packages/content/src/perf/budgets.ts';
 import { flag, launch, seedScript } from './browser.ts';
+import { lightHour } from '../../apps/client/src/world/winter/light.ts';
 import { FIND_STORE, ROOTS } from './sceneStore.ts';
 
 /**
@@ -134,7 +135,8 @@ interface Drawn {
 }
 
 /** The lamps come up over the hour after they are lit, and go down before they are put out. */
-function lamps(hour: number): number {
+function lamps(clock: number): number {
+  const hour = lightHour(clock, true);
   const since = (((hour - LAMPS.onHour) % 24) + 24) % 24;
   const left = (((LAMPS.offHour - hour) % 24) + 24) % 24;
   return since + left > 24 ? 0 : Math.min(1, since, left);

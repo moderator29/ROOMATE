@@ -8,7 +8,7 @@
  * goes down at the other end.
  *
  * Hours are the light's hours: in winter the afternoon's light runs ahead of
- * the clock (`WINTER.light`), so sunset comes at about half past three.
+ * the clock (`WINTER.light`), so the sun sets at ten to five.
  */
 
 /** The light out of doors at one hour. Bearing in degrees, 0 towards +Z and 90 towards +X. */
@@ -187,7 +187,7 @@ export const CITY_SKY_KEYS: readonly CitySkyKey[] = [
     cloudCover: 0.4,
     night: 0.45,
   },
-  { hour: 21.6, ...NIGHT_SKY },
+  { hour: 20.8, ...NIGHT_SKY },
 ];
 
 /** Snow, sleet, rain or cloud over the street: the same sky with a lid of cloud under it. */

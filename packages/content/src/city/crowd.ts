@@ -724,9 +724,9 @@ export function getWeather(id: WeatherId): WeatherDef {
   return found;
 }
 
-/** When the lamps come on and go off again, on a bright day. */
+/** When the lamps come on, a little before the sun has set, and go off again, on a bright day. */
 export const LAMPS = {
-  onHour: 18.7,
+  onHour: 18.4,
   offHour: 6.2,
   /** The lamp head itself, and the warmer pool it throws on the pavement. */
   warm: '#ffcf84',

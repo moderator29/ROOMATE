@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LAMPS } from '@roomate/content';
+import { LAMPS, SUN_SET } from '@roomate/content';
 import { lightHour, winterShift, winterSky } from './light.ts';
 
 describe('the winter light', () => {
@@ -10,7 +10,7 @@ describe('the winter light', () => {
 
   it('makes half past five a lit blue dusk', () => {
     const sky = winterSky({ hour: 17.6, night: 0 });
-    expect(sky.hour).toBeGreaterThan(19.8);
+    expect(sky.hour).toBeGreaterThan(19.2);
     expect(sky.night).toBeGreaterThan(0.9);
   });
 
@@ -24,9 +24,15 @@ describe('the winter light', () => {
   it('has the lamps on by the time a winter sky is dark', () => {
     expect(lightHour(18, true)).toBeGreaterThan(LAMPS.onHour + 1);
     expect(winterSky({ hour: 18, night: 0 }).night).toBe(1);
-    /* They come on at about twenty to four, not at LAMPS' own 18:42. */
-    expect(lightHour(15.5, true)).toBeLessThan(LAMPS.onHour);
-    expect(lightHour(15.75, true)).toBeGreaterThan(LAMPS.onHour);
+  });
+
+  it.each([
+    ['the sun low and gold', 15.5, 17],
+    ['the lamps on', 16.65, LAMPS.onHour],
+    ['the sun down', 16.85, SUN_SET.dusk],
+    ['full night', 18.75, 20.5],
+  ])('has %s at %f on a winter clock', (_, clock, light) => {
+    expect(Math.abs(lightHour(clock, true) - light)).toBeLessThan(0.08);
   });
 
   it('never runs the light backwards through the evening', () => {

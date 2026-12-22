@@ -18,6 +18,13 @@ const TIMED = /\b(lightHour|winterSky)\(/;
 const PARTS = new Set(['sea/SeaSky.tsx', 'mall/MallLook.tsx']);
 const REVIEW = /(^|\/)(harness|preview|recs)\/|Harness\.tsx$|Preview\.tsx$/;
 
+/** What whoever merges a new place has to write. */
+const WRITE = `This place hands the raw clock to its sky. Write
+  const hours = lightHour(minuteOfDay / 60);
+with
+  import { lightHour } from '../winter/light.ts';
+`;
+
 const scenes = readdirSync(WORLD, { recursive: true, encoding: 'utf8' }).filter(
   (file) => file.endsWith('.tsx') && !REVIEW.test(file) && !PARTS.has(file),
 );
@@ -37,7 +44,7 @@ describe('the light out of doors', () => {
 
   it.each(lit)('%s goes by the season, not by the clock', (file) => {
     const source = readFileSync(join(WORLD, file), 'utf8');
-    expect(source).toMatch(TIMED);
-    expect(source, 'hours = lightHour(minuteOfDay / 60)').not.toMatch(/hours = minuteOfDay \/ 60/);
+    expect(source, WRITE).toMatch(TIMED);
+    expect(source, WRITE).not.toMatch(/hours = minuteOfDay \/ 60/);
   });
 });

@@ -17,7 +17,6 @@ import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import {
   DEFAULT_CHARACTER_ID,
   FRONT_DOOR,
-  MOTTO,
   MOTTO_TIMING,
   frontLine,
   type CharacterId,
@@ -36,7 +35,7 @@ import { NightCity, Wordmark, cx, tap, vars } from '../ui/index.ts';
 import { readFlatSave } from '../state/flatSave.ts';
 import { useDailyStreak } from '../state/dailyStreak.ts';
 import { useProfile } from '../state/profile.ts';
-import { CalmLine } from '../motto/CalmLine.tsx';
+import { Threshold } from '../threshold/Threshold.tsx';
 import { MottoIntro } from '../motto/MottoIntro.tsx';
 import { MottoLine } from '../motto/MottoLine.tsx';
 import { frontGlance } from './glance.ts';
@@ -319,12 +318,9 @@ function Loading({ onPlay }: { readonly onPlay: () => void }): React.JSX.Element
       aria-label={frontLine('front.loading.aria')}
       data-testid="front-loading"
     >
-      <span className={styles.kicker}>{MOTTO.calm}</span>
-      <p className={styles.loadingLine}>{line}</p>
-      <p className={styles.tip}>
-        <CalmLine />
-      </p>
-      <span className={styles.hairline} aria-hidden />
+      <Threshold door="home" named>
+        {line}
+      </Threshold>
     </div>
   );
 }

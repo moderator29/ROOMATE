@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { BufferGeometry } from 'three';
+import { MARKINGS } from '@roomate/content';
 import { MARKET_ROW_LAYOUT } from '../marketRow.ts';
 import { buildRoadGeometry } from './buildRoad.ts';
 import { districtRoadNetwork } from './districtNetwork.ts';
@@ -79,5 +80,17 @@ describe('the road of Market Row', () => {
       .flat()
       .reduce((sum, tile) => sum + (tile.index?.count ?? 0) / 3, 0);
     expect(count).toBeLessThan(70_000);
+  });
+
+  it('lays the lines over the coloured cycle lane, never level with it', () => {
+    const heights = new Set<number>();
+    for (const tile of parts.paint ?? []) {
+      const position = tile.getAttribute('position');
+      for (let i = 0; i < position.count; i += 1) heights.add(Math.round(position.getY(i) * 1e4));
+    }
+    expect([...heights].sort()).toEqual([
+      Math.round(MARKINGS.lift * 1e4),
+      Math.round((MARKINGS.lift + MARKINGS.overLane) * 1e4),
+    ]);
   });
 });

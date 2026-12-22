@@ -60,13 +60,16 @@
     <script>
       (function () {
         var path = location.pathname;
+        var shape = matchMedia('(max-aspect-ratio: 75/100)').matches ? 'tall' : 'wide';
+        /* The game opens on the front door of 3B (`thresholds.ts` in content). */
+        if (/^\/play\/?$/.test(path)) ask('/thresholds/home-' + shape + '.webp', 'image');
         /* The plain cases only; `siteRoute.ts` decides, this just gets ahead. */
         if (!/^\/(guide|faq|collections|privacy|terms|rules)?$/.test(path)) return;
         if (location.search !== '' || /^#(?!s-|top)./.test(location.hash)) return;
         if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) return;
         document.documentElement.dataset.boot = 'site';
         if (path !== '/') return;
-        var shape = matchMedia('(max-aspect-ratio: 1/1)').matches ? 'tall' : 'wide';
+        shape = matchMedia('(max-aspect-ratio: 1/1)').matches ? 'tall' : 'wide';
         function ask(href, as, type) {
           var link = document.createElement('link');
           link.rel = 'preload';

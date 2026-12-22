@@ -16,7 +16,7 @@
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
-import { Document, type Node } from '@gltf-transform/core';
+import { Document, type Node, type TypedArray } from '@gltf-transform/core';
 import { EXTMeshoptCompression, EXTTextureWebP } from '@gltf-transform/extensions';
 import { quantize, reorder } from '@gltf-transform/functions';
 import { MeshoptEncoder } from 'meshoptimizer';
@@ -130,7 +130,7 @@ async function main(): Promise<void> {
       index.push(to);
     }
   }
-  const take = (from: ArrayLike<number>, size: number): Float32Array => {
+  const take = (from: ArrayLike<number>, size: number): Float32Array<ArrayBuffer> => {
     const out = new Float32Array(remap.size * size);
     for (const [v, to] of remap)
       for (let k = 0; k < size; k += 1) out[to * size + k] = from[v * size + k] ?? 0;
@@ -150,11 +150,8 @@ async function main(): Promise<void> {
     .setBaseColorTexture(texture)
     .setRoughnessFactor(sourceMaterial?.getRoughnessFactor() ?? 0.6)
     .setMetallicFactor(sourceMaterial?.getMetallicFactor() ?? 0);
-  const accessor = (
-    name: string,
-    type: 'VEC2' | 'VEC3' | 'VEC4',
-    array: Float32Array | Uint16Array,
-  ) => doc.createAccessor(name).setType(type).setArray(array).setBuffer(buffer);
+  const accessor = (name: string, type: 'VEC2' | 'VEC3' | 'VEC4', array: TypedArray) =>
+    doc.createAccessor(name).setType(type).setArray(array).setBuffer(buffer);
   const primitive = doc
     .createPrimitive()
     .setMaterial(material)

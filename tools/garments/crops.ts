@@ -9,7 +9,7 @@
  * place on the source (top figure) and on the wearer (bottom figure).
  */
 
-import sharp from 'sharp';
+import sharp, { type OverlayOptions } from 'sharp';
 
 const [out, ...rows] = process.argv.slice(2);
 if (out === undefined || rows.length === 0) {
@@ -24,7 +24,7 @@ const tileH = Math.floor(HEIGHT / rows.length);
 const cutW = 400;
 const cutH = Math.round((cutW * tileH) / tileW);
 
-const tiles: sharp.OverlayOptions[] = [];
+const tiles: OverlayOptions[] = [];
 for (const [at, row] of rows.entries()) {
   const [label = '', still = '', ...centres] = row.split(':');
   const size = await sharp(still).metadata();

@@ -60,7 +60,7 @@ import { useJarClock } from '../state/jar.ts';
 import { ridesTheTrain, useTrainRide } from '../state/trainRide.ts';
 import styles from './wayOut.module.css';
 
-const ICON_PROPS = { size: 20, strokeWidth: 2.6, 'aria-hidden': true } as const;
+const ICON_PROPS = { size: 20, 'aria-hidden': true } as const;
 
 const PORTAL_ICON = {
   door: <DoorOpen {...ICON_PROPS} />,
@@ -352,9 +352,7 @@ export function WayOut({
                   travel(town);
                 }}
               >
-                <span className={cx(styles.tile, town.kind === 'home' ? styles.lead : undefined)}>
-                  {PLACE_ICON[town.kind]}
-                </span>
+                <span className={styles.tile}>{PLACE_ICON[town.kind]}</span>
                 <span className={styles.text}>
                   <span className={styles.label}>{town.name}</span>
                   <span className={styles.under}>{wayLine(town)}</span>

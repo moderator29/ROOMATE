@@ -211,7 +211,7 @@
  * the 210px above cost it its heading. 150px clears the top bar and still
  * sits above the joystick, whose top edge is about 140px off the bottom.
  */
-@media (max-height: 560px) {
+@media (max-height: 560px) and (orientation: landscape) {
   .joystick,
   .actions {
     bottom: calc(var(--safe-bottom) + 150px);

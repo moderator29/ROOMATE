@@ -3,7 +3,8 @@ import { House, Pause } from '../ui/icons/index.ts';
 import { t, tp, type CharacterId } from '@roomate/content';
 import { FlatGame } from '../game/FlatGame.tsx';
 import { Nosy } from '../copilot/Nosy.tsx';
-import { Button, Modal, tap } from '../ui/index.ts';
+import { IconButton } from '../kit/index.ts';
+import { Button, Modal } from '../ui/index.ts';
 import { FlatCoach } from './FlatCoach.tsx';
 import { FlatTips } from './FlatTips.tsx';
 import { PauseSheet } from './pause/index.ts';
@@ -83,19 +84,17 @@ export function FlatScreen({
 
         <DayRecap onLeave={onLeave} />
 
-        <button
-          type="button"
-          className={styles.pause}
-          aria-label={tp('pause.open')}
-          aria-expanded={paused}
-          onClick={() => {
-            tap();
-            setPaused(true);
-          }}
-          data-testid="pause-button"
-        >
-          <Pause size={20} strokeWidth={2.8} />
-        </button>
+        <span className={styles.pause} data-rm="ink">
+          <IconButton
+            icon={Pause}
+            size="s"
+            label={tp('pause.open')}
+            onClick={() => {
+              setPaused(true);
+            }}
+            testId="pause-button"
+          />
+        </span>
 
         {/* The cupboards, opened at the cooker: the Cook tab over the live flat (ACT-094). */}
         {kitchenOpen ? (

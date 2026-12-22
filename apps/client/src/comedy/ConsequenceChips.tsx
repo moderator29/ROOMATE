@@ -1,5 +1,5 @@
 /**
- * What an answer changed, as chips on the left edge for a few seconds: a
+ * What an answer changed, one line at a time under the status bar: a
  * need, a bond, the landlord's patience, a nickname earned, a mark on the
  * flat, a real receipt (`docs/design/COMEDY-BEATS.md`, ripple chips).
  */
@@ -12,17 +12,16 @@ import { held } from './stage.ts';
 import { useComedyView, type ComedyChip } from './useComedyView.ts';
 import styles from './comedy.module.css';
 
-/** How long a chip stays. */
-export const CHIP_MS = 4800;
+/** How long each one stays before the next takes its place. */
+const CHIP_MS = 2800;
 
 export function ConsequenceChips(): React.JSX.Element | null {
   const chips = useComedyView((s) => s.chips);
-  if (chips.length === 0) return null;
+  const first = chips[0];
+  if (first === undefined) return null;
   return (
     <ul className={styles.chips} aria-label={t('comedy.chips.label')} data-testid="comedy-chips">
-      {chips.map((chip) => (
-        <Chip key={chip.id} chip={chip} />
-      ))}
+      <Chip key={first.id} chip={first} />
     </ul>
   );
 }

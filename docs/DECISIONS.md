@@ -4243,6 +4243,8 @@ Builds the entry above. What was decided, and why.
 - **A body that arrives already in bed is not cut until its model has finished fading in**, and getting up puts a material back only if the mesh still wears the bed's copy. The cut used to be taken from the see-through copies a late model fades in with (`ModelBoundary`), so anybody born asleep (a roommate in bed when the player walks in) got up invisible.
 - **A scene's own `sleep-bed` clip is ignored in a staged bed**, where it would lay the old pose inside the new one. The clip stays for the films that play it away from a bed frame.
 - `tools/dev/shoot-sequence.ts` and `?motion=` (`apps/client/src/dev/MotionStage.tsx`) are how any action is judged from now on: one raccoon, one object, the page's own clock, tiled stills.
+
+
 ## 22 December 2026: navigation becomes five places
 
 Decided by the coordinator under the founder's delegation ("any big decisions please think of the best way that help the platform").

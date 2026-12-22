@@ -1,33 +1,32 @@
 /**
- * The choices for the roommate in front of you, docked at the right edge.
+ * What there is to do with the roommate in front of you, at the right edge.
  *
- * They used to hang in the room beside the pair, from lesson 8 of the
- * experience references. The founder's own screenshots of 14 December
- * (`docs/refs/founder-bugs/2026-12-14/inside-wardrobe.png`) show what that
- * cost: the list stood over the middle of the room and over the two
- * raccoons it was about. His ruling is that choices sit at the edge and
- * never over the characters, so they are a compact list on the right edge,
- * under the top line and above the action bar, where the thumb already is.
+ * Folded, it is one chip: who it is about and how many things can be done.
+ * Pressed, the list opens above it, beside the thumb that pressed it. It was
+ * a stack of four that stood open for as long as anybody was near, half of
+ * it things that could not be done, and it read as four broken buttons.
  *
- * What is behind each chip is the same: `respondTo` prices four approaches
+ * What is behind each row is the same: `respondTo` prices four approaches
  * by personality, memory, warmth and tiredness, and what comes back is a
  * line in that raccoon's own voice, a mark over their head, a look on their
  * body and a bond that moved.
  *
  * Rules it keeps:
  *
- * - **The order never changes.** A chip that cannot be taken is dimmed with
- *   its reason as its name, not removed, so nothing moves under a thumb
- *   that is already on its way down. On a short screen it is left out, so
- *   the right edge is two rows at most (wave 53).
+ * - **The order never changes.** A row that cannot be taken keeps its place
+ *   and says why, with a lock and no plate, so nothing moves under a thumb
+ *   that is already on its way down and nothing dead looks pressable.
  * - **Never over the characters.** The dock keeps to the outer quarter of
- *   the screen, clear of the middle `hud-layout.spec.ts` keeps empty.
- * - **Touch first.** Every chip is at least 44 pixels tall, nothing depends
- *   on hover, and the dock takes no touch outside its own chips.
+ *   the screen, clear of the middle `hud-layout.spec.ts` keeps empty, and
+ *   steps out of the way while the stick is held.
+ * - **Touch first.** Every target is at least 44 pixels tall, nothing
+ *   depends on hover, and the dock takes no touch outside its own rows.
  */
 
-import { PAIR_COPY, type PairApproachId } from '@roomate/content';
+import { useState } from 'react';
+import { t, type PairApproachId } from '@roomate/content';
 import { ChipIcon, tap } from '../ui/index.ts';
+import { ChevronUp, Lock } from '../ui/icons/index.ts';
 import { cx } from '../ui/cx.ts';
 import { useGameStore } from '../game/store.ts';
 import { useCameraLevel } from '../scene/cameraView.ts';
@@ -39,7 +38,9 @@ export interface PairChipsProps {
 }
 
 export function PairChips({ game }: PairChipsProps): React.JSX.Element | null {
+  const [open, setOpen] = useState(false);
   const pair = useGameStore((s) => s.pair);
+  const greetable = useGameStore((s) => s.greetable);
   const action = useGameStore((s) => s.action);
   const approach = useGameStore((s) => s.approach);
   /* Pulled back above the room, the whole flat is in frame and a stack of
@@ -52,24 +53,28 @@ export function PairChips({ game }: PairChipsProps): React.JSX.Element | null {
   if (pair === null || action !== null || approach !== null) return null;
   if (level !== 'character' && level !== 'room') return null;
 
+  /* Not twice: while the main key is offering this hello, the list does not. */
+  const offers = pair.offers.filter(
+    (offer) => !(offer.chip.id === 'greet' && greetable.some((id) => id === pair.id)),
+  );
+  if (offers.length === 0) return null;
+
   const take = (id: PairApproachId): void => {
     tap();
+    setOpen(false);
     game.pairAct(pair.id, id);
   };
 
   return (
     <div className={styles.layer} data-testid="pair-chips">
       <div className={styles.dock}>
-        <div className={styles.hold}>
-          <p className={styles.kicker}>
-            {PAIR_COPY.kicker} <strong>{pair.name}</strong>
-          </p>
-          <ul className={styles.stack}>
-            {pair.offers.map((offer) => (
+        {open ? (
+          <ul className={styles.stack} data-testid="pair-list">
+            {offers.map((offer) => (
               <li key={offer.chip.id}>
                 <button
                   type="button"
-                  className={cx(styles.chip, !offer.ok && styles.shut)}
+                  className={cx(styles.row, !offer.ok && styles.shut)}
                   disabled={!offer.ok}
                   aria-label={`${offer.chip.spoken} ${pair.name}`}
                   data-testid={`pair-chip-${offer.chip.id}`}
@@ -78,21 +83,31 @@ export function PairChips({ game }: PairChipsProps): React.JSX.Element | null {
                   }}
                 >
                   <span className={styles.mark}>
-                    <ChipIcon icon={offer.chip.icon} />
+                    {offer.ok ? <ChipIcon icon={offer.chip.icon} /> : <Lock size={14} />}
                   </span>
-                  {/*
-                  A dimmed chip says why instead of saying its own name: the
-                  mark on it already says which chip it is, and the reason is
-                  the only thing a dead control has left to tell anybody.
-                */}
-                  <span className={cx(styles.label, !offer.ok && styles.why)}>
-                    {offer.ok ? offer.chip.label : offer.refusal}
-                  </span>
+                  <span className={styles.label}>{offer.chip.label}</span>
+                  {offer.ok ? null : <span className={styles.why}>{offer.refusal}</span>}
                 </button>
               </li>
             ))}
           </ul>
-        </div>
+        ) : null}
+        <button
+          type="button"
+          className={styles.head}
+          aria-expanded={open}
+          aria-label={open ? t('hud.pair.close') : t('hud.pair.open', { name: pair.name })}
+          data-testid="pair-toggle"
+          onClick={() => {
+            tap();
+            setOpen(!open);
+          }}
+        >
+          <span className={styles.who}>
+            {t('hud.pair.with', { name: pair.name.replace(/^The\s+/, '') })}
+          </span>
+          <ChevronUp className={cx(styles.caret, open && styles.caretOpen)} size={14} aria-hidden />
+        </button>
       </div>
     </div>
   );

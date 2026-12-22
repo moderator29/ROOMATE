@@ -92,7 +92,6 @@ for (const ending of ENDINGS) {
   test(`the 3am thief fires in play, freezes, plays "${ending}" and hands control back`, async ({
     page,
   }, info) => {
-    test.skip(info.project.name === 'phone-upright', 'portrait only proves the rotate card');
     /* Every ending at the main size; one at the others, for their stills. */
     test.skip(
       info.project.name !== 'phone' && ending !== 'amends',

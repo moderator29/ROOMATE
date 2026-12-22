@@ -17,19 +17,23 @@
  */
 
 import { cx } from './cx.ts';
+import { vars } from './style.ts';
 import type { SpeechTone } from '@roomate/content';
 import styles from './SpeechBubble.module.css';
 
 export interface SpeechBubbleProps {
   readonly text: string;
-  /** Shown as a small gold line above the text. */
+  /** Shown on its own line above the text. */
   readonly speaker?: string;
+  /** The speaker's own colour, as the small mark before the name. */
+  readonly colour?: string;
   /**
    * Which side the tail sits on. `centre` is for a bubble hanging over the
    * head of whoever is speaking: the point sits under the middle of the
-   * bubble and aims straight down at him.
+   * bubble and aims straight down at him. `none` is for a line whose
+   * speaker is out of shot.
    */
-  readonly tail?: 'left' | 'right' | 'centre';
+  readonly tail?: 'left' | 'right' | 'centre' | 'none';
   /** Said, thought, shouted or murmured. Said is the default. */
   readonly tone?: SpeechTone;
   /**
@@ -45,6 +49,7 @@ export interface SpeechBubbleProps {
 export function SpeechBubble({
   text,
   speaker,
+  colour,
   tail = 'left',
   tone = 'say',
   voice,
@@ -84,7 +89,14 @@ export function SpeechBubble({
         </span>
       ) : null}
       <span className={styles.words}>
-        {speaker === undefined ? null : <span className={styles.speaker}>{speaker}</span>}
+        {speaker === undefined ? null : (
+          <span
+            className={styles.speaker}
+            style={colour === undefined ? undefined : vars({ '--accent': colour })}
+          >
+            {speaker}
+          </span>
+        )}
         {voice === undefined ? (
           text
         ) : (

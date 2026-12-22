@@ -22,6 +22,7 @@ import { STICK_REST, type StickVector } from './stick.ts';
 import { inputSuspended, installInputLifecycle, onRest } from './lifecycle.ts';
 import { playerTurn } from './orbitGesture.ts';
 import { driveNow, type InputDevice } from './drive.ts';
+import { perfStats } from '../perf/stats.ts';
 
 /*
  * The screen is not the world.
@@ -147,6 +148,7 @@ export function useInput(): InputSource {
       /* The joystick lets go of its own hold; this is the value it left here. */
       if (reason !== 'fingers-up') {
         stick.current = STICK_REST;
+        perfStats.stickPush = 0;
         keys.clear();
         pad.reset();
       }
@@ -164,6 +166,7 @@ export function useInput(): InputSource {
 
   const setStick = useCallback((x: number, z: number, run: boolean): void => {
     stick.current = x === 0 && z === 0 ? STICK_REST : { x, z, run };
+    perfStats.stickPush = Math.hypot(x, z);
   }, []);
 
   const read = useCallback((): MoveInput => {

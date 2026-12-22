@@ -22,7 +22,6 @@ test('the Sound panel holds five sliders, each on its own setting', async ({ pag
   test.setTimeout(120_000);
   const viewport = page.viewportSize();
   if (!viewport) throw new Error('This spec needs a fixed viewport.');
-  test.skip(viewport.height > viewport.width, 'Upright shows the rotate card, not Settings.');
   const size = `${String(viewport.width)}x${String(viewport.height)}`;
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));

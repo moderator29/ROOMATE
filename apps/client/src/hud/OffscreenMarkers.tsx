@@ -29,12 +29,14 @@ import { vars } from '../ui/index.ts';
 import styles from './hud.module.css';
 
 const {
-  inset: INSET,
   topSafe: TOP_SAFE,
   thumbHeight: THUMB_H,
   narrowWidth: NARROW,
   narrowFloor: NARROW_FLOOR,
 } = OFFSCREEN_MARKS;
+
+/** One tab and a gap, in CSS pixels. */
+const TAB_STEP = 38;
 
 export function OffscreenMarkers(): React.JSX.Element | null {
   const quest = useGameStore((s) => s.quest?.id ?? null);
@@ -54,6 +56,8 @@ export function OffscreenMarkers(): React.JSX.Element | null {
       frame = requestAnimationFrame(tick);
       const width = window.innerWidth;
       const height = window.innerHeight;
+      /** The last tab drawn on each edge, so two of them never share a spot. */
+      const last = { left: -TAB_STEP, right: -TAB_STEP };
 
       for (const [id, element] of marks.current) {
         const at = readPlacement(`plate-${id}`);
@@ -71,10 +75,13 @@ export function OffscreenMarkers(): React.JSX.Element | null {
           element.style.setProperty('--mark', '0');
           continue;
         }
-        const left = Math.min(Math.max(x, INSET), width - INSET);
+        const side = x < width / 2 ? 'left' : 'right';
+        const left = side === 'left' ? 0 : width;
         const floor =
           width < NARROW ? Math.min(height - THUMB_H, height * NARROW_FLOOR) : height - THUMB_H;
-        const top = Math.min(Math.max(y, TOP_SAFE), floor);
+        const top = Math.max(Math.min(Math.max(y, TOP_SAFE), floor), last[side] + TAB_STEP);
+        last[side] = top;
+        element.dataset.side = side;
         const angle = (Math.atan2(y - top, x - left) * 180) / Math.PI;
         element.style.setProperty('--mark', '1');
         element.style.setProperty('--mx', `${left.toFixed(0)}px`);
@@ -113,6 +120,7 @@ export function OffscreenMarkers(): React.JSX.Element | null {
             })}
           >
             <span className={styles.markArrow} />
+            {character.name.replace(/^The\s+/, '')}
           </div>
         );
       })}

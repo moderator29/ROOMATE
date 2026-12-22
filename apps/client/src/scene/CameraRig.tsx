@@ -5,9 +5,10 @@
  *   on a spring arm that pulls in before a building and eases back out,
  *   with the horizon in frame (`CAMERA_STREET`).
  * - Indoors, a low three-quarter camera inside the room, under the ceiling,
- *   30 to 40 degrees down (`CAMERA_INDOOR`). Its arm stays inside the flat
- *   (`camera/indoorArm.ts`), and the walls nearest it fade to a dither
- *   (`camera/wallFade.ts`) rather than being cut to stubs.
+ *   30 to 40 degrees down (`CAMERA_INDOOR`). Its arm is held under the ceiling
+ *   (`camera/indoorArm.ts`) and may reach outside the flat; any wall between
+ *   it and him fades away (`camera/wallFade.ts`), with what hangs on it, and
+ *   furniture in the way goes to a ghost (`camera/foregroundFade.ts`).
  * - The old high three-quarter view is kept for the map stops only (the
  *   building stop and up). Climbing to it blends from the low camera.
  * - Drag to orbit, anywhere on the world (`input/useOrbitDrag.ts`); pinch
@@ -29,12 +30,13 @@
 
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { Vector3 } from 'three';
+import { Vector3, type Camera } from 'three';
 import {
   CAMERA,
   CAMERA_FEEL,
   CAMERA_INDOOR,
   CAMERA_ORBIT,
+  CAMERA_READABILITY,
   CAMERA_STREET,
   CAMERA_VIEWS,
   CAMERA_ZOOM,
@@ -50,8 +52,9 @@ import { clearCameraFraction, openCameraYaw, type CameraBlocker } from '@roomate
 import { useZoomGesture } from '../input/useZoomGesture.ts';
 import { useOrbitDrag } from '../input/useOrbitDrag.ts';
 import { orbitReturn } from '../input/orbitGesture.ts';
-import { indoorArm, pitchInside } from './camera/indoorArm.ts';
+import { indoorArm } from './camera/indoorArm.ts';
 import { wallFadeUniforms } from './camera/wallFade.ts';
+import { keepForeground, stepForegroundFade } from './camera/foregroundFade.ts';
 import { clampPosition, settleAt } from '../input/zoomGesture.ts';
 import { useGameStore } from '../game/store.ts';
 import { debugEnabled, perfStats } from '../perf/stats.ts';
@@ -62,6 +65,7 @@ import {
   distanceForAspect,
   farPlaneFor,
   followFraction,
+  indoorLens,
   pitchForAspect,
 } from './cameraFraming.ts';
 import {
@@ -106,6 +110,45 @@ export function lowCameraShare(position: number): number {
   const building = ladderIndexOf('building');
   const t = Math.min(1, Math.max(0, (building - position) / Math.max(building - room, 1e-6)));
   return t * t * (3 - 2 * t);
+}
+
+const corner = new Vector3();
+/* Reused every frame: the lens and the point it watches, for the furniture fade. */
+const fadeEye: [number, number, number] = [0, 0, 0];
+const fadeFocus: [number, number, number] = [0, 0, 0];
+
+/**
+ * The raccoon's box on screen, in CSS pixels: the eight corners of the space
+ * he stands in, put through the camera. For the measured shooter only.
+ */
+function measureBox(
+  camera: Camera,
+  x: number,
+  z: number,
+  width: number,
+  height: number,
+  into: { left: number; top: number; right: number; bottom: number },
+): void {
+  const half = CAMERA_READABILITY.characterHeight * 0.22;
+  into.left = Number.POSITIVE_INFINITY;
+  into.top = Number.POSITIVE_INFINITY;
+  into.right = Number.NEGATIVE_INFINITY;
+  into.bottom = Number.NEGATIVE_INFINITY;
+  for (let i = 0; i < 8; i += 1) {
+    corner
+      .set(
+        x + (i & 1 ? half : -half),
+        i & 2 ? CAMERA_READABILITY.characterHeight : 0,
+        z + (i & 4 ? half : -half),
+      )
+      .project(camera);
+    const px = (corner.x * 0.5 + 0.5) * width;
+    const py = (-corner.y * 0.5 + 0.5) * height;
+    into.left = Math.min(into.left, px);
+    into.right = Math.max(into.right, px);
+    into.top = Math.min(into.top, py);
+    into.bottom = Math.max(into.bottom, py);
+  }
 }
 
 /** The short way round from one bearing to another, in degrees, -180 to 180. */
@@ -285,6 +328,14 @@ export function CameraRig({
   const view = CAMERA_VIEWS[viewId];
   // One re-render when a chore starts and one when it ends, not one a tick.
   const interacting = useGameStore((s) => s.action !== null);
+  /* The piece he is using or walking to is never ghosted under him. */
+  const usingId = useGameStore((s) => s.action?.objectId ?? s.approach?.objectId ?? null);
+  useEffect(() => {
+    keepForeground(usingId);
+    return () => {
+      keepForeground(null);
+    };
+  }, [usingId]);
 
   useFrame((_, delta) => {
     const aspect = size.width / size.height;
@@ -355,15 +406,16 @@ export function CameraRig({
 
       const high = { ...framingAt(easedPosition.current, aspect), fov: CAMERA.fov, aimLift: 0 };
       lowShare = outdoors ? 0 : lowCameraShare(easedPosition.current);
+      const low = indoorLens(aspect);
       const framing = outdoors
         ? streetFramingAt(easedPosition.current, aspect)
         : lowShare <= 0
           ? high
           : {
               ...high,
-              pitch: high.pitch + (CAMERA_INDOOR.pitch - high.pitch) * lowShare,
-              fov: high.fov + (CAMERA_INDOOR.fov - high.fov) * lowShare,
-              aimLift: (CAMERA_INDOOR.aimHeight - t[1]) * lowShare,
+              pitch: high.pitch + (low.pitch - high.pitch) * lowShare,
+              fov: high.fov + (low.fov - high.fov) * lowShare,
+              aimLift: (low.aimHeight - t[1]) * lowShare,
             };
       fov = framing.fov;
       aimLift = framing.aimLift;
@@ -415,17 +467,11 @@ export function CameraRig({
         const wantedArm =
           (CAMERA_INDOOR.closeArm + (CAMERA_INDOOR.roomArm - CAMERA_INDOOR.closeArm) * share) *
           easedPush.current;
-        // The bearing already carries the player's turn (it eases toward it below).
-        const yawNow = (easedYaw.current * Math.PI) / 180;
-        const arm = indoorArm(
-          rooms ?? [],
-          [t[0], 0, t[2]],
-          [Math.sin(yawNow), Math.cos(yawNow)],
-          wantedArm,
-          INTERIOR_KIT.ceiling,
-          pitch,
-        );
+        /* Held under the ceiling and by nothing else: the lens may stand outside (`indoorArm.ts`). */
+        const arm = indoorArm(wantedArm, INTERIOR_KIT.ceiling, pitch, low.aimHeight);
         if (easedArm.current === null || reducedMotion) easedArm.current = arm;
+        perfStats.cameraArm = arm;
+        perfStats.cameraArmWanted = wantedArm;
         const armMs = arm < easedArm.current ? CAMERA_INDOOR.armInMs : CAMERA_INDOOR.armOutMs;
         easedArm.current += (arm - easedArm.current) * (1 - Math.exp((-delta * 1000) / armMs));
         framed = framed + (easedArm.current - framed) * lowShare;
@@ -587,18 +633,6 @@ export function CameraRig({
 
     if (cutNow) look.current.copy(wantedPoint.current);
     else look.current.lerp(wantedPoint.current, ease * slack);
-    /* His back to an outer wall: the lens climbs over him rather than going through it. */
-    if (lowShare > 0 && !manual && shot === null) {
-      const bearing = (easedYaw.current * Math.PI) / 180;
-      const steep = pitchInside(
-        rooms ?? [],
-        [look.current.x, look.current.z],
-        [Math.sin(bearing), Math.cos(bearing)],
-        framed,
-        pitch,
-      );
-      pitch += (steep - pitch) * lowShare;
-    }
     const offset = cameraOffset(framed, pitch, easedYaw.current);
     /*
      * The way back, with the buildings in it. A wanted offset that runs
@@ -648,6 +682,20 @@ export function CameraRig({
       (fadeWanted - wallFadeUniforms.uFadeStrength.value) * fadeEase;
     wallFadeUniforms.uFadeEye.value.copy(camera.position);
     wallFadeUniforms.uFadeFocus.value.set(t[0], t[1], t[2]);
+    /* Furniture in the way, and what hangs on a faded wall, in the same pass. */
+    fadeEye[0] = camera.position.x;
+    fadeEye[1] = camera.position.y;
+    fadeEye[2] = camera.position.z;
+    fadeFocus[0] = t[0];
+    fadeFocus[1] = t[1];
+    fadeFocus[2] = t[2];
+    stepForegroundFade(
+      fadeEye,
+      fadeFocus,
+      wallFadeUniforms.uFadeStrength.value,
+      delta,
+      Math.tan((fov * Math.PI) / 360) * aspect,
+    );
 
     // What the world lane reads to decide what to stream, and what the debug
     // read-out and the camera spec check.
@@ -661,6 +709,10 @@ export function CameraRig({
     perfStats.cameraLevel = cameraView.level;
     /* The proof that a room shot is the room: how much of the frame it fills. */
     if (debugEnabled()) {
+      perfStats.cameraPitch = pitch;
+      perfStats.cameraFov = fov;
+      camera.updateMatrixWorld();
+      measureBox(camera, t[0], t[2], size.width, size.height, perfStats.playerBox);
       perfStats.roomShare =
         room === undefined ? -1 : roomShare(camera, room, 0, INTERIOR_KIT.ceiling);
     }

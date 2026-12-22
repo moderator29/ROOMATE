@@ -2081,21 +2081,20 @@ export const PAIR = {
 } as const;
 
 /**
- * Why a chip is dimmed, in the flat's own voice.
+ * Why a row is locked: plainly, what is in the way or what to do first.
  *
  * Every one of these is a condition the simulation already holds, so none of
  * them is a guess: he was greeted a moment ago, he is asleep, there is
  * nothing of his to tidy, your paws are empty.
  */
 export const PAIR_REFUSAL = {
-  justDid: 'Just did that.',
-  asleep: 'Out cold.',
-  nothingOfTheirs: 'Nothing of theirs.',
-  emptyPaws: 'Paws empty.',
-  tooSour: 'Not now.',
+  justDid: 'Done. Try again later.',
+  asleep: 'Asleep. Wait until morning.',
+  nothingOfTheirs: 'They have nothing to tidy.',
+  emptyPaws: 'Pick up some food first.',
+  tooSour: 'Be kind to them first.',
 } as const;
 
-/** Copy for the chip stack itself. The voice, not the rules. */
 /**
  * The roster's own numbers: when a roommate reads as asleep, and how much
  * banked warmth counts as a bond without a single fond memory behind it.
@@ -2107,11 +2106,6 @@ export const PAIR_REFUSAL = {
 export const CAST = {
   asleepEnergyUnder: 8,
   warmEnough: 55,
-} as const;
-
-export const PAIR_COPY = {
-  /** The kicker over the stack, naming who it is about. */
-  kicker: 'With',
 } as const;
 
 /**

@@ -8,7 +8,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { PORTALS } from '@roomate/content';
-import { noteAdds } from './PortalPrompt.tsx';
+import { noteAdds } from './portalNote.ts';
 
 describe('noteAdds', () => {
   it('drops a note that only repeats the label', () => {

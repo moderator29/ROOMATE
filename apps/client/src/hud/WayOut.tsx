@@ -46,7 +46,7 @@ import { HotKey, Sheet } from '../ui/index.ts';
 import { cx } from '../ui/cx.ts';
 import { BlockView } from '../world/building/BlockView.tsx';
 import { WORLD } from '../world/place/arrive.ts';
-import { noteAdds } from '../world/place/PortalPrompt.tsx';
+import { noteAdds } from '../world/place/portalNote.ts';
 import { usePlace } from '../world/place/placeStore.ts';
 import type { PortalInReach } from '../world/place/usePortals.ts';
 import { useTravel } from '../map/travelStore.ts';

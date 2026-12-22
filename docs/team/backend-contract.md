@@ -210,7 +210,7 @@ Coin is never in neither place: shares go into the jar first, and the jar then p
 
 - **A member who never comes back** stays a share on the list until the owner moves them out. Nothing reminds the owner.
 - **The floor's own dirt** (`floorDirt`) is not saved; the flat's cleanliness is.
-- Tested with two stores over one directory and, in CI, against Postgres as the least-privilege role; two real server processes fighting over one home is the same lease and has not been run as a two-process test.
+- Tested with two stores over one directory, in CI against Postgres as the least-privilege role, and with two real server processes (`twoProcesses.test.ts`: one home, two rooms, one keeps it; given back when its process is told to stop). A holder that dies without a word is proved with the clock passed in, not by waiting out a real 60 seconds.
 
 ## 4. Walls and furniture in shared places (interiors built per place; streets wait)
 

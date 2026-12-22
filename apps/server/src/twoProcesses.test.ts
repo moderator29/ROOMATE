@@ -14,7 +14,7 @@
  */
 
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -85,6 +85,7 @@ async function startServer(port: number, redisUrl: string): Promise<Running> {
       REDIS_URL: redisUrl,
       PUBLIC_ADDRESS: `localhost:${String(port)}`,
       PURSE_DIR: join(work, 'purses'),
+      PURSE_SERVER_HOUSEHOLD: '1',
       DRAIN_SECONDS: '2',
       DEAD_PROCESS_CHECK_MS: '1000',
       NODE_ENV: 'development',
@@ -181,7 +182,7 @@ afterAll(async () => {
 });
 
 describe.skipIf(!hasRedis)('two server processes', () => {
-  it('share a purse, count their own players, drop a dead process and drain a stopping one', async () => {
+  it('share a purse, keep one home in one room, count their own players, drop a dead process and drain a stopping one', async () => {
     // A guest's purse, opened through the first process.
     const guest = purseGuestSchema.parse(
       await (await fetch(`${a.url}${PURSE_ROUTES.guest}`, { method: 'POST' })).json(),
@@ -219,6 +220,19 @@ describe.skipIf(!hasRedis)('two server processes', () => {
     await until('both rooms show the purse', () => {
       return coinsOf(inOne) === PURSE.start && coinsOf(inTwo) === PURSE.start;
     });
+
+    // One home, two rooms on two processes: the first room to ask keeps the
+    // household, and the other is told it is taken and keeps notes of its own.
+    const savedIn = (seen: Seen): boolean | undefined =>
+      (seen.room.state as { household?: { saved: boolean } } | undefined)?.household?.saved;
+    await until('each room knows whether the home is its own', () => {
+      return savedIn(inOne) === true && savedIn(inTwo) === false;
+    });
+    const homeFile = join(work, 'purses', 'homes', `h_${guest.playerId}.json`);
+    const kept = JSON.parse(await readFile(homeFile, 'utf8')) as {
+      lease: { by: string } | null;
+    };
+    expect(kept.lease?.by).toBe(one.roomId);
 
     // Each process counts the one connection it holds, and the total is two.
     await until('each process counts its own player', async () => {
@@ -266,5 +280,9 @@ describe.skipIf(!hasRedis)('two server processes', () => {
     expect(stillIn.closing[0]).toBe(2);
     await until('and then let go', () => stillIn.left, 15_000);
     await until('the process has gone', async () => (await health(a)) === null, 15_000);
+
+    // It gave the household back on its way out, so the next room need not wait for the lease.
+    const after = JSON.parse(await readFile(homeFile, 'utf8')) as { lease: unknown };
+    expect(after.lease).toBeNull();
   }, 120_000);
 });

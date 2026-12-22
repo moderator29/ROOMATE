@@ -73,6 +73,7 @@ What this moved from unknown to measured:
 
 - A purse written through one process is redrawn in a room on the other, by announcing the player's id on the shared presence.
 - Each process counts its own rooms and players (`here` in `/health`, now counted from the rooms themselves, not the framework's lagging figure).
+- **One home, one room.** The same owner in two flats on two processes: the first room keeps the household and the second is told it is taken; the keeper gives it back when its process is told to stop.
 - **Drain before shutdown.** On a stop signal a process refuses new rooms, tells every client `closing` with the seconds left (`DRAIN_SECONDS`, default 15), waits, then exits. Rooms are not handed to the other process: players rejoin by code and the purse is already safe.
 - **A dead process.** The surviving process checks its peers (`DEAD_PROCESS_CHECK_MS`, default 15 seconds) and removes a dead one's rooms from the shared list, so a code that pointed at it answers 404 instead of sending a client to an address nobody listens on.
 

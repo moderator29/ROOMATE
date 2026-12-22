@@ -46,7 +46,10 @@ Priority B, connected lifestyle systems:
   - [x] The flat's household on the server (jar, cleanliness, rent day) and the day bonus, behind `PURSE_SERVER_HOUSEHOLD` (off); one payer (`householdRoom.test.ts`)
   - [x] A household that outlives its room, keyed on the owner's purse, one room at a time by a lease (`home/`, `homeRoom.test.ts`); Coin into the jar (`jarPay`)
   - [x] Rent on the server: jar first, an even split between flatmates at home, the short covered, nothing taken for a rent that cannot be paid (`splitRent`, `rentDone`)
-  - [ ] A list of who lives in a home (rent falls on who is home today); late fees collected; needs on the server
+  - [x] A home's members, kept with it; rent falls on members in or out; `homeJoin`, `homeLeave`, `homeRemove`; late fees collected
+  - [x] The file purse store takes turns per purse across processes (the two-store race that failed under load); the home lease in the two-process CI job
+  - [ ] The room's comedy director gated per player like the local game (waits on the HUD lane's constants on `d21-upright`)
+  - [ ] Needs on the server; `docs/team/server-switches.md`
   - [ ] Interiors enforced for the remaining interior places, one at a time; airport last
   - [ ] Pay a chore for the action once `motion` reports it; airport security line into `packages`; riding (proposal in `backend-contract.md` 5)
 

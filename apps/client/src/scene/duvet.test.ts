@@ -90,7 +90,7 @@ describe('the draped duvet', () => {
     expect(h[(nz - 1) * nx + Math.floor(nx / 2)]).toBeGreaterThan(0.05);
   });
 
-  it('lies as one ridge along him, never higher than he is and with no sharp peak', () => {
+  it('drapes over the humps of him, never higher than he is, and lies flat beside him', () => {
     /* Two humps, a hip and a chest, with a low hollow at his waist between them. */
     const out: number[] = [];
     for (let z = 0; z >= -HEIGHT; z -= 0.02) {
@@ -109,12 +109,21 @@ describe('the draped duvet', () => {
     const at = (z: number): number => h[Math.round((grid.zFoot - z) / dz) * grid.nx + mid] ?? 0;
     /* He is 0.22 high at his humps: nothing of the cloth stands over that and its own clearance. */
     expect(Math.max(...h)).toBeLessThanOrEqual(0.2 + REST.cover.clearance + 1e-6);
-    /* Along his line it rises and falls gently: three centimetres a cell at most. */
+    /* Along his line it rises and falls without a cliff: five centimetres a cell at most. */
     for (let z = -0.1; z > -0.5; z -= dz) {
-      expect(Math.abs(at(z) - at(z - dz))).toBeLessThan(0.03);
+      expect(Math.abs(at(z) - at(z - dz))).toBeLessThan(0.05);
     }
-    /* And it still shows there is somebody under it. */
+    /* It follows him: up over each hump and down between them, not one board from end to end. */
     expect(at(-0.25)).toBeGreaterThan(REST.cover.thick * 1.5);
+    expect(at(-0.25) - at(-0.4)).toBeGreaterThan(0.02);
+    expect(at(-0.55) - at(-0.4)).toBeGreaterThan(0.02);
+    /* And beside him it lies on the mattress: no tent side from him to the bed's edge. */
+    const dx = (grid.half * 2) / (grid.nx - 1);
+    const beside = Math.round((0.3 + grid.half) / dx);
+    for (let z = -0.1; z > -0.5; z -= dz) {
+      const r = Math.round((grid.zFoot - z) / dz);
+      expect(h[r * grid.nx + beside] ?? 0).toBeLessThanOrEqual(REST.cover.thick + 0.01);
+    }
   });
 
   it('stays on the bed, inside its edges', () => {

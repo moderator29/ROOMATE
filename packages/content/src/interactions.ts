@@ -138,30 +138,30 @@ export const REST = {
     /** One cell of the drape. */
     cell: 0.035,
     /** Softening passes over the drape: more is a heavier, smoother duvet. */
-    smoothing: 34,
+    smoothing: 12,
     /**
      * How far the cloth drops per softening pass where nothing holds it up,
      * metres: its weight, so it sags between shoulder, hip and feet and lies
      * almost flat past his toes instead of standing over him like a loaf.
      */
-    sag: 0.012,
+    sag: 0.02,
     /** How fast the cloth falls away from the nearest part of him, metres per metre. */
-    fall: 0.95,
+    fall: 2.2,
     /**
      * The share of his depth the cloth follows below the turned-back edge.
      * What it no longer clears is not drawn (`bedClip.ts`), so a round
      * raccoon lies under low hills rather than a block his own depth.
      */
-    squash: 0.6,
+    squash: 0.72,
     /** Passes that smooth it into one form where he is not drawn under it. */
-    settle: 7,
+    settle: 2,
     /** Metres below the turned edge over which the cloth comes down to that share. */
     edgeBlend: 0.3,
     /** Seconds he is read for after lying down, so a moving clip is all under it. */
     readSeconds: 3,
     /** The sheet turned back over the top edge: how deep, and how far it rolls up. */
     /** `slope`: how far the turned edge runs out as it comes down, per metre of height. */
-    fold: { depth: 0.08, roll: 0.018, slope: 0.3 },
+    fold: { depth: 0.08, roll: 0.018, slope: 0.75 },
     /**
      * The part turned back towards the foot, lying doubled on the rest: no
      * fold under `fromM` of turned cloth, `depthM` deep and `layers` of the
@@ -195,6 +195,8 @@ export const REST = {
     seatSinkM: 0.04,
     /** How far over he is when he rests on his elbow, nought upright to one lying. */
     elbowLean: 0.56,
+    /** The kinds of thing with bedding to get under. On anything else he lies on top, uncovered. */
+    coveredKinds: ['bed', 'hotel-bed', 'hospital-bed'] as readonly string[],
     /** Half a bed's width where the frame does not say: a single. */
     halfAcrossM: 0.5,
     /** Where his hips lie, from the pillow down the bed: where he sits on the edge. */

@@ -125,6 +125,11 @@ export interface RestFrame {
   /** Lying, how high the drawn pillow stands over the surface, metres. */
   readonly pillowM?: number | undefined;
   /**
+   * Lying, whether the thing has bedding to get under: a bed does, a sofa or
+   * a lounger does not, and nobody is drawn under a cover there.
+   */
+  readonly covered?: boolean | undefined;
+  /**
    * The origin is exactly where his soles go (a car's footwell floor) and a
    * free clip puts his hips on the seat: the rig does not drop it under
    * the cushion the way it does for the `sit` clip.
@@ -207,6 +212,7 @@ export function restFrameFor(
     front: toEdge(object, anchor),
     across: left === undefined || right === undefined ? undefined : 2 * Math.min(left, right),
     pillowM: anchor.pillowM ?? 0,
+    covered: REST.bed.coveredKinds.includes(object.kind),
   };
 }
 

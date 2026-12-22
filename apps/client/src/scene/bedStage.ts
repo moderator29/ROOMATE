@@ -223,6 +223,29 @@ export function coverEdge(
     : mix(taken, 1, (cover - reach) / (1 - reach));
 }
 
+/**
+ * Whether a cover is drawn over him this frame (`on`) and whether he is
+ * under it (`under`): only then is the part of him below its edge not drawn
+ * (`bedClip.ts`). Never where there is no bedding: on a sofa he lies on top
+ * of the cushions with all of him drawn. Getting up, the cover lies where he
+ * left it until he is gone.
+ */
+export function coverNow(
+  bedding: boolean,
+  k: number,
+  leaving: boolean,
+  laid: boolean,
+  arrived: boolean,
+): { readonly on: boolean; readonly under: boolean } {
+  if (!bedding || !arrived) return NO_COVER;
+  const on = k > BED_BEATS.backed || (leaving && laid);
+  return on && k >= BED_BEATS.over ? UNDER_COVER : on ? COVER_ON : NO_COVER;
+}
+
+const NO_COVER = { on: false, under: false } as const;
+const COVER_ON = { on: true, under: false } as const;
+const UNDER_COVER = { on: true, under: true } as const;
+
 /** Where his bones are this frame, in the room. */
 export interface BedBones {
   readonly hips: Point;

@@ -11,6 +11,7 @@
  * drawn as modules side by side, each fitted to its share of the run.
  */
 
+import { bedMounted } from '../sleptIn.ts';
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import {
@@ -261,6 +262,12 @@ export function FurnitureModelView({
     elevation,
     hung,
   ]);
+
+  /* A bed somebody got out of is still that bed when its model is mounted again. */
+  useEffect(
+    () => (root.current === null ? undefined : bedMounted(object.id, root.current)),
+    [object.id, placed],
+  );
 
   return (
     <group

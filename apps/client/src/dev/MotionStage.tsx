@@ -12,7 +12,8 @@
  *
  * `&view=side|front|top|quarter|foot` picks the camera, `&walk=<m/s>` puts him
  * on a striped floor at that speed with the camera riding along,
- * `&otherside` starts him on the far side of the thing, and
+ * `&otherside` starts him on the far side of the thing, `&face` keeps the
+ * camera on his head (with `&far=0.3` a close frame of his face), and
  * `&room` draws the whole room round him instead of the one object.
  */
 
@@ -135,6 +136,7 @@ function Actor({
   walk,
   settled,
   far,
+  onHead,
   focus,
 }: {
   readonly characterId: CharacterId;
@@ -144,6 +146,7 @@ function Actor({
   readonly walk: number;
   readonly settled: boolean;
   readonly far: boolean;
+  readonly onHead: boolean;
   readonly focus: { readonly current: Vector3 };
 }): React.JSX.Element {
   const frame: RestFrame | null = useMemo(
@@ -236,6 +239,12 @@ function Actor({
     now.x += Math.sin(now.facing) * now.speed * delta;
     now.z += Math.cos(now.facing) * now.speed * delta;
     if (walk > 0 || object === undefined) focus.current.set(now.x, 0.7, now.z);
+    if (onHead) {
+      holder.current?.traverse((child: Object3D) => {
+        if ('isBone' in child && child.isBone === true && /^mixamorig:?_?Head$/.test(child.name))
+          child.getWorldPosition(focus.current);
+      });
+    }
   });
 
   return (
@@ -311,6 +320,7 @@ export function MotionStage({ query }: { readonly query: URLSearchParams }): Rea
             walk={walk}
             settled={query.has('settled')}
             far={query.has('otherside')}
+            onHead={query.has('face')}
             focus={focus}
           />
         </Suspense>

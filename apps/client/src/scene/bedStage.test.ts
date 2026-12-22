@@ -8,6 +8,7 @@ import {
   bedPlan,
   bedShift,
   coverEdge,
+  coverNow,
   createBedMoment,
   type BedBones,
   type BedPlan,
@@ -145,5 +146,23 @@ describe('getting into bed', () => {
       }
       last = next;
     }
+  });
+
+  it('draws no cover and cuts nothing of him where there is no bedding: a sofa', () => {
+    for (let i = 0; i <= 100; i++) {
+      for (const leaving of [false, true]) {
+        const now = coverNow(false, i / 100, leaving, true, true);
+        expect(now.on).toBe(false);
+        expect(now.under).toBe(false);
+      }
+    }
+  });
+
+  it('on a bed, covers him once he is down and not before his model is there', () => {
+    expect(coverNow(true, 1, false, true, true)).toEqual({ on: true, under: true });
+    expect(coverNow(true, 1, false, true, false)).toEqual({ on: false, under: false });
+    expect(coverNow(true, BED_BEATS.sat, false, true, true)).toEqual({ on: true, under: false });
+    /* Getting up, the cover stays where he left it, and he is drawn whole again. */
+    expect(coverNow(true, 0.05, true, true, true)).toEqual({ on: true, under: false });
   });
 });

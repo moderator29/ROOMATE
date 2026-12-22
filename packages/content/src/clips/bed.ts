@@ -151,6 +151,15 @@ const BED_IN: AuthoredClipDef = {
     /* Landed: a little back, then forward as the mattress gives. */
     k(at(BED_BEATS.up), ON_EDGE, { spine: { x: -6 }, head: { x: 6 } }),
     k(at(0.355), ON_EDGE, { spine: { x: 12 }, chest: { x: 6 }, head: { x: -6 } }),
+    /* Up through bent elbows: paws in front of his chest, never an arm straight out. */
+    k(at(0.383), ON_EDGE, {
+      spine: { x: 2 },
+      head: { x: -8 },
+      lArm: { dir: [0.7, -0.1, 0.5] },
+      lFore: { dir: [-0.35, 0.7, 0.62] },
+      rArm: { dir: [-0.7, -0.1, 0.5] },
+      rFore: { dir: [0.35, 0.7, 0.62] },
+    }),
     /* The stretch: elbows up and out, paws back by his ears, back arched, head back. */
     k(at(0.41), ON_EDGE, {
       spine: { x: -10 },
@@ -162,6 +171,14 @@ const BED_IN: AuthoredClipDef = {
       rFore: { dir: [0.42, 0.86, 0.22] },
       lShin: { x: 60 },
       rShin: { x: 70 },
+    }),
+    k(at(0.433), ON_EDGE, {
+      spine: { x: -4 },
+      head: { x: -8, y: 6 },
+      lArm: { dir: [0.72, 0.05, 0.45] },
+      lFore: { dir: [-0.3, 0.45, 0.84] },
+      rArm: { dir: [-0.72, 0.05, 0.45] },
+      rFore: { dir: [0.3, 0.45, 0.84] },
     }),
     k(at(0.455), ON_EDGE, {
       spine: { x: 2 },

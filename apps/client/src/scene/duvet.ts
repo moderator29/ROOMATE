@@ -71,7 +71,7 @@ const GROW = 4;
 /** Within this many cells of a point the cloth keeps its full height over it. */
 const HOLD = 1.5;
 /** Cells over which the sides and foot fall into the tuck: a slope, not a cliff. */
-const FALL = 9;
+const FALL = 4;
 
 /**
  * Start a grid from the first read of the body. Its extent is fixed here;

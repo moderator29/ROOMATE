@@ -1,146 +1,71 @@
 /*
- * The gold key. Gold is the identity's, and on the site it marks the one
- * important action and nothing else (CLAUDE.md §5). A light pass crosses
- * it on hover and once, a beat after the hero has settled, as its single
- * attention cue.
+ * The gold key: the one important action. A flat slab of gold with ink wide
+ * type on it (11:1), and nothing round it. Under the pointer the ink rises
+ * from the bottom edge and the label turns gold.
  */
 
 .key {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: var(--s-4);
-  min-height: 44px;
-  padding: 0 var(--s-2) 0 var(--s-5);
-  border-radius: 999px;
-  background: linear-gradient(
-    180deg,
-    var(--site-gold-light),
-    var(--site-gold) 55%,
-    var(--site-gold-deep)
-  );
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 22px;
+  overflow: hidden;
+  border-radius: var(--site-r);
+  background: var(--site-gold);
   color: var(--site-on-gold);
   font-family: var(--site-font-display);
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  isolation: isolate;
-  overflow: hidden;
-  transform: translate(var(--lean-x, 0), var(--lean-y, 0));
-  box-shadow:
-    0 1px 0 color-mix(in srgb, var(--site-text) 50%, transparent) inset,
-    0 18px 40px -18px color-mix(in srgb, var(--site-gold) 75%, transparent);
+  font-size: 1.0625rem;
+  font-stretch: var(--site-wide);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  white-space: nowrap;
   transition:
-    transform var(--motion-enter) var(--ease-enter),
-    box-shadow var(--motion-state) var(--ease-standard),
-    filter var(--motion-state) var(--ease-standard);
+    color var(--motion-smooth) var(--ease-smooth),
+    transform var(--motion-press) var(--ease-smooth);
   -webkit-tap-highlight-color: transparent;
 }
 
-/* The light pass. */
 .key::before {
   content: '';
   position: absolute;
   inset: 0;
-  z-index: -1;
-  background: linear-gradient(
-    105deg,
-    transparent 35%,
-    color-mix(in srgb, var(--site-text) 70%, transparent) 50%,
-    transparent 65%
-  );
-  transform: translateX(-110%);
+  background: var(--site-ink);
+  transform: translateY(101%);
+  transition: transform var(--motion-smooth) var(--ease-smooth);
+}
+
+.label {
+  position: relative;
 }
 
 @media (hover: hover) {
   .key:hover {
-    box-shadow:
-      0 1px 0 color-mix(in srgb, var(--site-text) 50%, transparent) inset,
-      0 22px 48px -16px color-mix(in srgb, var(--site-gold) 90%, transparent);
+    color: var(--site-gold);
   }
 
   .key:hover::before {
-    animation: pass var(--motion-cinema) var(--ease-cinema);
+    transform: none;
   }
 }
 
 .key:active {
-  filter: brightness(0.94);
-  transform: translate(var(--lean-x, 0), var(--lean-y, 0)) scale(var(--press-scale));
+  transform: scale(var(--press-scale));
 }
 
 .key:focus-visible {
-  outline: 2px solid var(--site-text);
-  outline-offset: 3px;
+  outline: 3px solid var(--site-text);
+  outline-offset: 4px;
 }
 
 .hero {
-  min-height: 56px;
-}
-
-.hero::before {
-  animation: pass var(--motion-film) var(--ease-cinema) 2600ms both;
+  min-height: clamp(68px, 6vw, 96px);
+  padding: 0 clamp(36px, 4vw, 72px);
+  font-size: clamp(1.5rem, 2.2vw, 2.25rem);
 }
 
 .compact {
-  min-height: 40px;
-  padding: 0 var(--s-1) 0 var(--s-4);
-  gap: var(--s-2);
-  font-size: var(--site-t-small);
-}
-
-.text {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.1;
-}
-
-.label {
-  font-size: 1.0625rem;
-}
-
-.compact .label {
-  font-size: var(--site-t-small);
-}
-
-.line {
-  margin-top: 3px;
-  font-family: var(--site-font-text);
-  font-size: var(--site-t-small);
-  font-weight: 600;
-  opacity: 0.78;
-}
-
-.arrow {
-  display: grid;
-  place-items: center;
-  margin-right: -4px;
-  color: currentcolor;
-  transition: transform var(--motion-enter) var(--ease-enter);
-}
-
-@media (hover: hover) {
-  .key:hover .arrow {
-    transform: translateX(3px);
-  }
-}
-
-@keyframes pass {
-  from {
-    transform: translateX(-110%);
-  }
-
-  to {
-    transform: translateX(110%);
-  }
-}
-
-/* A phone held sideways: one line, a little shorter, so the keys sit in a row. */
-@media (max-height: 480px) and (orientation: landscape) {
-  .hero {
-    min-height: 48px;
-  }
-
-  .hero .line {
-    display: none;
-  }
+  min-height: 48px;
 }

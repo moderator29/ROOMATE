@@ -2,7 +2,7 @@
  * Dev only: a raccoon on every kind of seat, side on and close, for judging
  * hips, knees and feet against the furniture that is really drawn.
  *
- * `?seats=<character>[&clip=<name>][&turn=<degrees>]`; `?seats=all&on=<object
+ * `?seats=<character>[&clip=<name>][&turn=<degrees>][&from=<n>&cols=<n>]`; `?seats=all&on=<object
  * id>` puts the cast on one seat instead. The clock is the page's
  * (`window.roomateStep`), so a picture is the same frame every time.
  */
@@ -106,7 +106,7 @@ export function SeatSheet({ query }: { readonly query: URLSearchParams }): React
     const characterId = ids.find((id) => id === who) ?? 'boss';
     return seats.map((object) => ({ characterId, object }));
   }, [who, query]);
-  const cols = 5;
+  const cols = Math.max(1, Number(query.get('cols') ?? '5'));
   const shown = cells.slice(from, from + cols);
   return (
     <div style={{ position: 'fixed', inset: 0, background: '#efe6da' }}>

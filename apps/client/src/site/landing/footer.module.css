@@ -1,132 +1,116 @@
+/* The end: the same snow the page began on, large links, and the mark as wide as the page. */
+
 .footer {
-  position: relative;
-  margin-top: var(--site-section);
-  padding-bottom: max(24px, env(safe-area-inset-bottom, 0px));
-  background: var(--site-night-0);
-}
-
-.skyline {
-  height: clamp(90px, 16vw, 200px);
-  background: linear-gradient(0deg, var(--site-night-0), var(--site-night-1));
-}
-
-.skyline svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.tower {
-  fill: var(--site-night-0);
-}
-
-.window,
-.stillUp {
-  fill: var(--site-gold-light);
-  opacity: 0.85;
-}
-
-.out .window {
-  animation: off var(--motion-smooth) var(--ease-smooth) var(--at) forwards;
-}
-
-.stillUp {
-  filter: drop-shadow(0 0 4px var(--site-gold));
-}
-
-@keyframes off {
-  to {
-    opacity: 0.06;
-  }
-}
-
-.inner {
-  display: grid;
-  gap: var(--s-7);
-  max-width: var(--site-max);
-  margin: 0 auto;
-  padding: var(--s-7) var(--site-gutter);
-  border-top: 1px solid var(--site-line);
-}
-
-.brand {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-4);
-  max-width: 40ch;
-}
-
-.blurb {
-  color: var(--site-text-soft);
-}
-
-.motto {
-  color: var(--site-text-faint);
-  font-family: var(--site-font-display);
-  font-size: var(--site-t-small);
-}
-
-.motto span {
-  color: var(--site-gold);
+  padding: clamp(64px, 8vw, 140px) max(var(--site-gutter), env(safe-area-inset-right, 0px))
+    calc(var(--site-dock) + 14px);
+  background: var(--site-snow);
+  color: var(--site-ink);
 }
 
 .columns {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: var(--s-6);
+  grid-template-columns: repeat(3, auto) minmax(0, 1.4fr);
+  gap: 48px clamp(40px, 6vw, 120px);
+  max-width: var(--site-max);
+  margin: 0 auto;
 }
 
-.column ul {
+.columns ul {
+  padding: 0;
+  margin: 0;
   list-style: none;
 }
 
 .columnTitle {
-  margin-bottom: var(--s-3);
-  color: var(--site-text-faint);
-  font-size: var(--site-t-caption);
+  margin: 0 0 10px;
+  color: var(--site-ink-soft);
+  font-size: var(--site-t-small);
   font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
 }
 
 .link {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
-  color: var(--site-text-soft);
-  transition: color var(--motion-state) var(--ease-standard);
+  min-height: 44px;
+  font-size: clamp(1.125rem, 1.5vw, 1.625rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-decoration: underline transparent;
+  text-decoration-thickness: 0.09em;
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color var(--motion-state) var(--ease-smooth);
 }
 
 @media (hover: hover) {
   .link:hover {
-    color: var(--site-gold-light);
+    text-decoration-color: currentcolor;
   }
+}
+
+.motto {
+  composes: press from '../keys.module.css';
+  justify-self: end;
+  align-self: start;
+  max-width: 24ch;
+  font-size: var(--site-t-heading);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  text-align: left;
+}
+
+.motto span {
+  color: var(--site-ink-soft);
+}
+
+.motto span:not([hidden]) {
+  display: block;
+  animation: say var(--motion-smooth) var(--ease-enter);
+}
+
+@keyframes say {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.mark {
+  width: 100%;
+  max-width: var(--site-max);
+  height: auto;
+  margin: clamp(48px, 6vw, 120px) auto clamp(32px, 4vw, 72px);
 }
 
 .base {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
   align-items: center;
-  gap: var(--s-3);
+  justify-content: space-between;
+  gap: 8px 32px;
   max-width: var(--site-max);
   margin: 0 auto;
-  padding: var(--s-4) var(--site-gutter) 0;
-  border-top: 1px solid var(--site-line);
-  color: var(--site-text-faint);
+  color: var(--site-ink-soft);
   font-size: var(--site-t-small);
 }
 
 .top {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s-2);
+  composes: press from '../keys.module.css';
   min-height: 44px;
-  color: var(--site-text-soft);
+  color: var(--site-ink);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
 }
 
-@media (min-width: 900px) {
-  .inner {
-    grid-template-columns: 1fr 1.4fr;
+@media (max-width: 900px) {
+  .columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 36px 24px;
+  }
+
+  .motto {
+    grid-column: 1 / -1;
+    justify-self: start;
   }
 }

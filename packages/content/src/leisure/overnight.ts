@@ -852,7 +852,7 @@ const ROOM_PIECES: readonly Piece[] = [
     solid: true,
     interactAt: { x: BED_X + 0.3, z: BED_Z + 1.45, facing: 180 },
     /* Head on the pillow at the partition end, body running east. */
-    restAt: [{ x: BED_X - 0.62, z: BED_Z, surfaceY: 0.56, facing: 90, pose: 'lie' }],
+    restAt: [{ x: BED_X - 0.62, z: BED_Z, surfaceY: 0.56, facing: 90, pose: 'lie', pillowM: 0.13 }],
   },
   ...[BED_Z - 1.3, BED_Z + 1.3].flatMap((z, i): Piece[] => [
     {

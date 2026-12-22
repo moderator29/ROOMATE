@@ -86,16 +86,17 @@ export function bodyOfAgent(agent: Agent, apartment: InteriorDef): Body {
  * The last look as he gets there. A thing with no spot of its own (a run of
  * counter) is used from wherever he could reach it, which nobody knows until
  * he has: if somebody is already in that place, he does something else.
+ * `who` is anybody with a body: a roommate, or a player on the server.
  */
 export function placeIsFree(
-  agent: Agent,
+  who: Pick<Agent, 'seat' | 'mover'> & { readonly id: string },
   object: InteriorObjectDef,
   anim: AnimHint,
   bodies: readonly Body[],
 ): boolean {
-  const mine = restFrameFor(object, anim, agent.seat)?.origin ?? agent.mover;
+  const mine = restFrameFor(object, anim, who.seat)?.origin ?? who.mover;
   return bodies.every(
     (body) =>
-      body.id === agent.id || Math.hypot(body.x - mine.x, body.z - mine.z) >= AI.elbowRoomM * 0.8,
+      body.id === who.id || Math.hypot(body.x - mine.x, body.z - mine.z) >= AI.elbowRoomM * 0.8,
   );
 }

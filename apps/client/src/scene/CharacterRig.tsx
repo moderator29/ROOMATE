@@ -85,6 +85,7 @@ import {
   type MoodPosture,
 } from '@roomate/content';
 import { authoredClips } from './clips/authorClips.ts';
+import { onTheMark } from './clips/onTheMark.ts';
 import { WornItems } from './WornItems.tsx';
 import { Trimmings } from './Trimmings.tsx';
 import { CarriedThing } from './CarriedThing.tsx';
@@ -205,7 +206,7 @@ function GlbRig({
   }, [player]);
   /* The file's own clips, and the authored ones built on its skeleton (`clips/authorClips.ts`). */
   const clips = useMemo(
-    () => [...gltf.animations, ...authoredClips(gltf.scene, gltf.animations)],
+    () => [...onTheMark(gltf.animations), ...authoredClips(gltf.scene, gltf.animations)],
     [gltf.animations, gltf.scene],
   );
   const { actions } = useAnimations(clips, wrapper);

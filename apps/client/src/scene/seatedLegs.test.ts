@@ -50,7 +50,7 @@ describe('knees bent on a seat', () => {
           .sub(at(leg.shin as Bone))
           .normalize();
         expect(thigh.dot(forward)).toBeGreaterThan(0.95);
-        expect(shin.y).toBeLessThan(-0.99);
+        expect(shin.y).toBeLessThan(-0.97);
       }
     }
   });

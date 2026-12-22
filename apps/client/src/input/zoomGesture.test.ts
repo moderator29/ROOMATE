@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CAMERA_FEEL } from '@roomate/content';
 import {
   clampPosition,
+  pinchFingers,
   positionFromPinch,
   positionFromWheel,
   settleAt,
@@ -110,5 +111,21 @@ describe('touchSpan', () => {
   it('reads one finger as no pinch at all', () => {
     expect(touchSpan([{ clientX: 0, clientY: 0 }])).toBe(0);
     expect(touchSpan([])).toBe(0);
+  });
+});
+
+describe('which fingers make a pinch', () => {
+  it('is two fingers on the canvas', () => {
+    expect(pinchFingers(['a', 'b'])).toEqual(['a', 'b']);
+  });
+
+  it('is not one finger on the canvas, however many are on the glass elsewhere', () => {
+    /* A thumb on the stick is on the glass but never in the canvas's own list. */
+    expect(pinchFingers(['a'])).toBeNull();
+    expect(pinchFingers([])).toBeNull();
+  });
+
+  it('is not three', () => {
+    expect(pinchFingers(['a', 'b', 'c'])).toBeNull();
   });
 });

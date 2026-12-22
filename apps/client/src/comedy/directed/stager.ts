@@ -7,18 +7,23 @@
  * frame 412 looks the same however it was reached.
  */
 
-import type {
-  AnimHint,
-  Blocking,
-  CharacterClip,
-  CharacterId,
-  DirectedLine,
-  DoorCue,
-  Expression,
-  GestureKind,
-  HandTool,
-  PlanPoint,
+import {
+  headRoom,
+  STAGE_ROOM,
+  type AnimHint,
+  type Blocking,
+  type CharacterClip,
+  type CharacterId,
+  type DirectedLine,
+  type DirectedScene,
+  type DoorCue,
+  type Expression,
+  type GestureKind,
+  type HandTool,
+  type InteriorDef,
+  type PlanPoint,
 } from '@roomate/content';
+import { buildObstacles, isWalkable, keepApart, restFrameFor, stepAside } from '@roomate/sim';
 
 export interface ActorState {
   readonly x: number;
@@ -206,6 +211,61 @@ export function stateAt(blocking: readonly Blocking[], time: number, locate: Loc
     carry: beat.carry ?? [],
     held: beat.held ?? null,
     sauce: beat.sauce ?? 0,
+  };
+}
+
+/** A scene's cast, each kept out of the others' way. */
+export interface StagedCast {
+  /** Where one of them is at a time, or undefined for somebody not in it. */
+  at: (id: CharacterId, t: number) => PlanPoint | undefined;
+  /** What one of them is doing at a time, where he really stands. */
+  state: (id: CharacterId, t: number) => ActorState | undefined;
+}
+
+/**
+ * The cast of a scene as it is played: on their marks, less the step aside
+ * each takes so nobody is ever inside anybody (`keepApart`). Everything that
+ * asks where a raccoon is asks here, so his bubble, the camera on him and
+ * the eyes that follow him go with him. `room` is what he may not be stepped
+ * into; null out of doors.
+ */
+export function stageCast(scene: DirectedScene, room: InteriorDef | null): StagedCast {
+  const blockings = new Map(scene.cast.map((member) => [member.id, member.blocking]));
+  const mark: (t: number) => Locate = (t) => (id) => {
+    const blocking = blockings.get(id);
+    return blocking === undefined ? undefined : positionAt(blocking, t);
+  };
+  const solid = room === null ? null : buildObstacles(room);
+  const plan = keepApart(
+    0,
+    scene.seconds,
+    (t) =>
+      scene.cast.map(({ id, blocking }) => {
+        const { x, z, facing, rest, restPose, seat, clip, action } = stateAt(blocking, t, mark(t));
+        const head = headRoom(id, clip ?? action, rest !== null);
+        const on = room?.objects.find((object) => object.id === rest);
+        const frame = on === undefined ? undefined : restFrameFor(on, restPose, seat);
+        if (frame === undefined) return { id, x, z, facing, head, held: rest !== null };
+        const { origin, facing: faces } = frame;
+        return { id, x: origin.x, z: origin.z, facing: faces, head, held: true };
+      }),
+    (x, z) => solid === null || isWalkable(x, z, STAGE_ROOM.wallM, solid),
+  );
+  const at = (id: CharacterId, t: number): PlanPoint | undefined => {
+    const spot = mark(t)(id);
+    if (spot === undefined) return undefined;
+    const aside = stepAside(plan, id, t);
+    return [spot[0] + aside.x, spot[1] + aside.z];
+  };
+  return {
+    at,
+    state: (id, t) => {
+      const blocking = blockings.get(id);
+      if (blocking === undefined) return undefined;
+      const state = stateAt(blocking, t, (other) => at(other, t));
+      const aside = stepAside(plan, id, t);
+      return { ...state, x: state.x + aside.x, z: state.z + aside.z };
+    },
   };
 }
 

@@ -9,10 +9,10 @@
 
 import { Suspense, useEffect, useMemo, useRef } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
-import { INTERIORS, type CharacterId, type InteriorDef } from '@roomate/content';
-import { buildObstacles, type MoverState } from '@roomate/sim';
+import { INTERIORS, MOVEMENT, type CharacterId, type InteriorDef } from '@roomate/content';
+import { buildObstacles, isWalkable, type MoverState } from '@roomate/sim';
 import type { InputSource } from '../input/useInput.ts';
-import { knockSpot, startKnock } from '../game/playerKnock.ts';
+import { knockSpot, knockWalk, startKnock } from '../game/playerKnock.ts';
 import { Apartment } from '../scene/Apartment.tsx';
 import { LocalPlayer } from '../scene/LocalPlayer.tsx';
 import { doorways } from '../scene/autoDoors.ts';
@@ -64,30 +64,41 @@ export function DoorSheet({ query }: { readonly query: URLSearchParams }): React
   const who = (query.get('who') ?? 'boss') as CharacterId;
   const run = query.has('run');
   const knock = query.has('knock');
-  const focus = useRef<[number, number, number]>([way?.x ?? 0, 0, way?.z ?? 0]);
-  const input = useMemo<InputSource>(
-    () => ({
-      read: () =>
-        way === null || knock
-          ? { x: 0, z: 0, run: false }
-          : { x: Math.sin(way.heading), z: Math.cos(way.heading), run },
-      setStick: () => undefined,
-    }),
-    [way, run, knock],
+  const obstacles = useMemo(
+    () => (interior === undefined ? null : buildObstacles(interior)),
+    [interior],
   );
   const start = useMemo<MoverState>(() => {
-    const back = knock ? 1.2 : RUN_UP_M;
     const heading = way?.heading ?? 0;
+    let back = knock ? 1.2 : RUN_UP_M;
+    /* As far back as the floor is clear: started inside a pouf, he never moves. */
+    const clear = (by: number): boolean =>
+      way === null ||
+      obstacles === null ||
+      isWalkable(
+        way.x - Math.sin(heading) * by,
+        way.z - Math.cos(heading) * by,
+        MOVEMENT.radius,
+        obstacles,
+      );
+    while (back > 0.8 && !clear(back)) back -= 0.1;
     return {
       x: (way?.x ?? 0) - Math.sin(heading) * back,
       z: (way?.z ?? 0) - Math.cos(heading) * back,
       facing: heading + (knock ? 1.2 : 0),
       speed: 0,
     };
-  }, [way, knock]);
-  const obstacles = useMemo(
-    () => (interior === undefined ? null : buildObstacles(interior)),
-    [interior],
+  }, [way, knock, obstacles]);
+  const focus = useRef<[number, number, number]>([start.x, 0, start.z]);
+  const input = useMemo<InputSource>(
+    () => ({
+      read: () =>
+        way === null || knock
+          ? (knockWalk({ x: focus.current[0], z: focus.current[2] }) ?? { x: 0, z: 0, run: false })
+          : { x: Math.sin(way.heading), z: Math.cos(way.heading), run },
+      setStick: () => undefined,
+    }),
+    [way, run, knock],
   );
   useEffect(() => {
     const door = interior?.objects.find((o) => o.id === id);

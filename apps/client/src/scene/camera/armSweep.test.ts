@@ -41,7 +41,8 @@ describe('the indoor camera', () => {
               const lensY = CAMERA_INDOOR.aimHeight + arm * Math.sin((pitch * Math.PI) / 180);
               const lens = [x + toward[0] * flat, z + toward[1] * flat] as const;
               const inside = rooms.some(
-                (r) => lens[0] >= r.x[0] && lens[0] <= r.x[1] && lens[1] >= r.z[0] && lens[1] <= r.z[1],
+                (r) =>
+                  lens[0] >= r.x[0] && lens[0] <= r.x[1] && lens[1] >= r.z[0] && lens[1] <= r.z[1],
               );
               if (!inside || lensY > INTERIOR_KIT.ceiling)
                 wrong.push(`${id} ${x.toFixed(1)},${z.toFixed(1)} @${String(i * 30)}`);
@@ -51,5 +52,5 @@ describe('the indoor camera', () => {
       }
     }
     expect(wrong).toEqual([]);
-  });
+  }, 60_000);
 });

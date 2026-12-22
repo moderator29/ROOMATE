@@ -1,0 +1,302 @@
+/* Nine at night: a tear-off calendar as tall as the wall it hangs on. */
+
+.tomorrow {
+  --hour-before: var(--site-night-2);
+
+  position: relative;
+  height: 460svh;
+  color: var(--site-text);
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(24px, 5vw, 96px);
+  padding: 0 var(--site-gutter) var(--site-dock);
+}
+
+/* A window's worth of street light, slanted across the wall. */
+.stage::before {
+  position: absolute;
+  top: -6%;
+  right: 4%;
+  bottom: 0;
+  width: 58%;
+  background:
+    linear-gradient(90deg, transparent 48.5%, var(--site-evening) 48.5% 51.5%, transparent 51.5%),
+    linear-gradient(transparent 44%, var(--site-evening) 44% 47%, transparent 47%),
+    var(--site-evening-shade);
+  content: '';
+  transform: skewX(-17deg);
+}
+
+.words {
+  position: relative;
+}
+
+.head {
+  margin-bottom: 0;
+}
+
+.lede {
+  max-width: 28rem;
+  margin: 18px 0 0;
+  color: var(--site-text-soft);
+  font-size: var(--site-t-lede);
+  line-height: 1.45;
+}
+
+/* The days that pay, filling with gold as their page comes up. */
+.paid {
+  display: grid;
+  grid-template-columns: repeat(3, max-content);
+  gap: clamp(14px, 2.4svh, 28px) clamp(24px, 3.4vw, 64px);
+  padding: 0;
+  margin: clamp(24px, 5svh, 56px) 0 0;
+  list-style: none;
+}
+
+.paid li {
+  color: var(--site-text-soft);
+  transition: color var(--motion-state) var(--ease-standard);
+}
+
+.paid b {
+  display: block;
+  font-size: clamp(1.625rem, 2.7vw, 3.25rem);
+  font-stretch: var(--site-wide);
+  font-weight: 850;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.paid span {
+  font-size: var(--site-t-small);
+  font-weight: 550;
+}
+
+.paid .had b {
+  color: var(--site-gold);
+}
+
+/* ---------- The calendar ---------- */
+
+.block {
+  composes: press from '../keys.module.css';
+  --tall: min(74cqh, 58cqw);
+
+  position: relative;
+  justify-self: center;
+  width: calc(var(--tall) * 0.8);
+  height: var(--tall);
+  color: var(--site-ink);
+  text-align: center;
+}
+
+.binding {
+  position: absolute;
+  z-index: 30;
+  top: 0;
+  right: -1.5%;
+  left: -1.5%;
+  height: 11%;
+  border-radius: 6px;
+  background:
+    radial-gradient(circle at 20% 52%, var(--site-snow) 0 0.14em, transparent 0.16em),
+    radial-gradient(circle at 80% 52%, var(--site-snow) 0 0.14em, transparent 0.16em),
+    var(--site-dusk);
+  font-size: clamp(28px, 4vw, 64px);
+}
+
+.sheet {
+  position: absolute;
+  z-index: var(--z);
+  inset: 4% 0 0;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  padding: 13% 7% 7%;
+  background: var(--site-snow);
+  box-shadow: 0 0 34px color-mix(in srgb, var(--site-ink) 24%, transparent);
+  transform-origin: 50% 0;
+  will-change: transform;
+}
+
+/* Whoever wrote the line, leaning out from behind. */
+.peek {
+  position: absolute;
+  bottom: 2%;
+  left: -34%;
+  width: 72%;
+  rotate: -13deg;
+}
+
+.peek img {
+  display: block;
+  width: 100%;
+  height: auto;
+  animation: lean var(--motion-cinema) var(--ease-enter);
+}
+
+.peek.right {
+  right: -34%;
+  left: auto;
+  rotate: 13deg;
+}
+
+.peek.right img {
+  animation-name: leanRight;
+}
+
+@keyframes lean {
+  from {
+    transform: translateX(48%);
+  }
+}
+
+@keyframes leanRight {
+  from {
+    transform: translateX(-48%);
+  }
+}
+
+/* The block's own shadow, thrown on the wall by the street. */
+.shade {
+  position: absolute;
+  inset: 5% -5% -5% 5%;
+  background: var(--site-night-1);
+  opacity: 0.5;
+}
+
+/* The rest of the year, still on the wall behind. */
+.sheet:last-child {
+  box-shadow:
+    0 5px 0 var(--site-snow-shade),
+    0 10px 0 var(--site-noon),
+    0 15px 0 var(--site-noon-shade);
+}
+
+.day {
+  font-size: calc(var(--tall) * 0.055);
+  font-weight: 750;
+}
+
+.number {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  font-size: calc(var(--tall) * 0.44);
+  font-stretch: var(--site-wide);
+  font-weight: 900;
+  line-height: 0.8;
+  letter-spacing: -0.075em;
+  text-indent: -0.06em;
+}
+
+.sheet:last-child .number {
+  font-size: calc(var(--tall) * 0.31);
+}
+
+.line {
+  max-width: 17em;
+  min-height: 2.5em;
+  font-size: calc(var(--tall) * 0.046);
+  font-weight: 650;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+/* A sticker, put on crooked. */
+.coins {
+  position: absolute;
+  top: 15%;
+  right: -7%;
+  display: grid;
+  align-content: center;
+  width: calc(var(--tall) * 0.23);
+  height: calc(var(--tall) * 0.23);
+  border-radius: 50%;
+  background: var(--site-gold);
+  font-size: calc(var(--tall) * 0.036);
+  font-weight: 700;
+  line-height: 1.1;
+  rotate: 9deg;
+  scale: 0;
+}
+
+.now .coins {
+  scale: 1;
+  transition: scale var(--motion-smooth) var(--ease-enter) 120ms;
+}
+
+.coins b {
+  font-size: 2.1em;
+  font-stretch: var(--site-wide);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .stage {
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3svh;
+    padding-top: 8svh;
+  }
+
+  .lede {
+    margin-top: 8px;
+  }
+
+  .paid {
+    display: none;
+  }
+
+  .peek {
+    left: -30%;
+  }
+
+  .peek.right {
+    right: -30%;
+  }
+
+  .block {
+    --tall: min(56cqh, 96cqw);
+
+    align-self: center;
+  }
+}
+
+@media (max-height: 480px) and (orientation: landscape) {
+  .lede {
+    margin-top: 8px;
+    font-size: 1rem;
+  }
+
+  .paid {
+    gap: 8px 22px;
+    margin-top: 14px;
+  }
+
+  .paid b {
+    font-size: 1.375rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tomorrow {
+    height: auto;
+  }
+
+  .stage {
+    position: relative;
+  }
+
+  .peek img {
+    animation: none;
+  }
+}

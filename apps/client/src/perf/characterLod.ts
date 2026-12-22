@@ -34,6 +34,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import { CHARACTER_LOD_BANDS, GATE_TIER, lodLevelFor } from '@roomate/content';
 import { ktx2LoaderFor } from './gltfLoaders.ts';
 import { followFur } from '../scene/furLife.ts';
+import { FAR_LEVEL } from '../scene/normaliseCharacter.ts';
 import { tailOnHips } from '../scene/tailWeights.ts';
 import { perfStats } from './stats.ts';
 
@@ -96,6 +97,7 @@ export function attachLods(scene: Object3D, far: readonly Object3D[]): SkinnedMe
       mesh.castShadow = base.castShadow;
       mesh.receiveShadow = base.receiveShadow;
       mesh.frustumCulled = base.frustumCulled;
+      mesh.userData[FAR_LEVEL] = true;
       mesh.visible = false;
       parent.add(mesh);
       made.push(mesh);

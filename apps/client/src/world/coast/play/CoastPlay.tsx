@@ -25,7 +25,6 @@ import {
 import type { InputSource } from '../../../input/useInput.ts';
 import type { Motion } from '../../../scene/motion.ts';
 import { coastTown } from '../CoastTown.tsx';
-import { useCoastDetail } from '../coastTier.ts';
 import { coastCameraBlockers, coastGroundY, coastObstacles } from './coastGround.ts';
 
 const AIM = 0.6;
@@ -79,8 +78,7 @@ export function CoastPlay({
   motionRef,
   children,
 }: CoastPlayProps): React.JSX.Element {
-  const rentalShare = useCoastDetail().rentalShare;
-  const obstacles = useMemo(() => coastObstacles(rentalShare), [rentalShare]);
+  const obstacles = useMemo(coastObstacles, []);
   const blockers = useMemo(coastCameraBlockers, []);
   /* The sun is set once, on landing: the game's clock ticks eight times a
      second, and the coast's sky and crowd are not rebuilt for each tick. */

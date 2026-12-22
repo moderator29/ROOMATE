@@ -28,6 +28,14 @@ import { Box3, Matrix4, SkinnedMesh, Vector3, type Object3D } from 'three';
  */
 export const CHARACTER_HEIGHT_M = CAMERA_READABILITY.characterHeight;
 
+/**
+ * Marks a far level's mesh (`perf/characterLod.ts`), which is never measured:
+ * his size is his full model's. Whether the far files landed before or after
+ * the measuring frame used to decide it, and a raccoon first seen across a
+ * street could come out a quarter too small, and stay so.
+ */
+export const FAR_LEVEL = 'roomateFarLevel';
+
 export interface Normalisation {
   readonly scale: number;
   readonly offset: Vector3;
@@ -64,7 +72,7 @@ export function measureNormalisation(
   const inverseObject = new Matrix4().copy(object.matrixWorld).invert();
 
   object.traverse((child) => {
-    if (child instanceof SkinnedMesh) {
+    if (child instanceof SkinnedMesh && child.userData[FAR_LEVEL] !== true) {
       // Skinning-aware: reflects the pose the bones are actually in.
       child.computeBoundingBox();
       if (child.boundingBox) {

@@ -18,20 +18,23 @@ const DOOR_3B: PlanPoint = [12.6, 1.05];
 const STAIR_HEAD: PlanPoint = [4.75, 3.3];
 const NURSE_AT: PlanPoint = [10.9, 1.25];
 const SWEEPER_AT: PlanPoint = [8.2, 4.35];
+/** Where the two behind the Boss wait: each a body's width clear of the next. */
+const BILL_WAITS: PlanPoint = [5.35, 2.4];
+const FREELOADER_WAITS: PlanPoint = [5.45, 4.25];
 const STAIR_END = 16.0;
 
-/** A walk from 3B's door to the head of the stair, through `via`, starting at `from`. */
-function downTheLanding(from: number, via: number, seconds = 7.2): Blocking {
+/** A walk from 3B's door to his own place at the head of the stair, through `via`, starting at `from`. */
+function downTheLanding(from: number, via: number, end: PlanPoint, seconds = 7.2): Blocking {
   return {
     from,
     to: from + seconds,
-    path: [DOOR_3B, [12.4, 2.6], [9.6, via], [6.4, via], STAIR_HEAD],
+    path: [DOOR_3B, [12.4, 2.6], [9.6, via], [6.4, via], end],
   };
 }
 
 const STAIR_BOSS: readonly Blocking[] = [
   { from: 0, to: 0.6, at: DOOR_3B, facing: 0 },
-  downTheLanding(0.6, 3.0),
+  downTheLanding(0.6, 3.0, STAIR_HEAD),
   {
     from: 7.8,
     to: STAIR_END,
@@ -44,11 +47,11 @@ const STAIR_BOSS: readonly Blocking[] = [
 
 const STAIR_BILL: readonly Blocking[] = [
   { from: 0, to: 1.4, at: DOOR_3B, facing: 0 },
-  downTheLanding(1.4, 2.6),
+  downTheLanding(1.4, 2.6, BILL_WAITS),
   {
     from: 8.6,
     to: STAIR_END,
-    at: [5.1, 2.7],
+    at: BILL_WAITS,
     look: 'gymbro',
     clip: 'eye-roll',
     expression: 'frustrated',
@@ -80,19 +83,18 @@ const STAIR_GYM: readonly Blocking[] = [
     to: STAIR_END,
     path: [
       [9.0, 3.6],
-      [6.4, 3.4],
-      [5.3, 3.7],
+      [6.7, 3.3],
     ],
   },
 ];
 
 const STAIR_FREELOADER: readonly Blocking[] = [
   { from: 0, to: 3.0, at: DOOR_3B, facing: 0, action: 'eat', expression: 'happy', sauce: 0.7 },
-  downTheLanding(3.0, 3.9, 8.4),
+  downTheLanding(3.0, 3.9, FREELOADER_WAITS, 8.4),
   {
     from: 11.4,
     to: STAIR_END,
-    at: [5.4, 4.2],
+    at: FREELOADER_WAITS,
     look: 'gymbro',
     action: 'eat',
     expression: 'happy',
@@ -216,9 +218,9 @@ export const MEET_ROOF: MeetSlotTake = {
     seconds: ROOF_END,
     hour: 17.1,
     cast: [
-      { id: 'boss', blocking: [AT_RAIL(15.95, 'pose-arms-folded', 'happy')] },
+      { id: 'boss', blocking: [AT_RAIL(15.75, 'pose-arms-folded', 'happy')] },
       { id: 'billpayer', blocking: [AT_RAIL(16.5, undefined, 'happy')] },
-      { id: 'gymbro', blocking: [AT_RAIL(17.05, 'shiver', 'neutral')] },
+      { id: 'gymbro', blocking: [AT_RAIL(17.25, 'shiver', 'neutral')] },
       {
         id: 'freeloader',
         blocking: [

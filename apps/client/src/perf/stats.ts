@@ -65,6 +65,14 @@ export interface PerfStats {
    */
   cameraDistance: number;
   /**
+   * Who moved the raccoon this frame (`input/drive.ts`): nobody, the
+   * player, a walk to something he chose, a journey, or a scene holding
+   * him. And which control the player's own push came from. The spec that
+   * proves he never moves by himself reads both.
+   */
+  driver: string;
+  inputDevice: string;
+  /**
    * Raccoons whose model is still loading, so only their soft shadow is on
    * the floor (`scene/ArrivingShadow.tsx`). The no-capsule e2e reads it.
    */
@@ -161,6 +169,8 @@ export const perfStats: PerfStats = {
   bodyHipY: 0,
   bodyToeY: 0,
   cameraDistance: 0,
+  driver: 'nobody',
+  inputDevice: 'none',
   raccoonsArriving: 0,
   nearestRaccoonM: Infinity,
   nearFadeMin: 1,

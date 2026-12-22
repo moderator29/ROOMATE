@@ -87,6 +87,7 @@ describe('a raccoon’s tail and ears', () => {
       roomateFurTail: { value: 0 },
       roomateFurLift: { value: 0 },
       roomateFurTuck: { value: 0 },
+      roomateFurTuckTo: { value: new Vector3() },
       roomateFurEarL: { value: 0 },
       roomateFurEarR: { value: 0 },
       roomateFurPivot: { value: new Vector3() },
@@ -121,6 +122,7 @@ describe('a raccoon’s tail and ears', () => {
       roomateFurTail: { value: tail },
       roomateFurLift: { value: 0 },
       roomateFurTuck: { value: 0 },
+      roomateFurTuckTo: { value: new Vector3() },
       roomateFurEarL: { value: 0 },
       roomateFurEarR: { value: 0 },
       roomateFurPivot: { value: new Vector3() },
@@ -168,7 +170,7 @@ describe('a raccoon’s tail and ears', () => {
     far.material.onBeforeCompile(shader, {} as WebGLRenderer);
     expect(lead).not.toBeNull();
     expect(shader.uniforms['roomateFurTuck']).toBe(lead?.roomateFurTuck);
-    expect(shader.vertexShader).toContain('roomateFurTuck * tailW');
+    expect(shader.vertexShader).toContain('roomateFurTuck * tuckShare');
     expect(far.mesh.geometry.getAttribute('roomateFur').count).toBeGreaterThan(0);
   });
 });

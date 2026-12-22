@@ -60,7 +60,7 @@ export function Confrontation({
   refusal,
   onChoose,
   onDismiss,
-}: ConfrontationProps): React.JSX.Element {
+}: ConfrontationProps): React.JSX.Element | null {
   const settled = outcome !== null;
   const leaving = useLeaving();
   /* On the body, so it would outlast the game it belongs to. */

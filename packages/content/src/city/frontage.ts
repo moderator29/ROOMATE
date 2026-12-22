@@ -112,6 +112,9 @@ export const FRONTAGE = {
 } as const;
 
 /** The gutter in winter: the ridge of ploughed snow, and the slush beside it. */
+/** How far over the pavement the light a lit window throws is laid, metres: over the snow swept aside there. */
+export const WINDOW_LIGHT_LIFT_M = 0.08;
+
 /**
  * What lies in the snow outside Number 14 (`world/winter/snowRelief.ts`):
  * the drift against the wall, the path swept from the door to the heap two
@@ -133,7 +136,8 @@ export const SNOW_RELIEF = {
   path: {
     stepM: 0.22,
     widthM: 0.72,
-    bermM: 0.09,
+    /** Under `WINDOW_LIGHT_LIFT_M`, or the light of the windows would pass below it. */
+    bermM: 0.05,
     line: [
       [-18.3, 17.1],
       [-18.7, 17.6],

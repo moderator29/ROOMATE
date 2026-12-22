@@ -8,7 +8,8 @@ import { paintVeil } from './veil.ts';
 import { paintWinterLife } from './paintWinterLife.ts';
 import type { CityDrawing, DrawnDistrict } from './types.ts';
 import type { CityPoint } from '@roomate/sim';
-import { fade, type MapPalette } from './colours.ts';
+import { fade, mix, type MapPalette } from './colours.ts';
+import { halo, shining } from './glow.ts';
 import { RIVER_LINE } from '@roomate/content';
 import { onGround, trace } from './paintGround.ts';
 import { screenHeading, screenX, screenY, type MapFrame, type Projector } from './projection.ts';
@@ -100,6 +101,26 @@ function paintVehicles(ctx: Ink, { p, palette, vehicles }: LiveOptions): void {
       ctx.lineTo(x + dx, y + dy + drop);
       ctx.stroke();
     };
+    const { dark } = palette.light;
+    if (dark > 0.3) {
+      /* After dark it is a thread of light, drawn out behind it. */
+      const long = 20 + vehicle.cars * 9;
+      const [ux, uy] = [dx / half, dy / half];
+      const tail = { x: x - ux * long, y: y - uy * long };
+      const thread = ctx.createLinearGradient(x, y, tail.x, tail.y);
+      const glow = mix(vehicle.colour, '#ffdf9c', 0.62);
+      thread.addColorStop(0, fade(glow, 0.95 * dark));
+      thread.addColorStop(1, fade(glow, 0));
+      shining(ctx, () => {
+        ctx.strokeStyle = thread;
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(tail.x, tail.y);
+        ctx.stroke();
+        halo(ctx, { x, y }, 20, glow, 0.6 * dark);
+      });
+    }
     line(8, palette.tokens.shadow, 3);
     line(8, '#ffffff');
     line(5, vehicle.colour);
@@ -195,6 +216,15 @@ export function paintEdges(ctx: Ink, frame: MapFrame, palette: MapPalette): void
   light.addColorStop(1, fade(deep, 0.5));
   ctx.clearRect(0, 0, frame.width, frame.height);
   ctx.fillStyle = light;
+  ctx.fillRect(0, 0, frame.width, frame.height);
+  const { dark } = palette.light;
+  if (dark < 0.1) return;
+  /* By night the far edge lies in haze, so what is near stands in front of it. */
+  const haze = ctx.createLinearGradient(0, 0, 0, frame.height * 0.42);
+  haze.addColorStop(0, fade('#8fa2e2', 0.36 * dark));
+  haze.addColorStop(0.5, fade('#7f93d6', 0.14 * dark));
+  haze.addColorStop(1, fade('#7f93d6', 0));
+  ctx.fillStyle = haze;
   ctx.fillRect(0, 0, frame.width, frame.height);
 }
 

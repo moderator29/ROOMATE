@@ -9,8 +9,8 @@
 
 import { fade, type MapPalette } from './colours.ts';
 import { onGround } from './paintGround.ts';
-import { screenX, screenY, toScreen, type Projector } from './projection.ts';
-import type { CityPoint, DrawnDistrict, DrawnRoad } from './types.ts';
+import { screenX, screenY, type Projector } from './projection.ts';
+import type { CityPoint, DrawnRoad } from './types.ts';
 
 type Ink = CanvasRenderingContext2D;
 
@@ -18,7 +18,7 @@ const SPOT_PX = 64;
 const spots = new Map<string, HTMLCanvasElement | null>();
 
 /** A round of light, bright in the middle and gone at the edge with no line to see. */
-function spotOf(colour: string): HTMLCanvasElement | null {
+export function spotOf(colour: string): HTMLCanvasElement | null {
   const held = spots.get(colour);
   if (held !== undefined) return held;
   const canvas = document.createElement('canvas');
@@ -97,30 +97,6 @@ export function paintSpills(
         ctx.restore();
       }
     });
-  });
-}
-
-/**
- * The haze over a town that is up, seen from outside it: over the districts
- * that are open and the suburbs' streets, and never over one under its mist.
- * It thins as the map comes down into the streets, and as the city goes to bed.
- */
-export function paintTownGlow(
-  ctx: Ink,
-  p: Projector,
-  districts: readonly DrawnDistrict[],
-  palette: MapPalette,
-): void {
-  const { dark, awake } = palette.light;
-  const far = Math.max(0, Math.min(1, (0.9 - p.view.scale) / 0.45));
-  const alpha = dark * far * (0.1 + awake * 0.17);
-  if (alpha < 0.02) return;
-  shining(ctx, () => {
-    for (const { state, centre, size } of districts) {
-      if (state !== 'open') continue;
-      const r = (Math.max(size.width, size.depth) * 0.72 + 70) * p.view.scale;
-      halo(ctx, toScreen(p, centre), r, '#ff9d4d', alpha);
-    }
   });
 }
 

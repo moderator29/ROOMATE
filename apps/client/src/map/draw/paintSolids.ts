@@ -121,10 +121,20 @@ function cornersOf(b: Placed): readonly CityPoint[] {
  * One sun for the whole map, low in the west-north-west. Metres a shadow runs
  * east and south for each metre of height: long, and longer in winter.
  */
-export const SUN_RUN = {
+const SUN_RUN = {
   summer: { x: 0.74, z: 0.26, most: 46 },
   winter: { x: 1.12, z: 0.38, most: 58 },
 } as const;
+
+/** How long shadows run now: seen from across the city the moon lays them out twice as far. */
+export function runOf(
+  { light }: MapPalette,
+  scale: number,
+): { readonly x: number; readonly z: number; readonly most: number } {
+  const run = SUN_RUN[light.season];
+  const by = 1 + light.dark * farness(scale) * 0.9;
+  return { x: run.x * by, z: run.z * by, most: run.most * (1 + light.dark * 0.5) };
+}
 
 /** Which way the prevailing wind comes from, as a step on the ground. */
 export const WIND_FROM = {
@@ -161,7 +171,7 @@ function paintShadows(
   trees: readonly DrawnTree[],
   palette: MapPalette,
 ): void {
-  const run = SUN_RUN[palette.light.season];
+  const run = runOf(palette, p.view.scale);
   ctx.beginPath();
   for (const b of solids) {
     const from = Math.min(b.foot, run.most);

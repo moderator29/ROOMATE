@@ -6,7 +6,7 @@
 
 import { MAP_LIMITS } from '../../motion.ts';
 import { fade, mix, type MapPalette } from '../colours.ts';
-import { SUN_RUN, WIND_FROM, hull, liftOf } from '../paintSolids.ts';
+import { WIND_FROM, hull, liftOf, runOf } from '../paintSolids.ts';
 import { screenX, screenY, type Projector } from '../projection.ts';
 import type { CityPoint } from '../types.ts';
 import {
@@ -29,7 +29,10 @@ const clamp = (value: number, low: number, high: number): number =>
 /** Snow lies along the top of a curve, a little to the side the wind does not reach. */
 const SNOW = { side: 0.16, line: 0.9 } as const;
 /** The edge that lifts it off the roofs behind: dark and soft by day, a glow by night. */
-const EDGE = { day: 'rgba(28, 40, 74, 0.34)', night: 'rgba(255, 214, 150, 0.34)', px: 2 } as const;
+const EDGE = { day: 'rgba(28, 40, 74, 0.34)', night: 'rgba(10, 16, 44, 0.6)', px: 2 } as const;
+
+/** The moon stands where the sun did, and catches the edge that faces it. */
+const RIM = { colour: '#cfe0ff', x: -1.3, y: -1, px: 1.6 } as const;
 
 /** The far side of a snowy hill. */
 const HILL_SHADE = { day: '#7f97c6', night: '#3b4f93' } as const;
@@ -157,7 +160,7 @@ function brushAt(ctx: Ink, { p, foot, size, palette }: Spot) {
 
   const shadow = (parts: readonly Part[]): void => {
     /* Its shadow: every part let down onto the ground along the one sun; and close round its foot. */
-    const run = SUN_RUN[light.season];
+    const run = runOf(palette, p.view.scale);
     const cast = parts.filter((part) => part.trim !== true);
     ctx.fillStyle = tokens.shadow;
     ctx.beginPath();
@@ -200,6 +203,14 @@ function brushAt(ctx: Ink, { p, foot, size, palette }: Spot) {
     ctx.strokeStyle = light.night > 0.5 ? EDGE.night : EDGE.day;
     ctx.lineWidth = EDGE.px * (light.night > 0.5 ? 1.25 : 1);
     ctx.stroke();
+    if (light.dark > 0.3) {
+      ctx.save();
+      ctx.translate(RIM.x, RIM.y);
+      ctx.strokeStyle = fade(RIM.colour, 0.8 * light.dark);
+      ctx.lineWidth = RIM.px;
+      ctx.stroke();
+      ctx.restore();
+    }
     for (const sides of seen) sides.forEach(paintFace);
   };
 
@@ -208,9 +219,9 @@ function brushAt(ctx: Ink, { p, foot, size, palette }: Spot) {
     for (const { at, colour, reach } of lights) {
       const x = screenX(p, foot.x + at[0] * size, foot.z + at[2] * size);
       const y = screenY(p, foot.x + at[0] * size, foot.z + at[2] * size, at[1] * size * lift);
-      const r = reach * size * p.view.scale;
+      const r = reach * 1.2 * size * p.view.scale;
       const halo = ctx.createRadialGradient(x, y, 0, x, y, r);
-      halo.addColorStop(0, fade(colour, light.night * 0.6));
+      halo.addColorStop(0, fade(colour, light.dark * 0.56));
       halo.addColorStop(1, fade(colour, 0));
       ctx.fillStyle = halo;
       ctx.fillRect(x - r, y - r, r * 2, r * 2);

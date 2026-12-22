@@ -6,10 +6,11 @@
  */
 
 import type { MapPalette } from '../colours.ts';
-import type { Projector } from '../projection.ts';
+import { liftOf } from '../paintSolids.ts';
+import { screenX, screenY, type Projector } from '../projection.ts';
 import type { CityPoint } from '../types.ts';
 import { landmarkPx } from './anchors.ts';
-import type { Model, Moment } from './build.ts';
+import type { Model, Moment, V3 } from './build.ts';
 import { MODELS } from './models.ts';
 import { paintModel, paintMoving, sizeOf, type ModelSize } from './paintModel.ts';
 
@@ -31,11 +32,26 @@ function builtOf(id: string): Built | null {
 }
 
 /** Where it stands, and how large, with the front of its foot at a place. */
-function spotOf(p: Projector, { size }: Built, at: CityPoint, palette: MapPalette, tall: number) {
+function placed(p: Projector, { size }: Built, at: CityPoint, tall: number) {
   /* As tall as a landmark is on this screen, or as wide where it is wider than tall. */
   const metres = tall / (Math.max(size.tall, size.wide * 0.9) * p.view.scale);
   const foot = { x: at.x - size.middle * metres, z: at.z - size.front * metres };
-  return { p, foot, size: metres, palette };
+  return { p, foot, size: metres };
+}
+
+/** Where a point of a standing landmark is on the screen: its lantern, its clock. */
+export function pointOf(
+  p: Projector,
+  id: string,
+  at: CityPoint,
+  [x, y, z]: V3,
+): { readonly x: number; readonly y: number } | null {
+  const landmark = builtOf(id);
+  if (landmark === null) return null;
+  const { size, foot } = placed(p, landmark, at, landmarkPx(p.view.scale, id));
+  const [east, south] = [foot.x + x * size, foot.z + z * size];
+  const lift = liftOf(p.view.scale)(10) / 10;
+  return { x: screenX(p, east, south), y: screenY(p, east, south, y * size * lift) };
 }
 
 /** How far over its foot the top of it is on the screen, in pixels. */
@@ -64,7 +80,7 @@ export function paintLandmark(
 ): void {
   const landmark = builtOf(id);
   if (landmark === null) return;
-  paintModel(ctx, landmark.model, spotOf(p, landmark, at, palette, tall), stillOnly);
+  paintModel(ctx, landmark.model, { ...placed(p, landmark, at, tall), palette }, stillOnly);
 }
 
 /** What moves of a landmark, at one moment, over the picture that left it out. */
@@ -79,5 +95,5 @@ export function paintLandmarkMoving(
   const landmark = builtOf(id);
   if (landmark?.model.moving === undefined) return;
   const tall = landmarkPx(p.view.scale, id);
-  paintMoving(ctx, landmark.model, spotOf(p, landmark, at, palette, tall), moment);
+  paintMoving(ctx, landmark.model, { ...placed(p, landmark, at, tall), palette }, moment);
 }

@@ -9,8 +9,8 @@ import type { MapPalette } from './colours.ts';
 import { paintGround, paintStationNames, paintStops, paintStreetNames } from './paintGround.ts';
 import { freeWidth } from '../motion.ts';
 import { ROOM_PX, landmarkAt, landmarksShown } from './landmarks/anchors.ts';
-import { paintTownGlow } from './glow.ts';
-import { paintLandmark, paintLandmarkMoving } from './landmarks/index.ts';
+import { paintBeam, paintNight, paintRiverLight } from './moonlight.ts';
+import { paintLandmark, paintLandmarkMoving, pointOf } from './landmarks/index.ts';
 import { paintVeil } from './veil.ts';
 import { paintSolids } from './paintSolids.ts';
 import {
@@ -56,6 +56,9 @@ export function paintLandmarkLife(
   for (const { id, at } of marksOf(p, options.frame, options.drawing)) {
     const moment = { seconds, tapped: tapped?.id === id ? tapped.age : null };
     paintLandmarkMoving(ctx, p, id, at, options.palette, moment);
+    if (id !== 'waterfront') continue;
+    const lantern = pointOf(p, id, at, [0, 34, 0]);
+    if (lantern !== null) paintBeam(ctx, p, lantern, options.palette, seconds);
   }
 }
 
@@ -65,12 +68,15 @@ export function paintCity(ctx: CanvasRenderingContext2D, options: PaintOptions):
   paintGround(ctx, p, frame, drawing, palette);
   if (options.unnamed !== true) paintStreetNames(ctx, p, frame, drawing, palette);
   paintSolids(ctx, p, frame, drawing, palette);
-  paintTownGlow(ctx, p, drawing.districts, palette);
   paintStops(ctx, p, drawing, palette);
   /* Over it all, the mist on what is shut; and out of it, the landmarks. */
   if (freeWidth(frame) >= ROOM_PX)
     for (const district of drawing.districts)
       if (district.state !== 'open') paintVeil(ctx, p, district, palette);
+  if (freeWidth(frame) >= ROOM_PX) {
+    paintNight(ctx, p, frame, drawing, palette);
+    paintRiverLight(ctx, p, frame, drawing, palette);
+  }
   const stillOnly = options.stillOnly === true;
   for (const { id, at } of marksOf(p, frame, drawing))
     paintLandmark(ctx, p, id, at, palette, { stillOnly });

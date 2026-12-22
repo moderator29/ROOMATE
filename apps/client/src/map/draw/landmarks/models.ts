@@ -412,6 +412,21 @@ export function marketRow(): Model {
       k % 2 === 0 ? '#fff6e6' : '#d8542f',
     );
   });
+  /* A string of bulbs along the lip of the awning, sagging between its hooks. */
+  const bulbs = Array.from({ length: 11 }, (_, k): Part => {
+    const x = -24 + k * 4.8;
+    return ball(
+      [x, 8.6 - Math.abs(Math.sin((k * Math.PI) / 2.5)) * 1.4, 20.8],
+      UP,
+      1.25,
+      1.25,
+      '#fff0c0',
+      {
+        skin: 'glow',
+        sides: 6,
+      },
+    );
+  });
   const crown: V3 = [24, 31, -12];
   const leaf = (way: V3, long: number): Part =>
     turned(
@@ -433,6 +448,7 @@ export function marketRow(): Model {
       box({ ...hall, wall: '#b9543a', roof: '#8a4a38' }),
       panes(hall, [5, 3], 1, '#e9d3a0'),
       ...stripes,
+      ...bulbs,
       box({ at: [-12, 15.4, 3], size: [4, 4, 10], wall: '#8b6a48', top: 'bare' }),
       box({ at: [12, 15.4, -6], size: [4, 7, 10], wall: '#8b6a48', top: 'bare' }),
       leaf([5, 7, -16], 19),
@@ -638,7 +654,7 @@ export function towerQuay(): Model {
     );
   return {
     lights: [
-      { at: [0, 44, 13], colour: '#fff0c4', reach: 20 },
+      { at: [0, 44, 13], colour: '#ffe7b0', reach: 26 },
       { at: [0, 6, 14], colour: WARM, reach: 20 },
     ],
     parts: [
@@ -860,7 +876,11 @@ export function lampside(): Model {
 /** The Green: the boats are bathtubs, and the duck is the captain. */
 export function theGreen(): Model {
   return {
-    lights: [{ at: [0, 22, 12], colour: WARM, reach: 34 }],
+    /* Somebody has left the bathroom light on, under the water. */
+    lights: [
+      { at: [0, 17, 8], colour: '#ffcf7a', reach: 32 },
+      { at: [0, 4, 24], colour: WARM, reach: 26 },
+    ],
     parts: [
       turned(
         [0, 0.9, 0],

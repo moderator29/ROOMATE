@@ -6,8 +6,9 @@
  * store.
  */
 
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import type { CharacterId, InteriorDef } from '@roomate/content';
+import { useLeaving } from '../ui/leaving.ts';
 import { createLocalGame } from './localGame.ts';
 import type { GameApi } from './types.ts';
 
@@ -37,7 +38,16 @@ export function useGame(options: UseGameOptions): GameApi {
     [spawn, seed, playerId, interior],
   );
 
+  /* Under another screen it stands still, and that screen may live the minutes itself. */
+  const left = useLeaving();
+  const wasLeft = useRef(false);
   useEffect(() => {
+    if (left) {
+      wasLeft.current = true;
+      return;
+    }
+    if (wasLeft.current) game.catchUp();
+    wasLeft.current = false;
     game.start();
     const onVisibility = (): void => {
       if (document.hidden) game.stop();
@@ -48,7 +58,7 @@ export function useGame(options: UseGameOptions): GameApi {
       document.removeEventListener('visibilitychange', onVisibility);
       game.stop();
     };
-  }, [game]);
+  }, [game, left]);
 
   return game;
 }

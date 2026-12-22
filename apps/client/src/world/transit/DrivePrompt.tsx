@@ -23,6 +23,7 @@ import { cx } from '../../ui/cx.ts';
 import { useDriving } from '../../state/driving.ts';
 import styles from './drive.module.css';
 import { isTyping } from '../../input/typing.ts';
+import { useLeaving } from '../../ui/leaving.ts';
 
 export interface DrivePromptProps {
   /** Whether the car has stopped. The street reads the drive; this asks it. */
@@ -54,9 +55,10 @@ export function DrivePrompt({ parked, enabled }: DrivePromptProps): React.JSX.El
     };
   }, [refusal, clearRefusal]);
 
+  const leaving = useLeaving();
   /* Space is the brake on a desktop keyboard, held rather than toggled. */
   useEffect(() => {
-    if (riding === null) return;
+    if (riding === null || leaving) return;
     const down = (e: KeyboardEvent): void => {
       if (e.code !== 'Space' || e.repeat || isTyping(e.target)) return;
       e.preventDefault();
@@ -78,7 +80,7 @@ export function DrivePrompt({ parked, enabled }: DrivePromptProps): React.JSX.El
       window.removeEventListener('blur', clear);
       setBraking(false);
     };
-  }, [riding, setBraking]);
+  }, [riding, setBraking, leaving]);
 
   if (riding !== null) {
     return (

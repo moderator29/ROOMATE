@@ -8,6 +8,7 @@
 import { useLayoutEffect, useState, useEffect } from 'react';
 import { useRoomInSight } from '../perf/worldLoad.ts';
 import { useFlatCoachStep } from '../state/welcome.ts';
+import { useResting } from '../ui/leaving.ts';
 import { partsToCome } from './firstMinute.ts';
 
 const TICK_MS = 1000;
@@ -17,7 +18,8 @@ export function useFirstMinute(): void {
   const seen = useRoomInSight();
   const [seconds, setSeconds] = useState(0);
   const toCome = partsToCome(step, seconds).join(' ');
-  const waiting = toCome !== '' && seen;
+  const resting = useResting();
+  const waiting = toCome !== '' && seen && !resting;
   useEffect(() => {
     if (!waiting) return;
     const timer = window.setInterval(() => {
@@ -29,10 +31,10 @@ export function useFirstMinute(): void {
   }, [waiting]);
   useLayoutEffect(() => {
     const root = document.documentElement;
-    if (toCome === '') return;
+    if (toCome === '' || resting) return;
     root.dataset['toCome'] = toCome;
     return () => {
       delete root.dataset['toCome'];
     };
-  }, [toCome]);
+  }, [toCome, resting]);
 }

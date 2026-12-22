@@ -12,6 +12,7 @@ import type { MoverState } from '@roomate/sim';
 import type { InputSource } from '../../input/useInput.ts';
 import { useGameStore } from '../../game/store.ts';
 import { AdaptiveQuality } from '../../perf/AdaptiveQuality.tsx';
+import { RestWhenCovered } from '../../perf/RestWhenCovered.tsx';
 import { WorldWarmUp } from '../../perf/WorldWarmUp.tsx';
 import { CameraRig } from '../../scene/CameraRig.tsx';
 import { LocalPlayer } from '../../scene/LocalPlayer.tsx';
@@ -105,6 +106,7 @@ export function GreenPlay({
       />
       {/* Behind the door (`docs/design/ARRIVALS.md`): it opens on a park already drawn. */}
       <WorldWarmUp />
+      <RestWhenCovered />
       <AdaptiveQuality />
       <StreetCostProbe />
       <CameraRig

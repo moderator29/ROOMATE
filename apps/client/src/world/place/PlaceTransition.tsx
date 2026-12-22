@@ -17,9 +17,11 @@
  */
 
 import { useEffect, useState } from 'react';
+import { placeId } from '@roomate/world';
 import { ArrowDown, ArrowUp, Footprints } from '../../ui/icons/index.ts';
 import { playCrossing } from '../../audio/crossing.ts';
 import { useWorldLoad } from '../../perf/worldLoad.ts';
+import { WORLD } from './arrive.ts';
 import { usePlace } from './placeStore.ts';
 import styles from './transition.module.css';
 
@@ -35,6 +37,7 @@ const MAX_WAIT_MS = 25_000;
 export function PlaceTransition(): React.JSX.Element | null {
   const crossing = usePlace((s) => s.crossing);
   const placing = usePlace((s) => s.placing);
+  const place = usePlace((s) => s.place);
   const settle = usePlace((s) => s.settle);
 
   const ready = useWorldLoad((s) => s.stage === 'ready');
@@ -83,6 +86,8 @@ export function PlaceTransition(): React.JSX.Element | null {
 
   /* A quick door says nothing, until the wait is no longer quick. */
   const words = (crossing?.seconds ?? 0) >= WORDS_ABOVE_SECONDS || (walked && !ready);
+  /* A door says where it goes; a cab puts you down somewhere, so the map's own name does. */
+  const where = crossing?.toName ?? WORLD.nodes.get(placeId(...place.split('/')))?.name;
   const down = (crossing?.note ?? '').toLowerCase().includes('down');
 
   return (
@@ -96,7 +101,7 @@ export function PlaceTransition(): React.JSX.Element | null {
     >
       {words ? (
         <div className={styles.card}>
-          {crossing === null ? null : <span className={styles.where}>{crossing.toName}</span>}
+          {where === undefined ? null : <span className={styles.where}>{where}</span>}
           {crossing === null || crossing.note === null ? null : crossing.kind === 'lift' ? (
             <span className={styles.plate}>
               <span className={styles.arrow}>

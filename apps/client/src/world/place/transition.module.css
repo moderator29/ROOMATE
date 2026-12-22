@@ -11,7 +11,8 @@
 .scrim {
   position: absolute;
   inset: 0;
-  z-index: 20;
+  /* Over the other players' chip and keys (40), so nothing shines through a crossing. */
+  z-index: 45;
   display: grid;
   place-items: center;
   background: var(--c-night-deep);

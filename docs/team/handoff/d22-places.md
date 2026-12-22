@@ -74,10 +74,12 @@ about 144,000, 62,000 and 117,000 triangles, before the player, the crowd and th
 - **Seats at 0.46**: 0.30 in content (`MALL_CUT`); no picture yet.
 - **Green feet**: the street's shadow disc is 15 cm up, to clear a kerb. The mall passes
   `shadeMetres` to `Crowd`, a stopgap to drop when the walk lane's shadows follow the ground.
-- **The player beige**: he wore the flat's walls as his reflection, at full strength, on top
-  of the mall's own sun. The mall and the station now give him the outdoor strength
-  (`FlatGame.tsx`, `furLight`). Not yet seen in the game.
+- **The player beige**: he wears the flat's walls as his reflection, at 1.15, on top of the
+  mall's own sun. The bodies lane's `e0d585835` cures it at its source for every room; until it
+  is on the base his fur in the mall is a known fault and not this lane's.
 - **No rings on his tail from behind**: in his texture (`boss.glb`), for the bodies lane.
+  Both sides of him, drawn with the texture alone and no light:
+  `docs/screens/d22-places/boss-texture-front-and-back.png`.
 - **The door can open before the player is shown** (`ArriveFade` waits for his shaders and
   the door does not): with the loading lane.
 

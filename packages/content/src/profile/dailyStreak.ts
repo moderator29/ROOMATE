@@ -1,15 +1,17 @@
 /**
- * The real-day streak: one kept day for each real day the player finishes a
- * game day in the flat while signed in.
+ * Real days played: one for each real day the player finishes a game day in
+ * the flat while signed in. The count only goes up
+ * (`packages/sim/src/streak/daily.ts`); the database keeps it.
  *
- * The rules live in `packages/sim/src/streak/daily.ts` and, for the copy that
- * pays, in `supabase/migrations/20261214230000_roomate_daily_streaks.sql`.
- * Both read their numbers from here; the migration's copy is checked against
- * this table by `packages/sim/src/streak/daily.test.ts`.
+ * Six mileposts stand along it. Each has a reward, once, which only the
+ * server may pay and only while its switch is on; the amounts are checked
+ * against the migration that pays them by
+ * `packages/sim/src/streak/daily.test.ts`. The game says a milepost is
+ * reached, and says nothing of coins until they are in the wallet.
  */
 
 export interface StreakMilestone {
-  /** Days in a row. */
+  /** Days played, in all. */
   readonly days: number;
   /** Paid once, through the wallet, in integer minor units. */
   readonly rewardMinor: number;
@@ -25,10 +27,8 @@ export const DAILY_STREAK = {
     { days: 60, rewardMinor: 45_000 },
     { days: 100, rewardMinor: 80_000 },
   ] satisfies readonly StreakMilestone[],
-  /** Real days in a forgiveness week; one missed day in each is a rest day. */
-  restWeekDays: 7,
   /** Days between changes of the saved time zone, so one day cannot become two. */
   zoneChangeDays: 7,
-  /** The player's own evening, minutes past local midnight: an unkept day is at risk from here. */
+  /** Read by the chip's evening ring, which nothing lights any more; it goes with the ring. */
   atRiskFromMinute: 18 * 60,
 } as const;

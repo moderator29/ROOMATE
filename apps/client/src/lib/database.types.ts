@@ -78,6 +78,8 @@ export type StreakRow = {
   readonly rest_week: number;
   readonly zone_minutes: number;
   readonly zone_changed_day: number;
+  /** Never falls (20261222160000_roomate_days_played.sql). */
+  readonly days_played: number;
   readonly updated_at: string;
 };
 

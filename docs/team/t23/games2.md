@@ -10,6 +10,7 @@ The audit, the money ruling's first use and the shared kit are the first games l
 - [ ] c. Cooking: the everyday lane's grips, its own sounds, the cold plate
 - [ ] d. Chores from the wheel: ten seconds of doing, a small gesture each
 - [ ] e. A night out: the queue, the door and the bar, in the game
+- [x] g-first. Days played: count, words, tests, and a migration waiting for backend's review
 - [ ] g. Events, mileposts and collections you can see in the flat
 
 ## 1. The scene that cuts in
@@ -78,7 +79,34 @@ Sixty pots of plenty each, by scripted hands, not people:
 
 **The hunger bug, seen on screen** in the running flat: 82 percent, one bowl from the cupboards at the cooker, 100 percent, and 100 percent still after closing them for four seconds and opening them again.
 
-## 4. Requests
+## 4. Days played
+
+The founder's rule: days are counted and never fall. The lead's ruling, 22 December: the same six amounts, once each, by days in all, paid by the server and only while its switch is on.
+
+- **The count** goes up by one on each real day the player finishes a day in the flat, and nothing takes it down (`packages/sim/src/streak/daily.ts`).
+- **An old save** starts from the larger of the two numbers it held, the run or the best. "Nights in" does the same, and also looks at the days it recorded surviving.
+- **Mileposts** at 3, 7, 14, 30, 60 and 100 days. When one is reached the card says "A milepost" and "7 days played", and nothing about coins. "40 Coins in your wallet" is added only when the server's answer carries the ledger id of that payment. No line promises coins to come.
+- **Loss wording is gone** from the count, notices, settings, the den, lights out and the front screen: no reminder, no "at risk", "ended", "rested". A test reads the words for it.
+
+**BACKEND MUST REVIEW THIS BEFORE IT IS APPLIED: `supabase/migrations/20261222160000_roomate_days_played.sql`.** We have run it only on a throwaway Postgres on this machine (`tools/db/test.sh`), never on the hosted project. What it does:
+
+- Adds `streaks.days_played`, filled for old rows with the larger of `best` and `current`.
+- Replaces `keep_streak_day`. It pays every milepost passed and not yet paid, so days reached while the switch is off are paid on the next day kept after it goes on. Check that this back pay is wanted.
+- Adds `streak_settings.pays`, false to begin with. No player can read or write it.
+- Never pays one twice: the once-key is the old one, `streak_milestones (profile_id, milestone)`. `tools/db/streaks.test.sql` gives a player the row the old rule wrote and shows nothing more is paid, and that the key itself refuses a second row.
+- It pays `wallets` and `ledger`, as the old function did. If coins live in `purses` by then, the payment has to move to the game server, and whoever has a `streak_milestones` row must be left out.
+- **Order:** the new client selects `days_played`. Until the migration is applied that read fails and the chip says "Not synced yet"; the old function's answer has no `daysPlayed` either. Client and migration go live together, migration first.
+
+**For the HUD lane** (`hud/streak`; only the card's coins line was touched here, to keep the types true):
+
+- The chip is a number of days, a mark when today counts, and a dot for "Not synced yet". No ring that empties, no fade, and nothing at zero. A calendar leaf or a paw print, not a flame.
+- Words: `streak.label` "Days played: 12", `streak.kept` "Today counts". Then `streakAtRisk`, `shownCount`, `atRiskFromMinute` and `streak.atRisk` can be deleted.
+
+**For the landing lane** (`site/copy/story.ts`, `TOMORROW`): "You may miss one a week" is no longer true, "Days in a row that pay, once each" should be about days played, and it shows coins for days that pay nothing yet.
+
+**For the games lane:** `kit/Earned.tsx` says "days in a row kept" in a comment.
+
+## 5. Requests
 
 - **Controls:** take `scene-waits.patch` (passed on, 22 December).
 - **Backend:** the one line above, once the rule is in.

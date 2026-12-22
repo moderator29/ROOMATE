@@ -1,27 +1,23 @@
 /**
- * The real-day streak, as the browser is allowed to touch it.
+ * Real days played, as the browser is allowed to touch them.
  *
  * The day is the database's (`keep_streak_day()` reads its own clock); the
  * browser sends only its time zone offset, which the database saves once and
  * lets change at most once a week. The answer is parsed here and is the only
- * streak the game shows: nothing in the client works out a count, and a
+ * count the game shows: nothing in the client works out a count, and a
  * milestone exists for the screen only once it comes back with its ledger id.
  */
 
 import { z } from 'zod';
+import type { DailyStreak } from '@roomate/sim';
 import { supabase } from './supabase.ts';
 
 const day = z.number().int();
 
 const keptSchema = z.object({
-  current: z.number().int().nonnegative(),
-  best: z.number().int().nonnegative(),
+  daysPlayed: z.number().int().nonnegative(),
   lastDay: day,
-  restWeek: day,
-  today: day.nonnegative(),
   kept: z.boolean(),
-  rested: z.boolean(),
-  broke: z.boolean(),
   paid: z.array(
     z.object({
       days: z.number().int().positive(),
@@ -29,25 +25,14 @@ const keptSchema = z.object({
       ledgerId: z.number().int().positive(),
     }),
   ),
-  balanceMinor: z.number().int().nonnegative().nullable(),
 });
 
 export type KeptDay = z.infer<typeof keptSchema>;
 
 const rowSchema = z.object({
-  current: z.number().int().nonnegative(),
-  best: z.number().int().nonnegative(),
+  days_played: z.number().int().nonnegative(),
   last_day: day,
-  rest_week: day,
 });
-
-/** The streak as last stored, without keeping a day. */
-export interface StoredStreak {
-  readonly current: number;
-  readonly best: number;
-  readonly lastDay: number;
-  readonly restWeek: number;
-}
 
 /** Minutes east of UTC, as the database counts them. */
 export function zoneMinutes(offsetFromDate: number): number {
@@ -71,20 +56,15 @@ export async function keepStreakDay(): Promise<KeptDay | null> {
 }
 
 /** The player's own row, read through row level security; null for none or no answer. */
-export async function readStreak(): Promise<StoredStreak | null> {
+export async function readStreak(): Promise<DailyStreak | null> {
   const client = supabase();
   if (client === null) return null;
   const { data, error } = await client
     .from('streaks')
-    .select('current, best, last_day, rest_week')
+    .select('days_played, last_day')
     .maybeSingle();
   if (error !== null || data === null) return null;
   const parsed = rowSchema.safeParse(data);
   if (!parsed.success) return null;
-  return {
-    current: parsed.data.current,
-    best: parsed.data.best,
-    lastDay: parsed.data.last_day,
-    restWeek: parsed.data.rest_week,
-  };
+  return { days: parsed.data.days_played, lastDay: parsed.data.last_day };
 }

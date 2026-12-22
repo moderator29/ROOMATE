@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { wrapDay, type DayFacts } from './wrap.js';
 import { RENT_WARNING_DAYS } from '@roomate/content';
-import { newProgress, newStreak, touchStreak } from './progress.js';
+import { newNights, newProgress, touchNight } from './progress.js';
 import { LIGHTS_OUT_KINDS, lightsOutLine, type LightsOutKind } from '@roomate/content';
 import { credit, debit, openWallet, type Wallet } from '../economy/wallet.js';
 
@@ -27,7 +27,7 @@ function facts(over: Partial<DayFacts> = {}): DayFacts {
     friendsSeen: 1,
     xpGained: 40,
     progress: newProgress(),
-    streak: touchStreak(newStreak(), DAY).streak,
+    nights: touchNight(newNights(), DAY),
     rentMinor: 120_000,
     rentInDays: 5,
     ...over,
@@ -80,13 +80,13 @@ describe('the card', () => {
     expect(kinds(facts({ xpGained: 40, levelledUp: true }))).toContain('level');
   });
 
-  it('keeps quiet about a streak of one', () => {
-    expect(kinds(facts())).not.toContain('streak');
+  it('keeps quiet about a first night', () => {
+    expect(kinds(facts())).not.toContain('nights');
   });
 
-  it('mentions a streak worth mentioning', () => {
-    const run = touchStreak(touchStreak(newStreak(), DAY - 1).streak, DAY).streak;
-    expect(kinds(facts({ streak: run }))).toContain('streak');
+  it('counts the nights after the first, missed ones or not', () => {
+    const nights = touchNight(touchNight(newNights(), DAY - 5), DAY);
+    expect(wrapDay(facts({ nights })).lines).toContainEqual({ kind: 'nights', days: 2 });
   });
 });
 
@@ -153,7 +153,7 @@ describe('the card can actually be read out', () => {
       choresDone: 3,
       friendsSeen: 2,
       xpGained: 10,
-      streak: { days: 4, best: 4, lastDay: DAY },
+      nights: { count: 4, lastDay: DAY },
       rentInDays: 1,
       balanceMinor: 1,
       rentMinor: 120_000,

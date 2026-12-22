@@ -1,8 +1,9 @@
 /**
- * A streak milestone, the one time the streak is gold (IDENTITY.md §7).
+ * A milepost of days played, the one time the count is gold (IDENTITY.md §7).
  *
- * Drawn only for a milestone the account server answered with a ledger id:
- * the reward is already in the wallet when this appears, never before.
+ * Coins are named only when the account server answered with a ledger id: the
+ * reward is already in the wallet when this says so, never before. Until
+ * mileposts pay, the card is about the days and says nothing of money.
  */
 
 import { Flame } from '../../ui/icons/index.ts';
@@ -23,7 +24,7 @@ export function StreakMilestone(): React.JSX.Element {
       testId="streak-milestone"
     >
       {milestone === undefined ? null : (
-        <div className={styles.milestone} data-ledger={milestone.ledgerId}>
+        <div className={styles.milestone} data-ledger={milestone.paid?.ledgerId}>
           <span className={styles.medal} aria-hidden="true">
             <svg className={styles.sweep} viewBox="0 0 96 96">
               <circle cx="48" cy="48" r="44" />
@@ -34,9 +35,11 @@ export function StreakMilestone(): React.JSX.Element {
           <p className={styles.milestoneLine}>
             {t('streak.milestone.days', { count: milestone.days })}
           </p>
-          <p className={styles.reward}>
-            {t('streak.milestone.reward', { amount: formatCoins(milestone.rewardMinor) })}
-          </p>
+          {milestone.paid === null ? null : (
+            <p className={styles.reward}>
+              {t('streak.milestone.reward', { amount: formatCoins(milestone.paid.rewardMinor) })}
+            </p>
+          )}
           <Button onClick={dismiss} testId="streak-milestone-done">
             {t('streak.milestone.done')}
           </Button>

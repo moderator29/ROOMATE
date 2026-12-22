@@ -396,7 +396,7 @@ export function RaccoonStage({
       <PauseWhenHidden resting={animated ? 'always' : 'demand'} />
       <Framing />
       <Studio settle={settle} set={set} />
-      {/* Keyed: another raccoon is measured, seated and reported from the start. */}
+      {/* A new raccoon is a new Model, so he is measured and seated afresh. */}
       <Model
         key={characterId}
         characterId={characterId}

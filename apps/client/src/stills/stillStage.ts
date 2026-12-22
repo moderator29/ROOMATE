@@ -39,6 +39,12 @@ export interface StillActor {
   readonly talk?: number;
   /** Sat down: the height of the seat under him, metres. */
   readonly seat?: number;
+  /** Sat down the game's own way: a thing in one of the homes, and which of its seats. */
+  readonly on?: {
+    readonly home: 'flat' | 'glasshouse';
+    readonly thing: string;
+    readonly seat: number;
+  };
   /** What his paw is closed on. */
   readonly held?: HandTool;
   /** Things from the wardrobe, by where they are worn. */
@@ -104,6 +110,8 @@ declare global {
       matte: () => string;
       /** The box round each staged raccoon as drawn, in per cent: left, top, right, bottom. */
       boxes: () => { id: string; box: readonly [number, number, number, number] }[];
+      /** Shader programs the renderer has built, and how many of the cast have arrived. */
+      tally: () => { readonly programs: number; readonly cast: number };
       /** The page's own top-level parts, by name, with how much each draws. */
       parts: () => string[];
       /** What a ray straight down from a point lands on: the floor's height. */

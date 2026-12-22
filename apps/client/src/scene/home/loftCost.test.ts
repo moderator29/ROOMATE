@@ -10,8 +10,12 @@ import { furnitureModelFor, LOFT_3B } from '@roomate/content';
 import { BUILDERS } from '../props/registry.ts';
 import { geometryFor } from '../props/shapes.tsx';
 
-/** Triangles the living room's built pieces may spend. */
-const LIVING_CEILING = 32_000;
+/**
+ * Triangles the living room's built pieces may spend: a room two storeys high
+ * and three seats deep. The frame's own limit is 150,000, shadows included,
+ * and `tools/world/shoot-home.ts` measures that.
+ */
+const LIVING_CEILING = 42_000;
 
 describe('the loft living room', () => {
   it('keeps its built pieces under their triangle ceiling', () => {

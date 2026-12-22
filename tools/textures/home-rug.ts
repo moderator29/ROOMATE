@@ -1,107 +1,97 @@
 /**
- * The living room's rug, drawn: a hand-knotted wool rug in madder, indigo,
- * ochre and undyed cream. A field of stepped medallions inside three
- * borders, every knot of colour a little off its neighbour, as dyed wool is.
- * Our own pattern, seeded, so it bakes the same every time.
+ * The living room's rug, drawn: a thick tufted wool rug in one dusk colour,
+ * with a few broad soft shapes carved into the pile and a single fine line
+ * wandering through. Quiet on purpose: it is what the room stands on. Our
+ * own drawing, from no country's craft, seeded so it bakes the same twice.
  */
 
 /** Where the rug and the portrait sit on the shared sheet, in pixels. */
 export const RUG_SHEET = {
-  width: 1280,
-  height: 1536,
-  rug: { left: 0, top: 0, width: 1280, height: 1024 },
-  portrait: { left: 0, top: 1040, width: 384, height: 480 },
+  width: 1408,
+  height: 1472,
+  rug: { left: 0, top: 0, width: 1408, height: 972 },
+  portrait: { left: 0, top: 984, width: 384, height: 480 },
 } as const;
 
-const C = {
-  madder: '#8f3b2a',
-  madderDark: '#6f2b22',
-  indigo: '#27384f',
-  indigoSoft: '#3d5570',
-  ochre: '#c08a3e',
-  cream: '#e2d3b4',
-  sage: '#6f7a5c',
-} as const;
+type Rgb = readonly [number, number, number];
+const FIELD: Rgb = [70, 82, 86];
+const RAISED: Rgb = [84, 97, 99];
+const SUNK: Rgb = [57, 68, 73];
+const EDGE: Rgb = [48, 57, 62];
+const LINE: Rgb = [146, 118, 84];
 
-/** One stitch of the design is this many pixels: stepped edges, as knots make. */
-const KNOT = 8;
+const hash = (x: number, y: number, salt: number): number => {
+  let h = Math.imul(x ^ 0x9e37, 374_761_393) + Math.imul(y ^ salt, 668_265_263);
+  h = Math.imul(h ^ (h >>> 13), 1_274_126_177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4_294_967_296;
+};
 
-function random(seed: number): () => number {
-  let s = seed;
-  return () => {
-    s = (Math.imul(s, 1_664_525) + 1_013_904_223) >>> 0;
-    return s / 4_294_967_296;
-  };
+const smooth = (a: number, b: number, v: number): number => {
+  const t = Math.min(1, Math.max(0, (v - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+
+function noise(x: number, y: number, salt: number): number {
+  const i = Math.floor(x);
+  const j = Math.floor(y);
+  const u = smooth(0, 1, x - i);
+  const v = smooth(0, 1, y - j);
+  const top = hash(i, j, salt) * (1 - u) + hash(i + 1, j, salt) * u;
+  const low = hash(i, j + 1, salt) * (1 - u) + hash(i + 1, j + 1, salt) * u;
+  return top * (1 - v) + low * v;
 }
 
-/** The colour of one knot, from its place on the loom (both 0 at the middle). */
-function knot(x: number, y: number, halfW: number, halfH: number): string {
-  const edge = Math.min(halfW - Math.abs(x), halfH - Math.abs(y));
-  /* Along the border, for its repeat. */
-  const run = halfW - Math.abs(x) < halfH - Math.abs(y) ? y : x;
-  if (edge < 1) return C.cream;
-  if (edge < 3) return C.indigo;
-  if (edge < 4) return C.ochre;
-  if (edge < 13) {
-    /* The main border: linked hooked diamonds on indigo. */
-    const k = Math.abs((((run % 16) + 16) % 16) - 8);
-    const d = k + Math.abs(edge - 8.5);
-    if (d < 1.6) return C.ochre;
-    if (d < 3.6) return C.madder;
-    if (d < 4.6) return C.cream;
-    if (d > 9.4) return C.sage;
-    return C.indigo;
-  }
-  if (edge < 14) return C.ochre;
-  if (edge < 17) return ((run % 6) + 6) % 6 < 3 ? C.cream : C.madderDark;
-  if (edge < 18) return C.indigo;
-  /* The field: three great stepped medallions, small flowers between. */
-  const pitch = (halfW - 18) / 1.5;
-  const cx = Math.round(x / pitch) * pitch;
-  const m = Math.abs(x - cx) * 1.05 + Math.abs(y) * 0.82;
-  const cross = Math.min(Math.abs(x - cx), Math.abs(y));
-  if (m < 3) return C.ochre;
-  if (m < 7) return cross < 1 ? C.cream : C.indigo;
-  if (m < 9) return C.cream;
-  if (m < 16) return cross < 1.5 ? C.ochre : C.madderDark;
-  if (m < 18) return C.ochre;
-  if (m < 24) return (Math.abs(x - cx) + Math.abs(y)) % 6 < 2 ? C.cream : C.indigoSoft;
-  if (m < 26) return C.cream;
-  if (m < 27) return C.indigo;
-  const fx = ((((x + 5) % 10) + 10) % 10) - 5;
-  const fy = ((((y + 5) % 10) + 10) % 10) - 5;
-  const f = Math.abs(fx) + Math.abs(fy);
-  if (f < 1.2) return C.cream;
-  if (f < 2.4) return C.ochre;
-  return C.madder;
-}
+/** The broad shapes: middle, half-axes, lean and whether they stand proud of the pile. */
+const STONES: readonly (readonly [number, number, number, number, number, boolean])[] = [
+  [0.2, 0.3, 0.2, 0.25, 0.4, true],
+  [0.48, 0.72, 0.27, 0.2, -0.2, false],
+  [0.74, 0.28, 0.2, 0.2, 0.7, false],
+  [0.88, 0.78, 0.2, 0.26, 0.2, true],
+  [0.05, 0.9, 0.17, 0.24, -0.5, true],
+];
 
-/** A colour lightened or darkened: wool takes dye unevenly. */
-function shaded(hex: string, by: number): string {
-  const n = parseInt(hex.slice(1), 16);
-  const part = (shift: number): number =>
-    Math.max(0, Math.min(255, Math.round(((n >> shift) & 255) * by)));
-  return `rgb(${String(part(16))},${String(part(8))},${String(part(0))})`;
-}
+const mix = (a: Rgb, b: Rgb, t: number): Rgb => [
+  a[0] + (b[0] - a[0]) * t,
+  a[1] + (b[1] - a[1]) * t,
+  a[2] + (b[2] - a[2]) * t,
+];
 
-export function rugSvg(): string {
+/** The rug as raw RGB, row by row. */
+export function rugPixels(): Buffer {
   const { width, height } = RUG_SHEET.rug;
-  const across = width / KNOT;
-  const down = height / KNOT;
-  const next = random(20_261_222);
-  const rows: string[] = [];
-  for (let j = 0; j < down; j += 1) {
-    /* A band of the loom shares a dye lot (abrash), then each knot wanders. */
-    const lot = 0.95 + 0.1 * Math.sin(j * 0.21) * Math.sin(j * 0.057 + 1);
-    for (let i = 0; i < across; i += 1) {
-      const colour = knot(i - across / 2 + 0.5, j - down / 2 + 0.5, across / 2, down / 2);
-      const by = lot * (0.9 + next() * 0.2);
-      rows.push(
-        `<rect x="${String(i * KNOT)}" y="${String(j * KNOT)}" width="${String(KNOT + 0.5)}" height="${String(KNOT + 0.5)}" fill="${shaded(colour, by)}"/>`,
-      );
+  const out = Buffer.alloc(width * height * 3);
+  const ratio = width / height;
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      const u = x / width;
+      const v = y / height;
+      const wander = (noise(u * 5, v * 5, 11) - 0.5) * 0.09;
+      let colour: Rgb = FIELD;
+      let carve = 1;
+      for (const [cx, cy, rx, ry, lean, proud] of STONES) {
+        const dx = (u - cx) * ratio;
+        const dy = v - cy;
+        const a = dx * Math.cos(lean) + dy * Math.sin(lean);
+        const b = -dx * Math.sin(lean) + dy * Math.cos(lean);
+        const r = Math.hypot(a / (rx * ratio), b / ry) + wander;
+        colour = mix(colour, proud ? RAISED : SUNK, 1 - smooth(0.965, 1.0, r));
+        /* The tufter's shears leave a groove round each. */
+        carve -= 0.2 * (1 - smooth(0, 0.028, Math.abs(r - 0.985)));
+      }
+      const thread = 0.5 + 0.16 * Math.sin(u * 5.2 + 0.6) + 0.07 * Math.sin(u * 12.1 + 2);
+      colour = mix(colour, LINE, 0.75 * (1 - smooth(0.0035, 0.007, Math.abs(v - thread))));
+      const rim = Math.min(x, y, width - 1 - x, height - 1 - y);
+      colour = mix(EDGE, colour, smooth(16, 24, rim));
+      /* Wool: tufts a few pixels across, dye that wanders, and pile brushed two ways. */
+      const tuft = 0.86 + 0.2 * noise(x / 3.1, y / 3.1, 3) + 0.08 * hash(x, y, 5);
+      const dye = 0.93 + 0.14 * noise(u * 9, v * 7, 7);
+      const brushed = 0.95 + 0.1 * smooth(0.42, 0.58, noise(u * 3.4, v * 2.6, 19));
+      const light = tuft * dye * brushed * carve;
+      const at = (y * width + x) * 3;
+      for (let c = 0; c < 3; c += 1) {
+        out[at + c] = Math.max(0, Math.min(255, Math.round((colour[c] ?? 0) * light)));
+      }
     }
   }
-  /* The weave itself: a fine rib across the whole rug. */
-  const rib = `<pattern id="rib" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1.4" fill="#000" opacity="0.13"/><rect width="1.2" height="4" fill="#fff" opacity="0.06"/></pattern>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${String(width)}" height="${String(height)}"><defs>${rib}</defs>${rows.join('')}<rect width="100%" height="100%" fill="url(#rib)"/></svg>`;
+  return out;
 }

@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { roomWays, wallFaces } from '../interior/wallFaces.js';
 import { eveningShare, homeLightAt, lampAt, ROOM_LAMPS_DRAWN } from '../interior/shell.js';
-import { LOFT_3B, LOFT_CUT } from './loft-3b.js';
+import { INTERIORS } from '../building/index.js';
+import { LOFT_PLACE, LOFT_UNIT, SEED_PLACES } from '../city/places.js';
+import { HOME_FLAG, LOFT_3B, LOFT_CUT } from './loft-3b.js';
 
 const shell = LOFT_3B.shell;
 if (shell === undefined) throw new Error('the loft has lost its shell');
@@ -14,6 +16,15 @@ const room = (id: string) => {
 };
 
 describe('the loft’s plan', () => {
+  it('has a living room two storeys high, with every window inside its wall', () => {
+    const living = room('loft-living');
+    expect(living.ceiling).toBeGreaterThan(5);
+    for (const o of LOFT_3B.objects.filter((one) => one.kind === 'glazing')) {
+      const own = LOFT_3B.rooms.find((r) => r.id === o.room);
+      expect((o.elevation ?? 0) + o.height, o.id).toBeLessThan(own?.ceiling ?? shell.ceiling);
+    }
+  });
+
   it('fills 26 by 18 metres with rooms that never overlap', () => {
     expect(LOFT_3B.rooms.reduce((sum, r) => sum + area(r), 0)).toBeCloseTo(26 * 18, 5);
     for (const a of LOFT_3B.rooms) {
@@ -65,8 +76,22 @@ describe('the loft’s plan', () => {
     expect(seats).toHaveLength(3);
     for (const seat of seats) expect(seat.surfaceY).toBe(LOFT_CUT.seat);
     expect(sofa?.width).toBeGreaterThanOrEqual(LOFT_CUT.perSitter * 3);
-    const zs = seats.map((s) => s.z).sort((a, b) => a - b);
-    expect((zs[1] ?? 0) - (zs[0] ?? 0)).toBeGreaterThanOrEqual(LOFT_CUT.perSitter);
+    const xs = seats.map((s) => s.x).sort((a, b) => a - b);
+    expect((xs[1] ?? 0) - (xs[0] ?? 0)).toBeGreaterThanOrEqual(LOFT_CUT.perSitter);
+  });
+});
+
+describe('the loft in the world', () => {
+  it('has an address that ends in its stable id, and points at itself', () => {
+    expect(LOFT_UNIT.endsWith('/loft-3b')).toBe(true);
+    expect(LOFT_PLACE.venue?.ref).toBe(LOFT_3B.id);
+    expect(LOFT_PLACE.line.split(' ').length).toBeLessThanOrEqual(12);
+  });
+
+  it('is offered to nobody while the flag is on the flat', () => {
+    const live = HOME_FLAG.live === 'loft';
+    expect(SEED_PLACES.some((place) => place.id === LOFT_UNIT)).toBe(live);
+    expect(LOFT_UNIT in INTERIORS).toBe(live);
   });
 });
 

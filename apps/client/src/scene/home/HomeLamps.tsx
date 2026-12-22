@@ -9,7 +9,7 @@
  */
 
 import { useEffect, useMemo, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import { Object3D, type DirectionalLight, type PointLight } from 'three';
 import {
   homeLightAt,
@@ -38,8 +38,15 @@ export function HomeLamps({
     return () => setPoolsPainted(true);
   }, []);
 
+  const scene = useThree((state) => state.scene);
+  useEffect(() => {
+    const before = scene.environmentIntensity;
+    return () => {
+      scene.environmentIntensity = before;
+    };
+  }, [scene]);
   const { homeShadowMapSize } = useGraphicsTier().settings;
-  const { key } = homeLightAt(shell, hour);
+  const { key, reflection } = homeLightAt(shell, hour);
   const x = (room.x[0] + room.x[1]) / 2;
   const z = (room.z[0] + room.z[1]) / 2;
   const target = useMemo(() => new Object3D(), []);
@@ -54,7 +61,9 @@ export function HomeLamps({
     [shell, room.id],
   );
   const bulbs = useRef<(PointLight | null)[]>([]);
-  useFrame(({ clock }, delta) => {
+  useFrame(({ clock, scene }, delta) => {
+    /* The sky's picture lights a closed room far less than a street. */
+    scene.environmentIntensity = reflection;
     const ease = 1 - Math.exp(-delta * 4);
     bulbs.current.forEach((bulb, i) => {
       if (bulb === null) return;

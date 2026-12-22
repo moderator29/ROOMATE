@@ -2,13 +2,15 @@
 
 import { LatheGeometry, Vector2 } from 'three';
 import type { InteriorObjectDef } from '@roomate/content';
-import { ball, box, cylinder, lathe, soft, tube, type Part } from '../../shapes.tsx';
-import { cloth, inMetres } from '../../softForms.ts';
+import { ball, box, cylinder, lathe, soft, tube, type Part, type Vec3 } from '../../shapes.tsx';
+import { cloth, cushion, inMetres, type CushionForm } from '../../softForms.ts';
 import { C, CLOTH, GLOSS, leaf, made, stock, stuffed, TIMBER } from './kit.ts';
 
 const ARM = 0.2;
 /** Floor to the top of the cushion: the raccoon cut (`LOFT_CUT.seat`). */
 const SEAT = 0.3;
+/** How far a seat's crown swells over its seams: built that much low, so its middle is at the cut. */
+const CROWN = 0.012;
 
 /** Three stuffed seats, back cushions, round arms, and a throw nobody folds. */
 export function velvetSofa(o: InteriorObjectDef): Part[] {
@@ -25,15 +27,15 @@ export function velvetSofa(o: InteriorObjectDef): Part[] {
     stuffed(C.velvet, [0, 0.36, -front + 0.09], [w - 0.02, 0.52, 0.18], {
       round: 0.085,
       puff: 0.01,
-      detail: 14,
+      detail: 9,
     }),
   ];
   for (const s of [-1, 1]) {
     parts.push(
-      stuffed(C.velvet, [s * (w / 2 - ARM / 2), 0.27, 0], [ARM + 0.02, 0.35, d], {
+      stuffed(C.velvet, [s * (w / 2 - ARM / 2), 0.28, 0], [ARM + 0.02, 0.38, d], {
         round: 0.095,
         puff: 0.014,
-        detail: 10,
+        detail: 8,
       }),
     );
     for (const z of [-front + 0.1, front - 0.1]) {
@@ -45,17 +47,17 @@ export function velvetSofa(o: InteriorObjectDef): Part[] {
     /* The middle seat is the one everybody takes: it has sunk. */
     const sunk = i === 1 ? 0.012 : 0;
     parts.push(
-      stuffed(C.velvet, [x, SEAT - 0.085 - sunk, 0.1], [each - 0.008, 0.17, d - 0.24], {
+      stuffed(C.velvet, [x, SEAT - 0.085 - CROWN - sunk, 0.1], [each - 0.008, 0.17, d - 0.24], {
         round: 0.055,
-        puff: 0.016,
-        detail: 9,
+        puff: CROWN,
+        detail: 7,
         shade: 0.5,
       }),
       stuffed(
         C.velvet,
-        [x, SEAT + 0.17, -front + 0.27],
-        [each - 0.012, h - SEAT + 0.02, 0.2],
-        { round: 0.085, puff: 0.035, detail: 9, shade: 0.4 },
+        [x, SEAT + 0.17, -front + 0.33],
+        [each - 0.012, h - SEAT + 0.02, 0.22],
+        { round: 0.09, puff: 0.03, detail: 7, shade: 0.4 },
         [-0.16, 0, 0],
       ),
     );
@@ -64,17 +66,17 @@ export function velvetSofa(o: InteriorObjectDef): Part[] {
   parts.push(
     stuffed(
       C.ochre,
-      [right - 0.2, SEAT + 0.18, 0.04],
+      [-right + 0.2, SEAT + 0.18, 0.1],
       [0.4, 0.38, 0.13],
       { round: 0.06, puff: 0.05 },
-      [-0.35, -0.35, 0.1],
+      [-0.35, 0.35, -0.1],
     ),
     stuffed(
       C.rust,
-      [right - 0.52, SEAT + 0.15, 0.08],
+      [-right + 0.52, SEAT + 0.15, 0.14],
       [0.34, 0.32, 0.12],
       { round: 0.055, puff: 0.045 },
-      [-0.4, 0.2, -0.16],
+      [-0.4, -0.2, 0.16],
     ),
   );
   /* The throw, over the south arm and down its outside. */
@@ -99,6 +101,86 @@ export function velvetSofa(o: InteriorObjectDef): Part[] {
     ),
   );
   return parts;
+}
+
+/** The near chair: a deep tub in worn tan, its back rolled, a striped blanket left over it. */
+export function clubChair(o: InteriorObjectDef): Part[] {
+  const { width: w, depth: d, height: h } = o;
+  const back = -d / 2;
+  const tan = '#87593a';
+  const arm = 0.17;
+  const hide = (colour: string, at: Vec3, size: Vec3, form: CushionForm): Part =>
+    made(colour, at, cushion(size, form), { surface: 'leather' });
+  /* Piping: along the back's crown and down its edges, and round the front of each arm. */
+  const piping = (path: readonly Vec3[]): Part =>
+    tube('#5c3a24', [0, 0, 0], path, 0.0085, { sides: 5 });
+  const side = w / 2 - 0.045;
+  const crown = h + 0.025;
+  return [
+    hide('#6a4329', [0, 0.15, 0], [w - 0.05, 0.16, d - 0.05], { round: 0.05, puff: 0, shade: 0.6 }),
+    hide(tan, [0, 0.43, back + 0.11], [w - 0.02, h - 0.12, 0.22], {
+      round: 0.1,
+      puff: 0.02,
+      detail: 10,
+      shade: 0.5,
+    }),
+    ...[-1, 1].map((s) =>
+      hide(tan, [s * (w / 2 - arm / 2), 0.29, 0.03], [arm + 0.02, 0.36, d - 0.06], {
+        round: 0.085,
+        puff: 0.016,
+        detail: 7,
+        shade: 0.5,
+      }),
+    ),
+    hide('#94643f', [0, SEAT - 0.09 - CROWN, 0.1], [w - arm * 2, 0.18, d - 0.22], {
+      round: 0.06,
+      puff: CROWN,
+      detail: 7,
+    }),
+    piping([
+      [-side, 0.14, back - 0.012],
+      [-side, 0.5, back - 0.016],
+      [-side + 0.05, crown - 0.03, back + 0.045],
+      [0, crown, back + 0.05],
+      [side - 0.05, crown - 0.03, back + 0.045],
+      [side, 0.5, back - 0.016],
+      [side, 0.14, back - 0.012],
+    ]),
+    piping([
+      [-side, 0.29, back - 0.02],
+      [0, 0.29, back - 0.034],
+      [side, 0.29, back - 0.02],
+    ]),
+    stuffed(
+      C.ochre,
+      [0.05, SEAT + 0.17, back + 0.3],
+      [0.4, 0.34, 0.13],
+      { round: 0.06, puff: 0.045 },
+      [-0.3, 0.1, 0.12],
+    ),
+    ...[-1, 1].flatMap((x) =>
+      [-1, 1].map((z) =>
+        cylinder(C.walnutDark, [x * (w / 2 - 0.1), 0.04, z * (d / 2 - 0.1)], [0.026, 0.018, 0.08]),
+      ),
+    ),
+    made(
+      C.cream,
+      [0.14, 0, back + 0.11],
+      cloth(
+        [
+          [0, 0.24, -0.17],
+          [0, 0.62, -0.172],
+          [0, h + 0.06, -0.09],
+          [0, h + 0.068, 0.04],
+          [0, 0.66, 0.16],
+          [0, 0.5, 0.185],
+        ],
+        0.46,
+        { folds: 4, depth: 0.012, flare: 1.05, steps: 12 },
+      ),
+      CLOTH,
+    ),
+  ];
 }
 
 /** A thick timber top on bent iron legs, and a shelf under it for the magazines nobody returns. */
@@ -196,7 +278,9 @@ export function drumTable(o: InteriorObjectDef): Part[] {
       ],
       { ...TIMBER, sides: 24 },
     ),
-    box(C.paper, [0.12, h + 0.004, 0.1], [0.12, 0.006, 0.17], { turn: [0, 0.5, 0] }),
+    /* A receipt, and the lid of something. */
+    box(C.paper, [-0.02, h + 0.003, 0.2], [0.07, 0.004, 0.16], { turn: [0, 0.7, 0] }),
+    box('#d9cfba', [0.13, h + 0.006, -0.16], [0.13, 0.01, 0.13], { turn: [0, 0.35, 0] }),
   ];
 }
 
@@ -251,6 +335,98 @@ export function knitPouf(o: InteriorObjectDef): Part[] {
     ),
     ball(C.rust, [0, h * 0.96, 0], 0.03),
   ];
+}
+
+/** A long low cabinet for the records: sleeves in the open bays, the player and its lamp on top. */
+export function recordCabinet(o: InteriorObjectDef): Part[] {
+  const { width: w, depth: d, height: h } = o;
+  const next = stock(1978);
+  const sleeves = [C.rust, C.velvet, C.ochre, C.cream, C.plum, '#6d7a80', '#4b4a52', '#a08a68'];
+  const parts: Part[] = [
+    box(C.walnut, [0, h - 0.02, 0], [w, 0.04, d], TIMBER),
+    box(C.walnut, [0, 0.16, 0], [w - 0.04, 0.035, d - 0.02], TIMBER),
+    box(C.soot, [0, h / 2 + 0.07, -d / 2 + 0.02], [w - 0.06, h - 0.22, 0.02]),
+  ];
+  const bays = 4;
+  for (let i = 0; i <= bays; i += 1) {
+    parts.push(
+      box(
+        C.walnut,
+        [-w / 2 + 0.03 + (i * (w - 0.06)) / bays, h / 2 + 0.07, 0],
+        [0.034, h - 0.2, d - 0.02],
+        TIMBER,
+      ),
+    );
+  }
+  for (const x of [-w / 2 + 0.16, w / 2 - 0.16]) {
+    for (const z of [-1, 1]) {
+      parts.push(cylinder(C.iron, [x, 0.075, z * (d / 2 - 0.07)], [0.014, 0.012, 0.15]));
+    }
+  }
+  for (let bay = 0; bay < bays; bay += 1) {
+    const from = -w / 2 + 0.06 + (bay * (w - 0.06)) / bays;
+    const room = (w - 0.06) / bays - 0.06;
+    let x = from;
+    while (x < from + room * (0.6 + next() * 0.4)) {
+      const thick = 0.012 + next() * 0.014;
+      parts.push(
+        box(
+          sleeves[Math.floor(next() * sleeves.length)] ?? C.cream,
+          [x + thick / 2, 0.335, 0.03],
+          [thick, 0.31, 0.31],
+          {
+            turn: [0, 0, -0.03 - next() * 0.05],
+          },
+        ),
+      );
+      x += thick + 0.003;
+    }
+  }
+  /* The player: plinth, platter, a record on it, the arm across. */
+  const px = -w / 2 + 0.36;
+  parts.push(
+    soft(C.oak, [px, h + 0.05, 0], [0.46, 0.09, 0.36], 0.012, TIMBER),
+    lathe(
+      C.soot,
+      [px - 0.04, h + 0.096, 0],
+      [
+        [0.001, 0],
+        [0.15, 0],
+        [0.15, 0.012],
+        [0.001, 0.012],
+      ],
+      { ...GLOSS, sides: 28 },
+    ),
+    lathe(
+      C.rust,
+      [px - 0.04, h + 0.109, 0],
+      [
+        [0.001, 0],
+        [0.045, 0],
+        [0.045, 0.002],
+        [0.001, 0.002],
+      ],
+      { sides: 16 },
+    ),
+    tube(
+      C.brass,
+      [px + 0.16, h + 0.1, -0.12],
+      [
+        [0, 0, 0],
+        [0, 0.035, 0],
+        [-0.03, 0.035, 0.13],
+        [-0.09, 0.02, 0.19],
+      ],
+      0.006,
+      GLOSS,
+    ),
+    /* The sleeve of what is playing, leant on the wall. */
+    box(C.plum, [px + 0.5, h + 0.16, -d / 2 + 0.09], [0.31, 0.31, 0.008], { turn: [-0.2, 0, 0] }),
+    box(C.ochre, [px + 0.5, h + 0.16, -d / 2 + 0.096], [0.16, 0.16, 0.008], {
+      turn: [-0.2, 0, 0.78],
+    }),
+  );
+  return parts;
 }
 
 /** A woven tub, and split logs stood in it any way up. */

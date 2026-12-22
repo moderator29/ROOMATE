@@ -2,7 +2,7 @@
 
 import { BufferGeometry, Float32BufferAttribute } from 'three';
 import { cushion, type CushionForm } from '../../softForms.ts';
-import type { Part, PartExtra, Vec3 } from '../../shapes.tsx';
+import { lathe, type Part, type PartExtra, type Vec3 } from '../../shapes.tsx';
 
 /** Timber and iron, one deep velvet, three warm accents. */
 export const C = {
@@ -82,3 +82,65 @@ const LEAF = ((): BufferGeometry => {
 
 export const leaf = (colour: string, at: Vec3, long: number, turn: Vec3): Part =>
   made(colour, at, LEAF, { surface: 'leaf', scale: [long, long, long], turn });
+
+/** A closed book as it is seen on a shelf: spine, top and both boards, no back and no foot. A unit cube. */
+const BOOK = ((): BufferGeometry => {
+  const faces = [
+    [
+      [-1, -1, 1],
+      [1, -1, 1],
+      [1, 1, 1],
+      [-1, 1, 1],
+    ],
+    [
+      [-1, 1, 1],
+      [1, 1, 1],
+      [1, 1, -1],
+      [-1, 1, -1],
+    ],
+    [
+      [1, -1, 1],
+      [1, -1, -1],
+      [1, 1, -1],
+      [1, 1, 1],
+    ],
+    [
+      [-1, -1, -1],
+      [-1, -1, 1],
+      [-1, 1, 1],
+      [-1, 1, -1],
+    ],
+  ];
+  const corners = faces.flatMap(([a = [], b = [], c = [], d = []]) => [a, b, c, a, c, d].flat());
+  const geometry = new BufferGeometry();
+  geometry.setAttribute(
+    'position',
+    new Float32BufferAttribute(
+      corners.map((v) => v / 2),
+      3,
+    ),
+  );
+  geometry.setAttribute(
+    'uv',
+    new Float32BufferAttribute(new Array((corners.length / 3) * 2).fill(0), 2),
+  );
+  geometry.computeVertexNormals();
+  return geometry;
+})();
+
+export const book = (colour: string, at: Vec3, size: Vec3, lean: number): Part =>
+  made(colour, at, BOOK, { scale: size, turn: [0, 0, lean] });
+
+/** A small round thing: a knob, a bulb, an ember. A third of a ball's triangles, and no eye can tell. */
+export const bead = (colour: string, at: Vec3, r: number, extra: PartExtra = {}): Part =>
+  lathe(
+    colour,
+    [at[0], at[1] - r, at[2]],
+    [
+      [0.0005, 0],
+      [r * 0.87, r * 0.5],
+      [r * 0.87, r * 1.5],
+      [0.0005, r * 2],
+    ],
+    { sides: 6, ...extra },
+  );

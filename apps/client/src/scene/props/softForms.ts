@@ -77,6 +77,8 @@ export interface ClothForm {
   /** How much wider it is at its last point than at its first. */
   readonly flare?: number;
   readonly steps?: number;
+  /** Seen from its front only: a curtain against a wall. */
+  readonly oneSided?: boolean;
 }
 
 /** A point `s` of the way (0 to 1) along a run of straight lengths, and which way it is going. */
@@ -101,7 +103,7 @@ function along(points: readonly Vector3[], s: number): { point: Vector3; tangent
  * both faces: a curtain hanging, a throw over an arm.
  */
 export function cloth(path: readonly Vec3[], width: number, form: ClothForm): BufferGeometry {
-  const { folds, depth, flare = 1, steps = 10 } = form;
+  const { folds, depth, flare = 1, steps = 10, oneSided = false } = form;
   const columns = Math.max(4, folds * 4);
   const points = path.map(([x, y, z]) => new Vector3(x, y, z));
   const total = points.reduce(
@@ -151,7 +153,8 @@ export function cloth(path: readonly Vec3[], width: number, form: ClothForm): Bu
       const b = a + 1;
       const c = a + stride;
       const e = c + 1;
-      index.push(a, b, c, b, e, c);
+      /* The near face (`a` to `e`) is wound to be seen from the wall, the far one from the room. */
+      if (!oneSided) index.push(a, b, c, b, e, c);
       index.push(a + back, c + back, b + back, b + back, c + back, e + back);
     }
   }

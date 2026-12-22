@@ -15,7 +15,7 @@
  */
 
 import { INTERIOR_TEXTURES, type InteriorTextureId } from '@roomate/content';
-import { dressInterior, worldMapped } from '../interiorTextures.ts';
+import { dressInterior, OWN_UVS, worldMapped } from '../interiorTextures.ts';
 import {
   Color,
   type Material,
@@ -352,7 +352,7 @@ const UNPAINTED = '#ffffff';
  * A wall in a real surface: the set's maps tiled in world metres, the
  * part's own colour multiplied in, lit physically so the plaster's tooth
  * and the slats' grooves catch the light. It takes part in the cutaway.
- * Velvet is the one worn by curved things, which bring UVs of their own.
+ * Velvet and leather are worn by curved things, which bring UVs of their own.
  */
 function textured(id: InteriorTextureId): MeshStandardMaterial {
   const material = new MeshStandardMaterial({
@@ -366,7 +366,7 @@ function textured(id: InteriorTextureId): MeshStandardMaterial {
   material.onBeforeCompile = (shader) => {
     for (const [name, uniform] of Object.entries(cutaway)) shader.uniforms[name] = uniform;
     cut(shader, false);
-    if (id !== 'velvet') worldMapped(shader, INTERIOR_TEXTURES[id].metres);
+    if (!OWN_UVS.has(id)) worldMapped(shader, INTERIOR_TEXTURES[id].metres);
   };
   material.customProgramCacheKey = () => `roomate-${id}`;
   return material;
@@ -408,6 +408,8 @@ export function paintedMaterialFor(surface: Surface, opacity: number, wall = fal
     material = textured(surface);
   } else if (surface === 'cloth') {
     material = textured('velvet');
+  } else if (surface === 'leather') {
+    material = textured('leather');
   } else if (surface === 'soft' || surface === 'pool') {
     const flat = new MeshBasicMaterial({
       vertexColors: true,

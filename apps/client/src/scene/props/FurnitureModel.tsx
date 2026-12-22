@@ -123,6 +123,12 @@ export function FurnitureModelView({
     const source = model.part === undefined ? scene : scene.getObjectByName(model.part);
     const copy = new Group();
     if (source !== undefined) copy.add(source.clone(true));
+    /* In a home lit through its windows a lamp on the ceiling stands in no light to block. */
+    if (level === 1 && object.kind === 'pendant-lamp') {
+      copy.traverse((child) => {
+        child.castShadow = false;
+      });
+    }
     copy.rotation.y = model.turn * DEG;
     copy.updateMatrixWorld(true);
     const box = new Box3().setFromObject(copy);
@@ -165,6 +171,8 @@ export function FurnitureModelView({
     object.width,
     object.height,
     object.depth,
+    object.kind,
+    level,
   ]);
 
   const fading = useMemo(

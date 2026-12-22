@@ -6,7 +6,6 @@
 
 import type { InteriorObjectDef } from '@roomate/content';
 import {
-  ball,
   box,
   cylinder,
   lathe,
@@ -16,69 +15,48 @@ import {
   type PartExtra,
   type Vec3,
 } from '../../shapes.tsx';
-import { C, GLOSS, stock, TIMBER } from './kit.ts';
-import { vase } from './library.ts';
+import { C, GLOSS, stock, TIMBER, bead } from './kit.ts';
+import { vase } from './odds.ts';
 
 /** The portrait inside its frame: middle height, width, height, and how far off level. */
-export const PORTRAIT = { y: 1.86, width: 0.62, height: 0.775, tilt: -0.045 } as const;
+export const PORTRAIT = { y: 2.42, width: 0.98, height: 1.225, tilt: -0.04 } as const;
 
-const OPEN = { w: 0.86, h: 0.66 } as const;
-const MANTEL = 1.02;
-const FLAMES = ['#ff6a14', '#ffa02e', '#ffe08a'] as const;
+/** The fire's opening, and the shelf over it. `home/HearthFire.tsx` burns in the one. */
+export const OPEN = { w: 1.12, h: 0.92, floor: 0.07 } as const;
+const MANTEL = 1.3;
+const EMBERS = ['#e8420c', '#ff7a1c', '#8c2408', '#ffb04a'] as const;
 
-const flame = (x: number, z: number, s: number, colour: string): Part =>
-  lathe(
-    colour,
-    [x, 0.17, z],
-    [
-      [0.001, 0],
-      [0.036 * s, 0.05 * s],
-      [0.031 * s, 0.11 * s],
-      [0.012 * s, 0.2 * s],
-      [0.001, 0.28 * s],
-    ],
-    { sides: 7, scale: [1, 1, 0.45], surface: 'flame' },
-  );
-
-/** Logs on an iron grate, and three depths of flame. */
+/** Logs on an iron grate over a bed of embers. */
 function burning(front: number): Part[] {
   const parts: Part[] = [];
-  for (let i = 0; i < 6; i += 1) {
-    parts.push(box(C.iron, [-0.25 + i * 0.1, 0.13, front - 0.13], [0.016, 0.02, 0.24]));
+  for (let i = 0; i < 8; i += 1) {
+    parts.push(box(C.iron, [-0.35 + i * 0.1, 0.13, front - 0.13], [0.016, 0.02, 0.24]));
   }
   for (const [x, y, z, turn] of [
-    [-0.1, 0.17, -0.09, 0.2],
-    [0.12, 0.175, -0.13, -0.25],
-    [0.01, 0.24, -0.11, 0.06],
+    [-0.08, 0.19, -0.1, 0.16],
+    [0.1, 0.2, -0.2, -0.2],
+    [0.02, 0.29, -0.14, 0.08],
   ] as const) {
     parts.push(
-      cylinder('#5a4030', [x, y, front + z], [0.04, 0.045, 0.42], {
+      cylinder('#5a4030', [x, y, front + z], [0.055, 0.062, 0.62], {
         ...TIMBER,
         turn: [0, turn, Math.PI / 2],
       }),
     );
   }
   /* The embers under them. */
-  for (let i = 0; i < 7; i += 1) {
+  for (let i = 0; i < 16; i += 1) {
     parts.push(
-      ball('#ff5a10', [-0.24 + i * 0.08, 0.1, front - 0.12 + (i % 2) * 0.05], 0.026, {
-        surface: 'flame',
-        scale: [1, 0.6, 1],
-      }),
+      bead(
+        EMBERS[i % 4] ?? EMBERS[0],
+        [-0.32 + i * 0.042, 0.085, front - 0.17 + (i % 3) * 0.05],
+        0.03,
+        {
+          surface: 'flame',
+          scale: [1, 0.6, 1],
+        },
+      ),
     );
-  }
-  for (const [x, s, depth] of [
-    [-0.18, 0.9, 0],
-    [-0.09, 1.35, 0],
-    [0, 1.6, 0],
-    [0.1, 1.25, 0],
-    [0.2, 0.8, 0],
-    [-0.06, 1, 1],
-    [0.04, 1.2, 1],
-    [0.12, 0.75, 1],
-    [0, 0.7, 2],
-  ] as const) {
-    parts.push(flame(x, front - 0.13 + depth * 0.022, s, FLAMES[depth]));
   }
   return parts;
 }
@@ -96,7 +74,7 @@ function clutter(front: number): Part[] {
       cylinder(C.brass, [x, top + 0.008, front + 0.06], [0.034, 0.038, 0.016], GLOSS),
       cylinder(C.cream, [x, top + 0.016 + tall / 2, front + 0.06], [0.02, 0.022, tall]),
       lathe(
-        FLAMES[2],
+        '#ffe08a',
         [x, top + 0.02 + tall, front + 0.06],
         [
           [0.001, 0],
@@ -136,7 +114,7 @@ function clutter(front: number): Part[] {
         [[0, 0, 0], [tip[0] * 0.35, rise * 0.55, tip[2] * 0.4], tip],
         0.004,
       ),
-      ball(C.ochre, [0.82 + tip[0], top + 0.2 + rise, front + 0.04 + tip[2]], 0.02),
+      bead(C.ochre, [0.82 + tip[0], top + 0.2 + rise, front + 0.04 + tip[2]], 0.02),
     );
   }
   return parts;
@@ -192,7 +170,7 @@ function portraitFrame(front: number): Part[] {
 export function hearth(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   const brick: PartExtra = { surface: 'old-brick' };
-  const tint = '#dccfba';
+  const tint = '#cfc6a8';
   const pier = (w - OPEN.w) / 2;
   const front = d / 2;
   return [

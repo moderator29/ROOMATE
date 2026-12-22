@@ -9,17 +9,21 @@
  */
 
 import type { InteriorObjectDef, ObjectKind } from '@roomate/content';
-import { ball, box, cylinder, lathe, tube, type Part, type PartExtra } from '../shapes.tsx';
+import { BufferGeometry, Float32BufferAttribute } from 'three';
+import { ball, box, cylinder, tube, type Part, type Vec3 } from '../shapes.tsx';
 import { cloth } from '../softForms.ts';
+import { trailing } from './loft/odds.ts';
 import { hearth } from './loft/hearth.ts';
 import { C, CLOTH, made, TIMBER } from './loft/kit.ts';
-import { library } from './loft/library.ts';
+import { gallery, library } from './loft/library.ts';
 import {
+  clubChair,
   coffeeTable,
   drumTable,
   gourdLamp,
   knitPouf,
   logBasket,
+  recordCabinet,
   velvetSofa,
 } from './loft/seating.ts';
 
@@ -29,7 +33,7 @@ function millWindow(o: InteriorObjectDef): Part[] {
   const frame = 0.055;
   const bar = 0.024;
   const columns = Math.max(2, Math.round(w / 0.5));
-  const rows = 4;
+  const rows = Math.max(3, Math.round(h / 0.62));
   const parts: Part[] = [
     ...[-1, 1].map((s) => box(C.iron, [(s * (w - frame)) / 2, h / 2, 0], [frame, h, 0.07])),
     ...[-1, 1].map((s) => box(C.iron, [0, h / 2 + (s * (h - frame)) / 2, 0], [w, frame, 0.07])),
@@ -64,7 +68,7 @@ function drapes(o: InteriorObjectDef): Part[] {
             [0, 0.015, 0.02],
           ],
           each,
-          { folds: 5, depth: 0.032, flare: 1.12, steps: 6 },
+          { folds: 5, depth: 0.032, flare: 1.12, steps: 6, oneSided: true },
         ),
         CLOTH,
       ),
@@ -72,74 +76,136 @@ function drapes(o: InteriorObjectDef): Part[] {
   ];
 }
 
-/** A ball of wool's outline, sat a little flat. */
-const WOOL = [
-  [0.001, 0],
-  [0.03, 0.006],
-  [0.052, 0.034],
-  [0.055, 0.058],
-  [0.04, 0.094],
-  [0.001, 0.109],
-] as const;
-
-/** A ball of pale wool the cat has had: where it rolled to, near the rug's corner, and its thread. */
-function catsWool(w: number, d: number): Part[] {
-  const x = -w / 2 + 1.85;
-  const z = d / 2 - 1.05;
-  return [
-    lathe('#dfe3da', [x, 0.013, z], WOOL, { ...CLOTH, sides: 14 }),
-    /* The winding: loops laid over one another at every angle. */
-    ...Array.from({ length: 9 }, (_, i) =>
-      tube(
-        i % 2 === 0 ? '#f2f1e6' : '#b9c4bd',
-        [x, 0.068, z],
-        Array.from({ length: 9 }, (_, k) => {
-          const a = (k / 9) * Math.PI * 2;
-          const out = 0.054;
-          return [
-            Math.cos(a) * out,
-            Math.sin(a) * out * Math.cos(i * 0.9),
-            Math.sin(a) * out * Math.sin(i * 0.9),
-          ] as const;
-        }),
-        0.0055,
-        { closed: true, sides: 3, turn: [i * 0.7, i * 1.3, i * 0.4] },
+/** The mill's own clock, off the tower: iron hands on a white dial as wide as he is tall. */
+function millClock(o: InteriorObjectDef): Part[] {
+  const r = o.width / 2;
+  const mid = o.height / 2;
+  const face = { turn: [Math.PI / 2, 0, 0] as const };
+  const parts: Part[] = [
+    {
+      ...cylinder(C.iron, [0, mid, 0], [r, r, 0.07], face),
+      shape: { form: 'cylinder', top: r, bottom: r, height: 0.07, sides: 40 },
+    },
+    {
+      ...cylinder('#e6dcc4', [0, mid, 0.02], [r, r, 0.05], face),
+      shape: { form: 'cylinder', top: r * 0.93, bottom: r * 0.93, height: 0.06, sides: 40 },
+    },
+  ];
+  for (let i = 0; i < 12; i += 1) {
+    const a = (i / 12) * Math.PI * 2;
+    const long = i % 3 === 0 ? 0.2 : 0.12;
+    const at = r * 0.86 - (long * r) / 2;
+    parts.push(
+      box(
+        C.iron,
+        [Math.sin(a) * at, mid + Math.cos(a) * at, 0.052],
+        [i % 3 === 0 ? 0.05 : 0.03, long * r, 0.008],
+        {
+          turn: [0, 0, -a],
+        },
       ),
-    ),
+    );
+  }
+  /* Ten past ten, and it has been for years. */
+  for (const [a, long, wide] of [
+    [-1.05, 0.5, 0.055],
+    [1.05, 0.74, 0.04],
+  ] as const) {
+    parts.push(
+      box(
+        C.soot,
+        [(Math.sin(a) * long * r) / 2, mid + (Math.cos(a) * long * r) / 2, 0.066],
+        [wide, long * r, 0.012],
+        {
+          turn: [0, 0, -a],
+        },
+      ),
+    );
+  }
+  parts.push({ ...cylinder(C.brass, [0, mid, 0.075], [0.05, 0.05, 0.02], face), surface: 'gloss' });
+  return parts;
+}
+
+/** How much of the rug's near corner has been kicked over, along each edge. Metres. */
+export const TURNED = 0.62;
+
+/**
+ * The rug's own body: its thickness in a corded edge all round, and the
+ * near corner turned over on itself, canvas side up, where somebody always
+ * trips. `LoftPrints` lays the pattern on what is left.
+ */
+function tuftedRug(o: InteriorObjectDef): Part[] {
+  const x = o.width / 2;
+  const z = o.depth / 2;
+  const cord = { ...CLOTH, sides: 6 };
+  const edge = '#434f56';
+  const run = (from: readonly [number, number], to: readonly [number, number]): Part =>
     tube(
-      '#eef0e6',
-      [x, 0.03, z],
+      edge,
+      [0, 0.009, 0],
       [
-        [0, -0.01, 0],
-        [-0.16, -0.012, 0.1],
-        [-0.34, -0.012, 0.02],
-        [-0.24, -0.002, -0.2],
-        [-0.02, -0.002, -0.24],
-        [0.1, -0.002, -0.4],
+        [from[0], 0, from[1]],
+        [(from[0] + to[0]) / 2, 0, (from[1] + to[1]) / 2],
+        [to[0], 0, to[1]],
       ],
-      0.005,
-      { sides: 4 },
+      0.0095,
+      cord,
+    );
+  /* The flap: the corner folded back over a soft roll. */
+  const steps = 5;
+  const flap: Vec3[] = [];
+  const at = (across: number, k: number): Vec3 => {
+    /* `across` runs along the fold, `k` from the fold to the tip. */
+    const half = TURNED / 2;
+    const lift = 0.035 * Math.sin(Math.min(1, k * 1.25) * Math.PI) + 0.03;
+    const mid: readonly [number, number] = [x - half, z - half];
+    const along = (across * (1 - k) * TURNED) / 2;
+    return [mid[0] + along - half * k, lift, mid[1] - along - half * k];
+  };
+  for (let i = 0; i < steps; i += 1) {
+    const k0 = i / steps;
+    const k1 = (i + 1) / steps;
+    flap.push(at(-1, k0), at(1, k0), at(1, k1), at(-1, k0), at(1, k1), at(-1, k1));
+  }
+  return [
+    run([-x, -z], [x, -z]),
+    run([-x, -z], [-x, z]),
+    run([-x, z], [x - TURNED, z]),
+    run([x, -z], [x, z - TURNED]),
+    tube(
+      edge,
+      [0, 0.026, 0],
+      [
+        [x - TURNED, 0, z],
+        [x - TURNED / 2, 0.012, z - TURNED / 2],
+        [x, 0, z - TURNED],
+      ],
+      0.014,
+      cord,
     ),
+    made('#c4ab84', [0, 0, 0], sheet(flap), CLOTH),
   ];
 }
 
-/** The rug's own body and its fringe, and the cat's wool run out across it. `LoftPrints` lays on the pattern. */
-function knottedRug(o: InteriorObjectDef): Part[] {
-  const { width: w, depth: d } = o;
-  const flat: PartExtra = { surface: 'floor' };
-  const count = Math.round(d / 0.045);
-  return [
-    box('#cdbb98', [0, 0.006, 0], [w, 0.012, d], flat),
-    ...Array.from({ length: count }, (_, i) => {
-      const z = -d / 2 + ((i + 0.5) * d) / count;
-      const turn = [0, ((i * 7) % 5) * 0.09 - 0.18, 0] as const;
-      return [-1, 1].map((s) =>
-        box(C.cream, [s * (w / 2 + 0.035), 0.005, z], [0.075, 0.008, 0.013], { ...flat, turn }),
-      );
-    }).flat(),
-    ...catsWool(w, d),
-  ];
+/** Triangles seen from both sides, their weave in metres. */
+function sheet(corners: readonly Vec3[]): BufferGeometry {
+  const both = [...corners, ...[...corners].reverse()];
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new Float32BufferAttribute(both.flat(), 3));
+  geometry.setAttribute(
+    'uv',
+    new Float32BufferAttribute(
+      both.flatMap(([px, , pz]) => [px, pz]),
+      2,
+    ),
+  );
+  geometry.computeVertexNormals();
+  return geometry;
 }
+
+/** The plant beside supper, spilling down past the table's edge. */
+const spillingPlant = (o: InteriorObjectDef): Part[] =>
+  trailing([0, 0, 0], 63, { pot: o.width * 0.3, fall: 0.46, round: true });
 
 /** The kinds the loft builds for itself. */
 export const LOFT_BUILDERS: Readonly<
@@ -148,12 +214,17 @@ export const LOFT_BUILDERS: Readonly<
   glazing: millWindow,
   curtains: drapes,
   bookcase: library,
+  sideboard: recordCabinet,
+  clock: millClock,
   sofa: velvetSofa,
   fireplace: hearth,
-  rug: knottedRug,
+  rug: tuftedRug,
   'coffee-table': coffeeTable,
   'side-table': drumTable,
   'table-lamp': gourdLamp,
   pouf: knitPouf,
   basket: logBasket,
+  armchair: clubChair,
+  plant: spillingPlant,
+  rail: gallery,
 };

@@ -63,6 +63,7 @@ export const INTERIOR_TEXTURES = {
   'old-brick': { metres: 1.4, grain: false },
   timber: { metres: 1.1, grain: true },
   velvet: { metres: 0.55, grain: true },
+  leather: { metres: 0.7, grain: true },
 } as const;
 
 export type InteriorTextureId = keyof typeof INTERIOR_TEXTURES;

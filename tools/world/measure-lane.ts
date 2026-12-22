@@ -29,7 +29,9 @@ const browser = await chromium.launch({
 });
 for (const view of only === undefined ? ['street', 'glasshouse', 'above'] : only.split(',')) {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
-  await page.goto(`${base}/homes.html?lane=${lane}&view=${view}&hour=11&still=1&tier=${tier}${life === 'off' ? '&life=off' : ''}`);
+  await page.goto(
+    `${base}/homes.html?lane=${lane}&view=${view}&hour=11&still=1&tier=${tier}${life === 'off' ? '&life=off' : ''}`,
+  );
   await page.waitForTimeout(12_000);
   const cost = await page.evaluate(() =>
     JSON.stringify((window as { __homesCost?: unknown }).__homesCost ?? null),

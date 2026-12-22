@@ -10,6 +10,8 @@
 export interface LightLevels {
   /** How much of the clock's sky fill and bounce is kept. */
   readonly fill: number;
+  /** How strongly the sky's own picture lights things (`scene.environmentIntensity`). */
+  readonly reflection: number;
   readonly key: {
     readonly colour: string;
     readonly intensity: number;
@@ -49,7 +51,7 @@ export interface GlowPatch {
 }
 
 export interface HomeShell {
-  /** Floor to ceiling, in metres, for this home alone. */
+  /** Floor to ceiling, in metres, for this home alone. A room may say its own. */
   readonly ceiling: number;
   readonly ceilingColour: string;
   /** Timber under the ceiling: along z, one every `pitch` metres. */
@@ -101,6 +103,7 @@ export function homeLightAt(shell: HomeShell, hour: number): LightLevels {
   const t = eveningShare(hour);
   return {
     fill: between(day.fill, evening.fill, t),
+    reflection: between(day.reflection, evening.reflection, t),
     key: {
       colour: mixHex(day.key.colour, evening.key.colour, t),
       intensity: between(day.key.intensity, evening.key.intensity, t),

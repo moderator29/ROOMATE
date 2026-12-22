@@ -331,8 +331,8 @@ export const HOME_PORTALS: readonly PortalDef[] = [
  * facade arrives with Lane 10's tower.
  */
 export const HOME_SETTINGS: Readonly<Record<string, InteriorSetting>> = {
-  /* The rebuilt home: the third floor again, over the same lane as the old flat. */
-  [LOFT_3B.id]: { storey: 3, landmark: 'number-14', street: 'north', view: 'duplex-row' },
+  /* The rebuilt home draws its own street outside its windows (`scene/home/StreetOutlook.tsx`). */
+  [LOFT_3B.id]: { storey: 3, landmark: 'number-14', street: 'north', ownGrounds: true },
   [TERN_HOUSE_12A.id]: { storey: 12, landmark: 'number-14', street: 'north', view: 'boulevard' },
   [TERN_LOBBY.id]: { storey: 0, landmark: 'number-14', street: 'south', view: 'boulevard' },
   [TERN_LANDING_12.id]: { storey: 12, landmark: 'number-14', street: 'north', view: 'boulevard' },

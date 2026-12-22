@@ -80,6 +80,8 @@ export interface InteriorRoomDef extends Rect {
    * the interior has a `shell`; left out, the style's plaster.
    */
   readonly walls?: WallTreatmentId;
+  /** Floor to ceiling in metres, where this room is not the home's own height (`HomeShell.ceiling`). */
+  readonly ceiling?: number;
 }
 
 export interface RoomDef extends InteriorRoomDef {

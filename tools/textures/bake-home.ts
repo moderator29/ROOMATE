@@ -1,5 +1,5 @@
 /**
- * Bakes the rebuilt home's surfaces: old brick, velvet and timber from
+ * Bakes the rebuilt home's surfaces: old brick, velvet, leather and timber from
  * Poly Haven (CC0), and the living room's printed sheet (the rug and the
  * portrait over the fire), which is drawn here from our own shapes and our
  * own cast portrait.
@@ -16,7 +16,7 @@ import { createHash } from 'node:crypto';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import sharp from 'sharp';
-import { RUG_SHEET, rugSvg } from './home-rug.ts';
+import { RUG_SHEET, rugPixels } from './home-rug.ts';
 
 const OUT = 'apps/client/public/assets/textures/interior';
 const PRINTS = 'apps/client/public/assets/backdrops/loft-living-prints.webp';
@@ -34,6 +34,7 @@ interface Source {
 const SOURCES: Readonly<Record<string, Source>> = {
   'old-brick': { slug: 'red_brick', grain: false, size: 1024 },
   velvet: { slug: 'velour_velvet', grain: true, size: 512, mean: 232 },
+  leather: { slug: 'brown_leather', grain: true, size: 512, mean: 222 },
   timber: { slug: 'oak_veneer_01', grain: true, size: 512, mean: 214 },
 };
 
@@ -103,7 +104,12 @@ async function bakePrints(): Promise<void> {
   );
   await sharp({ create: { width, height, channels: 3, background: '#2c2621' } })
     .composite([
-      { input: Buffer.from(rugSvg()), left: rug.left, top: rug.top },
+      {
+        input: rugPixels(),
+        raw: { width: rug.width, height: rug.height, channels: 3 },
+        left: rug.left,
+        top: rug.top,
+      },
       { input: ground, left: portrait.left, top: portrait.top },
       { input: face, left: portrait.left, top: portrait.top + 10 },
     ])

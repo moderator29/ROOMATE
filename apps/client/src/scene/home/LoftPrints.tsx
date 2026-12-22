@@ -17,13 +17,14 @@ import {
 } from 'three';
 import type { InteriorObjectDef } from '@roomate/content';
 import { useAnisotropy } from '../../render/foundation/hooks.ts';
+import { TURNED } from '../props/kinds/loft.ts';
 import { PORTRAIT } from '../props/kinds/loft/hearth.ts';
 
 const SHEET_URL = '/assets/backdrops/loft-living-prints.webp';
 /** The sheet and the two pictures on it, in its own pixels (`RUG_SHEET` in the baker). */
-const SHEET = { width: 1280, height: 1536 } as const;
-const RUG = { left: 0, top: 0, width: 1280, height: 1024 } as const;
-const FACE = { left: 0, top: 1040, width: 384, height: 480 } as const;
+const SHEET = { width: 1408, height: 1472 } as const;
+const RUG = { left: 0, top: 0, width: 1408, height: 972 } as const;
+const FACE = { left: 0, top: 984, width: 384, height: 480 } as const;
 
 type Picture = typeof RUG | typeof FACE;
 
@@ -31,6 +32,8 @@ interface Laid {
   readonly picture: Picture;
   /** From a unit square, middle at the origin, facing +z, to where it lies. */
   readonly matrix: Matrix4;
+  /** Its near right corner is folded over: this much is gone from each edge, as shares of them. */
+  readonly corner?: readonly [number, number];
 }
 
 function laidOn(object: InteriorObjectDef): Laid | null {
@@ -43,7 +46,11 @@ function laidOn(object: InteriorObjectDef): Laid | null {
       .makeRotationX(-Math.PI / 2)
       .setPosition(0, 0.0135, 0)
       .scale(new Vector3(object.width, object.depth, 1));
-    return { picture: RUG, matrix: stand.multiply(flat) };
+    return {
+      picture: RUG,
+      matrix: stand.multiply(flat),
+      corner: [TURNED / object.width, TURNED / object.depth],
+    };
   }
   if (object.kind === 'fireplace') {
     const hung = new Matrix4()
@@ -56,38 +63,42 @@ function laidOn(object: InteriorObjectDef): Laid | null {
 }
 
 function printGeometry(laid: readonly Laid[]): BufferGeometry {
-  const positions = new Float32Array(laid.length * 18);
-  const normals = new Float32Array(laid.length * 18);
-  const uvs = new Float32Array(laid.length * 12);
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const uvs: number[] = [];
   const p = new Vector3();
-  laid.forEach(({ picture, matrix }, i) => {
+  for (const { picture, matrix, corner = [0, 0] } of laid) {
     const n = new Vector3(0, 0, 1).transformDirection(matrix);
-    const corners = [
+    const [cu, cv] = corner;
+    /* Round the picture from its lower left, with the lower right cut across. */
+    const outline = [
       [0, 0],
-      [1, 0],
-      [1, 1],
-      [0, 0],
+      [1 - cu, 0],
+      [1, cv],
       [1, 1],
       [0, 1],
     ] as const;
-    corners.forEach(([u, v], c) => {
-      const at = i * 6 + c;
-      p.set(u - 0.5, v - 0.5, 0).applyMatrix4(matrix);
-      positions.set([p.x, p.y, p.z], at * 3);
-      normals.set([n.x, n.y, n.z], at * 3);
-      uvs.set(
-        [
+    for (const fan of [
+      [0, 1, 2],
+      [0, 2, 3],
+      [0, 3, 4],
+    ] as const) {
+      for (const i of fan) {
+        const [u, v] = outline[i];
+        p.set(u - 0.5, v - 0.5, 0).applyMatrix4(matrix);
+        positions.push(p.x, p.y, p.z);
+        normals.push(n.x, n.y, n.z);
+        uvs.push(
           (picture.left + u * picture.width) / SHEET.width,
           1 - (picture.top + (1 - v) * picture.height) / SHEET.height,
-        ],
-        at * 2,
-      );
-    });
-  });
+        );
+      }
+    }
+  }
   const geometry = new BufferGeometry();
-  geometry.setAttribute('position', new BufferAttribute(positions, 3));
-  geometry.setAttribute('normal', new BufferAttribute(normals, 3));
-  geometry.setAttribute('uv', new BufferAttribute(uvs, 2));
+  geometry.setAttribute('position', new BufferAttribute(new Float32Array(positions), 3));
+  geometry.setAttribute('normal', new BufferAttribute(new Float32Array(normals), 3));
+  geometry.setAttribute('uv', new BufferAttribute(new Float32Array(uvs), 2));
   return geometry;
 }
 

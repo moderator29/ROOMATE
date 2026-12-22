@@ -25,7 +25,11 @@ import type {
 import type { HomeShell } from '../interior/shell.js';
 
 /** Which home the front door opens on. `flat` until the loft is furnished and passed. */
-export const HOME_FLAG = { query: 'home', loft: 'loft-3b', live: 'flat' } as const;
+export const HOME_FLAG: {
+  readonly query: string;
+  readonly loft: string;
+  readonly live: 'flat' | 'loft';
+} = { query: 'home', loft: 'loft-3b', live: 'flat' };
 
 /**
  * The raccoon cut, in metres. The figures are lane bodies' (`REST.seat.cut`
@@ -36,7 +40,8 @@ export const LOFT_CUT = {
   seat: 0.3,
   seatDepth: 0.35,
   perSitter: 0.75,
-  armrest: 0.44,
+  /* `armrestM` in lane bodies' table; its import replaces this whole record. */
+  armrest: 0.48,
   sofaBack: 0.68,
   coffeeTable: 0.27,
   sideTable: 0.42,
@@ -48,6 +53,8 @@ const D = 18;
 /** Where the day rooms end and the gallery begins, and the gallery's far side: 2.6 m between. */
 const DAY = 9;
 const PRIVATE = 11.6;
+/** The living room goes up through the floor above: the mill's own height, gallery and all. */
+const LIVING_HEIGHT = 5.2;
 const OUTER = 0.3;
 const INNER = 0.16;
 
@@ -59,6 +66,7 @@ const ROOMS: readonly InteriorRoomDef[] = [
     z: [0, DAY],
     floor: 'board',
     walls: 'old-brick',
+    ceiling: LIVING_HEIGHT,
   },
   {
     id: 'loft-kitchen',
@@ -184,7 +192,13 @@ const WALLS: readonly WallDef[] = [
 /** The tall steel window: a low sill, the head just under the beams. */
 const WINDOW = { sill: 0.3, height: 2.55, depth: 0.16 } as const;
 
-const northWindow = (id: string, room: string, x: number, width: number): InteriorObjectDef => ({
+const northWindow = (
+  id: string,
+  room: string,
+  x: number,
+  width: number,
+  height: number = WINDOW.height,
+): InteriorObjectDef => ({
   id,
   kind: 'glazing',
   look: 'loft',
@@ -193,7 +207,7 @@ const northWindow = (id: string, room: string, x: number, width: number): Interi
   z: 0,
   width,
   depth: WINDOW.depth,
-  height: WINDOW.height,
+  height,
   elevation: WINDOW.sill,
   rotation: 0,
   solid: false,
@@ -229,79 +243,131 @@ const piece = (
   ...more,
 });
 
-const SOFA = { x: 1.72, z: 2.5, width: 2.75, depth: 0.86 } as const;
+const SOFA = { x: 5.35, z: 2.75, width: 2.75, depth: 0.86 } as const;
 /** The middle of a seat, forward of the sofa's own middle: the back takes the rest. */
-const SEAT_X = SOFA.x + 0.14;
+const SEAT_Z = SOFA.z + 0.2;
+/** The club chair in front, seen from behind on the way in. */
+const CLUB = { x: 7.26, z: 7.12 } as const;
+/** The low table beside it, with last night's supper still out. */
+const SUPPER = { x: 8.38, z: 6.18 } as const;
+/** How high the tall windows run: nearly to the beams. */
+const TALL = 4.3;
+/** The gallery over the library: its deck, and what stands on it. */
+const GALLERY = { deck: 2.74, depth: 1.3, length: 5.9 } as const;
 
 /**
- * The living room: the big warm room everyone ends up in.
+ * The living room: the big warm room everyone ends up in, two storeys high.
  *
- * A wall of books on the west, floor to ceiling, one bay each: the Boss's
- * trophies, Bill-Payer's box files, Boss Lady's ornaments, the Freeloader's
- * things in heaps. The sofa floats in front of it with its back to the
- * books, looking across the rug to the fire on the brick wall, and the
- * Boss's own portrait hangs over the fire because he hung it there.
+ * The far end is the show: books floor to ceiling on the west with a gallery
+ * halfway up them, tall windows on the street to the north, and the fire
+ * between, with the Boss's own portrait over it because he hung it there.
+ * Two places to sit: the sofa round the fire, and a reading chair under the
+ * gallery. Nearer the door a third, the club chair, with supper beside it.
+ *
+ * The rug keeps clear of the walls so the boards show all round.
  */
 const LIVING_ROOM: readonly InteriorObjectDef[] = [
-  northWindow('loft-window-a', LIVING, 1.5, 1.9),
-  northWindow('loft-window-b', LIVING, 6, 2.4),
-  northWindow('loft-window-c', LIVING, 8.7, 1.8),
-  piece('library', 'bookcase', [0.33, 2.55], [4.6, 0.36, 2.86], 90, { look: 'loft', solid: true }),
-  piece('curtain-a', 'curtains', [1.5, 0.27], [2.85, 0.14, 2.86], 0, { look: 'loft' }),
-  piece('curtain-b', 'curtains', [6, 0.27], [3.35, 0.14, 2.86], 0, { look: 'loft' }),
-  piece('fire', 'fireplace', [3.6, 0.36], [1.75, 0.42, 3.2], 0, { look: 'loft', solid: true }),
-  piece('rug', 'rug', [4.25, 4.08], [6.25, 5, 0.02], 90, { look: 'loft' }),
-  piece('sofa', 'sofa', [SOFA.x, SOFA.z], [SOFA.width, SOFA.depth, LOFT_CUT.sofaBack], 90, {
+  northWindow('loft-window-a', LIVING, 1.45, 1.9, TALL),
+  northWindow('loft-window-b', LIVING, 5.95, 2.5, TALL),
+  northWindow('loft-window-c', LIVING, 8.65, 1.9, TALL),
+  piece('library', 'bookcase', [0.33, 2.62], [4.8, 0.36, 2.52], 90, { look: 'loft', solid: true }),
+  piece(
+    'gallery',
+    'rail',
+    [0.15 + GALLERY.depth / 2, 0.15 + GALLERY.length / 2],
+    [GALLERY.length, GALLERY.depth, 1],
+    90,
+    {
+      look: 'loft',
+      elevation: GALLERY.deck,
+    },
+  ),
+  piece('library-upper', 'bookcase', [0.33, 2.62], [4.8, 0.36, 2.2], 90, {
+    look: 'loft',
+    elevation: GALLERY.deck,
+  }),
+  piece('curtain-a', 'curtains', [1.45, 0.27], [2.7, 0.14, 4.72], 0, { look: 'loft' }),
+  piece('curtain-b', 'curtains', [5.95, 0.27], [3.3, 0.14, 4.72], 0, { look: 'loft' }),
+  piece('fire', 'fireplace', [3.5, 0.38], [1.9, 0.46, LIVING_HEIGHT], 0, {
+    look: 'loft',
+    solid: true,
+  }),
+  piece('rug', 'rug', [5.4, 3.72], [4.2, 2.9, 0.02], 0, { look: 'loft' }),
+  piece('sofa', 'sofa', [SOFA.x, SOFA.z], [SOFA.width, SOFA.depth, LOFT_CUT.sofaBack], 0, {
     look: 'loft',
     solid: true,
     verbs: ['use'],
-    interactAt: { x: SOFA.x + 0.85, z: SOFA.z, facing: 270 },
+    interactAt: { x: SOFA.x, z: SOFA.z + 0.78, facing: 180 },
     restAt: [
-      { x: SEAT_X, z: SOFA.z + 0.78, surfaceY: LOFT_CUT.seat, facing: 90, pose: 'sit' },
-      { x: SEAT_X, z: SOFA.z, surfaceY: LOFT_CUT.seat, facing: 90, pose: 'sit' },
-      { x: SEAT_X, z: SOFA.z - 0.78, surfaceY: LOFT_CUT.seat, facing: 90, pose: 'sit' },
+      { x: SOFA.x + 0.78, z: SEAT_Z, surfaceY: LOFT_CUT.seat, facing: 0, pose: 'sit' },
+      { x: SOFA.x, z: SEAT_Z, surfaceY: LOFT_CUT.seat, facing: 0, pose: 'sit' },
+      { x: SOFA.x - 0.78, z: SEAT_Z, surfaceY: LOFT_CUT.seat, facing: 0, pose: 'sit' },
     ],
   }),
-  piece('coffee-table', 'coffee-table', [3.1, 2.45], [0.72, 1.3, LOFT_CUT.coffeeTable], 0, {
+  piece('coffee-table', 'coffee-table', [5.75, 4.22], [0.72, 1.3, LOFT_CUT.coffeeTable], 90, {
     look: 'loft',
     solid: true,
   }),
-  piece('side-table', 'side-table', [1.62, 4.2], [0.46, 0.46, LOFT_CUT.sideTable], 0, {
-    look: 'loft',
-    solid: true,
-  }),
-  piece('lamp', 'table-lamp', [1.62, 4.2], [0.36, 0.36, 0.52], 0, {
-    look: 'loft',
-    elevation: LOFT_CUT.sideTable,
-  }),
-  piece('chair', 'armchair', [4.62, 1.85], [0.8, 0.74, 0.76], 285, {
-    kit: 'loft/lounge-chair',
-    restAt: [{ x: 4.58, z: 1.86, surfaceY: LOFT_CUT.seat, facing: 285, pose: 'sit' }],
-  }),
-  piece('pouf', 'pouf', [5.45, 3.15], [0.6, 0.6, LOFT_CUT.pouf], 0, { look: 'loft', solid: true }),
-  piece('log-basket', 'basket', [2.42, 0.52], [0.4, 0.34, 0.4], 0, { look: 'loft' }),
-  piece('palm', 'plant', [4.78, 0.6], [0.8, 0.8, 1.5], 0, { kit: 'kit/living/plant-monstera' }),
-  piece('floor-lamp', 'lamp', [0.98, 0.62], [0.42, 0.42, 1.52], 0),
-  piece('pendant', 'pendant-lamp', [3.1, 2.45], [0.72, 0.72, 0.95], 0, {
-    kit: 'kit/luxe/pendant-rattan-dome',
-    elevation: 2.25,
-  }),
-  piece('records', 'basket', [4.35, 4.72], [0.62, 0.4, 0.3], 24, { kit: 'kit/living/vinyl-crate' }),
-  piece('controllers', 'laptop', [3.12, 2.02], [0.3, 0.22, 0.05], 20, {
-    kit: 'kit/living/console-controllers',
-    elevation: LOFT_CUT.coffeeTable,
-  }),
-  piece('slippers', 'slippers', [2.62, 3.72], [0.26, 0.28, 0.09], 62, {
-    kit: 'kit/living/slippers-pair',
-  }),
-  piece('snacks', 'bowl', [3.16, 2.72], [0.26, 0.26, 0.13], 0, {
+  piece('snacks', 'bowl', [6.05, 4.25], [0.26, 0.26, 0.13], 0, {
     kit: 'kit/living/snack-bowl',
     elevation: LOFT_CUT.coffeeTable,
   }),
-  piece('mug', 'mug', [2.92, 2.42], [0.1, 0.08, 0.1], 40, { elevation: LOFT_CUT.coffeeTable }),
-  piece('mug-late', 'mug', [5.36, 3.2], [0.1, 0.08, 0.1], 140, { elevation: LOFT_CUT.pouf }),
-  piece('ukulele', 'books', [2.95, 0.62], [0.2, 0.12, 0.62], 10, { kit: 'loft/ukulele' }),
-  piece('ceiling-light', 'ceiling-light', [6.9, 5.7], [0.4, 0.4, 0.05], 0, { elevation: 3.15 }),
+  piece('mug', 'mug', [5.72, 4.08], [0.1, 0.08, 0.1], 40, { elevation: LOFT_CUT.coffeeTable }),
+  piece('reading-chair', 'armchair', [2.15, 4.35], [0.8, 0.74, 0.76], 60, {
+    kit: 'loft/lounge-chair',
+    restAt: [{ x: 2.18, z: 4.37, surfaceY: LOFT_CUT.seat, facing: 60, pose: 'sit' }],
+  }),
+  piece('floor-lamp', 'lamp', [1.72, 3.42], [0.42, 0.42, 1.52], 0),
+  piece('records', 'sideboard', [0.4, 7.35], [2.2, 0.42, 0.62], 90, { look: 'loft', solid: true }),
+  piece('mill-clock', 'clock', [0.19, 7.35], [1.5, 0.07, 1.5], 90, {
+    look: 'loft',
+    elevation: 1.85,
+  }),
+  piece('log-basket', 'basket', [4.78, 0.6], [0.44, 0.38, 0.44], 0, { look: 'loft' }),
+  piece('palm', 'plant', [7.35, 0.7], [0.8, 0.8, 1.6], 0, { kit: 'kit/living/plant-monstera' }),
+  piece('pendant', 'pendant-lamp', [5.4, 3.6], [1.05, 1.05, 1.9], 0, {
+    kit: 'kit/luxe/pendant-rattan-dome',
+    elevation: LIVING_HEIGHT - 1.9,
+  }),
+  piece('ukulele', 'books', [2.42, 0.66], [0.2, 0.12, 0.62], 10, { kit: 'loft/ukulele' }),
+  piece('slippers', 'slippers', [8.12, 7.32], [0.26, 0.28, 0.09], 205, {
+    kit: 'kit/living/slippers-pair',
+  }),
+  /* The near seat, its back to the door, and supper beside it. */
+  piece('club-chair', 'armchair', [CLUB.x, CLUB.z], [0.96, 0.86, 0.74], 180, {
+    look: 'loft',
+    solid: true,
+    verbs: ['use'],
+    interactAt: { x: CLUB.x, z: CLUB.z - 0.78, facing: 0 },
+    restAt: [{ x: CLUB.x, z: CLUB.z - 0.17, surfaceY: LOFT_CUT.seat, facing: 180, pose: 'sit' }],
+  }),
+  piece('supper-table', 'side-table', [SUPPER.x, SUPPER.z], [0.6, 0.6, LOFT_CUT.sideTable], 0, {
+    look: 'loft',
+    solid: true,
+  }),
+  piece('noodles', 'food-noodle-pail', [SUPPER.x - 0.15, SUPPER.z + 0.05], [0.12, 0.12, 0.13], 20, {
+    elevation: LOFT_CUT.sideTable,
+  }),
+  piece(
+    'noodles-too',
+    'food-noodle-pail',
+    [SUPPER.x - 0.02, SUPPER.z - 0.16],
+    [0.12, 0.12, 0.13],
+    65,
+    {
+      elevation: LOFT_CUT.sideTable,
+    },
+  ),
+  piece('fizz', 'food-fizz-can', [SUPPER.x - 0.19, SUPPER.z - 0.13], [0.066, 0.066, 0.12], 0, {
+    elevation: LOFT_CUT.sideTable,
+  }),
+  piece('trailer', 'plant', [SUPPER.x + 0.13, SUPPER.z + 0.08], [0.3, 0.3, 0.3], 0, {
+    look: 'loft',
+    elevation: LOFT_CUT.sideTable,
+  }),
+  piece('ceiling-light', 'ceiling-light', [9.5, 7.6], [0.4, 0.4, 0.05], 0, {
+    elevation: LIVING_HEIGHT - 0.05,
+  }),
 ];
 
 /** The rest of the home is a shell: its windows, and nothing on the floor yet. */
@@ -323,96 +389,92 @@ const SHELL: HomeShell = {
   beams: { pitch: 1.65, width: 0.17, depth: 0.22, colour: '#7a5638' },
   light: {
     day: {
-      fill: 0.95,
-      key: { colour: '#ffe2b8', intensity: 7, from: [2.6, 4.6, -8.4] },
+      fill: 0.5,
+      reflection: 0.3,
+      key: { colour: '#ffe3b6', intensity: 5.6, from: [-4, 5.5, -8] },
     },
     evening: {
-      fill: 0.1,
-      key: { colour: '#7f9be0', intensity: 0.7, from: [2.6, 6.4, -8] },
+      fill: 0.07,
+      reflection: 0.1,
+      key: { colour: '#7f9be0', intensity: 0.32, from: [-4, 6.4, -8] },
     },
     lamps: [
       {
         id: 'fire',
         room: LIVING,
-        at: [3.6, 0.5, 0.95],
-        colour: '#ff9a4a',
-        evening: 4.6,
-        day: 1.2,
-        reach: 5.5,
-        flicker: 0.12,
-      },
-      {
-        id: 'side',
-        room: LIVING,
-        at: [1.62, 1.02, 4.2],
-        colour: '#ffca86',
-        evening: 3.8,
-        day: 0.5,
-        reach: 5,
-      },
-      {
-        id: 'floor',
-        room: LIVING,
-        at: [1.0, 1.45, 0.78],
-        colour: '#ffcf90',
-        evening: 3.4,
-        day: 0.4,
-        reach: 5,
+        at: [3.5, 0.62, 1.05],
+        colour: '#ff9440',
+        evening: 7,
+        day: 1.4,
+        reach: 6,
+        flicker: 0.14,
       },
       {
         id: 'pendant',
         room: LIVING,
-        at: [3.1, 2.15, 2.45],
-        colour: '#ffd9a0',
-        evening: 6.8,
-        day: 0.6,
-        reach: 6.5,
+        at: [5.4, 3.2, 3.6],
+        colour: '#ffcf80',
+        evening: 11,
+        day: 0,
+        reach: 6.2,
       },
       {
-        id: 'ceiling',
+        id: 'reading',
         room: LIVING,
-        at: [6.9, 2.95, 5.7],
-        colour: '#ffdcae',
-        evening: 2.6,
+        at: [1.75, 1.42, 3.5],
+        colour: '#ffca78',
+        evening: 3.6,
         day: 0,
-        reach: 7,
+        reach: 4.6,
+      },
+      {
+        id: 'gallery',
+        room: LIVING,
+        at: [1.5, 4.3, 2.4],
+        colour: '#ffc56c',
+        evening: 7,
+        day: 0,
+        reach: 5.5,
+      },
+      /* The kitchen's light, coming in through the wide way behind the lens. */
+      {
+        id: 'kitchen',
+        room: LIVING,
+        at: [9.3, 2.6, 7.4],
+        colour: '#ffdfb4',
+        evening: 2.8,
+        day: 1.2,
+        reach: 5,
       },
     ],
     glows: [
-      /* The strip lights under the library's shelves. */
-      ...[0.92, 1.38, 1.84, 2.3].map((y) => ({
+      /* Strip lights under the library's shelves, below and above. */
+      ...[1.0, 1.44, 1.88, 2.32, 3.4, 3.84, 4.28].map((y) => ({
         room: LIVING,
-        at: [0.5, y - 0.05, 2.55] as const,
-        size: [2.5, 0.2] as const,
+        at: [0.5, y - 0.06, 2.62] as const,
+        size: [2.6, 0.2] as const,
         faces: 'east' as const,
-        colour: '#ffb765',
-        strength: 0.5,
+        colour: '#ffb95e',
+        strength: 0.26,
+        day: 0.02,
       })),
       {
         room: LIVING,
-        at: [3.6, 0.03, 1.2],
-        size: [1.1, 0.75],
+        at: [5.4, 0.03, 3.9],
+        size: [1.9, 1.7],
         faces: 'up',
-        colour: '#ff8a3c',
-        strength: 0.35,
-      },
-      /* Daylight thrown up off the boards onto the ceiling. */
-      {
-        room: LIVING,
-        at: [4.6, 3.19, 3.6],
-        size: [5.4, 4.4],
-        faces: 'down',
-        colour: '#ffe9c8',
-        strength: 0.03,
-        day: 0.3,
+        colour: '#ffcf8c',
+        strength: 0.14,
+        day: 0,
       },
       {
         room: LIVING,
-        at: [3.1, 3.18, 2.45],
-        size: [1.2, 1.2],
-        faces: 'down',
-        colour: '#ffcf96',
-        strength: 0.2,
+        at: [1.9, 0.03, 3.7],
+        size: [1.1, 1.1],
+        faces: 'up',
+        colour: '#ffc67a',
+        strength: 0.22,
+        day: 0,
       },
     ],
   },
@@ -430,9 +492,9 @@ export const LOFT_3B: InteriorDef = {
   walls: WALLS,
   objects: [...LIVING_ROOM, ...SHELL_WINDOWS],
   spawnPoints: [
-    { x: 4.2, z: 3.8 },
-    { x: 5.2, z: 4.6 },
-    { x: 2.9, z: 3.9 },
-    { x: 6.2, z: 3.4 },
+    { x: 6.3, z: 5.7 },
+    { x: 5.2, z: 5.9 },
+    { x: 4.2, z: 5.8 },
+    { x: 8.7, z: 4.4 },
   ],
 };

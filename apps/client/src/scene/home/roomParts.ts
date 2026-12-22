@@ -17,8 +17,8 @@ import { wallRuns, windowHoles, type WallHeights } from '../wallRuns.ts';
 
 const NONE_CUT: ReadonlySet<string> = new Set();
 
-export const heightsOf = (shell: HomeShell): WallHeights => ({
-  full: shell.ceiling,
+export const heightsOf = (shell: HomeShell, room?: InteriorRoomDef): WallHeights => ({
+  full: room?.ceiling ?? shell.ceiling,
   low: INTERIOR_KIT.halfWall,
   doorHead: INTERIOR_KIT.doorHead,
 });
@@ -96,8 +96,9 @@ export function ceilingParts(room: InteriorRoomDef, shell: HomeShell): PlacedPar
   const d = room.z[1] - room.z[0];
   const cx = room.x[0] + w / 2;
   const cz = room.z[0] + d / 2;
+  const top = room.ceiling ?? shell.ceiling;
   const parts: Part[] = [
-    box(shell.ceilingColour, [cx, shell.ceiling + 0.05, cz], [w, 0.1, d], { surface: 'plaster' }),
+    box(shell.ceilingColour, [cx, top + 0.05, cz], [w, 0.1, d], { surface: 'plaster' }),
   ];
   const { beams } = shell;
   if (beams !== undefined) {
@@ -105,7 +106,7 @@ export function ceilingParts(room: InteriorRoomDef, shell: HomeShell): PlacedPar
     const first = Math.ceil((room.x[0] + beams.width) / beams.pitch) * beams.pitch;
     for (let x = first; x < room.x[1] - beams.width / 2; x += beams.pitch) {
       parts.push(
-        box(beams.colour, [x, shell.ceiling - beams.depth / 2, cz], [beams.width, beams.depth, d], {
+        box(beams.colour, [x, top - beams.depth / 2, cz], [beams.width, beams.depth, d], {
           surface: 'timber',
         }),
       );

@@ -20,10 +20,8 @@ import {
   type InteriorObjectDef,
 } from '@roomate/content';
 
-/** The sky's own glare on the glass: how much at the head of a window, and at its sill. */
-const GLARE = { head: 0.55, sill: 0.2, colour: [0.86, 0.94, 1] } as const;
 /** Metres between one sheet and the next, how far they reach, and how much light each holds. */
-const SHEET = { apart: 0.3, reach: 4.6, light: 0.032, colour: [1, 0.9, 0.72] } as const;
+const SHEET = { apart: 0.3, reach: 6, light: 0.009, colour: [1, 0.9, 0.72] } as const;
 
 function shaftGeometry(
   windows: readonly InteriorObjectDef[],
@@ -34,19 +32,6 @@ function shaftGeometry(
   const colours: number[] = [];
   for (const pane of windows) {
     const sill = pane.elevation ?? 0;
-    /* Behind the bars, so the steel stays dark against it. */
-    for (const [side, up] of [
-      [-1, 0],
-      [1, 0],
-      [1, 1],
-      [-1, 0],
-      [1, 1],
-      [-1, 1],
-    ] as const) {
-      positions.push(pane.x + (side * pane.width) / 2, sill + up * pane.height, pane.z - 0.05);
-      const s = up === 1 ? GLARE.head : GLARE.sill;
-      colours.push(GLARE.colour[0] * s, GLARE.colour[1] * s, GLARE.colour[2] * s);
-    }
     const count = Math.max(2, Math.round(pane.width / SHEET.apart));
     for (let i = 0; i < count; i += 1) {
       const x = pane.x - pane.width / 2 + ((i + 0.5) * pane.width) / count;
@@ -100,7 +85,7 @@ export function SunShafts({
     () => objects.filter((o) => o.kind === 'glazing' && o.rotation === 0),
     [objects],
   );
-  const { from } = homeLightAt(shell, hour).key;
+  const from = useMemo(() => homeLightAt(shell, hour).key.from, [shell, hour]);
   const geometry = useMemo(() => shaftGeometry(windows, from), [windows, from]);
   useEffect(() => () => geometry.dispose(), [geometry]);
   const material = useMemo(

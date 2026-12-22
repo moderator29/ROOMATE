@@ -353,7 +353,9 @@ export function HouseScene({
             cutAim={director ? lookAt : undefined}
           />
         )}
-        {outside === 'own' ? null : <SceneLife steamAt={steamAt} motesAt={motesAt} />}
+        {outside === 'own' ? null : (
+          <SceneLife {...(interior.shell === undefined ? { steamAt, motesAt } : {})} />
+        )}
         {outside === 'own' ? null : <WindowRain bounds={glass.bounds} windows={glass.windows} />}
         <MakeWay interior={interior} />
         {interior.shell === undefined ? (

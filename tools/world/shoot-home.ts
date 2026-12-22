@@ -82,14 +82,19 @@ for (const size of sizeList.split(',')) {
     const home = query.includes('home=') ? '' : '&home=loft-3b';
     await page.goto(`${base}/?room&debug=1${home}&${query}`);
     /* Every raccoon drawn: his skin is in the scene and somewhere on the glass. */
-    await page.waitForFunction(
-      (count) => {
-        const read = (window as unknown as Host).__roomateOutlines;
-        return read !== undefined && read().length >= count;
-      },
-      raccoons(query),
-      { timeout: 150_000, polling: 500 },
-    );
+    await page
+      .waitForFunction(
+        (count) => {
+          const read = (window as unknown as Host).__roomateOutlines;
+          return read !== undefined && read().length >= count;
+        },
+        raccoons(query),
+        { timeout: 100_000, polling: 500 },
+      )
+      .catch((reason: unknown) => {
+        console.error(errors.slice(0, 8).join('\n'));
+        throw reason;
+      });
     await page.waitForLoadState('networkidle', { timeout: 60_000 }).catch(() => undefined);
     /* Twenty more frames: the lamps come up and the fades finish. */
     const drawn = await page.evaluate(() => (window as unknown as Host).__cost?.frames.length ?? 0);

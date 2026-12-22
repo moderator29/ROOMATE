@@ -1,6 +1,7 @@
 import { Suspense, useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { PerspectiveCamera, SkinnedMesh, Vector3 } from 'three';
+import { wallFadeUniforms } from '../scene/camera/wallFade.ts';
 import { posedPoints } from '../scene/posedPoints.ts';
 import { characterIdSchema } from '@roomate/shared';
 import {
@@ -25,6 +26,7 @@ import {
 import { HouseScene } from '../scene/HouseScene.tsx';
 import { useGameStore } from '../game/store.ts';
 import { CharacterRig, useStaticMotion, type MotionRef } from '../scene/CharacterRig.tsx';
+import { CatAndWool } from '../scene/home/CatAndWool.tsx';
 import { CatRig } from '../scene/CatRig.tsx';
 import { restFrameFor } from '@roomate/sim';
 import { exposeStatsForDebug, perfStats } from '../perf/stats.ts';
@@ -313,6 +315,8 @@ function DevEye({ query }: { readonly query: URLSearchParams }): null {
     }
     camera.position.set(eye[0], eye[1], eye[2]);
     camera.lookAt(look[0], look[1], look[2]);
+    /* The near walls fade for this lens, as they do for the rig's own. */
+    wallFadeUniforms.uFadeEye.value.copy(camera.position);
   });
   return null;
 }
@@ -320,7 +324,7 @@ function DevEye({ query }: { readonly query: URLSearchParams }): null {
 /**
  * Dev only: who else is in the loft for a picture: `sofa=<character>` sits
  * one on the seat nearest the camera, the way the game seats him, and the
- * cat sleeps by the fire.
+ * cat has the wool.
  */
 function LoftHousehold({ query }: { readonly query: URLSearchParams }): React.JSX.Element {
   const sofa = LOFT_3B.objects.find((one) => one.id === 'loft-sofa');
@@ -333,12 +337,7 @@ function LoftHousehold({ query }: { readonly query: URLSearchParams }): React.JS
   return (
     <Suspense fallback={null}>
       {picked.success ? <CharacterRig characterId={picked.data} motion={motion} /> : null}
-      {/* She sleeps where it is warm: in the sun by day, by the fire once it has gone. */}
-      {Number(query.get('hours') ?? 12) < 17 ? (
-        <CatRig clip="sleep" position={[5.5, 0.015, 4.7]} facing={2.2} />
-      ) : (
-        <CatRig clip="loaf" position={[3.2, 0.015, 1.35]} facing={0.7} />
-      )}
+      <CatAndWool at={[7.4, 0, 5.7]} facing={0.4} />
     </Suspense>
   );
 }

@@ -19,6 +19,7 @@ import {
   districtPlot,
   type DistrictPlot,
 } from './riverside-layout.js';
+import { HOME_FLAG, LOFT_3B } from '../homes/loft-3b.js';
 import { HOME_PLACES } from '../homes/places.js';
 import { LANDLORD_PLACES } from '../landlord/places.js';
 
@@ -70,6 +71,8 @@ export const GROUND_FLOOR = `${HOME_BUILDING}/f0`;
 export const HOME_FLOOR = `${HOME_BUILDING}/f3`;
 export const TOP_FLOOR = `${HOME_BUILDING}/f5`;
 export const HOME_UNIT = `${HOME_FLOOR}/flat-3b`;
+/** The rebuilt home's address: the same landing. Its last part is the id every link uses. */
+export const LOFT_UNIT = `${HOME_FLOOR}/${LOFT_3B.id}`;
 /** The neighbours. Drawn, addressed, and shut — each with a reason given. */
 export const NEIGHBOUR_3A = `${HOME_FLOOR}/flat-3a`;
 export const NEIGHBOUR_3C = `${HOME_FLOOR}/flat-3c`;
@@ -353,6 +356,22 @@ const FLAT_ROOMS: readonly SeedPlace[] = FLAT_3B.rooms.map((room) => ({
 }));
 
 /**
+ * The rebuilt home's row in the world, ready for the day `HOME_FLAG` is
+ * turned: the map and any link look it up by `LOFT_UNIT`.
+ */
+export const LOFT_PLACE: SeedPlace = {
+  id: LOFT_UNIT,
+  name: LOFT_3B.name,
+  line: 'Home. Five raccoons, one fire, too many books.',
+  position: { x: -LOFT_3B.width / 2, y: 0, z: -LOFT_3B.depth / 2 },
+  size: { width: LOFT_3B.width, depth: LOFT_3B.depth },
+  /* Just inside the front door, looking into the hall. */
+  arrival: { x: 1, z: 10.4, facing: EAST },
+  status: 'open',
+  venue: { kind: 'home', ref: LOFT_3B.id },
+};
+
+/**
  * Every place a player can address today. The flat slots in as a unit on the
  * third floor of a building on a block of a district, without a line of the
  * apartment data changing.
@@ -462,6 +481,8 @@ export const SEED_PLACES: readonly SeedPlace[] = [
     venue: { kind: 'home', ref: FLAT_3B.id },
   },
   ...FLAT_ROOMS,
+  /* Behind the flag: no map, search or taxi can offer the loft until it is whole. */
+  ...(HOME_FLAG.live === 'loft' ? [LOFT_PLACE] : []),
   /*
    * The neighbours. Their doors are real, drawn on the landing, and shut.
    * `closed` is the status that lets them exist honestly: the map draws them

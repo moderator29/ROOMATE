@@ -32,7 +32,7 @@ export const WALL_TREATMENTS: Readonly<Record<WallTreatmentId, WallTreatment>> =
     lining: '#4a3a2c',
   },
   /** The mill's own brick, cleaned and left: a little of the red taken out. */
-  'old-brick': { surface: 'old-brick', colour: '#dccfba', lining: '#2b2a29' },
+  'old-brick': { surface: 'old-brick', colour: '#cfc6a8', lining: '#2b2a29' },
   'forest-paint': {
     surface: 'plaster',
     colour: '#4c6152',

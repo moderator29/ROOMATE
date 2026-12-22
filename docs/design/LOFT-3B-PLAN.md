@@ -64,6 +64,12 @@ This wins over the drawing and the table above.
 - **The living room's brick and fire are on the north wall, the library on the west.** The resting indoor camera has one bearing (45 degrees, from the south-east), and an upright phone shows about 36 degrees of the room: the north-west corner. So the corner holds the books, one tall window and the fire, with the sofa floating in front of the books.
 - Heights and depths follow lane bodies' table (`REST.cutFor`: worktop and island 0.60, tables 0.56), which replaces section 4 where they differ. Lengths are never scaled.
 
+- **The living room is two storeys high (5.2 m), after the coordinator's review.** He asked for very huge rooms, and a 3.2 m corner did not show it. The rest of the home keeps 3.2 m. A room says its own height (`InteriorRoomDef.ceiling`, the name lane `controls` already reads as `RoomSpan.ceiling`).
+- **A gallery runs over the library** on the west wall: an oak deck at 2.74 m, an iron rail, books above and below. It is seen and **not walked yet**: the plan has one floor, and a stair needs a second one in the sim. That is a piece of work to agree, not a detail.
+- **Three places to sit:** the sofa facing south with the fire behind it, a reading chair under the gallery, the club chair by the door with supper beside it. The rug keeps clear of all four walls.
+- **The windows look onto our street** (`scene/home/StreetOutlook.tsx`): the terrace opposite in the Row's own paints, the next street's roofs, the towers in the air behind.
+- **He is met here at (6.3, 5.7).** The resting lens is then at (9.75, 2.19, 8.73), inside the room, at 20 percent, with nothing shortened. Sideways it stands outside the south-east corner, which lane `controls` allows: the near walls fade.
+
 ### Kitchen rule (the coordinator, 22 December): the cooker is seen, with no counter in between
 
 From the default camera the cooker must be in plain sight when he stands at it, and nothing counter-high may stand between the lens and it. The camera stands to the south-east of him, about 3.2 m east and 3.2 m south, and 2.2 m up. So the ground from the cooker's front out to the south-east is kept clear.

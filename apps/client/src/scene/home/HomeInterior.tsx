@@ -7,8 +7,8 @@
  * built the first time it is seen, so a big home costs what is in view.
  */
 
-import { useMemo, useRef, useState } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { addAfterEffect, useThree } from '@react-three/fiber';
 import { PerspectiveCamera, Vector3 } from 'three';
 import {
   INTERIOR_STYLES,
@@ -29,10 +29,12 @@ import type { PlacedPart } from '../props/shapes.tsx';
 import { interiorSwap } from '../props/swap.ts';
 import { WallArt } from '../WallArt.tsx';
 import { BodyShades } from './BodyShades.tsx';
+import { HearthFire } from './HearthFire.tsx';
 import { HomeGlows } from './HomeGlows.tsx';
 import { HomeLamps } from './HomeLamps.tsx';
 import { ObjectShades } from './ObjectShades.tsx';
 import { LoftPrints } from './LoftPrints.tsx';
+import { StreetOutlook } from './StreetOutlook.tsx';
 import { SunShafts } from './SunShafts.tsx';
 import { ceilingParts, faceParts, heightsOf } from './roomParts.ts';
 import { roomsInView } from './roomsInView.ts';
@@ -50,6 +52,7 @@ export interface HomeInteriorProps {
   readonly hour: number;
 }
 
+const eye = new Vector3();
 const looking = new Vector3();
 
 /** The rooms in view and the room he is in, set only when either changes. */
@@ -65,29 +68,35 @@ function useRooms(
   });
   const key = useRef('');
   const tick = useRef(0);
-  useFrame(({ camera }) => {
-    tick.current += 1;
-    if (tick.current % EVERY !== 1 || !(camera instanceof PerspectiveCamera)) return;
-    const [x, , z] = focusRef.current;
-    camera.getWorldDirection(looking);
-    const half = Math.atan(Math.tan((camera.fov * Math.PI) / 360) * camera.aspect);
-    const inView = roomsInView(
-      home.rooms,
-      ways,
-      {
-        eye: [camera.position.x, camera.position.z],
-        towards: [looking.x, looking.z],
-        /* Looking down, the frame's lower corners reach wider than its middle does. */
-        half: Math.min(1.5, half / Math.max(0.35, Math.hypot(looking.x, looking.z))),
-      },
-      [x, z],
-    );
-    const inside = home.rooms.find((r) => x >= r.x[0] && x < r.x[1] && z >= r.z[0] && z < r.z[1]);
-    const now = `${inside?.id ?? ''}|${[...inView].sort().join(',')}`;
-    if (now === key.current) return;
-    key.current = now;
-    setRooms((before) => ({ inView, here: inside?.id ?? before.here }));
-  });
+  const get = useThree((state) => state.get);
+  /* After the frame, when whoever moves the lens last has moved it: the rig, a film or a still. */
+  useEffect(() => {
+    return addAfterEffect(() => {
+      const { camera } = get();
+      tick.current += 1;
+      if (tick.current % EVERY !== 1 || !(camera instanceof PerspectiveCamera)) return;
+      const [x, , z] = focusRef.current;
+      eye.setFromMatrixPosition(camera.matrixWorld);
+      looking.setFromMatrixColumn(camera.matrixWorld, 2).negate();
+      const half = Math.atan(Math.tan((camera.fov * Math.PI) / 360) * camera.aspect);
+      const inView = roomsInView(
+        home.rooms,
+        ways,
+        {
+          eye: [eye.x, eye.z],
+          towards: [looking.x, looking.z],
+          /* Looking down, the frame's lower corners reach wider than its middle does. */
+          half: Math.min(1.5, half / Math.max(0.35, Math.hypot(looking.x, looking.z))),
+        },
+        [x, z],
+      );
+      const inside = home.rooms.find((r) => x >= r.x[0] && x < r.x[1] && z >= r.z[0] && z < r.z[1]);
+      const now = `${inside?.id ?? ''}|${[...inView].sort().join(',')}`;
+      if (now === key.current) return;
+      key.current = now;
+      setRooms((before) => ({ inView, here: inside?.id ?? before.here }));
+    });
+  }, [get, home, ways, focusRef]);
   return rooms;
 }
 
@@ -96,8 +105,10 @@ export function HomeInterior({
   shell,
   extras,
   focusRef,
-  hour,
+  hour: clock,
 }: HomeInteriorProps): React.JSX.Element {
+  /* The clock ticks all day; the light, the glows and the street are worked out again every six minutes of it. */
+  const hour = Math.round(clock * 10) / 10;
   const style = INTERIOR_STYLES[home.style ?? 'modern-home'];
   const faces = useMemo(() => wallFaces(home), [home]);
   const objects = useMemo(
@@ -112,8 +123,9 @@ export function HomeInterior({
   return (
     <>
       {room === undefined ? null : <HomeLamps shell={shell} room={room} hour={hour} />}
+      <StreetOutlook hour={hour} />
       <BodyShades />
-      <Outside faces={faces} objects={objects} shell={shell} />
+      <Outside faces={faces} objects={objects} rooms={home.rooms} shell={shell} />
       {home.rooms
         .filter((r) => built.current.has(r.id))
         .map((r) => (
@@ -144,21 +156,22 @@ export function HomeInterior({
 function Outside({
   faces,
   objects,
+  rooms,
   shell,
 }: {
   readonly faces: readonly WallFace[];
   readonly objects: readonly InteriorObjectDef[];
+  readonly rooms: readonly InteriorRoomDef[];
   readonly shell: HomeShell;
 }): React.JSX.Element {
-  const parts = useMemo(
-    () =>
-      faces
-        .filter((face) => face.room === null)
-        .flatMap((face) =>
-          faceParts({ ...face, treatment: 'old-brick' }, objects, heightsOf(shell)),
-        ),
-    [faces, objects, shell],
-  );
+  /* As high as the highest room behind them: a window taller than the wall is never cut in it. */
+  const parts = useMemo(() => {
+    const full = Math.max(shell.ceiling, ...rooms.map((r) => r.ceiling ?? 0));
+    const heights = { ...heightsOf(shell), full };
+    return faces
+      .filter((face) => face.room === null)
+      .flatMap((face) => faceParts({ ...face, treatment: 'old-brick' }, objects, heights));
+  }, [faces, objects, rooms, shell]);
   return <Scenery objects={[]} structure={NOTHING} walls={parts} closed />;
 }
 
@@ -187,8 +200,8 @@ function Room({
     () =>
       faces
         .filter((face) => face.room === room.id)
-        .flatMap((face) => faceParts(face, objects, heightsOf(shell))),
-    [faces, objects, room.id, shell],
+        .flatMap((face) => faceParts(face, objects, heightsOf(shell, room))),
+    [faces, objects, room, shell],
   );
   const outdoors = useMemo(
     () =>
@@ -201,6 +214,8 @@ function Room({
     () => (outdoors ? NOTHING : ceilingParts(room, shell)),
     [outdoors, room, shell],
   );
+  /* The key only ever comes in by a window, so a room without one blocks nothing a wall has not. */
+  const lit = own.some((o) => o.kind === 'glazing') || outdoors;
   const swap = useMemo(() => interiorSwap(home.id, home.style), [home.id, home.style]);
   const glows = useMemo(
     () => shell.light.glows.filter((glow) => glow.room === room.id),
@@ -208,13 +223,25 @@ function Room({
   );
   return (
     <group visible={visible} name={room.id}>
-      <Scenery objects={own} structure={structure} walls={walls} swap={swap} closed />
+      <Scenery
+        objects={own}
+        structure={structure}
+        walls={walls}
+        swap={swap}
+        closed
+        lightless={!lit}
+      />
       <InteriorFloors rooms={rooms} style={style} />
       <LoftPrints objects={own} />
       <ObjectShades objects={own} />
       <WallArt objects={own} />
       <KitLife objects={own} />
       <HomeGlows patches={glows} hour={hour} />
+      {own
+        .filter((o) => o.kind === 'fireplace' && o.look === 'loft')
+        .map((o) => (
+          <HearthFire key={o.id} hearth={o} />
+        ))}
       <SunShafts objects={own} shell={shell} hour={hour} />
     </group>
   );

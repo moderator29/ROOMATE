@@ -93,13 +93,15 @@ const takesShadow = (surface: Surface): boolean =>
 /** What blocks the light. In a closed home that is everything but light itself, glass and the floor. */
 const casts = (surface: Surface, closed: boolean): boolean =>
   surface === 'solid' ||
-  surface === 'leaf' ||
+  /* A closed home's plants are many small leaves: their shade is `ObjectShades`' work. */
+  (surface === 'leaf' && !closed) ||
   surface === 'gloss' ||
   (closed &&
     (surface === 'plaster' ||
       surface === 'old-brick' ||
       surface === 'timber' ||
-      surface === 'cloth'));
+      surface === 'cloth' ||
+      surface === 'leather'));
 
 const ORIGIN: Vec3 = [0, 0, 0];
 const UNIT: Vec3 = [1, 1, 1];

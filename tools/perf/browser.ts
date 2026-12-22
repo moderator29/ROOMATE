@@ -10,7 +10,7 @@
 
 import { spawn, type ChildProcess } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { chromium, type Browser } from '@playwright/test';
+import { chromium, type Browser, type LaunchOptions } from '@playwright/test';
 
 const CHROMIUM_ARGS = [
   '--no-sandbox',
@@ -33,12 +33,14 @@ function chromiumPath(): string | undefined {
   return existsSync(bundled) ? bundled : undefined;
 }
 
-export async function launch(): Promise<Browser> {
+/** Which browser, and how it is started. */
+export function launchOptions(): LaunchOptions {
   const path = chromiumPath();
-  return chromium.launch({
-    ...(path === undefined ? {} : { executablePath: path }),
-    args: CHROMIUM_ARGS,
-  });
+  return { ...(path === undefined ? {} : { executablePath: path }), args: CHROMIUM_ARGS };
+}
+
+export async function launch(): Promise<Browser> {
+  return chromium.launch(launchOptions());
 }
 
 export interface Served {

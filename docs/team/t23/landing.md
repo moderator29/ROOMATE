@@ -156,3 +156,20 @@ No longer used by the page: `landing/hero-*-empty`, `landing/hero-*-cast`, `land
 - The change from one light to the next was proved with a stand-in second frame in a private run, because there is only one real frame today. That stand-in is not in the branch.
 - `heroPreload.test.ts` was changed to match the one picture the hero now asks for.
 - The page is taller than on the base: 24,420 px at 390 wide, about 3,400 px more, most of it the news and the fridge.
+
+## The eight views of the live page
+
+`npx tsx tools/stills/live-shots.ts <address> <folder>` makes all sixteen pictures (390x844 and 1440x900, pixel ratio 2) in about three minutes, each as a new visitor. `--only race-drop,fridge` makes some of them. A view that never comes is named, and the command fails.
+
+All are at `/`. "To the top" means the section's top edge at the top of the screen.
+
+| File              | Reach it                          | Press, and wait                                                                                                | Must be in it                                                                                     |
+| ----------------- | --------------------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `hero`            | The top of the page               | Nothing, 3.5 s                                                                                                 | The headline, all four of them, the spilled cereal, the gold Play ROOMATE                         |
+| `file-freeloader` | `#s-characters` to the top        | Nothing, 2.6 s: the stamp is down and he has looked up                                                         | The Freeloader's page, LATE, the Landlord's face                                                  |
+| `file-empty-page` | `#s-characters` to the top        | The right arrow seven times, then 2 s                                                                          | "Nobody yet", "I leave the hall light on.", the Landlord nearly kind                              |
+| `fridge`          | Its handle 27% down (16% desktop) | Open the fridge, then 1.4 s. Later the pot is taken                                                            | "Mine" on the Boss Lady's shelf, "Yours" still there, the floor                                   |
+| `race-drop`       | `#s-race` to the top              | Hold "Hold to hurry" about 2 s, until he slips, then 0.4 s                                                     | Him off his feet, the eggs, milk, bread and cereal in the air                                     |
+| `race-home`       | `#s-race` to the top              | Nothing. He walks for 14 s, then 2.6 s                                                                         | "Slow is smooth. Smooth is fast.", all the shopping, the Boss Lady at the door                    |
+| `city-map`        | `#s-world` to the top             | Nothing, 4 s                                                                                                   | The whole snow model with its signs, and Fairlight Square                                         |
+| `rent-landlord`   | `#s-together` to the top          | Tap the Freeloader, the Boss, the Bill-Payer and the Boss Lady, a second apart. The Landlord is up 2.3 s later | "So it is you. It is always you.", four pairs of eyes behind the table, 1200, the Landlord's hand |

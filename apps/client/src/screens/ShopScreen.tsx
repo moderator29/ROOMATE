@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import {
-  SLOT_EMPTY,
   brandForVenue,
+  buyable,
   SLOT_LABEL,
   formatCoinsFull,
   formatNumber,
@@ -9,18 +9,29 @@ import {
   SHOP_CATEGORY_LINE,
   SHOP_ITEMS,
   forSale,
-  getShopItem,
   t,
   showsOn,
   wearableFor,
   type CharacterBuild,
   type CharacterId,
+  type Outfit,
   type ShopCategory,
   type ShopItemDef,
   type WearSlot,
 } from '@roomate/content';
 import type { ItemPlace } from '@roomate/sim';
-import { Badge, Button, Chip, EmptyState, Modal, TabBar, cx, feedback, vars } from '../ui/index.ts';
+import {
+  Badge,
+  Button,
+  Chip,
+  EmptyState,
+  Modal,
+  TabBar,
+  cx,
+  feedback,
+  useIsShort,
+  vars,
+} from '../ui/index.ts';
 import { SHELL_TABS } from './navigation.tsx';
 import { useProfile } from '../state/profile.ts';
 import { useThings } from '../state/things.ts';
@@ -49,7 +60,10 @@ type Filter = ShopCategory | 'all';
 const shopBrand = brandForVenue('corner-shop');
 
 /** How tall the raccoon stands inside the till card on a phone. */
-const TRY_ON_HEIGHT = 150;
+const TRY_ON_HEIGHT = 220;
+
+/** And on a phone held sideways, where the sheet has 390 pixels in all. */
+const SHORT_TRY_ON_HEIGHT = 150;
 
 /**
  * The shelves, read off the catalogue rather than typed out here: a new
@@ -351,14 +365,16 @@ function LocalShop(): React.JSX.Element {
             ) : (
               <>
                 <Button
-                  variant="secondary"
+                  variant="ghost"
                   onClick={() => {
                     setTill(null);
                   }}
+                  testId="shop-confirm-keep"
                 >
                   {t('shop.confirm.keep')}
                 </Button>
                 <Button
+                  variant="gold"
                   feedback="none"
                   disabled={till?.failure !== undefined && !till.failure.retry}
                   onClick={() => {
@@ -375,21 +391,24 @@ function LocalShop(): React.JSX.Element {
         >
           {till === null ? null : (
             <div className={styles.confirm}>
-              <span className={styles.art} aria-hidden="true">
-                <ItemThumb
-                  kind="prop"
-                  id={till.item.id}
-                  fallback={<ItemIcon icon={till.item.icon} size={22} />}
-                />
-              </span>
+              {till.stage === 'ask' && wearableFor(till.item.id) !== undefined ? null : (
+                <span className={styles.art} aria-hidden="true">
+                  <ItemThumb
+                    kind="prop"
+                    id={till.item.id}
+                    fallback={<ItemIcon icon={till.item.icon} size={22} />}
+                  />
+                </span>
+              )}
               <span className={styles.name}>{till.item.name}</span>
               <span className={styles.line}>
                 {till.stage === 'receipt' ? t('shop.receipt.line') : till.item.line}
               </span>
               {till.stage === 'ask' && wearableFor(till.item.id) !== undefined ? (
                 <TryOn
+                  itemId={till.item.id}
                   slot={wearableFor(till.item.id)?.slot ?? 'head'}
-                  wearingId={outfit[wearableFor(till.item.id)?.slot ?? 'head']}
+                  outfit={outfit}
                   characterId={characterId}
                   build={playerBuild}
                 />
@@ -445,20 +464,20 @@ function LocalShop(): React.JSX.Element {
 }
 
 interface TryOnProps {
+  readonly itemId: string;
   readonly slot: WearSlot;
-  /** What is in that slot now, so the player knows what comes off. */
-  readonly wearingId: string | undefined;
+  /** What he has on now: the preview keeps it, and names what comes off. */
+  readonly outfit: Outfit;
   readonly characterId: CharacterId;
   readonly build: CharacterBuild;
 }
 
 /**
- * The raccoon you are buying it for, and what the slot already holds.
+ * Your own raccoon wearing the thing before you pay for it.
  *
- * The preview is your own character, live: the worn model itself hangs off
- * the rig's sockets, which the scene owns, so this says in words which slot
- * the thing fills and what it would take off rather than pretending to draw
- * something that is not on the skeleton yet.
+ * The real model, dressed in what he has on with this one piece swapped in,
+ * and he turns under a thumb. One line says where it goes; a second only
+ * when buying it would take something off.
  */
 /**
  * A wearable this raccoon cannot be drawn in: eyewear over his own. Still on
@@ -469,27 +488,28 @@ function hiddenOn(itemId: string, characterId: CharacterId): boolean {
   return slot !== undefined && !showsOn(characterId, slot);
 }
 
-function TryOn({ slot, wearingId, characterId, build }: TryOnProps): React.JSX.Element {
-  const wearing = wearingId === undefined ? undefined : getShopItem(wearingId);
+function TryOn({ itemId, slot, outfit, characterId, build }: TryOnProps): React.JSX.Element {
+  const wearingId = outfit[slot];
+  const wearing = wearingId === undefined ? undefined : buyable(wearingId);
+  const shows = showsOn(characterId, slot);
+  const short = useIsShort();
   return (
     <div className={styles.tryOn}>
       <RaccoonPreview
         characterId={characterId}
-        height={TRY_ON_HEIGHT}
+        height={short ? SHORT_TRY_ON_HEIGHT : TRY_ON_HEIGHT}
+        interactive
+        placeholder="none"
         build={build}
+        worn={shows ? { ...outfit, [slot]: itemId } : outfit}
         testId="shop-try-on"
       />
       <span className={styles.line}>
-        {showsOn(characterId, slot)
-          ? t('shop.try.on', { slot: SLOT_LABEL[slot] })
-          : t('shop.noShow')}
+        {shows ? t('shop.try.on', { slot: SLOT_LABEL[slot].toLowerCase() }) : t('shop.noShow')}
       </span>
-      <span className={styles.line}>
-        {wearing === undefined
-          ? t('shop.try.free')
-          : t('shop.try.replaces', { what: wearing.name })}
-      </span>
-      <span className={styles.line}>{SLOT_EMPTY[slot]}</span>
+      {wearing === undefined || wearingId === itemId ? null : (
+        <span className={styles.line}>{t('shop.try.replaces', { what: wearing.name })}</span>
+      )}
     </div>
   );
 }

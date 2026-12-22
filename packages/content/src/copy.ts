@@ -653,7 +653,6 @@ export const SHELL_COPY = {
   'wardrobe.preview': 'You, right now',
   'shop.try.on': 'Goes on your {slot}',
   'shop.try.replaces': 'Takes off: {what}',
-  'shop.try.free': 'That slot is empty.',
   'shop.noShow': "Won't show on your raccoon",
   'shop.receipt.wear': 'Put it on',
   'shop.fail.unsaved': 'This device would not save it. Nothing was charged.',

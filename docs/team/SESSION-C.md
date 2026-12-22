@@ -29,6 +29,7 @@ Session C replaces session B, which a usage limit stopped. `docs/team/SESSION-B.
 - `heavy <cmd>` runs one heavy job at a time across all lanes: every typecheck, eslint, vitest, build, and any Playwright page with no 3D canvas. A whole-repo typecheck takes about 50 s alone. Vitest with `--maxWorkers=2`.
 - `render <cmd>` holds the one render lock for any page that draws the 3D game, and kills the job at 175 s. Batch your stills in one browser and one hold.
 - **The scratchpad is shared by every lane.** Write only in your own folder, `scratchpad/<lane>/`, never a file at its top level: on 22 December one lane's `check.sh` overwrote another's and locked the heavy slot for nine minutes. `heavy` and `render` may now be nested safely.
+- Both lines are first come, first served. In `render` each lane has one place at a time, so batch your stills into one hold instead of queueing several jobs. It gives up after 40 minutes, so run it in the background.
 - Both queue. If your shell call times out waiting, run the command in the background and work on something else. Never go round a lock.
 - Dev servers: only your own ports, `--strictPort`, stopped by their own process id when idle. Stop only what you started.
 - Wait for the world-load stage `ready` and a seated skinned mesh before a picture, never a number of seconds.

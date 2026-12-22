@@ -117,3 +117,26 @@ describe('the city drawing', () => {
     }
   });
 });
+
+describe('a building and its pin', () => {
+  it('stand together on Market Row, wherever the layout moves them', () => {
+    const { solids } = cityDrawing();
+    const places = ['block-b/market-hall', 'block-g/long-room', 'block-d/green-crate'];
+    for (const id of places) {
+      const record = REGISTRY.byId.get(`mainland/riverside/market-row/${id}`);
+      const walls = solids.filter((solid) => solid.place === record?.place);
+      const door = record?.door ?? null;
+      expect(walls.length, id).toBeGreaterThan(0);
+      if (door === null) throw new Error(`${id} has no door`);
+      const off = Math.min(
+        ...walls.map((b) =>
+          Math.hypot(
+            Math.max(0, Math.abs(door.x - b.x) - Math.max(b.width, b.depth) / 2),
+            Math.max(0, Math.abs(door.z - b.z) - Math.max(b.width, b.depth) / 2),
+          ),
+        ),
+      );
+      expect(off, id).toBeLessThan(3);
+    }
+  });
+});

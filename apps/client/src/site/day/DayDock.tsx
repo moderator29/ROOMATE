@@ -1,8 +1,8 @@
 /**
  * The dock: what time it is on the page, a day you can drag, and Play.
  *
- * It is small while the hero's own Play key is on screen, and grows a key
- * of its own when that one has gone. The day is a native range input over
+ * While the hero's own Play key is on screen it says good morning; when that
+ * one has gone, a key of its own takes the greeting's place. The day is a native range input over
  * the drawing, so a finger, a mouse or the arrow keys run the page through
  * its hours. Pressing the time opens the timetable.
  */
@@ -120,8 +120,13 @@ export function DayDock(): React.JSX.Element {
           data-testid="site-dial"
         />
       </div>
-      <div className={styles.go} inert={!up}>
-        <PlayKey label={again ? NAV.continue : NAV.play} size="compact" testId="site-dock-play" />
+      <div className={styles.slot}>
+        <span className={styles.greeting} aria-hidden={up}>
+          {HERO.hours[look].join(' ')}
+        </span>
+        <div className={styles.go} inert={!up}>
+          <PlayKey label={again ? NAV.continue : NAV.play} size="compact" testId="site-dock-play" />
+        </div>
       </div>
     </div>
   );

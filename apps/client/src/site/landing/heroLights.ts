@@ -5,7 +5,7 @@
  * morning: the words never name a light the picture does not have.
  */
 
-import { HERO_FULL, type TwoWays } from '../media/landingPictures.ts';
+import { HERO_FULL, type Rect, type TwoWays } from '../media/landingPictures.ts';
 import type { HourLook } from './hello.ts';
 
 export const LIGHTS: Partial<Record<HourLook, TwoWays>> & { readonly morning: TwoWays } = {
@@ -20,3 +20,13 @@ export function shownAt(look: HourLook): HourLook {
 export function lightOf(look: HourLook): TwoWays {
   return LIGHTS[look] ?? LIGHTS.morning;
 }
+
+/**
+ * The road that has to be plain and dark behind "A raccoon life sim", in per
+ * cent of the picture: left, top, width, height. The line stands inside it on
+ * every screen; `heroContrast.test.ts` reads the pictures' own pixels there.
+ */
+export const CALM_ROAD: { readonly wide: Rect; readonly tall: Rect } = {
+  wide: [3, 60, 25, 25],
+  tall: [3, 72, 51, 13],
+};

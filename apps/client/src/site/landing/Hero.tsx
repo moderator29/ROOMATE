@@ -1,14 +1,13 @@
 /**
  * Seven in the morning on Market Row.
  *
- * One photograph of the game, alone: only the greeting, in its sky, and the
- * way in, on its road, stand on it. Tap a flatmate and it says where it was.
- * As the page leaves, the street comes closer and the greeting lifts away.
- * What the game is, and whose rent is due, is said underneath, beside what
- * is left of breakfast.
+ * One photograph of the game, alone: only the story, in its sky, and what this
+ * is and the way in, on its road, stand on it. Tap a flatmate and it says where it was.
+ * As the page leaves, the street comes closer and the headline lifts away.
+ * Whose rent is due is said underneath, beside what is left of breakfast.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { cx } from '../../ui/cx.ts';
 import { vars } from '../../ui/style.ts';
 import { HERO } from '../copy/landing.ts';
@@ -36,7 +35,6 @@ export function Hero(): React.JSX.Element {
   const returning = useSiteAccount((s) => s.returning);
   const look = useHello((s) => s.look);
   const flat = useHello((s) => s.flat);
-  const headline = HERO.hours[look];
   const [talking, setTalking] = useState<string | null>(null);
   const run = useRef<HTMLDivElement>(null);
   const picture = useRef<HTMLDivElement>(null);
@@ -58,7 +56,7 @@ export function Hero(): React.JSX.Element {
     0,
   );
 
-  /* A mouse looks a little way round: the street moves one way, the greeting less. */
+  /* A mouse looks a little way round: the street moves one way, the headline less. */
   useEffect(() => {
     const node = run.current;
     if (node === null || lessMotion() || !window.matchMedia('(pointer: fine)').matches) return;
@@ -74,11 +72,11 @@ export function Hero(): React.JSX.Element {
     };
   }, []);
 
-  /* The letters can be pushed about. A new greeting is new letters. */
+  /* The letters can be pushed about. */
   useEffect(() => {
     if (run.current === null || title.current === null || lessMotion()) return;
     return loosen(run.current, title.current);
-  }, [look]);
+  }, []);
 
   return (
     <section className={styles.hero} id="top" aria-labelledby="hero-title" data-testid="site-hero">
@@ -125,31 +123,34 @@ export function Hero(): React.JSX.Element {
 
           <div className={cx(scene.box, styles.box, styles.sky)}>
             <h1
-              key={look}
               id="hero-title"
               ref={title}
               className={styles.title}
-              aria-label={headline.join(' ')}
+              aria-label={HERO.title.join(' ')}
             >
-              {headline.map((word, index) => (
-                <span key={word} className={styles.word} aria-hidden="true">
-                  <span className={styles.wordInner} style={vars({ '--i': String(index) })}>
-                    {[...word].map((letter, at) => (
-                      <span
-                        key={`${letter}-${String(at)}`}
-                        className={styles.letter}
-                        data-letter=""
-                      >
-                        {letter}
-                      </span>
-                    ))}
+              {HERO.title.map((word, index) => (
+                <Fragment key={word}>
+                  <span className={styles.word} aria-hidden="true">
+                    <span className={styles.wordInner} style={vars({ '--i': String(index) })}>
+                      {[...word].map((letter, at) => (
+                        <span
+                          key={`${letter}-${String(at)}`}
+                          className={styles.letter}
+                          data-letter=""
+                        >
+                          {letter}
+                        </span>
+                      ))}
+                    </span>
                   </span>
-                </span>
+                  <span className={index === 1 ? styles.breakTwo : styles.breakThree}> </span>
+                </Fragment>
               ))}
             </h1>
           </div>
 
           <div className={styles.go} data-hero-end="">
+            <p className={styles.what}>{HERO.what}</p>
             <PlayKey
               label={signedIn || returning ? HERO.continue : HERO.play}
               className={styles.play}

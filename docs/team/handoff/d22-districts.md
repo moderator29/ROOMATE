@@ -80,3 +80,4 @@ The two scripts beside this file. Nothing else in the scratch folder is needed.
 
 - Market Row's cut is on the base in its own commits: `bfa027e34` (the row), `97b8064d0` (nothing hangs over the road), `da5bb982d` (Tower Quay as data), `dc059a26e` (joined with the base). This branch now holds the same tree.
 - **Tower Quay is `listed` again.** Its scene is still here (`apps/client/src/world/towerQuay/`, seen with `districts.html?district=quay`), and nothing opens it. The lines that opened it (FlatGame, travelWorld, PlacePanel, destinations, places) are in `80d5f43c1`; bring them back when its counts and its winter are done.
+- **The day Tower Quay opens** (only when it scores 8 and is inside both limits): on the city map it is one word, its status in `city/riverside-layout.ts`, and the two tests that say it is still listed change the same day. Session D tried it on the map's branch and nothing else failed over it.

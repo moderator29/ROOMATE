@@ -559,7 +559,9 @@ export function CameraRig({
     // position follows it, and they can pinch away from it afterwards.
     if (lastZoom.current !== zoom) {
       /* On arrival his own zoom wins over the place's default (`zoomMemory.ts`). */
-      const own = lastZoom.current === null && !manual ? rememberedZoom(zoomPlace) : null;
+      /* Only where the scene asks for the play framing: a scene that opens wide on purpose keeps its own. */
+      const own =
+        lastZoom.current === null && !manual && zoom === 'close' ? rememberedZoom(zoomPlace) : null;
       lastZoom.current = zoom;
       gesture.current.position = own ?? restFor(ZOOM_LEVEL[zoom], outdoors);
       gesture.current.movedAt = 0;

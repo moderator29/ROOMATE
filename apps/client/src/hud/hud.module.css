@@ -1989,6 +1989,11 @@
   transition: top var(--motion-state) var(--ease-smooth);
 }
 
+.mapSlot[data-state='leaving'] {
+  pointer-events: none;
+  animation: slotOut var(--motion-exit) var(--ease-exit) forwards;
+}
+
 /* The rim lies over whatever fills it. */
 .mapSlot::after {
   content: '';
@@ -2077,6 +2082,13 @@
 
 @keyframes slotIn {
   from {
+    opacity: 0;
+    scale: 0.94;
+  }
+}
+
+@keyframes slotOut {
+  to {
     opacity: 0;
     scale: 0.94;
   }

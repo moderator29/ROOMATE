@@ -13,6 +13,8 @@ import { useProfile } from '../../state/profile.ts';
 import { useStorySave } from '../../state/storySave.ts';
 import { useToasts } from '../../state/toasts.ts';
 import { useStoryRunner } from './runner.ts';
+import { useHudSlot } from '../../hud/hudSlots.ts';
+import { hideWay, showWay } from './way.ts';
 import styles from './missions.module.css';
 
 export interface StorySheetProps {
@@ -24,6 +26,8 @@ export function StorySheet({ open, onClose }: StorySheetProps): React.JSX.Elemen
   const story = useStorySave((s) => s.story);
   const player = useProfile((s) => s.characterId);
   const abandon = useStoryRunner((s) => s.abandon);
+  /* The corner's small map is there exactly while a way is set. */
+  const shown = useHudSlot('map') !== null;
   const mission = story.active === null ? undefined : missionById(CHAPTERS, story.active.id);
   const objective = currentObjective(story, CHAPTERS);
   const who = objective === null ? null : talkTarget(objective, player);
@@ -45,6 +49,19 @@ export function StorySheet({ open, onClose }: StorySheetProps): React.JSX.Elemen
           <p className={styles.sheetContext}>{mission.context}</p>
           <p className={styles.sheetKicker}>{storyLine('objective')}</p>
           <p className={styles.sheetObjective}>{label}</p>
+          {objective?.kind === 'arrive' ? (
+            <Button
+              variant={shown ? 'secondary' : 'primary'}
+              onClick={() => {
+                onClose();
+                if (shown) hideWay();
+                else showWay(objective.place);
+              }}
+              testId="story-way"
+            >
+              {storyLine(shown ? 'hideWay' : 'showWay')}
+            </Button>
+          ) : null}
           {mission.abandonable ? (
             <Button
               variant="ghost"

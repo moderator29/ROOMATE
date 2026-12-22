@@ -17,24 +17,34 @@
  *   - A hashed bundle is cached first and kept: the bytes behind that name
  *     can never change, so there is nothing to re-check. Only the files
  *     Vite itself names qualify, and it names them flat in /assets/.
+ *   - The game's own files under /assets/, /fonts/, /basis/ and /vehicles/
+ *     (models, sounds, textures) are hand-named, so `coin.mp3` can mean a
+ *     different sound tomorrow. They are answered from the cache at once
+ *     and re-checked behind the player's back: a second visit opens without
+ *     waiting for the network, and a replaced file is right on the visit
+ *     after.
  *   - Everything else is network first with the last known copy as the
- *     fallback. That deliberately includes /assets/audio/, /assets/raccoon/,
- *     /assets/backdrops/ and /fonts/: those are hand-named files copied
- *     straight out of public/, so `coin.mp3` means a different sound after
- *     anyone replaces it. Cache-first on them would pin the old bytes on
- *     every returning player until CACHE was bumped by hand.
+ *     fallback.
+ *   - Films, the account and copilot calls under /api/, and any request for
+ *     part of a file, are left to the browser.
+ *     An iPhone asks for video in ranges, a range cannot be cached, and
+ *     trying to made the film fail.
  *   - The shell files are put in the cache on install, so a cold start
  *     offline shows the game's own boot screen rather than the browser's
  *     dinosaur.
  *
- * Every same-origin GET is answered, by one of those two routes. The game
+ * Nothing waits for the cache to be written: a file goes to the page as it
+ * arrives and is stored on the side. The game
  * server is a WebSocket on another origin and never comes through here.
  *
  * Bump CACHE when the shell list changes; the activate step deletes every
  * other cache this worker owns.
  */
 
-const CACHE = 'roomate-shell-v1';
+const CACHE = 'roomate-shell-v2';
+
+/** Bundles kept. A build has about a hundred, so this is the last two or three. */
+const MAX_BUNDLES = 300;
 
 /*
  * The files a cold offline start needs, and no more. The hashed bundles are
@@ -100,53 +110,72 @@ function isHashedBuildAsset(pathname) {
   return !pathname.slice('/assets/'.length).includes('/');
 }
 
-/** Fetch, and put a good copy in the cache on the way past. */
-async function fromNetwork(request) {
-  const response = await fetch(request);
-  if (response.ok && response.type === 'basic') {
+/** The game's own hand-named files: worth answering at once, and re-checking. */
+function isGameFile(pathname) {
+  return /^\/(assets|fonts|basis|vehicles)\//.test(pathname);
+}
+
+/** Drops the oldest bundles, which only builds since replaced still name. */
+async function forgetOldBundles(cache) {
+  const keys = await cache.keys();
+  const bundles = keys.filter((key) => isHashedBuildAsset(new URL(key.url).pathname));
+  const extra = bundles.slice(0, Math.max(0, bundles.length - MAX_BUNDLES));
+  await Promise.all(extra.map((key) => cache.delete(key)));
+}
+
+/** Stores a copy. A full phone is no reason to fail the request it came from. */
+async function keep(request, response) {
+  try {
     const cache = await caches.open(CACHE);
-    await cache.put(request, response.clone());
+    await cache.put(request, response);
+    if (isHashedBuildAsset(new URL(request.url).pathname)) await forgetOldBundles(cache);
+  } catch {
+    /* No room: the next visit asks the network again. */
+  }
+}
+
+/** Fetch, and put a good copy in the cache on the side. */
+async function fromNetwork(event) {
+  const response = await fetch(event.request);
+  if (response.status === 200 && response.type === 'basic') {
+    event.waitUntil(keep(event.request, response.clone()));
   }
   return response;
 }
 
+async function cacheFirst(event) {
+  return (await caches.match(event.request)) ?? fromNetwork(event);
+}
+
+async function cacheThenCheck(event) {
+  const hit = await caches.match(event.request);
+  if (hit === undefined) return fromNetwork(event);
+  event.waitUntil(fromNetwork(event).catch(() => undefined));
+  return hit;
+}
+
+async function networkFirst(event) {
+  try {
+    return await fromNetwork(event);
+  } catch (error) {
+    const hit = await caches.match(event.request);
+    if (hit) return hit;
+    if (event.request.mode === 'navigate') {
+      const shell = await caches.match('/');
+      if (shell) return shell;
+    }
+    throw error;
+  }
+}
+
 self.addEventListener('fetch', (event) => {
   const { request } = event;
-  if (request.method !== 'GET') return;
+  if (request.method !== 'GET' || request.headers.has('range')) return;
 
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return;
+  if (url.origin !== self.location.origin || /^\/(media|api)\//.test(url.pathname)) return;
 
-  // A file Vite named: the hash in the name IS the version, so cache first
-  // and never re-check. Vite writes those flat into /assets/; the nested
-  // directories under it (audio, raccoon, backdrops) are public/ copied
-  // through verbatim, hand-named, and must not take this route.
-  if (isHashedBuildAsset(url.pathname)) {
-    event.respondWith(
-      (async () => {
-        const hit = await caches.match(request);
-        if (hit) return hit;
-        return fromNetwork(request);
-      })(),
-    );
-    return;
-  }
-
-  // Everything else — the page itself, the manifest, the icons, the models:
-  // network first, last known copy if the network is gone.
-  event.respondWith(
-    (async () => {
-      try {
-        return await fromNetwork(request);
-      } catch (error) {
-        const hit = await caches.match(request);
-        if (hit) return hit;
-        if (request.mode === 'navigate') {
-          const shell = await caches.match('/');
-          if (shell) return shell;
-        }
-        throw error;
-      }
-    })(),
-  );
+  if (isHashedBuildAsset(url.pathname)) event.respondWith(cacheFirst(event));
+  else if (isGameFile(url.pathname)) event.respondWith(cacheThenCheck(event));
+  else event.respondWith(networkFirst(event));
 });

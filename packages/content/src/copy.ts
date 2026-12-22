@@ -21,6 +21,7 @@ export const SHELL_COPY = {
   'boot.label.assets': 'Unpacking the raccoons',
   'boot.label.nearly': 'Nearly there',
   'boot.label.ready': 'Ready',
+  'boot.label.slow': 'A slow line tonight. Still coming.',
   'boot.aria.loading': 'Loading',
   'nav.back': 'Go back',
 

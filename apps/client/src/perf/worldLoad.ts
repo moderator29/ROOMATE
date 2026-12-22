@@ -1,0 +1,66 @@
+/**
+ * How far along the world is, for the card that hides it until it is ready.
+ *
+ * Three real things are counted, in the order they happen: the code (here
+ * or not), the files the scene asked for (loaded over asked), and the
+ * shaders the phone has to build for it (built over needed). Nothing is
+ * guessed and nothing is timed. The bar only moves forward: when a scene
+ * asks for more files half way through, it waits rather than going back.
+ *
+ * No three.js here: the loading card reads this before the 3D has arrived.
+ */
+
+import { create } from 'zustand';
+
+export type WorldStage = 'code' | 'files' | 'shaders' | 'ready';
+
+export interface WorldLoad {
+  readonly stage: WorldStage;
+  /** 0 to 1, only ever forward until the next `begin`. */
+  readonly fraction: number;
+}
+
+/** What share of the bar each stage fills, in order. */
+const SHARE = { code: 0.2, files: 0.55, shaders: 0.25 } as const;
+
+export const useWorldLoad = create<WorldLoad>(() => ({ stage: 'code', fraction: 0 }));
+
+/** A new world is on its way: the bar starts again. */
+export function beginWorld(stage: 'code' | 'files'): void {
+  useWorldLoad.setState({ stage, fraction: stage === 'code' ? 0 : SHARE.code });
+}
+
+/** How much of a stage is done. `total` 0 means nothing was asked for yet. */
+export function worldProgress(stage: 'files' | 'shaders', done: number, total: number): void {
+  const now = useWorldLoad.getState();
+  if (now.stage === 'ready') return;
+  const part = total === 0 ? 0 : Math.min(1, done / total);
+  const reached =
+    stage === 'files' ? SHARE.code + SHARE.files * part : 1 - SHARE.shaders * (1 - part);
+  const fraction = Math.max(now.fraction, reached);
+  if (fraction === now.fraction && stage === now.stage) return;
+  useWorldLoad.setState({ stage, fraction });
+}
+
+export function worldReady(): void {
+  useWorldLoad.setState({ stage: 'ready', fraction: 1 });
+}
+
+/** Whether a world is still being got ready. */
+export function worldPending(): boolean {
+  return useWorldLoad.getState().stage !== 'ready';
+}
+
+/*
+ * Whether the scene is being held undrawn. Plain, not store state: the post
+ * stack reads it every frame, and it owns the frame whatever holds it.
+ */
+let held = false;
+
+export function holdDrawing(on: boolean): void {
+  held = on;
+}
+
+export function drawingHeld(): boolean {
+  return held;
+}

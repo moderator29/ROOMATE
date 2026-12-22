@@ -3,7 +3,8 @@
  */
 
 import { useEffect, useRef, type RefObject } from 'react';
-import { Vector3, type Object3D } from 'three';
+/* Types only: the menus play sounds too, and must not download three.js for it. */
+import type { Object3D } from 'three';
 import type { EmitterClass, SoundZoneId } from '@roomate/content';
 import type { SoundId } from '../sounds.ts';
 import { registerEmitter, setSubZone, type EmitterHandle } from './engine.ts';
@@ -40,12 +41,12 @@ export function useSoundEmitter(
   const { sound, cls, loop, active = true, gain = 1 } = options;
 
   useEffect(() => {
-    const scratch = new Vector3();
     const at = (): Vec3 | null => {
       const object = ref.current;
       if (object === null) return null;
-      object.getWorldPosition(scratch);
-      return { x: scratch.x, y: scratch.y, z: scratch.z };
+      object.updateWorldMatrix(true, false);
+      const [x = 0, y = 0, z = 0] = object.matrixWorld.elements.slice(12, 15);
+      return { x, y, z };
     };
     const emitter = registerEmitter({
       sound,

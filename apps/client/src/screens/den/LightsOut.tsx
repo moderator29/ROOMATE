@@ -5,7 +5,7 @@
  * content says them, through `lightsOutLine`. This draws them, once per sim
  * day, and remembers the day it last drew so a reload cannot bring it back.
  *
- * It is also where a day is closed on the profile: the streak is touched,
+ * It is also where a day is closed on the profile: the night is counted,
  * the day's score is paid as experience, and what the day earned is added to
  * the counters the Mileposts read. That happens whether or not the card is
  * switched on, because a player who turned the card off still lived the day.
@@ -73,7 +73,7 @@ const LINE_MARK: Partial<Readonly<Record<LightsOutKind, React.JSX.Element>>> = {
   saved: <Sparkles size={18} strokeWidth={2.4} />,
   overspent: <TrendingDown size={18} strokeWidth={2.4} />,
   biggest: <Tag size={18} strokeWidth={2.4} />,
-  streak: <Flame size={18} strokeWidth={2.4} />,
+  nights: <Flame size={18} strokeWidth={2.4} />,
   level: <Star size={18} strokeWidth={2.4} />,
   'rent-near': <HandCoins size={18} strokeWidth={2.4} />,
   'rent-today': <HandCoins size={18} strokeWidth={2.4} />,

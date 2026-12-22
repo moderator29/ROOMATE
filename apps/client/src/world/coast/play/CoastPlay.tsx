@@ -11,11 +11,13 @@
  * with his feet at the ground's own height.
  */
 
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { Suspense, useCallback, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { AgXToneMapping, PCFShadowMap, type Group } from 'three';
 import type { CharacterId } from '@roomate/content';
 import type { MoverState } from '@roomate/sim';
+import { PlaceComing } from '../../../perf/PlaceComing.tsx';
+import { WorldWarmUp } from '../../../perf/WorldWarmUp.tsx';
 import { CameraRig } from '../../../scene/CameraRig.tsx';
 import { LocalPlayer } from '../../../scene/LocalPlayer.tsx';
 import {
@@ -106,31 +108,34 @@ export function CoastPlay({
       camera={{ fov: 50, near: 0.3, far: 2400, position: [start.x, 8, start.z + 10] }}
       data-testid="coast-play"
     >
-      <Scene
-        minuteOfDay={Math.round(landedAt * 60)}
-        frozen={false}
-        viewer={viewer}
-        raccoon={null}
-      />
-      <CameraRig
-        target={[start.x, coastGroundY(start.x, start.z) + AIM, start.z]}
-        targetRef={focusRef}
-        zoom="wide"
-        blockers={blockers}
-      />
-      <Grounded motionRef={motionRef} from={coastGroundY(start.x, start.z)}>
-        {/* Out of doors: the flat's walls at full strength turn his fur beige. */}
-        <CharacterEnvIntensity value={OUTDOOR_ENV_INTENSITY}>
-          <LocalPlayer
-            characterId={characterId}
-            start={start}
-            arrivals={arrivals}
-            obstacles={obstacles}
-            input={input}
-            onMove={onMove}
-          />
-        </CharacterEnvIntensity>
-      </Grounded>
+      <WorldWarmUp post={false} />
+      <Suspense fallback={<PlaceComing />}>
+        <Scene
+          minuteOfDay={Math.round(landedAt * 60)}
+          frozen={false}
+          viewer={viewer}
+          raccoon={null}
+        />
+        <CameraRig
+          target={[start.x, coastGroundY(start.x, start.z) + AIM, start.z]}
+          targetRef={focusRef}
+          zoom="wide"
+          blockers={blockers}
+        />
+        <Grounded motionRef={motionRef} from={coastGroundY(start.x, start.z)}>
+          {/* Out of doors: the flat's walls at full strength turn his fur beige. */}
+          <CharacterEnvIntensity value={OUTDOOR_ENV_INTENSITY}>
+            <LocalPlayer
+              characterId={characterId}
+              start={start}
+              arrivals={arrivals}
+              obstacles={obstacles}
+              input={input}
+              onMove={onMove}
+            />
+          </CharacterEnvIntensity>
+        </Grounded>
+      </Suspense>
       {children}
     </Canvas>
   );

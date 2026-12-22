@@ -33,6 +33,7 @@ import { StoryFace } from './StoryFace.tsx';
 import { usePlace } from '../../world/place/placeStore.ts';
 import { useStoryDirector } from '../cinema/director.ts';
 import styles from './missions.module.css';
+import { useLeaving } from '../../ui/leaving.ts';
 
 function decisionOf(id: string): DecisionDef | null {
   for (const chapter of CHAPTERS) {
@@ -284,13 +285,15 @@ export function StoryStage(): React.JSX.Element | null {
    */
   const speaking = stage !== null && stage.kind !== 'card';
   const outdoors = usePlace((s) => s.place === SEED_DISTRICT);
+  const leaving = useLeaving();
   useEffect(() => {
     const director = useStoryDirector.getState();
     if (speaking && outdoors) director.cue('scene');
     else if (director.shot === 'scene') director.clear();
   }, [speaking, outdoors]);
 
-  if (stage === null) return null;
+  /* On the body, so it would outlast the screen it belongs to. */
+  if (stage === null || leaving) return null;
   const deciding = stage.kind === 'decision';
 
   /*

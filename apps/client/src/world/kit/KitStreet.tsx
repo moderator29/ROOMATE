@@ -123,12 +123,13 @@ interface KitMaterials extends Record<KitKey, Material> {
   readonly glow: MeshBasicMaterial;
   readonly room: MeshBasicMaterial;
   readonly glass: MeshBasicMaterial;
+  readonly spill: MeshBasicMaterial;
 }
 
 const NO_BANNERS: readonly Banner[] = [];
 
 /** What only shows, and never stands in the sun: no shadow from it or on it. */
-const UNLIT: ReadonlySet<KitKey> = new Set(['glow', 'room', 'glass']);
+const UNLIT: ReadonlySet<KitKey> = new Set(['glow', 'room', 'glass', 'spill']);
 
 export function KitStreet({
   kit,
@@ -246,6 +247,15 @@ export function KitStreet({
         depthWrite: false,
         blending: AdditiveBlending,
       }),
+      spill: new MeshBasicMaterial({
+        vertexColors: true,
+        transparent: true,
+        depthWrite: false,
+        blending: AdditiveBlending,
+        polygonOffset: true,
+        polygonOffsetFactor: -3,
+        polygonOffsetUnits: -3,
+      }),
     };
   }, [signs, banners]);
 
@@ -265,6 +275,7 @@ export function KitStreet({
   /* A shop is a little dimmer than the street by day and the brightest, warmest thing on it by night. */
   materials.room.color.setRGB(0.95 + lit * 0.45, 0.95 + lit * 0.17, 0.95 - lit * 0.13);
   materials.glass.color.setScalar(1 - lit * 0.8);
+  materials.spill.color.setScalar(lit);
 
   const drawn: React.JSX.Element[] = [];
   for (const tile of tiles) {
@@ -291,7 +302,7 @@ export function KitStreet({
     }
     for (const key of KIT_KEYS) {
       const geometry = set[key];
-      if (geometry === undefined) continue;
+      if (geometry === undefined || (key === 'spill' && lit < 0.01)) continue;
       const solid = !UNLIT.has(key) && key !== 'panes' && key !== 'signs';
       drawn.push(
         <mesh

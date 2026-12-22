@@ -9,7 +9,6 @@
 import { useEffect, useState } from 'react';
 import { CalendarCheck, CalendarDays } from '../../ui/icons/index.ts';
 import { t } from '@roomate/content';
-import { shownCount } from '@roomate/sim';
 import { cx } from '../../ui/cx.ts';
 import { deviceDay, useDailyStreak } from '../../state/dailyStreak.ts';
 import styles from './streak.module.css';
@@ -38,7 +37,7 @@ export function StreakChip(): React.JSX.Element | null {
   if (streak.lastDay < 0) return null;
 
   const today = deviceDay(now, new Date(now).getTimezoneOffset());
-  const count = shownCount(streak, today);
+  const count = streak.days;
   if (count === 0) return null;
   const kept = streak.lastDay === today;
   const Leaf = kept ? CalendarCheck : CalendarDays;

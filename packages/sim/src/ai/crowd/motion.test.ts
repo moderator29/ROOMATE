@@ -429,7 +429,6 @@ describe('two people at a narrow point give way', () => {
         hair: '#2f2119',
         coat: '#c86f52',
         height: 1,
-        girth: 1,
       },
       workwear: null,
       seatY: null,

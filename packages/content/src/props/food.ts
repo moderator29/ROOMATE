@@ -374,3 +374,95 @@ export const FOOD_PROPS: Readonly<Record<string, FoodProp>> = {
     thumbnail: '/media/food/fizz-can.webp',
   },
 };
+
+/** A vegetable or a fruit with a model, by the same rules as `FoodProp`. */
+export interface ProduceProp extends Omit<FoodProp, 'kind'> {
+  readonly kind: `food-${
+    | 'carrot-bunch'
+    | 'white-onion'
+    | 'mushroom-box'
+    | 'potato-sack'
+    | 'sweet-potato'
+    | 'spring-onion'
+    | 'bell-pepper'
+    | 'sweet-banana'}`;
+}
+
+/**
+ * Vegetables and fruit that have a model the cooking game draws. Kept apart
+ * from `FOOD_PROPS` on purpose: a row there is a promise to the shop, and
+ * the goods lane makes that one when it has looked at them. The grips are
+ * measured from the models and have not been tried in a paw.
+ */
+export const PRODUCE_PROPS: Readonly<Record<string, ProduceProp>> = {
+  'carrot-bunch': {
+    kind: 'food-carrot-bunch',
+    width: 0.33,
+    depth: 0.14,
+    height: 0.084,
+    grip: wrap(0.03, 0.036, 0.06),
+    triangles: 1930,
+  },
+  'white-onion': {
+    kind: 'food-white-onion',
+    width: 0.188,
+    depth: 0.198,
+    height: 0.101,
+    grip: tray(0.18, -0.04, 0.05),
+    triangles: 1404,
+  },
+  'mushroom-box': {
+    kind: 'food-mushroom-box',
+    width: 0.216,
+    depth: 0.159,
+    height: 0.108,
+    grip: tray(0.157, -0.06, 0.06),
+    triangles: 1900,
+  },
+  'potato-sack': {
+    kind: 'food-potato-sack',
+    width: 0.284,
+    depth: 0.197,
+    height: 0.235,
+    grip: both(0.105, 0.09, 0.2),
+    triangles: 1980,
+  },
+  'sweet-potato': {
+    kind: 'food-sweet-potato',
+    width: 0.237,
+    depth: 0.14,
+    height: 0.12,
+    grip: tray(0.14, -0.06, 0.06),
+    triangles: 1620,
+  },
+  'spring-onion': {
+    kind: 'food-spring-onion',
+    width: 0.35,
+    depth: 0.138,
+    height: 0.064,
+    grip: wrap(0.035, 0.03, 0.055),
+    triangles: 1740,
+  },
+  'bell-pepper': {
+    kind: 'food-bell-pepper',
+    width: 0.19,
+    depth: 0.172,
+    height: 0.118,
+    grip: tray(0.17, -0.05, 0.05),
+    triangles: 1944,
+  },
+  'sweet-banana': {
+    kind: 'food-sweet-banana',
+    width: 0.203,
+    depth: 0.206,
+    height: 0.112,
+    grip: {
+      position: [-0.088, 0.098, 0],
+      rotation: DOWNWARD,
+      hands: 1,
+      type: 'handle',
+      opening: 0.03,
+    },
+    triangles: 1840,
+  },
+};

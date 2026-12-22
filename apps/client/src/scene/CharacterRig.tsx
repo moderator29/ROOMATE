@@ -589,8 +589,19 @@ function GlbRig({
         // parks the body on the rest pose, which this rig authored facing away
         // from the camera, so the correction fades in exactly as the stance does.
         body.rotation.y = (STAGE_FACING[characterId] ?? 0) * spineHold.current;
+        /*
+         * Weight, before the feet are held so they stay down through it: he
+         * carries himself forward at a run, and every start, stop and turn is
+         * a push his body leans into and settles from.
+         */
+        const weight = walkRig.current?.weigh(delta, speed, motion.current.facing);
+        /* Put somewhere new, facing another way: he did not turn to get there. */
+        const placed = walkRig.current?.placed ?? false;
         const turn =
-          delta > 0 ? shortestTurn(lastFacing.current, motion.current.facing) / delta : 0;
+          delta > 0 && !placed
+            ? shortestTurn(lastFacing.current, motion.current.facing) / delta
+            : 0;
+        if (placed) headLead.current = 0;
         lastFacing.current = motion.current.facing;
         turning.current = turn;
         carriedWeight.current = MathUtils.damp(
@@ -624,12 +635,6 @@ function GlbRig({
           GAIT_FEEL.headLeadRate,
           delta,
         );
-        /*
-         * Weight, before the feet are held so they stay down through it: he
-         * carries himself forward at a run, and every start, stop and turn is
-         * a push his body leans into and settles from.
-         */
-        const weight = walkRig.current?.weigh(delta, speed, motion.current.facing);
         carried.current = MathUtils.damp(
           carried.current,
           MathUtils.clamp(speed / MOVEMENT.runSpeed, 0, 1) * BODY_FEEL.leanPitchAtRun,

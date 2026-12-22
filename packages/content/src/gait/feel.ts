@@ -39,8 +39,12 @@ export const GAIT_FEEL = {
   stanceReach: 0.8,
   /** How fast the speed the gait reads follows the ground really covered, reciprocal seconds. */
   speedFollow: 14,
-  /** A move of more than this in one frame is a cut, not a step, metres. */
-  cutM: 1.2,
+  /**
+   * Further in one frame than this speed would take him, metres a second,
+   * and this much over, metres: he was put there and did not walk. A little
+   * over the run, and wider than a small correction from the server.
+   */
+  placed: { fastest: 5, slackM: 0.15 },
   /** Ground speed that counts as on the move, starting and stopping, metres a second. */
   moveAbove: 0.12,
   moveBelow: 0.05,
@@ -96,8 +100,6 @@ export const GAIT_FEEL = {
     hopFrom: 2.9,
     hopM: 0.06,
     hopSeconds: 0.36,
-    /** Further than this in a frame and he was put there: no easing, metres. */
-    placedM: 1,
   },
   /**
    * His manner is his from this speed up, metres a second: a stroll is where
@@ -120,6 +122,12 @@ export const GAIT_FEEL = {
   headLeadMost: 0.5,
   headLeadRate: 9,
   lock: {
+    /**
+     * A frame longer than this, seconds, takes the floor from under a planted
+     * foot faster than a leg can follow: on the move his feet then go by the
+     * clip, which always has one of them down.
+     */
+    slowFrame: 0.05,
     /** How far through its swing a lifted foot has given up where it was planted for the clip's path. */
     carry: 0.35,
     /** And how fast one lifted early, because the leg ran out, gets there: reciprocal seconds. */

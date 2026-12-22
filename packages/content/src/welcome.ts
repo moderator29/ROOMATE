@@ -38,10 +38,9 @@ export const WELCOME_COPY = {
   'front.flat.tidy': 'Tidy {percent}',
   'front.flat.balance': 'Kitty {amount}',
 
-  'front.streak.heading': 'Nights in',
+  'front.streak.heading': 'Days played',
   'front.streak.none': 'None yet. The sofa is free.',
-  'front.streak.count': '{days} in a row',
-  'front.streak.best': 'Best {best}',
+  'front.streak.count': '{days} so far',
   'front.next.heading': 'Next up',
   'front.next.rentIn': 'Rent in {days} days',
   'front.next.rentTomorrow': 'Rent is due tomorrow',

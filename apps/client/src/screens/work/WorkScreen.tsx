@@ -164,10 +164,11 @@ export function WorkScreen(): React.JSX.Element {
     testId: 'work-screen',
   } as const;
 
-  if (run !== null) {
+  const played = done?.slip.played === true ? done : null;
+  if (run !== null || played !== null) {
     return (
       <ScreenSheet {...sheet}>
-        <ShiftRunView run={run} />
+        <ShiftRunView run={run} played={played} />
       </ScreenSheet>
     );
   }

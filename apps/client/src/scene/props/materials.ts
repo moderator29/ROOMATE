@@ -304,6 +304,38 @@ function polished(colour: string, glass: boolean, vertexColors = false): MeshSta
   return material;
 }
 
+/** The edge of a clear thing seen side on: how it is tinted, how solid it gets, and how thin it is. */
+export interface GlassEdge {
+  readonly colour: string;
+  readonly opacity: number;
+  readonly power: number;
+}
+
+/**
+ * Clear plastic with an edge to it. Glass alone is one faint tint all over,
+ * and an empty bottle in front of a shirt was not there; real plastic is
+ * seen by its sides, where one looks along it and not through.
+ */
+export function edgedGlass(edge: GlassEdge): MeshStandardMaterial {
+  const material = polished(UNPAINTED, true, true);
+  const plain = material.onBeforeCompile.bind(material);
+  const tint = { value: new Color(edge.colour) };
+  material.onBeforeCompile = (shader, renderer) => {
+    plain(shader, renderer);
+    shader.uniforms['uEdge'] = tint;
+    shader.fragmentShader = `uniform vec3 uEdge;\n${shader.fragmentShader}`.replace(
+      '#include <normal_fragment_maps>',
+      `#include <normal_fragment_maps>
+  float edge = pow(1.0 - abs(dot(normal, normalize(vViewPosition))), ${edge.power.toFixed(2)});
+  diffuseColor.rgb = mix(diffuseColor.rgb, uEdge, edge);
+  diffuseColor.a = mix(diffuseColor.a, ${edge.opacity.toFixed(2)}, edge);`,
+    );
+  };
+  material.customProgramCacheKey = () =>
+    `roomate-edged-glass|${String(edge.power)}|${String(edge.opacity)}`;
+  return material;
+}
+
 function light(colour: string, sway: boolean, vertexColors = false): MeshStandardMaterial {
   const material = physical(colour, 'matte', vertexColors);
   material.onBeforeCompile = (shader) => {

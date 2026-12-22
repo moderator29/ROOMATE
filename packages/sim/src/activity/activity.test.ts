@@ -115,9 +115,9 @@ describe('the desk', () => {
   it('puts a slotted activity in the next slot, and a walk-up now', () => {
     const walkUp = booked();
     expect(walkUp.startsAt).toBe(NOON_MINUTE);
-    const film = booked({ activityId: 'cinema', now: { day: 2, minuteOfDay: 12 * 60 + 5 } });
-    expect(film.startsAt).toBe(1440 + 14 * 60);
-    expect(film.endsAt - film.startsAt).toBe(activityMinutes(def('cinema')));
+    const lanes = booked({ activityId: 'bowling', now: { day: 2, minuteOfDay: 12 * 60 + 5 } });
+    expect(lanes.startsAt).toBe(1440 + 12 * 60 + 30);
+    expect(lanes.endsAt - lanes.startsAt).toBe(activityMinutes(def('bowling')));
   });
 
   it('never starts a walk-up that would run past closing', () => {
@@ -267,21 +267,21 @@ describe('finishing', () => {
 
 describe('leaving', () => {
   it('refunds a cancelled booking before the start where the venue does', () => {
-    const film = markPaid(
-      booked({ activityId: 'cinema', now: { day: 2, minuteOfDay: 12 * 60 + 5 } }),
+    const lanes = markPaid(
+      booked({ activityId: 'bowling', now: { day: 2, minuteOfDay: 12 * 60 + 5 } }),
     );
-    const gone = leaveActivity(film, film.startsAt - 1, false);
+    const gone = leaveActivity(lanes, lanes.startsAt - 1, false);
     expect(gone).toEqual({
       ok: true,
       session: null,
-      refundMinor: film.priceMinor,
+      refundMinor: lanes.priceMinor,
       way: 'cancelled',
     });
   });
 
   it('never refunds an unpaid booking, since nothing was taken', () => {
-    const film = booked({ activityId: 'cinema', now: { day: 2, minuteOfDay: 12 * 60 + 5 } });
-    const gone = leaveActivity(film, film.startsAt - 1, false);
+    const lanes = booked({ activityId: 'bowling', now: { day: 2, minuteOfDay: 12 * 60 + 5 } });
+    const gone = leaveActivity(lanes, lanes.startsAt - 1, false);
     expect(gone.ok && gone.refundMinor).toBe(0);
   });
 

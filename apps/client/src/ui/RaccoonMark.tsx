@@ -1,8 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { getCharacter, type CharacterId } from '@roomate/content';
 import { FlatRaccoon } from './FlatRaccoon.tsx';
 import { moodPortrait, type MoodFace } from './moodFaces.ts';
 import styles from './RaccoonMark.module.css';
+
+/** Longer than the portrait's fade (`--dur-base`): the drawing stays until it is covered. */
+const COVERED_MS = 400;
 
 export interface RaccoonMarkProps {
   readonly characterId: CharacterId;
@@ -29,7 +32,7 @@ function portraitSource(characterId: CharacterId, variant: 'head' | 'body'): str
  * had to learn anything new — the props are the ones they were already
  * passing.
  *
- * Underneath it, always, is `FlatRaccoon`: the vector raccoon this component
+ * Underneath it, until it has arrived, is `FlatRaccoon`: the vector raccoon this component
  * used to be. The portrait is a file on the network, so there is a frame or
  * two — or a whole slow connection — where there is nothing to show, and a
  * hole where a face goes is the one thing worse than a drawing of one. The
@@ -37,6 +40,8 @@ function portraitSource(characterId: CharacterId, variant: 'head' | 'body'): str
  * character's own two colours, and the portrait fades up over it. If the
  * portrait never arrives, or a character has no model yet to render one
  * from, the drawing is simply what you see and nothing announces a failure.
+ * Once the portrait is up the drawing goes: the two are not the same outline,
+ * and its tail and paws stuck out from behind a full-length render.
  */
 export function RaccoonMark({
   characterId,
@@ -48,7 +53,27 @@ export function RaccoonMark({
   const character = getCharacter(characterId);
   const label = title ?? character.name;
   const [shown, setShown] = useState(false);
+  const [covered, setCovered] = useState(false);
   const [missing, setMissing] = useState(false);
+
+  /* Another raccoon in the same place starts again from his own drawing. */
+  const [drawnFor, setDrawnFor] = useState(characterId);
+  if (drawnFor !== characterId) {
+    setDrawnFor(characterId);
+    setShown(false);
+    setCovered(false);
+    setMissing(false);
+  }
+
+  useEffect(() => {
+    if (!shown) return undefined;
+    const timer = window.setTimeout(() => {
+      setCovered(true);
+    }, COVERED_MS);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [shown]);
 
   // No model, no portrait: the raccoons still being made have only the
   // drawing, and asking the network for a file we know is not there would
@@ -73,9 +98,10 @@ export function RaccoonMark({
          at 30 pixels is not an argument. */
       data-portrait={shown ? 'rendered' : 'drawn'}
     >
-      <FlatRaccoon characterId={characterId} variant={variant} size={size} />
+      {covered ? null : <FlatRaccoon characterId={characterId} variant={variant} size={size} />}
       {portrait === null ? null : (
         <img
+          key={portrait}
           className={shown ? `${styles.portrait} ${styles.shown}` : styles.portrait}
           src={portrait}
           alt=""

@@ -13,8 +13,8 @@
  * - How many are out follows `CROWD_DENSITY_BY_HOUR`, decided as a group
  *   comes back, so nobody vanishes in sight when the hour turns.
  * - Nobody is drawn in a stall, a parked car, a moving vehicle or a cast
- *   member: the same `outOfBlocks`, `clearOfVehicles`, `clearOfCast` the
- *   townsfolk answer to.
+ *   member: the same `outOfBlocks` and `standClear`
+ *   the townsfolk answer to.
  *
  * - At a corner or a mid-block zebra, some groups cross (`PASSER_CROSSING`):
  *   to the kerb, waiting there facing the far side until the junction's
@@ -28,12 +28,11 @@
 
 import { CITY_PASSERS, CROWD_DENSITY_BY_HOUR, PASSER_CROSSING, SNOW_CREW } from '@roomate/content';
 import {
-  clearOfCast,
-  clearOfVehicles,
   createRng,
   makeCitizens,
   nextRandom,
   outOfBlocks,
+  standClear,
   secondsUntilWalk,
   signalAt,
   seedFromString,
@@ -70,6 +69,8 @@ interface Kerb {
 /** A group on its way over: to the kerb, waiting there, or on the zebra. */
 interface Crossing {
   readonly kerb: Kerb;
+  /** Which of the kerb's waiting places is theirs (`PASSER_CROSSING.waits`). */
+  readonly wait: number;
   stage: 'kerb' | 'wait' | 'over';
   from: { x: number; z: number };
   /** Metres covered of the current stage's straight line. */
@@ -77,6 +78,7 @@ interface Crossing {
   /** At a plain zebra: seconds of looking each way left. */
   look: number;
 }
+const NO_CAST: readonly CrowdCastSpot[] = [];
 const DENSIEST = Math.max(...CROWD_DENSITY_BY_HOUR);
 /** Points sampled along every ring this often, for choosing where a group comes back. */
 const SAMPLE_M = 4;
@@ -343,6 +345,8 @@ export function createPassers(
     group.lane = group.dir * P.welcome.laneM;
     group.cross = null;
     group.carry = P.welcome.carry[host % P.welcome.carry.length] ?? null;
+    /* New people: whoever was out behind the card does not have to walk there first. */
+    group.visit += 1;
   };
 
   let density = 1;
@@ -399,21 +403,75 @@ export function createPassers(
     return person;
   };
 
+  /**
+   * One of a group, where their line puts them once they are clear of
+   * everything, and walked there: `stride` for the way they were going and a
+   * side step at `giveWayMps` on top. Put there at once, they jumped a metre
+   * at every corner and whenever somebody they gave room to turned.
+   */
+  const placed = (
+    id: string,
+    index: number,
+    lineX: number,
+    lineZ: number,
+    stride: number,
+    dt: number,
+    vehicles: readonly CrowdVehicle[],
+    cast: readonly CrowdCastSpot[],
+  ): Live | null => {
+    const isNew = !records.has(id);
+    const person = personFor(id, index);
+    if (person === null) return null;
+    const outOf = outOfBlocks(ground.blocks, lineX, lineZ);
+    let { x, z } = standClear(ground.blocks, vehicles, cast, outOf.x, outOf.z);
+    if (!isNew) {
+      const dx = x - person.x;
+      const dz = z - person.z;
+      const far = Math.hypot(dx, dz);
+      const most = stride + P.giveWayMps * dt;
+      if (far > most) {
+        const kept = outOfBlocks(
+          ground.blocks,
+          person.x + (dx / far) * most,
+          person.z + (dz / far) * most,
+        );
+        /* Held up against a stall or a parked car his line goes through: he is let past it. */
+        const held = Math.hypot(kept.x - person.x, kept.z - person.z) < most * P.heldShare;
+        if (!held) ({ x, z } = standClear(ground.blocks, vehicles, NO_CAST, kept.x, kept.z));
+      }
+    }
+    person.x = x;
+    person.z = z;
+    return person;
+  };
+
   const live = new Set<string>();
 
-  /** Where a group waits at a kerb: spread along it by its own lane, so two groups stand side by side. */
-  const kerbSpot = (
-    group: Group,
-    end: { readonly x: number; readonly z: number },
-    kerb: Kerb,
-  ): { x: number; z: number } => {
-    const dx = kerb.far.x - kerb.near.x;
-    const dz = kerb.far.z - kerb.near.z;
-    const len = Math.hypot(dx, dz) || 1;
-    /* Along the kerb: across the way over. */
-    const spread = group.lane * X.spreadM;
-    return { x: end.x - (dz / len) * spread, z: end.z + (dx / len) * spread };
+  /** Where a group stands at either end of its way over: on the right, and back from the kerb while it waits. */
+  const kerbSpot = (cross: Crossing, at: 'near' | 'far'): { x: number; z: number } => {
+    const { near, far } = cross.kerb;
+    const len = Math.hypot(far.x - near.x, far.z - near.z) || 1;
+    const dx = (far.x - near.x) / len;
+    const dz = (far.z - near.z) / len;
+    const { right = 0, back = 0 } = X.waits[cross.wait] ?? {};
+    const off = at === 'near' ? back : 0;
+    const end = cross.kerb[at];
+    return { x: end.x + dz * right - dx * off, z: end.z - dx * right - dz * off };
   };
+
+  /** The first waiting place at a kerb nobody is on or on their way to, or -1. */
+  const freeWait = (kerb: Kerb): number =>
+    X.waits.findIndex(
+      (_, wait) =>
+        !groups.some(
+          ({ cross }) =>
+            cross !== null &&
+            cross.stage !== 'over' &&
+            cross.kerb.crossing === kerb.crossing &&
+            cross.kerb.near === kerb.near &&
+            cross.wait === wait,
+        ),
+    );
 
   /** A group that has just walked past a zebra's kerb may decide to cross there. */
   const maybeCross = (group: Group, ring: Ring, before: number): void => {
@@ -426,9 +484,12 @@ export function createPassers(
     for (const kerb of kerbs) {
       if (mod(kerb.s - from) > span) continue;
       if (roll() >= X.chance) return;
+      const wait = freeWait(kerb);
+      if (wait < 0) return;
       along(ring, group.s, at);
       group.cross = {
         kerb,
+        wait,
         stage: 'kerb',
         from: { x: at.x, z: at.z },
         done: 0,
@@ -445,7 +506,7 @@ export function createPassers(
     const { kerb } = cross;
     const nodeId = crossings[kerb.crossing]?.nodeId ?? null;
     if (cross.stage === 'kerb') {
-      const to = kerbSpot(group, kerb.near, kerb);
+      const to = kerbSpot(cross, 'near');
       cross.done += group.pace * dt;
       if (cross.done >= Math.hypot(to.x - cross.from.x, to.z - cross.from.z)) {
         cross.stage = 'wait';
@@ -470,7 +531,7 @@ export function createPassers(
     /* On the road: finish, hurrying once the figure flashes. */
     const flashing =
       nodeId !== null && clock !== undefined && signalAt(nodeId, clock).walk !== 'walk';
-    const to = kerbSpot(group, kerb.far, kerb);
+    const to = kerbSpot(cross, 'far');
     cross.done += group.pace * (flashing ? X.hurry : 1) * dt;
     if (cross.done >= Math.hypot(to.x - cross.from.x, to.z - cross.from.z)) {
       group.ring = kerb.farRing;
@@ -485,6 +546,7 @@ export function createPassers(
   const placeCrossing = (
     group: Group,
     g: number,
+    dt: number,
     vehicles: readonly CrowdVehicle[],
     cast: readonly CrowdCastSpot[],
     clock: number | undefined,
@@ -493,8 +555,7 @@ export function createPassers(
     if (cross === null) return;
     const { kerb } = cross;
     const waiting = cross.stage === 'wait';
-    const target =
-      cross.stage === 'over' ? kerbSpot(group, kerb.far, kerb) : kerbSpot(group, kerb.near, kerb);
+    const target = kerbSpot(cross, cross.stage === 'over' ? 'far' : 'near');
     const from = waiting ? target : cross.from;
     const len = Math.hypot(target.x - from.x, target.z - from.z);
     const k = len > 0 ? Math.min(1, cross.done / len) : 1;
@@ -521,17 +582,17 @@ export function createPassers(
       const side = group.size === 1 ? 0 : m === 2 ? 0 : m === 0 ? -0.5 : 0.5;
       const back = m === 2 ? P.behindM : 0;
       const lateral = side * P.besideM;
-      const outOf = outOfBlocks(
-        ground.blocks,
+      const person = placed(
+        id,
+        20_000 + g * 3 + m,
         baseX + tz * lateral - tx * back,
         baseZ - tx * lateral - tz * back,
+        group.pace * (hurry ? X.hurry : 1) * dt,
+        dt,
+        vehicles,
+        cast,
       );
-      const clearCast = clearOfCast(cast, outOf.x, outOf.z);
-      const clear = clearOfVehicles(vehicles, clearCast.x, clearCast.z);
-      const person = personFor(id, 20_000 + g * 3 + m);
       if (person === null) continue;
-      person.x = clear.x;
-      person.z = clear.z;
       person.speed = waiting ? 0 : group.pace * (hurry ? X.hurry : 1);
       person.workwear = null;
       delete person.carry;
@@ -599,7 +660,7 @@ export function createPassers(
       people.length = 0;
       live.clear();
       groups.forEach((group, g) => {
-        const ring = rings[group.ring];
+        let ring = rings[group.ring];
         if (ring === undefined) return;
         along(ring, group.s, at);
         if (group.out) {
@@ -617,6 +678,8 @@ export function createPassers(
         }
         if (group.cross !== null) {
           stepCrossing(group, dt, signalClock);
+          /* Over the road, they are on the far pavement's ring from this frame on. */
+          ring = rings[group.ring] ?? ring;
         } else if (group.stopped > 0) {
           group.stopped = Math.max(0, group.stopped - dt);
         } else {
@@ -629,7 +692,7 @@ export function createPassers(
           if (!group.gritter) maybeCross(group, ring, before);
         }
         if (group.cross !== null) {
-          placeCrossing(group, g, vehicles, cast, signalClock);
+          placeCrossing(group, g, dt, vehicles, cast, signalClock);
           return;
         }
         along(ring, group.s, at);
@@ -655,18 +718,24 @@ export function createPassers(
             lateral = inward * P.rainInM + group.lane * P.rainLaneShare + side * P.besideM;
           }
           if (stopped) lateral += inward * P.windowStepM;
-          let x = at.x + nx * lateral - tx * back;
-          let z = at.z + nz * lateral - tz * back;
-          const round = roundPlayer(viewer, x, z, tx, tz);
-          const outOf = outOfBlocks(ground.blocks, round.x, round.z);
-          const clearCast = clearOfCast(cast, outOf.x, outOf.z);
-          const clear = clearOfVehicles(vehicles, clearCast.x, clearCast.z);
-          x = clear.x;
-          z = clear.z;
-          const person = personFor(id, 20_000 + g * 3 + m);
+          const round = roundPlayer(
+            viewer,
+            at.x + nx * lateral - tx * back,
+            at.z + nz * lateral - tz * back,
+            tx,
+            tz,
+          );
+          const person = placed(
+            id,
+            20_000 + g * 3 + m,
+            round.x,
+            round.z,
+            group.pace * dt,
+            dt,
+            vehicles,
+            cast,
+          );
           if (person === null) continue;
-          person.x = x;
-          person.z = z;
           person.speed = stopped ? 0 : group.pace;
           person.workwear = group.gritter ? SNOW_CREW.workwear : null;
           if (group.gritter) person.carry = 'grit';

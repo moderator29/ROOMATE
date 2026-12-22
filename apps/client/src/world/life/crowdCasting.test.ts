@@ -87,3 +87,16 @@ describe('where a model is fetched from', () => {
     }
   });
 });
+
+describe('the shopkeeper in his apron', () => {
+  it('keeps a counter, and is never a passer-by standing beside one', () => {
+    const roles = [undefined, 'early-shift', 'stall-trade', 'desk-hours', 'odd-jobs', 'late-trade'];
+    for (const role of [...roles, 'long-shift', 'night-round', 'small-hours'])
+      for (let i = 0; i < 400; i += 1) {
+        const id = `citizen-${String(i)}`;
+        expect(castFor(id, role)).not.toBe('shopkeeper');
+        expect(castAvoiding(id, role, new Set([castFor(id, role)]))).not.toBe('shopkeeper');
+      }
+    expect(castFor('keeper-mirek', undefined)).toBe('shopkeeper');
+  });
+});

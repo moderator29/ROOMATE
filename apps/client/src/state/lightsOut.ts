@@ -9,24 +9,24 @@
  *
  * It also closes the day on the profile, because a day ending is the one
  * moment where the player's run, their experience and their lifetime
- * counters all move: the streak is touched, the day's score is paid as
+ * counters all move: the night is counted, the day's score is paid as
  * experience, and what the day earned is added to the counters the
  * Mileposts read. That happens once per day and survives a reload, because
  * the day it last happened for is in the save file.
  */
 
 import { levelFor, wrapDay, type DayFacts, type DayWrap, type Txn } from '@roomate/sim';
-import type { Streak } from '@roomate/sim';
+import type { Nights } from '@roomate/sim';
 import { rentOf, type DaySummary, type LedgerLine } from './dayRecap.ts';
 
 /**
- * What the card needs of the player: the experience they have and the run
- * they are on. Named rather than the whole profile, so this module does not
+ * What the card needs of the player: the experience they have and the
+ * nights they have seen out. Named rather than the whole profile, so this module does not
  * go stale every time the save file grows a field.
  */
 export interface DayPlayer {
   readonly xp: number;
-  readonly streak: Streak;
+  readonly nights: Nights;
 }
 
 /**
@@ -82,7 +82,7 @@ export function factsFor(
     friendsSeen: 0,
     xpGained,
     progress: { xp: profile.xp, shownLevel: levelFor(profile.xp) },
-    streak: profile.streak,
+    nights: profile.nights,
     rentMinor: rentOf(summary),
     rentInDays: summary.daysUntilRent,
     levelledUp,

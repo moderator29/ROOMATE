@@ -8,7 +8,8 @@
  * (`state/cabinRide.ts`), then plays a short landing beat and puts
  * him on the halt at Gull Point (`world/coast/play/`). Nothing here buys,
  * charges or refunds anything; the fare was paid at the desk. The trip is
- * for this session only: a reload is home, the way every session starts.
+ * for this session only: a reload is home, the way every session starts,
+ * unless it was the coast's own door that loaded the page again.
  */
 
 import { create } from 'zustand';
@@ -61,7 +62,8 @@ export const useTrip = create<TripStore>((set, get) => {
     globalThis.setTimeout(then, TRIP_BEAT_SECONDS * 1000);
   };
   return {
-    away: null,
+    /* A page loaded again at the coast's own door is still at the coast. */
+    away: usePlace.getState().place === SECOND_CITY ? 'gull-point' : null,
     beat: null,
     flown: null,
     sunburnt: false,
@@ -87,4 +89,10 @@ export const useTrip = create<TripStore>((set, get) => {
       });
     },
   };
+});
+
+/* Turned back at the coast's own door, he is not at the coast. */
+usePlace.subscribe((now) => {
+  if (now.place !== SECOND_CITY && useTrip.getState().away !== null)
+    useTrip.setState({ away: null });
 });

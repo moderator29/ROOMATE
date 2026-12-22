@@ -25,6 +25,8 @@ export type FadeRoom = readonly [number, number, number, number];
 export const NO_ROOM: FadeRoom = [-1e6, 1e6, -1e6, 1e6];
 /** How far into the room from a wall's own line its face, its trim and what hangs on it reach. */
 const WALL_REACH = 0.3;
+/** Where two walls meet, how much of the corner goes with a wall that is taken away: its own thickness. */
+export const WALL_CORNER = 0.16;
 
 /** The shared uniforms, written each frame by `WallFade`. */
 export const wallFadeUniforms = {
@@ -49,10 +51,10 @@ export function wallSpared(point: Vec3, eye: Vec3, room: FadeRoom): boolean {
   const [west, east, north, south] = room;
   /* The corner of a wall the lens is outside of goes with the rest of that wall. */
   const taken =
-    (point[0] < west + WALL_REACH && eye[0] < west) ||
-    (point[0] > east - WALL_REACH && eye[0] > east) ||
-    (point[2] < north + WALL_REACH && eye[2] < north) ||
-    (point[2] > south - WALL_REACH && eye[2] > south);
+    (point[0] < west + WALL_CORNER && eye[0] < west) ||
+    (point[0] > east - WALL_CORNER && eye[0] > east) ||
+    (point[2] < north + WALL_CORNER && eye[2] < north) ||
+    (point[2] > south - WALL_CORNER && eye[2] > south);
   if (taken) return false;
   return (
     (point[0] < west + WALL_REACH && eye[0] > west + WALL_REACH) ||
@@ -117,11 +119,12 @@ if (uFadeStrength > 0.0) {
     (fadeAt.x > uFadeRoom.y - fadeReach && uFadeEye.x < uFadeRoom.y - fadeReach) ||
     (fadeAt.y < uFadeRoom.z + fadeReach && uFadeEye.z > uFadeRoom.z + fadeReach) ||
     (fadeAt.y > uFadeRoom.w - fadeReach && uFadeEye.z < uFadeRoom.w - fadeReach);
+  const float fadeCorner = ${WALL_CORNER.toFixed(3)};
   bool fadeTaken =
-    (fadeAt.x < uFadeRoom.x + fadeReach && uFadeEye.x < uFadeRoom.x) ||
-    (fadeAt.x > uFadeRoom.y - fadeReach && uFadeEye.x > uFadeRoom.y) ||
-    (fadeAt.y < uFadeRoom.z + fadeReach && uFadeEye.z < uFadeRoom.z) ||
-    (fadeAt.y > uFadeRoom.w - fadeReach && uFadeEye.z > uFadeRoom.w);
+    (fadeAt.x < uFadeRoom.x + fadeCorner && uFadeEye.x < uFadeRoom.x) ||
+    (fadeAt.x > uFadeRoom.y - fadeCorner && uFadeEye.x > uFadeRoom.y) ||
+    (fadeAt.y < uFadeRoom.z + fadeCorner && uFadeEye.z < uFadeRoom.z) ||
+    (fadeAt.y > uFadeRoom.w - fadeCorner && uFadeEye.z > uFadeRoom.w);
   if (fadeSpan > 0.001 && (fadeTaken || !fadeSpared)) {
     float before = dot(uFadeFocus.xz - ${VARYING}.xz, fadeLine) / fadeSpan;
     float fade = smoothstep(0.0, 1.0, clamp((before - uFadeMargin) / max(uFadeSoft, 0.001), 0.0, 1.0));

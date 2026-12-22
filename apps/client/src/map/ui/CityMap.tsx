@@ -10,7 +10,13 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AIRPORT_DISTRICT, SEED_CITY, t, type PlaceCategory, HOME_UNIT } from '@roomate/content';
-import { discover, simMinutesFor, type CityPoint, type Measured } from '@roomate/sim';
+import {
+  ancestorOfKind,
+  discover,
+  simMinutesFor,
+  type CityPoint,
+  type Measured,
+} from '@roomate/sim';
 import { useGameStore } from '../../game/store.ts';
 import { Button, Icon, IconButton, useGround } from '../../kit/index.ts';
 import { useGarage } from '../../state/garage.ts';
@@ -26,9 +32,10 @@ import { isDark, lightAt, paletteAt } from '../draw/colours.ts';
 import type { MapFrame, ScreenPoint } from '../draw/projection.ts';
 import { distanceLabel, hoursStep, mapMinute, openingEdges, openingOf } from '../format.ts';
 import { openNow, ownCarAt, vehiclesAt, whoIsIn } from '../live.ts';
-import { CITY_WITHIN, cityView, cornersOf, districtRecords, placeSpan } from '../cityView.ts';
+import { CITY_WITHIN, cityView, closeUpOf, districtRecords, placeSpan } from '../cityView.ts';
 import { fitView, viewAt } from '../motion.ts';
 import { areaNames, pinPoint, placePins, signposts } from '../pinLayout.ts';
+import { isGround } from '../entry.ts';
 import { openedSince } from '../lifted.ts';
 import { REGISTRY, WALK_KPH, cityOf, playerPoint, recordOf } from '../registry.ts';
 import { streetsAt, walkBetween } from '../streets.ts';
@@ -452,7 +459,7 @@ function OpenMap(): React.JSX.Element {
       const framed = side ? next : { ...next, bottom: sizes.half };
       engineRef.current?.fly(
         record.kind === 'district'
-          ? fitView(cornersOf(record.place), framed, { margin: 18, closest: 2.6 })
+          ? fitView(closeUpOf(record.place), framed, { margin: 18, closest: 2.6 })
           : viewAt(pinPoint(record), placeSpan(record.place, PLACE_SPAN_M), framed),
       );
     },
@@ -509,7 +516,11 @@ function OpenMap(): React.JSX.Element {
   /* Until the clock has run the map reads the hour a day begins at, and so must its sheet. */
   const ground = useGround(begun ? 'clock-live' : 'day');
   const canGo =
-    selected?.stage === 'open' && selected.kind !== 'district' && selected.id !== hereId;
+    selected?.stage === 'open' &&
+    selected.id !== hereId &&
+    /* A district is somewhere to go when a trip puts you down on its own ground. */
+    (selected.kind !== 'district' ||
+      (ancestorOfKind(place, 'district') !== selected.place && isGround(selected.place)));
 
   /* ---------- The sheet's own parts ---------- */
 

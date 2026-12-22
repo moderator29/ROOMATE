@@ -21,6 +21,7 @@ import { districtEntry } from '../entry.ts';
 import { REGISTRY } from '../registry.ts';
 import { DISTRICT_ACCENT } from './colours.ts';
 import { HERO_AREAS, HERO_ROADS, HERO_SOLIDS, heroTrees, landmarksIn, placeAt } from './heroes.ts';
+import { inPark, parkAreas, parkPaths, parkSolids, parkTrees } from './greenPark.ts';
 import { KIT_DISTRICTS } from './kitDistricts.ts';
 import { DECKS, WATERS, countryside } from './land.ts';
 import { sketchOf, type Clear } from './planned.ts';
@@ -89,6 +90,7 @@ function build(): CityDrawing {
     (own: string | null): Clear =>
     (x, z, margin) =>
       !onRiver(x, z, margin + 3) &&
+      !inPark(x, z, margin) &&
       ROADS.every((road) => clearOf(road.points, x, z, road.width / 2 + road.pavement + margin)) &&
       HERO_SOLIDS.every(
         (solid) =>
@@ -270,6 +272,7 @@ function build(): CityDrawing {
   const SOLIDS: readonly DrawnSolid[] = [
     ...KIT_SOLIDS,
     ...HERO_SOLIDS,
+    ...parkSolids(),
     ...SKETCHES.flatMap((sketch) => sketch.solids),
     ...SUBURBS.solids,
   ];
@@ -293,6 +296,7 @@ function build(): CityDrawing {
     ...meadowTrees(),
     ...bankTrees(),
     ...heroTrees(ROW.square),
+    ...parkTrees(),
     ...SKETCHES.flatMap((sketch) => sketch.trees),
     ...SUBURBS.trees,
   ];
@@ -307,12 +311,14 @@ function build(): CityDrawing {
       ...DECKS,
       ...ROW_AREAS,
       ...HERO_AREAS,
+      ...parkAreas(),
     ].map(asItsDistrict),
     roads: [
       ...SUBURBS.roads,
       ...SKETCHES.flatMap((sketch) => sketch.roads),
       ...ROADS,
       ...HERO_ROADS,
+      ...parkPaths(),
     ]
       .map(asItsDistrict)
       /* A road on the plan has no name to follow and carries nobody. */

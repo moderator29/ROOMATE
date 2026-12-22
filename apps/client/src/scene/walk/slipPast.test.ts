@@ -3,7 +3,7 @@ import { GAIT_FEEL } from '@roomate/content';
 import { bodyAt, type BodyHere } from '../bodiesHere.ts';
 import { slipPast } from './slipPast.ts';
 
-const body = (x: number, z: number): BodyHere => bodyAt('boss', true, { x, z, facing: 0 });
+const body = (x: number, z: number): BodyHere => bodyAt('gymbro', false, { x, z, facing: 0 });
 const he = { x: 0, z: 0, facing: 0 };
 
 describe('slipping past somebody', () => {

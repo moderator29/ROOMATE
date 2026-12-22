@@ -74,7 +74,7 @@ test('a brand new player walks the whole flow', async ({ page }) => {
   await throughTheDoor(page);
   await page.getByTestId('play-button').click();
   await expect(page.getByTestId('flat-screen')).toBeVisible({ timeout: 60_000 });
-  await expect(page.getByTestId('flat-coach')).toContainText('Learn to move', { timeout: 60_000 });
+  await expect(page.getByTestId('flat-coach')).toContainText('Find your feet', { timeout: 60_000 });
 
   // And the creator is still there, one tap from the title screen.
   await page.goto('/#create');

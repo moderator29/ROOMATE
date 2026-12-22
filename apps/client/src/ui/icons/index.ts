@@ -154,6 +154,7 @@ export const MessageSquare = familyIcon(Lucide.MessageSquare);
 export const MessageSquarePlus = familyIcon(Lucide.MessageSquarePlus);
 export const Mic = familyIcon(Lucide.Mic);
 export const MicOff = familyIcon(Lucide.MicOff);
+export const GlassWater = familyIcon(Lucide.GlassWater);
 export const Milk = familyIcon(Lucide.Milk);
 export const Minus = familyIcon(Lucide.Minus);
 export const MonitorSmartphone = familyIcon(Lucide.MonitorSmartphone);

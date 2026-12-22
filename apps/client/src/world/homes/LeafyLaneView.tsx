@@ -145,7 +145,7 @@ export function LeafyLaneView({
             />
           ))
         : null}
-      {life ? <LaneCars lane={lane} /> : null}
+      {life ? <LaneCars lane={lane} hour={hour} /> : null}
       {life ? <LaneFolk lane={lane} /> : null}
     </group>
   );

@@ -153,6 +153,11 @@ export interface SceneryProps {
    * changes and is kept between frames (`render/stillCasters.ts`).
    */
   readonly still?: boolean;
+  /**
+   * Set for props seen from far off: each is drawn from its built parts,
+   * merged with the rest, instead of from its own model.
+   */
+  readonly plain?: boolean;
 }
 
 const NO_SWAP: MaterialSwap = {};
@@ -171,6 +176,7 @@ export function Scenery({
   walls = NO_WALLS,
   swap = NO_SWAP,
   still = false,
+  plain = false,
 }: SceneryProps): React.JSX.Element {
   const { merged, wallMeshes, moving, modelled } = useMemo(() => {
     const placed: PlacedPart[] = structure.map((p) => ({ ...p, part: swapped(p.part, swap) }));
@@ -192,7 +198,7 @@ export function Scenery({
        * A kind with an approved model is drawn from it (`drawnAs.ts`), keeping
        * only its contact shadow and any light pool from the build.
        */
-      const model = modelInRoom(object, built);
+      const model = plain ? undefined : modelInRoom(object, built);
       if (model !== undefined) {
         real.push({ object, model });
         /* The model is the fitting; the warm pool it throws on the floor stays built. */
@@ -240,7 +246,7 @@ export function Scenery({
       moving: [...byObject.values()],
       modelled: real,
     };
-  }, [objects, structure, swap, walls]);
+  }, [objects, plain, structure, swap, walls]);
 
   useEffect(() => () => merged.forEach((m) => m.geometry.dispose()), [merged]);
   useEffect(() => () => wallMeshes.forEach((m) => m.geometry.dispose()), [wallMeshes]);

@@ -28,7 +28,7 @@ export const COLLECTIONS_TEXT = {
     },
     media: {
       title: 'Media',
-      lede: 'Clips and stills, all captured from the game as it runs.',
+      lede: "Clips and stills. Staged with the game's own characters and street.",
     },
   },
   playable: 'Playable',

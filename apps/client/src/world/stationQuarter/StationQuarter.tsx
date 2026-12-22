@@ -25,6 +25,7 @@ import { useStationMaterials } from '../rail/stationMaterials.ts';
 import { StageRaccoon } from '../recs/StageRaccoon.tsx';
 import { Quarter } from './Quarter.tsx';
 import { PLATFORM_TOP, Viaduct } from './Viaduct.tsx';
+import { lightHour } from '../winter/light.ts';
 
 const DAY = 1440;
 const Q = STATION_QUARTER;
@@ -92,7 +93,7 @@ function streetSpots(): PersonSpot[] {
 }
 
 function Scene({ minuteOfDay, frozen, viewer, raccoon }: DistrictSceneProps): React.JSX.Element {
-  const hours = minuteOfDay / 60;
+  const hours = lightHour(minuteOfDay / 60);
   const night = hours < 5.5 || hours > 19.4;
   const minuteRef = useRef(DAY + minuteOfDay);
   const materials = useStationMaterials(night);

@@ -31,6 +31,17 @@ export class Batch {
     return this.parts.length;
   }
 
+  /** Adds a geometry that already carries a colour for every vertex (taken over: do not reuse it). */
+  addPainted(geometry: BufferGeometry): void {
+    const g = geometry.index === null ? geometry : geometry.toNonIndexed();
+    if (g !== geometry) geometry.dispose();
+    if (g.getAttribute('uv') === undefined) {
+      const count = g.getAttribute('position').count;
+      g.setAttribute('uv', new BufferAttribute(new Float32Array(count * 2), 2));
+    }
+    this.parts.push(g);
+  }
+
   /** Adds a geometry (taken over: do not reuse it) with an optional colour. */
   add(geometry: BufferGeometry, colour: Color = WHITE): void {
     const g = geometry.index === null ? geometry : geometry.toNonIndexed();

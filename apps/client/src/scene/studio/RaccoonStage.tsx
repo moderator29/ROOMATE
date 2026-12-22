@@ -384,6 +384,7 @@ export function RaccoonStage({
 
   return (
     <Canvas
+      resize={{ offsetSize: true }}
       camera={{ position: [0, LENS.eye, LENS.distance], fov: STAGE_SHOW.lens.fov }}
       dpr={[1, 2]}
       gl={{ antialias: true, alpha: true }}

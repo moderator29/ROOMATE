@@ -66,6 +66,11 @@ const PassingSheet = lazy(async () => {
   return { default: module.PassingSheet };
 });
 
+const CastSheet = lazy(async () => {
+  const module = await import('./CastSheet.tsx');
+  return { default: module.CastSheet };
+});
+
 const WalkStrip = lazy(async () => {
   const module = await import('./WalkStrip.tsx');
   return { default: module.WalkStrip };
@@ -149,6 +154,14 @@ export function DevRoutes({
     return (
       <Suspense fallback={<SceneLoading />}>
         <PassingSheet query={query} />
+      </Suspense>
+    );
+  }
+
+  if (query.has('cast')) {
+    return (
+      <Suspense fallback={<SceneLoading />}>
+        <CastSheet query={query} />
       </Suspense>
     );
   }

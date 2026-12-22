@@ -4,7 +4,7 @@ import { CoachMark, type CoachAnchor } from '../ui/index.ts';
 import { useGameStore } from '../game/store.ts';
 import { useProfile } from '../state/profile.ts';
 import { useFlatCoachStep } from '../state/welcome.ts';
-import { FLAT_STEP_COUNT, flatStepNumber, type WelcomeStepId } from '../state/welcomeSteps.ts';
+import type { WelcomeStepId } from '../state/welcomeSteps.ts';
 import { useToasts } from '../state/toasts.ts';
 
 /** Which control each in-flat step points at. */
@@ -73,9 +73,6 @@ export function FlatCoach({ paused }: FlatCoachProps): React.JSX.Element | null 
         skipWelcome();
         push(t('welcome.skip.toast'));
       }}
-      stepNumber={flatStepNumber(step.id)}
-      stepCount={FLAT_STEP_COUNT}
-      progressLabel={t('welcome.progress')}
       testId="flat-coach"
     />
   );

@@ -4262,11 +4262,21 @@ Decided by the coordinator under the founder's delegation ("any big decisions pl
 - **Brows keep their own colour** on every raccoon. **Flat door numbers** use numerals drawn on a 7 by 5 grid, so an 8 is not read as a backwards E.
 - **Graphics tiers never change what is solid.** Collision takes no tier, so two players in one place always meet the same furniture.
 - **Two bodies are never in the same place.** Roommates ask for elbow room before they use a thing (`elbowRoom.ts`). Staged scenes are walked once before they play and everybody is given a step aside (`keepApart.ts`). In live play indoors the same rule runs each frame (`makeWay.ts`).
-- **In live play only the drawing steps aside.** The mover, the server and the quests keep the true position, so a body can never shut anybody in a room. In the corridor, which is narrower than two heads, ears may touch by up to 10 cm.
+- **In live play only the drawing steps aside.** The mover, the server and the quests keep the true position, so a body can never shut anybody in a room.
+- **A passage narrower than two bodies is one at a time** (`packages/sim/src/ai/passage.ts`, tuning in `AI.passage`). The flat's corridor is 0.9 m clear, so two side by side put a head through a wall; the flat is not widened. Whoever came in second steps into the nearest doorway, faces the other, and goes on once they are by. The household always gives way to the player, and nobody waits more than six seconds.
 - **A clip that travels is held on its mark.** `carry` and `push` came with up to 2 m of slide in them.
 - **A scene's walks go round the furniture.** The typed path is kept where it is clear and routed where something stands in it (`roundTheFurniture.ts`), a mark inside a table is moved to the nearest floor, and `bodiesApart.test.ts` fails a scene that stands anybody in a wall or a table. In a doorway a step aside goes along the queue, never into the frame.
 - **Every raccoon is drawn as modelled.** The build in a profile or on a cast member no longer stretches him: size is a camera question. The field stays so old saves load. People in the background may be 5% smaller or bigger, and a child smaller still, by the same amount every way: girth is gone from the crowd.
+- **A head is moved by its own joint** (`scene/tailWeights.ts`, `mendSkin`). The rigger gave face skin to the neck and shoulders, so a face slid up to 18 cm on a walk. Mended once at load on all twenty models and their far levels; the files are untouched. Cloth is the other way about: a collar follows the chest, and is told the height of the body it is on.
+- **A see-through copy of a material is worn only inside the draw** (`scene/arriveSwap.ts`), so nothing can copy one by mistake. Films and pages stepped by hand show a model on the frame it loads.
 - **What is drawn on the floor is solid** if it is 35 cm or taller: `drawnIsSolid.test.ts` asks the obstacles, not the flags, in every interior. A parasol's pole and a pergola's posts are solid and the rest of them is walked under. The flat's bin bag moved beside the counter, because once solid it took the corner sofa's only place.
+- **The world's furniture is cut for raccoons, not people.** A raccoon's leg is half a person's, so on a person's sofa the knees reached the edge only when the hips perched on it. Seat 0.30 m high and 0.35 deep, 0.75 wide for each sitter (width is never scaled down: heads are up to 0.84 across), armrest 0.48; bed 0.34; table 0.56 with 0.50 of knee room; worktop and basin 0.60 with everything used within 0.15 of the front edge; stool 0.45 with a footrest at 0.28; door lever 0.62. One table, in content: `REST.seat.cut` and `REST.cutFor`. Feet that do not reach hang toes down; no leg is stretched.
+- **A seat says its own size:** `seatMeasure(object, seat)` in the sim gives the cushion's height and how far the backrest and the front lip are. `seatMeasure.test.ts` holds it to the drawn furniture and fails any new seat over 0.34 high or 0.40 deep. Seats built before the ruling are listed there by place and kind, and come off the list as they are recut.
+- **The Boss's own map is brought to his approved sheet, not corrected by a light.** His bake was a fifth too light and too grey, and the 0.42 exposure that hid it left his muzzle white. `tools/characters/regrade-to-sheet.ts` moves the picture inside the file to the patches measured in `sheets/boss.json`; no geometry changes, and the untouched files stay in `assets/characters/original/raccoon/`. With a right map he takes neither the exposure nor the shared saturation lift, which had turned him orange.
+- **The room's reflected light on a raccoon is 0.15, not 1.15.** At 1.15 it was a grey wash over every colour in the cast.
+- **A place is laid out in any size and cut to a raccoon's once, by `cutToSize`** (`packages/content/src/furniture/`): seats to 0.30 m, tables 0.56, worktops and desks 0.60, a bar 0.70 with 0.45 stools. A piece keeps its width and its back where it was, and what stands on it comes down with it. Used by the Overnight, the Mend, the airport, the Forkyard, the plaza, both showrooms and the letting agent. The homes are still to do; the world lane owns them.
+- **Crypto Degen's grin is modelled and stays;** nothing is drawn over it, and his brows carry the feeling.
+- **Brows rest on the top of a pair of shades with their slant kept,** never drawn across the lens; none is drawn on a hat, hood or headband.
 
 ## 22 December 2026: coordinator's rulings of the day
 
@@ -4325,6 +4335,20 @@ The independent audit found play money living in the browser (`profile.coinsMino
 - **Alone, no random scene starts until the player has walked, played 20 seconds of this visit and finished the coach's first two steps** (`COMEDY_TUNING.arrival`, `game/arrival.ts`). The director does not roll at all before then; its first look comes at least 3 sim minutes later, at a minute drawn from the flat's seed. Promised scenes keep their own hour but wait out the 20 seconds too.
 - **Why it happened every time:** a player's flat used the fixed seed `flat-3b`, so the 30% roll on the first tick gave the same scene in second 0 of every new session. A player's visit now draws its own dice; the comedy seed is kept in the flat's save. Tests and previews still name a seed.
 - **While an answer is owed the HUD dims in place**: a press on a resting key nudges the sheet, he slows to a stand, world prompts step out, pause stays live, and the sheet says how long before the game answers for the player.
+
+## 22 December 2026: districts are built from a kit, and Tower Quay is the first (districts lane)
+
+- **Decision.** A district is data: a `DistrictKit` (`packages/content/src/districts/kit/`) of building styles, ground, furniture, signs, trees, light and people, plus a plan of roads, plots, towers and hand-made hero places. The client builds it with `KitStreet` (buildings with real depth: window reveals, sills, cornices, fitted shopfronts, lit rooms), `KitRoads` (the road kit) and a scene of its own for the heroes.
+- **Why.** The founder asked for a very big, furnished world at 8 of 10. A thousand hand-made places cannot be built or drawn; a small number of kits with hand-made heroes can, and each district keeps an identity because its kit differs.
+- **Tower Quay is open.** It is reached by a journey from the map, not yet by a road from Market Row. Its place in the tree (`mainland/riverside/tower-quay`) is the one the layout and Tern House already used.
+
+## 22 December 2026: districts are built from a kit, and Market Row is the first in the game (districts lane)
+
+- **Decision.** A district is data: a `DistrictKit` (`packages/content/src/districts/kit/`) of building styles, ground, furniture, signs, trees, light and people, plus a plan of roads, plots, towers and hand-made hero places. The client builds it with `KitStreet` (buildings with real depth: window reveals, sills, cornices, fitted shopfronts, lit rooms), `KitRoads` (the road kit) and a scene of its own for the heroes.
+- **Why.** The founder asked for a very big, furnished world at 8 of 10. A thousand hand-made places cannot be built or drawn; a small number of kits with hand-made heroes can, and each district keeps an identity because its kit differs.
+- **Tower Quay is still being built.** It is made from the same kit and stays `listed`, so the map draws it dimmed and nobody can travel there until its weight and its winter are done.
+- **Seats are cut for raccoons** everywhere the kit builds one (bench 0.30 m, table 0.52 m, counter 0.78 to 0.80 m), by the coordinator's ruling.
+- **Budget.** A district may cost 150 draw calls and 300,000 triangles in view on the mid tier (`DISTRICT_BUDGET`), the frame lane's numbers. The kit merges per material and drops detail past 70 m.
 
 ## 22 December 2026: a rough model is not sold, and clothes fit by character
 
@@ -4419,4 +4443,15 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **The web between two raccoons' feet is closed on each foot, at load** (`partFeet`, the Boss and the Boss Lady, 16 faces each). The model files are not changed.
 - **Bones are swung in their parent's own space** (`reachFoot`). Under a build scaled unevenly, a turn read off the world matrix put a planted foot up to 3 cm wide from frame to frame; the Gym Bro's feet slid 15 cm through one running corner.
 - **One notice queue** (`acting/notices.ts`): a voice first, then somebody coming close or starting something. Ears prick, then eyes and head go, once, for a second or so (`NOTICE`).
-- **Heavy things change the walk, not the speed** (`CARRY_WEIGHT`). Nothing in the game walks while holding anything yet (`held` is only set while he stands at the job), so this is not seen until a carry exists. And a near shoulder goes back when somebody is passed close (`GAIT_FEEL.pass`).
+- **Heavy things change the walk, not the speed** (`CARRY_WEIGHT`). What he picks up stays in his paw until he is where it belongs or his paws are wanted (`TAKEN_ALONG`): the bin bag goes to the front door, a mug to the sink. It is for drawing only: the chore counts when the pick-up ends. And a near shoulder goes back when somebody is passed close (`GAIT_FEEL.pass`).
+- **He steps up and down kerbs** (`walk/ground.ts`): the body is eased, each foot stands on its own ground, and he hops the kerb at a run. The street gives one height function to everybody drawn on it.
+- **The Boss has one big slow thing of his own**: a belly on its own spring (`FUR_LIFE.belly`), a heel that thuds, and arms held off his sides.
+
+## 22 December 2026, afternoon: eight agents, and rulings on the way
+
+- **Eight agents across all sessions, until he says "round up"** (his words: `docs/refs/chat-prompts/2026-12-22-eight-agents-landing-map.md`). The current ones stay, because they know the work: landing; map with navigation; screens and controls; motion; homes and creation; the city and its places; bodies and hands; speed and light. The other lanes left handoffs in `docs/team/handoff/` on their branches, and their queues moved.
+- **The map shows only what is true.** Flatmates really go out before their faces appear on it: one timetable read by the flat, the street and the map; at least two stay home; nobody leaves a chapter, an event or a rota task.
+- **"Slow is smooth. Smooth is fast." becomes a rule of play.** Who runs with full arms wobbles, plain to see, and may drop one thing he can pick up again. Walking never drops. Never coins, a gift or a story item.
+- **Counters on Market Row serve from the shopfront line** so that a walking lane of 1.48 m stays open. Order of work on the crowd: bodies, then the limits and the lane, then city life.
+- **The courtesy car may have an open sunroof** with his ears in the snow.
+- **Shaders on Market Row: 130 after this merge, over the limit of 127.** The limit stays; the speed lane brings it back.

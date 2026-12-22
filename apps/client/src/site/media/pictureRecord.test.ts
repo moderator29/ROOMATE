@@ -35,7 +35,10 @@ const AWAITING_A_RESHOOT: readonly string[] = [
   'landing/bowl',
 ];
 
-const kept = new Map(Object.entries(record));
+/** What was done on the set of a picture dressed for the camera. Every line of it is filled in. */
+const STAGING = ['sky', 'setPieces', 'placed', 'posed', 'leftOut', 'lamps', 'grade'];
+
+const kept = new Map<string, readonly unknown[]>(Object.entries(record));
 
 /** `stills/flat-960.avif` is the picture `stills/flat`. */
 function pictures(): string[] {
@@ -65,9 +68,22 @@ describe('the pictures the site serves', () => {
 
   it('say what was done to them', () => {
     const odd = [...kept].filter(
-      ([, [state, note]]) => !STATES.includes(state ?? '') || (state === 'retouched' && !note),
+      ([, [state, note]]) => !STATES.includes(String(state)) || (state === 'retouched' && !note),
     );
     expect(odd).toEqual([]);
+  });
+
+  it('own up to everything done on the set of a hero', () => {
+    const heroes = [...kept].filter(([name]) => name.startsWith('landing/hero-'));
+    expect(heroes.length).toBeGreaterThan(0);
+    for (const [name, [, said, staging]] of heroes) {
+      expect(said, name).toMatch(/^The running game's winter street, dressed and lit/);
+      expect(Object.keys(staging ?? {}), name).toEqual(STAGING);
+      expect(
+        Object.values(staging ?? {}).filter((told) => String(told).length === 0),
+        name,
+      ).toEqual([]);
+    }
   });
 
   it('are never retouched, but for the ones waiting for a new shoot', () => {

@@ -20,44 +20,6 @@
    * the accent layer only. Read by `map/ui/*.module.css`;
    * they move onto Lane 5's v2 tokens when those land.
    */
-  --m-ground: #dde7f3;
-  --m-land: #eef3f9;
-  --m-district: #e6edf6;
-  --m-block: #dbe4f0;
-  --m-road: #ffffff;
-  --m-lane: #b9c6d9;
-  --m-building: #d0dbe9;
-  --m-building-edge: #b6c3d6;
-  --m-building-place: #c4d1e2;
-  --m-park: #cfe3c4;
-  --m-surface: rgb(243 247 252 / 97%);
-  --m-surface-raise: #ffffff;
-  --m-surface-hover: #e6edf6;
-  --m-line: rgb(13 23 48 / 10%);
-  --m-shadow: rgb(13 23 48 / 18%);
-  --m-text: #0d1730;
-  --m-text-soft: #37435e;
-  --m-text-faint: #55617d;
-  --m-primary: #0d1730;
-  --m-primary-ink: #ffffff;
-  --m-route: #2f6fd0;
-  --m-you: #2f6fd0;
-  --m-open: #2b8a57;
-  --m-shut: #c2402c;
-  --m-earned: #ffc02e;
-  --m-control: 40px;
-  --m-touch: 44px;
-  --m-chip: 28px;
-  --m-icon: 18px;
-  --m-radius: 12px;
-  --m-radius-s: 8px;
-  --m-gap: 8px;
-  --m-text-s: 0.875rem;
-  --m-text-m: 0.9375rem;
-  --m-text-l: 1.125rem;
-  --m-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
-  --m-fast: 140ms;
-  --m-base: 240ms;
   --m-accent-food: #e88a5a;
   --m-accent-shopping: #b79cf2;
   --m-accent-entertainment: #e76fbf;
@@ -67,14 +29,22 @@
   --m-accent-housing: #d8c7a5;
   --m-accent-services: #a3adb9;
   --m-accent-area: #a3adb9;
-  --m-listed-edge: #a3b1c7;
-  --m-listed-fill: #dfe7f1;
-  --m-listed-hatch: #ccd7e6;
-  --m-building-place-edge: #9dabc2;
-  --m-station: #ffffff;
-  --m-station-listed: #7f8ca6;
-  --m-route-casing: #ffffff;
-  --m-on-accent: #0d1730;
+  /*
+   * The city map (`map/ui`). A pin's colour says what kind of place it is and
+   * is used for nothing else; each carries a white glyph. The drawing itself
+   * is a canvas and keeps its own tables (`map/draw/colours.ts`).
+   */
+  --map-you: #cfe0ff;
+  --map-tail: #a9b2c4;
+  --map-pin-food: #c4551f;
+  --map-pin-shopping: #7b56c9;
+  --map-pin-entertainment: #c23f91;
+  --map-pin-recreation: #2c8a53;
+  --map-pin-transport: #2467b8;
+  --map-pin-health: #0f857c;
+  --map-pin-housing: #8f6632;
+  --map-pin-services: #55617d;
+  --map-pin-area: #55617d;
 
   /* World palette, sampled from reference 04. Owned by the scene work. */
   --c-wall-green: #7ba169;

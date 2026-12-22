@@ -257,6 +257,9 @@ export function HouseScene({
 
   return (
     <Canvas
+      /* Its own box, not its box on the glass: a page comes in a hair small, and a
+         canvas measured then kept a dark strip down its side for the whole visit. */
+      resize={{ offsetSize: true }}
       // three 0.187 dropped the soft variant R3F still asks for by default.
       shadows={{ type: PCFShadowMap }}
       dpr={[1, 2]}

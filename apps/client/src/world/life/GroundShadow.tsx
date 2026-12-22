@@ -28,6 +28,8 @@ import {
   MeshBasicMaterial,
 } from 'three';
 import { GROUND_SHADOW } from '@roomate/content';
+import type { GroundHeight } from '@roomate/world';
+import { FLAT } from '../../scene/walk/ground.ts';
 
 /**
  * A unit-radius fan lying in the XZ plane, opaque at the middle and clear at
@@ -101,12 +103,18 @@ export function shadowMaterial(): MeshBasicMaterial {
 export interface GroundShadowProps {
   /** Where the feet are, rewritten in place every frame. Never a React prop. */
   readonly atRef: { readonly current: { readonly x: number; readonly z: number } };
+  /** How high the ground is at a point: the patch lies on it, whatever he is doing over it. */
+  readonly ground?: GroundHeight;
   /** Multiplies the resting radius: a taller raccoon casts a wider patch. */
   readonly scale?: number;
 }
 
 /** One figure's shadow, following them. */
-export function GroundShadow({ atRef, scale = 1 }: GroundShadowProps): React.JSX.Element {
+export function GroundShadow({
+  atRef,
+  ground = FLAT,
+  scale = 1,
+}: GroundShadowProps): React.JSX.Element {
   const mesh = useRef<Mesh>(null);
   const size = useMemo(() => GROUND_SHADOW.radiusMetres * scale, [scale]);
 
@@ -116,7 +124,7 @@ export function GroundShadow({ atRef, scale = 1 }: GroundShadowProps): React.JSX
     const at = atRef.current;
     disc.position.set(
       at.x - GROUND_SHADOW.offsetMetres,
-      GROUND_SHADOW.heightMetres,
+      GROUND_SHADOW.heightMetres + ground(at.x, at.z),
       at.z - GROUND_SHADOW.offsetMetres,
     );
   });

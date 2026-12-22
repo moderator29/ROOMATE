@@ -50,6 +50,7 @@ import {
   type GoalId,
   type InteriorDef,
   type InteriorObjectDef,
+  type TakenAlong,
   medicineById,
   type PairApproachId,
   type PersonalityId,
@@ -59,6 +60,8 @@ import {
   PICKED_UP,
   bodyClipAt,
   type InteractionDef,
+  outcomeAs,
+  type HandheldOutcome,
   INSULATION,
   weeklyRentForHome,
   QUEST_COPY,
@@ -126,6 +129,8 @@ import {
   resolveChoice,
   resolveConfrontation,
   resolveInteraction,
+  rollHandheld,
+  withHandheldOutcome,
   roommateCatches,
   restFrameFor,
   seatsTaken,
@@ -137,6 +142,8 @@ import {
   showcaseDue,
   startShowcase,
   stepApproach,
+  stillInHand,
+  takenAlong,
   stepHousehold,
   stepNeeds,
   frameStepSeconds,
@@ -203,6 +210,7 @@ import { simHeldNow } from '../state/pause.ts';
 import { nextFlatStep, type WelcomeStepId } from '../state/welcomeSteps.ts';
 import { useQuestsDone } from '../state/questsDone.ts';
 import { debugEnabled } from '../perf/stats.ts';
+import { feltInFlat } from '../screens/larder/feltInFlat.ts';
 import { useLarder } from '../screens/larder/larderStore.ts';
 import {
   answerSolo,
@@ -330,11 +338,15 @@ interface LocalState {
     rest: RestFrame | null;
     /** Absolute sim minute it began, so stopping dead does not cancel it. */
     startedMinute: number;
+    /** How an everyday thing in it went (`HANDHELD_FLOWS`), rolled as it began; or null. */
+    outcome: HandheldOutcome | null;
   } | null;
   /** The walk up to an action, while the flat is driving one. */
   approach: ApproachState | null;
   /** The roommate that walk is towards, when it is a visit and not a verb. */
   visiting: CharacterId | null;
+  /** What he picked up and is still walking about with. */
+  inHand: TakenAlong | null;
   /** What that walk wants the legs to do this frame. */
   steer: MoveInput | null;
   actionEvent: ActionEvent | null;
@@ -601,6 +613,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     action: null,
     approach: null,
     visiting: null,
+    inHand: null,
     steer: null,
     actionEvent: null,
     pendingEvent: null,
@@ -1117,10 +1130,12 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
             verbLabel: state.action.verbLabel,
             objectName: state.action.objectName,
             anim: state.action.effects.anim,
-            clip: bodyClipAt(
-              state.action.effects.interactionId,
-              1 - state.action.remainingMinutes / Math.max(1e-6, state.action.totalMinutes),
-            ),
+            clip:
+              state.action.outcome?.clip ??
+              bodyClipAt(
+                state.action.effects.interactionId,
+                1 - state.action.remainingMinutes / Math.max(1e-6, state.action.totalMinutes),
+              ),
             held: PICKED_UP[state.action.effects.interactionId] ?? null,
             sweptPatch: state.action.effects.sweptPatch ?? null,
             rest: state.action.rest,
@@ -1128,6 +1143,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
             progress: 1 - state.action.remainingMinutes / Math.max(1, state.action.totalMinutes),
           }
         : null,
+      inHand: state.inHand?.tool ?? null,
       approach: state.approach
         ? {
             objectId: state.approach.objectId,
@@ -1320,17 +1336,31 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
         return;
       }
     }
+    /* His paws are wanted: whatever was in them is put down. */
+    state.inHand = null;
+    /*
+     * A thing in the paw can go two ways: rolled here, once, on the flat's
+     * own dice, so the body, the timer and the meters all tell one story.
+     */
+    const went = rollHandheld(state.rng, result.effects.interactionId);
+    state.rng = went.rng;
+    /* As he would do it: The Boss reads the label, The Freeloader leaves the bottle (`MANNERS`). */
+    const outcome =
+      went.outcome === null ? null : outcomeAs(went.outcome, options.playerId ?? 'boss');
+    const effects =
+      outcome === null ? result.effects : withHandheldOutcome(result.effects, outcome);
     // Optimistic: the action shows the instant it is asked for, before any
     // authority has agreed. The server's answer replaces it, it never waits.
     state.action = {
-      effects: result.effects,
+      effects,
+      outcome,
       tag: def?.tag ?? VERB_LABEL[verb],
       label: def?.label ?? VERB_LABEL[verb],
       verbLabel: VERB_LABEL[verb],
       objectName: objectNameOf(home, objectId),
-      remainingMinutes: result.effects.durationMinutes,
-      totalMinutes: result.effects.durationMinutes,
-      rest: restOf(home, objectId, result.effects.anim, playerSeat(objectId, result.effects.anim)),
+      remainingMinutes: effects.durationMinutes,
+      totalMinutes: effects.durationMinutes,
+      rest: restOf(home, objectId, effects.anim, playerSeat(objectId, effects.anim)),
       startedMinute: simMinute(),
     };
     note('start', nowMs);
@@ -1460,6 +1490,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     note('finish', nowMs);
 
     const effects = inFlight.effects;
+    state.inHand = takenAlong(effects.interactionId);
     state.needs = applyNeedDeltas(state.needs, effects.needDeltas);
     state.household = applyInteractionToHousehold(state.household, effects, state.clock.day);
     /* The plug is home, the fan is on: the device answers as the body finishes. */
@@ -1483,6 +1514,8 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       react('mess', 'local');
     }
     catchSnacker(effects.verb);
+    /* The drink that came back up gets a word; the one that went down needs none. */
+    if (inFlight.outcome?.line !== undefined) say(inFlight.outcome.line, nowMs);
     /* The bins taken down by hand empty the bin the flat's comedy smells (COM-153). */
     const solo = useComedy.getState().soloFlat;
     if (solo !== null && emptiesBin(effects.interactionId)) {
@@ -1563,7 +1596,16 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
   function raidTheFridge(): void {
     const larder = useLarder.getState();
     const oldest = contentsOf(larder.larder, 'chiller')[0];
-    if (oldest !== undefined) larder.eatLine(oldest.id, state.clock.day);
+    if (oldest === undefined) return;
+    /* Eating writes the store, and this loop writes over the store: the flat keeps the change itself. */
+    feltInFlat(
+      {
+        awayNeeds: (deltas) => {
+          state.needs = applyNeedDeltas(state.needs, deltas);
+        },
+      },
+      () => larder.eatLine(oldest.id, state.clock.day),
+    );
   }
 
   /**
@@ -1939,6 +1981,10 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       state.z = mover.z;
       state.facing = mover.facing;
       const nowMs = performance.now();
+      if (state.inHand !== null) {
+        state.inHand = stillInHand(state.inHand, here(), home.objects);
+        if (state.inHand === null) push();
+      }
       /*
        * Moving cancels a timed action, as the spec asks: you cannot wash up
        * from the hallway. The grace is for the walk-up — arriving at the

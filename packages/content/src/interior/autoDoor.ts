@@ -35,6 +35,17 @@ export const AUTO_DOOR = {
   /** The leaf: its thickness, and the gap left round it in the frame. */
   thickness: 0.04,
   gap: 0.008,
+  /**
+   * The lever, metres: a round rose on the leaf, a neck out of it and a bar
+   * back towards the hinge. `edge` is from the leaf's free edge to the rose.
+   * Its height is a raccoon's elbow, `REST.cutFor.doorHandleM`.
+   */
+  lever: {
+    edge: 0.08,
+    rose: { radius: 0.03, deep: 0.01 },
+    neck: { radius: 0.01, out: 0.05 },
+    bar: { radius: 0.012, length: 0.13 },
+  },
   /** How far it swings, in degrees. */
   swing: 95,
   /** Seconds to open, to close, and to stand open after the last person has gone. */

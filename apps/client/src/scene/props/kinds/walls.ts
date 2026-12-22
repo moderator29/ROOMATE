@@ -7,8 +7,9 @@
  */
 
 import { glowOf } from '../warmth.ts';
-import { DOOR_PLATES, PALETTE, PROPS, type InteriorObjectDef } from '@roomate/content';
+import { AUTO_DOOR, DOOR_PLATES, PALETTE, PROPS, type InteriorObjectDef } from '@roomate/content';
 import { box, cylinder, lightPool, type Part, type PartExtra } from '../shapes.tsx';
+import { LEVER_HEIGHT_M } from '../doorLever.ts';
 import { NODE } from './kitchen.ts';
 import { plateGlyph } from './building.ts';
 
@@ -316,13 +317,39 @@ export function door(o: InteriorObjectDef): Part[] {
   const hinge: readonly [number, number, number] = [0, 0, -d / 2];
   const swings = { node: NODE.frontDoor, pivot: hinge } as const;
   return [
-    /* A flush charcoal leaf with a tall black-steel pull, the front door of
-       the ROOMATE duplex carried inside (reference 16's palette). */
+    /* A flush charcoal leaf with a black-steel lever, the front door of the
+       ROOMATE duplex carried inside (reference 16's palette). */
     box(PROPS.charcoal, [0, h / 2, 0], [w, h, d], swings),
     box(PROPS.screen, [w * 0.52, h * 0.5, 0], [0.008, h * 0.96, 0.012], swings),
-    box(PROPS.steel, [w * 0.9, h * 0.46, d * 0.34], [0.03, h * 0.28, 0.03], swings),
+    ...lever(w, d, swings),
     ...numberPlate(o, swings),
   ];
+}
+
+/** The lever on both faces of a door object, by its free edge at a raccoon's elbow. */
+function lever(w: number, d: number, extra: PartExtra): Part[] {
+  const { edge, rose, neck, bar } = AUTO_DOOR.lever;
+  const across: PartExtra = { ...extra, turn: [0, 0, Math.PI / 2] };
+  const z = d / 2 - edge;
+  const y = LEVER_HEIGHT_M;
+  return [1, -1].flatMap((side) => {
+    const at = (out: number): number => side * (w / 2 + out);
+    return [
+      cylinder(
+        PROPS.steel,
+        [at(rose.deep / 2), y, z],
+        [rose.radius, rose.radius, rose.deep],
+        across,
+      ),
+      cylinder(PROPS.steel, [at(neck.out / 2), y, z], [neck.radius, neck.radius, neck.out], across),
+      cylinder(
+        PROPS.steel,
+        [at(neck.out), y, z - bar.length / 2],
+        [bar.radius, bar.radius, bar.length + bar.radius * 2],
+        { ...extra, turn: [Math.PI / 2, 0, 0] },
+      ),
+    ];
+  });
 }
 
 /** How tall one block of a flat number is, in metres. */

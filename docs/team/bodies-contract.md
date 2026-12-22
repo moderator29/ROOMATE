@@ -15,6 +15,9 @@ const frame = seat === undefined ? undefined : restFrameFor(object, 'sit', seat)
 - `frame.head` (x, z): the seat's own point on the cushion. `frame.facing`: out of the furniture.
 - Cushion height: `frame.origin.y + REST.sitSink`. Data: `RestAnchor.surfaceY` in content; it matches the drawn cushion within 5.5 cm for every seat, held by `scene/clips/seatSweep.test.ts`.
 - `frame.front`: metres from that point to the front edge, or `'along'` for a seat the legs lie out on. The knees must pass it.
+- `frame.back`: metres from that point back to what his back rests on; absent with nothing there. `seatOrigin` puts his back on it, and moves him forward only as far as his knees need.
+- `frame.hipOver`: how high his hip bone rides over a soft cushion (0.09, dented). Absent on a hard seat, which is `REST.sitHipOverSeatM`.
+- `seatMeasure(object, seat)`: a seat's cushion height, back and lip in one call. The sizes to build to are `REST.seat.cut` and `REST.cutFor`.
 - `frame.exact`: a car or cabin seat. The clip carries the hips; do not refit.
 - Never place a sitter from a clip's own root. `seatOrigin(frame, hip)` in `scene/restFit.ts` gives the origin that puts these hips on this cushion, for any body and any clip.
 - After the mixer, in this order: `bendLegs` (`scene/seatedLegs.ts`), then `restPaws` (`scene/pawGrip.ts`) when the paws are empty. `CharacterRig` does this already. A new sitting clip needs `seat: true` and gets both.

@@ -752,9 +752,6 @@ export function Gallery(): React.JSX.Element {
             anchor="centre"
             title="Move with the stick"
             line="Drag the circle on the left to walk around the flat."
-            stepNumber={2}
-            stepCount={4}
-            progressLabel="Step 2 of 4"
             actionLabel="Got it"
             onAction={() => {}}
             skipLabel="Skip the tour"

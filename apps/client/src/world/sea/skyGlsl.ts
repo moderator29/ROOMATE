@@ -9,7 +9,6 @@
 
 import { Color, Vector3 } from 'three';
 import { SEA_SKY_DOME } from '@roomate/content';
-import type { SeaSkyState } from './seaSkyState.ts';
 
 /** A float literal for GLSL: always with a decimal point. */
 export const f = (value: number): string => (Number.isInteger(value) ? `${value}.0` : `${value}`);
@@ -70,6 +69,26 @@ export type SkyUniforms = {
   uHaze: { value: number };
 };
 
+/** What the dome needs of a sky: the coast's (`seaSkyAt`) and the city's (`citySkyAt`) both give it. */
+export interface DomeSky {
+  /** Straight up, at the horizon, and round the sun. */
+  readonly zenith: Color;
+  readonly horizon: Color;
+  readonly glow: Color;
+  /** Unit vector towards the sun, and its height in degrees (below 0 when it is down). */
+  readonly sunDirection: Vector3;
+  readonly sunElevation: number;
+  readonly sunColour: Color;
+  readonly moonDirection: Vector3;
+  readonly cloudLit: Color;
+  readonly cloudShade: Color;
+  readonly cloudCover: number;
+  readonly haze: number;
+  readonly night: number;
+  /** How much of the moon's disc shows, 0 to 1. */
+  readonly moonUp: number;
+}
+
 export function makeSkyUniforms(): SkyUniforms {
   return {
     uZenith: { value: new Color() },
@@ -85,7 +104,7 @@ export function makeSkyUniforms(): SkyUniforms {
 }
 
 /** Fill the shared sky uniforms from the hour's state. */
-export function applySky(uniforms: SkyUniforms, sky: SeaSkyState): void {
+export function applySky(uniforms: SkyUniforms, sky: Omit<DomeSky, 'moonUp'>): void {
   uniforms.uZenith.value.copy(sky.zenith);
   uniforms.uHorizon.value.copy(sky.horizon);
   uniforms.uGlow.value.copy(sky.glow);

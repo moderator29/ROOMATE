@@ -234,3 +234,33 @@ export function surfaceMaterial(
     .catch(() => undefined);
   return material;
 }
+
+/**
+ * A material wearing maps made in code (the kit's brick), projected in
+ * world metres the same way the baked sets are, so a wall built from many
+ * merged pieces carries one unbroken bond.
+ */
+export function projectedMaterial(
+  maps: { readonly color: Texture; readonly normal: Texture | null },
+  metresPerTile: number,
+  options: SurfaceOptions = {},
+): MeshStandardMaterial {
+  const material = new MeshStandardMaterial({
+    color: new Color(options.tint ?? '#ffffff'),
+    roughness: options.roughness ?? 1,
+    metalness: options.metalness ?? 0,
+    vertexColors: options.vertexColors ?? false,
+    map: maps.color,
+    normalMap: maps.normal,
+  });
+  const strength = options.normalScale ?? 1;
+  material.normalScale.set(strength, strength);
+  const tile = { value: 1 / (metresPerTile * (options.scale ?? 1)) };
+  const macro = { value: options.macro ?? 0.6 };
+  material.onBeforeCompile = (shader) => {
+    patch(shader, tile, macro);
+  };
+  material.customProgramCacheKey = () => 'district-surface';
+  material.userData['sharedMaps'] = true;
+  return material;
+}

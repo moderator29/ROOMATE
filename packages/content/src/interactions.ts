@@ -11,6 +11,7 @@
  */
 
 import { coins } from './money.js';
+import { clipMinutes } from './handheld/flows.js';
 import type { ObjectKind } from './apartment/types.js';
 import type { NeedKey } from './needs.js';
 import type { PoseBone } from './stage.js';
@@ -28,6 +29,8 @@ export type InteractionVerb =
   | 'cook'
   | 'eat'
   | 'raid'
+  /** A drink in the paw: the bottle out of the fridge (`handheld/flows.ts`). */
+  | 'drink'
   | 'wash'
   | 'brew'
   | 'sleep'
@@ -97,7 +100,7 @@ export const REST = {
   /** How far the hip bone stays above the cushion: the backside under it. */
   sitHipOverSeatM: 0.14,
   /** A resting wrist over the thigh bone: the thigh's own thickness, and the paw's. */
-  sitPawOverThighM: 0.12,
+  sitPawOverThighM: 0.16,
   /** Sat on a bed's edge, how far in from it his hips are: a thigh less his calf. */
   lieEdgeInM: 0.12,
   /**
@@ -208,6 +211,76 @@ export const REST = {
     >,
     /** How far his knee joint passes the front edge: the calf and its fur behind it. */
     kneeClearM: 0.08,
+    /**
+     * How much of a seat's depth is behind his back: the backrest, and on
+     * the boucle sofa the scatter cushions he leans on. Asked by the piece of
+     * the kit that draws it, then its kind and look, then its kind; one not
+     * named has nothing to lean on. Read off the drawn furniture (`seatMeasure.test.ts`).
+     */
+    backShareOf: {
+      sofa: 0.595,
+      'sofa/open': 0.31,
+      'kit/luxe/rattan-sofa': 0.3,
+      armchair: 0.175,
+      chair: 0.235,
+      'waiting-bench': 0.145,
+      'gate-seats': 0.16,
+      'park-bench': 0.26,
+      wheelchair: 0.28,
+    } as Readonly<Record<string, number>>,
+    /** Upholstery he sinks into: his hip bone over the cushion, denting it. */
+    hipOverSoftM: 0.09,
+    soft: ['sofa', 'armchair'] as readonly string[],
+    /**
+     * The dent he makes in it, metres: how deep under his hips, how far out
+     * it eases to nothing, how far down the cushion's side it reaches, and
+     * how many sitters on screen are drawn with one.
+     */
+    dent: { depthM: 0.065, radiusM: 0.34, belowM: 0.16, slots: 8 },
+    /**
+     * A seat cut for a raccoon, metres: his knee is under 0.35 off the floor
+     * and his thigh 0.2 long. `cushionM` and `depthM` (backrest to lip) are
+     * what to build to; nothing may pass the `most` values except the kinds
+     * meant to be high or long.
+     */
+    cut: {
+      cushionM: 0.3,
+      depthM: 0.35,
+      /** Of a seat's width for each sitter: never scaled down, for their heads are up to 0.84 across. */
+      widthM: 0.75,
+      armrestM: 0.48,
+      mostCushionM: 0.34,
+      mostDepthM: 0.4,
+      except: [
+        'stool',
+        'bar-stool',
+        'lounger',
+        'exam-bed',
+        'deck-steps',
+        'wheelchair',
+      ] as readonly string[],
+    },
+  },
+  /**
+   * Everything else a body touches, cut for a raccoon like `seat.cut`:
+   * heights over the floor, metres. Measured off all twenty bodies on
+   * 22 December; elbows hang at 0.52 to 0.71 standing and 0.56 to 0.67 sat
+   * on a firm 0.30 seat.
+   */
+  cutFor: {
+    bedTopM: 0.34,
+    tableM: 0.56,
+    tableKneeRoomM: 0.5,
+    worktopM: 0.6,
+    /** How far in from the front edge a paw comes down: taps, hob and board belong within it. */
+    worktopReachM: 0.15,
+    stoolM: 0.45,
+    footrestM: 0.28,
+    doorHandleM: 0.62,
+    /** A bar drunk at from a `stoolM` stool. */
+    barM: 0.7,
+    coffeeTableM: 0.28,
+    sideTableM: 0.4,
   },
   /** The least gap between two raccoons sharing one piece of furniture. */
   seatGap: 0.8,
@@ -631,6 +704,23 @@ export const INTERACTIONS: readonly InteractionDef[] = [
     cleanlinessDelta: -3,
     anim: 'reach',
   },
+  /*
+   * A bottle of water, drunk properly: taken, opened, tipped, swallowed,
+   * capped, put back (`drink-bottle`). Its length is its clip's; the sim
+   * may make it the one that goes down the wrong way (`HANDHELD_FLOWS`).
+   */
+  {
+    id: 'fridge-water',
+    tag: 'Drink Water',
+    verb: 'drink',
+    label: 'Cold water, straight from the bottle.',
+    kinds: ['fridge'],
+    durationMinutes: clipMinutes('drink-bottle'),
+    needDeltas: { hunger: 3, energy: 4, sanity: 3 },
+    moneyDelta: 0,
+    cleanlinessDelta: 0,
+    anim: 'eat',
+  },
   {
     id: 'fridge-open',
     tag: 'Open fridge',
@@ -669,6 +759,19 @@ export const INTERACTIONS: readonly InteractionDef[] = [
     cleanlinessDelta: 14,
     anim: 'scrub',
     chore: true,
+  },
+  /* A mug of tea drunk standing at the kettle, blown on first or regretted (`HANDHELD_FLOWS`). */
+  {
+    id: 'kettle-tea',
+    tag: 'Drink Tea',
+    verb: 'drink',
+    label: 'A mug of tea. Blow on it first.',
+    kinds: ['kettle'],
+    durationMinutes: clipMinutes('sip-mug'),
+    needDeltas: { energy: 6, sanity: 5, hunger: 1 },
+    moneyDelta: 0,
+    cleanlinessDelta: 0,
+    anim: 'eat',
   },
   {
     id: 'make-coffee',
@@ -1665,6 +1768,7 @@ export const VERB_LABEL: Readonly<Record<InteractionVerb, string>> = {
   cook: 'Cook',
   eat: 'Eat',
   raid: 'Raid',
+  drink: 'Drink',
   wash: 'Wash up',
   brew: 'Brew',
   sleep: 'Sleep',

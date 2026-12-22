@@ -185,6 +185,7 @@ export function TitleScene({
   return (
     <SceneGuard fallback={fallback}>
       <Canvas
+        resize={{ offsetSize: true }}
         frameloop={shown ? 'always' : 'never'}
         shadows={{ type: PCFShadowMap }}
         dpr={[1, 1.5]}

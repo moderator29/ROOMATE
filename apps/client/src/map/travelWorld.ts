@@ -8,20 +8,24 @@
  * and the one place that knows which places the renderer can actually mount.
  */
 
-import { INTERIORS, SEED_DISTRICT, TRAVEL_LANDING } from '@roomate/content';
+import { INTERIORS, SEED_DISTRICT, TOWER_QUAY, TRAVEL_LANDING } from '@roomate/content';
 import { travelTarget, type PlaceFacts, type TravelTarget } from '@roomate/sim';
 import { ancestryOf, clearLanding, type PlaceNode } from '@roomate/world';
 import { marketRowObstacles } from '../world/marketRowSolid.ts';
 import { WORLD } from '../world/place/arrive.ts';
 import { asPlaceId } from './mapSource.ts';
-import { DOORS } from './registry.ts';
+import { DOORS, REGISTRY } from './registry.ts';
 
 /**
  * Every place the game can put a player in: the interiors that are built,
  * and the street itself. A place that is not one of these is still a real
  * destination — you arrive at its door, on the street outside.
  */
-export const DRAWABLE: readonly string[] = [...Object.keys(INTERIORS), SEED_DISTRICT];
+export const DRAWABLE: readonly string[] = [
+  ...Object.keys(INTERIORS),
+  SEED_DISTRICT,
+  ...(REGISTRY.places.get(TOWER_QUAY)?.status === 'open' ? [TOWER_QUAY] : []),
+];
 
 /**
  * The doorstep of every building the street generator placed, in district
@@ -80,5 +84,6 @@ export function targetFor(to: string): TravelTarget | null {
 export function reachable(to: string): boolean {
   const node = nodeOf(to);
   if (node === null || node.status !== 'open') return false;
+  if (REGISTRY.places.get(to)?.status === 'listed') return false;
   return targetFor(to) !== null;
 }

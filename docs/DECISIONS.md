@@ -4387,6 +4387,15 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **The Waterfront is built by the districts lane** (session E), after the weights of the station quarter, Tower Quay and the coast. The areas lane (session D) goes from The Green to Lampside. This replaces the earlier line that gave the Waterfront to areas and Lampside to the places lane, which keeps the mall, the station's inside, Gull Point beach and Airport Edge.
 - **Worktops at 0.60 m in new homes, and a step stool everywhere else.** Measured easy reach is 0.41 to 0.60 m by body, while the kitchens built so far stand at 0.92 to 0.94 m. He hooks out a stool, hops up and works from there. One rule fits every home and every raccoon.
 
+## 22 December 2026, afternoon: streaks, a new life, pavements, the landing line
+
+- **Days played are counted and never fall.** This replaces the streak that started again after two missed days. Prizes come at total days. Why: nobody should lose something for having a life outside the game.
+- **Starting over is a new life with its own id, made by the server**, so a first day's wage is not refused as already paid. The daily limit of paid shifts and odd jobs stays with the purse, so starting over is never a way to earn.
+- **He is told what is left to earn before he starts a shift.** With nothing left, a shift is unpaid practice, clearly marked.
+- **Pavement height is for drawing only.** Everyone stands on the pavement as drawn (0.14 m), through one shared function; the sim, the prediction and the server stay flat.
+- **On the landing page, the line that says what the game is sits above the headline**, in the sky, and Play stands alone at the bottom. A night picture ships only when a real night frame passes the contrast test.
+- **Nothing in the game mentions an activity nobody can reach yet**, and none scoring under 7 opens.
+
 ### 22 December 2026, the shop's goods (lane `d22-goods`)
 
 - **The goods load with the shop.** Their makers, labels and tables are a chunk of their own (`scene/props/LateGoods.tsx`), and the place's door stays shut until they stand on the shelves (`perf/PlaceComing.tsx`, the wait every place uses). The till asks a bare list of ids (`props/goodsSale.ts`). `tools/guards/goodsLoadLate.test.ts` fails when anything on the way into the game reaches them.

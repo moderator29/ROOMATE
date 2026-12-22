@@ -3,6 +3,7 @@
 import { afterEach, describe, expect, test } from 'vitest';
 import { GUIDE_PRINTS, HOME_UNIT, SEED_DISTRICT, TOWER_QUAY } from '@roomate/content';
 import { lineIsClear, secondsUntilWalk, startFollowing } from '@roomate/sim';
+import { MARKET_ROW_LAYOUT } from '../world/marketRowLayout.ts';
 import { usePin } from '../map/pins.ts';
 import { guidePlan } from './areas.ts';
 import { crossingAhead } from './crossingAhead.ts';
@@ -31,11 +32,18 @@ describe('the pin', () => {
   });
 
   test('dropped on a roof, it moves to the pavement; stopping lifts it', () => {
-    usePin.getState().dropAt({ x: 43, z: 11 });
+    const hall = MARKET_ROW_LAYOUT.buildings.find((building) => building.id === 'market-hall');
+    if (hall === undefined) throw new Error('no hall');
+    const roof = { x: hall.x, z: hall.z };
+    usePin.getState().dropAt(roof);
     guideToPin(usePin.getState().pin);
     const spot = useGuide.getState().target?.spot;
     expect(spot?.area).toBe(SEED_DISTRICT);
-    expect(spot?.at).not.toEqual({ x: 43, z: 11 });
+    const { x = roof.x, z = roof.z } = spot?.at ?? {};
+    expect(
+      Math.abs(x - hall.x) > hall.width / 2 || Math.abs(z - hall.z) > hall.depth / 2,
+      'it stands clear of the hall',
+    ).toBe(true);
     useGuide.getState().stop();
     expect(usePin.getState().pin).toBeNull();
   });

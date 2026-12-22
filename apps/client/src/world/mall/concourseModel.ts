@@ -22,6 +22,7 @@ import {
   STALL_SIZE,
   mallLevelY,
   type ConcourseStall,
+  type MallLevelId,
 } from '@roomate/content';
 import { rgb, type Rgb } from './fitKit.ts';
 import type { MallBuilder } from './mallGeometry.ts';
@@ -644,19 +645,30 @@ function sculptureFrame(b: Builder): void {
   b.ring('brass', m.x, m.high + 0.95, m.z, m.radiusLow, 0.03, 1, 0, undefined, 32, 6);
 }
 
-export function buildConcourse(b: Builder): void {
+/** `floor` is the one the player is on: what stands on the others is laid plainly. */
+export function buildConcourse(b: Builder, floor?: MallLevelId): void {
+  const on = (level: MallLevelId, lay: () => void): void => {
+    if (floor === undefined || floor === level) lay();
+    else b.plainly(lay);
+  };
   floorInlay(b);
   lightAndColumns(b);
-  planterBlooms(b);
-  originalBin(b);
   sculptureFrame(b);
   galleryInlay(b);
-  longQueue(b);
-  doughnutShrine(b);
-  for (const stall of CONCOURSE_STALLS) {
-    stallFrame(b, stall);
-    if (stall.kind === 'flowers') flowerStall(b, stall);
-    else if (stall.kind === 'balloons') balloonStall(b, stall);
-    else tailStall(b, stall);
-  }
+  on('g', () => {
+    planterBlooms(b);
+    originalBin(b);
+    for (const stall of CONCOURSE_STALLS) {
+      stallFrame(b, stall);
+      if (stall.kind === 'flowers') flowerStall(b, stall);
+      else if (stall.kind === 'balloons') balloonStall(b, stall);
+      else tailStall(b, stall);
+    }
+  });
+  on('l1', () => {
+    longQueue(b);
+  });
+  on('l2', () => {
+    doughnutShrine(b);
+  });
 }

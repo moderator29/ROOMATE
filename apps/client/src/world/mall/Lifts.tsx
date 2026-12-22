@@ -4,6 +4,8 @@
  * centre-opening doors on the car and on every landing (the landing pair opens only where the car is), and a lit
  * floor indicator over each landing that counts as the car passes.
  *
+ * Each lift's leaves are one draw and its signs another, whatever the floors.
+ *
  * Calls come from a `LiftDesk`: the harness's panel today, the player's
  * interaction and the people-in-a-place system tomorrow. With `ambient` on,
  * each car also takes a fixed round of calls, the way shoppers would.
@@ -12,12 +14,17 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import {
+  BoxGeometry,
   type BufferGeometry,
   CanvasTexture,
   type Group,
-  type Mesh,
+  type InstancedMesh,
+  Matrix4,
   MeshBasicMaterial,
+  PlaneGeometry,
+  Quaternion,
   SRGBColorSpace,
+  Vector3,
 } from 'three';
 import {
   MALL_LEVELS,
@@ -123,6 +130,46 @@ function drawIndicator(context: CanvasRenderingContext2D, plate: string, heading
   }
 }
 
+/** A door leaf and a floor sign, one unit across, sized by their instance. */
+const LEAF = new BoxGeometry(1, 1, 1);
+const SIGN = new PlaneGeometry(1, 0.5);
+const LEAF_WIDTH = MALL_LIFT.doorWidth / 2;
+const UP = new Vector3(0, 1, 0);
+const scratch = {
+  at: new Vector3(),
+  turn: new Quaternion(),
+  size: new Vector3(),
+  m: new Matrix4(),
+};
+
+function setBox(
+  mesh: InstancedMesh | null,
+  index: number,
+  x: number,
+  y: number,
+  z: number,
+  thick: number,
+  height: number,
+): void {
+  scratch.turn.identity();
+  scratch.size.set(thick, height, LEAF_WIDTH);
+  mesh?.setMatrixAt(index, scratch.m.compose(scratch.at.set(x, y, z), scratch.turn, scratch.size));
+}
+
+function setSign(
+  mesh: InstancedMesh | null,
+  index: number,
+  x: number,
+  y: number,
+  z: number,
+  turn: number,
+  width: number,
+): void {
+  scratch.turn.setFromAxisAngle(UP, turn);
+  scratch.size.setScalar(width);
+  mesh?.setMatrixAt(index, scratch.m.compose(scratch.at.set(x, y, z), scratch.turn, scratch.size));
+}
+
 interface CarProps {
   readonly lift: LiftDef;
   readonly desk: LiftDesk;
@@ -147,8 +194,8 @@ function LiftCar({ lift, desk, ambient, seconds }: CarProps): React.JSX.Element 
   const idleSince = useRef(0);
   const round = useRef(0);
   const car = useRef<Group>(null);
-  const carLeaves = useRef<(Mesh | null)[]>([]);
-  const landingLeaves = useRef<(Mesh | null)[]>([]);
+  const leaves = useRef<InstancedMesh>(null);
+  const signs = useRef<InstancedMesh>(null);
   const shown = useRef('');
   const indicator = useMemo(() => {
     const element = document.createElement('canvas');
@@ -168,6 +215,8 @@ function LiftCar({ lift, desk, ambient, seconds }: CarProps): React.JSX.Element 
     },
     [parts, indicator],
   );
+
+  const doorX = lift.x + lift.doorsFace * (MALL_LIFT.shaftDepth / 2);
 
   useFrame(() => {
     const now = seconds();
@@ -202,7 +251,6 @@ function LiftCar({ lift, desk, ambient, seconds }: CarProps): React.JSX.Element 
     }
     /* The chime the machine calls for as the car comes in: a world sound at the doors. */
     if (chimeAt !== null) {
-      const doorX = lift.x + lift.doorsFace * (MALL_LIFT.shaftDepth / 2);
       playAt('liftDing', { x: doorX, y: chimeAt + 2.4, z: lift.z });
     }
     state.current = next;
@@ -211,18 +259,46 @@ function LiftCar({ lift, desk, ambient, seconds }: CarProps): React.JSX.Element 
     if (car.current !== null) car.current.position.y = next.y;
     const slide = next.openness * (MALL_LIFT.doorWidth / 2 - 0.02);
     const half = MALL_LIFT.doorWidth / 4;
-    carLeaves.current.forEach((leaf, index) => {
-      if (leaf !== null) leaf.position.z = (index === 0 ? -1 : 1) * (half + slide);
-    });
-    stops.forEach((y, stopIndex) => {
-      const level = Math.abs(next.y - y) < 0.01;
-      const open = level ? slide : 0;
-      for (const side of [0, 1]) {
-        const leaf = landingLeaves.current[stopIndex * 2 + side];
-        if (leaf !== undefined && leaf !== null)
-          leaf.position.z = lift.z + (side === 0 ? -1 : 1) * (half + open);
+    const carDoorX = lift.x + lift.doorsFace * (MALL_LIFT.carDepth / 2 + 0.03);
+    if (leaves.current !== null) {
+      /* The car's own pair first, then each landing's, which opens only with the car at it. */
+      for (const side of [-1, 1]) {
+        const i = side === -1 ? 0 : 1;
+        setBox(
+          leaves.current,
+          i,
+          carDoorX,
+          next.y + 1.05,
+          lift.z + side * (half + slide),
+          0.03,
+          2.1,
+        );
+        stops.forEach((y, stop) => {
+          const open = Math.abs(next.y - y) < 0.01 ? slide : 0;
+          const x = doorX + lift.doorsFace * 0.1;
+          setBox(
+            leaves.current,
+            2 + stop * 2 + i,
+            x,
+            y + 1.2,
+            lift.z + side * (half + open),
+            0.04,
+            2.4,
+          );
+        });
       }
-    });
+      leaves.current.instanceMatrix.needsUpdate = true;
+    }
+    if (signs.current !== null) {
+      const turn = lift.doorsFace === 1 ? Math.PI / 2 : -Math.PI / 2;
+      const inCar = lift.x - lift.doorsFace * (MALL_LIFT.carDepth / 2 - 0.04);
+      setSign(signs.current, 0, inCar, next.y + 2.25, lift.z, turn, 0.32);
+      stops.forEach((y, stop) => {
+        const x = doorX + lift.doorsFace * 0.11;
+        setSign(signs.current, 1 + stop, x, y + 2.68, lift.z, turn, 0.36);
+      });
+      signs.current.instanceMatrix.needsUpdate = true;
+    }
     const floor = liftDisplayStop(spec, next);
     const heading = Math.sign(next.v);
     const key = `${floor}:${heading}`;
@@ -234,8 +310,6 @@ function LiftCar({ lift, desk, ambient, seconds }: CarProps): React.JSX.Element 
     }
   });
 
-  const doorX = lift.x + lift.doorsFace * (MALL_LIFT.shaftDepth / 2);
-  const leafWidth = MALL_LIFT.doorWidth / 2;
   return (
     <group>
       <group
@@ -244,59 +318,20 @@ function LiftCar({ lift, desk, ambient, seconds }: CarProps): React.JSX.Element 
         rotation={[0, lift.doorsFace === 1 ? 0 : Math.PI, 0]}
       >
         {[...parts.entries()].map(([key, geometry]) => (
-          <mesh
-            key={key}
-            geometry={geometry}
-            material={materials.byKey[key]}
-            castShadow={key !== 'glass'}
-            receiveShadow
-          />
+          <mesh key={key} geometry={geometry} material={materials.byKey[key]} receiveShadow />
         ))}
-        {[0, 1].map((side) => (
-          <mesh
-            key={side}
-            ref={(mesh) => {
-              carLeaves.current[side] = mesh;
-            }}
-            position={[MALL_LIFT.carDepth / 2 + 0.03, 1.05, 0]}
-            material={materials.byKey.steel}
-            castShadow
-          >
-            <boxGeometry args={[0.03, 2.1, leafWidth]} />
-          </mesh>
-        ))}
-        <mesh
-          position={[-MALL_LIFT.carDepth / 2 + 0.04, 2.25, 0]}
-          rotation={[0, Math.PI / 2, 0]}
-          material={indicator.material}
-        >
-          <planeGeometry args={[0.32, 0.16]} />
-        </mesh>
       </group>
-      {stops.map((y, stopIndex) => (
-        <group key={stopIndex}>
-          {[0, 1].map((side) => (
-            <mesh
-              key={side}
-              ref={(mesh) => {
-                landingLeaves.current[stopIndex * 2 + side] = mesh;
-              }}
-              position={[doorX + lift.doorsFace * 0.1, y + 1.2, lift.z]}
-              material={materials.byKey.steel}
-              castShadow
-            >
-              <boxGeometry args={[0.04, 2.4, leafWidth]} />
-            </mesh>
-          ))}
-          <mesh
-            position={[doorX + lift.doorsFace * 0.11, y + 2.68, lift.z]}
-            rotation={[0, lift.doorsFace === 1 ? Math.PI / 2 : -Math.PI / 2, 0]}
-            material={indicator.material}
-          >
-            <planeGeometry args={[0.36, 0.18]} />
-          </mesh>
-        </group>
-      ))}
+      <instancedMesh
+        ref={leaves}
+        args={[LEAF, materials.byKey.steel, 2 + stops.length * 2]}
+        frustumCulled={false}
+        receiveShadow
+      />
+      <instancedMesh
+        ref={signs}
+        args={[SIGN, indicator.material, 1 + stops.length]}
+        frustumCulled={false}
+      />
     </group>
   );
 }

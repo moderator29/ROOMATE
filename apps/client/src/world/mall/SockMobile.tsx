@@ -70,7 +70,6 @@ function build(): {
     socks.setColorAt(i, colour.set(sock.colour));
     lines.push(sock.x, sock.y, sock.z, sock.x, Math.max(TIED, sock.y), sock.z);
   });
-  socks.castShadow = true;
   socks.computeBoundingSphere();
   const wire = new BufferGeometry();
   wire.setAttribute('position', new Float32BufferAttribute(lines, 3));

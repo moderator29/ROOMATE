@@ -531,8 +531,8 @@ function pendants(b: Builder): void {
       const r = radius * size;
       const y = low + rise * size;
       const tilt = (rise % 1.0 < 0.5 ? 1 : -1) * 0.08;
-      b.ring('brass', x, y, z, r, 0.05, 3, tilt);
-      b.ring('lightLine', x, y - 0.13, z, r, 0.025, 1, tilt);
+      b.ring('brass', x, y, z, r, 0.05, 3, tilt, undefined, Math.round(16 + r * 10), 4);
+      b.ring('lightLine', x, y - 0.13, z, r, 0.025, 1, tilt, undefined, Math.round(16 + r * 10), 3);
       for (let k = 0; k < 3; k += 1) {
         const angle = (k / 3) * Math.PI * 2 + rise;
         b.cylinder(
@@ -676,14 +676,22 @@ function liftShaftsFabric(b: Builder): void {
   }
 }
 
-/** Lay the whole fixed fabric of the mall into a builder. */
-export function buildMallShell(b: Builder): void {
+/**
+ * Lay the whole fixed fabric of the mall into a builder. `roof`, when given,
+ * takes the skylight and its ribs, which are what draws the light on the
+ * floor (`playFabric.ts`); `lobby` false leaves out the car park's, which
+ * nobody on a shopping floor can see.
+ */
+export function buildMallShell(
+  b: Builder,
+  { roof = b, lobby = true }: { readonly roof?: Builder; readonly lobby?: boolean } = {},
+): void {
   for (const level of PUBLIC_LEVELS) {
     floors(b, level);
     slabEdges(b, level);
     ceilings(b, level);
   }
-  roofAndSkylight(b);
+  roofAndSkylight(roof);
   columns(b);
   units(b);
   servicesFabric(b);
@@ -692,6 +700,6 @@ export function buildMallShell(b: Builder): void {
   outerWalls(b);
   seating(b);
   pendants(b);
-  parkingLobby(b);
+  if (lobby) parkingLobby(b);
   liftShaftsFabric(b);
 }

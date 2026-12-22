@@ -1,75 +1,95 @@
 /**
- * What the mall's fixed fabric costs, counted where it is built.
+ * What the mall's fixed fabric costs in the game, counted on the very scene
+ * `PlayShell.tsx` draws, from the worst place a player can stand on each
+ * floor. A shop fit, a stall or a planter that puts a floor back over its
+ * budget fails here and not on a phone.
  *
- * The harness page builds all three floors' shops for the films. The game
- * builds the floor the player is on (`MallShell`'s `floor`), and this holds
- * that to a number a phone can carry, so a new shop fit cannot quietly put
- * the place back over its budget.
+ * The view's limits are 150 draw calls and 300,000 triangles. The fabric may
+ * take the shares below; the rest is the crowd, the furniture's models, the
+ * raccoons and the post stack.
  */
 
-import { describe, expect, it } from 'vitest';
-import { MALL_ESCALATORS } from '@roomate/content';
+import { beforeAll, describe, expect, it } from 'vitest';
 import type { BufferGeometry } from 'three';
-import { buildEscalator, type HandrailKey } from './escalatorModel.ts';
-import { MallBuilder } from './mallGeometry.ts';
-import type { MallMaterialKey } from './mallMaterials.ts';
-import { buildMallPlanting } from './plantingModel.ts';
-import { buildMallShell } from './shellModel.ts';
-import { buildMallFloor } from './floorModel.ts';
-import { buildShopFronts } from './ShopFronts.tsx';
+import {
+  GALLERIA_LEVEL_1_INTERIOR,
+  GALLERIA_LEVEL_2_INTERIOR,
+  GALLERIA_INTERIOR,
+  GALLERIA_OFFSET,
+} from '@roomate/content';
+import { sockGeometry } from './sockModel.ts';
+import { awayFrom, buildPlayFabric, shownInFull, type PlayFabric } from './playFabric.ts';
 
-interface Cost {
-  readonly meshes: number;
-  readonly triangles: number;
+const FABRIC_TRIANGLES = 185_000;
+const FABRIC_CALLS = 48;
+
+const PLANS = {
+  g: GALLERIA_INTERIOR,
+  l1: GALLERIA_LEVEL_1_INTERIOR,
+  l2: GALLERIA_LEVEL_2_INTERIOR,
+} as const;
+
+function trianglesIn(geometry: BufferGeometry): number {
+  return (geometry.index?.count ?? geometry.getAttribute('position').count) / 3;
 }
 
-function costOf(build: (b: MallBuilder<MallMaterialKey>) => void): Cost {
-  const b = new MallBuilder<MallMaterialKey>();
-  build(b);
-  const built: Map<string, BufferGeometry> = b.build();
-  let triangles = 0;
-  for (const g of built.values())
-    triangles += (g.index === null ? g.getAttribute('position').count : g.index.count) / 3;
-  for (const g of built.values()) g.dispose();
-  return { meshes: built.size, triangles: Math.round(triangles) };
+/** Everything drawn, the shadow map's second go at the casters included, nothing culled. */
+function costFrom(fabric: PlayFabric, x: number, z: number): number {
+  const full = fabric.shops.map((shop) => shownInFull(true, awayFrom(shop, x, z)));
+  let sum = 0;
+  for (const { geometry } of fabric.casters.values()) sum += trianglesIn(geometry) * 2;
+  for (const geometry of fabric.rails.values()) sum += trianglesIn(geometry);
+  for (const pieces of fabric.pieces.values())
+    for (const { geometry, shop, full: inFull } of pieces)
+      if (shop === undefined || full[shop] === inFull) sum += trianglesIn(geometry);
+  return sum;
 }
 
-/** The fabric that casts shadow, and so is drawn twice. */
-const fabric = (): Cost =>
-  costOf((b) => {
-    buildMallShell(b);
-    buildMallFloor(b);
-  });
+/* A whole floor of shops is built twice over here: seconds of work on a busy machine. */
+describe.each(['g', 'l1', 'l2'] as const)(
+  'the fabric of floor %s',
+  { timeout: 60_000 },
+  (floor) => {
+    let fabric: PlayFabric;
+    beforeAll(() => {
+      fabric = buildPlayFabric(floor, 13);
+    }, 60_000);
 
-const fittings = (fitted: 'all' | 'g' | 'none'): Cost =>
-  costOf((b) => {
-    buildMallPlanting(b);
-    buildShopFronts(
-      b,
-      13,
-      fitted === 'all' ? undefined : { fitted: (unit) => fitted === 'g' && unit.level === 'g' },
-    );
-    const rails = new MallBuilder<HandrailKey>();
-    for (const escalator of MALL_ESCALATORS) buildEscalator(b, rails, escalator);
-    for (const g of rails.build().values()) g.dispose();
-  });
+    it('stays inside its triangles wherever he stands', () => {
+      const plan = PLANS[floor];
+      let worst = { triangles: 0, x: 0, z: 0 };
+      for (let px = 1; px < plan.width; px += 1.5)
+        for (let pz = 1; pz < plan.depth; pz += 1.5) {
+          const x = px - GALLERIA_OFFSET.x;
+          const z = pz - GALLERIA_OFFSET.z;
+          const triangles = costFrom(fabric, x, z);
+          if (triangles > worst.triangles) worst = { triangles, x, z };
+        }
+      expect(worst.triangles, JSON.stringify(worst)).toBeLessThan(FABRIC_TRIANGLES);
+    });
 
-/* Three whole floors of shops are built here: seconds of work on a busy machine. */
-describe('what the static mall costs in the game', { timeout: 60_000 }, () => {
-  it('fits one floor of shops for about a quarter of all three', () => {
-    const all = fittings('all').triangles;
-    const ground = fittings('g').triangles;
-    expect(ground).toBeLessThan(all * 0.4);
-    /* The fronts and signs of the floors above are still there to look up at. */
-    expect(ground).toBeGreaterThan(fittings('none').triangles);
-  });
+    it('stays inside its draw calls', () => {
+      /* The casters are drawn twice; everything else is one batch a material. */
+      const calls = fabric.casters.size * 2 + fabric.pieces.size + fabric.rails.size;
+      expect(calls).toBeLessThanOrEqual(FABRIC_CALLS);
+    });
 
-  it('keeps the ground floor a player stands on under its budget', () => {
-    const cast = fabric();
-    const still = fittings('g');
-    /* The casting fabric is drawn into the shadow map as well as the picture. */
-    expect(cast.triangles * 2 + still.triangles).toBeLessThan(200_000);
-    /* One mesh a material, twice over: the fabric and the fittings. */
-    expect(cast.meshes + still.meshes).toBeLessThan(48);
-  });
+    it('shows every shop in one of its two versions, and the plain one costs a third or less', () => {
+      const cost = { full: 0, plain: 0 };
+      const shops = new Set<number>();
+      for (const pieces of fabric.pieces.values())
+        for (const piece of pieces) {
+          if (piece.shop === undefined) continue;
+          cost[piece.full === true ? 'full' : 'plain'] += trianglesIn(piece.geometry);
+          if (piece.full === false) shops.add(piece.shop);
+        }
+      expect(shops.size).toBe(fabric.shops.length);
+      expect(cost.plain).toBeLessThan(cost.full / 3);
+    });
+  },
+);
+
+it('hangs the socks for what forty-six of them may cost', () => {
+  const sock = sockGeometry();
+  expect(trianglesIn(sock) * 46).toBeLessThan(25_000);
 });

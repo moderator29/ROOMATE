@@ -61,7 +61,6 @@ export function Escalators({ seconds }: EscalatorsProps): React.JSX.Element {
     <instancedMesh
       ref={mesh}
       args={[geometry, materials.step, COUNT]}
-      castShadow
       receiveShadow
       frustumCulled={false}
     />

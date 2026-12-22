@@ -42,7 +42,13 @@ export interface PieceOptions {
  * A box of the given size with UVs in metres. Faces across x take (z, y);
  * faces across y take (x, z); faces across z take (x, y).
  */
-export function meteredBox(sx: number, sy: number, sz: number, uOffset: number): BufferGeometry {
+export function meteredBox(
+  sx: number,
+  sy: number,
+  sz: number,
+  uOffset: number,
+  hidden?: (nx: number, ny: number, nz: number) => boolean,
+): BufferGeometry {
   const positions: number[] = [];
   const normals: number[] = [];
   const uvs: number[] = [];
@@ -61,6 +67,7 @@ export function meteredBox(sx: number, sy: number, sz: number, uOffset: number):
   ];
   const half = [hx, hy, hz];
   for (const [nx, ny, nz, ua, va, flip] of faces) {
+    if (hidden?.(nx, ny, nz) === true) continue;
     const base = positions.length / 3;
     const normal = [nx, ny, nz];
     for (const [su, sv] of [
@@ -98,8 +105,60 @@ function paint(geometry: BufferGeometry, colour: readonly [number, number, numbe
   geometry.setAttribute('color', new Float32BufferAttribute(values, 3));
 }
 
+/**
+ * Drawn plainly, for what is only seen from across the hall or from a floor
+ * up: a rounded box is a box, a round thing has five sides and no underside,
+ * a box has only the faces somebody out there can see, and what is smaller
+ * than a hand is left out. The same shop, for about a quarter.
+ */
+const PLAIN = {
+  /** Longest side, and next longest, of the least thing worth drawing, metres. */
+  least: [0.16, 0.05],
+  /** Under this a box shows its front and its top alone. */
+  smallM: 0.5,
+  sides: 5,
+  ringM: 0.35,
+  ringSides: 3,
+  ringAround: 8,
+} as const;
+
+/** The way what is laid plainly is seen from: a shop's front looks out along it. Null is from anywhere above. */
+type Seen = { readonly nx: number; readonly nz: number } | null;
+
 export class MallBuilder<Key extends string> {
   private readonly pieces = new Map<Key, BufferGeometry[]>();
+  /** Undefined while drawing in full. */
+  private seen: Seen | undefined;
+
+  /** Everything `lay` puts down goes down plainly, for somebody out in front of it (`seen`). */
+  plainly(lay: () => void, seen: Seen = null): void {
+    const was = this.seen;
+    this.seen = seen;
+    lay();
+    this.seen = was;
+  }
+
+  private get plain(): boolean {
+    return this.seen !== undefined;
+  }
+
+  /** Whether a piece this size is dropped, being drawn plainly. */
+  private crumb(a: number, b: number, c: number): boolean {
+    if (!this.plain) return false;
+    const [longest = 0, next = 0] = [a, b, c].sort((x, y) => y - x);
+    return longest < PLAIN.least[0] || next < PLAIN.least[1];
+  }
+
+  /** The faces of a box nobody out there sees, or undefined to draw all six. */
+  private hidden(across: number): ((nx: number, ny: number, nz: number) => boolean) | undefined {
+    const { seen } = this;
+    if (seen === undefined) return undefined;
+    if (seen === null) return (_, ny) => ny < 0;
+    return (nx, ny, nz) => {
+      const toward = nx * seen.nx + nz * seen.nz;
+      return ny < 0 || toward < -0.5 || (across < PLAIN.smallM && ny === 0 && toward < 0.5);
+    };
+  }
 
   private add(
     key: Key,
@@ -135,6 +194,7 @@ export class MallBuilder<Key extends string> {
     tilt = 0,
     options?: PieceOptions,
   ): void {
+    if (this.plain && Math.max(w, h) < PLAIN.least[0]) return;
     const geometry = new PlaneGeometry(w, h);
     if (options?.metric === true) {
       const uv = geometry.getAttribute('uv');
@@ -162,8 +222,10 @@ export class MallBuilder<Key extends string> {
     sz: number,
     options?: PieceOptions,
   ): void {
-    if (sx <= 0 || sy <= 0 || sz <= 0) return;
-    this.add(key, meteredBox(sx, sy, sz, options?.uOffset ?? 0), x, y, z, options);
+    if (sx <= 0 || sy <= 0 || sz <= 0 || this.crumb(sx, sy, sz)) return;
+    /* A turned box shows whichever faces it likes. */
+    const hidden = options?.rotY === undefined ? this.hidden(Math.max(sx, sy, sz)) : undefined;
+    this.add(key, meteredBox(sx, sy, sz, options?.uOffset ?? 0, hidden), x, y, z, options);
   }
 
   /**
@@ -183,6 +245,10 @@ export class MallBuilder<Key extends string> {
     options?: PieceOptions,
   ): void {
     if (sx <= 0 || sy <= 0 || sz <= 0) return;
+    if (this.plain) {
+      this.box(key, x, y, z, sx, sy, sz, options);
+      return;
+    }
     const r = Math.min(radius, sx / 2, sy / 2, sz / 2) * 0.999;
     this.add(key, new RoundedBoxGeometry(sx, sy, sz, 1, r), x, y, z, options);
   }
@@ -225,9 +291,12 @@ export class MallBuilder<Key extends string> {
     segments = 20,
     options?: { readonly radiusTop?: number; readonly colour?: readonly [number, number, number] },
   ): void {
-    if (height <= 0 || radius <= 0) return;
     const top = options?.radiusTop ?? radius;
-    const geometry = new CylinderGeometry(top, radius, height, segments, 1, false);
+    if (height <= 0 || radius <= 0 || this.crumb(height, radius * 2, top * 2)) return;
+    const sides = this.plain ? Math.min(segments, PLAIN.sides) : segments;
+    /* A thin upright's end is not seen; a table's top is. */
+    const open = this.plain && Math.max(radius, top) < 0.2;
+    const geometry = new CylinderGeometry(top, radius, height, sides, 1, open);
     const uv = geometry.getAttribute('uv');
     for (let i = 0; i < uv.count; i += 1)
       uv.setXY(i, uv.getX(i) * Math.PI * 2 * radius, uv.getY(i) * height);
@@ -292,7 +361,10 @@ export class MallBuilder<Key extends string> {
     around = Math.max(24, Math.round(radius * 28)),
     sides = 6,
   ): void {
-    const geometry = new TorusGeometry(radius, tube, sides, around);
+    if (this.plain && radius < PLAIN.ringM) return;
+    const geometry = this.plain
+      ? new TorusGeometry(radius, tube, PLAIN.ringSides, Math.min(around, PLAIN.ringAround))
+      : new TorusGeometry(radius, tube, sides, around);
     geometry.scale(1, 1, flatten);
     geometry.rotateX(Math.PI / 2);
     this.add(key, geometry, x, y, z, { rotZ: tilt, ...(colour === undefined ? {} : { colour }) });
@@ -310,7 +382,8 @@ export class MallBuilder<Key extends string> {
     colour?: readonly [number, number, number],
     detail = 1,
   ): void {
-    const geometry = new IcosahedronGeometry(radius, detail);
+    if (this.crumb(radius * 2, radius * 2, radius * 2)) return;
+    const geometry = new IcosahedronGeometry(radius, this.plain ? 0 : detail);
     geometry.scale(1, squash, 1);
     this.add(key, geometry, x, y, z, { rotY: turn, ...(colour === undefined ? {} : { colour }) });
   }

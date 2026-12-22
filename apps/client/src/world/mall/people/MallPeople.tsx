@@ -219,7 +219,6 @@ export function MallPeople({
           ref={bagMesh}
           args={[props.bag, props.material, bagged.length]}
           frustumCulled={false}
-          castShadow
         />
       )}
       {carts.length === 0 ? null : (
@@ -228,7 +227,6 @@ export function MallPeople({
           ref={cartMesh}
           args={[props.cart, props.material, carts.length]}
           frustumCulled={false}
-          castShadow
         />
       )}
     </group>

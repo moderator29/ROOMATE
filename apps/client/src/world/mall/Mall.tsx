@@ -13,6 +13,7 @@ import { Escalators } from './Escalators.tsx';
 import { FloorProbe } from './FloorProbe.tsx';
 import { type LiftDesk, Lifts } from './Lifts.tsx';
 import { MallShell } from './MallShell.tsx';
+import { PlayShell } from './PlayShell.tsx';
 import { MallDressing } from './MallDressing.tsx';
 import { AdScreens } from './AdScreens.tsx';
 import { MallBanners } from './MallBanners.tsx';
@@ -82,7 +83,11 @@ export function Mall({
   }, [play]);
   return (
     <group>
-      <MallShell hour={hour} floor={play?.floor} />
+      {play === undefined ? (
+        <MallShell hour={hour} />
+      ) : (
+        <PlayShell hour={hour} floor={play.floor} viewerRef={viewerRef} />
+      )}
       <MallDressing between={between} />
       <MallSurfaces />
       <SockMobile />

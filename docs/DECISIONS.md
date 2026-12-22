@@ -4221,3 +4221,12 @@ Builds the entry above. What was decided, and why.
 - The rotate card, the orientation setting and the landscape lock are deleted; the manifest says `any`. The founder's order. Phone upright 390x844 is the main target (CLAUDE.md section 3).
 - The raccoons' babble no longer plays in the game. Mouths still move with the bubble. The 17 December change that set the voice slider to 0 had muted players' voice chat instead, and is undone. The films' captions, removed the same day by mistake, are back.
 - The renderer never drops under a pixel ratio of 1 (17 December had set phones to 1 and 0.75, which blurred the game without removing the cause of the lag).
+
+## 22 December 2026: the transformation; engine stays; two sessions; films paused
+
+- **We stay on the web engine** (three.js, React Three Fiber, Colyseus). The founder's word, 22 December, after asking which engine suits the game. Why: tap-a-link play on phones is where the players are, everything is built on it, and the faults he sees come from how things were built. A desktop release for Steam is this same build in a desktop shell, decided when the game is at the bar. A second repo on a native engine cannot be merged back, because code does not carry between engines; only designs, models, data and rules do.
+- **One brief and one look for every agent**: `docs/team/TRANSFORMATION.md`. Daylight and ink, one gold action, compact ink HUD, glow only for the active or earned thing. The landing page's tokens are the seed of the shared tokens; lane `design` owns them.
+- **Two cloud sessions, 13 agents, limit 17.** Session A: frame, load, upright (HUD), bodies, landing, media, slop. Session B (session_01M1K9utdNpUoM9hPhTN3Pq5): motion, world, design, commerce, controls, backend. Register: `docs/team/REGISTER.md`.
+- **Films are paused** on his word ("pause the video agent until its work is needed"). Nothing deleted.
+- **Branch pushes cost nothing on Vercel**: only `main` builds there (deployment list checked 22 December). No preview is ever requested.
+- **Order of work**: movement and actions first, then controls and camera, HUD and first screens, then shops and wallet, then one street, one avenue and the airport. More cities, countryside, police scenes and driving wait until the core is at the bar.

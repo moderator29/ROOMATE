@@ -88,7 +88,7 @@ Twelve words or fewer per line in the game. Numbers that change use `number` so 
 - One stroke weight (`--rm-icon-stroke`). An icon takes the colour of the text beside it. Never filled, never two-tone, never an emoji.
 - A kit component takes the glyph itself (`icon={Shirt}`), never an element, so no screen picks its own size or weight.
 - An icon alone is a button only with a `label`. If two icons could mean the same thing, one of them goes.
-- The coin is ours and is drawn only by `Price`.
+- **One coin mark.** ROOMATE's R in ink on a gold disc with a darker rim: flat, three colours, no gradient and no outline, heavy enough to read at 16 px on both grounds. It is `Coin` in the kit and `Price` draws it; nothing else draws a coin. The crown belongs to the logo, so `public/brand/coin.svg` is not used for money. Older screens that still show that file or the Lucide coins move to the kit's `Coin` as they are touched.
 
 ## 5. Components
 

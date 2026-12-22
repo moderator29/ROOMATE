@@ -38,7 +38,7 @@ export const STORY_COPY = {
   next: 'Next',
   done: 'Done',
   close: 'Not yet',
-  objective: 'Objective',
+  pays: 'Pays into the Jar',
   waitHours: 'Picks up at {time}',
   rewardPaid: '+{coins} to the Jar',
   rewardWaiting: 'Reward waiting. The Jar will take it shortly.',

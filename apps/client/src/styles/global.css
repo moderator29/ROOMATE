@@ -26,6 +26,7 @@ body,
 
 /* Cut, not hidden: a hidden box still scrolls when something in it takes the
    focus, and the whole game slid aside with the phone open. */
+body,
 #root {
   overflow: clip;
 }

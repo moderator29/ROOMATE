@@ -120,33 +120,123 @@
 
 .sheet {
   display: grid;
-  gap: var(--s-2);
-  justify-items: start;
+  gap: var(--s-3);
+}
+
+.sheetWhy {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.sheetWhy > :last-child {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* Two of them stand a little into each other, as friends in a photo do. */
+.sheetCast {
+  display: flex;
+  flex: none;
+}
+
+.sheetCast > * + * {
+  margin-left: calc(var(--s-3) * -1);
 }
 
 .sheetKicker {
-  margin: var(--s-2) 0 0;
   font-family: var(--font-text);
   font-size: var(--t-small);
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-weight: 700;
   color: var(--id-text-soft);
 }
 
-.sheetContext,
-.sheetObjective {
-  margin: 0;
+.sheetContext {
   font-family: var(--font-text);
   font-size: var(--t-body);
   line-height: var(--lh-body);
   color: var(--id-text);
 }
 
-.sheetObjective {
+/* The steps, joined by a line down their marks. */
+.steps {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: 44px;
+  font-family: var(--font-text);
+  font-size: var(--t-body);
+  color: var(--id-text-soft);
+  animation: stepIn var(--motion-enter) var(--ease-enter) both;
+  animation-delay: calc(var(--i) * var(--stagger));
+}
+
+.step + .step::before {
+  content: '';
+  position: absolute;
+  bottom: calc(50% + 14px);
+  left: 13px;
+  width: 2px;
+  height: calc(100% - 28px);
+  background: currentcolor;
+  opacity: 0.35;
+}
+
+.stepMark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid currentcolor;
+  border-radius: 50%;
+  font-size: var(--t-small);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.stepNow {
+  color: var(--id-text);
   font-family: var(--font-display);
-  font-weight: 800;
-  font-size: var(--t-heading);
+  font-weight: 700;
+}
+
+.stepDone {
+  text-decoration: line-through;
+}
+
+.sheetPays {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  padding-top: var(--s-3);
+  border-top: 1px solid color-mix(in srgb, currentcolor 18%, transparent);
+  color: var(--id-text-soft);
+  font-family: var(--font-text);
+  font-size: var(--t-body);
+}
+
+@keyframes stepIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step {
+    animation: none;
+  }
 }
 
 /* ---------- The stage ---------- */

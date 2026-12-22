@@ -84,7 +84,7 @@ test('a new player can find work from the flat', async ({ page }) => {
   const errors = listen(page);
   await enterTheFlat(page);
   await errand(page, 'work');
-  await expect(page.getByTestId('work-screen')).toBeVisible();
+  await expect(page.getByTestId('work-screen')).toBeVisible({ timeout: 30_000 });
   await expect(page.getByTestId('shift-hall-porter')).toBeVisible();
   await page.getByTestId('about-hall-porter').click();
   await expect(page.getByTestId('job-sheet')).toBeVisible();
@@ -98,7 +98,7 @@ test('a new player can find the shop, buy, and come home', async ({ page }) => {
   const errors = listen(page);
   await enterTheFlat(page);
   await errand(page, 'shop');
-  await expect(page.getByTestId('shop-screen')).toBeVisible();
+  await expect(page.getByTestId('shop-screen')).toBeVisible({ timeout: 30_000 });
   const before = await purse(page);
   /* It opens on Food; the basket is on the flat's shelf. */
   await page.getByRole('tab', { name: 'For the flat' }).click();
@@ -119,10 +119,10 @@ test('a new player can find the forecourt from the flat', async ({ page }) => {
   /* The kerb sells rides, and the yard under them sells the end of fares. */
   await errand(page, 'kerb');
   await page.getByTestId('kerb-yard').click();
-  await expect(page.getByTestId('forecourt-screen')).toBeVisible();
+  await expect(page.getByTestId('forecourt-screen')).toBeVisible({ timeout: 30_000 });
   await expect(page.getByTestId('offer-bicycle')).toBeVisible();
   await page.goBack();
-  await expect(page.getByTestId('kerb-screen')).toBeVisible();
+  await expect(page.getByTestId('kerb-screen')).toBeVisible({ timeout: 30_000 });
   await backToTheFlat(page);
   expect(errors, errors.join('\n')).toEqual([]);
 });

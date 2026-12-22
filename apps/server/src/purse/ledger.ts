@@ -614,9 +614,10 @@ export interface SeenChore {
 /**
  * Pay the wage for a chore the room saw done.
  *
- * Once per chore per day of the player's own purse calendar (`purseClock`),
- * whichever flat it was done in: a player in two flats on one day is paid
- * for the dishes once, not once in each. The amount is the economy's chore wage;
+ * Once per chore per sim day of the purse's own life (`purseSimDay`), the
+ * same clock the day bonus is paid on, whichever flat it was done in: a
+ * player in two flats in one sim day is paid for the dishes once, not once
+ * in each. The hourly ceiling is the limit on abuse. The amount is the economy's chore wage;
  * nothing the client sent is in scope. Null means nothing was paid.
  */
 export function decideSeenChore(
@@ -624,8 +625,7 @@ export function decideSeenChore(
   chore: SeenChore,
   now: number,
 ): Decision<PurseEntry | null> {
-  const day = purseClock(record, now).day;
-  const key = `${chore.choreId}:day-${String(day)}`;
+  const key = `${chore.choreId}:own-day-${String(purseSimDay(record, now))}`;
   const onceKey = `chore:${key}`;
   if (record.onceKeys.includes(onceKey)) return { answer: null };
   if (earnedLastHour(record, now) + PURSE.choreWage > PURSE_SERVER.earnPerHourMinor) {

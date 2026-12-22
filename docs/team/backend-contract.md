@@ -116,9 +116,9 @@ The table is read from content, not typed into the server: an interaction marked
 **What comes back,** to the holder alone, the moment the duration is reached, without releasing: `choreDone { objectId, choreId, paid, amountMinor }`.
 
 - `paid: true`: the server put the chore wage (`PURSE.choreWage`) in the purse. The `purse` message follows with the new balance and a ledger line of type `chore` whose label names the chore and the thing it was done at.
-- `paid: false`: watched, not paid. Either this server leaves chore pay to the device (below), or the player was already paid for that chore today.
+- `paid: false`: watched, not paid. Either this server leaves chore pay to the device (below), or the player was already paid for that chore this sim day of their purse.
 
-**Once per chore per day of the player's own purse.** The day is counted on the purse's calendar (`purseClock`), not on the room's clock, so the same chore done in a second flat, or in a flat whose day has rolled over, the same purse day is watched and not paid again. Doing the dishes twice in a day is watched twice and paid once.
+**Once per chore per sim day of the purse's own life** (`purseSimDay`: one more for every 36 real minutes since the purse was opened), the same clock the day bonus is paid on. It is not the room's day, so the same chore done in a second flat in the same sim day is watched and not paid again. Doing the dishes twice in a day is watched twice and paid once. The hourly ceiling (`PURSE_SERVER.earnPerHourMinor`) is the limit on abuse.
 
 **Who pays: one switch, never both.** `PURSE_SERVER_CHORES` on the server.
 
@@ -167,7 +167,6 @@ A flat's room keeps one household: the rent jar, the rent day, the dirt and the 
 - **The jar lasts as long as the room.** A flat's room closes five minutes after the last player leaves, and the jar goes with it. A household that outlives its room needs a home the server knows by id (recommendation 11). Until then no purse Coin can be paid into the jar on the server: it would be taking real Coin into something that vanishes. Paying into rent stays the device's.
 - **Occupants are players.** The device counts the three flatmates as well; the room does not simulate them (recommendation 14), so its flat gets dirty more slowly than a device's.
 - **Needs** are still each device's own. Rent events (`rent-paid`, `rent-missed`) change the numbers in the state and are not yet sent as messages.
-- **A chore's wage is once per chore per calendar day of the purse** (a real day), which the lead ruled on 22 December; the day bonus is once per sim day of the purse's life. If the wage should follow the sim day too, it is one key in `decideSeenChore`.
 
 ## 4. Walls and furniture in shared places (interiors built per place; streets wait)
 

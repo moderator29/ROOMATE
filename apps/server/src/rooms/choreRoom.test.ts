@@ -128,7 +128,7 @@ describe('a chore the room watches', () => {
     await settle(400);
     expect(done(player)).toHaveLength(1);
 
-    // Letting go and doing it again the same day of their own purse: watched, not paid twice.
+    // Letting go and doing it again in the same sim day of their purse's life: watched, not paid twice.
     player.room.send(HOLD_MESSAGE.release, {});
     await until('the sink is free', () => holdsSeenBy(player)['sink'] === undefined);
     await settle(300);

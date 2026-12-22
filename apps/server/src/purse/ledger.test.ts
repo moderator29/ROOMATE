@@ -5,7 +5,9 @@
 
 import { describe, expect, it } from 'vitest';
 import {
+  CHORES,
   CLOCK,
+  DAY_CHORE_TARGET,
   MARKET_ROW_MARKET,
   PURSE,
   PURSE_SERVER,
@@ -28,6 +30,7 @@ import {
   balanceOf,
   decideClaimLocal,
   decideIntent,
+  decideSeenChore,
   decideSeenDay,
   decideTakeOff,
   decideWear,
@@ -626,5 +629,40 @@ describe('the bonus for a day the room saw end clean', () => {
     }
     expect(paid).toBeGreaterThan(0);
     expect(decideSeenDay(record, NOW + 500).answer).toBeNull();
+  });
+});
+
+describe('the wage for a chore the room watched', () => {
+  const SIM_DAY_MS = CLOCK.secondsPerSimHour * 24 * 1000;
+  const seen = (choreId: string) => ({ choreId, objectId: 'sink' });
+
+  it('pays each chore once for one sim day of the purse’s life, and again the next', () => {
+    let record = openRecord('g_chores', NOW);
+    const first = decideSeenChore(record, seen('dishes'), NOW + 1000);
+    expect(first.answer).toMatchObject({ type: 'chore', amountMinor: PURSE.choreWage });
+    record = first.next ?? record;
+    expect(decideSeenChore(record, seen('dishes'), NOW + 60_000).answer).toBeNull();
+    expect(decideSeenChore(record, seen('bins'), NOW + 60_000).answer).not.toBeNull();
+    const nextDay = decideSeenChore(record, seen('dishes'), NOW + SIM_DAY_MS + 1000);
+    expect(nextDay.answer).toMatchObject({ amountMinor: PURSE.choreWage });
+  });
+
+  it('pays in one sim day exactly what the claim cap counts a day of chores as', () => {
+    // The cap is worked out as DAY_CHORE_TARGET wages and one bonus a sim day.
+    expect(CHORES).toHaveLength(DAY_CHORE_TARGET);
+    let record = openRecord('g_fullday', NOW);
+    let at = NOW;
+    for (let round = 0; round < 3; round += 1) {
+      for (const chore of CHORES) {
+        at += 1000;
+        record = decideSeenChore(record, seen(chore.id), at).next ?? record;
+      }
+      at += 1000;
+      record = decideSeenDay(record, at).next ?? record;
+    }
+    expect(balanceOf(record)).toBe(
+      PURSE.start + DAY_CHORE_TARGET * PURSE.choreWage + PURSE.dayBonus,
+    );
+    expect(ledgerSum(record)).toBe(balanceOf(record));
   });
 });

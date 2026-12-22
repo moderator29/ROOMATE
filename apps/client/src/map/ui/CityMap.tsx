@@ -327,11 +327,18 @@ export function CityMap(): React.JSX.Element {
   const quick = useMemo(
     () =>
       rows
-        .filter((entry) => entry.record.stage === 'open' && entry.record.id !== hereId)
+        /* Somewhere to go now: never a door that is shut. */
+        .filter(
+          ({ record }) =>
+            record.stage === 'open' &&
+            record.id !== hereId &&
+            record.kind !== 'district' &&
+            openingOf(record, minuteOfDay).tone === 'open',
+        )
         /* Away from his own street, the way home comes first. */
         .sort((a, b) => Number(isFarHome(b)) - Number(isFarHome(a)))
         .slice(0, width >= QUICK_WIDE_PX ? QUICK_PICKS.wide : QUICK_PICKS.phone),
-    [rows, hereId, width],
+    [rows, hereId, width, minuteOfDay],
   );
 
   const near = useMemo(

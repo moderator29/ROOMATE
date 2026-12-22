@@ -822,6 +822,16 @@
 
   .quickName {
     font-size: var(--rm-fs-small);
+    letter-spacing: -0.02em;
+  }
+
+  .quickIn {
+    gap: 5px;
+  }
+
+  .quick .disc {
+    width: 30px;
+    height: 30px;
   }
 }
 

@@ -6,7 +6,7 @@
  */
 
 import type { MapPalette } from './colours.ts';
-import { paintGround, paintStationNames, paintStops } from './paintGround.ts';
+import { paintGround, paintStationNames, paintStops, paintStreetNames } from './paintGround.ts';
 import { freeWidth } from '../motion.ts';
 import { ROOM_PX, landmarkAt, landmarksShown } from './landmarks/anchors.ts';
 import { paintLandmark } from './landmarks/index.ts';
@@ -28,6 +28,7 @@ export function paintCity(ctx: CanvasRenderingContext2D, options: PaintOptions):
   const { frame, drawing, palette } = options;
   const p = projectorOf(options.view, frame);
   paintGround(ctx, p, frame, drawing, palette);
+  if (options.unnamed !== true) paintStreetNames(ctx, p, frame, drawing, palette);
   paintSolids(ctx, p, frame, drawing, palette);
   paintStops(ctx, p, drawing, palette);
   /* Over it all, the mist on what is shut; and out of it, the landmarks. */

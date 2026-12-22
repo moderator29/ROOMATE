@@ -538,9 +538,10 @@ export function buildRoadGeometry(
       piece.colour === 'cycle' ? piece.wear * 0.3 : piece.wear,
       0,
     ];
+    const lift = MARKINGS.lift + (piece.colour === 'cycle' ? 0 : MARKINGS.overLane);
     for (let k = 0; k + 2 < piece.tris.length; k += 3) {
       const at = (p: P2 | undefined): Corner3 => ({
-        p: [p?.x ?? 0, MARKINGS.lift, p?.z ?? 0],
+        p: [p?.x ?? 0, lift, p?.z ?? 0],
         uv: [p?.x ?? 0, p?.z ?? 0],
         road: wear,
         colour,

@@ -114,7 +114,9 @@ No longer used by the page: `landing/hero-*-empty`, `landing/hero-*-cast`, `land
 - Not felt on a phone; no frame rate claimed.
 - News type against the wall behind it, worst pixel: 6.10 at 360x740, 5.78 at 390x844, 8.81 at 844x390, 8.39 at 820x1180, 4.84 at 1180x820, 5.20 at 1440x900, 5.96 at 1920x1080. Three of the sizes are held by `landing.spec.ts`.
 - Layout shift over one scroll of the page: 0.000 at 1440x900 and 1920x1080, 0.025 at 390x844, 0.043 at 360x740, 0.067 at 820x1180, 0.079 at 1180x820, 0.087 at 844x390. None is from the dock now; what was named was Rent day's number.
-- The Play test in `landing.spec.ts` opens the live game and was not run by this lane.
+- "Play opens the game" was run under the render lock on f32d1c50d and passes, with the other 19 landing tests, typecheck, lint, the build and 525 site and tool tests.
+- First load before any scrolling, compressed, production build, against the base at 6e21bb95 measured the same way: 390x844 758 KB (was 1,036), 360x740 705 (1,036), 1440x900 855 (1,316), 1440x900 at pixel ratio 2 962 (1,316). Upright fetches one upright hero and no wide one. The flat's two pictures, off screen, are 231 KB of it upright: the next thing to take out.
+- Layout shift was measured before the new hero went in and not since.
 - The change from one light to the next was proved with a stand-in second frame in a private run, because there is only one real frame today. That stand-in is not in the branch.
 - `heroPreload.test.ts` was changed to match the one picture the hero now asks for.
 - The page is taller than on the base: 24,420 px at 390 wide, about 3,400 px more, most of it the news and the fridge.

@@ -228,7 +228,7 @@
  * Nothing shrinks below the floors in CLAUDE.md §6 — the type stays on the
  * scale and the Buy key keeps its 44px.
  */
-@media (max-height: 460px) {
+@media (max-height: 460px) and (orientation: landscape) {
   .tile {
     gap: 2px;
     padding: var(--s-2);
@@ -256,7 +256,7 @@
  * is the price row. A little more off the icon well and the tile's padding
  * buys it back without touching the type scale or the 44px key.
  */
-@media (max-height: 400px) {
+@media (max-height: 400px) and (orientation: landscape) {
   .tile {
     padding: var(--s-1) var(--s-2);
   }

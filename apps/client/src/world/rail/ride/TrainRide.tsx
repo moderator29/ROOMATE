@@ -11,7 +11,6 @@ import { ACESFilmicToneMapping, Color } from 'three';
 import type { CharacterId, Outfit } from '@roomate/content';
 import { useGameStore } from '../../../game/store.ts';
 import { useGraphicsTier } from '../../../render/graphicsTier.ts';
-import { useProfile } from '../../../state/profile.ts';
 import { useTrainRide } from '../../../state/trainRide.ts';
 import { TrainRideScene } from './TrainRideScene.tsx';
 
@@ -32,7 +31,6 @@ export function TrainRide({
   readonly worn?: Outfit | undefined;
 }): React.JSX.Element | null {
   const riding = useTrainRide((s) => s.riding);
-  const build = useProfile((profile) => profile.build);
   /* The light is the hour he set off at: it does not turn to night mid-ride. */
   const [hour] = useState(() => Math.round(useGameStore.getState().clock.minuteOfDay / 60));
   const tier = useGraphicsTier().tier;
@@ -54,7 +52,6 @@ export function TrainRide({
         fromName={riding.fromName}
         toName={riding.toName}
         characterId={characterId}
-        build={build}
         worn={worn}
         hour={hour}
         tier={tier}

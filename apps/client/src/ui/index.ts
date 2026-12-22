@@ -52,6 +52,7 @@ export {
   type SegmentOption,
   type SegmentedControlProps,
 } from './SegmentedControl.tsx';
+export { SheetHandle } from './SheetHandle.tsx';
 export { Sheet, type SheetProps } from './Sheet.tsx';
 export { Skeleton, type SkeletonProps } from './Skeleton.tsx';
 export { Slider, type SliderProps } from './Slider.tsx';

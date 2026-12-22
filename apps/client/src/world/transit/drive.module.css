@@ -197,3 +197,10 @@
     transform: none;
   }
 }
+
+/* Held upright the counter pill stands over Go, so this is a rung higher. */
+@media (orientation: portrait) {
+  .onFoot {
+    bottom: calc(var(--safe-bottom) + var(--s-4) + 136px);
+  }
+}

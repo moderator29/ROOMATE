@@ -22,10 +22,7 @@ const PROFILE = JSON.stringify({
 
 const LINE = 'Was a dasd sad? +- / wasd WASD';
 
-test('a text field in the flat keeps W, A, S, D and every other game key', async ({
-  page,
-}, info) => {
-  test.skip(info.project.name === 'phone-upright', 'Upright only proves the rotate prompt.');
+test('a text field in the flat keeps W, A, S, D and every other game key', async ({ page }) => {
   test.setTimeout(480_000);
   const view = page.viewportSize();
   if (!view) throw new Error('This spec needs a fixed viewport.');
@@ -46,6 +43,7 @@ test('a text field in the flat keeps W, A, S, D and every other game key', async
    * machine draws about one a second.
    */
   await page.getByTestId('phone-key').click({ force: true });
+  await page.getByTestId('phone-place-mates').click({ force: true });
   await page.getByTestId('phone-app-messages').click({ force: true });
   await page.getByTestId('phone-new-chat').click({ force: true });
   await page.getByTestId('phone-contact').first().click({ force: true });

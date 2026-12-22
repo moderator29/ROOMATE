@@ -8,7 +8,8 @@
  */
 
 import { useEffect, useMemo, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
+import { Raycaster, Vector3 as V3 } from 'three';
 import type { Vector3 } from 'three';
 import { stepMovement, withVehicles, type MoverState, type Obstacles } from '@roomate/sim';
 import { MOVEMENT } from '@roomate/content';
@@ -18,14 +19,13 @@ import { CharacterRig, type Motion } from './CharacterRig.tsx';
 import { reportCharacters, useCharacterSource } from '../world/presence/characterSpots.ts';
 import { vehicleFootprints } from '../world/presence/vehicleFootprints.ts';
 import type { InputSource } from '../input/useInput.ts';
-import { perfStats } from '../perf/stats.ts';
-import { playerFacing } from './cameraView.ts';
+import { debugEnabled, perfStats } from '../perf/stats.ts';
+import { playerBody, playerFacing } from './cameraView.ts';
 import type { AnimHint } from '@roomate/content';
 import type { Gesture, RestFrame } from '@roomate/sim';
 import { cancelKnock, stepKnock } from '../game/playerKnock.ts';
 import { FLAT_CAST, LOCAL_SPEAKER } from './acting/castActing.ts';
 import { nowSeconds } from './face/lipFlap.ts';
-import { useProfile } from '../state/profile.ts';
 
 /** Never step the sim with a huge delta after a tab has been in the background. */
 const MAX_STEP_SECONDS = 1 / 15;
@@ -147,8 +147,6 @@ export function LocalPlayer({
   clip = null,
   held = null,
 }: LocalPlayerProps): React.JSX.Element {
-  /* The height and build picked in the creator: his rig, not the cast member's. */
-  const build = useProfile((profile) => profile.build);
   const state = useRef<MoverState>(start);
   const motion = useRef<Motion>({
     x: start.x,
@@ -195,6 +193,22 @@ export function LocalPlayer({
     motion.current.rest = null;
     onMove?.(state.current, 0);
   }, [arrivals, onMove]);
+
+  /*
+   * Behind `?debug=1` only: stand him somewhere, for the camera's measured
+   * stills (`tools/dev/shoot-camera.ts`). Nothing a player can reach.
+   */
+  useEffect(() => {
+    if (!debugEnabled()) return undefined;
+    const place = (x: number, z: number, facing: number): void => {
+      state.current = { x, z, facing, speed: 0 };
+    };
+    const host = window as unknown as { __roomatePlace?: typeof place };
+    host.__roomatePlace = place;
+    return () => {
+      if (host.__roomatePlace === place) delete host.__roomatePlace;
+    };
+  }, []);
 
   /*
    * Ahead of the rig, which is a child and so would run first and draw where
@@ -275,8 +289,42 @@ export function LocalPlayer({
     onMove?.(next, dt);
   }, -1);
 
+  const probeScene = useThree((st) => st.scene);
+  useEffect(() => {
+    (window as any).__scene = probeScene;
+    (window as any).__sweep = (backs: number[], ups: number[], sides: number[], lifts: number[]) => {
+      probeScene.updateMatrixWorld(true);
+      const car = probeScene.getObjectByName('street-hero-cars')!;
+      const solid: any[] = [];
+      car.traverse((o: any) => { if (!o.isMesh || o.isSkinnedMesh) return; for (let u = o; u; u = u.parent) if (!u.visible) return;
+        const m = Array.isArray(o.material) ? o.material[0] : o.material; if (m.transparent || m.opacity < 0.9) return; solid.push(o); });
+      const p = perfStats as any; const f = p.driveFacing; const fx = Math.sin(f), fz = Math.cos(f);
+      const head: any[] = []; let top = -9; const all: any[] = []; const v = new V3();
+      probeScene.traverse((o: any) => { if (!o.isSkinnedMesh) return; for (let u = o; u; u = u.parent) if (!u.visible) return;
+        o.getWorldPosition(v); if (Math.hypot(v.x - body.x, v.z - body.z) > 0.9) return;
+        const n = o.geometry.getAttribute('position').count; const step = Math.max(1, Math.floor(n / 1500));
+        for (let i = 0; i < n; i += step) { o.getVertexPosition(i, v).applyMatrix4(o.matrixWorld); all.push(v.clone()); top = Math.max(top, v.y); } });
+      for (const q of all) if (q.y > top - 0.42) head.push(q);
+      const pick = head.filter((_, i) => i % Math.max(1, Math.floor(head.length / 60)) === 0);
+      const rel = (q: any) => [ (q.x - p.x) * fz - (q.z - p.z) * fx, q.y, (q.x - p.x) * fx + (q.z - p.z) * fz ];
+      const box = [0, 1, 2].map((k) => [Math.min(...head.map((q) => rel(q)[k]!)), Math.max(...head.map((q) => rel(q)[k]!))]);
+      const ray = new Raycaster(); const rows: any[] = [];
+      for (const b of backs) for (const h of ups) for (const s0 of sides) for (const lift of lifts) {
+        const eye = new V3(p.x - fx * b + fz * s0, h, p.z - fz * b - fx * s0); let seen = 0; const by: any = {};
+        for (const q of pick) { const to = q.clone(); to.y += lift; const span = eye.distanceTo(to); ray.set(eye, to.sub(eye).normalize()); ray.far = span - 0.02;
+          const hit = ray.intersectObjects(solid, false)[0]; if (!hit) seen++; else { const name = hit.object.name + '@' + (hit.point.y / 1.1).toFixed(1) + ',' + ((((hit.point.x - p.x) * fx + (hit.point.z - p.z) * fz)) / 1.1).toFixed(1); by[name] = (by[name] ?? 0) + 1; } }
+        rows.push([b, h, s0, lift, +(seen / pick.length).toFixed(2), Object.entries(by).sort((x: any, y: any) => y[1] - x[1]).slice(0, 3).map((e: any) => e.join(':')).join(' ')]); }
+      return { top, box, n: pick.length, solids: solid.length, rows };
+    };
+  }, [probeScene, body]);
+
   /* After the rig has placed him: read any sooner, this is where he was a frame ago. */
   useFrame(() => {
+    playerBody.x = body.x;
+    playerBody.y = body.y;
+    playerBody.z = body.z;
+    playerBody.speed = state.current.speed;
+    playerBody.stamp += 1;
     perfStats.bodyX = body.x;
     perfStats.bodyY = body.y;
     perfStats.bodyZ = body.z;
@@ -286,11 +334,11 @@ export function LocalPlayer({
     <CharacterRig
       characterId={characterId}
       motion={motion}
-      build={build}
       worn={worn}
       carrying={carrying}
       body={body}
       player
+      makesWay
     />
   );
 }

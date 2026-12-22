@@ -409,8 +409,8 @@
   }
 }
 
-/* The short screen: a phone held sideways, the main target. */
-@media (max-height: 560px) {
+/* The short screen: a phone held sideways. */
+@media (max-height: 560px) and (orientation: landscape) {
   .panel {
     gap: var(--s-1);
     padding: var(--s-1) var(--s-2) var(--s-2);
@@ -496,5 +496,44 @@
   .nameInput,
   .stepperValue {
     min-height: 56px;
+  }
+}
+
+/*
+ * Held upright: the raccoon on his stage at the top, a third of the screen
+ * and always in sight, and the choices scrolling under him to a Start key
+ * that never leaves the bottom edge.
+ */
+@media (orientation: portrait) {
+  .panel {
+    max-width: 680px;
+    max-height: none;
+  }
+
+  .hero {
+    flex: 0 0 auto;
+    height: clamp(210px, 34dvh, 420px);
+  }
+
+  .body {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .rows {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  /* Start: under the thumb however far down the choices he is. */
+  .column:last-child > :last-child {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    margin-top: auto;
+    box-shadow: 0 -12px 20px 6px var(--c-night-deep);
   }
 }

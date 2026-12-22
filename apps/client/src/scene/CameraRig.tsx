@@ -5,9 +5,10 @@
  *   on a spring arm that pulls in before a building and eases back out,
  *   with the horizon in frame (`CAMERA_STREET`).
  * - Indoors, a low three-quarter camera inside the room, under the ceiling,
- *   30 to 40 degrees down (`CAMERA_INDOOR`). Its arm stays inside the flat
- *   (`camera/indoorArm.ts`), and the walls nearest it fade to a dither
- *   (`camera/wallFade.ts`) rather than being cut to stubs.
+ *   30 to 40 degrees down (`CAMERA_INDOOR`). Its arm is held under the ceiling
+ *   (`camera/indoorArm.ts`) and may reach outside the flat; any wall between
+ *   it and him fades away (`camera/wallFade.ts`), with what hangs on it, and
+ *   furniture in the way goes to a ghost (`camera/foregroundFade.ts`).
  * - The old high three-quarter view is kept for the map stops only (the
  *   building stop and up). Climbing to it blends from the low camera.
  * - Drag to orbit, anywhere on the world (`input/useOrbitDrag.ts`); pinch
@@ -29,17 +30,17 @@
 
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { Vector3 } from 'three';
+import { Raycaster, Vector3, type Camera, type Mesh, type Object3D, type SkinnedMesh } from 'three';
 import {
   CAMERA,
+  CAMERA_ARRIVAL,
   CAMERA_FEEL,
   CAMERA_INDOOR,
   CAMERA_ORBIT,
+  CAMERA_READABILITY,
   CAMERA_STREET,
   CAMERA_VIEWS,
   CAMERA_ZOOM,
-  DRIVE_FEEL,
-  DRIVE_VIEW,
   ROOM_FRAME,
   INTERIOR_KIT,
   ZOOM_LEVEL,
@@ -48,24 +49,46 @@ import {
   type CameraViewId,
   type CameraZoom,
 } from '@roomate/content';
-import { clearCameraFraction, openCameraYaw, type CameraBlocker } from '@roomate/world';
+import { clearCameraFraction, type CameraBlocker } from '@roomate/world';
 import { useZoomGesture } from '../input/useZoomGesture.ts';
 import { useOrbitDrag } from '../input/useOrbitDrag.ts';
 import { orbitReturn } from '../input/orbitGesture.ts';
-import { indoorArm, pitchInside } from './camera/indoorArm.ts';
-import { wallFadeUniforms } from './camera/wallFade.ts';
-import { clampPosition, settleAt } from '../input/zoomGesture.ts';
+import { connectedPads, PadMachine } from '../input/gamepad.ts';
+import { padCamera } from '../input/padCamera.ts';
+import { inputSuspended, onRest } from '../input/lifecycle.ts';
+import { armAt, indoorArm } from './camera/indoorArm.ts';
+import { wallFadeAt, wallFadeUniforms } from './camera/wallFade.ts';
+import { PIECE_ATTRIBUTE, pieceSolid } from './camera/pieceTable.ts';
+import { keepForeground, stepForegroundFade } from './camera/foregroundFade.ts';
+import { rememberedZoom, rememberZoom } from './camera/zoomMemory.ts';
+import { type ArrivalClock, arrivalTurn, stepArrival } from './camera/arrival.ts';
+import { bearingBehind, putDown } from './camera/arriveBehind.ts';
+import {
+  arriveHeading,
+  followRide,
+  stepHeading,
+  type OutdoorWays,
+  type StreetHeading,
+} from './camera/streetHeading.ts';
+import { useDriving } from '../state/driving.ts';
+import { playerLoading } from '../perf/playerFirst.ts';
+import { useWorldLoad, worldPending } from '../perf/worldLoad.ts';
+import { clampPosition, restAt } from '../input/zoomGesture.ts';
 import { useGameStore } from '../game/store.ts';
 import { debugEnabled, perfStats } from '../perf/stats.ts';
+import { cameraStep, holdable } from '../perf/stillMoment.ts';
 import { useProfile } from '../state/profile.ts';
 import {
   cameraOffset,
   clampDistance,
   distanceForAspect,
   farPlaneFor,
-  followFraction,
+  easeTo,
+  followTo,
+  indoorLens,
   pitchForAspect,
-  streetBearing,
+  turnTowards,
+  type Turning,
 } from './cameraFraming.ts';
 import {
   STREET_REST,
@@ -76,12 +99,18 @@ import {
 } from './cameraLadder.ts';
 import {
   cameraView,
-  driveView,
+  playerBody,
   playerFacing,
   setCameraLevel,
   topReachableIndex,
 } from './cameraView.ts';
-import { keepRoomInFrame, roomBoundsAt, roomFitScale, type RoomSpan } from './roomFrame.ts';
+import {
+  ceilingAt,
+  keepRoomInFrame,
+  roomBoundsAt,
+  roomFitScale,
+  type RoomSpan,
+} from './roomFrame.ts';
 import { useCameraDirector } from './cameraDirector.ts';
 import { roomShare } from './roomShare.ts';
 import { PlayerLocator } from './PlayerLocator.tsx';
@@ -107,19 +136,83 @@ function restFor(level: CameraLevel, outdoors: boolean, chosen = false): number 
 }
 
 /**
- * How much of the indoor framing is the low camera: all of it up to the
- * room stop, none of it from the building stop (the map) up, eased between.
+ * How much of the indoor framing is the low camera: all of it up to its
+ * widest (`CAMERA_INDOOR.wideEnd`, a little past the room stop), none of it
+ * from the building stop (the map) up, eased between.
  */
 export function lowCameraShare(position: number): number {
-  const room = ladderIndexOf('room');
+  const wide = CAMERA_INDOOR.wideEnd;
   const building = ladderIndexOf('building');
-  const t = Math.min(1, Math.max(0, (building - position) / Math.max(building - room, 1e-6)));
+  const t = Math.min(1, Math.max(0, (building - position) / Math.max(building - wide, 1e-6)));
   return t * t * (3 - 2 * t);
 }
 
-/** The short way round from one bearing to another, in degrees, -180 to 180. */
-function turnBetween(from: number, to: number): number {
-  return ((((to - from + 540) % 360) + 360) % 360) - 180;
+/** Behind `?debug=1` only: `camfade=0` leaves furniture alone, for a before and after of its cost. */
+const FADE_OFF =
+  typeof window !== 'undefined' &&
+  debugEnabled() &&
+  new URLSearchParams(window.location.search).get('camfade') === '0';
+/** Behind `?debug=1` only: `arrive=0` leaves out the first look, so a measured still is not taken part way round it. */
+const ARRIVE_OFF =
+  typeof window !== 'undefined' &&
+  debugEnabled() &&
+  new URLSearchParams(window.location.search).get('arrive') === '0';
+/**
+ * Behind `?debug=1` only: `rest=0.25`, or `__roomateShare(0.25)` while it
+ * runs, frames him at that share of the screen at rest, to measure one
+ * preset against another.
+ */
+let restAs =
+  typeof window !== 'undefined' && debugEnabled()
+    ? ((): number | null => {
+        const asked = Number(new URLSearchParams(window.location.search).get('rest') ?? 'NaN');
+        return Number.isFinite(asked) && asked > 0.05 && asked < 0.9 ? asked : null;
+      })()
+    : null;
+const corner = new Vector3();
+const NO_BLOCKERS: readonly CameraBlocker[] = [];
+/* Reused every frame: the lens and the point it watches, for the furniture fade. */
+const fadeEye: [number, number, number] = [0, 0, 0];
+const fadeFocus: [number, number, number] = [0, 0, 0];
+
+/**
+ * The raccoon's box on screen, in CSS pixels: the eight corners of the space
+ * he stands in, put through the camera. For the measured shooter only.
+ */
+function measureBox(
+  camera: Camera,
+  x: number,
+  z: number,
+  width: number,
+  height: number,
+  into: { left: number; top: number; right: number; bottom: number },
+): void {
+  const half = CAMERA_READABILITY.characterHeight * 0.22;
+  into.left = Number.POSITIVE_INFINITY;
+  into.top = Number.POSITIVE_INFINITY;
+  into.right = Number.NEGATIVE_INFINITY;
+  into.bottom = Number.NEGATIVE_INFINITY;
+  for (let i = 0; i < 8; i += 1) {
+    corner
+      .set(
+        x + (i & 1 ? half : -half),
+        i & 2 ? CAMERA_READABILITY.characterHeight : 0,
+        z + (i & 4 ? half : -half),
+      )
+      .project(camera);
+    const px = (corner.x * 0.5 + 0.5) * width;
+    const py = (-corner.y * 0.5 + 0.5) * height;
+    into.left = Math.min(into.left, px);
+    into.right = Math.max(into.right, px);
+    into.top = Math.min(into.top, py);
+    into.bottom = Math.max(into.bottom, py);
+  }
+}
+
+/** Whether the player can see the world this frame: the loading card and the curtain are off it, and he is drawn. */
+function inView(): boolean {
+  const { curtainUp, veilUp } = useWorldLoad.getState();
+  return !playerLoading() && !worldPending() && !curtainUp && !veilUp;
 }
 
 export function worldMarkOpacity(position: number): number {
@@ -176,6 +269,11 @@ interface CameraRigProps {
    */
   readonly blockers?: readonly CameraBlocker[] | undefined;
   /**
+   * Outdoors, the streets and squares of the place: the view runs along the
+   * one he is on (`camera/streetHeading.ts`). Left out, it is all open ground.
+   */
+  readonly ways?: OutdoorWays | undefined;
+  /**
    * Indoors, the rooms of the place: the aim slides back from an outside
    * wall so the frame is the room he is in, not the facade past it
    * (`roomFrame.ts`).
@@ -192,11 +290,170 @@ export function CameraRig({
   pitch: heldPitch,
   indoors = false,
   blockers,
+  ways,
   rooms,
 }: CameraRigProps): React.JSX.Element {
   const { camera, size, gl } = useThree();
   /* The player's camera: while it runs, a body in its way may fade (`nearFade.ts`). */
   useEffect(() => registerPlayCamera(), []);
+  /*
+   * Behind `?debug=1` only: every skinned mesh in the scene, where it is and
+   * whether anything is hiding it. For a body that is in the game and not on
+   * screen: elsewhere, switched off up its parents, or see-through.
+   */
+  const scene = useThree((state) => state.scene);
+  useEffect(() => {
+    if (!debugEnabled()) return undefined;
+    const at = new Vector3();
+    const skins = (): unknown[] => {
+      const rows: unknown[] = [];
+      scene.traverse((child) => {
+        if (!(child as { isSkinnedMesh?: boolean }).isSkinnedMesh) return;
+        const mesh = child as Mesh;
+        const hiddenBy: string[] = [];
+        let owner = '';
+        for (let up: Object3D | null = mesh; up !== null; up = up.parent) {
+          if (!up.visible) hiddenBy.push(up.name || up.type);
+          if (up.name !== '' && up.parent !== null) owner = up.name;
+        }
+        mesh.getWorldPosition(at);
+        const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+        rows.push({
+          mesh: mesh.name,
+          owner,
+          at: [at.x, at.y, at.z].map((n) => Math.round(n * 100) / 100),
+          hiddenBy,
+          materials: materials.map((m) => ({
+            opacity: m.opacity,
+            transparent: m.transparent,
+            visible: m.visible,
+            clips: m.clippingPlanes?.length ?? 0,
+          })),
+        });
+      });
+      return rows;
+    };
+    /*
+     * The player's raccoon as it is really drawn: every third vertex of the
+     * skinned meshes standing where his body is, posed, put through the
+     * camera. The rig's own `playerBox` is a box of the height a raccoon is
+     * meant to be; a box round the posed body would count his tail's reach
+     * toward the lens as height. This is his outline on the glass.
+     */
+    const point = new Vector3();
+    const drawn = (): {
+      left: number;
+      top: number;
+      right: number;
+      bottom: number;
+      metres: number;
+    } | null => {
+      scene.updateMatrixWorld();
+      const out = { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity, metres: 0 };
+      let low = Infinity;
+      let high = -Infinity;
+      scene.traverse((child) => {
+        if (!(child as { isSkinnedMesh?: boolean }).isSkinnedMesh) return;
+        const mesh = child as SkinnedMesh;
+        for (let up: Object3D | null = mesh; up !== null; up = up.parent) if (!up.visible) return;
+        mesh.getWorldPosition(point);
+        if (Math.hypot(point.x - playerBody.x, point.z - playerBody.z) > 0.9) return;
+        const count = mesh.geometry.getAttribute('position').count;
+        for (let i = 0; i < count; i += 3) {
+          mesh.getVertexPosition(i, point).applyMatrix4(mesh.matrixWorld);
+          low = Math.min(low, point.y);
+          high = Math.max(high, point.y);
+          point.project(camera);
+          const px = (point.x * 0.5 + 0.5) * window.innerWidth;
+          const py = (-point.y * 0.5 + 0.5) * window.innerHeight;
+          out.left = Math.min(out.left, px);
+          out.right = Math.max(out.right, px);
+          out.top = Math.min(out.top, py);
+          out.bottom = Math.max(out.bottom, py);
+        }
+      });
+      if (!Number.isFinite(out.top)) return null;
+      out.metres = Math.round((high - low) * 100) / 100;
+      return out;
+    };
+    /*
+     * How much of him something stands in front of, 0 to 3: a line from the
+     * lens to his feet, his chest and his head, stopped by anything drawn
+     * solid on the way. A wall already faded there, a piece cleared or
+     * ghosted, a decal and his own body do not count. For counting, over a
+     * walk, how often the picture has something between the lens and him.
+     */
+    const ray = new Raycaster();
+    const from = new Vector3();
+    const to = new Vector3();
+    const eyeAt: [number, number, number] = [0, 0, 0];
+    const focusAt: [number, number, number] = [0, 0, 0];
+    const blocked = (): number => {
+      scene.updateMatrixWorld();
+      from.copy(camera.position);
+      eyeAt[0] = from.x;
+      eyeAt[1] = from.y;
+      eyeAt[2] = from.z;
+      focusAt[0] = playerBody.x;
+      focusAt[1] = playerBody.y;
+      focusAt[2] = playerBody.z;
+      let count = 0;
+      for (const height of [0.15, 0.7, 1.15]) {
+        to.set(playerBody.x, playerBody.y + height, playerBody.z);
+        const span = from.distanceTo(to);
+        ray.set(from, to.sub(from).normalize());
+        ray.far = span - 0.35;
+        const hit = ray.intersectObjects(scene.children, true).find((found) => {
+          const mesh = found.object as Mesh;
+          if (!(mesh as { isMesh?: boolean }).isMesh) return false;
+          if ((mesh as { isSkinnedMesh?: boolean }).isSkinnedMesh) return false;
+          for (let up: Object3D | null = mesh; up !== null; up = up.parent)
+            if (!up.visible) return false;
+          const material = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
+          if (material === undefined || !material.visible) return false;
+          if (material.transparent || material.opacity < 0.9 || !material.depthWrite) return false;
+          /* One piece of a merged mesh, cleared: its slot is in the vertices. */
+          const slot =
+            found.face === null || found.face === undefined
+              ? undefined
+              : (mesh.geometry.attributes[PIECE_ATTRIBUTE]?.getX(found.face.a) ?? 0);
+          if (slot !== undefined && pieceSolid(slot) < 0.5) return false;
+          const fades = material.customProgramCacheKey().includes('wall-fade');
+          if (
+            fades &&
+            wallFadeAt(
+              [found.point.x, found.point.y, found.point.z],
+              eyeAt,
+              focusAt,
+              wallFadeUniforms.uFadeStrength.value,
+            ) > 0.5
+          )
+            return false;
+          return true;
+        });
+        if (hit !== undefined) count += 1;
+      }
+      return count;
+    };
+    const host = window as unknown as {
+      __roomateBlocked?: typeof blocked;
+      __roomateSkins?: typeof skins;
+      __roomateDrawnBox?: typeof drawn;
+      __roomateShare?: (share: number | null) => void;
+    };
+    host.__roomateShare = (share) => {
+      restAs = share;
+    };
+    host.__roomateSkins = skins;
+    host.__roomateBlocked = blocked;
+    host.__roomateDrawnBox = drawn;
+    return () => {
+      delete host.__roomateShare;
+      if (host.__roomateSkins === skins) delete host.__roomateSkins;
+      if (host.__roomateBlocked === blocked) delete host.__roomateBlocked;
+      if (host.__roomateDrawnBox === drawn) delete host.__roomateDrawnBox;
+    };
+  }, [scene, camera]);
   const look = useRef(new Vector3(target[0], target[1], target[2]));
   const desired = useRef(new Vector3());
   /** The lens's own offset from its aim, this frame, for the facade check. */
@@ -219,6 +476,7 @@ export function CameraRig({
    * screen with the street and the buildings above. BUILD-FLOW ruling 3.
    */
   const outdoors = !indoors && !manual;
+  const zoomPlace = indoors ? 'indoors' : 'outdoors';
 
   /**
    * The ceiling the player's pinch is held under: the lower of what the world
@@ -236,6 +494,24 @@ export function CameraRig({
     [indoors],
   );
   const orbit = useOrbitDrag(gl.domElement, orbitRange, !manual);
+  /* The camera's own read of the pad; the walk has its own (`useInput.ts`). */
+  const pad = useMemo(() => new PadMachine(), []);
+  useEffect(
+    () =>
+      onRest(() => {
+        pad.reset();
+      }),
+    [pad],
+  );
+  /** The first look on arrival, and whether the player has been able to see it yet. */
+  const arrival = useRef<ArrivalClock | null>(null);
+  const arrivalSeen = useRef(false);
+  /** The body's write count last frame, and the point watched this frame (reused). */
+  const bodyStamp = useRef(playerBody.stamp);
+  const watched = useMemo<[number, number, number]>(
+    () => [target[0], target[1], target[2]],
+    [target],
+  );
   /** How long he has been walking, in milliseconds, so a turn eases back behind him. */
   const walkingMs = useRef(0);
   const lastFocus = useRef<readonly [number, number] | null>(null);
@@ -257,10 +533,6 @@ export function CameraRig({
   const easedDistance = useRef<number | null>(null);
   /** The push-in while a chore runs, eased in and out. */
   const easedPush = useRef(1);
-  /** How far into the chase view the camera is, 0 on foot to 1 at the wheel. */
-  const chase = useRef(0);
-  /** How near flat out the drive is, eased: the view opens up with it. */
-  const pace = useRef(0);
   /** The last world-mark opacity written to the document. */
   const marks = useRef(1);
   /** How far in a small room has brought the camera, eased; null before the first frame. */
@@ -272,19 +544,18 @@ export function CameraRig({
   const easedYaw = useRef<number>(CAMERA.yaw);
   /** The chosen view as it was last seen, so a change commands a stop. */
   const lastView = useRef<CameraViewId | null>(null);
-  /**
-   * The bearing the street has settled on, and when it was last looked at.
-   *
-   * Out of doors the house bearing can be pointed straight into a block, and
-   * no amount of pulling the lens in fixes that — so the camera takes the
-   * open quarter instead. It is a handful of box tests, four times a second
-   * rather than sixty: a bearing that is reconsidered every frame is a
-   * bearing that flickers.
-   */
-  const streetYaw = useRef<number>(CAMERA.yaw);
-  const yawCheckedAt = useRef(0);
-  /** The bearing behind the raccoon the street camera is following. */
-  const followYaw = useRef<number | null>(null);
+  /** Out of doors: which way the view looks and why, the turn on its way there, and how much of the picture is a square's. */
+  const street = useRef<StreetHeading | null>(null);
+  const streetTurn = useRef<Turning>({ at: CAMERA.yaw, speed: 0 });
+  const squareShare = useRef<Turning>({ at: 0, speed: 0 });
+  /** How far the aim leads him across the picture, in metres. */
+  const lead = useRef<Turning>({ at: 0, speed: 0 });
+  /** Frames left in which the camera is put where it belongs and does not ease there: he was just put down. */
+  const placedFor = useRef(0);
+  /** Whether he has been seen since he was put down here. */
+  const shownHere = useRef(false);
+  const openTo = blockers ?? NO_BLOCKERS;
+  const riding = useDriving((s) => s.riding !== null);
   /** The director's request count last frame, so a new cut is seen once. */
   const directorSerial = useRef(useCameraDirector.getState().serial);
 
@@ -295,20 +566,62 @@ export function CameraRig({
    * reload, no cut, which is what the founder asked for on 2026-12-08.
    */
   const viewId = useProfile((s) => s.settings.cameraView);
+  /* Which thumb steers: the action keys stand on the other side. */
+  const stickSide = useProfile((s) => s.settings.stickSide);
   const view = CAMERA_VIEWS[viewId];
   // One re-render when a chore starts and one when it ends, not one a tick.
   const interacting = useGameStore((s) => s.action !== null);
+  /* The piece he is using or walking to is never ghosted under him. */
+  const usingId = useGameStore((s) => s.action?.objectId ?? s.approach?.objectId ?? null);
+  useEffect(
+    () => () => {
+      keepForeground(null);
+    },
+    [],
+  );
 
-  useFrame((_, delta) => {
+  const clock = useThree((state) => state.clock);
+  useEffect(() => holdable(clock), [clock]);
+
+  useFrame((_, sceneDelta) => {
+    const delta = cameraStep(sceneDelta);
     const aspect = size.width / size.height;
-    const t = targetRef?.current ?? target;
+    const given = targetRef?.current ?? target;
+    /*
+     * Watch the body, not the mover: an action settles him onto a seat or a
+     * bed a step from where he stood, and the lens goes with him. Only while
+     * his body is being written this frame, and only near the target the
+     * scene gave, so a scene with no player, or one framing something else,
+     * keeps its own aim. The aim itself is eased below, so sitting down and
+     * standing up are a glide.
+     */
+    const bodyLive = !manual && playerBody.stamp !== bodyStamp.current;
+    bodyStamp.current = playerBody.stamp;
+    if (
+      bodyLive &&
+      Math.hypot(playerBody.x - given[0], playerBody.z - given[2]) < CAMERA_FEEL.bodyFollowWithin
+    ) {
+      watched[0] = playerBody.x;
+      watched[1] = given[1];
+      watched[2] = playerBody.z;
+    } else {
+      watched[0] = given[0];
+      watched[1] = given[1];
+      watched[2] = given[2];
+    }
+    const t = watched;
 
     // A caller naming close or wide is commanding a stop: the player's own
     // position follows it, and they can pinch away from it afterwards.
     if (lastZoom.current !== zoom) {
+      /* On arrival his own zoom wins over the place's default (`zoomMemory.ts`). */
+      /* Only where the scene asks for the play framing: a scene that opens wide on purpose keeps its own. */
+      const own =
+        lastZoom.current === null && !manual && zoom === 'close' ? rememberedZoom(zoomPlace) : null;
       lastZoom.current = zoom;
-      gesture.current.position = restFor(ZOOM_LEVEL[zoom], outdoors);
+      gesture.current.position = own ?? restFor(ZOOM_LEVEL[zoom], outdoors);
       gesture.current.movedAt = 0;
+      if (own !== null) easedPosition.current = clampPosition(own, ceiling.current);
     }
 
     // Picking a view in Settings is the same kind of command: it moves the
@@ -323,12 +636,29 @@ export function CameraRig({
       }
     }
 
+    /* A gamepad's right stick and triggers: the same turn and zoom a finger makes. */
+    if (!manual) {
+      const read = inputSuspended() ? null : pad.read(connectedPads());
+      if (read === null) pad.reset();
+      else
+        padCamera(
+          read,
+          delta,
+          orbit.current,
+          gesture.current,
+          orbitRange(),
+          ceiling.current,
+          performance.now(),
+        );
+    }
+
     let framed: number;
     let pitch: number;
     /** How much of this frame is the low indoor camera (0 outdoors and on the map). */
     let lowShare = 0;
     let fov: number = CAMERA.fov;
     let aimLift = 0;
+    let sideShift = 0;
     if (manual) {
       const wanted = distance ?? distanceForAspect(aspect, CAMERA_ZOOM[zoom]);
       if (easedDistance.current === null) easedDistance.current = wanted;
@@ -344,16 +674,18 @@ export function CameraRig({
         topReachableIndex(),
         readableCeiling(aspect, size.height, outdoors),
       );
-      // Settle onto the nearest stop a moment after the player stops moving,
-      // unless they have pinched into the detail range, which has no stop.
+      // A moment after the player stops moving the camera rests: exactly
+      // where he left it up to the room stop, and on a whole stop above it
+      // (`restAt`). It no longer eases to a stop he did not choose.
       const held = gesture.current;
       const resting =
         !held.gesturing && performance.now() - held.movedAt > CAMERA_FEEL.settleAfterMs;
-      // A pinch may be held anywhere under the ceiling, but it settles on a
-      // whole stop: the last one that still fits, never part way onto a
-      // framing nothing is named after.
       const wantedPosition = resting
-        ? settleAt(held.position, Math.floor(ceiling.current))
+        ? restAt(
+            held.position,
+            ceiling.current,
+            outdoors ? ladderIndexOf('room') : CAMERA_INDOOR.wideEnd,
+          )
         : clampPosition(held.position, ceiling.current);
       const easeMs =
         resting && !reducedMotion ? CAMERA_FEEL.ladderSettleMs : CAMERA_FEEL.zoomGestureEaseMs;
@@ -364,22 +696,26 @@ export function CameraRig({
       if (resting && Math.abs(easedPosition.current - wantedPosition) < 0.005) {
         easedPosition.current = wantedPosition;
         held.position = wantedPosition;
+        /* What he chose and has come to rest at is his: kept for the next room and the next visit. */
+        if (held.movedAt > 0) rememberZoom(zoomPlace, wantedPosition);
       }
 
       const high = { ...framingAt(easedPosition.current, aspect), fov: CAMERA.fov, aimLift: 0 };
       lowShare = outdoors ? 0 : lowCameraShare(easedPosition.current);
+      const low = indoorLens(aspect, restAs ?? undefined);
       const framing = outdoors
-        ? streetFramingAt(easedPosition.current, aspect)
+        ? streetFramingAt(easedPosition.current, aspect, squareShare.current.at)
         : lowShare <= 0
           ? high
           : {
               ...high,
-              pitch: high.pitch + (CAMERA_INDOOR.pitch - high.pitch) * lowShare,
-              fov: high.fov + (CAMERA_INDOOR.fov - high.fov) * lowShare,
-              aimLift: (CAMERA_INDOOR.aimHeight - t[1]) * lowShare,
+              pitch: high.pitch + (low.pitch - high.pitch) * lowShare,
+              fov: high.fov + (low.fov - high.fov) * lowShare,
+              aimLift: (low.aimHeight - t[1]) * lowShare,
             };
       fov = framing.fov;
       aimLift = framing.aimLift;
+      sideShift = 'sideShift' in framing ? framing.sideShift : low.sideShift * lowShare;
       setCameraLevel(framing.level);
       marks.current = publishWorldMarks(worldMarkOpacity(easedPosition.current), marks.current);
 
@@ -391,19 +727,7 @@ export function CameraRig({
       // camera: the stop still decides the framing and the clamps still have
       // the last word, so no view can put the lens inside a wall or lose the
       // raccoon off the end of the screen.
-      /* At the wheel the view pulls back and tips down to a chase view, eased both ways. */
-      const chaseWanted = outdoors && driveView.active ? 1 : 0;
-      chase.current = reducedMotion
-        ? chaseWanted
-        : chase.current +
-          (chaseWanted - chase.current) * (1 - Math.exp((-delta * 1000) / DRIVE_VIEW.chaseEaseMs));
-      pitch = Math.min(
-        Math.max(
-          framing.pitch + view.pitchOffset + DRIVE_VIEW.chasePitchLiftDeg * chase.current,
-          4,
-        ),
-        88,
-      );
+      pitch = Math.min(Math.max(framing.pitch + view.pitchOffset, 4), 88);
       /*
        * Indoors, a room smaller than the frame brings the camera in until it
        * fills it: a bedroom shot is the bedroom, not the building's outside
@@ -430,36 +754,25 @@ export function CameraRig({
           (fitWanted - fit.current) * (1 - Math.exp((-delta * 1000) / ROOM_FRAME.fitEaseMs));
       const fitted = framing.distance * easedPush.current * view.distanceScale * fit.current;
       framed = clampDistance(fitted, pitch, t[1], size.height, outdoors ? { fov } : null);
-      /* The chase arm is measured for a car, not for a raccoon's readable size. */
-      framed *= 1 + (DRIVE_VIEW.chaseDistanceScale - 1) * chase.current;
-      /* It breathes with the pace: a little further back and a little wider flat out. */
-      const breathe = DRIVE_FEEL.breathe;
-      const paceWanted = driveView.active && !reducedMotion ? driveView.pace : 0;
-      pace.current +=
-        (paceWanted - pace.current) * (1 - Math.exp((-delta * 1000) / breathe.easeMs));
-      framed *= 1 + breathe.arm * pace.current;
-      fov += breathe.fovDeg * pace.current;
       /*
        * The low indoor camera: an arm from his chest, as long as the stop
        * asks, held under the ceiling and inside the flat. Blended into the
        * high view on the way up to the map.
        */
       if (lowShare > 0) {
-        const share = Math.min(1, Math.max(0, easedPosition.current / ladderIndexOf('room')));
         const wantedArm =
-          (CAMERA_INDOOR.closeArm + (CAMERA_INDOOR.roomArm - CAMERA_INDOOR.closeArm) * share) *
-          easedPush.current;
-        // The bearing already carries the player's turn (it eases toward it below).
-        const yawNow = (easedYaw.current * Math.PI) / 180;
+          armAt(easedPosition.current, ladderIndexOf('room'), low) * easedPush.current;
+        /* Held under the ceiling and by nothing else: the lens may stand outside (`indoorArm.ts`). */
+        /* Under this room's own ceiling: a taller room lets the arm run, a lower one holds it. */
         const arm = indoorArm(
-          rooms ?? [],
-          [t[0], 0, t[2]],
-          [Math.sin(yawNow), Math.cos(yawNow)],
           wantedArm,
-          INTERIOR_KIT.ceiling,
+          ceilingAt(rooms, t[0], t[2], INTERIOR_KIT.ceiling),
           pitch,
+          low.aimHeight,
         );
         if (easedArm.current === null || reducedMotion) easedArm.current = arm;
+        perfStats.cameraArm = arm;
+        perfStats.cameraArmWanted = wantedArm;
         const armMs = arm < easedArm.current ? CAMERA_INDOOR.armInMs : CAMERA_INDOOR.armOutMs;
         easedArm.current += (arm - easedArm.current) * (1 - Math.exp((-delta * 1000) / armMs));
         framed = framed + (easedArm.current - framed) * lowShare;
@@ -500,11 +813,37 @@ export function CameraRig({
       }
     }
 
+    const chaseAs = (window as any).__chase as { b: number; h: number; p: number; fov: number } | undefined;
+    if (riding && chaseAs !== undefined) {
+      pitch = chaseAs.p; fov = chaseAs.fov; framed = chaseAs.b / Math.cos((chaseAs.p * Math.PI) / 180);
+      aimLift = chaseAs.h - chaseAs.b * Math.tan((chaseAs.p * Math.PI) / 180) - t[1]; sideShift = 0;
+      t[0] = given[0]; t[2] = given[2];
+    }
     // Frame-rate independent easing: the same smoothing time whether the
     // phone is managing 30 fps or 60.
     const ease = 1 - Math.exp((-delta * 1000) / CAMERA.smoothingMs);
-    if (shot?.at === undefined) wantedPoint.current.set(t[0], t[1] + aimLift, t[2]);
-    else wantedPoint.current.set(shot.at.x, shot.at.y, shot.at.z);
+    if (shot?.at === undefined) {
+      /*
+       * He stands a little toward the stick's side, so the action keys'
+       * column is clear of him: the aim is to his side, toward them. Out of
+       * doors it also leads him when he walks across the picture.
+       */
+      if (outdoors) {
+        const right = ((easedYaw.current + 90) * Math.PI) / 180;
+        const across =
+          street.current === null
+            ? 0
+            : street.current.goingX * Math.sin(right) + street.current.goingZ * Math.cos(right);
+        easeTo(lead.current, across * CAMERA_STREET.lead, CAMERA_STREET.settleMs, delta);
+      }
+      const bearing = (easedYaw.current * Math.PI) / 180;
+      const aside = sideShift * (stickSide === 'right' ? -1 : 1) + lead.current.at;
+      wantedPoint.current.set(
+        t[0] + Math.cos(bearing) * aside,
+        t[1] + aimLift,
+        t[2] - Math.sin(bearing) * aside,
+      );
+    } else wantedPoint.current.set(shot.at.x, shot.at.y, shot.at.z);
     const room =
       rooms !== undefined && indoors && !manual && shot?.at === undefined && lowShare < 1
         ? roomBoundsAt(rooms, t[0], t[2])
@@ -520,16 +859,6 @@ export function CameraRig({
       wantedPoint.current.x = kept.x;
       wantedPoint.current.z = kept.z;
     }
-    // A soft deadzone: small steps do not shove the room about, a real walk
-    // takes the camera with it. The dev tools aim at a fixed point, so they
-    // skip the slack and go straight there.
-    const slack = manual
-      ? 1
-      : followFraction(
-          wantedPoint.current.distanceTo(look.current),
-          CAMERA_FEEL.deadzone * view.slackScale,
-          CAMERA_FEEL.deadzoneFalloff,
-        );
     // The far plane follows the ladder, so climbing above the building does
     // not clip the world off. It never moves while the camera is in the flat.
     const far = Math.max(sceneFar.current, farPlaneFor(framed));
@@ -555,50 +884,40 @@ export function CameraRig({
     let wantedYaw: number = CAMERA.yaw;
     if (outdoors) {
       /*
-       * The street camera sits behind him, but only re-aims while he walks
-       * away from it or across it. Walking towards the camera holds the
-       * bearing: otherwise the stick's "down" turns him, the camera swings,
-       * and "down" turns him again, round and round.
+       * Along the street, toward where he is going (`camera/streetHeading.ts`).
+       * The lens stands behind, so its bearing is the way it looks turned
+       * half round. While the camera is in the player's hands nothing turns.
        */
-      const behind = (playerFacing.radians * 180) / Math.PI + 180;
-      const facingAway = Math.abs(turnBetween(easedYaw.current, behind));
-      /* A car has no "walking towards the camera": back on the stick is the
-         brake, so the view stays behind the car all the way round a corner. */
-      if (
-        followYaw.current === null ||
-        driveView.active ||
-        facingAway <= CAMERA_STREET.followWithinDegrees
-      ) {
-        followYaw.current = behind;
-      }
-      wantedYaw = followYaw.current;
-      yawEaseMs = driveView.active ? DRIVE_VIEW.chaseYawEaseMs : CAMERA_STREET.yawEaseMs;
-    }
-    /*
-     * Outdoors, a fixed bearing is a frame of wall as often as it is a
-     * frame of street. The quarters are the district's own grid, so taking
-     * one of them is looking along a street rather than into a building.
-     */
-    if (!manual && !indoors && blockers !== undefined && blockers.length > 0) {
-      const now = performance.now();
-      if (driveView.active || now - yawCheckedAt.current > CAMERA_FEEL.wallEaseOutMs / 2) {
-        yawCheckedAt.current = now;
-        const wanted = wantedYaw;
-        streetYaw.current = streetBearing(driveView.active, wanted, () =>
-          openCameraYaw(
-            blockers,
-            { x: look.current.x, y: look.current.y, z: look.current.z },
-            framed,
-            pitch,
-            [wanted, wanted + 90, wanted + 180, wanted + 270],
-            streetYaw.current,
-          ),
-        );
-      }
-      wantedYaw = streetYaw.current;
-      /* The house view holds its bearing with no easing at all, because
-         indoors it never changes. Out here it does. */
-      if (!driveView.active) yawEaseMs = Math.max(yawEaseMs, CAMERA_FEEL.streetYawEaseMs);
+      const steering =
+        orbit.current.held === true ||
+        performance.now() - orbit.current.movedAt < CAMERA_ORBIT.heldForMs;
+      const facing = (playerFacing.radians * 180) / Math.PI;
+      let way = street.current;
+      if (way === null || (!riding && putDown(way, t[0], t[2]))) {
+        /*
+         * Put down here (the first time, out of a shop, off the map): the
+         * view starts behind him, with nothing carried over from the last
+         * place, and eases from there to run along the street.
+         */
+        way = arriveHeading(ways, openTo, t[0], t[2], facing);
+        street.current = way;
+        streetTurn.current = { at: bearingBehind(playerFacing.radians), speed: 0 };
+        squareShare.current = { at: way.kind === 'square' ? 1 : 0, speed: 0 };
+        orbit.current.yaw = 0;
+        orbit.current.tilt = 0;
+        placedFor.current = 2;
+        shownHere.current = false;
+      } else if (riding) followRide(way, t[0], t[2], facing);
+      else stepHeading(way, ways, openTo, t[0], t[2], steering);
+      /* Behind a loading card or a curtain nothing turns: the ease is for him to see. */
+      shownHere.current ||= inView();
+      /* The one place the bearing out of doors is decided, on foot and at the wheel. */
+      const settle = reducedMotion ? 1 : CAMERA_STREET.settleMs;
+      if (shownHere.current) turnTowards(streetTurn.current, way.heading + 180, settle, delta);
+      easeTo(squareShare.current, way.kind === 'square' ? 1 : 0, settle, delta);
+      wantedYaw = streetTurn.current.at;
+      /* The turn has its own ease, and the player's drag on top of it has none. */
+      yawEaseMs = 0;
     }
     /*
      * The player's own turn, on top of whatever bearing the rig wants. It
@@ -612,12 +931,50 @@ export function CameraRig({
       const stepped = last === null ? 0 : Math.hypot(here[0] - last[0], here[1] - last[1]);
       lastFocus.current = here;
       walkingMs.current = stepped > 0.002 ? walkingMs.current + delta * 1000 : 0;
-      if (outdoors) {
+      if (
+        outdoors &&
+        orbit.current.held !== true &&
+        performance.now() - orbit.current.movedAt >= CAMERA_ORBIT.heldForMs
+      ) {
         const keep = orbitReturn(walkingMs.current, delta);
         orbit.current.yaw *= keep;
         orbit.current.tilt *= keep;
       }
       wantedYaw += orbit.current.yaw;
+      /*
+       * The first look (`camera/arrival.ts`): a quarter to his front on
+       * arrival, held, then eased away; at once if he walks. Taken once,
+       * from the way he faces on the first frame his body is live, and not
+       * at all for someone who has asked for less motion. Indoors only: out
+       * of doors the first thing to see is the street.
+       */
+      if (bodyLive && indoors && !reducedMotion && !ARRIVE_OFF) {
+        const first: ArrivalClock = arrival.current ?? {
+          turn: arrivalTurn(
+            (playerFacing.radians * 180) / Math.PI,
+            wantedYaw,
+            indoors ? CAMERA_ORBIT.indoorRange : Number.POSITIVE_INFINITY,
+          ),
+          sinceMs: 0,
+          leftAtMs: null,
+        };
+        arrival.current = first;
+        /* The hold starts when the loading card and the curtain are off and he is drawn, not at mount. */
+        arrivalSeen.current ||= inView();
+        /*
+         * Walking by the mover's own speed: the aim passing from the place he
+         * was put to his body reads as a step, and it spent the hold on the
+         * first frame of every visit.
+         */
+        const left = stepArrival(
+          first,
+          delta * 1000,
+          arrivalSeen.current,
+          playerBody.speed > CAMERA_ARRIVAL.walkingSpeed,
+        );
+        wantedYaw += first.turn * left;
+        perfStats.arrivalLook = left;
+      }
       pitch = Math.min(Math.max(pitch + orbit.current.tilt, 4), 88);
     }
     if (shot !== null && shot.yaw !== null) wantedYaw = shot.yaw;
@@ -628,19 +985,30 @@ export function CameraRig({
       easedYaw.current += turn * (1 - Math.exp((-delta * 1000) / yawEaseMs));
     }
 
-    if (cutNow) look.current.copy(wantedPoint.current);
-    else look.current.lerp(wantedPoint.current, ease * slack);
-    /* His back to an outer wall: the lens climbs over him rather than going through it. */
-    if (lowShare > 0 && !manual && shot === null) {
-      const bearing = (easedYaw.current * Math.PI) / 180;
-      const steep = pitchInside(
-        rooms ?? [],
-        [look.current.x, look.current.z],
-        [Math.sin(bearing), Math.cos(bearing)],
-        framed,
-        pitch,
+    /*
+     * A soft deadzone: small steps do not shove the room about, a real walk
+     * takes the camera with it. Along the line to the lens it is nearly
+     * none under the low camera, because slack there is his size on the
+     * screen (`CAMERA_FEEL.deadzoneDepth`). The dev tools aim at a fixed
+     * point, so they skip the slack and go straight there.
+     */
+    /* Just put down: the aim is there at once, not trailing in from the last place. */
+    const placed = placedFor.current > 0;
+    if (placed) placedFor.current -= 1;
+    if (cutNow || placed) look.current.copy(wantedPoint.current);
+    else if (manual) look.current.lerp(wantedPoint.current, ease);
+    else {
+      const across = (outdoors ? CAMERA_STREET.slack : CAMERA_FEEL.deadzone) * view.slackScale;
+      const toLens = (easedYaw.current * Math.PI) / 180;
+      followTo(
+        look.current,
+        wantedPoint.current,
+        Math.sin(toLens),
+        Math.cos(toLens),
+        across,
+        across + (Math.min(across, CAMERA_FEEL.deadzoneDepth) - across) * (outdoors ? 1 : lowShare),
+        ease,
       );
-      pitch += (steep - pitch) * lowShare;
     }
     const offset = cameraOffset(framed, pitch, easedYaw.current);
     /*
@@ -664,7 +1032,7 @@ export function CameraRig({
       offset.multiplyScalar(easedClear.current);
     }
     desired.current.copy(look.current).add(offset);
-    if (cutNow) camera.position.copy(desired.current);
+    if (cutNow || placed) camera.position.copy(desired.current);
     else camera.position.lerp(desired.current, ease);
     /*
      * CITY-134: the pull-in above is eased, and so is the position, so at a
@@ -691,6 +1059,23 @@ export function CameraRig({
       (fadeWanted - wallFadeUniforms.uFadeStrength.value) * fadeEase;
     wallFadeUniforms.uFadeEye.value.copy(camera.position);
     wallFadeUniforms.uFadeFocus.value.set(t[0], t[1], t[2]);
+    /* Furniture in the way, and what hangs on a faded wall, in the same pass. */
+    keepForeground(usingId, playerBody.y);
+    /* `?debug=1&camfade=0`: furniture is left alone, to measure what clearing it costs a frame. */
+    fadeEye[0] = camera.position.x;
+    fadeEye[1] = camera.position.y;
+    fadeEye[2] = camera.position.z;
+    fadeFocus[0] = t[0];
+    fadeFocus[1] = t[1];
+    fadeFocus[2] = t[2];
+    if (!FADE_OFF)
+      stepForegroundFade(
+        fadeEye,
+        fadeFocus,
+        wallFadeUniforms.uFadeStrength.value,
+        delta,
+        Math.tan((fov * Math.PI) / 360) * aspect,
+      );
 
     // What the world lane reads to decide what to stream, and what the debug
     // read-out and the camera spec check.
@@ -704,8 +1089,15 @@ export function CameraRig({
     perfStats.cameraLevel = cameraView.level;
     /* The proof that a room shot is the room: how much of the frame it fills. */
     if (debugEnabled()) {
+      perfStats.worldStage = useWorldLoad.getState().stage;
+      perfStats.cameraPitch = pitch;
+      perfStats.cameraFov = fov;
+      camera.updateMatrixWorld();
+      measureBox(camera, t[0], t[2], size.width, size.height, perfStats.playerBox);
       perfStats.roomShare =
-        room === undefined ? -1 : roomShare(camera, room, 0, INTERIOR_KIT.ceiling);
+        room === undefined
+          ? -1
+          : roomShare(camera, room, 0, ceilingAt(rooms, t[0], t[2], INTERIOR_KIT.ceiling));
     }
   });
 

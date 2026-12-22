@@ -115,8 +115,15 @@ export interface RestFrame {
   /** Radians, 0 is +Z, as the mover reports facing. */
   readonly facing: number;
   readonly pose: RestPose;
-  /** Lying, how wide the bed is across him: the duvet stays on it. */
+  /**
+   * Lying, how wide the thing is across him: twice the way to its nearer
+   * side, square to the way he lies. A bed's width; on a sofa, its depth and
+   * never its length. The duvet stays inside it, and half of it out from his
+   * line is the edge he sits on to get in.
+   */
   readonly across?: number | undefined;
+  /** Lying, how high the drawn pillow stands over the surface, metres. */
+  readonly pillowM?: number | undefined;
   /**
    * The origin is exactly where his soles go (a car's footwell floor) and a
    * free clip puts his hips on the seat: the rig does not drop it under
@@ -127,7 +134,7 @@ export interface RestFrame {
    * Metres from the anchor to the seat's front edge, the way he faces. The
    * rig brings his hips forward until his knees clear it, so his shins hang
    * in front of the cushion and never through it. `along` is a seat his legs
-   * lie out on.
+   * lie out on. Lying, it is from the pillow to the foot of the mattress.
    */
   readonly front?: number | 'along' | undefined;
 }
@@ -165,10 +172,8 @@ export function restFrame(anchor: RestAnchor): RestFrame {
   };
 }
 
-/** How far it is from an anchor to the edge of its object, the way it faces. */
-function seatFront(object: RestObject, anchor: RestAnchor): number | 'along' | undefined {
-  const known = REST.seat.frontOf[object.kind];
-  if (known !== undefined) return known;
+/** How far it is from an anchor to the edge of its object, `aside` degrees round from the way it faces. */
+function toEdge(object: RestObject, anchor: RestAnchor, aside = 0): number | undefined {
   if (object.width === undefined || object.depth === undefined) return undefined;
   const turn = object.rotation * DEG;
   const dx = anchor.x - object.x;
@@ -176,7 +181,7 @@ function seatFront(object: RestObject, anchor: RestAnchor): number | 'along' | u
   /* The anchor and the way it faces, in the object's own axes. */
   const u = dx * Math.cos(turn) - dz * Math.sin(turn);
   const v = dx * Math.sin(turn) + dz * Math.cos(turn);
-  const local = anchor.facing * DEG - turn;
+  const local = (anchor.facing + aside) * DEG - turn;
   const au = Math.sin(local);
   const av = Math.cos(local);
   const alongU = Math.abs(au) < 1e-3 ? Infinity : (Math.sign(au) * object.width * 0.5 - u) / au;
@@ -193,8 +198,16 @@ export function restFrameFor(
   const anchor = restAnchorAt(object, anim, seat);
   if (anchor === undefined) return undefined;
   const frame = restFrame(anchor);
-  if (frame.pose === 'sit') return { ...frame, front: seatFront(object, anchor) };
-  return object.width === undefined ? frame : { ...frame, across: object.width };
+  if (frame.pose === 'sit') {
+    return { ...frame, front: REST.seat.frontOf[object.kind] ?? toEdge(object, anchor) };
+  }
+  const [left, right] = [toEdge(object, anchor, 90), toEdge(object, anchor, -90)];
+  return {
+    ...frame,
+    front: toEdge(object, anchor),
+    across: left === undefined || right === undefined ? undefined : 2 * Math.min(left, right),
+    pillowM: anchor.pillowM ?? 0,
+  };
 }
 
 /**

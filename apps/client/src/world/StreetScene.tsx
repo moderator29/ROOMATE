@@ -70,6 +70,7 @@ import {
   MARKET_ROW_FRONTAGE,
   MARKET_ROW_PLANTING,
   MARKET_ROW_CAMERA_BLOCKERS,
+  MARKET_ROW_WAYS,
   MARKET_ROW_CITY_BOXES,
   MARKET_ROW_KIT_LAYOUT,
   MARKET_ROW_SIGNS,
@@ -581,6 +582,7 @@ export function StreetScene({
             targetRef={focusRef}
             zoom="wide"
             blockers={blockers}
+            ways={MARKET_ROW_WAYS}
           />
         )}
         <DistrictView

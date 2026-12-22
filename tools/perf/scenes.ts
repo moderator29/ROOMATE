@@ -24,6 +24,14 @@ export interface PerfScene {
 
 export const PERF_SCENES: readonly PerfScene[] = [
   { id: 'flat', label: 'Flat 3B, the opening', kind: 'interior', query: '', ci: true },
+  /* The same frame with furniture clearing off, so its cost has a before (`scene/camera/foregroundFade.ts`). */
+  {
+    id: 'flat-plain',
+    label: 'Flat 3B, furniture left alone',
+    kind: 'interior',
+    query: 'camfade=0',
+    ci: false,
+  },
   {
     id: 'street-day',
     label: 'Market Row by the corner shop, 11:00',

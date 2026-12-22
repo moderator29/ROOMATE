@@ -10,11 +10,13 @@
  */
 
 import { useEffect, useState } from 'react';
-import { formatNumber, formatPercent, type QuestDef } from '@roomate/content';
+import { formatCoins, formatNumber, formatPercent, type QuestDef } from '@roomate/content';
 import { Award, CalendarX } from '../ui/icons/index.ts';
-import { QuestCard as QuestCardView, feedback, useIsShort, useIsWide } from '../ui/index.ts';
+import { QuestCard as QuestCardView, feedback, tap } from '../ui/index.ts';
 import { cx } from '../ui/cx.ts';
+import { useWorldLoad } from '../perf/worldLoad.ts';
 import { useGameStore, type QuestEvent } from '../game/store.ts';
+import { useNewsOpen } from './useNewsOpen.ts';
 import styles from './hud.module.css';
 
 /** How long the finished or missed moment holds the card's place. */
@@ -61,16 +63,6 @@ export function QuestCard(): React.JSX.Element | null {
   const value = useGameStore((s) => s.questValue);
   const target = useGameStore((s) => s.questTarget);
   const event = useGameStore((s) => s.questEvent);
-  /*
-   * The bar is the first thing to go: the card is furniture around the
-   * flat, and the flat is the game. Width alone was not enough — a phone
-   * held sideways is 844 px wide and 390 tall, so it passed the wide test
-   * and grew a bar that made the pill half as tall again as the action
-   * buttons it is meant to match. Wide *and* tall, or no bar.
-   */
-  const wide = useIsWide();
-  const short = useIsShort();
-  const roomy = wide && !short;
   const [moment, setMoment] = useState<QuestEvent | null>(null);
 
   useEffect(() => {
@@ -89,6 +81,17 @@ export function QuestCard(): React.JSX.Element | null {
     };
   }, [event]);
 
+  const inSight = useWorldLoad((s) => s.stage === 'ready');
+  /* A job that counts whole things has news each time one is done; a share
+     creeps. Nothing is news behind the loading cover: nobody could read it. */
+  const news =
+    quest === null || !inSight
+      ? null
+      : COUNTED.has(quest.kind)
+        ? `${quest.id}:${String(value)}`
+        : quest.id;
+  const [open, setOpen] = useNewsOpen(news);
+
   if (moment !== null) return <QuestMoment event={moment} />;
   if (!quest) return null;
 
@@ -96,13 +99,15 @@ export function QuestCard(): React.JSX.Element | null {
     <QuestCardView
       name={quest.title}
       condition={quest.condition}
-      {...(roomy
-        ? { progress }
-        : // Nothing done yet needs no chip: it would be a zero sitting on
-          // the card from the moment the quest opens.
-          progress > 0
-          ? { progressLabel: countLabel(quest, progress, value, target) }
-          : {})}
+      progress={progress}
+      /* Nothing done yet needs no count: it would be a nought from the start. */
+      {...(progress > 0 ? { progressLabel: countLabel(quest, progress, value, target) } : {})}
+      reward={formatCoins(quest.reward)}
+      open={open}
+      onToggle={() => {
+        tap();
+        setOpen((was) => !was);
+      }}
       testId="quest-card"
     />
   );

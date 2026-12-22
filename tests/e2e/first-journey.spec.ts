@@ -16,8 +16,6 @@
  *   one means travelling there; the journey through the city is lane W's
  *   and the board already refuses with "Not here. It happens at the Market
  *   hall." The money here is seeded instead.
- * - **The dealer's own door.** The forecourt is reachable from the phone
- *   only until the dealership stands on the Row.
  */
 
 import { expect, test, type Page } from '@playwright/test';
@@ -41,33 +39,31 @@ async function enterTheFlat(page: Page): Promise<void> {
   await expect(page.getByTestId('hud')).toBeVisible();
 }
 
-/** Open the phone from its key, the way a thumb does. */
+/** Open the phone from its key, the way a thumb does, unless Back already did. */
 async function openPhone(page: Page): Promise<void> {
-  const key = page.getByTestId('phone-key');
-  await expect(key).toBeVisible({ timeout: 30_000 });
-  await key.click();
-  await expect(page.getByTestId('phone-apps')).toBeVisible();
+  if (!(await page.getByTestId('phone').isVisible())) {
+    const key = page.getByTestId('phone-key');
+    await expect(key).toBeVisible({ timeout: 30_000 });
+    await key.click();
+  }
+  await expect(page.getByTestId('phone-places')).toBeVisible();
 }
 
 /** Back out of a screen and prove the flat is underneath it again. */
 async function backToTheFlat(page: Page): Promise<void> {
+  /* The screen, then the Flat place it was opened from; the phone is out again. */
+  await page.goBack();
+  await expect(page.getByTestId('home-screen')).toBeVisible({ timeout: 30_000 });
   await page.goBack();
   await expect(page.getByTestId('play-screen')).toBeVisible({ timeout: 30_000 });
   await expect(page.getByTestId('hud')).toBeVisible();
 }
 
-/*
- * Landscape only. ROOMATE is played sideways, and at 390x844 the game shows
- * the rotate card instead of the flat — which is the right answer there and
- * not a journey a player ever takes.
- */
-test.skip(({ viewport }) => (viewport?.width ?? 0) < (viewport?.height ?? 0), 'landscape only');
-
-/* Three legs out of the flat and three back, and each return draws the room
+/* Two legs out of the flat and two back, and each return draws the room
    again: on a desktop viewport that is well past the default budget. */
 test.setTimeout(240_000);
 
-test('a new player can find work, a shop and a forecourt from the flat', async ({ page }) => {
+test('a new player can find work and a shop from the flat', async ({ page }) => {
   const errors: string[] = [];
   page.on('console', (message) => {
     if (message.type() === 'error') errors.push(message.text());
@@ -77,7 +73,8 @@ test('a new player can find work, a shop and a forecourt from the flat', async (
 
   // Find a job: the phone, the Work app, a real job, and what it is.
   await openPhone(page);
-  await page.getByTestId('phone-app-work').click();
+  await page.getByTestId('phone-place-flat').click();
+  await page.getByTestId('quick-work').click();
   await expect(page.getByTestId('work-screen')).toBeVisible();
   await expect(page.getByTestId('shift-hall-porter')).toBeVisible();
   await page.getByTestId('about-hall-porter').click();
@@ -88,7 +85,8 @@ test('a new player can find work, a shop and a forecourt from the flat', async (
 
   // Visit a shop and buy something, and watch the purse move.
   await openPhone(page);
-  await page.getByTestId('phone-app-shop').click();
+  await page.getByTestId('phone-place-flat').click();
+  await page.getByTestId('quick-shop').click();
   await expect(page.getByTestId('shop-screen')).toBeVisible();
   const before = await purse(page);
   /* A basket: the shelf holds only things with a real picture of themselves. */
@@ -99,13 +97,6 @@ test('a new player can find work, a shop and a forecourt from the flat', async (
   await page.getByTestId('shop-confirm').click();
   await expect.poll(async () => purse(page)).toBeLessThan(before);
   await page.getByTestId('shop-receipt-keep').click();
-  await backToTheFlat(page);
-
-  // And the forecourt, which is the newest door of the three.
-  await openPhone(page);
-  await page.getByTestId('phone-app-yard').click();
-  await expect(page.getByTestId('forecourt-screen')).toBeVisible();
-  await expect(page.getByTestId('offer-bicycle')).toBeVisible();
   await backToTheFlat(page);
 
   expect(errors, errors.join('\n')).toEqual([]);

@@ -114,7 +114,7 @@ export function Nameplates(): React.JSX.Element {
   const cast = ids === '' ? [] : (ids.split(',') as CharacterId[]);
 
   return (
-    <div className={styles.plateLayer} data-testid="nameplates">
+    <div className={styles.plateLayer} data-testid="nameplates" data-world-rest="">
       {cast.map((id) => {
         const character = CHARACTERS.find((c) => c.id === id);
         const roommate = roommates.find((r) => r.id === id);

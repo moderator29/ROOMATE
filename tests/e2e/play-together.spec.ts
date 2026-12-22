@@ -26,6 +26,7 @@
 
 import { existsSync } from 'node:fs';
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
+import { playTogether } from './helpers/together.ts';
 
 const SLOW = 90_000;
 test.setTimeout(600_000);
@@ -106,7 +107,6 @@ test('two players meet on the landing, and in a flat after an invite', async ({
   browser,
 }, info) => {
   test.skip(noServer, 'Needs a server.');
-  test.skip(info.project.name === 'phone-upright', 'Upright only proves the rotate prompt.');
   const viewport = info.project.use.viewport ?? { width: 844, height: 390 };
 
   const ada = await player(browser, viewport, 'Ada', 'boss');
@@ -115,7 +115,9 @@ test('two players meet on the landing, and in a flat after an invite', async ({
   // The flat alone: no room, and the offer to play together.
   await ada.goto('/#play');
   await expect(ada.getByTestId('hud')).toBeVisible({ timeout: SLOW });
-  await expect(ada.getByTestId('play-together')).toBeVisible();
+  if (viewport.width > viewport.height) {
+    await expect(ada.getByTestId('play-together')).toBeVisible();
+  }
 
   // Out on the landing, both of them: a shared place, joined by itself.
   await walkOnto(ada, /\/f\d+$/);
@@ -155,8 +157,8 @@ test('two players meet on the landing, and in a flat after an invite', async ({
    */
   await ada.keyboard.press('Escape');
   await walkHome(ada);
-  await expect(ada.getByTestId('play-together')).toBeVisible({ timeout: SLOW });
-  await ada.getByTestId('play-together').click();
+  await expect(ada.getByTestId('pause-button')).toBeVisible({ timeout: SLOW });
+  await playTogether(ada);
   await expect(ada.getByTestId('copy-invite')).toBeVisible({ timeout: SLOW });
   await expect
     .poll(() => new URL(ada.url()).searchParams.get('flat'), { timeout: SLOW })
@@ -269,7 +271,6 @@ test('Coin goes from one player to the raccoon in front of them', async ({ brows
 
 test('with no server the game plays, offline, with a retry', async ({ browser }, info) => {
   test.skip(!noServer, 'Run with E2E_NO_SERVER=1 against a build with no server.');
-  test.skip(info.project.name === 'phone-upright', 'Upright only proves the rotate prompt.');
   const viewport = info.project.use.viewport ?? { width: 844, height: 390 };
   const ada = await player(browser, viewport, 'Ada', 'boss');
   await ada.goto('/#play');

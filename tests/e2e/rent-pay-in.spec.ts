@@ -45,7 +45,6 @@ async function seed(page: Page): Promise<void> {
 }
 
 test('the rent card pays the gap in from your own coins', async ({ page }, info) => {
-  test.skip(info.project.name === 'phone-upright', 'Upright only proves the rotate prompt.');
   test.setTimeout(480_000);
   const size = `${info.project.use.viewport?.width ?? 0}x${info.project.use.viewport?.height ?? 0}`;
   const errors: string[] = [];

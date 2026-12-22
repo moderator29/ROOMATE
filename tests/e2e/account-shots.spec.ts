@@ -23,8 +23,6 @@ test('the way in, at this size', async ({ page }, info) => {
   test.setTimeout(90_000);
   const view = page.viewportSize();
   if (!view) throw new Error('This spec needs a fixed viewport.');
-  /* Upright is the rotate card's job, photographed by the rotate spec. */
-  test.skip(view.height > view.width, 'Upright gets the rotate card.');
   const size = `${String(view.width)}x${String(view.height)}`;
 
   await page.addInitScript(

@@ -105,27 +105,38 @@ export function castFor(player: CharacterId): readonly CharacterId[] {
   return [player, ...others.slice(0, 2)];
 }
 
-const SPOTS: readonly {
+interface Spot {
   readonly position: readonly [number, number, number];
+  /** Radians round from facing the camera. */
   readonly turn: number;
-}[] = [
+}
+
+const SPOTS: readonly Spot[] = [
   /* Spread by bearing from the camera, so no one stands behind another. */
   { position: [5.0, 0.12, 7.3], turn: -0.5 },
   { position: [5.0, 0.12, 3.6], turn: -0.62 },
   { position: [3.8, 0.12, 2.5], turn: -0.2 },
 ];
 
+/** Closer in, for the narrow shot down the pavement (`UPRIGHT_EYE`). */
+const UPRIGHT_SPOTS: readonly Spot[] = [
+  { position: [4.75, 0.12, 9.1], turn: 0.1 },
+  { position: [5.75, 0.12, 7.2], turn: -0.3 },
+  { position: [3.95, 0.12, 6.7], turn: 0.32 },
+];
+
 export interface CastProps {
   readonly player: CharacterId;
+  readonly upright: boolean;
 }
 
-export function Cast({ player }: CastProps): React.JSX.Element {
+export function Cast({ player, upright }: CastProps): React.JSX.Element {
   const ids = castFor(player);
   return (
     <group>
       {ids.map((id, index) => {
         const url = getCharacter(id).model;
-        const spot = SPOTS[index];
+        const spot = (upright ? UPRIGHT_SPOTS : SPOTS)[index];
         if (url === null || spot === undefined) return null;
         return (
           <Member

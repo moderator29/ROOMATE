@@ -72,12 +72,6 @@ async function probe(page: Page): Promise<Probe> {
   return value as Probe;
 }
 
-function upright(page: Page): boolean {
-  const viewport = page.viewportSize();
-  if (!viewport) throw new Error('This spec needs a fixed viewport.');
-  return viewport.height > viewport.width;
-}
-
 /*
  * Serial, unlike most specs here. Each of these opens the flat, which means
  * a software-rendered WebGL scene, and four of those at once starve the one
@@ -91,7 +85,6 @@ test.describe('the sound is really on', () => {
   test.setTimeout(180_000);
 
   test('a tap starts the graph and plays into it', async ({ page }) => {
-    test.skip(upright(page), 'The rotate card is over the title screen on an upright phone.');
     await seed(page);
     await page.goto('/?debug=1#title');
     await expect(page.getByTestId('title-screen')).toBeVisible({ timeout: 30_000 });
@@ -115,7 +108,6 @@ test.describe('the sound is really on', () => {
   });
 
   test('walking across the flat is heard', async ({ page }) => {
-    test.skip(upright(page), 'The rotate card is over the flat on an upright phone.');
     await seed(page);
     await page.goto('/?debug=1#title');
     await expect(page.getByTestId('title-screen')).toBeVisible({ timeout: 30_000 });
@@ -137,7 +129,6 @@ test.describe('the sound is really on', () => {
   });
 
   test('the flat has a bed under it and its own radio', async ({ page }) => {
-    test.skip(upright(page), 'The rotate card is over the flat on an upright phone.');
     await seed(page);
     await page.goto('/?debug=1#title');
     await expect(page.getByTestId('title-screen')).toBeVisible({ timeout: 30_000 });
@@ -169,7 +160,6 @@ test.describe('the sound is really on', () => {
   });
 
   test('the flat is alive while the player stands still', async ({ page }) => {
-    test.skip(upright(page), 'The rotate card is over the flat on an upright phone.');
     await seed(page);
     await page.goto('/?debug=1#title');
     await expect(page.getByTestId('title-screen')).toBeVisible({ timeout: 30_000 });
@@ -193,7 +183,6 @@ test.describe('the sound is really on', () => {
   });
 
   test('a button makes no sound of its own', async ({ page }) => {
-    test.skip(upright(page), 'The rotate card is over the flat on an upright phone.');
     await seed(page);
     await page.goto('/?debug=1#title');
     await expect(page.getByTestId('title-screen')).toBeVisible({ timeout: 30_000 });

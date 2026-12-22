@@ -16,6 +16,7 @@
 import { mkdir } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 import { walkLeg } from './helpers/walk.ts';
+import { openPair } from './helpers/pair.ts';
 
 const OUT = 'docs/screens/expression';
 const GALLERY = '/src/ui/gallery/index.html';
@@ -138,11 +139,13 @@ test('the chips stand beside the pair, and one of them is answered', async ({ pa
   ];
 
   const hello = page.getByTestId('pair-chip-greet');
-  const shown = async (): Promise<boolean> =>
-    hello
+  const shown = async (): Promise<boolean> => {
+    await openPair(page);
+    return hello
       .first()
       .isVisible()
       .catch(() => false);
+  };
 
   let tall = 0;
   let framed = false;

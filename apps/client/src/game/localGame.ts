@@ -191,19 +191,21 @@ import { remarkOn, type Bystander, type FlatMoment } from './remarks.ts';
 import type { GameApi } from './types.ts';
 import { useComedy } from '../state/comedy.ts';
 import { useComedyView } from '../comedy/useComedyView.ts';
-import { NO_CHOICE_HOLD, stepChoiceHold, type ChoiceHold } from './choiceHold.ts';
+import { NO_CHOICE_HOLD, secondsToAnswer, stepChoiceHold, type ChoiceHold } from './choiceHold.ts';
+import { arriveAt, justIn, stepArrival, stillArriving, type Arrival } from './arrival.ts';
 import { useJar } from '../state/jar.ts';
 import { useProfile } from '../state/profile.ts';
 import { useNotices } from '../state/notices.ts';
 import { useNetStore } from '../net/store.ts';
 import { simHeldNow } from '../state/pause.ts';
-import { nextFlatStep } from '../state/welcomeSteps.ts';
+import { nextFlatStep, type WelcomeStepId } from '../state/welcomeSteps.ts';
 import { useQuestsDone } from '../state/questsDone.ts';
 import { debugEnabled } from '../perf/stats.ts';
 import { useLarder } from '../screens/larder/larderStore.ts';
 import {
   answerSolo,
   landSolo,
+  freshSeed,
   openSoloComedy,
   soloScene,
   tickSolo,
@@ -269,14 +271,18 @@ const ARRIVED_MINUTE = CLOCK.startDay * 1440 + CLOCK.startHour * 60;
  * sheet on a player who has not walked yet (COM-148).
  */
 function stillCoaching(): boolean {
-  const welcome = useProfile.getState().welcome;
-  if (welcome.skipped) return false;
-  const step = nextFlatStep(welcome.done);
-  return step !== null && COACH_BEFORE_COMEDY.has(step.id);
+  const step = coachStep();
+  return step !== null && COACH_BEFORE_COMEDY.has(step);
+}
+
+/** The card the first-run coach is on, if it is still teaching. */
+function coachStep(): WelcomeStepId | null {
+  const { done, skipped } = useProfile.getState().welcome;
+  return skipped ? null : (nextFlatStep(done)?.id ?? null);
 }
 
 /** The coach's steps the opening bit must not interrupt. */
-const COACH_BEFORE_COMEDY: ReadonlySet<string> = new Set(['move', 'interact']);
+const COACH_BEFORE_COMEDY: ReadonlySet<WelcomeStepId> = new Set(['move', 'interact']);
 
 function isCulpritChoice(choice: ChoiceKind): choice is CulpritChoice {
   return (CULPRIT_CHOICES as readonly ChoiceKind[]).includes(choice);
@@ -553,7 +559,13 @@ declare global {
 export function createLocalGame(options: LocalGameOptions): GameApi {
   /* The place being played: the flat unless the player is somewhere else. */
   const home: InteriorDef = options.interior ?? FLAT_3B;
-  const rng = createRng(seedFromString(options.seed ?? home.id));
+  /*
+   * The dice of this visit. A test or a preview names its seed and always gets
+   * the same flat; a player gets new dice, or every visit would roll the same.
+   * Who lives here and what the flat owns stay with the flat's id.
+   */
+  const playSeed = options.seed ?? freshSeed();
+  const rng = createRng(seedFromString(playSeed));
   const obstacles = buildObstacles(home);
   const resumed = resumeFlat();
   /* Rent follows the home the household is in now, by its tier. */
@@ -565,7 +577,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     home: createHomeState(FLAT_3B, INSULATION[FLAT_3B.id] ?? 0.5),
     agents: createAgents(
       home,
-      createRng(seedFromString(`${options.seed ?? home.id}-flat`)),
+      createRng(seedFromString(`${playSeed}-flat`)),
       options.playerId,
       cast,
     ),
@@ -656,7 +668,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
    * same raccoon the same scratch on every machine, which is what keeps the
    * flat identical in two tabs without sending a byte about it.
    */
-  const gestureSeed = seedFromString(options.seed ?? home.id);
+  const gestureSeed = seedFromString(playSeed);
   const playerPersonality = personalityOf(options.playerId);
   /** What his own art has on his feet; anything worn there is read fresh each time. */
   const ownFeet: Footwear =
@@ -1441,10 +1453,12 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
    * the room runs it instead, so the local copy stands down while connected,
    * and it only plays in the flat itself.
    */
-  const comedySeed = options.seed ?? home.id;
+  const flatSeed = options.seed ?? home.id;
   /* After a reload the flat's comedy memory comes back from the save; in the tab, from the store. */
   const savedComedy =
     useComedy.getState().soloFlat === null ? (readFlatSave()?.comedy ?? null) : null;
+  /* How far into this visit the player is: no scene lands on somebody still arriving. */
+  let arrival: Arrival = arriveAt(options.spawn.x, options.spawn.z);
   const soloShop: SoloShop = {
     buy: (buyableId) => useThings.getState().buy(buyableId, wholeMinute(state.clock)).ok,
     cook: (recipeId) => useLarder.getState().cookRecipe(recipeId, 'cooker', state.clock.day).ok,
@@ -1453,13 +1467,14 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
   function soloFlat(): SoloFlat {
     return {
       clock: state.clock,
-      seed: comedySeed,
+      seed: flatSeed,
       character: options.playerId ?? 'boss',
       needs: state.needs,
       agents: state.agents.agents,
       cleanliness: state.household.cleanliness,
       landlord: state.landlord,
       larder: useLarder.getState().larder,
+      arriving: stillArriving(arrival, stillCoaching()),
     };
   }
 
@@ -1500,8 +1515,10 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       return solo;
     }
     const scene = soloScene(soloFlat(), solo);
-    const due = showcaseDue(solo.showcase, scene, seedFromString(comedySeed), ARRIVED_MINUTE);
-    if (due === null || (due.kind === 'opening' && stillCoaching())) return solo;
+    const due = showcaseDue(solo.showcase, scene, solo.desk.director.seed, ARRIVED_MINUTE);
+    /* A promised bit keeps its own hour, but never lands the moment the flat opens. */
+    if (due === null || justIn(arrival)) return solo;
+    if (due.kind === 'opening' && stillCoaching()) return solo;
     const begun = startShowcase(solo.desk, scene, due.bitIds);
     const run = begun.started;
     if (run === null) return { ...solo, desk: begun.desk };
@@ -1538,7 +1555,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
   function stepComedy(): void {
     if (home.id !== FLAT_3B.id || useNetStore.getState().status === 'connected') return;
     const store = useComedy.getState();
-    const before = startDueShowcase(store.soloFlat ?? savedComedy ?? openSoloComedy(comedySeed));
+    const before = startDueShowcase(store.soloFlat ?? savedComedy ?? openSoloComedy(playSeed));
     const ran = tickSolo(before, soloFlat());
     let solo = ran.solo;
     for (const stage of ran.turn.stages) {
@@ -1636,13 +1653,16 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     /* A new day: a roommate may ask the player to chip in (seeded, once a day). */
     if (nextClock.day > previous.day) {
       useJar.getState().hearRoommates(
-        comedySeed,
+        flatSeed,
         state.agents.agents.map((agent) => agent.id),
         options.playerId ?? 'boss',
         wholeMinute(nextClock),
       );
     }
 
+    arrival = stepArrival(arrival, dtSeconds, state.x, state.z);
+    /* He has walked: that was the whole of the first lesson. */
+    if (arrival.walked && coachStep() === 'move') useProfile.getState().completeWelcomeStep('move');
     stepComedy();
 
     // A day finished without going hungry counts towards the eating quest.
@@ -1728,8 +1748,30 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
   /** The clock's hold while a solo bit's choice is read (`choiceHold.ts`). */
   let choiceHold: ChoiceHold = NO_CHOICE_HOLD;
 
+  /** The sheet's quiet countdown to the moment the game answers for the player. */
+  function sayAnswerIn(nowMs: number): void {
+    const view = useComedyView.getState();
+    const run = useComedy.getState().soloFlat?.desk.director.running ?? null;
+    const left =
+      view.choice === null || run === null
+        ? null
+        : secondsToAnswer(
+            choiceHold,
+            nowMs,
+            COMEDY_TUNING.choiceReadSeconds * 1000,
+            run.startedAt +
+              COMEDY_TUNING.choiceTimeoutMinutes -
+              (state.clock.day * CLOCK.minutesPerDay + state.clock.minuteOfDay),
+          );
+    if (left !== view.answerIn) view.set({ answerIn: left });
+  }
+
   function readingChoice(nowMs: number): boolean {
-    if (useNetStore.getState().status === 'connected') return false;
+    if (useNetStore.getState().status === 'connected') {
+      if (useComedyView.getState().answerIn !== null)
+        useComedyView.getState().set({ answerIn: null });
+      return false;
+    }
     const step = stepChoiceHold(
       choiceHold,
       (useComedy.getState().soloFlat?.desk.director.running ?? null) !== null,
@@ -1738,6 +1780,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       COMEDY_TUNING.choiceReadSeconds * 1000,
     );
     choiceHold = step.hold;
+    sayAnswerIn(nowMs);
     return step.held;
   }
 
@@ -1749,6 +1792,9 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     if (dt <= 0) return;
     // Paused or reading the day recap alone, the flat stands still.
     if (simHeldNow()) return;
+
+    /* A walk to a job stops where it is while an answer is owed: he slows to a stand. */
+    if (state.steer !== null && useComedyView.getState().choice !== null) clearApproach();
 
     /* The night showcase is a scene, not time: the flat's clock holds while it plays. */
     if (useShowcase.getState().run === null && !readingChoice(nowMs)) stepSim(dt, nowMs);
@@ -2028,6 +2074,8 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
         return;
       }
       state.met.add(characterId);
+      /* The first press of the main key, whatever it did, is the second lesson. */
+      if (coachStep() === 'interact') useProfile.getState().completeWelcomeStep('interact');
       say(GREETING[characterId] ?? GREETING.default, nowMs, characterId);
       tellStory({ type: 'talked', character: characterId });
       push();

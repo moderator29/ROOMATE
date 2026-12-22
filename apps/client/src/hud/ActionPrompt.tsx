@@ -40,41 +40,26 @@ import { useGameStore } from '../game/store.ts';
 import type { CharacterId } from '@roomate/content';
 import type { GameApi } from '../game/types.ts';
 import styles from './hud.module.css';
-import own from './greetPrompt.module.css';
 
 export interface ActionPromptProps {
   readonly game: GameApi;
 }
 
-/**
- * The jade-iconed pill that offers a roommate.
- *
- * Its own function so the component above reads as one decision per line.
- * The label is split for the eye — the verb large, the name under it — and
- * joined again for a screen reader, which would otherwise announce two
- * fragments with nothing between them.
- */
+/** The key that offers a roommate. Who it is stands on the tab above it (`PairChips.tsx`). */
 function greetButton(id: CharacterId, game: GameApi): React.JSX.Element {
-  const { name } = getCharacter(id);
-  /* "The Bill-Payer" on the key is "Bill-Payer": the button has no room for
-     an article, and the accessible name keeps it. */
-  const short = name.replace(/^The\s+/, '');
   return (
     <button
       type="button"
-      className={cx(styles.actionButton, own.greet)}
+      className={styles.actionButton}
       data-testid="greet-button"
-      aria-label={`Say hello to ${name}`}
+      aria-label={t('hud.greet.to', { name: getCharacter(id).name })}
       onClick={() => {
         tap();
         game.greet(id);
       }}
     >
       <UserRound size={20} aria-hidden />
-      <span aria-hidden>
-        <span className={own.verb}>Say Hello</span>
-        <span className={own.who}>{short}</span>
-      </span>
+      <span aria-hidden>{t('hud.greet')}</span>
     </button>
   );
 }
@@ -164,6 +149,9 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
    */
   const sub = objectSubtitle(first.tag, target.kind);
 
+  const verbsOf = (group: { readonly item: (typeof around)[number] }): string =>
+    group.item.interactions.map((def) => def.id).join();
+
   /** Everything on offer, in reach first, each with its verbs. */
   const groups = around
     .map((item) => ({
@@ -171,7 +159,13 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
       name: objectLabel(item.kind),
       far: !nearby.some((near) => near.objectId === item.objectId),
     }))
-    .filter((group) => group.item.interactions.length > 0);
+    .filter((group) => group.item.interactions.length > 0)
+    /* Two pairs of slippers offering the same thing are one line: the nearer. */
+    .filter(
+      (group, index, all) =>
+        all.findIndex((other) => other.name === group.name && verbsOf(other) === verbsOf(group)) ===
+        index,
+    );
   const total = groups.reduce((sum, group) => sum + group.item.interactions.length, 0);
   /** Where the walk-over half of the list starts, so it can be headed. */
   const firstFar = groups.findIndex((group) => group.far);
@@ -216,6 +210,7 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
           setSheetOpen(false);
         }}
         testId="verb-sheet"
+        half
       >
         {/* With more than one object the group headings already say what
             you are choosing between, so the intro line is just clutter. */}
@@ -234,7 +229,7 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
               <button
                 key={`${group.item.objectId}-${def.id}`}
                 type="button"
-                className={styles.choice}
+                className={cx(styles.choice, styles.verb)}
                 data-testid={group.far ? 'choice-far' : 'choice-near'}
                 /* The stagger reads as one list, not one list per object, so
                    it keeps counting across the groups rather than restarting.
@@ -246,14 +241,13 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
                   run(group.item.objectId, def.verb);
                 }}
               >
-                <span className={styles.choiceNumber}>{index + 1}</span>
                 <span>
                   <strong>{def.tag}</strong>
                   <br />
                   {/* Flavour, and it has to read as flavour: an ordinary
                       line here sat at the same weight as the name above it
                       and told the player what to do. */}
-                  <em className={styles.choiceFlavour}>{def.label}</em>
+                  <span className={styles.choiceFlavour}>{def.label}</span>
                 </span>
               </button>
             ))}

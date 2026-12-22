@@ -3,6 +3,12 @@
   z-index: 35;
   display: flex;
   pointer-events: none;
+  transition: opacity var(--motion-smooth) var(--ease-smooth);
+}
+
+/* A thumb on the stick is walking, not reading. */
+:global(html):has([data-testid='joystick'][data-held]) .host {
+  opacity: 0;
 }
 
 .card {
@@ -113,7 +119,7 @@
 .joystick {
   left: calc(var(--safe-left) + var(--s-3));
   right: calc(var(--safe-right) + var(--s-3));
-  bottom: calc(var(--safe-bottom) + 210px);
+  bottom: calc(var(--safe-bottom) + 128px);
   justify-content: flex-start;
 }
 
@@ -190,6 +196,25 @@
   display: none;
 }
 
+/* A left-handed player's stick is on the right, and its hint goes with it. */
+:global(html[data-stick='right']) .joystick {
+  justify-content: flex-end;
+}
+
+:global(html[data-stick='right']) .joystick .pointer {
+  left: auto;
+  right: 45px;
+}
+
+:global(html[data-stick='right']) .actions {
+  justify-content: flex-start;
+}
+
+:global(html[data-stick='right']) .actions .pointer {
+  right: auto;
+  left: 26px;
+}
+
 /*
  * Lifted clear of the bigger controls a tablet and a desktop draw.
  *
@@ -200,7 +225,10 @@
  * phone is wide and short; width on its own cannot tell the two apart.
  */
 @media (min-width: 820px) and (min-height: 600px) {
-  .joystick,
+  .joystick {
+    bottom: calc(var(--safe-bottom) + 150px);
+  }
+
   .actions {
     bottom: calc(var(--safe-bottom) + 240px);
   }
@@ -211,22 +239,21 @@
  * the 210px above cost it its heading. 150px clears the top bar and still
  * sits above the joystick, whose top edge is about 140px off the bottom.
  */
-@media (max-height: 560px) {
-  .joystick,
+@media (max-height: 560px) and (orientation: landscape) {
   .actions {
     bottom: calc(var(--safe-bottom) + 150px);
   }
 }
 
 /*
- * "Learn to move" is a small hint, not a card (wave 53, UI-180): about
- * 210 px wide, just above the stick inside the left thumb arc, with its
- * pointer on the stick. It used to be a 260 by 170 card over the left
- * middle of the room, pointing at a chip. The step clears itself when the
- * player walks, so it has no key and no dots, only the way out of the tour.
+ * "Learn to move" is a small hint, not a card (wave 53, UI-180): it stands
+ * on the stick with its pointer at it, and a thumb that lands on it still
+ * gets a stick. The step clears itself when the player walks, so it has no
+ * key and no dots, only the way out of the tour.
  */
 .joystick .card {
-  width: 210px;
+  pointer-events: none;
+  width: 190px;
   padding: var(--s-2) var(--s-3);
 }
 
@@ -244,13 +271,22 @@
   display: none;
 }
 
+/* The words are a line; the press is a thumb's 44 px. */
 .joystick .card .skip {
+  position: relative;
+  pointer-events: auto;
   width: auto;
   min-height: 0;
   margin-top: 2px;
   padding: 0;
 }
 
+.joystick .card .skip::before {
+  content: '';
+  position: absolute;
+  inset: -10px -8px -14px;
+}
+
 .joystick .pointer {
-  left: 52px;
+  left: 45px;
 }

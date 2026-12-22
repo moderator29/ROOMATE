@@ -220,14 +220,16 @@ function openPlace(
   id: string,
 ): { readonly place: string; readonly landing: Landing } | null {
   if (id.startsWith('place:')) {
-    /* Any open place by its id, at its own arrival: `?at=place:<id>&x=&z=`. */
+    /* Any open place by its id, at its own arrival: `?at=place:<id>&x=&z=&f=<radians>`. */
     const place = SEED_PLACES.find((row) => row.id === id.slice(6));
     if (place === undefined || interiorAt(place.id) === null) return null;
     const query = new URLSearchParams(window.location.search);
     const x = Number(query.get('x') ?? 'NaN');
     const z = Number(query.get('z') ?? 'NaN');
     if (!Number.isFinite(x) || !Number.isFinite(z)) return { place: place.id, landing: place.arrival };
-    return { place: place.id, landing: { x, z, facing: place.arrival.facing } };
+    const turned = Number(query.get('f') ?? 'NaN');
+    const facing = Number.isFinite(turned) ? turned : place.arrival.facing;
+    return { place: place.id, landing: { x, z, facing } };
   }
   if (id === 'square') {
     const pavilion = layout.buildings.find((building) => building.landmarkId === 'the-long-night');

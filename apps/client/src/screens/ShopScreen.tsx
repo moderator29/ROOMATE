@@ -30,6 +30,7 @@ import { useToasts } from '../state/toasts.ts';
 import { useSession } from '../auth/index.ts';
 import { LiveShop } from './account/LiveShop.tsx';
 import { purseSource } from '../state/purse.ts';
+import { newIntentId } from '../state/intent.ts';
 import { ItemThumb } from '../thumbs/index.ts';
 import { ItemIcon } from './parts/itemIcons.tsx';
 import { PlaceMark } from './lifekit/PlaceMark.tsx';
@@ -69,13 +70,25 @@ const FILTERS: readonly { readonly id: Filter; readonly label: string }[] = [
  * the receipt could land behind the one that was leaving.
  */
 type Till =
-  | { readonly stage: 'ask'; readonly item: ShopItemDef }
+  | {
+      readonly stage: 'ask';
+      readonly item: ShopItemDef;
+      /**
+       * Made once, when the till opens. Every tap on Buy sends this same id,
+       * so a double tap or a retry can only ever be one purchase.
+       */
+      readonly intentId: string;
+      /** Why the last try did not go through, in the till's own words. */
+      readonly failure?: { readonly line: string; readonly retry: boolean };
+    }
   | {
       readonly stage: 'receipt';
       readonly item: ShopItemDef;
       readonly leftMinor: number;
       /** Where it went, so the receipt points at the right screen. */
       readonly place: ItemPlace;
+      /** The owned line it wrote, so "Put it on" puts that very thing on. */
+      readonly lineId: number;
     };
 
 /**
@@ -108,7 +121,8 @@ function LocalShop(): React.JSX.Element {
   const characterId = useProfile((s) => s.characterId);
   const playerBuild = useProfile((s) => s.build);
   const outfit = useProfile((s) => s.outfit);
-  const buy = useThings((s) => s.buy);
+  const buyOnce = useThings((s) => s.buyOnce);
+  const putOn = useThings((s) => s.putOn);
   const at = useJarClock();
   const pushToast = useToasts((s) => s.push);
   const [filter, setFilter] = useState<Filter>('all');
@@ -126,16 +140,37 @@ function LocalShop(): React.JSX.Element {
    * decided off the catalogue, and what is left comes back from the wallet
    * rather than being worked out here. A refusal is the wallet's own sentence.
    */
-  const confirm = (item: ShopItemDef): void => {
-    const done = buy(item.id, at);
+  const confirm = (item: ShopItemDef, intentId: string): void => {
+    const done = buyOnce({ id: intentId, itemId: item.id, count: 1 }, at);
     if (done.ok) {
-      feedback('coin');
-      setTill({ stage: 'receipt', item, leftMinor: done.leftMinor, place: done.place });
-    } else {
-      setTill(null);
-      feedback('error');
-      pushToast(done.reason, 'warning');
+      if (!done.replayed) feedback('coin');
+      setTill({
+        stage: 'receipt',
+        item,
+        leftMinor: done.receipt.leftMinor,
+        place: done.receipt.place,
+        lineId: done.receipt.lineId,
+      });
+      return;
     }
+    feedback('error');
+    /*
+     * The till stays open and says why, in place. A save the device refused
+     * can be tried again under the same intent; coins that are not there
+     * cannot, so that one says how many are missing instead.
+     */
+    const line =
+      done.code === 'short'
+        ? t('shop.short.by', { amount: formatCoinsFull(done.shortByMinor) })
+        : done.reason;
+    setTill({ stage: 'ask', item, intentId, failure: { line, retry: done.code === 'unsaved' } });
+  };
+
+  const wearNow = (lineId: number): void => {
+    const on = putOn(lineId);
+    setTill(null);
+    if (on.ok) go('wardrobe');
+    else pushToast(on.reason, 'warning');
   };
 
   return (
@@ -144,7 +179,7 @@ function LocalShop(): React.JSX.Element {
       onBack={() => {
         back();
       }}
-      right={<Coins amountMinor={coinsMinor} size="row" testId="shop-purse" />}
+      right={<Coins exact amountMinor={coinsMinor} size="row" testId="shop-purse" />}
       rail={
         <TabBar
           items={SHELL_TABS}
@@ -247,7 +282,7 @@ function LocalShop(): React.JSX.Element {
                           variant="secondary"
                           disabled={short}
                           onClick={() => {
-                            setTill({ stage: 'ask', item });
+                            setTill({ stage: 'ask', item, intentId: newIntentId() });
                           }}
                           testId={`shop-buy-${item.id}`}
                         >
@@ -305,8 +340,7 @@ function LocalShop(): React.JSX.Element {
                 ) : (
                   <Button
                     onClick={() => {
-                      setTill(null);
-                      go('inventory');
+                      wearNow(till.lineId);
                     }}
                     testId="shop-receipt-wear"
                   >
@@ -326,12 +360,13 @@ function LocalShop(): React.JSX.Element {
                 </Button>
                 <Button
                   feedback="none"
+                  disabled={till?.failure !== undefined && !till.failure.retry}
                   onClick={() => {
-                    if (till !== null) confirm(till.item);
+                    if (till !== null) confirm(till.item, till.intentId);
                   }}
                   testId="shop-confirm"
                 >
-                  {t('shop.confirm.go')}
+                  {till?.failure?.retry === true ? t('shop.retry') : t('shop.confirm.go')}
                 </Button>
               </>
             )
@@ -358,6 +393,11 @@ function LocalShop(): React.JSX.Element {
                   characterId={characterId}
                   build={playerBuild}
                 />
+              ) : null}
+              {till.stage === 'ask' && till.failure !== undefined ? (
+                <span className={styles.line} role="alert" data-testid="shop-till-failure">
+                  {till.failure.line}
+                </span>
               ) : null}
               {till.stage === 'ask' ? (
                 <span className={styles.price}>

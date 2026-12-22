@@ -389,3 +389,17 @@ export const ROOMMATE_ASKS = {
     >
   >;
 };
+
+/**
+ * The till's memory.
+ *
+ * Every purchase carries one intent id, and the receipt it earned is kept so
+ * a second tap, a retry or a reload hands the same receipt back instead of
+ * charging again. This is how many receipts a save remembers.
+ */
+export const TILL = {
+  receiptsKept: 120,
+  /** An intent id is this many letters, digits, dashes or underscores. */
+  intentIdMin: 8,
+  intentIdMax: 64,
+} as const;

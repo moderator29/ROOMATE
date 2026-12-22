@@ -29,6 +29,7 @@ export * from './economy/earnings.js';
 export * from './economy/asks.js';
 export * from './items/owned.js';
 export * from './items/purchase.js';
+export * from './items/till.js';
 export * from './commerce/counterOrder.js';
 export * from './items/placement.js';
 export * from './profile/papers.js';

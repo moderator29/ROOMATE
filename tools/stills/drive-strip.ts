@@ -93,6 +93,8 @@ interface Reading {
   readonly carKph: number;
   readonly mapKph: number;
   readonly panel: string;
+  /** What the drive says is in the way, if anything. */
+  readonly held: string;
   readonly beat: number;
   readonly clip: string;
   readonly calls: number;
@@ -112,6 +114,7 @@ async function read(page: Page): Promise<Reading> {
       carKph: Math.round((s['driveSpeedMps'] ?? 0) * 36) / 10,
       mapKph: Math.round(((globalThis as Bench).__drive?.now().speedMps ?? 0) * 36) / 10,
       panel: document.querySelector('[data-testid=drive-speed] span')?.textContent ?? '',
+      held: document.querySelector('[data-testid=drive-held]')?.textContent ?? '',
       beat: Math.round((s['driveBeat'] ?? 0) * 100) / 100,
       clip: String(s['bodyPose'] ?? ''),
       calls: s['drawCalls'] ?? 0,
@@ -208,7 +211,7 @@ async function main(): Promise<void> {
       await page.screenshot({ path: file, type: 'jpeg', quality: 86, timeout: 60_000 });
       const r = await read(page);
       say(
-        `${name}: car ${String(r.carKph)} km/h, driveNow ${String(r.mapKph)}, panel ${r.panel}; ` +
+        `${name}: car ${String(r.carKph)} km/h, driveNow ${String(r.mapKph)}, panel ${r.panel}; ${r.held === '' ? '' : `held: ${r.held}; `}` +
           `beat ${String(r.beat)} ${r.clip}; at ${r.x.toFixed(1)}, ${r.z.toFixed(1)}; ` +
           `${String(r.calls)} calls, ${String(r.triangles)} triangles`,
       );
@@ -308,10 +311,12 @@ async function main(): Promise<void> {
     };
 
     if (PART === 'road') {
-      const wanted: [string, number][] = [
+      const only = flag('only');
+      const speeds: [string, number][] = [
         ['road-30', 30],
         ['road-top', 43.5],
       ];
+      const wanted = speeds.filter(([name]) => only === undefined || only === name);
       for (const at of STRAIGHTS) {
         if (wanted.length === 0 || left() < 40_000) break;
         await drivable(at);
@@ -322,7 +327,9 @@ async function main(): Promise<void> {
           const [name, kph] = next;
           const r = await until((now) => now.frames > start.frames && now.carKph >= 0, 20_000);
           await push(r, Math.sin(at.facing), Math.cos(at.facing));
-          console.log(`  ${String(r.carKph)} km/h at ${r.x.toFixed(1)}, ${r.z.toFixed(1)}`);
+          console.log(
+            `  ${String(r.carKph)} km/h at ${r.x.toFixed(1)}, ${r.z.toFixed(1)} ${r.held}`,
+          );
           if (r.carKph >= kph) {
             await shot(name);
             wanted.shift();

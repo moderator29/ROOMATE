@@ -142,7 +142,10 @@ export function DriveAir({ drivenRef, cold, night }: DriveAirProps): React.JSX.E
       position.setXYZ(i, puff.x, puff.y, puff.z);
       seeds.setX(i, puff.seed);
       sizes.setX(i, puff.startM + (puff.endM - puff.startM) * Math.sqrt(k));
-      fades.setX(i, puff.opacity * Math.min(1, k / 0.1) * (1 - k) * (1 - k));
+      fades.setX(
+        i /* Thin where it leaves: at a stop they all start on one spot, and were a ball there. */,
+        puff.opacity * Math.min(1, k / 0.35) * (1 - k) * (1 - k),
+      );
     });
     position.needsUpdate = true;
     sizes.needsUpdate = true;

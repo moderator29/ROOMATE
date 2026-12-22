@@ -197,3 +197,12 @@
     transform: none;
   }
 }
+
+/*
+ * While he drives, nobody on the street has a bubble: the words lay across the
+ * road, cut by the edge of the screen. What the driver himself thinks is drawn
+ * by the interface, not in the scene, and stays.
+ */
+:global(html[data-at-the-wheel] canvas ~ div [data-tone]) {
+  visibility: hidden;
+}

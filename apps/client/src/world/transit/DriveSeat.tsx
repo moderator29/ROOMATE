@@ -120,6 +120,8 @@ export interface DriveSeatProps {
   readonly stoppedRef: { current: boolean };
 }
 
+const sillAt = new Vector3();
+
 /** How far off the point he looks at is, metres. */
 const LOOK_M = 6;
 
@@ -188,6 +190,8 @@ export function DriveSeat({
   /* How long he has pushed at something that will not move, and what he does with himself. */
   const heldFor = useRef(0);
   const life = useRef(AT_EASE);
+  const windowDown = useRef(0);
+  const armOut = useRef(0);
   /* The one small thing that happens on getting in, and whether it has. */
   const gag = useRef<GetInGag | null>(null);
   const wait = useRef<YieldWait>(NOT_WAITING);
@@ -215,7 +219,10 @@ export function DriveSeat({
   /* The camera takes the chase view for as long as he is in the seat. */
   useEffect(() => {
     driveView.active = true;
+    /* The street's bubbles are hushed while he drives (`drive.module.css`): they lay across the road. */
+    document.documentElement.dataset['atTheWheel'] = 'yes';
     return () => {
+      delete document.documentElement.dataset['atTheWheel'];
       driveView.active = false;
       driveView.pace = 0;
     };
@@ -360,6 +367,20 @@ export function DriveSeat({
     const bounce = body.current.heave + roadShiver(next.coveredM, share);
     driveView.pace = share;
 
+    /* The window goes down once the engine runs, and his arm along it on a slow straight. */
+    const down = beats !== null && beats.ready && !out ? 1 : 0;
+    windowDown.current = Math.min(
+      1,
+      Math.max(0, windowDown.current + ((down * 2 - 1) * seconds * 1000) / DRIVER_LIFE.windowMs),
+    );
+    const lounging =
+      windowDown.current === 1 &&
+      Math.abs(next.speedMps) < DRIVER_LIFE.armOutBelowMps &&
+      Math.abs(asked.steer) < DRIVER_LIFE.armOutSteer;
+    armOut.current +=
+      ((lounging ? 1 : 0) - armOut.current) *
+      (1 - Math.exp((-seconds * 1000) / DRIVER_LIFE.armOutMs));
+
     /* The car, in the fleet's spare slot. */
     drivenRef.current = {
       x: next.x,
@@ -390,7 +411,14 @@ export function DriveSeat({
         : {}),
       ...(beats === null
         ? {}
-        : { hero: { door: beats.door, dash: beats.dash, belted: beats.belted } }),
+        : {
+            hero: {
+              door: beats.door,
+              dash: beats.dash,
+              belted: beats.belted,
+              window: windowDown.current,
+            },
+          }),
     };
 
     /*
@@ -423,7 +451,7 @@ export function DriveSeat({
     const rest: RestFrame =
       saddle ??
       (hero
-        ? lifted(heroSeatFrame(next), bounce)
+        ? lifted(heroSeatFrame(next), bounce + HERO_CAR.street.seatLiftM)
         : model === undefined
           ? {
               origin: { x: seat.x, y: seatHeight(kind) - DRIVE_VIEW.seatDropM, z: seat.z },
@@ -447,6 +475,11 @@ export function DriveSeat({
         },
         held,
       );
+      if (armOut.current > 0.01) {
+        const [x, y, z] = DRIVER_LIFE.sill;
+        const sill = worldOf({ x, y: y + bounce, z }, next);
+        held[0].lerp(sillAt.set(sill.x, sill.y, sill.z), armOut.current);
+      }
     }
     const face = out
       ? null

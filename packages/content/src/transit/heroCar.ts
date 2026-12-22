@@ -211,6 +211,8 @@ export const HERO_CAR = {
     startAfterClick: 0.15,
     /** The stick drives once the engine has caught, this long after the key. */
     readyAfterStart: 0.6,
+    /** He sits this much higher in the game, metres, so his ears are up in the back window. */
+    seatLiftM: 0.06,
     /** How fast he steps up to his door, metres a second, and the furthest he is walked. */
     walkMps: 2,
     walkMaxM: 3,

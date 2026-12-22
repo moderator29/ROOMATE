@@ -98,11 +98,11 @@ export const DRIVE_FEEL = {
       lifeS: 1.5,
       startM: 0.07,
       endM: 0.85,
-      opacity: 0.42,
+      opacity: 0.36,
       /** From the tail: how far across, as a share of the width, and how high, metres. */
       acrossShare: 0.32,
       heightM: 0.24,
-      driftMps: 0.7,
+      driftMps: 1.1,
       riseMps: 0.32,
     },
     spray: {
@@ -152,6 +152,17 @@ export const DRIVER_LIFE = {
   mirrorSeconds: 1.1,
   mirrorYaw: 0.6,
   mirrorPitch: 0.18,
+  /**
+   * His arm along the open window: on straights slower than this, metres a
+   * second, with the wheel near straight. Where the paw lies, in the car's
+   * own metres, and how long it takes to get there and back.
+   */
+  armOutBelowMps: 9,
+  armOutSteer: 0.12,
+  armOutMs: 420,
+  sill: [0.9, 1.2, 0.2] as const,
+  /** The window goes down this long after the key. */
+  windowMs: 900,
   /** Pushing on and going nowhere for this long, he is told what is in the way. */
   heldAfterSeconds: 0.6,
 } as const;

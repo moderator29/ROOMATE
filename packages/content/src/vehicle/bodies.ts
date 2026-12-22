@@ -900,10 +900,10 @@ export const VEHICLE_LOOK = {
     tail: '#ff3a24',
     headLengthM: 8,
     headWidthM: 4.2,
-    tailLengthM: 2.6,
-    tailWidthM: 2.4,
+    tailLengthM: 1.5,
+    tailWidthM: 1.7,
     headStrength: 0.45,
-    tailStrength: 0.6,
+    tailStrength: 0.32,
     from: 0.3,
   },
   /** An indicator's blink: on for half of each period, in seconds. */

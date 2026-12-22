@@ -110,6 +110,7 @@ function DrivenHeroCar({
         braking: brakeRef.current || (pose.lamps?.tail ?? 0) >= 1,
         dash: hero?.dash ?? 1,
         speedMps: pose.sound?.speedMps ?? 0,
+        window: hero?.window ?? 0,
       },
       hero?.door ?? doorSwing(since.current),
     );

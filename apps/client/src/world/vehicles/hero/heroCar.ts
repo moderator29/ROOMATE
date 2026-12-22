@@ -162,6 +162,8 @@ export interface HeroCarState {
   readonly braking: boolean;
   /** The dials and the screen: 0 dark (engine off), 1 lit, more while they sweep at the key. */
   readonly dash: number;
+  /** The driver's window: 0 shut, 1 right down inside the door. */
+  readonly window?: number;
   /** Metres a second, for the needle: the same speed the panel shows. */
   readonly speedMps?: number;
 }
@@ -198,6 +200,8 @@ export interface HeroCarRig {
     readonly head: MeshStandardMaterial | null;
     readonly tail: MeshStandardMaterial | null;
   };
+  /** The driver's window, let down into its door. */
+  readonly window: Mesh | null;
   /** The needles, turned about their own pins. */
   readonly needles: { readonly speed: Group; readonly revs: Group };
   /** The dials and the screen, lit with the engine. */
@@ -311,6 +315,9 @@ function lampMaterial(from: Material, colour: string): MeshStandardMaterial | nu
 }
 
 /** A face that shows a texture, `w` by `h`, looking along -Z, tilted about X. */
+/** How far the driver's window goes down, in the file's metres. */
+const WINDOW_DROP_M = 0.36;
+
 /** Kilometres an hour each gear is good for, as the rev needle tells it. */
 const GEAR_KPH = 26;
 
@@ -461,6 +468,7 @@ export function buildHeroCar(
   /* Doors: a pivot on each hinge line, the panel inside it put back where it was. */
   const materials = new Map<CabinSlot, Material>([['jamb', paint]]);
   const doors = {} as Record<HeroDoor, Group>;
+  let driverWindow: Mesh | null = null;
   for (const door of HERO_DOORS) {
     const hinge = door.startsWith('f') ? source.hinges.front : source.hinges.rear;
     const left = door.endsWith('l');
@@ -477,6 +485,7 @@ export function buildHeroCar(
       part.name = name;
       part.castShadow = !name.endsWith('.glass');
       part.receiveShadow = true;
+      if (name === 'door.fl.glass') driverWindow = part;
       skin.add(part);
     }
     panel.add(skin);
@@ -554,6 +563,17 @@ export function buildHeroCar(
     wheels.push({ steer, spin, front });
   }
 
+  /*
+   * Swept: the weather lays its snow on every material it finds
+   * (`winter/snowCover.ts`), and it lay on the headrests inside and over his
+   * colour outside. Marked as covered, these are left alone.
+   */
+  root.traverse((object) => {
+    if (!(object instanceof Mesh)) return;
+    for (const material of [object.material].flat() as Material[])
+      material.userData['roomateSnow'] = true;
+  });
+
   return {
     root,
     sprung,
@@ -562,6 +582,7 @@ export function buildHeroCar(
     doors,
     cabin,
     steering,
+    window: driverWindow,
     needles,
     wheels,
     paint,
@@ -596,6 +617,12 @@ export function poseHeroCar(rig: HeroCarRig, state: HeroCarState): void {
     rig.doors[door].rotation.y = (sign * open * (HERO_CAR.door.openDeg[door] * Math.PI)) / 180;
   }
   rig.steering.rotation.z = -state.steer * WHEEL_TURN_PER_STEER;
+  if (rig.window !== null) {
+    const down = state.window ?? 0;
+    rig.window.position.y = -down * WINDOW_DROP_M;
+    /* Right down it is inside the door, where its edge would show through the card. */
+    rig.window.visible = down < 0.95;
+  }
   const { speed, revs } = dialShares(state.speedMps ?? 0, state.dash > 0);
   rig.needles.speed.rotation.z = needleTurn(speed);
   rig.needles.revs.rotation.z = needleTurn(revs);

@@ -603,8 +603,8 @@ export const DRIVE_VIEW = {
   chase: {
     carM: 4.6,
     /** A phone held upright, and a wide screen; between them it is blended. */
-    upright: { backM: 8.2, upM: 2.1, pitchDeg: 10.3, fov: 70 },
-    wide: { backM: 6.4, upM: 1.95, pitchDeg: 8, fov: 55 },
+    upright: { backM: 8.2, upM: 1.9, pitchDeg: 10.3, fov: 70 },
+    wide: { backM: 6.4, upM: 1.8, pitchDeg: 8, fov: 55 },
     /** Flat out it sits this much further back, and opens this many degrees. */
     paceArm: 0.14,
     paceFovDeg: 6,

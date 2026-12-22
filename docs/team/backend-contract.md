@@ -142,6 +142,7 @@ A flat's room keeps one household: the rent jar, the rent day, the dirt and the 
 | Field                                              | Meaning                                                                                                                                                    |
 | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `live`                                             | Whose numbers count. `false`: each device still works its own out and these are the room's notes. `true`: these are the flat's, and the device draws them. |
+| `saved`                                            | `true`: the household is kept between rooms (3c) and Coin may be paid into its jar. `false`: it goes when this room does.                                  |
 | `jarMinor`                                         | The rent jar.                                                                                                                                              |
 | `cleanliness`                                      | 0 to 100, whole points.                                                                                                                                    |
 | `rentMinor`, `rentPaidThroughDay`, `lateFeesMinor` | The rent, the last rent day settled, and fees standing on the notice.                                                                                      |
@@ -164,9 +165,42 @@ A flat's room keeps one household: the rent jar, the rent day, the dirt and the 
 
 **Not covered, and said plainly:**
 
-- **The jar lasts as long as the room.** A flat's room closes five minutes after the last player leaves, and the jar goes with it. A household that outlives its room needs a home the server knows by id (recommendation 11). Until then no purse Coin can be paid into the jar on the server: it would be taking real Coin into something that vanishes. Paying into rent stays the device's.
+- **A flat that nobody with a lasting purse owns** (the first one through the door is a visitor) has no saved home: its jar goes with the room, `saved` is `false`, and no Coin is taken into it. See 3c.
 - **Occupants are players.** The device counts the three flatmates as well; the room does not simulate them (recommendation 14), so its flat gets dirty more slowly than a device's.
 - **Needs** are still each device's own. Rent events (`rent-paid`, `rent-missed`) change the numbers in the state and are not yet sent as messages.
+
+## 3c. A household that outlives its room, Coin into the jar, and rent day (built on the server; nothing draws it yet)
+
+All of this is behind the same switch as 3b, `PURSE_SERVER_HOUSEHOLD`, off today. Off, none of it happens: the room keeps its notes, takes rent from its own note jar, and no purse is touched.
+
+**Whose home.** The first player through a flat's door is whose flat it is. If their purse lasts (an account or a guest, not a visit's pocket money), the room takes their saved home, `h_` and their purse id, and carries on from it: the jar, the dirt, the rent day and the flat's own clock, which stood still while nobody was home. A new room with a new code finds the same household. Stored beside the purses: a file per home under `PURSE_DIR/homes`, or the `homes` table in Postgres (`supabase/migrations/20261222140000_roomate_homes.sql`, row level security on, no policies, read and written only through `home_read` and `home_write` as the purse's own role).
+
+**One room at a time.** A room holds a lease on its home, renewed with every save (at least every 20 seconds, and at every chore, payment, day's end and rent day) and given back when the room closes. A second room for the same home while the first is open (the owner in two tabs, or two server processes) is told it is taken: its household is its own notes, `saved` is `false`. Two rooms never merge two jars. A room whose process died stops renewing and the home is free 60 seconds later.
+
+**Paying into the jar.** `jarPay { intentId, amountMinor }` from any flatmate with a lasting purse. The answer, to the asker alone, is `jarPaid`:
+
+- `{ ok: true, intentId, replayed, amountMinor, jarMinor, balanceMinor }`. Everybody reads the new jar from `state.household`; the asker's `purse` message follows with a ledger line of type `jar` whose `id` is the home.
+- `{ ok: false, intentId, code, balanceMinor }` with the purse's own codes: `short`, `invalid` (under 1 Coin or over 5,000 in one payment), `mismatch` (that intent id was used for something else), `not-open` (the jar is not saved, so the Coin would be lost: the switch is off, the flat has no saved home, or the asker is a visitor).
+
+One press pays once: make `intentId` once per press and reuse it on a retry. The purse's ledger line is the proof the Coin left and the home's own list is the proof it arrived; if the room dies between the two, the Coin is counted into the jar when that player next walks into the flat (within the hour).
+
+**Rent day.** When a rent day comes (`ECONOMY.rentEveryDays`), in this order:
+
+1. That day's bonus, if the day before ended clean (3b).
+2. The jar pays what it can.
+3. What it cannot cover is split between the flatmates who are home and have a lasting purse, from their own purses: even shares, and a flatmate who cannot cover an even share pays all they have while the others split what is left (`splitRent` in `packages/sim/src/purse/rent.ts`). Each share is a ledger line of type `rent`, labelled "Rent, your share", or "Rent, your share and a bit of somebody else's" for whoever covered.
+4. If the jar and everybody's purses together cannot cover it, nobody is charged. The rent is missed, the late fee goes on the notice (`lateFeesMinor`), and it is asked for again once each sim day until it is paid.
+
+Each player in the flat is then sent `rentDone { day, paid, rentMinor, fromJarMinor, shareMinor, fairMinor, lateFeesMinor, jarMinor }`. `shareMinor` is what that player paid and `fairMinor` what an even split asked of each: a share above the fair one means they covered for somebody. With the switch off `rentDone` is still sent, with `shareMinor: 0`, for the room's own note jar.
+
+Coin is never in neither place: shares go into the jar first, and the jar then pays the rent whole or not at all. A share taken for a rent that still could not be paid stays in the jar towards the next try.
+
+**Not covered, and said plainly:**
+
+- **Who is a flatmate** is who is home on rent day. A flatmate who is out pays nothing and owes nothing afterwards; a friend who is round at midnight with a lasting purse is asked for a share. A list of who lives in a home is the missing piece.
+- **Late fees** stand on the notice and are collected by nobody yet. The sim adds one for each day a rent stays missed.
+- **The floor's own dirt** (`floorDirt`) is not saved; the flat's cleanliness is.
+- Tested with two stores over one directory and, in CI, against Postgres as the least-privilege role; two real server processes fighting over one home is the same lease and has not been run as a two-process test.
 
 ## 4. Walls and furniture in shared places (interiors built per place; streets wait)
 

@@ -8,6 +8,7 @@
 import { createServer } from 'node:http';
 import { monitorEventLoopDelay } from 'node:perf_hooks';
 import { randomInt } from 'node:crypto';
+import { join } from 'node:path';
 import { Server, matchMaker } from '@colyseus/core';
 import { WebSocketTransport } from '@colyseus/ws-transport';
 import express from 'express';
@@ -30,6 +31,8 @@ import { purseRoutes } from './purse/routes.js';
 import { Purse, setSharedPurse } from './purse/service.js';
 import { FilePurseStore, MemoryPurseStore, type PurseStore } from './purse/store.js';
 import { PostgresPurseStore, purseDatabase } from './purse/postgresStore.js';
+import { Homes, setSharedHomes } from './home/homes.js';
+import { FileHomeStore, MemoryHomeStore, PostgresHomeStore, type HomeStore } from './home/store.js';
 
 const PORT = Number(process.env['PORT'] ?? 2567);
 
@@ -379,26 +382,36 @@ app.get('/rooms/:code', (req, res) => {
  * anything players use, so production says so loudly rather than quietly
  * forgetting what people earned.
  */
-function purseStore(): PurseStore {
+function stores(): { purses: PurseStore; homes: HomeStore } {
   // A connection string for the purse's own least-privilege role. Never the service-role key.
   const database = process.env['PURSE_DATABASE_URL'] ?? '';
-  if (database !== '') return new PostgresPurseStore(purseDatabase(database));
+  if (database !== '') {
+    const db = purseDatabase(database);
+    return { purses: new PostgresPurseStore(db), homes: new PostgresHomeStore(db) };
+  }
   const dir = process.env['PURSE_DIR'] ?? '';
-  if (dir !== '') return new FilePurseStore(dir);
+  // Households sit beside the purses, in a folder of their own.
+  if (dir !== '') {
+    return { purses: new FilePurseStore(dir), homes: new FileHomeStore(join(dir, 'homes')) };
+  }
   if (ORIGINS.production) {
     console.error(
       'Neither PURSE_DATABASE_URL nor PURSE_DIR is set: purses are in memory and will not survive a restart.',
     );
   }
-  return new MemoryPurseStore();
+  return { purses: new MemoryPurseStore(), homes: new MemoryHomeStore() };
 }
+
+const kept = stores();
+// A flat's household between rooms, kept where the purses are.
+setSharedHomes(new Homes(kept.homes));
 
 const identity = new CoinDesk(supabaseLinkFrom(process.env));
 /*
  * `PURSE_CLAIM_OPEN=1` switches on the one-time claim of a browser's old
  * save. Off until the client sends the whole save, wardrobe included.
  */
-const purse = new Purse(purseStore(), STARTER_PURSE_RULES, Date.now, {
+const purse = new Purse(kept.purses, STARTER_PURSE_RULES, Date.now, {
   claimOpen: process.env['PURSE_CLAIM_OPEN'] === '1',
   // `PURSE_SERVER_CHORES=1`: the room pays the chores it watches and the
   // device's own ask is refused. Off: the device asks, as it does today.

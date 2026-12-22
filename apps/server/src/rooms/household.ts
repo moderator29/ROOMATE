@@ -13,7 +13,10 @@
 import { CHORES, ECONOMY, INTERACTIONS } from '@roomate/content';
 import {
   applyInteractionToHousehold,
+  chargeRentThrough,
   createHousehold,
+  isRentDay,
+  payIntoRent,
   stepHousehold,
   type HouseholdEvent,
   type HouseholdState,
@@ -59,8 +62,17 @@ function minutesOf(clock: SimClock): number {
  * a day is clean when the flat is not grimy at the moment it ends, which is
  * the test the day's recap makes on the device. A clock that has not moved
  * on, or has gone backwards, changes nothing.
+ *
+ * `holdRent` leaves rent day alone: the days still end, but nothing is
+ * taken from the jar here. The room does that itself with `settleRent`,
+ * after it has asked the flatmates' purses for what the jar is short of.
  */
-export function stepBook(book: FlatBook, now: SimClock, occupants: number): BookStep {
+export function stepBook(
+  book: FlatBook,
+  now: SimClock,
+  occupants: number,
+  holdRent = false,
+): BookStep {
   let { household, clock } = book;
   const events: HouseholdEvent[] = [];
   const ended: DayEnded[] = [];
@@ -73,9 +85,12 @@ export function stepBook(book: FlatBook, now: SimClock, occupants: number): Book
     const dirtied = stepHousehold(household, hours, occupants, clock, clock.day);
     ended.push({ day: clock.day, clean: dirtied.household.cleanliness >= ECONOMY.grimyBelow });
     events.push(...dirtied.events);
-    const dawned = stepHousehold(dirtied.household, 0, occupants, midnight, clock.day);
-    events.push(...dawned.events);
-    household = dawned.household;
+    household = dirtied.household;
+    if (!holdRent) {
+      const dawned = stepHousehold(household, 0, occupants, midnight, clock.day);
+      events.push(...dawned.events);
+      household = dawned.household;
+    }
     clock = midnight;
   }
   const hours = (minutesOf(now) - minutesOf(clock)) / 60;
@@ -115,4 +130,28 @@ export function choreIntoBook(
     book.clock.day,
   );
   return { ...book, household };
+}
+
+/** The earliest rent day that has come and is not settled, or null when the rent is up to date. */
+export function rentOwing(book: FlatBook): number | null {
+  for (let day = book.household.rentPaidThroughDay + 1; day <= book.clock.day; day += 1) {
+    if (isRentDay(day)) return day;
+  }
+  return null;
+}
+
+/** Coin counted into the jar. Anything that is not a whole amount above nothing changes nothing. */
+export function payIntoBook(book: FlatBook, amountMinor: number): FlatBook {
+  const household = payIntoRent(book.household, amountMinor);
+  return household === null ? book : { ...book, household };
+}
+
+/**
+ * Take every rent that is due out of the jar, by the sim's own rule: paid
+ * in full or not at all, and a day that cannot be paid puts its fee on the
+ * notice and stays owing.
+ */
+export function settleRent(book: FlatBook): { book: FlatBook; events: readonly HouseholdEvent[] } {
+  const settled = chargeRentThrough(book.household, book.clock.day);
+  return { book: { ...book, household: settled.household }, events: settled.events };
 }

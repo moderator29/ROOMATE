@@ -21,6 +21,7 @@ import {
   type BitDef,
   type InteriorDef,
   PURSE_SERVER,
+  HOME_SERVER,
 } from '@roomate/content';
 import {
   buildObstacles,
@@ -64,6 +65,8 @@ import {
   tickComedyDesk,
   type Reservations,
   type WalletClock,
+  createHousehold,
+  splitRent,
 } from '@roomate/sim';
 import {
   CLIENT_MESSAGE,
@@ -83,6 +86,11 @@ import {
   releaseIntentSchema,
   type ClaimIntent,
   type DayDone,
+  type JarPaid,
+  type JarPayIntent,
+  type RentDone,
+  type PurseRefusal,
+  jarPayIntentSchema,
   HOUSEHOLD_MESSAGE,
   type ChoreDone,
   type ClaimResult,
@@ -152,7 +160,18 @@ import {
 } from '@roomate/shared';
 import { HoldState, HouseState, PlayerState } from './schema.js';
 import { noteTick } from './tickStats.js';
-import { choreIntoBook, openBook, stepBook, type DayEnded, type FlatBook } from './household.js';
+import {
+  choreIntoBook,
+  openBook,
+  payIntoBook,
+  rentOwing,
+  settleRent,
+  stepBook,
+  type DayEnded,
+  type FlatBook,
+} from './household.js';
+import { sharedHomes, type HomeState, type Homes } from '../home/homes.js';
+import { homeIdOf, storedHousehold } from '../home/record.js';
 import { isDraining, roomClosed, roomOpened } from './live.js';
 import {
   NO_HOLDS,
@@ -197,6 +216,8 @@ import {
   type Decision,
   type Mark,
   type PurseRecord,
+  jarPaymentsOf,
+  type JarPayAnswer,
 } from '../purse/ledger.js';
 import {
   accountPlayerId,
@@ -395,6 +416,23 @@ export class HouseRoom extends Room<{ state: HouseState }> {
   #book: FlatBook = openBook({ day: 1, minuteOfDay: 0 });
   /** The room's sim minute each player walked in at, for a day's bonus. */
   readonly #arrived = new Map<string, number>();
+  readonly #homes = this.homes();
+  /**
+   * The saved home this room keeps, once the flat's owner has walked in and
+   * the home was free to take. Null: the household is this room's alone and
+   * goes when the room does, so no purse Coin may be put in its jar.
+   */
+  #homeId: string | null = null;
+  /** Set by the first join, which is the only one that may take a home. */
+  #homeTaking: Promise<void> | null = null;
+  /** Payments already counted into the jar: `purse id:intent id`. */
+  #paidIn: string[] = [];
+  #homeSavedAt = 0;
+  /** Saves run one after another, so an older one never lands on a newer. */
+  #homeSaving: Promise<void> = Promise.resolve();
+  #rentBusy = false;
+  /** The sim day rent was last asked for, so a missed rent is asked once a day. */
+  #rentTriedDay = 0;
   readonly #pending = new Map<string, PendingInput>();
   readonly #budgets = new Map<string, Budget>();
   /**
@@ -419,7 +457,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
    * Everything the server judges by date reads it: the box office and the
    * ledger. The room publishes it in `state.calendar`.
    */
-  readonly #calendar: Calendar = openCalendar(Date.now());
+  #calendar: Calendar = openCalendar(Date.now());
   readonly #social = new Map<string, SocialState>();
   /**
    * The flat's comedy: its director, memory and clip log, and the flat it
@@ -1017,6 +1055,9 @@ export class HouseRoom extends Room<{ state: HouseState }> {
 
     this.#wirePresence();
     this.#wireHolds();
+    this.#on(HOUSEHOLD_MESSAGE.jarPay, jarPayIntentSchema, (client, data) => {
+      void this.#handleJarPay(client, data);
+    });
     this.#wirePurse();
     this.#wireSpin();
     this.#stopPurse = this.#purse.onChange((record) => {
@@ -1153,6 +1194,11 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       minZ: arena.minZ - 1,
       maxZ: arena.maxZ + 1,
     };
+  }
+
+  /** Where households are kept between rooms. A test hands in its own. */
+  protected homes(): Homes {
+    return sharedHomes();
   }
 
   /** The purse this room spends. A test hands in one over its own store. */
@@ -1466,6 +1512,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       watch.done = true;
       this.#book = choreIntoBook(this.#book, watch);
       this.#publishHousehold();
+      void this.#saveHome();
       void this.#payChore(watch);
     }
   }
@@ -1484,10 +1531,266 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     if (now.day === this.#book.clock.day && now.minuteOfDay === this.#book.clock.minuteOfDay) {
       return;
     }
-    const stepped = stepBook(this.#book, now, this.state.players.size);
+    // With a saved home the purses are asked first, so rent is held here.
+    const holdRent = this.#homeId !== null;
+    const stepped = stepBook(this.#book, now, this.state.players.size, holdRent);
     this.#book = stepped.book;
     this.#publishHousehold();
-    for (const ended of stepped.ended) void this.#endDay(ended);
+    const daysTold = stepped.ended.map((ended) => this.#endDay(ended));
+    for (const event of stepped.events) {
+      if (event.kind !== 'rent-paid' && event.kind !== 'rent-missed') continue;
+      const paid = event.kind === 'rent-paid';
+      this.#tellRent(event.day, paid, paid ? this.#book.household.rentMinor : 0, new Map(), 0);
+    }
+    if (holdRent && !this.#rentBusy && this.#rentTriedDay !== now.day) {
+      if (rentOwing(this.#book) !== null) {
+        // A day's bonus lands before that day's rent is asked for.
+        this.#rentBusy = true;
+        void Promise.allSettled(daysTold).then(() => this.#collectRent());
+      }
+    }
+    if (
+      stepped.ended.length > 0 ||
+      Date.now() - this.#homeSavedAt >= HOME_SERVER.saveSeconds * 1000
+    ) {
+      void this.#saveHome();
+    }
+  }
+
+  /**
+   * Take the owner's saved home for this room, and carry on from where it
+   * was left: its jar, its dirt, its rent day and its own clock, which stood
+   * still while nobody was home. A home another room is keeping is left
+   * alone, and this room's household stays its own.
+   */
+  async #takeHome(homeId: string): Promise<void> {
+    try {
+      const taken = await this.#homes.take(homeId, this.roomId, () => this.#homeState());
+      if (taken === 'busy') return;
+      this.#homeId = homeId;
+      this.#paidIn = [...taken.paidIn];
+      this.#homeSavedAt = Date.now();
+      this.#calendar = openCalendar(this.nowMs(), taken.clock);
+      const opened = this.#today();
+      this.#book = {
+        household: { ...createHousehold(taken.household.rentMinor), ...taken.household },
+        clock: wholeMinute(opened),
+      };
+      // Nothing has happened in this room yet: what reads the day starts again from the home's.
+      this.#hold = createFlatHold(opened.day);
+      this.#holdClock = opened;
+      this.#publishCalendar();
+      this.#publishHousehold();
+    } catch (error) {
+      console.error('A saved home could not be taken:', error);
+    }
+  }
+
+  #homeState(): HomeState {
+    return {
+      household: storedHousehold(this.#book.household),
+      clock: this.#book.clock,
+      paidIn: this.#paidIn,
+    };
+  }
+
+  /** Save the household, which also renews this room's claim on the home. */
+  #saveHome(): Promise<void> {
+    const homeId = this.#homeId;
+    if (homeId === null) return this.#homeSaving;
+    this.#homeSavedAt = Date.now();
+    this.#homeSaving = this.#homeSaving.then(async () => {
+      if (this.#homeId !== homeId) return;
+      try {
+        if (await this.#homes.save(homeId, this.roomId, this.#homeState())) return;
+        // Another room has the home now. This one's household is its own again.
+        this.#homeId = null;
+        this.#publishHousehold();
+      } catch (error) {
+        console.error('A household could not be saved:', error);
+      }
+    });
+    return this.#homeSaving;
+  }
+
+  /** Count one payment into the jar, once. False when it was already counted. */
+  #countPayment(purseId: string, intentId: string, amountMinor: number): boolean {
+    const key = `${purseId}:${intentId}`;
+    if (this.#paidIn.includes(key)) return false;
+    this.#paidIn.push(key);
+    this.#book = payIntoBook(this.#book, amountMinor);
+    return true;
+  }
+
+  /**
+   * Coin that left this purse for this home's jar and was never counted in:
+   * the room that took it died before it could. The purse's ledger line is
+   * the proof, so it is counted now.
+   */
+  #countMissed(record: PurseRecord): void {
+    const homeId = this.#homeId;
+    if (homeId === null) return;
+    let found = false;
+    for (const paid of jarPaymentsOf(record, homeId, Date.now() - 3_600_000)) {
+      found = this.#countPayment(record.playerId, paid.intentId, paid.amountMinor) || found;
+    }
+    if (!found) return;
+    this.#publishHousehold();
+    void this.#saveHome();
+  }
+
+  /** A player putting their own Coin in the rent jar. */
+  async #handleJarPay(client: Client, intent: JarPayIntent): Promise<void> {
+    const purseId = this.#purseIds.get(client.sessionId);
+    const homeId = this.#homeId;
+    const refuse = (code: PurseRefusal): void => {
+      const answer: JarPaid = {
+        ok: false,
+        intentId: intent.intentId,
+        code,
+        balanceMinor: this.state.players.get(client.sessionId)?.coinsMinor ?? 0,
+      };
+      client.send(HOUSEHOLD_MESSAGE.jarPaid, answer);
+    };
+    // A jar that is not saved goes with the room, and the Coin with it.
+    if (purseId === undefined || homeId === null || isSessionPurse(purseId)) {
+      refuse('not-open');
+      return;
+    }
+    if (
+      intent.amountMinor < HOME_SERVER.payInMinMinor ||
+      intent.amountMinor > HOME_SERVER.payInMaxMinor
+    ) {
+      refuse('invalid');
+      return;
+    }
+    let paid: JarPayAnswer;
+    try {
+      paid = await this.#purse.jarPay(purseId, {
+        intentId: intent.intentId,
+        homeId,
+        amountMinor: intent.amountMinor,
+        type: 'jar',
+        label: 'Into the rent jar',
+      });
+    } catch (error) {
+      console.error('A payment into the jar failed:', error);
+      refuse('invalid');
+      return;
+    }
+    if (!paid.ok) {
+      refuse(paid.code);
+      return;
+    }
+    if (this.#homeId === homeId) {
+      this.#countPayment(purseId, intent.intentId, paid.amountMinor);
+      this.#publishHousehold();
+      await this.#saveHome();
+    }
+    const answer: JarPaid = {
+      ok: true,
+      intentId: intent.intentId,
+      replayed: paid.replayed,
+      amountMinor: paid.amountMinor,
+      jarMinor: this.#book.household.balance,
+      balanceMinor: paid.balanceMinor,
+    };
+    client.send(HOUSEHOLD_MESSAGE.jarPaid, answer);
+  }
+
+  /**
+   * Rent day, with a saved home: the jar pays what it can, the flatmates
+   * who are home split the rest from their own purses, and only then is the
+   * rent taken. Asked once a sim day while any rent is owing.
+   */
+  async #collectRent(): Promise<void> {
+    const homeId = this.#homeId;
+    if (homeId === null) {
+      this.#rentBusy = false;
+      return;
+    }
+    this.#rentBusy = true;
+    const today = this.#book.clock.day;
+    this.#rentTriedDay = today;
+    try {
+      // More than one rent day can be owing; each is asked for in turn until one is missed.
+      for (let round = 0; round < 4; round += 1) {
+        const due = rentOwing(this.#book);
+        if (due === null) break;
+        const rent = this.#book.household.rentMinor;
+        const fromJar = Math.min(rent, this.#book.household.balance);
+        const shares = new Map<string, number>();
+        let fair = 0;
+        if (rent > fromJar) {
+          const payers: { sessionId: string; purseId: string; balanceMinor: number }[] = [];
+          for (const client of this.clients) {
+            const purseId = this.#purseIds.get(client.sessionId);
+            if (purseId === undefined || isSessionPurse(purseId)) continue;
+            const balanceMinor = balanceOf(await this.#purse.read(purseId));
+            payers.push({ sessionId: client.sessionId, purseId, balanceMinor });
+          }
+          const split = splitRent(
+            rent - fromJar,
+            payers.map((payer) => ({ id: payer.sessionId, balanceMinor: payer.balanceMinor })),
+          );
+          fair = split?.fairMinor ?? 0;
+          for (const share of split?.shares ?? []) {
+            const payer = payers.find((one) => one.sessionId === share.id);
+            if (payer === undefined || share.amountMinor <= 0) continue;
+            const intentId = `rent:${homeId}:${String(due)}:${String(today)}`;
+            const paid = await this.#purse.jarPay(payer.purseId, {
+              intentId,
+              homeId,
+              amountMinor: share.amountMinor,
+              type: 'rent',
+              label:
+                share.amountMinor > (split?.fairMinor ?? 0)
+                  ? 'Rent, your share and a bit of somebody else’s'
+                  : 'Rent, your share',
+            });
+            if (!paid.ok) continue;
+            this.#countPayment(payer.purseId, intentId, paid.amountMinor);
+            shares.set(payer.sessionId, paid.amountMinor);
+          }
+        }
+        const settled = settleRent(this.#book);
+        this.#book = settled.book;
+        const paid = settled.events.some(
+          (event) => event.kind === 'rent-paid' && event.day === due,
+        );
+        this.#tellRent(due, paid, paid ? fromJar : 0, shares, fair);
+        if (!paid) break;
+      }
+    } catch (error) {
+      console.error('Rent could not be collected:', error);
+    } finally {
+      this.#rentBusy = false;
+      this.#publishHousehold();
+      void this.#saveHome();
+    }
+  }
+
+  #tellRent(
+    day: number,
+    paid: boolean,
+    fromJarMinor: number,
+    shares: ReadonlyMap<string, number>,
+    fairMinor: number,
+  ): void {
+    const { household } = this.#book;
+    for (const client of this.clients) {
+      const done: RentDone = {
+        day,
+        paid,
+        rentMinor: household.rentMinor,
+        fromJarMinor,
+        shareMinor: shares.get(client.sessionId) ?? 0,
+        fairMinor,
+        lateFeesMinor: household.lateFeesMinor,
+        jarMinor: household.balance,
+      };
+      client.send(HOUSEHOLD_MESSAGE.rentDone, done);
+    }
   }
 
   #publishHousehold(): void {
@@ -1495,7 +1798,9 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     const shown = this.state.household;
     const live = this.#purse.keepsHousehold;
     const cleanliness = Math.round(household.cleanliness);
+    const saved = this.#homeId !== null;
     if (shown.live !== live) shown.live = live;
+    if (shown.saved !== saved) shown.saved = saved;
     if (shown.jarMinor !== household.balance) shown.jarMinor = household.balance;
     if (shown.cleanliness !== cleanliness) shown.cleanliness = cleanliness;
     if (shown.rentMinor !== household.rentMinor) shown.rentMinor = household.rentMinor;
@@ -1767,8 +2072,16 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     return acceptPose(null, { ...pose, seq: 0 }, Date.now(), this.#poseLimits());
   }
 
-  override onDispose(): void {
+  override async onDispose(): Promise<void> {
     roomClosed(this);
+    // The household is handed back last thing, so the next room finds it as it was left.
+    const homeId = this.#homeId;
+    if (homeId !== null) {
+      await this.#saveHome();
+      await this.#homes.release(homeId, this.roomId).catch((error: unknown) => {
+        console.error('A home could not be let go:', error);
+      });
+    }
     this.#stopPurse?.();
     this.#stopPurse = null;
     // Pocket money for visits still open goes with the room.
@@ -1815,6 +2128,15 @@ export class HouseRoom extends Room<{ state: HouseState }> {
      */
     const profile = await this.#coin.identify(join.accessToken);
     const record = await this.#purseFor(client.sessionId, profile, join.guest);
+    // The first raccoon through the door is whose flat it is: their home is
+    // the household this room keeps. Everybody after waits for that to settle.
+    if (this.isFlat && this.#homeTaking === null) {
+      this.#homeTaking =
+        record !== null && !isSessionPurse(record.playerId) && this.#purse.keepsHousehold
+          ? this.#takeHome(homeIdOf(record.playerId))
+          : Promise.resolve();
+    }
+    await this.#homeTaking;
 
     const spawn = FLAT_3B.spawnPoints[this.#nextSpawn % FLAT_3B.spawnPoints.length];
     this.#nextSpawn += 1;
@@ -1844,6 +2166,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       player.coinsMinor = balanceOf(record);
       player.takesCoin = !isSessionPurse(record.playerId);
       player.worn.push(...Object.values(wornOf(record)));
+      this.#countMissed(record);
       // The spin is the server's: a dealt raccoon is the one they are.
       if (record.spin.last !== null) player.characterId = record.spin.last.characterId;
     }

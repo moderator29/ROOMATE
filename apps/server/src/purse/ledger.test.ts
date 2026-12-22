@@ -30,6 +30,8 @@ import {
   balanceOf,
   decideClaimLocal,
   decideIntent,
+  decideJarPay,
+  jarPaymentsOf,
   decideSeenChore,
   decideSeenDay,
   decideTakeOff,
@@ -664,5 +666,84 @@ describe('the wage for a chore the room watched', () => {
       PURSE.start + DAY_CHORE_TARGET * PURSE.choreWage + PURSE.dayBonus,
     );
     expect(ledgerSum(record)).toBe(balanceOf(record));
+  });
+});
+
+describe('Coin out of a purse for a rent jar', () => {
+  const HOME = 'h_g_owner-of-the-flat';
+  const pay = (intentId: string, amountMinor: number, type: 'jar' | 'rent' = 'jar') => ({
+    intentId,
+    homeId: HOME,
+    amountMinor,
+    type,
+    label: 'Into the rent jar',
+  });
+
+  it('is one ledger line that names the home, and the books still balance', () => {
+    const record = openRecord('g_jarpayer', NOW);
+    const decided = decideJarPay(record, pay('jar-0001', coins(40)), NOW + 1000);
+    expect(decided.answer).toEqual({
+      ok: true,
+      replayed: false,
+      amountMinor: coins(40),
+      balanceMinor: PURSE.start - coins(40),
+    });
+    const next = decided.next ?? record;
+    expect(ledgerSum(next)).toBe(balanceOf(next));
+    expect(viewOf(next).entries[0]).toMatchObject({
+      type: 'jar',
+      id: HOME,
+      amountMinor: -coins(40),
+    });
+  });
+
+  it('answers the same press again without taking anything, and refuses the id for anything else', () => {
+    const record = openRecord('g_jarpayer', NOW);
+    const once = decideJarPay(record, pay('jar-0001', coins(40)), NOW + 1000).next ?? record;
+    const again = decideJarPay(once, pay('jar-0001', coins(40)), NOW + 2000);
+    expect(again.answer).toMatchObject({ ok: true, replayed: true });
+    expect(again.next).toBeUndefined();
+    expect(decideJarPay(once, pay('jar-0001', coins(41)), NOW + 2000).answer).toMatchObject({
+      ok: false,
+      code: 'mismatch',
+    });
+    expect(decideJarPay(once, pay('jar-0001', coins(40), 'rent'), NOW + 2000).answer).toMatchObject(
+      {
+        ok: false,
+        code: 'mismatch',
+      },
+    );
+  });
+
+  it('refuses more than there is, nothing, a fraction and a negative', () => {
+    const record = openRecord('g_jarpayer', NOW);
+    expect(decideJarPay(record, pay('jar-0002', PURSE.start + 1), NOW).answer).toMatchObject({
+      ok: false,
+      code: 'short',
+    });
+    for (const amount of [0, -100, 0.5, Number.NaN]) {
+      const decided = decideJarPay(record, pay('jar-0003', amount), NOW);
+      expect(decided.answer).toMatchObject({ ok: false, code: 'invalid' });
+      expect(decided.next).toBeUndefined();
+    }
+  });
+
+  it('lists what a purse sent to one home, and nothing sent anywhere else or too long ago', () => {
+    let record = openRecord('g_jarpayer', NOW);
+    record = decideJarPay(record, pay('jar-old', coins(5)), NOW + 1000).next ?? record;
+    record = decideJarPay(record, pay('rent-new', coins(7), 'rent'), NOW + 9000).next ?? record;
+    record =
+      decideJarPay(
+        record,
+        { ...pay('jar-other', coins(9)), homeId: 'h_g_another-flat-1' },
+        NOW + 9500,
+      ).next ?? record;
+    expect(jarPaymentsOf(record, HOME, NOW)).toEqual([
+      { intentId: 'jar-old', amountMinor: coins(5) },
+      { intentId: 'rent-new', amountMinor: coins(7) },
+    ]);
+    expect(jarPaymentsOf(record, HOME, NOW + 5000)).toEqual([
+      { intentId: 'rent-new', amountMinor: coins(7) },
+    ]);
   });
 });

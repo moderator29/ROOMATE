@@ -32,6 +32,9 @@ import {
   balanceOf,
   decideSeenChore,
   decideSeenDay,
+  decideJarPay,
+  type JarPay,
+  type JarPayAnswer,
   decideClaimLocal,
   decideIntent,
   decideTakeOff,
@@ -316,6 +319,11 @@ export class Purse {
   seenDay(playerId: string): Promise<PurseEntry | null> {
     if (!this.#serverHousehold) return Promise.resolve(null);
     return this.apply(playerId, (record) => decideSeenDay(record, this.#now()));
+  }
+
+  /** Coin out of this purse for a flat's rent jar. The room counts it in. */
+  jarPay(playerId: string, pay: JarPay): Promise<JarPayAnswer> {
+    return this.apply(playerId, (record) => decideJarPay(record, pay, this.#now()));
   }
 
   intent(playerId: string, intent: PurseIntent): Promise<PurseAnswer> {

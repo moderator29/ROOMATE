@@ -97,3 +97,4 @@ export * from './social/duet.js';
 export * from './purse/rule.js';
 export * from './purse/starter.js';
 export * from './purse/claimCap.js';
+export * from './purse/rent.js';

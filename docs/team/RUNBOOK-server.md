@@ -106,6 +106,20 @@ jq '.marks[-5:]' "$PURSE_DIR/g_example.json"  # the last five ledger lines: inte
 
 Never edit a purse file by hand while the server runs. With Postgres the same record is read by `select * from purse_read('<player id>')` as the purse's role; the tables have row level security with no policies, so nothing else can read them.
 
+### A household
+
+With `PURSE_DIR`, a flat's household between rooms is `<PURSE_DIR>/homes/h_<owner's purse id>.json`:
+
+```sh
+jq '{version, household, clock, lease, payments: (.paidIn | length)}' "$PURSE_DIR/homes/h_g_example.json"
+```
+
+- `household.balance` is the rent jar. `clock` is the flat's own sim time, which stands still while nobody is home.
+- `lease` names the room keeping the household and when its claim runs out. `null` means no room has it. A lease in the past is a room that died; the next room takes the home without help.
+- `paidIn` lists payments already counted into the jar, as `purse id:intent id`. A purse line of type `jar` or `rent` whose id is not there has not been counted: it will be when that player next walks into the flat.
+
+With Postgres the same record is `select public.home_read('h_g_example')`.
+
 ## 6. Run the load tool
 
 Small and short, on a shared machine, through the heavy-job slots. Ports 2610 to 2619 are kept for it.

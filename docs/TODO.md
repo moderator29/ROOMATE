@@ -44,7 +44,10 @@ Priority B, connected lifestyle systems:
   - [x] `docs/team/RUNBOOK-server.md`; a CI job that runs the two-process proof on a Redis service
   - [x] Elbow room in the hold rule, from `hasElbowRoom` and `placeIsFree`
   - [x] The flat's household on the server (jar, cleanliness, rent day) and the day bonus, behind `PURSE_SERVER_HOUSEHOLD` (off); one payer (`householdRoom.test.ts`)
-  - [ ] A household that outlives its room; paying into the jar from the purse; needs on the server
+  - [x] A household that outlives its room, keyed on the owner's purse, one room at a time by a lease (`home/`, `homeRoom.test.ts`); Coin into the jar (`jarPay`)
+  - [x] Rent on the server: jar first, an even split between flatmates at home, the short covered, nothing taken for a rent that cannot be paid (`splitRent`, `rentDone`)
+  - [ ] A list of who lives in a home (rent falls on who is home today); late fees collected; needs on the server
+  - [ ] Interiors enforced for the remaining interior places, one at a time; airport last
   - [ ] Pay a chore for the action once `motion` reports it; airport security line into `packages`; riding (proposal in `backend-contract.md` 5)
 
 Priority C, the world:

@@ -449,9 +449,9 @@ Nothing below has been done. Nothing is applied to the hosted Supabase project a
 
 **To keep purses in Postgres (before a second server process):**
 
-The game server connects as a database role of its own that can do exactly two things: run `purse_read` and `purse_write`. It is **never** given the service-role key.
+The game server connects as a database role of its own that can do exactly this: run `purse_read` and `purse_write`, and for a flat's household between rooms `home_read` and `home_write`. It is **never** given the service-role key.
 
-1. Apply `supabase/migrations/20261222120000_roomate_purse.sql` to a Supabase **branch** first and work through the test plan at the bottom of that file. Then, on the founder's word only, to the live project.
+1. Apply `supabase/migrations/20261222120000_roomate_purse.sql` and, for households, `supabase/migrations/20261222140000_roomate_homes.sql` to a Supabase **branch** first and work through the test plan at the bottom of each file. Then, on the founder's word only, to the live project.
 2. In the SQL editor of the live project, create the login role. Choose a long random password and keep it in a password manager; it goes nowhere but step 4.
 
    ```sql

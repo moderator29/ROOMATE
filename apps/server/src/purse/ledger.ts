@@ -693,6 +693,96 @@ export function decideSeenDay(record: PurseRecord, now: number): Decision<PurseE
   return { answer: lastEntry(next) ?? null, next };
 }
 
+/** Coin out of a purse and into a flat's rent jar. */
+export interface JarPay {
+  readonly intentId: string;
+  /** Which home's jar. Kept on the ledger line's mark, so the jar can prove what it was sent. */
+  readonly homeId: string;
+  readonly amountMinor: number;
+  /** `jar` for Coin the player chose to put in; `rent` for a share taken on rent day. */
+  readonly type: 'jar' | 'rent';
+  readonly label: string;
+}
+
+export type JarPayAnswer =
+  | {
+      readonly ok: true;
+      readonly replayed: boolean;
+      readonly amountMinor: number;
+      readonly balanceMinor: number;
+    }
+  | { readonly ok: false; readonly code: PurseRefusal; readonly balanceMinor: number };
+
+/**
+ * Take Coin from a purse for a rent jar: one ledger line, once per intent.
+ *
+ * The line is the proof the Coin left. The room then counts it into the jar
+ * under the same intent id (`HomeRecord.paidIn`), so a payment is never in
+ * both places and never in neither: if the room dies between the two, the
+ * line is still here and is counted when the player next walks in.
+ */
+export function decideJarPay(
+  record: PurseRecord,
+  pay: JarPay,
+  now: number,
+): Decision<JarPayAnswer> {
+  const balanceMinor = balanceOf(record);
+  const no = (code: PurseRefusal): Decision<JarPayAnswer> => ({
+    answer: { ok: false, code, balanceMinor },
+  });
+  const before = answeredBefore(record, pay.intentId);
+  if (before !== undefined) {
+    const same =
+      before.type === pay.type &&
+      before.id === pay.homeId &&
+      before.amountMinor === -pay.amountMinor;
+    return same
+      ? { answer: { ok: true, replayed: true, amountMinor: pay.amountMinor, balanceMinor } }
+      : no('mismatch');
+  }
+  if (!Number.isSafeInteger(pay.amountMinor) || pay.amountMinor <= 0) return no('invalid');
+  if (pay.amountMinor > balanceMinor) return no('short');
+  const paid = debit(
+    record.till.holdings.wallet,
+    pay.amountMinor,
+    'rent',
+    pay.label,
+    purseClock(record, now),
+  );
+  if (!paid.ok) return no('invalid');
+  const next = adopt(
+    record,
+    { wallet: paid.wallet },
+    { intentId: pay.intentId, type: pay.type, id: pay.homeId, count: 1 },
+    now,
+  );
+  return {
+    answer: {
+      ok: true,
+      replayed: false,
+      amountMinor: pay.amountMinor,
+      balanceMinor: balanceOf(next),
+    },
+    next,
+  };
+}
+
+/** Every payment this purse made into that home's jar since `since`, oldest first. */
+export function jarPaymentsOf(
+  record: PurseRecord,
+  homeId: string,
+  since: number,
+): { readonly intentId: string; readonly amountMinor: number }[] {
+  const found: { intentId: string; amountMinor: number }[] = [];
+  record.marks.forEach((mark, index) => {
+    if (mark.id !== homeId || mark.at < since) return;
+    if (mark.type !== 'jar' && mark.type !== 'rent') return;
+    const txn = record.till.holdings.wallet.ledger[index];
+    if (txn !== undefined) found.push({ intentId: mark.intentId, amountMinor: txn.amountMinor });
+  });
+  return found;
+}
+
 function wornRefusal(
   record: PurseRecord,
   code: Extract<PurseWornAnswer, { ok: false }>['code'],

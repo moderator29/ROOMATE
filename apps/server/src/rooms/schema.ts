@@ -117,6 +117,11 @@ export class CalendarState extends Schema {
  */
 export class HouseholdView extends Schema {
   @type('boolean') live = false;
+  /**
+   * True when the household is kept between rooms: it will be here next time,
+   * and Coin may be paid into its jar. False: it goes when this room does.
+   */
+  @type('boolean') saved = false;
   /** The rent jar, in minor units. */
   @type('number') jarMinor = 0;
   /** 0 to 100, whole points. */

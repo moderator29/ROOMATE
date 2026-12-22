@@ -59,7 +59,9 @@ import { armAt, indoorArm } from './camera/indoorArm.ts';
 import { wallFadeAt, wallFadeUniforms } from './camera/wallFade.ts';
 import { keepForeground, stepForegroundFade } from './camera/foregroundFade.ts';
 import { rememberedZoom, rememberZoom } from './camera/zoomMemory.ts';
-import { arrivalShare, arrivalTurn } from './camera/arrival.ts';
+import { type ArrivalClock, arrivalTurn, stepArrival } from './camera/arrival.ts';
+import { roomVeiled } from './camera/veil.ts';
+import { playerLoading } from '../perf/playerFirst.ts';
 import { clampPosition, restAt } from '../input/zoomGesture.ts';
 import { useGameStore } from '../game/store.ts';
 import { debugEnabled, perfStats } from '../perf/stats.ts';
@@ -458,8 +460,9 @@ export function CameraRig({
       }),
     [pad],
   );
-  /** The first look on arrival: its turn, how long ago, and when he first walked. */
-  const arrival = useRef<{ turn: number; sinceMs: number; leftAtMs: number | null } | null>(null);
+  /** The first look on arrival, and whether the player has been able to see it yet. */
+  const arrival = useRef<ArrivalClock | null>(null);
+  const arrivalSeen = useRef(false);
   /** The body's write count last frame, and the point watched this frame (reused). */
   const bodyStamp = useRef(playerBody.stamp);
   const watched = useMemo<[number, number, number]>(
@@ -891,19 +894,20 @@ export function CameraRig({
        * at all for someone who has asked for less motion.
        */
       if (bodyLive && !reducedMotion) {
-        const first = arrival.current ?? {
+        const first: ArrivalClock = arrival.current ?? {
           turn: arrivalTurn(
             (playerFacing.radians * 180) / Math.PI,
             wantedYaw,
             indoors ? CAMERA_ORBIT.indoorRange : Number.POSITIVE_INFINITY,
           ),
           sinceMs: 0,
-          leftAtMs: null as number | null,
+          leftAtMs: null,
         };
         arrival.current = first;
-        first.sinceMs += delta * 1000;
-        if (first.leftAtMs === null && walkingMs.current > 0) first.leftAtMs = first.sinceMs;
-        wantedYaw += first.turn * arrivalShare(first.sinceMs, first.leftAtMs);
+        /* The hold starts when the veil is off and he is drawn, not at mount. */
+        arrivalSeen.current ||= !playerLoading() && !roomVeiled();
+        wantedYaw +=
+          first.turn * stepArrival(first, delta * 1000, arrivalSeen.current, walkingMs.current > 0);
       }
       pitch = Math.min(Math.max(pitch + orbit.current.tilt, 4), 88);
     }

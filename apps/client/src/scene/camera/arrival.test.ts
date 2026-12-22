@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CAMERA_ARRIVAL } from '@roomate/content';
-import { arrivalShare, arrivalTurn } from './arrival.ts';
+import { type ArrivalClock, arrivalShare, arrivalTurn, stepArrival } from './arrival.ts';
+import { roomVeiled } from './veil.ts';
 
 const Q = CAMERA_ARRIVAL.frontQuarterDegrees;
 
@@ -48,5 +49,41 @@ describe('the first look at him', () => {
   it('is not shortened by a walk that starts after the ease has begun', () => {
     const late = CAMERA_ARRIVAL.holdMs + 200;
     expect(arrivalShare(late, late)).toBe(arrivalShare(late, null));
+  });
+});
+
+describe('the clock of the first look', () => {
+  const fresh = (): ArrivalClock => ({ turn: 40, sinceMs: 0, leftAtMs: null });
+
+  it('spends none of the hold while the room is covered or he is not drawn', () => {
+    const clock = fresh();
+    /* Six seconds under the veil: longer than the hold and the ease together. */
+    for (let frame = 0; frame < 360; frame += 1) {
+      expect(stepArrival(clock, 1000 / 60, false, false)).toBe(1);
+    }
+    expect(clock.sinceMs).toBe(0);
+    /* Seen at last: the whole hold is still to come. */
+    let held = 0;
+    while (stepArrival(clock, 100, true, false) === 1) held += 100;
+    expect(held).toBe(CAMERA_ARRIVAL.holdMs);
+  });
+
+  it('runs to nothing once he is seen', () => {
+    const clock = fresh();
+    stepArrival(clock, CAMERA_ARRIVAL.holdMs, true, false);
+    expect(stepArrival(clock, CAMERA_ARRIVAL.easeMs / 2, true, false)).toBeCloseTo(0.5, 6);
+    expect(stepArrival(clock, CAMERA_ARRIVAL.easeMs, true, false)).toBe(0);
+  });
+
+  it('lets go at once for someone already walking, seen or not', () => {
+    const clock = fresh();
+    stepArrival(clock, 16, false, true);
+    expect(clock.leftAtMs).toBe(0);
+    expect(stepArrival(clock, CAMERA_ARRIVAL.easeMs, true, false)).toBe(0);
+  });
+
+  it('reads the room as covered only while the curtain is on the page', () => {
+    expect(roomVeiled({ querySelector: () => ({}) as Element })).toBe(true);
+    expect(roomVeiled({ querySelector: () => null })).toBe(false);
   });
 });

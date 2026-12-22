@@ -5,8 +5,12 @@
  *
  * It is an extra turn on top of the rig's own bearing, held for a moment
  * and then eased to nothing. It ends early the moment he walks, and it
- * starts from the turn already on screen, so nothing jumps. Pure: the rig
- * keeps the clock.
+ * starts from the turn already on screen, so nothing jumps.
+ *
+ * The hold is counted from the moment the player can see him, not from the
+ * moment the scene was mounted: a room still under its loading veil, or a
+ * raccoon not yet drawn, spends none of it (`stepArrival`). Pure: the rig
+ * says what is on screen and keeps the state.
  */
 
 import { CAMERA_ARRIVAL } from '@roomate/content';
@@ -53,4 +57,35 @@ export function arrivalShare(
   const t = Math.min(1, (sinceMs - easeFrom) / tuning.easeMs);
   /* In and out, so it neither starts nor lands with a jolt. */
   return 1 - t * t * (3 - 2 * t);
+}
+
+/** The first look as the rig keeps it between frames. */
+export interface ArrivalClock {
+  /** The extra turn taken when he arrived, in degrees. */
+  readonly turn: number;
+  /** How long the player has been able to see him. */
+  sinceMs: number;
+  /** When, on that clock, he first walked; null until he does. */
+  leftAtMs: number | null;
+}
+
+/**
+ * One frame of the first look; returns how much of the turn is left.
+ *
+ * `seen` is whether the player can see him this frame: the veil is off and
+ * his body is drawn. Until then the lens waits at the front quarter and the
+ * clock stands still, so the two seconds are never spent behind a cover.
+ * Walking is counted even unseen: someone who is already moving is not
+ * turned to face the lens.
+ */
+export function stepArrival(
+  clock: ArrivalClock,
+  deltaMs: number,
+  seen: boolean,
+  walking: boolean,
+  tuning: typeof CAMERA_ARRIVAL = CAMERA_ARRIVAL,
+): number {
+  if (seen) clock.sinceMs += deltaMs;
+  if (walking && clock.leftAtMs === null) clock.leftAtMs = clock.sinceMs;
+  return arrivalShare(clock.sinceMs, clock.leftAtMs, tuning);
 }

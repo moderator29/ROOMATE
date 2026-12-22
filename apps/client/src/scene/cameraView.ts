@@ -68,7 +68,7 @@ export const playerFacing = { radians: 0 };
  * lens. `stamp` goes up on every write, so the rig can tell a live body from
  * one left over by a scene that has gone.
  */
-export const playerBody = { x: 0, z: 0, stamp: 0 };
+export const playerBody = { x: 0, y: 0, z: 0, stamp: 0 };
 
 /** What the world can show the camera. Implemented by the world lane. */
 export interface WorldFrame {

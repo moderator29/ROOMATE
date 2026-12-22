@@ -449,12 +449,12 @@ export function CameraRig({
   const interacting = useGameStore((s) => s.action !== null);
   /* The piece he is using or walking to is never ghosted under him. */
   const usingId = useGameStore((s) => s.action?.objectId ?? s.approach?.objectId ?? null);
-  useEffect(() => {
-    keepForeground(usingId);
-    return () => {
+  useEffect(
+    () => () => {
       keepForeground(null);
-    };
-  }, [usingId]);
+    },
+    [],
+  );
 
   useFrame((_, delta) => {
     const aspect = size.width / size.height;
@@ -855,6 +855,7 @@ export function CameraRig({
     wallFadeUniforms.uFadeEye.value.copy(camera.position);
     wallFadeUniforms.uFadeFocus.value.set(t[0], t[1], t[2]);
     /* Furniture in the way, and what hangs on a faded wall, in the same pass. */
+    keepForeground(usingId, playerBody.y);
     fadeEye[0] = camera.position.x;
     fadeEye[1] = camera.position.y;
     fadeEye[2] = camera.position.z;

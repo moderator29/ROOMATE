@@ -97,12 +97,26 @@ describe('the pass over the pieces', () => {
     /* A sofa he lies on, its back to the lens. */
     const sofa = { reach: 1.1, top: 0.8, hung: false, id: 'sofa', x: 0.1, z: 0.3 };
     const stop = watchForeground(sofa, (opacity) => seen.push(opacity));
-    keepForeground('sofa');
+    /* He lies low on the cushion, behind a back that stands over him. */
+    keepForeground('sofa', 0.57);
     for (let frame = 0; frame < 120; frame += 1) stepForegroundFade(EYE, FOCUS, 1, 0.05);
     expect(seen.at(-1)).toBeCloseTo(CAMERA_FOREGROUND.inUse, 2);
     keepForeground(null);
     for (let frame = 0; frame < 120; frame += 1) stepForegroundFade(EYE, FOCUS, 1, 0.05);
     expect(seen.at(-1)).toBe(1);
+    stop();
+  });
+
+  it('leaves a bed he lies on top of whole: nothing of it stands over him', () => {
+    const seen: number[] = [];
+    const stop = watchForeground(
+      { reach: 1.2, top: 0.6, hung: false, id: 'bed', x: 0.1, z: 0.3 },
+      (opacity) => seen.push(opacity),
+    );
+    keepForeground('bed', 0.7);
+    for (let frame = 0; frame < 20; frame += 1) stepForegroundFade(EYE, FOCUS, 1, 0.05);
+    expect(seen).toEqual([]);
+    keepForeground(null);
     stop();
   });
 

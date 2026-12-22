@@ -806,6 +806,8 @@ export const CAMERA_FOREGROUND = {
    * the way it lets him show through: a sofa seen from behind, with him on it.
    */
   inUse: 0.42,
+  /** Only if it stands this far over where his body is, in metres: a sofa's back does, a mattress does not. */
+  inUseRise: 0.15,
   /** How long a piece takes to go and come back, in milliseconds. Nothing pops. */
   easeMs: 220,
 } as const;

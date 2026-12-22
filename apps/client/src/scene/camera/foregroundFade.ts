@@ -104,9 +104,13 @@ const watched = new Set<Watched>();
 /** The piece he is using or walking to: never taken away, only let through. */
 let kept: string | null = null;
 
-/** Name the piece in use, or null when there is none. The rig calls this. */
-export function keepForeground(id: string | null): void {
+/** How high off the floor his body is on it: a bed he lies on top of hides nothing of him. */
+let keptBodyY = 0;
+
+/** Name the piece in use, or null when there is none, and how high his body is. The rig calls this. */
+export function keepForeground(id: string | null, bodyY = 0): void {
   kept = id;
+  keptBodyY = bodyY;
 }
 
 /** Register a piece. `show` is called only when its opacity changes. Returns its unregister. */
@@ -141,7 +145,9 @@ export function stepForegroundFade(
      */
     const wanted =
       kept !== null && entry.thing.id === kept && !entry.thing.hung
-        ? onLensSide(entry.thing, eye, focus) && strength > 0
+        ? strength > 0 &&
+          entry.thing.top > keptBodyY + CAMERA_FOREGROUND.inUseRise &&
+          onLensSide(entry.thing, eye, focus)
           ? CAMERA_FOREGROUND.inUse
           : 1
         : ruled;

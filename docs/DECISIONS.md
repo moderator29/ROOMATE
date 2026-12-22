@@ -4231,6 +4231,18 @@ Builds the entry above. What was decided, and why.
 - **Branch pushes cost nothing on Vercel**: only `main` builds there (deployment list checked 22 December). No preview is ever requested.
 - **Order of work**: movement and actions first, then controls and camera, HUD and first screens, then shops and wallet, then one street, one avenue and the airport. More cities, countryside, police scenes and driving wait until the core is at the bar.
 
+## 22 December 2026: going to bed is acted in beats and solved from the body (lane `motion`)
+
+- **Sleep is a sequence, not a tip.** Until today a bed was a standing body rotated flat about its feet with a duvet over all of it. Now `bed-in` (`packages/content/src/clips/bed.ts`) acts the beats (back up to the bed, hop onto the edge, stretch, lean over onto the pillow as the legs come up, curl) and `bed-sleep` is a sleeper on his side, knees up, paws by his face, with a shift every twelve seconds. Getting up is the same clip scrubbed backwards, so he always leaves by the edge he sat on and stands beside the bed. Why scrubbed and not played: the rig already knows how far in he is, so a change of mind half way simply runs back from where he is.
+- **Where the body is comes from its own bones, every frame** (`apps/client/src/scene/bedStage.ts`). The held point is his hips while he sits and the middle of his head once he lies; the lowest of hips, chest, head, knees and ankles is rested on whatever is under it (floor, mattress, pillow). Why: nineteen bodies and several bed heights cannot share one offset, which is what left bodies floating or sunk. His head is the biggest thing on him, so once he lies his body slopes from the propped head down to his hips until both are carried.
+- **Everything about the bed is read from the rest frame of the bodies contract** (pillow, facing, width, mattress height). No bed dimension is written in motion code, so a remodelled bed needs no change here as long as its anchor stays true.
+- **One duvet: the bed's own.** Lane `world` gave every bed's made duvet a node of its own (`BED_NODE`). As he backs up to the bed it is turned back to the foot; from then on the made node is hidden and the duvet is drawn by the rig in the node's own colours, flat while he gets in, then draped over the body he is and brought to his chest with his paw. Getting up it goes back the same way and the made node is shown again. Below the turned edge he is not drawn, so the cloth is smoothed into one ridge along his line and held to his true shape only at the edge. A bed with no such node (a ward bed) gets the same cover in `REST.cover`'s colours.
+- **He lowers onto an elbow before his head goes to the pillow, and lies with his face a little up** (62 degrees onto his side), never tipping face first. He sits on the very edge with his knees past it, so short legs hang down the side of the bed, and he sits nearer where he walked up than where his hips will lie when that saves steps.
+- **Feet are planted or stepping, never dragged** (`scene/footPlant.ts`): on the way round to the bedside each foot stays where it was put while the body moves over it, then steps in an arc to where the body now wants it; the leg is bent to reach it. Three steps, the hips dropped five centimetres so a planted leg can reach. The same two functions are for any short move of a standing body (the last step to a chair is next).
+- **The pillow's height is read from the rest anchor** (`pillowM`, lane `bodies`), with 65% of it left under a head.
+- **A body that arrives already in bed is not cut until its model has finished fading in**, and getting up puts a material back only if the mesh still wears the bed's copy. The cut used to be taken from the see-through copies a late model fades in with (`ModelBoundary`), so anybody born asleep (a roommate in bed when the player walks in) got up invisible.
+- **A scene's own `sleep-bed` clip is ignored in a staged bed**, where it would lay the old pose inside the new one. The clip stays for the films that play it away from a bed frame.
+- `tools/dev/shoot-sequence.ts` and `?motion=` (`apps/client/src/dev/MotionStage.tsx`) are how any action is judged from now on: one raccoon, one object, the page's own clock, tiled stills.
 
 ## 22 December 2026: navigation becomes five places
 
@@ -4341,6 +4353,33 @@ The independent audit found play money living in the browser (`profile.coinsMino
 - **Why it happened every time:** a player's flat used the fixed seed `flat-3b`, so the 30% roll on the first tick gave the same scene in second 0 of every new session. A player's visit now draws its own dice; the comedy seed is kept in the flat's save. Tests and previews still name a seed.
 - **While an answer is owed the HUD dims in place**: a press on a resting key nudges the sheet, he slows to a stand, world prompts step out, pause stays live, and the sheet says how long before the game answers for the player.
 
+## 22 December 2026: bodies take up room (lane `bodies`)
+
+- **Doors open for whoever may go through them, before he gets there**, stop against a body, and stay open while somebody stands in the way. A locked door stays shut, and one being knocked at stays shut until the knock is done.
+- **A knock is a walk to a chosen thing.** It goes through `resolveDrive` like any approach, so a scene or a push on the stick calls it off.
+- **One body to a seat, and a cabin seat is 0.74 m wide.** Raccoon heads are wider than a real airline seat, so the seat gives, not the head. The hero car's rear outer seats moved out for the same reason (0.42 to 0.53 m from the middle).
+- **Short legs hang.** A sitter's hips are on the cushion and his feet hang if they do not reach the floor. The tail stands beside the hip, never through it.
+- **Lying down:** `front` runs from the pillow to the foot, the pillow's height is measured from the drawn bed, and a sofa is got onto from the front only.
+- **Brows keep their own colour** on every raccoon. **Flat door numbers** use numerals drawn on a 7 by 5 grid, so an 8 is not read as a backwards E.
+- **Graphics tiers never change what is solid.** Collision takes no tier, so two players in one place always meet the same furniture.
+- **Two bodies are never in the same place.** Roommates ask for elbow room before they use a thing (`elbowRoom.ts`). Staged scenes are walked once before they play and everybody is given a step aside (`keepApart.ts`). In live play indoors the same rule runs each frame (`makeWay.ts`).
+- **In live play only the drawing steps aside.** The mover, the server and the quests keep the true position, so a body can never shut anybody in a room. In the corridor, which is narrower than two heads, ears may touch by up to 10 cm.
+- **A clip that travels is held on its mark.** `carry` and `push` came with up to 2 m of slide in them.
+- **A scene's walks go round the furniture.** The typed path is kept where it is clear and routed where something stands in it (`roundTheFurniture.ts`), a mark inside a table is moved to the nearest floor, and `bodiesApart.test.ts` fails a scene that stands anybody in a wall or a table. In a doorway a step aside goes along the queue, never into the frame.
+- **Every raccoon is drawn as modelled.** The build in a profile or on a cast member no longer stretches him: size is a camera question. The field stays so old saves load. People in the background may be 5% smaller or bigger, and a child smaller still, by the same amount every way: girth is gone from the crowd.
+- **What is drawn on the floor is solid** if it is 35 cm or taller: `drawnIsSolid.test.ts` asks the obstacles, not the flags, in every interior. A parasol's pole and a pergola's posts are solid and the rest of them is walked under. The flat's bin bag moved beside the counter, because once solid it took the corner sofa's only place.
+
+## 22 December 2026: standing at rest is each raccoon's own clip (lane `motion`)
+
+- **The generated idle is no longer what a raccoon stands in.** It holds the arms out from the sides with the palms forward on every model; three of the cast had a stance laid over it and fifteen did not (the founder's sheet of the eighteen). Each character now has an authored standing clip (`packages/content/src/clips/standing.ts`, `standClipFor(id)`): arms down, weight on one leg, breath baked in, and what his paws do when he has nothing to do with them (the Banker's behind his back, the Nurse's clasped, the Gym Bro's off his lats). Authored from the bind pose, so it is the same on every rig, and built the first time it is played.
+- **The rig and the shared stage both play it** (`CharacterRig.tsx`; `scene/studio/RaccoonStage.tsx`, which the creation screen, the character test and the kit's stage mount). The weight that moves from foot to foot, the look round and the eyes stay the life layer's, over the top. `STAGE_POSES` and the spine stabiliser are now only reached before a body is measured and in the street crowd (`CrowdNear.tsx`), the portrait tool and the model viewer; they go when those are moved over.
+- The debug read-out still says `idle` for a body at rest, whichever clip that is.
+
+## 22 December 2026: a slept-in bed stays slept in (lane `motion`)
+
+- **The cover is the bed's own duvet, found by its node name** (`BED_NODES.duvet`, the flat's bed cut into `frame`, `duvet` and `pillow-1` by the world lane). While a sleeper's cover is drawn the made duvet is not, and the flat sheet the world lane laid under it shows where the cover is turned back.
+- **What is turned back lies folded on the rest**: a doubled, creased layer at the cover's edge, deeper and thicker the more of it is turned (`REST.cover.turned`), and gone once the cover is up at his chest. Before this the turned-back part simply was not drawn.
+- **Getting up, the cover is not put away.** He pushes it down past his hips and it stays there; when he is gone the cloth is handed to the bed (a mesh named `slept-in` in the bed's own group) and the made duvet stays hidden. The next sleeper takes it from where it was left. Nothing makes a bed again yet: that is a chore to build, not something a bed does by itself.
 ## 22 December 2026: districts are built from a kit, and Tower Quay is the first (districts lane)
 
 - **Decision.** A district is data: a `DistrictKit` (`packages/content/src/districts/kit/`) of building styles, ground, furniture, signs, trees, light and people, plus a plan of roads, plots, towers and hand-made hero places. The client builds it with `KitStreet` (buildings with real depth: window reveals, sills, cornices, fitted shopfronts, lit rooms), `KitRoads` (the road kit) and a scene of its own for the heroes.
@@ -4392,6 +4431,17 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **Budgets kept.** `crowdNear` stays 8; the HUD covers at most 35 percent upright and 55 sideways; a media street shot may hold the render lock six minutes.
 - **Disk.** New worktrees are sparse (no `docs/screens`, no `docs/refs`); finished, clean, pushed worktrees are removed; no frame dumps are committed.
 - **Still the founder's alone:** pushing to `main`, any deploy or preview, spending money or credits, the game server's host, a new logo, which Rider picture is right, the Boss's chain.
+
+## 22 December 2026: how a raccoon sits (lane `motion`)
+
+- **He slouches, because a straight back cannot reach.** With his knees past the front edge of a seat 0.30 high and 0.35 deep his hips stop short of the backrest. His pelvis rolls back until his own back meets the drawn slope (20 to 50 degrees in upholstery, up to 14 on anything firm), his spine gives back three quarters of it joint by joint so the small of his back fills the gap, and his head comes level.
+- **The lean is worked out per body from a measured table** (`SEAT_SPINE`), never one angle for everybody, and no body is rescaled.
+- **Sitting down takes 2.1 seconds and getting up 1.5**, 0.7 when he has already been sent somewhere. It was 0.6 and 0.45, which was a slide.
+- **How long an action takes is one table**, `ACTION_SECONDS` in content (`enter`, `leave`, `leaveHurried`), for the body and the server alike. Sleep is in it too.
+- **The cushion gives.** Upholstery's own material is pushed in and darkened where he presses (hips, thighs, back, a resting paw): one shader variant compiled with the furniture, no mesh, no texture, no draw call, and nothing run while nobody sits (`scene/seatDent.ts`).
+- **A folded tail is a short curl on the seat beside his left hip**, not up his back: the grey patch at the shoulder in the founder's picture was the tail through the shirt. One set of numbers (`FUR_LIFE.tuck*`) suits all twenty on a sofa, a chair, a bench, a stool and between a plane seat's armrests.
+- **What places a staged body runs after his clip**, called by the body itself. The rig joined the frame loop before the model did, so a clip could overwrite planted feet.
+- **Taken from `d21-bodies`, not merged:** the open sofa's model and data, `REST.seat` and `REST.cutFor`, `seatMeasure.ts` and its test, the seat part of `rest.ts` and `restFit.ts`, and the sofa points in `kindPoints.ts`. The glass house's two sofas now have their stand point on the floor in front of them.
 
 ### 22 December 2026, later rulings (coordinator)
 
@@ -4448,6 +4498,7 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **The web between two raccoons' feet is closed on each foot, at load** (`partFeet`, the Boss and the Boss Lady, 16 faces each). The model files are not changed.
 - **Bones are swung in their parent's own space** (`reachFoot`). Under a build scaled unevenly, a turn read off the world matrix put a planted foot up to 3 cm wide from frame to frame; the Gym Bro's feet slid 15 cm through one running corner.
 - **One notice queue** (`acting/notices.ts`): a voice first, then somebody coming close or starting something. Ears prick, then eyes and head go, once, for a second or so (`NOTICE`).
+- **Heavy things change the walk, not the speed** (`CARRY_WEIGHT`). Nothing in the game walks while holding anything yet (`held` is only set while he stands at the job), so this is not seen until a carry exists. And a near shoulder goes back when somebody is passed close (`GAIT_FEEL.pass`).
 - **Heavy things change the walk, not the speed** (`CARRY_WEIGHT`). What he picks up stays in his paw until he is where it belongs or his paws are wanted (`TAKEN_ALONG`): the bin bag goes to the front door, a mug to the sink. It is for drawing only: the chore counts when the pick-up ends. And a near shoulder goes back when somebody is passed close (`GAIT_FEEL.pass`).
 - **He steps up and down kerbs** (`walk/ground.ts`): the body is eased, each foot stands on its own ground, and he hops the kerb at a run. The street gives one height function to everybody drawn on it.
 - **The Boss has one big slow thing of his own**: a belly on its own spring (`FUR_LIFE.belly`), a heel that thuds, and arms held off his sides.

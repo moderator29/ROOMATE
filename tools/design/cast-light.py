@@ -36,6 +36,32 @@ PATCHES = {
 }
 
 
+# id -> (sheet box, render box) round one eye behind its lens.
+EYES = {
+    "billpayer": ((0.42, 0.215, 0.04), (0.428, 0.272, 0.028)),
+    "freeloader": ((0.42, 0.19, 0.04), (0.453, 0.238, 0.035)),
+}
+
+
+def eye_read(path, patch):
+    """An eye behind its lens, as two luminances in a box round it: the lens
+    itself (the median, since most of the box is tinted glass) and the white
+    of the eye (the 97th centile). On the sheets the glass is a see-through
+    brown and the eye is a soft off-white; a render where the glass is near
+    black and the eye a hard white sliver has lost the face."""
+    image = Image.open(path).convert("L")
+    width, height = image.size
+    cx, cy, half = patch
+    box = (
+        int((cx - half) * width),
+        int(cy * height - half * width),
+        int((cx + half) * width),
+        int(cy * height + half * width),
+    )
+    pixels = sorted(image.crop(box).get_flattened_data())
+    return pixels[len(pixels) // 2] / 255, pixels[int(len(pixels) * 0.97)] / 255
+
+
 def measure(path, patch):
     image = Image.open(path).convert("RGB")
     width, height = image.size
@@ -69,7 +95,16 @@ def main():
                 f"saturation {ss:.2f} -> {rs:.2f} ({rs - ss:+.2f})"
             )
     print(f"worst difference {worst:.2f}")
-
+    for name, (on_sheet, on_render) in EYES.items():
+        render = renders / f"{name}-{ground}.png"
+        if not render.exists():
+            continue
+        sl, se = eye_read(SHEETS / f"{name}.png", on_sheet)
+        rl, re_ = eye_read(render, on_render)
+        print(
+            f"{name:11s}lens {sl:.2f} -> {rl:.2f} ({rl - sl:+.2f})   "
+            f"white of the eye {se:.2f} -> {re_:.2f} ({re_ - se:+.2f})"
+        )
 
 if __name__ == "__main__":
     main()

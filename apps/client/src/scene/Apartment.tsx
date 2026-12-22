@@ -46,6 +46,8 @@ import {
 } from './props/shapes.tsx';
 import { InteriorFloors } from './InteriorFloors.tsx';
 import { KitLife } from './KitLife.tsx';
+import { DevHide } from './DevHide.tsx';
+import { WallArt } from './WallArt.tsx';
 import { cameraView, useCameraLevel } from './cameraView.ts';
 import { AutoDoors } from './AutoDoors.tsx';
 
@@ -979,6 +981,8 @@ export function Apartment({
       <Scenery objects={props} structure={structure} walls={wallPlaced} swap={swap} />
       {style === undefined ? null : <InteriorFloors rooms={visible} style={style} />}
       <KitLife objects={objects} />
+      <WallArt objects={objects} />
+      <DevHide />
       {focusRef === undefined ? null : (
         <AutoDoors
           walls={walls}

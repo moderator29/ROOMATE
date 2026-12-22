@@ -1,539 +1,242 @@
 /*
- * Create Your Raccoon (FRONTEND-INVENTORY 2.1): a character studio on the
- * neutral base. The raccoon stands in a charcoal studio with his own light;
- * the fur and clothes are the only colour on the screen.
- *
- * A title row across the top, the lit raccoon on the left, and every choice
- * stacked beside him as a labelled row. The whole thing is built against
- * 390 pixels of height — a phone held sideways — so nothing here grows with
- * the content: the hero takes the spare room and the rows keep their own.
+ * Make your raccoon. Upright: the stage takes everything the choices do not
+ * need. Sideways and wide: the stage on the left, the choices in a pane.
  */
 
-.panel {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-2);
-  flex: 1 1 auto;
-  min-height: 0;
-  /*
-   * The board is a wide, short card. On a tablet or a desktop the panel
-   * keeps that shape in the middle of the screen rather than stretching to
-   * the corners with a hollow under the rows.
-   */
-  width: 100%;
-  max-width: 1180px;
-  max-height: 620px;
-  margin: auto;
-  padding: var(--s-2) var(--s-3) var(--s-3);
-  border: 1px solid var(--c-night-line);
-  border-radius: var(--radius-l);
-  box-shadow: var(--shadow-card);
-  background:
-    radial-gradient(
-      ellipse 60% 60% at 22% 55%,
-      color-mix(in srgb, var(--c-cream) 6%, transparent) 0%,
-      transparent 70%
-    ),
-    linear-gradient(var(--c-night) 0%, var(--c-night-deep) 100%);
-  overflow: hidden;
-}
-
-/* The ribbon row: back key, banner, undo and surprise. */
-.top {
-  display: flex;
-  align-items: center;
-  gap: var(--s-2);
-  flex: none;
-}
-
-.banner {
-  flex: 0 1 auto;
-  min-width: 0;
-  margin: 0 auto;
-  padding: var(--s-1) var(--s-4);
-  text-align: center;
-  font-family: var(--font-display);
-  font-size: var(--t-heading);
-  font-weight: 700;
-  letter-spacing: 0.01em;
-  color: var(--c-cream);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.topActions {
-  display: flex;
-  align-items: center;
-  gap: var(--s-2);
-  flex: none;
-}
-
-.body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-3);
-  flex: 1 1 auto;
-  min-height: 0;
-}
-
-/* The hero. He stands in his own pool of light and takes the spare height. */
-.hero {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--s-2);
-  flex: 1 1 auto;
-  min-height: 0;
-  padding: var(--s-2);
-  border: var(--outline-w) solid var(--c-night-line);
-  border-radius: var(--radius-l);
-  background:
-    radial-gradient(
-      ellipse 62% 30% at 50% 80%,
-      color-mix(in srgb, var(--c-cream) 8%, transparent) 0%,
-      transparent 70%
-    ),
-    radial-gradient(
-      ellipse 96% 72% at 50% 86%,
-      var(--c-night-lift) 0%,
-      var(--c-night) 58%,
-      var(--c-night-deep) 100%
-    );
-  overflow: hidden;
-}
-
-.heroGlow {
+.screen {
   position: absolute;
-  left: 50%;
-  top: 44%;
-  width: 82%;
-  aspect-ratio: 1;
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    color-mix(in srgb, var(--c-cream) 9%, transparent),
-    color-mix(in srgb, var(--c-cream) 3%, transparent) 54%,
-    transparent 70%
-  );
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ---------- The stage: the raccoon, large ---------- */
+
+.stage {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding: calc(var(--safe-top) + var(--rm-sp-2)) var(--rm-sp-2) 0;
+}
+
+.plate {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.top {
+  position: absolute;
+  top: var(--rm-sp-3);
+  right: var(--rm-sp-3);
+  left: var(--rm-sp-3);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   pointer-events: none;
 }
 
-.hero > :global(div) {
-  position: relative;
-  z-index: 1;
+.top > * {
+  pointer-events: auto;
 }
 
-.heroPlate {
-  position: relative;
-  z-index: 1;
+.topEnd {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--s-2);
+  gap: var(--rm-sp-2);
+}
+
+/* Who he is, set wide under the stage. */
+.caption {
   flex: none;
-  max-width: 100%;
+  padding: var(--rm-sp-3) calc(var(--rm-gutter) - var(--rm-sp-2)) 0;
+  animation: named var(--rm-dur-base) var(--rm-ease-out) both;
 }
 
-.heroName {
-  font-family: var(--font-display);
-  font-size: var(--t-body);
-  font-weight: 800;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  color: var(--c-gold);
-  white-space: nowrap;
+.who {
+  composes: title from '../kit/type.module.css';
 }
 
-.heroHint {
-  font-size: var(--t-small);
-  line-height: 1.2;
-  text-align: center;
-  color: var(--c-cream-soft);
+.tagline {
+  composes: body from '../kit/type.module.css';
+  color: var(--rm-text-soft);
 }
 
-/* The choices. One column on a narrow screen, two once there is room. */
-.rows {
+/* ---------- The pane: one row of choices, and the key ---------- */
+
+.pane {
   display: flex;
-  flex-direction: column;
-  gap: var(--s-3);
   flex: none;
-}
-
-.column {
-  display: flex;
   flex-direction: column;
-  gap: var(--s-2);
-  min-width: 0;
+  min-height: 0;
+  padding: var(--rm-sp-2) 0 0;
 }
 
+.pane > [role='tablist'] {
+  margin: 0 var(--rm-gutter);
+}
+
+/* A fixed height, so changing the row never moves the raccoon. */
 .row {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  min-width: 0;
+  justify-content: center;
+  height: 164px;
+  padding: var(--rm-sp-3) 0;
+  animation: arrive var(--rm-dur-base) var(--rm-ease-out) both;
 }
 
-.rowHead {
-  display: flex;
-  align-items: baseline;
-  gap: var(--s-2);
-  min-width: 0;
-}
-
-.rowLabel {
-  flex: none;
-  font-family: var(--font-display);
-  font-size: var(--t-small);
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--c-cream-soft);
-}
-
-.rowValue {
-  flex: 1 1 auto;
-  min-width: 0;
-  font-size: var(--t-small);
-  color: var(--c-gold);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.rowInvalid {
-  color: var(--c-coral-text);
+.row > :not(.scroller) {
+  margin-inline: var(--rm-gutter);
 }
 
 /*
- * A row of keys that scrolls sideways. The scrollbar is hidden because the
- * strip is a game control, not a document: the keys themselves and the
- * fade at the edge say there is more.
+ * Who to be: one line of faces that slides under the thumb. Three and a half
+ * tiles show, so the half says there are more, and each lands on a snap.
  */
-.strip {
+.scroller {
+  --rm-choice-w: calc((100% - var(--rm-gutter) - 3 * var(--rm-sp-2)) / 3.5);
+
   display: flex;
-  align-items: flex-start;
-  gap: var(--s-2);
-  padding: 3px 2px calc(var(--lip-h) + 2px);
+  gap: var(--rm-sp-2);
+  padding: var(--rm-sp-2) var(--rm-gutter);
   overflow-x: auto;
-  overflow-y: hidden;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x proximity;
-  scroll-padding-inline: 2px;
+  scroll-padding-inline: var(--rm-gutter);
+  scroll-snap-type: x mandatory;
   scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
 }
 
-/*
- * The strip's frame carries the "more this way" cue: while keys lie past the
- * right edge, the last ones fade out under a chevron. At the end of the row
- * the cue goes, so a row that fits shows no false promise.
- */
-.stripFrame {
-  position: relative;
-  min-width: 0;
-}
-
-.stripMore .strip {
-  mask-image: linear-gradient(
-    90deg,
-    rgb(0 0 0 / 100%) calc(100% - 56px),
-    rgb(0 0 0 / 30%) calc(100% - 14px),
-    transparent
-  );
-}
-
-.moreHint {
-  position: absolute;
-  right: 0;
-  top: 50%;
-  display: grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  border-radius: var(--radius-s);
-  color: var(--c-gold);
-  background: var(--c-night-deep);
-  border: 1px solid var(--c-gold-deep);
-  transform: translateY(-60%);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--dur-fast) var(--ease);
-}
-
-.stripMore .moreHint {
-  opacity: 1;
-}
-
-.strip::-webkit-scrollbar {
+.scroller::-webkit-scrollbar {
   display: none;
 }
 
-.strip > * {
-  flex: none;
+.scroller > * {
   scroll-snap-align: start;
 }
 
-.thumbArt {
-  width: 100%;
-  height: 100%;
-}
-
-.glyph {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 100%;
-}
-
-.glyphOnLight {
-  border-radius: var(--radius-s);
-  background: var(--c-cream-soft);
-}
-
-/* What the chosen personality means, under its stepper. */
-.blurb {
-  margin-top: var(--s-1);
-  font-size: var(--t-small);
-  color: var(--c-cream-soft);
-}
-
-.nameRow {
+.wrap {
   display: flex;
-  align-items: center;
-  gap: var(--s-2);
+  flex-wrap: wrap;
+  gap: var(--rm-sp-2);
+  max-height: 100%;
+  overflow-y: auto;
+  scrollbar-width: none;
 }
 
-.nameInput {
-  composes: well from '../ui/surface.module.css';
-  flex: 1 1 auto;
-  min-width: 0;
-  min-height: var(--touch-min);
-  padding: 0 var(--s-3);
-  font-family: var(--font-display);
-  font-size: var(--t-body);
-  font-weight: 700;
-  color: var(--c-cream);
-}
-
-.nameInput::placeholder {
-  color: var(--c-cream-soft);
-  opacity: 0.55;
-}
-
-.nameInput:focus-visible {
-  border-color: var(--c-gold);
-  outline: none;
-  box-shadow: var(--shadow-press), var(--focus-ring);
-}
-
-.nameInput[aria-invalid='true'] {
-  border-color: var(--c-coral-fill);
-}
-
-/* The board's `<` value `>` control. */
-.stepper {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--s-2);
-}
-
-.stepperValue {
-  composes: well from '../ui/surface.module.css';
-  display: grid;
-  place-items: center;
-  min-height: var(--touch-min);
-  padding: 0 var(--s-2);
-  font-family: var(--font-display);
-  font-size: var(--t-body);
-  font-weight: 800;
-  color: var(--c-gold);
-  text-align: center;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.pair {
+.vibe {
   display: flex;
   flex-direction: column;
-  gap: var(--s-2);
+  gap: var(--rm-sp-2);
+  max-height: 100%;
+  overflow-y: auto;
+  scrollbar-width: none;
 }
 
-/*
- * From a landscape phone up: the hero on the left, the rows in two columns
- * beside him, and Start Game at the foot of the second column — the board's
- * own arrangement. 700px wide is a small phone turned sideways.
- */
-@media (min-width: 700px) {
-  .body {
-    display: grid;
-    grid-template-columns: minmax(200px, 0.9fr) minmax(0, 2.1fr);
-    align-items: stretch;
-  }
+.blurb {
+  composes: small from '../kit/type.module.css';
+}
 
-  .rows {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--s-3);
-    min-height: 0;
-  }
+.go {
+  padding: var(--rm-sp-2) var(--rm-gutter) calc(var(--rm-sp-4) + var(--safe-bottom));
+}
 
-  .column:last-child {
-    justify-content: flex-start;
-  }
-
-  .column:last-child > :last-child {
-    margin-top: auto;
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
   }
 }
 
-/* A tall window has room for the pair of steppers side by side. */
-@media (min-width: 1000px) {
-  .pair {
+@keyframes named {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* ---------- Sideways, tablet on its side, desktop: two panes ---------- */
+
+@media (max-height: 560px), (min-width: 1000px) {
+  .screen {
     flex-direction: row;
   }
 
-  .pair > * {
-    flex: 1 1 0;
-    min-width: 0;
+  .stage {
+    padding: calc(var(--safe-top) + var(--rm-sp-3)) 0 calc(var(--safe-bottom) + var(--rm-sp-3))
+      calc(var(--safe-left) + var(--rm-sp-3));
   }
 
-  .banner {
-    font-size: var(--t-title);
-  }
-}
-
-/* The short screen: a phone held sideways. */
-@media (max-height: 560px) and (orientation: landscape) {
-  .panel {
-    gap: var(--s-1);
-    padding: var(--s-1) var(--s-2) var(--s-2);
-    border-radius: var(--radius-m);
+  /* Beside the pane there is room on the plate: the name goes back over its foot. */
+  .caption {
+    position: absolute;
+    bottom: calc(var(--safe-bottom) + var(--rm-sp-6));
+    left: calc(var(--safe-left) + var(--rm-sp-8));
+    padding: 0;
+    pointer-events: none;
   }
 
-  .body {
-    gap: var(--s-2);
+  .pane {
+    flex: none;
+    justify-content: center;
+    width: min(46vw, 480px);
+    padding: calc(var(--safe-top) + var(--rm-sp-3)) var(--safe-right) 0 0;
   }
 
-  .rows {
-    gap: var(--s-2);
-  }
-
-  .column {
-    gap: var(--s-1);
-  }
-
-  .hero {
-    padding: var(--s-1);
-  }
-
-  /* The board's own arrangement for the name: label left, field beside it. */
-  .rowInline {
-    flex-direction: row;
-    align-items: center;
-    gap: var(--s-2);
-  }
-
-  .rowInline > .nameRow {
-    flex: 1 1 auto;
-    min-width: 0;
-  }
-
-  /* The raccoon row already names him; the plate keeps only his line. */
-  .heroName {
-    display: none;
-  }
-
-  .banner {
-    font-size: var(--t-body);
-  }
-}
-
-/*
- * A phone of 385 pixels or more has room for two lines of keys in the left
- * column now that the creator's rows are the cast and the accessories: the
- * whole cast in sight at once, and twice the accessories.
- */
-@media (min-height: 385px) {
-  .strip {
-    display: grid;
-    grid-auto-flow: column;
-    grid-template-rows: repeat(2, var(--touch-min));
-    grid-auto-columns: var(--touch-min);
-    gap: var(--s-1) var(--s-2);
-  }
-}
-
-/*
- * A tall window — a tablet or a desktop — has height to spare, so every
- * strip shows two lines of bigger keys: twice the choices in sight, and the
- * rows fill the panel instead of leaving a hollow under them.
- */
-@media (min-height: 700px) and (min-width: 1000px) {
-  .strip {
-    display: grid;
-    grid-auto-flow: column;
-    grid-template-rows: repeat(2, 56px);
-    grid-auto-columns: 56px;
-    gap: var(--s-2);
-  }
-
-  .strip > button {
-    width: 56px;
-    height: 56px;
-  }
-
-  .column {
-    gap: var(--s-3);
-  }
-
-  .nameInput,
-  .stepperValue {
-    min-height: 56px;
-  }
-}
-
-/*
- * Held upright: the raccoon on his stage at the top, a third of the screen
- * and always in sight, and the choices scrolling under him to a Start key
- * that never leaves the bottom edge.
- */
-@media (orientation: portrait) {
-  .panel {
-    max-width: 680px;
-    max-height: none;
-  }
-
-  .hero {
-    flex: 0 0 auto;
-    height: clamp(210px, 34dvh, 420px);
-  }
-
-  .body {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .rows {
-    display: flex;
-    flex: 1 1 auto;
-    flex-direction: column;
+  .row {
+    flex: 1;
+    height: auto;
     min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
   }
-  /* Start: under the thumb however far down the choices he is. */
-  .column:last-child > :last-child {
-    position: sticky;
-    bottom: 0;
-    z-index: 1;
-    margin-top: auto;
-    box-shadow: 0 -12px 20px 6px var(--c-night-deep);
+
+  /* Beside the stage the faces wrap into rows and the pane scrolls them. */
+  .scroller {
+    --rm-choice-w: 92px;
+
+    flex-wrap: wrap;
+    max-height: 100%;
+    overflow: hidden auto;
+    scroll-snap-type: none;
+  }
+
+  /* The key stays put at the foot of the pane; the rows scroll above it. */
+  .go {
+    padding-top: var(--rm-sp-3);
+    box-shadow: 0 -1px 0 var(--rm-line);
+  }
+}
+
+/* Room for every row at once: no tabs, a column of named blocks. */
+.all {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--rm-sp-8);
+  min-height: 0;
+  padding: var(--rm-sp-6) var(--rm-gutter) var(--rm-sp-8);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.all .scroller {
+  padding-inline: 0;
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rm-sp-3);
+}
+
+.blockTitle {
+  composes: heading from '../kit/type.module.css';
+}
+
+@media (min-width: 1000px) and (min-height: 561px) {
+  .pane {
+    width: min(42vw, 560px);
+    padding-top: 0;
   }
 }

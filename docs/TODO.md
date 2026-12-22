@@ -124,6 +124,52 @@ Brief: the shared look, then the first journey. Rule: `docs/design/SYSTEM.md`. R
 - [ ] `docs/refs/library/`: reference library, one section per lane
 - [ ] Sweep: pause, settings, dialogs, toasts onto the kit (agree with the HUD lane first)
 - [ ] Older `ui/` kit, `--c-*` tokens, Baloo 2 and Nunito deleted when the last screen has moved
+# WORLD (lane `t22-world`, from 22 December 2026)
+
+Founder: `docs/refs/chat-prompts/2026-12-22-living-universe-transformation.md`. Audit: `docs/team/world-audit.md`.
+
+- [x] Audit of the street, homes, shops and the flat, with pictures (`docs/screens/t22-world/audit/`)
+- [x] Prop builder: turned, bent and eased shapes; a triangle ceiling for the flat
+- [x] Flat 3B close-range props rebuilt: coat stand, stools, pouf, WC, basin, desk, mug, bottle
+- [x] TV shows the game's own footage
+- [x] Flat 3B: the horizon outside the windows is a baked still of our own lane, four lights of the day (not yet proved at the play camera)
+- [ ] Flat 3B: the near layer under the windows (the street three storeys down, in place of the slab and boxes)
+- [x] Flat 3B: wall art from the game's own places in place of the print models
+- [x] Flat 3B: glazing clear enough to see the street through; the baked lane in the windows (dev-camera pictures)
+- [x] Beds built with the duvet as a named node (`duvet`, `duvet-left`, `duvet-right`)
+- [ ] Shop furniture, the eight cheapest first (laundry basket, footstool, side table, dining chair, bar stool, folding table and the next two), then the rest of the 28 on sale
+- [ ] TV glow on the wall at night (needs a soft-edged decal)
+- [ ] Rides declared as data (`docs/team/rides-answer.md`), if the lead schedules it
+- [ ] Fern Close under the outdoor budget: tile the lane's merged homes by lot, chunk the trees, cull by distance
+- [x] Lane harness: the game's own sky by day in place of the photographed one (not yet pictured)
+- [ ] Flat 3B: slippers, baskets, laptop, books, bin bag, fan, air conditioners, curtains, pinboards; candle, alarm clock and dumbbell as themselves
+- [ ] Flat 3B: small props wait for the modelled piece under them
+- [ ] Doors: panelled leaf, frame, lever (after `bodies` merges `AutoDoors.tsx`)
+- [ ] Fern Close in the game: the bungalow whole (plot, exterior, real door, furnished rooms)
+- [ ] The duplex, the same way
+- [ ] Market Row: modelled street kit in place of box furniture; the avenue's shop identities
+- [ ] The map screen and layout
+- [ ] The airport: check-in, security, gate, seats, people
+# DESIGN LANE `t22-design` (from 22 December 2026)
+
+Brief: the shared look, then the first journey. Rule: `docs/design/SYSTEM.md`. Recommendations: `docs/recommendations/t22-design.md`.
+
+- [x] Milestone 1: tokens (`styles/system.css`), kit (`apps/client/src/kit/`), `SYSTEM.md`, dev gallery, `oneLook` guard, pictures in `docs/screens/t22-design/kit/`
+- [x] `RaccoonStage`: the real model, lit and posed, one canvas, never an empty box; handed to commerce
+- [x] Kit parts with ROOMATE in them: `Portrait`, `Thumb`, `DayBar`, `Earned`; rows without tiles; raccoon empty states; prices in full
+- [x] The cast under light: rig and grade measured against the sheets for Boss, Bill-Payer, Freeloader (`SYSTEM.md` section 9)
+- [x] Token remap proposal on branch `t22-design-remap` with twelve before and after pairs
+- [ ] The stage's faces: eyes that read through the glasses, measured against the sheets
+- [ ] The other six of the cast measured and graded; portraits re-rendered
+- [ ] The same three raccoons shot in the flat before and after the grade, with patch numbers
+- [ ] Kit tests: arrow keys in `Tabs` and `Segmented`, the `Sheet` focus trap; motion shown as frame sequences; first load measured with the font
+- [ ] Before pictures of loading, title, sign-in, character creation, first flat (`docs/screens/t22-design/before/`)
+- [ ] First journey rebuilt on the kit: loading, title, sign-in, character creation, first entry to the flat
+- [x] `docs/design/JOURNEYS.md`: first open to first night, buying and wearing, going outside, returning next day; five-place navigation; Den and profile merged
+- [x] `docs/refs/library/`: reference library started, one section per lane (world and commerce sections are theirs to fill)
+- [ ] The menu shell regrouped to five places, Den and profile merged into Me (after the first journey; agree with the HUD lane)
+- [ ] Sweep: pause, settings, dialogs, toasts onto the kit (agree with the HUD lane first)
+- [ ] Older `ui/` kit, `--c-*` tokens, Baloo 2 and Nunito deleted when the last screen has moved
 
 # MOBILE, LANDING AND FILMS (from 21 December 2026)
 

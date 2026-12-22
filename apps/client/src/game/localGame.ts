@@ -132,6 +132,7 @@ import {
   rollHandheld,
   withHandheldOutcome,
   roommateCatches,
+  atTable,
   restFrameFor,
   seatsTaken,
   roomAt,
@@ -490,7 +491,8 @@ function restOf(
   if (objectId === null || anim === null) return null;
   const object = objectOf(home, objectId);
   if (object === undefined) return null;
-  return restFrameFor(object, anim, seat) ?? null;
+  const frame = restFrameFor(object, anim, seat);
+  return frame === undefined ? null : atTable(frame, home.objects);
 }
 
 /** The personality whose idle habits a raccoon has. The player gets one too. */

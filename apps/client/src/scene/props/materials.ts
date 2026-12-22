@@ -277,7 +277,7 @@ function physical(
   vertexColors: boolean,
 ): MeshStandardMaterial {
   const look = PROP_SURFACES[kind];
-  const glass = kind === 'glass';
+  const glass = kind === 'glass' || kind === 'pane';
   const material = new MeshStandardMaterial({
     color: new Color(colour),
     vertexColors,
@@ -286,7 +286,7 @@ function physical(
     envMap: environment,
     envMapIntensity: look.env,
     transparent: glass,
-    opacity: glass ? PROP_SURFACES.glass.opacity : 1,
+    opacity: kind === 'glass' || kind === 'pane' ? PROP_SURFACES[kind].opacity : 1,
     depthWrite: !glass,
   });
   reflective.push(material);
@@ -294,8 +294,13 @@ function physical(
 }
 
 /** A surface with a highlight on it: a worktop, a mirror, a pane of glass. */
-function polished(colour: string, glass: boolean, vertexColors = false): MeshStandardMaterial {
-  const material = physical(colour, glass ? 'glass' : 'gloss', vertexColors);
+function polished(
+  colour: string,
+  kind: 'gloss' | 'glass' | 'pane',
+  vertexColors = false,
+): MeshStandardMaterial {
+  const glass = kind !== 'gloss';
+  const material = physical(colour, kind, vertexColors);
   material.onBeforeCompile = (shader) => {
     for (const [name, uniform] of Object.entries(cutaway)) shader.uniforms[name] = uniform;
     cut(shader, false);
@@ -317,7 +322,7 @@ export interface GlassEdge {
  * seen by its sides, where one looks along it and not through.
  */
 export function edgedGlass(edge: GlassEdge): MeshStandardMaterial {
-  const material = polished(UNPAINTED, true, true);
+  const material = polished(UNPAINTED, 'glass', true);
   const plain = material.onBeforeCompile.bind(material);
   const tint = { value: new Color(edge.colour) };
   material.onBeforeCompile = (shader, renderer) => {
@@ -391,8 +396,8 @@ export function paintedMaterialFor(surface: Surface, opacity: number, wall = fal
   let material: Material;
   if (surface === 'glow') {
     material = new MeshBasicMaterial({ vertexColors: true, toneMapped: false });
-  } else if (surface === 'gloss' || surface === 'glass') {
-    material = polished(UNPAINTED, surface === 'glass', true);
+  } else if (surface === 'gloss' || surface === 'glass' || surface === 'pane') {
+    material = polished(UNPAINTED, surface, true);
   } else if (surface === 'print') {
     const printed = light(UNPAINTED, false, true);
     printed.map = labelSheet();
@@ -429,8 +434,8 @@ export function materialFor(surface: Surface, colour: string, opacity: number): 
   let material: Material;
   if (surface === 'glow') {
     material = new MeshBasicMaterial({ color: new Color(colour), toneMapped: false });
-  } else if (surface === 'gloss' || surface === 'glass') {
-    material = polished(colour, surface === 'glass');
+  } else if (surface === 'gloss' || surface === 'glass' || surface === 'pane') {
+    material = polished(colour, surface);
   } else if (surface === 'soft' || surface === 'pool') {
     const flat = new MeshBasicMaterial({
       color: new Color(colour),

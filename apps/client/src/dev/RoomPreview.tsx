@@ -1,5 +1,6 @@
 import { Suspense, useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
+import type { SkinnedMesh } from 'three';
 import { characterIdSchema } from '@roomate/shared';
 import {
   ANIM_HINTS,
@@ -195,6 +196,35 @@ function RestDriver({
   const rise = Number(query.get('rise') ?? 'NaN');
   const placed = useRef(false);
   const since = useRef(query.has('settled') ? 1 : 0);
+  const scene = useThree((state) => state.scene);
+  useEffect(() => {
+    /* What every skinned mesh is drawn with, for a script that wants to know why a body looks wrong. */
+    const read = (): string[] => {
+      const out: string[] = [];
+      scene.traverse((child) => {
+        const mesh = child as SkinnedMesh;
+        if (!mesh.isSkinnedMesh) return;
+        const first = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
+        if (first === undefined) return;
+        out.push(
+          [
+            mesh.name,
+            mesh.visible ? 'shown' : 'hidden',
+            `opacity ${first.opacity.toFixed(2)}`,
+            first.transparent ? 'blended' : 'solid',
+            `planes ${first.clippingPlanes?.length ?? 0}`,
+            first.userData['ownedByRig'] === true ? 'own' : 'shared',
+            first.userData['bedCopy'] === true ? 'bed copy' : '',
+          ].join(' '),
+        );
+      });
+      return out;
+    };
+    (globalThis as Record<string, unknown>)['__roomateSkins'] = read;
+    return () => {
+      delete (globalThis as Record<string, unknown>)['__roomateSkins'];
+    };
+  }, [scene]);
   useFrame((_, delta) => {
     if (object === undefined) return;
     const stand = object.interactAt;
@@ -237,6 +267,31 @@ function CatLineUp(): React.JSX.Element {
       ))}
     </Suspense>
   );
+}
+
+/** `name=x,y,z` from the query, or null. */
+function devPoint3(query: URLSearchParams, name: string): readonly [number, number, number] | null {
+  const parts = (query.get(name) ?? '').split(',').map(Number);
+  const [x, y, z] = parts;
+  if (parts.length !== 3 || x === undefined || y === undefined || z === undefined) return null;
+  return parts.every(Number.isFinite) ? [x, y, z] : null;
+}
+
+/**
+ * Dev only: `eye=x,y,z&look=x,y,z` holds the camera at a fixed point looking
+ * at another, in the room's metres. For pictures of a wall, a window or what
+ * hangs on it, which the room's own camera looks down past. Mounted after
+ * the rig, so it has the last word each frame.
+ */
+function DevEye({ query }: { readonly query: URLSearchParams }): null {
+  const eye = useMemo(() => devPoint3(query, 'eye'), [query]);
+  const look = useMemo(() => devPoint3(query, 'look'), [query]);
+  useFrame(({ camera }) => {
+    if (eye === null || look === null) return;
+    camera.position.set(eye[0], eye[1], eye[2]);
+    camera.lookAt(look[0], look[1], look[2]);
+  });
+  return null;
 }
 
 /** Dev only: the room with one raccoon in it, for screenshots and eyeballing. */
@@ -285,10 +340,12 @@ export function RoomPreview({ query }: RoomPreviewProps): React.JSX.Element {
       <HouseScene
         plan={query.has('plan')}
         focus={aim}
+        {...(query.has('distance') ? { distance: Number(query.get('distance')) } : {})}
         extras={mess}
         {...(interior === undefined ? {} : { interior })}
       >
         <CostMeter />
+        <DevEye query={query} />
         <RestDriver query={query} motion={motion} />
         {guest === undefined ? null : <Guest x={guest[0] ?? 0} z={guest[1] ?? 0} />}
         {query.has('ghost') ? <Ghosts characterId={characterId} at={aim} /> : null}

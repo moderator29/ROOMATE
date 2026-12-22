@@ -14,7 +14,15 @@
 
 import { Suspense, useEffect, useMemo, useRef } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
-import { PCFShadowMap } from 'three';
+import {
+  BackSide,
+  BufferAttribute,
+  Color,
+  InstancedMesh,
+  Mesh,
+  PCFShadowMap,
+  SphereGeometry,
+} from 'three';
 import {
   GRAPHICS_TIERS,
   LAMPS,
@@ -33,6 +41,7 @@ import { usePhysicalSky } from '../../../render/foundation/usePhysicalSky.ts';
 import { FarGround } from '../../../render/foundation/FarGround.tsx';
 import { Measure, type RenderCost } from '../../preview/Measure.tsx';
 import { LeafyLaneView } from '../LeafyLaneView.tsx';
+import { skyAt } from '../../../scene/lighting/timeOfDay.ts';
 import { CharacterRig, type MotionRef } from '../../../scene/CharacterRig.tsx';
 import '../../preview/preview.css';
 
@@ -40,6 +49,8 @@ declare global {
   interface Window {
     /** What the lane costs, for the screenshot spec to read. */
     __homesCost?: RenderCost;
+    /** Draws and triangles held by each part of the lane, in or out of view. */
+    __homesParts?: () => Record<string, { draws: number; triangles: number }>;
   }
 }
 
@@ -123,6 +134,85 @@ function Player({ view }: { readonly view: 'chase' | 'shoulder' }): React.JSX.El
 }
 
 /**
+ * What each part of the lane holds, whether or not it is in view: draws and
+ * triangles by the named group it hangs under, counting every copy of an
+ * instanced mesh. Read by `tools/world/measure-lane.ts` to say where a
+ * budget goes.
+ */
+function Breakdown(): null {
+  const scene = useThree((state) => state.scene);
+  useEffect(() => {
+    window.__homesParts = () => {
+      const lane = scene.getObjectByName('leafy-lane');
+      const rows: Record<string, { draws: number; triangles: number }> = {};
+      for (const part of lane?.children ?? []) {
+        const row = { draws: 0, triangles: 0 };
+        part.traverse((node) => {
+          if (!(node instanceof Mesh)) return;
+          const geometry = (node as Mesh).geometry;
+          const count = geometry.index?.count ?? geometry.getAttribute('position').count;
+          const copies = node instanceof InstancedMesh ? node.count : 1;
+          row.draws += 1;
+          row.triangles += (count / 3) * copies;
+        });
+        const name = part.name === '' ? part.type : part.name;
+        const held = rows[name] ?? { draws: 0, triangles: 0 };
+        rows[name] = {
+          draws: held.draws + row.draws,
+          triangles: held.triangles + Math.round(row.triangles),
+        };
+      }
+      return rows;
+    };
+    return () => {
+      delete window.__homesParts;
+    };
+  }, [scene]);
+  return null;
+}
+
+/** Metres out to the sky dome: past everything on the lane, inside the camera's reach. */
+const SKY_RADIUS = 900;
+
+/**
+ * The sky behind the lane: the game's own colours for the hour
+ * (`scene/lighting/timeOfDay.ts`), deep overhead and pale at the horizon, on
+ * a dome. It replaces the look's photographed panorama as the picture
+ * behind the roofs, because that photograph has a real town in it and
+ * nothing from a real place may be in a ROOMATE picture. The panorama still
+ * lights the scene; it is only no longer seen.
+ */
+function GameSky({ hour }: { readonly hour: number }): React.JSX.Element {
+  const dome = useMemo(() => {
+    const sky = skyAt(hour, [0, 0]);
+    const geometry = new SphereGeometry(SKY_RADIUS, 24, 12);
+    const position = geometry.getAttribute('position');
+    const colours = new Float32Array(position.count * 3);
+    const colour = new Color();
+    for (let i = 0; i < position.count; i += 1) {
+      const up = position.getY(i) / SKY_RADIUS;
+      if (up >= 0) colour.copy(sky.backdrop).lerp(sky.backdropHigh, Math.pow(up, 0.5));
+      else colour.copy(sky.backdrop).lerp(sky.backdropLow, Math.min(1, -up * 3));
+      colour.toArray(colours, i * 3);
+    }
+    geometry.setAttribute('color', new BufferAttribute(colours, 3));
+    return geometry;
+  }, [hour]);
+  useEffect(() => () => dome.dispose(), [dome]);
+  return (
+    <mesh geometry={dome} renderOrder={-10}>
+      <meshBasicMaterial
+        vertexColors
+        side={BackSide}
+        fog={false}
+        depthWrite={false}
+        toneMapped={false}
+      />
+    </mesh>
+  );
+}
+
+/**
  * The residential look: its HDRI lights the lane, the hour's sun casts the
  * shade, the grade colours it. Behind the lane by day is the day HDRI; after
  * dark, the night's own fog colour, so no lit plaza from the night image
@@ -152,9 +242,10 @@ function Look({
         district="residential"
         hour={hour}
         focusRef={focusRef}
-        parts={{ backdrop: sky === undefined && !dark }}
+        parts={{ backdrop: false }}
       />
       {sky === undefined && dark ? <color attach="background" args={[look.fog]} /> : null}
+      {sky === undefined && !dark ? <GameSky hour={hour} /> : null}
       {sky === undefined ? null : <FarGround level={-0.05} />}
       {settings.post ? <PostStack settings={settings} lut={lut} sky={sky} /> : null}
     </>
@@ -224,6 +315,7 @@ export function HomesPreview(): React.JSX.Element {
         {view === 'chase' || view === 'shoulder' ? <Player view={view} /> : null}
         {still ? <Slow /> : null}
         <Measure onSample={(cost) => (window.__homesCost = cost)} />
+        <Breakdown />
       </Canvas>
     </div>
   );

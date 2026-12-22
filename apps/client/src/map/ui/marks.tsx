@@ -47,6 +47,7 @@ const GLYPHS: Readonly<Record<string, IconComponent>> = {
   green: Trees,
   plane: Plane,
   walk: Footprints,
+  longwalk: Footprints,
   taxi: CarTaxiFront,
   loop: Bus,
   bus: Bus,

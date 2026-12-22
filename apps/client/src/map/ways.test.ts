@@ -1,8 +1,24 @@
-import { describe, expect, it } from 'vitest';
-import { AIRPORT, GROCER, HOME_UNIT, MARKET_BUILDING, coins } from '@roomate/content';
-import { discover, taxiFareMinor, planJourneys } from '@roomate/sim';
+import { describe, expect, it, vi } from 'vitest';
+import {
+  AIRPORT,
+  GROCER,
+  HOME_KERB,
+  HOME_UNIT,
+  KERB_DESTINATIONS,
+  MARKET_BUILDING,
+  SEED_DISTRICT,
+  TRANSIT_COPY,
+  coins,
+} from '@roomate/content';
+import { cityPointOf, discover, taxiFareMinor, planJourneys } from '@roomate/sim';
 import { REGISTRY, STREETS, WALK_KPH, playerPoint, recordOf } from './registry.ts';
+import { kerbPoint } from '../screens/transit/rides.ts';
+import { useProfile } from '../state/profile.ts';
+import { TRIP_BEAT_SECONDS, useTrip } from '../state/trip.ts';
+import { usePlace } from '../world/place/placeStore.ts';
 import { waysTo } from './ways.ts';
+
+const KERBS = [HOME_KERB.id, ...KERB_DESTINATIONS.map((kerb) => kerb.id)];
 
 const HOME = playerPoint(HOME_UNIT, null);
 const AFTERNOON = 14 * 60;
@@ -76,5 +92,64 @@ describe('the ways to a place', () => {
   it('still walks to the hall next door', () => {
     const ways = waysTo(record(MARKET_BUILDING), HOME, NOW, AFTERNOON, coins(500));
     expect(ways.find((way) => way.recommended)?.kind).toBe('walk');
+  });
+});
+
+describe('getting home with nothing in the jar', () => {
+  const home = record(HOME_UNIT);
+  const places = REGISTRY.records.filter(
+    (entry) => entry.stage === 'open' && entry.city === home.city && entry.id !== home.id,
+  );
+
+  it('can be done from every open place in the city, at any hour', () => {
+    expect(places.some((entry) => entry.id === AIRPORT)).toBe(true);
+    for (const place of places)
+      for (const minute of [3 * 60, AFTERNOON]) {
+        const ways = waysTo(home, place.door ?? place.point, 1440 + minute, minute, 0);
+        const first = ways[0];
+        expect(first?.available, place.id).toBe(true);
+        expect(first?.fareMinor, place.id).toBe(0);
+        expect(first?.recommended, place.id).toBe(true);
+        expect(first?.minutes ?? 0, place.id).toBeGreaterThan(0);
+      }
+  });
+
+  it('is the long walk only where no street goes, last on the list, and never a line to follow', () => {
+    const terminal = record(AIRPORT).point;
+    const rich = waysTo(home, terminal, NOW, AFTERNOON, coins(500));
+    expect(rich.at(-1)?.kind).toBe('longwalk');
+    expect(rich.at(-1)?.route).toHaveLength(0);
+    expect(rich[0]?.kind).not.toBe('longwalk');
+    expect(rich.some((way) => way.kind === 'walk')).toBe(false);
+    const hall = record(MARKET_BUILDING);
+    const near = waysTo(home, hall.door ?? hall.point, NOW, AFTERNOON, 0);
+    expect(near.some((way) => way.kind === 'longwalk')).toBe(false);
+  });
+
+  it('is offered homewards only', () => {
+    const far = waysTo(record(AIRPORT), HOME, NOW, AFTERNOON, 0);
+    expect(far.some((way) => way.kind === 'longwalk')).toBe(false);
+  });
+
+  it('flies back from Gull Point for nothing: the return was paid at the desk', () => {
+    vi.useFakeTimers();
+    useProfile.setState({ coinsMinor: 0 });
+    useTrip.setState({ away: 'gull-point', beat: null });
+    useTrip.getState().flyHome();
+    vi.advanceTimersByTime(TRIP_BEAT_SECONDS * 1000);
+    vi.useRealTimers();
+    expect(useTrip.getState().away).toBeNull();
+    expect(usePlace.getState().place).toBe(SEED_DISTRICT);
+    expect(useProfile.getState().coinsMinor).toBe(0);
+  });
+
+  it('is what the kerb promises when it refuses a fare, from every kerb', () => {
+    expect(TRANSIT_COPY['kerb.refuse.short']).toContain('The map walks you home free');
+    const origin = cityPointOf(REGISTRY.places, SEED_DISTRICT);
+    for (const kerb of KERBS.map((id) => kerbPoint(id))) {
+      const at = { x: origin.x + kerb.x, z: origin.z + kerb.z };
+      const free = waysTo(home, at, NOW, AFTERNOON, 0).filter((way) => way.available);
+      expect(free[0]?.fareMinor, `${String(at.x)},${String(at.z)}`).toBe(0);
+    }
   });
 });

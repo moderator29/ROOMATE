@@ -16,6 +16,7 @@ import {
   SEED_CITY,
   t,
   type PlaceCategory,
+  HOME_UNIT,
 } from '@roomate/content';
 import { clockPhase, discover, formatClock, type Measured } from '@roomate/sim';
 import { useGameStore } from '../../game/store.ts';
@@ -95,6 +96,9 @@ function useSize(target: React.RefObject<HTMLElement | null>): { width: number; 
   }, [target]);
   return size;
 }
+
+const isFarHome = ({ record, basis }: Measured): boolean =>
+  record.id === HOME_UNIT && basis !== 'street';
 
 export function CityMap(): React.JSX.Element {
   const back = useRouter((s) => s.back);
@@ -287,7 +291,13 @@ export function CityMap(): React.JSX.Element {
   useEffect(() => {
     if (!setOff || engine === null || journeyRoute === null) return;
     setRest('peek');
-    engine.fly(fitView([...journeyRoute], frameRef.current, { margin: 56, closest: 3 }), 900);
+    /* The long walk home has no line: the two ends of it are framed instead. */
+    const seen =
+      journeyRoute.length > 1
+        ? journeyRoute
+        : [player, selected === null ? player : pinPoint(selected)];
+    engine.fly(fitView([...seen], frameRef.current, { margin: 56, closest: 3 }), 900);
+    // The player stands still while the journey runs; the ends are read as it starts.
   }, [setOff, engine, journeyRoute]);
   const arrivedAt = arrival?.place ?? null;
   useEffect(() => {
@@ -313,6 +323,8 @@ export function CityMap(): React.JSX.Element {
     () =>
       rows
         .filter((entry) => entry.record.stage === 'open' && entry.record.id !== hereId)
+        /* Away from his own street, the way home comes first. */
+        .sort((a, b) => Number(isFarHome(b)) - Number(isFarHome(a)))
         .slice(0, width >= QUICK_WIDE_PX ? QUICK_PICKS.wide : QUICK_PICKS.phone),
     [rows, hereId, width],
   );

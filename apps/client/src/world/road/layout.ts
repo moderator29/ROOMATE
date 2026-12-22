@@ -76,6 +76,8 @@ export interface KerbRun {
   readonly drops: readonly KerbDrop[];
   readonly pavement: number;
   readonly verge: number;
+  /** How wide the parking beside this kerb is, metres, where cars stand along it. */
+  readonly parking?: number;
   /** A planted median's kerb: no footway behind it, only the island. */
   readonly island: boolean;
   /** A turning head: the footway lies outside the circle, not inside it. */
@@ -167,6 +169,12 @@ interface Arm {
   readonly heading: number;
   readonly halfWidth: number;
   readonly cls: RoadClass;
+}
+
+/** The width of the parking band against a road's left (-1) or right (1) kerb, or nought. */
+function parkingBeside(cls: RoadClass, sign: 1 | -1): number {
+  const band = sign < 0 ? cls.bands[0] : cls.bands[cls.bands.length - 1];
+  return band?.kind === 'parking' ? band.width : 0;
 }
 
 const halfWidthOf = (cls: RoadClass): number => cls.bands.reduce((t, b) => t + b.width, 0) / 2;
@@ -673,6 +681,7 @@ export function layoutRoads(network: RoadNetwork): RoadLayout {
           ],
       pavement: island ? 0 : cls.pavement,
       verge: island ? 0 : cls.verge,
+      parking: island ? 0 : parkingBeside(cls, sign),
       island,
     });
     kerbs.push(edge(-half, -1, `${segment.id}-left`, false));

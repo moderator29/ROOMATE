@@ -63,6 +63,52 @@ describe('the ploughed snow along the kerbs', () => {
     expect(shut).toEqual(['door:the-long-night']);
   });
 
+  it('stays between the kerb and the car at every kerb cars park along', () => {
+    const position = bank.getAttribute('position');
+    const parked = roads.kerbs.filter((run) => (run.parking ?? 0) > 0);
+    expect(parked.length).toBeGreaterThan(20);
+    let deepest = 0;
+    const inTheWay: string[] = [];
+    for (const run of parked) {
+      const a = run.points[0];
+      const b = run.points.at(-1);
+      const out = run.outward[0];
+      if (a === undefined || b === undefined || out === undefined) continue;
+      const long = Math.hypot(b.x - a.x, b.z - a.z);
+      for (let i = 0; i < position.count; i += 1) {
+        const dx = position.getX(i) - a.x;
+        const dz = position.getZ(i) - a.z;
+        const s = (dx * (b.x - a.x) + dz * (b.z - a.z)) / long;
+        const road = -(dx * out.x + dz * out.z);
+        if (s < 0 || s > long || road < 0 || road > (run.parking ?? 0)) continue;
+        deepest = Math.max(deepest, road);
+        if (road > KERB_SNOW.bay.carOffKerbM + 0.001) inTheWay.push(`${run.id} at ${s.toFixed(1)}`);
+      }
+    }
+    expect(deepest).toBeGreaterThan(0.2);
+    expect(inTheWay).toEqual([]);
+  });
+
+  it('covers the kerb wherever it lies, but for its last steps at each end', () => {
+    const position = bank.getAttribute('position');
+    const ring = KERB_SNOW.bank.rings + 4;
+    let from = 0;
+    let bare = 0;
+    for (const stretch of stretches) {
+      const count = Math.max(2, Math.ceil((stretch.to - stretch.from) / KERB_SNOW.bank.stepM));
+      for (let k = 0; k <= count; k += 1) {
+        const along = ((stretch.to - stretch.from) * k) / count;
+        const toEnd = Math.min(along, stretch.to - stretch.from - along);
+        /* The third point round is the one on the kerb's own edge. */
+        const y = position.getY(from + k * ring + 2);
+        if (toEnd > 1.2 && y < KERB.height - 0.03) bare += 1;
+      }
+      from += (count + 1) * ring;
+    }
+    expect(from).toBe(skin);
+    expect(bare).toBe(0);
+  });
+
   it('is heaps and dips, not a pipe: the crest wanders along the kerb', () => {
     const heights: number[] = [];
     for (let s = 0; s < 60; s += 0.3) heights.push(bankProfile(3.1, s).height);

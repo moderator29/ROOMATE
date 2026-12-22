@@ -33,6 +33,7 @@ export * from './fabrics.js';
 export * from './placeables.js';
 export * from './buyables.js';
 export * from './missingWearables.js';
+export * from './meshParts.js';
 export * from './wornModels.js';
 export * from './foodWithoutArt.js';
 export * from './art.js';

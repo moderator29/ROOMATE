@@ -323,8 +323,16 @@ export const FACE_DRAW = {
   /** The soft edge round a brow: light on pale fur, dark on dark. Never the brow itself. */
   browLight: 0xe9dfd0,
   browDark: 0x1a1412,
-  /** How much lighter than the mask a closing lid is drawn, so the lid reads on a dark mask. */
+  /**
+   * How much lighter than the mask a closing lid is drawn, so the lid reads on a dark mask.
+   * A blink's value: it goes as the lid closes, and a lid held shut is the mask's own colour.
+   */
   lidLift: 0.16,
+  /** The lash line along a lid is never lighter than this share of the lid's own colour. */
+  lashUnderLid: 0.6,
+  /** A lid darker than this (linear light) cannot carry a darker lash line: it is drawn lighter, by this much. */
+  lashDarkBelow: 0.035,
+  lashLiftOnDark: 0.07,
   /**
    * Behind dark lenses (`tinted` and `hidden`) the brows and mouth carry the
    * face, so they are drawn bigger and the brows move further, with a softer

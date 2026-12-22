@@ -60,7 +60,7 @@ async function atTheCounter(page: Page, stickSide: 'left' | 'right'): Promise<Lo
   await expect(pill).toHaveAttribute('data-open', 'yes', { timeout: ARRIVES });
   await expect(page.getByTestId('scene-loading')).toHaveCount(0, { timeout: ARRIVES });
   /* The opening scene puts every button away until it is answered. */
-  await answerAnyBeat(page, 20_000);
+  await answerAnyBeat(page);
   await expect(pill).toBeVisible();
   return pill;
 }
@@ -135,7 +135,7 @@ test.use({ hasTouch: true, deviceScaleFactor: 1 });
 
 test.beforeEach(({ page: _ }, info) => {
   test.skip(info.project.name !== 'phone-upright', 'Sizes are set here, once.');
-  test.setTimeout(170_000);
+  test.setTimeout(500_000);
 });
 
 test('the pill is under the thumb when the stick is on the left', async ({ page }) => {

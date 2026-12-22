@@ -162,3 +162,19 @@ describe('planted feet stay planted', () => {
     expect(slide.meanM).toBeLessThan(MEAN_M);
   });
 });
+
+describe('a step aside for somebody', () => {
+  it('is walked by his feet, though he himself is standing', async () => {
+    for (const id of ['freeloader', 'boss', 'gymbro'] as const) {
+      const character = CHARACTERS.find((c) => c.id === id);
+      if (character === undefined) throw new Error(`no ${id}`);
+      const walker = createWalker(await fresh(id), character, { stepAside: 0.6 });
+      walker.walk(() => heldAt(0), 0.5);
+      const frames = walker.walk(() => heldAt(0), 2);
+      expect(frames.at(-1)?.clip, id).toBe('walk');
+      const slide = footSlide(frames, walker.floorY);
+      expect(slide.steps, `${id} takes steps`).toBeGreaterThanOrEqual(3);
+      expect(slide.meanM, `${id} slides`).toBeLessThan(MEAN_M * 2);
+    }
+  });
+});

@@ -18,6 +18,8 @@ export const TRANSIT_COPY = {
   'kerb.where.heading': 'Where to',
   'kerb.how.heading': 'How you get there',
   'kerb.back': 'Go back',
+  'kerb.own.heading': 'Tired of fares?',
+  'kerb.own.line': 'Bikes, cars and one van with a smell.',
 
   // The three ways
   'kerb.walk.label': 'Walk',

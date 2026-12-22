@@ -17,8 +17,8 @@ import { CharacterRig, type Motion } from './CharacterRig.tsx';
 import { reportCharacters, useCharacterSource } from '../world/presence/characterSpots.ts';
 import { vehicleFootprints } from '../world/presence/vehicleFootprints.ts';
 import type { InputSource } from '../input/useInput.ts';
-import { perfStats } from '../perf/stats.ts';
-import { playerFacing } from './cameraView.ts';
+import { debugEnabled, perfStats } from '../perf/stats.ts';
+import { playerBody, playerFacing } from './cameraView.ts';
 import type { AnimHint } from '@roomate/content';
 import type { Gesture, RestFrame } from '@roomate/sim';
 import { cancelKnock, stepKnock } from '../game/playerKnock.ts';
@@ -188,6 +188,22 @@ export function LocalPlayer({
     onMove?.(state.current, 0, motion.current.stand ?? 0);
   }, [arrivals, onMove]);
 
+  /*
+   * Behind `?debug=1` only: stand him somewhere, for the camera's measured
+   * stills (`tools/dev/shoot-camera.ts`). Nothing a player can reach.
+   */
+  useEffect(() => {
+    if (!debugEnabled()) return undefined;
+    const place = (x: number, z: number, facing: number): void => {
+      state.current = { x, z, facing, speed: 0 };
+    };
+    const host = window as unknown as { __roomatePlace?: typeof place };
+    host.__roomatePlace = place;
+    return () => {
+      if (host.__roomatePlace === place) delete host.__roomatePlace;
+    };
+  }, []);
+
   useFrame((_, delta) => {
     const dt = Math.min(delta, MAX_STEP_SECONDS);
     const ride = rideRef?.current ?? null;
@@ -255,6 +271,9 @@ export function LocalPlayer({
     motion.current.inHand = ride ? null : inHand;
     /* His mouth moves with his voice, and he looks at whoever talks to him. */
     FLAT_CAST.act(LOCAL_SPEAKER, motion.current, nowSeconds());
+    playerBody.x = body.x;
+    playerBody.z = body.z;
+    playerBody.stamp += 1;
     perfStats.bodyX = body.x;
     perfStats.bodyY = body.y;
     perfStats.bodyZ = body.z;

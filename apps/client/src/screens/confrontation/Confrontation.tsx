@@ -22,6 +22,7 @@ import { ScrollText } from '../../ui/icons/index.ts';
 import { formatCoinsFull, j, ODDS_HINT, type ConfrontationDef } from '@roomate/content';
 import type { ChoiceOffer } from '@roomate/sim';
 import { Button, ChoiceButton, RaccoonMark, vars } from '../../ui/index.ts';
+import { useInputHold } from '../../input/useInputHold.ts';
 import styles from './confrontation.module.css';
 
 /** What a choice's small print says, when it has any. */
@@ -63,6 +64,7 @@ export function Confrontation({
 }: ConfrontationProps): React.JSX.Element | null {
   const settled = outcome !== null;
   const leaving = useLeaving();
+  useInputHold(!leaving);
   /* On the body, so it would outlast the game it belongs to. */
   if (leaving) return null;
 

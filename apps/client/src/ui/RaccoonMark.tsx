@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { getCharacter, type CharacterId } from '@roomate/content';
 import { FlatRaccoon } from './FlatRaccoon.tsx';
+import { moodPortrait, type MoodFace } from './moodFaces.ts';
 import styles from './RaccoonMark.module.css';
 
 /** Longer than the portrait's fade (`--dur-base`): the drawing stays until it is covered. */
@@ -11,6 +12,8 @@ export interface RaccoonMarkProps {
   /** `head` for avatars, `body` for the creation pedestals. */
   readonly variant?: 'head' | 'body';
   readonly size?: number;
+  /** The face he is wearing now, on a `head`. Left out, he looks as he usually does. */
+  readonly mood?: MoodFace | undefined;
   readonly title?: string | undefined;
 }
 
@@ -44,6 +47,7 @@ export function RaccoonMark({
   characterId,
   variant = 'head',
   size = 48,
+  mood,
   title,
 }: RaccoonMarkProps): React.JSX.Element {
   const character = getCharacter(characterId);
@@ -75,7 +79,11 @@ export function RaccoonMark({
   // drawing, and asking the network for a file we know is not there would
   // buy a 404 in the console on every render.
   const portrait =
-    character.model === null || missing ? null : portraitSource(characterId, variant);
+    character.model === null || missing
+      ? null
+      : mood !== undefined && variant === 'head'
+        ? moodPortrait(characterId, mood)
+        : portraitSource(characterId, variant);
   const height = variant === 'head' ? size : size * 1.45;
 
   return (

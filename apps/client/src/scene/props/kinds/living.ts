@@ -118,7 +118,8 @@ export function tvPicture(o: InteriorObjectDef): {
   /** How far the neck holds the panel off the surface below it. */
   const lift = Math.min(0.09, h * 0.16);
   const panel = h - lift;
-  const bezel = Math.min(0.045, w * 0.045);
+  /* A thin bezel, as a current set has: the picture nearly meets the edge. */
+  const bezel = Math.min(0.012, w * 0.012);
   const chin = bezel * 1.7;
   const picture = panel - bezel - chin;
   return { y: lift + chin + picture / 2, width: w - bezel * 2, height: picture, face: d / 2 };
@@ -131,7 +132,8 @@ export function tv(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   const lift = Math.min(0.09, h * 0.16);
   const panel = h - lift;
-  const bezel = Math.min(0.045, w * 0.045);
+  /* A thin bezel, as a current set has: the picture nearly meets the edge. */
+  const bezel = Math.min(0.012, w * 0.012);
   const { y: pictureY, height: picture } = tvPicture(o);
   return [
     round(PROPS.screen, [0, lift + panel / 2, 0], [w, panel, d]),
@@ -220,20 +222,6 @@ export function chair(o: InteriorObjectDef): Part[] {
       [-w / 2 + 0.05, d / 2 - 0.05],
       [w / 2 - 0.05, d / 2 - 0.05],
     ].map(([x, z]) => leg(PROPS.applianceWhite, [x ?? 0, 0, z ?? 0], seat, 0.021)),
-  ];
-}
-
-/** A stool's top *is* its height, which is what the sim seats him on. */
-export function stool(o: InteriorObjectDef): Part[] {
-  const { width: w, height: h } = o;
-  return [
-    cylinder(PALETTE.woodWarm, [0, h - 0.025, 0], [w * 0.45, w * 0.45, 0.05]),
-    ...[
-      [-w * 0.3, -w * 0.3],
-      [w * 0.3, -w * 0.3],
-      [-w * 0.3, w * 0.3],
-      [w * 0.3, w * 0.3],
-    ].map(([x, z]) => leg(PROPS.rail, [x ?? 0, 0, z ?? 0], h - 0.05, 0.016)),
   ];
 }
 

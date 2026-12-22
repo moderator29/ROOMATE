@@ -185,3 +185,12 @@ describe('lying down', () => {
     expect(restCapacity(sofa, 'stand-use')).toBe(1);
   });
 });
+
+describe('bedding', () => {
+  it('is on a bed and not on a sofa: nobody is drawn under a cover on a sofa', () => {
+    expect(restFrameFor(bed, 'lie', 0)?.covered).toBe(true);
+    const onSofa = restFrameFor(sofa, 'lie', 0);
+    expect(onSofa).toBeDefined();
+    expect(onSofa?.covered).toBe(false);
+  });
+});

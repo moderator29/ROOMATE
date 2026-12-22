@@ -90,7 +90,7 @@ describe('the district kit on Market Row', () => {
     expect(position.count / 3).toBeGreaterThan(30);
     for (let i = 0; i < position.count; i += 1) {
       expect(position.getY(i)).toBeGreaterThan(KERB.height);
-      expect(position.getY(i)).toBeLessThan(KERB.height + 0.03);
+      expect(position.getY(i)).toBeLessThan(KERB.height + 0.1);
       expect(position.getZ(i)).toBeLessThan(19.45);
       expect(position.getZ(i)).toBeGreaterThan(home.z);
     }

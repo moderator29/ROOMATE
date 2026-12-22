@@ -11,7 +11,7 @@
 
 import { useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { Html } from '@react-three/drei';
+import { OverHead } from '../../scene/OverHead.tsx';
 import { SpeechBubble } from '../../ui/SpeechBubble.tsx';
 import styles from './TalkBubbles.module.css';
 
@@ -48,15 +48,11 @@ export function TalkBubbles({
   return (
     <>
       {said.map((one) => (
-        <group key={one.key} position={[one.x, one.y, one.z]}>
-          <Html zIndexRange={[20, 10]} style={{ pointerEvents: 'none' }}>
-            <div className={styles.anchor}>
-              <div className={styles.card}>
-                <SpeechBubble text={one.text} tail="centre" tone={one.murmur ? 'whisper' : 'say'} />
-              </div>
-            </div>
-          </Html>
-        </group>
+        <OverHead key={one.key} position={[one.x, one.y, one.z]}>
+          <div className={styles.card}>
+            <SpeechBubble text={one.text} tail="centre" tone={one.murmur ? 'whisper' : 'say'} />
+          </div>
+        </OverHead>
       ))}
     </>
   );

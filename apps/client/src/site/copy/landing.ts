@@ -14,7 +14,7 @@ export const BRAND = {
   markLabel: 'ROOMATE',
   homeLabel: 'ROOMATE home',
   motto: 'Slow is smooth. Smooth is fast.',
-  mottoTwist: 'But living with these raccoons is never smooth.',
+  mottoTwist: 'But living with these raccoons is never smooth!',
   studio: 'EBEN STUDIO',
 } as const;
 
@@ -32,6 +32,7 @@ export const STOPS = [
   { id: 's-flat', at: 7 * 60 + 30, label: 'The flat' },
   { id: 's-characters', at: 8 * 60 + 30, label: 'The flatmates' },
   { id: 's-day', at: 10 * 60, label: 'A day, in theory' },
+  { id: 's-race', at: 11 * 60, label: 'The shop run' },
   { id: 's-world', at: 12 * 60, label: 'The city' },
   { id: 's-gameplay', at: 15 * 60, label: 'Things that happen' },
   { id: 's-together', at: 18 * 60, label: 'Rent day' },

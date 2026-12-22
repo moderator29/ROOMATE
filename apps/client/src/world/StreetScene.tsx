@@ -23,6 +23,7 @@ import { RainStreet } from './winter/RainStreet.tsx';
 import { FacadeLife, chimneyParts } from './life/FacadeLife.tsx';
 import { Pigeons } from './life/Pigeons.tsx';
 import { winterAsked } from './winter/season.ts';
+import { useSignalClock } from '../nav/signalClock.ts';
 import { winterSky } from './winter/light.ts';
 import { coldOfAir } from '../scene/lighting/outdoorSun.ts';
 import { SnowPile, StreetStory } from './winter/StreetStory.tsx';
@@ -240,6 +241,7 @@ export function StreetScene({
    * both read it, so a light changes on the second the cars move.
    */
   const signalClock = useRef(signalSeconds(today, hour * 60));
+  useSignalClock(signalClock);
   /*
    * The street's parked cars, and the player's own at the kerb outside their
    * door. One fleet: a car you own is the same object as a car the generator

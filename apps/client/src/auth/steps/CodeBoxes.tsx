@@ -35,7 +35,7 @@ export function CodeBoxes({
 
   useEffect(() => {
     setValue('');
-    input.current?.focus();
+    input.current?.focus({ preventScroll: true });
   }, [round]);
 
   const take = (raw: string): void => {

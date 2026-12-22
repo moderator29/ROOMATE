@@ -1,0 +1,97 @@
+.choice {
+  composes: control from './control.module.css';
+  flex: none;
+  gap: var(--rm-sp-2);
+  min-height: var(--rm-ctl-m);
+  padding: 0 var(--rm-sp-4);
+  border-radius: var(--rm-r-m);
+  background: var(--rm-quiet);
+  color: var(--rm-text);
+  font-size: var(--rm-fs-body);
+  white-space: nowrap;
+}
+
+/* A picture over a word: who to be, what to own. */
+.tall {
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: var(--rm-sp-1);
+  /* A row may size its tiles (`--rm-choice-w`) so a half tile peeks at its end. */
+  width: var(--rm-choice-w, 96px);
+  padding: var(--rm-sp-2) var(--rm-sp-1) var(--rm-sp-2);
+  border-radius: var(--rm-r-l);
+  white-space: normal;
+}
+
+.picture {
+  display: grid;
+  place-items: center;
+  width: 78%;
+  pointer-events: none;
+}
+
+.word {
+  max-width: 100%;
+  overflow: hidden;
+  padding-block: 2px;
+  text-overflow: ellipsis;
+}
+
+.tall .word {
+  /* Two lines held for every tile, so one long name does not move the row. */
+  display: grid;
+  place-items: center;
+  min-height: 2.3em;
+  padding-block: 0;
+  overflow: visible;
+  font-size: var(--rm-fs-small);
+  line-height: 1.15;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.tall.on {
+  box-shadow: 0 0 0 3px var(--rm-gold-500);
+}
+
+.tick {
+  position: absolute;
+  top: calc(-1 * var(--rm-sp-1));
+  right: calc(-1 * var(--rm-sp-1));
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--rm-r-round);
+  background: var(--rm-gold-500);
+  color: var(--rm-ink-900);
+  animation: chosen var(--rm-dur-base) var(--rm-ease-spring) both;
+}
+
+@keyframes chosen {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+@media (hover: hover) {
+  .choice:hover:not(:disabled, :active, .on) {
+    background: var(--rm-quiet-hover);
+  }
+}
+
+.choice:active:not(:disabled, .on) {
+  background: var(--rm-quiet-press);
+}
+
+.on {
+  background: var(--rm-fill);
+  color: var(--rm-on-fill);
+}
+
+.choice:disabled {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--rm-line);
+  color: var(--rm-on-off);
+}

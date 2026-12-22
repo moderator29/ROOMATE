@@ -13,103 +13,48 @@ import { LEVER_HEIGHT_M } from '../doorLever.ts';
 import { NODE } from './kitchen.ts';
 import { plateGlyph } from './building.ts';
 
-/**
- * What is inside the frames.
- *
- * Every picture in the flat used to be the same two bands — a pale sky over
- * a dark hill — at whatever size the wall gave it. Two of them hang a pace
- * apart in the living room, which is the one place a player stands and
- * looks, and an identical picture twice over does not read as a choice. It
- * reads as a placeholder nobody came back to.
- *
- * So there are four, chosen from the object's own id. No new materials: each
- * one is bands and blocks in colours the flat already pays a draw call for,
- * stated as fractions of the frame so a tall portrait and a wide landscape
- * both compose. Fractions are [x, y, width, height] of the mount, measured
- * from its centre.
- */
-const CANVASES: readonly (readonly (readonly [string, number, number, number, number])[])[] = [
-  /*
-   * Tone on tone, as the prints in reference 16 are (VISUAL-REBOOT §2.4):
-   * oatmeal, sand, charcoal and one muted green. No toy colours on a wall.
-   */
-  // A low hill under a pale sky, in sand on linen.
-  [
-    [PROPS.linen, 0, 0.12, 1, 0.52],
-    [PROPS.rugStripe, 0, -0.26, 1, 0.28],
-  ],
-  // A horizon: three bands, pale over dark.
-  [
-    [PROPS.paper, 0, 0.22, 1, 0.32],
-    [PROPS.rugStripe, 0, -0.02, 1, 0.16],
-    [PROPS.charcoal, 0, -0.26, 1, 0.3],
-  ],
-  // A pot plant, flat on: the one picture with a shape rather than a horizon.
-  [
-    [PROPS.linen, 0, 0, 1, 0.8],
-    [PROPS.leafDeep, 0, 0.12, 0.4, 0.42],
-    [PROPS.charcoal, 0, -0.22, 0.26, 0.2],
-  ],
-  // Stripes. Flat graphic, no horizon, so a row of frames has one that is
-  // not a view out of a window.
-  [
-    [PROPS.linen, 0, 0, 1, 0.8],
-    [PROPS.rugStripe, -0.26, 0, 0.2, 0.74],
-    [PROPS.charcoal, 0.06, 0, 0.14, 0.74],
-    [PROPS.woodPale, 0.3, 0, 0.1, 0.74],
-  ],
-];
-
-/** How many pictures there are to hang. */
-export const CANVAS_COUNT = CANVASES.length;
+/** How wide the frame's moulding is, and how much paper shows inside it. */
+const FRAME = 0.028;
+const MOUNT_BORDER = 0.035;
 
 /**
- * Which canvas a frame holds. Stable: the same wall always hangs the same
- * picture. Exported so a test can check the flat's own ids reach all four —
- * three of the first four hashed to the same three pictures, and the striped
- * one was painted by nothing in the flat until `picture-hall-2` was hung.
+ * Where the photograph lies in a frame: its size, the height of its middle
+ * and how far out from the object's centre plane it sits. `WallArt` lays the
+ * picture there, so the frame built here and the photograph always agree.
  */
-export function canvasIndexFor(id: string): number {
-  let hash = 0;
-  for (let i = 0; i < id.length; i += 1) hash = (hash * 31 + id.charCodeAt(i)) % 100_003;
-  return hash % CANVASES.length;
-}
-
-function canvasFor(id: string): (typeof CANVASES)[number] {
-  return CANVASES[canvasIndexFor(id)] ?? CANVASES[0] ?? [];
+export function pictureMount(o: InteriorObjectDef): {
+  readonly width: number;
+  readonly height: number;
+  readonly y: number;
+  readonly face: number;
+} {
+  const inset = (FRAME + MOUNT_BORDER) * 2;
+  return {
+    width: o.width - inset,
+    height: o.height - inset,
+    y: o.height / 2,
+    face: o.depth / 2 + 0.006,
+  };
 }
 
 /**
- * How far apart two bands of the same canvas stand, in metres.
- *
- * Every band used to be painted at one depth, so a stripe laid over its own
- * backing shared a front face with it to the millimetre. Two surfaces at the
- * same depth is a coin toss the depth buffer makes again every frame, and the
- * camera moving re-tosses it: the picture over the sideboard blinked, which
- * is what the founder reported. Each band now stands its own hair's breadth
- * in front of the one before it, so the order is decided by the geometry
- * rather than by rounding.
+ * A picture frame: four mouldings standing proud of a paper mount, so the
+ * photograph sits in a rebate. What is in it is a photograph of the game
+ * (`scene/WallArt.tsx`).
  */
-const CANVAS_LAYER = 0.0015;
-
 export function picture(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
-  // The mount: what is left of the frame once its border is taken off.
-  const mw = w - 0.11;
-  const mh = h - 0.11;
   return [
-    // A slim black frame, as every print in reference 16 has.
-    box(PROPS.charcoal, [0, h / 2, 0], [w, h, d]),
-    box(PROPS.paper, [0, h / 2, d / 2 + 0.006], [w - 0.07, h - 0.07, 0.01]),
-    ...canvasFor(o.id).map(([colour, x, y, bw, bh], layer) =>
+    box(PROPS.paper, [0, h / 2, d / 2 - 0.004], [w - FRAME, h - FRAME, 0.012]),
+    box(PROPS.charcoal, [0, h / 2, -0.004], [w - 0.004, h - 0.004, d - 0.008]),
+    ...[-1, 1].flatMap((side) => [
+      box(PROPS.charcoal, [(side * (w - FRAME)) / 2, h / 2, d / 2 - 0.002], [FRAME, h, 0.024]),
       box(
-        colour,
-        [x * mw, h / 2 + y * mh, d / 2 + 0.012 + layer * CANVAS_LAYER],
-        // Each band a hair narrower than the one under it, so two full-width
-        // bands never share a side face where they overlap.
-        [bw * mw - layer * CANVAS_LAYER, bh * mh, 0.01],
+        PROPS.charcoal,
+        [0, h / 2 + (side * (h - FRAME)) / 2, d / 2 - 0.002],
+        [w - FRAME * 2, FRAME, 0.024],
       ),
-    ),
+    ]),
   ];
 }
 

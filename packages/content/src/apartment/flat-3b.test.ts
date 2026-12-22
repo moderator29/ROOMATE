@@ -103,11 +103,18 @@ describe('Flat 3B', () => {
     expect(FLAT_3B.sleeps).toBe(FLAT_3B.spawnPoints.length);
   });
 
-  it('gives one spawn point per bed in the flat', () => {
+  it('gives one spawn point per bed in the flat, in the day rooms and apart', () => {
     expect(FLAT_3B.spawnPoints).toHaveLength(4);
+    const dayRooms = ['hall', 'living', 'kitchen'].map(roomOf);
     for (const p of FLAT_3B.spawnPoints) {
-      const hall = roomOf('hall');
-      expect(hall && inside(p.x, p.z, hall), 'spawns belong in the hall').toBe(true);
+      expect(
+        dayRooms.some((room) => room !== undefined && inside(p.x, p.z, room)),
+        `spawn ${String(p.x)},${String(p.z)} is in the hall, the living room or the kitchen`,
+      ).toBe(true);
+      /* A body's width from every other, so nobody starts inside a flatmate. */
+      for (const q of FLAT_3B.spawnPoints) {
+        if (q !== p) expect(Math.hypot(p.x - q.x, p.z - q.z)).toBeGreaterThan(0.9);
+      }
     }
   });
 

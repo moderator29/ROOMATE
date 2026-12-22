@@ -37,6 +37,7 @@ import { useGuidePose, type GuidePoseRef } from '../guidePose.ts';
 import { crossingAhead } from '../crossingAhead.ts';
 import { guideNow, useGuide } from '../guideStore.ts';
 import { signalNow, useSignalClock } from '../signalClock.ts';
+import { useGuidePin } from '../useGuideFollower.ts';
 import { steerAlong } from '../steer.ts';
 import { detour, driveAlong } from './driver.ts';
 import styles from './harness.module.css';
@@ -142,6 +143,7 @@ export function NavHarness(): React.JSX.Element {
   const focus = useRef<[number, number, number]>([start.x, 0.6, start.z]);
   const motion = useRef<Motion>({ ...start, action: null });
   useGuidePose(motion);
+  useGuidePin();
   const [hour] = useState(() => {
     const asked = debugHour() ?? 14;
     /* Before the street mounts: it reads the day off the game's clock once. */

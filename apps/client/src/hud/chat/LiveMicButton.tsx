@@ -13,6 +13,7 @@ import { IconButton } from '../../ui/index.ts';
 import { useNetStore } from '../../net/store.ts';
 import { useChatStore } from './chatStore.ts';
 import { useLiveVoiceOn } from './livePrefs.ts';
+import styles from './chat.module.css';
 import { startLiveMic, stopLiveMic } from './useLiveVoice.ts';
 
 export function LiveMicButton(): React.JSX.Element {
@@ -40,14 +41,16 @@ export function LiveMicButton(): React.JSX.Element {
   };
 
   return (
-    <IconButton
-      icon={micOn ? <Mic size={22} aria-hidden /> : <MicOff size={22} aria-hidden />}
-      label={micOn ? tc('live.off') : tc('live.on')}
-      onClick={toggle}
-      disabled={!connected || asking}
-      tone={micOn ? 'gold' : 'plain'}
-      feedback={micOn ? 'close' : 'open'}
-      testId="live-mic"
-    />
+    <span className={styles.mic} data-mic={micOn ? 'live' : 'off'}>
+      <IconButton
+        icon={micOn ? <Mic size={22} aria-hidden /> : <MicOff size={22} aria-hidden />}
+        label={micOn ? tc('live.off') : tc('live.on')}
+        onClick={toggle}
+        disabled={!connected || asking}
+        tone={micOn ? 'gold' : 'plain'}
+        feedback={micOn ? 'close' : 'open'}
+        testId="live-mic"
+      />
+    </span>
   );
 }

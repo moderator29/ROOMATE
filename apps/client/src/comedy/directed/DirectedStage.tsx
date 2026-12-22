@@ -32,7 +32,7 @@ import {
   type SceneProp,
   type SceneWitness,
 } from '@roomate/content';
-import { restFrameFor } from '@roomate/sim';
+import { atTable, restFrameFor } from '@roomate/sim';
 import { CharacterRig, type Motion } from '../../scene/CharacterRig.tsx';
 import { turnTowards, yawTowards } from '../../scene/pets/catPlace.ts';
 import { CHARACTER_HEIGHT_M } from '../../scene/normaliseCharacter.ts';
@@ -233,7 +233,8 @@ function Actor({
         ? null
         : { kind: state.gesture.kind, startedMinute: state.gesture.from, seconds: 1.6 };
     const seat = state.rest === null ? undefined : objects.find((one) => one.id === state.rest);
-    m.rest = seat === undefined ? null : (restFrameFor(seat, state.restPose, state.seat) ?? null);
+    const frame = seat === undefined ? undefined : restFrameFor(seat, state.restPose, state.seat);
+    m.rest = frame === undefined ? null : atTable(frame, objects);
     /* On the floor under his feet while he stands; a seat or a bed holds him off it. */
     const ground = shadow.current;
     if (ground !== null) {

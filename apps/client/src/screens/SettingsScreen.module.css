@@ -157,7 +157,7 @@
 }
 
 /* A phone held sideways: the rail narrows to fit the short screen. */
-@media (max-height: 560px) {
+@media (max-height: 560px) and (orientation: landscape) {
   .layout {
     grid-template-columns: 152px minmax(0, 1fr);
     gap: var(--s-4);

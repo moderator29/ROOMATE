@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CAMERA_INDOOR, INTERIOR_KIT } from '@roomate/content';
-import { armUnderCeiling, indoorArm } from './indoorArm.ts';
+import { armAt, armUnderCeiling, indoorArm } from './indoorArm.ts';
 import { indoorLens } from '../cameraFraming.ts';
 
 describe('the indoor arm', () => {
@@ -27,20 +27,65 @@ describe('the indoor arm', () => {
     expect(arm).toBeCloseTo(lens.roomArm, 6);
   });
 
-  it.each([
+  const SIZES = [
     ['phone upright', 390, 844],
     ['small phone upright', 360, 740],
     ['phone sideways', 844, 390],
     ['tablet upright', 820, 1180],
     ['tablet sideways', 1180, 820],
     ['desktop', 1440, 900],
-  ])('frames him at a quarter to a third of the screen at rest: %s', (_, width, height) => {
+  ] as const;
+
+  /** His outline's share of the screen's height with the lens this far back. */
+  function share(width: number, height: number, position: number): number {
     const lens = indoorLens(width / height);
-    const arm = indoorArm(lens.roomArm, INTERIOR_KIT.ceiling, lens.pitch, lens.aimHeight);
-    /* His drawn height over what the lens sees at that distance: his outline on the glass. */
+    const arm = indoorArm(
+      armAt(position, 1, lens),
+      INTERIOR_KIT.ceiling,
+      lens.pitch,
+      lens.aimHeight,
+    );
     const tall = CAMERA_INDOOR.subjectHeight * Math.cos((lens.pitch * Math.PI) / 180);
-    const share = tall / (2 * arm * Math.tan((lens.fov * Math.PI) / 360));
-    expect(share).toBeGreaterThanOrEqual(0.25);
-    expect(share).toBeLessThanOrEqual(0.32);
+    return tall / (2 * arm * Math.tan((lens.fov * Math.PI) / 360));
+  }
+
+  it.each(SIZES)('frames him at about a quarter of the screen at rest: %s', (_, width, height) => {
+    expect(share(width, height, 1)).toBeGreaterThanOrEqual(0.23);
+    expect(share(width, height, 1)).toBeLessThanOrEqual(0.27);
+  });
+
+  it.each(SIZES)('zooms in to about a third and out to about a fifth: %s', (_, width, height) => {
+    expect(share(width, height, 0)).toBeGreaterThanOrEqual(0.32);
+    expect(share(width, height, 0)).toBeLessThanOrEqual(0.36);
+    expect(share(width, height, CAMERA_INDOOR.wideEnd)).toBeGreaterThanOrEqual(0.17);
+    expect(share(width, height, CAMERA_INDOOR.wideEnd)).toBeLessThanOrEqual(0.215);
+  });
+
+  it('never asks for an arm the ceiling would cut short: what the data says is what he gets', () => {
+    for (const [, width, height] of SIZES) {
+      const lens = indoorLens(width / height);
+      expect(indoorArm(lens.farArm, INTERIOR_KIT.ceiling, lens.pitch, lens.aimHeight)).toBeCloseTo(
+        lens.farArm,
+        6,
+      );
+    }
+  });
+
+  it('holds the arm under a lower ceiling and lets it run under a higher one', () => {
+    const lens = indoorLens(390 / 844);
+    expect(indoorArm(lens.farArm, 2.4, lens.pitch, lens.aimHeight)).toBeLessThan(lens.farArm);
+    expect(indoorArm(6, 3.2, lens.pitch, lens.aimHeight)).toBeGreaterThan(lens.farArm);
+  });
+
+  it('runs the arm out without a step across the room stop', () => {
+    const lens = indoorLens(390 / 844);
+    let previous = armAt(0, 1, lens);
+    for (let position = 0; position <= 1.6; position += 0.01) {
+      const now = armAt(position, 1, lens);
+      expect(now).toBeGreaterThanOrEqual(previous - 1e-9);
+      expect(now - previous).toBeLessThan(0.04);
+      previous = now;
+    }
+    expect(armAt(5, 1, lens)).toBe(lens.farArm);
   });
 });

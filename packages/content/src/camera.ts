@@ -640,22 +640,27 @@ export const CAMERA_INDOOR = {
    * blends (`indoorLens` in `scene/cameraFraming.ts`), so a tablet held
    * upright is mostly the upright camera.
    *
-   * The target at every hold is the same: the raccoon whole in frame at a
-   * quarter to a third of the screen's height at the resting stop, with the
-   * room and its far wall ahead of him. On a wide screen that used to be a
-   * 34 degree look-down, which the ceiling held to a 2.8 m arm. A shallower
-   * look lets the arm run as long as the framing wants under the same
-   * ceiling.
+   * The target (the founder and the coordinator, 22 December): at rest the
+   * raccoon stands whole in frame at about a quarter of the screen's height,
+   * 23 to 27 percent measured, with the room and the floor he can walk to
+   * ahead of him. A pinch, the wheel or the keys take him from about a
+   * third of the screen (`closeArm`) out to about a fifth (`farArm`), and
+   * the zoom he chooses is kept (`scene/camera/zoomMemory.ts`).
+   *
+   * The three arms are metres from the point on him the lens aims at. The
+   * ceiling holds the longest: the lens stays under it, so `farArm` is as
+   * far as the look-down angle allows and no further.
    */
   /** Degrees below the horizon. */
-  pitch: 18,
+  pitch: 16,
   /** Vertical field of view, in degrees. */
   fov: 58,
   /** The point on him the camera aims at, above the floor, in metres. */
   aimHeight: 0.9,
-  /** The arm's length at the room stop and at the close stop, in metres, before the ceiling limits it. */
-  roomArm: 4.2,
-  closeArm: 2.6,
+  /** The arm at rest (the room stop), zoomed right in (the close stop), and zoomed out as far as the low camera goes. */
+  roomArm: 4.68,
+  closeArm: 3.44,
+  farArm: 5.6,
   /**
    * How tall he stands as drawn, ears included, in metres: measured off the
    * posed body on 22 December (1.34 to 1.35). The framing is tuned to this,
@@ -671,12 +676,26 @@ export const CAMERA_INDOOR = {
   sideShift: 0,
   /**
    * A phone held upright: a wider lens, aimed at his chest and looking down
-   * 24 degrees, so the floor he can walk to is in the picture rather than
+   * 23 degrees, so the floor he can walk to is in the picture rather than
    * the wall and ceiling over him, and his feet stand well above the
-   * controls. At 3.95 m his outline measured 21 to 23 percent of the screen
-   * after a walk; about 3.1 m puts him at a quarter to three tenths.
+   * controls.
    */
-  upright: { pitch: 24, fov: 70, aimHeight: 0.75, roomArm: 3.1, closeArm: 2.0, sideShift: 0.3 },
+  upright: {
+    pitch: 23,
+    fov: 70,
+    aimHeight: 0.75,
+    roomArm: 3.55,
+    closeArm: 2.61,
+    farArm: 4.3,
+    sideShift: 0.3,
+  },
+  /**
+   * Where on the zoom ladder the low camera is at its widest. The room stop
+   * is 1 and the building stop, a different camera with the roof off, is 2:
+   * from 1 to here the arm runs out to `farArm`, and only past here does
+   * the low camera start to hand over.
+   */
+  wideEnd: 1.35,
   /** How far under the ceiling the lens stays, in metres. */
   ceilingClearance: 0.3,
   /** The shortest the arm is ever pulled in to, in metres; nearer than this he fills the lens. */

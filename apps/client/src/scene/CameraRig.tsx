@@ -55,7 +55,7 @@ import { orbitReturn } from '../input/orbitGesture.ts';
 import { connectedPads, PadMachine } from '../input/gamepad.ts';
 import { padCamera } from '../input/padCamera.ts';
 import { inputSuspended, onRest } from '../input/lifecycle.ts';
-import { indoorArm } from './camera/indoorArm.ts';
+import { armAt, indoorArm } from './camera/indoorArm.ts';
 import { wallFadeAt, wallFadeUniforms } from './camera/wallFade.ts';
 import { keepForeground, stepForegroundFade } from './camera/foregroundFade.ts';
 import { rememberedZoom, rememberZoom } from './camera/zoomMemory.ts';
@@ -87,7 +87,13 @@ import {
   setCameraLevel,
   topReachableIndex,
 } from './cameraView.ts';
-import { keepRoomInFrame, roomBoundsAt, roomFitScale, type RoomSpan } from './roomFrame.ts';
+import {
+  ceilingAt,
+  keepRoomInFrame,
+  roomBoundsAt,
+  roomFitScale,
+  type RoomSpan,
+} from './roomFrame.ts';
 import { useCameraDirector } from './cameraDirector.ts';
 import { roomShare } from './roomShare.ts';
 import { PlayerLocator } from './PlayerLocator.tsx';
@@ -113,13 +119,14 @@ function restFor(level: CameraLevel, outdoors: boolean, chosen = false): number 
 }
 
 /**
- * How much of the indoor framing is the low camera: all of it up to the
- * room stop, none of it from the building stop (the map) up, eased between.
+ * How much of the indoor framing is the low camera: all of it up to its
+ * widest (`CAMERA_INDOOR.wideEnd`, a little past the room stop), none of it
+ * from the building stop (the map) up, eased between.
  */
 export function lowCameraShare(position: number): number {
-  const room = ladderIndexOf('room');
+  const wide = CAMERA_INDOOR.wideEnd;
   const building = ladderIndexOf('building');
-  const t = Math.min(1, Math.max(0, (building - position) / Math.max(building - room, 1e-6)));
+  const t = Math.min(1, Math.max(0, (building - position) / Math.max(building - wide, 1e-6)));
   return t * t * (3 - 2 * t);
 }
 
@@ -625,7 +632,11 @@ export function CameraRig({
       const resting =
         !held.gesturing && performance.now() - held.movedAt > CAMERA_FEEL.settleAfterMs;
       const wantedPosition = resting
-        ? restAt(held.position, ceiling.current, ladderIndexOf('room'))
+        ? restAt(
+            held.position,
+            ceiling.current,
+            outdoors ? ladderIndexOf('room') : CAMERA_INDOOR.wideEnd,
+          )
         : clampPosition(held.position, ceiling.current);
       const easeMs =
         resting && !reducedMotion ? CAMERA_FEEL.ladderSettleMs : CAMERA_FEEL.zoomGestureEaseMs;
@@ -700,10 +711,16 @@ export function CameraRig({
        * high view on the way up to the map.
        */
       if (lowShare > 0) {
-        const share = Math.min(1, Math.max(0, easedPosition.current / ladderIndexOf('room')));
-        const wantedArm = (low.closeArm + (low.roomArm - low.closeArm) * share) * easedPush.current;
+        const wantedArm =
+          armAt(easedPosition.current, ladderIndexOf('room'), low) * easedPush.current;
         /* Held under the ceiling and by nothing else: the lens may stand outside (`indoorArm.ts`). */
-        const arm = indoorArm(ARM_AS ?? wantedArm, INTERIOR_KIT.ceiling, pitch, low.aimHeight);
+        /* Under this room's own ceiling: a taller room lets the arm run, a lower one holds it. */
+        const arm = indoorArm(
+          ARM_AS ?? wantedArm,
+          ceilingAt(rooms, t[0], t[2], INTERIOR_KIT.ceiling),
+          pitch,
+          low.aimHeight,
+        );
         if (easedArm.current === null || reducedMotion) easedArm.current = arm;
         perfStats.cameraArm = arm;
         perfStats.cameraArmWanted = wantedArm;
@@ -984,7 +1001,9 @@ export function CameraRig({
       camera.updateMatrixWorld();
       measureBox(camera, t[0], t[2], size.width, size.height, perfStats.playerBox);
       perfStats.roomShare =
-        room === undefined ? -1 : roomShare(camera, room, 0, INTERIOR_KIT.ceiling);
+        room === undefined
+          ? -1
+          : roomShare(camera, room, 0, ceilingAt(rooms, t[0], t[2], INTERIOR_KIT.ceiling));
     }
   });
 

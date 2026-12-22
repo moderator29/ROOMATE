@@ -128,7 +128,6 @@ const browser = await chromium.launch({
   ],
 });
 
-/* The eight in the flat's rooms are the fixed set; the east edge is asked for by name. */
 /**
  * A walk through the flat, a step at a time: hall, living room, kitchen,
  * along the corridor, bedroom A to its bed, back, and bedroom C. With
@@ -155,10 +154,30 @@ const ROUTE: readonly (readonly [number, number])[] = [
 ];
 const STEP_M = 0.35;
 
+/*
+ * Another place than the flat: `SHOOT_PLACE=<place id>` opens it through the
+ * dev server's `?at=place:` entry, and `SHOOT_SPOTS="name:x,z;name:x,z"`
+ * says where he stands in it. Nothing here knows the flat's rooms then.
+ */
+const elsewhere = process.env['SHOOT_PLACE'];
+const spots: readonly { readonly id: string; readonly x: number; readonly z: number }[] = (
+  process.env['SHOOT_SPOTS'] ?? ''
+)
+  .split(';')
+  .filter((spot) => spot.includes(':'))
+  .map((spot) => {
+    const [id = 'spot', at = '0,0'] = spot.split(':');
+    const [x = 0, z = 0] = at.split(',').map(Number);
+    return { id, x, z };
+  });
+
+/* The eight in the flat's rooms are the fixed set; the east edge is asked for by name. */
 const wanted =
-  only === undefined
-    ? PLACES.filter((p) => p.id !== 'study' && p.id !== 'terrace')
-    : PLACES.filter((p) => only.split(',').includes(p.id));
+  spots.length > 0
+    ? spots
+    : only === undefined
+      ? PLACES.filter((p) => p.id !== 'study' && p.id !== 'terrace')
+      : PLACES.filter((p) => only.split(',').includes(p.id));
 
 for (const size of sizeList.split(',')) {
   const [w = 390, h = 844] = size.split('x').map(Number);
@@ -172,7 +191,9 @@ for (const size of sizeList.split(',')) {
   await page.addInitScript(
     `window.localStorage.setItem('roomate.profile.v2', ${JSON.stringify(JSON.stringify(PROFILE))})`,
   );
-  await page.goto(`${base}/?debug=1${process.env['SHOOT_QUERY'] ?? ''}#play`);
+  const entry =
+    elsewhere === undefined || elsewhere === '' ? '' : `&at=place:${encodeURIComponent(elsewhere)}`;
+  await page.goto(`${base}/?debug=1${entry}${process.env['SHOOT_QUERY'] ?? ''}#play`);
   await page.waitForSelector('canvas', { timeout: 120_000 });
   await page.waitForFunction(
     () => {

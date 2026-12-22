@@ -68,11 +68,14 @@ export function indoorLens(aspect: number): {
   /** The arm at the room stop and at the close stop, in metres. */
   readonly roomArm: number;
   readonly closeArm: number;
+  /** The arm zoomed out as far as the low camera goes, in metres. */
+  readonly farArm: number;
 } {
-  const { upright, pitch, fov, aimHeight, sideShift, roomArm, closeArm } = CAMERA_INDOOR;
+  const { upright, pitch, fov, aimHeight, sideShift, roomArm, closeArm, farArm } = CAMERA_INDOOR;
   return {
     roomArm: shaped(upright.roomArm, roomArm, aspect),
     closeArm: shaped(upright.closeArm, closeArm, aspect),
+    farArm: shaped(upright.farArm, farArm, aspect),
     pitch: shaped(upright.pitch, pitch, aspect),
     fov: shaped(upright.fov, fov, aspect),
     aimHeight: shaped(upright.aimHeight, aimHeight, aspect),

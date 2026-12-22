@@ -2,7 +2,7 @@
 
 Lane `backend`, branch `t22-backend`. The founder's aim is hundreds of thousands of players at once. This page says what was **measured**, what is **estimated** from those measurements, and what is **unknown**. The three are kept apart on purpose. Nothing here is a promise of a number.
 
-**The one-line answer today:** one server process on this machine held 960 players in 240 flats using about half of one processor core, and was never pushed to its limit. Everything beyond one process is design, not yet built.
+**The one-line answer today:** one server process on this machine held 960 players in 240 flats using about half of one processor core, and was never pushed to its limit. Two processes sharing one matchmaker held the same 960, split evenly, with no failed joins (section 3a). That is built behind a switch that is off. Everything beyond two processes on one machine is design, not yet built.
 
 ## 1. Five different numbers
 
@@ -53,6 +53,32 @@ Read these carefully:
 
 Also measured, by test rather than by load: a frame over 4 KB closes the connection; past 40 messages a second messages are dropped; a killed socket returns to the same seat (`apps/server/src/rooms/gate.test.ts`, `holdsRoom.test.ts`).
 
+## 3a. MEASURED: two processes on this machine
+
+Built behind a switch (`REDIS_URL`, set by nothing; one process runs exactly as before) and measured the same day with `tools/load/run-two.sh`: two server processes, a throwaway Redis for shared presence and the matchmaking driver, one directory of purse files with a lock, and **one group of bots per server**. Each bot group asked its own server for 120 flats. 12 seconds, same machine, same caveats as above, run while holding the render lock so no other lane was drawing.
+
+| Run                        | Processes | Flats | Players | Flats on each process | Cores used, each | Cores used, total | Mean tick | Worst tick | Bytes down per player per second | Joins failed |
+| -------------------------- | --------- | ----- | ------- | --------------------- | ---------------- | ----------------- | --------- | ---------- | -------------------------------- | ------------ |
+| Two processes              | 2         | 240   | 960     | 120 and 120           | 0.30 and 0.29    | 0.59              | 0.043 ms  | 3.5 ms     | 944                              | 0            |
+| One process, minutes later | 1         | 240   | 960     | 240                   | 0.51             | 0.51              | 0.033 ms  | 2.6 ms     | 941                              | 0            |
+
+What this moved from unknown to measured:
+
+- **A flat opened through one process is joined through the other.** The matchmaker put each new flat on the process with fewer rooms (the framework's default rule): the 240 flats split 120 and 120 although each bot group only ever spoke to one server's address. The client is handed the address of the process that holds its room (`PUBLIC_ADDRESS`) and connects there.
+- **Room codes work across processes.** A code minted by the process that answered `POST /rooms` is claimed, once, by whichever process opens the room (`claimShared`, one atomic delete in the shared presence). Before this, the second process refused every code the first had minted.
+- **The cost of sharing.** The two processes together used 0.59 of a core for what one did in 0.51: about a sixth more. With two 12-second runs on a shared machine that difference is within what the machine's other work could cause; it is a first reading, not a figure.
+- **A purse store safe for two writers.** The file store takes a lock file around its check and its write. Thirty presses raced across two store objects over one directory never overdrew and lost no write (`purseRoutes.test.ts`). Postgres was already proved for two writers in CI.
+
+Built with the switch and **not yet tested across two real processes:** a purse written on one process being redrawn in a room on the other, by announcing the player's id on the shared presence.
+
+What it did not measure, and is still unknown:
+
+- Anything across two machines: a real network between the processes and Redis, a load balancer or proxy in front, websockets routed by a host's proxy rather than by a public address per process.
+- What happens when a process dies with rooms on it, or is drained for a deploy. Not built.
+- Redis under load, or Redis going away. Not tested.
+- The per-process counts (`here` in `/health`) read 0 players on one process in one reading while its 480 bots were connected: the framework's local count lags. Do not scale on it without checking.
+- More than two processes, and the ceiling of either.
+
 ## 4. ESTIMATED from the above
 
 Each line says what it assumes. None of these has been run.
@@ -69,7 +95,7 @@ Each line says what it assumes. None of these has been run.
 1. **The ceiling of one process.** Never reached here. Needs the bots on separate machines.
 2. **Real traffic.** What share of players are moving, how often they chat, buy and sit. Needs production numbers.
 3. **Latency and loss on real networks**, especially phones: reconnect storms after a mobile network drop.
-4. **Many processes together.** Shared presence, matchmaking across processes, and the routing of a websocket to the process that holds its room. Not built, so not measured.
+4. **Many processes on many machines.** Two processes on one machine are measured (section 3a). A proxy or load balancer in front, a process dying, and anything across machines are not.
 5. **The database** under purse writes: rows per second, lock waits, connection count.
 6. **Deploys.** How long it takes to empty a process, and what players see.
 7. **Join storms.** 1,000 players arriving in one minute after a post goes viral. The create limit (20 flats a minute per address) and the 250-flat cap were not tested under one.
@@ -86,11 +112,11 @@ Each stage is built and measured before the next is started.
 **Stage 1: one region, several processes.**
 
 - Purses move to Postgres (`supabase/migrations/20261222120000_roomate_purse.sql`, written, never applied). The store interface does not change: read, and write if the version matches.
-- Colyseus is given a shared presence and a shared matchmaking driver (its Redis presence and driver packages) so any process can find any room. _To verify against the 0.18 documentation before building; adding them is a new dependency and needs a dated line in `docs/DECISIONS.md` and a Redis instance, which is an account the founder must open._
-- A websocket must reach the process that holds its room. Either each process has its own public address and the matchmaker hands it out, or a proxy routes by process id. This is the piece most likely to hold surprises.
+- Colyseus is given a shared presence and a shared matchmaking driver (its Redis presence and driver packages) so any process can find any room. **Built behind `REDIS_URL` and measured with two processes on this machine (section 3a).** A Redis for real players is an account the founder must open.
+- A websocket must reach the process that holds its room. Either each process has its own public address and the matchmaker hands it out, or a proxy routes by process id. The first is what was measured, on localhost. On a real host this is still the piece most likely to hold surprises.
 - The 250-flat cap becomes per process, and a full process is skipped by the matchmaker rather than refusing.
 - A drain before deploy: a process stops taking new rooms, tells its players, and exits when empty or after a limit.
-- Purse changes made over HTTP reach a player's room on another process through presence publish and subscribe, not the in-process listener used today.
+- Purse changes made on one process reach a player's room on another through presence publish and subscribe. Built with the switch; to be tested across two real processes.
 - Metrics: tick time, loop delay, rooms, players, bytes, purse write time, exported to something that can alarm. Error tracking. Both need accounts.
 
 **Stage 2: autoscaling.** Add processes on players per process and on tick time, remove them by draining. Needs stage 1's metrics and a host that can scale on a custom number.
@@ -127,4 +153,4 @@ Each stage is built and measured before the next is started.
 tools/dev/heavy.sh tools/load/run.sh 2610 12 "25:0 100:0 240:0 0:10 0:40"
 ```
 
-Arguments: port, seconds per run, and a list of `flats:places`. Each flat holds 4 bots and each place 16. Use ports 2610 to 2619. To measure a server's ceiling, run the bots from other machines with `tools/load/bots.ts --url <server>` and stay under about 900 bots per bot process.
+Arguments: port, seconds per run, and a list of `flats:places`. Each flat holds 4 bots and each place 16. Use ports 2610 to 2619. To measure a server's ceiling, run the bots from other machines with `tools/load/bots.ts --url <server>` and stay under about 900 bots per bot process. For two processes: `tools/dev/heavy.sh tools/load/run-two.sh 12 120 0` (seconds, flats per bot group, places per bot group); it needs `redis-server` on the machine and uses ports 2610, 2611 and 2617.

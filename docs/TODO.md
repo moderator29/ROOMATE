@@ -34,7 +34,8 @@ Priority B, connected lifestyle systems:
   - [ ] Market stalls and mall brands priced through `priceOf` (commerce extends it)
   - [ ] Migration that drops the old wallet functions, after commerce deletes the client files that call them
   - [ ] The door reads `worn` from the purse; proposal for walls and furniture in shared places
-  - [ ] Two processes on this machine behind a switch, measured
+  - [x] Two processes on this machine behind `REDIS_URL` (off), measured (`SCALE-PLAN.md` 3a); shared-place proposal in `backend-contract.md`
+  - [ ] Purse announcements tested across two real processes; a drain before deploy
 
 Priority C, the world:
 

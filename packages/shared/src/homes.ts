@@ -33,12 +33,12 @@ export const homeAnswerCodeSchema = z.enum(HOME_ANSWERS);
 
 /** What `POST /rooms` answers. */
 export const houseOpenedSchema = z.object({
-  code: z.string(),
-  roomId: z.string(),
+  code: z.string().min(1),
+  roomId: z.string().min(1),
   /** The home the flat is. Absent from a server older than this. */
   home: homePlaceIdSchema.optional(),
-  /** Set when that is not the home asked for. */
-  why: homeAnswerCodeSchema.optional(),
+  /** Set when that is not the home asked for. A reason from a later server is no reason to refuse the flat. */
+  why: homeAnswerCodeSchema.optional().catch(undefined),
 });
 
 /**

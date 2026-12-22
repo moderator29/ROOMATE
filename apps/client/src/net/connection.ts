@@ -76,6 +76,7 @@ import {
   type Pose,
   type PoseIntent,
   comedyStageSchema,
+  houseOpenedSchema,
   type ComedyChoiceIntent,
   type ComedyStageMessage,
 } from '@roomate/shared';
@@ -257,11 +258,11 @@ export async function openHouse(home?: string, endpoint: string = serverUrl()): 
       : { headers: { 'content-type': 'application/json' }, body: JSON.stringify({ home }) }),
   });
   if (!response.ok) throw new HouseRefused(response.status);
-  const body: unknown = await response.json();
-  const code = readString(body, 'code');
-  const roomId = readString(body, 'roomId');
+  const opened = houseOpenedSchema.safeParse(await response.json());
   // A reply we cannot read is a broken server, not a full one.
-  if (code === null || roomId === null) throw new HouseRefused(0);
+  if (!opened.success) throw new HouseRefused(0);
+  // Which home it is comes from the room itself (`state.home`), for everybody in it alike.
+  const { code, roomId } = opened.data;
   return { code, roomId };
 }
 
@@ -315,13 +316,6 @@ export class HouseRefused extends Error {
     super(`The server would not open a house (${String(status)})`);
     this.name = 'HouseRefused';
   }
-}
-
-/** Read one string field off a parsed JSON body, or null if it is not there. */
-function readString(body: unknown, key: string): string | null {
-  if (typeof body !== 'object' || body === null || !(key in body)) return null;
-  const value: unknown = (body as Record<string, unknown>)[key];
-  return typeof value === 'string' && value.length > 0 ? value : null;
 }
 
 /**

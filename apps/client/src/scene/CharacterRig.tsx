@@ -107,6 +107,7 @@ import { markPlayerModelReady, registerPlayerRig } from '../perf/playerFirst.ts'
 import { FaceDriver } from './face/faceDriver.ts';
 import { bendLegs, findLegs } from './seatedLegs.ts';
 import { bodiesHere, bodyHere } from './bodiesHere.ts';
+import { createStand, stepStand, useGround } from './walk/ground.ts';
 import { slipPast } from './walk/slipPast.ts';
 import { findArms, gripPaws, restPaws } from './pawGrip.ts';
 import { applyYoung, resolveYoungRig } from './youngBody.ts';
@@ -250,6 +251,7 @@ function GlbRig({
   const headLead = useRef(0);
   /** Radians a second he is turning, to his left. */
   const turning = useRef(0);
+  const ground = useGround();
   /** What he carries, 0 to 1, and his shoulders turned past somebody, radians: both eased. */
   const carriedWeight = useRef(0);
   const slip = useRef(0);
@@ -672,6 +674,8 @@ function GlbRig({
             motion.current.action === null &&
             (sit?.current.weight ?? 0) < 0.001 &&
             (lie?.current.tip ?? 0) < 0.001,
+          ground,
+          motion.current.stand ?? 0,
         );
       }
       clipPose.keep();
@@ -1125,12 +1129,17 @@ export function CharacterRig({
   useEffect(() => bodyHere(spot), [spot]);
   /** Whether his paws are taken: an action, a clip or a seat puts the clipboard away. */
   const handsBusy = useRef(false);
+  /** Up on the pavement or down on the road (`walk/ground.ts`). */
+  const ground = useGround();
+  const stand = useRef(createStand());
 
   useFrame((_, delta) => {
     const g = group.current;
     if (!g) return;
     const here = motion.current;
     const wanted = here.rest ?? null;
+    const stood = stepStand(stand.current, here, ground, delta);
+    here.stand = stood;
     handsBusy.current = here.action !== null || (here.clip ?? null) !== null || wanted !== null;
     spot.x = here.x;
     spot.z = here.z;
@@ -1183,7 +1192,7 @@ export function CharacterRig({
         clipping.current = false;
       }
       asleepFor.current = 0;
-      g.position.set(here.x, 0, here.z);
+      g.position.set(here.x, stood, here.z);
       g.rotation.y = here.facing;
     } else if (lying) {
       const stage = lieStage(seat, here, k, heightM);
@@ -1289,7 +1298,7 @@ export function CharacterRig({
       const at = seatedAt.current ?? seat.origin;
       g.position.set(
         MathUtils.lerp(here.x, at.x, k),
-        MathUtils.lerp(0, at.y, k),
+        MathUtils.lerp(stood, at.y, k),
         MathUtils.lerp(here.z, at.z, k),
       );
       g.rotation.y = here.facing + shortestTurn(here.facing, seat.facing) * k;

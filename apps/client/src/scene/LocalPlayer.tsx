@@ -72,9 +72,10 @@ export interface LocalPlayerProps {
   /**
    * Called every frame with the predicted state, for the camera and the
    * network, and the seconds the mover was stepped by to reach it: less than
-   * the frame took, on a slow machine.
+   * the frame took, on a slow machine. `stand` is how high he is drawn
+   * standing, eased over kerbs: for the camera, never for the rules.
    */
-  readonly onMove?: (state: MoverState, steppedSeconds: number) => void;
+  readonly onMove?: (state: MoverState, steppedSeconds: number, stand: number) => void;
   /**
    * The clip to hold while the player is part way through an interaction.
    * Null when they are free; movement overrides it either way.
@@ -184,7 +185,7 @@ export function LocalPlayer({
     motion.current.speed = 0;
     motion.current.action = null;
     motion.current.rest = null;
-    onMove?.(state.current, 0);
+    onMove?.(state.current, 0, motion.current.stand ?? 0);
   }, [arrivals, onMove]);
 
   useFrame((_, delta) => {
@@ -257,7 +258,7 @@ export function LocalPlayer({
     perfStats.bodyY = body.y;
     perfStats.bodyZ = body.z;
     reportCharacters(presence, ride ? NOBODY : standing);
-    onMove?.(next, dt);
+    onMove?.(next, dt, motion.current.stand ?? 0);
   });
 
   return (

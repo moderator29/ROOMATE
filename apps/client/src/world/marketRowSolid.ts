@@ -14,6 +14,7 @@ import {
   districtTowers,
   plantObstacles,
   skylineRing,
+  streetHeight,
   streetRunOuts,
   towerObstacles,
   type Bounds,
@@ -85,6 +86,9 @@ export const marketRowTowers = once((): readonly CityTower[] => [
 
 /** The Row's roads, laid out once: the shops' pavement and the streetlights both start from them. */
 export const marketRowRoads = once(() => districtRoads(MARKET_ROW_LAYOUT));
+
+/** How high the Row is at a point: the road, its pavements, and the shop fronts and square behind them. */
+export const marketRowGround = once(() => streetHeight(marketRowRoads(), MARKET_ROW_LAYOUT));
 
 /**
  * What the shops on the film streets put out on their own pavement: café

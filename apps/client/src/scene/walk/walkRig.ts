@@ -22,6 +22,8 @@ import { Matrix4, Quaternion, Vector3, type AnimationAction, type Object3D } fro
 import { GAIT_FEEL, PLAIN_MANNER, type CharacterStride, type GaitManner } from '@roomate/content';
 import { CHARACTER_HEIGHT_M } from '../normaliseCharacter.ts';
 import { reachFoot } from '../footPlant.ts';
+import type { GroundHeight } from '@roomate/world';
+import { FLAT } from './ground.ts';
 import type { WalkCarriage } from '../motionLife.ts';
 import { createBodyWeight, leanOf, stepBodyWeight, type BodyLean } from './bodyWeight.ts';
 import {
@@ -45,6 +47,8 @@ interface FootHold {
   planted: boolean;
   /** Lifted before the stride said so, because the leg ran out: not to be put back this step. */
   early: boolean;
+  /** How high the ground it is on, or is coming to, is: metres. */
+  ground: number;
   /** How far through the stride's swing it was when it left the floor, 0 to 1. */
   leftAt: number;
   /** How far a foot lifted early has got back to the clip's path, 0 to 1. */
@@ -76,6 +80,7 @@ interface FootHold {
 const newHold = (): FootHold => ({
   planted: false,
   early: false,
+  ground: 0,
   leftAt: 0,
   out: 0,
   lift: 0,
@@ -317,9 +322,17 @@ export class WalkRig {
   /**
    * Holds the feet. Call once everything else has drawn over the clip.
    * `enabled` is false wherever his feet are not his to place: on a seat, in
-   * bed, in an acted clip.
+   * bed, in an acted clip. `ground` is how high the floor is at a point: a
+   * foot stands on its own, whatever his body is over. `stand` is
+   * the height his body has been put at (`stepStand`).
    */
-  plant(delta: number, facing: number, enabled: boolean): void {
+  plant(
+    delta: number,
+    facing: number,
+    enabled: boolean,
+    ground: GroundHeight = FLAT,
+    stand = 0,
+  ): void {
     const hips = this.hips;
     if (hips !== undefined) {
       /* The mixer skips a bone whose value has not changed, so last frame's drop is taken off by hand. */
@@ -348,6 +361,7 @@ export class WalkRig {
     ahead.set(Math.sin(facing), 0, Math.cos(facing));
     const standing = GAIT_FEEL.standing;
     let drop = 0;
+    const cutNow = this.cut;
     for (let i = 0; i < 2; i += 1) {
       const leg = this.legs[i] as WalkLeg;
       const hold = this.holds[i] as FootHold;
@@ -558,9 +572,15 @@ export class WalkRig {
       const aim = target[i] as Vector3;
       /* Never through the floor: a clip that digs its toes in at the push-off is lifted out. */
       const dug = Math.max(0, sole - ball.y);
+      /* Its own ground: a planted foot's stays its own, a lifted one looks past itself for the edge. */
+      const past = hold.planted ? 0 : GAIT_FEEL.kerb.footAheadM;
+      const here = ground(x, z);
+      const under =
+        past === 0 ? here : Math.max(here, ground(x + ahead.x * past, z + ahead.z * past));
+      hold.ground = cutNow ? here : toward(hold.ground, under, GAIT_FEEL.kerb.footSpeed * delta);
       aim.set(
         x + backX * cos + backZ * sin,
-        ankle.y - bounce + lift + dug,
+        ankle.y - bounce + lift + dug + hold.ground - stand,
         z - backX * sin + backZ * cos,
       );
       aim.lerp(ankle, 1 - w);

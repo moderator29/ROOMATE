@@ -4358,3 +4358,9 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **Outdoors has its own framing**, as data per kind of place: a lower camera with the horizon about 35 to 40 percent from the top, settling along the street. Rooms keep theirs. The player's own drag always wins.
 - **Turning back on himself** he brakes, plants, then swings round (`MOVEMENT.pivot`); the speeds do not change.
 - **Coin gifts between players are hidden, not refused,** while sending Coin is off.
+- **Work pays a fixed wage.** The server cannot see a game being played, so no Coin rides on a score a phone reports. Skill earns the best score, a stamp and standing at that job, which opens better shifts. Wages move from the device to the server behind a switch, one payment per run.
+- **An activity is offered only when it can be played.** The 22 December audit (`docs/team/t23/games.md` on `t23-games`) found 15 of 17 activities out of reach and every game at 3 or under. They stay hidden until each is a real game of 40 to 90 seconds, then get a desk where they belong.
+- **One finger system:** the joints in `scene/handheld` (everyday lane), for every hand, held or empty.
+- **Sheets over play follow the clock** (`ground="clock"`): daylight in the day, ink from 18:42 to 06:12. Full screens stay on daylight; creation stays on ink, as a stage over a live scene. The city map turns with the hour.
+- **One coin:** the kit's R. The crown stays in the wordmark, which is the founder's.
+- **A cut-out of a real render may be page art** on the landing page, recorded, never captioned as a game scene.

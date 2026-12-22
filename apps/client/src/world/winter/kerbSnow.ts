@@ -74,6 +74,14 @@ export function bankStretches(
   return out;
 }
 
+/** How far past the bank's edge its last ring goes under the road. */
+const FOOT_M = 0.05;
+
+/** The most of the road a bank may take, metres: what lies between a parked car and the kerb, or all it wants. */
+export function bankRoom(run: KerbRun): number {
+  return (run.parking ?? 0) > 0 ? KERB_SNOW.bay.carOffKerbM - FOOT_M : Infinity;
+}
+
 /** The bank's crest height and reach at `s` metres along a run (metres), before the taper. */
 export function bankProfile(runSalt: number, s: number): { height: number; width: number } {
   const b = KERB_SNOW.bank;
@@ -158,8 +166,10 @@ export function kerbBankGeometry(
         smooth((stretch.to - s) / stretch.taper[1]),
       );
       const profile = bankProfile(salt, s);
-      const crest = Math.max(0.02, profile.height * taper);
-      const reach = Math.max(0.12, profile.width * (0.35 + 0.65 * taper));
+      /* Never a dip below the kerb: the stone cut through it in long straight slabs. */
+      const cover = (KERB.height + 0.012) * Math.min(1, taper * 3);
+      const crest = Math.max(0.02, profile.height * taper, cover);
+      const reach = Math.min(bankRoom(run), Math.max(0.12, profile.width * (0.35 + 0.65 * taper)));
       const kerbTop = KERB.height;
       /* Over the kerb top: from the footway side to the kerb's road edge. */
       const over = b.overKerbM * (0.4 + 0.6 * taper);
@@ -173,14 +183,15 @@ export function kerbBankGeometry(
         const shape = Math.pow(Math.max(0, 1 - t * t), 0.75);
         ring.push({ a: t * reach, y: Math.max(kerbTop * (1 - t) * 0.6, crest * shape) });
       }
-      ring.push({ a: reach + 0.05, y: -0.01 });
+      ring.push({ a: reach + FOOT_M, y: -0.01 });
       for (const [j, point] of ring.entries()) {
         const knob =
           ((snowNoise(s * b.knobScale, point.a * b.knobScale, salt, 41) - 0.5) * 2 * b.knobM +
             (snowNoise(s * b.crumbScale, point.a * b.crumbScale, salt, 43) - 0.5) * 2 * b.crumbM) *
           Math.min(1, point.y / 0.1) *
           (0.3 + 0.7 * taper);
-        const y = Math.max(-0.01, point.y + (j > 0 && j < ring.length - 1 ? knob : 0));
+        const least = point.a <= 0 ? cover : -0.01;
+        const y = Math.max(least, point.y + (j > 0 && j < ring.length - 1 ? knob : 0));
         const where = add(at, scale(intoRoad, point.a));
         bank.position.push(where.x, y, where.z);
         /* Grey at the foot and on the road side, white on top, flecked. */
@@ -265,7 +276,11 @@ function clods(
     const profile = bankProfile(salt, s);
     /* Most lie on the road just past the foot; some rolled back onto the footway. */
     const back = roll(3) > 0.74;
-    const a = back ? -b.overKerbM - roll(4) * 0.3 : profile.width * (0.86 + roll(4) * 0.5);
+    /* The widest a clod is drawn, half of it: beside a bay none lies where a car stands. */
+    const half = size * 0.65;
+    const a = back
+      ? -b.overKerbM - roll(4) * 0.3
+      : Math.min(bankRoom(run) + FOOT_M - half, profile.width * (0.86 + roll(4) * 0.5));
     const ground = back ? KERB.height : 0;
     const where = add(at, scale(out, -a));
     const base = into.position.length / 3;

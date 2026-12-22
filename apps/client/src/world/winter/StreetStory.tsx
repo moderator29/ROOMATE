@@ -42,7 +42,7 @@ const PILE_SQUASH = 0.42;
  * fixed ripple, so it reads as heaped snow rather than a smooth ball.
  */
 function lumpy(): SphereGeometry {
-  const geometry = new SphereGeometry(1, 36, 20);
+  const geometry = new SphereGeometry(1, 20, 12);
   const at = geometry.getAttribute('position');
   for (let i = 0; i < at.count; i += 1) {
     const x = at.getX(i);

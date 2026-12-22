@@ -1,115 +1,106 @@
 /**
- * The map, as a navigation product: city, district, street and destination
- * levels of one real drawing, a side sheet that finds places (nearby first,
- * search, filters, saved), the place panel, and "Go here".
+ * The city map: the city itself, with everything else kept to its edges.
  *
- * Landscape phone first (844x390, 780x360): the sheet is a side sheet on the
- * left, the controls sit on the right edge inside the thumb's reach, and the
- * middle of the screen is the map. Every number on it comes from the
- * destination registry (`docs/design/MAP.md`). Back is on every view, and
- * Escape on a desktop walks back one step at a time.
+ * Phone upright first. The map fills the screen; a sheet along the bottom
+ * rests at a peek (search and the three nearest places), half or full. Held
+ * sideways, and on anything wide, the sheet stands down the side. The city is
+ * drawn from the world's own data (`../draw`), lit by the game's hour and
+ * weather, and nothing on it is offered that a player cannot reach.
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  WINTER,
+  AIRPORT_DISTRICT,
+  PHASE_LABEL,
+  SEED_CITY,
+  t,
+  type PlaceCategory,
+  HOME_UNIT,
+} from '@roomate/content';
+import { clockPhase, discover, formatClock, type Measured } from '@roomate/sim';
+import { useGameStore } from '../../game/store.ts';
+import { skyIcon } from '../../hud/skyIcon.ts';
+import { Button, Icon, IconButton, useGround } from '../../kit/index.ts';
+import { useGarage } from '../../state/garage.ts';
+import { useJarClock } from '../../state/jar.ts';
+import { useProfile } from '../../state/profile.ts';
+import { useRouter } from '../../state/router.ts';
+import { holdDismiss } from '../../ui/dismissStack.ts';
+import { cx, useReducedMotion } from '../../ui/index.ts';
+import { usePlace } from '../../world/place/placeStore.ts';
+import { weatherToday } from '../../world/weatherNow.ts';
+import { cityDrawing } from '../draw/city.ts';
+import { lightAt, paletteAt } from '../draw/colours.ts';
+import type { MapFrame } from '../draw/projection.ts';
+import { distanceLabel, mapMinute, openingOf } from '../format.ts';
+import { SIM_MINUTES_PER_SECOND, openNow, ownCarAt, vehiclesAt, whoIsIn } from '../live.ts';
+import { CITY_WITHIN, cityView, cornersOf, districtRecords, placeSpan } from '../cityView.ts';
+import { fitView, viewAt } from '../motion.ts';
+import { areaNames, pinPoint, placePins, signposts } from '../pinLayout.ts';
+import { openedSince } from '../lifted.ts';
+import { REGISTRY, WALK_KPH, cityOf, playerPoint, recordOf } from '../registry.ts';
+import { streetsAt, walkBetween } from '../streets.ts';
+import { useSavedPlaces } from '../saved.ts';
+import { startJourney } from '../startJourney.ts';
+import { useTravel } from '../travelStore.ts';
+import { pointAlong, waysTo } from '../ways.ts';
+import { BrowseList, OpenWord, PlaceDisc, type ListTab } from './BrowseList.tsx';
+import { CloudCover } from './CloudCover.tsx';
+import { CompassKey } from './CompassKey.tsx';
+import { FloatKey, SignpostKey } from './controls.tsx';
+import { ArrivalCard, TripCard, WaysList } from './GoPanel.tsx';
+import {
   ArrowLeft,
+  Bookmark,
+  BookmarkCheck,
   LocateFixed,
   Minus,
-  PanelLeftClose,
-  PanelLeftOpen,
+  Navigation,
   Plus,
   Search,
   X,
 } from './icons.ts';
-import { SEED_CITY, t, type PlaceCategory } from '@roomate/content';
-import {
-  discover,
-  walkRoute,
-  type CityPoint,
-  type DestinationRecord,
-  type Measured,
-} from '@roomate/sim';
-import { useGameStore } from '../../game/store.ts';
-import { holdDismiss } from '../../ui/dismissStack.ts';
-import { cx, useReducedMotion } from '../../ui/index.ts';
-import { useProfile } from '../../state/profile.ts';
-import { useRouter } from '../../state/router.ts';
-import { usePlace } from '../../world/place/placeStore.ts';
-import { MARKET_ROW_LAYOUT } from '../../world/marketRowLayout.ts';
-import {
-  blendCamera,
-  boundsAround,
-  fitBounds,
-  frameAt,
-  levelOf,
-  panBy,
-  zoomAbout,
-  type MapBounds,
-  type MapCamera,
-  type MapLevelId,
-  type MapViewport,
-} from '../camera.ts';
-import { mapMinute } from '../format.ts';
-import { REGISTRY, STREETS, WALK_KPH, cityOf, playerPoint, recordOf } from '../registry.ts';
-import { useSavedPlaces } from '../saved.ts';
-import { useTravel } from '../travelStore.ts';
-import { pointAlong } from '../ways.ts';
-import { MapChip, MapIconButton } from './controls.tsx';
-import { GoPanel } from './GoPanel.tsx';
-import { MapDrawing } from './MapDrawing.tsx';
-import { MapMarkers } from './MapMarkers.tsx';
-import { PlaceList, type ListTab } from './PlaceList.tsx';
-import { PlacePanel } from './PlacePanel.tsx';
+import { markOf } from './marks.tsx';
+import { MapEngine, type Settled } from './mapEngine.ts';
+import { MapPins } from './MapPins.tsx';
+import { MapSheet, sheetSizes, type SheetRest } from './MapSheet.tsx';
+import { PlaceCard } from './PlaceCard.tsx';
 import { useMapGestures } from './useMapGestures.ts';
 import styles from './CityMap.module.css';
 
 type SheetView = 'list' | 'place' | 'go';
 
-const CITY_DISTRICTS = REGISTRY.records.filter(
-  (record) => record.kind === 'district' && record.city === SEED_CITY,
-);
+/** Room along the top for the keys there, and the side sheet's width. */
+const TOP_PX = 64;
+const SIDE_PX = 364;
+const SIDE_FROM_PX = 900;
+const STREET_SPAN_M = 150;
+const PLACE_SPAN_M = 74;
+/** Two on a phone, with room to say how far and whether it is open; three where there is width. */
+const QUICK_PICKS = { phone: 2, wide: 3 } as const;
+const QUICK_WIDE_PX = 600;
 
-function districtCorners(record: DestinationRecord): readonly CityPoint[] {
-  const size = REGISTRY.places.get(record.place)?.size ?? { width: 0, depth: 0 };
-  return [
-    { x: record.point.x - size.width / 2, z: record.point.z - size.depth / 2 },
-    { x: record.point.x + size.width / 2, z: record.point.z + size.depth / 2 },
-  ];
+function useSize(target: React.RefObject<HTMLElement | null>): { width: number; height: number } {
+  const [size, setSize] = useState({ width: window.innerWidth, height: window.innerHeight });
+  useEffect(() => {
+    const element = target.current;
+    if (element === null) return undefined;
+    const measure = (): void => {
+      setSize({ width: element.clientWidth, height: element.clientHeight });
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+    };
+  }, [target]);
+  return size;
 }
 
-const CITY_BOUNDS: MapBounds = boundsAround(CITY_DISTRICTS.flatMap(districtCorners), 40);
-const ROW_BOUNDS: MapBounds = MARKET_ROW_LAYOUT.bounds;
-/** How far the camera may wander: the city, and a margin round it. */
-const PAN_LIMIT: MapBounds = boundsAround(
-  [
-    { x: CITY_BOUNDS.minX, z: CITY_BOUNDS.minZ },
-    { x: CITY_BOUNDS.maxX, z: CITY_BOUNDS.maxZ },
-  ],
-  300,
-);
-/** Room round the city for the controls along the top and the district names. */
-const CITY_MARGIN_PX = 28;
-const CITY_TOP_PX = 48;
-const STREET_SPAN_M = 110;
-const PLACE_SPAN_M = 46;
-const FLY_MS = 420;
-
-const LEVELS: readonly {
-  readonly id: Exclude<MapLevelId, 'destination'>;
-  readonly label: string;
-}[] = [
-  { id: 'city', label: t('nav.level.city') },
-  { id: 'district', label: t('nav.level.district') },
-  { id: 'local', label: t('nav.level.street') },
-];
-
-function districtBounds(id: string | null): MapBounds {
-  const record = id === null ? null : recordOf(id);
-  if (record === null || record.kind !== 'district') return ROW_BOUNDS;
-  return record.status === 'open' && record.place === MARKET_ROW_LAYOUT.def.id
-    ? ROW_BOUNDS
-    : boundsAround(districtCorners(record), 20);
-}
+const isFarHome = ({ record, basis }: Measured): boolean =>
+  record.id === HOME_UNIT && basis !== 'street';
 
 export function CityMap(): React.JSX.Element {
   const back = useRouter((s) => s.back);
@@ -118,24 +109,77 @@ export function CityMap(): React.JSX.Element {
   const place = usePlace((s) => s.place);
   const landing = usePlace((s) => s.landing);
   const characterId = useProfile((s) => s.characterId);
-  const self = useGameStore((s) => s.agents.find((agent) => agent.id === characterId) ?? null);
+  const balanceMinor = useProfile((s) => s.coinsMinor);
+  const agents = useGameStore((s) => s.agents);
   const clock = useGameStore((s) => s.clock);
+  const owned = useGarage((s) => s.garage.vehicles.length);
   const savedIds = useSavedPlaces((s) => s.ids);
   const toggleSaved = useSavedPlaces((s) => s.toggle);
-  const choose = useTravel((s) => s.choose);
-  const clearDestination = useTravel((s) => s.clearDestination);
   const journey = useTravel((s) => s.journey);
   const arrival = useTravel((s) => s.arrival);
+  const journeyRoute = useTravel((s) => s.route);
+  const jarClock = useJarClock();
 
   const root = useRef<HTMLDivElement | null>(null);
-  const sheet = useRef<HTMLElement | null>(null);
-  const [size, setSize] = useState({ width: 844, height: 390, sheet: 300 });
-  const [sheetOpen, setSheetOpen] = useState(true);
-  const viewport: MapViewport = useMemo(
-    () => ({ width: size.width, height: size.height, inset: sheetOpen ? size.sheet + 12 : 0 }),
-    [size, sheetOpen],
-  );
+  const stage = useRef<HTMLDivElement | null>(null);
+  const still = useRef<HTMLCanvasElement | null>(null);
+  const live = useRef<HTMLCanvasElement | null>(null);
+  const shade = useRef<HTMLCanvasElement | null>(null);
+  const engineRef = useRef<MapEngine | null>(null);
+  const [engine, setEngine] = useState<MapEngine | null>(null);
+  const [settled, setSettled] = useState<Settled | null>(null);
+  const [opened] = useState(() => openedSince(cityDrawing().districts));
 
+  /* ---------- What the sheet shows ---------- */
+
+  const [view, setView] = useState<SheetView>(journey !== null || arrival !== null ? 'go' : 'list');
+  const [selectedId, setSelectedId] = useState<string | null>(useTravel.getState().destination);
+  const [rest, setRest] = useState<SheetRest>(view === 'list' ? 'peek' : 'half');
+  const [head, setHead] = useState(150);
+  const [content, setContent] = useState(Number.POSITIVE_INFINITY);
+  const [tab, setTab] = useState<ListTab>('nearby');
+  const [filter, setFilter] = useState<PlaceCategory | null>(null);
+  const [search, setSearch] = useState('');
+  const [picked, setPicked] = useState<string | null>(null);
+  const selected = selectedId === null ? null : recordOf(selectedId);
+  const searching = search.trim().length > 0;
+
+  const { width, height } = useSize(root);
+  const side = width > height && (width >= SIDE_FROM_PX || height < 560);
+  /* On the way and at the door the head says it all: the sheet is that tall and no taller. */
+  const bare =
+    view === 'go' && selected !== null && (arrival !== null || journey?.phase === 'travelling');
+  const sizes = useMemo(
+    () => sheetSizes(height, head, bare ? height : TOP_PX, content),
+    [height, head, bare, content],
+  );
+  const frame: MapFrame = useMemo(
+    () =>
+      side
+        ? { width, height, left: SIDE_PX + 24, right: 0, top: 44, bottom: 30 }
+        : {
+            width,
+            height,
+            left: 0,
+            right: 0,
+            top: TOP_PX,
+            bottom: rest === 'peek' ? sizes.peek : sizes.half,
+          },
+    [side, width, height, rest, sizes],
+  );
+  const frameRef = useRef(frame);
+  frameRef.current = frame;
+
+  /* ---------- Where and when ---------- */
+
+  const minuteOfDay = mapMinute(clock);
+  const minute = clock.day * 1440 + minuteOfDay;
+  const weather = useMemo(() => weatherToday(clock.day), [clock.day]);
+  /* The light moves in ten-minute steps: enough to see dusk come, cheap enough to paint. */
+  const lightStep = Math.floor(minuteOfDay / 10) * 10;
+  const palette = useMemo(() => paletteAt(lightAt(lightStep, weather.id)), [lightStep, weather.id]);
+
+  const self = agents.find((agent) => agent.id === characterId) ?? null;
   const onStreet = self !== null && place.split('/').length === 3;
   const localX = onStreet ? self.x : landing.x;
   const localZ = onStreet ? self.z : landing.z;
@@ -151,211 +195,261 @@ export function CityMap(): React.JSX.Element {
     }
     return place;
   }, [place]);
+  const city = cityOf(place) ?? SEED_CITY;
 
-  const [camera, setCamera] = useState<MapCamera>(() =>
-    place.startsWith(`${MARKET_ROW_LAYOUT.def.id}`)
-      ? fitBounds(ROW_BOUNDS, viewport, 24, CITY_TOP_PX)
-      : fitBounds(CITY_BOUNDS, viewport, CITY_MARGIN_PX, CITY_TOP_PX),
-  );
-  const level = levelOf(camera, viewport);
+  /* ---------- The engine ---------- */
 
-  const [view, setView] = useState<SheetView>(journey !== null || arrival !== null ? 'go' : 'list');
-  const [selectedId, setSelectedId] = useState<string | null>(useTravel.getState().destination);
-  const [tab, setTab] = useState<ListTab>('nearby');
-  const [filter, setFilter] = useState<PlaceCategory | null>(null);
-  const [search, setSearch] = useState('');
-  const selected = selectedId === null ? null : recordOf(selectedId);
-
-  /* Measure the screen and the sheet; refit on the first real measurement. */
-  const fitted = useRef(false);
+  const paletteRef = useRef(palette);
+  paletteRef.current = palette;
+  const measured = width > 0 && height > 0;
   useEffect(() => {
-    const element = root.current;
-    if (element === null) return;
-    const measure = (): void => {
-      const next = {
-        width: element.clientWidth,
-        height: element.clientHeight,
-        sheet: sheet.current?.offsetWidth ?? 300,
-      };
-      setSize(next);
-      if (!fitted.current && next.width > 0) {
-        fitted.current = true;
-        const vp = { width: next.width, height: next.height, inset: next.sheet + 12 };
-        setCamera(
-          place.startsWith(MARKET_ROW_LAYOUT.def.id)
-            ? fitBounds(ROW_BOUNDS, vp, 24, CITY_TOP_PX)
-            : fitBounds(CITY_BOUNDS, vp, CITY_MARGIN_PX, CITY_TOP_PX),
-        );
-      }
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(element);
+    if (!measured || still.current === null || live.current === null || shade.current === null)
+      return undefined;
+    const open = cityView(frameRef.current);
+    const made = new MapEngine({
+      still: still.current,
+      live: live.current,
+      edges: shade.current,
+      drawing: cityDrawing(),
+      within: CITY_WITHIN,
+      /* It opens a little closer and lower, over your own street, and rises to the city. */
+      view: reduced
+        ? open
+        : {
+            ...open,
+            cx: open.cx + (player.x - open.cx) * 0.5,
+            cz: open.cz + (player.z - open.cz) * 0.5,
+            scale: open.scale * 1.7,
+            tilt: open.tilt + 0.22,
+          },
+      frame: frameRef.current,
+      palette: paletteRef.current,
+      reduced,
+      opened,
+      onSettle: setSettled,
+    });
+    engineRef.current = made;
+    setEngine(made);
+    made.fly(open, 900);
     return () => {
-      observer.disconnect();
+      made.stop();
+      engineRef.current = null;
     };
-  }, [place]);
+    // Made once: everything that changes is handed to it below.
+  }, [measured, reduced]);
 
-  /* Camera flights: eased, interrupted by any gesture, instant with reduced motion. */
-  const flight = useRef<number | null>(null);
-  const stopFlight = useCallback(() => {
-    if (flight.current !== null) cancelAnimationFrame(flight.current);
-    flight.current = null;
-  }, []);
-  const flyTo = useCallback(
-    (target: MapCamera) => {
-      stopFlight();
-      if (reduced) {
-        setCamera(target);
-        return;
-      }
-      let from: MapCamera | null = null;
-      const start = performance.now();
-      const step = (now: number): void => {
-        const k = Math.min(1, (now - start) / FLY_MS);
-        setCamera((current) => {
-          from ??= current;
-          return blendCamera(from, target, k);
-        });
-        flight.current = k < 1 ? requestAnimationFrame(step) : null;
-      };
-      flight.current = requestAnimationFrame(step);
-    },
-    [reduced, stopFlight],
-  );
-  useEffect(() => stopFlight, [stopFlight]);
-
-  useMapGestures(root, {
-    pan: (dx, dz) => {
-      setCamera((current) => panBy(current, dx, dz, PAN_LIMIT));
-    },
-    zoom: (factor, at) => {
-      setCamera((current) => zoomAbout(current, viewport, factor, at));
-    },
-    interrupt: stopFlight,
-  });
-
-  /* Journeys keep running while the map is open, and settle if it closes. */
+  useEffect(() => {
+    engine?.setFrame(frame);
+  }, [engine, frame]);
+  const firstPalette = useRef(palette);
+  useEffect(() => {
+    if (firstPalette.current === palette) return;
+    firstPalette.current = palette;
+    engine?.setPalette(palette);
+  }, [engine, palette]);
+  useMapGestures(stage, engineRef);
   usePlayback();
 
-  const minuteOfDay = mapMinute(clock);
-  const city = cityOf(place) ?? SEED_CITY;
-  const searching = search.trim().length > 0;
+  /* ---------- Ways, and the line drawn for them ---------- */
+
+  const ways = useMemo(
+    () =>
+      selected === null || view !== 'go'
+        ? []
+        : waysTo(selected, player, minute, minuteOfDay, balanceMinor),
+    [selected, view, player, minute, minuteOfDay, balanceMinor],
+  );
+  const chosen =
+    ways.find((way) => way.id === picked && way.available) ??
+    ways.find((way) => way.recommended) ??
+    null;
+
+  const route = useMemo(() => {
+    if (journeyRoute !== null && journey !== null) return journeyRoute;
+    if (chosen !== null) return chosen.route;
+    if (selected === null || selected.kind === 'district' || selected.id === hereId) return null;
+    const way = walkBetween(player, pinPoint(selected));
+    return way.basis === 'street' ? way.points : null;
+  }, [selected, player, hereId, journeyRoute, journey, chosen]);
+
+  const riding = journey?.phase === 'travelling' ? journey.plan.modeId : null;
+  const progress =
+    journey === null
+      ? null
+      : journey.plan.minutes <= 0
+        ? 1
+        : journey.elapsedMinutes / journey.plan.minutes;
+  const traveller =
+    journeyRoute === null || progress === null ? null : pointAlong(journeyRoute, progress);
+
+  useEffect(() => {
+    engine?.setLive({
+      /* The city's clock keeps running while the map is open, so its trains do too. */
+      vehicles: (seconds) => vehiclesAt(minute + seconds * SIM_MINUTES_PER_SECOND),
+      route,
+      follow: null,
+    });
+  }, [engine, minute, route]);
+
+  /* Setting off is a moment: the whole way is framed, then the traveller runs it. */
+  const setOff = riding !== null;
+  useEffect(() => {
+    if (!setOff || engine === null || journeyRoute === null) return;
+    setRest('peek');
+    /* The long walk home has no line: the two ends of it are framed instead. */
+    const seen =
+      journeyRoute.length > 1
+        ? journeyRoute
+        : [player, selected === null ? player : pinPoint(selected)];
+    engine.fly(fitView([...seen], frameRef.current, { margin: 56, closest: 3 }), 900);
+    // The player stands still while the journey runs; the ends are read as it starts.
+  }, [setOff, engine, journeyRoute]);
+  const arrivedAt = arrival?.place ?? null;
+  useEffect(() => {
+    if (arrivedAt !== null) setRest('peek');
+  }, [arrivedAt]);
+
+  /* ---------- Lists ---------- */
 
   const rows: readonly Measured[] = useMemo(() => {
     const all = discover(
       REGISTRY,
       { from: player, city: searching ? null : city, filter, search, limit: searching ? 20 : 40 },
-      STREETS,
+      streetsAt(player),
       WALK_KPH,
     );
-    // Kerbs and stations are on the map and under Transport; the nearby list
-    // leads with places to go, not with the kerb outside the door.
+    /* Kerbs and stations are on the map and under Transport; the list leads with places to go. */
     if (searching) return all;
-    if (tab === 'nearby') {
-      return filter === 'transport' ? all : all.filter((entry) => entry.record.source === 'place');
-    }
-    return all.filter((entry) => savedIds.includes(entry.record.id));
+    if (tab === 'saved') return all.filter((entry) => savedIds.includes(entry.record.id));
+    return filter === 'transport' ? all : all.filter((entry) => entry.record.source === 'place');
   }, [player, city, filter, search, searching, tab, savedIds]);
 
+  const quick = useMemo(
+    () =>
+      rows
+        /* Somewhere to go now: never a door that is shut. */
+        .filter(
+          ({ record }) =>
+            record.stage === 'open' &&
+            record.id !== hereId &&
+            record.kind !== 'district' &&
+            openingOf(record, minuteOfDay).tone === 'open',
+        )
+        /* Away from his own street, the way home comes first. */
+        .sort((a, b) => Number(isFarHome(b)) - Number(isFarHome(a)))
+        .slice(0, width >= QUICK_WIDE_PX ? QUICK_PICKS.wide : QUICK_PICKS.phone),
+    [rows, hereId, width, minuteOfDay],
+  );
+
+  const near = useMemo(
+    () =>
+      selected === null || selected.kind === 'district'
+        ? []
+        : discover(
+            REGISTRY,
+            { from: pinPoint(selected), city: selected.city, includeUnavailable: false },
+            streetsAt(pinPoint(selected)),
+            WALK_KPH,
+          )
+            .filter((entry) => entry.record.id !== selected.id && entry.record.source === 'place')
+            .slice(0, 3),
+    [selected],
+  );
   const measuredSelected: Measured | null = useMemo(() => {
     if (selected === null) return null;
-    const found = discover(
-      REGISTRY,
-      { from: player, city: null, search: '' },
-      STREETS,
-      WALK_KPH,
-    ).find((entry) => entry.record.id === selected.id);
-    if (found !== undefined) return found;
-    const route = walkRoute(STREETS, player, selected.door ?? selected.point);
+    const way = walkBetween(player, pinPoint(selected));
     return {
       record: selected,
-      metres: route.metres,
-      walkMinutes: (route.metres / 1000 / WALK_KPH) * 60,
-      basis: route.basis,
+      metres: way.metres,
+      walkMinutes: (way.metres / 1000 / WALK_KPH) * 60,
+      basis: way.basis,
     };
   }, [selected, player]);
 
-  const near: readonly Measured[] = useMemo(() => {
-    if (selected === null || selected.kind === 'district') return [];
-    return discover(
-      REGISTRY,
-      { from: selected.door ?? selected.point, city: selected.city, includeUnavailable: false },
-      STREETS,
-      WALK_KPH,
-    )
-      .filter((entry) => entry.record.id !== selected.id && entry.record.source === 'place')
-      .slice(0, 3);
-  }, [selected]);
+  /* ---------- Pins ---------- */
 
-  /* A journey under way is drawn on the map itself: its line, and the
-     player moving along it at the journey's honest pace. */
-  const journeyRoute = useTravel((s) => s.route);
-  const progress = useTravel((s) =>
-    s.journey === null
-      ? null
-      : s.journey.plan.minutes <= 0
-        ? 1
-        : s.journey.elapsedMinutes / s.journey.plan.minutes,
+  const narrowed = view === 'list' && (searching || filter !== null || tab === 'saved');
+  const pins = useMemo(() => {
+    if (settled === null) return [];
+    const wanted = narrowed ? new Set(rows.map((entry) => entry.record.id)) : null;
+    return placePins(
+      REGISTRY.records,
+      settled.view,
+      settled.frame,
+      settled.level,
+      selectedId,
+      wanted === null ? null : (record) => wanted.has(record.id),
+    );
+  }, [settled, selectedId, narrowed, rows]);
+  const areas = useMemo(
+    () =>
+      settled?.level !== 'city' || narrowed
+        ? []
+        : areaNames(cityDrawing(), settled.view, settled.frame, player),
+    [settled, narrowed, player],
   );
-  const travelMode = useTravel((s) =>
-    s.journey?.phase === 'travelling' ? s.journey.plan.modeId : null,
-  );
-  const traveller =
-    journeyRoute === null || progress === null ? null : pointAlong(journeyRoute, progress);
-  const travellingKey = travelMode === null || journeyRoute === null ? null : journeyRoute.length;
-  useEffect(() => {
-    if (travellingKey === null || journeyRoute === null) return;
-    flyTo(fitBounds(boundsAround(journeyRoute, 30), viewport, 24, CITY_TOP_PX));
-    // A journey is framed once, when it starts; the player can pan freely after.
-  }, [travellingKey]);
+  const posts = useMemo(() => {
+    if (settled === null) return [];
+    const things =
+      settled.level === 'city'
+        ? districtRecords
+            .filter((record) => record.status === 'open')
+            .map((record) => ({
+              id: record.id,
+              name: record.name,
+              /* The airport is known by its plane; any other district by the map's own mark. */
+              mark: record.place === AIRPORT_DISTRICT ? 'plane' : record.mark,
+              at: record.point,
+            }))
+        : [];
+    return signposts(things, settled.view, settled.frame);
+  }, [settled]);
+  const car = useMemo(() => ownCarAt(owned), [owned]);
 
-  const route = useMemo(() => {
-    if (journeyRoute !== null && journey !== null) return journeyRoute;
-    if (selected === null || selected.kind === 'district' || selected.id === hereId) return null;
-    const way = walkRoute(STREETS, player, selected.door ?? selected.point);
-    return way.basis === 'street' ? way.points : null;
-  }, [selected, player, hereId, journeyRoute, journey]);
+  /* ---------- What a press does ---------- */
 
   const pick = useCallback(
     (id: string) => {
       const record = recordOf(id);
       if (record === null) return;
       setSelectedId(id);
+      setPicked(null);
       setView('place');
-      setSheetOpen(true);
-      if (record.kind === 'district') {
-        flyTo(fitBounds(districtBounds(id), viewport, 24, CITY_TOP_PX));
-      } else {
-        flyTo(frameAt(record.door ?? record.point, PLACE_SPAN_M, viewport));
-      }
+      setRest((now) => (now === 'peek' ? 'half' : now === 'full' ? 'half' : now));
+      const next = { ...frameRef.current };
+      const framed = side ? next : { ...next, bottom: sizes.half };
+      engineRef.current?.fly(
+        record.kind === 'district'
+          ? fitView(cornersOf(record.place), framed, { margin: 18, closest: 2.6 })
+          : viewAt(pinPoint(record), placeSpan(record.place, PLACE_SPAN_M), framed),
+      );
     },
-    [flyTo, viewport],
+    [side, sizes],
   );
 
   const toList = useCallback(() => {
     setView('list');
     setSelectedId(null);
-    clearDestination();
-  }, [clearDestination]);
+    setPicked(null);
+    setRest('peek');
+    useTravel.getState().clearDestination();
+  }, []);
 
   const stepBack = useCallback(() => {
     if (view === 'go') {
       if (useTravel.getState().journey !== null) return;
-      clearDestination();
+      useTravel.getState().clearDestination();
+      setPicked(null);
       setView('place');
       return;
     }
-    if (view === 'place') {
-      toList();
-      return;
-    }
-    back();
-  }, [view, back, clearDestination, toList]);
+    if (view === 'place') toList();
+    else back();
+  }, [view, back, toList]);
 
   /* Escape belongs to the sheet while it is showing a place or a journey. */
   useEffect(() => {
-    if (view === 'list') return;
+    if (view === 'list') return undefined;
     const release = holdDismiss();
     const onKey = (event: KeyboardEvent): void => {
       if (event.key === 'Escape') stepBack();
@@ -367,200 +461,327 @@ export function CityMap(): React.JSX.Element {
     };
   }, [view, stepBack]);
 
-  const goLevel = (target: Exclude<MapLevelId, 'destination'>): void => {
-    if (target === 'city') flyTo(fitBounds(CITY_BOUNDS, viewport, CITY_MARGIN_PX, CITY_TOP_PX));
-    else if (target === 'district')
-      flyTo(fitBounds(districtBounds(selected?.district ?? null), viewport, 24, CITY_TOP_PX));
-    else flyTo(frameAt(selected?.door ?? player, STREET_SPAN_M, viewport));
-  };
+  const phase = clockPhase({ day: clock.day, minuteOfDay });
+  /* A winter city is snowing whatever the day's roll, as the HUD's clock says. Sleet names itself. */
+  const snowing = palette.snowy && weather.id !== 'sleet';
+  /* The sheet and the keys turn with the city's lamps, as every sheet of the game does. */
+  /* Until the clock has run the map reads the hour a day begins at, and so must its sheet. */
+  const ground = useGround(minuteOfDay === clock.minuteOfDay ? 'clock-live' : 'day');
+  const time = formatClock({ day: clock.day, minuteOfDay });
+  const canGo =
+    selected?.stage === 'open' && selected.kind !== 'district' && selected.id !== hereId;
 
-  const zoomButton = (factor: number): void => {
-    const centre = {
-      x: viewport.inset + (viewport.width - viewport.inset) / 2,
-      z: viewport.height / 2,
-    };
-    flyTo(zoomAbout(camera, viewport, factor, centre));
-  };
+  /* ---------- The sheet's own parts ---------- */
 
-  const shownLevel: Exclude<MapLevelId, 'destination'> = level === 'destination' ? 'local' : level;
+  const browseHead = (
+    <>
+      <label className={styles.search}>
+        <Icon icon={Search} size="m" />
+        <input
+          type="search"
+          value={search}
+          onFocus={() => {
+            setRest('full');
+          }}
+          onChange={(event) => {
+            setSearch(event.target.value);
+          }}
+          placeholder={t('nav.search')}
+          aria-label={t('nav.search')}
+          enterKeyHint="search"
+          data-testid="map-search"
+        />
+        {searching ? (
+          <IconButton
+            icon={X}
+            size="s"
+            label={t('nav.search.clear')}
+            onClick={() => {
+              setSearch('');
+            }}
+          />
+        ) : (
+          <span className={styles.openCount} data-testid="map-open-count">
+            {t('nav.open.count', { count: String(openNow(minuteOfDay, city)) })}
+          </span>
+        )}
+      </label>
+      {side || rest !== 'peek' ? null : (
+        <div className={styles.quick} data-testid="map-quick">
+          {quick.map(({ record, metres, basis }) => (
+            <Button
+              key={record.id}
+              variant="quiet"
+              onClick={() => {
+                pick(record.id);
+              }}
+              testId={`quick-${record.id}`}
+            >
+              <span className={styles.quickIn}>
+                <PlaceDisc record={record} />
+                <span className={styles.quickText}>
+                  <span className={styles.quickName}>{record.name}</span>
+                  <span className={styles.quickTime}>
+                    {distanceLabel(metres, basis, true)} ·{' '}
+                    <OpenWord record={record} minuteOfDay={minuteOfDay} />
+                  </span>
+                </span>
+              </span>
+            </Button>
+          ))}
+        </div>
+      )}
+    </>
+  );
 
-  return (
-    <div ref={root} className={styles.root} data-testid="map-screen" data-level={level}>
-      <MapDrawing
-        camera={camera}
-        viewport={viewport}
-        level={level}
-        selected={selected}
-        route={route}
-      />
-      <MapMarkers
-        camera={camera}
-        viewport={viewport}
-        level={level}
-        selectedId={selectedId}
-        player={traveller ?? player}
-        travelMode={travelMode}
-        onPick={pick}
-        onGather={(at) => {
-          flyTo(zoomAbout(camera, viewport, 2.4, at));
+  const placeHead =
+    selected === null || measuredSelected === null ? null : (
+      <div className={styles.placeHead}>
+        <IconButton
+          icon={ArrowLeft}
+          label={view === 'go' ? t('nav.back.place') : t('nav.back.list')}
+          onClick={stepBack}
+          testId={view === 'go' ? 'go-back' : 'panel-back'}
+        />
+        <div className={styles.placeTitle}>
+          <h2 className={styles.title} data-testid="panel-name">
+            {selected.name}
+          </h2>
+          <p className={styles.sub}>
+            {view === 'go'
+              ? t('nav.from', { place: recordOf(hereId)?.name ?? t('map.here') })
+              : selected.stage === 'open' && selected.id !== hereId
+                ? `${distanceLabel(measuredSelected.metres, measuredSelected.basis)} · ${openingOf(selected, minuteOfDay).text}`
+                : selected.id === hereId
+                  ? t('map.here')
+                  : openingOf(selected, minuteOfDay).text}
+          </p>
+        </div>
+        {selected.kind === 'district' || view === 'go' ? null : (
+          <IconButton
+            icon={savedIds.includes(selected.id) ? BookmarkCheck : Bookmark}
+            label={savedIds.includes(selected.id) ? t('nav.unsave') : t('nav.save')}
+            pressed={savedIds.includes(selected.id)}
+            onClick={() => {
+              toggleSaved(selected.id);
+            }}
+            testId="panel-save"
+          />
+        )}
+      </div>
+    );
+
+  let sheetHead: React.ReactNode = view === 'list' ? browseHead : placeHead;
+  if (bare && selected !== null && arrival === null) sheetHead = <TripCard record={selected} />;
+  if (bare && arrival !== null)
+    sheetHead = (
+      <ArrivalCard
+        arrival={arrival}
+        onWalkIn={() => {
+          useTravel.getState().acknowledge();
+          go('play');
+        }}
+        onStay={() => {
+          useTravel.getState().acknowledge();
+          toList();
         }}
       />
+    );
 
-      <aside
-        ref={sheet}
-        className={cx(styles.sheet, !sheetOpen && styles.sheetHidden)}
+  let foot: React.ReactNode;
+  if (view === 'place' && canGo)
+    foot = (
+      <Button
+        variant="primary"
+        size="l"
+        block
+        icon={Navigation}
+        onClick={() => {
+          useTravel.getState().choose(selected.place);
+          setView('go');
+          setRest('half');
+        }}
+        testId="panel-go"
+      >
+        {t('map.go')}
+      </Button>
+    );
+  if (view === 'go' && !bare && selected !== null)
+    foot = (
+      <Button
+        variant="primary"
+        size="l"
+        block
+        disabled={chosen === null}
+        onClick={() => {
+          if (chosen !== null) startJourney(selected, chosen, jarClock);
+        }}
+        testId="go-confirm"
+      >
+        {t('nav.confirm.go')}
+      </Button>
+    );
+
+  const middle = (): void => {
+    engineRef.current?.fly(viewAt(player, STREET_SPAN_M, frameRef.current));
+  };
+
+  return (
+    <div
+      ref={root}
+      className={cx(styles.root, side && styles.rootSide)}
+      style={{ background: palette.tokens.land }}
+      {...ground}
+      data-testid="map-screen"
+      data-level={settled?.level ?? 'city'}
+      data-night={palette.light.night > 0.5 ? 'yes' : 'no'}
+    >
+      <div
+        ref={stage}
+        className={styles.stage}
+        tabIndex={0}
+        role="application"
         aria-label={t('tab.map')}
+      >
+        <canvas ref={still} className={styles.still} aria-hidden="true" />
+        <canvas ref={shade} className={styles.live} aria-hidden="true" />
+        <canvas ref={live} className={styles.live} aria-hidden="true" />
+        <CloudCover palette={palette} />
+        <MapPins
+          engine={engine}
+          areas={areas}
+          pins={pins}
+          chosen={selectedId}
+          you={traveller ?? player}
+          characterId={characterId}
+          riding={riding}
+          car={settled?.level === 'city' ? null : car}
+          onPick={pick}
+          onGather={(at) => {
+            const now = engineRef.current;
+            if (now === null) return;
+            now.fly({
+              ...viewAt(at, STREET_SPAN_M, frameRef.current),
+              scale: now.current.scale * 2.4,
+            });
+          }}
+        />
+      </div>
+
+      <div className={styles.top} data-map-ui>
+        <FloatKey icon={ArrowLeft} label={t('nav.back.game')} onClick={back} testId="map-back" />
+        <span
+          className={styles.sky}
+          role="img"
+          aria-label={t('nav.sky', {
+            time,
+            sky: t('hud.clock.sky', {
+              phase: PHASE_LABEL[phase],
+              weather: snowing ? WINTER.skyName : weather.name,
+            }),
+          })}
+          data-testid="map-sky"
+        >
+          <Icon icon={skyIcon(phase, weather.id, snowing)} size="m" />
+          <span aria-hidden="true">{time}</span>
+        </span>
+      </div>
+
+      {opened.slice(0, 1).map((id) => {
+        const district = cityDrawing().districts.find((entry) => entry.id === id);
+        return district === undefined ? null : (
+          <p key={id} className={styles.news} role="status" data-testid={`opened-${id}`}>
+            {t('nav.opened', { name: district.name })}
+          </p>
+        );
+      })}
+
+      <div className={styles.posts} data-map-ui>
+        {posts.map((post) => (
+          <SignpostKey
+            key={post.id}
+            icon={markOf(post.mark)}
+            name={post.name}
+            label={t('nav.edge', { name: post.name })}
+            turn={post.turn}
+            onClick={() => {
+              pick(post.id);
+            }}
+            testId={`edge-${post.id}`}
+          />
+        ))}
+      </div>
+
+      <div
+        className={styles.keys}
+        style={side ? undefined : { bottom: (rest === 'peek' ? sizes.peek : sizes.half) + 14 }}
         data-map-ui
-        data-testid="map-sheet"
+      >
+        <CompassKey
+          onClick={() => {
+            engineRef.current?.fly(cityView(frameRef.current));
+          }}
+        />
+        <span className={styles.zoomKeys}>
+          <FloatKey
+            icon={Plus}
+            label={t('nav.zoom.in')}
+            onClick={() => {
+              engineRef.current?.step(1.7);
+            }}
+            testId="map-zoom-in"
+          />
+          <FloatKey
+            icon={Minus}
+            label={t('nav.zoom.out')}
+            onClick={() => {
+              engineRef.current?.step(1 / 1.7);
+            }}
+            testId="map-zoom-out"
+          />
+        </span>
+        <FloatKey icon={LocateFixed} label={t('nav.locate')} onClick={middle} testId="map-locate" />
+      </div>
+
+      <MapSheet
+        rest={rest}
+        onRest={setRest}
+        side={side}
+        sizes={sizes}
+        onHead={setHead}
+        onContent={setContent}
+        head={sheetHead}
+        foot={foot}
       >
         {view === 'list' ? (
-          <>
-            <div className={styles.sheetHead}>
-              <MapIconButton
-                icon={<ArrowLeft size={18} strokeWidth={2.4} />}
-                label={t('nav.back.game')}
-                onClick={back}
-                testId="map-back"
-              />
-              <label className={styles.search}>
-                <Search size={18} strokeWidth={2.2} aria-hidden="true" />
-                <input
-                  type="search"
-                  value={search}
-                  onChange={(event) => {
-                    setSearch(event.target.value);
-                  }}
-                  placeholder={t('nav.search')}
-                  aria-label={t('nav.search')}
-                  enterKeyHint="search"
-                  data-testid="map-search"
-                />
-                {searching ? (
-                  <span className={styles.searchClear}>
-                    <MapIconButton
-                      icon={<X size={16} strokeWidth={2.4} />}
-                      label={t('nav.search.clear')}
-                      onClick={() => {
-                        setSearch('');
-                      }}
-                    />
-                  </span>
-                ) : null}
-              </label>
-            </div>
-            <PlaceList
-              tab={tab}
-              onTab={setTab}
-              filter={filter}
-              onFilter={setFilter}
-              searching={searching}
-              rows={rows}
-              minuteOfDay={minuteOfDay}
-              hereId={hereId}
-              onPick={pick}
-            />
-          </>
+          <BrowseList
+            tab={tab}
+            onTab={setTab}
+            filter={filter}
+            onFilter={setFilter}
+            searching={searching}
+            rows={rows}
+            minuteOfDay={minuteOfDay}
+            hereId={hereId}
+            onPick={pick}
+          />
         ) : null}
         {view === 'place' && selected !== null && measuredSelected !== null ? (
-          <PlacePanel
+          <PlaceCard
             record={selected}
             measured={measuredSelected}
             near={near}
             minuteOfDay={minuteOfDay}
             here={selected.id === hereId}
-            saved={savedIds.includes(selected.id)}
-            onBack={toList}
-            onSave={() => {
-              toggleSaved(selected.id);
-            }}
+            who={whoIsIn(selected.place, place, agents)}
+            palette={palette}
             onPick={pick}
-            onGo={() => {
-              choose(selected.place);
-              setView('go');
-            }}
-            onOpenArea={() => {
-              flyTo(fitBounds(districtBounds(selected.id), viewport, 24, CITY_TOP_PX));
-              setView('list');
-              setSelectedId(null);
-            }}
           />
         ) : null}
-        {view === 'go' && selected !== null ? (
-          <GoPanel
-            record={selected}
-            fromName={recordOf(hereId)?.name ?? t('map.here')}
-            from={player}
-            onBack={stepBack}
-            onWalkIn={() => {
-              useTravel.getState().acknowledge();
-              go('play');
-            }}
-          />
+        {view === 'go' && !bare ? (
+          <WaysList ways={ways} chosen={chosen} onChoose={setPicked} />
         ) : null}
-      </aside>
-
-      <div className={styles.topRight} data-map-ui>
-        <MapIconButton
-          icon={
-            sheetOpen ? (
-              <PanelLeftClose size={18} strokeWidth={2.2} />
-            ) : (
-              <PanelLeftOpen size={18} strokeWidth={2.2} />
-            )
-          }
-          label={sheetOpen ? t('nav.sheet.hide') : t('nav.sheet.show')}
-          onClick={() => {
-            setSheetOpen((open) => !open);
-          }}
-          testId="map-sheet-toggle"
-        />
-        <div
-          className={styles.levels}
-          role="group"
-          aria-label={t('map.level.label')}
-          data-testid="map-levels"
-        >
-          {LEVELS.map((option) => (
-            <MapChip
-              key={option.id}
-              on={shownLevel === option.id}
-              onClick={() => {
-                goLevel(option.id);
-              }}
-              testId={`map-level-${option.id}`}
-            >
-              {option.label}
-            </MapChip>
-          ))}
-        </div>
-      </div>
-
-      <div className={styles.zoomStack} data-map-ui>
-        <MapIconButton
-          icon={<Plus size={18} strokeWidth={2.4} />}
-          label={t('nav.zoom.in')}
-          onClick={() => {
-            zoomButton(1.6);
-          }}
-          testId="map-zoom-in"
-        />
-        <MapIconButton
-          icon={<Minus size={18} strokeWidth={2.4} />}
-          label={t('nav.zoom.out')}
-          onClick={() => {
-            zoomButton(1 / 1.6);
-          }}
-          testId="map-zoom-out"
-        />
-        <MapIconButton
-          icon={<LocateFixed size={18} strokeWidth={2.4} />}
-          label={t('nav.locate')}
-          onClick={() => {
-            flyTo(frameAt(player, STREET_SPAN_M, viewport));
-          }}
-          testId="map-locate"
-        />
-      </div>
+      </MapSheet>
     </div>
   );
 }
@@ -580,7 +801,7 @@ function usePlayback(): void {
     [],
   );
   useEffect(() => {
-    if (!travelling) return;
+    if (!travelling) return undefined;
     let last = performance.now();
     let frame = requestAnimationFrame(function step(now: number) {
       tick(Math.min(0.25, (now - last) / 1000));

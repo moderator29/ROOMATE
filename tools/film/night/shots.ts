@@ -126,6 +126,25 @@ const HOOK: FilmShot = {
   }),
 };
 
+/** In off the street, down over the full pool as the bass lands. */
+const DROP: FilmShot = {
+  id: 'drop',
+  stage: 'acted',
+  page: 'nightlife.html',
+  query: CLUB,
+  ...staged({
+    seconds: 2.6,
+    stage: {},
+    cuts: [
+      {
+        t: 0,
+        from: lens([-12.3, 3.6, 2.6], [2, 1.2, -0.4], 48),
+        to: lens([-10.6, 1.7, 1.2], [2, 0.2, -0.3], 44),
+      },
+    ],
+  }),
+};
+
 const DANCE: FilmShot = {
   id: 'dance-off',
   stage: 'acted',
@@ -599,6 +618,7 @@ export const SHOTS: readonly FilmShot[] = [
   ROW,
   SAMPLE,
   ROPE,
+  DROP,
   DANCE,
   PHOTO,
   UNREAD,

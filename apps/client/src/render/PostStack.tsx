@@ -135,6 +135,12 @@ export function PostStack({ settings, lut, sky }: PostStackProps): null {
     composer.setSize(size.width, size.height);
   }, [composer, size]);
 
+  /* Said as it is built, not when it first draws: a model that lands behind
+     the loading card has its shaders built for where they will be drawn. */
+  useEffect(() => {
+    perfStats.postPasses = composer.passes.length;
+  }, [composer]);
+
   useEffect(() => {
     const before = gl.toneMapping;
     gl.toneMapping = NoToneMapping;

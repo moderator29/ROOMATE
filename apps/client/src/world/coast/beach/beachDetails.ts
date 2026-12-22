@@ -10,8 +10,7 @@
 
 import { COAST_BEACH, COAST_LAYOUT } from '@roomate/content';
 import { hash2 } from '../../districts/noise.ts';
-import { BAR_DECK_Y } from './BeachBar.tsx';
-import { sandY, type BeachLayout, type Placed } from './beachLayout.ts';
+import { BAR_DECK_Y, sandY, type BeachLayout, type Placed } from './beachLayout.ts';
 
 const B = COAST_BEACH;
 const L = COAST_LAYOUT;

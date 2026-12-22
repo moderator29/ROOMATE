@@ -31,6 +31,7 @@ import { interactionsForKind } from '../interact/catalogue.js';
 import { gateRefusal, interactSpot, type HouseholdState } from '../interact/interact.js';
 import { restCapacity } from '../interact/rest.js';
 import { scheduleBias } from './schedule.js';
+import { hasElbowRoom } from './elbowRoom.js';
 import { isFreeFor, type Reservations } from './reservations.js';
 import { isBlocked } from './blocked.js';
 import type { Agent, Mess } from './types.js';
@@ -138,6 +139,7 @@ export function targetFor(
        * by the first raccoon to sit on it, so the flat never sat together.
        */
       if (!isFreeFor(reservations, object.id, agent.id, restCapacity(object, def.anim))) continue;
+      if (!hasElbowRoom(world.apartment, reservations, agent.id, object, def.anim)) continue;
       if (gateRefusal(def, agent.needs) !== undefined) continue;
       if (def.moneyDelta < 0 && world.household.balance + def.moneyDelta < 0) continue;
 

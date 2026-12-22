@@ -185,6 +185,8 @@ export const GOAL_NEED: Readonly<
 export const AI = {
   /** A raccoon re-decides at least this often, in sim minutes. */
   decisionFloorMinutes: 20,
+  /** Two bodies using two things are never nearer than this, in metres: a body is 0.3 round. */
+  elbowRoomM: 0.55,
   /** Added per roommate index, so the three never re-decide on the same tick. */
   staggerMinutes: 7,
   /**

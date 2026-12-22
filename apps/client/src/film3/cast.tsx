@@ -132,8 +132,18 @@ export function walk(
   }
 }
 
-/** Seats an actor: his backside on a surface `surfaceY` high, facing `facing`. */
-export function sit(m: Motion, x: number, surfaceY: number, z: number, facing: number): void {
+/**
+ * Seats an actor: his backside on a surface `surfaceY` high, facing `facing`,
+ * its front edge `front` metres ahead of the spot.
+ */
+export function sit(
+  m: Motion,
+  x: number,
+  surfaceY: number,
+  z: number,
+  facing: number,
+  front: number = REST.seat.frontM,
+): void {
   m.x = x;
   m.z = z;
   m.facing = facing;
@@ -144,6 +154,7 @@ export function sit(m: Motion, x: number, surfaceY: number, z: number, facing: n
     head: { x, z },
     facing,
     pose: 'sit',
+    front,
   };
 }
 

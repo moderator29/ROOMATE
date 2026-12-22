@@ -139,6 +139,8 @@ export interface RestAnchor {
    */
   readonly facing: number;
   readonly pose: RestPose;
+  /** Lying, how high the drawn pillow or cushion stands over `surfaceY`, metres. */
+  readonly pillowM?: number;
 }
 
 /** Where a floating action tag or speech bubble hangs, in world metres. */

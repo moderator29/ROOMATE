@@ -14,6 +14,14 @@ export interface Orbit {
   movedAt: number;
 }
 
+/**
+ * Every degree the player's own hand has turned the camera, added up and
+ * never eased back. A held direction is re-read by exactly this much
+ * (`useInput.ts`): the turn he made himself moves "up the screen" with it,
+ * the turns the camera makes on its own do not.
+ */
+export const playerTurn = { degrees: 0 };
+
 /** The turn after a drag of `dx`, `dy` pixels; `range` holds the yaw, as indoors. */
 export function orbitBy(
   orbit: Pick<Orbit, 'yaw' | 'tilt'>,

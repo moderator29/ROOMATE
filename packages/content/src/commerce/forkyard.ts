@@ -124,7 +124,7 @@ const WALLS: readonly WallDef[] = [
   { id: 'fy-east', from: [WIDTH, 0], to: [WIDTH, DEPTH], kind: 'low', thickness: 0.2 },
 ];
 
-const SEAT_Y = 0.46;
+const SEAT_Y = 0.49;
 
 /** A table for four: two chairs either side, each a seat a visitor can take. */
 function tableFor(x: number, z: number, n: number): InteriorObjectDef[] {

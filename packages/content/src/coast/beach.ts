@@ -152,8 +152,12 @@ export interface CoastDetail {
   readonly sea: 'low' | 'mid' | 'high';
   /** Whether the small things on the sand (buckets, spades, bottles) are drawn. */
   readonly smallThings: boolean;
-  /** Share of the hired umbrellas (each with its two loungers) put out. */
-  readonly rentalShare: number;
+  /**
+   * Whether the hired umbrellas and loungers are drawn in their leaner
+   * shapes. Every tier puts the same ones out, because they are solid: a
+   * tier may change how a solid thing looks, never whether it is there.
+   */
+  readonly leanFurniture: boolean;
 }
 
 export const COAST_DETAIL: Readonly<Record<'low' | 'mid' | 'high', CoastDetail>> = {
@@ -167,30 +171,30 @@ export const COAST_DETAIL: Readonly<Record<'low' | 'mid' | 'high', CoastDetail>>
     railClips: true,
     sea: 'mid',
     smallThings: true,
-    rentalShare: 1,
+    leanFurniture: false,
   },
   mid: {
     crownShare: 0.15,
     crownDetail: 0,
     hillStep: 12,
     coarseSand: true,
-    peopleShare: 0.3,
+    peopleShare: 0.25,
     leanBlocks: true,
     railClips: true,
     sea: 'low',
     smallThings: true,
-    rentalShare: 0.8,
+    leanFurniture: true,
   },
   low: {
     crownShare: 0.05,
     crownDetail: 0,
     hillStep: 14,
     coarseSand: true,
-    peopleShare: 0.12,
+    peopleShare: 0.07,
     leanBlocks: true,
     railClips: false,
     sea: 'low',
     smallThings: false,
-    rentalShare: 0.6,
+    leanFurniture: true,
   },
 };

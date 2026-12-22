@@ -9,6 +9,7 @@ import {
   SkinnedMesh,
   Uint16BufferAttribute,
 } from 'three';
+import { measureNormalisation } from '../scene/normaliseCharacter.ts';
 import { attachLods, characterLodUrls } from './characterLod.ts';
 
 function rigged(name: string): { root: Group; mesh: SkinnedMesh; bones: Bone[] } {
@@ -61,5 +62,14 @@ describe('character far levels', () => {
     const far = rigged('body');
     far.bones[1]!.name = 'somewhere-else'; // the second bone exists: rigged() made two
     expect(attachLods(raccoon.root, [far.root])[0]).toEqual([]);
+  });
+
+  it('never change the size he is measured at, however early they arrive', () => {
+    const raccoon = rigged('body');
+    const alone = measureNormalisation(raccoon.root).measuredHeight;
+    const far = rigged('body');
+    far.mesh.geometry.scale(3, 3, 3);
+    expect(attachLods(raccoon.root, [far.root])[0]).toHaveLength(1);
+    expect(measureNormalisation(raccoon.root).measuredHeight).toBeCloseTo(alone);
   });
 });

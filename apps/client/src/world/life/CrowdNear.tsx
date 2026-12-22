@@ -290,6 +290,7 @@ export function CrowdNear({ model, index, near }: CrowdNearProps): React.JSX.Ele
         MathUtils.clamp(speed / MOVEMENT.walkSpeed, 0, 1),
         act === 'speak' || act === 'laugh',
       );
+      fur.current.roomateFurTuck.value = sat.current;
     }
     if (act === 'laugh') {
       group.position.y +=

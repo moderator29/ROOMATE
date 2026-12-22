@@ -4397,3 +4397,11 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **Bones are swung in their parent's own space** (`reachFoot`). Under a build scaled unevenly, a turn read off the world matrix put a planted foot up to 3 cm wide from frame to frame; the Gym Bro's feet slid 15 cm through one running corner.
 - **One notice queue** (`acting/notices.ts`): a voice first, then somebody coming close or starting something. Ears prick, then eyes and head go, once, for a second or so (`NOTICE`).
 - **Heavy things change the walk, not the speed** (`CARRY_WEIGHT`). Nothing in the game walks while holding anything yet (`held` is only set while he stands at the job), so this is not seen until a carry exists. And a near shoulder goes back when somebody is passed close (`GAIT_FEEL.pass`).
+
+## 22 December 2026: paws and everyday things (lane `d22-everyday`)
+
+- **The finger joints are one system for every hand**, held or empty (`pawJoints.ts`, `pawFit.ts`). Why: two systems curling the same fingers fight.
+- **Arms are solved without the build's stretch** (`evenly.ts`), then drawn with it. Why: a stretched arm changes length as it turns, and paws landed 2 to 5 cm off what they were sent to.
+- **A thing worked by a thumb has no clip** (`Motion.led`): whoever runs the action says where the working end goes, and arm, wrist and fingers follow on every body. He leans from the hips when it is past his reach.
+- **A knife lies under the palm and runs across him**, never fisted and never straight ahead. Why: a fist folds the wrist past 100 degrees.
+- **The inside of his skin and sleeves is drawn in shade** (`FUR_LIFE.insideShade`). Why: a gaping hem read as a torn flap.

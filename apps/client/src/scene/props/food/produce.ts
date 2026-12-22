@@ -147,7 +147,7 @@ export const carrots: FoodMaker = (fine) => {
         on(-0.035, 0.003),
         [tip[0], tip[1], tip[2] + side * 0.06],
       ];
-      if (fine) green.push(strand(line, 0.0026, 4, 4));
+      if (fine) green.push(strand(line, 0.0026, 3, 3));
       const curve = new CatmullRomCurve3(line.map((p) => new Vector3(...p)));
       /* The fronds: pairs of small leaves, longest in the middle, one at the tip. */
       const pairs = fine ? 4 : 1;
@@ -327,10 +327,10 @@ export const mushrooms: FoodMaker = (fine) => {
   });
   const rim = fine
     ? [
-        bevelled([w * 2 + 0.008, 0.005, 0.008], 0.002, [0, h, d], fine),
-        bevelled([w * 2 + 0.008, 0.005, 0.008], 0.002, [0, h, -d], fine),
-        bevelled([0.008, 0.005, d * 2], 0.002, [w, h, 0], fine),
-        bevelled([0.008, 0.005, d * 2], 0.002, [-w, h, 0], fine),
+        bevelled([w * 2 + 0.008, 0.005, 0.008], 0.002, [0, h, d], false),
+        bevelled([w * 2 + 0.008, 0.005, 0.008], 0.002, [0, h, -d], false),
+        bevelled([0.008, 0.005, d * 2], 0.002, [w, h, 0], false),
+        bevelled([0.008, 0.005, d * 2], 0.002, [-w, h, 0], false),
       ]
     : [];
   return [
@@ -370,7 +370,7 @@ export const potatoes: FoodMaker = (fine) => {
         const mark = Math.sin(a * 3 + seed) * Math.sin(t * 13 + seed * 2);
         return mark > 0.82 ? '#8a6234' : mark < -0.55 ? '#d8b27a' : '#c79a5c';
       },
-      fine ? 12 : 6,
+      fine ? 11 : 6,
       fine ? 9 : 3,
     );
   });
@@ -540,7 +540,7 @@ export const peppers: FoodMaker = (fine) => {
     [[0.05, 0, 0.028], [0.05, 1.3, -0.05], '#f5b81f', '#dc920c'],
     [[0.004, 0.002, -0.056], [-0.06, 2.2, 0.03], '#4f9a34', '#357324'],
   ];
-  const [around, up] = fine ? [28, 11] : [8, 4];
+  const [around, up] = fine ? [26, 11] : [8, 4];
   return each.flatMap(([at, lean, colour, deep], i): Piece[] => {
     const set = (shape: BufferGeometry): BufferGeometry =>
       shape

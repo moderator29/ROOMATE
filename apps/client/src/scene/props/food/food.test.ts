@@ -6,6 +6,8 @@ import { paintParts, placeParts } from '../shapes.tsx';
 
 /** Triangles a food may be across the room. */
 const FAR_MOST = 300;
+/** Triangles a new food may be near to: the goods lane's limit. */
+const NEAR_MOST = 2_000;
 /** Metres a food's real size may differ from the size the registry gives. */
 const NEAR_ENOUGH = 0.012;
 
@@ -59,6 +61,7 @@ describe('the vegetables and fruit', () => {
   it.each(Object.entries(PRODUCE_PROPS))('%s is as heavy and as big as its row says', (_, food) => {
     const near = measured(food.kind, food.height, true);
     expect(near.triangles).toBe(food.triangles);
+    expect(near.triangles).toBeLessThan(NEAR_MOST);
     expect(Math.abs(near.size.x - food.width)).toBeLessThan(NEAR_ENOUGH);
     expect(Math.abs(near.size.y - food.height)).toBeLessThan(NEAR_ENOUGH);
     expect(Math.abs(near.size.z - food.depth)).toBeLessThan(NEAR_ENOUGH);

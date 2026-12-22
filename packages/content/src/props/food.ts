@@ -401,7 +401,7 @@ export const PRODUCE_PROPS: Readonly<Record<string, ProduceProp>> = {
     depth: 0.14,
     height: 0.084,
     grip: wrap(0.03, 0.036, 0.06),
-    triangles: 2140,
+    triangles: 1930,
   },
   'white-onion': {
     kind: 'food-white-onion',
@@ -417,7 +417,7 @@ export const PRODUCE_PROPS: Readonly<Record<string, ProduceProp>> = {
     depth: 0.159,
     height: 0.108,
     grip: tray(0.157, -0.06, 0.06),
-    triangles: 2284,
+    triangles: 1900,
   },
   'potato-sack': {
     kind: 'food-potato-sack',
@@ -425,7 +425,7 @@ export const PRODUCE_PROPS: Readonly<Record<string, ProduceProp>> = {
     depth: 0.197,
     height: 0.235,
     grip: both(0.105, 0.09, 0.2),
-    triangles: 2088,
+    triangles: 1980,
   },
   'sweet-potato': {
     kind: 'food-sweet-potato',
@@ -449,7 +449,7 @@ export const PRODUCE_PROPS: Readonly<Record<string, ProduceProp>> = {
     depth: 0.172,
     height: 0.118,
     grip: tray(0.17, -0.05, 0.05),
-    triangles: 2076,
+    triangles: 1944,
   },
   'sweet-banana': {
     kind: 'food-sweet-banana',

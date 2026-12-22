@@ -113,6 +113,13 @@ Second round, the same evening:
 
 Not looked at yet: the noodle bar, the walkers past the Late Shelf, platform 1, the map, the long walk, the flat's front door.
 
+## Held
+
+- **4, the noodle bar.** On 37a4bd301 the food court and five other rooms have no ceiling (the coordinator, 22:43 UTC). Scouting stills only, until the lead sends the next hash.
+- **12 and 13, the Glasshouse.** Until `check`'s fire, steam and lamps are seen in a still.
+- **3, 11 and 14, real play and the map.** Until `crew`'s renderer loads `play`.
+- **10, the train.** Until the station clock and the bag are in a build.
+
 ## Rules learnt on the stills
 
 - **No line-ups** (the lead, 22 December). In every group no two stand at the same angle, height or distance, each one is doing something, and somebody touches somebody.

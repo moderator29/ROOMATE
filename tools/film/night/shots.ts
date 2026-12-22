@@ -479,6 +479,59 @@ const AFTERS: FilmShot = {
   }),
 };
 
+/* ------------------------------------------------------ the flat's own door */
+
+/** Flat 3B's front door, in the hall's west wall. It opens by itself for whoever comes near. */
+const DOOR = { x: 0.1, z: 2.7 } as const;
+/** Out of the door's reach, behind its shut leaf: where the four are before the first frame. */
+const FAR_OFF = -9;
+const HIS_HOURS: FilmShot = {
+  id: 'his-hours',
+  stage: 'acted',
+  page: 'stills.html',
+  query: `${FLAT}&hour=4.4`,
+  ...staged({
+    seconds: 5.4,
+    stage: {
+      cast: [
+        actor('nightowl', DOOR.x + 1.75, DOOR.z + 0.1, 268, { face: 'happy' }),
+        actor('boss', FAR_OFF, DOOR.z - 0.2, 90, { face: 'sleepy' }),
+        actor('billpayer', FAR_OFF, DOOR.z + 0.42, 82, { face: 'sleepy' }),
+        actor('gymbro', FAR_OFF, DOOR.z - 0.62, 98, { face: 'sleepy' }),
+        actor('freeloader', FAR_OFF, DOOR.z + 0.15, 90, { face: 'happy' }),
+      ],
+    },
+    said: [
+      { id: 'F2-09', t: 1.35 },
+      { id: 'F2-35', t: 4.25 },
+    ],
+    beats: [
+      {
+        t: 0.05,
+        cast: {
+          boss: { x: DOOR.x - 0.75 },
+          billpayer: { x: DOOR.x - 0.95 },
+          gymbro: { x: DOOR.x - 1.05 },
+          freeloader: { x: DOOR.x - 1.4 },
+        },
+      },
+      { t: 1.3, cast: { nightowl: { clip: 'stretch' } } },
+      { t: 2.9, cast: { boss: { face: 'sad' } } },
+      { t: 3.2, cast: { gymbro: { face: 'sad' } } },
+      { t: 3.5, cast: { billpayer: { face: 'deadpan' } } },
+    ],
+    cuts: [
+      { t: 0, from: lens([4.1, 1.12, 2.15], [0.3, 0.82, 2.72], 36) },
+      { t: 1.25, from: lens([-0.35, 1.08, 2.35], [1.85, 0.92, 2.8], 40) },
+      {
+        t: 2.75,
+        from: lens([2.9, 1.1, 2.3], [-0.7, 0.88, 2.65], 34),
+        to: lens([2.5, 1.08, 2.4], [-0.8, 0.9, 2.7], 32),
+      },
+    ],
+  }),
+};
+
 export const SHOTS: readonly FilmShot[] = [
   HOOK,
   PLAN,
@@ -494,4 +547,5 @@ export const SHOTS: readonly FilmShot[] = [
   AFTERS,
   WALK,
   KEY,
+  HIS_HOURS,
 ];

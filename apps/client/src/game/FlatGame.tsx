@@ -699,7 +699,7 @@ export function FlatGame({
       if (portal.kind === 'lift' && useLiftRide.getState().begin(portal)) return;
       take(portal, performance.now(), landingFor(portal));
     },
-    [take, refuse, clock, inMend, pushToast, interior, characterId],
+    [take, refuse, inMend, pushToast, interior, characterId],
   );
 
   /** A refusal is read and then gone; it does not sit on screen. */

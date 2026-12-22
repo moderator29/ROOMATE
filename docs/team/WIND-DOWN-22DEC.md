@@ -1,6 +1,6 @@
 # Session C: lanes wound down, 22 December 2026
 
-The founder asked for fewer agents. Motion (`t22-motion`) and homes with creation (`t22-world`) stay.
+The founder asked for fewer agents. Homes with creation (`t22-world`) is the one lane that stays.
 The other lanes are queued in this order: garments, commerce, backend. Controls' remainder goes to the HUD agent.
 Each lane's own note is `docs/team/handoff/<lane>.md` on its branch.
 
@@ -11,6 +11,7 @@ Each lane's own note is `docs/team/handoff/<lane>.md` on its branch.
 | design | `c3831df7a` | Ended. Router patch sent to the coordinator. The last creation changes are WIP and unfilmed. |
 | controls | `bb935154e` | Ended. For the HUD agent, after motion and HUD land. `first-minute.spec` does not pass yet. |
 | commerce | `bc853e507` | Ended. The shop works for one player on one device. The pill fix is a patch on that branch, not in its code. |
+| motion | `0f7592cef` | Ended in the second cut. `d1a462085` is what was joined; after it only patches, a draft script and the note. |
 
 ## Not in the lanes' own notes
 
@@ -29,3 +30,7 @@ Each lane's own note is `docs/team/handoff/<lane>.md` on its branch.
 
 - **Night drinks:** the coordinator said yes. Take `docs/team/patches/commerce-night-drinks.patch` from `t22-commerce`,
   and add the test it lacks. Not part of the 22 December joining round.
+
+## Lag
+
+Motion's list is in `docs/team/handoff/motion.md` on `t22-motion`; the raw numbers are in `docs/team/lag/` here.

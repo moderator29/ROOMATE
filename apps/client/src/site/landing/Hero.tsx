@@ -7,18 +7,19 @@
  * page leaves, the street comes closer and the words sink behind it.
  */
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { cx } from '../../ui/cx.ts';
 import { vars } from '../../ui/style.ts';
 import { HERO } from '../copy/landing.ts';
 import { useSiteAccount } from '../account/siteAccount.ts';
-import { useScene } from '../day/useScene.ts';
+import { lessMotion, useScene } from '../day/useScene.ts';
 import { HERO_CAST, HERO_SCENE, HERO_SPOTS } from '../media/landingPictures.ts';
 import { placed } from '../media/place.ts';
 import place from '../media/place.module.css';
 import scene from '../media/scene.module.css';
 import { TwoWay } from '../media/TwoWay.tsx';
 import { PlayKey } from '../PlayKey.tsx';
+import { Snowfall } from './Snowfall.tsx';
 import styles from './hero.module.css';
 
 export function Hero(): React.JSX.Element {
@@ -44,6 +45,22 @@ export function Hero(): React.JSX.Element {
     0,
   );
 
+  /* A mouse looks a little way round the raccoons: the street moves less than they do. */
+  useEffect(() => {
+    const node = section.current;
+    if (node === null || lessMotion() || !window.matchMedia('(pointer: fine)').matches) return;
+    const look = (event: PointerEvent): void => {
+      const x = event.clientX / window.innerWidth - 0.5;
+      const y = event.clientY / window.innerHeight - 0.5;
+      node.style.setProperty('--look-x', x.toFixed(3));
+      node.style.setProperty('--look-y', y.toFixed(3));
+    };
+    node.addEventListener('pointermove', look, { passive: true });
+    return () => {
+      node.removeEventListener('pointermove', look);
+    };
+  }, []);
+
   return (
     <section
       ref={section}
@@ -53,7 +70,7 @@ export function Hero(): React.JSX.Element {
       data-testid="site-hero"
     >
       <div className={cx(scene.stage, styles.stage)} data-scene="">
-        <div ref={back} className={cx(scene.box, styles.box)}>
+        <div ref={back} className={cx(scene.box, styles.box, styles.street)}>
           <TwoWay picture={HERO_SCENE} alt="" className={scene.picture} first />
         </div>
         <span className={styles.dawn} aria-hidden="true" />
@@ -112,6 +129,8 @@ export function Hero(): React.JSX.Element {
             );
           })}
         </div>
+
+        <Snowfall />
 
         <div className={styles.words}>
           <p className={styles.turn}>{HERO.turn}</p>

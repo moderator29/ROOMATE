@@ -151,6 +151,41 @@ export const COMING = {
   ] satisfies readonly RoadmapItem[],
 } as const;
 
+/**
+ * Coming back. The game counts real days: one is kept when a signed-in
+ * player finishes a day in the flat. The days that pay, and how much, are
+ * `DAILY_STREAK`; `story.test.ts` holds these to it.
+ */
+export const TOMORROW = {
+  title: 'Come back tomorrow.',
+  lede: 'Sign in, finish one day in the flat, and a page comes off. Real days. You may miss one a week.',
+  paidLabel: 'Days in a row that pay, once each',
+  after: (days: number): string => `coins, day ${String(days)}`,
+  day: 'Day',
+  coins: 'coins',
+  tear: 'Tear off a page of the calendar',
+  pages: [
+    { day: 1, who: 'boss', coins: null, line: 'You moved in. Nobody helped with the boxes.' },
+    { day: 2, who: 'freeloader', coins: null, line: 'You came back. They acted surprised.' },
+    { day: 3, who: 'nightowl', coins: 15, line: 'Somebody made you tea. It was your tea.' },
+    { day: 7, who: 'freeloader', coins: 40, line: 'A whole week. You have a side of the sofa.' },
+    { day: 14, who: 'bosslady', coins: 90, line: 'They have started blaming you by name.' },
+    {
+      day: 30,
+      who: 'boss',
+      coins: 200,
+      line: 'A month. The rota has your name on it. Only yours.',
+    },
+    { day: 60, who: 'nightowl', coins: 450, line: 'You know which stair creaks, and why.' },
+    {
+      day: 100,
+      who: 'freeloader',
+      coins: 800,
+      line: 'A hundred days. It was your breakfast all along.',
+    },
+  ],
+} as const;
+
 export interface NewsItem {
   readonly id: string;
   readonly date: string;
@@ -163,6 +198,8 @@ export interface NewsItem {
 /** Real updates from the studio's own log (docs/DECISIONS.md), newest first. */
 export const NEWS = {
   title: 'Said on the stairs',
+  /** Shown only on a story less than seven days old on the reader's own clock. */
+  fresh: 'This week',
   items: [
     {
       id: 'upright',

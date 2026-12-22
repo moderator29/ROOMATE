@@ -13,6 +13,7 @@ import { Flat } from './Flat.tsx';
 import { Gameplay } from './Gameplay.tsx';
 import { News } from './News.tsx';
 import { Together } from './Together.tsx';
+import { Tomorrow } from './Tomorrow.tsx';
 import { WorldExplorer } from './WorldExplorer.tsx';
 
 export function Below(): React.JSX.Element {
@@ -29,6 +30,7 @@ export function Below(): React.JSX.Element {
       <Gameplay />
       <Together />
       <Coming />
+      <Tomorrow />
       <News />
       <EarlyAccess />
       <FaqBlock />

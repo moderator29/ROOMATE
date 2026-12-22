@@ -9,6 +9,13 @@ import { SectionHead } from './SectionHead.tsx';
 import shared from './sections.module.css';
 import styles from './news.module.css';
 
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+
+function isFresh(dateTime: string): boolean {
+  const age = Date.now() - Date.parse(dateTime);
+  return age >= 0 && age < WEEK_MS;
+}
+
 export function News(): React.JSX.Element {
   return (
     <section id="s-news" className={shared.section} aria-labelledby="news-title">
@@ -19,6 +26,7 @@ export function News(): React.JSX.Element {
             <summary className={styles.headline}>
               <h3 className={styles.title}>{item.title}</h3>
               <time className={styles.date} dateTime={item.dateTime}>
+                {isFresh(item.dateTime) ? <b>{NEWS.fresh}</b> : null}
                 {item.date}
               </time>
             </summary>

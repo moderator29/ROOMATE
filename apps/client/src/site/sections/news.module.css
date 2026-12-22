@@ -93,3 +93,9 @@
     animation: none;
   }
 }
+
+.date b {
+  margin-right: 0.8em;
+  color: var(--site-text);
+  font-weight: 750;
+}

@@ -35,6 +35,7 @@ export const STOPS = [
   { id: 's-gameplay', at: 15 * 60, label: 'Things that happen' },
   { id: 's-together', at: 18 * 60, label: 'Rent day' },
   { id: 's-coming', at: 20 * 60, label: 'What is coming' },
+  { id: 's-tomorrow', at: 21 * 60, label: 'Tomorrow' },
   { id: 's-news', at: 22 * 60, label: 'News' },
   { id: 's-early', at: 23 * 60 + 30, label: 'Early access' },
   { id: 's-faq', at: 27 * 60, label: 'Questions' },

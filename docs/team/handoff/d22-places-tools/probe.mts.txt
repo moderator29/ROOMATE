@@ -1,5 +1,5 @@
-import { flag, launch, seedScript } from '/home/user/ROOMATE/.claude/worktrees/d22-places/tools/perf/browser.ts';
-import { TIER_QUALITY } from '/home/user/ROOMATE/.claude/worktrees/d22-places/packages/content/src/perf/budgets.ts';
+import { flag, launch, seedScript } from '/home/user/lanes/places/tools/perf/browser.ts';
+import { TIER_QUALITY } from '/home/user/lanes/places/packages/content/src/perf/budgets.ts';
 const at = flag('at') ?? 'galleria';
 const secs = Number(flag('secs') ?? '75');
 const b = await launch();
@@ -7,9 +7,15 @@ const c = await b.newContext({ viewport: { width: 195, height: 422 }, hasTouch: 
 const page = await c.newPage();
 page.on('pageerror', (e) => console.log('PAGEERROR', e.message.slice(0, 400), (e.stack ?? '').slice(0, 600)));
 page.on('console', (m) => { if (m.type() !== 'debug' && !m.text().includes('ReadPixels')) console.log(m.type(), m.text().slice(0, 700)); });
+await page.addInitScript('performance.setResourceTimingBufferSize(20000)');
 await page.addInitScript(seedScript(TIER_QUALITY.mid));
+if (process.argv.includes('--loose')) await page.route('**/src/main.tsx*', async (route) => { const r = await route.fetch(); const body = (await r.text()).replace(/StrictMode/g, (m, i, all) => m); const loose = body.replace(/_jsxDEV\(StrictMode,|jsxDEV\(StrictMode,/g, (m) => m.replace('StrictMode', 'Symbol.for("react.fragment")')); console.log('LOOSE', loose !== body); await route.fulfill({ response: r, body: loose }); });
 await page.goto(`http://127.0.0.1:5378/?at=${at}&debug=1#play`, { timeout: 100000 });
 const t0 = Date.now();
+await page.evaluate(`(async()=>{ let m=null; for(let i=0;i<400&&!m;i++){ const u=performance.getEntriesByType('resource').map(r=>r.name).find(n=>/deps\\/postprocessing/.test(n)); if(u) m=await import(u); else await new Promise(d=>setTimeout(d,20)); }
+ Error.stackTraceLimit=80; const P=m.EffectComposer.prototype; let n=0; const ids=new WeakMap(); const id=(c)=>{ if(!ids.has(c)) ids.set(c,++n); return ids.get(c); };
+ for (const k of ['dispose']) { const o=P[k]; P[k]=function(...a){ console.info('COMPOSER '+k+' #'+id(this)+' t='+Math.round(performance.now())+' '+(new Error().stack||'').split('\\n').slice(2,80).map(l=>l.trim().replace(/https?:[^ ]*\\//,'')).join(' < ')); return o.apply(this,a); }; } })()`).catch((e)=>console.log('patch', e.message.slice(0,300)));
+
 const look = `(async () => {
   const w = await import('/src/perf/worldLoad.ts');
   const url = performance.getEntriesByType('resource').map((r) => r.name).find((n) => n.includes('react-three_fiber'));
@@ -19,13 +25,13 @@ const look = `(async () => {
     const s = root.store.getState(); const kids = [];
     const count = (o) => { let n = 0; o.traverseVisible((x) => { if (x.isMesh) n += 1; }); return n; };
     for (const k of s.scene.children) kids.push([k.type, k.name, k.visible, count(k)]);
-    out.roots.push({ frameloop: s.frameloop, priority: s.internal.priority, active: s.internal.active, subs: s.internal.subscribers.map((x) => x.priority).filter(Boolean), kids, cam: s.camera.position.toArray().map((n) => +n.toFixed(2)), lost: s.gl.getContext().isContextLost(), programs: s.gl.info.programs?.length, frame: s.gl.info.render.frame });
+    out.roots.push({ frameloop: s.frameloop, priority: s.internal.priority, active: s.internal.active, subs: s.internal.subscribers.filter((x) => x.priority > 0).map((x) => [x.priority, String(x.ref.current).slice(0, 160)]), nsubs: s.internal.subscribers.length, auto: s.gl.info.autoReset, calls: s.gl.info.render.calls, kids, cam: s.camera.position.toArray().map((n) => +n.toFixed(2)), lost: s.gl.getContext().isContextLost(), programs: s.gl.info.programs?.length, frame: s.gl.info.render.frame });
   }
   return JSON.stringify(out);
 })()`;
 while (Date.now() - t0 < secs * 1000) {
-  await page.waitForTimeout(12000);
+  await page.waitForTimeout(6000);
   console.log(Math.round((Date.now() - t0) / 1000), await page.evaluate(look).catch((e: Error) => e.message.slice(0, 300)));
 }
-await page.screenshot({ path: '/tmp/claude-0/s/645978994928/scratchpad/probe-' + at + '.png' }).catch(() => 0);
+await page.screenshot({ path: '/tmp/claude-0/s/044474819786/scratchpad/places/probe-' + at + '.png' }).catch(() => 0);
 await b.close();

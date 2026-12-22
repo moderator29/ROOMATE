@@ -10,8 +10,7 @@ showpiece: light through the atrium, dark accents, stocked fronts, shoppers with
 to go, one joke a floor. Every place keeps its id, position, entrance, hours and one-line
 identity in content for the map lane.
 
-**No item is finished. No picture of the mall in the game has ever been seen, and no
-number has been measured in the game.**
+**No item is finished.** First pictures of the mall in the game: `docs/screens/d22-places/mall/`.
 
 ## Done and checked
 
@@ -39,15 +38,32 @@ number has been measured in the game.**
   this checkout left out; `crowdSpacing` is a timing test, 16.7 ms against 12, on a loaded
   machine. Neither has been re-run on a quiet one.
 
-## The first thing to solve: the mall draws black
+## Solved: why the mall drew black (22 December, session E)
 
-`?at=galleria-atrium` on the camera view, before `6701ed88`: after 140 s the HUD is up, the
-frame counter is at 5791, and the renderer reports 0 draw calls and 0 triangles. The
-cause is **not known**. It may be a real fault a player would meet. `WorldWarmUp` gives up
-at 20 s, so a slow shader build alone does not explain it. `FloorProbe` running behind the
-loading card is a suspect, not a finding. `probe.mts` prints the load stage, whether
-drawing is held, the frame priorities, mesh counts and page errors every 12 s. It has never
-run: its first go in the queue was lost to my mistake (top-level await in a `.ts` file).
+Two faults, neither of them the suspects named before (`FloorProbe`, `WorldWarmUp`).
+
+1. **Black, 0 draw calls. Development builds only.** `PostStack` made its composer in a
+   memo and disposed it in an effect. React's StrictMode replays the effects of whatever
+   mounts after the canvas, so the replay disposed the composer (which empties its passes)
+   and nothing made another: it went on holding the frame and drew nothing. The flat's
+   stack mounts with its canvas, which React does not replay. Shown by running the old code
+   with only StrictMode taken out of the served page: it drew. Now one effect builds and
+   disposes it. `render/postStack.test.ts`.
+2. **No shoppers. A player would have met this one.** `Crowd` tested people in the mall's
+   metres against a frustum in the world's. `life/localFrustum.ts` and its test.
+
+## Measured in the game, 390x844, mid tier, 14:10, the base's camera (not `t22-controls`)
+
+| Floor   | Calls (limit 150) | Triangles (limit 300,000) |
+| ------- | ----------------- | ------------------------- |
+| Ground  | 207               | 416,313                   |
+| Level 1 | 135               | 319,661                   |
+| Level 2 | 221               | 615,061                   |
+
+`cost.mts.txt` lists what draws them; it sums two frames, so halve its rows, and it reads
+before the crowd's models are in. The socks are 24,288 triangles, and the same again in
+the shadow map, on every floor. The atrium's sun and backdrop come from the street's
+`outdoorSky(hour, 'bright')` (`MallLight.tsx`), which the frame lane is replacing.
 
 ## Commands
 

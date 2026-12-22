@@ -40,6 +40,7 @@ import { ktx2LoaderFor } from './gltfLoaders.ts';
 import { followFur } from '../scene/furLife.ts';
 import { SHADOW_ONLY_LAYER, takesShadowOnly } from '../render/shadowOnly.ts';
 import { FAR_LEVEL } from '../scene/normaliseCharacter.ts';
+import { bodyReady } from '../scene/bodyReady.ts';
 import { mendWeights } from '../scene/tailWeights.ts';
 import { perfStats } from './stats.ts';
 
@@ -188,7 +189,10 @@ function farScene(url: string, gl: WebGLRenderer): Promise<Object3D> {
   const loader = new GLTFLoader()
     .setMeshoptDecoder(MeshoptDecoder)
     .setKTX2Loader(ktx2LoaderFor(gl));
-  const promise = loader.loadAsync(url).then((gltf) => gltf.scene);
+  const promise = loader.loadAsync(url).then(async ({ scene }) => {
+    await bodyReady(scene);
+    return scene;
+  });
   fetched.set(url, promise);
   return promise;
 }

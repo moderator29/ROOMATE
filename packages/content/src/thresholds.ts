@@ -33,9 +33,11 @@ export const THRESHOLD_PICTURE = { ratio: 5 / 3, tallShare: 0.45, tallBelow: 0.7
 
 /**
  * How long a door stays shut before it says something, in milliseconds. It
- * never opens because time ran out: only a drawn place opens it.
+ * never opens because time ran out: only a drawn place opens it. Slow counts
+ * from when the wait began. Stuck counts from the last thing that arrived,
+ * and comes sooner when a file is known to have failed.
  */
-export const THRESHOLD_WAIT = { slowMs: 15_000, stuckMs: 40_000 } as const;
+export const THRESHOLD_WAIT = { slowMs: 15_000, stuckMs: 90_000, failedMs: 15_000 } as const;
 
 export const THRESHOLDS = {
   /** Number 14, third floor: the front door of 3B, and everybody's shoes. */

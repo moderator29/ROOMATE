@@ -6,7 +6,6 @@
 
 .list {
   composes: list from '../../ui/panelRow.module.css';
-  margin-bottom: var(--rm-sp-3);
 }
 
 .row {

@@ -10,6 +10,7 @@ import { Sheet } from '../../ui/index.ts';
 import { List, Row } from '../../kit/index.ts';
 import { useRouter } from '../../state/router.ts';
 import { Pockets } from '../../screens/parts/Pockets.tsx';
+import styles from './pockets.module.css';
 
 export interface PocketsSheetProps {
   readonly open: boolean;
@@ -21,18 +22,20 @@ export function PocketsSheet({ open, onClose }: PocketsSheetProps): React.JSX.El
   return (
     <Sheet open={open} title={t('flat.pockets.title')} onClose={onClose} testId="pockets-sheet">
       <Pockets onUsed={onClose} />
-      <List>
-        <Row
-          icon={Refrigerator}
-          title={larderText('larder.title')}
-          detail={t('flat.pockets.larder')}
-          onClick={() => {
-            onClose();
-            go('larder');
-          }}
-          testId="pockets-larder"
-        />
-      </List>
+      <div className={styles.end}>
+        <List>
+          <Row
+            icon={Refrigerator}
+            title={larderText('larder.title')}
+            detail={t('flat.pockets.larder')}
+            onClick={() => {
+              onClose();
+              go('larder');
+            }}
+            testId="pockets-larder"
+          />
+        </List>
+      </div>
     </Sheet>
   );
 }

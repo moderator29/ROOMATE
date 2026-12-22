@@ -383,7 +383,7 @@
   top: 0;
   left: 0;
   will-change: transform;
-  opacity: calc(1 - var(--off, 0));
+  opacity: calc(1 - var(--off, 1));
   animation: bubbleIn var(--dur-base) var(--ease-back);
 }
 

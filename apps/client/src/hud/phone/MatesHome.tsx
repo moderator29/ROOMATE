@@ -38,8 +38,10 @@ export function MatesHome({
   onTogether,
   onWalkTo,
 }: MatesHomeProps): React.JSX.Element {
-  const roommates = useGameStore((s) => s.roommates);
+  const household = useGameStore((s) => s.roommates);
   const agents = useGameStore((s) => s.agents);
+  /* The household lists the player too, who is not a mate of his own. */
+  const roommates = household.filter((mate) => agents.some((agent) => agent.id === mate.id));
   const said = useLastSaid();
   const openDirect = usePhoneBook((s) => s.openDirect);
   const openChat = usePhone((s) => s.openChat);

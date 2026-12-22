@@ -20,6 +20,10 @@ export interface WorldLoad {
   readonly fraction: number;
   /** The flat's curtain (`hud/Curtain.tsx`) is over the room: true until it has fully lifted. */
   readonly curtainUp: boolean;
+  /** Goes up each time anything at all arrives, even when the bar cannot move for it. */
+  readonly news: number;
+  /** A file asked for since `begin` will not come. */
+  readonly failed: boolean;
 }
 
 /** What share of the bar each stage fills, in order. */
@@ -29,11 +33,22 @@ export const useWorldLoad = create<WorldLoad>(() => ({
   stage: 'code',
   fraction: 0,
   curtainUp: false,
+  news: 0,
+  failed: false,
 }));
+
+/* What the last progress said, to tell a new count from the same one again. */
+let counted = '';
 
 /** A new world is on its way: the bar starts again. */
 export function beginWorld(stage: 'code' | 'files'): void {
-  useWorldLoad.setState({ stage, fraction: stage === 'code' ? 0 : SHARE.code });
+  counted = '';
+  useWorldLoad.setState((now) => ({
+    stage,
+    fraction: stage === 'code' ? 0 : SHARE.code,
+    news: now.news + 1,
+    failed: false,
+  }));
 }
 
 /** How much of a stage is done. `total` 0 means nothing was asked for yet. */
@@ -43,9 +58,19 @@ export function worldProgress(stage: 'files' | 'shaders', done: number, total: n
   const part = total === 0 ? 0 : Math.min(1, done / total);
   const reached =
     stage === 'files' ? SHARE.code + SHARE.files * part : 1 - SHARE.shaders * (1 - part);
-  const fraction = Math.max(now.fraction, reached);
-  if (fraction === now.fraction && stage === now.stage) return;
-  useWorldLoad.setState({ stage, fraction });
+  const count = `${stage} ${String(done)}`;
+  if (count === counted) return;
+  counted = count;
+  useWorldLoad.setState({
+    stage,
+    fraction: Math.max(now.fraction, reached),
+    news: now.news + 1,
+  });
+}
+
+/** One of its files will not come. The rest still may, and may be enough. */
+export function worldFailed(): void {
+  if (worldPending()) useWorldLoad.setState({ failed: true });
 }
 
 export function worldReady(): void {

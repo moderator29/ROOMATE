@@ -1386,10 +1386,11 @@
  * this is out of shot. The words are not lost — the same line is drawn in
  * the middle stack instead — so this one simply stops taking up the room.
  * Driven through the custom property rather than an attribute selector, the
- * same way the nameplates fade.
+ * same way the nameplates fade. Unseen until it has been placed once: a line
+ * said while the picture stands still would sit in the corner under the bars.
  */
 .sayAnchor {
-  opacity: calc(1 - var(--off, 0));
+  opacity: calc(1 - var(--off, 1));
 }
 
 /* --- the time of day, in the furniture ----------------------------------- */

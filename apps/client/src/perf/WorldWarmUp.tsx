@@ -38,7 +38,14 @@ import { useGraphicsTier } from '../render/graphicsTier.ts';
 import { holdPlayable, playerLoading } from './playerFirst.ts';
 import { sendSome, texturesUnder } from './sendTextures.ts';
 import { firstUse, whenDrawn, type FirstUse } from './firstUse.ts';
-import { beginWorld, holdDrawing, setWarming, worldProgress, worldReady } from './worldLoad.ts';
+import {
+  beginWorld,
+  holdDrawing,
+  setWarming,
+  worldFailed,
+  worldProgress,
+  worldReady,
+} from './worldLoad.ts';
 
 /** How long nothing may be loading before the files count as here, in milliseconds. */
 const QUIET_MS = 150;
@@ -58,7 +65,7 @@ function listen(): void {
   listening = true;
   const manager = DefaultLoadingManager;
   /* Whoever listened first still hears. three's types call these set; they start out undefined. */
-  const { onStart, onProgress, onLoad }: Partial<typeof manager> = manager;
+  const { onStart, onProgress, onLoad, onError }: Partial<typeof manager> = manager;
   manager.onStart = (url, loaded, total): void => {
     files.loading = true;
     onStart?.(url, loaded, total);
@@ -72,6 +79,10 @@ function listen(): void {
     files.loading = false;
     files.quietSince = performance.now();
     onLoad?.();
+  };
+  manager.onError = (url): void => {
+    worldFailed();
+    onError?.(url);
   };
 }
 listen();

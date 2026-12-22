@@ -22,6 +22,7 @@ export const SHELL_COPY = {
   'boot.label.nearly': 'Nearly there',
   'boot.label.ready': 'Ready',
   'boot.label.slow': 'A slow line tonight. Still coming.',
+  'arrival.stuck.line': 'This door is stuck. Our fault, not yours.',
   'boot.aria.loading': 'Loading',
   'nav.back': 'Go back',
 
@@ -719,6 +720,7 @@ export const SHELL_COPY = {
    * because they are not visible on the page, and which a screen reader
    * reads out in English to a player using the game in any other language.
    */
+  'brand.name': 'ROOMATE',
   'kit.wordmark.full': 'ROOMATE, Life in the Trenches',
   'kit.wordmark.tagline': 'Life in the Trenches',
   'kit.sheet.close': 'Close',

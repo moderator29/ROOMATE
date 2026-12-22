@@ -6,7 +6,8 @@
  * Each stop is a slim steel pole on the kerb line with the route flag (a
  * bus pictogram and the line's letter) and a two-sided dot-matrix panel
  * turned along the pavement, so it is read walking up and never blocks the
- * way. The panel redraws once a sim minute from `tailwayDeparturesAt`, so
+ * way. The panel redraws once a sim minute from `tailwayDeparturesAt`, when
+ * he is near enough to read it and never two in one frame, so
  * what a player reads at Block Gate is exactly when the coach comes.
  *
  * Shelters, seats and the coach itself pulling in are queue item Q7.
@@ -24,6 +25,10 @@ const ROWS = 3;
 const PANEL_WIDTH = 1.25;
 const POLE_HEIGHT = 3.2;
 const DAY = 1440;
+/** Past this, in metres, a panel a little over a metre wide is a few pixels: it keeps what it last said. */
+const READABLE_M = 40;
+/** The frame a panel was last drawn in: each takes a few milliseconds, and there are several. */
+let drawnIn = -1;
 
 /** The game's clock as an absolute sim minute. */
 function nowMinute(): number {
@@ -45,10 +50,13 @@ interface KerbBoardProps {
 function KerbBoard({ stopId, name, x, z, materials }: KerbBoardProps): React.JSX.Element | null {
   const surface = useMemo(() => boardSurface(ROWS), []);
   const shown = useRef(Number.NaN);
-  useFrame(() => {
+  useFrame(({ camera, gl }) => {
     if (surface === null) return;
     const minute = nowMinute();
     if (Math.floor(minute) === shown.current) return;
+    const far = Math.hypot(camera.position.x - x, camera.position.z - z) > READABLE_M;
+    if ((far && !Number.isNaN(shown.current)) || drawnIn === gl.info.render.frame) return;
+    drawnIn = gl.info.render.frame;
     shown.current = Math.floor(minute);
     const board = tailwayDeparturesAt(stopId, minute, ROWS);
     drawBoard(surface.canvas, board, name, clockAt(minute), ROWS);

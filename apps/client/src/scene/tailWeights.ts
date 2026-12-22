@@ -20,6 +20,8 @@
  * glasses that are part of the art slid off it (22 December). From the head
  * joint up it is all head, blended in over the jaw.
  *
+ * The armpits are `armpitWeights.ts`.
+ *
  * Cloth lifted off a raccoon has the same faults the other way about: the
  * collar carries some of the head and nods with it. A collar sits on the
  * shoulders, so cloth hands the head's and the neck's share to the chest.
@@ -34,6 +36,7 @@ import {
   type Object3D,
   type TypedArray,
 } from 'three';
+import { easeArmpits } from './armpitWeights.ts';
 
 /** Behind the leg bones by these shares of his height the fur is leg, and tail. */
 const TAIL_FROM = 0.085;
@@ -317,6 +320,8 @@ export function mendSkin(mesh: SkinnedMesh, of: 'body' | 'cloth', tall?: number)
   else settleCollar(mesh);
   hangTail(mesh, height);
   if (of === 'body') partFeet(mesh);
+  /* After the feet: closing them gives the mesh new vertices. */
+  easeArmpits(mesh, height);
   geometry.getAttribute('skinWeight').needsUpdate = true;
   geometry.getAttribute('skinIndex').needsUpdate = true;
 }

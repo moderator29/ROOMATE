@@ -77,6 +77,28 @@ export const GAIT_FEEL = {
   /** The head dips with each step, radians, this share of a stride after the foot lands. */
   headBob: 0.055,
   headLate: 0.09,
+  /** How far into a step a heavy landing is deepest, as a share of the step (`GaitManner.thud`). */
+  thudPeak: 0.16,
+  /**
+   * Up and down a kerb. The body starts to rise `leadSeconds` before he is
+   * over it and gets there on a spring of `rate`; each foot stands on its own
+   * ground, looking `footAheadM` past itself so it clears the edge first.
+   */
+  kerb: {
+    leadSeconds: 0.1,
+    rate: 15,
+    footAheadM: 0.12,
+    /** The fastest a foot changes level, metres a second. */
+    footSpeed: 1.8,
+    /** A change of level under him bigger than this is a step and not a slope, metres. */
+    stepM: 0.05,
+    /** At this pace and over he hops it: this high, for this long. */
+    hopFrom: 2.9,
+    hopM: 0.06,
+    hopSeconds: 0.36,
+    /** Further than this in a frame and he was put there: no easing, metres. */
+    placedM: 1,
+  },
   /**
    * His manner is his from this speed up, metres a second: a stroll is where
    * a swagger is seen, so it does not wait for the trot.

@@ -28,7 +28,7 @@ What the system has no primitive for, on purpose: an uppercase label, a glass pa
 One rule, decided once:
 
 - **Ink is for anything drawn over the live world.** The HUD, a prompt beside an object, a toast, a quick sheet opened mid-play at night. Ink controls with light icons sit on any 3D frame and read.
-- **A sheet opened over play follows the clock.** Daylight by day, ink while the city's lamps are on (18:42 to 06:12, `LAMPS` in `packages/content`): the HUD's sheets, the quick shop, the Jar pulled up mid-play. It says `ground="clock"`. The ground is settled as the sheet opens and never turns over in the player's hands.
+- **A sheet opened over play follows the clock.** Daylight by day, ink while the city's lamps are on (`LAMPS`, by the light's hour: 16:39 to 06:12 on a winter clock, 18:24 to 06:12 in summer): the HUD's sheets, the quick shop, the Jar pulled up mid-play. It says `ground="clock"`. The ground is settled as the sheet opens and never turns over in the player's hands.
 - **One exception, the city map.** Its picture turns to night with the hour, so its own sheet and buttons turn with it, eased: `ground="clock-live"`, or `useGround('clock-live')` spread on whatever holds its buttons. No other full screen does this.
 - **Daylight is for anywhere the player stops to choose or read.** Title, sign-in, character creation, wardrobe, shops, wallet, map, settings, pause, every full screen, and every sheet that is not over play.
 - **The raccoon and the world supply the picture.** A full screen that has a raccoon or a place shows it, on a stage, with the interface on daylight beside or under it. A screen is never a stack of grey panels.

@@ -80,13 +80,14 @@ const SHOTS: readonly Shot[] = [
       { t: 44.2, pos: [-15, 3.4, 26.0], look: [-3, 1.0, 20.7], fov: 40 },
     ],
   },
+  /* Down the road between the two in front, over their shoulders, never from inside one of them. */
   {
     from: 44.2,
     to: 45.4,
     rel: true,
     keys: [
-      { t: 44.2, pos: [-0.34, 1.26, -0.2], look: [0.1, 1.0, 6], fov: 62 },
-      { t: 45.4, pos: [-0.33, 1.26, -0.15], look: [0.1, 1.0, 6], fov: 60 },
+      { t: 44.2, pos: [0, 1.4, -0.42], look: [0.02, 1.0, 6], fov: 62 },
+      { t: 45.4, pos: [0.01, 1.4, -0.36], look: [0.02, 1.0, 6], fov: 60 },
     ],
   },
   {

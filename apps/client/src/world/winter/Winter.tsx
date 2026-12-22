@@ -28,12 +28,15 @@ export function Winter({
   falling = true,
   sleet = false,
   clear = false,
+  cold = 1,
 }: {
   readonly falling?: boolean;
   /** Rain falling with the snow, and the street soaked. */
   readonly sleet?: boolean;
   /** A bright day: nothing falls, the snow lies, the air is clean. */
   readonly clear?: boolean;
+  /** How much of the winter's blue the air takes, 0 to 1: less while the sun is low (`coldOfAir`). */
+  readonly cold?: number;
 }): React.JSX.Element | null {
   const wetTo = sleet ? SLEET.wet : clear ? WINTER.wetClear : WINTER.wet;
   const scene = useThree((state) => state.scene);
@@ -77,7 +80,7 @@ export function Winter({
       if (own.current?.fog !== fog || moved) {
         own.current = { fog, colour: fog.color.clone(), density: fog.density };
       }
-      coldFog(own.current.colour, COLD, WINTER.fogMix, fog.color);
+      coldFog(own.current.colour, COLD, WINTER.fogMix * cold, fog.color);
       fog.density = own.current.density * (clear ? 1 : WINTER.fogDensityScale);
       wrote.current.colour.copy(fog.color);
       wrote.current.density = fog.density;

@@ -19,6 +19,7 @@
  * distance (`render/shadowOnly.ts`), so there the files are fetched at once.
  */
 
+import { handNameOf, jointMesh } from '../scene/handheld/pawJoints.ts';
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import {
@@ -97,6 +98,8 @@ export function attachLods(scene: Object3D, far: readonly Object3D[]): SkinnedMe
       mesh.scale.copy(lod.scale);
       mesh.bindMode = lod.bindMode;
       mesh.bind(skeleton, lod.bindMatrix.clone());
+      /* His fingers, where the near mesh has them: a far paw left open would let go of its bottle. */
+      if ([...bones.keys()].some((name) => handNameOf(name) !== name)) jointMesh(mesh);
       followFur(mesh, base.material);
       mesh.castShadow = base.castShadow;
       mesh.receiveShadow = base.receiveShadow;

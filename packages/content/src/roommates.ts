@@ -187,6 +187,29 @@ export const AI = {
   decisionFloorMinutes: 20,
   /** Two bodies using two things are never nearer than this, in metres: a body is 0.3 round. */
   elbowRoomM: 0.55,
+  /**
+   * Where two bodies do not fit abreast, and how they take turns
+   * (`packages/sim/src/ai/passage.ts`). Metres, but for the patience.
+   */
+  passage: {
+    /** A room no wider than this and at least this long is a passage. */
+    narrowM: 1.3,
+    longM: 3,
+    /** He makes way for somebody coming at him from this near. */
+    seesM: 3.6,
+    /** How far beyond the wall he waits, so his head is out of the way as well. */
+    recessM: 0.85,
+    /** The other one's way comes no nearer than this to where he waits. */
+    clearM: 0.6,
+    /** A doorway nearer the other one is used only within this share of the way to him. */
+    shareAhead: 0.35,
+    /** At a door this near its recess he waits before going in, for anybody this near it. */
+    atDoorM: 0.35,
+    crossM: 0.95,
+    arrivedM: 0.12,
+    /** Sim minutes he waits at the most: six seconds. */
+    patienceMinutes: 4,
+  },
   /** Added per roommate index, so the three never re-decide on the same tick. */
   staggerMinutes: 7,
   /**

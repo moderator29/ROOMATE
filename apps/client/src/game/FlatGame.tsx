@@ -43,7 +43,6 @@ import {
   OVERNIGHT_KEYED_DOORS,
   OVERNIGHT_ROOM_904,
   MEND_CROWD,
-  SEED_DISTRICT,
   interiorAt,
   levelOf,
   knockLine,
@@ -100,7 +99,9 @@ import { AdaptiveQuality } from '../perf/AdaptiveQuality.tsx';
 import { perfStats } from '../perf/stats.ts';
 import { PlaceTitle } from '../world/place/PlaceTitle.tsx';
 import { PlaceTransition } from '../world/place/PlaceTransition.tsx';
+import { fetched } from '../world/place/placeCode.ts';
 import { usePlace } from '../world/place/placeStore.ts';
+import { sceneFor } from './sceneFor.ts';
 import { useDriving } from '../state/driving.ts';
 import { useRouter } from '../state/router.ts';
 import { usePortals } from '../world/place/usePortals.ts';
@@ -215,10 +216,8 @@ const TrainRide = lazy(() =>
 );
 
 /* Gull Point, fetched only when a flight lands there (`state/trip.ts`). */
-const CoastPlay = lazy(() =>
-  loadChunk(() => import('../world/coast/play/CoastPlay.tsx')).then((m) => ({
-    default: m.CoastPlay,
-  })),
+const CoastPlay = fetched(() =>
+  loadChunk(() => import('../world/coast/play/CoastPlay.tsx')).then((m) => m.CoastPlay),
 );
 
 /** How many door-and-stair pills the prompt shows at once. Matches `MOST`. */
@@ -272,7 +271,7 @@ export function FlatGame({
   const inFlat = place === HOME_UNIT;
   /* The night showcase (the 3am thief) owns the flat, the camera and the cast while it plays. */
   const showcaseOn = useShowcase((s) => s.run !== null) && inFlat;
-  const outside = place === SEED_DISTRICT;
+  const outside = sceneFor(place) === 'street';
   const inMend = place === HOSPITAL;
   const inOvernight = isOvernightPlace(place);
   const inAirport = place === AIRPORT;
@@ -461,6 +460,7 @@ export function FlatGame({
   /* The chore's real body (`BODY_WORK`), phase by phase: one render per phase. */
   const actionClip = useGameStore((s) => s.action?.clip ?? null);
   const actionHeld = useGameStore((s) => s.action?.held ?? null);
+  const inHand = useGameStore((s) => s.inHand);
   /** The cushion the action in hand puts him on, when it is one you sit for. */
   const flatRest = useGameStore((s) => s.action?.rest ?? null);
   /* At the Mend the bed is the stay's, not the flat's: lying in bed one. */
@@ -679,7 +679,7 @@ export function FlatGame({
          */
         const neighbour = neighbourAtDoor(portal.objectId);
         if (neighbour !== null) {
-          const line = knockLine(neighbour, clock.minuteOfDay / 60);
+          const line = knockLine(neighbour, useGameStore.getState().clock.minuteOfDay / 60);
           const door = interior.objects.find((object) => object.id === portal.objectId);
           const spot = door === undefined ? null : knockSpot(door, characterId);
           if (spot === null) {
@@ -754,7 +754,7 @@ export function FlatGame({
             <CabinRide characterId={characterId} seat={seat} worn={outfit} />
           </Suspense>
         ) : away !== null ? (
-          <Suspense fallback={null}>
+          <Suspense key={tries} fallback={null}>
             <CoastPlay
               characterId={characterId}
               start={start}
@@ -812,6 +812,7 @@ export function FlatGame({
                     carrying={carrying}
                     clip={cooking ? 'cook' : actionClip}
                     held={actionHeld}
+                    inHand={inFlat ? inHand : null}
                   />
                 </CharacterSunburn>
               ) : null}

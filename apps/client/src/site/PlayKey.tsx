@@ -14,6 +14,8 @@ export interface PlayKeyProps {
   /** The game route to open on. */
   readonly route?: string | undefined;
   readonly size?: 'compact' | 'hero' | undefined;
+  /** `ink` for a way into the game that is not the screen's one gold key. */
+  readonly tone?: 'gold' | 'ink' | undefined;
   readonly className?: string | undefined;
   readonly testId?: string | undefined;
 }
@@ -22,6 +24,7 @@ export function PlayKey({
   label,
   route = 'play',
   size = 'hero',
+  tone = 'gold',
   className,
   testId,
 }: PlayKeyProps): React.JSX.Element {
@@ -38,7 +41,7 @@ export function PlayKey({
   return (
     <a
       href={`/play#${route}`}
-      className={cx(styles.key, styles[size], className)}
+      className={cx(styles.key, styles[size], tone === 'ink' && styles.ink, className)}
       onClick={onClick}
       data-testid={testId}
     >

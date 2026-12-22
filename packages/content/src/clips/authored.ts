@@ -10,6 +10,8 @@
  * Callers name a clip here and never a file: `Motion.clip` in the client.
  */
 
+import { EVERYDAY_CLIP_NAMES } from '../handheld/names.js';
+
 /** Generated clips some models carry. A model without one plays `idle`. */
 export const LIFE_CLIPS = [
   'look-around',
@@ -139,6 +141,8 @@ export const AUTHORED_CLIPS = [
   ...ACTING_CLIPS,
   ...CHORE_CLIP_NAMES,
   ...TRAVEL_CLIPS,
+  /* A thing in the paw, used the way a person uses it (`handheld/`, the everyday lane). */
+  ...EVERYDAY_CLIP_NAMES,
 ] as const;
 export type AuthoredClip = (typeof AUTHORED_CLIPS)[number];
 

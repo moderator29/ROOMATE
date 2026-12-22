@@ -17,27 +17,12 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { TIER_QUALITY, type DeviceTier } from '../../packages/content/src/perf/budgets.ts';
 import { flag, launch, seedScript } from './browser.ts';
+import { FIND_STORE, ROOTS } from './sceneStore.ts';
 import { PERF_SCENES } from './scenes.ts';
-
-const ROOTS = `(() => {
-  const roots = window.__fiberRoots = new Set();
-  window.__REACT_DEVTOOLS_GLOBAL_HOOK__ = { renderers: new Map(), supportsFiber: true, inject: () => 1,
-    onCommitFiberUnmount() {}, onPostCommitFiberRoot() {}, onCommitFiberRoot: (_, root) => { roots.add(root); } };
-})()`;
 
 /** Finds the scene's store and gives the page the ways to stop, draw and read a frame. */
 const BENCH = `(() => {
-  let state = null;
-  for (const root of window.__fiberRoots) {
-    const stack = [root.current.child];
-    while (stack.length && !state) {
-      const f = stack.pop(); if (!f) continue;
-      stack.push(f.sibling, f.child);
-      const o = f.stateNode && f.stateNode.object;
-      if (o && o.isObject3D && o.__r3f) state = o.__r3f.root;
-    }
-    if (state) break;
-  }
+  const state = ${FIND_STORE};
   if (!state) return null;
   const get = () => state.getState();
   const stamp = get().scene.getObjectByName('still-shadows');

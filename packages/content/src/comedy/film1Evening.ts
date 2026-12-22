@@ -12,11 +12,11 @@ import { CEILING_FIXTURES } from './film1Set.js';
 
 const THERMOSTAT: PlanPoint = [0.62, 1.55];
 const ROW_SPOT: PlanPoint = [2.35, 2.05];
-const GYM_SPOT: PlanPoint = [3.0, 2.0];
+const GYM_SPOT: PlanPoint = [3.2, 2.0];
 const SOFA_FRONT: PlanPoint = [5.75, 3.25];
-const BEHIND_SOFA_L: PlanPoint = [3.5, 4.75];
+const BEHIND_SOFA_L: PlanPoint = [3.3, 4.75];
 const BEHIND_SOFA_M: PlanPoint = [4.2, 4.8];
-const BEHIND_SOFA_R: PlanPoint = [4.9, 4.75];
+const BEHIND_SOFA_R: PlanPoint = [5.05, 4.75];
 const HALL: PlanPoint = [0.75, 2.7];
 
 const BILL_PAYER: readonly Blocking[] = [
@@ -37,10 +37,10 @@ const BILL_PAYER: readonly Blocking[] = [
   {
     from: 22.4,
     to: 25.0,
-    path: [ROW_SPOT, [3.2, 2.6], [3.0, 4.4], BEHIND_SOFA_L],
+    path: [ROW_SPOT, [3.2, 2.6], [3.0, 4.4], BEHIND_SOFA_M],
     expression: 'happy',
   },
-  { from: 25.0, to: 30.0, at: BEHIND_SOFA_L, facing: 180, clip: 'hug', expression: 'happy' },
+  { from: 25.0, to: 30.0, at: BEHIND_SOFA_M, facing: 180, clip: 'hug', expression: 'happy' },
 ];
 
 const GYM_BRO: readonly Blocking[] = [
@@ -100,10 +100,10 @@ const BOSS: readonly Blocking[] = [
   {
     from: 22.4,
     to: 25.6,
-    path: [[1.6, 2.6], [2.4, 3.0], [2.7, 4.5], BEHIND_SOFA_M],
+    path: [[1.6, 2.6], [2.4, 3.0], [2.7, 4.5], BEHIND_SOFA_L],
     expression: 'happy',
   },
-  { from: 25.6, to: 30.0, at: BEHIND_SOFA_M, facing: 180, clip: 'cheer', expression: 'happy' },
+  { from: 25.6, to: 30.0, at: BEHIND_SOFA_L, facing: 180, clip: 'cheer', expression: 'happy' },
 ];
 
 const LINES: readonly DirectedLine[] = [

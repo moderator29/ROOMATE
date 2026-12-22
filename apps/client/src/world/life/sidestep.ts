@@ -57,6 +57,10 @@ interface Going {
   here: boolean;
 }
 
+/** Seated, or behind a counter: they have nowhere to step to. */
+const staysPut = (person: CrowdPerson): boolean =>
+  person.activity === 'sitting' || person.id.startsWith('keeper-');
+
 export interface RoundLens {
   /** Moves whoever is passing the camera, in place in `people`; the people themselves are left as they were. */
   step(people: CrowdPerson[], lens: Ground, look: Ground, dt: number): void;
@@ -67,12 +71,19 @@ export interface RoundLens {
  * off at the corner of the picture. Whoever starts round it keeps their side
  * until they are past, however the camera turns, and is moved no faster than a
  * step, so stopping beside it or turning it moves nobody at once. Somebody who
- * was standing there already is left alone: they would slide as it moved.
+ * stands there already walks out of the way like anybody else: a passer-by
+ * waiting at a kerb filled a quarter of the phone when he arrived beside them.
+ * If the camera has only just come there they are over before the first
+ * picture. A keeper stays behind the counter.
  */
 export function createRoundLens(): RoundLens {
   const going = new Map<string, Going>();
+  let seen: ReadonlySet<string> = new Set();
+  let was: Ground | null = null;
   return {
     step(people, lens, look, dt) {
+      const cut = was === null || Math.hypot(lens.x - was.x, lens.z - was.z) > LENS_BERTH.cutM;
+      was = { x: lens.x, z: lens.z };
       const flat = Math.hypot(look.x, look.z);
       for (const one of going.values()) one.here = false;
       const dx = flat < 0.2 ? 0 : look.x / flat;
@@ -86,7 +97,8 @@ export function createRoundLens(): RoundLens {
         let one = going.get(person.id);
         const near = flat >= 0.2 && ahead < LENS_BERTH.fromM && ahead > -LENS_BERTH.behindM;
         if (one === undefined) {
-          if (!near || person.speed <= 0 || Math.abs(aside) >= LENS_BERTH.besideM) return;
+          if (!near || Math.abs(aside) >= LENS_BERTH.besideM) return;
+          if (person.speed <= 0 && (ahead > LENS_BERTH.standM || staysPut(person))) return;
           one = { side: aside < 0 ? -1 : 1, x: 0, z: 0, here: true };
           going.set(person.id, one);
         }
@@ -95,7 +107,7 @@ export function createRoundLens(): RoundLens {
         const toX = by * dz - one.x;
         const toZ = -by * dx - one.z;
         const far = Math.hypot(toX, toZ);
-        const share = far > most ? most / far : 1;
+        const share = far > most && !cut && seen.has(person.id) ? most / far : 1;
         one.x += toX * share;
         one.z += toZ * share;
         if (!near && far <= most) {
@@ -103,8 +115,20 @@ export function createRoundLens(): RoundLens {
           return;
         }
         if (one.x === 0 && one.z === 0) return;
-        people[i] = { ...person, x: person.x + one.x, z: person.z + one.z };
+        const [atX, atZ] = [person.x + one.x, person.z + one.z];
+        people[i] =
+          share < 1 && person.speed <= 0
+            ? {
+                ...person,
+                x: atX,
+                z: atZ,
+                speed: LENS_BERTH.stepMps,
+                activity: 'walking',
+                facing: Math.atan2(toX, toZ),
+              }
+            : { ...person, x: atX, z: atZ };
       });
+      seen = new Set(people.map(({ id }) => id));
       for (const [id, one] of going) if (!one.here) going.delete(id);
     },
   };

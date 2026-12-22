@@ -55,17 +55,23 @@ export function Final(): React.JSX.Element {
             <TwoWay picture={HERO_SCENE} alt="" className={scene.picture} />
           </div>
           <span className={styles.light} aria-hidden="true" />
-          <h2 id="final-title" className={cx(street.title, styles.title)}>
-            {FINAL.title}
-          </h2>
+          <div className={cx(scene.box, street.box, street.sky)}>
+            <h2 id="final-title" className={street.title}>
+              {FINAL.title}
+            </h2>
+          </div>
           <div className={cx(scene.box, street.box, street.front)}>
             <TwoWay picture={HERO_CAST} alt={FINAL.sceneLabel} className={scene.picture} />
           </div>
           <div className={cx(street.words, styles.words)}>
             <p className={street.turn}>{FINAL.turn}</p>
             <p className={street.lede}>{FINAL.lede}</p>
-            <div className={street.go}>
-              <PlayKey label={FINAL.play} className={street.play} testId="site-final-play" />
+            <div className={cx(street.go, styles.keys)}>
+              <PlayKey
+                label={FINAL.play}
+                className={cx(street.play, styles.play)}
+                testId="site-final-play"
+              />
               {signedIn ? null : (
                 <button
                   type="button"

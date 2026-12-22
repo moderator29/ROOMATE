@@ -58,20 +58,22 @@ export function Hero(): React.JSX.Element {
         </div>
         <span className={styles.dawn} aria-hidden="true" />
 
-        <h1
-          id="hero-title"
-          ref={title}
-          className={styles.title}
-          aria-label={HERO.headline.join(' ')}
-        >
-          {HERO.headline.map((word, index) => (
-            <span key={word} className={styles.word} aria-hidden="true">
-              <span className={styles.wordInner} style={vars({ '--i': String(index) })}>
-                {word}
+        <div className={cx(scene.box, styles.box, styles.sky)}>
+          <h1
+            id="hero-title"
+            ref={title}
+            className={styles.title}
+            aria-label={HERO.headline.join(' ')}
+          >
+            {HERO.headline.map((word, index) => (
+              <span key={word} className={styles.word} aria-hidden="true">
+                <span className={styles.wordInner} style={vars({ '--i': String(index) })}>
+                  {word}
+                </span>
               </span>
-            </span>
-          ))}
-        </h1>
+            ))}
+          </h1>
+        </div>
 
         <div
           ref={front}

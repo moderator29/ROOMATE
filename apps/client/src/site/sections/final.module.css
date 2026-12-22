@@ -22,10 +22,6 @@
   opacity: 0.88;
 }
 
-.title {
-  white-space: nowrap;
-}
-
 /* The dock has its whole height here, so the words stand above it. */
 .stage .words {
   bottom: var(--site-dock);
@@ -71,8 +67,19 @@
 
 @media (max-aspect-ratio: 3/5) {
   .create {
-    width: 100%;
-    min-height: 48px;
+    flex: none;
+    min-height: 64px;
+    padding: 0 16px;
+  }
+
+  .stage .play {
+    flex: 1;
+    width: auto;
+  }
+
+  .stage .keys {
+    flex-wrap: nowrap;
+    gap: 10px;
   }
 }
 
@@ -80,10 +87,6 @@
   .left b,
   .right b {
     font-size: 62vw;
-  }
-
-  .title {
-    white-space: normal;
   }
 }
 

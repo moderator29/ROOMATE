@@ -105,11 +105,11 @@ export const FACE_RIGS: Partial<Readonly<Record<CharacterId, FaceRig>>> = {
     },
   },
   boss: {
-    eye: { x: 0.15, y: 0.54, rx: 0.05, ry: 0.045, style: 'hidden', iris: 0x3a2418, lid: 0x302520 },
-    lens: { x: 0.16, y: 0.54, rx: 0.14, ry: 0.09, colour: 0x302520 },
-    brow: { x: 0.16, y: 0.645, colour: 0x2a211e },
+    eye: { x: 0.15, y: 0.54, rx: 0.05, ry: 0.045, style: 'hidden', iris: 0x3a2418, lid: 0x241711 },
+    lens: { x: 0.16, y: 0.54, rx: 0.14, ry: 0.09, colour: 0x241711 },
+    brow: { x: 0.16, y: 0.645, colour: 0x1f1411 },
     nose: { y: 0.44, rx: 0.068, ry: 0.025 },
-    mouth: { y: 0.38, halfWidth: 0.12, muzzle: 0xb08c77 },
+    mouth: { y: 0.38, halfWidth: 0.12, muzzle: 0x8e6049 },
     neutral: { mouthCurve: 0.6, mouthSkew: 0.15 },
     /* Calm smirk-anger: he never shouts. The brows come down and the smirk stays. */
     expressions: {

@@ -73,12 +73,17 @@ async function plainGlb(url: string): Promise<ArrayBuffer> {
   return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
 }
 
-/** Reads one shipped model with its skin, ready to pose. */
-export async function loadBody(url: string): Promise<LoadedBody> {
+/** One shipped file as the loader hands it over, less its textures. */
+export async function loadFile(url: string): Promise<GLTF> {
   const bytes = await plainGlb(url);
-  const gltf = await new Promise<GLTF>((done, fail) => {
+  return new Promise<GLTF>((done, fail) => {
     new GLTFLoader().parse(bytes, '', done, fail);
   });
+}
+
+/** Reads one shipped model with its skin, ready to pose. */
+export async function loadBody(url: string): Promise<LoadedBody> {
+  const gltf = await loadFile(url);
   /* The tail follows the hips on the source body, before anything is built from it. */
   tailOnHips(gltf.scene);
   /* Built from the source body and played on a clone of it, as in the game. */

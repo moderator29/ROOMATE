@@ -10,6 +10,7 @@
 import { fade, type MapPalette } from './colours.ts';
 import { onGround } from './paintGround.ts';
 import { screenX, screenY, type Projector } from './projection.ts';
+import type { Slices } from './slices.ts';
 import type { CityPoint, DrawnRoad } from './types.ts';
 
 type Ink = CanvasRenderingContext2D;
@@ -151,22 +152,29 @@ export function lampsAlong(road: DrawnRoad): readonly StreetLamp[] {
   return lamps;
 }
 
+/** This many pools are laid before a slice may end. */
+const SOME_POOLS = 40;
+
 /** The pools they stand in: soft at the edge, and flat on the ground. */
-export function paintPools(
+export function* poolSlices(
   ctx: Ink,
   p: Projector,
   lamps: readonly StreetLamp[],
   palette: MapPalette,
-): void {
+): Slices {
   const spot = spotOf(LAMP.light);
   if (spot === null) return;
   const r = LAMP.pool;
-  onGround(ctx, p, () => {
-    shining(ctx, () => {
-      ctx.globalAlpha = 0.62 * palette.light.dark;
-      for (const { pool } of lamps) ctx.drawImage(spot, pool.x - r, pool.z - r, r * 2, r * 2);
+  for (let from = 0; from < lamps.length; from += SOME_POOLS) {
+    onGround(ctx, p, () => {
+      shining(ctx, () => {
+        ctx.globalAlpha = 0.62 * palette.light.dark;
+        for (const { pool } of lamps.slice(from, from + SOME_POOLS))
+          ctx.drawImage(spot, pool.x - r, pool.z - r, r * 2, r * 2);
+      });
     });
-  });
+    yield;
+  }
 }
 
 /** One lamp standing in its place among the houses. */

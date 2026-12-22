@@ -32,6 +32,7 @@ import { meshopt, prune, resample, simplify, weld } from '@gltf-transform/functi
 import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
 import sharp from 'sharp';
 import { coveredPixels, fillGutters } from './fillGutters.ts';
+import { withImage } from '../characters/glbImage.ts';
 import { thinFigure } from './thinFigure.ts';
 import {
   CROWD_LOD,
@@ -95,19 +96,17 @@ async function main(): Promise<void> {
     const doc = await io.readBinary(readFileSync(resolve(source, `${id}.glb`)));
     const texture = await farTexture(doc);
     const file = resolve(out, `${id}.glb`);
-    /** The finished file, with its texture and its thinned figure. */
-    const finish = async (far: Document, said: string): Promise<void> => {
-      far.getRoot().listTextures()[0]?.setImage(texture).setMimeType('image/webp');
-      const lite = thinFigure(far, CROWD_LOD.liteTriangles);
-      far.getRoot().listMeshes()[0]?.setExtras({ lite });
-      const bytes = await io.writeBinary(far);
+    /** The finished file, with its texture and its thinned figure; every other byte as it was. */
+    const finish = async (far: Buffer, said: string): Promise<void> => {
+      const lite = thinFigure(await io.readBinary(far), CROWD_LOD.liteTriangles);
+      const bytes = withImage(far, texture, { lite });
       writeFileSync(file, bytes);
       process.stdout.write(
         `${id}: ${said}, ${String(lite.at.length / 3)} furthest off, ${bytes.byteLength} bytes\n`,
       );
     };
     if (texturesOnly) {
-      await finish(await io.readBinary(readFileSync(file)), 'texture filled');
+      await finish(readFileSync(file), 'texture filled');
       continue;
     }
     for (const clip of doc.getRoot().listAnimations()) {
@@ -136,9 +135,9 @@ async function main(): Promise<void> {
       prune({ keepAttributes: false, keepLeaves: false }),
       meshopt({ encoder: MeshoptEncoder, level: 'high' }),
     );
-    /* Written and read again: only then are its points in the order they keep. */
+    /* From the file as written: only then are its points in the order they keep. */
     await finish(
-      await io.readBinary(await io.writeBinary(doc)),
+      Buffer.from(await io.writeBinary(doc)),
       `${before} -> ${triangles(doc)} triangles`,
     );
   }

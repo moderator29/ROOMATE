@@ -181,6 +181,38 @@ for (const size of sizeList.split(',')) {
     );
     /* The follow, the arm and the fit all ease: give them their time. */
     await afterFrames(page, 26);
+    /*
+     * Never a picture of a raccoon on a timer: wait until his body is in the
+     * scene where the game says it is, drawn solid. A still taken before
+     * that proves nothing about the camera.
+     */
+    await page
+      .waitForFunction(
+        () => {
+          const host = window as unknown as {
+            __roomatePerf: { bodyX: number; bodyZ: number };
+            __roomateSkins?: () => {
+              at: number[];
+              hiddenBy: string[];
+              materials: { opacity: number; visible: boolean }[];
+            }[];
+          };
+          const skins = host.__roomateSkins?.();
+          if (skins === undefined) return true;
+          const { bodyX, bodyZ } = host.__roomatePerf;
+          return skins.some(
+            (skin) =>
+              Math.hypot((skin.at[0] ?? 0) - bodyX, (skin.at[2] ?? 0) - bodyZ) < 0.9 &&
+              skin.hiddenBy.length === 0 &&
+              skin.materials.every((m) => m.visible && m.opacity >= 0.99),
+          );
+        },
+        undefined,
+        { timeout: 60_000 },
+      )
+      .catch(() => {
+        console.log(`${place.id}: his body was not drawn solid within a minute`);
+      });
     const now = await reading(page);
     /* The body as drawn, when the page can say; the rig's own box of the intended height otherwise. */
     const drawn = await page.evaluate(

@@ -43,6 +43,7 @@ import { layoutRoads } from '../road/layout.ts';
 import { pedCrossings } from '../road/pedCrossings.ts';
 import { createSnowCrew } from './snowCrew.ts';
 import { createTerrace } from './terrace.ts';
+import { drivenCar, takeDrivenHorn } from '../presence/drivenCar.ts';
 import { createNudges } from './nudge.ts';
 import {
   reportCharacters,
@@ -117,6 +118,9 @@ function asCrowdVehicles(boxes: readonly Bounds[], out: CrowdVehicle[]): CrowdVe
       width: box.maxX - box.minX,
     });
   }
+  /* The one the player is driving, at its own heading. */
+  const driven = drivenCar();
+  if (driven !== null) out.push(driven);
   return out;
 }
 
@@ -250,7 +254,14 @@ export function CityLife({
     for (const person of sittersNear.current) all.push(person);
     reportCharacters(presence, all);
     /* Whoever an impatient car has crept up on, hopping back and telling it off. */
-    nudges.step(all, vehicles.current, frozen ? 0 : dt);
+    const driven = drivenCar();
+    const horn = takeDrivenHorn();
+    nudges.step(
+      all,
+      vehicles.current,
+      frozen ? 0 : dt,
+      driven === null ? null : { car: driven, horn },
+    );
     people.current = all;
 
     const strength = lampGlow(hour, stepped.snapshot.weather, LAMPS.onHour, LAMPS.offHour);

@@ -275,6 +275,11 @@ export function StreetScene({
     [kerb, riding],
   );
   const drivables = useMemo(() => drivablesOf(kerb), [kerb]);
+  /* The same list for the map's "your car is here" (`transit/driveNav.ts`). */
+  const setKerb = useDriving((s) => s.setKerb);
+  useEffect(() => {
+    setKerb(drivables);
+  }, [drivables, setKerb]);
   /* Owned vehicles with a model in the collection are drawn as that model
      by `HeroVehicles`; the rest stay in the fleet's instanced meshes. */
   const owned = useMemo(() => splitOwned(mine), [mine]);

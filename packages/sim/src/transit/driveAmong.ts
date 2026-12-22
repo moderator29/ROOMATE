@@ -13,8 +13,9 @@
  * boxes on the ground, and one decision a step.
  */
 
-import { DRIVE_FEEL, type VehicleKind } from '@roomate/content';
+import { DRIVE_FEEL, TRAFFIC, type VehicleKind } from '@roomate/content';
 import { circleHitsBounds, type Bounds, type Obstacles } from '../world/collision.js';
+import { corridorGap, stopShort, type CorridorCharacter } from './yield.js';
 import {
   bumpRadiusOf,
   driveIsClear,
@@ -171,4 +172,77 @@ export function stepDriveAmong(
   const held: DriveState = { ...state, facing: next.facing, steer: next.steer, speedMps: after };
   if (blockedBy(state, held, kind, world, near) === null) return { state: held, bump };
   return { state: { ...state, steer: next.steer, speedMps: after }, bump };
+}
+
+/** Metres from the bodywork to a point beside or in front of it; 0 inside. */
+function clearOfBody(state: DriveState, kind: VehicleKind, at: Spot): number {
+  const sin = Math.sin(state.facing);
+  const cos = Math.cos(state.facing);
+  const dx = at.x - state.x;
+  const dz = at.z - state.z;
+  const along = Math.max(0, Math.abs(dx * sin + dz * cos) - kind.length / 2);
+  const across = Math.max(0, Math.abs(dx * cos - dz * sin) - kind.width / 2);
+  return Math.hypot(along, across);
+}
+
+export interface PeopleStep {
+  readonly state: DriveState;
+  /** Somebody on foot is what is holding the car. */
+  readonly held: boolean;
+}
+
+/**
+ * The last word on a step: nobody on foot is ever driven through.
+ *
+ * Two kinds of somebody. One in the road ahead (or behind, reversing) is
+ * stopped short of, on the same curve the traffic brakes on (`stopShort`).
+ * One standing against the side of the car is not ahead of it: the car may
+ * pull away from them or straight past them, and may not swing into them.
+ * They used to count as a gap of nothing, so a passer-by leaning on the
+ * boot held a parked car at the kerb for good.
+ */
+export function stepPastPeople(
+  from: DriveState,
+  to: DriveState,
+  kind: VehicleKind,
+  people: readonly CorridorCharacter[],
+): PeopleStep {
+  const sin = Math.sin(from.facing);
+  const cos = Math.cos(from.facing);
+  const touch = TRAFFIC.yieldCorridor.characterRadiusM;
+  const ahead: CorridorCharacter[] = [];
+  for (const person of people) {
+    const along = (person.x - from.x) * sin + (person.z - from.z) * cos;
+    if (Math.abs(along) > kind.length / 2) {
+      ahead.push(person);
+      continue;
+    }
+    const near = clearOfBody(to, kind, person);
+    if (near < touch && near < clearOfBody(from, kind, person) - 1e-6) {
+      return { state: { ...from, steer: to.steer, speedMps: 0 }, held: true };
+    }
+  }
+  const gap = corridorGap(
+    {
+      x: from.x,
+      z: from.z,
+      facing: from.facing,
+      length: kind.length,
+      width: kind.width,
+      speedMps: to.speedMps,
+    },
+    ahead.filter((person) => {
+      /* Touching the end the car is moving away from is not in its way. */
+      const along = (person.x - from.x) * sin + (person.z - from.z) * cos;
+      return along * (to.speedMps < 0 ? -1 : 1) > 0;
+    }),
+  );
+  const state = stopShort(from, to, gap);
+  /* It rolls up to the stopping gap and never quite closes it, so held is
+     "all but stopped, this near somebody" and not "at the gap": asked that
+     way it was never true, and the horn never went. */
+  const held =
+    gap <= TRAFFIC.stopGapM + TRAFFIC.yieldCorridor.hornWithinM &&
+    Math.abs(state.speedMps) <= TRAFFIC.creepMps;
+  return { state, held };
 }

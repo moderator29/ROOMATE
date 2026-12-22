@@ -1,0 +1,38 @@
+/**
+ * A handle on the drive for the stills tools and the specs.
+ *
+ * Nothing we test on has a GPU, so a frame takes a second and fifty metres
+ * of road takes minutes. `pace` runs the same steps more times a frame: the
+ * same rule, the same street and the same stick, only sooner. Hung on the
+ * window under `?debug=1` on the dev server and nowhere else.
+ */
+
+import { useDriving } from '../../state/driving.ts';
+import { useWorldLoad } from '../../perf/worldLoad.ts';
+import { debugEnabled } from '../../perf/stats.ts';
+
+export interface DriveBench {
+  /** Seconds of driving per second of frame. 1 is the game. */
+  pace: number;
+  /** The mode, so a still can be taken from any kind of vehicle. */
+  readonly driving: typeof useDriving;
+  /** Whether the world is drawn yet: `stage` is `ready` when it is. */
+  readonly load: typeof useWorldLoad;
+}
+
+declare global {
+  interface Window {
+    __drive?: DriveBench;
+  }
+}
+
+const bench: DriveBench = { pace: 1, driving: useDriving, load: useWorldLoad };
+
+if (import.meta.env.DEV && typeof window !== 'undefined' && debugEnabled()) {
+  window.__drive = bench;
+}
+
+/** Seconds of driving for each second of frame: 1 outside the dev server. */
+export function drivePace(): number {
+  return import.meta.env.DEV ? bench.pace : 1;
+}

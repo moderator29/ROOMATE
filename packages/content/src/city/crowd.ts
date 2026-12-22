@@ -1548,6 +1548,32 @@ export const NUDGE_REACTION = {
 } as const;
 
 /**
+ * Getting out of the player's way. A driver the player is steering stops for
+ * anybody in the road and, held up, sounds the horn (`TRAFFIC.yieldCorridor`).
+ * On the horn whoever is in the way hops to the nearer side of the car, says
+ * so, and waits there until it has gone past. Nobody is ever touched.
+ */
+export const HOP_ASIDE = {
+  hopSeconds: 0.45,
+  hopUpM: 0.16,
+  /** Clear of the car's side by this much, metres, with their own width taken off. */
+  clearM: 0.45,
+  /** Stood aside at least this long, and at most this long if the car just sits there. */
+  seconds: 3,
+  mostSeconds: 12,
+  /** Gone past means its body is this far from being level with them, metres. */
+  pastM: 1,
+  lines: [
+    'Fine. After you.',
+    'I was going this way anyway.',
+    'All right, all right. Nice car.',
+    'You could say please.',
+    'One honk is plenty.',
+    'Going. Going. Gone.',
+  ],
+} as const;
+
+/**
  * The busy city's people furthest off, drawn as the welded far figure
  * (`crowdBake.ts`, `FarLite`): a few hundred triangles instead of eleven
  * hundred, where a figure is a dozen pixels. The coast has done this since

@@ -64,6 +64,7 @@ import {
   farPlaneFor,
   followFraction,
   pitchForAspect,
+  streetBearing,
 } from './cameraFraming.ts';
 import {
   STREET_REST,
@@ -570,21 +571,24 @@ export function CameraRig({
      */
     if (!manual && !indoors && blockers !== undefined && blockers.length > 0) {
       const now = performance.now();
-      if (now - yawCheckedAt.current > CAMERA_FEEL.wallEaseOutMs / 2) {
+      if (driveView.active || now - yawCheckedAt.current > CAMERA_FEEL.wallEaseOutMs / 2) {
         yawCheckedAt.current = now;
-        streetYaw.current = openCameraYaw(
-          blockers,
-          { x: look.current.x, y: look.current.y, z: look.current.z },
-          framed,
-          pitch,
-          [wantedYaw, wantedYaw + 90, wantedYaw + 180, wantedYaw + 270],
-          streetYaw.current,
+        const wanted = wantedYaw;
+        streetYaw.current = streetBearing(driveView.active, wanted, () =>
+          openCameraYaw(
+            blockers,
+            { x: look.current.x, y: look.current.y, z: look.current.z },
+            framed,
+            pitch,
+            [wanted, wanted + 90, wanted + 180, wanted + 270],
+            streetYaw.current,
+          ),
         );
       }
       wantedYaw = streetYaw.current;
       /* The house view holds its bearing with no easing at all, because
          indoors it never changes. Out here it does. */
-      yawEaseMs = Math.max(yawEaseMs, CAMERA_FEEL.streetYawEaseMs);
+      if (!driveView.active) yawEaseMs = Math.max(yawEaseMs, CAMERA_FEEL.streetYawEaseMs);
     }
     /*
      * The player's own turn, on top of whatever bearing the rig wants. It

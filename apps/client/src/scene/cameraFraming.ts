@@ -227,3 +227,18 @@ export function followFraction(gap: number, deadzone: number, falloff: number): 
   const trail = deadzone * (1 - relax);
   return Math.min(1, Math.max(0, (gap - trail) / gap));
 }
+
+/**
+ * The street bearing to look along: behind the car at the wheel, the open
+ * quarter on foot.
+ *
+ * `openCameraYaw` keeps the bearing it has for as long as that one is clear,
+ * which is right for a walk and wrong for a drive: a car pulled away with
+ * the lens still looking at its door, because nothing was in the way of the
+ * door. A car has just driven over the ground behind it, so behind is where
+ * the lens goes, and a building in the way shortens the arm as it always
+ * did.
+ */
+export function streetBearing(atTheWheel: boolean, behind: number, onFoot: () => number): number {
+  return atTheWheel ? behind : onFoot();
+}

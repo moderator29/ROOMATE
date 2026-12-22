@@ -10,8 +10,15 @@ import { describe, expect, it } from 'vitest';
 import { DRIVE_FEEL, vehicleKind } from '@roomate/content';
 import type { Bounds, Obstacles } from '../world/collision.js';
 import { parkedAt, stepDriveClear, type DriveInput, type DriveState } from './driving.js';
-import { bodyCircles, onRoad, stepDriveAmong, type Bump, type DriveWorld } from './driveAmong.js';
-import { footprintBounds } from './yield.js';
+import {
+  bodyCircles,
+  onRoad,
+  stepDriveAmong,
+  stepPastPeople,
+  type Bump,
+  type DriveWorld,
+} from './driveAmong.js';
+import { corridorGap, footprintBounds, stopShort, type CorridorCharacter } from './yield.js';
 
 const CAR = vehicleKind('hatchback');
 const VAN = vehicleKind('van');
@@ -203,5 +210,71 @@ describe('the kerb', () => {
     const a = run(parkedAt(0, 0, 0.3), FORWARD, 6, world([], ROAD));
     const b = run(parkedAt(0, 0, 0.3), FORWARD, 6, world([], ROAD));
     expect(a).toEqual(b);
+  });
+});
+
+describe('nobody on foot is ever driven through', () => {
+  /** Drive with people about, the way the seat does. */
+  function among(
+    from: DriveState,
+    input: DriveInput,
+    seconds: number,
+    people: readonly CorridorCharacter[],
+    each?: (state: DriveState) => void,
+  ): { readonly state: DriveState; readonly held: boolean } {
+    let state = from;
+    let held = false;
+    for (let t = 0; t < seconds; t += STEP) {
+      const free = stepDriveAmong(state, input, CAR, STEP, world([])).state;
+      const past = stepPastPeople(state, free, CAR, people);
+      state = past.state;
+      held = past.held;
+      each?.(state);
+    }
+    return { state, held };
+  }
+
+  it('stops short of somebody in the road, forward and in reverse', () => {
+    const ahead = among(parkedAt(0, 0, 0), FORWARD, 12, [{ x: 0.3, z: 40 }]);
+    expect(ahead.held).toBe(true);
+    expect(40 - (ahead.state.z + CAR.length / 2)).toBeGreaterThan(1);
+    const behind = among(parkedAt(0, 0, 0), BACK, 12, [{ x: 0.3, z: -20 }]);
+    expect(behind.held).toBe(true);
+    expect(behind.state.z - CAR.length / 2 + 20).toBeGreaterThan(1);
+  });
+
+  it('pulls away from somebody leaning on the boot, which held it for good before', () => {
+    const leaning = { x: 0.2, z: -CAR.length / 2 - 0.2 };
+    /* The rule as it was: a gap of nothing, whichever way the car goes. */
+    const start = parkedAt(0, 0, 0);
+    const free = stepDriveAmong(start, FORWARD, CAR, STEP, world([])).state;
+    const gap = corridorGap({ ...start, ...CAR, speedMps: free.speedMps }, [leaning]);
+    expect(stopShort(start, free, gap).z).toBe(0);
+
+    expect(among(start, FORWARD, 3, [leaning]).state.z).toBeGreaterThan(4);
+  });
+
+  it('drives straight past somebody at its side, and never swings into them', () => {
+    const beside = { x: CAR.width / 2 + 0.2, z: 0.5 };
+    expect(among(parkedAt(0, 0, 0), FORWARD, 3, [beside]).state.z).toBeGreaterThan(4);
+
+    for (const steer of [-1, 1]) {
+      for (const throttle of [-1, 1]) {
+        for (const x of [-1.6, -1.1, 1.1, 1.6]) {
+          for (const z of [-1.5, 0, 1.5, 3.4]) {
+            among(parkedAt(0, 0, 0), { throttle, steer, brake: false }, 4, [{ x, z }], (state) => {
+              const dx = x - state.x;
+              const dz = z - state.z;
+              const along = Math.abs(dx * Math.sin(state.facing) + dz * Math.cos(state.facing));
+              const across = Math.abs(dx * Math.cos(state.facing) - dz * Math.sin(state.facing));
+              const inside = along < CAR.length / 2 && across < CAR.width / 2;
+              expect(inside, `${String(steer)} ${String(throttle)} ${String(x)},${String(z)}`).toBe(
+                false,
+              );
+            });
+          }
+        }
+      }
+    }
   });
 });

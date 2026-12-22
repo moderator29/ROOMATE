@@ -24,6 +24,14 @@ export const DRIVE_FEEL = {
    * it swings.
    */
   reverseHoldRad: 1.75,
+  /**
+   * How a frame is cut up. The rule is stepped no coarser than `stepSeconds`,
+   * as often as the frame needs, so a phone at ten frames a second drives at
+   * the same pace as one at sixty. Past `frameMaxSeconds` the rest is let
+   * go: a tab that was hidden must not throw a car down the street.
+   */
+  stepSeconds: 1 / 30,
+  frameMaxSeconds: 0.25,
   /** Off the carriageway: pavements and squares are taken at a crawl. */
   kerb: {
     /** The fastest a car goes with its middle off the road, metres a second. */

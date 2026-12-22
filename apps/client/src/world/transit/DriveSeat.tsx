@@ -23,9 +23,9 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import {
+  DRIVE_FEEL,
   DRIVE_VIEW,
   HERO_CAR,
-  TRAFFIC,
   VEHICLE_LOOK,
   VEHICLE_SHAPE,
   collectionModelForKind,
@@ -39,15 +39,14 @@ import {
   seatSpot,
   exitSpot,
   bodySpots,
-  corridorGap,
   easeLean,
   leanOf,
   LEVEL,
   NOT_WAITING,
   stepDriveAmong,
+  stepPastPeople,
   stepYieldWait,
   stickToDrive,
-  stopShort,
   topSpeedOf,
   type Bounds,
   type DriveState,
@@ -65,13 +64,14 @@ import type { DrawnVehicle } from '../vehicle/drawn.ts';
 import { seatFrameOf, worldOf } from '../vehicles/seat.ts';
 import { seatRest } from '../vehicles/hero/ride.ts';
 import { characterSpots } from '../presence/characterSpots.ts';
+import { reportDrivenCar, soundDrivenHorn } from '../presence/drivenCar.ts';
 import { vehicleFootprints } from '../presence/vehicleFootprints.ts';
 import { playSound } from '../../audio/bus.ts';
 import { bumpSound } from './bumps.ts';
+import { endDrive, reportDrive, roadAt } from './driveNav.ts';
+import { MARKET_ROW_LAYOUT } from '../marketRowLayout.ts';
+import { drivePace } from './driveBench.ts';
 import { heroGetIn, heroGetOut } from './heroBeats.ts';
-
-/** A tab that was hidden must not teleport a car down the street. */
-const MAX_STEP_SECONDS = 1 / 15;
 
 export interface DriveSeatProps {
   readonly vehicle: DrivableVehicle;
@@ -191,12 +191,14 @@ export function DriveSeat({
       park(vehicle.vehicleId, { x: last.x, z: last.z, facing: last.facing });
       drivenRef.current = null;
       rideRef.current = null;
+      reportDrivenCar(null);
+      endDrive();
     },
     [park, vehicle.vehicleId, drivenRef, rideRef],
   );
 
   useFrame((_, delta) => {
-    const seconds = Math.min(delta, MAX_STEP_SECONDS);
+    const seconds = Math.min(delta, DRIVE_FEEL.frameMaxSeconds) * drivePace();
     seated.current += delta;
     const out = stageRef.current === 'out';
     if (out) leaving.current += delta;
@@ -213,45 +215,49 @@ export function DriveSeat({
     }
     /* The stick does nothing until the engine is running, nor once he is getting out. */
     const stick = beats === null || (beats.ready && !out) ? input.read() : { x: 0, z: 0 };
-    const asked = stickToDrive(stick, state.current, brakeRef.current || out);
+    const people = characterSpots();
     /* Among everything else on the street: buildings, the traffic, the cars
        at the kerb, and the kerb itself. Its own footprint is never in the
        list: the fleet reports the road's vehicles, not the player's. */
-    const among = stepDriveAmong(state.current, asked, kind, seconds, {
-      obstacles,
-      vehicles: vehicleFootprints(),
-      roads,
-    });
-    const free = among.state;
-    if (among.bump !== null) {
-      const cue = bumpSound(among.bump);
-      playSound(cue.sound, cue.options);
-      perfStats.driveBumps += 1;
+    const world = { obstacles, vehicles: vehicleFootprints(), roads };
+    let asked = stickToDrive(stick, state.current, brakeRef.current || out);
+    const steps = Math.max(1, Math.ceil(seconds / DRIVE_FEEL.stepSeconds));
+    const dt = seconds / steps;
+    for (let step = 0; step < steps; step += 1) {
+      const from = state.current;
+      asked = stickToDrive(stick, from, brakeRef.current || out);
+      const among = stepDriveAmong(from, asked, kind, dt, world);
+      if (among.bump !== null) {
+        const cue = bumpSound(among.bump);
+        playSound(cue.sound, cue.options);
+        perfStats.driveBumps += 1;
+      }
+      /* However hard the stick is pushed, nobody on foot is driven through:
+         the car stops short of them or is held off their toes (DECISIONS
+         92611891). The driver is not in the list, he is in the seat. */
+      const past = stepPastPeople(from, among.state, kind, people);
+      /* Held up by somebody on foot for long enough, the car says so, once,
+         and they hop out of its way (`life/nudge.ts`). */
+      const held = past.held && Math.abs(asked.throttle) > 0;
+      const waited = stepYieldWait(wait.current, held, dt);
+      wait.current = waited.wait;
+      if (waited.horn) {
+        playSound('hornCar');
+        soundDrivenHorn();
+      }
+      lean.current = easeLean(lean.current, leanOf(from, past.state, dt, kind), dt);
+      spin.current =
+        (spin.current + (past.state.coveredM - from.coveredM) / kind.wheelRadius) % (Math.PI * 2);
+      state.current = past.state;
     }
-    /* However hard the stick is pushed, the car stops short of anybody in
-       its path (DECISIONS 92611891): the driver is not in the list, he is
-       in the seat. */
-    const gap = corridorGap(
-      {
-        x: state.current.x,
-        z: state.current.z,
-        facing: state.current.facing,
-        length: kind.length,
-        width: kind.width,
-        speedMps: free.speedMps,
-      },
-      characterSpots(),
-    );
-    const next = stopShort(state.current, free, gap);
-    /* Held up by somebody on foot for long enough, the car says so: once. */
-    const held = Number.isFinite(gap) && gap <= TRAFFIC.stopGapM && Math.abs(asked.throttle) > 0;
-    const waited = stepYieldWait(wait.current, held, seconds);
-    wait.current = waited.wait;
-    if (waited.horn) playSound('hornCar');
-    lean.current = easeLean(lean.current, leanOf(state.current, next, seconds, kind), seconds);
-    const rolled = next.coveredM - state.current.coveredM;
-    state.current = next;
-    spin.current = (spin.current + rolled / kind.wheelRadius) % (Math.PI * 2);
+    const next = state.current;
+    reportDrivenCar({
+      x: next.x,
+      z: next.z,
+      facing: next.facing,
+      length: kind.length,
+      width: kind.width,
+    });
 
     const night = lampsOnAt(hourRef.current);
     /* Brake lamps: the pedal, the stick pulled back, or getting out. */
@@ -339,6 +345,16 @@ export function DriveSeat({
     viewerRef.current.z = next.z;
     /* The whole body, not its middle: the van behind stops at the bumper. */
     walkersRef.current = bodySpots(next, kind);
+
+    reportDrive({
+      vehicleId: vehicle.vehicleId,
+      kindId: vehicle.kindId,
+      x: next.x,
+      z: next.z,
+      heading: next.facing,
+      speedMps: next.speedMps,
+      road: roadAt(MARKET_ROW_LAYOUT, next.x, next.z, next.facing),
+    });
 
     perfStats.x = next.x;
     perfStats.z = next.z;

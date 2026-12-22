@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { NUDGE_REACTION } from '@roomate/content';
+import { HOP_ASIDE, NUDGE_REACTION, TRAFFIC } from '@roomate/content';
 import type { CrowdPerson, CrowdVehicle } from '@roomate/sim';
 import { createNudges } from './nudge.ts';
 
@@ -63,5 +63,57 @@ describe('being nudged by a creeping car', () => {
       was = now;
     }
     expect(reactions).toBe(1);
+  });
+});
+
+describe('getting out of the way of the car the player drives', () => {
+  /* Pointing +X, stopped short of whoever is in front of it. */
+  const stood = (x: number, z: number): CrowdPerson =>
+    person('stood', x + CAR.length / 2 + TRAFFIC.stopGapM, z);
+
+  it('hops to the nearer side on the horn, says so, and clears the corridor', () => {
+    for (const z of [-0.4, 0.4]) {
+      const nudges = createNudges();
+      const inFront = stood(0, z);
+      const people = [inFront];
+      nudges.step(people, [CAR], 1 / 30, { car: CAR, horn: false });
+      expect(people[0]).toBe(inFront);
+      people[0] = inFront;
+      nudges.step(people, [CAR], 1 / 30, { car: CAR, horn: true });
+      for (let t = 0; t < 1; t += 1 / 30) {
+        people[0] = inFront;
+        nudges.step(people, [CAR], 1 / 30, { car: CAR, horn: false });
+      }
+      const now = people[0];
+      expect(Math.sign(now?.z ?? 0)).toBe(Math.sign(z));
+      const c = TRAFFIC.yieldCorridor;
+      expect(Math.abs(now?.z ?? 0)).toBeGreaterThan(CAR.width / 2 + c.marginM + c.characterRadiusM);
+      expect(HOP_ASIDE.lines).toContain(now?.talk?.line);
+    }
+  });
+
+  it('waits until the car has gone by, then goes back to the day', () => {
+    const nudges = createNudges();
+    const inFront = stood(0, 0.2);
+    const people = [inFront];
+    nudges.step(people, [], 1 / 30, { car: CAR, horn: true });
+    const step = (seconds: number, car: CrowdVehicle): void => {
+      for (let t = 0; t < seconds; t += 1 / 30) {
+        people[0] = inFront;
+        nudges.step(people, [], 1 / 30, { car, horn: false });
+      }
+    };
+    step(HOP_ASIDE.seconds + 2, CAR);
+    expect(people[0], 'the car is still level').not.toBe(inFront);
+    step(NUDGE_REACTION.settleSeconds + 0.2, { ...CAR, x: 30 });
+    expect(people[0]).toBe(inFront);
+  });
+
+  it('leaves everybody out of its way alone', () => {
+    const nudges = createNudges();
+    const kerb = person('kerb', 3, 4);
+    const people = [kerb];
+    nudges.step(people, [CAR], 1 / 30, { car: CAR, horn: true });
+    expect(people[0]).toBe(kerb);
   });
 });

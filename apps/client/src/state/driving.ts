@@ -48,6 +48,8 @@ export type DriveStage = 'in' | 'ready' | 'out';
 export interface DrivingStore {
   /** The vehicle in reach of the player's paw, or null. */
   readonly nearby: DrivableVehicle | null;
+  /** Every vehicle he may drive, where it stands now. Written by the street. */
+  readonly kerb: readonly DrivableVehicle[];
   /**
    * Where each vehicle was parked, by garage id, for the ones that have been
    * driven somewhere.
@@ -72,6 +74,7 @@ export interface DrivingStore {
    */
   readonly refusal: string | null;
   readonly setNearby: (vehicle: DrivableVehicle | null) => void;
+  readonly setKerb: (kerb: readonly DrivableVehicle[]) => void;
   /** Remember where one was parked. Called once, when the player gets out. */
   readonly park: (vehicleId: string, pose: LeftPose) => void;
   readonly getIn: (vehicle: DrivableVehicle) => void;
@@ -88,6 +91,7 @@ export interface DrivingStore {
 
 export const useDriving = create<DrivingStore>((set, get) => ({
   nearby: null,
+  kerb: [],
   left: {},
   riding: null,
   braking: false,
@@ -98,6 +102,10 @@ export const useDriving = create<DrivingStore>((set, get) => ({
     const held = get().nearby;
     if (held?.vehicleId === vehicle?.vehicleId) return;
     set({ nearby: vehicle });
+  },
+
+  setKerb: (kerb) => {
+    set({ kerb });
   },
 
   park: (vehicleId, pose) => {

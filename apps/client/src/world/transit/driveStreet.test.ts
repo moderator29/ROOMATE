@@ -9,7 +9,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { COURTESY_CAR, DRIVE_FEEL, vehicleKind } from '@roomate/content';
+import { CAMERA_STREET, COURTESY_CAR, DRIVE_FEEL, DRIVE_VIEW, vehicleKind } from '@roomate/content';
 import {
   bodyCircles,
   bumpRadiusOf,
@@ -23,6 +23,9 @@ import {
   type DriveState,
   type OwnedVehicle,
 } from '@roomate/sim';
+import { openCameraYaw } from '@roomate/world';
+import { MARKET_ROW_CAMERA_BLOCKERS } from '../marketRow.ts';
+import { streetBearing } from '../../scene/cameraFraming.ts';
 import { HOME_LANDMARK, HOME_ON_STREET, MARKET_ROW_LAYOUT } from '../marketRowLayout.ts';
 import { drivablesOf } from './drivable.ts';
 import { lanesOfDistrict, roadsOfDistrict } from './lanes.ts';
@@ -184,5 +187,27 @@ describe('fifty metres down the Row', () => {
       for (const box of ahead)
         expect(circleHitsBounds(circle.x, circle.z, radius, box)).toBe(false);
     }
+  });
+});
+
+describe('the view from behind the car', () => {
+  it('comes round behind it at the kerb, where an open view of its door used to be kept', () => {
+    const car = row([])[0]?.drawn;
+    if (car === undefined) throw new Error('no car at the kerb');
+    const behind = (car.facing * 180) / Math.PI + 180;
+    const search = (yaw: number): number =>
+      openCameraYaw(
+        MARKET_ROW_CAMERA_BLOCKERS,
+        { x: car.x, y: DRIVE_VIEW.aimHeightM, z: car.z },
+        CAMERA_STREET.distance * DRIVE_VIEW.chaseDistanceScale,
+        CAMERA_STREET.pitch + DRIVE_VIEW.chasePitchLiftDeg,
+        [behind, behind + 90, behind + 180, behind + 270],
+        yaw,
+      );
+    /* Somewhere to the side of the car the view is open, and that is kept: right on foot. */
+    const stale = [45, 60, 120, 135, 150].find((yaw) => search(yaw) === yaw);
+    if (stale === undefined) throw new Error('no open quarter to keep');
+    expect(streetBearing(false, behind, () => search(stale))).toBe(stale);
+    expect(streetBearing(true, behind, () => search(stale))).toBe(behind);
   });
 });

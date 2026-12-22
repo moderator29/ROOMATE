@@ -7,11 +7,17 @@
  * with no model of its own has no picture, and `Thumb` draws nothing.
  */
 
-import { FOOD_PROPS, hasOwnObject, placeableFor, type ObjectKind } from '@roomate/content';
+import {
+  type BuiltKind,
+  FOOD_PROPS,
+  hasOwnObject,
+  isGoodsKind,
+  placeableFor,
+} from '@roomate/content';
 
 /** What the prop builders need to draw one free-standing object. */
 export interface PropShape {
-  readonly kind: ObjectKind;
+  readonly kind: BuiltKind;
   readonly width: number;
   readonly depth: number;
   readonly height: number;
@@ -20,7 +26,14 @@ export interface PropShape {
 
 /** The object a picture of this thing is made from, or undefined. */
 export function propShapeFor(itemId: string): PropShape | undefined {
-  if (hasOwnObject(itemId)) return placeableFor(itemId);
+  if (hasOwnObject(itemId)) {
+    const own = placeableFor(itemId);
+    if (own === undefined) return undefined;
+    const { kind } = own;
+    /* No placeable is drawn by a shop good's maker: those come late, with the shop. */
+    if (isGoodsKind(kind)) return undefined;
+    return { ...own, kind };
+  }
   const food = FOOD_PROPS[itemId];
   if (food === undefined) return undefined;
   return {

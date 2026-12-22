@@ -7,7 +7,7 @@
  * `scene/props/food`, one builder for each `kind` here.
  */
 
-import type { ObjectKind } from '../apartment/types.js';
+import type { BuiltKind } from './goodsBays.js';
 
 type Point = readonly [number, number, number];
 
@@ -41,7 +41,7 @@ export interface FoodGrip {
 
 export interface FoodProp {
   /** The builder's key. */
-  readonly kind: ObjectKind;
+  readonly kind: BuiltKind;
   /** Metres, a little larger than life so that it fills a paw. */
   readonly width: number;
   readonly depth: number;

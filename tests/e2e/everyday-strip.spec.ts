@@ -59,7 +59,8 @@ test('an everyday action, frame by frame', async ({ page }, info) => {
     ([from, to]) => window.roomateEveryday?.look(from ?? [], to ?? [], 26),
     [[at[0] + (FROM[0] ?? 0), at[1] + (FROM[1] ?? 0) + 0.12, at[2] + (FROM[2] ?? 1.5)], at],
   );
-  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 200));
+  /* Well ahead of the page's clock: on a slow machine the round trip alone takes seconds. */
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 20_000));
   await page.evaluate((clip) => window.roomateEveryday?.play(clip), CLIP);
   /* The frame with no clip, then the frame that starts it. */
   await page.clock.runFor(50);

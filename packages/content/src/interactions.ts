@@ -690,6 +690,19 @@ export const INTERACTIONS: readonly InteractionDef[] = [
     anim: 'scrub',
     chore: true,
   },
+  /* A mug of tea drunk standing at the kettle, blown on first or regretted (`HANDHELD_FLOWS`). */
+  {
+    id: 'kettle-tea',
+    tag: 'Drink Tea',
+    verb: 'drink',
+    label: 'A mug of tea. Blow on it first.',
+    kinds: ['kettle'],
+    durationMinutes: clipMinutes('sip-mug'),
+    needDeltas: { energy: 6, sanity: 5, hunger: 1 },
+    moneyDelta: 0,
+    cleanlinessDelta: 0,
+    anim: 'eat',
+  },
   {
     id: 'make-coffee',
     tag: 'Make Coffee',

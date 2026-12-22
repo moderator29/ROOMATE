@@ -13,6 +13,10 @@ export const EVERYDAY_CLIP_NAMES = [
   'drink-bottle',
   /* The same, down the wrong pipe: coughed back, a long look at the bottle. */
   'drink-bottle-splutter',
+  /* A mug of tea: lifted, blown on, two careful sips, put down. */
+  'sip-mug',
+  /* The same without the blowing: scalded, fanned, blown on late, sipped with suspicion. */
+  'sip-mug-hot',
 ] as const;
 
 export type EverydayClip = (typeof EVERYDAY_CLIP_NAMES)[number];
@@ -23,4 +27,6 @@ export const EVERYDAY_CLIP_FALLBACK: Readonly<
 > = {
   'drink-bottle': ['eat', 'reach'],
   'drink-bottle-splutter': ['eat', 'reach'],
+  'sip-mug': ['eat', 'reach'],
+  'sip-mug-hot': ['eat', 'reach'],
 };

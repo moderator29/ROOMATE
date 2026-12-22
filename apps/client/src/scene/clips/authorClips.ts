@@ -45,7 +45,9 @@ import {
   type AuthoredClipDef,
   type BodyPart,
   type KeyPose,
+  PAW,
 } from '@roomate/content';
+import { palmOf } from '../handheld/palm.ts';
 import { heldPlacement } from '../things/pawGrip.ts';
 import { socketDef } from '../wearSockets.ts';
 import { posedBox, posedPoints } from '../posedPoints.ts';
@@ -998,6 +1000,11 @@ function fitReach(
   if (side === 'l') {
     rimInPaw.x = -rimInPaw.x;
     if (held !== undefined) along.x = -along.x;
+  }
+  if (held !== undefined) {
+    /* A thing lies out from this body's own palm, fat or thin (`palmOf`), as it will when drawn. */
+    const perUnit = (scaleOf(hand.matrixWorld) * seat.metres) / scaleOf(root.matrixWorld);
+    rimInPaw.x += (side === 'r' ? -1 : 1) * (palmOf(root, hand, perUnit) - PAW.palmM);
   }
   rimInPaw.multiplyScalar(scaleOf(root.matrixWorld) / seat.metres);
   const [tx, ty, tz] = held?.tilt ?? CAN_AT_LIPS_TILT;

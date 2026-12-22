@@ -78,12 +78,13 @@ function holding(held: PawVec, at: PawVec, up: PawVec, front: PawVec): InPaw {
 /**
  * A round thing wrapped: its side against the palm, its length across the
  * knuckles with its top past the thumb, its front turned outward. Held
- * `heightM` up from its base, where its radius is `radiusM`.
+ * `heightM` up from its base, where its radius is `radiusM`. A thin-walled
+ * hollow thing sinks in less (`sink`), or the paw shows inside it.
  */
-export function wrapped(radiusM: number, heightM: number): InPaw {
+export function wrapped(radiusM: number, heightM: number, sink: number = PAW.sink): InPaw {
   return holding(
     [0, heightM, 0],
-    [-(PAW.palmM + radiusM * (1 - PAW.sink)), PAW.alongM, PAW.acrossM],
+    [-(PAW.palmM + radiusM * (1 - sink)), PAW.alongM, PAW.acrossM],
     [0, 0, 1],
     [-1, 0, 0],
   );

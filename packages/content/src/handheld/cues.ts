@@ -93,6 +93,8 @@ export interface ClipCues {
   readonly smoke?: readonly Keyed[];
   /** Lather on the paws or foam at the mouth, 0 to 1, by time. */
   readonly foam?: readonly Keyed[];
+  /** Spans he blows across it: the steam leans away. Each is from and to, seconds. */
+  readonly blow?: readonly (readonly [number, number])[];
   /** Water drops flying, as a spill or a shake: when each burst starts. */
   readonly splash?: readonly number[];
   readonly sounds?: readonly { readonly at: number; readonly sound: HandheldSound }[];
@@ -250,6 +252,81 @@ export const HANDHELD_CUES: Readonly<Partial<Record<EverydayClip, ClipCues>>> = 
       { at: 4.84, sound: 'drip' },
       { at: 7.4, sound: 'latch' },
       { at: 8.6, sound: 'putDown' },
+    ],
+  },
+  /* A mug of tea: taken 0.9, blown on 2.5 to 4.1, sips at 5.0 and 7.2, down at 9.55. */
+  'sip-mug': {
+    props: [
+      {
+        prop: 'mug',
+        paw: 'right',
+        take: 0.9,
+        release: 9.55,
+        /* Held out in front to be blown across: clear of every chest and chin. */
+        presented: [[2.2, 4.5]],
+        tipped: [
+          [4.7, 5.8],
+          [6.9, 8.3],
+        ],
+      },
+    ],
+    level: [
+      { at: 5.1, value: 1 },
+      { at: 5.5, value: 0.92 },
+      { at: 7.4, value: 0.92 },
+      { at: 8.0, value: 0.76 },
+    ],
+    /* Steam off it, leaning away under each breath (`blow`). */
+    smoke: [
+      { at: 0, value: 1 },
+      { at: 4.2, value: 0.7 },
+      { at: 8.0, value: 0.45 },
+    ],
+    blow: [
+      [2.5, 3.1],
+      [3.45, 4.05],
+    ],
+    sounds: [
+      { at: 0.9, sound: 'pickUp' },
+      { at: 9.55, sound: 'putDown' },
+    ],
+  },
+  /* Not blown on: scalded at 2.7, tea over the rim at 2.9, blown on late, a wary sip at 8.3. */
+  'sip-mug-hot': {
+    props: [
+      {
+        prop: 'mug',
+        paw: 'right',
+        take: 0.9,
+        release: 9.9,
+        presented: [[5.3, 7.8]],
+        tipped: [
+          [2.05, 2.85],
+          [8.0, 9.0],
+        ],
+      },
+    ],
+    level: [
+      { at: 2.5, value: 1 },
+      { at: 2.7, value: 0.95 },
+      { at: 2.88, value: 0.95 },
+      { at: 3.0, value: 0.8 },
+      { at: 8.4, value: 0.8 },
+      { at: 8.75, value: 0.74 },
+    ],
+    smoke: [
+      { at: 0, value: 1 },
+      { at: 7.4, value: 0.6 },
+    ],
+    blow: [
+      [5.6, 6.3],
+      [6.65, 7.35],
+    ],
+    splash: [2.9],
+    sounds: [
+      { at: 0.9, sound: 'pickUp' },
+      { at: 2.9, sound: 'splash' },
+      { at: 9.9, sound: 'putDown' },
     ],
   },
 };

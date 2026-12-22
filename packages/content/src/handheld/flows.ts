@@ -71,6 +71,8 @@ export const EVERYDAY_PHASES: Readonly<
 > = {
   'drink-bottle': { holdFrom: 2.8, leaveFrom: 7.25 },
   'drink-bottle-splutter': { holdFrom: 2.8, leaveFrom: 6.5 },
+  'sip-mug': { holdFrom: 1.9, leaveFrom: 8.6 },
+  'sip-mug-hot': { holdFrom: 1.8, leaveFrom: 9.2 },
 };
 
 /** How long each phase of a clip runs, seconds: what the server times a hold by. */
@@ -105,6 +107,25 @@ export const HANDHELD_FLOWS: Readonly<Record<string, HandheldFlow>> = {
         needDeltas: { sanity: -3, hygiene: -2 },
         cleanlinessDelta: -1,
         line: 'Wrong pipe. Nobody saw that.',
+      },
+    ],
+  },
+  'kettle-tea': {
+    standAt: 'object',
+    anchor: { surfaceM: 0.6, reachM: 0.15 },
+    /* A mug lifted is a mug lifted: it goes back down from anywhere short of his mouth. */
+    cancelFrom: 1,
+    prop: 'mug',
+    changes: [{ what: 'mug-level', stays: true }],
+    outcomes: [
+      { id: 'fine', weight: 5, clip: 'sip-mug' },
+      {
+        id: 'hot',
+        weight: 2,
+        clip: 'sip-mug-hot',
+        needDeltas: { sanity: -2 },
+        cleanlinessDelta: -1,
+        line: 'Hot. Hot. Hot. Noted.',
       },
     ],
   },

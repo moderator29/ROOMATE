@@ -105,6 +105,38 @@ const R_AWAY: KeyPose = {
   rHand: { x: 0 },
 };
 
+/** A mug at his lips lies less steeply than a bottle: tipped back at him, still mostly upright. */
+const MUG_TILT: PawVec = [0.1, 0.62, -0.78];
+
+/**
+ * The mug held to be blown on: at his chest, his head brought down to it.
+ * Held up under his nose instead it stood inside the widest body's chin.
+ */
+const R_BLOW: KeyPose = R_CHEST;
+
+/**
+ * Head a little down and forward over the mug, blowing. A little: his head
+ * is a third of him, and a nod of twenty degrees puts his snout through the
+ * mug. `out` is 0 breathing in, 1 at the end of the breath.
+ */
+function blowing(out: number): KeyPose {
+  return {
+    spine: { x: 1 + out * 2 },
+    chest: { x: 1 + out * 2 },
+    neck: { x: 2 + out * 2 },
+    head: { x: 3 + out * 4, y: -5 },
+  };
+}
+
+/** The left paw up in front of a scalded mouth, flapping: `side` is -1 or 1. */
+function fanning(side: number): KeyPose {
+  return {
+    lArm: { dir: [0.3, 0.15, 0.94] },
+    lFore: { dir: [-0.55, 0.72, 0.42] },
+    lHand: { z: side * 34 },
+  };
+}
+
 export const EVERYDAY_CLIP_DEFS: Readonly<Record<EverydayClip, AuthoredClipDef>> = {
   /*
    * A bottle of water, the whole of it: the paw out to it, closed on it,
@@ -163,6 +195,85 @@ export const EVERYDAY_CLIP_DEFS: Readonly<Record<EverydayClip, AuthoredClipDef>>
       k(9.4, STAND),
     ],
   },
+  /*
+   * A mug of tea. Taken off the worktop, brought up under his nose, blown
+   * across twice (the steam leans away); a small sip with the head barely
+   * tipping, a breath out, a longer one; set down.
+   */
+  'sip-mug': {
+    seconds: 10.4,
+    loop: false,
+    toMouth: toMouth('mug', MUG_TILT),
+    keys: [
+      k(0, STAND),
+      k(0.55, STAND, LEAN_IN, R_REACH),
+      k(0.9, STAND, LEAN_IN, R_REACH),
+      k(1.15, STAND, LEAN_IN, R_REACH, { head: { x: 12 } }),
+      k(1.9, STAND, R_CHEST, { head: { x: 14 } }),
+      k(2.5, STAND, R_BLOW, blowing(0)),
+      k(3.1, STAND, R_BLOW, blowing(1)),
+      k(3.45, STAND, R_BLOW, blowing(0)),
+      k(4.05, STAND, R_BLOW, blowing(1)),
+      k(4.5, STAND, R_BLOW, { head: { x: 8 } }),
+      k(5.0, STAND, R_MOUTH, tipped(3)),
+      k(5.5, STAND, R_MOUTH, tipped(6)),
+      k(6.1, STAND, R_CHEST, { chest: { x: -3 }, head: { x: -3 } }),
+      k(6.7, STAND, R_CHEST, { head: { x: 6 } }),
+      k(7.2, STAND, R_MOUTH, tipped(4)),
+      k(8.0, STAND, R_MOUTH, tipped(9)),
+      k(8.6, STAND, R_CHEST, { head: { x: 2 } }),
+      k(9.2, STAND, LEAN_IN, R_REACH),
+      k(9.55, STAND, LEAN_IN, R_REACH),
+      k(9.85, STAND, LEAN_IN, R_REACH, { head: { x: 6 } }),
+      k(10.4, STAND),
+    ],
+  },
+  /*
+   * The same mug, drunk by somebody who did not wait. Straight to his
+   * lips; it bites; his head goes back and the mug away, tea over the rim;
+   * the free paw fans his mouth; then he blows on it, late and at length,
+   * and tries again as if it might do it twice.
+   */
+  'sip-mug-hot': {
+    seconds: 10.6,
+    loop: false,
+    toMouth: toMouth('mug', MUG_TILT),
+    keys: [
+      k(0, STAND),
+      k(0.55, STAND, LEAN_IN, R_REACH),
+      k(0.9, STAND, LEAN_IN, R_REACH),
+      k(1.15, STAND, LEAN_IN, R_REACH, { head: { x: 12 } }),
+      k(1.8, STAND, R_CHEST, { head: { x: 8 } }),
+      k(2.35, STAND, R_MOUTH, tipped(5)),
+      k(2.7, STAND, R_MOUTH, tipped(8)),
+      k(2.9, STAND, R_AWAY, {
+        spine: { x: -8 },
+        chest: { x: -6 },
+        neck: { x: -6 },
+        head: { x: -14 },
+      }),
+      k(3.25, STAND, R_AWAY, fanning(1), { spine: { x: -4 }, head: { x: -8 } }),
+      k(3.45, STAND, R_AWAY, fanning(-1), { head: { x: -6 } }),
+      k(3.65, STAND, R_AWAY, fanning(1), { head: { x: -6 } }),
+      k(3.85, STAND, R_AWAY, fanning(-1), { head: { x: -4 } }),
+      k(4.05, STAND, R_AWAY, fanning(1), { head: { x: -4 } }),
+      k(4.25, STAND, R_AWAY, fanning(-1), { head: { x: -2 } }),
+      k(4.45, STAND, R_AWAY, fanning(1), { head: { x: 0 } }),
+      k(5.0, STAND, R_CHEST, { head: { x: 14 } }),
+      k(5.6, STAND, R_BLOW, blowing(0)),
+      k(6.3, STAND, R_BLOW, blowing(1)),
+      k(6.65, STAND, R_BLOW, blowing(0)),
+      k(7.35, STAND, R_BLOW, blowing(1)),
+      k(7.8, STAND, R_BLOW, { head: { x: 8 } }),
+      k(8.3, STAND, R_MOUTH, tipped(2)),
+      k(8.75, STAND, R_MOUTH, tipped(4)),
+      k(9.2, STAND, R_CHEST, { head: { x: 6 } }),
+      k(9.6, STAND, LEAN_IN, R_REACH),
+      k(9.9, STAND, LEAN_IN, R_REACH),
+      k(10.15, STAND, LEAN_IN, R_REACH, { head: { x: 6 } }),
+      k(10.6, STAND),
+    ],
+  },
 };
 
 /** The face each wears when nobody has asked for one, by seconds into it. */
@@ -182,5 +293,20 @@ export const EVERYDAY_CLIP_FACES: Readonly<
     { at: 5.9, expression: 'embarrassed' },
     { at: 6.4, expression: 'suspicious' },
     { at: 7.6, expression: 'deadpan' },
+  ],
+  'sip-mug': [
+    { at: 0, expression: 'neutral' },
+    { at: 5.9, expression: 'happy' },
+    { at: 6.9, expression: 'neutral' },
+    { at: 8.4, expression: 'happy' },
+  ],
+  'sip-mug-hot': [
+    { at: 0, expression: 'neutral' },
+    { at: 2.8, expression: 'gasp' },
+    { at: 3.2, expression: 'crying-laughing' },
+    { at: 4.6, expression: 'frustrated' },
+    { at: 5.4, expression: 'suspicious' },
+    { at: 8.9, expression: 'nervous' },
+    { at: 9.4, expression: 'deadpan' },
   ],
 };

@@ -20,10 +20,10 @@ import {
   type BufferGeometry,
   type Object3D,
 } from 'three';
-import { HANDHELD_PROPS, SPLASH, type HandheldPropId } from '@roomate/content';
+import { HANDHELD_PROPS, MUG, SPLASH, type HandheldPropId } from '@roomate/content';
 import { foodParts, type FoodKind } from '../props/food/index.ts';
-import { turned } from '../props/food/form.ts';
-import { gloss, matte, type Piece } from '../props/food/piece.ts';
+import { strand, turned } from '../props/food/form.ts';
+import { glass, gloss, matte, type Piece } from '../props/food/piece.ts';
 import { paintedMaterialFor } from '../props/materials.ts';
 import { paintParts, placeParts, type Part } from '../props/shapes.tsx';
 import type { PropState, PropView } from './driver.ts';
@@ -61,11 +61,14 @@ const UP = new Vector3(0, 1, 0);
  * down as things fall, whichever way the thing is tipped (`SPLASH`). Each burst
  * replays from `PropState.splash`, seconds since it began.
  */
-function drops(from: readonly [number, number, number]): { root: Group; fly(since: number): void } {
+function drops(
+  from: readonly [number, number, number],
+  colour: string = SPLASH.colour,
+): { root: Group; fly(since: number): void } {
   const root = new Group();
   const shape = new SphereGeometry(1, 8, 6);
   const made = SPLASH.throws.map(() => {
-    const drop = pieceMesh(gloss(SPLASH.colour, shape));
+    const drop = pieceMesh(gloss(colour, shape));
     drop.castShadow = false;
     root.add(drop);
     return drop;
@@ -138,9 +141,132 @@ function bottleCap(): PropView {
   return { root: group(pieceMesh(matte('#2f8fd0', shape))), set: () => undefined };
 }
 
+const lean = new Vector3();
+
+/**
+ * Steam off a hot drink: two wisps that stand straight up in the world
+ * however the mug is tipped, thin out as it cools, sway a little, and lie
+ * over the far rim while he blows across it.
+ */
+function steam(top: number): { root: Group; rise(state: PropState): void } {
+  const root = new Group();
+  const wisps = MUG.steam.wisps.map(([x, z, tall]) => {
+    const wisp = pieceMesh(
+      glass(
+        MUG.steam.colour,
+        strand(
+          [
+            [0, 0, 0],
+            [0.006, tall * 0.35, 0.002],
+            [-0.005, tall * 0.7, -0.003],
+            [0.003, tall, 0],
+          ],
+          MUG.steam.thickM,
+          10,
+        ),
+      ),
+    );
+    wisp.castShadow = false;
+    wisp.position.set(x, 0, z);
+    root.add(wisp);
+    return wisp;
+  });
+  root.position.y = top;
+  return {
+    root,
+    rise: ({ smoke, blow, seconds, ahead }) => {
+      const holder = root.parent;
+      root.visible = smoke > 0.02;
+      if (holder === null || !root.visible) return;
+      /* Upright in the world, then pushed over the way he faces by his breath. */
+      worldBack.copy(holder.quaternion).invert();
+      lean.set(ahead.z, 0, -ahead.x);
+      root.quaternion.setFromAxisAngle(lean, blow * MUG.steam.blownRadians).premultiply(worldBack);
+      wisps.forEach((wisp, i) => {
+        const sway = Math.sin(seconds * MUG.steam.swayPerSecond + i * 2.1);
+        wisp.rotation.set(sway * 0.12, seconds * 0.6 + i, sway * 0.1);
+        wisp.scale.set(1, smoke * (0.85 + 0.15 * sway), 1);
+      });
+    },
+  };
+}
+
+/**
+ * A mug of tea: a turned stoneware body with a real hollow, a handle out
+ * of its front (its own +z, away from the palm that wraps it), the tea a
+ * disc that sinks as he drinks.
+ */
+function mug(): PropView {
+  const [wide, tall] = HANDHELD_PROPS.mug.size;
+  const r = wide / 2;
+  const wall = MUG.wallM;
+  const body = pieceMesh(
+    gloss(
+      MUG.glaze,
+      turned(
+        [
+          [0, 0],
+          [r - 0.006, 0],
+          [r - 0.002, 0.004],
+          [r, 0.012],
+          [r, tall - 0.003],
+          [r - wall / 2, tall],
+          [r - wall, tall - 0.003],
+          [r - wall, wall + 0.004],
+          [0, wall + 0.004],
+        ],
+        28,
+      ),
+    ),
+  );
+  const handle = pieceMesh(
+    gloss(
+      MUG.glaze,
+      strand(
+        [
+          [0, tall * 0.8, r - 0.004],
+          [0, tall * 0.82, r + 0.02],
+          [0, tall * 0.5, r + 0.03],
+          [0, tall * 0.22, r + 0.02],
+          [0, tall * 0.24, r - 0.004],
+        ],
+        MUG.handleM,
+        20,
+        8,
+      ),
+    ),
+  );
+  const inside = r - wall - 0.0005;
+  const tea = pieceMesh(
+    gloss(
+      MUG.tea,
+      turned(
+        [
+          [0, 0],
+          [inside, 0],
+        ],
+        24,
+      ),
+    ),
+  );
+  const floor = wall + 0.006;
+  const brim = tall - 0.012;
+  const vapour = steam(tall);
+  const spilt = drops([0, tall, 0], MUG.tea);
+  return {
+    root: group(body, handle, tea, vapour.root, spilt.root),
+    set: (state: PropState) => {
+      tea.position.y = floor + (brim - floor) * Math.max(0, Math.min(1, state.level));
+      vapour.rise(state);
+      spilt.fly(state.splash);
+    },
+  };
+}
+
 const BUILDERS: Readonly<Partial<Record<HandheldPropId, () => PropView>>> = {
   'water-bottle': waterBottle,
   'bottle-cap': bottleCap,
+  mug,
 };
 
 /** One everyday thing, ready to place. A thing with no shape yet is an empty group. */

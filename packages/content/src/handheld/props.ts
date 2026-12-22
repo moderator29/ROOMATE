@@ -10,7 +10,7 @@
 
 import { wrapped, type InPaw, type PawVec } from './paw.js';
 
-export const HANDHELD_PROP_IDS = ['water-bottle', 'bottle-cap'] as const;
+export const HANDHELD_PROP_IDS = ['water-bottle', 'bottle-cap', 'mug'] as const;
 export type HandheldPropId = (typeof HANDHELD_PROP_IDS)[number];
 
 export interface HandheldProp {
@@ -32,6 +32,9 @@ export interface HandheldProp {
 
 const UP: PawVec = [0, 1, 0];
 
+/** Where on a mug's rim his lips go: 0.036 out from its middle, between the palm's side and his own. */
+const MUG_LIP: PawVec = [0.036 * Math.SQRT1_2, 0.088, -0.036 * Math.SQRT1_2];
+
 export const HANDHELD_PROPS: Readonly<Record<HandheldPropId, HandheldProp>> = {
   /*
    * The shop's bottle (`food-water-bottle`), held round its shoulder, just
@@ -46,9 +49,54 @@ export const HANDHELD_PROPS: Readonly<Record<HandheldPropId, HandheldProp>> = {
     liquid: true,
     level: true,
   },
+  /*
+   * A mug of tea, the paw wrapped round its body with the handle left
+   * sticking out past the knuckles: a mitten cannot thread a handle, and a
+   * mug held round its middle is how cold paws hold one anyway. It meets
+   * his lips at its rim's edge, a quarter turn round from the palm.
+   */
+  mug: {
+    size: [0.08, 0.088, 0.08],
+    grip: wrapped(0.04, 0.044, 0),
+    mouth: { point: MUG_LIP, axis: UP },
+    liquid: true,
+    level: true,
+  },
   /* Its cap, off, in the other paw. */
   'bottle-cap': {
     size: [0.036, 0.018, 0.036],
     grip: wrapped(0.018, 0.009),
   },
+};
+
+/** What a mug is made of and how its tea steams (`scene/handheld/shapes.ts`). */
+export const MUG = {
+  glaze: '#f1e7d6',
+  tea: '#8a4a22',
+  wallM: 0.005,
+  handleM: 0.006,
+  steam: {
+    colour: '#ffffff',
+    thickM: 0.0035,
+    /** Each wisp: where on the tea it rises from (x, z) and how tall it stands, metres. */
+    wisps: [
+      [-0.012, 0.006, 0.075],
+      [0.011, -0.008, 0.06],
+    ],
+    swayPerSecond: 2.4,
+    /** How far over a full breath lays it, radians. */
+    blownRadians: 1.1,
+  },
+} as const satisfies {
+  glaze: string;
+  tea: string;
+  wallM: number;
+  handleM: number;
+  steam: {
+    colour: string;
+    thickM: number;
+    wisps: readonly (readonly [number, number, number])[];
+    swayPerSecond: number;
+    blownRadians: number;
+  };
 };

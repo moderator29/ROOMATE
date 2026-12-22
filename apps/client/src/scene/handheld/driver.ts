@@ -41,6 +41,7 @@ import {
   type Paw,
 } from '@roomate/content';
 import { gripPaws, type Arm } from '../pawGrip.ts';
+import { palmOf } from './palm.ts';
 
 /** What a thing looks like right now, beyond where it is. */
 export interface PropState {
@@ -54,10 +55,14 @@ export interface PropState {
   readonly cooked: number;
   readonly smoke: number;
   readonly foam: number;
+  /** How hard he is blowing across it, 0 to 1. */
+  readonly blow: number;
   /** Seconds since the last splash began; infinite before the first. */
   readonly splash: number;
   /** Seconds into the clip. */
   readonly seconds: number;
+  /** The way he faces, in the world: what he blows goes that way. */
+  readonly ahead: Vector3;
 }
 
 /** One thing as something drawn: a root to place, and a way to tell it its state. */
@@ -94,8 +99,6 @@ const restTurn = new Quaternion();
 const bodyTurn = new Quaternion();
 const scaleRead = new Vector3();
 const pointAt = new Vector3();
-/** The middle of the right palm, from the wrist (`PAW`). */
-const PALM = new Vector3(-PAW.palmM, PAW.alongM, PAW.acrossM);
 const baseAt = new Vector3();
 const bodyBack = new Quaternion();
 
@@ -113,17 +116,6 @@ function holdOf(grip: InPaw): Hold {
     new Matrix4().makeBasis(new Vector3().crossVectors(up, front), up, front),
   );
   return { at: new Vector3(...grip.at), turn: q, turnInverse: q.clone().invert() };
-}
-
-const holds = new Map<string, Hold>();
-function holdFor(prop: HandheldPropId, paw: Paw): Hold {
-  const key = `${prop}|${paw}`;
-  const known = holds.get(key);
-  if (known !== undefined) return known;
-  const grip = HANDHELD_PROPS[prop].grip;
-  const made = holdOf(paw === 'right' ? grip : mirrored(grip));
-  holds.set(key, made);
-  return made;
 }
 
 /** 0 to 1 and back: up over `rise` before `at`, down over `fall` after it. */
@@ -176,6 +168,7 @@ export class HandheldDriver {
     right: new Vector3(),
     left: new Vector3(),
   };
+  private readonly ahead = new Vector3();
   /** Where his paws meet in front of his middle, in the world, and in his own frame. */
   readonly centre = new Vector3();
   private readonly latchedCentre = new Vector3();
@@ -204,6 +197,22 @@ export class HandheldDriver {
       left === undefined || right === undefined
         ? null
         : { right: { arm: right, sign: 1 }, left: { arm: left, sign: -1 } };
+  }
+
+  /** This body's palm (`palmOf`), read at the first clip, and the grips worked out for it. */
+  private palm: number | null = null;
+  private readonly holds = new Map<string, Hold>();
+
+  private holdFor(prop: HandheldPropId, paw: Paw): Hold {
+    const key = `${prop}|${paw}`;
+    const known = this.holds.get(key);
+    if (known !== undefined) return known;
+    const grip = HANDHELD_PROPS[prop].grip;
+    const made = holdOf(paw === 'right' ? grip : mirrored(grip));
+    /* Every grip is measured out from the palm's skin: move it by how this palm differs. */
+    made.at.x += (paw === 'right' ? -1 : 1) * ((this.palm ?? PAW.palmM) - PAW.palmM);
+    this.holds.set(key, made);
+    return made;
   }
 
   private view(prop: HandheldPropId): Placed {
@@ -258,7 +267,7 @@ export class HandheldDriver {
     if (palmThere) {
       at.sub(
         offset
-          .set(PALM.x * side.sign, PALM.y, PALM.z)
+          .set(-(this.palm ?? PAW.palmM) * side.sign, PAW.alongM, PAW.acrossM)
           .multiplyScalar(size)
           .applyQuaternion(handWant),
       );
@@ -297,6 +306,10 @@ export class HandheldDriver {
     if (cues !== undefined && this.sides !== null) {
       base.updateWorldMatrix(true, true);
       const size = base.getWorldScale(scaleRead).y;
+      if (this.palm === null) {
+        const hand = this.sides.right.arm.hand;
+        this.palm = palmOf(base, hand, hand.getWorldScale(scaleRead).x / Math.max(1e-6, size));
+      }
       (base.parent ?? base).getWorldQuaternion(bodyTurn);
       this.sounds(cues, clip, seconds);
       const state: PropState = {
@@ -306,11 +319,13 @@ export class HandheldDriver {
         cooked: eased(cues.cooked, seconds, 0),
         smoke: eased(cues.smoke, seconds, 0),
         foam: eased(cues.foam, seconds, 0),
+        blow: within(cues.blow, seconds, 0.18),
         splash: Math.min(
           ...(cues.splash ?? []).filter((at) => seconds >= at).map((at) => seconds - at),
           Number.POSITIVE_INFINITY,
         ),
         seconds,
+        ahead: this.ahead.set(0, 0, 1).applyQuaternion(bodyTurn),
       };
       base.getWorldPosition(baseAt);
       const began = this.last.clip !== clip || seconds < this.last.seconds;
@@ -372,7 +387,7 @@ export class HandheldDriver {
     const sides = this.sides;
     if (sides === null) return;
     const side = sides[cue.paw];
-    const hold = holdFor(cue.prop, cue.paw);
+    const hold = this.holdFor(cue.prop, cue.paw);
     const def = HANDHELD_PROPS[cue.prop];
     const placed = this.view(cue.prop);
     const root = placed.view.root;

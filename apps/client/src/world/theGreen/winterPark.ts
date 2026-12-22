@@ -42,13 +42,13 @@ import {
   type P,
 } from './greenPlan.ts';
 import { SIGN_UV } from './greenMaterials.ts';
+import { trackAt } from './tracks.ts';
 
 const G = GREEN_PLAN;
 const W = GREEN_WINTER;
 const SNOW = new Color(W.colours.snow);
 const HOLLOW = new Color(W.colours.hollow);
 const SLUSH = new Color(W.colours.slush);
-const PRINT = new Color(W.colours.print);
 const COAL = new Color('#26282c');
 const BRASS = new Color('#c99a4a');
 const ROPE = new Color('#b3322c');
@@ -333,85 +333,9 @@ function redStems(kit: Kit): void {
   }
 }
 
-/** The low winter sun a track is shaded by, as a way over the ground. */
-const SUN = { x: Math.sin(2.5), z: Math.cos(2.5) } as const;
-const FLOOR = PRINT.clone().multiplyScalar(0.8);
-const SHADE = PRINT.clone().multiplyScalar(0.46);
-const GLEAM = SNOW.clone().lerp(PRINT, 0.25);
-
-/**
- * One pad pressed into the snow, laid over the ground point by point so a
- * slope never cuts it off. The wall nearest the sun is in shade and the far
- * one catches it, which is all that tells an eye a flat mark is a hollow.
- * `rim` is how far the snow it pushed up stands round it, 0 for none.
- */
-export function pressed(
-  kit: Pick<Kit, 'crisp' | 'snow'>,
-  x: number,
-  z: number,
-  rx: number,
-  rz: number,
-  turn: number,
-  sides = 7,
-  rim = 0,
-): void {
-  const seed = x * 13.1 + z * 7.7;
-  const lift = distanceTo(WALK, false, x, z) < G.walk.width / 2 ? 0.06 : 0.014;
-  const [sin, cos] = [Math.sin(turn), Math.cos(turn)];
-  const at = (k: number, out: number, up: number): [number, number, number] => {
-    const a = ((k % sides) / sides) * Math.PI * 2;
-    const uneven = out * (0.86 + hash2(seed, k % sides) * 0.3);
-    const lx = Math.sin(a) * rx * uneven;
-    const lz = Math.cos(a) * rz * uneven;
-    const px = x + lx * cos + lz * sin;
-    const pz = z - lx * sin + lz * cos;
-    return [px, groundAt(px, pz) + lift + up, pz];
-  };
-  const shadeAt = (p: readonly number[]): Color => {
-    const toSun = (((p[0] ?? 0) - x) * SUN.x + ((p[2] ?? 0) - z) * SUN.z) / Math.max(rx, rz);
-    return toSun > 0
-      ? FLOOR.clone().lerp(SHADE, Math.min(1, toSun * 1.2))
-      : FLOOR.clone().lerp(GLEAM, Math.min(0.8, -toSun * 0.9));
-  };
-  const surface = (
-    into: Kit['snow'],
-    points: readonly number[][],
-    colours: readonly Color[],
-  ): void => {
-    const g = new BufferGeometry();
-    g.setAttribute('position', new Float32BufferAttribute(points.flat(), 3));
-    g.setAttribute(
-      'color',
-      new Float32BufferAttribute(
-        colours.flatMap((c) => [c.r, c.g, c.b]),
-        3,
-      ),
-    );
-    g.computeVertexNormals();
-    adopt(into, g);
-  };
-  const middle = [x, groundAt(x, z) + lift, z];
-  const floor: number[][] = [];
-  const tones: Color[] = [];
-  const ring: number[][] = [];
-  for (let k = 0; k < sides; k++) {
-    const [a, b] = [at(k, 1, 0), at(k + 1, 1, 0)];
-    floor.push(middle, a, b);
-    tones.push(FLOOR, shadeAt(a), shadeAt(b));
-    if (rim <= 0) continue;
-    const high = (n: number): number => rim * (0.5 + hash2(seed + 3, n % sides));
-    const [c, d] = [at(k, 1.16, high(k)), at(k + 1, 1.16, high(k + 1))];
-    const [e, f] = [at(k, 1.5, -0.012), at(k + 1, 1.5, -0.012)];
-    ring.push(a, c, b, b, c, d, c, e, d, d, e, f);
-  }
-  surface(kit.crisp, floor, tones);
-  if (ring.length > 0)
-    surface(
-      kit.snow,
-      ring,
-      ring.map(() => SNOW),
-    );
-}
+/** How far a track lies over the ground: just over the lawn, or over the gravel on the walk. */
+const trackLift = (x: number, z: number): number =>
+  distanceTo(WALK, false, x, z) < G.walk.width / 2 ? 0.054 : 0.008;
 
 /** Tracks: a raccoon's feet, two by two, from one place to another by way of a few more. */
 function rackOfPrints(kit: Kit, through: readonly (readonly [number, number])[]): void {
@@ -429,21 +353,7 @@ function rackOfPrints(kit: Kit, through: readonly (readonly [number, number])[])
       const x = a.x + ((b.x - a.x) * s) / length + Math.cos(turn) * (foot * 0.12 + wander);
       const z = a.z + ((b.z - a.z) * s) / length - Math.sin(turn) * (foot * 0.12 + wander);
       const step = turn + (hash2(s, i) - 0.5) * 0.5;
-      const deep = 0.9 + hash2(i + 5, s) * 0.25;
-      pressed(kit, x, z, 0.064 * deep, 0.084 * deep, step, 8, 0.014);
-      for (let t = 0; t < 4; t++) {
-        const spread = (t - 1.5) * 0.034;
-        const reach = 0.108 - Math.abs(t - 1.5) * 0.012;
-        pressed(
-          kit,
-          x + Math.cos(step) * spread + Math.sin(step) * reach,
-          z - Math.sin(step) * spread + Math.cos(step) * reach,
-          0.017 * deep,
-          0.026 * deep,
-          step + (t - 1.5) * 0.16,
-          5,
-        );
-      }
+      kit.tracks.add(trackAt('paw', x, z, step, trackLift(x, z)));
     }
   }
 }
@@ -462,17 +372,7 @@ function duckPrints(kit: Kit): void {
       const off = -W.queue.aside + foot * 0.06 + (hash2(i, k) - 0.5) * 0.3;
       const x = a.x + (b.x - a.x) * t - Math.cos(turn) * off;
       const z = a.z + (b.z - a.z) * t + Math.sin(turn) * off;
-      for (const toe of [-0.5, 0, 0.5]) {
-        pressed(
-          kit,
-          x + Math.sin(turn + toe) * 0.03,
-          z + Math.cos(turn + toe) * 0.03,
-          0.009,
-          0.036,
-          turn + toe,
-          4,
-        );
-      }
+      kit.tracks.add(trackAt('duck', x, z, turn + (hash2(k, i) - 0.5) * 0.4, trackLift(x, z)));
     }
   }
 }

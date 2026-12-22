@@ -9,8 +9,7 @@ import {
   greenPoint,
 } from '@roomate/content';
 import { isWalkable } from '@roomate/sim';
-import { Batch } from '../districts/batch.ts';
-import { pressed } from './winterPark.ts';
+import { padsOf, pressAt, TRACK_METRES, trackAt } from './tracks.ts';
 import {
   BANDSTAND,
   ducksAt,
@@ -172,16 +171,33 @@ describe('The Green', () => {
     }
   });
 
-  it('presses a track into a slope, not through it', () => {
+  it('lays a track along a slope, not through it', () => {
     /* Half way down the walk, where the rise is steepest. */
     const at = greenPoint([11, 0.2]);
-    const crisp = new Batch();
-    pressed({ crisp, snow: new Batch() }, at.x, at.z, 0.09, 0.09, 0);
-    const mark = crisp.build()?.getAttribute('position');
-    expect(mark?.count).toBeGreaterThan(0);
-    for (let i = 0; i < (mark?.count ?? 0); i++) {
-      const over = (mark?.getY(i) ?? 0) - groundAt(mark?.getX(i) ?? 0, mark?.getZ(i) ?? 0);
-      expect(over).toBeGreaterThan(0.055);
+    const mark = trackAt('paw', at.x, at.z, 0.3, 0.054).getAttribute('position');
+    for (let i = 0; i < mark.count; i++) {
+      expect(mark.getY(i) - groundAt(mark.getX(i), mark.getZ(i))).toBeCloseTo(0.054, 5);
+    }
+  });
+
+  it('presses a foot in, stands snow up round it, and fits it on its square', () => {
+    const pad = padsOf(0)[0];
+    if (pad === undefined) throw new Error('A paw with no pads.');
+    expect(pressAt(0, pad.x, pad.z).depth).toBe(1);
+    expect(pressAt(0, pad.x + pad.rx + 0.012, pad.z).rim).toBeGreaterThan(0.4);
+    for (const cell of [0, 1, 2, 3]) {
+      const half = (cell < 3 ? TRACK_METRES.paw : TRACK_METRES.duck) / 2;
+      for (let a = -1; a <= 1; a += 0.1) {
+        for (const [x, z] of [
+          [a, 1],
+          [a, -1],
+          [1, a],
+          [-1, a],
+        ] as const) {
+          const edge = pressAt(cell, x * half, z * half);
+          expect(edge.depth + edge.rim).toBeLessThan(0.02);
+        }
+      }
     }
   });
 

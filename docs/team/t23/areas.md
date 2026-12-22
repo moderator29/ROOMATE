@@ -2,7 +2,7 @@
 
 Building: **The Green**, agreed by the coordinator on 22 December. After it: Lampside (the coordinator, 22 December), as one place with the `games2` lane's night out. The Waterfront is the districts lane's. Also this lane's now: the shared planting, for every place.
 
-Merged into this branch: `origin/d22-districts` at f0ecdac2 (the kit and Tower Quay) and the base at 316d7f1fd.
+Merged into this branch: `origin/d22-districts` at f0ecdac2 (the kit and Tower Quay) and the base at 7b45b2f0a.
 
 ## What exists, what is missing
 
@@ -61,11 +61,15 @@ Everything is written in metres ahead of the arrival and to its right (`packages
 - [x] Paths named, walkable, joined to the loop (the bridge is drawn, not walkable)
 - [x] Under 350,000 triangles at 390x844, 360x740 and 844x390
 - [ ] Coordinator's word on the winter arrival (light waits for the new sky: `lightHour` replaces one line in `GreenScene.tsx`)
-- [ ] The far tree cards, fixed at the source, as a commit of its own
+- [x] The far tree cards, fixed at the source (8f651cb1a), and near leaves with the same cause (98d97e40e): three turns a normal round on the back of a two-sided surface, so a plant seen from behind was lit from below. The cards can be merged alone; the leaves need the cards first. Before and after in `docs/screens/t23-areas/`
+- [x] Shaders on The Green, counted with the street's own census: 70 of 127, no faults
 - [ ] The cafe's inside, furnished to the bar
 - [ ] Night, with pools of light
 - [ ] Its own door (`docs/design/ARRIVALS.md`)
-- [ ] Tub hire; feeding the ducks; sitting; joining the queue
+- [ ] The rink's shape and the ducks' places as data in content, for the tub-skating game (the `games` lane builds it; this lane owns the lake, tubs, ducks and jetty)
+- [ ] Jog and picnic: something small to do, no timer, no grade
+- [ ] Joining the ducks' queue and being let in: planned with the cafe
+- [ ] Tub hire; feeding the ducks; sitting
 - [ ] The islet and bridge walkable
 - [ ] Sound bed, rain, a way out on foot
 
@@ -76,7 +80,7 @@ Everything is written in metres ahead of the arrival and to its right (`packages
 
 ## Requests (through the lead)
 
-None open. The `surfaceMaterial.ts` fix is on the base and this lane's workaround is gone. The far tree cards are this lane's own work now. The season is ruled: winter.
+None open. The snow's square sparkle close to the lens is with the frame lane. The `surfaceMaterial.ts` fix is on the base and this lane's workaround is gone. The far tree cards are this lane's own work now. The season is ruled: winter.
 
 ## Decisions
 

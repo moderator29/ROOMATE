@@ -24,6 +24,7 @@ import {
   KERB_SNOW,
   type GreenSurfaceId,
 } from '@roomate/content';
+import { trackMaterial } from './tracks.ts';
 import { addSnowGrain } from '../winter/snowGrain.ts';
 import {
   DISTRICT_TEXTURE_BASE,
@@ -77,6 +78,7 @@ export type GreenKey =
   | 'crisp'
   | 'snow'
   | 'ice'
+  | 'tracks'
   | 'glass'
   | 'glow'
   | 'signs';
@@ -95,6 +97,7 @@ export const GREEN_KEYS: readonly GreenKey[] = [
   'crisp',
   'snow',
   'ice',
+  'tracks',
   'glass',
   'glow',
   'signs',
@@ -332,6 +335,7 @@ export function greenMaterials(winter: boolean): GreenMaterials {
     hallPlanks: lampLit(bareOfSnow(wearing('planks', '#e2c79c', 0.82, 0.9))),
     crisp: indoors,
     snow: snowMaterial(),
+    tracks: trackMaterial(),
     ice: new MeshStandardMaterial({
       color: '#a9d2ea',
       roughness: 0.08,

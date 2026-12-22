@@ -549,6 +549,7 @@ function GlbRig({
     if (debugEnabled()) {
       perfStats.nearestRaccoonM = Math.min(perfStats.nearestRaccoonM, fromCamera);
       perfStats.nearFadeMin = Math.min(perfStats.nearFadeMin, solid.current);
+      if (!player) perfStats.others[characterId] = { x: nearPoint.x, z: nearPoint.z };
     }
 
     /* On the first frame his clip has posed, and again if he grows up (`firstPlaced.ts`). */

@@ -155,6 +155,8 @@ export interface PerfStats {
    * rather than at a copy of the layout that goes stale when a street moves.
    */
   counters: Record<string, { readonly x: number; readonly z: number }>;
+  /** Where each other raccoon was last drawn, by id, so a walk can go up to one. Debug only. */
+  others: Record<string, { readonly x: number; readonly z: number }>;
   /**
    * How many raccoons were drawn at each level of detail this frame, full,
    * LOD1 and LOD2 (`perf/characterLod.ts`), counted afresh each frame.
@@ -227,6 +229,7 @@ export const perfStats: PerfStats = {
   crowdFarTriangles: 0,
   crowdTextureBytes: 0,
   counters: {},
+  others: {},
   portals: {},
   characterLods: [0, 0, 0],
   tier: 'none',

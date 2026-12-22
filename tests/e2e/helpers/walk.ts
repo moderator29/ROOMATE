@@ -35,6 +35,7 @@ declare global {
       facing: number;
       counters?: Record<string, { x: number; z: number }>;
       portals?: Record<string, { x: number; z: number }>;
+      others?: Record<string, { x: number; z: number }>;
     };
   }
 }

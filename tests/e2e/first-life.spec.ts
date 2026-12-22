@@ -1,0 +1,276 @@
+/**
+ * A brand new player's first day, played from nothing saved: who he is, the
+ * three cards, three hellos, a first job for pay, a meal and bed. On a phone
+ * held upright, at both sizes.
+ *
+ * He uses what is on the screen and nothing else: the stick (its keys), the
+ * main key and its list. The save and the renderer's own record are read to
+ * know where to walk and whether it counted, and are never written.
+ *
+ * Each part starts from the save the one before it left. `FIRST_LIFE_KEEP`
+ * names a folder to leave that save in, so the parts can be run one at a
+ * time on a machine that has to share its renderer:
+ *
+ *   FIRST_LIFE_KEEP=/tmp/life playwright test first-life -g 'hello'
+ */
+
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { expect, test, type Page, type TestInfo } from '@playwright/test';
+import { throughTheDoor } from './helpers/frontDoor.ts';
+import { walkLeg, where, type Where } from './helpers/walk.ts';
+
+test.describe.configure({ mode: 'serial' });
+/* His minutes, on a renderer with no graphics card: several of ours each. */
+test.setTimeout(900_000);
+test.use({ deviceScaleFactor: 1 });
+
+const KEEP = process.env['FIRST_LIFE_KEEP'];
+const kept = new Map<string, Record<string, string>>();
+
+/** The way from the living room to the kitchen, and on to bed, clear of the furniture. */
+const THROUGH_TO_THE_KITCHEN: readonly Where[] = [
+  { x: 3.2, z: 1.8 },
+  { x: 6.0, z: 1.8 },
+  { x: 9.0, z: 1.8 },
+];
+const TO_THE_SINK: Where = { x: 10.8, z: 1.4 };
+const TO_THE_FRIDGE: Where = { x: 8.6, z: 1.5 };
+const TO_BED: readonly Where[] = [
+  { x: 9.0, z: 1.8 },
+  { x: 6.0, z: 1.8 },
+  { x: 3.2, z: 1.8 },
+  { x: 2.0, z: 2.3 },
+  { x: 1.2, z: 4.4 },
+  { x: 1.2, z: 5.5 },
+  { x: 2.4, z: 7.2 },
+];
+
+interface Life {
+  readonly day: number;
+  readonly minute: number;
+  readonly met: number;
+  readonly hunger: number;
+  readonly energy: number;
+  readonly chores: number;
+}
+
+/** His day, off the save the game writes. */
+async function life(page: Page): Promise<Life> {
+  return page.evaluate(() => {
+    const raw = window.localStorage.getItem('roomate.flat.v1');
+    const save = JSON.parse(raw ?? '{}') as {
+      clock?: { day: number; minuteOfDay: number };
+      met?: string[];
+      needs?: { hunger: number; energy: number };
+      household?: { choresDone: number };
+    };
+    return {
+      day: save.clock?.day ?? 0,
+      minute: save.clock?.minuteOfDay ?? 0,
+      met: save.met?.length ?? 0,
+      hunger: save.needs?.hunger ?? 0,
+      energy: save.needs?.energy ?? 0,
+      chores: save.household?.choresDone ?? 0,
+    };
+  });
+}
+
+async function purse(page: Page): Promise<number> {
+  return page.evaluate(() => {
+    const raw = window.localStorage.getItem('roomate.profile.v2');
+    return (JSON.parse(raw ?? '{}') as { coinsMinor?: number }).coinsMinor ?? 0;
+  });
+}
+
+function keptAt(info: TestInfo): string | null {
+  return KEEP === undefined ? null : join(KEEP, `${info.project.name}.json`);
+}
+
+async function leave(page: Page, info: TestInfo): Promise<void> {
+  const save = await page.evaluate(() => ({ ...window.localStorage }));
+  kept.set(info.project.name, save);
+  const file = keptAt(info);
+  if (file === null || KEEP === undefined) return;
+  mkdirSync(KEEP, { recursive: true });
+  writeFileSync(file, JSON.stringify(save));
+}
+
+/** Back into the flat where the last part left him. */
+async function comeBack(page: Page, info: TestInfo): Promise<void> {
+  const file = keptAt(info);
+  const save =
+    file !== null && existsSync(file)
+      ? (JSON.parse(readFileSync(file, 'utf8')) as Record<string, string>)
+      : kept.get(info.project.name);
+  if (save === undefined) throw new Error('There is no life to go on with: play from the start.');
+  await page.addInitScript((entries) => {
+    if (window.sessionStorage.getItem('seeded') !== null) return;
+    window.sessionStorage.setItem('seeded', '1');
+    for (const [key, value] of Object.entries(entries)) window.localStorage.setItem(key, value);
+  }, save);
+  await page.goto('/?debug=1#play');
+  await inTheFlat(page);
+}
+
+/** The covers are off, and he can walk. */
+async function inTheFlat(page: Page): Promise<void> {
+  await expect(page.getByTestId('hud')).toBeVisible({ timeout: 180_000 });
+  await expect(
+    page.locator(
+      '[data-testid="scene-loading"], [data-testid="game-reveal"], [data-testid="flat-curtain"]',
+    ),
+  ).toHaveCount(0, { timeout: 180_000 });
+}
+
+function listen(page: Page): string[] {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  return errors;
+}
+
+/** Anybody who wants an answer gets the first one there is. A scene may come at any time. */
+async function answerAnybody(page: Page): Promise<void> {
+  const asked = page
+    .locator('[data-testid^="comedy-answer-"], [data-testid^="event-answer-"]')
+    .or(page.getByTestId('event-outcome-ok'));
+  for (let turn = 0; turn < 4 && (await asked.count()) > 0; turn += 1) {
+    await asked
+      .first()
+      .click({ timeout: 5_000 })
+      .catch(() => undefined);
+    await page.waitForTimeout(800);
+  }
+}
+
+async function walk(page: Page, corners: readonly Where[]): Promise<void> {
+  for (const corner of corners) {
+    await answerAnybody(page);
+    await walkLeg(page, corner, 24, 0.6);
+  }
+}
+
+/** Does one thing from what is around him: the main key's list, and its row. */
+async function doIt(page: Page, tag: string): Promise<void> {
+  await expect(async () => {
+    await answerAnybody(page);
+    await page.getByTestId('action-button').dispatchEvent('contextmenu', {}, { timeout: 5_000 });
+    const row = page
+      .getByTestId('verb-sheet')
+      .locator('[data-testid^="choice-"]')
+      .filter({ hasText: tag })
+      .first();
+    await expect(row).toBeVisible({ timeout: 5_000 });
+    await row.click({ timeout: 5_000 });
+  }).toPass({ timeout: 90_000 });
+}
+
+async function still(page: Page, info: TestInfo, name: string): Promise<void> {
+  await page.screenshot({ path: info.outputPath(`${name}.jpg`), type: 'jpeg', quality: 80 });
+}
+
+test.skip(({ viewport }) => (viewport?.width ?? 0) > 390, 'A first life is played upright.');
+
+test('he says who he is, and is shown round in three cards', async ({ page }, info) => {
+  const errors = listen(page);
+  await page.goto('/?debug=1');
+  await throughTheDoor(page);
+  await page.getByTestId('play-button').click();
+  await page.getByTestId('pedestal-freeloader').click({ timeout: 60_000 });
+  await still(page, info, '1-who');
+  await page.getByTestId('start-button').click();
+  await inTheFlat(page);
+  const card = page.getByTestId('flat-coach');
+  await expect(card).toContainText('Find your feet', { timeout: 60_000 });
+  await still(page, info, '2-first-card');
+  await walkLeg(page, { x: 3.2, z: 1.8 }, 6, 0.6);
+  await expect(card).toContainText('Paws on things', { timeout: 60_000 });
+  await page.getByTestId('action-button').click({ timeout: 60_000 });
+  await expect(card).toContainText('How you are doing', { timeout: 60_000 });
+  await still(page, info, '3-last-card');
+  await page.getByTestId('coach-action').click();
+  await expect(card).toHaveCount(0);
+  await expect(page.getByTestId('quest-card')).toBeVisible({ timeout: 60_000 });
+  await leave(page, info);
+  expect(errors).toEqual([]);
+});
+
+test('he says hello to all three', async ({ page }, info) => {
+  const errors = listen(page);
+  await comeBack(page, info);
+  const hello = page.getByTestId('greet-button');
+  for (let met = (await life(page)).met; met < 3; met += 1) {
+    await expect(async () => {
+      await answerAnybody(page);
+      if (!(await hello.isVisible())) {
+        const from = await where(page);
+        const strangers = await page.evaluate(() => {
+          const raw = window.localStorage.getItem('roomate.flat.v1');
+          const known = (JSON.parse(raw ?? '{}') as { met?: string[] }).met ?? [];
+          return Object.entries(window.__roomatePerf?.others ?? {})
+            .filter(([id]) => !known.includes(id))
+            .map(([, at]) => at);
+        });
+        const [nearest] = strangers.sort(
+          (a, b) => Math.hypot(a.x - from.x, a.z - from.z) - Math.hypot(b.x - from.x, b.z - from.z),
+        );
+        if (nearest !== undefined) await walkLeg(page, nearest, 5, 1.1);
+      }
+      await hello.click({ timeout: 2_000 });
+    }).toPass({ timeout: 240_000 });
+    await expect.poll(async () => (await life(page)).met, { timeout: 60_000 }).toBeGreaterThan(met);
+    await still(page, info, `4-hello-${String(met + 1)}`);
+  }
+  /* Everybody met: the story is offered, at home. */
+  await expect(page.getByTestId('story-offer')).toBeVisible({ timeout: 60_000 });
+  await leave(page, info);
+  expect(errors).toEqual([]);
+});
+
+test('he washes up and is paid for it', async ({ page }, info) => {
+  const errors = listen(page);
+  await comeBack(page, info);
+  const before = { coins: await purse(page), chores: (await life(page)).chores };
+  await walk(page, [...THROUGH_TO_THE_KITCHEN, TO_THE_SINK]);
+  await doIt(page, 'Wash dishes');
+  await expect(page.getByTestId('action-running')).toBeVisible({ timeout: 60_000 });
+  await still(page, info, '5-washing-up');
+  await expect.poll(async () => purse(page), { timeout: 240_000 }).toBeGreaterThan(before.coins);
+  expect((await life(page)).chores).toBeGreaterThan(before.chores);
+  await still(page, info, '6-paid');
+  await leave(page, info);
+  expect(errors).toEqual([]);
+});
+
+test('he eats, and is less hungry', async ({ page }, info) => {
+  const errors = listen(page);
+  await comeBack(page, info);
+  await walk(page, [...THROUGH_TO_THE_KITCHEN, TO_THE_FRIDGE]);
+  const before = (await life(page)).hunger;
+  await doIt(page, 'Take food');
+  await expect
+    .poll(async () => (await life(page)).hunger, { timeout: 180_000 })
+    .toBeGreaterThan(before + 5);
+  await still(page, info, '7-fed');
+  await leave(page, info);
+  expect(errors).toEqual([]);
+});
+
+test('he sleeps, and wakes rested', async ({ page }, info) => {
+  const errors = listen(page);
+  await comeBack(page, info);
+  await walk(page, TO_BED);
+  const before = await life(page);
+  await doIt(page, 'Sleep');
+  await expect(page.getByTestId('action-running')).toBeVisible({ timeout: 90_000 });
+  await still(page, info, '8-in-bed');
+  await expect
+    .poll(async () => (await life(page)).energy, { timeout: 400_000 })
+    .toBeGreaterThan(before.energy + 5);
+  const after = await life(page);
+  const slept = (after.day - before.day) * 1440 + after.minute - before.minute;
+  expect(slept, 'minutes on his clock').toBeGreaterThan(300);
+  await still(page, info, '9-awake');
+  await leave(page, info);
+  expect(errors).toEqual([]);
+});

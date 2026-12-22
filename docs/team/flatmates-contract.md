@@ -129,7 +129,42 @@ One desk, in the room, as today. What changes is that the bodies it casts are th
 
 What a second player does **not** lose: their seats. Every player's hold is in the list the flatmates choose from, so no flatmate takes a seat any player has, and no player is given a seat a flatmate has. And nothing breaks: a day with a second player in the flat leaves every flatmate's needs as real as the same day without (`flatmates.test.ts`).
 
-The sim change that would lift it: `player` becoming a list in `AgentsStepInput`, and the two places above reading all of it. Small, and bodies' and the coordinator's to decide.
+### The smallest sim change that lifts it (proposed; not made, and not this lane's to make)
+
+All of it is in `packages/sim/src/ai/agents.ts`. Nothing else in the sim needs to change, because the two functions the player is handed to already take lists.
+
+**1. The input gains a list, and keeps the one.**
+
+```ts
+export interface AgentsStepInput {
+  // ...as today...
+  /** Where the player is. Kept: the local game passes this and nothing else changes for it. */
+  readonly player: { readonly id: string; readonly x: number; readonly z: number } | null;
+  /**
+   * Every player in the flat, for a caller that has more than one. Given,
+   * it is used instead of `player`.
+   */
+  readonly players?: readonly { readonly id: string; readonly x: number; readonly z: number }[];
+}
+```
+
+**2. One helper, read in the two places `input.player` is read today.**
+
+```ts
+/** Everybody with a body who is not a flatmate. */
+function playersIn(
+  input: AgentsStepInput,
+): readonly { readonly id: string; readonly x: number; readonly z: number }[] {
+  return input.players ?? (input.player === null ? [] : [input.player]);
+}
+```
+
+- In the arrival check (about line 393), `...(input.player ? [input.player] : [])` becomes `...playersIn(input)`: the list goes to `placeIsFree(who, object, anim, bodies)`, whose `bodies` is already `readonly Body[]`. Signature unchanged.
+- In the decision (about line 651), the same replacement inside `occupants`, which goes to `decide(def, agent, world, reservations, rng)` through `AiWorld.occupants`, already a list. Signature unchanged.
+
+**3. Tests to add beside it** (`agents.test.ts`): with two players passed, a flatmate does not settle at a thing with no seat while the second is standing in the place; `players` of one behaves exactly as `player`; `players` left out behaves exactly as today, step for step (the local game's guarantee).
+
+**What it does not change:** `stepAgents`' signature, `createAgents`, `flatCast`, the local game's call, any saved state. The room would then pass `players` (everybody present) and stop choosing one. Three lines of sim and the tests; an hour, for whoever owns `packages/sim/src/ai`.
 
 ## The agents' household
 

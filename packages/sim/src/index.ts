@@ -80,6 +80,7 @@ export * from './flight/index.js';
 export * from './containers/index.js';
 export * from './journey/index.js';
 export * from './landlord/index.js';
+export * from './outings/index.js';
 export * from './pet/index.js';
 export * from './spin/index.js';
 export * from './accounts/index.js';

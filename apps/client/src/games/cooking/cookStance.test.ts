@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { Vector3 } from 'three';
-import { CHARACTERS, COOK_BODIES, COOK_STANCE, type HeldThing } from '@roomate/content';
+import {
+  CHARACTERS,
+  COOK_BODIES,
+  COOK_STANCE,
+  standClipFor,
+  type HeldThing,
+} from '@roomate/content';
 import { cookStance, stoolHop } from '@roomate/sim';
 import { loadBody } from '../../scene/clips/posedBody.testkit.ts';
 import { loadPerformer } from '../../scene/handheld/handheld.testkit.ts';
@@ -28,7 +34,7 @@ describe('every raccoon can cook at any worktop', () => {
             const led = newHold();
             hold(led);
             led.at.sub(new Vector3(stance.x, stance.liftM, stance.z));
-            const report = he.led({ [paw]: { thing, ...led } }).report(paw);
+            const report = he.led({ [paw]: { thing, ...led } }, 0, standClipFor(id)).report(paw);
             if (report === null) throw new Error('nothing was led');
             return report;
           };
@@ -100,7 +106,7 @@ describe('every raccoon can cook at any worktop', () => {
 describe('the table of bodies', () => {
   it('is the shipped bodies', async () => {
     for (const { id } of CHARACTERS) {
-      const posed = (await loadBody(`/assets/raccoon/${id}.glb`)).pose('idle', 0);
+      const posed = (await loadBody(`/assets/raccoon/${id}.glb`)).pose(standClipFor(id), 0);
       const joint = (name: string): Vector3 => {
         const at = posed.joint(`mixamorig${name}`);
         if (at === undefined) throw new Error(`${id} has no ${name}`);

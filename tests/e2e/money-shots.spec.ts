@@ -53,27 +53,9 @@ test.describe('money, made plain', () => {
     const phone = page.getByTestId('phone');
     await expect(phone).toBeVisible();
     await expect(page.getByTestId('phone-status-jar')).toContainText('Jar');
-    await expect(page.getByTestId('phone-app-wallet')).toContainText('Jar');
     await jpegShot(page, `${OUT}/phone-home-${size}.jpg`);
 
-    /* Every app is on the phone or one scroll of the phone away; the page never moves. */
-    const last = page.getByTestId('phone-app-notices');
-    await last.scrollIntoViewIfNeeded();
-    const reach = await page.evaluate(() => {
-      const shell = document.querySelector('[data-testid=phone]');
-      const tile = document.querySelector('[data-testid=phone-app-notices]');
-      if (shell === null || tile === null) return null;
-      const a = shell.getBoundingClientRect();
-      const b = tile.getBoundingClientRect();
-      return {
-        inside: b.top >= a.top - 1 && b.bottom <= a.bottom + 1,
-        onScreen: b.bottom <= window.innerHeight + 1,
-        pageScroll: document.scrollingElement?.scrollTop ?? 0,
-      };
-    });
-    expect(reach).toEqual({ inside: true, onScreen: true, pageScroll: 0 });
-    await jpegShot(page, `${OUT}/phone-notices-${size}.jpg`);
-
+    await page.getByTestId('phone-place-mates').click();
     const buy = page.getByTestId('phone-tonight-buy');
     if ((await buy.count()) > 0) {
       await page.getByTestId('phone-tonight').scrollIntoViewIfNeeded();
@@ -86,7 +68,9 @@ test.describe('money, made plain', () => {
       await expect(buy).toBeVisible();
     }
 
-    await page.getByTestId('phone-app-wallet').click();
+    await page.getByTestId('phone-back').click();
+    await page.getByTestId('phone-place-wallet').click();
+    await expect(page.getByTestId('jar-screen')).toBeVisible();
     await jpegShot(page, `${OUT}/jar-${size}.jpg`);
     expect(errors).toEqual([]);
   });

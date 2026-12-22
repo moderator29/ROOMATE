@@ -120,17 +120,12 @@ describe('followFraction', () => {
  * three pixels tall. Nothing the player can do may produce it again.
  */
 describe('readability', () => {
-  /**
-   * The four playing sizes from CLAUDE.md §3, a phone held sideways first,
-   * and then the upright one — which is not a layout, only the window the
-   * rotate card is shown on.
-   */
   const SIZES = [
+    { name: 'phone-upright', width: 390, height: 844 },
     { name: 'phone', width: 844, height: 390 },
     { name: 'phone-small', width: 780, height: 360 },
     { name: 'tablet', width: 1180, height: 820 },
     { name: 'desktop', width: 1440, height: 900 },
-    { name: 'upright (rotate prompt)', width: 390, height: 844 },
   ] as const;
 
   it('turns a distance into how much raccoon is on screen', () => {

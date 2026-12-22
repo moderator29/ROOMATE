@@ -1,8 +1,7 @@
 /*
  * The estate's side sheet: the gate and the clubhouse.
  *
- * A side sheet on the right edge, never a bottom sheet: a landscape phone is
- * short. Charcoal and white from the neutral base; gold only on the one
+ * A side sheet on the right edge. Charcoal and white from the neutral base; gold only on the one
  * action and on what was paid for. Every control clears 44px and no type goes
  * under 14px. Colours come from the token sheet and nowhere else.
  */
@@ -190,4 +189,20 @@
   color: var(--c-cream-soft);
   font-size: var(--t-small);
   letter-spacing: 0.02em;
+}
+
+/* Held upright: along the bottom edge, half the height. */
+@media (orientation: portrait) {
+  .sheet {
+    top: auto;
+    left: calc(env(safe-area-inset-left) + var(--s-2));
+    width: auto;
+    max-width: 560px;
+    max-height: 54dvh;
+    margin: 0 auto;
+  }
+
+  .sheet[data-open='false'] {
+    transform: translateY(calc(100% + var(--s-4)));
+  }
 }

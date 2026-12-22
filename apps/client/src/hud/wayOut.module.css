@@ -5,8 +5,7 @@
  * The key is the last slot of the bottom-right bar, so it sits on the corner
  * and the HUD's own action cluster stands to its left (`hud.module.css`,
  * `--bar-slot`). It is the same rounded-square hotbar key as everywhere
- * else; while a door is in reach its edge turns gold, which says "a way out
- * is a tap away" without a panel standing in the room to say it.
+ * else, in the same ink as the two beside it.
  */
 
 .key {
@@ -18,17 +17,33 @@
 }
 
 .key > button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
   width: 100%;
+  min-width: 0;
   height: var(--bar-key);
+  min-height: 0;
+  padding: 0;
+}
+
+.key > button > span:last-child {
+  line-height: 1.1;
+}
+
+.key svg {
+  width: 18px;
+  height: 18px;
 }
 
 /* Go wears the HUD's quiet plate over the room, not the menu's key. */
 .key > button {
-  border: 1px solid var(--hud-edge);
+  border: 0;
   border-radius: var(--hud-radius);
-  background: var(--hud-glass);
-  box-shadow: var(--shadow-ambient);
-  backdrop-filter: var(--hud-blur);
+  background: var(--hud-still);
+  box-shadow: var(--hud-rim);
   color: var(--hud-ink);
 }
 
@@ -37,18 +52,14 @@
 }
 
 .key svg {
-  color: var(--hud-ink);
-}
-
-.near svg {
-  color: var(--theme-accent);
+  color: inherit;
 }
 
 /*
  * A phone held sideways: the key is the glyph, 36 px to the eye; its word
  * stays for a screen reader (design system v2).
  */
-@media (max-height: 560px) {
+@media (max-height: 560px) and (orientation: landscape) {
   .key > button > span:last-child {
     position: absolute;
     width: 1px;
@@ -57,10 +68,6 @@
     clip-path: inset(50%);
     white-space: nowrap;
   }
-}
-
-.near > button {
-  border-color: color-mix(in srgb, var(--theme-accent) 70%, transparent);
 }
 
 /* Left-handed: the stick takes the right corner, so the bar takes the left. */
@@ -107,8 +114,8 @@
 
 .sheet {
   display: grid;
-  gap: var(--s-3);
-  padding: 0 var(--s-3) var(--s-3);
+  gap: var(--s-4);
+  padding: 0 0 var(--s-3);
 }
 
 .group {
@@ -122,8 +129,6 @@
   font-family: var(--font-text);
   font-size: var(--t-small);
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--id-text-soft);
 }
 
@@ -131,18 +136,26 @@
 
 .row {
   composes: row from '../ui/family.module.css';
+}
+
+/* Doubled with its group: a composed row is a framed card, these are one list. */
+.group .row {
   display: grid;
   grid-template-columns: auto 1fr;
   align-items: center;
   gap: var(--s-2);
+  min-height: 56px;
   padding: var(--s-1) var(--s-2);
+  border: 0;
+  border-radius: 0;
+  background: none;
   text-align: left;
   animation: wayIn var(--dur-base) var(--ease) backwards;
 }
 
-/* One hairline between rows, and none above the first. */
-.row + .row {
-  box-shadow: inset 0 1px 0 var(--c-night-line);
+/* One line between rows, and none above the first. */
+.group .row + .row {
+  box-shadow: inset 0 1px 0 var(--rm-line);
 }
 
 .tile {
@@ -151,15 +164,14 @@
   width: 34px;
   height: 34px;
   border-radius: var(--radius-s);
-  border: 1px solid var(--id-line);
-  background: var(--id-glass);
-  color: var(--id-text);
+  background: var(--rm-surface-raised);
+  color: var(--rm-text);
 }
 
-/* The nearest way out: the row a thumb lands on, and the only gold here. */
+/* The nearest way out: the row a thumb looks for first. */
 .lead {
-  background: var(--c-gold);
-  color: var(--c-gold-ink);
+  background: var(--rm-fill);
+  color: var(--rm-on-fill);
 }
 
 /* A door that will not open keeps its row, quiet, and says why when tapped. */
@@ -223,4 +235,32 @@
 
 .shut {
   composes: shut from '../ui/family.module.css';
+}
+
+/*
+ * Held upright, indoors: Go stands at the left end of the action arc
+ * (`hud.module.css`), a round key like the others, its word read aloud.
+ * Out of doors there is no arc and it keeps the corner.
+ */
+@media (orientation: portrait) {
+  :global(html):has([data-testid='hud-actions']) .key {
+    right: calc(var(--safe-right) + var(--arc-c) + var(--arc-r) - var(--bar-key) / 2);
+    bottom: calc(var(--safe-bottom) + var(--arc-c) - var(--bar-key) / 2);
+  }
+
+  :global(html[data-stick='right']):has([data-testid='hud-actions']) .key {
+    right: auto;
+    left: calc(var(--safe-left) + var(--arc-c) + var(--arc-r) - var(--bar-key) / 2);
+  }
+
+  .key > button {
+    padding: 0;
+    border-radius: 14px;
+  }
+
+  /* The open wheel's pills need the corner to themselves. */
+  :global(html):has([data-testid='radial-centre'][aria-expanded='true']) .key {
+    opacity: 0;
+    pointer-events: none;
+  }
 }

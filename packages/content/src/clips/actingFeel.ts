@@ -163,6 +163,41 @@ export const EXPRESSION_POSTURE: Readonly<Record<string, MoodPosture>> = {
   drinking: POSE(-2, -4, -10, 3, 0, 0, 0, 0),
 };
 
+/**
+ * When an arm is his mood's to move: how near straight down its upper half
+ * and its forearm hang, as a cosine, from none of the mood to all of it. A
+ * clip that has raised or bent an arm keeps it (`motionLife.ts`), and the
+ * mood is in his back, his head and his face.
+ */
+export const MOOD_ARMS = {
+  upperFrom: 0.75,
+  upperFull: 0.9,
+  lowerFrom: 0.8,
+  lowerFull: 0.94,
+  /** Degrees an arm that hangs may go in: his side is there already. */
+  inMost: 0,
+  /** Of a bent elbow, how much its arm comes away from his side to clear his belly. */
+  outWithElbow: 0.16,
+  /**
+   * Where a busy paw is, as a share of the way from his waist (0) to his neck
+   * (1). Under `restsTo` it rests on him, and `restsShare` of his back's bend is
+   * taken back at the shoulder so it stays where it is while his back
+   * bends; from `faceFrom` it is at his face, and his head holds still for it.
+   */
+  restsTo: [0.35, 0.8],
+  restsShare: 0.45,
+  faceFrom: [0.7, 1],
+  headStill: 0.85,
+  /**
+   * A mood that throws the paws up, by its bent elbows in degrees, takes them
+   * off his hips or out of his apron first, if all he was doing was standing.
+   */
+  letGo: [40, 70],
+  /** How they hang then, degrees: the arm away from his side, the forearm ahead. */
+  hangsOut: 16,
+  hangsAhead: 12,
+} as const;
+
 /** Seconds for the body to settle into a new feeling. */
 export const POSTURE_SECONDS = 0.45;
 

@@ -12,6 +12,7 @@
  */
 
 import { useMemo } from 'react';
+import { useFrame } from '@react-three/fiber';
 import { ModelBoundary } from '../../scene/ModelBoundary.tsx';
 import {
   BatchedMesh,
@@ -74,6 +75,9 @@ function contactShade(): MeshBasicMaterial {
 
 const SHADE_PLANE = new PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
 
+/** How much further off a piece keeps the level it has, metres, so an edge never flickers. */
+const SWAP_SLACK_M = 1;
+
 interface Lifted {
   readonly parts: Part[];
   /** The part's footprint, metres along x and z. */
@@ -110,24 +114,33 @@ export function PieceInstances({
 }: {
   readonly piece: MallDressingPiece;
 }): React.JSX.Element {
+  const { further } = piece;
   const { scene } = useAssetGLTF(furnitureModelUrl(piece.asset, piece.level));
-  const meshes = useMemo(() => {
+  const { scene: plainScene } = useAssetGLTF(
+    furnitureModelUrl(piece.asset, further?.level ?? piece.level),
+  );
+  const { meshes, shapes } = useMemo(() => {
     const matrix = new Matrix4();
     const turn = new Quaternion();
     const up = new Vector3(0, 1, 0);
     const position = new Vector3();
     const scale = new Vector3();
     const lifted = liftPart(scene, piece.part);
-    const models = lifted.parts.map((part) => {
+    const plain = further === undefined ? [] : liftPart(plainScene, piece.part).parts;
+    /* The two levels of each part, by its place in `meshes`: beside the camera, and further off. */
+    const shapes: { readonly near: number; readonly far: number }[] = [];
+    const models = lifted.parts.map((part, i) => {
       /* A batch, so a table behind the camera is not drawn with the one in front of it. */
       const { geometry } = part;
+      const lighter = plain[i]?.geometry;
       const mesh = new BatchedMesh(
         piece.places.length,
-        geometry.getAttribute('position').count,
-        geometry.index?.count ?? 0,
+        geometry.getAttribute('position').count + (lighter?.getAttribute('position').count ?? 0),
+        (geometry.index?.count ?? 0) + (lighter?.index?.count ?? 0),
         part.material,
       );
       const shape = mesh.addGeometry(geometry);
+      shapes.push({ near: shape, far: lighter === undefined ? shape : mesh.addGeometry(lighter) });
       piece.places.forEach((place) => {
         turn.setFromAxisAngle(up, place.facing);
         position.set(place.x, place.y, place.z);
@@ -135,12 +148,13 @@ export function PieceInstances({
         mesh.setMatrixAt(mesh.addInstance(shape), matrix.compose(position, turn, scale));
       });
       geometry.dispose();
+      lighter?.dispose();
       mesh.computeBoundingSphere();
       mesh.castShadow = piece.shadow;
       mesh.receiveShadow = true;
       return mesh;
     });
-    if (!piece.shadow || lifted.parts.length === 0) return models;
+    if (!piece.shadow || lifted.parts.length === 0) return { meshes: models, shapes };
     /* Furniture sits on a soft shade of its own footprint. */
     const shade = new InstancedMesh(SHADE_PLANE, contactShade(), piece.places.length);
     const spread = MALL_CONTACT_SHADE.spread;
@@ -153,10 +167,24 @@ export function PieceInstances({
     shade.instanceMatrix.needsUpdate = true;
     shade.computeBoundingSphere();
     shade.renderOrder = 2;
-    return [...models, shade];
-  }, [scene, piece]);
+    return { meshes: [...models, shade], shapes };
+  }, [scene, plainScene, piece, further]);
   useReleased(meshes, (gone) => {
     for (const mesh of gone) mesh.dispose();
+  });
+  useFrame(({ camera }) => {
+    if (further === undefined) return;
+    shapes.forEach(({ near, far }, i) => {
+      const mesh = meshes[i];
+      if (!(mesh instanceof BatchedMesh) || near === far) return;
+      piece.places.forEach(({ x, y, z }, id) => {
+        const { position } = camera;
+        const away = Math.hypot(x - position.x, y - position.y, z - position.z);
+        const was = mesh.getGeometryIdAt(id);
+        const now = away < further.fromM + (was === near ? SWAP_SLACK_M : 0) ? near : far;
+        if (now !== was) mesh.setGeometryIdAt(id, now);
+      });
+    });
   });
   return (
     <group>

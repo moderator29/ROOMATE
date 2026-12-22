@@ -6,11 +6,12 @@
  * little. The far-off airport joins the picture where the screen is wide.
  */
 
-import { SEED_CITY } from '@roomate/content';
+import { GREEN_PLAN, SEED_CITY, THE_GREEN } from '@roomate/content';
 import type { CityPoint } from '@roomate/sim';
 import type { MapFrame, MapView } from './draw/projection.ts';
 import { cityDrawing } from './draw/city.ts';
 import { boxOf } from './draw/shapes.ts';
+import { greenOrigin } from './greenGate.ts';
 import { fitView } from './motion.ts';
 import { REGISTRY, recordOf } from './registry.ts';
 
@@ -34,6 +35,17 @@ export function cornersOf(place: string, share = 0.86): readonly CityPoint[] {
     { x: box.maxX, z: box.minZ },
     { x: box.maxX, z: box.maxZ },
     { x: box.minX, z: box.maxZ },
+  ];
+}
+
+/** What a map shows of a district up close: the park is its lake, not the gate its roads meet at. */
+export function closeUpOf(place: string): readonly CityPoint[] {
+  if (place !== THE_GREEN) return cornersOf(place);
+  const { x, z } = greenOrigin();
+  const { minX, maxX, minZ, maxZ } = GREEN_PLAN.bounds;
+  return [
+    { x: x + minX, z: z + minZ },
+    { x: x + maxX, z: z + maxZ },
   ];
 }
 

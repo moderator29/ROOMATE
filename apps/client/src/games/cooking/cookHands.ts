@@ -72,7 +72,7 @@ export function steadyHold(
   high: number,
   off: number,
 ): void {
-  const at = boardPlace(knifeZ, 0.085, 0.034 + off * 0.05);
+  const at = boardPlace(knifeZ, 0.068, 0.036 + off * 0.05);
   out.at.set(at.x, top + BOARD_TOP + high * 0.85 + off * 0.06, at.z);
   pointing(out.turn, -1, 0, 0.35);
 }

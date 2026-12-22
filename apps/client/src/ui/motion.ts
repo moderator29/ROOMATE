@@ -1,7 +1,7 @@
 /**
  * The motion language, read from CSS.
  *
- * `styles/identity.css` is the one place a duration is written. Code that has
+ * `styles/identity.css` names every duration, on the kit's values. Code that has
  * to wait for an animation (to unmount a leaving panel, to swap a screen
  * under a veil) asks for the token here instead of copying the number, so a
  * timing change is one edit and a reduced-motion player gets 0 everywhere.

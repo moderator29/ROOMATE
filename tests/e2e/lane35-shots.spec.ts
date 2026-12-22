@@ -117,8 +117,6 @@ for (const shot of SHOTS) {
     test.skip(ONLY !== undefined && !ONLY.split(',').includes(shot.name), 'not asked for');
     const view = viewport;
     if (!view) throw new Error('This spec needs a fixed viewport.');
-    const upright = view.height > view.width;
-    test.skip(upright, 'upright is only for the rotate card');
     test.setTimeout(90_000);
     const page = await shotPage(browser, view);
     if (shot.night === true) {
@@ -155,18 +153,3 @@ for (const shot of SHOTS) {
     info.annotations.push({ type: 'frame', description: shot.name });
   });
 }
-
-test('lane35 rotate card, upright', async ({ browser, viewport }) => {
-  const view = viewport;
-  if (!view) throw new Error('This spec needs a fixed viewport.');
-  test.skip(view.height < view.width, 'the rotate card is the upright shot');
-  test.skip(ONLY !== undefined && !ONLY.split(',').includes('rotate'), 'not asked for');
-  const page = await shotPage(browser, view);
-  await page.addInitScript(
-    `window.localStorage.setItem('roomate.profile.v2', ${JSON.stringify(RETURNING)})`,
-  );
-  await page.goto('/#home');
-  await page.waitForTimeout(1200);
-  await save(page, `docs/screens/lane35/${SET}/rotate-390x844.jpg`);
-  await page.context().close();
-});

@@ -24,7 +24,7 @@ import { ClipPose } from '../clipPose.ts';
 import { gaitForSpeed, type Gait } from '../gait.ts';
 import type { GroundHeight } from '@roomate/world';
 import { FLAT, createStand, stepStand } from './ground.ts';
-import { WalkRig, type WalkManner } from './walkRig.ts';
+import { WalkRig, paceOf, type WalkManner } from './walkRig.ts';
 
 export const SKATE_HEIGHT_M = 0.025;
 const OPEN: Obstacles = {
@@ -67,6 +67,8 @@ export interface WalkerOptions {
   readonly manner?: WalkManner;
   /** Walls to walk into; open floor without. */
   readonly obstacles?: Obstacles;
+  /** Metres a second he is drawn stepping aside along X, while he himself stands (`MakeWay.tsx`). */
+  readonly stepAside?: number;
   /** How high the floor is at a point; flat without. */
   readonly ground?: GroundHeight;
   /** Metres a second the floor under him is moving along X, carrying him. */
@@ -136,7 +138,8 @@ export function createWalker(
   const frame = (input: MoveInput, dt: number): WalkFrame => {
     state = stepMovement(state, input, dt, options.obstacles ?? OPEN);
     /* A floor that carries him (a lift, a train) moves the group and not the mover. */
-    carried += (options.floorSpeed ?? 0) * dt;
+    carried += ((options.floorSpeed ?? 0) + (options.stepAside ?? 0)) * dt;
+    const pace = paceOf(state.speed, options.stepAside ?? 0);
     const ground = options.ground ?? FLAT;
     const stood = stepStand(stand, state, ground, dt);
     if (options.onTheSpot === true) state = { ...state, x: 0, z: 0 };
@@ -146,14 +149,14 @@ export function createWalker(
     mixer.update(dt);
     clipPose.take();
     if (options.legacy !== true) {
-      const weight = rig.weigh(dt, rig.stalled ? 0 : state.speed, state.facing);
+      const weight = rig.weigh(dt, rig.stalled ? 0 : pace, state.facing);
       lean.rotation.set(weight.pitch, 0, -weight.roll);
       lean.position.y = -weight.crouch;
       rig.plant(dt, state.facing, true, ground, stood);
     }
     outer.updateMatrixWorld(true);
     clipPose.keep();
-    const speed = options.legacy !== true && rig.stalled ? 0 : state.speed;
+    const speed = options.legacy !== true && rig.stalled ? 0 : pace;
     const gait = gaitForSpeed(speed, current);
     const want: Gait = options.legacy === true ? gait : gait === 'idle' ? 'idle' : 'walk';
     if (want !== current) {
@@ -175,7 +178,7 @@ export function createWalker(
         current === 'walk',
         { walk: actions.walk, run: actions.run },
         blend,
-        state.speed > GAIT_FEEL.moveBelow,
+        pace > GAIT_FEEL.moveBelow,
         options.onTheSpot === true ? state.speed : 0,
       );
     }

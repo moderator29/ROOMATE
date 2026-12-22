@@ -124,6 +124,8 @@ export interface DrawnSolid {
   readonly roof: string;
   /** Set for a building with a shop at the pavement: its board and its canvas. */
   readonly shop: { readonly board: string; readonly awning: string | null } | null;
+  /** Somebody is up in it all night: a hospital, a hotel. */
+  readonly allNight?: boolean;
   readonly state: DrawState;
   readonly rank: SolidRank;
 }
@@ -153,6 +155,19 @@ export interface DrawnTree {
   readonly state: DrawState;
 }
 
+/** Something small on open ground: seen from the street level in, and nothing to press. */
+export interface DrawnSmall {
+  readonly kind: 'fence' | 'bins' | 'prints' | 'snowman';
+  readonly x: number;
+  readonly z: number;
+  /** Radians the long way of it runs, from +x towards +z. */
+  readonly turn: number;
+  /** Metres from end to end, for what has a length. */
+  readonly long: number;
+  /** 0 to 1: this one's own look. */
+  readonly tone: number;
+}
+
 export interface DrawnDistrict {
   /** The last part of its address, and its whole address. */
   readonly id: string;
@@ -178,4 +193,5 @@ export interface CityDrawing {
   readonly solids: readonly DrawnSolid[];
   readonly landmarks: readonly DrawnLandmark[];
   readonly trees: readonly DrawnTree[];
+  readonly smalls: readonly DrawnSmall[];
 }

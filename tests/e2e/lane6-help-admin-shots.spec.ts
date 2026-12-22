@@ -393,7 +393,7 @@ function sizeOf(info: {
 test.skip(MOCK === '', 'needs a client built with an account server address (E2E_ACCOUNTS_MOCK)');
 
 test('help: compose, refused, sent and the request list', async ({ page }, info) => {
-  test.skip(info.project.name === 'phone-upright', 'upright only proves the rotate card');
+  test.skip(info.project.name.includes('upright'), 'the admin is not a phone page');
   test.setTimeout(120_000);
   const size = sizeOf(info);
   await mkdir(OUT_HELP, { recursive: true });
@@ -445,7 +445,7 @@ test('help: compose, refused, sent and the request list', async ({ page }, info)
 });
 
 test('admin: every tab on real-shaped data', async ({ page }, info) => {
-  test.skip(info.project.name === 'phone-upright', 'upright only proves the rotate card');
+  test.skip(info.project.name.includes('upright'), 'the admin is not a phone page');
   test.setTimeout(180_000);
   const size = sizeOf(info);
   await mkdir(OUT_ADMIN, { recursive: true });

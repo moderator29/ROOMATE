@@ -44,7 +44,11 @@ export const landmarksShown = (
     : districts.filter((district) => district.state !== 'open' || scale < LANDMARKS_UNTIL);
 
 /** What stands among real towers has to stand over them. */
-const TALLER: Readonly<Record<string, number>> = { 'tower-quay': 1.36, hillcrest: 1.16 };
+const TALLER: Readonly<Record<string, number>> = {
+  'tower-quay': 1.36,
+  hillcrest: 1.16,
+  lampside: 1.14,
+};
 
 /** How tall a landmark stands on the screen: large from afar, then growing slower than the city. */
 export const landmarkPx = (scale: number, id = ''): number =>

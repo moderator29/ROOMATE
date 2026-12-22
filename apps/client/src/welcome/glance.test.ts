@@ -24,9 +24,9 @@ describe('the front door glance', () => {
   it('offers a new player a start and says nobody has moved in', () => {
     const glance = frontGlance({ name: 'Scrapper', created: false, save: null, streak: NONE });
     expect(glance.primary).toBe('start');
-    expect(glance.line).toBe('Move into Flat 3B tonight.');
-    expect(glance.flat).toEqual(['Keys on the mat. Nobody has moved in.']);
-    expect(glance.nights).toEqual(['Your first day starts on Play.']);
+    expect(glance.line).toBe('Flat 3B. Half the fridge is yours.');
+    expect(glance.flat).toEqual(['Your keys are on the mat.']);
+    expect(glance.nights).toEqual(['None yet. The sofa is free.']);
   });
 
   it('greets a returning player with his day and hour', () => {

@@ -9,10 +9,11 @@ import type { CrowdPerson } from '@roomate/sim';
 
 /**
  * Metres: the ground kept clear behind him and round him, how far away the
- * kept-back return, and a step too long to be a walk. For `holdS` seconds
+ * kept-back return, and a step too long to be a walk. Behind him that is as far as
+ * the lens and a step past it. For `holdS` seconds after the picture is up
  * nobody comes up from behind the lens either, so the first picture is his.
  */
-export const ARRIVAL_ROOM = { clearM: 5, spotM: 1.6, holdS: 8, returnM: 16, jumpM: 6 } as const;
+export const ARRIVAL_ROOM = { clearM: 7, spotM: 1.6, holdS: 8, returnM: 16, jumpM: 6 } as const;
 
 export interface ArrivalRoom {
   /** Takes the kept-back out of `people`, in place. */
@@ -22,6 +23,8 @@ export interface ArrivalRoom {
     /** Which way the picture looks, flat on the ground. */
     look: { readonly x: number; readonly z: number },
     dt: number,
+    /** The player can see the street: false while the loading card is up. */
+    shown?: boolean,
   ): void;
 }
 
@@ -29,13 +32,16 @@ export function createArrivalRoom(): ArrivalRoom {
   const kept = new Set<string>();
   let last: { x: number; z: number } | null = null;
   let since = 0;
+  let seen = false;
   return {
-    step(people, viewer, look, dt) {
+    step(people, viewer, look, dt, shown = true) {
       const far = (p: CrowdPerson): number => Math.hypot(p.x - viewer.x, p.z - viewer.z);
       const landed =
         last === null || Math.hypot(viewer.x - last.x, viewer.z - last.z) > ARRIVAL_ROOM.jumpM;
       last = { x: viewer.x, z: viewer.z };
-      if (landed) {
+      const lifted = shown && !seen;
+      seen = shown;
+      if (landed || lifted) {
         kept.clear();
         since = 0;
         for (const person of people) {
@@ -44,7 +50,8 @@ export function createArrivalRoom(): ArrivalRoom {
           if (far(person) < (ahead ? ARRIVAL_ROOM.spotM : ARRIVAL_ROOM.clearM)) kept.add(person.id);
         }
       }
-      since += dt;
+      /* A slow phone used the hold up behind the card. */
+      if (shown) since += dt;
       if (since < ARRIVAL_ROOM.holdS)
         for (const person of people) {
           const behind = (person.x - viewer.x) * look.x + (person.z - viewer.z) * look.z < 0;

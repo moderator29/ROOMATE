@@ -171,8 +171,6 @@ export const DEVICE_FEEL = {
 export const SOCKET_LEAD = {
   /** Metres from the wall to the back of what it powers (Flat 3B's TV stand). */
   runM: 0.95,
-  /** Metres up the back of the stand to the set. */
-  riseM: 0.5,
 } as const;
 
 export const BREEZE = {

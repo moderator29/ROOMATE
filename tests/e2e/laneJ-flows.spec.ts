@@ -147,7 +147,7 @@ test.describe('the journeys', () => {
     await page.screenshot({ path: `${OUT}/journey-7-jar-${size}.png` });
   });
 
-  test('buying something: browse, confirm, receipt, bag', async ({ page }, testInfo) => {
+  test('buying something: the shelf, the counter, sold, the plan', async ({ page }, testInfo) => {
     const size = sizeOf(page);
     testInfo.annotations.push({ type: 'size', description: size });
 
@@ -156,20 +156,19 @@ test.describe('the journeys', () => {
     await page.waitForTimeout(500);
     await page.screenshot({ path: `${OUT}/journey-8-shop-${size}.png` });
 
-    // A card is the thing itself; tapping it opens the till.
-    /* The shop opens on Food; the basket is on the whole shelf. */
-    await page.getByRole('tab', { name: 'All' }).click();
+    // A tap on the shelf puts the thing on the counter; Buy is said there.
+    await page.getByRole('tab', { name: 'For the flat' }).click();
     await page.getByTestId('shop-buy-laundry-basket').click();
     await page.waitForTimeout(400);
-    await page.screenshot({ path: `${OUT}/journey-9-confirm-${size}.png` });
+    await page.screenshot({ path: `${OUT}/journey-9-counter-${size}.png` });
 
-    await page.getByRole('button', { name: /^buy$/i }).click();
-    await page.waitForTimeout(600);
-    await page.screenshot({ path: `${OUT}/journey-10-receipt-${size}.png` });
+    await page.getByTestId('shop-confirm').click();
+    // Sold is the way on, not a dead end: the next thing to do is on the counter.
+    await expect(page.getByTestId('shop-receipt-place')).toBeVisible();
+    await expect(page.getByTestId('shop-flight')).toHaveCount(0);
+    await page.screenshot({ path: `${OUT}/journey-10-sold-${size}.png` });
 
-    // The receipt is the way on, not a dead end: it carries both doors.
-    await expect(page.getByRole('button', { name: /keep shopping/i })).toBeVisible();
-    await page.getByRole('button', { name: /place it/i }).click();
+    await page.getByTestId('shop-receipt-place').click();
     await expect(page).toHaveURL(/#place$/);
     await page.waitForTimeout(600);
     await page.screenshot({ path: `${OUT}/journey-11-bag-${size}.png` });

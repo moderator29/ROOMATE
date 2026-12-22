@@ -96,12 +96,11 @@
 }
 
 .glass {
-  background: color-mix(in srgb, var(--c-scrim) 66%, transparent);
-  border: 1px solid color-mix(in srgb, var(--c-cream) 14%, transparent);
+  background: var(--id-glass);
+  border: 1px solid var(--id-line);
   border-radius: var(--radius-m);
   box-shadow: var(--shadow-ambient);
   color: var(--c-cream);
-  backdrop-filter: blur(6px);
 }
 
 .reach {
@@ -135,4 +134,17 @@
   border-radius: var(--radius-pill);
   font-size: var(--t-small);
   line-height: 1;
+}
+
+/* Held upright a chip that is pressed is drawn at the size it answers to. */
+@media (orientation: portrait) {
+  .reachChip {
+    min-height: var(--touch-min);
+    min-width: var(--touch-min);
+    justify-content: center;
+  }
+
+  .reachChip::after {
+    content: none;
+  }
 }

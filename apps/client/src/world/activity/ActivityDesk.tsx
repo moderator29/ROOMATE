@@ -44,12 +44,12 @@ import {
   type SessionStage,
   type SimClock,
 } from '@roomate/sim';
-import { Button, CoinChip, Sheet, tap } from '../../ui/index.ts';
+import { Button, CoinChip, Sheet } from '../../ui/index.ts';
 import { useToasts } from '../../state/toasts.ts';
 import { useActivity } from '../../state/activity.ts';
 import { playSound } from '../../audio/bus.ts';
 import type { GameApi } from '../../game/types.ts';
-import promptStyles from '../venue/prompt.module.css';
+import { PromptPill } from '../venue/PromptPill.tsx';
 import { ACTIVITY_ICONS } from './activityIcons.ts';
 import { JumpExperience } from './JumpExperience.tsx';
 import { useJump } from './jumpStore.ts';
@@ -212,23 +212,15 @@ export function ActivityDesk({
       ) : null}
 
       {near !== null && !open && !jumping ? (
-        <button
-          type="button"
-          className={promptStyles.prompt}
-          data-testid="activity-desk-prompt"
-          onClick={() => {
-            tap();
+        <PromptPill
+          icon={<DeskIcon desk={near} />}
+          label={near.label}
+          testId="activity-desk-prompt"
+          onPress={() => {
             setSaid(null);
             setOpen(true);
           }}
-        >
-          <span className={promptStyles.icon}>
-            <DeskIcon desk={near} />
-          </span>
-          <span className={promptStyles.text}>
-            <span>{near.label}</span>
-          </span>
-        </button>
+        />
       ) : null}
 
       {near !== null ? (
@@ -239,7 +231,7 @@ export function ActivityDesk({
             setOpen(false);
           }}
           testId="activity-card"
-          finish="light"
+          ground="day"
         >
           <div className={styles.card}>
             <div className={styles.head}>

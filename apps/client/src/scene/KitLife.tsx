@@ -10,7 +10,16 @@
 
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { BoxGeometry, type Group, MeshLambertMaterial, PlaneGeometry, ShaderMaterial } from 'three';
+import {
+  BoxGeometry,
+  type Group,
+  MeshLambertMaterial,
+  PlaneGeometry,
+  SRGBColorSpace,
+  ShaderMaterial,
+  type Texture,
+  TextureLoader,
+} from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { INTERIOR_KIT, KIT_COLOURS, type InteriorObjectDef } from '@roomate/content';
 import { tvPicture } from './props/kinds/living.ts';
@@ -34,13 +43,19 @@ function bladeGeometry(): ReturnType<typeof mergeGeometries> {
 }
 
 /**
- * A programme, drawn rather than streamed, that cuts between two shots
- * like a real evening's television: a sitcom set (two raccoons on a studio
- * sofa under a warm lamp, a window behind them, a lower-third bar sliding
- * in) and a nature film (a sky that drifts from day to dusk, hills rolling
- * past). Nothing on it is a word or a mark, so nothing on it is anybody's
- * channel.
+ * What is on: the game's own footage, cut like an evening's television.
+ *
+ * Four stills of ROOMATE (the Row from the air, the kitchen row, the table,
+ * the corner at night) share one small picture. The set shows one at a time
+ * with a slow push in, dissolves to the next, and slides a plain lower-third
+ * bar in over each. Nothing on it is a word or a mark, so nothing on it is
+ * anybody's channel. Until the picture has arrived the set is on standby.
  */
+const PROGRAMME_URL = '/assets/backdrops/tv-programme.webp';
+/** Seconds a shot holds, and how long the dissolve into the next one takes. */
+const SHOT_SECONDS = 9;
+const DISSOLVE_SECONDS = 0.7;
+
 const PROGRAMME_VERTEX = `
   varying vec2 vUv;
   void main() {
@@ -51,65 +66,38 @@ const PROGRAMME_VERTEX = `
 
 const PROGRAMME_FRAGMENT = `
   uniform float uTime;
+  uniform float uReady;
+  uniform sampler2D uPicture;
   varying vec2 vUv;
 
-  float raccoon(vec2 uv, vec2 at, float size, float bob) {
-    vec2 p = (uv - at - vec2(0.0, bob)) / size;
-    float head = step(length(p * vec2(1.0, 1.15)), 0.5);
-    float ears = step(length(vec2(abs(p.x) - 0.34, p.y - 0.42)), 0.16);
-    float body = step(abs(p.x), 0.62 - p.y * 0.2) * step(p.y, -0.35) * step(-1.6, p.y);
-    return max(max(head, ears), body);
-  }
-
-  vec3 sitcom(vec2 uv, float t) {
-    vec3 wall = mix(vec3(0.86, 0.66, 0.46), vec3(0.95, 0.8, 0.6), uv.y);
-    float window = step(abs(uv.x - 0.5), 0.16) * step(abs(uv.y - 0.68), 0.16);
-    float bars = step(abs(uv.x - 0.5), 0.006) + step(abs(uv.y - 0.68), 0.006);
-    vec3 colour = mix(wall, vec3(0.42, 0.56, 0.86), window * (1.0 - min(bars, 1.0)));
-    float lamp = smoothstep(0.2, 0.0, distance(uv, vec2(0.86, 0.62)));
-    colour += vec3(0.25, 0.18, 0.08) * lamp;
-    float floorLine = step(uv.y, 0.22);
-    colour = mix(colour, vec3(0.42, 0.28, 0.2), floorLine);
-    float sofa = step(abs(uv.x - 0.5), 0.36) * step(0.18, uv.y) * step(uv.y, 0.4);
-    colour = mix(colour, vec3(0.74, 0.24, 0.18), sofa);
-    float talk = sin(t * 7.0);
-    float left = raccoon(uv, vec2(0.36, 0.5), 0.14, 0.008 * max(talk, 0.0));
-    float right = raccoon(uv, vec2(0.64, 0.5), 0.15, 0.008 * max(-talk, 0.0));
-    colour = mix(colour, vec3(0.46, 0.43, 0.42), max(left, right));
-    vec2 maskL = (uv - vec2(0.36, 0.505)) / 0.14;
-    vec2 maskR = (uv - vec2(0.64, 0.505)) / 0.15;
-    float masks = step(abs(maskL.y), 0.08) * step(abs(maskL.x), 0.36) + step(abs(maskR.y), 0.08) * step(abs(maskR.x), 0.36);
-    colour = mix(colour, vec3(0.12, 0.12, 0.13), min(masks, 1.0));
-    float third = smoothstep(0.0, 0.6, fract(t / 9.0) * 9.0 - 2.0);
-    float bar = step(uv.y, 0.17) * step(0.07, uv.y) * step(uv.x, 0.08 + 0.5 * third);
-    colour = mix(colour, vec3(0.14, 0.15, 0.22), bar);
-    colour = mix(colour, vec3(0.95, 0.74, 0.25), bar * step(uv.x, 0.1));
-    float lines = bar * step(0.14, uv.x) * step(0.5, fract(uv.y * 20.0)) * step(uv.x, 0.06 + 0.46 * third);
-    colour = mix(colour, vec3(0.9), lines * 0.8);
-    return colour;
-  }
-
-  vec3 nature(vec2 uv, float t) {
-    float dusk = 0.5 + 0.5 * sin(t * 0.03);
-    vec3 skyTop = mix(vec3(0.33, 0.58, 0.86), vec3(0.42, 0.28, 0.55), dusk);
-    vec3 skyLow = mix(vec3(0.78, 0.88, 0.95), vec3(0.98, 0.62, 0.42), dusk);
-    vec3 colour = mix(skyLow, skyTop, smoothstep(0.35, 1.0, uv.y));
-    vec2 sun = vec2(0.72, mix(0.78, 0.48, dusk));
-    float glow = smoothstep(0.11, 0.06, distance(uv * vec2(1.6, 1.0), sun * vec2(1.6, 1.0)));
-    colour = mix(colour, vec3(1.0, 0.92, 0.7), glow);
-    float far = 0.42 + 0.06 * sin(uv.x * 7.0 + t * 0.1) + 0.03 * sin(uv.x * 17.0 - t * 0.05);
-    colour = mix(colour, vec3(0.36, 0.52, 0.48), step(uv.y, far));
-    float near = 0.3 + 0.07 * sin(uv.x * 4.0 + t * 0.25 + 1.3);
-    colour = mix(colour, vec3(0.24, 0.42, 0.3), step(uv.y, near));
-    return colour;
+  /* One of the four stills, pushed in a little further the longer it holds. */
+  vec3 still(float shot, float held) {
+    float index = mod(shot, 4.0);
+    vec2 tile = vec2(mod(index, 2.0), 1.0 - floor(index / 2.0));
+    float zoom = 1.0 - 0.07 * held;
+    vec2 drift = vec2(0.012, 0.006) * held * (mod(index, 2.0) < 1.0 ? 1.0 : -1.0);
+    vec2 uv = clamp((vUv - 0.5) * zoom + 0.5 + drift, 0.004, 0.996);
+    return texture2D(uPicture, (tile + uv) * 0.5).rgb;
   }
 
   void main() {
-    float shot = floor(uTime / 12.0);
-    vec3 colour = mod(shot, 3.0) < 2.0 ? sitcom(vUv, uTime) : nature(vUv, uTime);
-    /* A soft vignette and scan of light, so it reads as a lit panel, not a sticker. */
-    colour *= 0.82 + 0.18 * smoothstep(0.75, 0.2, distance(vUv, vec2(0.5)));
-    gl_FragColor = vec4(colour, 1.0);
+    float shot = floor(uTime / ${SHOT_SECONDS.toFixed(1)});
+    float into = uTime - shot * ${SHOT_SECONDS.toFixed(1)};
+    float held = into / ${SHOT_SECONDS.toFixed(1)};
+    vec3 colour = still(shot, held);
+    float dissolve = smoothstep(${DISSOLVE_SECONDS.toFixed(2)}, 0.0, into);
+    colour = mix(colour, still(shot - 1.0, 1.0), dissolve);
+    /* The lower third: a soft dark bar with a gold tab, in for the middle of the shot. */
+    float shown = smoothstep(1.2, 1.8, into) * smoothstep(6.6, 6.0, into);
+    float bar = smoothstep(0.065, 0.075, vUv.y) * smoothstep(0.165, 0.155, vUv.y);
+    bar *= smoothstep(0.05, 0.06, vUv.x) * smoothstep(0.06 + 0.5 * shown, 0.05 + 0.5 * shown, vUv.x);
+    colour = mix(colour, vec3(0.05, 0.07, 0.13), bar * 0.82);
+    colour = mix(colour, vec3(0.96, 0.74, 0.24), bar * step(vUv.x, 0.072));
+    /* A lit panel: brighter than the room, a little darker at its corners. */
+    colour *= 1.12 * (0.84 + 0.16 * smoothstep(0.78, 0.2, distance(vUv, vec2(0.5))));
+    vec3 standby = vec3(0.02, 0.022, 0.03);
+    gl_FragColor = vec4(mix(standby, colour, uReady), 1.0);
+    #include <colorspace_fragment>
   }
 `;
 
@@ -135,13 +123,33 @@ export function KitLife({ objects }: KitLifeProps): React.JSX.Element | null {
   const programme = useMemo(
     () =>
       new ShaderMaterial({
-        uniforms: { uTime: clock },
+        uniforms: { uTime: clock, uReady: { value: 0 }, uPicture: { value: null } },
         vertexShader: PROGRAMME_VERTEX,
         fragmentShader: PROGRAMME_FRAGMENT,
         toneMapped: false,
       }),
     [clock],
   );
+  /* The footage is fetched only where a set is on, after the room is up. */
+  const watching = sets.length > 0;
+  useEffect(() => {
+    if (!watching) return undefined;
+    let live = true;
+    const picture = new TextureLoader().load(PROGRAMME_URL, (loaded) => {
+      if (!live) return;
+      loaded.colorSpace = SRGBColorSpace;
+      const uniforms = programme.uniforms as {
+        uPicture: { value: Texture | null };
+        uReady: { value: number };
+      };
+      uniforms.uPicture.value = loaded;
+      uniforms.uReady.value = 1;
+    });
+    return () => {
+      live = false;
+      picture.dispose();
+    };
+  }, [watching, programme]);
   const screen = useMemo(() => new PlaneGeometry(1, 1), []);
   useEffect(
     () => () => {

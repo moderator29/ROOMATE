@@ -353,11 +353,7 @@
 
 @media (hover: hover) {
   .gold:hover:not(:disabled) {
-    background: linear-gradient(
-      180deg,
-      color-mix(in srgb, rgb(255 255 255 / 100%) 24%, var(--c-earned)),
-      color-mix(in srgb, rgb(255 255 255 / 100%) 6%, var(--c-earned))
-    );
+    filter: brightness(1.05);
   }
 }
 
@@ -560,7 +556,7 @@
  * A phone held sideways is 390 tall: the mark sits higher and the start
  * line lower, so the motto's two lines have their own room between them.
  */
-@media (max-height: 560px) {
+@media (max-height: 560px) and (orientation: landscape) {
   .door[data-beat='reveal'] .mark,
   .door[data-beat='press'] .mark {
     top: 36%;
@@ -568,5 +564,90 @@
 
   .press {
     padding-bottom: calc(var(--safe-bottom) + var(--s-4));
+  }
+}
+
+/*
+ * Held upright: the name of the game over the sky, the cast in the middle
+ * with nothing on them, and the keys along the bottom where the thumb is.
+ */
+@media (orientation: portrait) {
+  .shade {
+    background: linear-gradient(
+      0deg,
+      color-mix(in srgb, var(--v2-ink-base) 88%, transparent) 0%,
+      color-mix(in srgb, var(--v2-ink-base) 62%, transparent) 24%,
+      transparent 46%
+    );
+  }
+
+  .mark svg {
+    width: min(320px, 72vw);
+  }
+
+  .door[data-beat='reveal'] .mark,
+  .door[data-beat='press'] .mark {
+    top: 20%;
+  }
+
+  .caption {
+    bottom: calc(var(--safe-bottom) + 12%);
+    width: 84vw;
+    font-size: clamp(24px, 6.8vw, 34px);
+  }
+
+  .press {
+    padding-bottom: calc(var(--safe-bottom) + 8%);
+  }
+
+  .pressLine {
+    font-size: 18px;
+  }
+
+  .menu {
+    top: auto;
+    right: 0;
+    bottom: calc(var(--safe-bottom) + var(--s-4));
+    left: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-2);
+    width: min(520px, 100% - var(--s-4) * 2);
+    margin: 0 auto;
+  }
+
+  .gold {
+    grid-column: 1 / -1;
+    min-height: 68px;
+    margin-bottom: 0;
+  }
+
+  .goldLabel {
+    font-size: 20px;
+  }
+
+  .menu .row {
+    justify-content: center;
+    min-height: 52px;
+    padding: 0 var(--s-2);
+  }
+
+  /* Over the keys, in the same two columns. */
+  .glance {
+    right: 0;
+    bottom: calc(var(--safe-bottom) + var(--s-4) + 68px + 52px + var(--s-2) * 2);
+    left: 0;
+    width: min(520px, 100% - var(--s-4) * 2);
+    margin: 0 auto;
+  }
+
+  .card {
+    flex: 1 1 0;
+    width: auto;
+  }
+
+  .sceneNote {
+    top: calc(var(--safe-top) + 76px);
+    bottom: auto;
   }
 }

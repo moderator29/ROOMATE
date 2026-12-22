@@ -134,6 +134,7 @@ export function Joystick({ onChange, side = 'left' }: JoystickProps): React.JSX.
       ref={zone}
       className={cx(styles.zone, side === 'right' && styles.right)}
       data-testid="joystick"
+      data-hud-rest=""
       data-held={held === null ? undefined : ''}
       onPointerDown={start}
       onPointerMove={move}

@@ -292,7 +292,7 @@
  * the player's head and the heading is the first thing to go, exactly as it
  * goes on the way-out panel. 560px is SHORT_QUERY in ui/useMediaQuery.ts.
  */
-@media (max-height: 560px) {
+@media (max-height: 560px) and (orientation: landscape) {
   .heading {
     display: none;
   }

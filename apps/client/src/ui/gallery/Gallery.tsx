@@ -6,13 +6,11 @@ import {
   Bell,
   Brush,
   ChefHat,
-  Coffee,
   Drama,
   Hand,
   Heart,
   House,
   MessageCircle,
-  Moon,
   Palette,
   Settings,
   Shirt,
@@ -25,7 +23,6 @@ import {
 } from '../icons/index.ts';
 import {
   ActionTag,
-  AlertCard,
   Avatar,
   Badge,
   ChipIcon,
@@ -45,7 +42,6 @@ import {
   Modal,
   NeedBar,
   NightCity,
-  OptionTile,
   Panel,
   PlayerListPanel,
   QuestCard,
@@ -247,18 +243,6 @@ const STATE_ROWS: readonly StateRow[] = [
     ),
   },
   {
-    id: 'tile',
-    render: (refused, testId) => (
-      <OptionTile
-        label="Hoodie"
-        art={<Shirt size={26} strokeWidth={2.4} />}
-        disabled={refused}
-        onClick={noop}
-        testId={testId}
-      />
-    ),
-  },
-  {
     id: 'field',
     render: (refused, testId) => (
       <Field
@@ -435,31 +419,6 @@ export function Gallery(): React.JSX.Element {
             { id: 'locked', label: 'Locked', disabled: true },
           ]}
         />
-        <div className={styles.grid}>
-          <OptionTile
-            label="Red hoodie"
-            selected
-            art={<Shirt size={28} strokeWidth={2.2} />}
-            onClick={() => {}}
-          />
-          <OptionTile
-            label="Shades"
-            art={<Moon size={28} strokeWidth={2.2} />}
-            onClick={() => {}}
-          />
-          <OptionTile
-            label="Mug"
-            note="120"
-            art={<Coffee size={28} strokeWidth={2.2} />}
-            onClick={() => {}}
-          />
-          <OptionTile
-            label="Gold chain"
-            locked
-            art={<Sparkles size={28} strokeWidth={2.2} />}
-            onClick={() => {}}
-          />
-        </div>
       </Row>
 
       <Row title="Menu rows">
@@ -583,14 +542,15 @@ export function Gallery(): React.JSX.Element {
       </Row>
 
       <Row title="In the flat">
-        <div className={styles.hud}>
+        <div className={styles.hud} data-rm="ink">
           <PlayerListPanel players={PLAYERS} capacity={4} />
-          <QuestCard name="Pay the rent" condition="Collect 1,000 Coins by Day 14" progress={0.4} />
-          <AlertCard
-            title="Rent due soon"
-            countdown="Two days left"
-            actionLabel="View"
-            onAction={() => {}}
+          <QuestCard
+            name="Pay the rent"
+            condition="Collect 1,000 Coins by Day 14"
+            progress={0.4}
+            reward="120"
+            open
+            onToggle={noop}
           />
           <div className={styles.wrap}>
             <ActionTag
@@ -752,9 +712,6 @@ export function Gallery(): React.JSX.Element {
             anchor="centre"
             title="Move with the stick"
             line="Drag the circle on the left to walk around the flat."
-            stepNumber={2}
-            stepCount={4}
-            progressLabel="Step 2 of 4"
             actionLabel="Got it"
             onAction={() => {}}
             skipLabel="Skip the tour"

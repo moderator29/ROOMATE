@@ -768,3 +768,45 @@
     transition: none;
   }
 }
+
+/* A phone: everything on the doors sits closer, so the day is a shorter walk. */
+@media (max-width: 639px) {
+  .day {
+    padding-top: 116px;
+  }
+
+  .top {
+    padding: 30px 18px 24px;
+  }
+
+  .length {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: end;
+    gap: 18px;
+    margin-top: 20px;
+  }
+
+  .lengthUnit {
+    padding-right: 40px;
+    font-size: 1.0625rem;
+  }
+
+  .prints {
+    display: none;
+  }
+
+  .long {
+    padding: 92px 12px 24px;
+  }
+
+  .hour {
+    gap: 7px 12px;
+    padding: 12px 0 16px;
+  }
+
+  .note {
+    gap: 5px;
+    margin-top: -2px;
+    padding: 13px 16px 10px;
+  }
+}

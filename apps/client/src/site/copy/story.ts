@@ -44,9 +44,25 @@ export const FLAT = {
 export const RENT_COINS = 1200;
 
 /** One rent jar, and nobody but the player reaching for it: how the game works. */
+/** Eleven in the morning. The slogan, as something a thumb finds out for itself. */
+export const SHOP_RUN = {
+  title: 'He only went for eggs.',
+  lede: 'He is walking home. You could hurry him.',
+  him: 'Him',
+  her: 'The Boss Lady',
+  hold: 'Hold to hurry',
+  again: 'Go again',
+  walked: (time: string): string => `Walked. ${time}. All the eggs.`,
+  nearly: (time: string): string => `Hurried a bit. ${time}. All the eggs, just.`,
+  hurried: (time: string): string => `Hurried. ${time}. No eggs.`,
+  /** For anybody who hears the page: what the picture shows. */
+  scene:
+    'The Freeloader carries a tall armful of shopping home along Market Row, from The Late Shelf to Number 14. The Boss Lady walks behind him.',
+} as const;
+
 export const TOGETHER = {
-  /** Written inside the empty outline beside the flatmates. */
-  you: 'you',
+  /** On the jar. */
+  jar: 'RENT',
   title: 'Rent is due. Who has it?',
   lede: '1200 coins, every seven days. Tap a flatmate to ask for their share.',
   friendsLabel: 'Ask a flatmate for the rent',
@@ -64,11 +80,11 @@ export const TOGETHER = {
       excuse: '“It is six in the evening. I just woke up.”',
     },
   ],
-  theory: 'Five of you in one flat. It is a lovely theory.',
   each: 'coins each',
   yours: 'coins, all yours',
   alone: 'So it is you. It is always you.',
-  invite: 'Make an account, add a real friend',
+  invite: 'Add a real friend',
+  again: 'Ask them again',
 } as const;
 
 export interface RoadmapItem {
@@ -118,12 +134,6 @@ export const COMING = {
       title: 'Seasonal events',
       body: 'The city dressed for the time of year, with things to do only then.',
       status: 'planned',
-    },
-    {
-      id: 'districts',
-      title: 'New districts',
-      body: 'The rest of Saltmere, a lake resort and a park. The beach is open already.',
-      status: 'building',
     },
     {
       id: 'travel',
@@ -287,10 +297,8 @@ export const FAQ_BLOCK = {
 
 export const FINAL = {
   title: 'Your turn.',
-  turn: 'New day. Same street.',
   lede: 'They ate it again. Come and do something about it.',
   /** On the box beside it, the second morning. */
-  box: 'This too',
   play: 'Play now',
   create: 'Create account',
   sceneLabel: 'The four flatmates in the snow outside, looking at you',

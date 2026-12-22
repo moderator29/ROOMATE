@@ -481,3 +481,27 @@
     translate: -4px 0;
   }
 }
+
+@media (max-width: 700px) and (max-aspect-ratio: 1/1) {
+  .news {
+    padding-top: 60px;
+    padding-bottom: 36px;
+  }
+
+  .head {
+    margin-bottom: 18px;
+  }
+
+  .landing {
+    padding-top: 36px;
+  }
+
+  .words {
+    padding-bottom: 14px;
+  }
+
+  /* The stairs are the long way down on a phone, so it stops at three floors. */
+  .landing:nth-child(3) {
+    display: none;
+  }
+}

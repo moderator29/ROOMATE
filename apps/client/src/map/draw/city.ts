@@ -14,15 +14,18 @@ import {
   TAILWAY_LINES,
   TAILWAY_STOPS,
 } from '@roomate/content';
+import { openStateAt } from '@roomate/sim';
 import { MARKET_ROW_LAYOUT } from '../../world/marketRowLayout.ts';
 import { closedWords } from '../closed.ts';
 import { districtEntry } from '../entry.ts';
 import { REGISTRY } from '../registry.ts';
 import { DISTRICT_ACCENT } from './colours.ts';
 import { HERO_AREAS, HERO_ROADS, HERO_SOLIDS, heroTrees, landmarksIn, placeAt } from './heroes.ts';
+import { inPark, parkAreas, parkPaths, parkSolids, parkTrees } from './greenPark.ts';
 import { KIT_DISTRICTS } from './kitDistricts.ts';
 import { DECKS, WATERS, countryside } from './land.ts';
 import { sketchOf, type Clear } from './planned.ts';
+import { smallsRound } from './smalls.ts';
 import { cityness, suburbs } from './suburbs.ts';
 import { cityRoads } from './roads.ts';
 import { boxOf, clearOf, inRing, rollFrom, roundedBox } from './shapes.ts';
@@ -87,6 +90,7 @@ function build(): CityDrawing {
     (own: string | null): Clear =>
     (x, z, margin) =>
       !onRiver(x, z, margin + 3) &&
+      !inPark(x, z, margin) &&
       ROADS.every((road) => clearOf(road.points, x, z, road.width / 2 + road.pavement + margin)) &&
       HERO_SOLIDS.every(
         (solid) =>
@@ -268,17 +272,34 @@ function build(): CityDrawing {
   const SOLIDS: readonly DrawnSolid[] = [
     ...KIT_SOLIDS,
     ...HERO_SOLIDS,
+    ...parkSolids(),
     ...SKETCHES.flatMap((sketch) => sketch.solids),
     ...SUBURBS.solids,
   ];
 
   /* A building with an open room in it stands, mist or no mist; the rest is a plan and no place. */
   const standing = new Set(openPlaces.map((record) => record.place));
+  const allNight = new Set(
+    openPlaces
+      .filter((record) => record.purpose !== 'home' && openStateAt(record.hours, 3 * 60).open)
+      .map((record) => record.place),
+  );
   const STANDING = SOLIDS.map((solid) => {
-    if (solid.place !== null && standing.has(solid.place)) return solid;
+    if (solid.place !== null && standing.has(solid.place))
+      return allNight.has(solid.place) ? { ...solid, allNight: true } : solid;
     const drawn = asItsDistrict(solid);
     return drawn === solid ? solid : { ...drawn, place: null };
   });
+
+  const TREES: readonly DrawnTree[] = [
+    ...countryTrees(),
+    ...meadowTrees(),
+    ...bankTrees(),
+    ...heroTrees(ROW.square),
+    ...parkTrees(),
+    ...SKETCHES.flatMap((sketch) => sketch.trees),
+    ...SUBURBS.trees,
+  ];
 
   return {
     districts: DISTRICTS,
@@ -290,12 +311,14 @@ function build(): CityDrawing {
       ...DECKS,
       ...ROW_AREAS,
       ...HERO_AREAS,
+      ...parkAreas(),
     ].map(asItsDistrict),
     roads: [
       ...SUBURBS.roads,
       ...SKETCHES.flatMap((sketch) => sketch.roads),
       ...ROADS,
       ...HERO_ROADS,
+      ...parkPaths(),
     ]
       .map(asItsDistrict)
       /* A road on the plan has no name to follow and carries nobody. */
@@ -315,14 +338,13 @@ function build(): CityDrawing {
     })),
     solids: STANDING,
     landmarks: landmarksIn(STANDING),
-    trees: [
-      ...countryTrees(),
-      ...meadowTrees(),
-      ...bankTrees(),
-      ...heroTrees(ROW.square),
-      ...SKETCHES.flatMap((sketch) => sketch.trees),
-      ...SUBURBS.trees,
-    ],
+    trees: TREES,
+    smalls: smallsRound({
+      blocks: ROW.blocks,
+      roads: [...SUBURBS.roads, ...SKETCHES.flatMap((sketch) => sketch.roads), ...ROADS],
+      solids: STANDING,
+      trees: TREES,
+    }),
   };
 }
 

@@ -86,9 +86,9 @@ function turnTowards(at: Vector3, end: Vector3, to: Vector3, weight: number): Qu
 }
 
 /**
- * Puts a turn in the world on a bone whose parent is held `parent` in the
- * world. Made one long again each time: where no clip sets the arm afresh
- * between frames, a turn a hair too long would otherwise double itself.
+ * Puts a turn in the world on a bone whose parent is held `parent` in the world.
+ * Made one long again each time: a clip that holds still never rewrites the
+ * bone, so the rounding of every frame would build up until the arm flew off.
  */
 function turnBone(bone: Object3D, parent: Quaternion, by: Quaternion): void {
   bone.quaternion

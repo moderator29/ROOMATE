@@ -41,6 +41,31 @@ function armOn(body: Object3D): Arm {
 }
 
 describe('gripPaws', () => {
+  it('stays an arm when the clip holds still and nothing puts the bones back', () => {
+    const body = new Object3D();
+    body.scale.setScalar(0.01);
+    const arm = armOn(body);
+    /* A packed model stores its turns in few digits, so they are never quite one long. */
+    const packed = (q: Quaternion): Quaternion =>
+      q.set(
+        ...(q.toArray().map((n) => Math.round(n * 127) / 127) as [number, number, number, number]),
+      );
+    packed(arm.upper.quaternion);
+    packed(arm.fore.quaternion);
+    const lengthOf = (from: Object3D, to: Object3D): number =>
+      new Vector3()
+        .setFromMatrixPosition(from.matrixWorld)
+        .distanceTo(new Vector3().setFromMatrixPosition(to.matrixWorld));
+    const paw = new Vector3();
+    for (let frame = 0; frame < 3000; frame += 1) {
+      const sway = Math.sin(frame / 20) * 0.05;
+      gripPaws([arm], [paw.set(0.25 + sway, 0.9, 0.2)], 1);
+    }
+    expect(arm.upper.quaternion.length()).toBeCloseTo(1, 6);
+    expect(arm.fore.quaternion.length()).toBeCloseTo(1, 6);
+    expect(lengthOf(arm.fore, arm.hand)).toBeCloseTo(arm.hand.position.length() * 0.01, 5);
+  });
+
   function gripped(weight: number): { paw: Vector3; elbow: Vector3; shoulder: Vector3 } {
     const root = new Object3D();
     root.position.set(3, 0.2, -1);

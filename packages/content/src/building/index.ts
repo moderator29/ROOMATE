@@ -23,6 +23,7 @@ import {
   GROUND_FLOOR,
   HOME_FLOOR,
   HOME_UNIT,
+  LOFT_UNIT,
   MARKET_BUILDING,
   OVERNIGHT_FLOOR_9,
   OVERNIGHT_LOBBY,
@@ -57,7 +58,8 @@ import {
   OVERNIGHT_ROOF_INTERIOR,
   OVERNIGHT_ROOM_904_INTERIOR,
 } from '../leisure/index.js';
-import { HOME_INTERIORS, HOME_PORTALS } from '../homes/places.js';
+import { HOME_FLAG, LOFT_3B } from '../homes/loft-3b.js';
+import { HOME_GROUNDS, HOME_INTERIORS, HOME_PORTALS } from '../homes/places.js';
 import { LANDLORD_INTERIORS, LANDLORD_PORTALS } from '../landlord/places.js';
 
 export * from './types.js';
@@ -100,6 +102,9 @@ export const INTERIORS: Readonly<Record<string, InteriorDef>> = {
   [SHORT_LEASE_SHOWROOM_PLACE]: SHORT_LEASE_SHOWROOM.interior,
   /* The showcase homes, Lane 26: `homes/places.ts`. */
   ...HOME_INTERIORS,
+  /* The rebuilt home, behind its flag (`homes/loft-3b.ts`). */
+  ...(HOME_FLAG.live !== 'flat' ? { [LOFT_UNIT]: LOFT_3B } : {}),
+  ...HOME_GROUNDS,
   ...LANDLORD_INTERIORS,
 };
 

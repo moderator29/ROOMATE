@@ -306,6 +306,7 @@ function ListBoard({ ground }: { ground: Ground }): React.JSX.Element {
               ground={ground}
               worn={bare ? [] : ['flat-cap', 'gold-chain']}
               interactive={!bare}
+              still={bare}
             />
           </div>
         </Block>

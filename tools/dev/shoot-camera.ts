@@ -1,0 +1,241 @@
+/**
+ * The camera, measured: the raccoon stood at a fixed set of places in the
+ * flat, one still at each, with his box on screen read off the rig.
+ *
+ *   flock -w 1500 /tmp/roomate-render.lock pnpm exec tsx tools/dev/shoot-camera.ts \
+ *     http://localhost:5305 docs/screens/t22-controls after 390x844
+ *
+ * One browser, one page a size. Each still is `<label>-<place>-<size>.jpg`;
+ * the numbers go to `<label>-<size>.json` and a sheet of all the stills to
+ * `<label>-sheet-<size>.jpg`. Needs `?debug=1`, which is where the rig
+ * publishes the box and `LocalPlayer` takes a place to stand.
+ */
+
+import { existsSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { chromium, type Page } from '@playwright/test';
+
+const [base, outDir, label = 'shot', sizeList = '390x844', only] = process.argv.slice(2);
+if (base === undefined || outDir === undefined) {
+  console.error('Usage: tsx tools/dev/shoot-camera.ts <baseUrl> <outDir> <label> <sizes> [places]');
+  process.exit(1);
+}
+mkdirSync(outDir, { recursive: true });
+
+/** Where he stands: lane `world`'s seven and the bedside. Facing in degrees, 0 towards +Z. */
+const PLACES: readonly { readonly id: string; readonly x: number; readonly z: number }[] = [
+  { id: 'hall', x: 1.3, z: 2.6 },
+  { id: 'living-a', x: 3.6, z: 2.0 },
+  { id: 'living-b', x: 5.2, z: 3.2 },
+  { id: 'kitchen', x: 10.2, z: 2.2 },
+  { id: 'bathroom', x: 10.5, z: 7.8 },
+  { id: 'bedroom-a', x: 2.4, z: 7.8 },
+  { id: 'bedside', x: 2.2, z: 7.2 },
+  { id: 'bedroom-c', x: 13.4, z: 7.8 },
+  /* The east edge: what is seen through the faded outer wall. */
+  { id: 'study', x: 13.6, z: 2.6 },
+  { id: 'terrace', x: 16.4, z: 2.4 },
+];
+
+const PROFILE = {
+  name: 'Maple',
+  characterId: 'boss',
+  personality: 'chill',
+  created: true,
+  coinsMinor: 32000,
+  level: 1,
+  xp: 0,
+  settings: {
+    masterVolume: 0,
+    soundVolume: 0,
+    musicVolume: 0,
+    muted: true,
+    quality: 'low',
+    reducedMotion: false,
+    haptics: false,
+    textSize: 'regular',
+    stickSide: 'left',
+    highContrast: false,
+  },
+  stats: { daysSurvived: 0, choresDone: 0, rentPaid: 0, snacksStolen: 0 },
+  welcome: { done: [], skipped: true },
+  coached: true,
+  owned: {},
+  build: { height: 1, girth: 1 },
+};
+
+interface Box {
+  readonly left: number;
+  readonly top: number;
+  readonly right: number;
+  readonly bottom: number;
+}
+
+interface Reading {
+  readonly frames: number;
+  readonly x: number;
+  readonly z: number;
+  readonly cameraDistance: number;
+  readonly drawCalls: number;
+  readonly triangles: number;
+  readonly cameraLevel: string;
+  readonly cameraPitch: number;
+  readonly cameraFov: number;
+  readonly cameraArm: number;
+  readonly cameraArmWanted: number;
+  readonly playerBox: Box;
+}
+
+async function reading(page: Page): Promise<Reading> {
+  return page.evaluate(() => {
+    const s = (window as unknown as { __roomatePerf: Reading }).__roomatePerf;
+    return {
+      frames: s.frames,
+      x: s.x,
+      z: s.z,
+      cameraDistance: s.cameraDistance,
+      drawCalls: s.drawCalls,
+      triangles: s.triangles,
+      cameraLevel: s.cameraLevel,
+      cameraPitch: s.cameraPitch,
+      cameraFov: s.cameraFov,
+      cameraArm: s.cameraArm,
+      cameraArmWanted: s.cameraArmWanted,
+      playerBox: { ...s.playerBox },
+    };
+  });
+}
+
+async function afterFrames(page: Page, count: number): Promise<void> {
+  const { frames } = await reading(page);
+  await page.waitForFunction(
+    (target) => (window as unknown as { __roomatePerf: Reading }).__roomatePerf.frames >= target,
+    frames + count,
+    { timeout: 90_000 },
+  );
+}
+
+const bundled = '/opt/pw-browsers/chromium';
+const browser = await chromium.launch({
+  ...(existsSync(bundled) ? { executablePath: bundled } : {}),
+  args: [
+    '--no-sandbox',
+    '--use-gl=angle',
+    '--use-angle=swiftshader',
+    '--enable-unsafe-swiftshader',
+    '--disable-background-timer-throttling',
+    '--disable-renderer-backgrounding',
+  ],
+});
+
+/* The eight in the flat's rooms are the fixed set; the east edge is asked for by name. */
+const wanted =
+  only === undefined
+    ? PLACES.filter((p) => p.id !== 'study' && p.id !== 'terrace')
+    : PLACES.filter((p) => only.split(',').includes(p.id));
+
+for (const size of sizeList.split(',')) {
+  const [w = 390, h = 844] = size.split('x').map(Number);
+  const context = await browser.newContext({
+    viewport: { width: w, height: h },
+    deviceScaleFactor: 1,
+    hasTouch: Math.min(w, h) < 900,
+    isMobile: Math.min(w, h) < 500,
+  });
+  const page = await context.newPage();
+  await page.addInitScript(
+    `window.localStorage.setItem('roomate.profile.v2', ${JSON.stringify(JSON.stringify(PROFILE))})`,
+  );
+  await page.goto(`${base}/?debug=1${process.env['SHOOT_QUERY'] ?? ''}#play`);
+  await page.waitForSelector('canvas', { timeout: 120_000 });
+  await page.waitForFunction(
+    () => {
+      const s = (window as unknown as { __roomatePerf?: { x: number; raccoonsArriving: number } })
+        .__roomatePerf;
+      return s !== undefined && s.x !== 0 && s.raccoonsArriving === 0;
+    },
+    undefined,
+    { timeout: 150_000 },
+  );
+  await page
+    .waitForSelector('[data-testid="flat-curtain"]', { state: 'detached', timeout: 60_000 })
+    .catch(() => undefined);
+
+  const rows: (Reading & {
+    id: string;
+    heightPx: number;
+    share: number;
+    inFrame: boolean;
+    measured: string;
+    metres: number | null;
+    drawnBox: Box | null;
+  })[] = [];
+  for (const place of wanted) {
+    await page.evaluate(
+      ({ x, z }) => {
+        (
+          window as unknown as { __roomatePlace?: (x: number, z: number, facing: number) => void }
+        ).__roomatePlace?.(x, z, Math.PI / 4);
+      },
+      { x: place.x, z: place.z },
+    );
+    /* The follow, the arm and the fit all ease: give them their time. */
+    await afterFrames(page, 26);
+    const now = await reading(page);
+    /* The body as drawn, when the page can say; the rig's own box of the intended height otherwise. */
+    const drawn = await page.evaluate(
+      () =>
+        (
+          window as unknown as { __roomateDrawnBox?: () => (Box & { metres?: number }) | null }
+        ).__roomateDrawnBox?.() ?? null,
+    );
+    const box = drawn ?? now.playerBox;
+    const heightPx = Math.round(box.bottom - box.top);
+    rows.push({
+      id: place.id,
+      ...now,
+      heightPx,
+      share: Math.round((heightPx / h) * 1000) / 10,
+      inFrame: box.left >= 0 && box.top >= 0 && box.right <= w && box.bottom <= h,
+      measured: drawn === null ? 'intended' : 'drawn',
+      metres: drawn?.metres ?? null,
+      drawnBox: drawn,
+    });
+    await page.screenshot({
+      path: join(outDir, `${label}-${place.id}-${size}.jpg`),
+      type: 'jpeg',
+      quality: 70,
+    });
+  }
+  writeFileSync(join(outDir, `${label}-${size}.json`), `${JSON.stringify(rows, null, 2)}\n`);
+  for (const row of rows) {
+    console.log(
+      `${size} ${row.id.padEnd(10)} height ${String(row.heightPx).padStart(4)} px (${row.share.toFixed(1)}%) ` +
+        `${row.measured}${row.metres === null ? '' : ` ${String(row.metres)} m`} ` +
+        `${row.inFrame ? 'whole' : 'CROPPED'} dist ${row.cameraDistance.toFixed(2)} ` +
+        `arm ${row.cameraArm.toFixed(2)}/${row.cameraArmWanted.toFixed(2)} pitch ${row.cameraPitch.toFixed(1)} fov ${row.cameraFov.toFixed(0)} draws ${String(row.drawCalls)} tris ${String(row.triangles)}`,
+    );
+  }
+
+  /* One sheet of the stills, each with its place and its number under it. */
+  const cells = rows
+    .map((row) => {
+      const data = readFileSync(join(outDir, `${label}-${row.id}-${size}.jpg`)).toString('base64');
+      return `<figure><img src="data:image/jpeg;base64,${data}"><figcaption>${row.id}: ${String(row.heightPx)} px, ${row.share.toFixed(1)}%${row.inFrame ? '' : ', cropped'}</figcaption></figure>`;
+    })
+    .join('');
+  const scale = w > h ? 0.4 : 0.6;
+  const sheet = await context.newPage();
+  await sheet.setViewportSize({ width: Math.ceil(w * scale * 4 + 50), height: 800 });
+  await sheet.setContent(
+    `<style>body{margin:8px;background:#14182b;color:#fff;font:14px sans-serif;display:grid;grid-template-columns:repeat(4,max-content);gap:8px}figure{margin:0}img{width:${String(Math.round(w * scale))}px;display:block}figcaption{padding:4px 0}</style>${cells}`,
+  );
+  await sheet.screenshot({
+    path: join(outDir, `${label}-sheet-${size}.jpg`),
+    type: 'jpeg',
+    quality: 72,
+    fullPage: true,
+  });
+  await context.close();
+}
+await browser.close();

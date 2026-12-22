@@ -5,9 +5,18 @@
  * `things.test.ts` runs with no storage at all, which is the blocked-browser
  * case. These boot the store against a storage that works, and one that
  * stops working, because that is where a purchase can be lost.
+ *
+ * Every boot is a reload: the stores are evaluated afresh against the save.
+ * Only the stores are. The packages of rules and data under them hold no
+ * state, so they are loaded once, up here, and handed to every boot; read
+ * afresh each time they were most of the work, and on a busy machine a test
+ * ran out of time and its late boot landed in the middle of the next one.
  */
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import * as content from '@roomate/content';
+import * as sim from '@roomate/sim';
+import * as world from '@roomate/world';
 import type * as ThingsModule from './things.ts';
 import type * as ProfileModule from './profile.ts';
 import type * as PurseModule from './onePurse.ts';
@@ -44,12 +53,26 @@ function storage(): FakeStorage {
   return store;
 }
 
-async function boot(store: Storage): Promise<{
-  things: typeof ThingsModule;
-  profile: typeof ProfileModule;
-  one: typeof PurseModule;
-}> {
+interface Booted {
+  readonly things: typeof ThingsModule;
+  readonly profile: typeof ProfileModule;
+  readonly one: typeof PurseModule;
+}
+
+/** The boot in hand, so a test that is cut short is still waited for. */
+let booting: Promise<unknown> = Promise.resolve();
+
+function boot(store: Storage): Promise<Booted> {
+  const next = load(store);
+  booting = next.catch(() => undefined);
+  return next;
+}
+
+async function load(store: Storage): Promise<Booted> {
   vi.resetModules();
+  vi.doMock('@roomate/content', () => content);
+  vi.doMock('@roomate/sim', () => sim);
+  vi.doMock('@roomate/world', () => world);
   vi.stubGlobal('window', { localStorage: store });
   const profile = await import('./profile.ts');
   const things = await import('./things.ts');
@@ -57,9 +80,14 @@ async function boot(store: Storage): Promise<{
   return { things, profile, one };
 }
 
-afterEach(() => {
+afterEach(async () => {
+  await booting;
+  vi.doUnmock('@roomate/content');
+  vi.doUnmock('@roomate/sim');
+  vi.doUnmock('@roomate/world');
+  vi.resetModules();
   vi.unstubAllGlobals();
-});
+}, 30_000);
 
 describe('the till and the save', () => {
   it('writes the line and its receipt in one stored value', async () => {

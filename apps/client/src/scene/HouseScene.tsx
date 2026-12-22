@@ -26,6 +26,7 @@ import {
   FLAT_3B,
   LIGHTING,
   SURROUND,
+  homeLightAt,
   type CameraZoom,
   type HomeLightLook,
   type InteriorDef,
@@ -36,6 +37,7 @@ import { Apartment } from './Apartment.tsx';
 import { InteriorRender } from './InteriorRender.tsx';
 import { CameraRig } from './CameraRig.tsx';
 import { cameraOffset } from './cameraFraming.ts';
+import { lightHour } from '../world/winter/light.ts';
 import { isInterior } from './cameraLadder.ts';
 import { useCameraLevel } from './cameraView.ts';
 import { Cutaway } from './lighting/Cutaway.tsx';
@@ -245,6 +247,11 @@ export function HouseScene({
   }, [interior, rooms]);
 
   const { settings } = useGraphicsTier();
+  /* A home on the home kit brings its own key and lamps: the clock keeps only a share of its fill. */
+  const ownLight =
+    interior.shell === undefined
+      ? {}
+      : { fillScale: homeLightAt(interior.shell, lightHour(hour)).fill, sunScale: 0 };
 
   /* Held across renders: the water on the glass and the fall outside are built from these. */
   const glass = useMemo(
@@ -257,6 +264,9 @@ export function HouseScene({
 
   return (
     <Canvas
+      /* Its own box, not its box on the glass: a page comes in a hair small, and a
+         canvas measured then kept a dark strip down its side for the whole visit. */
+      resize={{ offsetSize: true }}
       // three 0.187 dropped the soft variant R3F still asks for by default.
       shadows={{ type: PCFShadowMap }}
       dpr={[1, 2]}
@@ -290,7 +300,7 @@ export function HouseScene({
           haze={SURROUND.haze}
           voidProbe={devVoidProbe()}
           {...(homeLight === undefined
-            ? {}
+            ? ownLight
             : { fillScale: homeLight.fillScale, sunScale: homeLight.sunScale })}
         />
       )}
@@ -307,6 +317,7 @@ export function HouseScene({
           plan={plan}
           {...(devNumber('pitch') === null ? {} : { pitch: devNumber('pitch') ?? 0 })}
           indoors
+          ceilingY={interior.shell?.ceiling}
           rooms={interior.rooms}
         />
       )}
@@ -337,6 +348,7 @@ export function HouseScene({
         {outside === 'own' ? null : (
           <Apartment
             apartment={interior}
+            hour={hour}
             rooms={rooms}
             extras={extras}
             focusRef={focusRef ?? stillFocus}
@@ -344,7 +356,9 @@ export function HouseScene({
             cutAim={director ? lookAt : undefined}
           />
         )}
-        {outside === 'own' ? null : <SceneLife steamAt={steamAt} motesAt={motesAt} />}
+        {outside === 'own' ? null : (
+          <SceneLife {...(interior.shell === undefined ? { steamAt, motesAt } : {})} />
+        )}
         {outside === 'own' ? null : <WindowRain bounds={glass.bounds} windows={glass.windows} />}
         <MakeWay interior={interior} />
         {children}

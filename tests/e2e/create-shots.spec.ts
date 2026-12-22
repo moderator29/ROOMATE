@@ -160,6 +160,31 @@ test.describe('the creator', () => {
     info.annotations.push({ type: 'frame', description: size });
   });
 
+  test('shows each raccoon live as he is picked', async ({ page }) => {
+    const view = page.viewportSize();
+    if (!view) throw new Error('This spec needs a fixed viewport.');
+    test.skip(view.width !== 390, 'One size is enough to prove the stage re-seats.');
+
+    const errors = await openCreate(page);
+    const hero = page.getByTestId('hero-preview');
+    await expect(hero).toHaveAttribute('data-ready', 'true', { timeout: 90_000 });
+    /*
+     * Five in a row on a stage that is already up. Each one is measured and
+     * seated afresh: the stage marks itself ready and his portrait steps aside.
+     */
+    for (const id of ['freeloader', 'billpayer', 'cryptodegen', 'nightowl', 'boss'] as const) {
+      await page.getByTestId(`pedestal-${id}`).scrollIntoViewIfNeeded();
+      await page.getByTestId(`pedestal-${id}`).click();
+      await expect(page.getByTestId(`pedestal-${id}`)).toHaveAttribute('aria-pressed', 'true');
+      await expect(hero, `${id} never came up live`).toHaveAttribute('data-ready', 'true', {
+        timeout: 30_000,
+      });
+      await expect(hero.locator('img'), `${id}'s portrait stayed up`).toHaveCount(0);
+      await expect(hero.locator('canvas')).toBeVisible();
+    }
+    expect(errors, `console errors: ${errors.join(' | ')}`).toEqual([]);
+  });
+
   test('casts the raccoon the rows are set to', async ({ page }, info) => {
     const view = page.viewportSize();
     if (!view) throw new Error('This spec needs a fixed viewport.');

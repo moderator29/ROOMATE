@@ -49,7 +49,9 @@ export interface FaceRig {
     /**
      * How much of the eye this lens lets through, 0 to 1, where his approved
      * sheet draws darker glasses than `FACE_DRAW.lensShow`: a hint of an eye
-     * behind sunglasses. Set against the sheet (`rigs.test.ts`).
+     * behind sunglasses. Set against the sheet (`rigs.test.ts`). The mix is
+     * in linear light, so a share of 0.14 already reads mid-grey on screen:
+     * a hint is 0.05 to 0.07.
      */
     readonly show?: number;
   } | null;
@@ -84,7 +86,7 @@ export interface FaceRig {
 export const FACE_RIGS: Partial<Readonly<Record<CharacterId, FaceRig>>> = {
   banker: {
     eye: { x: 0.12, y: 0.655, rx: 0.05, ry: 0.04, style: 'tinted', iris: 0x3a2418, lid: 0x2b2724 },
-    lens: { x: 0.145, y: 0.66, rx: 0.12, ry: 0.06, colour: 0x2b2724, show: 0.18 },
+    lens: { x: 0.145, y: 0.66, rx: 0.12, ry: 0.06, colour: 0x2b2724, show: 0.06 },
     brow: { x: 0.135, y: 0.74, colour: 0x5d5a5a },
     nose: { y: 0.575, rx: 0.05, ry: 0.03 },
     mouth: { y: 0.512, halfWidth: 0.08, muzzle: 0xf2ece5 },
@@ -142,7 +144,7 @@ export const FACE_RIGS: Partial<Readonly<Record<CharacterId, FaceRig>>> = {
   },
   cryptodegen: {
     eye: { x: 0.15, y: 0.635, rx: 0.05, ry: 0.045, style: 'tinted', iris: 0x3a2418, lid: 0x272224 },
-    lens: { x: 0.16, y: 0.635, rx: 0.14, ry: 0.065, colour: 0x272224, show: 0.14 },
+    lens: { x: 0.16, y: 0.635, rx: 0.14, ry: 0.065, colour: 0x272224, show: 0.05 },
     brow: { x: 0.16, y: 0.72, colour: 0x383539 },
     nose: { y: 0.576, rx: 0.048, ry: 0.026 },
     mouth: { y: 0.47, halfWidth: 0.11, muzzle: 0xd8cfd1 },
@@ -219,7 +221,7 @@ export const FACE_RIGS: Partial<Readonly<Record<CharacterId, FaceRig>>> = {
   },
   nightowl: {
     eye: { x: 0.1, y: 0.565, rx: 0.055, ry: 0.03, style: 'tinted', iris: 0x3a2418, lid: 0x302620 },
-    lens: { x: 0.15, y: 0.555, rx: 0.13, ry: 0.07, colour: 0x302620, show: 0.2 },
+    lens: { x: 0.15, y: 0.555, rx: 0.13, ry: 0.07, colour: 0x302620, show: 0.07 },
     brow: { x: 0.14, y: 0.665, colour: 0x241d19 },
     nose: { y: 0.503, rx: 0.048, ry: 0.03 },
     mouth: { y: 0.443, halfWidth: 0.11, muzzle: 0xfbdccc },

@@ -44,7 +44,7 @@ const SHEETS: Readonly<Record<string, Drawn>> = {
 };
 
 /** A hint of an eye is at most this much of it; more and the sunglasses read as clear. */
-const HINT_MOST = 0.35;
+const HINT_MOST = 0.1;
 
 const STYLE: Readonly<Record<Drawn, readonly EyeStyle[]>> = {
   hidden: ['hidden'],

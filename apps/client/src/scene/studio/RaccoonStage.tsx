@@ -110,6 +110,10 @@ const LENS = {
     (2 * Math.tan(((STAGE_SHOW.lens.fov / 2) * Math.PI) / 180)),
 } as const;
 
+/** How finely, and how far, the camera steps back to clear a screen's keys. */
+const HEADROOM_STEP = 1.02;
+const HEADROOM_STEPS = 40;
+
 /**
  * Keeps the whole raccoon in a canvas of any shape.
  *
@@ -119,10 +123,6 @@ const LENS = {
  * `minAspect` the camera steps back along its own line until he fits across
  * as well as up.
  */
-/** How finely, and how far, the camera steps back to clear a screen's keys. */
-const HEADROOM_STEP = 1.02;
-const HEADROOM_STEPS = 40;
-
 function Framing({
   headroom = 0,
   onFramed,
@@ -444,7 +444,10 @@ export interface RaccoonStageProps {
    * many CSS pixels under the canvas's top edge, at any size.
    */
   readonly headroom?: number | undefined;
-  /** Where the top of him was framed, in CSS pixels from the canvas's top edge. */
+  /**
+   * Where the top of him was framed, in CSS pixels from the canvas's top
+   * edge. Pass a stable function: it is called again whenever it changes.
+   */
   readonly onFramed?: ((topPx: number) => void) | undefined;
   /**
    * Stand him on one of the interface's two sets (a sweep and a lit floor in

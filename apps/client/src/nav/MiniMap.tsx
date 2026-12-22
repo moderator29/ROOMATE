@@ -29,6 +29,7 @@ import {
   type IconComponent,
 } from '../ui/icons/index.ts';
 import { usePlace } from '../world/place/placeStore.ts';
+import { useGround } from '../kit/index.ts';
 import { weatherToday } from '../world/weatherNow.ts';
 import { GUIDED_AREAS, guideArea } from './areas.ts';
 import { useParkedVehicles, type ParkedVehicle } from './driveFeed.ts';
@@ -116,6 +117,8 @@ function Map({
 }): React.JSX.Element {
   useGuideFollower(place);
   const go = useRouter((s) => s.go);
+  /* The picture turns with the hour, so the strip that lies on it does too. */
+  const ground = useGround('clock-live');
   const parked = useParkedVehicles();
   const target = useGuide((s) => s.target);
   const door = useGuide((s) => s.door);
@@ -255,6 +258,7 @@ function Map({
   const Icon = line?.icon;
   return (
     <button
+      {...ground}
       type="button"
       className={cx(styles.map, mode === 'drive' ? styles.drive : styles.foot)}
       data-status={status}

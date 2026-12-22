@@ -10,7 +10,7 @@ The map's language while the player is moving: a mini map, a way that is always 
 - [x] Map for the HUD's `map` slot, from the map lane's drawing; `useGuidePose`
 - [x] Trail on the ground and the marker at its end
 - [x] The shared pin (`usePin`) sets the way
-- [ ] First view: on foot at 390x844 over the live street
+- [x] First view: on foot at 390x844 and 360x740 over the live street, in the harness (`/nav.html`)
 - [ ] The driving map against the real drive (`d22-drive`), in a throwaway worktree. **Unproven until then**: every test of it feeds a stand-in
 - [ ] The driving map at 100 px (780x360) and at the other sizes
 - [ ] The flat's floor plan, seen
@@ -49,7 +49,7 @@ Alone the driving map covers 8.4 percent at 390x844, 10.4 at 360x740 and 6.8 at 
 
 **On foot, up on the map is up on the screen**: it turns with the camera, so a trail that leaves to the right does so on both. At the wheel, up is the way the car points. A tick on the rim marks north.
 
-**Surfaces by night.** The strip under the map is the kit's ink at every hour, set in one place (`--nav-surface`, `--nav-text`, `--nav-soft` on `.map` in `miniMap.module.css`). The design lane's hook on `t22-design` replaces those three lines when it lands.
+**Surfaces by night.** The strip under the map stands on the kit's `useGround('clock-live')`: daylight by day, ink from 18:42 to 06:12, eased. The first view's pictures were taken before this, with the strip in ink at noon; it has not been looked at since.
 
 ## Setting a way
 

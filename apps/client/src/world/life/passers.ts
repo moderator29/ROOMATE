@@ -78,6 +78,8 @@ interface Crossing {
   /** At a plain zebra: seconds of looking each way left. */
   look: number;
 }
+/** Slower than this, metres a second, is standing. */
+const STILL_MPS = 0.05;
 const NO_CAST: readonly CrowdCastSpot[] = [];
 const DENSIEST = Math.max(...CROWD_DENSITY_BY_HOUR);
 /** Points sampled along every ring this often, for choosing where a group comes back. */
@@ -403,6 +405,9 @@ export function createPassers(
     return person;
   };
 
+  /** How fast, and which way, the last one `placed` really went: somebody told to stand may still be walking up. */
+  const walked = { pace: 0, facing: 0 };
+
   /**
    * One of a group, where their line puts them once they are clear of
    * everything, and walked there: `stride` for the way they were going and a
@@ -440,6 +445,9 @@ export function createPassers(
         if (!held) ({ x, z } = standClear(ground.blocks, vehicles, NO_CAST, kept.x, kept.z));
       }
     }
+    const pace = isNew || dt <= 0 ? 0 : Math.hypot(x - person.x, z - person.z) / dt;
+    walked.pace = pace > STILL_MPS ? pace : 0;
+    if (walked.pace > 0) walked.facing = Math.atan2(x - person.x, z - person.z);
     person.x = x;
     person.z = z;
     return person;
@@ -593,13 +601,17 @@ export function createPassers(
         cast,
       );
       if (person === null) continue;
-      person.speed = waiting ? 0 : group.pace * (hurry ? X.hurry : 1);
+      const there = waiting && walked.pace === 0;
+      person.speed = waiting ? walked.pace : group.pace * (hurry ? X.hurry : 1);
       person.workwear = null;
       delete person.carry;
-      person.activity = waiting ? 'standing' : 'walking';
-      person.reason = waiting ? 'crossing' : null;
-      person.facing = Math.atan2(tx, tz) + (waiting && group.size > 1 ? side * 0.4 : 0);
-      if (talk === undefined) delete person.talk;
+      person.activity = there ? 'standing' : 'walking';
+      person.reason = there ? 'crossing' : null;
+      person.facing =
+        waiting && !there
+          ? walked.facing
+          : Math.atan2(tx, tz) + (there && group.size > 1 ? side * 0.4 : 0);
+      if (talk === undefined || !there) delete person.talk;
       else person.talk = talk;
       people.push(person);
       live.add(id);
@@ -736,22 +748,24 @@ export function createPassers(
             cast,
           );
           if (person === null) continue;
-          person.speed = stopped ? 0 : group.pace;
+          const there = stopped && walked.pace === 0;
+          person.speed = stopped ? walked.pace : group.pace;
           person.workwear = group.gritter ? SNOW_CREW.workwear : null;
           if (group.gritter) person.carry = 'grit';
           else if (group.carry !== null && m === 0) person.carry = group.carry;
           else delete person.carry;
-          person.activity =
-            stopped && group.size > 1 ? 'talking' : stopped ? 'standing' : 'walking';
-          person.reason = stopped ? 'window' : null;
-          if (stopped) {
+          person.activity = there && group.size > 1 ? 'talking' : there ? 'standing' : 'walking';
+          person.reason = there ? 'window' : null;
+          if (stopped && !there) {
+            person.facing = walked.facing;
+          } else if (stopped) {
             /* Facing the window, a little turned towards each other when talking. */
             person.facing =
               Math.atan2(nx * inward, nz * inward) + (group.size > 1 ? side * 0.6 : 0);
           } else {
             person.facing = Math.atan2(tx, tz);
           }
-          if (talk === undefined) delete person.talk;
+          if (talk === undefined || !there) delete person.talk;
           else person.talk = talk;
           people.push(person);
           live.add(id);

@@ -49,6 +49,9 @@ const flat = (): GameApi =>
   createLocalGame({ spawn: AT_FRIDGE, interior: FLAT_3B, seed: 'leaving' });
 const hunger = (): number => useGameStore.getState().needs.hunger;
 
+/** Fuller than this and he has eaten, even on a day he drops half of it: he starts at 40. */
+const EATEN = 42;
+
 /** Hungry, at the fridge, with a snack just begun. */
 function eating(): GameApi {
   useGameStore.setState({
@@ -85,7 +88,7 @@ describe('leaving the flat', () => {
     /* The frame the store first shows the snack eaten; the game knew up to a push before. */
     const watched = eating();
     let first = 0;
-    while (hunger() < 45 && first < 2000) {
+    while (hunger() < EATEN && first < 2000) {
       run(1);
       first += 1;
     }
@@ -93,7 +96,7 @@ describe('leaving the flat', () => {
     expect(first).toBeLessThan(2000);
 
     const left = Array.from({ length: 12 }, (_, i) => leaveAfter(first - i));
-    const justEaten = left.filter(({ shown, back }) => shown < 45 && back > 45);
+    const justEaten = left.filter(({ shown, back }) => shown < EATEN && back > EATEN);
     expect(justEaten.length, 'eaten, and then it had never happened').toBeGreaterThan(0);
   });
 });

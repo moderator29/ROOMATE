@@ -389,14 +389,12 @@ export function greenMaterials(winter: boolean): GreenMaterials {
       bareOfSnow(
         new MeshStandardMaterial({ vertexColors: true, roughness: 0.5, side: DoubleSide }),
       ),
-      'hall',
     ),
-    hallPlanks: keepRoomLight(bareOfSnow(honey), 'planks'),
+    hallPlanks: keepRoomLight(bareOfSnow(honey)),
     hallMetal: keepRoomLight(
       bareOfSnow(
         new MeshStandardMaterial({ vertexColors: true, roughness: 0.28, metalness: 0.85 }),
       ),
-      'metal',
     ),
     shade: contactShade(),
     crisp: indoors,

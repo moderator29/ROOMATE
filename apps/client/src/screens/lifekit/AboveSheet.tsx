@@ -11,14 +11,7 @@
 
 import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { useLeaving } from '../../ui/leaving.ts';
 
-export function AboveSheet({
-  children,
-}: {
-  readonly children: ReactNode;
-}): React.ReactPortal | null {
-  /* On the body, so it would outlast the screen it belongs to. */
-  const leaving = useLeaving();
-  return leaving ? null : createPortal(children, document.body);
+export function AboveSheet({ children }: { readonly children: ReactNode }): React.ReactPortal {
+  return createPortal(children, document.body);
 }

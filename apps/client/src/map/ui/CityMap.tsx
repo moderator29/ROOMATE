@@ -68,7 +68,6 @@ import { MapSheet, sheetSizes, type SheetRest } from './MapSheet.tsx';
 import { PlaceCard } from './PlaceCard.tsx';
 import { useMapGestures } from './useMapGestures.ts';
 import styles from './CityMap.module.css';
-import { useLeaving } from '../../ui/leaving.ts';
 
 type SheetView = 'list' | 'place' | 'go';
 
@@ -449,9 +448,8 @@ export function CityMap(): React.JSX.Element {
   }, [view, back, toList]);
 
   /* Escape belongs to the sheet while it is showing a place or a journey. */
-  const leaving = useLeaving();
   useEffect(() => {
-    if (view === 'list' || leaving) return undefined;
+    if (view === 'list') return undefined;
     const release = holdDismiss();
     const onKey = (event: KeyboardEvent): void => {
       if (event.key === 'Escape') stepBack();
@@ -461,7 +459,7 @@ export function CityMap(): React.JSX.Element {
       release();
       window.removeEventListener('keydown', onKey);
     };
-  }, [view, stepBack, leaving]);
+  }, [view, stepBack]);
 
   const phase = clockPhase({ day: clock.day, minuteOfDay });
   /* A winter city is snowing whatever the day's roll, as the HUD's clock says. Sleet names itself. */

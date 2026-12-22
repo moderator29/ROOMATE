@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react';
 import { holdDismiss } from './dismissStack.ts';
-import { useLeaving } from './leaving.ts';
 
 /** Everything a keyboard can land on inside a dialog. */
 const FOCUSABLE =
@@ -19,16 +18,14 @@ export function useDismissable(
   onClose: () => void,
 ): React.RefObject<HTMLDivElement | null> {
   const panel = useRef<HTMLDivElement | null>(null);
-  const leaving = useLeaving();
 
   useEffect(() => {
-    /* Escape goes to the screen arriving, never to a sheet of the one being left. */
-    if (!open || leaving) return;
+    if (!open) return;
     /* While this is up, Escape belongs to it and not to the screen under
      * it. See `dismissStack.ts`. */
     const release = holdDismiss();
     const opener = document.activeElement;
-    panel.current?.focus({ preventScroll: true });
+    panel.current?.focus();
 
     const onKey = (event: KeyboardEvent): void => {
       if (event.key === 'Escape') {
@@ -42,7 +39,7 @@ export function useDismissable(
       const stops = Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE));
       if (stops.length === 0) {
         event.preventDefault();
-        root.focus({ preventScroll: true });
+        root.focus();
         return;
       }
 
@@ -54,10 +51,10 @@ export function useDismissable(
       const active = document.activeElement;
       if (event.shiftKey && (active === first || active === root)) {
         event.preventDefault();
-        last.focus({ preventScroll: true });
+        last.focus();
       } else if (!event.shiftKey && active === last) {
         event.preventDefault();
-        first.focus({ preventScroll: true });
+        first.focus();
       }
     };
 
@@ -65,10 +62,9 @@ export function useDismissable(
     return () => {
       release();
       window.removeEventListener('keydown', onKey);
-      if (opener instanceof HTMLElement && opener.isConnected)
-        opener.focus({ preventScroll: true });
+      if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
     };
-  }, [open, onClose, leaving]);
+  }, [open, onClose]);
 
   return panel;
 }

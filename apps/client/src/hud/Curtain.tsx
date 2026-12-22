@@ -29,7 +29,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { HUD_CURTAIN } from '@roomate/content';
-import { useLeaving } from '../ui/leaving.ts';
 import { playerLoading } from '../perf/playerFirst.ts';
 import { perfStats } from '../perf/stats.ts';
 import { prefersReducedMotion } from '../ui/index.ts';
@@ -42,7 +41,6 @@ function canvasPresent(): boolean {
 }
 
 export function Curtain(): React.JSX.Element | null {
-  const leaving = useLeaving();
   // Decided once, on the first render: is the interface here before the
   // scene? If the canvas already exists we would be covering a room the
   // player can see, which is the very flash this is here to prevent.
@@ -84,7 +82,7 @@ export function Curtain(): React.JSX.Element | null {
     };
   }, []);
 
-  if (!up || leaving) return null;
+  if (!up) return null;
 
   return createPortal(
     <div

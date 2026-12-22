@@ -125,6 +125,8 @@ export interface StillSpec {
     readonly color: string;
     /** Metres each way that it throws shadows. */
     readonly reach: number;
+    /** False: a light with no shadows of its own, over a page whose own sun has them. */
+    readonly shadow?: boolean;
   };
   /**
    * The station's clock (`rail.html`): seconds since the `hour` and `minute`

@@ -1,8 +1,14 @@
 /** Riverside Central: the platform, and a full carriage with one empty chair that is taken. */
 
 import type { CharacterId } from '../../../packages/content/src/index.ts';
-import type { StillActor, StillSpec } from '../../../apps/client/src/stills/stillStage.ts';
+import type { StillActor, StillSpec, Vec3 } from '../../../apps/client/src/stills/stillStage.ts';
 import { glide, onHead, walk, type ActedShot } from '../shot.ts';
+
+/** White on white in the station: a little more weight in the darks. */
+const GRADE = { curve: '0/0 0.25/0.16 0.7/0.66 1/0.97', saturation: 1.1 } as const;
+
+/** The first car, which the station leaves empty for a player's view of it: how far on from the second. */
+const CAR = 20.4;
 
 const PAGE = { page: 'rail.html', query: 'view=interior&panel=off&hour=13' } as const;
 
@@ -32,21 +38,11 @@ const ABOARD: readonly StillActor[] = [
   rider('meterreader', 22.7, NEAR, { clip: 'seated-doze', face: 'asleep' }),
 ];
 
-/** Afternoon sun, low through the glass on the far side of the track. */
-const SUN: NonNullable<StillSpec['sun']> = {
-  from: [28, 24],
-  at: [19.5, 0.5, -32],
-  power: 5,
-  color: '#ffd9a0',
-  reach: 12,
-};
-
 const CHAIR = { at: [19.55, 0, -31.35], turn: -35 } as const;
 
 function aboard(t: number): StillSpec {
   return {
-    sun: SUN,
-    light: { room: 0.55 },
+    light: { fill: 1.2 },
     chair: CHAIR,
     cast: [
       rider('freeloader', 18.5, FAR, {
@@ -56,9 +52,9 @@ function aboard(t: number): StillSpec {
       }),
       {
         id: 'banker',
-        x: 20.75,
-        z: -32,
-        facing: -65,
+        x: 20.6,
+        z: -31.25,
+        facing: -85,
         clip: t < 2.8 ? 'talk' : null,
         face: t < 2.8 ? 'pleading' : 'sulking',
         look: t < 1.4 ? [19.55, 0.35, -31.35] : [18.5, 0.8, -30.5],
@@ -68,11 +64,27 @@ function aboard(t: number): StillSpec {
   };
 }
 
+/** A stage written for the second car, moved on into the first. */
+function inFirstCar({ cam, chair, cast, ...rest }: StillSpec): StillSpec {
+  const on = ([x, y, z]: Vec3): Vec3 => [x + CAR, y, z];
+  return {
+    ...rest,
+    ...(cam === undefined ? {} : { cam: { ...cam, pos: on(cam.pos), look: on(cam.look) } }),
+    ...(chair === undefined ? {} : { chair: { ...chair, at: on(chair.at) } }),
+    cast: (cast ?? []).map((one) => ({
+      ...one,
+      x: one.x + CAR,
+      ...(one.look === undefined ? {} : { look: on(one.look) }),
+    })),
+  };
+}
+
 export const RAIL: readonly ActedShot[] = [
   {
     ...PAGE,
     id: 'platform',
     stage: 'acted',
+    grade: GRADE,
     seconds: 3.5,
     at: (t) => {
       const s = walk(
@@ -93,8 +105,6 @@ export const RAIL: readonly ActedShot[] = [
       };
       const seen = [s.x + 0.2, 1.5, s.z] as const;
       return {
-        sun: { ...SUN, at: [18, 0.5, -35.5] },
-        light: { room: 0.6 },
         cam: glide(
           { pos: [19.6, 1.1, -36.35], look: [14.6, 1.05, -35.5], fov: 42 },
           { pos: [22, 1.05, -36.35], look: [18.5, 1.0, -35.55], fov: 40 },
@@ -133,33 +143,37 @@ export const RAIL: readonly ActedShot[] = [
     ...PAGE,
     id: 'taken-wide',
     stage: 'acted',
+    grade: GRADE,
     seconds: 1.8,
-    at: (t) => ({
-      ...aboard(0),
-      cam: glide(
-        { pos: [16.2, 1.85, -31.45], look: [20.4, 0.5, -31.35], fov: 50 },
-        { pos: [16.7, 1.75, -31.45], look: [20.3, 0.5, -31.35], fov: 47 },
-        t,
-        0,
-        1.8,
-      ),
-    }),
+    at: (t) =>
+      inFirstCar({
+        ...aboard(0),
+        cam: glide(
+          { pos: [16.2, 1.85, -31.45], look: [20.4, 0.5, -31.35], fov: 50 },
+          { pos: [16.7, 1.75, -31.45], look: [20.3, 0.5, -31.35], fov: 47 },
+          t,
+          0,
+          1.8,
+        ),
+      }),
   },
   {
     /* From the doorway: him, and the chair he has never seen before in his life. */
     ...PAGE,
     id: 'taken',
     stage: 'acted',
+    grade: GRADE,
     seconds: 4,
-    at: (t) => ({
-      ...aboard(t),
-      cam: glide(
-        { pos: [19.75, 1.05, -32.75], look: [19.6, 0.68, -30.9], fov: 60 },
-        { pos: [19.6, 1.0, -32.6], look: [19.4, 0.66, -30.8], fov: 54 },
-        t,
-        0,
-        4,
-      ),
-    }),
+    at: (t) =>
+      inFirstCar({
+        ...aboard(t),
+        cam: glide(
+          { pos: [19.75, 1.05, -32.75], look: [19.6, 0.68, -30.9], fov: 60 },
+          { pos: [19.6, 1.0, -32.6], look: [19.4, 0.66, -30.8], fov: 54 },
+          t,
+          0,
+          4,
+        ),
+      }),
   },
 ];

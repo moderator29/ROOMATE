@@ -68,7 +68,7 @@ export const LAKE: readonly ActedShot[] = [
         outdoor: true,
         cam: glide(
           { pos: [40.2, 1.85, 39.5], look: [38, 1.25, 35], fov: 44 },
-          { pos: [49.6, 4.1, 44.2], look: [44.4, 2.95, 42.4], fov: 44 },
+          { pos: [47.2, 3.95, 48.3], look: [44.6, 3.05, 42.5], fov: 44 },
           t,
           0.3,
           3.6,
@@ -78,10 +78,10 @@ export const LAKE: readonly ActedShot[] = [
           actor,
           {
             id: 'caretaker',
-            x: 45.2,
-            y: 2.95,
-            z: 45.5,
-            facing: 110,
+            x: 46.6,
+            y: 2.9,
+            z: 42.6,
+            facing: 8,
             clip: 'hands-hips',
             face: 'suspicious',
             look: [END.x, END.y + 0.5, END.z],

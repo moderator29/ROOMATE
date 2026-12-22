@@ -46,7 +46,14 @@ export const ROW: readonly ActedShot[] = [
         outdoor: true,
         without: ['street-traffic'],
         light: { haze: 0.0015, fill: 0, room: 0.55 },
-        sun: { from: [58, 24], at: [-28, 0.5, 20], power: 3.2, color: '#ffc890', reach: 14 },
+        sun: {
+          from: [58, 24],
+          at: [-28, 0.5, 20],
+          power: 3.2,
+          color: '#ffc890',
+          reach: 14,
+          shadow: false,
+        },
         /* Over the snow and down on its other side: first only the chair, then all of him. */
         cam: crane(
           { pos: [s.x + 3.6, 1.75, 26.4], look: [s.x, 1.9, 18.9], fov: 20 },

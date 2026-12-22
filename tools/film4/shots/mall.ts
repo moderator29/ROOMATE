@@ -20,15 +20,15 @@ export const MALL: readonly ActedShot[] = [
     at: (t) => {
       const him = 3.4 + t * PACE;
       const chair = him + 0.8;
-      const down = 8.6 - t * PACE;
+      const down = 6.9 - t * PACE;
       /* Between the two rails, ahead of them, going up as they do. */
-      const lens = 7.6 + t * PACE * 0.7;
+      const lens = 6.7 + t * PACE * 0.85;
       return {
-        light: { fill: 1.4 },
+        light: { fill: 3 },
         cam: {
-          pos: [UP.x + lens, heightAt(lens) + 1.25, UP.z + 0.12],
-          look: [UP.x + him + 0.4, heightAt(him) + 0.75, UP.z],
-          fov: 46,
+          pos: [UP.x + lens, heightAt(lens) + 1.1, UP.z + 0.12],
+          look: [UP.x + him + 0.4, heightAt(him) + 0.7, UP.z],
+          fov: 40,
         },
         chair: { at: [UP.x + chair, heightAt(chair), UP.z], turn: 90 },
         cast: [

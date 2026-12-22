@@ -207,7 +207,7 @@ function LowSun({ sun }: { readonly sun: NonNullable<StillSpec['sun']> }): React
       target={target}
       color={sun.color}
       intensity={sun.power}
-      castShadow
+      castShadow={sun.shadow !== false}
       shadow-mapSize={[4096, 4096]}
       shadow-camera-left={-sun.reach}
       shadow-camera-right={sun.reach}

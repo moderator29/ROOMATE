@@ -1,23 +1,11 @@
 {
-  "market-row": {
+  "airport": {
     "width": 1600,
     "height": 900,
     "widths": [],
     "blur": ""
   },
-  "market-row-tall": {
-    "width": 960,
-    "height": 1200,
-    "widths": [],
-    "blur": ""
-  },
-  "flat": {
-    "width": 1600,
-    "height": 900,
-    "widths": [],
-    "blur": ""
-  },
-  "flat-tall": {
+  "airport-tall": {
     "width": 960,
     "height": 1200,
     "widths": [],
@@ -35,30 +23,6 @@
     "widths": [],
     "blur": ""
   },
-  "glasswharf": {
-    "width": 1600,
-    "height": 900,
-    "widths": [],
-    "blur": ""
-  },
-  "glasswharf-tall": {
-    "width": 960,
-    "height": 1200,
-    "widths": [],
-    "blur": ""
-  },
-  "airport": {
-    "width": 1600,
-    "height": 900,
-    "widths": [],
-    "blur": ""
-  },
-  "airport-tall": {
-    "width": 960,
-    "height": 1200,
-    "widths": [],
-    "blur": ""
-  },
   "coast": {
     "width": 1600,
     "height": 900,
@@ -66,6 +30,37 @@
     "blur": ""
   },
   "coast-tall": {
+    "width": 960,
+    "height": 1200,
+    "widths": [],
+    "blur": ""
+  },
+  "flat": {
+    "width": 1600,
+    "height": 900,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "blur": "data:image/webp;base64,UklGRq4AAABXRUJQVlA4IKIAAAAwBACdASoYAA0APu1iqU2ppaQiMAgBMB2JYgCdMoADUCc1N96+YEivgcwA/M/kDGW+rEgvro/rODrmAxPrzuEuqjIJVLJH6ovdKVGJRweXFwqtbWaF2ppEPr7F6JKw070/ZFxhWUmbl8l9RdJyVUb4lznEAT7aQT05s65ESWCffQ6YV8SCwVDGaf/P3/g5a9xoWCSI8AFRZoF4X5B9IwiYAAA="
+  },
+  "flat-tall": {
+    "width": 1080,
+    "height": 1350,
+    "widths": [
+      480,
+      960
+    ],
+    "blur": "data:image/webp;base64,UklGRgwBAABXRUJQVlA4IAABAADQBQCdASoYAB4APu1kqE2ppaOiMAgBMB2JQBdggT3LMRdUwgPZJuSRtkHcn7koHKSTia78qR6gAP31bpJP+fIqefYZ9HQxFh1a7VeP72GRoeE9HrsAbfzmkEVRGGhjzYW7lWXTwkfbwfzC44j+FqGmEyaTLmHS2qXJoQdn8Rd73lLIbeoHSMW2QYF3nfiDnRl+tPcW8tRd25V+4NduXCHFyjTa26HLuwCq3hsim0FfC6u54qKQjE5GwXvg0f6jBDLMBiSH2IfMCDFF/EyLVvYOmT78y1hYcIAYj8ZEo8m6VBbX90gY5qmjRtfhhwPvjZ4Fke7L3N5F4TmgiZh+5NAA"
+  },
+  "glasswharf": {
+    "width": 1600,
+    "height": 900,
+    "widths": [],
+    "blur": ""
+  },
+  "glasswharf-tall": {
     "width": 960,
     "height": 1200,
     "widths": [],
@@ -83,13 +78,13 @@
     "widths": [],
     "blur": ""
   },
-  "station": {
+  "lampside": {
     "width": 1600,
     "height": 900,
     "widths": [],
     "blur": ""
   },
-  "station-tall": {
+  "lampside-tall": {
     "width": 960,
     "height": 1200,
     "widths": [],
@@ -107,13 +102,13 @@
     "widths": [],
     "blur": ""
   },
-  "lampside": {
+  "market-row": {
     "width": 1600,
     "height": 900,
     "widths": [],
     "blur": ""
   },
-  "lampside-tall": {
+  "market-row-tall": {
     "width": 960,
     "height": 1200,
     "widths": [],
@@ -126,6 +121,18 @@
     "blur": ""
   },
   "park-tall": {
+    "width": 960,
+    "height": 1200,
+    "widths": [],
+    "blur": ""
+  },
+  "station": {
+    "width": 1600,
+    "height": 900,
+    "widths": [],
+    "blur": ""
+  },
+  "station-tall": {
     "width": 960,
     "height": 1200,
     "widths": [],

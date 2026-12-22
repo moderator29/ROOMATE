@@ -8,14 +8,18 @@
  * A plan is one page and many frames of it, so a place loads once. The
  * page's clock is taken over (`tools/film4/pageClock.ts`), so a plan gives
  * the same picture every time. The interface is hidden; what is left is the
- * game's own canvas on its high quality setting. Software GL, offline:
- * nothing here says anything about a frame rate on a device.
+ * game's own canvas on its high quality setting. A shot with a `film` is a
+ * clip (`clip.ts`): numbered frames in a folder of its name, where a frame
+ * already on disk is stepped over small, so a long clip can be shot over
+ * several holds of the lock. Software GL, offline: nothing here says
+ * anything about a frame rate on a device.
  */
 
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import type { Page } from '@playwright/test';
 import { takeClock } from '../film4/pageClock.ts';
+import { FPS, specAt, type Beat } from './clip.ts';
 import { flag, launch, seedScript } from '../perf/browser.ts';
 import type { StillSpec } from '../../apps/client/src/stills/stillStage.ts';
 
@@ -30,6 +34,8 @@ interface PlanShot {
   readonly size?: readonly [number, number];
   /** Also write `<name>-matte.png`, and print where each raccoon stands. */
   readonly matte?: boolean;
+  /** A clip: what changes, and when. `spec` is how it opens. */
+  readonly film?: { readonly seconds: number; readonly beats: readonly Beat[] };
 }
 interface Plan {
   readonly page: string;
@@ -37,6 +43,8 @@ interface Plan {
   readonly shots: readonly PlanShot[];
   /** Print what is standing in the scene. */
   readonly find?: boolean;
+  /** Print the floor's height under these points. */
+  readonly floors?: readonly (readonly [number, number, number])[];
   /** Pages with no still stage of their own: leave the camera alone. */
   readonly own?: boolean;
 }
@@ -61,6 +69,22 @@ async function step(page: Page, count: number, frame = FRAME_MS): Promise<void> 
   for (let i = 0; i < count; i += 1) {
     await page.evaluate((ms) => (globalThis as Stage).__filmStep?.(ms), frame);
   }
+}
+
+/**
+ * Draws one frame and reads it off the canvas before the browser can let it
+ * go: a page that draws without post effects has nothing left on its canvas
+ * by the time a screenshot is taken.
+ */
+async function press(page: Page, file: string, type: 'png' | 'jpeg', ms = FRAME_MS): Promise<void> {
+  const data = await page.evaluate(
+    ([length, kind]) => {
+      (globalThis as Stage).__filmStep?.(length);
+      return document.querySelector('canvas')?.toDataURL(`image/${kind}`, 0.95) ?? '';
+    },
+    [ms, type] as const,
+  );
+  writeFileSync(file, Buffer.from(data.slice(data.indexOf(',') + 1), 'base64'));
 }
 
 async function main(): Promise<void> {
@@ -168,6 +192,42 @@ async function main(): Promise<void> {
       console.log(
         JSON.stringify(await page.evaluate(() => (globalThis as Stage).roomateStill?.find())),
       );
+    for (const [x, y, z] of plan.floors ?? [])
+      console.log(
+        `floor ${String(x)},${String(z)}`,
+        await page.evaluate((at) => (globalThis as Stage).roomateStill?.floor(...at), [x, y, z] as [
+          number,
+          number,
+          number,
+        ]),
+      );
+    const film = async (
+      shot: PlanShot,
+      { seconds, beats }: NonNullable<PlanShot['film']>,
+      size: { width: number; height: number },
+    ): Promise<void> => {
+      const folder = join(out, shot.name);
+      mkdirSync(folder, { recursive: true });
+      const total = Math.round(seconds * FPS);
+      let drawn = false;
+      for (let i = 0; i < total; i += 1) {
+        const file = join(folder, `${String(i).padStart(4, '0')}.jpg`);
+        const have = existsSync(file);
+        if (!have && !drawn) {
+          await page.setViewportSize(size);
+          await page.waitForTimeout(400);
+          drawn = true;
+        }
+        await page.evaluate(
+          (spec) => (globalThis as Stage).roomateStill?.set(spec),
+          specAt(shot.spec, beats, i / FPS),
+        );
+        if (have) await step(page, 1, 1000 / FPS);
+        else await press(page, file, 'jpeg', 1000 / FPS);
+        if (i % 24 === 0) console.log(`${shot.name} frame ${String(i)} ${since()}`);
+      }
+      console.log(`${shot.name} whole ${since()}`);
+    };
     const take = async (shot: PlanShot): Promise<void> => {
       await page.setViewportSize(SMALL);
       await page.evaluate((spec) => (globalThis as Stage).roomateStill?.set(spec), shot.spec);
@@ -182,13 +242,14 @@ async function main(): Promise<void> {
           : shot.aspect === undefined
             ? { width: w, height: h }
             : { width: Math.round((h * shot.aspect[0]) / shot.aspect[1]), height: h };
+      if (shot.film !== undefined) {
+        await film(shot, shot.film, size);
+        return;
+      }
       await page.setViewportSize(size);
       await page.waitForTimeout(400);
-      await step(page, 3);
-      await page.screenshot({
-        path: join(out, `${shot.name}.png`),
-        omitBackground: plan.query.includes('set=studio'),
-      });
+      await step(page, 2);
+      await press(page, join(out, `${shot.name}.png`), 'png');
       if (shot.matte === true) {
         const png = await page.evaluate(() => (globalThis as Stage).roomateStill?.matte() ?? '');
         writeFileSync(

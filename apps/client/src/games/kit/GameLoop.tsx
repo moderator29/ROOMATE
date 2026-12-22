@@ -3,6 +3,7 @@
  * A slow phone gets a slower game, never a skipped one.
  */
 
+import { useEffect } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Vector3 } from 'three';
 import { advanceRun } from '@roomate/sim';
@@ -45,6 +46,15 @@ export function GameLoop<State, Event>({
 }: GameLoopProps<State, Event>): null {
   const camera = useThree((s) => s.camera);
   const size = useThree((s) => s.size);
+  useEffect(() => {
+    handle.onGlass = (spot) => {
+      at.set(spot.x, spot.y, spot.z ?? 0).project(camera);
+      return { x: ((at.x + 1) / 2) * size.width, y: ((1 - at.y) / 2) * size.height };
+    };
+    return () => {
+      handle.onGlass = null;
+    };
+  }, [handle, camera, size]);
   useFrame((_, delta) => {
     const { run, hand, keys } = handle;
     if (!handle.playing || run.rules.done(run.state)) return;
@@ -57,8 +67,8 @@ export function GameLoop<State, Event>({
       },
       after: (event) => {
         const spot = handle.hear?.(event, run.state) ?? { x: 0, y: 0 };
-        at.set(spot.x, spot.y, spot.z ?? 0).project(camera);
-        onEvent(event, ((at.x + 1) / 2) * size.width, ((1 - at.y) / 2) * size.height);
+        const { x, y } = handle.onGlass?.(spot) ?? { x: 0, y: 0 };
+        onEvent(event, x, y);
       },
     });
     onFrame(run.state);

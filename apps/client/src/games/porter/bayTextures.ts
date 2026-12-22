@@ -212,3 +212,14 @@ export function windowTexture(): CanvasTexture {
     }
   });
 }
+
+/** A warm haze the shape of a crate, soft all the way out: it goes behind one in the air. */
+export function hazeTexture(): CanvasTexture {
+  return canvas(128, 128, (c) => {
+    c.filter = 'blur(11px)';
+    c.fillStyle = '#ffffff';
+    c.beginPath();
+    c.roundRect(30, 34, 68, 60, 14);
+    c.fill();
+  });
+}

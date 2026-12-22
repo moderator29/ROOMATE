@@ -32,6 +32,7 @@ export function useGlass<State, Event>(
     if (!on) touch.current = null;
   }, [on]);
   const drags = control === 'slide' || control === 'stir' || control === 'tap-stir';
+  const reach = GAME_KIT.thumbReach[control === 'slide' ? 'slide' : 'stir'];
   const taps = control === 'tap' || control === 'tap-stir';
 
   return {
@@ -52,8 +53,8 @@ export function useGlass<State, Event>(
       const from = touch.current;
       if (!drags || from === null || from.id !== event.pointerId) return;
       const { hand } = handle.current;
-      const askedX = from.handX + (event.clientX - from.x) / GAME_KIT.thumbReach;
-      const askedY = from.handY - (event.clientY - from.y) / GAME_KIT.thumbReach;
+      const askedX = from.handX + (event.clientX - from.x) / reach;
+      const askedY = from.handY - (event.clientY - from.y) / reach;
       hand.x = clamp(askedX);
       if (control !== 'slide') hand.y = clamp(askedY);
       /* Pushed past the end: the hand's own middle moves along, so coming back answers at once. */

@@ -17,6 +17,7 @@ import {
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { PorterLoad } from '@roomate/content';
+import { facedBox } from '../kit/index.ts';
 
 export type CrateLoad = Exclude<PorterLoad, 'duck'>;
 export const CRATE_LOADS: readonly CrateLoad[] = ['apples', 'lemons', 'bread', 'eggs', 'bricks'];
@@ -45,7 +46,7 @@ function merged(parts: readonly BufferGeometry[]): BufferGeometry {
   return whole;
 }
 
-/** A slatted crate, foot at zero: planks with worn edges, posts in the corners. */
+/** A slatted crate, foot at zero: planks worn on their outer face, posts in the corners. */
 export function crateGeometry(): BufferGeometry {
   const { width: w, depth: d, height: h } = CRATE;
   const parts: BufferGeometry[] = [];
@@ -53,30 +54,41 @@ export function crateGeometry(): BufferGeometry {
     size: readonly [number, number, number],
     at: readonly [number, number, number],
     n: number,
-    worn = true,
+    /** Which way its worn face looks, radians; the floor and the posts are plain. */
+    out?: number,
   ): void => {
-    /* Only the four sides are ever seen close: the floor and the posts are plain. */
-    const g = worn
-      ? new RoundedBoxGeometry(size[0], size[1], size[2], 1, 0.006)
-      : new BoxGeometry(size[0], size[1], size[2]).toNonIndexed();
+    const g =
+      out === undefined
+        ? new BoxGeometry(size[0], size[1], size[2]).toNonIndexed()
+        : facedBox(size[0], size[1], size[2], 0.006);
+    if (out !== undefined) g.rotateY(out);
     g.translate(at[0], at[1], at[2]);
     parts.push(painted(g, '#ffffff', 0.78 + 0.26 * scatter(n)));
   };
   for (let i = 0; i < 4; i += 1) {
-    plank([w - 0.02, 0.016, 0.095], [0, 0.012, -d / 2 + 0.06 + (i * (d - 0.12)) / 3], i, false);
+    plank([w - 0.02, 0.016, 0.095], [0, 0.012, -d / 2 + 0.06 + (i * (d - 0.12)) / 3], i);
   }
   for (const side of [-1, 1] as const) {
     for (let row = 0; row < 2; row += 1) {
       const y = 0.062 + row * 0.102;
-      plank([w, 0.084, 0.018], [0, y, side * (d / 2 - 0.009)], 10 + row + side * 3);
-      plank([0.018, 0.084, d - 0.04], [side * (w / 2 - 0.011), y, 0], 20 + row + side * 3);
+      plank(
+        [w, 0.084, 0.018],
+        [0, y, side * (d / 2 - 0.009)],
+        10 + row + side * 3,
+        side === 1 ? 0 : Math.PI,
+      );
+      plank(
+        [d - 0.04, 0.084, 0.018],
+        [side * (w / 2 - 0.011), y, 0],
+        20 + row + side * 3,
+        (side * Math.PI) / 2,
+      );
     }
     for (const back of [-1, 1] as const) {
       plank(
         [0.034, h - 0.004, 0.034],
         [side * (w / 2 - 0.036), h / 2, back * (d / 2 - 0.036)],
         30 + side + back * 2,
-        false,
       );
     }
   }

@@ -94,11 +94,34 @@ export const PORTER = {
   grades: { good: 0.8, fine: 0.5 },
 } as const;
 
-/** What each van says back, by how it went. */
-export const PORTER_LINES: Readonly<Record<BeatGrade, readonly string[]>> = {
-  good: ['One trip. The keeper nearly smiled.', 'All of it. Show-off.', 'Nobody will believe you.'],
-  fine: ['Most of it. Most is fine.', 'The floor had some too.', 'Close enough for a market.'],
-  poor: ['The pigeons send their thanks.', 'That was somebody’s lunch.', 'We never speak of this.'],
+/** Who has something to say about it: the one who throws, and the one who counts. */
+export interface PorterSaid {
+  readonly who: 'flatmate' | 'keeper';
+  readonly line: string;
+}
+
+/** Said after each van, by how it went, and when the tower goes. A van gets one, never a stream. */
+export const PORTER_SAID: Readonly<Record<BeatGrade | 'toppled', readonly PorterSaid[]>> = {
+  good: [
+    { who: 'keeper', line: 'All there. I counted twice.' },
+    { who: 'flatmate', line: 'Show-off.' },
+    { who: 'keeper', line: 'Nobody will believe you.' },
+  ],
+  fine: [
+    { who: 'flatmate', line: 'Most is fine.' },
+    { who: 'keeper', line: 'The floor had some too.' },
+    { who: 'flatmate', line: 'Close enough for a market.' },
+  ],
+  poor: [
+    { who: 'flatmate', line: 'The pigeons say thanks.' },
+    { who: 'keeper', line: 'That was somebody’s lunch.' },
+    { who: 'flatmate', line: 'We never speak of this.' },
+  ],
+  toppled: [
+    { who: 'flatmate', line: 'I threw it perfectly.' },
+    { who: 'keeper', line: 'I had just swept.' },
+    { who: 'flatmate', line: 'Two trips, then.' },
+  ],
 };
 
 export const PORTER_COPY = {
@@ -113,12 +136,13 @@ export const PORTER_COPY = {
     instead: 'Work it on paper',
   },
   wage: 'Same wage, however it went.',
-  practice: 'Just for the number. The wage is earned.',
+  practice: 'This one is for the number.',
+  /** The first run of a day is thrown from its number, so flatmates can compare. The next is fresh. */
+  today: 'Day {day}’s vans. Same for everyone.',
   van: 'Van {n} of {count}',
   centred: 'Dead centre',
   cracked: 'Omelette',
   dropped: 'Gone',
-  toppled: 'Timber',
   duck: 'Duck on top',
   resultGood: 'One trip, every time',
   resultFine: 'Carried, mostly',

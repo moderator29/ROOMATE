@@ -18,7 +18,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { PORTER, type CharacterId, type Expression } from '@roomate/content';
 import { CharacterRig, type Motion } from '../../scene/CharacterRig.tsx';
 import { CharacterEnvIntensity, OUTDOOR_ENV_INTENSITY } from '../../scene/lighting/characterEnv.ts';
-import { ease, pawTargets, react, standing } from '../kit/index.ts';
+import { Feet, Limbs, ease, pawTargets, react, standing } from '../kit/index.ts';
 import { VAN } from './bayShapes.ts';
 import { LOOK } from './look.ts';
 import { BOARD, type PorterFrame } from './frame.ts';
@@ -27,6 +27,9 @@ type FrameRef = { readonly current: PorterFrame };
 
 /** He is the one to watch, so the morning holds on his fur more than on the others. */
 const PORTER_ENV = 0.62;
+
+/** Radians he tips into a run for each metre a second. */
+const LEAN_IN = 0.035;
 
 /** How the porter feels about it. */
 function porterFace(now: PorterFrame): Expression {
@@ -45,37 +48,61 @@ function Porter({
   readonly characterId: CharacterId;
 }): React.JSX.Element {
   const grip = useMemo(() => pawTargets(), []);
-  const motion = useRef<Motion>({ ...standing(0, 0, 0), grip });
+  const motion = useRef<Motion>(standing(0, 0, 0));
   const body = useRef<Group>(null);
+  const limbs = useRef<Limbs | null>(null);
+  const feet = useRef<Feet | null>(null);
+  const holding = useRef(0);
   useFrame(({ clock }, delta) => {
     const now = frame.current;
     const { state } = now;
     const me = motion.current;
     const resting = state.phase !== 'van';
-    me.speed = Math.abs(state.speed) < 0.12 ? 0 : Math.abs(state.speed);
-    const turn = me.speed === 0 ? 0 : Math.sign(state.speed) * Math.min(1, me.speed / 1.2) * 0.75;
-    me.facing = ease(me.facing, turn, 12, delta);
+    /* The rig stands him still; his feet are put down one at a time below. */
+    const pace = Math.abs(state.speed) < 0.12 ? 0 : Math.abs(state.speed);
+    me.facing = ease(me.facing, Math.sign(state.speed) * Math.min(1, pace / 1.2) * 0.75, 12, delta);
     me.expression = porterFace(now);
-    me.clip = resting && state.phaseTick > 70 ? 'cheer' : null;
+    const cheers = resting && state.phaseTick > 70;
+    me.clip = cheers ? 'cheer' : null;
     /* A paw round each grip, going up and down with the board as it tips. */
     const tip = -state.lean * BOARD.gripOut;
     const y = BOARD.sits - BOARD.gripDown - now.bounce * 0.03;
     grip[0].set(state.x + BOARD.gripOut, y + tip, 0.03);
     grip[1].set(state.x - BOARD.gripOut, y - tip, 0.03);
-    me.grip = resting && state.phaseTick > 70 ? null : grip;
     /* The load is in his whole body: he leans in under it, gives when one lands, and shakes. */
     const g = body.current;
     if (g !== null) {
       const load = state.phase === 'van' ? state.held.length : 0;
       const shake = load < 3 ? 0 : Math.sin(clock.elapsedTime * 34) * 0.0035 * (load - 2);
-      g.position.x = state.x;
-      g.rotation.z = ease(g.rotation.z, -state.lean * 0.55, 14, delta) + shake;
+      g.position.set(state.x, 0, 0);
+      g.rotation.z =
+        ease(g.rotation.z, -state.lean * 0.55 - state.speed * LEAN_IN, 14, delta) + shake;
       g.rotation.x = ease(g.rotation.x, 0.014 * load + 0.07 * now.bounce, 14, delta);
+      const here = { x: state.x, z: 0, facing: me.facing, vx: state.speed, vz: 0 };
+      if (limbs.current === null) {
+        g.updateMatrixWorld(true);
+        limbs.current = Limbs.find(g);
+      }
+      const mine = limbs.current;
+      if (cheers || mine === null) {
+        feet.current = null;
+        holding.current = 0;
+      } else {
+        feet.current ??= new Feet(mine.rest, here);
+        feet.current.update(here, delta);
+        g.position.y = feet.current.bob;
+        g.updateMatrixWorld(true);
+        g.position.y -= mine.drop(feet.current);
+        g.updateMatrixWorld(true);
+        mine.stand(feet.current, me.facing);
+        holding.current = ease(holding.current, 1, 9, delta);
+        mine.hold(grip, holding.current);
+      }
     }
     const next = state.throws[state.next];
     me.lookAt =
       state.phase === 'van' && next !== undefined && state.phaseTick >= next.tick
-        ? { x: next.landsAt, y: 2.5, z: 1.2 }
+        ? { x: next.landsAt - state.x, y: 2.5, z: 1.2 }
         : null;
   });
   return (
@@ -96,32 +123,51 @@ function Thrower({
   readonly characterId: CharacterId;
 }): React.JSX.Element {
   const body = useRef<Group>(null);
-  const motion = useRef<Motion>(standing(-0.3, VAN.back - 0.55, 0));
+  const motion = useRef<Motion>(standing(0, 0, 0));
   const side = useRef(-1);
+  const x = useRef(-0.3);
+  const limbs = useRef<Limbs | null>(null);
+  const feet = useRef<Feet | null>(null);
   useFrame((_, delta) => {
     const now = frame.current;
     const { state } = now;
     const me = motion.current;
     /* Out from behind the tower, on whichever side the porter is not. */
     if (Math.abs(state.x) > 0.15) side.current = state.x > 0 ? -1 : 1;
-    me.x = ease(me.x, side.current * 0.3, 4, delta);
-    now.throwSide = -me.x / 0.3;
+    const was = x.current;
+    x.current = ease(was, side.current * 0.3, 4, delta);
+    now.throwSide = -x.current / 0.3;
     const next = state.throws.find((one) => one.tick > state.phaseTick);
     const until =
       next === undefined || state.phase !== 'van' ? 99 : (next.tick - state.phaseTick) / 60;
-    const g = body.current;
-    if (g !== null) {
-      /* Down to lift it, up with it, settle. */
-      const dip = until < 0.34 ? 1 - until / 0.34 : 0;
-      const up = now.sinceThrow < 0.45 ? Math.sin((Math.PI * now.sinceThrow) / 0.45) : 0;
-      g.position.y = VAN.bed - 0.12 * dip + 0.09 * up;
-      g.rotation.x = 0.2 * dip - 0.14 * up;
-    }
     me.action = until < 0.34 || now.sinceThrow < 0.4 ? 'reach' : null;
     me.expression = now.sinceTopple < 2 || now.sinceMiss < 1.4 ? 'smug' : 'neutral';
     me.clip = null;
     if (now.sinceThrow > 0.5 && until > 0.5) react(me, 'laugh', now.sinceTopple);
-    me.lookAt = { x: state.x, y: 1.5, z: 0 };
+    me.lookAt = { x: state.x - x.current, y: 0.7, z: 0.55 - VAN.back };
+    const g = body.current;
+    if (g === null) return;
+    /* Down to lift it on bent knees, up off the boards with it, settle. */
+    const dip = until < 0.34 ? 1 - until / 0.34 : 0;
+    const up = now.sinceThrow < 0.45 ? Math.sin((Math.PI * now.sinceThrow) / 0.45) : 0;
+    const floor = VAN.bed + 0.09 * up;
+    const z = VAN.back - 0.55;
+    g.position.set(x.current, floor - 0.12 * dip, z);
+    g.rotation.x = 0.2 * dip - 0.14 * up;
+    g.updateMatrixWorld(true);
+    limbs.current ??= Limbs.find(g);
+    const mine = limbs.current;
+    if (me.clip !== null || mine === null) {
+      feet.current = null;
+      return;
+    }
+    const vx = delta > 0 ? (x.current - was) / delta : 0;
+    const here = { x: x.current, z, facing: 0, vx, vz: 0 };
+    feet.current ??= new Feet(mine.rest, here);
+    feet.current.update(here, delta);
+    g.position.y -= mine.drop(feet.current, floor);
+    g.updateMatrixWorld(true);
+    mine.stand(feet.current, 0, floor);
   });
   return (
     <group ref={body} position={[0, VAN.bed, 0]}>

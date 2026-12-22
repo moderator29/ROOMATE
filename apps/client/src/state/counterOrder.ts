@@ -56,6 +56,13 @@ export interface CounterOrderStore {
   readonly answer: CounterAnswer | null;
   /** Solo receipts, so a repeat tap here buys once too. */
   readonly receipts: readonly CounterReceipt[];
+  /**
+   * The order the room was sent and has not answered. Kept through a cut and
+   * asked again under its own id when the line is back: the room answers a
+   * repeat from its receipt and charges nothing, so he is fed what he paid
+   * for, once, whichever side of the till the line went down.
+   */
+  readonly unanswered: OrderAtCounterIntent | null;
   readonly sender: CounterSender | null;
   /** Place an order. Returns its request id, or null while another is waiting. */
   readonly place: (
@@ -87,14 +94,16 @@ export const useCounterOrder = create<CounterOrderStore>((set, get) => ({
   waiting: null,
   answer: null,
   receipts: [],
+  unanswered: null,
   sender: null,
 
   place: (order, clock, requestId = crypto.randomUUID()) => {
     if (get().waiting !== null) return null;
     const sender = get().sender;
     if (sender !== null) {
-      set({ waiting: requestId, answer: null });
-      sender({ ...order, requestId });
+      const intent = { ...order, requestId };
+      set({ waiting: requestId, unanswered: intent, answer: null });
+      sender(intent);
       return requestId;
     }
     const wallet = tillWallet(clock);
@@ -133,11 +142,20 @@ export const useCounterOrder = create<CounterOrderStore>((set, get) => ({
 
   settle: (answer) => {
     if (answer.requestId !== get().waiting) return;
-    set({ waiting: null, answer });
+    set({ waiting: null, unanswered: null, answer });
     if (answer.ok) serve(answer);
   },
 
   clear: () => set({ answer: null }),
 
-  setSender: (sender) => set(sender === null ? { sender, waiting: null } : { sender }),
+  setSender: (sender) => {
+    const again = get().unanswered;
+    if (sender === null || again === null) {
+      /* The till is free while the line is down; what it owes is remembered. */
+      set(sender === null ? { sender, waiting: null } : { sender });
+      return;
+    }
+    set({ sender, waiting: again.requestId });
+    sender(again);
+  },
 }));

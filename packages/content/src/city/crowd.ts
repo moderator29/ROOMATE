@@ -435,6 +435,10 @@ export const CROWD = {
      */
     nearBudget: 24,
   },
+  /** Going round a block back to a walk: this close to a corner, on to the next, metres (`pavement.ts`). */
+  wayBack: { cornerMetres: 0.05 },
+  /** The room a body needs between its middle and a building's wall, metres. */
+  wallRoomM: 0.25,
   /** Seconds a demoted person takes to rejoin their routine's own line. */
   rejoinSeconds: 1.6,
   /** Paces, metres a second, multiplied by the role and the weather. */
@@ -480,6 +484,12 @@ export const CROWD = {
     preferencePasses: 3,
     /** Most rounds of the final separation, after the stalls have had their say. */
     settlePasses: 8,
+    /**
+     * A gap this close to whole is whole. Without it a pair pushed exactly to
+     * its gap came out a rounding error short and was pushed again, so every
+     * tick ran all the passes: 8 of 8 measured, 2 with it (22 December).
+     */
+    settledMetres: 0.002,
     knotMetres: 2.6,
     idleTurnRadians: 1.4,
     /** How fast a gap opens: no faster than a slow walk. */
@@ -503,6 +513,8 @@ export const CROWD = {
      * pass behind and around the cast and never through them.
      */
     castClearMetres: 1.1,
+    /** And to a player, who walks at them: two bodies side by side, never one inside the other. */
+    playerClearMetres: 0.75,
   },
   /**
    * Where people stand once they get somewhere, and how many of them
@@ -878,8 +890,11 @@ export const OUTDOOR_FILL = { byDay: 0.18, byNight: 0.46 } as const;
  * Metres and opacity.
  */
 export const GROUND_SHADOW = {
-  /** The colour, which is the flat's own shadow green rather than black. */
-  colour: '#46503f',
+  /**
+   * The colour: a trace of the flat's shadow green, and darker than any floor
+   * there is. Laid over a dark carpet, the shadow green itself was a light patch.
+   */
+  colour: '#0b0e09',
   /** A standing raccoon's own, before their build scales it. */
   radiusMetres: 0.9,
   /**
@@ -893,7 +908,7 @@ export const GROUND_SHADOW = {
    */
   offsetMetres: 0.34,
   /** Darkest, at the middle, right under the feet. */
-  opacity: 0.46,
+  opacity: 0.36,
   /**
    * Clear of the ground its owner stands on, wherever that is: the road, a
    * pavement, a mall's floor. The ground's own height is the caller's.
@@ -944,8 +959,6 @@ export interface CrowdKind {
   /** Multipliers on the shared body, so a kind is not a new rig. */
   readonly headScale: number;
   readonly heightScale: number;
-  /** Left out: their own girth. Below one, a slighter build. */
-  readonly girthScale?: number;
   /** A child: drawn with `CHARACTER_SIZE.youngBones` proportions. */
   readonly young?: true;
 }
@@ -980,7 +993,6 @@ export const CROWD_KINDS: readonly CrowdKind[] = [
     species: 'raccoon',
     headScale: 1,
     heightScale: 0.95,
-    girthScale: 0.88,
   },
   {
     /* The young: about seven tenths of an adult, with a child's proportions. */
@@ -1063,9 +1075,8 @@ export const CROWD_LOOKS = {
     '#d9d4cd',
   ],
   skins: ['#f0c9a6', '#e3ab80', '#c98d63', '#a66f49', '#7d5236', '#55371f'],
-  /** Height and girth multipliers, the same narrow range the cast uses. */
+  /** How tall, against the kind's own height: a narrow range, and the same every way. */
   height: { min: CHARACTER_SIZE.adult.min, max: CHARACTER_SIZE.adult.max },
-  girth: { min: 0.9, max: 1.12 },
 } as const;
 
 /**
@@ -1240,6 +1251,13 @@ export const CROWD_MODEL_DIR: Readonly<Record<CrowdSpecies, string>> = {
   townsfolk: '/assets/city',
 };
 
+/**
+ * Drawn behind a counter and nowhere else. His shop apron is part of him, so
+ * two of him stopping to talk at a shop read as two more people serving:
+ * that was the second raccoon behind the Late Shelf's counter (22 December).
+ */
+export const KEEPERS_ONLY: ReadonlySet<CrowdModelId> = new Set(['shopkeeper']);
+
 export interface CrowdCasting {
   readonly model: CrowdModelId;
   readonly weight: number;
@@ -1248,8 +1266,8 @@ export interface CrowdCasting {
 /**
  * Who each role is drawn as.
  *
- * The trades wear the trade: whoever works the stalls is a shopkeeper or a
- * cook, the early and night rounds are riders and meter readers, the odd
+ * The trades wear the trade: whoever works the stalls is a caretaker, a
+ * server or a cook (`KEEPERS_ONLY` says why not a shopkeeper), the early and night rounds are riders and meter readers, the odd
  * jobs are the caretaker. The desk crowd is spread across the three flat
  * raccoons at a low weight each, so the cast a player picks is seen on the
  * street without one of them being everywhere.
@@ -1274,8 +1292,9 @@ export const CROWD_CASTING_BY_ROLE: Readonly<Record<string, readonly CrowdCastin
     { model: 'townsfolk-runner', weight: 2 },
   ],
   'stall-trade': [
-    { model: 'shopkeeper', weight: 3 },
+    { model: 'caretaker', weight: 2 },
     { model: 'cook', weight: 2 },
+    { model: 'server', weight: 2 },
     { model: 'townsfolk-stout', weight: 3 },
     { model: 'townsfolk-slim', weight: 2 },
   ],
@@ -1299,7 +1318,7 @@ export const CROWD_CASTING_BY_ROLE: Readonly<Record<string, readonly CrowdCastin
   ],
   'late-trade': [
     { model: 'cook', weight: 3 },
-    { model: 'shopkeeper', weight: 2 },
+    { model: 'server', weight: 2 },
     { model: 'townsfolk-slim', weight: 3 },
     { model: 'townsfolk-stout', weight: 2 },
   ],
@@ -1317,7 +1336,7 @@ export const CROWD_CASTING_BY_ROLE: Readonly<Record<string, readonly CrowdCastin
   ],
   'small-hours': [
     { model: 'cook', weight: 2 },
-    { model: 'shopkeeper', weight: 2 },
+    { model: 'rider', weight: 2 },
     { model: 'townsfolk-slim', weight: 2 },
     { model: 'townsfolk-runner', weight: 2 },
   ],
@@ -1345,7 +1364,7 @@ const OFF_DUTY: Readonly<Partial<Record<CrowdModelId, number>>> = {
   meterreader: 1,
   caretaker: 0.6,
   cook: 0.4,
-  shopkeeper: 0.4,
+  shopkeeper: 0,
 };
 
 export const CROWD_CASTING_ANYONE: readonly CrowdCasting[] = CROWD_MODEL_IDS.map((model) => ({
@@ -1421,6 +1440,13 @@ export const CITY_PASSERS = {
   laneJitterM: 0.25,
   /** Shoulder to shoulder in a group, and how far a third walks behind. */
   besideM: 0.62,
+  /** How fast one steps aside for somebody, on top of their walk, metres a second. */
+  giveWayMps: 1.2,
+  /** Getting less than this share of a step along, they are up against something. */
+  heldShare: 0.2,
+  /** The room they give each townsperson within `givesRoomWithinM` of the player, centre to centre. */
+  givesRoomM: 0.55,
+  givesRoomWithinM: 15,
   behindM: 0.7,
   pace: { min: 0.95, max: 1.45 },
   /** Chance a second a walking group stops at a window, and for how long. */
@@ -1441,6 +1467,37 @@ export const CITY_PASSERS = {
 } as const;
 
 /**
+ * How wide a walker goes round the camera (`world/life/sidestep.ts`): this
+ * far to one side of it, eased out from `fromM` in front of it to `fullM`, held
+ * for `holdM`, which takes them past it, and back in by `behindM` behind. Metres;
+ * and how fast they are ever moved for it, metres a second on top of their walk.
+ */
+export const LENS_BERTH = {
+  besideM: 1.15,
+  fromM: 4.6,
+  fullM: 1.8,
+  holdM: 1.9,
+  behindM: 3.4,
+  stepMps: 1.6,
+} as const;
+
+/**
+ * How people on routes of their own go round each other
+ * (`world/life/sidestep.ts`): shoulder to shoulder, how far ahead they begin
+ * to give way and where they are all the way over, the most anybody moves, how
+ * far apart two floors are, and how far from the player it is worth working
+ * out. Metres.
+ */
+export const SIDESTEP = {
+  shoulderM: 0.66,
+  aheadM: 2,
+  fullM: 0.5,
+  mostM: 0.45,
+  storeyM: 1,
+  seenM: 25,
+} as const;
+
+/**
  * Passers-by crossing the road (the founder, 16 December: "the pedestrian
  * area too ... pedestrians roads and crosses"): at a zebra's kerb some of
  * the groups walking past cross there (`world/life/passers.ts`). At a
@@ -1456,8 +1513,16 @@ export const PASSER_CROSSING = {
   lookSeconds: { min: 0.8, max: 2.2 },
   /** Pace on the road once the walking figure flashes. */
   hurry: 1.4,
-  /** How far along the kerb a group's own lane spreads where it waits, per metre of lane. */
-  spreadM: 1.1,
+  /**
+   * Where the groups waiting at one kerb stand: on the right of the way over,
+   * so the ones coming the other way pass, and the second behind the first.
+   * With both taken a group walks on: they all used to wait on the one spot,
+   * seven of them inside each other at the corner by Number 14. Metres.
+   */
+  waits: [
+    { right: 0.75, back: 0 },
+    { right: 0.75, back: 1.35 },
+  ],
 } as const;
 
 /**
@@ -1488,9 +1553,15 @@ export const COUNTER_QUEUE = {
   most: 3,
   /** Along the front from the middle of the counter to the one being served. */
   firstM: 0.75,
-  spacingM: 0.78,
+  /**
+   * The two behind stand past the counter's end, tucked in by the glass: in
+   * line with the first they filled the footway from the wall to the walkers.
+   */
+  nextM: 1.8,
+  tuckM: 0.75,
+  spacingM: 0.7,
   /** Nobody queues in a ruler-straight line. */
-  staggerM: 0.14,
+  staggerM: 0.1,
   drawWithinM: 60,
 } as const;
 
@@ -1516,9 +1587,10 @@ export const SNOW_CREW = {
   /**
    * Two neighbours beside Number 14's door, each brushing his snow onto the
    * other's step: one heap, and it never gets smaller. By the wall, so the
-   * middle of the pavement stays open. District metres.
+   * middle of the pavement stays open, and turned a little across it, so the
+   * nearer does not hide the other from the door. District metres, radians.
    */
-  feud: { x: -24.3, z: 16.95, reachM: 0.72, heapM: 0.34 },
+  feud: { x: -24.3, z: 17.15, reachM: 0.72, turn: 0.28, heapM: 0.34 },
 } as const;
 
 /**

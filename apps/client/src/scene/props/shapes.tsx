@@ -71,7 +71,16 @@ export type Surface =
   | 'plaster'
   /** Printed paper: the foods' shared label sheet (`food/labels.ts`). */
   | 'print'
-  | 'oak-slats';
+  | 'oak-slats'
+  /** The rebuilt home's surfaces: real brick and timber, in world metres. */
+  | 'old-brick'
+  | 'timber'
+  /** Upholstery and hung cloth: a velvet weave on the shape's own UVs, in metres. */
+  | 'cloth'
+  /** Worn hide, on the shape's own UVs as well. */
+  | 'leather'
+  /** Fire: painted light that licks upwards, pinned at the foot of its own shape. */
+  | 'flame';
 
 export type PartShape =
   | { readonly form: 'box'; readonly size: Vec3 }

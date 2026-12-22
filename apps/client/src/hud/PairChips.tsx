@@ -23,11 +23,12 @@
  *   depends on hover, and the dock takes no touch outside its own rows.
  */
 
-import { useState } from 'react';
-import { t, type PairApproachId } from '@roomate/content';
-import { ChipIcon, tap } from '../ui/index.ts';
+import { useEffect, useState } from 'react';
+import { t, type CharacterId, type PairApproachId } from '@roomate/content';
+import { ChipIcon, haptic } from '../ui/index.ts';
 import { ChevronUp, Lock } from '../ui/icons/index.ts';
 import { cx } from '../ui/cx.ts';
+import { Unfold } from '../ui/Unfold.tsx';
 import { useGameStore } from '../game/store.ts';
 import { useCameraLevel } from '../scene/cameraView.ts';
 import type { GameApi } from '../game/types.ts';
@@ -37,9 +38,21 @@ export interface PairChipsProps {
   readonly game: GameApi;
 }
 
+/** "The Bill-Payer" is "Bill-Payer" where there is no room for an article. */
+function shortName(name: string): string {
+  return name.replace(/^The\s+/, '');
+}
+
 export function PairChips({ game }: PairChipsProps): React.JSX.Element | null {
-  const [open, setOpen] = useState(false);
   const pair = useGameStore((s) => s.pair);
+  /* Whose list is open, not whether one is: walking up to somebody else, or
+     back to the same one later, never opens a list nobody asked for. */
+  const [openFor, setOpenFor] = useState<CharacterId | null>(null);
+  const pairId = pair?.id ?? null;
+  useEffect(() => {
+    setOpenFor(null);
+  }, [pairId]);
+  const open = pairId !== null && openFor === pairId;
   const greetable = useGameStore((s) => s.greetable);
   const action = useGameStore((s) => s.action);
   const approach = useGameStore((s) => s.approach);
@@ -50,25 +63,25 @@ export function PairChips({ game }: PairChipsProps): React.JSX.Element | null {
   /* Not while he is already doing something: a raccoon mid-chore is not
      standing having a conversation, and the card for that action owns the
      corner the answer would land in. */
-  if (pair === null || action !== null || approach !== null) return null;
+  if (action !== null || approach !== null) return null;
   if (level !== 'character' && level !== 'room') return null;
 
-  /* Not twice: while the main key is offering this hello, the list does not. */
-  const offers = pair.offers.filter(
-    (offer) => !(offer.chip.id === 'greet' && greetable.some((id) => id === pair.id)),
-  );
+  /* One offer at a time: a stranger is met on the main key, which wears
+     their face. What else there is to do opens once hello is said. */
+  if (pair === null || greetable.length > 0) return null;
+  const { offers } = pair;
   if (offers.length === 0) return null;
 
   const take = (id: PairApproachId): void => {
-    tap();
-    setOpen(false);
+    haptic('select');
+    setOpenFor(null);
     game.pairAct(pair.id, id);
   };
 
   return (
-    <div className={styles.layer} data-testid="pair-chips">
+    <div className={styles.layer} data-testid="pair-chips" data-hud-rest="">
       <div className={styles.dock}>
-        {open ? (
+        <Unfold open={open} from="below" className={styles.sheet}>
           <ul className={styles.stack} data-testid="pair-list">
             {offers.map((offer) => (
               <li key={offer.chip.id}>
@@ -91,7 +104,7 @@ export function PairChips({ game }: PairChipsProps): React.JSX.Element | null {
               </li>
             ))}
           </ul>
-        ) : null}
+        </Unfold>
         <button
           type="button"
           className={styles.head}
@@ -99,13 +112,11 @@ export function PairChips({ game }: PairChipsProps): React.JSX.Element | null {
           aria-label={open ? t('hud.pair.close') : t('hud.pair.open', { name: pair.name })}
           data-testid="pair-toggle"
           onClick={() => {
-            tap();
-            setOpen(!open);
+            haptic(open ? 'close' : 'open');
+            setOpenFor(open ? null : pair.id);
           }}
         >
-          <span className={styles.who}>
-            {t('hud.pair.with', { name: pair.name.replace(/^The\s+/, '') })}
-          </span>
+          <span className={styles.who}>{t('hud.pair.with', { name: shortName(pair.name) })}</span>
           <ChevronUp className={cx(styles.caret, open && styles.caretOpen)} size={14} aria-hidden />
         </button>
       </div>

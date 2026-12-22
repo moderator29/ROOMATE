@@ -46,6 +46,17 @@ const MOUNT = {
   bedside: 0.5,
 } as const;
 
+/**
+ * Where a new session stands him: on the rug between the sofa and the
+ * coffee table, at the table's east end. The flat's lens stands at a fixed
+ * bearing (`CAMERA.yaw`, 45 degrees), so he faces 10: that is already a
+ * quarter to his front, the camera's first look needs no turn, and the
+ * frame behind him is the television, the north window and the two
+ * roommates, who start beside him and by that window facing the same lens.
+ * Radians, 0 facing +Z.
+ */
+export const FLAT_START = { x: 4.75, z: 3, facing: (10 * Math.PI) / 180 } as const;
+
 export const FLAT_3B: ApartmentDef = {
   id: 'flat-3b',
   name: 'Flat 3B',
@@ -2991,10 +3002,19 @@ export const FLAT_3B: ApartmentDef = {
     },
   ],
 
+  /*
+   * Where a session opens. The first is the player's (`FLAT_START`); the
+   * rest are the roommates', each where somebody would be of an afternoon and
+   * all on clear floor a body's width from furniture: in front of the sofa,
+   * by the east window, at the kitchen island. The indoor camera looks
+   * north-west, so from the player's spot the first two are in the picture
+   * beyond him with their faces to the lens, and nothing stands between him
+   * and it. They were four spots in the hall, shoulder to shoulder.
+   */
   spawnPoints: [
-    { x: 1.4, z: 2.7 },
-    { x: 2, z: 3.4 },
-    { x: 1.4, z: 1.9 },
-    { x: 2.4, z: 2.2 },
+    { x: FLAT_START.x, z: FLAT_START.z },
+    { x: 2.95, z: 1.65 },
+    { x: 5.1, z: 2 },
+    { x: 9.35, z: 2.65 },
   ],
 };

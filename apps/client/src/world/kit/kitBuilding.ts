@@ -24,7 +24,12 @@ import {
   CylinderGeometry,
   ConeGeometry,
 } from 'three';
-import type { DistrictKit, KitBuildingStyle } from '@roomate/content';
+import {
+  KERB,
+  WINDOW_LIGHT_LIFT_M,
+  type DistrictKit,
+  type KitBuildingStyle,
+} from '@roomate/content';
 import { Batch } from '../districts/batch.ts';
 import { hash2 } from '../districts/noise.ts';
 import type { LevelTile } from '../../render/levelTiles.ts';
@@ -42,7 +47,9 @@ export type KitKey =
   /** The rooms behind the shop glass, lit where they were built (`kitRoom.ts`). */
   | 'room'
   /** What the sky leaves on the glass in front of them. */
-  | 'glass';
+  | 'glass'
+  /** The light a home's window throws on the pavement at night. */
+  | 'spill';
 
 export const KIT_KEYS: readonly KitKey[] = [
   'brick',
@@ -54,6 +61,7 @@ export const KIT_KEYS: readonly KitKey[] = [
   'glow',
   'room',
   'glass',
+  'spill',
 ];
 
 export type KitBatches = Record<KitKey, Batch>;
@@ -69,6 +77,7 @@ export function kitBatches(): KitBatches {
     glow: new Batch(),
     room: new Batch(),
     glass: new Batch(),
+    spill: new Batch(),
   };
 }
 
@@ -131,6 +140,9 @@ const LEAF = col('#4f7d47');
 const POT = col('#a8603f');
 const EARTH = col('#3b2c21');
 const LAMP = col('#fff0cf');
+
+/** A window whose sill is lower than this lights the pavement in front of it, metres. */
+const STREET_WINDOW_M = 2;
 
 type V3 = readonly [number, number, number];
 
@@ -265,6 +277,51 @@ interface Frame {
   readonly zf: number;
 }
 
+/** The warm light of a lit room on the snow under its window: bright at the wall, wider and gone by the kerb. */
+const SPILL = {
+  y: KERB.height + WINDOW_LIGHT_LIFT_M,
+  reach: 2.6,
+  widen: 0.55,
+  colour: '#ffb060',
+} as const;
+
+function windowSpill(cx: number, w: number, zf: number): BufferGeometry {
+  const near = new Color(SPILL.colour);
+  /* Across: soft at both edges and full between; out: three steps down to nothing. */
+  const across = [-0.5, -0.32, 0.32, 0.5] as const;
+  const out = [
+    [0.05, 0.5],
+    [0.9, 0.34],
+    [1.8, 0.12],
+    [SPILL.reach, 0],
+  ] as const;
+  const position: number[] = [];
+  const colour: number[] = [];
+  const corner = (i: number, j: number): void => {
+    const [z, strength] = out[j] ?? [0, 0];
+    const u = across[i] ?? 0;
+    const lit = i === 0 || i === 3 ? 0 : strength;
+    position.push(cx + u * w * (1 + (z / SPILL.reach) * SPILL.widen * 2), SPILL.y, zf + z);
+    colour.push(near.r * lit, near.g * lit, near.b * lit);
+  };
+  for (let j = 0; j < out.length - 1; j += 1)
+    for (let i = 0; i < across.length - 1; i += 1)
+      for (const [a, b] of [
+        [0, 0],
+        [0, 1],
+        [1, 1],
+        [0, 0],
+        [1, 1],
+        [1, 0],
+      ] as const)
+        corner(i + a, j + b);
+  const g = new BufferGeometry();
+  g.setAttribute('position', new BufferAttribute(new Float32Array(position), 3));
+  g.setAttribute('color', new BufferAttribute(new Float32Array(colour), 3));
+  g.computeVertexNormals();
+  return g;
+}
+
 /** One window on the front: pane, frame, sill, head, and sometimes flowers. */
 function frontWindow(f: Frame, cx: number, y: number, w: number, h: number, key: number): void {
   const { site, plot, kit } = f;
@@ -273,6 +330,7 @@ function frontWindow(f: Frame, cx: number, y: number, w: number, h: number, key:
   const lit = hash2(plot.seed + key * 7.13, key * 3.31 + 1) < kit.light.litShare;
   const room = Math.floor(hash2(plot.seed * 1.7 + key, 4.4) * 8);
   site.pane('panes', [cx, y + h / 2, f.zf - R + 0.03], w, h, roomUv(room, lit));
+  if (lit && y < STREET_WINDOW_M) site.addPainted('spill', windowSpill(cx, w, f.zf));
   if (!f.full) return;
   const zb = f.zf - R + 0.065;
   const t = 0.055;

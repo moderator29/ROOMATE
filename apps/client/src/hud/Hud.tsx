@@ -17,8 +17,7 @@ import { t, type InteractionVerb } from '@roomate/content';
 import { Armchair, Brush, ChefHat, Settings, ShowerHead, Sparkles, Tv } from '../ui/icons/index.ts';
 import { ActionPanel } from './ActionPanel.tsx';
 import { ActionPrompt } from './ActionPrompt.tsx';
-import { AlertCard } from './AlertCard.tsx';
-import { ClockPill } from './ClockPill.tsx';
+import { HourAndRent } from './HourAndRent.tsx';
 import { Curtain } from './Curtain.tsx';
 import { CoinPill } from './CoinPill.tsx';
 import { EmoteButton } from './EmoteButton.tsx';
@@ -38,6 +37,7 @@ import { PhoneKey } from './phone/PhoneKey.tsx';
 import { usePhone } from '../state/phone.ts';
 import { StreakChip } from './streak/StreakChip.tsx';
 import { StreakMilestone } from './streak/StreakMilestone.tsx';
+import { useFirstMinute } from './useFirstMinute.ts';
 import { useStreakKeeper } from './streak/useStreakKeeper.ts';
 
 import { panelAsked } from './panelFlag.ts';
@@ -86,10 +86,11 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
   const focused = confronted || journeyOpen;
   /* The buttons put away for a look at the room (benchmark 05). */
   const hidden = useHudHidden((s) => s.hidden);
-  /* The phone carries its own hour and purse; the chip would sit half under the sheet. */
+  /* Sideways the phone carries its own hour and purse; the chip would sit half under it. */
   const phoneOpen = usePhone((s) => s.open);
   const upright = useIsUpright();
   useStreakKeeper();
+  useFirstMinute();
   useSlotBelow(left, hidden);
   useEffect(() => {
     if (confronted) setJourneyOpen(false);
@@ -178,20 +179,26 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
         away. Everything between is room.
       */}
       {hidden ? null : (
-        <div className={styles.topLeft} ref={left} data-top-strip="">
+        <div className={styles.topLeft} ref={left} data-top-strip="" data-hud-rest="">
           <StatusChip
             onJourney={() => {
               setJourneyOpen(true);
             }}
           />
-          <div className={styles.cards} data-testid="hud-cards">
+          <div className={styles.cards} data-testid="hud-cards" data-due="errand">
             <StoryCardSlot quest={<QuestCard />} />
-            <AlertCard game={game} />
           </div>
         </div>
       )}
 
-      <div className={styles.topRight} data-testid="hud-corner" data-top-strip="">
+      {focused || hidden ? null : <HudSlot id="map" />}
+
+      <div
+        className={styles.topRight}
+        data-testid="hud-corner"
+        data-top-strip=""
+        data-hud-rest="keys"
+      >
         {/*
           One thing on screen at a time (the founder, 9 December). Somebody
           at the door, or the journey open, takes the room: the hour, the
@@ -202,9 +209,9 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
         {focused || hidden ? null : (
           <>
             {phoneOpen || upright ? null : <StreakChip />}
-            {phoneOpen ? null : (
-              <div className={cx(styles.card, styles.chip)} data-testid="hud-clock">
-                <ClockPill />
+            {phoneOpen && !upright ? null : (
+              <div className={cx(styles.card, styles.chip)} data-testid="hud-clock" data-due="self">
+                <HourAndRent game={game} />
                 <CoinPill />
               </div>
             )}
@@ -215,7 +222,7 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
         {focused || hidden ? null : <HudSlot id="nosy" />}
         {focused ? null : <HideHudKey />}
         {hidden ? null : (
-          <span className={styles.settingsButton}>
+          <span className={styles.settingsButton} data-hud-live="">
             <IconButton
               icon={Settings}
               size="s"
@@ -242,7 +249,7 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
           and not in a sheet. */}
       {focused || hidden ? null : <PairChips game={game} />}
 
-      <div className={cx(styles.radial, hidden && styles.away)}>
+      <div className={cx(styles.radial, hidden && styles.away)} data-hud-rest="" data-due="all">
         <RadialMenu
           actions={actions}
           /* The key stands on the bottom bar, where an arc squeezes its top
@@ -265,14 +272,19 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
         />
       </div>
 
-      <div className={cx(styles.actions, hidden && styles.away)} data-testid="hud-actions">
+      <div
+        className={cx(styles.actions, hidden && styles.away)}
+        data-testid="hud-actions"
+        data-hud-rest=""
+        data-due="act"
+      >
         <EmoteButton game={game} />
         {/* The contextual panel while it is being proved against the flat,
             the action button otherwise: INTERACTION-CONTRACT §6 step 4. */}
         {focused ? null : panel ? <ActionPanel game={game} /> : <ActionPrompt game={game} />}
       </div>
 
-      <Phone />
+      <Phone onWalkTo={game.walkTo} />
       <StreakMilestone />
       {/* A bit's catch cam, five-way choice, chips and Clip it. */}
       <ComedyLayer />

@@ -142,10 +142,6 @@
   outline-offset: 2px;
 }
 
-.statusChipOpen {
-  border-color: var(--c-gold);
-}
-
 .minis {
   display: flex;
   align-items: center;
@@ -159,12 +155,36 @@
   gap: 4px;
 }
 
+.need {
+  color: var(--hud-quiet);
+}
+
+/* Three marks in one ink look alike: the level under each tells them apart. */
+.need[data-level='ok'] .miniFill {
+  background: var(--hud-quiet);
+}
+
 .need[data-level='low'] svg {
-  color: var(--rm-warn);
+  color: var(--hud-gold);
+  animation: needCall 1.6s var(--ease-io) infinite;
 }
 
 .need[data-level='empty'] svg {
   color: var(--rm-bad);
+  animation: needCall 0.9s var(--ease-io) infinite;
+}
+
+@keyframes needCall {
+  50% {
+    color: var(--rm-warn);
+    transform: scale(1.22);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .need svg {
+    animation: none;
+  }
 }
 
 .mini {
@@ -185,7 +205,7 @@
 }
 
 .need[data-level='low'] .miniFill {
-  background: var(--rm-warn);
+  background: var(--hud-gold);
 }
 
 .need[data-level='empty'] .miniFill {
@@ -211,7 +231,6 @@
   width: min(240px, calc(25vw - var(--s-3)));
   min-width: 180px;
   padding: var(--s-1) var(--s-2) var(--s-2);
-  animation: rise var(--dur-base) var(--ease);
 }
 
 /* The way to the journey card, as the last line of the status card. */
@@ -336,11 +355,11 @@
  * coins") for a screen reader, and the Jar's total lives in the phone.
  */
 
-/* The one coin: the crown coin in the gold disc. */
+/* The kit's one coin, at the size of the icons beside it. */
 .coinMark {
-  flex: none;
-  width: var(--icon);
-  height: var(--icon);
+  --rm-coin: var(--icon);
+
+  display: block;
 }
 
 .clockPill {
@@ -372,7 +391,7 @@
  */
 .needs {
   display: grid;
-  gap: var(--s-1);
+  gap: var(--s-2);
 }
 
 /* Bars assemble rather than appear all at once. */
@@ -430,6 +449,8 @@
  * its centre key is brought down to the bar's size.
  */
 .hud > .radial {
+  --column-edge: calc(var(--bar-key) / 2);
+
   position: absolute;
   right: calc(var(--safe-right) + var(--bar-in) + var(--bar-key) / 2);
   bottom: calc(var(--safe-bottom) + var(--s-4) + var(--lip-h) + var(--bar-key) / 2);
@@ -506,6 +527,18 @@
  * the stagger read; the reduced-motion rule in global.css flattens both the
  * delay and the fill.
  */
+/* Shut, they go back down into the key together. */
+.emoteWrap .iconButton[data-leaving] {
+  animation: markBack var(--motion-exit) var(--ease-exit) forwards;
+}
+
+@keyframes markBack {
+  to {
+    opacity: 0;
+    transform: translateY(24px) scale(0.6);
+  }
+}
+
 .emoteWrap .iconButton {
   animation: pop var(--dur-base) var(--ease-back) backwards;
   animation-delay: calc(var(--i, 0) * var(--stagger));
@@ -526,7 +559,36 @@
   gap: var(--s-2);
   padding: 0 var(--s-3);
   font-size: var(--t-body);
-  animation: pop var(--dur-base) var(--ease);
+  animation: keyIn var(--motion-enter) var(--ease-enter) backwards;
+}
+
+/* What the key offers now: the mark and its word hand over inside it. */
+.offer {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+  animation: offerIn var(--motion-enter) var(--ease-enter) backwards;
+}
+
+.offerWord {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@keyframes keyIn {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+}
+
+@keyframes offerIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
 }
 
 .actionSub {
@@ -641,8 +703,9 @@
 }
 
 .choiceFlavour {
+  font-family: var(--font-text);
+  font-weight: 400;
   color: var(--id-text-soft);
-  font-style: italic;
 }
 
 .ring {
@@ -672,67 +735,21 @@
   transition: stroke-dashoffset var(--dur-base) var(--ease);
 }
 
+/* On the HUD's glass it is being earned: gold on ink, at every hour. */
+.running .ringTrack {
+  stroke: var(--hud-raised);
+}
+
+.running .ringFill {
+  stroke: var(--hud-gold);
+}
+
 /* --- sheet contents ------------------------------------------------------ */
 
 .sheetLine {
   margin: 0;
   font-size: var(--t-small);
   color: var(--id-text-soft);
-}
-
-/*
- * The name of the thing a group of verbs belongs to. It shared the body
- * line's class, so "the rug" sat at the same weight as the copy under it
- * and the grouping did not read. A heading looks like a heading: the
- * display face, small caps, gold, and a hairline under it.
- */
-.sheetGroup {
-  margin: var(--s-2) 0 0;
-  font-family: var(--font-display);
-  font-size: var(--t-small);
-  font-weight: 700;
-  color: var(--rm-text-soft);
-}
-
-.sheetGroup::first-letter {
-  text-transform: uppercase;
-}
-
-.sheetGroup:first-child {
-  margin-top: 0;
-}
-
-.choice {
-  composes: row from '../ui/family.module.css';
-  display: grid;
-  grid-template-columns: 26px 1fr;
-  align-items: center;
-  gap: var(--s-3);
-  width: 100%;
-  padding: var(--s-3);
-  text-align: left;
-  font-size: var(--t-small);
-  animation: rise var(--dur-base) var(--ease) backwards;
-}
-
-/* One thing to do: its name and its joke, and nothing to count. */
-.choice.verb {
-  grid-template-columns: minmax(0, 1fr);
-  min-height: 56px;
-  border: 0;
-  background: var(--rm-surface-raised);
-}
-
-.choiceNumber {
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: var(--id-ink-3);
-  color: var(--id-text);
-  font-family: var(--font-display);
-  font-weight: 800;
 }
 
 /* --- speech -------------------------------------------------------------- */
@@ -843,6 +860,7 @@
   .choice,
   .bubbleSlot,
   .actionButton,
+  .offer,
   .roomTitle,
   .running,
   .walkMark {
@@ -956,8 +974,7 @@
  * `RadialMenu` reports its state on the centre button, which is the only
  * handle it offers; this reads that instead of duplicating the state.
  */
-.hud:has([data-testid='radial-centre'][aria-expanded='true']) .cards,
-.hud:has([data-testid='radial-centre'][aria-expanded='true']) .actions {
+.hud:has([data-testid='radial-centre'][aria-expanded='true']) .emoteWrap {
   opacity: 0;
   transform: translateY(8px);
   pointer-events: none;
@@ -1058,7 +1075,7 @@
 /* No gold edge: gold is the coin and the earned figure, never a border. */
 .coinUp {
   transform: scale(1.1);
-  box-shadow: var(--shadow-card), var(--shadow-glow);
+  color: var(--hud-gold);
 }
 
 .coinDown {
@@ -1068,48 +1085,89 @@
 
 .coinDelta {
   position: absolute;
-  /* Above the chip, not across it: the figure underneath is still counting
-     and the delta must not sit on top of the digits it is explaining. */
-  bottom: calc(100% - 4px);
-  right: var(--s-3);
+  /* Under the chip: over it is off the glass, and across it would sit on
+     the digits it is explaining. */
+  top: calc(100% + 14px);
+  right: -32px;
+  z-index: 1;
   white-space: nowrap;
-  padding: 2px var(--s-2);
-  border: 2px solid var(--c-ink);
-  border-radius: var(--radius-pill);
-  background: var(--id-glass);
+  padding: 3px var(--s-2);
+  border-radius: var(--hud-radius);
+  background: var(--hud-glass-press);
+  box-shadow: var(--shadow-ambient);
   font-family: var(--font-display);
   font-size: var(--t-small);
   font-weight: 800;
   line-height: 1.2;
   color: var(--c-earned);
   pointer-events: none;
-  animation: floatUp var(--dur-slower) var(--ease-out) forwards;
+  animation: hangs 1100ms var(--ease-enter) both;
 }
 
 .coinDeltaDown {
   color: var(--c-coral-text);
 }
 
-@keyframes floatUp {
+@keyframes hangs {
   from {
     opacity: 0;
-    transform: translateY(6px) scale(0.9);
+    transform: translateY(-8px) scale(0.9);
   }
 
-  18% {
+  24%,
+  80% {
     opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-
-  70% {
-    opacity: 1;
-    transform: translateY(-12px) scale(1);
+    transform: none;
   }
 
   to {
     opacity: 0;
-    transform: translateY(-22px) scale(0.98);
+    transform: translateY(-4px);
   }
+}
+
+/* Up from under the objective card to the coin: quick away, and slowing as
+   it lands, each a beat behind the last. */
+.coinFlight {
+  position: absolute;
+  top: calc(50% - 9px);
+  left: 0;
+  pointer-events: none;
+  animation: coinFlies 420ms var(--ease-smooth) both;
+  animation-delay: calc(var(--i) * 80ms);
+}
+
+@keyframes coinFlies {
+  from {
+    opacity: 0;
+    transform: translate(calc(-96px - var(--i) * 14px), calc(72px + var(--i) * 10px)) scale(0.6);
+  }
+
+  30% {
+    opacity: 1;
+  }
+
+  85% {
+    opacity: 1;
+    transform: none;
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+
+/* What lands on the purse passes over the cards under it. */
+.hud:has(.coinDelta) > .topRight,
+.hud:has(.coinFlight) > .topRight,
+.hud:has(.notice) > .topRight {
+  z-index: 7;
+}
+
+/* Figures that change stand still: every digit is as wide as the next. */
+.figure {
+  font-variant-numeric: tabular-nums;
 }
 
 /* --- a need falling ------------------------------------------------------ */
@@ -1258,7 +1316,7 @@
 .plateAnchor {
   --plate-open: calc(var(--near, 0) * (1 - var(--thumb, 0)));
 
-  opacity: calc((0.3 + 0.7 * var(--plate-open)) * (1 - var(--off, 0)));
+  opacity: calc((0.3 + 0.7 * var(--plate-open)) * (1 - var(--off, 0)) * (1 - var(--under, 0)));
   /*
    * No transition on this. The distance part of it already moves smoothly,
    * because `--near` is rewritten every frame; the rest is the raccoon
@@ -1288,6 +1346,12 @@
   z-index: 5;
 }
 
+.bodyMark {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
 .sayAnchor {
   animation: pop var(--dur-base) var(--ease-back);
 }
@@ -1314,7 +1378,7 @@
  * late and hangs over it on the way.
  */
 .sayAnchor > * {
-  transform: translateX(var(--shift, 0));
+  transform: translate(var(--shift, 0), var(--drop, 0));
 }
 
 /*
@@ -1322,10 +1386,11 @@
  * this is out of shot. The words are not lost — the same line is drawn in
  * the middle stack instead — so this one simply stops taking up the room.
  * Driven through the custom property rather than an attribute selector, the
- * same way the nameplates fade.
+ * same way the nameplates fade. Unseen until it has been placed once: a line
+ * said while the picture stands still would sit in the corner under the bars.
  */
 .sayAnchor {
-  opacity: calc(1 - var(--off, 0));
+  opacity: calc(1 - var(--off, 1));
 }
 
 /* --- the time of day, in the furniture ----------------------------------- */
@@ -1455,6 +1520,37 @@
   transform: translate3d(var(--mx), var(--my), 0) translateY(-50%);
   opacity: var(--mark, 0);
   transition: opacity var(--dur-base) var(--ease);
+}
+
+/*
+ * What somebody out of shot just said: one short line on the edge nearest
+ * him, over the tabs that point at people, never a bubble with no head.
+ */
+.edgeLine {
+  position: absolute;
+  top: calc(40% - 28px);
+  left: var(--safe-left);
+  z-index: 4;
+  max-width: min(280px, 62%);
+  margin: 0;
+  padding: var(--s-1) var(--s-3) var(--s-1) var(--s-2);
+  border-left: 3px solid color-mix(in srgb, var(--accent) 60%, var(--hud-ink));
+  border-radius: 0 10px 10px 0;
+  background: var(--hud-glass);
+  color: var(--hud-ink);
+  font-size: var(--t-small);
+  line-height: 1.3;
+  translate: 0 -100%;
+  pointer-events: none;
+  animation: pop var(--dur-base) var(--ease);
+}
+
+.edgeLine[data-side='right'] {
+  right: var(--safe-right);
+  left: auto;
+  border-right: 3px solid color-mix(in srgb, var(--accent) 60%, var(--hud-ink));
+  border-left: 0;
+  border-radius: 10px 0 0 10px;
 }
 
 /* The tab hangs off whichever edge the roommate is past. */
@@ -1659,16 +1755,12 @@
 
 .hud .statusChipOpen,
 .hud .iconButton[aria-expanded='true'] {
-  background: var(--hud-ink);
-  color: var(--hud-glass-press);
+  background: var(--hud-raised);
+  color: var(--hud-ink);
 }
 
-.statusChipOpen .mini {
-  background: color-mix(in srgb, var(--hud-glass-press) 18%, transparent);
-}
-
-.hud .statusChipOpen .need[data-level='ok'] .miniFill {
-  background: var(--hud-glass-press);
+.statusChipOpen .need {
+  color: var(--hud-ink);
 }
 
 .statusCard {
@@ -1724,10 +1816,6 @@
 }
 
 /* The needs, folded: quiet while they are fine, coloured only in trouble. */
-.need[data-level='ok'] .miniFill {
-  background: var(--hud-quiet);
-}
-
 .mini {
   background: color-mix(in srgb, var(--c-cream) 14%, transparent);
 }
@@ -1885,24 +1973,192 @@
   height: var(--key);
 }
 
-/*
- * While a bit has the room (the catch cam, the choice), the hide key steps
- * back with the rest of the HUD but stays where it was, faint and still
- * live: the way back is exactly where the way out was.
- */
-:global(:root[data-comedy-staged]) [data-testid='hud-hide'] {
-  opacity: 0.35;
-  transition: opacity var(--motion-enter) var(--ease-out);
+/* The small map's window: under the top-left line, however tall it stands. */
+.mapSlot {
+  position: fixed;
+  top: var(--hud-left-end, calc(var(--safe-top) + 96px));
+  left: calc(var(--safe-left) + var(--s-3));
+  width: var(--hud-map);
+  height: var(--hud-map);
+  overflow: hidden;
+  border-radius: var(--hud-radius);
+  background: var(--hud-still);
+  box-shadow: var(--hud-shadow);
+  pointer-events: auto;
+  animation: slotIn var(--motion-enter) var(--ease-enter) both;
+  transition: top var(--motion-state) var(--ease-smooth);
 }
 
-:global(:root[data-comedy-staged]) [data-testid='hud-hide']:focus-visible {
-  opacity: 1;
+.mapSlot[data-state='leaving'] {
+  pointer-events: none;
+  animation: slotOut var(--motion-exit) var(--ease-exit) forwards;
 }
 
-@media (hover: hover) {
-  :global(:root[data-comedy-staged]) [data-testid='hud-hide']:hover {
-    opacity: 1;
+/* The rim lies over whatever fills it. */
+.mapSlot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--hud-line);
+  border-radius: inherit;
+  box-shadow: var(--hud-rim);
+  pointer-events: none;
+}
+
+/* Sideways the job opens beside it, so the map has no reason to move. */
+@media (orientation: landscape) {
+  .mapSlot {
+    top: calc(var(--safe-top) + var(--s-2) + var(--hud-key) + var(--s-2));
   }
+}
+
+@media (min-width: 700px) and (min-height: 700px) {
+  .mapSlot {
+    --hud-map: 128px;
+  }
+}
+
+/* The driving map: the same window, larger, with room for the next turn. */
+.driveSlot {
+  --hud-drive-tall: calc(var(--hud-drive) + 48px);
+
+  composes: mapSlot;
+  width: var(--hud-drive);
+  height: var(--hud-drive-tall);
+}
+
+/* Sideways it lies low over the pedals, on the edge away from the stick. */
+@media (orientation: landscape) and (max-height: 699px) {
+  .driveSlot {
+    --hud-drive: 228px;
+    --hud-drive-tall: 98px;
+
+    right: calc(var(--safe-right) + var(--s-3));
+    left: auto;
+  }
+
+  :global(html[data-stick='right']) .driveSlot {
+    right: auto;
+    left: calc(var(--safe-left) + var(--s-3));
+  }
+}
+
+/* The small phone: still clear of `Stop first`, which stands over Get out. */
+@media (orientation: landscape) and (max-height: 379px) {
+  .driveSlot {
+    --hud-drive: 100px;
+    --hud-drive-tall: 92px;
+  }
+}
+
+@media (min-width: 700px) and (min-height: 700px) {
+  .driveSlot {
+    --hud-drive: 168px;
+  }
+}
+
+/*
+ * At the wheel the street keeps the hour, the purse, the phone, the pause and
+ * the map. What he uses on foot folds away where it stands, and the map comes
+ * up under the hour in its place.
+ */
+.onFoot {
+  transition:
+    opacity var(--motion-state) var(--ease-smooth),
+    translate var(--motion-state) var(--ease-smooth),
+    visibility var(--motion-state);
+}
+
+[data-driving] .onFoot[data-walking] {
+  visibility: hidden;
+  opacity: 0;
+  translate: 0 -8px;
+}
+
+[data-driving='clear'] .mapSlot,
+[data-driving='clear'] .driveSlot {
+  top: calc(var(--safe-top) + var(--s-2) + var(--hud-key) + var(--s-2));
+}
+
+@keyframes slotIn {
+  from {
+    opacity: 0;
+    scale: 0.94;
+  }
+}
+
+@keyframes slotOut {
+  to {
+    opacity: 0;
+    scale: 0.94;
+  }
+}
+
+/*
+ * While a bit has the room (the catch cam, the choice) the HUD rests where it
+ * stands: dimmed, not gone, so nothing under a thumb disappears. The marks
+ * that hang in the world step out until the scene is over.
+ */
+:global([data-hud-rest]),
+:global([data-hud-rest='keys'] > *),
+:global([data-world-rest]) {
+  transition:
+    opacity var(--motion-enter) var(--ease-out),
+    visibility var(--motion-enter);
+}
+
+/* The corner dims key by key, so the way out in it stays bright. */
+:global(:root[data-comedy-staged] [data-hud-rest='']),
+:global(:root[data-comedy-staged] [data-hud-rest='keys'] > :not([data-hud-live])) {
+  opacity: 0.38;
+}
+
+:global(:root[data-comedy-staged] [data-world-rest]) {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* While a card asks, only the card and the way out are there to be read. */
+:global(:root[data-comedy-sheet] [data-hud-rest='']),
+:global(:root[data-comedy-sheet] [data-hud-rest='keys'] > :not([data-hud-live])) {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/*
+ * The room's own controls hang down the edge a card or a side sheet comes in
+ * on, so while anything is open they step right out rather than lie under it.
+ */
+:global(:root:is([data-comedy-staged], [data-places]) [data-hud-rest='aside']),
+:global(:root:has([aria-modal='true']) [data-hud-rest='aside']) {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/*
+ * The phone is out: the stick, the keys and the marks in the room step out
+ * and take no press. The top row stays, dimmed under the phone's scrim.
+ */
+:global(:root[data-places] [data-hud-rest='']:not([data-top-strip])),
+:global(:root[data-places] [data-world-rest]) {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* The purse is a way to the Wallet: a reading that answers a 44 px thumb. */
+.coinKey {
+  composes: own from '../ui/family.module.css';
+  position: relative;
+  color: inherit;
+  cursor: pointer;
+}
+
+.coinKey::before {
+  content: '';
+  position: absolute;
+  inset: 50% -4px auto;
+  height: var(--touch-min);
+  translate: 0 -50%;
 }
 
 /* --- held upright --------------------------------------------------------- */
@@ -1925,11 +2181,24 @@
     right: calc(var(--safe-right) + var(--s-3) + var(--key) + var(--s-2));
   }
 
+  /* How you are, the hour and purse, the keys: one line, even gaps between. */
+  .topRight {
+    left: calc(var(--safe-left) + var(--s-3) + 88px + var(--s-2));
+    pointer-events: none;
+  }
+
+  .topRight > * {
+    pointer-events: auto;
+  }
+
   .topRight .chip {
-    flex: 1 1 auto;
+    flex: 0 1 auto;
     min-width: 0;
     justify-content: center;
     gap: var(--s-1);
+    height: 36px;
+    margin: 0 auto;
+    padding: 0 6px;
   }
 
   .chip .pill {
@@ -1993,6 +2262,8 @@
 
   /* The wheel, at the top left of the arc. */
   .hud > .radial {
+    --column-edge: calc(var(--arc-c) + var(--arc-d) - var(--s-3));
+
     right: calc(var(--safe-right) + var(--arc-c) + var(--arc-d));
     bottom: calc(var(--safe-bottom) + var(--arc-c) + var(--arc-d));
   }
@@ -2062,13 +2333,20 @@
     text-align: center;
   }
 
-  .actions > .actionButton svg {
-    flex: none;
-    width: 24px;
-    height: 24px;
+  .actionButton .offer {
+    flex-direction: column;
+    gap: 2px;
+    max-width: 100%;
   }
 
-  .actions > .actionButton > span {
+  /* The one large mark in play: a step up from the bar's 18. */
+  .actionButton .offer svg {
+    flex: none;
+    width: 28px;
+    height: 28px;
+  }
+
+  .actionButton .offerWord {
     max-width: 100%;
     white-space: normal;
     overflow-wrap: anywhere;
@@ -2099,12 +2377,17 @@
     height: 100% !important;
   }
 
+  /* Drawn round the key, and thinner for being larger. */
+  .running .ring circle {
+    stroke-width: 4;
+  }
+
   .running .walkMark {
     position: absolute;
     inset: 0;
     width: auto;
     height: auto;
-    border: 2px solid var(--hud-gold);
+    border: 3px solid var(--hud-gold);
   }
 
   .running .walkMark svg {
@@ -2141,9 +2424,16 @@
     left: 0;
   }
 
-  /* Lines nobody in shot is saying: over the arc, under the middle. */
+  /* The player's own line: over the arc, under the middle. */
   .selfBubbles {
     bottom: calc(var(--safe-bottom) + 236px);
+  }
+
+  /* The sheet is along the bottom here, so his line stands on it. */
+  :global(:root[data-comedy-sheet]) .selfBubbles {
+    bottom: calc(var(--comedy-sheet-height, 0px) + var(--s-2));
+    left: 50%;
+    width: min(300px, 86%);
   }
 
   .roomTitle {
@@ -2162,4 +2452,250 @@
   .clockPill .clockDay {
     display: inline;
   }
+}
+
+/* --- the finish ----------------------------------------------------------- */
+
+/*
+ * What makes a flat plate read as a made thing: a hair of light along its top
+ * edge, a shadow that is close under it and wide below, and a press that goes
+ * down fast and comes back slower. One material for every key and plate, so
+ * nothing on the glass looks like it came from another set.
+ */
+.card,
+.pill,
+.running,
+.hud .iconButton,
+.hud .statusChip,
+.radial [data-testid='radial-centre'] {
+  box-shadow: var(--hud-rim), var(--hud-shadow);
+}
+
+.chip .pill {
+  box-shadow: none;
+}
+
+.hud button.actionButton {
+  box-shadow: var(--hud-gold-rim), var(--hud-shadow);
+}
+
+.hud button.actionButton[data-walking] {
+  box-shadow: var(--hud-rim), var(--hud-shadow);
+}
+
+.hud .iconButton,
+.hud .statusChip,
+.hud button.actionButton,
+.radial [data-testid='radial-centre'],
+.coinKey {
+  transition:
+    transform var(--motion-enter) var(--ease-enter),
+    background-color var(--motion-state) var(--ease-standard),
+    box-shadow var(--motion-state) var(--ease-standard),
+    opacity var(--motion-state) var(--ease-standard);
+}
+
+.hud .iconButton:active:not(:disabled),
+.hud .statusChip:active:not(:disabled),
+.hud button.actionButton:active:not(:disabled),
+.radial [data-testid='radial-centre']:active,
+.coinKey:active {
+  transform: scale(0.94);
+  transition-duration: var(--motion-press);
+}
+
+.hud .iconButton:active:not(:disabled),
+.hud .statusChip:active:not(:disabled),
+.radial [data-testid='radial-centre']:active {
+  background: var(--hud-raised);
+  box-shadow: var(--hud-pressed);
+}
+
+.hud button.actionButton:active:not(:disabled) {
+  box-shadow: var(--hud-pressed);
+}
+
+/* Shut for now: it keeps its place and its word, and gives up its height. */
+.hud .iconButton:disabled,
+.hud button.actionButton:disabled {
+  box-shadow: none;
+}
+
+/* Nothing left to do: the key shrinks into its corner. */
+.hud button.actionButton[data-leaving] {
+  animation: keyGoes var(--motion-exit) var(--ease-exit) forwards;
+}
+
+@keyframes keyGoes {
+  to {
+    opacity: 0;
+    transform: scale(0.72);
+  }
+}
+
+/* The roommate's own face on a light disc: dark fur on gold was a smudge. */
+.offerFace {
+  display: grid;
+  flex: none;
+  justify-items: center;
+  width: 42px;
+  height: 42px;
+  margin: -4px 0 -2px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--hud-ink);
+}
+
+/* Close in: eyes, mask and muzzle fill the disc. */
+.offerFace > * {
+  margin-top: 1px;
+  scale: 1.18;
+  transform-origin: 50% 30%;
+}
+
+/* More than the one thing: three dots, and a hold shows them all. */
+.offerMore {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  display: grid;
+  gap: 3px;
+}
+
+.offerMore i {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentcolor;
+  opacity: 0.7;
+}
+
+/* A hold is a press here, never the phone's own menu. */
+.hud button.actionButton {
+  touch-action: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+@media (orientation: landscape) {
+  .offerMore {
+    position: static;
+    align-self: center;
+  }
+}
+
+/* Read, not tinted: the hour colours what stands, never what is raised. */
+.statusCard::after {
+  content: none;
+}
+
+/* Sideways the row keeps its line while the objective opens beside it. */
+.hud > .topLeft {
+  align-items: flex-start;
+}
+
+/* Rent is near: the hour can be pressed, and wears the date's mark. */
+.clockDue {
+  composes: own from '../ui/family.module.css';
+  position: relative;
+  color: inherit;
+  cursor: pointer;
+}
+
+.clockDue svg {
+  color: var(--c-warn);
+}
+
+.clockDue::before {
+  content: '';
+  position: absolute;
+  inset: 50% -4px auto;
+  height: var(--touch-min);
+  translate: 0 -50%;
+}
+
+/* --- two levels ----------------------------------------------------------- */
+
+/*
+ * What always stands is quiet: thinner glass, no shadow, the room showing
+ * through. What has just changed is raised: solid, lighter, lifted off the
+ * room, and gone again in a few seconds. Never a third.
+ */
+.hud .card:not(.statusCard),
+.hud .iconButton,
+.hud .statusChip,
+.hud .topRight button:not(.coinKey, .clockDue),
+.radial [data-testid='radial-centre'] {
+  background: var(--hud-still);
+  box-shadow: var(--hud-rim);
+}
+
+.hud .statusCard,
+.notice,
+.coinDelta,
+.emoteWrap .iconButton:not([data-testid]),
+.radial button:not([data-testid='radial-centre']) {
+  background: var(--hud-lift);
+  box-shadow: var(--hud-rim), var(--hud-shadow);
+}
+
+.notice {
+  position: absolute;
+  top: calc(100% + var(--s-1));
+  right: 0;
+  z-index: 1;
+  padding: 6px 10px;
+  border-radius: var(--hud-radius);
+  color: var(--hud-ink);
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* The panel opens over the objective: that steps out while it stands. */
+.topLeft .cards {
+  transition: opacity var(--motion-state) var(--ease-standard);
+}
+
+.topLeft:has(.statusCard:not([data-leaving])) .cards {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The hour and the purse are read at a glance: a step up, where it fits. */
+@media (orientation: portrait) and (min-width: 380px) {
+  .chip .figure {
+    font-size: var(--t-heading);
+  }
+}
+
+/* Upright the line of news hangs where the objective stands: it waits. */
+@media (orientation: portrait) {
+  .hud:has(.notice:not([data-leaving])) .cards {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+/*
+ * The first minute (`useFirstMinute.ts`): a part the player has not come to
+ * yet is not there, and it rises into its place when he does.
+ */
+:global(:root[data-to-come~='act'] [data-due='act']),
+:global(:root[data-to-come~='self'] [data-due='self']),
+:global(:root[data-to-come~='errand'] [data-due='errand']),
+:global(:root[data-to-come~='phone'] :is([data-testid='phone-key'], [data-testid='hud-hide'])),
+:global(:root[data-to-come~='all'] [data-due='all']) {
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 10px;
+}
+
+:global(:is([data-due], [data-testid='phone-key'], [data-testid='hud-hide'])) {
+  transition:
+    opacity var(--motion-smooth) var(--ease-smooth),
+    visibility var(--motion-smooth),
+    translate var(--motion-smooth) var(--ease-smooth);
 }

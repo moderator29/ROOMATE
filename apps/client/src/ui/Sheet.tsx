@@ -1,7 +1,8 @@
+import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { t } from '@roomate/content';
 import type { ReactNode } from 'react';
-import { IconButton } from '../kit/index.ts';
+import { IconButton, useGround, type GroundAsk } from '../kit/index.ts';
 import { X } from './icons/index.ts';
 import { cx } from './cx.ts';
 import { useOpenCloseFeedback } from './feedback.ts';
@@ -19,8 +20,13 @@ export interface SheetProps {
   readonly onClose: () => void;
   readonly children: ReactNode;
   readonly testId?: string;
-  /** Night glass (the default) or the phone's paper (`ui/finish.module.css`). */
-  readonly finish?: 'night' | 'light';
+  /** Left out, the city's lamps decide as it opens: daylight by day, ink at night. */
+  readonly ground?: GroundAsk;
+  /**
+   * A long list over the game: held upright it opens at half the height with
+   * the list scrolling in it, and a pull up on the handle makes it tall.
+   */
+  readonly half?: boolean;
 }
 
 /**
@@ -45,10 +51,15 @@ export function Sheet({
   onClose,
   children,
   testId,
-  finish = 'night',
+  ground = 'clock',
+  half = false,
 }: SheetProps): React.JSX.Element | null {
+  const stands = useGround(ground, open);
   const panel = useDismissable(open, onClose);
   const { mounted, state } = usePresence(open, EXIT_MS);
+  const [tall, setTall] = useState(false);
+  /* Each opening starts at half again. */
+  if (!mounted && tall) setTall(false);
   useOpenCloseFeedback(open);
   if (!mounted) return null;
 
@@ -62,8 +73,13 @@ export function Sheet({
         aria-hidden="true"
       />
       <div
-        className={cx(styles.panel, finish === 'light' && styles.light, leaving && styles.panelOut)}
-        data-rm={finish === 'light' ? 'day' : 'ink'}
+        className={cx(
+          styles.panel,
+          stands['data-rm'] === 'day' && styles.light,
+          half && !tall && styles.half,
+          leaving && styles.panelOut,
+        )}
+        {...stands}
         role="dialog"
         aria-modal="true"
         aria-label={title}
@@ -74,7 +90,19 @@ export function Sheet({
         ref={panel}
         data-testid={testId}
       >
-        <SheetHandle onClose={onClose} />
+        {half ? (
+          <SheetHandle
+            onClose={() => {
+              if (tall) setTall(false);
+              else onClose();
+            }}
+            onOpen={() => {
+              setTall(true);
+            }}
+          />
+        ) : (
+          <SheetHandle onClose={onClose} />
+        )}
         <header className={styles.header}>
           <h2 className={styles.title}>{title}</h2>
           <IconButton icon={X} label={t('kit.sheet.close')} onClick={onClose} feedback="none" />

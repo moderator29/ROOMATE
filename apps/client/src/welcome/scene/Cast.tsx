@@ -1,98 +1,67 @@
 /**
  * The cast on the promenade: the player's own raccoon in front, two
- * housemates behind, all of them the approved models, idling in the
- * evening light with their backs to the sea.
+ * housemates behind, in the evening light with their backs to the sea.
  *
- * Each one is measured and seated the way the studio does it (the files do
- * not honour the model contract), and stays hidden until seated so nobody
- * pops in at three times life size.
+ * They are the game's own bodies (`scene/CharacterRig.tsx`), so whoever the
+ * player meets here has the face, the fur and the breath he has in the flat.
+ * The housemates mind their own business; the player's raccoon looks at the
+ * player, and puts his hands on his hips once the menu is up.
  */
 
-import { useEffect, useMemo, useRef } from 'react';
+import { useMemo } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { useAnimations, useGLTF } from '@react-three/drei';
-import type { Group } from 'three';
-import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js';
-import { CHARACTERS, STAGE_FACING, getCharacter, type CharacterId } from '@roomate/content';
-import {
-  CHARACTER_HEIGHT_M,
-  applyNormalisation,
-  measureNormalisation,
-  type Normalisation,
-} from '../../scene/normaliseCharacter.ts';
-import { tuneCharacterMaterials } from '../../scene/studio/characterMaterial.ts';
+import { CHARACTERS, getCharacter, type CharacterId } from '@roomate/content';
+import { CharacterRig } from '../../scene/CharacterRig.tsx';
+import type { Motion } from '../../scene/motion.ts';
+import { CharacterEnvIntensity, OUTDOOR_ENV_INTENSITY } from '../../scene/lighting/characterEnv.ts';
+import { useFrontDoor } from '../frontDoorState.ts';
 
-const SEAT_AFTER = 3;
 /**
  * The cast stands a little over life size on the title (wave 52): at a
  * phone's 390 px they were three small figures beside the wordmark.
  */
 const TITLE_CAST_SCALE = 1.25;
-const SEAT_OVER = 18;
 
 interface MemberProps {
   readonly characterId: CharacterId;
-  readonly url: string;
-  readonly position: readonly [number, number, number];
-  /** Radians round from facing the camera. */
-  readonly turn: number;
-  /** Seconds the idle clip is offset by, so three do not breathe in step. */
-  readonly offset: number;
+  readonly spot: Spot;
+  /** The player's own raccoon: he looks at whoever is holding the phone. */
+  readonly lead: boolean;
 }
 
-function Member({ characterId, url, position, turn, offset }: MemberProps): React.JSX.Element {
-  const wrapper = useRef<Group>(null);
-  const gltf = useGLTF(url);
-  const scene = useMemo(() => cloneSkeleton(gltf.scene), [gltf.scene]);
-  const { actions } = useAnimations(gltf.animations, wrapper);
-  const renderer = useThree((state) => state.gl);
-  const frames = useRef(0);
-  const tallest = useRef<Normalisation | null>(null);
-  const seated = useRef(false);
-
-  useEffect(() => {
-    tuneCharacterMaterials(scene, renderer, characterId);
-    scene.traverse((child) => {
-      child.castShadow = true;
-    });
-  }, [scene, renderer, characterId]);
-
-  useEffect(() => {
-    const idle = actions['idle'];
-    if (!idle) return;
-    idle.reset().play();
-    idle.time = offset;
-    return () => {
-      idle.stop();
-    };
-  }, [actions, offset]);
-
+function Member({ characterId, spot, lead }: MemberProps): React.JSX.Element {
+  const camera = useThree((state) => state.camera);
+  const motion = useMemo<{ readonly current: Motion }>(
+    () => ({
+      current: {
+        x: 0,
+        z: 0,
+        facing: 0,
+        speed: 0,
+        action: null,
+        expression: lead ? 'happy' : 'neutral',
+      },
+    }),
+    [lead],
+  );
+  const [x, y, z] = spot.position;
   useFrame(() => {
-    const group = wrapper.current;
-    if (!group || seated.current) return;
-    frames.current += 1;
-    group.visible = false;
-    if (frames.current < SEAT_AFTER) return;
-    const n = measureNormalisation(group, CHARACTER_HEIGHT_M);
-    if (n.posed && (tallest.current === null || n.measuredHeight > tallest.current.measuredHeight))
-      tallest.current = n;
-    if (frames.current >= SEAT_OVER) {
-      applyNormalisation(group, tallest.current ?? n);
-      seated.current = true;
-      group.visible = true;
-    }
+    if (!lead) return;
+    /* The lens as he has it: from his own spot, his own way round, at his size. */
+    const dx = camera.position.x - x;
+    const dz = camera.position.z - z;
+    const sin = Math.sin(-spot.turn);
+    const cos = Math.cos(-spot.turn);
+    motion.current.lookAt = {
+      x: (dx * cos + dz * sin) / TITLE_CAST_SCALE,
+      y: (camera.position.y - y) / TITLE_CAST_SCALE,
+      z: (dz * cos - dx * sin) / TITLE_CAST_SCALE,
+    };
+    motion.current.clip = useFrontDoor.getState().beat === 'menu' ? 'hands-hips' : null;
   });
-
-  const facing = STAGE_FACING[characterId] ?? 0;
   return (
-    <group
-      position={[position[0], position[1], position[2]]}
-      rotation-y={turn + facing}
-      scale={TITLE_CAST_SCALE}
-    >
-      <group ref={wrapper} visible={false}>
-        <primitive object={scene} />
-      </group>
+    <group position={[x, y, z]} rotation-y={spot.turn} scale={TITLE_CAST_SCALE}>
+      <CharacterRig characterId={characterId} motion={motion} framed />
     </group>
   );
 }
@@ -134,21 +103,13 @@ export function Cast({ player, upright }: CastProps): React.JSX.Element {
   const ids = castFor(player);
   return (
     <group>
-      {ids.map((id, index) => {
-        const url = getCharacter(id).model;
-        const spot = (upright ? UPRIGHT_SPOTS : SPOTS)[index];
-        if (url === null || spot === undefined) return null;
-        return (
-          <Member
-            key={id}
-            characterId={id}
-            url={url}
-            position={spot.position}
-            turn={spot.turn}
-            offset={index * 0.7}
-          />
-        );
-      })}
+      <CharacterEnvIntensity value={OUTDOOR_ENV_INTENSITY}>
+        {ids.map((id, index) => {
+          const spot = (upright ? UPRIGHT_SPOTS : SPOTS)[index];
+          if (getCharacter(id).model === null || spot === undefined) return null;
+          return <Member key={id} characterId={id} spot={spot} lead={index === 0} />;
+        })}
+      </CharacterEnvIntensity>
     </group>
   );
 }

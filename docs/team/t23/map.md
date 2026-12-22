@@ -28,6 +28,7 @@
 ## Which districts can be entered (`entry.ts`, with a test)
 
 - **Out on the street:** Market Row. Tower Quay joins it when its plot opens.
+- **When Tower Quay opens** is session E's decision, not the map's. Studio 12A, Tern House and Keyhole Lettings stay open rooms until then, as on the base.
 - **Rooms only:** Airport Edge (the terminal), Larkhill (Fern Close homes), and Glasswharf, the thirteenth, beside the plan's twelve.
 - **Shut:** the Ring Road, Silk Walk, Lampside, the Old Lanes, the Green, the Waterfront, Hillcrest, Linden Gate.
 
@@ -45,8 +46,23 @@
 - **A landmark is built, not drawn.** `build.ts` has the shapes, `models.ts` the thirteen, `paintModel.ts` puts them through the houses' own rules. A flat figure with an outline read as a sticker on a window.
 - **A name that would cover a landmark waits for the next zoom;** an open district's name never does.
 - **When a district opens,** take its row out of `CLOSED_DISTRICTS` and change its line in `entry.test.ts`; the mist and the news on the map follow.
+- **The map is drawn again when something on it changes, not every minute.** The clock key and the "Confirm" key listen to the clock (`ui/clockKeys.tsx`); the rest waits for a door to open (`hoursStep`) or the light to move.
+- **Small things on open ground** (`draw/smalls.ts`) are never a door, a sign or a car, so nothing on the map is looked for in the street and not found.
 - **A walk needs a street.** Market Row and the other districts have no pavement between them, so the map offers a ride there and says nothing of walking (`streets.ts`).
 - **The sheet and keys use the kit's `useGround('clock-live')`,** in one line of `CityMap.tsx`. Until the clock has first run it reads midnight while the map reads 14:00, so there the sheet is told `day`.
+
+## The test only a phone can do
+
+The machine this is built on has no graphics chip, so the browser paints the map with the processor and stops for up to 0.3 s (slowed four times) each time a new picture goes up. A phone paints it on its chip. Nobody has measured one yet. On a mid-range Android phone and on an iPhone, held upright, about five minutes:
+
+1. **Open the map in the evening** (the clock on it between 18:30 and 23:00). The cloud should part without a stutter and the city rise once.
+2. **Leave it alone for 40 seconds.** Snow, trains and the harbour light must never catch. The clock ticks a minute every second and a half and the light moves every fifteen seconds: watch the snow at those moments.
+3. **Drag slowly right across the city, then flick it.** Look for a hitch as fresh ground arrives, and for bare ground at the edge.
+4. **Pinch in to a street and out again, three times.** It may be soft for a moment while the fingers are down. It must be sharp again within about a second of letting go.
+5. **Press the arrow key at the lower right**, then the tail beside it. The flight in and out must be even.
+6. **Do 2 to 4 again with the battery saver on.**
+
+Write down the phone, which step, and what caught: a freeze (everything stops), a skip (it jumps) or bare ground. A freeze at step 2 means the light step needs painting in tiles. Bare ground at step 3 means the picture needs more room round it. Nothing at all means it is done.
 
 ## Data that disagrees with itself (for the owners)
 

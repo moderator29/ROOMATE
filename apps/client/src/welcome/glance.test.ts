@@ -24,9 +24,9 @@ describe('the front door glance', () => {
   it('offers a new player a start and says nobody has moved in', () => {
     const glance = frontGlance({ name: 'Scrapper', created: false, save: null, streak: NONE });
     expect(glance.primary).toBe('start');
-    expect(glance.line).toBe('Move into Flat 3B tonight.');
-    expect(glance.flat).toEqual(['Keys on the mat. Nobody has moved in.']);
-    expect(glance.nights).toEqual(['Your first night starts on Play.']);
+    expect(glance.line).toBe('Flat 3B. Half the fridge is yours.');
+    expect(glance.flat).toEqual(['Your keys are on the mat.']);
+    expect(glance.nights).toEqual(['None yet. The sofa is free.']);
   });
 
   it('greets a returning player with his day and hour', () => {
@@ -54,13 +54,13 @@ describe('the front door glance', () => {
     expect(paid.rentWarning).toBe(false);
   });
 
-  it('counts nights in a row and the best', () => {
+  it('counts the days played, and says what is next', () => {
     const glance = frontGlance({
       name: 'A',
       created: true,
       save: save(3, 600, 0),
-      streak: { current: 4, best: 6, lastDay: 10, restWeek: -1 },
+      streak: { days: 4, lastDay: 10 },
     });
-    expect(glance.nights).toEqual(['4 in a row', 'Best 6']);
+    expect(glance.nights).toEqual(['4 so far', 'Rent in 4 days']);
   });
 });

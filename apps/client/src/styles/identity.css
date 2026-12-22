@@ -73,16 +73,19 @@
    *   exit     the same leaving: always shorter than its entrance
    *   flow     one place handing over to another, under the veil
    *   reveal   the game world appearing behind the veil for the first time
+   *
+   * The values are the kit's (`system.css`), and so is less motion: these
+   * are its names in this file's words, and go to nothing when it does.
    */
-  --motion-press: 90ms;
-  --motion-state: 140ms;
-  --motion-enter: 260ms;
-  --motion-exit: 180ms;
-  --motion-flow: 520ms;
-  --motion-reveal: 760ms;
+  --motion-press: var(--rm-dur-press);
+  --motion-state: var(--rm-dur-fast);
+  --motion-enter: var(--rm-dur-enter);
+  --motion-exit: var(--rm-dur-exit);
+  --motion-flow: var(--rm-dur-scene);
+  --motion-reveal: var(--rm-dur-reveal);
   /* Arrivals decelerate into place; departures accelerate away. */
-  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-exit: cubic-bezier(0.55, 0, 0.75, 0.2);
+  --ease-enter: var(--rm-ease-out);
+  --ease-exit: var(--rm-ease-in);
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --ease-press: cubic-bezier(0.3, 0, 0.5, 1);
 
@@ -102,7 +105,7 @@
    */
   --motion-smooth: 380ms;
   --motion-chaos: 420ms;
-  --ease-smooth: cubic-bezier(0.45, 0, 0.2, 1);
+  --ease-smooth: var(--rm-ease-move);
   --ease-chaos: cubic-bezier(0.3, 1.7, 0.5, 0.9);
 
   /* ---------- The public site (21 December: "the page is one day") ---------- */
@@ -252,12 +255,6 @@ html[data-hour] {
 /* Less motion asked for: every timing in the language collapses. */
 @media (prefers-reduced-motion: reduce) {
   :root {
-    --motion-press: 0ms;
-    --motion-state: 0ms;
-    --motion-enter: 0ms;
-    --motion-exit: 0ms;
-    --motion-flow: 0ms;
-    --motion-reveal: 0ms;
     --motion-smooth: 0ms;
     --motion-chaos: 0ms;
     --motion-cinema: 0ms;
@@ -267,12 +264,6 @@ html[data-hour] {
 }
 
 html[data-motion='reduced'] {
-  --motion-press: 0ms;
-  --motion-state: 0ms;
-  --motion-enter: 0ms;
-  --motion-exit: 0ms;
-  --motion-flow: 0ms;
-  --motion-reveal: 0ms;
   --motion-smooth: 0ms;
   --motion-chaos: 0ms;
   --motion-cinema: 0ms;

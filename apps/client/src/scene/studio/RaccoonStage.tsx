@@ -138,7 +138,7 @@ function Framing(): null {
 /** How far into the settle the stage is: the ground fades up with the model. */
 type Settle = { current: number };
 
-interface ModelProps {
+export interface StageRaccoonProps {
   readonly characterId: CharacterId;
   readonly url: string;
   readonly animated: boolean;
@@ -152,7 +152,8 @@ interface ModelProps {
   readonly onSeated?: (() => void) | undefined;
 }
 
-function Model({
+/** The raccoon himself, measured and seated, for any small lit scene to stand somewhere. */
+export function StageRaccoon({
   characterId,
   url,
   animated,
@@ -163,7 +164,7 @@ function Model({
   settle,
   onStats,
   onSeated,
-}: ModelProps): React.JSX.Element {
+}: StageRaccoonProps): React.JSX.Element {
   const wrapper = useRef<Group>(null);
   const breath = useRef<Group>(null);
   const seat = useRef<Group>(null);
@@ -441,6 +442,7 @@ export function RaccoonStage({
 
   return (
     <Canvas
+      resize={{ offsetSize: true }}
       camera={{ position: [0, LENS.eye, LENS.distance], fov: STAGE_SHOW.lens.fov }}
       dpr={[1, 2]}
       gl={{ antialias: true, alpha: true }}
@@ -453,8 +455,8 @@ export function RaccoonStage({
       <PauseWhenHidden resting={animated ? 'always' : 'demand'} />
       <Framing />
       <Studio settle={settle} set={set} />
-      {/* A new raccoon is a new Model, so he is measured and seated afresh. */}
-      <Model
+      {/* A new raccoon is a new one here too, so he is measured and seated afresh. */}
+      <StageRaccoon
         key={characterId}
         characterId={characterId}
         url={model}

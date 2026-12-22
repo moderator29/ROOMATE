@@ -195,3 +195,9 @@
     height: 54px;
   }
 }
+
+@media (max-width: 639px) {
+  .floor {
+    height: 84px;
+  }
+}

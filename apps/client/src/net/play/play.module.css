@@ -95,14 +95,37 @@
 :global(html):has([data-testid='place-title']) .bar,
 :global(html):has([data-testid='place-title']) .keys,
 :global(html):has([data-testid='confrontation']) .bar,
-:global(html):has([data-testid='confrontation']) .keys {
+:global(html):has([data-testid='confrontation']) .keys,
+:global(html):has([data-driving]) .bar,
+:global(html):has([data-driving]) .keys:not(:has([data-mic='live'])) {
+  visibility: hidden;
   opacity: 0;
   pointer-events: none;
 }
 
+/*
+ * At the wheel the row is put away, all but an open microphone: he can always
+ * see that he is heard, and stop it. Sideways it stands clear of the map.
+ */
+:global(html):has([data-driving]) .keys > :not([data-mic]) {
+  display: none;
+}
+
+@media (orientation: landscape) and (max-height: 699px) {
+  :global(html):has([data-driving]) .keys {
+    right: calc(var(--safe-right) + var(--s-3) + 228px + var(--s-2));
+  }
+
+  :global(html[data-stick='right']):has([data-driving]) .keys {
+    right: calc(var(--safe-right) + var(--s-3));
+  }
+}
+
 .bar,
 .keys {
-  transition: opacity var(--dur-base) var(--ease);
+  transition:
+    opacity var(--dur-base) var(--ease),
+    visibility var(--dur-base);
 }
 
 .chip {
@@ -130,7 +153,8 @@
   min-height: var(--hud-key);
   border: 0;
   border-radius: var(--hud-radius);
-  background: var(--hud-glass);
+  background: var(--hud-still);
+  box-shadow: var(--hud-rim);
 }
 
 /* Drawn at `--hud-key`, pressed at 44 (design system v2). */

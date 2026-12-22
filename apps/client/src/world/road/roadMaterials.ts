@@ -170,6 +170,12 @@ float roadHash(vec2 p) {
   p += dot(p, p + 45.32);
   return fract(p.x * p.y);
 }
+/* The same squares on every phone: \`roadHash\` multiplies up what a float rounds off. */
+float patchHash(vec2 p) {
+  vec3 q = fract(vec3(p.xyx) * 0.1031);
+  q += dot(q, q.yzx + 33.33);
+  return fract((q.x + q.y) * q.z);
+}
 `;
 
 const LIGHT_PARS = /* glsl */ `
@@ -257,18 +263,20 @@ float roadTrack = 0.0;
 #ifdef ROAD_ASPHALT
 {
   /* Patches: a few cells of the road have been dug up and relaid. */
-  float cell = 4.5;
-  vec2 pc = floor(vRoadWorld.xz / cell);
-  if (roadHash(pc) < ${(ASPHALT.patchDensity * 0.2).toFixed(3)} * vRoad.y) {
-    vec2 f = fract(vRoadWorld.xz / cell);
-    vec2 lo = vec2(roadHash(pc + 1.3), roadHash(pc + 2.7)) * 0.35 + 0.05;
-    vec2 hi = lo + vec2(0.3) + vec2(roadHash(pc + 4.1), roadHash(pc + 5.9)) * 0.3;
-    vec2 inside = step(lo, f) * step(f, hi);
-    float patchIn = inside.x * inside.y;
-    vec2 toEdge = min(f - lo, hi - f) * cell;
-    float seam = patchIn * (1.0 - smoothstep(0.02, 0.06, min(toEdge.x, toEdge.y)));
-    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * (0.8 + roadFine.a * 0.12), patchIn);
-    diffuseColor.rgb *= 1.0 - seam * 0.45;
+  vec2 cellAt = vRoadWorld.xz / ${ASPHALT.patch.cellM.toFixed(2)};
+  vec2 pc = floor(cellAt);
+  if (patchHash(pc) < ${(ASPHALT.patchDensity * 0.2).toFixed(3)} * vRoad.y) {
+    vec2 size = mix(vec2(${ASPHALT.patch.minM.toFixed(2)}), vec2(${ASPHALT.patch.maxM.toFixed(2)}), vec2(patchHash(pc + 41.0), patchHash(pc + 59.0)));
+    vec2 room = vec2(${(ASPHALT.patch.cellM - ASPHALT.patch.raggedM * 2).toFixed(2)}) - size;
+    vec2 lo = ${ASPHALT.patch.raggedM.toFixed(2)} + room * vec2(patchHash(pc + 13.0), patchHash(pc + 27.0));
+    vec2 f = (cellAt - pc) * ${ASPHALT.patch.cellM.toFixed(2)};
+    vec2 toEdge = min(f - lo, lo + size - f);
+    /* Cut by hand: the edge wanders, and its seal is worn through in places. */
+    vec4 cut = texture2D(uRoadNoise, vRoadWorld.xz / 1.3);
+    float edge = min(toEdge.x, toEdge.y) + (cut.r - 0.5) * ${(ASPHALT.patch.raggedM * 2).toFixed(2)};
+    float patchIn = smoothstep(-0.02, 0.02, edge);
+    float seam = patchIn * (1.0 - smoothstep(0.0, ${ASPHALT.patch.sealM.toFixed(2)}, edge)) * smoothstep(0.35, 0.6, cut.g);
+    diffuseColor.rgb *= mix(1.0, 0.86 + roadFine.a * 0.1, patchIn) * (1.0 - seam * ${ASPHALT.patch.seal.toFixed(2)});
   }
   /* Wheel tracks either side of a lane's middle, oil down the middle. */
   if (vRoad.x < 50.0) {

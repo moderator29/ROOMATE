@@ -28,7 +28,7 @@ export interface FloorSurfaceDef {
    * `planks`: boards with staggered end joints. `tiles`: square tiles in a
    * grout. `flecks`: terrazzo. `cloud`: a trowelled or poured sheet.
    */
-  readonly pattern: 'planks' | 'tiles' | 'flecks' | 'cloud';
+  readonly pattern: 'planks' | 'tiles' | 'checks' | 'flecks' | 'cloud';
   /** One board's width and length, or one tile's side, in metres. */
   readonly module: readonly [number, number];
   /** How much the colour wanders board to board or across the sheet, 0..1. */
@@ -59,6 +59,11 @@ export const INTERIOR_TEXTURES = {
   'stone-floor': { metres: 2.4, grain: false },
   plaster: { metres: 2.2, grain: true },
   'oak-slats': { metres: 1.2, grain: false },
+  /* The rebuilt home's surfaces (`tools/textures/bake-home.ts`). */
+  'old-brick': { metres: 1.4, grain: false },
+  timber: { metres: 1.1, grain: true },
+  velvet: { metres: 0.55, grain: true },
+  leather: { metres: 0.7, grain: true },
 } as const;
 
 export type InteriorTextureId = keyof typeof INTERIOR_TEXTURES;
@@ -82,6 +87,25 @@ export const FLOOR_SURFACES: Readonly<Record<FloorSurface, FloorSurfaceDef>> = {
     roughness: MATERIAL_LIBRARY.oak.roughness,
     pbr: 'oak-floor',
     set: 'oak-boards',
+  },
+  'oak-wide': {
+    /* Loft 3B's boards: the one oak again, wide and long, its joints barely a shade. */
+    base: MATERIAL_LIBRARY.oak.colour,
+    detail: '#a98a66',
+    pattern: 'planks',
+    module: [0.25, 2],
+    variation: 0.07,
+    roughness: MATERIAL_LIBRARY.oak.roughness,
+    set: 'oak-wide',
+  },
+  checks: {
+    /* The loft kitchen's: big stone squares, cream and slate, worn by more feet than one flat's. */
+    base: '#dccfb4',
+    detail: '#5d7072',
+    pattern: 'checks',
+    module: [0.42, 0.42],
+    variation: 0.06,
+    roughness: 0.42,
   },
   walnut: {
     base: '#6f4b34',

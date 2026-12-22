@@ -163,6 +163,29 @@ export function canTakeOddJob(job: OddJobDef, standing: WorkStanding): WorkOffer
   return { ok: true };
 }
 
+/**
+ * What a shift pays someone with this many shifts behind them here, on time
+ * and off the Roster: the figure a rank is worth.
+ */
+export function wageAt(shift: ShiftDef, shiftsHere: number): number {
+  return payForShift(shift, {
+    minutesLate: 0,
+    grades: [],
+    rostered: false,
+    played: true,
+    shiftsHere,
+  }).payMinor;
+}
+
+/**
+ * What a played shift's dice are thrown from: the same shift on the same day
+ * is the same three vans. A seed and nothing else. It is not an id to pay on:
+ * a player who starts again is on day one twice.
+ */
+export function shiftSeed(shiftId: string, day: number): string {
+  return `${shiftId}:${String(day)}`;
+}
+
 /* ------------------------------------------------------------------ beats */
 
 /**
@@ -217,8 +240,18 @@ export function qualityOf(grades: readonly BeatGrade[]): Quality {
 export interface WorkedShift {
   /** Minutes past the call. Nought is on time. */
   readonly minutesLate: number;
-  /** One grade per beat answered. */
+  /** One grade per beat answered, or per round played. */
   readonly grades: readonly BeatGrade[];
+  /**
+   * True when the shift was played as a game rather than answered on the card.
+   *
+   * The server cannot see a game being played, so nothing it scores may move
+   * a coin or a point of experience: a played shift pays its listed wage and
+   * its listed experience, however it went. Lateness, the Roster and standing
+   * still count, because none of them comes from the play. The grades are
+   * kept for the stamp on the slip and nothing else.
+   */
+  readonly played?: boolean;
   /** True when the player is on the Roster at this site. */
   readonly rostered: boolean;
   /**
@@ -242,7 +275,7 @@ export interface PaySlip {
   readonly baseMinor: number;
   /** The share lateness left, as a whole percentage. 100 when on time. */
   readonly latePct: number;
-  /** The share the quality of the work set, 80 to 120. */
+  /** The share the quality of the work set, 80 to 120. Always 100 for a played shift. */
   readonly qualityPct: number;
   /** The share being on the books added, 100 when not. */
   readonly rosterPct: number;
@@ -255,6 +288,8 @@ export interface PaySlip {
   readonly late: boolean;
   readonly minutesLate: number;
   readonly quality: Quality;
+  /** Played as a game: how it went is a stamp, never part of the pay. */
+  readonly played: boolean;
 }
 
 /** One share of an amount of money, in whole minor units. */
@@ -288,7 +323,8 @@ export function payForShift(shift: ShiftDef, worked: WorkedShift): PaySlip {
   const latePct = late ? WORK.latePayPct : 100;
   const quality = qualityOf(worked.grades);
   const span = WORK.qualityCeilingPct - WORK.qualityFloorPct;
-  const qualityPct = WORK.qualityFloorPct + Math.round(span * quality.fraction);
+  const played = worked.played === true;
+  const qualityPct = played ? 100 : WORK.qualityFloorPct + Math.round(span * quality.fraction);
   const rosterPct = worked.rostered ? WORK.rosterBonusPct : 100;
   /* Standing is last, and on top of the Roster rather than inside it: the
      Roster is a promise to turn up, standing is the years you have put in,
@@ -312,6 +348,7 @@ export function payForShift(shift: ShiftDef, worked: WorkedShift): PaySlip {
     late,
     minutesLate: worked.minutesLate,
     quality,
+    played,
   };
 }
 
@@ -337,5 +374,6 @@ export function payForOddJob(job: OddJobDef): PaySlip {
     late: false,
     minutesLate: 0,
     quality: { points: 0, outOf: 0, fraction: 0, grade: 'fine' },
+    played: false,
   };
 }

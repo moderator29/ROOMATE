@@ -17,7 +17,7 @@ import { cameraView } from '../scene/cameraView.ts';
 import type { MoveInput } from '@roomate/sim';
 import { isTyping } from './typing.ts';
 import { KeyMachine } from './keys.ts';
-import { PadMachine, type PadSnapshot } from './gamepad.ts';
+import { connectedPads, PadMachine } from './gamepad.ts';
 import { STICK_REST, type StickVector } from './stick.ts';
 import { inputSuspended, installInputLifecycle, onRest } from './lifecycle.ts';
 import { playerTurn } from './orbitGesture.ts';
@@ -104,12 +104,6 @@ export interface InputSource {
   readonly setStick: (x: number, z: number, run: boolean) => void;
 }
 
-/** The pads the browser has, or none where it has no such thing. */
-function pads(): readonly (PadSnapshot | null)[] {
-  if (typeof navigator === 'undefined' || typeof navigator.getGamepads !== 'function') return [];
-  return navigator.getGamepads();
-}
-
 /**
  * The player's intent in screen space, from whichever device is driving,
  * and which one that was. Pure but for the three machines handed in.
@@ -173,7 +167,7 @@ export function useInput(): InputSource {
     const suspended = inputSuspended();
     /* A pad is read every frame even when something else drives, so it
        notices its own stick coming back to rest. */
-    const padMove = suspended ? STICK_REST : pad.read(pads()).move;
+    const padMove = suspended ? STICK_REST : pad.read(connectedPads()).move;
     if (suspended) pad.reset();
     const { vector, device } = pickDevice(suspended, stick.current, padMove, keys.vector);
     driveNow.device = device;

@@ -5,8 +5,7 @@
  * The key is the last slot of the bottom-right bar, so it sits on the corner
  * and the HUD's own action cluster stands to its left (`hud.module.css`,
  * `--bar-slot`). It is the same rounded-square hotbar key as everywhere
- * else; while a door is in reach its edge turns gold, which says "a way out
- * is a tap away" without a panel standing in the room to say it.
+ * else, in the same ink as the two beside it.
  */
 
 .key {
@@ -43,8 +42,8 @@
 .key > button {
   border: 0;
   border-radius: var(--hud-radius);
-  background: var(--hud-glass);
-  box-shadow: var(--shadow-ambient);
+  background: var(--hud-still);
+  box-shadow: var(--hud-rim);
   color: var(--hud-ink);
 }
 
@@ -69,12 +68,6 @@
     clip-path: inset(50%);
     white-space: nowrap;
   }
-}
-
-/* A door in reach: the key turns to light, which no resting key is. */
-.key.near > button {
-  background: var(--hud-ink);
-  color: var(--hud-glass-press);
 }
 
 /* Left-handed: the stick takes the right corner, so the bar takes the left. */

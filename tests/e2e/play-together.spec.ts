@@ -16,6 +16,8 @@
  * and nowhere else. It runs when it is given what it needs and says why it
  * is skipped when it is not:
  *
+ *   - a client build with `VITE_SEND_COIN=1`, and the same set for this run:
+ *     sending is hidden in every other build (`state/sendCoin.ts`);
  *   - the game server started with `SUPABASE_URL` and `SUPABASE_ANON_KEY`;
  *   - a client build with `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`;
  *   - two signed-in browser states, saved once with
@@ -220,6 +222,7 @@ const coinStates = [process.env['E2E_COIN_STATE_A'] ?? '', process.env['E2E_COIN
 test('Coin goes from one player to the raccoon in front of them', async ({ browser }, info) => {
   test.skip(noServer, 'Needs a server.');
   test.skip(info.project.name !== 'phone', 'Proved once, at the main size.');
+  test.skip(process.env['VITE_SEND_COIN'] !== '1', 'Sending Coin is shut in this build.');
   test.skip(
     coinStates.some((path) => path === '' || !existsSync(path)),
     'Needs two signed-in accounts: see the header of this file.',

@@ -174,3 +174,17 @@ describe('a bit buys only through the real purse', () => {
     expect(done.bought).toEqual([]);
   });
 });
+
+describe('a player who is still arriving', () => {
+  it('is never rolled for, and the dice are untouched by the wait', () => {
+    const opened = openComedyDesk(11);
+    let desk = opened;
+    for (let m = 0; m < 300; m += 1) {
+      const turn = tickComedyDesk(desk, { ...scene(1, 600 + m), arriving: true });
+      desk = turn.desk;
+      expect(turn.stages).toEqual([]);
+    }
+    expect(desk.director.rng).toEqual(opened.director.rng);
+    expect(desk.director.nextCheckAt).toBeGreaterThan(1440 + 600 + 299);
+  });
+});

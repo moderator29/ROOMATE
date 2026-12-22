@@ -401,6 +401,12 @@ export const PBR_SETS = {
     source: 'oak_veneer_01',
     tileMetres: 2,
   },
+  /** The same oak in wide, long boards with quiet joints: Loft 3B's floor, from the same baker. */
+  'oak-wide': {
+    baker: 'tools/textures/bake-oak-boards.ts',
+    source: 'oak_veneer_01',
+    tileMetres: 2,
+  },
   /** Warm oak boards: bedrooms. */
   'oak-warm': {
     gallery: 'acg-woodfloor064',

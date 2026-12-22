@@ -12,6 +12,14 @@ describe('the saved day', () => {
     expect(parseFlatSave(JSON.parse(JSON.stringify(DAY)))).toEqual(DAY);
   });
 
+  it('keeps who has been met and the days fed, and drops a name nobody has', () => {
+    const day = { ...DAY, met: ['freeloader', 'boss'], daysFed: 2 };
+    const back = parseFlatSave(JSON.parse(JSON.stringify(day)));
+    expect(new Set(back?.met)).toEqual(new Set(['freeloader', 'boss']));
+    expect(back?.daysFed).toBe(2);
+    expect(parseFlatSave({ ...DAY, met: ['nobody'] })?.met).toEqual([]);
+  });
+
   it('refuses anything that is not a day, rather than starting from nonsense', () => {
     expect(parseFlatSave(null)).toBeNull();
     expect(parseFlatSave('day 6')).toBeNull();

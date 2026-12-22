@@ -19,6 +19,8 @@ import {
   districtPlot,
   type DistrictPlot,
 } from './riverside-layout.js';
+import { GREEN_PLAN } from '../districts/kit/theGreen.js';
+import { HOME_FLAG, LOFT_3B } from '../homes/loft-3b.js';
 import { MERIDIAN_SQUARE, QUAY_PLAN, QUAY_WALK } from '../districts/kit/towerQuay.js';
 import { HOME_PLACES } from '../homes/places.js';
 import { LANDLORD_PLACES } from '../landlord/places.js';
@@ -71,6 +73,8 @@ export const GROUND_FLOOR = `${HOME_BUILDING}/f0`;
 export const HOME_FLOOR = `${HOME_BUILDING}/f3`;
 export const TOP_FLOOR = `${HOME_BUILDING}/f5`;
 export const HOME_UNIT = `${HOME_FLOOR}/flat-3b`;
+/** The rebuilt home's address: the same landing. Its last part is the id every link uses. */
+export const LOFT_UNIT = `${HOME_FLOOR}/${LOFT_3B.id}`;
 /** The neighbours. Drawn, addressed, and shut — each with a reason given. */
 export const NEIGHBOUR_3A = `${HOME_FLOOR}/flat-3a`;
 export const NEIGHBOUR_3C = `${HOME_FLOOR}/flat-3c`;
@@ -379,6 +383,13 @@ const BUILT_DISTRICTS: readonly SeedPlace[] =
         },
       ];
 
+/** The Green: open, the park and the lake (`districts/kit/theGreen.ts`). */
+const GREEN_PLOT = districtPlot('the-green');
+const OPEN_GREEN: readonly SeedPlace[] =
+  GREEN_PLOT === undefined
+    ? []
+    : [{ ...listedDistrict(GREEN_PLOT), arrival: GREEN_PLAN.arrival, status: 'open' }];
+
 /** Market Row's own plot: its size on the map is the layout's. */
 const MARKET_ROW_PLOT = districtPlot('market-row');
 /** Airport Edge's plot, for Lane 1's terminal district. */
@@ -400,6 +411,22 @@ const FLAT_ROOMS: readonly SeedPlace[] = FLAT_3B.rooms.map((room) => ({
   arrival: { x: 0, z: 0, facing: SOUTH },
   status: 'open' as const,
 }));
+
+/**
+ * The rebuilt home's row in the world, ready for the day `HOME_FLAG` is
+ * turned: the map and any link look it up by `LOFT_UNIT`.
+ */
+export const LOFT_PLACE: SeedPlace = {
+  id: LOFT_UNIT,
+  name: LOFT_3B.name,
+  line: 'Home. Five raccoons, one fire, too many books.',
+  position: { x: -LOFT_3B.width / 2, y: 0, z: -LOFT_3B.depth / 2 },
+  size: { width: LOFT_3B.width, depth: LOFT_3B.depth },
+  /* Just inside the front door, looking into the hall. */
+  arrival: { x: 1, z: 10.4, facing: EAST },
+  status: 'open',
+  venue: { kind: 'home', ref: LOFT_3B.id },
+};
 
 /**
  * Every place a player can address today. The flat slots in as a unit on the
@@ -514,6 +541,8 @@ export const SEED_PLACES: readonly SeedPlace[] = [
     venue: { kind: 'home', ref: FLAT_3B.id },
   },
   ...FLAT_ROOMS,
+  /* Behind the flag: no map, search or taxi can offer the loft until it is whole. */
+  ...(HOME_FLAG.live !== 'flat' ? [LOFT_PLACE] : []),
   /*
    * The neighbours. Their doors are real, drawn on the landing, and shut.
    * `closed` is the status that lets them exist honestly: the map draws them
@@ -576,6 +605,7 @@ export const SEED_PLACES: readonly SeedPlace[] = [
    */
   ...LISTED_DISTRICTS,
   ...BUILT_DISTRICTS,
+  ...OPEN_GREEN,
   {
     id: GLASSWHARF_DISTRICT,
     name: 'Glasswharf',

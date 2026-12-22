@@ -32,6 +32,9 @@ const PLACES: readonly { readonly id: string; readonly x: number; readonly z: nu
   { id: 'bedroom-a', x: 2.4, z: 7.8 },
   { id: 'bedside', x: 2.2, z: 7.2 },
   { id: 'bedroom-c', x: 13.4, z: 7.8 },
+  /* The east edge: what is seen through the faded outer wall. */
+  { id: 'study', x: 13.6, z: 2.6 },
+  { id: 'terrace', x: 16.4, z: 2.4 },
 ];
 
 const PROFILE = {
@@ -125,7 +128,11 @@ const browser = await chromium.launch({
   ],
 });
 
-const wanted = only === undefined ? PLACES : PLACES.filter((p) => only.split(',').includes(p.id));
+/* The eight in the flat's rooms are the fixed set; the east edge is asked for by name. */
+const wanted =
+  only === undefined
+    ? PLACES.filter((p) => p.id !== 'study' && p.id !== 'terrace')
+    : PLACES.filter((p) => only.split(',').includes(p.id));
 
 for (const size of sizeList.split(',')) {
   const [w = 390, h = 844] = size.split('x').map(Number);
@@ -154,7 +161,15 @@ for (const size of sizeList.split(',')) {
     .waitForSelector('[data-testid="flat-curtain"]', { state: 'detached', timeout: 60_000 })
     .catch(() => undefined);
 
-  const rows: (Reading & { id: string; heightPx: number; share: number; inFrame: boolean })[] = [];
+  const rows: (Reading & {
+    id: string;
+    heightPx: number;
+    share: number;
+    inFrame: boolean;
+    measured: string;
+    metres: number | null;
+    drawnBox: Box | null;
+  })[] = [];
   for (const place of wanted) {
     await page.evaluate(
       ({ x, z }) => {
@@ -167,7 +182,14 @@ for (const size of sizeList.split(',')) {
     /* The follow, the arm and the fit all ease: give them their time. */
     await afterFrames(page, 26);
     const now = await reading(page);
-    const box = now.playerBox;
+    /* The body as drawn, when the page can say; the rig's own box of the intended height otherwise. */
+    const drawn = await page.evaluate(
+      () =>
+        (
+          window as unknown as { __roomateDrawnBox?: () => (Box & { metres?: number }) | null }
+        ).__roomateDrawnBox?.() ?? null,
+    );
+    const box = drawn ?? now.playerBox;
     const heightPx = Math.round(box.bottom - box.top);
     rows.push({
       id: place.id,
@@ -175,6 +197,9 @@ for (const size of sizeList.split(',')) {
       heightPx,
       share: Math.round((heightPx / h) * 1000) / 10,
       inFrame: box.left >= 0 && box.top >= 0 && box.right <= w && box.bottom <= h,
+      measured: drawn === null ? 'intended' : 'drawn',
+      metres: drawn?.metres ?? null,
+      drawnBox: drawn,
     });
     await page.screenshot({
       path: join(outDir, `${label}-${place.id}-${size}.jpg`),
@@ -186,8 +211,7 @@ for (const size of sizeList.split(',')) {
   for (const row of rows) {
     console.log(
       `${size} ${row.id.padEnd(10)} height ${String(row.heightPx).padStart(4)} px (${row.share.toFixed(1)}%) ` +
-        `top ${Math.round(row.playerBox.top)} bottom ${Math.round(row.playerBox.bottom)} ` +
-        `left ${Math.round(row.playerBox.left)} right ${Math.round(row.playerBox.right)} ` +
+        `${row.measured}${row.metres === null ? '' : ` ${String(row.metres)} m`} ` +
         `${row.inFrame ? 'whole' : 'CROPPED'} dist ${row.cameraDistance.toFixed(2)} ` +
         `arm ${row.cameraArm.toFixed(2)}/${row.cameraArmWanted.toFixed(2)} pitch ${row.cameraPitch.toFixed(1)} fov ${row.cameraFov.toFixed(0)} draws ${String(row.drawCalls)} tris ${String(row.triangles)}`,
     );

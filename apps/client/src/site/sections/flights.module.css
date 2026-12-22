@@ -115,3 +115,9 @@
     width: 84px;
   }
 }
+
+@media (max-width: 700px) and (max-aspect-ratio: 1/1) {
+  .flight {
+    height: 60px;
+  }
+}

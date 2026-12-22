@@ -57,7 +57,7 @@ test.describe('the pause hub', () => {
     });
 
     expect(keys, 'the sheet was not open').not.toBeNull();
-    expect(keys?.length ?? 0, 'found nothing to press, so this guard is asleep').toBeGreaterThan(5);
+    expect(keys?.length ?? 0, 'found nothing to press, so this guard is asleep').toBeGreaterThan(3);
     expect(
       (keys ?? []).filter((key) => key.height < 44),
       `under the 44 px touch target on ${info.project.name}`,

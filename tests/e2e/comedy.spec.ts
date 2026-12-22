@@ -56,13 +56,13 @@ test.describe('comedy on screen', () => {
     const sheet = page.getByTestId('comedy-choice');
     await expect(sheet).toBeVisible({ timeout: 30_000 });
     const answers = sheet.getByRole('button');
+    /* Four answers and the key to the fifth. */
     await expect(answers).toHaveCount(5);
-    /* The HUD steps back while the flat waits on the player. */
-    await expect(page.getByTestId('hud-strip')).toHaveCount(0);
-    /* The hide key stays reachable, faint. */
-    const hide = page.getByTestId('hud-hide');
-    await expect(hide).toBeVisible();
-    await expect(hide).toHaveCSS('opacity', '0.35');
+    await expect(page.getByTestId('comedy-answer-more')).toBeVisible();
+    /* While it asks, nothing else is there to be read or pressed. */
+    await expect(page.getByTestId('hud-strip')).toHaveCount(1);
+    await expect(page.getByTestId('hud-hide')).toBeHidden();
+    await expect(page.getByTestId('phone-key')).toBeHidden();
     for (const answer of await answers.all()) {
       const box = await answer.boundingBox();
       expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
@@ -79,7 +79,7 @@ test.describe('comedy on screen', () => {
     await expect(sheet).toBeHidden();
 
     /* Owning it: the player's own line, in the stack over the stick side. */
-    const line = page.getByTestId('speech-layer').getByText('Sorry. I will replace it tomorrow.');
+    const line = page.getByTestId('speech-world').getByText('Sorry. I will replace it tomorrow.');
     await expect(line).toBeVisible({ timeout: 60_000 });
     await jpegShot(page, `${OUT}/line-${at}.jpg`);
 

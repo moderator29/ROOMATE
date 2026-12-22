@@ -14,12 +14,14 @@
   position: relative;
   height: 100%;
   width: 100%;
-  overflow: hidden;
+  /* Cut, not hidden: nameplates and marks hang past the right edge, and a
+     hidden box still scrolls to them when something takes the focus. */
+  overflow: clip;
 }
 
 /* The last key of the top-right row, in the corner. */
 .pause {
-  --rm-quiet: var(--hud-glass);
+  --rm-quiet: var(--hud-still);
   --rm-quiet-hover: var(--rm-ink-800);
   --rm-quiet-press: var(--rm-ink-700);
 

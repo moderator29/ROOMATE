@@ -55,7 +55,7 @@ test('the rent card pays the gap in from your own coins', async ({ page }, info)
   await page.waitForSelector('canvas', { timeout: 120_000 });
   await expect(page.getByTestId('hud')).toBeVisible();
 
-  await page.getByTestId('alert-card').getByRole('button').first().click();
+  await page.getByTestId('clock-pill').click();
   const sheet = page.getByTestId('rent-sheet');
   await expect(sheet).toBeVisible({ timeout: 30_000 });
   await expect(sheet).toContainText('The jar holds 500.', { timeout: 30_000 });

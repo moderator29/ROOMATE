@@ -6,9 +6,8 @@
 import { useEffect, useState } from 'react';
 import { COAST_LAYOUT, COAST_TRIP_COPY } from '@roomate/content';
 import { PlaneTakeoff } from '../../../ui/icons/index.ts';
-import { tap } from '../../../ui/index.ts';
 import { useTrip } from '../../../state/trip.ts';
-import promptStyles from '../../venue/prompt.module.css';
+import { PromptPill } from '../../venue/PromptPill.tsx';
 import styles from './trip.module.css';
 
 const P = COAST_LAYOUT.platform;
@@ -44,23 +43,13 @@ export function CoastTripHud({
         </div>
       </div>
       {halt ? (
-        <button
-          type="button"
-          className={`${promptStyles.prompt} ${styles.flyHome}`}
-          data-testid="coast-fly-home"
-          onClick={() => {
-            tap();
-            flyHome();
-          }}
-        >
-          <span className={promptStyles.icon}>
-            <PlaneTakeoff size={22} />
-          </span>
-          <span className={promptStyles.text}>
-            <span>{COAST_TRIP_COPY.flyHome}</span>
-            <span className={promptStyles.note}>{COAST_TRIP_COPY.flyHomeNote}</span>
-          </span>
-        </button>
+        <PromptPill
+          icon={<PlaneTakeoff size={22} />}
+          label={COAST_TRIP_COPY.flyHome}
+          note={COAST_TRIP_COPY.flyHomeNote}
+          testId="coast-fly-home"
+          onPress={flyHome}
+        />
       ) : null}
     </>
   );

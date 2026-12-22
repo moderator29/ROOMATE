@@ -77,7 +77,8 @@ export const FURNITURE_MODELS: Readonly<Partial<Record<ObjectKind, FurnitureMode
   /* Meshy made the leather grey; ref 16's chairs are warm tan. */
   chair: { ...model('rm-dining-chair-leather'), tint: '#c98d5f' },
   armchair: model('rm-armchair-boucle'),
-  'coffee-table': model('rm-coffee-table-round'),
+  /* The black round table read as a hole in the rug from above; this one has a top that takes light. */
+  'coffee-table': model('ph-coffee-table-round-01'),
   'side-table': model('ph-side-table-01'),
   sideboard: model('ph-modern-wooden-cabinet'),
   /* The kit's own low oak unit: the slatted cabinet shimmered under the set. */
@@ -134,10 +135,23 @@ export function isPhotoFrame(object: Pick<InteriorObjectDef, 'kind' | 'kit'>): b
   return object.kind === 'picture' && (object.kit === undefined || object.kit.includes('/print-'));
 }
 
+/**
+ * The rebuilt home's own picks from the gallery: pieces no kit id names,
+ * because the prop kit's list is generated.
+ */
+const LOFT_MODELS: Readonly<Record<string, FurnitureModel>> = {
+  'loft/lounge-chair': model('ph-mid-century-lounge-chair'),
+  'loft/ukulele': model('ph-ukulele-01', 'height'),
+};
+
 export function furnitureModelFor(object: InteriorObjectDef): FurnitureModel | undefined {
+  /* The loft's own pieces are built to a raccoon's sizes (`props/kinds/loft.ts`). */
+  if (object.look === 'loft') return undefined;
   /* A framed picture is a built frame with a photograph of the game in it (`scene/WallArt.tsx`). */
   if (isPhotoFrame(object)) return undefined;
   if (object.kit !== undefined) {
+    const picked = LOFT_MODELS[object.kit];
+    if (picked !== undefined) return picked;
     const piece = PROP_KIT.find((entry) => entry.id === object.kit);
     if (piece !== undefined) return model(piece.gallery);
   }

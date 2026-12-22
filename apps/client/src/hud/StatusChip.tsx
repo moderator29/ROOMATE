@@ -13,14 +13,16 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, Route } from '../ui/icons/index.ts';
+import { Backpack, ChevronDown, Route } from '../ui/icons/index.ts';
 import { HUD_METERS, NEED_ALERT, formatList, j, t, type HudMeterKey } from '@roomate/content';
 import { haptic, needLevel, useFlashOnChange, useIsUpright, vars } from '../ui/index.ts';
 import { cx } from '../ui/cx.ts';
+import { Unfold } from '../ui/Unfold.tsx';
 import { playSound } from '../audio/bus.ts';
 import { useGameStore } from '../game/store.ts';
 import { NEED_ICON, NeedsPanel } from './NeedsPanel.tsx';
 import { RoommatePanel } from './RoommatePanel.tsx';
+import { PocketsSheet } from './pockets/PocketsSheet.tsx';
 import { StreakChip } from './streak/StreakChip.tsx';
 import styles from './hud.module.css';
 
@@ -79,20 +81,22 @@ export interface StatusChipProps {
 export function StatusChip({ onJourney }: StatusChipProps): React.JSX.Element {
   const meters = useGameStore((s) => s.meters);
   const [open, setOpen] = useState(false);
+  const [pockets, setPockets] = useState(false);
   const upright = useIsUpright();
   const spoken = formatList(
     HUD_METERS.map((meter) => `${meter.label} ${String(Math.round(meters[meter.key]))}`),
   );
 
   return (
-    <div className={styles.status} data-testid="hud-strip">
+    <div className={styles.status} data-testid="hud-strip" data-due="self">
       <button
         type="button"
         className={cx(styles.statusChip, open && styles.statusChipOpen)}
         aria-expanded={open}
         aria-label={`${open ? t('hud.status.close') : t('hud.status.open')}: ${spoken}`}
         onClick={() => {
-          setOpen((was) => !was);
+          haptic(open ? 'close' : 'open');
+          setOpen(!open);
         }}
         data-testid="hud-status-toggle"
       >
@@ -103,28 +107,49 @@ export function StatusChip({ onJourney }: StatusChipProps): React.JSX.Element {
         </span>
         <ChevronDown className={styles.statusCaret} size={14} aria-hidden />
       </button>
-      {open ? (
-        <div className={cx(styles.card, styles.statusCard)} data-testid="hud-status-card">
-          <RoommatePanel />
-          <NeedsPanel />
-          {/* Upright the top row has no room for it; it is read here. */}
-          {upright ? <StreakChip /> : null}
-          {onJourney === undefined ? null : (
-            <button
-              type="button"
-              className={styles.statusRow}
-              onClick={() => {
-                setOpen(false);
-                onJourney();
-              }}
-              data-testid="journey-open"
-            >
-              <Route size={16} aria-hidden />
-              {j('journey.open')}
-            </button>
-          )}
-        </div>
-      ) : null}
+      <Unfold
+        open={open}
+        from="above"
+        className={cx(styles.card, styles.statusCard)}
+        testId="hud-status-card"
+      >
+        <RoommatePanel />
+        <NeedsPanel />
+        {/* Upright the top row has no room for it; it is read here. */}
+        {upright ? <StreakChip /> : null}
+        <button
+          type="button"
+          className={styles.statusRow}
+          onClick={() => {
+            setOpen(false);
+            setPockets(true);
+          }}
+          data-testid="pockets-open"
+        >
+          <Backpack size={16} aria-hidden />
+          {t('flat.pockets.title')}
+        </button>
+        {onJourney === undefined ? null : (
+          <button
+            type="button"
+            className={styles.statusRow}
+            onClick={() => {
+              setOpen(false);
+              onJourney();
+            }}
+            data-testid="journey-open"
+          >
+            <Route size={16} aria-hidden />
+            {j('journey.open')}
+          </button>
+        )}
+      </Unfold>
+      <PocketsSheet
+        open={pockets}
+        onClose={() => {
+          setPockets(false);
+        }}
+      />
     </div>
   );
 }

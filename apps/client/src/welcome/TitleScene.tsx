@@ -91,8 +91,8 @@ function Light(): React.JSX.Element {
         shadow-camera-top={10}
         shadow-camera-bottom={-6}
       />
-      {/* The warm bounce off the town behind the camera, so faces read. */}
-      <directionalLight position={[6, 7, 22]} color={C.sunGlow} intensity={0.9} />
+      {/* The town behind the camera, high to one side, so faces read against the sun. */}
+      <directionalLight position={[10, 9, 22]} color={C.townLight} intensity={2.3} />
     </>
   );
 }
@@ -185,6 +185,7 @@ export function TitleScene({
   return (
     <SceneGuard fallback={fallback}>
       <Canvas
+        resize={{ offsetSize: true }}
         frameloop={shown ? 'always' : 'never'}
         shadows={{ type: PCFShadowMap }}
         dpr={[1, 1.5]}

@@ -62,3 +62,18 @@ export function benchPieces(): readonly BenchPiece[] {
   }
   return out;
 }
+
+/** What the snow leaves on it: a line along each seat slat and along the top of the back. */
+export function benchSnow(): readonly Pick<BenchPiece, 'at' | 'size'>[] {
+  const { thick, wide } = BENCH_SLAT;
+  const deep = 0.014;
+  const slats = benchPieces().filter(({ role }) => role === 'seat' || role === 'back');
+  const top = Math.max(...slats.map(({ at }) => at[1]));
+  return slats
+    .filter(({ role, at }) => role === 'seat' || at[1] === top)
+    .map(({ role, at: [x, y, z], size: [length] }) => {
+      /* A back slat stands on its long edge. */
+      const [tall, across] = role === 'seat' ? [thick, wide * 0.84] : [wide, thick];
+      return { at: [x, y + tall / 2 + deep / 2 - 0.004, z], size: [length - 0.03, deep, across] };
+    });
+}

@@ -4,12 +4,14 @@
  * On a phone the camera is tight, and a few seconds after spawn both
  * roommates have walked out of shot. The opening quest says "say hello to
  * everyone who lives here" and the screen gives you nothing to walk
- * towards. So: a small arrow at the edge of the screen for each roommate
- * you have not met yet, pointing the way.
+ * towards. So: one small tab at the edge of the screen, "Meet Bill-Payer",
+ * pointing the way to one roommate you have not met yet, and only while
+ * none of the unmet are in shot: with somebody in front of you there is
+ * already somebody to walk to.
  *
  * It only appears while that quest is open, and a roommate drops out of it
- * for good the first time he says something to you: a greeting is the quest
- * being answered, and an arrow to somebody you have already met is noise.
+ * for good once you have said hello: an arrow to somebody you have already
+ * met is noise.
  *
  * The arrows use the same projection the nameplates do, so they cost no
  * extra work and never disagree with the plates about where a raccoon is.
@@ -22,72 +24,62 @@
  */
 
 import { useEffect, useRef } from 'react';
-import { CHARACTERS, MEET_QUEST_ID, OFFSCREEN_MARKS, type CharacterId } from '@roomate/content';
+import { CHARACTERS, MEET_QUEST_ID, OFFSCREEN_MARKS, t, type CharacterId } from '@roomate/content';
+import { safeSides } from '../overlay/safeArea.ts';
 import { readPlacement } from '../overlay/placements.ts';
 import { useGameStore } from '../game/store.ts';
 import { vars } from '../ui/index.ts';
 import styles from './hud.module.css';
 
-const {
-  topSafe: TOP_SAFE,
-  thumbHeight: THUMB_H,
-  narrowWidth: NARROW,
-  narrowFloor: NARROW_FLOOR,
-} = OFFSCREEN_MARKS;
-
-/** One tab and a gap, in CSS pixels. */
-const TAB_STEP = 38;
-
 export function OffscreenMarkers(): React.JSX.Element | null {
   const quest = useGameStore((s) => s.quest?.id ?? null);
-  const ids = useGameStore((s) => s.agents.map((a) => a.id).join(','));
-  // Whoever is mid-sentence. A roommate speaks when he is greeted, which is
-  // exactly the moment the arrow to him stops being useful.
-  const talking = useGameStore((s) => s.bubbles.map((b) => b.actorId).join(','));
+  /* Close enough to greet, in shot or not: the main key already names them. */
+  const beside = useGameStore((s) => s.greetable.length > 0);
+  /* Off the flat's own record of hellos, not one kept here: this unmounts
+     with the screen, and a note of its own forgot everybody each time. */
+  const ids = useGameStore((s) =>
+    s.roommates
+      /* The household lists the player too, who has no need of an arrow. */
+      .filter((mate) => !mate.met && s.agents.some((agent) => agent.id === mate.id))
+      .map((mate) => mate.id)
+      .join(','),
+  );
   const marks = useRef(new Map<CharacterId, HTMLDivElement>());
-  /** Everyone who has spoken to you at least once this session. */
-  const found = useRef(new Set<string>());
-
-  for (const id of talking.split(',')) if (id !== '') found.current.add(id);
-
   useEffect(() => {
     let frame = 0;
     const tick = (): void => {
       frame = requestAnimationFrame(tick);
       const width = window.innerWidth;
       const height = window.innerHeight;
-      /** The last tab drawn on each edge, so two of them never share a spot. */
-      const last = { left: -TAB_STEP, right: -TAB_STEP };
+      /** The unmet, out of shot: the first of them is the one pointed at. */
+      let next: { element: HTMLDivElement; x: number; y: number } | null = null;
+      let company = false;
 
       for (const [id, element] of marks.current) {
+        element.style.setProperty('--mark', '0');
+        // No fresh point this frame: his plate has gone, or the projector has
+        // not published it. Either way there is nowhere to point.
         const at = readPlacement(`plate-${id}`);
-        // No fresh point this frame: the roommate's plate has gone, or the
-        // projector has not published it. Either way the arrow goes away.
-        // Skipping the element instead left `--mark` at 1, and the arrow
-        // froze mid-screen pointing at where he used to be.
-        if (at === null) {
-          element.style.setProperty('--mark', '0');
-          continue;
-        }
+        if (at === null) continue;
         const { x, y } = at;
-        const inShot = !at.hidden && x > 0 && x < width && y > 0 && y < height;
-        if (inShot || found.current.has(id)) {
-          element.style.setProperty('--mark', '0');
-          continue;
-        }
-        const side = x < width / 2 ? 'left' : 'right';
-        const left = side === 'left' ? 0 : width;
-        const floor =
-          width < NARROW ? Math.min(height - THUMB_H, height * NARROW_FLOOR) : height - THUMB_H;
-        const top = Math.max(Math.min(Math.max(y, TOP_SAFE), floor), last[side] + TAB_STEP);
-        last[side] = top;
-        element.dataset.side = side;
-        const angle = (Math.atan2(y - top, x - left) * 180) / Math.PI;
-        element.style.setProperty('--mark', '1');
-        element.style.setProperty('--mx', `${left.toFixed(0)}px`);
-        element.style.setProperty('--my', `${top.toFixed(0)}px`);
-        element.style.setProperty('--rot', `${angle.toFixed(0)}deg`);
+        if (!at.hidden && x > 0 && x < width && y > 0 && y < height) company = true;
+        else next ??= { element, x, y };
       }
+      if (next === null || company) return;
+
+      const { element, x, y } = next;
+      const side = x < width / 2 ? 'left' : 'right';
+      const safe = safeSides();
+      const left = side === 'left' ? safe.left : width - safe.right;
+      /* One place on each edge, whoever it is and wherever he goes: only the
+         arrow turns. */
+      const top = height * OFFSCREEN_MARKS.at;
+      element.dataset.side = side;
+      const angle = (Math.atan2(y - top, x - left) * 180) / Math.PI;
+      element.style.setProperty('--mark', '1');
+      element.style.setProperty('--mx', `${left.toFixed(0)}px`);
+      element.style.setProperty('--my', `${top.toFixed(0)}px`);
+      element.style.setProperty('--rot', `${angle.toFixed(0)}deg`);
     };
     frame = requestAnimationFrame(tick);
     return () => {
@@ -95,10 +87,15 @@ export function OffscreenMarkers(): React.JSX.Element | null {
     };
   }, []);
 
-  if (quest !== MEET_QUEST_ID || ids === '') return null;
+  if (quest !== MEET_QUEST_ID || ids === '' || beside) return null;
 
   return (
-    <div className={styles.markLayer} aria-hidden="true" data-testid="offscreen-markers">
+    <div
+      className={styles.markLayer}
+      aria-hidden="true"
+      data-testid="offscreen-markers"
+      data-world-rest=""
+    >
       {(ids.split(',') as CharacterId[]).map((id) => {
         const character = CHARACTERS.find((c) => c.id === id);
         if (!character) return null;
@@ -120,7 +117,7 @@ export function OffscreenMarkers(): React.JSX.Element | null {
             })}
           >
             <span className={styles.markArrow} />
-            {character.name.replace(/^The\s+/, '')}
+            {t('hud.meet', { name: character.name.replace(/^The\s+/, '') })}
           </div>
         );
       })}

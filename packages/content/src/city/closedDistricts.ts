@@ -33,6 +33,6 @@ export const CLOSED_DISTRICTS: Readonly<Record<string, ClosedDistrict>> = {
   'old-lanes': { state: 'planned', line: 'They got as far as the sofa.' },
   'ring-road': { state: 'planned', line: 'So far, one cone. It is a good cone.' },
   'silk-walk': { state: 'planned', line: 'The bags arrived before the shops did.' },
-  hillcrest: { state: 'planned', line: 'They are still counting the stairs.' },
+  hillcrest: { state: 'planned', line: 'They are still counting the bends.' },
   'villa-estate': { state: 'planned', line: 'The gate came first. Naturally.' },
 };

@@ -2,7 +2,7 @@
 
 .flat {
   position: relative;
-  height: 330svh;
+  height: 240svh;
   background: var(--site-ink);
   color: var(--site-ink);
 }
@@ -205,7 +205,12 @@
 
 @media (max-aspect-ratio: 1/1) {
   .flat {
-    height: 290svh;
+    height: 172svh;
+  }
+
+  /* On a phone a white screen is only an empty one: the room is there until it is gone. */
+  .flat::after {
+    display: none;
   }
 
   .room,

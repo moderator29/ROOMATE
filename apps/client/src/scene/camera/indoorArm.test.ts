@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CAMERA_INDOOR, INTERIOR_KIT } from '@roomate/content';
 import { armUnderCeiling, indoorArm } from './indoorArm.ts';
-import { indoorLens } from '../cameraFraming.ts';
+import { characterFraction, indoorLens } from '../cameraFraming.ts';
 
 describe('the indoor arm', () => {
   it('keeps the lens under the ceiling', () => {
@@ -23,7 +23,23 @@ describe('the indoor arm', () => {
   it('does not depend on where in the flat he stands: a room on the outer wall gets the same arm', () => {
     /* There is no place argument left to get it wrong with. The upright phone's own lens: */
     const lens = indoorLens(390 / 844);
-    const arm = indoorArm(CAMERA_INDOOR.roomArm, INTERIOR_KIT.ceiling, lens.pitch, lens.aimHeight);
+    const arm = indoorArm(lens.roomArm, INTERIOR_KIT.ceiling, lens.pitch, lens.aimHeight);
     expect(arm).toBeGreaterThan(3.5);
+  });
+
+  it.each([
+    ['phone upright', 390, 844],
+    ['small phone upright', 360, 740],
+    ['phone sideways', 844, 390],
+    ['tablet upright', 820, 1180],
+    ['tablet sideways', 1180, 820],
+    ['desktop', 1440, 900],
+  ])('frames him at a quarter to a third of the screen at rest: %s', (_, width, height) => {
+    const lens = indoorLens(width / height);
+    const arm = indoorArm(lens.roomArm, INTERIOR_KIT.ceiling, lens.pitch, lens.aimHeight);
+    /* His height over what the lens sees at that distance; his box on screen runs a little over this. */
+    const share = characterFraction(arm, lens.pitch, lens.fov);
+    expect(share).toBeGreaterThan(0.21);
+    expect(share).toBeLessThan(0.31);
   });
 });

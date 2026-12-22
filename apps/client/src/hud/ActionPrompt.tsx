@@ -1,11 +1,10 @@
 /**
  * The action button, bottom right, and the verb sheet behind it.
  *
- * The button names the nearest thing in reach and its first verb. Tapping
- * runs that verb when it is genuinely the only thing you could do; the
- * moment there is more than one, it opens a sheet of everything around
- * you — every object within reach, each with all of its verbs, nearest
- * object first.
+ * The button names the nearest thing in reach and its first verb. A tap
+ * does that. A hold opens the sheet of everything around you: every object
+ * within reach, each with all of its verbs, nearest first. Three dots on
+ * the key say there is more than the one thing.
  *
  * It used to list only the nearest object's verbs, which meant standing in
  * the kitchen offered you the fridge and nothing else, while the cooker,
@@ -22,58 +21,143 @@
  * cancel.
  */
 
-import { Fragment, useState } from 'react';
-import { Footprints, Hand, UserRound } from '../ui/icons/index.ts';
+import { useEffect, useRef, useState } from 'react';
+import type { IconComponent } from '../ui/icons/index.ts';
 import {
   ACTION_COPY,
-  VERB_LABEL,
   getCharacter,
   objectLabel,
   objectSubtitle,
+  type CharacterId,
   type InteractionVerb,
   t,
 } from '@roomate/content';
-import { Sheet, tap } from '../ui/index.ts';
-import { cx } from '../ui/cx.ts';
+import { haptic, tap, usePresence } from '../ui/index.ts';
+import { Portrait } from '../kit/index.ts';
+import { AroundSheet } from './around/AroundSheet.tsx';
 import { DoingCard } from './DoingCard.tsx';
+import { useInShot } from './useInShot.ts';
+import { markFor } from './verbIcon.ts';
 import { useGameStore } from '../game/store.ts';
-import type { CharacterId } from '@roomate/content';
 import type { GameApi } from '../game/types.ts';
 import styles from './hud.module.css';
-import own from './greetPrompt.module.css';
 
 export interface ActionPromptProps {
   readonly game: GameApi;
 }
 
+/** Must match `--motion-exit`, which the key's way out runs on. */
+const EXIT_MS = 180;
+
+/** How long the thumb rests on the key before it means "show me everything". */
+const HOLD_MS = 420;
+
+/** What the gold key offers now. */
+interface Offer {
+  /** The thing itself: its mark, or the roommate's own face. */
+  readonly mark: IconComponent | CharacterId;
+  readonly word: string;
+  /** What it acts on, for the ear: the eye has the thing itself in front of it. */
+  readonly about?: string | undefined;
+  readonly spoken?: string;
+  readonly testId: string;
+  /** The thing is across the room: he walks there first. */
+  readonly walking?: boolean;
+  /** There is more to do here than the one thing on the key. */
+  readonly more?: boolean;
+  readonly onPress: () => void;
+  /** Held: everything there is to do. A hello has nothing behind it. */
+  readonly onHold?: () => void;
+}
+
 /**
- * The jade-iconed pill that offers a roommate.
- *
- * Its own function so the component above reads as one decision per line.
- * The label is split for the eye — the verb large, the name under it — and
- * joined again for a screen reader, which would otherwise announce two
- * fragments with nothing between them.
+ * The one gold key. It stays where it is while what it offers changes: the
+ * mark and the word hand over inside it, so walking through a room never
+ * makes the key itself come and go. With nothing left to offer it shrinks
+ * away as a picture of its last offer, which nothing can press.
  */
-function greetButton(id: CharacterId, game: GameApi): React.JSX.Element {
-  const { name } = getCharacter(id);
-  /* "The Bill-Payer" on the key is "Bill-Payer": the button has no room for
-     an article, and the accessible name keeps it. */
-  const short = name.replace(/^The\s+/, '');
+function MainKey({ offer }: { readonly offer: Offer | null }): React.JSX.Element | null {
+  const { mounted } = usePresence(offer !== null, EXIT_MS);
+  const last = useRef(offer);
+  useEffect(() => {
+    if (offer !== null) last.current = offer;
+  }, [offer]);
+  const press = useRef({ timer: 0, held: false });
+  const letGo = (): void => {
+    window.clearTimeout(press.current.timer);
+  };
+  useEffect(() => letGo, []);
+  const shown = offer ?? (mounted ? last.current : null);
+  if (shown === null) return null;
+  const {
+    mark: Mark,
+    word,
+    about,
+    spoken,
+    testId,
+    walking = false,
+    more = false,
+    onPress,
+    onHold,
+  } = shown;
+  const leaving = offer === null;
   return (
     <button
       type="button"
-      className={cx(styles.actionButton, own.greet)}
-      data-testid="greet-button"
-      aria-label={`Say hello to ${name}`}
+      className={styles.actionButton}
+      data-testid={leaving ? undefined : testId}
+      data-leaving={leaving ? '' : undefined}
+      inert={leaving}
+      data-walking={walking ? 'true' : undefined}
+      aria-label={spoken}
+      aria-haspopup={more ? 'dialog' : undefined}
+      onPointerDown={() => {
+        letGo();
+        press.current.held = false;
+        if (onHold === undefined) return;
+        press.current.timer = window.setTimeout(() => {
+          press.current.held = true;
+          haptic('open');
+          onHold();
+        }, HOLD_MS);
+      }}
+      onPointerUp={letGo}
+      onPointerLeave={letGo}
+      onPointerCancel={letGo}
+      /* A right click, the keyboard's menu key, and a phone that makes its own of a hold. */
+      onContextMenu={(event) => {
+        event.preventDefault();
+        letGo();
+        onHold?.();
+      }}
       onClick={() => {
-        tap();
-        game.greet(id);
+        /* The lift at the end of a hold is not a press. */
+        if (press.current.held) {
+          press.current.held = false;
+          return;
+        }
+        onPress();
       }}
     >
-      <UserRound size={20} aria-hidden />
-      <span aria-hidden>
-        <span className={own.verb}>Say hello</span>
-        <span className={own.who}>{short}</span>
+      <span key={`${testId}-${word}`} className={styles.offer}>
+        {typeof Mark === 'string' ? (
+          <span className={styles.offerFace} aria-hidden>
+            <Portrait characterId={Mark} size="m" label="" />
+          </span>
+        ) : (
+          <Mark size={28} aria-hidden />
+        )}
+        <span className={styles.offerWord}>
+          {word}
+          {about === undefined ? null : <span className={styles.actionSub}>{about}</span>}
+        </span>
+        {more ? (
+          <span className={styles.offerMore} aria-hidden>
+            <i />
+            <i />
+            <i />
+          </span>
+        ) : null}
       </span>
     </button>
   );
@@ -86,6 +170,19 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
   const action = useGameStore((s) => s.action);
   const approach = useGameStore((s) => s.approach);
   const [sheetOpen, setSheetOpen] = useState(false);
+  /*
+   * The hello, which only ever offers a roommate the player has not met:
+   * `greetablesInRange` drops anybody already greeted. The chips beside the
+   * pair carry the hello after that, with the rest of the approaches.
+   */
+  const stranger = greetable[0];
+  const strangerInShot = useInShot(stranger);
+  /* Nothing left to choose, or already doing it: the list is done with, and
+     must not be found open the next time there is something to do. */
+  const spent = action !== null || approach !== null || nearby.length + within.length === 0;
+  useEffect(() => {
+    if (spent) setSheetOpen(false);
+  }, [spent]);
 
   if (action) {
     return (
@@ -124,20 +221,35 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
   }
 
   /*
-   * The hello pill, which only ever offers a roommate the player has not
-   * met: `greetablesInRange` drops anybody already greeted. The chips
-   * beside the pair carry the hello after that, with the rest of the
-   * approaches, so the two overlap for one roommate at most and only until
-   * the opening quest's hello has been said.
-   */
-  const stranger = greetable[0];
-  const hello = stranger === undefined ? null : greetButton(stranger, game);
-  /*
    * One offer at a time. A stranger standing in front of you outranks the
    * post on the mat: two gold pills side by side was two primaries on a
-   * 390 pixel screen, and the bar is one slim row of keys.
+   * 390 pixel screen. One out of shot does not outrank what he is standing
+   * at: at the cooker the key says Cook. What the hello stands in front of is still behind it:
+   * the key says there is more, and held it opens the list, so nobody at
+   * the cooker loses the cooker to a passer-by. Nor does one take away a
+   * list he is choosing from.
    */
-  if (hello !== null) return hello;
+  const hello = (more: boolean): Offer | null =>
+    stranger === undefined || sheetOpen || (!strangerInShot && nearby.length > 0)
+      ? null
+      : {
+          mark: stranger,
+          word: t('hud.greet'),
+          spoken: t('hud.greet.to', { name: getCharacter(stranger).name }),
+          testId: 'greet-button',
+          more,
+          onPress: () => {
+            tap();
+            game.greet(stranger);
+          },
+          ...(more
+            ? {
+                onHold: () => {
+                  setSheetOpen(true);
+                },
+              }
+            : {}),
+        };
 
   /*
    * What he can act on, then what he would have to walk to.
@@ -152,9 +264,8 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
   const around = [...nearby, ...within];
 
   const target = around[0];
-  if (!target) return null;
-  const first = target.interactions[0];
-  if (!first) return null;
+  const first = target?.interactions[0];
+  if (target === undefined || first === undefined) return <MainKey offer={hello(false)} />;
   const name = objectLabel(target.kind);
   /*
    * The second line of the button, when there is one to add. `Slippers On`
@@ -164,26 +275,22 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
    */
   const sub = objectSubtitle(first.tag, target.kind);
 
-  const verbsOf = (group: { readonly item: (typeof around)[number] }): string =>
-    group.item.interactions.map((def) => def.id).join();
+  const verbsOf = (item: (typeof around)[number]): string =>
+    item.interactions.map((def) => def.id).join();
+  const isFar = (item: (typeof around)[number]): boolean =>
+    !nearby.some((near) => near.objectId === item.objectId);
 
-  /** Everything on offer, in reach first, each with its verbs. */
-  const groups = around
-    .map((item) => ({
-      item,
-      name: objectLabel(item.kind),
-      far: !nearby.some((near) => near.objectId === item.objectId),
-    }))
-    .filter((group) => group.item.interactions.length > 0)
+  const shown = around
+    .filter((item) => item.interactions.length > 0)
     /* Two pairs of slippers offering the same thing are one line: the nearer. */
     .filter(
-      (group, index, all) =>
-        all.findIndex((other) => other.name === group.name && verbsOf(other) === verbsOf(group)) ===
-        index,
+      (item, index, all) =>
+        all.findIndex(
+          (other) =>
+            objectLabel(other.kind) === objectLabel(item.kind) && verbsOf(other) === verbsOf(item),
+        ) === index,
     );
-  const total = groups.reduce((sum, group) => sum + group.item.interactions.length, 0);
-  /** Where the walk-over half of the list starts, so it can be headed. */
-  const firstFar = groups.findIndex((group) => group.far);
+  const total = shown.reduce((sum, item) => sum + item.interactions.length, 0);
 
   const run = (objectId: string, verb: InteractionVerb): void => {
     tap();
@@ -192,82 +299,36 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
 
   return (
     <>
-      <button
-        type="button"
-        className={styles.actionButton}
-        data-testid="action-button"
-        data-walking={walking ? 'true' : undefined}
-        onClick={() => {
-          if (total > 1) {
-            setSheetOpen(true);
-            return;
+      {/* Across the room the key is ink and names the thing: an offer to
+          walk there, and tapping it does both. */}
+      <MainKey
+        offer={
+          hello(true) ?? {
+            mark: markFor(first.id, first.verb),
+            word: first.tag,
+            about: walking ? (name ?? ACTION_COPY.goToKicker) : sub,
+            testId: 'action-button',
+            walking,
+            more: total > 1,
+            onPress: () => {
+              run(target.objectId, first.verb);
+            },
+            onHold: () => {
+              setSheetOpen(true);
+            },
           }
-          run(target.objectId, first.verb);
-        }}
-      >
-        {/* Footprints rather than a hand when the thing is across the room:
-            the button is an offer to walk there, and tapping it does both. */}
-        {walking ? <Footprints size={20} aria-hidden /> : <Hand size={20} aria-hidden />}
-        <span>
-          {first.tag}
-          {walking ? (
-            <span className={styles.actionSub}>{name ?? ACTION_COPY.goToKicker}</span>
-          ) : sub === undefined ? null : (
-            <span className={styles.actionSub}>{sub}</span>
-          )}
-        </span>
-      </button>
+        }
+      />
 
-      <Sheet
+      <AroundSheet
         open={sheetOpen}
-        title={groups.length > 1 ? ACTION_COPY.aroundYou : (name ?? VERB_LABEL[first.verb])}
+        near={shown.filter((item) => !isFar(item))}
+        far={shown.filter(isFar)}
         onClose={() => {
           setSheetOpen(false);
         }}
-        testId="verb-sheet"
-      >
-        {/* With more than one object the group headings already say what
-            you are choosing between, so the intro line is just clutter. */}
-        <p className={styles.sheetLine}>
-          {firstFar >= 0 ? ACTION_COPY.goToHint : ACTION_COPY.optionalSheet}
-        </p>
-        {groups.map((group, groupIndex) => (
-          <Fragment key={group.item.objectId}>
-            {groupIndex === firstFar && firstFar > 0 ? (
-              <h3 className={styles.sheetGroup}>{ACTION_COPY.aFewStepsAway}</h3>
-            ) : null}
-            {groups.length > 1 && group.name !== undefined ? (
-              <h3 className={styles.sheetGroup}>{group.name}</h3>
-            ) : null}
-            {group.item.interactions.map((def, index) => (
-              <button
-                key={`${group.item.objectId}-${def.id}`}
-                type="button"
-                className={cx(styles.choice, styles.verb)}
-                data-testid={group.far ? 'choice-far' : 'choice-near'}
-                /* The stagger reads as one list, not one list per object, so
-                   it keeps counting across the groups rather than restarting.
-                   Capped so a kitchen full of things does not make the last
-                   row arrive half a second late. */
-                style={{ animationDelay: `${Math.min(groupIndex * 60 + index * 30, 400)}ms` }}
-                onClick={() => {
-                  setSheetOpen(false);
-                  run(group.item.objectId, def.verb);
-                }}
-              >
-                <span>
-                  <strong>{def.tag}</strong>
-                  <br />
-                  {/* Flavour, and it has to read as flavour: an ordinary
-                      line here sat at the same weight as the name above it
-                      and told the player what to do. */}
-                  <em className={styles.choiceFlavour}>{def.label}</em>
-                </span>
-              </button>
-            ))}
-          </Fragment>
-        ))}
-      </Sheet>
+        onPick={run}
+      />
     </>
   );
 }

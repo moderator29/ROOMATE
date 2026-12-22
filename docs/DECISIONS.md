@@ -4284,9 +4284,14 @@ Decided by the coordinator under the founder's delegation ("any big decisions pl
 - **What is drawn on the floor is solid** if it is 35 cm or taller: `drawnIsSolid.test.ts` asks the obstacles, not the flags, in every interior. A parasol's pole and a pergola's posts are solid and the rest of them is walked under. The flat's bin bag moved beside the counter, because once solid it took the corner sofa's only place.
 - **The world's furniture is cut for raccoons, not people.** A raccoon's leg is half a person's, so on a person's sofa the knees reached the edge only when the hips perched on it. Seat 0.30 m high and 0.35 deep, 0.75 wide for each sitter (width is never scaled down: heads are up to 0.84 across), armrest 0.48; bed 0.34; table 0.56 with 0.50 of knee room; worktop and basin 0.60 with everything used within 0.15 of the front edge; stool 0.45 with a footrest at 0.28; door lever 0.62. One table, in content: `REST.seat.cut` and `REST.cutFor`. Feet that do not reach hang toes down; no leg is stretched.
 - **A seat says its own size:** `seatMeasure(object, seat)` in the sim gives the cushion's height and how far the backrest and the front lip are. `seatMeasure.test.ts` holds it to the drawn furniture and fails any new seat over 0.34 high or 0.40 deep. Seats built before the ruling are listed there by place and kind, and come off the list as they are recut.
+- **A shop's counter stands on its front**, with its keeper behind and its queue along it, in one table (`STREET_COUNTER`), so the crowd cannot be laid through it.
 - **The Boss's own map is brought to his approved sheet, not corrected by a light.** His bake was a fifth too light and too grey, and the 0.42 exposure that hid it left his muzzle white. `tools/characters/regrade-to-sheet.ts` moves the picture inside the file to the patches measured in `sheets/boss.json`; no geometry changes, and the untouched files stay in `assets/characters/original/raccoon/`. With a right map he takes neither the exposure nor the shared saturation lift, which had turned him orange.
 - **The room's reflected light on a raccoon is 0.15, not 1.15.** At 1.15 it was a grey wash over every colour in the cast.
 - **A place is laid out in any size and cut to a raccoon's once, by `cutToSize`** (`packages/content/src/furniture/`): seats to 0.30 m, tables 0.56, worktops and desks 0.60, a bar 0.70 with 0.45 stools. A piece keeps its width and its back where it was, and what stands on it comes down with it. Used by the Overnight, the Mend, the airport, the Forkyard, the plaza, both showrooms and the letting agent. The homes are still to do; the world lane owns them.
+- **Everything outdoors gives a player room.** The townsfolk used to stand on the player's own spot at a counter. They keep 0.75 m, and the passers-by, who are walked by a separate rule, now step round the townsfolk too, at walking pace: before, they jumped up to 1.6 m at a corner.
+- **Nobody outdoors is inside a building, and the rule reads the buildings** (`packages/sim/src/ai/crowd/pavement.ts`). The planned walks were right; people were pulled off them, catching up with their day in a straight line, carrying a step aside round a corner, or lining up back through a door. `outOfBuildings.test.ts` watches a whole day on two layouts, and a new district with a crowd is one line in its list.
+- **The shopkeeper's body is a keeper's only** (`KEEPERS_ONLY`). His apron is part of the model, so two of him chatting by a counter read as two more people serving.
+- **A gap within 2 mm of whole counts as whole.** The crowd's last spacing pass ran all 8 rounds every tick over rounding errors; it now takes 2 on average.
 - **Crypto Degen's grin is modelled and stays;** nothing is drawn over it, and his brows carry the feeling.
 - **Brows rest on the top of a pair of shades with their slant kept,** never drawn across the lens; none is drawn on a hat, hood or headband.
 
@@ -4341,6 +4346,12 @@ The independent audit found play money living in the browser (`profile.coinsMino
 - **22 December 2026: `pg` 8.23.1 is added to the game server** (and `@types/pg` 8.23.1 for its types), the first new dependency of this work. Why: the purse must be kept in Postgres before a second server process can run, and the game server must connect as a database role of its own rather than hold the service-role key, which rules out the REST interface the other server code uses with a key. `pg` is the standard Postgres client for Node, with no native build step. The store is written against a one-method interface, so the library is used in one file (`apps/server/src/purse/postgresStore.ts`).
 - **The game server's database credential is a least-privilege login role,** a member of `roomate_game`, which can execute `purse_read` and `purse_write` and nothing else. One variable, `PURSE_DATABASE_URL`. Creating the role on the hosted project is the founder's step (`docs/DEPLOY.md`, "The purse").
 - **Coin between players moves through the purse** (`Purse.give`, one write), not Supabase's `send_coin`. Guests can send and take Coin; a visit's pocket money cannot. A token in the intent is no longer read: who pays is the connection. The server's Supabase link is now used only to ask who a signed-in player is. `send_coin`, `buy_item` and `sell_item` are still called by client files (`lib/economy.ts`, `lib/wallet.ts`, `screens/account/LiveShop.tsx`, `net/play/SendCoinSheet.tsx` reads the old shape); the migration that drops them follows the deletion of those files, which are commerce's.
+
+## 22 December 2026: nobody's first second is a comedy scene (HUD lane)
+
+- **Alone, no random scene starts until the player has walked, played 20 seconds of this visit and finished the coach's first two steps** (`COMEDY_TUNING.arrival`, `game/arrival.ts`). The director does not roll at all before then; its first look comes at least 3 sim minutes later, at a minute drawn from the flat's seed. Promised scenes keep their own hour but wait out the 20 seconds too.
+- **Why it happened every time:** a player's flat used the fixed seed `flat-3b`, so the 30% roll on the first tick gave the same scene in second 0 of every new session. A player's visit now draws its own dice; the comedy seed is kept in the flat's save. Tests and previews still name a seed.
+- **While an answer is owed the HUD dims in place**: a press on a resting key nudges the sheet, he slows to a stand, world prompts step out, pause stays live, and the sheet says how long before the game answers for the player.
 
 ## 22 December 2026: bodies take up room (lane `bodies`)
 
@@ -4456,6 +4467,26 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **One coin:** the kit's R. The crown stays in the wordmark, which is the founder's.
 - **A cut-out of a real render may be page art** on the landing page, recorded, never captioned as a game scene.
 
+## 22 December 2026: the home kit, and Loft 3B's first room (lane `world`)
+
+- **A home on the kit says so with `shell`** (`InteriorDef.shell`, `packages/content/src/interior/shell.ts`): its ceiling height, beams, light by the hour and lamps. `Apartment` hands such a home to `scene/home/HomeInterior.tsx`; every other interior is drawn by the old path, untouched.
+- **Walls are finished face by face.** `wallFaces` cuts each wall where a room begins or ends and gives each side to the room that sees it, so two rooms wear different treatments on one partition. Treatments are data (`WALL_TREATMENTS`).
+- **Rooms are drawn only in view.** `roomsInView` passes the camera's view through the doorways of the plan. A room is built the first time it is seen.
+- **Real light in the home.** One shadowed key through the windows and at most five lamps with no shadows, always the same number, because the count is compiled into every shader. Everything smaller is a feathered patch in one draw. The clock's sun is off in such a home; its fill is kept in part.
+- **Raccoons in such a home take 0.15 of the painted room reflection**, as ruled, and are lit by the room's lamps.
+- **The loft's body-touched pieces are built in code**, not scaled models: a 0.30 m seat needs its own proportions, and merged parts cost one draw a surface.
+- **`loft-3b` is the home's stable id** for the map and for links. It is not in `INTERIORS` yet: the flag is `HOME_FLAG` (`homes/loft-3b.ts`) and the preview is `?room&home=loft-3b`.
+- **The loft's living room is double height with a book gallery.** Why: the founder asked for very huge rooms; height is what an upright phone can show of size. The gallery is not walkable until the sim has a second floor.
+- **The fire is a shader, not shapes** (`scene/home/HearthFire.tsx`): flame, sparks and the hearth's glow in one draw, so it costs less than the cones it replaced and never repeats.
+- **`loft-3b`'s address is `LOFT_UNIT`** (`.../number-14/f3/loft-3b`), with its place row in `LOFT_PLACE`. Neither the place list nor `INTERIORS` holds it while `HOME_FLAG.live` is `flat`, so nothing can offer it early. The flag has three states: `flat`, `alone` (players on their own; a shared flat keeps the old one until the server serves `loft-3b`) and `everyone`.
+- **The loft's shadows are kept between frames** (`useStillShadows` in `HomeLamps`): its furniture never moves, so the key's map is drawn again only when the hour turns the light. That paid for two more places in the room.
+- **What a frame of the home may cost is data by device** (`HOME_BUDGET`), and `tools/world/shoot-home.ts` fails a still over it. The numbers are guesses until a real phone runs the room.
+- **In a home on the kit a near wall ends in a clean line**, not a band of dots: the dots showed as a ragged seam where a faded wall met a beam that stays. A second seam, down the doorways, was two rooms' linings drawn in one plane; each now stops at the middle of its wall.
+- **Nothing the player should see stands on the line from him to the lens.** The game clears furniture that hides him, so a chair placed there is a chair nobody ever sees.
+- **The cat's wool game belongs to the home** (`HomeShell.cat`), so she is in the game and not only in the preview.
+- **The loft's kitchen has a chequered stone floor, navy joinery, green handmade tile and a copper hood.** Why: every room of this home is to look like a different room, and the living room is brick, brown and teal.
+- **A home's few real lamps move between its rooms in the dark.** They go down, move and come up, so the number compiled into the shaders never changes and no lamp is seen to jump.
+
 ## 22 December 2026, midday: camera, names, needs, winter light, the long walk home
 
 - **The player stands at about 20 percent of the screen's height**, indoors and outdoors. Why: the founder said the character still looks a bit big; a pair sheet at 20 and 25 percent showed more of the room at 20 with nothing hiding him. Models are not rescaled. He can still ask for 25.
@@ -4468,6 +4499,11 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **The landing headline is "Someone ate your breakfast."** with one line on what the game is and Play. The top picture may later move as a quiet loop; the three films stay paused.
 - **The Waterfront is built by the districts lane** (session E), after the weights of the station quarter, Tower Quay and the coast. The areas lane (session D) goes from The Green to Lampside. This replaces the earlier line that gave the Waterfront to areas and Lampside to the places lane, which keeps the mall, the station's inside, Gull Point beach and Airport Edge.
 - **Worktops at 0.60 m in new homes, and a step stool everywhere else.** Measured easy reach is 0.41 to 0.60 m by body, while the kitchens built so far stand at 0.92 to 0.94 m. He hooks out a stool, hops up and works from there. One rule fits every home and every raccoon.
+
+## 22 December 2026: hidden sending, and no thin shelves (lane `t22-commerce`)
+
+- **What `VITE_SEND_COIN` hides.** Off: the coin key beside another raccoon and its sheet, the four gifts (they are Coin), Send and Ask in the Jar (their old links open the Jar), requests to pay and the roommates' daily asks, the two Den settings about who may send or ask, and the milepost only a send can pass. Past sends stay in the Trail. One function answers for all of it (`canSendCoin` in `apps/client/src/state/sendCoin.ts`). It only hides; the server's own switch, `PURSE_SEND_COIN`, is what refuses. Gestures with no Coin in them (a hello, sharing food) stay. A test walks the whole client and fails on anything that can move Coin without asking that function.
+- **A shop shelf with fewer than four things folds into its neighbour** (`SHELF_FOLDS_UNDER`): plants and kit into home, home into furniture, which is then called "For the flat". Food and clothes never fold. A shelf that fills up stands alone again by itself. Why: a tab that opens on one plant reads as an unfinished shop.
 
 ## 22 December 2026, afternoon: streaks, a new life, pavements, the landing line
 
@@ -4500,3 +4536,21 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **Counters on Market Row serve from the shopfront line** so that a walking lane of 1.48 m stays open. Order of work on the crowd: bodies, then the limits and the lane, then city life.
 - **The courtesy car may have an open sunroof** with his ears in the snow.
 - **Shaders on Market Row: 130 after this merge, over the limit of 127.** The limit stays; the speed lane brings it back.
+- **Put, not walked** (`walk/placed.ts`): further in one frame than a run would take him, and not the way he was already being carried, and his planted feet, lean and ground height all start afresh. On a frame slower than 1/20 s his feet go by the clip, since a planted foot falls further behind than a leg is long.
+- **A tail joined to his side has less room on that side** (`tailRoom.ts`), measured on each model by how much of its volume the swing keeps. Easing the swing along the fur was tried and dropped: it caved the Boss's tail in.
+- **A ground shadow is darker than any floor**: the flat's shadow green was a light patch on a dark carpet.
+
+## 22 December 2026: paws and everyday things (lane `d22-everyday`)
+
+- **The finger joints are one system for every hand**, held or empty (`pawJoints.ts`, `pawFit.ts`). Why: two systems curling the same fingers fight.
+- **Arms are solved without the build's stretch** (`evenly.ts`), then drawn with it. Why: a stretched arm changes length as it turns, and paws landed 2 to 5 cm off what they were sent to.
+- **A thing worked by a thumb has no clip** (`Motion.led`): whoever runs the action says where the working end goes, and arm, wrist and fingers follow on every body. He leans from the hips when it is past his reach.
+- **A knife lies under the palm and runs across him**, never fisted and never straight ahead. Why: a fist folds the wrist past 100 degrees.
+- **The inside of his skin and sleeves is drawn in shade** (`FUR_LIFE.insideShade`). Why: a gaping hem read as a torn flap.
+
+## 22 December 2026 (evening): the words that sell ROOMATE, and what the shared branch takes
+
+- **The headline is his:** "Good morning. Someone ate your breakfast." Under it: "Your flat. Your roommates. Your problem." The key says "Play ROOMATE". "Free in your browser" leaves the hero, the share picture and the page's meta tags. That the game opens in a browser and is free to play is said quietly where it helps: near the end of the page, in the questions and in the guide. Reason, in his words: "sell the experience, not the price". He may sell premium things later.
+- **The shared branch takes everything that works,** not only what scores 8. Unfinished places stay shut (the Loft, Tower Quay). Main still waits for his word; every batch is kept ready for it.
+- **The Green is open.** The map draws a place as open when it can be walked into, not when it has rooms.
+- **Whoever the room puts out keeps no place in it:** the 60 seconds to come back are for a lost connection, not for somebody disconnected for a message the game does not have.

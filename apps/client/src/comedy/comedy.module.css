@@ -24,156 +24,6 @@
   -webkit-backdrop-filter: var(--v2-blur);
 }
 
-/* --- the choice sheet ----------------------------------------------------- */
-
-/*
- * A side sheet at the right edge, beside the column of keys there (pause,
- * Nosy), never over them. One row per answer, as on the identity board's
- * menu stack: an icon, the answer, and the way it is under it. Five rows of
- * 44 px and the heading fit a 360 px tall phone.
- */
-.sheet {
-  composes: plate;
-  position: fixed;
-  z-index: 30;
-  top: calc(var(--safe-top) + var(--s-2));
-  right: calc(var(--safe-right) + var(--s-2) + var(--key) + var(--s-2));
-  bottom: calc(var(--safe-bottom) + var(--s-2));
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: var(--s-2);
-  width: min(336px, 42vw);
-  /* As tall as its rows and centred on the edge; a short phone fills it. */
-  height: fit-content;
-  max-height: calc(100% - var(--safe-top) - var(--safe-bottom) - 2 * var(--s-2));
-  margin-block: auto;
-  padding: var(--s-3);
-  overflow: hidden auto;
-  /* Solid: words over a room are read, not looked through. */
-  background: var(--c-night);
-  animation: sheetIn var(--motion-enter) var(--ease-out) both;
-}
-
-.sheetHead {
-  display: flex;
-  flex-direction: row-reverse;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--s-3);
-  padding: 0 var(--s-1);
-}
-
-.kicker {
-  font-family: var(--v2-font-body);
-  font-size: var(--t-small);
-  font-weight: var(--v2-weight-body);
-  white-space: nowrap;
-  color: var(--v2-text-soft);
-}
-
-.ask {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--t-heading);
-  font-weight: 700;
-  line-height: 1.15;
-  color: var(--v2-text);
-}
-
-.answers {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.answers > li {
-  animation: answerIn var(--motion-enter) var(--ease-out) both;
-  animation-delay: calc(var(--i, 0) * 40ms + 80ms);
-}
-
-.answer {
-  composes: own from '../ui/family.module.css';
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  gap: var(--s-2);
-  width: 100%;
-  min-height: var(--touch-min);
-  padding: 3px var(--s-2);
-  border: 1px solid transparent;
-  border-radius: var(--hud-radius);
-  background: var(--c-night-lift);
-  color: var(--v2-text);
-  text-align: start;
-}
-
-@media (hover: hover) {
-  .answer:hover:not(:disabled) {
-    border-color: var(--v2-line-strong);
-    background: var(--c-night-rise);
-  }
-}
-
-.answer:active:not(:disabled) {
-  background: var(--c-night-rise);
-}
-
-.answerIcon {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  color: var(--v2-text);
-}
-
-.answerText {
-  display: grid;
-  min-width: 0;
-}
-
-.answerLabel {
-  font-family: var(--v2-font-body);
-  font-size: var(--t-small);
-  font-weight: var(--v2-weight-strong);
-  line-height: 1.25;
-}
-
-.answerWay {
-  font-family: var(--v2-font-body);
-  font-size: var(--t-small);
-  font-weight: var(--v2-weight-body);
-  line-height: 1.25;
-  color: var(--v2-text-soft);
-}
-
-@keyframes sheetIn {
-  from {
-    opacity: 0;
-    transform: translateX(24px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes answerIn {
-  from {
-    opacity: 0;
-    transform: translateX(14px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
 /* --- consequence chips ---------------------------------------------------- */
 
 /*
@@ -306,6 +156,11 @@
   display: none;
 }
 
+/* The fans and the air unfold down the same edge: one of them at a time. */
+:global(:root:has([data-testid='comfort-word'][aria-expanded='true'])) .clipChip {
+  visibility: hidden;
+}
+
 .clipKey {
   composes: plate;
   composes: own from '../ui/family.module.css';
@@ -339,34 +194,19 @@
   color: var(--v2-accent);
 }
 
-.clipSheet {
-  composes: sheet;
-  justify-content: flex-start;
-  height: auto;
-  margin-block: 0;
-}
-
-.clipHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s-2);
-}
-
 .preview {
   width: 100%;
   min-height: 0;
   flex: 1 1 auto;
-  border-radius: var(--v2-radius-row);
+  border-radius: var(--rm-r-m);
   background: var(--v2-letterbox);
   object-fit: contain;
 }
 
 .note {
   margin: 0;
-  font-family: var(--v2-font-body);
-  font-size: var(--t-small);
-  color: var(--v2-text-soft);
+  color: var(--rm-text-soft);
+  font-size: var(--rm-fs-body);
 }
 
 .row {
@@ -446,8 +286,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .answers > li,
-  .sheet,
   .chip,
   .clipChip,
   .bars::before,
@@ -457,41 +295,8 @@
   }
 }
 
-/*
- * Held upright the choice stands along the bottom edge, as wide as the hand:
- * every answer on one line of its own, whole, with the scene above it. The
- * HUD has stepped back for it, so the corner is free.
- */
+/* Held upright. */
 @media (orientation: portrait) {
-  .sheet {
-    top: auto;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    width: auto;
-    max-width: 560px;
-    max-height: 60dvh;
-    margin: 0 auto;
-    padding: var(--s-3) var(--s-3) calc(var(--safe-bottom) + var(--s-3));
-    border: 0;
-    border-radius: 20px 20px 0 0;
-    animation-name: sheetUp;
-  }
-
-  .answer {
-    min-height: 48px;
-    padding: var(--s-1) var(--s-3) var(--s-1) var(--s-2);
-  }
-
-  .answerIcon {
-    width: 36px;
-    height: 36px;
-  }
-
-  .answerLabel {
-    font-size: var(--t-body);
-  }
-
   .chips {
     top: calc(var(--safe-top) + var(--s-2) + (var(--hud-key) + var(--s-2)) * 2);
     left: calc(var(--safe-left) + var(--s-3));
@@ -503,14 +308,13 @@
     top: calc(var(--safe-top) + 148px);
   }
 
-  .clipChip {
-    top: calc(var(--safe-top) + var(--s-2) + var(--hud-key) + var(--s-2));
+  /* Clear of the small map while there is one. */
+  :global(html):has([data-testid='hud-slot-map']) .chips {
+    top: calc(var(--hud-left-end, 96px) + var(--hud-map) + var(--s-2));
   }
-}
 
-@keyframes sheetUp {
-  from {
-    opacity: 0;
-    transform: translateY(24px);
+  /* The third line: the room's comfort chip has the end of the second. */
+  .clipChip {
+    top: calc(var(--safe-top) + var(--s-2) + (var(--hud-key) + var(--s-2)) * 2);
   }
 }

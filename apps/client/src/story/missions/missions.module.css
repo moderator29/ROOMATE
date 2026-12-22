@@ -2,41 +2,38 @@
  * Story mode's missions: the pill in the top-left column, and the stage the
  * scenes play on.
  *
- * Neutral surfaces (the 14 December 19:00 ruling): near-black and cream,
- * with the world supplying the colour. Gold is kept for one thing only —
- * the reward, because it is earned. These read the existing tokens until
- * Lane 5's neutral theme layer lands, and should move onto it then.
+ * The pill shares its slot with the house's objective and is the same plate
+ * (`ui/QuestCard.module.css`): one line, one HUD key high, quiet until it
+ * asks for a tap. Gold is kept for what is being earned.
  *
- * The pill is the quest pill's shape (`ui/QuestCard.module.css`) so the two
- * read as one family. The stage is the reference chip's language —
- * dark translucent fill, a hard outline, chunky rounded caps — over
- * letterbox bars, in our own colours rather than anybody else's blue.
+ * The stage is a dark translucent fill, a hard outline and chunky rounded
+ * caps over letterbox bars, in our own colours.
  */
 
 /* ---------- The pill ---------- */
 
 .card {
-  composes: row from '../../ui/family.module.css';
+  composes: own from '../../ui/family.module.css';
   position: relative;
   display: inline-flex;
   align-items: center;
   gap: var(--s-2);
-  /* 40 to the eye (BUILD-FLOW ruling 4); the ::after below makes it 44 to the thumb. */
-  max-width: 280px;
-  padding: var(--s-1) var(--s-3) var(--s-1) var(--s-1);
+  height: var(--hud-key);
+  min-height: 0;
+  max-width: min(280px, 64vw);
+  padding: 0 10px 0 6px;
+  border: 0;
   border-radius: var(--hud-radius);
-  border: 1px solid var(--hud-edge);
-  background: var(--hud-glass);
-  box-shadow: var(--shadow-ambient);
+  background: var(--hud-still);
+  box-shadow: var(--hud-rim);
   color: var(--hud-ink);
   text-align: left;
   font: inherit;
   pointer-events: auto;
-  animation: pillIn var(--dur-slow) var(--ease-back) both;
-}
-
-.card:hover:not(:disabled) {
-  transform: translateY(-1px);
+  animation: pillIn var(--motion-enter) var(--ease-enter) both;
+  transition:
+    transform var(--motion-press) var(--ease-press),
+    background-color var(--motion-state) var(--ease-standard);
 }
 
 .card:active:not(:disabled) {
@@ -50,127 +47,196 @@
 }
 
 .card:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
+  outline: 2px solid var(--hud-ink);
+  outline-offset: 2px;
 }
 
-/* The touch area, two pixels past the drawn edge on every side. */
+/* Drawn at `--hud-key`, pressed at 44. */
 .card::after {
   content: '';
   position: absolute;
-  inset: -2px;
+  inset: calc((var(--hud-key) - var(--touch-min)) / 2) 0;
 }
 
-/* The decision put off, or an opening not yet seen: the pill asks for a tap. */
-.cardAsking .ring {
-  animation: ask var(--dur-pulse) var(--ease-io) infinite alternate;
-}
-
-.cardOffer {
-  border-color: var(--c-cream-soft);
+/* Asking for a tap: a chapter on offer, or a decision put off. */
+.cardOffer,
+.cardAsking {
+  background: var(--hud-lift);
+  box-shadow: var(--hud-rim), var(--hud-shadow);
 }
 
 .cardWaiting {
   cursor: default;
-  opacity: 0.86;
 }
 
-/*
- * The dashed ring from the reference chip, around the story's own mark. It
- * says "a story beat" before a word is read.
- */
+/* The story's mark, dashed where the house's objective has its ring. */
 .ring {
   display: grid;
   place-items: center;
   flex: none;
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--c-cream) 14%, var(--c-ink));
-  color: var(--id-text);
-  outline: 2px dashed var(--c-cream-soft);
-  outline-offset: -5px;
+  outline: 1.5px dashed var(--hud-quiet);
+  outline-offset: -2px;
 }
 
-/* Offered: the ring is the one key on the pill, and it breathes until pressed. */
+.cardAsking .ring,
 .ringPlay {
-  background: var(--id-glass);
-  color: var(--id-text);
-  outline-color: var(--id-text);
-  padding-left: 2px;
   animation: ask var(--dur-pulse) var(--ease-io) infinite alternate;
 }
 
-.words {
-  display: grid;
+.objective {
   min-width: 0;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 700;
+  line-height: 1.15;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.kicker {
+/* How far along: gold, because it is being earned. The chapter only says which. */
+.count,
+.chapter {
+  flex: none;
   font-family: var(--font-text);
   font-size: var(--t-small);
   font-weight: 700;
-  color: var(--id-text-soft);
-  line-height: 1.15;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.objective {
-  font-family: var(--font-display);
-  font-size: var(--t-body);
-  font-weight: 800;
-  color: var(--id-text);
-  line-height: 1.15;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .count {
-  flex: none;
-  padding: 0 var(--s-2);
-  border-radius: var(--radius-pill);
-  background: var(--id-glass);
-  color: var(--id-text);
-  font-family: var(--font-display);
-  font-size: var(--t-small);
-  font-weight: 700;
-  white-space: nowrap;
+  color: var(--hud-gold);
+  font-variant-numeric: tabular-nums;
+}
+
+.chapter {
+  color: var(--hud-quiet);
 }
 
 /* ---------- The sheet ---------- */
 
 .sheet {
   display: grid;
-  gap: var(--s-2);
-  justify-items: start;
+  gap: var(--s-3);
+}
+
+.sheetWhy {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.sheetWhy > :last-child {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* Two of them stand a little into each other, as friends in a photo do. */
+.sheetCast {
+  display: flex;
+  flex: none;
+}
+
+.sheetCast > * + * {
+  margin-left: calc(var(--s-3) * -1);
 }
 
 .sheetKicker {
-  margin: var(--s-2) 0 0;
   font-family: var(--font-text);
   font-size: var(--t-small);
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-weight: 700;
   color: var(--id-text-soft);
 }
 
-.sheetContext,
-.sheetObjective {
-  margin: 0;
+.sheetContext {
   font-family: var(--font-text);
   font-size: var(--t-body);
   line-height: var(--lh-body);
   color: var(--id-text);
 }
 
-.sheetObjective {
+/* The steps, joined by a line down their marks. */
+.steps {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: 44px;
+  font-family: var(--font-text);
+  font-size: var(--t-body);
+  color: var(--id-text-soft);
+  animation: stepIn var(--motion-enter) var(--ease-enter) both;
+  animation-delay: calc(var(--i) * var(--stagger));
+}
+
+.step + .step::before {
+  content: '';
+  position: absolute;
+  bottom: calc(50% + 14px);
+  left: 13px;
+  width: 2px;
+  height: calc(100% - 28px);
+  background: currentcolor;
+  opacity: 0.35;
+}
+
+.stepMark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid currentcolor;
+  border-radius: 50%;
+  font-size: var(--t-small);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.stepNow {
+  color: var(--id-text);
   font-family: var(--font-display);
-  font-weight: 800;
-  font-size: var(--t-heading);
+  font-weight: 700;
+}
+
+.stepDone {
+  text-decoration: line-through;
+}
+
+.sheetPays {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  padding-top: var(--s-3);
+  border-top: 1px solid color-mix(in srgb, currentcolor 18%, transparent);
+  color: var(--id-text-soft);
+  font-family: var(--font-text);
+  font-size: var(--t-body);
+}
+
+@keyframes stepIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step {
+    animation: none;
+  }
 }
 
 /* ---------- The stage ---------- */
@@ -520,7 +586,7 @@
 
 @keyframes ask {
   to {
-    outline-color: var(--c-cream);
+    outline-color: var(--hud-ink);
     transform: scale(1.06);
   }
 }
@@ -618,43 +684,6 @@
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--dur-base) var(--ease);
-}
-
-/*
- * A phone held sideways (Lane 5, the HUD's 10% ruling): one line, one chip
- * high, the way the quest chip folds. The objective is the line a player
- * acts on, so it is the one drawn; the mission's name stays in the label
- * and on the card a tap opens.
- */
-@media (max-height: 560px) and (orientation: landscape) {
-  .card {
-    gap: var(--s-1);
-    min-height: var(--chip);
-    max-width: 170px;
-    padding: 0 var(--s-2) 0 2px;
-  }
-
-  .card::after {
-    inset: calc((var(--chip) - var(--touch-min)) / 2) -4px;
-  }
-
-  .ring {
-    width: 24px;
-    height: 24px;
-  }
-
-  .kicker {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  .objective {
-    font-size: var(--t-small);
-  }
 }
 
 /* Held upright: what is said along the bottom, the answers stacked over it. */

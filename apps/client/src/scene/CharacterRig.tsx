@@ -78,11 +78,8 @@ import {
   STAGE_ROOM,
   type CharacterId,
 } from '@roomate/content';
-import {
-  CHARACTER_HEIGHT_M,
-  applyNormalisation,
-  measureNormalisation,
-} from './normaliseCharacter.ts';
+import { FirstPlaced } from './firstPlaced.ts';
+import { CHARACTER_HEIGHT_M } from './normaliseCharacter.ts';
 import { createRoomEnvironment } from './lighting/roomEnvironment.ts';
 import { CharacterEnvIntensity, CharacterSunburn } from './lighting/characterEnv.ts';
 import { debugEnabled, perfStats } from '../perf/stats.ts';
@@ -203,14 +200,6 @@ import { createFoot, reachFoot, stepFoot, type FootAim, type StepWindow } from '
 const nearPoint = new Vector3();
 const onScreen = new Vector3();
 
-/** Frames to let the mixer pose the skeleton before measuring it. */
-const SEAT_AFTER_FRAMES = 3;
-/** A measurement outside these is the unposed file, not the raccoon. */
-const MIN_PLAUSIBLE_HEIGHT = 0.3;
-const MAX_PLAUSIBLE_OFFSET = 2;
-/** Take whatever we have rather than leave a player invisible for ever. */
-const GIVE_UP_AFTER_FRAMES = 90;
-
 /**
  * Getting into bed or down onto a seat, as the outer rig stages it
  * (`bedStage.ts`, `seatStage.ts`) for the inner one to draw: which clip is
@@ -264,8 +253,7 @@ function GlbRig({
 }): React.JSX.Element {
   const wrapper = useRef<Group>(null);
   const lean = useRef<Group>(null);
-  const seated = useRef(false);
-  const framesSeen = useRef(0);
+  const first = useMemo(() => new FirstPlaced(), []);
   const renderer = useThree((state) => state.gl);
   const camera = useThree((state) => state.camera);
   const gltf = useGLTF(url);
@@ -549,36 +537,17 @@ function GlbRig({
       perfStats.nearFadeMin = Math.min(perfStats.nearFadeMin, solid.current);
     }
 
-    // Seat the model once the mixer has actually posed the skeleton. A
-    // skinning-aware bounding box read before the first clip has been applied
-    // measures whatever pose the file was left in, which for these rigs is
-    // metres from where the raccoon stands. Waiting a few frames and
-    // sanity-checking the result costs nothing and avoids a character that
-    // loads in the wrong place or at the wrong size.
-    if (!seated.current) {
-      framesSeen.current += 1;
-      if (framesSeen.current >= SEAT_AFTER_FRAMES) {
-        const n = measureNormalisation(group);
-        const plausible =
-          n.posed &&
-          n.measuredHeight > MIN_PLAUSIBLE_HEIGHT &&
-          n.offset.length() < MAX_PLAUSIBLE_OFFSET;
-        if (plausible || framesSeen.current > GIVE_UP_AFTER_FRAMES) {
-          applyNormalisation(group, n);
-          stance.current = 1;
-          seated.current = true;
-          const feet = legs[0]?.foot;
-          if (feet && lean.current) {
-            lean.current.updateWorldMatrix(true, true);
-            ankleOver.current = lean.current.worldToLocal(feet.getWorldPosition(atRoot)).y;
-            soles.current = readSoles(legs, lean.current.parent ?? lean.current);
-          }
-        }
+    /* Out of sight until he has been put where he stands (`firstPlaced.ts`), and no longer. */
+    if (first.update(group)) {
+      stance.current = 1;
+      const feet = legs[0]?.foot;
+      if (feet && lean.current) {
+        lean.current.updateWorldMatrix(true, true);
+        ankleOver.current = lean.current.worldToLocal(feet.getWorldPosition(atRoot)).y;
+        soles.current = readSoles(legs, lean.current.parent ?? lean.current);
       }
-      // Keep the raccoon out of sight until it has been seated, rather than
-      // letting a frame of the unseated pose flash up.
-      group.visible = seated.current;
     }
+    if (!first.placed) group.visible = false;
 
     const pace = paceOf(motion.current.speed, aside?.speed ?? 0);
     /* Pushing at a wall covers no floor: he stands there, he does not tread air. */
@@ -617,7 +586,7 @@ function GlbRig({
      * the group. It fades out the moment he moves, so a walk clip is never
      * fighting a stance authored for standing.
      */
-    if (seated.current) {
+    if (first.placed) {
       // The standing stabiliser is authored for the idle pose. An action clip
       // poses the whole body itself, so the stance fades out of its way.
       /* An authored clip poses the whole body from bind, so the stance and the stabiliser stand aside. */
@@ -671,8 +640,19 @@ function GlbRig({
         // parks the body on the rest pose, which this rig authored facing away
         // from the camera, so the correction fades in exactly as the stance does.
         body.rotation.y = (STAGE_FACING[characterId] ?? 0) * spineHold.current;
+        /*
+         * Weight, before the feet are held so they stay down through it: he
+         * carries himself forward at a run, and every start, stop and turn is
+         * a push his body leans into and settles from.
+         */
+        const weight = walkRig.current?.weigh(delta, speed, motion.current.facing);
+        /* Put somewhere new, facing another way: he did not turn to get there. */
+        const placed = walkRig.current?.placed ?? false;
         const turn =
-          delta > 0 ? shortestTurn(lastFacing.current, motion.current.facing) / delta : 0;
+          delta > 0 && !placed
+            ? shortestTurn(lastFacing.current, motion.current.facing) / delta
+            : 0;
+        if (placed) headLead.current = 0;
         lastFacing.current = motion.current.facing;
         turning.current = turn;
         carriedWeight.current = MathUtils.damp(
@@ -698,12 +678,6 @@ function GlbRig({
           GAIT_FEEL.headLeadRate,
           delta,
         );
-        /*
-         * Weight, before the feet are held so they stay down through it: he
-         * carries himself forward at a run, and every start, stop and turn is
-         * a push his body leans into and settles from.
-         */
-        const weight = walkRig.current?.weigh(delta, speed, motion.current.facing);
         carried.current = MathUtils.damp(
           carried.current,
           MathUtils.clamp(speed / MOVEMENT.runSpeed, 0, 1) * BODY_FEEL.leanPitchAtRun,
@@ -922,7 +896,7 @@ function GlbRig({
     /* On the move there is one clip to ask for: the walk rig blends the run into it by speed. */
     const stride = gait === 'idle' ? 'idle' : 'walk';
     const want: Pose | CharacterClip = poseBeforeMeasured(
-      seated.current,
+      first.placed,
       clipPlays && asked !== null
         ? asked
         : gait === 'idle' && acting !== null

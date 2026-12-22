@@ -272,47 +272,35 @@ export function iconSvg(padding: number): string {
   );
 }
 
-/** A simplified crown for the coin face: no jewels, fatter valleys. */
-const COIN_CROWN =
-  'M10,60L4,18C4,12 10,10 14,15L31,34L44,9C47,3 53,3 56,9L69,34L86,15C90,10 96,12 96,18L90,60Z';
+/**
+ * The one coin: the R, in the two golds of the game's own palette, as the
+ * kit's `Price` draws it on a 24 grid. `tools/guards/oneCoin.test.ts` holds
+ * the two together.
+ */
+const COIN = { face: '#ffc02e', rim: '#8a5a00' } as const;
+const COIN_R = 'M9.5 16V8h3.2a2.4 2.4 0 0 1 0 4.8H9.5m3 0 2.2 3.2';
 
-function coinDisc(cx: number, cy: number, r: number, face: boolean): string {
-  const k = r / 50;
-  const crownW = 56 * k;
-  const cs = crownW / CROWN_BOX.w;
-  const crownH = 80 * cs;
-  const crown = face
-    ? `<g transform="translate(${round(cx - crownW / 2)} ${round(cy - crownH / 2)}) scale(${round(cs)})">
-  <path d="${COIN_CROWN}" fill="${C.ink}"/>
-  <path d="${CROWN_BASE}" fill="${C.ink}"/>
-</g>`
-    : '';
+function coinDisc(cx: number, cy: number, r: number): string {
+  const k = r / 11;
   return [
-    `<circle cx="${round(cx)}" cy="${round(cy)}" r="${round(r)}" fill="${C.goldDeep}" stroke="${C.ink}" stroke-width="${round(7 * k)}"/>`,
-    `<circle cx="${round(cx)}" cy="${round(cy)}" r="${round(r - 9 * k)}" fill="url(#goldFace)" stroke="${C.ink}" stroke-width="${round(4 * k)}"/>`,
-    crown,
+    `<g transform="translate(${round(cx - 12 * k)} ${round(cy - 12 * k)}) scale(${round(k)})">`,
+    `<circle cx="12" cy="12" r="11" fill="${COIN.rim}"/>`,
+    `<circle cx="12" cy="12" r="8.5" fill="${COIN.face}"/>`,
+    `<path d="${COIN_R}" fill="none" stroke="${COIN.rim}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`,
+    '</g>',
   ].join('\n');
 }
 
 export function coinSvg(): string {
-  return svg(
-    '0 0 100 100',
-    ['<title>Coin</title>', `<defs>${GOLD_FACE_GRADIENT}</defs>`, coinDisc(50, 50, 46, true)].join(
-      '\n',
-    ),
-  );
+  return svg('0 0 100 100', ['<title>Coin</title>', coinDisc(50, 50, 48)].join('\n'));
 }
 
 export function coinStackSvg(): string {
   return svg(
     '0 0 100 118',
-    [
-      '<title>Coins</title>',
-      `<defs>${GOLD_FACE_GRADIENT}</defs>`,
-      coinDisc(50, 72, 46, false),
-      coinDisc(50, 61, 46, false),
-      coinDisc(50, 48, 46, true),
-    ].join('\n'),
+    ['<title>Coins</title>', coinDisc(50, 70, 46), coinDisc(50, 59, 46), coinDisc(50, 48, 46)].join(
+      '\n',
+    ),
   );
 }
 
@@ -321,10 +309,9 @@ export function coinPlusSvg(): string {
     '0 0 172 100',
     [
       '<title>Add coins</title>',
-      `<defs>${GOLD_FACE_GRADIENT}</defs>`,
-      coinDisc(48, 50, 46, true),
-      `<circle cx="134" cy="50" r="32" fill="url(#goldFace)" stroke="${C.ink}" stroke-width="7"/>`,
-      `<path d="M134,34V66M118,50H150" stroke="${C.ink}" stroke-width="11" stroke-linecap="round"/>`,
+      coinDisc(48, 50, 46),
+      `<circle cx="134" cy="50" r="32" fill="${COIN.face}" stroke="${COIN.rim}" stroke-width="7"/>`,
+      `<path d="M134,34V66M118,50H150" stroke="${COIN.rim}" stroke-width="11" stroke-linecap="round"/>`,
     ].join('\n'),
   );
 }

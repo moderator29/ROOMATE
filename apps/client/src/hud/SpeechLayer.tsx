@@ -10,23 +10,29 @@
  * shouted or murmured — which is the speech-container sheet's whole point:
  * a motive and a row should not arrive in the same shape.
  *
- * Two places a line can land. Your own raccoon talks over the middle of the
- * screen, clear of both thumbs, because the camera is already looking at
- * him. A roommate talks over his own head: his bubble is world-anchored the
- * same way his nameplate is, with the tail pointing down at him, so in a
- * room with three raccoons in it you can tell who said what. If two of them
- * speak at once the projector steps the second bubble up rather than letting
- * them land on each other.
+ * Everybody talks over his own head, your raccoon too: a bubble is
+ * world-anchored the same way a nameplate is, with the tail pointing down,
+ * so in a room with three raccoons in it you can tell who said what. Bubbles
+ * keep under the bars, off each other and off your raccoon's body
+ * (`overlay/bubbleLayout.ts`). A line of yours with no room over your head
+ * stands above the keys instead.
+ *
+ * A roommate who is out of shot, or whose bubble has no room, gets one short
+ * line at the edge nearest him: the newest only, never a floating bubble.
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CHARACTERS, SPEECH_TIMING, type CharacterId } from '@roomate/content';
-import { SpeechBubble } from '../ui/index.ts';
+import { SpeechBubble, vars } from '../ui/index.ts';
 import { cx } from '../ui/cx.ts';
 import { clearAnchor, setAnchor } from '../game/anchors.ts';
 import { MARGIN, applyAnchorFit, fitAnchor, type AnchorInset } from '../overlay/anchorFit.ts';
 import { safeSides } from '../overlay/safeArea.ts';
 import { rightControlRail } from '../overlay/controlRail.ts';
+import { readPlacement } from '../overlay/placements.ts';
+import { settleBubbles, type BodyBox } from '../overlay/bubbleLayout.ts';
+import { topBands } from '../overlay/topBands.ts';
+import { playerBody } from '../scene/cameraView.ts';
 import { useGameStore, type Bubble } from '../game/store.ts';
 import { useComedyView } from '../comedy/useComedyView.ts';
 import { isSelf } from '../comedy/names.ts';
@@ -38,6 +44,32 @@ const FADE_MS = 400;
 
 /** How far above a raccoon's feet his bubble floats, in metres. */
 const BUBBLE_HEIGHT = 2.15;
+
+/** The player's crown and soles, read off the glass so no line is written across him. */
+const CROWN = 'say-body-crown';
+const SOLES = 'say-body-soles';
+/** Over the ears of a grown raccoon, in metres. */
+const CROWN_HEIGHT = 1.25;
+/** Half his width, tail left out, as a share of his height on the glass. */
+const HALF_WIDTH = 0.28;
+
+function markBody(id: string, height: number): (element: HTMLSpanElement | null) => void {
+  return (element) => {
+    if (element === null) clearAnchor(id);
+    else setAnchor(id, element, () => [playerBody.x, height, playerBody.z], { measures: true });
+  };
+}
+const markCrown = markBody(CROWN, CROWN_HEIGHT);
+const markSoles = markBody(SOLES, 0);
+
+/** The player on the glass, or null while he is not in shot. */
+function bodyBox(): BodyBox | null {
+  const crown = readPlacement(CROWN);
+  const soles = readPlacement(SOLES);
+  if (crown === null || soles === null || crown.hidden || soles.hidden) return null;
+  const half = (soles.y - crown.y) * HALF_WIDTH;
+  return { left: crown.x - half, right: crown.x + half, top: crown.y, bottom: soles.y };
+}
 
 /** The actor id the simulation gives the player's own lines. */
 const LOCAL = 'local';
@@ -54,6 +86,14 @@ const FIT_MS = 180;
 /** A line on screen: the flat's own, or a comedy bit's with its own hold. */
 type Line = Bubble & { readonly holdMs?: number };
 
+/** A bubble whose speaker is in shot, and where its centre stands across the screen. */
+interface Shown {
+  readonly id: number;
+  readonly element: HTMLDivElement;
+  readonly bornAt: number;
+  readonly centre: number;
+}
+
 export function SpeechLayer(): React.JSX.Element | null {
   const flat = useGameStore((s) => s.bubbles);
   /* A bit's lines land in the same bubbles as the flat's, with their own hold. */
@@ -69,9 +109,15 @@ export function SpeechLayer(): React.JSX.Element | null {
         () => {
           setLeaving((current) => [...current, bubble.id]);
         },
-        bubble.holdMs === undefined
-          ? Math.max(0, SPEECH_TIMING.holdSeconds * 1000 - FADE_MS)
-          : Math.max(0, bubble.bornAt + bubble.holdMs - FADE_MS - performance.now()),
+        /* From when it was said, not from now: this runs again with every new
+           line, and a fresh count left the older ones to vanish unfaded. */
+        Math.max(
+          0,
+          bubble.bornAt +
+            (bubble.holdMs ?? SPEECH_TIMING.holdSeconds * 1000) -
+            FADE_MS -
+            performance.now(),
+        ),
       ),
     );
     return () => {
@@ -83,17 +129,17 @@ export function SpeechLayer(): React.JSX.Element | null {
    * A line nobody can read is not a line. If the raccoon who said it has
    * walked out of shot — behind the camera, through a door, off the side of
    * a 360px screen — his bubble is hidden where he is and the same words
-   * appear in the middle of the screen instead, with his name on them. The
+   * appear at the edge of the screen nearest him, with his name on them. The
    * anchor stays mounted and invisible so it can keep being measured;
    * without that the bubble would flap between the two places.
    */
   const [adrift, setAdrift] = useState<readonly number[]>([]);
-  const anchors = useRef(new Map<number, HTMLDivElement>());
+  const anchors = useRef(new Map<number, { element: HTMLDivElement; bornAt: number }>());
 
   /*
    * Two clocks on purpose. Where a bubble sits is written every frame, like
    * the nameplates, so it never trails the speaker across the screen edge.
-   * Whether it has given up and moved to the middle changes React state, and
+   * Whether it has given up and moved to the edge changes React state, and
    * that is sampled a few times a second instead: a bubble flicking between
    * the two places several times a second would be worse than either.
    */
@@ -124,20 +170,23 @@ export function SpeechLayer(): React.JSX.Element | null {
         right: Math.max(rightControlRail(), sheetRight, safe.right + MARGIN),
       };
       const out: number[] = [];
-      for (const [id, element] of anchors.current) {
+      const shown: Shown[] = [];
+      for (const [id, { element, bornAt }] of anchors.current) {
         const seen = fitAnchor(element, width, height, inset);
         if (!seen) {
           /*
            * Hidden by the projector with no point at all: the speaker is
            * behind the camera or out of the room. His line still has to be
-           * read, so it goes to the middle with his name on it.
+           * read, so it goes to the edge with his name on it.
            */
           if (element.style.visibility === 'hidden') out.push(id);
           continue;
         }
         const fit = applyAnchorFit(element, seen.x, seen.y, width, height, inset);
         if (fit.off) out.push(id);
+        else shown.push({ id, element, bornAt, centre: seen.x + fit.shift });
       }
+      out.push(...settle(shown, height));
       adriftNow.current = out;
     };
     frame = requestAnimationFrame(tick);
@@ -163,8 +212,9 @@ export function SpeechLayer(): React.JSX.Element | null {
         clearAnchor(key);
         return;
       }
-      anchors.current.set(bubble.id, element);
+      anchors.current.set(bubble.id, { element, bornAt: bubble.bornAt });
       setAnchor(key, element, () => {
+        if (isPlayer(bubble)) return [playerBody.x, BUBBLE_HEIGHT, playerBody.z];
         const agent = useGameStore.getState().agents.find((a) => a.id === bubble.actorId);
         return [agent?.x ?? 0, BUBBLE_HEIGHT, agent?.z ?? 0];
       });
@@ -174,15 +224,17 @@ export function SpeechLayer(): React.JSX.Element | null {
 
   if (bubbles.length === 0) return null;
 
-  const mine = bubbles.filter((bubble) => bubble.actorId === LOCAL || isSelf(bubble.actorId));
-  const theirs = bubbles.filter((bubble) => !mine.includes(bubble));
-  const stacked = [...mine, ...theirs.filter((bubble) => adrift.includes(bubble.id))];
+  /* Everybody talks over his own head, the player too. Only when there is no
+     room over his does his line stand on its own above the keys. */
+  const lost = bubbles.filter((bubble) => adrift.includes(bubble.id));
+  const mine = lost.filter(isPlayer);
+  const away = lost.filter((bubble) => !isPlayer(bubble)).at(-1);
 
   return (
     <>
-      {stacked.length === 0 ? null : (
+      {mine.length === 0 ? null : (
         <div className={styles.selfBubbles} data-testid="speech-layer">
-          {stacked.map((bubble) => (
+          {mine.map((bubble) => (
             <span
               key={bubble.id}
               className={cx(styles.bubbleSlot, leaving.includes(bubble.id) && styles.bubbleOut)}
@@ -198,33 +250,94 @@ export function SpeechLayer(): React.JSX.Element | null {
         </div>
       )}
 
-      {theirs.length === 0 ? null : (
-        <div className={styles.sayLayer} data-testid="speech-world">
-          {theirs.map((bubble) => (
-            <div
-              key={bubble.id}
-              className={cx(
-                styles.worldAnchor,
-                styles.sayAnchor,
-                leaving.includes(bubble.id) && styles.bubbleOut,
-              )}
-              ref={anchor(bubble)}
-              data-testid={`say-${bubble.actorId}`}
-              /* Already read out from the stack copy when it is adrift. */
-              aria-hidden={adrift.includes(bubble.id)}
-            >
-              <SpeechBubble
-                text={bubble.text}
-                tail="centre"
-                tone={bubble.tone}
-                {...speakerOf(bubble.actorId)}
-              />
-            </div>
-          ))}
-        </div>
+      {away === undefined ? null : (
+        <p
+          key={away.id}
+          className={cx(styles.edgeLine, leaving.includes(away.id) && styles.bubbleOut)}
+          data-side={sideOf(away.actorId)}
+          data-testid="speech-edge"
+          style={vars({ '--accent': speakerOf(away.actorId).colour ?? 'currentColor' })}
+        >
+          <b>{speakerOf(away.actorId).speaker ?? ''}</b> {away.text}
+        </p>
       )}
+
+      <div className={styles.sayLayer} data-testid="speech-world">
+        <span className={styles.bodyMark} ref={markCrown} aria-hidden />
+        <span className={styles.bodyMark} ref={markSoles} aria-hidden />
+        {bubbles.map((bubble) => (
+          <div
+            key={bubble.id}
+            className={cx(
+              styles.worldAnchor,
+              styles.sayAnchor,
+              leaving.includes(bubble.id) && styles.bubbleOut,
+            )}
+            ref={anchor(bubble)}
+            data-testid={`say-${bubble.actorId}`}
+            /* Already read out from the edge line when it is adrift. */
+            aria-hidden={adrift.includes(bubble.id)}
+          >
+            <SpeechBubble
+              text={bubble.text}
+              tail="centre"
+              tone={bubble.tone}
+              {...speakerOf(bubble.actorId)}
+            />
+          </div>
+        ))}
+      </div>
     </>
   );
+}
+
+function isPlayer(bubble: Bubble): boolean {
+  return bubble.actorId === LOCAL || isSelf(bubble.actorId);
+}
+
+/**
+ * Lets the layout owner place the bubbles that are in shot, newest first, and
+ * says which had no room.
+ */
+function settle(shown: readonly Shown[], height: number): readonly number[] {
+  if (shown.length === 0) return [];
+  const newestFirst = [...shown].sort((a, b) => b.bornAt - a.bornAt);
+  /* Measured on the anchor, which no drop moves: a bubble easing into place
+     reports a half-way top, and reading that back see-saws. */
+  const boxes = newestFirst.map(({ element, centre }) => {
+    const half = element.offsetWidth / 2;
+    const { top, height: tall } = element.getBoundingClientRect();
+    return { left: centre - half, right: centre + half, top, height: tall };
+  });
+  const tops = settleBubbles(boxes, topBands(), gameFloor(height), bodyBox());
+  const crowded: number[] = [];
+  tops.forEach((top, index) => {
+    const one = newestFirst[index];
+    const box = boxes[index];
+    if (one === undefined || box === undefined) return;
+    if (top === null) {
+      one.element.style.setProperty('--off', '1');
+      crowded.push(one.id);
+    } else {
+      one.element.style.setProperty('--drop', `${(top - box.top).toFixed(0)}px`);
+    }
+  });
+  return crowded;
+}
+
+/** Where the game area ends: at an open sheet along the bottom, or the action keys. */
+function gameFloor(height: number): number {
+  const sheet = document.querySelector('[data-testid="comedy-choice"]')?.getBoundingClientRect();
+  if (sheet !== undefined && sheet.left < window.innerWidth / 2) return sheet.top;
+  const keys = document.querySelector('[data-testid="hud-actions"]')?.getBoundingClientRect();
+  return keys === undefined || keys.height === 0 ? height : keys.top;
+}
+
+/** Which edge of the screen an out-of-shot speaker is nearest. */
+function sideOf(actorId: string): 'left' | 'right' {
+  const at = readPlacement(`plate-${actorId}`);
+  if (at === null) return 'left';
+  return at.x < window.innerWidth / 2 ? 'left' : 'right';
 }
 
 /**

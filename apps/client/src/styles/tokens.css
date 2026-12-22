@@ -415,6 +415,8 @@
    * pay for every frame. Gold is the one thing to do, or a thing earned.
    */
   --hud-glass: color-mix(in srgb, var(--rm-ink-900) 90%, transparent);
+  /* What stands all the time, thinner than what is being read. */
+  --hud-still: var(--rm-surface-over);
   --hud-glass-press: var(--rm-ink-900);
   --hud-raised: var(--rm-ink-700);
   --hud-edge: transparent;
@@ -424,9 +426,21 @@
   --hud-gold: var(--rm-gold-500);
   --hud-gold-press: var(--rm-gold-600);
   --hud-gold-ink: var(--rm-ink-900);
+  /* The finish: light along the top edge, a near and a far shadow, pressed in. */
+  --hud-rim: inset 0 1px 0 color-mix(in srgb, var(--rm-day-0) 13%, transparent);
+  --hud-gold-rim:
+    inset 0 1px 0 color-mix(in srgb, var(--rm-day-0) 62%, transparent),
+    inset 0 -2px 0 var(--rm-gold-600),
+    0 6px 18px -6px color-mix(in srgb, var(--rm-gold-500) 50%, transparent);
+  --hud-shadow: 0 1px 2px rgb(5 10 23 / 40%), var(--shadow-ambient);
+  --hud-pressed: inset 0 2px 5px rgb(5 10 23 / 45%);
   --hud-radius: var(--rm-r-m);
   /* What a HUD key is drawn at; a thumb still gets 44. */
   --hud-key: var(--rm-ctl-s);
+  /* The side of the small map's window (`hud/hudSlots.ts`). */
+  --hud-map: 96px;
+  /* And of the driving map's, over its 48 px strip. */
+  --hud-drive: 144px;
   --shadow-card: 0 var(--bevel-h) 0 rgb(5 10 23 / 55%), var(--shadow-ambient);
   --shadow-lift: 0 14px 34px rgb(5 10 23 / 55%);
   --shadow-glow: 0 0 24px rgb(255 255 255 / 14%);
@@ -584,4 +598,12 @@ html[data-motion='reduced'] {
   :root {
     --bar-key: 48px;
   }
+}
+
+/*
+ * What has just changed: solid, a step lighter than the glass. Named on the
+ * ink and not at the root, where the kit's raised surface is white.
+ */
+[data-rm='ink'] {
+  --hud-lift: var(--rm-surface-raised);
 }

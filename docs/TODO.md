@@ -11,7 +11,9 @@ Priority A, the core experience:
   - [x] A standing clip of his own for each of the cast (`adcd813c`, on the lane)
   - [ ] Sleep: rebuilt in beats with the bed's own duvet (`84c6dd29`, on the lane); waiting to be accepted and merged (ledger A-024)
   - [x] On `d22-walk`, not merged: walk-to reaches everything on the grid; feet held; weight in starts, stops and turns (A-026, A-028); a manner per raccoon (A-027); a notice queue; passing close; the body for heavy carrying
-  - [ ] Carrying across the flat: `bins-out` holds the bag only while he stands at the bin, so nobody ever walks with one. The sim has to keep `held` on the way to the chute; the walk is ready for it (`ladenManner`)
+  - [x] What he picks up stays in his paw while he walks (`TAKEN_ALONG`): the bin bag to the front door, a mug to the sink. Placeholder: put down early it eases away and leaves nothing on the floor, and only the player keeps things yet, not the roommates.
+  - [x] Kerbs, front steps, shadow discs on their owner's own ground (`marketRowGround`); a raccoon put somewhere new lets go of his feet at once (`walk/placed.ts`).
+  - [ ] Two-paw things (everyday's tray): arm swing off, set after the life layer. Tower Quay kerbs: no walkable scene to check them in yet.
   - [ ] Next, none started: walk to stand onto `standClipFor` once motion's branch and the walk meet; chores (A-029); one action system that sends `claim` and `release` (A-030); sitting poses per seat (A-025); faces (A-032)
 - [ ] `controls` (B): the "moves by itself" report traced and fixed with tests; camera framing and distance per device; zoom; interior and exterior transitions; wall and roof fading
   - [x] "Moves by itself": ten causes fixed, on the base (`docs/team/controls-report.md`, `tests/e2e/controls-rest.spec.ts`, merge `2ab06c3b`)
@@ -98,6 +100,7 @@ The site and the standing review:
   - [ ] The flat's rooms rebuilt: bigger, different rooms, quality furnishings; no room anywhere left at the look he scored 1.2 (A-188, A-189)
   - [ ] Roads, malls, the train and the beach from his 2 to 8 or 9 (A-190)
   - [ ] Legs on the sofa as he pictured them (A-177); everyday actions with real hands, drinking from a bottle (A-182)
+    - Drinking, a mug, a sandwich and led kitchen tools are done; the two-paw tray, the step stool and the rest are open, with next steps, in `docs/team/handoff/everyday.md` (22 December).
   - [ ] A written plan for a world of thousands of places, each area with its own look (A-180, A-181)
   - [ ] Driving from inside the car (A-184); the car bug he sent (A-185)
   - [ ] An answer to "is this character too big" (A-178) and to "any questions for me" (A-175)
@@ -121,10 +124,21 @@ Brief: the shared look, then the first journey. Rule: `docs/design/SYSTEM.md`. R
 - [ ] `docs/refs/library/`: reference library, one section per lane
 - [ ] Sweep: pause, settings, dialogs, toasts onto the kit (agree with the HUD lane first)
 - [ ] Older `ui/` kit, `--c-*` tokens, Baloo 2 and Nunito deleted when the last screen has moved
+
 # WORLD (lane `t22-world`, from 22 December 2026)
 
 Founder: `docs/refs/chat-prompts/2026-12-22-living-universe-transformation.md`. Audit: `docs/team/world-audit.md`.
 
+- [ ] Loft 3B, the rebuilt home (`docs/design/LOFT-3B-PLAN.md`)
+  - [x] The kit: wall treatments per room, ceiling per interior, lamps by the hour, rooms drawn only in view
+  - [x] The living room's first view (6.5 from the lead and the coordinator), then reframed: two storeys, gallery, street outside, real fire, quiet rug (`docs/screens/t22-world/loft/`)
+  - [x] Three places in the living room: fire and sofa, puzzle table, games corner under a clock that tells the game's time; coats, mirror and bicycle in the hall; proof through the game's own camera at 20 percent
+  - [x] The kitchen's first view: range, hood, sink and washing-up, island, floor, clock (`docs/screens/t22-world/loft/kitchen-*`)
+  - [ ] The rest of the kitchen, to the reach rules in the plan (0.60 m tops, 0.08 m from the edge, a place for the step stool)
+  - [ ] Swap `outdoorHour` for the shared winter clock when it is on the base, and `LOFT_CUT` for lane bodies' table
+  - [ ] A stair and a second floor in the sim, so the gallery can be walked (needs a ruling)
+  - [ ] The rest of the living room (south and east sides), then the kitchen under the cooker rule, on the lead's word
+  - [ ] The leaning sofa pose from `t22-motion`; the seat figures from `REST` when `d21-bodies` lands
 - [x] Audit of the street, homes, shops and the flat, with pictures (`docs/screens/t22-world/audit/`)
 - [x] Prop builder: turned, bent and eased shapes; a triangle ceiling for the flat
 - [x] Flat 3B close-range props rebuilt: coat stand, stools, pouf, WC, basin, desk, mug, bottle

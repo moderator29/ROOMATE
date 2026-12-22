@@ -5,7 +5,7 @@
 }
 
 .run {
-  height: 220svh;
+  height: 145svh;
 }
 
 .stage {
@@ -50,9 +50,8 @@
   margin-top: 0.2em;
 }
 
-/* The page ends here, under the dock at its tallest. */
-.final .under {
-  padding-bottom: calc(var(--site-dock) + 24px);
+.stage .again {
+  margin: 0.7em auto 0;
 }
 
 .stage .create {

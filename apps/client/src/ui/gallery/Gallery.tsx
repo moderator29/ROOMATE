@@ -23,7 +23,6 @@ import {
 } from '../icons/index.ts';
 import {
   ActionTag,
-  AlertCard,
   Avatar,
   Badge,
   ChipIcon,
@@ -543,7 +542,7 @@ export function Gallery(): React.JSX.Element {
       </Row>
 
       <Row title="In the flat">
-        <div className={styles.hud}>
+        <div className={styles.hud} data-rm="ink">
           <PlayerListPanel players={PLAYERS} capacity={4} />
           <QuestCard
             name="Pay the rent"
@@ -552,12 +551,6 @@ export function Gallery(): React.JSX.Element {
             reward="120"
             open
             onToggle={noop}
-          />
-          <AlertCard
-            title="Rent due soon"
-            countdown="Two days left"
-            actionLabel="View"
-            onAction={() => {}}
           />
           <div className={styles.wrap}>
             <ActionTag
@@ -719,9 +712,6 @@ export function Gallery(): React.JSX.Element {
             anchor="centre"
             title="Move with the stick"
             line="Drag the circle on the left to walk around the flat."
-            stepNumber={2}
-            stepCount={4}
-            progressLabel="Step 2 of 4"
             actionLabel="Got it"
             onAction={() => {}}
             skipLabel="Skip the tour"

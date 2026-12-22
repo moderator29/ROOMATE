@@ -1,12 +1,11 @@
 /**
- * The streak chip on the status edge (IDENTITY.md §7), from the last answer
- * the account server sent (stored as `roomate.streak.v1`). Without an
- * account server in this build the chip says it is not synced, and nothing
- * is paid: the milestone card appears only for an answer with a ledger id,
- * which `state/dailyStreak.test.ts` and `tools/db/streaks.test.sql` prove.
+ * The days played on the status edge (IDENTITY.md §7), from the count the
+ * device keeps (`roomate.streak.v1`). There is no account server in this
+ * build, so the chip says it is not synced, and nothing is asked of one.
  */
 
 import { test, expect, type Page } from '@playwright/test';
+import { answerAnyBeat } from './helpers/comedy.ts';
 import { jpegShot } from './helpers/jpegShot.ts';
 
 const PROFILE = JSON.stringify({
@@ -29,7 +28,7 @@ const TODAY_SCRIPT = `Math.floor((Date.now() / 60000 - new Date().getTimezoneOff
  * software-rendered machine shared with other jobs that alone took most of
  * the default 30 seconds (53 seconds seen, 15 December).
  */
-test.describe.configure({ timeout: 120_000 });
+test.describe.configure({ timeout: 160_000 });
 
 async function openWith(page: Page, back: number, current: number): Promise<void> {
   await page.addInitScript(`
@@ -40,6 +39,8 @@ async function openWith(page: Page, back: number, current: number): Promise<void
   `);
   await page.goto('/#play');
   await expect(page.getByTestId('hud')).toBeVisible({ timeout: 30_000 });
+  /* The opening beat puts the chip away until it is answered. */
+  await answerAnyBeat(page);
 }
 
 /** The top row carries the chip; held upright it is in the "How you are" card. */
@@ -54,12 +55,12 @@ test('the chip shows the kept count, and steps aside for the phone', async ({ pa
   const view = page.viewportSize();
   if (!view) throw new Error('This spec needs a fixed viewport.');
   const size = `${String(view.width)}x${String(view.height)}`;
-  await openWith(page, 0, 7);
+  await openWith(page, 0, 12);
   await showStreak(page);
 
   const chip = page.getByTestId('streak-chip');
   await expect(chip).toBeVisible();
-  await expect(chip).toHaveAttribute('data-count', '7');
+  await expect(chip).toHaveAttribute('data-count', '12');
   await expect(chip).toHaveAttribute('data-kept', 'yes');
   await expect(chip).toHaveAccessibleName(/Not synced yet/);
   const box = await chip.boundingBox();
@@ -89,12 +90,10 @@ test('the chip shows the kept count, and steps aside for the phone', async ({ pa
   await expect(chip).toHaveCount(0);
 });
 
-test('a streak that can no longer be carried shows zero, never red', async ({ page }) => {
-  await openWith(page, 3, 9);
+test('days away take nothing off the count', async ({ page }) => {
+  /* An old save: nine in a row a month ago, and twelve at its best. */
+  await openWith(page, 30, 9);
   await showStreak(page);
   const chip = page.getByTestId('streak-chip');
-  await expect(chip).toHaveAttribute('data-count', '0');
-  const colour = await chip.evaluate((node) => getComputedStyle(node).color);
-  const [r = 0, g = 0, b = 0] = (colour.match(/\d+/g) ?? []).map(Number);
-  expect(r - Math.min(g, b)).toBeLessThan(40);
+  await expect(chip).toHaveAttribute('data-count', '12');
 });

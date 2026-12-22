@@ -11,6 +11,7 @@
  */
 import { mkdir } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
+import { openVerbs } from './helpers/verbs.ts';
 
 const OUT = 'docs/screens/hud';
 
@@ -90,7 +91,7 @@ test('the doing card fits the screen, walking over and doing it', async ({ page 
    * is not this card's, and a spec that cannot start is a spec that proves
    * nothing.
    */
-  await page.getByTestId('action-button').click({ timeout: 30_000 });
+  await openVerbs(page);
   await page
     .getByTestId('verb-sheet')
     .getByTestId('choice-far')

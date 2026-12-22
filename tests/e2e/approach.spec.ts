@@ -76,7 +76,8 @@ test('the wheel walks the raccoon across the flat and then does the chore', asyn
 
   // ...and the walk ends in the action it was for.
   const running = page.getByTestId('action-running');
-  await expect(running).toBeVisible({ timeout: 30_000 });
+  /* He walks there first, and a page drawn a frame a second takes minutes over a few metres. */
+  await expect(running).toBeVisible({ timeout: 150_000 });
   await expect(running).toContainText('Doing now');
   // One percentage on screen, not two: the ring no longer prints a figure.
   await expect(running).not.toContainText('%');
@@ -108,6 +109,7 @@ test('the action cards read at this size', async ({ page }, testInfo) => {
   await expect(page.getByTestId('action-approaching')).toBeVisible({ timeout: 10_000 });
   await page.screenshot({ path: `docs/screens/approach-walking-${size}.jpg` });
 
-  await expect(page.getByTestId('action-running')).toBeVisible({ timeout: 30_000 });
+  /* He walks there first, and a page drawn a frame a second takes minutes over a few metres. */
+  await expect(page.getByTestId('action-running')).toBeVisible({ timeout: 150_000 });
   await page.screenshot({ path: `docs/screens/approach-doing-${size}.jpg` });
 });

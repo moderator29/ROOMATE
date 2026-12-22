@@ -145,6 +145,12 @@ describe('a gift goes through', () => {
     expect(reviewGift(ask())).toEqual({ ok: true, gift: brew });
   });
 
+  it('whatever their connection is called: an id may start with a dash', () => {
+    for (const toId of ['-x7Kq2LmP', '_b3TzR9wQ']) {
+      expect(reviewGift(ask({ toId })).ok, toId).toBe(true);
+    }
+  });
+
   it('again, once the cooldown has passed', () => {
     const from = noteGift(freshSocial(NOW), 'bbbbbbbbb', brew.amountMinor, NOW);
     expect(reviewGift(ask({ from, now: NOW + GIFT_GUARD.cooldownMs })).ok).toBe(true);

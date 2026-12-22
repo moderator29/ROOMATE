@@ -78,6 +78,29 @@
     var(--focus-ring);
 }
 
+/* One column: the same width, flush with the screen's edge, nearest first. */
+.column .item {
+  left: var(--column-edge, 0);
+  justify-content: flex-start;
+  width: 144px;
+  transform: translate(-100%, calc(-50% + var(--y)));
+  animation-name: climb;
+}
+
+.column .item[data-leaving] {
+  animation-name: sink;
+}
+
+:global(html[data-stick='right']) .column .item {
+  left: calc(var(--column-edge, 0px) * -1);
+  transform: translate(0, calc(-50% + var(--y)));
+}
+
+/* Back into the key they came from, all together. */
+.wheel .item[data-leaving] {
+  animation: flyBack var(--motion-exit) var(--ease-exit) forwards;
+}
+
 .icon {
   display: grid;
   place-items: center;
@@ -88,6 +111,27 @@
   position: fixed;
   inset: 0;
   z-index: -1;
+}
+
+@keyframes climb {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+
+@keyframes sink {
+  to {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+
+@keyframes flyBack {
+  to {
+    transform: translate(-50%, -50%) scale(0.6);
+    opacity: 0;
+  }
 }
 
 @keyframes fly {
@@ -104,32 +148,6 @@
     transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(1);
     opacity: 1;
   }
-}
-
-/*
- * The quieter centre. One screen, one gold: in the flat the gold belongs to
- * the contextual action pill, which changes with where the raccoon stands
- * and is the thing being asked for. The wheel is a menu of other verbs, so
- * it keeps the shape and the bevel and gives up the colour.
- */
-.centreNight {
-  background: var(--c-night-lift);
-  color: var(--c-cream);
-  box-shadow:
-    0 var(--bevel-h) 0 var(--c-night-deep),
-    var(--shadow-ambient);
-}
-
-.centreNight:active {
-  box-shadow:
-    0 0 0 var(--c-night-deep),
-    var(--shadow-press);
-}
-
-.centreNight:focus-visible {
-  box-shadow:
-    0 var(--bevel-h) 0 var(--c-night-deep),
-    var(--focus-ring);
 }
 
 /* Drawn at its size, pressed at 44 at least (design system v2). */

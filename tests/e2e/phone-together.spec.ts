@@ -57,7 +57,8 @@ async function player(
 async function openMessages(page: Page): Promise<void> {
   await page.bringToFront();
   await page.getByTestId('phone-key').click();
-  await page.getByTestId('phone-app-messages').click();
+  await page.getByTestId('phone-place-mates').click();
+  await page.getByRole('tab', { name: /^Messages/ }).click();
   await expect(page.getByTestId('phone-threads')).toBeVisible();
 }
 

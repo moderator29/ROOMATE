@@ -28,6 +28,7 @@ import {
   type Bounds,
   type CrowdSnapshot,
   type CrowdState,
+  type CrowdCastSpot,
   type CrowdVehicle,
   type SimClock,
   signalSeconds,
@@ -39,6 +40,7 @@ import type { RideLink } from './rideLink.ts';
 import { Breath } from '../winter/Breath.tsx';
 import { Lamps } from './Lamps.tsx';
 import { createPassers } from './passers.ts';
+import { andTownsfolk, givenRoom } from './givenRoom.ts';
 import { useWorldLoad } from '../../perf/worldLoad.ts';
 import { districtRoads } from '../road/districtRoads.ts';
 import { pedCrossings } from '../road/pedCrossings.ts';
@@ -46,13 +48,9 @@ import { createSnowCrew } from './snowCrew.ts';
 import { createTerrace } from './terrace.ts';
 import { createArrivalRoom } from './arrivalRoom.ts';
 import { createCounterQueue } from './counterQueue.ts';
+import { createRoundLens } from './sidestep.ts';
 import { createNudges } from './nudge.ts';
-import {
-  reportCharacters,
-  spotsOfKind,
-  useCharacterSource,
-  type CharacterSpot,
-} from '../presence/characterSpots.ts';
+import { reportCharacters, useCharacterSource } from '../presence/characterSpots.ts';
 import { vehicleFootprints } from '../presence/vehicleFootprints.ts';
 import { useCrowdLite } from './useCrowdLite.ts';
 
@@ -197,11 +195,12 @@ export function CityLife({
   );
   const queueNear = useRef<CrowdPerson[]>([]);
   const room = useMemo(() => createArrivalRoom(), []);
+  const roundLens = useMemo(() => createRoundLens(), []);
   const nudges = useMemo(() => createNudges(), []);
   const clock = useRef<SimClock>(start);
   const people = useRef<readonly CrowdPerson[]>([]);
   const vehicles = useRef<CrowdVehicle[]>([]);
-  const cast = useRef<CharacterSpot[]>([]);
+  const cast = useRef<CrowdCastSpot[]>([]);
   /* Where the crowd stands, for the traffic to stop short of. */
   const presence = useCharacterSource('crowd');
   /* Each citizen's role, so the renderer can cast them as the right raccoon. */
@@ -238,8 +237,8 @@ export function CityLife({
       dtSeconds: dt,
       weather,
       vehicles: asCrowdVehicles(vehicleFootprints(), vehicles.current),
-      /* The roommates playing a scene here: walked round, never through, never hidden. */
-      cast: spotsOfKind('staged', cast.current),
+      /* The roommates playing a scene here, and the players: walked round, never through. */
+      cast: givenRoom(cast.current),
     });
     const simMs = performance.now() - began;
     cost.current.total += simMs;
@@ -253,7 +252,11 @@ export function CityLife({
       hour,
       viewer: viewerRef.current,
       vehicles: vehicles.current,
-      cast: cast.current,
+      cast: andTownsfolk(
+        andTownsfolk(cast.current, stepped.snapshot.people, viewerRef.current),
+        queueNear.current,
+        viewerRef.current,
+      ),
       weather: stepped.snapshot.weather,
       snow: snowCrew,
       wet: isWetWeather(stepped.snapshot.weather.id),
@@ -285,7 +288,9 @@ export function CityLife({
     for (const person of sittersNear.current) all.push(person);
     for (const person of queueNear.current) all.push(person);
     /* Nobody on the spot he lands on. */
-    room.step(all, viewerRef.current, LOOK, dt);
+    room.step(all, viewerRef.current, LOOK, dt, useWorldLoad.getState().stage === 'ready');
+    /* And nobody walks through the camera. */
+    roundLens.step(all, camera.position, LOOK, dt);
     reportCharacters(presence, all);
     /* Whoever an impatient car has crept up on, hopping back and telling it off. */
     nudges.step(all, vehicles.current, frozen ? 0 : dt);

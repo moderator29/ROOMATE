@@ -288,6 +288,12 @@ export const ROOM_FRAME = {
 
 export const CAMERA_FEEL = {
   /**
+   * The camera watches his drawn body rather than the mover while the two
+   * are within this of each other, in metres: a seat or a bed is a step
+   * away, never a room away.
+   */
+  bodyFollowWithin: 2.5,
+  /**
    * Wheel and trackpad sensitivity, in ladder levels per pixel of `deltaY`.
    * A notch of a mouse wheel is about 120 pixels, so it moves roughly a
    * third of a level: four notches climb from the flat to the building. A
@@ -627,25 +633,42 @@ export const CAMERA_STREET = {
  * is cut to a stub. The high view stays for the map stops (building and up).
  */
 export const CAMERA_INDOOR = {
+  /*
+   * The framing, per hold, as data. The numbers at this level are a wide
+   * screen's: a phone held sideways, a tablet on its side, a desktop.
+   * `upright` is a phone held upright. Between the two shapes the rig
+   * blends (`indoorLens` in `scene/cameraFraming.ts`), so a tablet held
+   * upright is mostly the upright camera.
+   *
+   * The target at every hold is the same: the raccoon whole in frame at a
+   * quarter to a third of the screen's height at the resting stop, with the
+   * room and its far wall ahead of him. On a wide screen that used to be a
+   * 34 degree look-down, which the ceiling held to a 2.8 m arm: he stood
+   * half the screen tall (measured 22 December). A shallower look lets the
+   * arm run to 5 m under the same ceiling.
+   */
   /** Degrees below the horizon. */
-  pitch: 34,
-  /** Vertical field of view, in degrees: wide, so a room reads from inside it. */
+  pitch: 18,
+  /** Vertical field of view, in degrees. */
   fov: 58,
   /** The point on him the camera aims at, above the floor, in metres. */
-  aimHeight: 0.85,
+  aimHeight: 0.9,
+  /** The arm's length at the room stop and at the close stop, in metres, before the ceiling limits it. */
+  roomArm: 5,
+  closeArm: 3,
+  /**
+   * How far the aim stands to the side of him, in metres, toward the action
+   * keys, so he stands a little toward the stick's side and the gold key's
+   * column is clear of him. None on a wide screen, where there is room.
+   */
+  sideShift: 0,
+  /**
+   * A phone held upright: a wider lens and a higher aim. Looking down 20
+   * degrees lets the arm run to nearly 4 m under the ceiling.
+   */
+  upright: { pitch: 20, fov: 70, aimHeight: 1.15, roomArm: 4.2, closeArm: 2.6, sideShift: 0.3 },
   /** How far under the ceiling the lens stays, in metres. */
   ceilingClearance: 0.3,
-  /**
-   * A phone held upright: a wider lens, a shallower look and a higher aim.
-   * At the sideways numbers the ceiling held the lens 2.9 m off and he stood
-   * two fifths of the screen tall over bare floor. Looking down only 20
-   * degrees lets the same arm run to nearly 4 m under the same ceiling, so
-   * he is about a fifth of the screen with the room and its far wall ahead.
-   */
-  upright: { pitch: 20, fov: 70, aimHeight: 1.15 },
-  /** The arm's length at the room stop and at the close stop, in metres, before the ceiling limits it. */
-  roomArm: 4.2,
-  closeArm: 2.6,
   /** The shortest the arm is ever pulled in to, in metres; nearer than this he fills the lens. */
   minArm: 1.2,
   /** In fast, out slow, as on the street: milliseconds to pull in and to ease back out. */
@@ -778,6 +801,16 @@ export const CAMERA_FOREGROUND = {
   nearSpread: 0.45,
   /** The clearing eases in over this many metres, so a piece does not pop as he walks. */
   nearSoft: 0.5,
+  /**
+   * The piece he is using is never taken away under him, but if it stands in
+   * the way it lets him show through: a sofa seen from behind, with him on it.
+   */
+  inUse: 0.42,
   /** How long a piece takes to go and come back, in milliseconds. Nothing pops. */
   easeMs: 220,
+} as const;
+
+/** Where the player's own zoom is kept between rooms and sessions (`scene/camera/zoomMemory.ts`). */
+export const CAMERA_MEMORY = {
+  storageKey: 'roomate.camera.v1',
 } as const;

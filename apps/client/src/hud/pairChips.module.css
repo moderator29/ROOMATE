@@ -49,7 +49,7 @@
   border: 0;
   border-radius: 10px;
   background: var(--hud-glass);
-  box-shadow: var(--shadow-ambient);
+  box-shadow: var(--hud-rim), var(--hud-shadow);
   color: var(--hud-ink);
   font-family: var(--font-display);
   font-size: var(--t-small);
@@ -94,6 +94,11 @@
   transform: rotate(180deg);
 }
 
+/* Out of the layout as it folds, so the key under it never jumps. */
+.sheet {
+  max-width: 100%;
+}
+
 /* One plate for the whole list, not one per row. */
 .stack {
   width: 208px;
@@ -102,10 +107,9 @@
   padding: var(--s-1);
   border-radius: 14px;
   background: var(--hud-glass-press);
-  box-shadow: var(--shadow-ambient);
+  box-shadow: var(--hud-rim), var(--hud-shadow);
   list-style: none;
   pointer-events: auto;
-  animation: chipsIn var(--dur-base) var(--ease);
 }
 
 .row {
@@ -181,8 +185,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dock,
-  .stack {
+  .dock {
     animation: none;
   }
 }

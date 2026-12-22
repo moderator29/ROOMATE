@@ -123,15 +123,18 @@ for (const ending of ENDINGS) {
     const sheet = page.getByTestId('comedy-choice');
     await expect(sheet).toBeVisible({ timeout: 720_000 });
     await expect(on).toHaveAttribute('data-phase', 'choosing');
-    for (const kind of ENDINGS) {
-      await expect(page.getByTestId(`comedy-answer-${kind}`)).toBeVisible();
-    }
+    /* Four stand on the sheet; the fifth is behind the last key. */
+    await expect(sheet.getByRole('button')).toHaveCount(5);
     await expectFeetOnFloor(page);
     if (ending === 'amends') {
       await page.waitForTimeout(2_500);
       await jpegShot(page, `${OUT}/${size}-2-freeze.jpg`);
     }
 
+    await page.getByTestId('comedy-answer-more').click();
+    for (const kind of ENDINGS) {
+      await expect(page.getByTestId(`comedy-answer-${kind}`)).toBeVisible();
+    }
     await page.getByTestId(`comedy-answer-${ending}`).click();
     await expect(sheet).toBeHidden();
     await expect(on).toHaveAttribute('data-phase', 'ending', { timeout: 10_000 });

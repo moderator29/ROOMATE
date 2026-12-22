@@ -44,7 +44,7 @@ test.describe('asset gallery', () => {
   // Playwright wants a destructured first argument even when no fixture is used.
   // eslint-disable-next-line no-empty-pattern
   test.beforeEach(({}, testInfo) => {
-    test.skip(testInfo.project.name === 'phone-upright', 'the gallery is a landscape tool');
+    test.skip(testInfo.project.name.includes('upright'), 'the gallery is a landscape tool');
     mkdirSync(OUT, { recursive: true });
   });
 

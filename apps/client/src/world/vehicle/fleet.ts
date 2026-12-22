@@ -31,6 +31,7 @@ import {
   type Texture,
 } from 'three';
 import {
+  STREET_CARS_SERVED,
   VEHICLE_FINISH,
   VEHICLE_LOOK,
   VEHICLE_MODELS,
@@ -41,7 +42,7 @@ import {
 } from '@roomate/content';
 import type { BuiltVehicle, WheelMount } from './geometry/carBody.ts';
 import { vehicleGeometry } from './geometry/catalog.ts';
-import { carWheel, spokedWheel } from './geometry/wheel.ts';
+import { carWheel, spokedWheel, type WheelDetail } from './geometry/wheel.ts';
 import type { DrawnVehicle, VehicleLamps } from './drawn.ts';
 import {
   bodyMaterial,
@@ -174,7 +175,7 @@ export class VehicleFleet {
   private readonly glow: VehicleGlow;
   private readonly kinds = new Map<VehicleKindId, KindIds>();
   private readonly waiting = new Set<VehicleKindId>();
-  private readonly wheelIds: Readonly<Record<'near' | 'far' | 'spoked', number>>;
+  private readonly wheelIds: Readonly<Record<WheelDetail | 'spoked' | 'spokedFar', number>>;
   private readonly slots: {
     readonly body: number;
     readonly glass: number;
@@ -207,8 +208,10 @@ export class VehicleFleet {
     this.wheels = new Batch(capacity * WHEELS_PER_SLOT, wheel, emptyGeometry('paint', true), true);
     this.wheelIds = {
       near: this.wheels.add(carWheel('near')),
+      mid: this.wheels.add(carWheel('mid')),
       far: this.wheels.add(carWheel('far')),
       spoked: this.wheels.add(spokedWheel()),
+      spokedFar: this.wheels.add(spokedWheel('far')),
     };
     const pad = new PlaneGeometry(1, 1);
     pad.rotateX(-Math.PI / 2);
@@ -240,6 +243,7 @@ export class VehicleFleet {
       this.lamps.mesh,
       this.glass.mesh,
     );
+    if (!STREET_CARS_SERVED) return;
     void loadStreetCars()
       .then((cars) => {
         if (this.disposed) return;
@@ -487,7 +491,7 @@ export class VehicleFleet {
         this.place(this.lamps, ids.lamps, kind.lamps[lod], vehicleMatrix);
         this.lamps.mesh.setColorAt(ids.lamps, encodeLamps(vehicle.lamps, blinkOn));
       }
-      this.writeWheels(ids.wheels, kind, vehicle, lod);
+      this.writeWheels(ids.wheels, kind, vehicle, lod, away);
       this.writeShadow(slot, kind);
       this.writeDriver(slot, vehicle, away);
       this.writeMarks(slot, vehicle, null, away < VEHICLE_LOOK.detailM);
@@ -520,8 +524,13 @@ export class VehicleFleet {
     kind: KindIds,
     vehicle: DrawnVehicle,
     lod: Lod,
+    away: number,
   ): void {
-    const geometry = kind.spoked ? this.wheelIds.spoked : this.wheelIds[lod];
+    const beside = away < VEHICLE_LOOK.wheelM;
+    const plain = lod === 'near' ? 'mid' : 'far';
+    const geometry = kind.spoked
+      ? this.wheelIds[beside ? 'spoked' : 'spokedFar']
+      : this.wheelIds[beside && lod === 'near' ? 'near' : plain];
     const spin = vehicle.spin ?? 0;
     const steer = vehicle.steer ?? 0;
     ids.forEach((id, k) => {

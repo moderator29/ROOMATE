@@ -43,6 +43,7 @@ import {
   covered,
   fitted,
   openEdges,
+  capsOf,
   under,
   withoutCaps,
   type ClothSurface,
@@ -149,10 +150,11 @@ function redrawBody(body: SkinnedMesh, state: Dressed): void {
 const UNDER = new Map<string, Uint8Array>();
 
 /**
- * A jacket over a shirt: the shirt is drawn only where the jacket is not
- * over it (its open front, a collar above the lapels), exactly as a body is
- * under cloth. Each inner garment is drawn from its own vertices with the
- * covered triangles left out.
+ * A jacket over a shirt: the shirt is drawn whole under it and the picture's
+ * depth sorts the two, so the lapel's line across the shirt is clean. Only
+ * what of the shirt would come through the jacket is left out (`under`).
+ * Each inner garment is drawn from its own vertices with those triangles
+ * left out; the caps that close its cuffs are always kept.
  */
 function relayer(state: Dressed): void {
   const outers = [...state.cloths].filter(([itemId]) => LIFTED_OUTER.has(itemId));
@@ -172,9 +174,9 @@ function relayer(state: Dressed): void {
       }
       return mask;
     });
-    /* The inner cloth's caps are not in its fitted surface: they stay, at the end of the index. */
+    /* Its caps are not cloth another garment lies on: they are kept as they are. */
     const solid = inner.fit.cloth.index;
-    const kept: number[] = [];
+    const kept: number[] = Array.from(inner.fit.caps);
     for (let t = 0; t < solid.length / 3; t += 1) {
       if (masks.some((mask) => mask[t] === 1)) continue;
       kept.push(solid[t * 3] ?? 0, solid[t * 3 + 1] ?? 0, solid[t * 3 + 2] ?? 0);
@@ -229,6 +231,8 @@ interface Fit {
   readonly hides: Uint8Array;
   /** The fitted cloth as numbers, for laying another garment over it. */
   readonly cloth: SkinnedSurface & ClothSurface;
+  /** The triangles that close its hems and cuffs, which are not in `cloth`. */
+  readonly caps: Uint32Array;
 }
 
 /** By the wearer's geometry and the garment: every clone of one raccoon shares a fit. */
@@ -293,6 +297,7 @@ function fit(
   geometry.computeBoundingSphere();
 
   const solid = withoutCaps(index, uvs);
+  const caps = capsOf(index, uvs);
   const fittedCloth = {
     position,
     index: solid,
@@ -305,7 +310,7 @@ function fit(
     const shoes = meshPart(shoesOf, 'shoes');
     /* A list made for another model would leave the wrong triangles out. */
     if (shoes === undefined || shoes.length !== bodyIndex.count / 3) return null;
-    return { geometry, hides: shoes, cloth: fittedCloth };
+    return { geometry, hides: shoes, cloth: fittedCloth, caps };
   }
   const hides = covered(
     {
@@ -319,7 +324,7 @@ function fit(
     fittedCloth,
     openEdges(position, solid),
   );
-  return { geometry, hides, cloth: fittedCloth };
+  return { geometry, hides, cloth: fittedCloth, caps };
 }
 
 /* ------------------------------------------------------------------ */

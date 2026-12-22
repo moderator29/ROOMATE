@@ -1027,6 +1027,19 @@ export function withoutCaps(
   index: ArrayLike<number>,
   uv: ArrayLike<number>,
 ): Uint32Array<ArrayBuffer> {
+  return split(index, uv, false);
+}
+
+/** The caps alone: the triangles `withoutCaps` leaves out. */
+export function capsOf(index: ArrayLike<number>, uv: ArrayLike<number>): Uint32Array<ArrayBuffer> {
+  return split(index, uv, true);
+}
+
+function split(
+  index: ArrayLike<number>,
+  uv: ArrayLike<number>,
+  caps: boolean,
+): Uint32Array<ArrayBuffer> {
   const kept: number[] = [];
   for (let t = 0; t < index.length; t += 3) {
     const a = index[t] ?? 0;
@@ -1037,7 +1050,7 @@ export function withoutCaps(
       uv[a * 2] === uv[c * 2] &&
       uv[a * 2 + 1] === uv[b * 2 + 1] &&
       uv[a * 2 + 1] === uv[c * 2 + 1];
-    if (!same) kept.push(a, b, c);
+    if (same === caps) kept.push(a, b, c);
   }
   return Uint32Array.from(kept);
 }

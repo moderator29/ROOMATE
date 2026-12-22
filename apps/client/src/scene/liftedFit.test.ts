@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  capsOf,
   carry,
   covered,
   fitted,
@@ -193,5 +194,6 @@ describe('caps and collars', () => {
     const index = [0, 1, 2, 3, 4, 5];
     const uv = [0, 0, 1, 0, 0, 1, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5];
     expect(Array.from(withoutCaps(index, uv))).toEqual([0, 1, 2]);
+    expect(Array.from(capsOf(index, uv))).toEqual([3, 4, 5]);
   });
 });

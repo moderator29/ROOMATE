@@ -48,9 +48,9 @@
 
 .light {
   position: relative;
-  min-height: 300px;
-  padding: 26px var(--site-gutter) 176px;
-  margin: 6px calc(-1 * var(--site-gutter)) 24px;
+  min-height: 270px;
+  padding: 20px var(--site-gutter) 122px;
+  margin: 2px calc(-1 * var(--site-gutter)) 8px;
   background: linear-gradient(var(--site-snow), var(--site-pearl-light) 60%);
   color: var(--site-ink);
   overflow: hidden;
@@ -76,8 +76,8 @@
 .caught {
   position: absolute;
   right: 4%;
-  bottom: -150px;
-  width: 232px;
+  bottom: -166px;
+  width: 208px;
   height: auto;
   animation: caught var(--motion-cinema) var(--ease-enter);
 }
@@ -143,5 +143,22 @@
   .light,
   .caught {
     animation: none;
+  }
+}
+
+/* A small phone: the next question still shows above the dock. */
+@media (max-width: 700px) and (max-height: 780px) {
+  .kitchen {
+    padding-top: 64px;
+  }
+
+  .light {
+    padding-top: 14px;
+    padding-bottom: 88px;
+  }
+
+  .caught {
+    bottom: -180px;
+    width: 180px;
   }
 }

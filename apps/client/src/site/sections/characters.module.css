@@ -37,7 +37,7 @@
   right: 0;
   left: 0;
   margin: 0;
-  color: var(--site-snow-shade);
+  color: var(--site-noon);
   font-family: var(--site-font-display);
   font-size: min(24rem, 21vw, calc(122vw / var(--letters)));
   font-weight: 900;
@@ -342,44 +342,14 @@
 }
 
 .habits p {
-  max-width: 44ch;
-  margin: 0 0 16px;
-  color: var(--site-text-soft);
-  font-size: var(--site-t-body);
-  line-height: 1.5;
-}
-
-.habits dl {
-  display: grid;
-  gap: 10px;
-  max-width: 420px;
+  max-width: 16ch;
   margin: 0;
-}
-
-.habits dl > div {
-  display: grid;
-  grid-template-columns: 96px 1fr;
-  align-items: center;
-  font-size: var(--site-t-small);
-}
-
-.habits dd {
-  height: 10px;
-  margin: 0;
-  border-radius: 5px;
-  background: var(--site-snow-shade);
-  overflow: hidden;
-}
-
-.habits dd::before {
-  content: '';
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--site-ink);
-  transform: scaleX(var(--level));
-  transform-origin: 0 50%;
-  transition: transform var(--motion-smooth) var(--ease-enter);
+  font-size: var(--site-t-heading);
+  font-stretch: 112%;
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
 }
 
 .keys {
@@ -427,8 +397,7 @@
   }
 
   .body,
-  .stage,
-  .habits dd::before {
+  .stage {
     transition: none;
   }
 }
@@ -459,18 +428,34 @@
     pointer-events: none;
   }
 
+  /* Morning through the window, slanted across the floor they queue on. */
   .stage {
-    margin-top: 92px;
+    margin-top: 24px;
   }
 
+  .stage::before {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 27%;
+    width: 46%;
+    background:
+      linear-gradient(90deg, transparent 48.5%, var(--site-snow) 48.5% 51.5%, transparent 51.5%),
+      linear-gradient(transparent 44%, var(--site-snow) 44% 47%, transparent 47%),
+      color-mix(in srgb, var(--site-snow-shade) 62%, var(--site-snow));
+    content: '';
+    transform: skewX(-17deg);
+  }
+
+  /* Between the two who wait, never behind them. */
   .name {
     top: auto;
     bottom: 5%;
-    font-size: min(30rem, 24vw, calc(150vw / var(--letters)));
+    font-size: min(21rem, 21vw, calc(88vw / var(--letters)));
   }
 
   .body {
-    transform: scale(0.44);
+    transform: scale(0.4);
   }
 
   .about {
@@ -483,10 +468,6 @@
     width: calc(clamp(260px, 21vw, 380px) + var(--site-gutter));
     margin: 0;
     padding-left: 0;
-  }
-
-  .habits p {
-    margin-bottom: 12px;
   }
 
   .keys {

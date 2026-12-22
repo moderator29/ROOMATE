@@ -10,8 +10,9 @@
  */
 
 import { BufferAttribute, BufferGeometry, Color } from 'three';
-import { TOWER_FACADES, TOWER_NIGHT, type TowerFacade } from '@roomate/content';
+import { MERGED_TILES, TOWER_FACADES, TOWER_NIGHT, type TowerFacade } from '@roomate/content';
 import { outlineOf, type TowerBox } from '@roomate/world';
+import { tileGeometry } from '../../perf/tileGeometry.ts';
 import { paintHash } from './paintHash.ts';
 
 interface Arrays {
@@ -342,7 +343,7 @@ function garden(out: Arrays, box: TowerBox): void {
   }
 }
 
-function finish(out: Arrays): BufferGeometry {
+function finish(out: Arrays): readonly BufferGeometry[] {
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new BufferAttribute(new Float32Array(out.position), 3));
   geometry.setAttribute('normal', new BufferAttribute(new Float32Array(out.normal), 3));
@@ -355,18 +356,18 @@ function finish(out: Arrays): BufferGeometry {
       1,
     ),
   );
-  geometry.computeBoundingSphere();
-  return geometry;
+  return tileGeometry(geometry, MERGED_TILES.tileM, MERGED_TILES.wholeUnder);
 }
 
+/** Each material's faces, cut into tiles the camera can leave undrawn (`perf/tileGeometry.ts`). */
 export interface TowerGeometries {
-  readonly facades: ReadonlyMap<TowerFacade, BufferGeometry>;
-  readonly metal: BufferGeometry;
-  readonly glow: BufferGeometry;
+  readonly facades: ReadonlyMap<TowerFacade, readonly BufferGeometry[]>;
+  readonly metal: readonly BufferGeometry[];
+  readonly glow: readonly BufferGeometry[];
   /** Planted roofs. */
-  readonly matte: BufferGeometry;
+  readonly matte: readonly BufferGeometry[];
   /** The stone that stands proud of the facades: piers and ledges. */
-  readonly stone: BufferGeometry;
+  readonly stone: readonly BufferGeometry[];
 }
 
 /** Crown lights: warm white, the city's gold, and a cool cyan, by tower. */
@@ -430,7 +431,7 @@ export function towerGeometries(boxes: readonly TowerBox[]): TowerGeometries {
     sides(glow, box, 0, 0, 0, 0, shade);
     lid(glow, box, shade);
   }
-  const built = new Map<TowerFacade, BufferGeometry>();
+  const built = new Map<TowerFacade, readonly BufferGeometry[]>();
   for (const [facade, arrays] of facades) built.set(facade, finish(arrays));
   return {
     facades: built,

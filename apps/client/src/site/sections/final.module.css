@@ -27,6 +27,13 @@
   bottom: var(--site-dock);
 }
 
+/* Higher up the heap, where it is narrower. */
+@media (min-aspect-ratio: 1/1) {
+  .words .lede {
+    max-width: 11.5em;
+  }
+}
+
 .create {
   min-height: 56px;
 }
@@ -40,7 +47,7 @@
   align-items: center;
   width: calc(50% + 0.5px);
   background:
-    linear-gradient(transparent 55%, color-mix(in srgb, var(--site-night-1) 55%, transparent)),
+    linear-gradient(transparent 50%, color-mix(in srgb, var(--site-night-1) 60%, transparent)),
     var(--site-evening);
   color: var(--site-gold);
   backface-visibility: hidden;
@@ -58,38 +65,138 @@
   transform-origin: 100% 50%;
 }
 
-/* Four recessed panels, lit from the crack between the doors. */
+/* Raised panels: a groove round each, lit along the edge that faces the glass. */
 .left::before,
 .right::before,
 .left::after,
 .right::after {
   position: absolute;
-  right: 13%;
-  left: 13%;
+  right: 15%;
+  left: 15%;
+  background: linear-gradient(
+    168deg,
+    var(--site-evening-shade),
+    var(--site-evening) 46%,
+    color-mix(in srgb, var(--site-evening) 62%, var(--site-night-1))
+  );
   box-shadow:
-    inset 0 0 0 2px var(--site-night-1),
-    inset 0 14px 22px -8px var(--site-night-1),
-    0 3px 0 0 var(--site-evening-shade);
+    inset 0 3px 0 0 color-mix(in srgb, var(--site-sky) 55%, transparent),
+    inset 0 0 0 3px color-mix(in srgb, var(--site-night-1) 45%, transparent),
+    0 0 0 12px color-mix(in srgb, var(--site-night-1) 52%, var(--site-evening)),
+    0 0 0 15px color-mix(in srgb, var(--site-sky) 26%, var(--site-evening));
   content: '';
 }
 
 .left::before,
 .right::before {
-  top: 8%;
-  bottom: 71%;
+  top: 23%;
+  bottom: 43%;
 }
 
 .left::after,
 .right::after {
-  top: 71%;
+  top: 64%;
   bottom: 14%;
+}
+
+/* The glass over the panels, with the morning already on the other side. */
+.lamp {
+  position: absolute;
+  top: 5%;
+  right: 15%;
+  left: 15%;
+  height: 12%;
+  background:
+    linear-gradient(90deg, transparent 49%, var(--site-night-2) 49% 51%, transparent 51%),
+    linear-gradient(112deg, transparent 58%, var(--site-pearl-light) 58% 70%, transparent 70%),
+    linear-gradient(var(--site-sunrise-shade), var(--site-sunrise));
+  box-shadow:
+    0 0 0 12px color-mix(in srgb, var(--site-night-1) 52%, var(--site-evening)),
+    0 0 90px 10px color-mix(in srgb, var(--site-sunrise) 34%, transparent);
+}
+
+/* A lever on its plate. */
+.handle {
+  position: absolute;
+  z-index: 2;
+  top: 60%;
+  width: 26px;
+  height: 92px;
+  border-radius: 13px;
+  background: linear-gradient(90deg, var(--site-snow), var(--site-text-faint));
+  box-shadow: 0 8px 16px color-mix(in srgb, var(--site-night-1) 60%, transparent);
+}
+
+.handle::after {
+  position: absolute;
+  top: 22px;
+  width: 84px;
+  height: 18px;
+  border-radius: 9px;
+  background: linear-gradient(var(--site-snow), var(--site-text-faint));
+  box-shadow: 0 8px 10px color-mix(in srgb, var(--site-night-1) 55%, transparent);
+  content: '';
+}
+
+.left .handle {
+  right: 3%;
+}
+
+.left .handle::after {
+  right: 4px;
+}
+
+.right .handle {
+  left: 3%;
+}
+
+.right .handle::after {
+  left: 4px;
+}
+
+/* The letterbox: something is always stuck in it. */
+.letters {
+  position: absolute;
+  z-index: 2;
+  bottom: 24%;
+  left: 50%;
+  width: min(200px, 48%);
+  height: 40px;
+  border-radius: 6px;
+  background: linear-gradient(var(--site-snow), var(--site-text-faint));
+  box-shadow: 0 6px 14px color-mix(in srgb, var(--site-night-1) 60%, transparent);
+  transform: translateX(-50%);
+}
+
+.letters::before {
+  position: absolute;
+  inset: 11px 14px;
+  border-radius: 3px;
+  background: var(--site-night-1);
+  content: '';
+}
+
+.letters::after {
+  position: absolute;
+  top: 16px;
+  left: 24%;
+  width: 46%;
+  height: 58px;
+  background: linear-gradient(var(--site-plaster-shade), var(--site-pearl-light) 30%);
+  box-shadow: 0 6px 12px color-mix(in srgb, var(--site-night-1) 50%, transparent);
+  content: '';
+  transform: rotate(-5deg);
 }
 
 .left b,
 .right b {
   position: relative;
   z-index: 1;
-  font-size: min(46vw, 92svh);
+  margin-bottom: 20svh;
+  font-size: min(30vw, 62svh);
+  text-shadow:
+    0 0.03em 0 var(--site-gold-deep),
+    0 0.07em 0.12em var(--site-night-1);
   font-stretch: var(--site-wide);
   font-weight: 900;
   line-height: 1;
@@ -117,7 +224,18 @@
 @media (max-aspect-ratio: 1/1) {
   .left b,
   .right b {
-    font-size: 62vw;
+    font-size: 56vw;
+  }
+}
+
+/* A phone on its side: smaller fittings, and no room for the post. */
+@media (max-height: 560px) {
+  .handle {
+    scale: 0.62;
+  }
+
+  .letters {
+    display: none;
   }
 }
 

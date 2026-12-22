@@ -193,6 +193,8 @@ export interface NewsItem {
   readonly title: string;
   readonly body: string;
   readonly image: string;
+  /** The same picture cut upright, for the side of a desk. */
+  readonly tall?: string;
 }
 
 /** Real updates from the studio's own log (docs/DECISIONS.md), newest first. */
@@ -207,7 +209,8 @@ export const NEWS = {
       dateTime: '2026-12-21',
       title: 'Hold your phone however you like',
       body: 'The game now plays upright. Turn the phone sideways if you want more city.',
-      image: '/media/reel/flat.webp',
+      image: '/media/landing/news-upright.webp',
+      tall: '/media/landing/news-upright-tall.webp',
     },
     {
       id: 'sleet',
@@ -223,7 +226,7 @@ export const NEWS = {
       dateTime: '2026-12-16',
       title: 'Seats at raccoon knee height',
       body: 'Trains and planes now seat every raccoon at its own size, from the check-in desk to the window seat.',
-      image: '/media/reel/gate.webp',
+      image: '/media/reel/check-in.webp',
     },
     {
       id: 'bosslady',

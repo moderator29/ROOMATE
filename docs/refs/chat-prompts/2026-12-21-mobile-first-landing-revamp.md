@@ -9,3 +9,7 @@ Condensed from his chat message, in his words where quoted.
 - Films: every fault he reported (sitting legs in or on cushions, bodies and faces passing through seats and each other, knocking) fixed, then the films rendered again and sent.
 - Earlier the same week: raccoons walk through closed doors and stand in the middle of a door (17 December); in-game talking noises go (17 December).
 - Team: at most 9 agents, two or more on the landing page, nobody idle, new messages join the queue, everything cross-checked and audited twice.
+
+## Follow-up, the same night (word for word)
+
+"Bro tell the landing page agent to change the entire looks of the entire landing page like nothing in looks fronted to look similar in anyway this time should be next gen flows vibes entirely clean wide and be thinking of many many up to 59 recommendations that would make it so fucking amazing worry investing on okay ?"

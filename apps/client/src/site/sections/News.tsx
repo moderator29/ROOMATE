@@ -4,11 +4,14 @@
  * picture. Real notes from the studio's own log, newest first.
  */
 
-import { NEWS } from '../copy/story.ts';
+import { NEWS, type NewsItem } from '../copy/story.ts';
 import { cx } from '../../ui/cx.ts';
 import { SectionHead } from './SectionHead.tsx';
 import shared from './sections.module.css';
 import styles from './news.module.css';
+
+/** Where the open story's picture fills the right of the screen (`news.module.css`). */
+const DESK = '(min-width: 1000px) and (min-aspect-ratio: 1/1)';
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -22,7 +25,7 @@ export function News(): React.JSX.Element {
     <section id="s-news" className={cx(shared.section, styles.news)} aria-labelledby="news-title">
       <div className={cx(shared.inner, styles.inner)}>
         <SectionHead id="news-title" title={NEWS.title} />
-        {NEWS.items.map((item, index) => (
+        {(NEWS.items as readonly NewsItem[]).map((item, index) => (
           <details key={item.id} name="news" className={styles.item} open={index === 0}>
             <summary className={styles.headline}>
               <h3 className={styles.title}>{item.title}</h3>
@@ -32,7 +35,10 @@ export function News(): React.JSX.Element {
               </time>
             </summary>
             <div className={styles.story}>
-              <img src={item.image} alt="" loading="lazy" decoding="async" />
+              <picture>
+                {item.tall === undefined ? null : <source media={DESK} srcSet={item.tall} />}
+                <img src={item.image} alt="" loading="lazy" decoding="async" />
+              </picture>
               <p>{item.body}</p>
             </div>
           </details>

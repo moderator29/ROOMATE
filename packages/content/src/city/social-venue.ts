@@ -490,6 +490,7 @@ const OBJECTS: readonly InteriorObjectDef[] = [
 export const THE_LONG_NIGHT: InteriorDef = {
   id: 'the-long-night',
   name: 'The Long Night',
+  style: 'bar',
   width: WIDTH,
   depth: DEPTH,
   cellSize: 0.25,

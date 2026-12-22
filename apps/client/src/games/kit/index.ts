@@ -8,5 +8,7 @@ export { GameScreen, type GameEnd, type GameScreenProps, type GameTalk } from '.
 export type { GameResult } from './ResultCard.tsx';
 export type { GameControl, GameSpec, GameStrip, GameWords } from './spec.ts';
 export type { GameHandle, GameSpot } from './handle.ts';
+export { Feet, Limbs, type FeetBody, type FootSpot } from './feet.ts';
 export { ease, pawTargets, react, standing, type Reaction } from './cast.ts';
+export { facedBox } from './faced.ts';
 export { Dress, Steam, type DressProps } from './Dress.tsx';

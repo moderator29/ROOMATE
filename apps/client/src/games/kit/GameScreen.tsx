@@ -17,6 +17,7 @@ import { Button, ErrorState, IconButton, LoadingState, Surface } from '../../kit
 import { Pause, X } from '../../ui/icons/index.ts';
 import { cx } from '../../ui/cx.ts';
 import { haptic } from '../../ui/haptics.ts';
+import { SpeechBubble } from '../../ui/SpeechBubble.tsx';
 import { ErrorBoundary } from '../../ui/ErrorBoundary.tsx';
 import { useReducedMotion } from '../../ui/index.ts';
 import { useGameBests } from '../../state/gameBests.ts';
@@ -45,6 +46,18 @@ export interface GameTalk {
   readonly pop: (text: string, tone?: Tone) => void;
   /** A line along the top about how it is going. */
   readonly say: (line: string) => void;
+  /** A bubble over somebody in the scene, by the name it gave them in `heads`. */
+  readonly speak: (who: string, line: string) => void;
+}
+
+/** Half the widest bubble and a margin: it slides to stay on the glass, and its tail slides back. */
+const BUBBLE_KEEPS_IN = 97;
+
+interface Bubble {
+  readonly line: string;
+  readonly x: number;
+  readonly y: number;
+  readonly tail: number;
 }
 
 export interface GameEnd {
@@ -54,14 +67,21 @@ export interface GameEnd {
 
 export interface GameScreenProps<State, Event> {
   readonly game: GameSpec<State, Event>;
-  /** Names the first run, for its seed: the shift and the day it is worked. */
+  /** What the first run's dice are thrown from. Only a seed: never an id to pay on. */
   readonly runId: string;
+  /** Lines over the start button: whose vans these are, what this run is for. */
+  readonly notes?: readonly string[];
   readonly onEvent?: (event: Event, talk: GameTalk) => void;
   readonly result: (end: State, about: GameEnd) => GameResult;
   /** The first run is over and the player is leaving. Once, instead of `onLeave`. */
   readonly onFirst: (end: State) => void;
-  /** Left before a first run was finished. */
-  readonly onLeave: () => void;
+  /**
+   * What comes after the first run, drawn in the card's place with the scene
+   * still behind it: a payslip. Set it once `onFirst` has been called.
+   */
+  readonly after?: React.ReactNode;
+  /** Left before a first run was finished. `begun` is false if it never started. */
+  readonly onLeave: (begun: boolean) => void;
   /** It cannot be drawn on this device: the job is done another way. */
   readonly onBroken: () => void;
   /** The scene. `calm` when less motion is asked for. */
@@ -85,9 +105,11 @@ function lookOf<State, Event>(game: GameSpec<State, Event>, state: State): Look 
 export function GameScreen<State, Event>({
   game,
   runId,
+  notes = [],
   onEvent,
   result,
   onFirst,
+  after,
   onLeave,
   onBroken,
   children,
@@ -102,6 +124,7 @@ export function GameScreen<State, Event>({
   const [pops, setPops] = useState<readonly Pop[]>([]);
   const popId = useRef(0);
   const [line, setLine] = useState<string | null>(null);
+  const [bubble, setBubble] = useState<Bubble | null>(null);
   const [count, setCount] = useState(0);
   const [end, setEnd] = useState<State | null>(null);
   const [newBest, setNewBest] = useState(false);
@@ -184,6 +207,16 @@ export function GameScreen<State, Event>({
     };
   }, [line]);
 
+  useEffect(() => {
+    if (bubble === null) return undefined;
+    const timer = window.setTimeout(() => {
+      setBubble(null);
+    }, GAME_KIT.lineSeconds * 1000);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [bubble]);
+
   const refresh = useCallback(
     (state: State) => {
       const next = lookOf(game, state);
@@ -206,6 +239,14 @@ export function GameScreen<State, Event>({
         }, GAME_KIT.popSeconds * 1000);
       },
       say: setLine,
+      speak: (who, line) => {
+        const head = handle.heads.get(who);
+        const spot = head === undefined ? undefined : handle.onGlass?.(head);
+        if (spot === undefined) return;
+        const wide = document.documentElement.clientWidth;
+        const x = Math.max(BUBBLE_KEEPS_IN, Math.min(wide - BUBBLE_KEEPS_IN, spot.x));
+        setBubble({ line, x, y: spot.y, tail: spot.x - x });
+      },
     });
   };
 
@@ -236,14 +277,16 @@ export function GameScreen<State, Event>({
     setEnd(null);
     setNewBest(false);
     setLine(null);
+    setBubble(null);
     begin();
   };
 
   const leave = (): void => {
     if (first.current !== null) onFirst(first.current);
-    else onLeave();
+    else onLeave(handle.run.tick > 0);
   };
 
+  const card = end === null ? null : result(end, { practice: round > 0 });
   const { strip, control, act } = look;
   const { words, id } = game;
 
@@ -325,7 +368,7 @@ export function GameScreen<State, Event>({
             label={stage === 'ready' ? GAME_KIT_COPY.leave : GAME_KIT_COPY.pause}
             variant="secondary"
             onClick={() => {
-              if (stage === 'ready') onLeave();
+              if (stage === 'ready') onLeave(false);
               else setStage('paused');
             }}
             testId={`${id}-pause`}
@@ -348,6 +391,23 @@ export function GameScreen<State, Event>({
           </span>
         ))}
       </div>
+
+      {bubble !== null && stage === 'playing' ? (
+        <div
+          key={`${bubble.line}${String(bubble.x)}`}
+          className={styles.said}
+          style={
+            {
+              left: bubble.x,
+              top: bubble.y,
+              '--tail': `${String(bubble.tail)}px`,
+            } as React.CSSProperties
+          }
+          data-testid={`${id}-said`}
+        >
+          <SpeechBubble text={bubble.line} tail="centre" />
+        </div>
+      ) : null}
 
       {line !== null && stage === 'playing' ? (
         <p className={styles.word} role="status" data-testid={`${id}-word`}>
@@ -391,6 +451,13 @@ export function GameScreen<State, Event>({
           ) : null}
           {stage === 'ready' ? (
             <>
+              {notes.length === 0 ? null : (
+                <div className={styles.first} data-testid={`${id}-notes`}>
+                  {notes.map((note) => (
+                    <p key={note}>{note}</p>
+                  ))}
+                </div>
+              )}
               <p className={styles.how}>
                 <span className={styles.byThumb}>{words.how}</span>
                 <span className={styles.byKeys}>{words.howKeys}</span>
@@ -425,18 +492,20 @@ export function GameScreen<State, Event>({
         </div>
       ) : null}
 
-      {stage === 'done' && end !== null ? (
-        <div className={styles.over}>
-          <ResultCard
-            id={id}
-            result={result(end, { practice: round > 0 })}
-            finish={words.finish}
-            score={strip.score}
-            best={best}
-            newBest={newBest}
-            onAgain={again}
-            onDone={leave}
-          />
+      {stage === 'done' && card !== null ? (
+        <div className={cx(styles.over, card.clear === true && styles.clear)}>
+          {after ?? (
+            <ResultCard
+              id={id}
+              result={card}
+              finish={words.finish}
+              score={strip.score}
+              best={best}
+              newBest={newBest}
+              onAgain={again}
+              onDone={leave}
+            />
+          )}
         </div>
       ) : null}
     </Surface>

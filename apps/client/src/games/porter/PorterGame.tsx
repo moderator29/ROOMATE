@@ -7,12 +7,15 @@
  */
 
 import {
+  GAME_KIT_COPY,
   PORTER,
   PORTER_COPY,
-  PORTER_LINES,
+  PORTER_SAID,
   formatNumber,
   type BeatGrade,
   type CharacterId,
+  type PlayedFor,
+  type PorterSaid,
 } from '@roomate/content';
 import { PORTER_RULES, type PorterEvent, type PorterState } from '@roomate/sim';
 import { haptic } from '../../ui/haptics.ts';
@@ -42,7 +45,13 @@ const SPEC: GameSpec<PorterState, PorterEvent> = {
   }),
 };
 
-function happened(event: PorterEvent, { pop, say }: GameTalk): void {
+/** One of the lines for this, and the one after it next time. */
+function said(speak: GameTalk['speak'], lines: readonly PorterSaid[], turn: number): void {
+  const one = lines[turn % lines.length];
+  if (one !== undefined) speak(one.who, one.line);
+}
+
+function happened(event: PorterEvent, { pop, speak }: GameTalk): void {
   switch (event.kind) {
     case 'throw':
       return;
@@ -64,13 +73,11 @@ function happened(event: PorterEvent, { pop, say }: GameTalk): void {
     case 'topple':
       playSound('clatter');
       haptic('error');
-      pop(PORTER_COPY.toppled, 'bad');
+      /* No word over it: somebody in the bay says it instead. */
+      said(speak, PORTER_SAID.toppled, event.lost.length);
       return;
-    case 'van': {
-      const lines = PORTER_LINES[event.grade];
-      const line = lines[event.van % lines.length];
-      if (line !== undefined) say(line);
-    }
+    case 'van':
+      said(speak, PORTER_SAID[event.grade], event.van);
   }
 }
 
@@ -97,10 +104,14 @@ function resultOf(end: PorterState, practice: boolean): GameResult {
 
 export interface PorterGameProps {
   readonly characterId: CharacterId;
-  /** What this run is, for its seed: the shift and the day it is worked. */
-  readonly runId: string;
+  /** What the vans are shuffled from, and the day it names. */
+  readonly seed: string;
+  readonly day: number;
+  readonly playedFor: PlayedFor;
   /** The shift's own run is over: one grade a van. Called once. */
   readonly onShift: (grades: readonly BeatGrade[]) => void;
+  /** The slip, once the shift has been settled: read over the bay. */
+  readonly after?: React.ReactNode;
   readonly onLeave: () => void;
   /** The bay cannot be drawn on this device: the shift is worked another way. */
   readonly onBroken: () => void;
@@ -108,20 +119,28 @@ export interface PorterGameProps {
 
 export function PorterGame({
   characterId,
-  runId,
+  seed,
+  day,
+  playedFor,
   onShift,
+  after,
   onLeave,
   onBroken,
 }: PorterGameProps): React.JSX.Element {
   return (
     <GameScreen
       game={SPEC}
-      runId={runId}
+      runId={seed}
+      notes={[
+        PORTER_COPY.today.replace('{day}', formatNumber(day)),
+        GAME_KIT_COPY.playedFor[playedFor],
+      ].filter((one) => one !== null)}
       onEvent={happened}
-      result={(end, { practice }) => resultOf(end, practice)}
+      result={(end, { practice }) => resultOf(end, practice || playedFor !== 'wage')}
       onFirst={(end) => {
         onShift(end.results.map((one) => one.grade));
       }}
+      after={after}
       onLeave={onLeave}
       onBroken={onBroken}
     >

@@ -19,6 +19,7 @@ export const LOOK = {
   tower: '#39466f',
   towerLit: '#ffd58c',
   ring: '#ffc02e',
+  haze: '#ffe2a6',
   pigeon: '#7d8799',
   pigeonNeck: '#4f7a78',
 } as const;

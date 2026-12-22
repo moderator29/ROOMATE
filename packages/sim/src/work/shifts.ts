@@ -164,14 +164,26 @@ export function canTakeOddJob(job: OddJobDef, standing: WorkStanding): WorkOffer
 }
 
 /**
- * The id of one shift worked: the same however often it is asked for.
- *
- * A shift can be worked once in a game day, so the shift and the day name it.
- * It is written in the characters the purse takes for an intent id, and it is
- * what the server will settle the wage on, once.
+ * What a shift pays someone with this many shifts behind them here, on time
+ * and off the Roster: the figure a rank is worth.
  */
-export function shiftRunId(shiftId: string, day: number): string {
-  return `shift-${shiftId}-day-${String(day)}`;
+export function wageAt(shift: ShiftDef, shiftsHere: number): number {
+  return payForShift(shift, {
+    minutesLate: 0,
+    grades: [],
+    rostered: false,
+    played: true,
+    shiftsHere,
+  }).payMinor;
+}
+
+/**
+ * What a played shift's dice are thrown from: the same shift on the same day
+ * is the same three vans. A seed and nothing else. It is not an id to pay on:
+ * a player who starts again is on day one twice.
+ */
+export function shiftSeed(shiftId: string, day: number): string {
+  return `${shiftId}:${String(day)}`;
 }
 
 /* ------------------------------------------------------------------ beats */

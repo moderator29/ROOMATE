@@ -5,13 +5,20 @@ export const GAME_KIT = {
   readEvery: 3,
   /** The hand's place is a whole number from minus this to this. */
   handSteps: 100,
-  /** Pixels of thumb from the middle to the end: a comfortable half-swing. */
-  thumbReach: 130,
+  /**
+   * Pixels of thumb from the middle to the end. A slide is a comfortable
+   * half-swing; a stir goes all the way round, so its ring is as small as
+   * the one drawn.
+   */
+  thumbReach: { slide: 130, stir: 62 },
   /** Seconds a word stands over the game. */
   popSeconds: 0.9,
   /** Seconds a line about how it is going stays up. */
   lineSeconds: 2.3,
 } as const;
+
+/** What a run is for. The purse says which before it starts; each is a way to play, none is a telling-off. */
+export type PlayedFor = 'wage' | 'practice' | 'best';
 
 export const GAME_KIT_COPY = {
   leave: 'Walk out',
@@ -20,4 +27,9 @@ export const GAME_KIT_COPY = {
   best: 'Your best',
   newBest: 'New best',
   again: 'Go again',
+  playedFor: {
+    wage: null,
+    practice: 'Practice run. You still learn.',
+    best: 'Just for the glory.',
+  } satisfies Readonly<Record<PlayedFor, string | null>>,
 } as const;

@@ -55,23 +55,26 @@ Was a form with three questions. Now a game: the flatmate in the van lobs crates
 | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `packages/sim/src/work/shifts.ts`, `payForShift`           | `played: true` makes the quality share 100, for coins and for experience. Shifts answered on the card are as they were                                                                                                                              |
 | `apps/client/src/screens/work/workStore.ts`, `playedShift` | Sets `played` on the run and calls the existing `finishShift`, once. That moves what it always moved: the wage into the Jar on the device, experience, `coinsEarnedMinor`, minutes on the clock, the day's shift count, shifts worked at that place |
-| `PaySlipCard.tsx`                                          | Draws the stamp for a played shift, and no "How it went" percentage                                                                                                                                                                                 |
+| `PlayedSlip.tsx`                                           | Draws a played shift's slip: the stamp, the listed wage running up, the rank and its rise                                                                                                                                                           |
 | `apps/client/src/state/gameBests.ts`                       | A best score. Not money, pays nothing, never leaves the device                                                                                                                                                                                      |
 
 Tests: `shifts.test.ts` ("a shift played as a game": best and worst run pay the same coins and experience, at every rank, and the same as plain grades on the card) and `playedShift.test.ts` (the same through the real store, and a second call pays nothing).
 
 **What exists already.** `packages/sim/src/purse/starter.ts` (the same file on `t22-backend`) prices two earnings, `chore` and `day-bonus`. There is nothing for a shift on either branch.
 
-**The request, for the backend lane:**
+**The payment is the backend lane's.** Its path makes the payment id, random for each run, and settles the wage. This lane's request that the shift and the day name the payment was wrong and is withdrawn: a player who starts again is on day one twice. `finishShift` stays the one call at the end.
 
-```ts
-{ intentId: 'shift-hall-porter-day-12', kind: 'earn', what: { type: 'shift', id: 'hall-porter', count: 1, params: { day: 12 } } }
-```
+**`shiftSeed(shiftId, day)` is a seed for the dice and nothing more.** Everybody on day 12 gets day 12's three vans on their first run, on purpose, so flatmates can compare scores on the same drops; the start card says so ("Day 12's vans. Same for everyone."). It names the day because two players may be on different days. "Go again" is thrown afresh.
 
-- No amount, no score, no grade. `intentId` is `shiftRunId(shiftId, day)` in `packages/sim/src/work/shifts.ts`: one for each shift worked, the same on every retry, in the characters the purse accepts.
-- The rule prices it as `payForShift` does with `played: true`. It needs the shifts already worked at that place, **counted from the server's own ledger**, not told by the client. Lateness and the Roster are the client's word today; until the server knows them, leave both out.
-- Suggested once-key `shift:hall-porter:day-12`, as `day-bonus` does it. **A question for backend:** the day is the game's day. A player who starts again is on day 1 a second time with the same guest purse, and would be told `done-already`. `day-bonus` has the same hole.
-- **The server can check** that the shift exists, that this one was not paid before, how many shifts a real day can hold, and the hourly ceiling. **It cannot check** that anybody worked it.
+**What a run is for: `PlayedFor`** (`packages/content/src/games/kit.ts`), worked out before he starts. The backend lane will supply it; until then `ShiftRunView` defaults to `wage`. It is mapped in that one file.
+
+| `PlayedFor` | Start card                       | Slip                                                   |
+| ----------- | -------------------------------- | ------------------------------------------------------ |
+| `wage`      | the day's vans                   | stamp, wage, rank                                      |
+| `practice`  | "Practice run. You still learn." | stamp, best score, experience. No coin line            |
+| `best`      | "Just for the glory."            | stamp, best score. No coin line and no experience line |
+
+The slip prints the simulation's figures: halving the experience, or paying none, has to happen where the slip is made, in the backend lane's path. Only `wage` can be reached today.
 
 **Kept for later, unused:** the rules can be played again from a seed and a list of thumb readings (`replayGame`), with the same result on any machine. If a board of scores between players is ever wanted, that is how a server would check one. It proves the score follows from the thumb, not that the thumb was a person's.
 
@@ -83,6 +86,7 @@ Tests: `shifts.test.ts` ("a shift played as a game": best and worst run pay the 
 - [ ] Batting, the founder's named ask, with the sports on the Green
 - (cooking, chores, a night out, events and collections are `games2`)
 - [ ] Odd jobs: `carry-crates` and `shift-the-bins` can run on the porter's rules with one short van
+- [ ] `useCoversWorld()` (`perf/worldCovered.ts`, commit 2d8491980) in `GameScreen.tsx` once it is on the base: one line for every game on the kit. Then measure the flat's draw calls while a game is open and the first frame after it closes, and check pause, a hidden tab, and a game that fails to load and hands over to the card
 - [ ] The other five shifts, each its own verb. Until then they answer questions on the card
 - [ ] A rise at a job gets its own moment on the slip
 - [ ] The console, bowling, the arcade, sports, gym, cinema; then the skydive's own faults
@@ -130,7 +134,7 @@ Scores against `docs/design/THE-LEVEL.md`, by the lane that built it:
 2. **A `GameSpec`**: its id, words, and what each state looks like. `strip` is the line along the top (the score is optional). `control` is what the thumb does now, and may change as the game goes on. `act` is the gold button's words, or null.
 3. **A scene** that draws `handle.run.state` every frame and sets `handle.hear`, which is told each event and answers where words about it go.
 
-`<GameScreen game runId onEvent result onFirst onLeave onBroken>` does the rest: loading, one start, the count, the pause (Escape, P, a hidden tab), the best score, the card, going again. `onFirst` is called once, with the first run's end, when the player leaves; `onLeave` if he left before finishing one; `onBroken` if it cannot be drawn.
+`<GameScreen game runId notes onEvent result onFirst onLeave onBroken>` does the rest: loading, one start, the count, the pause (Escape, P, a hidden tab), the best score, the card, going again. `onFirst` is called once, with the first run's end, when the player leaves; `onLeave(begun)` if he left before finishing one, `begun` false when it never started; `after` is drawn in the card's place with the scene still behind it (a payslip); `notes` are lines over the start button; `onBroken` if it cannot be drawn.
 
 | `control`  | Thumb                                                                                 | Keys           |
 | ---------- | ------------------------------------------------------------------------------------- | -------------- |
@@ -145,12 +149,18 @@ Scores against `docs/design/THE-LEVEL.md`, by the lane that built it:
 - The arrow keys need the game's own `keys(state, held)`, which says where they put the hand.
 - `countFrom: 3` counts down before the run and before every retry. The porter leaves it out: his first second is the van opening.
 - Cast: `pawTargets()` for `motion.grip`, `react(motion, 'laugh' | 'wince' | 'duck' | 'point', since)`, `ease`, `standing`. Set: `Dress`, `Steam`.
+- **Somebody says something:** the scene keeps `handle.heads` (a name and a spot over the ears), and `onEvent` calls `talk.speak('keeper', line)`. The bubble stays on the glass and its tail stays on the speaker. `talk.say` is still the line along the top.
+- **Feet that stay put:** `Feet` plans the steps and `Limbs` bends the legs to them and the paws to their grips, after the clip has played (`feet.ts`).
+- `facedBox` is a block worn on the one face anybody sees: 10 or 20 triangles where a rounded box is 108.
+- A stir's ring is as small as the one drawn (62 px); `result.clear` leaves the scene undimmed behind the card; the card stands to one side on a wide screen; "Go again" sits beside the gold button.
 - In development `window.gameHandle` is the run and the hand, and `?gamepace=4` runs it faster.
 - **Proved by the porter:** `slide`, the loop, start, pause, card, retry. **Built and not yet used by any game:** `stir`, `tap`, `tap-stir`, `act`, the count, the card's picture. Their rules side is tested (`kit.test.ts`); their feel on glass is not.
 
 ## 9. The fifteen activities nobody can reach
 
 **None of them can open today.** Each is a row of data: a price, a length and a few jokes, run by a timer with a grade at the end. Read from the code on 22 December; the places were not walked for this list. "Soon" is how soon each could be a real game on the kit, 1 first.
+
+**Since then:** the lead's order replaces mine: the bathtub, one cabinet at Tilt Hall, penalties, bowling, the gym, basketball. The sky gym, sky pool, jog, picnic, beach day and cinema are gone from the data; nine rows are left.
 
 | Soon | Activity           | The verb                                                | Where it should open                                                                                                                    | What exists today                                                                                                                   |
 | ---- | ------------------ | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
@@ -173,3 +183,58 @@ Scores against `docs/design/THE-LEVEL.md`, by the lane that built it:
 **For Tilt Hall, three:** a cabinet with one game in it first, a second cabinet once that is a 7, and bowling along the back if the unit is deep enough (it is 15 m wide in the plan; a lane needs about 9 m of depth with the run-up). Asked of the mall's owner: a spot to stand in front of one named cabinet, its screen as a separate mesh, and the back wall kept clear.
 
 **Four are not games and should stop being called activities:** jog, picnic, beach day, cinema. They belong to whoever owns the place. **Two are copies and should go.** That leaves nine.
+
+## 10. The bathtub on skates: one page
+
+Not started. It waits for the porter and cooking. Agreed shapes are with `areas`, who own the lake, the tubs and the queue.
+
+- **What it is.** Two laps of The Green's frozen lake in a claw-foot bath on skates, about 70 seconds.
+- **The thumb.** `slide`. The tub goes by itself and gathers speed; the thumb leans it round. On ice the nose turns first and the tub follows late, so a bend is steered before it arrives.
+- **The ducks.** About ten are on the course. Touch one and it gets in. Each duck aboard makes the tub heavier, later to turn and louder.
+- **How it fails.** Too wide, and it ploughs into the snow at the side and has to push off. Into the hole, and it floats: he has the bath he was avoiding, and the queue objects. It costs seconds and dignity, never the run.
+- **The score.** Fewest ducks at the finish, then the time. The card shows who came home with you.
+- **Why a second go.** The first lap teaches the bends, the second is for the clean one. The ducks stand somewhere else each run.
+- **With friends.** Up to four tubs, one each. Bump a friend and one of your ducks climbs across: a duck nobody wants, passed round at speed. Alone, the other tubs are flatmates. Each phone runs its own tub and sends where it is; who holds which duck must be decided in one place, the room, so that part needs `backend`.
+- **Pays nothing**, since there is no paid job behind it.
+
+## 11. Three thumbs and the porter's tuning
+
+Scripts, not people (`packages/sim/src/games/thumbs.testkit.ts`, 400 runs each, `pnpm tsx tools/games/porter-thumbs.ts`). They do not learn or panic.
+
+| Thumb    | Sets off after a throw | Settles within | Allows for the lean | Drags the bay in |
+| -------- | ---------------------- | -------------- | ------------------- | ---------------- |
+| Careful  | 0.25 s                 | 5 cm           | all of it           | 0.4 s            |
+| Average  | 0.4 s                  | 13 cm          | six tenths          | 0.5 s            |
+| Careless | 0.65 s                 | 24 cm          | not at all          | 0.67 s           |
+
+**Before.** No thumb that drags at a human speed ever toppled the tower, in any van. The topples in the first pictures came from a script that jumped the thumb across in one frame. The careful thumb won everything.
+
+| Thumb    | Van | Carried  | Topples | Duck on top | Score | Something spilt | Nothing left | Good |
+| -------- | --- | -------- | ------- | ----------- | ----- | --------------- | ------------ | ---- |
+| careful  | 1   | 5.0 of 5 | 0.00    | 100%        | 170   | 0%              | 0%           | 100% |
+| careful  | 2   | 6.0 of 6 | 0.00    | 100%        | 230   | 0%              | 0%           | 100% |
+| careful  | 3   | 7.0 of 7 | 0.00    | 100%        | 256   | 0%              | 0%           | 100% |
+| average  | 1   | 5.0 of 5 | 0.00    | 100%        | 108   | 0%              | 0%           | 100% |
+| average  | 2   | 6.0 of 6 | 0.00    | 99%         | 126   | 1%              | 0%           | 100% |
+| average  | 3   | 7.0 of 7 | 0.00    | 97%         | 141   | 4%              | 0%           | 100% |
+| careless | 1   | 4.4 of 5 | 0.00    | 79%         | 76    | 55%             | 0%           | 85%  |
+| careless | 2   | 5.0 of 6 | 0.00    | 75%         | 84    | 70%             | 0%           | 75%  |
+| careless | 3   | 5.9 of 7 | 0.00    | 62%         | 86    | 88%             | 0%           | 73%  |
+
+**After** (`sway`: pull 8.5 to 22, shove 0.1 to 0.26, damping 2.6 to 2.1).
+
+| Thumb    | Van | Carried  | Topples | Duck on top | Score | Something spilt | Nothing left | Good |
+| -------- | --- | -------- | ------- | ----------- | ----- | --------------- | ------------ | ---- |
+| careful  | 1   | 5.0 of 5 | 0.00    | 100%        | 167   | 0%              | 0%           | 100% |
+| careful  | 2   | 6.0 of 6 | 0.00    | 100%        | 209   | 0%              | 0%           | 100% |
+| careful  | 3   | 6.2 of 7 | 0.18    | 98%         | 197   | 19%             | 0%           | 83%  |
+| average  | 1   | 4.6 of 5 | 0.21    | 98%         | 100   | 18%             | 0%           | 85%  |
+| average  | 2   | 5.0 of 6 | 0.41    | 95%         | 108   | 36%             | 0%           | 71%  |
+| average  | 3   | 5.1 of 7 | 0.62    | 93%         | 116   | 56%             | 0%           | 55%  |
+| careless | 1   | 3.8 of 5 | 0.30    | 71%         | 67    | 68%             | 0%           | 64%  |
+| careless | 2   | 4.2 of 6 | 0.44    | 64%         | 72    | 86%             | 0%           | 51%  |
+| careless | 3   | 3.9 of 7 | 0.80    | 69%         | 70    | 99%             | 0%           | 24%  |
+
+The careless thumb spills something in two first vans out of three and never ends with an empty board. The careful one is graded good in five third vans out of six. `porter.test.ts` holds both.
+
+**Fun: not yet tried by a person.**

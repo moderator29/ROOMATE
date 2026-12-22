@@ -18,6 +18,7 @@ import {
 } from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { facedBox } from '../kit/index.ts';
 import { LOOK } from './look.ts';
 
 type V3 = readonly [number, number, number];
@@ -114,10 +115,10 @@ function hall(bay: Bay): void {
       n += 1;
       const shade = 0.82 + ((n * 37) % 23) / 80;
       const x = i * 1.8 + (row % 2) * 0.9;
-      bay.box('matte', stone, [x, y, z - 0.2], [1.78, 0.48, 0.4], 0.02, shade);
+      bay.add('matte', facedBox(1.78, 0.48, 0.4, 0.02, 'front'), stone, [x, y, z - 0.2], shade);
     }
   }
-  bay.box('matte', stoneDark, [0, 3.5, z - 0.42], [32, 7, 0.1], 0);
+  bay.box('matte', stoneDark, [0, 3.5, z - 0.42], [32, 7, 0.1], 0, 0.6);
   bay.box('matte', stone, [0, 7.12, z], [32, 0.24, 0.8], 0.03, 1.08);
   bay.box('matte', stoneDark, [0, 6.92, z + 0.05], [32, 0.12, 0.6], 0.02);
   for (const x of WINDOWS) {
@@ -133,7 +134,8 @@ function hall(bay: Bay): void {
   for (const x of [-8.2, -4.4, 4.4, 8.2]) {
     bay.box('metal', '#5d6d6a', [x, 1.45, z + 0.08], [2.6, 2.9, 0.08], 0.02);
     for (let i = 0; i < 14; i += 1) {
-      bay.box('metal', '#6f807c', [x, 0.16 + i * 0.2, z + 0.14], [2.5, 0.13, 0.05], 0.02);
+      const slat = facedBox(2.5, 0.13, 0.05, 0.02, 'front');
+      bay.add('metal', slat, '#6f807c', [x, 0.16 + i * 0.2, z + 0.14]);
     }
   }
   bay.box('light', glass, [0, 1.5, z + 0.03], [4.4, 3, 0.05], 0, 0.42);

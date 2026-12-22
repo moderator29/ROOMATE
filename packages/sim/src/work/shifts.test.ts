@@ -17,7 +17,7 @@ import {
   payForOddJob,
   payForShift,
   qualityOf,
-  shiftRunId,
+  shiftSeed,
   shiftStanding,
   type WorkStanding,
 } from './shifts.js';
@@ -357,9 +357,8 @@ describe('a shift played as a game', () => {
     expect(good.played).toBe(false);
   });
 
-  it('names one shift worked with one id the purse will take', () => {
-    expect(shiftRunId('hall-porter', 12)).toBe(shiftRunId('hall-porter', 12));
-    expect(shiftRunId('hall-porter', 12)).not.toBe(shiftRunId('hall-porter', 13));
-    expect(shiftRunId('hall-porter', 12)).toMatch(/^[A-Za-z0-9_-]{8,64}$/);
+  it('throws the same dice for the same shift on the same day', () => {
+    expect(shiftSeed('hall-porter', 12)).toBe(shiftSeed('hall-porter', 12));
+    expect(shiftSeed('hall-porter', 12)).not.toBe(shiftSeed('hall-porter', 13));
   });
 });

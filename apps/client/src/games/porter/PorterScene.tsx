@@ -12,7 +12,7 @@ import { porterPlace, porterTop, type PorterEvent } from '@roomate/sim';
 import { BayReflections, BaySet } from './BaySet.tsx';
 import { Cast } from './Cast.tsx';
 import { Loads, towerTop } from './Loads.tsx';
-import { LAMP } from './bayShapes.ts';
+import { LAMP, VAN } from './bayShapes.ts';
 import { LOOK } from './look.ts';
 import { newFrame, type Loose, type PorterFrame, type PorterHandle } from './frame.ts';
 
@@ -167,6 +167,10 @@ function happened(now: PorterFrame, event: PorterEvent): { x: number; y: number 
   return { x: MathUtils.clamp(from.x, -1.35, 1.35), y: from.y };
 }
 
+/** Just over their ears, where a bubble's tail points. */
+const KEEPER_HEAD = { x: 1.62, y: 1.36, z: -0.78 } as const;
+const FLATMATE_HEAD = { y: VAN.bed + 1.3, z: VAN.back - 0.55 } as const;
+
 const target = new Vector3();
 
 function Bay({
@@ -184,6 +188,7 @@ function Bay({
 
   useEffect(() => {
     handle.hear = (event) => happened(frame.current, event);
+    handle.heads.set('keeper', KEEPER_HEAD);
     return () => {
       handle.hear = null;
     };
@@ -193,6 +198,11 @@ function Bay({
     if (frame.current.run !== handle.run) frame.current = newFrame(handle);
     const now = frame.current;
     const delta = Math.min(raw, MOST_BEHIND);
+    handle.heads.set('flatmate', {
+      x: -0.3 * now.throwSide,
+      y: FLATMATE_HEAD.y,
+      z: FLATMATE_HEAD.z,
+    });
     now.sinceCatch += delta;
     now.sinceMiss += delta;
     now.sinceTopple += delta;

@@ -7,7 +7,6 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useLoader } from '@react-three/fiber';
 import {
-  BackSide,
   Euler,
   InstancedMesh,
   Matrix4,
@@ -35,6 +34,7 @@ import {
   type CrateLoad,
 } from './crateShapes.ts';
 import { VAN } from './bayShapes.ts';
+import { hazeTexture } from './bayTextures.ts';
 import { LOOK } from './look.ts';
 import { BOARD, type PorterFrame } from './frame.ts';
 
@@ -217,6 +217,13 @@ export function Loads({
       return one;
     });
   }, [duck]);
+  const haze = useMemo(() => hazeTexture(), []);
+  useEffect(
+    () => () => {
+      haze.dispose();
+    },
+    [haze],
+  );
   const duckFit = useMemo(() => {
     let low = Infinity;
     let high = -Infinity;
@@ -346,9 +353,14 @@ export function Loads({
         const dark = darks[ring];
         ring += 1;
         if (rim !== undefined) {
-          rim.visible = one.load !== 'duck';
-          rim.position.set(out, place.y, z);
-          rim.rotation.set(tumble * -1.6, tumble * 0.8, tumble * 0.5);
+          /* Behind it, square to the glass, and gone as it lands. */
+          rim.visible = true;
+          rim.position.set(out, place.y + CRATE.height / 2, z - CRATE.depth / 2 - 0.06);
+          rim.scale.setScalar(one.load === 'duck' ? 0.62 : 1);
+          rim.rotation.z = tumble * 0.5;
+          if (rim instanceof Mesh && rim.material instanceof MeshBasicMaterial) {
+            rim.material.opacity = 0.85 * smooth(clamp01(place.share / 0.15));
+          }
         }
         if (dark !== undefined) {
           /* Its shadow gathers on the floor as it comes down. */
@@ -443,15 +455,19 @@ export function Loads({
           </group>
         ))}
       </group>
-      {/* A lit edge round whatever is in the air: the one thing to watch stands off the hall behind it. */}
+      {/* A warm haze behind whatever is in the air, so it stands off the sign and the hall. */}
       <group ref={edges}>
         {[0, 1, 2].map((i) => (
-          <group key={i} visible={false}>
-            <mesh position-y={CRATE.height / 2 + 0.012}>
-              <boxGeometry args={[CRATE.width + 0.04, CRATE.height + 0.05, CRATE.depth + 0.04]} />
-              <meshBasicMaterial color="#fff2cc" side={BackSide} toneMapped={false} />
-            </mesh>
-          </group>
+          <mesh key={i} visible={false}>
+            <planeGeometry args={[1.5, 0.86]} />
+            <meshBasicMaterial
+              map={haze}
+              color={LOOK.haze}
+              transparent
+              toneMapped={false}
+              depthWrite={false}
+            />
+          </mesh>
         ))}
       </group>
       <group ref={shades}>

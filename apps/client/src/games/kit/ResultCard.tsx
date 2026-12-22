@@ -14,6 +14,8 @@ export interface GameResult {
   readonly grade?: string;
   /** Named by the game, three or four of them. */
   readonly rows: readonly (readonly [label: string, value: string])[];
+  /** The scene is the result: leave it clear instead of dimming it behind the card. */
+  readonly clear?: boolean;
   /** A quiet line above the buttons. */
   readonly note?: string;
 }
@@ -67,12 +69,14 @@ export function ResultCard({
         ))}
       </dl>
       {result.note === undefined ? null : <p className={styles.note}>{result.note}</p>}
-      <Button variant="primary" size="l" block onClick={onDone} testId={`${id}-finish`}>
-        {finish}
-      </Button>
-      <Button variant="quiet" block onClick={onAgain} testId={`${id}-again`}>
-        {GAME_KIT_COPY.again}
-      </Button>
+      <div className={styles.ways}>
+        <Button variant="quiet" size="l" onClick={onAgain} testId={`${id}-again`}>
+          {GAME_KIT_COPY.again}
+        </Button>
+        <Button variant="primary" size="l" block onClick={onDone} testId={`${id}-finish`}>
+          {finish}
+        </Button>
+      </div>
     </section>
   );
 }

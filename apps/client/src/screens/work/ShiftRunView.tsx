@@ -13,10 +13,11 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Hammer } from '../../ui/icons/index.ts';
-import { BEATS_PER_SHIFT, formatNumber, shiftById, tw } from '@roomate/content';
-import { shiftRunId } from '@roomate/sim';
+import { BEATS_PER_SHIFT, formatNumber, shiftById, tw, type PlayedFor } from '@roomate/content';
+import { shiftSeed } from '@roomate/sim';
 import { Button, Meter, Panel } from '../../ui/index.ts';
-import { useWork, type ShiftRun } from './workStore.ts';
+import { PlayedSlip } from './PlayedSlip.tsx';
+import { useWork, type ShiftRun, type WorkDone } from './workStore.ts';
 import { ErrorBoundary } from '../../ui/ErrorBoundary.tsx';
 import { useProfile } from '../../state/profile.ts';
 import { useGameStore } from '../../game/store.ts';
@@ -30,25 +31,45 @@ const PorterGame = lazy(async () => {
 });
 
 export interface ShiftRunViewProps {
-  readonly run: ShiftRun;
+  /** Null once a played shift is over: its slip is still up, over the place it was worked. */
+  readonly run: ShiftRun | null;
+  readonly played: WorkDone | null;
+  /** The purse says what this one is for before he starts; until it does, a wage. */
+  readonly playedFor?: PlayedFor;
 }
 
 /** Hauling is played; every other trade is still answered on the card. */
-export function ShiftRunView({ run }: ShiftRunViewProps): React.JSX.Element {
+export function ShiftRunView({
+  run,
+  played,
+  playedFor = 'wage',
+}: ShiftRunViewProps): React.JSX.Element | null {
   const [onPaper, setOnPaper] = useState(false);
   const characterId = useProfile((s) => s.characterId);
   const day = useGameStore((s) => s.clock.day);
   const playedShift = useWork((s) => s.playedShift);
   const walkOut = useWork((s) => s.walkOut);
-  if (shiftById(run.shiftId)?.kind !== 'haul' || onPaper) return <ShiftCard run={run} />;
+  /* Named when he clocks on: the run is gone from the store by the time its slip is read. */
+  const [shift] = useState(() => (run === null ? null : { id: run.shiftId, day }));
+  if (run !== null && (shiftById(run.shiftId)?.kind !== 'haul' || onPaper)) {
+    return <ShiftCard run={run} />;
+  }
+  if (shift === null) return null;
   /* If the game itself does not arrive, the shift is still worked, on the card. */
   return createPortal(
     <ErrorBoundary fallback={<PaperInstead onPaper={setOnPaper} />}>
       <Suspense fallback={null}>
         <PorterGame
           characterId={characterId}
-          runId={shiftRunId(run.shiftId, day)}
+          seed={shiftSeed(shift.id, shift.day)}
+          day={shift.day}
+          playedFor={playedFor}
           onShift={playedShift}
+          after={
+            played === null ? undefined : (
+              <PlayedSlip done={played} shiftId={shift.id} playedFor={playedFor} />
+            )
+          }
           onLeave={walkOut}
           onBroken={() => {
             setOnPaper(true);
@@ -68,7 +89,7 @@ function PaperInstead({ onPaper }: { readonly onPaper: (paper: boolean) => void 
   return null;
 }
 
-function ShiftCard({ run }: ShiftRunViewProps): React.JSX.Element {
+function ShiftCard({ run }: { readonly run: ShiftRun }): React.JSX.Element {
   const answer = useWork((s) => s.answer);
   const carryOn = useWork((s) => s.carryOn);
   const finishShift = useWork((s) => s.finishShift);

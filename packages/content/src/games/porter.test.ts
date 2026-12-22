@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BEATS_PER_SHIFT } from '../work/beats.js';
-import { PORTER, PORTER_COPY, PORTER_LINES } from './porter.js';
+import { PORTER, PORTER_COPY, PORTER_SAID } from './porter.js';
 
 describe('the porter game', () => {
   it('has a van for every beat a shift is paid on', () => {
@@ -18,9 +18,11 @@ describe('the porter game', () => {
     const lines = [
       ...Object.values({ ...PORTER_COPY, screen: '' }),
       ...Object.values(PORTER_COPY.screen),
-      ...Object.values(PORTER_LINES).flat(),
+      ...Object.values(PORTER_SAID)
+        .flat()
+        .map((one) => one.line),
     ];
     for (const line of lines) expect(line.split(' ').length).toBeLessThanOrEqual(12);
-    for (const said of Object.values(PORTER_LINES)) expect(said).toHaveLength(PORTER.vans.length);
+    for (const said of Object.values(PORTER_SAID)) expect(said).toHaveLength(PORTER.vans.length);
   });
 });

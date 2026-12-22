@@ -24,6 +24,10 @@ export interface GameHandle<State, Event> {
    * happens; answers with where words about it belong, or null for nowhere.
    */
   hear: ((event: Event, state: State) => GameSpot | null) | null;
+  /** Set by the scene: just over the head of everybody who may speak, by name. */
+  readonly heads: Map<string, GameSpot>;
+  /** Set by the loop: where a spot in the scene is on the glass, pixels. */
+  onGlass: ((spot: GameSpot) => { readonly x: number; readonly y: number }) | null;
 }
 
 export function newHandle<State, Event>(
@@ -36,5 +40,7 @@ export function newHandle<State, Event>(
     keys: { x: 0, y: 0 },
     playing: false,
     hear: null,
+    heads: new Map(),
+    onGlass: null,
   };
 }

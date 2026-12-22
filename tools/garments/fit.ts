@@ -57,9 +57,9 @@ async function main(): Promise<void> {
     figures.push([
       { ...wearer, position: worn?.under.position ?? wearer.position, index: shown },
       {
-        position: worn?.position ?? fit.position,
-        uv: cloth.uv,
-        index: cloth.index,
+        position: Float32Array.from(worn?.cloth.position ?? fit.position),
+        uv: Float32Array.from(worn?.cloth.uv ?? cloth.uv),
+        index: Uint32Array.from(worn?.cloth.index ?? cloth.index),
         picture: cloth.picture,
       },
     ]);

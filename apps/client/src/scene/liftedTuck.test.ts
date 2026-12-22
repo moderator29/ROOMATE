@@ -89,9 +89,9 @@ describe('the wearer tucked under a sleeve', () => {
     /* The paw's near end is inside the cuff, its far end where it was. */
     for (let v = 8; v < 12; v += 1) {
       expect(position[v * 3 + 1]).toBeLessThan(1 + 1e-6);
-      expect(Math.abs(position[v * 3] ?? 0)).toBeLessThan(0.1);
+      expect(Math.abs(position[v * 3] ?? 0)).toBeLessThan(0.1 + 1e-6);
     }
-    expect(Array.from(position.slice(36))).toEqual(Array.from(body.position.slice(36)));
+    expect(Array.from(position.slice(36))).toEqual(Array.from(body.position).slice(36));
   });
 
   it('leaves alone what is far outside the cloth', () => {

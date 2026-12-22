@@ -1,36 +1,39 @@
-/* The dock: one ink slab, the time, a day you can drag, and Play. */
+/*
+ * The dock: one ink slab, the time, a day you can drag, and Play. It is the
+ * same size from the top of the page to the foot. While the hero's own key is
+ * up the last slot says good morning; when that key has gone, Play rises into
+ * the slot. Only opacity and transforms move, so nothing is pushed: it used to
+ * change width, and every frame of that counted as layout shift.
+ *
+ * On a wide screen the raccoons stand where it lies, so until Play is in it
+ * the slab is folded to the time and the greeting. It is clipped, not made
+ * narrower: the day is still there for a mouse or a key that goes looking.
+ */
 
 .dock {
   --ground: var(--site-ink);
+  --slot: 116px;
+  --wide: min(100vw - 24px, 620px);
 
   position: fixed;
   z-index: 30;
   right: max(var(--site-gutter), env(safe-area-inset-right, 0px));
   bottom: calc(14px + env(safe-area-inset-bottom, 0px));
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) 0;
+  grid-template-columns: auto minmax(0, 1fr) var(--slot);
   align-items: center;
-  width: 420px;
-  height: 52px;
-  padding: 0 14px 0 18px;
+  width: var(--wide);
+  height: 62px;
+  padding: 0 7px 0 18px;
   border-radius: 16px;
   background: var(--ground);
   color: var(--site-snow);
   transition:
     background-color var(--motion-smooth) var(--ease-smooth),
     color var(--motion-smooth) var(--ease-smooth),
-    width var(--motion-smooth) var(--ease-smooth),
-    height var(--motion-smooth) var(--ease-smooth),
-    right var(--motion-smooth) var(--ease-smooth);
+    clip-path var(--motion-smooth) var(--ease-smooth);
+  clip-path: inset(0 0 0 0 round 16px);
   animation: arrive var(--motion-cinema) var(--ease-enter) 1300ms both;
-}
-
-.up {
-  right: calc(50vw - min(50vw - 12px, 490px));
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  width: min(100vw - 24px, 980px);
-  height: 64px;
-  padding-right: 8px;
 }
 
 .night {
@@ -39,15 +42,54 @@
   color: var(--site-ink);
 }
 
-.go {
+/* The slot: a greeting, or the key. */
+.slot {
+  display: grid;
+  align-items: center;
+  height: 100%;
+  margin-left: 12px;
   overflow: hidden;
+}
+
+.slot > * {
+  grid-area: 1 / 1;
+  transition:
+    opacity var(--motion-smooth) var(--ease-smooth),
+    transform var(--motion-smooth) var(--ease-smooth),
+    visibility 0s var(--motion-smooth);
+}
+
+.greeting {
+  padding-right: 8px;
+  font-size: var(--site-t-small);
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: right;
+}
+
+.go {
+  display: grid;
   opacity: 0;
-  transition: opacity var(--motion-smooth) var(--ease-smooth);
+  transform: translateY(70%);
+  visibility: hidden;
 }
 
 .up .go {
-  margin-left: clamp(12px, 2vw, 32px);
   opacity: 1;
+  transform: none;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+/* The label says it too: once is enough. */
+.dock:not(.up) .where {
+  visibility: hidden;
+}
+
+.up .greeting {
+  opacity: 0;
+  transform: translateY(-70%);
+  visibility: hidden;
 }
 
 @keyframes arrive {
@@ -71,13 +113,15 @@
 .clock {
   font-size: 1.375rem;
   font-stretch: var(--site-wide);
+  /* Room for the widest hour, so the day beside it never shuffles. */
+  min-width: 3.5em;
   font-variant-numeric: tabular-nums;
   font-weight: 800;
   letter-spacing: -0.04em;
 }
 
 .where {
-  width: 9.5em;
+  width: 8.6em;
   overflow: hidden;
   font-size: var(--site-t-small);
   font-weight: 550;
@@ -164,15 +208,10 @@
 
 @media (max-width: 760px) {
   .dock {
-    right: 20px;
-    width: calc(100vw - 40px);
-    height: 48px;
-  }
+    --slot: 100px;
 
-  .up {
     right: 12px;
-    width: calc(100vw - 24px);
-    height: 64px;
+    --wide: calc(100vw - 24px);
   }
 
   .where {
@@ -184,16 +223,37 @@
   }
 }
 
+@media (min-aspect-ratio: 1/1) {
+  .dock {
+    --fold: calc(var(--wide) - 236px);
+  }
+
+  .now {
+    transition: translate var(--motion-smooth) var(--ease-smooth);
+  }
+
+  .day {
+    transition: opacity var(--motion-smooth) var(--ease-smooth);
+  }
+
+  .dock:not(.up, .open, :hover, :focus-within) {
+    clip-path: inset(0 0 0 var(--fold) round 16px);
+  }
+
+  .dock:not(.up, .open, :hover, :focus-within) .now {
+    translate: var(--fold) 0;
+  }
+
+  .dock:not(.up, .open, :hover, :focus-within) .day {
+    opacity: 0;
+  }
+}
+
 @media (max-height: 480px) and (orientation: landscape) {
   .dock {
     bottom: calc(8px + env(safe-area-inset-bottom, 0px));
-    width: 300px;
-    height: 44px;
-  }
-
-  .up {
-    width: min(100vw - 24px, 640px);
-    height: 58px;
+    --wide: 350px;
+    height: 56px;
   }
 
   .where {
@@ -204,5 +264,11 @@
 @media (prefers-reduced-motion: reduce) {
   .dock {
     animation: none;
+  }
+
+  .slot > *,
+  .now,
+  .day {
+    transition: none;
   }
 }

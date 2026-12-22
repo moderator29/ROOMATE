@@ -79,7 +79,7 @@ describe('the street story', () => {
   const blocking = blockScene(
     laid.directions,
     STREET_SCENE,
-    { objects: [], rooms: [] },
+    null,
     laid.endMs,
     STREET_SCENE.ice.slideM,
   );

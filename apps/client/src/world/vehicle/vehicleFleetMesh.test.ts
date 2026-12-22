@@ -53,7 +53,7 @@ it('hands over a fleet that can still be written to', async () => {
     });
   const handle: FleetHandle = { current: null };
   await show(null);
-  await show(h(VehicleFleetMesh, { capacity: 2, handle }));
+  await show(h(VehicleFleetMesh, { capacity: 2, handle, sky: 'day' }));
   const car = {
     x: 0,
     z: 0,

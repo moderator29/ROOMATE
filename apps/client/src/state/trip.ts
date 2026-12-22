@@ -15,6 +15,7 @@ import { create } from 'zustand';
 import {
   COAST_ARRIVAL,
   ROUTES,
+  ROW_ARRIVAL,
   SECOND_CITY,
   SEED_DISTRICT,
   type AirportId,
@@ -26,8 +27,8 @@ import { useFlight } from './flight.ts';
 /** The one destination with a place to land in so far. */
 export const COAST_AIRPORT: AirportId = 'saltmere-coast';
 
-/** Where the flight home leaves him: on the pavement outside Number 14, facing the street. */
-export const HOME_DOORSTEP = { x: -18.32, z: 19.2, facing: 0 } as const;
+/** Where the flight home leaves him: on the pavement outside Number 14, looking along the shops. */
+export const HOME_DOORSTEP = ROW_ARRIVAL;
 
 /** The seconds a landing or a flight home holds its card. */
 export const TRIP_BEAT_SECONDS = 3.2;

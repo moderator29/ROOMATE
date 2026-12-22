@@ -31,6 +31,7 @@ import type { CharacterId } from '../characters.js';
 import type { RoundsDef } from '../city/hospital.js';
 import type { PlaceCrowdDef, StanderDef, VisitorDef } from '../city/people.js';
 import { frontPoint, type UnitSlot } from './slots.js';
+import { cutToSize } from '../furniture/cutToSize.js';
 
 const WIDTH = 48;
 const DEPTH = 32;
@@ -311,7 +312,7 @@ export const GLASSWHARF_PLAZA: InteriorDef = {
   cellSize: 0.25,
   rooms: [{ id: ROOM, name: 'Glasswharf Plaza', x: [0, WIDTH], z: [0, DEPTH], floor: 'stone' }],
   walls: WALLS,
-  objects: TAGGED,
+  objects: cutToSize(TAGGED),
   /* Off the crossing, looking up at the fronts. */
   spawnPoints: [{ x: 24, z: DEPTH - 1.6 }],
 };

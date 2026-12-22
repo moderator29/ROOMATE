@@ -96,7 +96,10 @@ export function FlatReel({
     }),
     [interior, scene.struck],
   );
-  const objects = useMemo(() => [...set.objects, ...scene.dressing], [set, scene.dressing]);
+  const room = useMemo(
+    () => ({ ...set, objects: [...set.objects, ...scene.dressing] }),
+    [set, scene.dressing],
+  );
   const time = useCallback(() => clock.time, [clock]);
   const tilt = useCallback(
     () => tiltFor(scene, script.player, sceneClock.time),
@@ -115,7 +118,7 @@ export function FlatReel({
         {inStage}
         <DirectedStage
           scene={scene}
-          objects={objects}
+          room={room}
           driven={inStage !== undefined}
           bubbles={bubbles}
           {...(acting === undefined ? {} : { acting })}

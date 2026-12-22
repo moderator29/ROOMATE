@@ -13,6 +13,7 @@ import type { InteriorDef } from '../apartment/types.js';
 import { ceilingLights } from '../homes/fittings.js';
 import { shopInterior, type Piece } from '../city/shopfit.js';
 import type { InteriorRoomDef } from '../apartment/types.js';
+import { cutToSize } from '../furniture/cutToSize.js';
 
 const WIDTH = 9;
 const DEPTH = 7;
@@ -224,7 +225,7 @@ const SHOP = shopInterior({
 
 export const KEYHOLE_LETTINGS: InteriorDef = {
   ...SHOP,
-  objects: [...SHOP.objects, ...ceilingLights(ROOMS)],
+  objects: cutToSize([...SHOP.objects, ...ceilingLights(ROOMS)]),
 };
 
 /** Just inside the street door, looking in at the desk. */

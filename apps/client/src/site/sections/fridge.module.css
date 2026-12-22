@@ -1,0 +1,614 @@
+/*
+ * The bottom door of the fridge, and the plinth it stands on. What is behind
+ * the door is in `fridgeInside.module.css`.
+ */
+
+.fridge {
+  --deep: 22px;
+  --room: 484px;
+  --plinth: 68px;
+  --thick: 26px;
+
+  position: relative;
+  grid-column: 1 / -1;
+  height: calc(var(--room) + var(--plinth));
+  perspective: 1500px;
+}
+
+.box {
+  position: absolute;
+  inset: 0 0 var(--plinth);
+  border-radius: 16px 16px 10px 10px;
+}
+
+/* The kick plate: vents, and once the door is out of the way, what to do next. */
+.plinth {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  height: var(--plinth);
+  align-items: center;
+  padding: 0 170px 0 14px;
+  color: var(--site-snow);
+}
+
+.plinth::before {
+  position: absolute;
+  inset: 18px 14px;
+  background: repeating-linear-gradient(90deg, var(--site-night-3) 0 5px, transparent 5px 12px);
+  content: '';
+  opacity: 0.8;
+  transition: opacity var(--motion-smooth) var(--ease-smooth);
+}
+
+.open .plinth::before {
+  opacity: 0;
+}
+
+.inGame {
+  margin: 0;
+  font-size: var(--site-t-small);
+  font-weight: 700;
+  line-height: 1.25;
+  text-wrap: balance;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity var(--motion-smooth) var(--ease-smooth) 1300ms;
+}
+
+.open .inGame {
+  visibility: visible;
+  opacity: 1;
+}
+
+.signed {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--site-ink-warm);
+  font-size: var(--site-t-caption);
+  font-weight: 650;
+}
+
+.paw {
+  flex: none;
+  width: 17px;
+  transform: rotate(-14deg);
+}
+
+/* ---------- The door ---------- */
+
+/* Shut, the whole door is the key. Open, the key is at the foot of the shelf. */
+.key {
+  composes: press from '../keys.module.css';
+  position: absolute;
+  z-index: 4;
+  inset: 0 0 var(--plinth);
+  border-radius: inherit;
+}
+
+.open .key {
+  animation: key-in var(--motion-smooth) var(--ease-enter) 1300ms both;
+  inset: auto 12px 10px auto;
+  min-height: 48px;
+  padding: 0 18px;
+  border-radius: var(--site-r);
+  background: var(--site-snow);
+  color: var(--site-ink);
+  font-size: var(--site-t-small);
+  font-weight: 700;
+}
+
+/* A slab, not a sheet: an enamel face, a thick edge and a lined back in a rubber seal. */
+.leaf {
+  position: absolute;
+  z-index: 5;
+  inset: 0 0 var(--plinth);
+  pointer-events: none;
+  transform-origin: 0 50%;
+  transform-style: preserve-3d;
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  border-radius: 16px 16px 10px 10px;
+  background:
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--site-snow) 70%, transparent),
+      transparent 7% 90%,
+      color-mix(in srgb, var(--site-ink) 16%, transparent)
+    ),
+    linear-gradient(168deg, var(--enamel), var(--enamel-low));
+  box-shadow:
+    inset 0 2px 0 color-mix(in srgb, var(--site-snow) 90%, transparent),
+    inset 0 -3px 6px color-mix(in srgb, var(--site-ink) 22%, transparent);
+  backface-visibility: hidden;
+}
+
+.side {
+  position: absolute;
+  top: 7px;
+  right: 0;
+  bottom: 7px;
+  width: var(--thick);
+  background: linear-gradient(
+    90deg,
+    var(--enamel-low),
+    color-mix(in srgb, var(--enamel-low) 70%, var(--site-evening)) 62%,
+    var(--site-ink) 62% 70%,
+    var(--site-text-faint) 70% 78%,
+    var(--site-ink) 78% 86%,
+    var(--site-snow-shade) 86%
+  );
+  transform: rotateY(90deg);
+  transform-origin: 100% 50%;
+  opacity: 0;
+}
+
+.open .face::after {
+  display: none;
+}
+
+.open .side,
+.shut .side {
+  opacity: 1;
+}
+
+.back {
+  position: absolute;
+  inset: 5px;
+  border: 10px solid var(--site-ink-soft);
+  border-radius: 14px;
+  background: linear-gradient(var(--site-snow), var(--site-snow-shade));
+  box-shadow:
+    inset 0 0 0 3px var(--site-text-faint),
+    inset 0 0 22px color-mix(in srgb, var(--site-evening) 35%, transparent);
+  transform: translateZ(calc(var(--thick) * -1)) rotateY(180deg);
+  backface-visibility: hidden;
+}
+
+/* Not before the door is out of its way. */
+@keyframes key-in {
+  from {
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  1% {
+    visibility: visible;
+  }
+}
+
+/*
+ * It is heavy and the seal holds. The first pull only bends it; the second
+ * breaks the seal, it is slow to start, then it goes past square on its own
+ * weight, and the hinge brings it back.
+ */
+.open .leaf {
+  visibility: hidden;
+  animation: swing 1500ms linear both;
+}
+
+@keyframes swing {
+  from {
+    visibility: visible;
+    transform: none;
+    animation-timing-function: var(--ease-enter);
+  }
+
+  9% {
+    transform: rotateY(-1.6deg);
+    animation-timing-function: var(--ease-smooth);
+  }
+
+  17% {
+    transform: none;
+    animation-timing-function: var(--ease-enter);
+  }
+
+  27% {
+    transform: rotateY(-7deg);
+    animation-timing-function: var(--ease-smooth);
+  }
+
+  76% {
+    transform: rotateY(-122deg);
+    animation-timing-function: var(--ease-smooth);
+  }
+
+  99% {
+    visibility: visible;
+    transform: rotateY(-108deg);
+  }
+
+  to {
+    visibility: hidden;
+    transform: rotateY(-108deg);
+  }
+}
+
+@media (hover: hover) {
+  .leaf {
+    transition: transform var(--motion-smooth) var(--ease-smooth);
+  }
+
+  .fridge:not(.open) .key:hover + .leaf {
+    transform: rotateY(-3.5deg);
+  }
+}
+
+.key:focus-visible + .leaf {
+  outline: 3px solid var(--site-ink);
+  outline-offset: -8px;
+}
+
+.handle {
+  composes: bar from './handle.module.css';
+  top: 36px;
+  right: 18px;
+  width: 22px;
+  height: 190px;
+}
+
+.warning {
+  --lean: -3deg;
+
+  position: absolute;
+  top: 84px;
+  left: 12%;
+  display: grid;
+  gap: 14px;
+  width: min(62%, 20rem);
+  padding: 26px 22px 18px;
+  border-radius: 2px 2px 22px 2px / 2px 2px 9px 2px;
+  background: var(--site-dusk);
+  box-shadow: 5px 16px 16px -7px color-mix(in srgb, var(--site-ink) 46%, transparent);
+  color: var(--site-ink);
+  font-family: var(--site-font-display);
+  font-size: var(--site-t-heading);
+  font-stretch: var(--site-wide);
+  font-weight: 850;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  transform: rotate(var(--lean));
+}
+
+.warning .signed {
+  font-size: var(--site-t-caption);
+  font-stretch: 100%;
+  font-weight: 650;
+  letter-spacing: 0;
+}
+
+/* Shut again, a little harder than it needed. */
+.shut .leaf {
+  animation: slam 620ms linear both;
+}
+
+@keyframes slam {
+  from {
+    transform: rotateY(-108deg);
+    animation-timing-function: var(--ease-exit);
+  }
+
+  72% {
+    transform: none;
+  }
+
+  84% {
+    transform: rotateY(-3deg);
+  }
+
+  to {
+    transform: none;
+  }
+}
+
+/* Whoever it was had jam on. */
+.prints {
+  position: absolute;
+  top: 236px;
+  right: 14px;
+  width: 78px;
+  height: 120px;
+  color: var(--site-dusk-shade);
+  opacity: 0.5;
+}
+
+.prints svg {
+  position: absolute;
+  top: 0;
+  right: 4px;
+  width: 26px;
+  transform: rotate(-24deg);
+}
+
+.prints svg:nth-child(2) {
+  top: 36px;
+  right: 36px;
+  opacity: 0.7;
+  transform: rotate(8deg);
+}
+
+.prints svg:nth-child(3) {
+  top: 78px;
+  right: 12px;
+  opacity: 0.45;
+  transform: rotate(-12deg);
+}
+
+/* Loose letters, and nobody has straightened them. */
+.magnets {
+  position: absolute;
+  bottom: 44px;
+  left: 9%;
+  display: flex;
+  gap: 5px;
+  color: var(--site-evening);
+  font-family: var(--site-font-display);
+  font-size: 3.25rem;
+  font-stretch: var(--site-wide);
+  font-weight: 900;
+  line-height: 0.9;
+}
+
+.magnets span {
+  min-width: 0.16em;
+  text-shadow:
+    0 3px 0 color-mix(in srgb, currentcolor 70%, var(--site-ink)),
+    4px 9px 7px color-mix(in srgb, var(--site-ink) 40%, transparent);
+  transform: rotate(-7deg);
+}
+
+.magnets span:nth-child(2n) {
+  color: var(--site-dusk);
+  transform: translateY(6px) rotate(6deg);
+}
+
+.magnets span:nth-child(3n + 1) {
+  color: var(--site-snow);
+  transform: translateY(-3px) rotate(9deg);
+}
+
+/* What you were sent out for, on lined paper. */
+.list {
+  --lean: 3deg;
+
+  display: none;
+}
+
+/*
+ * What moves by itself: the light behind a door nobody shut properly, one
+ * weak magnet, and the paper in the draught.
+ */
+/* The light leaking over the top of it. */
+.face::after {
+  position: absolute;
+  top: -8px;
+  right: 3%;
+  left: 20%;
+  height: 8px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--site-plaster) 60%,
+    var(--site-pearl-light) 88%,
+    transparent
+  );
+  content: '';
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .face::after {
+    animation: ajar 5200ms linear infinite;
+  }
+
+  .magnets span:nth-child(5) {
+    animation: slip-down 7s var(--ease-smooth) infinite;
+  }
+
+  .list,
+  .warning {
+    transform-origin: 50% 0;
+    animation: draught 5600ms var(--ease-smooth) infinite alternate;
+  }
+}
+
+@keyframes ajar {
+  from,
+  42%,
+  46%,
+  70%,
+  to {
+    opacity: 1;
+  }
+
+  44%,
+  48% {
+    opacity: 0.25;
+  }
+
+  60% {
+    opacity: 0.7;
+  }
+}
+
+@keyframes slip-down {
+  from,
+  12% {
+    transform: rotate(-7deg);
+  }
+
+  70% {
+    transform: translateY(0.16em) rotate(9deg);
+  }
+
+  78%,
+  to {
+    transform: rotate(-7deg);
+  }
+}
+
+@keyframes draught {
+  from {
+    transform: rotate(var(--lean));
+  }
+
+  to {
+    transform: rotate(calc(var(--lean) + 1.6deg)) skewX(-0.8deg);
+  }
+}
+
+@media (max-width: 380px) {
+  .fridge {
+    --room: 452px;
+  }
+}
+
+/* ---------- Wide ---------- */
+
+@media (min-width: 640px) {
+  .fridge {
+    --deep: 44px;
+    --room: 392px;
+    --thick: 40px;
+
+    perspective: 3200px;
+  }
+
+  .list {
+    position: absolute;
+    top: 48px;
+    left: 59%;
+    display: grid;
+    width: 188px;
+    padding: 34px 20px 18px;
+    border-radius: 2px;
+    background:
+      repeating-linear-gradient(
+        transparent 0 35px,
+        color-mix(in srgb, var(--site-evening) 24%, transparent) 35px 37px
+      ),
+      var(--site-snow);
+    box-shadow: 5px 14px 16px -7px color-mix(in srgb, var(--site-ink) 46%, transparent);
+    font-size: 1.25rem;
+    font-weight: 750;
+    line-height: 37px;
+    transform: rotate(var(--lean));
+  }
+
+  /* One round magnet at the top. */
+  .list::before {
+    position: absolute;
+    top: -10px;
+    left: calc(50% - 14px);
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 30%, var(--site-sunrise), var(--site-dusk-shade) 62%);
+    box-shadow: 3px 7px 5px color-mix(in srgb, var(--site-ink) 40%, transparent);
+    content: '';
+  }
+
+  .list span:last-child {
+    text-decoration: underline 3px var(--site-dusk-shade);
+    text-underline-offset: 4px;
+  }
+}
+
+@media (min-width: 1100px) {
+  .fridge {
+    --deep: 54px;
+    --room: 506px;
+
+    perspective: 5200px;
+  }
+
+  .prints {
+    top: 60px;
+    right: 64px;
+    transform: scale(1.5);
+    transform-origin: 100% 0;
+  }
+
+  .warning {
+    top: 64px;
+    left: 5%;
+    width: 27rem;
+    padding: 40px 34px 24px;
+    font-size: 3.25rem;
+  }
+
+  .list {
+    top: 96px;
+    left: 62%;
+    width: 240px;
+  }
+
+  .magnets {
+    bottom: 46px;
+    left: 6%;
+    gap: 16px;
+    font-size: 8.25rem;
+  }
+
+  .handle {
+    height: 320px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .open .leaf,
+  .shut .leaf {
+    animation: none;
+  }
+}
+
+/* A phone on its side is shorter than the door was. */
+@media (max-height: 560px) {
+  .fridge {
+    --room: 238px;
+    --plinth: 60px;
+  }
+
+  /* The dock lies over the foot of the fridge here, so its keys go to the head. */
+  .plinth {
+    top: 0;
+    bottom: auto;
+  }
+
+  .box,
+  .leaf,
+  .key {
+    inset: var(--plinth) 0 0;
+  }
+
+  .open .key {
+    inset: 6px 10px auto auto;
+  }
+
+  .warning {
+    top: 26px;
+  }
+
+  .list {
+    top: 24px;
+  }
+
+  .handle {
+    height: 150px;
+  }
+
+  .prints {
+    display: none;
+  }
+
+  .magnets {
+    bottom: 18px;
+  }
+}

@@ -1,16 +1,20 @@
 /*
- * Seven in the morning. The street, the greeting, the flatmates in front of
- * the greeting, and the way in, set straight on the snow.
+ * Seven in the morning: one photograph as tall as the screen, a headline in
+ * its sky and a key on its road, then a strip of the page's own snow.
+ * The end of the page opens onto the same street (`sections/Final.tsx`).
  */
 
 .hero {
   position: relative;
-  height: 140svh;
   background: var(--site-snow);
   color: var(--site-ink);
 }
 
-/* Up and down scrolls the page; across draws in the snow. */
+/* How far the picture stays while the page moves on. */
+.run {
+  height: 124svh;
+}
+
 .stage {
   position: sticky;
   top: 0;
@@ -19,40 +23,55 @@
   user-select: none;
 }
 
+.stage[data-look='evening'] .head,
+.stage[data-look='night'] .head {
+  color: var(--site-snow);
+}
+
+/*
+ * Which part of the photograph a screen of another shape keeps: its middle,
+ * where the four are, and the road under them.
+ */
 .box {
-  --fx: 0.84;
+  --fx: 0.5;
   --fy: 0.6;
 
-  transform-origin: 68% 70%;
+  transform-origin: 56% 62%;
+}
+
+.street {
   will-change: transform;
 }
 
-/* Depth for a mouse: far things follow the look a little, near things more. */
+/* Depth for a mouse: the street follows the look, the greeting less. */
 @media (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .box {
-    scale: 1.025;
+    scale: 1.02;
     transition: translate var(--motion-cinema) var(--ease-enter);
   }
 
   .street {
-    translate: calc(var(--look-x, 0) * -8px) calc(var(--look-y, 0) * -4px);
-  }
-
-  .sky {
     translate: calc(var(--look-x, 0) * -14px) calc(var(--look-y, 0) * -7px);
   }
 
-  /* The cut-out lies on the very same pixels of the street, so the two move as one. */
-  .front {
-    translate: calc(var(--look-x, 0) * -8px) calc(var(--look-y, 0) * -4px);
-  }
-
-  .near {
-    translate: calc(var(--look-x, 0) * -30px) calc(var(--look-y, 0) * -9px);
+  .sky {
+    translate: calc(var(--look-x, 0) * -5px) calc(var(--look-y, 0) * -3px);
   }
 }
 
-/* The light coming up over the street, once. */
+/* The next light, over the last one. */
+.next {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity calc(var(--motion-film) * 2) var(--ease-smooth);
+}
+
+.arrived {
+  opacity: 1;
+}
+
+/* The light coming up over the street, once, as it opens. */
 .dawn {
   position: absolute;
   inset: 0;
@@ -62,97 +81,64 @@
   animation: dawn var(--motion-film) var(--ease-smooth) both;
 }
 
-.trail,
-.snowfall {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  color: var(--site-snow);
-  pointer-events: none;
-}
-
-/* ---------- The visitor's own hour ---------- */
-
-/*
- * The one picture of the street in four lights: `data-look` on the stage is
- * the hour somebody arrives at. The street takes a wash of colour, the four
- * a filter to match, and at night the type is snow. A wash stands in only until
- * that hour has a photograph of its own.
- */
-.stage:not([data-look='morning']) .street::before {
-  position: absolute;
-  z-index: 1;
-  inset: 0;
-  background: var(--wash);
-  mix-blend-mode: multiply;
-  content: '';
-}
-
-.stage[data-look='afternoon'] {
-  --wash: linear-gradient(var(--site-snow), var(--site-pearl-light) 60%);
-}
-
-.stage[data-look='evening'] {
-  --wash: linear-gradient(
-    var(--site-sunrise),
-    var(--site-sunrise-shade) 34%,
-    var(--site-sunrise) 62%,
-    var(--site-sunrise)
-  );
-}
-
-.stage[data-look='evening'] .title {
-  color: var(--site-snow);
-}
-
-.stage[data-look='evening'] .front {
-  filter: brightness(0.94) sepia(0.16);
-}
-
-.stage[data-look='night'] {
-  --wash: linear-gradient(
-    var(--site-night-3),
-    color-mix(in srgb, var(--site-evening-shade) 80%, var(--site-ink-soft)) 45%,
-    var(--site-night-3)
-  );
-
-  color: var(--site-snow);
-}
-
-.stage[data-look='night'] .front {
-  filter: brightness(0.7) saturate(0.86);
-}
-
-/* ---------- The greeting ---------- */
+/* ---------- The headline ---------- */
 
 .sky {
   pointer-events: none;
 }
 
-/* Two lines in the gap of sky the street leaves, pinned to the picture. */
-.title {
+/*
+ * In the gap of sky the street leaves, pinned to the picture: what the game is
+ * in the clearest of it, then the headline over the four. Three lines, with
+ * "ate your" on the middle one; two where there is less sky than that.
+ */
+.head {
   position: absolute;
-  top: 9%;
+  /* Never above the screen, however short the window crops the picture. */
+  top: max(8%, calc(14px + var(--h) * 0.013 + (var(--h) - 100cqh) * var(--fy)));
   left: 51.4%;
-  margin: 0;
-  font-size: calc(var(--w) * 0.071);
-  font-stretch: var(--site-wide);
-  font-weight: 850;
-  line-height: 0.86;
-  letter-spacing: -0.05em;
-  word-spacing: 0.09em;
+  font-size: min(var(--w) * 0.053, 9.5cqh);
   text-align: center;
   white-space: nowrap;
   translate: -50% 0;
+}
+
+.title {
+  margin: 0;
+  font-size: inherit;
+  font-stretch: var(--site-wide);
+  font-weight: 850;
+  line-height: 0.88;
+  letter-spacing: -0.05em;
   will-change: transform;
 }
 
+/* Dark by day and light by night, with the headline (`heroLights.ts`). */
+.what {
+  margin: 0 0 0.45em;
+  font-size: clamp(1.1875rem, 1.6vw, 1.5rem);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
 .word {
-  display: block;
+  display: inline-block;
   overflow: hidden;
-  padding: 0.1em 0.06em 0.36em;
-  margin: -0.1em -0.06em -0.36em;
+  padding: 0.1em 0.06em 0.3em;
+  margin: -0.1em -0.06em -0.3em;
+  vertical-align: top;
+}
+
+/* Where it is two lines, it is a sentence to each. */
+.sentence {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+/* The gaps between the words: whichever set is a block is where it breaks. */
+.breakThree {
+  display: block;
+  height: 0;
 }
 
 .wordInner {
@@ -171,141 +157,10 @@
   overflow: visible;
 }
 
-/* ---------- Rent day ---------- */
-
-/* Down the street behind the four, on the days somebody's rent is due. */
-.landlord {
-  position: absolute;
-  z-index: 2;
-  bottom: 23%;
-  left: 47%;
-  width: 8%;
-  height: auto;
-}
-
-.stage[data-look='night'] .landlord {
-  filter: brightness(0.62) saturate(0.8);
-}
-
-/* ---------- The drawn snow ---------- */
-
-.heap {
-  --heap-light: var(--site-snow);
-  --heap-mid: var(--site-snow-shade);
-  --heap-hollow: var(--site-noon);
-
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-
-.heapTall {
-  display: none;
-}
-
-.heapLight {
-  stop-color: var(--heap-light);
-}
-
-.heapMid {
-  stop-color: color-mix(in srgb, var(--heap-mid) 45%, var(--heap-light));
-}
-
-.heapBehind {
-  fill: var(--heap-mid);
-}
-
-.heapHollow {
-  fill: var(--heap-hollow);
-  opacity: 0.32;
-}
-
-.stage[data-look='evening'] .heap {
-  --heap-light: var(--site-sunrise);
-  --heap-mid: var(--site-sunrise-shade);
-  --heap-hollow: var(--site-sunrise-shade);
-}
-
-.stage[data-look='night'] .heap {
-  --heap-light: var(--site-night-3);
-  --heap-mid: var(--site-evening-shade);
-  --heap-hollow: var(--site-night-1);
-}
-
-.near {
-  pointer-events: none;
-}
-
 /* ---------- The flatmates ---------- */
-
-/* The street with them in it, and their shadows: over the empty one once they have landed. */
-.landed {
-  transition: opacity 260ms var(--ease-smooth);
-}
-
-.unlanded {
-  opacity: 0;
-}
-
-/* Their picture, fetched and waiting for the pieces to land. */
-.unseen {
-  visibility: hidden;
-}
-
-/* One of them hopping into place, with the whole picture's size and one body's shape. */
-.piece {
-  position: absolute;
-  inset: 0;
-  transform-origin: var(--feet-wide) 91%;
-  animation: hop 620ms both;
-  animation-delay: calc(140ms + var(--i) * 150ms);
-}
-
-.cutout {
-  clip-path: var(--cut-wide);
-}
-
-@keyframes hop {
-  0% {
-    opacity: 0;
-    transform: translateY(7%) scale(1.06, 0.72);
-    animation-timing-function: var(--ease-enter);
-  }
-
-  12% {
-    opacity: 1;
-  }
-
-  42% {
-    transform: translateY(-4.5%) scale(0.97, 1.05);
-    animation-timing-function: var(--ease-in);
-  }
-
-  68% {
-    transform: scale(1.04, 0.94);
-    animation-timing-function: var(--ease-smooth);
-  }
-
-  84% {
-    transform: scale(0.99, 1.015);
-    animation-timing-function: var(--ease-smooth);
-  }
-
-  100% {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.front {
-  pointer-events: none;
-}
 
 .member {
   composes: press from '../keys.module.css';
-  pointer-events: auto;
 }
 
 .says {
@@ -338,53 +193,52 @@
 
 /* ---------- The way in ---------- */
 
-.words {
+.go {
   position: absolute;
   bottom: clamp(28px, 6svh, 72px);
   left: max(var(--site-gutter), env(safe-area-inset-left, 0px));
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  animation: settle var(--motion-cinema) var(--ease-enter) 700ms both;
+}
 
-  /* As wide as the snow heap in the picture, wherever the screen crops it. */
-  --w: max(100cqw, 177.78cqh);
+/* ---------- Under the picture ---------- */
 
-  width: min(580px, 0.335 * var(--w) - 0.84 * (var(--w) - 100cqw) - var(--site-gutter));
+.under {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  max-width: var(--site-max);
+  margin: 0 auto;
+  padding: 44px max(var(--site-gutter), env(safe-area-inset-right, 0px)) 40px
+    max(var(--site-gutter), env(safe-area-inset-left, 0px));
 }
 
 .turn {
-  max-width: 9.5em;
+  max-width: 8.6em;
   margin: 0;
-  font-size: clamp(1.625rem, 2.6vw, 3.25rem);
+  font-size: var(--site-t-title);
   font-stretch: var(--site-wide);
   font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.04em;
+  line-height: 0.96;
+  letter-spacing: -0.045em;
   word-spacing: 0.09em;
   text-wrap: balance;
 }
 
 .lede {
-  max-width: 26rem;
-  margin: 18px 0 26px;
+  max-width: 30rem;
+  margin: 1.1em 0 0;
+  color: var(--site-ink-soft);
   font-size: var(--site-t-lede);
   font-weight: 500;
-  line-height: 1.4;
+  line-height: 1.45;
   text-wrap: pretty;
 }
 
-.turn,
-.lede,
-.go {
-  animation: settle var(--motion-cinema) var(--ease-enter) 1080ms both;
-}
-
-.go {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 16px 24px;
-}
-
 .signedIn {
-  margin: 0;
+  margin: 18px 0 0;
   font-weight: 500;
 }
 
@@ -414,152 +268,114 @@
   }
 }
 
-/* Upright: two lines of greeting, the flatmates under it, Play under the thumb. */
+/* Upright: the headline over the four, Play under the thumb and over the dock. */
 @media (max-aspect-ratio: 1/1) {
   .box {
     --fx: 0.5;
-    --fy: 0;
+    --fy: 1;
 
     transform-origin: 50% 60%;
   }
 
-  .piece {
-    transform-origin: var(--feet-tall) 65%;
+  /* Clear of the bar at the top of the screen, however much sky is cropped. */
+  .head {
+    top: max(11.5%, calc(86px + (var(--h) - 100cqh) * var(--fy)));
+    left: calc(50% - (50% - var(--fx) * 100%) * (1 - 100cqw / var(--w)));
+    font-size: min(var(--w) * 0.146, 14.6cqw);
   }
 
-  .cutout {
-    clip-path: var(--cut-tall);
-  }
-
-  .heapWide {
-    display: none;
-  }
-
-  .heapTall {
-    display: block;
-  }
-
-  .landlord {
-    bottom: 40.5%;
-    left: 17.5%;
-    width: 13%;
-  }
-
-  .title {
-    top: 11.5%;
-    left: 50%;
-    font-size: calc(var(--w) * 0.158);
-  }
-
-  .words {
+  .go {
     right: var(--site-gutter);
-    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
-    width: auto;
-  }
-
-  .turn {
-    font-size: min(5.6vw, 3.4svh, 3rem);
-    max-width: none;
-    white-space: nowrap;
-  }
-
-  .lede {
-    max-width: 34rem;
-    margin: 8px 0 14px;
-    font-size: clamp(1rem, 2.1svh, 1.375rem);
-    line-height: 1.35;
+    bottom: calc(86px + env(safe-area-inset-bottom, 0px));
   }
 
   .play {
     width: 100%;
   }
-}
 
-/*
- * Longer than the picture: it keeps its whole width, so nobody at either end
- * is cut, and the drawn heap carries on to the bottom of the screen.
- */
-@media (max-aspect-ratio: 1/2) {
-  .stage .box {
-    --w: 100cqw;
-    --h: 200cqw;
-
-    top: 0;
-  }
-
-  .stage:not([data-look='morning']) .street::before {
-    bottom: -80cqh;
+  .what {
+    max-width: 11em;
+    margin-inline: auto;
+    font-size: min(1.1875rem, 5.3cqw);
+    white-space: normal;
   }
 }
 
-/* A small phone: the same words in a little less height, so they stay on the snow. */
-@media (max-aspect-ratio: 3/5) and (max-height: 780px) {
-  .lede {
-    margin: 6px 0 12px;
-    font-size: 0.9375rem;
-    line-height: 1.3;
-  }
-
+/* A small phone, or one with its browser's bars showing. */
+@media (max-aspect-ratio: 1/1) and (max-height: 780px) {
   .play {
     min-height: 56px;
   }
 }
 
-/* A tablet held upright: the picture runs taller than the screen, so it moves up. */
-@media (min-aspect-ratio: 3/5) and (max-aspect-ratio: 1/1) {
-  .box {
-    --fy: 0.55;
+/*
+ * Shorter than the picture, so less of its sky is there to write in: two
+ * lines, "Someone ate" over "your breakfast."
+ */
+@media (min-aspect-ratio: 27/50) and (max-aspect-ratio: 1/1) {
+  .head {
+    font-size: calc(var(--w) * 0.104);
   }
 
-  .title {
-    top: 20%;
+  .breakThree {
+    display: inline;
+  }
+
+  .breakTwo {
+    display: block;
+    height: 0;
+  }
+}
+
+/* A tablet held upright. */
+@media (min-width: 600px) and (min-aspect-ratio: 16/25) and (max-aspect-ratio: 1/1) {
+  .box {
+    --fy: 0.8;
+  }
+
+  .head {
+    font-size: min(var(--w) * 0.088, 6.4cqh);
   }
 
   .play {
     width: auto;
     min-width: 50%;
   }
-}
 
-/* The squarer tablets: less height for the same four, so the greeting is smaller. */
-@media (min-aspect-ratio: 18/25) and (max-aspect-ratio: 1/1) {
-  .box {
-    --fy: 0.62;
-  }
-
-  .title {
-    top: 24%;
-    font-size: calc(var(--w) * 0.12);
+  .what {
+    max-width: none;
   }
 }
 
-/* A phone on its side: short, so the greeting shrinks and the lede goes. */
+/* A phone on its side: short, so everything is a size down. */
 @media (max-height: 480px) and (orientation: landscape) {
-  .box {
-    --fy: 0.75;
+  .head {
+    font-size: min(var(--w) * 0.05, 8.4cqh);
   }
 
-  .title {
-    top: 17.5%;
-    font-size: calc(var(--w) * 0.062);
+  .what {
+    max-width: 11em;
+    margin-inline: auto;
+    font-size: 0.9375rem;
+    line-height: 1.2;
+    white-space: normal;
+  }
+
+  .breakThree {
+    display: inline;
+  }
+
+  .breakTwo {
+    display: block;
+    height: 0;
   }
 
   .says {
     bottom: 72%;
   }
 
-  .words {
+  .go {
     bottom: 16px;
-  }
-
-  .turn {
-    font-size: 1.25rem;
-  }
-
-  .lede {
-    margin: 6px 0 10px;
-    font-size: 0.9375rem;
-    line-height: 1.3;
   }
 
   .play {
@@ -567,45 +383,25 @@
   }
 }
 
+@media (min-width: 760px) {
+  .under {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(24px, 5vw, 96px);
+    padding-top: clamp(56px, 7vw, 120px);
+    padding-bottom: calc(var(--site-dock) + 24px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .hero {
+  .run {
     height: auto;
   }
 
   .dawn,
   .wordInner,
-  .turn,
-  .lede,
   .go,
   .says {
     animation: none;
-  }
-}
-
-/* Tablets held sideways see less of the heap, so the words sit lower and closer. */
-@media (min-aspect-ratio: 1/1) and (max-aspect-ratio: 3/2) {
-  .words {
-    bottom: 24px;
-  }
-
-  .turn {
-    font-size: 1.5rem;
-  }
-
-  .lede {
-    margin: 12px 0 18px;
-    font-size: 1rem;
-    line-height: 1.35;
-  }
-}
-
-/* Desks taller than the picture: crop from the left, so the last one has air. */
-@media (min-aspect-ratio: 3/2) and (min-width: 1200px) {
-  .box {
-    --fx: 1;
-  }
-
-  .words {
-    width: min(580px, 0.34 * var(--w) - (var(--w) - 100cqw) - var(--site-gutter));
   }
 }

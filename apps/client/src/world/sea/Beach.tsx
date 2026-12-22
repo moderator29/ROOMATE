@@ -232,7 +232,7 @@ export function Beach({
   // The rocks take the hour's grade a little, so they never glow at night.
   useEffect(() => {
     const sky = seaSkyAt(hours);
-    rockMaterial.color.set('#5e5650').lerp(sky.fillGround, 0.25);
+    rockMaterial.color.set('#5e5650').lerp(sky.waterDeep, 0.25);
   }, [hours, rockMaterial]);
 
   useEffect(() => () => geometry.dispose(), [geometry]);

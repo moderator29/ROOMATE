@@ -47,36 +47,28 @@
   line-height: 1.45;
 }
 
-/* The days that pay, filling with gold as their page comes up. */
-.paid {
-  display: grid;
-  grid-template-columns: repeat(3, max-content);
-  gap: clamp(14px, 2.4svh, 28px) clamp(24px, 3.4vw, 64px);
+/* Every day on the block, filling with gold as its page comes up. */
+.days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(8px, 1.6svh, 18px) clamp(16px, 1.8vw, 34px);
+  max-width: 28rem;
   padding: 0;
   margin: clamp(24px, 5svh, 56px) 0 0;
-  list-style: none;
-}
-
-.paid li {
   color: var(--site-text-soft);
-  transition: color var(--motion-state) var(--ease-standard);
-}
-
-.paid b {
-  display: block;
   font-size: clamp(1.625rem, 2.7vw, 3.25rem);
   font-stretch: var(--site-wide);
   font-weight: 850;
   line-height: 1;
   letter-spacing: -0.04em;
+  list-style: none;
 }
 
-.paid span {
-  font-size: var(--site-t-small);
-  font-weight: 550;
+.days li {
+  transition: color var(--motion-state) var(--ease-standard);
 }
 
-.paid .had b {
+.days .had {
   color: var(--site-gold);
 }
 
@@ -208,37 +200,6 @@
   text-wrap: balance;
 }
 
-/* A sticker, put on crooked. */
-.coins {
-  position: absolute;
-  top: 15%;
-  right: -7%;
-  display: grid;
-  align-content: center;
-  width: calc(var(--tall) * 0.23);
-  height: calc(var(--tall) * 0.23);
-  border-radius: 50%;
-  background: var(--site-gold);
-  font-size: calc(var(--tall) * 0.036);
-  font-weight: 700;
-  line-height: 1.1;
-  rotate: 9deg;
-  scale: 0;
-}
-
-.now .coins {
-  scale: 1;
-  transition: scale var(--motion-smooth) var(--ease-enter) 120ms;
-}
-
-.coins b {
-  font-size: 2.1em;
-  font-stretch: var(--site-wide);
-  font-weight: 900;
-  line-height: 1;
-  letter-spacing: -0.05em;
-}
-
 @media (max-aspect-ratio: 1/1) {
   .stage {
     grid-template-rows: auto minmax(0, 1fr);
@@ -251,7 +212,7 @@
     margin-top: 8px;
   }
 
-  .paid {
+  .days {
     display: none;
   }
 
@@ -276,12 +237,9 @@
     font-size: 1rem;
   }
 
-  .paid {
-    gap: 8px 22px;
+  .days {
+    gap: 6px 18px;
     margin-top: 14px;
-  }
-
-  .paid b {
     font-size: 1.375rem;
   }
 }

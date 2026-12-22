@@ -1,0 +1,138 @@
+/* The box, the loops and the prints. Everything is placed in per cent of the scene. */
+
+.spill {
+  container-type: inline-size;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 11;
+  max-height: 420px;
+}
+
+/* Somebody poured the milk first. */
+.milk {
+  position: absolute;
+  top: 46%;
+  left: 24%;
+  width: 58%;
+  height: 48%;
+  border-radius: 46% 54% 58% 42% / 58% 46% 54% 42%;
+  background: linear-gradient(var(--site-text), var(--site-snow-shade));
+  box-shadow:
+    inset 0 -5px 8px color-mix(in srgb, var(--site-noon-shade) 60%, transparent),
+    0 3px 5px color-mix(in srgb, var(--site-ink) 16%, transparent);
+}
+
+.box {
+  position: absolute;
+  top: 34%;
+  left: 0;
+  display: grid;
+  width: 34%;
+  height: 46%;
+  place-items: center;
+  border-radius: 3px 4px 4px 3px;
+  background: linear-gradient(172deg, var(--site-dusk), var(--site-dusk-shade));
+  box-shadow:
+    inset 0 -8px 9px -4px color-mix(in srgb, var(--site-ink-warm) 55%, transparent),
+    10px 18px 18px -8px color-mix(in srgb, var(--site-ink) 45%, transparent);
+  color: var(--site-ink);
+  transform: rotate(-5deg);
+}
+
+/* The top of the carton, torn open towards the spill. */
+.box i {
+  position: absolute;
+  top: 3%;
+  bottom: 3%;
+  left: 100%;
+  width: 11%;
+  border-radius: 0 40% 46% 0;
+  background: linear-gradient(90deg, var(--site-ink-warm) 40%, var(--site-dusk-shade));
+}
+
+.box b {
+  padding: 0.4em 0.7em 0.5em;
+  border-radius: 1.2em;
+  background: var(--site-pearl-light);
+  font-size: clamp(0.9375rem, 1.5vw, 1.5rem);
+  font-weight: 850;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* `--size` is a number: about a fifteenth of the scene, whatever its width. */
+.loop {
+  --across: calc(var(--size) * 0.29cqw);
+
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  width: var(--across);
+  height: var(--across);
+  border: calc(var(--across) * 0.31) solid
+    color-mix(in srgb, var(--site-plaster-shade) 66%, var(--site-dusk-shade));
+  border-radius: 50%;
+  box-shadow:
+    inset 0 -1px 2px color-mix(in srgb, var(--site-ink-warm) 50%, transparent),
+    2px 4px 3px color-mix(in srgb, var(--site-ink) 34%, transparent);
+  transform: translate(-50%, -50%) rotate(var(--turn)) scaleY(var(--flat));
+}
+
+.step {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  width: clamp(24px, 7%, 38px);
+  color: color-mix(in srgb, var(--site-dusk-shade) 70%, var(--site-ink-warm));
+  opacity: 0.62;
+  transform: rotate(var(--turn));
+}
+
+/* The loops roll out of the box; then the prints walk off, one at a time. */
+@media (prefers-reduced-motion: no-preference) {
+  .loop,
+  .step {
+    opacity: 0;
+  }
+
+  .on .loop {
+    animation: roll 640ms var(--ease-enter) calc(var(--i) * 16ms) both;
+  }
+
+  .on .step {
+    animation: tread 260ms var(--ease-smooth) calc(760ms + var(--i) * 210ms) both;
+  }
+}
+
+@keyframes roll {
+  from {
+    opacity: 0;
+    transform: translate(-190%, -120%) rotate(calc(var(--turn) - 260deg)) scaleY(var(--flat));
+  }
+
+  30% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(var(--turn)) scaleY(var(--flat));
+  }
+}
+
+@keyframes tread {
+  from {
+    opacity: 0;
+    transform: rotate(var(--turn)) scale(1.35);
+  }
+
+  60% {
+    opacity: 0.75;
+    transform: rotate(var(--turn)) scale(0.94);
+  }
+
+  to {
+    opacity: 0.62;
+    transform: rotate(var(--turn));
+  }
+}

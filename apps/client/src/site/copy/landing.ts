@@ -72,15 +72,22 @@ export const NAV = {
 } as const;
 
 export const HERO = {
-  /** Two lines across the whole street, by the visitor's own hour. */
+  /**
+   * The headline, across the sky: the story, a word at a time. Where it breaks
+   * is the stylesheet's business, three lines on a tall screen and two on a
+   * squat one.
+   */
+  title: ['Someone', 'ate', 'your', 'breakfast.'],
+  /** The dock's greeting, by the visitor's own hour. */
   hours: {
     morning: ['Good', 'morning.'],
     afternoon: ['Good', 'grief.'],
     evening: ['Good', 'evening.'],
     night: ['Go to', 'bed.'],
   },
-  turn: 'Someone ate your breakfast.',
-  lede: 'A raccoon life sim about sharing a flat, paying the rent and surviving the day. Free in your browser.',
+  /** Under the picture, for somebody who has not moved in yet. */
+  turn: 'Nobody saw anything.',
+  lede: 'Share a flat, pay the rent, survive the day. Everybody you live with is a suspect.',
   /** For somebody whose flat is on this device: the true day and the true rent. */
   back: {
     today: 'Rent is due today.',
@@ -92,6 +99,8 @@ export const HERO = {
     landlord: 'The Landlord is already on your street.',
   },
   play: 'Play now',
+  /** Just above the key: the one line a stranger needs before pressing it. */
+  what: ['A raccoon life sim.', 'Free in your browser.'],
   continue: 'Keep playing',
   signedInAs: 'Signed in as',
   castLabel: 'Your flatmates. Tap one.',

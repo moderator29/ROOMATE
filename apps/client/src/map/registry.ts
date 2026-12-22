@@ -7,7 +7,7 @@
  * join of `SEED_PLACES` and `DESTINATIONS` (`docs/design/MAP.md`).
  */
 
-import { SEED_DISTRICT, TRAVEL_MODES } from '@roomate/content';
+import { INTERIORS, SEED_DISTRICT, TRAVEL_MODES } from '@roomate/content';
 import {
   ancestorOfKind,
   buildRegistry,
@@ -16,6 +16,7 @@ import {
   kindOfId,
   type CityPoint,
   type DestinationRecord,
+  type RegistryInput,
 } from '@roomate/sim';
 import { districtDoors, districtStreets } from '@roomate/world';
 import { MARKET_ROW_LAYOUT } from '../world/marketRowLayout.ts';
@@ -23,7 +24,27 @@ import { MARKET_ROW_LAYOUT } from '../world/marketRowLayout.ts';
 /** Every door the generator laid in Market Row, in district metres. */
 export const DOORS = districtDoors(MARKET_ROW_LAYOUT);
 
-export const REGISTRY = buildRegistry(defaultRegistryInput(DOORS));
+/**
+ * The places as they can be stood in. In a district that is not open there is
+ * no street laid, so a square or a walk in it is on the plan with the rest,
+ * whatever its own row says; only a room that is built can be open there.
+ */
+function standable(input: RegistryInput): RegistryInput {
+  const statuses = new Map(input.places.map((place) => [place.id, place.status]));
+  return {
+    ...input,
+    places: input.places.map((place) => {
+      const district = ancestorOfKind(place.id, 'district');
+      const outdoors = !(place.id in INTERIORS) && place.id !== district;
+      const shut = district !== null && statuses.get(district) !== 'open';
+      return shut && outdoors && place.status === 'open'
+        ? { ...place, status: 'listed' as const }
+        : place;
+    }),
+  };
+}
+
+export const REGISTRY = buildRegistry(standable(defaultRegistryInput(DOORS)));
 
 const MARKET_ROW_ORIGIN = cityPointOf(REGISTRY.places, SEED_DISTRICT);
 

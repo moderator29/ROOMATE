@@ -216,6 +216,7 @@ import { useOpening } from '../state/opening.ts';
 import { useTourCard } from '../state/tourCard.ts';
 import { roomInSight, worldCovered } from '../perf/worldLoad.ts';
 import { readLine, unread } from './readBack.ts';
+import { clearFirstView, keepFirstView } from './firstView.ts';
 import { TOUR_START, stepTour, tourHolds, type Tour } from './tour.ts';
 import { useQuestsDone } from '../state/questsDone.ts';
 import { debugEnabled } from '../perf/stats.ts';
@@ -288,6 +289,12 @@ const ARRIVED_MINUTE = CLOCK.startDay * 1440 + CLOCK.startHour * 60;
 
 /** Sim minutes somebody at the door waits for a free moment before they stop waiting. */
 const CALLER_WAITS_MINUTES = 60;
+
+/** He is new and has not walked yet: the view of him is kept clear (`firstView.ts`). */
+function firstSteps(): boolean {
+  const { welcome } = useProfile.getState();
+  return !welcome.skipped && !welcome.done.includes('move') && !useOpening.getState().running;
+}
 
 /** He has done what one of the tour's first two cards asks, whichever card is up. */
 function learned(step: 'move' | 'interact'): void {
@@ -647,6 +654,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     pairLast: null,
     pairLeftAt: null,
   };
+  if (firstSteps()) state.agents = clearFirstView(state.agents, state, home.spawnPoints);
 
   const roommates = startingRoommates(options.playerId, cast);
   /** Each roommate's grievance count and when it last grew: a fresh one shows as surprise. */
@@ -1880,7 +1888,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       dtSeconds,
       dtMinutes: dtHours * 60,
     });
-    state.agents = flat.state;
+    state.agents = firstSteps() ? keepFirstView(state.agents, flat.state, state) : flat.state;
     state.household = flat.household;
     for (const line of flat.speech) say(line.text, nowMs, line.agentId);
     explainDecisions(nowMs);

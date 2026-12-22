@@ -1412,6 +1412,16 @@
   opacity: calc(1 - var(--off, 1));
 }
 
+/* Leaving, the bubble fades and not its anchor: a fade on the anchor starts at
+   full, and showed the line of somebody out of shot, cut by the screen's edge. */
+.sayAnchor.bubbleOut {
+  animation: none;
+}
+
+.sayAnchor.bubbleOut > * {
+  animation: fadeOut var(--dur-slow) var(--ease) forwards;
+}
+
 /* --- the time of day, in the furniture ----------------------------------- */
 
 /*

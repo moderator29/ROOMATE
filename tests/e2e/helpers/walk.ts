@@ -154,6 +154,9 @@ export async function walkTo(page: Page, target: Where, reach = 1.4, steps = 60)
  */
 const AXIS = { east: 'KeyD', west: 'KeyA', south: 'KeyS', north: 'KeyW' } as const;
 
+/** The longest one push is held while nothing moves, in milliseconds. */
+const PUSH_MS = 3500;
+
 /**
  * Walk one leg of a journey on the world axes, going round whatever blocks it.
  *
@@ -187,6 +190,17 @@ export async function walkLeg(
     const key = detour === 0 ? straight : detour === 1 ? sideA : sideB;
     await page.keyboard.down(key);
     await page.waitForTimeout(detour === 0 ? 500 : 350);
+    /* A slow renderer draws a frame a second: a push it never saw is not a push. */
+    await page
+      .waitForFunction(
+        ({ x, z }) => {
+          const at = window.__roomatePerf;
+          return at !== undefined && Math.hypot(at.x - x, at.z - z) > 0.3;
+        },
+        here,
+        { timeout: PUSH_MS },
+      )
+      .catch(() => undefined);
     await page.keyboard.up(key);
   }
   return where(page);

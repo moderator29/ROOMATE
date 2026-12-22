@@ -32,12 +32,9 @@ const kept = new Map<string, Record<string, string>>();
 const LANDING = 'mainland/riverside/market-row/block-a/number-14/f3';
 const FLAT = `${LANDING}/flat-3b`;
 
-/** The way from the living room to the kitchen, and on to bed, clear of the furniture. */
-const THROUGH_TO_THE_KITCHEN: readonly Where[] = [
-  { x: 3.2, z: 1.8 },
-  { x: 6.0, z: 1.8 },
-  { x: 9.0, z: 1.8 },
-];
+/** The ways from where he comes in: the lane by the table to the kitchen, and round to bed. */
+const FIRST_STEPS: Where = { x: 5.5, z: 1.8 };
+const THROUGH_TO_THE_KITCHEN: readonly Where[] = [FIRST_STEPS, { x: 9.0, z: 1.8 }];
 const TO_THE_FRIDGE: Where = { x: 8.6, z: 1.5 };
 const TO_BED: readonly Where[] = [
   { x: 9.0, z: 1.8 },
@@ -214,7 +211,7 @@ test('he says who he is, and is shown round in three cards', async ({ page }, in
   const card = page.getByTestId('flat-coach');
   await expect(card).toContainText('Find your feet', { timeout: 60_000 });
   await still(page, info, '2-first-card');
-  await walkLeg(page, { x: 3.2, z: 1.8 }, 6, 0.6);
+  await walkLeg(page, FIRST_STEPS, 12, 0.4);
   await expect(card).toContainText('Paws on things', { timeout: 60_000 });
   await page.getByTestId('action-button').click({ timeout: 60_000 });
   await expect(card).toContainText('How you are doing', { timeout: 60_000 });

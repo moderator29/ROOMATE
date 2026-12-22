@@ -25,15 +25,27 @@ const HOUR = flag('hour') ?? '11';
 const [W = 390, H = 844] = (flag('size') ?? '390x844').split('x').map(Number);
 const ONLY = flag('only')?.split(',');
 const PACE = Number(flag('pace') ?? '4');
+/** `--lens x,y,z:x,y,z`: a still lens, from and to, to look into the cabin. The car is then not driven. */
+const LENS = flag('lens')?.split(':');
 const LIMIT_MS = Number(flag('limit') ?? '170') * 1000;
 
 /** The courtesy car's own space, as `driveStreet.test.ts` holds it. */
-const SPACE = { x: -22.52, z: 20.6, facing: -Math.PI / 2 } as const;
+const HOME = { x: -22.52, z: 20.6, facing: -Math.PI / 2 };
+/** `--start x,z,facing` picks the drive up further on, so a long strip is split across holds. */
+const START = flag('start')?.split(',').map(Number);
+const SPACE =
+  START === undefined
+    ? HOME
+    : { x: START[0] ?? HOME.x, z: START[1] ?? HOME.z, facing: START[2] ?? HOME.facing };
 const ROUTE = [
-  { x: -52, z: 24.5 },
+  { x: -52, z: 21.2 },
   { x: -63.5, z: 36 },
   { x: -63.5, z: 60 },
 ] as const;
+/** `--leg 1` begins at the turn, `--leg 3` goes straight to the bump. */
+const FIRST_LEG = Number(flag('leg') ?? '0');
+/** Stop once this picture is taken. */
+const UNTIL = flag('until');
 
 const PROFILE = JSON.stringify({
   name: 'Maple',
@@ -75,12 +87,21 @@ interface Pose {
   readonly facing: number;
   readonly yaw: number;
   readonly frames: number;
+  /** Where the driver is drawn, and in which clip: a car with nobody in it is a failed still. */
+  readonly body: readonly [number, number, number];
+  readonly clip: string;
+  readonly calls: number;
+  readonly triangles: number;
 }
 
 async function pose(page: Page): Promise<Pose> {
   return page.evaluate(() => {
     const s = (window as unknown as { __roomatePerf?: Record<string, number> }).__roomatePerf ?? {};
     return {
+      body: [s['bodyX'] ?? 0, s['bodyY'] ?? 0, s['bodyZ'] ?? 0],
+      clip: String(s['bodyPose'] ?? ''),
+      calls: s['drawCalls'] ?? 0,
+      triangles: s['triangles'] ?? 0,
       x: s['x'] ?? 0,
       z: s['z'] ?? 0,
       speed: s['driveSpeedMps'] ?? 0,
@@ -139,12 +160,16 @@ async function main(): Promise<void> {
     };
     const shot = async (name: string): Promise<void> => {
       if (ONLY !== undefined && !ONLY.includes(name)) return;
-      const file = `${OUT}/${KIND === 'hatchback' ? '' : `${KIND}-`}${name}-${String(W)}x${String(H)}.jpg`;
+      const file = `${OUT}/${KIND === 'hatchback' ? '' : `${KIND}-`}${LENS === undefined ? '' : 'cabin-'}${name}-${String(W)}x${String(H)}.jpg`;
       await page.screenshot({ path: file, type: 'jpeg', quality: 86, timeout: 60_000 });
       say(`${name}: ${JSON.stringify(await pose(page))}`);
     };
 
-    await page.goto(`${URL_AT}/?debug=1&at=corner-shop&hour=${HOUR}#play`);
+    await page.goto(
+      `${URL_AT}/?debug=1&at=corner-shop&hour=${HOUR}${
+        LENS === undefined ? '' : `&view=street&eye=${LENS[0] ?? ''}&look=${LENS[1] ?? ''}`
+      }#play`,
+    );
     await page.waitForFunction(
       () => (globalThis as Bench).__drive?.load.getState().stage === 'ready',
       undefined,
@@ -181,6 +206,7 @@ async function main(): Promise<void> {
     say('at the wheel');
     await page.waitForTimeout(2500);
     await shot('seated');
+    if (LENS !== undefined) return;
 
     const box = await page.getByTestId('joystick').boundingBox();
     if (box === null) throw new Error('no stick');
@@ -207,8 +233,8 @@ async function main(): Promise<void> {
       taken.add(name);
       await shot(name);
     };
-    let leg = 0;
-    while (left() > 25_000) {
+    let leg = FIRST_LEG;
+    while (left() > 25_000 && !(UNTIL !== undefined && taken.has(UNTIL))) {
       const now = await pose(page);
       const target = ROUTE[leg];
       if (target === undefined) break;
@@ -218,11 +244,12 @@ async function main(): Promise<void> {
       }
       await push(target.x - now.x, target.z - now.z);
       await once('pulling-away', now.covered > 1.5);
-      await once('road', now.covered > 16);
+      await once('road', now.covered > 9 && Math.abs(now.speed) > 2);
       await once('junction', leg === 1 && Math.abs(now.facing - SPACE.facing) > 0.45);
       await once('street', leg === 2 && now.covered > 60);
       await page.waitForTimeout(120);
     }
+    if (UNTIL !== undefined && taken.has(UNTIL)) return;
     const before = (await pose(page)).bumps;
     while (left() > 15_000 && (await pose(page)).bumps === before) {
       await push(-1, 0.35);

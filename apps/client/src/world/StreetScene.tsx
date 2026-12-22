@@ -117,6 +117,9 @@ import { drivablesOf, nearestDrivable } from './transit/drivable.ts';
 import { DriveAir } from './transit/DriveAir.tsx';
 import { DriveSeat } from './transit/DriveSeat.tsx';
 import { DrivePrompt } from './transit/DrivePrompt.tsx';
+import { driveNow } from './transit/driveNav.ts';
+import { followPlayer } from './transit/heardFrom.ts';
+import { rides } from './transit/riderPose.ts';
 import type { DrawnVehicle } from './vehicle/drawn.ts';
 import { HeroVehicles, fleetOnly, splitOwned } from './vehicles/index.ts';
 import type { Ride } from '../scene/LocalPlayer.tsx';
@@ -367,14 +370,12 @@ export function StreetScene({
        gives way to are all the car: `DriveSeat` writes them, and the mover
        is only along for the ride. */
     if (ride.current !== null) {
-      motionRef.current.facing = state.facing;
       /*
-       * And he is not walking. The mover is still stepped while he rides, so
-       * the speed it last reported stayed on the ref: get into a car at a
-       * run and the footstep bed played for the whole drive, and the rig
-       * read a walking raccoon in the driver's seat.
+       * Whoever reads the player goes with it, standing still in his seat:
+       * the ear used to stay at the kerb he left, and a run into the car
+       * left his footsteps playing for the whole drive.
        */
-      motionRef.current.speed = 0;
+      followPlayer(motionRef.current, state, driveNow());
       return;
     }
     focusRef.current[0] = state.x;
@@ -385,10 +386,7 @@ export function StreetScene({
     viewer.current.x = state.x;
     viewer.current.z = state.z;
     walkers.current = [{ x: state.x, z: state.z }];
-    motionRef.current.x = state.x;
-    motionRef.current.z = state.z;
-    motionRef.current.facing = state.facing;
-    motionRef.current.speed = state.speed;
+    followPlayer(motionRef.current, state, null);
     /*
      * Where the raccoon is on the street, for the debug read-out and for the
      * walk-through tests that have to know when it has reached a counter.
@@ -540,7 +538,8 @@ export function StreetScene({
         {winter ? (
           <Breath
             heads={() => [
-              ...(filming || filmShot !== null
+              /* In a car his breath is behind glass; on two wheels it shows. */
+              ...(filming || filmShot !== null || (riding !== null && !rides(riding.kindId))
                 ? []
                 : [
                     {

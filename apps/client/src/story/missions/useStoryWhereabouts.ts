@@ -34,9 +34,11 @@ export interface StoryWhereabouts {
   readonly at: { readonly current: { readonly x: number; readonly z: number } };
   /** The counter in reach, if any. */
   readonly counter: VenueDef | null;
+  /** At the wheel, driving past a doorstep is not arriving at it. */
+  readonly driving: boolean;
 }
 
-export function useStoryWhereabouts({ place, at, counter }: StoryWhereabouts): void {
+export function useStoryWhereabouts({ place, at, counter, driving }: StoryWhereabouts): void {
   const objective = useStorySave((s) => currentObjective(s.story, CHAPTERS));
   const opened = useStorySave((s) => s.story.active?.opened ?? false);
   const wanted = objective?.kind === 'arrive' && opened ? objective.place : null;
@@ -71,7 +73,7 @@ export function useStoryWhereabouts({ place, at, counter }: StoryWhereabouts): v
   const spot = useRef<{ x: number; z: number } | null>(null);
   useEffect(() => {
     spot.current = null;
-    if (wanted === null || place !== SEED_DISTRICT) return;
+    if (driving || wanted === null || place !== SEED_DISTRICT) return;
     const target = targetFor(wanted);
     if (target === null || target.place !== SEED_DISTRICT) return;
     spot.current = { x: target.landing.x, z: target.landing.z };
@@ -88,5 +90,5 @@ export function useStoryWhereabouts({ place, at, counter }: StoryWhereabouts): v
     return () => {
       window.clearInterval(timer);
     };
-  }, [wanted, place, at]);
+  }, [wanted, place, at, driving]);
 }

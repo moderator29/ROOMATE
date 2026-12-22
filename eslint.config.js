@@ -19,6 +19,8 @@ export default tseslint.config(
        * but eslint still walks them and has no tsconfig project for them.
        */
       '**/*.tmp.*',
+      /* Plain JavaScript over the client's Vite config, which only the client's own project can type. */
+      'tools/stills/drive.vite.config.mjs',
       'apps/client/public/**',
     ],
   },

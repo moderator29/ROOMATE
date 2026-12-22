@@ -418,8 +418,11 @@ export function FlatGame({
           held,
           /* A knock is a walk to something he chose to use, like any other. */
           approach: knock ?? (inFlat ? game.autoWalk() : null),
-          /* A journey playing on this street walks the raccoon itself. */
-          story: inFlat || held ? null : storySteer(motion.current),
+          /* A journey playing on this street walks the raccoon itself, and never drives his car. */
+          story:
+            inFlat || held || useDriving.getState().riding !== null
+              ? null
+              : storySteer(motion.current),
           cancelTilt: APPROACH.cancelTilt,
         });
         if (held || drive.dropApproach) cancelKnock();
@@ -518,7 +521,11 @@ export function FlatGame({
   );
 
   const liftRiding = useLiftRide((s) => s.ride !== null);
-  const portals = usePortals({ place, at: motion, enabled: crossing === null && !liftRiding });
+  const portals = usePortals({
+    place,
+    at: motion,
+    enabled: crossing === null && !liftRiding && !driving,
+  });
 
   /*
    * The lift is taken out of the row of pills and given its own panel.
@@ -550,7 +557,8 @@ export function FlatGame({
     place,
     layout: MARKET_ROW_LAYOUT,
     at: motion,
-    enabled: crossing === null,
+    /* A door or a stall he drives past is not one he has walked up to. */
+    enabled: crossing === null && !driving,
   });
   const [atCounter, setAtCounter] = useState<VenueDef | null>(null);
   const go = useRouter((s) => s.go);
@@ -607,7 +615,7 @@ export function FlatGame({
   const commerceLight = inCommerce ? commerceHour(sceneHour * 60) : undefined;
 
   /* The story hears where the raccoon gets to, and the flat hears the story. */
-  useStoryWhereabouts({ place, at: motion, counter });
+  useStoryWhereabouts({ place, at: motion, counter, driving });
   useStoryTrust(game);
   useStoryTravel(place, outside, motion);
 

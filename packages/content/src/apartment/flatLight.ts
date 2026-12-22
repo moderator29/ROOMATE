@@ -10,10 +10,10 @@ import type { HomeLight, RoomLamp } from '../interior/shell.js';
 /** Lamps in a room at once. The number is compiled into every shader, so it is one for the whole flat. */
 export const FLAT_LAMPS_DRAWN = 3;
 
-const WARM = '#ffc27a';
-const SHADE = '#ffad5c';
-/** Well under a downlight, so the wall beside it is lit and not burned. */
-const UNDER_CEILING = 2.05;
+const WARM = '#ffa550';
+const SHADE = '#ff9440';
+/** Well under a downlight, so the ceiling and the wall beside it glow and are not burned. */
+const UNDER_CEILING = 1.72;
 
 type At = readonly [number, number, number];
 
@@ -40,9 +40,9 @@ const LAMPS: readonly RoomLamp[] = [
   lamp('hall', 'far', [1.25, UNDER_CEILING, 3.8], 4, 4.5, WARM, 1),
   lamp('hall', 'next-door', [2.95, 1.42, 1.2], 5, 5, SHADE),
 
-  lamp('corridor', 'west', [3, UNDER_CEILING, 5.65], 2.1, 4, WARM, 0.8),
-  lamp('corridor', 'middle', [7, UNDER_CEILING, 5.65], 2.1, 4, WARM, 0.8),
-  lamp('corridor', 'east', [11, UNDER_CEILING, 5.65], 2.1, 4, WARM, 0.8),
+  lamp('corridor', 'west', [3, UNDER_CEILING, 5.65], 3.2, 4.4, WARM, 0.8),
+  lamp('corridor', 'middle', [7, UNDER_CEILING, 5.65], 3.2, 4.4, WARM, 0.8),
+  lamp('corridor', 'east', [11, UNDER_CEILING, 5.65], 3.2, 4.4, WARM, 0.8),
 
   lamp('study', 'desk', [13.05, 1.12, 1.55], 4, 3.6, SHADE, 0.4),
   lamp('study', 'pendant', [13.5, 1.7, 1.75], 5, 4.6),
@@ -52,12 +52,12 @@ const LAMPS: readonly RoomLamp[] = [
   lamp('terrace', 'doorway', [15.3, 2, 3.6], 3, 4),
 
   lamp('laundry', 'over-washer', [14.2, UNDER_CEILING, 5.5], 2, 4),
-  lamp('laundry', 'corridor', [11, UNDER_CEILING, 5.65], 2.1, 4, WARM, 0.8),
+  lamp('laundry', 'corridor', [11, UNDER_CEILING, 5.65], 3.2, 4.4, WARM, 0.8),
 
-  lamp('bedroom-a', 'bedside', [1.12, 1.12, 6.5], 2.8, 4.2, SHADE, 0.3),
+  lamp('bedroom-a', 'bedside', [1.12, 1, 6.5], 1.7, 4.2, SHADE, 0.3),
   lamp('bedroom-a', 'over-bed', [2.3, UNDER_CEILING, 7.6], 4, 4.6, WARM, 1),
 
-  lamp('bedroom-b', 'bedside', [6.8, 1.12, 6.5], 2.8, 4.2, SHADE, 0.3),
+  lamp('bedroom-b', 'bedside', [6.8, 1, 6.5], 1.7, 4.2, SHADE, 0.3),
   lamp('bedroom-b', 'over-bed', [6, UNDER_CEILING, 7.6], 4, 4.6, WARM, 1),
 
   lamp('balcony', 'wall', [8.25, 2, 6.4], 4, 4, SHADE),
@@ -65,7 +65,7 @@ const LAMPS: readonly RoomLamp[] = [
   lamp('bathroom', 'over-mirror', [10.4, 1.7, 6.5], 4, 3.8),
   lamp('bathroom', 'over-floor', [10.5, UNDER_CEILING, 7.6], 5, 4.6, WARM, 1),
 
-  lamp('bedroom-c', 'bedside', [13.55, 1.15, 8.45], 2.8, 4.2, SHADE, 0.3),
+  lamp('bedroom-c', 'bedside', [13.55, 1, 8.45], 1.7, 4.2, SHADE, 0.3),
   lamp('bedroom-c', 'over-bed', [13.5, UNDER_CEILING, 7.4], 4, 4.6, WARM, 1),
 
   lamp('dressing', 'pendant', [16.55, 1.62, 7.75], 5, 4.6, WARM, 1),

@@ -837,7 +837,9 @@ const WholeInterior = memo(function WholeInterior({
   return (
     <>
       <Scenery objects={props} structure={structure} walls={wallPlaced} swap={swap} />
-      {style === undefined ? null : <InteriorFloors rooms={visible} style={style} />}
+      {style === undefined ? null : (
+        <InteriorFloors rooms={visible} style={style} lamplit={apartment.light !== undefined} />
+      )}
       <KitLife objects={objects} />
       <WallArt objects={objects} />
       <DevHide />

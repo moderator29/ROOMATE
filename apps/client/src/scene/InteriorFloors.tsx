@@ -28,6 +28,10 @@ import { createRoomEnvironment } from './lighting/roomEnvironment.ts';
 
 /** How much of the room a polished floor gives back. A sheen, not a mirror. */
 const REFLECTION = 0.3;
+/** Rough enough that a bulb a metre off spreads into the floor instead of showing in it. */
+const LAMPLIT_ROUGHNESS = 0.68;
+/** The same for a surface whose roughness is a picture: how many times over it is read. */
+const LAMPLIT_SCALE = 2.4;
 /** Just over the slab, under every decal that lies on the floor. */
 const FLOOR_Y = 0.001;
 
@@ -69,9 +73,18 @@ function floorGeometry(
 export interface InteriorFloorsProps {
   readonly rooms: readonly InteriorRoomDef[];
   readonly style: InteriorStyle;
+  /**
+   * Lit by lamps in the room (`InteriorDef.light`): stone and tile give back
+   * a sheen, not a hard white spark under every bulb.
+   */
+  readonly lamplit?: boolean;
 }
 
-export function InteriorFloors({ rooms, style }: InteriorFloorsProps): React.JSX.Element {
+export function InteriorFloors({
+  rooms,
+  style,
+  lamplit = false,
+}: InteriorFloorsProps): React.JSX.Element {
   const gl = useThree((state) => state.gl);
   /* Never disposed here: one picture is kept per renderer, and the raccoons and the furniture wear it too. */
   const environment = useMemo(() => createRoomEnvironment(gl), [gl]);
@@ -86,7 +99,7 @@ export function InteriorFloors({ rooms, style }: InteriorFloorsProps): React.JSX
       const def = FLOOR_SURFACES[surface];
       const material = new MeshStandardMaterial({
         map: floorMap(surface),
-        roughness: def.roughness,
+        roughness: lamplit ? Math.max(LAMPLIT_ROUGHNESS, def.roughness) : def.roughness,
         metalness: 0,
         envMap: environment,
         envMapIntensity: REFLECTION * (1 - def.roughness),
@@ -106,7 +119,7 @@ export function InteriorFloors({ rooms, style }: InteriorFloorsProps): React.JSX
         material,
       };
     });
-  }, [rooms, style, environment]);
+  }, [rooms, style, environment, lamplit]);
 
   useEffect(
     () => () =>
@@ -121,7 +134,9 @@ export function InteriorFloors({ rooms, style }: InteriorFloorsProps): React.JSX
     <group>
       {meshes.map((mesh) => (
         <mesh key={mesh.surface} geometry={mesh.geometry} material={mesh.material} receiveShadow>
-          {mesh.set === undefined ? null : <WearSet material={mesh.material} set={mesh.set} />}
+          {mesh.set === undefined ? null : (
+            <WearSet material={mesh.material} set={mesh.set} lamplit={lamplit} />
+          )}
         </mesh>
       ))}
     </group>
@@ -135,15 +150,18 @@ export function InteriorFloors({ rooms, style }: InteriorFloorsProps): React.JSX
 function WearSet({
   material,
   set,
+  lamplit,
 }: {
   readonly material: MeshStandardMaterial;
   readonly set: PbrSetId;
+  readonly lamplit: boolean;
 }): null {
   const maps = usePbrSet(set);
   const anisotropy = useAnisotropy();
   useEffect(() => {
     if (maps === null) return;
     wearPbr(material, set, maps, { metres: [1, 1], anisotropy });
-  }, [material, set, maps, anisotropy]);
+    if (lamplit) material.roughness = LAMPLIT_SCALE;
+  }, [material, set, maps, anisotropy, lamplit]);
   return null;
 }

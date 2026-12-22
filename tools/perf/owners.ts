@@ -46,7 +46,9 @@ export const OWNERS = `(() => {
     for (let o = object; o && !who; o = o.parent) who = owner.get(o);
     const count = geometry.index ? geometry.index.count : geometry.attributes.position ? geometry.attributes.position.count : 0;
     const row = seen[(camera.isOrthographicCamera ? 'shadow ' : 'picture ') + (who || object.name || object.type)] ??= { calls: 0, tris: 0 };
-    row.calls++; row.tris += (Math.min(count, group ? group.count : geometry.drawRange.count) / 3) * (object.isInstancedMesh ? object.count : 1);
+    row.calls++;
+    if (object.isBatchedMesh) { for (let i = 0; i < object._multiDrawCount; i++) row.tris += object._multiDrawCounts[i] / 3; }
+    else row.tris += (Math.min(count, group ? group.count : geometry.drawRange.count) / 3) * (object.isInstancedMesh ? object.count : 1);
     return real.apply(this, arguments);
   };
   window.__owned = { stop() { gl.renderBufferDirect = real; return seen; } };

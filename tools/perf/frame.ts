@@ -54,6 +54,23 @@ const COUNTER = `(() => {
   wrap('drawArrays', (a) => draw(a[0], a[2], 1));
   wrap('drawElementsInstanced', (a) => draw(a[0], a[1], a[4]));
   wrap('drawArraysInstanced', (a) => draw(a[0], a[2], a[3]));
+  /* Batched meshes draw through an extension of their own: one call, many ranges. */
+  const ext = P.getExtension; const seenExt = new WeakSet();
+  P.getExtension = function (name) {
+    const got = ext.call(this, name);
+    if (name !== 'WEBGL_multi_draw' || !got || seenExt.has(got)) return got;
+    seenExt.add(got);
+    for (const method of ['multiDrawElementsWEBGL', 'multiDrawArraysWEBGL']) {
+      const real = got[method].bind(got); const elements = method === 'multiDrawElementsWEBGL';
+      got[method] = (...a) => {
+        const counts = a[elements ? 1 : 3], from = a[elements ? 2 : 4], many = a[elements ? 6 : 5];
+        let sum = 0; for (let i = 0; i < many; i++) sum += counts[from + i];
+        draw(a[0], sum, 1);
+        return real(...a);
+      };
+    }
+    return got;
+  };
   wrap('blitFramebuffer', () => { if (c.on) c.blits++; });
   const size = (x) => (x && x.byteLength) || 0;
   wrap('bufferSubData', (a) => { if (c.on) c.upload += a[4] ? a[4] * (a[2].BYTES_PER_ELEMENT || 1) : size(a[2]); });

@@ -9,7 +9,7 @@
  * the door lamp and the warm pools follow the night; nothing else moves.
  */
 
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import {
   AdditiveBlending,
   BoxGeometry,
@@ -54,6 +54,7 @@ import {
   roomAtlas,
   shopInterior,
 } from './heroTextures.ts';
+import { stillCaster } from '../../render/stillCasters.ts';
 
 interface Group {
   readonly key: string;
@@ -274,6 +275,11 @@ function Instances({
   readonly kit: Kit;
 }): React.JSX.Element {
   const ref = useRef<InstancedMesh>(null);
+  /* Bricks and awnings: their shadow is kept between frames (`render/stillCasters.ts`). */
+  const keep = useCallback((mesh: InstancedMesh | null) => {
+    ref.current = mesh;
+    return stillCaster(mesh);
+  }, []);
   const geometry = kit.geometry(group.shape, group.material);
   const material = kit.material(group.material);
   useLayoutEffect(() => {
@@ -286,7 +292,7 @@ function Instances({
   const flat = group.material === 'pool' || group.material === 'glass';
   return (
     <instancedMesh
-      ref={ref}
+      ref={keep}
       args={[geometry, material, group.pieces.length]}
       castShadow={!flat && group.shape !== 'plane'}
       receiveShadow={!flat}

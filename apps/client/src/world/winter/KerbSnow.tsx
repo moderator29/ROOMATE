@@ -13,6 +13,7 @@ import { districtRoadNetwork } from '../road/districtNetwork.ts';
 import { layoutRoads } from '../road/layout.ts';
 import { bankStretches, kerbBankGeometry } from './kerbSnow.ts';
 import { addSnowGrain } from './snowGrain.ts';
+import { stillCaster } from '../../render/stillCasters.ts';
 
 /** How far past a film area the banks carry on, metres, so a shot's edge is not a cliff. */
 const MARGIN = 24;
@@ -70,7 +71,7 @@ export function KerbSnow({ layout }: { readonly layout: DistrictLayout }): React
   return (
     <>
       {meshes.map((mesh) => (
-        <primitive key={mesh.id} object={mesh} />
+        <primitive key={mesh.id} object={mesh} ref={stillCaster} />
       ))}
     </>
   );

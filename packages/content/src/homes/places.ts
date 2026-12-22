@@ -14,6 +14,7 @@ import type { InteriorDef } from '../apartment/types.js';
 import type { PortalDef } from '../building/types.js';
 import type { InteriorSetting } from '../building/surround.js';
 import type { DestinationEntry } from '../destinations.js';
+import { FERN_CLOSE_ARRIVAL, FERN_CLOSE_DOORS, FERN_CLOSE_GROUND } from './fern-close-ground.js';
 import { GLASSHOUSE, GLASSHOUSE_DOOR } from './glasshouse.js';
 import { DUPLEX_DOOR, DUPLEX_GROUND, DUPLEX_UPPER } from './larkhill-duplex.js';
 import { TERN_12A_DOOR, TERN_HOUSE_12A } from './tern-house-12a.js';
@@ -106,11 +107,12 @@ export const HOME_PLACES = [
   {
     id: LARKHILL_CLOSE,
     name: 'Fern Close',
-    line: 'A cul-de-sac of bungalows round a green.',
+    line: 'A leafy close: a bungalow, a duplex, hedges and drives.',
     position: { x: 0, y: 0, z: 0 },
-    size: { width: 70, depth: 50 },
-    arrival: { x: 0, z: 18, facing: NORTH },
-    status: 'listed',
+    size: { width: FERN_CLOSE_GROUND.width, depth: FERN_CLOSE_GROUND.depth },
+    /* On the pavement at the foot of Glasshouse's path, looking at the house. */
+    arrival: { x: FERN_CLOSE_ARRIVAL.x, z: FERN_CLOSE_ARRIVAL.z, facing: NORTH },
+    status: 'open',
   },
   {
     id: GLASSHOUSE_PLACE,
@@ -167,6 +169,14 @@ export const HOME_INTERIORS: Readonly<Record<string, InteriorDef>> = {
  * The front door. Tern House's lift lobby is Lane 10's shell and is not
  * built, so the door says so plainly and the Go sheet takes the player out.
  */
+/**
+ * The ground outside the homes: a place a player walks that is not itself a
+ * home, so it is furnished by the street and not held to a home's rules.
+ */
+export const HOME_GROUNDS: Readonly<Record<string, InteriorDef>> = {
+  [LARKHILL_CLOSE]: FERN_CLOSE_GROUND,
+};
+
 export const HOME_PORTALS: readonly PortalDef[] = [
   {
     id: 'tern-12a-out',
@@ -261,20 +271,36 @@ export const HOME_PORTALS: readonly PortalDef[] = [
     from: GLASSHOUSE_PLACE,
     objectId: 'door-front',
     kind: 'door',
-    to: null,
-    label: 'Out to the garden',
-    shutLine: 'The garden is still being planted. Go takes you out.',
-    seconds: 0,
+    to: LARKHILL_CLOSE,
+    label: 'Out to Fern Close',
+    seconds: DOOR_SECONDS,
+  },
+  {
+    id: 'fern-close-into-glasshouse',
+    from: LARKHILL_CLOSE,
+    objectId: FERN_CLOSE_DOORS.glasshouse,
+    kind: 'door',
+    to: GLASSHOUSE_PLACE,
+    label: 'Into Glasshouse',
+    seconds: DOOR_SECONDS,
+  },
+  {
+    id: 'fern-close-into-number-4',
+    from: LARKHILL_CLOSE,
+    objectId: FERN_CLOSE_DOORS.number4,
+    kind: 'door',
+    to: NUMBER_4_GROUND,
+    label: 'Into Number 4',
+    seconds: DOOR_SECONDS,
   },
   {
     id: 'number-4-out',
     from: NUMBER_4_GROUND,
     objectId: 'door-front',
     kind: 'door',
-    to: null,
-    label: 'Out to the drive',
-    shutLine: 'The drive is still being laid. Go takes you out.',
-    seconds: 0,
+    to: LARKHILL_CLOSE,
+    label: 'Out to Fern Close',
+    seconds: DOOR_SECONDS,
   },
   {
     id: 'number-4-up',
@@ -311,6 +337,8 @@ export const HOME_SETTINGS: Readonly<Record<string, InteriorSetting>> = {
   [GLASSHOUSE.id]: { storey: 0, landmark: 'number-14', street: 'south', view: 'duplex-row' },
   [DUPLEX_GROUND.id]: { storey: 0, landmark: 'number-14', street: 'south', view: 'duplex-row' },
   [DUPLEX_UPPER.id]: { storey: 1, landmark: 'number-14', street: 'south', view: 'duplex-row' },
+  /* The close draws its own lane, sky and homes: nothing of the Row stands round it. */
+  [FERN_CLOSE_GROUND.id]: { storey: 0, landmark: 'number-14', street: 'south', ownGrounds: true },
 };
 
 /**

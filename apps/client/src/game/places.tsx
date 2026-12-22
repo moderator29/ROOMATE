@@ -15,6 +15,7 @@ import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
 import type * as StreetModule from '../world/StreetScene.tsx';
 import type * as AirportModule from './airportPlace.ts';
 import type * as OvernightModule from './overnightPlace.ts';
+import type * as FernCloseModule from '../world/homes/FernClosePlace.tsx';
 import { loadChunk, whenIdle } from '../platform/loadChunk.ts';
 import { MARKET_ROW_STEPS } from '../world/marketRowSolid.ts';
 
@@ -23,6 +24,9 @@ const street = (): Promise<typeof StreetModule> =>
 const airport = (): Promise<typeof AirportModule> => loadChunk(() => import('./airportPlace.ts'));
 const overnight = (): Promise<typeof OvernightModule> =>
   loadChunk(() => import('./overnightPlace.ts'));
+
+const fernClose = (): Promise<typeof FernCloseModule> =>
+  loadChunk(() => import('../world/homes/FernClosePlace.tsx'));
 
 /** The longest one quiet moment is waited for, in milliseconds. */
 const STEP_WAIT_MS = 3_000;
@@ -59,6 +63,7 @@ function from<P>(load: () => Promise<ComponentType<P>>): LazyExoticComponent<Com
 
 export const StreetScene = from(async () => (await street()).StreetScene);
 
+export const FernClosePlace = from(async () => (await fernClose()).FernClosePlace);
 export const AirportWorld = from(async () => (await airport()).AirportWorld);
 export const AirportShell = from(async () => (await airport()).AirportShell);
 export const AirportVisit = from(async () => (await airport()).AirportVisit);

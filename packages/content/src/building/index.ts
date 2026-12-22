@@ -57,7 +57,7 @@ import {
   OVERNIGHT_ROOF_INTERIOR,
   OVERNIGHT_ROOM_904_INTERIOR,
 } from '../leisure/index.js';
-import { HOME_INTERIORS, HOME_PORTALS } from '../homes/places.js';
+import { HOME_GROUNDS, HOME_INTERIORS, HOME_PORTALS } from '../homes/places.js';
 import { LANDLORD_INTERIORS, LANDLORD_PORTALS } from '../landlord/places.js';
 
 export * from './types.js';
@@ -100,6 +100,7 @@ export const INTERIORS: Readonly<Record<string, InteriorDef>> = {
   [SHORT_LEASE_SHOWROOM_PLACE]: SHORT_LEASE_SHOWROOM.interior,
   /* The showcase homes, Lane 26: `homes/places.ts`. */
   ...HOME_INTERIORS,
+  ...HOME_GROUNDS,
   ...LANDLORD_INTERIORS,
 };
 

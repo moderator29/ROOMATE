@@ -8,3 +8,4 @@ export * from './frontage.js';
 export * from './tern-house-tower.js';
 export * from './leafyLane.js';
 export * from './number-14-3c.js';
+export * from './fern-close-ground.js';

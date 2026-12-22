@@ -7,7 +7,7 @@ The audit, the money ruling's first use and the shared kit are the first games l
 
 - [x] d-first. Why a flat scene cuts into a chore: found, fixed as a patch for the controls and HUD lanes, tests written
 - [x] c. Cooking: rules, scene, strip of eight frames
-- [ ] c. Cooking: the kit's frame round it, the everyday lane's grips, its own sounds, the cold plate
+- [ ] c. Cooking: the everyday lane's grips, its own sounds, the cold plate
 - [ ] d. Chores from the wheel: ten seconds of doing, a small gesture each
 - [ ] e. A night out: the queue, the door and the bar, in the game
 - [ ] g. Events, mileposts and collections you can see in the flat
@@ -55,24 +55,28 @@ The audit, the money ruling's first use and the shared kit are the first games l
 5. **Plate it.** The pan goes on cooking until the player says stop. Too soon is pale, too late is smoke.
 6. The plate shows the pieces he cut, as they came out, and a flatmate says one thing about whatever most went wrong.
 
-**What "good" means.** At least 72 percent of the food, by weight, came out golden: browned right through and not burnt. "Fine" is 47 percent or more. Under that is "Dinner, technically".
+**What "good" means.** At least 72 percent of the food, by weight, came out golden: browned right through and not burnt. "Fine" is 45 percent or more. Under that is "Dinner, technically".
 
 Sixty pots of plenty each, by scripted hands, not people:
 
 | Hands                                                                | Good | Fine | Poor |
 | -------------------------------------------------------------------- | ---- | ---- | ---- |
-| Practised: within 4 ticks of the beat, steady stirring between loads | 38   | 22   | 0    |
-| A careful first go: within 12 ticks, stirs with rests, stops early   | 6    | 51   | 3    |
-| Frantic: stirs as fast as it goes                                    | 9    | 47   | 4    |
-| Never stirs                                                          | 0    | 25   | 35   |
+| Practised: within 4 ticks of the beat, steady stirring between loads | 52   | 8    | 0    |
+| A careful first go: within 12 ticks, stirs with rests, stops early   | 3    | 49   | 8    |
+| Frantic: stirs as fast as it goes, and drops nearly 4 of 15 pieces   | 14   | 45   | 1    |
+| Never stirs                                                          | 1    | 28   | 31   |
 
 **The same dinner.** `serveUp` cooks the recipe through the larder as before and is not given the plate, so it cannot treat a good one differently. The test plays a whole game well, a whole game badly and walks out of a third, and finds the same shopping used, the same meal, the same hunger and mood after eating, the same purse and the same flat.
 
 **Any worktop.** The height comes from the home's own counter. `cookStance` (sim) puts his belly half a centimetre off the edge, asks his wrists for nothing further than 8 cm past it, leans him in by 0.1 radians, and makes the stool as tall as he needs. A test asks it of all 20 bodies at 0.60, 0.75 and 0.94 m, against shoulders and arms measured off the shipped models (`COOK_BODIES`), and fails if a model moves.
 
-**Stand-ins.** The start, pause and result are a first version, to be swapped for the games kit. How a tool sits in a paw is one file, `toolAtPaw.ts`: it already keeps a point and a turn for each paw, which is what the everyday lane asked for. The knife, spoon, pan and stool are drawn here until theirs exist. The stool's hop is `stoolHop` (sim).
+**On the kit.** `CookingGame.tsx` is a spec, a word for each event and a result; the start, pause, card, thumb and loop are the kit's (`tap-stir`, `act`, `pips`). `cookingRules` (sim) runs a second and three quarters past "Plate it", so the plate has its moment before the card. Walking out once the gas is lit makes dinner; closing it before that uses nothing.
+
+**Stand-ins.** How a tool sits in a paw is one file, `toolAtPaw.ts`: it already keeps a point and a turn for each paw, which is what the everyday lane asked for. The knife, spoon, pan and stool are drawn here until theirs exist. The stool's hop is `stoolHop` (sim).
 
 **Not done.** The cold plate is chopping only, 15 seconds, with nothing to juggle: it is not a game yet by our own rule. Every sound is borrowed: a crate for the knife, a griddle for the pan. Nobody has played it with a thumb.
+
+**The hunger bug, seen on screen** in the running flat: 82 percent, one bowl from the cupboards at the cooker, 100 percent, and 100 percent still after closing them for four seconds and opening them again.
 
 ## 4. Requests
 

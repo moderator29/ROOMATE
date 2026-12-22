@@ -82,7 +82,7 @@ export const COOKING = {
   /** How brown: 1 is golden all the way through. */
   done: { golden: 0.7, burnt: 1.4, smoke: 2.1 },
   /** Share of the food, by weight, that came out golden for each grade. */
-  grades: { good: 0.72, fine: 0.47 },
+  grades: { good: 0.72, fine: 0.45 },
   /** How much more a flatmate notices one fault than another: smoke before pallor. */
   notices: { burnt: 1.6, floor: 1.5, lumps: 1.5, raw: 1 } satisfies Record<CookFault, number>,
 } as const;

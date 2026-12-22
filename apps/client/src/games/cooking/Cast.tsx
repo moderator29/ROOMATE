@@ -33,7 +33,6 @@ const HOP_SECONDS = 0.62;
 /** After the plate is down: the tools go down and his paws are his own. */
 const DOWNED_AFTER = 1.2;
 
-
 interface RoleProps {
   readonly frame: FrameRef;
   readonly characterId: CharacterId;

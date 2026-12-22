@@ -34,7 +34,7 @@ function specFor(recipe: RecipeDef, heated: boolean): GameSpec<CookState, CookEv
     words: heated ? COOKING_COPY.screen : { ...COOKING_COPY.screen, ...COOKING_COPY.cold },
     exposure: 1.05,
     /* One thumb for both, and a cut has to land on the beat: every touch is one, held or not. */
-    control: () => (heated ? 'tap-stir' : 'tap'),
+    control: (state) => (state.phase === 'plate' ? 'none' : heated ? 'tap-stir' : 'tap'),
     act: (state) => (heated && canPlate(state) ? COOKING_COPY.plate : null),
     keys: (_state, held) => ({ x: held.x * KEY_OUT, y: held.y * KEY_OUT }),
     strip: (state) => ({

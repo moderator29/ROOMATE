@@ -372,7 +372,12 @@ export function stepCooking(before: CookState, input: GameInput): CookState {
   const empty = state.load >= state.board.length;
   if (!state.heated) {
     return empty
-      ? { ...state, phase: 'plate', platedAt: state.tick, events: [...state.events, { kind: 'plated', smoke: false }] }
+      ? {
+          ...state,
+          phase: 'plate',
+          platedAt: state.tick,
+          events: [...state.events, { kind: 'plated', smoke: false }],
+        }
       : state;
   }
   state = stepPan(state, input);

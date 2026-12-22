@@ -46,6 +46,8 @@
 - **A landmark is built, not drawn.** `build.ts` has the shapes, `models.ts` the thirteen, `paintModel.ts` puts them through the houses' own rules. A flat figure with an outline read as a sticker on a window.
 - **A name that would cover a landmark waits for the next zoom;** an open district's name never does.
 - **When a district opens,** take its row out of `CLOSED_DISTRICTS` and change its line in `entry.test.ts`; the mist and the news on the map follow.
+- **The map is drawn again when something on it changes, not every minute.** The clock key and the "Confirm" key listen to the clock (`ui/clockKeys.tsx`); the rest waits for a door to open (`hoursStep`) or the light to move.
+- **Small things on open ground** (`draw/smalls.ts`) are never a door, a sign or a car, so nothing on the map is looked for in the street and not found.
 - **A walk needs a street.** Market Row and the other districts have no pavement between them, so the map offers a ride there and says nothing of walking (`streets.ts`).
 - **The sheet and keys use the kit's `useGround('clock-live')`,** in one line of `CityMap.tsx`. Until the clock has first run it reads midnight while the map reads 14:00, so there the sheet is told `day`.
 

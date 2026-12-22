@@ -186,6 +186,7 @@ import { sceneOf } from '../audio/ambientLife.ts';
 import { usePlace } from '../world/place/placeStore.ts';
 import { staged, useShowcase } from '../comedy/showcase/useShowcase.ts';
 import { carriedFrom, countsOf, outfitFrom, useThings } from '../state/things.ts';
+import { eatsInFlat } from '../state/feed.ts';
 import { readFlatSave, writeFlatSave, type FlatSave } from '../state/flatSave.ts';
 import { remarkOn, type Bystander, type FlatMoment } from './remarks.ts';
 import type { GameApi } from './types.ts';
@@ -673,6 +674,8 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     writeFlatSave(comedy === null ? day : { ...day, comedy });
   }
   let running = false;
+  /** Tells `state/feed.ts` this flat no longer keeps what he eats. */
+  let leaveTable = (): void => undefined;
   /** Seconds of the flat on screen left before the arrival knock, or null when it is not waiting. */
   let knockIn: number | null = null;
 
@@ -1774,6 +1777,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     start: () => {
       if (running) return;
       running = true;
+      leaveTable = eatsInFlat(api.awayNeeds);
       lastFrameMs = performance.now();
       lastPushMs = 0;
       // Time spent away is not time in the flat: whatever happened to this
@@ -1820,6 +1824,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     stop: () => {
       if (running) save();
       running = false;
+      leaveTable();
       delete window.__roomateQuestMoment;
       useComedy.getState().setAnswerer('solo', null);
       document.removeEventListener('visibilitychange', onVisible);

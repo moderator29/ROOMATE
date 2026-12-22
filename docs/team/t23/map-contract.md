@@ -71,6 +71,6 @@ streetName(district, id); // 'Quay Street', or null
 
 ## Opening a district
 
-The map follows the district's own `status` in the place tree. While it is `listed`: mist, its words from `CLOSED_DISTRICTS`, its kit drawn as a plan, no street, no journey, and anything outdoors in it off every list. A room that is already built there may still be visited. Set it to `open` and all of that turns over with no change to the map. `quayShut.test.ts` holds Tower Quay to this.
+The map follows the district's own `status` in the place tree. While it is `listed`: mist, its words from `CLOSED_DISTRICTS`, its kit drawn as a plan, no street, no journey, and anything outdoors in it off every list. A room that is already built there may still be visited. Set its plot to `open` in `packages/content/src/city/riverside-layout.ts` and all of that turns over with no change to the map: Tower Quay's square and quay walk join the places and the destinations with it. The game still needs the district's own scene to walk in. `quayShut.test.ts` and `towerQuayShut.test.ts` hold Tower Quay to this.
 
 A district built from a kit joins the map with one entry in `draw/kitDistricts.ts`: its kit, its `RoadNetwork`, and its plots through `plotsAsSolids`. Name its streets in `STREET_NAMES`, or `streetNames.test.ts` fails. Its sketch then stops being drawn. Its status comes from the place tree.

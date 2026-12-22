@@ -27,7 +27,7 @@
 
 ## Which districts can be entered (`entry.ts`, with a test)
 
-- **Out on the street:** Market Row, Tower Quay.
+- **Out on the street:** Market Row. Tower Quay joins it when its plot opens.
 - **Rooms only:** Airport Edge (the terminal), Larkhill (Fern Close homes), and Glasswharf, the thirteenth, beside the plan's twelve.
 - **Shut:** the Ring Road, Silk Walk, Lampside, the Old Lanes, the Green, the Waterfront, Hillcrest, Linden Gate.
 
@@ -45,7 +45,7 @@
 - **A landmark is built, not drawn.** `build.ts` has the shapes, `models.ts` the thirteen, `paintModel.ts` puts them through the houses' own rules. A flat figure with an outline read as a sticker on a window.
 - **A name that would cover a landmark waits for the next zoom;** an open district's name never does.
 - **When a district opens,** take its row out of `CLOSED_DISTRICTS` and change its line in `entry.test.ts`; the mist and the news on the map follow.
-- **A walk needs a street.** Market Row and Tower Quay are separate places with no pavement between them, so the map offers a ride there and says nothing of walking (`streets.ts`).
+- **A walk needs a street.** Market Row and the other districts have no pavement between them, so the map offers a ride there and says nothing of walking (`streets.ts`).
 - **The sheet and keys use the kit's `useGround('clock-live')`,** in one line of `CityMap.tsx`. Until the clock has first run it reads midnight while the map reads 14:00, so there the sheet is told `day`.
 
 ## Data that disagrees with itself (for the owners)

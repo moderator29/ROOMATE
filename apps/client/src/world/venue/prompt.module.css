@@ -8,19 +8,24 @@
  */
 
 .prompt {
-  composes: control primary from '../../ui/family.module.css';
   position: absolute;
   right: calc(var(--safe-right) + var(--s-4) + var(--bar-key) + var(--s-2));
   bottom: calc(var(--safe-bottom) + var(--s-4) + var(--lip-h));
   z-index: 4;
-  display: inline-flex;
-  gap: var(--s-2);
-  align-items: center;
+  display: flex;
+  min-height: var(--touch-min);
   max-width: min(260px, 64vw);
+  animation: counterRise var(--dur-base) var(--ease) backwards;
+}
+
+/* The control itself, which is `relative`: it never says where it stands. */
+.key {
+  composes: control primary from '../../ui/family.module.css';
+  gap: var(--s-2);
+  min-width: 0;
   padding: var(--s-2) var(--s-4);
   font-size: var(--t-body);
   text-align: left;
-  animation: counterRise var(--dur-base) var(--ease) backwards;
 }
 
 /* A shut counter is not gold. It is quiet, and it carries the hour. */
@@ -79,5 +84,18 @@
 @media (prefers-reduced-motion: reduce) {
   .prompt {
     animation: none;
+  }
+}
+
+/* Held upright: over the Go key, clear of the stick on the other side. */
+@media (orientation: portrait) {
+  .prompt {
+    right: calc(var(--safe-right) + var(--s-4));
+    bottom: calc(var(--safe-bottom) + var(--s-4) + var(--lip-h) + var(--bar-key) + var(--s-3));
+    max-width: min(260px, 58vw);
+  }
+
+  :global(html[data-stick='right']) .prompt {
+    left: calc(var(--safe-left) + var(--s-4));
   }
 }

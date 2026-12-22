@@ -116,6 +116,10 @@ async function watched(page: Page): Promise<Frame[]> {
 async function sitDown(page: Page): Promise<void> {
   const button = page.getByTestId('action-button');
   /* A slow machine has the opening card up for most of a minute, and the button comes after it. */
+  const hello = page.getByTestId('greet-button');
+  await expect(button.or(hello).first()).toBeVisible({ timeout: 300_000 });
+  /* Beside somebody new the key says hello first. */
+  if (await hello.isVisible()) await hello.click();
   await expect(button).toBeVisible({ timeout: 90_000 });
   await openVerbs(page);
   const sheet = page.getByTestId('verb-sheet');

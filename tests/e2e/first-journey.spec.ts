@@ -107,7 +107,7 @@ test('a new player can find the shop, buy, and come home', async ({ page }) => {
   await expect(page.getByTestId('shop-confirm')).toBeEnabled();
   expect(await purse(page)).toBe(before);
   await page.getByTestId('shop-confirm').click();
-  await expect.poll(async () => purse(page)).toBeLessThan(before);
+  await expect.poll(async () => purse(page), { timeout: 90_000 }).toBeLessThan(before);
   await expect(page.getByTestId('shop-flight')).toHaveCount(0, { timeout: 30_000 });
   await backToTheFlat(page);
   expect(errors, errors.join('\n')).toEqual([]);

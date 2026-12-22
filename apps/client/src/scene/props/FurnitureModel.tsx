@@ -31,7 +31,6 @@ import {
   type InteriorObjectDef,
 } from '@roomate/content';
 import { useAssetGLTF } from '../../perf/gltfLoaders.ts';
-import { perfStats } from '../../perf/stats.ts';
 import { stillCaster } from '../../render/stillCasters.ts';
 import { takeCutaway } from './materials.ts';
 import { takeSeat } from '../seatDent.ts';

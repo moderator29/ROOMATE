@@ -261,7 +261,7 @@ function bayView(): void {
   }
   /* Where a raccoon stands to look at the bay, and the lens behind him. */
   const stood = new Vector3(0, CAMERA_INDOOR.aimHeight, 0.7);
-  const arm = cam === 'close' ? CAMERA_INDOOR.closeArm : CAMERA_INDOOR.roomArm;
+  const arm = cam === 'close' ? 3.44 : 4.68;
   const pitch = (CAMERA_INDOOR.pitch * Math.PI) / 180;
   const yaw = (Number(query.get('yaw') ?? 14) * Math.PI) / 180;
   const from = new Vector3(

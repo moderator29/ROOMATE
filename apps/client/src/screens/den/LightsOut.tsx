@@ -16,6 +16,7 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
+import { useInputHold } from '../../input/useInputHold.ts';
 import {
   Brush,
   Coins,
@@ -126,6 +127,8 @@ export function LightsOut(): React.JSX.Element | null {
     setWrap(wrapFor(newest, useProfile.getState(), earned, levelled));
   }, [newest, lastShown]);
 
+  /* The card covers the flat: nobody walks under it. */
+  useInputHold(wrap !== null && showCard && pending === null);
   if (wrap === null || !showCard || pending !== null) return null;
 
   const dismiss = (): void => {

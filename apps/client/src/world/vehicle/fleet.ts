@@ -190,6 +190,8 @@ export class VehicleFleet {
   private models: ModelLayer | null = null;
   private environment: Texture | null = null;
   private disposed = false;
+  /** The share of the full detail distance this device draws near shells to. */
+  detail = 1;
 
   constructor(readonly capacity: number) {
     const body = bodyMaterial();
@@ -484,7 +486,7 @@ export class VehicleFleet {
         this.hide(slot);
         continue;
       }
-      const lod: Lod = away < VEHICLE_LOOK.detailM ? 'near' : 'far';
+      const lod: Lod = away < VEHICLE_LOOK.detailM * this.detail ? 'near' : 'far';
       position.set(vehicle.x, 0, vehicle.z);
       turn.setFromAxisAngle(Y_AXIS, vehicle.facing);
       vehicleMatrix.compose(position, turn, unitScale);
@@ -492,12 +494,12 @@ export class VehicleFleet {
       const model = VEHICLE_MODELS[vehicle.kindId];
       if (this.models !== null && model !== undefined && this.models.cars.has(model)) {
         this.hideBuilt(slot);
-        const modelLod = away < VEHICLE_FINISH.detailM ? 'near' : 'far';
+        const modelLod = away < VEHICLE_FINISH.detailM * this.detail ? 'near' : 'far';
         this.models.place(slot, model, modelLod, vehicleMatrix, paint.set(vehicle.colour));
         glow = Math.max(glow, vehicle.lamps?.head ?? 0);
         this.writeShadow(slot, kind);
         this.writeDriver(slot, vehicle);
-        this.writeMarks(slot, vehicle, model, modelLod === 'near');
+        this.writeMarks(slot, vehicle, model, away < VEHICLE_FINISH.detailM);
         continue;
       }
       this.models?.hide(slot);
@@ -514,7 +516,7 @@ export class VehicleFleet {
       this.writeWheels(ids.wheels, kind, vehicle, lod);
       this.writeShadow(slot, kind);
       this.writeDriver(slot, vehicle);
-      this.writeMarks(slot, vehicle, null, lod === 'near');
+      this.writeMarks(slot, vehicle, null, away < VEHICLE_LOOK.detailM);
     }
     this.models?.setLampGlow(glow);
   }

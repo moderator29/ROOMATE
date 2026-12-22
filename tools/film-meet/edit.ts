@@ -26,10 +26,13 @@ const place = (text: string, under: string, t = 0.2, until = 2.6): Title => ({
 });
 
 const CUTS: readonly Cut[] = [
-  { shot: 'morning', titles: [{ kind: 'line', text: 'Good morning.', t: 1.7, until: 3.1 }] },
+  {
+    shot: 'morning',
+    titles: [{ kind: 'line', at: 'high', text: 'Good morning.', t: 1.7, until: 3.1 }],
+  },
   {
     shot: 'box',
-    titles: [{ kind: 'line', text: 'Someone ate your breakfast.', t: 0.5, until: 2.7 }],
+    titles: [{ kind: 'line', at: 'low', text: 'Someone ate your breakfast.', t: 0.5, until: 2.7 }],
   },
   { shot: 'boss', titles: [name('boss', 'The Boss', 'In charge of the bowl', 1.6, 5)] },
   { shot: 'billpayer', titles: [name('billpayer', 'The Bill-Payer', 'Keeps a log', 1.2, 3.6)] },
@@ -40,7 +43,7 @@ const CUTS: readonly Cut[] = [
     titles: [name('freeloader', 'The Freeloader', 'Has crumbs on his chin', 0.4, 2.8)],
   },
   { shot: 'question', from: 0.2, to: 3.4 },
-  { shot: 'map', from: 0.9, to: 3.8 },
+  { shot: 'map', from: 0.4, to: 3.4 },
   { shot: 'knock', titles: [place('Tern House', 'Twelfth floor. 11:00')] },
   { shot: 'nightowl', titles: [name('nightowl', 'The Night Owl', 'Studio 12A', 0.3, 2.4)] },
   { shot: 'fridge' },

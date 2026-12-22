@@ -117,13 +117,14 @@ const PLAYED: readonly FilmShot[] = [
     id: 'map',
     stage: 'play',
     page: 'index.html',
-    query: 'at=home-kerb&debug=1&hour=10#map',
+    query: 'at=home-kerb&debug=1#map',
     player: { id: 'billpayer' },
-    seconds: 5,
+    seconds: 5.5,
+    /* The district, the house in it, and off. */
     hands: [
-      { kind: 'tap', t: 0.9, on: id('mark-mainland/riverside/larkhill') },
-      { kind: 'tap', t: 2.2, on: id('row-mainland/riverside/larkhill/fern-close/glasshouse') },
-      { kind: 'tap', t: 3.6, on: id('panel-go') },
+      { kind: 'tap', t: 0.6, on: id('mark-mainland/riverside/larkhill') },
+      { kind: 'tap', t: 1.8, on: `${id('panel-inside')} li:nth-child(1) button` },
+      { kind: 'tap', t: 3.1, on: id('panel-go') },
     ],
   },
 ];

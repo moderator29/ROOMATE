@@ -85,12 +85,10 @@ Sixty pots of plenty each, by scripted hands, not people:
 
 The founder's rule: days are counted and never fall. Settled 22 December with the backend: the game server will count them, for guests too, and that number is the only one a player sees. It will also pay the prizes. We built no route and no database function: the one we wrote was taken out again (`7cbf8d3c5` has it).
 
-- **Signed in:** he sees the server's figure for his account, the larger of the old streak row's two numbers, and never one a device counted. Offline he sees the last figure this device was given for him, marked as not synced. Signing out clears it from the phone.
-- **Until the game server counts,** a finished day still calls `keep_streak_day`, as the live version does, so nobody loses a day whichever goes live first. Once the server's own count has arrived it is not called.
-- **A guest** in a build with accounts sees no count and no card. In a build with no accounts at all the device counts by the same rule (`packages/sim/src/streak/daily.ts`).
-- **One place knows where the count comes from:** `apps/client/src/lib/streak.ts`. The backend's `days: { played, today }` goes in through `serverCounted()`, and nothing calls it with a count yet: when their `useDaysPlayed()` and `usePays('days-played')` are on the base, use those. Their day is a UTC date, so no line here names an hour.
-- **What `keep_streak_day` still does:** it counts days in a row and can pay the old wallet, which play cannot spend. The game reads nothing of that and says nothing of it.
-- **The old count on a device** goes to the account signed in, once, or is dropped. **"Nights in"** starts an old save from the largest number it held, and also looks at the days it recorded surviving.
+- **Where there are accounts:** nobody sees a count or a card until the game server's answer carries one. The old streak table is not read and `keep_streak_day` is never called: it counts days in a row and pays the old wallet, which play cannot spend. Nothing of an account's is kept on the phone.
+- **In a build with no accounts at all** the device counts by the same rule (`packages/sim/src/streak/daily.ts`), and an old save starts from the larger number it held. Nothing is promised.
+- **One place takes the server's count:** `serverSays()` in `apps/client/src/state/dailyStreak.ts`, in the shape agreed, `days: { played, today }`. Nothing calls it yet: when the backend's `useDaysPlayed()` and `usePays('days-played')` are on the base, use those. Their day is a UTC date, so no line here names an hour.
+- **"Nights in"** starts an old save from the largest number it held, and also looks at the days it recorded surviving.
 - **Mileposts** at 3, 7, 14, 30, 60 and 100 days: the card says the day and one line, and never speaks of coins.
 - **Loss wording is gone** from the count, notices, settings, the den, lights out and the front screen. A test reads the words for it.
 

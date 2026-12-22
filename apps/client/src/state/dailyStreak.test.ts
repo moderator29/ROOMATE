@@ -1,79 +1,66 @@
+import { createElement, type ReactElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const DAY_MS = 86_400_000;
 const NOON = Date.UTC(2026, 11, 14, 12, 0);
-const TODAY = Math.floor(NOON / DAY_MS);
 
-/** Whether this build has accounts, and what its server says of each. */
+/** Whether this build has accounts, and everything it asked their database for. */
 let accounts = true;
-let rows: Record<string, { current: number; best: number; last_day: number }> = {};
-let down: 'no' | 'refused' | 'offline' = 'no';
-let asked = '';
-/** What keep_streak_day answers: missing, until a test puts it there. */
-let answer: { data: unknown; error: unknown };
-const called: string[] = [];
+const asked: string[] = [];
 let saved = new Map<string, string>();
 
 vi.mock('../lib/supabase.ts', () => ({
   get accountsConfigured() {
     return accounts;
   },
-  supabase: () =>
-    accounts
-      ? {
-          rpc: (name: string) => {
-            called.push(name);
-            if (down === 'offline') return Promise.reject(new Error('offline'));
-            return Promise.resolve(answer);
-          },
-          from: () => ({
-            select: () => ({
-              maybeSingle: () =>
-                down === 'offline'
-                  ? Promise.reject(new Error('offline'))
-                  : Promise.resolve(
-                      down === 'refused'
-                        ? { data: null, error: { code: 'PGRST205' } }
-                        : { data: rows[asked] ?? null, error: null },
-                    ),
-            }),
-          }),
-        }
-      : null,
+  supabase: () => ({
+    rpc: (name: string) => {
+      asked.push(name);
+      return Promise.resolve({ data: null, error: { code: 'PGRST202' } });
+    },
+    from: (table: string) => {
+      asked.push(table);
+      return {
+        select: () => ({ maybeSingle: () => Promise.resolve({ data: null, error: null }) }),
+      };
+    },
+  }),
 }));
 
 /** The game opened afresh on the same phone. */
 async function open() {
   vi.resetModules();
   const { useSession } = await import('../auth/session.ts');
-  const { serverCounted } = await import('../lib/streak.ts');
   const { useDailyStreak, deviceDay, deviceMinute } = await import('./dailyStreak.ts');
-  const signIn = async (id: string): Promise<void> => {
-    asked = id;
+  const signIn = (id: string): void => {
     const player = { id, email: '', username: id, displayName: id, raccoon: null };
     useSession.setState({ status: 'signedIn', player });
-    await useDailyStreak.getState().refresh();
   };
   const signOut = (): void => {
     useSession.setState({ status: 'guest', player: null });
   };
-  const now = () => useDailyStreak.getState();
-  return { now, signIn, signOut, serverCounted, deviceDay, deviceMinute };
+  return { now: () => useDailyStreak.getState(), signIn, signOut, deviceDay, deviceMinute };
 }
 
+type Game = Awaited<ReturnType<typeof open>>;
+
 /** Finishes a day in the flat on each of this many days. */
-async function play(game: Awaited<ReturnType<typeof open>>, days: number): Promise<void> {
+function play(game: Game, days: number): void {
   for (let i = 0; i < days; i += 1) {
-    await game.now().keep();
+    game.now().keep();
     vi.setSystemTime(Date.now() + DAY_MS);
   }
 }
 
+function today(game: Game): number {
+  return game.deviceDay(Date.now(), new Date().getTimezoneOffset());
+}
+
 beforeEach(() => {
   vi.useFakeTimers({ now: NOON });
-  [accounts, down, rows, asked] = [true, 'no', {}, ''];
-  answer = { data: null, error: { code: 'PGRST202' } };
-  called.length = 0;
+  accounts = true;
+  asked.length = 0;
   saved = new Map();
   vi.stubGlobal('window', {
     localStorage: {
@@ -84,118 +71,49 @@ beforeEach(() => {
   });
 });
 
-describe('days played, signed in', () => {
-  it("shows the server's figure and never one the device counted", async () => {
+describe('days played, where there are accounts', () => {
+  it('asks the old streak nothing, and shows nothing, until the server has a count', async () => {
+    saved.set('roomate.streak.v1', JSON.stringify({ current: 9, best: 9, lastDay: 20_000 }));
     const game = await open();
-    rows['maple'] = { current: 4, best: 11, last_day: TODAY - 1 };
-    await game.signIn('maple');
-    expect(game.now().streak).toEqual({ days: 11, lastDay: TODAY - 1 });
-    expect(game.now().sync).toBe('synced');
-    /* The function is not there: no day is made up for it. */
-    await play(game, 5);
-    expect(game.now().streak.days).toBe(11);
-    expect(game.now().milestones).toEqual([]);
-  });
-
-  it('asks the database once for a finished day while the game server has no count', async () => {
-    const game = await open();
-    rows['maple'] = { current: 6, best: 6, last_day: TODAY - 1 };
-    await game.signIn('maple');
-    expect(called).toEqual([]);
-    const paid = [{ days: 7, rewardMinor: 4_000, ledgerId: 77 }];
-    answer = { data: { current: 7, best: 7, lastDay: TODAY, kept: true, paid }, error: null };
-    await game.now().keep();
-    expect(called).toEqual(['keep_streak_day']);
-    expect(game.now().streak).toEqual({ days: 7, lastDay: TODAY });
-    expect(game.now().keptSeq).toBe(1);
-    /* What it says of a payment goes no further. */
-    expect(game.now().milestones).toEqual([{ days: 7 }]);
-  });
-
-  it("does not ask it at all once the game server's own count is there", async () => {
-    const game = await open();
-    rows['maple'] = { current: 6, best: 6, last_day: TODAY };
-    await game.signIn('maple');
-    const today = game.deviceDay(NOON, new Date(NOON).getTimezoneOffset());
-    game.serverCounted({ played: 41, today: true });
-    await game.now().refresh();
-    await game.now().keep();
-    expect(called).toEqual([]);
-    expect(game.now().streak).toEqual({ days: 41, lastDay: today });
-    game.serverCounted({ played: 41, today: false });
-    await game.now().refresh();
-    expect(game.now().streak).toEqual({ days: 41, lastDay: today - 1 });
-    /* An answer without the field: as before, the database counts. */
-    game.serverCounted(null);
-    await game.now().keep();
-    expect(called).toEqual(['keep_streak_day']);
-  });
-
-  it('never shows one account the figure of another on the same phone', async () => {
-    rows = { maple: { current: 30, best: 30, last_day: TODAY } };
-    const game = await open();
-    await game.signIn('maple');
-    expect(game.now().streak.days).toBe(30);
-    game.signOut();
-    expect(game.now().streak.lastDay).toBe(-1);
-    await game.signIn('scrapper');
-    expect(game.now().streak).toEqual({ days: 0, lastDay: -1 });
-    rows['scrapper'] = { current: 2, best: 2, last_day: TODAY };
-    await game.now().refresh();
-    expect(game.now().streak.days).toBe(2);
-  });
-
-  it('leaves no figure on the phone or the screen after signing out', async () => {
-    rows['maple'] = { current: 30, best: 30, last_day: TODAY };
-    const game = await open();
-    await game.signIn('maple');
-    expect([...saved.values()].join()).toContain('30');
-    game.signOut();
-    expect(saved.size).toBe(0);
-    expect(game.now().streak).toEqual({ days: 0, lastDay: -1 });
-    /* Nor when he was signed out while the game was shut. */
-    await game.signIn('maple');
-    const later = await open();
-    later.signOut();
-    expect(saved.size).toBe(0);
-  });
-
-  it('keeps his last figure with no answer, marked, with no error and no noise', async () => {
-    const noise = [vi.spyOn(console, 'error'), vi.spyOn(console, 'warn')];
-    rows['maple'] = { current: 6, best: 6, last_day: TODAY };
-    await (await open()).signIn('maple');
-    for (const how of ['refused', 'offline'] as const) {
-      down = how;
-      const again = await open();
-      await again.signIn('maple');
-      expect(again.now().streak.days).toBe(6);
-      expect(again.now().sync).toBe('unsynced');
+    for (const who of ['guest', 'maple']) {
+      if (who !== 'guest') game.signIn(who);
+      play(game, 4);
+      await Promise.resolve();
+      expect(game.now().shows, who).toBe(false);
+      expect(game.now().streak, who).toEqual({ days: 0, lastDay: -1 });
+      expect(game.now().milestones, who).toEqual([]);
     }
-    for (const said of noise) expect(said).not.toHaveBeenCalled();
+    expect(asked).toEqual([]);
+    expect(saved.size).toBe(0);
   });
 
-  it('gives the old single count to the first account signed in, once', async () => {
-    const old = JSON.stringify({ current: 2, best: 9, lastDay: 19_000, restWeek: -1 });
-    saved.set('roomate.streak.v1', old);
-    down = 'offline';
+  it("shows the server's count, and a card when a day takes it to a milepost", async () => {
     const game = await open();
-    await game.signIn('maple');
-    expect(game.now().streak).toEqual({ days: 9, lastDay: 19_000 });
-    game.signOut();
-    await game.signIn('scrapper');
-    expect(game.now().streak.days).toBe(0);
+    game.signIn('maple');
+    game.now().serverSays({ played: 6, today: false });
+    expect(game.now()).toMatchObject({ shows: true, sync: 'synced', milestones: [], keptSeq: 0 });
+    expect(game.now().streak).toEqual({ days: 6, lastDay: today(game) - 1 });
+    game.now().serverSays({ played: 7, today: true });
+    game.now().serverSays({ played: 7, today: true });
+    expect(game.now().streak).toEqual({ days: 7, lastDay: today(game) });
+    expect(game.now().milestones).toEqual([{ days: 7 }]);
+    expect(game.now().keptSeq).toBe(1);
   });
-});
 
-describe('days played, as a guest', () => {
-  it('shows no count and no card where there are accounts, and drops the old one', async () => {
-    saved.set('roomate.streak.v1', JSON.stringify({ current: 9, best: 9, lastDay: 1 }));
+  it('leaves no figure on the phone or the screen for whoever is next', async () => {
     const game = await open();
+    game.signIn('maple');
+    game.now().serverSays({ played: 30, today: true });
+    expect(saved.size).toBe(0);
     game.signOut();
-    await play(game, 4);
-    expect(game.now().streak.lastDay).toBe(-1);
+    expect(game.now()).toMatchObject({ shows: false, streak: { days: 0, lastDay: -1 } });
+    game.signIn('maple');
+    game.now().serverSays({ played: 30, today: true });
+    game.signIn('scrapper');
+    expect(game.now().shows).toBe(false);
+    /* A first answer is what he already had, not a day just reached. */
+    game.now().serverSays({ played: 30, today: true });
     expect(game.now().milestones).toEqual([]);
-    expect(saved.has('roomate.streak.v1')).toBe(false);
   });
 });
 
@@ -206,28 +124,68 @@ describe('days played, in a build with no accounts', () => {
 
   it('counts a day once on the device, and never falls', async () => {
     const game = await open();
-    await game.now().keep();
-    await game.now().keep();
+    expect(game.now().shows).toBe(true);
+    game.now().keep();
+    game.now().keep();
     expect(game.now().keptSeq).toBe(1);
     vi.setSystemTime(NOON + 400 * DAY_MS);
-    await game.now().keep();
+    game.now().keep();
     expect(game.now().streak.days).toBe(2);
     expect((await open()).now().streak.days).toBe(2);
+    expect(asked).toEqual([]);
+  });
+
+  it('starts from the larger number an old save held', async () => {
+    saved.set('roomate.streak.v1', JSON.stringify({ current: 2, best: 9, lastDay: 19_000 }));
+    expect((await open()).now().streak).toEqual({ days: 9, lastDay: 19_000 });
   });
 
   it('shows each milepost once', async () => {
     const game = await open();
-    await play(game, 5);
+    play(game, 5);
     expect(game.now().milestones).toEqual([{ days: 3 }]);
     game.now().dismissMilestone();
     expect(game.now().milestones).toEqual([]);
   });
 
-  it('counts days the way the database does', async () => {
+  it('counts days the way the server does', async () => {
     const { deviceDay, deviceMinute } = await open();
-    expect(deviceDay(NOON, 0)).toBe(TODAY);
+    const day = Math.floor(NOON / DAY_MS);
+    expect(deviceDay(NOON, 0)).toBe(day);
     /* getTimezoneOffset() is minutes west: -780 is thirteen hours east, past midnight. */
-    expect(deviceDay(NOON, -780)).toBe(TODAY + 1);
+    expect(deviceDay(NOON, -780)).toBe(day + 1);
     expect(deviceMinute(NOON, 0)).toBe(12 * 60);
   });
+});
+
+describe('the screens that could draw it', () => {
+  /** What the chip, the profile and the front door open with. */
+  async function drawn(): Promise<string> {
+    await open();
+    const { StreakChip } = await import('../hud/streak/StreakChip.tsx');
+    const { ProfileScreen } = await import('../screens/ProfileScreen.tsx');
+    const { DaysCard } = await import('../welcome/DaysCard.tsx');
+    const all: ReactElement[] = [
+      createElement(StreakChip),
+      createElement(ProfileScreen),
+      createElement(DaysCard, { lines: ['9 so far'] }),
+    ];
+    return all.map((one) => renderToStaticMarkup(one)).join('');
+  }
+  const PLACES = ['streak-chip', 'profile-streak', 'front-days'];
+  const OLD = JSON.stringify({ current: 9, best: 9, lastDay: 19_000 });
+
+  it('draw none while the server has no count', async () => {
+    saved.set('roomate.streak.v1', OLD);
+    const page = await drawn();
+    expect(page).toContain('profile');
+    for (const place of PLACES) expect(page).not.toContain(place);
+  }, 30_000);
+
+  it('draw it on all three where the device counts', async () => {
+    accounts = false;
+    saved.set('roomate.streak.v1', OLD);
+    const page = await drawn();
+    for (const place of PLACES) expect(page).toContain(place);
+  }, 30_000);
 });

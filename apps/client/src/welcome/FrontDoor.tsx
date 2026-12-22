@@ -38,6 +38,7 @@ import { useProfile } from '../state/profile.ts';
 import { Threshold } from '../threshold/Threshold.tsx';
 import { MottoIntro } from '../motto/MottoIntro.tsx';
 import { MottoLine } from '../motto/MottoLine.tsx';
+import { DaysCard } from './DaysCard.tsx';
 import { frontGlance } from './glance.ts';
 import { startFrontDoor, useFrontDoor } from './frontDoorState.ts';
 import { loadChunk } from '../platform/loadChunk.ts';
@@ -280,14 +281,7 @@ function Menu({
             </p>
           ))}
         </section>
-        <section className={styles.card} aria-label={frontLine('front.streak.heading')}>
-          <h2 className={styles.cardHead}>{frontLine('front.streak.heading')}</h2>
-          {glance.nights.map((line) => (
-            <p key={line} className={styles.cardLine}>
-              {line}
-            </p>
-          ))}
-        </section>
+        <DaysCard lines={glance.nights} />
       </div>
     </>
   );

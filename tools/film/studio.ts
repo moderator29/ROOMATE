@@ -217,7 +217,12 @@ export class Studio {
         large = true;
       }
       await hands.at(wanted / FPS);
-      const picture = await this.shoot(place, shot, wanted, html, kind);
+      const picture = await this.shoot(place, shot, wanted, html, kind, full);
+      const got = sizeOf(picture);
+      if (Math.abs(got.width - size.width) > 1 || Math.abs(got.height - size.height) > 1)
+        throw new Error(
+          `${shot.id}: a picture of ${String(got.width)}x${String(got.height)} where ${String(size.width)}x${String(size.height)} was asked`,
+        );
       next = wanted + 1;
       if (this.times.frames.length === 0) this.times.lead = (Date.now() - ready) / 1000;
       this.times.frames.push((Date.now() - from) / 1000);
@@ -255,6 +260,7 @@ export class Studio {
     frame: number,
     html: boolean,
     kind: Kind,
+    full: Size,
   ): Promise<Buffer> {
     await this.settled(place);
     if (html) {
@@ -263,6 +269,8 @@ export class Studio {
       const { data } = await place.cdp.send('Page.captureScreenshot', {
         format: kind,
         ...(kind === 'jpeg' ? { quality: JPEG } : { optimizeForSpeed: true }),
+        /* Asked for by its box, a page comes in the screen's own pixels; asked for whole, in CSS ones. */
+        clip: { x: 0, y: 0, width: full.width, height: full.height, scale: 1 },
       });
       this.times.capture.push((Date.now() - from) / 1000);
       return Buffer.from(data, 'base64');
@@ -517,6 +525,18 @@ export class Studio {
       quiet = busy ? 0 : quiet + 1;
     }
   }
+}
+
+/** The size written in a PNG's or a JPEG's own header. */
+export function sizeOf(picture: Buffer): Size {
+  if (picture.readUInt32BE(0) === 0x89504e47)
+    return { width: picture.readUInt32BE(16), height: picture.readUInt32BE(20) };
+  for (let at = 2; at + 9 < picture.length; at += 2 + picture.readUInt16BE(at + 2)) {
+    const mark = picture.readUInt16BE(at);
+    if (mark >= 0xffc0 && mark <= 0xffc3)
+      return { width: picture.readUInt16BE(at + 7), height: picture.readUInt16BE(at + 5) };
+  }
+  throw new Error('Not a PNG or a JPEG');
 }
 
 const HOLD: WorldMove = { kind: 'hold' };

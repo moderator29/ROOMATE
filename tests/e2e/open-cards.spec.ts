@@ -21,14 +21,24 @@ const PROFILE = JSON.stringify({
   coached: true,
 });
 
-const SIZES = [
-  { width: 390, height: 844 },
-  { width: 360, height: 740 },
-  { width: 844, height: 390 },
-  { width: 820, height: 1180 },
-  { width: 1180, height: 820 },
-  { width: 1440, height: 900 },
-] as const;
+interface Size {
+  readonly width: number;
+  readonly height: number;
+}
+
+/** In two halves, because one flat drawn in software is slow at the larger ones. */
+const SIZES: Readonly<Record<'phones' | 'tablets and a desk', readonly Size[]>> = {
+  phones: [
+    { width: 390, height: 844 },
+    { width: 360, height: 740 },
+    { width: 844, height: 390 },
+  ],
+  'tablets and a desk': [
+    { width: 820, height: 1180 },
+    { width: 1180, height: 820 },
+    { width: 1440, height: 900 },
+  ],
+};
 
 interface Box {
   readonly left: number;
@@ -94,8 +104,8 @@ function wrongWith({ card, player, controls }: Seen, width: number): string[] {
   return out;
 }
 
-async function holdsAtEverySize(page: Page, testId: string): Promise<void> {
-  for (const size of SIZES) {
+async function holdsAt(page: Page, testId: string, sizes: readonly Size[]): Promise<void> {
+  for (const size of sizes) {
     await page.setViewportSize(size);
     await expect
       .poll(async () => wrongWith(await look(page, testId), size.width), {
@@ -160,29 +170,31 @@ test.describe('an open card is clear of the player and of the room controls', ()
     test.setTimeout(420_000);
   });
 
-  test('a scene asks', async ({ page }) => {
-    await openFlat(page, '/?comedy=inspection&pace=5#play');
-    await expect(page.getByTestId('comedy-choice')).toBeVisible({ timeout: 120_000 });
-    await expect(page.getByTestId('device-panel')).toBeAttached();
-    await holdsAtEverySize(page, 'comedy-choice');
+  for (const [where, sizes] of Object.entries(SIZES)) {
+    test(`a scene asks, on ${where}`, async ({ page }) => {
+      await openFlat(page, '/?comedy=inspection&pace=5#play');
+      await expect(page.getByTestId('comedy-choice')).toBeVisible({ timeout: 120_000 });
+      await expect(page.getByTestId('device-panel')).toBeAttached();
+      await holdsAt(page, 'comedy-choice', sizes);
 
-    /* Answered, the fan comes back to where it was. */
-    await page.getByTestId('comedy-choice').getByRole('button').first().click({ force: true });
-    await expect(page.getByTestId('comedy-choice')).toBeHidden();
-    await expect(page.getByTestId('comfort-word')).toBeVisible({ timeout: 30_000 });
-  });
+      /* Answered, the fan comes back to where it was. */
+      await page.getByTestId('comedy-choice').getByRole('button').first().click({ force: true });
+      await expect(page.getByTestId('comedy-choice')).toBeHidden();
+      await expect(page.getByTestId('comfort-word')).toBeVisible({ timeout: 30_000 });
+    });
 
-  test('the flat asks', async ({ page }) => {
-    await openFlat(page, '/#play');
-    /* The rows are open, which is the most of the screen they ever take. */
-    await expect(page.getByTestId('comfort-word')).toBeVisible({ timeout: 60_000 });
-    await page.getByTestId('comfort-word').dispatchEvent('click');
-    await expect(page.getByTestId('comfort-word')).toHaveAttribute('aria-expanded', 'true');
-    await jpegShot(page, 'docs/screens/d21-upright/cards/room-controls-390x844.jpg');
+    test(`the flat asks, on ${where}`, async ({ page }) => {
+      await openFlat(page, '/#play');
+      /* The rows are open, which is the most of the screen they ever take. */
+      await expect(page.getByTestId('comfort-word')).toBeVisible({ timeout: 60_000 });
+      await page.getByTestId('comfort-word').dispatchEvent('click');
+      await expect(page.getByTestId('comfort-word')).toHaveAttribute('aria-expanded', 'true');
+      await jpegShot(page, 'docs/screens/d21-upright/cards/room-controls-390x844.jpg');
 
-    await holdInFlat(page, EVENT);
-    await expect(page.getByTestId('event-sheet')).toBeVisible();
-    await expect(page.getByTestId('device-panel')).toBeAttached();
-    await holdsAtEverySize(page, 'event-sheet');
-  });
+      await holdInFlat(page, EVENT);
+      await expect(page.getByTestId('event-sheet')).toBeVisible();
+      await expect(page.getByTestId('device-panel')).toBeAttached();
+      await holdsAt(page, 'event-sheet', sizes);
+    });
+  }
 });

@@ -77,6 +77,7 @@ import { FlatCat } from '../scene/pets/FlatCat.tsx';
 import { DressLate } from '../perf/arriveLate.ts';
 import { usePlayerIn } from '../perf/playerFirst.ts';
 import { PlaceComing } from '../perf/PlaceComing.tsx';
+import { RestWhenCovered } from '../perf/RestWhenCovered.tsx';
 import { WorldWarmUp } from '../perf/WorldWarmUp.tsx';
 import { loadChunk } from '../platform/loadChunk.ts';
 import { Kitchen3amStage } from '../comedy/showcase/Kitchen3amStage.tsx';
@@ -781,6 +782,7 @@ export function FlatGame({
               motionRef={motion}
             >
               <WorldWarmUp key={place} />
+              <RestWhenCovered />
               <PlayPresence motion={motion} projector />
               <StoryArc from={motion} />
             </StreetScene>
@@ -866,6 +868,7 @@ export function FlatGame({
             */}
               <AdaptiveQuality />
               <WorldWarmUp key={place} />
+              <RestWhenCovered />
               {/*
               The ear. Both of these only ever ran in the multiplayer harness, so
               the flat — which is the game the founder tests — had silent floors

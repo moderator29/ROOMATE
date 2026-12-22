@@ -59,13 +59,10 @@ test.describe('comedy on screen', () => {
     /* Four answers and the key to the fifth. */
     await expect(answers).toHaveCount(5);
     await expect(page.getByTestId('comedy-answer-more')).toBeVisible();
-    /* The HUD rests where it stands: dimmed, still there, and doing nothing. */
+    /* While it asks, nothing else is there to be read or pressed. */
     await expect(page.getByTestId('hud-strip')).toHaveCount(1);
-    const phone = page.getByTestId('phone-key');
-    await expect(page.getByTestId('hud-hide')).toHaveCSS('opacity', '0.38');
-    await phone.click({ force: true });
-    await expect(page.getByTestId('phone')).toHaveCount(0);
-    await expect(sheet).toBeVisible();
+    await expect(page.getByTestId('hud-hide')).toBeHidden();
+    await expect(page.getByTestId('phone-key')).toBeHidden();
     for (const answer of await answers.all()) {
       const box = await answer.boundingBox();
       expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);

@@ -68,7 +68,18 @@ function onAFloor(at: { x: number; y: number; z: number }): boolean {
   );
 }
 
-describe('Riverside Central at the morning rush', { timeout: 30_000 }, () => {
+/**
+ * What this protects is what the commuters do, not how fast it is worked out,
+ * so the limit is only there to end a run that hangs: a busy machine has
+ * taken over 30 s.
+ */
+const HANGS_MS = 120_000;
+
+/** One fault. Everybody in every frame is looked at, and what is wrong is asserted once. */
+const where = (id: string, at: { x: number; y: number; z: number }, minute: number): string =>
+  `${id} at ${at.x.toFixed(2)}, ${at.y.toFixed(2)}, ${at.z.toFixed(2)}, minute ${minute.toFixed(3)}`;
+
+describe('Riverside Central at the morning rush', { timeout: HANGS_MS }, () => {
   it('is busy: dozens of people moving through it at once', () => {
     const most = Math.max(
       ...RUSH.map((f) => [...f.people.values()].filter((p) => p.speed > 0).length),
@@ -80,26 +91,34 @@ describe('Riverside Central at the morning rush', { timeout: 30_000 }, () => {
   });
 
   it('puts everybody on a floor: never on the track, never in the air', () => {
+    const faults: string[] = [];
     for (const frame of RUSH) {
-      for (const at of frame.people.values()) expect(onAFloor(at)).toBe(true);
+      for (const [id, at] of frame.people)
+        if (!onAFloor(at)) faults.push(where(id, at, frame.minute));
     }
+    expect(faults).toEqual([]);
   });
 
   it('never walks anybody through the gate cabinets', () => {
     const first = -((Q.gates - 1) * Q.gateSpacing) / 2 - Q.gateSpacing / 2;
     const cabinets = Array.from({ length: Q.gates + 1 }, (_, i) => first + i * Q.gateSpacing);
+    const faults: string[] = [];
     for (const frame of RUSH) {
-      for (const at of frame.people.values()) {
+      for (const [id, at] of frame.people) {
         if (Math.abs(at.z - Q.gateLineZ) > 0.85 || at.y < 0) continue;
-        for (const x of cabinets) expect(Math.abs(at.x - x)).toBeGreaterThan(0.12);
+        if (!cabinets.every((x) => Math.abs(at.x - x) > 0.12))
+          faults.push(where(id, at, frame.minute));
       }
     }
+    expect(faults).toEqual([]);
   });
 
   it('never pops anybody in or out where they can be seen', () => {
+    const faults: string[] = [];
     for (let i = 1; i < RUSH.length; i += 1) {
       const before = RUSH[i - 1]?.people;
       const now = RUSH[i]?.people;
+      const minute = RUSH[i]?.minute ?? 0;
       if (before === undefined || now === undefined) continue;
       for (const [id, at] of now) {
         const was = before.get(id);
@@ -108,22 +127,24 @@ describe('Riverside Central at the morning rush', { timeout: 30_000 }, () => {
           const inTrain =
             Math.abs(at.y - FLOOR) < 1e-6 &&
             P.tracks.some((z) => Math.abs(at.z - z) < T.carWidth / 2);
-          expect(at.y < -1.5 || inTrain).toBe(true);
+          if (!(at.y < -1.5 || inTrain)) faults.push(`in: ${where(id, at, minute)}`);
           continue;
         }
         /* A train moves its riders fast; nobody else moves more than a stride a frame. */
         const moved = Math.hypot(at.x - was.x, at.z - was.z);
         const riding = Math.abs(at.y - FLOOR) < 1e-6 && at.speed === 0;
-        if (!riding) expect(moved).toBeLessThan(0.1);
+        if (!riding && !(moved < 0.1))
+          faults.push(`moved ${moved.toFixed(2)} m: ${where(id, at, minute)}`);
       }
       for (const [id, was] of before) {
         if (now.has(id)) continue;
         const inTrain =
           Math.abs(was.y - FLOOR) < 1e-6 &&
           P.tracks.some((z) => Math.abs(was.z - z) < T.carWidth / 2);
-        expect(was.y < -1.5 || inTrain).toBe(true);
+        if (!(was.y < -1.5 || inTrain)) faults.push(`out: ${where(id, was, minute)}`);
       }
     }
+    expect(faults).toEqual([]);
   });
 
   it('has nobody inside a train unless a train is there', () => {
@@ -141,7 +162,7 @@ describe('Riverside Central at the morning rush', { timeout: 30_000 }, () => {
   });
 });
 
-describe('the hour', () => {
+describe('the hour', { timeout: HANGS_MS }, () => {
   it('is quieter at three in the morning, and never empty', () => {
     const night = run(3, 20);
     const rush = Math.max(...RUSH.map((f) => f.people.size));

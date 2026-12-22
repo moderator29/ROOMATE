@@ -42,11 +42,20 @@ function offPavement(p: Point): number {
   return best;
 }
 
-describe('townsfolk routes over the zebras', () => {
+/**
+ * What this protects is where people walk, not how fast it is worked out, so
+ * the limit is only there to end a run that hangs: about 2 s alone, and a
+ * busy machine has taken over 5.
+ */
+const HANGS_MS = 60_000;
+
+describe('townsfolk routes over the zebras', { timeout: HANGS_MS }, () => {
   const stations = ground.stations.filter((_, i) => i % 13 === 0);
 
   it('crosses between blocks only where the zebras are', () => {
     let crossed = 0;
+    /* Every point is looked at; the assertion is made once, of all that fail. */
+    const astray: string[] = [];
     for (const from of stations) {
       for (const to of stations) {
         if (from.way === to.way) continue;
@@ -59,12 +68,17 @@ describe('townsfolk routes over the zebras', () => {
           const steps = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 1);
           for (let k = 0; k <= steps; k += 1) {
             const p = { x: a.x + ((b.x - a.x) * k) / steps, z: a.z + ((b.z - a.z) * k) / steps };
-            expect(offPavement(p)).toBeLessThan(3.6);
+            const off = offPavement(p);
+            if (!(off < 3.6))
+              astray.push(
+                `${from.id} to ${to.id}: ${off.toFixed(2)} m off at ${p.x.toFixed(1)}, ${p.z.toFixed(1)}`,
+              );
           }
         }
         crossed += 1;
       }
     }
+    expect(astray).toEqual([]);
     expect(crossed).toBeGreaterThan(50);
   });
 });

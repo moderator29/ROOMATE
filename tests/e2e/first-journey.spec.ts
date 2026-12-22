@@ -84,7 +84,8 @@ test('a new player can find work, a shop and a forecourt from the flat', async (
   await page.getByTestId('phone-app-shop').click();
   await expect(page.getByTestId('shop-screen')).toBeVisible();
   const before = await purse(page);
-  await page.getByTestId('shop-buy-instant-noodles').click();
+  /* A lamp: the shelf holds only things with a real picture of themselves. */
+  await page.getByTestId('shop-buy-desk-lamp').click();
   // The shop asks before it spends, as the forecourt does.
   await page.getByTestId('shop-confirm').click();
   await expect.poll(async () => purse(page)).toBeLessThan(before);

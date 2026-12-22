@@ -93,7 +93,7 @@ function Line({
             {txn.note.trim() === '' ? t('trail.line.nonote') : txn.note}
           </span>
         </span>
-        <Coins amountMinor={txn.amountMinor} sign={incoming ? 'in' : 'out'} />
+        <Coins exact amountMinor={txn.amountMinor} sign={incoming ? 'in' : 'out'} />
       </button>
     </li>
   );
@@ -140,19 +140,24 @@ export function TrailScreen(): React.JSX.Element {
               <div className={styles.total}>
                 <dt>{t('trail.totals.in')}</dt>
                 <dd>
-                  <Coins amountMinor={sum.inMinor} size="small" />
+                  <Coins exact amountMinor={sum.inMinor} size="small" />
                 </dd>
               </div>
               <div className={styles.total}>
                 <dt>{t('trail.totals.out')}</dt>
                 <dd>
-                  <Coins amountMinor={sum.outMinor} size="small" />
+                  <Coins exact amountMinor={sum.outMinor} size="small" />
                 </dd>
               </div>
               <div className={cx(styles.total, sum.netMinor < 0 && styles.negative)}>
                 <dt>{t('trail.totals.net')}</dt>
                 <dd>
-                  <Coins amountMinor={Math.abs(sum.netMinor)} size="small" {...way(sum.netMinor)} />
+                  <Coins
+                    exact
+                    amountMinor={Math.abs(sum.netMinor)}
+                    size="small"
+                    {...way(sum.netMinor)}
+                  />
                 </dd>
               </div>
             </dl>
@@ -209,6 +214,7 @@ export function TrailScreen(): React.JSX.Element {
               title={t('trail.day', { day: formatNumber(group.day) })}
               action={
                 <Coins
+                  exact
                   amountMinor={Math.abs(group.totals.netMinor)}
                   size="small"
                   {...way(group.totals.netMinor)}
@@ -264,7 +270,7 @@ export function TrailScreen(): React.JSX.Element {
               })}
             </p>
             <p className={styles.detailMeta}>
-              {t('trail.line.after')} <Coins amountMinor={open.balanceAfter} size="small" exact />
+              {t('trail.line.after')} <Coins exact amountMinor={open.balanceAfter} size="small" />
             </p>
           </div>
         )}

@@ -67,8 +67,24 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.0
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      # The SQL tests, then the game server's Postgres purse store against
+      # the same throwaway database, as its least-privilege role.
       - name: Migrations and database tests
         run: tools/db/test.sh
+        env:
+          PURSE_STORE_TEST: '1'
 
   e2e:
     name: End-to-end

@@ -390,15 +390,6 @@
 }
 
 /* The raccoon inside the till card, when the thing being bought is worn. */
-.tryOn {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--s-1);
-  width: 100%;
-  margin-bottom: var(--s-2);
-}
-
 .tileHead {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -420,40 +411,4 @@
 
 .foot > :last-child:not(:first-child) {
   margin-left: auto;
-}
-
-/*
- * A phone held sideways has 390 pixels of height: the try-on raccoon stands
- * beside the words instead of above them, so the confirm and its keys fit
- * without scrolling a dialog.
- */
-@media (max-height: 560px) and (orientation: landscape) {
-  .confirm:has(.tryOn) {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-auto-flow: row dense;
-    align-items: start;
-    column-gap: var(--s-4);
-  }
-
-  .confirm:has(.tryOn) > :not(.tryOn) {
-    grid-column: 2;
-  }
-
-  .confirm:has(.tryOn) > .tryOn {
-    grid-column: 1;
-    grid-row: 1 / span 6;
-    margin-bottom: 0;
-  }
-
-  .confirm:has(.tryOn) > .art {
-    display: none;
-  }
-}
-
-@media (max-height: 560px) and (orientation: landscape) {
-  .confirm:has(.tryOn) > .tryOn {
-    width: auto;
-    max-width: 180px;
-  }
 }

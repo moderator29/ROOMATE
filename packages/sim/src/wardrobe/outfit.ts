@@ -50,6 +50,24 @@ export function changesAnything(plan: OutfitPlan): boolean {
   return plan.putOn.length > 0 || plan.takeOff.length > 0;
 }
 
+/**
+ * The outfit a list of worn item ids describes: what another player has on,
+ * as the room state carries it.
+ *
+ * The list is the server's, but it is read as carefully as anything off a
+ * wire: an id nothing in the catalogue wears is dropped, and a slot is only
+ * ever filled once (the first id wins), so a raccoon cannot be drawn in two
+ * hats whatever arrives.
+ */
+export function outfitOfWorn(itemIds: Iterable<string>): Outfit {
+  const outfit: Partial<Record<WearSlot, string>> = {};
+  for (const itemId of itemIds) {
+    const slot = slotFor(itemId);
+    if (slot !== undefined && outfit[slot] === undefined) outfit[slot] = itemId;
+  }
+  return outfit;
+}
+
 /** What the raccoon has on, as an outfit worth saving. */
 export function wornOutfit(inventory: Inventory): Outfit {
   const outfit: Partial<Record<WearSlot, string>> = {};

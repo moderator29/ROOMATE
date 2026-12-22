@@ -201,6 +201,7 @@ import { simHeldNow } from '../state/pause.ts';
 import { nextFlatStep } from '../state/welcomeSteps.ts';
 import { useQuestsDone } from '../state/questsDone.ts';
 import { debugEnabled } from '../perf/stats.ts';
+import { feltInFlat } from '../screens/larder/feltInFlat.ts';
 import { useLarder } from '../screens/larder/larderStore.ts';
 import {
   answerSolo,
@@ -1490,7 +1491,16 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
   function raidTheFridge(): void {
     const larder = useLarder.getState();
     const oldest = contentsOf(larder.larder, 'chiller')[0];
-    if (oldest !== undefined) larder.eatLine(oldest.id, state.clock.day);
+    if (oldest === undefined) return;
+    /* Eating writes the store, and this loop writes over the store: the flat keeps the change itself. */
+    feltInFlat(
+      {
+        awayNeeds: (deltas) => {
+          state.needs = applyNeedDeltas(state.needs, deltas);
+        },
+      },
+      () => larder.eatLine(oldest.id, state.clock.day),
+    );
   }
 
   /**

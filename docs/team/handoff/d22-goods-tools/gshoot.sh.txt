@@ -1,0 +1,5 @@
+#!/bin/bash
+# gshoot.sh out shot...
+cd /home/user/ROOMATE/.claude/worktrees/d22-goods
+out=$1; shift
+flock -w 2400 /tmp/roomate-render.lock timeout -k 5 170 npx tsx tools/goods/shoot.ts http://localhost:5199 $out "$@"

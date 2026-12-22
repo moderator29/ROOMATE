@@ -1,0 +1,320 @@
+furniture|two-seat-sofa|Two-seat sofa|Fits the room. Only just.|P
+furniture|three-seat-sofa|Three-seat sofa|Someone is sleeping on this tonight.|P
+furniture|corner-sofa|Corner sofa|Eats the room. Worth every coin.|P
+furniture|armchair-soft|Armchair|Yours. Everyone knows it is yours.|P
+furniture|bean-bag|Bean bag|Easy to fall into. Hard to leave.|standin:stool
+furniture|floor-cushion-big|Floor cushion|Seating for one more than you have chairs.|standin:stool
+furniture|footstool|Footstool|Doubles as a table. Badly.|P
+furniture|coffee-table|Coffee table|Holds everything except coffee.|P
+furniture|side-table|Side table|For the lamp and the half-read book.|P
+furniture|dining-table|Dining table|Eaten at twice. Worked at daily.|P
+furniture|folding-table|Folding table|Out for guests, away by Monday.|P
+furniture|dining-chair|Dining chair|Buy four. Buy two. Buy one.|P
+furniture|bar-stool|Bar stool|Too tall for the counter. Still bought.|P
+furniture|desk-small|Desk|Work happens here. Occasionally.|P
+furniture|desk-chair|Desk chair|Your back will thank you eventually.|standin:chair
+furniture|single-bed|Single bed|Enough. Genuinely enough.|P
+furniture|double-bed|Double bed|Takes the whole room. Fair exchange.|P
+furniture|bunk-bed|Bunk bed|Someone has to take the top.|
+furniture|sofa-bed|Sofa bed|Comfortable as neither. Useful as both.|
+furniture|wardrobe-tall|Wardrobe|Where the clothes live. In theory.|P
+furniture|chest-drawers|Chest of drawers|Top drawer is chaos. Always.|P
+furniture|bookshelf-tall|Bookshelf|Books on two shelves, everything else on four.|standin:wardrobe
+furniture|shelf-unit|Shelving unit|Flat-packed. Assembled with feeling.|standin:sideboard
+furniture|shoe-rack|Shoe rack|The shoes will not go on it.|
+furniture|coat-stand|Coat stand|Holds eight coats and tips at nine.|
+furniture|tv-stand-low|TV stand|Cables behind it. Do not look.|P
+furniture|storage-trunk|Storage trunk|Seat, table, and somewhere to hide things.|standin:sideboard
+furniture|room-divider|Room divider|Makes one room into one and a bit.|
+furniture|mirror-full|Full-length mirror|Leaning, because hanging it is a project.|
+furniture|laundry-basket|Laundry basket|Full. It is always full.|P
+homeware|desk-lamp-warm|Desk lamp|Better light than the big one.|P
+homeware|floor-lamp|Floor lamp|Corner lighting. Changes everything.|standin:lamp
+homeware|paper-lantern|Paper lantern|Soft light, cheap trick, works.|
+homeware|string-lights|String lights|Up in December. Down in July. Maybe.|
+homeware|warm-bulb-pack|Warm bulbs|The ceiling light, forgiven.|
+homeware|hall-rug-small|Rug|Hides a multitude of floors.|P
+homeware|big-rug|Large rug|Warms a room that has no heating.|P
+homeware|door-mat|Door mat|The first thing anyone sees.|P
+homeware|wall-poster-art|Poster|Four corners, four bits of tape.|
+homeware|throw-blanket|Throw|On the sofa. Never folded.|
+homeware|curtains-pair|Curtains|Shorter than the window. Nobody mentions it.|
+homeware|blackout-blind|Blackout blind|The single best sleep purchase.|
+homeware|fruit-bowl|Fruit bowl|Holds keys and one old apple.|
+homeware|coat-hooks|Coat hooks|Four screws and a spirit level you do not own.|
+homeware|wastepaper-bin|Bin|Emptied the moment it overflows.|
+homeware|bathroom-set|Bathroom set|Matching, which feels like an achievement.|
+homeware|shower-curtain|Shower curtain|Sticks to you. All of them do.|
+homeware|bath-mat|Bath mat|The one bit of the floor that is warm.|
+homeware|ironing-board|Ironing board|Opened twice. Leaned on often.|
+homeware|drying-rack|Drying rack|Permanently in the way, permanently needed.|
+homeware|fan-standing|Standing fan|Three settings, one of them useful.|
+homeware|heater-small|Small heater|Warms a metre. That metre is yours.|
+homeware|door-stop|Door stop|Stops the slam at three in the morning.|
+kitchen|non-stick-pan|Non-stick pan|Non-stick for eight months.|
+kitchen|baking-tray|Baking tray|Everything on it, at two hundred degrees.|
+kitchen|mixing-bowl|Mixing bowl|Also a salad bowl. Also a popcorn bowl.|
+kitchen|chopping-board|Chopping board|Smells faintly of garlic for ever.|
+kitchen|kitchen-knife|Kitchen knife|One good one beats a block of bad ones.|
+kitchen|knife-block|Knife block|Six knives. You use two.|
+kitchen|wooden-spoons|Wooden spoons|Burnt on one edge within a month.|
+kitchen|spatula-set|Spatulas|The silicone one is the only one.|
+kitchen|can-opener|Tin opener|Missed only when missing.|
+kitchen|peeler-tool|Peeler|Faster than a knife. Safer, too.|
+kitchen|grater-box|Grater|Four sides. One gets used.|
+kitchen|sieve-mesh|Sieve|Rice, pasta, tea. Earns its drawer.|
+kitchen|colander-plastic|Colander|Doubles as a fruit bowl. Honestly.|
+kitchen|measuring-jug|Measuring jug|Used once per recipe, guessed thereafter.|
+kitchen|kitchen-scales|Scales|For baking, and for pretending to bake.|
+kitchen|cutlery-set|Cutlery|The teaspoons vanish first.|
+kitchen|microwave-small|Microwave|Dinner, reheated, at midnight.|
+kitchen|blender-jug|Blender|Smoothies for a fortnight, then the cupboard.|
+kitchen|rice-cooker|Rice cooker|Does one job perfectly, for ever.|
+kitchen|air-fryer|Air fryer|Replaced the oven within a week.|
+kitchen|coffee-maker|Coffee maker|Pays for itself. You tell yourself.|
+kitchen|food-containers|Food containers|Lids and bases, never matching.|
+kitchen|water-filter-jug|Filter jug|Nobody ever refills it.|
+kitchen|bin-liners|Bin liners|Run out at the worst moment.|
+kitchen|foil-roll|Foil|Tears everywhere except the line.|
+kitchen|tea-towels|Tea towels|Clean for one day.|
+bedding|single-duvet|Single duvet|Warm enough for most of the year.|
+bedding|double-duvet|Double duvet|Shared badly. Always.|
+bedding|duvet-cover|Duvet cover|Getting it on is a twenty-minute fight.|
+bedding|fitted-sheet|Fitted sheet|Never folded. Balled.|
+bedding|pillow-pair|Pillows|One too flat, one too thick.|
+bedding|pillow-good|Good pillow|The best money in this whole list.|
+bedding|pillow-cases|Pillowcases|Two pairs, so one is always washed.|
+bedding|wool-blanket|Blanket|For the end of the bed and cold nights.|
+bedding|mattress-topper|Mattress topper|Turns a bad bed into a bed.|
+bedding|spare-bedding|Spare bedding|For whoever is on the sofa.|
+bedding|sleep-mask|Sleep mask|For street lights and flatmates.|
+bedding|hot-bottle|Hot water bottle|Cheaper than heating the room.|
+plants|leafy-houseplant|Houseplant|Needs water on Sundays. Gets it on Wednesdays.|P
+plants|tall-palm|Tall palm|Fills a corner nothing else could.|standin:plant
+plants|hanging-plant|Hanging plant|Trails over the shelf. Gets in the way.|
+plants|flowering-plant|Flowering plant|Three good weeks a year.|standin:plant
+plants|bonsai-tree|Bonsai|A hobby disguised as an ornament.|standin:plant
+plants|plant-pot-set|Pot set|Three sizes, two of them wrong.|
+plants|potting-soil|Potting soil|More than you need. Always.|
+plants|plant-food|Plant food|Used once, then forgotten under the sink.|
+plants|window-box|Window box|Green from the street. That counts.|
+tech|charging-cable|Charging cable|The third one this year.|
+tech|wall-charger|Wall charger|Lives behind the sofa now.|
+tech|power-bank|Power bank|Charged. Left at home.|
+tech|extension-lead|Extension lead|Four sockets. Six things plugged in.|
+tech|spare-batteries-pack|Batteries|Never the size you need.|
+tech|hand-torch-led|Torch|For the night the lights go.|
+tech|desk-fan-usb|Desk fan|Small, loud, essential in August.|
+tech|big-speaker|Party speaker|The neighbours will know your name.|
+tech|wired-headphones|Headphones|The wire is a feature now.|
+tech|wireless-earbuds|Earbuds|One will be lost by spring.|
+tech|over-ear-cans|Over-ear headphones|Shuts the whole flat out.|
+tech|old-camera-film|Film camera|Thirty-six chances. Make them count.|
+tech|digital-camera|Digital camera|Better than the phone. Used less.|
+tech|tripod-stand|Tripod|Folded in a cupboard, mostly.|
+tech|flat-television|Television|The room now faces this way.|
+tech|streaming-stick|Streaming stick|Turns any screen into the screen.|
+tech|games-controller|Controller|Two needed. One owned.|
+tech|laptop-basic|Laptop|Work, films, and three hundred open tabs.|
+tech|tablet-screen|Tablet|Bought for reading. Used for everything else.|
+tech|phone-handset|Phone|The most-used object you will ever own.|
+tech|phone-case|Phone case|Cheaper than the screen.|
+tech|screen-protector|Screen protector|Bubbles. Always bubbles.|
+tech|keyboard-small|Keyboard|Loud enough to annoy a flatmate.|
+tech|computer-mouse|Mouse|Does one thing, does it for years.|
+tech|monitor-screen|Monitor|Two screens change how work feels.|
+tech|desk-microphone|Microphone|For calls, and for ambitions.|
+tech|ring-light|Ring light|Everyone looks better. Everyone knows why.|
+tech|smart-plug|Smart plug|The lamp has opinions now.|
+tech|wifi-router|Router|Turned off and on again weekly.|
+tech|memory-card|Memory card|Full of things you will never look at.|
+tech|usb-drive|USB drive|Lost in a drawer with the cables.|
+tech|hard-drive-ext|External drive|The backup you keep meaning to make.|
+tech|electric-shaver|Electric shaver|Charged once a month, used daily.|
+tech|hair-clippers|Clippers|Pays for itself in three haircuts.|
+tech|iron-steam|Iron|For the one shirt that needs it.|
+tech|vacuum-small|Vacuum cleaner|The flat has never been this clean.|
+tech|sewing-machine|Sewing machine|Hems, patches, and one ambitious curtain.|
+tech|electric-fan-tower|Tower fan|Quiet, tall, and worth it by July.|
+tools|tool-box-basic|Tool box|Everything in one place, for once.|
+tools|screwdriver-set|Screwdrivers|The small one does most of the work.|
+tools|claw-hammer|Hammer|For nails and for frustration.|
+tools|adjustable-spanner|Spanner|Fits everything. Fits nothing well.|
+tools|pliers-pair|Pliers|Grips what fingers cannot.|
+tools|tape-measure|Tape measure|Measure twice. Still get it wrong.|
+tools|spirit-level|Spirit level|Proves the shelf is crooked.|
+tools|utility-knife|Utility knife|Sharper than you remember.|
+tools|hand-saw|Saw|For one job you will do badly.|
+tools|power-drill|Drill|Borrowed by the whole building now.|
+tools|drill-bits|Drill bits|The one you need is blunt.|
+tools|wall-plugs|Wall plugs|A bag of two hundred. For three shelves.|
+tools|screws-box|Box of screws|Sorted by nobody.|
+tools|nails-box|Box of nails|Mixed sizes. Mixed results.|
+tools|duct-tape|Duct tape|Fixes it. Not properly. Fixes it.|
+tools|super-glue|Glue|Sticks fingers first, object second.|
+tools|sandpaper-pack|Sandpaper|Three grades. You will use one.|
+tools|paint-tin|Tin of paint|One wall. Then a decision about the rest.|
+tools|paint-brushes|Paint brushes|Never cleaned well enough to reuse.|
+tools|paint-roller|Roller and tray|Faster, messier, better.|
+tools|dust-sheet|Dust sheet|Protects the floor. Mostly.|
+tools|step-ladder|Step ladder|Two steps up and the ceiling is reachable.|
+tools|work-light|Work light|Shows every flaw you had not noticed.|
+tools|tool-belt|Tool belt|Feels professional. Is slightly silly.|
+tools|bike-pump|Bike pump|For your bike and four others.|
+tools|puncture-kit|Puncture kit|Cheaper than the walk home.|
+tools|padlock-steel|Padlock|Only as strong as what it is on.|
+tools|door-chain|Door chain|Small reassurance, fitted in ten minutes.|
+tools|smoke-alarm|Smoke alarm|Beeps at 3am when the battery goes.|
+tools|fire-blanket|Fire blanket|Hope it stays folded.|
+tools|first-aid-kit|First aid kit|Plasters, and one thing you cannot identify.|
+tools|torch-head|Head torch|Both hands free. Obvious in hindsight.|
+cleaning|mop-and-bucket|Mop and bucket|The floor stops being a problem.|
+cleaning|broom-stiff|Broom|Faster than the vacuum for crumbs.|
+cleaning|dustpan-brush|Dustpan and brush|For the bit the broom leaves.|
+cleaning|scouring-pads|Scourers|For the pan you left overnight.|
+cleaning|floor-cleaner|Floor cleaner|One capful. Not three.|
+cleaning|glass-cleaner|Glass cleaner|Streaks until the last wipe.|
+cleaning|fabric-softener|Fabric softener|Optional. Lovely.|
+cleaning|stain-remover|Stain remover|Works if you catch it fast.|
+cleaning|clothes-pegs|Pegs|Disappear like teaspoons.|
+cleaning|rubbish-bags|Rubbish bags|Bought in bulk, gone in weeks.|
+cleaning|cleaning-cloths|Cloths|One for surfaces, one for floors. In theory.|
+cleaning|toilet-cleaner|Toilet cleaner|Nobody volunteers for this one.|
+cleaning|drain-unblocker|Drain unblocker|For the morning it stops draining.|
+cleaning|air-freshener|Air freshener|Covers rather than solves.|
+hobby|acoustic-guitar|Guitar|Three chords. For years.|
+hobby|keyboard-music|Keyboard|Headphones in, flat undisturbed.|
+hobby|hand-drum|Drum|The neighbours have opinions.|
+hobby|paint-set|Paint set|Sixteen colours. You mix four.|
+hobby|sketch-pad|Sketch pad|Two pages used. Carried everywhere.|
+hobby|pencil-set|Pencils|Graded by hardness. Used by instinct.|
+hobby|chess-set|Chess set|Played properly twice a year.|
+hobby|playing-cards|Playing cards|The whole evening, for pocket change.|
+hobby|board-game|Board game|Ends in an argument. Worth it.|
+hobby|dice-set|Dice|One always goes under the sofa.|
+hobby|jigsaw-puzzle|Jigsaw|One piece short. It always is.|
+hobby|paperback-novel|Novel|Started on a bus. Finished eventually.|
+hobby|cookery-book|Cookbook|Three recipes made. Forty admired.|
+hobby|notebook-good|Notebook|Too nice to write in.|
+hobby|yoga-mat|Yoga mat|Rolled up behind the door.|
+hobby|dumbbell-pair|Dumbbells|Heavy to lift. Heavier to move house with.|
+hobby|skipping-rope|Skipping rope|Harder than it looks. Much harder.|
+hobby|resistance-bands|Resistance bands|The gym, in a drawer.|
+hobby|football-ball|Football|The park becomes a plan.|
+hobby|basketball|Basketball|Thuds in the stairwell. Sorry.|
+hobby|tennis-racket|Racket|Optimistic. Entirely optimistic.|
+hobby|swim-goggles|Swim goggles|Leak slightly. All of them do.|
+hobby|bicycle-basic|Bicycle|The city gets smaller overnight.|
+hobby|bike-lock|Bike lock|Buy the good one. Please.|
+hobby|bike-lights|Bike lights|Not optional after dark.|
+hobby|skateboard|Skateboard|Faster than walking. Riskier too.|
+hobby|fishing-rod|Fishing rod|A whole day of doing nothing, properly.|
+hobby|binoculars|Binoculars|Birds, mostly. Mostly birds.|
+hobby|telescope-small|Telescope|Three clear nights a year. Enough.|
+hobby|camping-tent|Tent|Pitched in the living room first.|
+hobby|sleeping-bag|Sleeping bag|Doubles as a spare duvet.|
+hobby|picnic-blanket|Picnic blanket|Waterproof underneath. Crucial.|
+beauty|good-soap-bar|Good soap|Lasts a month. Feels like a treat.|
+beauty|shower-gel|Shower gel|Gone in three weeks.|
+beauty|shampoo-bottle|Shampoo|Runs out before the conditioner.|
+beauty|conditioner-bottle|Conditioner|Outlasts the shampoo. Always.|
+beauty|hair-oil|Hair oil|A little goes a long way.|
+beauty|body-lotion|Body lotion|Applied in winter, forgotten in summer.|
+beauty|face-wash|Face wash|Morning and night. Night, mostly.|
+beauty|moisturiser-pot|Moisturiser|The expensive one, bought once.|
+beauty|sun-cream|Sun cream|Remembered on day three of four.|
+beauty|lip-balm|Lip balm|Lost weekly. Rebought weekly.|
+beauty|toothbrush-set|Toothbrushes|Replaced far too rarely.|
+beauty|toothpaste-tube|Toothpaste|Squeezed from the middle. By someone.|
+beauty|deodorant-stick|Deodorant|The one thing never to run out of.|
+beauty|hair-brush|Hair brush|Shared, reluctantly.|
+beauty|hair-comb|Comb|Lives in a pocket.|
+beauty|nail-clippers|Nail clippers|Missing when needed.|
+beauty|razor-pack|Razors|Dearer than they have any right to be.|
+beauty|shaving-cream|Shaving cream|Or soap. Soap works.|
+beauty|perfume-bottle|Perfume|Two sprays. Not six.|
+beauty|make-up-kit|Make-up kit|Half used. Fully carried.|
+beauty|hand-mirror|Hand mirror|For the back of your head.|
+beauty|hair-ties|Hair ties|Bought in tens. Owned in ones.|
+beauty|cotton-pads|Cotton pads|More uses than advertised.|
+beauty|face-towel|Face towel|Separate from the others. Strictly.|
+stationery|biro-pack|Pens|Ten bought. None findable.|
+stationery|good-pen|Good pen|Signs things properly.|
+stationery|marker-set|Markers|For boxes and for ideas.|
+stationery|highlighter-set|Highlighters|Everything important. So nothing is.|
+stationery|paper-ream|Paper|Five hundred sheets. A long year.|
+stationery|ring-binder|Ring binder|Where documents go to be lost.|
+stationery|document-wallet|Document wallet|The important things, in one place.|
+stationery|sticky-notes|Sticky notes|A to-do list on every surface.|
+stationery|desk-calendar|Calendar|Two months behind by March.|
+stationery|wall-planner|Wall planner|Good intentions, in grid form.|
+stationery|stapler-desk|Stapler|Empty at the critical moment.|
+stationery|scissors-pair|Scissors|Used for everything but paper.|
+stationery|sticky-tape|Tape|The end is never findable.|
+stationery|envelope-pack|Envelopes|For the two letters a year.|
+stationery|stamp-book|Stamps|Fewer than you thought.|
+stationery|rubber-stamp|Rubber stamp|Makes anything look official.|
+stationery|desk-organiser|Desk organiser|Tidy for a fortnight.|
+stationery|whiteboard-small|Whiteboard|The same note for six months.|
+travel|cabin-case|Cabin case|Fits the locker. Just.|
+travel|large-suitcase|Large suitcase|Always two kilos over.|
+travel|duffel-bag|Duffel bag|For weekends and for moving out.|
+travel|rucksack-big|Large rucksack|Everything, carried on your back.|
+travel|luggage-tag|Luggage tag|The difference between yours and theirs.|
+travel|luggage-strap|Luggage strap|Bright enough to spot on the carousel.|
+travel|packing-cubes|Packing cubes|Converts chaos into rectangles.|
+travel|travel-pillow|Travel pillow|Looks silly. Works.|
+travel|eye-mask-travel|Travel eye mask|Sleep, on a seat that does not want you to.|
+travel|travel-bottles|Travel bottles|Small enough for the rules.|
+travel|wash-bag|Wash bag|Packed once, never unpacked.|
+travel|money-belt|Money belt|Uncomfortable. Reassuring.|
+travel|travel-adapter|Travel adapter|Works in four places out of five.|
+travel|neck-wallet|Neck wallet|For documents and nerves.|
+travel|folding-bag|Foldaway bag|For the things you buy there.|
+travel|water-flask-travel|Travel flask|Filled after security, every time.|
+travel|sun-hat-travel|Sun hat|Crushed in the case. Recovers.|
+travel|beach-towel|Beach towel|Sandy for the rest of its life.|
+travel|snorkel-set|Snorkel set|Used once. Photographed often.|
+travel|guide-book|Guide book|Read on the way out, not the way round.|
+travel|postcard-pack|Postcards|Written. Not posted.|
+travel|camera-strap|Camera strap|Stops one expensive accident.|
+oddment|traffic-cone-orange|Traffic cone|Nobody remembers how it got here.|
+oddment|lucky-key-old|Old key|Opens nothing. Kept anyway.|
+oddment|stopped-clock-old|Stopped clock|Right twice a day. Honest work.|
+oddment|bottle-cap-jar|Jar of bottle caps|A collection, technically.|
+oddment|old-ticket-stub|Ticket stub|A good night, in cardboard.|
+oddment|snow-globe|Snow globe|Shaken by every single visitor.|
+oddment|rubber-duck|Rubber duck|Lives on the windowsill. Rules the flat.|
+oddment|garden-gnome|Gnome|No garden. Still a gnome.|
+oddment|lava-lamp|Lava lamp|Takes an hour to get going. Like you.|
+oddment|disco-ball|Disco ball|Changes a room in one second.|
+oddment|neon-sign|Neon sign|One word, glowing, slightly too bright.|
+oddment|fake-plant|Fake plant|Never dies. Never quite convinces.|
+oddment|novelty-mug|Novelty mug|Funny once. Used daily.|
+oddment|fridge-magnets|Fridge magnets|Holding up a takeaway menu from 2019.|
+oddment|wind-chime|Wind chime|Charming for a week.|
+oddment|piggy-bank|Money jar|Where the rent nearly lives.|
+oddment|vinyl-record|Record|No player. Framed instead.|
+oddment|cassette-tape|Cassette|Pure decoration now.|
+oddment|old-map-print|Old map|A city that has moved on.|
+oddment|spare-doorbell|Doorbell|Three tunes. All annoying.|
+oddment|welcome-sign|Welcome sign|Means it, mostly.|
+oddment|coin-tray|Coin tray|By the door. Permanently full.|
+shop|desk-lamp|Desk lamp||P
+shop|house-plant|House plant||P
+shop|hall-rug|Hall rug||P
+shop|tool-box|Tool box||
+shop|floor-cushion|Floor cushion||standin:stool
+shop|wall-poster|Big poster||
+shop|warm-bulb|Warm bulb||
+shop|old-camera|Old camera||
+shop|hand-torch|Hand torch||
+shop|fridge-lock|Fridge lock||
+shop|mop-bucket|Mop and bucket||
+shop|traffic-cone|Traffic cone||
+shop|lucky-key|Key to nothing||
+shop|old-ticket|Old ticket stub||
+shop|stopped-clock|Stopped clock||
+shop|pair-of-dice|Pair of dice||
+shop|bottle-cap|Bottle cap hoard||
+{"id":"green-plantain","name":"Green plantain","line":"Needs another day. Or a hot pan.","category":"produce","price":1200,"consumable":true}

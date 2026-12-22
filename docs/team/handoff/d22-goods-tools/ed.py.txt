@@ -1,0 +1,13 @@
+import re,sys
+def ed(f,*pairs):
+    s=open(f).read()
+    for p in pairs:
+        a,b=p[0],p[1]; n=p[2] if len(p)>2 else 1
+        # whitespace-insensitive match
+        toks=re.findall(r"[A-Za-z0-9_$.]+|'[^']*'|\S",a)
+        pat=r"\s*,?\s*".join(map(re.escape,toks)) if False else r"\s*".join(re.escape(t)+(r"" ) for t in toks)
+        pat=pat.replace(r"\s*\]",r",?\s*\]").replace(r"\s*\)",r",?\s*\)").replace(r"\s*\}",r",?\s*\}")
+        m=re.findall(pat,s)
+        if not m: print("MISS",f,a); continue
+        s=re.sub(pat,lambda _:b,s,count=n)
+    open(f,'w').write(s)

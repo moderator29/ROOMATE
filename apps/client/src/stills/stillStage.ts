@@ -5,7 +5,14 @@
  * clips and faces.
  */
 
-import type { AnimHint, CharacterClip, CharacterId, Expression, HandTool } from '@roomate/content';
+import type {
+  AnimHint,
+  CharacterClip,
+  CharacterId,
+  Expression,
+  HandTool,
+  Outfit,
+} from '@roomate/content';
 
 export type Vec3 = readonly [number, number, number];
 
@@ -33,6 +40,8 @@ export interface StillActor {
   readonly seat?: number;
   /** What his paw is closed on. */
   readonly held?: HandTool;
+  /** Things from the wardrobe, by where they are worn. */
+  readonly worn?: Outfit;
   /** The size of the shadow under the feet outdoors, against the player's own. */
   readonly shadow?: number;
 }

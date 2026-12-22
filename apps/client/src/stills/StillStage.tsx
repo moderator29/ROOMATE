@@ -160,7 +160,7 @@ function Actor({
   }, [actor, motion]);
   return (
     <group name={`still-${actor.id}`} position-y={actor.y ?? 0}>
-      <CharacterRig characterId={actor.id} motion={motion} framed />
+      <CharacterRig characterId={actor.id} motion={motion} framed worn={actor.worn} />
       {/* The street has no shadow map on every tier: the player's own disc, under each of them. */}
       {outdoor ? <GroundShadow atRef={motion} scale={actor.shadow ?? 1} /> : null}
     </group>

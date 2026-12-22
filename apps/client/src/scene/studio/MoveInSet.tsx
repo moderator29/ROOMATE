@@ -22,9 +22,10 @@ import {
   Vector2,
   type Group,
 } from 'three';
-import { STAGE_HOME } from '@roomate/content';
-import { CALM } from './calm.ts';
-import { HallLight, type HallLightProps } from './HallLight.tsx';
+import { STAGE_HOME, type CharacterId } from '@roomate/content';
+import { useCalm } from './calm.ts';
+import type { HallCues } from './hallCues.ts';
+import { HallLight } from './HallLight.tsx';
 import { DustInTheLight } from './MoveInAlive.tsx';
 import { MoveInBoxes } from './MoveInBoxes.tsx';
 import { MoveInCoat } from './MoveInCoat.tsx';
@@ -47,7 +48,15 @@ function strike(set: Group): void {
   });
 }
 
-export function MoveInSet({ characterId, cues }: HallLightProps): React.JSX.Element {
+export interface MoveInSetProps {
+  /** Who stands here: the light is his. */
+  readonly characterId: CharacterId;
+  /** Whose words are on the big box: the last one's until he has run past it. */
+  readonly boxOf: CharacterId;
+  readonly cues: HallCues;
+}
+
+export function MoveInSet({ characterId, boxOf, cues }: MoveInSetProps): React.JSX.Element {
   const materials = useMemo(
     () => ({
       wall: setMaterial({ surface: 'panelled', colour: wall.colour, second: wall.panelling }),
@@ -67,8 +76,9 @@ export function MoveInSet({ characterId, cues }: HallLightProps): React.JSX.Elem
     }),
     [],
   );
+  const calm = useCalm();
   useFrame((state) => {
-    if (!CALM) setClock.value = state.clock.elapsedTime;
+    if (!calm) setClock.value = state.clock.elapsedTime;
   });
   const set = useRef<Group>(null);
   useEffect(() => {
@@ -99,7 +109,7 @@ export function MoveInSet({ characterId, cues }: HallLightProps): React.JSX.Elem
   const inWall = wall.z - wall.thick / 2;
   return (
     <group ref={set}>
-      <HallLight characterId={characterId} cues={cues} />
+      <HallLight characterId={characterId} />
       <MoveInLanding />
 
       {/* The wall, in three pieces round the doorway: it is what shapes the light. */}
@@ -177,7 +187,7 @@ export function MoveInSet({ characterId, cues }: HallLightProps): React.JSX.Elem
         </mesh>
       </group>
       <DustInTheLight />
-      <MoveInBoxes characterId={characterId} cues={cues} />
+      <MoveInBoxes characterId={boxOf} cues={cues} />
       <MoveInMeter cues={cues} />
 
       {/* Our own models. Each waits for its file alone: the hall is up before them. */}

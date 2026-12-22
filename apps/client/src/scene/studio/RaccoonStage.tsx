@@ -63,8 +63,10 @@ import { useFramesUntil } from './useFramesUntil.ts';
 import { StudioGround } from './StudioGround.tsx';
 import { StageLook } from './stageLook.ts';
 import { StudioLights } from './StudioLights.tsx';
-import { CALM } from './calm.ts';
-import { createHallCues, shuffleAt, type HallCues } from './hallCues.ts';
+import { useCalm } from './calm.ts';
+import { askFor, comeIn, gone, openHall, type HallActor } from './hallCast.ts';
+import { createHallCues, feetOf, liftFeet, shuffleAt, type HallCues } from './hallCues.ts';
+import { PartInTheHall } from './hallPart.ts';
 import { MoveInSet } from './MoveInSet.tsx';
 import { StudioSweep } from './StudioSweep.tsx';
 import { tuneCharacterMaterials } from './characterMaterial.ts';
@@ -73,49 +75,6 @@ import { applyPose, breathAt, findBone, resolvePose, settleAt, weightShiftAt } f
 /** The box he keeps an eye on, and where the lens is when he turns back to it. */
 const NOTICED = { ...STAGE_HOME.alive.box, for: STAGE_HOME.alive.box.for + 0.5 };
 const LENS_AHEAD = 1;
-
-/**
- * Who is standing here while one raccoon gives way to the next. The one who
- * was picked waits for the lamp to go down (`alive.dip.out`); his file is
- * asked for at once, so the wait costs him nothing.
- */
-function useHandOver(characterId: CharacterId, eased: boolean): CharacterId {
-  const [shown, setShown] = useState(characterId);
-  const calm = !eased || CALM;
-  useEffect(() => {
-    if (calm) {
-      setShown(characterId);
-      return;
-    }
-    if (shown === characterId) return;
-    const { model } = getCharacter(characterId);
-    if (model !== null) useGLTF.preload(model);
-    const wait = window.setTimeout(() => {
-      setShown(characterId);
-    }, STAGE_HOME.alive.dip.out * 1000);
-    return () => {
-      window.clearTimeout(wait);
-    };
-  }, [characterId, shown, calm]);
-  return calm ? characterId : shown;
-}
-
-/** Notes, on the stage's own clock, the moment he is told to go. */
-function LeavingCue({
-  leaving,
-  cues,
-}: {
-  readonly leaving: boolean;
-  readonly cues: HallCues;
-}): null {
-  const clock = useThree((state) => state.clock);
-  useEffect(() => {
-    if (!leaving) return;
-    cues.leavingAt = clock.elapsedTime;
-    cues.landedAt = null;
-  }, [leaving, cues, clock]);
-  return null;
-}
 
 /** Frames to let the mixer pose the skeleton before it is measured. */
 const SEAT_AFTER_FRAMES = 3;
@@ -237,6 +196,18 @@ function Framing({
 /** How far into the settle the stage is: the ground fades up with the model. */
 type Settle = { current: number };
 
+/** A raccoon's part in the hall, and who to tell as he plays it. */
+interface HallRole {
+  readonly actor: HallActor;
+  readonly cues: HallCues;
+  /** He is measured and dressed, and waits behind the wall to be sent in. */
+  readonly onReady: (key: number) => void;
+  /** He has run past the big box, and hides it. */
+  readonly onPassBox: () => void;
+  /** He is out of sight. */
+  readonly onGone: (key: number) => void;
+}
+
 interface ModelProps {
   readonly characterId: CharacterId;
   readonly url: string;
@@ -247,8 +218,8 @@ interface ModelProps {
   /** What the raccoon has on, for the wardrobe and the shop's try-on. */
   readonly worn?: Outfit | undefined;
   readonly settle: Settle;
-  /** In a built place: what he and the place tell each other. */
-  readonly cues?: HallCues | undefined;
+  /** In the hall: the part he has in it, and what he and it tell each other. */
+  readonly hall?: HallRole | undefined;
   readonly onStats?: ((stats: StageStats) => void) | undefined;
   readonly onSeated?: (() => void) | undefined;
 }
@@ -262,10 +233,12 @@ function Model({
   rock,
   worn,
   settle,
-  cues,
+  hall,
   onStats,
   onSeated,
 }: ModelProps): React.JSX.Element {
+  const cues = hall?.cues;
+  const calm = useCalm();
   const wrapper = useRef<Group>(null);
   const breath = useRef<Group>(null);
   const seat = useRef<Group>(null);
@@ -284,9 +257,16 @@ function Model({
    */
   const [dressed, setDressed] = useState(false);
   useFramesUntil(dressed);
+  const mine = hall?.actor;
+  const actorKey = mine?.key;
+  const opens = mine === undefined || mine.first;
+  const onReady = hall?.onReady;
   useEffect(() => {
-    if (dressed) onSeated?.();
-  }, [dressed, onSeated]);
+    if (!dressed) return;
+    if (opens) onSeated?.();
+    else if (actorKey !== undefined) onReady?.(actorKey);
+  }, [dressed, opens, actorKey, onReady, onSeated]);
+  const told = useRef({ stopped: false, passed: false, gone: false });
   const frames = useRef(0);
   /** The tallest reading so far: the raccoon standing, not mid-crouch. */
   const tallest = useRef<Normalisation | null>(null);
@@ -309,6 +289,10 @@ function Model({
   const { actions } = useAnimations(clips, wrapper);
   const atEase = standClipFor(characterId);
   const atRest = clip === 'idle' && (actions[atEase] ?? null) !== null;
+  const part = useMemo(
+    () => (cues === undefined ? null : new PartInTheHall(characterId, opens)),
+    [cues, characterId, opens],
+  );
   /* In a built place he looks about him: at his box, the meter, whatever just moved. */
   const look = useMemo(() => (cues === undefined ? null : new StageLook(scene)), [cues, scene]);
   const arrival = useMemo(() => arrivalOf(characterId), [characterId]);
@@ -319,14 +303,12 @@ function Model({
       ),
     [scene],
   );
+  const standsAt = mine?.place ?? -1;
   useEffect(
     () => () => {
-      if (cues === undefined) return;
-      cues.landedAt = null;
-      cues.standing = false;
-      cues.metering = false;
+      if (cues !== undefined && standsAt >= 0) liftFeet(cues, standsAt);
     },
-    [cues],
+    [cues, standsAt],
   );
   const pose = useMemo(() => resolvePose(scene, characterId, true), [scene, characterId]);
   /* What the clip wrote, kept apart from the stance drawn over it: see `clipPose.ts`. */
@@ -370,10 +352,14 @@ function Model({
      */
     if (seated.current) action.reset().fadeIn(0.2).play();
     else action.reset().play();
+    /* In the hall his legs are always turning over; how much of them is seen follows his speed. */
+    const legs = part === null ? null : actions['run'];
+    legs?.reset().setEffectiveWeight(0).play();
     return () => {
       action.fadeOut(0.2);
+      legs?.stop();
     };
-  }, [actions, clip, atRest, atEase]);
+  }, [actions, clip, atRest, atEase, part]);
 
   useEffect(() => {
     if (!onStats) return;
@@ -415,12 +401,14 @@ function Model({
           (tallest.current === null || n.measuredHeight > tallest.current.measuredHeight)
         )
           tallest.current = n;
-        const enough = frames.current >= SEAT_OVER_FRAMES || frames.current > GIVE_UP_AFTER_FRAMES;
+        /* His own standing clip holds one height, so in the hall one reading of it is the answer. */
+        const over = part !== null && atRest ? SEAT_AFTER_FRAMES : SEAT_OVER_FRAMES;
+        const enough = frames.current >= over || frames.current > GIVE_UP_AFTER_FRAMES;
         if (enough && (tallest.current !== null || usable)) {
           applyNormalisation(group, tallest.current ?? n);
           seated.current = true;
           landedAt.current = state.clock.elapsedTime;
-          if (cues !== undefined) cues.landedAt = landedAt.current;
+          if (cues !== undefined && opens) cues.landedAt = landedAt.current;
           setDressed(true);
         }
       }
@@ -428,36 +416,70 @@ function Model({
       if (!seated.current) return;
     }
 
+    if (part !== null && hall !== undefined) {
+      const { actor } = hall;
+      /* Ready, dressed and out of sight until he is sent in. */
+      group.visible = actor.part !== 'coming';
+      if (actor.part === 'coming') return;
+      part.play(actor.part, actor.first);
+      if (animated) part.step(delta);
+      part.drive(actions[atEase] ?? null, actions['run'] ?? null);
+      const { x, z } = part.walk;
+      seat.current?.position.set(x, 0, z);
+      if (actor.part === 'here') hall.cues.unseen = part.since === null && z < STAGE_HOME.wall.z;
+      if (actor.part === 'here' && part.since !== null && !told.current.stopped) {
+        told.current.stopped = true;
+        hall.cues.landedAt = state.clock.elapsedTime;
+        if (!opens) onSeated?.();
+      }
+      if (actor.part === 'going' && x < STAGE_HOME.run.hidesBox && !told.current.passed) {
+        told.current.passed = true;
+        hall.onPassBox();
+      }
+      if (actor.part === 'going' && x < STAGE_HOME.run.outAt && !told.current.gone) {
+        told.current.gone = true;
+        hall.onGone(actor.key);
+      }
+    }
+    /* On his mark, in the hall; anywhere else, always. */
+    const standing = part === null || part.since !== null;
+
     // The character's own stance, laid over the clip the mixer has just run,
     // exactly as the game's rig stands him: taken before, kept after, or on a
     // frame the mixer does not write the turn would go on top of itself.
     // His own standing clip is that stance already, authored facing front.
-    const sinceLanded = state.clock.elapsedTime - landedAt.current;
-    const beat = cues !== undefined && animated ? beatAt(arrival, sinceLanded) : null;
-    /* What he is looking at: his own beats first, then the box that is not just socks. */
+    const sinceLanded = part?.since ?? state.clock.elapsedTime - landedAt.current;
+    const called = cues !== undefined && cues.calledAt !== null && standing;
+    const beat =
+      cues !== undefined && animated && standing && !called ? beatAt(arrival, sinceLanded) : null;
+    /*
+     * What he is looking at: the door, the moment somebody else is asked for;
+     * else his own beats; else the box that is not just socks.
+     */
     const noticing =
       cues !== undefined &&
       animated &&
-      !CALM &&
+      !calm &&
+      standing &&
       shuffleAt(state.clock.elapsedTime - 0.22, NOTICED) > 0;
-    const at = beat?.look ?? (noticing ? 'socks' : null);
-    const turnBy = beat?.turn ?? (noticing ? 0.8 : 0);
+    const at = called ? 'stairs' : (beat?.look ?? (noticing ? 'socks' : null));
+    const turnBy = called ? 0.8 : (beat?.turn ?? (noticing ? 0.8 : 0));
     const spot = at === null ? null : STAGE_HOME.spots[at];
     if (!atRest || look !== null) {
       clipPose.take();
       if (!atRest) applyPose(pose);
-      if (look !== null && !CALM) {
+      if (look !== null && !calm) {
         look.apply(spot === null ? 0 : Math.atan2(spot[0], spot[2] + LENS_AHEAD) * turnBy, delta);
       }
       clipPose.keep();
     }
-    if (cues !== undefined) {
-      cues.metering = beat?.look === 'meter' && arrival.meterRuns === true;
+    if (cues !== undefined && standsAt >= 0) {
+      if (standing) cues.metering = beat?.look === 'meter' && arrival.meterRuns === true;
+      const feet = feetOf(cues, standsAt);
       soles.forEach((sole, i) => {
-        const place = cues.feet[i];
-        if (sole !== undefined && place !== undefined) sole.getWorldPosition(place);
+        const foot = feet[i];
+        if (sole !== undefined && foot !== undefined) sole.getWorldPosition(foot);
       });
-      cues.standing = true;
     }
 
     if (face.current !== null && faceDriver.current !== null) {
@@ -468,7 +490,7 @@ function Model({
           ? greets
             ? greeting
             : null
-          : (beat?.face ?? (noticing ? 'surprised' : null));
+          : (beat?.face ?? (noticing ? 'suspicious' : null));
       /* The eyes get there before the head does. */
       const eyes =
         look === null || spot === null
@@ -490,19 +512,30 @@ function Model({
     const spin = Math.sin((state.clock.elapsedTime / STAGE_SHOW.turntableSeconds) * Math.PI * 2);
     // Each file was generated facing its own way, so the angle a screen asks
     // for is measured from the raccoon, not from the file.
-    const facing = atRest ? 0 : (STAGE_FACING[characterId] ?? 0);
-    const target =
-      turn.current.dragging || !rock
+    const facing = part?.walk.heading ?? (atRest ? 0 : (STAGE_FACING[characterId] ?? 0));
+    const target = !standing
+      ? facing
+      : turn.current.dragging || !rock
         ? turn.current.yaw + facing
         : turn.current.yaw + facing + spin * STAGE_SHOW.turntableRadians;
     // On his first frame he takes his angle outright; after that he eases, so
     // a drag turns him smoothly instead of snapping.
-    const snap = !aimed.current || !animated;
+    const snap = !aimed.current || !animated || !standing;
     aimed.current = true;
     group.rotation.y = snap ? target : MathUtils.damp(group.rotation.y, target, 8, delta);
 
     const shown = breath.current;
     if (!shown) return;
+
+    if (part !== null) {
+      settle.current = 1;
+      /* He leans into the run and back out of it, and his knees give as he stops. */
+      group.rotation.order = 'YXZ';
+      group.rotation.x = part.lean;
+      const give = STAGE_HOME.run.settle.squash * (opens ? 0 : part.settling());
+      shown.scale.set(1 + give * 0.5, 1 - give, 1 + give * 0.5);
+      return;
+    }
 
     // The settle: his ground and shadow come up as he lands.
     const eased = animated
@@ -512,7 +545,7 @@ function Model({
     // The arrival: he drops onto the stage and his weight settles.
     const entry = STAGE_SHOW.entry;
     const through =
-      animated && !CALM
+      animated && !calm
         ? MathUtils.clamp(((state.clock.elapsedTime - landedAt.current) * 1000) / entry.ms, 0, 1)
         : 1;
     const fall = Math.min(1, through / entry.land);
@@ -566,12 +599,14 @@ export type StagePlace = 'home';
 
 function Studio({
   characterId,
+  boxOf,
   settle,
   cues,
   set,
   place,
 }: {
   readonly characterId: CharacterId;
+  readonly boxOf: CharacterId;
   readonly settle: Settle;
   readonly cues: HallCues;
   readonly set: StageSet | undefined;
@@ -586,7 +621,7 @@ function Studio({
   if (place === 'home') {
     return (
       <>
-        <MoveInSet characterId={characterId} cues={cues} />
+        <MoveInSet characterId={characterId} boxOf={boxOf} cues={cues} />
         <StudioGround settle={settle} pool={false} cues={cues} />
       </>
     );
@@ -646,6 +681,98 @@ export interface RaccoonStageProps {
   readonly place?: StagePlace | undefined;
 }
 
+/** Somebody who is simply here: a still stage, or a player who asked for less motion. */
+const standingStill = (id: CharacterId): HallActor => ({
+  key: 0,
+  id,
+  part: 'here',
+  place: 0,
+  first: true,
+});
+
+interface Hall {
+  /** Raccoons come and go here. Off, there is one, and he is just here. */
+  readonly live: boolean;
+  readonly cast: readonly HallActor[];
+  readonly here: CharacterId;
+  readonly boxOf: CharacterId;
+  readonly told: Pick<HallRole, 'onReady' | 'onPassBox' | 'onGone'>;
+  /** Sends in whoever is waiting, if he is ready. */
+  readonly call: (unseen: boolean) => boolean;
+}
+
+/** Who is in the hall, kept in step with who has been picked. */
+function useHall(
+  characterId: CharacterId,
+  cues: HallCues,
+  live: boolean,
+  onSeated: (() => void) | undefined,
+): Hall {
+  const [cast, setCast] = useState(() => openHall(characterId));
+  const [boxOf, setBoxOf] = useState(characterId);
+  const ready = useRef(new Set<number>());
+  const here = cast.find((actor) => actor.part === 'here')?.id ?? characterId;
+  const hereNow = useRef(here);
+  hereNow.current = here;
+
+  useEffect(() => {
+    if (!live) return;
+    setCast((now) => askFor(now, characterId));
+    /* Tapped back to the one who never left: he is already on his mark. */
+    if (hereNow.current === characterId && cues.landedAt !== null) onSeated?.();
+  }, [characterId, live, cues, onSeated]);
+
+  const told = useMemo(
+    () => ({
+      onReady: (key: number) => {
+        ready.current.add(key);
+      },
+      onPassBox: () => {
+        setBoxOf(hereNow.current);
+      },
+      onGone: (key: number) => {
+        setCast((now) => gone(now, key));
+      },
+    }),
+    [],
+  );
+  const coming = cast.find((actor) => actor.part === 'coming');
+  const call = (unseen: boolean): boolean => {
+    if (coming === undefined || !ready.current.delete(coming.key)) return false;
+    setCast((now) => comeIn(now, coming.key, unseen));
+    /* Nobody will run past the box to hide the change. */
+    if (unseen) setBoxOf(coming.id);
+    return true;
+  };
+  return {
+    live,
+    cast,
+    here: live ? here : characterId,
+    boxOf: live ? boxOf : characterId,
+    told,
+    call,
+  };
+}
+
+/**
+ * Says when the next one comes in: as soon as he is ready, but no sooner
+ * after the last than `between`, so a thumb run along the tray does not pour
+ * raccoons through the door.
+ */
+function HallCaller({ hall, cues }: { readonly hall: Hall; readonly cues: HallCues }): null {
+  const last = useRef(Number.NEGATIVE_INFINITY);
+  const waiting = hall.cast.some((actor) => actor.part === 'coming');
+  useFrame(({ clock }) => {
+    cues.calledAt = waiting ? (cues.calledAt ?? clock.elapsedTime) : null;
+    if (!waiting || clock.elapsedTime - last.current < STAGE_HOME.run.between) return;
+    if (!hall.call(cues.unseen)) return;
+    last.current = clock.elapsedTime;
+    cues.landedAt = null;
+    cues.metering = false;
+  });
+  return null;
+}
+
 /** One raccoon on a transparent canvas, sized by its container. */
 export function RaccoonStage({
   characterId,
@@ -666,11 +793,11 @@ export function RaccoonStage({
   // A still card has no settle to play: its ground is there from the first frame.
   const settle = useRef(animated ? 0 : 1);
   const [cues] = useState(createHallCues);
-  /* In a built place the lamp dips and the last raccoon goes before the next is here. */
-  const shown = useHandOver(characterId, animated && place !== undefined);
-  const here = getCharacter(shown).model;
-  if (model === null || here === null) return null;
+  const calm = useCalm();
+  const hall = useHall(characterId, cues, place !== undefined && animated && !calm, onSeated);
+  if (model === null) return null;
 
+  const shared = { animated, clip, turn, rock, worn, settle, onStats, onSeated };
   return (
     <Canvas
       camera={{ position: [0, LENS.eye, LENS.distance], fov: STAGE_SHOW.lens.fov }}
@@ -686,26 +813,46 @@ export function RaccoonStage({
     >
       <PauseWhenHidden resting={animated ? 'always' : 'demand'} />
       <Framing headroom={headroom} footroom={footroom} onFramed={onFramed} />
-      <Studio characterId={shown} settle={settle} cues={cues} set={set} place={place} />
+      <Studio
+        characterId={hall.here}
+        boxOf={hall.boxOf}
+        settle={settle}
+        cues={cues}
+        set={set}
+        place={place}
+      />
       {/* A new raccoon is a new Model, so he is measured and seated afresh. */}
       {/* His own wait: while a new raccoon's file loads, the set he walks into stays up. */}
-      <LeavingCue leaving={shown !== characterId} cues={cues} />
-      <Suspense fallback={null}>
-        <Model
-          key={shown}
-          characterId={shown}
-          url={here}
-          animated={animated}
-          clip={clip}
-          turn={turn}
-          rock={rock}
-          worn={worn}
-          settle={settle}
-          cues={place === undefined ? undefined : cues}
-          onStats={onStats}
-          onSeated={onSeated}
-        />
-      </Suspense>
+      {hall.live ? <HallCaller hall={hall} cues={cues} /> : null}
+      {hall.live ? (
+        hall.cast.map((actor) => {
+          const url = getCharacter(actor.id).model;
+          return url === null ? null : (
+            <Suspense key={actor.key} fallback={null}>
+              <Model
+                {...shared}
+                characterId={actor.id}
+                url={url}
+                hall={{ actor, cues, ...hall.told }}
+              />
+            </Suspense>
+          );
+        })
+      ) : (
+        <Suspense fallback={null}>
+          <Model
+            {...shared}
+            key={characterId}
+            characterId={characterId}
+            url={model}
+            hall={
+              place === undefined
+                ? undefined
+                : { actor: standingStill(characterId), cues, ...hall.told }
+            }
+          />
+        </Suspense>
+      )}
     </Canvas>
   );
 }

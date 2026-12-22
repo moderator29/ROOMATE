@@ -16,9 +16,9 @@
 
 import { useEffect, useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { Color, DoubleSide, ShaderMaterial, Vector3 } from 'three';
+import { Color, DoubleSide, ShaderMaterial } from 'three';
 import { STAGE_GROUND, STAGE_HOME, STAGE_SETS, type StageSet } from '@roomate/content';
-import type { HallCues } from './hallCues.ts';
+import { HALL_FEET, createHallCues, type HallCues } from './hallCues.ts';
 import { SRGB_OUT, glsl as n } from '../lighting/screenQuad.ts';
 
 const { shadow } = STAGE_GROUND;
@@ -40,7 +40,7 @@ const FRAGMENT = /* glsl */ `
   uniform float uPoolShown;
   uniform float uStrength;
   uniform float uFooted;
-  uniform vec3 uFeet[4];
+  uniform vec3 uFeet[${String(HALL_FEET)}];
   varying vec2 vPlane;
   ${SRGB_OUT}
 
@@ -56,7 +56,7 @@ const FRAGMENT = /* glsl */ `
    */
   float feet(vec2 at) {
     float light = 1.0;
-    for (int foot = 0; foot < 2; foot ++) {
+    for (int foot = 0; foot < ${String(HALL_FEET / 2)}; foot ++) {
       vec3 heel = uFeet[foot * 2];
       vec3 toe = uFeet[foot * 2 + 1];
       float down = exp(-max(0.0, min(heel.y, toe.y) - 0.06) * 14.0);
@@ -122,7 +122,7 @@ export function StudioGround({ settle, pool, set, cues }: StudioGroundProps): Re
         },
         uStrength: { value: look?.strength ?? 1 },
         uFooted: { value: cues === undefined ? 0 : 1 },
-        uFeet: { value: cues?.feet ?? [0, 1, 2, 3].map(() => new Vector3()) },
+        uFeet: { value: cues?.feet ?? createHallCues().feet },
         uSettle: { value: 0 },
         uPoolShown: { value: 0 },
       },
@@ -133,19 +133,13 @@ export function StudioGround({ settle, pool, set, cues }: StudioGroundProps): Re
     });
   }, [set, cues]);
 
-  useFrame((state) => {
+  useFrame(() => {
     const shown = material.uniforms['uSettle'];
     if (shown) shown.value = settle.current;
     const lit = material.uniforms['uPoolShown'];
     if (lit) lit.value = pool ? 1 : 0;
-    /* His shadow goes with him: down with the lamp as he leaves, and none while nobody stands here. */
-    if (shown && cues !== undefined && cues.landedAt === null) {
-      const gone =
-        cues.leavingAt === null
-          ? 1
-          : (state.clock.elapsedTime - cues.leavingAt) / STAGE_HOME.alive.dip.out;
-      shown.value = cues.standing ? Math.max(0, 1 - gone) : 0;
-    }
+    /* In a built place each foot carries its own dark: whoever is up in the air has none. */
+    if (shown && cues !== undefined) shown.value = 1;
   });
 
   useEffect(() => () => material.dispose(), [material]);

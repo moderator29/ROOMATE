@@ -3,11 +3,16 @@ import { PLAYABLE_CHARACTERS } from './characters.js';
 import { STAGE_ARRIVALS, arrivalOf, beatAt } from './stageArrival.js';
 
 describe('how each raccoon arrives in the hall', () => {
-  it('gives the four the tray opens on an arrival of their own', () => {
-    const first = PLAYABLE_CHARACTERS.slice(0, 4).map((one) => one.id);
-    for (const id of first) expect(STAGE_ARRIVALS[id], id).toBeDefined();
-    const boxes = first.map((id) => arrivalOf(id).boxSays.join(' '));
-    expect(new Set(boxes).size).toBe(4);
+  it('gives everybody in the tray a box of his own, no two alike', () => {
+    for (const { id } of PLAYABLE_CHARACTERS) expect(STAGE_ARRIVALS[id], id).toBeDefined();
+    const boxes = PLAYABLE_CHARACTERS.map(({ id }) => arrivalOf(id).boxSays.join(' '));
+    expect(new Set(boxes).size).toBe(PLAYABLE_CHARACTERS.length);
+  });
+
+  it('writes nothing on a box too long to read at the size it is drawn', () => {
+    for (const { id } of PLAYABLE_CHARACTERS) {
+      for (const line of arrivalOf(id).boxSays) expect(line.length, line).toBeLessThanOrEqual(10);
+    }
   });
 
   it('gives everybody one, with beats that follow each other and finish', () => {

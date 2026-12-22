@@ -1,29 +1,31 @@
 import { expect, it } from 'vitest';
 import { STAGE_HOME } from '@roomate/content';
-import { createHallCues, lampAt, shuffleAt } from './hallCues.ts';
+import { HALL_PLACES, createHallCues, feetOf, liftFeet, shuffleAt } from './hallCues.ts';
 
-const { dip, box } = STAGE_HOME.alive;
-
-it('dips the lamp for a hand-over and brings it back as the next one lands', () => {
-  const cues = createHallCues();
-  expect(lampAt(3, cues, dip)).toBe(1);
-  cues.leavingAt = 10;
-  expect(lampAt(10, cues, dip)).toBeCloseTo(1);
-  expect(lampAt(10 + dip.out, cues, dip)).toBeCloseTo(dip.low);
-  cues.landedAt = 10.4;
-  expect(lampAt(10.4, cues, dip)).toBeCloseTo(dip.low);
-  expect(lampAt(10.4 + dip.back, cues, dip)).toBeCloseTo(1);
-});
-
-it('never leaves the hall dark when the next raccoon is slow to load', () => {
-  const cues = createHallCues();
-  cues.leavingAt = 10;
-  expect(lampAt(10 + dip.out + dip.wait + dip.back, cues, dip)).toBeCloseTo(1);
-});
+const { box } = STAGE_HOME.alive;
 
 it('keeps the box of socks still between its shuffles', () => {
   expect(shuffleAt(0, box)).toBe(0);
   expect(shuffleAt(box.first + box.for / 2, box)).toBeCloseTo(0.5);
   expect(shuffleAt(box.first + box.for + 1, box)).toBe(0);
   expect(shuffleAt(box.first + box.every + box.for / 2, box)).toBeCloseTo(0.5);
+});
+
+it('leaves no foot shadow behind when a raccoon goes, and takes nobody else’s', () => {
+  const cues = createHallCues();
+  /* Nobody has stood here: every foot is far above the floor. */
+  for (const foot of cues.feet) expect(foot.y).toBeGreaterThan(10);
+  for (const foot of feetOf(cues, 0)) foot.set(0, 0.03, 0);
+  for (const foot of feetOf(cues, 1)) foot.set(1, 0.03, 0);
+  liftFeet(cues, 0);
+  for (const foot of feetOf(cues, 0)) expect(foot.y).toBeGreaterThan(10);
+  for (const foot of feetOf(cues, 1)) expect(foot.y).toBeCloseTo(0.03);
+});
+
+it('gives everybody who can be in the hall at once feet of his own', () => {
+  const cues = createHallCues();
+  const seen = new Set(
+    Array.from({ length: HALL_PLACES }, (_, actor) => feetOf(cues, actor)).flat(),
+  );
+  expect(seen.size).toBe(cues.feet.length);
 });

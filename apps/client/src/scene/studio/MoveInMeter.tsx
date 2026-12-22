@@ -7,7 +7,7 @@ import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type { Mesh } from 'three';
 import { STAGE_HOME } from '@roomate/content';
-import { CALM } from './calm.ts';
+import { useCalm } from './calm.ts';
 import type { HallCues } from './hallCues.ts';
 import { setMaterial } from './moveInMaterial.ts';
 
@@ -26,9 +26,10 @@ export function MoveInMeter({ cues }: { readonly cues: HallCues }): React.JSX.El
     }),
     [],
   );
+  const calm = useCalm();
   useFrame((_, delta) => {
     const it = mark.current;
-    if (it === null || CALM) return;
+    if (it === null || calm) return;
     const now = wheel.current;
     /* It winds up and runs down; it does not jump. */
     const want = cues.metering ? alive.meter.runs : alive.meter.idle;

@@ -1,22 +1,31 @@
 /**
- * What the hall and the raccoon standing in it tell each other, once a frame.
+ * What the hall and the raccoons in it tell each other, once a frame.
  *
  * One object a stage, written and read inside the render loop, so nothing
- * here causes a render: when he landed, where his feet are, whether he is
- * looking at the meter, and how far up the lamp is.
+ * here causes a render: when the one standing here got to his mark, where
+ * everybody's feet are, and whether somebody is looking at the meter.
  */
 
 import { Vector3 } from 'three';
 
+/** How many can be in the hall at once: one here and two on their way out. */
+export const HALL_PLACES = 3;
+/** Four points a raccoon: heel and toe, left then right. */
+const POINTS = 4;
+/** Every point of every foot the floor may have to shade. */
+export const HALL_FEET = HALL_PLACES * POINTS;
+/** Feet that are nowhere are up here, where they throw no shadow. */
+const NOWHERE = 99;
+
 export interface HallCues {
-  /** The stage's clock when he landed, or null while nobody stands here. */
+  /** The stage's clock when he reached his mark, or null while nobody has. */
   landedAt: number | null;
-  /** The stage's clock when he was told to go, or null. */
-  leavingAt: number | null;
-  /** Heel and toe of each foot in the world: left heel, left toe, right heel, right toe. */
-  readonly feet: readonly [Vector3, Vector3, Vector3, Vector3];
-  /** False until the feet have been read once: no foot, no shadow. */
-  standing: boolean;
+  /** The stage's clock when somebody else was asked for, or null. */
+  calledAt: number | null;
+  /** Heel and toe of each foot in the world, four to a place in the hall. */
+  readonly feet: readonly Vector3[];
+  /** The one who belongs here has not got through the door yet. */
+  unseen: boolean;
   /** He is looking at the meter, and it is running. */
   metering: boolean;
 }
@@ -24,11 +33,21 @@ export interface HallCues {
 export function createHallCues(): HallCues {
   return {
     landedAt: null,
-    leavingAt: null,
-    feet: [new Vector3(), new Vector3(), new Vector3(), new Vector3()],
-    standing: false,
+    calledAt: null,
+    feet: Array.from({ length: HALL_FEET }, () => new Vector3(0, NOWHERE, 0)),
+    unseen: false,
     metering: false,
   };
+}
+
+/** The four points of whoever has this place in the hall. */
+export function feetOf(cues: HallCues, place: number): readonly Vector3[] {
+  return cues.feet.slice(place * POINTS, (place + 1) * POINTS);
+}
+
+/** He has gone, and his shadow with him. */
+export function liftFeet(cues: HallCues, place: number): void {
+  for (const foot of feetOf(cues, place)) foot.set(0, NOWHERE, 0);
 }
 
 /** How far through its small shuffle the box of socks is, 0 while it keeps still. */
@@ -38,25 +57,4 @@ export function shuffleAt(
 ): number {
   const into = (clock - box.first) % box.every;
   return clock < box.first || into > box.for ? 0 : into / box.for;
-}
-
-/**
- * The lamp's level through a hand-over: down as he goes, up with a small
- * overshoot as the next one lands, and up regardless if the next is slow to
- * load, so the hall is never left dark.
- */
-export function lampAt(
-  clock: number,
-  cues: Pick<HallCues, 'landedAt' | 'leavingAt'>,
-  dip: { readonly out: number; readonly wait: number; readonly back: number; readonly low: number },
-): number {
-  const { leavingAt, landedAt } = cues;
-  if (leavingAt === null) return 1;
-  const ease = (x: number): number => x * x * (3 - 2 * x);
-  const clamp = (x: number): number => Math.min(1, Math.max(0, x));
-  const down = ease(clamp((clock - leavingAt) / dip.out));
-  const upFrom = Math.min(leavingAt + dip.out + dip.wait, landedAt ?? Number.POSITIVE_INFINITY);
-  const up = clamp((clock - upFrom) / dip.back);
-  const swell = 1 + Math.sin(Math.PI * up) * 0.1;
-  return 1 - (1 - dip.low) * down * (1 - ease(up) * swell);
 }

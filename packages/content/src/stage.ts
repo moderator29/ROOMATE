@@ -176,17 +176,78 @@ export const STAGE_HOME = {
     },
     glow: { size: 1.5, strength: 0.55, swell: 0.035, rate: 1.7 },
     box: { first: 5.2, every: 8.5, for: 0.9, twist: 0.13, tilt: 0.06, hop: 0.028 },
-    /** A box with nothing in it jumps when he lands. */
+    /** A box with nothing in it jumps as he stops beside it. */
     empty: { for: 0.62, up: 0.11 },
     /** The meter's wheel: turns a second when nothing is on, and when he is looking. */
     meter: { idle: 0.12, runs: 1.9 },
     /** Somebody going up the stairs, seen only as a shadow on the wall. */
     passer: { first: 2.5, every: 14, for: 4.2 },
-    /**
-     * The hand-over from one raccoon to the next: the lamp dips, he is gone,
-     * the next one lands as it comes back. Seconds, and how low it goes.
-     */
-    dip: { out: 0.18, wait: 0.6, back: 0.26, low: 0.16 },
+  },
+  /**
+   * One raccoon gives way to the next. The new one comes in at the front door
+   * and runs to his mark; the one who was here is already off into the flat,
+   * past his boxes. `from` is behind the wall, out of sight of any screen.
+   * Metres, seconds and radians.
+   */
+  run: {
+    from: [0.12, -1.86] as const,
+    inBy: [
+      [0.86, -1.5],
+      [0, 0],
+    ] as const,
+    outBy: [
+      [-0.5, 0.36],
+      [-3.4, 0.46],
+    ] as const,
+    /** Gone: out past the edge of the widest stage. */
+    outAt: -3,
+    /** Past this he is in front of the big box, and what is written on it can change. */
+    hidesBox: -0.5,
+    speed: 4.3,
+    push: 26,
+    brake: 13,
+    corner: 0.2,
+    close: 0.012,
+    squareUp: 0.42,
+    turnStiffness: 190,
+    turnDamping: 23,
+    longestFrame: 0.1,
+    /** How far he leans into it at full speed, and the give in his knees as he stops. */
+    lean: 0.16,
+    settle: { seconds: 0.34, squash: 0.045 },
+    /** The soonest one hand-over can follow another: a thumb run along the tray. */
+    between: 0.35,
+  },
+  /**
+   * Ground one full cycle of each raccoon's run clip covers, in metres, and
+   * how long the clip takes. Measured off the shipped models by lane
+   * `d22-walk` (`STRIDES` in `packages/content/src/gait/strides.ts` there);
+   * read from that table instead once it is on the base.
+   */
+  runCycle: {
+    seconds: 0.7,
+    metres: {
+      boss: 1.378,
+      billpayer: 1.776,
+      freeloader: 1.817,
+      bosslady: 1.891,
+      landlord: 1.61,
+      cryptodegen: 1.764,
+      nightowl: 1.863,
+      gymbro: 2.029,
+      rider: 1.867,
+      shopkeeper: 1.344,
+      cook: 1.452,
+      server: 1.525,
+      caretaker: 1.537,
+      meterreader: 1.972,
+      nurse: 1.911,
+      student: 1.894,
+      influencer: 1.902,
+      musician: 1.706,
+      techbro: 2.027,
+      banker: 1.949,
+    } as Readonly<Record<string, number>>,
   },
   /** How he looks at a thing: a spring, so he leads in, arrives and settles. */
   look: { stiffness: 62, damping: 11.5, spine: 0.3, neck: 0.3, head: 0.4, most: 1.05, dip: 0.09 },

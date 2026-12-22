@@ -1,21 +1,28 @@
 /**
  * The hall's lights on him, and the lamp that throws the one shadow.
  *
- * The whole hall goes up and down on one number: the lamp dips as one raccoon
- * goes and comes back as the next lands (`hallCues.ts`), and everything lit
- * by it, him among them, goes with it.
+ * Each raccoon takes his own amount of the light (`STAGE_HOME.lightFor`), and
+ * two of them may be crossing the hall at once, so the lights ease from one
+ * raccoon's amounts to the next's as they change over; nobody is seen to be
+ * switched on.
  */
 
 import { useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { Light, Object3D, type Group } from 'three';
+import {
+  MathUtils,
+  Object3D,
+  type DirectionalLight,
+  type HemisphereLight,
+  type SpotLight,
+} from 'three';
 import { CHARACTER_LIGHT, STAGE_HOME, type CharacterId } from '@roomate/content';
-import { CALM } from './calm.ts';
-import { lampAt, type HallCues } from './hallCues.ts';
-import { lampLevel } from './moveInMaterial.ts';
-import { StudioLights } from './StudioLights.tsx';
 
-const { light, onHim, lightFor, face, alive } = STAGE_HOME;
+const { light, onHim, lightFor, face } = STAGE_HOME;
+const { ambient, key, rim, kicker } = onHim;
+
+/** How quickly the lights follow a change of raccoon, in reciprocal seconds. */
+const FOLLOW = 9;
 
 /** A thing for a spotlight to point at, already in its place. */
 function useTarget(at: readonly [number, number, number]): Object3D {
@@ -28,37 +35,71 @@ function useTarget(at: readonly [number, number, number]): Object3D {
   return target;
 }
 
-export interface HallLightProps {
-  readonly characterId: CharacterId;
-  readonly cues: HallCues;
+/** The strength of each light for one raccoon. */
+function amountsFor(id: CharacterId): readonly [number, number, number, number, number] {
+  /*
+   * A bake that is exposed down gets the two edge lights turned up by as much,
+   * so a dark raccoon is cut out of the room as clearly as a pale one.
+   */
+  const exposure = CHARACTER_LIGHT.grade.exposure[id] ?? 1;
+  const his = lightFor[id] ?? { all: 1, face: 0 };
+  return [
+    ambient.intensity * his.all,
+    key.intensity * his.all,
+    rim.intensity / exposure,
+    kicker.intensity / exposure,
+    his.face,
+  ];
 }
 
-export function HallLight({ characterId, cues }: HallLightProps): React.JSX.Element {
-  const exposure = CHARACTER_LIGHT.grade.exposure[characterId] ?? 1;
-  const his = lightFor[characterId] ?? { all: 1, face: 0 };
-  const lights = useRef<Group>(null);
+export function HallLight({
+  characterId,
+}: {
+  readonly characterId: CharacterId;
+}): React.JSX.Element {
+  const sky = useRef<HemisphereLight>(null);
+  const front = useRef<DirectionalLight>(null);
+  const edge = useRef<DirectionalLight>(null);
+  const cool = useRef<DirectionalLight>(null);
+  const soft = useRef<SpotLight>(null);
+  /* Where they start; after that the loop below moves them. */
+  const [first] = useState(() => amountsFor(characterId));
   const past = useTarget([0, 0.45, 0.1]);
   const head = useTarget(face.at);
-  useFrame((state) => {
-    const level = CALM ? 1 : lampAt(state.clock.elapsedTime, cues, alive.dip);
-    lampLevel.value = level;
-    lights.current?.traverse((child) => {
-      if (!(child instanceof Light)) return;
-      const known: unknown = child.userData['full'];
-      const full = typeof known === 'number' ? known : child.intensity;
-      child.userData['full'] = full;
-      child.intensity = full * level;
+  useFrame((_, delta) => {
+    const want = amountsFor(characterId);
+    [sky, front, edge, cool, soft].forEach((one, i) => {
+      const it = one.current;
+      if (it !== null) it.intensity = MathUtils.damp(it.intensity, want[i] ?? 0, FOLLOW, delta);
     });
   });
   return (
-    /* A new raccoon is lit afresh: each light remembers its full strength. */
-    <group ref={lights} key={characterId}>
-      <StudioLights rig={onHim} exposure={exposure} front={his.all} />
+    <>
+      <hemisphereLight ref={sky} args={[ambient.sky, ambient.ground, first[0]]} />
+      <directionalLight
+        ref={front}
+        position={key.position}
+        color={key.colour}
+        args={[undefined, first[1]]}
+      />
+      <directionalLight
+        ref={edge}
+        position={rim.position}
+        color={rim.colour}
+        args={[undefined, first[2]]}
+      />
+      <directionalLight
+        ref={cool}
+        position={kicker.position}
+        color={kicker.colour}
+        args={[undefined, first[3]]}
+      />
       <spotLight
+        ref={soft}
+        args={[undefined, first[4]]}
         position={face.from}
         target={head}
         color={face.colour}
-        intensity={his.face}
         angle={face.angle}
         penumbra={1}
         decay={0}
@@ -78,6 +119,6 @@ export function HallLight({ characterId, cues }: HallLightProps): React.JSX.Elem
         shadow-camera-near={0.8}
         shadow-camera-far={11}
       />
-    </group>
+    </>
   );
 }

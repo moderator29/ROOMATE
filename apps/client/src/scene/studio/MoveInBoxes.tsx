@@ -3,7 +3,7 @@
  * bulged, its corners knocked in, taped shut and written on.
  *
  * The big one says what the raccoon standing here gives it to say, and jumps
- * when he lands if there is nothing in it (`STAGE_ARRIVALS`). The one marked
+ * as he stops if there is nothing in it (`STAGE_ARRIVALS`). The one marked
  * socks shuffles now and then, because it is not socks.
  */
 
@@ -11,7 +11,7 @@ import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { BoxGeometry, Vector3, type BufferGeometry, type Mesh } from 'three';
 import { STAGE_HOME, arrivalOf, type CharacterId } from '@roomate/content';
-import { CALM } from './calm.ts';
+import { useCalm } from './calm.ts';
 import { shuffleAt, type HallCues } from './hallCues.ts';
 import { setMaterial } from './moveInMaterial.ts';
 import { setWords } from './setWords.ts';
@@ -89,9 +89,10 @@ function Box({ box, says, empty, cues }: BoxProps): React.JSX.Element {
       }),
     [words, width, height, depth],
   );
+  const calm = useCalm();
   useFrame((state) => {
     const it = mesh.current;
-    if (CALM || it === null) return;
+    if (calm || it === null) return;
     const clock = state.clock.elapsedTime;
     let up = 0;
     let swing = 0;

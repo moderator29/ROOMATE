@@ -13,51 +13,18 @@
 
 import { STAGE_LIGHTS } from '@roomate/content';
 
-type Lamps = {
-  readonly [Light in 'key' | 'rim' | 'kicker']: {
-    readonly colour: string;
-    readonly intensity: number;
-    readonly position: readonly [number, number, number];
-  };
-};
+const { ambient, key, rim, kicker } = STAGE_LIGHTS;
 
-/** The studio's rig, or a built place's own version of the same four lights. */
-export interface LightRig extends Lamps {
-  readonly ambient: { readonly sky: string; readonly ground: string; readonly intensity: number };
-}
-
-export function StudioLights({
-  rig = STAGE_LIGHTS,
-  exposure = 1,
-  front = 1,
-}: {
-  readonly rig?: LightRig | undefined;
-  /**
-   * How far down his bake is exposed. The two edge lights are turned up by as
-   * much, so a dark raccoon is cut out of a room as clearly as a pale one.
-   */
-  readonly exposure?: number;
-  /** The light on the front of him, for a raccoon it is too much or too little for. */
-  readonly front?: number;
-}): React.JSX.Element {
-  const { ambient, key, rim, kicker } = rig;
+export function StudioLights(): React.JSX.Element {
   return (
     <>
-      <hemisphereLight args={[ambient.sky, ambient.ground, ambient.intensity * front]} />
-      <directionalLight
-        position={key.position}
-        color={key.colour}
-        intensity={key.intensity * front}
-      />
-      <directionalLight
-        position={rim.position}
-        color={rim.colour}
-        intensity={rim.intensity / exposure}
-      />
+      <hemisphereLight args={[ambient.sky, ambient.ground, ambient.intensity]} />
+      <directionalLight position={key.position} color={key.colour} intensity={key.intensity} />
+      <directionalLight position={rim.position} color={rim.colour} intensity={rim.intensity} />
       <directionalLight
         position={kicker.position}
         color={kicker.colour}
-        intensity={kicker.intensity / exposure}
+        intensity={kicker.intensity}
       />
     </>
   );

@@ -55,15 +55,12 @@ const VERTEX = /* glsl */ `
   }
 `;
 
-/** How far up the landing's lamp is, 0 to 1: one number, shared by every surface of the set. */
-export const lampLevel = { value: 1 };
 /** The stage's clock, for whoever goes up the stairs. */
 export const setClock = { value: 0 };
 
 const { passer } = STAGE_HOME.alive;
 
 const LIGHT = /* glsl */ `
-  uniform float uLamp;
   uniform float uClock;
 
   /*
@@ -111,19 +108,19 @@ const LIGHT = /* glsl */ `
       float far = length(to);
       float on = max(0.0, (dot(facing, to / far) + 0.35) / 1.35) / (0.45 + far * far * 0.42);
       direct = 0.0;
-      return ${lit(landing.glow)} * (${n(landing.ambient)} + ${n(landing.strength)} * on) * uLamp * (1.0 - 0.5 * passing());
+      return ${lit(landing.glow)} * (${n(landing.ambient)} + ${n(landing.strength)} * on) * (1.0 - 0.5 * passing());
     }
     vec3 to = ${vec(light.from)} - vAt;
     float far = length(to);
-    direct = max(0.0, dot(facing, to / far)) * lampThrough() * smoothstep(9.5, 3.2, far) * uLamp;
+    direct = max(0.0, dot(facing, to / far)) * lampThrough() * smoothstep(9.5, 3.2, far);
     vec3 own = mix(${lit(hall.ground)}, ${lit(hall.sky)}, facing.y * 0.5 + 0.5) * ${n(hall.ambient)};
     float fill = max(0.0, dot(facing, normalize(${vec(hall.fillFrom)})));
     // The evening closes in away from him.
     float round = 1.0 - smoothstep(1.7, 5.0, length(vAt.xz - vec2(0.2, -0.2))) * 0.72;
     // Light off the lit boards, onto whatever stands by the door.
     vec3 off = vAt - ${vec([door.x - 0.35, 0.1, -0.75])};
-    float bounce = exp(-dot(off, off) * 0.75) * uLamp;
-    return (own + ${lit(hall.fill)} * fill * ${n(hall.fillStrength)}) * round * mix(0.45, 1.0, uLamp)
+    float bounce = exp(-dot(off, off) * 0.75);
+    return (own + ${lit(hall.fill)} * fill * ${n(hall.fillStrength)}) * round
       + ${lit(light.colour)} * (direct * ${n(light.onSet)} + bounce * 0.34);
   }
 `;
@@ -225,7 +222,7 @@ const SURFACE = {
   joinery: /* glsl */ `
     float in_ = abs(vAt.x - ${n(door.x)}) - ${n(door.width / 2)};
     float toLamp = max(0.0, -facing.x * sign(vAt.x - ${n(door.x)}));
-    extra += ${lit(light.colour)} * (toLamp * 1.5 + exp(-max(in_, 0.0) * 38.0) * 0.32) * uLamp;
+    extra += ${lit(light.colour)} * (toLamp * 1.5 + exp(-max(in_, 0.0) * 38.0) * 0.32);
     colour *= 0.94 + 0.08 * noise(vec2(vAt.x * 50.0, vAt.y * 6.0));
     // Paint knocked off at hand height and by the boots.
     float chip = noise(vec2(vAt.x * 120.0, vAt.y * 40.0)) * (exp(-pow((vAt.y - 0.95) * 5.0, 2.0)) + exp(-vAt.y * 9.0));
@@ -255,7 +252,7 @@ const SURFACE = {
     // Its shadow on the card just past its edge.
     colour *= 1.0 - 0.16 * (1.0 - tape) * (1.0 - smoothstep(0.026, 0.032, across)) * (top ? 1.0 : ends ? 1.0 - step(torn + 0.004, down) : 0.0);
     // A strip of light along the tape, from the lens side: it is the one shiny thing on the box.
-    extra += tape * vec3(1.0, 0.93, 0.82) * 0.1 * pow(0.5 + 0.5 * sin(vPaper.y * 5.0 + mid * 30.0 + 0.6), 6.0) * uLamp;
+    extra += tape * vec3(1.0, 0.93, 0.82) * 0.1 * pow(0.5 + 0.5 * sin(vPaper.y * 5.0 + mid * 30.0 + 0.6), 6.0);
     shine = tape * 0.5;
     // Rubbed pale along the folds, crushed dark in the corners.
     vec2 fold = (vec2(0.5) - abs(vPaper - vec2(0.5))) * (top ? uFace.xz : ends ? uFace.xy : uFace.zy);
@@ -278,7 +275,7 @@ const SURFACE = {
     colour *= 0.92 + 0.16 * noise(vAt.xy * 420.0);
     // The mesh carries how deep in a fold it is; the light from the door rakes the rest.
     colour *= mix(0.34, 1.12, vPaper.x);
-    extra += ${lit(light.colour)} * max(0.0, facing.x) * vPaper.x * 0.5 * uLamp;
+    extra += ${lit(light.colour)} * max(0.0, facing.x) * vPaper.x * 0.5;
   `,
   /** The doormat: coir, a dark border, and the house rule. */
   coir: /* glsl */ `
@@ -381,7 +378,6 @@ export function setMaterial({
       uThird: { value: new Color(third) },
       uFourth: { value: new Color(fourth) },
       uFace: { value: new Vector3(...size) },
-      uLamp: lampLevel,
       uClock: setClock,
       uWords: { value: words },
       uMap: { value: map },

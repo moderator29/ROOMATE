@@ -12,7 +12,7 @@ import { useFrame } from '@react-three/fiber';
 import { AdditiveBlending, Color, ShaderMaterial, type Mesh } from 'three';
 import { STAGE_HOME } from '@roomate/content';
 import { SRGB_OUT, glsl as n } from '../lighting/screenQuad.ts';
-import { CALM } from './calm.ts';
+import { useCalm } from './calm.ts';
 
 const { alive, landing, light } = STAGE_HOME;
 
@@ -71,9 +71,10 @@ export function DustInTheLight(): React.JSX.Element {
       }),
     [],
   );
+  const calm = useCalm();
   useFrame((state) => {
     const clock = material.uniforms['uClock'];
-    if (clock !== undefined && !CALM) clock.value = state.clock.elapsedTime;
+    if (clock !== undefined && !calm) clock.value = state.clock.elapsedTime;
   });
   return (
     <points material={material} frustumCulled={false}>
@@ -114,8 +115,9 @@ export function LampGlow(): React.JSX.Element {
       }),
     [],
   );
+  const calm = useCalm();
   useFrame((state) => {
-    if (CALM) return;
+    if (calm) return;
     const swell = 1 + Math.sin(state.clock.elapsedTime * alive.glow.rate) * alive.glow.swell;
     glow.current?.scale.setScalar(swell);
   });

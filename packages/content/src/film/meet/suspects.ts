@@ -92,10 +92,10 @@ export const THE_BILL_PAYER = shot(
     light: 'morning',
     voices: [
       { id: 'F1-03', who: 'billpayer', at: PAYS },
-      { id: 'billpayer-sigh', who: 'billpayer', at: PAYS + 2.4 },
+      { id: 'billpayer-sigh', who: 'billpayer', at: PAYS + 2.35 },
     ],
     scene: {
-      seconds: L + 4.2,
+      seconds: L + 4.6,
       hour: 9.5,
       struck: [],
       cast: [
@@ -151,7 +151,7 @@ export const THE_BILL_PAYER = shot(
           distance: 1.75,
           fov: 36,
         },
-        { t: L + 4.2, target: [10.75, 0.9, 2.35], azimuth: -68, pitch: 3, distance: 1.55, fov: 36 },
+        { t: L + 4.6, target: [10.75, 0.9, 2.35], azimuth: -68, pitch: 3, distance: 1.55, fov: 36 },
       ],
     },
   },

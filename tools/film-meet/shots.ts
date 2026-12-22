@@ -105,12 +105,13 @@ const PLAYED: readonly FilmShot[] = [
     id: 'question',
     stage: 'play',
     page: 'index.html',
-    query: 'play&debug=1&hour=8&comedy=missing-milk&pace=3',
-    seconds: 9,
-    lead: 4,
+    query: 'play&debug=1&hour=8&comedy=missing-milk',
+    seconds: 5,
+    /* The question comes twelve seconds after the flat opens: 2.5 s for the harness, 9.5 s of scene. */
+    lead: 12.5,
     /* He is asked about it himself: we are the one with the crumbs. */
     player: { id: 'freeloader' },
-    hands: [{ kind: 'tap', t: 5.6, on: id('comedy-answer-blame') }],
+    hands: [{ kind: 'tap', t: 1.5, on: id('comedy-answer-blame') }],
   },
   {
     id: 'map',

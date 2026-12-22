@@ -39,7 +39,7 @@ const CUTS: readonly Cut[] = [
     shot: 'freeloader',
     titles: [name('freeloader', 'The Freeloader', 'Has crumbs on his chin', 0.4, 2.8)],
   },
-  { shot: 'question', from: 4.6, to: 7.8 },
+  { shot: 'question', from: 0.2, to: 3.4 },
   { shot: 'map', from: 0.9, to: 3.8 },
   { shot: 'knock', titles: [place('Tern House', 'Twelfth floor. 11:00')] },
   { shot: 'nightowl', titles: [name('nightowl', 'The Night Owl', 'Studio 12A', 0.3, 2.4)] },

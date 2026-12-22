@@ -93,8 +93,8 @@ export const HOME_WITH_IT = shot('home', {
       comesHome('bosslady', 4.7, 1.95, { expression: 'happy' }),
     ],
     camera: [
-      { t: 0, target: [11.6, 0.74, 1.7], azimuth: 64, pitch: 11, distance: 3.3, fov: 40 },
-      { t: L + 1.7, target: [11.9, 0.76, 1.6], azimuth: 62, pitch: 11, distance: 3, fov: 40 },
+      { t: 0, target: [11.2, 0.62, 1.7], azimuth: 64, pitch: 17, distance: 3.4, fov: 38 },
+      { t: L + 1.7, target: [11.5, 0.66, 1.65], azimuth: 62, pitch: 17, distance: 3.1, fov: 38 },
     ],
   },
 });
@@ -109,7 +109,7 @@ export const ALREADY_LAUGHING = shot('laughing', {
     doors: [{ objectId: 'door-front', opens: L + 0.2, shuts: 99 }],
     cast: [
       party('gymbro', [5.0, 2.35], [2.0, 2.5], 'pose-flex', 'smug'),
-      party('nightowl', [3.95, 1.45], [2.2, 2.4], 'laugh', 'crying-laughing'),
+      party('nightowl', [4.35, 1.35], [2.2, 2.4], 'laugh', 'crying-laughing'),
       party('bosslady', [5.75, 1.75], [2.4, 2.4], 'laugh', 'laughing'),
       party('boss', [5.8, 3.0], [2.4, 2.8], 'cheer', 'laughing'),
       party('billpayer', [6.55, 2.35], [2.4, 2.6], 'laugh', 'giggle'),
@@ -132,14 +132,13 @@ export const ALREADY_LAUGHING = shot('laughing', {
     camera: [
       { t: 0, target: [4.1, 0.66, 2.4], azimuth: -90, pitch: 15, distance: 3.3, fov: 40 },
       { t: L + 0.6, target: [4.1, 0.66, 2.4], azimuth: -90, pitch: 15, distance: 3.2, fov: 40 },
-      { t: L + 4.8, target: [4.9, 0.74, 2.35], azimuth: -86, pitch: 14, distance: 2.7, fov: 40 },
+      { t: L + 4.8, target: [4.75, 0.72, 2.45], azimuth: -87, pitch: 14, distance: 2.95, fov: 40 },
     ],
   },
 });
 
 const FINE = L + 0.2;
 const IN = FINE + 2.1;
-const WALKS_IN = IN - 0.9;
 /** The lens, for whoever looks into it over a shoulder. */
 const LENS: PlanPoint = [3.4, 0.6];
 /**
@@ -159,7 +158,14 @@ export const QUICK_HUG = shot(
         {
           id: 'billpayer',
           blocking: [
-            { from: 0, to: IN, at: [3.9, 2.3], look: 'freeloader', expression: 'embarrassed' },
+            {
+              from: 0,
+              to: IN,
+              at: [3.9, 2.3],
+              look: 'freeloader',
+              clip: 'talk',
+              expression: 'embarrassed',
+            },
             {
               from: IN,
               to: 20,
@@ -175,21 +181,12 @@ export const QUICK_HUG = shot(
           blocking: [
             {
               from: 0,
-              to: WALKS_IN,
+              to: IN,
               at: [5.35, 2.3],
               look: 'billpayer',
+              clip: 'listen',
               crumbs: 1,
               expression: 'pleading',
-            },
-            {
-              from: WALKS_IN,
-              to: IN,
-              path: [
-                [5.35, 2.3],
-                [4.72, 2.3],
-              ],
-              crumbs: 1,
-              expression: 'happy',
             },
             {
               from: IN,
@@ -215,9 +212,26 @@ export const QUICK_HUG = shot(
         party('bosslady', [5.75, 2.95], LENS, 'pose-arms-folded', 'side-eye'),
       ],
       camera: [
-        { t: 0, target: [4.55, 0.82, 2.4], azimuth: 182, pitch: 11, distance: 1.95, fov: 50 },
-        { t: IN, target: [4.35, 0.84, 2.35], azimuth: 196, pitch: 11, distance: 1.95, fov: 46 },
-        { t: L + 5.2, target: [4.3, 0.9, 2.3], azimuth: 208, pitch: 10, distance: 1.7, fov: 42 },
+        { t: 0, target: [4.6, 0.82, 2.4], azimuth: 182, pitch: 11, distance: 1.95, fov: 50 },
+        {
+          t: IN - 0.05,
+          target: [4.6, 0.83, 2.4],
+          azimuth: 184,
+          pitch: 11,
+          distance: 1.85,
+          fov: 50,
+        },
+        /* The cut is the step in: walked, they would pass each other by the shoulder. */
+        {
+          t: IN,
+          target: [4.3, 0.86, 2.3],
+          azimuth: 200,
+          pitch: 11,
+          distance: 1.85,
+          fov: 44,
+          cut: true,
+        },
+        { t: L + 5.2, target: [4.3, 0.9, 2.3], azimuth: 210, pitch: 10, distance: 1.65, fov: 42 },
       ],
     },
   },

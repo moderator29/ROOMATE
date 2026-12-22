@@ -28,7 +28,7 @@ const KNOCKS: PlanPoint = [
   DOOR_12A.x,
   DOOR_12A.z + DOOR_12A.half + (KNOCK_REACH_M.billpayer ?? KNOCK_REACH_DEFAULT_M),
 ];
-const SHUT = L;
+const SHUT = L + 0.04;
 /** A door holds shut only for somebody knocking, so he is at it before we look, and starts again. */
 const RAP = SHUT + 0.05;
 
@@ -49,17 +49,18 @@ export const THE_KNOCK = shot('knock', {
           { from: RAP, to: 20, at: KNOCKS, facing: 180, clip: 'door-knock', expression: 'nervous' },
         ],
       },
-      stays('boss', [7.15, 0.85], { look: [4.2, 2.6], expression: 'smug' }),
-      stays('bosslady', [7.6, 1.65], {
+      stays('boss', [4.7, 0.9], { look: [7.6, 2.8], expression: 'smug' }),
+      stays('bosslady', [4.3, 1.7], {
         look: [6, 0.9],
         clip: 'pose-arms-folded',
         expression: 'side-eye',
       }),
-      stays('freeloader', [6.85, 1.6], { look: [5.7, 0.6], crumbs: 1, expression: 'hungry' }),
+      stays('freeloader', [5.1, 1.65], { look: [5.7, 0.6], crumbs: 1, expression: 'hungry' }),
     ],
     camera: [
-      { t: 0, target: [6.35, 0.76, 0.8], azimuth: -56, pitch: 10, distance: 3.7, fov: 34 },
-      { t: SHUT + 3.4, target: [6.25, 0.82, 0.75], azimuth: -54, pitch: 9, distance: 3.4, fov: 34 },
+      /* From his right, which is the paw he knocks with. */
+      { t: 0, target: [5.6, 0.76, 0.8], azimuth: 57, pitch: 10, distance: 3.6, fov: 34 },
+      { t: SHUT + 3.4, target: [5.7, 0.82, 0.75], azimuth: 55, pitch: 9, distance: 3.3, fov: 34 },
     ],
   },
 });
@@ -174,14 +175,14 @@ export const GLASSHOUSE_FIRE = shot(
             {
               from: 0,
               to: 20,
-              at: [2.95, 1.6],
+              at: [2.75, 1.85],
               look: [6.4, 2.7],
               clip: 'pose-flex',
               expression: 'smug',
             },
           ],
         },
-        stays('techbro', [1.75, 0.95], { look: 'gymbro', clip: 'listen', expression: 'deadpan' }),
+        stays('techbro', [3.55, 0.75], { look: 'gymbro', clip: 'listen', expression: 'deadpan' }),
         stays('boss', [1.4, 4.15], {
           rest: 'chair-woven-2',
           look: 'gymbro',
@@ -303,8 +304,12 @@ export const TABLE_FOR_SIX = shot('six', {
     seconds: L + 3.6,
     hour: 22,
     cast: [
-      stays('banker', [4.15, 6.05], { rest: 'chair-n1', look: 'shopkeeper', expression: 'happy' }),
-      stays('shopkeeper', [4.85, 6.05], { rest: 'chair-n2', look: 'cook', expression: 'happy' }),
+      stays('banker', [4.15, 6.05], {
+        rest: 'chair-n1',
+        look: 'shopkeeper',
+        expression: 'neutral',
+      }),
+      stays('shopkeeper', [4.85, 6.05], { rest: 'chair-n2', look: 'cook', expression: 'giggle' }),
       stays('caretaker', [5.55, 6.05], { rest: 'chair-n3', look: 'cook', expression: 'happy' }),
       {
         id: 'freeloader',
@@ -339,8 +344,8 @@ export const TABLE_FOR_SIX = shot('six', {
       }),
     ],
     camera: [
-      { t: 0, target: [4.75, 0.66, 6.85], azimuth: -104, pitch: 21, distance: 3.2, fov: 42 },
-      { t: L + 3.6, target: [4.6, 0.72, 7.0], azimuth: -110, pitch: 18, distance: 2.6, fov: 42 },
+      { t: 0, target: [4.95, 0.7, 6.8], azimuth: -97, pitch: 19, distance: 3.1, fov: 40 },
+      { t: L + 3.6, target: [4.75, 0.76, 6.95], azimuth: -101, pitch: 16, distance: 2.45, fov: 40 },
     ],
   },
 });

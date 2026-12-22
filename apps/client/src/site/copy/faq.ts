@@ -27,7 +27,7 @@ export const FAQ: readonly FaqGroup[] = [
         question: 'What is ROOMATE?',
         answer: [
           'A 3D life sim about raccoons who share a flat. You move into Flat 3B on Market Row, look after your raccoon, work, pay the rent and live with flatmates who have their own plans.',
-          'Then you go out: shops, a market hall, a hotel, an airport with real flights, and a city that keeps growing.',
+          'Then you go out: shops, a market hall, a hotel, an airport with flights you can board, and a city that keeps growing.',
         ],
       },
       {
@@ -54,7 +54,7 @@ export const FAQ: readonly FaqGroup[] = [
         id: 'devices',
         question: 'What can I play it on?',
         answer: [
-          'A phone held sideways, a tablet or a computer, in a modern browser. On a phone, the game asks you to turn it sideways: that is how it is played.',
+          'A phone, a tablet or a computer, in a modern browser. Hold the phone upright or turn it sideways: both work.',
           'You can also add it to your home screen, and it opens full screen like an app.',
         ],
       },
@@ -89,7 +89,7 @@ export const FAQ: readonly FaqGroup[] = [
         id: 'lost',
         question: 'I forgot my password.',
         answer: [
-          'Choose Sign in, then Forgot password, and we will email you a link to set a new one.',
+          'Choose Sign in, then Forgot password. We email you a four-digit code, and you set a new one.',
         ],
       },
       {
@@ -109,7 +109,7 @@ export const FAQ: readonly FaqGroup[] = [
         id: 'friends',
         question: 'Can I play with friends?',
         answer: [
-          'Yes. With an account you can add friends, invite them into your household to share the flat and the bills, and chat with them.',
+          'Yes. With an account you can add friends and chat with them, and a flat code lets a friend walk straight into your flat.',
         ],
       },
       {

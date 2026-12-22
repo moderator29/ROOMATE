@@ -47,7 +47,45 @@
         margin: 0;
         background: #171233;
       }
+
+      html[data-boot='site'],
+      html[data-boot='site'] body {
+        background: #f3f7fc;
+      }
     </style>
+    <!--
+      The site opens on snow, not on the game's night, and its first picture
+      is asked for before the script that draws it. The game's addresses get
+      neither. The paths are `HERO_SCENE` and `HERO_CAST` in
+      `src/site/media/landingPictures.ts`; `heroPreload.test.ts` holds them
+      together.
+    -->
+    <script>
+      (function () {
+        var path = location.pathname;
+        /* The plain cases only; `siteRoute.ts` decides, this just gets ahead. */
+        if (!/^\/(guide|faq|collections|privacy|terms|rules)?$/.test(path)) return;
+        if (location.search !== '' || /^#(?!s-|top)./.test(location.hash)) return;
+        if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) return;
+        document.documentElement.dataset.boot = 'site';
+        if (path !== '/') return;
+        var shape = matchMedia('(max-aspect-ratio: 1/1)').matches ? 'tall' : 'wide';
+        function ask(href, as, type) {
+          var link = document.createElement('link');
+          link.rel = 'preload';
+          link.as = as;
+          link.href = href;
+          if (type) {
+            link.type = type;
+            link.crossOrigin = '';
+          } else link.fetchPriority = 'high';
+          document.head.appendChild(link);
+        }
+        ask('/media/landing/hero-' + shape + '-empty.webp', 'image');
+        ask('/media/landing/hero-' + shape + '-cast.webp', 'image');
+        ask('/fonts/mona-sans-latin.woff2', 'font', 'font/woff2');
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

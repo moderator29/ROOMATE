@@ -120,7 +120,7 @@ export const WORLD = {
       plot: 'homes',
       picture: 'home',
       tall: 'home-tall',
-      alt: 'A bright living room: two raccoons on the sofas, the owner standing and furious',
+      alt: 'The glass house: the owner with folded arms, a laughing guest on the sofa',
       things: ['Tern House, twelfth floor', 'Two houses on Fern Close'],
     },
     {

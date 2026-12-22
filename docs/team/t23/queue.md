@@ -16,4 +16,15 @@ Small ones for the porter, from the coordinator:
 - "One trip" on the cobbles is half lost. Give it more contrast.
 - Film the topple again with the stool; `motion-topple.jpg` and `cards-390x844.jpg` show the old ropes.
 
+## After the evening of 22 December
+
+One agent runs in this session: landing, on "Breakfast" (`t23-breakfast`). Waiting, each pushed:
+
+- The flatmates going out: `t23-mates` `80175faa2`, page `docs/team/handoff/map.md` on `t23-map`. First thing owed: the strip of one errand on the street.
+- Market Row at night for the front page: `t23-landing-night` `4c24f16e8`. Built to its ending, not tested, pictures not on record.
+- Cooking and the cafe as scenes of the front page: a first view of cooking on the local branch `t23-landing-cook`.
+- Porter, cooking, The Green, navigation and the map are on the shared base.
+- The lag list for the map and the phone went to the coordinator's speed agent (`docs/team/t23/overlays.md` on `t23-map`).
+- Open question to the founder: may a newcomer play the first scene before making an account? Nothing changes until he answers.
+
 Then: the bathtub on skates (its lane is data on `t23-areas`), chores from the wheel, Lampside.

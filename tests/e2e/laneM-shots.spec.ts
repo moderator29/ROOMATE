@@ -49,7 +49,9 @@ test('the work board, a shift and a payslip, at every size', async ({ page }) =>
   await shot(page, 'roster');
 
   // The shift itself: a prompt and three answers.
-  await page.getByTestId('start-hall-porter').click();
+  // The porter's shift is a game (`porter.spec.ts`); the sorter still answers on the card.
+  await page.goto('/?work=crate-sort&clock=1:12:0#work');
+  await page.getByTestId('start-crate-sort').click();
   await expect(page.getByTestId('beat-prompt')).toBeVisible();
   await shot(page, 'shift-beat');
 

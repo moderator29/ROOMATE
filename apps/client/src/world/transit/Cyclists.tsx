@@ -17,7 +17,7 @@
 
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { Color, Matrix4, Quaternion, Vector3, type InstancedMesh } from 'three';
+import { Color, Frustum, Matrix4, Quaternion, Sphere, Vector3, type InstancedMesh } from 'three';
 import {
   BIKE_STYLES,
   CLOCK,
@@ -154,6 +154,9 @@ const scratch = {
   negPivot: new Matrix4(),
   steer: new Matrix4(),
   at: new Vector3(),
+  view: new Matrix4(),
+  frustum: new Frustum(),
+  reach: new Sphere(new Vector3(), CYCLING.seenMarginM),
 };
 const AXLE = new Vector3(1, 0, 0);
 const HIDDEN = new Matrix4().makeScale(0, 0, 0);
@@ -222,7 +225,7 @@ export function Cyclists({
   const wheels = useRef<InstancedMesh>(null);
   const cranks = useRef<InstancedMesh>(null);
 
-  useFrame((_, delta) => {
+  useFrame(({ camera }, delta) => {
     const dt = Math.min(delta, 0.1);
     const clock = clockRef?.current ?? hoursRef.current * CLOCK.secondsPerSimHour;
     const walkers = spotsExcept(source, others.current);
@@ -246,6 +249,9 @@ export function Cyclists({
     const wheelMesh = wheels.current;
     const crankMesh = cranks.current;
     if (wheelMesh === null || crankMesh === null) return;
+
+    scratch.view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    scratch.frustum.setFromProjectionMatrix(scratch.view);
 
     for (const vehicle of state.current.vehicles) {
       const lane = laneById.get(vehicle.laneId);
@@ -290,6 +296,10 @@ export function Cyclists({
         playAt('busBell', { x: pose.x, y: 1, z: pose.z }, { cls: 'small', gain: 0.6 });
         bike.bellIn = CYCLING.bellEverySeconds;
       }
+
+      /* Ridden on, heard and walked round, but nobody is looking. */
+      scratch.reach.center.set(pose.x, 0, pose.z);
+      if (!scratch.frustum.intersectsSphere(scratch.reach)) continue;
 
       const base = baseOf(pose.x, pose.z, pose.facing, leg, scratch.base);
       const n = counts.get(bike.style) ?? 0;

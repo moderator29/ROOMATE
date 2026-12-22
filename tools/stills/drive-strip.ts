@@ -412,7 +412,7 @@ async function main(): Promise<void> {
             moving = true;
             await shot('pulling-away');
           }
-          if (r.bumps > begun.bumps || went(r) > 34) break;
+          if (r.bumps > begun.bumps || went(r) > 20) break;
           await until((now) => now.frames > r.frames);
         }
         await shot('street');
@@ -426,9 +426,12 @@ async function main(): Promise<void> {
         await page.evaluate(() => {
           (globalThis as Bench).__drive?.driving.getState().setBraking(false);
         });
-        say(
-          `stopped from ${String(from.carKph)} km/h in ${Math.hypot(stood.x - from.x, stood.z - from.z).toFixed(1)} m`,
-        );
+        if (Math.abs(stood.carKph) >= 0.3) {
+          say(`ran out of time braking, still at ${String(stood.carKph)} km/h`);
+          return;
+        }
+        const over = Math.hypot(stood.x - from.x, stood.z - from.z).toFixed(1);
+        say(`stopped from ${String(from.carKph)} km/h in ${over} m`);
         await shot('stopped');
         return;
       }

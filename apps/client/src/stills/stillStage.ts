@@ -37,6 +37,8 @@ export interface StillActor {
   readonly action?: AnimHint | null;
   readonly face?: Expression | null;
   readonly look?: Vec3;
+  /** What his right arm points at, held straight on top of the clip. */
+  readonly point?: Vec3;
   readonly talk?: number;
   /** Sat down: the height of the seat under him, metres. */
   readonly seat?: number;
@@ -81,6 +83,17 @@ export interface StillSpec {
   readonly food?: readonly StillFood[];
   /** Names of parts of the page's scene to leave out: the traffic, the skyline. */
   readonly without?: readonly string[];
+  /**
+   * A lamp far off, standing in for a low sun: where it stands, what it falls
+   * on, its strength and colour. Named in the first shot, or the whole street's
+   * shaders are built again when it is lit.
+   */
+  readonly sun?: {
+    readonly from: Vec3;
+    readonly at: Vec3;
+    readonly power: number;
+    readonly color: string;
+  };
   /** The photographer's light: how bright the sky is shown, how thick the air, how strong the bounce on the cast. */
   readonly light?: { readonly sky?: number; readonly haze?: number; readonly fill?: number };
   /** Under a sky rather than a room's lamps: softer reflections on the fur. */

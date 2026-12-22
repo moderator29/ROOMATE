@@ -19,7 +19,7 @@ import {
   type Material,
   Mesh,
   MeshBasicMaterial,
-  type Object3D,
+  Object3D,
   PerspectiveCamera,
   Raycaster,
   type Scene,
@@ -34,6 +34,7 @@ import type { Motion } from '../scene/motion.ts';
 import { CharacterEnvIntensity, OUTDOOR_ENV_INTENSITY } from '../scene/lighting/characterEnv.ts';
 import { ROOM_ENV_INTENSITY } from '../scene/lighting/roomEnvironment.ts';
 import { FoodStage } from './food/FoodStage.tsx';
+import { PointingArm } from './PointingArm.tsx';
 import { SnowBank } from './SnowBank.tsx';
 import type { StillActor, StillSpec, Vec3 } from './stillStage.ts';
 
@@ -168,7 +169,37 @@ function Actor({ actor }: { readonly actor: StillActor }): React.JSX.Element {
   return (
     <group name={`still-${actor.id}`} position-y={actor.y ?? 0}>
       <CharacterRig characterId={actor.id} motion={motion} framed worn={actor.worn} />
+      {actor.point === undefined ? null : <PointingArm who={actor.id} at={actor.point} />}
     </group>
+  );
+}
+
+/** Half the width of road the low sun's shadows are drawn over, metres. */
+const SUN_REACH = 5;
+
+function LowSun({ sun }: { readonly sun: NonNullable<StillSpec['sun']> }): React.JSX.Element {
+  const aim = useMemo(() => new Object3D(), []);
+  aim.position.set(...sun.at);
+  return (
+    <>
+      <primitive object={aim} />
+      <directionalLight
+        target={aim}
+        position={[...sun.from]}
+        color={sun.color}
+        intensity={sun.power}
+        castShadow
+        shadow-mapSize={[2048, 2048]}
+        shadow-bias={-0.0004}
+        shadow-normalBias={0.02}
+        shadow-camera-left={-SUN_REACH}
+        shadow-camera-right={SUN_REACH}
+        shadow-camera-top={SUN_REACH}
+        shadow-camera-bottom={-SUN_REACH}
+        shadow-camera-near={0.5}
+        shadow-camera-far={40}
+      />
+    </>
   );
 }
 
@@ -281,6 +312,7 @@ export function StillStage(): React.JSX.Element {
       ))}
       {/* The photographer's bounce: it reaches the cast and dies before the houses. */}
       <pointLight ref={fill} color="#fff3e2" distance={7} decay={2} intensity={0} />
+      {spec.sun === undefined ? null : <LowSun sun={spec.sun} />}
       {spec.food === undefined ? null : <FoodStage foods={spec.food} />}
       <group ref={cast}>
         <Suspense fallback={null}>

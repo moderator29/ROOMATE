@@ -10,6 +10,7 @@ import { BUILDERS } from '../../scene/props/registry.ts';
 import { paintedMaterialFor } from '../../scene/props/materials.ts';
 import { paintParts, placeParts } from '../../scene/props/shapes.tsx';
 import { bowl } from './bowl.ts';
+import { bowlDropped, cerealSpill, pawPrints } from './spill.ts';
 
 declare global {
   interface Window {
@@ -40,7 +41,10 @@ function bone(root: Object3D, name: string): Object3D | null {
 }
 
 /** Drawn exactly as the game draws a prop: painted, merged, one mesh a surface. */
-function stand({ id, far = false, prop }: StillFood): Group {
+function stand({ id, far = false, prop, to = [0, 0.5] }: StillFood): Group {
+  if (id === 'cereal-spill') return cerealSpill(to);
+  if (id === 'bowl-dropped') return bowlDropped();
+  if (id === 'paw-prints') return pawPrints(to);
   const known = FOOD_PROPS[id];
   if (known === undefined && prop === undefined) return bowl();
   const began = performance.now();
@@ -60,7 +64,8 @@ function Food({ food }: { readonly food: StillFood }): React.JSX.Element | null 
   const scene = useThree((state) => state.scene);
   const [shape, setShape] = useState<Group | null>(null);
   const spot = useRef<Group>(null);
-  const { id, held, paw, far = false } = food;
+  const { id, held, paw, far = false, to } = food;
+  const [across, reach] = to ?? [];
   const asked = useRef(food);
   asked.current = food;
   useEffect(() => {
@@ -76,7 +81,7 @@ function Food({ food }: { readonly food: StillFood }): React.JSX.Element | null 
     return () => {
       wanted = false;
     };
-  }, [id, far]);
+  }, [id, far, across, reach]);
   const [palm, along] = useMemo(() => [new Vector3(), new Vector3()], []);
   useFrame(() => {
     if (held === undefined || spot.current === null) return;

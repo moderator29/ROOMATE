@@ -28,6 +28,7 @@ import { useGameStore } from '../../game/store.ts';
 import { WorldWarmUp } from '../../perf/WorldWarmUp.tsx';
 import { debugHour } from '../../perf/stats.ts';
 import { useDriving } from '../../state/driving.ts';
+import { useProfile } from '../../state/profile.ts';
 import { usePlace } from '../../world/place/placeStore.ts';
 import { GuideTrail } from '../GuideTrail.tsx';
 import { DriveMap, SlotMap } from '../MiniMap.tsx';
@@ -45,6 +46,7 @@ const StreetScene = lazy(() =>
 );
 
 const query = new URLSearchParams(window.location.search);
+const WALKER = 'billpayer';
 
 function startAt(): MoverState {
   const [x, z, facing] = (query.get('from') ?? '').split(',').map(Number);
@@ -208,6 +210,7 @@ export function NavHarness(): React.JSX.Element {
   useEffect(() => {
     /* Put there, not sent there: a journey waits behind a door this page does not have. */
     usePlace.setState({ place: SEED_DISTRICT });
+    useProfile.setState({ characterId: WALKER });
     /* The game's own loop is not running here, so the hour asked for is put on its clock. */
     useGameStore
       .getState()
@@ -221,7 +224,7 @@ export function NavHarness(): React.JSX.Element {
     <div className={styles.page}>
       <Suspense fallback={null}>
         <StreetScene
-          characterId="billpayer"
+          characterId={WALKER}
           start={start}
           arrivals={arrivals}
           input={input}

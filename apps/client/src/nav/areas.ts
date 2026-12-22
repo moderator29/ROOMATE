@@ -13,6 +13,7 @@ import {
   COAST_COPY,
   COAST_HALT_ID,
   COAST_LAYOUT,
+  MOVEMENT,
   SEED_DISTRICT,
   TOWER_QUAY,
   TOWER_QUAY_ROADS,
@@ -23,10 +24,13 @@ import {
   ancestorOfKind,
   cityPointOf,
   driveNet,
+  guideSolids,
+  isWalkable,
   nearestOpen,
   walkGuide,
   type DestinationRecord,
   type DriveNet,
+  type Bounds,
   type GuideArea,
   type GuideCrossing,
   type GuideLandmark,
@@ -43,6 +47,8 @@ import { MARKET_ROW_LAYOUT } from '../world/marketRowLayout.ts';
 import { marketRowObstacles, marketRowRoads } from '../world/marketRowSolid.ts';
 import { layoutRoads, type RoadLayout } from '../world/road/layout.ts';
 import { pedCrossings } from '../world/road/pedCrossings.ts';
+import { KIT_COUNTER } from '../world/kit/kitCounter.ts';
+import { streetCounters } from '../world/venue/stands.ts';
 import { quayKitPlan, quayDoors, quayObstacles } from '../world/towerQuay/quayPlan.ts';
 
 function nameOver(record: DestinationRecord): string {
@@ -75,12 +81,34 @@ function namesOf(district: string, roads: RoadNetwork): ReadonlyMap<string, stri
   );
 }
 
+/**
+ * The counters shops put out on the pavement, on the ground they are drawn
+ * on, less a strip along the front where he leans over.
+ */
+export function counterFeet(leanM = 0): readonly Bounds[] {
+  return streetCounters(MARKET_ROW_LAYOUT).map(({ venue, x, z, out }) => {
+    const width = venue.kind === 'market' ? 4.4 : 2.8;
+    const deep = KIT_COUNTER.depth - leanM;
+    const at = { x: x - (out.x * leanM) / 2, z: z - (out.z * leanM) / 2 };
+    const halfX = (width * Math.abs(out.z) + deep * Math.abs(out.x)) / 2;
+    const halfZ = (width * Math.abs(out.x) + deep * Math.abs(out.z)) / 2;
+    return { minX: at.x - halfX, maxX: at.x + halfX, minZ: at.z - halfZ, maxZ: at.z + halfZ };
+  });
+}
+
+/**
+ * A counter does not stop the raccoon, and there is not half a metre between
+ * one and the kerb. So it is his feet that are kept off it and not his
+ * elbows: he passes along the front of it, on the pavement, and never through.
+ */
+const COUNTER_LEAN_M = 0.37;
+
 function marketRow(): GuideArea {
   const roads = marketRowRoads();
   return {
     id: SEED_DISTRICT,
     solid: marketRowObstacles(),
-    noGo: [],
+    noGo: counterFeet(COUNTER_LEAN_M).map((bounds) => ({ why: 'furniture', bounds })),
     roads: roads.network,
     crossings: crossingsOf(roads),
     parked: MARKET_ROW_LAYOUT.dressing.filter((item) => item.kind === 'car'),
@@ -187,7 +215,15 @@ export function spotOf(place: string): GuideSpot | null {
   }
   const origin = cityPointOf(REGISTRY.places, district);
   const door = DOORS.get(place) ?? null;
-  if (door !== null && district === SEED_DISTRICT) return { area: district, at: door };
+  if (door !== null && district === SEED_DISTRICT) {
+    /*
+     * A shop that serves from a counter on the pavement is reached at the
+     * counter, on the kerb side of it: behind it is the keeper.
+     */
+    if (streetCounters(MARKET_ROW_LAYOUT).some((one) => one.venue.place === place))
+      return { area: district, at: nearestOpen(plan.walk, door) ?? door };
+    return { area: district, at: doorOf(place) === null ? door : doorstepOf(district, door) };
+  }
   const city = record?.door ?? cityPointOf(REGISTRY.places, place);
   const local: GuidePoint = { x: city.x - origin.x, z: city.z - origin.z };
   const at = nearestOpen(plan.walk, local);
@@ -196,6 +232,25 @@ export function spotOf(place: string): GuideSpot | null {
 
 /** A doorstep is a pace out from the entrance, and the entrance stands out from the wall. */
 const DOORSTEP_TO_DOOR_M = 2.35;
+/** The nearest to a door he can stand, and how finely the way up to it is tried. */
+const NEAREST_DOOR_M = 0.7;
+const DOOR_STEP_M = 0.1;
+
+/** The last clear ground on the way in: a way that stops a pace short of a door leads past it. */
+function doorstepOf(
+  district: string,
+  entrance: GuidePoint & { readonly facing: number },
+): GuidePoint {
+  const area = guideArea(district);
+  if (area === null) return entrance;
+  const solids = guideSolids(area);
+  const ahead = { x: Math.sin(entrance.facing), z: Math.cos(entrance.facing) };
+  for (let on = DOORSTEP_TO_DOOR_M - NEAREST_DOOR_M; on > 0; on -= DOOR_STEP_M) {
+    const at = { x: entrance.x + ahead.x * on, z: entrance.z + ahead.z * on };
+    if (isWalkable(at.x, at.z, MOVEMENT.radius, solids)) return at;
+  }
+  return entrance;
+}
 
 /** A building's own street door, against its wall. Null for a square, which has none. */
 export function doorOf(place: string): GuideDoor | null {

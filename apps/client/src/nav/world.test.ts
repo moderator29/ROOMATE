@@ -13,10 +13,12 @@ import {
   MOVEMENT,
   ROAD_CLASSES,
   SEED_DISTRICT,
+  STRIDES,
   TOWER_QUAY,
   t,
 } from '@roomate/content';
 import {
+  ancestorOfKind,
   driveRoute,
   footRoute,
   guideSolids,
@@ -33,7 +35,11 @@ import {
 import { REGISTRY, playerPoint } from '../map/registry.ts';
 import { reachable, targetFor } from '../map/travelWorld.ts';
 import { waysTo } from '../map/ways.ts';
-import { GUIDED_AREAS, guideArea, guidePlan, spotOf } from './areas.ts';
+import { MARKET_ROW_LAYOUT } from '../world/marketRowLayout.ts';
+import { streetCounters } from '../world/venue/stands.ts';
+import { createGait } from '../scene/walk/gaitPhase.ts';
+import { GUIDED_AREAS, counterFeet, doorOf, guideArea, guidePlan, spotOf } from './areas.ts';
+import { PrintTrail } from './prints.ts';
 
 function must<T>(value: T | null | undefined, what: string): T {
   if (value === null || value === undefined) throw new Error(what);
@@ -337,3 +343,52 @@ test('every open place can be reached from every other by a way the game offers'
   }
   expect(lost).toEqual([]);
 }, 120_000);
+
+test('every door on Market Row: the way ends at it, and no print lies in anything', () => {
+  const plan = planOf(SEED_DISTRICT);
+  const area = areaOf(SEED_DISTRICT);
+  const counters = streetCounters(MARKET_ROW_LAYOUT);
+  const solids = [...area.solid.boxes, ...counterFeet()];
+  const { stride, metres } = { stride: STRIDES.billpayer, metres: 1 };
+  let doors = 0;
+  for (const place of new Set(REGISTRY.records.map((record) => record.place))) {
+    const door = ancestorOfKind(place, 'district') === SEED_DISTRICT ? doorOf(place) : null;
+    if (door === null) continue;
+    doors += 1;
+    const { at } = must(spotOf(place), place);
+    const counter = counters.find((one) => one.venue.place === place);
+    /* On the step, close enough to touch the door; or on the customer's side of the counter. */
+    if (counter === undefined) expect(apartM(at, door), place).toBeLessThan(0.9);
+    else {
+      expect(apartM(at, counter), place).toBeLessThan(0.9);
+      const { ground } = plan.walk;
+      expect(ground.cost[squareAt(ground, at)], place).toBeLessThan(GUIDE_WALK.cost.carriageway);
+    }
+    const out = { x: -Math.sin(door.facing), z: -Math.cos(door.facing) };
+    for (const [aside, away] of [
+      [-12, 2.4],
+      [12, 2.4],
+      [0, 16],
+    ] as const) {
+      const from = {
+        x: door.x + out.x * away - out.z * aside,
+        z: door.z + out.z * away + out.x * aside,
+      };
+      const route = must(footRoute(plan.walk, from, at), `${place} from ${aside}`);
+      const trail = new PrintTrail(route.points);
+      const { gait } = { gait: { ...createGait(), strideM: 1 } };
+      for (let along = 0; along < route.metres; along += 0.5) {
+        for (const { fall } of trail.at(along, gait, stride, metres).ahead) {
+          const under = solids.some(
+            (box) =>
+              fall.x > box.minX && fall.x < box.maxX && fall.z > box.minZ && fall.z < box.maxZ,
+          );
+          expect(under, `${place}: a print at ${fall.x.toFixed(1)},${fall.z.toFixed(1)}`).toBe(
+            false,
+          );
+        }
+      }
+    }
+  }
+  expect(doors).toBeGreaterThan(8);
+});

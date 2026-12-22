@@ -146,7 +146,10 @@ export function stepsOf(
   };
   const steps =
     route.kind === 'foot'
-      ? footSteps(area, route)
+      ? /* The door is in sight by then: a step round a counter is not a turn to announce. */
+        footSteps(area, route).filter(
+          (step) => step.say === 'cross' || step.along < along - GUIDE_TURN.lastM,
+        )
       : route.turns.flatMap((turn): readonly GuideStep[] =>
           turn.way === 'straight'
             ? []

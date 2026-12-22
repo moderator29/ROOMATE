@@ -17,9 +17,9 @@ export interface GuidePoint {
   readonly z: number;
 }
 
-/** Ground nobody may be sent over although nothing stands on it. */
+/** Ground nobody may be sent over, although nothing there stops the raccoon. */
 export interface NoGo {
-  readonly why: 'water' | 'shut';
+  readonly why: 'water' | 'shut' | 'furniture';
   readonly bounds: Bounds;
 }
 

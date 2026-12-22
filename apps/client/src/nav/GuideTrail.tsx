@@ -40,6 +40,7 @@ import {
   GUIDE_WALK,
 } from '@roomate/content';
 import {
+  hiddenByHim,
   markerLook,
   markerSpot,
   shareOfView,
@@ -58,8 +59,9 @@ import { groundOf } from './groundY.ts';
 import { drawDoorLight, drawHand, drawPin } from './marks.ts';
 import { wayLeft } from './paintMini.ts';
 import { PRINT_CELL, pressedTextures } from './pressed.ts';
-import { footfallsOf, printsShown, type Footfall, type ShownPrint } from './prints.ts';
+import { PrintTrail, type Footfall } from './prints.ts';
 import { ribbonOf } from './ribbon.ts';
+import { StrideNow } from './strideNow.ts';
 
 /** Quads the one mesh can hold: the prints and the glow, or the ribbon. */
 const MOST = GUIDE_RIBBON.spots;
@@ -107,8 +109,8 @@ class Trail {
   private readonly winter = seasonNow() === 'winter';
   private kind: GuideRoute['kind'] | null = null;
   private route: GuideRoute | null = null;
-  private falls: readonly Footfall[] = [];
-  private roads: readonly boolean[] = [];
+  private trail: PrintTrail | null = null;
+  private readonly stride = new StrideNow();
   private turns: readonly number[] = [];
   private height: GroundHeight = () => 0;
   private door: GuideDoor | null = null;
@@ -213,8 +215,7 @@ class Trail {
     this.route = route;
     this.cut(route.kind);
     this.height = groundOf(route.area);
-    this.falls = footfallsOf(route);
-    this.roads = this.falls.map((fall) => onRoad(route.area, fall));
+    this.trail = route.kind === 'foot' ? new PrintTrail(route.points) : null;
     this.turns = route.kind === 'drive' ? route.turns.map((turn) => turn.along) : [];
     this.shown = 0;
   }
@@ -234,7 +235,7 @@ class Trail {
     const crossing = guiding && route.kind === 'foot' ? crossingAhead() : null;
     const held = crossing !== null && crossing.says === 'wait' ? crossing.step.along : undefined;
     if (route?.kind === 'drive') this.unroll(along, him);
-    else this.lay(along, held);
+    else this.lay(camera, him, seconds, along, held);
 
     /* The door and the pin outlast the way by the moment it takes them to go. */
     if (target !== null && (guiding || status === 'arrived')) {
@@ -325,42 +326,58 @@ class Trail {
     this.light.rotation.y = door.facing + Math.PI;
   }
 
-  private lay(along: number, holdAt: number | undefined): void {
-    const { route } = this;
+  /** His prints: those he has pressed, and those he is about to. */
+  private lay(
+    camera: Camera,
+    him: GuidePose | null,
+    seconds: number,
+    along: number,
+    holdAt: number | undefined,
+  ): void {
+    const { route, trail } = this;
+    if (route === null || trail === null || him === null || this.shown === 0) {
+      this.show(0);
+      return;
+    }
+    const { body, gait } = this.stride.read(him, seconds);
+    const { behind, ahead } = trail.at(along, gait, body.stride, body.metres, holdAt);
+    const { glow, pool, nextFrom, sizeM } = GUIDE_PRINTS;
+    const middle = { x: him.x, y: this.height(him.x, him.z) + 0.7, z: him.z };
     let quads = 0;
-    if (route !== null && this.shown > 0) {
-      const seen = printsShown(this.falls, along, holdAt);
-      const first = seen[0];
-      const from = first === undefined ? 0 : this.falls.indexOf(first.fall);
-      const next = seen.find((print) => print.next);
-      if (next !== undefined) {
-        const { glow } = GUIDE_PRINTS;
-        this.quad(0, next, 'glow', glow.sizeM, GLOW, glow.opacity * this.shown);
-        quads = 1;
-      }
-      const end = this.falls[this.falls.length - 1];
-      if (end !== undefined) {
-        const { sizeM, opacity, nearM, farM } = GUIDE_PRINTS.pool;
-        const left = end.along - along;
-        const near =
-          Math.min(1, Math.max(0, left / nearM)) * Math.min(1, Math.max(0, (farM - left) / 6));
-        this.quad(quads, { fall: end }, 'glow', sizeM, GLOW, opacity * near * this.shown);
-        quads += 1;
-      }
-      seen.forEach((print, k) => {
-        if (quads >= MOST) return;
-        const road = this.roads[from + k] === true;
-        const press = this.winter && !road ? GUIDE_PRINTS.snow : GUIDE_PRINTS.wet;
-        this.quad(
-          quads,
-          print,
-          'mark',
-          GUIDE_PRINTS.sizeM,
-          this.winter && !road ? SNOW : WET,
-          press.opacity * print.strength * this.shown,
-        );
-        quads += 1;
-      });
+    /* The gold one leads, so it is one he can see: the first not behind his own back. */
+    const clear = ahead.find(
+      ({ fall }, k) =>
+        k >= nextFrom &&
+        !hiddenByHim(camera.position, middle, {
+          x: fall.x,
+          y: this.height(fall.x, fall.z),
+          z: fall.z,
+        }),
+    );
+    const next = clear ?? ahead[Math.min(nextFrom, ahead.length - 1)];
+    if (next !== undefined) {
+      /* Further off it is drawn larger, so it is as easy to find at four metres as at one. */
+      const far = Math.hypot(next.fall.x - him.x, next.fall.z - him.z);
+      const size = glow.sizeM * Math.min(glow.mostGrown, Math.max(1, far / glow.grownFromM));
+      this.quad(quads, next.fall, 'glow', size, GLOW, glow.opacity * this.shown);
+      quads += 1;
+    }
+    const { end } = trail;
+    if (end !== null) {
+      const left = trail.metres - along;
+      const near =
+        Math.min(1, Math.max(0, left / pool.nearM)) *
+        Math.min(1, Math.max(0, (pool.farM - left) / 6));
+      this.quad(quads, end, 'glow', pool.sizeM, GLOW, pool.opacity * near * this.shown);
+      quads += 1;
+    }
+    for (const { fall, strength } of [...behind, ...ahead]) {
+      if (quads >= MOST) break;
+      const snow = this.winter && !onRoad(route.area, fall);
+      const press = snow ? GUIDE_PRINTS.snow : GUIDE_PRINTS.wet;
+      const opacity = press.opacity * strength * this.shown;
+      this.quad(quads, fall, 'mark', sizeM, snow ? SNOW : WET, opacity);
+      quads += 1;
     }
     this.show(quads);
   }
@@ -419,7 +436,7 @@ class Trail {
 
   private quad(
     k: number,
-    { fall }: Pick<ShownPrint, 'fall'>,
+    fall: Footfall,
     cell: keyof typeof PRINT_CELL,
     size: number,
     colour: Color,

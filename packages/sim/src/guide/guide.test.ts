@@ -18,7 +18,7 @@ import { follow, nextStep, startFollowing, turnCall } from './follow.js';
 import { squareAt } from './ground.js';
 import { crossingSays } from './crossing.js';
 import { driveNet } from './lanes.js';
-import { markerLook, markerSpot, shareOfView } from './marker.js';
+import { hiddenByHim, markerLook, markerSpot, shareOfView } from './marker.js';
 import { planTrip } from './trip.js';
 import { stepsOf } from './turns.js';
 import { footRoute, joinSquare, lineIsClear, nearestOpen, walkGuide } from './walk.js';
@@ -361,6 +361,17 @@ describe('the marker over the door', () => {
     expect(shown(4)).toBeGreaterThan(0);
     expect(shown(4)).toBeLessThan(shown(5));
     expect(shown(6)).toBe(1);
+  });
+
+  test('knows which ground his own body hides', () => {
+    const lens = { x: 0, y: 2.6, z: 4 };
+    const mid = { x: 0, y: 0.7, z: 0 };
+    const ground = (x: number, z: number) => hiddenByHim(lens, mid, { x, y: 0, z });
+    expect(ground(0, -1)).toBe(true);
+    /* Over his head, to one side, and in front of him he hides nothing. */
+    expect(ground(0, -7)).toBe(false);
+    expect(ground(1.4, -1)).toBe(false);
+    expect(ground(0, 1)).toBe(false);
   });
 
   test('is never drawn between the lens and him', () => {

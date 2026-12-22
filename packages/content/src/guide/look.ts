@@ -37,11 +37,9 @@ export const MINI_MAP = {
  * The trail: his own prints, pressed into the ground a few steps ahead of him.
  *
  * Wet and dark on paving and road, a dent in the snow, and a little gold round
- * the next one only. They are laid at his own step, so he walks in them.
+ * the next one only. They are laid where his stride will put his feet (`content/gait`), so he walks in them.
  */
 export const GUIDE_PRINTS = {
-  /** One foot to the other, metres: the step the footfalls are heard at. */
-  stepM: 0.42,
   /** Each foot this far off the middle line, and turned out by this much. */
   sideM: 0.1,
   toeOutRad: 0.14,
@@ -50,16 +48,22 @@ export const GUIDE_PRINTS = {
   /** Steps shown in front of him and behind, and how strong the first and last are. */
   ahead: 20,
   behind: 4,
-  nearest: 1,
-  farthest: 0.45,
-  /** The next one to light is this many steps on: nearer than that he is standing on it. */
-  nextFrom: 1.6,
+  farthest: 0.7,
+  /** The gold one is never the print he is stepping into, and with the lens behind him it is the first he does not hide. */
+  nextFrom: 2,
   /** The colour pressed into each ground, and how much of it. */
   wet: { colour: '#0b0908', opacity: 0.74 },
   snow: { colour: '#5f789d', opacity: 0.92 },
   /** Round the next print only. */
   /* `lift` is over one because it is lit by the street, and has to show in the shade. */
-  glow: { colour: '#ffc02e', lift: 2.4, opacity: 0.55, sizeM: 0.8 },
+  glow: {
+    colour: '#ffc02e',
+    lift: 2.4,
+    opacity: 0.55,
+    sizeM: 0.8,
+    grownFromM: 1.6,
+    mostGrown: 2.2,
+  },
   /** And a pool of it on the ground where the way ends: what the prints lead to. */
   pool: { sizeM: 3.2, opacity: 0.8, nearM: 1.2, farM: 45 },
   /** Clear of the paving's own surface, so the two never fight. */
@@ -119,6 +123,8 @@ export const GUIDE_MARKER = {
    * never higher than `top`, where the corner map is.
    */
   edge: { side: 0.82, top: 0.42, bottom: -0.05, metres: 5 },
+  /** What he hides of the ground behind him. */
+  body: { halfWideM: 0.42, tallM: 1.4 },
   bobM: 0.06,
   bobSeconds: 2.4,
 } as const;

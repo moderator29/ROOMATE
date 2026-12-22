@@ -15,7 +15,7 @@ export const GUIDE_WALK = {
    * the better answer, and cheap enough that a raccoon who starts out in the
    * middle of the road still gets a way off it.
    */
-  cost: { pavement: 1, crossing: 1.15, carriageway: 9 },
+  cost: { pavement: 1, crossing: 1.75, carriageway: 9 },
   /**
    * Added within this of the road's edge: the middle of the pavement is where
    * a person walks, and in winter the kerb is where the snow is banked.
@@ -102,6 +102,8 @@ export const GUIDE_TURN = {
   leastRad: 0.7,
   /** A bend this sharp is going back the way you came. */
   backRad: 2.6,
+  /** On foot, no turn is said in the last of the way. */
+  lastM: 6,
   /** Bends closer together than this are one bend. */
   mergeM: 5,
   /** A place this near a turn can be named in it. */

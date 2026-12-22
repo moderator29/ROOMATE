@@ -69,6 +69,23 @@ export function markerLook(lens: Point3, him: Point3, at: Point3, fovRadians: nu
   return { heightM, opacity: Math.min(arriving, clear) };
 }
 
+/**
+ * Whether his own body stands between the lens and a point on the ground.
+ * `him` is his middle; he is `GUIDE_MARKER.body` tall and wide.
+ */
+export function hiddenByHim(lens: Point3, him: Point3, at: Point3): boolean {
+  const { halfWideM, tallM } = GUIDE_MARKER.body;
+  const dx = at.x - lens.x;
+  const dz = at.z - lens.z;
+  const flat = dx * dx + dz * dz;
+  if (flat < 1e-6) return false;
+  const along = ((him.x - lens.x) * dx + (him.z - lens.z) * dz) / flat;
+  if (along <= 0 || along >= 1) return false;
+  const aside = Math.sqrt((lens.x + dx * along - him.x) ** 2 + (lens.z + dz * along - him.z) ** 2);
+  const over = lens.y + (at.y - lens.y) * along - (him.y - tallM / 2);
+  return aside < halfWideM && over < tallM;
+}
+
 /** A place on the screen: -1 to 1 across and up. `held` when it was out of the picture. */
 export interface MarkerSpot {
   readonly x: number;

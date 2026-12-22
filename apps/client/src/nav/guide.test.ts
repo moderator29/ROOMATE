@@ -2,12 +2,16 @@
 
 import { afterEach, describe, expect, test } from 'vitest';
 import {
-  GUIDE_PRINTS,
+  GAIT_MANNER,
   GUIDE_RIBBON,
   HOME_UNIT,
   KERB,
+  MOVEMENT,
+  PLAYABLE_CHARACTER_IDS,
   SEED_DISTRICT,
+  STRIDES,
   TOWER_QUAY,
+  type CharacterId,
 } from '@roomate/content';
 import { lineIsClear, secondsUntilWalk, startFollowing } from '@roomate/sim';
 import { MARKET_ROW_LAYOUT } from '../world/marketRowLayout.ts';
@@ -18,7 +22,8 @@ import { feedDrive } from './driveFeed.ts';
 import { lendPose, poseNow } from './guidePose.ts';
 import { guideNow, guideToPin, useGuide } from './guideStore.ts';
 import { groundOf } from './groundY.ts';
-import { footfallsOf, printsShown } from './prints.ts';
+import { createGait, stepGait, strideAt } from '../scene/walk/gaitPhase.ts';
+import { PrintTrail } from './prints.ts';
 import { fitOf, sayStep } from './MiniMap.tsx';
 import { placeOn, wayFrom, wayLeft } from './paintMini.ts';
 import { ribbonOf } from './ribbon.ts';
@@ -135,43 +140,87 @@ describe('the map’s face', () => {
 });
 
 describe('his prints', () => {
-  const falls = footfallsOf({
-    kind: 'foot',
-    area: SEED_DISTRICT,
-    points: [
-      { x: -18, z: 19.3 },
-      { x: -40, z: 19.3 },
-    ],
-    metres: 22,
+  const way = [
+    { x: -18, z: 19.3 },
+    { x: -40, z: 19.3 },
+  ];
+  const body = (id: CharacterId) => {
+    const stride = STRIDES[id];
+    const { quick, long } = GAIT_MANNER[id];
+    return { stride, quick, long, scale: { metres: 1, legM: stride.legM } };
+  };
+  /** Walks him down the way with the rig's own rules, sixty looks a second. */
+  const walk = (
+    id: CharacterId,
+    metres: number,
+    speed: number,
+    look: (print: ReturnType<PrintTrail['at']>, along: number, phase: number) => void,
+  ) => {
+    const { stride, quick, long, scale } = body(id);
+    const gait = createGait();
+    const trail = new PrintTrail(way);
+    for (let along = 0; along < metres; along += speed / 60) {
+      stepGait(gait, stride, speed / 60, 1 / 60, scale, quick, long);
+      look(trail.at(along, gait, stride, 1), along, gait.phase);
+    }
+  };
+
+  test('are one of his own steps apart, left and right in turn, for every raccoon', () => {
+    const steps = new Set<string>();
+    for (const id of PLAYABLE_CHARACTER_IDS) {
+      let checked = 0;
+      walk(id, 6, MOVEMENT.walkSpeed, ({ ahead }, along) => {
+        if (along < 5) return;
+        const { stride, quick, long, scale } = body(id);
+        const { strideM } = strideAt(stride, MOVEMENT.walkSpeed, scale, quick, long);
+        const lefts = ahead.filter(({ fall }) => fall.foot === 'left');
+        expect((lefts[1]?.fall.along ?? 0) - (lefts[0]?.fall.along ?? 0)).toBeCloseTo(strideM, 2);
+        steps.add(strideM.toFixed(2));
+        ahead.forEach(({ fall }, k) => {
+          expect(fall.foot).not.toBe(ahead[k + 1]?.fall.foot);
+          /* He goes west: his right hand is to the north. */
+          expect(Math.sign(fall.z - 19.3)).toBe(fall.foot === 'right' ? -1 : 1);
+        });
+        checked += 1;
+      });
+      expect(checked).toBeGreaterThan(5);
+    }
+    /* Long legs and short ones do not leave the same trail. */
+    expect(steps.size).toBeGreaterThan(3);
   });
 
-  test('fall left and right at his own step, and stay where they are', () => {
-    const [a, b, c] = falls;
-    expect(Math.sign((a?.z ?? 0) - 19.3)).toBe(-Math.sign((b?.z ?? 0) - 19.3));
-    expect((a?.x ?? 0) - (c?.x ?? 0)).toBeCloseTo(2 * GUIDE_PRINTS.stepM);
-  });
-
-  test('show a few steps ahead and fade behind, with one next', () => {
-    const shown = printsShown(falls, 8);
-    const ahead = shown.filter((print) => print.fall.along >= 8);
-    const behind = shown.filter((print) => print.fall.along < 8);
-    expect(ahead.length).toBe(GUIDE_PRINTS.ahead);
-    expect(behind.length).toBe(GUIDE_PRINTS.behind);
-    expect(shown.filter((print) => print.next)).toEqual([
-      ahead.find((print) => (print.fall.along - 8) / GUIDE_PRINTS.stepM >= GUIDE_PRINTS.nextFrom),
-    ]);
-    for (let k = 1; k < ahead.length; k += 1) {
-      expect(ahead[k]?.strength).toBeLessThan(ahead[k - 1]?.strength ?? 0);
-    }
-    for (let k = 1; k < behind.length; k += 1) {
-      expect(behind[k]?.strength).toBeGreaterThan(behind[k - 1]?.strength ?? 0);
-    }
+  test('stay where they are at a steady walk, and a foot comes down on each', () => {
+    const places = new Map<string, number[]>();
+    let pressed = 0;
+    const { stride } = body('billpayer');
+    walk('billpayer', 14, MOVEMENT.walkSpeed, ({ behind, ahead }, along, phase) => {
+      if (along < 4) return;
+      for (const { fall } of [...behind, ...ahead]) {
+        const near = [...places.keys()].find((key) => Math.abs(Number(key) - fall.x) < 0.1);
+        const key = near ?? String(fall.x);
+        places.set(key, [...(places.get(key) ?? []), fall.x]);
+      }
+      /* With his left foot just down, the last print pressed is a left one, ahead of his middle. */
+      const since = (((phase - stride.walk.lands[0]) % 1) + 1) % 1;
+      if (since < 0.03) {
+        const last = behind.at(-1);
+        if (last?.fall.foot === 'left') pressed += 1;
+        expect(last?.fall.along ?? 0).toBeGreaterThan(along);
+        expect((last?.fall.along ?? 99) - along).toBeLessThan(0.6);
+      }
+    });
+    expect(pressed).toBeGreaterThan(2);
+    for (const spots of places.values())
+      expect(Math.max(...spots) - Math.min(...spots)).toBeLessThan(0.02);
   });
 
   test('stop at the kerb while the figure is red', () => {
-    const held = printsShown(falls, 8, 9);
-    expect(held.every((print) => print.fall.along <= 9)).toBe(true);
-    expect(held.length).toBeLessThan(printsShown(falls, 8).length);
+    const { stride } = body('billpayer');
+    const trail = new PrintTrail(way);
+    const free = trail.at(8, createGait(), stride, 1).ahead;
+    const held = trail.at(8, createGait(), stride, 1, 9).ahead;
+    expect(held.every(({ fall }) => fall.along <= 9)).toBe(true);
+    expect(held.length).toBeLessThan(free.length);
   });
 });
 

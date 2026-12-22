@@ -138,7 +138,14 @@ function said(
       };
     }
   }
-  return { icon: ICONS[next.step.say], far, words: note ?? words, aloud: note ?? aloud };
+  /* On foot the last of it is the place itself, and that has one word from the doorstep on. */
+  const there = last && far === GUIDE_COPY.now;
+  return {
+    icon: ICONS[next.step.say],
+    far: there ? GUIDE_COPY.there : far,
+    words: note ?? words,
+    aloud: note ?? aloud,
+  };
 }
 
 /** The map for the HUD's `map` slot: on foot in the street, and indoors. */

@@ -27,6 +27,8 @@ async function open(page: Page): Promise<string[]> {
   page.on('console', (message) => {
     if (message.type() === 'error' || message.type() === 'warning') said.push(message.text());
   });
+  /* The hero greets by the visitor's hour: these visitors all come at breakfast. */
+  await page.clock.setFixedTime(new Date(2026, 11, 22, 8, 0));
   await page.goto('/');
   await page.locator('#s-final').waitFor({ state: 'attached', timeout: 60_000 });
   return said;

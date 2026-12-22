@@ -89,10 +89,9 @@ export function SnowTrail(): React.JSX.Element {
     const pen = canvas?.getContext('2d') ?? null;
     const stage = canvas?.parentElement;
     if (canvas === null || pen === null || !stage || lessMotion()) return;
-    const pictures = stage.querySelectorAll('img');
-    const street = pictures[0];
-    const cast = pictures[1];
-    if (street === undefined || cast === undefined) return;
+    const street = stage.querySelector<HTMLImageElement>('[data-street] img');
+    const cast = stage.querySelector<HTMLImageElement>('[data-cast] img');
+    if (street === null || cast === null) return;
     const css = getComputedStyle(canvas);
     const groove = css.getPropertyValue('--site-noon-shade');
     const lip = css.getPropertyValue('--site-snow');

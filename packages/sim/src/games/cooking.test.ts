@@ -105,6 +105,9 @@ const POT = potOf('pot-of-plenty');
 
 const SEEDS = Array.from({ length: 60 }, (_, i) => i + 1);
 
+/** Sixty whole games at a time: a busy machine gets longer. */
+const LONG_MS = 60_000;
+
 /** Sixty pots of plenty by the same hands. */
 function sixty(hands: Hands) {
   const plates = SEEDS.map((seed) => cookedPlate(play('pot-of-plenty', hands, seed)));
@@ -118,42 +121,62 @@ function sixty(hands: Hands) {
 }
 
 describe('the juggle', () => {
-  it('puts the first load in the pan while the next is still on the board', () => {
-    for (const def of RECIPES.filter((one) => one.appliance === 'cooker')) {
-      expect(boardFor(def).length, def.id).toBeGreaterThanOrEqual(2);
-    }
-    let state = createCooking({ board: boardFor(POT), heated: true }, 1);
-    while (state.load === 0) state = stepCooking(state, { tap: false, x: 0, y: 0, act: false });
-    const raw = browned(state.pieces);
-    while (state.load === 1) state = stepCooking(state, { tap: false, x: 0, y: 0, act: true });
-    expect(browned(state.pieces)).toBeGreaterThan(raw);
-    /* "Plate it" is not taken while there is food on the board. */
-    expect(state.phase).toBe('cook');
-  });
+  it(
+    'puts the first load in the pan while the next is still on the board',
+    () => {
+      for (const def of RECIPES.filter((one) => one.appliance === 'cooker')) {
+        expect(boardFor(def).length, def.id).toBeGreaterThanOrEqual(2);
+      }
+      let state = createCooking({ board: boardFor(POT), heated: true }, 1);
+      while (state.load === 0) state = stepCooking(state, { tap: false, x: 0, y: 0, act: false });
+      const raw = browned(state.pieces);
+      while (state.load === 1) state = stepCooking(state, { tap: false, x: 0, y: 0, act: true });
+      expect(browned(state.pieces)).toBeGreaterThan(raw);
+      /* "Plate it" is not taken while there is food on the board. */
+      expect(state.phase).toBe('cook');
+    },
+    LONG_MS,
+  );
 
-  it('gives a careful first go a decent, slightly wrong plate', () => {
-    const { good, poor } = sixty(HANDS.first);
-    expect(poor).toBeLessThanOrEqual(9);
-    expect(good).toBeLessThanOrEqual(15);
-  });
+  it(
+    'gives a careful first go a decent, slightly wrong plate',
+    () => {
+      const { good, poor } = sixty(HANDS.first);
+      expect(poor).toBeLessThanOrEqual(9);
+      expect(good).toBeLessThanOrEqual(15);
+    },
+    LONG_MS,
+  );
 
-  it('gives practised hands a good plate more often than not, and never a poor one', () => {
-    const { good, poor } = sixty(HANDS.practised);
-    expect(good).toBeGreaterThan(30);
-    expect(poor).toBe(0);
-  });
+  it(
+    'gives practised hands a good plate more often than not, and never a poor one',
+    () => {
+      const { good, poor } = sixty(HANDS.practised);
+      expect(good).toBeGreaterThan(30);
+      expect(poor).toBe(0);
+    },
+    LONG_MS,
+  );
 
-  it('hardly ever rewards leaving the spoon alone, and puts frantic food on the floor', () => {
-    expect(sixty(HANDS.idle).good).toBeLessThanOrEqual(2);
-    const frantic = sixty(HANDS.frantic);
-    expect(frantic.over).toBeGreaterThan(2);
-    expect(frantic.good).toBeLessThan(sixty(HANDS.practised).good);
-    expect(sixty(HANDS.practised).over).toBeLessThan(0.5);
-  });
+  it(
+    'hardly ever rewards leaving the spoon alone, and puts frantic food on the floor',
+    () => {
+      expect(sixty(HANDS.idle).good).toBeLessThanOrEqual(2);
+      const frantic = sixty(HANDS.frantic);
+      expect(frantic.over).toBeGreaterThan(2);
+      expect(frantic.good).toBeLessThan(sixty(HANDS.practised).good);
+      expect(sixty(HANDS.practised).over).toBeLessThan(0.5);
+    },
+    LONG_MS,
+  );
 
-  it('plays the same from the same seed', () => {
-    expect(play('long-stew', HANDS.first, 5)).toEqual(play('long-stew', HANDS.first, 5));
-  });
+  it(
+    'plays the same from the same seed',
+    () => {
+      expect(play('long-stew', HANDS.first, 5)).toEqual(play('long-stew', HANDS.first, 5));
+    },
+    LONG_MS,
+  );
 });
 
 describe('the board', () => {

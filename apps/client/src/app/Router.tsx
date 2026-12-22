@@ -231,6 +231,8 @@ const HEAVY: ReadonlySet<Route> = new Set<Route>(['play']);
 type Crossing = 'slide' | 'veil';
 
 interface Leaving {
+  /** The visit that is ending: the same mounted screen, not another one of its kind. */
+  readonly visit: number;
   readonly route: Route;
   readonly kind: Crossing;
   readonly ms: number;
@@ -289,6 +291,8 @@ export function Router(): React.JSX.Element {
    * between the two shows the shell's bare background.
    */
   const [shown, setShown] = useState(route);
+  /* One number a visit, so the screen being left stays the very one the player was on. */
+  const [visit, setVisit] = useState(0);
   const [leaving, setLeaving] = useState<Leaving | null>(null);
   /* How the current screen arrived. It outlives the crossing, so the screen
      keeps its entrance class and never replays a different one. */
@@ -298,7 +302,8 @@ export function Router(): React.JSX.Element {
     const kind: Crossing = HEAVY.has(shown) || HEAVY.has(route) ? 'veil' : 'slide';
     setArrival(kind);
     const ms = reducedMotion ? 0 : crossingMs(kind);
-    setLeaving(ms === 0 ? null : { route: shown, kind, ms });
+    setLeaving(ms === 0 ? null : { visit, route: shown, kind, ms });
+    setVisit(visit + 1);
   }
 
   /*
@@ -347,23 +352,26 @@ export function Router(): React.JSX.Element {
 
   return (
     <div className={styles.host}>
-      {leaving === null ? null : (
-        <div
-          key={`leaving-${leaving.route}`}
-          className={cx(styles.page, styles.under, outClass)}
-          aria-hidden="true"
-          inert
-        >
-          <Suspense fallback={null}>
-            <Page route={leaving.route} />
-          </Suspense>
-        </div>
-      )}
-      <div key={route} className={cx(styles.page, inClass)}>
-        <Suspense fallback={<SceneLoading />}>
-          <Page route={route} />
-        </Suspense>
-      </div>
+      {/*
+        Both pages in one keyed list. The one being left keeps its key, so it
+        keeps everything the player did on it while it goes: given a new key
+        it was mounted afresh, and flashed back to how it first opened.
+      */}
+      {(leaving === null ? [] : [{ visit: leaving.visit, route: leaving.route, going: true }])
+        .concat({ visit, route, going: false })
+        .map((page) => (
+          <div
+            key={page.visit}
+            className={cx(styles.page, ...(page.going ? [styles.under, outClass] : [inClass]))}
+            aria-hidden={page.going || undefined}
+            inert={page.going}
+            data-page={page.going ? 'going' : 'here'}
+          >
+            <Suspense fallback={page.going ? null : <SceneLoading />}>
+              <Page route={page.route} />
+            </Suspense>
+          </div>
+        ))}
       {veil ? (
         <div
           key={`veil-${route}`}

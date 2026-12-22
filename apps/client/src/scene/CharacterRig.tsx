@@ -617,6 +617,8 @@ function GlbRig({
           to.setLoop(LoopRepeat, Infinity);
         }
         to.reset().play();
+        /* Two of them on one sofa must not nod in step: each starts his sit at his own place in it. */
+        if (def?.seat === true && def.loop) to.time = ownShare(characterId) * to.getClip().duration;
         if (from) to.crossFadeFrom(from, MOVEMENT.blendMs / 1000, false);
       }
       current.current = want;
@@ -924,6 +926,13 @@ export interface CharacterRigProps {
   readonly player?: boolean;
   /** Never faded, not the player: a film's actors (`film3/cast.tsx`). */
   readonly framed?: boolean;
+}
+
+/** A steady share, 0 to 1, that is each raccoon's own. */
+function ownShare(id: string): number {
+  let sum = 0;
+  for (const letter of id) sum = (sum * 31 + letter.charCodeAt(0)) % 997;
+  return sum / 997;
 }
 
 export function CharacterRig({

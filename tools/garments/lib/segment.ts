@@ -1,0 +1,184 @@
+/**
+ * Which triangles of a cast raccoon are the garment.
+ *
+ * The cast models are one welded mesh under one colour map, so cloth and fur
+ * are told apart the way an eye does it: by colour, and by where on the body
+ * it is. A spec names the colours of the cloth and the colours that are not
+ * cloth (fur, paw, another garment); each triangle goes to whichever named
+ * colour its texels sit nearest, and only counts if the joint that moves it
+ * is one the garment covers. Then the cut is tidied the way a tailor would:
+ * a stray triangle the wrong side of the line joins its neighbours, and
+ * scraps too small to be cloth are dropped.
+ */
+
+import { texel, type Body } from './skin.ts';
+
+export type Rgb = readonly [number, number, number];
+
+/** One region of the body and what is cloth on it. */
+export interface LiftPart {
+  /** Joints whose triangles this part judges. */
+  readonly covers: readonly string[];
+  /** Colours of the cloth, sampled from the source's colour map. */
+  readonly cloth: readonly Rgb[];
+  /** Colours on the same joints that are not this garment: fur, a paw, another garment. */
+  readonly notCloth: readonly Rgb[];
+}
+
+export interface LiftSpec {
+  /** The cast model the garment is lifted from, by file name under the raccoon folder. */
+  readonly source: string;
+  /** The garment, region by region of the body. */
+  readonly parts: readonly LiftPart[];
+  /** Pieces smaller than this share of the whole cut are dropped. */
+  readonly keepShare: number;
+}
+
+/** Hue matters more than light: a fold in navy is still navy, and the map has shading baked in. */
+function distance(a: Rgb, b: Rgb): number {
+  const la = (a[0] + a[1] + a[2]) / 3;
+  const lb = (b[0] + b[1] + b[2]) / 3;
+  const chroma = Math.hypot(a[0] - la - (b[0] - lb), a[1] - la - (b[1] - lb), a[2] - la - (b[2] - lb));
+  return chroma * 2 + Math.abs(la - lb) * 0.6;
+}
+
+/** Points inside a triangle to read the map at, as barycentric weights. */
+const SAMPLES: readonly Rgb[] = [
+  [1 / 3, 1 / 3, 1 / 3],
+  [0.6, 0.2, 0.2],
+  [0.2, 0.6, 0.2],
+  [0.2, 0.2, 0.6],
+  [0.45, 0.45, 0.1],
+  [0.1, 0.45, 0.45],
+  [0.45, 0.1, 0.45],
+];
+
+/** For every vertex, the first vertex at the same place: UV seams split a welded surface. */
+export function weld(position: Float32Array): Uint32Array {
+  const first = new Map<string, number>();
+  const out = new Uint32Array(position.length / 3);
+  for (let v = 0; v < out.length; v += 1) {
+    const key = `${(position[v * 3] ?? 0).toFixed(4)},${(position[v * 3 + 1] ?? 0).toFixed(4)},${(position[v * 3 + 2] ?? 0).toFixed(4)}`;
+    const known = first.get(key);
+    if (known === undefined) first.set(key, v);
+    out[v] = known ?? v;
+  }
+  return out;
+}
+
+/** Each triangle's neighbours across its three edges, on the welded surface. */
+export function neighbours(index: Uint32Array, welded: Uint32Array): Int32Array {
+  const count = index.length / 3;
+  const out = new Int32Array(index.length).fill(-1);
+  const edges = new Map<number, number>();
+  const size = welded.length;
+  for (let t = 0; t < count; t += 1) {
+    for (let e = 0; e < 3; e += 1) {
+      const a = welded[index[t * 3 + e] ?? 0] ?? 0;
+      const b = welded[index[t * 3 + ((e + 1) % 3)] ?? 0] ?? 0;
+      const key = Math.min(a, b) * size + Math.max(a, b);
+      const other = edges.get(key);
+      if (other === undefined) edges.set(key, t * 3 + e);
+      else {
+        out[t * 3 + e] = Math.floor(other / 3);
+        out[other] = t;
+      }
+    }
+  }
+  return out;
+}
+
+/** The joint that moves most of each triangle. */
+export function leadJoint(body: Body): Uint16Array {
+  const count = body.index.length / 3;
+  const out = new Uint16Array(count);
+  const sum = new Float32Array(body.joints.length);
+  for (let t = 0; t < count; t += 1) {
+    sum.fill(0);
+    for (let k = 0; k < 3; k += 1) {
+      const v = body.index[t * 3 + k] ?? 0;
+      for (let j = 0; j < 4; j += 1)
+        sum[body.joint[v * 4 + j] ?? 0] = (sum[body.joint[v * 4 + j] ?? 0] ?? 0) + (body.weight[v * 4 + j] ?? 0);
+    }
+    let best = 0;
+    for (let j = 1; j < sum.length; j += 1) if ((sum[j] ?? 0) > (sum[best] ?? 0)) best = j;
+    out[t] = best;
+  }
+  return out;
+}
+
+/** One entry a triangle: 1 where it is the garment. */
+export function segment(body: Body, spec: LiftSpec): Uint8Array {
+  const count = body.index.length / 3;
+  const partOf = new Map<string, LiftPart>();
+  for (const part of spec.parts) for (const joint of part.covers) partOf.set(joint, part);
+  const covered = new Set(partOf.keys());
+  const lead = leadJoint(body);
+  const kept = new Uint8Array(count);
+  for (let t = 0; t < count; t += 1) {
+    const part = partOf.get(body.joints[lead[t] ?? 0] ?? '');
+    if (part === undefined) continue;
+    const a = body.index[t * 3] ?? 0;
+    const b = body.index[t * 3 + 1] ?? 0;
+    const c = body.index[t * 3 + 2] ?? 0;
+    let votes = 0;
+    for (const [wa, wb, wc] of SAMPLES) {
+      const colour = texel(
+        body.picture,
+        wa * (body.uv[a * 2] ?? 0) + wb * (body.uv[b * 2] ?? 0) + wc * (body.uv[c * 2] ?? 0),
+        wa * (body.uv[a * 2 + 1] ?? 0) + wb * (body.uv[b * 2 + 1] ?? 0) + wc * (body.uv[c * 2 + 1] ?? 0),
+      );
+      const near = Math.min(...part.cloth.map((cloth) => distance(colour, cloth)));
+      const far = Math.min(...part.notCloth.map((other) => distance(colour, other)));
+      if (near < far) votes += 1;
+    }
+    kept[t] = votes * 2 > SAMPLES.length ? 1 : 0;
+  }
+
+  const beside = neighbours(body.index, weld(body.position));
+  /* A stray triangle joins its neighbours: three passes settle the line. */
+  for (let pass = 0; pass < 3; pass += 1) {
+    const next = Uint8Array.from(kept);
+    for (let t = 0; t < count; t += 1) {
+      let same = 0;
+      let other = 0;
+      for (let e = 0; e < 3; e += 1) {
+        const n = beside[t * 3 + e] ?? -1;
+        if (n < 0) continue;
+        if (kept[n] === kept[t]) same += 1;
+        else other += 1;
+      }
+      if (other >= 2 && same <= 1 && (kept[t] === 0 ? covered.has(body.joints[lead[t] ?? 0] ?? '') : true))
+        next[t] = kept[t] === 1 ? 0 : 1;
+    }
+    kept.set(next);
+  }
+
+  /* Scraps: pieces of the cut too small to be cloth. */
+  const piece = new Int32Array(count).fill(-1);
+  const sizes: number[] = [];
+  for (let start = 0; start < count; start += 1) {
+    if (kept[start] !== 1 || piece[start] !== -1) continue;
+    const id = sizes.length;
+    let size = 0;
+    const stack = [start];
+    piece[start] = id;
+    for (let t = stack.pop(); t !== undefined; t = stack.pop()) {
+      size += 1;
+      for (let e = 0; e < 3; e += 1) {
+        const n = beside[t * 3 + e] ?? -1;
+        if (n >= 0 && kept[n] === 1 && piece[n] === -1) {
+          piece[n] = id;
+          stack.push(n);
+        }
+      }
+    }
+    sizes.push(size);
+  }
+  const total = sizes.reduce((sum, size) => sum + size, 0);
+  for (let t = 0; t < count; t += 1) {
+    const id = piece[t] ?? -1;
+    if (id >= 0 && (sizes[id] ?? 0) < total * spec.keepShare) kept[t] = 0;
+  }
+  return kept;
+}

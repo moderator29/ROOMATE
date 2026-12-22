@@ -51,6 +51,19 @@
 - **A walk needs a street.** Market Row and the other districts have no pavement between them, so the map offers a ride there and says nothing of walking (`streets.ts`).
 - **The sheet and keys use the kit's `useGround('clock-live')`,** in one line of `CityMap.tsx`. Until the clock has first run it reads midnight while the map reads 14:00, so there the sheet is told `day`.
 
+## The test only a phone can do
+
+The machine this is built on has no graphics chip, so the browser paints the map with the processor and stops for up to 0.3 s (slowed four times) each time a new picture goes up. A phone paints it on its chip. Nobody has measured one yet. On a mid-range Android phone and on an iPhone, held upright, about five minutes:
+
+1. **Open the map in the evening** (the clock on it between 18:30 and 23:00). The cloud should part without a stutter and the city rise once.
+2. **Leave it alone for 40 seconds.** Snow, trains and the harbour light must never catch. The clock ticks a minute every second and a half and the light moves every fifteen seconds: watch the snow at those moments.
+3. **Drag slowly right across the city, then flick it.** Look for a hitch as fresh ground arrives, and for bare ground at the edge.
+4. **Pinch in to a street and out again, three times.** It may be soft for a moment while the fingers are down. It must be sharp again within about a second of letting go.
+5. **Press the arrow key at the lower right**, then the tail beside it. The flight in and out must be even.
+6. **Do 2 to 4 again with the battery saver on.**
+
+Write down the phone, which step, and what caught: a freeze (everything stops), a skip (it jumps) or bare ground. A freeze at step 2 means the light step needs painting in tiles. Bare ground at step 3 means the picture needs more room round it. Nothing at all means it is done.
+
 ## Data that disagrees with itself (for the owners)
 
 - Glasswharf, Harbour station and part of The Waterfront stand on the river's course. The map puts them on wharf decks.

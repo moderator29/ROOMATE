@@ -792,7 +792,9 @@ function benchSeats(
 
 /** Lying in a ward bed: head on the pillow at the wall, feet towards the aisle. */
 function bedRest(x: number, z: number, depth: number): NonNullable<InteriorObjectDef['restAt']> {
-  return [{ x, z: z - depth / 2 + 0.3, surfaceY: MATTRESS_Y, facing: 0, pose: 'lie' }];
+  return [
+    { x, z: z - depth / 2 + 0.3, surfaceY: MATTRESS_Y, facing: 0, pose: 'lie', pillowM: 0.08 },
+  ];
 }
 
 /** The desk's object id, which the reach test and the portal tests look for. */
@@ -1260,7 +1262,7 @@ const PIECES: readonly Piece[] = [
     solid: true,
 
     // Sat on the edge, legs over the side, facing the doctor's stool.
-    restAt: [{ x: 13.0, z: 8.55, surfaceY: 0.72, facing: 0, pose: 'sit' }],
+    restAt: [{ x: 13.0, z: 8.55, surfaceY: 0.69, facing: 0, pose: 'sit' }],
   },
   {
     id: 'mend-exam-stool',

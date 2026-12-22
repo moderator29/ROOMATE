@@ -259,9 +259,14 @@ function roomAt(
   lanes: readonly TrafficLane[],
   lane: TrafficLane,
   alongM: number,
-  lengthM: number,
+  kind: VehicleKind,
+  walkers: readonly Walker[],
 ): boolean {
+  const lengthM = kind.length;
   const here = vehiclePose(lane, { ...PLACEHOLDER, alongM });
+  /* Never on top of somebody, nor so near that it could not stop for them. */
+  const arriving = { ...PLACEHOLDER, alongM, speedMps: kph(TRAFFIC.streetSpeedKph) };
+  if (Number.isFinite(walkerGap(lane, arriving, kind, walkers))) return false;
   for (const other of state.vehicles) {
     const otherKind = vehicleKind(other.kindId);
     if (other.laneId === lane.id) {
@@ -303,6 +308,7 @@ function addVehicle(
   lanes: readonly TrafficLane[],
   alongFraction: number | null,
   fleet: TrafficFleet,
+  walkers: readonly Walker[],
 ): TrafficState {
   if (lanes.length === 0) return state;
   const laneRoll = nextInt(state.rng, lanes.length);
@@ -314,7 +320,7 @@ function addVehicle(
   if (lane === undefined) return { ...state, rng };
   const fraction = alongFraction ?? placeRoll?.value ?? 0;
   const alongM = fraction * lane.length;
-  if (!roomAt(state, lanes, lane, alongM, kindRoll.kind.length)) return { ...state, rng };
+  if (!roomAt(state, lanes, lane, alongM, kindRoll.kind, walkers)) return { ...state, rng };
   const vehicle: TrafficVehicle = {
     id: state.nextId,
     laneId: lane.id,
@@ -340,13 +346,14 @@ export function seedTraffic(
   lanes: readonly TrafficLane[],
   hour: number,
   fleet: TrafficFleet = CARS,
+  walkers: readonly Walker[] = [],
 ): TrafficState {
   const drivable = drivableLanes(lanes);
   const want = targetVehicleCount(hour, drivable, fleet);
   let next = state;
   /* Twice the attempts, because a roll that lands nose to tail is skipped. */
   for (let attempt = 0; attempt < want * 2 && next.vehicles.length < want; attempt += 1) {
-    next = addVehicle(next, drivable, null, fleet);
+    next = addVehicle(next, drivable, null, fleet, walkers);
   }
   return next;
 }
@@ -391,6 +398,24 @@ function walkerGap(
     },
     walkers,
   );
+}
+
+/**
+ * The road without the vehicles that were put down on somebody: a street
+ * fills before the people standing in it are known, so this is asked once,
+ * when they are. The step then brings the number back from the lanes' ends.
+ */
+export function clearOfFeet(
+  state: TrafficState,
+  lanes: readonly TrafficLane[],
+  walkers: readonly Walker[],
+): TrafficState {
+  const vehicles = state.vehicles.filter((vehicle) => {
+    const lane = laneOf(lanes, vehicle.laneId);
+    if (lane === undefined) return true;
+    return walkerGap(lane, vehicle, vehicleKind(vehicle.kindId), walkers) > 0;
+  });
+  return vehicles.length === state.vehicles.length ? state : { ...state, vehicles };
 }
 
 /** Where two lanes cross, as a distance along each of them. */
@@ -668,7 +693,7 @@ export function stepTraffic(
   let population = state;
   const want = targetVehicleCount(step.hour, drivable, fleet);
   if (population.vehicles.length < want) {
-    population = addVehicle(population, drivable, 0, fleet);
+    population = addVehicle(population, drivable, 0, fleet, walkers);
   } else if (population.vehicles.length > want) {
     /* The one nearest the end of its lane leaves first: it is on its way out. */
     let furthest = 0;

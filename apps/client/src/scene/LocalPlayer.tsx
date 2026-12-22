@@ -21,9 +21,9 @@ import { perfStats } from '../perf/stats.ts';
 import { playerFacing } from './cameraView.ts';
 import type { AnimHint } from '@roomate/content';
 import type { Gesture, RestFrame } from '@roomate/sim';
+import { cancelKnock, stepKnock } from '../game/playerKnock.ts';
 import { FLAT_CAST, LOCAL_SPEAKER } from './acting/castActing.ts';
 import { nowSeconds } from './face/lipFlap.ts';
-import { useProfile } from '../state/profile.ts';
 
 /** Never step the sim with a huge delta after a tab has been in the background. */
 const MAX_STEP_SECONDS = 1 / 15;
@@ -133,8 +133,6 @@ export function LocalPlayer({
   clip = null,
   held = null,
 }: LocalPlayerProps): React.JSX.Element {
-  /* The height and build picked in the creator: his rig, not the cast member's. */
-  const build = useProfile((profile) => profile.build);
   const state = useRef<MoverState>(start);
   const motion = useRef<Motion>({
     x: start.x,
@@ -191,7 +189,7 @@ export function LocalPlayer({
      * put at the door he will step out of, standing still, and the rig is
      * given the seat to settle onto.
      */
-    const next = ride
+    const walked = ride
       ? { x: ride.x, z: ride.z, facing: ride.facing, speed: 0 }
       : stepMovement(
           state.current,
@@ -207,6 +205,10 @@ export function LocalPlayer({
             VEHICLE_NEAR_M,
           ),
         );
+    /* Knocking at a door: held square to it while the clip runs. */
+    if (ride) cancelKnock();
+    const knocking = stepKnock(walked, dt);
+    const next = knocking ?? walked;
     state.current = next;
     motion.current.x = next.x;
     motion.current.z = next.z;
@@ -230,9 +232,10 @@ export function LocalPlayer({
       rideClip.current = false;
     }
     /* Written only when it changes: a duet writes his clip too, and must not be undone. */
-    if (!ride && clip !== shownClip.current) {
-      motion.current.clip = clip;
-      shownClip.current = clip;
+    const named = knocking === null ? clip : 'door-knock';
+    if (!ride && named !== shownClip.current) {
+      motion.current.clip = named;
+      shownClip.current = named;
     }
     motion.current.gesture = gesture;
     /* Written only when it changes, like the clip: a duet sets his face too. */
@@ -254,11 +257,11 @@ export function LocalPlayer({
     <CharacterRig
       characterId={characterId}
       motion={motion}
-      build={build}
       worn={worn}
       carrying={carrying}
       body={body}
       player
+      makesWay
     />
   );
 }

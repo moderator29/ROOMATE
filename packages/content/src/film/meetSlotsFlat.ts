@@ -17,6 +17,8 @@ import { ECONOMY } from '../economy.js';
 import type { Blocking, PlanPoint, ShotKey } from '../comedy/directed.js';
 import { CEILING_FIXTURES } from '../comedy/film1Set.js';
 import { FLOOR_DIRT } from '../apartment/floorDirt.js';
+import { DOOR_KNOCK_RAPS, KNOCK_REACH_DEFAULT_M, KNOCK_REACH_M } from '../clips/knock.js';
+import type { InteriorObjectDef } from '../apartment/types.js';
 import type { MeetSlotTake } from './meetSlots.js';
 import { sweepBeats } from './sweepBlocking.js';
 
@@ -376,10 +378,24 @@ export const MEET_LAUNDRY: MeetSlotTake = {
 const HALL_BOSS: PlanPoint = [1.55, 2.75];
 const BOSS_HIDE: PlanPoint = [0.75, 1.3];
 const TAIL_HIDE: PlanPoint = [5.15, 4.62];
-const FAN_HIDE: PlanPoint = [7.0, 2.58];
+const FAN_HIDE: PlanPoint = [7.0, 2.35];
+/** The flat's standing fan, pulled out from the table so there is room to hide behind it. */
+const FAN: InteriorObjectDef = {
+  id: 'fan-standing',
+  kind: 'standing-fan',
+  room: 'living',
+  x: 7.0,
+  z: 1.65,
+  width: 0.42,
+  depth: 0.42,
+  height: 1.25,
+  rotation: 0,
+  solid: true,
+};
 const STAND_HIDE: PlanPoint = [3.75, 0.62];
 const ON_MAT: PlanPoint = [0.6, 2.7];
-const OUTSIDE: PlanPoint = [-0.9, 2.7];
+/** At arm's length off the leaf, so his knuckles land on it. */
+const OUTSIDE: PlanPoint = [0.05 - (KNOCK_REACH_M.landlord ?? KNOCK_REACH_DEFAULT_M), 2.7];
 const HIDDEN = 2.6;
 const DOOR_OPENS = 4.6;
 const CARD = 5.6;
@@ -455,7 +471,7 @@ const LANDLORD_FREELOADER: readonly Blocking[] = [
 
 const LANDLORD_GYM: readonly Blocking[] = [
   { from: 0, to: 1.0, at: [6.3, 1.7], facing: 270, expression: 'surprised' },
-  { from: 1.0, to: HIDDEN, path: [[6.3, 1.7], [6.5, 2.9], FAN_HIDE] },
+  { from: 1.0, to: HIDDEN, path: [[6.3, 1.7], [6.5, 2.07], FAN_HIDE] },
   {
     from: HIDDEN,
     to: SHUT,
@@ -489,7 +505,7 @@ const LANDLORD_BILL: readonly Blocking[] = [
 ];
 
 const LANDLORD_LANDLORD: readonly Blocking[] = [
-  /* Facing the door: three raps, then he waits square to it, not turned away. */
+  /* Facing the door: four raps, then he waits square to it, not turned away. */
   { from: 0, to: DOOR_OPENS, at: OUTSIDE, facing: 90, clip: 'door-knock', expression: 'neutral' },
   { from: DOOR_OPENS, to: CARD, path: [OUTSIDE, ON_MAT], expression: 'neutral' },
   {
@@ -543,9 +559,9 @@ export const MEET_LANDLORD: MeetSlotTake = {
     doors: [{ objectId: 'door-front', opens: DOOR_OPENS, shuts: SHUT - 0.3 }],
     props: [],
     fridge: [],
-    dressing: [],
+    dressing: [FAN],
     /* The lamp is the crash in the laundry: it is not where it stood. */
-    struck: [...CEILING_FIXTURES, 'lamp-floor'],
+    struck: [...CEILING_FIXTURES, 'lamp-floor', 'fan-standing'],
     camera: [
       /* The whisper, close. */
       face(0, HALL_BOSS, 90, 0.86, 1.8),
@@ -628,10 +644,8 @@ export const MEET_LANDLORD: MeetSlotTake = {
     { id: 'F1-47', who: 'boss', at: LAMP_LINE + 0.3 },
   ],
   sounds: [
-    /* The three raps of `door-knock`, on its fist beats. */
-    { at: 0.55, sound: 'knock' },
-    { at: 1.02, sound: 'knock' },
-    { at: 1.49, sound: 'knock' },
+    /* The recording is all four raps of `door-knock`: once, on the first. */
+    { at: DOOR_KNOCK_RAPS.soundAt, sound: 'knock' },
     { at: DOOR_OPENS, sound: 'door-open' },
     { at: SHUT - 0.3, sound: 'door-close' },
   ],

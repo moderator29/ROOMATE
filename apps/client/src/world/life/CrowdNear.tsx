@@ -75,7 +75,6 @@ export interface NearSlot {
   activity: CrowdActivity;
   /** Metres, soles to crown. */
   height: number;
-  girth: number;
   /** A child: drawn with a child's proportions (`youngBody.ts`). */
   young: boolean;
   tint: Color;
@@ -237,7 +236,7 @@ export function CrowdNear({ model, index, near }: CrowdNearProps): React.JSX.Ele
 
     group.position.set(slot.x, slot.y, slot.z);
     group.rotation.y = slot.facing;
-    group.scale.set(slot.height * slot.girth, slot.height, slot.height * slot.girth);
+    group.scale.setScalar(slot.height);
     body.scale.setScalar(1 / measure.height);
     body.position.set(
       -measure.centre.x / measure.height,
@@ -290,6 +289,7 @@ export function CrowdNear({ model, index, near }: CrowdNearProps): React.JSX.Ele
         MathUtils.clamp(speed / MOVEMENT.walkSpeed, 0, 1),
         act === 'speak' || act === 'laugh',
       );
+      fur.current.roomateFurTuck.value = sat.current;
     }
     if (act === 'laugh') {
       group.position.y +=

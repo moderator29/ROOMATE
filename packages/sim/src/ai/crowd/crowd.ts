@@ -1064,7 +1064,6 @@ export function stepCrowd(
           hair: hairColour(seedFromString(keeper.id)),
           coat: keeper.outfit,
           height: 1,
-          girth: 1,
         },
         /*
          * A keeper is at work by definition — they are standing behind

@@ -52,6 +52,9 @@ import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { CROWD_LOD, CYCLING, MOVEMENT, SIT_POSE, type CrowdModelId } from '@roomate/content';
 import { applyLife, applySit, createLifeState, resolveLifeRig } from '../../scene/motionLife.ts';
+import { tuckedPositions } from '../../scene/furLife.ts';
+import { bendLegs, findLegs } from '../../scene/seatedLegs.ts';
+import { findBone } from '../../scene/studio/idlePose.ts';
 import { applyRide, hipOf, legLengthOf } from '../../scene/ridePose.ts';
 
 /** Texels a row in every data texture. 1024 is safe on every WebGL 2 device. */
@@ -341,10 +344,18 @@ function framesOf(gltf: GLTF, rides: boolean): ModelFrames | null {
   root.traverse((bone) => rest.set(bone, bone.quaternion.clone()));
   const { centre, height } = measureOf(standing);
   const rig = resolveLifeRig(root);
+  /* Sat as the near crowd sits: knees over the edge, and the tail up his back. */
+  const legs = findLegs((name) => findBone(root, name));
+  const upright = geometry.getAttribute('position');
+  const tucked = tuckedPositions(mesh);
+  if (tucked !== null) geometry.setAttribute('position', tucked);
   const sitting = posed(root, mesh, mixer, idle, 0, () => {
     applySit(rig, 1);
+    root.updateMatrixWorld(true);
+    bendLegs(legs, new Vector3(0, 0, 1), 1);
     return 0;
   });
+  geometry.setAttribute('position', upright);
   const seat = (seatOf(root, mesh, mixer, idle) - centre.y) / height - SIT_POSE.seatBelowHip;
 
   /* The walk, with the life layer's arms and rise baked in. Played through

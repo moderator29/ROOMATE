@@ -55,9 +55,19 @@ export function armInsideFlat(
   if (length < 1e-6) return wanted;
   const ux = toward[0] / length;
   const uz = toward[1] / length;
+  const open = (t: number): boolean => clear(rooms, focus[0] + ux * t, focus[1] + uz * t, margin);
   let reach = 0;
   for (let t = STEP; t <= wanted + 1e-9; t += STEP) {
-    if (!clear(rooms, focus[0] + ux * t, focus[1] + uz * t, margin)) break;
+    if (!open(t)) {
+      /* To the millimetre, so walking along a wall does not step the lens. */
+      let shut = t;
+      for (let i = 0; i < 6; i += 1) {
+        const mid = (reach + shut) / 2;
+        if (open(mid)) reach = mid;
+        else shut = mid;
+      }
+      break;
+    }
     reach = t;
   }
   return Math.min(wanted, reach);
@@ -79,4 +89,26 @@ export function indoorArm(
   const capped = Math.min(wanted, armUnderCeiling(aimY, ceiling, pitchDegrees));
   const kept = armInsideFlat(rooms, [focus[0], focus[2]], toward, capped);
   return Math.max(CAMERA_INDOOR.minArm, kept);
+}
+
+/**
+ * The pitch that keeps the lens in the building. With his back to an outer
+ * wall there is no room behind him for even the shortest arm, and the lens
+ * used to go through the wall and look at the back of it. It climbs over
+ * him instead: as steep as it takes for the arm to stand in the room there
+ * is, never lower than was asked for.
+ */
+export function pitchInside(
+  rooms: readonly RoomSpan[],
+  focus: readonly [number, number],
+  toward: readonly [number, number],
+  arm: number,
+  pitchDegrees: number,
+): number {
+  if (arm <= 0) return pitchDegrees;
+  const out = arm * Math.cos((pitchDegrees * Math.PI) / 180);
+  const reach = armInsideFlat(rooms, focus, toward, out);
+  if (reach >= out) return pitchDegrees;
+  const steep = (Math.acos(reach / arm) * 180) / Math.PI;
+  return Math.min(CAMERA_INDOOR.steepest, Math.max(pitchDegrees, steep));
 }

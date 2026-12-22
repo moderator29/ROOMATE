@@ -12,7 +12,7 @@
  * a face is the face rig's own dial (`Motion.sauce`).
  */
 
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ModelBoundary } from '../../scene/ModelBoundary.tsx';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Html, useGLTF } from '@react-three/drei';
@@ -23,12 +23,11 @@ import {
   containerFor,
   getCharacter,
   STAGE_CONTACT_SHADOW,
-  type Blocking,
   type CharacterId,
   type DirectedLine,
   type DirectedScene,
+  type InteriorDef,
   type InteriorObjectDef,
-  type PlanPoint,
   type SceneFloor,
   type SceneProp,
   type SceneWitness,
@@ -38,6 +37,9 @@ import { CharacterRig, type Motion } from '../../scene/CharacterRig.tsx';
 import { turnTowards, yawTowards } from '../../scene/pets/catPlace.ts';
 import { CHARACTER_HEIGHT_M } from '../../scene/normaliseCharacter.ts';
 import { setDoorOpen } from '../../game/doorSwing.ts';
+import { doorObjectAngle, inwardSide, objectLeaf, opensOnApproach } from '../../scene/autoDoors.ts';
+import { bodiesHere } from '../../scene/bodiesHere.ts';
+import { clearAngle } from '../../scene/leafClear.ts';
 import { SpeechBubble } from '../../ui/SpeechBubble.tsx';
 import { directedSound } from '../sound/timeline.ts';
 import { useSceneSound } from '../sound/useSceneSound.ts';
@@ -46,11 +48,11 @@ import {
   doorAt,
   glide,
   linesAt,
-  positionAt,
   shotRun,
   speakingAt,
-  stateAt,
+  stageCast,
   type Locate,
+  type StagedCast,
 } from './stager.ts';
 import { STAGE_ACTOR_PREFIX, stagedFeet, type StagedFeet } from './stageFeet.ts';
 import styles from './DirectedStage.module.css';
@@ -190,17 +192,15 @@ function MarkReady(): null {
 
 function Actor({
   id,
-  blocking,
+  staged,
   lines,
   objects,
-  locate,
   acting,
 }: {
   readonly id: CharacterId;
-  readonly blocking: readonly Blocking[];
+  readonly staged: StagedCast;
   readonly lines: readonly DirectedLine[];
   readonly objects: readonly InteriorObjectDef[];
-  readonly locate: Locate;
   readonly acting?: StageActing | undefined;
 }): React.JSX.Element {
   const motion = useRef<Motion>({ x: 0, z: 0, facing: 0, speed: 0, action: null });
@@ -209,7 +209,8 @@ function Actor({
   const shadow = useRef<Group>(null);
 
   useFrame(() => {
-    const state = stateAt(blocking, sceneClock.time, locate);
+    const state = staged.state(id, sceneClock.time);
+    if (state === undefined) return;
     const m = motion.current;
     m.x = state.x;
     m.z = state.z;
@@ -303,7 +304,13 @@ function Witness({
 }
 
 /** Doors on their cues: the leaf turns and `doorOpen` says how far, for the light and the shelves. */
-function Doors({ scene }: { readonly scene: DirectedScene }): null {
+function Doors({
+  scene,
+  objects,
+}: {
+  readonly scene: DirectedScene;
+  readonly objects: readonly InteriorObjectDef[];
+}): null {
   const root = useThree((state) => state.scene);
   useEffect(
     () => () => {
@@ -322,8 +329,15 @@ function Doors({ scene }: { readonly scene: DirectedScene }): null {
       setDoorOpen(cue.objectId, open);
       const container = containerFor(cue.objectId);
       const leaf = root.getObjectByName(cue.objectId)?.getObjectByName('door');
-      if (leaf !== undefined && container !== undefined) {
-        leaf.rotation.y = open * container.swingDegrees * DEG;
+      if (leaf === undefined) continue;
+      const door = objects.find((object) => object.id === cue.objectId && object.kind === 'door');
+      if (container !== undefined) leaf.rotation.y = open * container.swingDegrees * DEG;
+      else if (door !== undefined && (open > 0 || !opensOnApproach(door))) {
+        /* A flat's door on its cue, held off whoever stands in its swing. */
+        const side = inwardSide(door);
+        const angle = Math.abs(doorObjectAngle(door, open));
+        leaf.rotation.y =
+          side * clearAngle(objectLeaf(door, leaf.position), side, angle, [...bodiesHere()]);
       }
     }
   });
@@ -523,8 +537,8 @@ export interface DirectedStageProps {
    * run by the stage; mount the setter before the stage.
    */
   readonly driven?: boolean;
-  /** Everything in the home, for a raccoon who sits on something (`Blocking.rest`). */
-  readonly objects: readonly InteriorObjectDef[];
+  /** The home as the scene has it, with everything in it: what he sits on, and what he may not be stepped into. */
+  readonly room: InteriorDef;
   /** What the feet land on, for the footsteps. Wood unless the home says otherwise. */
   readonly floor?: SceneFloor;
   /** Lines as bubbles over heads; a film with captions and real voices leaves them out. */
@@ -539,7 +553,7 @@ export type StageActing = (id: CharacterId, motion: Motion) => void;
 /** Everything a directed scene puts in the home, to be mounted inside `HouseScene`. */
 export function DirectedStage({
   scene,
-  objects,
+  room,
   floor = 'wood',
   driven = false,
   bubbles = true,
@@ -548,13 +562,9 @@ export function DirectedStage({
   useEffect(() => {
     if (!driven) sceneClock.time = 0;
   }, [scene, driven]);
-  const locate = useMemo<Locate>(() => {
-    const byId = new Map(scene.cast.map((member) => [member.id, member.blocking]));
-    return (id): PlanPoint | undefined => {
-      const blocking = byId.get(id);
-      return blocking === undefined ? undefined : positionAt(blocking, sceneClock.time);
-    };
-  }, [scene.cast]);
+  const staged = useMemo(() => stageCast(scene, room), [scene, room]);
+  const locate = useCallback<Locate>((id) => staged.at(id, sceneClock.time), [staged]);
+  const { objects } = room;
   const urls = useMemo(
     () =>
       scene.cast
@@ -566,7 +576,7 @@ export function DirectedStage({
     <>
       <Director scene={scene} locate={locate} driven={driven} />
       <Sound scene={scene} floor={floor} />
-      <Doors scene={scene} />
+      <Doors scene={scene} objects={objects} />
       <FeetReading />
       <ModelBoundary name="directed cast" broken={<MarkReady />} fade={false}>
         <Ready urls={urls} />
@@ -575,10 +585,9 @@ export function DirectedStage({
         <Actor
           key={member.id}
           id={member.id}
-          blocking={member.blocking}
+          staged={staged}
           lines={scene.lines}
           objects={objects}
-          locate={locate}
           acting={acting}
         />
       ))}

@@ -58,6 +58,12 @@ beforeAll(async () => {
   }
 }, 120_000);
 
+/** Half the width of his head, at its widest either side. */
+function headHalf(body: PosedBody): number {
+  const neck = body.joint('mixamorigHead')?.elements[13] ?? 0;
+  return Math.max(...body.points.filter((v) => v.y > neck + 0.05).map((v) => Math.abs(v.x)));
+}
+
 function sat(id: CharacterId): PosedBody {
   const body = seated.get(id);
   if (body === undefined) throw new Error(`${id} was not loaded`);
@@ -89,6 +95,7 @@ describe.each(CAST)('$id in a seat', ({ id }) => {
     const table = SEAT_BODY[id];
     expect(table, 'a SEAT_BODY entry').toBeDefined();
     expect(Math.abs((table?.back ?? 0) - backDepth(sat(id))), 'back').toBeLessThan(0.012);
+    expect(Math.abs((table?.head ?? 0) - headHalf(sat(id))), 'head').toBeLessThan(0.012);
     lapOutline(sat(id)).forEach((r, i) => {
       expect(Math.abs((table?.lap[i] ?? 0) - r), `lap outline at ${i * 15} degrees`).toBeLessThan(
         0.012,

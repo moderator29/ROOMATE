@@ -10,9 +10,9 @@
 import { COAST_BEACH, COAST_BEACH_PEOPLE } from '@roomate/content';
 import { makeCitizens, type CrowdActivity, type CrowdPerson } from '@roomate/sim';
 import { hash2 } from '../../districts/noise.ts';
-import { BAR_DECK_Y, BAR_STOOLS, BAR_TABLES } from './BeachBar.tsx';
+import { BAR_STOOLS, BAR_TABLES } from './BeachBar.tsx';
 import { ICE_CREAM, beachDetails } from './beachDetails.ts';
-import { sandY, type BeachLayout } from './beachLayout.ts';
+import { BAR_DECK_Y, sandY, type BeachLayout } from './beachLayout.ts';
 
 const B = COAST_BEACH;
 const N = COAST_BEACH_PEOPLE;

@@ -645,8 +645,8 @@ export const FLAT_3B: ApartmentDef = {
       id: 'bin-bag',
       kind: 'bin-bag',
       room: 'kitchen',
-      x: 8.45,
-      z: 2.3,
+      x: 11.62,
+      z: 3.97,
       width: 0.45,
       depth: 0.45,
       height: 0.6,
@@ -685,17 +685,17 @@ export const FLAT_3B: ApartmentDef = {
       interactAt: { x: 4.2, z: 3.1, facing: 0 },
       /*
        * Two cushions and a lie-down, measured off the sofa the scene draws
-       * (our own low linen sofa, `rm-sofa-low-linen`): its seat cushions sit
-       * at 0.52 m, 65% of its height, their middles 0.48 m either side of
+       * (21 December, `seatSweep.test.ts` keeps it so): its seat cushions sit
+       * at 0.43 m, their middles 0.48 m either side of
        * the frame's centre, and the sofa is turned to face the television.
        * `interactAt` above is the floor in front — where a raccoon stands on
        * the way to one of these, never where it ends up.
        */
       restAt: [
-        { x: 3.72, z: 3.84, surfaceY: 0.52, facing: 180, pose: 'sit' },
-        { x: 4.68, z: 3.84, surfaceY: 0.52, facing: 180, pose: 'sit' },
+        { x: 3.72, z: 3.84, surfaceY: 0.43, facing: 180, pose: 'sit' },
+        { x: 4.68, z: 3.84, surfaceY: 0.43, facing: 180, pose: 'sit' },
         // A nap runs along the sofa, head on the left-hand arm.
-        { x: 3.35, z: 3.84, surfaceY: 0.52, facing: 90, pose: 'lie' },
+        { x: 3.35, z: 3.84, surfaceY: 0.43, facing: 90, pose: 'lie', pillowM: 0.19 },
       ],
     },
     {
@@ -1198,7 +1198,7 @@ export const FLAT_3B: ApartmentDef = {
       interactAt: { x: 2.25, z: 7.5, facing: 270 },
       // Head on the pillow, feet towards the foot of the bed. The quilt
       // the scene lays reaches 0.56 m and the pillow sits at z 6.88.
-      restAt: [{ x: 1.2, z: 6.88, surfaceY: 0.56, facing: 0, pose: 'lie' }],
+      restAt: [{ x: 1.2, z: 6.88, surfaceY: 0.56, facing: 0, pose: 'lie', pillowM: 0.12 }],
     },
     {
       id: 'rug-bedroom-a',
@@ -1351,7 +1351,7 @@ export const FLAT_3B: ApartmentDef = {
       interactAt: { x: 5.85, z: 7.5, facing: 90 },
       // Head on the pillow, feet towards the foot of the bed. The quilt
       // the scene lays reaches 0.56 m and the pillow sits at z 6.88.
-      restAt: [{ x: 6.8, z: 6.88, surfaceY: 0.56, facing: 0, pose: 'lie' }],
+      restAt: [{ x: 6.8, z: 6.88, surfaceY: 0.56, facing: 0, pose: 'lie', pillowM: 0.12 }],
     },
     {
       id: 'rug-bedroom-b',
@@ -2410,6 +2410,7 @@ export const FLAT_3B: ApartmentDef = {
       height: 0.8,
       rotation: 180,
       solid: true,
+      restAt: [{ x: 16.5, z: 3.79, surfaceY: 0.4, facing: 180, pose: 'sit' }],
     },
     {
       id: 'armchair-terrace',
@@ -2514,7 +2515,7 @@ export const FLAT_3B: ApartmentDef = {
       solid: true,
       verbs: ['use'],
       interactAt: { x: 13.65, z: 7.6, facing: 270 },
-      restAt: [{ x: 12.6, z: 8.62, surfaceY: 0.56, facing: 180, pose: 'lie' }],
+      restAt: [{ x: 12.6, z: 8.62, surfaceY: 0.56, facing: 180, pose: 'lie', pillowM: 0.12 }],
     },
     {
       id: 'bedside-c',

@@ -21,7 +21,7 @@ import {
   type Texture,
 } from 'three';
 import { COAST_BEACH } from '@roomate/content';
-import { sandY } from './beachLayout.ts';
+import { BAR_DECK_Y } from './beachLayout.ts';
 import { libraryParameters } from '../../../scene/materials/sharedMaterial.ts';
 
 const BAR = COAST_BEACH.bar;
@@ -29,8 +29,6 @@ const COPY = COAST_BEACH.copy;
 const BEACH_MENU = COAST_BEACH.menu;
 const TYPE = '"Baloo 2", "Nunito", system-ui, sans-serif';
 
-/** The deck's height above the sand at the bar's middle. */
-export const BAR_DECK_Y = sandY(BAR.x, BAR.z) + 0.22;
 /** Where the person serving stands, behind the counter, and the stools in front. */
 export const BAR_SERVER = { x: BAR.x - 1.2, z: BAR.z + 0.55 } as const;
 export const BAR_SECOND = { x: BAR.x + 1.6, z: BAR.z + 0.7 } as const;
@@ -40,6 +38,34 @@ export const BAR_STOOLS: readonly (readonly [number, number])[] = [-2.4, -1.2, 0
 export const BAR_TABLES: readonly (readonly [number, number])[] = [
   [BAR.x - 5.6, BAR.z - 2.6],
   [BAR.x + 5.6, BAR.z - 2.6],
+];
+
+/** The easel, the crates of empties and the cool box, from the middle of the bar. */
+const FRONT = -BAR.depth / 2;
+const EASEL = { x: -BAR.width / 2 - 0.4, z: FRONT - 1.1 } as const;
+const CRATES_Z = BAR.depth / 2 + 0.36;
+const CRATES_X = [BAR.width / 2 - 0.5, BAR.width / 2 - 1.12] as const;
+const COOL_BOX = { x: -BAR.width / 2 + 0.2, z: FRONT - 0.62 } as const;
+
+/** What stands round the bar and is walked round: its middle and half its size, world metres. */
+export const BAR_FURNITURE: readonly {
+  readonly what: string;
+  readonly x: number;
+  readonly z: number;
+  readonly halfX: number;
+  readonly halfZ: number;
+}[] = [
+  ...BAR_STOOLS.map(([x, z]) => ({ what: 'stool', x, z, halfX: 0.19, halfZ: 0.19 })),
+  ...BAR_TABLES.map(([x, z]) => ({ what: 'table', x, z, halfX: 0.42, halfZ: 0.42 })),
+  { what: 'easel', x: BAR.x + EASEL.x, z: BAR.z + EASEL.z, halfX: 0.33, halfZ: 0.2 },
+  { what: 'cool box', x: BAR.x + COOL_BOX.x, z: BAR.z + COOL_BOX.z, halfX: 0.38, halfZ: 0.28 },
+  ...CRATES_X.map((x) => ({
+    what: 'crates',
+    x: BAR.x + x,
+    z: BAR.z + CRATES_Z,
+    halfX: 0.28,
+    halfZ: 0.2,
+  })),
 ];
 
 function canvasTexture(
@@ -414,13 +440,13 @@ export function BeachBar(): React.JSX.Element {
       </group>
       {/* Crates of empties stacked at the back corner, waiting for the morning. */}
       {[
-        [w / 2 - 0.5, 0.15, 0],
-        [w / 2 - 0.5, 0.45, 0.04],
-        [w / 2 - 1.12, 0.15, -0.02],
+        [CRATES_X[0], 0.15, 0],
+        [CRATES_X[0], 0.45, 0.04],
+        [CRATES_X[1], 0.15, -0.02],
       ].map(([x, y, turn]) => (
         <group
           key={`crate-${String(x)}:${String(y)}`}
-          position={[x ?? 0, y ?? 0, d / 2 + 0.36]}
+          position={[x ?? 0, y ?? 0, CRATES_Z]}
           rotation-y={turn ?? 0}
         >
           <mesh material={m.coolBody} castShadow>
@@ -432,7 +458,7 @@ export function BeachBar(): React.JSX.Element {
         </group>
       ))}
       {/* A cool box on the deck by the counter's sea end, lid down, handle up. */}
-      <group position={[-w / 2 + 0.2, 0, front - 0.62]} rotation-y={0.2}>
+      <group position={[COOL_BOX.x, 0, COOL_BOX.z]} rotation-y={0.2}>
         <RoundedBox
           args={[0.7, 0.42, 0.46]}
           radius={0.04}
@@ -508,7 +534,7 @@ export function BeachBar(): React.JSX.Element {
         />
       </mesh>
       {/* The chalk menu on its easel by the corner. */}
-      <group position={[-w / 2 - 0.4, 0, front - 1.1]} rotation-y={0.5}>
+      <group position={[EASEL.x, 0, EASEL.z]} rotation-y={0.5}>
         <mesh material={m.menu} position={[0, 0.78, 0]} rotation-x={-0.12} castShadow>
           <boxGeometry args={[0.66, 0.88, 0.04]} />
         </mesh>

@@ -245,7 +245,7 @@ export function CoastSet(): React.JSX.Element {
         141.0 + lag,
         146.0 + lag,
         [
-          [-37.5 - lag, -24.5],
+          [-37.5 - lag * 3.4, -24.5],
           [to.x, to.z],
         ],
         end,

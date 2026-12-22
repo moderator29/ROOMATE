@@ -5,23 +5,26 @@
  * blocking writes where the actor is and what he is doing.
  */
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ModelBoundary } from '../scene/ModelBoundary.tsx';
 import { useFrame } from '@react-three/fiber';
 import type { Group } from 'three';
 import {
   REST,
   TAKE_OFF_LINES,
+  headRoom,
+  takeOffSetAt,
   takeOffLineSeconds,
   type CharacterClip,
   type CharacterId,
   type Expression,
 } from '@roomate/content';
+import { keepApart, stepAside } from '@roomate/sim';
 import { CharacterRig } from '../scene/CharacterRig.tsx';
 import { CharacterSunburn } from '../scene/lighting/characterEnv.ts';
 import { levelAt, voiceTakeLips, type VoiceEnvelope } from '../scene/face/lipFlap.ts';
 import type { Motion } from '../scene/motion.ts';
-import { filmSeconds } from './clock.ts';
+import { atFilmSeconds, filmSeconds } from './clock.ts';
 import { pendingStarted } from './loading.ts';
 
 /* ---------------------------------------------------------------- voices */
@@ -132,8 +135,18 @@ export function walk(
   }
 }
 
-/** Seats an actor: his backside on a surface `surfaceY` high, facing `facing`. */
-export function sit(m: Motion, x: number, surfaceY: number, z: number, facing: number): void {
+/**
+ * Seats an actor: his backside on a surface `surfaceY` high, facing `facing`,
+ * its front edge `front` metres ahead of the spot.
+ */
+export function sit(
+  m: Motion,
+  x: number,
+  surfaceY: number,
+  z: number,
+  facing: number,
+  front: number = REST.seat.frontM,
+): void {
   m.x = x;
   m.z = z;
   m.facing = facing;
@@ -144,6 +157,7 @@ export function sit(m: Motion, x: number, surfaceY: number, z: number, facing: n
     head: { x, z },
     facing,
     pose: 'sit',
+    front,
   };
 }
 
@@ -168,15 +182,68 @@ export function faceTo(m: Motion, x: number, z: number): void {
   m.facing = Math.atan2(x - m.x, z - m.z);
 }
 
-interface ActorsProps<K extends string> {
+/** What a set hands `<Actors>` to say who is on it and where they are. */
+export interface Blocked<K extends string> {
   readonly cast: Cast<K>;
   readonly who: Readonly<Record<K, CharacterId>>;
   /** Runs each frame before the rigs read their motion. */
   readonly direct: () => void;
-  /** Leaves some actors out, by key. */
-  readonly hidden?: readonly K[];
   /** Whether an actor is on stage at film second `t`; absent, always. */
   readonly present?: (k: K, t: number) => boolean;
+  /** Whether there is floor to stand on at a spot; absent, everywhere. */
+  readonly floor?: (x: number, z: number) => boolean;
+}
+
+/**
+ * Puts a cast where its set has them at a film second, each a step out of
+ * the others' way so nobody is inside anybody (`keepApart`). The set's own
+ * blocking is run through once, off the clock, to know who steps aside.
+ */
+export function castPlacer<K extends string>(
+  { cast, who, direct, present, floor }: Blocked<K>,
+  from: number,
+  to: number,
+): (t: number) => void {
+  const keys = Object.keys(cast) as K[];
+  const plan = keepApart(
+    from,
+    to,
+    (t) =>
+      atFilmSeconds(t, () => {
+        direct();
+        return keys
+          .filter((k) => present?.(k, t) !== false)
+          .map((k) => {
+            const { x, z, facing, clip, action, rest } = cast[k];
+            const seat = rest ?? null;
+            const head = headRoom(who[k], clip ?? action, seat !== null);
+            if (seat === null) return { id: k, x, z, facing, head, held: false };
+            const { origin, facing: faces } = seat;
+            return { id: k, x: origin.x, z: origin.z, facing: faces, head, held: true };
+          });
+      }),
+    floor,
+  );
+  const stepped = new Map<K, { readonly x: number; readonly z: number }>();
+  return (t) => {
+    /* Back on their marks first: a set may leave an actor where he was. */
+    for (const [k, aside] of stepped) {
+      cast[k].x -= aside.x;
+      cast[k].z -= aside.z;
+    }
+    direct();
+    for (const k of keys) {
+      const aside = stepAside(plan, k, t);
+      stepped.set(k, aside);
+      cast[k].x += aside.x;
+      cast[k].z += aside.z;
+    }
+  };
+}
+
+interface ActorsProps<K extends string> extends Blocked<K> {
+  /** Leaves some actors out, by key. */
+  readonly hidden?: readonly K[];
   /** How far above the set's floor an actor stands, metres (sand, a tram floor). */
   readonly lift?: (k: K, t: number) => number;
   /** Each actor's sunburn, 0 to 1, at film second `t`. */
@@ -190,14 +257,27 @@ export function Actors<K extends string>({
   direct,
   hidden = [],
   present,
+  floor,
   lift,
   burn,
 }: ActorsProps<K>): React.JSX.Element {
   const groups = useMemo(() => new Map<K, Group>(), []);
   useLips();
+  /* A set's blocking is the same function of the film's clock at every render, so it is read once. */
+  const blocked = useRef({
+    cast,
+    who,
+    direct,
+    ...(present === undefined ? {} : { present }),
+    ...(floor === undefined ? {} : { floor }),
+  });
+  const place = useMemo(() => {
+    const { from, to } = takeOffSetAt(filmSeconds());
+    return castPlacer(blocked.current, from, to);
+  }, []);
   useFrame(() => {
-    direct();
     const t = filmSeconds();
+    place(t);
     for (const k of Object.keys(cast) as K[]) {
       cast[k].talk = voiceLevel(who[k], t);
       const g = groups.get(k);

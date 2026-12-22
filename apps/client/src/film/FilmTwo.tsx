@@ -14,6 +14,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { CatmullRomCurve3, PerspectiveCamera, Vector3 } from 'three';
 import { pitch2Shot, type Pitch2Shot, type Pitch2Stage } from '@roomate/content';
 import { layBeats } from '@roomate/sim';
+import { trainFloor } from './trainFloor.ts';
 import { blockScene, type StagePose } from '../comedy/gate/blocking.ts';
 import { StagedCast, type StagedActor } from '../comedy/gate/StagedCast.tsx';
 import { useHudHidden } from '../hud/hudHidden.ts';
@@ -195,8 +196,15 @@ function ShotScene({
   const blocking = useMemo(() => {
     if (scene === undefined) return null;
     const laid = layBeats(scene.beats, { cast: scene.roles, level: 0 });
-    return blockScene(laid.directions, scene, { objects: [], rooms: [] }, laid.endMs);
-  }, [scene]);
+    return blockScene(
+      laid.directions,
+      scene,
+      null,
+      laid.endMs,
+      undefined,
+      shot.id === 'train-door' ? trainFloor : undefined,
+    );
+  }, [scene, shot.id]);
   if (scene === undefined || blocking === null) return null;
   return (
     <StagedCast

@@ -84,7 +84,7 @@ function seat(
   return piece(id, 'chair', room, at, [0.46, 0.46, 0.86], facing, {
     verbs: ['use'],
     interactAt: { x: stand[0], z: stand[1], facing: (facing + 180) % 360 },
-    restAt: [{ x, z, surfaceY: 0.46, facing, pose: 'sit' }],
+    restAt: [{ x, z, surfaceY: 0.49, facing, pose: 'sit' }],
   });
 }
 
@@ -216,15 +216,15 @@ export const DUPLEX_GROUND: InteriorDef = {
       verbs: ['use'],
       interactAt: { x: 3.2, z: 2.6, facing: 90 },
       restAt: [
-        { x: 4.3, z: 3.44, surfaceY: 0.52, facing: 180, pose: 'sit' },
-        { x: 5.4, z: 3.44, surfaceY: 0.52, facing: 180, pose: 'sit' },
-        { x: 3.9, z: 3.44, surfaceY: 0.52, facing: 90, pose: 'lie' },
+        { x: 4.3, z: 3.44, surfaceY: 0.43, facing: 180, pose: 'sit' },
+        { x: 5.4, z: 3.44, surfaceY: 0.43, facing: 180, pose: 'sit' },
+        { x: 3.9, z: 3.44, surfaceY: 0.43, facing: 90, pose: 'lie', pillowM: 0.19 },
       ],
     }),
     piece('armchair', 'armchair', 'living', [6.45, 1.95], [0.75, 0.75, 0.8], 270, {
       verbs: ['use'],
       interactAt: { x: 6.45, z: 3.0, facing: 0 },
-      restAt: [{ x: 6.4, z: 1.95, surfaceY: 0.42, facing: 270, pose: 'sit' }],
+      restAt: [{ x: 6.4, z: 1.95, surfaceY: 0.46, facing: 270, pose: 'sit' }],
     }),
     piece('bookcase', 'bookcase', 'living', [2.85, 1.5], [1.1, 0.34, 1.8], 90),
     piece('plant-living', 'potted-tree', 'living', [2.95, 3.9], [0.5, 0.5, 1.6]),
@@ -432,7 +432,7 @@ export const DUPLEX_UPPER: InteriorDef = {
     piece('bed-main', 'bed', 'main', [4.8, 1.2], [1.6, 2.0, 0.6], 0, {
       verbs: ['use'],
       interactAt: { x: 4.8, z: 2.75, facing: 180 },
-      restAt: [{ x: 4.8, z: 0.58, surfaceY: 0.56, facing: 0, pose: 'lie' }],
+      restAt: [{ x: 4.8, z: 0.58, surfaceY: 0.56, facing: 0, pose: 'lie', pillowM: 0.13 }],
     }),
     piece('bedside-1', 'side-table', 'main', [3.65, 0.35], [0.4, 0.4, MOUNT.bedside]),
     piece('bedside-2', 'side-table', 'main', [5.95, 0.35], [0.4, 0.4, MOUNT.bedside]),
@@ -454,7 +454,7 @@ export const DUPLEX_UPPER: InteriorDef = {
     piece('bed-kids', 'bed', 'kids', [11.35, 1.2], [1.0, 2.0, 0.5], 0, {
       verbs: ['use'],
       interactAt: { x: 10.4, z: 1.6, facing: 90 },
-      restAt: [{ x: 11.35, z: 0.58, surfaceY: 0.48, facing: 0, pose: 'lie' }],
+      restAt: [{ x: 11.35, z: 0.58, surfaceY: 0.48, facing: 0, pose: 'lie', pillowM: 0.2 }],
     }),
     piece('desk-kids', 'desk', 'kids', [8.0, 0.4], [1.1, 0.55, MOUNT.desk], 0, {
       verbs: ['use'],
@@ -479,8 +479,8 @@ export const DUPLEX_UPPER: InteriorDef = {
       verbs: ['use'],
       interactAt: { x: 4.6, z: 7.6, facing: 0 },
       restAt: [
-        { x: 4.15, z: 8.39, surfaceY: 0.51, facing: 180, pose: 'sit' },
-        { x: 5.05, z: 8.39, surfaceY: 0.51, facing: 180, pose: 'sit' },
+        { x: 4.15, z: 8.39, surfaceY: 0.43, facing: 180, pose: 'sit' },
+        { x: 5.05, z: 8.39, surfaceY: 0.43, facing: 180, pose: 'sit' },
       ],
     }),
     // Turned to the TV, so it is sat in from the open floor, not the corner by the side table.

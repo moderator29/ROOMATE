@@ -15,8 +15,15 @@
  */
 
 import { useEffect, useRef } from 'react';
-import { clampPosition, positionFromPinch, positionFromWheel, touchSpan } from './zoomGesture.ts';
+import {
+  clampPosition,
+  pinchFingers,
+  positionFromPinch,
+  positionFromWheel,
+  touchSpan,
+} from './zoomGesture.ts';
 import { isTyping } from './typing.ts';
+import { inputSuspended, onRest } from './lifecycle.ts';
 
 /** Where the player has put the camera on the ladder, and whether they are moving it. */
 export interface ZoomGesture {
@@ -59,30 +66,41 @@ export function useZoomGesture(
       moved(positionFromWheel(state.position, event.deltaY, event.ctrlKey, topIndex()));
     };
 
+    /*
+     * Only the fingers that landed on the canvas are counted. `touches` is
+     * every finger on the glass, so a thumb on the stick and one finger
+     * turning the camera were two touches, and the gap between them was read
+     * as a pinch: the camera zoomed while the player walked and looked round.
+     */
     const onTouchStart = (event: TouchEvent): void => {
-      if (event.touches.length !== 2) {
+      const fingers = pinchFingers([...event.targetTouches]);
+      if (fingers === null) {
         startSpan = 0;
         state.gesturing = false;
         return;
       }
-      startSpan = touchSpan([...event.touches]);
+      startSpan = touchSpan(fingers);
       startPosition = state.position;
       state.gesturing = true;
     };
 
     const onTouchMove = (event: TouchEvent): void => {
-      if (event.touches.length !== 2 || startSpan === 0) return;
+      if (startSpan === 0) return;
+      const fingers = pinchFingers([...event.targetTouches]);
+      if (fingers === null) return;
       event.preventDefault();
-      moved(positionFromPinch(startPosition, startSpan, touchSpan([...event.touches]), topIndex()));
+      moved(positionFromPinch(startPosition, startSpan, touchSpan(fingers), topIndex()));
     };
 
     const onTouchEnd = (): void => {
       startSpan = 0;
       state.gesturing = false;
     };
+    const stopRest = onRest(onTouchEnd);
 
     /** A whole level at a time, for a keyboard. */
     const onKey = (event: KeyboardEvent): void => {
+      if (inputSuspended()) return;
       if (event.metaKey || event.ctrlKey || event.altKey || isTyping(event.target)) return;
       const step = event.key === '+' || event.key === '=' ? -1 : event.key === '-' ? 1 : 0;
       if (step === 0) return;
@@ -96,6 +114,7 @@ export function useZoomGesture(
     element.addEventListener('touchcancel', onTouchEnd, { passive: true });
     window.addEventListener('keydown', onKey);
     return () => {
+      stopRest();
       element.removeEventListener('wheel', onWheel);
       element.removeEventListener('touchstart', onTouchStart);
       element.removeEventListener('touchmove', onTouchMove);

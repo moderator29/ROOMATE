@@ -5,6 +5,7 @@
  */
 
 import { NEWS } from '../copy/story.ts';
+import { cx } from '../../ui/cx.ts';
 import { SectionHead } from './SectionHead.tsx';
 import shared from './sections.module.css';
 import styles from './news.module.css';
@@ -18,8 +19,8 @@ function isFresh(dateTime: string): boolean {
 
 export function News(): React.JSX.Element {
   return (
-    <section id="s-news" className={shared.section} aria-labelledby="news-title">
-      <div className={shared.inner}>
+    <section id="s-news" className={cx(shared.section, styles.news)} aria-labelledby="news-title">
+      <div className={cx(shared.inner, styles.inner)}>
         <SectionHead id="news-title" title={NEWS.title} />
         {NEWS.items.map((item, index) => (
           <details key={item.id} name="news" className={styles.item} open={index === 0}>

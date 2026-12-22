@@ -1,14 +1,15 @@
 /**
  * Three in the morning: the questions people lie awake with. Choosing one
- * opens the fridge, and the answer is on the back wall, in the light, above
- * four shelves that say who lives here. On a wide screen the fridge stands
- * beside the questions; on a phone it opens under the one that was asked.
+ * opens the fridge: a dark room, one tall beam of light with the answer in
+ * it, and whoever was already standing there. On a wide screen the light
+ * fills the right side; on a phone it opens under the question.
  */
 
 import { useState } from 'react';
 import { cx } from '../../ui/cx.ts';
 import { FAQ, FAQ_ON_LANDING } from '../copy/faq.ts';
 import { FAQ_BLOCK } from '../copy/story.ts';
+import { CUTOUT } from '../media/landingPictures.ts';
 import { SiteLink } from '../SiteLink.tsx';
 import { SectionHead } from './SectionHead.tsx';
 import shared from './sections.module.css';
@@ -17,6 +18,9 @@ import styles from './faq.module.css';
 const ITEMS = FAQ.flatMap((group) => group.items).filter((item) =>
   FAQ_ON_LANDING.includes(item.id),
 );
+
+/** Who is found at the fridge, question by question. */
+const AWAKE = ['freeloader', 'nightowl', 'bosslady', 'boss'] as const;
 
 export function FaqBlock(): React.JSX.Element {
   const [open, setOpen] = useState(ITEMS[0]?.id);
@@ -29,7 +33,7 @@ export function FaqBlock(): React.JSX.Element {
       <div className={shared.inner}>
         <SectionHead id="faq-title" title={FAQ_BLOCK.title} className={styles.head} />
         <ul className={styles.list}>
-          {ITEMS.map((item) => {
+          {ITEMS.map((item, index) => {
             const on = item.id === open;
             return (
               <li key={item.id}>
@@ -46,20 +50,19 @@ export function FaqBlock(): React.JSX.Element {
                     {item.question}
                   </button>
                 </h3>
-                <div id={`faq-${item.id}`} className={styles.fridge} hidden={!on}>
-                  <span className={styles.door} aria-hidden="true">
-                    <i />
-                    <i />
-                    <i />
-                  </span>
-                  <div className={styles.inside}>
-                    <div className={styles.answer}>
-                      {item.answer.map((line) => (
-                        <p key={line}>{line}</p>
-                      ))}
-                    </div>
-                    <Shelves />
+                <div id={`faq-${item.id}`} className={styles.light} hidden={!on}>
+                  <div className={styles.answer}>
+                    {item.answer.map((line) => (
+                      <p key={line}>{line}</p>
+                    ))}
                   </div>
+                  <img
+                    className={styles.caught}
+                    src={CUTOUT(AWAKE[index % AWAKE.length] ?? AWAKE[0])}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                  />
                 </div>
               </li>
             );
@@ -70,23 +73,5 @@ export function FaqBlock(): React.JSX.Element {
         </SiteLink>
       </div>
     </section>
-  );
-}
-
-/** Whose shelf is whose. The player's is the empty one. */
-function Shelves(): React.JSX.Element {
-  return (
-    <ul className={styles.shelves} aria-label={FAQ_BLOCK.shelves}>
-      {FAQ_BLOCK.shelf.map((shelf) => (
-        <li key={shelf.id} className={styles.shelf}>
-          <span className={styles.food} aria-hidden="true">
-            {shelf.food.map((kind, index) => (
-              <i key={`${kind}-${String(index)}`} className={styles[kind]} />
-            ))}
-          </span>
-          <span className={styles.label}>{shelf.label}</span>
-        </li>
-      ))}
-    </ul>
   );
 }

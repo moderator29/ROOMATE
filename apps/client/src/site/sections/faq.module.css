@@ -44,53 +44,22 @@
   }
 }
 
-/* ---------- The fridge ---------- */
+/* ---------- The light ---------- */
 
-.fridge {
+.light {
   position: relative;
-  margin: 8px 34px 28px 0;
+  min-height: 300px;
+  padding: 26px var(--site-gutter) 176px;
+  margin: 6px calc(-1 * var(--site-gutter)) 24px;
+  background: linear-gradient(var(--site-snow), var(--site-pearl-light) 60%);
   color: var(--site-ink);
-}
-
-/* The cabinet: cold steel round a lit box. */
-.inside {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  border: 12px solid var(--site-noon-shade);
-  border-radius: 20px;
-  background: var(--site-pearl-light);
-  animation: light var(--motion-smooth) var(--ease-enter);
-}
-
-/* The door, swung out to the right, with its three racks. */
-.door {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-evenly;
-  width: 120px;
-  border: 10px solid var(--site-noon-shade);
-  border-radius: 0 18px 18px 0;
-  background: var(--site-snow-shade);
-  transform: perspective(900px) rotateY(58deg);
-  transform-origin: 0 50%;
-  animation: swing var(--motion-cinema) var(--ease-enter);
-}
-
-.door i {
-  height: 16%;
-  background: var(--site-noon);
-  border-top: 6px solid var(--site-noon-shade);
+  overflow: hidden;
+  animation: open var(--motion-cinema) var(--ease-enter);
 }
 
 .answer {
-  flex: 1;
-  padding: clamp(20px, 2.4vw, 44px);
-  font-size: clamp(1.0625rem, 1.55vw, 1.75rem);
+  max-width: 34rem;
+  font-size: clamp(1.0625rem, 1.5vw, 1.75rem);
   font-weight: 600;
   line-height: 1.38;
 }
@@ -103,134 +72,76 @@
   margin-top: 0.7em;
 }
 
-.shelves {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  padding: 0;
-  margin: 0;
-  list-style: none;
+/* Cut off at the waist by the edge of the light: they are nearer than it is. */
+.caught {
+  position: absolute;
+  right: 4%;
+  bottom: -150px;
+  width: 232px;
+  height: auto;
+  animation: caught var(--motion-cinema) var(--ease-enter);
 }
 
-/* One glass shelf: what stands on it, and whose it is on the edge. */
-.shelf {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  min-height: clamp(96px, 9vw, 150px);
-}
-
-.food {
-  display: flex;
-  align-items: flex-end;
-  gap: 8px;
-  height: clamp(56px, 6vw, 112px);
-  padding: 0 clamp(14px, 1.6vw, 28px);
-}
-
-.food i {
-  display: block;
-  width: 1.9em;
-  font-size: clamp(14px, 1.5vw, 28px);
-}
-
-.label {
-  padding: 6px clamp(14px, 1.6vw, 28px) 7px;
-  background: var(--site-noon);
-  font-size: var(--site-t-caption);
-  font-weight: 750;
-  line-height: 1.2;
-}
-
-.milk {
-  height: 3.6em;
-  background: linear-gradient(var(--site-evening) 0 40%, var(--site-noon-shade) 40%);
-  clip-path: polygon(0 24%, 50% 0, 100% 24%, 100% 100%, 0 100%);
-}
-
-.jar {
-  height: 2.2em;
-  border-top: 0.5em solid var(--site-ink);
-  border-radius: 0.3em;
-  background: var(--site-dusk-shade);
-}
-
-.food .pizza {
-  width: 5em;
-  height: 0.9em;
-  background: var(--site-plaster-shade);
-  border-top: 0.2em solid var(--site-dusk);
-}
-
-.tub {
-  height: 1.5em;
-  background: var(--site-dusk);
-  border-top: 0.4em solid var(--site-ink);
-  border-radius: 0 0 0.5em 0.5em;
-}
-
-.can {
-  height: 2.4em;
-  border-radius: 0.25em;
-  background: linear-gradient(
-    var(--site-evening) 55%,
-    var(--site-dusk) 55% 78%,
-    var(--site-evening) 78%
-  );
-}
-
-@keyframes swing {
+/* The door swings and the light widens from its hinge. */
+@keyframes open {
   from {
-    transform: perspective(900px) rotateY(150deg);
+    clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%);
   }
 }
 
-@keyframes light {
+@keyframes caught {
   from {
-    opacity: 0.25;
+    transform: translateX(46%);
   }
 }
 
 @media (min-width: 960px) {
+  .kitchen {
+    display: flex;
+    align-items: center;
+    min-height: 100svh;
+    padding-top: 72px;
+    padding-bottom: calc(var(--site-dock) + 24px);
+  }
+
   .head {
-    max-width: 46%;
+    max-width: 44%;
   }
 
   .list {
-    min-height: clamp(420px, 32vw, 620px);
+    position: static;
   }
 
   .ask {
-    width: 42%;
+    width: 44%;
   }
 
   .question {
-    padding: clamp(12px, 1.2vw, 22px) 0;
+    padding: clamp(8px, 1vw, 20px) 0;
+    font-size: clamp(1.375rem, 2.2vw, 2.75rem);
   }
 
-  /* It stands on the floor of the room, taller than the questions. */
-  .fridge {
+  .light {
     position: absolute;
-    top: calc(-1 * clamp(200px, 19vw, 370px));
-    right: clamp(90px, 7vw, 130px);
+    top: 0;
+    right: 0;
     bottom: 0;
-    left: 50%;
+    left: 46%;
+    padding: clamp(72px, 13svh, 170px) var(--site-gutter) 0 17%;
     margin: 0;
+    clip-path: polygon(22% 0, 100% 0, 100% 100%, 0 100%);
   }
 
-  .inside {
-    height: 100%;
-    border-width: 18px;
-  }
-
-  .door {
-    width: 220px;
-    border-width: 16px;
+  .caught {
+    right: 6%;
+    bottom: calc(var(--site-dock) - 24px);
+    width: min(34svh, 24vw);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .door,
-  .inside {
+  .light,
+  .caught {
     animation: none;
   }
 }

@@ -13,7 +13,13 @@ import { cx } from '../../ui/cx.ts';
 import { vars } from '../../ui/style.ts';
 import { FLAT } from '../copy/story.ts';
 import { span, useScene } from '../day/useScene.ts';
-import { FACADE, FACADE_GLASS, FLAT_ROOM, FLAT_SPOTS } from '../media/landingPictures.ts';
+import {
+  FACADE,
+  FACADE_GLASS,
+  FLAT_FIRST,
+  FLAT_ROOM,
+  FLAT_SPOTS,
+} from '../media/landingPictures.ts';
 import { placed } from '../media/place.ts';
 import place from '../media/place.module.css';
 import scene from '../media/scene.module.css';
@@ -46,9 +52,12 @@ export function Flat(): React.JSX.Element {
     front.style.transformOrigin = `${x.toFixed(1)}px ${y.toFixed(1)}px`;
     front.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${size.toFixed(4)})`;
     front.style.visibility = walk >= 1 ? 'hidden' : 'visible';
-    back.style.transform = `scale(${(1.35 - 0.35 * walk).toFixed(4)})`;
-    /* Somebody inside switches the light on as the reader looks up. */
-    pane.style.setProperty('--dark', (0.86 * (1 - span(p, 0.02, 0.1))).toFixed(3));
+    /* Whoever is at the window stays in it, and the room slides to its place as it opens. */
+    const [fx, fy] = FLAT_FIRST[view.clientWidth > view.clientHeight ? 'wide' : 'tall'];
+    const slide = 1 - walk;
+    const sx = (front.offsetLeft + x - back.offsetLeft - (fx / 100) * back.offsetWidth) * slide;
+    const sy = (front.offsetTop + y - back.offsetTop - (fy / 100) * back.offsetHeight) * slide;
+    back.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0)`;
     setInside(p > 0.7);
   });
 

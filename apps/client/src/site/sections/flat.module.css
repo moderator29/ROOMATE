@@ -51,15 +51,6 @@
     linear-gradient(var(--site-plaster), var(--site-plaster)) 50% 33% / 100% 3.4% no-repeat;
 }
 
-.glass::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: var(--site-ink);
-  opacity: var(--dark, 0);
-}
-
 /* Painted straight on the wall, so it goes past the reader's shoulder. */
 .paint {
   position: absolute;

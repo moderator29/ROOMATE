@@ -92,7 +92,12 @@
 
 /* Somebody is in: a warm wall, curtains, and whoever it is against the light. */
 .available .room {
-  background: radial-gradient(circle at 50% 30%, var(--site-pearl-light), var(--site-gold) 78%);
+  background: radial-gradient(
+    circle at 50% 30%,
+    var(--site-pearl-light),
+    var(--site-plaster) 55%,
+    var(--site-plaster-shade)
+  );
 }
 
 .available .room::before,
@@ -135,7 +140,12 @@
   background:
     repeating-linear-gradient(var(--site-evening) 0 6cqh, var(--site-evening-shade) 6cqh 7cqh) 0 0 /
       100% 63% no-repeat,
-    radial-gradient(circle at 50% 76%, var(--site-snow) 0 4cqw, var(--site-gold) 5cqw);
+    radial-gradient(
+      circle at 50% 76%,
+      var(--site-snow) 0 4cqw,
+      var(--site-pearl-light) 5cqw,
+      var(--site-plaster-shade) 60cqw
+    );
 }
 
 /* The blind that comes down with the answer written on it. */
@@ -176,7 +186,7 @@
 }
 
 .available .status {
-  color: var(--site-gold);
+  color: var(--site-plaster);
 }
 
 @media (hover: hover) {

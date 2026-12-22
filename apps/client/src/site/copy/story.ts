@@ -207,7 +207,7 @@ export const NEWS = {
       dateTime: '2026-12-21',
       title: 'Hold your phone however you like',
       body: 'The game now plays upright. Turn the phone sideways if you want more city.',
-      image: '/media/landing/flat-wide.webp',
+      image: '/media/reel/flat.webp',
     },
     {
       id: 'sleet',
@@ -215,7 +215,7 @@ export const NEWS = {
       dateTime: '2026-12-16',
       title: 'Sleet comes to the city',
       body: 'Rain and snow now fall together, the streets go wet and grey, and nobody owns the right coat.',
-      image: '/media/clips/snow.webp',
+      image: '/media/landing/hero-wide.webp',
     },
     {
       id: 'travel',
@@ -223,7 +223,7 @@ export const NEWS = {
       dateTime: '2026-12-16',
       title: 'Seats at raccoon knee height',
       body: 'Trains and planes now seat every raccoon at its own size, from the check-in desk to the window seat.',
-      image: '/media/world/airport.webp',
+      image: '/media/reel/gate.webp',
     },
     {
       id: 'bosslady',
@@ -266,13 +266,6 @@ export const EARLY = {
 export const FAQ_BLOCK = {
   title: 'Questions people ask at 3am',
   all: 'Read every answer',
-  shelves: 'Whose shelf is whose',
-  shelf: [
-    { id: 'lady', label: 'BOSS LADY. Hands off.', food: ['milk', 'tub', 'tub'] },
-    { id: 'free', label: 'Freeloader (all of it)', food: ['pizza', 'jar'] },
-    { id: 'owl', label: 'Night Owl', food: ['can', 'can', 'can'] },
-    { id: 'you', label: 'You', food: [] },
-  ],
 } as const;
 
 export const FINAL = {

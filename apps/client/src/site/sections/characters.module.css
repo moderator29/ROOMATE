@@ -464,7 +464,9 @@
   }
 
   .name {
-    font-size: min(30rem, 24vw, calc(140vw / var(--letters)));
+    top: auto;
+    bottom: 5%;
+    font-size: min(30rem, 24vw, calc(150vw / var(--letters)));
   }
 
   .body {

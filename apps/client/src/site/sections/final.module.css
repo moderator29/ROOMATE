@@ -39,7 +39,9 @@
   display: flex;
   align-items: center;
   width: calc(50% + 0.5px);
-  background: var(--site-evening);
+  background:
+    linear-gradient(transparent 55%, color-mix(in srgb, var(--site-night-1) 55%, transparent)),
+    var(--site-evening);
   color: var(--site-gold);
   backface-visibility: hidden;
 }
@@ -47,7 +49,7 @@
 .left {
   left: 0;
   justify-content: flex-end;
-  box-shadow: inset -4px 0 0 var(--site-night-1);
+  box-shadow: inset -3px 0 0 var(--site-sunrise);
   transform-origin: 0 50%;
 }
 
@@ -56,8 +58,37 @@
   transform-origin: 100% 50%;
 }
 
+/* Four recessed panels, lit from the crack between the doors. */
+.left::before,
+.right::before,
+.left::after,
+.right::after {
+  position: absolute;
+  right: 13%;
+  left: 13%;
+  box-shadow:
+    inset 0 0 0 2px var(--site-night-1),
+    inset 0 14px 22px -8px var(--site-night-1),
+    0 3px 0 0 var(--site-evening-shade);
+  content: '';
+}
+
+.left::before,
+.right::before {
+  top: 8%;
+  bottom: 71%;
+}
+
+.left::after,
+.right::after {
+  top: 71%;
+  bottom: 14%;
+}
+
 .left b,
 .right b {
+  position: relative;
+  z-index: 1;
   font-size: min(46vw, 92svh);
   font-stretch: var(--site-wide);
   font-weight: 900;

@@ -482,7 +482,7 @@ export const SEED_PLACES: readonly SeedPlace[] = [
   },
   ...FLAT_ROOMS,
   /* Behind the flag: no map, search or taxi can offer the loft until it is whole. */
-  ...(HOME_FLAG.live === 'loft' ? [LOFT_PLACE] : []),
+  ...(HOME_FLAG.live !== 'flat' ? [LOFT_PLACE] : []),
   /*
    * The neighbours. Their doors are real, drawn on the landing, and shut.
    * `closed` is the status that lets them exist honestly: the map draws them

@@ -24,12 +24,24 @@ import type {
 } from '../apartment/types.js';
 import type { HomeShell } from '../interior/shell.js';
 
-/** Which home the front door opens on. `flat` until the loft is furnished and passed. */
+/**
+ * Who the front door opens on the loft for:
+ * - `flat`: nobody, the old flat stays the home for everyone;
+ * - `alone`: players on their own. A shared flat keeps the old one, because
+ *   the server cannot hold the loft yet and it must never open half working;
+ * - `everyone`: once the server serves `loft-3b` too.
+ */
+export type HomeLive = 'flat' | 'alone' | 'everyone';
+
 export const HOME_FLAG: {
   readonly query: string;
   readonly loft: string;
-  readonly live: 'flat' | 'loft';
+  readonly live: HomeLive;
 } = { query: 'home', loft: 'loft-3b', live: 'flat' };
+
+/** Whether this player's home is the loft: `shared` is a flat with other people in it. */
+export const loftIsHome = (shared: boolean, live: HomeLive = HOME_FLAG.live): boolean =>
+  live === 'everyone' || (live === 'alone' && !shared);
 
 /**
  * The raccoon cut, in metres. The figures are lane bodies' (`REST.seat.cut`

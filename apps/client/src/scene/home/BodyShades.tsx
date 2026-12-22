@@ -11,11 +11,11 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { type InstancedMesh, Matrix4, MeshBasicMaterial, PlaneGeometry } from 'three';
 import { bodiesHere } from '../bodiesHere.ts';
-import { featherMap } from './featherMap.ts';
+import { shadeMap } from './featherMap.ts';
 
 const MOST = 12;
 /** Metres across, how far off the floor (over a rug's pile), and how dark. */
-const SHADE = { across: 0.82, y: 0.017, dark: 0.85, colour: '#1a100a' } as const;
+const SHADE = { across: 0.92, y: 0.017, dark: 0.7, colour: '#1a100a' } as const;
 
 const place = new Matrix4();
 
@@ -30,7 +30,7 @@ export function BodyShades(): React.JSX.Element {
     () =>
       new MeshBasicMaterial({
         color: SHADE.colour,
-        alphaMap: featherMap(),
+        alphaMap: shadeMap(),
         transparent: true,
         opacity: SHADE.dark,
         depthWrite: false,

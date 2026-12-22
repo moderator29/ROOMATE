@@ -103,7 +103,7 @@ export const INTERIORS: Readonly<Record<string, InteriorDef>> = {
   /* The showcase homes, Lane 26: `homes/places.ts`. */
   ...HOME_INTERIORS,
   /* The rebuilt home, behind its flag (`homes/loft-3b.ts`). */
-  ...(HOME_FLAG.live === 'loft' ? { [LOFT_UNIT]: LOFT_3B } : {}),
+  ...(HOME_FLAG.live !== 'flat' ? { [LOFT_UNIT]: LOFT_3B } : {}),
   ...HOME_GROUNDS,
   ...LANDLORD_INTERIORS,
 };

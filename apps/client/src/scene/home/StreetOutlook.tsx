@@ -291,7 +291,15 @@ function clouds(light: SkyState): BufferGeometry {
   return geometry;
 }
 
-export function StreetOutlook({ hour }: { readonly hour: number }): React.JSX.Element {
+/**
+ * The hour it is outside, for a clock that says `clock`. In winter the light
+ * runs ahead of the clock; when the shared helper for that (`lightHour`,
+ * `world/winter/light.ts`) reaches the base, it is asked here and nowhere else.
+ */
+const outdoorHour = (clock: number): number => clock;
+
+export function StreetOutlook({ hour: clock }: { readonly hour: number }): React.JSX.Element {
+  const hour = outdoorHour(clock);
   const evening = eveningShare(hour);
   const [town, bank] = useMemo(() => {
     const light = skyAt(hour, [0, 0]);

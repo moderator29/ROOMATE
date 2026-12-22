@@ -8,10 +8,10 @@
 import { useEffect, useMemo } from 'react';
 import { BufferAttribute, BufferGeometry, MeshBasicMaterial } from 'three';
 import type { InteriorObjectDef } from '@roomate/content';
-import { featherMap } from './featherMap.ts';
+import { shadeMap } from './featherMap.ts';
 
 /** How much wider than the piece, how far off the floor, how dark. */
-const SHADE = { spread: 1.55, y: 0.0165, dark: 0.62, colour: '#1a100a' } as const;
+const SHADE = { spread: 1.42, y: 0.0165, dark: 0.6, colour: '#1a100a' } as const;
 /** Lower or smaller than this a thing is lying on the floor, not standing on it. Metres. */
 const STANDS = { height: 0.06, area: 0.03 } as const;
 
@@ -65,7 +65,7 @@ export function ObjectShades({
     () =>
       new MeshBasicMaterial({
         color: SHADE.colour,
-        alphaMap: featherMap(),
+        alphaMap: shadeMap(),
         transparent: true,
         opacity: SHADE.dark,
         depthWrite: false,

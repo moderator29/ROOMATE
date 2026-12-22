@@ -3,7 +3,7 @@ import { roomWays, wallFaces } from '../interior/wallFaces.js';
 import { eveningShare, homeLightAt, lampAt, ROOM_LAMPS_DRAWN } from '../interior/shell.js';
 import { INTERIORS } from '../building/index.js';
 import { LOFT_PLACE, LOFT_UNIT, SEED_PLACES } from '../city/places.js';
-import { HOME_FLAG, LOFT_3B, LOFT_CUT } from './loft-3b.js';
+import { HOME_FLAG, LOFT_3B, LOFT_CUT, loftIsHome } from './loft-3b.js';
 
 const shell = LOFT_3B.shell;
 if (shell === undefined) throw new Error('the loft has lost its shell');
@@ -88,8 +88,14 @@ describe('the loft in the world', () => {
     expect(LOFT_PLACE.line.split(' ').length).toBeLessThanOrEqual(12);
   });
 
+  it('can open for players on their own before it opens for a shared flat', () => {
+    expect([loftIsHome(false, 'flat'), loftIsHome(true, 'flat')]).toEqual([false, false]);
+    expect([loftIsHome(false, 'alone'), loftIsHome(true, 'alone')]).toEqual([true, false]);
+    expect([loftIsHome(false, 'everyone'), loftIsHome(true, 'everyone')]).toEqual([true, true]);
+  });
+
   it('is offered to nobody while the flag is on the flat', () => {
-    const live = HOME_FLAG.live === 'loft';
+    const live = HOME_FLAG.live !== 'flat';
     expect(SEED_PLACES.some((place) => place.id === LOFT_UNIT)).toBe(live);
     expect(LOFT_UNIT in INTERIORS).toBe(live);
   });

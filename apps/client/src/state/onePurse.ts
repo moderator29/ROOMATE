@@ -20,7 +20,7 @@
 
 import { t } from '@roomate/content';
 import type { PurchaseReceipt, TillRefusalCode, WalletClock } from '@roomate/sim';
-import type { PurseGuest } from '@roomate/shared';
+import type { PurseGuest, PursePays } from '@roomate/shared';
 import { accessToken } from '../auth/session.ts';
 import { serverUrl } from '../net/config.ts';
 import {
@@ -134,6 +134,25 @@ export function useBalance(): number {
   const held = useProfile((s) => s.coinsMinor);
   const said = usePurseMirror((s) => s.view?.balanceMinor);
   return playsOnServer() ? (said ?? held) : held;
+}
+
+/**
+ * Whether the server pays for this now. False until it has said so, and in a
+ * build with no server purse: a card that names Coin asks here first.
+ */
+export function usePays(what: PursePays): boolean {
+  const pays = usePurseMirror((s) => s.view?.pays?.includes(what) ?? false);
+  return playsOnServer() && pays;
+}
+
+/**
+ * Real days played, as the server counts them: the only number to show where
+ * there is one. Null while it has not said, which is not nought: show what
+ * was shown before.
+ */
+export function useDaysPlayed(): { readonly played: number; readonly today: boolean } | null {
+  const days = usePurseMirror((s) => s.view?.days);
+  return playsOnServer() ? (days ?? null) : null;
 }
 
 /** The purse play spends. */

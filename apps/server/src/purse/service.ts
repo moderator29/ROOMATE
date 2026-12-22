@@ -13,13 +13,23 @@
  */
 
 import { createHash, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
-import { STARTER_PURSE_RULES, credit, type PurseRules } from '@roomate/sim';
+import {
+  STARTER_PURSE_RULES,
+  carryOver,
+  credit,
+  daysShown,
+  playMinute,
+  type DaysBefore,
+  type PurseRules,
+} from '@roomate/sim';
 import type {
   PurseAnswer,
   PurseClaimLocal,
   PurseEntry,
   PurseGuest,
   PurseIntent,
+  PursePays,
+  PursePlayed,
   PurseView,
   PurseWearSlot,
   PurseWorkLeft,
@@ -43,6 +53,8 @@ import {
   openRecord,
   purseClock,
   viewOf,
+  withDays,
+  withToday,
   workLeftOf,
   type Decision,
   type PurseRecord,
@@ -56,6 +68,19 @@ const WRITE_TRIES = 5;
 
 /** What `serverCoins` switches on, by the intent's type. */
 const SERVER_COIN_TYPES: ReadonlySet<string> = new Set(['shift', 'odd-job', 'roster']);
+
+/** What the server settles that makes today a day played. A chore counts when the room saw it done. */
+const MAKES_A_DAY: ReadonlySet<string> = new Set(['shift', 'odd-job']);
+
+/** How long after the old count could not be read it is asked for again, in milliseconds. */
+const OLD_COUNT_AGAIN_MS = 5 * 60_000;
+
+/**
+ * Reads the days an account had played before the server counted them. Null
+ * for a player it does not know; throws when it could not be asked, which is
+ * not the same thing.
+ */
+export type ReadDaysBefore = (profileId: string) => Promise<DaysBefore | null>;
 
 /** How long after a debt could not be paid it is tried again, in milliseconds. */
 const SETTLE_AGAIN_MS = 2000;
@@ -115,6 +140,10 @@ export class Purse {
   readonly #serverChores: boolean;
   readonly #serverHousehold: boolean;
   readonly #serverCoins: boolean;
+  readonly #gifts: boolean;
+  readonly #daysBefore: ReadDaysBefore | null;
+  /** Not before this is the old count asked for again, after it could not be read. */
+  #oldCountFrom = 0;
   /** The tail of each player's queue of decisions. */
   readonly #turns = new Map<string, Promise<void>>();
   readonly #listeners = new Set<Listener>();
@@ -141,7 +170,12 @@ export class Purse {
    * charged for (`docs/team/purse-contract.md`, section 8a). Off: those asks
    * are refused with `not-open`, nothing is written, and the device settles
    * them as it always did. On: the server's rule settles them, once for each
-   * id.
+   * id. The prizes for days played go by the same switch.
+   *
+   * `gifts` is only said here, not kept: the room refuses or allows them.
+   *
+   * `daysBefore` reads an account's old count of days. Without it an account
+   * is never told a number, and its page goes on as it did.
    */
   constructor(
     store: PurseStore,
@@ -152,6 +186,8 @@ export class Purse {
       readonly serverChores?: boolean;
       readonly serverHousehold?: boolean;
       readonly serverCoins?: boolean;
+      readonly gifts?: boolean;
+      readonly daysBefore?: ReadDaysBefore;
     } = {},
   ) {
     this.#store = store;
@@ -161,6 +197,8 @@ export class Purse {
     this.#serverChores = options.serverChores ?? false;
     this.#serverHousehold = options.serverHousehold ?? false;
     this.#serverCoins = options.serverCoins ?? false;
+    this.#gifts = options.gifts ?? false;
+    this.#daysBefore = options.daysBefore ?? null;
   }
 
   #storeFor(playerId: string): PurseStore {
@@ -266,7 +304,60 @@ export class Purse {
   }
 
   async view(playerId: string, before?: number, limit?: number): Promise<PurseView> {
-    return viewOf(await this.arrive(playerId), before, limit);
+    return this.show(await this.arrive(playerId), before, limit);
+  }
+
+  /** A record as its owner sees it, with which payments are live and the days played. */
+  show(record: PurseRecord, before?: number, limit?: number): PurseView {
+    return { ...viewOf(record, before, limit), ...this.#told(record) };
+  }
+
+  /** The payments this server makes now, by name. */
+  get pays(): PursePays[] {
+    return [
+      ...(this.#serverCoins ? (['work', 'days-played'] as const) : []),
+      ...(this.#serverChores ? (['chores'] as const) : []),
+      ...(this.#serverHousehold ? (['day-bonus'] as const) : []),
+      ...(this.#gifts ? (['gifts'] as const) : []),
+    ];
+  }
+
+  #told(record: PurseRecord): PursePlayed {
+    // A visit has no days: it is gone when the player leaves.
+    const days = isSessionPurse(record.playerId) ? null : daysShown(record.played, this.#now());
+    return { pays: this.pays, ...(days === null ? {} : { days }) };
+  }
+
+  /** The player says he is there. Counted once a minute at the most, by this server's clock. */
+  async minute(playerId: string): Promise<PursePlayed> {
+    await this.arrive(playerId);
+    return this.apply(playerId, (record) => {
+      const now = this.#now();
+      const next = withDays(record, record, playMinute(record.played, now), this.#serverCoins, now);
+      return next === record ? { answer: this.#told(record) } : { answer: this.#told(next), next };
+    });
+  }
+
+  /**
+   * Bring an account's old count of days into its purse, once. When it cannot
+   * be read nothing is written and nothing is said: it is asked again later.
+   */
+  async #bringOldDays(playerId: string): Promise<void> {
+    if (this.#daysBefore === null || this.#now() < this.#oldCountFrom) return;
+    let before: DaysBefore | null;
+    try {
+      before = await this.#daysBefore(playerId.slice('u_'.length));
+    } catch (error) {
+      this.#oldCountFrom = this.#now() + OLD_COUNT_AGAIN_MS;
+      console.error('The old count of days could not be read yet:', error);
+      return;
+    }
+    await this.apply<null>(playerId, (record) => {
+      const played = carryOver(record.played, before);
+      if (played === record.played) return { answer: null };
+      const now = this.#now();
+      return { answer: null, next: withDays(record, record, played, this.#serverCoins, now) };
+    });
   }
 
   /**
@@ -278,8 +369,10 @@ export class Purse {
    */
   async arrive(playerId: string): Promise<PurseRecord> {
     const record = await this.read(playerId);
-    if (record.owed.length === 0) return record;
-    await this.#settleOrLater(playerId);
+    const waits = record.played.waiting !== null && this.#daysBefore !== null;
+    if (record.owed.length === 0 && !waits) return record;
+    if (waits) await this.#bringOldDays(playerId);
+    if (record.owed.length > 0) await this.#settleOrLater(playerId);
     return this.read(playerId);
   }
 
@@ -397,7 +490,12 @@ export class Purse {
       if (this.#serverChores && intent.kind === 'earn' && intent.what.type === 'chore') {
         return { answer: { ok: false, code: 'unknown', balanceMinor: balanceOf(record) } };
       }
-      return decideIntent(record, intent, this.#rules, this.#now());
+      const now = this.#now();
+      const decided = decideIntent(record, intent, this.#rules, now);
+      const { answer, next } = decided;
+      if (next === undefined || !answer.ok || !MAKES_A_DAY.has(intent.what.type)) return decided;
+      const after = withToday(record, next, this.#serverCoins, now);
+      return { answer: { ...answer, balanceMinor: balanceOf(after) }, next: after };
     });
   }
 
@@ -407,7 +505,13 @@ export class Purse {
    */
   seenChore(playerId: string, chore: SeenChore): Promise<PurseEntry | null> {
     if (!this.#serverChores) return Promise.resolve(null);
-    return this.apply(playerId, (record) => decideSeenChore(record, chore, this.#now()));
+    return this.apply(playerId, (record) => {
+      const now = this.#now();
+      const { answer, next } = decideSeenChore(record, chore, now);
+      return next === undefined
+        ? { answer }
+        : { answer, next: withToday(record, next, this.#serverCoins, now) };
+    });
   }
 
   claimLocal(playerId: string, claim: PurseClaimLocal): Promise<PurseAnswer> {

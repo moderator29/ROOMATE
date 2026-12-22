@@ -16,6 +16,7 @@ import { mkdir, open, readFile, rename, rm, stat, writeFile } from 'node:fs/prom
 import { join } from 'node:path';
 import { z } from 'zod';
 import { purseLineSchema, purseReceiptSchema, spinProofSchema } from '@roomate/shared';
+import { newPlayedBook } from '@roomate/sim';
 import type { FlatThings, PurseRecord } from './ledger.js';
 
 export interface PurseStore {
@@ -145,6 +146,17 @@ const recordSchema = z.object({
   lives: z
     .array(z.object({ number: z.number().int().min(2), mark: z.string(), at: z.number() }))
     .default([]),
+  /** Absent on a purse written before the server counted days. */
+  played: z
+    .object({
+      days: z.number().int().nonnegative(),
+      lastDay: z.number().int(),
+      minutes: z.number().int().nonnegative(),
+      beatAt: z.number().nullable(),
+      waiting: z.array(z.number().int()).nullable(),
+      carried: z.number().int().nonnegative(),
+    })
+    .optional(),
   secretHash: z.string().optional(),
 });
 
@@ -160,7 +172,11 @@ export function parseRecord(stored: unknown): PurseRecord {
   if (parsed.marks.length !== parsed.till.holdings.wallet.ledger.length) {
     throw new Error('A stored purse has a ledger and marks of different lengths.');
   }
-  return { ...parsed, flat: parsed.flat as unknown as FlatThings };
+  return {
+    ...parsed,
+    played: parsed.played ?? newPlayedBook(parsed.playerId.startsWith('u_')),
+    flat: parsed.flat as unknown as FlatThings,
+  };
 }
 
 /** A player id as a file name: ids are minted here and hold nothing else. */

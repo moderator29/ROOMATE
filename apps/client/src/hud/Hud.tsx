@@ -38,6 +38,7 @@ import { PhoneKey } from './phone/PhoneKey.tsx';
 import { usePhone } from '../state/phone.ts';
 import { StreakChip } from './streak/StreakChip.tsx';
 import { StreakMilestone } from './streak/StreakMilestone.tsx';
+import { useDayMinutes } from '../state/dayMinutes.ts';
 import { useStreakKeeper } from './streak/useStreakKeeper.ts';
 
 import { panelAsked } from './panelFlag.ts';
@@ -88,6 +89,7 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
   /* The phone carries its own hour and purse; the chip would sit half under the sheet. */
   const phoneOpen = usePhone((s) => s.open);
   useStreakKeeper();
+  useDayMinutes();
   useSlotBelow(left, hidden);
   useEffect(() => {
     if (confronted) setJourneyOpen(false);

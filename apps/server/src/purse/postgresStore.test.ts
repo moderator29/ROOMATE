@@ -57,6 +57,36 @@ describe('a record, to the database and back', () => {
     expect(read).toEqual(record);
   });
 
+  it('loses nothing a record keeps, whatever is added to it later', () => {
+    const plain = played();
+    const full: Required<PurseRecord> = {
+      ...plain,
+      secretHash: 'c'.repeat(64),
+      flat: { ...plain.flat, admissions: ['the-long-night:3'] },
+      onceKeys: ['played:3'],
+      claimedLocal: true,
+      spin: { ...plain.spin, spins: 2 },
+      owed: [{ transferId: 't-1', to: 'g_x', amountMinor: 5, note: 'n', type: 'gift', id: 'cake' }],
+      lives: [{ number: 2, mark: 'a1'.repeat(8), at: NOW }],
+      played: { days: 9, lastDay: 20_000, minutes: 3, beatAt: NOW, waiting: [20_000], carried: 4 },
+    };
+    // Every field differs from a new purse's, so one that is dropped cannot pass for its default.
+    const blank = openRecord('g_somebody-else', NOW + 1);
+    for (const key of Object.keys(full) as (keyof PurseRecord)[]) {
+      expect(full[key], key).not.toEqual(blank[key]);
+    }
+    const { body, lines } = writeArguments(full);
+    const read = recordFromRead({
+      playerId: full.playerId,
+      version: full.version,
+      openedAt: full.openedAt,
+      balanceMinor: balanceOf(full),
+      body: JSON.parse(JSON.stringify(body)) as unknown,
+      ledger: lines,
+    });
+    expect(read).toEqual(full);
+  });
+
   it('sends each line with the press it answered, and no balance in the body', () => {
     const { body, lines } = writeArguments(played());
     expect(lines.map((line) => line['intentId'])).toEqual([

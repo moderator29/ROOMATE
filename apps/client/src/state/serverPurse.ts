@@ -21,11 +21,13 @@ import {
   PURSE_ROUTES,
   purseAnswerSchema,
   purseGuestSchema,
+  pursePlayedSchema,
   purseViewSchema,
   purseWorkLeftSchema,
   type PurseAnswer,
   type PurseGuest,
   type PurseIntent,
+  type PursePlayed,
   type PurseRefusal,
   type PurseView,
   type PurseWorkLeft,
@@ -44,6 +46,8 @@ export interface PurseTransport {
   readonly intent: (identity: string, intent: PurseIntent) => Promise<Sent<PurseAnswer>>;
   /** How much paid work the player's day still holds. */
   readonly workLeft: (identity: string) => Promise<Sent<PurseWorkLeft>>;
+  /** The player is there: said once a minute, answered with the days played. */
+  readonly minute: (identity: string) => Promise<Sent<PursePlayed>>;
 }
 
 type Fetcher = (input: string, init?: RequestInit) => Promise<Response>;
@@ -74,6 +78,12 @@ export function httpPurseTransport(base: string, fetcher: Fetcher): PurseTranspo
     guest: () => ask(PURSE_ROUTES.guest, { method: 'POST' }, read(purseGuestSchema)),
     view: (identity) =>
       ask(PURSE_ROUTES.view, { headers: { Authorization: identity } }, read(purseViewSchema)),
+    minute: (identity) =>
+      ask(
+        PURSE_ROUTES.minute,
+        { method: 'POST', headers: { Authorization: identity } },
+        read(pursePlayedSchema),
+      ),
     workLeft: (identity) =>
       ask(
         PURSE_ROUTES.workLeft,

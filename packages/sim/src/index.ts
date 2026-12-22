@@ -99,3 +99,4 @@ export * from './purse/rule.js';
 export * from './purse/starter.js';
 export { paidWorkLeft } from './purse/work.js';
 export * from './purse/rent.js';
+export * from './purse/played.js';

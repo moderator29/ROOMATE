@@ -267,7 +267,6 @@ import { CoinDesk, reviewCoinSend, supabaseLinkFrom } from './coin.js';
 import {
   adopt,
   balanceOf,
-  viewOf as purseViewOf,
   wornOf,
   type Change,
   type Decision,
@@ -3100,7 +3099,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
   #wirePurse(): void {
     this.#on(PURSE_MESSAGE.ask, purseAskSchema, (client) => {
       const record = this.#purses.get(client.sessionId);
-      if (record !== undefined) client.send(PURSE_MESSAGE.purse, purseViewOf(record));
+      if (record !== undefined) client.send(PURSE_MESSAGE.purse, this.#purse.show(record));
     });
     /*
      * The same four requests the HTTP routes take, with the same schemas,
@@ -3212,7 +3211,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       }
       this.clients
         .find((other) => other.sessionId === sessionId)
-        ?.send(PURSE_MESSAGE.purse, purseViewOf(record));
+        ?.send(PURSE_MESSAGE.purse, this.#purse.show(record));
     }
   }
 

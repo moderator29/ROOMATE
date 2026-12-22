@@ -17,6 +17,7 @@
 import { Pool } from 'pg';
 import { z } from 'zod';
 import type { Mark, PurseRecord } from './ledger.js';
+import type { ReadDaysBefore } from './service.js';
 import { parseRecord, type PurseStore } from './store.js';
 
 /** The one thing this store needs from a database: run a statement. */
@@ -102,21 +103,22 @@ export function writeArguments(record: PurseRecord): {
   readonly body: Record<string, unknown>;
   readonly lines: readonly Record<string, unknown>[];
 } {
-  const wallet = record.till.holdings.wallet;
+  /*
+   * What has a column or a table of its own is taken out, and all the rest is
+   * the body. It was a list of what to keep once, and a field added to the
+   * record and not to the list was written nowhere and lost without a word.
+   */
+  const { playerId: _id, version: _version, openedAt: _opened, till, marks, ...rest } = record;
+  const wallet = till.holdings.wallet;
   const body: Record<string, unknown> = {
+    ...rest,
     username: wallet.username,
-    inventory: record.till.holdings.inventory,
-    receipts: record.till.receipts,
-    flat: record.flat,
-    onceKeys: record.onceKeys,
-    claimedLocal: record.claimedLocal,
-    spin: record.spin,
-    owed: record.owed,
-    ...(record.secretHash === undefined ? {} : { secretHash: record.secretHash }),
+    inventory: till.holdings.inventory,
+    receipts: till.receipts,
   };
   const from = Math.max(0, wallet.ledger.length - LINES_SENT);
   const lines = wallet.ledger.slice(from).map((txn, offset) => {
-    const mark = record.marks[from + offset];
+    const mark = marks[from + offset];
     if (mark === undefined) throw new Error('A purse has a ledger line with no mark.');
     return {
       id: txn.id,
@@ -167,6 +169,28 @@ export class PostgresPurseStore implements PurseStore {
     const row = result.rows[0] as { written: unknown } | undefined;
     return row?.written === true;
   }
+}
+
+const daysRowSchema = z.object({
+  days: z.number().int().nonnegative(),
+  last_day: z.number().int(),
+});
+
+/**
+ * Reads an account's count of days from before the server kept one, through
+ * the one function this role is given for it (`days_before`, written in
+ * `supabase/pending`). While that is not there, this throws, and the count
+ * goes on waiting.
+ */
+export function daysBeforeFrom(db: Runner): ReadDaysBefore {
+  return async (profileId) => {
+    const { rows } = await db.query('select days, last_day from public.days_before($1::uuid)', [
+      profileId,
+    ]);
+    if (rows[0] === undefined) return null;
+    const row = daysRowSchema.parse(rows[0]);
+    return { days: row.days, lastDay: row.last_day };
+  };
 }
 
 /**

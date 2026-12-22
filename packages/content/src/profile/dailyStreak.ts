@@ -32,3 +32,18 @@ export const DAILY_STREAK = {
   /** The player's own evening, minutes past local midnight: an unkept day is at risk from here. */
   atRiskFromMinute: 18 * 60,
 } as const;
+
+/** How the game server counts a real day as played (`packages/sim/src/purse/played.ts`). */
+export const PLAYED = {
+  /** Minutes the server must have seen, when nothing it settled made the day played first. */
+  minutesForADay: 10,
+  /** The least real time between two that count. A shade under the client's own minute. */
+  minuteSeconds: 55,
+  /** How often a flat on screen says he is there, in seconds. */
+  sayEverySeconds: 60,
+  /**
+   * Whether mileposts already behind a player when his old count is carried
+   * over are paid. Off until it is known if the old wallet ever paid any.
+   */
+  payMilepostsCarriedOver: false as boolean,
+} as const;

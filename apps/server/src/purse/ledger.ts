@@ -38,6 +38,10 @@ import {
   emptyInventory,
   isIncoming,
   moveItem,
+  newPlayedBook,
+  playDay,
+  playedKey,
+  prizesDue,
   openWallet,
   planOutfit,
   wornOutfit,
@@ -47,6 +51,7 @@ import {
   type Inventory,
   type NightTicket,
   type PastEarning,
+  type PlayedBook,
   type PurseRules,
   type Till,
   type Txn,
@@ -140,6 +145,8 @@ export interface PurseRecord {
    * written with the first thing it was paid for. Only the newest are kept.
    */
   readonly lives: readonly Life[];
+  /** Real days played, by the server's clock. In every life. */
+  readonly played: PlayedBook;
   /** For a guest: a hash of the secret their browser holds. Never the secret. */
   readonly secretHash?: string | undefined;
 }
@@ -206,6 +213,8 @@ export function openRecord(playerId: string, now: number, secretHash?: string): 
     spin: NO_SPINS,
     owed: [],
     lives: [],
+    // Only an account can have a count from before the server kept one.
+    played: newPlayedBook(playerId.startsWith('u_')),
     secretHash,
   };
 }
@@ -303,6 +312,7 @@ export interface Change {
   readonly spin?: SpinBook;
   readonly owed?: readonly Owed[];
   readonly lives?: readonly Life[];
+  readonly played?: PlayedBook;
 }
 
 /**
@@ -338,6 +348,7 @@ export function adopt(
     spin: change.spin ?? record.spin,
     owed: change.owed ?? record.owed,
     lives: change.lives ?? record.lives,
+    played: change.played ?? record.played,
   };
 }
 
@@ -391,6 +402,9 @@ function lifeOf(
   };
 }
 
+/** Earnings the hourly ceiling does not weigh: given once, and not by how fast somebody plays. */
+const NOT_WORK: ReadonlySet<string> = new Set(['open', 'claim-local', 'played']);
+
 /** What this player earned in the hour before `now`. */
 function earnedLastHour(record: PurseRecord, now: number): number {
   const since = now - 3_600_000;
@@ -398,7 +412,7 @@ function earnedLastHour(record: PurseRecord, now: number): number {
   record.till.holdings.wallet.ledger.forEach((txn, index) => {
     const mark = record.marks[index];
     if (mark === undefined || mark.at <= since) return;
-    if (txn.kind === 'earn' && mark.type !== 'open' && mark.type !== 'claim-local') {
+    if (txn.kind === 'earn' && !NOT_WORK.has(mark.type)) {
       total += txn.amountMinor;
     }
   });
@@ -669,6 +683,44 @@ export function decideClaimLocal(
   return entry === undefined
     ? refuse(record, 'invalid')
     : { answer: done(next, entry, false), next };
+}
+
+/**
+ * A record whose count of days has moved on, with any milepost it reached.
+ *
+ * It is the same write as whatever made the day played, so its version goes
+ * up by one however many lines are added. Each prize is a once-key of the
+ * purse for ever: starting over does not bring it round again.
+ */
+export function withDays(
+  record: PurseRecord,
+  written: PurseRecord,
+  played: PlayedBook,
+  paysPrizes: boolean,
+  now: number,
+): PurseRecord {
+  const nobody = { intentId: '', type: '', id: '', count: 1 };
+  let next = played === written.played ? written : adopt(written, { played }, nobody, now);
+  for (const prize of paysPrizes ? prizesDue(next.played, next.onceKeys) : []) {
+    const key = playedKey(prize.days);
+    const label = `${String(prize.days)} days played`;
+    const wallet = next.till.holdings.wallet;
+    const paid = credit(wallet, prize.rewardMinor, 'earn', label, purseClock(next, now));
+    if (!paid.ok) continue;
+    const mark = { intentId: key, type: 'played', id: String(prize.days), count: 1 };
+    next = adopt(next, { wallet: paid.wallet, onceKey: key }, mark, now);
+  }
+  return next === record ? record : { ...next, version: record.version + 1 };
+}
+
+/** The day is played, because the server has just settled something in it. */
+export function withToday(
+  record: PurseRecord,
+  written: PurseRecord,
+  paysPrizes: boolean,
+  now: number,
+): PurseRecord {
+  return withDays(record, written, playDay(written.played, now), paysPrizes, now);
 }
 
 /** A chore the room watched a player do, start to finish. */

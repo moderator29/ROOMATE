@@ -98,7 +98,9 @@ Priority B, connected lifestyle systems:
   - [x] Each life has its own id, numbered by the server, in the day bonus key and the Roster run; "Start again" clears work, life, larder, jokes and saved places
   - [x] Starting over keeps the server's Coin and shop things; the words before he presses say what goes and what stays
   - [x] Practice teaches half, two shifts and four odd jobs a day of the purse; after that, the score alone (`useWorkPay` says which of three)
-  - [ ] Days played: the server counts them (`days`, `pays` on the purse answer), pays `played:<days>` once; old count carried by `days_before`
+  - [x] Days played: the server counts them (`days`, `pays` on the purse answer), pays `played:<days>` once; old count carried by `days_before`
+  - [ ] A guest who makes an account: his guest purse's days, like its Coin, do not follow him yet
+  - [ ] Vehicles, when they move to the server's purse, stay when a player starts over; `den.wipe.body.kept` changes with them, and `startOver.test.ts` holds the words to what is kept
   - [ ] Every screen shows the server's balance where the server pays (`useBalance`; the work screen does), before any switch goes on
   - [ ] After the switches: experience counted by the server
   - [ ] The comedy tick told who is busy, from holds, by the shared rule once it is on the base

@@ -179,7 +179,27 @@ export const purseReceiptSchema = z.object({
 });
 export type PurseReceipt = z.infer<typeof purseReceiptSchema>;
 
-export const purseViewSchema = z.object({
+/** What a server may say it pays, by the names in `PurseView.pays`. */
+export const PURSE_PAYS = ['work', 'chores', 'day-bonus', 'days-played', 'gifts'] as const;
+export type PursePays = (typeof PURSE_PAYS)[number];
+
+/** Which payments are live, and the real days played: told with the purse, and after each minute there. */
+export const pursePlayedSchema = z.object({
+  /**
+   * The payments this server makes now. A name that is not here is not paid,
+   * and no card may promise it. Any string, so a later server's new name
+   * does not break an older page.
+   */
+  pays: z.array(z.string()).optional(),
+  /**
+   * Real days played in all, and whether today is one. Absent, never nought,
+   * while a signed-in player's count from before has not been carried over.
+   */
+  days: z.object({ played: z.number().int().nonnegative(), today: z.boolean() }).optional(),
+});
+export type PursePlayed = z.infer<typeof pursePlayedSchema>;
+
+export const purseViewSchema = pursePlayedSchema.extend({
   playerId: z.string(),
   balanceMinor: z.number().int().nonnegative(),
   owned: ownedSchema,
@@ -336,6 +356,8 @@ export const PURSE_ROUTES = {
   view: '/purse',
   intents: '/purse/intents',
   workLeft: '/purse/work-left',
+  /** Said once a minute by a flat that is on screen. Carries nothing. */
+  minute: '/purse/minute',
   claimLocal: '/purse/claim-local',
   wear: '/purse/wear',
   takeOff: '/purse/take-off',

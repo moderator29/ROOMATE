@@ -36,9 +36,9 @@ import { drain, isDraining, liveCounts } from './rooms/live.js';
 import { STARTER_PURSE_RULES } from '@roomate/sim';
 import { CoinDesk, supabaseLinkFrom } from './rooms/coin.js';
 import { purseRoutes } from './purse/routes.js';
-import { Purse, setSharedPurse } from './purse/service.js';
+import { Purse, setSharedPurse, type ReadDaysBefore } from './purse/service.js';
 import { FilePurseStore, MemoryPurseStore, type PurseStore } from './purse/store.js';
-import { PostgresPurseStore, purseDatabase } from './purse/postgresStore.js';
+import { PostgresPurseStore, daysBeforeFrom, purseDatabase } from './purse/postgresStore.js';
 import { Homes, setSharedHomes } from './home/homes.js';
 import { setRoomSwitches } from './rooms/roomSwitches.js';
 import { PRESENT_HOME, SERVED_HOMES, servedHome } from './rooms/servedHomes.js';
@@ -417,6 +417,7 @@ function stores(): {
   kind: 'postgres' | 'files' | 'memory';
   purses: PurseStore;
   homes: HomeStore;
+  daysBefore?: ReadDaysBefore;
 } {
   // A connection string for the purse's own least-privilege role. Never the service-role key.
   const database = process.env['PURSE_DATABASE_URL'] ?? '';
@@ -426,6 +427,7 @@ function stores(): {
       kind: 'postgres',
       purses: new PostgresPurseStore(db),
       homes: new PostgresHomeStore(db),
+      daysBefore: daysBeforeFrom(db),
     };
   }
   const dir = process.env['PURSE_DIR'] ?? '';
@@ -496,6 +498,8 @@ const purse = new Purse(kept.purses, STARTER_PURSE_RULES, Date.now, {
   // else a player is paid or charged for. Off: those asks are refused and
   // the device settles them.
   serverCoins: SWITCHES.serverCoins,
+  gifts: SWITCHES.sendCoin,
+  ...(kept.daysBefore === undefined ? {} : { daysBefore: kept.daysBefore }),
 });
 // The rooms spend the same purse the routes do.
 setSharedPurse(purse);

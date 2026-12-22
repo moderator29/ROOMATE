@@ -176,6 +176,11 @@ export function purseRoutes(deps: PurseRouteDeps): express.Router {
   );
 
   router.post(
+    PURSE_ROUTES.minute,
+    forPlayer((playerId) => deps.purse.minute(playerId)),
+  );
+
+  router.post(
     PURSE_ROUTES.intents,
     forPlayer((playerId, body) => {
       const parsed = purseIntentSchema.safeParse(body);

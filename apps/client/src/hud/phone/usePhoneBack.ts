@@ -14,8 +14,8 @@ import { useRouter } from '../../state/router.ts';
 /** The entry the phone left, with the router's own mark kept on it. */
 const ENTRY = { roomate: true, phone: true } as const;
 
-/** True once this page left for a place off the phone: a reload is not a way back. */
-let away = false;
+/** True once this page has left the entry itself: a reload on it is not a way back. */
+let left = false;
 
 function onEntry(): boolean {
   const state: unknown = window.history.state;
@@ -26,20 +26,22 @@ export function usePhoneBack(open: boolean): void {
   const was = useRef(false);
   const from = useRef(useRouter.getState().route);
 
-  /* Back to the game off a place the phone opened. */
+  /* Back to the game off a place the phone opened. The entry is the memory:
+     the phone goes with the screen, so nothing here sees it leave. */
   useEffect(() => {
-    if (away && onEntry()) usePhone.getState().show();
-    away = false;
+    if (left && onEntry()) usePhone.getState().show();
   }, []);
 
   useEffect(() => {
-    if (open && !onEntry()) window.history.pushState(ENTRY, '');
+    if (open && !onEntry()) {
+      window.history.pushState(ENTRY, '');
+      left = true;
+    }
     /* Put away by its own key: the entry goes with it. Sent to a place
        instead, the route has moved on and the entry stays to come back to. */
     if (!open && was.current && onEntry() && useRouter.getState().route === from.current) {
       window.history.back();
     }
-    if (!open && was.current && useRouter.getState().route !== from.current) away = true;
     was.current = open;
   }, [open]);
 

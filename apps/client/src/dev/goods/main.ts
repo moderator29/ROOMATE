@@ -7,12 +7,14 @@
  *   list (`GOODS_BAYS`); `&cam=play` is the indoor play camera at
  *   its room stop, `&cam=close` its close stop, `&cam=far` the room stop
  *   with every row in its light model, `&cam=near` a lens at arm's length
- *   (aimed with `&x=` and `&y=`).
+ *   (aimed with `&x=` and `&y=`). `&bare=1` is the shelving before its goods come.
  * - `?view=sheet&ids=a,b,c` stands those goods in a row for a contact sheet
  *   (all of them when `ids` is left out); `&way=1` picks a colourway and
  *   `&far=1` the light models; `&cols=6` sets the grid.
  * - `?view=window&name=fullbar` is a shop's window from the pavement, and with
  *   `&cam=near` at the glass in full models (aimed with `&x=`).
+ * - `?view=household&name=toilet` is a mug, slippers, basket, toilet, basin or sink,
+ *   and with `&look=modern` the interior kit's.
  * - `?view=atlas` is the goods' label sheet, every label inked.
  *
  *
@@ -160,6 +162,42 @@ function aim(from: Vector3, at: Vector3, fov: number): void {
   camera.updateProjectionMatrix();
 }
 
+/** What the household has for each of these: its real size in the flat and in a modern home. */
+const HOUSEHOLD = [
+  ['mug', 0.12, 0.12, 0.1],
+  ['slippers', 0.34, 0.26, 0.09],
+  ['basket', 0.5, 0.35, 0.32],
+  ['toilet', 0.5, 0.7, 0.8],
+  ['basin', 0.5, 0.55, 0.9],
+  ['sink', 0.6, 0.65, 0.95],
+] as const;
+
+/** One thing of the household's, `&name=toilet`, and with `&look=modern` the interior kit's. */
+function householdView(): void {
+  const [kind, width, depth, height] =
+    HOUSEHOLD.find(([name]) => name === query.get('name')) ?? HOUSEHOLD[0];
+  ground(8, 6, -1.2);
+  const look = query.get('look') === 'modern' ? { look: 'modern' as const } : {};
+  const thing: InteriorObjectDef = {
+    ...{
+      id: kind,
+      kind,
+      room: 'stage',
+      x: 0,
+      z: 0,
+      width,
+      depth,
+      height,
+      rotation: 0,
+      solid: true,
+    },
+    ...look,
+  };
+  stand(BUILDERS[kind](thing), [0, 0, 0], 0.6);
+  const big = Math.max(width, depth, height);
+  aim(new Vector3(0, height * 0.55 + big * 1.6, big * 3), new Vector3(0, height * 0.5, 0), 30);
+}
+
 /** Shop windows (`GOODS_WINDOWS`), as he sees them from the pavement or, `&cam=near`, at the glass. */
 function windowView(): void {
   ground(12, 9, -0.6);
@@ -201,7 +239,8 @@ function bayView(): void {
     stand(BUILDERS['shop-shelf'](old), [0, 0, -depth / 2 + 0.3]);
   } else {
     const rows = cam === 'near' ? 'all' : cam === 'far' ? 'none' : 'front';
-    stand([...shelvingParts(), ...stockParts(GOODS_BAYS[bayName], rows)], [0, 0, 0]);
+    const stock = query.get('bare') === '1' ? [] : stockParts(GOODS_BAYS[bayName], rows);
+    stand([...shelvingParts(), ...stock], [0, 0, 0]);
   }
   if (cam === 'near') {
     const x = Number(query.get('x') ?? 0.1);
@@ -278,6 +317,7 @@ function show(asked: string): void {
   if (view === 'sheet') sheetView();
   else if (view === 'atlas') atlasView();
   else if (view === 'window') windowView();
+  else if (view === 'household') householdView();
   else bayView();
   renderer.render(scene, camera);
 }

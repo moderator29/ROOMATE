@@ -110,14 +110,14 @@
   "square": {
     "width": 1600,
     "height": 900,
-    "widths": [],
-    "blur": ""
+    "widths": [480, 960, 1600],
+    "blur": "data:image/webp;base64,UklGRrAAAABXRUJQVlA4IKQAAAAwBACdASoYAA0APu1iqU2ppaOiMAgBMB2JaAC06Yv+mEePwXSfxXVojKAA/qZzojwjVLlGqzwFlhkzV9yUqgLvnI2djyG2DaU+D6hXQg6DXT7g9jsO+w74YHtucJAStFv2LCvNgKh3WWR1TH5psu1TAzZZ13ddkKP7M9/QhtAhTDBVAVuNlDe68pNxgvwaZnwI0s72cogrJLKJVRmEbwpNDIAAAA=="
   },
   "square-tall": {
-    "width": 960,
-    "height": 1200,
-    "widths": [],
-    "blur": ""
+    "width": 1080,
+    "height": 1350,
+    "widths": [480, 960],
+    "blur": "data:image/webp;base64,UklGRjQBAABXRUJQVlA4ICgBAAAwBgCdASoYAB4APuFcqE2opSQiMAwBEBwJbACdMtP0csf3PBEhfONb3dAMC2YkKOa7+ux3XxYZ+NIAAP6tVrn3k5eLVaiSN4HU6rQSZRwipMPa75hx1RfQxG8kuOJYOvBZ4tIMt0UQ6HCNLFUxnOsJUY8k/ab9Y9Ptnn8FRTSwVd1slgVD7+JrsEnOyDACtqwo1ZM8Q8qVVNWYaoVtGwnVJFTLry9ph+lJlMPNf/oxLRDOVrA2Jar+83owqmxkMpsNZYYBLPcGkD+j8Z+4/5sRTwW5UDmc7hgBLnKo2/qO82vDRC+w/2aRgTCjxgBXahz/WQlL5+P/qd3FqRfuMePyUQMnKz21ek91NgPUbMfSqcN3oVuL3T8ErucLsZeQbQqsc4tBReQAAA=="
   },
   "station": {
     "width": 1600,

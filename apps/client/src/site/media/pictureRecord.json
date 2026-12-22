@@ -55,5 +55,7 @@
   "landing/you": ["drawing", "A flat shape, not a picture of the game."],
   "food": ["graded", "The shop's foods, cut out of the studio, no shadow."],
   "guide": ["graded", ""],
-  "reel": ["graded", ""]
+  "reel": ["graded", ""],
+  "stills/square": ["graded", "A light near the camera on the three. Not cropped."],
+  "stills/square-tall": ["graded", "A light near the camera on the three. Not cropped."]
 }

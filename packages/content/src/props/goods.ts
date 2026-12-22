@@ -35,7 +35,16 @@ export type GoodsAisle =
  * How a paw takes it (the five grips of the held-object plan): round its
  * side, by its handle, between thumb and fingers, flat on a palm, or in both.
  */
-export type GoodsHold = 'wrap' | 'handle' | 'pinch' | 'tray' | 'both';
+export type GoodsHold = 'cylinder' | 'handle' | 'pinch' | 'tray' | 'two-paw';
+
+/** Where a paw takes a thing, for the held-object system. */
+export interface GoodsGrip {
+  readonly kind: GoodsHold;
+  /** Metres from the middle of its footprint on the shelf: x right, y up, z to the front. */
+  readonly at: readonly [number, number, number];
+  /** Which way is up for the thing while it is held, in its own axes. */
+  readonly up: readonly [number, number, number];
+}
 
 /** Triangles a thing may be: near the lens, and across the room. */
 export const GOODS_BUDGET = { near: 2_000, far: 300 } as const;
@@ -80,25 +89,37 @@ const ROWS = {
   'mug-set': row(
     'kitchen',
     'handle',
+    ['mustard', 'white'],
+    ['forest', 'white'],
+    ['brick', 'white'],
     ['cream', 'white'],
-    ['sage', 'white'],
-    ['terracotta', 'white'],
-    ['ink', 'white'],
   ),
-  'bowl-set': row('kitchen', 'both', ['white', 'sage'], ['cream', 'terracotta'], ['blue', 'ink']),
-  'plate-set': row('kitchen', 'both', ['white', 'ink'], ['cream', 'ochre'], ['sage', 'deepSage']),
-  'glass-set': row('kitchen', 'wrap', ['glass', 'white'], ['blue', 'white']),
+  'bowl-set': row(
+    'kitchen',
+    'two-paw',
+    ['white', 'cobalt'],
+    ['cream', 'brick'],
+    ['ink', 'mustard'],
+  ),
+  'plate-set': row(
+    'kitchen',
+    'two-paw',
+    ['white', 'ink'],
+    ['cream', 'ochre'],
+    ['sage', 'deepSage'],
+  ),
+  'glass-set': row('kitchen', 'cylinder', ['glass', 'white'], ['blue', 'white']),
   'kettle-fast': row(
     'kitchen',
     'handle',
+    ['tomato', 'black'],
     ['steel', 'black'],
     ['cream', 'oak'],
-    ['sage', 'black'],
-    ['terracotta', 'black'],
+    ['forest', 'black'],
   ),
   'toaster-two': row(
     'kitchen',
-    'both',
+    'two-paw',
     ['cream', 'charcoal'],
     ['sage', 'charcoal'],
     ['charcoal', 'steel'],
@@ -107,11 +128,11 @@ const ROWS = {
   'sauce-pan': row('kitchen', 'handle', ['steel', 'black'], ['copper', 'black'], ['ink', 'black']),
   'cook-pot-big': row(
     'kitchen',
-    'both',
-    ['terracotta', 'cream'],
-    ['ink', 'cream'],
+    'two-paw',
+    ['brick', 'cream'],
+    ['cobalt', 'cream'],
     ['steel', 'steel'],
-    ['sage', 'cream'],
+    ['forest', 'cream'],
   ),
   'frying-pan': row(
     'kitchen',
@@ -122,40 +143,40 @@ const ROWS = {
   ),
   'lunch-flask': row(
     'kitchen',
-    'wrap',
-    ['ink', 'steel'],
-    ['sage', 'steel'],
-    ['ochre', 'steel'],
+    'cylinder',
+    ['cobalt', 'steel'],
+    ['forest', 'steel'],
+    ['mustard', 'steel'],
     ['tomato', 'steel'],
   ),
   /* Cleaning. */
   'washing-up-liquid': row(
     'cleaning',
-    'wrap',
-    ['leafLight', 'white'],
-    ['lemon', 'white'],
-    ['sky', 'white'],
+    'cylinder',
+    ['leaf', 'white'],
+    ['mustard', 'white'],
+    ['cobalt', 'white'],
   ),
   'surface-spray': row(
     'cleaning',
     'handle',
-    ['sky', 'white'],
-    ['blush', 'white'],
-    ['leafLight', 'white'],
+    ['cobalt', 'white'],
+    ['tomato', 'white'],
+    ['leaf', 'white'],
   ),
   'bleach-bottle': row(
     'cleaning',
-    'wrap',
-    ['white', 'sky'],
+    'cylinder',
+    ['white', 'cobalt'],
     ['white', 'tomato'],
     ['cream', 'teal'],
   ),
   'laundry-powder': row(
     'cleaning',
-    'both',
-    ['sky', 'white'],
-    ['lemon', 'white'],
-    ['blush', 'white'],
+    'two-paw',
+    ['cobalt', 'white'],
+    ['mustard', 'white'],
+    ['tomato', 'white'],
   ),
   'dish-sponges': row(
     'cleaning',
@@ -165,19 +186,19 @@ const ROWS = {
     ['blue', 'ink'],
   ),
   /* Home. */
-  'candle-set': row('home', 'wrap', ['wax', 'oat'], ['blush', 'clay'], ['sage', 'deepSage']),
-  'reed-diffuser': row('home', 'wrap', ['amber', 'oat'], ['glass', 'cream'], ['plum', 'blush']),
+  'candle-set': row('home', 'cylinder', ['plum', 'blush'], ['wax', 'oat'], ['forest', 'sage']),
+  'reed-diffuser': row('home', 'cylinder', ['amber', 'oat'], ['glass', 'cream'], ['plum', 'blush']),
   'vase-tall': row(
     'home',
-    'wrap',
+    'cylinder',
+    ['brick', 'clay'],
     ['cream', 'clay'],
-    ['terracotta', 'clay'],
-    ['ink', 'clay'],
-    ['sage', 'clay'],
+    ['cobalt', 'clay'],
+    ['forest', 'clay'],
   ),
   'wall-clock-round': row(
     'home',
-    'both',
+    'two-paw',
     ['black', 'brass'],
     ['oak', 'black'],
     ['white', 'steel'],
@@ -193,7 +214,7 @@ const ROWS = {
   ),
   'framed-print': row(
     'home',
-    'both',
+    'two-paw',
     ['oak', 'paper'],
     ['black', 'paper'],
     ['white', 'paper'],
@@ -201,74 +222,104 @@ const ROWS = {
   ),
   'bedside-lamp': row(
     'home',
-    'wrap',
-    ['cream', 'oat', 'brass'],
-    ['sage', 'white', 'brass'],
+    'cylinder',
     ['ink', 'oat', 'brass'],
-    ['terracotta', 'cream', 'black'],
+    ['cream', 'oat', 'brass'],
+    ['forest', 'white', 'brass'],
+    ['brick', 'cream', 'black'],
   ),
   'storage-boxes': row(
     'home',
-    'both',
+    'two-paw',
+    ['forest', 'oak'],
     ['oat', 'walnut'],
-    ['sage', 'walnut'],
     ['ink', 'oak'],
-    ['blush', 'oak'],
+    ['brick', 'oak'],
   ),
   /* Soft goods. */
   'cushion-pair': row(
     'soft',
-    'both',
-    ['terracotta', 'cream'],
-    ['sage', 'oat'],
-    ['ink', 'ochre'],
-    ['blush', 'plum'],
+    'two-paw',
+    ['mustard', 'ink'],
+    ['brick', 'cream'],
+    ['forest', 'oat'],
+    ['cobalt', 'mustard'],
   ),
   'towel-set': row(
     'soft',
-    'both',
+    'two-paw',
+    ['cobalt', 'white'],
     ['white', 'sand'],
-    ['sage', 'white'],
-    ['blue', 'white'],
-    ['clay', 'white'],
+    ['forest', 'white'],
+    ['brick', 'white'],
   ),
   /* Plants. */
   'small-succulent': row(
     'plants',
-    'wrap',
+    'cylinder',
     ['white', 'leafLight'],
     ['terracotta', 'leaf'],
     ['ink', 'sage'],
   ),
-  'desk-cactus': row('plants', 'wrap', ['pot', 'leaf'], ['white', 'leafDark'], ['ochre', 'leaf']),
-  'herb-pots': row('plants', 'both', ['white', 'oak'], ['pot', 'oak'], ['sage', 'walnut']),
-  'plant-pot-clay': row('plants', 'both', ['pot', 'pot'], ['clay', 'clay'], ['white', 'oat']),
+  'desk-cactus': row(
+    'plants',
+    'cylinder',
+    ['pot', 'leaf'],
+    ['white', 'leafDark'],
+    ['ochre', 'leaf'],
+  ),
+  'herb-pots': row('plants', 'two-paw', ['white', 'oak'], ['pot', 'oak'], ['sage', 'walnut']),
+  'plant-pot-clay': row(
+    'plants',
+    'two-paw',
+    ['brick', 'brick'],
+    ['clay', 'clay'],
+    ['white', 'oat'],
+  ),
   'watering-can': row(
     'plants',
     'handle',
-    ['sage', 'brass'],
-    ['ochre', 'black'],
+    ['mustard', 'black'],
+    ['forest', 'brass'],
     ['steel', 'steel'],
     ['tomato', 'black'],
   ),
   /* Tech. */
   'bluetooth-speaker-small': row(
     'tech',
-    'wrap',
+    'cylinder',
     ['charcoal', 'black'],
     ['sage', 'cream'],
     ['terracotta', 'cream'],
     ['ink', 'ochre'],
   ),
-  'desk-radio-fm': row(
-    'tech',
-    'handle',
-    ['cream', 'oak'],
-    ['sage', 'oak'],
-    ['terracotta', 'walnut'],
-    ['charcoal', 'walnut'],
-  ),
+  'desk-radio-fm': row('tech', 'handle', ['cream', 'oak'], ['forest', 'oak'], ['brick', 'walnut']),
 } as const satisfies Record<string, Row>;
+
+/**
+ * Where the paw goes on things that are not simply taken round the middle:
+ * across the half width, up the height, across the half depth, each as a
+ * part of the thing's own measured size (so a handle on the right at 0.8 of
+ * the half width stays on the handle when the model is remeasured).
+ */
+const GRIP_AT: Readonly<Record<string, readonly [number, number, number]>> = {
+  'mug-set': [0.84, 0.52, 0.3],
+  'kettle-fast': [0.78, 0.62, 0],
+  'sauce-pan': [0.7, 0.62, 0],
+  'frying-pan': [0.72, 0.6, 0],
+  'watering-can': [0.82, 0.55, 0],
+  'surface-spray': [0, 0.74, -0.2],
+  'desk-radio-fm': [0, 0.97, 0],
+};
+
+/** Up the height a paw closes round a thing it takes by the body, by grip. */
+const GRIP_HEIGHT: Readonly<Record<GoodsHold, number>> = {
+  cylinder: 0.5,
+  handle: 0.6,
+  pinch: 0.5,
+  tray: 0,
+  'two-paw': 0.4,
+};
 
 /** A thing with a model: its id in the catalogue. */
 export type GoodsId = keyof typeof ROWS;
@@ -279,6 +330,8 @@ export interface GoodsProp {
   readonly kind: GoodsKind;
   readonly aisle: GoodsAisle;
   readonly hold: GoodsHold;
+  /** Where and how it is held. */
+  readonly grip: GoodsGrip;
   /** Metres. */
   readonly width: number;
   readonly depth: number;
@@ -296,12 +349,18 @@ export const GOODS_PROPS: Readonly<Record<GoodsId, GoodsProp>> = Object.fromEntr
     /* Unmeasured, it is nothing at all, and the client's test says so by name. */
     const measured = GOODS_MEASURES[id] ?? [0, 0, 0, 0];
     const { aisle, hold, ways }: Row = ROWS[id];
+    const part = GRIP_AT[id] ?? [0, GRIP_HEIGHT[hold], 0];
     return [
       id,
       {
         kind: `goods-${id}`,
         aisle,
         hold,
+        grip: {
+          kind: hold,
+          at: [(part[0] * measured[0]) / 2, part[1] * measured[2], (part[2] * measured[1]) / 2],
+          up: [0, 1, 0],
+        },
         width: measured[0],
         depth: measured[1],
         height: measured[2],

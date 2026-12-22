@@ -3,7 +3,8 @@
  * shop's goods under the game's own light, for looking at before they ship.
  *
  * - `?view=bay` is a stocked bay of shelving, and with `&old=1` the shelf the
- *   game had before in its place; `&cam=play` is the indoor play camera at
+ *   game had before in its place; `&bay=` names the stock
+ *   list (`GOODS_BAYS`); `&cam=play` is the indoor play camera at
  *   its room stop, `&cam=close` its close stop, `&cam=far` the room stop
  *   with every row in its light model, `&cam=near` a lens at arm's length
  *   (aimed with `&x=` and `&y=`).
@@ -36,6 +37,8 @@ import {
 import {
   CAMERA_INDOOR,
   GOODS_BAY,
+  GOODS_BAY_NAMES,
+  GOODS_BAYS,
   GOODS_IDS,
   GOODS_PROPS,
   LIGHTING,
@@ -48,7 +51,7 @@ import { createRoomEnvironment } from '../../scene/lighting/roomEnvironment.ts';
 import { goodsParts } from '../../scene/props/goods/index.ts';
 import { ART, type LabelId } from '../../scene/props/goods/labelArt.ts';
 import { goodsSheet, labelled } from '../../scene/props/goods/labels.ts';
-import { bayParts, stockParts, type Stocked } from '../../scene/props/goods/shelf.ts';
+import { bayParts, stockParts } from '../../scene/props/goods/shelf.ts';
 import { paintedMaterialFor, setPropEnvironment } from '../../scene/props/materials.ts';
 import { BUILDERS } from '../../scene/props/registry.ts';
 import { composeMatrix, paintParts, placeParts, type Part } from '../../scene/props/shapes.tsx';
@@ -62,46 +65,6 @@ declare global {
     };
   }
 }
-
-/** The first proof's bay, bottom shelf first. */
-const PROOF: readonly (readonly Stocked[])[] = [
-  [
-    { id: 'towel-set' },
-    { id: 'cushion-pair' },
-    { id: 'laundry-powder' },
-    { id: 'washing-up-liquid' },
-    { id: 'surface-spray' },
-    { id: 'bleach-bottle' },
-    { id: 'dish-sponges' },
-  ],
-  [
-    { id: 'desk-radio-fm' },
-    { id: 'bluetooth-speaker-small' },
-    { id: 'herb-pots' },
-    { id: 'small-succulent' },
-    { id: 'desk-cactus' },
-    { id: 'plant-pot-clay' },
-    { id: 'watering-can', turn: 1.15 },
-  ],
-  [
-    { id: 'kettle-fast' },
-    { id: 'toaster-two' },
-    { id: 'cook-pot-big' },
-    { id: 'mug-set' },
-    { id: 'bowl-set' },
-    { id: 'plate-set' },
-    { id: 'lunch-flask' },
-  ],
-  [
-    { id: 'framed-print' },
-    { id: 'bedside-lamp' },
-    { id: 'wall-clock-round' },
-    { id: 'vase-tall' },
-    { id: 'photo-frames' },
-    { id: 'candle-set' },
-    { id: 'reed-diffuser' },
-  ],
-];
 
 const query = new URLSearchParams(window.location.search);
 const view = query.get('view') ?? 'bay';
@@ -183,6 +146,8 @@ function bayView(): void {
   const { width, depth } = GOODS_BAY;
   ground(9, 7, -depth / 2 - 0.01);
   const cam = query.get('cam') ?? 'play';
+  const asked = query.get('bay') ?? 'general';
+  const bayName = GOODS_BAY_NAMES.find((name) => name === asked) ?? 'general';
   if (query.get('old') === '1') {
     /* The shelf the game had: the airside shop's, at the same width. */
     const old: InteriorObjectDef = {
@@ -200,7 +165,7 @@ function bayView(): void {
     stand(BUILDERS['shop-shelf'](old), [0, 0, -depth / 2 + 0.3]);
   } else {
     const rows = cam === 'near' ? 'all' : cam === 'far' ? 'none' : 'front';
-    stand([...bayParts(), ...stockParts(PROOF, rows)], [0, 0, 0]);
+    stand([...bayParts(), ...stockParts(GOODS_BAYS[bayName], rows)], [0, 0, 0]);
   }
   if (cam === 'near') {
     const x = Number(query.get('x') ?? 0.1);

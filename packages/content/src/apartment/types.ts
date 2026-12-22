@@ -7,6 +7,7 @@
  */
 
 import type { GoodsKind } from '../props/goods.js';
+import type { GoodsBayKind } from '../props/goodsBays.js';
 
 export type RoomId =
   | 'hall'
@@ -153,6 +154,8 @@ export interface TagAnchor {
 export type ObjectKind =
   // The shop's goods, one kind for each thing: `props/goods.ts`
   | GoodsKind
+  // A bay of shop shelving with a named stock list on it: `props/goodsBays.ts`
+  | GoodsBayKind
   // Food and drink, one kind for each food: `props/food.ts`
   | 'food-bread-loaf'
   | 'food-fresh-milk'

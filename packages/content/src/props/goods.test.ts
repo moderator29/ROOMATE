@@ -40,6 +40,16 @@ describe('the goods registry', () => {
     }
   });
 
+  it.each(GOODS_IDS)('%s is held somewhere on itself', (id) => {
+    const { grip, hold, width, depth, height } = GOODS_PROPS[id];
+    expect(grip.kind).toBe(hold);
+    expect(Math.abs(grip.at[0])).toBeLessThanOrEqual(width / 2);
+    expect(grip.at[1]).toBeGreaterThanOrEqual(0);
+    expect(grip.at[1]).toBeLessThanOrEqual(height);
+    expect(Math.abs(grip.at[2])).toBeLessThanOrEqual(depth / 2);
+    expect(Math.hypot(...grip.up)).toBeCloseTo(1);
+  });
+
   it('has no model for a thing nobody has made', () => {
     expect(hasGoodsModel('grand-piano-of-regret')).toBe(false);
   });

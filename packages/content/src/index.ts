@@ -181,6 +181,7 @@ export * from './city/landmarks.js';
 export * from './city/towerTenants.js';
 export * from './props/food.js';
 export * from './props/goods.js';
+export * from './props/goodsBays.js';
 export * from './props/goodsTones.js';
 export * from './props/kit.js';
 export * from './materials/library.js';

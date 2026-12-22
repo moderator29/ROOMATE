@@ -12,6 +12,8 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
   GOODS_BAY,
+  GOODS_BAY_NAMES,
+  GOODS_BAYS,
   GOODS_BUDGET,
   GOODS_IDS,
   GOODS_PROPS,
@@ -20,8 +22,9 @@ import {
 } from '@roomate/content';
 import { Matrix4 } from 'three';
 import { paintParts, placeParts, type Part } from '../shapes.tsx';
+import { GOODS_BAY_BUILDERS } from './bays.ts';
 import { GOODS_BUILDERS, GOODS_MAKERS } from './index.ts';
-import { ART, SHEET_SIDE, SHEET_UNIT, type LabelId } from './labelArt.ts';
+import { ART, SHEET_SIDE, SHEET_UNIT, TICKET_ROWS, type LabelId } from './labelArt.ts';
 import { measureGoods } from './measure.ts';
 import { bayParts, stockParts } from './shelf.ts';
 
@@ -121,7 +124,8 @@ describe('the goods label sheet', () => {
     const side = SHEET_SIDE / SHEET_UNIT;
     for (const { id, at, size } of cells) {
       expect(at[0] >= 0 && at[1] >= 0, id).toBe(true);
-      expect(at[0] + size[0] <= side && at[1] + size[1] <= side, id).toBe(true);
+      /* The rows at the foot are the shelf tickets'. */
+      expect(at[0] + size[0] <= side && at[1] + size[1] <= side - TICKET_ROWS, id).toBe(true);
     }
   });
 
@@ -163,6 +167,13 @@ describe('a stocked bay', () => {
         0,
       );
     expect(weigh('none')).toBeLessThan(weigh('front') / 3);
+  });
+
+  it.each(GOODS_BAY_NAMES)('the %s bay fits its stock and stays light', (name) => {
+    const kind = `goods-bay-${name}` as const;
+    const meshes = drawn(GOODS_BAY_BUILDERS[kind]());
+    expect(meshes.length).toBeLessThanOrEqual(5);
+    expect(GOODS_BAYS[name].length).toBeLessThanOrEqual(GOODS_BAY.decks.length);
   });
 
   it('says so when a shelf is given more than fits', () => {

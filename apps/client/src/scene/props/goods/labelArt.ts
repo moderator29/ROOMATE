@@ -13,14 +13,14 @@ import { dice } from './form.ts';
 export type Pen = CanvasRenderingContext2D;
 
 /** Pixels on each side of the sheet, and of one unit of it. */
-export const SHEET_SIDE = 1024;
+export const SHEET_SIDE = 2048;
 export const SHEET_UNIT = 64;
 
-const INK = '#1b2338';
+export const INK = '#1b2338';
 const SOFT = '#5b6478';
-const PAPER = '#ffffff';
+export const PAPER = '#ffffff';
 
-type Draw = (g: Pen, w: number, h: number) => void;
+export type Draw = (g: Pen, w: number, h: number) => void;
 
 interface Spec {
   /** Units wide and tall. */
@@ -33,13 +33,13 @@ export interface Label extends Spec {
   readonly at: readonly [number, number];
 }
 
-function wash(g: Pen, colour: string, x: number, y: number, w: number, h: number): void {
+export function wash(g: Pen, colour: string, x: number, y: number, w: number, h: number): void {
   g.fillStyle = colour;
   g.fillRect(x, y, w, h);
 }
 
 /** Words round a middle, shrunk until they fit the room they are given. */
-function words(
+export function words(
   g: Pen,
   text: string,
   x: number,
@@ -136,19 +136,17 @@ const bubbles: Mark = (g, x, y, r) => {
 };
 
 /**
- * A product's front: the maker along the top, a mark, the name, and the
- * remark underneath, with a rule above and below.
+ * A product's front: a mark and the name, large enough to read at one screen
+ * pixel for each texture pixel, with a rule above and below.
  */
 const product =
-  (maker: string, name: string, remark: string, mark: Mark): Draw =>
+  (name: string, mark: Mark): Draw =>
   (g, w, h) => {
     wash(g, PAPER, 0, 0, w, h);
-    wash(g, INK, 0, 0, w, h * 0.035);
-    wash(g, INK, 0, h * 0.965, w, h * 0.035);
-    words(g, maker.toUpperCase(), w / 2, h * 0.13, h * 0.085, SOFT, w * 0.86, 700);
-    mark(g, w / 2, h * 0.34, h * 0.13);
-    words(g, name, w / 2, h * 0.62, h * 0.24, INK, w * 0.9);
-    words(g, remark, w / 2, h * 0.83, h * 0.1, SOFT, w * 0.9, 650);
+    wash(g, INK, 0, 0, w, h * 0.05);
+    wash(g, INK, 0, h * 0.95, w, h * 0.05);
+    mark(g, w / 2, h * 0.3, h * 0.17);
+    words(g, name, w / 2, h * 0.68, h * 0.34, INK, w * 0.92);
   };
 
 /** A box front, wider than tall: the name large, the remark, a block of ink at the foot. */
@@ -359,13 +357,13 @@ const SPECS = {
   /* Aisle Nine: under the sink. */
   dishes: {
     size: [2, 2],
-    draw: product('Aisle Nine', 'DISHES', 'Whose turn is it.', bubbles),
+    draw: product('DISHES', bubbles),
   },
   surfaces: {
     size: [2, 2],
-    draw: product('Aisle Nine', 'SURFACES', 'Wipe. Deny everything.', spark),
+    draw: product('SURFACES', spark),
   },
-  bleach: { size: [2, 2], draw: product('Aisle Nine', 'BLEACH', 'Mix with nothing.', drop) },
+  bleach: { size: [2, 2], draw: product('BLEACH', drop) },
   powder: {
     size: [3, 3],
     draw: carton('Aisle Nine', ['LAUNDRY', 'POWDER'], 'Whites. In theory.', bubbles),
@@ -373,13 +371,13 @@ const SPECS = {
   /* Nestwell: the flat. */
   candleNight: {
     size: [2, 2],
-    draw: product('Nestwell', 'QUIET NIGHT', 'Burns for forty hours.', flame),
+    draw: product('QUIET NIGHT', flame),
   },
   candleClean: {
     size: [2, 2],
-    draw: product('Nestwell', 'CLEAN FLAT', 'Smells like you tidied.', flame),
+    draw: product('CLEAN FLAT', flame),
   },
-  cedar: { size: [2, 2], draw: product('Nestwell', 'CEDAR', 'For the hallway smell.', sprig) },
+  cedar: { size: [2, 2], draw: product('CEDAR', sprig) },
   /* Late Bloom: what grows. */
   basil: { size: [2, 1], draw: tag('BASIL') },
   mint: { size: [2, 1], draw: tag('MINT') },
@@ -398,14 +396,17 @@ const SPECS = {
   weave: { size: [2, 2], draw: weave },
   dial: { size: [4, 1], draw: dial },
   ticket: { size: [2, 1], draw: ticket },
-  /* Dog-Ear Books. */
 } as const satisfies Record<string, Spec>;
 
 export type LabelId = keyof typeof SPECS;
 
-/** Lays the labels out in rows, in the order they are written above. */
+/** Rows of units kept at the foot of the sheet for the shelf tickets (`labels.ts`). */
+export const TICKET_ROWS = 8;
+
+/** Lays the labels out in rows, the tallest first. */
 function packed(specs: Readonly<Record<string, Spec>>): Record<string, Label> {
   const units = SHEET_SIDE / SHEET_UNIT;
+  const rows = units - TICKET_ROWS;
   /* Tallest first, so a row wastes little under its short ones. */
   const order = Object.entries(specs).sort((a, b) => b[1].size[1] - a[1].size[1]);
   const out: Record<string, Label> = {};
@@ -416,7 +417,7 @@ function packed(specs: Readonly<Record<string, Spec>>): Record<string, Label> {
       y += tall;
       tall = 0;
     }
-    if (y + spec.size[1] > units) throw new Error(`the goods' label sheet is full at ${id}`);
+    if (y + spec.size[1] > rows) throw new Error(`the goods' label sheet is full at ${id}`);
     out[id] = { ...spec, at: [x, y] };
     x += spec.size[0];
     tall = Math.max(tall, spec.size[1]);

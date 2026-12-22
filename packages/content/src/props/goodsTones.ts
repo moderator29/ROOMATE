@@ -32,6 +32,11 @@ export const GOODS_TONE = {
   ochre: '#d1a24e',
   lemon: '#e6c552',
   tomato: '#b9442f',
+  /* The strong ones: deeper than they look, because the game's light lifts and softens them. */
+  cobalt: '#1f4f9e',
+  mustard: '#cf8f14',
+  forest: '#24502f',
+  brick: '#a33a20',
   ink: '#34425a',
   blue: '#a2b6c4',
   sky: '#6f9ab8',

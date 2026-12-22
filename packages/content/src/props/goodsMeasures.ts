@@ -30,7 +30,7 @@ export const GOODS_MEASURES: Readonly<
   'framed-print': [0.3, 0.148, 0.399, 220],
   'bedside-lamp': [0.214, 0.195, 0.33, 1792],
   'storage-boxes': [0.3, 0.22, 0.272, 1420],
-  'cushion-pair': [0.484, 0.251, 0.32, 1440],
+  'cushion-pair': [0.49, 0.273, 0.322, 1600],
   'towel-set': [0.275, 0.192, 0.148, 1896],
   'small-succulent': [0.104, 0.104, 0.092, 1296],
   'desk-cactus': [0.1, 0.1, 0.211, 1928],

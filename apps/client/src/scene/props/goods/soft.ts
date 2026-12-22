@@ -5,7 +5,7 @@
 
 import type { BufferGeometry } from 'three';
 import { GOODS_TONE as T } from '@roomate/content';
-import { type At, block, pillow, rod, seam, seated, set, sheet } from './form.ts';
+import { type At, block, pillow, pushed, rod, seam, seated, set, sheet } from './form.ts';
 import { type GoodsMaker, matte, type Piece } from './piece.ts';
 
 function cushionAt(
@@ -16,11 +16,20 @@ function cushionAt(
   at: At,
   turn: At,
 ): Piece[] {
+  /* It has stood on its edge a while: fat at the foot, its top corners fallen in. */
+  const slump = (shape: BufferGeometry): BufferGeometry =>
+    pushed(shape, (p) => {
+      const up = p.y / side + 0.5;
+      const out = Math.abs(p.x / side) * 2;
+      p.z *= 1.3 - 0.5 * up;
+      p.y -= side * 0.07 * up * out * out;
+      p.x *= 1 + 0.05 * (1 - up);
+    });
   const move = (shape: BufferGeometry): BufferGeometry =>
-    set(shape.translate(0, side / 2, 0), at, turn);
-  const skins = pillow(side, side, side * 0.46, fine).map((skin) => matte(cloth, move(skin)));
+    set(slump(shape).translate(0, side / 2, 0), at, turn);
+  const skins = pillow(side, side, side * 0.52, fine).map((skin) => matte(cloth, move(skin)));
   if (!fine) return skins;
-  const edge = rod(seam(side, side, 6), 0.003, 40, 4, true);
+  const edge = rod(seam(side, side, 6), 0.0042, 40, 5, true);
   return [...skins, matte(piping, move(edge))];
 }
 

@@ -10,11 +10,11 @@
  */
 
 import type { BufferGeometry } from 'three';
-import { GOODS_BAY, GOODS_PROPS, GOODS_TONE as T, type GoodsId } from '@roomate/content';
+import { GOODS_BAY, GOODS_PROPS, GOODS_TONE as T, type GoodsStocked } from '@roomate/content';
 import type { Part, Vec3 } from '../shapes.tsx';
 import { block, dice, flat, PROUD } from './form.ts';
 import { goodsPieces } from './index.ts';
-import { labelled } from './labels.ts';
+import { ticketed } from './labels.ts';
 
 const made = (
   geometry: BufferGeometry,
@@ -22,12 +22,6 @@ const made = (
   surface: Part['surface'] = 'solid',
   at: Vec3 = [0, 0, 0],
 ): Part => ({ shape: { form: 'made', geometry }, colour, surface, at });
-
-export interface Stocked {
-  readonly id: GoodsId;
-  /** Radians it is turned on the shelf: a watering can shown end on. */
-  readonly turn?: number;
-}
 
 /** The fixture alone: sides, back, shelves, plinth and header. */
 export function bayParts(fine = true): Part[] {
@@ -55,7 +49,7 @@ export function bayParts(fine = true): Part[] {
       ),
       /* The ticket rail: a dark strip the tickets sit on, leaning back a little. */
       made(
-        block([w - side * 2, 0.034, 0.004], 0.001, [0, 0, 0], false).rotateX(-0.2),
+        block([w - side * 2, 0.046, 0.004], 0.001, [0, 0, 0], false).rotateX(-0.2),
         T.stone,
         'solid',
         [0, deck - 0.02, d / 2 + 0.002],
@@ -66,14 +60,14 @@ export function bayParts(fine = true): Part[] {
 }
 
 interface Placed {
-  readonly item: Stocked;
+  readonly item: GoodsStocked;
   readonly wide: number;
   readonly deep: number;
   facings: number;
 }
 
 /** What `turn` does to the room a thing takes up on the shelf. */
-function roomOf({ id, turn = 0 }: Stocked): readonly [number, number] {
+function roomOf({ id, turn = 0 }: GoodsStocked): readonly [number, number] {
   const { width, depth } = GOODS_PROPS[id];
   const [c, s] = [Math.abs(Math.cos(turn)), Math.abs(Math.sin(turn))];
   return [width * c + depth * s, width * s + depth * c];
@@ -86,7 +80,7 @@ function roomOf({ id, turn = 0 }: Stocked): readonly [number, number] {
  * bay across the shop. A shelf given more than fits is an error, by name.
  */
 export function stockParts(
-  shelves: readonly (readonly Stocked[])[],
+  shelves: readonly (readonly GoodsStocked[])[],
   near: 'all' | 'front' | 'none' = 'front',
 ): Part[] {
   const { width, depth, decks, side, back, gap, rowGap, facingUnder, jitter } = GOODS_BAY;
@@ -142,7 +136,10 @@ export function stockParts(
           }
         }
       }
-      const ticket = labelled('ticket', flat(0.07, 0.03, [0, 0, 0.0021 + PROUD]).rotateX(-0.2));
+      const ticket = ticketed(
+        one.item.id,
+        flat(0.084, 0.042, [0, 0, 0.0021 + PROUD]).rotateX(-0.2),
+      );
       parts.push(
         made(ticket, T.white, 'goods-print', [x + span / 2, deck - 0.02, depth / 2 + 0.002]),
       );

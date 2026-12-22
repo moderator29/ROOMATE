@@ -7,19 +7,38 @@
  */
 
 import { type BufferGeometry, CanvasTexture, SRGBColorSpace } from 'three';
-import { ART, SHEET_SIDE, SHEET_UNIT, type LabelId, type Pen } from './labelArt.ts';
+import { buyable, formatCoins } from '@roomate/content';
+import {
+  ART,
+  type Draw,
+  INK,
+  type LabelId,
+  PAPER,
+  type Pen,
+  SHEET_SIDE,
+  SHEET_UNIT,
+  TICKET_ROWS,
+  wash,
+  words,
+} from './labelArt.ts';
 
 /** Kept clear round a label, so the next one never bleeds in at a distance. */
 const GUTTER = 3;
 
+/** A corner of the sheet and what is drawn in it. */
+interface Cell {
+  readonly at: readonly [number, number];
+  readonly size: readonly [number, number];
+  readonly draw: Draw;
+}
+
 let pen: Pen | null = null;
 let texture: CanvasTexture | null = null;
-const wanted = new Set<LabelId>();
+const wanted = new Map<string, Cell>();
 let faced = false;
 
-function paint(id: LabelId): void {
+function paint({ at, size, draw }: Cell): void {
   if (pen === null) return;
-  const { at, size, draw } = ART[id];
   const [w, h] = [size[0] * SHEET_UNIT - GUTTER * 2, size[1] * SHEET_UNIT - GUTTER * 2];
   pen.save();
   pen.translate(at[0] * SHEET_UNIT + GUTTER, at[1] * SHEET_UNIT + GUTTER);
@@ -49,9 +68,9 @@ export function goodsSheet(): CanvasTexture | null {
   return texture;
 }
 
-/** Fits a shape's own 0 to 1 onto its label, and has the label painted. */
-export function labelled(id: LabelId, shape: BufferGeometry): BufferGeometry {
-  const { at, size } = ART[id];
+/** Fits a shape's own 0 to 1 onto a corner of the sheet, and has it painted. */
+function printed(key: string, cell: Cell, shape: BufferGeometry): BufferGeometry {
+  const { at, size } = cell;
   const uv = shape.getAttribute('uv');
   const edge = GUTTER / SHEET_SIDE;
   const [x, y] = [(at[0] * SHEET_UNIT) / SHEET_SIDE, (at[1] * SHEET_UNIT) / SHEET_SIDE];
@@ -63,16 +82,51 @@ export function labelled(id: LabelId, shape: BufferGeometry): BufferGeometry {
       1 - (y + edge + (1 - uv.getY(i)) * (h - edge * 2)),
     );
   }
-  if (goodsSheet() !== null && !wanted.has(id)) {
-    wanted.add(id);
-    paint(id);
+  if (goodsSheet() !== null && !wanted.has(key)) {
+    wanted.set(key, cell);
+    paint(cell);
     if (!faced) {
       faced = true;
       /* Painted at once in whatever face is ready, and again in the real one. */
       void document.fonts.load('800 40px "Mona Sans"').then(() => {
-        for (const label of wanted) paint(label);
+        for (const one of wanted.values()) paint(one);
       });
     }
   }
   return shape;
+}
+
+/** Puts a label from the sheet on a shape. */
+export const labelled = (id: LabelId, shape: BufferGeometry): BufferGeometry =>
+  printed(id, ART[id], shape);
+
+/** Tickets are two units by one, in the rows at the foot of the sheet. */
+const TICKET_SIZE = [2, 1] as const;
+const TICKETS_ACROSS = SHEET_SIDE / SHEET_UNIT / TICKET_SIZE[0];
+const tickets = new Map<string, Cell>();
+
+/**
+ * A shelf-edge ticket for a thing: its price large, its name under it, both
+ * from the catalogue. Each thing is given a place on the sheet the first
+ * time a shelf asks; when the rows are full, later things share the plain
+ * ticket, which says nothing wrong.
+ */
+export function ticketed(itemId: string, shape: BufferGeometry): BufferGeometry {
+  const thing = buyable(itemId);
+  let cell = tickets.get(itemId);
+  if (cell === undefined && thing !== undefined && tickets.size < TICKETS_ACROSS * TICKET_ROWS) {
+    const n = tickets.size;
+    const row = SHEET_SIDE / SHEET_UNIT - TICKET_ROWS + Math.floor(n / TICKETS_ACROSS);
+    cell = {
+      at: [(n % TICKETS_ACROSS) * TICKET_SIZE[0], row],
+      size: TICKET_SIZE,
+      draw: (g, w, h) => {
+        wash(g, PAPER, 0, 0, w, h);
+        words(g, formatCoins(thing.priceMinor), w / 2, h * 0.36, h * 0.6, INK, w * 0.92);
+        words(g, thing.name.toUpperCase(), w / 2, h * 0.8, h * 0.26, INK, w * 0.94, 700);
+      },
+    };
+    tickets.set(itemId, cell);
+  }
+  return cell === undefined ? labelled('ticket', shape) : printed(`ticket ${itemId}`, cell, shape);
 }

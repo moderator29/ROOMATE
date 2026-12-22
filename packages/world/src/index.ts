@@ -22,5 +22,6 @@ export * from './landscape/index.js';
 export * from './building/index.js';
 export * from './navigation.js';
 export * from './road/footwayHeight.js';
+export * from './road/streetHeight.js';
 export * from './homes/leafyLane.js';
 export * from './homes/lanePlanting.js';

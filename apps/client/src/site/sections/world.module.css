@@ -1,227 +1,511 @@
-.explorer {
-  display: grid;
-  gap: 20px;
+/*
+ * The city model and its strip of photographs. The model runs edge to edge
+ * with no frame: it simply stands on the section's own ground.
+ */
+
+.world {
+  /* The model's width: as large as one screen holds under the title. On a phone
+     that is wider than the screen, a stretch of it to push about. */
+  --sheet: clamp(560px, calc((100svh - var(--site-dock) - 230px) / 0.635), 1200px);
+
+  overflow: clip;
+  padding-top: 0;
+  padding-right: 0;
+  padding-left: 0;
 }
 
-@media (min-width: 960px) {
-  .explorer {
-    grid-template-columns: minmax(0, 1fr) 300px;
-    align-items: stretch;
-  }
+.across {
+  padding: 0 max(var(--site-gutter), env(safe-area-inset-right, 0px)) 0
+    max(var(--site-gutter), env(safe-area-inset-left, 0px));
 }
 
 .stage {
   position: relative;
-  min-height: clamp(380px, 62vh, 620px);
-  overflow: hidden;
-  border: 1px solid var(--site-line);
-  border-radius: clamp(18px, 2.4vw, 28px);
-  background: var(--site-night-1);
-  isolation: isolate;
 }
 
-.picture {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0;
-  transform: scale(1.08);
-  transition:
-    opacity var(--motion-film) var(--ease-smooth),
-    transform 9s var(--ease-smooth);
-}
+/* Room for it to stand beside the title rather than under it. */
+@media (min-width: 1000px) {
+  .world {
+    --sheet: min(100vw, calc((100svh - var(--site-dock) - 96px) / 0.635));
+  }
 
-.pictureOn {
-  opacity: 1;
-  transform: scale(1);
-}
+  .first {
+    position: relative;
+    justify-content: flex-end;
+  }
 
-.stageShade {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(
-    0deg,
-    color-mix(in srgb, var(--site-night-0) 94%, transparent) 0%,
-    color-mix(in srgb, var(--site-night-0) 50%, transparent) 38%,
-    transparent 64%
-  );
-}
+  .stage {
+    width: var(--sheet);
+    margin-left: auto;
+  }
 
-.detail {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 10px;
-  padding: clamp(20px, 3vw, 36px);
-  animation: arrive var(--motion-cinema) var(--ease-cinema) both;
-}
+  .across {
+    position: absolute;
+    z-index: 1;
+    top: clamp(64px, 9svh, 104px);
+    left: 0;
+    pointer-events: none;
+  }
 
-@keyframes arrive {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
+  .across h2 {
+    max-width: 8ch;
+  }
+
+  .across p {
+    max-width: 26ch;
   }
 }
 
-.name {
-  margin: 4px 0 0;
-  font-family: var(--site-font-display);
-  font-size: var(--site-t-title);
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1.05;
-  color: var(--site-text);
+.view {
+  position: relative;
+  height: calc(var(--sheet) * 0.635);
+  overflow: hidden;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
 }
 
-.line {
-  max-width: 34rem;
+.view:active {
+  cursor: grabbing;
+}
+
+/* A phone on its side: the same, with the model as tall as the screen allows. */
+@media (max-height: 560px) and (min-width: 640px) and (max-width: 999px) {
+  .world {
+    --sheet: max(440px, calc((100svh - var(--site-dock) - 12px) / 0.635));
+  }
+
+  .first {
+    position: relative;
+    justify-content: flex-end;
+  }
+
+  .stage {
+    width: var(--sheet);
+    margin-left: auto;
+  }
+
+  .across {
+    position: absolute;
+    z-index: 1;
+    top: 56px;
+    left: 0;
+    pointer-events: none;
+  }
+
+  .across h2 {
+    max-width: 12ch;
+  }
+
+  .across p {
+    max-width: 24ch;
+  }
+}
+
+/* The painted sheet, a little wider than the screen so there is somewhere to go. */
+.sheet {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--sheet);
+  aspect-ratio: 1200 / 762;
+  transition: transform var(--motion-film) var(--ease-enter);
+  will-change: transform;
+}
+
+.held {
+  transition: none;
+}
+
+.city {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity var(--motion-cinema) var(--ease-smooth);
+}
+
+.cityOn {
+  opacity: 1;
+}
+
+.pins {
   margin: 0;
-  color: var(--site-text-soft);
-  font-size: var(--site-t-body);
-  line-height: 1.5;
-}
-
-.things {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 4px 0 8px;
   padding: 0;
   list-style: none;
 }
 
-.thing {
-  padding: 6px 12px;
-  border: 1px solid var(--site-line);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--site-night-0) 55%, transparent);
-  backdrop-filter: blur(8px);
-  color: var(--site-text);
-  font-size: var(--site-t-caption);
+.pin {
+  --pole: 26px;
+  /* How far along the sign its pole stands. */
+  --hang: 50%;
+
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
 }
 
-.buildingNote {
-  margin: 0;
-  color: var(--site-text-soft);
-  font-size: var(--site-t-small);
-  font-style: italic;
-}
-
-/* The list of places. */
-.side {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  min-width: 0;
-}
-
-.pickLabel {
+/* A sign on a pole, stuck in the snow. */
+.pin button {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin: 0;
-  color: var(--site-text-faint);
-  font-size: var(--site-t-caption);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--site-snow);
+  box-shadow: 0 1px 0 var(--site-snow-shade);
+  color: var(--site-ink);
+  cursor: pointer;
+  transform: translate(calc(var(--hang) * -1), calc(-100% - var(--pole)));
+  transition:
+    background-color var(--motion-state) var(--ease-smooth),
+    color var(--motion-state) var(--ease-smooth);
 }
 
-.pickLabel svg {
-  color: var(--site-gold);
+.pin button::after {
+  content: '';
+  position: absolute;
+  bottom: calc(var(--pole) * -1);
+  left: var(--hang);
+  width: 3px;
+  height: var(--pole);
+  margin-left: -1.5px;
+  background: var(--site-ink);
 }
 
-.list {
-  display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-@media (min-width: 960px) {
-  .list {
-    flex-direction: column;
-    overflow: visible;
+@media (hover: hover) {
+  .pin button:hover {
+    background: var(--site-snow-shade);
   }
 }
 
-.place {
-  composes: chipPressable from '../../ui/family.module.css';
+.pinOn {
+  z-index: 2;
 }
 
-.place.place {
+.pinOn button,
+.pinOn button:hover {
+  background: var(--site-ink);
+  color: var(--site-snow);
+}
+
+.key {
+  margin: 0;
+  padding: 0 var(--site-gutter);
+  color: var(--site-text-soft);
+  font-size: var(--site-t-caption);
+  text-align: right;
+}
+
+/* ---------- The photographs ---------- */
+
+.strip {
+  position: relative;
+  margin-top: clamp(24px, 4vw, 56px);
+}
+
+.rail {
   position: relative;
   display: flex;
+  gap: clamp(16px, 3vw, 56px);
+  margin: 0;
+  padding: 0 max(7vw, calc((100vw - 1080px) / 2));
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  list-style: none;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.rail::-webkit-scrollbar {
+  display: none;
+}
+
+.place {
   flex: none;
-  align-items: center;
-  gap: 12px;
-  min-height: 48px;
-  padding: 0 16px;
-  border: 1px solid var(--site-line);
-  border-radius: 14px;
-  background: transparent;
+  width: min(86vw, 1080px);
+  scroll-snap-align: center;
+}
+
+.print {
+  overflow: hidden;
+  border-radius: var(--site-r);
+}
+
+.photo {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  transform: scale(1.08);
+  transition: transform var(--motion-film) var(--ease-enter);
+}
+
+.placeOn .photo {
+  transform: none;
+}
+
+.words {
+  display: grid;
+  gap: 4px 40px;
+  padding: 20px 0 4px;
+  opacity: 0.35;
+  transition: opacity var(--motion-smooth) var(--ease-smooth);
+}
+
+.placeOn .words {
+  opacity: 1;
+}
+
+.words h3 {
+  margin: 0;
+  font-size: var(--site-t-heading);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.words p {
+  max-width: 46ch;
+  margin: 0;
+  color: var(--site-text);
+  font-size: var(--site-t-lede);
+  line-height: 1.45;
+}
+
+.words .things {
   color: var(--site-text-soft);
-  font-family: var(--site-font-display);
+  font-size: var(--site-t-body);
+}
+
+.words > a,
+.words .building {
+  justify-self: start;
+  margin-top: 12px;
+}
+
+.words .building {
+  color: var(--site-text-soft);
   font-size: var(--site-t-small);
-  font-weight: 600;
-  text-align: left;
-  transition:
-    color var(--motion-state) var(--ease-smooth),
-    border-color var(--motion-state) var(--ease-smooth),
-    background var(--motion-state) var(--ease-smooth);
+  font-weight: 700;
 }
 
-.place.place:hover {
-  color: var(--site-text);
-  border-color: var(--site-line-strong);
+.steps {
+  display: none;
 }
 
-.place.placeOn {
-  border-color: var(--site-gold);
-  background: color-mix(in srgb, var(--site-gold) 10%, transparent);
-  color: var(--site-text);
+@media (min-width: 760px) {
+  .words {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .words h3 {
+    grid-row: span 3;
+    font-size: var(--site-t-title);
+    letter-spacing: -0.03em;
+  }
+
+  .steps {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 24px;
+  }
+
+  .steps button {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--site-ink);
+    color: var(--site-snow);
+    cursor: pointer;
+    transition: opacity var(--motion-state) var(--ease-smooth);
+  }
+
+  .steps button:disabled {
+    opacity: 0.25;
+    cursor: default;
+  }
 }
 
-.placeIndex {
-  color: var(--site-text-faint);
-  font-size: var(--site-t-caption);
+/* On a phone the names would stand on each other: only the chosen one shows its own. */
+@media (max-width: 999px) {
+  .pin:not(.pinOn) button {
+    justify-content: center;
+    width: 44px;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    transform: translate(-50%, -50%);
+  }
+
+  /* No name and no pole: a dot in the snow, with a finger's room round it. */
+  .pin:not(.pinOn) button::after {
+    display: none;
+  }
+
+  .pin:not(.pinOn) button > span {
+    gap: 0;
+    font-size: 0;
+  }
+
+  .pin:not(.pinOn) button > span::before {
+    width: 16px;
+    height: 16px;
+    border: 3px solid var(--site-ink);
+    border-radius: 50%;
+    background: var(--site-gold);
+    opacity: 1;
+  }
 }
 
-.placeOn .placeIndex {
-  color: var(--site-gold);
+/* Upright: a taller picture, composed for it. */
+@media (max-aspect-ratio: 1/1) {
+  .photo {
+    aspect-ratio: 4 / 5;
+  }
 }
 
-.placeName {
-  flex: 1;
+@media (prefers-reduced-motion: reduce) {
+  .sheet {
+    transition: none;
+  }
+
+  .photo {
+    transform: none;
+    transition: none;
+  }
 }
 
-.placeDot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
+.step {
+  composes: press from '../keys.module.css';
 }
 
-.available {
-  background: var(--site-gold);
+.name {
+  composes: press from '../keys.module.css';
 }
 
-.building {
-  background: var(--site-violet);
+/* A photograph is shown once it has been taken; until then the words stand alone. */
+.print:not(:has(img)) {
+  display: none;
 }
 
-.planned {
-  border: 1px solid var(--site-text-soft);
+/* Upright: the words come up over the sea at the foot of the model. */
+@media (max-width: 999px) and (max-aspect-ratio: 1/1) {
+  .world {
+    --sheet: clamp(520px, calc((100svh - var(--site-dock) - 440px) / 0.635), 1100px);
+
+    padding-bottom: calc(var(--site-dock) + 24px);
+  }
+
+  .first {
+    min-height: 0;
+    padding-bottom: 0;
+  }
+
+  .key {
+    display: none;
+  }
+
+  .strip {
+    margin-top: -76px;
+  }
 }
 
-@media (max-width: 959px) {
-  .side {
-    order: -1;
+/* An upright tablet has the step keys too, and they stay off the dock. */
+@media (min-width: 760px) and (max-width: 999px) and (max-aspect-ratio: 1/1) {
+  .world {
+    --sheet: clamp(520px, calc((100svh - var(--site-dock) - 500px) / 0.635), 1000px);
+  }
+}
+
+/* A small phone: the shops can be read on the map. */
+@media (max-width: 759px) and (max-height: 800px) and (max-aspect-ratio: 1/1) {
+  .world {
+    --sheet: 460px;
+  }
+
+  .words .things {
+    display: none;
+  }
+}
+
+@media (min-width: 1000px) {
+  .pin {
+    --pole: var(--pole-wide, 26px);
+    --hang: var(--hang-wide, 50%);
+  }
+}
+
+/* A desk: one screen. The place you pressed is named beside its model. */
+@media (min-width: 1000px) and (min-height: 561px) {
+  .world {
+    padding-bottom: 0;
+  }
+
+  .across p {
+    max-width: 21ch;
+  }
+
+  .across h2 {
+    font-size: calc(var(--site-t-title) * 0.94);
+  }
+
+  .strip {
+    position: absolute;
+    z-index: 2;
+    bottom: calc(var(--site-dock) + 12px);
+    left: 0;
+    width: calc(var(--site-gutter) + 29vw);
+    margin: 0;
+  }
+
+  .rail {
+    gap: 0;
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .place {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 0 16px 0 var(--site-gutter);
+  }
+
+  .words {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    padding: 0;
+  }
+
+  .words h3 {
+    grid-row: auto;
+    font-size: clamp(2rem, 3.1vw, 3.5rem);
+    line-height: 1;
+  }
+
+  .words p {
+    font-size: var(--site-t-body);
+  }
+
+  .steps {
+    justify-content: flex-start;
+    margin-top: 14px;
+    padding-left: var(--site-gutter);
+  }
+
+  .steps button {
+    width: 48px;
+    height: 48px;
+  }
+
+  .key {
+    position: absolute;
+    right: 0;
+    bottom: calc(var(--site-dock) + 16px);
   }
 }

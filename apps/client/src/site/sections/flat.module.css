@@ -1,0 +1,276 @@
+/* Half past seven: a wall with a window in it, and the flat behind the wall. */
+
+.flat {
+  position: relative;
+  height: 330svh;
+  background: var(--site-ink);
+  color: var(--site-ink);
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+}
+
+.room {
+  --fx: 0.5;
+}
+
+/* The wall is cut round the glass; `placed(FACADE_GLASS)` sets the numbers. */
+.wall {
+  --fx: 0.62;
+  --x: var(--wx);
+  --y: var(--wy);
+  --x2: calc(var(--wx) + var(--ww));
+  --y2: calc(var(--wy) + var(--wh));
+
+  will-change: transform;
+}
+
+.brick {
+  clip-path: polygon(
+    evenodd,
+    0 0,
+    100% 0,
+    100% 100%,
+    0 100%,
+    0 0,
+    var(--x) var(--y),
+    var(--x) var(--y2),
+    var(--x2) var(--y2),
+    var(--x2) var(--y),
+    var(--x) var(--y)
+  );
+}
+
+/* The glazing bars stay in front of the room. */
+.glass {
+  isolation: isolate;
+  background:
+    linear-gradient(var(--site-plaster), var(--site-plaster)) 50% 50% / 3.4% 100% no-repeat,
+    linear-gradient(var(--site-plaster), var(--site-plaster)) 50% 33% / 100% 3.4% no-repeat;
+}
+
+/* Painted straight on the wall, so it goes past the reader's shoulder. */
+.paint {
+  position: absolute;
+  top: 26%;
+  color: var(--site-ink);
+  left: calc(max(0px, (var(--w) - 100cqw) * 0.62) + var(--site-gutter));
+  width: 38cqw;
+}
+
+.title {
+  margin: 0;
+  font-size: min(6.4cqw, 15cqh);
+  font-stretch: var(--site-wide);
+  font-weight: 850;
+  line-height: 0.92;
+  letter-spacing: -0.05em;
+  word-spacing: 0.09em;
+}
+
+.lede {
+  max-width: 28rem;
+  margin: 1.4em 0 0;
+  font-size: var(--site-t-lede);
+  font-weight: 550;
+  line-height: 1.4;
+}
+
+/* ---------- Inside ---------- */
+
+.spots {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  visibility: hidden;
+  transition: visibility 0s var(--motion-state);
+}
+
+.spots.on {
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.spot {
+  transform: translate(-50%, -50%);
+}
+
+.tag {
+  composes: press from '../keys.module.css';
+  min-height: 48px;
+  padding: 0 18px;
+  border-radius: var(--site-r);
+  background: var(--site-snow);
+  color: var(--site-ink);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity var(--motion-smooth) var(--ease-smooth),
+    transform var(--motion-smooth) var(--ease-enter),
+    background-color var(--motion-state) var(--ease-smooth),
+    color var(--motion-state) var(--ease-smooth);
+}
+
+.on .tag {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(var(--i) * 70ms), calc(var(--i) * 70ms), 0s, 0s;
+}
+
+.tag[aria-pressed='true'] {
+  background: var(--site-ink);
+  color: var(--site-snow);
+}
+
+.on .tag:active {
+  transform: scale(var(--press-scale));
+  transition-delay: 0s;
+}
+
+.line {
+  position: absolute;
+  bottom: calc(var(--site-dock) + 6px);
+  left: var(--site-gutter);
+  max-width: min(36rem, 100cqw - 2 * var(--site-gutter));
+  padding: 18px 22px;
+  margin: 0;
+  border-radius: var(--site-r);
+  background: var(--site-ink);
+  color: var(--site-snow);
+  font-size: clamp(1.125rem, 1.7vw, 1.625rem);
+  font-weight: 600;
+  line-height: 1.3;
+  opacity: 0;
+  transition: opacity var(--motion-smooth) var(--ease-smooth);
+}
+
+.line.on {
+  opacity: 1;
+}
+
+.line span {
+  display: block;
+  animation: say var(--motion-smooth) var(--ease-enter);
+}
+
+@keyframes say {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .flat {
+    height: 290svh;
+  }
+
+  .room,
+  .wall {
+    --fx: 0.5;
+  }
+
+  .wall {
+    --x: var(--tx);
+    --y: var(--ty);
+    --x2: calc(var(--tx) + var(--tw));
+    --y2: calc(var(--ty) + var(--th));
+  }
+
+  .paint {
+    top: calc((var(--h) - 100cqh) * 0.5 + 12cqh);
+    left: calc((var(--w) - 100cqw) * 0.5 + var(--site-gutter));
+    width: calc(100cqw - 2 * var(--site-gutter));
+  }
+
+  .title {
+    font-size: min(13.5cqw, 8.4cqh);
+  }
+
+  .lede {
+    margin-top: 0.8em;
+    font-size: clamp(1.0625rem, 2.2cqh, 1.5rem);
+  }
+}
+
+@media (max-height: 480px) and (orientation: landscape) {
+  .room {
+    --fy: 1;
+  }
+
+  .paint {
+    top: 22%;
+  }
+
+  .line {
+    bottom: 76px;
+    padding: 10px 16px;
+    font-size: 1rem;
+  }
+}
+
+/* Less motion: the wall is a short band above the room, and nothing pins. */
+@media (prefers-reduced-motion: reduce) {
+  .flat {
+    height: auto;
+    background: var(--site-plaster);
+  }
+
+  .wall {
+    position: static;
+    width: auto;
+    height: auto;
+    visibility: visible !important;
+    transform: none !important;
+  }
+
+  .stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    container-type: inline-size;
+  }
+
+  .wall > picture,
+  .glass {
+    display: none;
+  }
+
+  .paint {
+    position: static;
+    width: auto;
+    padding: 120px var(--site-gutter) 48px;
+    color: var(--site-ink);
+  }
+
+  .room {
+    position: relative;
+    top: 0;
+    left: 0;
+    order: 2;
+    width: 100cqw;
+    height: auto;
+    aspect-ratio: 16 / 9;
+  }
+
+  .line {
+    position: static;
+    order: 3;
+    max-width: none;
+    border-radius: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) and (max-aspect-ratio: 1/1) {
+  .room {
+    aspect-ratio: 1 / 2;
+  }
+}

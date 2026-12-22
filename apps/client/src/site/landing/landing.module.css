@@ -1,4 +1,9 @@
-/* Holds the page open under the hero while the sections arrive. */
+.main {
+  /* A wide thing in one section never widens the phone's page. */
+  overflow-x: clip;
+  outline: none;
+}
+
 .wait {
   min-height: 100vh;
 }

@@ -61,7 +61,7 @@ test('nothing scrolls when the wheel opens or a key takes the focus', async ({ p
         characterId: 'boss',
         created: true,
         coinsMinor: 25_000,
-        settings: { muted: true, reducedMotion: true },
+        settings: { muted: true, reducedMotion: true, quality: 'low' },
         welcome: { done: [], skipped: true },
         coached: true,
       }),
@@ -84,21 +84,20 @@ test('nothing scrolls when the wheel opens or a key takes the focus', async ({ p
     document.head.append(late);
   });
 
+  const petals = page.locator('button[data-testid^="radial-"]:not([data-testid="radial-centre"])');
   for (const size of SIZES) {
-    await page.setViewportSize(size);
-    await wheel.click();
-    const petals = page.locator(
-      'button[data-testid^="radial-"]:not([data-testid="radial-centre"])',
-    );
-    await expect(petals.first()).toBeVisible();
     const at = `${String(size.width)}x${String(size.height)}`;
-    await expect.poll(() => outside(page), { message: at }).toEqual([]);
-    for (const petal of await petals.all())
-      await petal.evaluate((key: HTMLElement) => {
-        key.focus();
+    await test.step(at, async () => {
+      await page.setViewportSize(size);
+      await wheel.click();
+      await expect(petals.first()).toBeVisible();
+      await expect.poll(() => outside(page)).toEqual([]);
+      await petals.evaluateAll((keys) => {
+        for (const key of keys) if (key instanceof HTMLElement) key.focus();
       });
-    expect(await moved(page), at).toEqual([]);
-    await wheel.click();
+      expect(await moved(page)).toEqual([]);
+      await wheel.click();
+    });
   }
 
   /* And if something ever does hang outside again, the picture stays where it is. */

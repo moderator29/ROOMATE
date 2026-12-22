@@ -5,6 +5,7 @@ import { door } from './kinds/walls.ts';
 
 const leaf = (id: string): InteriorObjectDef => ({
   id,
+  room: 'landing',
   kind: 'door',
   x: 0,
   z: 0,

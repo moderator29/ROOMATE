@@ -21,7 +21,7 @@ import { perfStats } from '../perf/stats.ts';
 import { playerFacing } from './cameraView.ts';
 import type { AnimHint } from '@roomate/content';
 import type { Gesture, RestFrame } from '@roomate/sim';
-import { knockInput, stepKnock } from '../game/playerKnock.ts';
+import { cancelKnock, stepKnock } from '../game/playerKnock.ts';
 import { FLAT_CAST, LOCAL_SPEAKER } from './acting/castActing.ts';
 import { nowSeconds } from './face/lipFlap.ts';
 import { useProfile } from '../state/profile.ts';
@@ -192,12 +192,11 @@ export function LocalPlayer({
      * put at the door he will step out of, standing still, and the rig is
      * given the seat to settle onto.
      */
-    const own = input.read();
     const walked = ride
       ? { x: ride.x, z: ride.z, facing: ride.facing, speed: 0 }
       : stepMovement(
           state.current,
-          knockInput(state.current, own) ?? own,
+          input.read(),
           dt,
           /* Vehicles are solid too: nobody walks through a car or a van. */
           withVehicles(
@@ -210,7 +209,8 @@ export function LocalPlayer({
           ),
         );
     /* Knocking at a door: held square to it while the clip runs. */
-    const knocking = ride ? null : stepKnock(walked, dt);
+    if (ride) cancelKnock();
+    const knocking = stepKnock(walked, dt);
     const next = knocking ?? walked;
     state.current = next;
     motion.current.x = next.x;

@@ -12,7 +12,7 @@ import { Canvas, useThree } from '@react-three/fiber';
 import { INTERIORS, MOVEMENT, type CharacterId, type InteriorDef } from '@roomate/content';
 import { buildObstacles, isWalkable, type MoverState } from '@roomate/sim';
 import type { InputSource } from '../input/useInput.ts';
-import { knockSpot, startKnock } from '../game/playerKnock.ts';
+import { knockSpot, knockWalk, startKnock } from '../game/playerKnock.ts';
 import { Apartment } from '../scene/Apartment.tsx';
 import { LocalPlayer } from '../scene/LocalPlayer.tsx';
 import { doorways } from '../scene/autoDoors.ts';
@@ -64,17 +64,6 @@ export function DoorSheet({ query }: { readonly query: URLSearchParams }): React
   const who = (query.get('who') ?? 'boss') as CharacterId;
   const run = query.has('run');
   const knock = query.has('knock');
-  const focus = useRef<[number, number, number]>([way?.x ?? 0, 0, way?.z ?? 0]);
-  const input = useMemo<InputSource>(
-    () => ({
-      read: () =>
-        way === null || knock
-          ? { x: 0, z: 0, run: false }
-          : { x: Math.sin(way.heading), z: Math.cos(way.heading), run },
-      setStick: () => undefined,
-    }),
-    [way, run, knock],
-  );
   const obstacles = useMemo(
     () => (interior === undefined ? null : buildObstacles(interior)),
     [interior],
@@ -100,6 +89,17 @@ export function DoorSheet({ query }: { readonly query: URLSearchParams }): React
       speed: 0,
     };
   }, [way, knock, obstacles]);
+  const focus = useRef<[number, number, number]>([start.x, 0, start.z]);
+  const input = useMemo<InputSource>(
+    () => ({
+      read: () =>
+        way === null || knock
+          ? (knockWalk({ x: focus.current[0], z: focus.current[2] }) ?? { x: 0, z: 0, run: false })
+          : { x: Math.sin(way.heading), z: Math.cos(way.heading), run },
+      setStick: () => undefined,
+    }),
+    [way, run, knock],
+  );
   useEffect(() => {
     const door = interior?.objects.find((o) => o.id === id);
     const spot = knock && door !== undefined ? knockSpot(door, who) : null;

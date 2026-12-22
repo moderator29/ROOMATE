@@ -6,12 +6,13 @@
  * unseen knocked. Now he steps up to arm's length, squares to the leaf,
  * raps on the recording's beat, and the answer comes when he has finished.
  *
- * `LocalPlayer` steps it with the mover, so it is one mutable record, not
- * React state. A push on the stick calls it off.
+ * It never moves him by itself: `knockWalk` is offered to `resolveDrive`
+ * (`input/drive.ts`) like any walk to a chosen thing, so a scene that holds
+ * him or a push on the stick wins, and the push calls the knock off. One
+ * mutable record, not React state: `LocalPlayer` steps it with the mover.
  */
 
 import {
-  APPROACH,
   DOOR_KNOCK_RAPS,
   KNOCK_REACH_DEFAULT_M,
   KNOCK_REACH_M,
@@ -62,13 +63,14 @@ export function startKnock(
   current = { ...spot, onRap, onAnswer, walked: 0, knocking: null };
 }
 
-/** The input that walks him up and holds him there, or null when nobody is knocking. */
-export function knockInput(at: MoverState, own: MoveInput): MoveInput | null {
+/** Calls it off: he was pushed away, or something else has him now. */
+export function cancelKnock(): void {
+  current = null;
+}
+
+/** The walk up to the door and the standing still at it, or null when nobody is knocking. */
+export function knockWalk(at: { readonly x: number; readonly z: number }): MoveInput | null {
   if (current === null) return null;
-  if (Math.hypot(own.x, own.z) >= APPROACH.cancelTilt) {
-    current = null;
-    return null;
-  }
   const dx = current.x - at.x;
   const dz = current.z - at.z;
   const far = Math.hypot(dx, dz);

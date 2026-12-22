@@ -71,7 +71,7 @@ import type { Motion } from '../scene/CharacterRig.tsx';
 import { LocalPlayer } from '../scene/LocalPlayer.tsx';
 import { driveNow, resolveDrive } from '../input/drive.ts';
 import { CharacterSunburn } from '../scene/lighting/characterEnv.ts';
-import { knockSpot, startKnock } from './playerKnock.ts';
+import { cancelKnock, knockSpot, knockWalk, startKnock } from './playerKnock.ts';
 import { useFootwearSwap } from './useFootwearSwap.ts';
 import { Roommates } from '../scene/Roommates.tsx';
 import { FlatCat } from '../scene/pets/FlatCat.tsx';
@@ -396,11 +396,13 @@ export function FlatGame({
         const drive = resolveDrive({
           own,
           held,
-          approach: inFlat ? game.autoWalk() : null,
+          /* A knock is a walk to something he chose to use, like any other. */
+          approach: knockWalk(motion.current) ?? (inFlat ? game.autoWalk() : null),
           /* A journey playing on this street walks the raccoon itself. */
           story: inFlat || held ? null : storySteer(motion.current),
           cancelTilt: APPROACH.cancelTilt,
         });
+        if (held || drive.dropApproach) cancelKnock();
         if (drive.dropApproach) game.cancelApproach();
         driveNow.driver = drive.driver;
         perfStats.driver = drive.driver;

@@ -55,6 +55,6 @@ How they get in, sleep, turn over and get up is yours: `lieStage` in `scene/rest
 
 Mine; please ask first: `restFit.ts` (only `seatOrigin` and `fitRestFrame`), `seatedLegs.ts`, `pawGrip.ts`, `tailWeights.ts`, `furLife.ts`, `leafClear.ts`, `bodiesHere.ts`, `autoDoors.ts`, `AutoDoors.tsx`, `camera/indoorArm.ts`, and the seat, door and arm sweep tests.
 
-Shared: `CharacterRig.tsx`. My part is the block after the mixer that bends the legs, lays the paws and sets the tail, plus `spot` for the doors. Clip choice, blending, gait, gestures and the lie stages are yours. My edits there are finished except for fixes to that block. `LocalPlayer.tsx`: my part is `knockInput`, `stepKnock` and `withVehicles`.
+Shared: `CharacterRig.tsx`. My part is the block after the mixer that bends the legs, lays the paws and sets the tail, plus `spot` for the doors. Clip choice, blending, gait, gestures and the lie stages are yours. My edits there are finished except for fixes to that block. `LocalPlayer.tsx`: my part is `stepKnock` and `withVehicles`. The walk up to a knock is `knockWalk`, offered to `resolveDrive` (`input/drive.ts`) as an approach; it never moves him by itself.
 
 Yours: `clips/acting.ts` and every other clip, `scene/gait.ts`, `motionLife.ts`, `clipPose.ts`, the duvet and the bed. In `clips/travel.ts` and `clips/knock.ts` please keep the timings the doors and cabin read.

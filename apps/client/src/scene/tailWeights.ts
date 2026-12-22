@@ -122,6 +122,62 @@ function settleCollar({ geometry, skeleton }: SkinnedMesh): void {
   }
 }
 
+const FOOT_BONE = /(Leg|Foot|ToeBase|Toe_End)$/;
+
+/**
+ * Cuts the web between his feet. Two of the models (the Boss, the Boss Lady)
+ * were scanned with their ankles touching and came out as one piece there,
+ * so a strip of skin stretched from foot to foot on every step. Where faces
+ * join one lower leg to the other they are folded to nothing, and a point
+ * pulled by both feet is given to the one it stands on.
+ */
+function partFeet({ geometry, skeleton }: SkinnedMesh): void {
+  const index = geometry.index;
+  if (index === null) return;
+  const names = skeleton.bones.map((bone) => bone.name.replace(/:/g, ''));
+  const sides = names.map((name) =>
+    FOOT_BONE.test(name) && !/UpLeg$/.test(name) ? (/Left/.test(name) ? 1 : 2) : 0,
+  );
+  const weights = geometry.getAttribute('skinWeight');
+  const joints = geometry.getAttribute('skinIndex');
+  const share = (vertex: number, side: number): number => {
+    let sum = 0;
+    for (let s = 0; s < 4; s += 1) {
+      if (sides[joints.getComponent(vertex, s)] === side) sum += weights.getComponent(vertex, s);
+    }
+    return sum;
+  };
+  const web: number[] = [];
+  for (let i = 0; i < index.count; i += 3) {
+    const corners = [index.getX(i), index.getX(i + 1), index.getX(i + 2)];
+    if (corners.some((v) => share(v, 1) > 0.5) && corners.some((v) => share(v, 2) > 0.5)) {
+      web.push(i);
+    }
+  }
+  if (web.length === 0) return;
+  for (let v = 0; v < weights.count; v += 1) {
+    const left = share(v, 1);
+    const right = share(v, 2);
+    const lost = Math.min(left, right);
+    if (lost <= 0) continue;
+    const gone = left < right ? 1 : 2;
+    const keep = (left + right) / Math.max(left, right);
+    for (let s = 0; s < 4; s += 1) {
+      const side = sides[joints.getComponent(v, s)];
+      if (side === gone) weights.setComponent(v, s, 0);
+      else if (side !== 0) weights.setComponent(v, s, weights.getComponent(v, s) * keep);
+    }
+  }
+  for (let i = 0; i < index.count; i += 3) {
+    const corners = [index.getX(i), index.getX(i + 1), index.getX(i + 2)];
+    if (corners.some((v) => share(v, 1) > 0.25) && corners.some((v) => share(v, 2) > 0.25)) {
+      index.setX(i + 1, index.getX(i));
+      index.setX(i + 2, index.getX(i));
+    }
+  }
+  index.needsUpdate = true;
+}
+
 function hangTail(mesh: SkinnedMesh, height: number): void {
   const { geometry, skeleton } = mesh;
   const names = skeleton.bones.map((bone) => bone.name.replace(/:/g, ''));
@@ -197,6 +253,7 @@ export function mendSkin(mesh: SkinnedMesh, of: 'body' | 'cloth', tall?: number)
   if (of === 'body') steadyHead(mesh, height);
   else settleCollar(mesh);
   hangTail(mesh, height);
+  if (of === 'body') partFeet(mesh);
   geometry.getAttribute('skinWeight').needsUpdate = true;
   geometry.getAttribute('skinIndex').needsUpdate = true;
 }

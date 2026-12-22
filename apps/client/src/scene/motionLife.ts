@@ -40,6 +40,7 @@ export interface LifeRig {
   readonly head: Object3D | undefined;
   readonly arm: readonly [Object3D | undefined, Object3D | undefined];
   readonly fore: readonly [Object3D | undefined, Object3D | undefined];
+  readonly hand: readonly [Object3D | undefined, Object3D | undefined];
   readonly thigh: readonly [Object3D | undefined, Object3D | undefined];
   readonly shin: readonly [Object3D | undefined, Object3D | undefined];
   readonly foot: readonly [Object3D | undefined, Object3D | undefined];
@@ -71,6 +72,7 @@ export function resolveLifeRig(root: Object3D, skeleton: Object3D = root, lookSc
     head: bone('Head'),
     arm: [bone('LeftArm'), bone('RightArm')],
     fore: [bone('LeftForeArm'), bone('RightForeArm')],
+    hand: [bone('LeftHand'), bone('RightHand')],
     thigh: [bone('LeftUpLeg'), bone('RightUpLeg')],
     shin: [bone('LeftLeg'), bone('RightLeg')],
     foot: [bone('LeftFoot'), bone('RightFoot')],
@@ -90,6 +92,8 @@ export interface LifeState {
   nextLook: number;
   /** The widest the feet have been apart lately, metres: the stride's scale. */
   stride: number;
+  /** The stride a beat late: what the loose wrists follow. */
+  late: number;
   /** A small generator of its own, so a look is not `Math.random`. */
   seed: number;
 }
@@ -104,6 +108,7 @@ export function createLifeState(seed: number): LifeState {
     wantPitch: 0,
     nextLook: 0,
     stride: 0.05,
+    late: 0,
     seed: (Math.abs(Math.floor(seed)) % 2147483646) + 1,
   };
   state.elapsed = next(state) * 30;
@@ -159,6 +164,14 @@ export interface WalkCarriage {
   readonly roll: number;
   /** The chin carried down (under 0, up). */
   readonly head: number;
+  /** The elbows bent up, over what the clips have. */
+  readonly elbow: number;
+  /** The chest carried out ahead of him. */
+  readonly chest: number;
+  /** The head's own dip this moment, a beat behind the hips. */
+  readonly bob: number;
+  /** How loose the wrists are, 0 to 1: 0 with something in the paws. */
+  readonly loose: number;
 }
 
 /** Where a point is from a body: yaw and pitch, as `LifeInput.lookAt` wants them. */
@@ -284,7 +297,9 @@ export function applyLife(rig: LifeRig, state: LifeState, input: LifeInput): num
   if (moving > 0.01) {
     const s = strideOf(rig, state, input.delta);
     const own = input.manner ?? null;
-    turnInWorld(rig.chest, UP, -s * life.shoulderTwist * (own?.twist ?? 1) * moving);
+    const twist = -s * life.shoulderTwist * (own?.twist ?? 1) * moving;
+    turnInWorld(rig.chest, UP, twist);
+    turnInWorld(rig.head, UP, -twist * life.headAhead);
     for (const [index, sign] of [
       [0, 1],
       [1, -1],
@@ -298,7 +313,12 @@ export function applyLife(rig: LifeRig, state: LifeState, input: LifeInput): num
       /* How he carries himself: the chest, the roll over each foot, the chin. */
       turnInWorld(rig.spine, side, own.lean * moving);
       turnInWorld(rig.spine, forward, -own.roll * moving);
-      turnInWorld(rig.head, side, own.head * moving);
+      turnInWorld(rig.chest, side, -own.chest * moving);
+      for (const fore of rig.fore) turnInWorld(fore, side, -own.elbow * moving);
+      const flop = (s - state.late) * life.wristLag;
+      state.late = MathUtils.damp(state.late, s, life.wristRate, input.delta);
+      turnInWorld(rig.hand[0], side, (life.wristHang + flop) * own.loose * moving);
+      turnInWorld(rig.hand[1], side, (life.wristHang - flop) * own.loose * moving);
     }
   }
 
@@ -313,6 +333,9 @@ export function applyLife(rig: LifeRig, state: LifeState, input: LifeInput): num
     /* Only a nod's worth: a head read upside down must never be turned round. */
     const tip = MathUtils.clamp(Math.atan2(headUp.dot(forward), headUp.dot(UP)), -0.35, 0.35);
     turnInWorld(rig.head, side, -tip * life.headLevel * moving);
+    /* His own carriage of it goes on after, or the levelling takes it away. */
+    const own = input.manner ?? null;
+    if (own !== null) turnInWorld(rig.head, side, (own.head + own.bob) * moving);
   }
 
   /* A look round, now and then, mostly while standing. */

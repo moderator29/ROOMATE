@@ -1671,7 +1671,7 @@ export const MOTION_LIFE = {
   /** Metres the body rises between steps, at walking pace. */
   bounce: 0.035,
   /** How far the shoulders counter-turn against the hips while walking. */
-  shoulderTwist: 0.12,
+  shoulderTwist: 0.2,
   /** The head stays level while the body leans: share of the lean taken back. */
   headSteady: 0.6,
   /**
@@ -1680,6 +1680,12 @@ export const MOTION_LIFE = {
    * the head bowed, and the founder saw the Boss walk looking at his feet.
    */
   headLevel: 0.9,
+  /** The head stays facing ahead while the shoulders turn under it: the share of their turn given back. */
+  headAhead: 0.85,
+  /** The wrist hangs this far, radians, and lags the swing by up to this much. */
+  wristHang: 0.25,
+  wristLag: 0.55,
+  wristRate: 9,
   /** A talker's hands move: radians on the forearm, and how fast. */
   talkGesture: 0.5,
   talkSeconds: 1.7,

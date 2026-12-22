@@ -28,6 +28,8 @@ export interface GaitManner {
   readonly roll: number;
   /** Degrees the chin is carried down on the move; under 0 is chin up. */
   readonly head: number;
+  /** Degrees the chest is carried out ahead of him, chin and hips staying put. */
+  readonly chest: number;
   /** How heavily he starts, stops and turns: over 1 is a bigger, slower gathering and settle. */
   readonly heavy: number;
   /** How far each foot lands out to its own side, as a share of his height; under 0 is feet on a line. */
@@ -43,6 +45,7 @@ export const PLAIN_MANNER: GaitManner = {
   lean: 0,
   roll: 1.2,
   head: 0,
+  chest: 0,
   heavy: 1,
   wide: 0,
 };
@@ -52,15 +55,15 @@ const manner = (own: Partial<GaitManner>): GaitManner => ({ ...PLAIN_MANNER, ...
 export const GAIT_MANNER: Readonly<Record<CharacterId, GaitManner>> = {
   /* The heavy roll: slow steps, belly first, the weight going right over each foot. */
   boss: manner({
-    quick: 0.9,
+    quick: 0.84,
     bounce: 0.6,
     armSwing: 0.8,
-    twist: 1.2,
-    lean: -2,
-    roll: 4.5,
-    head: -2,
+    twist: 1.5,
+    lean: -3,
+    roll: 7,
+    head: -3,
     heavy: 1.35,
-    wide: 0.016,
+    wide: 0.034,
   }),
   /* Tidy and a little hurried: the rent is due. */
   billpayer: manner({ quick: 1.06, armSwing: 0.9, lean: 2 }),
@@ -97,11 +100,12 @@ export const GAIT_MANNER: Readonly<Record<CharacterId, GaitManner>> = {
     bounce: 0.9,
     armSwing: 1.35,
     twist: 1.5,
-    lean: -1,
+    lean: 4,
+    chest: 13,
     roll: 3,
     head: -3,
     heavy: 1.2,
-    wide: 0.03,
+    wide: 0.038,
   }),
   /* The quick step: many short steps, leaning into it. */
   rider: manner({ quick: 1.18, bounce: 1.2, armSwing: 1.1, lean: 4, roll: 1, heavy: 0.8 }),

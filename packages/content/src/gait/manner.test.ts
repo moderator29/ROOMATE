@@ -7,14 +7,14 @@ describe('each raccoon walks his own way', () => {
     expect(Object.keys(GAIT_MANNER).sort()).toEqual(CHARACTERS.map((c) => c.id).sort());
     for (const character of CHARACTERS) {
       const own = GAIT_MANNER[character.id];
-      expect(own.quick, character.id).toBeGreaterThanOrEqual(0.85);
+      expect(own.quick, character.id).toBeGreaterThanOrEqual(0.8);
       expect(own.quick, character.id).toBeLessThanOrEqual(1.2);
       expect(own.long, character.id).toBeGreaterThanOrEqual(0.9);
       expect(own.long, character.id).toBeLessThanOrEqual(1.1);
       expect(Math.abs(own.lean), character.id).toBeLessThanOrEqual(8);
-      expect(Math.abs(own.roll), character.id).toBeLessThanOrEqual(5);
+      expect(Math.abs(own.roll), character.id).toBeLessThanOrEqual(8);
       expect(Math.abs(own.head), character.id).toBeLessThanOrEqual(8);
-      expect(Math.abs(own.wide), character.id).toBeLessThanOrEqual(0.035);
+      expect(Math.abs(own.wide), character.id).toBeLessThanOrEqual(0.04);
     }
   });
 

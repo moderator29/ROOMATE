@@ -245,6 +245,8 @@ function GlbRig({
   /* His legs, tied to the floor he covers (`walk/walkRig.ts`): made once his group is in the scene. */
   const walkRig = useRef<WalkRig | null>(null);
   const headLead = useRef(0);
+  /** Radians a second he is turning, to his left. */
+  const turning = useRef(0);
   /** The lean his pace carries, radians, and how far a push has sat him down, metres. */
   const carried = useRef(0);
   const sunk = useRef(0);
@@ -531,6 +533,7 @@ function GlbRig({
         const turn =
           delta > 0 ? shortestTurn(lastFacing.current, motion.current.facing) / delta : 0;
         lastFacing.current = motion.current.facing;
+        turning.current = turn;
         /* The head goes first into a turn: it looks where he will be facing a moment on. */
         headLead.current = MathUtils.damp(
           headLead.current,
@@ -565,7 +568,11 @@ function GlbRig({
         talking:
           (motion.current.talk ?? 0) > 0.05 && (!authoredNow || current.current === 'seated'),
         lookAt: lookFor(motion.current) ?? leadLook(headLead.current, speed),
-        manner: carriageFor(GAIT_MANNER[characterId], walkRig.current),
+        manner: carriageFor(
+          GAIT_MANNER[characterId],
+          walkRig.current,
+          handsFree(motion.current) ? 1 : 0,
+        ),
         nod: nodNow(nod.current, motion.current.nod ?? 0, delta),
         idle: stance.current,
         peer: faceDriver.current?.peer() ?? 0,
@@ -584,6 +591,11 @@ function GlbRig({
           delta,
           MathUtils.clamp(speed / MOVEMENT.walkSpeed, 0, 1),
           (motion.current.talk ?? 0) > 0.05,
+          {
+            turn: turning.current,
+            speed,
+            phase: walkRig.current?.gait.phase ?? 0,
+          },
         );
         fur.current.roomateFurTuck.value = Math.max(
           sit?.current.weight ?? 0,
@@ -849,6 +861,11 @@ function farRead(renderer: WebGLRenderer, camera: Camera, body: Object3D): numbe
   const tall = viewport.w / renderer.getPixelRatio();
   const px = (headMetres * tall) / (2 * Math.tan((camera.fov * Math.PI) / 360) * distance);
   return 1 - MathUtils.smoothstep(px, fullBelowPx, noneAbovePx);
+}
+
+/** Nothing in his paws and nothing they are closed on. */
+function handsFree(motion: Motion): boolean {
+  return (motion.held ?? null) === null && (motion.grip ?? null) === null;
 }
 
 /** On the move and turning, he looks into the turn; otherwise wherever he pleases. */

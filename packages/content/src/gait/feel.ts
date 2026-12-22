@@ -69,6 +69,15 @@ export const GAIT_FEEL = {
     mostCrouch: 0.24,
   },
   /**
+   * Radians the elbows come up at the trot, over the clips. The walk clip's
+   * arms hang and the run clip's are folded to a right angle, so half and
+   * half reached out in front of him with open hands.
+   */
+  trotElbow: 0.5,
+  /** The head dips with each step, radians, this share of a stride after the foot lands. */
+  headBob: 0.055,
+  headLate: 0.09,
+  /**
    * The head leads a turn: it looks where he will be facing this many
    * seconds on, by at most `headLeadMost` radians, following at `headLeadRate`.
    */

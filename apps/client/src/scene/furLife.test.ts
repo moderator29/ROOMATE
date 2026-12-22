@@ -85,6 +85,7 @@ describe('a raccoon’s tail and ears', () => {
   it('sways, flicks now and then, and twitches each ear, within its limits', () => {
     const uniforms: FurUniforms = {
       roomateFurTail: { value: 0 },
+      roomateFurTip: { value: 0 },
       roomateFurLift: { value: 0 },
       roomateFurTuck: { value: 0 },
       roomateFurTuckTo: { value: new Vector3() },
@@ -116,10 +117,46 @@ describe('a raccoon’s tail and ears', () => {
     expect(replay).toEqual(trace);
   });
 
+  it('leaves the tail behind on a turn, and it swings past before it settles', () => {
+    const uniforms = installFur(skinned().root, 'x') as FurUniforms;
+    const plain = installFur(skinned().root, 'y') as FurUniforms;
+    const driver = new FurDriver(5);
+    const calm = new FurDriver(5);
+    const run = (turn: number, seconds: number): number[] => {
+      const out: number[] = [];
+      for (let i = 0; i < seconds * 60; i += 1) {
+        driver.step(uniforms, 1 / 60, 0, false, { turn, speed: 0, phase: 0 });
+        calm.step(plain, 1 / 60, 0, false, { turn: 0, speed: 0, phase: 0 });
+        /* The same sway and flicks on both, so the difference is the turn's own. */
+        out.push(uniforms.roomateFurTail.value - plain.roomateFurTail.value);
+      }
+      return out;
+    };
+    expect(Math.min(...run(6, 0.4))).toBeLessThan(-0.35);
+    const after = run(0, 2);
+    expect(Math.max(...after)).toBeGreaterThan(0.1);
+    expect(Math.abs(after.at(-1) ?? 1)).toBeLessThan(0.02);
+    expect(Math.abs(uniforms.roomateFurTip.value)).toBeLessThan(0.05);
+  });
+
+  it('is not thrown by one very long frame, a tab come back to', () => {
+    const uniforms = installFur(skinned().root, 'x') as FurUniforms;
+    const driver = new FurDriver(5);
+    const { most, tipReach } = FUR_LIFE.trail;
+    driver.step(uniforms, 30, 1, false, { turn: 40, speed: 3.6, phase: 0.3 });
+    for (let i = 0; i < 120; i += 1) {
+      expect(Math.abs(uniforms.roomateFurTail.value)).toBeLessThan(2 * most);
+      expect(Math.abs(uniforms.roomateFurTip.value)).toBeLessThan(2 * most * tipReach);
+      expect(Math.abs(uniforms.roomateFurLift.value)).toBeLessThan(2 * most);
+      driver.step(uniforms, 1 / 60, 1, false, { turn: 0, speed: 3.6, phase: 0.3 });
+    }
+  });
+
   it('goes into a shader once, however many times the rig installs it', () => {
     /* Found filming Film 3: a sunburn change installed it twice and the shader would not compile. */
     const uniforms = (tail: number): FurUniforms => ({
       roomateFurTail: { value: tail },
+      roomateFurTip: { value: 0 },
       roomateFurLift: { value: 0 },
       roomateFurTuck: { value: 0 },
       roomateFurTuckTo: { value: new Vector3() },

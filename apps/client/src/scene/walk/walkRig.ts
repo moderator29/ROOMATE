@@ -110,7 +110,11 @@ const RAD = Math.PI / 180;
  * over whichever foot is taking the weight. Null before he has a rig to walk
  * with.
  */
-export function carriageFor(manner: GaitManner, rig: WalkRig | null): WalkCarriage | null {
+export function carriageFor(
+  manner: GaitManner,
+  rig: WalkRig | null,
+  loose: number,
+): WalkCarriage | null {
   if (rig === null) return null;
   /* The left foot lands at the top of the cycle: the weight is over it a quarter on. */
   const over = Math.sin(rig.gait.phase * Math.PI * 2);
@@ -121,6 +125,15 @@ export function carriageFor(manner: GaitManner, rig: WalkRig | null): WalkCarria
     lean: manner.lean * RAD,
     roll: manner.roll * over * RAD,
     head: manner.head * RAD,
+    /* Most half way between the walk and the run, where the blend is a trot. */
+    elbow: GAIT_FEEL.trotElbow * 4 * rig.gait.stroll * (1 - rig.gait.stroll),
+    chest: manner.chest * RAD,
+    /* Twice a stride, once for each foot, and a beat after it. */
+    bob:
+      Math.sin((rig.gait.phase - GAIT_FEEL.headLate) * Math.PI * 4) *
+      GAIT_FEEL.headBob *
+      manner.bounce,
+    loose,
   };
 }
 

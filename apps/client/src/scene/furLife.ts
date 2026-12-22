@@ -35,6 +35,8 @@ const ATTRIBUTE = 'roomateFur';
 export interface FurUniforms {
   readonly roomateFurTail: { value: number };
   readonly roomateFurLift: { value: number };
+  /** The tip's own turn over the root's, radians: it lags, then whips past. */
+  readonly roomateFurTip: { value: number };
   /** 0 hanging behind him, 1 pressed up his back: he is on a seat. */
   readonly roomateFurTuck: { value: number };
   /** Where the folded tail's root goes, off its own hinge, in the mesh's units. */
@@ -49,6 +51,7 @@ export interface FurUniforms {
 const VERTEX_HEAD = /* glsl */ `
 attribute vec2 ${ATTRIBUTE};
 uniform float roomateFurTail;
+uniform float roomateFurTip;
 uniform float roomateFurLift;
 uniform float roomateFurTuck;
 uniform vec3 roomateFurTuckTo;
@@ -64,7 +67,7 @@ const VERTEX_BODY = /* glsl */ `
   float tailW = ${ATTRIBUTE}.x;
   if (tailW > 0.001) {
     vec3 fromRoot = transformed - roomateFurPivot;
-    float a = roomateFurTail * tailW;
+    float a = (roomateFurTail + roomateFurTip * tailW) * tailW;
     float c = cos(a);
     float s = sin(a);
     fromRoot = vec3(c * fromRoot.x + s * fromRoot.z, fromRoot.y, -s * fromRoot.x + c * fromRoot.z);
@@ -219,6 +222,7 @@ export function installFur(root: Object3D, key: string): FurUniforms | null {
     if (shape.pivot === null && !shape.hasEars) return;
     const made: FurUniforms = {
       roomateFurTail: { value: 0 },
+      roomateFurTip: { value: 0 },
       roomateFurLift: { value: 0 },
       roomateFurTuck: { value: 0 },
       roomateFurTuckTo: { value: shape.tuckTo },
@@ -303,6 +307,16 @@ export function tuckedPositions(mesh: SkinnedMesh): BufferAttribute | null {
   return out;
 }
 
+/** What his body is doing, for the tail to follow. */
+export interface FurBody {
+  /** Radians a second he is turning, to his left. */
+  readonly turn: number;
+  /** Metres a second. */
+  readonly speed: number;
+  /** How far through a stride he is, 0 to 1, the left foot landing at 0. */
+  readonly phase: number;
+}
+
 /** Times the tail's sway and flicks and the ears' twitches for one body. */
 export class FurDriver {
   private seed: number;
@@ -312,6 +326,11 @@ export class FurDriver {
   private nextFlick: number;
   private readonly twitch = [0, 0];
   private readonly nextTwitch: [number, number];
+  /** The tail on its spring, and the tip on its own behind it: where, and how fast. */
+  private readonly root = { at: 0, speed: 0 };
+  private readonly tip = { at: 0, speed: 0 };
+  private readonly rise = { at: 0, speed: 0 };
+  private lastSpeed = 0;
 
   constructor(seed: number) {
     this.seed = (Math.abs(Math.floor(seed)) % 2147483646) + 1;
@@ -333,7 +352,13 @@ export class FurDriver {
    * One frame. `moving` is 0 standing to 1 walking; `lively` is a talker
    * or somebody excited, whose tail goes more.
    */
-  step(uniforms: FurUniforms, delta: number, moving: number, lively = false): void {
+  step(
+    uniforms: FurUniforms,
+    delta: number,
+    moving: number,
+    lively = false,
+    body: FurBody | null = null,
+  ): void {
     const f = FUR_LIFE;
     this.elapsed += delta;
     const t = this.elapsed;
@@ -349,8 +374,11 @@ export class FurDriver {
     const sway =
       Math.sin((t / f.swaySeconds) * Math.PI * 2) * f.sway * (0.35 + 0.65 * still) +
       flickShape * f.flick * this.flickSign;
-    uniforms.roomateFurTail.value = sway;
-    uniforms.roomateFurLift.value = f.lift * (0.4 + 0.6 * flickShape) + f.walkLift * (1 - still);
+    this.follow(delta, 1 - still, body);
+    uniforms.roomateFurTail.value = sway + this.root.at;
+    uniforms.roomateFurTip.value = this.tip.at - this.root.at;
+    uniforms.roomateFurLift.value =
+      f.lift * (0.4 + 0.6 * flickShape) + f.walkLift * (1 - still) + this.rise.at;
     for (const side of [0, 1] as const) {
       const left = (this.nextTwitch[side] ?? 0) - delta;
       this.nextTwitch[side] = left;
@@ -363,4 +391,42 @@ export class FurDriver {
     uniforms.roomateFurEarL.value = Math.sin((this.twitch[0] ?? 0) * Math.PI) * f.twitch;
     uniforms.roomateFurEarR.value = Math.sin((this.twitch[1] ?? 0) * Math.PI) * f.twitch;
   }
+
+  /**
+   * The tail is hung on him, not part of him: it stays behind when he turns,
+   * swings with each step, drops back when he sets off and comes up when he
+   * stops, and the tip does all of it a beat after the root and further.
+   */
+  private follow(frame: number, moving: number, body: FurBody | null): void {
+    const f = FUR_LIFE.trail;
+    /* A tab come back to is one very long frame: it is not a push, and not a thousand steps. */
+    const delta = Math.min(frame, f.longestFrame);
+    const speed = body?.speed ?? this.lastSpeed;
+    const push = delta > 0 ? (speed - this.lastSpeed) / delta : 0;
+    this.lastSpeed = speed;
+    const step = (body?.phase ?? 0) * Math.PI * 2;
+    const swing = body === null ? 0 : Math.sin(step) * f.stepSway * moving;
+    const turn = Math.min(f.most, Math.max(-f.most, -(body?.turn ?? 0) * f.perTurn));
+    const lift =
+      (body === null ? 0 : Math.sin(step * 2) * f.stepLift * moving) -
+      Math.min(f.most, Math.max(-f.most, push * f.perPush));
+    const steps = Math.max(1, Math.ceil(delta * 120));
+    const dt = delta / steps;
+    for (let i = 0; i < steps; i += 1) {
+      spring(this.root, turn + swing, f.rate, f.damping, dt);
+      spring(this.tip, this.root.at * f.tipReach, f.tipRate, f.tipDamping, dt);
+      spring(this.rise, lift, f.rate, f.damping, dt);
+    }
+  }
+}
+
+function spring(
+  one: { at: number; speed: number },
+  to: number,
+  rate: number,
+  damping: number,
+  dt: number,
+): void {
+  one.speed += ((to - one.at) * rate - 2 * damping * one.speed) * rate * dt;
+  one.at += one.speed * dt;
 }

@@ -33,6 +33,8 @@ Every picture starts as a frame of the game's own models, clips and lighting. Th
 - The contact shadows under the feet are drawn: soft discs in the scene, then darker and tighter by hand.
 - The Boss has the game's painted brows switched off, and his fur darkened towards his approved sheet. The game shows him paler, with light brows, until his face is fixed there.
 
+- The upright picture's four (22 December, lane landing): each was photographed alone in the studio and stood on the empty street, smaller and further apart, so nobody covers a face. Their colours are graded halfway towards the first upright shot, their shadows are drawn, and the Boss's knuckles, which stuck out of his fur, are covered with fur from beside them.
+- In the evening and at night the street is the same picture under a wash of colour. The lit windows and lamps are drawn over it; the game lights its own.
 - The empty street, wide and tall, is a second frame with nobody in it, from the same camera. In the wide one a passer-by behind the Boss is painted out from the shopfront beside them. The foot shadows are in the cast cut-outs.
 
 **The cast cut-outs and the bowl**

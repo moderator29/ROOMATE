@@ -131,6 +131,29 @@ container has no GPU and renders in software, so it cannot be measured here at
 all. It has to be read off a real phone, and it is the one result that could
 still change the plan.
 
+### First deploy: check the site's addresses
+
+None of this can be proved before a deploy: a local server does not read
+`vercel.json`. Do it on the first deploy the founder allows, with `SITE` as its
+address.
+
+1. **The lost page.** `curl -sI $SITE/no-such-page` must answer `404`, and
+   `curl -s $SITE/no-such-page | grep cupboard` must find "This is a cupboard."
+   That is `apps/client/public/404.html`. If it answers `200`, or shows the
+   landing, something is rewriting unknown paths to `index.html`: look at
+   `rewrites` in `vercel.json` and the project's framework setting. If it shows
+   Vercel's own 404, `404.html` did not reach `apps/client/dist`.
+2. **It works from a deep address too.** Open `$SITE/a/b/c` in a browser: the
+   raccoon's picture and the font load, the cord turns the light off, and
+   "Back to the street" goes to `/`.
+3. **The six pages.** For `guide faq collections privacy terms rules`,
+   `curl -s $SITE/<page> | grep '<title>'` must show that page's own title, not
+   the landing's, with status `200`. `$SITE/play` must open the game.
+4. **The share pictures.** `VITE_SITE_URL` must be set for the build, or chats
+   show no picture. `curl -s $SITE/guide | grep og:image` must give a full
+   `https://` address ending in `/share/guide.jpg`, and opening it shows the
+   picture. Then paste `$SITE` and `$SITE/guide` into a chat and look.
+
 ---
 
 ## 1. The game server on Railway
@@ -428,3 +451,49 @@ sign-in gate; once they are, the gate stands on the next page load.
 5. Redeploy, then one live test: sign up with a real address, check the
    4-digit email arrives from `hello@getroomate.app`, pick a username, sign
    out, sign in with the username, reset the password with a code.
+
+## The purse (22 December 2026): needs the founder
+
+Nothing below has been done. Nothing is applied to the hosted Supabase project and no variable is set on any host. These are the steps for whoever has the dashboards, in order. Until they are done the game server keeps purses in memory, which is lost on every restart.
+
+**Where purses are kept, from least to most:**
+
+| Setting on the game server | Where purses live                         | Good for                     |
+| -------------------------- | ----------------------------------------- | ---------------------------- |
+| nothing                    | memory                                    | a laptop                     |
+| `PURSE_DIR=/data/purses`   | files on a disk that outlives the process | one server process           |
+| `PURSE_DATABASE_URL=...`   | Postgres, through two functions           | more than one server process |
+
+**To keep purses on one server (the quick step):**
+
+1. Railway > the game server > Volumes > add a volume, mounted at `/data`.
+2. Variables > `PURSE_DIR` = `/data/purses`. Railway redeploys.
+3. Check: buy something, redeploy, and the balance is unchanged.
+
+**To keep purses in Postgres (before a second server process):**
+
+The game server connects as a database role of its own that can do exactly two things: run `purse_read` and `purse_write`. It is **never** given the service-role key.
+
+1. Apply `supabase/migrations/20261222120000_roomate_purse.sql` to a Supabase **branch** first and work through the test plan at the bottom of that file. Then, on the founder's word only, to the live project.
+2. In the SQL editor of the live project, create the login role. Choose a long random password and keep it in a password manager; it goes nowhere but step 4.
+
+   ```sql
+   create role roomate_game_server login password '<a long random password>' in role roomate_game;
+   ```
+
+3. Check what that role can do, in the SQL editor:
+
+   ```sql
+   set role roomate_game_server;
+   select public.purse_read('g_nobodyatall');   -- runs, returns null
+   select count(*) from public.purses;          -- permission denied
+   select count(*) from public.profiles;        -- permission denied
+   reset role;
+   ```
+
+4. Railway > the game server > Variables > `PURSE_DATABASE_URL` = the project's **session pooler** connection string (Supabase > Connect), with the user and password replaced by the role from step 2. Remove `PURSE_DIR`.
+5. Check: `/health` answers, buy something, restart the server, and the balance is unchanged.
+
+To take it back: remove `PURSE_DATABASE_URL` (purses fall back to `PURSE_DIR` or memory; balances written to Postgres stay there), then `drop role roomate_game_server;`.
+
+**Also the founder's, when the client is ready:** `PURSE_CLAIM_OPEN=1` switches on the one-time claim of a browser's old save. Leave it unset until the lead says the client sends the whole save.

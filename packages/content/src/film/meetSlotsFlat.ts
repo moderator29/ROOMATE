@@ -17,6 +17,7 @@ import { ECONOMY } from '../economy.js';
 import type { Blocking, PlanPoint, ShotKey } from '../comedy/directed.js';
 import { CEILING_FIXTURES } from '../comedy/film1Set.js';
 import { FLOOR_DIRT } from '../apartment/floorDirt.js';
+import { DOOR_KNOCK_RAPS, KNOCK_REACH_DEFAULT_M, KNOCK_REACH_M } from '../clips/knock.js';
 import type { MeetSlotTake } from './meetSlots.js';
 import { sweepBeats } from './sweepBlocking.js';
 
@@ -379,7 +380,8 @@ const TAIL_HIDE: PlanPoint = [5.15, 4.62];
 const FAN_HIDE: PlanPoint = [7.0, 2.58];
 const STAND_HIDE: PlanPoint = [3.75, 0.62];
 const ON_MAT: PlanPoint = [0.6, 2.7];
-const OUTSIDE: PlanPoint = [-0.9, 2.7];
+/** At arm's length off the leaf, so his knuckles land on it. */
+const OUTSIDE: PlanPoint = [0.05 - (KNOCK_REACH_M.landlord ?? KNOCK_REACH_DEFAULT_M), 2.7];
 const HIDDEN = 2.6;
 const DOOR_OPENS = 4.6;
 const CARD = 5.6;
@@ -489,7 +491,7 @@ const LANDLORD_BILL: readonly Blocking[] = [
 ];
 
 const LANDLORD_LANDLORD: readonly Blocking[] = [
-  /* Facing the door: three raps, then he waits square to it, not turned away. */
+  /* Facing the door: four raps, then he waits square to it, not turned away. */
   { from: 0, to: DOOR_OPENS, at: OUTSIDE, facing: 90, clip: 'door-knock', expression: 'neutral' },
   { from: DOOR_OPENS, to: CARD, path: [OUTSIDE, ON_MAT], expression: 'neutral' },
   {
@@ -628,10 +630,8 @@ export const MEET_LANDLORD: MeetSlotTake = {
     { id: 'F1-47', who: 'boss', at: LAMP_LINE + 0.3 },
   ],
   sounds: [
-    /* The three raps of `door-knock`, on its fist beats. */
-    { at: 0.55, sound: 'knock' },
-    { at: 1.02, sound: 'knock' },
-    { at: 1.49, sound: 'knock' },
+    /* The recording is all four raps of `door-knock`: once, on the first. */
+    { at: DOOR_KNOCK_RAPS.soundAt, sound: 'knock' },
     { at: DOOR_OPENS, sound: 'door-open' },
     { at: SHUT - 0.3, sound: 'door-close' },
   ],

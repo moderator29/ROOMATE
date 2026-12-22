@@ -253,9 +253,9 @@ export const GLASSHOUSE: InteriorDef = {
       interactAt: { x: 2.1, z: 4.95, facing: 90 },
       restAt: [
         // Two cushions across the long sofa, where `KIND_POINTS.sofa` spaces them.
-        { x: 3.145, z: 4.49, surfaceY: 0.51, facing: 180, pose: 'sit' },
-        { x: 4.255, z: 4.49, surfaceY: 0.51, facing: 180, pose: 'sit' },
-        { x: 2.7, z: 4.49, surfaceY: 0.51, facing: 90, pose: 'lie' },
+        { x: 3.145, z: 4.49, surfaceY: 0.43, facing: 180, pose: 'sit' },
+        { x: 4.255, z: 4.49, surfaceY: 0.43, facing: 180, pose: 'sit' },
+        { x: 2.7, z: 4.49, surfaceY: 0.43, facing: 90, pose: 'lie' },
       ],
     },
     {
@@ -272,8 +272,8 @@ export const GLASSHOUSE: InteriorDef = {
       verbs: ['use'],
       interactAt: { x: 4.6, z: 2.2, facing: 90 },
       restAt: [
-        { x: 5.89, z: 2.8, surfaceY: 0.51, facing: 270, pose: 'sit' },
-        { x: 5.89, z: 3.6, surfaceY: 0.51, facing: 270, pose: 'sit' },
+        { x: 5.89, z: 2.8, surfaceY: 0.43, facing: 270, pose: 'sit' },
+        { x: 5.89, z: 3.6, surfaceY: 0.43, facing: 270, pose: 'sit' },
       ],
     },
     {
@@ -304,7 +304,7 @@ export const GLASSHOUSE: InteriorDef = {
       solid: true,
       verbs: ['use'],
       interactAt: { x: 2.45, z: 1.55, facing: 225 },
-      restAt: [{ x: 1.45, z: 2.35, surfaceY: 0.42, facing: 90, pose: 'sit' }],
+      restAt: [{ x: 1.45, z: 2.35, surfaceY: 0.46, facing: 90, pose: 'sit' }],
     },
     {
       id: 'chair-woven-2',
@@ -319,7 +319,7 @@ export const GLASSHOUSE: InteriorDef = {
       solid: true,
       verbs: ['use'],
       interactAt: { x: 1.4, z: 5.15, facing: 180 },
-      restAt: [{ x: 1.45, z: 4.15, surfaceY: 0.42, facing: 90, pose: 'sit' }],
+      restAt: [{ x: 1.45, z: 4.15, surfaceY: 0.46, facing: 90, pose: 'sit' }],
     },
     {
       id: 'open-shelf',
@@ -587,7 +587,7 @@ export const GLASSHOUSE: InteriorDef = {
       solid: true,
       verbs: ['use'],
       interactAt: { x, z: rotation === 0 ? 1.2 : 4.0, facing: rotation === 0 ? 180 : 0 },
-      restAt: [{ x, z, surfaceY: 0.46, facing: rotation === 0 ? 0 : 180, pose: 'sit' }],
+      restAt: [{ x, z, surfaceY: 0.49, facing: rotation === 0 ? 0 : 180, pose: 'sit' }],
     })),
     onTop('vase-dining', 'plant', 'kitchen', 8.0, 2.6, [0.24, 0.24, 0.36], MOUNT.dining),
     onTop('bowl-dining', 'bowl', 'kitchen', 8.5, 2.6, [0.28, 0.28, 0.12], MOUNT.dining),

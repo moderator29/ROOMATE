@@ -14,15 +14,33 @@
  */
 
 let open = 0;
+const watchers = new Set<() => void>();
+
+function changed(): void {
+  for (const watcher of [...watchers]) watcher();
+}
+
+/**
+ * Hear every dialog opening and closing. The controls use it to come to
+ * rest (`input/lifecycle.ts`): a stick held as a sheet opens is let go.
+ */
+export function onDismissChange(watcher: () => void): () => void {
+  watchers.add(watcher);
+  return () => {
+    watchers.delete(watcher);
+  };
+}
 
 /** Mark a dialog open. Call the returned function when it closes. */
 export function holdDismiss(): () => void {
   open += 1;
+  changed();
   let released = false;
   return () => {
     if (released) return;
     released = true;
     open = Math.max(0, open - 1);
+    changed();
   };
 }
 

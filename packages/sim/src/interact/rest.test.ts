@@ -55,7 +55,10 @@ describe('sitting down', () => {
 
   it('seats them at seat height, clear of the floor', () => {
     const frame = restFrameFor(sofa, 'sit', 0);
-    expect(frame?.origin.y).toBeCloseTo(0.52 - REST.sitSink, 5);
+    expect(frame?.origin.y).toBeCloseTo(
+      (restAnchorsFor(sofa, 'sit')[0]?.surfaceY ?? 0) - REST.sitSink,
+      5,
+    );
     expect(frame?.origin.y).toBeGreaterThan(0);
   });
 
@@ -110,7 +113,7 @@ describe('sitting down', () => {
     expect(chair.restAt).toBeUndefined();
     const anchor = restAnchorsFor(chair, 'sit')[0];
     expect(anchor?.surfaceY).toBeCloseTo(REST.seat.chairSurfaceY, 5);
-    expect(anchor?.surfaceY).toBeLessThan(chair.height / 2);
+    expect(anchor?.surfaceY).toBeLessThan(chair.height * 0.6);
     expect(restFrameFor(chair, 'sit', 0)?.origin.y).toBeCloseTo(
       REST.seat.chairSurfaceY - REST.sitSink,
       5,

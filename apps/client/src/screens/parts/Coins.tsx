@@ -38,9 +38,12 @@ export function Coins({
       className={cx(styles.coins, styles[size], sign === 'in' && styles.in)}
       data-testid={testId}
     >
-      {sign === undefined ? null : <span className={styles.sign}>{sign === 'in' ? '+' : '-'}</span>}
       <img className={styles.mark} src="/brand/coin.svg" alt="" width={mark} height={mark} />
       <span className={styles.value}>
+        {/* The sign belongs to the number: "+1,130", never a plus before the coin. */}
+        {sign === undefined ? null : (
+          <span className={styles.sign}>{sign === 'in' ? '+' : '\u2212'}</span>
+        )}
         {exact ? formatCoinsFull(amountMinor) : formatCoins(amountMinor)}
       </span>
     </span>

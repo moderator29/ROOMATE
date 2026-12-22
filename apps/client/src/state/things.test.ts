@@ -8,7 +8,8 @@
  * thing can be are kept in step with the outfit the scene reads.
  */
 
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type * as Content from '@roomate/content';
 import { PURSE, slotFor } from '@roomate/content';
 import { itemsIn } from '@roomate/sim';
 import { useProfile } from './profile.ts';
@@ -22,6 +23,17 @@ import {
   spotTakes,
   useThings,
 } from './things.ts';
+
+/*
+ * These tests are about owning, wearing and placing, not about what is on a shelf today, and
+ * they need things to buy that no shop sells yet (nothing worn has a fitted
+ * model). So every catalogue thing is treated as on sale here; the sale rule
+ * itself is tested in `packages/sim/src/items/tillSale.test.ts`.
+ */
+vi.mock('@roomate/content', async (importOriginal) => ({
+  ...(await importOriginal<typeof Content>()),
+  onSale: () => true,
+}));
 
 const AT = { day: 2, minuteOfDay: 600 };
 
@@ -359,5 +371,29 @@ describe('a till names the thing in the Trail', () => {
     expect(sold?.kind).toBe('earn');
     expect(sold?.note).toBe('Instant noodles');
     expect(useJar.getState().wallet.balanceMinor).toBe(useProfile.getState().coinsMinor);
+  });
+});
+
+describe('one intent, one charge', () => {
+  const intent = { id: 'intent-test-0001', itemId: CAP, count: 1 };
+
+  it('a second send of the same intent moves nothing and returns the same receipt', () => {
+    const start = useProfile.getState().coinsMinor;
+    const first = useThings.getState().buyOnce(intent, AT);
+    const again = useThings.getState().buyOnce(intent, AT);
+    if (!first.ok || !again.ok) throw new Error('refused');
+    expect(again.replayed).toBe(true);
+    expect(again.receipt).toEqual(first.receipt);
+    expect(useProfile.getState().coinsMinor).toBe(start - first.receipt.paidMinor);
+    expect(useThings.getState().items).toHaveLength(1);
+    expect(useJar.getState().ledger.filter((txn) => txn.id === first.receipt.txnId)).toHaveLength(
+      1,
+    );
+  });
+
+  it('refuses a second cap under a new intent, saying it is owned', () => {
+    useThings.getState().buyOnce(intent, AT);
+    const second = useThings.getState().buyOnce({ ...intent, id: 'intent-test-0002' }, AT);
+    expect(second.ok ? '' : second.code).toBe('owned');
   });
 });

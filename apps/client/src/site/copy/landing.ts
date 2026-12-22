@@ -71,10 +71,25 @@ export const NAV = {
 } as const;
 
 export const HERO = {
-  /** Two words across the whole street. */
-  headline: ['Good', 'morning.'],
+  /** Two lines across the whole street, by the visitor's own hour. */
+  hours: {
+    morning: ['Good', 'morning.'],
+    afternoon: ['Good', 'grief.'],
+    evening: ['Good', 'evening.'],
+    night: ['Go to', 'bed.'],
+  },
   turn: 'Someone ate your breakfast.',
   lede: 'A raccoon life sim about sharing a flat, paying the rent and surviving the day. Free in your browser.',
+  /** For somebody whose flat is on this device: the true day and the true rent. */
+  back: {
+    today: 'Rent is due today.',
+    tomorrow: 'Rent is due tomorrow.',
+    inDays: (days: number) => `Rent is due in ${String(days)} days.`,
+    day: (day: number, name: string) =>
+      name === '' ? `Day ${String(day)}.` : `Day ${String(day)}, ${name}.`,
+    quiet: 'Nobody has mentioned it.',
+    landlord: 'The Landlord is already on your street.',
+  },
   play: 'Play now',
   continue: 'Keep playing',
   signedInAs: 'Signed in as',

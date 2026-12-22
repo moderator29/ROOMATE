@@ -21,6 +21,7 @@ import { perfStats } from '../perf/stats.ts';
 import { playerFacing } from './cameraView.ts';
 import type { AnimHint } from '@roomate/content';
 import type { Gesture, RestFrame } from '@roomate/sim';
+import { cancelKnock, stepKnock } from '../game/playerKnock.ts';
 import { FLAT_CAST, LOCAL_SPEAKER } from './acting/castActing.ts';
 import { nowSeconds } from './face/lipFlap.ts';
 import { useProfile } from '../state/profile.ts';
@@ -191,7 +192,7 @@ export function LocalPlayer({
      * put at the door he will step out of, standing still, and the rig is
      * given the seat to settle onto.
      */
-    const next = ride
+    const walked = ride
       ? { x: ride.x, z: ride.z, facing: ride.facing, speed: 0 }
       : stepMovement(
           state.current,
@@ -207,6 +208,10 @@ export function LocalPlayer({
             VEHICLE_NEAR_M,
           ),
         );
+    /* Knocking at a door: held square to it while the clip runs. */
+    if (ride) cancelKnock();
+    const knocking = stepKnock(walked, dt);
+    const next = knocking ?? walked;
     state.current = next;
     motion.current.x = next.x;
     motion.current.z = next.z;
@@ -230,9 +235,10 @@ export function LocalPlayer({
       rideClip.current = false;
     }
     /* Written only when it changes: a duet writes his clip too, and must not be undone. */
-    if (!ride && clip !== shownClip.current) {
-      motion.current.clip = clip;
-      shownClip.current = clip;
+    const named = knocking === null ? clip : 'door-knock';
+    if (!ride && named !== shownClip.current) {
+      motion.current.clip = named;
+      shownClip.current = named;
     }
     motion.current.gesture = gesture;
     /* Written only when it changes, like the clip: a duet sets his face too. */

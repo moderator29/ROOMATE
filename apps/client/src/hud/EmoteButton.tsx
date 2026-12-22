@@ -10,7 +10,6 @@ import { CircleAlert, Heart, MessageCircle, Moon, Smile } from '../ui/icons/inde
 import type { EmoteMark } from '@roomate/shared';
 import { EMOTE_COPY, t } from '@roomate/content';
 import { feedback, vars } from '../ui/index.ts';
-import { useGameStore } from '../game/store.ts';
 import type { GameApi } from '../game/types.ts';
 import styles from './hud.module.css';
 
@@ -29,7 +28,6 @@ export interface EmoteButtonProps {
 
 export function EmoteButton({ game }: EmoteButtonProps): React.JSX.Element {
   const [open, setOpen] = useState(false);
-  const current = useGameStore((s) => s.emote);
 
   return (
     <div className={styles.emoteWrap}>
@@ -65,7 +63,10 @@ export function EmoteButton({ game }: EmoteButtonProps): React.JSX.Element {
           setOpen(!open);
         }}
       >
-        <Smile size={22} aria-hidden color={current ? 'var(--c-gold)' : undefined} />
+        <Smile size={18} aria-hidden />
+        <span className={styles.keyWord} aria-hidden>
+          {t('hud.emote.key')}
+        </span>
       </button>
     </div>
   );

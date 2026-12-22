@@ -1,0 +1,29 @@
+.spinner {
+  display: inline-block;
+  flex: none;
+  width: var(--rm-spin);
+  height: var(--rm-spin);
+  border: 2.5px solid color-mix(in srgb, currentcolor 24%, transparent);
+  border-top-color: currentcolor;
+  border-radius: var(--rm-r-round);
+  animation: turn var(--rm-dur-spin) linear infinite;
+}
+
+.s {
+  --rm-spin: var(--rm-icon-s);
+}
+
+.m {
+  --rm-spin: var(--rm-icon-m);
+}
+
+.l {
+  --rm-spin: 32px;
+  border-width: 3px;
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}

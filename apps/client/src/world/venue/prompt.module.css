@@ -81,3 +81,16 @@
     animation: none;
   }
 }
+
+/* Held upright: over the Go key, clear of the stick on the other side. */
+@media (orientation: portrait) {
+  .prompt {
+    right: calc(var(--safe-right) + var(--s-4));
+    bottom: calc(var(--safe-bottom) + var(--s-4) + var(--lip-h) + var(--bar-key) + var(--s-3));
+    max-width: min(260px, 58vw);
+  }
+
+  :global(html[data-stick='right']) .prompt {
+    left: calc(var(--safe-left) + var(--s-4));
+  }
+}

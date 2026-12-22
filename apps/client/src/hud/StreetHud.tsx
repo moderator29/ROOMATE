@@ -33,7 +33,7 @@ export function StreetHud(): React.JSX.Element {
   useSlotBelow(left, hidden);
 
   return (
-    <div className={styles.hud} data-phase={phase} data-testid="street-hud">
+    <div className={styles.hud} data-rm="ink" data-phase={phase} data-testid="street-hud">
       {hidden ? null : (
         <div className={styles.topLeft} ref={left}>
           <StatusChip />

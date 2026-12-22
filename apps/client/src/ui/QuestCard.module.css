@@ -1,127 +1,160 @@
 /*
- * The quest, as a pill.
- *
- * The founder's note on the flat at 844x390, 8 December: "make it small the
- * container texts etc ... same as those containers the block check post".
- * It was a three-line card with its own border, its own shadow, a gold
- * kicker reading CURRENT QUEST and a progress bar — an announcement, sitting
- * over the room it was describing.
- *
- * Design system v2 (14 December night): a reading, so it is drawn as one:
- * one key high where there is room for its name, and a 28 px chip on a
- * phone held sideways, where it is the one line a player acts on.
+ * The objective, folded: a ring for how far along it is, its name, and the
+ * count once there is one. It is one HUD key high at every size. Open, the
+ * same plate grows downwards to hold what finishes it and what it pays.
  */
 
 .card {
   position: relative;
-  display: inline-flex;
+  max-width: min(280px, 64vw);
+  border-radius: var(--hud-radius);
+  background: var(--hud-glass);
+  color: var(--hud-ink);
+  box-shadow: var(--shadow-ambient);
+}
+
+.open {
+  background: var(--hud-glass-press);
+}
+
+.line {
+  position: relative;
+  display: flex;
   align-items: center;
   gap: var(--s-2);
-  min-height: var(--key);
-  padding: var(--s-1) var(--s-3) var(--s-1) var(--s-2);
-  /* The HUD's quiet plate (`--hud-glass`, tokens.css): the quest is read,
-     never pressed, so it is the quietest thing on the line. */
-  border-radius: var(--hud-radius);
-  border: 1px solid var(--hud-edge);
-  background: var(--hud-glass);
-  box-shadow: var(--shadow-ambient);
-  backdrop-filter: var(--hud-blur);
-  max-width: 280px;
+  width: 100%;
+  height: var(--hud-key);
+  min-height: 0;
+  padding: 0 10px 0 6px;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--dur-fast) var(--ease);
 }
 
-.icon {
+/* Drawn at `--hud-key`, pressed at 44. */
+.line::before {
+  content: '';
+  position: absolute;
+  inset: calc((var(--hud-key) - var(--touch-min)) / 2) 0;
+}
+
+.line:active {
+  background: var(--hud-raised);
+}
+
+.line:focus-visible {
+  outline: 2px solid var(--hud-ink);
+  outline-offset: 2px;
+}
+
+/* How far along: gold, because it is being earned. */
+.mark {
+  position: relative;
   display: grid;
-  place-items: center;
   flex: none;
-  width: var(--icon);
-  height: var(--icon);
-  color: var(--theme-accent);
+  place-items: center;
+  width: 24px;
+  height: 24px;
 }
 
-/*
- * The name and what finishes it, stacked in the space one line of the
- * action button uses. Exactly the shape of `.actionButton` + `.actionSub`.
- */
-.words {
-  display: grid;
-  min-width: 0;
+.ring {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+  fill: none;
+  stroke: var(--hud-raised);
+  stroke-width: 2.5;
 }
 
-/*
- * A card that is plainly the quest does not need a label saying so. The
- * kicker is gone at every size now, not just on a short screen.
- */
+.done {
+  stroke: var(--hud-gold);
+  transition: stroke-dasharray var(--dur-slow) var(--ease);
+}
+
 .name {
+  min-width: 0;
+  overflow: hidden;
   font-family: var(--font-display);
-  font-size: var(--t-body);
-  font-weight: 800;
-  color: var(--hud-ink);
-  line-height: 1.15;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.condition {
-  font-family: var(--font-text);
   font-size: var(--t-small);
-  font-weight: 600;
-  color: var(--id-text-soft);
-  line-height: 1.2;
-  white-space: nowrap;
-  overflow: hidden;
+  font-weight: 700;
+  line-height: 1.15;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-/* How far along, where the bar will not fit: a chip on the end of the pill. */
 .count {
   flex: none;
-  margin-left: var(--s-1);
-  padding: 0 var(--s-2);
-  border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--c-cream) 14%, transparent);
-  color: var(--theme-accent);
-  font-family: var(--font-display);
+  color: var(--hud-gold);
+  font-family: var(--font-text);
   font-size: var(--t-small);
+  font-variant-numeric: tabular-nums;
   font-weight: 700;
   white-space: nowrap;
 }
 
-/* The bar, where there is width for it: under the words, inside the pill. */
-.progress {
-  margin-top: var(--s-1);
+.caret {
+  flex: none;
+  margin-left: auto;
+  color: var(--hud-quiet);
+  transition: transform var(--dur-fast) var(--ease);
 }
 
-@media (max-width: 480px) {
-  .card {
-    max-width: 232px;
+.open .caret {
+  transform: rotate(180deg);
+}
+
+/* Under the name, on its line. */
+.brief {
+  display: grid;
+  gap: 2px;
+  padding: 0 var(--s-3) var(--s-2) 38px;
+  animation: briefIn var(--dur-base) var(--ease);
+}
+
+.condition,
+.reward {
+  margin: 0;
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  line-height: 1.35;
+}
+
+.condition {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.reward {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--hud-quiet);
+}
+
+.reward strong {
+  color: var(--hud-gold);
+}
+
+@keyframes briefIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 
-/*
- * A phone held sideways: one line, one key high (D-001). What finishes the
- * quest is the line a player acts on, so it is the one drawn; the quest's
- * name stays for a screen reader and is on the phone and the journey card.
- */
-@media (max-height: 560px) {
-  .card {
-    gap: var(--s-1);
-    min-height: var(--chip);
-    max-width: 170px;
-    padding: 0 var(--s-2);
-  }
-
-  .name {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  .condition {
-    font-family: var(--font-display);
-    color: var(--id-text);
+@media (prefers-reduced-motion: reduce) {
+  .brief {
+    animation: none;
   }
 }

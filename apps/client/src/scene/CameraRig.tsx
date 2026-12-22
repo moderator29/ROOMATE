@@ -62,6 +62,7 @@ import {
   distanceForAspect,
   farPlaneFor,
   followFraction,
+  indoorLens,
   pitchForAspect,
 } from './cameraFraming.ts';
 import {
@@ -355,15 +356,16 @@ export function CameraRig({
 
       const high = { ...framingAt(easedPosition.current, aspect), fov: CAMERA.fov, aimLift: 0 };
       lowShare = outdoors ? 0 : lowCameraShare(easedPosition.current);
+      const low = indoorLens(aspect);
       const framing = outdoors
         ? streetFramingAt(easedPosition.current, aspect)
         : lowShare <= 0
           ? high
           : {
               ...high,
-              pitch: high.pitch + (CAMERA_INDOOR.pitch - high.pitch) * lowShare,
-              fov: high.fov + (CAMERA_INDOOR.fov - high.fov) * lowShare,
-              aimLift: (CAMERA_INDOOR.aimHeight - t[1]) * lowShare,
+              pitch: high.pitch + (low.pitch - high.pitch) * lowShare,
+              fov: high.fov + (low.fov - high.fov) * lowShare,
+              aimLift: (low.aimHeight - t[1]) * lowShare,
             };
       fov = framing.fov;
       aimLift = framing.aimLift;
@@ -424,6 +426,7 @@ export function CameraRig({
           wantedArm,
           INTERIOR_KIT.ceiling,
           pitch,
+          low.aimHeight,
         );
         if (easedArm.current === null || reducedMotion) easedArm.current = arm;
         const armMs = arm < easedArm.current ? CAMERA_INDOOR.armInMs : CAMERA_INDOOR.armOutMs;

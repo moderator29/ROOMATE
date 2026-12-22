@@ -72,7 +72,7 @@ function greetButton(id: CharacterId, game: GameApi): React.JSX.Element {
     >
       <UserRound size={20} aria-hidden />
       <span aria-hidden>
-        <span className={own.verb}>Say Hello</span>
+        <span className={own.verb}>Say hello</span>
         <span className={own.who}>{short}</span>
       </span>
     </button>
@@ -164,6 +164,9 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
    */
   const sub = objectSubtitle(first.tag, target.kind);
 
+  const verbsOf = (group: { readonly item: (typeof around)[number] }): string =>
+    group.item.interactions.map((def) => def.id).join();
+
   /** Everything on offer, in reach first, each with its verbs. */
   const groups = around
     .map((item) => ({
@@ -171,7 +174,13 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
       name: objectLabel(item.kind),
       far: !nearby.some((near) => near.objectId === item.objectId),
     }))
-    .filter((group) => group.item.interactions.length > 0);
+    .filter((group) => group.item.interactions.length > 0)
+    /* Two pairs of slippers offering the same thing are one line: the nearer. */
+    .filter(
+      (group, index, all) =>
+        all.findIndex((other) => other.name === group.name && verbsOf(other) === verbsOf(group)) ===
+        index,
+    );
   const total = groups.reduce((sum, group) => sum + group.item.interactions.length, 0);
   /** Where the walk-over half of the list starts, so it can be headed. */
   const firstFar = groups.findIndex((group) => group.far);
@@ -234,7 +243,7 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
               <button
                 key={`${group.item.objectId}-${def.id}`}
                 type="button"
-                className={styles.choice}
+                className={cx(styles.choice, styles.verb)}
                 data-testid={group.far ? 'choice-far' : 'choice-near'}
                 /* The stagger reads as one list, not one list per object, so
                    it keeps counting across the groups rather than restarting.
@@ -246,7 +255,6 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
                   run(group.item.objectId, def.verb);
                 }}
               >
-                <span className={styles.choiceNumber}>{index + 1}</span>
                 <span>
                   <strong>{def.tag}</strong>
                   <br />

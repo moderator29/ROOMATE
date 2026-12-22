@@ -14,6 +14,7 @@
  */
 
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
+import { playTogether } from './helpers/together.ts';
 
 const SLOW = 90_000;
 test.setTimeout(600_000);
@@ -64,7 +65,6 @@ test('two players message each other, then start a group by invitation', async (
   browser,
 }, info) => {
   test.skip(noServer, 'Needs a server.');
-  test.skip(info.project.name === 'phone-upright', 'Upright only proves the rotate prompt.');
   const viewport = info.project.use.viewport ?? { width: 844, height: 390 };
   const size = `${String(viewport.width)}x${String(viewport.height)}`;
 
@@ -73,7 +73,7 @@ test('two players message each other, then start a group by invitation', async (
 
   await ada.goto('/#play');
   await expect(ada.getByTestId('hud')).toBeVisible({ timeout: SLOW });
-  await ada.getByTestId('play-together').click();
+  await playTogether(ada);
   await expect
     .poll(() => new URL(ada.url()).searchParams.get('flat'), { timeout: SLOW })
     .not.toBeNull();
@@ -98,7 +98,7 @@ test('two players message each other, then start a group by invitation', async (
   await expect(status).toHaveAttribute('data-status', 'delivered', { timeout: SLOW });
 
   // Bo's phone says so, and reading it tells Ada.
-  await expect(bo.getByTestId('phone-key-unread')).toBeVisible({ timeout: SLOW });
+  await expect(bo.getByTestId('phone-key')).toHaveAccessibleName(/\d/u, { timeout: SLOW });
   await openMessages(bo);
   await bo.getByTestId('phone-thread-row').first().click();
   await expect(bo.getByTestId('phone-msg-theirs')).toContainText('Dinner later?');
@@ -153,14 +153,13 @@ test('two players message each other, then start a group by invitation', async (
 
 test('a ticket for tonight is the box office answer, never a guess', async ({ browser }, info) => {
   test.skip(noServer, 'Needs a server.');
-  test.skip(info.project.name === 'phone-upright', 'Upright only proves the rotate prompt.');
   const viewport = info.project.use.viewport ?? { width: 844, height: 390 };
   const size = `${String(viewport.width)}x${String(viewport.height)}`;
   const ada = await player(browser, viewport, 'Ada', 'boss');
 
   await ada.goto('/#play');
   await expect(ada.getByTestId('hud')).toBeVisible({ timeout: SLOW });
-  await ada.getByTestId('play-together').click();
+  await playTogether(ada);
   await expect
     .poll(() => new URL(ada.url()).searchParams.get('flat'), { timeout: SLOW })
     .not.toBeNull();

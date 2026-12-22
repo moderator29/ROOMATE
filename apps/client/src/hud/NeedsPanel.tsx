@@ -24,7 +24,8 @@ import { vars } from '../ui/index.ts';
 import { useGameStore } from '../game/store.ts';
 import styles from './hud.module.css';
 
-const ICON = {
+/** One mark a need, the same in the folded chip and the open card. */
+export const NEED_ICON = {
   health: Heart,
   hunger: Soup,
   sanity: Smile,
@@ -60,7 +61,7 @@ interface CountedNeedBarProps {
 function CountedNeedBar({ meterKey, label, value, step }: CountedNeedBarProps): React.JSX.Element {
   const shown = useCountUp(Math.round(value), 420);
   const moved = useFlashOnChange(Math.round(value), 520);
-  const Icon = ICON[meterKey];
+  const Icon = NEED_ICON[meterKey];
 
   return (
     <div

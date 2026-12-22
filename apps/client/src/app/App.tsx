@@ -5,6 +5,7 @@ import { Router } from './Router.tsx';
 import { AccountGate } from '../auth/AccountGate.tsx';
 import { DevRecap } from './DevRecap.tsx';
 import { CharacterTestScreen, ErrorScreen, type ErrorKind } from '../screens/index.ts';
+import { useGameViewport } from '../platform/useGameViewport.ts';
 import { SceneLoading } from './SceneLoading.tsx';
 import { SpinScreen, devSpin } from '../screens/spin/index.ts';
 
@@ -71,6 +72,7 @@ const FlatGame = lazy(async () => {
 });
 
 export function App(): React.JSX.Element {
+  useGameViewport();
   const isDev = import.meta.env.DEV;
   const query = new URLSearchParams(window.location.search);
 

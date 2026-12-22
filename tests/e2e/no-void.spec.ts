@@ -67,7 +67,6 @@ async function voidShare(page: Page, shot: Buffer): Promise<number> {
 for (const { tag, place } of PLACES) {
   for (const view of VIEWS) {
     test(`${tag} never floats in void (${view.tag})`, async ({ page }, testInfo) => {
-      test.skip(testInfo.project.name === 'phone-upright', 'Upright shows the rotate card.');
       test.setTimeout(120_000);
       await mkdir(OUT, { recursive: true });
       await page.goto(`/?room&void&place=${place}${view.query}`);

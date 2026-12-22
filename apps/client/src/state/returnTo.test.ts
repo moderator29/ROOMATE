@@ -83,7 +83,7 @@ describe('the return table', () => {
 
   it('is shallow: nowhere is more than three presses from Home', () => {
     /*
-     * Not a style rule. ROOMATE is played on a phone held sideways, and a
+     * Not a style rule. ROOMATE is played on a phone, and a
      * screen four presses deep is a screen a player gets lost in and a
      * screen the pause map has to apologise for.
      */

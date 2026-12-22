@@ -22,6 +22,7 @@ import {
   Wind,
   type IconComponent,
 } from '../ui/icons/index.ts';
+import { useInputHold } from '../input/useInputHold.ts';
 import { vars } from '../ui/index.ts';
 import { answer } from './stage.ts';
 import { useComedyView } from './useComedyView.ts';
@@ -44,6 +45,8 @@ export function ChoiceSheet(): React.JSX.Element | null {
   const choice = useComedyView((s) => s.choice);
   const sheet = useRef<HTMLElement | null>(null);
   const open = choice !== null;
+  /* The stick rests while an answer is owed, by the one owner of rest. */
+  useInputHold(open);
 
   /* Tells the speech layer how much of the right edge the sheet takes. */
   useLayoutEffect(() => {

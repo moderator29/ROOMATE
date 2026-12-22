@@ -435,18 +435,23 @@
    */
   --shadow-ambient: 0 10px 22px -12px rgb(7 8 9 / 70%);
   /*
-   * The in-play material (the quality bar, 14 December): a dark see-through
-   * plate with a hairline edge, so the world carries the screen and the HUD
-   * is read rather than looked at. No ink outline, no lip, no slab of purple.
+   * The in-play material: the kit's ink (`--rm-*`, system.css), a little
+   * let through, with no frame and no blur behind it, which a phone would
+   * pay for every frame. Gold is the one thing to do, or a thing earned.
    */
-  /* Tinted by the place the player is in: `--theme-*`, themes.css. */
-  --hud-glass: color-mix(in srgb, var(--c-night) 62%, transparent);
-  --hud-glass-press: color-mix(in srgb, var(--c-night) 80%, transparent);
-  --hud-edge: color-mix(in srgb, var(--c-cream) 14%, transparent);
-  --hud-ink: var(--c-cream);
-  --hud-quiet: var(--c-cream-soft);
-  --hud-blur: blur(8px) saturate(1.1);
-  --hud-radius: 10px;
+  --hud-glass: color-mix(in srgb, var(--rm-ink-900) 90%, transparent);
+  --hud-glass-press: var(--rm-ink-900);
+  --hud-raised: var(--rm-ink-700);
+  --hud-edge: transparent;
+  --hud-line: var(--rm-ink-700);
+  --hud-ink: var(--rm-day-0);
+  --hud-quiet: var(--rm-mist-200);
+  --hud-gold: var(--rm-gold-500);
+  --hud-gold-press: var(--rm-gold-600);
+  --hud-gold-ink: var(--rm-ink-900);
+  --hud-radius: var(--rm-r-m);
+  /* What a HUD key is drawn at; a thumb still gets 44. */
+  --hud-key: var(--rm-ctl-s);
   --shadow-card: 0 var(--bevel-h) 0 rgb(15 16 18 / 55%), var(--shadow-ambient);
   --shadow-lift: 0 14px 34px rgb(7 8 9 / 55%);
   --shadow-glow: 0 0 24px rgb(255 255 255 / 14%);
@@ -552,8 +557,7 @@ html[data-motion='reduced'] {
 }
 
 /*
- * The short screen: a phone held sideways, which CLAUDE.md section 3 makes
- * the main target. 390 pixels of height is less than half what the scale
+ * The short screen: a phone held sideways. 390 pixels of height is less than half what the scale
  * above was drawn against, so the type comes down a step and the three
  * largest spacing steps tighten. 14px stays the floor it always was —
  * --t-small and --t-body both land on it and neither goes under.
@@ -565,7 +569,7 @@ html[data-motion='reduced'] {
  * property. The same 560px appears in ui/useMediaQuery.ts as SHORT_QUERY,
  * and in Screen, TabBar and Sheet's stylesheets, each pointing back here.
  */
-@media (max-height: 560px) {
+@media (max-height: 560px) and (orientation: landscape) {
   :root {
     --t-display: 1.375rem;
     --t-title: 1rem;
@@ -577,5 +581,32 @@ html[data-motion='reduced'] {
     /* The rail is icons with a word under them, not a list of rows. */
     --shell-rail-w: 88px;
     --key: 36px;
+  }
+}
+
+/*
+ * Held upright: the way the game is mostly played. Height is what there is
+ * plenty of, so every key is drawn at the 44 px a thumb needs.
+ */
+@media (orientation: portrait) {
+  :root {
+    --key: 44px;
+    /*
+     * The action arc (`hud/hud.module.css`): one large key in the corner and
+     * three smaller ones round it, all within a thumb's swing of the corner.
+     * `--arc-r` is centre to centre; `--arc-d` is that at 45 degrees.
+     */
+    --bar-key: 48px;
+    --arc-main: 80px;
+    --arc-r: 76px;
+    --arc-d: 58px;
+    --arc-c: calc(var(--s-4) + var(--arc-main) / 2);
+  }
+}
+
+/* A tablet or a desktop has the height for the bar's keys to carry their words. */
+@media (orientation: landscape) and (min-height: 561px) {
+  :root {
+    --bar-key: 48px;
   }
 }

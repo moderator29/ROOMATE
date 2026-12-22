@@ -1,0 +1,59 @@
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--rm-sp-2);
+  max-width: 320px;
+  margin-inline: auto;
+  padding: var(--rm-sp-8) var(--rm-sp-4);
+  color: var(--rm-text);
+  font-family: var(--rm-font);
+  text-align: center;
+}
+
+.art {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  margin-bottom: var(--rm-sp-2);
+  border-radius: var(--rm-r-l);
+  background: var(--rm-quiet);
+  color: var(--rm-text-soft);
+}
+
+.artBad {
+  color: var(--rm-bad);
+}
+
+.title {
+  composes: heading from './type.module.css';
+}
+
+.detail {
+  composes: body from './type.module.css';
+  color: var(--rm-text-soft);
+}
+
+.action {
+  margin-top: var(--rm-sp-3);
+}
+
+.skeleton {
+  display: block;
+  width: 100%;
+  height: 1em;
+  border-radius: var(--rm-r-s);
+  background: var(--rm-quiet-hover);
+  animation: breathe var(--rm-dur-breathe) var(--rm-ease-move) infinite alternate;
+}
+
+.skeletonRound {
+  border-radius: var(--rm-r-round);
+}
+
+@keyframes breathe {
+  to {
+    opacity: 0.45;
+  }
+}

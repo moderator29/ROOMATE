@@ -67,7 +67,6 @@ test.describe('the creator', () => {
   test('stands in one panel at every playing size', async ({ page }, info) => {
     const view = page.viewportSize();
     if (!view) throw new Error('This spec needs a fixed viewport.');
-    test.skip(view.height > view.width, 'Upright gets the rotate card, not a layout.');
     const size = sizeOf(page);
     mkdirSync(OUT, { recursive: true });
 
@@ -131,7 +130,6 @@ test.describe('the creator', () => {
   test('dresses the raccoon the rows are set to', async ({ page }, info) => {
     const view = page.viewportSize();
     if (!view) throw new Error('This spec needs a fixed viewport.');
-    test.skip(view.height > view.width, 'Upright gets the rotate card, not a layout.');
     test.skip(view.width !== 844, 'One size is enough to prove the controls work.');
     mkdirSync(OUT, { recursive: true });
 

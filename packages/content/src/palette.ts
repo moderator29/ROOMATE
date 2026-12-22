@@ -252,10 +252,9 @@ export const CAMERA = {
    */
   distanceLandscape: 7,
   /**
-   * Upright, unchanged at twelve. A tall window sees a narrow slice of the
-   * room and has to stand further off for it to read as a room at all — and
-   * a phone held this way is only ever shown the card asking it to be
-   * turned (CLAUDE.md §3), so this is the one framing nobody plays at.
+   * Upright: a tall window sees a narrow slice of the room, so the ladder's
+   * own framing stands further off. The view the game rests at on an upright
+   * phone is `CAMERA_INDOOR.upright` and `CAMERA_STREET.upright` below.
    */
   distancePortrait: 12,
   smoothingMs: 150,
@@ -795,6 +794,13 @@ export const CAMERA_STREET = {
    * followed.
    */
   followWithinDegrees: 110,
+  /**
+   * A phone held upright. The lens is measured up and down, so the sideways
+   * numbers left 27 degrees across: his back and a strip of kerb. A wider
+   * lens a step further back shows the street either side of him, and the
+   * lower pitch and higher aim put the way ahead above his head.
+   */
+  upright: { fov: 70, pitch: 11, distance: 5, aimLift: 0.65 },
 } as const;
 
 /**
@@ -813,6 +819,14 @@ export const CAMERA_INDOOR = {
   aimHeight: 0.85,
   /** How far under the ceiling the lens stays, in metres. */
   ceilingClearance: 0.3,
+  /**
+   * A phone held upright: a wider lens, a shallower look and a higher aim.
+   * At the sideways numbers the ceiling held the lens 2.9 m off and he stood
+   * two fifths of the screen tall over bare floor. Looking down only 20
+   * degrees lets the same arm run to nearly 4 m under the same ceiling, so
+   * he is about a fifth of the screen with the room and its far wall ahead.
+   */
+  upright: { pitch: 20, fov: 70, aimHeight: 1.15 },
   /** The arm's length at the room stop and at the close stop, in metres, before the ceiling limits it. */
   roomArm: 4.2,
   closeArm: 2.6,

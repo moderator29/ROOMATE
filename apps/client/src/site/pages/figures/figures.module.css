@@ -310,3 +310,9 @@
     gap: 6px;
   }
 }
+
+@media (max-width: 380px) {
+  .choice {
+    padding-inline: 13px;
+  }
+}

@@ -27,10 +27,10 @@ export const HERO_CAST: TwoWays = {
 
 /** Where each flatmate stands in the hero, for tapping: ears to waist, clear of the dock. */
 export const HERO_SPOTS: Readonly<Record<string, { readonly wide: Rect; readonly tall: Rect }>> = {
-  bosslady: { wide: [36, 37, 14, 32], tall: [0, 37, 24, 28] },
-  freeloader: { wide: [51, 41, 18, 28], tall: [22, 40, 27, 26] },
-  boss: { wide: [69.5, 37, 15.5, 32], tall: [49, 37, 24, 29] },
-  fourth: { wide: [85, 37, 13, 32], tall: [73, 37, 25, 28] },
+  bosslady: { wide: [34.5, 38.5, 13.5, 32], tall: [1, 39, 24, 26] },
+  freeloader: { wide: [48, 42, 19.5, 29], tall: [25, 41.5, 28.5, 24] },
+  boss: { wide: [67.5, 38.5, 15.5, 32], tall: [53.5, 39, 23, 26] },
+  fourth: { wide: [83, 39.5, 13.5, 32], tall: [76.5, 39, 20, 26] },
 };
 
 /** The front of No. 14, dead straight on, and the glass of the lit window in it. */

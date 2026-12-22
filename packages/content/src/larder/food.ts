@@ -125,6 +125,7 @@ const FOODS: readonly FoodDef[] = [
   food('green-plantain', 7, 8, ['starch']),
   food('sliced-bread', 4, 9, ['starch']),
   food('bread-loaf', 2, 10, ['starch']),
+  food('breakfast-cereal', 120, 10, ['starch', 'sweet']),
 
   // Vegetables. Short lives, and the reason the chiller matters.
   food('red-tomato', 4, 7, ['veg']),

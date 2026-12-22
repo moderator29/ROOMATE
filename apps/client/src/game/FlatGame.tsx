@@ -659,7 +659,8 @@ export function FlatGame({
       if (!done.ok) return { ok: false as const, reason: done.reason };
       playSound('till');
       const venue = venueById(venueId);
-      if (venue !== undefined) tellStory({ type: 'bought', place: venue.place, count });
+      if (venue !== undefined)
+        tellStory({ type: 'bought', place: venue.place, count, item: itemId });
       return { ok: true as const, paidMinor: done.paidMinor };
     },
     [buyAt],

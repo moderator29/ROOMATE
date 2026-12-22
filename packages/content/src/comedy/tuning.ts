@@ -22,6 +22,8 @@ export const COMEDY_TUNING = {
    * flat's own, so two flats do not open on the same second.
    */
   arrival: { quietSeconds: 20, walkedMetres: 1, settleMinutes: 3 },
+  /** The hour a bit may come back from another day: over breakfast, not at midnight. */
+  callbackHour: 7,
   /** How well a character fits a role nobody wrote them into. */
   defaultFit: 1,
   /** A real player is this much more likely to be cast in a role they fit. */

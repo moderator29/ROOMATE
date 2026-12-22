@@ -29,7 +29,9 @@ export type ShowcasePhase = 'intro' | 'choosing' | 'ending' | 'handback';
 /** Which scene, and who is in it. */
 export type ShowcasePlay =
   | { readonly kind: 'kitchen-3am'; readonly cast: Kitchen3amCast }
-  | { readonly kind: 'breakfast'; readonly cast: BreakfastCast };
+  | { readonly kind: 'breakfast'; readonly cast: BreakfastCast }
+  /** Home with the shopping: one line, and nothing asked. */
+  | { readonly kind: 'breakfast-home'; readonly cast: BreakfastCast };
 
 /** What was answered. `null` is somebody who let the question go by. */
 export interface ShowcaseEnding {

@@ -132,7 +132,8 @@ export const VENUES: readonly VenueDef[] = [
     ...fromBible('the-late-shelf'),
     kind: 'shop',
     place: CORNER_SHOP,
-    /* The six cheapest of a few staples: what you run out of at eleven. */
+    /* Breakfast at the front, then the cheapest of a few shelves: what you run out of at eleven. */
+    staples: ['breakfast-cereal', 'eggs-dozen', 'fresh-milk'],
     shelves: [
       { category: 'pantry', depth: 8, end: 'cheap' },
       { category: 'drink', depth: 8, end: 'cheap' },

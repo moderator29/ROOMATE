@@ -19,7 +19,8 @@ import type { CharacterClip } from '../clips/authored.js';
 import type { Expression } from '../face/expressions.js';
 import type { Blocking, DirectedLine, DirectedScene, PlanPoint, ShotKey } from './directed.js';
 import { readSeconds } from './kitchen3amPlay.js';
-import type { BitDef, ChoiceDef, ChoiceKind, RippleDef } from './types.js';
+import { look, say } from './beats.js';
+import type { BitDef, BitRole, CallbackDef, ChoiceDef, ChoiceKind, RippleDef } from './types.js';
 
 /** Real seconds he has to answer. It is the first thing he ever reads here, and there are four of them. */
 export const BREAKFAST_ASK_SECONDS = 60;
@@ -509,6 +510,128 @@ export function breakfastPlay(
   };
 }
 
+/* ------------------------------------------------------------------ home with it */
+
+/** The box on the table and the four of them, then one line, then all of it again. */
+const HOME_LOOK_S = 1.6;
+
+/** Who says the last of it. It is the one who did it, unless that is the player. */
+const lastWord = (cast: BreakfastCast): Said =>
+  theFreeloader(cast)
+    ? {
+        part: 'accuser',
+        text: 'This time, read the name before you eat it.',
+        clip: 'hands-hips',
+        face: 'suspicious',
+      }
+    : {
+        part: 'crumbs',
+        text: byBoss(
+          cast.crumbs,
+          'Do not put your name on it. That is how I find it.',
+          'Do not put your name on it. That is how I found it.',
+        ),
+        face: 'cheeky',
+      };
+
+/** Breakfast is home: the new box on the same table, with his name on it already. */
+export function breakfastHomePlay(
+  cast: BreakfastCast,
+  table: Pick<InteriorObjectDef, 'x' | 'z'>,
+): { readonly scene: DirectedScene; readonly youEnd: PlanPoint } {
+  const at = (part: BreakfastPart): PlanPoint => [
+    table.x + MARKS[part][0],
+    table.z + MARKS[part][1],
+  ];
+  const middle: PlanPoint = [table.x, table.z];
+  const [line] = laid([lastWord(cast)], HOME_LOOK_S);
+  if (line === undefined) throw new Error('Breakfast came home and nobody said anything.');
+  const seconds = line.to_ + LAST_LOOK_S + 0.6;
+  /* Whoever speaks is behind the box, so the camera goes round to have him there. */
+  const round = line.part === 'crumbs' ? -38 : 6;
+  const parts = ['you', 'accuser', 'clue', 'crumbs'] as const;
+  const look = ({ azimuth, pitch, distance, at: y, fov }: Shot, t: number): ShotKey => ({
+    t,
+    target: [table.x, y, table.z],
+    azimuth,
+    pitch,
+    distance,
+    ...(fov === undefined ? {} : { fov }),
+    cut: true,
+  });
+  return {
+    youEnd: at('you'),
+    scene: {
+      id: 'breakfast-home',
+      title: 'Breakfast',
+      scenarios: [],
+      seconds,
+      hour: BREAKFAST_HOUR,
+      cast: parts.map((part) => {
+        const crumbs = cast[part] === wearsCrumbs(cast) ? { crumbs: 1 } : {};
+        const stand = { at: at(part), look: middle, ...crumbs };
+        return {
+          id: cast[part],
+          blocking:
+            part === line.part
+              ? [
+                  { ...stand, from: 0, to: line.from, expression: 'happy' as const },
+                  {
+                    ...stand,
+                    from: line.from,
+                    to: line.to_,
+                    look: at('you'),
+                    clip: line.clip ?? ('talk' as const),
+                    fallback: 'talk' as const,
+                    ...(line.face === undefined ? {} : { expression: line.face }),
+                  },
+                  { ...stand, from: line.to_, to: seconds + 60, expression: 'happy' as const },
+                ]
+              : [
+                  { ...stand, from: 0, to: line.from, expression: 'happy' as const },
+                  {
+                    ...stand,
+                    from: line.from,
+                    to: line.to_ - 0.5,
+                    look: at(line.part),
+                    expression: 'neutral' as const,
+                  },
+                  {
+                    ...stand,
+                    from: line.to_ - 0.5,
+                    to: seconds + 60,
+                    look: at(line.part),
+                    expression: part === 'you' ? ('deadpan' as const) : ('suspicious' as const),
+                  },
+                ],
+        };
+      }),
+      lines: [
+        { who: cast[line.part], from: line.from, to: line.to_, text: line.text, tone: 'say' },
+      ],
+      doors: [],
+      props: [
+        {
+          id: 'breakfast-box',
+          kind: 'cereal-box',
+          at: [table.x, TABLE_TOP, table.z],
+          turn: round,
+          standing: true,
+          label: calledToHisFace(cast.you),
+        },
+      ],
+      fridge: [],
+      dressing: [],
+      struck: [],
+      camera: [
+        look(ALL_FOUR, 0),
+        look({ ...THE_NAME, azimuth: round }, HOME_LOOK_S - BREATH_S / 2),
+        look(ALL_FOUR, line.to_ + 0.15),
+      ],
+    },
+  };
+}
+
 /* ------------------------------------------------------------------ what it leaves */
 
 const answer = (kind: ChoiceKind, label: string, ripple: RippleDef): ChoiceDef => ({
@@ -529,6 +652,21 @@ export const BREAKFAST_ROLES: Readonly<
   clue: 'witness',
   crumbs: 'bystander',
 };
+
+const morning = (when: BreakfastChoice, who: BitRole, line: string): CallbackDef => ({
+  afterDays: 1,
+  when,
+  who,
+  beats: [look(who, 'culprit'), say(who, line)],
+});
+
+/** What is said about it the next morning. */
+const MORNING_AFTER: readonly CallbackDef[] = [
+  morning('own-it', 'authority', 'Nothing is missing. Would you like to confess anyway?'),
+  morning('excuse', 'authority', 'The victim has not signed. The suspect has.'),
+  morning('blame', 'bystander', 'Crumbs. It is growing on me.'),
+  morning('amends', 'witness', 'Best record in the flat. One purchase.'),
+];
 
 function bit(id: string, you: CharacterId | null): BitDef {
   const labels = new Map(breakfastAnswers(you ?? 'boss').map((one) => [one.kind, one.label]));
@@ -566,7 +704,7 @@ function bit(id: string, you: CharacterId | null): BitDef {
         ],
       }),
     ],
-    callbacks: [],
+    callbacks: MORNING_AFTER.filter((one) => you !== 'freeloader' || one.when !== 'blame'),
     cooldownDays: 9999,
     weight: 0,
     alreadySaid: true,

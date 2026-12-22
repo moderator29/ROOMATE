@@ -12,6 +12,7 @@ import { Suspense, useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import {
   BREAKFAST_ASK_SECONDS,
+  breakfastHomePlay,
   breakfastPlay,
   breakfastTable,
   KITCHEN_3AM_FREEZE,
@@ -40,8 +41,8 @@ const MAX_STEP_S = 0.25;
 
 interface Played {
   readonly scene: DirectedScene;
-  /** Seconds in at which the player is asked, and it holds. */
-  readonly asksAt: number;
+  /** Seconds in at which the player is asked, and it holds. Null for a scene that asks nothing. */
+  readonly asksAt: number | null;
   /** Where the player stands at the end of it. */
   readonly ends: PlanPoint;
 }
@@ -51,9 +52,13 @@ function played(
   ending: ShowcaseEnding | null,
   room: InteriorDef,
 ): Played | null {
-  if (play.kind === 'breakfast') {
+  if (play.kind !== 'kitchen-3am') {
     const table = breakfastTable(room.objects);
     if (table === undefined) return null;
+    if (play.kind === 'breakfast-home') {
+      const { scene, youEnd } = breakfastHomePlay(play.cast, table);
+      return { scene, asksAt: null, ends: youEnd };
+    }
     const choice = ending?.choice === 'run' ? null : (ending?.choice ?? null);
     const scene = breakfastPlay(play.cast, table, ending === null ? null : { choice });
     return { scene: scene.scene, asksAt: scene.asksAt, ends: scene.youEnd };
@@ -85,7 +90,9 @@ export function ShowcaseStage({ room }: { readonly room: InteriorDef }): React.J
 
   useEffect(() => {
     sceneClock.time =
-      run?.atQuestion === true && show !== null ? Math.max(0, show.asksAt - 0.1) : 0;
+      run?.atQuestion === true && typeof show?.asksAt === 'number'
+        ? Math.max(0, show.asksAt - 0.1)
+        : 0;
     askedFor.current = 0;
     if (import.meta.env.DEV) window.__showcaseClock = sceneClock;
     /* Only a new run starts the clock again: an ending plays on from the question. */
@@ -108,12 +115,13 @@ export function ShowcaseStage({ room }: { readonly room: InteriorDef }): React.J
       return;
     }
     const next = sceneClock.time + step;
-    if (now.phase === 'intro' && next >= show.asksAt) {
+    if (now.phase === 'intro' && show.asksAt !== null && next >= show.asksAt) {
       sceneClock.time = show.asksAt;
       now.setPhase('choosing');
       return;
     }
-    if (now.phase === 'ending' && next >= show.scene.seconds) {
+    const last = now.phase === 'ending' || show.asksAt === null;
+    if (last && next >= show.scene.seconds) {
       sceneClock.time = show.scene.seconds;
       now.setPhase('handback');
       return;
@@ -136,6 +144,6 @@ export function handbackPoint(room: InteriorDef): PlanPoint | null {
   const show = run === null ? null : played(run, ending, room);
   if (run === null || show === null) return null;
   const { play } = run;
-  const player = play.kind === 'breakfast' ? play.cast.you : play.cast.thief;
+  const player = play.kind === 'kitchen-3am' ? play.cast.thief : play.cast.you;
   return stageCast(show.scene, room).at(player, show.scene.seconds) ?? show.ends;
 }

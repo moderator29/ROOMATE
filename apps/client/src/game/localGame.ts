@@ -22,10 +22,12 @@ import {
   CULPRIT_CHOICES,
   bitById,
   BREAKFAST_ROLES,
+  BREAKFAST_MISSION,
   breakfastAnswers,
   breakfastBitId,
   breakfastTable,
   castBreakfast,
+  CHAPTERS,
   CLOCK,
   type CulpritChoice,
   DOOR_KNOCK,
@@ -146,7 +148,9 @@ import {
   contentsOf,
   showcaseDone,
   showcaseDue,
+  beginQuietly,
   startShowcase,
+  type StoryState,
   startStoryBit,
   stepApproach,
   stillInHand,
@@ -209,6 +213,7 @@ import { useComedyView } from '../comedy/useComedyView.ts';
 import { NO_CHOICE_HOLD, secondsToAnswer, stepChoiceHold, type ChoiceHold } from './choiceHold.ts';
 import { mateAsPlace, visitStep } from './visit.ts';
 import { arriveAt, justIn, stepArrival, stillArriving, type Arrival } from './arrival.ts';
+import { useStorySave } from '../state/storySave.ts';
 import { useJar } from '../state/jar.ts';
 import { useProfile } from '../state/profile.ts';
 import { useNotices } from '../state/notices.ts';
@@ -282,6 +287,12 @@ const MEAL_VERB = 'eat';
 /** How often the HUD is refreshed. 8 a second is smooth and cheap. */
 /** The absolute sim minute a new raccoon arrives: the opening showcase counts from here. */
 const ARRIVED_MINUTE = CLOCK.startDay * 1440 + CLOCK.startHour * 60;
+
+/** The showcase run that brings breakfast home. No desk started it, so it has a name of its own. */
+const BREAKFAST_HOME_RUN = 'breakfast-home';
+
+/** A story nobody has begun. */
+const untold = (story: StoryState): boolean => story.active === null && story.done.length === 0;
 
 /**
  * True while the first-run coach is still teaching the stick or the action
@@ -1563,6 +1574,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
   /* A flat nobody has lived in yet: it opens on the breakfast, alone. */
   const firstMorning =
     readFlatSave() === null &&
+    untold(useStorySave.getState().story) &&
     useComedy.getState().soloFlat === null &&
     state.clock.day === CLOCK.startDay;
   /* How far into this visit the player is: no scene lands on somebody still arriving. */
@@ -1604,9 +1616,38 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     } else {
       useComedy.getState().receive(landed.stage);
     }
-    return landed.solo.breakfast === 'asked'
-      ? { ...landed.solo, breakfast: 'errand' }
-      : landed.solo;
+    return landed.solo.breakfast === 'asked' ? sentShopping(landed.solo) : landed.solo;
+  }
+
+  /** He has answered, so he has met them, and there is one thing to do next. */
+  function sentShopping(solo: SoloComedy): SoloComedy {
+    for (const agent of state.agents.agents) state.met.add(agent.id);
+    const { story, commit } = useStorySave.getState();
+    commit(beginQuietly(story, CHAPTERS, BREAKFAST_MISSION));
+    return { ...solo, breakfast: 'errand' };
+  }
+
+  /**
+   * Out for breakfast. Home with it, the flat has the last word, once; let
+   * go of, nobody mentions it again.
+   */
+  function breakfastHome(solo: SoloComedy): SoloComedy {
+    const { story } = useStorySave.getState();
+    if (story.active?.id === BREAKFAST_MISSION) return solo;
+    const cast = castBreakfast(
+      options.playerId ?? 'boss',
+      state.agents.agents.map((agent) => agent.id),
+    );
+    if (!story.done.includes(BREAKFAST_MISSION) || cast === null) {
+      return { ...solo, breakfast: null };
+    }
+    useShowcase.getState().open({
+      runId: BREAKFAST_HOME_RUN,
+      title: '',
+      play: { kind: 'breakfast-home', cast },
+      options: [],
+    });
+    return { ...solo, breakfast: 'home' };
   }
 
   /** The 3am thief ate what was oldest in the fridge: a real line out of the larder. */
@@ -1668,7 +1709,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     }
     if (solo.breakfast === 'owed' || solo.breakfast === 'asked') return startBreakfast(solo);
     /* Nothing else is funny until there is something to eat. */
-    if (solo.breakfast === 'errand') return solo;
+    if (solo.breakfast === 'errand') return breakfastHome(solo);
     const scene = soloScene(soloFlat(), solo);
     const due = showcaseDue(solo.showcase, scene, solo.desk.director.seed, ARRIVED_MINUTE);
     /* A promised bit keeps its own hour, but never lands the moment the flat opens. */

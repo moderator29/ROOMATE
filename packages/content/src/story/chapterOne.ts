@@ -1,8 +1,8 @@
 /**
  * Chapter one: The Fourth Name.
  *
- * Day one in Flat 3B, from `docs/design/STORY-BIBLE.md` section 6. Five
- * missions, every one of them in places the player can already reach, and
+ * Day one in Flat 3B, from `docs/design/STORY-BIBLE.md` section 6: breakfast
+ * (`docs/team/t23/breakfast.md`), then five missions, every one of them in places the player can already reach, and
  * every interaction one the game already has: saying hello, walking or
  * travelling somewhere, buying at a counter, and one decision with a real
  * price on it.
@@ -19,15 +19,56 @@ import type { ChapterDef } from './types.js';
 /** The decision in "Mirek's Tab", named once because the screen asks for it. */
 export const TAB_DECISION = 'mirek-tab';
 
+/** The errand the first scene ends on. Begun by the flat, not offered. */
+export const BREAKFAST_MISSION = 'c1-breakfast';
+
+/** What counts as breakfast. The Late Shelf keeps all three at the front of the counter. */
+export const BREAKFAST_FOOD = ['breakfast-cereal', 'eggs-dozen', 'fresh-milk'] as const;
+
 export const CHAPTER_ONE: ChapterDef = {
   number: 1,
   title: 'The Fourth Name',
   line: 'Day one. A key, a note, and a fridge with nothing in it.',
   missions: [
     {
-      id: 'c1-key-and-note',
+      id: BREAKFAST_MISSION,
       chapter: 1,
       order: 1,
+      title: 'Buy Breakfast',
+      context: 'Somebody ate it. The Late Shelf has cereal.',
+      cast: ['bosslady', 'billpayer', 'freeloader'],
+      place: CORNER_SHOP,
+      trigger: { after: null },
+      opening: [],
+      objectives: [
+        {
+          kind: 'arrive',
+          id: 'reach-breakfast',
+          place: CORNER_SHOP,
+          label: 'Buy breakfast',
+          onlyForNext: true,
+        },
+        {
+          kind: 'buy',
+          id: 'buy-breakfast',
+          count: 1,
+          places: [],
+          items: BREAKFAST_FOOD,
+          said: [{ speaker: 'keeper-mirek', line: 'Cereal. For 3B. Again.' }],
+          label: 'Cereal, eggs or milk',
+        },
+        { kind: 'arrive', id: 'breakfast-home', place: HOME_UNIT, label: 'Take breakfast home' },
+      ],
+      closing: [],
+      rewardMinor: 0,
+      then: { flags: ['breakfast-home'] },
+      abandonable: true,
+      quiet: true,
+    },
+    {
+      id: 'c1-key-and-note',
+      chapter: 1,
+      order: 2,
       title: 'A Key and a Note',
       context: 'The Landlord left a note. Somebody should read it.',
       cast: ['boss', 'billpayer', 'freeloader'],
@@ -61,7 +102,7 @@ export const CHAPTER_ONE: ChapterDef = {
     {
       id: 'c1-fridge',
       chapter: 1,
-      order: 2,
+      order: 3,
       title: 'The Fridge Situation',
       context: 'Four raccoons, one fridge, zero food. The market is cheap.',
       cast: ['freeloader'],
@@ -97,7 +138,7 @@ export const CHAPTER_ONE: ChapterDef = {
     {
       id: 'c1-tab',
       chapter: 1,
-      order: 3,
+      order: 4,
       title: "Mirek's Tab",
       context: 'A tab at The Late Shelf. Nobody at home has mentioned it.',
       cast: ['freeloader'],
@@ -153,7 +194,7 @@ export const CHAPTER_ONE: ChapterDef = {
     {
       id: 'c1-finding-people',
       chapter: 1,
-      order: 4,
+      order: 5,
       title: 'Finding People',
       context: 'What does the street think of Flat 3B? Go and ask.',
       cast: [],
@@ -181,7 +222,7 @@ export const CHAPTER_ONE: ChapterDef = {
     {
       id: 'c1-home',
       chapter: 1,
-      order: 5,
+      order: 6,
       title: 'Home Before the Knock',
       context: 'The Landlord is on the stair. Be home to meet him.',
       cast: ['landlord', 'boss'],

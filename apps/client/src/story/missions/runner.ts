@@ -214,16 +214,21 @@ export const useStoryRunner = create<StoryRunner>((set, get) => {
       const paid = settleOwed();
       const chapter = chapters().find((one) => one.number === mission.chapter);
       after.push(...linesOf(mission.closing, null));
-      after.push({
-        kind: 'done',
-        scene: nextScene(),
-        missionId: mission.id,
-        paidMinor: paid[mission.id] ?? null,
-        chapter: chapter !== undefined && chapterDone(story(), chapter) ? chapter.number : null,
-      });
+      if (mission.quiet !== true) {
+        after.push({
+          kind: 'done',
+          scene: nextScene(),
+          missionId: mission.id,
+          paidMinor: paid[mission.id] ?? null,
+          chapter: chapter !== undefined && chapterDone(story(), chapter) ? chapter.number : null,
+        });
+      }
       playSound('storyArrive');
     } else if (step.finishedObjective !== null) {
       playSound('storyNext');
+      if (step.finishedObjective.kind === 'buy') {
+        after.push(...linesOf(step.finishedObjective.said ?? [], null));
+      }
       after.push(...decisionStages(step.state));
     }
     if (after.length > 0) set({ queue: [...get().queue, ...after] });

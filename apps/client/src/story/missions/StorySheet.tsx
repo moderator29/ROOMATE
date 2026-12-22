@@ -105,7 +105,9 @@ export function StorySheet({ open, onClose }: StorySheetProps): React.JSX.Elemen
               onClick={() => {
                 if (abandon()) {
                   if (shown) hideWay();
-                  useToasts.getState().push(storyLine('abandoned'));
+                  useToasts
+                    .getState()
+                    .push(storyLine(mission.quiet === true ? 'letGo' : 'abandoned'));
                   onClose();
                 }
               }}

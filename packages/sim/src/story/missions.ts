@@ -44,7 +44,13 @@ import type {
 export type StoryEvent =
   | { readonly type: 'talked'; readonly character: CharacterId }
   | { readonly type: 'arrived'; readonly place: string }
-  | { readonly type: 'bought'; readonly place: string; readonly count: number }
+  | {
+      readonly type: 'bought';
+      readonly place: string;
+      readonly count: number;
+      /** What it was, by catalogue id, where the counter knows. */
+      readonly item?: string;
+    }
   | { readonly type: 'chose'; readonly decision: string; readonly option: string }
   /** A verb used in the flat on an object or a roommate, from the verb table. */
   | { readonly type: 'did'; readonly verb: string; readonly target: string }
@@ -113,6 +119,13 @@ function inHours(hours: readonly [number, number] | undefined, hour: number): bo
   return from <= to ? hour >= from && hour < to : hour >= from || hour < to;
 }
 
+/** The first mission still to be offered. One the flat begins by itself never is. */
+function toOffer(state: StoryState, chapters: readonly ChapterDef[]): MissionDef | undefined {
+  return allMissions(chapters).find(
+    (mission) => mission.quiet !== true && !state.done.includes(mission.id),
+  );
+}
+
 /**
  * The next mission the story can offer, or null.
  *
@@ -126,12 +139,27 @@ export function nextMission(
   hour: number,
 ): MissionDef | null {
   if (state.active !== null) return null;
-  const candidate = allMissions(chapters).find((mission) => !state.done.includes(mission.id));
+  const candidate = toOffer(state, chapters);
   if (candidate === undefined) return null;
   const after = candidate.trigger.after;
   if (after !== null && !state.done.includes(after)) return null;
   if (!inHours(candidate.trigger.hours, hour)) return null;
   return candidate;
+}
+
+/**
+ * Begin a quiet mission: a scene in the flat has just asked for it, so it is
+ * in hand and opened at once. Does nothing while something else is in hand,
+ * or once it has been done.
+ */
+export function beginQuietly(
+  state: StoryState,
+  chapters: readonly ChapterDef[],
+  id: string,
+): StoryState {
+  const mission = missionById(chapters, id);
+  if (mission?.quiet !== true || state.active !== null || state.done.includes(id)) return state;
+  return { ...state, active: { id, step: 0, count: 0, opened: true } };
 }
 
 /** Why a mission could not be waiting for an hour, for the chip's line. */
@@ -141,7 +169,7 @@ export function waitingOnHour(
   hour: number,
 ): MissionDef | null {
   if (state.active !== null) return null;
-  const candidate = allMissions(chapters).find((mission) => !state.done.includes(mission.id));
+  const candidate = toOffer(state, chapters);
   if (candidate === undefined) return null;
   const after = candidate.trigger.after;
   if (after !== null && !state.done.includes(after)) return null;
@@ -296,6 +324,8 @@ function matches(objective: ObjectiveDef, event: StoryEvent, player: CharacterId
       return event.type === 'arrived' && event.place === objective.place ? 1 : 0;
     case 'buy':
       return event.type === 'bought' &&
+        (objective.items === undefined ||
+          (event.item !== undefined && objective.items.includes(event.item))) &&
         (objective.places.length === 0 || objective.places.includes(event.place))
         ? Math.max(0, Math.floor(event.count))
         : 0;
@@ -349,11 +379,20 @@ export function reportStory(
   event: StoryEvent,
   player: CharacterId,
 ): StoryStep {
-  const active = state.active;
-  if (active === null || !active.opened) return UNMOVED(state);
-  const mission = missionById(chapters, active.id);
-  const objective = mission?.objectives[active.step];
-  if (mission === undefined || objective === undefined) return UNMOVED(state);
+  const held = state.active;
+  if (held === null || !held.opened) return UNMOVED(state);
+  const mission = missionById(chapters, held.id);
+  const asked = mission?.objectives[held.step];
+  if (mission === undefined || asked === undefined) return UNMOVED(state);
+  /* He was only being sent there for the next step, and has done that already. */
+  const after = mission.objectives[held.step + 1];
+  const ahead =
+    asked.kind === 'arrive' &&
+    asked.onlyForNext === true &&
+    after !== undefined &&
+    matches(after, event, player) > 0;
+  const active = ahead ? { ...held, step: held.step + 1, count: 0 } : held;
+  const objective = ahead ? after : asked;
 
   const gained = matches(objective, event, player);
   if (gained <= 0) return UNMOVED(state);
@@ -470,12 +509,14 @@ export function currentChapter(
   state: StoryState,
   chapters: readonly ChapterDef[],
 ): ChapterDef | null {
-  const next = allMissions(chapters).find((mission) => !state.done.includes(mission.id));
+  const next = toOffer(state, chapters);
   if (next === undefined) return null;
   return chapters.find((chapter) => chapter.number === next.chapter) ?? null;
 }
 
 /** Whether every mission of a chapter is finished. */
 export function chapterDone(state: StoryState, chapter: ChapterDef): boolean {
-  return chapter.missions.every((mission) => state.done.includes(mission.id));
+  return chapter.missions.every(
+    (mission) => mission.quiet === true || state.done.includes(mission.id),
+  );
 }

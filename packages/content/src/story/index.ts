@@ -48,6 +48,7 @@ export const STORY_COPY = {
   showWay: 'Show me the way',
   hideWay: 'I know the way',
   noWay: 'No way there from here. Try the map.',
+  letGo: 'Nobody had breakfast. It was noted.',
   abandoned: 'Left for now. It waits where it started.',
   missionDone: 'Mission done',
   chapterDone: 'Chapter {number} done',

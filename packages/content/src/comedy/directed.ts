@@ -91,6 +91,8 @@ export interface SceneProp {
   readonly at: readonly [number, number, number];
   /** Degrees about y. */
   readonly turn: number;
+  /** Upright, for a box that is otherwise on its side. */
+  readonly standing?: true;
   /** A name on it, on a strip of paper. */
   readonly label?: string;
   /** Seconds it is picked up; left out, it stays. */

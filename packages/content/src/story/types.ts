@@ -51,12 +51,18 @@ export type ObjectiveDef =
       readonly id: string;
       readonly place: string;
       readonly label: string;
+      /** Going there was only ever for the step after it: done some other way, both are done. */
+      readonly onlyForNext?: true;
     }
   | {
       readonly kind: 'buy';
       readonly id: string;
       readonly count: number;
       readonly places: readonly string[];
+      /** Only these count, by catalogue id. Left out, anything does. */
+      readonly items?: readonly string[];
+      /** Said over the counter once it is bought. */
+      readonly said?: readonly SceneLine[];
       readonly label: string;
     }
   | {
@@ -159,6 +165,12 @@ export interface MissionDef {
    * picked up again; nothing it already paid or cost is undone.
    */
   readonly abandonable: boolean;
+  /**
+   * Begun by the flat itself, as a scene ends, and never offered: no title
+   * card, no opening and no finish card. Walking away from it is the end of
+   * it, and a story that began without it goes on without it.
+   */
+  readonly quiet?: true;
 }
 
 export interface ChapterDef {

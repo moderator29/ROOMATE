@@ -23,6 +23,7 @@ export function callbacksFor(
     if (def === undefined) return [];
     return def.callbacks
       .filter((callback) => today - bit.day === callback.afterDays)
+      .filter((callback) => callback.when === undefined || callback.when === bit.choice)
       .filter((callback) => bit.cast[callback.who] !== undefined)
       .map((callback): ComedyStage => ({
         runId: bit.runId,

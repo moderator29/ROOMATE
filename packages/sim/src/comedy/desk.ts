@@ -16,7 +16,13 @@
  * receipt. Pure: the caller writes what these return.
  */
 
-import { COMEDY_BITS, COMEDY_TUNING, type BitDef, type ChoiceKind } from '@roomate/content';
+import {
+  BREAKFAST_BITS,
+  COMEDY_BITS,
+  COMEDY_TUNING,
+  type BitDef,
+  type ChoiceKind,
+} from '@roomate/content';
 import type { WalletClock } from '../economy/wallet.js';
 import type { Holdings } from '../items/purchase.js';
 import { createFlatMemory, forgetOldBits, type FlatMemory } from '../ai/memory.js';
@@ -121,9 +127,13 @@ export function tickComedyDesk(
     answered.push(done.answered);
   };
 
-  if (scene.day !== next.calledBackDay) {
+  /* A new day's callbacks wait for the morning, and for somebody up to hear them. */
+  const upAndAbout =
+    scene.minute >= COMEDY_TUNING.callbackHour * 60 &&
+    scene.actors.some((actor) => actor.isPlayer && actor.awake && actor.home);
+  if (scene.day !== next.calledBackDay && upAndAbout) {
     const memory = forgetOldBits(next.memory, scene.day);
-    stages.push(...callbacksFor(memory, scene.day, bits));
+    stages.push(...callbacksFor(memory, scene.day, [...bits, ...BREAKFAST_BITS]));
     next = { ...next, memory, calledBackDay: scene.day };
   }
 

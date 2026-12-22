@@ -56,7 +56,7 @@ import {
   type StagedCast,
 } from './stager.ts';
 import { STAGE_ACTOR_PREFIX, stagedFeet, type StagedFeet } from './stageFeet.ts';
-import { CerealCrumbs, EmptyBowl, SpiltBox } from './BreakfastThings.tsx';
+import { CerealCrumbs, EmptyBowl, CerealBox } from './BreakfastThings.tsx';
 import styles from './DirectedStage.module.css';
 
 declare global {
@@ -399,7 +399,7 @@ function Piece({ prop }: { readonly prop: SceneProp }): React.JSX.Element {
     case 'pizza-slice':
       return <PizzaSlice />;
     case 'cereal-box':
-      return <SpiltBox name={prop.label} />;
+      return <CerealBox name={prop.label} standing={prop.standing ?? false} />;
     case 'empty-bowl':
       return <EmptyBowl />;
     case 'cereal-crumbs':

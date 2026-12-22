@@ -58,10 +58,16 @@ function nameStrip(name: string): CanvasTexture {
 }
 
 /**
- * The shop's cereal box, over on its side with its mouth open, and the name
- * on it the right way up: whoever wrote it wrote it after it fell.
+ * The shop's cereal box: over on its side with its mouth open, or up on its
+ * end and new. The name on it is the right way up either way.
  */
-export function SpiltBox({ name }: { readonly name?: string | undefined }): React.JSX.Element {
+export function CerealBox({
+  name,
+  standing,
+}: {
+  readonly name?: string | undefined;
+  readonly standing: boolean;
+}): React.JSX.Element {
   const { height: tall, depth: deep, width: wide } = FOOD_PROPS[BOX] ?? SIZE;
   const made = useMemo(
     () =>
@@ -80,13 +86,19 @@ export function SpiltBox({ name }: { readonly name?: string | undefined }): Reac
   useEffect(() => () => strip?.dispose(), [strip]);
   return (
     <group>
-      <group position={[tall / 2, wide / 2, 0]} rotation={[0, 0, Math.PI / 2]}>
+      <group
+        position={standing ? [0, 0, 0] : [tall / 2, wide / 2, 0]}
+        rotation={[0, 0, standing ? 0 : Math.PI / 2]}
+      >
         {made.map((mesh) => (
           <primitive key={mesh.uuid} object={mesh} />
         ))}
       </group>
       {strip === null ? null : (
-        <mesh position={[0.02, wide * 0.56, deep / 2 + 0.004]} rotation={[0, 0, 0.05]}>
+        <mesh
+          position={[standing ? 0 : 0.02, standing ? tall * 0.5 : wide * 0.56, deep / 2 + 0.004]}
+          rotation={[0, 0, 0.05]}
+        >
           <planeGeometry args={[LABEL.wide, LABEL.high]} />
           <meshStandardMaterial map={strip} roughness={0.9} />
         </mesh>

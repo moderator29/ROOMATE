@@ -87,15 +87,54 @@ export const STAGE_GROUND = {
 export const STAGE_SETS = {
   day: {
     sweep: { core: '#ffffff', mid: '#e9f0f8', edge: '#d3dfee', panel: '#e6edf6', warm: '#ffd467' },
-    ground: { pool: '#ffffff', rim: '#dbe5f1', shadow: '#2b3142', strength: 1 },
+    ground: { pool: '#ffffff', rim: '#dbe5f1', shadow: '#4a5670', strength: 0.62 },
+    place: { door: '#ffffff', floor: '#cfdbea' },
   },
   ink: {
     sweep: { core: '#33477f', mid: '#16244a', edge: '#050a17', panel: '#050a17', warm: '#ffc02e' },
-    ground: { pool: '#3a4f8a', rim: '#101b3a', shadow: '#02050c', strength: 1.15 },
+    ground: { pool: '#3a4f8a', rim: '#101b3a', shadow: '#02050c', strength: 0.8 },
+    place: { door: '#2c3f75', floor: '#0a1226' },
   },
 } as const;
 
 export type StageSet = keyof typeof STAGE_SETS;
+
+/**
+ * The faintest sense of a place behind him on a set: the line where the wall
+ * meets the floor, and a doorway of light he has just come through. Fractions
+ * of the canvas height, measured from its foot. Nothing else: no furniture,
+ * no clutter.
+ */
+export const STAGE_PLACE = {
+  floorLine: 0.3,
+  doorHalfWidth: 0.2,
+  doorTop: 0.9,
+  doorStrength: 0.7,
+  softness: 0.012,
+} as const;
+
+/**
+ * What each raccoon's face does for a moment when he is picked: his one
+ * reaction, from the expressions the game already has. Anyone not named
+ * winks.
+ */
+export const STAGE_GREETING: Readonly<Record<string, string>> = {
+  boss: 'smug',
+  billpayer: 'deadpan',
+  freeloader: 'cheeky',
+  cryptodegen: 'scheming',
+  nightowl: 'yawn',
+  gymbro: 'proud',
+  rider: 'happy',
+  nurse: 'happy',
+  influencer: 'starstruck',
+  musician: 'love-struck',
+  student: 'nervous',
+  banker: 'suspicious',
+  techbro: 'giggle',
+};
+/** How long the reaction holds before his face rests, in seconds. */
+export const STAGE_GREETING_SECONDS = 1.8;
 
 /**
  * The light rig. Soft and even from the front, as the references are, with

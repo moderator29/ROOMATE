@@ -16,8 +16,25 @@ Priority B, connected lifestyle systems:
 
 - [ ] `commerce` (B): shops, wardrobe, inventory, wallet, history, streak and progression, wired end to end; suits and outfits that fit and survive a reload
 - [ ] `backend` (B): validation of every message, persistence, shared objects, reconnection, honest scale plan with measurements
-- [ ] Raccoon inventory: every model, rig, clip and garment audited; then the exact list of files the founder needs to send (owner: `motion` with `commerce`)
-- [ ] NPC routines, neighbours, street life with purpose (after `motion`'s action system lands)
+  - [x] One gate for every message; hostile-payload, flood and oversize tests (`gate.test.ts`)
+  - [x] Shared holds in room state; multi-client tests with a killed socket (`holdsRoom.test.ts`)
+  - [x] Poses stopped at walls, a run's pace indoors
+  - [x] Audit `docs/team/backend-audit.md`; contract `docs/team/backend-contract.md`
+  - [x] One server purse behind one small store (memory, files); HTTP and room transport into the same handler (`docs/team/purse-contract.md`)
+  - [x] The buy path is commerce's `buyOnce`, priced by `priceOf`; flat pocket money, tickets, stays and garage on the purse; room-memory purse deleted
+  - [x] Worn outfit on `PlayerState`; wear and take-off intents; purse pushed to its owner
+  - [x] Spin decided by the server; a gift as one write; claim carries the wardrobe (switched off), cap worked out from the wages
+  - [x] Purse migration with row level security and SQL test (repo only; never applied to the hosted project)
+  - [x] Load tool `tools/load`, measured runs, `docs/team/SCALE-PLAN.md`
+  - [ ] Client mirror of the purse and the claim's client half (`commerce`); `claim` and `release` sent by the action system (`motion`); spin screen calls the server
+  - [x] Postgres store adapter behind `PURSE_DATABASE_URL`, tested in CI as a least-privilege role; founder's steps in `docs/DEPLOY.md`
+  - [x] Send-Coin through the purse; the Supabase money path removed from the server
+  - [x] `docs/ARCHITECTURE.md`
+  - [ ] Buy path refuses items without art (waiting for commerce's function name)
+  - [ ] Market stalls and mall brands priced through `priceOf` (commerce extends it)
+  - [ ] Migration that drops the old wallet functions, after commerce deletes the client files that call them
+  - [ ] The door reads `worn` from the purse; proposal for walls and furniture in shared places
+  - [ ] Two processes on this machine behind a switch, measured
 
 Priority C, the world:
 
@@ -66,11 +83,19 @@ Founder: `docs/refs/chat-prompts/2026-12-22-living-universe-transformation.md`. 
 Brief: the shared look, then the first journey. Rule: `docs/design/SYSTEM.md`. Recommendations: `docs/recommendations/t22-design.md`.
 
 - [x] Milestone 1: tokens (`styles/system.css`), kit (`apps/client/src/kit/`), `SYSTEM.md`, dev gallery, `oneLook` guard, pictures in `docs/screens/t22-design/kit/`
-- [ ] `RaccoonStage`: the real model, lit and posed, one canvas, never an empty box; handed to commerce
+- [x] `RaccoonStage`: the real model, lit and posed, one canvas, never an empty box; handed to commerce
+- [x] Kit parts with ROOMATE in them: `Portrait`, `Thumb`, `DayBar`, `Earned`; rows without tiles; raccoon empty states; prices in full
+- [x] The cast under light: rig and grade measured against the sheets for Boss, Bill-Payer, Freeloader (`SYSTEM.md` section 9)
+- [x] Token remap proposal on branch `t22-design-remap` with twelve before and after pairs
+- [ ] The stage's faces: eyes that read through the glasses, measured against the sheets
+- [ ] The other six of the cast measured and graded; portraits re-rendered
+- [ ] The same three raccoons shot in the flat before and after the grade, with patch numbers
+- [ ] Kit tests: arrow keys in `Tabs` and `Segmented`, the `Sheet` focus trap; motion shown as frame sequences; first load measured with the font
 - [ ] Before pictures of loading, title, sign-in, character creation, first flat (`docs/screens/t22-design/before/`)
 - [ ] First journey rebuilt on the kit: loading, title, sign-in, character creation, first entry to the flat
-- [ ] `docs/design/JOURNEYS.md`: first open to first night, buying and wearing, going outside, returning next day; five-place navigation; Den and profile merged
-- [ ] `docs/refs/library/`: reference library, one section per lane
+- [x] `docs/design/JOURNEYS.md`: first open to first night, buying and wearing, going outside, returning next day; five-place navigation; Den and profile merged
+- [x] `docs/refs/library/`: reference library started, one section per lane (world and commerce sections are theirs to fill)
+- [ ] The menu shell regrouped to five places, Den and profile merged into Me (after the first journey; agree with the HUD lane)
 - [ ] Sweep: pause, settings, dialogs, toasts onto the kit (agree with the HUD lane first)
 - [ ] Older `ui/` kit, `--c-*` tokens, Baloo 2 and Nunito deleted when the last screen has moved
 

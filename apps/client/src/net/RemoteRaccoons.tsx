@@ -17,14 +17,18 @@ import { Nameplate } from './Nameplate.tsx';
 import { useChatStore } from '../hud/chat/chatStore.ts';
 import { useLiveVoiceOn } from '../hud/chat/livePrefs.ts';
 import { getCharacter } from '@roomate/content';
+import { outfitOfWorn } from '@roomate/sim';
 import { reportCharacters, useCharacterSource } from '../world/presence/characterSpots.ts';
 
 function RemoteRaccoonView({
   raccoon,
+  worn,
   live,
   quiet,
 }: {
   readonly raccoon: RemoteRaccoon;
+  /** Worn item ids, space separated, as the room state holds them. */
+  readonly worn: string;
   readonly live: 'open' | 'speaking' | undefined;
   readonly quiet: boolean;
 }): React.JSX.Element {
@@ -41,6 +45,8 @@ function RemoteRaccoonView({
   /* Where this raccoon is drawn, so no vehicle drives through them either. */
   const presence = useCharacterSource('remote');
   const standing = useMemo(() => [motion.current], []);
+  /* Dressed from the server's list, read through the same slot rules as a purchase. */
+  const outfit = useMemo(() => outfitOfWorn(worn === '' ? [] : worn.split(' ')), [worn]);
 
   useFrame(() => {
     const sample = raccoon.buffer.sampleAt(performance.now() - NET.interpolationDelayMs);
@@ -54,7 +60,7 @@ function RemoteRaccoonView({
 
   return (
     <>
-      <CharacterRig characterId={raccoon.characterId} motion={motion} makesWay />
+      <CharacterRig characterId={raccoon.characterId} motion={motion} worn={outfit} makesWay />
       <Nameplate
         motion={motion}
         name={raccoon.name}
@@ -94,6 +100,7 @@ export function RemoteRaccoons(): React.JSX.Element {
             <RemoteRaccoonView
               key={mate.sessionId}
               raccoon={raccoon}
+              worn={mate.worn}
               live={liveOf(mate.sessionId, mate.liveMic)}
               quiet={bubbles.some((bubble) => bubble.by === mate.sessionId)}
             />

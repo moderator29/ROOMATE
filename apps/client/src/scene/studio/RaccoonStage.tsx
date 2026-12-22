@@ -20,6 +20,11 @@ import { useAnimations, useGLTF } from '@react-three/drei';
 import { BufferAttribute, BufferGeometry, MathUtils, Mesh, type Group } from 'three';
 import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import {
+  EXPRESSIONS,
+  FACE_RIGS,
+  STAGE_GREETING,
+  STAGE_GREETING_SECONDS,
+  type Expression,
   STAGE_FACING,
   STAGE_SHOW,
   getCharacter,
@@ -36,6 +41,9 @@ import {
 } from '../normaliseCharacter.ts';
 import { PauseWhenHidden } from '../../perf/PauseWhenHidden.tsx';
 import { useRouter } from '../../state/router.ts';
+import { ClipPose } from '../clipPose.ts';
+import { FaceDriver } from '../face/faceDriver.ts';
+import { installFace, type FaceSlots } from '../face/faceMesh.ts';
 import { WornItems } from '../WornItems.tsx';
 import { StudioGround } from './StudioGround.tsx';
 import { StudioLights } from './StudioLights.tsx';
@@ -176,10 +184,32 @@ function Model({
   // One copy per mount: three pedestals must not share a skeleton.
   const scene = useMemo(() => cloneSkeleton(gltf.scene), [gltf.scene]);
   const { actions } = useAnimations(gltf.animations, wrapper);
-  const pose = useMemo(() => resolvePose(scene, characterId), [scene, characterId]);
+  const pose = useMemo(() => resolvePose(scene, characterId, true), [scene, characterId]);
+  /* What the clip wrote, kept apart from the stance drawn over it: see `clipPose.ts`. */
+  const clipPose = useMemo(() => new ClipPose(scene), [scene]);
+  const greeting = useMemo<Expression>(() => {
+    const wanted = STAGE_GREETING[characterId];
+    return EXPRESSIONS.find((one) => one === wanted) ?? 'wink';
+  }, [characterId]);
+
+  /*
+   * His face, as the flat draws it: eyes with an iris and a pupil that read
+   * through his glasses, brows, and a blink. Without it the stage showed
+   * only what the bake holds, which is a pale sliver behind a dark lens.
+   */
+  const face = useRef<FaceSlots | null>(null);
+  const faceDriver = useRef<FaceDriver | null>(null);
 
   useEffect(() => {
     tuneCharacterMaterials(scene, renderer, characterId);
+    const rig = FACE_RIGS[characterId];
+    face.current = rig === undefined ? null : installFace(scene, rig, characterId);
+    faceDriver.current =
+      rig === undefined ? null : new FaceDriver(rig, characterId.length * 2654435761);
+    return () => {
+      face.current = null;
+      faceDriver.current = null;
+    };
   }, [scene, renderer, characterId]);
 
   useEffect(() => {
@@ -218,6 +248,8 @@ function Model({
     // The files do not honour the model contract, so the raccoon is measured
     // and seated once the mixer has posed it, exactly as the world rig does.
     if (!seated.current) {
+      // A still stage draws on demand; it keeps asking until he is seated.
+      state.invalidate();
       frames.current += 1;
       if (frames.current >= SEAT_AFTER_FRAMES) {
         const n = measureNormalisation(group, CHARACTER_HEIGHT_M);
@@ -239,8 +271,19 @@ function Model({
       if (!seated.current) return;
     }
 
-    // The character's own stance, laid over the clip the mixer has just run.
+    // The character's own stance, laid over the clip the mixer has just run,
+    // exactly as the game's rig stands him: taken before, kept after, or on a
+    // frame the mixer does not write the turn would go on top of itself.
+    clipPose.take();
     applyPose(pose);
+    clipPose.keep();
+
+    if (face.current !== null && faceDriver.current !== null) {
+      // His one reaction on being picked, then his face rests and he looks at you.
+      const sinceLanded = state.clock.elapsedTime - landedAt.current;
+      const reacting = animated && sinceLanded < STAGE_GREETING_SECONDS;
+      faceDriver.current.update(animated ? delta : 0, reacting ? greeting : null, face.current);
+    }
 
     // The turntable: a slow rock between two three-quarter views, so the four
     // angle buttons still mean what they say and his face is never away for

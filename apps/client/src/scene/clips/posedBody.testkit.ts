@@ -53,9 +53,9 @@ export interface PosedBody {
 }
 
 export interface LoadedBody {
-  /** The clips in the model's own file. */
   /** Every clip he can play, the authored ones too. */
   readonly has: ReadonlySet<string>;
+  /** The clips in the model's own file. */
   readonly own: readonly { readonly name: string; readonly seconds: number }[];
   /** The body in a clip at a time: an authored clip by name, or one of the file's own. */
   pose(clip: string, seconds?: number): PosedBody;
@@ -97,7 +97,6 @@ export async function loadBody(url: string): Promise<LoadedBody> {
     ...authoredClips(gltf.scene, gltf.animations),
   ];
   const scene = cloneSkeleton(gltf.scene);
-  tailOnHips(scene);
   /* The wrapper the game seats the model in (`GlbRig`'s primitive). */
   const wrapper = new Group();
   wrapper.add(scene);

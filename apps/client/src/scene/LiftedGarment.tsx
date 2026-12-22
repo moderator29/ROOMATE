@@ -37,6 +37,7 @@ import {
   type CharacterId,
 } from '@roomate/content';
 import { carry, covered, fitted, openEdges, withoutCaps, type FitSkeleton } from './liftedFit.ts';
+import { mendSkin } from './tailWeights.ts';
 
 function isSkinned(object: Object3D): object is SkinnedMesh {
   return (object as Partial<SkinnedMesh>).isSkinnedMesh === true;
@@ -357,10 +358,13 @@ export function LiftedGarment({ itemId, model, root, characterId }: LiftedGarmen
     body.parent.add(mesh);
     mesh.bind(body.skeleton, body.bindMatrix);
     /*
-     * The collar still carries the source's head and neck weights, so it
-     * follows a nod. Bodies' `mendSkin(mesh, 'cloth', bodyHeight)` goes here,
-     * on the bound mesh, when it ships with `mendWeights`.
+     * The rig gave part of a collar to the head and neck; bodies' mend hands
+     * it to the chest, once per geometry. Cloth is told how tall its wearer is.
      */
+    const whole = wholeOf(body);
+    whole.computeBoundingBox();
+    const box = whole.boundingBox;
+    if (box !== null) mendSkin(mesh, 'cloth', box.max.y - box.min.y);
     hide(body, itemId, made.hides);
     placed.current = { mesh, body };
     onNow += 1;

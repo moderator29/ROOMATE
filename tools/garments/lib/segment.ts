@@ -38,6 +38,14 @@ export interface LiftSpec {
   readonly keepShare: number;
   /** Joints whose open ends are closed with a dark cap: the hems and cuffs (`cap.ts`). */
   readonly caps: readonly string[];
+  /**
+   * Models the garment is not for though the measure passes them
+   * (`standsOut`), each with what the eye saw. The measure cannot see what
+   * hangs clear behind a raccoon below the waist.
+   */
+  readonly notFor?: Readonly<Record<string, string>>;
+  /** Hems let down before they are closed: the height each named joint's hem is dropped to. */
+  readonly hemTo?: Readonly<Record<string, number>>;
 }
 
 /** Hue matters more than light: a fold in navy is still navy, and the map has shading baked in. */

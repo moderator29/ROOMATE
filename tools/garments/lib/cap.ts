@@ -33,6 +33,12 @@ export function capLoops(
   jointNames: readonly string[],
   joints: ReadonlySet<string>,
   darkUv: readonly [number, number],
+  /**
+   * Let a leg's hem down to this height before it is closed, by joint name:
+   * a trouser cut to meet a shoe stops short of a lower shoe or a bare
+   * ankle. The cloth's last line of colour is carried down with it.
+   */
+  dropTo: Readonly<Record<string, number>> = {},
 ): string[] {
   const welded = weld(Float32Array.from(cloth.position));
   const size = welded.length;
@@ -90,6 +96,33 @@ export function capLoops(
   function closeLoop(loop: number[]): void {
     if (loop.length < 3) return;
     if (loop.filter((v) => joints.has(lead(v))).length * 2 < loop.length) return;
+
+    /* A hem let down: a second ring under the first, joined to it, and that ring is closed. */
+    const drop = dropTo[lead(loop[0] ?? 0)];
+    if (drop !== undefined) {
+      const lower = loop.map((v) => {
+        const at = cloth.position.length / 3;
+        cloth.position.push(
+          cloth.position[v * 3] ?? 0,
+          Math.min(cloth.position[v * 3 + 1] ?? 0, drop),
+          cloth.position[v * 3 + 2] ?? 0,
+        );
+        cloth.normal.push(...cloth.normal.slice(v * 3, v * 3 + 3));
+        cloth.uv.push(...cloth.uv.slice(v * 2, v * 2 + 2));
+        cloth.joint.push(...cloth.joint.slice(v * 4, v * 4 + 4));
+        cloth.weight.push(...cloth.weight.slice(v * 4, v * 4 + 4));
+        return at;
+      });
+      for (let i = 0; i < loop.length; i += 1) {
+        const a = loop[i] ?? 0;
+        const b = loop[(i + 1) % loop.length] ?? 0;
+        const la = lower[i] ?? 0;
+        const lb = lower[(i + 1) % loop.length] ?? 0;
+        /* The open edge ran a to b; the new cloth runs it b to a, as its neighbour would. */
+        cloth.index.push(b, a, la, b, la, lb);
+      }
+      loop = lower;
+    }
 
     /* The middle of the loop, moved by what moves the loop. */
     const middle = [0, 0, 0];

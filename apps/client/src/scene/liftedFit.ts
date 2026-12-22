@@ -257,6 +257,8 @@ const OWN = new Set([
   'Hips',
   'Spine',
   'Spine1',
+  'LeftShoulder',
+  'RightShoulder',
   'LeftArm',
   'LeftForeArm',
   'RightArm',
@@ -590,6 +592,74 @@ export function covered(
   rimEdge: ArrayLike<number>,
   rule: CoverRule = COVER,
 ): Uint8Array<ArrayBuffer> {
+  const state = cover(body, cloth, rimEdge, rule);
+  for (let t = 0; t < state.length; t += 1)
+    state[t] = state[t] === SHOWN || state[t] === TAIL ? 0 : 1;
+  return state;
+}
+
+/**
+ * How much of the wearer stands out through a garment that is too slim for
+ * him, as one number: over every triangle of his that is still drawn, lies
+ * over the cloth (not past its open edge) and is not his head, paw, foot or
+ * tail, its area times how far outside the cloth it stands. In the mesh's
+ * units cubed, times a thousand. Nothing for a perfect fit; the Boss's mane
+ * over a slim jacket is a large number. `tools/garments/fits.ts` lists the
+ * cast by it, and a garment's fit list is everyone under a threshold.
+ *
+ * It does not see what hangs clear behind him below the waist, because that
+ * is how a tail is known: the Landlord's coat skirt is missed, and is ruled
+ * out by eye (`notFor` in the garment's spec).
+ */
+export function standsOut(
+  body: SkinnedSurface,
+  cloth: Surface,
+  rimEdge: ArrayLike<number>,
+  rule: CoverRule = COVER,
+): number {
+  const state = cover(body, cloth, rimEdge, rule);
+  const grid = new ClothGrid(cloth, rimEdge, 0.04, STANDS_OUT_REACH);
+  const lead = leadJoint(body);
+  const skip = body.joints.map((name) => NOT_UNDER_CLOTH.test(name));
+  let total = 0;
+  for (let t = 0; t < state.length; t += 1) {
+    if (state[t] !== SHOWN || skip[lead[t] ?? 0] === true) continue;
+    const corner = [0, 1, 2].map((k) => {
+      const v = (body.index[t * 3 + k] ?? 0) * 3;
+      return [body.position[v] ?? 0, body.position[v + 1] ?? 0, body.position[v + 2] ?? 0];
+    });
+    const [a = [0, 0, 0], b = [0, 0, 0], c = [0, 0, 0]] = corner;
+    grid.nearest(
+      ((a[0] ?? 0) + (b[0] ?? 0) + (c[0] ?? 0)) / 3,
+      ((a[1] ?? 0) + (b[1] ?? 0) + (c[1] ?? 0)) / 3,
+      ((a[2] ?? 0) + (b[2] ?? 0) + (c[2] ?? 0)) / 3,
+    );
+    if (grid.distance === Infinity || grid.rim || grid.side < 0) continue;
+    const u = [(b[0] ?? 0) - (a[0] ?? 0), (b[1] ?? 0) - (a[1] ?? 0), (b[2] ?? 0) - (a[2] ?? 0)];
+    const w = [(c[0] ?? 0) - (a[0] ?? 0), (c[1] ?? 0) - (a[1] ?? 0), (c[2] ?? 0) - (a[2] ?? 0)];
+    const area =
+      Math.hypot(
+        (u[1] ?? 0) * (w[2] ?? 0) - (u[2] ?? 0) * (w[1] ?? 0),
+        (u[2] ?? 0) * (w[0] ?? 0) - (u[0] ?? 0) * (w[2] ?? 0),
+        (u[0] ?? 0) * (w[1] ?? 0) - (u[1] ?? 0) * (w[0] ?? 0),
+      ) / 2;
+    total += area * grid.distance;
+  }
+  return total * 1000;
+}
+
+/** How far from the cloth a body still counts as standing out through it. */
+const STANDS_OUT_REACH = 0.3;
+/** Joints that are never under a garment for the trunk and limbs. */
+const NOT_UNDER_CLOTH = /^(Head|HeadTop_End|headfront)$|Hand|Foot|Toe/;
+
+/** Each of the body's triangles as shown, hidden or tail (see `covered`). */
+function cover(
+  body: SkinnedSurface,
+  cloth: Surface,
+  rimEdge: ArrayLike<number>,
+  rule: CoverRule,
+): Uint8Array<ArrayBuffer> {
   const reach = Math.max(rule.through, rule.island, rule.own, rule.under);
   const grid = new ClothGrid(cloth, rimEdge, 0.04, reach);
   const lead = leadJoint(body);
@@ -650,7 +720,7 @@ export function covered(
 
   spread(body, out, centre, [TAIL], MAYBE_TAIL, TAIL, rule.tailRoot);
   spread(body, out, centre, [SHOWN, TAIL], MAYBE_OPEN, SHOWN);
-  for (let t = 0; t < count; t += 1) out[t] = out[t] === SHOWN || out[t] === TAIL ? 0 : 1;
+  for (let t = 0; t < count; t += 1) if (out[t] !== SHOWN && out[t] !== TAIL) out[t] = HIDDEN;
   return out;
 }
 

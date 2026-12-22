@@ -163,7 +163,7 @@ async function main(): Promise<void> {
     index,
   };
   const triangles = index.length / 3;
-  const caps = capLoops(cloth, body.joints, new Set(spec.caps), picture.darkUv);
+  const caps = capLoops(cloth, body.joints, new Set(spec.caps), picture.darkUv, spec.hemTo);
 
   const doc = new Document();
   doc.createExtension(EXTTextureWebP).setRequired(true);

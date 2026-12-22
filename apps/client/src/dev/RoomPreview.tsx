@@ -264,22 +264,6 @@ function DevEye({ query }: { readonly query: URLSearchParams }): null {
   return null;
 }
 
-/**
- * Dev only: `hide=duvet` stops drawing every node of that name, wherever it
- * is in the room. For a picture of a bed with its made duvet turned back,
- * before anything in the game does it.
- */
-function DevHide({ query }: { readonly query: URLSearchParams }): null {
-  const name = query.get('hide');
-  useFrame(({ scene }) => {
-    if (name === null || name === '') return;
-    scene.traverse((node) => {
-      if (node.name === name && node.visible) node.visible = false;
-    });
-  });
-  return null;
-}
-
 /** Dev only: the room with one raccoon in it, for screenshots and eyeballing. */
 export function RoomPreview({ query }: RoomPreviewProps): React.JSX.Element {
   const picked = characterIdSchema.safeParse(query.get('character'));
@@ -330,7 +314,6 @@ export function RoomPreview({ query }: RoomPreviewProps): React.JSX.Element {
       >
         <CostMeter />
         <DevEye query={query} />
-        <DevHide query={query} />
         <RestDriver query={query} motion={motion} />
         {guest === undefined ? null : <Guest x={guest[0] ?? 0} z={guest[1] ?? 0} />}
         {query.has('ghost') ? <Ghosts characterId={characterId} at={aim} /> : null}

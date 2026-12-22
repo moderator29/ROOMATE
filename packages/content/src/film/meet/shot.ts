@@ -34,6 +34,8 @@ export interface ShotParts {
   readonly light: MeetLight;
   readonly interior?: InteriorDef;
   readonly scene: SceneParts;
+  /** A longer run-up, for somebody who has to lie down first. */
+  readonly lead?: number;
   readonly voices?: readonly TakeVoice[];
   readonly sounds?: readonly TakeSound[];
 }
@@ -45,7 +47,7 @@ export function shot(id: string, parts: ShotParts, spoken: readonly DirectedLine
     id,
     interior,
     light: parts.light,
-    lead: LEAD_S,
+    lead: parts.lead ?? LEAD_S,
     voices: parts.voices ?? [],
     sounds: parts.sounds ?? [],
     scene: {

@@ -16,7 +16,7 @@ export const THE_BOSS = shot(
     voices: [{ id: 'F1-01', who: 'boss', at: BOSS_SAYS }],
     scene: {
       seconds: L + 5.9,
-      hour: 8,
+      hour: 9.5,
       struck: ['plant-tv', 'chair-1', 'laptop-table'],
       cast: [
         {
@@ -28,7 +28,7 @@ export const THE_BOSS = shot(
               to: L + 4.1,
               at: BOSS_STOPS,
               facing: 40,
-              clip: 'hands-hips',
+              clip: 'talk',
               expression: 'smug',
             },
             {
@@ -36,7 +36,6 @@ export const THE_BOSS = shot(
               to: 20,
               at: BOSS_STOPS,
               facing: 40,
-              clip: 'pose-nod',
               expression: 'smug',
             },
           ],
@@ -97,7 +96,7 @@ export const THE_BILL_PAYER = shot(
     ],
     scene: {
       seconds: L + 4.2,
-      hour: 8,
+      hour: 9.5,
       struck: [],
       cast: [
         {
@@ -126,7 +125,7 @@ export const THE_BILL_PAYER = shot(
               to: 20,
               at: LEDGER,
               facing: -78,
-              clip: 'phone-type',
+              clip: 'listen',
               held: 'log',
               expression: 'sad',
             },
@@ -150,30 +149,26 @@ export const THE_BILL_PAYER = shot(
   ],
 );
 
-const DOOR_C: PlanPoint = [12.9, 6.7];
-const STANDS: PlanPoint = [12.6, 5.5];
-/** 5a. Her door opens. */
+const DOOR_C: PlanPoint = [12.9, 6.9];
+const STANDS: PlanPoint = [12.9, 5.4];
+/** 5a. Her door opens, seen across the corridor from the study. */
 export const THE_BOSS_LADY = shot('bosslady', {
   light: 'morning',
   scene: {
     seconds: L + 3,
-    hour: 8,
+    hour: 9.5,
+    struck: ['chair-study'],
     cast: [
       {
         id: 'bosslady',
         blocking: [
           { from: 0, to: L + 0.1, at: DOOR_C, facing: 180, expression: 'deadpan' },
+          { from: L + 0.1, to: L + 1.5, path: [DOOR_C, STANDS], expression: 'deadpan' },
           {
-            from: L + 0.1,
-            to: L + 1.6,
-            path: [DOOR_C, [12.9, 5.75], STANDS],
-            expression: 'deadpan',
-          },
-          {
-            from: L + 1.6,
+            from: L + 1.5,
             to: 20,
             at: STANDS,
-            facing: 270,
+            facing: 180,
             clip: 'pose-arms-folded',
             expression: 'side-eye',
           },
@@ -181,8 +176,8 @@ export const THE_BOSS_LADY = shot('bosslady', {
       },
     ],
     camera: [
-      { t: 0, target: [12.6, 0.78, 5.55], azimuth: -90, pitch: 2, distance: 2.6, fov: 34 },
-      { t: L + 3, target: [12.6, 0.88, 5.5], azimuth: -90, pitch: 2, distance: 1.9, fov: 34 },
+      { t: 0, target: [12.9, 0.8, 5.7], azimuth: 180, pitch: 5, distance: 2.9, fov: 36 },
+      { t: L + 3, target: [12.9, 0.88, 5.4], azimuth: 180, pitch: 4, distance: 2.0, fov: 36 },
     ],
   },
 });
@@ -192,7 +187,7 @@ export const IN_A_ROW = shot('row', {
   light: 'morning',
   scene: {
     seconds: L + 2.2,
-    hour: 8,
+    hour: 9.5,
     struck: ['chair-2', 'chair-4', 'plant-corner', 'fan-standing'],
     cast: [
       {
@@ -235,20 +230,23 @@ export const IN_A_ROW = shot('row', {
   },
 });
 
-const VIBES = L + 0.5;
+/** He has to lie down before we look. */
+const LAID = 3;
+const VIBES = LAID + 0.5;
 const TESTING = VIBES + 2.95;
 /** 6. The Freeloader has not got up. He has eaten. */
 export const THE_FREELOADER = shot(
   'freeloader',
   {
     light: 'morning',
+    lead: LAID,
     voices: [
       { id: 'F1-05', who: 'freeloader', at: VIBES },
       { id: 'A03', who: 'freeloader', at: TESTING },
     ],
     scene: {
-      seconds: L + 6.6,
-      hour: 8,
+      seconds: LAID + 6.6,
+      hour: 9.5,
       struck: ['tv', 'tv-stand'],
       cast: [
         {
@@ -272,7 +270,7 @@ export const THE_FREELOADER = shot(
             {
               from: 0,
               to: 20,
-              at: [4.75, 4.66],
+              at: [5.05, 4.66],
               look: [3.5, 3.84],
               clip: 'pose-arms-folded',
               expression: 'deadpan',
@@ -285,9 +283,9 @@ export const THE_FREELOADER = shot(
             {
               from: 0,
               to: 20,
-              at: [3.95, 4.66],
+              at: [4.2, 4.66],
               look: [3.5, 3.84],
-              clip: 'phone-type',
+              clip: 'listen',
               held: 'log',
               expression: 'suspicious',
             },
@@ -306,14 +304,21 @@ export const THE_FREELOADER = shot(
         },
         {
           t: TESTING - 0.05,
-          target: [3.55, 0.7, 3.8],
-          azimuth: 150,
-          pitch: 18,
-          distance: 1.35,
+          target: [3.3, 0.74, 3.8],
+          azimuth: 166,
+          pitch: 24,
+          distance: 1.3,
           fov: 36,
           cut: true,
         },
-        { t: L + 6.6, target: [3.55, 0.7, 3.8], azimuth: 148, pitch: 17, distance: 1.2, fov: 36 },
+        {
+          t: LAID + 6.6,
+          target: [3.3, 0.74, 3.8],
+          azimuth: 164,
+          pitch: 23,
+          distance: 1.15,
+          fov: 36,
+        },
       ],
     },
   },

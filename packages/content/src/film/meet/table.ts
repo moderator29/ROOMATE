@@ -70,7 +70,7 @@ export const MORNING_TABLE = shot('morning', {
             to: TURNS,
             at: at(-1.06, -0.12),
             look: MIDDLE,
-            clip: 'desk-type',
+            clip: 'pose-arms-folded',
             expression: 'suspicious',
           },
           {
@@ -78,7 +78,7 @@ export const MORNING_TABLE = shot('morning', {
             to: 9,
             at: at(-1.06, -0.12),
             look: at(0.2, 0.9),
-            clip: 'desk-type',
+            clip: 'pose-arms-folded',
             expression: 'suspicious',
           },
         ],
@@ -167,7 +167,7 @@ export const THE_BOX = shot('box', {
   light: 'morning',
   scene: {
     seconds: L + 2.8,
-    hour: 8,
+    hour: 9.5,
     struck: EVERY_CHAIR,
     props: WRECK,
     cast: [
@@ -207,7 +207,7 @@ export const THE_BOX = shot('box', {
         target: [TABLE.x - 0.08, 0.93, TABLE.z + 0.06],
         azimuth: -5,
         pitch: 5,
-        distance: 1.05,
+        distance: 0.92,
         fov: 32,
       },
     ],

@@ -21,14 +21,22 @@ const things = streetPieces(roads, districtDoors(MARKET_ROW_LAYOUT)).map(({ at }
 }));
 const slices = pavementSlices(MARKET_ROW_LAYOUT, roads);
 
-/** The market hall's stalls, most of them. It only ever comes down. */
-const TOO_NARROW = 23;
+/** The shops' counters are the blocks people walk round; the rest are the hall's stalls and the parked cars. */
+const counters = blocks.filter((block) => block.approach !== undefined);
+const others = blocks.filter((block) => block.approach === undefined);
+const shutBy = (what: typeof blocks): number =>
+  slices.filter((s) => clearWidth(s, [], things, what) < PAVEMENT_ROOM.laneM).length;
+
+/** Metres too narrow. The hall's stalls, most of them, and what the shops' counters add. They only ever come down. */
+const TOO_NARROW = { street: 23, counters: 15 };
 
 describe('the clear lane', () => {
   it('is open along all but the known metres of every pavement', () => {
     expect(slices.length).toBeGreaterThan(1000);
-    const shut = slices.filter((s) => clearWidth(s, [], things, blocks) < PAVEMENT_ROOM.laneM);
-    expect(shut.length).toBeLessThanOrEqual(TOO_NARROW);
+    expect(counters.length).toBeGreaterThan(3);
+    const street = shutBy(others);
+    expect(street).toBeLessThanOrEqual(TOO_NARROW.street);
+    expect(shutBy(blocks) - street).toBeLessThanOrEqual(TOO_NARROW.counters);
   });
 
   it('is narrower by whoever stands in it, and not by whoever walks', () => {

@@ -5,12 +5,11 @@
     "letterspacing": 1
   },
   "comedy": {
-    "uppercase": 2,
-    "letterspacing": 1,
+    "uppercase": 1,
     "glass": 2
   },
   "copilot": {
-    "glass": 3,
+    "glass": 1,
     "gradient": 2
   },
   "dev": {
@@ -34,13 +33,12 @@
     "gradient": 6
   },
   "hud": {
-    "uppercase": 8,
-    "letterspacing": 10,
-    "glass": 7,
+    "uppercase": 5,
+    "letterspacing": 4,
+    "glass": 2,
     "gradient": 1
   },
   "input": {
-    "glass": 1,
     "uppercase": 1
   },
   "map": {
@@ -57,24 +55,22 @@
   "net": {
     "gradient": 1,
     "letterspacing": 1,
-    "glass": 4
+    "glass": 3
   },
   "perf": {
     "letterspacing": 1,
     "glass": 1
   },
   "screens": {
-    "uppercase": 22,
-    "letterspacing": 24,
+    "uppercase": 20,
+    "letterspacing": 22,
     "gradient": 30,
     "glass": 1
   },
   "shell": {
-    "glass": 1,
-    "gradient": 5
+    "gradient": 4
   },
   "story": {
-    "glass": 3,
     "uppercase": 3,
     "letterspacing": 4
   },
@@ -82,9 +78,9 @@
     "gradient": 3
   },
   "ui": {
-    "letterspacing": 10,
-    "glass": 4,
-    "uppercase": 7,
+    "letterspacing": 9,
+    "glass": 2,
+    "uppercase": 6,
     "gradient": 9
   },
   "welcome": {

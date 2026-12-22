@@ -4,8 +4,8 @@
  * lines go through the HUD's own speech layer, which reads this layer's
  * store, so a joke and an ordinary line land in the same bubbles.
  *
- * While the camera is on a face and while the choice is open, the HUD steps
- * back the way the hide key puts it away, and comes back as it was.
+ * While the camera is on a face and while the choice is open, the HUD dims
+ * where it stands. A tap on a resting key nudges the sheet (`restingKeys.ts`).
  *
  * Dev builds only: `?comedy=<bit id>` plays that Wave 1 bit through the
  * real engine a moment after the flat opens (`harness.ts`); `&pace=3` plays
@@ -13,14 +13,15 @@
  */
 
 import { useEffect } from 'react';
-import { useHudHidden } from '../hud/hudHidden.ts';
 import { CatchCam } from './CatchCam.tsx';
 import { ChoiceSheet } from './ChoiceSheet.tsx';
 import { ClipIt } from './ClipIt.tsx';
 import { ConsequenceChips } from './ConsequenceChips.tsx';
 import { NeverSmooth } from '../motto/NeverSmooth.tsx';
 import { followComedy } from './feed.ts';
+import { useRestingKeys } from './restingKeys.ts';
 import { stopComedy } from './stage.ts';
+import { useCardOwed } from './cardOwed.ts';
 import { useComedyView } from './useComedyView.ts';
 
 /** How long after the flat opens the harness stages its bit. */
@@ -28,6 +29,7 @@ const HARNESS_DELAY_MS = 2500;
 
 export function ComedyLayer(): React.JSX.Element {
   useStandDown();
+  useRestingKeys();
   useHarness();
   useEffect(() => {
     /* A harness run owns the stage: the flat's own bits wait until it is gone. */
@@ -48,20 +50,18 @@ export function ComedyLayer(): React.JSX.Element {
   );
 }
 
+/** Dims the HUD in place while a bit has the room (`hud.module.css`). */
 function useStandDown(): void {
-  const staged = useComedyView((s) => s.catchCam !== null || s.choice !== null);
+  const staged = useComedyView((s) => s.catchCam !== null);
+  const owed = useCardOwed();
   useEffect(() => {
-    if (!staged) return;
+    if (!staged && !owed) return;
     const root = document.documentElement;
-    const before = useHudHidden.getState().hidden;
-    useHudHidden.setState({ hidden: true });
-    /* The hide key stays, faint, so the way back is still there (`hud.module.css`). */
     root.dataset.comedyStaged = '';
     return () => {
       delete root.dataset.comedyStaged;
-      useHudHidden.setState({ hidden: before });
     };
-  }, [staged]);
+  }, [staged, owed]);
 }
 
 /** The bit `?comedy=` asks for, in a dev build; null otherwise. */

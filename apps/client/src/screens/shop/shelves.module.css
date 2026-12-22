@@ -44,6 +44,7 @@
 }
 
 .good {
+  composes: own from '../../ui/family.module.css';
   display: grid;
   grid-template-rows: calc(var(--stand) + var(--edge)) var(--ticket);
   width: 100%;
@@ -53,8 +54,6 @@
   color: inherit;
   font: inherit;
   text-align: center;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
 }
 
 .good:focus-visible {

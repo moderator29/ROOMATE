@@ -43,16 +43,3 @@ export function daysFromRuns(run: number, best: number): number {
 export function daysReached(days: number): readonly StreakMilestone[] {
   return DAILY_STREAK.milestones.filter((milestone) => milestone.days <= days);
 }
-
-/** What the chip shows. It never falls, whatever day it is. */
-export function shownCount(played: DailyStreak, _today: number): number {
-  return played.days;
-}
-
-/**
- * Nothing is ever at risk. The chip still asks (`hud/streak/StreakChip.tsx`,
- * the HUD lane's); this goes when its evening ring does.
- */
-export function streakAtRisk(_played: DailyStreak, _today: number, _minute: number): boolean {
-  return false;
-}

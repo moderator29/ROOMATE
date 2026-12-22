@@ -10,7 +10,8 @@
 import { describe, expect, it } from 'vitest';
 import { CAMERA_READABILITY, INTERACTIONS, INTERIORS, REST } from '@roomate/content';
 import { restAnchorsFor, restFrameFor, restPoseFor } from '@roomate/sim';
-import { lieStage, seatOrigin } from './restFit.ts';
+import { bedMoment, bedPlan, createBedMoment } from './bedStage.ts';
+import { seatOrigin } from './restFit.ts';
 
 const TALL = CAMERA_READABILITY.characterHeight;
 /** A middling sitter's hips, off his own origin: `seatSweep.test.ts` has the real ones. */
@@ -58,15 +59,15 @@ describe('resting', () => {
         continue;
       }
       const from = { ...(object.interactAt ?? object), facing: 0 };
-      const at = lieStage(frame, from, 1, TALL);
-      const reach = TALL * REST.lieHeadShare;
-      const off = Math.hypot(
-        at.x - Math.sin(at.facing) * reach - anchor.x,
-        at.z - Math.cos(at.facing) * reach - anchor.z,
-      );
+      /* The end of the staged way in (`bedStage.ts`): held by his head, laid out, on what he lies on. */
+      const plan = bedPlan(frame, from, TALL);
+      const at = bedMoment(plan, from, 1, createBedMoment());
+      const off = Math.hypot(at.x - anchor.x, at.z - anchor.z);
+      if (at.pin < 0.99) wrong.push(`${name}: not held by his head`);
       if (off > NEAR_M) wrong.push(`${name}: head ${off.toFixed(2)} m off`);
-      if (at.tip < 0.99) wrong.push(`${name}: not lying`);
-      if (at.y < anchor.surfaceY) wrong.push(`${name}: in the mattress`);
+      if (at.lying < 0.99 || at.legsUp < 0.99) wrong.push(`${name}: not lying`);
+      if (at.lift < 0.99) wrong.push(`${name}: still on the floor`);
+      if (plan.mattressY < anchor.surfaceY - 0.01) wrong.push(`${name}: in the mattress`);
     }
     expect(wrong).toEqual([]);
   });

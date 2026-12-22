@@ -189,7 +189,7 @@
   gap: var(--s-3);
 }
 
-@media (max-height: 560px) and (min-width: 640px) {
+@media (max-height: 560px) and (orientation: landscape) and (min-width: 640px) {
   .layout {
     grid-template-columns: minmax(180px, 34%) minmax(0, 1fr);
     align-items: start;

@@ -26,6 +26,10 @@ const n = (value: number): string => value.toFixed(5);
 
 /** Hue, saturation and value of a baked colour. Declared beside the chunks. */
 const HSV = /* glsl */ `
+  uniform float roomateWearsGold;
+  uniform float roomateWearsShades;
+  uniform float roomateExposure;
+  uniform float roomateSaturation;
   vec3 roomateHsv(vec3 rgb) {
     float high = max(rgb.r, max(rgb.g, rgb.b));
     float low = min(rgb.r, min(rgb.g, rgb.b));
@@ -46,12 +50,7 @@ const HSV = /* glsl */ `
  * chunks declare the factor the lighting model then reads, so this declares
  * them itself and the originals are dropped.
  */
-const sort = (
-  wearsGold: boolean,
-  wearsShades: boolean,
-  exposure: number,
-  saturationGain: number,
-): string => /* glsl */ `
+const SORT = /* glsl */ `
   vec3 roomateHsvHere = roomateHsv(diffuseColor.rgb);
   float roomateSoft = ${n(STAGE_MATERIAL.softness)};
 
@@ -62,13 +61,13 @@ const sort = (
     smoothstep(${n(gold.saturationMin)} - roomateSoft, ${n(gold.saturationMin)}, roomateHsvHere.y) *
     smoothstep(${n(gold.valueMin)} - roomateSoft, ${n(gold.valueMin)}, roomateHsvHere.z);
 
-  roomateGold *= ${wearsGold ? '1.0' : '0.0'};
+  roomateGold *= roomateWearsGold;
 
   // The lenses: the one near-black, near-grey in the bake.
   float roomateLens =
     (1.0 - smoothstep(${n(lens.valueMax)}, ${n(lens.valueMax)} + roomateSoft, roomateHsvHere.z)) *
     (1.0 - smoothstep(${n(lens.saturationMax)}, ${n(lens.saturationMax)} + roomateSoft, roomateHsvHere.y));
-  roomateLens *= (1.0 - roomateGold) * ${wearsShades ? '1.0' : '0.0'};
+  roomateLens *= (1.0 - roomateGold) * roomateWearsShades;
 
   float roughnessFactor = ${n(STAGE_MATERIAL.furRoughness)};
   roughnessFactor = mix(roughnessFactor, ${n(gold.roughness)}, roomateGold);
@@ -86,8 +85,8 @@ const sort = (
     smoothstep(0.0, ${n(CHARACTER_LIGHT.grade.greyBelow)}, roomateHsvHere.y);
   diffuseColor.rgb = max(
     vec3(0.0),
-    mix(vec3(roomateLuma), diffuseColor.rgb, 1.0 + ${n(saturationGain)} * roomateRoom)
-  ) * ${n(exposure)};
+    mix(vec3(roomateLuma), diffuseColor.rgb, 1.0 + roomateSaturation * roomateRoom)
+  );
 `;
 
 const { key, rim } = CHARACTER_LIGHT;
@@ -113,6 +112,9 @@ const CHARACTER_LIGHT_CHUNK = /* glsl */ `
     float roomateWrap = ${n(key.wrap)};
     float roomateLit = max(0.0, (dot(roomateN, roomateKey) + roomateWrap) / (1.0 + roomateWrap));
     outgoingLight += diffuseColor.rgb * ${vec3(key.colour)} * roomateLit * ${n(key.intensity)};
+    // A bake that is too light or too dark for its sheet, corrected here so
+    // the face painted over it (brows, lids) is corrected with it.
+    outgoingLight *= roomateExposure;
     float roomateEdge = pow(1.0 - clamp(dot(roomateN, roomateV), 0.0, 1.0), ${n(rim.power)});
     float roomateSide = mix(1.0, clamp(dot(roomateN.xy, normalize(roomateKey.xy)) * 0.5 + 0.5, 0.0, 1.0), ${n(rim.keySide)});
     outgoingLight += ${vec3(rim.colour)} * roomateEdge * roomateSide * ${n(rim.intensity)} * (0.35 + 0.65 * diffuseColor.rgb);
@@ -162,21 +164,27 @@ export function tuneCharacterMaterials(
     material.envMapIntensity = intensity;
     if (tuned.has(material)) return;
     tuned.add(material);
-    const body = sort(
-      STAGE_MATERIAL.wearsGold[characterId] === true,
-      STAGE_MATERIAL.wearsShades[characterId] === true,
-      CHARACTER_LIGHT.grade.exposure[characterId] ?? 1,
-      CHARACTER_LIGHT.grade.saturationGainOf[characterId] ?? CHARACTER_LIGHT.grade.saturationGain,
-    );
-    // Three keys its program cache on the text of `onBeforeCompile`, which
-    // is the same function for every raccoon: without a key of our own, the
-    // first character compiled would lend its shader to the other two and
-    // the Freeloader's cotton T-shirt would come out as sheet gold.
-    material.customProgramCacheKey = () => `roomate-character-${characterId}`;
+    /*
+     * One shader for the whole cast. Who wears gold, who wears dark glass
+     * how his bake is exposed and how much colour it is given are uniforms, so
+     * a new raccoon is four numbers and never a second program to compile.
+     */
+    const uniforms = {
+      roomateWearsGold: { value: STAGE_MATERIAL.wearsGold[characterId] === true ? 1 : 0 },
+      roomateWearsShades: { value: STAGE_MATERIAL.wearsShades[characterId] === true ? 1 : 0 },
+      roomateSaturation: {
+        value:
+          CHARACTER_LIGHT.grade.saturationGainOf[characterId] ??
+          CHARACTER_LIGHT.grade.saturationGain,
+      },
+      roomateExposure: { value: CHARACTER_LIGHT.grade.exposure[characterId] ?? 1 },
+    };
+    material.customProgramCacheKey = () => 'roomate-character';
     material.onBeforeCompile = (shader) => {
+      Object.assign(shader.uniforms, uniforms);
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', `#include <common>\n${HSV}`)
-        .replace('#include <roughnessmap_fragment>', body)
+        .replace('#include <roughnessmap_fragment>', SORT)
         .replace('#include <metalnessmap_fragment>', '')
         .replace('#include <opaque_fragment>', CHARACTER_LIGHT_CHUNK);
     };

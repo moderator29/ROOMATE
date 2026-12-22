@@ -532,3 +532,36 @@
     white-space: nowrap;
   }
 }
+
+@media (max-width: 700px) and (max-aspect-ratio: 1/1) {
+  .cast {
+    padding-bottom: 44px;
+  }
+
+  /* Who they are follows straight on from their name: it is one card. */
+  .cast .first {
+    min-height: 0;
+    padding-top: 48px;
+    padding-bottom: 0;
+  }
+
+  .stage {
+    flex: none;
+    height: clamp(190px, 100svh - 520px, 400px);
+  }
+
+  .about {
+    gap: 12px;
+  }
+
+  .where {
+    margin: 0;
+  }
+
+  .keys {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 20px;
+  }
+}

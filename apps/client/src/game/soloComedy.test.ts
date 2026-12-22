@@ -43,6 +43,7 @@ function flatAt(minute: number, day = 2): SoloFlat {
     cleanliness: 70,
     landlord: createLandlord(),
     larder: kitchen(),
+    arriving: false,
   };
 }
 

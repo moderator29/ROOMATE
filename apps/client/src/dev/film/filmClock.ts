@@ -93,6 +93,7 @@ export function castAsRoommates(script: ReelScript): void {
       host: false,
       doing: 'At home',
       mark: 'heart',
+      met: true,
     })),
   });
 }

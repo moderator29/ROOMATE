@@ -44,8 +44,20 @@
     "retouched",
     "Shadows drawn under the feet, the Boss browless, a few poses made 5 to 9% smaller."
   ],
+  "landing/race": [
+    "graded",
+    "For the shop run, which is page art made of real renders and not a scene from the game. The street is one frame of Market Row with nobody in it: its traffic, crowd and kerb boards left out, and one low sun added from the left. The raccoons are frames of the game's own walk, run, slip and pick-up, rendered alone under a matching sun with their paws held under an armful; the page moves them over the street. The shopping is the game's own, and a traffic cone. One even grade on each. The page draws the snow, the footprints, the dark under their feet, the broken eggs and the note he hums. In the game, running does not drop the shopping: here it is acted."
+  ],
+  "landing/race/lamp": [
+    "drawing",
+    "Page art: the game's park lamp, cut out and blurred, for the front of the shop run."
+  ],
+  "landing/race/still-tall": [
+    "drawing",
+    "Page art: the opening moment of the shop run as the page draws it."
+  ],
+  "landing/race/still-wide": ["drawing", "As the upright one."],
   "landing/bowl": ["retouched", "A bowl built for the website, with a drawn shadow."],
-  "landing/you": ["drawing", "A flat shape, not a picture of the game."],
   "food": ["graded", "The shop's foods, cut out of the studio, no shadow."],
   "guide": ["graded", ""],
   "reel": ["graded", ""],

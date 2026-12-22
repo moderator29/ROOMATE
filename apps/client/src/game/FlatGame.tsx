@@ -21,11 +21,12 @@
  * HUD; that still holds.
  */
 
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AIRPORT,
   DEEP_END_OFFSET,
   DEEP_END_PLACE,
+  LARKHILL_CLOSE,
   AIRPORT_CROWD,
   AT_WORK,
   MEND_ROUNDS,
@@ -122,6 +123,7 @@ import {
   AirportShell,
   AirportVisit,
   AirportWorld,
+  FernClosePlace,
   CommercePlace,
   DeepEndHall,
   FlightBoards,
@@ -165,6 +167,7 @@ import { StandSpot } from './StandSpot.tsx';
 import { FocusRing } from './FocusRing.tsx';
 import { PropAnimator } from './PropAnimator.tsx';
 import { TagProjector } from './TagProjector.tsx';
+import { ChoiceFrame } from '../comedy/ChoiceFrame.tsx';
 import { ReactionLayer } from '../hud/ReactionLayer.tsx';
 import { FloorMarks } from '../scene/feel/FloorMarks.tsx';
 import { DoorSpill } from '../scene/feel/DoorSpill.tsx';
@@ -205,6 +208,14 @@ const CAMERA_AIM_HEIGHT = 0.6;
 /* The cabin in the air, fetched only when a flight is boarded (`state/cabinRide.ts`). */
 const CabinRide = fetched(() =>
   loadChunk(() => import('../world/airport/cabin/play/CabinRide.tsx')).then((m) => m.CabinRide),
+);
+
+/* The walking guide: the corner's small map and the prints on the ground (`nav/`). */
+const GuideCorner = lazy(() =>
+  loadChunk(() => import('../nav/GuideCorner.tsx')).then((m) => ({ default: m.GuideCorner })),
+);
+const GuideTrail = lazy(() =>
+  loadChunk(() => import('../nav/GuideTrail.tsx')).then((m) => ({ default: m.GuideTrail })),
 );
 
 /* The train ride, fetched only when a rail journey is paid for (`state/trainRide.ts`). */
@@ -278,6 +289,7 @@ export function FlatGame({
   const inOvernight = isOvernightPlace(place);
   const inAirport = place === AIRPORT;
   const inDeepEnd = place === DEEP_END_PLACE;
+  const inClose = place === LARKHILL_CLOSE;
   /* Pitch film 2 directs the roommates itself: no player of our own in its shots (dev only). */
   const filmShot = useMemo(() => pitch2ShotAsked() ?? worldShotAsked(), []);
   /* On holiday: a boarded flight to the coast flies in the cabin, then lands him at Gull Point. */
@@ -794,6 +806,9 @@ export function FlatGame({
               <WorldWarmUp key={place} />
               <RestWhenCovered />
               <PlayPresence motion={motion} projector />
+              <Suspense fallback={null}>
+                <GuideTrail />
+              </Suspense>
               <StoryArc from={motion} />
             </StreetScene>
           </Suspense>
@@ -806,7 +821,7 @@ export function FlatGame({
               extras={scenery}
               director={showcaseOn}
               {...(showcaseOn ? { hours: KITCHEN_3AM.hour, homeLight: DEAD_OF_NIGHT_HOME } : {})}
-              {...(inDeepEnd ? { outside: 'own' as const } : {})}
+              {...(inDeepEnd || inClose ? { outside: 'own' as const } : {})}
               {...(commerceLight === undefined ? {} : { hours: commerceLight })}
             >
               {filmShot === null && !showcaseOn ? (
@@ -851,6 +866,8 @@ export function FlatGame({
                   {/* The floor's own dirt, which the broom really moves (`clean/floorDirt.ts`). */}
                   {interior.id === FLAT_3B.id ? <FlatFloorCrumbs seed={FLOOR_SEED} /> : null}
                   {interior.id === FLAT_3B.id ? <FlatBreeze objects={interior.objects} /> : null}
+                  {/* Before the projector: the marks land in the picture he sees. */}
+                  <ChoiceFrame focusRef={focus} />
                   <TagProjector />
                   <PropAnimator objects={interior.objects} />
                   <FocusRing />
@@ -911,6 +928,12 @@ export function FlatGame({
                       <group position={[DEEP_END_OFFSET.x, 0, DEEP_END_OFFSET.z]}>
                         <DeepEndHall open />
                       </group>
+                    </Suspense>
+                  ) : null}
+                  {inClose ? (
+                    /* Fern Close draws its own lane, homes, light and sky, on the plan a body walks. */
+                    <Suspense fallback={null}>
+                      <FernClosePlace focusRef={focus} />
                     </Suspense>
                   ) : null}
                   {inAirport ? (
@@ -1090,6 +1113,11 @@ export function FlatGame({
         <PlayNetBar selfAt={focus} />
         <ContextTheme />
         <StickFlag />
+        {carried ? null : (
+          <Suspense fallback={null}>
+            <GuideCorner motion={motion} />
+          </Suspense>
+        )}
         {inFlat && !carried ? (
           <Hud game={game} {...(onSettings === undefined ? {} : { onSettings })} />
         ) : (

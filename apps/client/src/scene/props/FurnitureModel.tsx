@@ -11,7 +11,8 @@
  * drawn as modules side by side, each fitted to its share of the run.
  */
 
-import { useEffect, useMemo } from 'react';
+import { bedMounted } from '../sleptIn.ts';
+import { useEffect, useMemo, useRef } from 'react';
 import {
   Box3,
   Color,
@@ -32,7 +33,9 @@ import {
 import { useAssetGLTF } from '../../perf/gltfLoaders.ts';
 import { stillCaster } from '../../render/stillCasters.ts';
 import { takeCutaway } from './materials.ts';
-import { takePresses } from './seatPress.ts';
+import { takeSeat } from '../seatDent.ts';
+import { watchForeground } from '../camera/foregroundFade.ts';
+import { hangsOnWall } from './wallMounts.ts';
 
 const DEG = Math.PI / 180;
 
@@ -61,7 +64,7 @@ function prepare(scene: Object3D, tall: boolean, soft: boolean, look: FurnitureM
     const material: Material | Material[] = (child as Mesh).material;
     const list = Array.isArray(material) ? material : [material];
     if (tall) for (const material of list) takeCutaway(material);
-    if (soft) for (const material of list) takePresses(material);
+    if (soft) for (const material of list) takeSeat(material);
     for (const material of list) {
       if (!(material instanceof MeshStandardMaterial)) continue;
       if (by !== null) material.color.multiply(by);
@@ -77,15 +80,55 @@ function prepare(scene: Object3D, tall: boolean, soft: boolean, look: FurnitureM
 interface FurnitureModelProps {
   readonly object: InteriorObjectDef;
   readonly model: FurnitureModel;
+  /** Which level of detail: 0 is the full model, 1 about two fifths of it. */
+  readonly level?: 0 | 1;
 }
 
-export function FurnitureModelView({ object, model }: FurnitureModelProps): React.JSX.Element {
-  const { scene } = useAssetGLTF(furnitureModelUrl(model.asset));
+/**
+ * This copy's own materials, so fading it touches no other piece drawn from
+ * the same model. The cutaway hook is carried over by hand: a material's
+ * clone does not copy `onBeforeCompile`.
+ */
+interface Faded {
+  readonly material: Material;
+  readonly opacity: number;
+  readonly transparent: boolean;
+}
+
+function ownMaterials(root: Object3D): Faded[] {
+  const own: Faded[] = [];
+  root.traverse((child) => {
+    if (!(child instanceof Mesh)) return;
+    const mesh = child as Mesh;
+    const swap = (material: Material): Material => {
+      const copy = material.clone();
+      copy.onBeforeCompile = material.onBeforeCompile.bind(material);
+      copy.customProgramCacheKey = material.customProgramCacheKey.bind(material);
+      own.push({ material: copy, opacity: material.opacity, transparent: material.transparent });
+      return copy;
+    };
+    mesh.material = Array.isArray(mesh.material) ? mesh.material.map(swap) : swap(mesh.material);
+  });
+  return own;
+}
+
+export function FurnitureModelView({
+  object,
+  model,
+  level = 0,
+}: FurnitureModelProps): React.JSX.Element {
+  const { scene } = useAssetGLTF(furnitureModelUrl(model.asset, level));
   const placed = useMemo(() => {
     prepare(scene, object.height > CUT_ABOVE, REST.seat.soft.includes(object.kind), model);
     const source = model.part === undefined ? scene : scene.getObjectByName(model.part);
     const copy = new Group();
     if (source !== undefined) copy.add(source.clone(true));
+    /* In a home lit through its windows a lamp on the ceiling stands in no light to block. */
+    if (level === 1 && object.kind === 'pendant-lamp') {
+      copy.traverse((child) => {
+        child.castShadow = false;
+      });
+    }
     copy.rotation.y = model.turn * DEG;
     copy.updateMatrixWorld(true);
     const box = new Box3().setFromObject(copy);
@@ -128,6 +171,8 @@ export function FurnitureModelView({ object, model }: FurnitureModelProps): Reac
     object.width,
     object.height,
     object.depth,
+    object.kind,
+    level,
   ]);
 
   /* Furniture stands still, so the sun's shadow of it is kept between frames. */
@@ -143,8 +188,58 @@ export function FurnitureModelView({ object, model }: FurnitureModelProps): Reac
     };
   }, [placed]);
 
+  /*
+   * In the way of the low indoor camera the whole piece goes to a ghost, and
+   * a piece on a faded wall goes with the wall (`camera/foregroundFade.ts`).
+   * Its own materials are made only the first time it has to fade.
+   */
+  const root = useRef<Group>(null);
+  const elevation = object.elevation ?? 0;
+  const hung = hangsOnWall(object);
+  useEffect(() => {
+    let ghost: readonly (Faded & { readonly depth: boolean })[] | null = null;
+    const stop = watchForeground(
+      {
+        id: object.id,
+        x: object.x,
+        z: object.z,
+        reach: Math.hypot(object.width, object.depth) / 2,
+        top: elevation + object.height,
+        hung,
+      },
+      (opacity) => {
+        if (ghost === null && opacity >= 1) return;
+        ghost ??= placed.tiles
+          .flatMap((tile) => ownMaterials(tile.copy))
+          .map((entry) => ({ ...entry, depth: entry.material.depthWrite }));
+        for (const { material, opacity: whole, transparent, depth } of ghost) {
+          material.opacity = whole * opacity;
+          const blended = transparent || opacity < 0.995;
+          /* A ghost writes no depth, or it would hide a raccoon drawn after it. */
+          material.depthWrite = opacity >= 0.995 ? depth : false;
+          if (material.transparent !== blended) {
+            material.transparent = blended;
+            material.needsUpdate = true;
+          }
+        }
+        if (root.current !== null) root.current.visible = opacity > 0.02;
+      },
+    );
+    return () => {
+      stop();
+      if (ghost !== null) for (const { material } of ghost) material.dispose();
+    };
+  }, [placed, object.x, object.z, object.width, object.depth, object.height, elevation, hung]);
+
+  /* A bed somebody got out of is still that bed when its model is mounted again. */
+  useEffect(
+    () => (root.current === null ? undefined : bedMounted(object.id, root.current)),
+    [object.id, placed],
+  );
+
   return (
     <group
+      ref={root}
       name={object.id}
       position={[object.x, object.elevation ?? 0, object.z]}
       rotation={[0, object.rotation * DEG + placed.turn, 0]}

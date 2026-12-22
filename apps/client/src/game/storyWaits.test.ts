@@ -6,6 +6,13 @@ import { usePlace } from '../world/place/placeStore.ts';
 import { createLocalGame } from './localGame.ts';
 import { useGameStore } from './store.ts';
 
+/* Long settled in: a newcomer's first minutes are quiet anyway (`arrival.test.ts`). */
+vi.mock(import('./arrival.ts'), async (load) => ({
+  ...(await load()),
+  justIn: () => false,
+  stillArriving: () => false,
+}));
+
 const FRAME_MS = 16;
 let waiting: ((at: number) => void)[] = [];
 let nowMs = 1000;

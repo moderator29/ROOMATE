@@ -306,12 +306,12 @@ const LEAVES = ['#4f7a3e', '#3f6b35', '#5d8a44', '#2f5a2c', '#7b8f3e'] as const;
  * placed by a hash of the garden's corner so
  * every roof is planted differently and every device plants it the same.
  */
-function garden(out: Arrays, box: TowerBox, shrubs: boolean): void {
+function garden(out: Arrays, box: TowerBox, shrubs: Arrays | null): void {
   const kerb = new Color('#8d8476');
   const lawn = new Color(LEAVES[0]);
   sides(out, box, 0, 0, 0, 0, kerb);
   lid(out, box, lawn);
-  if (!shrubs) return;
+  if (shrubs === null) return;
   const w = box.maxX - box.minX;
   const d = box.maxZ - box.minZ;
   const count = Math.min(14, Math.max(2, Math.floor((w * d) / 30)));
@@ -339,8 +339,8 @@ function garden(out: Arrays, box: TowerBox, shrubs: boolean): void {
       top: box.top + low,
       chamfer: rr * 0.6,
     };
-    sides(out, shrub, 0, 0, 0, 0, leaf);
-    lid(out, shrub, leaf);
+    sides(shrubs, shrub, 0, 0, 0, 0, leaf);
+    lid(shrubs, shrub, leaf);
   }
 }
 
@@ -367,8 +367,15 @@ export interface TowerGeometries {
   readonly glow: readonly BufferGeometry[];
   /** Planted roofs. */
   readonly matte: readonly BufferGeometry[];
-  /** The stone that stands proud of the facades: piers and ledges. */
-  readonly stone: readonly BufferGeometry[];
+  /** What stands proud of the walls and the roofs, seen from near to (`TOWER_RELIEF_NEAR_M`). */
+  readonly relief: {
+    /** Mullions and fins, in `metal`'s material. */
+    readonly metal: readonly BufferGeometry[];
+    /** Shrubs, in `matte`'s. */
+    readonly matte: readonly BufferGeometry[];
+    /** Piers and ledges. */
+    readonly stone: readonly BufferGeometry[];
+  };
 }
 
 /** Crown lights: warm white, the city's gold, and a cool cyan, by tower. */
@@ -390,6 +397,8 @@ export function towerGeometries(
   const glow = empty();
   const matte = empty();
   const stone = empty();
+  const mullions = empty();
+  const shrubs = empty();
   const tint = new Color();
   const shade = new Color();
   const stoneTint = new Color();
@@ -397,7 +406,7 @@ export function towerGeometries(
     const def = TOWER_FACADES[box.facade];
     tint.set(box.tint);
     if (box.kind === 'garden') {
-      garden(matte, box, !far(box));
+      garden(matte, box, far(box) ? null : shrubs);
       continue;
     }
     if (box.kind === 'facade') {
@@ -410,7 +419,7 @@ export function towerGeometries(
       if (!far(box))
         relief(
           stone,
-          metal,
+          mullions,
           box,
           stoneTint.set(def.wall).multiply(tint).multiplyScalar(1.04),
           shade.set(def.frame).multiply(tint),
@@ -447,6 +456,6 @@ export function towerGeometries(
     metal: finish(metal),
     glow: finish(glow),
     matte: finish(matte),
-    stone: finish(stone),
+    relief: { metal: finish(mullions), matte: finish(shrubs), stone: finish(stone) },
   };
 }

@@ -16,8 +16,9 @@ export function RoomTitle(): React.JSX.Element | null {
   const [shown, setShown] = useState<string | null>(roomName);
 
   useEffect(() => {
-    if (roomName === null) return;
+    /* Out of every room: the last name goes too, or it would stay for good. */
     setShown(roomName);
+    if (roomName === null) return;
     const timer = window.setTimeout(() => {
       setShown(null);
     }, SHOW_MS);

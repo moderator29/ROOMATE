@@ -242,7 +242,7 @@
 }
 
 /* The phone held sideways: 390 pixels of height. */
-@media (max-height: 560px) {
+@media (max-height: 560px) and (orientation: landscape) {
   .welcome {
     grid-template-columns: minmax(0, 1fr) minmax(0, 340px);
     gap: var(--s-2) var(--s-4);

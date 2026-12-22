@@ -73,9 +73,10 @@ function overlap(a: Box, b: Box): number {
 
 test.describe('Nosy, the copilot', () => {
   test.setTimeout(300_000);
+  /* Held upright the key waits in pause and on the phone (`upright.spec.ts`). */
   test.skip(
     ({ viewport }) => viewport !== null && viewport.height > viewport.width,
-    'upright is the rotate card',
+    'upright has no key on the HUD',
   );
 
   test('the key sits on the edge, clear of every other control', async ({ page }, info) => {

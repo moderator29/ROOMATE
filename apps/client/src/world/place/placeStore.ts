@@ -15,6 +15,7 @@
 
 import { create } from 'zustand';
 import {
+  FLAT_START,
   HOME_UNIT,
   MARKET_ROW,
   portalById,
@@ -82,8 +83,8 @@ export interface PlaceState {
   readonly placeAt: (place: string, landing: Landing) => void;
 }
 
-/** Where a session starts: home, just inside the front door. */
-const START: Landing = { x: 2, z: 2.6, facing: 0 };
+/** Where a session starts: at home, on the spot content names (`FLAT_START`). */
+const START: Landing = FLAT_START;
 
 /**
  * `?at=<venue>` starts the session at that shop's counter.

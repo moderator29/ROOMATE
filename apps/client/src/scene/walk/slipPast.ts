@@ -15,13 +15,17 @@ interface Walking {
   readonly facing: number;
 }
 
-/** Radians his shoulders turn, positive to his left, for whoever he is closest to brushing. */
-export function slipPast(he: Walking, bodies: Iterable<BodyHere>): number {
+/**
+ * Radians his shoulders turn, positive to his left, for whoever he is closest
+ * to brushing. `own` is his own step aside: the body it belongs to is him.
+ */
+export function slipPast(he: Walking, bodies: Iterable<BodyHere>, own?: BodyHere['aside']): number {
   const { reachMetres, most } = GAIT_FEEL.pass;
   const sin = Math.sin(he.facing);
   const cos = Math.cos(he.facing);
   let slip = 0;
   for (const body of bodies) {
+    if (body.aside === own) continue;
     const dx = body.x - he.x;
     const dz = body.z - he.z;
     const far = Math.hypot(dx, dz);
@@ -29,7 +33,6 @@ export function slipPast(he: Walking, bodies: Iterable<BodyHere>): number {
     const toLeft = (dx * cos - dz * sin) / far;
     /*
      * Straight ahead there is nobody to slip past yet; beside him, all of it.
-     * He is in the list himself, a frame behind, so straight behind: nothing.
      */
     const turn = toLeft * most * Math.min(1, (2 * (reachMetres - far)) / reachMetres);
     if (Math.abs(turn) > Math.abs(slip)) slip = turn;

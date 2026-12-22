@@ -18,7 +18,6 @@ test('the active tab is a state, not a key', async ({ page }) => {
   test.setTimeout(120_000);
   const viewport = page.viewportSize();
   if (!viewport) throw new Error('This spec needs a fixed viewport.');
-  test.skip(viewport.height > viewport.width, 'Upright shows the rotate card.');
   const size = `${String(viewport.width)}x${String(viewport.height)}`;
   const json = JSON.stringify(JSON.stringify(PROFILE));
   await page.addInitScript(`window.localStorage.setItem('roomate.profile.v2', ${json})`);

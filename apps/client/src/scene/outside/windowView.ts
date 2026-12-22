@@ -434,6 +434,8 @@ export function viewParts(
   roadZ: number,
   roadWidth: number,
   high = false,
+  /** The houses beyond the road are a baked still: build the road and its kerbs only. */
+  bakedBeyond = false,
 ): Part[] {
   const glowing = phase === 'night' || phase === 'dusk';
   const s = view.street;
@@ -462,6 +464,8 @@ export function viewParts(
       }),
     );
   }
+
+  if (bakedBeyond) return parts;
 
   let index = 0;
   for (let x = fromX + view.house.pitch / 2; x < toX; x += view.house.pitch) {

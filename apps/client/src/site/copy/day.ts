@@ -67,16 +67,6 @@ export const DAY = {
   noteFrom: (name: string): string => `Note from ${name}:`,
   hours: [
     {
-      id: 'wake',
-      at: '07:00',
-      title: 'Wake up.',
-      plan: 'Keep five needs up: food, sleep, a wash, company and your sanity.',
-      figure: F.needs,
-      unit: 'needs, all of them yours',
-      note: 'I am in the shower. I have been since six.',
-      by: 'boss',
-    },
-    {
       id: 'chore',
       at: '09:00',
       title: 'Do a chore.',
@@ -85,16 +75,6 @@ export const DAY = {
       unit: 'chores, every day',
       note: 'The washing up has a face now. I named it.',
       by: 'freeloader',
-    },
-    {
-      id: 'work',
-      at: '11:00',
-      title: 'Earn money.',
-      plan: 'Paid jobs at the laptop, for the jar. After two, the clients go quiet.',
-      figure: F.gigs,
-      unit: 'paid jobs a day',
-      note: 'Using the laptop. It is a film about work.',
-      by: 'boss',
     },
     {
       id: 'out',

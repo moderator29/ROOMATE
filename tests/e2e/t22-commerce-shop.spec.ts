@@ -98,6 +98,25 @@ for (const [width, height] of SIZES) {
     await expect(page.getByTestId('shop-keeper-line')).toBeVisible();
     await page.waitForTimeout(700);
     await shoot('shop');
+    /* A thing's shade reaches past it, and once took its neighbour's taps. */
+    await page.getByRole('tab', { name: 'For the flat' }).click();
+    await expect(page.getByTestId('shop-buy-laundry-basket')).toBeVisible();
+    expect(
+      await page.locator('[data-testid^="shop-buy-"]').evaluateAll((goods) =>
+        goods
+          .filter((good) => {
+            good.scrollIntoView({ block: 'center', inline: 'center' });
+            const box = good.getBoundingClientRect();
+            const hit = document.elementFromPoint(
+              box.left + box.width / 2,
+              box.top + box.height / 2,
+            );
+            return hit === null || !good.contains(hit);
+          })
+          .map((good) => good.getAttribute('data-testid')),
+      ),
+    ).toEqual([]);
+    await page.getByRole('tab').first().click();
     if (width === 390 && process.env['SHOP_FRAMES'] !== undefined) {
       await page.getByTestId('shop-buy-tinned-fish').scrollIntoViewIfNeeded();
       await page.getByTestId('shop-buy-tinned-fish').click();

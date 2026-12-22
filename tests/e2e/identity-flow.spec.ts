@@ -5,13 +5,15 @@
  * pop, that the controls on screen are family members, and photographs the
  * result at every playing size into `docs/screens/lane25/`.
  *
- *  - First page to game: pressing Play raises the flow veil over the title,
+ *  - First page to game: the menu's gold key raises the flow veil over the title,
  *    the world mounts behind the game-reveal veil, and that veil lifts.
  *  - Game to phone: the phone slides in on the identity enter timing and
  *    leaves on the shorter exit timing, both read from the motion tokens.
  */
 
 import { test, expect, type Page } from '@playwright/test';
+import { answerAnyBeat } from './helpers/comedy.ts';
+import { throughTheDoor } from './helpers/frontDoor.ts';
 
 const PROFILE = JSON.stringify({
   name: 'Scrapper',
@@ -60,16 +62,13 @@ async function motionOf(
   });
 }
 
-test.beforeEach(({ page }) => {
-  const view = page.viewportSize();
-  test.skip(view !== null && view.height > view.width, 'Upright only proves the rotate card.');
-});
-
 test('first page to game hands over under the veil', async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(170_000);
   await seed(page);
   await page.goto('/#title');
-  const play = page.getByRole('button', { name: 'Play', exact: true });
+  /* The door opens on the tap that unlocks the sound; the menu's gold key is Play. */
+  await throughTheDoor(page);
+  const play = page.getByTestId('play-button');
   await expect(play).toBeVisible({ timeout: 30_000 });
   await page.waitForTimeout(800);
   await page.screenshot({ path: `docs/screens/lane25/title-${size(page)}.jpg`, quality: 82 });
@@ -86,11 +85,12 @@ test('first page to game hands over under the veil', async ({ page }) => {
 });
 
 test('game to phone eases in and out on the motion tokens', async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(170_000);
   await seed(page);
   await page.goto('/#play');
   await expect(page.getByTestId('hud')).toBeVisible({ timeout: 60_000 });
   await expect(page.getByTestId('game-reveal')).toHaveCount(0, { timeout: 30_000 });
+  await answerAnyBeat(page);
 
   const enter = await token(page, '--motion-enter');
   const exit = await token(page, '--motion-exit');
@@ -144,7 +144,7 @@ test('game to phone eases in and out on the motion tokens', async ({ page }) => 
 });
 
 test('story card, stage and decision wear the family', async ({ page }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(170_000);
   /* A save with chapter one's first two missions done, so the tab is on offer. */
   const story = JSON.stringify({
     version: 1,
@@ -163,6 +163,7 @@ test('story card, stage and decision wear the family', async ({ page }) => {
   await page.goto('/#play');
   await expect(page.getByTestId('hud')).toBeVisible({ timeout: 60_000 });
   await expect(page.getByTestId('game-reveal')).toHaveCount(0, { timeout: 30_000 });
+  await answerAnyBeat(page);
 
   await page.getByTestId('go-key').click();
   await page.getByTestId('go-to-late-shelf').click();

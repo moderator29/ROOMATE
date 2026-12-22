@@ -648,9 +648,7 @@ export function kitRoomLevels(plot: KitPlot): LevelTile | null {
   const made = (plain: boolean): BufferGeometry => {
     const batches = kitBatches();
     const site = new Site(batches, plot);
-    buildShopRoom(roomOf(plot, shop, plain), (geometry) => {
-      site.addPainted('room', geometry);
-    });
+    site.addPainted('room', buildShopRoom(roomOf(plot, shop, plain)));
     const geometry = batches.room.build() ?? new BufferGeometry();
     geometry.setIndex([...Array(geometry.getAttribute('position').count).keys()]);
     return geometry;
@@ -722,10 +720,7 @@ function shopfront(f: Frame, ground: number, shop: KitShop): void {
         [pil, head, front - back],
         f.wall,
       );
-    if (f.rooms)
-      buildShopRoom(roomOf(plot, shop), (geometry) => {
-        site.addPainted('room', geometry);
-      });
+    if (f.rooms) site.addPainted('room', buildShopRoom(roomOf(plot, shop)));
   }
   if (cut === 'arcade') {
     /* Arches on piers, the glass behind them. */

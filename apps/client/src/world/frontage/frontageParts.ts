@@ -177,28 +177,39 @@ function planters(p: Parts, winter: boolean, fine: boolean): void {
       c.potH + 0.005,
       0,
     ]);
-    /* A clipped bush is many tufts, not a ball: three rings of them, each its own green. */
+    /* A clipped bush: close to, sprigs standing out of a dark heart; far off, a few tufts. */
     const leaf = new Color(c.leaf);
-    const tufts = fine ? 19 : 9;
-    for (let k = 0; k < tufts; k += 1) {
-      const t = (k + 0.5) / tufts;
-      const y = 1 - t * 1.7;
+    const middle = c.potH + c.shrubR * 0.86;
+    const shade = (k: number): string =>
+      `#${leaf
+        .clone()
+        .multiplyScalar(0.72 + ((k * 5) % 7) * 0.1)
+        .getHexString()}`;
+    if (fine) p.put(new IcosahedronGeometry(c.shrubR * 0.8, 1), shade(0), [side, middle, 0]);
+    const sprigs = fine ? 150 : 9;
+    for (let k = 0; k < sprigs; k += 1) {
+      const y = 1 - ((k + 0.5) / sprigs) * 1.75;
       const ring = Math.sqrt(Math.max(0, 1 - y * y));
       const turn = k * 2.39996;
-      const tone = 0.78 + ((k * 5) % 7) * 0.09;
+      const reach = c.shrubR * 0.74;
       const at: Vec3 = [
-        side + Math.cos(turn) * ring * c.shrubR * 0.72,
-        c.potH + c.shrubR * 0.9 + y * c.shrubR * 0.72,
-        Math.sin(turn) * ring * c.shrubR * 0.72,
+        side + Math.cos(turn) * ring * reach,
+        middle + y * reach,
+        Math.sin(turn) * ring * reach,
       ];
-      p.put(
-        new IcosahedronGeometry(c.shrubR * (fine ? 0.4 : 0.52), 0),
-        `#${leaf.clone().multiplyScalar(tone).getHexString()}`,
-        at,
-        [turn, k, 0],
-      );
-      if (winter && y > 0.35)
-        p.put(new IcosahedronGeometry(c.shrubR * 0.3, 0), SNOW, [
+      if (fine) {
+        const long = c.shrubR * 0.42;
+        const sprig = new ConeGeometry(0.032, long, 4, 1, true).translate(0, long / 2, 0);
+        sprig.applyQuaternion(
+          new Quaternion().setFromUnitVectors(
+            new Vector3(0, 1, 0),
+            new Vector3(Math.cos(turn) * ring, y + 0.35, Math.sin(turn) * ring).normalize(),
+          ),
+        );
+        p.put(sprig, shade(k), at);
+      } else p.put(new IcosahedronGeometry(c.shrubR * 0.52, 0), shade(k), at, [turn, k, 0]);
+      if (winter && y > 0.3 && (fine ? k % 3 === 0 : true))
+        p.put(new IcosahedronGeometry(c.shrubR * (fine ? 0.13 : 0.3), 0), SNOW, [
           at[0],
           at[1] + c.shrubR * 0.2,
           at[2],

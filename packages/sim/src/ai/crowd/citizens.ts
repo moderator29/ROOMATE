@@ -74,6 +74,7 @@ export interface CitizenLook {
   readonly hair: string;
   readonly coat: string;
   readonly height: number;
+  readonly girth: number;
 }
 
 export interface Citizen {
@@ -170,8 +171,8 @@ export function makeCitizens(seed: string, ground: CrowdGround, count: number): 
     rng = coatRoll.state;
     const heightRoll = nextRandom(rng);
     rng = heightRoll.state;
-    /* Once a girth: nobody is stretched now, and the roll keeps every seeded crowd as it was. */
-    rng = nextRandom(rng).state;
+    const girthRoll = nextRandom(rng);
+    rng = girthRoll.state;
     const paceRoll = nextRandom(rng);
     rng = paceRoll.state;
     const personRoll = nextInt(rng, PERSONALITIES.length);
@@ -212,6 +213,9 @@ export function makeCitizens(seed: string, ground: CrowdGround, count: number): 
         lerp(CROWD_LOOKS.height.min, CROWD_LOOKS.height.max, heightRoll.value) *
         kind.heightScale *
         PERSON_SCALE,
+      girth:
+        lerp(CROWD_LOOKS.girth.min, CROWD_LOOKS.girth.max, girthRoll.value) *
+        (kind.girthScale ?? 1),
     };
 
     out.push({

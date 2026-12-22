@@ -11,18 +11,15 @@
  * rings, in the same order, with the same station ids.
  */
 
-import { outOfBlocks } from '@roomate/sim';
 import type { CrowdBlock, CrowdGround, CrowdKeeper, CrowdStation, CrowdWay } from '@roomate/sim';
 import {
   KEEPERS,
   BUILD_SCALE,
   MARKET_STALL_BUILT,
   PARKED_CAR_KEEP_OUT,
-  SHOP_COUNTER,
   SQUARE_SURFACE_Y,
   TAILWAY_DISTRICTS,
   TAILWAY_STOPS,
-  interiorAt,
   squareObjects,
   stopKindForVenue,
   venueAt,
@@ -109,6 +106,7 @@ function clearOfStalls(
   market: MarketDef,
 ): readonly CrowdWay[] {
   const { boxes, sin, cos } = stallBoxes(layout, market);
+  if (boxes.length === 0) return ways;
   return ways.map((ring) => ({
     id: ring.id,
     points: ring.points.map((point) => {
@@ -474,47 +472,9 @@ function transportStations(
   return out;
 }
 
-/**
- * Whether a building trades over a counter on its own pavement
- * (`streetCounters` in the client draws them): it is a venue, there is no
- * going inside it, and it is not the market, whose stalls are its counters.
- */
-function tradesOutside(building: DistrictLayout['buildings'][number]): boolean {
-  const venue = building.place === null ? undefined : venueAt(building.place);
-  return venue !== undefined && venue.kind !== 'market' && interiorAt(venue.place) === null;
-}
-
-/** The shop counters, as boxes nobody walks through or stops in. */
-function counterBlocks(layout: DistrictLayout): readonly CrowdBlock[] {
-  return layout.buildings.filter(tradesOutside).map((building) => {
-    const facing = facingRadians(building.entrance.facing) + Math.PI;
-    return {
-      x: building.entrance.x + Math.sin(facing) * SHOP_COUNTER.outM,
-      z: building.entrance.z + Math.cos(facing) * SHOP_COUNTER.outM,
-      halfAlong: SHOP_COUNTER.width / 2 + SHOP_COUNTER.clearM,
-      halfThrough: SHOP_COUNTER.depth / 2 + SHOP_COUNTER.clearM,
-      facing,
-      behind: SHOP_COUNTER.behindM,
-      approach: SHOP_COUNTER.approachM,
-    };
-  });
-}
-
-/** Pavement rings, with any point inside a shop counter moved to the road side of it. */
-function clearOfCounters(
-  ways: readonly CrowdWay[],
-  counters: readonly CrowdBlock[],
-): readonly CrowdWay[] {
-  return ways.map((ring) => ({
-    id: ring.id,
-    points: ring.points.map((point) => outOfBlocks(counters, point.x, point.z)),
-  }));
-}
-
 export function crowdGroundFor(layout: DistrictLayout, market?: MarketDef): CrowdGround {
-  const counters = counterBlocks(layout);
-  const rings = clearOfCounters(blockRings(layout), counters);
-  const ways = market === undefined ? rings : clearOfStalls(rings, layout, market);
+  const ways =
+    market === undefined ? blockRings(layout) : clearOfStalls(blockRings(layout), layout, market);
   /*
    * The stalls, handed to the crowd as plain boxes to keep out of. The
    * rings are moved aside above so a route does not aim through a counter;
@@ -533,7 +493,7 @@ export function crowdGroundFor(layout: DistrictLayout, market?: MarketDef): Crow
             layout.buildings.find((building) => building.venue?.ref === market.id)?.facing ?? 0,
           ),
         }));
-  blocks.push(...counters, ...parkedCarBlocks(layout));
+  blocks.push(...parkedCarBlocks(layout));
   const stations: CrowdStation[] = [];
   /*
    * Buildings whose keeper is out at a counter rather than in the doorway.
@@ -562,18 +522,14 @@ export function crowdGroundFor(layout: DistrictLayout, market?: MarketDef): Crow
     const out = { x: -Math.sin(inward), z: -Math.cos(inward) };
     // A pace out from the door, facing back at it: where somebody stands
     // when they are about to go in, or have just come out.
-    // At a shop that trades over its counter, in front of the counter.
-    const outside = tradesOutside(building);
-    const away = outside ? SHOP_COUNTER.customerOutM : 1.2;
-    const x = building.entrance.x + out.x * away;
-    const z = building.entrance.z + out.z * away;
+    const x = building.entrance.x + out.x * 1.2;
+    const z = building.entrance.z + out.z * 1.2;
     stations.push({
       id: `door-${building.id}`,
       kind,
       x,
       z,
-      /* A counter's queue runs along the front of it, as a stall's does, not into the road. */
-      facing: outside ? inward + Math.PI / 2 : inward,
+      facing: inward,
       ...anchor(ways, x, z),
       ...hoursOf(building.place),
       /*
@@ -581,15 +537,7 @@ export function crowdGroundFor(layout: DistrictLayout, market?: MarketDef): Crow
        * unless this is the market hall and its own keeper has gone out to
        * stand at a stall, which is where the trade actually happens.
        */
-      ...(manned.has(building.id)
-        ? {}
-        : keeperAt(
-            building.place,
-            x,
-            z,
-            inward,
-            outside ? SHOP_COUNTER.customerOutM - SHOP_COUNTER.keeperOutM : 1.6,
-          )),
+      ...(manned.has(building.id) ? {} : keeperAt(building.place, x, z, inward, 1.6)),
     });
   }
 

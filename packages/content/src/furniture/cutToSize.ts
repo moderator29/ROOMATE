@@ -29,7 +29,6 @@ const RESTED: Partial<Readonly<Record<ObjectKind, number>>> = {
   'waiting-bench': cut.cushionM,
   'gate-seats': cut.cushionM,
   'bar-stool': cutFor.stoolM,
-  bed: cutFor.bedTopM,
 };
 
 /** And the tops. */
@@ -50,7 +49,7 @@ const TOPS: Partial<Readonly<Record<ObjectKind, number>>> = {
 /** Seats a raccoon cannot reach the back of: the share of their depth that leaves him `cut.mostDepthM`. */
 const DEPTH: Partial<Readonly<Record<ObjectKind, number>>> = {
   armchair: 0.55,
-  'park-bench': 0.88,
+  'park-bench': 0.8,
   'waiting-bench': 0.74,
   'gate-seats': 0.75,
 };

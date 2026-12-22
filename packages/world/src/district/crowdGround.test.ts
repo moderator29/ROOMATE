@@ -13,11 +13,8 @@ import {
   MARKET_ROW,
   MARKET_ROW_MARKET,
   MARKET_STALL,
-  SHOP_COUNTER,
   VENUES,
   VENUE_STOP_KIND,
-  interiorAt,
-  venueAt,
 } from '@roomate/content';
 import {
   createCrowd,
@@ -28,7 +25,6 @@ import {
   type SimClock,
 } from '@roomate/sim';
 import { generateDistrict } from './generate.js';
-import { facingRadians } from './kit.js';
 import { crowdGroundFor } from './crowdGround.js';
 import { districtSurfaceAt } from './surface.js';
 
@@ -108,52 +104,6 @@ describe('the crowd ground', () => {
           `${stall.id}: place ${place} is inside something`,
         ).toBeLessThan(0.001);
       }
-    }
-  });
-
-  /**
-   * The stills of 22 December: heads on a counter top, and a tail out of the
-   * front of one. Measured against the counters as they are drawn, not
-   * against `ground.blocks`: the fault was that the crowd's list had none.
-   */
-  it('stands nobody inside a shop counter, nor in the road to be served at one', () => {
-    const shops = layout.buildings.filter(({ place }) => {
-      const venue = place === null ? undefined : venueAt(place);
-      return venue !== undefined && venue.kind !== 'market' && interiorAt(venue.place) === null;
-    });
-    expect(shops.length).toBeGreaterThan(3);
-    for (const { id, entrance } of shops) {
-      const facing = facingRadians(entrance.facing) + Math.PI;
-      const [sin, cos] = [Math.sin(facing), Math.cos(facing)];
-      const inside = (at: { readonly x: number; readonly z: number }): boolean => {
-        const [dx, dz] = [at.x - entrance.x, at.z - entrance.z];
-        const along = Math.abs(dx * cos - dz * sin);
-        const through = Math.abs(dx * sin + dz * cos - SHOP_COUNTER.outM);
-        const room = SHOP_COUNTER.clearM - 0.01;
-        return along < SHOP_COUNTER.width / 2 + room && through < SHOP_COUNTER.depth / 2 + room;
-      };
-      const shop = station(`door-${id}`);
-      const keeper = shop?.keeper;
-      expect(keeper, `${id} has nobody behind it`).toBeDefined();
-      if (shop === undefined || keeper === undefined) continue;
-      expect(inside(keeper), `${id}: the keeper`).toBe(false);
-      expect(districtSurfaceAt(layout, keeper.x, keeper.z), `${id}: the keeper`).toBe('pavement');
-      for (let place = 0; place < CROWD.queue.maxLength; place += 1) {
-        const at = queueSpot(shop, place);
-        expect(inside(at), `${id}: place ${String(place)} in the queue`).toBe(false);
-        expect(districtSurfaceAt(layout, at.x, at.z), `${id}: place ${String(place)}`).toBe(
-          'pavement',
-        );
-      }
-      /* Nor does anybody walk through it: the crowd is pushed out, and no route aims in. */
-      const middle = outOfBlocks(
-        ground.blocks,
-        entrance.x + sin * SHOP_COUNTER.outM,
-        entrance.z + cos * SHOP_COUNTER.outM,
-      );
-      expect(inside(middle), `${id}: a passer-by`).toBe(false);
-      for (const way of ground.ways)
-        expect(way.points.some(inside), `${id}: ${way.id}`).toBe(false);
     }
   });
 
@@ -249,20 +199,6 @@ describe('the crowd ground', () => {
       /* Pushed out of the flank, which is across the car, not up the road. */
       const moved = Math.hypot(out.x - car.x, out.z - car.z);
       expect(moved, `nobody moved out of ${car.id}`).toBeGreaterThan(0.9);
-    }
-  });
-
-  /* 22 December: shoppers nudged out of a counter came out beside the keeper and stayed there. */
-  it('brings anybody at or behind a shop counter out to the front of it', () => {
-    const counters = (ground.blocks ?? []).filter((block) => block.behind !== undefined);
-    expect(counters.length).toBeGreaterThan(3);
-    for (const { x, z, facing, halfThrough } of counters) {
-      const [sin, cos] = [Math.sin(facing), Math.cos(facing)];
-      for (const through of [0.3, -0.05, -0.6, -1]) {
-        const out = outOfBlocks(ground.blocks, x + sin * through, z + cos * through);
-        const now = (out.x - x) * sin + (out.z - z) * cos;
-        expect(now, `from ${String(through)}`).toBeGreaterThan(halfThrough - 0.01);
-      }
     }
   });
 

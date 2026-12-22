@@ -27,7 +27,6 @@ import {
   CHECKIN_DESK_ID,
   HOSPITAL,
   KEYTURN_PLACE,
-  SHOP_COUNTER,
   SHORT_LEASE_SHOWROOM_PLACE,
   MEND_DESK_ID,
   SOCIAL_VENUE,
@@ -56,6 +55,15 @@ const AIRPORT_COUNTERS: Readonly<Record<string, string>> = {
   ...Object.fromEntries(AIRPORT_GATES.map((g) => [`airport-board-${g.gate}`, g.deskId])),
 };
 
+/**
+ * How far a counter sits out from the entrance, in metres.
+ *
+ * The generator already puts an entrance a little over a metre clear of the
+ * building face, so this is measured from there, out towards the road.
+ */
+const COUNTER_OUT = 0.95;
+/** And how far out again the raccoon stands to be served. */
+const STAND_OUT = 2.3;
 /**
  * Metres from the Deep End's door to the far pavement across the road: the
  * road's centre is 8.25 m out and its kerbs 6.6 m either side of it.
@@ -133,12 +141,12 @@ export function streetCounters(layout: DistrictLayout): readonly Counter[] {
     return [
       {
         venue,
-        x: building.entrance.x + out.x * SHOP_COUNTER.outM,
-        z: building.entrance.z + out.z * SHOP_COUNTER.outM,
+        x: building.entrance.x + out.x * COUNTER_OUT,
+        z: building.entrance.z + out.z * COUNTER_OUT,
         facing: inward + Math.PI,
         stand: {
-          x: building.entrance.x + out.x * SHOP_COUNTER.playerOutM,
-          z: building.entrance.z + out.z * SHOP_COUNTER.playerOutM,
+          x: building.entrance.x + out.x * STAND_OUT,
+          z: building.entrance.z + out.z * STAND_OUT,
         },
         entrance: { x: building.entrance.x, z: building.entrance.z },
         out,

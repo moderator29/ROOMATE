@@ -21,15 +21,17 @@
  */
 
 import type { DistrictLayout, KitInstance } from '@roomate/world';
-import { SHOP_COUNTER } from '@roomate/content';
 import { streetCounters } from './stands.ts';
 
 /**
  * Heights in metres, measured against the raccoon's own 1.1 m.
  *
- * An awning well clear of its ears and a signboard above that on the
- * shopfront; the counter itself is `SHOP_COUNTER`, at a raccoon's chest.
+ * A counter at a raccoon's chest, an awning well clear of its ears, a
+ * signboard above that on the shopfront. The first pass had all three a
+ * third too big, which made every stall read as a shed and buried the
+ * keeper behind its own counter.
  */
+const COUNTER_TOP = 0.86;
 const AWNING_AT = 2.34;
 const SIGN_AT = 2.74;
 /** The legs that hold the canopy up, out at the kerb. */
@@ -50,7 +52,7 @@ export function venueCounterInstances(layout: DistrictLayout): readonly KitInsta
 
   streetCounters(layout).forEach((counter, index) => {
     const { venue, x, z, facing, entrance, out } = counter;
-    const width = venue.kind === 'market' ? 4.4 : SHOP_COUNTER.width;
+    const width = venue.kind === 'market' ? 4.4 : 2.8;
     const { outfit, trim } = venue.keeper.look;
     /*
      * The canopy takes the district's own awning palette rather than the
@@ -83,13 +85,13 @@ export function venueCounterInstances(layout: DistrictLayout): readonly KitInsta
       counters.push({
         part: 'stall',
         x,
-        y: SHOP_COUNTER.height / 2,
+        y: COUNTER_TOP / 2,
         z,
         rotationY: facing,
         tiltX: 0,
         sx: width,
-        sy: SHOP_COUNTER.height,
-        sz: SHOP_COUNTER.depth,
+        sy: COUNTER_TOP,
+        sz: 0.9,
         colour: trim,
       });
 
@@ -101,7 +103,7 @@ export function venueCounterInstances(layout: DistrictLayout): readonly KitInsta
        * painted slab with a name on it. It covers the goods now, and the
        * person serving stands in daylight between it and his own shopfront.
        */
-      const canopyAt = at(SHOP_COUNTER.canopyOutM);
+      const canopyAt = at(0.95);
       awnings.push({
         part: 'awning',
         x: canopyAt.x,
@@ -135,7 +137,7 @@ export function venueCounterInstances(layout: DistrictLayout): readonly KitInsta
        * a coloured plate hanging in the air over a counter, which is what
        * made the whole row read as slabs rather than as shops.
        */
-      const legOut = at(SHOP_COUNTER.legsOutM);
+      const legOut = at(1.42);
       for (const side of [-1, 1]) {
         const half = ((width + 0.5) / 2 - 0.12) * side;
         awnings.push({

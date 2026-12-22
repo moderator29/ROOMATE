@@ -62,13 +62,7 @@ import {
   type CitizenLook,
 } from './citizens.js';
 import { conversationId, conversationSpot } from './conversation.js';
-import {
-  outOfBlocks,
-  stationOpenAt,
-  type CrowdBlock,
-  type CrowdGround,
-  type CrowdStation,
-} from './ground.js';
+import { outOfBlocks, stationOpenAt, type CrowdGround, type CrowdStation } from './ground.js';
 import {
   buildDayPlan,
   isOutdoors,
@@ -81,7 +75,7 @@ import {
 import { weatherOnDay } from './weather.js';
 import { easeSpread, spaceOut, type SpreadOffset } from './spacing.js';
 import { assignPosts, stationArrival, waitArrival, type Arrival, type CrowdPost } from './posts.js';
-import { standClear, type CrowdCastSpot, type CrowdVehicle } from './vehicles.js';
+import { clearOfCast, clearOfVehicles, type CrowdCastSpot, type CrowdVehicle } from './vehicles.js';
 import type { Pastime } from './pastime.js';
 
 export type CrowdTier = 'near' | 'middle' | 'far';
@@ -734,8 +728,8 @@ interface Candidate {
  * same seed with the same steps hold the same crowd.
  */
 /**
- * Anybody the spacing left inside a vehicle or in a roommate
- * playing a scene, stepped out, with the step folded into their stored offset so it
+ * Anybody the spacing left inside a vehicle or in a roommate playing a
+ * scene, stepped out, with the step folded into their stored offset so it
  * eases back once the way is clear. Seated people and keepers are never in
  * the road, and stay put.
  */
@@ -744,14 +738,14 @@ function stepAsideFor(
   planned: readonly CrowdPerson[],
   vehicles: readonly CrowdVehicle[] | undefined,
   cast: readonly CrowdCastSpot[] | undefined,
-  blocks: readonly CrowdBlock[] | undefined,
 ): { people: CrowdPerson[]; spread: Record<string, SpreadOffset> } {
   const noVehicles = vehicles === undefined || vehicles.length === 0;
   const noCast = cast === undefined || cast.length === 0;
   if (noVehicles && noCast) return spaced;
   const people = spaced.people.map((person, i) => {
     if (person.activity === 'sitting' || person.index === KEEPER_INDEX) return person;
-    const clear = standClear(blocks, vehicles ?? [], cast ?? [], person.x, person.z);
+    const round = noCast ? person : clearOfCast(cast, person.x, person.z);
+    const clear = noVehicles ? round : clearOfVehicles(vehicles, round.x, round.z);
     if (clear.x === person.x && clear.z === person.z) return person;
     const plan = planned[i];
     if (plan !== undefined) spaced.spread[person.id] = { x: clear.x - plan.x, z: clear.z - plan.z };
@@ -1080,6 +1074,7 @@ export function stepCrowd(
           hair: hairColour(seedFromString(keeper.id)),
           coat: keeper.outfit,
           height: 1,
+          girth: 1,
         },
         /*
          * A keeper is at work by definition — they are standing behind
@@ -1098,7 +1093,6 @@ export function stepCrowd(
     people,
     input.vehicles,
     input.cast,
-    blocks,
   );
   const snapshot: CrowdSnapshot = {
     people: spaced.people,

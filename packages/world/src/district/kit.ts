@@ -16,7 +16,6 @@ import {
   BUILD_SCALE,
   DEEP_END_LOT,
   MARKET_STALL,
-  MARKET_STALL_BUILT,
   STREET_LAMP,
   STREET_PLANTER,
 } from '@roomate/content';
@@ -984,8 +983,8 @@ function builtDressing(item: DressingRecord, tier: LodTier, metal: string): read
         box(
           'stall',
           item,
-          MARKET_STALL_BUILT.height / 2,
-          { sx: 2.2, sy: MARKET_STALL_BUILT.height, sz: 1.4 },
+          MARKET_STALL.height / 2,
+          { sx: 2.2, sy: MARKET_STALL.height, sz: 1.4 },
           metal,
         ),
         box('awning', item, MARKET_STALL.awningHeight, { sx: 2.6, sy: 0.12, sz: 1.8 }, item.colour),

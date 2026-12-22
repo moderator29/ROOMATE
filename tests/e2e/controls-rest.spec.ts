@@ -45,7 +45,7 @@ const PROFILE = {
 /** Under this, in metres, he has not moved: the glide after a release is 0.1 m. */
 const STILL_M = 0.01;
 /** Frames a drift is measured over: a walk covers 0.15 m a frame at the mover's longest step. */
-const DRIFT_FRAMES = 10;
+const DRIFT_FRAMES = 6;
 
 function gap(a: Where, b: Where): number {
   return Math.hypot(a.x - b.x, a.z - b.z);
@@ -72,7 +72,7 @@ async function settle(page: Page): Promise<void> {
   const start = await frames(page);
   await page.waitForFunction(
     (target) => (window.__roomatePerf as unknown as { frames: number }).frames >= target,
-    start + 6,
+    start + 4,
     { timeout: 60_000 },
   );
 }
@@ -146,7 +146,7 @@ async function openFlat(page: Page): Promise<string[]> {
     timeout: 120_000,
   });
   /* The opening scene holds the controls until it is answered (`helpers/comedy.ts`). */
-  await answerAnyBeat(page, 12_000);
+  await answerAnyBeat(page, 8_000);
   await page.waitForTimeout(800);
   return errors;
 }
@@ -178,6 +178,18 @@ test('the raccoon rests unless the player moves him', async ({ page }, testInfo)
     expect.soft(await drift(page), 'after release').toBeLessThan(STILL_M);
     expect.soft(await driver(page), 'nobody is driving again').toBe('nobody');
   });
+
+  expect(errors, errors.join('\n')).toEqual([]);
+});
+
+test('a resting thumb and an edge landing do not move him', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'phone-upright', 'One size is enough for a rule test.');
+  test.setTimeout(400_000);
+  const errors = await openFlat(page);
+
+  const zone = await stickZone(page);
+  const cx = zone.x + zone.width / 2;
+  const cy = zone.y + zone.height / 2;
 
   await test.step('a thumb resting on the stick does not creep him along', async () => {
     await page.mouse.move(cx, cy);

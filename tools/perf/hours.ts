@@ -10,10 +10,11 @@
  * in place of Market Row, with `--view`), `--patch x,y,w,h` (the mean colour of
  * a part of each picture, CSS pixels), `--no-pools` (the painted lamp pools hidden), `--no-air` (the physical sky's air pass
  * switched off, to see what it draws). Prints each hour's calls and
- * triangles, and what a white card reads in the sun and in the shade.
+ * triangles, and what a white card reads in the sun and in the shade. An hour
+ * already in `<dir>` is left as it is, so a run that was cut short goes on.
  */
 
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { LAMPS } from '../../packages/content/src/city/crowd.ts';
 import { TIER_QUALITY } from '../../packages/content/src/perf/budgets.ts';
@@ -146,7 +147,12 @@ async function main(): Promise<void> {
   const baseUrl = flag('base-url');
   const out = flag('out');
   if (baseUrl === undefined || out === undefined) throw new Error('Needs --base-url and --out.');
-  const hours = (flag('hours') ?? '6,7,8,12,16,18,20,23').split(',').map(Number);
+  const still = (hour: number): string => join(out, `${String(hour).padStart(2, '0')}.jpg`);
+  const hours = (flag('hours') ?? '6,7,8,12,16,18,20,23')
+    .split(',')
+    .map(Number)
+    .filter((hour) => !existsSync(still(hour)));
+  if (hours.length === 0) return;
   const [width = 390, height = 844] = (flag('size') ?? '390x844').split('x').map(Number);
   mkdirSync(out, { recursive: true });
   const browser = await launch();
@@ -175,7 +181,14 @@ async function main(): Promise<void> {
         timeout: 120_000,
       });
     }
-    if (district === undefined) await page.waitForTimeout(Number(flag('settle') ?? '20000'));
+    if (district === undefined) {
+      /* The street stands undrawn behind its card until its shaders are built. */
+      await page.waitForSelector(
+        '[data-testid="scene-loading"], [data-testid="place-transition"]',
+        { state: 'detached', timeout: 120_000 },
+      );
+      await page.waitForTimeout(Number(flag('settle') ?? '20000'));
+    }
     const turn = Number(flag('turn') ?? '0');
     if (turn !== 0) {
       await page.mouse.move(width / 2, height * 0.35);
@@ -210,10 +223,7 @@ async function main(): Promise<void> {
                 })
                 .join(', ')),
       );
-      writeFileSync(
-        join(out, `${String(hour).padStart(2, '0')}.jpg`),
-        Buffer.from(drawn.shot.split(',')[1] ?? '', 'base64'),
-      );
+      writeFileSync(still(hour), Buffer.from(drawn.shot.split(',')[1] ?? '', 'base64'));
     }
   } finally {
     await browser.close();

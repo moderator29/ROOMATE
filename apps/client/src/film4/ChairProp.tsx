@@ -7,7 +7,7 @@
 
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { Bone, Euler, type Group, Matrix4, type Object3D, Quaternion, Vector3 } from 'three';
+import { Bone, Euler, type Group, Matrix4, Object3D, Quaternion, Vector3 } from 'three';
 import { LOFT_3B } from '@roomate/content';
 import { oddChair } from '../scene/props/kinds/loft/corners.ts';
 import { materialFor } from '../scene/props/materials.ts';
@@ -48,7 +48,9 @@ function usePerch(on: StageChair['on'], turn: number): { readonly current: Group
     const hung = group.current;
     const home = hung?.parent ?? null;
     return () => {
-      if (hung !== null && home !== null) home.add(hung);
+      if (hung === null || home === null) return;
+      home.add(hung);
+      hung.scale.setScalar(1);
     };
   }, [id, up, back]);
   useFrame(() => {
@@ -76,6 +78,35 @@ function usePerch(on: StageChair['on'], turn: number): { readonly current: Group
     world.decompose(chair.position, chair.quaternion, chair.scale);
   });
   return group;
+}
+
+/** The chair's own lamp, straight above it: a pool a little wider than he is. */
+function ChairLamp({
+  at,
+  lit,
+}: {
+  readonly at: StageChair['at'];
+  readonly lit: NonNullable<StageChair['lit']>;
+}): React.JSX.Element {
+  const [x, y, z] = at;
+  const target = useMemo(() => {
+    const spot = new Object3D();
+    spot.position.set(x, y, z);
+    spot.updateMatrixWorld();
+    return spot;
+  }, [x, y, z]);
+  return (
+    <spotLight
+      position={[x, y + lit.height, z]}
+      target={target}
+      color={lit.color}
+      intensity={lit.power}
+      angle={0.26}
+      penumbra={0.5}
+      distance={lit.height + 2}
+      decay={1}
+    />
+  );
 }
 
 export function ChairProp({ chair }: { readonly chair: StageChair }): React.JSX.Element | null {
@@ -107,16 +138,19 @@ export function ChairProp({ chair }: { readonly chair: StageChair }): React.JSX.
         }
       : {};
   return (
-    <group ref={perch} name="film-chair" {...put}>
-      {meshes.map((mesh) => (
-        <mesh
-          key={mesh.key}
-          geometry={mesh.geometry}
-          material={materialFor(mesh.surface, mesh.colour, mesh.opacity)}
-          castShadow
-          receiveShadow
-        />
-      ))}
-    </group>
+    <>
+      {chair.lit === undefined ? null : <ChairLamp at={chair.at} lit={chair.lit} />}
+      <group ref={perch} name="film-chair" {...put}>
+        {meshes.map((mesh) => (
+          <mesh
+            key={mesh.key}
+            geometry={mesh.geometry}
+            material={materialFor(mesh.surface, mesh.colour, mesh.opacity)}
+            castShadow
+            receiveShadow
+          />
+        ))}
+      </group>
+    </>
   );
 }

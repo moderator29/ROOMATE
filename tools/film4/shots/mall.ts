@@ -1,6 +1,6 @@
 /** Glasswharf: the chair goes up the escalator on its own step, and he goes up behind it. */
 
-import { glide, type FilmShot } from '../shot.ts';
+import type { FilmShot } from '../shot.ts';
 
 /** The up escalator from the ground floor: where it starts, its length and its rise, metres. */
 const UP = { x: -21.93, z: -0.88, run: 11.93, rise: 5.5 } as const;
@@ -17,17 +17,19 @@ export const MALL: readonly FilmShot[] = [
     query: 'view=escalator&panel=off&hour=14',
     seconds: 4,
     at: (t) => {
-      const him = 3.6 + t * PACE;
+      const him = 3.4 + t * PACE;
       const chair = him + 0.8;
+      const down = 8.6 - t * PACE;
+      /* Between the two rails, ahead of them, going up as they do. */
+      const lens = 7.6 + t * PACE * 0.7;
       return {
-        cam: glide(
-          { pos: [-11.4, 6.2, -3.4], look: [-17.4, 2.7, -0.7], fov: 44 },
-          { pos: [-12.6, 5.6, -2.9], look: [-16.2, 3.0, -0.8], fov: 40 },
-          t,
-          0,
-          4,
-        ),
-        chair: { at: [UP.x + chair, heightAt(chair), UP.z], turn: -90 },
+        light: { fill: 1.4 },
+        cam: {
+          pos: [UP.x + lens, heightAt(lens) + 1.25, UP.z + 0.12],
+          look: [UP.x + him + 0.4, heightAt(him) + 0.75, UP.z],
+          fov: 46,
+        },
+        chair: { at: [UP.x + chair, heightAt(chair), UP.z], turn: 90 },
         cast: [
           {
             id: 'freeloader',
@@ -38,6 +40,15 @@ export const MALL: readonly FilmShot[] = [
             clip: t < 2.4 ? 'hands-hips' : null,
             face: 'proud',
             look: [UP.x + chair, heightAt(chair) + 0.4, UP.z],
+          },
+          {
+            id: 'bosslady',
+            x: UP.x + down,
+            y: heightAt(down),
+            z: -UP.z,
+            facing: -90,
+            face: 'suspicious',
+            look: [UP.x + chair, heightAt(chair) + 0.5, UP.z],
           },
         ],
       };

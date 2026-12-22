@@ -2,7 +2,8 @@
 
 import { ease, glide, sitting, type FilmShot } from '../shot.ts';
 
-const SPOT = { x: -20, y: -1.68, z: -42.4, turn: 190 } as const;
+/** Out past the wet sand, where the water comes over the chair's feet. */
+const SPOT = { x: -20, y: -1.84, z: -46, turn: 190 } as const;
 
 /** The end of the mole, the lit harbour before him. Its height is read off the drawn stone. */
 const QUAY = { x: 97.5, y: 0.6, z: -102.6, turn: 45 } as const;
@@ -40,7 +41,19 @@ export const COAST: readonly FilmShot[] = [
           4.4,
         ),
         chair,
-        cast: [actor],
+        cast: [
+          actor,
+          {
+            id: 'student',
+            x: SPOT.x - 2.6,
+            y: SPOT.y + 0.08,
+            z: SPOT.z + 1.9,
+            facing: 125,
+            clip: 'hands-hips',
+            face: 'surprised',
+            look: [SPOT.x, SPOT.y + 0.6, SPOT.z],
+          },
+        ],
       };
     },
   },

@@ -65,14 +65,26 @@ export const LAKE: readonly FilmShot[] = [
       return {
         outdoor: true,
         cam: glide(
-          { pos: [39.2, 1.95, 40.6], look: [37.4, 1.2, 35.2], fov: 38 },
-          { pos: [50.1, 4.75, 44.4], look: [43.2, 2.5, 41.6], fov: 44 },
+          { pos: [40.2, 1.85, 39.5], look: [38, 1.25, 35], fov: 44 },
+          { pos: [49.6, 4.1, 44.2], look: [44.4, 2.95, 42.4], fov: 44 },
           t,
           0.3,
           3.6,
         ),
         chair,
-        cast: [actor],
+        cast: [
+          actor,
+          {
+            id: 'caretaker',
+            x: 45.2,
+            y: 2.8,
+            z: 45.5,
+            facing: 110,
+            clip: 'hands-hips',
+            face: 'suspicious',
+            look: [END.x, END.y + 0.5, END.z],
+          },
+        ],
       };
     },
   },

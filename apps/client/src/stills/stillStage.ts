@@ -71,6 +71,8 @@ export interface StageChair {
    * It rides on the head itself, so it nods when he does; `at` is not used.
    */
   readonly on?: { readonly id: CharacterId; readonly up: number; readonly back: number };
+  /** A lamp of its own from above, so that the eye finds it in a dark room: its power, colour and height. */
+  readonly lit?: { readonly power: number; readonly color: string; readonly height: number };
 }
 
 /** A ploughed ridge of snow, for the foreground of a winter street. */

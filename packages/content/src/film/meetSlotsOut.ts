@@ -58,9 +58,12 @@ const STAIR_BILL: readonly Blocking[] = [
   },
 ];
 
+/** A step along the wall from the door, not on the same mat as the other two. */
+const GYM_WAITS: PlanPoint = [DOOR_3B[0] - 0.7, DOOR_3B[1]];
+
 const STAIR_GYM: readonly Blocking[] = [
-  { from: 0, to: 2.2, at: DOOR_3B, facing: 0 },
-  { from: 2.2, to: 5.4, path: [DOOR_3B, [12.0, 2.7], [11.2, 2.2]] },
+  { from: 0, to: 2.2, at: GYM_WAITS, facing: 0 },
+  { from: 2.2, to: 5.4, path: [GYM_WAITS, [12.0, 2.7], [11.2, 2.2]] },
   { from: 5.4, to: 8.6, at: [11.2, 2.2], look: 'nurse', clip: 'pose-flex', expression: 'smug' },
   {
     from: 8.6,

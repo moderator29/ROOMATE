@@ -139,7 +139,7 @@ export const GREEN_BENCHES: readonly { readonly at: GreenPoint; readonly look: n
 
 /** Low lanterns along the walk and the water: warm pools by night, dark lawns between. */
 export const GREEN_LANTERNS: readonly GreenPoint[] = [
-  [12.4, -2.9],
+  [16.5, -3.9],
   [17.6, 5.2],
   [21.4, -12],
   [30, 14.6],
@@ -215,21 +215,21 @@ export const GREEN_BOARDS = {
  */
 export const GREEN_WINTER = {
   /** The one hole in the ice. */
-  hole: { at: [28.8, 3.3], radius: 1.45 },
+  hole: { at: [30.3, 3.3], radius: 2 },
   queue: {
     /** From the hole back up the lawn to the walk, where the tail of it stands. */
     line: [
-      [27.6, 3.1],
-      [25.4, 2.7],
-      [22.9, 1.8],
-      [20.2, 0.9],
-      [16.6, 0.75],
-      [13, 0.8],
-      [9.6, 1.12],
-      [6, 1.38],
-      [2.4, 1.42],
+      [29.5, 5],
+      [27.6, 5.7],
+      [24.8, 5.1],
+      [21.4, 3.7],
+      [17.8, 2.5],
+      [13.6, 1.75],
+      [9.8, 1.4],
+      [6, 1.42],
+      [2.2, 1.42],
     ],
-    ducks: 23,
+    ducks: 24,
     /** Metres kept between two ducks, out of respect. */
     apart: 1.16,
     /** Seconds each gets in the bath. */
@@ -239,8 +239,10 @@ export const GREEN_WINTER = {
   },
   /** How much quicker the tubs go round on skates, and how high the blades lift them, metres. */
   skates: { quicker: 1.9, lift: 0.13 },
+  /** What the ice closed over: a sock, one of a pair, as always. */
+  sock: { at: [27.7, -0.5], turn: 0.7 },
   /** The raccoon somebody made out of snow. */
-  snowcoon: { at: [7.4, -1.65], look: 0.35 },
+  snowcoon: { at: [8.4, 2.75], look: -0.2 },
   /** The band, each in his block of ice: where on the bandstand, and what he was playing. */
   band: [
     { x: -1.1, z: 1.25, plays: 'horn' },

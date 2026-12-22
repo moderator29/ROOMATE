@@ -22,7 +22,7 @@ import { Winter } from '../winter/Winter.tsx';
 import { addBoathouse } from './boathouse.ts';
 import { emptyKit, stand } from './build.ts';
 import { GrassNear } from './GrassNear.tsx';
-import { CASTS, GREEN_KEYS, greenMaterials, lightMaterials, MIRRORS } from './greenMaterials.ts';
+import { CASTS, GREEN_KEYS, greenMaterials, lightMaterials, mirrors } from './greenMaterials.ts';
 import { GreenLife } from './GreenLife.tsx';
 import {
   ahead,
@@ -57,6 +57,7 @@ function useLand(night: number, winter: boolean): React.JSX.Element {
     return [['lawn', lawn] as const, ...built.filter(([key]) => key !== 'lawn')];
   }, [winter]);
   const materials = useMemo(() => greenMaterials(winter), [winter]);
+  const mirrored = useMemo(() => mirrors(winter), [winter]);
   useEffect(() => {
     lightMaterials(materials, night);
   }, [materials, night]);
@@ -78,7 +79,7 @@ function useLand(night: number, winter: boolean): React.JSX.Element {
         geometry === null ? null : (
           <mesh
             key={key}
-            name={MIRRORS.has(key) ? MIRRORED : `green-${key}`}
+            name={mirrored.has(key) ? MIRRORED : `green-${key}`}
             geometry={geometry}
             material={materials[key]}
             castShadow={CASTS.has(key)}

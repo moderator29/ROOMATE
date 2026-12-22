@@ -551,6 +551,35 @@ function queueRope(kit: Kit): void {
   });
 }
 
+/** A striped sock under the ice: its colours seen through a hand's depth of it. */
+function sock(kit: Kit): void {
+  const at = greenPoint(W.sock.at);
+  const through = new Color('#4f8f98');
+  const dye = (colour: string): Color => new Color(colour).lerp(through, 0.42);
+  stand(kit, at.x, G.water.level + 0.006, at.z, greenBearing(W.sock.turn), (own) => {
+    for (let k = 0; k < 6; k++) {
+      own.crisp.box(
+        [0, 0, 0.1 + k * 0.075],
+        [0.2 - (k === 5 ? -0.02 : 0), 0.002, 0.075],
+        dye(k % 2 === 0 ? '#d23f34' : '#f7f0e0'),
+      );
+    }
+    for (let k = 0; k < 4; k++) {
+      own.crisp.box(
+        [0.05 + k * 0.075, 0, 0.01],
+        [0.075, 0.002, 0.19 - k * 0.012],
+        dye(k % 2 === 0 ? '#f7f0e0' : '#d23f34'),
+      );
+    }
+    const toe = new CylinderGeometry(0.075, 0.075, 0.002, 12);
+    toe.translate(0.32, 0, 0.01);
+    own.crisp.add(toe, dye('#f0b64a'));
+    const heel = new CylinderGeometry(0.085, 0.085, 0.0021, 12);
+    heel.translate(-0.02, 0.0002, 0.03);
+    own.crisp.add(heel, dye('#f0b64a'));
+  });
+}
+
 /** The band, each in his block, with what he was playing; and the notice on the rail. */
 function frozenBand(kit: Kit): void {
   const islet = greenPoint(G.islet.at);
@@ -635,14 +664,14 @@ export function addWinterPark(kit: Kit): void {
   stand(kit, at.x, groundAt(at.x, at.z), at.z, greenBearing(Math.PI + W.snowcoon.look), snowcoon);
   /* Whoever built him walked off the path, round him twice, and home across the lawn. */
   rackOfPrints(kit, [
-    [5.6, -0.9],
-    [6.6, -2.4],
-    [8, -2.6],
-    [8.5, -1.7],
-    [7.9, -2.9],
-    [5.8, -3.3],
-    [2.6, -4.4],
-    [-3, -8],
+    [6.3, 2],
+    [7.5, 3.5],
+    [8.9, 3.6],
+    [9.4, 2.6],
+    [8.8, 3.9],
+    [6.4, 4.8],
+    [3, 6.6],
+    [-3, 9.5],
   ]);
   /* And feet up and down the walk itself, where the snow is packed. */
   rackOfPrints(kit, [
@@ -653,13 +682,14 @@ export function addWinterPark(kit: Kit): void {
     [15, -1.3],
   ]);
   rackOfPrints(kit, [
-    [2.4, 2.6],
-    [6, 5.4],
-    [12, 6.6],
-    [18.4, 10],
+    [-1, -1.6],
+    [4, -4.6],
+    [11, -6],
+    [17.6, -9.4],
   ]);
   duckPrints(kit);
   smallRoofs(kit);
   queueRope(kit);
   frozenBand(kit);
+  sock(kit);
 }

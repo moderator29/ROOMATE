@@ -169,11 +169,17 @@ const FRAGMENT = /* glsl */ `
     #ifdef FROZEN
     {
       /* One hole, with a ragged lip; the rest is ice. */
-      float edge = length(p - uHole.xy) - uHole.z - (iceNoise(p * 2.3) - 0.5) * 0.34;
+      float edge = length(p - uHole.xy) - uHole.z - (iceNoise(p * 2.3) - 0.5) * 0.4;
       float frozen = smoothstep(-0.03, 0.05, edge);
       float drift = iceNoise(p * 0.21) * 0.6 + iceNoise(p * 0.63 + 4.0) * 0.28 + iceNoise(p * 2.4) * 0.12;
-      float snowed = smoothstep(0.5, 0.66, drift + 0.16 * smoothstep(3.0, 0.4, d));
-      vec3 deepIce = mix(vec3(0.30, 0.46, 0.56), vec3(0.50, 0.66, 0.74), iceNoise(p * 0.45 + 9.0));
+      /* Wind has swept it: snow only in ragged drifts, and thicker by the bank. */
+      float snowed = smoothstep(0.62, 0.7, drift + 0.2 * smoothstep(2.6, 0.2, d));
+      /* Black where it is thin, by the hole and out in the middle; blue-green where it is thick. */
+      float thick = clamp(iceNoise(p * 0.16 + 9.0) * 0.75 + iceNoise(p * 0.7 + 2.0) * 0.25 + 0.12, 0.0, 1.0)
+        * smoothstep(0.2, 2.6, edge);
+      vec3 deepIce = mix(vec3(0.015, 0.075, 0.095), vec3(0.16, 0.42, 0.47), thick);
+      /* Bubbles caught on the way up. */
+      deepIce += vec3(0.16, 0.22, 0.23) * step(0.93, iceNoise(p * 9.0)) * thick;
       /* Cracks: long wandering lines, whiter where two meet. */
       vec2 bend = p + vec2(iceNoise(p * 0.5), iceNoise(p * 0.5 + 7.0)) * 2.6;
       float c1 = abs(iceNoise(bend * 0.24) - 0.5);
@@ -192,17 +198,20 @@ const FRAGMENT = /* glsl */ `
           cut += smoothstep(0.045, 0.0, abs(off - 0.27)) + smoothstep(0.045, 0.0, abs(off + 0.27));
         }
       }
-      vec3 ice = mix(deepIce, vec3(0.80, 0.87, 0.92), clamp(cracks + min(cut, 1.0) * 0.55, 0.0, 1.0));
+      vec3 ice = mix(deepIce, vec3(0.78, 0.92, 0.95), clamp(cracks * 0.9 + min(cut, 1.0) * 0.78, 0.0, 1.0));
       ice = mix(ice, vec3(0.88, 0.92, 0.96), snowed);
-      vec3 lit = ice * uIceLight;
+      /* Ice keeps the red out of what it gives back, whatever the sun's colour. */
+      vec3 cold = mix(uIceLight, vec3(0.86, 1.0, 1.06) * dot(uIceLight, vec3(0.3, 0.59, 0.11)), 0.8);
+      vec3 lit = ice * mix(cold, uIceLight, snowed);
       /* Polished between the drifts: the park is still in it, softly. */
       vec2 still = vMirror.xy / vMirror.w + (vec2(iceNoise(p * 5.0), iceNoise(p * 5.0 + 3.0)) - 0.5) * 0.006;
       vec3 sheen = texture2D(uReflection, clamp(still, 0.002, 0.998)).rgb;
-      lit = mix(lit, sheen, (1.0 - snowed) * mix(0.12, 0.5, pow(1.0 - clamp(view.y, 0.0, 1.0), 3.0)));
+      lit = mix(lit, sheen, (1.0 - snowed) * mix(0.05, 0.34, pow(1.0 - clamp(view.y, 0.0, 1.0), 3.0)));
       /* The lip of the hole: broken white, wet underneath. */
-      float lip = smoothstep(0.26, 0.04, edge) * frozen;
-      lit = mix(lit, vec3(0.93, 0.97, 1.0) * uIceLight, lip * 0.75);
-      colour = mix(colour * mix(1.0, 0.55, smoothstep(-0.35, 0.0, edge)), lit, frozen);
+      float lip = smoothstep(0.2, 0.09, edge) * frozen;
+      lit = mix(lit, vec3(0.90, 0.97, 1.0) * uIceLight, lip);
+      vec3 bath = mix(vec3(0.01, 0.075, 0.09) * uIceLight, colour, 0.34);
+      colour = mix(bath * mix(1.0, 0.5, smoothstep(-0.3, 0.0, edge)), lit, frozen);
     }
     #endif
 

@@ -96,7 +96,7 @@ function shaped(x: number, z: number): number {
 
 /** The ground is a grid: even over the park, opening out towards the horizon. */
 export const GRID = (() => {
-  const step = 2.4;
+  const step = 3;
   const axis = (min: number, max: number): number[] => {
     const out: number[] = [];
     for (let v = min; v <= max; v += step) out.push(v);
@@ -557,7 +557,7 @@ export interface GreenPerson extends P {
 }
 
 /** The park's board beside the walk. */
-export const BOARD = { at: [8.2, 2.3], look: Math.PI + 0.2 } as const;
+export const BOARD = { at: [8.2, -1.72], look: Math.PI - 0.16 } as const;
 
 /** The bandstand: which way it opens, off the arrival's own bearing, and how high its floor is. */
 export const BANDSTAND = { look: Math.PI, floor: G.islet.height + 0.53 } as const;
@@ -815,11 +815,11 @@ export function greenPlumes(winter: boolean): readonly Plume[] {
     x: HOLE.x,
     z: HOLE.z,
     y: G.water.level,
-    puffs: 9,
-    life: 4,
-    rise: 0.9,
-    size: 0.8,
-    thick: 0.3,
+    puffs: 16,
+    life: 5,
+    rise: 1.7,
+    size: 1.15,
+    thick: 0.42,
   });
   return out;
 }

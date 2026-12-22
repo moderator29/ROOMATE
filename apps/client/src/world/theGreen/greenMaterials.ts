@@ -101,15 +101,11 @@ export const GREEN_KEYS: readonly GreenKey[] = [
 ];
 
 /** What the lake shows. Cups, louvres, petals and the banks are too small or too low to be missed in it. */
-export const MIRRORS: ReadonlySet<GreenKey> = new Set([
-  'boards',
-  'tiles',
-  'stone',
-  'planks',
-  'plain',
-  'glow',
-  'signs',
-]);
+export function mirrors(winter: boolean): ReadonlySet<GreenKey> {
+  const big: GreenKey[] = ['boards', 'tiles', 'stone', 'planks', 'glow', 'signs'];
+  /* Ice gives back shapes, not window bars. */
+  return new Set(winter ? big : [...big, 'plain']);
+}
 
 /** Which materials throw a shadow: the ground takes them and throws none. */
 export const CASTS: ReadonlySet<GreenKey> = new Set([
@@ -275,9 +271,9 @@ function trodden(gravel: MeshStandardMaterial): MeshStandardMaterial {
         /* glsl */ `
         #include <color_fragment>
         vec2 walked = vDistrictWorld.xz;
-        float lie = districtNoise(walked * 1.15) * 0.5 + districtNoise(walked * 3.3) * 0.32 + districtNoise(walked * 11.0) * 0.18;
-        float snowOn = smoothstep(0.4, 0.56, lie);
-        float slushOn = smoothstep(0.3, 0.44, lie) * (1.0 - snowOn);
+        float lie = districtNoise(walked * 0.95) * 0.62 + districtNoise(walked * 3.3) * 0.24 + districtNoise(walked * 15.0) * 0.14;
+        float snowOn = smoothstep(0.3, 0.325, lie);
+        float slushOn = smoothstep(0.2, 0.25, lie) * (1.0 - snowOn);
         diffuseColor.rgb *= 0.62;
         diffuseColor.rgb = mix(diffuseColor.rgb, ${vec(slush)}, slushOn * 0.8);
         diffuseColor.rgb = mix(diffuseColor.rgb, ${vec(packed)} * (0.9 + 0.1 * districtNoise(walked * 26.0)), snowOn);`,

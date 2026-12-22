@@ -8,7 +8,7 @@
  * down. It never draws a line across ground that is not built.
  */
 
-import type { GuidePoint } from './area.js';
+import { apartM, type GuidePoint } from './area.js';
 import { driveRoute, type CarPose, type DriveRoute } from './drive.js';
 import type { DriveNet } from './lanes.js';
 import { footRoute, type FootRoute, type WalkGuide } from './walk.js';
@@ -47,7 +47,7 @@ export function planTrip(
     const ride: TripLeg = { kind: 'ride', from: from.area, to: landing.area };
     /* A journey into a room ends there: there is no street left to walk. */
     const there = landing.area === to.area ? planOf(to.area) : null;
-    if (there === null) return [ride];
+    if (there === null || apartM(landing.at, to.at) < 0.01) return [ride];
     const walk = footRoute(there.walk, landing.at, to.at);
     return walk === null ? null : [ride, walk];
   }

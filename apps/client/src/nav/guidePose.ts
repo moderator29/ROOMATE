@@ -6,10 +6,11 @@
  * beside the ref. Nothing is copied and nothing re-renders: the maps read
  * the same numbers the feet do.
  *
- * At the wheel `x` and `z` must be the car's.
+ * At the wheel the car says where it is (`driveFeed.ts`), and that wins.
  */
 
 import { useEffect } from 'react';
+import { driveNow } from './driveFeed.ts';
 
 export interface GuidePose {
   readonly x: number;
@@ -21,18 +22,40 @@ export interface GuidePose {
 export type GuidePoseRef = { readonly current: GuidePose };
 
 let lent: GuidePoseRef | null = null;
+const wheel = { x: 0, z: 0, facing: 0 };
+/** Where the feet were said to be while he drove. Null on foot. */
+let feet: { readonly x: number; readonly z: number } | null = null;
+
+/** Lends a pose to the maps; the function given back takes it away again. */
+export function lendPose(pose: GuidePoseRef): () => void {
+  lent = pose;
+  return () => {
+    if (lent === pose) lent = null;
+  };
+}
 
 /** Lend the player's motion to the maps for as long as this is mounted. */
 export function useGuidePose(motion: GuidePoseRef): void {
-  useEffect(() => {
-    lent = motion;
-    return () => {
-      if (lent === motion) lent = null;
-    };
-  }, [motion]);
+  useEffect(() => lendPose(motion), [motion]);
 }
 
-/** Where the player is now, or null before anybody has said. */
+/** Where the player is now, or null before anybody has said. Read it, do not keep it. */
 export function poseNow(): GuidePose | null {
-  return lent?.current ?? null;
+  const drive = driveNow();
+  const foot = lent?.current ?? null;
+  if (drive.driving) {
+    feet = foot === null ? null : { x: foot.x, z: foot.z };
+    wheel.x = drive.x;
+    wheel.z = drive.z;
+    wheel.facing = drive.heading;
+    return wheel;
+  }
+  /*
+   * Just out of the car. His feet are written by the next step he takes, and
+   * until then they still say where he got in, which may be streets away: the
+   * car's place holds until they move.
+   */
+  if (feet !== null && foot !== null && foot.x === feet.x && foot.z === feet.z) return wheel;
+  feet = null;
+  return foot;
 }

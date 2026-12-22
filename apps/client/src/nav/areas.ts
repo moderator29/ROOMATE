@@ -31,6 +31,7 @@ import {
   type GuideSpot,
 } from '@roomate/sim';
 import { DOORS, REGISTRY } from '../map/registry.ts';
+import { targetFor } from '../map/travelWorld.ts';
 import { roomArea } from './indoors.ts';
 import { coastObstacles } from '../world/coast/play/coastGround.ts';
 import { MARKET_ROW_LAYOUT } from '../world/marketRowLayout.ts';
@@ -64,6 +65,7 @@ function marketRow(): GuideArea {
     crossings: pedCrossings(roads),
     parked: MARKET_ROW_LAYOUT.dressing.filter((item) => item.kind === 'car'),
     landmarks: namedDoors(SEED_DISTRICT),
+    streetNames: new Map(),
   };
 }
 
@@ -83,6 +85,7 @@ function towerQuay(): GuideArea {
         ? []
         : [{ name: plot.shop.name, x: door.x, z: door.z }];
     }),
+    streetNames: new Map(),
   };
 }
 
@@ -104,6 +107,7 @@ function gullPoint(): GuideArea {
         z: (platform.edgeZ + platform.backZ) / 2,
       },
     ],
+    streetNames: new Map(),
   };
 }
 
@@ -147,9 +151,13 @@ export function guidePlan(id: string): GuidePlan | null {
 export function spotOf(place: string): GuideSpot | null {
   const district = ancestorOfKind(place, 'district');
   if (district === null) return null;
-  const plan = GUIDED_AREAS.includes(district) ? guidePlan(district) : null;
   const record = REGISTRY.byId.get(place);
-  if (plan === null) return record === undefined ? null : { area: place, at: record.point };
+  const plan = GUIDED_AREAS.includes(district) ? guidePlan(district) : null;
+  if (plan === null) {
+    /* No street to stand on: it is the room a journey there ends in. */
+    const room = targetFor(place);
+    return room === null ? null : { area: room.place, at: room.landing };
+  }
   const origin = cityPointOf(REGISTRY.places, district);
   const door = DOORS.get(place) ?? null;
   if (door !== null && district === SEED_DISTRICT) return { area: district, at: door };
@@ -157,4 +165,19 @@ export function spotOf(place: string): GuideSpot | null {
   const local: GuidePoint = { x: city.x - origin.x, z: city.z - origin.z };
   const at = nearestOpen(plan.walk, local);
   return at === null ? null : { area: district, at };
+}
+
+/** The street a point of the city is on, in that street's own metres. Null between them. */
+export function streetUnder(at: GuidePoint): GuideSpot | null {
+  for (const id of GUIDED_AREAS) {
+    const area = REGISTRY.places.has(id) ? guideArea(id) : null;
+    if (area === null) continue;
+    const origin = cityPointOf(REGISTRY.places, id);
+    const local = { x: at.x - origin.x, z: at.z - origin.z };
+    const { minX, maxX, minZ, maxZ } = area.solid.arena;
+    if (local.x >= minX && local.x <= maxX && local.z >= minZ && local.z <= maxZ) {
+      return { area: id, at: local };
+    }
+  }
+  return null;
 }

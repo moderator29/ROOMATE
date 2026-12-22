@@ -22,14 +22,16 @@ export interface GuideStep {
   readonly at: GuidePoint;
   /** A place at the corner, when one is near enough to steer by. */
   readonly by: string | null;
+  /** The street turned into, when it has a name. */
+  readonly onto: string | null;
 }
 
-function placeBy(area: GuideArea, at: GuidePoint, not: string | null): string | null {
+function placeBy(area: GuideArea, at: GuidePoint): string | null {
   let name: string | null = null;
   let least: number = GUIDE_TURN.landmarkM;
   for (const mark of area.landmarks) {
     const metres = apartM(at, mark);
-    if (metres >= least || mark.name === not) continue;
+    if (metres >= least) continue;
     least = metres;
     name = mark.name;
   }
@@ -76,7 +78,7 @@ function footSteps(area: GuideArea, route: FootRoute): readonly GuideStep[] {
       const t = meets(a, b, c, d);
       if (t === null) continue;
       const at = { x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t };
-      steps.push({ say: 'cross', along: walked + span * t, at, by: null });
+      steps.push({ say: 'cross', along: walked + span * t, at, by: null, onto: null });
     }
     walked += span;
     /* The bend here, taking in every small bend close behind it. */
@@ -98,7 +100,7 @@ function footSteps(area: GuideArea, route: FootRoute): readonly GuideStep[] {
     if (angle >= GUIDE_TURN.leastRad) {
       const right = -comes.z * goes.x + comes.x * goes.z > 0;
       const say = angle >= GUIDE_TURN.backRad ? 'back' : right ? 'right' : 'left';
-      steps.push({ say, along: walked, at: b, by: placeBy(area, b, null) });
+      steps.push({ say, along: walked, at: b, by: placeBy(area, b), onto: null });
       walked += bent;
       k = far;
     }
@@ -119,6 +121,7 @@ export function stepsOf(
     along,
     at: end,
     by: to,
+    onto: null,
   };
   const steps =
     route.kind === 'foot'
@@ -126,7 +129,15 @@ export function stepsOf(
       : route.turns.flatMap((turn): readonly GuideStep[] =>
           turn.way === 'straight'
             ? []
-            : [{ say: turn.way, along: turn.along, at: turn.at, by: placeBy(area, turn.at, null) }],
+            : [
+                {
+                  say: turn.way,
+                  along: turn.along,
+                  at: turn.at,
+                  by: placeBy(area, turn.at),
+                  onto: area.streetNames.get(turn.onto) ?? null,
+                },
+              ],
         );
   return [...[...steps].sort((a, b) => a.along - b.along), last];
 }

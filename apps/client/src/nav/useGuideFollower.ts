@@ -10,9 +10,10 @@
 import { useEffect } from 'react';
 import { GUIDE_COPY, GUIDE_FOLLOW, MINI_MAP } from '@roomate/content';
 import { follow, footRoute, planTrip, startFollowing, stepsOf } from '@roomate/sim';
+import { usePin } from '../map/pins.ts';
 import { useDriving } from '../state/driving.ts';
 import { guideArea, guidePlan } from './areas.ts';
-import { guideNow, useGuide } from './guideStore.ts';
+import { guideNow, guideToPin, useGuide } from './guideStore.ts';
 import { poseNow, type GuidePose } from './guidePose.ts';
 import { doorTowards } from './indoors.ts';
 
@@ -89,6 +90,19 @@ export function useGuideFollower(place: string): void {
   const target = useGuide((s) => s.target);
   const driving = useDriving((s) => s.riding !== null);
   const drivingId = useDriving((s) => s.riding?.vehicleId ?? null);
+
+  useEffect(
+    () =>
+      usePin.subscribe((now, was) => {
+        if (now.pin !== was.pin) guideToPin(now.pin);
+      }),
+    [],
+  );
+  /* A pin dropped while no map was on screen. */
+  useEffect(() => {
+    const { pin } = usePin.getState();
+    if (pin !== null && useGuide.getState().target === null) guideToPin(pin);
+  }, []);
 
   useEffect(() => {
     if (target === null) return;

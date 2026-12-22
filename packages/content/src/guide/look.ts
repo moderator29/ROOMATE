@@ -8,7 +8,7 @@ export type MiniMapMode = 'foot' | 'drive';
 
 export const MINI_MAP = {
   /** Metres from the middle of the map to its edge. */
-  reachM: { foot: 32, drive: 58 },
+  reachM: { foot: 42, drive: 62 },
   /** Indoors a room fills it: metres either side of him, at most. */
   roomReachM: 7,
   /** Marks keep this far in from the map's edge, clear of its round corners. */
@@ -31,7 +31,7 @@ export const MINI_MAP = {
 
 /** Paw prints on the pavement on foot, chevrons down the lane at the wheel. */
 export const GUIDE_TRAIL = {
-  foot: { everyM: 0.95, sizeM: 0.46, sideM: 0.17, startM: 1.3, aheadM: 26 },
+  foot: { everyM: 0.95, sizeM: 0.6, sideM: 0.2, startM: 1.3, aheadM: 26 },
   drive: { everyM: 4.2, sizeM: 1.5, sideM: 0, startM: 6, aheadM: 90 },
   most: 32,
   /** Metres over which the trail comes up from nothing at each end. */

@@ -14,6 +14,8 @@ export const GUIDE_COPY = {
     park: { near: 'Park here', by: 'Park for {by}' },
     arrive: { near: 'Straight on', by: '{by}' },
   },
+  /** A turn into a street that has a name; without one the corner's place is said. */
+  into: '{turn} into {street}',
   /** On the card once the way has been worked out again. */
   again: 'New way. Nobody saw.',
   parked: 'Park up. Then walk.',

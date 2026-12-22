@@ -25,7 +25,7 @@ export interface MiniFrame {
   readonly tokens: MapTokens;
   readonly way: readonly GuidePoint[];
   readonly end: GuidePoint | null;
-  readonly cars: readonly (GuidePoint & { readonly facing: number })[];
+  readonly cars: readonly (GuidePoint & { readonly heading: number })[];
   readonly places: readonly (GuidePoint & { readonly colour: string })[];
   readonly driving: boolean;
 }
@@ -124,7 +124,7 @@ export function paintMini(ctx: CanvasRenderingContext2D, frame: MiniFrame): void
   }
   for (const car of frame.cars) {
     const spot = placeOn(frame, car, inset);
-    drawCar(ctx, spot.x, spot.y, spot.on ? 20 : 16, Math.PI - car.facing + bearing, tokens.car);
+    drawCar(ctx, spot.x, spot.y, spot.on ? 20 : 16, Math.PI - car.heading + bearing, tokens.car);
   }
   if (frame.end !== null) {
     const spot = placeOn(frame, frame.end, inset);

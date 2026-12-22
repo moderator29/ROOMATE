@@ -45,6 +45,8 @@ export interface GuideArea {
   /** Cars already standing at the kerb. */
   readonly parked: readonly GuidePoint[];
   readonly landmarks: readonly GuideLandmark[];
+  /** Street names by road segment. A segment missing here has no name yet. */
+  readonly streetNames: ReadonlyMap<string, string>;
 }
 
 /** Everything a body must keep out of, in one set. */

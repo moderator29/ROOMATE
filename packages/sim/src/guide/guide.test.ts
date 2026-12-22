@@ -57,6 +57,7 @@ const AREA: GuideArea = {
   crossings: [{ a: { x: -40, z: 6.5 }, b: { x: -40, z: -6.5 } }],
   parked: [{ x: 30, z: 4.6 }],
   landmarks: [{ name: 'The Corner', x: -13, z: 11 }],
+  streetNames: new Map([['s', 'South Street']]),
 };
 
 const guide = walkGuide(AREA);
@@ -129,7 +130,10 @@ describe('at the wheel', () => {
     expect(route.park.x).toBeCloseTo(-4.6);
     expect(route.park.facing).toBeCloseTo(0);
     expect(stepsOf(AREA, route, 'The Shed').map((step) => step.say)).toEqual(['right', 'park']);
-    expect(must(stepsOf(AREA, route, null)[0]).by).toBe('The Corner');
+    expect(must(stepsOf(AREA, route, null)[0])).toMatchObject({
+      by: 'The Corner',
+      onto: 'South Street',
+    });
   });
 
   test('turns round when the car points the other way', () => {

@@ -20,6 +20,7 @@ export function roomArea(place: string): GuideArea | null {
     crossings: [],
     parked: [],
     landmarks: [],
+    streetNames: new Map(),
   };
 }
 

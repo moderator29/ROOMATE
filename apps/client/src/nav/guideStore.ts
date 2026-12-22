@@ -19,10 +19,10 @@ import {
   type GuideSpot,
   type GuideStep,
 } from '@roomate/sim';
+import { usePin, type MapPin } from '../map/pins.ts';
 import { REGISTRY } from '../map/registry.ts';
 import { targetFor } from '../map/travelWorld.ts';
-import { useDriving } from '../state/driving.ts';
-import { guidePlan, spotOf } from './areas.ts';
+import { guidePlan, spotOf, streetUnder } from './areas.ts';
 
 export interface GuideTarget {
   readonly kind: 'place' | 'pin' | 'car';
@@ -55,8 +55,8 @@ export interface GuideStore {
   readonly toPlace: (place: string) => boolean;
   /** Drop a pin, in the metres of the street it is on. False over water or out of the world. */
   readonly toPoint: (area: string, at: GuidePoint) => boolean;
-  /** Back to where a car was left. False when it was never moved. */
-  readonly toCar: (vehicleId: string, area: string) => boolean;
+  /** Back to a car standing on a street (`useParkedVehicles`). */
+  readonly toCar: (car: GuidePoint, area: string) => boolean;
   readonly stop: () => void;
 }
 
@@ -98,16 +98,29 @@ export const useGuide = create<GuideStore>((set) => {
       return aim({ kind: 'pin', name: GUIDE_COPY.pin, spot, landing: spot });
     },
 
-    toCar: (vehicleId, area) => {
-      const at = useDriving.getState().left[vehicleId];
-      if (at === undefined) return false;
-      const spot = { area, at: { x: at.x, z: at.z } };
+    toCar: ({ x, z }, area) => {
+      const spot = { area, at: { x, z } };
       return aim({ kind: 'car', name: GUIDE_COPY.car, spot, landing: spot });
     },
 
     stop: () => {
       guideNow.following = null;
       set({ ...NOWHERE, target: null });
+      /* The big map's pin is this target's own mark, so it comes up with it. */
+      if (usePin.getState().pin !== null) usePin.getState().lift();
     },
   };
 });
+
+/** The pin dropped on any map becomes the target; lifting it ends the showing. */
+export function guideToPin(pin: MapPin | null): void {
+  const { toPlace, toPoint, stop, target } = useGuide.getState();
+  if (pin === null) {
+    if (target !== null && target.kind !== 'car') stop();
+    return;
+  }
+  const place = pin.place === null ? undefined : REGISTRY.byId.get(pin.place)?.place;
+  if (place !== undefined && toPlace(place)) return;
+  const street = streetUnder(pin.at);
+  if (street === null || !toPoint(street.area, street.at)) stop();
+}

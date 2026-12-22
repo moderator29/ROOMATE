@@ -18,6 +18,9 @@ import { Joystick } from '../../input/Joystick.tsx';
 import { useInput } from '../../input/useInput.ts';
 import type { Motion } from '../../scene/motion.ts';
 import { streetDoorstep } from '../../world/marketRowLayout.ts';
+import { useGameStore } from '../../game/store.ts';
+import { WorldWarmUp } from '../../perf/WorldWarmUp.tsx';
+import { debugHour } from '../../perf/stats.ts';
 import { usePlace } from '../../world/place/placeStore.ts';
 import { GuideTrail } from '../GuideTrail.tsx';
 import { SlotMap } from '../MiniMap.tsx';
@@ -48,6 +51,10 @@ export function NavHarness(): React.JSX.Element {
 
   useEffect(() => {
     usePlace.getState().placeAt(SEED_DISTRICT, start);
+    /* The game's own loop is not running here, so the hour asked for is put on its clock. */
+    useGameStore
+      .getState()
+      .patch({ clock: { day: 2, minuteOfDay: Math.round((debugHour() ?? 14) * 60) } });
     const to = query.get('to');
     if (to !== null) useGuide.getState().toPlace(`${SEED_DISTRICT}/${to}`);
   }, [start]);
@@ -63,6 +70,7 @@ export function NavHarness(): React.JSX.Element {
           focusRef={focus}
           motionRef={motion}
         >
+          <WorldWarmUp />
           <GuideTrail />
         </StreetScene>
       </Suspense>

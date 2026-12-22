@@ -15,7 +15,6 @@ import { cityPointOf, nextStep, type GuideStep } from '@roomate/sim';
 import { useGameStore } from '../game/store.ts';
 import { lightAt, paletteAt } from '../map/draw/colours.ts';
 import { REGISTRY } from '../map/registry.ts';
-import { useDriving } from '../state/driving.ts';
 import { useRouter } from '../state/router.ts';
 import { cx } from '../ui/cx.ts';
 import {
@@ -32,6 +31,7 @@ import {
 import { usePlace } from '../world/place/placeStore.ts';
 import { weatherToday } from '../world/weatherNow.ts';
 import { GUIDED_AREAS, guideArea } from './areas.ts';
+import { useParkedVehicles, type ParkedVehicle } from './driveFeed.ts';
 import { poseNow } from './guidePose.ts';
 import { guideNow, useGuide, type GuideStatus } from './guideStore.ts';
 import { paintMini, wayLeft } from './paintMini.ts';
@@ -48,6 +48,7 @@ const ICONS: Readonly<Record<GuideStep['say'], IconComponent>> = {
   arrive: ArrowUp,
 };
 
+const NO_CARS: readonly ParkedVehicle[] = [];
 const accentToken = (filter: PlaceCategory): string => `--m-accent-${filter}`;
 const fill = (line: string, key: string, value: string): string => line.replace(`{${key}}`, value);
 
@@ -65,7 +66,12 @@ export function sayStep(step: GuideStep, inM: number): { far: string; words: str
           : Math.round(near / 10) * 10;
   return {
     far: metres === 0 ? GUIDE_COPY.now : fill(GUIDE_COPY.metres, 'metres', String(metres)),
-    words: step.by === null ? copy.near : fill(copy.by, 'by', step.by),
+    words:
+      step.onto !== null
+        ? fill(fill(GUIDE_COPY.into, 'turn', copy.near), 'street', step.onto)
+        : step.by === null
+          ? copy.near
+          : fill(copy.by, 'by', step.by),
   };
 }
 
@@ -111,8 +117,7 @@ function Map({
 }): React.JSX.Element {
   useGuideFollower(place);
   const go = useRouter((s) => s.go);
-  const left = useDriving((s) => s.left);
-  const ridingId = useDriving((s) => s.riding?.vehicleId ?? null);
+  const parked = useParkedVehicles();
   const target = useGuide((s) => s.target);
   const door = useGuide((s) => s.door);
   const route = useGuide((s) => s.route);
@@ -186,11 +191,7 @@ function Map({
         : [],
     );
   }, [place, street]);
-  const cars = useMemo(
-    () =>
-      street ? Object.entries(left).flatMap(([id, pose]) => (id === ridingId ? [] : [pose])) : [],
-    [left, ridingId, street],
-  );
+  const cars = street ? parked : NO_CARS;
 
   useEffect(() => {
     const face = canvas.current;

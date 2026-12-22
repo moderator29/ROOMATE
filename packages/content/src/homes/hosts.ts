@@ -114,7 +114,7 @@ export const HOME_HOSTS: readonly HomeHostDef[] = [
     door: { place: LARKHILL_CLOSE, objectId: FERN_CLOSE_DOORS.glasshouse },
     /* Up half the night with the app, and out by half past eight. */
     asleep: [[3, 7]],
-    welcomeAt: { x: 2.15, z: 8.1, facing: -110 },
+    welcomeAt: { x: 2, z: 6.9, facing: -57 },
     doorway: GLASSHOUSE_DOOR,
     seat: { objectId: 'sofa-long', index: 1, from: { x: 4.255, z: 4.05, facing: 180 } },
     guests: [

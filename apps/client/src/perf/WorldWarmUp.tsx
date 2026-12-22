@@ -119,11 +119,16 @@ interface Using {
   at: number;
 }
 
-export function WorldWarmUp(): null {
+interface WorldWarmUpProps {
+  /** False in a canvas with no post stack: a shader is built for where it is drawn. */
+  readonly post?: boolean;
+}
+
+export function WorldWarmUp({ post = true }: WorldWarmUpProps): null {
   const gl = useThree((state) => state.gl);
   const scene = useThree((state) => state.scene);
   const camera = useThree((state) => state.camera);
-  const { settings } = useGraphicsTier();
+  const throughPost = useGraphicsTier().settings.post && post;
   const step = useRef<Step>('files');
   const startedAt = useRef(0);
   const playerAt = useRef<number | null>(null);
@@ -212,7 +217,7 @@ export function WorldWarmUp(): null {
    * three.js writes a different program for each.
    */
   async function build(): Promise<void> {
-    const target = settings.post ? new WebGLRenderTarget(1, 1, { type: HalfFloatType }) : null;
+    const target = throughPost ? new WebGLRenderTarget(1, 1, { type: HalfFloatType }) : null;
     const before = gl.getRenderTarget();
     gl.setRenderTarget(target);
     const built = gl.compileAsync(scene, camera);
@@ -264,7 +269,7 @@ export function WorldWarmUp(): null {
     batch.drawn = null;
     batch.at = now;
     batches.nextBatch();
-    if (settings.post) holdDrawing(false);
+    if (throughPost) holdDrawing(false);
     else gl.render(scene, camera);
   }
 

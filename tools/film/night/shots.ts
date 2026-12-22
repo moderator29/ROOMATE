@@ -315,6 +315,7 @@ const ROW: FilmShot = {
   page: 'index.html',
   query: `${STREET}&at=home-kerb&spot=6,18.9,270&hour=17.05`,
   seconds: 3.2,
+  player: { id: 'gymbro', coins: 60, name: 'Gym Bro' },
   hands: [{ kind: 'stick', t: 0.3, until: 3.1, lean: [0, -1] }],
 };
 
@@ -358,11 +359,14 @@ const OUT: FilmShot = {
  * second car's three doorways, one raccoon each.
  */
 const DOORS = [13.65, 19.85, 26.05] as const;
+/** Far down the line. */
+const GONE = 400;
 const TRAIN: FilmShot = {
   id: 'last-train',
   stage: 'acted',
   page: 'rail.html',
-  query: 'view=platform&panel=off&hour=0&minute=24',
+  /* The doors start to close at 4.9 s and the train pulls out at 6.9 s (`tailwayPlatformShow`). */
+  query: 'view=platform&panel=off&hour=0&minute=25.4',
   ...staged({
     seconds: 8,
     stage: {
@@ -372,12 +376,26 @@ const TRAIN: FilmShot = {
         actor('freeloader', DOORS[2], -51.7, 180, { face: 'giggle' }),
         actor('gymbro', DOORS[1], -54.9, 0, { face: 'gasp' }),
       ],
+      /* It got on without him. */
+      food: [{ id: 'his-bag', good: 'duffel-bag', x: DOORS[1] - 0.62, y: 0, z: -51.65, turn: 12 }],
     },
+    onTime: true,
     said: [
       { id: 'F2-14', t: 0.4 },
       { id: 'F2-16', t: 2.85 },
     ],
-    beats: [{ t: 5.9, cast: { gymbro: { face: 'sad', clip: null } } }],
+    beats: [
+      {
+        t: 5.9,
+        cast: {
+          gymbro: { face: 'sad' },
+          /* Out of sight behind the lens, they would stand in the air as the train goes. */
+          boss: { z: GONE },
+          billpayer: { z: GONE },
+          freeloader: { z: GONE },
+        },
+      },
+    ],
     cuts: [
       { t: 0, from: lens([15.6, 1.15, -56.2], [13.75, 0.85, -51.9], 36) },
       {
@@ -403,6 +421,8 @@ const MAP: FilmShot = {
   query: `${STREET}&at=home-kerb&spot=60,18.9,90&hour=0.4`,
   seconds: 7,
   across: 390,
+  /* The taxi's 43 really leave the purse. */
+  player: { id: 'gymbro', coins: 60, name: 'Gym Bro' },
   hands: [
     { kind: 'tap', t: 0.4, on: byId('go-slot') },
     { kind: 'tap', t: 2.6, on: byId(`mark-${LARKHILL}`) },
@@ -457,6 +477,41 @@ const GLASS = 'set=flat&home=glasshouse&outside=winter';
 const seated = (id: Parameters<typeof actor>[0], thing: string, seat: number): typeof OWL =>
   actor(id, 0, 0, 0, { on: { home: 'glasshouse', thing, seat } });
 
+/** His bag in the armchair by the fire, as it got there first. */
+const BAG_SEAT = {
+  id: 'his-bag',
+  good: 'duffel-bag',
+  x: 1.45,
+  y: 0.46,
+  z: 2.35,
+  turn: 90,
+} as const;
+/** Everybody but him, helpless about something we came in too late for. */
+const HOME_CREW = [
+  { ...seated('techbro', 'chair-woven-2', 0), face: 'giggle' },
+  { ...seated('boss', 'sofa-long', 0), face: 'cheeky', clip: 'seated-talk' },
+  { ...seated('billpayer', 'sofa-long', 1), face: 'giggle' },
+  { ...seated('freeloader', 'sofa-return', 0), face: 'giggle' },
+] as const;
+
+const BAG: FilmShot = {
+  id: 'bag-has-a-chair',
+  stage: 'acted',
+  page: 'stills.html',
+  query: `${GLASS}&hour=0.7`,
+  ...staged({
+    seconds: 4.2,
+    stage: {
+      cast: [...HOME_CREW, actor('gymbro', 2.95, 1.3, 305, { face: 'deadpan' })],
+      food: [BAG_SEAT],
+    },
+    cuts: [
+      { t: 0, from: lens([3.5, 1.1, 1.05], [1.5, 0.62, 2.7], 42) },
+      { t: 2, from: lens([1.75, 0.95, 3.0], [2.95, 0.95, 1.3], 34) },
+    ],
+  }),
+};
+
 const AFTERS: FilmShot = {
   id: 'afters',
   stage: 'acted',
@@ -466,12 +521,11 @@ const AFTERS: FilmShot = {
     seconds: 4.8,
     stage: {
       cast: [
-        { ...seated('techbro', 'chair-woven-2', 0), face: 'giggle' },
-        { ...seated('boss', 'sofa-long', 0), face: 'cheeky', clip: 'seated-talk' },
-        { ...seated('billpayer', 'sofa-long', 1), face: 'giggle' },
-        { ...seated('gymbro', 'chair-woven-1', 0), face: 'giggle' },
-        { ...seated('freeloader', 'sofa-return', 0), face: 'giggle' },
+        ...HOME_CREW,
+        /* The bag kept the chair. */
+        { ...seated('gymbro', 'sofa-return', 1), face: 'giggle' },
       ],
+      food: [BAG_SEAT],
     },
     cuts: [
       {
@@ -550,6 +604,7 @@ export const SHOTS: readonly FilmShot[] = [
   UNREAD,
   TRAIN,
   MAP,
+  BAG,
   AFTERS,
   WALK,
   KEY,

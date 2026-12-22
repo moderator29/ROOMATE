@@ -136,6 +136,8 @@ export interface Staged {
    * his legs go by the ground he really covers, so no foot slides.
    */
   readonly walks?: Readonly<Partial<Record<Who, readonly [number, number]>>>;
+  /** The station's clock runs with the shot, from the minute in its address. */
+  readonly onTime?: boolean;
   /** The second the phone's flash goes off: three frames up and out. */
   readonly flash?: number;
 }
@@ -170,6 +172,7 @@ export function staged({
   said = [],
   walks = {},
   flash,
+  onTime,
 }: Staged): {
   readonly seconds: number;
   readonly at: (t: number) => StillSpec;
@@ -186,6 +189,7 @@ export function staged({
       return {
         ...spec,
         cam,
+        ...(onTime === true ? { station: t } : {}),
         ...(lit === 0
           ? {}
           : { light: { ...spec.light, fill: (spec.light?.fill ?? 0) + FLASH.fill * lit } }),

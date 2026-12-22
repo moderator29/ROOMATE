@@ -29,7 +29,7 @@ export interface BootProgressOptions {
  * It does *not* measure the 3D: nothing on this screen asks for any, and
  * reading three.js's loading manager here put 235 KB of it in the first
  * download to count to zero. The way into the flat measures its own files
- * (`app/worldLoad.ts`).
+ * (`perf/worldLoad.ts`).
  */
 export function useBootProgress({ minimumMs = 1500 }: BootProgressOptions = {}): BootProgress {
   const [fontsDone, setFontsDone] = useState(false);

@@ -110,6 +110,11 @@ export function WorldWarmUp(): null {
 
   const letGo = useRef<() => void>(() => undefined);
 
+  /* Asking each shader for its errors makes the page wait for it to finish: only while developing. */
+  useEffect(() => {
+    gl.debug.checkShaderErrors = import.meta.env.DEV;
+  }, [gl]);
+
   useEffect(() => {
     startedAt.current = performance.now();
     filesBefore.current = { loaded: files.loaded, total: files.total };

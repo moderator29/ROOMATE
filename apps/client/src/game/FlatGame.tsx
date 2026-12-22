@@ -739,7 +739,7 @@ export function FlatGame({
               focusRef={focus}
               motionRef={motion}
             >
-              <WorldWarmUp />
+              <WorldWarmUp key={place} />
               <PlayPresence motion={motion} projector />
               <StoryArc from={motion} />
             </StreetScene>

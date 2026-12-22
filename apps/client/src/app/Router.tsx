@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { STAND_IN_MODEL, getCharacter } from '@roomate/content';
 import { ToastHost, cx } from '../ui/index.ts';
 import { SaveNotice } from '../screens/parts/SaveNotice.tsx';
 import { BootScreen } from '../screens/BootScreen.tsx';
@@ -21,6 +22,7 @@ import { useEscapeBack } from '../state/useEscapeBack.ts';
 import type * as FlatModule from '../screens/FlatScreen.tsx';
 import type * as MenusModule from '../screens/menus.ts';
 import { usePlayerIn } from '../perf/playerFirst.ts';
+import { preloadModel } from '../perf/preloadModel.ts';
 import { loadChunk, whenIdle } from '../platform/loadChunk.ts';
 import styles from './Router.module.css';
 import '../shell/motion.css';
@@ -39,7 +41,11 @@ import '../shell/material.css';
 const loadFlat = (): Promise<typeof FlatModule> =>
   loadChunk(() => import('../screens/FlatScreen.tsx'));
 
-const FlatScreen = lazy(async () => ({ default: (await loadFlat()).FlatScreen }));
+const FlatScreen = lazy(async () => {
+  /* His model beside the code, not after it: it is the one the player waits for. */
+  preloadModel(getCharacter(useProfile.getState().characterId)?.model ?? STAND_IN_MODEL);
+  return { default: (await loadFlat()).FlatScreen };
+});
 
 /** The kerb draws the street's cars, so it loads the fleet only when a player goes to it. */
 const KerbScreen = lazy(async () => {

@@ -109,6 +109,8 @@ interface CrowdProps {
    * left out or 0, nobody. One instanced mesh, one draw call (`umbrella.ts`).
    */
   readonly umbrellas?: number;
+  /** How far over its owner's ground each shadow lies, where there are no kerbs to clear. */
+  readonly shadeMetres?: number;
   /** Raccoons on bikes, posed and drawn in the same far draw (`rideLink.ts`). */
   readonly ride?: RideLink | undefined;
 }
@@ -330,6 +332,7 @@ function CrowdDrawn({
   castRef,
   lite,
   umbrellas = 0,
+  shadeMetres = GROUND_SHADOW.heightMetres,
   ride,
   settled,
 }: CrowdProps & {
@@ -659,7 +662,7 @@ function CrowdDrawn({
       s.rotation.identity();
       s.position.set(
         info.at.x - GROUND_SHADOW.offsetMetres,
-        ground + GROUND_SHADOW.heightMetres,
+        ground + shadeMetres,
         info.at.z - GROUND_SHADOW.offsetMetres,
       );
       const patch = GROUND_SHADOW.radiusMetres * girth * (height / FIGURE_HEIGHT_M / 1.3);

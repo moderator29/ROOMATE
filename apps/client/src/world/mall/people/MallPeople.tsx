@@ -212,6 +212,7 @@ export function MallPeople({
         viewerRef={viewerRef}
         rolesRef={rolesRef}
         lite={lite}
+        shadeMetres={0.012}
       />
       {bagged.length === 0 ? null : (
         <instancedMesh

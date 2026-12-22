@@ -2,20 +2,22 @@ import { createElement as h, lazy, Suspense, type ComponentType } from 'react';
 import { act, createRoot } from '@react-three/fiber';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { WebGLRenderer } from 'three';
+import { GRAPHICS_TIERS } from '@roomate/content';
 import { PlaceComing } from './PlaceComing.tsx';
 import { WorldWarmUp } from './WorldWarmUp.tsx';
 import { useWorldLoad } from './worldLoad.ts';
+
+/* What the device can carry is not the question here. */
+vi.mock('../render/graphicsTier.ts', () => ({
+  useGraphicsTier: () => ({ settings: GRAPHICS_TIERS.low }),
+}));
 
 beforeEach(() => {
   vi.useFakeTimers();
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
   vi.stubGlobal('requestAnimationFrame', () => 0);
   vi.stubGlobal('cancelAnimationFrame', () => undefined);
-  vi.stubGlobal('window', {
-    setInterval: setInterval,
-    clearInterval: clearInterval,
-    matchMedia: () => ({ matches: false, addEventListener: () => undefined }),
-  });
+  vi.stubGlobal('window', { setInterval, clearInterval });
 });
 afterEach(() => {
   vi.unstubAllGlobals();

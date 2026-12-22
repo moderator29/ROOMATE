@@ -43,6 +43,7 @@ import {
   holdDrawing,
   placeOnItsWay,
   setWarming,
+  worldFailed,
   worldProgress,
   worldReady,
 } from './worldLoad.ts';
@@ -65,7 +66,7 @@ function listen(): void {
   listening = true;
   const manager = DefaultLoadingManager;
   /* Whoever listened first still hears. three's types call these set; they start out undefined. */
-  const { onStart, onProgress, onLoad }: Partial<typeof manager> = manager;
+  const { onStart, onProgress, onLoad, onError }: Partial<typeof manager> = manager;
   manager.onStart = (url, loaded, total): void => {
     files.loading = true;
     onStart?.(url, loaded, total);
@@ -79,6 +80,10 @@ function listen(): void {
     files.loading = false;
     files.quietSince = performance.now();
     onLoad?.();
+  };
+  manager.onError = (url): void => {
+    worldFailed();
+    onError?.(url);
   };
 }
 listen();

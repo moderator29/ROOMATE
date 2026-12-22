@@ -31,7 +31,7 @@ const STREET_SKY = {
  * shop fronts along the horizon and the glow of the streetlamps above, so a
  * parked car's clearcoat carries a line of light instead of reading as clay.
  */
-const NIGHT_STREET_SKY = {
+export const NIGHT_STREET_SKY = {
   key: 'fleet-street-night',
   width: 64,
   height: 32,
@@ -57,15 +57,19 @@ export interface VehicleFleetProps {
   readonly handle: FleetHandle;
   /** Kinds to build before the first frame: a showroom, never a street. */
   readonly prepare?: readonly VehicleKindId[];
-  /** Which street the paint reflects when the scene has no environment of its own. */
-  readonly sky?: 'day' | 'night';
+  /**
+   * Which street the paint reflects when the scene has no environment of its
+   * own: `paintSkyAt` of the hour. Always said: left out, it was a noon sky,
+   * and every car on the road was white at night.
+   */
+  readonly sky: 'day' | 'night';
 }
 
 export function VehicleFleetMesh({
   capacity,
   handle,
   prepare,
-  sky = 'day',
+  sky,
 }: VehicleFleetProps): React.JSX.Element {
   const fleet = useMemo(() => new VehicleFleet(capacity), [capacity]);
   const { vehicleDetail } = useGraphicsTier().settings;

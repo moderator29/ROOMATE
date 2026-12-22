@@ -15,9 +15,6 @@ import { describe, expect, it } from 'vitest';
 const SRC = resolve(import.meta.dirname, '../../apps/client/src');
 const THE_R = 'M9 17V7h3.6a3 3 0 0 1 0 6H9m3.4 0 2.9 4';
 
-/** Still on the crowned coin, waiting for their own lane. This list only gets shorter. */
-const STILL_CROWNED = ['screens/parts/Coins.tsx'];
-
 const read = (path: string): string => readFileSync(join(SRC, path), 'utf8');
 const sources = readdirSync(SRC, { recursive: true, encoding: 'utf8' }).filter(
   (path) => /\.(tsx?|css)$/.test(path) && !/\.test\.tsx?$/.test(path),
@@ -43,6 +40,6 @@ describe('one coin', () => {
     const pictured = sources.filter((path) =>
       /[\w/-]*coin[\w-]*\.(?:svg|png|webp|jpg)/i.test(read(path)),
     );
-    expect(pictured.sort()).toEqual(STILL_CROWNED);
+    expect(pictured).toEqual([]);
   });
 });

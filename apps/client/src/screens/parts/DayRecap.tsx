@@ -24,8 +24,8 @@ import {
 import { WeekRecap } from './WeekRecap.tsx';
 import { useComedyView } from '../../comedy/useComedyView.ts';
 import { actorName } from '../../comedy/names.ts';
-import { Coin } from '../../kit/index.ts';
 import styles from './DayRecap.module.css';
+import { CoinMark } from './Coins.tsx';
 
 export interface DayRecapProps {
   /** Leaves the flat for the shell. The recap is the natural place to stop. */
@@ -66,7 +66,7 @@ function Row({
       </span>
       <span className={styles.rowLabel}>{label}</span>
       <span className={styles.rowValue}>
-        {coin ? <Coin className={styles.coin} /> : null}
+        {coin ? <CoinMark size={18} /> : null}
         {value}
       </span>
       {hint === undefined ? null : <span className={styles.rowHint}>{hint}</span>}

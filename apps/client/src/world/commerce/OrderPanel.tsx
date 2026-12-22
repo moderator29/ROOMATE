@@ -27,7 +27,7 @@ import { cx } from '../../ui/cx.ts';
 import { playSound } from '../../audio/index.ts';
 import { useCounterOrder } from '../../state/counterOrder.ts';
 import { useToasts } from '../../state/toasts.ts';
-import promptStyles from '../venue/prompt.module.css';
+import { PromptPill } from '../venue/PromptPill.tsx';
 import styles from '../venue/counter.module.css';
 import orderStyles from './order.module.css';
 
@@ -43,31 +43,23 @@ export function OrderPrompt({ slot, clock, onOpen }: OrderPromptProps): React.JS
   if (brand === undefined) return null;
   const open = isOpenAt(brand.hours, clock.minuteOfDay);
   return (
-    <button
-      type="button"
-      className={cx(promptStyles.prompt, !open && promptStyles.shut)}
-      data-testid="order-prompt"
-      data-brand={brand.id}
-      data-open={open ? 'yes' : 'no'}
-      onClick={() => {
-        tap();
-        onOpen(slot);
-      }}
-    >
-      <span className={promptStyles.icon}>
-        {open ? (
+    <PromptPill
+      icon={
+        open ? (
           <Utensils size={20} strokeWidth={2.6} aria-hidden />
         ) : (
           <Clock size={20} strokeWidth={2.6} aria-hidden />
-        )}
-      </span>
-      <span className={promptStyles.text}>
-        <span>{brand.name}</span>
-        <span className={promptStyles.note}>
-          {open ? 'Order here' : `Opens at ${clockLabel(brand.hours.opens)}`}
-        </span>
-      </span>
-    </button>
+        )
+      }
+      label={brand.name}
+      note={open ? 'Order here' : `Opens at ${clockLabel(brand.hours.opens)}`}
+      shut={!open}
+      testId="order-prompt"
+      data={{ 'data-brand': brand.id, 'data-open': open ? 'yes' : 'no' }}
+      onPress={() => {
+        onOpen(slot);
+      }}
+    />
   );
 }
 

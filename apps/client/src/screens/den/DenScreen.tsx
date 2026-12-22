@@ -24,6 +24,7 @@ import { ProgressRing } from '../../hud/ProgressRing.tsx';
 import { useJar } from '../../state/jar.ts';
 import { useProfile } from '../../state/profile.ts';
 import { useRouter } from '../../state/router.ts';
+import { canSendCoin } from '../../state/sendCoin.ts';
 import { wipeSave } from '../../state/wipe.ts';
 import { useHudSlot } from '../../hud/hudSlots.ts';
 import { useToasts } from '../../state/toasts.ts';
@@ -317,7 +318,7 @@ export function DenScreen(): React.JSX.Element {
         <div className={styles.sheet}>
           <ul className={styles.lines}>
             {[
-              t('den.safety.one'),
+              ...(canSendCoin() ? [t('den.safety.one')] : []),
               t('den.safety.two'),
               t('den.safety.three'),
               t('den.safety.four'),

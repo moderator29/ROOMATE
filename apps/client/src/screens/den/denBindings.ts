@@ -19,6 +19,7 @@
 
 import { DEN, type DenRow } from '@roomate/content';
 import type { Route } from '../../state/router.ts';
+import { canSendCoin } from '../../state/sendCoin.ts';
 import {
   GRAPHICS_QUALITIES,
   REACH_CHOICES,
@@ -205,9 +206,13 @@ export interface DenPresence {
 
 const ONLY_WITH: Readonly<Record<string, keyof DenPresence>> = { nosy: 'nosy' };
 
+/** Settings about who may send or ask: nothing to set while nobody can. */
+const SENDING_ROWS: ReadonlySet<string> = new Set(['whoCanSend', 'whoCanAsk']);
+
 /** Whether this row can be drawn for a player today. */
 export function isWired(row: DenRow): boolean {
   if (row.id in NOT_YET) return false;
+  if (SENDING_ROWS.has(row.id) && !canSendCoin()) return false;
   switch (row.kind) {
     case 'switch':
       return switchKeyFor(row.id) !== undefined;

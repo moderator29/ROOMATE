@@ -11,8 +11,9 @@
  *   fails; or, in the flat with nobody invited, "Play together";
  * - **the keys**, in the top-right corner under the hour — chat and the
  *   live microphone once there is a room, **invite** in the flat, which
- *   copies the link to it, and, under purse B only (`state/purse.ts`),
- *   **Send Coin** while another raccoon is standing in front of you.
+ *   copies the link to it, and, in a build that allows it
+ *   (`state/sendCoin.ts`), **Send Coin** while another raccoon is standing
+ *   in front of you.
  *
  * Bubbles over heads, the speaking rings and the chat sheet ride along,
  * because they are all part of the same thing: other people being here.
@@ -30,6 +31,7 @@ import { timerWork } from './toastTimers.ts';
 import { shareLink } from '../config.ts';
 import { usePlace } from '../../world/place/placeStore.ts';
 import { useGameStore } from '../../game/store.ts';
+import { canSendCoin } from '../../state/sendCoin.ts';
 import { ChatButton } from '../../hud/chat/ChatButton.tsx';
 import { ChatSheet } from '../../hud/chat/ChatSheet.tsx';
 import { LiveMicButton } from '../../hud/chat/LiveMicButton.tsx';
@@ -230,7 +232,7 @@ export function PlayNetBar({ selfAt }: PlayNetBarProps): React.JSX.Element {
             />
           ) : null}
           {/* Offered only to somebody the server says a gift can land with. */}
-          {inFront === null || front?.takesCoin !== true ? null : (
+          {!canSendCoin() || inFront === null || front?.takesCoin !== true ? null : (
             <IconButton
               icon={<Coins size={20} aria-hidden />}
               label={mp('coin.prompt', { name: frontName })}
@@ -248,7 +250,7 @@ export function PlayNetBar({ selfAt }: PlayNetBarProps): React.JSX.Element {
         </>
       ) : null}
       <ChatSheet />
-      <SendCoinSheet to={coinTo} name={coinName} onClose={closeCoin} />
+      {canSendCoin() ? <SendCoinSheet to={coinTo} name={coinName} onClose={closeCoin} /> : null}
       <Toasts />
     </>
   );

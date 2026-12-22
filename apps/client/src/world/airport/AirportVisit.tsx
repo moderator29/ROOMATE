@@ -13,11 +13,11 @@ import { useEffect, useState } from 'react';
 import { PlaneTakeoff, ScanLine, Ticket as TicketIcon } from '../../ui/icons/index.ts';
 import { AIRPORT_FLIGHT_COPY, AIRPORT_GATES, clockLabel } from '@roomate/content';
 import { groupCalledAt, simMinute, type SimClock, type Ticket } from '@roomate/sim';
-import { Sheet, tap } from '../../ui/index.ts';
+import { Sheet } from '../../ui/index.ts';
 import { useToasts } from '../../state/toasts.ts';
 import { useFlight } from '../../state/flight.ts';
 import { playSound } from '../../audio/bus.ts';
-import promptStyles from '../venue/prompt.module.css';
+import { PromptPill } from '../venue/PromptPill.tsx';
 import { flightSpotAt, gateOf, type FlightSpot } from './flightSpots.ts';
 import { BookingBody } from './desk/BookingBody.tsx';
 import styles from './airport.module.css';
@@ -153,23 +153,7 @@ function Prompt({
   readonly testId: string;
   readonly onPress: () => void;
 }): React.JSX.Element {
-  return (
-    <button
-      type="button"
-      className={promptStyles.prompt}
-      data-testid={testId}
-      onClick={() => {
-        tap();
-        onPress();
-      }}
-    >
-      <span className={promptStyles.icon}>{icon}</span>
-      <span className={promptStyles.text}>
-        <span>{label}</span>
-        <span className={promptStyles.note}>{note}</span>
-      </span>
-    </button>
-  );
+  return <PromptPill icon={icon} label={label} note={note} testId={testId} onPress={onPress} />;
 }
 
 /** Along the top while a pass is held: the flight, the seat, the gate and the time. */

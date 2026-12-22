@@ -339,14 +339,6 @@
   }
 }
 
-.coin {
-  --rm-coin: 18px;
-
-  display: inline-block;
-  vertical-align: -3px;
-  margin-right: var(--s-1);
-}
-
 /* The receipts: every movement of the jar, in the order it happened. */
 .receipts {
   display: flex;

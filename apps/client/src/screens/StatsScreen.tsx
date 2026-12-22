@@ -2,13 +2,13 @@ import { DAY_CHORE_TARGET, formatCoinsFull, formatNumber, t } from '@roomate/con
 import { ScreenSheet } from '../shell/ScreenSheet.tsx';
 import { Brush, CalendarCheck, Coins, HandCoins } from '../ui/icons/index.ts';
 import type { ReactNode } from 'react';
-import { Coin } from '../kit/index.ts';
 import { Panel, TabBar, useCountUp, vars } from '../ui/index.ts';
 import { SHELL_TABS } from './navigation.tsx';
 import { useProfile, type PlayerStats } from '../state/profile.ts';
 import { useDayRecap, type DaySummary } from '../state/dayRecap.ts';
 import { isRoute, useRouter } from '../state/router.ts';
 import styles from './StatsScreen.module.css';
+import { CoinMark } from './parts/Coins.tsx';
 
 interface Tile {
   readonly id: string;
@@ -124,7 +124,7 @@ export function StatsScreen(): React.JSX.Element {
                 <span className={styles.dayGrade}>{day.grade}</span>
                 <span className={styles.dayLabel}>{t('events.day.n', { day: day.day })}</span>
                 <span className={styles.dayNote}>
-                  {day.choresDone} / {DAY_CHORE_TARGET} · <Coin className={styles.coin} />
+                  {day.choresDone} / {DAY_CHORE_TARGET} · <CoinMark size={14} />
                   {formatCoinsFull(day.balanceEnd)}
                 </span>
               </li>

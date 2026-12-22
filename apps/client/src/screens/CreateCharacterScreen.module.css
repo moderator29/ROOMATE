@@ -11,6 +11,26 @@
   overflow: hidden;
 }
 
+/*
+ * Moving in. Everything that was his to choose steps back, and he has the
+ * hall to himself.
+ */
+/* The words under him go; the floor still runs down into the ink they sat on. */
+.leaving .pane,
+.leaving .caption > *,
+.leaving .top {
+  opacity: 0;
+  transform: translateY(var(--rm-sp-4));
+  transition:
+    opacity var(--rm-dur-exit) var(--rm-ease-move),
+    transform var(--rm-dur-exit) var(--rm-ease-move);
+  pointer-events: none;
+}
+
+.leaving .top {
+  transform: translateY(calc(-1 * var(--rm-sp-4)));
+}
+
 /* ---------- The stage: the raccoon, large ---------- */
 
 .stage {
@@ -19,18 +39,22 @@
   flex: 1;
   flex-direction: column;
   min-height: 0;
-  padding: calc(var(--safe-top) + var(--rm-sp-2)) var(--rm-sp-2) 0;
+  /* The hall runs to the edges of the screen: he is somewhere, not in a card. */
+  padding: 0;
+}
+
+.hero {
+  border-radius: 0;
 }
 
 .plate {
-  position: relative;
-  flex: 1;
-  min-height: 0;
+  position: absolute;
+  inset: 0;
 }
 
 .top {
   position: absolute;
-  top: var(--rm-sp-3);
+  top: calc(var(--safe-top) + var(--rm-sp-3));
   right: var(--rm-sp-3);
   left: var(--rm-sp-3);
   display: flex;
@@ -48,19 +72,49 @@
   gap: var(--rm-sp-2);
 }
 
-/* Who he is, set wide under the stage. */
+/*
+ * Who he is, set wide on the boards in front of him. The floor goes to the
+ * ink of the choices under it, so the hall has no bottom edge.
+ */
 .caption {
+  position: relative;
   flex: none;
-  padding: var(--rm-sp-3) calc(var(--rm-gutter) - var(--rm-sp-2)) 0;
+  margin-top: auto;
+  padding: var(--rm-sp-12) var(--rm-gutter) var(--rm-sp-1);
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in srgb, var(--rm-surface) 58%, transparent) 38%,
+    color-mix(in srgb, var(--rm-surface) 88%, transparent) 66%,
+    var(--rm-surface) 98%
+  );
+  pointer-events: none;
   animation: named var(--rm-dur-base) var(--rm-ease-out) both;
 }
 
+.count {
+  composes: label from '../kit/type.module.css';
+}
+
+/* Named through the caption, so the colour outranks the type scale's own. */
+.caption .count {
+  color: var(--rm-earned);
+}
+
 .who {
-  composes: title from '../kit/type.module.css';
+  composes: display from '../kit/type.module.css';
+}
+
+/* One size for all eighteen: the longest name stays on one line on a 360 px phone. */
+.caption .who {
+  font-size: calc(var(--rm-fs-display) * 0.82);
 }
 
 .tagline {
   composes: body from '../kit/type.module.css';
+}
+
+.caption .tagline {
   color: var(--rm-text-soft);
 }
 
@@ -83,7 +137,7 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  height: 164px;
+  height: 150px;
   padding: var(--rm-sp-3) 0;
   animation: arrive var(--rm-dur-base) var(--rm-ease-out) both;
 }
@@ -159,23 +213,53 @@
 
 /* ---------- Sideways, tablet on its side, desktop: two panes ---------- */
 
-@media (max-height: 560px), (min-width: 1000px) {
+/*
+ * An upright phone with its keyboard up is short and narrow: it stays one
+ * column, and his name gives its room to the stage.
+ */
+@media (max-height: 560px) and (max-width: 559px) {
+  .caption {
+    display: none;
+  }
+}
+
+@media (max-height: 560px) and (min-width: 560px), (min-width: 1000px) {
   .screen {
     flex-direction: row;
   }
 
-  .stage {
-    padding: calc(var(--safe-top) + var(--rm-sp-3)) 0 calc(var(--safe-bottom) + var(--rm-sp-3))
-      calc(var(--safe-left) + var(--rm-sp-3));
+  /*
+   * The hall's floor goes down into ink under his name, and its near side
+   * into the ink of the choices: no box behind the words, no seam beside them.
+   */
+  .stage::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(to left, var(--rm-surface), transparent 56px),
+      linear-gradient(
+        to top,
+        var(--rm-surface),
+        color-mix(in srgb, var(--rm-surface) 72%, transparent) 14%,
+        transparent 44%
+      );
+    pointer-events: none;
   }
 
-  /* Beside the pane there is room on the plate: the name goes back over its foot. */
+  /* Beside the pane there is room on the plate: the name stands over its foot. */
   .caption {
     position: absolute;
-    bottom: calc(var(--safe-bottom) + var(--rm-sp-6));
-    left: calc(var(--safe-left) + var(--rm-sp-8));
+    bottom: calc(var(--safe-bottom) + var(--rm-sp-4));
+    left: calc(var(--safe-left) + var(--rm-gutter));
+    z-index: 1;
     padding: 0;
-    pointer-events: none;
+    background: none;
+  }
+
+  /* The keys stay over the fade. */
+  .top {
+    z-index: 1;
   }
 
   .pane {
@@ -191,14 +275,18 @@
     min-height: 0;
   }
 
-  /* Beside the stage the faces wrap into rows and the pane scrolls them. */
+  /*
+   * Beside the stage the pane is tall: the faces stand two deep and slide
+   * sideways, so nothing hides under the fold and no band is left empty.
+   */
   .scroller {
-    --rm-choice-w: 92px;
+    --rm-choice-w: 88px;
 
-    flex-wrap: wrap;
-    max-height: 100%;
-    overflow: hidden auto;
-    scroll-snap-type: none;
+    display: grid;
+    flex: none;
+    grid-template-rows: repeat(2, auto);
+    grid-auto-columns: var(--rm-choice-w);
+    grid-auto-flow: column;
   }
 
   /* The key stays put at the foot of the pane; the rows scroll above it. */

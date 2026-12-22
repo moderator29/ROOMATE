@@ -63,7 +63,9 @@ function useArrowKeys<Id extends string>(
     const next = open[(at + step + open.length) % open.length];
     if (next === undefined) return;
     onChange(next.id);
-    ref.current?.querySelector<HTMLElement>(`[data-id="${next.id}"]`)?.focus();
+    ref.current
+      ?.querySelector<HTMLElement>(`[data-id="${next.id}"]`)
+      ?.focus({ preventScroll: true });
   };
   return { ref, onKeyDown };
 }

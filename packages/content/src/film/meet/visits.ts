@@ -28,35 +28,40 @@ const KNOCKS: PlanPoint = [
   DOOR_12A.x,
   DOOR_12A.z + DOOR_12A.half + (KNOCK_REACH_M.billpayer ?? KNOCK_REACH_DEFAULT_M),
 ];
-const RAP = L + 0.7;
+const SHUT = 3;
+/** A door holds shut only for somebody knocking, so he is at it before we look, and starts again. */
+const RAP = SHUT + 0.05;
 
 /** 9. The knock at 12A, and three behind him who are not with him. */
 export const THE_KNOCK = shot('knock', {
   light: 'day',
   interior: TERN_LANDING_12,
+  /* The door is still swinging shut from the last one through it. */
+  lead: SHUT,
   sounds: [{ at: RAP + DOOR_KNOCK_RAPS.soundAt, sound: 'knock', gain: 0.3 }],
   scene: {
-    seconds: L + 3.4,
+    seconds: SHUT + 3.4,
     hour: 11,
     cast: [
       {
         id: 'billpayer',
         blocking: [
-          { from: 0, to: RAP, at: KNOCKS, facing: 180, expression: 'nervous' },
+          { from: 0, to: SHUT, at: KNOCKS, facing: 180, clip: 'door-knock', expression: 'nervous' },
+          { from: SHUT, to: RAP, at: KNOCKS, facing: 180, clip: 'listen', expression: 'nervous' },
           { from: RAP, to: 20, at: KNOCKS, facing: 180, clip: 'door-knock', expression: 'nervous' },
         ],
       },
-      stays('boss', [4.75, 0.75], { look: [8, 2.4], expression: 'smug' }),
-      stays('bosslady', [4.35, 1.45], {
+      stays('boss', [7.15, 0.85], { look: [4.2, 2.6], expression: 'smug' }),
+      stays('bosslady', [7.6, 1.65], {
         look: [6, 0.9],
         clip: 'pose-arms-folded',
         expression: 'side-eye',
       }),
-      stays('freeloader', [5.15, 1.4], { look: [6, 0.4], crumbs: 1, expression: 'hungry' }),
+      stays('freeloader', [6.85, 1.6], { look: [5.7, 0.6], crumbs: 1, expression: 'hungry' }),
     ],
     camera: [
-      { t: 0, target: [5.55, 0.78, 0.75], azimuth: 34, pitch: 12, distance: 3.2, fov: 38 },
-      { t: L + 3.4, target: [5.65, 0.84, 0.7], azimuth: 30, pitch: 11, distance: 2.8, fov: 38 },
+      { t: 0, target: [6.35, 0.76, 0.8], azimuth: -56, pitch: 10, distance: 3.7, fov: 34 },
+      { t: SHUT + 3.4, target: [6.25, 0.82, 0.75], azimuth: -54, pitch: 9, distance: 3.4, fov: 34 },
     ],
   },
 });
@@ -120,12 +125,7 @@ export const THE_FRIDGE = shot('fridge', {
     doors: [{ objectId: 'fridge', opens: L + 0.5, shuts: 99 }],
     cast: [
       stays('nightowl', [5.2, 2.25], { look: [6.2, 4.2], clip: 'talk', expression: 'neutral' }),
-      stays('boss', [6.05, 2.7], { look: 'nightowl', clip: 'listen', expression: 'happy' }),
-      stays('bosslady', [5.65, 3.55], {
-        look: 'nightowl',
-        clip: 'pose-arms-folded',
-        expression: 'deadpan',
-      }),
+      stays('boss', [6.1, 2.5], { look: 'nightowl', clip: 'listen', expression: 'happy' }),
       {
         id: 'freeloader',
         blocking: [

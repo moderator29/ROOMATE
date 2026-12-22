@@ -12,6 +12,8 @@ export interface BodyHere {
   z: number;
   /** On a seat or in a bed: a leaf keeps off him, but he does not hold a door open. */
   resting: boolean;
+  /** Rapping at a door: it stays shut until he has finished. */
+  knocking: boolean;
 }
 
 const here = new Set<BodyHere>();

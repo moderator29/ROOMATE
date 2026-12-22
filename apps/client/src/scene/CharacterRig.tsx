@@ -1002,7 +1002,7 @@ export function CharacterRig({
   const trimmings = CHARACTER_TRIMMINGS[characterId];
   /** Where he stands, for the doors: see `bodiesHere.ts`. */
   const spot = useMemo(
-    () => ({ x: motion.current.x, z: motion.current.z, resting: false }),
+    () => ({ x: motion.current.x, z: motion.current.z, resting: false, knocking: false }),
     [motion],
   );
   useEffect(() => bodyHere(spot), [spot]);
@@ -1018,6 +1018,7 @@ export function CharacterRig({
     spot.x = here.x;
     spot.z = here.z;
     spot.resting = wanted !== null;
+    spot.knocking = here.clip === 'door-knock';
     // The anchor is held after the raccoon lets go of it, so getting up is
     // the settle run backwards from where it was sitting rather than a cut
     // back to the floor.

@@ -25,6 +25,7 @@ import {
   easeSwing,
   inwardReach,
   inwardSide,
+  knockedAt,
   leafAt,
   objectLeaf,
   opensOnApproach,
@@ -36,6 +37,9 @@ import {
 import { bodiesHere } from './bodiesHere.ts';
 import { clearAngle, type FloorSpot } from './leafClear.ts';
 import { fadeNearCamera } from './camera/wallFade.ts';
+
+/** Who a door that is being knocked at opens for. */
+const NOBODY: readonly FloorSpot[] = [];
 
 const DEG = Math.PI / 180;
 
@@ -75,7 +79,14 @@ export function AutoDoors({
     for (const door of list) {
       const swing = swings.current.get(door.id) ?? { open: 0, hold: 0, side: 1 };
       const wasShut = swing.open <= 0;
-      const nearest = advance(swing, door.x, door.z, people, step, AUTO_DOOR);
+      const nearest = advance(
+        swing,
+        door.x,
+        door.z,
+        knockedAt(door, bodies) ? NOBODY : people,
+        step,
+        AUTO_DOOR,
+      );
       if (wasShut && nearest !== null) swing.side = sideOf(door, nearest.x, nearest.z);
       cue(wasShut, swing, door.x, door.z, px, pz);
       swings.current.set(door.id, swing);
@@ -102,7 +113,14 @@ export function AutoDoors({
         continue;
       }
       const wasShut = swing.open <= 0;
-      advance(swing, object.x, object.z, people, step, inwardReach(object));
+      advance(
+        swing,
+        object.x,
+        object.z,
+        knockedAt(object, bodies) ? NOBODY : people,
+        step,
+        inwardReach(object),
+      );
       cue(wasShut, swing, object.x, object.z, px, pz);
       swings.current.set(object.id, swing);
       setApproachOpen(object.id, swing.open);

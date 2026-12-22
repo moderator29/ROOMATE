@@ -121,6 +121,21 @@ export function easeSwing(t: number): number {
   return c * c * (3 - 2 * c);
 }
 
+/** A body this near a doorway's middle is in it, and the door is open whoever is knocking. */
+const IN_DOORWAY_M = 0.35;
+
+/** True while somebody is rapping on this door and nobody is stood in it: it waits for him to finish. */
+export function knockedAt(
+  door: { readonly x: number; readonly z: number },
+  bodies: readonly (FloorSpot & { readonly knocking: boolean })[],
+): boolean {
+  const off = (body: FloorSpot): number => Math.hypot(body.x - door.x, body.z - door.z);
+  return (
+    bodies.some((body) => body.knocking && off(body) < AUTO_DOOR.reach) &&
+    !bodies.some((body) => off(body) < IN_DOORWAY_M)
+  );
+}
+
 /** The door objects somebody may walk up to and go through, by id. */
 const ENTERED = new Set(
   PORTALS.filter(

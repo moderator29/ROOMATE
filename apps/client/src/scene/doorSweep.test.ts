@@ -39,6 +39,7 @@ import {
   easeSwing,
   inwardReach,
   inwardSide,
+  knockedAt,
   leafAt,
   objectLeaf,
   sideOf,
@@ -261,5 +262,15 @@ describe('the household over a day', () => {
     }
     expect(opened).toBeGreaterThan(10);
     expect(worst).toBeGreaterThanOrEqual(MOVEMENT.radius - BRUSH);
+  });
+});
+
+describe('a door being knocked at', () => {
+  const door = { x: 0, z: 0 };
+  const knocker = { x: 0, z: 0.7, knocking: true };
+  it('waits for the knock, unless somebody is stood in it', () => {
+    expect(knockedAt(door, [knocker])).toBe(true);
+    expect(knockedAt(door, [{ ...knocker, knocking: false }])).toBe(false);
+    expect(knockedAt(door, [knocker, { x: 0.1, z: 0, knocking: false }])).toBe(false);
   });
 });

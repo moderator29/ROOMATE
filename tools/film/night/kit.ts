@@ -1,0 +1,143 @@
+/**
+ * What every shot of The City Never Sleeps is written with: a stage that
+ * changes at beats, cuts inside a shot, and a mouth that follows the take.
+ */
+
+import { readFileSync } from 'node:fs';
+import type {
+  StillActor,
+  StillLens,
+  StillSpec,
+} from '../../../apps/client/src/stills/stillStage.ts';
+import { PITCH2_LINES, PITCH2_TAKES } from '../../../packages/content/src/film/pitch2.ts';
+import { specAt, type Beat } from '../../stills/clip.ts';
+import type { Caption, SoundCue } from '../shot.ts';
+
+export type Who = StillActor['id'];
+
+/** Somebody on the stage. Facing in degrees, 0 is +z, 90 is +x. */
+export function actor(
+  id: Who,
+  x: number,
+  z: number,
+  facing: number,
+  rest: Partial<StillActor> = {},
+): StillActor {
+  return { id, x, z, facing, ...rest };
+}
+
+export function lens(pos: StillLens['pos'], look: StillLens['look'], fov: number): StillLens {
+  return { pos, look, fov };
+}
+
+/** A take, by its number, and the second of the shot it starts. */
+export interface Said {
+  readonly id: string;
+  readonly t: number;
+}
+
+/** Levels a second in `lips.json` (`LIP_RATE` in `scene/face/lipFlap.ts`). */
+const LIP_RATE = 60;
+const LIPS = JSON.parse(
+  readFileSync(
+    new URL('../../../apps/client/public/assets/voiceover/lips.json', import.meta.url),
+    'utf8',
+  ),
+) as { readonly takes: Readonly<Record<string, string>> };
+/** Each take's loudness, 0 to 255, a byte a level. */
+const LEVELS = new Map(
+  Object.entries(LIPS.takes).map(([id, packed]) => [id, Buffer.from(packed, 'base64')]),
+);
+
+function lineOf(id: string): { who: string; text: string; seconds: number } {
+  const line = PITCH2_LINES.find((one) => one.id === id);
+  const seconds = PITCH2_TAKES[id];
+  if (line === undefined || seconds === undefined) throw new Error(`No take ${id}`);
+  return { who: line.who, text: line.text, seconds };
+}
+
+/** The most a mouth opens: the founder found the old ones too big. */
+const WIDEST = 0.6;
+
+function mouth(who: string, said: readonly Said[], t: number): number {
+  for (const one of said) {
+    const line = lineOf(one.id);
+    if (line.who !== who || t < one.t || t >= one.t + line.seconds) continue;
+    const level = LEVELS.get(one.id)?.[Math.floor((t - one.t) * LIP_RATE)] ?? 0;
+    return (level / 255) * WIDEST;
+  }
+  return 0;
+}
+
+/** A lens held or moved from `t` on, until the next one cuts in. */
+export interface Cut {
+  readonly t: number;
+  readonly from: StillLens;
+  readonly to?: StillLens;
+}
+
+const ease = (u: number): number => u * u * (3 - 2 * u);
+
+function lensAt(cuts: readonly Cut[], seconds: number, t: number): StillLens {
+  let i = 0;
+  while (cuts[i + 1] !== undefined && t >= (cuts[i + 1]?.t ?? Infinity)) i += 1;
+  const cut = cuts[i];
+  if (cut === undefined) throw new Error('A shot needs a lens');
+  const { from, to = from } = cut;
+  const u = ease(Math.min(1, Math.max(0, (t - cut.t) / ((cuts[i + 1]?.t ?? seconds) - cut.t))));
+  const mix = (a: number, b: number): number => a + (b - a) * u;
+  const point = (a: StillLens['pos'], b: StillLens['pos']): StillLens['pos'] => [
+    mix(a[0], b[0]),
+    mix(a[1], b[1]),
+    mix(a[2], b[2]),
+  ];
+  return {
+    pos: point(from.pos, to.pos),
+    look: point(from.look, to.look),
+    fov: mix(from.fov, to.fov),
+  };
+}
+
+export interface Staged {
+  readonly seconds: number;
+  readonly stage: Omit<StillSpec, 'cam'>;
+  readonly cuts: readonly Cut[];
+  readonly beats?: readonly Beat[];
+  readonly said?: readonly Said[];
+}
+
+/** An acted shot's `at`, and the captions and voices that go with its lines. */
+export function staged({ seconds, stage, cuts, beats = [], said = [] }: Staged): {
+  readonly seconds: number;
+  readonly at: (t: number) => StillSpec;
+  readonly captions: readonly Caption[];
+  readonly sounds: readonly SoundCue[];
+} {
+  return {
+    seconds,
+    at: (t) => {
+      const spec = specAt(stage, beats, t);
+      return {
+        ...spec,
+        cam: lensAt(cuts, seconds, t),
+        ...(spec.cast === undefined
+          ? {}
+          : { cast: spec.cast.map((one) => ({ ...one, talk: mouth(one.id, said, t) })) }),
+      };
+    },
+    captions: said.map(({ id, t }) => {
+      const line = lineOf(id);
+      return {
+        t,
+        until: Math.min(seconds, t + line.seconds + 0.35),
+        who: line.who,
+        text: line.text,
+      };
+    }),
+    sounds: said.map(({ id, t }) => ({
+      t,
+      file: `assets/library/voiceover/${id}.mp3`,
+      voice: true,
+    })),
+  };
+}

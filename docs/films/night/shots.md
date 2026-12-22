@@ -4,15 +4,18 @@ Branch `t23-film-night`, on 4d522a6d1. 24 frames a second, 16:9. First cut 92.9 
 
 ## The story, in five lines
 
-1. Five raccoons live in 3B. At five in the evening they plan a night out. The Night Owl, the one the night belongs to, is asleep on the sofa: "Wake me at the club."
+1. In 3B live the Boss, the Bill-Payer, the Freeloader and the Boss Lady. Two friends have come round for a night out: Gym Bro, and the Night Owl, who works nights, came too early and is asleep on the sofa: "Wake me at the club."
 2. Nobody wakes him. Food on the Row, the rope, the drained pool, the photo. The photo has a gap exactly his size.
 3. It goes wrong at the last train: Gym Bro's bag gets on and he does not. He finds the others on the map, takes a taxi, and walks into a friend's home, where the bag has his chair. The fifth cup stands full.
 4. Four o'clock. No taxis. They walk home in the snow, and nobody has a key.
-5. The door opens from the inside. The Night Owl, wide awake, ready to go out: "Night time. Finally. My hours."
+5. The door opens from the inside, and not by anybody who lives there. The Night Owl, wide awake, ready to go out: "Night time. Finally. My hours."
 
 FOMO is the Night Owl's: the gap, the full cup, the phone that buzzed. The viewer has seen everything he missed. Nothing on screen says so.
 
 ## What is true in the game, checked in its own data
+
+- The Night Owl and Gym Bro are friends, not roommates (`FLATMATES` in `packages/content/src/roommates.ts`). At Glasshouse, Gym Bro is the Tech Bro's guest, which is why his bag is at home there. On an ordinary night the game has the Night Owl awake at Studio 12A; a friend asleep on the flat's sofa is staged for the film.
+- Number 14's street door is one fixed piece and cannot open (`check`). Shot 17 is the flat's own front door, from inside. The four are heard at the street door in shot 16, so shot 16 ends as somebody lets them up and 17 begins on the landing. What stands behind the flat's door is still being looked at.
 
 - The Deep End opens 22:00, on Fairlight Square, about 90 m from Number 14. So the club comes before the train.
 - The friend's home is Glasshouse, Fern Close, Larkhill (host: the Tech Bro, being built by `check`, in until 03:00). The Copper Line runs Riverside Central to Larkhill, last service 00:30. The train we can board today is the Moss Line at platform 3, which goes elsewhere: no board that names the line may be readable in shot 10, or the shot moves to a Copper platform.
@@ -97,3 +100,9 @@ Agreed with `world`: the empty chair and the chair under the mirror ball are the
 | Glasshouse, 00:40 (12, 13) | Real furniture, not blocky. Dark and cold: no lamp, no fire; a faceted yellow blob by the hearth, grey balls over the table                         | 3           |
 
 Not looked at yet: the Row, the stall, the rope, the station, the map upright, the long walk, the step.
+
+## Rules learnt on the stills
+
+- **Faces at eye level.** `proud`, `smug` and `laughing` lean the body back 24 to 36 degrees in all (`EXPRESSION_POSTURE`), made for the game's camera above. From a low lens the face is gone. Here: `cheeky`, `giggle`, `crying-laughing`, `deadpan`, `sleepy`, or the lens goes up.
+- **The player is a raccoon too.** On the street the game draws the player, by default the Boss: he is put down with `spot=` behind the lens, or there are two Bosses.
+- **The pavement with its snow is at 0.17 m**; a staged raccoon stands there, not at 0.

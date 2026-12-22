@@ -78,10 +78,6 @@
 .skip {
   composes: skip from './family.module.css';
   position: relative;
-  width: auto;
-  min-height: 0;
-  padding: 0;
-  font-size: var(--t-small);
   text-decoration: underline;
 }
 
@@ -93,9 +89,12 @@
 
 /* Written against the card, so the glass the skip key composes cannot win. */
 .card .skip {
+  width: auto;
+  min-height: 0;
+  padding: 0;
+  border: 0;
   color: var(--c-device-muted);
   background: transparent;
-  border-color: transparent;
   box-shadow: none;
   backdrop-filter: none;
 }

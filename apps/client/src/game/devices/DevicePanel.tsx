@@ -38,7 +38,13 @@ export function DevicePanel({ game }: DevicePanelProps): React.JSX.Element | nul
   const open = openRoom === roomId;
 
   return (
-    <div className={styles.plate} data-testid="device-panel" data-room={roomId} data-hud-rest="aside">
+    <div
+      className={styles.plate}
+      data-testid="device-panel"
+      data-room={roomId}
+      data-hud-rest="aside"
+      data-due="phone"
+    >
       <button
         type="button"
         className={cx(styles.comfort, air !== undefined && styles[air.band])}

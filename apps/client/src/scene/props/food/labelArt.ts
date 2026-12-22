@@ -358,9 +358,12 @@ export const ART = {
     size: [2, 1],
     draw: (g, w, h) => {
       wash(g, '#e8542f', 0, 0, w, h);
-      raccoon(g, w * 0.16, h * 0.5, h * 0.27);
-      words(g, 'CRUMBS', w * 0.64, h * 0.42, 52, '#fff3d6', w * 0.62);
-      words(g, 'Now with less in it', w * 0.64, h * 0.74, 19, '#fff3d6', w * 0.62, 700);
+      raccoon(g, w * 0.14, h * 0.24, h * 0.18);
+      words(g, 'CRUMBS', w * 0.61, h * 0.24, 52, '#fff3d6', w * 0.66);
+      /* The joke has to be read across a street: two lines, as wide as the box. */
+      wash(g, '#fff3d6', 0, h * 0.46, w, h * 0.54);
+      words(g, 'NOW WITH', w * 0.5, h * 0.6, 40, '#c4281c', w * 0.9);
+      words(g, 'LESS IN IT', w * 0.5, h * 0.85, 40, '#c4281c', w * 0.92);
     },
   },
   cerealBowl: {

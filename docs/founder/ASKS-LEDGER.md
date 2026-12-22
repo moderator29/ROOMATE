@@ -273,8 +273,8 @@ Checked against: base at `0d5c523a` for sections A to K and `52d140b9` for secti
 | ------------- | ---- |
 | done on base  | 28   |
 | done on lane  | 14   |
-| in progress   | 85   |
-| not started   | 52   |
+| in progress   | 88   |
+| not started   | 49   |
 | needs founder | 5    |
 | unverified    | 6    |
 | Total         | 190  |

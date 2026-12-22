@@ -15,8 +15,7 @@
 }
 
 .sign {
-  margin-right: calc(var(--s-1) * -1);
-  color: var(--c-cream-soft);
+  color: inherit;
 }
 
 .hero {

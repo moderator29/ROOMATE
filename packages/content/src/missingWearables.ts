@@ -15,7 +15,11 @@
  * folding umbrella.
  */
 
-import type { WearSlot } from './wearables.js';
+import { catalogueItem } from './catalogue/index.js';
+import { sellableWithoutArt } from './foodWithoutArt.js';
+import { hasOwnObject } from './placeables.js';
+import { wearableFor, type WearSlot } from './wearables.js';
+import { WORN_MODELS } from './wornModels.js';
 
 export interface MissingWearable {
   readonly id: string;
@@ -107,7 +111,25 @@ export const MISSING_WEARABLES: readonly MissingWearable[] = [
 
 const MISSING = new Set(MISSING_WEARABLES.map((entry) => entry.id));
 
-/** Whether a shelf may offer this item: anything except a wearable with no model yet. */
+/** Whether this thing is worn at all, by either list that can say so. */
+function isWornThing(itemId: string): boolean {
+  return wearableFor(itemId) !== undefined || catalogueItem(itemId)?.wearSlot !== undefined;
+}
+
+/**
+ * Whether a shelf or a counter may offer this item.
+ *
+ * - A worn thing needs a fitted model in `WORN_MODELS`: a mesh of boxes that
+ *   shows is not enough to charge for.
+ * - Food and drink are the one exception to "no art, no sale"
+ *   (`foodWithoutArt.ts`): sold as a name and a price, with no picture.
+ * - Everything else needs an object that is truly it (`hasOwnObject`).
+ *
+ * `onSale` in `art.ts` is the same answer for the till, and adds the meals a
+ * brand serves; `art.test.ts` holds the two together.
+ */
 export function forSale(itemId: string): boolean {
-  return !MISSING.has(itemId);
+  if (MISSING.has(itemId)) return false;
+  if (isWornThing(itemId)) return itemId in WORN_MODELS;
+  return sellableWithoutArt(itemId) || hasOwnObject(itemId);
 }

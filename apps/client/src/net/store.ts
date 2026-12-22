@@ -23,6 +23,8 @@ export interface Roommate {
   readonly openTo: Reach;
   /** True while their microphone is on for live voice. */
   readonly liveMic: boolean;
+  /** What they have on: worn item ids joined by a space, so a change is one compare. */
+  readonly worn: string;
 }
 
 export interface Toast {

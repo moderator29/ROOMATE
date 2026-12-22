@@ -1,0 +1,72 @@
+/* The till's own layout. Every colour, size and curve is a kit token. */
+
+.till {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rm-sp-4);
+}
+
+/* The stage fills this box; the box is what has a height. */
+.stage {
+  height: 260px;
+  border-radius: var(--rm-r-l);
+  overflow: hidden;
+}
+
+.picture {
+  display: grid;
+  place-items: center;
+  height: 160px;
+  border-radius: var(--rm-r-l);
+  background: var(--rm-surface-sunken);
+  color: var(--rm-text-soft);
+}
+
+.priceRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--rm-sp-3);
+  flex-wrap: wrap;
+}
+
+.have {
+  composes: small from '../../kit/type.module.css';
+  display: inline-flex;
+  align-items: center;
+  gap: var(--rm-sp-2);
+  color: var(--rm-text-soft);
+}
+
+.shortLine {
+  composes: body from '../../kit/type.module.css';
+  margin: 0;
+  color: var(--rm-warn);
+}
+
+.sums {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  row-gap: var(--rm-sp-3);
+  margin: 0;
+}
+
+.sumLabel {
+  composes: body from '../../kit/type.module.css';
+  color: var(--rm-text-soft);
+}
+
+.sumValue {
+  margin: 0;
+  justify-self: end;
+}
+
+@media (max-height: 560px) {
+  .stage {
+    height: 150px;
+  }
+
+  .picture {
+    height: 110px;
+  }
+}

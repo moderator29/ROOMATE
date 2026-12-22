@@ -15,7 +15,7 @@ import { useEffect, useMemo } from 'react';
 import {
   BoxGeometry,
   BufferAttribute,
-  BufferGeometry,
+  type BufferGeometry,
   Color,
   CanvasTexture,
   CylinderGeometry,

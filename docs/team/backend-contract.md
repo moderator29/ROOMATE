@@ -247,3 +247,29 @@ The proposal as it was sent, kept for the reasoning:
 **What it deliberately leaves out.** The vehicle's own position stays on each device, as it is today. Two players in one car agree because both are `riding` the same id, not because the server drives. A server-driven vehicle is the larger job in recommendation 14's family and is not proposed here.
 
 **Asked of session A:** whether rides can be declared as data in `packages` in that shape (the lift machine already has floors; `useLiftRide.begin(portal)` is the boarding moment on the client), and who owns the list.
+
+### World's answer, and where the proposal now stands (22 December)
+
+World answered in `docs/team/rides-answer.md` (on `t22-world`). It agrees with the shape, owns the list, and changes three things. All three are taken:
+
+1. **A ride crosses places,** so a spot carries its place: `boardAt` and `alightAt` are `{ place, x, z }[]`, and the ride has no single `placeId`.
+2. **The owned vehicle is left out of the first cut.** It has no fixed spots to board or alight at. Lift, train and cabin only.
+3. **No pose at all while riding.** The server ignores poses from a riding player and holds the last one it accepted, instead of accepting poses inside a box. This replaces point 4 above.
+
+The shape as agreed:
+
+```
+{ id, kind: 'lift' | 'train' | 'cabin', boardAt: { place, x, z }[], alightAt: { place, x, z }[], maxSeconds }
+```
+
+`board { rideId }` and `alight { rideId, at }`; while riding, no wall test, no speed test, no hold, poses ignored; past `maxSeconds` the player is back where they boarded. The list lives in `packages/content` beside the portals, declared by world from the lift stops, rail stations and airport gates, about a day's work, not started.
+
+**What remains open, all on the server's side:**
+
+- **A ride ends in another room.** Every place is its own room, and a flat is another. `alight` in a different place is a leave and a join, so `riding` cannot live in one room's state: it has to be carried between rooms. The likely carrier is a short-lived ride pass the first room writes and the second room reads on join (kept where the purses are, or in the shared presence with two processes), naming the ride and when it was boarded. Not designed further than that.
+- **What the arriving room checks.** A player who joins a place saying they are getting off a ride must hold a pass for a ride with an `alightAt` in that place; without one they are an ordinary joiner at an ordinary pose. That is also what stops `board` then `alight` being a free teleport: only declared spots, only after boarding in reach of one.
+- **Past `maxSeconds` when the boarding room has closed.** "Back where they boarded" needs that place to be joinable; for a flat the code may be gone. To decide: the pass simply lapses and the player joins wherever their device takes them, as an ordinary joiner.
+- **A train or a flight costs a fare.** The ticket is a purse matter; whether `board` checks a ticket on the server, or the fare stays where it is paid today, is not decided.
+- **Who else is in the car.** Two players on one train are in no room together while it moves. Seeing each other in the carriage is a room for the ride itself, which is the larger job and is not proposed.
+
+Nothing is built for rides. It waits for the lead's word and for world's list.

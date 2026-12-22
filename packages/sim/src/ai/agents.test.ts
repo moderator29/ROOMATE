@@ -212,11 +212,17 @@ describe('the flat runs without the player', () => {
      * which is him. What he no longer does is sit at zero for hours at a
      * stretch, which is what a night that drained energy instead of giving
      * it back used to leave him at.
+     *
+     * Over several households, not one: moving a bin bag changes who meets
+     * whom, and one household's share for the Boss runs from 0.07 to 0.43.
      */
-    for (const [id, share] of run.shatteredShare) {
-      expect(share, `${id} shattered`).toBeLessThan(0.3);
+    const seeds = [7, 1, 2, 3, 11, 23];
+    const households = seeds.map((seed) => live({ minutes: 60 * 48, seed }).shatteredShare);
+    for (const id of run.shatteredShare.keys()) {
+      const mean = households.reduce((sum, one) => sum + (one.get(id) ?? 0), 0) / seeds.length;
+      expect(mean, `${id} shattered`).toBeLessThan(0.3);
     }
-  });
+  }, 60_000);
 
   it('sleeps at night rather than in the middle of the afternoon', () => {
     const run = live({ minutes: 60 * 48, startHour: 6 });

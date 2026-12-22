@@ -34,7 +34,10 @@ import {
   debit,
   isIncoming,
   type Txn,
+  hasElbowRoom,
   interactSpot,
+  placeIsFree,
+  restFrameFor,
   interactionsForKind,
   restCapacity,
   wholeMinute,
@@ -58,6 +61,7 @@ import {
   settleAnswered,
   stepFlatHold,
   tickComedyDesk,
+  type Reservations,
   type WalletClock,
 } from '@roomate/sim';
 import {
@@ -1212,7 +1216,11 @@ export class HouseRoom extends Room<{ state: HouseState }> {
    * and cannot be used that way. Where it holds none, one holder to a named
    * seat is still kept: see `holds.ts`.
    */
-  protected holdable(objectId: string, verb: ClaimIntent['verb']): Holdable | 'not-that' | null {
+  protected holdable(
+    objectId: string,
+    verb: ClaimIntent['verb'],
+    by = '',
+  ): Holdable | 'not-that' | null {
     const interior = this.interior();
     if (interior === null) return { kind: 'unlisted' };
     const object = interior.objects.find((candidate) => candidate.id === objectId);
@@ -1225,7 +1233,60 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       kind: 'known',
       capacity: def === undefined ? 1 : restCapacity(object, def.anim),
       near: [interactSpot(object), { x: object.x, z: object.z }],
+      // Elbow room is the bodies contract's rule, asked of the same two
+      // functions the flatmates use, never copied here.
+      ...(def === undefined
+        ? {}
+        : {
+            roomAmong: (others: Reservations) =>
+              hasElbowRoom(interior, others, by, object, def.anim),
+            // `who` is typed as a flatmate's character; the list of bodies
+            // already leaves the asker out, so the id only has to be one.
+            clearAt: (seat: number, at: Spot) =>
+              placeIsFree(
+                {
+                  id: characterIdSchema
+                    .catch('boss')
+                    .parse(this.state.players.get(by)?.characterId),
+                  seat,
+                  mover: { x: at.x, z: at.z, facing: 0, speed: 0 },
+                },
+                object,
+                def.anim,
+                this.#bodiesBut(by, interior),
+              ),
+          }),
     };
+  }
+
+  /**
+   * Where everybody else's body is: on the thing they have settled on, or
+   * on their feet where the server last saw them.
+   */
+  #bodiesBut(by: string, interior: InteriorDef): { id: string; x: number; z: number }[] {
+    const bodies: { id: string; x: number; z: number }[] = [];
+    for (const [sessionId, player] of this.state.players) {
+      if (sessionId === by) continue;
+      const hold = [...this.#holds.values()].find(
+        (held) => held.by === sessionId && held.phase === 'settled',
+      );
+      const object =
+        hold === undefined ? undefined : interior.objects.find((o) => o.id === hold.objectId);
+      const def =
+        hold === undefined || object === undefined
+          ? undefined
+          : interactionsForKind(object.kind).find((candidate) => candidate.verb === hold.verb);
+      const frame =
+        hold === undefined || object === undefined || def === undefined
+          ? undefined
+          : restFrameFor(object, def.anim, hold.seat);
+      bodies.push({
+        id: sessionId,
+        x: frame?.origin.x ?? player.x,
+        z: frame?.origin.z ?? player.z,
+      });
+    }
+    return bodies;
   }
 
   /** Using a shared thing: `holds.ts` decides, this answers and publishes. */
@@ -1254,7 +1315,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       client.send(HOLD_MESSAGE.claimResult, result);
     };
 
-    const holdable = this.holdable(intent.objectId, intent.verb);
+    const holdable = this.holdable(intent.objectId, intent.verb, sessionId);
     if (holdable === null) {
       refuse('unknown');
       return;

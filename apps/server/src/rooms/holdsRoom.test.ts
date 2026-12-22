@@ -148,6 +148,30 @@ describe('one chair, two players', () => {
   });
 });
 
+describe('elbow room at a thing with no seat', () => {
+  /** In front of the kitchen counter (11.6, 2.5), on the floor side. */
+  const AT_COUNTER = { x: 10.9, z: 2.5 };
+  const ACROSS_THE_KITCHEN = { x: 9.6, z: 3.6 };
+
+  it('does not settle on top of somebody standing there, and settles once they step away', async () => {
+    const flat = await openFlat();
+    const a = await walkIn(test.endpoint, flat, 'Ada', AT_COUNTER);
+    const b = await walkIn(test.endpoint, flat, 'Bo', AT_COUNTER);
+
+    // Bo is standing exactly where Ada would work: hers, but she is not there yet.
+    expect(await claim(a, 'counter', 'tidy')).toMatchObject({ ok: true, phase: 'approach' });
+    expect(await claim(a, 'counter', 'tidy')).toMatchObject({ ok: true, phase: 'approach' });
+
+    b.room.send(PRESENCE_MESSAGE.pose, { seq: 1, ...ACROSS_THE_KITCHEN, facing: 0, speed: 0 });
+    await until('the room sees Bo step away', () => {
+      const seen = playersSeenBy(a)[b.room.sessionId];
+      return seen !== undefined && Math.abs(seen.x - ACROSS_THE_KITCHEN.x) < 0.05;
+    });
+    expect(await claim(a, 'counter', 'tidy')).toMatchObject({ ok: true, phase: 'settled' });
+    await Promise.all([a.room.leave(), b.room.leave()]);
+  });
+});
+
 describe('letting go', () => {
   it('frees the chair when its holder leaves', async () => {
     const flat = await openFlat();

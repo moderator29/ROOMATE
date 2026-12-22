@@ -58,6 +58,13 @@ The server also lets go when the holder leaves the room, when they walk more tha
 - A refused claim must not start the action. `taken` carries `by` so the prompt can say who.
 - A hold does not cost the purse and does not prove the action happened. It only says who has the thing.
 
+### Elbow room (built, 22 December)
+
+Where the room holds the interior's data, the hold rule asks the two functions of the bodies contract and copies neither:
+
+- **At the claim,** `hasElbowRoom`: a free thing is refused with `taken` (no `by`) when using it would put the asker inside somebody who holds a different thing.
+- **On arriving,** `placeIsFree`: a hold does not become `settled` while somebody else is in the place this body would take: on the thing they have settled on, or standing where the server last saw them. It stays `approach` on its deadline; the adapter's own asking settles it the moment the place clears, and if it never does the hold ends `never-arrived` like any other.
+
 ### The client adapter (built): `apps/client/src/net/holds.ts`
 
 The one place in the client that speaks this contract. `HouseConnection` binds it to the room on join and unbinds it on leave; nobody else needs the room. In five lines:
@@ -81,7 +88,6 @@ const stop = holds.onHoldEnded(({ objectId, why }) => standUp(objectId, why)); /
 
 - The action system does not call the adapter yet (below). `motion` owns that call.
 - A shared place on the enforced list (section 4) checks distance and seat count like a flat. Every other shared place checks one holder per named seat only, because the server does not hold a street's furniture.
-- Elbow room (`hasElbowRoom`, `placeIsFree` from `bodies`) is not in the hold rule: `origin/d21-bodies` does not merge cleanly into this branch yet (`apps/client/src/game/FlatGame.tsx`).
 - Doors are not held. `bodies` ties a leaf to where bodies are, and positions are already shared, so two clients agree without a message.
 
 ---

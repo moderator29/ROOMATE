@@ -181,6 +181,7 @@
   "packages/sim/src/items/owned.ts:spentOnOwned",
   "packages/sim/src/items/owned.ts:totalThings",
   "packages/sim/src/items/placement.ts:legalSpots",
+  "packages/sim/src/items/price.ts:hasStock",
   "packages/sim/src/larder/cooking.ts:canCook",
   "packages/sim/src/larder/eating.ts:hungerStrain",
   "packages/sim/src/larder/larder.ts:moveToPlace",

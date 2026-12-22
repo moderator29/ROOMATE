@@ -209,3 +209,49 @@ describe('the wire and the catalogue', () => {
     expect(missing).toEqual([]);
   });
 });
+
+describe('elbow room', () => {
+  it('refuses a free thing when there is no room beside whoever is on the next one', () => {
+    const squeezed: Holdable = { ...CHAIR, roomAmong: (others) => !('sofa' in others) };
+    const holds = grant(NO_HOLDS, ask('a', 'sofa', { at: { x: 0, z: 0 } }), SOFA_NAP);
+    expect(claimHold(holds, ask('b', 'chair'), squeezed)).toEqual({ ok: false, code: 'taken' });
+    // The asker's own hold is not somebody else: moving from the sofa to the chair is fine.
+    expect(claimHold(holds, ask('a', 'chair'), squeezed)).toMatchObject({ ok: true });
+  });
+
+  it('does not settle while somebody stands in the place, and settles once they move', () => {
+    let blocked = true;
+    const seen: { seat: number; x: number }[] = [];
+    const crowded: Holdable = {
+      ...CHAIR,
+      clearAt: (seat, at) => {
+        seen.push({ seat, x: at.x });
+        return !blocked;
+      },
+    };
+    const first = claimHold(NO_HOLDS, ask('a', 'chair'), crowded);
+    expect(first).toMatchObject({ ok: true, hold: { phase: 'approach' } });
+    if (!first.ok) return;
+    const waiting = claimHold(first.holds, ask('a', 'chair', { now: 2000 }), crowded);
+    expect(waiting).toMatchObject({
+      ok: true,
+      hold: { phase: 'approach', until: first.hold.until },
+    });
+    blocked = false;
+    const there = claimHold(first.holds, ask('a', 'chair', { now: 3000 }), crowded);
+    expect(there).toMatchObject({ ok: true, hold: { phase: 'settled' } });
+    expect(seen).toEqual([
+      { seat: 0, x: 5 },
+      { seat: 0, x: 5 },
+      { seat: 0, x: 5 },
+    ]);
+  });
+
+  it('gives up a blocked approach at its deadline like any other', () => {
+    const crowded: Holdable = { ...CHAIR, clearAt: () => false };
+    const holds = grant(NO_HOLDS, ask('a', 'chair'), crowded);
+    const swept = sweepHolds(holds, 1000 + HOLDS.approachSeconds * 1000, () => ({ x: 5, z: 5 }));
+    expect(swept.ended).toMatchObject([{ why: 'never-arrived' }]);
+    expect(swept.holds.size).toBe(0);
+  });
+});

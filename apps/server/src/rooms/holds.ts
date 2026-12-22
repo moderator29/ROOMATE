@@ -60,6 +60,18 @@ export type Holdable =
       readonly capacity: number;
       /** Where a body stands to use it, and where the thing itself is. */
       readonly near: readonly Point[];
+      /**
+       * Elbow room, from the bodies contract. False when using this thing
+       * would put the asker inside somebody who holds another thing: the
+       * armchair pushed up against an occupied sofa. Absent: not checked.
+       */
+      readonly roomAmong?: (others: Reservations) => boolean;
+      /**
+       * The last look on arriving. False while somebody else is standing
+       * where this body would be, in `seat`, coming from `at`. Absent: not
+       * checked.
+       */
+      readonly clearAt?: (seat: number, at: Point) => boolean;
     }
   | { readonly kind: 'unlisted' };
 
@@ -125,10 +137,14 @@ function renew(holds: Holds, held: Hold, ask: Ask, holdable: Holdable): Claimed 
       until: settledUntil(ask.now),
       dropped: false,
     };
-  } else if (distanceToNearest(ask.at, held.near) <= HOLDS.arriveMetres) {
+  } else if (
+    distanceToNearest(ask.at, held.near) <= HOLDS.arriveMetres &&
+    holdable.clearAt?.(held.seat, ask.at) !== false
+  ) {
     next = { ...held, phase: 'settled', until: settledUntil(ask.now), dropped: false };
   }
-  // Still walking: the deadline it was given stands. Asking does not buy time.
+  // Still walking, or somebody is standing in the way: the deadline it was
+  // given stands. Asking does not buy time.
   if (next === held) return { ok: true, holds, hold: held, released: [] };
   const map = new Map(holds);
   map.set(next.slot, next);
@@ -167,13 +183,15 @@ export function claimHold(holds: Holds, ask: Ask, holdable: Holdable): Claimed {
       const holder = [...others.values()].find((hold) => hold.objectId === ask.objectId);
       return { ok: false, code: 'taken', by: holder?.by };
     }
+    // Free, but no room to use it beside whoever is on the next thing.
+    if (holdable.roomAmong?.(reservations) === false) return { ok: false, code: 'taken' };
     const reserved = reserve(reservations, ask.objectId, ask.by, holdable.capacity);
     const got = seatOf(reserved, ask.objectId, ask.by);
     if (got === undefined) return { ok: false, code: 'taken' };
     seat = got;
     slot = seatSlot(ask.objectId, seat, holdable.capacity);
     near = holdable.near;
-    arrived = away <= HOLDS.arriveMetres;
+    arrived = away <= HOLDS.arriveMetres && holdable.clearAt?.(seat, ask.at) !== false;
   } else {
     seat = ask.seat ?? 0;
     slot = `${ask.objectId}#${String(seat)}`;

@@ -37,7 +37,7 @@ import { tileGeometry } from '../../perf/tileGeometry.ts';
 import { LevelTileBatch } from '../../render/LevelTileBatch.tsx';
 import type { LevelTile } from '../../render/levelTiles.ts';
 import type { StreetPiece, StreetPieceKind } from './furnish.ts';
-import { BENCH_SLAT, benchPieces } from './streetBench.ts';
+import { BENCH_SLAT, benchPieces, benchSnow } from './streetBench.ts';
 import { signPlates } from './streetSign.ts';
 import { bareTree } from './streetTree.ts';
 import { winterAsked } from '../winter/season.ts';
@@ -232,11 +232,18 @@ function partsOf(kind: StreetPieceKind, sign: Material | null, winter: boolean):
       ];
     }
     case 'bench':
-      return benchPieces().map(({ role, at: [x, y, z], size: [w, h, d], tilt }): Part =>
-        role === 'seat' || role === 'back'
-          ? { geometry: SLAT, ...timber, local: m4(x, y, z, w, 1, 1, 0, tilt) }
-          : { geometry: SOFT, material: steel, local: m4(x, y, z, w, h, d, 0, tilt) },
-      );
+      return [
+        ...benchPieces().map(({ role, at: [x, y, z], size: [w, h, d], tilt }): Part =>
+          role === 'seat' || role === 'back'
+            ? { geometry: SLAT, ...timber, local: m4(x, y, z, w, 1, 1, 0, tilt) }
+            : { geometry: SOFT, material: steel, local: m4(x, y, z, w, h, d, 0, tilt) },
+        ),
+        ...(winter ? benchSnow() : []).map(({ at: [x, y, z], size: [w, h, d] }): Part => ({
+          geometry: BOX,
+          ...lying,
+          local: m4(x, y, z, w, h, d),
+        })),
+      ];
     case 'bin': {
       const r = K.bin.radius;
       const h = K.bin.height;

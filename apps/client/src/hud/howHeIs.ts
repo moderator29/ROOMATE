@@ -5,7 +5,7 @@
  */
 
 import { j, type HudMeterKey } from '@roomate/content';
-import type { MoodFace } from '../../ui/index.ts';
+import type { MoodFace } from '../ui/index.ts';
 
 type Meters = Readonly<Record<HudMeterKey, number>>;
 type Standing = 'good' | 'fair' | 'poor';

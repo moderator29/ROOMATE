@@ -28,6 +28,11 @@ export interface ComedyActor {
   readonly awake: boolean;
   /** Whether they are in the flat at all. Out at work is not in the scene. */
   readonly home: boolean;
+  /**
+   * In the middle of something they chose to do. They finish it first: a busy
+   * actor is cast in nothing, and no bit starts while every player is busy.
+   */
+  readonly busy?: boolean;
   readonly needs: Needs;
 }
 

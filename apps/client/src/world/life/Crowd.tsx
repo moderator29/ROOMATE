@@ -51,6 +51,7 @@ import {
 } from 'three';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {
+  CUTAWAY,
   CROWD_LOD,
   STRAINED_CROWD_NEAR,
   CYCLING,
@@ -74,6 +75,8 @@ import { castAvoiding, farUrl, hashUnit, modelIndex, nearUrl } from './crowdCast
 import { usePlayerFirst } from '../../perf/playerFirst.ts';
 import { CrowdNear, type NearCrowd, type NearSlot } from './CrowdNear.tsx';
 import { chooseNear, type NearBands } from './nearTier.ts';
+import { playerBody } from '../../scene/cameraView.ts';
+import { occlusionFade, playCameraLive } from '../../scene/nearFade.ts';
 import { perfStats } from '../../perf/stats.ts';
 import { useProfile } from '../../state/profile.ts';
 import { useGraphicsTier } from '../../render/graphicsTier.ts';
@@ -550,6 +553,10 @@ function CrowdDrawn({
       if (id !== null) holderOf.set(id, i);
     });
 
+    const him =
+      playCameraLive() && playerBody.stamp > 0
+        ? { x: playerBody.x, y: playerBody.y + CUTAWAY.eye, z: playerBody.z }
+        : null;
     const shownNow: typeof visible = [];
     let farNearestM = Infinity;
     for (const entry of visible) {
@@ -605,7 +612,17 @@ function CrowdDrawn({
       const drawnNear = slotIndex !== undefined && near.ready[slotIndex] === person.id;
       /* Never a far copy beside the lens: he is left out, with his shadow and all he holds. */
       info.solid = farSolid(drawnNear ? 1 : info.solid, fromLens, delta);
-      const out = !drawnNear && info.solid === 0;
+      /*
+       * Nor is anybody drawn across the bottom of the picture, between the
+       * lens and the player (`scene/nearFade.ts`). A full model eases itself
+       * out; what would be left without him goes the same way.
+       */
+      let across = false;
+      if (him !== null) {
+        s.sphere.center.set(info.at.x, y + height / 2, info.at.z);
+        across = occlusionFade(camera.position, s.sphere.center, him) === 0;
+      }
+      const out = across || (!drawnNear && info.solid === 0);
       leaveOut(person.id, out);
       if (out) continue;
       shownNow.push(entry);

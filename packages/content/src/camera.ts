@@ -345,6 +345,14 @@ export const CAMERA_FEEL = {
    */
   deadzone: 0.34,
   /**
+   * The slack along the line to the lens under the low indoor camera. It is
+   * small because slack there is not a still room, it is his size: standing
+   * 0.34 m nearer the lens than its aim he read 22 to 23 percent of the
+   * screen where the ruling is 20, and 28 where it is 25 (measured
+   * 22 December). At 0.05 m it is a third of a point.
+   */
+  deadzoneDepth: 0.05,
+  /**
    * How far past the slack the raccoon has to get before the camera closes
    * the gap completely, in metres. Inside this band the follow eases in, so
    * there is no edge where the room suddenly starts moving.
@@ -572,57 +580,85 @@ export const CAMERA_READABILITY = {
   minCharacterPx: 22,
 } as const;
 
+/** The kinds of ground there are out of doors, as the camera frames them. A room has its own (`CAMERA_SUBJECT`, `CAMERA_INDOOR`). */
+export type OutdoorKind = 'street' | 'square';
+
 /**
- * The street camera: low, behind the raccoon, looking down the street.
+ * Where things land in the picture, as shares of the screen: what a framing
+ * is chosen by. The lens that puts them there is worked out
+ * (`outdoorLens` in `scene/cameraFraming.ts`), so nothing here is an angle
+ * or a distance, and it is the same picture at every playing size.
+ */
+export interface OutdoorFrame {
+  /** The horizon, down from the top. */
+  readonly horizon: number;
+  /** How much of the height he takes, ears to toes. */
+  readonly subject: number;
+  /** His feet, down from the top. */
+  readonly feet: number;
+  /** How far he stands off the middle, toward the stick's side, as a share of the width. */
+  readonly aside: number;
+}
+
+/**
+ * The camera out of doors: low, behind the raccoon, looking the way the
+ * street runs.
  *
- * VISUAL-REBOOT §2.1 (15 December, binding): a third-person chase camera
- * behind and a little above the raccoon, about 1.6 to 2.4 m up and 3.5 to
- * 5 m back, a 50 to 60 degree vertical lens, with the horizon in frame. The
- * player drags to orbit (`CAMERA_ORBIT`) and pinches between an
- * over-the-shoulder close view and a raised one. The high isometric view is
- * the map's alone.
- *
- * At these numbers the lens sits about 2 m up and 4.5 m back. A 1.312 m
- * raccoon is about 27% of the screen height at every playing size (the
- * share depends only on distance, pitch and lens). `cameraLadder.test.ts`
- * holds the ranges.
- *
- * Superseded: BUILD-FLOW ruling 3's 8 to 10 m street camera at 45 to 50
- * degrees, which put him at a fifth of the screen.
+ * It was a pitch, a distance and an aim, and it followed the way he faced.
+ * At 390x844 that was his back against a shop window, half the picture bare
+ * road, and no horizon (Market Row, 22 December).
  */
 export const CAMERA_STREET = {
-  /** Vertical field of view, in degrees. */
+  /** Vertical field of view, in degrees, on a wide screen and on a phone held upright, where the same lens would show a strip of kerb. */
   fov: 55,
-  /** Degrees below the horizon. */
-  pitch: 13,
-  /** How far back the camera sits, along the arm, in metres. */
-  distance: 4.6,
+  upright: { fov: 70 },
   /**
-   * How far above the usual aim point (the raccoon's middle) the camera
-   * looks, in metres. Looking at his shoulders rather than his belly puts
-   * him in the lower half of the frame and the street ahead above him.
+   * The picture, per kind of place. A square is seen a little further out,
+   * with more of its ground and its sky.
    */
-  aimLift: 0.45,
+  frame: {
+    street: { horizon: 0.37, subject: 0.2, feet: 0.66, aside: 0.06 },
+    square: { horizon: 0.36, subject: 0.19, feet: 0.64, aside: 0.05 },
+  } satisfies Record<OutdoorKind, OutdoorFrame>,
+  /** The height the scenes give as the point to watch, in metres off the ground; the lens aims from there. */
+  watched: 0.6,
   /**
-   * How quickly the bearing swings round behind him, in milliseconds. Lazy
-   * on purpose: a turn on the spot does not whip the street round.
+   * How long the view takes to come round, and to change from one kind of
+   * place to the next, in milliseconds: the interface's scene time
+   * (`--rm-scene`), eased in and out.
    */
-  yawEaseMs: 900,
+  settleMs: 520,
+  /** Which way the view looks (`scene/camera/streetHeading.ts`). Everything here is counted in metres walked, so nothing turns while he stands. */
+  heading: {
+    /** Metres over which the way he is going is averaged: a doorway's worth of side step is not a new way. */
+    overMetres: 1.2,
+    /** How settled that average has to be before it is believed, 0 to 1. */
+    settled: 0.6,
+    /** How straight back he has to be going for the view to turn round after him. */
+    back: 0.8,
+    /** How straight down a crossing street, and how far from his own, for the view to take the corner. */
+    corner: 0.85,
+    leaves: 0.5,
+    /** In a square, the turn he has to make before the view follows, in degrees. */
+    squareTurn: 30,
+    /** What may be left of a turn once he has walked on from it, in degrees. */
+    squareLeft: 8,
+    /** Facing a street this squarely across, he has not chosen an end of it: the view takes the longer one. */
+    undecided: 0.35,
+    /** How far past a street's edge still counts as on it, in metres: a doorway, a step. */
+    edgeMetres: 2,
+    /** The view must run this far before it meets a wall, in metres, or another way is looked for. */
+    openMetres: 16,
+    /** The turns tried, in degrees, nearest first, when it does not. */
+    tries: [0, 30, -30, 60, -60, 90, -90, 135, -135, 180],
+  },
   /**
-   * The camera only re-aims behind him while he walks away from it or
-   * across it. Walking towards the camera holds the bearing, or the stick's
-   * "down" would turn him, swing the camera, and turn him again forever.
-   * The half-angle, in degrees, of the cone he may face and still be
-   * followed.
+   * Slack in the follow out of doors, in metres. Less than in a room: here
+   * slack is him standing off his place in the picture.
    */
-  followWithinDegrees: 110,
-  /**
-   * A phone held upright. The lens is measured up and down, so the sideways
-   * numbers left 27 degrees across: his back and a strip of kerb. A wider
-   * lens a step further back shows the street either side of him, and the
-   * lower pitch and higher aim put the way ahead above his head.
-   */
-  upright: { fov: 70, pitch: 11, distance: 5, aimLift: 0.65 },
+  slack: 0.1,
+  /** How far the aim leads him when he walks across the picture, in metres. */
+  lead: 0.45,
 } as const;
 
 /**
@@ -632,30 +668,61 @@ export const CAMERA_STREET = {
  * The walls nearest it fade to a dither (`scene/camera/wallFade.ts`); none
  * is cut to a stub. The high view stays for the map stops (building and up).
  */
+/**
+ * How much of the screen's height the raccoon takes indoors, as shares of
+ * it. This is the one place his size on the glass is chosen: the rig turns
+ * a share into a distance for the lens each hold has
+ * (`indoorLens` in `scene/cameraFraming.ts`), so nothing here is in metres
+ * and nothing in the rig knows a room.
+ *
+ * The ruling of 22 December: at rest he is a fifth of the screen, so the
+ * whole room is in view; a pinch, the wheel or the keys take him in to
+ * three tenths and out to about a sixth, and the zoom he chooses is kept.
+ * `closer` is the quarter-of-the-screen framing kept beside it, so choosing
+ * between the two is changing `rest`.
+ */
+export const CAMERA_SUBJECT = {
+  presets: { roomInView: 0.2, closer: 0.25 },
+  rest: 'roomInView',
+  /** Zoomed right in, and right out. */
+  nearest: 0.3,
+  farthest: 0.16,
+  /**
+   * How tall he reads to the lens, in metres. He stands 1.33 to 1.35 as
+   * drawn, ears included, but his muzzle and toes are nearer the lens than
+   * his middle, which the share is worked out at. With 1.39 his posed
+   * outline is 20.1 to 20.7 percent for 20 and 25.2 to 26.1 for 25 at the
+   * flat's eight spots (22 December); what is left is the breath he is on.
+   */
+  height: 1.39,
+} as const satisfies {
+  presets: Record<string, number>;
+  rest: string;
+  nearest: number;
+  farthest: number;
+  height: number;
+};
+
 export const CAMERA_INDOOR = {
   /*
-   * The framing, per hold, as data. The numbers at this level are a wide
+   * The lens, per hold, as data. The numbers at this level are a wide
    * screen's: a phone held sideways, a tablet on its side, a desktop.
    * `upright` is a phone held upright. Between the two shapes the rig
-   * blends (`indoorLens` in `scene/cameraFraming.ts`), so a tablet held
-   * upright is mostly the upright camera.
+   * blends, so a tablet held upright is mostly the upright camera.
    *
-   * The target at every hold is the same: the raccoon whole in frame at a
-   * quarter to a third of the screen's height at the resting stop, with the
-   * room and its far wall ahead of him. On a wide screen that used to be a
-   * 34 degree look-down, which the ceiling held to a 2.8 m arm: he stood
-   * half the screen tall (measured 22 December). A shallower look lets the
-   * arm run to 5 m under the same ceiling.
+   * The look-down is shallow on purpose. The lens stays under the ceiling,
+   * so how far back it can stand is the headroom over the point it aims at
+   * divided by the sine of the look-down: at 2.8 m of ceiling, a sixth of
+   * the screen needs nearly 6 m of arm upright, and only a look-down under
+   * 19 degrees lets the arm run that far. A room with a higher ceiling says
+   * so (`RoomSpan.ceiling`) and could be looked into more steeply.
    */
   /** Degrees below the horizon. */
-  pitch: 18,
+  pitch: 14,
   /** Vertical field of view, in degrees. */
   fov: 58,
   /** The point on him the camera aims at, above the floor, in metres. */
-  aimHeight: 0.9,
-  /** The arm's length at the room stop and at the close stop, in metres, before the ceiling limits it. */
-  roomArm: 5,
-  closeArm: 3,
+  aimHeight: 0.7,
   /**
    * How far the aim stands to the side of him, in metres, toward the action
    * keys, so he stands a little toward the stick's side and the gold key's
@@ -663,12 +730,20 @@ export const CAMERA_INDOOR = {
    */
   sideShift: 0,
   /**
-   * A phone held upright: a wider lens and a higher aim. Looking down 20
-   * degrees lets the arm run to nearly 4 m under the ceiling.
+   * A phone held upright: a wider lens, aimed just under his chest, so the
+   * floor he can walk to is in the picture and his feet stand well above
+   * the controls.
    */
-  upright: { pitch: 20, fov: 70, aimHeight: 1.15, roomArm: 4.2, closeArm: 2.6, sideShift: 0.3 },
+  upright: { pitch: 18, fov: 70, aimHeight: 0.7, sideShift: 0.3 },
+  /**
+   * Where on the zoom ladder the low camera is at its widest. The room stop
+   * is 1 and the building stop, a different camera with the roof off, is 2:
+   * from 1 to here the arm runs out to `farArm`, and only past here does
+   * the low camera start to hand over.
+   */
+  wideEnd: 1.35,
   /** How far under the ceiling the lens stays, in metres. */
-  ceilingClearance: 0.3,
+  ceilingClearance: 0.2,
   /** The shortest the arm is ever pulled in to, in metres; nearer than this he fills the lens. */
   minArm: 1.2,
   /** In fast, out slow, as on the street: milliseconds to pull in and to ease back out. */
@@ -680,12 +755,14 @@ export const CAMERA_INDOOR = {
    * front of him (toward the camera) and is `fadeMost` gone `fadeSoftness`
    * metres further on. The margin is under his own radius, so a wall he
    * stands right against on the camera's side cannot hide him; the band is
-   * narrow, so the dither is an edge and never a patch; and `fadeMost` is
+   * a few centimetres, so the wall ends at a clean line. It was 0.35, and a
+   * wall running along the line of sight showed that as a wide strip of
+   * dots; and `fadeMost` is
    * all of it, because the lens may stand outside the flat and a wall left
    * a fifth there is a haze over the whole room.
    */
   fadeMargin: 0.1,
-  fadeSoftness: 0.35,
+  fadeSoftness: 0.03,
   fadeMost: 1,
   /** How long the fade takes to come in and go, in milliseconds, so moving between stops never pops. */
   fadeEaseMs: 260,
@@ -705,6 +782,8 @@ export const CAMERA_ORBIT = {
   indoorRange: 70,
   /** A drag shorter than this many pixels is a tap, not a turn. */
   slopPixels: 6,
+  /** How long after his last touch the camera is still his, in milliseconds. Nothing turns it back before then. */
+  heldForMs: 1200,
   /** After he has been walking this long, in milliseconds, the turn eases back behind him. */
   returnAfterMs: 1600,
   returnMs: 1200,
@@ -774,43 +853,72 @@ export const CAMERA_LOCATOR = {
  * Furniture in the way of the low indoor camera (`scene/camera/foregroundFade.ts`).
  *
  * A wall between the lens and him fades in the shader. A piece of furniture
- * drawn from a model cannot be cut that way without showing its hollow
- * inside, so the whole piece goes instead, in two cases:
+ * cannot be cut that way without showing its hollow inside, so the whole
+ * piece is taken away, eased, in two cases, with whatever stands on it:
  *
  * - It stands close under the lens, where anything in view is a blur across
- *   the bottom of the frame. It goes entirely: a ghost of a pale sofa that
- *   near reads as fog.
- * - It stands between the lens and him and is tall enough to cover him above
- *   the waist. It goes to a ghost, so the room still has a wardrobe in it.
+ *   the bottom of the frame.
+ * - It covers him on the glass. What counts is how much of his outline it
+ *   hides from where the lens is, not how tall the piece is: looking down
+ *   20 to 25 degrees from three metres, a coffee table hides his shins and
+ *   a desk hides him to the waist.
  *
- * A desk or a chair in front of his legs is left alone: legs behind a desk
- * is what a desk looks like.
+ * A piece is here or gone, never left half drawn, and it comes back a hand's
+ * breadth later than it went, so it does not flicker when he stands on the
+ * line. The raccoon himself is never faded.
  */
 export const CAMERA_FOREGROUND = {
-  /** Nearer him than this, on the camera's side, a piece is beside him, not in front. Metres. */
-  margin: 0.35,
-  /** How far to the side of the line from the lens to him a covering piece counts, beyond its own half width. */
-  sideReach: 0.4,
-  /** The share of his height a piece must reach, seen from the lens, to count as covering him. */
-  coverShare: 0.5,
-  /** How much of a covering piece is left: enough to know it is there. */
-  ghost: 0.14,
+  /** Half his width as the lens sees him, in metres: how far to each side of his middle he is looked for. */
+  bodyHalfWidth: 0.3,
+  /** Over this share of his outline hidden, a piece goes. */
+  coverGone: 0.1,
+  /** A piece that is away is judged this much bigger all round, in metres, so it comes back only once he is clear of it. */
+  coverBack: 0.12,
   /** Nothing drawn from a model stands within this of the lens, in metres. */
-  nearLens: 2.4,
+  nearLens: 2.2,
   /** A wide piece is cleared from further off: when its half width is this share of its distance. */
   nearSpread: 0.45,
-  /** The clearing eases in over this many metres, so a piece does not pop as he walks. */
-  nearSoft: 0.5,
+  /** A piece cleared for being near the lens comes back this many metres further off. */
+  nearBack: 0.35,
+  /** Nothing whose top is under this is ever cleared, in metres: a rug, a mat, a floor mark. */
+  flat: 0.12,
   /**
-   * The piece he is using is never taken away under him, but if it stands in
-   * the way it lets him show through: a sofa seen from behind, with him on it.
+   * The piece he is using is never taken away, but if it stands over him on
+   * the lens's side it lets him show through: a sofa seen from behind, with
+   * him on it.
    */
   inUse: 0.42,
+  /** Only if it stands this far over where his body is, in metres: a sofa's back does, a mattress does not. */
+  inUseRise: 0.15,
   /** How long a piece takes to go and come back, in milliseconds. Nothing pops. */
-  easeMs: 220,
+  easeMs: 200,
 } as const;
 
 /** Where the player's own zoom is kept between rooms and sessions (`scene/camera/zoomMemory.ts`). */
 export const CAMERA_MEMORY = {
   storageKey: 'roomate.camera.v1',
+} as const;
+
+/**
+ * The first look on arriving somewhere (`scene/camera/arrival.ts`): the lens
+ * stands a quarter to the front of him, holds, then eases to where the rig
+ * would have it. He sees his own face once before he sees his back.
+ */
+export const CAMERA_ARRIVAL = {
+  /** How far off straight-on the lens stands, in degrees: a three-quarter view of his face. */
+  frontQuarterDegrees: 35,
+  /** How long it holds if he does not move, in milliseconds. A push on the stick ends the hold at once. */
+  holdMs: 2000,
+  /** Over this speed, in metres a second, he is walking and the hold is over. */
+  walkingSpeed: 0.1,
+  /** Moved further than this in one frame, he was put there and did not walk, in metres: the mover's longest step is 0.2. */
+  putDownMetres: 3,
+  /** How long the ease round takes, in milliseconds. */
+  easeMs: 1400,
+  /**
+   * The most one frame may count towards the hold or the ease, in milliseconds.
+   * The frames just after a room appears are the slowest a phone draws; a
+   * hitch there must not spend the look he was meant to see.
+   */
+  longestFrameMs: 100,
 } as const;

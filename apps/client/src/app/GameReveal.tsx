@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
 import { cx } from '../ui/cx.ts';
 import { motionMs } from '../ui/motion.ts';
 import { beginWorld, useWorldLoad } from '../perf/worldLoad.ts';
@@ -54,6 +54,14 @@ export function GameReveal({ children }: { readonly children: ReactNode }): Reac
       window.clearTimeout(timer);
     };
   }, [opened]);
+
+  /* For whoever must know the world cannot be seen yet: the camera's first look reads it. */
+  useLayoutEffect(() => {
+    useWorldLoad.setState({ veilUp: !done });
+    return () => {
+      useWorldLoad.setState({ veilUp: false });
+    };
+  }, [done]);
 
   const phase = done ? 'done' : opened ? 'revealing' : 'holding';
 

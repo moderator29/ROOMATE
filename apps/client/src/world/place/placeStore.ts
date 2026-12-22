@@ -91,7 +91,13 @@ function asked(): { readonly place: string; readonly landing: Landing } | null {
   if (typeof window === 'undefined') return null;
   const venue = new URLSearchParams(window.location.search).get('at');
   if (venue === null || venue === '') return null;
-  return standingAt(generateDistrict(MARKET_ROW), venue);
+  const stood = standingAt(generateDistrict(MARKET_ROW), venue);
+  /* `&spot=x,z,degrees` puts him down there instead, facing that way: an arrival like any other. */
+  const [x, z, turn] = (new URLSearchParams(window.location.search).get('spot') ?? '')
+    .split(',')
+    .map(Number);
+  if (stood === null || x === undefined || z === undefined || turn === undefined) return stood;
+  return { ...stood, landing: { x, z, facing: (turn * Math.PI) / 180 } };
 }
 
 /* A place this build does not have is no place to stand: he starts at home. */

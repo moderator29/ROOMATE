@@ -38,6 +38,8 @@ export interface FlatSceneInput {
     readonly id: string;
     readonly character: CharacterId;
     readonly needs?: Needs;
+    /** In the middle of something they chose (`ComedyActor.busy`). */
+    readonly busy?: boolean;
   }[];
   /** The flatmates who live here. The household's own list by default. */
   readonly mates?: readonly RoommateDef[];
@@ -59,6 +61,7 @@ export function flatScene(input: FlatSceneInput): ComedyScene {
     isPlayer: true,
     awake: true,
     home: true,
+    busy: p.busy ?? false,
     needs: p.needs ?? createNeeds(),
   }));
   const mates: ComedyActor[] = (input.mates ?? ROOMMATES)

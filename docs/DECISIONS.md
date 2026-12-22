@@ -4456,6 +4456,22 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **Who builds which district.** The district lane: Market Row, Fern Close, Tower Quay. The new-areas lane: the Green, the Waterfront, Silk Walk, the Old Lanes, Hillcrest, Larkhill, Linden Gate, Ring Road. The places lane: Lampside and Airport Edge.
 - **What stands on a faded piece of furniture fades with it**, by the same amount.
 - **A walk-to stops within 20 cm of its spot** and gives up only on time he was really being walked.
+
+## 22 December 2026: furniture in front of the lens goes whole (lane `controls`)
+
+- **A piece in the way of the low indoor camera is cleared whole, with everything that stands on it, over 200 ms.** The tube that cut a curved hole through merged furniture is off under that camera. Why: at the cooker it sliced the long counter and left the board and the bottles in the air. Each merged piece has a slot in one small texture, so this costs no draw call and no material.
+- **`standingOn` in `props/wallMounts.ts` is the one answer to what stands on what,** by where a thing is and with the footprint turned; there is no list of kinds to forget one from.
+- **The follow camera has almost no slack along the line to the lens** (0.05 m; 0.34 m across the screen as before). Why: slack in depth is his size, and it made the ruled 20 percent read as 22 to 23.
+- **A wall ends at a line, not a strip of dots:** the fade band is 3 cm. The lens may stand 0.2 m under a ceiling, so the farthest zoom is a true 16 percent under 2.8 m.
+- **The 20 beside 25 percent pair is one held instant shot twice,** so only the framing differs. The founder picks; the default stays 20 until he does.
+
+## 22 December 2026: the view out of doors (lane `controls`)
+
+- **An outdoor framing is chosen by where things land in the picture,** per kind of place: on a street the horizon 37 percent down, him 20 percent tall with his feet at 66 and a little off the middle; in a square 36, 19 and 64. The lens is worked out from that, so it is the same picture at every playing size.
+- **The view follows the street, not his face,** and by metres walked, not by the clock. Why: a raccoon at a shop window was a picture of a shop window, and a view that follows how he is turned moves while he stands.
+- **The first look at his face is for rooms.** Out of doors the first thing to see is the street.
+- **Nobody is drawn across the bottom of the picture,** rather than drawn as a ghost.
+
 - **Ears and tails move in the shader** (corrects "ears and tail on their own bones" above): all 20 raccoons, near, far and crowd, have 28 joints and no ear or tail bone. One shared bend, written by the walk lane, trails the tail when he moves and lays it beside him when he sits. The approved models are not re-rigged.
 - **Outdoors has its own framing**, as data per kind of place: a lower camera with the horizon about 35 to 40 percent from the top, settling along the street. Rooms keep theirs. The player's own drag always wins.
 - **Turning back on himself** he brakes, plants, then swings round (`MOVEMENT.pivot`); the speeds do not change.
@@ -4554,3 +4570,10 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **The shared branch takes everything that works,** not only what scores 8. Unfinished places stay shut (the Loft, Tower Quay). Main still waits for his word; every batch is kept ready for it.
 - **The Green is open.** The map draws a place as open when it can be walked into, not when it has rooms.
 - **Whoever the room puts out keeps no place in it:** the 60 seconds to come back are for a lost connection, not for somebody disconnected for a message the game does not have.
+## 22 December 2026: the tour never keeps the flat's comedy from anybody
+
+- Nothing opens over a new player while a tour card is up: no scene, no staged night, no house event. It used to wait for the first two of six cards only.
+- A card goes when he has done what it asks. One he ignores eases out after 60 seconds of play. The action key and the needs card may come back once, and then hold nothing.
+- The tour holds nothing past three minutes of play into a new life, and scenes stop waiting for a first step after three minutes of any visit.
+- A house event waits for him while he is busy, and is put to him at the latest as the next part of the day begins.
+- His time counts from when the room can be seen (`roomInSight` in `perf/worldLoad.ts`), not from behind the loading door. Numbers in `packages/content/src/tour.ts`.

@@ -21,7 +21,16 @@
  * HUD; that still holds.
  */
 
-import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Suspense,
+  lazy,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   AIRPORT,
   DEEP_END_OFFSET,
@@ -144,6 +153,8 @@ import { useStay } from '../state/stay.ts';
 import { OvernightLiftRide } from '../world/leisure/OvernightLiftRide.tsx';
 import { useLiftRide } from '../world/leisure/useLiftRide.ts';
 import { MARKET_ROW_LAYOUT } from '../world/marketRowLayout.ts';
+import { openViewAt } from '../scene/cameraView.ts';
+import { LatePlayer } from '../perf/LatePlayer.tsx';
 import { landingFor } from '../world/place/arrive.ts';
 import { useTrip } from '../state/trip.ts';
 import { cabinSeatOf, useCabinRide } from '../state/cabinRide.ts';
@@ -461,6 +472,12 @@ export function FlatGame({
   // The camera and the world tags read this every frame; it must not go
   // through React state.
   const focus = useRef<[number, number, number]>([start.x, CAMERA_AIM_HEIGHT, start.z]);
+  /* A new place, or a new spot in this one: the camera knows both before it draws (`openViewAt`). */
+  const opensAt = useRef(start);
+  opensAt.current = start;
+  useLayoutEffect(() => {
+    openViewAt(opensAt.current, focus.current);
+  }, [place, arrivals, fromShowcase]);
   /*
    * Where the raccoon is and how fast, for everything that listens rather
    * than draws: the footsteps, the room tone, and the reach test that offers
@@ -829,24 +846,26 @@ export function FlatGame({
               {filmShot === null && !showcaseOn ? (
                 /* Home from the coast, he wears the sun indoors too (`state/trip.ts`). */
                 <CharacterSunburn value={sunburnt ? SUNBURN_TINT.amount : 0}>
-                  <LocalPlayer
-                    key={fromShowcase ? `resume-${String(resume.count)}` : 'player'}
-                    characterId={characterId}
-                    start={start}
-                    arrivals={arrivals}
-                    obstacles={walkable}
-                    input={driver}
-                    onMove={onMove}
-                    action={playerAction}
-                    rest={playerRest}
-                    gesture={playerGesture}
-                    expression={playerFace}
-                    worn={outfit}
-                    carrying={carrying}
-                    clip={cooking ? 'cook' : actionClip}
-                    held={actionHeld}
-                    inHand={inFlat ? inHand : null}
-                  />
+                  <LatePlayer>
+                    <LocalPlayer
+                      key={fromShowcase ? `resume-${String(resume.count)}` : 'player'}
+                      characterId={characterId}
+                      start={start}
+                      arrivals={arrivals}
+                      obstacles={walkable}
+                      input={driver}
+                      onMove={onMove}
+                      action={playerAction}
+                      rest={playerRest}
+                      gesture={playerGesture}
+                      expression={playerFace}
+                      worn={outfit}
+                      carrying={carrying}
+                      clip={cooking ? 'cook' : actionClip}
+                      held={actionHeld}
+                      inHand={inFlat ? inHand : null}
+                    />
+                  </LatePlayer>
                 </CharacterSunburn>
               ) : null}
               {showcaseOn ? (

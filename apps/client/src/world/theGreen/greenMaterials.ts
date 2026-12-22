@@ -388,7 +388,7 @@ export function greenMaterials(winter: boolean): GreenMaterials {
       color: '#1a0f08',
       alphaMap: softSquare(),
       transparent: true,
-      opacity: 0.62,
+      opacity: 0.78,
       depthWrite: false,
       polygonOffset: true,
       polygonOffsetFactor: -2,

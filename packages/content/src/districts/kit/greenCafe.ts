@@ -21,7 +21,7 @@ export interface CafeTable {
 
 export const GREEN_CAFE = {
   /** Where the room is judged from: a few steps in, looking down it to the stove. */
-  entry: { at: [-0.4, -5], look: Math.PI - 0.3 },
+  entry: { at: [-0.4, -5], look: Math.PI - 0.35 },
   /** The windows in the wall behind the counter: middles, width, sill and height. */
   backWindows: { x: [-2.95, -1.4, 0.15], width: 1.36, sill: 0.96, height: 1.72 },
   /** The counter stops short of the left wall: the keeper's way round. */
@@ -41,8 +41,8 @@ export const GREEN_CAFE = {
   /** The one dry biscuit, under glass: metres right of the counter's middle. */
   dryOne: 0.72,
   /** The runner from the doors to the counter, and the menu standing at the end of it. */
-  runner: { x: 0.12, from: -0.75, to: -8.3, width: 1.25 },
-  menu: { at: [0.92, -8.2], turn: -0.25 },
+  runner: { x: 0.12, from: -0.75, to: -8.05, width: 1.05 },
+  menu: { at: [0.55, -8.22], turn: -0.2 },
   /** Wet feet, from the doors to the stove. */
   trail: [
     [0.3, -1],
@@ -56,8 +56,8 @@ export const GREEN_CAFE = {
   step: 0.24,
   /** Boots drying on the hearth, a pair each. */
   boots: [
-    [1.28, -8.75],
-    [2.5, -8.62],
+    [1.36, -8.7],
+    [2.48, -8.62],
     [2.85, -8.72],
   ],
   /** The duck who left the queue, warming its front. */

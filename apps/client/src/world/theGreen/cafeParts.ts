@@ -40,8 +40,8 @@ export const CAFE_PAINT = {
   icing: new Color('#efb0b4'),
   stone: new Color('#b9b0a2'),
   mortar: new Color('#7a6a5c'),
-  ember: new Color('#ff8a35'),
-  flame: new Color('#ffd070'),
+  ember: new Color('#ff5a12'),
+  flame: new Color('#ffa53a'),
   lamp: new Color(GREEN_COLOURS.lamp),
 } as const;
 

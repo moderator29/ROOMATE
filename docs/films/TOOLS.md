@@ -6,13 +6,14 @@ Brought over from `d21-films` on 22 December by a merge (a83949719): `freeze.sh`
 
 ## The steps
 
-| Step          | Command                                                                                                                                                         |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Freeze a game | `ROOMATE_HEAVY_SLOTS=1 tools/film/freeze.sh <new folder>`, then `npx tsx tools/film/serve.ts <folder> <port>`                                                   |
-| Stills        | `npx tsx tools/film/still.ts --shots <list.ts> --out <folder> [--only a,b] [--at 0,0.5,1] [--upright] [--size 1280x720] [--url ...]`                            |
+| Step          | Command                                                                                                                                                           |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Freeze a game | `ROOMATE_HEAVY_SLOTS=1 tools/film/freeze.sh <new folder>`, then `npx tsx tools/film/serve.ts <folder> <port>`                                                     |
+| Stills        | `npx tsx tools/film/still.ts --shots <list.ts> --out <folder> [--only a,b] [--at 0,0.5,1] [--upright] [--size 1280x720] [--url ...]`                              |
 | Takes         | `npx tsx tools/film/take.ts --film world=<list.ts> [--film home=<list.ts>@<url>] --work <folder> [--only a,b] [--size 1920x1080] [--upright] [--draft] [--again]` |
-| The film      | `npx tsx tools/film/join.ts --edit <edit.ts> --takes <work>/<film>/takes --out <film.mp4> [--upright] [--plain]`                                                |
-| Sheets alone  | `npx tsx tools/film/sheet.ts <film.mp4>`                                                                                                                        |
+| The film      | `npx tsx tools/film/join.ts --edit <edit.ts> --takes <work>/<film>/takes --out <film.mp4> [--upright] [--plain]`                                                  |
+| A rough film  | `npx tsx tools/film/join.ts --edit <edit.ts or shots.ts> --stills <folder,folder> --out <film.mp4>`: stills in place of takes, with words, voices and music       |
+| Sheets alone  | `npx tsx tools/film/sheet.ts <film.mp4>`                                                                                                                          |
 
 `still.ts` and `take.ts` take their own turns on the machine's render lock: never wrap them in `flock`. `join.ts` draws no 3D and needs no lock.
 

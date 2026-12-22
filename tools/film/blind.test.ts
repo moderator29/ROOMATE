@@ -28,7 +28,7 @@ describe('frames nobody sees', () => {
     class Context extends Fake {}
     for (const name of ['bindFramebuffer', 'viewport', 'drawElements'] as const)
       Object.defineProperty(Context.prototype, name, {
-        value: Fake.prototype[name],
+        value: (Fake.prototype as unknown as Record<string, unknown>)[name],
         writable: true,
       });
     page.WebGL2RenderingContext = Context;

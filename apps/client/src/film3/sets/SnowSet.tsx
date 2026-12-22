@@ -117,13 +117,13 @@ const SHOTS: readonly Shot[] = [
       { t: 191.6, pos: [-17.0, 1.55, 22.5], look: [-17.1, 1.0, 18.3], fov: 40 },
     ],
   },
-  /* The case goes down on the step. It bursts. */
+  /* The case goes down on the step. It bursts: from its open side, so the lid flies up behind it. */
   {
     from: 191.6,
     to: 193.0,
     keys: [
-      { t: 191.6, pos: [-20.9, 1.05, 17.0], look: [-19.3, 0.5, 17.9], fov: 46 },
-      { t: 193.0, pos: [-20.75, 1.0, 17.05], look: [-19.3, 0.5, 17.9], fov: 43 },
+      { t: 191.6, pos: [-20.7, 1.2, 19.0], look: [-19.3, 0.55, 17.6], fov: 48 },
+      { t: 193.0, pos: [-20.55, 1.15, 18.85], look: [-19.3, 0.6, 17.6], fov: 45 },
     ],
   },
 ];

@@ -463,7 +463,7 @@ function EndCard({ t }: { readonly t: number }): React.JSX.Element | null {
         className={styles['endSub']}
         style={{ opacity: smooth(t, set.from + 2.4, set.from + 3.0) }}
       >
-        Play it on your phone, sideways.
+        Play it on your phone.
       </p>
       <span
         className={styles['endPeek']}

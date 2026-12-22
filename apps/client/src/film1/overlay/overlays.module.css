@@ -270,7 +270,7 @@
 .caption {
   position: absolute;
   left: 50%;
-  bottom: calc(var(--u) * 40);
+  bottom: calc(var(--u) * 60);
   display: flex;
   align-items: center;
   gap: calc(var(--u) * 12);
@@ -279,6 +279,10 @@
   border-radius: calc(var(--u) * 14);
   background: color-mix(in srgb, var(--c-scrim) 70%, transparent);
   backdrop-filter: blur(6px);
+}
+
+.caption[data-beside='sheet'] {
+  left: 33%;
 }
 
 .captionName {

@@ -20,6 +20,7 @@ import { Measure, type RenderCost } from '../../preview/Measure.tsx';
 import { SeaSky } from '../SeaSky.tsx';
 import { GroundPreview } from './GroundPreview.tsx';
 import '../../transit/harness.css';
+import { WorldLens } from '../../../film4/WorldLens.tsx';
 
 function query(name: string): string | null {
   if (typeof window === 'undefined') return null;
@@ -116,6 +117,7 @@ export function SeaHarness(): React.JSX.Element {
         <GroundPreview hours={hours} shoreZ={SHORE.z} lamps={LAMPS} />
         <Measure onSample={setCost} />
         <RenderTimer onSample={setMs} />
+        <WorldLens />
       </Canvas>
       {showPanel && (
         <div className="harness__panel">

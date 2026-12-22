@@ -14,6 +14,7 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import {
+  MALL_SHEET_OPENS,
   MEET_FPS,
   mallLevelY,
   mallTenantById,
@@ -62,14 +63,15 @@ interface Mark {
 /**
  * A few steps inside Nestwell, on Level 1, turned to the shelves at the back:
  * the lens stands deeper in the shop looking out, so it never shoots through
- * the shop's glass front and the busy concourse is behind them.
+ * the shop's glass front and the busy concourse is behind them. Clear of the
+ * showroom's armchair, which stands at x 32.5, z 1.7.
  */
 const AT: Readonly<Record<CharacterId, Mark>> = {
-  nightowl: { x: 32.6, z: -1.3, facing: 72 },
-  boss: { x: 33.0, z: 0.1, facing: 90 },
-  billpayer: { x: 32.4, z: 1.35, facing: 108 },
-  gymbro: { x: 33.3, z: 1.9, facing: 98 },
-  freeloader: { x: 34.4, z: -0.9, facing: 60 },
+  nightowl: { x: 32.6, z: -2.3, facing: 72 },
+  boss: { x: 33.0, z: -0.9, facing: 90 },
+  billpayer: { x: 32.4, z: 0.35, facing: 108 },
+  gymbro: { x: 33.4, z: 0.8, facing: 98 },
+  freeloader: { x: 34.4, z: -1.9, facing: 60 },
 } as Readonly<Record<CharacterId, Mark>>;
 const CREW = ['nightowl', 'boss', 'billpayer', 'gymbro', 'freeloader'] as const;
 
@@ -183,7 +185,7 @@ function close(id: (typeof CREW)[number], from: number, to: number, side: number
 }
 
 /** Aimed to the right of the crew, so they sit in the left of the frame beside the sheet. */
-const SHEET_LOOK: Vec3 = [32.4, FLOOR + 0.85, -0.4];
+const SHEET_LOOK: Vec3 = [32.4, FLOOR + 0.85, -1.4];
 
 const SHOTS: readonly Shot[] = [
   /* The atrium from the top gallery: the whole busy mall, the crane down. */
@@ -200,7 +202,7 @@ const SHOTS: readonly Shot[] = [
   /* The reveal: he got here first. */
   close('freeloader', 5.2, 6.4, -0.3, 34),
   close('gymbro', 6.4, 7.0, 0.2),
-  close('billpayer', 7.0, 10.2, -0.25),
+  close('billpayer', 7.0, 10.2, 0.25),
   close('boss', 10.2, 12.8, 0.3, 32),
   /* The sheet comes in; the crew on the left of the frame, waiting on the till. */
   {
@@ -208,8 +210,8 @@ const SHOTS: readonly Shot[] = [
     to: T(14.4),
     drift: 0.01,
     keys: [
-      { t: T(12.8), pos: [36.3, FLOOR + 1.45, -2.4], look: SHEET_LOOK, fov: 44 },
-      { t: T(14.4), pos: [36.2, FLOOR + 1.4, -2.2], look: SHEET_LOOK, fov: 42 },
+      { t: T(12.8), pos: [36.3, FLOOR + 1.45, -3.1], look: SHEET_LOOK, fov: 44 },
+      { t: T(14.4), pos: [36.2, FLOOR + 1.4, -2.9], look: SHEET_LOOK, fov: 42 },
     ],
   },
   close('freeloader', 14.4, 18.4, -0.35),
@@ -218,15 +220,15 @@ const SHOTS: readonly Shot[] = [
     to: T(99),
     drift: 0.012,
     keys: [
-      { t: T(18.4), pos: [36.3, FLOOR + 1.45, -2.4], look: SHEET_LOOK, fov: 44 },
-      { t: T(21.4), pos: [36.1, FLOOR + 1.4, -2.1], look: SHEET_LOOK, fov: 42 },
+      { t: T(18.4), pos: [36.3, FLOOR + 1.45, -3.1], look: SHEET_LOOK, fov: 44 },
+      { t: T(21.4), pos: [36.1, FLOOR + 1.4, -2.8], look: SHEET_LOOK, fov: 42 },
     ],
   },
 ];
 
 /* ------------------------------------------------------------ the thumb on the sheet */
 
-const OPEN_AT = 12.6;
+const OPEN_AT = MALL_SHEET_OPENS;
 const TAP_BIG = { at: 13.5, line: 'chest-drawers' } as const;
 const DRAG = { from: 18.5, to: 19.2 } as const;
 const TAP_LAMP = { at: 19.6, line: 'paper-lantern' } as const;
@@ -346,6 +348,14 @@ export function MallSet(): React.JSX.Element {
     inventory: emptyInventory(),
   }));
   const marks = useSheetThumb(s, open);
+  /* The till is a two-hander: the faces behind the sheet are dimmed less than in the game. */
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    root.style.setProperty('--c-overlay', 'rgb(10 12 18 / 0.22)');
+    return () => {
+      root.style.removeProperty('--c-overlay');
+    };
+  }, []);
   return (
     <div style={{ position: 'absolute', inset: 0 }}>
       <FilmStage shots={SHOTS} tone="neutral" exposure={1.0} far={600} seconds={filmSeconds}>

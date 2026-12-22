@@ -62,7 +62,7 @@ export function overlayScript(): void {
   font-size:calc(var(--u)*30);line-height:1.05}
 #film2-detail{margin:calc(var(--u)*4) 0 0;font-weight:700;font-size:calc(var(--u)*15);
   color:var(--c-cream-soft,#b2b4ba);letter-spacing:.02em}
-#film2-caption{position:absolute;bottom:calc(var(--u)*30);left:50%;display:flex;align-items:center;
+#film2-caption{position:absolute;bottom:calc(var(--u)*50);left:50%;display:flex;align-items:center;
   gap:calc(var(--u)*12);max-width:70%;padding:calc(var(--u)*9) calc(var(--u)*18) calc(var(--u)*9) calc(var(--u)*9);
   border-radius:calc(var(--u)*14);background:rgb(15 16 18 / 66%);backdrop-filter:blur(6px)}
 #film2-name{flex:none;padding:calc(var(--u)*4) calc(var(--u)*10);border-radius:calc(var(--u)*8);

@@ -16,6 +16,7 @@ import { WorldWarmUp } from '../../../perf/WorldWarmUp.tsx';
 import { worldPending } from '../../../perf/worldLoad.ts';
 import { useTrainRide } from '../../../state/trainRide.ts';
 import { TrainRideScene } from './TrainRideScene.tsx';
+import { WorldLens } from '../../../film4/WorldLens.tsx';
 
 /** Spends each drawn frame on the ride and the journey. */
 function Clock({ secondsRef }: { readonly secondsRef: { current: number } }): null {
@@ -65,6 +66,7 @@ export function TrainRide({
           tier={tier}
         />
       </Suspense>
+      <WorldLens />
     </Canvas>
   );
 }

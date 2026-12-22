@@ -14,6 +14,11 @@
  * segment is H.264 with a key frame every second and fixed settings, so the
  * segments join with `tools/film1/join.ts` without re-encoding.
  *
+ * On a shared machine, `--lock <file>` works in turns (`tools/film/turns.ts`)
+ * and keeps the page open between them. `--chunk 100` ends a turn after that
+ * many kept frames and writes them as a part: `--out part-{at}.mp4`, `{at}`
+ * being the part's first frame plus `--parts-from`.
+ *
  * `--peek` is for looking, not for the film: it jumps to each frame, lets
  * the set settle and steps a few frames in, then takes a still. Anything
  * that carries state from frame to frame (a walk cycle's phase) can differ
@@ -26,10 +31,12 @@
  */
 
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, renameSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { chromium, type Browser, type Page } from '@playwright/test';
+import { blindDraws, mayGoBlind } from '../film/blind.ts';
+import { Turns } from '../film/turns.ts';
 
 const FPS = 30;
 const FFMPEG = '/usr/bin/ffmpeg';
@@ -50,6 +57,14 @@ interface Options {
   readonly page: string;
   /** Frames a peek steps through before its still: enough for a once-clip to reach its pose. */
   readonly lead: number;
+  /** Draw every frame on the way to `from`, to check the undrawn way against. */
+  readonly sighted: boolean;
+  /** Turns on the shared render lock (`tools/film/turns.ts`), or null to run straight through. */
+  readonly turns: Turns | null;
+  /** Kept frames after which a turn ends and the frames so far are written as a part of their own. */
+  readonly chunk: number;
+  /** The number the first kept frame has within its set, for the parts' names. */
+  readonly partsFrom: number;
 }
 
 function option(args: readonly string[], name: string): string | undefined {
@@ -68,6 +83,7 @@ function readOptions(args: readonly string[]): Options {
   if (out === undefined || (peek.length === 0 && (!Number.isInteger(from) || to <= from))) {
     throw new Error('--out and either --from/--to (from < to) or --peek are required');
   }
+  const lock = option(args, 'lock');
   const [width = 1280, height = 720] = (option(args, 'size') ?? '1280x720').split('x').map(Number);
   return {
     url: option(args, 'url') ?? 'http://127.0.0.1:5341',
@@ -82,6 +98,11 @@ function readOptions(args: readonly string[]): Options {
     query: option(args, 'query') ?? '',
     page: option(args, 'page') ?? 'film1.html',
     lead: Math.max(1, Number(option(args, 'lead') ?? 6)),
+    sighted: args.includes('--sighted'),
+    turns:
+      lock === undefined ? null : new Turns({ lock, seconds: 420, hardSeconds: 480, rest: 300 }),
+    partsFrom: Number(option(args, 'parts-from') ?? 0),
+    chunk: Number(option(args, 'chunk') ?? Infinity),
   };
 }
 
@@ -93,6 +114,7 @@ interface FilmControl {
 type Stepped = typeof globalThis & {
   roomateFilm?: FilmControl;
   __filmStep?: (count?: number) => void;
+  __filmBlind?: boolean;
 };
 
 /**
@@ -160,10 +182,12 @@ function takeClock(): void {
 }
 
 /** Waits, on the real clock, until the set has loaded and the network is quiet. */
-async function settle(page: Page, inFlight: { count: number }): Promise<void> {
-  const deadline = Date.now() + 300_000;
+async function settle(page: Page, inFlight: { count: number }, turns: Turns | null): Promise<void> {
+  let left = 300;
   let quiet = 0;
-  while (Date.now() < deadline) {
+  while (left > 0) {
+    await turns?.breathe();
+    const began = Date.now();
     const busy = await page.evaluate(() => {
       const g = globalThis as Stepped;
       /* Suspended pieces only resolve on a drawn frame: keep the page drawing while it loads. */
@@ -173,19 +197,22 @@ async function settle(page: Page, inFlight: { count: number }): Promise<void> {
     quiet = busy || inFlight.count > 0 ? 0 : quiet + 1;
     if (quiet >= 8) return;
     await page.waitForTimeout(250);
+    left -= (Date.now() - began) / 1000;
   }
   throw new Error('The set did not finish loading in five minutes.');
 }
 
 /** One frame on: the film's frame, then the page's animation frames. */
-async function step(page: Page, frame: number, count = 1): Promise<void> {
+async function step(page: Page, frame: number, count = 1, blind = false): Promise<void> {
   await page.evaluate(
-    ([f, n]) => {
+    ([f, n, unseen]) => {
       const g = globalThis as Stepped;
+      g.__filmBlind = unseen;
       g.roomateFilm?.go(f);
       g.__filmStep?.(n);
+      g.__filmBlind = false;
     },
-    [frame, count] as const,
+    [frame, count, blind] as const,
   );
 }
 
@@ -202,10 +229,12 @@ interface Opened {
   readonly inFlight: { count: number };
   readonly problems: string[];
   readonly sets: FilmControl['sets'];
+  readonly turns: Turns | null;
 }
 
 /** A fresh browser on the film page, opened at `frame`, its clock taken over. */
 async function open(options: Options, frame: number): Promise<Opened> {
+  await options.turns?.take();
   const bundled = '/opt/pw-browsers/chromium';
   const browser = await chromium.launch({
     ...(existsSync(bundled) ? { executablePath: bundled } : {}),
@@ -222,7 +251,7 @@ async function open(options: Options, frame: number): Promise<Opened> {
   });
   /* tsx names functions with a helper the page does not have: give it one. */
   await context.addInitScript({
-    content: `var __name = (f) => f; (${takeClock.toString()})();`,
+    content: `var __name = (f) => f; (${takeClock.toString()})(); (${blindDraws.toString()})();`,
   });
   const page = await context.newPage();
   const problems: string[] = [];
@@ -241,17 +270,18 @@ async function open(options: Options, frame: number): Promise<Opened> {
     timeout: 120_000,
   });
   const sets = await page.evaluate(() => (globalThis as Stepped).roomateFilm?.sets ?? []);
-  return { browser, page, inFlight, problems, sets };
+  return { browser, page, inFlight, problems, sets, turns: options.turns };
 }
 
 /** One step, then a wait on the real clock if something started loading mid-set. */
-async function advance(at: Opened, frame: number, count: number): Promise<void> {
-  await step(at.page, frame, count);
+async function advance(at: Opened, frame: number, count: number, blind = false): Promise<void> {
+  await at.turns?.breathe();
+  await step(at.page, frame, count, blind);
   if (
     at.inFlight.count > 0 ||
     (await at.page.evaluate(() => (globalThis as Stepped).roomateFilm?.busy() ?? false))
   ) {
-    await settle(at.page, at.inFlight);
+    await settle(at.page, at.inFlight, at.turns);
   }
 }
 
@@ -265,8 +295,9 @@ async function peek(options: Options): Promise<void> {
         (f) => (globalThis as Stepped).roomateFilm?.go(f),
         Math.max(0, frame - lead),
       );
-      await settle(at.page, at.inFlight);
-      for (let f = Math.max(0, frame - lead); f <= frame; f += 1) await advance(at, f, 1);
+      await settle(at.page, at.inFlight, at.turns);
+      for (let f = Math.max(0, frame - lead); f <= frame; f += 1)
+        await advance(at, f, 1, f < frame - 1);
       const path = options.out.replace(/\.jpg$/, `-${String(frame).padStart(5, '0')}.jpg`);
       await at.page.screenshot({ path, type: 'jpeg', quality: 88 });
       console.log(
@@ -279,6 +310,10 @@ async function peek(options: Options): Promise<void> {
   }
 }
 
+function seconds(since: number): string {
+  return ((Date.now() - since) / 1000).toFixed(0);
+}
+
 /**
  * Renders frames `from` to `to` into `frames`. The page opens at the first
  * frame of the set `from` falls in and is stepped from there. If the browser
@@ -288,6 +323,8 @@ async function peek(options: Options): Promise<void> {
 async function renderFrames(options: Options, frames: string): Promise<number> {
   let shot = 0;
   let resume = -1;
+  const started = Date.now();
+  let written = 0;
   for (let attempt = 0; attempt < 6; attempt += 1) {
     const probe = await open(options, options.from);
     const setStart = Math.round(setOf(probe.sets, options.from).from * FPS);
@@ -295,7 +332,7 @@ async function renderFrames(options: Options, frames: string): Promise<number> {
     let currentSet = setOf(probe.sets, first).id;
     try {
       await probe.page.evaluate((f) => (globalThis as Stepped).roomateFilm?.go(f), first);
-      await settle(probe.page, probe.inFlight);
+      await settle(probe.page, probe.inFlight, probe.turns);
       const begin = resume < 0 ? options.from : resume;
       /* The preview steps only the frames it keeps, time moving their whole span at once. */
       const stride = options.every;
@@ -304,17 +341,31 @@ async function renderFrames(options: Options, frames: string): Promise<number> {
         if (set !== currentSet) {
           currentSet = set;
           await probe.page.evaluate((f) => (globalThis as Stepped).roomateFilm?.go(f), frame);
-          await settle(probe.page, probe.inFlight);
+          await settle(probe.page, probe.inFlight, probe.turns);
         }
-        await advance(probe, frame, frame < begin ? 1 : stride);
+        const blind = !options.sighted && mayGoBlind(frame, first, begin);
+        await advance(probe, frame, frame < begin ? 1 : stride, blind);
         if (frame < begin) continue;
         await probe.page.screenshot({ path: join(frames, `${String(shot).padStart(5, '0')}.png`) });
         shot += 1;
+        if (shot === 1) console.log(`first frame after ${seconds(started)} s`);
         resume = frame + stride;
         if (shot % 60 === 0) console.log(`frame ${String(frame)} (${String(shot)} shot)`);
+        if (shot - written >= options.chunk || (options.turns?.spent() ?? false)) {
+          /* The turn is over: the machine goes to the next in line before anything is encoded. */
+          await options.turns?.give();
+          if (Number.isFinite(options.chunk)) {
+            encode(options, frames, written, shot);
+            written = shot;
+          }
+          if (resume < options.to) await options.turns?.take();
+        }
       }
       for (const p of [...new Set(probe.problems)].slice(0, 20))
         console.log('page:', p.slice(0, 300));
+      console.log(`${String(shot)} frames shot in ${seconds(started)} s`);
+      await options.turns?.give();
+      if (shot > written) encode(options, frames, written, shot);
       return shot;
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
@@ -330,60 +381,48 @@ async function renderFrames(options: Options, frames: string): Promise<number> {
   throw new Error('The browser kept dying: stopped after six tries.');
 }
 
+/**
+ * Writes kept frames `from` to `to` as one file. In parts, each is named by
+ * its first frame, counted from the frame its set starts at: `--out` holds
+ * `{at}` where the number goes.
+ */
+function encode(options: Options, frames: string, from: number, to: number): void {
+  const rate = FPS / options.every;
+  const scale =
+    options.dpr === 1
+      ? []
+      : ['-vf', `scale=${String(Math.round(options.width * options.dpr))}:-2:flags=lanczos`];
+  const at = String(options.partsFrom + from).padStart(5, '0');
+  const out = options.out.replace('{at}', at);
+  const making = out.replace(/(\.\w+)$/, '.making$1');
+  mkdirSync(dirname(out), { recursive: true });
+  execFileSync(FFMPEG, [
+    ...['-v', 'error', '-y', '-framerate', String(rate), '-start_number', String(from)],
+    ...['-i', join(frames, '%05d.png'), '-frames:v', String(to - from), ...scale],
+    ...['-c:v', 'libx264', '-profile:v', 'high', '-preset', 'slow', '-crf', '17'],
+    ...['-pix_fmt', 'yuv420p', '-g', String(rate), '-keyint_min', String(rate)],
+    ...['-sc_threshold', '0', '-bf', '0', '-r', String(rate)],
+    ...['-video_track_timescale', '15360', '-movflags', '+faststart', making],
+  ]);
+  /* Named only once it is whole, so a part on disk is always a good one. */
+  renameSync(making, out);
+  for (let f = from; f < to; f += 1) rmSync(join(frames, `${String(f).padStart(5, '0')}.png`));
+  console.log(`wrote ${out}: ${String(to - from)} frames at ${String(rate)} fps`);
+}
+
 async function main(): Promise<void> {
   const options = readOptions(process.argv.slice(2));
   if (options.peek.length > 0) {
     await peek(options);
-    return;
+  } else {
+    const frames = mkdtempSync(join(tmpdir(), 'roomate-film1-'));
+    try {
+      await renderFrames(options, frames);
+    } finally {
+      rmSync(frames, { recursive: true, force: true });
+    }
   }
-  const frames = mkdtempSync(join(tmpdir(), 'roomate-film1-'));
-  try {
-    const shot = await renderFrames(options, frames);
-    mkdirSync(dirname(options.out), { recursive: true });
-    const rate = FPS / options.every;
-    const scale =
-      options.dpr === 1
-        ? []
-        : ['-vf', `scale=${String(Math.round(options.width * options.dpr))}:-2:flags=lanczos`];
-    execFileSync(FFMPEG, [
-      '-v',
-      'error',
-      '-y',
-      '-framerate',
-      String(rate),
-      '-i',
-      join(frames, '%05d.png'),
-      ...scale,
-      '-c:v',
-      'libx264',
-      '-profile:v',
-      'high',
-      '-preset',
-      'slow',
-      '-crf',
-      '17',
-      '-pix_fmt',
-      'yuv420p',
-      '-g',
-      String(rate),
-      '-keyint_min',
-      String(rate),
-      '-sc_threshold',
-      '0',
-      '-bf',
-      '0',
-      '-r',
-      String(rate),
-      '-video_track_timescale',
-      '15360',
-      '-movflags',
-      '+faststart',
-      options.out,
-    ]);
-    console.log(`wrote ${options.out}: ${String(shot)} frames at ${String(rate)} fps`);
-  } finally {
-    rmSync(frames, { recursive: true, force: true });
-  }
+  await options.turns?.give();
 }
 
 await main();

@@ -14,6 +14,7 @@ import { worldPending } from '../../../../perf/worldLoad.ts';
 import { useCabinRide } from '../../../../state/cabinRide.ts';
 import type { CabinSeat } from '../CabinPeople.tsx';
 import { FlightRideScene } from './FlightRideScene.tsx';
+import { WorldLens } from '../../../../film4/WorldLens.tsx';
 
 /** Spends each drawn frame on the flight. */
 function Clock({ secondsRef }: { readonly secondsRef: { current: number } }): null {
@@ -53,6 +54,7 @@ export function CabinRide({ characterId, seat, worn }: CabinRideProps): React.JS
           worn={worn}
         />
       </Suspense>
+      <WorldLens />
     </Canvas>
   );
 }

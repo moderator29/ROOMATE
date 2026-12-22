@@ -22,6 +22,7 @@ import { winterAsked } from '../winter/season.ts';
 import { greenCameraBlockers, greenObstacles, indoors, standAt } from './greenPlan.ts';
 import { contactShade } from './greenMaterials.ts';
 import { GreenScene } from './GreenScene.tsx';
+import { WorldLens } from '../../film4/WorldLens.tsx';
 
 const AIM = 0.6;
 
@@ -126,6 +127,7 @@ export function GreenPlay({
         />
       </group>
       {children}
+      <WorldLens />
     </Canvas>
   );
 }

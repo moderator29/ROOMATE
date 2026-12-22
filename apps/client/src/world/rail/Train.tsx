@@ -249,10 +249,21 @@ export function Train({
       at: [cx - heading * (T.carLength / 2 + T.gap / 2), FLOOR + 1.1, 0],
       size: [T.gap + 0.1, 2.2, 1.6],
     }));
+    /* The end door between cars, on both faces of the gangway: a pale leaf, a dark window, a handle. */
+    const between = (y: number, z: number, proud: number, high: number, wide: number): Piece[] =>
+      gangways.map((g): Piece => ({
+        at: [g.at[0], FLOOR + y, z],
+        size: [g.size[0] + proud, high, wide],
+      }));
+    const endDoors = between(1.04, 0, 0.05, 2.02, 1.3);
+    const endDoorDark = [
+      ...between(1.45, 0, 0.07, 0.86, 0.62),
+      ...between(1.02, 0.48, 0.12, 0.3, 0.05),
+    ];
     return {
-      shell: [...shift(one.shell), ...cabs.shell],
+      shell: [...shift(one.shell), ...cabs.shell, ...endDoors],
       windows: [...shift(one.windows), ...cabs.glass],
-      frames: [...shift(one.frames), ...gangways],
+      frames: [...shift(one.frames), ...gangways, ...endDoorDark],
       stripe: [...shift(one.stripe), ...closed, ...cabs.stripe],
       floor: shift(one.floor),
       lamps: cabs.lamps,

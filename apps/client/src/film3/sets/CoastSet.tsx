@@ -14,7 +14,11 @@
  */
 
 import { useMemo } from 'react';
-import { COAST_LAYOUT as L, RAIL_REAL_SECONDS_PER_SIM_MINUTE } from '@roomate/content';
+import {
+  COAST_ARRIVAL,
+  COAST_LAYOUT as L,
+  RAIL_REAL_SECONDS_PER_SIM_MINUTE,
+} from '@roomate/content';
 import { coastTown } from '../../world/coast/CoastTown.tsx';
 import { coastGroundY } from '../../world/coast/play/coastGround.ts';
 import { Actors, act, lie, motionAt, stand, walk, type Cast } from '../cast.tsx';
@@ -30,8 +34,11 @@ const MINUTE_FROM = 1440 + 12 * 60 + 53.8;
 /** The Boss's moment at the halt. */
 const HALT_FROM = 160.8;
 const HALT_TO = 165.0;
-/** On the platform, his back to the track, the tram leaving behind him. */
-const BOSS_HALT = { x: -13.5, z: L.platform.edgeZ + 1.0 } as const;
+/**
+ * On the platform, his back to the track, the tram leaving behind him: where
+ * passengers come out, the one stretch the waiting people keep clear of.
+ */
+const BOSS_HALT = { x: COAST_ARRIVAL.x, z: L.platform.edgeZ + 0.9 } as const;
 /** When the Freeloader's sunburn shows: after the tram, for the payoff. */
 const BURNT_FROM = 165.0;
 
@@ -147,15 +154,15 @@ const SHOTS: readonly Shot[] = [
     keys: [
       {
         t: 160.8,
-        pos: [BOSS_HALT.x + 0.9, 1.95, BOSS_HALT.z + 3.6],
+        pos: [BOSS_HALT.x + 0.8, 1.95, BOSS_HALT.z + 2.8],
         look: [BOSS_HALT.x, 1.7, BOSS_HALT.z - 0.6],
-        fov: 44,
+        fov: 50,
       },
       {
         t: 165.0,
-        pos: [BOSS_HALT.x + 0.5, 1.9, BOSS_HALT.z + 3.1],
+        pos: [BOSS_HALT.x + 0.5, 1.9, BOSS_HALT.z + 2.5],
         look: [BOSS_HALT.x, 1.7, BOSS_HALT.z - 0.6],
-        fov: 40,
+        fov: 47,
       },
     ],
   },
@@ -169,8 +176,9 @@ const SHOTS: readonly Shot[] = [
       { t: 167.6, pos: [2.4, 1.3, -42.3], look: [-17, 1.0, -22], fov: 48 },
     ],
   },
-  faceShot(167.6, 169.92, SPOT.gymbro, toward(SPOT.gymbro, FL_UP), 2.6, 0.55),
-  faceShot(169.92, 173.4, FL_UP, toward(FL_UP, SPOT.gymbro), 2.5, -0.3, 0.95, 0.82),
+  /* The two stand under two metres apart: each lens is well to the side of the one it is not on. */
+  faceShot(167.6, 169.92, SPOT.gymbro, toward(SPOT.gymbro, FL_UP), 2.3, 1.2),
+  faceShot(169.92, 173.4, FL_UP, toward(FL_UP, SPOT.gymbro), 2.0, -1.4, 0.95, 0.82),
   {
     from: 173.4,
     to: 176.6,

@@ -36,6 +36,7 @@ import { GameSky } from '../GameSky.tsx';
 import { LeafyLaneView } from '../LeafyLaneView.tsx';
 import { CharacterRig, type MotionRef } from '../../../scene/CharacterRig.tsx';
 import '../../preview/preview.css';
+import { WorldLens } from '../../../film4/WorldLens.tsx';
 
 declare global {
   interface Window {
@@ -270,6 +271,7 @@ export function HomesPreview(): React.JSX.Element {
         {still ? <Slow /> : null}
         <Measure onSample={(cost) => (window.__homesCost = cost)} />
         <Breakdown />
+        <WorldLens />
       </Canvas>
     </div>
   );

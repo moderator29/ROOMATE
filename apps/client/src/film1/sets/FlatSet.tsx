@@ -18,6 +18,8 @@ import { ownClock } from '../../dev/film/filmClock.ts';
 import { filmSeconds } from '../clock.ts';
 import { waitFor } from '../loading.ts';
 import { actWithLips, useFilmLips } from '../lips.ts';
+/* The choice sheet is the game's own, and is drawn with the game's own base styles. */
+import '../../styles/global.css';
 
 type Clock = ReturnType<typeof ownClock>;
 

@@ -4,6 +4,7 @@
  */
 
 import type { Cut, FilmEdit, Title } from '../film/edit.ts';
+import { musicFor } from './music.ts';
 import { SHOTS } from './shots/index.ts';
 
 const place = (text: string, under: string): readonly Title[] => [
@@ -47,7 +48,6 @@ export const EDIT: FilmEdit = {
   name: 'the-world',
   shots: SHOTS,
   cuts: Object.values(PIECES),
-  /* The music stops where he sits by the sea, and again at the flat's door. */
-  music: [],
+  music: musicFor(Object.values(PIECES), END.seconds),
   end: END,
 };

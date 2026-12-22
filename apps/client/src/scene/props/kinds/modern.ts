@@ -141,44 +141,6 @@ export function sofa(o: InteriorObjectDef): Part[] {
   return o.look === 'corner' ? cornerSofa(o) : straightSofa(o);
 }
 
-/**
- * A modern bed: a low oak base, a tall upholstered headboard, the mattress,
- * a duvet turned down at the top with its sheet showing, two pairs of
- * pillows and a throw across the foot. The duvet's top sits where the house
- * bed's quilt does, so a `restAt` written for one fits the other.
- */
-export function bed(o: InteriorObjectDef): Part[] {
-  const { width: w, depth: d, height: h } = o;
-  const base = h * 0.4;
-  const mattress = h * 0.55 + 0.15;
-  const duvet = mattress + 0.08;
-  return [
-    box(C.oak, [0, base / 2 + 0.04, 0.03], [w + 0.06, base, d - 0.04]),
-    box(C.joinery, [0, 0.02, 0.03], [w - 0.1, 0.04, d - 0.2]),
-    round(C.creamShade, [0, 0.55, -d / 2 + 0.05], [w + 0.2, 1.1, 0.1]),
-    round(
-      C.cream,
-      [0, base + (mattress - base) / 2 + 0.04, 0.04],
-      [w - 0.04, mattress - base, d - 0.12],
-    ),
-    // The duvet over the lower two thirds, and its turned-down fold.
-    round(C.cream, [0, duvet - 0.04, d * 0.1], [w + 0.02, 0.08, d * 0.78]),
-    round(C.towel, [0, duvet - 0.01, -d * 0.27], [w + 0.02, 0.05, 0.16]),
-    // Pillows: a pair against the headboard and a smaller pair before them.
-    ...[-1, 1].flatMap((side) => [
-      round(C.towel, [side * w * 0.23, mattress + 0.14, -d / 2 + 0.2], [w * 0.42, 0.24, 0.12], {
-        turn: [-0.35, 0, 0],
-      }),
-      round(C.creamShade, [side * w * 0.2, mattress + 0.1, -d / 2 + 0.33], [w * 0.36, 0.17, 0.1], {
-        turn: [-0.3, 0, 0],
-      }),
-    ]),
-    // The throw across the foot, falling over the end.
-    round(C.throw, [0, duvet + 0.005, d / 2 - 0.28], [w + 0.04, 0.025, 0.42]),
-    round(C.throw, [0, duvet - 0.13, d / 2 - 0.05], [w + 0.04, 0.26, 0.025]),
-  ];
-}
-
 /** Handleless doors along a run, a shadow gap between each. */
 function doors(width: number, front: number, colour: string, top: number): Part[] {
   const count = Math.max(1, Math.round(width / DOOR));

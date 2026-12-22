@@ -14,6 +14,7 @@ import * as living from './kinds/living.ts';
 import * as rooms from './kinds/rooms.ts';
 import * as walls from './kinds/walls.ts';
 import * as clutter from './kinds/clutter.ts';
+import * as fine from './kinds/fine.ts';
 import * as building from './kinds/building.ts';
 import * as mess from './kinds/mess.ts';
 import * as park from './kinds/park.ts';
@@ -51,7 +52,7 @@ export const BUILDERS: Record<ObjectKind, PropBuilder> = {
 
   table: living.table,
   chair: living.chair,
-  stool: living.stool,
+  stool: fine.stool,
   sofa: withLook(living.sofa, modern.sofa),
   tv: living.tv,
   'tv-stand': living.tvStand,
@@ -61,12 +62,12 @@ export const BUILDERS: Record<ObjectKind, PropBuilder> = {
   lamp: living.lamp,
   sideboard: living.sideboard,
 
-  bed: withLook(rooms.bed, modern.bed),
+  bed: fine.bed,
   wardrobe: rooms.wardrobe,
-  desk: rooms.desk,
-  toilet: withLook(rooms.toilet, modern.toilet),
+  desk: fine.desk,
+  toilet: withLook(fine.toilet, modern.toilet),
   shower: withLook(rooms.shower, modern.shower),
-  basin: withLook(rooms.basin, modern.basin),
+  basin: withLook(fine.basin, modern.basin),
   mirror: rooms.mirror,
 
   picture: walls.picture,
@@ -83,10 +84,10 @@ export const BUILDERS: Record<ObjectKind, PropBuilder> = {
   lift: building.lift,
   postbox: building.postbox,
 
-  mug: clutter.mug,
+  mug: fine.mug,
   books: clutter.books,
   bowl: clutter.bowl,
-  bottle: clutter.bottle,
+  bottle: fine.bottle,
   laptop: clutter.laptop,
   slippers: clutter.slippers,
   basket: clutter.basket,
@@ -112,7 +113,7 @@ export const BUILDERS: Record<ObjectKind, PropBuilder> = {
   /* The social venue: sheets `batch-2A-social-venue-kit.png` and
      `bonus-venue-entertainment.png`. */
   'bar-counter': venue.barCounter,
-  'bar-stool': venue.barStool,
+  'bar-stool': fine.barStool,
   banquette: venue.banquette,
   armchair: venue.armchair,
   'cafe-table': venue.cafeTable,
@@ -122,7 +123,7 @@ export const BUILDERS: Record<ObjectKind, PropBuilder> = {
   speaker: venue.speaker,
   'dj-booth': venue.djBooth,
   'rope-barrier': venue.ropeBarrier,
-  'coat-stand': venue.coatStand,
+  'coat-stand': fine.coatStand,
   'menu-board': venue.menuBoard,
   'bin-station': venue.binStation,
   'drinks-machine': venue.drinksMachine,
@@ -144,7 +145,7 @@ export const BUILDERS: Record<ObjectKind, PropBuilder> = {
   'vending-machine': lounge.vendingMachine,
   'egg-chair': lounge.eggChair,
   ottoman: lounge.ottoman,
-  pouf: lounge.pouf,
+  pouf: fine.pouf,
   'side-table': lounge.sideTable,
   'desk-fan': lounge.deskFan,
   'clothes-rail': lounge.clothesRail,

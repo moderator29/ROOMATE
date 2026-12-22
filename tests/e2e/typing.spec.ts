@@ -43,6 +43,7 @@ test('a text field in the flat keeps W, A, S, D and every other game key', async
    * machine draws about one a second.
    */
   await page.getByTestId('phone-key').click({ force: true });
+  await page.getByTestId('phone-place-mates').click({ force: true });
   await page.getByTestId('phone-app-messages').click({ force: true });
   await page.getByTestId('phone-new-chat').click({ force: true });
   await page.getByTestId('phone-contact').first().click({ force: true });

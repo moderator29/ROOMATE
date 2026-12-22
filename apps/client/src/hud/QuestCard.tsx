@@ -14,17 +14,13 @@ import { formatCoins, formatNumber, formatPercent, type QuestDef } from '@roomat
 import { Award, CalendarX } from '../ui/icons/index.ts';
 import { QuestCard as QuestCardView, feedback, tap } from '../ui/index.ts';
 import { cx } from '../ui/cx.ts';
+import { useWorldLoad } from '../perf/worldLoad.ts';
 import { useGameStore, type QuestEvent } from '../game/store.ts';
+import { useNewsOpen } from './useNewsOpen.ts';
 import styles from './hud.module.css';
 
 /** How long the finished or missed moment holds the card's place. */
 const MOMENT_MS = 3200;
-
-/** How long a new job stands open before it folds to its line. */
-const INTRO_MS = 6000;
-
-/** The jobs already introduced on this visit. */
-const introduced = new Set<string>();
 
 /** Kinds that count whole things, so the chip reads "2 of 3", not "67%" (UI-278). */
 const COUNTED: ReadonlySet<QuestDef['kind']> = new Set([
@@ -85,20 +81,16 @@ export function QuestCard(): React.JSX.Element | null {
     };
   }, [event]);
 
-  const id = quest?.id ?? null;
-  const [open, setOpen] = useState(false);
-  /* A job new to this visit says what it asks, once, and then folds itself. */
-  useEffect(() => {
-    if (id === null || introduced.has(id)) return;
-    introduced.add(id);
-    setOpen(true);
-    const timer = window.setTimeout(() => {
-      setOpen(false);
-    }, INTRO_MS);
-    return () => {
-      window.clearTimeout(timer);
-    };
-  }, [id]);
+  const inSight = useWorldLoad((s) => s.stage === 'ready');
+  /* A job that counts whole things has news each time one is done; a share
+     creeps. Nothing is news behind the loading cover: nobody could read it. */
+  const news =
+    quest === null || !inSight
+      ? null
+      : COUNTED.has(quest.kind)
+        ? `${quest.id}:${String(value)}`
+        : quest.id;
+  const [open, setOpen] = useNewsOpen(news);
 
   if (moment !== null) return <QuestMoment event={moment} />;
   if (!quest) return null;

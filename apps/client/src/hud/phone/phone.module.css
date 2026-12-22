@@ -165,7 +165,7 @@
 .back:focus-visible,
 .close:focus-visible,
 .tile:focus-visible,
-.walletRow:focus-visible {
+.mateRow:focus-visible {
   outline: 2px solid var(--phone-focus);
   outline-offset: -2px;
 }
@@ -179,21 +179,16 @@
   padding: var(--s-2);
 }
 
-/* --- the app grid -------------------------------------------------------- */
+/* --- the five places ----------------------------------------------------- */
 
-.apps {
+.places {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--s-2) var(--s-1);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--s-1);
   align-content: start;
 }
 
-/*
- * An app is an icon over its name, as on any phone. A name that does not
- * fit wraps under the icon; it is never cut short ("The Short Lease" came
- * back as "The Short…" once, and a place the phone will not name is a place
- * the player has to guess at).
- */
+/* A place is an icon over its one word. */
 .tile {
   composes: own from '../../ui/family.module.css';
   position: relative;
@@ -211,7 +206,7 @@
   cursor: pointer;
 }
 
-/* The icon: one tile and one ink for every app, told apart by its glyph. */
+/* The icon: one tile and one ink for every place, told apart by its glyph. */
 .tileIcon {
   display: grid;
   place-items: center;
@@ -264,13 +259,11 @@
   line-height: 1;
 }
 
-/* On the home grid the count sits on the app's icon, not the tile's corner. */
+/* The count sits on the place's icon, not the tile's corner. */
 .badge {
   top: -3px;
   right: calc(50% - var(--phone-control) / 2 - 8px);
 }
-
-/* --- the key in the top strip ------------------------------------------- */
 
 /* --- messages ------------------------------------------------------------ */
 
@@ -321,83 +314,61 @@
   padding-left: var(--s-2);
 }
 
-/* --- wallet -------------------------------------------------------------- */
+/* --- mates ---------------------------------------------------------------- */
 
-.wallet {
+.mates {
   display: grid;
-  gap: var(--s-2);
-  padding: var(--s-2) var(--s-1);
+  gap: var(--s-1);
+  margin: 0 0 var(--s-2);
+  padding: 0;
+  list-style: none;
 }
 
-.balanceLabel {
-  font-family: var(--font-text);
-  font-size: var(--t-small);
-  font-weight: 700;
-  color: var(--phone-muted);
-}
-
-.balance {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s-2);
-  font-family: var(--font-display);
-  font-size: var(--t-title);
-  font-weight: 800;
-  color: var(--phone-text);
-}
-
-.rent {
-  font-family: var(--font-text);
-  font-size: var(--t-small);
-  color: var(--phone-muted);
-}
-
-.rent[data-rent='soon'] {
-  /* The lifted coral: plain coral on night does not clear contrast. */
-  color: var(--c-coral-text);
-  font-weight: 700;
-}
-
-.walletRow {
+.mateRow {
   composes: own from '../../ui/family.module.css';
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--s-2);
-  margin-top: var(--s-2);
-  padding: var(--s-2) var(--s-3);
-  border: 1px solid var(--phone-line);
-  border-radius: var(--radius-m);
+  gap: var(--s-3);
+  width: 100%;
+  min-height: 48px;
+  padding: 0 var(--s-3);
+  border: 0;
+  border-radius: var(--rm-r-m);
   background: var(--phone-raised);
   color: var(--phone-text);
-  text-align: left;
+  text-align: start;
   cursor: pointer;
-  transition: background-color var(--dur-fast) var(--ease);
 }
 
 @media (hover: hover) {
-  .walletRow:hover {
+  .mateRow:hover {
     background: var(--phone-hover);
   }
 }
 
-.walletRow:active {
+.mateRow:active {
   background: var(--phone-hover);
   transform: translateY(1px);
 }
 
-.rowTitle {
-  display: block;
-  font-family: var(--font-display);
+.mateWord {
+  flex: 1;
+  font-family: var(--font-text);
   font-size: var(--t-body);
-  font-weight: 700;
+  font-weight: 600;
 }
 
-.rowLine {
-  display: block;
-  font-family: var(--font-text);
+.mateCount {
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: var(--rm-bad-600);
+  color: var(--phone-badge-ink);
   font-size: var(--t-small);
-  color: var(--phone-muted);
+  font-weight: 800;
 }
 
 /* --- motion -------------------------------------------------------------- */
@@ -452,11 +423,8 @@
 }
 
 /*
- * A phone held sideways is 390 pixels tall, and the app grid has to fit in
- * it whole: four groups cut off at the "You" heading reads as a screen that
- * ran out of room, whether or not it scrolls. So the rows tighten — never
- * the type, which stays at the 14px floor, and never the targets, which
- * stay at 44. 560px is SHORT_QUERY in ui/useMediaQuery.ts.
+ * A phone held sideways is 390 pixels tall: the rows tighten, never the type
+ * (14px) or the targets (44). 560px is SHORT_QUERY in ui/useMediaQuery.ts.
  */
 @media (max-height: 560px) and (orientation: landscape) {
   /*
@@ -475,10 +443,6 @@
 
   .status {
     padding: 2px var(--s-4) 0;
-  }
-
-  .apps {
-    gap: 2px var(--s-1);
   }
 }
 
@@ -499,14 +463,20 @@
     width: auto;
     max-width: 640px;
     height: min(76dvh, 680px);
-    max-height: calc(100dvh - var(--safe-top) - 72px - var(--keyboard, 0px));
+    /* The status row stays in sight above it, on a notched phone too. */
+    max-height: calc(100dvh - max(12dvh, var(--safe-top) + 60px) - var(--keyboard, 0px));
     margin: 0 auto;
     padding: 0 0 var(--safe-bottom);
     border-radius: var(--rm-r-l) var(--rm-r-l) 0 0;
     animation-name: phoneUp;
   }
 
-  /* The apps are as tall as they are: half the screen, not most of it. */
+  /* The game's own status row is in sight above the sheet. */
+  .status {
+    display: none;
+  }
+
+  /* As tall as the places are, not most of the screen. */
   .phone.home {
     height: auto;
   }

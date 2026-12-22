@@ -29,6 +29,7 @@ import {
   Compass,
   Ear,
   EyeOff,
+  Smartphone,
   Gamepad2,
   Heart,
   House,
@@ -44,6 +45,7 @@ import { usePlayNet } from '../../net/play/playStore.ts';
 import { usePlace } from '../../world/place/placeStore.ts';
 import { useRouter } from '../../state/router.ts';
 import { useProfile } from '../../state/profile.ts';
+import { openPlaces } from '../../hud/phone/placesHome.ts';
 import { useHudHidden } from '../../hud/hudHidden.ts';
 import { useNosy } from '../../copilot/nosyStore.ts';
 import { Pockets } from '../parts/Pockets.tsx';
@@ -234,6 +236,18 @@ export function PauseSheet({
             hour and the purse, the phone, and this menu (wave 53). The hide
             key and Nosy's ear live here instead, one tap behind pause.
           */}
+          <Button
+            variant="secondary"
+            block
+            icon={<Smartphone size={18} strokeWidth={2.6} />}
+            onClick={() => {
+              onResume();
+              openPlaces();
+            }}
+            testId="pause-places"
+          >
+            {tp('pause.places')}
+          </Button>
           <Button
             variant="secondary"
             block

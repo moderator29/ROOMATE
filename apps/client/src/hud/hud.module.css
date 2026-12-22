@@ -1957,6 +1957,32 @@
   visibility: hidden;
 }
 
+/*
+ * The phone is out: the stick, the keys and the marks in the room step out
+ * and take no press. The top row stays, dimmed under the phone's scrim.
+ */
+:global(:root[data-places] [data-hud-rest='']:not([data-top-strip])),
+:global(:root[data-places] [data-world-rest]) {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* The purse is a way to the Wallet: a reading that answers a 44 px thumb. */
+.coinKey {
+  composes: own from '../ui/family.module.css';
+  position: relative;
+  color: inherit;
+  cursor: pointer;
+}
+
+.coinKey::before {
+  content: '';
+  position: absolute;
+  inset: 50% -4px auto;
+  height: var(--touch-min);
+  translate: 0 -50%;
+}
+
 /* --- held upright --------------------------------------------------------- */
 
 /*

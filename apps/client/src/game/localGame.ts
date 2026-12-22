@@ -198,7 +198,7 @@ import { useProfile } from '../state/profile.ts';
 import { useNotices } from '../state/notices.ts';
 import { useNetStore } from '../net/store.ts';
 import { simHeldNow } from '../state/pause.ts';
-import { nextFlatStep } from '../state/welcomeSteps.ts';
+import { nextFlatStep, type WelcomeStepId } from '../state/welcomeSteps.ts';
 import { useQuestsDone } from '../state/questsDone.ts';
 import { debugEnabled } from '../perf/stats.ts';
 import { useLarder } from '../screens/larder/larderStore.ts';
@@ -271,14 +271,18 @@ const ARRIVED_MINUTE = CLOCK.startDay * 1440 + CLOCK.startHour * 60;
  * sheet on a player who has not walked yet (COM-148).
  */
 function stillCoaching(): boolean {
-  const welcome = useProfile.getState().welcome;
-  if (welcome.skipped) return false;
-  const step = nextFlatStep(welcome.done);
-  return step !== null && COACH_BEFORE_COMEDY.has(step.id);
+  const step = coachStep();
+  return step !== null && COACH_BEFORE_COMEDY.has(step);
+}
+
+/** The card the first-run coach is on, if it is still teaching. */
+function coachStep(): WelcomeStepId | null {
+  const { done, skipped } = useProfile.getState().welcome;
+  return skipped ? null : (nextFlatStep(done)?.id ?? null);
 }
 
 /** The coach's steps the opening bit must not interrupt. */
-const COACH_BEFORE_COMEDY: ReadonlySet<string> = new Set(['move', 'interact']);
+const COACH_BEFORE_COMEDY: ReadonlySet<WelcomeStepId> = new Set(['move', 'interact']);
 
 function isCulpritChoice(choice: ChoiceKind): choice is CulpritChoice {
   return (CULPRIT_CHOICES as readonly ChoiceKind[]).includes(choice);
@@ -1668,6 +1672,8 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     }
 
     arrival = stepArrival(arrival, dtSeconds, state.x, state.z);
+    /* He has walked: that was the whole of the first lesson. */
+    if (arrival.walked && coachStep() === 'move') useProfile.getState().completeWelcomeStep('move');
     stepComedy();
 
     // A day finished without going hungry counts towards the eating quest.
@@ -2079,6 +2085,8 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
         return;
       }
       state.met.add(characterId);
+      /* The first press of the main key, whatever it did, is the second lesson. */
+      if (coachStep() === 'interact') useProfile.getState().completeWelcomeStep('interact');
       say(GREETING[characterId] ?? GREETING.default, nowMs, characterId);
       tellStory({ type: 'talked', character: characterId });
       push();

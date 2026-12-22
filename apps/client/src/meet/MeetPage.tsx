@@ -23,13 +23,14 @@ import {
   type MeetLight,
   type MeetShot,
 } from '@roomate/content';
-import { sceneClock, DirectedStage } from '../comedy/directed/DirectedStage.tsx';
+import { sceneClock, DirectedStage, type StageActing } from '../comedy/directed/DirectedStage.tsx';
 import { HouseScene } from '../scene/HouseScene.tsx';
 import { registerDirectorCamera } from '../scene/nearFade.ts';
 import { ContainerContents } from '../scene/things/ContainerContents.tsx';
 import { filmSeconds, setFilmFrame } from '../film1/clock.ts';
 import { filmBusy, waitFor } from '../film1/loading.ts';
 import { useFilmLips } from '../film1/lips.ts';
+import { meetEyes } from './eyes.ts';
 import { actTake } from '../film1takes/takeLips.ts';
 
 /** Frames a second of the film. The shared film clock counts its own (`MEET_FPS`). */
@@ -78,7 +79,13 @@ function Driver(): null {
 function Shot({ shot }: { readonly shot: MeetShot }): React.JSX.Element {
   const { scene, interior } = shot;
   const lips = useFilmLips();
-  const acting = useMemo(() => actTake(lips, shot.voices), [lips, shot.voices]);
+  const acting = useMemo<StageActing>(() => {
+    const talk = actTake(lips, shot.voices);
+    return (id, motion) => {
+      talk(id, motion);
+      meetEyes(scene, id, filmSeconds(), motion);
+    };
+  }, [lips, shot.voices, scene]);
   useEffect(() => {
     sceneClock.ready = false;
     return waitFor(() => !sceneClock.ready);

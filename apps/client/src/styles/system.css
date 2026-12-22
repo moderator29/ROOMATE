@@ -313,3 +313,97 @@ html[data-motion='reduced'] {
   --rm-dur-breathe: 0ms;
   --rm-stagger: 0ms;
 }
+
+/*
+ * ---------- A ground that turns while it is open ----------
+ * Only the map asks for this (`clock-live`). The roles are registered as
+ * colours so the ground itself can ease from daylight to ink, and everything
+ * standing on it goes across together. A browser that cannot do it changes
+ * at once.
+ */
+@property --rm-surface {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --rm-surface-raised {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --rm-surface-lifted {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --rm-surface-sunken {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --rm-text {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --rm-text-soft {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --rm-text-faint {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --rm-line {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --rm-edge {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --rm-fill {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --rm-on-fill {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --rm-quiet {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --rm-earned {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+[data-rm-live] {
+  transition-duration: var(--rm-dur-scene);
+  transition-timing-function: var(--rm-ease-move);
+  transition-property:
+    --rm-surface, --rm-surface-raised, --rm-surface-lifted, --rm-surface-sunken, --rm-text,
+    --rm-text-soft, --rm-text-faint, --rm-line, --rm-edge, --rm-fill, --rm-on-fill, --rm-quiet,
+    --rm-earned;
+}

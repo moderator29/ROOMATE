@@ -41,4 +41,5 @@ export {
   type ToastTone,
 } from './Toast.tsx';
 export { Thumb, type ThumbProps } from './Thumb.tsx';
+export { groundAt, useGround, type GroundAsk, type GroundProps } from './useGround.ts';
 export { Toggle, type ToggleProps } from './Toggle.tsx';

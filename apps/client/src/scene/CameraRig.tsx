@@ -52,6 +52,9 @@ import { clearCameraFraction, openCameraYaw, type CameraBlocker } from '@roomate
 import { useZoomGesture } from '../input/useZoomGesture.ts';
 import { useOrbitDrag } from '../input/useOrbitDrag.ts';
 import { orbitReturn } from '../input/orbitGesture.ts';
+import { connectedPads, PadMachine } from '../input/gamepad.ts';
+import { padCamera } from '../input/padCamera.ts';
+import { inputSuspended, onRest } from '../input/lifecycle.ts';
 import { indoorArm } from './camera/indoorArm.ts';
 import { wallFadeUniforms } from './camera/wallFade.ts';
 import { keepForeground, stepForegroundFade } from './camera/foregroundFade.ts';
@@ -272,6 +275,15 @@ export function CameraRig({
     [indoors],
   );
   const orbit = useOrbitDrag(gl.domElement, orbitRange, !manual);
+  /* The camera's own read of the pad; the walk has its own (`useInput.ts`). */
+  const pad = useMemo(() => new PadMachine(), []);
+  useEffect(
+    () =>
+      onRest(() => {
+        pad.reset();
+      }),
+    [pad],
+  );
   /** How long he has been walking, in milliseconds, so a turn eases back behind him. */
   const walkingMs = useRef(0);
   const lastFocus = useRef<readonly [number, number] | null>(null);
@@ -366,6 +378,22 @@ export function CameraRig({
         gesture.current.position = restFor(view.restLevel, outdoors, true);
         gesture.current.movedAt = 0;
       }
+    }
+
+    /* A gamepad's right stick and triggers: the same turn and zoom a finger makes. */
+    if (!manual) {
+      const read = inputSuspended() ? null : pad.read(connectedPads());
+      if (read === null) pad.reset();
+      else
+        padCamera(
+          read,
+          delta,
+          orbit.current,
+          gesture.current,
+          orbitRange(),
+          ceiling.current,
+          performance.now(),
+        );
     }
 
     let framed: number;

@@ -95,7 +95,7 @@
   }
 }
 
-@media (min-width: 960px) {
+@media (min-width: 960px), (min-width: 640px) and (max-height: 560px) {
   .kitchen {
     display: flex;
     align-items: center;
@@ -160,5 +160,49 @@
   .caught {
     bottom: -180px;
     width: 180px;
+  }
+}
+
+/* A phone on its side: the same slant, set small. */
+@media (max-height: 560px) and (min-width: 640px) {
+  .kitchen {
+    --site-t-title: 2rem;
+
+    padding-top: 14px;
+    padding-bottom: 88px;
+  }
+
+  .head {
+    margin-bottom: 10px;
+  }
+
+  .list {
+    margin-bottom: 10px;
+  }
+
+  .question {
+    min-height: 44px;
+    padding: 4px 0;
+    font-size: 1.1875rem;
+  }
+
+  .light {
+    min-height: 0;
+    padding: 28px 28px 0 15%;
+  }
+
+  .answer {
+    font-size: 1rem;
+    line-height: 1.32;
+  }
+
+  .caught {
+    display: none;
+  }
+}
+
+@media (min-width: 700px) and (max-width: 959px) and (min-height: 900px) {
+  .kitchen {
+    min-height: 100svh;
   }
 }

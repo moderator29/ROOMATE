@@ -113,7 +113,8 @@ export function DocPage({ page }: DocPageProps): React.JSX.Element {
   useEffect(() => {
     const row = pages.current;
     const here = row?.querySelector('[aria-current]');
-    if (row !== null && here instanceof HTMLElement) row.scrollLeft = here.offsetLeft - row.clientWidth / 3;
+    if (row !== null && here instanceof HTMLElement)
+      row.scrollLeft = here.offsetLeft - row.clientWidth / 3;
   }, [page]);
   return (
     <>

@@ -7,6 +7,40 @@
   color: var(--site-ink);
 }
 
+/* Leaving, the room whites out into the morning the next section stands in. */
+.flat::after {
+  position: absolute;
+  z-index: 3;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 100svh;
+  background: var(--site-snow);
+  content: '';
+  pointer-events: none;
+  opacity: var(--hour-out, 0);
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .flat::after {
+      animation: whiten linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 70%;
+    }
+  }
+}
+
+@keyframes whiten {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
 .stage {
   position: sticky;
   top: 0;
@@ -200,6 +234,22 @@
   }
 }
 
+/* A tablet held upright: the words stay above the ledge. */
+@media (min-width: 700px) and (max-aspect-ratio: 1/1) {
+  .paint {
+    top: calc((var(--h) - 100cqh) * 0.5 + 9cqh);
+  }
+
+  .title {
+    font-size: min(11cqw, 7.4cqh);
+  }
+
+  .lede {
+    max-width: none;
+    white-space: nowrap;
+  }
+}
+
 @media (max-height: 480px) and (orientation: landscape) {
   .room {
     --fy: 1;
@@ -211,8 +261,8 @@
 
   .line {
     bottom: 76px;
-    padding: 10px 16px;
-    font-size: 1rem;
+    padding: 10px 14px;
+    font-size: 0.9375rem;
   }
 }
 

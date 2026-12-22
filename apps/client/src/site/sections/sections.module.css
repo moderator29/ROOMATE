@@ -34,6 +34,8 @@
 .snow {
   --site-surface: var(--site-snow-shade);
 
+  --hour-after: var(--site-noon);
+
   background: var(--site-snow);
 }
 
@@ -41,6 +43,7 @@
   --site-surface: var(--site-noon-shade);
 
   --hour-before: var(--site-snow);
+  --hour-after: var(--site-plaster);
 
   background: var(--site-noon);
 }
@@ -51,6 +54,7 @@
   --site-text-faint: var(--site-ink-warm);
 
   --hour-before: var(--site-noon);
+  --hour-after: var(--site-dusk);
 
   background: var(--site-plaster);
 }
@@ -61,6 +65,7 @@
   --site-text-faint: var(--site-ink-warm);
 
   --hour-before: var(--site-plaster);
+  --hour-after: var(--site-evening);
 
   background: var(--site-dusk);
 }
@@ -84,49 +89,80 @@
 .late {
   --site-surface: var(--site-night-1);
 
+  --hour-before: var(--site-night-2);
+
   background: var(--site-night-0);
 }
 
 /*
- * The hour changing. The light of the hour before lies across the new one as
- * a long slanted shadow and draws back as the reader arrives, so by the time
- * a section fills the screen it is gone. Browsers without scroll timelines
- * simply cut, and so does anybody who asked for less motion.
+ * The hour changing. While one section leaves and the next arrives they share
+ * one screen, and both turn from the old hour's colour to the new one's at
+ * the same rate, so the join never shows and the light just changes. Each
+ * sheet is one screen tall and only its opacity moves. Browsers without
+ * scroll timelines get the same two numbers from `day/hours.ts`; anybody who
+ * asked for less motion gets the hours cut.
  */
+.section {
+  isolation: isolate;
+}
+
+.section::before,
+.section::after {
+  position: absolute;
+  z-index: -1;
+  right: 0;
+  left: 0;
+  height: 100svh;
+  content: '';
+  pointer-events: none;
+  opacity: 0;
+}
+
+.section::before {
+  top: 0;
+  background: var(--hour-before, transparent);
+  opacity: var(--hour-in, 0);
+}
+
+.section::after {
+  bottom: 0;
+  background: var(--hour-after, transparent);
+  opacity: var(--hour-out, 0);
+}
+
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .noon,
-    .plaster,
-    .dusk,
-    .evening {
-      isolation: isolate;
+    .section::before {
+      animation: hour-leaves linear both;
+      animation-timeline: view();
+      animation-range: entry 15% entry 80%;
     }
 
-    .noon::before,
-    .plaster::before,
-    .dusk::before,
-    .evening::before {
-      position: absolute;
-      z-index: -1;
-      top: 0;
-      right: 0;
-      left: 0;
-      height: 100svh;
-      background: var(--hour-before);
-      clip-path: polygon(0 0, 100% 0, 100% 12%, 0 82%);
-      content: '';
-      pointer-events: none;
-      transform-origin: 50% 0;
-      animation: draw-back linear both;
+    .section::after {
+      animation: hour-comes linear both;
       animation-timeline: view();
-      animation-range: entry 0% entry 100%;
+      animation-range: exit 15% exit 80%;
     }
   }
 }
 
-@keyframes draw-back {
+@keyframes hour-leaves {
+  from {
+    opacity: 1;
+  }
+
   to {
-    transform: scaleY(0);
+    opacity: 0;
+  }
+}
+
+@keyframes hour-comes {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
   }
 }
 

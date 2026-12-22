@@ -36,15 +36,17 @@ export function Tomorrow(): React.JSX.Element {
       }
       sheet.style.visibility = 'visible';
       if (index === LAST) return;
-      const off = span(torn, index + 0.25, index + 1);
+      /* The foot of the page lifts first, then the sheet comes off its binding. */
+      const lift = span(torn, index + 0.12, index + 0.45);
+      const off = span(torn, index + 0.34, index + 1);
       const side = index % 2 === 0 ? 1 : -1;
       sheet.style.transform =
-        off === 0
+        lift === 0
           ? 'none'
-          : `translate3d(${(off * 34 * side).toFixed(2)}%, ${(off * off * 170).toFixed(2)}%, 0) rotate(${(off * 38 * side).toFixed(2)}deg)`;
+          : `translate3d(${(off * 40 * side).toFixed(2)}%, ${(off * off * 170).toFixed(2)}%, 0) rotate(${((lift * 3 + off * 36) * side).toFixed(2)}deg) rotateX(${(lift * 34 - off * 14).toFixed(2)}deg)`;
       sheet.style.visibility = off === 1 ? 'hidden' : 'visible';
     });
-    setTop(Math.min(LAST, Math.floor(torn + 0.4)));
+    setTop(Math.min(LAST, Math.floor(torn + 0.45)));
   };
 
   useScene(

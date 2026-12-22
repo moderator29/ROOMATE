@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <title>The cupboard under the stairs | ROOMATE</title>
+    <link rel="icon" href="/favicon.png" />
+    <style>
+      /* A wrong address. It stands alone so it works when nothing else does;
+         the colours are the site's night ones from styles/identity.css. */
+      @font-face {
+        font-family: 'Mona Sans';
+        font-weight: 200 900;
+        font-stretch: 75% 125%;
+        font-display: swap;
+        src: url('/fonts/mona-sans-latin.woff2') format('woff2');
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        position: relative;
+        display: grid;
+        min-height: 100vh;
+        min-height: 100svh;
+        margin: 0;
+        overflow: hidden;
+        background: #050a17;
+        color: #fff;
+        font-family: 'Mona Sans', system-ui, sans-serif;
+      }
+      /* The slope of the stairs overhead. */
+      .stairs {
+        position: absolute;
+        inset: 0;
+        background: #0d1730;
+        clip-path: polygon(
+          0 0,
+          100% 0,
+          100% 62%,
+          88% 62%,
+          88% 50%,
+          76% 50%,
+          76% 38%,
+          64% 38%,
+          64% 26%,
+          52% 26%,
+          52% 14%,
+          40% 14%,
+          40% 5%,
+          0 5%
+        );
+      }
+      .light {
+        position: absolute;
+        top: -30vmax;
+        left: 50%;
+        width: 130vmax;
+        height: 130vmax;
+        background: radial-gradient(closest-side, #ffc02e70, #ffc02e26 45%, transparent);
+        translate: -50% 0;
+        transition: opacity 260ms ease;
+      }
+      .who {
+        position: absolute;
+        right: 7vw;
+        bottom: -4vh;
+        height: min(74vh, 96vw);
+        width: auto;
+        transition: filter 260ms ease;
+      }
+      .cord {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        width: 48px;
+        height: 24vh;
+        padding: 0;
+        border: 0;
+        background: linear-gradient(#fff6da, #fff6da) 50% 0 / 2px 100% no-repeat;
+        cursor: pointer;
+        transform-origin: 50% 0;
+        translate: -50% 0;
+        animation: sway 4s ease-in-out infinite alternate;
+      }
+      .cord::after {
+        position: absolute;
+        bottom: -10px;
+        left: 15px;
+        width: 18px;
+        height: 26px;
+        border-radius: 9px;
+        background: #fff6da;
+        content: '';
+      }
+      .cord:active {
+        translate: -50% 10px;
+      }
+      .words {
+        position: relative;
+        align-self: end;
+        max-width: 760px;
+        padding: 0 clamp(20px, 4.2vw, 88px) clamp(32px, 8vh, 96px);
+        pointer-events: none;
+      }
+      h1 {
+        margin: 0;
+        font-size: clamp(2.5rem, 6.4vw, 6rem);
+        font-stretch: 125%;
+        font-weight: 850;
+        line-height: 0.95;
+        letter-spacing: -0.045em;
+        text-wrap: balance;
+      }
+      p {
+        max-width: 26ch;
+        min-height: 2.8em;
+        margin: 18px 0 24px;
+        font-size: 1.25rem;
+        font-weight: 550;
+        line-height: 1.4;
+      }
+      .keys {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 60px;
+        padding: 0 32px;
+        border-radius: 10px;
+        background: #ffc02e;
+        color: #0d1730;
+        font-size: 1.1875rem;
+        font-weight: 800;
+        text-decoration: none;
+        pointer-events: auto;
+      }
+      a + a {
+        background: #243565;
+        color: #fff;
+      }
+      a:active {
+        transform: scale(0.96);
+      }
+      :focus-visible {
+        outline: 3px solid #8fb4ff;
+        outline-offset: 3px;
+      }
+      .dark .light {
+        opacity: 0;
+      }
+      .dark .who {
+        filter: brightness(0.07);
+      }
+      @keyframes sway {
+        from {
+          transform: rotate(-3deg);
+        }
+        to {
+          transform: rotate(3deg);
+        }
+      }
+      @media (max-aspect-ratio: 1/1) {
+        .who {
+          right: 50%;
+          bottom: 40vh;
+          height: 44vh;
+          translate: 50% 0;
+        }
+        .cord {
+          left: 82%;
+        }
+        p {
+          margin: 12px 0 18px;
+        }
+      }
+      @media (max-height: 480px) {
+        h1 {
+          font-size: 2.25rem;
+        }
+        p {
+          margin: 10px 0 14px;
+          font-size: 1rem;
+        }
+        a {
+          min-height: 48px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .cord {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="stairs"></div>
+    <div class="light"></div>
+    <img
+      class="who"
+      src="/assets/portraits/nightowl-body.png"
+      alt="The Night Owl, standing in a cupboard"
+    />
+    <button class="cord" type="button" aria-label="Light" aria-pressed="true"></button>
+    <main class="words">
+      <h1>This is a cupboard.</h1>
+      <p role="status">The page is not here. The Night Owl was here first.</p>
+      <div class="keys">
+        <a href="/">Back to the street</a>
+        <a href="/guide">How to play</a>
+      </div>
+    </main>
+    <script>
+      const cord = document.querySelector('.cord');
+      const line = document.querySelector('p');
+      const on = line.textContent;
+      cord.addEventListener('click', () => {
+        const dark = document.body.classList.toggle('dark');
+        cord.setAttribute('aria-pressed', String(!dark));
+        line.textContent = dark ? 'Better. Close the door on your way out.' : on;
+      });
+    </script>
+  </body>
+</html>

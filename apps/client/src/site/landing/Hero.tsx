@@ -19,7 +19,9 @@ import place from '../media/place.module.css';
 import scene from '../media/scene.module.css';
 import { TwoWay } from '../media/TwoWay.tsx';
 import { PlayKey } from '../PlayKey.tsx';
+import { loosen } from './looseLetters.ts';
 import { Snowfall } from './Snowfall.tsx';
+import { SnowTrail } from './SnowTrail.tsx';
 import styles from './hero.module.css';
 
 export function Hero(): React.JSX.Element {
@@ -61,6 +63,12 @@ export function Hero(): React.JSX.Element {
     };
   }, []);
 
+  /* The letters can be pushed about. */
+  useEffect(() => {
+    if (section.current === null || title.current === null || lessMotion()) return;
+    return loosen(section.current, title.current);
+  }, []);
+
   return (
     <section
       ref={section}
@@ -85,7 +93,15 @@ export function Hero(): React.JSX.Element {
             {HERO.headline.map((word, index) => (
               <span key={word} className={styles.word} aria-hidden="true">
                 <span className={styles.wordInner} style={vars({ '--i': String(index) })}>
-                  {word}
+                  {[...word].map((letter, place) => (
+                    <span
+                      key={`${letter}-${String(place)}`}
+                      className={styles.letter}
+                      data-letter=""
+                    >
+                      {letter}
+                    </span>
+                  ))}
                 </span>
               </span>
             ))}
@@ -130,6 +146,7 @@ export function Hero(): React.JSX.Element {
           })}
         </div>
 
+        <SnowTrail />
         <Snowfall />
 
         <div className={styles.words}>

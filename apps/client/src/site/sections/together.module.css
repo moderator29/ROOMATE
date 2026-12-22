@@ -69,7 +69,7 @@
   letter-spacing: -0.07em;
   text-indent: -0.05em;
   white-space: nowrap;
-  animation: due var(--motion-cinema) var(--ease-enter);
+  font-variant-numeric: tabular-nums;
 }
 
 .each {
@@ -108,7 +108,6 @@
   width: 100%;
   transform: translateY(104%);
   transition: transform var(--motion-cinema) var(--ease-enter);
-  transition-delay: calc(var(--i) * 80ms);
 }
 
 .friend img {
@@ -118,20 +117,41 @@
   aspect-ratio: 384 / 557;
 }
 
-.on .friend {
+.friend.here {
   transform: none;
 }
 
-/* You: nobody there yet, and already owing. */
+/* You: nobody there yet, and already owing. The place drops in last. */
 .you {
   position: relative;
-  opacity: 0;
-  transition: opacity var(--motion-cinema) var(--ease-enter);
-  transition-delay: calc(var(--i) * 80ms);
+  visibility: hidden;
 }
 
-.on .you {
-  opacity: 1;
+.you.here {
+  visibility: visible;
+  animation: drop-in 760ms var(--ease-enter) both;
+}
+
+@keyframes drop-in {
+  0% {
+    transform: translateY(-130%) rotate(-9deg);
+  }
+
+  46% {
+    transform: translateY(0) scale(1.08, 0.86);
+  }
+
+  66% {
+    transform: translateY(-9%) scale(0.98, 1.03) rotate(2deg);
+  }
+
+  84% {
+    transform: translateY(0) scale(1.03, 0.96);
+  }
+
+  100% {
+    transform: none;
+  }
 }
 
 .you img {
@@ -154,23 +174,21 @@
 }
 
 /* Everybody else has ducked: it was you all along. */
-.alone {
+.you.alone {
   animation: due var(--motion-cinema) var(--ease-enter);
 }
 
 /* Asked for money: only the ears are left, listening. */
-.on .ducked {
+.friend.ducked {
   transform: translateY(80%);
-  transition-delay: 0s;
 }
 
 @media (hover: hover) {
-  .on .friend:not(.ducked):hover {
+  .friend:not(.ducked):hover {
     transform: translateY(3%);
-    transition-delay: 0s;
   }
 
-  .on .ducked:hover {
+  .friend.ducked:hover {
     transform: translateY(66%);
   }
 }
@@ -256,6 +274,12 @@
     font-size: 1rem;
   }
 
+  .foot > button {
+    padding: 0 14px;
+    font-size: var(--site-t-small);
+    white-space: nowrap;
+  }
+
   .said {
     font-size: 1.125rem;
   }
@@ -266,7 +290,7 @@
     transform: none;
   }
 
-  .number,
+  .you.here,
   .said span {
     animation: none;
   }

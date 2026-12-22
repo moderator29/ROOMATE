@@ -10,9 +10,11 @@
   color: var(--site-ink);
 }
 
+/* Up and down scrolls the page; across draws in the snow. */
 .stage {
   position: sticky;
   top: 0;
+  touch-action: pan-y;
 }
 
 .box {
@@ -53,6 +55,7 @@
   animation: dawn var(--motion-film) var(--ease-smooth) both;
 }
 
+.trail,
 .snowfall {
   position: absolute;
   inset: 0;
@@ -97,6 +100,15 @@
   display: inline-block;
   animation: rise var(--motion-film) var(--ease-enter) both;
   animation-delay: calc(80ms + var(--i) * 110ms);
+}
+
+/* Each letter can be shoved; once one has been, nothing clips it. */
+.letter {
+  display: inline-block;
+}
+
+.title[data-loose] .word {
+  overflow: visible;
 }
 
 /* ---------- The flatmates ---------- */

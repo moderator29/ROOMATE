@@ -60,13 +60,22 @@ No bay yet for Tumble Box (toys) or Full Stretch (sport): the goods exist (`hobb
 
 Each shadow-casting surface is drawn once more into the shadow map. Sizes to plan with: a whole interior is at most 300,000 triangles and a view 150 calls, so one near bay and the rest light.
 
-## The shop frame, and its patch
+## The Green Crate, ready to install (for the places lane)
 
-`docs/screens/d22-goods/game-shop-shelf-390x844.jpg` is the Green Crate with five light bays. The whole view is 33 calls and 163,245 triangles. It needs an edit to `packages/content/src/city/grocer.ts`, which is not this lane's file (`docs/TODO.md` gives the Green Crate to Lane 11, the shop interiors). The exact lines are in `d22-goods-shop-frame.patch`: `git apply docs/team/handoff/d22-goods-shop-frame.patch`.
+`git apply docs/team/handoff/d22-goods-green-crate.patch`, then `pnpm exec vitest run packages/content/src/city` (it passes with the patch on). It changes one file, `packages/content/src/city/grocer.ts`, and only adds to it: the food shelves, the window, the till and its standing place stay.
 
-Do not ship it as it is. It takes the food off the shelves and the window off the wall, and the changed `interactAt` was only to stand him at the shelf for the picture: leave out that line and the till keeps its place. The till does not sell these goods yet, and the tickets show the catalogue's price, not this shop's 0.94.
+It makes an island of three bays just inside the door: `general` across the end, facing the door, with `kitchen` and `bath` back to back behind it. Picture, 390x844, him standing at the door mat: `docs/screens/d22-goods/game-shop-island-390x844.jpg`. The whole view is 38 calls and 132,857 triangles, with the bays light because there are three.
 
-**How the shop should place them:** two bays back to back as an aisle 1.6 m inside the door, a third as its end display facing the door, and the till beside it, so he walks in with goods within 2 m of him on both sides.
+How to place bays in any other shop:
+
+1. The camera looks north-west across a room (towards low x and low z). A bay shows its goods when it faces +z (`rotation: 0`) or +x (`rotation: 90`). One that faces `270` or `180` is seen from its back until he walks round it.
+2. Put the first bay 1.5 to 2 m from where he comes in, north-west of him. The same island north-east of the door did not appear in the picture at all; five bays on the far wall were small, behind an empty floor (`game-shop-shelf-390x844.jpg`: 33 calls, 163,245 triangles).
+3. Make an island: two bays back to back, their middles 0.4 m apart, and a third across the end nearest the door, its middle 1.1 m from theirs. Leave 1 m or more to walk round it.
+4. Put the till further in, so he passes the goods to reach it.
+
+Before it goes to players: the till does not sell these goods yet, and the tickets show the catalogue's price, not this shop's 0.94 (both under "For commerce").
+
+The floor in that shop: `packages/content/src/palette.ts`, `FLOOR.boardRun` is 1.9 m, `boardWidth` 0.34 m and `boardJoint` the orange `#b2865f`, drawn by `roomFloor` in `apps/client/src/scene/Apartment.tsx` for every room whose floor is `board`, the flat's included.
 
 ## Shop fronts: one row, not a bay
 

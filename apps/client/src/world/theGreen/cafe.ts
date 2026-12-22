@@ -484,9 +484,10 @@ function counter(kit: Kit): void {
   kit.hallMetal.box([cx, Y + 0.14, cz + depth / 2 + 0.04], [width - 0.1, 0.025, 0.025], P.brass);
   kit.hallPlanks.box([cx, top - 0.03, cz], [width + 0.1, 0.06, depth + 0.08], P.top);
   contact(kit, cx, cz, width, depth, 0.32);
+  kit.hallPlanks.box([cx, Y + C.step / 2, cz - 0.88], [width, C.step, 0.62], P.oak);
   pastryCase(kit, cx - 0.15, cz + 0.02, top);
   dryOne(kit, cx + C.dryOne, cz + 0.04, top);
-  urn(kit, cx + 1.52, cz - 0.02, top);
+  urn(kit, cx + 1.45, cz - 0.02, top);
   till(kit, cx - 1.62, cz, top);
   /* Cups waiting, stacked by the urn. */
   for (let k = 0; k < 5; k++) {
@@ -500,7 +501,7 @@ function counter(kit: Kit): void {
           [0.045, 0.07],
           [0.04, 0.02],
         ],
-        [cx + 1.13 + (k % 2) * 0.1, top + s * 0.045, cz - 0.24 + k * 0.05],
+        [cx + 1.05 + (k % 2) * 0.1, top + s * 0.045, cz - 0.24 + k * 0.05],
         k % 2 === 0 ? P.china : P.mint,
         12,
       );
@@ -508,9 +509,9 @@ function counter(kit: Kit): void {
   /* A shelf across the foot of the windows: jars against the snow. */
   const shelf = Y + C.backWindows.sill + 0.02;
   const back = BACK + 0.2;
-  kit.hallPlanks.box([cx, shelf - 0.02, back], [4.9, 0.04, 0.28], P.oak);
+  kit.hallPlanks.box([cx, shelf - 0.02, back], [4.5, 0.04, 0.28], P.oak);
   for (let k = 0; k < 17; k++) {
-    const x = cx - 2.3 + k * 0.29;
+    const x = cx - 2.2 + k * 0.255;
     const tall = 0.15 + ((k * 7) % 5) * 0.035;
     const holds = [P.crust, P.cocoa, P.mustard, P.sage, P.cream][k % 5] ?? P.cream;
     disc(kit.hall, 0.066, tall * 0.8, [x, shelf + tall * 0.4, back], holds, 14);
@@ -552,19 +553,26 @@ function menuBoard(kit: Kit): void {
 /** A striped runner, and the wet feet that ignored it. */
 function floor(kit: Kit): void {
   const { x, from, to, width } = C.runner;
-  const rows = Math.round((from - to) / 0.21);
-  const deep = (from - to) / rows;
-  for (let k = 0; k < rows; k++) {
-    const colour = [P.red, P.red, P.cream, P.sage, P.cream][k % 5] ?? P.red;
-    const tone = colour.clone().multiplyScalar(k % 2 === 0 ? 1 : 0.9);
-    kit.hall.box([x, Y + 0.006, from - (k + 0.5) * deep], [width, 0.012, deep], tone);
-  }
+  const long = from - to;
+  const band = (at: number, w: number, d: number, up: number, colour: Color): void => {
+    kit.hall.box([x, Y + 0.005 + up / 2, at], [w, 0.01 + up, d], colour);
+  };
+  band((from + to) / 2, width, long, 0, P.runner);
   for (const s of [-1, 1] as const)
-    kit.hall.box(
-      [x + s * (width / 2 - 0.03), Y + 0.008, (from + to) / 2],
-      [0.05, 0.013, from - to],
-      P.mustard,
-    );
+    for (const [inset, wide] of [
+      [0.05, 0.035],
+      [0.12, 0.012],
+    ] as const)
+      kit.hall.box(
+        [x + s * (width / 2 - inset), Y + 0.007, (from + to) / 2],
+        [wide, 0.012, long - 0.1],
+        P.wheat,
+      );
+  /* Three narrow stripes, and three again a stride on. */
+  for (let z = from - 0.3; z > to + 0.3; z -= 0.95)
+    [P.wheat, P.panel, P.wheat].forEach((colour, k) => {
+      band(z - k * 0.075, width - 0.3, k === 1 ? 0.05 : 0.02, 0.004, colour);
+    });
   C.trail.forEach((a, i) => {
     const b = C.trail[i + 1];
     if (b === undefined) return;
@@ -580,8 +588,8 @@ function floor(kit: Kit): void {
   /* What the boots let go of. */
   for (const [px, pz, r] of [
     [0.55, -1.25, 0.34],
-    [1.9, -8.15, 0.26],
-    [3.1, -8.25, 0.2],
+    [1.3, -8.3, 0.24],
+    [2.6, -8.2, 0.22],
   ] as const) {
     const pool = new CircleGeometry(r, 20).scale(1.3, 0.8, 1).rotateX(-Math.PI / 2);
     kit.glass.add(pool.translate(px, Y + 0.02, pz));

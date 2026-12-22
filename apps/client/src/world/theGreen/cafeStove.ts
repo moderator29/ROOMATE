@@ -15,18 +15,18 @@ const C = GREEN_CAFE;
 
 function hearth(kit: Kit): void {
   const [sx, z] = C.stove.at;
-  const x = sx + 0.25;
+  const x = sx + 0.15;
   const [w, d] = C.stove.hearth;
   kit.hall.box([x, Y + 0.03, z + 0.05], [w, 0.06, d], P.stone);
-  for (let k = 0; k < 7; k++) {
+  for (let k = 0; k < 6; k++) {
     const tone = P.stone.clone().multiplyScalar(0.86 + (k % 3) * 0.07);
-    kit.hall.box([x - w / 2 + 0.15 + k * 0.3, Y + 0.062, z + 0.05], [0.285, 0.008, d - 0.02], tone);
+    kit.hall.box([x - w / 2 + 0.16 + k * 0.316, Y + 0.062, z + 0.05], [0.3, 0.008, d - 0.02], tone);
   }
   contact(kit, x, z + 0.05, w, d, 0.16);
   /* A brick back to it, so the boards do not burn. */
   kit.hall.box([x, Y + 0.76, BACK + 0.07], [w, 1.44, 0.06], P.mortar);
   for (let row = 0; row < 14; row++) {
-    for (let k = 0; k < 7; k++) {
+    for (let k = 0; k < 6; k++) {
       const left = x - w / 2 + 0.17 + k * 0.29 + (row % 2) * 0.06;
       const tone = P.red.clone().multiplyScalar(0.62 + ((row * 5 + k * 3) % 7) * 0.05);
       kit.hall.box([left, Y + 0.11 + row * 0.102, BACK + 0.1], [0.275, 0.088, 0.07], tone);

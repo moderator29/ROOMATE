@@ -607,7 +607,11 @@ export function cafePeople(): GreenPerson[] {
   const h = house();
   const floorY = G.boathouse.floor;
   const out: GreenPerson[] = GREEN_CAFE_STANDS.map(({ id, at, look }) => {
-    const spot = { ...h.world(at[0], at[1]), facing: h.turn + look, floorY };
+    const spot = {
+      ...h.world(at[0], at[1]),
+      facing: h.turn + look,
+      floorY: id === 'keeper' ? floorY + GREEN_CAFE.step : floorY,
+    };
     return id === 'stove-seat'
       ? { ...spot, activity: 'sitting', seatY: GREEN_SEAT.top }
       : { ...spot, activity: 'standing', ...(id === 'keeper' ? { keeps: true } : {}) };
@@ -879,7 +883,7 @@ export function greenPlumes(winter: boolean): readonly Plume[] {
   const b = G.boathouse;
   const half = b.width / 2;
   const top = b.floor + b.eaves + half * Math.tan(b.pitch) + 1.15;
-  const chimney = h.world(half * 0.56, -b.depth + 1.6);
+  const chimney = h.world(GREEN_CAFE.stove.at[0], -b.depth + 1.6);
   const out: Plume[] = [
     {
       ...chimney,
@@ -895,11 +899,11 @@ export function greenPlumes(winter: boolean): readonly Plume[] {
   const [cx, cz] = GREEN_CAFE.counter.at;
   const [sx, sz] = GREEN_CAFE.stove.at;
   const steam = (x: number, z: number, y: number, more: Partial<Plume> = {}): void => {
-    const soft = { puffs: 6, life: 2.6, rise: 0.6, size: 0.2, thick: 0.5 };
+    const soft = { puffs: 6, life: 2.6, rise: 0.6, size: 0.22, thick: 0.8 };
     out.push({ ...h.world(x, z), y: b.floor + y, ...soft, ...more });
   };
-  steam(cx + 1.52, cz, 1.58, { puffs: 12, life: 3.6, rise: 1.7, size: 0.5, thick: 0.6 });
-  steam(sx - 0.1, sz + 0.06, 1.1, { puffs: 9, rise: 1, size: 0.3, thick: 0.5 });
+  steam(cx + 1.45, cz, 1.58, { puffs: 12, life: 3.6, rise: 1.7, size: 0.55, thick: 0.95 });
+  steam(sx - 0.1, sz + 0.06, 1.1, { puffs: 9, rise: 1, size: 0.34, thick: 0.8 });
   for (const table of GREEN_CAFE_TABLES) {
     (['left', 'right'] as const).forEach((side, i) => {
       if (table.taken[i] !== true) return;

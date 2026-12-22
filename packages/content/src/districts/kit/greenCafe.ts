@@ -23,43 +23,45 @@ export const GREEN_CAFE = {
   /** Where the room is judged from: a few steps in, looking down it to the stove. */
   entry: { at: [-0.4, -5], look: Math.PI - 0.3 },
   /** The windows in the wall behind the counter: middles, width, sill and height. */
-  backWindows: { x: [-2.55, -0.85, 0.85], width: 1.44, sill: 0.96, height: 1.72 },
+  backWindows: { x: [-2.95, -1.4, 0.15], width: 1.36, sill: 0.96, height: 1.72 },
   /** The counter stops short of the left wall: the keeper's way round. */
-  counter: { at: [-0.95, -9.05], width: 4.1, depth: 0.7, height: 0.8 },
+  counter: { at: [-1.2, -9.05], width: 3.8, depth: 0.7, height: 0.8 },
   /** The iron stove under the chimney, on a stone hearth. */
-  stove: { at: [2.5, -9.35], hearth: [2.1, 1.7] },
+  stove: { at: [1.85, -9.35], hearth: [1.9, 1.7] },
   /** The bench by the stove, along the right wall. */
   bench: { at: [3.72, -7.25], long: 1.5 },
   /** The lamps, but for the one over each table. */
   lamps: [
-    [-1.9, -8.95],
-    [-0.1, -8.95],
+    [-2.1, -8.95],
+    [-0.45, -8.95],
   ],
   beams: [-1.7, -4.4, -7.1, -9.7],
   /** Tub number four, retired, on ropes from the roof. */
-  tub: { at: [1.35, -8.2], hangs: 2.72 },
+  tub: { at: [0.95, -8], hangs: 2.5 },
   /** The one dry biscuit, under glass: metres right of the counter's middle. */
-  dryOne: 0.86,
+  dryOne: 0.72,
   /** The runner from the doors to the counter, and the menu standing at the end of it. */
   runner: { x: 0.12, from: -0.75, to: -8.3, width: 1.25 },
-  menu: { at: [1.28, -8.3], turn: -0.32 },
+  menu: { at: [0.92, -8.2], turn: -0.25 },
   /** Wet feet, from the doors to the stove. */
   trail: [
     [0.3, -1],
     [0.5, -3.4],
     [0.7, -5.4],
-    [2, -7.9],
+    [1.7, -7.9],
   ],
   /** Biscuits pegged out to dry over the stove. */
-  line: { from: [1.2, -9.55], to: [3.8, -9], height: 1.98, pegged: 8 },
+  line: { from: [0.85, -9.6], to: [3.2, -9.1], height: 1.98, pegged: 8 },
+  /** The boards the keeper stands on, or nobody would know there was one: metres above the floor. */
+  step: 0.24,
   /** Boots drying on the hearth, a pair each. */
   boots: [
-    [1.72, -8.72],
-    [2.1, -8.62],
-    [3.3, -8.8],
+    [1.28, -8.75],
+    [2.5, -8.62],
+    [2.85, -8.72],
   ],
   /** The duck who left the queue, warming its front. */
-  duck: { at: [2.62, -8.28] },
+  duck: { at: [1.95, -8.2] },
 } as const;
 
 /** Tables for two, named so a resident can be given a chair (`cafeSeat`). */
@@ -92,7 +94,7 @@ export function cafeSeat(
 
 /** Everyone else indoors: the keeper, whoever is being served, and the bench by the stove. */
 export const GREEN_CAFE_STANDS = [
-  { id: 'keeper', at: [-0.75, -9.95], look: 0.1 },
+  { id: 'keeper', at: [-0.12, -9.92], look: -0.1 },
   { id: 'served', at: [-1.75, -8.3], look: Math.PI - 0.1 },
   { id: 'stove-seat', at: [3.64, -7], look: -Math.PI / 2 - 0.35 },
 ] as const satisfies readonly { id: string; at: CafePoint; look: number }[];

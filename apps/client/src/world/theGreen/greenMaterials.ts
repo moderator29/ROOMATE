@@ -349,7 +349,7 @@ export function greenMaterials(winter: boolean): GreenMaterials {
   signs.emissiveMap = signs.map;
   /* A honey-coloured wood: the set it is cut from is a dark one. */
   const honey = wearing('planks', '#ffe9c4', 0.6, 0.9);
-  honey.color.multiplyScalar(1.75);
+  honey.color.multiplyScalar(2);
   const glass = new MeshStandardMaterial({
     color: '#bcd2cd',
     roughness: 0.06,

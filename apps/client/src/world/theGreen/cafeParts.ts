@@ -30,6 +30,8 @@ export const CAFE_PAINT = {
   mustard: new Color('#e0b04a'),
   blue: new Color('#4f7f99'),
   red: new Color('#bf4a36'),
+  runner: new Color('#8e3529'),
+  wheat: new Color('#dcbf8a'),
   tea: new Color('#8a4a22'),
   cocoa: new Color('#4d2a1a'),
   crust: new Color('#cf8f47'),

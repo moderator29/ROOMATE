@@ -205,12 +205,12 @@ function roof(kit: Kit): void {
   kit.plain.box([0.4, y + 2.72, lz], [0.14, 0.035, 0.07], BRASS);
   kit.plain.box([-0.32, y + 2.6, lz], [0.16, 0.05, 0.06], BRASS, 0, 0);
   /* The chimney. */
-  kit.stone.box([half * 0.56, y - 0.35, -B.depth + 1.6], [0.72, 2.1, 0.72], WHITE);
-  kit.plain.box([half * 0.56, y + 0.74, -B.depth + 1.6], [0.9, 0.12, 0.9], STONE);
+  kit.stone.box([GREEN_CAFE.stove.at[0], y - 0.35, -B.depth + 1.6], [0.72, 2.1, 0.72], WHITE);
+  kit.plain.box([GREEN_CAFE.stove.at[0], y + 0.74, -B.depth + 1.6], [0.9, 0.12, 0.9], STONE);
   for (const s of [-0.16, 0.16]) {
     kit.plain.add(
       new CylinderGeometry(0.1, 0.12, 0.34, 10).translate(
-        half * 0.56 + s,
+        GREEN_CAFE.stove.at[0] + s,
         y + 0.96,
         -B.depth + 1.6,
       ),

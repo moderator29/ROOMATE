@@ -2817,3 +2817,10 @@ The full list is `docs/recommendations/UPGRADES-22DEC.md`: 208 items by area, a 
 3. **A "what was done to this picture" line.** A small key on every picture that opens its entry in the picture record: untouched, graded or retouched, and how. Adds trust; nobody else shows it. Small.
 4. **One full-screen postcard between sections.** A single clean frame, edge to edge, with only the place's name on it, starting with Fairlight Square at dusk. Adds scale and breath to a page that is mostly type. Small, once three clean frames exist.
 5. **A being-built strip from the build itself.** The districts in progress, read from the game's own district table with their state, so the page cannot promise a place the game does not have. Adds the big-world pitch honestly. Medium.
+
+## The walk (22 December 2026, lane `d22-walk`)
+
+1. **Wet feet.** Out of the shower or in from rain he leaves prints that dry, and shakes one foot. The plants are known to the centimetre, so prints land where feet do. Small.
+2. **Sneaking.** The lightest stick at night walks on the toes, tail held still, ears turning to each room. Gives pranks a body. Medium.
+3. **Two on one heavy thing.** A sofa or a wardrobe carried by two roommates, one walking backwards. A joke and a reason to cooperate. Large.
+4. **Tiredness in the step.** Low energy shortens the bounce and drops the tail, so a need is seen before a bar is read. Small.

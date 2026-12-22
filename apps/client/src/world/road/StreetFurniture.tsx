@@ -15,7 +15,7 @@ import { useEffect, useMemo } from 'react';
 import {
   BoxGeometry,
   BufferAttribute,
-  BufferGeometry,
+  type BufferGeometry,
   Color,
   CanvasTexture,
   CylinderGeometry,
@@ -30,12 +30,18 @@ import {
   TorusGeometry,
   Vector3,
 } from 'three';
-import { MERGED_TILES, ROAD_CLASSES, STREET_KIT as K } from '@roomate/content';
+import { ROAD_CLASSES, STREET_KIT as K } from '@roomate/content';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { tileGeometry } from '../../perf/tileGeometry.ts';
-import { TileBatch } from '../../render/TileBatch.tsx';
+import { LevelTileBatch } from '../../render/LevelTileBatch.tsx';
+import type { LevelTile } from '../../render/levelTiles.ts';
 import type { StreetPiece, StreetPieceKind } from './furnish.ts';
+import { BENCH_SLAT, benchPieces } from './streetBench.ts';
+import { signPlates } from './streetSign.ts';
+import { bareTree } from './streetTree.ts';
+import { winterAsked } from '../winter/season.ts';
+import { hash2 } from '../districts/noise.ts';
 import type { StreetlightSpot } from './streetlights.ts';
 import { roadMaterials } from './roadMaterials.ts';
 import { libraryParameters } from '../../scene/materials/sharedMaterial.ts';
@@ -88,8 +94,31 @@ const COLUMN_BASE = new CylinderGeometry(0.62, 1, 1, 10, 1, true);
 const HOOD = new SphereGeometry(1, 12, 5, 0, Math.PI * 2, 0, Math.PI / 2);
 /* A box with its edges eased, a metre each way; and a bench slat a metre long. */
 const SOFT = new RoundedBoxGeometry(1, 1, 1, 1, 0.12);
-const SLAT = new RoundedBoxGeometry(1, 0.035, 0.1, 1, 0.012);
+const SLAT = new RoundedBoxGeometry(1, BENCH_SLAT.thick, BENCH_SLAT.wide, 1, 0.012);
 const HOOP = new TorusGeometry(K.hoops.radius, K.hoops.tube, 5, 12, Math.PI);
+
+/** The street's tree out of leaf (`streetTree.ts`). */
+const PLATES = signPlates(K.sign.clearM, 28);
+const BARE = { near: bareTree('near'), far: bareTree('far') };
+
+/** What stands for a shape once the camera is a few strides off: its outline, without the bevels. */
+const PLAIN: ReadonlyMap<BufferGeometry, BufferGeometry> = new Map<BufferGeometry, BufferGeometry>([
+  [BARE.near.bark, BARE.far.bark],
+  [BARE.near.snow, BARE.far.snow],
+  [SOFT, BOX],
+  [PLATES, signPlates(K.sign.clearM, 14)],
+  [SLAT, new BoxGeometry(1, BENCH_SLAT.thick, BENCH_SLAT.wide)],
+  [CYL, new CylinderGeometry(1, 1, 1, 7)],
+  [POST, new CylinderGeometry(1, 1, 1, 5, 1, true)],
+  [BOLLARD, new CylinderGeometry(1, 1, 1, 6)],
+  [RING, new CylinderGeometry(1, 1, 1, 6, 1, true)],
+  [COLUMN_FOOT, new CylinderGeometry(0.86, 1, 1, 6)],
+  [COLUMN_BASE, new CylinderGeometry(0.62, 1, 1, 6, 1, true)],
+  [HOOD, new SphereGeometry(1, 7, 2, 0, Math.PI * 2, 0, Math.PI / 2)],
+  [HOOP, new TorusGeometry(K.hoops.radius, K.hoops.tube, 3, 6, Math.PI)],
+]);
+/** Pieces are gathered in squares this far across, small enough that few are near at once. */
+const LEVEL_TILE_M = 12;
 
 const steel = new MeshStandardMaterial(libraryParameters('black-steel'));
 /** The kit's shared steel and painted materials, for parts merged in from elsewhere. */
@@ -114,6 +143,7 @@ const binRib = tint(painted, '#3a5a49');
 const mouth = tint(painted, '#141615');
 const band = tint(painted, '#e8e6dc');
 const bark = tint(painted, '#4d3d30');
+const lying = tint(painted, '#eef2f6');
 const leaves = tint(foliage, '#4f7a3a');
 const leavesDeep = tint(foliage, '#3f6a31');
 
@@ -143,10 +173,20 @@ function speedFace(kmh: number): MeshStandardMaterial {
   return new MeshStandardMaterial({ map: t, roughness: 0.4 });
 }
 
-function partsOf(kind: StreetPieceKind, sign: Material | null): readonly Part[] {
+function partsOf(kind: StreetPieceKind, sign: Material | null, winter: boolean): readonly Part[] {
   switch (kind) {
     case 'tree': {
       const t = K.tree;
+      if (winter)
+        return [
+          {
+            geometry: BOX,
+            material: roadMaterials().grate,
+            local: m4(0, 0.006, 0, K.treePit.size, 0.012, K.treePit.size),
+          },
+          { geometry: BARE.near.bark, ...bark, local: m4(0, 0, 0, 1, 1, 1) },
+          { geometry: BARE.near.snow, ...lying, local: m4(0, 0, 0, 1, 1, 1) },
+        ];
       return [
         {
           geometry: BOX,
@@ -187,43 +227,12 @@ function partsOf(kind: StreetPieceKind, sign: Material | null): readonly Part[] 
         },
       ];
     }
-    case 'bench': {
-      const b = K.bench;
-      const parts: Part[] = [];
-      /* Slats with gaps between them, dished at the seat and leaning at the back. */
-      for (let k = 0; k < 4; k += 1) {
-        const z = -b.depth / 2 + 0.07 + k * 0.125;
-        const y = b.seatY - (k === 1 || k === 2 ? 0.012 : 0);
-        parts.push({ geometry: SLAT, ...timber, local: m4(0, y, z, b.length, 1, 1) });
-      }
-      for (let k = 0; k < 3; k += 1) {
-        const y = b.seatY + 0.13 + k * 0.125;
-        const z = b.depth / 2 - 0.05 + k * 0.022;
-        parts.push({
-          geometry: SLAT,
-          ...timber,
-          local: m4(0, y, z, b.length, 1, 1, 0, Math.PI / 2 - 0.18),
-        });
-      }
-      /* Two cast ends: legs, an arm, and the upright the back slats bolt to. */
-      for (const side of [-1, 1] as const) {
-        const x = side * (b.length / 2 - 0.12);
-        const iron = (y: number, z: number, h: number, d: number, tilt = 0): void => {
-          parts.push({
-            geometry: SOFT,
-            material: steel,
-            local: m4(x, y, z, 0.05, h, d, 0, tilt),
-          });
-        };
-        iron(b.seatY / 2, -b.depth / 2 + 0.07, b.seatY, 0.05, 0.08);
-        iron(b.seatY / 2, b.depth / 2 - 0.06, b.seatY, 0.05, -0.12);
-        iron(b.seatY - 0.045, 0, 0.045, b.depth - 0.04);
-        iron(b.seatY + 0.24, b.depth / 2 - 0.02, 0.5, 0.045, 0.18);
-        iron(b.seatY + 0.21, -0.02, 0.035, b.depth - 0.1);
-        iron(b.seatY + 0.1, -b.depth / 2 + 0.08, 0.22, 0.04);
-      }
-      return parts;
-    }
+    case 'bench':
+      return benchPieces().map(({ role, at: [x, y, z], size: [w, h, d], tilt }): Part =>
+        role === 'seat' || role === 'back'
+          ? { geometry: SLAT, ...timber, local: m4(x, y, z, w, 1, 1, 0, tilt) }
+          : { geometry: SOFT, material: steel, local: m4(x, y, z, w, h, d, 0, tilt) },
+      );
     case 'bin': {
       const r = K.bin.radius;
       const h = K.bin.height;
@@ -361,23 +370,14 @@ function partsOf(kind: StreetPieceKind, sign: Material | null): readonly Part[] 
         {
           geometry: POST,
           material: steel,
-          local: m4(0, K.sign.pole / 2, 0, 0.04, K.sign.pole, 0.04),
+          local: m4(0, K.sign.pole / 2, 0, K.sign.poleR, K.sign.pole, K.sign.poleR),
         },
         ...(sign
           ? [
               {
-                geometry: CYL,
+                geometry: PLATES,
                 material: sign,
-                local: m4(
-                  0,
-                  K.sign.pole - K.sign.face / 2,
-                  0,
-                  K.sign.face / 2,
-                  0.02,
-                  K.sign.face / 2,
-                  0,
-                  Math.PI / 2,
-                ),
+                local: m4(0, K.sign.pole - K.sign.face / 2, 0, K.sign.face / 2, K.sign.face / 2, 1),
               },
             ]
           : []),
@@ -441,10 +441,18 @@ function lampParts(
   ];
 }
 
+/** One square's pieces as one geometry, corners shared. */
+function welded(list: BufferGeometry[]): BufferGeometry {
+  const merged = mergeGeometries(list);
+  for (const g of list) g.dispose();
+  const [whole] = tileGeometry(merged, LEVEL_TILE_M, Infinity);
+  /* Safe: a square is only made when a piece goes into it, so there is always one. */
+  return whole as BufferGeometry;
+}
+
 /**
- * Every piece and lamp, merged into one geometry per material: a street's
- * whole kit is about nine draw calls, and a few more where a material is
- * heavy enough to be cut into tiles.
+ * Every piece and lamp, merged by material and by square: one draw call a
+ * material, bevelled where the camera is and plain everywhere else.
  */
 export function StreetFurniture({
   pieces,
@@ -461,12 +469,16 @@ export function StreetFurniture({
 }): React.JSX.Element {
   const lens = useMemo(() => new MeshBasicMaterial({ color: '#fff6e8', toneMapped: false }), []);
   lens.color.set('#fff6e8').multiplyScalar(0.35 + on * 3.2);
+  const winter = winterAsked();
   const merged = useMemo(() => {
     const signs = new Map<number, Material>();
-    const byMaterial = new Map<Material, BufferGeometry[]>();
-    const add = (part: Part, frame: Matrix4): void => {
+    const cells = new Map<
+      Material,
+      Map<string, { near: BufferGeometry[]; far: BufferGeometry[] }>
+    >();
+    const put = (part: Part, frame: Matrix4, geometry: BufferGeometry): BufferGeometry => {
       /* A copy either way: `toNonIndexed` hands an unindexed shape back as itself. */
-      const g = part.geometry.index === null ? part.geometry.clone() : part.geometry.toNonIndexed();
+      const g = geometry.index === null ? geometry.clone() : geometry.toNonIndexed();
       g.applyMatrix4(frame.clone().multiply(part.local));
       if (part.colour) {
         const c = new Color(part.colour);
@@ -475,9 +487,19 @@ export function StreetFurniture({
         for (let i = 0; i < n; i += 1) colours.set([c.r, c.g, c.b], i * 3);
         g.setAttribute('color', new BufferAttribute(colours, 3));
       }
-      const list = byMaterial.get(part.material) ?? [];
-      list.push(g);
-      byMaterial.set(part.material, list);
+      return g;
+    };
+    /* A piece goes whole into the square it stands in, so no bench is half plain. */
+    const add = (part: Part, frame: Matrix4, x: number, z: number): void => {
+      const byCell =
+        cells.get(part.material) ??
+        new Map<string, { near: BufferGeometry[]; far: BufferGeometry[] }>();
+      cells.set(part.material, byCell);
+      const key = `${String(Math.floor(x / LEVEL_TILE_M))}:${String(Math.floor(z / LEVEL_TILE_M))}`;
+      const cell = byCell.get(key) ?? { near: [], far: [] };
+      byCell.set(key, cell);
+      cell.near.push(put(part, frame, part.geometry));
+      cell.far.push(put(part, frame, PLAIN.get(part.geometry) ?? part.geometry));
     };
     for (const p of pieces) {
       const kmh = ROAD_CLASSES[p.classId].speedKmh;
@@ -491,29 +513,52 @@ export function StreetFurniture({
       const turned =
         p.kind === 'sign'
           ? frame.clone().multiply(new Matrix4().makeRotationY(Math.PI / 2))
-          : frame;
-      for (const part of partsOf(p.kind, face)) add(part, turned);
+          : p.kind === 'tree'
+            ? /* One tree, turned: no two on a street hold their limbs out alike. */
+              frame
+                .clone()
+                .multiply(new Matrix4().makeRotationY(hash2(p.at.x, p.at.z) * Math.PI * 2))
+            : frame;
+      for (const part of partsOf(p.kind, face, winter)) add(part, turned, p.at.x, p.at.z);
     }
-    for (const spot of lamps) for (const { part, frame } of lampParts(spot, lens)) add(part, frame);
+    for (const spot of lamps)
+      for (const { part, frame } of lampParts(spot, lens))
+        add(part, frame, spot.foot.x, spot.foot.z);
     const identity = new Matrix4();
-    for (const part of extra) add(part, identity);
-    return [...byMaterial.entries()].map(([material, list]) => {
-      const geometry = mergeGeometries(list) ?? new BufferGeometry();
-      for (const g of list) g.dispose();
-      const tiles = tileGeometry(geometry, MERGED_TILES.tileM, MERGED_TILES.wholeUnder);
-      return { material, tiles };
-    });
-  }, [pieces, lamps, lens, extra]);
+    const middle = new Vector3();
+    for (const part of extra) {
+      part.geometry.computeBoundingBox();
+      part.geometry.boundingBox?.getCenter(middle).applyMatrix4(part.local);
+      add(part, identity, middle.x, middle.z);
+    }
+    return [...cells.entries()].map(([material, byCell]) => ({
+      material,
+      tiles: [...byCell.values()].map(({ near, far }): LevelTile => ({
+        near: welded(near),
+        far: welded(far),
+      })),
+    }));
+  }, [pieces, lamps, lens, extra, winter]);
   useEffect(
     () => () => {
-      for (const { tiles } of merged) for (const tile of tiles) tile.dispose();
+      for (const { tiles } of merged)
+        for (const tile of tiles) {
+          tile.near.dispose();
+          tile.far.dispose();
+        }
     },
     [merged],
   );
   return (
     <group>
       {merged.map(({ material, tiles }) => (
-        <TileBatch key={material.id} tiles={tiles} material={material} castShadow receiveShadow />
+        <LevelTileBatch
+          key={material.id}
+          tiles={tiles}
+          material={material}
+          castShadow
+          receiveShadow
+        />
       ))}
     </group>
   );

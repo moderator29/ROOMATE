@@ -1407,6 +1407,29 @@ export const CITY_PASSERS = {
   releaseM: 58,
   /** A group that goes comes back on a pavement this far out, behind the haze of the far figure. */
   spawnM: { min: 44, max: 56 },
+  /**
+   * The share of groups put on the streets the player can see along, and how
+   * far either side of him such a street runs. Placed anywhere near, most of
+   * them walked behind the blocks and the Row looked shut at ten at night.
+   */
+  inViewShare: 0.65,
+  inViewM: 10,
+  /**
+   * Out already when he arrives, at any hour: a few on his own pavement, this
+   * far along it, coming and going. At ten at night the nearest was a street
+   * away, and a lit row with nobody on it looks shut.
+   */
+  welcome: {
+    groups: 3,
+    min: 7,
+    max: 24,
+    acrossM: 3,
+    /** Coming home with the shopping, or lit by a phone. */
+    carry: ['shopping', 'phone', 'shopping'],
+  },
+  /** They walk round the player: how wide, and from how far off they start to. */
+  playerM: 0.95,
+  playerFromM: 2.8,
   /** Either side of the pavement's centre line, by direction, and a little jitter. */
   laneM: 0.55,
   laneJitterM: 0.25,
@@ -1467,6 +1490,21 @@ export const TERRACE_SITTERS = {
   tableM: 1.7,
   /** A stool somebody from the crowd is on, within this, is left to them. */
   takenM: 0.45,
+  drawWithinM: 60,
+} as const;
+
+/**
+ * People waiting at a shop that serves over a counter on the pavement
+ * (`world/life/counterQueue.ts`): how many by day, and beside which end of
+ * the counter, so the player's own place in front of it stays free. Metres.
+ */
+export const COUNTER_QUEUE = {
+  most: 3,
+  /** Along the front from the middle of the counter to the one being served. */
+  firstM: 0.75,
+  spacingM: 0.78,
+  /** Nobody queues in a ruler-straight line. */
+  staggerM: 0.14,
   drawWithinM: 60,
 } as const;
 
@@ -1688,8 +1726,8 @@ export const MOTION_LIFE = {
   /** Metres the body rises between steps, at walking pace. */
   bounce: 0.035,
   /** How far the shoulders counter-turn against the hips while walking. */
-  shoulderTwist: 0.12,
-  /** The head stays level while the body leans: share of the lean taken back. */
+  shoulderTwist: 0.2,
+  /** The head stays level while the body rolls from foot to foot: the share of the roll taken back. */
   headSteady: 0.6,
   /**
    * On the move, how much of the head's forward tip is taken back so the
@@ -1697,6 +1735,14 @@ export const MOTION_LIFE = {
    * the head bowed, and the founder saw the Boss walk looking at his feet.
    */
   headLevel: 0.9,
+  /** The head stays facing ahead while the shoulders turn under it: the share of their turn given back. */
+  headAhead: 0.85,
+  /** The wrist hangs this far, radians, and lags the swing by up to this much. */
+  wristHang: 0.25,
+  wristLag: 0.55,
+  /** And drops this much more at the front of the swing, so a hand is never held out flat. */
+  wristFront: 0.6,
+  wristRate: 9,
   /** A talker's hands move: radians on the forearm, and how fast. */
   talkGesture: 0.5,
   talkSeconds: 1.7,

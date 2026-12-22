@@ -15,6 +15,7 @@ import {
   TAILWAY_STOPS,
 } from '@roomate/content';
 import { MARKET_ROW_LAYOUT } from '../../world/marketRowLayout.ts';
+import { closedWords } from '../closed.ts';
 import { REGISTRY } from '../registry.ts';
 import { DISTRICT_ACCENT } from './colours.ts';
 import { HERO_AREAS, HERO_ROADS, HERO_SOLIDS, heroTrees, landmarksIn, placeAt } from './heroes.ts';
@@ -31,6 +32,7 @@ import type {
   DrawnRail,
   DrawnSolid,
   DrawnTree,
+  DrawState,
 } from './types.ts';
 
 const kitOf = (id: string) => KIT_DISTRICTS.find((entry) => entry.id === id);
@@ -42,6 +44,17 @@ function build(): CityDrawing {
     (record) => record.source === 'place' && record.stage === 'open' && record.kind !== 'district',
   );
   const openDistricts = new Set(openPlaces.map((record) => record.district));
+  const stateOf = (id: string): 'open' | 'planned' => {
+    const place = `${SEED_CITY}/${id}`;
+    return openDistricts.has(place) && closedWords(place) === null ? 'open' : 'planned';
+  };
+  /** What was built from a kit is on the plan with the rest until its district opens. */
+  const asItsDistrict = <T extends { readonly district: string | null; readonly state: DrawState }>(
+    drawn: T,
+  ): T =>
+    drawn.state === 'open' && drawn.district !== null && stateOf(drawn.district) !== 'open'
+      ? { ...drawn, state: 'planned' as const }
+      : drawn;
 
   /** Every district the place tree has in this city, open or listed. */
   const DISTRICTS: readonly DrawnDistrict[] = REGISTRY.records
@@ -63,7 +76,7 @@ function build(): CityDrawing {
           size,
           ring: roundedBox(boxOf(record.point.x, record.point.z, size.width, size.depth), 24),
           /* Open if any door in it is: Larkhill has homes to visit and no street yet. */
-          state: openDistricts.has(record.place) ? 'open' : 'planned',
+          state: stateOf(id),
           source: kit === undefined ? 'layout' : 'kit',
         },
       ];
@@ -260,6 +273,14 @@ function build(): CityDrawing {
     ...SUBURBS.solids,
   ];
 
+  /* A building with an open room in it stands, mist or no mist; the rest is a plan and no place. */
+  const standing = new Set(openPlaces.map((record) => record.place));
+  const STANDING = SOLIDS.map((solid) => {
+    if (solid.place !== null && standing.has(solid.place)) return solid;
+    const drawn = asItsDistrict(solid);
+    return drawn === solid ? solid : { ...drawn, place: null };
+  });
+
   return {
     districts: DISTRICTS,
     areas: [
@@ -270,13 +291,16 @@ function build(): CityDrawing {
       ...DECKS,
       ...ROW_AREAS,
       ...HERO_AREAS,
-    ],
+    ].map(asItsDistrict),
     roads: [
       ...SUBURBS.roads,
       ...SKETCHES.flatMap((sketch) => sketch.roads),
       ...ROADS,
       ...HERO_ROADS,
-    ],
+    ]
+      .map(asItsDistrict)
+      /* A road on the plan has no name to follow and carries nobody. */
+      .map((road) => (road.state === 'planned' ? { ...road, name: null, drivable: false } : road)),
     rails: RAILS,
     stations: TAILWAY_STOPS.filter(
       (stop) => stop.kind === 'station' && stop.district !== 'saltmere',
@@ -290,8 +314,8 @@ function build(): CityDrawing {
       /* A station stands open when a rider can step off into a place that is. */
       state: REGISTRY.byId.get(`stop:${stop.id}`)?.stage === 'open' ? 'open' : 'planned',
     })),
-    solids: SOLIDS,
-    landmarks: landmarksIn(SOLIDS),
+    solids: STANDING,
+    landmarks: landmarksIn(STANDING),
     trees: [
       ...countryTrees(),
       ...meadowTrees(),

@@ -6,7 +6,7 @@
  *   the list show (`streets.ts`), so the confirm step and the panel can never
  *   disagree. Only where one real street joins both ends; elsewhere there is
  *   no walk to offer and the map says nothing of one.
- * - **Taxi**: the Flag, the one taxi fare in the game (`HAIL_FARE`, quoted by
+ * - **Taxi**: the Flag, the one taxi fare in the game (`,`, quoted by
  *   `sim/transit`'s `quoteFlag`, the same as the Kerb), over that same street
  *   distance, with its wait. Refused in words when it is too close or the
  *   hour is wrong.
@@ -42,14 +42,15 @@ import {
 } from '@roomate/sim';
 import { CITY_WITHIN } from './cityView.ts';
 import { distanceLabel } from './format.ts';
-import { WALK_KPH } from './registry.ts';
+import { REGISTRY, WALK_KPH } from './registry.ts';
 import { roadLine, walkBetween } from './streets.ts';
 
 /**
- * `walk` follows real streets. `longwalk` does not: it is the free way back to
+ * `walk` follows real streets. `nextdoor` is a few steps where no street is laid,
+ * across a forecourt or up the inside, and has no line either. `longwalk`: it is the free way back to
  * the flat, a journey that costs time and draws no line to follow.
  */
-export type WayKind = 'walk' | 'longwalk' | 'taxi' | JourneyOption['mode'];
+export type WayKind = 'walk' | 'nextdoor' | 'longwalk' | 'taxi' | JourneyOption['mode'];
 
 export interface Way {
   /** Unique on one confirm screen: `walk`, `taxi`, `ride-0`, ... */
@@ -148,6 +149,23 @@ export function walkTo(
   };
 }
 
+/** As far as two doors of one place without a street may be and still be a short walk. */
+const SHORT_WALK_M = 120;
+
+/** The district a player is standing in: that of the open place nearest to them. */
+function districtAt(from: CityPoint): string | null {
+  const near = (record: DestinationRecord): number =>
+    straightMetres(from, record.door ?? record.point);
+  return (
+    REGISTRY.records
+      .filter((record) => record.stage === 'open')
+      .reduce<DestinationRecord | null>(
+        (best, record) => (best === null || near(record) < near(best) ? record : best),
+        null,
+      )?.district ?? null
+  );
+}
+
 /** On this side of the water: nobody walks home from another city. */
 const inCity = (at: CityPoint): boolean =>
   at.x >= CITY_WITHIN.minX &&
@@ -206,6 +224,27 @@ export function waysTo(
       route: walk.points,
     });
   }
+
+  /* One close or one forecourt, and no street laid between: he can walk that. */
+  if (
+    record.reachedBy.includes('walk') &&
+    walk.basis !== 'street' &&
+    walk.metres < SHORT_WALK_M &&
+    districtAt(from) === record.district
+  )
+    ways.push({
+      id: 'nextdoor',
+      kind: 'nextdoor',
+      label: t('nav.reach.walk'),
+      detail: t('nav.way.nextdoor'),
+      minutes: Math.max(1, walk.minutes),
+      fareMinor: 0,
+      metres: walk.metres,
+      available: true,
+      reason: null,
+      recommended: false,
+      route: [],
+    });
 
   if (record.reachedBy.includes('taxi')) {
     const drawn = roadLine(from, record.door ?? record.point);
@@ -274,7 +313,7 @@ export function waysTo(
     null,
   );
   /* Walking is the practical choice unless something is much quicker, or the walk is long. */
-  const walking = usable.find((way) => way.kind === 'walk');
+  const walking = usable.find((way) => way.kind === 'walk' || way.kind === 'nextdoor');
   const pick =
     walking !== undefined &&
     quickest !== null &&

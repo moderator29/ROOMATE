@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { BufferGeometry } from 'three';
+import { Box3, type BufferGeometry, Vector3 } from 'three';
 import { buildShopRoom, ROOM_DEPTH, type ShopRoom } from './kitRoom.ts';
 import { DISPLAYS } from './kitTextures.ts';
 
@@ -18,9 +18,7 @@ const ROOM: ShopRoom = {
 };
 
 function build(display: number): readonly BufferGeometry[] {
-  const out: BufferGeometry[] = [];
-  buildShopRoom({ ...ROOM, display }, (g) => out.push(g));
-  return out;
+  return [buildShopRoom({ ...ROOM, display })];
 }
 
 describe('the shop behind the glass', () => {
@@ -41,15 +39,18 @@ describe('the shop behind the glass', () => {
 
     it(`${name}: leaves the way in from the door clear`, () => {
       for (const g of build(display)) {
-        g.computeBoundingBox();
-        const b = g.boundingBox;
-        if (b === null) continue;
-        /* The floor, the ceiling and the lamps are over and under the way in. */
-        if (b.max.y < 0.12 || b.min.y > 1.5) continue;
-        const inWay =
-          b.max.x > ROOM.door - 0.45 && b.min.x < ROOM.door + 0.45 && b.max.z > ROOM.front - 0.8;
-        /* The two side walls and the back wall are not in it either. */
-        expect(inWay).toBe(false);
+        const at = g.getAttribute('position');
+        const corner = new Vector3();
+        for (let i = 0; i < at.count; i += 3) {
+          const b = new Box3();
+          for (let k = 0; k < 3; k += 1) b.expandByPoint(corner.fromBufferAttribute(at, i + k));
+          /* The floor, the ceiling and the lamps are over and under the way in. */
+          if (b.max.y < 0.12 || b.min.y > 1.5) continue;
+          const inWay =
+            b.max.x > ROOM.door - 0.45 && b.min.x < ROOM.door + 0.45 && b.max.z > ROOM.front - 0.8;
+          /* The two side walls and the back wall are not in it either. */
+          expect(inWay).toBe(false);
+        }
       }
     });
 

@@ -89,8 +89,10 @@ describe('the city, as the map opens', () => {
     const view = cityView(frame);
     const p = projectorOf(view, frame);
     const names = areaNames(drawing, view, frame, HOME);
-    for (const open of ['market-row', 'tower-quay', 'glasswharf'])
-      expect(names.map((name) => name.district.id)).toContain(open);
+    const near = drawing.districts.filter(
+      (entry) => entry.state === 'open' && entry.centre.x < 800 && entry.id !== 'larkhill',
+    );
+    for (const open of near) expect(names.map((name) => name.district.id)).toContain(open.id);
     for (const name of names) {
       const at = toScreen(p, name.at);
       const under =

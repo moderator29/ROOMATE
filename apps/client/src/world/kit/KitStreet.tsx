@@ -19,9 +19,26 @@ import {
 } from 'three';
 import type { DistrictKit } from '@roomate/content';
 import { projectedMaterial, surfaceMaterial } from '../districts/surfaceMaterial.ts';
-import { addKitBuilding, KIT_KEYS, kitBatches, type KitKey, type KitPlot } from './kitBuilding.ts';
+import {
+  addKitBuilding,
+  KIT_KEYS,
+  kitBatches,
+  kitRoomLevels,
+  type KitKey,
+  type KitPlot,
+} from './kitBuilding.ts';
+import { LevelTileBatch } from '../../render/LevelTileBatch.tsx';
+import type { LevelTile } from '../../render/levelTiles.ts';
+import { stillCaster } from '../../render/stillCasters.ts';
 import { addKitCounter, type KitCounterSpot } from './kitCounter.ts';
-import { BRICK_TILE_M, brickMaps, paneMaps, signSheet, type SignBoard } from './kitTextures.ts';
+import {
+  BRICK_TILE_M,
+  brickMaps,
+  paneMaps,
+  signSheet,
+  type Banner,
+  type SignBoard,
+} from './kitTextures.ts';
 
 /** Metres. Plots are grouped by the tile their centre falls in. */
 export const KIT_TILE_M = 64;
@@ -30,6 +47,11 @@ export const KIT_TILE_M = 64;
 const SLACK_M = 12;
 
 type Geometries = Partial<Record<KitKey, BufferGeometry>>;
+
+/** The rooms of a tile's shops, each as built beside the camera and plain across the road. */
+function roomsOf(tile: Tile): readonly LevelTile[] {
+  return tile.plots.flatMap((plot) => kitRoomLevels(plot) ?? []);
+}
 
 interface Tile {
   readonly id: string;
@@ -68,7 +90,7 @@ function tilesOf(plots: readonly KitPlot[], counters: readonly KitCounterSpot[])
 
 function build(tile: Tile, kit: DistrictKit, full: boolean): Geometries {
   const batches = kitBatches();
-  for (const plot of tile.plots) addKitBuilding(batches, plot, kit, full);
+  for (const plot of tile.plots) addKitBuilding(batches, plot, kit, full, false);
   if (full) for (const counter of tile.counters) addKitCounter(batches, counter);
   const out: Geometries = {};
   for (const key of KIT_KEYS) {
@@ -83,6 +105,8 @@ export interface KitStreetProps {
   readonly plots: readonly KitPlot[];
   /** The names on the district's sign sheet, in slot order. */
   readonly signs: readonly SignBoard[];
+  /** Banners on the same sheet (`KitShop.banner`), six at most. */
+  readonly banners?: readonly Banner[];
   readonly counters?: readonly KitCounterSpot[];
   /** How far up the night is, 0 to 1. */
   readonly night: number;
@@ -101,6 +125,8 @@ interface KitMaterials extends Record<KitKey, Material> {
   readonly glass: MeshBasicMaterial;
 }
 
+const NO_BANNERS: readonly Banner[] = [];
+
 /** What only shows, and never stands in the sun: no shadow from it or on it. */
 const UNLIT: ReadonlySet<KitKey> = new Set(['glow', 'room', 'glass']);
 
@@ -108,6 +134,7 @@ export function KitStreet({
   kit,
   plots,
   signs,
+  banners = NO_BANNERS,
   counters,
   night,
   viewerRef,
@@ -120,6 +147,10 @@ export function KitStreet({
     void kit;
     return new Map<string, Geometries>();
   }, [tiles, kit]);
+  const rooms = useMemo(() => {
+    void tiles;
+    return new Map<string, readonly LevelTile[]>();
+  }, [tiles]);
   const [levels, setLevels] = useState<ReadonlyMap<string, Level>>(() => new Map());
   const levelsRef = useRef(levels);
 
@@ -127,8 +158,14 @@ export function KitStreet({
     () => () => {
       for (const set of cache.values()) for (const g of Object.values(set)) g.dispose();
       cache.clear();
+      for (const levels of rooms.values())
+        for (const { near, far } of levels) {
+          near.dispose();
+          far.dispose();
+        }
+      rooms.clear();
     },
-    [cache],
+    [cache, rooms],
   );
 
   useFrame(() => {
@@ -159,7 +196,7 @@ export function KitStreet({
   const materials = useMemo((): KitMaterials => {
     const bricks = brickMaps();
     const glass = paneMaps();
-    const sheet = signSheet(signs);
+    const sheet = signSheet(signs, banners);
     const brick =
       bricks === null
         ? new MeshStandardMaterial({ vertexColors: true, roughness: 0.95 })
@@ -210,7 +247,7 @@ export function KitStreet({
         blending: AdditiveBlending,
       }),
     };
-  }, [signs]);
+  }, [signs, banners]);
 
   useEffect(
     () => () => {
@@ -225,8 +262,8 @@ export function KitStreet({
   materials.panes.emissiveIntensity = 0.1 + lit * 1.25;
   materials.signs.emissiveIntensity = lit * 0.5;
   materials.glow.color.setScalar(0.55 + lit * 1.6);
-  /* A shop is a little dimmer than the street by day and the brightest thing on it by night. */
-  materials.room.color.setScalar(0.85 + lit * 0.35);
+  /* A shop is a little dimmer than the street by day and the brightest, warmest thing on it by night. */
+  materials.room.color.setRGB(0.95 + lit * 0.45, 0.95 + lit * 0.17, 0.95 - lit * 0.13);
   materials.glass.color.setScalar(1 - lit * 0.8);
 
   const drawn: React.JSX.Element[] = [];
@@ -239,6 +276,19 @@ export function KitStreet({
       set = build(tile, kit, level === 'full');
       cache.set(cacheKey, set);
     }
+    if (level === 'full') {
+      const shops = rooms.get(tile.id) ?? roomsOf(tile);
+      rooms.set(tile.id, shops);
+      drawn.push(
+        <LevelTileBatch
+          key={`${cacheKey}:rooms`}
+          tiles={shops}
+          material={materials.room}
+          castShadow={false}
+          receiveShadow={false}
+        />,
+      );
+    }
     for (const key of KIT_KEYS) {
       const geometry = set[key];
       if (geometry === undefined) continue;
@@ -246,6 +296,7 @@ export function KitStreet({
       drawn.push(
         <mesh
           key={`${cacheKey}:${key}`}
+          ref={stillCaster}
           geometry={geometry}
           material={materials[key]}
           castShadow={shadows && solid}

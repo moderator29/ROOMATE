@@ -55,7 +55,7 @@ function hood(radius: number, reach: number, rise: number, from: number): readon
 }
 
 const box = (w: number, h: number, d: number, round: number, at: Matrix4): BufferGeometry =>
-  new RoundedBoxGeometry(w, h, d, 2, round).applyMatrix4(at);
+  new RoundedBoxGeometry(w, h, d, 1, round).applyMatrix4(at);
 
 const move = (x: number, y: number, z = 0): Matrix4 => new Matrix4().makeTranslation(x, y, z);
 

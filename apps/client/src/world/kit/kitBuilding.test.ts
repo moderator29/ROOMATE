@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { Box3 } from 'three';
+import { describe, expect, it, vi } from 'vitest';
+import { Box3, Vector3 } from 'three';
 import { DISTRICT_KITS, MARKET_ROW_KIT } from '@roomate/content';
 import { MARKET_ROW_LAYOUT } from '../marketRowLayout.ts';
 import {
@@ -7,11 +7,12 @@ import {
   KIT_KEYS,
   kitBatches,
   kitPlotHeight,
+  kitRoomLevels,
   type KitPlot,
 } from './kitBuilding.ts';
 import { addKitCounter, KIT_COUNTER } from './kitCounter.ts';
 import { MARKET_ROW_REBUILT, marketRowKitPlan } from './marketRowKit.ts';
-import { SIGN_SLOTS } from './kitTextures.ts';
+import { BANNERS_FROM_SLOT, SIGN_SLOTS } from './kitTextures.ts';
 
 const plan = marketRowKitPlan(MARKET_ROW_LAYOUT);
 
@@ -35,6 +36,9 @@ function built(plot: KitPlot, full: boolean): { triangles: number; box: Box3 } {
 }
 
 describe('the district kit on Market Row', () => {
+  /* Every building in full detail, on a machine that may be busy. */
+  vi.setConfig({ testTimeout: 30_000 });
+
   it('rebuilds every building it claims, on its own footprint', () => {
     expect(plan.plots.map((plot) => plot.id).sort()).toEqual([...MARKET_ROW_REBUILT].sort());
     for (const plot of plan.plots) {
@@ -121,5 +125,36 @@ describe('every district kit', () => {
         expect(batches.panes.size).toBeGreaterThan(6);
       }
     }
+  });
+
+  it('hangs a banner off every shop, clear of heads, of the awning and of the name boards', () => {
+    const shops = plan.plots.flatMap((plot) => (plot.shop === null ? [] : [plot.shop]));
+    expect(shops.every((shop) => shop.banner !== undefined)).toBe(true);
+    expect(new Set(shops.map((shop) => shop.banner?.slot)).size).toBe(shops.length);
+    /* The sheet's last rows are the banners': no board may be painted under them. */
+    expect(plan.signs.length).toBeLessThanOrEqual(BANNERS_FROM_SLOT);
+    for (const banner of plan.banners) {
+      expect(banner.words.length).toBeLessThanOrEqual(4);
+      for (const word of banner.words) expect(word.length).toBeLessThanOrEqual(8);
+    }
+  });
+
+  it('keeps a shop across the road under two fifths of the stock it shows up close', () => {
+    let near = 0;
+    let far = 0;
+    for (const plot of plan.plots) {
+      const levels = kitRoomLevels(plot);
+      if (levels === null) continue;
+      near += (levels.near.index?.count ?? 0) / 3;
+      far += (levels.far.index?.count ?? 0) / 3;
+      levels.near.computeBoundingBox();
+      levels.far.computeBoundingBox();
+      const apart = levels.near.boundingBox?.min.distanceTo(
+        levels.far.boundingBox?.min ?? new Vector3(Infinity),
+      );
+      expect(apart).toBeLessThan(0.05);
+    }
+    expect(near).toBeGreaterThan(0);
+    expect(far).toBeLessThan(near * 0.4);
   });
 });

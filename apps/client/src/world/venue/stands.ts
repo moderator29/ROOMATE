@@ -29,6 +29,7 @@ import {
   KEYTURN_PLACE,
   SHORT_LEASE_SHOWROOM_PLACE,
   MEND_DESK_ID,
+  ROW_ARRIVAL,
   SOCIAL_VENUE,
   VENUES,
   interiorAt,
@@ -40,6 +41,7 @@ import {
 import { mendFrontStand } from '../hospital/mendFront.ts';
 import { overnightStand } from '../leisure/overnightStands.ts';
 import {
+  STREET_COUNTER,
   facingRadians,
   radiansFromDegrees,
   type BuildingRecord,
@@ -55,15 +57,6 @@ const AIRPORT_COUNTERS: Readonly<Record<string, string>> = {
   ...Object.fromEntries(AIRPORT_GATES.map((g) => [`airport-board-${g.gate}`, g.deskId])),
 };
 
-/**
- * How far a counter sits out from the entrance, in metres.
- *
- * The generator already puts an entrance a little over a metre clear of the
- * building face, so this is measured from there, out towards the road.
- */
-const COUNTER_OUT = 0.95;
-/** And how far out again the raccoon stands to be served. */
-const STAND_OUT = 2.3;
 /**
  * Metres from the Deep End's door to the far pavement across the road: the
  * road's centre is 8.25 m out and its kerbs 6.6 m either side of it.
@@ -141,12 +134,12 @@ export function streetCounters(layout: DistrictLayout): readonly Counter[] {
     return [
       {
         venue,
-        x: building.entrance.x + out.x * COUNTER_OUT,
-        z: building.entrance.z + out.z * COUNTER_OUT,
+        x: building.entrance.x + out.x * STREET_COUNTER.counter,
+        z: building.entrance.z + out.z * STREET_COUNTER.counter,
         facing: inward + Math.PI,
         stand: {
-          x: building.entrance.x + out.x * STAND_OUT,
-          z: building.entrance.z + out.z * STAND_OUT,
+          x: building.entrance.x + out.x * STREET_COUNTER.stand,
+          z: building.entrance.z + out.z * STREET_COUNTER.stand,
         },
         entrance: { x: building.entrance.x, z: building.entrance.z },
         out,
@@ -243,6 +236,8 @@ function openPlace(
       },
     };
   }
+  /* Where a player first stands on the Row, looking along it. */
+  if (id === 'row') return { place: layout.def.id, landing: ROW_ARRIVAL };
   if (id === 'home-kerb') {
     /* The pavement outside Number 14, beside the kerb a bought vehicle
        stands at: where Lane 30's vehicle proof begins its walk. */

@@ -48,7 +48,7 @@ Scale the canvas to its pixel ratio first; both painters work in screen pixels. 
 
 ## Walks and rides
 
-A way of kind `longwalk` has an empty `route` on purpose: show it as a journey, never guide along it.
+Ways of kind `longwalk` (the free way home) and `nextdoor` (a short walk in one district where no street is laid: a close, a forecourt, up the inside) have an empty `route` on purpose: show them as journeys, never guide along them.
 
 `walkBetween(from, to)` in `streets.ts`: `basis` is `street` only where one real street joins both ends; anything else is not a walk to offer. `roadLine(from, to)` is the line a ride is drawn along, a picture only.
 
@@ -70,5 +70,7 @@ streetName(district, id); // 'Quay Street', or null
 `district` is the whole address (`mainland/riverside/tower-quay`). `id` is either a `StreetSegment` id (`street-n2`) or the id of any piece of the district's `RoadNetwork` (`<district>-n2-0`, `<district>-out-e2-w`, `quay-street-mid`), so a next-turn strip can pass the segment it is about to join. Names are at most `STREET_NAME_MAX` (16) letters. The table is `STREET_NAMES` in `packages/content/src/city/streetNames.ts`, the only place a street's name is typed. Null for the avenues between districts: they are not laid yet. `road.name` in the drawing is the same name.
 
 ## Opening a district
+
+The map follows the district's own `status` in the place tree. While it is `listed`: mist, its words from `CLOSED_DISTRICTS`, its kit drawn as a plan, no street, no journey, and anything outdoors in it off every list. A room that is already built there may still be visited. Set its plot to `open` in `packages/content/src/city/riverside-layout.ts` and all of that turns over with no change to the map: Tower Quay's square and quay walk join the places and the destinations with it. The game still needs the district's own scene to walk in. `quayShut.test.ts` and `towerQuayShut.test.ts` hold Tower Quay to this.
 
 A district built from a kit joins the map with one entry in `draw/kitDistricts.ts`: its kit, its `RoadNetwork`, and its plots through `plotsAsSolids`. Name its streets in `STREET_NAMES`, or `streetNames.test.ts` fails. Its sketch then stops being drawn. Its status comes from the place tree.

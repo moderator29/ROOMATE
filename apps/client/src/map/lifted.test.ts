@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cityDrawing } from './draw/city.ts';
 import { MODELS } from './draw/landmarks/models.ts';
+import { closedWords } from './closed.ts';
 import { districtEntry } from './entry.ts';
 import { openedSince } from './lifted.ts';
 
@@ -32,9 +33,11 @@ describe('the mist over a shut district', () => {
     expect(openedSince(at('open'))).toEqual([]);
   });
 
-  it('lies on exactly the districts nobody can enter: Larkhill has homes to visit', () => {
-    for (const district of cityDrawing().districts)
-      expect(district.state === 'open', district.id).toBe(districtEntry(district.id) !== 'shut');
+  it('lies on what is shut and nothing else: Larkhill has homes to visit', () => {
+    for (const { id, place, state } of cityDrawing().districts)
+      expect(state === 'open', id).toBe(
+        districtEntry(id) !== 'shut' && closedWords(place) === null,
+      );
   });
 
   it('has one landmark standing out of every district', () => {

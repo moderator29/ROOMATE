@@ -14,6 +14,7 @@ import {
   AdditiveBlending,
   BufferAttribute,
   BufferGeometry,
+  Float32BufferAttribute,
   Matrix4,
   ShaderMaterial,
   SphereGeometry,
@@ -110,6 +111,40 @@ export function SnowPile({
   );
 }
 
+/**
+ * A spill that froze where it ran: a lobed outline, clear at the rim. As a
+ * plain ellipse it read as a plate laid on the snow.
+ */
+function iceGeometry(): BufferGeometry {
+  const around = 40;
+  const rings = [0, 0.55, 0.85, 1] as const;
+  const alpha = [0.85, 0.75, 0.4, 0] as const;
+  const position: number[] = [];
+  const colour: number[] = [];
+  const index: number[] = [];
+  rings.forEach((ring, r) => {
+    for (let k = 0; k <= around; k += 1) {
+      const a = (k / around) * Math.PI * 2;
+      const lobes =
+        0.74 + 0.13 * Math.sin(a * 2 + 0.7) + 0.09 * Math.sin(a * 3 + 2.1) + 0.05 * Math.sin(a * 7);
+      position.push(Math.cos(a) * ring * lobes, Math.sin(a) * ring * lobes, 0);
+      colour.push(1, 1, 1, alpha[r] ?? 0);
+      if (r > 0 && k < around) {
+        const outer = r * (around + 1) + k;
+        const inner = outer - (around + 1);
+        index.push(inner, outer, outer + 1, inner, outer + 1, inner + 1);
+      }
+    }
+  });
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new Float32BufferAttribute(position, 3));
+  geometry.setAttribute('color', new Float32BufferAttribute(colour, 4));
+  geometry.setIndex(index);
+  geometry.computeVertexNormals();
+  return geometry;
+}
+const ICE = iceGeometry();
+
 /** The ice: a smooth, dark, glassy patch the sky shows in. */
 function IcePatch({ x, z }: { x: number; z: number }): React.JSX.Element {
   return (
@@ -120,13 +155,15 @@ function IcePatch({ x, z }: { x: number; z: number }): React.JSX.Element {
       receiveShadow
       userData={{ roomateNoSnow: true }}
     >
-      <circleGeometry args={[0.8, 28]} />
+      <primitive object={ICE} attach="geometry" />
       <meshStandardMaterial
-        color="#9fb4c6"
+        color="#8fa6ba"
         roughness={0.04}
         metalness={0.1}
+        vertexColors
         transparent
-        opacity={0.7}
+        depthWrite={false}
+        opacity={0.8}
       />
     </mesh>
   );

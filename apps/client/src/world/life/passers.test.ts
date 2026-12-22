@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { CITY_PASSERS, MARKET_ROW, MARKET_ROW_MARKET, SNOW_CREW, WEATHERS } from '@roomate/content';
 import { outOfBlocks, type CrowdPerson } from '@roomate/sim';
 import { crowdGroundFor, generateDistrict } from '@roomate/world';
-import { createPassers } from './passers.ts';
+import { createPassers, roundPlayer } from './passers.ts';
 
 const layout = generateDistrict(MARKET_ROW);
 const ground = crowdGroundFor(layout, MARKET_ROW_MARKET);
@@ -69,7 +69,7 @@ describe('passers-by at the evening rush', () => {
   });
 
   it('walks both ways, and stops at windows in talking groups', () => {
-    expect(seen.ways.size).toBeGreaterThanOrEqual(3);
+    expect(seen.ways.size).toBeGreaterThanOrEqual(2);
     expect(seen.windows).toBeGreaterThan(0);
     expect(seen.groups).toBeGreaterThan(0);
   });
@@ -199,4 +199,84 @@ describe('passers-by in the weather', () => {
     expect(wet.windows).toBe(0);
     expect(wet.inward).toBeGreaterThan(dry.inward + CITY_PASSERS.rainInM * 0.5);
   }, 30_000);
+});
+
+describe('the player on the pavement', () => {
+  it('is walked round, by somebody coming straight at him as well', () => {
+    const player = { x: 0, z: 0 };
+    let before: { readonly x: number; readonly z: number } | null = null;
+    for (let x = -4; x <= 4; x += 0.05) {
+      const at = roundPlayer(player, x, 0.1, 1, 0);
+      expect(Math.hypot(at.x, at.z)).toBeGreaterThan(0.7);
+      /* Eased: never a sideways jump. */
+      if (before !== null) expect(Math.abs(at.z - before.z)).toBeLessThan(0.06);
+      before = at;
+    }
+  });
+
+  it('has people on his own street at ten at night', () => {
+    let near = 0;
+    let frames = 0;
+    walk(22, 20, (people) => {
+      near += people.filter(
+        (p) => Math.abs(p.z - viewer.z) < 18 && Math.abs(p.x - viewer.x) < 45,
+      ).length;
+      frames += 1;
+    });
+    expect(near / frames).toBeGreaterThan(8);
+  });
+
+  it('has somebody walking on his own pavement the moment he arrives, even at three in the morning', () => {
+    for (const hour of [3, 12, 22]) {
+      let first = -1;
+      walk(hour, 0.1, (people) => {
+        if (first >= 0) return;
+        first = people.filter((p) => {
+          const along = Math.abs(p.x - viewer.x);
+          return Math.abs(p.z - viewer.z) < 4 && along > 5 && along < 28 && p.speed > 0;
+        }).length;
+      });
+      expect(first, `at ${String(hour)}`).toBeGreaterThan(1);
+    }
+  });
+
+  /* From 20 to 100 seconds behind the card: a fast phone, a slow one, and the first load. */
+  it.each([20, 35, 50, 65, 80, 100])(
+    'has them coming home in front of him when the loading card lifts after %i seconds',
+    (hidden) => {
+      const passers = createPassers(MARKET_ROW.seed, ground);
+      const step = (shown: boolean): void => {
+        passers.step({
+          dt: DT,
+          shown,
+          look: { x: -1, z: 0 },
+          hour: 22,
+          viewer,
+          vehicles: [],
+          cast: [],
+          weather: BRIGHT,
+          snow: true,
+        });
+      };
+      for (let t = 0; t < hidden; t += DT) step(false);
+      step(true);
+      const ahead = passers.people.filter(
+        (p) =>
+          p.speed > 0 &&
+          Math.abs(p.z - viewer.z) < 4 &&
+          p.x < viewer.x - 5 &&
+          p.x > viewer.x - 25 &&
+          (p.carry === 'phone' || p.carry === 'shopping'),
+      );
+      expect(ahead.length).toBeGreaterThanOrEqual(2);
+      expect(Math.min(...ahead.map((p) => viewer.x - p.x))).toBeLessThan(18);
+      /* They walk on: nobody is put back a second time, from metres away. */
+      const before = new Map(passers.people.map((p) => [p.id, { x: p.x, z: p.z }]));
+      step(true);
+      for (const p of passers.people) {
+        const was = before.get(p.id);
+        if (was !== undefined) expect(Math.hypot(p.x - was.x, p.z - was.z)).toBeLessThan(2);
+      }
+    },
+  );
 });

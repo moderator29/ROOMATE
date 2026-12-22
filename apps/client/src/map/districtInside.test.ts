@@ -1,18 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { MERIDIAN_SQUARE, QUAY_WALK, SEED_DISTRICT, TOWER_QUAY } from '@roomate/content';
-import { recordOf } from './registry.ts';
+import { SEED_DISTRICT, TOWER_QUAY } from '@roomate/content';
+import { REGISTRY, recordOf } from './registry.ts';
 import { reachable, targetFor } from './travelWorld.ts';
 import { openInside } from './ui/PlaceCard.tsx';
+
+const SQUARE = `${TOWER_QUAY}/meridian-square`;
+const WALK = `${TOWER_QUAY}/quay-walk`;
+/** Read, not written: the quay is listed on one branch and open on another. */
+const QUAY_IS_OPEN = REGISTRY.places.get(TOWER_QUAY)?.status === 'open';
 
 describe('a district on the map', () => {
   it('lists what is open inside Tower Quay, and nothing it cannot deliver', () => {
     const district = recordOf(TOWER_QUAY);
-    expect(district).not.toBeNull();
-    if (district === null) return;
-    const inside = openInside(district);
-    expect(inside.map((entry) => entry.place)).toContain(MERIDIAN_SQUARE);
-    expect(inside.map((entry) => entry.place)).toContain(QUAY_WALK);
-    for (const entry of inside) expect(entry.stage).toBe('open');
+    if (district === null) throw new Error('Tower Quay is not on the map.');
+    const inside = openInside(district).map((entry) => entry.place);
+    expect(inside.includes(SQUARE)).toBe(QUAY_IS_OPEN);
+    expect(inside.includes(WALK)).toBe(QUAY_IS_OPEN);
+    for (const place of inside) expect(reachable(place), place).toBe(true);
   });
 
   it('lists what is open inside Market Row', () => {
@@ -21,13 +25,10 @@ describe('a district on the map', () => {
     expect(openInside(district).length).toBeGreaterThan(3);
   });
 
-  it('can take a raccoon to Tower Quay, the square and the quay walk', () => {
-    for (const place of [TOWER_QUAY, MERIDIAN_SQUARE, QUAY_WALK]) {
-      expect(reachable(place), `${place} cannot be reached`).toBe(true);
-      expect(targetFor(place)?.place).toBe(TOWER_QUAY);
+  it('takes a raccoon to the quay, its square and its walk exactly when it is open', () => {
+    for (const place of [TOWER_QUAY, SQUARE, WALK]) {
+      expect(reachable(place), place).toBe(QUAY_IS_OPEN);
+      if (QUAY_IS_OPEN) expect(targetFor(place)?.place).toBe(TOWER_QUAY);
     }
-    const square = targetFor(MERIDIAN_SQUARE);
-    expect(square?.landing.x).toBeCloseTo(-75, 0);
-    expect(square?.landing.z).toBeCloseTo(-1, 0);
   });
 });

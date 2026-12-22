@@ -1113,6 +1113,7 @@ export const SHELL_COPY = {
   'nav.taxi.here': 'You are already here.',
   'nav.taxi.nowhere': 'No taxi goes there.',
   'nav.way.taxi': '{wait} min wait',
+  'nav.way.nextdoor': 'A short walk. No street needed.',
   'nav.way.longwalk': '{distance}. Your feet will write a complaint.',
   'nav.way.ride': '{lines}, leaves {time}',
   'nav.way.best': 'Best',

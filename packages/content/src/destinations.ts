@@ -40,8 +40,6 @@ import {
   HOSPITAL,
   KEYTURN_PLACE,
   LAMPSIDE,
-  MERIDIAN_SQUARE,
-  QUAY_WALK,
   MARKET_BUILDING,
   SECOND_CITY,
   SEED_CITY,
@@ -52,7 +50,12 @@ import {
   SQUARE_BLOCK,
   THE_GREEN,
 } from './city/places.js';
-import { RIVERSIDE_DISTRICTS, type DistrictCharacter } from './city/riverside-layout.js';
+import {
+  RIVERSIDE_DISTRICTS,
+  districtPlot,
+  type DistrictCharacter,
+} from './city/riverside-layout.js';
+import { MERIDIAN_SQUARE, QUAY_WALK } from './districts/kit/towerQuay.js';
 
 /**
  * Which zoom level a destination first shows at.
@@ -140,6 +143,38 @@ const LAID_OUT_DISTRICTS: readonly DestinationEntry[] = RIVERSIDE_DISTRICTS.filt
   keywords: ['district', ...DISTRICT_KEYWORDS[plot.character]],
 }));
 
+/** Tower Quay, its square and its quay walk, from the day its plot opens; until then it is laid out above. */
+const TOWER_QUAY_OPEN: readonly DestinationEntry[] =
+  districtPlot('tower-quay')?.status !== 'open'
+    ? []
+    : [
+        {
+          place: `${SEED_CITY}/tower-quay`,
+          purpose: 'area',
+          mark: 'district',
+          prominence: 'landmark',
+          hours: 'always',
+          activities: ['Walk the quay', 'Meet at the clock', 'Window-shop the arcades'],
+          keywords: ['district', 'towers', 'offices', 'plaza', 'river', 'quay'],
+        },
+        {
+          place: MERIDIAN_SQUARE,
+          purpose: 'green',
+          prominence: 'landmark',
+          hours: 'always',
+          activities: ['Check the clock', 'Coffee at the kiosk', 'Sit under the trees'],
+          keywords: ['square', 'plaza', 'clock', 'coffee', 'towers'],
+        },
+        {
+          place: QUAY_WALK,
+          purpose: 'green',
+          prominence: 'major',
+          hours: 'always',
+          activities: ['Look across the river', 'Sit by the water'],
+          keywords: ['river', 'quay', 'walk', 'benches', 'view'],
+        },
+      ];
+
 export const DESTINATIONS: readonly DestinationEntry[] = [
   /* Areas: the city, its districts and the next city. Opened, not visited. */
   {
@@ -160,31 +195,7 @@ export const DESTINATIONS: readonly DestinationEntry[] = [
     activities: [],
     keywords: ['district', 'shops', 'high street'],
   },
-  {
-    place: `${SEED_CITY}/tower-quay`,
-    purpose: 'area',
-    mark: 'district',
-    prominence: 'landmark',
-    hours: 'always',
-    activities: ['Walk the quay', 'Meet at the clock', 'Window-shop the arcades'],
-    keywords: ['district', 'towers', 'offices', 'plaza', 'river', 'quay'],
-  },
-  {
-    place: MERIDIAN_SQUARE,
-    purpose: 'green',
-    prominence: 'landmark',
-    hours: 'always',
-    activities: ['Check the clock', 'Coffee at the kiosk', 'Sit under the trees'],
-    keywords: ['square', 'plaza', 'clock', 'coffee', 'towers'],
-  },
-  {
-    place: QUAY_WALK,
-    purpose: 'green',
-    prominence: 'major',
-    hours: 'always',
-    activities: ['Look across the river', 'Sit by the water'],
-    keywords: ['river', 'quay', 'walk', 'benches', 'view'],
-  },
+  ...TOWER_QUAY_OPEN,
   {
     place: LAMPSIDE,
     purpose: 'area',

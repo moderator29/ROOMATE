@@ -30,6 +30,9 @@ export const WINTER = {
   /** How white a flake is against the light, 0 to 1. */
   flakeOpacity: 0.85,
 
+  /** The shade in a paw print trodden into it. */
+  printColour: '#7f93ad',
+
   /** How much lying snow there is, 0 to 1. */
   cover: 0.9,
   /** A surface tipped further than this from up gets none (cosine). */

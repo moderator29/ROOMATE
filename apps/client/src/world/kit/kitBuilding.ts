@@ -15,12 +15,21 @@
  * (`districts/batch.ts`): a street of these is nine draw calls.
  */
 
-import { BufferAttribute, BufferGeometry, Color, ExtrudeGeometry, Shape } from 'three';
+import {
+  BufferAttribute,
+  BufferGeometry,
+  Color,
+  ExtrudeGeometry,
+  Shape,
+  CylinderGeometry,
+  ConeGeometry,
+} from 'three';
 import type { DistrictKit, KitBuildingStyle } from '@roomate/content';
 import { Batch } from '../districts/batch.ts';
 import { hash2 } from '../districts/noise.ts';
-import { buildShopRoom, ROOM_DEPTH } from './kitRoom.ts';
-import { roomUv, shopUv, signUv } from './kitTextures.ts';
+import type { LevelTile } from '../../render/levelTiles.ts';
+import { buildShopRoom, ROOM_DEPTH, type ShopRoom } from './kitRoom.ts';
+import { roomUv, shopUv, signUv, BANNER_SHAPE, bannerUv } from './kitTextures.ts';
 
 export type KitKey =
   | 'brick'
@@ -72,6 +81,10 @@ export interface KitShop {
   /** The board's own colours, from the kit's signage. */
   readonly ground: string;
   readonly ink: string;
+  /** What its awning says, as a place on the sign sheet, when it has an awning. */
+  readonly sloganSlot?: number;
+  /** Its banner on the sign sheet (`bannerUv`), hung out over the pavement at one end of the front. */
+  readonly banner?: { readonly slot: number; readonly side: -1 | 1 };
 }
 
 export interface KitPlot {
@@ -115,7 +128,8 @@ const PLANT = col('#8c9094');
 const CREAM = col('#efe6d2');
 const BRASS = col('#c9a24a');
 const LEAF = col('#4f7d47');
-const POT = col('#b0603c');
+const POT = col('#a8603f');
+const EARTH = col('#3b2c21');
 const LAMP = col('#fff0cf');
 
 type V3 = readonly [number, number, number];
@@ -245,6 +259,8 @@ interface Frame {
   readonly trim: Color;
   readonly frame: Color;
   readonly full: boolean;
+  /** Whether a shop's room goes in with its walls, or is drawn apart (`kitRoomLevels`). */
+  readonly rooms: boolean;
   /** The street face, local z. */
   readonly zf: number;
 }
@@ -523,6 +539,12 @@ function awning(f: Frame, width: number, y: number): void {
       c,
     );
   }
+  /* A plain band across the valance, with the shop's line on it. */
+  const slogan = plot.shop?.sloganSlot;
+  if (slogan !== undefined) {
+    const h = Math.min(0.21, (width - 0.4) / 16);
+    site.pane('signs', [0, y - drop - 0.1, f.zf + reach + 0.018], h * 16, h, signUv(slogan));
+  }
   for (const side of [-1, 1] as const) {
     /* A cheek of the same cloth closes each end, and an iron arm holds the front bar out. */
     const cheek = new Shape();
@@ -555,6 +577,9 @@ function boardLamps(f: Frame, width: number, y: number): void {
   }
 }
 
+/** The room's own walls stand this far in from the masonry, so the two never fight. */
+const SKIN = 0.02;
+
 /** How far back a shop's room goes: less in a shallow building, which keeps a wall behind it. */
 function roomDepth(plot: KitPlot): number {
   return Math.min(ROOM_DEPTH, plot.depth - plot.style.reveal - 0.8);
@@ -564,6 +589,71 @@ function roomDepth(plot: KitPlot): number {
 function shopHead(style: KitBuildingStyle): number {
   const board = style.shopfront === 'modern' ? 0.44 : style.shopfront === 'lobby' ? 0.7 : 0.62;
   return style.shopHeight - board - 0.12;
+}
+
+/**
+ * A banner on an iron arm, square to the wall, so it is read by whoever walks
+ * along the street: an awning's own line only faces the other pavement. Clear
+ * of the awning's end, and of a raccoon's ears.
+ */
+function banner(f: Frame, slot: number, side: -1 | 1): void {
+  const { site, plot } = f;
+  const h = 1.42;
+  const w = h * BANNER_SHAPE;
+  const x = side * (plot.width / 2 - 0.13);
+  const top = 3.36;
+  const z = f.zf + 0.2 + w / 2;
+  site.box('trim', [x, top + 0.03, f.zf + (w + 0.34) / 2], [0.035, 0.035, w + 0.34], METAL);
+  if (f.full) site.box('trim', [x, top - h - 0.015, z], [0.03, 0.03, w + 0.04], METAL);
+  for (const turn of [-Math.PI / 2, Math.PI / 2])
+    site.pane(
+      'signs',
+      [x + Math.sign(turn) * 0.012, top - h / 2, z],
+      w,
+      h,
+      bannerUv(slot),
+      undefined,
+      turn,
+    );
+}
+
+/** The room behind a shop's glass, in the plot's own metres. */
+function roomOf(plot: KitPlot, shop: KitShop, plain = false): ShopRoom {
+  const style = plot.style;
+  const cut = style.shopfront;
+  const pil = cut === 'lobby' ? 0.7 : cut === 'modern' ? 0.3 : 0.42;
+  const open = plot.width - pil * 2;
+  const doorW = cut === 'lobby' ? 2.2 : 1.02;
+  const front = plot.depth / 2 - style.reveal;
+  return {
+    x0: -open / 2 + SKIN,
+    x1: open / 2 - SKIN,
+    ceiling: shopHead(style) - SKIN,
+    front,
+    back: front - roomDepth(plot),
+    door: Math.max(-open / 2 + doorW / 2 + 0.2, Math.min(open / 2 - doorW / 2 - 0.2, plot.doorX)),
+    doorWidth: doorW,
+    riser: cut === 'traditional' ? 0.44 : 0.14,
+    display: shop.display,
+    seed: plot.seed,
+    paint: shop.ground,
+    plain,
+  };
+}
+
+/** A shop's room on its own, as built and plain, in the district's metres; null for a house. */
+export function kitRoomLevels(plot: KitPlot): LevelTile | null {
+  const { shop } = plot;
+  if (shop === null) return null;
+  const made = (plain: boolean): BufferGeometry => {
+    const batches = kitBatches();
+    const site = new Site(batches, plot);
+    site.addPainted('room', buildShopRoom(roomOf(plot, shop, plain)));
+    const geometry = batches.room.build() ?? new BufferGeometry();
+    geometry.setIndex([...Array(geometry.getAttribute('position').count).keys()]);
+    return geometry;
+  };
+  return { near: made(false), far: made(true) };
 }
 
 /** The ground floor when it trades. */
@@ -619,8 +709,8 @@ function shopfront(f: Frame, ground: number, shop: KitShop): void {
     /* The wall round the room: behind it, and up to its two sides. */
     site.box(
       f.wallKey,
-      [0, head / 2, (back - plot.depth / 2) / 2],
-      [W, head, back + plot.depth / 2],
+      [0, head / 2, (back - SKIN - plot.depth / 2) / 2],
+      [W, head, back - SKIN + plot.depth / 2],
       f.wall,
     );
     for (const side of [-1, 1] as const)
@@ -630,24 +720,7 @@ function shopfront(f: Frame, ground: number, shop: KitShop): void {
         [pil, head, front - back],
         f.wall,
       );
-    buildShopRoom(
-      {
-        x0: -open / 2,
-        x1: open / 2,
-        ceiling: head,
-        front,
-        back,
-        door: dx,
-        doorWidth: doorW,
-        riser,
-        display: shop.display,
-        seed: plot.seed,
-        paint: shop.ground,
-      },
-      (geometry) => {
-        site.addPainted('room', geometry);
-      },
-    );
+    if (f.rooms) site.addPainted('room', buildShopRoom(roomOf(plot, shop)));
   }
   if (cut === 'arcade') {
     /* Arches on piers, the glass behind them. */
@@ -725,8 +798,9 @@ function shopfront(f: Frame, ground: number, shop: KitShop): void {
   if (cut !== 'lobby' && hash2(plot.seed, 61.9) < style.awnings)
     awning(f, open + 0.16, head + 0.02);
   else boardLamps(f, open, ground + 0.12);
+  if (shop.banner !== undefined) banner(f, shop.banner.slot, shop.banner.side);
   /* A hanging sign out from one pilaster on some. */
-  if (f.full && cut !== 'lobby' && hash2(plot.seed, 77.7) < 0.45) {
+  if (f.full && shop.banner === undefined && cut !== 'lobby' && hash2(plot.seed, 77.7) < 0.45) {
     const cx = W / 2 - pil / 2;
     site.box('trim', [cx, ground + 1.5, f.zf + 0.42], [0.03, 0.03, 0.84], METAL);
     site.box('trim', [cx, ground + 1.1, f.zf + 0.5], [0.05, 0.62, 0.62], board);
@@ -813,9 +887,43 @@ function houseFront(f: Frame, ground: number): void {
   /* Two steps and a pair of clipped shrubs in pots. */
   site.box('trim', [dx, 0.07, f.zf + 0.3], [doorW + 0.7, 0.14, 0.6], f.trim);
   for (const side of [-1, 1] as const) {
-    site.box('trim', [dx + side * (doorW / 2 + 0.55), 0.24, f.zf + 0.32], [0.42, 0.48, 0.42], POT);
-    site.box('trim', [dx + side * (doorW / 2 + 0.55), 0.8, f.zf + 0.32], [0.46, 0.66, 0.46], LEAF);
+    pottedEvergreen(f, dx + side * (doorW / 2 + 0.55), f.zf + 0.32, side);
   }
+}
+
+/**
+ * A clipped evergreen in a clay pot: a rimmed, tapered pot, earth, and a cone
+ * of sprigs in a few greens. It was two boxes, one on the other, and
+ * read as crates.
+ */
+function pottedEvergreen(f: Frame, x: number, z: number, seed: number): void {
+  const { site } = f;
+  const pot = (r: number, top: number, h: number, y: number, colour: Color): void => {
+    const g = new CylinderGeometry(top, r, h, 12);
+    g.translate(x, y + h / 2, z);
+    site.add('trim', g, colour);
+  };
+  pot(0.15, 0.2, 0.34, 0, POT);
+  pot(0.225, 0.225, 0.06, 0.33, POT.clone().multiplyScalar(1.12));
+  pot(0.18, 0.18, 0.02, 0.38, EARTH);
+  /* Sprigs, thin and pointed, each growing out and up from the stem: it stands beside the first view. */
+  const sprigs = 190;
+  for (let k = 0; k < sprigs; k += 1) {
+    const up = (k + 0.5) / sprigs;
+    const turn = k * 2.39996 + seed;
+    const out = 0.215 * (1 - up) ** 0.75 + 0.012;
+    const long = 0.13 - up * 0.04;
+    const g = new ConeGeometry(0.03, long, 4, 1, true);
+    g.translate(0, long / 2, 0);
+    g.rotateX(1.05 - up * 0.75);
+    g.rotateY(turn);
+    g.translate(x + Math.sin(turn) * out * 0.72, 0.42 + up * 0.72, z + Math.cos(turn) * out * 0.72);
+    site.add('trim', g, LEAF.clone().multiplyScalar(0.5 + ((k * 7) % 6) * 0.1));
+  }
+  /* The dark inside it, so nothing shows through. */
+  const heart = new ConeGeometry(0.17, 0.78, 9, 1, true);
+  heart.translate(x, 0.79, z);
+  site.add('trim', heart, LEAF.clone().multiplyScalar(0.32));
 }
 
 /** Plain windows on a side the street does not face: a pane, a sill and a head. */
@@ -926,6 +1034,7 @@ export function addKitBuilding(
   plot: KitPlot,
   kit: DistrictKit,
   full: boolean,
+  rooms = true,
 ): void {
   const style = plot.style;
   const r = (k: number): number => hash2(plot.seed * 0.73 + k, k * 2.17 + 0.3);
@@ -941,6 +1050,7 @@ export function addKitBuilding(
     trim,
     frame,
     full,
+    rooms,
     zf: plot.depth / 2,
   };
   const ground = plot.shop === null ? style.storey + 0.35 : style.shopHeight;

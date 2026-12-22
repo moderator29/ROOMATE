@@ -13,7 +13,7 @@ import { Icon, Portrait } from '../../kit/index.ts';
 import { cx, vars } from '../../ui/index.ts';
 import type { AreaName, PlacePin } from '../pinLayout.ts';
 import { AreaKey, MapPinKey } from './controls.tsx';
-import { closedWords } from '../entry.ts';
+import { closedWords } from '../closed.ts';
 import { CarFront, Hammer } from './icons.ts';
 import type { MapEngine } from './mapEngine.ts';
 import { accentOf, markOf } from './marks.tsx';

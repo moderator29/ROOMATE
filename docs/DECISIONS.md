@@ -4308,6 +4308,12 @@ The independent audit found play money living in the browser (`profile.coinsMino
 - **Decision.** A district is data: a `DistrictKit` (`packages/content/src/districts/kit/`) of building styles, ground, furniture, signs, trees, light and people, plus a plan of roads, plots, towers and hand-made hero places. The client builds it with `KitStreet` (buildings with real depth: window reveals, sills, cornices, fitted shopfronts, lit rooms), `KitRoads` (the road kit) and a scene of its own for the heroes.
 - **Why.** The founder asked for a very big, furnished world at 8 of 10. A thousand hand-made places cannot be built or drawn; a small number of kits with hand-made heroes can, and each district keeps an identity because its kit differs.
 - **Tower Quay is open.** It is reached by a journey from the map, not yet by a road from Market Row. Its place in the tree (`mainland/riverside/tower-quay`) is the one the layout and Tern House already used.
+
+## 22 December 2026: districts are built from a kit, and Market Row is the first in the game (districts lane)
+
+- **Decision.** A district is data: a `DistrictKit` (`packages/content/src/districts/kit/`) of building styles, ground, furniture, signs, trees, light and people, plus a plan of roads, plots, towers and hand-made hero places. The client builds it with `KitStreet` (buildings with real depth: window reveals, sills, cornices, fitted shopfronts, lit rooms), `KitRoads` (the road kit) and a scene of its own for the heroes.
+- **Why.** The founder asked for a very big, furnished world at 8 of 10. A thousand hand-made places cannot be built or drawn; a small number of kits with hand-made heroes can, and each district keeps an identity because its kit differs.
+- **Tower Quay is still being built.** It is made from the same kit and stays `listed`, so the map draws it dimmed and nobody can travel there until its weight and its winter are done.
 - **Seats are cut for raccoons** everywhere the kit builds one (bench 0.30 m, table 0.52 m, counter 0.78 to 0.80 m), by the coordinator's ruling.
 - **Budget.** A district may cost 150 draw calls and 300,000 triangles in view on the mid tier (`DISTRICT_BUDGET`), the frame lane's numbers. The kit merges per material and drops detail past 70 m.
 
@@ -4394,3 +4400,14 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **Pavement height is for drawing only.** Everyone stands on the pavement as drawn (0.14 m), through one shared function; the sim, the prediction and the server stay flat.
 - **On the landing page, the line that says what the game is sits above the headline**, in the sky, and Play stands alone at the bottom. A night picture ships only when a real night frame passes the contrast test.
 - **Nothing in the game mentions an activity nobody can reach yet**, and none scoring under 7 opens.
+
+## 22 December 2026: weight and manner in the walk (lane `d22-walk`)
+
+- **A reversal costs about a tenth of a second.** Speeds stay 2.2 and 3.6 m/s, but turning back on himself past 75 degrees he brakes, plants and drives off again (`MOVEMENT.pivot`). Corners keep full pace. Why: wheeling through 180 degrees at a run in a quarter of a second has no weight, whatever the animation does.
+- **Lean and knee bend come from one rule**: every change of velocity pushes a spring kept in the world (`GAIT_FEEL.weight`). Starts, stops, turns and reversals are all that one rule.
+- **Quicker, shorter steps**: 1.95 strides a second at the trot and 2.45 at the run, where they were 1.5 and 2.05, and the hips may sink 0.08 of a leg, where it was 0.3. Why: the first version held the feet still by squatting, which passed every slide number and looked wrong in the first strip. A test now holds the hips too.
+- **Each raccoon has a manner** (`GAIT_MANNER`): pace of step, bounce, arm swing, chest, chin, roll, stance width and heaviness. It never changes how fast he goes.
+- **The web between two raccoons' feet is closed on each foot, at load** (`partFeet`, the Boss and the Boss Lady, 16 faces each). The model files are not changed.
+- **Bones are swung in their parent's own space** (`reachFoot`). Under a build scaled unevenly, a turn read off the world matrix put a planted foot up to 3 cm wide from frame to frame; the Gym Bro's feet slid 15 cm through one running corner.
+- **One notice queue** (`acting/notices.ts`): a voice first, then somebody coming close or starting something. Ears prick, then eyes and head go, once, for a second or so (`NOTICE`).
+- **Heavy things change the walk, not the speed** (`CARRY_WEIGHT`). Nothing in the game walks while holding anything yet (`held` is only set while he stands at the job), so this is not seen until a carry exists. And a near shoulder goes back when somebody is passed close (`GAIT_FEEL.pass`).

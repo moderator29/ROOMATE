@@ -88,7 +88,7 @@ export function StatusChip({ onJourney }: StatusChipProps): React.JSX.Element {
   );
 
   return (
-    <div className={styles.status} data-testid="hud-strip">
+    <div className={styles.status} data-testid="hud-strip" data-due="self">
       <button
         type="button"
         className={cx(styles.statusChip, open && styles.statusChipOpen)}

@@ -650,12 +650,4 @@
     top: calc(var(--safe-top) + 76px);
     bottom: auto;
   }
-
-  .loading {
-    right: var(--s-4);
-    left: var(--s-4);
-    width: auto;
-    max-width: 440px;
-    margin: 0 auto;
-  }
 }

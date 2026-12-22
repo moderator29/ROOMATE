@@ -260,6 +260,7 @@ export function WayOut({
         className={styles.key}
         data-testid="go-slot"
         data-hud-rest=""
+        data-due="errand"
         /* Which ways out are in reach, for the end-to-end specs to wait on. */
         data-ways={shown.map(({ portal }) => portal.id).join(' ')}
       >

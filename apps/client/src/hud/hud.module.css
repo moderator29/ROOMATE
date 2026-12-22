@@ -2666,3 +2666,24 @@
     pointer-events: none;
   }
 }
+
+/*
+ * The first minute (`useFirstMinute.ts`): a part the player has not come to
+ * yet is not there, and it rises into its place when he does.
+ */
+:global(:root[data-to-come~='act'] [data-due='act']),
+:global(:root[data-to-come~='self'] [data-due='self']),
+:global(:root[data-to-come~='errand'] [data-due='errand']),
+:global(:root[data-to-come~='phone'] :is([data-testid='phone-key'], [data-testid='hud-hide'])),
+:global(:root[data-to-come~='all'] [data-due='all']) {
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 10px;
+}
+
+:global(:is([data-due], [data-testid='phone-key'], [data-testid='hud-hide'])) {
+  transition:
+    opacity var(--motion-smooth) var(--ease-smooth),
+    visibility var(--motion-smooth),
+    translate var(--motion-smooth) var(--ease-smooth);
+}

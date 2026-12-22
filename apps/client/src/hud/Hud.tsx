@@ -37,6 +37,7 @@ import { PhoneKey } from './phone/PhoneKey.tsx';
 import { usePhone } from '../state/phone.ts';
 import { StreakChip } from './streak/StreakChip.tsx';
 import { StreakMilestone } from './streak/StreakMilestone.tsx';
+import { useFirstMinute } from './useFirstMinute.ts';
 import { useStreakKeeper } from './streak/useStreakKeeper.ts';
 
 import { panelAsked } from './panelFlag.ts';
@@ -89,6 +90,7 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
   const phoneOpen = usePhone((s) => s.open);
   const upright = useIsUpright();
   useStreakKeeper();
+  useFirstMinute();
   useSlotBelow(left, hidden);
   useEffect(() => {
     if (confronted) setJourneyOpen(false);
@@ -183,7 +185,7 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
               setJourneyOpen(true);
             }}
           />
-          <div className={styles.cards} data-testid="hud-cards">
+          <div className={styles.cards} data-testid="hud-cards" data-due="errand">
             <StoryCardSlot quest={<QuestCard />} />
           </div>
         </div>
@@ -208,7 +210,7 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
           <>
             {phoneOpen || upright ? null : <StreakChip />}
             {phoneOpen && !upright ? null : (
-              <div className={cx(styles.card, styles.chip)} data-testid="hud-clock">
+              <div className={cx(styles.card, styles.chip)} data-testid="hud-clock" data-due="self">
                 <HourAndRent game={game} />
                 <CoinPill />
               </div>
@@ -247,7 +249,7 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
           and not in a sheet. */}
       {focused || hidden ? null : <PairChips game={game} />}
 
-      <div className={cx(styles.radial, hidden && styles.away)} data-hud-rest="">
+      <div className={cx(styles.radial, hidden && styles.away)} data-hud-rest="" data-due="all">
         <RadialMenu
           actions={actions}
           /* The key stands on the bottom bar, where an arc squeezes its top
@@ -274,6 +276,7 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
         className={cx(styles.actions, hidden && styles.away)}
         data-testid="hud-actions"
         data-hud-rest=""
+        data-due="act"
       >
         <EmoteButton game={game} />
         {/* The contextual panel while it is being proved against the flat,

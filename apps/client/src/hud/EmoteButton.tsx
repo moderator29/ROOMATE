@@ -34,7 +34,7 @@ export function EmoteButton({ game }: EmoteButtonProps): React.JSX.Element {
   const { mounted } = usePresence(open, EXIT_MS);
 
   return (
-    <div className={styles.emoteWrap}>
+    <div className={styles.emoteWrap} data-due="all">
       {open || mounted
         ? MARKS.map((mark, index) => {
             const Icon = EMOTE_ICON[mark];

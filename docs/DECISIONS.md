@@ -4406,3 +4406,23 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **The landing headline is "Someone ate your breakfast."** with one line on what the game is and Play. The top picture may later move as a quiet loop; the three films stay paused.
 - **The Waterfront is built by the districts lane** (session E), after the weights of the station quarter, Tower Quay and the coast. The areas lane (session D) goes from The Green to Lampside. This replaces the earlier line that gave the Waterfront to areas and Lampside to the places lane, which keeps the mall, the station's inside, Gull Point beach and Airport Edge.
 - **Worktops at 0.60 m in new homes, and a step stool everywhere else.** Measured easy reach is 0.41 to 0.60 m by body, while the kitchens built so far stand at 0.92 to 0.94 m. He hooks out a stool, hops up and works from there. One rule fits every home and every raccoon.
+
+## 22 December 2026, afternoon: streaks, a new life, pavements, the landing line
+
+- **Days played are counted and never fall.** This replaces the streak that started again after two missed days. Prizes come at total days. Why: nobody should lose something for having a life outside the game.
+- **Starting over is a new life with its own id, made by the server**, so a first day's wage is not refused as already paid. The daily limit of paid shifts and odd jobs stays with the purse, so starting over is never a way to earn.
+- **He is told what is left to earn before he starts a shift.** With nothing left, a shift is unpaid practice, clearly marked.
+- **Pavement height is for drawing only.** Everyone stands on the pavement as drawn (0.14 m), through one shared function; the sim, the prediction and the server stay flat.
+- **On the landing page, the line that says what the game is sits above the headline**, in the sky, and Play stands alone at the bottom. A night picture ships only when a real night frame passes the contrast test.
+- **Nothing in the game mentions an activity nobody can reach yet**, and none scoring under 7 opens.
+
+## 22 December 2026: weight and manner in the walk (lane `d22-walk`)
+
+- **A reversal costs about a tenth of a second.** Speeds stay 2.2 and 3.6 m/s, but turning back on himself past 75 degrees he brakes, plants and drives off again (`MOVEMENT.pivot`). Corners keep full pace. Why: wheeling through 180 degrees at a run in a quarter of a second has no weight, whatever the animation does.
+- **Lean and knee bend come from one rule**: every change of velocity pushes a spring kept in the world (`GAIT_FEEL.weight`). Starts, stops, turns and reversals are all that one rule.
+- **Quicker, shorter steps**: 1.95 strides a second at the trot and 2.45 at the run, where they were 1.5 and 2.05, and the hips may sink 0.08 of a leg, where it was 0.3. Why: the first version held the feet still by squatting, which passed every slide number and looked wrong in the first strip. A test now holds the hips too.
+- **Each raccoon has a manner** (`GAIT_MANNER`): pace of step, bounce, arm swing, chest, chin, roll, stance width and heaviness. It never changes how fast he goes.
+- **The web between two raccoons' feet is closed on each foot, at load** (`partFeet`, the Boss and the Boss Lady, 16 faces each). The model files are not changed.
+- **Bones are swung in their parent's own space** (`reachFoot`). Under a build scaled unevenly, a turn read off the world matrix put a planted foot up to 3 cm wide from frame to frame; the Gym Bro's feet slid 15 cm through one running corner.
+- **One notice queue** (`acting/notices.ts`): a voice first, then somebody coming close or starting something. Ears prick, then eyes and head go, once, for a second or so (`NOTICE`).
+- **Heavy things change the walk, not the speed** (`CARRY_WEIGHT`). Nothing in the game walks while holding anything yet (`held` is only set while he stands at the job), so this is not seen until a carry exists. And a near shoulder goes back when somebody is passed close (`GAIT_FEEL.pass`).

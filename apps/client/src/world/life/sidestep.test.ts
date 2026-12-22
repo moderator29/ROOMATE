@@ -79,10 +79,36 @@ describe('round the camera', () => {
     }
   });
 
-  it('leaves alone whoever was standing there, and whoever is well to one side', () => {
-    const [still, wide] = [person(1, 0.1, 0), person(1, 3)];
-    expect(passing()(still)).toBe(still);
+  it('leaves alone whoever is well to one side, or stands past the player', () => {
+    const [wide, beyond] = [person(1, 3), person(3.5, 0.1, 0)];
     expect(passing()(wide)).toBe(wide);
+    expect(passing()(beyond)).toBe(beyond);
+  });
+
+  it('has whoever stands in its way over before the first picture', () => {
+    expect(Math.abs(passing()(person(0.8, 0.1, 0)).z)).toBeCloseTo(LENS_BERTH.besideM);
+  });
+
+  it('has them walk out of the way when it comes up to them, never at once', () => {
+    const round = createRoundLens();
+    const still = person(0, 0.1, 0);
+    let last: CrowdPerson = still;
+    for (let x = -6; x < -0.8; x += PACE_M) {
+      const people = [still];
+      round.step(people, { x, z: 0 }, { x: 1, z: 0 }, DT);
+      const now = people[0] ?? still;
+      expect(between(now, last)).toBeLessThan(LENS_BERTH.stepMps * DT + 1e-6);
+      if (between(now, last) > 0.05) expect(now.activity).toBe('walking');
+      last = now;
+    }
+    expect(Math.abs(last.z)).toBeGreaterThan(1);
+  });
+
+  it('leaves the seated and the keepers where they are', () => {
+    const seat = { ...person(0.8, 0.1, 0), activity: 'sitting' as const };
+    const keeper = { ...person(0.8, 0.1, 0), id: 'keeper-orla' };
+    expect(passing()(seat)).toBe(seat);
+    expect(passing()(keeper)).toBe(keeper);
   });
 });
 

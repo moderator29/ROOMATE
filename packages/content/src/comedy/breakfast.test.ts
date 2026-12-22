@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { FLAT_3B } from '../apartment/flat-3b.js';
+import { CAMERA } from '../camera.js';
 import { CHARACTERS, PLAYABLE_CHARACTER_IDS, type CharacterId } from '../characters.js';
 import { ROOMMATES } from '../roommates.js';
 import {
+  afterBreakfast,
   breakfastAnswers,
   breakfastHomePlay,
   breakfastPlay,
@@ -126,6 +128,24 @@ describe('breakfast, for every raccoon a player can be', () => {
       expect(scene.lines).toHaveLength(1);
       expect(scene.lines[0]?.who).toBe(cast.you === 'freeloader' ? cast.accuser : cast.crumbs);
       expect(scene.props[0]).toMatchObject({ standing: true, label: calledToHisFace(cast.you) });
+    }
+  });
+});
+
+describe('the room when it is over', () => {
+  /** The camera follows from here: `CAMERA`, seen from the player. */
+  const BEARING = (CAMERA.yaw * Math.PI) / 180;
+
+  it('leaves nobody between the player and the camera', () => {
+    for (const cast of FLATS) {
+      const [you, ...others] = afterBreakfast(cast, TABLE);
+      if (you === undefined) throw new Error('nobody');
+      for (const one of others) {
+        const [x, z] = [one.x - you.x, one.z - you.z];
+        const towards = x * Math.sin(BEARING) + z * Math.cos(BEARING);
+        const aside = Math.abs(x * Math.cos(BEARING) - z * Math.sin(BEARING));
+        expect(towards < 0 || aside > 1, `${one.id} stands in the picture`).toBe(true);
+      }
     }
   });
 });

@@ -1,12 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  afterBreakfast,
   BREAKFAST_FOOD,
   BREAKFAST_MISSION,
+  breakfastTable,
   CORNER_SHOP,
+  FLAT_3B,
   HOME_UNIT,
+  MOVEMENT,
   PLAYABLE_CHARACTER_IDS,
   type CharacterId,
 } from '@roomate/content';
+import { buildObstacles, circleHitsBounds } from '@roomate/sim';
 
 /*
  * A new raccoon's first morning, as the page runs it with no page: the loop's
@@ -152,6 +157,35 @@ describe('the first morning', () => {
     expect(flat.scene()).toBeNull();
     expect(Math.floor(flat.useGameStore.getState().clock.minuteOfDay / 60)).toBe(14);
   });
+});
+
+describe('when the scene hands the flat over', () => {
+  it.each(['boss', 'freeloader', 'nightowl'] as const)(
+    'everybody stands clear of the furniture, and gets on with his day: %s',
+    async (id) => {
+      const flat = await open(id);
+      flat.start();
+      flat.run(0.5);
+      const play = flat.scene()?.play;
+      const table = breakfastTable(FLAT_3B.objects);
+      if (play?.kind !== 'breakfast' || table === undefined) throw new Error('no breakfast');
+      const { boxes } = buildObstacles(FLAT_3B);
+      const places = afterBreakfast(play.cast, table);
+      for (const { id: who, x, z } of places)
+        for (const box of boxes)
+          expect(circleHitsBounds(x, z, MOVEMENT.radius, box), `${who} is in something`).toBe(
+            false,
+          );
+      const stood = flat.useGameStore.getState().agents.map((agent) => [agent.x, agent.z]);
+      flat.answer();
+      flat.over();
+      flat.run(120);
+      const now = flat.useGameStore.getState().agents.map((agent) => [agent.x, agent.z]);
+      now.forEach((at, i) => {
+        expect(at).not.toEqual(stood[i]);
+      });
+    },
+  );
 });
 
 describe('a morning already gone', () => {

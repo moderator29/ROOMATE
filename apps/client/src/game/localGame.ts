@@ -24,6 +24,7 @@ import {
   BREAKFAST_ROLES,
   BREAKFAST_HOUR,
   BREAKFAST_MISSION,
+  afterBreakfast,
   breakfastAnswers,
   breakfastBitId,
   breakfastTable,
@@ -311,8 +312,6 @@ function isCulpritChoice(choice: ChoiceKind): choice is CulpritChoice {
   return (CULPRIT_CHOICES as readonly ChoiceKind[]).includes(choice);
 }
 
-/** Played seconds after a scene before a move is his own. */
-const STEPS_DOWN_S = 1;
 const PUSH_INTERVAL_MS = 125;
 
 /**
@@ -1571,8 +1570,8 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
   const firstMorning = breakfastWaits();
   /* How far into this visit the player is: no scene lands on somebody still arriving. */
   let arrival: Arrival = arriveAt(options.spawn.x, options.spawn.z);
-  /** Seconds left of being put where a scene with bodies ended. */
-  let staging = 0;
+  /** The last scene with bodies that put him down somewhere (`useShowcase`, `resume`). */
+  let putDown = useShowcase.getState().resume?.count ?? 0;
   /* The sim minute he is left alone until: what he chose finishes first, and so does the tour. */
   let aloneUntil = Number.NEGATIVE_INFINITY;
   /* What the house has yet to roll for: it waits for him, and is never let go. */
@@ -1767,6 +1766,19 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
    * player's first minutes, and the night's 3am thief, staged with bodies.
    * Only in the flat itself: a player out on the street misses it.
    */
+  /** Puts those of them who are on their feet where a scene leaves them, for when it is over. */
+  function gather(places: ReturnType<typeof afterBreakfast>): void {
+    state.agents = {
+      ...state.agents,
+      agents: state.agents.agents.map((agent) => {
+        const at = places.find((place) => place.id === agent.id);
+        if (at === undefined || agent.targetObjectId !== null) return agent;
+        const facing = (at.facing * Math.PI) / 180;
+        return { ...agent, mover: { x: at.x, z: at.z, facing, speed: 0 }, path: [] };
+      }),
+    };
+  }
+
   /**
    * A new raccoon's first morning. It opens the flat: there is no wait and
    * no arrival to sit out, because it is the arrival. Closed in the middle,
@@ -1779,7 +1791,8 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       state.agents.agents.map((agent) => agent.id),
     );
     const def = bitById(breakfastBitId(you));
-    if (cast === null || def === undefined || breakfastTable(home.objects) === undefined) {
+    const table = breakfastTable(home.objects);
+    if (cast === null || def === undefined || table === undefined) {
       return { ...solo, breakfast: null };
     }
     const begun = startStoryBit(solo.desk, soloScene(soloFlat(), solo), def, {
@@ -1789,6 +1802,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       [BREAKFAST_ROLES.crumbs]: cast.crumbs,
     });
     if (begun.started === null) return solo;
+    gather(afterBreakfast(cast, table));
     useShowcase.getState().open({
       runId: begun.started.runId,
       title: def.title,
@@ -1968,8 +1982,10 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     }
 
     /* A scene put him where he stands: he has not walked there. */
-    if (staging > 0) {
-      staging -= dtSeconds;
+    const { resume } = useShowcase.getState();
+    if (resume !== null && resume.count !== putDown) {
+      putDown = resume.count;
+      [state.x, state.z] = resume.at;
       arrival = { ...arriveAt(state.x, state.z), seconds: arrival.seconds };
     }
     /* Behind the loading door the clock runs and he sees none of it: his own time has not begun. */
@@ -2114,8 +2130,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     if (state.steer !== null && useComedyView.getState().choice !== null) clearApproach();
 
     /* The night showcase is a scene, not time: the flat's clock holds while it plays. */
-    if (useShowcase.getState().run !== null) staging = STEPS_DOWN_S;
-    else if (!readingChoice(nowMs)) stepSim(dt, nowMs);
+    if (useShowcase.getState().run === null && !readingChoice(nowMs)) stepSim(dt, nowMs);
     if (knockIn !== null) {
       knockIn -= dt;
       if (knockIn <= 0) {
@@ -2181,6 +2196,17 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       useGameStore.getState().patch({ humourPlace: usePlace.getState().place });
       useComedy.getState().setAnswerer('solo', answerComedyAlone);
       frame = requestAnimationFrame(loop);
+    },
+    catchUp: () => {
+      if (running) return;
+      const { clock, needs, household: held } = useGameStore.getState();
+      state.clock = clock;
+      state.needs = needs;
+      state.household = { ...held, rentMinor: household.rentMinor };
+      state.rentPaidThrough = held.rentPaidThroughDay;
+      state.lastPhase = clockPhase(clock);
+      /* What was being read when he left is put to him again, with its full time. */
+      choiceHold = NO_CHOICE_HOLD;
     },
     stop: () => {
       if (running) {

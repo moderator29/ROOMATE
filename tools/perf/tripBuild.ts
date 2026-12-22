@@ -13,9 +13,10 @@ import { build, preview } from '../../apps/client/node_modules/vite/dist/node/in
 const CLIENT = join(import.meta.dirname, '../../apps/client');
 
 const WAY_IN = `
-import { SEED_DISTRICT as tripStreet } from '@roomate/content';
+import { SEED_DISTRICT as tripStreet, SEED_PLACES as tripPlaces } from '@roomate/content';
 import { useWorldLoad as tripLoad } from '../../perf/worldLoad.ts';
-window.__trip = { usePlace, load: tripLoad, street: tripStreet };`;
+window.__trip = { usePlace, load: tripLoad, street: tripStreet,
+  arrival: (id) => tripPlaces.find((one) => one.id === id)?.arrival ?? { x: 0, z: 0, facing: 0 } };`;
 
 export interface Served {
   readonly url: string;

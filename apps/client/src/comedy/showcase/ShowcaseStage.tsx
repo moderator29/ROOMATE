@@ -155,6 +155,6 @@ export function handbackPoint(room: InteriorDef): PlanPoint | null {
   const show = run === null ? null : played(run, ending, room);
   if (run === null || show === null) return null;
   const { play } = run;
-  const player = play.kind === 'kitchen-3am' ? play.cast.thief : play.cast.you;
-  return stageCast(show.scene, room).at(player, show.scene.seconds) ?? show.ends;
+  if (play.kind !== 'kitchen-3am') return show.ends;
+  return stageCast(show.scene, room).at(play.cast.thief, show.scene.seconds) ?? show.ends;
 }

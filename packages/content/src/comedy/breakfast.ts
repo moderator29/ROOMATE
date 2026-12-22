@@ -242,6 +242,38 @@ const MARKS: Readonly<Record<BreakfastPart, PlanPoint>> = {
   crumbs: [1, -0.08],
 };
 
+/**
+ * Where each is found when the scene is over and the chairs are back: off the
+ * table, and nobody between the player and the camera behind him.
+ */
+const AFTERWARDS: Readonly<Record<BreakfastPart, PlanPoint>> = {
+  you: [-1.4, 0],
+  accuser: [0.35, -1.5],
+  clue: [-0.95, -1.5],
+  crumbs: [1.8, -0.1],
+};
+
+/** The four of them in the room again, each turned to the table. Degrees, 0 is +z. */
+export function afterBreakfast(
+  cast: BreakfastCast,
+  table: Pick<InteriorObjectDef, 'x' | 'z'>,
+): readonly {
+  readonly id: CharacterId;
+  readonly x: number;
+  readonly z: number;
+  readonly facing: number;
+}[] {
+  return (['you', 'accuser', 'clue', 'crumbs'] as const).map((part) => {
+    const [x, z] = AFTERWARDS[part];
+    return {
+      id: cast[part],
+      x: table.x + x,
+      z: table.z + z,
+      facing: (Math.atan2(-x, -z) * 180) / Math.PI,
+    };
+  });
+}
+
 /** The top of a table over the floor, in metres. */
 const TABLE_TOP = 0.75;
 /** The first look: all four of them round the table, before anybody speaks. */
@@ -480,7 +512,7 @@ export function breakfastPlay(
 
   return {
     asksAt,
-    youEnd: point('you'),
+    youEnd: [table.x + AFTERWARDS.you[0], table.z + AFTERWARDS.you[1]],
     scene: {
       id: 'breakfast',
       title: 'Breakfast',
@@ -578,7 +610,7 @@ export function breakfastHomePlay(
     cut: true,
   });
   return {
-    youEnd: at('you'),
+    youEnd: [table.x + AFTERWARDS.you[0], table.z + AFTERWARDS.you[1]],
     scene: {
       id: 'breakfast-home',
       title: 'Breakfast',

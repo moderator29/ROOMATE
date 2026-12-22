@@ -20,19 +20,29 @@ export class ChunkLoadError extends Error {
   }
 }
 
+/**
+ * Whether the file never came, as each browser says it. A file that came and
+ * then broke is a bug in the game: asking again cannot help, and calling it
+ * the connection's fault would hide it.
+ */
+function neverArrived(error: unknown): boolean {
+  return (
+    error instanceof Error &&
+    /dynamically imported module|importing a module script|unable to preload/i.test(error.message)
+  );
+}
+
 export async function loadChunk<T>(load: () => Promise<T>): Promise<T> {
-  for (const wait of CHUNK_RETRY_WAITS_MS) {
+  for (const wait of [...CHUNK_RETRY_WAITS_MS, null]) {
     try {
       return await load();
-    } catch {
+    } catch (error) {
+      if (!neverArrived(error)) throw error;
+      if (wait === null) throw new ChunkLoadError(error);
       await new Promise((resolve) => setTimeout(resolve, wait));
     }
   }
-  try {
-    return await load();
-  } catch (error) {
-    throw new ChunkLoadError(error);
-  }
+  throw new ChunkLoadError(undefined);
 }
 
 /**

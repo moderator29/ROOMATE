@@ -206,6 +206,12 @@ export default defineConfig({
      * browser never asks for one.
      */
     sourcemap: 'hidden',
-    rolldownOptions: { input, output: { codeSplitting } },
+    /*
+     * The rules packages read each other's tables as they load, and cut into
+     * several files some of those files import each other in a circle: without
+     * strict order one of them ran before its data existed and the game never
+     * opened. `pnpm perf:chunks` opens every file of a build to prove it.
+     */
+    rolldownOptions: { input, output: { codeSplitting, strictExecutionOrder: true } },
   },
 });

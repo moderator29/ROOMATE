@@ -19,12 +19,12 @@
 
 import {
   BufferAttribute,
-  Material,
   MeshLambertMaterial,
   MeshStandardMaterial,
   SkinnedMesh,
   Vector3,
   type BufferGeometry,
+  type Material,
   type Object3D,
 } from 'three';
 import { FUR_LIFE } from '@roomate/content';
@@ -242,9 +242,9 @@ function chainFur(material: Material, made: FurUniforms, key: string): void {
 export function followFur(far: SkinnedMesh, full: Material | Material[]): void {
   const worn = Array.isArray(full) ? full[0] : full;
   const lead = worn === undefined ? undefined : installed.get(worn);
-  const material: unknown = far.material;
+  const material = Array.isArray(far.material) ? far.material[0] : far.material;
   const hips = bindPlace(far, /Hips$/);
-  if (lead === undefined || hips === null || !(material instanceof Material)) return;
+  if (lead === undefined || hips === null || material === undefined) return;
   const shape = markFur(far.geometry, hips, bindPlace(far, /Head$/));
   const made: FurUniforms = {
     ...lead.uniforms,

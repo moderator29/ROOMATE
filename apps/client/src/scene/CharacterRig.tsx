@@ -555,7 +555,8 @@ function GlbRig({
         }
       }
       /* Nothing to do with his paws: they lie on his lap, wherever his build puts it. */
-      const idleLap = sit !== null && motion.current.grip == null && current.current === 'seated';
+      const idleLap =
+        sit !== null && (motion.current.grip ?? null) === null && current.current === 'seated';
       lapWeight.current = MathUtils.damp(
         lapWeight.current,
         idleLap ? sit.current.weight : 0,

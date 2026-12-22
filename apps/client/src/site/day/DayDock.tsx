@@ -4,10 +4,11 @@
  * While the hero's own Play key is on screen it says good morning; when that
  * one has gone, a key of its own takes the greeting's place. The day is a native range input over
  * the drawing, so a finger, a mouse or the arrow keys run the page through
- * its hours. Pressing the time opens the timetable.
+ * its hours. Pressing the time opens the timetable. On a wide screen it lies
+ * folded over the hero, and the first touch only unfolds it.
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { cx } from '../../ui/cx.ts';
 import { vars } from '../../ui/style.ts';
 import { useSiteAccount } from '../account/siteAccount.ts';
@@ -31,6 +32,9 @@ const WAYS: ReadonlyMap<string, 1 | -1> = new Map([
   ['ArrowLeft', -1],
   ['ArrowDown', -1],
 ]);
+
+/** Where `dayDock.module.css` folds the slab, on a screen that is touched. */
+const FOLDS_FOR_TOUCH = '(min-aspect-ratio: 1/1) and (hover: none)';
 
 export function DayDock(): React.JSX.Element {
   const minutes = useDay((s) => s.minutes);
@@ -62,10 +66,34 @@ export function DayDock(): React.JSX.Element {
   const label = own
     ? HERO.hours[look].join(' ').replace('.', '')
     : (STOPS.find((item) => item.id === stop)?.label ?? '');
+  const dock = useRef<HTMLDivElement>(null);
+  /** Unfolded by a touch, which has no pointer to hover with. */
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    const fold = (event: PointerEvent): void => {
+      if (event.target instanceof Node && dock.current?.contains(event.target)) return;
+      setOpen(false);
+    };
+    document.addEventListener('pointerdown', fold);
+    return () => {
+      document.removeEventListener('pointerdown', fold);
+    };
+  }, [open]);
+
   return (
     <div
+      ref={dock}
+      onClickCapture={(event) => {
+        /* A key press has no `detail`, and has opened it by its focus already. */
+        if (up || open || event.detail === 0 || !window.matchMedia(FOLDS_FOR_TOUCH).matches) return;
+        event.preventDefault();
+        event.stopPropagation();
+        setOpen(true);
+      }}
       className={cx(
         styles.dock,
+        open && styles.open,
         up && styles.up,
         minutes >= DARK && minutes < LIGHT && styles.night,
       )}

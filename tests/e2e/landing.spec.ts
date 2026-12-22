@@ -164,6 +164,26 @@ test('the day can be driven from the keyboard', async ({ page }) => {
   await expect(dial).toHaveAttribute('aria-valuetext', /07:00, Move in/);
 });
 
+test('a touch unfolds the day on a tablet, and the next one uses it', async ({ browser }) => {
+  const tablet = await browser.newContext({
+    viewport: { width: 1180, height: 820 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  const page = await tablet.newPage();
+  await open(page);
+  const dock = page.getByTestId('site-dock');
+  const folded = (): Promise<boolean> =>
+    dock.evaluate((node) => /0px 0px 0px [1-9]/.test(getComputedStyle(node).clipPath));
+  await expect.poll(folded).toBe(true);
+  await page.getByTestId('site-dock-menu').tap();
+  await expect.poll(folded).toBe(false);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.getByTestId('site-dock-menu').tap();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await tablet.close();
+});
+
 test('the fridge opens, the pot goes, and the fridge shuts', async ({ page }) => {
   const said = await open(page);
   const key = page.getByTestId('site-fridge');

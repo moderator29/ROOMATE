@@ -4,11 +4,16 @@
  * up the last slot says good morning; when that key has gone, Play rises into
  * the slot. Only opacity and transforms move, so nothing is pushed: it used to
  * change width, and every frame of that counted as layout shift.
+ *
+ * On a wide screen the raccoons stand where it lies, so until Play is in it
+ * the slab is folded to the time and the greeting. It is clipped, not made
+ * narrower: the day is still there for a mouse or a key that goes looking.
  */
 
 .dock {
   --ground: var(--site-ink);
   --slot: 116px;
+  --wide: min(100vw - 24px, 620px);
 
   position: fixed;
   z-index: 30;
@@ -17,7 +22,7 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) var(--slot);
   align-items: center;
-  width: min(100vw - 24px, 620px);
+  width: var(--wide);
   height: 62px;
   padding: 0 7px 0 18px;
   border-radius: 16px;
@@ -25,7 +30,9 @@
   color: var(--site-snow);
   transition:
     background-color var(--motion-smooth) var(--ease-smooth),
-    color var(--motion-smooth) var(--ease-smooth);
+    color var(--motion-smooth) var(--ease-smooth),
+    clip-path var(--motion-smooth) var(--ease-smooth);
+  clip-path: inset(0 0 0 0 round 16px);
   animation: arrive var(--motion-cinema) var(--ease-enter) 1300ms both;
 }
 
@@ -204,7 +211,7 @@
     --slot: 100px;
 
     right: 12px;
-    width: calc(100vw - 24px);
+    --wide: calc(100vw - 24px);
   }
 
   .where {
@@ -216,10 +223,36 @@
   }
 }
 
+@media (min-aspect-ratio: 1/1) {
+  .dock {
+    --fold: calc(var(--wide) - 236px);
+  }
+
+  .now {
+    transition: translate var(--motion-smooth) var(--ease-smooth);
+  }
+
+  .day {
+    transition: opacity var(--motion-smooth) var(--ease-smooth);
+  }
+
+  .dock:not(.up, .open, :hover, :focus-within) {
+    clip-path: inset(0 0 0 var(--fold) round 16px);
+  }
+
+  .dock:not(.up, .open, :hover, :focus-within) .now {
+    translate: var(--fold) 0;
+  }
+
+  .dock:not(.up, .open, :hover, :focus-within) .day {
+    opacity: 0;
+  }
+}
+
 @media (max-height: 480px) and (orientation: landscape) {
   .dock {
     bottom: calc(8px + env(safe-area-inset-bottom, 0px));
-    width: 350px;
+    --wide: 350px;
     height: 56px;
   }
 
@@ -233,7 +266,9 @@
     animation: none;
   }
 
-  .slot > * {
+  .slot > *,
+  .now,
+  .day {
     transition: none;
   }
 }

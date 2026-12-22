@@ -33,7 +33,7 @@ const RISE_AFTER_MS = 1700;
 export interface PlayedSlipProps {
   readonly done: WorkDone;
   readonly shiftId: string;
-  /** Practice and glory show how it went and the number to beat, and no money at all. */
+  /** Practice and a run for the score show how it went and the number to beat, and no money at all. */
   readonly playedFor: PlayedFor;
 }
 
@@ -46,7 +46,7 @@ export function PlayedSlip({ done, shiftId, playedFor }: PlayedSlipProps): React
 
   /* The slip holds what he walked in with; this shift is one more. */
   const now = standingAt(slip.standing.shiftsWorked + 1);
-  const paid = playedFor === 'wage';
+  const paid = playedFor === 'paid';
   const promoted = paid && now.rung > slip.standing.rung;
   const characterId = useProfile((s) => s.characterId);
   const best = useGameBests((s) => s.bests.porter ?? 0);
@@ -55,7 +55,7 @@ export function PlayedSlip({ done, shiftId, playedFor }: PlayedSlipProps): React
   const needed = now.nextIn === null ? 0 : now.nextIn + (now.shiftsWorked - rungStart(now));
 
   useEffect(() => {
-    if (!paid) return undefined;
+    if (!paid || slip.payMinor <= 0) return undefined;
     const coins = window.setTimeout(() => {
       setLanded(true);
       playMoment('pay-taken');
@@ -68,7 +68,7 @@ export function PlayedSlip({ done, shiftId, playedFor }: PlayedSlipProps): React
       window.clearTimeout(coins);
       window.clearTimeout(raise);
     };
-  }, [paid, promoted]);
+  }, [paid, promoted, slip.payMinor]);
 
   const shares: readonly (readonly [string, number])[] = [
     [tw('work.paid.lateline'), slip.latePct],

@@ -7,7 +7,6 @@
  */
 
 import {
-  GAME_KIT_COPY,
   PORTER,
   PORTER_COPY,
   PORTER_SAID,
@@ -108,6 +107,8 @@ export interface PorterGameProps {
   readonly seed: string;
   readonly day: number;
   readonly playedFor: PlayedFor;
+  /** What that means today, in a line for the start card. */
+  readonly payLine: string;
   /** The shift's own run is over: one grade a van. Called once. */
   readonly onShift: (grades: readonly BeatGrade[]) => void;
   /** The slip, once the shift has been settled: read over the bay. */
@@ -122,6 +123,7 @@ export function PorterGame({
   seed,
   day,
   playedFor,
+  payLine,
   onShift,
   after,
   onLeave,
@@ -131,12 +133,9 @@ export function PorterGame({
     <GameScreen
       game={SPEC}
       runId={seed}
-      notes={[
-        PORTER_COPY.today.replace('{day}', formatNumber(day)),
-        GAME_KIT_COPY.playedFor[playedFor],
-      ].filter((one) => one !== null)}
+      notes={[payLine, PORTER_COPY.today.replace('{day}', formatNumber(day))]}
       onEvent={happened}
-      result={(end, { practice }) => resultOf(end, practice || playedFor !== 'wage')}
+      result={(end, { practice }) => resultOf(end, practice || playedFor !== 'paid')}
       onFirst={(end) => {
         onShift(end.results.map((one) => one.grade));
       }}

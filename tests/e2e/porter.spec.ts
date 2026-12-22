@@ -1,6 +1,6 @@
 /**
  * The hall porter's shift is a game: it opens over the board, it is played
- * with a thumb, and the shift pays for how it went.
+ * with a thumb, and the shift pays its wage however it went.
  *
  * The thumb here follows what is falling, read off the run the client
  * leaves on the window in development. `gamepace` runs the rules faster,
@@ -40,8 +40,14 @@ test('a porter plays the shift and is paid for it', async ({ page }) => {
   await expect(result).toBeVisible({ timeout: 400_000 });
   await page.getByTestId('porter-finish').click();
 
+  /* The slip comes up over the bay, and the wage runs up to what the shift pays. */
   await expect(page.getByTestId('pay-slip')).toBeVisible();
+  await expect(page.getByTestId('slip-total')).toHaveAttribute('data-counted', 'true', {
+    timeout: 30_000,
+  });
+  await page.getByTestId('slip-done').click();
   await expect(page.getByTestId('porter-game')).toHaveCount(0);
+  await expect(page.getByTestId('work-screen')).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -66,4 +72,13 @@ test('dragging anywhere moves the porter, and pausing stops the vans', async ({ 
   await page.getByTestId('porter-leave').click();
   await expect(page.getByTestId('work-screen')).toBeVisible();
   await expect(page.getByTestId('pay-slip')).toHaveCount(0);
+});
+
+test('a bay that cannot be drawn hands the shift to the card', async ({ page }) => {
+  await seedWork(page);
+  await page.route('**/ph-rubber-duck-toy.glb*', (route) => route.abort());
+  await page.goto('/?work=hall-porter&clock=1:6:0#work');
+  await page.getByTestId('start-hall-porter').click({ timeout: 90_000 });
+  await page.getByRole('button', { name: 'Work it on paper' }).click({ timeout: 120_000 });
+  await expect(page.getByTestId('beat-prompt')).toBeVisible();
 });

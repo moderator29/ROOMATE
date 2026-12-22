@@ -20,16 +20,17 @@ import { haptic } from '../../ui/haptics.ts';
 import { SpeechBubble } from '../../ui/SpeechBubble.tsx';
 import { ErrorBoundary } from '../../ui/ErrorBoundary.tsx';
 import { useReducedMotion } from '../../ui/index.ts';
+import { useCoversWorld } from '../../perf/worldCovered.ts';
 import { useGameBests } from '../../state/gameBests.ts';
 import { GameLoop } from './GameLoop.tsx';
 import { ReadyMark } from './ReadyMark.tsx';
 import { ResultCard, type GameResult } from './ResultCard.tsx';
 import { newHandle, type GameHandle } from './handle.ts';
-import type { GameControl, GameSpec, GameStrip } from './spec.ts';
+import type { GameControl, GameSpec, GameStrip, GameWords } from './spec.ts';
 import { useGlass, useKeys } from './useHand.ts';
 import styles from './game.module.css';
 
-type Stage = 'loading' | 'ready' | 'counting' | 'playing' | 'paused' | 'done';
+type Stage = 'loading' | 'broken' | 'ready' | 'counting' | 'playing' | 'paused' | 'done';
 type Tone = 'good' | 'bad' | 'plain';
 
 interface Pop {
@@ -102,6 +103,27 @@ function lookOf<State, Event>(game: GameSpec<State, Event>, state: State): Look 
   };
 }
 
+/** The scene failed: the waiting card comes off, so the way on can be pressed. */
+function Broken({
+  words,
+  onShow,
+  onBroken,
+}: {
+  readonly words: GameWords;
+  readonly onShow: () => void;
+  readonly onBroken: () => void;
+}): React.JSX.Element {
+  const show = useRef(onShow);
+  useEffect(() => {
+    show.current();
+  }, []);
+  return (
+    <div className={styles.centre}>
+      <ErrorState title={words.broken} retryLabel={words.instead} onRetry={onBroken} />
+    </div>
+  );
+}
+
 export function GameScreen<State, Event>({
   game,
   runId,
@@ -114,6 +136,7 @@ export function GameScreen<State, Event>({
   onBroken,
   children,
 }: GameScreenProps<State, Event>): React.JSX.Element {
+  useCoversWorld();
   const calm = useReducedMotion();
   const [stage, setStage] = useState<Stage>('loading');
   const [round, setRound] = useState(0);
@@ -295,9 +318,13 @@ export function GameScreen<State, Event>({
       <div className={styles.glass} data-stage={stage} data-testid={`${id}-glass`} {...glass}>
         <ErrorBoundary
           fallback={
-            <div className={styles.centre}>
-              <ErrorState title={words.broken} retryLabel={words.instead} onRetry={onBroken} />
-            </div>
+            <Broken
+              words={words}
+              onShow={() => {
+                setStage('broken');
+              }}
+              onBroken={onBroken}
+            />
           }
         >
           <Canvas

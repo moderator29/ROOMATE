@@ -408,11 +408,8 @@ export const CROWD = {
    * evening-out roles above are what put the extra people on the pavement
    * at the rush rather than all day. The furthest are the welded far
    * figure (`CITY_CROWD_LITE`), so the triangles stay about where they were.
-   *
-   * 525 on 22 December: citizens now walk round a resident's corner or stay
-   * in (`RESIDENT_ROOM`), and these seventy-five keep lunchtime as busy as it was.
    */
-  population: 525,
+  population: 450,
   /**
    * The three tiers, by metres from the player. Near is a handful of people
    * with a mind; middle is everyone you can make out, walking their routine;

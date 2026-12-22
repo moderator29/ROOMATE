@@ -103,15 +103,31 @@ export interface ResidentDay {
 }
 
 /** What they say to the player. Twelve words or fewer, in a bubble, never a voice. */
+/** Morning is before noon, evening from six: what a clock on a phone would agree with. */
+export type PartOfDay = 'morning' | 'afternoon' | 'evening';
+
+/**
+ * Something a resident says. One that names a time of day or something of the
+ * season's says when it is true, and is only said then; a test holds them to it.
+ */
+export type ResidentLine =
+  | string
+  | {
+      readonly say: string;
+      readonly part?: PartOfDay;
+      /** Only with snow on the ground, or only without. */
+      readonly snow?: boolean;
+    };
+
 export interface ResidentLines {
   /** To somebody they have not met. */
-  readonly hello: readonly string[];
+  readonly hello: readonly ResidentLine[];
   /** To somebody they know. */
-  readonly known: readonly string[];
+  readonly known: readonly ResidentLine[];
   /** To somebody who ran into them, or walked over what they were doing. */
-  readonly object: readonly string[];
+  readonly object: readonly ResidentLine[];
   /** The next time they see somebody who did. */
-  readonly wary: readonly string[];
+  readonly wary: readonly ResidentLine[];
 }
 
 export interface ResidentDef {

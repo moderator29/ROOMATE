@@ -7,13 +7,15 @@
 
 import type { Expression } from '../face/expressions.js';
 import type { PersonalityId } from '../personalities.js';
-import type { ResidentDoing } from './residentTypes.js';
+import type { ResidentDoing, ResidentLine } from './residentTypes.js';
 
 /** What a resident's body does about the player, over what they were doing. */
 export type ResidentGesture =
   /** The head comes round, the eyes first. */
   | 'notice'
   | 'wave'
+  /** Your feet, for a long moment, then your face. */
+  | 'stare'
   /** Both paws out: what was that. */
   | 'object'
   /** Up off their heels, ears back, then down. */
@@ -57,6 +59,8 @@ export const RESIDENT_REACT = {
   pileGoesPerS: 4,
   resweepS: 26,
   startleS: 0.7,
+  /** How long a sweeper looks at the feet in his pile, and then at whose they are, before a word. */
+  stareS: 2.2,
   objectS: 3.4,
   sighS: 2.6,
   /** They let one go before they object again, seconds. */
@@ -117,6 +121,8 @@ export const RESIDENT_GESTURE = {
     inS: 0.08,
     outS: 0.2,
   },
+  /** Chin down at your feet for most of it, then up. */
+  stare: { chin: 0.5, up: -0.06, feetShare: 0.62, liftShare: 0.16, inS: 0.3 },
   /** One paw at what you did, the other on the broom. */
   blame: { arm: { upper: [0.3, -0.5, 0.75], fore: [0.05, -0.3, 1] } satisfies ArmPose },
   /** Everything goes down a notch: the chin, the shoulders, the day. */
@@ -168,6 +174,7 @@ export const RESIDENT_FACE: {
   gesture: {
     notice: 'surprised',
     wave: 'happy',
+    stare: 'deadpan',
     object: 'angry',
     startle: 'gasp',
     witness: 'giggle',
@@ -186,13 +193,20 @@ export const RESIDENT_FACE: {
 };
 
 /** What a resident says to nobody in particular, by what they are doing. */
-export const RESIDENT_MUTTER: Readonly<Partial<Record<ResidentDoing, readonly string[]>>> = {
+export const RESIDENT_MUTTER: Readonly<Partial<Record<ResidentDoing, readonly ResidentLine[]>>> = {
   film: ['And THIS is a window.', 'Link in the sandwich.', 'Hi, both of you.'],
   haggle: ['And if I take two?', 'It has a scratch. Look. There.', 'What if I just stand here?'],
   perform: ['This one is about stairs.', 'Everybody! Anybody!', 'La. And then a bit more la.'],
   inspect: ['Hm.', 'Well, there is your problem. Somewhere.', 'That should be on.'],
   deliver: ['Two minutes!', 'It is definitely this door.', 'Hello? Parcel? Anyone?'],
-  sweep: ['There. Clean.', 'Who sheds this much?', 'Every day. The same pile.'],
+  sweep: [
+    'There. Clean.',
+    'Every day. The same pile.',
+    { say: 'Who sheds this much?', snow: false },
+    { say: 'Every day. The same leaf.', snow: false },
+    { say: 'I did this yesterday. It snowed.', snow: true },
+    { say: 'Every day. The same snow.', snow: true },
+  ],
 };
 
 /** Who is drawn as a full model first: a resident counts as this much nearer the lens than they are. */

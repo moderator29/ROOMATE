@@ -188,7 +188,10 @@ describe('who they are', () => {
       ...Object.values(RESIDENT_CHATS).flat(),
       ...Object.values(RESIDENT_MUTTER).flat(),
     ];
-    for (const line of lines) expect(line.split(/\s+/).length, line).toBeLessThanOrEqual(12);
+    for (const said of lines) {
+      const line = typeof said === 'string' ? said : said.say;
+      expect(line.split(/\s+/).length, line).toBeLessThanOrEqual(12);
+    }
   });
 });
 

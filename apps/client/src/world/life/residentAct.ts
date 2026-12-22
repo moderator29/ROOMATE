@@ -171,6 +171,13 @@ export function applyResident(rig: LifeRig, shown: ResidentShown, seconds: numbe
     turnBone(rig.spine, side, -G.startle.lean * jump);
     for (const index of [0, 1] as const) poseArm(rig, index, G.startle.arm, jump);
   }
+  if (gesture === 'stare') {
+    /* A long look at the feet, and then, slowly, at whose they are. */
+    const { chin, up, feetShare, liftShare, inS } = G.stare;
+    const lift = MathUtils.smoothstep(t / lasts, feetShare, feetShare + liftShare);
+    const down = MathUtils.smoothstep(t, 0, inS);
+    turnBone(rig.head, side, MathUtils.lerp(chin, up, lift) * down);
+  }
   if (sigh > 0) {
     turnBone(rig.spine, side, G.sigh.slump * sigh);
     turnBone(rig.head, side, G.sigh.chin * sigh);

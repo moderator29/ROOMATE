@@ -12,15 +12,20 @@
  */
 
 import {
+  CLOCK,
   RESIDENT_HEEDLESS,
   RESIDENT_MUTTER,
   RESIDENT_MUTTER_EVERY,
   RESIDENT_REACT as R,
   type ResidentDef,
   type ResidentDoing,
+  type PartOfDay,
   type ResidentGesture,
+  type ResidentLine,
 } from '@roomate/content';
 import { createRng, nextRandom, seedFromString } from '../core/rng.js';
+
+const DAY_MINUTES = CLOCK.minutesPerDay;
 
 /** What one resident remembers of the player. Kept between visits by the client. */
 export interface Remembered {
@@ -98,6 +103,9 @@ export interface Reaction {
   readonly pile: number;
 }
 
+/** Taken up with what you did: not to be set off again, nor to look at somebody else's trouble. */
+const UPSET: ReadonlySet<ResidentGesture | null> = new Set(['stare', 'startle', 'object', 'sigh']);
+
 const CALM: PersonState = { doing: null, seen: 0, rest: 0, aside: { x: 0, z: 0 }, pile: 1 };
 const STRANGER: Remembered = { hellos: 0, lastHello: -1e9, bumps: 0, lastBump: -1e9 };
 
@@ -105,9 +113,33 @@ export function createReactions(memory: ResidentMemory = {}): ReactionState {
   return { people: {}, memory, hush: 0, elapsed: 0 };
 }
 
-function pickLine(lines: readonly string[], key: string): string | null {
+/** What there is to say things about: the clock, and whether there is snow. */
+export interface SayingWhen {
+  /** Absolute sim minute. */
+  readonly minute: number;
+  /** Null where the street has not said: nothing about the season is said then. */
+  readonly snow: boolean | null;
+}
+
+export function partOfDay(minute: number): PartOfDay {
+  const hour = (((minute % DAY_MINUTES) + DAY_MINUTES) % DAY_MINUTES) / 60;
+  if (hour >= 18 || hour < 5) return 'evening';
+  return hour < 12 ? 'morning' : 'afternoon';
+}
+
+/** The lines that are true now. */
+export function linesNow(lines: readonly ResidentLine[], when: SayingWhen): readonly string[] {
+  return lines.flatMap((line) => {
+    if (typeof line === 'string') return [line];
+    if (line.part !== undefined && line.part !== partOfDay(when.minute)) return [];
+    return line.snow === undefined || line.snow === when.snow ? [line.say] : [];
+  });
+}
+
+function pickLine(lines: readonly ResidentLine[], key: string, when: SayingWhen): string | null {
   const roll = nextRandom(createRng(seedFromString(key))).value;
-  return lines[Math.floor(roll * lines.length)] ?? null;
+  const now = linesNow(lines, when);
+  return now[Math.floor(roll * now.length)] ?? null;
 }
 
 function turnTo(from: number, to: number): number {
@@ -122,14 +154,14 @@ export function holdsGrudge(remembered: Remembered | undefined, minute: number):
   return since >= 0 && since < R.grudgeDays * 1440;
 }
 
-function helloLine(def: ResidentDef, known: Remembered, minute: number): string | null {
+function helloLine(def: ResidentDef, known: Remembered, when: SayingWhen): string | null {
   const { lines } = def;
-  const from = holdsGrudge(known, minute)
+  const from = holdsGrudge(known, when.minute)
     ? lines.wary
     : known.hellos >= R.knownAfter
       ? lines.known
       : lines.hello;
-  return pickLine(from, `${def.id}:hello:${String(known.hellos)}`);
+  return pickLine(from, `${def.id}:hello:${String(known.hellos)}`, when);
 }
 
 /** The step sideways out of the way of somebody coming straight at them. */
@@ -183,11 +215,15 @@ function sighing(person: ReactingPerson): Doing {
 }
 
 /** What they say to nobody, in its turn. */
-function mutter(person: ReactingPerson, elapsed: number): { say: string | null; key: string } {
+function mutter(
+  person: ReactingPerson,
+  elapsed: number,
+  when: SayingWhen,
+): { say: string | null; key: string } {
   const quiet = { say: null, key: '' };
   if (person.doing === 'walk') return quiet;
-  const lines = RESIDENT_MUTTER[person.doing];
-  if (lines === undefined) return quiet;
+  const lines = linesNow(RESIDENT_MUTTER[person.doing] ?? [], when);
+  if (lines.length === 0) return quiet;
   const { stretchS, showS } = RESIDENT_MUTTER_EVERY;
   const shifted =
     elapsed + nextRandom(createRng(seedFromString(`${person.def.id}:mutter`))).value * stretchS;
@@ -206,10 +242,13 @@ export function stepReactions(
     /** Absolute sim minute, for what is remembered. */
     readonly minute: number;
     readonly player: PlayerOnFoot | null;
+    /** Snow on the ground, for what is said about it. */
+    readonly snow?: boolean;
     readonly people: readonly ReactingPerson[];
   },
 ): { state: ReactionState; reactions: ReadonlyMap<string, Reaction> } {
   const { dt, minute, player } = input;
+  const when: SayingWhen = { minute, snow: input.snow ?? null };
   const elapsed = state.elapsed + dt;
   let hush = Math.max(0, state.hush - dt);
   /* The same object until somebody has something new to remember, so a save can watch for it. */
@@ -218,7 +257,8 @@ export function stepReactions(
     memory = { ...memory, [id]: what };
   };
   const next: Record<string, PersonState> = {};
-  let fuss: { x: number; z: number; by: string } | null = null;
+  /* Heads turn when something is said, `in` seconds from now. */
+  let fuss: { x: number; z: number; by: string; in: number } | null = null;
 
   /* Nearest first: whoever is closest is the one who speaks. */
   const distance = (p: ReactingPerson): number =>
@@ -243,8 +283,7 @@ export function stepReactions(
             : null;
     }
 
-    const upset =
-      doing?.gesture === 'startle' || doing?.gesture === 'object' || doing?.gesture === 'sigh';
+    const upset = UPSET.has(doing?.gesture ?? null);
     const speed = player?.speed ?? 0;
     const heap = pilePoint(person);
     const through =
@@ -255,13 +294,21 @@ export function stepReactions(
     if (!upset && rest === 0) {
       const bumped = d < R.bumpM && speed > R.bumpMps;
       if (bumped || through) {
-        const line = pickLine(def.lines.object, `${def.id}:object:${String(known.bumps)}`);
+        const line = pickLine(def.lines.object, `${def.id}:object:${String(known.bumps)}`, when);
         doing = bumped
           ? { gesture: 'startle', t: 0, lasts: R.startleS, line, at: 'player', then: 'object' }
-          : objecting(person, line);
+          : {
+              /* The line waits: your feet first, then you. */
+              gesture: 'stare',
+              t: 0,
+              lasts: R.stareS,
+              line,
+              at: 'player',
+              then: 'object',
+            };
         remember(def.id, { ...known, bumps: known.bumps + 1, lastBump: minute });
         rest = R.objectRestS;
-        fuss = { x: person.x, z: person.z, by: def.id };
+        fuss = { x: person.x, z: person.z, by: def.id, in: bumped ? 0 : R.stareS };
       }
     }
 
@@ -282,7 +329,7 @@ export function stepReactions(
           gesture: holdsGrudge(known, minute) ? 'notice' : 'wave',
           t: 0,
           lasts: R.waveS,
-          line: helloLine(def, known, minute),
+          line: helloLine(def, known, when),
           at: 'player',
           then: null,
         };
@@ -321,19 +368,14 @@ export function stepReactions(
       const { id } = person.def;
       const now = next[id];
       if (now === undefined || id === fuss.by || person.doing === 'walk') continue;
-      if (
-        RESIDENT_HEEDLESS.has(person.doing) ||
-        now.doing?.gesture === 'object' ||
-        now.doing?.gesture === 'sigh'
-      )
-        continue;
+      if (RESIDENT_HEEDLESS.has(person.doing) || UPSET.has(now.doing?.gesture ?? null)) continue;
       const d = Math.hypot(person.x - fuss.x, person.z - fuss.z);
       if (d > R.witnessM) continue;
       next[id] = {
         ...now,
         doing: {
           gesture: 'witness',
-          t: -d * R.witnessDelayPerM,
+          t: -fuss.in - d * R.witnessDelayPerM,
           lasts: R.witnessS,
           line: null,
           at: { x: fuss.x, z: fuss.z },
@@ -350,10 +392,10 @@ export function stepReactions(
     const { doing } = now;
     const live = doing !== null && doing.t >= 0 ? doing : null;
     const said =
-      live !== null && live.line !== null
+      live !== null && live.line !== null && live.gesture !== 'stare'
         ? { say: live.line, key: `${person.def.id}:${live.line}` }
         : live === null
-          ? mutter(person, elapsed)
+          ? mutter(person, elapsed, when)
           : { say: null, key: '' };
     reactions.set(person.def.id, {
       gesture: live?.gesture ?? null,

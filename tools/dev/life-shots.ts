@@ -11,7 +11,8 @@
  * `LIFE_STORY` tells one small moment instead, a still at the end of each part:
  * parts are split by `|`, and each is a list of `goto=x:z` (walks there, by the
  * street's own metres), `until=text` (waits for a resident to be at it, such as
- * `caretaker:sweep:sigh`) and `ms=700`, split by `;`.
+ * `caretaker:sweep:sigh`), `ms=700` and `cost=9000` (script time a frame over
+ * that long) and `size=844x390` (the phone turned), split by `;`.
  * Prints the cost and who was near for each still.
  */
 
@@ -73,6 +74,28 @@ try {
   );
   await page.goto(`http://localhost:${port}/?debug=1&${query}#play`);
   await page.waitForSelector('canvas', { timeout: 90_000 });
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Performance.enable');
+  /** Milliseconds of script a frame over the next `ms`, and how many frames that was. */
+  const scriptPerFrame = async (ms: number): Promise<string> => {
+    const seconds = async (): Promise<number> =>
+      (await cdp.send('Performance.getMetrics')).metrics.find((m) => m.name === 'ScriptDuration')
+        ?.value ?? 0;
+    const before = await seconds();
+    /* As text, so that nothing the compiler adds goes into the page with it. */
+    const frames = await page.evaluate<number>(`new Promise((done) => {
+      const from = performance.now();
+      let count = 0;
+      const tick = () => {
+        count += 1;
+        if (performance.now() - from < ${String(ms)}) requestAnimationFrame(tick);
+        else done(count);
+      };
+      requestAnimationFrame(tick);
+    })`);
+    const spent = (await seconds()) - before;
+    return `script ${((spent * 1000) / frames).toFixed(1)} ms a frame over ${String(frames)} frames`;
+  };
   const stats = (): Promise<Record<string, unknown>> =>
     page.evaluate(() => ({ ...(Reflect.get(window, '__roomatePerf') as object | undefined) }));
   const from = Date.now();
@@ -122,7 +145,13 @@ try {
   const tell = async (part: string): Promise<void> => {
     for (const step of part.split(';')) {
       const [verb, value = ''] = step.split('=');
+      if (verb === 'cost') console.log(await scriptPerFrame(Number(value)));
       if (verb === 'ms') await page.waitForTimeout(Number(value));
+      if (verb === 'size') {
+        const [w = width, h = height] = value.split('x').map(Number);
+        await page.setViewportSize({ width: w, height: h });
+        await page.waitForTimeout(2500);
+      }
       if (verb === 'goto') {
         const [x = 0, z = 0] = value.split(':').map(Number);
         await goTo(x, z);

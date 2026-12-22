@@ -1,8 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { RESIDENT_REACT as R, residentById } from '@roomate/content';
+import {
+  RESIDENTS,
+  RESIDENT_CHATS,
+  RESIDENT_MUTTER,
+  RESIDENT_REACT as R,
+  residentById,
+  type ResidentLine,
+} from '@roomate/content';
 import {
   createReactions,
   holdsGrudge,
+  linesNow,
   stepReactions,
   type PlayerOnFoot,
   type ReactingPerson,
@@ -148,6 +156,8 @@ describe('mischief', () => {
     const over = run(createReactions(), people, across(R.pileAheadM), 9);
     const seen = over.seen['caretaker'] ?? [];
     expect(seen.filter((one) => one === 'object')).toHaveLength(1);
+    /* Your feet, then your face, before a word is said. */
+    expect(seen.indexOf('object')).toBe(seen.indexOf('stare') + 1);
     expect(seen.indexOf('sigh')).toBe(seen.indexOf('object') + 1);
   });
 
@@ -162,7 +172,7 @@ describe('mischief', () => {
     const people = [person('caretaker', { doing: 'sweep' })];
     const over = run(createReactions(), people, across(R.pileAheadM), 5);
     expect(over.last.get('caretaker')?.pile).toBeCloseTo(R.pileLeft);
-    const gone = run(over.state, people, () => standing(20, 20), R.objectS + R.sighS);
+    const gone = run(over.state, people, () => standing(20, 20), R.stareS + R.objectS + R.sighS);
     const part = gone.last.get('caretaker')?.pile ?? 0;
     expect(part).toBeLessThan(0.4);
     const after = run(gone.state, people, () => standing(20, 20), R.resweepS);
@@ -183,5 +193,61 @@ describe('mischief', () => {
     const after = run(during.state, people, (t) => coming(t + 2.4), 6);
     const back = after.last.get('influencer')?.aside ?? { x: 1, z: 1 };
     expect(Math.hypot(back.x, back.z)).toBeLessThan(0.05);
+  });
+});
+
+describe('what is said, by the clock and the season', () => {
+  const DAYPARTS = { morning: 9, afternoon: 13.2, evening: 19 } as const;
+  const everyLine = (): { where: string; line: ResidentLine }[] => [
+    ...RESIDENTS.flatMap((def) =>
+      Object.values(def.lines).flatMap((lines: readonly ResidentLine[]) =>
+        lines.map((line) => ({ where: def.id, line })),
+      ),
+    ),
+    ...Object.entries(RESIDENT_MUTTER).flatMap(([where, lines]) =>
+      lines.map((line) => ({ where, line })),
+    ),
+    ...Object.entries(RESIDENT_CHATS).flatMap(([where, lines]) =>
+      lines.map((line) => ({ where, line })),
+    ),
+  ];
+
+  it('says a line that names a time of day only then, and one of the season only in it', () => {
+    const faults: string[] = [];
+    for (const { where, line } of everyLine()) {
+      const text = typeof line === 'string' ? line : line.say;
+      const tag: Exclude<ResidentLine, string> = typeof line === 'string' ? { say: line } : line;
+      const named = /\b(morning|afternoon|evening)\b/i.exec(text)?.[1]?.toLowerCase();
+      if (named !== undefined && tag.part !== named) faults.push(`${where}: ${text}`);
+      if (/\b(noon|midday|midnight|tonight|breakfast|lunchtime|supper)\b/i.test(text))
+        faults.push(`${where}: ${text}`);
+      if (/\b(snow\w*|ice|icy|frost\w*|freez\w*|winter)\b/i.test(text) && tag.snow !== true)
+        faults.push(`${where}: ${text}`);
+      if (/\b(leaf|leaves|summer|blossom)\b/i.test(text) && tag.snow !== false)
+        faults.push(`${where}: ${text}`);
+    }
+    expect(faults).toEqual([]);
+  });
+
+  it('never wishes anybody good morning at one in the afternoon', () => {
+    const lines = residentById('caretaker')?.lines.hello ?? [];
+    for (const [part, hour] of Object.entries(DAYPARTS)) {
+      const now = linesNow(lines, { minute: 1440 * 3 + hour * 60, snow: null });
+      const others = Object.keys(DAYPARTS).filter((other) => other !== part);
+      expect(now.some((line) => line.toLowerCase().includes(part))).toBe(true);
+      for (const other of others)
+        expect(now.filter((line) => line.toLowerCase().includes(other))).toEqual([]);
+    }
+  });
+
+  it('speaks of snow only when there is some, and of neither where nobody has said', () => {
+    const sweep = RESIDENT_MUTTER.sweep ?? [];
+    const said = (snow: boolean | null): string => linesNow(sweep, { minute: 0, snow }).join(' ');
+    expect(said(true)).toMatch(/snow/);
+    expect(said(true)).not.toMatch(/leaf/);
+    expect(said(false)).toMatch(/leaf/);
+    expect(said(false)).not.toMatch(/snow/);
+    expect(said(null)).not.toMatch(/snow|leaf/);
+    expect(said(null)).not.toBe('');
   });
 });

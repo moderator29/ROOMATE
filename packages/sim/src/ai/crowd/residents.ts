@@ -425,7 +425,13 @@ export function residentsOut(cast: ResidentCast, clock: SimClock): readonly Crow
 }
 
 /** Looked at over the shoulder: the feet stay where they are. */
-const HEAD_ONLY: ReadonlySet<ResidentGesture | null> = new Set([null, 'notice', 'witness', 'sigh']);
+const HEAD_ONLY: ReadonlySet<ResidentGesture | null> = new Set([
+  null,
+  'notice',
+  'witness',
+  'stare',
+  'sigh',
+]);
 
 /** A resident with what they are doing about the player laid over them. */
 export function withReaction(person: CrowdPerson, reaction: Reaction | undefined): CrowdPerson {

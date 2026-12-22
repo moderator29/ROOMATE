@@ -11,7 +11,7 @@ drawing in `apps/client/src/world/life`.
 ```ts
 import { residentsAt, whereIs, type PersonHere } from '@roomate/sim';
 
-residentsAt(placeId: string, clock: SimClock): readonly PersonHere[]
+residentsAt(placeId: string, clock: SimClock, playerIs?: string | null): readonly PersonHere[]
 // { id, name, job, doing, indoors, model }
 ```
 
@@ -29,12 +29,13 @@ citizens walk through a resident's corner and do not stand about in it.
 
 ## Plan
 
-- [x] Fourteen residents with a name, a job, a temper and a whole week, checked every five minutes
+- [x] Eleven residents by their approved names, with a job, a temper and a whole week, checked every five minutes
 - [x] `residentsAt` and `whereIs` for the map
 - [x] On the street in the crowd's own list, taking places in it (450 people, residents included)
 - [x] Notice, one hello at a time, remembering, stepping aside, objecting, heads turning at a fuss
 - [x] First view: the Green Crate's corner at lunch
-- [ ] The objecting and stepping aside looked at in the running game (proved in node only)
+- [x] The objecting looked at in the running game: the sweeper and his pile
+- [ ] Stepping aside looked at in the running game (proved in node only)
 - [ ] Residents in shops, the mall and on trains: today they are counted there, not drawn
 - [ ] Small street events from the comedy library, two or three residents at a time
 - [ ] The ten keepers get a life after closing
@@ -42,10 +43,12 @@ citizens walk through a resident's corner and do not stand about in it.
 
 ## Decisions
 
-- **One raccoon each.** The approved models are not resized or recoloured, and no garment is released
-  for them yet, so a resident is told apart by which raccoon they are, what they hold and what they
-  do. Fourteen models on the street, fourteen residents. If the player is that raccoon, an
-  understudy plays the resident.
+- **One raccoon each.** The approved models are not resized or recoloured, so a resident is told
+  apart by which raccoon they are, what they hold and what they do. No flatmate plays a stranger.
+  If the player is that raccoon, the resident is left out.
+- **Drawn on the ground, walked on the flat.** The crowd's rules know nothing of kerbs
+  (`standing.ts`, `streetHeight`).
+- **Lines say when they are true** (`ResidentLine`): a time of day, or snow. A test holds them to it.
 - **Placed, not rolled.** A resident is out when their week says so. Weather does not move them yet.
 - **Real seats only.** The game leaves the generator's benches out and draws the road kit's, the
   café chairs and the square's. `streetGround.ts` hands those to the residents, and
@@ -64,8 +67,7 @@ citizens walk through a resident's corner and do not stand about in it.
 
 ## Honest state
 
-- The aimed arms are measured on all fourteen models in node and not yet seen in the game: the stills
-  in `docs/screens/t23-life/` were taken before them.
+- What is wrong, unmerged and next is in `docs/team/handoff/life.md`.
 - Stills only: no recording of the motion, and nothing run on a phone.
 - The saved memory is per device. Another player sees the same residents, but not your reactions.
 - A citizen standing where a resident is due goes inside at once, without walking there.

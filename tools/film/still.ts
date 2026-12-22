@@ -8,15 +8,19 @@
  * with an `s`: `--at 1.2s,3s`. A still is the very frame the take will have:
  * the shot is run from its start up to it, unseen. Shots of the same page
  * and query are filmed one after another on one load. Waits for its turn on
- * the machine's render lock by itself: do not wrap it in `flock`.
+ * the machine's render lock by itself: do not wrap it in `flock`. A shot's
+ * grade is on its stills; `--raw` leaves it off.
  */
 
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { flag, has } from '../perf/browser.ts';
+import { gradeFilter } from './grade.ts';
 import { FPS, placeOf, shotsFrom } from './shot.ts';
 import { plain, Studio } from './studio.ts';
 import { Turns } from './turns.ts';
+import { FFMPEG } from './verdict.ts';
 
 export const LOCK = '/tmp/roomate-render.lock';
 const SHARED = 'http://127.0.0.1:5301';
@@ -73,6 +77,15 @@ try {
             `${shot.id}${upright ? '-upright' : ''}-${(frame / FPS).toFixed(2).padStart(5, '0')}s.jpg`,
           );
           writeFileSync(file, picture);
+          if (shot.grade !== undefined && !has('raw')) {
+            const plate = file.replace(/\.jpg$/, '.raw.jpg');
+            renameSync(file, plate);
+            execFileSync(FFMPEG, [
+              ...['-v', 'error', '-y', '-i', plate, '-vf', gradeFilter(shot.grade)],
+              ...['-q:v', '2', file],
+            ]);
+            rmSync(plate);
+          }
           console.log(file);
         },
       );

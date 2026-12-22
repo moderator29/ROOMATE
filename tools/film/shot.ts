@@ -7,6 +7,7 @@ import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import type { WorldMove } from '../../packages/content/src/film/worldTour.ts';
+import type { Grade } from './grade.ts';
 import type { FilmPlayer } from './player.ts';
 import type { StillSpec } from '../../apps/client/src/stills/stillStage.ts';
 
@@ -111,6 +112,8 @@ export interface FilmShot {
   readonly upright?: Upright;
   /** Nothing moves in it, on purpose: a take that stands still is then no fault. */
   readonly held?: boolean;
+  /** One even grade over the whole frame, laid on at the join and on stills (`grade.ts`). */
+  readonly grade?: Grade;
   /** Seconds used in the cut, when not the whole take. */
   readonly cut?: readonly [number, number];
 }

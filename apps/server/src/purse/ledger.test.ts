@@ -5,6 +5,7 @@
 
 import { describe, expect, it } from 'vitest';
 import {
+  CLOCK,
   MARKET_ROW_MARKET,
   PURSE,
   PURSE_SERVER,
@@ -19,6 +20,7 @@ import {
   ledgerBalances,
   priceAt,
   priceOf,
+  STARTER_PURSE_RULES,
   type PurseRules,
 } from '@roomate/sim';
 import { PURSE_WEAR_SLOTS, type PurseIntent } from '@roomate/shared';
@@ -26,11 +28,13 @@ import {
   balanceOf,
   decideClaimLocal,
   decideIntent,
+  decideSeenDay,
   decideTakeOff,
   decideWear,
   entriesOf,
   ledgerSum,
   openRecord,
+  purseSimDay,
   viewOf,
   wornOf,
   type PurseRecord,
@@ -559,5 +563,68 @@ describe('wearing', () => {
       ok: false,
       code: 'not-worn-there',
     });
+  });
+});
+
+describe('the bonus for a day the room saw end clean', () => {
+  const SIM_DAY_MS = CLOCK.secondsPerSimHour * 24 * 1000;
+  const opened = (): PurseRecord => openRecord('g_daybonus', NOW);
+  const after = (record: PurseRecord, now: number): PurseRecord => {
+    const decided = decideSeenDay(record, now);
+    return decided.next ?? record;
+  };
+
+  it('counts the purse’s own sim days from the moment it was opened', () => {
+    const record = opened();
+    expect(purseSimDay(record, NOW)).toBe(1);
+    expect(purseSimDay(record, NOW + SIM_DAY_MS - 1)).toBe(1);
+    expect(purseSimDay(record, NOW + SIM_DAY_MS)).toBe(2);
+    expect(purseSimDay(record, NOW - 5000)).toBe(1);
+  });
+
+  it('pays the economy’s day bonus as one ledger line', () => {
+    const record = opened();
+    const decided = decideSeenDay(record, NOW + 1000);
+    expect(decided.answer).toMatchObject({
+      kind: 'earn',
+      type: 'day-bonus',
+      amountMinor: PURSE.dayBonus,
+    });
+    expect(decided.next === undefined ? 0 : balanceOf(decided.next)).toBe(
+      PURSE.start + PURSE.dayBonus,
+    );
+    if (decided.next !== undefined) expect(ledgerSum(decided.next)).toBe(balanceOf(decided.next));
+  });
+
+  it('pays once for one sim day of the purse’s life, however many flats’ days end in it', () => {
+    const once = after(opened(), NOW + 1000);
+    const again = decideSeenDay(once, NOW + 60_000);
+    expect(again.answer).toBeNull();
+    expect(again.next).toBeUndefined();
+  });
+
+  it('pays again when a sim day’s length of real time has passed', () => {
+    const once = after(opened(), NOW + 1000);
+    const next = decideSeenDay(once, NOW + SIM_DAY_MS + 1000);
+    expect(next.answer).toMatchObject({ amountMinor: PURSE.dayBonus });
+  });
+
+  it('is held to the hourly ceiling like every other earning', () => {
+    let record = opened();
+    let paid = 0;
+    // One bonus a sim day is far under the ceiling by itself, so fill the hour with chores first.
+    const chore = (n: number): PurseIntent => ({
+      intentId: `chore-fill-${String(n)}`,
+      kind: 'earn',
+      what: { type: 'chore', id: 'dishes' },
+    });
+    for (let n = 0; n < 200; n += 1) {
+      const decided = decideIntent(record, chore(n), STARTER_PURSE_RULES, NOW + n);
+      if (decided.next === undefined) break;
+      record = decided.next;
+      paid += 1;
+    }
+    expect(paid).toBeGreaterThan(0);
+    expect(decideSeenDay(record, NOW + 500).answer).toBeNull();
   });
 });

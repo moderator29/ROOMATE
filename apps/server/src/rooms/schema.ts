@@ -110,6 +110,24 @@ export class CalendarState extends Schema {
   @type('number') minuteOfDay = 0;
 }
 
+/**
+ * The flat's household as the room keeps it. `live` says whose numbers
+ * count: false, and each device still works its own out and these are only
+ * the room's notes; true, and these are the flat's.
+ */
+export class HouseholdView extends Schema {
+  @type('boolean') live = false;
+  /** The rent jar, in minor units. */
+  @type('number') jarMinor = 0;
+  /** 0 to 100, whole points. */
+  @type('uint8') cleanliness = 0;
+  @type('number') rentMinor = 0;
+  /** The last rent day settled. 0: none yet. */
+  @type('number') rentPaidThroughDay = 0;
+  @type('number') lateFeesMinor = 0;
+  @type('number') choresDone = 0;
+}
+
 export class HouseState extends Schema {
   @type('string') code = '';
   /** The shared place this room is, or empty for a flat. */
@@ -120,4 +138,6 @@ export class HouseState extends Schema {
   @type({ map: HoldState }) holds = new MapSchema<HoldState>();
   /** The one calendar this room judges dates by: tickets, ledger lines. */
   @type(CalendarState) calendar = new CalendarState();
+  /** A flat's jar and cleanliness. Untouched in a shared place. */
+  @type(HouseholdView) household = new HouseholdView();
 }

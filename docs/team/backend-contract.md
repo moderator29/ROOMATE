@@ -133,6 +133,42 @@ There is no setting in which both pay; `choreRoom.test.ts` holds that. The switc
 
 **Not covered, and said plainly:** the household jar's reward (`CHORES[].reward`), cleanliness and needs are still worked out on the device. A player who holds the sink for 20 sim minutes without drawing the animation is paid: the server watches the hold, not the washing. Chores outside the rota (`sweep-floor`, `fridge-purge`) are watched by nobody.
 
+## 3b. The household the room keeps (built on the server; nothing draws it yet)
+
+A flat's room keeps one household: the rent jar, the rent day, the dirt and the rota's count. The rules are `packages/sim`'s own (`stepHousehold`, `applyInteractionToHousehold`), the same functions each device runs for itself today, called once for the flat in `apps/server/src/rooms/household.ts`.
+
+**Where to read it.** `state.household`, the same for everybody in the flat:
+
+| Field                                              | Meaning                                                                                                                                                    |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `live`                                             | Whose numbers count. `false`: each device still works its own out and these are the room's notes. `true`: these are the flat's, and the device draws them. |
+| `jarMinor`                                         | The rent jar.                                                                                                                                              |
+| `cleanliness`                                      | 0 to 100, whole points.                                                                                                                                    |
+| `rentMinor`, `rentPaidThroughDay`, `lateFeesMinor` | The rent, the last rent day settled, and fees standing on the notice.                                                                                      |
+| `choresDone`                                       | Chores the room has watched through since the flat opened.                                                                                                 |
+
+**What moves it.** The room's clock: the flat gets dirtier by the hour for every player in it, and rent comes out of the jar on rent day. A chore the room watches through (section 3): its `CHORES[].reward` goes into the jar and its `cleanlinessDelta` onto the flat. Nothing a client sends moves it.
+
+**A day ending.** When the room's sim day ends, each player in the flat is sent `dayDone { day, clean, paid, amountMinor }` (`packages/shared/src/household.ts`). `clean` is the room's verdict: the flat was not grimy at midnight, the test the day's recap makes on the device. With the switch on, a clean day's bonus (`PURSE.dayBonus`) goes into the purse of each player who was in the flat for at least `PURSE_SERVER.dayBonusPresentMinutes` (240) sim minutes of that day. The `purse` message follows with a ledger line of type `day-bonus`.
+
+**Once per sim day of the purse's own life** (`purseSimDay`: one more for every 36 real minutes since the purse was opened, in a room or out of one). A player in two flats, or hopping between flats as their days end, is paid for the sim days that really pass and no more.
+
+**Who pays: one switch, never both.** `PURSE_SERVER_HOUSEHOLD` on the server, off today.
+
+| Switch      | A day the room saw end                                                | The device's own ask (`purseIntent` earn, type `day-bonus`) |
+| ----------- | --------------------------------------------------------------------- | ----------------------------------------------------------- |
+| off (today) | told, `dayDone` with `paid: false`; `state.household.live` is `false` | pays, as it does now                                        |
+| on          | pays when clean and present; `live` is `true`                         | refused with `unknown`                                      |
+
+`householdRoom.test.ts` holds both rows. The switch goes on when the client draws `state.household` and shows the bonus from `dayDone`, and stops stepping its own household in a shared flat.
+
+**Not covered, and said plainly:**
+
+- **The jar lasts as long as the room.** A flat's room closes five minutes after the last player leaves, and the jar goes with it. A household that outlives its room needs a home the server knows by id (recommendation 11). Until then no purse Coin can be paid into the jar on the server: it would be taking real Coin into something that vanishes. Paying into rent stays the device's.
+- **Occupants are players.** The device counts the three flatmates as well; the room does not simulate them (recommendation 14), so its flat gets dirty more slowly than a device's.
+- **Needs** are still each device's own. Rent events (`rent-paid`, `rent-missed`) change the numbers in the state and are not yet sent as messages.
+- **A chore's wage is once per chore per calendar day of the purse** (a real day), which the lead ruled on 22 December; the day bonus is once per sim day of the purse's life. If the wage should follow the sim day too, it is one key in `decideSeenChore`.
+
 ## 4. Walls and furniture in shared places (interiors built per place; streets wait)
 
 **Built, 22 December.** Session A answered and the lead ruled: interiors may be enforced now, per place, behind a checked list. `apps/server/src/rooms/enforcedInteriors.ts` is that list. A place on it gets the flat's wall check and the flat's hold rule from `interiorAt(place)` and `buildObstacles`, the same data the client draws. On it today: the grocer and the social venue, each checked by a test that floods its floor through the doorways to every spot a body stands to use a thing (`enforcedInteriors.test.ts`).
@@ -163,3 +199,18 @@ The proposal as it was sent, kept for the reasoning:
 **What session A is asked:** (a) is `interiorAt` plus `buildObstacles` the collision the client really uses for interior places, or does the scene add solids of its own (door leaves, cabins) that the server would then disagree with; (b) who would own `obstaclesAt` for streets; (c) the bodies contract's elbow-room rule (`hasElbowRoom`, `placeIsFree`) is on `d21-bodies`: once merged, the hold rule should call it so a player cannot claim a thing from where another body stands.
 
 **Risk if built carelessly:** a wall the server has and the client does not freezes a raccoon on other players' screens for three seconds (the resync time). So it ships per place, behind a list of places checked by walking a bot through every doorway, not for all places at once.
+
+## 5. Proposal: riding, as the server would know it (not built; rides are session A's)
+
+**The gap.** The ruling for walls is "never wall-test a body that is held or riding". Held is server state (a settled hold). Riding is not: a player in a lift, a car or a bus is moving through things only their device knows are moving, so today the server can exempt nobody for riding, and no place with a ride in it can go on the enforced list.
+
+**What the server needs, and nothing more.** Not the ride: who is on one, since when, and where it may let them off.
+
+1. A ride is declared in `packages` by whoever owns it, as data: `{ id, placeId, boardAt: Spot[], alightAt: Spot[], maxSeconds }`. A lift names its landings; a bus its stops. The server reads it the way it reads an interior.
+2. Two intents, validated like every other: `board { rideId }` and `alight { rideId, at }`. The server accepts `board` when the player's server position is within reach of one of `boardAt`, and `alight` when `at` is within reach of one of `alightAt`. Between the two the player is `riding`: `state.players[id].riding` carries the ride id so every client draws them in the car and not on the pavement.
+3. While `riding`, the body is not wall-tested and not speed-tested, and it holds nothing (boarding releases a hold). A ride that runs past `maxSeconds` puts the player back at the spot they boarded from.
+4. A pose from a riding player is taken only as far as the ride allows: inside the bounds the ride declares, so `riding` cannot be used to cross the map.
+
+**What it deliberately leaves out.** The vehicle's own position stays on each device, as it is today. Two players in one car agree because both are `riding` the same id, not because the server drives. A server-driven vehicle is the larger job in recommendation 14's family and is not proposed here.
+
+**Asked of session A:** whether rides can be declared as data in `packages` in that shape (the lift machine already has floors; `useLiftRide.begin(portal)` is the boarding moment on the client), and who owns the list.

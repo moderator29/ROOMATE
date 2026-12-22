@@ -31,6 +31,7 @@ import {
   adopt,
   balanceOf,
   decideSeenChore,
+  decideSeenDay,
   decideClaimLocal,
   decideIntent,
   decideTakeOff,
@@ -101,6 +102,7 @@ export class Purse {
   readonly #now: () => number;
   readonly #claimOpen: boolean;
   readonly #serverChores: boolean;
+  readonly #serverHousehold: boolean;
   /** The tail of each player's queue of decisions. */
   readonly #turns = new Map<string, Promise<void>>();
   readonly #listeners = new Set<Listener>();
@@ -117,18 +119,28 @@ export class Purse {
    * room watches is noted and not paid. On: the room pays what it watches,
    * and the device's ask is refused. There is no setting in which one chore
    * can be paid by both.
+   *
+   * `serverHousehold` is the same switch for the day bonus. Off: the device
+   * asks (`earn`, type `day-bonus`) and a day the room saw end is noted and
+   * not paid. On: the room pays the days it saw end clean, and the device's
+   * ask is refused.
    */
   constructor(
     store: PurseStore,
     rules: PurseRules,
     now: () => number = Date.now,
-    options: { readonly claimOpen?: boolean; readonly serverChores?: boolean } = {},
+    options: {
+      readonly claimOpen?: boolean;
+      readonly serverChores?: boolean;
+      readonly serverHousehold?: boolean;
+    } = {},
   ) {
     this.#store = store;
     this.#rules = rules;
     this.#now = now;
     this.#claimOpen = options.claimOpen ?? false;
     this.#serverChores = options.serverChores ?? false;
+    this.#serverHousehold = options.serverHousehold ?? false;
   }
 
   #storeFor(playerId: string): PurseStore {
@@ -292,8 +304,26 @@ export class Purse {
     return this.#serverChores;
   }
 
+  /** Whether the room's household is the one that counts: its jar, its day bonus. */
+  get keepsHousehold(): boolean {
+    return this.#serverHousehold;
+  }
+
+  /**
+   * A day the room saw end clean. Pays the bonus, once for the purse's day,
+   * when this purse pays for the room's household; otherwise pays nothing.
+   */
+  seenDay(playerId: string): Promise<PurseEntry | null> {
+    if (!this.#serverHousehold) return Promise.resolve(null);
+    return this.apply(playerId, (record) => decideSeenDay(record, this.#now()));
+  }
+
   intent(playerId: string, intent: PurseIntent): Promise<PurseAnswer> {
     return this.apply(playerId, (record) => {
+      // The other half of `serverHousehold`: when the room pays the day, the device cannot.
+      if (this.#serverHousehold && intent.kind === 'earn' && intent.what.type === 'day-bonus') {
+        return { answer: { ok: false, code: 'unknown', balanceMinor: balanceOf(record) } };
+      }
       // The other half of `serverChores`: when the room pays, the device cannot.
       if (this.#serverChores && intent.kind === 'earn' && intent.what.type === 'chore') {
         return { answer: { ok: false, code: 'unknown', balanceMinor: balanceOf(record) } };

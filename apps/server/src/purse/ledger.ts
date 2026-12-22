@@ -21,7 +21,15 @@
  * 4. One new record: the coins, the things and the receipt, together.
  */
 
-import { PURSE, PURSE_SERVER, WEAR_SLOTS, buyable, slotFor, type WearSlot } from '@roomate/content';
+import {
+  CLOCK,
+  PURSE,
+  PURSE_SERVER,
+  WEAR_SLOTS,
+  buyable,
+  slotFor,
+  type WearSlot,
+} from '@roomate/content';
 import { NO_SPINS, type SpinBook } from './spin.js';
 import {
   EMPTY_GARAGE,
@@ -635,6 +643,51 @@ export function decideSeenChore(
     record,
     { wallet: paid.wallet, onceKey },
     { intentId: `seen-${key}`, type: 'chore', id: chore.choreId, count: 1 },
+    now,
+  );
+  return { answer: lastEntry(next) ?? null, next };
+}
+
+/** How long one sim day lasts in real time, in milliseconds. */
+const SIM_DAY_MS = CLOCK.secondsPerSimHour * 24 * 1000;
+
+/**
+ * Which sim day of its own life a purse is in: 1 from the moment it was
+ * opened, and one more for every sim day's length of real time since. It
+ * runs whether or not the player is in a room, and is the same in every flat.
+ */
+export function purseSimDay(record: Pick<PurseRecord, 'openedAt'>, now: number): number {
+  return Math.floor(Math.max(0, now - record.openedAt) / SIM_DAY_MS) + 1;
+}
+
+/**
+ * Pay the bonus for a day the room saw end clean.
+ *
+ * Once per sim day of the purse's own life (`purseSimDay`), whichever
+ * flat's day it was: a player in two flats, or one who hops between flats
+ * as their days end, is paid one bonus for each sim day that really passes
+ * and no more. The amount is the economy's day bonus. Null means nothing
+ * was paid.
+ */
+export function decideSeenDay(record: PurseRecord, now: number): Decision<PurseEntry | null> {
+  const id = `own-day-${String(purseSimDay(record, now))}`;
+  const onceKey = `day-bonus:${id}`;
+  if (record.onceKeys.includes(onceKey)) return { answer: null };
+  if (earnedLastHour(record, now) + PURSE.dayBonus > PURSE_SERVER.earnPerHourMinor) {
+    return { answer: null };
+  }
+  const paid = credit(
+    record.till.holdings.wallet,
+    PURSE.dayBonus,
+    'earn',
+    'A clean day',
+    purseClock(record, now),
+  );
+  if (!paid.ok) return { answer: null };
+  const next = adopt(
+    record,
+    { wallet: paid.wallet, onceKey },
+    { intentId: `seen-day-bonus:${id}`, type: 'day-bonus', id, count: 1 },
     now,
   );
   return { answer: lastEntry(next) ?? null, next };

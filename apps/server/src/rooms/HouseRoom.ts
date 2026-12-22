@@ -20,6 +20,7 @@ import {
   MULTIPLAYER,
   type BitDef,
   type InteriorDef,
+  PURSE_SERVER,
 } from '@roomate/content';
 import {
   buildObstacles,
@@ -81,6 +82,8 @@ import {
   claimIntentSchema,
   releaseIntentSchema,
   type ClaimIntent,
+  type DayDone,
+  HOUSEHOLD_MESSAGE,
   type ChoreDone,
   type ClaimResult,
   type Closing,
@@ -149,6 +152,7 @@ import {
 } from '@roomate/shared';
 import { HoldState, HouseState, PlayerState } from './schema.js';
 import { noteTick } from './tickStats.js';
+import { choreIntoBook, openBook, stepBook, type DayEnded, type FlatBook } from './household.js';
 import { isDraining, roomClosed, roomOpened } from './live.js';
 import {
   NO_HOLDS,
@@ -296,6 +300,8 @@ interface WatchedChore {
   readonly verb: string;
   readonly objectId: string;
   readonly choreId: string;
+  /** The interaction the hold is: `sink-wash-up`. What the household is told was done. */
+  readonly interactionId: string;
   /** The room's sim minute at which it will have been held long enough. */
   readonly until: number;
   done: boolean;
@@ -385,6 +391,10 @@ export class HouseRoom extends Room<{ state: HouseState }> {
   readonly #lastClaim = new Map<string, number>();
   /** Chores being watched: a settled hold on a chore's thing, by slot. */
   readonly #watched = new Map<string, WatchedChore>();
+  /** A flat's jar, rent day and dirt, by the sim's own rules. Opened with the room. */
+  #book: FlatBook = openBook({ day: 1, minuteOfDay: 0 });
+  /** The room's sim minute each player walked in at, for a day's bonus. */
+  readonly #arrived = new Map<string, number>();
   readonly #pending = new Map<string, PendingInput>();
   readonly #budgets = new Map<string, Budget>();
   /**
@@ -493,6 +503,8 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     if (this.isFlat) {
       this.#comedy = openComedyDesk(seedFromString(code));
       const opened = this.#today();
+      this.#book = openBook(wholeMinute(opened));
+      this.#publishHousehold();
       this.#hold = createFlatHold(opened.day);
       this.#holdClock = opened;
       /*
@@ -1396,13 +1408,18 @@ export class HouseRoom extends Room<{ state: HouseState }> {
    * Which chore on the rota a hold is doing, and how long it takes, or null
    * when holding that thing that way is not a chore.
    */
-  protected choreOf(objectId: string, verb: string): { choreId: string; minutes: number } | null {
+  protected choreOf(
+    objectId: string,
+    verb: string,
+  ): { choreId: string; interactionId: string; minutes: number } | null {
     const object = this.interior()?.objects.find((candidate) => candidate.id === objectId);
     if (object === undefined) return null;
     const def = interactionsForKind(object.kind).find((candidate) => candidate.verb === verb);
     if (def?.chore !== true) return null;
     const chore = CHORES.find((candidate) => candidate.interactionIds.includes(def.id));
-    return chore === undefined ? null : { choreId: chore.id, minutes: def.durationMinutes };
+    return chore === undefined
+      ? null
+      : { choreId: chore.id, interactionId: def.id, minutes: def.durationMinutes };
   }
 
   /** The room's sim time as one number of minutes, for measuring how long a hold has lasted. */
@@ -1434,6 +1451,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
         verb: hold.verb,
         objectId: hold.objectId,
         choreId: chore.choreId,
+        interactionId: chore.interactionId,
         until: this.#simMinute() + chore.minutes,
         done: false,
       });
@@ -1454,7 +1472,78 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     for (const watch of this.#watched.values()) {
       if (watch.done || minute < watch.until) continue;
       watch.done = true;
+      this.#book = choreIntoBook(this.#book, watch);
+      this.#publishHousehold();
       void this.#payChore(watch);
+    }
+  }
+
+  /**
+   * Once a tick: the flat's household brought up to the room's clock.
+   *
+   * The jar, the rent day and the dirt are `packages/sim`'s own rules, run
+   * here once for the flat. They move when the whole sim minute does, which
+   * is as fine as anything reads them. A day that ends is told to everybody
+   * in the flat, and paid for where this server pays.
+   */
+  #stepHousehold(): void {
+    if (!this.isFlat) return;
+    const now = wholeMinute(this.#today());
+    if (now.day === this.#book.clock.day && now.minuteOfDay === this.#book.clock.minuteOfDay) {
+      return;
+    }
+    const stepped = stepBook(this.#book, now, this.state.players.size);
+    this.#book = stepped.book;
+    this.#publishHousehold();
+    for (const ended of stepped.ended) void this.#endDay(ended);
+  }
+
+  #publishHousehold(): void {
+    const { household } = this.#book;
+    const shown = this.state.household;
+    const live = this.#purse.keepsHousehold;
+    const cleanliness = Math.round(household.cleanliness);
+    if (shown.live !== live) shown.live = live;
+    if (shown.jarMinor !== household.balance) shown.jarMinor = household.balance;
+    if (shown.cleanliness !== cleanliness) shown.cleanliness = cleanliness;
+    if (shown.rentMinor !== household.rentMinor) shown.rentMinor = household.rentMinor;
+    if (shown.rentPaidThroughDay !== household.rentPaidThroughDay) {
+      shown.rentPaidThroughDay = household.rentPaidThroughDay;
+    }
+    if (shown.lateFeesMinor !== household.lateFeesMinor) {
+      shown.lateFeesMinor = household.lateFeesMinor;
+    }
+    if (shown.choresDone !== household.choresDone) shown.choresDone = household.choresDone;
+  }
+
+  /**
+   * A sim day has ended in this flat. Everybody in it is told, and a clean
+   * day's bonus goes to each player who was here for enough of it, once for
+   * their own purse's day, through the purse.
+   */
+  async #endDay(ended: DayEnded): Promise<void> {
+    const dayStart = ended.day * 1440;
+    const dayEnd = dayStart + 1440;
+    for (const client of [...this.clients]) {
+      const sessionId = client.sessionId;
+      const purseId = this.#purseIds.get(sessionId);
+      const since = this.#arrived.get(sessionId);
+      const present = since === undefined ? 0 : dayEnd - Math.max(dayStart, since);
+      let amountMinor = 0;
+      if (ended.clean && purseId !== undefined && present >= PURSE_SERVER.dayBonusPresentMinutes) {
+        try {
+          amountMinor = (await this.#purse.seenDay(purseId))?.amountMinor ?? 0;
+        } catch (error) {
+          console.error('A day bonus could not be paid:', error);
+        }
+      }
+      const done: DayDone = {
+        day: ended.day,
+        clean: ended.clean,
+        paid: amountMinor > 0,
+        amountMinor,
+      };
+      client.send(HOUSEHOLD_MESSAGE.dayDone, done);
     }
   }
 
@@ -1754,6 +1843,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     // The first raccoon through the door wears the crown.
     player.isHost = this.state.players.size === 0;
     player.connected = true;
+    this.#arrived.set(client.sessionId, this.#simMinute());
 
     if (profile !== null) player.signedIn = true;
     if (record !== null) {
@@ -1846,6 +1936,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     const purseId = this.#purseIds.get(sessionId);
     if (purseId !== undefined) this.#purse.closeVisit(purseId);
     this.#purseIds.delete(sessionId);
+    this.#arrived.delete(sessionId);
     this.#purses.delete(sessionId);
     this.#nightAnswers.delete(sessionId);
     this.#social.delete(sessionId);
@@ -2711,6 +2802,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
 
     this.#sweepHolds();
     this.#finishChores();
+    this.#stepHousehold();
     this.#dropFarCalls();
     this.#publishCalendar();
     this.#tickComedy();

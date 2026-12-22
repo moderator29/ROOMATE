@@ -157,6 +157,12 @@ export const PURSE_SERVER = {
   guestsPerAddressPerHour: 6,
   /** Purse requests one player may make in ten seconds. */
   requestsPerTenSeconds: 40,
+  /**
+   * Sim minutes of a day a player must have been in the flat for the room
+   * to pay them that day's bonus. Stops a walk-in at midnight collecting a
+   * bonus for a day they were not there for.
+   */
+  dayBonusPresentMinutes: 240,
 } as const;
 
 /** One letter for a day's work, read off the numbers the sim reported. */

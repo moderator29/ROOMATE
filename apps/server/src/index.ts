@@ -403,6 +403,10 @@ const purse = new Purse(purseStore(), STARTER_PURSE_RULES, Date.now, {
   // `PURSE_SERVER_CHORES=1`: the room pays the chores it watches and the
   // device's own ask is refused. Off: the device asks, as it does today.
   serverChores: process.env['PURSE_SERVER_CHORES'] === '1',
+  // `PURSE_SERVER_HOUSEHOLD=1`: the room's jar and cleanliness are the
+  // flat's, the room pays the day bonus for a day it saw end clean, and the
+  // device's own ask for one is refused. Off: the device asks, as today.
+  serverHousehold: process.env['PURSE_SERVER_HOUSEHOLD'] === '1',
 });
 // The rooms spend the same purse the routes do.
 setSharedPurse(purse);

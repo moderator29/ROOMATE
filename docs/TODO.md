@@ -39,10 +39,13 @@ Priority B, connected lifestyle systems:
   - [x] Flaky-socket suite: dropped mid-purchase, mid-sit, mid-gift, inside and outside the grace (`flakyRoom.test.ts`)
   - [x] Purse announcements tested across two real processes; a drain before shutdown; a dead process releasing rooms and holds; the `/health` player count (`twoProcesses.test.ts`, needs `redis-server`)
   - [x] Interiors enforced per place behind a checked list (grocer, social venue), held bodies exempt
-  - [ ] Elbow room in the hold rule: `origin/d21-bodies` conflicts with this branch in `apps/client/src/game/FlatGame.tsx`
   - [x] Chore pay keyed on the player's own purse day, not the room's
   - [x] `apps/client/src/net/holds.ts`: the client's hold adapter, with a fake-room suite and a two-client test on the real server; `motion` calls it
-  - [ ] `docs/team/RUNBOOK-server.md`; pay a chore for the action once `motion` reports it; airport security line into `packages`
+  - [x] `docs/team/RUNBOOK-server.md`; a CI job that runs the two-process proof on a Redis service
+  - [x] Elbow room in the hold rule, from `hasElbowRoom` and `placeIsFree`
+  - [x] The flat's household on the server (jar, cleanliness, rent day) and the day bonus, behind `PURSE_SERVER_HOUSEHOLD` (off); one payer (`householdRoom.test.ts`)
+  - [ ] A household that outlives its room; paying into the jar from the purse; needs on the server
+  - [ ] Pay a chore for the action once `motion` reports it; airport security line into `packages`; riding (proposal in `backend-contract.md` 5)
 
 Priority C, the world:
 

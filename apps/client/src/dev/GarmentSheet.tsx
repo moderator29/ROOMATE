@@ -7,12 +7,14 @@
  * raccoon wearing it. Front and three-quarter, on the calibrated stage the
  * creator, the wardrobe and the till all use, so what is judged here is what
  * a player sees. `pose` and `turn` (degrees) change the stance and the angle;
- * `close` shows the two three-quarter views alone, twice the size.
+ * `close` shows the two three-quarter views alone, twice the size. `bare-feet`
+ * among the garments takes the wearer's own shoes off and gives him feet.
  */
 
 import { useEffect, useRef, useState } from 'react';
 import {
   CHARACTERS,
+  LIFTED_MODELS,
   slotFor,
   type CharacterId,
   type Outfit,
@@ -30,7 +32,7 @@ const POSES: readonly StageClip[] = ['idle', 'walk', 'run', 'lean', 'stand-use']
 function outfitOf(itemIds: readonly string[]): Outfit {
   const outfit: Partial<Record<WearSlot, string>> = {};
   for (const itemId of itemIds) {
-    const slot = slotFor(itemId);
+    const slot = slotFor(itemId) ?? LIFTED_MODELS[itemId]?.slots[0];
     if (slot !== undefined) outfit[slot] = itemId;
   }
   return outfit;

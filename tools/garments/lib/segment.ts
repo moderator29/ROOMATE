@@ -204,11 +204,15 @@ export function segment(body: Body, spec: LiftSpec): Uint8Array {
   return kept;
 }
 
+/** How far back from the front of a frame a floating lens may stand, in the mesh's units. */
+const LENS_DEPTH = 0.09;
+
 /**
  * What the marked triangles close off: every piece of the rest of the surface
- * on `joints` that touches them and has fewer than `most` triangles. A pair of glasses is
- * marked by its dark frame; the lenses are the two small pieces the frame
- * rings, and they go with it.
+ * on `joints` with fewer than `most` triangles that touches them, or lies
+ * wholly inside the box they fill. A pair of glasses is marked by its dark
+ * frame; the lenses are the two small pieces the frame rings, joined to it
+ * or floating in it, and they go with it.
  */
 export function closedOff(
   body: Body,
@@ -221,6 +225,26 @@ export function closedOff(
   const beside = neighbours(body.index, weld(body.position));
   const piece = new Int32Array(count).fill(-1);
   const out = Uint8Array.from(kept);
+  const lo = [Infinity, Infinity, Infinity];
+  const hi = [-Infinity, -Infinity, -Infinity];
+  for (let i = 0; i < body.index.length; i += 1) {
+    if (kept[Math.floor(i / 3)] !== 1) continue;
+    for (let axis = 0; axis < 3; axis += 1) {
+      const at = body.position[(body.index[i] ?? 0) * 3 + axis] ?? 0;
+      lo[axis] = Math.min(lo[axis] ?? 0, at);
+      hi[axis] = Math.max(hi[axis] ?? 0, at);
+    }
+  }
+  const inside = (t: number): boolean => {
+    for (let k = 0; k < 3; k += 1)
+      for (let axis = 0; axis < 3; axis += 1) {
+        const at = body.position[(body.index[t * 3 + k] ?? 0) * 3 + axis] ?? 0;
+        if (at < (lo[axis] ?? 0) || at > (hi[axis] ?? 0)) return false;
+        /* A lens stands at the front of the frame; an eye is on the face behind it. */
+        if (axis === 2 && at < (hi[2] ?? 0) - LENS_DEPTH) return false;
+      }
+    return true;
+  };
   for (let start = 0; start < count; start += 1) {
     if (kept[start] === 1 || piece[start] !== -1) continue;
     const members: number[] = [];
@@ -238,7 +262,7 @@ export function closedOff(
         }
       }
     }
-    if (!touches || members.length >= most) continue;
+    if (members.length >= most || !(touches || members.every(inside))) continue;
     if (!members.every((t) => joints.has(body.joints[lead[t] ?? 0] ?? ''))) continue;
     for (const t of members) out[t] = 1;
   }

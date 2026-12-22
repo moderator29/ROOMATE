@@ -422,13 +422,18 @@ function WornPiece({ itemId, slot, root }: PieceProps): React.JSX.Element {
  * One worn thing, on whatever carries it: a hat on the head like any cap,
  * a tabard or a belt on the measured body, and a boot on each foot.
  */
-function Worn({ itemId, slot, root }: PieceProps): React.JSX.Element {
+function Worn({
+  itemId,
+  slot,
+  root,
+  characterId,
+}: PieceProps & { readonly characterId: CharacterId }): React.JSX.Element {
   /* A garment lifted off the cast (`WORN_MODELS`) is real cloth and comes before any cut in code. */
   const lifted = liftedModel(itemId);
   if (lifted !== undefined) {
     return (
       <Suspense fallback={null}>
-        <LiftedGarment itemId={itemId} model={lifted} root={root} />
+        <LiftedGarment itemId={itemId} model={lifted} root={root} characterId={characterId} />
       </Suspense>
     );
   }
@@ -505,7 +510,13 @@ export function WornItems({ outfit, characterId, root }: WornItemsProps): React.
   return (
     <group name="worn">
       {on.map((entry) => (
-        <Worn key={entry.slot} itemId={entry.itemId} slot={entry.slot} root={root} />
+        <Worn
+          key={entry.slot}
+          itemId={entry.itemId}
+          slot={entry.slot}
+          root={root}
+          characterId={characterId}
+        />
       ))}
     </group>
   );

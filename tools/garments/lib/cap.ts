@@ -24,13 +24,16 @@ export interface ClothArrays {
   index: number[];
 }
 
-/** Closes every open loop whose vertices are mostly moved by one of `joints`. Returns how many. */
+/**
+ * Closes every open loop whose vertices are mostly moved by one of `joints`.
+ * Returns what it closed: the joint that leads each loop and how many edges it has.
+ */
 export function capLoops(
   cloth: ClothArrays,
   jointNames: readonly string[],
   joints: ReadonlySet<string>,
   darkUv: readonly [number, number],
-): number {
+): string[] {
   const welded = weld(Float32Array.from(cloth.position));
   const size = welded.length;
   const uses = new Map<number, number>();
@@ -46,12 +49,18 @@ export function capLoops(
       edges.push([a, b]);
     }
   }
-  /* Open edges, each from its first corner to its second, by welded corner. */
-  const next = new Map<number, [number, number]>();
+  /*
+   * Open edges, each from its first corner to its second, by welded corner.
+   * A corner where two open loops touch has two ways on; each is walked once.
+   */
+  const onward = new Map<number, [number, number][]>();
   for (const [a, b] of edges) {
     const wa = welded[a] ?? 0;
     const wb = welded[b] ?? 0;
-    if (uses.get(Math.min(wa, wb) * size + Math.max(wa, wb)) === 1) next.set(wa, [a, b]);
+    if (uses.get(Math.min(wa, wb) * size + Math.max(wa, wb)) !== 1) continue;
+    const list = onward.get(wa);
+    if (list === undefined) onward.set(wa, [[a, b]]);
+    else list.push([a, b]);
   }
   const lead = (v: number): string => {
     let best = 0;
@@ -60,21 +69,27 @@ export function capLoops(
     return jointNames[cloth.joint[v * 4 + best] ?? 0] ?? '';
   };
 
-  let capped = 0;
-  const done = new Set<number>();
-  for (const start of next.keys()) {
-    if (done.has(start)) continue;
-    const loop: number[] = [];
-    let at = start;
-    while (!done.has(at)) {
-      done.add(at);
-      const edge = next.get(at);
-      if (edge === undefined) break;
-      loop.push(edge[0]);
-      at = welded[edge[1]] ?? 0;
+  const capped: string[] = [];
+  for (const start of onward.keys()) {
+    for (;;) {
+      const loop: number[] = [];
+      let at = start;
+      for (;;) {
+        const edge = onward.get(at)?.pop();
+        if (edge === undefined) break;
+        loop.push(edge[0]);
+        at = welded[edge[1]] ?? 0;
+        if (at === start) break;
+      }
+      if (loop.length === 0) break;
+      closeLoop(at === start ? loop : []);
     }
-    if (at !== start || loop.length < 3) continue;
-    if (loop.filter((v) => joints.has(lead(v))).length * 2 < loop.length) continue;
+  }
+  return capped;
+
+  function closeLoop(loop: number[]): void {
+    if (loop.length < 3) return;
+    if (loop.filter((v) => joints.has(lead(v))).length * 2 < loop.length) return;
 
     /* The middle of the loop, moved by what moves the loop. */
     const middle = [0, 0, 0];
@@ -128,7 +143,6 @@ export function capLoops(
     );
     for (let i = 0; i < rim.length; i += 1)
       cloth.index.push(rim[(i + 1) % rim.length] ?? 0, rim[i] ?? 0, centre);
-    capped += 1;
+    capped.push(`${lead(loop[0] ?? 0)} ${String(loop.length)}`);
   }
-  return capped;
 }

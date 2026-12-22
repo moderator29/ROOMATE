@@ -35,7 +35,7 @@ function pack(marked: Uint8Array): string {
 
 function mark(body: Body, parts: readonly LiftPart[], lenses: boolean): Uint8Array {
   /* A frame is one piece; a nose the same colour is a small one beside it. */
-  const kept = segment(body, { source: '', parts, keepShare: lenses ? 0.3 : 0.05, caps: [] });
+  const kept = segment(body, { source: '', parts, keepShare: lenses ? 0.15 : 0.05, caps: [] });
   if (!lenses) return kept;
   return closedOff(body, kept, new Set(parts.flatMap((part) => part.covers)), LENS_MOST);
 }

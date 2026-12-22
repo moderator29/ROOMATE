@@ -29,7 +29,13 @@ import {
   type Object3D,
   type Texture,
 } from 'three';
-import { LIFTED_MODELS, WORN_MODELS } from '@roomate/content';
+import {
+  BARE_FEET,
+  LIFTED_MODELS,
+  WORN_MODELS,
+  meshPart,
+  type CharacterId,
+} from '@roomate/content';
 import { carry, covered, fitted, openEdges, withoutCaps, type FitSkeleton } from './liftedFit.ts';
 
 function isSkinned(object: Object3D): object is SkinnedMesh {
@@ -157,17 +163,31 @@ interface Fit {
 /** By the wearer's geometry and the garment: every clone of one raccoon shares a fit. */
 const FITS = new Map<string, Fit | null>();
 
-function fitFor(body: SkinnedMesh, cloth: SkinnedMesh, itemId: string): Fit | null {
+function fitFor(
+  body: SkinnedMesh,
+  cloth: SkinnedMesh,
+  itemId: string,
+  characterId: CharacterId,
+): Fit | null {
   const whole = wholeOf(body);
   const key = `${whole.uuid}:${itemId}`;
   const known = FITS.get(key);
   if (known !== undefined) return known;
-  const made = fit(body, whole, cloth);
+  const made = fit(body, whole, cloth, itemId === BARE_FEET ? characterId : null);
   FITS.set(key, made);
   return made;
 }
 
-function fit(body: SkinnedMesh, whole: BufferGeometry, cloth: SkinnedMesh): Fit | null {
+/**
+ * `shoesOf` is set for bare feet: nothing of the wearer is under them, and
+ * what is left out instead is his model's own shoes.
+ */
+function fit(
+  body: SkinnedMesh,
+  whole: BufferGeometry,
+  cloth: SkinnedMesh,
+  shoesOf: CharacterId | null,
+): Fit | null {
   const bodyIndex = whole.getIndex();
   const clothIndex = cloth.geometry.getIndex();
   const uv = cloth.geometry.getAttribute('uv');
@@ -201,6 +221,12 @@ function fit(body: SkinnedMesh, whole: BufferGeometry, cloth: SkinnedMesh): Fit 
   geometry.setIndex(new BufferAttribute(index, 1));
   geometry.computeBoundingSphere();
 
+  if (shoesOf !== null) {
+    const shoes = meshPart(shoesOf, 'shoes');
+    /* A list made for another model would leave the wrong triangles out. */
+    if (shoes === undefined || shoes.length !== bodyIndex.count / 3) return null;
+    return { geometry, hides: shoes };
+  }
   const solid = withoutCaps(index, uvs);
   const hides = covered(
     {
@@ -277,6 +303,8 @@ export interface LiftedGarmentProps {
   readonly model: string;
   /** The character's own group; his skinned body is found inside it. */
   readonly root: Object3D;
+  /** Who is wearing it: bare feet need the list of his own shoes. */
+  readonly characterId: CharacterId;
 }
 
 interface Placed {
@@ -284,7 +312,7 @@ interface Placed {
   readonly body: SkinnedMesh;
 }
 
-export function LiftedGarment({ itemId, model, root }: LiftedGarmentProps): null {
+export function LiftedGarment({ itemId, model, root, characterId }: LiftedGarmentProps): null {
   const gltf = useGLTF(model);
   const placed = useRef<Placed | null>(null);
   const since = useRef(1);
@@ -312,7 +340,7 @@ export function LiftedGarment({ itemId, model, root }: LiftedGarmentProps): null
     if (body === null || body.parent === null) return;
     const cloth = largestSkinned(gltf.scene, true);
     if (cloth === null) return;
-    const made = fitFor(body, cloth, itemId);
+    const made = fitFor(body, cloth, itemId, characterId);
     if (made === null) return;
     const clothMap: unknown = (cloth.material as Partial<MeshStandardMaterial>).map ?? null;
     const mesh = new SkinnedMesh(

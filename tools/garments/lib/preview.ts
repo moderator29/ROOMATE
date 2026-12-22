@@ -29,8 +29,8 @@ export async function preview(
   headings: readonly number[],
   out: string,
   cell = 300,
-  /** Look closer: the height the picture is centred on, and how many times nearer. */
-  look: { readonly y: number; readonly times: number } = { y: 0, times: 1 },
+  /** Look closer: the height (and how far forward) the picture turns about, and how many times nearer. */
+  look: { readonly y: number; readonly times: number; readonly z?: number } = { y: 0, times: 1 },
 ): Promise<void> {
   const cellH = cell;
   const width = cell * headings.length;
@@ -54,7 +54,7 @@ export async function preview(
       for (let i = 0; i < mesh.position.length; i += 3) {
         const x = mesh.position[i] ?? 0;
         const y = mesh.position[i + 1] ?? 0;
-        const z = mesh.position[i + 2] ?? 0;
+        const z = (mesh.position[i + 2] ?? 0) - (look.z ?? 0);
         px[i] = ox + (x * cos + z * sin) * scale;
         px[i + 1] = oy - (y - look.y) * scale;
         px[i + 2] = (-x * sin + z * cos) * scale;
@@ -80,10 +80,11 @@ export async function preview(
         const lamp = (-nz * 0.8 + ny * 0.45 - nx * 0.3) / (Math.hypot(nx, ny, nz) || 1);
         const light = 0.5 + 0.5 * Math.max(0, lamp);
         const keep = mesh.kept === undefined || mesh.kept[t / 3] === 1;
-        const x0 = Math.max(0, Math.floor(Math.min(ax, bx, cx)));
-        const x1 = Math.min(width - 1, Math.ceil(Math.max(ax, bx, cx)));
-        const y0 = Math.max(0, Math.floor(Math.min(ay, by, cy)));
-        const y1 = Math.min(height - 1, Math.ceil(Math.max(ay, by, cy)));
+        /* Each view keeps to its own cell, however close it looks. */
+        const x0 = Math.max(h * cell, Math.floor(Math.min(ax, bx, cx)));
+        const x1 = Math.min((h + 1) * cell - 1, Math.ceil(Math.max(ax, bx, cx)));
+        const y0 = Math.max(row * cellH, Math.floor(Math.min(ay, by, cy)));
+        const y1 = Math.min((row + 1) * cellH - 1, Math.ceil(Math.max(ay, by, cy)));
         for (let y = y0; y <= y1; y += 1) {
           for (let x = x0; x <= x1; x += 1) {
             const w0 = ((bx - x) * (cy - y) - (cx - x) * (by - y)) / area;

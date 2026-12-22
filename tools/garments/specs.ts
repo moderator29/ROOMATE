@@ -57,11 +57,13 @@ export const LIFT_SPECS: Readonly<Record<string, LiftSpec>> = {
         cloth: [...NAVY, [240, 240, 244], [96, 32, 48], [150, 30, 50]],
         notCloth: [...GREY_FUR, DARK_PAW],
       },
-      /* The hips carry the tail; the arms end in a cuff and a paw. */
+      /* The hips carry the tail. */
+      { covers: ['Hips'], cloth: [...NAVY, [235, 235, 238]], notCloth: [...GREY_FUR, DARK_PAW] },
+      /* A sleeve has no fur on it: everything to the white shirt cuff is cloth, and then the paw. */
       {
-        covers: ['Hips', ...ARMS],
-        cloth: [...NAVY, [235, 235, 238]],
-        notCloth: [...GREY_FUR, DARK_PAW],
+        covers: [...ARMS, 'LeftHand', 'RightHand'],
+        cloth: [...NAVY, [235, 235, 238], [190, 190, 195], [140, 140, 146]],
+        notCloth: [DARK_PAW, [80, 70, 70], [30, 26, 26]],
       },
       /* The trousers stop at the shoe. */
       {
@@ -71,8 +73,8 @@ export const LIFT_SPECS: Readonly<Record<string, LiftSpec>> = {
       },
     ],
     keepShare: 0.01,
-    /* The hems only: a paw fills a cuff, and a bare foot does not fill a hem cut for a shoe. */
-    caps: [...FEET, 'LeftLeg', 'RightLeg'],
+    /* The hems and the cuffs: a clean dark end that a foot or a paw comes out of. */
+    caps: [...FEET, 'LeftLeg', 'RightLeg', 'LeftForeArm', 'RightForeArm', 'LeftHand', 'RightHand'],
   },
 
   /*
@@ -105,12 +107,14 @@ export const LIFT_SPECS: Readonly<Record<string, LiftSpec>> = {
     caps: [],
   },
   /*
-   * Bare feet, off the Server: the paw and the ankle fur over it. Not a
+   * Bare feet, off the Shopkeeper (of the five barefoot raccoons hers are the
+   * smoothest and shortest; the Server's are long and spiked at the ankle):
+   * the paw and the ankle over it. Not a
    * garment: what goes on the end of a leg when a model's own shoes are not
    * drawn (`MARK_SPECS`), since there is no foot inside a shoe.
    */
   'bare-feet': {
-    source: 'server',
+    source: 'shopkeeper',
     parts: [
       { covers: FEET, cloth: [[120, 120, 125]], notCloth: [] },
       {
@@ -144,7 +148,8 @@ export const MARK_SPECS: Readonly<Record<string, MarkSpec>> = {
     /* Green canvas trainers with cream toes and soles, under tan turn-ups. */
     shoes: [
       {
-        covers: FEET,
+        covers: [...FEET, 'LeftLeg', 'RightLeg'],
+        band: [-1, -0.78],
         cloth: [
           [225, 222, 205],
           [110, 125, 80],
@@ -178,27 +183,11 @@ export const MARK_SPECS: Readonly<Record<string, MarkSpec>> = {
       },
     ],
   },
-  /* The Boss is barefoot. His shades are a dark wrap with gold arms back to the ears. */
-  boss: {
-    eyewear: [
-      {
-        covers: HEAD,
-        cloth: [
-          [28, 26, 28],
-          [60, 58, 60],
-          [150, 150, 155],
-          [225, 205, 120],
-          [60, 42, 42],
-          [40, 40, 40],
-        ],
-        notCloth: [
-          [140, 100, 80],
-          [175, 135, 115],
-          [110, 78, 62],
-        ],
-        front: 0.25,
-        band: [0.5, 0.74],
-      },
-    ],
-  },
+  /*
+   * The Boss is barefoot. His shades are not listed yet: the lenses are dark
+   * slabs standing off his face inside a frame the colour of his darkest fur,
+   * and colour alone takes fur with the frame or leaves the frame behind.
+   * They need the cut by shape (what stands proud of the face), not by colour.
+   */
+  boss: {},
 };

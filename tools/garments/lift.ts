@@ -235,7 +235,7 @@ async function main(): Promise<void> {
   writeFileSync(to, bytes);
   console.log(
     `${item}: ${String(triangles)} triangles of ${spec.source}'s ${String(kept.length)}, ` +
-      `${String(caps)} open ends capped (${String(cloth.index.length / 3)} triangles in the file), ` +
+      `${String(caps.length)} open ends capped [${caps.join(', ')}] (${String(cloth.index.length / 3)} triangles in the file), ` +
       `${String(cloth.position.length / 3)} vertices, ${String(bytes.byteLength)} bytes -> ${to}`,
   );
 }

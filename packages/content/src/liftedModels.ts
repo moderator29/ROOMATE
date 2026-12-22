@@ -25,12 +25,26 @@ export interface LiftedModel {
   readonly released: boolean;
 }
 
+/** The item id of bare feet: not cloth over a body, feet in place of a model's own shoes. */
+export const BARE_FEET = 'bare-feet';
+
 export const LIFTED_MODELS: Readonly<Record<string, LiftedModel>> = {
   /* The Banker's three-piece: jacket, waistcoat, shirt, tie and trousers. */
   'full-suit': {
     model: '/assets/garments/full-suit.glb',
     liftedFrom: 'banker',
     slots: ['body', 'legs'],
+    released: false,
+  },
+  /*
+   * Bare feet, off the Shopkeeper. Worn in the feet slot by a raccoon whose
+   * model has shoes on: his own shoes stop being drawn (`meshParts.ts`) and
+   * these stand in their place, since there is no foot inside a modelled shoe.
+   */
+  [BARE_FEET]: {
+    model: '/assets/garments/bare-feet.glb',
+    liftedFrom: 'shopkeeper',
+    slots: ['feet'],
     released: false,
   },
 };
@@ -68,6 +82,8 @@ export const LIFTED_FITS: Readonly<Record<string, readonly CharacterId[]>> = {
     'musician',
     'techbro',
   ],
+  /* Whoever has a list of his own shoes' triangles to leave out (`MESH_PARTS`). */
+  [BARE_FEET]: ['student'],
 };
 
 /** Whether a lifted garment may be shown, sold or worn on this raccoon. Not lifted: no say. */

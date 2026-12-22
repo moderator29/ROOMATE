@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 import { createReadStream, existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { sharedAs } from './src/site/copy/share.ts';
+import { sharedAs, siteAddress } from './src/site/copy/share.ts';
 import { SITE_PAGES } from './src/site/siteRoute.ts';
 import { WORKTREE_META, worktreeId } from '../../tools/dev/worktree.ts';
 
@@ -87,7 +87,8 @@ const input = {
  * So: with `VITE_SITE_URL` set at build time, the image becomes absolute and
  * the page gains an `og:url`. Without it nothing changes, because a half-made
  * absolute URL built from a guessed domain would be worse than the relative
- * one. The variable is in `.env.example`, empty, for whoever deploys.
+ * one. The variable is in `.env.example`, empty, for whoever deploys; on
+ * Vercel the project's own address stands in for it (`siteAddress`).
  */
 function absoluteShareCard(): Plugin {
   return {
@@ -95,7 +96,7 @@ function absoluteShareCard(): Plugin {
     transformIndexHtml: {
       order: 'post',
       handler(html: string): string {
-        const site = process.env['VITE_SITE_URL']?.trim().replace(/\/$/, '');
+        const site = siteAddress(process.env);
         if (!site) return html;
         return html
           .replaceAll('content="/share/', `content="${site}/share/`)

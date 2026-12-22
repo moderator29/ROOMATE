@@ -33,6 +33,8 @@ export interface ShelfOfGoods {
   readonly label: string;
   readonly line: string;
   readonly items: readonly Buyable[];
+  /** Never more than one board of these: what does not fit leads the next shelf. */
+  readonly oneBoard?: boolean;
 }
 
 export interface ShelvesProps {
@@ -48,6 +50,22 @@ export interface ShelvesProps {
 function layout(width: number, big: boolean, tall: number): { many: number; slot: ShelfSlot } {
   const many = big ? Math.max(2, Math.round(width / 190)) : Math.max(3, Math.round(width / 132));
   return { many, slot: { width: Math.floor(width / many), height: tall } };
+}
+
+/** The shelves as this width can hold them: a short list never spills on to a bare second board. */
+function put(
+  shelves: readonly ShelfOfGoods[],
+  width: number,
+  tall: number,
+): readonly ShelfOfGoods[] {
+  const [first, next, ...rest] = shelves;
+  if (first?.oneBoard !== true || next === undefined) return shelves;
+  const { many } = layout(width, false, tall);
+  return [
+    { ...first, items: first.items.slice(0, many) },
+    { ...next, items: [...first.items.slice(many), ...next.items] },
+    ...rest,
+  ];
 }
 
 function Good({
@@ -281,6 +299,10 @@ export function Shelves({ shelves, ...rest }: ShelvesProps): React.JSX.Element {
       watch.disconnect();
     };
   }, []);
+  const standing = useMemo(
+    () => (room === null ? [] : put(shelves, room.width, room.tall)),
+    [shelves, room],
+  );
   return (
     <div
       className={styles.wall}
@@ -290,7 +312,7 @@ export function Shelves({ shelves, ...rest }: ShelvesProps): React.JSX.Element {
     >
       {room === null
         ? null
-        : shelves.map((shelf, at) => (
+        : standing.map((shelf, at) => (
             <Shelf
               key={shelf.id}
               shelf={shelf}

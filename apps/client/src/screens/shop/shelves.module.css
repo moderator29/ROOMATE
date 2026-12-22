@@ -130,7 +130,7 @@
   justify-items: center;
   gap: 3px;
   margin: -5px 3px var(--rm-sp-3);
-  padding: 0 2px;
+  padding: 0 var(--rm-sp-1);
   border-radius: var(--rm-r-s);
   background: var(--rm-surface-raised);
   color: var(--rm-text);

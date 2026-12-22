@@ -140,6 +140,20 @@ for (const [width, height] of SIZES) {
       });
       await expect(flight).toHaveCount(0);
       await shoot('sold');
+      /* A second tin on a held clock, let go a little at a time: the purse counting down. */
+      await page.clock.install();
+      await page.clock.pauseAt(Date.now() + 60_000);
+      await page.getByTestId('shop-confirm').click();
+      const paid = Number(await page.getByTestId('shop-purse').innerText());
+      const seen = [paid];
+      for (const at of [1, 2, 3, 4]) {
+        await page.clock.runFor(at === 4 ? 700 : 90);
+        seen.push(Number(await page.getByTestId('shop-purse').innerText()));
+        await shoot(`count-${String(at)}`);
+      }
+      await page.clock.resume();
+      expect(seen.at(-1)).toBe(6);
+      expect([...seen].sort((a, b) => b - a)).toEqual(seen);
       await page.getByRole('tab', { name: 'For the flat' }).click();
       await drawn(page);
       await page.getByTestId('shop-buy-laundry-basket').click();

@@ -56,9 +56,18 @@ const REACH = 0.05;
 const EYE = { from: [-0.02, 1.04, 1.53] as const, at: [-0.02, 0.87, 0] as const, fov: 48 };
 /** Narrower than this the eye steps back, so he and the thing still fit across. */
 const NARROW = 1.24;
+/** How far it looks up for each step back, so the counter stays the foot of the picture. */
+const LIFT = 0.17;
 
-/** Wider than this there is empty wall to the left of him. */
-const WIDE_ROOM = 1.6;
+/**
+ * Where the neon hangs, across and up, clear of what he says: the other side
+ * of him in a wide picture, over his words in a tall one, and on a phone
+ * where his words cover it whole and leave it when they go.
+ */
+function neonAt(aspect: number): readonly [number, number] {
+  if (aspect > 1.6) return [-1.22, 1.24];
+  return aspect < 1 ? [0.5, 1.6] : [0.42, 1.24];
+}
 
 /** What he keeps at his back, left to right. All of it is on sale below. */
 const STOCK: readonly (readonly [id: string, x: number])[] = [
@@ -261,8 +270,8 @@ function Lamp({ still }: { readonly still: boolean }): React.JSX.Element {
   });
   return (
     <group ref={swing} position={SET.lamp}>
-      <mesh position={[0, -0.13, 0]}>
-        <cylinderGeometry args={[0.003, 0.003, 0.26, 6]} />
+      <mesh position={[0, 0.54, 0]}>
+        <cylinderGeometry args={[0.003, 0.003, 1.6, 6]} />
         <meshStandardMaterial color={SHOP_PAINT.ink} roughness={0.5} />
       </mesh>
       <mesh position={[0, -0.28, 0]}>
@@ -379,8 +388,7 @@ function HouseRule(): React.JSX.Element | null {
 function Neon({ still }: { readonly still: boolean }): React.JSX.Element | null {
   const [sign, setSign] = useState<CanvasTexture | null>(null);
   const glass = useRef<MeshBasicMaterial>(null);
-  /* Where there is wall to spare it hangs the other side of him, clear of what he says. */
-  const wide = useThree((state) => state.size.width / state.size.height > WIDE_ROOM);
+  const place = useThree((state) => neonAt(state.size.width / state.size.height));
   useEffect(() => {
     let live = true;
     let made: CanvasTexture | null = null;
@@ -429,7 +437,7 @@ function Neon({ still }: { readonly still: boolean }): React.JSX.Element | null 
   });
   if (sign === null) return null;
   return (
-    <mesh position={[wide ? -1.22 : 0.42, wide ? 1.24 : 1.16, SET.wall + 0.03]}>
+    <mesh position={[place[0], place[1], SET.wall + 0.03]}>
       <planeGeometry args={[0.58, 0.16]} />
       <meshBasicMaterial ref={glass} map={sign} transparent depthWrite={false} toneMapped={false} />
     </mesh>
@@ -480,8 +488,10 @@ function Eye(): null {
     /* Narrower than a phone upright, step back until both still fit across. */
     const back = Math.max(1, NARROW / aspect);
     const [x, y, z] = EYE.from;
-    camera.position.set(x, EYE.at[1] + (y - EYE.at[1]) * back, z * back);
-    camera.lookAt(...EYE.at);
+    const [aimX, aimY, aimZ] = EYE.at;
+    const lift = (back - 1) * LIFT;
+    camera.position.set(x, aimY + (y - aimY) * back + lift, z * back);
+    camera.lookAt(aimX, aimY + lift, aimZ);
     invalidate();
   }, [camera, size.width, size.height, invalidate]);
   return null;

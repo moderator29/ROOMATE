@@ -1,6 +1,8 @@
 /* The shop's layout. Every colour, size and curve is a kit token. */
 
 .screen {
+  /* Beside the shelves, the counter and the header over it are one width. */
+  --counter-side: clamp(0px, 44%, 480px);
   position: absolute;
   inset: 0;
   display: flex;
@@ -92,7 +94,12 @@
   }
 
   .header {
-    width: 44%;
-    max-width: 480px;
+    width: var(--counter-side);
+  }
+}
+
+@media (min-width: 1000px) and (min-height: 561px) and (orientation: landscape) {
+  .screen {
+    --counter-side: clamp(0px, 48%, 640px);
   }
 }

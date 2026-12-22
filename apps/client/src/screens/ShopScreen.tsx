@@ -117,6 +117,7 @@ export function ShopScreen(): React.JSX.Element {
         label: t(now.hungry ? 'shop.now.hungry' : 'shop.now.fed'),
         line: t(now.hungry ? 'shop.now.hungry.line' : 'shop.now.fed.line'),
         items: now.items,
+        oneBoard: true,
       },
       { ...open, items: open.items.filter((item) => !first.has(item.id)) },
     ];

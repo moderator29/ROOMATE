@@ -22,9 +22,9 @@ Pictures: `docs/screens/t22-motion/audit/sleep-before-quarter-390x844.jpg`, `sle
 
 Pictures: `docs/screens/t22-motion/sleep/` (`sleep-after-quarter-390x844.jpg` at the before framing; `sleep-after-close-<who>-390x844.jpg` closer, for the Boss, the Student and, from the far side of the bed, the Bill Payer; `sleep-after-flat-<who>-390x844.jpg` in Flat 3B).
 
-Turn his back to the bed, crouch, up onto the edge with his legs over the side, a stretch, a paw planted towards the pillow, over onto his side as the legs come up, curl, his paw brings the bedding from his hips to his chest, head into the pillow. Asleep: on his side facing the room, knees up, paws by his face, breathing, a shift every twelve seconds. Waking is the same path back: he sits on the edge, stretches, drops to the floor and stands beside the bed. A change of mind half way runs back from where he is.
+Three planted steps round to turn his back to the bed while the duvet is turned back to the foot; crouch; up onto the very edge with his legs over the side; a stretch; a paw planted towards the pillow; legs up; down onto an elbow; head to the pillow, on his side with his face a little up; his paw brings the duvet from his hips to his chest. Asleep: knees up, paws by his face, breathing, a shift every twelve seconds. Waking is the same path back: the duvet goes back, he sits on the edge, stretches, drops to the floor, steps round and stands beside a made bed. A change of mind half way runs back from where he is.
 
-Still wrong: listed in the report of the day; the short version is the bed prop's own duvet staying made under the drawn one, the play camera's framing of a bed at 390x844 (lane `controls`), and no walking steps in the last half metre to the bedside.
+Still wrong: listed in the report of the day.
 
 ## The rest, as found (not yet fixed)
 

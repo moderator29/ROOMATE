@@ -10,8 +10,10 @@ What, why, size, and where it stands. Newest at the bottom of each part.
 | Body placed from its own bones on floor, mattress and pillow | One offset cannot fit nineteen bodies and every bed height | 1 day | built |
 | The bed's own bedding pulled to his chest by his paw, head and paws in view | A cover over everything hid the one thing worth watching | half a day | built |
 | Nobody born asleep gets up invisible | The cut under the cover was taken from a late model's fade-in copies | 2 hours | built |
-| The bed turns its own modelled duvet back when somebody is in it | Today a second cover in the same colours is drawn over the made one; the bed model needs its duvet as its own node to hide | 1 day, with lane `world` | next |
-| The pillow's height in the rest frame | The head is rested on a guessed 7 cm | 1 hour, lane `bodies` | next |
+| One duvet: the bed's own, turned back, then pulled to his chest | Two covers on one bed read as a trick | 1 day, with lane `world` | built |
+| An elbow beat before the pillow, face kept up | Tipping straight over read as a fall | half a day | built |
+| Planted, stepping feet round to the bedside (`footPlant.ts`) | The last half metre was a slide | 1 day | built |
+| The turned-back duvet as a real fold (a thick roll at the foot) and left rumpled after | Today its turned edge is a plain cut edge and the bed remakes itself | 1 day | next |
 | The camera frames the sleeper, not the spot he stood on | At 390x844 the play camera sits on the bedside and the blanket fills the screen | half a day, lane `controls` | next |
 | Sunglasses pushed up or put on the bedside table in bed | A small true thing; they are part of the Boss's model today, so it needs the accessory as its own node | half a day | needs a model change |
 | Sleeping turned the other way now and then, and on his back for some characters | Everybody asleep alike reads as a rule | 1 day | next |

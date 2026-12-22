@@ -20,12 +20,10 @@ import type { Motion } from '../../scene/motion.ts';
 import { StreetCostProbe } from '../StreetCostProbe.tsx';
 import { weatherToday } from '../weatherNow.ts';
 import { winterAsked } from '../winter/season.ts';
-import { greenCameraBlockers, floorAt, greenObstacles } from './greenPlan.ts';
+import { greenCameraBlockers, greenObstacles, standAt } from './greenPlan.ts';
 import { GreenScene } from './GreenScene.tsx';
 
 const AIM = 0.6;
-/** The gravel lies this far over the lawn. */
-const PATH = 0.05;
 
 export interface GreenPlayProps {
   readonly characterId: CharacterId;
@@ -59,7 +57,7 @@ export function GreenPlay({
   const viewerRef = useRef({ x: start.x, z: start.z });
   /* The park has a rise in it: he is lifted to the ground he stands on. */
   const lift = useRef<Group>(null);
-  const ground = useMemo(() => floorAt(start.x, start.z) + PATH, [start.x, start.z]);
+  const ground = useMemo(() => standAt(start.x, start.z), [start.x, start.z]);
   const viewer = useMemo(() => ({ x: start.x, z: start.z }), [start.x, start.z]);
   const onMove = useCallback(
     (state: MoverState) => {
@@ -71,7 +69,7 @@ export function GreenPlay({
       viewerRef.current.x = state.x;
       viewerRef.current.z = state.z;
       focusRef.current[0] = state.x;
-      const here = floorAt(state.x, state.z) + PATH;
+      const here = standAt(state.x, state.z);
       if (lift.current !== null) lift.current.position.y = here;
       focusRef.current[1] = here + AIM;
       focusRef.current[2] = state.z;

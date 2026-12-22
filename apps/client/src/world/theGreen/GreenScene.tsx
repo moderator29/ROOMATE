@@ -21,6 +21,7 @@ import { winterAsked } from '../winter/season.ts';
 import { Winter } from '../winter/Winter.tsx';
 import { addBoathouse } from './boathouse.ts';
 import { emptyKit, stand } from './build.ts';
+import { CafeLight } from './CafeLight.tsx';
 import { GrassNear } from './GrassNear.tsx';
 import { CASTS, GREEN_KEYS, greenMaterials, lightMaterials, mirrors } from './greenMaterials.ts';
 import { GreenLife } from './GreenLife.tsx';
@@ -83,7 +84,7 @@ function useLand(night: number, winter: boolean): React.JSX.Element {
             geometry={geometry}
             material={materials[key]}
             castShadow={CASTS.has(key)}
-            receiveShadow={key !== 'glow' && key !== 'glass' && key !== 'ice'}
+            receiveShadow={key !== 'glow' && key !== 'shade' && key !== 'glass' && key !== 'ice'}
           />
         ),
       )}
@@ -167,6 +168,7 @@ export function GreenScene({
       ) : (
         <GrassNear viewerRef={here} />
       )}
+      <CafeLight night={night} />
       <Smoke plumes={plumes} night={night} />
       <GreenLife secondsRef={seconds} viewerRef={here} shadows={shadows} winter={winter} />
       {raccoon === null ? null : (

@@ -27,7 +27,7 @@ import {
 } from '@roomate/content';
 import { Batch } from '../districts/batch.ts';
 import { hash2 } from '../districts/noise.ts';
-import { rod } from './boathouse.ts';
+import { rod } from './joinery.ts';
 import { stand, type Kit } from './build.ts';
 import { BEDS, beside, BOARD, groundAt, RUG } from './greenPlan.ts';
 import { SIGN_UV } from './greenMaterials.ts';

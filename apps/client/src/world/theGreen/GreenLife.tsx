@@ -19,6 +19,9 @@ import {
   GREEN_PLAN,
   GREEN_TUBS,
   GREEN_WINTER,
+  GREEN_CAFE,
+  KEEPER_WORKWEAR,
+  WORKWEAR,
   type TubPaint,
 } from '@roomate/content';
 import type { CrowdPerson } from '@roomate/sim';
@@ -31,6 +34,8 @@ import {
   floorAt,
   greenPeople,
   groundAt,
+  house,
+  indoors,
   onLoop,
   patrolAt,
   queueAt,
@@ -77,7 +82,9 @@ export function GreenLife({
       const placed: Moving[] = placePeople('the-green', spots);
       const first = GREEN_TUBS.length + WALKERS.length;
       placed.forEach((person, i) => {
-        person.floorY = i < GREEN_TUBS.length ? LEVEL : (still[i - first]?.floorY ?? 0);
+        const spot = still[i - first];
+        person.floorY = i < GREEN_TUBS.length ? LEVEL : (spot?.floorY ?? 0);
+        if (spot?.keeps === true) person.workwear = WORKWEAR[KEEPER_WORKWEAR];
       });
       return placed;
     }, [still]),
@@ -101,7 +108,7 @@ export function GreenLife({
     const ducks = new InstancedMesh(
       duckGeometry(),
       material,
-      Math.max(DUCK_COUNT + GREEN_PATROL.count, GREEN_WINTER.queue.ducks),
+      Math.max(DUCK_COUNT + GREEN_PATROL.count, GREEN_WINTER.queue.ducks + 1),
     );
     ducks.frustumCulled = false;
     ducks.castShadow = shadows;
@@ -131,6 +138,19 @@ export function GreenLife({
     }),
     [],
   );
+  /** The one who left the queue and came in: its back to everyone, shuffling from foot to foot at the stove. */
+  function warmItself(t: number, index: number): void {
+    const h = house();
+    const at = h.world(...GREEN_CAFE.duck.at);
+    const shuffle = Math.sin(t * 2.6);
+    work.q.setFromEuler(work.e.set(0, h.turn + Math.PI + shuffle * 0.16, shuffle * 0.1));
+    work.m.compose(
+      work.at.set(at.x, GREEN_PLAN.boathouse.floor + 0.17 + Math.abs(shuffle) * 0.01, at.z),
+      work.q,
+      work.size.setScalar(1.2),
+    );
+    made.ducks.setMatrixAt(index, work.m);
+  }
   /** The queue for the hole: shuffling up, bathing, or hurrying back with wet feet. */
   function waitTheirTurn(t: number): void {
     queueAt(t).forEach((duck, i) => {
@@ -154,7 +174,8 @@ export function GreenLife({
       work.m.compose(work.at.set(duck.x, y, duck.z), work.q, work.size.setScalar(size));
       made.ducks.setMatrixAt(i, work.m);
     });
-    made.ducks.count = GREEN_WINTER.queue.ducks;
+    warmItself(t, GREEN_WINTER.queue.ducks);
+    made.ducks.count = GREEN_WINTER.queue.ducks + 1;
     made.ducks.instanceMatrix.needsUpdate = true;
   }
 
@@ -236,13 +257,15 @@ export function GreenLife({
       {winter ? (
         <Breath
           heads={() =>
-            people.current.map((p) => ({
-              id: p.id,
-              x: p.x,
-              y: p.floorY ?? 0,
-              z: p.z,
-              facing: p.facing,
-            }))
+            people.current
+              .filter((p) => !indoors(p.x, p.z))
+              .map((p) => ({
+                id: p.id,
+                x: p.x,
+                y: p.floorY ?? 0,
+                z: p.z,
+                facing: p.facing,
+              }))
           }
           viewerRef={viewerRef}
         />

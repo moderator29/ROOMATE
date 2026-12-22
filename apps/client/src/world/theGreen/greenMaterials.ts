@@ -18,12 +18,14 @@ import {
 import {
   GREEN_BOARDS,
   GREEN_CAFE_NAME,
+  GREEN_CAFE_WORDS,
   GREEN_COLOURS,
   GREEN_SURFACES,
   GREEN_WINTER,
   KERB_SNOW,
   type GreenSurfaceId,
 } from '@roomate/content';
+import { keepRoomLight } from './roomLight.ts';
 import { trackMaterial } from './tracks.ts';
 import { addSnowGrain } from '../winter/snowGrain.ts';
 import {
@@ -74,6 +76,9 @@ export type GreenKey =
   /** Indoors: no snow ever lies on it. */
   | 'hall'
   | 'hallPlanks'
+  | 'hallMetal'
+  /** The soft shade under furniture. */
+  | 'shade'
   /** Things on top of the snow, which it does not cover. */
   | 'crisp'
   | 'snow'
@@ -94,6 +99,8 @@ export const GREEN_KEYS: readonly GreenKey[] = [
   'detail',
   'hall',
   'hallPlanks',
+  'hallMetal',
+  'shade',
   'crisp',
   'snow',
   'ice',
@@ -125,6 +132,8 @@ export const SIGN_UV = {
   park: [0, 0.25, 0.5, 0.75],
   tubs: [0.5, 0.5, 1, 0.75],
   menu: [0.5, 0.25, 0.75, 0.5],
+  dry: [0.75, 0.375, 1, 0.5],
+  tub: [0.75, 0.25, 1, 0.375],
   band: [0, 0.125, 0.5, 0.25],
   bath: [0.5, 0, 1, 0.25],
 } as const satisfies Readonly<Record<string, readonly [number, number, number, number]>>;
@@ -196,12 +205,24 @@ function paintSigns(g: CanvasRenderingContext2D, size: number, winter: boolean):
   g.fillStyle = '#4b4238';
   g.font = `700 ${String(q * 0.2)}px ${FONT}`;
   g.fillText(GREEN_BOARDS.bath[1], q * 3, q * 3.76);
+  /* Two lines on a card: the dry biscuit's, and the retired tub's. */
+  const card = (top: number, ground: string, ink: string, words: readonly string[]): void => {
+    g.fillStyle = ground;
+    g.fillRect(q * 3, top, q, q / 2);
+    g.fillStyle = ink;
+    g.font = `800 ${String(q * 0.15)}px ${FONT}`;
+    g.fillText(words[0] ?? '', q * 3.5, top + q * 0.18);
+    g.font = `700 ${String(q * 0.085)}px ${FONT}`;
+    g.fillText(words[1] ?? '', q * 3.5, top + q * 0.36);
+  };
+  card(q * 2, '#f7efdc', '#a5432f', GREEN_CAFE_WORDS.dry);
+  card(q * 2.5, '#2b5145', '#f8edd2', GREEN_CAFE_WORDS.tub);
   /* The chalk menu. */
   g.fillStyle = '#26302c';
   g.fillRect(q * 2, q * 2, q, q);
   g.fillStyle = '#efe9d8';
   g.font = `700 ${String(q * 0.13)}px ${FONT}`;
-  ['Tea, hot', 'Tea, regretted', 'Biscuit, damp', 'Biscuit, very'].forEach((line, i) => {
+  GREEN_CAFE_WORDS.menu.forEach((line, i) => {
     g.fillText(line, q * 2.5, q * (2.22 + i * 0.19));
   });
 }
@@ -235,11 +256,27 @@ function bareOfSnow<T extends MeshStandardMaterial>(material: T): T {
   return material;
 }
 
-/** Indoors: the pendants are always on, and the whole room is a little their colour. */
-function lampLit(material: MeshStandardMaterial): MeshStandardMaterial {
-  material.emissive.set('#ff9d4d');
-  material.emissiveIntensity = HALL_LAMPS.day;
-  return material;
+/** White in the middle, falling away to nothing: the shade under a thing's feet. */
+function softSquare(): CanvasTexture {
+  const size = 64;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const g = canvas.getContext('2d');
+  const image = g?.createImageData(size, size);
+  if (g !== null && image !== undefined) {
+    const edge = (t: number): number => {
+      const k = Math.min(1, Math.min(t, 1 - t) / 0.42);
+      return k * k * (3 - 2 * k);
+    };
+    for (let y = 0; y < size; y++)
+      for (let x = 0; x < size; x++) {
+        const v = 255 * edge((x + 0.5) / size) * edge((y + 0.5) / size);
+        image.data.set([v, v, v, 255], (y * size + x) * 4);
+      }
+    g.putImageData(image, 0, 0);
+  }
+  return new CanvasTexture(canvas);
 }
 
 /** Lying snow with the street's own grain in it (`winter/snowGrain.ts`). */
@@ -331,8 +368,28 @@ export function greenMaterials(winter: boolean): GreenMaterials {
     planks: wearing('planks', '#e2c79c', 0.82, 0.9),
     plain,
     detail: plain,
-    hall: lampLit(bareOfSnow(new MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }))),
-    hallPlanks: lampLit(bareOfSnow(wearing('planks', '#e2c79c', 0.82, 0.9))),
+    hall: keepRoomLight(
+      bareOfSnow(
+        new MeshStandardMaterial({ vertexColors: true, roughness: 0.5, side: DoubleSide }),
+      ),
+      'hall',
+    ),
+    hallPlanks: keepRoomLight(bareOfSnow(wearing('planks', '#f0d9b4', 0.62, 0.9)), 'planks'),
+    hallMetal: keepRoomLight(
+      bareOfSnow(
+        new MeshStandardMaterial({ vertexColors: true, roughness: 0.28, metalness: 0.85 }),
+      ),
+      'metal',
+    ),
+    shade: new MeshBasicMaterial({
+      color: '#1a0f08',
+      alphaMap: softSquare(),
+      transparent: true,
+      opacity: 0.62,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+    }),
     crisp: indoors,
     snow: snowMaterial(),
     tracks: trackMaterial(),
@@ -350,16 +407,9 @@ export function greenMaterials(winter: boolean): GreenMaterials {
   };
 }
 
-/** How much the cafe's own lamps light its room, by day and after dark. */
-const HALL_LAMPS = { day: 0.16, night: 0.4 } as const;
-
 /** Lamps, lit rooms and boards come up with the dark. */
 export function lightMaterials(m: GreenMaterials, night: number): void {
   m.glow.color = new Color('#ffffff').multiplyScalar(0.85 + night * 1.9);
-  for (const room of [m.hall, m.hallPlanks]) {
-    if (room instanceof MeshStandardMaterial)
-      room.emissiveIntensity = HALL_LAMPS.day + (HALL_LAMPS.night - HALL_LAMPS.day) * night;
-  }
   if (m.signs instanceof MeshStandardMaterial) {
     m.signs.emissive.set('#ffffff');
     m.signs.emissiveIntensity = night * 0.45;

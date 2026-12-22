@@ -6,23 +6,17 @@
  * right as it looks.
  */
 
-import {
-  Color,
-  CylinderGeometry,
-  ExtrudeGeometry,
-  Path,
-  Shape,
-  SphereGeometry,
-  TorusGeometry,
-  Vector3,
-} from 'three';
-import { GREEN_COLOURS, GREEN_JETTY, GREEN_PLAN, GREEN_SEAT } from '@roomate/content';
+import { Color, CylinderGeometry, SphereGeometry } from 'three';
+import { GREEN_CAFE, GREEN_COLOURS, GREEN_JETTY, GREEN_PLAN, GREEN_SEAT } from '@roomate/content';
 import { wire } from '../districts/utility.ts';
 import type { Kit } from './build.ts';
+import { addCafe } from './cafe.ts';
 import { DECK_TABLES } from './greenPlan.ts';
 import { SIGN_UV } from './greenMaterials.ts';
+import { glaze, rod, slab, wall, type At, type Hole } from './joinery.ts';
 
 const B = GREEN_PLAN.boathouse;
+const PANES = GREEN_CAFE.backWindows;
 const TRIM = new Color(GREEN_COLOURS.trim);
 const FRAME = new Color(GREEN_COLOURS.frame);
 const WHITE = new Color('#ffffff');
@@ -33,129 +27,6 @@ const LAMP = new Color(GREEN_COLOURS.lamp);
 const CREAM = new Color('#f4ead2');
 const RED = new Color('#bf4a36');
 const STONE = new Color('#cfc6b4');
-
-type At = readonly [number, number, number];
-
-/** A round post or rail between two points. */
-export function rod(
-  b: Kit['plain'],
-  from: At,
-  to: At,
-  radius: number,
-  colour: Color,
-  sides = 8,
-): void {
-  const a = new Vector3(...from);
-  const z = new Vector3(...to);
-  const dir = z.clone().sub(a);
-  const g = new CylinderGeometry(radius, radius, dir.length(), sides, 1);
-  g.rotateX(Math.PI / 2);
-  g.lookAt(dir);
-  g.translate((a.x + z.x) / 2, (a.y + z.y) / 2, (a.z + z.z) / 2);
-  b.add(g, colour);
-}
-
-interface Hole {
-  readonly x: number;
-  readonly y: number;
-  readonly w: number;
-  readonly h: number;
-  /** An arched head rather than a square one. */
-  readonly arch?: boolean;
-}
-
-function holePath(h: Hole): Path {
-  const p = new Path();
-  p.moveTo(h.x - h.w / 2, h.y);
-  p.lineTo(h.x + h.w / 2, h.y);
-  p.lineTo(h.x + h.w / 2, h.y + h.h);
-  if (h.arch === true) p.absarc(h.x, h.y + h.h, h.w / 2, 0, Math.PI, false);
-  p.lineTo(h.x - h.w / 2, h.y + h.h);
-  p.lineTo(h.x - h.w / 2, h.y);
-  return p;
-}
-
-const THICK = 0.18;
-
-/** A boarded wall with real openings, standing on the floor and facing +z before it is turned. */
-function wall(
-  kit: Kit,
-  outline: readonly (readonly [number, number])[],
-  holes: readonly Hole[],
-  at: At,
-  turn: number,
-): void {
-  const shape = new Shape();
-  outline.forEach(([x, y], i) => {
-    if (i === 0) shape.moveTo(x, y);
-    else shape.lineTo(x, y);
-  });
-  shape.closePath();
-  shape.holes = holes.map(holePath);
-  const g = new ExtrudeGeometry(shape, { depth: THICK, bevelEnabled: false, curveSegments: 10 });
-  g.translate(0, 0, -THICK);
-  g.rotateY(turn);
-  g.translate(...at);
-  kit.boards.add(g, WHITE);
-}
-
-/** The frame, bars, sill and glass that fill a hole in a wall. */
-function glaze(
-  kit: Kit,
-  h: Hole,
-  across: number,
-  up: number,
-  at: At,
-  turn: number,
-  sill = true,
-): void {
-  const sin = Math.sin(turn);
-  const cos = Math.cos(turn);
-  const put = (b: Kit['plain'], x: number, y: number, z: number, size: At, colour: Color): void => {
-    b.box([at[0] + x * cos + z * sin, at[1] + y, at[2] - x * sin + z * cos], size, colour, turn);
-  };
-  const t = 0.09;
-  for (const side of [-1, 1] as const) {
-    put(kit.plain, h.x + side * (h.w / 2 - t / 2), h.y + h.h / 2, 0.02, [t, h.h, 0.12], TRIM);
-  }
-  put(kit.plain, h.x, h.y + h.h - t / 2, 0.02, [h.w, t, 0.12], TRIM);
-  put(kit.plain, h.x, h.y + t / 2, 0.02, [h.w, t, 0.12], TRIM);
-  for (let i = 1; i < across; i++) {
-    put(
-      kit.plain,
-      h.x - h.w / 2 + (h.w * i) / across,
-      h.y + h.h / 2,
-      -0.05,
-      [0.045, h.h, 0.05],
-      FRAME,
-    );
-  }
-  for (let i = 1; i < up; i++) {
-    put(kit.plain, h.x, h.y + (h.h * i) / up, -0.05, [h.w, 0.045, 0.05], FRAME);
-  }
-  if (sill) put(kit.plain, h.x, h.y - 0.05, 0.08, [h.w + 0.24, 0.08, 0.26], FRAME);
-  kit.glass.quad(
-    [at[0] + h.x * cos - 0.06 * sin, at[1] + h.y + h.h / 2, at[2] - h.x * sin - 0.06 * cos],
-    h.w,
-    h.h,
-    turn,
-  );
-  if (h.arch === true) {
-    const rim = new TorusGeometry(h.w / 2 - 0.02, 0.06, 6, 20, Math.PI);
-    rim.translate(h.x, h.y + h.h, 0.02);
-    rim.rotateY(turn);
-    rim.translate(...at);
-    kit.plain.add(rim, TRIM);
-    const pane = new CylinderGeometry(h.w / 2, h.w / 2, 0.01, 20, 1, false, -Math.PI / 2, Math.PI);
-    pane.rotateX(-Math.PI / 2);
-    pane.rotateZ(Math.PI);
-    pane.scale(1, -1, 1);
-    pane.translate(h.x, h.y + h.h, -0.06);
-    pane.rotateY(turn);
-    pane.translate(...at);
-    kit.glass.add(pane);
-  }
-}
 
 /** A round cafe table with a cloth's edge, and two stools, cut for raccoons. */
 export function cafeTable(kit: Kit, x: number, y: number, z: number, parasol: Color | null): void {
@@ -348,29 +219,6 @@ function roof(kit: Kit): void {
   }
 }
 
-/** A slab lying along z, tipped about z by `tilt`, its middle at a point. */
-function slab(
-  long: number,
-  thick: number,
-  wide: number,
-  tilt: number,
-  x: number,
-  y: number,
-  z: number,
-): ExtrudeGeometry {
-  const s = new Shape();
-  s.moveTo(-wide / 2, -thick / 2);
-  s.lineTo(wide / 2, -thick / 2);
-  s.lineTo(wide / 2, thick / 2);
-  s.lineTo(-wide / 2, thick / 2);
-  s.closePath();
-  const g = new ExtrudeGeometry(s, { depth: long, bevelEnabled: false });
-  g.translate(0, 0, -long / 2);
-  g.rotateZ(-tilt);
-  g.translate(x, y, z);
-  return g;
-}
-
 function deck(kit: Kit, winter: boolean): void {
   const w = B.deck.width;
   const d = B.deck.depth;
@@ -521,71 +369,6 @@ function deck(kit: Kit, winter: boolean): void {
   }
 }
 
-/** What is seen through the glass: a counter and its shelves, tables, lamps, a stove. */
-function inside(kit: Kit): void {
-  const y = B.floor;
-  const w = B.width / 2 - THICK;
-  kit.hallPlanks.box([0, y - 0.05, -B.depth / 2], [B.width - 0.1, 0.1, B.depth - 0.1], WHITE);
-  /* Panelled inner faces, so the room is a room and not the back of its boards. */
-  const lining = new Color('#dfd2b4');
-  for (const s of [-1, 1] as const) {
-    kit.hall.box([s * (w - 0.02), y + 0.45, -B.depth / 2], [0.05, 0.9, B.depth - 0.4], TRIM);
-  }
-  kit.hall.box([0, y + 1.65, -B.depth + THICK + 0.03], [w * 2, 3.3, 0.05], lining);
-  /* The counter across the back: top 0.80, a front in panels, a glass case of biscuits. */
-  const cz = -B.depth + 2.6;
-  kit.hall.box([0.6, y + 0.38, cz], [4.6, 0.76, 0.6], TRIM);
-  for (let k = 0; k < 6; k++)
-    kit.hall.box([-1.3 + k * 0.76, y + 0.4, cz + 0.31], [0.6, 0.52, 0.03], new Color('#3d7263'));
-  kit.hallPlanks.box([0.6, y + 0.79, cz], [4.8, 0.06, 0.74], OAK);
-  kit.hall.box([-0.7, y + 0.95, cz], [1.2, 0.26, 0.42], CREAM);
-  kit.glass.box([-0.7, y + 1.1, cz], [1.3, 0.6, 0.5]);
-  for (let k = 0; k < 10; k++) {
-    kit.hall.add(
-      new CylinderGeometry(0.05, 0.05, 0.03, 10).translate(
-        -1.15 + (k % 5) * 0.22,
-        y + 1.1,
-        cz + (k > 4 ? 0.1 : -0.08),
-      ),
-      k % 3 === 0 ? BRASS : OAK,
-    );
-  }
-  kit.hall.box([1.7, y + 1.04, cz], [0.7, 0.44, 0.44], new Color('#c9c4bb'));
-  kit.hall.box([1.7, y + 1.29, cz], [0.76, 0.05, 0.48], RED);
-  /* Shelves of cups and jars behind it. */
-  for (let row = 0; row < 3; row++) {
-    kit.hallPlanks.box([0.6, y + 1.3 + row * 0.42, -B.depth + 0.42], [4.4, 0.04, 0.3], OAK);
-    for (let k = 0; k < 13; k++) {
-      const tall = 0.11 + ((k * 5 + row * 3) % 4) * 0.035;
-      kit.hall.add(
-        new CylinderGeometry(0.06, 0.055, tall, 10).translate(
-          -1.4 + k * 0.33,
-          y + 1.32 + row * 0.42 + tall / 2,
-          -B.depth + 0.42,
-        ),
-        [WHITE, RED, new Color('#7ba79a'), BRASS][(k + row) % 4] ?? WHITE,
-      );
-    }
-  }
-  kit.signs.quad([-2.7, y + 1.75, -B.depth + THICK + 0.1], 1, 1, 0, SIGN_UV.menu);
-  /* Four tables down the hall, a pendant over each: the glow that makes the windows warm. */
-  for (const [x, z] of [
-    [-2.5, -2],
-    [2.5, -2],
-    [-2.5, -4.9],
-    [2.5, -4.9],
-  ] as const) {
-    cafeTable({ ...kit, detail: kit.hall }, x, y, z, null);
-    rod(kit.hall, [x, y + 2.2, z], [x, y + 4.4, z], 0.01, DARK, 5);
-    kit.hall.add(new CylinderGeometry(0.06, 0.26, 0.2, 16, 1, true).translate(x, y + 2.16, z), RED);
-    kit.glow.add(new SphereGeometry(0.085, 10, 8).translate(x, y + 2.07, z), LAMP);
-  }
-  /* Tie beams, and a retired tub hung from them. */
-  for (const z of [-1.6, -4.4, -7.2]) {
-    kit.hallPlanks.box([0, y + B.eaves - 0.12, z], [w * 2, 0.2, 0.18], OAK);
-  }
-}
-
 export function addBoathouse(kit: Kit, winter = false): void {
   const w = B.width / 2;
   const rise = w * Math.tan(B.pitch);
@@ -698,6 +481,11 @@ export function addBoathouse(kit: Kit, winter = false): void {
       }
     }
   }
+  /* The landward end is glass too, over the counter: seen from outside its left is the room's right. */
+  const landward: Hole[] = [
+    ...PANES.x.map((x) => ({ x: -x, y: PANES.sill, w: PANES.width, h: PANES.height })),
+    { x: 0, y: top + 0.1, w: 1.9, h: 0.5, arch: true },
+  ];
   wall(
     kit,
     [
@@ -707,11 +495,13 @@ export function addBoathouse(kit: Kit, winter = false): void {
       [0, top + rise],
       [-w, top],
     ],
-    [],
+    landward,
     [0, y, -B.depth],
     Math.PI,
   );
+  for (const h of landward)
+    glaze(kit, h, h.arch === true ? 3 : 2, h.arch === true ? 1 : 3, [0, y, -B.depth], Math.PI);
   roof(kit);
   deck(kit, winter);
-  inside(kit);
+  addCafe(kit, winter);
 }

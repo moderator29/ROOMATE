@@ -7,7 +7,11 @@
  */
 
 import {
+  cafeSeat,
   GREEN_BENCHES,
+  GREEN_CAFE,
+  GREEN_CAFE_STANDS,
+  GREEN_CAFE_TABLES,
   GREEN_DUCKS,
   GREEN_JETTY,
   GREEN_LOOP,
@@ -188,6 +192,27 @@ export function floorAt(x: number, z: number): number {
   if (Math.abs(h.x) < b.deck.width / 2 && h.z > 0 && h.z < b.deck.depth) return b.floor;
   if (onJetty(h)) return b.floor - 0.13;
   return groundAt(x, z);
+}
+
+/** Whether a spot is inside the boathouse's walls. */
+export function indoors(x: number, z: number): boolean {
+  const h = house().local(x, z);
+  const b = G.boathouse;
+  return Math.abs(h.x) < b.width / 2 && h.z <= 0 && h.z > -b.depth;
+}
+
+/** The gravel and the snow lie this far over the ground they are drawn on. */
+const LAID = 0.05;
+
+/** The height his feet are at: on top of what lies on the ground, or on the boards themselves. */
+export function standAt(x: number, z: number): number {
+  const h = house().local(x, z);
+  const b = G.boathouse;
+  const boarded =
+    indoors(x, z) ||
+    (Math.abs(h.x) < b.deck.width / 2 && h.z > 0 && h.z < b.deck.depth) ||
+    onJetty(h);
+  return floorAt(x, z) + (boarded ? 0 : LAID);
 }
 
 /** Where one of a set going round an oval is, and the way it is heading. */
@@ -556,6 +581,8 @@ export interface GreenPerson extends P {
   readonly activity: 'standing' | 'sitting' | 'talking' | 'queuing';
   readonly seatY?: number;
   readonly floorY: number;
+  /** Works here, and wears the apron. */
+  readonly keeps?: boolean;
 }
 
 /** The park's board beside the walk. */
@@ -574,6 +601,32 @@ export const DECK_TABLES: readonly P[] = [
   { x: 1.7, z: 2.3 },
   { x: 4.5, z: 2.9 },
 ];
+
+/** Who is in the cafe: the keeper, someone being served, the bench by the stove, and the taken stools. */
+export function cafePeople(): GreenPerson[] {
+  const h = house();
+  const floorY = G.boathouse.floor;
+  const out: GreenPerson[] = GREEN_CAFE_STANDS.map(({ id, at, look }) => {
+    const spot = { ...h.world(at[0], at[1]), facing: h.turn + look, floorY };
+    return id === 'stove-seat'
+      ? { ...spot, activity: 'sitting', seatY: GREEN_SEAT.top }
+      : { ...spot, activity: 'standing', ...(id === 'keeper' ? { keeps: true } : {}) };
+  });
+  for (const table of GREEN_CAFE_TABLES) {
+    (['left', 'right'] as const).forEach((side, i) => {
+      if (table.taken[i] !== true) return;
+      const { at, look } = cafeSeat(table, side);
+      out.push({
+        ...h.world(...at),
+        facing: h.turn + look,
+        activity: 'sitting',
+        seatY: GREEN_SEAT.top,
+        floorY,
+      });
+    });
+  }
+  return out;
+}
 
 /** Everybody who stays where they are: on the benches, the rug, the deck and the bandstand. */
 export function greenPeople(winter = false): GreenPerson[] {
@@ -634,8 +687,9 @@ export function greenPeople(winter = false): GreenPerson[] {
       });
     }
   });
-  const door = h.world(0.2, 1);
-  out.push({ ...door, facing: h.turn, activity: 'standing', floorY: G.boathouse.floor });
+  const floorY = G.boathouse.floor;
+  out.push({ ...h.world(1.7, 1), facing: h.turn, activity: 'standing', floorY });
+  out.push(...cafePeople());
   return out;
 }
 
@@ -704,17 +758,57 @@ export function greenObstacles(winter = false): Obstacles {
   wall(-w, 0, -w, -b.depth);
   wall(w, 0, w, -b.depth);
   wall(-w, -b.depth, w, -b.depth);
+  /* Indoors: the counter, the stove on its hearth, the bench, the tables and their stools. */
+  const inside = GREEN_CAFE;
+  const [cx, cz] = inside.counter.at;
+  for (const dz of [-0.2, 0.2])
+    wall(
+      cx - inside.counter.width / 2 + 0.1,
+      cz + dz,
+      cx + inside.counter.width / 2 - 0.1,
+      cz + dz,
+    );
+  const [sx, sz] = inside.stove.at;
+  post(h.world(sx, sz), 0.45);
+  post(h.world(sx + 0.9, sz), 0.4);
+  const [bx, bz] = inside.bench.at;
+  wall(bx, bz - inside.bench.long / 2 + 0.1, bx, bz + inside.bench.long / 2 - 0.1);
+  for (const table of GREEN_CAFE_TABLES) {
+    post(h.world(...table.at), 0.34);
+    for (const side of ['left', 'right'] as const) post(h.world(...cafeSeat(table, side).at), 0.12);
+  }
   return { boxes, arena: { ...G.bounds } };
 }
 
-/** What the lens keeps out of: the boathouse, as boxes along its length. */
+/**
+ * What the camera may not pass through: the boathouse's walls, open at the
+ * doors, so the lens follows him in off the deck and stays in the room.
+ */
 export function greenCameraBlockers(): readonly CameraBlocker[] {
   const h = house();
   const b = G.boathouse;
-  return [-1.5, -4, -6.5, -9.2].map((z) => {
-    const p = h.world(0, z);
-    return { minX: p.x - 3.4, maxX: p.x + 3.4, minZ: p.z - 3.4, maxZ: p.z + 3.4, top: b.floor + 6 };
-  });
+  const w = b.width / 2;
+  const out: CameraBlocker[] = [];
+  const run = (ax: number, az: number, bx: number, bz: number): void => {
+    const steps = Math.ceil(Math.hypot(bx - ax, bz - az) / 0.5);
+    for (let i = 0; i <= steps; i++) {
+      const p = h.world(lerp(ax, bx, i / steps), lerp(az, bz, i / steps));
+      const r = 0.12;
+      out.push({
+        minX: p.x - r,
+        maxX: p.x + r,
+        minZ: p.z - r,
+        maxZ: p.z + r,
+        top: b.floor + b.eaves,
+      });
+    }
+  };
+  run(-w, 0, -1.6, 0);
+  run(1.6, 0, w, 0);
+  run(-w, 0, -w, -b.depth);
+  run(w, 0, w, -b.depth);
+  run(-w, -b.depth, w, -b.depth);
+  return out;
 }
 
 /** True where a raccoon would be in the water: not on land, nor the deck. */
@@ -797,7 +891,24 @@ export function greenPlumes(winter: boolean): readonly Plume[] {
       thick: winter ? 0.62 : 0.3,
     },
   ];
+  /* Indoors: the urn, the kettle, and every cup with somebody in front of it. */
+  const [cx, cz] = GREEN_CAFE.counter.at;
+  const [sx, sz] = GREEN_CAFE.stove.at;
+  const steam = (x: number, z: number, y: number, more: Partial<Plume> = {}): void => {
+    const soft = { puffs: 5, life: 2.4, rise: 0.55, size: 0.16, thick: 0.3 };
+    out.push({ ...h.world(x, z), y: b.floor + y, ...soft, ...more });
+  };
+  steam(cx + 1.45, cz, 1.58, { puffs: 9, life: 3.2, rise: 1.1, size: 0.42, thick: 0.42 });
+  steam(sx - 0.1, sz + 0.06, 1.1, { puffs: 7, rise: 0.8, size: 0.26, thick: 0.4 });
+  for (const table of GREEN_CAFE_TABLES) {
+    (['left', 'right'] as const).forEach((side, i) => {
+      if (table.taken[i] !== true) return;
+      const [x, z] = cafeSeat(table, side).at;
+      steam(lerp(table.at[0], x, 0.32), lerp(table.at[1], z, 0.32), GREEN_SEAT.table + 0.08);
+    });
+  }
   if (!winter) return out;
+  for (const [x, z] of GREEN_CAFE.boots) steam(x, z, 0.32, { puffs: 3, thick: 0.18 });
   for (const table of DECK_TABLES) {
     const p = h.world(table.x + 0.2, table.z);
     out.push({ ...p, y: b.floor + 0.68, puffs: 5, life: 2.6, rise: 0.75, size: 0.26, thick: 0.5 });

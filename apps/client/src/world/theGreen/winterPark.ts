@@ -23,7 +23,7 @@ import { GREEN_JETTY, GREEN_PLAN, GREEN_WINTER, greenBearing, greenPoint } from 
 import { hash2 } from '../districts/noise.ts';
 import { bankProfile } from '../winter/kerbSnow.ts';
 import { snowNoise } from '../winter/snowNoise.ts';
-import { rod } from './boathouse.ts';
+import { rod } from './joinery.ts';
 import { adopt, stand, type Kit } from './build.ts';
 import {
   BANDSTAND,

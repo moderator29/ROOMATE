@@ -23,7 +23,7 @@ import { flag, has, launch, seedScript } from '../perf/browser.ts';
 
 const FRAMES = 'window.__roomatePerf?.frames ?? 0';
 const QUIET_MS = 2500;
-const PATIENCE_MS = 100_000;
+const PATIENCE_MS = Number(flag('patience') ?? '100') * 1000;
 /** Fewer triangles than this is the loading card, not a place. */
 const DRAWN_TRIANGLES = 20_000;
 
@@ -93,7 +93,8 @@ async function shoot(browser: Browser, at: string, shot: Shot): Promise<void> {
   const errors: string[] = [];
   const phone = width < 700 || height < 500;
   const context = await browser.newContext({
-    viewport: { width, height },
+    /* Loaded small: the software renderer fills a quarter of the pixels while the place arrives. */
+    viewport: { width: Math.round(width / 2), height: Math.round(height / 2) },
     hasTouch: phone,
     isMobile: phone,
     deviceScaleFactor: 1,
@@ -114,12 +115,19 @@ async function shoot(browser: Browser, at: string, shot: Shot): Promise<void> {
       timeout: 120_000,
     });
     const steady = await arrived(page);
+    await page.setViewportSize({ width, height });
     await frames(page, 6, 30_000);
     const stem = `${at === '' ? 'flat' : at.replaceAll(':', '-')}${shot.suffix}-${width}x${height}`;
 
     if (!has('wide-only')) {
       await page.screenshot({ path: join(shot.out, `${stem}.png`), timeout: 60_000 });
       console.log(`${stem}: ${JSON.stringify(await counted(page))}${steady ? '' : ' NOT STEADY'}`);
+    }
+    if (!steady) {
+      const seen = await page.evaluate(
+        `({ frames: ${FRAMES}, place: document.querySelector('[data-testid=play-screen]')?.getAttribute('data-place') ?? null, canvases: document.querySelectorAll('canvas').length })`,
+      );
+      console.log(`  after ${String(PATIENCE_MS / 1000)} s: ${JSON.stringify(seen)}`);
     }
     if (has('near-only') || !steady) {
       for (const error of [...new Set(errors)].slice(0, 12)) console.log(`  ERROR ${error}`);

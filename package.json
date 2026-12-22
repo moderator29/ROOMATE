@@ -62,6 +62,7 @@
     "perf:frame": "tsx tools/perf/frame.ts",
     "perf:input": "tsx tools/perf/input.ts",
     "perf:memory": "tsx tools/perf/memory.ts",
+    "perf:stalls": "tsx tools/perf/stalls.ts",
     "perf:first-load": "tsx tools/perf/first-load.ts",
     "perf:render": "tsx tools/perf/render.ts",
     "asset:intake": "tsx tools/perf/intake/intake.ts",

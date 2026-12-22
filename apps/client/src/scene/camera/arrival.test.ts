@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CAMERA_ARRIVAL } from '@roomate/content';
 import { type ArrivalClock, arrivalShare, arrivalTurn, stepArrival } from './arrival.ts';
-import { roomVeiled } from './veil.ts';
 
 const Q = CAMERA_ARRIVAL.frontQuarterDegrees;
 
@@ -80,10 +79,5 @@ describe('the clock of the first look', () => {
     stepArrival(clock, 16, false, true);
     expect(clock.leftAtMs).toBe(0);
     expect(stepArrival(clock, CAMERA_ARRIVAL.easeMs, true, false)).toBe(0);
-  });
-
-  it('reads the room as covered only while the curtain is on the page', () => {
-    expect(roomVeiled({ querySelector: () => ({}) as Element })).toBe(true);
-    expect(roomVeiled({ querySelector: () => null })).toBe(false);
   });
 });

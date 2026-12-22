@@ -60,8 +60,8 @@ import { wallFadeAt, wallFadeUniforms } from './camera/wallFade.ts';
 import { keepForeground, stepForegroundFade } from './camera/foregroundFade.ts';
 import { rememberedZoom, rememberZoom } from './camera/zoomMemory.ts';
 import { type ArrivalClock, arrivalTurn, stepArrival } from './camera/arrival.ts';
-import { roomVeiled } from './camera/veil.ts';
 import { playerLoading } from '../perf/playerFirst.ts';
+import { useWorldLoad } from '../perf/worldLoad.ts';
 import { clampPosition, restAt } from '../input/zoomGesture.ts';
 import { useGameStore } from '../game/store.ts';
 import { debugEnabled, perfStats } from '../perf/stats.ts';
@@ -905,7 +905,7 @@ export function CameraRig({
         };
         arrival.current = first;
         /* The hold starts when the veil is off and he is drawn, not at mount. */
-        arrivalSeen.current ||= !playerLoading() && !roomVeiled();
+        arrivalSeen.current ||= !playerLoading() && !useWorldLoad.getState().curtainUp;
         wantedYaw +=
           first.turn * stepArrival(first, delta * 1000, arrivalSeen.current, walkingMs.current > 0);
       }

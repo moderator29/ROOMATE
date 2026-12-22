@@ -215,7 +215,7 @@ export const NEWS = {
       dateTime: '2026-12-16',
       title: 'Sleet comes to the city',
       body: 'Rain and snow now fall together, the streets go wet and grey, and nobody owns the right coat.',
-      image: '/media/clips/snow.webp',
+      image: '/media/landing/hero-wide.webp',
     },
     {
       id: 'travel',

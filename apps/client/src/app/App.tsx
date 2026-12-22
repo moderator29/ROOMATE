@@ -60,6 +60,11 @@ const SeatSheet = lazy(async () => {
   return { default: module.SeatSheet };
 });
 
+const DoorSheet = lazy(async () => {
+  const module = await import('../dev/DoorSheet.tsx');
+  return { default: module.DoorSheet };
+});
+
 const Showcase = lazy(async () => {
   const module = await import('../dev/Showcase.tsx');
   return { default: module.Showcase };
@@ -122,6 +127,14 @@ export function App(): React.JSX.Element {
     return (
       <Suspense fallback={<SceneLoading />}>
         <SeatSheet query={query} />
+      </Suspense>
+    );
+  }
+
+  if (isDev && query.has('doorwalk')) {
+    return (
+      <Suspense fallback={<SceneLoading />}>
+        <DoorSheet query={query} />
       </Suspense>
     );
   }

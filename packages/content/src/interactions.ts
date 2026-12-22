@@ -93,11 +93,11 @@ export const REST = {
    * once people come in several sizes the drop under a seat has to follow
    * the body, so the client works it out from this (`restFit.ts`).
    */
-  /** Sat on a bed's edge, how far in from it his hips are: a thigh less his calf. */
-  lieEdgeInM: 0.12,
   sitHipShare: 0.1935,
   /** How far the hip bone stays above the cushion: the backside under it. */
   sitHipOverSeatM: 0.14,
+  /** Sat on a bed's edge, how far in from it his hips are: a thigh less his calf. */
+  lieEdgeInM: 0.12,
   /**
    * How far the origin floats over a mattress while lying on it. The `lie`
    * clip lays the body out from the root, so this only lifts him clear of

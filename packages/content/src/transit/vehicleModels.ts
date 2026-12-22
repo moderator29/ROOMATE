@@ -17,6 +17,16 @@ import type { VehicleKindId } from './vehicles.js';
 /** Served from `apps/client/public`, streamed after the first screen. */
 export const STREET_CARS_URL = '/assets/library/vehicles/street-cars.glb';
 
+/**
+ * Whether the street fetches and wears them. Off since 22 December 2026: they
+ * were downloaded, 2.6 MB of them, and never once drawn. Their parts are named
+ * `ace11.paint`; the loader takes the dots out of names, and `modelLayer.ts`
+ * looks for them. Before this goes on again: read the names from the real file
+ * in a test, and give them a lighter far level (theirs is 3,000 to 4,500
+ * triangles a car, with eighteen in one view of Market Row).
+ */
+export const STREET_CARS_SERVED: boolean = false;
+
 /** The model each kind wears: the car's name inside the file. */
 export const VEHICLE_MODELS: Partial<Readonly<Record<VehicleKindId, string>>> = {
   compact: 'compact07',

@@ -8,7 +8,7 @@
 
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import type { PlaceCrowdDef } from '@roomate/content';
+import { FLOOR_SHADOW, type PlaceCrowdDef } from '@roomate/content';
 import type { CrowdPerson } from '@roomate/sim';
 import { useGameStore } from '../../game/store.ts';
 import { Crowd } from '../life/Crowd.tsx';
@@ -46,6 +46,7 @@ function Drawn({ bustle }: { readonly bustle: Bustle }): React.JSX.Element {
       viewerRef={viewerRef}
       rolesRef={rolesRef}
       lite={lite}
+      shade={FLOOR_SHADOW}
     />
   );
 }

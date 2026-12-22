@@ -2,6 +2,14 @@
 
 import { CONTROL_BINDINGS } from '@roomate/content';
 import { DOC_TEXT, type DocBlock, type DocContent } from '../copy/docs.ts';
+import { ControlMap } from './figures/ControlMap.tsx';
+import { FirstGoals } from './figures/FirstGoals.tsx';
+import { NeedsChart } from './figures/NeedsChart.tsx';
+import { RentWeek } from './figures/RentWeek.tsx';
+import { HELP } from '../copy/help.ts';
+import { Plus } from '../../ui/icons/site.ts';
+import type { SitePage } from '../siteRoute.ts';
+import { SectionTitle } from './SectionTitle.tsx';
 import styles from './docPage.module.css';
 
 function Controls(): React.JSX.Element {
@@ -47,16 +55,71 @@ function Block({ block }: { readonly block: DocBlock }): React.JSX.Element {
         </p>
       );
     case 'controls':
-      return <Controls />;
+      return (
+        <>
+          <ControlMap />
+          <details className={styles.faq}>
+            <summary className={styles.question}>
+              {HELP.inWords}
+              <span className={styles.sign} aria-hidden="true">
+                <Plus size={24} />
+              </span>
+            </summary>
+            <Controls />
+          </details>
+        </>
+      );
+    case 'needs':
+      return <NeedsChart />;
+    case 'rent':
+      return <RentWeek />;
+    case 'goals':
+      return <FirstGoals />;
+    case 'steps':
+      return (
+        <ol className={styles.steps}>
+          {block.items.map((step) => (
+            <li key={step.do}>
+              <strong>{step.do}</strong>
+              <span>{step.why}</span>
+            </li>
+          ))}
+        </ol>
+      );
+    case 'fix':
+      return (
+        <details id={block.id} tabIndex={-1} className={styles.faq}>
+          <summary className={styles.question}>
+            {block.problem}
+            <span className={styles.sign} aria-hidden="true">
+              <Plus size={24} />
+            </span>
+          </summary>
+          <div className={styles.answer}>
+            <strong>{HELP.fixTry}</strong>
+            <ol>
+              {block.tries.map((one) => (
+                <li key={one}>{one}</li>
+              ))}
+            </ol>
+          </div>
+        </details>
+      );
   }
 }
 
-export function DocBody({ doc }: { readonly doc: DocContent }): React.JSX.Element {
+export function DocBody({
+  page,
+  doc,
+}: {
+  readonly page: SitePage;
+  readonly doc: DocContent;
+}): React.JSX.Element {
   return (
     <>
       {doc.sections.map((section) => (
         <section key={section.id} id={section.id} className={styles.section} tabIndex={-1}>
-          <h2>{section.title}</h2>
+          <SectionTitle page={page} id={section.id} title={section.title} />
           {section.blocks.map((block, at) => (
             <Block key={`${section.id}-${String(at)}`} block={block} />
           ))}

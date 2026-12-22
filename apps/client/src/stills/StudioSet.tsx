@@ -10,7 +10,7 @@
  */
 
 import { useMemo } from 'react';
-import { Canvas } from '@react-three/fiber';
+import { Canvas, useFrame } from '@react-three/fiber';
 import { NeutralToneMapping, Object3D, PCFShadowMap } from 'three';
 import { WorldLens } from '../film4/WorldLens.tsx';
 import { PropEnvironment } from '../scene/props/PropEnvironment.tsx';
@@ -23,6 +23,14 @@ function numbers(raw: string | null): readonly number[] {
     .split(',')
     .filter((s) => s !== '')
     .map(Number);
+}
+
+/** The still stage takes a turn in the frame, so here, with no post effect, the drawing is ours to do. */
+function Shutter(): null {
+  useFrame(({ gl, scene, camera }) => {
+    gl.render(scene, camera);
+  }, 1);
+  return null;
 }
 
 export function StudioSet({ query }: { readonly query: URLSearchParams }): React.JSX.Element {
@@ -84,6 +92,7 @@ export function StudioSet({ query }: { readonly query: URLSearchParams }): React
           />
         </mesh>
         <WorldLens />
+        <Shutter />
       </Canvas>
     </div>
   );

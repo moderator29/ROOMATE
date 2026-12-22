@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { DOC_TEXT } from '../copy/docs.ts';
+import { HELP } from '../copy/help.ts';
 import { PAGE_NAMES } from './pageMeta.ts';
 import type { SitePage } from '../siteRoute.ts';
 import { SiteLink } from '../SiteLink.tsx';
@@ -28,6 +29,22 @@ export function AskBox({ page }: { readonly page: SitePage }): React.JSX.Element
         }}
         data-testid="site-ask"
       />
+      {asked === '' ? (
+        <div className={styles.tries}>
+          {HELP.tries.map((one) => (
+            <button
+              key={one}
+              type="button"
+              className={styles.try}
+              onClick={() => {
+                setAsked(one);
+              }}
+            >
+              {one}
+            </button>
+          ))}
+        </div>
+      ) : null}
       <div aria-live="polite">
         {empty ? <p className={styles.nothing}>{DOC_TEXT.askNothing}</p> : null}
         {answers.length === 0 ? null : (

@@ -1,0 +1,313 @@
+/* The guide's drawings: flat colour, ink on the hour's own ground, no frames. */
+
+.figure {
+  margin: 0 0 clamp(32px, 5vh, 56px);
+  padding: clamp(20px, 3.4vw, 44px);
+  border-radius: var(--site-r);
+  background: var(--site-noon);
+}
+
+.figure figcaption {
+  max-width: 46ch;
+  margin-top: 20px;
+  font-size: var(--site-t-small);
+  line-height: 1.5;
+}
+
+/* ---------- The controls ---------- */
+
+.switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 28px;
+}
+
+.choice {
+  composes: press from '../../keys.module.css';
+  min-height: 48px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--site-snow) 60%, transparent);
+  color: var(--site-ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.choice[aria-pressed='true'] {
+  background: var(--site-ink);
+  color: var(--site-snow);
+}
+
+.mapBody {
+  display: grid;
+  gap: 28px;
+  align-items: center;
+}
+
+.device {
+  display: grid;
+  min-height: 300px;
+  place-items: center;
+}
+
+.phone {
+  width: auto;
+  height: 340px;
+  max-width: 100%;
+}
+
+.phoneWide {
+  width: 100%;
+  max-width: 440px;
+  height: auto;
+}
+
+.shell {
+  fill: var(--site-ink);
+}
+
+.glass {
+  clip-path: inset(0 round 22px);
+}
+
+.bar {
+  fill: var(--site-ink);
+}
+
+.ring {
+  fill: color-mix(in srgb, var(--site-snow) 62%, transparent);
+}
+
+.thumb {
+  fill: var(--site-ink);
+}
+
+.act {
+  fill: var(--site-gold);
+}
+
+.mark {
+  fill: var(--site-ink);
+  stroke: var(--site-snow);
+  stroke-width: 2.5;
+}
+
+.markText {
+  fill: var(--site-snow);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.legend {
+  display: grid;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: part;
+}
+
+.legend li {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  counter-increment: part;
+}
+
+.legend li::before {
+  content: counter(part);
+  grid-row: span 2;
+  font-size: var(--site-t-heading);
+  font-weight: 850;
+  line-height: 1.1;
+}
+
+.legend span {
+  line-height: 1.45;
+}
+
+.keyboard {
+  display: grid;
+  width: 100%;
+  gap: 14px;
+}
+
+.keyRow {
+  display: grid;
+  grid-template-columns: minmax(150px, 12rem) 1fr;
+  gap: 20px;
+  align-items: center;
+}
+
+.caps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.caps kbd {
+  display: grid;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 11px;
+  border-radius: 9px;
+  background: var(--site-snow);
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--site-ink) 30%, transparent);
+  font: inherit;
+  font-weight: 800;
+  place-items: center;
+}
+
+/* ---------- The needs ---------- */
+
+.needs,
+.goals {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.needs caption {
+  padding-bottom: 14px;
+  font-size: var(--site-t-heading);
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: left;
+}
+
+.needs thead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.needs th {
+  width: 5.5rem;
+  padding: 9px 12px 9px 0;
+  font-weight: 750;
+}
+
+.needs td {
+  display: grid;
+  grid-template-columns: 1fr 5.5rem;
+  gap: 14px;
+  align-items: center;
+  padding: 9px 0;
+}
+
+.span {
+  position: relative;
+  height: 22px;
+}
+
+.span::before,
+.span::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  transform-origin: 0 50%;
+}
+
+.span::before {
+  width: calc(var(--critical) * 100%);
+  background: color-mix(in srgb, var(--site-ink) 28%, transparent);
+}
+
+.span::after {
+  width: calc(var(--low) * 100%);
+  background: var(--site-ink);
+}
+
+.hours {
+}
+
+/* ---------- The rent ---------- */
+
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: clamp(4px, 1vw, 10px);
+  margin: 0 0 28px;
+  padding: 0;
+  list-style: none;
+}
+
+.week li {
+  display: grid;
+  justify-items: center;
+  padding: 12px 0;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--site-snow) 60%, transparent);
+  line-height: 1.2;
+}
+
+.week span {
+  font-size: var(--site-t-caption);
+}
+
+.week strong {
+  font-size: var(--site-t-heading);
+  font-weight: 850;
+}
+
+.week .rentDay {
+  background: var(--site-gold);
+}
+
+.sums {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 18px 32px;
+  margin: 0;
+}
+
+.sums dt {
+  font-size: var(--site-t-small);
+}
+
+.sums dd {
+  margin: 0;
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-stretch: var(--site-wide);
+  font-weight: 850;
+  line-height: 1.1;
+}
+
+/* ---------- The first goals ---------- */
+
+.goals {
+  margin-bottom: 1.4em;
+}
+
+.goals th,
+.goals td {
+  padding: 14px 16px 14px 0;
+  border-bottom: 1px solid var(--site-line);
+}
+
+.goals thead th {
+  border-bottom: 2px solid var(--site-ink);
+}
+
+.goals :is(th, td):last-child {
+  padding-right: 0;
+  text-align: right;
+}
+
+@media (min-width: 700px) {
+  .mapBody:has(.legend) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .keyRow {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+}

@@ -13,7 +13,20 @@ export type DocBlock =
   | { readonly kind: 'p'; readonly text: string }
   | { readonly kind: 'list'; readonly items: readonly string[] }
   | { readonly kind: 'review'; readonly text: string }
-  | { readonly kind: 'controls' };
+  /** A job in order, one thing at a time. */
+  | {
+      readonly kind: 'steps';
+      readonly items: readonly { readonly do: string; readonly why: string }[];
+    }
+  /** Something wrong, and what to try. */
+  | {
+      readonly kind: 'fix';
+      readonly id: string;
+      readonly problem: string;
+      readonly tries: readonly string[];
+    }
+  /** Drawn from the game's own numbers (`pages/figures`). */
+  | { readonly kind: 'controls' | 'needs' | 'rent' | 'goals' };
 
 export interface DocSection {
   readonly id: string;
@@ -34,6 +47,16 @@ export interface DocContent {
 
 const p = (text: string): DocBlock => ({ kind: 'p', text });
 const list = (...items: string[]): DocBlock => ({ kind: 'list', items });
+const steps = (...items: (readonly [string, string])[]): DocBlock => ({
+  kind: 'steps',
+  items: items.map(([one, why]) => ({ do: one, why })),
+});
+const fix = (id: string, problem: string, ...tries: string[]): DocBlock => ({
+  kind: 'fix',
+  id,
+  problem,
+  tries,
+});
 const review = (text: string): DocBlock => ({ kind: 'review', text });
 
 export const DOC_TEXT = {
@@ -57,9 +80,9 @@ export const DOC_TEXT = {
 const GUIDE: DocContent = {
   title: 'Living with raccoons: a guide.',
   intro:
-    'Everything you need for your first week in Flat 3B: how to move, how to stay fed and sane, how to pay the rent and how to get out into the city.',
-  updated: '21 December 2026',
-  updatedIso: '2026-12-21',
+    'How to move, how to stay fed and sane, how to pay the rent and what to do when something goes wrong.',
+  updated: '22 December 2026',
+  updatedIso: '2026-12-22',
   draft: false,
   sections: [
     {
@@ -67,12 +90,30 @@ const GUIDE: DocContent = {
       title: 'Getting started',
       blocks: [
         p('Press Play. The game opens in your browser; there is nothing to download.'),
-        p(
-          'On a phone, hold it whichever way you like. Upright is the usual way to play; turn it sideways and you see more of the city.',
+        list(
+          'On a phone, hold it whichever way you like. Upright is the usual way to play; sideways shows more of the city.',
+          'You can play straight away as a guest. Your flat is saved on that device only.',
+          'Make an account to keep your flat on every device and to play with friends.',
         ),
-        p(
-          'You are dealt your raccoon, then you dress it. You can play straight away as a guest, and your flat is saved on that device. Make an account to keep your flat on every device and to play with friends.',
+      ],
+    },
+    {
+      id: 'first-day',
+      title: 'Your first day',
+      blocks: [
+        steps(
+          ['Meet your raccoon', 'You are dealt one, then you dress it.'],
+          [
+            'Walk round the flat',
+            'Stand close to a thing and a key offers what you can do with it.',
+          ],
+          ['Say hello to everyone', 'It is one of your first goals, and they remember manners.'],
+          ['Eat something', 'Food runs out first. The fridge is a start.'],
+          ['Do one chore', 'The washing up is the usual suspect. It puts Coins in the jar.'],
+          ['Sleep in a bed', 'A night in bed does more than a nap on the sofa.'],
         ),
+        p('These are the goals for your first week, as the game lists them.'),
+        { kind: 'goals' },
       ],
     },
     {
@@ -80,7 +121,7 @@ const GUIDE: DocContent = {
       title: 'Controls',
       blocks: [
         p(
-          'Movement lives bottom left, actions bottom right and your status along the top, so the middle of the screen is always the game.',
+          'Moving is on one side, doing things is on the other and how you are is along the top, so the middle of the screen is always the game.',
         ),
         { kind: 'controls' },
       ],
@@ -89,18 +130,14 @@ const GUIDE: DocContent = {
       id: 'needs',
       title: 'Your raccoon’s needs',
       blocks: [
-        p(
-          'Your raccoon has five needs: hunger, energy, hygiene, social and sanity. They drop as the day goes on, and the meters along the top show where each one stands.',
-        ),
+        p('There are five, and they drop as the day goes on.'),
+        { kind: 'needs' },
         list(
-          'Hunger: eat. Cook in the kitchen, raid the fridge or buy food in the city.',
-          'Energy: sleep. A proper night in bed does more than a nap on the sofa.',
-          'Hygiene: shower, wash up, brush your teeth.',
+          'Food: cook in the kitchen, raid the fridge or buy something in the city.',
+          'Energy: sleep, properly, in a bed.',
+          'Clean: shower, wash up, brush your teeth.',
           'Social: talk to your flatmates and other raccoons.',
-          'Sanity: it sags on its own, and faster when other needs are in trouble.',
-        ),
-        p(
-          'When a need gets low your raccoon complains. Leave it too long and it starts to cost you, so look after the basics before the fun.',
+          'Sanity: it sags on its own, and faster when another need is nearly empty.',
         ),
       ],
     },
@@ -112,23 +149,26 @@ const GUIDE: DocContent = {
           'Flat 3B is shared. Your flatmates keep their own hours, want the bathroom when you do and remember what you did to them.',
         ),
         list(
-          'Chores: dishes, the floor, the bins. Somebody has to; ideally not always you.',
-          'Bills: the flat’s bills arrive and are split. Paying your share keeps the peace.',
+          'Chores: dishes, surfaces, laundry, the bins. Somebody has to; ideally not always you.',
+          'Bills: they arrive and are split. Paying your share keeps the peace.',
           'Getting along: greet, give gifts and do favours to warm a flatmate up. Pranks and grudges cool them down.',
+          'Mess: the more of you at home, the faster it goes. A filthy flat wears everybody’s sanity down.',
         ),
       ],
     },
     {
       id: 'money',
-      title: 'Work, coins and rent',
+      title: 'Making the rent',
       blocks: [
-        p(
-          'Coins are earned in the game by working shifts. Spend them on food, clothes, travel and things for the flat.',
-        ),
         p(
           'Rent day comes round every week. Pay it, and the landlord goes away almost disappointed. Miss it, and he is at the door.',
         ),
-        p('Slow is smooth, smooth is fast: put the rent aside before the shopping.'),
+        { kind: 'rent' },
+        steps(
+          ['Work shifts', 'This is where most of it comes from.'],
+          ['Do the chores', 'Little and often. They pay into the jar.'],
+          ['Put the rent aside first', 'Food, clothes and travel come out of what is left.'],
+        ),
       ],
     },
     {
@@ -150,20 +190,77 @@ const GUIDE: DocContent = {
       id: 'friends',
       title: 'Playing with friends',
       blocks: [
-        p(
-          'With an account you can add friends, invite them into your household to share the flat and the bills, chat and send coins.',
+        steps(
+          ['Make an account', 'You and your friend both need one to add each other.'],
+          ['Share your room code', 'Four letters. They choose Join by code and walk in.'],
+          ['Split the bills', 'Invite them into your household and the rent is theirs too.'],
         ),
         p(
-          'You can mute or report any player from the game. Everyone agrees to the Community Rules.',
+          'A flat holds four. You can mute or report any player from the game, and everyone agrees to the Community Rules.',
+        ),
+      ],
+    },
+    {
+      id: 'trouble',
+      title: 'When something is wrong',
+      blocks: [
+        fix(
+          'fix-slow',
+          'It is slow or jerky',
+          'Open Settings, Display, Graphics quality and choose Low.',
+          'Close other tabs and apps, then load the game again.',
+          'Take the phone off battery saver.',
+        ),
+        fix(
+          'fix-sound',
+          'There is no sound',
+          'Tap the screen once. Phones keep a page silent until you do.',
+          'Check the phone’s own volume and its silent switch.',
+          'Open Settings, Sound and see that Mute everything is off.',
+        ),
+        fix(
+          'fix-load',
+          'It does not load',
+          'Check your connection, then reload the page.',
+          'Update your browser, or try another one.',
+          'Try it without extensions that block parts of a page.',
+        ),
+        fix(
+          'fix-gone',
+          'My flat is gone',
+          'If you had an account, sign in. Your flat is kept with it.',
+          'If you played as a guest, use the same device and the same browser as before.',
+          'Clearing the browser’s data clears a guest’s flat, and we cannot bring it back.',
+        ),
+        fix(
+          'fix-password',
+          'I forgot my password',
+          'Choose Sign in, then Forgot password.',
+          'We email you a four-digit code. Look in your junk mail if it does not come.',
+        ),
+        fix(
+          'fix-buttons',
+          'The buttons have gone',
+          'They are hidden. Tap the eye key top right, or press H.',
+          'On the wrong side for your hand? Settings, Feel, Thumb stick swaps them.',
+        ),
+        fix(
+          'fix-read',
+          'The words are too small',
+          'Open Settings, Text size and choose Large or Larger.',
+          'High contrast and Reduced motion are in Settings too.',
         ),
       ],
     },
     {
       id: 'help',
-      title: 'Getting help',
+      title: 'Asking us',
       blocks: [
         p(
-          'Stuck? Ask Nosy, the helper in the game, from the Nosy key top right or the / key on a keyboard. Help and support is also in the game’s menu.',
+          'Ask Nosy first, the helper in the game: the Nosy key top right, or the / key on a keyboard.',
+        ),
+        p(
+          'To reach the team, open Help and report in the game’s menu. Pick what it is about, say it in one line and send it. You need to be signed in, so that we can answer you there.',
         ),
       ],
     },

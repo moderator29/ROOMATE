@@ -24,3 +24,8 @@ Each lane's own note is `docs/team/handoff/<lane>.md` on its branch.
 - **controls:** at 390x844 the "Learn to interact" card covers the raccoon from the chest down
   (`docs/screens/t22-controls/first-minute/play-20s-390x844.jpg`). Keep `thiefIsFed.test.ts` unless
   `sceneWaits.test.ts` covers the same case.
+
+## Queued for homes, after the bedroom
+
+- **Night drinks:** the coordinator said yes. Take `docs/team/patches/commerce-night-drinks.patch` from `t22-commerce`,
+  and add the test it lacks. Not part of the 22 December joining round.

@@ -128,7 +128,8 @@ describe('sat on a sofa', () => {
         if (matrix === undefined) continue;
         const past = lip - new Vector3().setFromMatrixPosition(matrix).z;
         /* Knees parted round a belly are at the edge, on upholstery that gives; his shins are over it. */
-        if (past < (bone.endsWith('Leg') ? -0.01 : 0.012)) wrong.push(`${id} ${bone}: ${past.toFixed(3)} past the edge`);
+        if (past < (bone.endsWith('Leg') ? -0.01 : 0.012))
+          wrong.push(`${id} ${bone}: ${past.toFixed(3)} past the edge`);
       }
     }
     expect(wrong).toEqual([]);

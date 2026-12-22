@@ -29,7 +29,7 @@ const HSV = /* glsl */ `
   uniform float roomateWearsGold;
   uniform float roomateWearsShades;
   uniform float roomateExposure;
-uniform float roomateSaturation;
+  uniform float roomateSaturation;
   vec3 roomateHsv(vec3 rgb) {
     float high = max(rgb.r, max(rgb.g, rgb.b));
     float low = min(rgb.r, min(rgb.g, rgb.b));

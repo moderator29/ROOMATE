@@ -10,6 +10,7 @@ import { useNetStore } from '../../net/store.ts';
 import { useChatStore } from './chatStore.ts';
 import { useLiveVoiceOn } from './livePrefs.ts';
 import { LiveVoice } from './liveVoice.ts';
+import { useLeaving } from '../../ui/leaving.ts';
 
 /** The live microphone stream, held here so the button and the manager share one. */
 let micStream: MediaStream | null = null;
@@ -50,8 +51,11 @@ export function useLiveVoice(selfAt: {
   const enabled = useLiveVoiceOn();
   const micOn = useChatStore((s) => s.micOn);
   const manager = useRef<LiveVoice | null>(null);
+  const leaving = useLeaving();
 
   useEffect(() => {
+    /* The microphone and the calls stop the moment he goes, not when the picture has faded. */
+    if (leaving) return;
     const voice = new LiveVoice({
       send: (signal) => net.connection.sendRtcSignal(signal),
       spotOf: (id) => {
@@ -76,7 +80,7 @@ export function useLiveVoice(selfAt: {
       manager.current = null;
       stopLiveMic();
     };
-  }, [net, selfAt]);
+  }, [net, selfAt, leaving]);
 
   useEffect(() => {
     manager.current?.setEnabled(enabled);

@@ -41,6 +41,8 @@ describe('the snow crew on Market Row', () => {
       /* The kerb is at 19.4: room for two to pass behind them. */
       expect(19.4 - me.z).toBeGreaterThan(2);
     }
+    /* From the door, further along the same wall, both are seen. */
+    expect(Math.abs(a.z - b.z)).toBeGreaterThan(0.35);
   });
 
   it('never stands anybody in a stall or a parked car', () => {

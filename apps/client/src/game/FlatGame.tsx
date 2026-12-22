@@ -43,7 +43,6 @@ import {
   OVERNIGHT_KEYED_DOORS,
   OVERNIGHT_ROOM_904,
   MEND_CROWD,
-  SEED_DISTRICT,
   interiorAt,
   levelOf,
   knockLine,
@@ -88,6 +87,7 @@ import { ContainerContents } from '../scene/things/ContainerContents.tsx';
 import { Joystick } from '../input/Joystick.tsx';
 import { useInput, type InputSource } from '../input/useInput.ts';
 import { Hud } from '../hud/Hud.tsx';
+import { StickFlag } from '../hud/HudFlags.tsx';
 import { WayOut } from '../hud/WayOut.tsx';
 import { StreetHud } from '../hud/StreetHud.tsx';
 import { Footsteps } from '../audio/Footsteps.tsx';
@@ -100,7 +100,9 @@ import { AdaptiveQuality } from '../perf/AdaptiveQuality.tsx';
 import { perfStats } from '../perf/stats.ts';
 import { PlaceTitle } from '../world/place/PlaceTitle.tsx';
 import { PlaceTransition } from '../world/place/PlaceTransition.tsx';
+import { fetched } from '../world/place/placeCode.ts';
 import { usePlace } from '../world/place/placeStore.ts';
+import { sceneFor } from './sceneFor.ts';
 import { useDriving } from '../state/driving.ts';
 import { useRouter } from '../state/router.ts';
 import { usePortals } from '../world/place/usePortals.ts';
@@ -214,11 +216,13 @@ const TrainRide = lazy(() =>
   })),
 );
 
+/* The Green, the park and its lake (`world/theGreen`). */
+const GreenPlay = fetched(() =>
+  loadChunk(() => import('../world/theGreen/GreenPlay.tsx')).then((m) => m.GreenPlay),
+);
 /* Gull Point, fetched only when a flight lands there (`state/trip.ts`). */
-const CoastPlay = lazy(() =>
-  loadChunk(() => import('../world/coast/play/CoastPlay.tsx')).then((m) => ({
-    default: m.CoastPlay,
-  })),
+const CoastPlay = fetched(() =>
+  loadChunk(() => import('../world/coast/play/CoastPlay.tsx')).then((m) => m.CoastPlay),
 );
 
 /** How many door-and-stair pills the prompt shows at once. Matches `MOST`. */
@@ -272,7 +276,8 @@ export function FlatGame({
   const inFlat = place === HOME_UNIT;
   /* The night showcase (the 3am thief) owns the flat, the camera and the cast while it plays. */
   const showcaseOn = useShowcase((s) => s.run !== null) && inFlat;
-  const outside = place === SEED_DISTRICT;
+  const outside = sceneFor(place) === 'street';
+  const onGreen = sceneFor(place) === 'green';
   const inMend = place === HOSPITAL;
   const inOvernight = isOvernightPlace(place);
   const inAirport = place === AIRPORT;
@@ -755,8 +760,20 @@ export function FlatGame({
             <CabinRide characterId={characterId} seat={seat} worn={outfit} />
           </Suspense>
         ) : away !== null ? (
-          <Suspense fallback={null}>
+          <Suspense key={tries} fallback={null}>
             <CoastPlay
+              characterId={characterId}
+              start={start}
+              arrivals={arrivals}
+              input={driver}
+              hours={sceneHour}
+              focusRef={focus}
+              motionRef={motion}
+            />
+          </Suspense>
+        ) : onGreen ? (
+          <Suspense key={tries} fallback={null}>
+            <GreenPlay
               characterId={characterId}
               start={start}
               arrivals={arrivals}
@@ -1076,6 +1093,7 @@ export function FlatGame({
         {inFlat ? <ShowcaseOverlay /> : null}
         <PlayNetBar selfAt={focus} />
         <ContextTheme />
+        <StickFlag />
         {inFlat ? (
           <Hud game={game} {...(onSettings === undefined ? {} : { onSettings })} />
         ) : (

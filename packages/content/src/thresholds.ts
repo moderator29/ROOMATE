@@ -10,8 +10,6 @@
  * for a phone held upright.
  */
 
-import { HOME_UNIT, SEED_DISTRICT } from './city/places.js';
-
 export interface ThresholdScene {
   /** What the leaves fill: shares of the whole picture, from its top left. */
   readonly opening: {
@@ -22,14 +20,24 @@ export interface ThresholdScene {
   };
   /** One leaf swings from its left edge; two part in the middle. */
   readonly leaves: 1 | 2;
+  /** Glass doors slide into the wall; the rest swing. */
+  readonly opens: 'swing' | 'slide';
   /** The picture's own ground, painted until it lands. */
   readonly ground: string;
   /** Somebody is in: their feet go past the gap under the door. */
   readonly someoneIn: boolean;
+  /** What else may be found on the floor there, another day. */
+  readonly visitors: readonly string[];
 }
 
 /** Every picture is this shape, and the upright file is this much of its width, from the middle. */
 export const THRESHOLD_PICTURE = { ratio: 5 / 3, tallShare: 0.45, tallBelow: 0.75 } as const;
+
+/**
+ * The patch of floor before every door where the joke changes from day to
+ * day, as shares of the picture: `SPOT` in `tools/render/thresholds/set.py`.
+ */
+export const THRESHOLD_VISITOR = { x: 0.34, y: 0.79, width: 0.32, height: 0.19 } as const;
 
 /**
  * How long a door stays shut before it says something, in milliseconds. It
@@ -39,31 +47,73 @@ export const THRESHOLD_PICTURE = { ratio: 5 / 3, tallShare: 0.45, tallBelow: 0.7
  */
 export const THRESHOLD_WAIT = { slowMs: 15_000, stuckMs: 90_000, failedMs: 15_000 } as const;
 
+/** Every double door stands in the same opening. */
+const DOUBLE = {
+  opening: { x: 0.3712, y: 0.1127, width: 0.2576, height: 0.6755 },
+  leaves: 2,
+  someoneIn: false,
+} as const;
+
 export const THRESHOLDS = {
   /** Number 14, third floor: the front door of 3B, and everybody's shoes. */
   home: {
     opening: { x: 0.4077, y: 0.1715, width: 0.1846, height: 0.6167 },
     leaves: 1,
+    opens: 'swing',
     ground: '#6f675d',
     someoneIn: true,
+    visitors: ['cat', 'pizza'],
   },
   /** The street door of Number 14, from inside, with two of them waiting on the step. */
-  street: {
-    opening: { x: 0.3712, y: 0.1127, width: 0.2576, height: 0.6755 },
-    leaves: 2,
-    ground: '#5f5a52',
-    someoneIn: false,
-  },
+  street: { ...DOUBLE, opens: 'swing', ground: '#5f5a52', visitors: ['duck'] },
+  /** The mall's glass doors, and the doughnut its top floor lost. */
+  galleria: { ...DOUBLE, opens: 'slide', ground: '#8a6a4c', visitors: ['bitten'] },
+  /** The glass hall, a train in, and a chewed ticket. */
+  station: { ...DOUBLE, opens: 'slide', ground: '#9a9a98', visitors: ['return'] },
+  /** The terminal, and a suitcase nobody owns. */
+  airport: { ...DOUBLE, opens: 'slide', ground: '#b4b6b8', visitors: ['still'] },
+  /** An iron gate into Tower Quay, and somebody important's lunch. */
+  quay: { ...DOUBLE, opens: 'swing', ground: '#8a5444', visitors: ['duck'] },
+  /** A beach hut's doors, shut for the winter: gulls only. */
+  coast: { ...DOUBLE, opens: 'swing', ground: '#e6d3b4', visitors: ['castle'] },
+  /** Any other way in: red doors, and a wet floor that told everybody. */
+  hall: { ...DOUBLE, opens: 'swing', ground: '#8c7f70', visitors: [] },
 } as const satisfies Readonly<Record<string, ThresholdScene>>;
 
 export type ThresholdId = keyof typeof THRESHOLDS;
 
-/** The door a place is entered by, or null while it has no picture of its own. */
-export function thresholdOf(place: string): ThresholdId | null {
-  if (place === HOME_UNIT) return 'home';
-  return place === SEED_DISTRICT ? 'street' : null;
+/**
+ * Which door each place is entered by, by the last part of its address. A
+ * place that is not here is waited for in the hall.
+ */
+export const THRESHOLD_OF_PLACE: Readonly<Record<string, ThresholdId>> = {
+  'flat-3b': 'home',
+  'market-row': 'street',
+  galleria: 'galleria',
+  'riverside-central': 'station',
+  'riverside-international': 'airport',
+  'tower-quay': 'quay',
+  'meridian-square': 'quay',
+  'quay-walk': 'quay',
+  saltmere: 'coast',
+};
+
+/** The door a place is entered by. */
+export function thresholdOf(place: string): ThresholdId {
+  return THRESHOLD_OF_PLACE[place.split('/').at(-1) ?? ''] ?? 'hall';
+}
+
+/** What is on the floor on a given day: usually the picture's own joke, some days a visitor. */
+export function visitorOn(id: ThresholdId, day: number): string | null {
+  const { visitors }: ThresholdScene = THRESHOLDS[id];
+  const turn = (day + Object.keys(THRESHOLDS).indexOf(id)) % (visitors.length + 1);
+  return visitors[turn - 1] ?? null;
 }
 
 export function thresholdPicture(id: ThresholdId, shape: 'tall' | 'wide'): string {
   return `/thresholds/${id}-${shape}.webp`;
+}
+
+export function visitorPicture(id: ThresholdId, visitor: string): string {
+  return `/thresholds/${id}-visitor-${visitor}.webp`;
 }

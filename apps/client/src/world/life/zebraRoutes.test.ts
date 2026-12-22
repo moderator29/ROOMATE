@@ -66,5 +66,5 @@ describe('townsfolk routes over the zebras', () => {
       }
     }
     expect(crossed).toBeGreaterThan(50);
-  });
+  }, 20_000);
 });

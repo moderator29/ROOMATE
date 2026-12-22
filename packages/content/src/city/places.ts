@@ -585,7 +585,7 @@ export const SEED_PLACES: readonly SeedPlace[] = [
     line: 'The cinema, the counters, and a doughnut we lost.',
     position: { x: 0, y: 0, z: 0 },
     size: { width: 70, depth: 24 },
-    arrival: { x: 21.6, z: 21.9, facing: (99 * Math.PI) / 180 },
+    arrival: { x: 21.6, z: 21.9, facing: (84 * Math.PI) / 180 },
     status: 'open',
   },
   {

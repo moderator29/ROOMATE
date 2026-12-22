@@ -21,6 +21,7 @@ import {
   DOUGHNUT_SHRINE,
   LONG_QUEUE,
   ORIGINAL_BIN,
+  UPPER_ARRIVALS,
   STALL_SIZE,
   ESCALATOR,
   MALL_BENCHES,
@@ -230,6 +231,21 @@ function jokePeople(busy: number): StillPerson[] {
       seatY: null,
     });
   }
+  q.tail.forEach((spot, i) => {
+    const next = i === 0 ? { x: q.x0, z: q.z0 + gap / 2 } : (q.tail[i - 1] ?? spot);
+    /* The last has turned to see who has joined. */
+    const to = i === q.tail.length - 1 ? UPPER_ARRIVALS.l1 : next;
+    out.push({
+      id: `long-queue-tail-${i}`,
+      role: 'mall-shopper',
+      x: spot.x,
+      y: mallLevelY('l1'),
+      z: spot.z,
+      facing: Math.atan2(to.x - spot.x, to.z - spot.z),
+      activity: 'queuing',
+      seatY: null,
+    });
+  });
   const round = (
     id: string,
     spot: { x: number; y: number; z: number; r: number },

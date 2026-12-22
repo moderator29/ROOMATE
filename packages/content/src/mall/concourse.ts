@@ -191,6 +191,19 @@ export const LONG_QUEUE = {
   velvet: '#23405e',
   /** How many are in it. */
   waiting: 9,
+  /**
+   * Those the ropes have no room for, from the maze's mouth back along the
+   * columns to where he comes in, off the walkers' lane. The last has turned
+   * round: he takes whoever arrives for the next in line.
+   */
+  tail: [
+    { x: 22.0, z: 8.95 },
+    { x: 21.2, z: 8.85 },
+    { x: 20.4, z: 8.75 },
+    { x: 19.6, z: 8.68 },
+    { x: 18.8, z: 8.62 },
+    { x: 17.9, z: 8.7 },
+  ],
   sign: { name: 'Queue here', line: 'For what is at the front of the queue.' },
   shutter: { name: 'Opening soon', line: 'Now serving 4. You are 6,012.' },
 } as const;

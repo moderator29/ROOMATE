@@ -23,6 +23,7 @@ import { COMMONEST_BUILD, MALL_CROWD } from '@roomate/content';
 import { makeCitizens, type CrowdPerson } from '@roomate/sim';
 import { CrowdEar } from '../../../audio/CrowdEar.tsx';
 import { Crowd } from '../../life/Crowd.tsx';
+import { createArrivalRoom } from '../../life/arrivalRoom.ts';
 import { isLeftOut } from '../../life/farCopy.ts';
 import { bagGeometry, cartGeometry } from './propGeometry.ts';
 import { mallCast, type MovingPerson } from './mallCast.ts';
@@ -143,12 +144,20 @@ export function MallPeople({
 
   /* The renderer draws only the first `capacity`: keep that list nearest-first round the eye. */
   const lastSort = useRef(-1);
+  const sorted = useRef<readonly Live[]>(people);
+  /* Another hour is another cast: ranked on its first frame. */
+  useEffect(() => {
+    lastSort.current = -1;
+    sorted.current = people;
+  }, [people]);
+  /* Nobody walks up through the lens as the player arrives; whoever stands somewhere on purpose stays. */
+  const room = useMemo(() => createArrivalRoom(), []);
   useFrame((state) => {
     const t = seconds();
     const s = scratch;
     if (state.clock.elapsedTime - lastSort.current > 0.5) {
       lastSort.current = state.clock.elapsedTime;
-      peopleRef.current = nearestFirst(people, viewerRef.current);
+      sorted.current = nearestFirst(people, viewerRef.current);
     }
     const byId = new Map<string, Live>();
     for (const [who, person] of movers) {
@@ -161,6 +170,12 @@ export function MallPeople({
       person.activity = s.pose.speed > 0 ? 'walking' : 'standing';
       byId.set(who.id, person);
     }
+    const about = [...byId.values()];
+    room.step(about, viewerRef.current);
+    const gone = new Set(byId.keys());
+    for (const person of about) gone.delete(person.id);
+    peopleRef.current =
+      gone.size === 0 ? sorted.current : sorted.current.filter((person) => !gone.has(person.id));
     const bagMeshNow = bagMesh.current;
     if (bagMeshNow !== null) {
       bagged.forEach((who, i) => {
@@ -177,7 +192,7 @@ export function MallPeople({
         );
         s.rotation.setFromAxisAngle(s.up, p.facing + swing);
         /* No bag without its shopper (`life/farCopy.ts`). */
-        s.scale.setScalar(isLeftOut(who.id) ? 0 : h);
+        s.scale.setScalar(isLeftOut(who.id) || gone.has(who.id) ? 0 : h);
         s.matrix.compose(s.position, s.rotation, s.scale);
         bagMeshNow.setMatrixAt(i, s.matrix);
       });
@@ -194,7 +209,7 @@ export function MallPeople({
           p.z + Math.cos(p.facing) * 0.7,
         );
         s.rotation.setFromAxisAngle(s.up, p.facing);
-        s.scale.setScalar(isLeftOut(who.id) ? 0 : 1);
+        s.scale.setScalar(isLeftOut(who.id) || gone.has(who.id) ? 0 : 1);
         s.matrix.compose(s.position, s.rotation, s.scale);
         cartMeshNow.setMatrixAt(i, s.matrix);
       });

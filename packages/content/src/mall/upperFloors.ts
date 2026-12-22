@@ -44,10 +44,10 @@ interface Landing {
  * floor's joke, or the fronts he has come up for.
  */
 export const UPPER_ARRIVALS = {
-  /** The queue, seven metres on. */
+  /** The queue, whose last raccoon is two steps on and has turned round to him. */
   l1: { x: 15.8, z: 9.9, facing: 90 },
-  /** The doughnut and its mourners, six metres on. */
-  l2: { x: -18.4, z: 9.9, facing: 99 },
+  /** The doughnut and its mourners, six metres on and to his left, so that he is not standing before the sign. */
+  l2: { x: -18.4, z: 9.9, facing: 84 },
 } as const satisfies Record<UpperFloor, Landing>;
 
 /** Off the escalators and out of the lifts: a few paces on from where they are used. */

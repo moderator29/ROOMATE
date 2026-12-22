@@ -55,6 +55,8 @@ import { ScreenSheet } from '../../shell/ScreenSheet.tsx';
 import { BuyList } from './BuyList.tsx';
 import { CookList } from './CookList.tsx';
 import { CookSheet } from './CookSheet.tsx';
+import { feltInFlat } from './feltInFlat.ts';
+import { useGameApi } from '../../game/GameApiContext.tsx';
 import { FoodRow } from './FoodRow.tsx';
 import { kitchenName, useCarriedFood, useLarder } from './larderStore.ts';
 import { useSavedDay } from '../lifekit/useSavedDay.ts';
@@ -123,6 +125,8 @@ export function LarderScreen({
   const binLine = useLarder((s) => s.binLine);
   const buy = useThings((s) => s.buy);
   const bag = useCarriedFood();
+  /* The flat behind the screen, when it was opened at the cooker. */
+  const game = useGameApi();
 
   const needs = useGameStore((s) => s.needs);
   const patch = useGameStore((s) => s.patch);
@@ -243,7 +247,7 @@ export function LarderScreen({
                     size="s"
                     variant="danger"
                     onClick={() => {
-                      const gone = binSpoiled(day);
+                      const gone = feltInFlat(game, () => binSpoiled(day));
                       playMoment('food-binned');
                       toast(
                         larderText('larder.spoiled.cleared', {
@@ -358,7 +362,10 @@ export function LarderScreen({
                             life={life}
                             place={place.id}
                             onEat={() => {
-                              say(eatLine(line.id, day), 'food-eaten');
+                              say(
+                                feltInFlat(game, () => eatLine(line.id, day)),
+                                'food-eaten',
+                              );
                             }}
                             onMove={() => {
                               say(
@@ -369,7 +376,10 @@ export function LarderScreen({
                               );
                             }}
                             onBin={() => {
-                              say(binLine(line.id, day), 'food-binned');
+                              say(
+                                feltInFlat(game, () => binLine(line.id, day)),
+                                'food-binned',
+                              );
                             }}
                           />
                         );

@@ -9,7 +9,7 @@
  * - every render pass (by framebuffer and size): draw calls, triangles and
  *   the pixels full-screen passes cover, counted at the WebGL calls
  * - bytes sent to the GPU each frame
- * - React commits, and which components rendered in them
+ * - React commits, which components rendered in them and which set them off
  * - main-thread script per frame, and the functions it went to, from a CPU
  *   profile taken under a 4x slowdown (`--throttle`)
  *
@@ -32,7 +32,7 @@ const PHONE = { width: 390, height: 844 } as const;
 const COUNTER = `(() => {
   const P = WebGL2RenderingContext.prototype;
   const ids = new WeakMap(); let next = 1; let bound = null; let view = [0, 0];
-  const c = window.__frameCost = { on: false, passes: {}, upload: 0, commits: 0, rendered: {}, blits: 0 };
+  const c = window.__frameCost = { on: false, passes: {}, upload: 0, commits: 0, rendered: {}, began: {}, blits: 0 };
   const pass = () => {
     const id = bound === null ? 'screen' : (ids.get(bound) ?? (ids.set(bound, next), next++));
     const key = id + ' ' + view[0] + 'x' + view[1];
@@ -64,6 +64,8 @@ const COUNTER = `(() => {
       if (old === f) continue;
       if ((f.flags & 1) && (f.tag === 0 || f.tag === 11 || f.tag === 15 || f.tag === 14)) {
         const n = nameOf(f.type) || '?'; c.rendered[n] = (c.rendered[n] || 0) + 1;
+        /* Same props as last time: it rendered for a hook of its own, so the render began here. */
+        if (old !== null && old.memoizedProps === f.memoizedProps) c.began[n] = (c.began[n] || 0) + 1;
       }
       if (old === null || f.child !== old.child) walk(f.child);
     }
@@ -84,6 +86,7 @@ interface Counted {
   readonly commits: number;
   readonly blits: number;
   readonly rendered: Readonly<Record<string, number>>;
+  readonly began: Readonly<Record<string, number>>;
 }
 
 const FRAMES = 'window.__roomatePerf?.frames ?? 0';
@@ -110,6 +113,8 @@ export interface FrameCost {
   readonly uploadBytes: number;
   readonly commits: number;
   readonly rendered: readonly (readonly [string, number])[];
+  /** The components whose own state or store set a render off. */
+  readonly began: readonly (readonly [string, number])[];
   readonly scriptMs: number;
   readonly profile: readonly ProfileRow[];
   readonly errors: readonly string[];
@@ -154,6 +159,11 @@ async function measure(page: Page, base: string, scene: PerfScene, tier: DeviceT
   const frames = Math.max(1, (await page.evaluate<number>(FRAMES)) - from);
 
   const per = (value: number): number => Math.round((value / frames) * 10) / 10;
+  const ranked = (counts: Readonly<Record<string, number>>) =>
+    Object.entries(counts)
+      .map(([name, n]) => [name, per(n)] as const)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 25);
   const passes = Object.fromEntries(
     Object.entries(counted.passes)
       .filter(([, p]) => p.calls / frames > 0.05)
@@ -168,10 +178,8 @@ async function measure(page: Page, base: string, scene: PerfScene, tier: DeviceT
     passes,
     uploadBytes: per(counted.upload),
     commits: per(counted.commits),
-    rendered: Object.entries(counted.rendered)
-      .map(([name, n]) => [name, per(n)] as const)
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 25),
+    rendered: ranked(counted.rendered),
+    began: ranked(counted.began),
     scriptMs: summary.scriptMs,
     profile: summary.rows,
     errors,
@@ -188,6 +196,7 @@ function print(cost: FrameCost): void {
   for (const [key, p] of Object.entries(cost.passes).sort((a, b) => b[1].tris - a[1].tris))
     console.log(`  pass ${key.padEnd(18)} ${p.calls} calls  ${p.tris} tris  ${p.full} full-screen`);
   console.log(`  rendered: ${cost.rendered.map(([n, k]) => `${n} ${k}`).join(', ')}`);
+  console.log(`  set off by: ${cost.began.map(([n, k]) => `${n} ${k}`).join(', ')}`);
   for (const row of cost.profile)
     console.log(`  ${row.totalMs.toFixed(2)} ms (self ${row.selfMs.toFixed(2)})  ${row.where}`);
   for (const error of cost.errors) console.log(`  ERROR ${error}`);

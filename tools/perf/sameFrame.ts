@@ -8,7 +8,9 @@
  * two draws of one frame differ by anyway), with every still caster drawn
  * afresh into the shadow map (`render/StillShadows.ts`), and with nothing
  * culled (`perf/tileGeometry.ts`). It reports how many pixels differ. A
- * shadow that trailed, or a tile that vanished, would show here.
+ * shadow that trailed, or a tile that vanished, would show here. The pictures
+ * are the canvas alone, so they come out even where one frame takes seconds.
+ * Options: `--size 844x390`, `--dsf 2`, `--moments <n>`, `--settle <ms>`.
  */
 
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -58,7 +60,7 @@ const BENCH = `(() => {
     return { pixels: n, worst };
   };
   const stampDraw = stamp && stamp.onBeforeShadow;
-  return window.__bench = {
+  window.__bench = {
     still: Boolean(stamp),
     stop() { get().setFrameloop('never'); at = get().clock.elapsedTime; draw(); },
     go() { get().setFrameloop('always'); },
@@ -87,7 +89,8 @@ const BENCH = `(() => {
         shadows: differ(game.data, fresh.data), culling: differ(game.data, all.data),
         game: game.c.toDataURL('image/png'), fresh: fresh.c.toDataURL('image/png') };
     },
-  } && Boolean(stamp);
+  };
+  return Boolean(stamp);
 })()`;
 
 interface Difference {
@@ -113,14 +116,15 @@ async function main(): Promise<void> {
   const out = flag('out');
   if (scene === undefined || baseUrl === undefined || out === undefined)
     throw new Error('Needs --scene, --base-url and --out.');
+  const [width = 390, height = 844] = (flag('size') ?? '390x844').split('x').map(Number);
   mkdirSync(out, { recursive: true });
   const browser = await launch();
   try {
     const context = await browser.newContext({
-      viewport: { width: 390, height: 844 },
+      viewport: { width, height },
       hasTouch: true,
       isMobile: true,
-      deviceScaleFactor: 1,
+      deviceScaleFactor: Number(flag('dsf') ?? '1'),
     });
     const page = await context.newPage();
     await page.addInitScript(ROOTS);
@@ -137,15 +141,16 @@ async function main(): Promise<void> {
     await page.waitForTimeout(Number(flag('settle') ?? '25000'));
     const kept = await page.evaluate<boolean | null>(BENCH);
     console.log(`${scene.id}: still shadows ${kept === true ? 'on' : 'NOT on'}`);
-    const keys = ['w', 'd', 's', 'a'];
+    /* Standing where the scene opens, then on the move: the first is the one to lay beside another build's. */
+    const keys = [null, 'w', 'd', 's', 'a'].slice(0, Number(flag('moments') ?? '5'));
     for (const [i, key] of keys.entries()) {
-      await page.keyboard.down(key);
-      await page.waitForTimeout(3000);
+      if (key !== null) await page.keyboard.down(key);
+      await page.waitForTimeout(key === null ? 0 : 3000);
       await page.evaluate('window.__bench.stop()');
-      await page.keyboard.up(key);
+      if (key !== null) await page.keyboard.up(key);
       const seen = await page.evaluate<Compared>('window.__bench.compare()');
       console.log(
-        `moment ${i + 1} (walking ${key}), ${seen.casters} still casters, ${seen.of} px: ` +
+        `moment ${i + 1} (${key === null ? 'standing' : `walking ${key}`}), ${seen.casters} still casters, ${seen.of} px: ` +
           `same twice ${said(seen.again)}, shadows afresh ${said(seen.shadows)}, nothing culled ${said(seen.culling)}`,
       );
       for (const name of ['game', 'fresh'] as const)

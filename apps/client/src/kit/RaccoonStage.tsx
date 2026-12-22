@@ -122,10 +122,8 @@ export function RaccoonStage({
       seen.disconnect();
     };
   }, []);
-
-  /* The model is in, but its first frame is drawn on the next ones (shaders
-   * compile on the first draw). Two frames later the canvas has painted him,
-   * and only then does the portrait step aside. */
+  /* He is hidden until he is measured and seated. Two frames after that the
+   * canvas has painted him, and only then does the portrait step aside. */
   const landed = useCallback(() => {
     window.requestAnimationFrame(() => {
       window.requestAnimationFrame(() => {
@@ -193,7 +191,7 @@ export function RaccoonStage({
                 turn={turn}
                 rock={false}
                 worn={outfit}
-                onStats={landed}
+                onSeated={landed}
                 set={plate ? ground : undefined}
                 {...(build === undefined ? {} : { build })}
               />

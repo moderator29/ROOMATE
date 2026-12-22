@@ -239,7 +239,9 @@ export function coverNow(
 ): { readonly on: boolean; readonly under: boolean } {
   if (!bedding || !arrived) return NO_COVER;
   const on = k > BED_BEATS.backed || (leaving && laid);
-  return on && k >= BED_BEATS.over ? UNDER_COVER : on ? COVER_ON : NO_COVER;
+  /* Getting up he is still under it while he pushes it back, up on his elbow. */
+  const under = k >= (leaving ? BED_BEATS.elbowHeld : BED_BEATS.over);
+  return on && under ? UNDER_COVER : on ? COVER_ON : NO_COVER;
 }
 
 const NO_COVER = { on: false, under: false } as const;

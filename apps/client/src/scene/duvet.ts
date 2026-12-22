@@ -32,6 +32,8 @@ export interface DrapeTuning {
   readonly settle: number;
   readonly edgeBlend: number;
   readonly fold: { readonly depth: number; readonly roll: number; readonly slope: number };
+  /** Its own shading, so white cloth on a white sheet still has a form. */
+  readonly shade: { readonly slope: number; readonly valley: number; readonly most: number };
   /** The part turned back towards the foot: how deep it lies, how many layers thick, how creased. */
   readonly turned: {
     readonly fromM: number;
@@ -316,6 +318,20 @@ export function drapeMesh(grid: DrapeGrid, t: DrapeTuning): DrapeMesh {
       const i = Math.min(nx - 1, Math.max(0, j - 1));
       const v = (r * cols + j) * 3;
       const top = h[row * nx + i] ?? 0;
+      /* Darker where it turns away from the light above and down in its hollows. */
+      const at = (rr: number, ii: number): number =>
+        h[Math.min(nz - 1, Math.max(0, rr)) * nx + Math.min(nx - 1, Math.max(0, ii))] ?? 0;
+      const steep = Math.hypot(
+        (at(row, i + 1) - at(row, i - 1)) / (2 * dx),
+        (at(row + 1, i) - at(row - 1, i)) / (2 * dz),
+      );
+      const around = (at(row, i + 2) + at(row, i - 2) + at(row + 2, i) + at(row - 2, i)) / 4;
+      const lit =
+        1 -
+        Math.min(
+          t.shade.most,
+          t.shade.slope * Math.min(1, steep) + t.shade.valley * Math.max(0, around - top),
+        );
       const side = j === 0 ? -1 : 1;
       positions[v] = skirtCol ? side * (grid.half + out) : -grid.half + i * dx;
       /* The rolled edge turns over and down, showing the duvet's thickness. */
@@ -329,9 +345,9 @@ export function drapeMesh(grid: DrapeGrid, t: DrapeTuning): DrapeMesh {
       positions[v + 2] = skirtRow
         ? out
         : -(row * dz) - (last ? t.fold.roll * 1.5 + top * t.fold.slope : 0);
-      colours[v] = c.r;
-      colours[v + 1] = c.g;
-      colours[v + 2] = c.b;
+      colours[v] = c.r * lit;
+      colours[v + 1] = c.g * lit;
+      colours[v + 2] = c.b * lit;
     }
   }
   const index = new Uint32Array((rows - 1) * (cols - 1) * 6);

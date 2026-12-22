@@ -60,28 +60,32 @@ export const BED_STEPS = {
 /** The seconds the keys are written across; the rig scrubs it, so this is only its length. */
 export const BED_IN_SECONDS = 4;
 
-/** Asleep on his left side: curled, paws by his face, chin tucked. */
+/**
+ * Asleep on his left side, calm: nearly straight down the bed, the under
+ * paw out on the mattress in front of his chest, the top arm down along his
+ * side under the cover. Nothing at his face.
+ */
 const CURLED: KeyPose = {
-  spine: { x: 12, z: -3 },
-  chest: { x: 9 },
-  upperChest: { x: 4 },
+  spine: { x: 6, z: -3 },
+  chest: { x: 5 },
+  upperChest: { x: 2 },
   neck: { x: 2, z: 6 },
   /* Chin a little tucked, the head tipped up off the mattress onto the pillow. */
   head: { x: 2, z: 10, y: 4 },
-  /* The under arm: forward and up, the paw by his nose on the pillow. */
-  lArm: { dir: [0.2, 0.3, 0.93] },
-  lFore: { dir: [-0.15, 0.92, 0.36] },
+  /* The under arm: forward and a little down, the paw on the mattress below the pillow. */
+  lArm: { dir: [0.25, -0.45, 0.86] },
+  lFore: { dir: [0.05, 0.3, 0.95] },
   lHand: { x: -10 },
-  /* The top arm: across his chest, the paw down on the mattress by his chin. */
-  rArm: { dir: [0.3, -0.25, 0.92] },
-  rFore: { dir: [0.5, 0.72, 0.48] },
-  rHand: { x: -14 },
-  /* Knees drawn up, the top one a little further so it rests ahead of the other. */
-  lThigh: { x: -36, z: 4 },
-  lShin: { x: 62 },
+  /* The top arm: down along his side, the forearm over his middle. */
+  rArm: { dir: [0.15, -0.92, 0.36] },
+  rFore: { dir: [0.3, -0.75, 0.59] },
+  rHand: { x: -8 },
+  /* Knees only a little bent, the top one a touch further so it rests ahead of the other. */
+  lThigh: { x: -8, z: 4 },
+  lShin: { x: 18 },
   lFoot: { x: 22 },
-  rThigh: { x: -54, z: 10 },
-  rShin: { x: 74 },
+  rThigh: { x: -18, z: 8 },
+  rShin: { x: 30 },
   rFoot: { x: 26 },
 };
 
@@ -160,15 +164,15 @@ const BED_IN: AuthoredClipDef = {
       rArm: { dir: [-0.7, -0.1, 0.5] },
       rFore: { dir: [0.35, 0.7, 0.62] },
     }),
-    /* The stretch: elbows up and out, paws back by his ears, back arched, head back. */
+    /* A yawn and a stretch: one elbow up and out with the paw behind his head, the other paw to his mouth. */
     k(at(0.41), ON_EDGE, {
-      spine: { x: -10 },
-      chest: { x: -8 },
-      head: { x: -20 },
-      lArm: { dir: [0.72, 0.66, -0.05] },
-      lFore: { dir: [-0.45, 0.85, 0.2] },
-      rArm: { dir: [-0.74, 0.6, 0.05] },
-      rFore: { dir: [0.42, 0.86, 0.22] },
+      spine: { x: -8 },
+      chest: { x: -6 },
+      head: { x: -14 },
+      lArm: { dir: [0.72, 0.62, 0.0] },
+      lFore: { dir: [-0.62, 0.74, 0.1] },
+      rArm: { dir: [-0.42, -0.22, 0.88] },
+      rFore: { dir: [0.46, 0.78, 0.42] },
       lShin: { x: 60 },
       rShin: { x: 70 },
     }),
@@ -255,8 +259,8 @@ const BED_IN: AuthoredClipDef = {
       rFore: { dir: [0.3, -0.86, 0.4] },
       rHand: { x: 10 },
     }),
-    /* And brings it up to his chest. */
-    k(at(0.975), CURLED, { rFore: { dir: [0.5, 0.6, 0.62] } }),
+    /* And brings it up to his chest, then the arm goes down under it. */
+    k(at(0.965), CURLED, { rArm: { dir: [0.3, -0.5, 0.81] }, rFore: { dir: [0.5, 0.6, 0.62] } }),
     k(at(BED_BEATS.done), CURLED),
   ],
 };
@@ -272,17 +276,15 @@ const BED_SLEEP: AuthoredClipDef = {
     k(6.2, CURLED),
     /* A shift in his sleep: the head rubs into the pillow, the top paw and knee move. */
     k(7.1, CURLED, {
-      head: { x: 12, z: -12, y: 0 },
-      spine: { x: 17, z: -5 },
-      rArm: { dir: [0.24, -0.38, 0.9] },
-      rFore: { dir: [0.4, 0.62, 0.68] },
-      rThigh: { x: -66, z: 8 },
-      rShin: { x: 80 },
+      head: { x: 8, z: 4, y: 0 },
+      spine: { x: 9, z: -5 },
+      lFore: { dir: [0.2, 0.1, 0.97] },
+      rThigh: { x: -36, z: 8 },
+      rShin: { x: 50 },
     }),
     k(8.1, CURLED, {
-      head: { x: 6, z: -6, y: 8 },
-      rArm: { dir: [0.34, -0.2, 0.92] },
-      rFore: { dir: [0.55, 0.74, 0.4] },
+      head: { x: 5, z: 8, y: 6 },
+      lFore: { dir: [0.12, 0.2, 0.97] },
     }),
     k(9.2, CURLED),
     k(12.6, CURLED),
@@ -300,7 +302,9 @@ export const BED_CLIP_DEFS: Readonly<Record<BedClip, AuthoredClipDef>> = {
 };
 
 const IN_FACES = [
-  { at: at(0.38), expression: 'sleepy' },
+  { at: at(0.37), expression: 'sleepy' },
+  { at: at(0.395), expression: 'yawn' },
+  { at: at(0.44), expression: 'sleepy' },
   { at: at(0.86), expression: 'asleep' },
 ] as const satisfies readonly { readonly at: number; readonly expression: Expression }[];
 

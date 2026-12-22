@@ -9,7 +9,8 @@
  * page, the clock is stepped by `seconds`, and a still is taken. A label that
  * starts with `-` runs and steps but takes no still. The dev server must be up.
  * With `SHOOT_LIVE` set the page keeps its own clock (the game, the room preview)
- * and `seconds` is waited instead of stepped.
+ * and `seconds` is waited instead of stepped. Before the first frame it waits
+ * until the raccoon is in the scene and drawn, however long his model takes.
  */
 
 import { existsSync, mkdirSync } from 'node:fs';
@@ -47,17 +48,49 @@ await page.goto(url);
 /* A page with a clock of its own (`SHOOT_LIVE`) is waited on; a stepped one is stepped. */
 const live = process.env['SHOOT_LIVE'] !== undefined;
 const settle = Number(process.env['SHOOT_SETTLE_MS'] ?? '6000');
+/*
+ * Never a fixed wait before a picture of a raccoon: on a loaded machine his
+ * model took up to half a minute to arrive, and a sheet shot on a timer had
+ * nobody in it. He is there when the page's own read-out says his skin is
+ * drawn at full opacity (`__roomateSkins` on the room preview, `motionRead`
+ * on the motion stage). A page with neither read-out has nobody to wait for
+ * and is given `SHOOT_SETTLE_MS`.
+ */
+const HERE = `(() => {
+  const skins = typeof window.__roomateSkins === 'function'
+    ? window.__roomateSkins()
+    : typeof window.motionRead === 'function' ? window.motionRead().meshes : null;
+  if (skins === null) return 'none';
+  return Array.isArray(skins) && skins.length > 0 &&
+    skins.every((line) => /opacity 1(\\.0+)?( |$)/.test(String(line))) ? 'here' : 'waiting';
+})()`;
+async function untilHeIsHere(step: boolean): Promise<void> {
+  const deadline = Date.now() + 150_000;
+  for (;;) {
+    const state: unknown = await page.evaluate(HERE);
+    if (state === 'here') return;
+    if (state === 'none') {
+      await page.waitForTimeout(settle);
+      return;
+    }
+    if (Date.now() > deadline) throw new Error('nobody arrived to be photographed in 150 s');
+    await page.waitForTimeout(500);
+    if (step) await page.evaluate('window.roomateStep(0.25)');
+  }
+}
 if (live) {
   await page.waitForSelector('canvas', { timeout: 120_000 });
-  await page.waitForTimeout(settle);
+  await page.waitForTimeout(1000);
+  await untilHeIsHere(false);
+  await page.waitForTimeout(1500);
 } else {
   await page.waitForFunction('typeof window.roomateStep === "function"', undefined, {
     timeout: 120_000,
   });
-  /* Models stream in: step until the body is on the page, then let it settle. */
-  await page.waitForTimeout(settle);
+  await page.waitForTimeout(1000);
   await page.evaluate('window.roomateStep(0.5)');
-  await page.waitForTimeout(1500);
+  await untilHeIsHere(true);
+  await page.waitForTimeout(500);
   await page.evaluate('window.roomateStep(0.5)');
 }
 

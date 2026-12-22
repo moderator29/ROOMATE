@@ -163,6 +163,12 @@ export const REST = {
     /** `slope`: how far the turned edge runs out as it comes down, per metre of height. */
     fold: { depth: 0.08, roll: 0.018, slope: 0.75 },
     /**
+     * Its own shading, so white cloth on a white sheet still has a form: how
+     * much darker a steep side is, how much darker per metre down in a
+     * hollow, and the most either may take away.
+     */
+    shade: { slope: 0.2, valley: 2.5, most: 0.3 },
+    /**
      * The part turned back towards the foot, lying doubled on the rest: no
      * fold under `fromM` of turned cloth, `depthM` deep and `layers` of the
      * duvet thick at its most, creased by `creaseM` so it is cloth, not a plank.
@@ -173,7 +179,7 @@ export const REST = {
      * is turned back to his hips, and it is left there: a bed that was slept
      * in. What is left lies this share of the height it had over him.
      */
-    left: { share: 0.85, rumple: 0.5 },
+    left: { share: 0.45, rumple: 0.5 },
     /** The bed's own bedding, turned back up over him: the made bed's colours. */
     colour: '#e7e4e1',
     sheetColour: '#f6f4f0',

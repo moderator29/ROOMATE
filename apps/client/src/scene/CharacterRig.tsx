@@ -13,6 +13,7 @@ import { ModelBoundary } from './ModelBoundary.tsx';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useAnimations, useGLTF } from '@react-three/drei';
 import {
+  Box3,
   BufferAttribute,
   BufferGeometry,
   Color,
@@ -956,7 +957,12 @@ interface MadeDuvet {
   readonly across: number | undefined;
   /** The bed it is the duvet of, where that bed is known (`sleptIn.ts`). */
   readonly bedId: string | null;
+  /** How far the made duvet itself runs past his feet's point, as drawn: the cover ends where it does. */
+  readonly foot: number | undefined;
 }
+
+const duvetBox = new Box3();
+const duvetCorner = new Vector3();
 
 const nodeAt = new Vector3();
 const bedAt = new Vector3();
@@ -980,7 +986,7 @@ function findMadeDuvet(scene: Object3D, sleeper: Object3D, across: number | unde
     }
   });
   const found = nearest as Object3D | null;
-  if (found === null) return { nodes: [], colours: null, across, bedId: null };
+  if (found === null) return { nodes: [], colours: null, across, bedId: null, foot: undefined };
   const shades: string[] = [];
   found.traverse((child) => {
     if (!(child instanceof Mesh)) return;
@@ -991,12 +997,45 @@ function findMadeDuvet(scene: Object3D, sleeper: Object3D, across: number | unde
     }
   });
   const [colour, sheetColour] = shades;
+  const drawn = drawnDuvet(found, sleeper);
   return {
     nodes: [found],
     colours: colour === undefined ? null : { colour, sheetColour: sheetColour ?? colour },
-    across,
+    across: drawn?.across ?? across,
     bedId: bedIdOf(found),
+    foot: drawn?.foot,
   };
+}
+
+/**
+ * The made duvet as it is drawn, in the sleeper's own frame: twice the way
+ * to its nearer side edge, and how far it runs past his feet's point. A
+ * model is often narrower and shorter than the footprint it stands on, and
+ * a cover cut to the footprint hung out past the mattress on every side.
+ */
+function drawnDuvet(
+  duvet: Object3D,
+  sleeper: Object3D,
+): { readonly across: number; readonly foot: number } | null {
+  duvetBox.setFromObject(duvet);
+  if (duvetBox.isEmpty()) return null;
+  sleeper.updateWorldMatrix(true, false);
+  let left = 0;
+  let right = 0;
+  let foot = 0;
+  for (let corner = 0; corner < 8; corner++) {
+    duvetCorner.set(
+      corner & 1 ? duvetBox.max.x : duvetBox.min.x,
+      corner & 2 ? duvetBox.max.y : duvetBox.min.y,
+      corner & 4 ? duvetBox.max.z : duvetBox.min.z,
+    );
+    sleeper.worldToLocal(duvetCorner);
+    left = Math.min(left, duvetCorner.x);
+    right = Math.max(right, duvetCorner.x);
+    foot = Math.max(foot, duvetCorner.z);
+  }
+  const side = Math.min(-left, right);
+  return side > 0 && foot > 0 ? { across: side * 2, foot } : null;
 }
 
 /** A left cover's own materials, given back: its cloth goes on to the next sleeper. */
@@ -1646,7 +1685,7 @@ export function CharacterRig({
             drape.current = startDrape(again ? joinReads(reads.current) : NOBODY, heightM, tuning, {
               mattressY: seat.origin.y - REST.lieLift - g.position.y,
               across: look.across,
-              foot: plan.foot,
+              foot: look.foot ?? plan.foot,
             });
             draped.current = again ? 'body' : 'flat';
             const shaped = drapeMesh(drape.current, tuning);
@@ -1687,7 +1726,14 @@ export function CharacterRig({
           const hipZ = -heightM * (REST.lieHeadShare - REST.bed.hipFromHeadShare);
           const back = MathUtils.clamp((laid.zFoot - REST.bed.turnBackM) / span, 0, 1);
           const hips = MathUtils.clamp((laid.zFoot - hipZ) / span, 0, 1);
-          const edge = coverEdge(k, moment.cover, back, hips, slept.current ?? 1);
+          /*
+           * Getting up he pushes it back as he comes up onto his elbow: over
+           * that whole rise, not in the instant before it.
+           */
+          const pulled = leaving
+            ? MathUtils.smoothstep(k, BED_BEATS.elbowHeld, 1 - REST.bed.coverShare * 0.3)
+            : moment.cover;
+          const edge = coverEdge(k, pulled, back, hips, slept.current ?? 1);
           /* Getting up he pushes it down past his hips and no further, and it does not come back up. */
           const rest = MathUtils.lerp(back, Math.max(back, hips), REST.cover.left.share);
           const up = leaving ? Math.min(coverWas.current, Math.max(edge, rest)) : edge;

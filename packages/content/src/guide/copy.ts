@@ -18,7 +18,7 @@ export const GUIDE_COPY = {
   into: '{turn} into {street}',
   /** On the card once the way has been worked out again. */
   again: 'New way. Nobody saw.',
-  parked: 'Park up. Then walk.',
+  parked: 'Walk from here.',
   arrived: 'You found it.',
   lost: 'No way there on foot.',
   noRoad: 'No road there. Walk it.',

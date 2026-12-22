@@ -54,12 +54,16 @@ function nearestOn(route: GuideRoute, at: GuidePoint, from: number, to: number):
   return best;
 }
 
-/** The player has moved: where that puts them on the route. */
+/**
+ * The player has moved: where that puts them on the route. Nobody arrives
+ * `rolling`: a car that goes by its bay has gone by it, and is off the way.
+ */
 export function follow(
   route: GuideRoute,
   held: Following,
   at: GuidePoint,
   seconds: number,
+  rolling = false,
 ): Following {
   if (held.status !== 'following') return held;
   const feel = GUIDE_FOLLOW[route.kind];
@@ -69,7 +73,7 @@ export function follow(
   const end = route.points[route.points.length - 1];
   const toEnd = end === undefined ? 0 : apartM(at, end);
   const leftM = Math.max(0, route.metres - near.along);
-  if (toEnd <= feel.arriveM && leftM <= feel.arriveM * 2) {
+  if (!rolling && toEnd <= feel.arriveM && leftM <= feel.arriveM * 2) {
     return { status: 'arrived', along: near.along, offM: near.off, offFor: 0, leftM: 0 };
   }
   const offFor = near.off > feel.offM ? held.offFor + Math.max(0, seconds) : 0;

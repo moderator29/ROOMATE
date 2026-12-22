@@ -179,6 +179,9 @@ test('the words name the corner when there is one', () => {
       43,
     ),
   ).toMatchObject({ words: 'Plumb Lane', aloud: 'Left into Plumb Lane' });
+  expect(
+    sayStep({ say: 'park', along: 50, at, by: 'Green Crate', onto: null, junction: null }, 43),
+  ).toMatchObject({ words: 'Green Crate', aloud: 'Park for Green Crate' });
 });
 
 describe('getting in and getting out', () => {

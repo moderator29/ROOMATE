@@ -11,7 +11,8 @@ The map's language while the player is moving: a mini map, a way that is always 
 - [x] Trail on the ground and the marker at its end
 - [x] The shared pin (`usePin`) sets the way
 - [x] First view: on foot at 390x844 and 360x740 over the live street, in the harness (`/nav.html`)
-- [ ] The driving map against the real drive (`d22-drive`), in a throwaway worktree. **Unproven until then**: every test of it feeds a stand-in
+- [x] The driving map against the real drive (`d22-drive` at `4b5764a6e`), in a throwaway worktree, since removed. One full trip, put together from three part runs: see below
+- [ ] A line in `StreetScene`: `useSignalClock(signalClock)` from `nav/signalClock.ts`. Without it the game cannot say Cross or Wait and says Crossing
 - [ ] The driving map at 100 px (780x360) and at the other sizes
 - [ ] The flat's floor plan, seen
 - [ ] Night, winter and rain; the other playing sizes
@@ -84,6 +85,7 @@ Dropping the shared pin on any map calls these by itself. `status` is `none`, `g
 - **A drive ends at a kerb bay.** Walked metres count three times driven ones when bays are compared.
 - **Another district is a ride, never a line.** Market Row and Tower Quay are not joined in 3D.
 - **A turn is named by the street if it has a name, else by what stands at the corner, else plainly.** No street has a name in the data yet. The map lane will own them; they go in `GuideArea.streetNames`, by road segment.
+- **A car has parked when it has stopped within 4 m of its bay**, not when it goes by. Found on the drive trial: it said to park, at 18 km/h, up to 7 m early, and never found the way again if he drove on. Now a car that goes by its bay is off the way like any other.
 - **Paw prints on the pavement, chevrons in the lane.** Each print keeps its place, so he walks up to it.
 
 ## Proved, and how
@@ -113,7 +115,24 @@ The trail adds two meshes while a way is shown, and none otherwise.
 
 ## Seen on the drive trial (`d22-drive` at `4b5764a6e`, merged in a throwaway tree, never pushed)
 
-For session E, to reproduce two faults. Market Row, 390x844, page opened with `debug=1&hour=10.6&weather=bright` on day 2, `window.__drive.pace = 3`, the courtesy car (`courtesy-1`, hatchback) taken from its own kerb and steered for Fairlight Square.
+### The trip, and which run each part comes from
+
+`drive-trip-390x844.jpg`, left to right, and `drive-844x390.jpg`. Chase view as it is today. My test driver holds the player's own stick and pedal.
+
+| Part                                                                               | Run                                | Seen                                                                                                         |
+| ---------------------------------------------------------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Get in, pull away, a junction with the next turn ("14 m, Fairlight Lane")          | third, from beyond the crossing    | yes, first picture                                                                                           |
+| 844x390, map on the right                                                          | second, held up behind the van     | yes                                                                                                          |
+| Get in, leave the way on purpose, a new way, arrive, stop, get out, the car's mark | last, one run, from Fairlight Lane | yes, the other four pictures. The mark was looked at after moving him 35 m off by hand                       |
+| The strip saying "Here" on stopping in the bay                                     | last, at the start of the run only | not at its end: the driver stopped over 4 m past the bay, nose in the snow bank, so the strip still said Now |
+
+`driveNow()` against the car's transform in the scene, while moving: 9 readings in the last run, up to 10.4 m/s, and one at 2.1 m/s in the third. No difference in x, z or heading.
+
+The drive was run at 2.5 to 4 times its pace (`window.__drive.pace`), so how it handles, and that overshoot, prove nothing about the real drive. The last run started from a car I parked on Fairlight Lane, not from its own kerb. Two strips were cut short ("Park for Fairlight Sq…", "Out you get. Then w…") and are shorter since; the shorter ones have not been seen in a picture.
+
+### Two faults, for session E
+
+To reproduce them. Market Row, 390x844, page opened with `debug=1&hour=10.6&weather=bright` on day 2, `window.__drive.pace = 3`, the courtesy car (`courtesy-1`, hatchback) taken from its own kerb and steered for Fairlight Square.
 
 The car stood at x -28.12, z 23.20, heading -1.069 (radians, 0 is +z), speed 0, from the first of these frames to the last reading at second 3151.1. `driveNow()` and the car's own transform in the scene agree on all three. It is 104.9 m along `street-e2`.
 

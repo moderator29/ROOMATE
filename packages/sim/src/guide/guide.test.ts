@@ -215,6 +215,18 @@ describe('following', () => {
     expect(follow(route, aside, { x: -78, z: -20 }, 1).status).toBe('left');
   });
 
+  test('a car going by its bay has not parked: it stops there, or it has left the way', () => {
+    const drive = must(
+      driveRoute(must(net), { x: -40, z: 0, facing: Math.PI / 2 }, { x: 40, z: 9 }),
+    );
+    const bay = must(drive.points.at(-1));
+    const held = { ...startFollowing(drive), along: drive.metres - 1 };
+    expect(follow(drive, held, bay, 0.1, true).status).toBe('following');
+    expect(follow(drive, held, bay, 0.1, false).status).toBe('arrived');
+    const past = { x: bay.x + GUIDE_FOLLOW.drive.offM + 6, z: bay.z };
+    expect(follow(drive, held, past, GUIDE_FOLLOW.drive.offSeconds, true).status).toBe('left');
+  });
+
   test('says the next step, not the one just done', () => {
     const steps = stepsOf(AREA, route, 'There');
     const first = must(steps[0]);

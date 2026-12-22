@@ -60,6 +60,8 @@ export const GUIDE_PARKING = {
   bayM: 6.5,
   /** Pulling in takes this many metres of road. */
   pullInM: 5,
+  /** Slower than this is stopped: a car going by its bay has not parked in it. */
+  stoppedMps: 0.5,
   /** Metres between the places tried along a kerb. */
   stepM: 1,
 } as const;
@@ -67,7 +69,7 @@ export const GUIDE_PARKING = {
 /** How a route is followed, on foot and at the wheel. */
 export const GUIDE_FOLLOW = {
   foot: { offM: 5, offSeconds: 1.2, arriveM: 2.2, aheadM: 14, turnSoonM: 9 },
-  drive: { offM: 10, offSeconds: 1.1, arriveM: 7, aheadM: 60, turnSoonM: 32 },
+  drive: { offM: 10, offSeconds: 1.1, arriveM: 4, aheadM: 60, turnSoonM: 32 },
   /** A new route is not worked out more often than this. */
   rerouteEverySeconds: 2,
   /** How far back along the route a player may be found before it counts as leaving it. */

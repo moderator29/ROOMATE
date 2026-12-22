@@ -70,7 +70,8 @@ export function sayStep(
     step.onto === null ? null : fill(fill(GUIDE_COPY.into, 'turn', copy.near), 'street', step.onto);
   return {
     far: metres === 0 ? GUIDE_COPY.now : fill(GUIDE_COPY.metres, 'metres', String(metres)),
-    words: step.onto ?? by,
+    /* The letter P beside it says what to do there; the name alone fits the strip. */
+    words: step.onto ?? (step.say === 'park' ? step.by : null) ?? by,
     aloud: into ?? by,
   };
 }
@@ -99,6 +100,7 @@ const CROSSING_ICON: Readonly<Record<CrossingSays, IconComponent>> = {
 function said(status: GuideStatus, steps: readonly GuideStep[], note: string | null): Said | null {
   if (status === 'none') return null;
   if (status === 'arrived') return { icon: Flag, far: GUIDE_COPY.here, words: note ?? '' };
+  if (status === 'parked') return { icon: SquareParking, far: GUIDE_COPY.here, words: note ?? '' };
   if (status !== 'guiding') return { icon: Route, far: GUIDE_COPY.map, words: note ?? '' };
   const crossing = crossingAhead();
   if (crossing !== null) {

@@ -215,7 +215,6 @@ export function NavHarness(): React.JSX.Element {
     const to = query.get('to');
     if (to !== null) useGuide.getState().toPlace(`${SEED_DISTRICT}/${to}`);
     /* Once: a stand sets its own way. */
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (

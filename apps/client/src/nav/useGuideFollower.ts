@@ -8,11 +8,12 @@
  */
 
 import { useEffect } from 'react';
-import { GUIDE_COPY, GUIDE_FOLLOW, MINI_MAP } from '@roomate/content';
+import { GUIDE_COPY, GUIDE_FOLLOW, GUIDE_PARKING, MINI_MAP } from '@roomate/content';
 import { follow, footRoute, planTrip, startFollowing, stepsOf } from '@roomate/sim';
 import { usePin } from '../map/pins.ts';
 import { useDriving } from '../state/driving.ts';
 import { guideArea, guidePlan } from './areas.ts';
+import { driveNow } from './driveFeed.ts';
 import { guideNow, guideToPin, useGuide } from './guideStore.ts';
 import { poseNow, type GuidePose } from './guidePose.ts';
 import { doorTowards } from './indoors.ts';
@@ -140,8 +141,14 @@ export function useGuideFollower(place: string): void {
       if (note !== null && status === 'guiding' && now - notedAt > MINI_MAP.sayMs) {
         useGuide.setState({ note: null });
       }
-      if (route === null || guideNow.following === null || status !== 'guiding') return;
-      const next = follow(route, guideNow.following, at, seconds);
+      if (route === null || guideNow.following === null) return;
+      const rolling = driving && Math.abs(driveNow().speedMps) > GUIDE_PARKING.stoppedMps;
+      /* Parked, and off again: the way is still on, and is worked out again once it is left. */
+      if (status === 'parked' && rolling) {
+        guideNow.following = { ...guideNow.following, status: 'following' };
+        useGuide.setState({ status: 'guiding', note: null });
+      } else if (status !== 'guiding') return;
+      const next = follow(route, guideNow.following, at, seconds, rolling);
       guideNow.following = next;
       if (next.status === 'arrived') {
         /* At the door, not at the place: hold here until he goes through it. */

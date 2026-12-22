@@ -1,10 +1,14 @@
 import { Suspense, useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
+import { PerspectiveCamera, SkinnedMesh, Vector3 } from 'three';
+import { posedPoints } from '../scene/posedPoints.ts';
 import { characterIdSchema } from '@roomate/shared';
 import {
   ANIM_HINTS,
   CAMERA,
   FLAT_3B,
+  HOME_FLAG,
+  LOFT_3B,
   BUILD_RANGE,
   CHARACTER_SIZE,
   DEFAULT_BUILD,
@@ -239,6 +243,50 @@ function CatLineUp(): React.JSX.Element {
   );
 }
 
+/** A raccoon's drawn body on the glass, in CSS pixels. */
+interface Outline {
+  readonly name: string;
+  readonly top: number;
+  readonly bottom: number;
+  readonly left: number;
+  readonly right: number;
+}
+
+/**
+ * Dev only: `window.__roomateOutlines()` gives every raccoon's box on
+ * screen, off every vertex in the pose it is drawn in, so his share of the
+ * screen is measured and never read off a picture.
+ */
+function OutlineReader(): null {
+  const get = useThree((state) => state.get);
+  useEffect(() => {
+    const read = (): Outline[] => {
+      const { scene, camera, size } = get();
+      const found: Outline[] = [];
+      const p = new Vector3();
+      scene.traverse((node) => {
+        if (!(node instanceof SkinnedMesh) || !node.visible) return;
+        const mesh = node as SkinnedMesh;
+        const points = posedPoints(mesh);
+        const box = { top: Infinity, bottom: -Infinity, left: Infinity, right: -Infinity };
+        for (let i = 0; i < points.length; i += 3) {
+          p.fromArray(points, i).applyMatrix4(mesh.matrixWorld).project(camera);
+          const x = (p.x * 0.5 + 0.5) * size.width;
+          const y = (0.5 - p.y * 0.5) * size.height;
+          box.top = Math.min(box.top, y);
+          box.bottom = Math.max(box.bottom, y);
+          box.left = Math.min(box.left, x);
+          box.right = Math.max(box.right, x);
+        }
+        found.push({ name: mesh.name, ...box });
+      });
+      return found;
+    };
+    (window as unknown as { __roomateOutlines?: () => Outline[] }).__roomateOutlines = read;
+  }, [get]);
+  return null;
+}
+
 /** `name=x,y,z` from the query, or null. */
 function devPoint3(query: URLSearchParams, name: string): readonly [number, number, number] | null {
   const parts = (query.get(name) ?? '').split(',').map(Number);
@@ -256,12 +304,43 @@ function devPoint3(query: URLSearchParams, name: string): readonly [number, numb
 function DevEye({ query }: { readonly query: URLSearchParams }): null {
   const eye = useMemo(() => devPoint3(query, 'eye'), [query]);
   const look = useMemo(() => devPoint3(query, 'look'), [query]);
+  const fov = Number(query.get('fov') ?? 'NaN');
   useFrame(({ camera }) => {
     if (eye === null || look === null) return;
+    if (Number.isFinite(fov) && camera instanceof PerspectiveCamera && camera.fov !== fov) {
+      camera.fov = fov;
+      camera.updateProjectionMatrix();
+    }
     camera.position.set(eye[0], eye[1], eye[2]);
     camera.lookAt(look[0], look[1], look[2]);
   });
   return null;
+}
+
+/**
+ * Dev only: who else is in the loft for a picture: `sofa=<character>` sits
+ * one on the seat nearest the camera, the way the game seats him, and the
+ * cat sleeps by the fire.
+ */
+function LoftHousehold({ query }: { readonly query: URLSearchParams }): React.JSX.Element {
+  const sofa = LOFT_3B.objects.find((one) => one.id === 'loft-sofa');
+  const picked = characterIdSchema.safeParse(query.get('sofa'));
+  const motion = useStaticMotion(2.4, 3.2, 90);
+  if (sofa !== undefined && picked.success) {
+    motion.current.action = 'sit';
+    motion.current.rest = restFrameFor(sofa, 'sit', 0) ?? null;
+  }
+  return (
+    <Suspense fallback={null}>
+      {picked.success ? <CharacterRig characterId={picked.data} motion={motion} /> : null}
+      {/* She sleeps where it is warm: in the sun by day, by the fire once it has gone. */}
+      {Number(query.get('hours') ?? 12) < 17 ? (
+        <CatRig clip="sleep" position={[5.5, 0.015, 4.7]} facing={2.2} />
+      ) : (
+        <CatRig clip="loaf" position={[3.2, 0.015, 1.35]} facing={0.7} />
+      )}
+    </Suspense>
+  );
 }
 
 /** Dev only: the room with one raccoon in it, for screenshots and eyeballing. */
@@ -278,7 +357,9 @@ export function RoomPreview({ query }: RoomPreviewProps): React.JSX.Element {
   /* So `?debug=1` reads the body back: the lie-down spec measures it. */
   const body = useRef({ x: 0, y: 0, z: 0 }).current;
   /* `?room&place=<place id>` shows any interior the world has, not only the flat. */
-  const interior = INTERIORS[query.get('place') ?? ''];
+  /* `?room&home=loft-3b` is the rebuilt home, behind its flag until it is whole. */
+  const interior =
+    query.get(HOME_FLAG.query) === HOME_FLAG.loft ? LOFT_3B : INTERIORS[query.get('place') ?? ''];
   const resting = (interior?.objects ?? FLAT_3B.objects).find(
     (one) => one.id === query.get('rest'),
   );
@@ -287,6 +368,8 @@ export function RoomPreview({ query }: RoomPreviewProps): React.JSX.Element {
   const standing = at.length === 2 && at.every(Number.isFinite) ? at : undefined;
   const guestAt = (query.get('guest') ?? '').split(',').map(Number);
   const guest = guestAt.length === 2 && guestAt.every(Number.isFinite) ? guestAt : undefined;
+  const face = Number(query.get('face') ?? 'NaN');
+  if (Number.isFinite(face)) motion.current.facing = (face * Math.PI) / 180;
   if (standing !== undefined) {
     motion.current.x = standing[0] ?? 0;
     motion.current.z = standing[1] ?? 0;
@@ -313,7 +396,9 @@ export function RoomPreview({ query }: RoomPreviewProps): React.JSX.Element {
         {...(interior === undefined ? {} : { interior })}
       >
         <CostMeter />
+        <OutlineReader />
         <DevEye query={query} />
+        {interior === LOFT_3B ? <LoftHousehold query={query} /> : null}
         <RestDriver query={query} motion={motion} />
         {guest === undefined ? null : <Guest x={guest[0] ?? 0} z={guest[1] ?? 0} />}
         {query.has('ghost') ? <Ghosts characterId={characterId} at={aim} /> : null}

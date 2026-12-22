@@ -16,6 +16,12 @@ import { ROOM_ENV_INTENSITY } from './roomEnvironment.ts';
 /** Out of doors, beside a sun: his fur reads brown, with its rings and mask. */
 export const OUTDOOR_ENV_INTENSITY = 0.45;
 
+/**
+ * In a home lit by its own lamps and windows (`HomeShell`): the room's light
+ * is real there, so its painted reflection only has to fill his shade.
+ */
+export const HOME_ENV_INTENSITY = 0.4;
+
 export const CharacterEnvIntensity = createContext<number>(ROOM_ENV_INTENSITY);
 
 /**

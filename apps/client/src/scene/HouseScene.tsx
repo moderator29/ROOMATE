@@ -25,6 +25,7 @@ import {
   FLAT_3B,
   LIGHTING,
   SURROUND,
+  homeLightAt,
   type CameraZoom,
   type HomeLightLook,
   type InteriorDef,
@@ -39,6 +40,7 @@ import { isInterior } from './cameraLadder.ts';
 import { useCameraLevel } from './cameraView.ts';
 import { Cutaway } from './lighting/Cutaway.tsx';
 import { SunRig } from './lighting/SunRig.tsx';
+import { CharacterEnvIntensity, HOME_ENV_INTENSITY } from './lighting/characterEnv.ts';
 import { SceneLife } from './lighting/SceneLife.tsx';
 import { HomeLights } from './lighting/HomeLights.tsx';
 import { Surround, planBounds } from './Surround.tsx';
@@ -244,6 +246,11 @@ export function HouseScene({
   }, [interior, rooms]);
 
   const { settings } = useGraphicsTier();
+  /* A home on the home kit brings its own key and lamps: the clock keeps only a share of its fill. */
+  const ownLight =
+    interior.shell === undefined
+      ? {}
+      : { fillScale: homeLightAt(interior.shell, hour).fill, sunScale: 0 };
 
   /* Held across renders: the water on the glass and the fall outside are built from these. */
   const glass = useMemo(
@@ -289,7 +296,7 @@ export function HouseScene({
           haze={SURROUND.haze}
           voidProbe={devVoidProbe()}
           {...(homeLight === undefined
-            ? {}
+            ? ownLight
             : { fillScale: homeLight.fillScale, sunScale: homeLight.sunScale })}
         />
       )}
@@ -306,6 +313,7 @@ export function HouseScene({
           plan={plan}
           {...(devNumber('pitch') === null ? {} : { pitch: devNumber('pitch') ?? 0 })}
           indoors
+          ceilingY={interior.shell?.ceiling}
           rooms={interior.rooms}
         />
       )}
@@ -336,6 +344,7 @@ export function HouseScene({
         {outside === 'own' ? null : (
           <Apartment
             apartment={interior}
+            hour={hour}
             rooms={rooms}
             extras={extras}
             focusRef={focusRef ?? stillFocus}
@@ -346,7 +355,11 @@ export function HouseScene({
         {outside === 'own' ? null : <SceneLife steamAt={steamAt} motesAt={motesAt} />}
         {outside === 'own' ? null : <WindowRain bounds={glass.bounds} windows={glass.windows} />}
         <MakeWay interior={interior} />
-        {children}
+        {interior.shell === undefined ? (
+          children
+        ) : (
+          <CharacterEnvIntensity value={HOME_ENV_INTENSITY}>{children}</CharacterEnvIntensity>
+        )}
         <WorldLens />
       </ModelBoundary>
     </Canvas>

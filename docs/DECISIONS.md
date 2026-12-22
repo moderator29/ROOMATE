@@ -4351,3 +4351,13 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **Budgets kept.** `crowdNear` stays 8; the HUD covers at most 35 percent upright and 55 sideways; a media street shot may hold the render lock six minutes.
 - **Disk.** New worktrees are sparse (no `docs/screens`, no `docs/refs`); finished, clean, pushed worktrees are removed; no frame dumps are committed.
 - **Still the founder's alone:** pushing to `main`, any deploy or preview, spending money or credits, the game server's host, a new logo, which Rider picture is right, the Boss's chain.
+
+## 22 December 2026: the home kit, and Loft 3B's first room (lane `world`)
+
+- **A home on the kit says so with `shell`** (`InteriorDef.shell`, `packages/content/src/interior/shell.ts`): its ceiling height, beams, light by the hour and lamps. `Apartment` hands such a home to `scene/home/HomeInterior.tsx`; every other interior is drawn by the old path, untouched.
+- **Walls are finished face by face.** `wallFaces` cuts each wall where a room begins or ends and gives each side to the room that sees it, so two rooms wear different treatments on one partition. Treatments are data (`WALL_TREATMENTS`).
+- **Rooms are drawn only in view.** `roomsInView` passes the camera's view through the doorways of the plan. A room is built the first time it is seen.
+- **Real light in the home.** One shadowed key through the windows and at most five lamps with no shadows, always the same number, because the count is compiled into every shader. Everything smaller is a feathered patch in one draw. The clock's sun is off in such a home; its fill is kept in part.
+- **Raccoons in such a home take 0.4 of the painted room reflection, not 1.15**, because the light on them is real. This is this home's number only; the Boss's colour ruling stands for the rest.
+- **The loft's body-touched pieces are built in code**, not scaled models: a 0.30 m seat needs its own proportions, and merged parts cost one draw a surface.
+- **`loft-3b` is the home's stable id** for the map and for links. It is not in `INTERIORS` yet: the flag is `HOME_FLAG` (`homes/loft-3b.ts`) and the preview is `?room&home=loft-3b`.

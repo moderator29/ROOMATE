@@ -89,7 +89,11 @@ export function Surround({
   if (setting.ownGrounds === true) return null;
   return (
     <>
-      <Scenery objects={NOTHING_OF_ITS_OWN} structure={structure} />
+      <Scenery
+        objects={NOTHING_OF_ITS_OWN}
+        structure={structure}
+        lightless={interior.shell !== undefined}
+      />
       <ViewHorizon
         sky={viewSky(setting.view, phase)}
         glow={windowViewFor(setting.view)?.glow ?? TOWN_GLOW}

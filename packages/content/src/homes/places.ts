@@ -17,6 +17,7 @@ import type { DestinationEntry } from '../destinations.js';
 import { FERN_CLOSE_ARRIVAL, FERN_CLOSE_DOORS, FERN_CLOSE_GROUND } from './fern-close-ground.js';
 import { GLASSHOUSE, GLASSHOUSE_DOOR } from './glasshouse.js';
 import { DUPLEX_DOOR, DUPLEX_GROUND, DUPLEX_UPPER } from './larkhill-duplex.js';
+import { LOFT_3B } from './loft-3b.js';
 import { TERN_12A_DOOR, TERN_HOUSE_12A } from './tern-house-12a.js';
 import { TERN_LANDING_12, TERN_LOBBY, TERN_LOBBY_DOOR } from './tern-house-tower.js';
 import type { LiftStopDef } from '../building/lift.js';
@@ -330,6 +331,8 @@ export const HOME_PORTALS: readonly PortalDef[] = [
  * facade arrives with Lane 10's tower.
  */
 export const HOME_SETTINGS: Readonly<Record<string, InteriorSetting>> = {
+  /* The rebuilt home: the third floor again, over the same lane as the old flat. */
+  [LOFT_3B.id]: { storey: 3, landmark: 'number-14', street: 'north', view: 'duplex-row' },
   [TERN_HOUSE_12A.id]: { storey: 12, landmark: 'number-14', street: 'north', view: 'boulevard' },
   [TERN_LOBBY.id]: { storey: 0, landmark: 'number-14', street: 'south', view: 'boulevard' },
   [TERN_LANDING_12.id]: { storey: 12, landmark: 'number-14', street: 'north', view: 'boulevard' },

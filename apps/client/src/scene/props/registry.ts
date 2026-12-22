@@ -30,6 +30,7 @@ import * as airport from './kinds/airport.ts';
 import * as kit from './kinds/kit.ts';
 import * as modern from './kinds/modern.ts';
 import * as market from './kinds/market.ts';
+import { LOFT_BUILDERS } from './kinds/loft.ts';
 import { FOOD_BUILDERS } from './food/index.ts';
 
 export type PropBuilder = (object: InteriorObjectDef) => Part[];
@@ -40,7 +41,7 @@ const withLook =
   (object) =>
     object.look === undefined ? house(object) : kit(object);
 
-export const BUILDERS: Record<ObjectKind, PropBuilder> = {
+const HOUSE_BUILDERS: Record<ObjectKind, PropBuilder> = {
   ...FOOD_BUILDERS,
 
   fridge: withLook(kitchen.fridge, modern.fridge),
@@ -309,4 +310,17 @@ export const BUILDERS: Record<ObjectKind, PropBuilder> = {
   'spice-stall': market.spiceStall,
   'cheese-stall': market.cheeseStall,
   'crate-stack': market.crateStack,
+};
+
+/** What draws each kind: the loft's own piece where the object asks for one, or the house build. */
+export const BUILDERS: Record<ObjectKind, PropBuilder> = {
+  ...HOUSE_BUILDERS,
+  ...Object.fromEntries(
+    Object.entries(LOFT_BUILDERS).map(([kind, loft]) => {
+      const house = HOUSE_BUILDERS[kind as ObjectKind];
+      const build: PropBuilder = (object) =>
+        object.look === 'loft' ? loft(object) : house(object);
+      return [kind, build] as const;
+    }),
+  ),
 };

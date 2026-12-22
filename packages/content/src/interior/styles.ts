@@ -59,6 +59,10 @@ export const INTERIOR_TEXTURES = {
   'stone-floor': { metres: 2.4, grain: false },
   plaster: { metres: 2.2, grain: true },
   'oak-slats': { metres: 1.2, grain: false },
+  /* The rebuilt home's surfaces (`tools/textures/bake-home.ts`). */
+  'old-brick': { metres: 1.4, grain: false },
+  timber: { metres: 1.1, grain: true },
+  velvet: { metres: 0.55, grain: true },
 } as const;
 
 export type InteriorTextureId = keyof typeof INTERIOR_TEXTURES;

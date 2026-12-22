@@ -55,6 +55,33 @@ Doorways: 1.4 m clear between day rooms, 1.1 m leaves to private rooms, 1.2 m be
 
 **Is he too big? (A-178, from content numbers, not a picture.)** He is 1.31 m in rooms 2.8 m high and 9 to 27 m² with furniture cut for a body 1.33 times his. Here the ceiling is 2.44 bodies high, the living room 3.3 times the floor, and a sofa seat comes to his knee, not his hip. He stays the size he is; the world is cut to him.
 
+### Revised the same day (what `packages/content/src/homes/loft-3b.ts` holds)
+
+This wins over the drawing and the table above.
+
+- **The player's own room is in:** five bedrooms and the bathroom along the south, 6.4 m deep. West to east from x = 4: the Boss 4.2 m wide, Bill-Payer 3.6, bathroom 3.4, **yours 4.0**, Freeloader 3.2, Boss Lady 3.6.
+- **The gallery is 2.6 m wide** (z 9 to 11.6), not 1.8.
+- **The living room's brick and fire are on the north wall, the library on the west.** The resting indoor camera has one bearing (45 degrees, from the south-east), and an upright phone shows about 36 degrees of the room: the north-west corner. So the corner holds the books, one tall window and the fire, with the sofa floating in front of the books.
+- Heights and depths follow lane bodies' table (`REST.cutFor`: worktop and island 0.60, tables 0.56), which replaces section 4 where they differ. Lengths are never scaled.
+
+### Kitchen rule (the coordinator, 22 December): the cooker is seen, with no counter in between
+
+From the default camera the cooker must be in plain sight when he stands at it, and nothing counter-high may stand between the lens and it. The camera stands to the south-east of him, about 3.2 m east and 3.2 m south, and 2.2 m up. So the ground from the cooker's front out to the south-east is kept clear.
+
+An island in the middle of the room, south of the hob, broke this. The kitchen is now planned as:
+
+| Piece                | Where (metres in the home)                                             | Why                                                                    |
+| -------------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Run along the north  | x 10.8 to 16.9, z 0 to 0.6                                             | The two windows are at x 12.4 and 16.4                                 |
+| Cooker, hood over it | x 14.4, on the brick between the windows                               | Its own pier of wall, and the frame's middle                           |
+| Sink                 | x 12.4, under the west window                                          | Washing up looks out of the window                                     |
+| Fridge, larder       | x 17.6 to 18.8, against the north wall                                 | East of the clear ground, tall pieces against a wall                   |
+| Island, three stools | x 10.9 to 13.1, z 2.3 to 3.3                                           | **West** of the line from the lens to the cooker, never across it      |
+| Table for six        | x 11 to 13.4, z 5.6 to 7.4                                             | South-west, on the boards                                              |
+| Kept clear           | from the cooker's front to (17.9, 4.3), 1.2 m either side of that line | The lens looks along it. Stools and a rug at most, nothing over 0.30 m |
+
+A test holds it when the kitchen is furnished: no `counter`, `sink`, `table`, `sideboard` or `fridge` box crosses the line from the resting lens to the cooker.
+
 ## 3. Flows per room (his "many more flows")
 
 Works today and is kept: sit, sleep, cook, wash up, shower, toilet, television, fridge, laundry, fan and air conditioner. New here, mine to place and make usable; hand actions marked (E) are listed for `d22-everyday`:

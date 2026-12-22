@@ -79,6 +79,8 @@ interface FurnitureModelProps {
   readonly model: FurnitureModel;
   /** Fade up over this many seconds when it lands (late dressing); at once if left out. */
   readonly fadeSeconds?: number;
+  /** Which level of detail: 0 is the full model, 1 about two fifths of it. */
+  readonly level?: 0 | 1;
 }
 
 /**
@@ -113,8 +115,9 @@ export function FurnitureModelView({
   object,
   model,
   fadeSeconds,
+  level = 0,
 }: FurnitureModelProps): React.JSX.Element {
-  const { scene } = useAssetGLTF(furnitureModelUrl(model.asset));
+  const { scene } = useAssetGLTF(furnitureModelUrl(model.asset, level));
   const placed = useMemo(() => {
     prepare(scene, object.height > CUT_ABOVE, model);
     const source = model.part === undefined ? scene : scene.getObjectByName(model.part);

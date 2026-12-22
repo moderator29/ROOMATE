@@ -120,6 +120,11 @@ Brief: the shared look, then the first journey. Rule: `docs/design/SYSTEM.md`. R
 
 Founder: `docs/refs/chat-prompts/2026-12-22-living-universe-transformation.md`. Audit: `docs/team/world-audit.md`.
 
+- [ ] Loft 3B, the rebuilt home (`docs/design/LOFT-3B-PLAN.md`)
+  - [x] The kit: wall treatments per room, ceiling per interior, lamps by the hour, rooms drawn only in view
+  - [x] The living room's first view, day and evening, for the lead's eye (`docs/screens/t22-world/loft/`)
+  - [ ] The rest of the living room (south and east sides), then the kitchen under the cooker rule, on the lead's word
+  - [ ] The leaning sofa pose from `t22-motion`; the seat figures from `REST` when `d21-bodies` lands
 - [x] Audit of the street, homes, shops and the flat, with pictures (`docs/screens/t22-world/audit/`)
 - [x] Prop builder: turned, bent and eased shapes; a triangle ceiling for the flat
 - [x] Flat 3B close-range props rebuilt: coat stand, stools, pouf, WC, basin, desk, mug, bottle

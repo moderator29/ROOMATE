@@ -45,6 +45,11 @@ export function interiorTextureSet(id: InteriorTextureId): InteriorTextureSet {
     normalMap: tiled(interiorTextureUrl(id, 'normal'), false),
     roughnessMap: tiled(interiorTextureUrl(id, 'rough'), false),
   };
+  if (id === 'velvet') {
+    /* Cushions and cloth carry their UVs in metres: one tile of weave is this many. */
+    const { metres } = INTERIOR_TEXTURES[id];
+    for (const map of Object.values(set)) map.repeat.set(1 / metres, 1 / metres);
+  }
   sets.set(id, set);
   return set;
 }

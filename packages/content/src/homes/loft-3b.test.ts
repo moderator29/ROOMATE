@@ -1,0 +1,131 @@
+import { describe, expect, it } from 'vitest';
+import { roomWays, wallFaces } from '../interior/wallFaces.js';
+import { eveningShare, homeLightAt, lampAt, ROOM_LAMPS_DRAWN } from '../interior/shell.js';
+import { LOFT_3B, LOFT_CUT } from './loft-3b.js';
+
+const shell = LOFT_3B.shell;
+if (shell === undefined) throw new Error('the loft has lost its shell');
+const area = (r: { x: readonly [number, number]; z: readonly [number, number] }): number =>
+  (r.x[1] - r.x[0]) * (r.z[1] - r.z[0]);
+const room = (id: string) => {
+  const found = LOFT_3B.rooms.find((r) => r.id === id);
+  if (found === undefined) throw new Error(`no ${id}`);
+  return found;
+};
+
+describe('the loft’s plan', () => {
+  it('fills 26 by 18 metres with rooms that never overlap', () => {
+    expect(LOFT_3B.rooms.reduce((sum, r) => sum + area(r), 0)).toBeCloseTo(26 * 18, 5);
+    for (const a of LOFT_3B.rooms) {
+      for (const b of LOFT_3B.rooms) {
+        if (a.id >= b.id) continue;
+        const apart = a.x[1] <= b.x[0] || b.x[1] <= a.x[0] || a.z[1] <= b.z[0] || b.z[1] <= a.z[0];
+        expect(apart, `${a.id} and ${b.id}`).toBe(true);
+      }
+    }
+  });
+
+  it('keeps the coordinator’s conditions: your own room, and a gallery 2.6 m wide', () => {
+    expect(area(room('loft-yours'))).toBeGreaterThan(20);
+    const gallery = room('loft-gallery');
+    expect(gallery.z[1] - gallery.z[0]).toBeGreaterThanOrEqual(2.6 - 1e-9);
+  });
+
+  it('lets him walk from the hall to every room', () => {
+    const ways = roomWays(LOFT_3B);
+    const reached = new Set(['loft-hall']);
+    for (let grew = true; grew;) {
+      grew = false;
+      for (const { rooms } of ways) {
+        const [a, b] = rooms;
+        if (reached.has(a) === reached.has(b)) continue;
+        reached.add(a).add(b);
+        grew = true;
+      }
+    }
+    expect([...reached].sort()).toEqual(LOFT_3B.rooms.map((r) => r.id).sort());
+  });
+
+  it('starts everybody on clear floor in the living room', () => {
+    const solid = LOFT_3B.objects.filter((o) => o.solid);
+    for (const spot of LOFT_3B.spawnPoints) {
+      for (const o of solid) {
+        const turned = Math.round(o.rotation / 90) % 2 === 1;
+        const w = turned ? o.depth : o.width;
+        const d = turned ? o.width : o.depth;
+        const clear = Math.abs(spot.x - o.x) > w / 2 + 0.3 || Math.abs(spot.z - o.z) > d / 2 + 0.3;
+        expect(clear, `${String(spot.x)},${String(spot.z)} stands in ${o.id}`).toBe(true);
+      }
+    }
+  });
+
+  it('cuts seats to a raccoon and leaves their length alone', () => {
+    const sofa = LOFT_3B.objects.find((o) => o.id === 'loft-sofa');
+    const seats = sofa?.restAt ?? [];
+    expect(seats).toHaveLength(3);
+    for (const seat of seats) expect(seat.surfaceY).toBe(LOFT_CUT.seat);
+    expect(sofa?.width).toBeGreaterThanOrEqual(LOFT_CUT.perSitter * 3);
+    const zs = seats.map((s) => s.z).sort((a, b) => a - b);
+    expect((zs[1] ?? 0) - (zs[0] ?? 0)).toBeGreaterThanOrEqual(LOFT_CUT.perSitter);
+  });
+});
+
+describe('a home’s walls, face by face', () => {
+  const faces = wallFaces(LOFT_3B);
+
+  it('gives each room its own treatment on a shared wall', () => {
+    const shared = faces.filter((f) => f.wall.id.startsWith('loft-day-south'));
+    const living = shared.find((f) => f.room === 'loft-living');
+    const hall = shared.find((f) => f.room === 'loft-hall');
+    expect(living?.treatment).toBe('old-brick');
+    expect(hall?.treatment).toBe('forest-paint');
+  });
+
+  it('faces the street on the outside of every outer wall', () => {
+    const outside = faces.filter((f) => f.room === null).map((f) => f.wall.id);
+    for (const side of ['north', 'west', 'south']) {
+      expect(outside.some((id) => id.startsWith(`loft-${side}`))).toBe(true);
+    }
+  });
+
+  it('keeps every doorway where the plan has it, on both faces', () => {
+    const wall = LOFT_3B.walls.find((w) => w.id === 'loft-private');
+    const planned = (wall?.openings ?? []).map((o) => 4 + o.at);
+    for (const side of [true, false]) {
+      const found = faces
+        .filter((f) => f.wall.id.startsWith('loft-private+') === side)
+        .filter((f) => /^loft-private[+-]/.test(f.wall.id))
+        .flatMap((f) => (f.wall.openings ?? []).map((o) => f.wall.from[0] + o.at))
+        .sort((a, b) => a - b);
+      expect(found).toHaveLength(planned.length);
+      found.forEach((x, i) => expect(x).toBeCloseTo(planned[i] ?? 0, 5));
+    }
+  });
+});
+
+describe('a home’s light by the hour', () => {
+  it('is all day at noon, all evening at night, and never jumps between', () => {
+    expect(eveningShare(12)).toBe(0);
+    expect(eveningShare(22)).toBe(1);
+    expect(eveningShare(3)).toBe(1);
+    for (let h = 0; h < 24; h += 0.05) {
+      expect(Math.abs(eveningShare(h + 0.05) - eveningShare(h))).toBeLessThan(0.05);
+    }
+  });
+
+  it('turns the sun down and the lamps up', () => {
+    expect(homeLightAt(shell, 21).key.intensity).toBeLessThan(
+      homeLightAt(shell, 12).key.intensity / 4,
+    );
+    for (const lamp of shell.light.lamps)
+      expect(lampAt(lamp, 21)).toBeGreaterThan(lampAt(lamp, 12));
+  });
+
+  it('never asks one room for more lamps than are drawn', () => {
+    for (const r of LOFT_3B.rooms) {
+      expect(shell.light.lamps.filter((l) => l.room === r.id).length).toBeLessThanOrEqual(
+        ROOM_LAMPS_DRAWN,
+      );
+    }
+  });
+});

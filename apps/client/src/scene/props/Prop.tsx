@@ -90,6 +90,17 @@ const isDecal = (surface: Surface): boolean => surface === 'soft' || surface ===
 const takesShadow = (surface: Surface): boolean =>
   !isDecal(surface) && surface !== 'leaf' && surface !== 'glass' && surface !== 'pane';
 
+/** What blocks the light. In a closed home that is everything but light itself, glass and the floor. */
+const casts = (surface: Surface, closed: boolean): boolean =>
+  surface === 'solid' ||
+  surface === 'leaf' ||
+  surface === 'gloss' ||
+  (closed &&
+    (surface === 'plaster' ||
+      surface === 'old-brick' ||
+      surface === 'timber' ||
+      surface === 'cloth'));
+
 const ORIGIN: Vec3 = [0, 0, 0];
 const UNIT: Vec3 = [1, 1, 1];
 
@@ -155,6 +166,14 @@ export interface SceneryProps {
    * changes and is kept between frames (`render/stillCasters.ts`).
    */
   readonly still?: boolean;
+  /**
+   * Every surface that has substance casts, walls and ceilings included: a
+   * home on the home kit is lit through its windows and nowhere else. It
+   * lays its own feathered shades (`home/ObjectShades.tsx`), so none here.
+   */
+  readonly closed?: boolean;
+  /** Casts nothing: scenery beyond a window whose shade would never be seen, only drawn. */
+  readonly lightless?: boolean;
 }
 
 const NO_SWAP: MaterialSwap = {};
@@ -173,6 +192,8 @@ export function Scenery({
   walls = NO_WALLS,
   swap = NO_SWAP,
   still = false,
+  closed = false,
+  lightless = false,
 }: SceneryProps): React.JSX.Element {
   const { merged, wallMeshes, moving, modelled } = useMemo(() => {
     const placed: PlacedPart[] = structure.map((p) => ({ ...p, part: swapped(p.part, swap) }));
@@ -187,7 +208,7 @@ export function Scenery({
     for (const object of objects) {
       const build = BUILDERS[object.kind];
       const world = objectMatrix(object);
-      const shadow = contactShadow(object);
+      const shadow = closed ? null : contactShadow(object);
       // Only a prop a player can act on keeps its moving parts out of the
       // merge. A bedside lamp nobody can switch on is a mesh like any other.
       const animatable =
@@ -249,7 +270,7 @@ export function Scenery({
       moving: [...byObject.values()],
       modelled: real,
     };
-  }, [objects, structure, swap, walls]);
+  }, [objects, structure, swap, walls, closed]);
 
   useEffect(() => () => merged.forEach((m) => m.geometry.dispose()), [merged]);
   useEffect(() => () => wallMeshes.forEach((m) => m.geometry.dispose()), [wallMeshes]);
@@ -265,9 +286,7 @@ export function Scenery({
           ref={still ? stillCaster : null}
           geometry={mesh.geometry}
           material={paintedMaterialFor(mesh.surface, mesh.opacity, wall)}
-          castShadow={
-            mesh.surface === 'solid' || mesh.surface === 'leaf' || mesh.surface === 'gloss'
-          }
+          castShadow={!lightless && casts(mesh.surface, closed)}
           // The shadow has to dissolve with the prop, or the player stands
           // in the shade of a wardrobe the camera has cleared away.
           customDepthMaterial={cutDepthMaterial(mesh.surface === 'leaf')}
@@ -282,10 +301,13 @@ export function Scenery({
         .filter(({ object }) => !arrivesLate(object))
         .map(({ object, model }) => (
           <ModelBoundary key={object.id} name={object.id}>
-            <FurnitureModelView object={object} model={model} />
+            <FurnitureModelView object={object} model={model} level={closed ? 1 : 0} />
           </ModelBoundary>
         ))}
-      <LateDressing modelled={modelled.filter(({ object }) => arrivesLate(object))} />
+      <LateDressing
+        modelled={modelled.filter(({ object }) => arrivesLate(object))}
+        level={closed ? 1 : 0}
+      />
       {moving.map((object) => (
         <group
           key={object.objectId}
@@ -383,7 +405,9 @@ function PartMesh({
  */
 function LateDressing({
   modelled,
+  level,
 }: {
+  readonly level: 0 | 1;
   readonly modelled: readonly {
     readonly object: InteriorObjectDef;
     readonly model: FurnitureModel;
@@ -398,6 +422,7 @@ function LateDressing({
           <FurnitureModelView
             object={object}
             model={model}
+            level={level}
             fadeSeconds={LATE_DRESSING.fadeSeconds}
           />
         </ModelBoundary>

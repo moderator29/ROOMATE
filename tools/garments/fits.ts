@@ -14,16 +14,9 @@
 import { existsSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { format, resolveConfig } from 'prettier';
-import {
-  carry,
-  fitted,
-  openEdges,
-  standsOut,
-  withoutCaps,
-} from '../../apps/client/src/scene/liftedFit.ts';
 import { CHARACTERS } from '../../packages/content/src/characters.ts';
 import { MESH_PARTS } from '../../packages/content/src/meshParts.ts';
-import { skeletonOf } from './lib/skeleton.ts';
+import { dress } from './lib/dress.ts';
 import { readBody } from './lib/skin.ts';
 import { LIFT_SPECS } from './specs.ts';
 
@@ -36,12 +29,8 @@ const OUT = resolve(import.meta.dirname, '../../packages/content/src/liftedFits.
  * through it and still be offered it: his own number, this much over, and a
  * little. On him the number is what the garment shows by design (nothing
  * under a closed suit; his own shirt in the open front of a jacket).
- *
- * On the suit (his number 0) the cast falls into two groups with nothing
- * between: fifteen at 0.2 or under, then the Shopkeeper 1.2, the Server 2.2
- * and the Boss 3.4. On the denim jacket (his number 61.4) twelve are at 65.0
- * or under and the next is the Caretaker at 71.0. The eye rules out every
- * one the measure does.
+ * The measure sees him standing at bind. It rules models out; it never
+ * rules one in alone: each is looked at on the stage first (`notFor`, `onlyFor`).
  */
 const OVER_SOURCE = 1.1;
 const AND_A_LITTLE = 0.5;
@@ -66,32 +55,12 @@ async function main(): Promise<void> {
       continue;
     }
     const cloth = await readBody(file);
-    const solid = withoutCaps(cloth.index, cloth.uv);
     const lines: string[] = [];
     const fits: string[] = [];
     const measured = new Map<string, number>();
     for (const name of modelled) {
       const wearer = await readBody(resolve(CAST, `${name}.glb`));
-      const fit = fitted(
-        {
-          position: cloth.position,
-          normal: cloth.normal,
-          skinIndex: cloth.joint,
-          skinWeight: cloth.weight,
-        },
-        carry(skeletonOf(cloth), skeletonOf(wearer)),
-      );
-      const out = standsOut(
-        { ...wearer, ...skeletonOf(wearer), skinIndex: wearer.joint, skinWeight: wearer.weight },
-        {
-          position: fit.position,
-          index: solid,
-          skinIndex: cloth.joint,
-          skinWeight: cloth.weight,
-          joints: cloth.joints,
-        },
-        openEdges(fit.position, solid),
-      );
+      const { out } = dress(cloth, wearer, name);
       measured.set(name, out);
     }
     const most = (measured.get(spec.source) ?? 0) * OVER_SOURCE + AND_A_LITTLE;

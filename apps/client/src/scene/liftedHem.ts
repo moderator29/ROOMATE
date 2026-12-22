@@ -16,6 +16,8 @@ const OVER = 0.22;
 const UNDER = 0.13;
 /** The most a hem is brought out; where the foot is wider still it rides up instead. */
 const LET_OUT = 0.05;
+/** Behind, over a heel, it may stand out further: nothing there lets it ride up. */
+const LET_OUT_BEHIND = 0.12;
 const RIDE_UP = 0.13;
 /** Clear of the shoe by this. */
 const CLEAR = 0.014;
@@ -114,13 +116,15 @@ export function drapeHems(
     for (let s = 0; s < SIDES; s += 1) {
       const y = hangs[s] ?? 0;
       const far = wide[s] ?? 0;
+      const behind = Math.sin(((s + 0.5) / SIDES) * 2 * Math.PI) < -0.5;
+      const most = behind ? LET_OUT_BEHIND : LET_OUT;
       let lift = 0;
-      while (lift < RIDE_UP && footAt(s, y + lift) + CLEAR > far + LET_OUT) lift += STEP;
+      while (lift < RIDE_UP && footAt(s, y + lift) + CLEAR > far + most) lift += STEP;
       up[s] = lift;
-      out[s] = Math.min(LET_OUT, Math.max(0, footAt(s, y + lift) + CLEAR - far));
+      out[s] = Math.min(most, Math.max(0, footAt(s, y + lift) + CLEAR - far));
     }
-    const rise = eased(up);
-    const letOut = eased(out);
+    const rise = eased(up, 1);
+    const letOut = eased(out, 2);
 
     const welded = weld(position);
     const moved = new Map<number, readonly [number, number, number]>();
@@ -148,10 +152,11 @@ export function drapeHems(
 }
 
 /** The most a hem is moved to sit over his ankle. */
-const SHIFT = 0.12;
+const SHIFT = 0.04;
 /** His ankle is measured from this far under its joint to this far over it. */
-const SHAFT = [0.01, 0.08] as const;
-const SHAFT_WIDE = 0.2;
+const SHAFT = [-0.02, 0.08] as const;
+/** The rig stands an ankle well forward in some shoes: his heel is this far from it, his tail further. */
+const SHAFT_WIDE = 0.32;
 
 /**
  * Moves the end of a trouser leg to stand round his own ankle: the raccoon
@@ -211,10 +216,18 @@ function centre(
   });
 }
 
-/** Never less than was asked for anywhere, and no step from one side to the next. */
-function eased(asked: Float32Array): Float32Array {
+/**
+ * One smooth line from what was asked side by side. Over `reach` sides of two
+ * or more it is never less than was asked; a rise takes one, since a hem
+ * that rides too high shows the dark inside it.
+ */
+function eased(asked: Float32Array, reach: number): Float32Array {
   const at = (from: Float32Array, s: number): number => from[(s + SIDES) % SIDES] ?? 0;
-  const most = asked.map((_, s) => Math.max(at(asked, s - 1), at(asked, s), at(asked, s + 1)));
+  const most = asked.map((_, s) => {
+    let top = 0;
+    for (let d = -reach; d <= reach; d += 1) top = Math.max(top, at(asked, s + d));
+    return top;
+  });
   return most.map((_, s) => {
     let sum = 0;
     for (let d = -2; d <= 2; d += 1) sum += at(most, s + d);

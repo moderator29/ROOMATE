@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   capsOf,
   carry,
-  covered,
   fitted,
   openEdges,
   under,
@@ -92,72 +91,6 @@ describe('carrying cloth from one skeleton to another', () => {
       carry(hands, longer),
     );
     expect(Math.max(...[...position].filter((_, i) => i % 3 === 1))).toBeCloseTo(1, 5);
-  });
-});
-
-describe('the body under cloth', () => {
-  /* A sleeve the whole length of the upper arm, from the shoulder at 0 to the elbow at 1. */
-  const sleeve = { ...tube(1, 0.1), ...skin(8, 0), joints: ['LeftArm'] };
-  const rim = openEdges(sleeve.position, sleeve.index);
-  /** A limb of the given half width from `from` to `to` along Y, as a body on one joint. */
-  const limb = (half: number, from: number, to: number, joint: string) => {
-    const body = tube(to - from, half);
-    const position = Float32Array.from(body.position, (value, i) =>
-      i % 3 === 1 ? value + from : value,
-    );
-    return {
-      position,
-      index: body.index,
-      ...skin(8, 0),
-      joints: [joint, 'Hips', 'LeftUpLeg', 'LeftArm', 'LeftForeArm'],
-      /*
-       * The hips and legs stand well behind everything here: nothing is a
-       * tail. The upper arm runs from 0 to 1 along Y, inside the sleeve.
-       */
-      jointPosition: [0, 0, 0, 0, 0, -5, 0, 0, -5, 0, 0, 0, 0, 1, 0],
-    };
-  };
-  const all = (value: number): number[] => new Array<number>(8).fill(value);
-
-  it('finds the cuff and the shoulder as open edges and nothing else', () => {
-    expect(rim.reduce((sum, open) => sum + open, 0)).toBe(8);
-  });
-
-  it('hides an arm inside the sleeve', () => {
-    expect(Array.from(covered(limb(0.06, 0.2, 0.8, 'LeftArm'), sleeve, rim))).toEqual(all(1));
-  });
-
-  it('hides an arm that is fatter than the sleeve rather than let it poke through', () => {
-    expect(Array.from(covered(limb(0.14, 0.2, 0.8, 'LeftArm'), sleeve, rim))).toEqual(all(1));
-  });
-
-  it("hides the wearer's own sleeve past the end of the cloth's, along a limb it sleeves", () => {
-    expect(Array.from(covered(limb(0.12, 1.0, 1.1, 'LeftArm'), sleeve, rim))).toEqual(all(1));
-  });
-
-  it('hides his trunk under cloth whichever joint moves the cloth', () => {
-    /* Cloth all on the hips over a chest on the spine: a trunk shares its cloth between joints. */
-    const closed = { ...sleeve, joints: ['Hips'] };
-    expect(Array.from(covered(limb(0.06, 0.2, 0.8, 'Spine'), closed, rim))).toEqual(all(1));
-  });
-
-  it('leaves his own trousers alone below a hem that sleeves no leg', () => {
-    /* The same cloth moved by the hips, as a jacket's hem is: the thigh below it is not in it. */
-    const hem = { ...sleeve, joints: ['Hips'] };
-    expect(Array.from(covered(limb(0.12, 1.0, 1.1, 'LeftUpLeg'), hem, rim))).toEqual(all(0));
-  });
-
-  it('leaves the paw past the cuff alone', () => {
-    expect(Array.from(covered(limb(0.06, 1.05, 1.3, 'LeftHand'), sleeve, rim))).toEqual(all(0));
-  });
-
-  it('hides a neck only just under a collar', () => {
-    expect(Array.from(covered(limb(0.08, 0.2, 0.8, 'Neck'), sleeve, rim))).toEqual(all(1));
-    expect(Array.from(covered(limb(0.02, 0.2, 0.8, 'Neck'), sleeve, rim))).toEqual(all(0));
-  });
-
-  it('leaves alone what is far outside the cloth', () => {
-    expect(Array.from(covered(limb(0.5, 0.2, 0.8, 'Hips'), sleeve, rim))).toEqual(all(0));
   });
 });
 

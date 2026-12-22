@@ -44,6 +44,8 @@ export interface Tucked {
    * place on his colour map it takes it from (three numbers each: t, u, v).
    */
   readonly flat: Float32Array<ArrayBuffer>;
+  /** One entry a triangle: 1 where it is his ruff or his tail, which hang outside a garment. */
+  readonly hangs: Uint8Array<ArrayBuffer>;
 }
 
 /** How far inside the cloth a tucked vertex lies. */
@@ -121,7 +123,7 @@ export function tuck(
   const neckFrom = neck - NECK_FROM;
   const ankle = (jointAt(body, 'LeftFoot')?.[1] ?? -Infinity) + ANKLE_OVER;
   const tail = tailOf(body, welded, links, dressed, normal, grid);
-  const ruff = collar === null ? null : ruffOf(body, welded, links, dressed, normal, grid);
+  const ruff = collar === null ? null : ruffOf(body, welded, links, dressed, normal, grid, joint);
 
   const state = new Uint8Array(count);
   const to = new Float32Array(3);
@@ -276,9 +278,12 @@ export function tuck(
   }
 
   const hides = new Uint8Array(triangles);
+  const hangs = new Uint8Array(triangles);
   const flat: number[] = [];
   for (let t = 0; t < triangles; t += 1) {
     const corners = [0, 1, 2].map((k) => body.index[t * 3 + k] ?? 0);
+    if (corners.some((v) => tail[welded[v] ?? v] === 1 || ruff?.[welded[v] ?? v] === 1))
+      hangs[t] = 1;
     const open = corners.filter((v) => state[v] === OPEN);
     if (open.length === 0) {
       hides[t] = 1;
@@ -303,7 +308,50 @@ export function tuck(
     }
     flat.push(t, u, w);
   }
-  return { hides, position, flat: Float32Array.from(flat) };
+  return { hides, position, flat: Float32Array.from(flat), hangs };
+}
+
+/** Outside the cloth by less than this is on it. */
+const ON_IT = 0.004;
+/** How far from the cloth a body still counts as standing out through it. */
+const STANDS_OUT_REACH = 0.3;
+
+/**
+ * How much of the wearer stands out through a garment once he is tucked, as
+ * one number: over every triangle of his trunk and limbs that is still drawn
+ * and lies over the cloth (not past its open edge), its area times how far
+ * outside the cloth it stands. In the mesh's units cubed, times a thousand.
+ * His ruff and his tail hang outside by nature and are not counted; nor are
+ * his head, paws and feet. `tools/garments/fits.ts` lists the cast by it.
+ */
+export function standsOut(
+  body: SkinnedSurface,
+  cloth: ClothSurface,
+  rimEdge: ArrayLike<number>,
+  { hides, position, hangs }: Tucked,
+): number {
+  const grid = new ClothGrid(cloth, rimEdge, 0.04, STANDS_OUT_REACH);
+  const joint = leadOf(body);
+  let total = 0;
+  for (let t = 0; t < hides.length; t += 1) {
+    if (hides[t] === 1 || hangs[t] === 1) continue;
+    const c = [0, 1, 2].map((k) => body.index[t * 3 + k] ?? 0);
+    if (!c.every((v) => OWN.has(body.joints[joint[v] ?? 0] ?? ''))) continue;
+    const at = (k: number, axis: number): number => position[(c[k] ?? 0) * 3 + axis] ?? 0;
+    const middle = [0, 1, 2].map((axis) => (at(0, axis) + at(1, axis) + at(2, axis)) / 3);
+    grid.nearest(middle[0] ?? 0, middle[1] ?? 0, middle[2] ?? 0);
+    if (grid.distance === Infinity || grid.rim || grid.side < ON_IT) continue;
+    const u = [0, 1, 2].map((axis) => at(1, axis) - at(0, axis));
+    const w = [0, 1, 2].map((axis) => at(2, axis) - at(0, axis));
+    const area =
+      Math.hypot(
+        (u[1] ?? 0) * (w[2] ?? 0) - (u[2] ?? 0) * (w[1] ?? 0),
+        (u[2] ?? 0) * (w[0] ?? 0) - (u[0] ?? 0) * (w[2] ?? 0),
+        (u[0] ?? 0) * (w[1] ?? 0) - (u[1] ?? 0) * (w[0] ?? 0),
+      ) / 2;
+    total += area * grid.distance;
+  }
+  return total * 1000;
 }
 
 /** The joint that moves most of each vertex. */
@@ -472,6 +520,7 @@ function ruffOf(
   dressed: Uint8Array,
   normal: Float32Array,
   grid: ClothGrid,
+  joint: Uint16Array,
 ): Uint8Array {
   const at = jointAt(body, 'Neck') ?? [0, Infinity, 0];
   const neck = at[1];
@@ -492,6 +541,14 @@ function ruffOf(
       grid.nearest(x, y, z);
       const low = y < neck - 0.02;
       const about = Math.hypot(x - at[0], z - at[2]) < RUFF_FROM;
+      /* A bare throat or a nape that his trunk moves is under a shirt, whichever way it faces. */
+      if (
+        low &&
+        about &&
+        grid.distance < SHOULDER_NEAR &&
+        OWN.has(body.joints[joint[other] ?? 0] ?? '')
+      )
+        continue;
       if (
         grid.distance < SHOULDER_NEAR &&
         !grid.rim &&

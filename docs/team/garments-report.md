@@ -163,6 +163,39 @@ the model's triangle count beside it (a list is not used on any other count).
   Musician's own is 61.4. A model fits at up to a tenth over the source.
   Jacket: eleven models. Suit: unchanged, fourteen.
 
+## Round five: the close sheet of the suit (session C)
+
+Shot at device scale 2 with `tools/garments/closeups.ts`, six places a model,
+each crop found from the wearer's own joints. Undressed, the same raccoons are
+clean there, so every fault was ours. It was not one fault a model: all
+fourteen failed close up.
+
+- **The Banker's fur was in the suit.** Two loose pieces of his ruff (92 and
+  98 triangles) and the fur of his wrists were lifted with it. Gone; the sleeve
+  is cut square at the cuff, the notch in the back collar is level, and the
+  inside of a collar, a cuff and a hem is dark and set back.
+- **Paws, shoes and ruffs were cut open.** The cover left out whole triangles
+  by their middle. Now the wearer is tucked under the cloth corner by corner
+  (`liftedTuck.ts`) and a triangle goes only when all three corners are under.
+- **His own collar, hood, cuffs and turn-ups showed.** `meshPart(id, 'clothes')`
+  marks them by colour where they meet his fur (`markSpecs.ts`), fourteen models.
+- **Hems stood off the ankle.** `liftedHem.ts` lets the hem out over his own
+  heel and lets it ride up on the instep.
+- **Shoulders folded into points.** The joints' pull is evened over the armhole
+  (`tailor.ts`).
+- **The fit measure now measures what is drawn** (`standsOut`, on the tucked
+  body). Nine models at 0.1 or under.
+
+Off the suit's list: the Night Owl (his hood is part of his head), the
+Bill-Payer 5.6, the Musician 9.5 and the Meter Reader 4.2 (shoes wider than the
+trouser leg), the Gym Bro 19.0 (tail and nape). On it: Freeloader, Boss Lady,
+Crypto Degen, Rider, Cook, Nurse, Student, Tech Bro, Banker.
+
+Still seen: flat planes of fur at the nape of the Crypto Degen and the Tech
+Bro, and on the Crypto Degen's tail by the seat; a pale chip on the tongue of
+the Student's and the Tech Bro's shoes; slivers beside the Rider's chin strap;
+hems a little flared.
+
 ## Which of the 103 inventory items this method can make
 
 A first list from the cast picture; each is confirmed only when lifted and seen.

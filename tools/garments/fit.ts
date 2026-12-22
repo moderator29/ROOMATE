@@ -15,15 +15,9 @@
  */
 
 import { resolve } from 'node:path';
-import {
-  carry,
-  covered,
-  fitted,
-  openEdges,
-  standsOut,
-  withoutCaps,
-} from '../../apps/client/src/scene/liftedFit.ts';
+import { carry, fitted } from '../../apps/client/src/scene/liftedFit.ts';
 import { meshPart } from '../../packages/content/src/meshParts.ts';
+import { dress } from './lib/dress.ts';
 import { preview, type PreviewMesh } from './lib/preview.ts';
 import { skeletonOf } from './lib/skeleton.ts';
 import { readBody } from './lib/skin.ts';
@@ -50,35 +44,24 @@ async function main(): Promise<void> {
       },
       carry(skeletonOf(cloth), skeletonOf(wearer)),
     );
-    const surface = {
-      ...wearer,
-      ...skeletonOf(wearer),
-      skinIndex: wearer.joint,
-      skinWeight: wearer.weight,
-    };
-    const solid = withoutCaps(cloth.index, cloth.uv);
-    const fittedCloth = {
-      position: fit.position,
-      index: solid,
-      skinIndex: cloth.joint,
-      skinWeight: cloth.weight,
-      joints: cloth.joints,
-    };
-    const rim = openEdges(fit.position, solid);
-    const hides = feet
-      ? (meshPart(name, 'shoes') ?? new Uint8Array(wearer.index.length / 3))
-      : covered(surface, fittedCloth, rim);
-    const out = feet ? 0 : standsOut(surface, fittedCloth, rim);
+    const worn = feet ? null : dress(cloth, wearer, name);
+    const hides =
+      worn?.under.hides ?? meshPart(name, 'shoes') ?? new Uint8Array(wearer.index.length / 3);
     const shown = wearer.index.filter((_, at) => hides[Math.floor(at / 3)] !== 1);
     const bare = wearer.index.length / 3;
     const dressed = (shown.length + cloth.index.length) / 3;
     console.log(
       `${name}: ${String(bare)} triangles bare, ${String(bare - shown.length / 3)} hidden, ` +
-        `${String(cloth.index.length / 3)} of cloth, ${String(dressed)} dressed (${dressed <= 12000 ? 'within' : 'OVER'} 12,000), stands out ${out.toFixed(1)}`,
+        `${String(cloth.index.length / 3)} of cloth, ${String(dressed)} dressed (${dressed <= 12000 ? 'within' : 'OVER'} 12,000), stands out ${(worn?.out ?? 0).toFixed(1)}`,
     );
     figures.push([
-      { ...wearer, index: shown },
-      { position: fit.position, uv: cloth.uv, index: cloth.index, picture: cloth.picture },
+      { ...wearer, position: worn?.under.position ?? wearer.position, index: shown },
+      {
+        position: worn?.position ?? fit.position,
+        uv: cloth.uv,
+        index: cloth.index,
+        picture: cloth.picture,
+      },
     ]);
   }
   if (feet) await preview(figures, [0, 40, 90, 180], out, 390, { y: -0.72, times: 2.6 });

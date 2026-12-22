@@ -85,6 +85,9 @@ export const LIFT_SPECS: Readonly<Record<string, LiftSpec>> = {
     notFor: {
       landlord: 'his own coat skirt hangs clear of the jacket behind, where a tail would',
       caretaker: 'a scrap of her own overalls shows at the root of the tail',
+      billpayer: 'the back of his shoe stands out through the hem',
+      musician: 'his high tops stand out behind the hem, and the fur of a wrist breaks one cuff',
+      gymbro: 'his tail is cut flat at the calf, and a tuft of his nape hangs over the collar',
       nightowl: 'his hood is part of his head, and its front edge tears at the suit collar',
       influencer: 'the collar of her own puffer stands round the neck',
     },

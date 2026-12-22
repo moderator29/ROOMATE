@@ -55,16 +55,22 @@ and `LiftedGarment.tsx`:
   wearer's by the joints that move it: to the wearer's joint, turned to lie
   along the wearer's bone, and let out or taken up along that bone where a
   limb is longer or shorter. Never wider or narrower, and no model is scaled.
-- **The cover.** The wearer's triangles under the cloth are not drawn (a
-  second index over the same vertices; the model is untouched). A body that
-  stands a little through the cloth is hidden rather than the cloth blown up.
+- **The cover** (`liftedTuck.ts`). The wearer is tucked under the cloth corner
+  by corner and nothing of him is cut open at its edge; his own collar, cuffs
+  and turn-ups go in with him (`meshPart(id, 'clothes')`, by colour, from
+  `markSpecs.ts`). His model is untouched: it is a second set of numbers.
+- **The hem** (`liftedHem.ts`) is let out over his own heel and rides up on the
+  instep.
 - **The material.** The wearer's own material with the garment's map: the one
   character program, one more draw, no new shader.
 
 ## Files
 
 - `lift.ts`: the command. `fit.ts`: a garment on any raccoon, drawn and counted.
-  `shoot.ts`, `crops.ts`: the proof pictures.
+  `shoot.ts`, `crops.ts`: the proof pictures. `closeups.ts`: collar, cuffs and
+  hems of many models at scale 2, each labelled: look at this before calling a fit clean.
+- `mark.ts`, `markSpecs.ts`: what a model wears as part of his own mesh.
 - `specs.ts`: one row a garment.
-- `lib/segment.ts`: cloth from fur. `lib/skin.ts`: a cast file as plain arrays.
+- `lib/segment.ts`: cloth from fur. `lib/tailor.ts`, `lib/cap.ts`: cutting and closing its ends.
+  `lib/dress.ts`: a garment on a wearer, as the game does it. `lib/skin.ts`: a cast file as plain arrays.
   `lib/preview.ts`: the picture without a browser.

@@ -23,6 +23,8 @@ export const SHOP_COUNTER = {
   height: MARKET_STALL_BUILT.height,
   /** From the counter's middle to the shop's glass: the keeper's, and nobody else's. */
   behindM: 1.1,
+  /** How far to each side of it people on the pavement start to walk round. */
+  approachM: 1.4,
   /** Where the keeper stands, behind it and clear of the shop's glass. */
   keeperOutM: -0.6,
   /** Where a customer stands, and the queue along the front from there. */

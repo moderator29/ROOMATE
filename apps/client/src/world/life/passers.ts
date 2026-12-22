@@ -13,8 +13,8 @@
  * - How many are out follows `CROWD_DENSITY_BY_HOUR`, decided as a group
  *   comes back, so nobody vanishes in sight when the hour turns.
  * - Nobody is drawn in a stall, a parked car, a moving vehicle or a cast
- *   member: the same `outOfBlocks`, `clearOfVehicles`, `clearOfCast` the
- *   townsfolk answer to.
+ *   member: the same `outOfBlocks` and `standClear`
+ *   the townsfolk answer to.
  *
  * - At a corner or a mid-block zebra, some groups cross (`PASSER_CROSSING`):
  *   to the kerb, waiting there facing the far side until the junction's
@@ -28,12 +28,11 @@
 
 import { CITY_PASSERS, CROWD_DENSITY_BY_HOUR, PASSER_CROSSING, SNOW_CREW } from '@roomate/content';
 import {
-  clearOfCast,
-  clearOfVehicles,
   createRng,
   makeCitizens,
   nextRandom,
   outOfBlocks,
+  standClear,
   secondsUntilWalk,
   signalAt,
   seedFromString,
@@ -450,8 +449,7 @@ export function createPassers(
         baseX + tz * lateral - tx * back,
         baseZ - tx * lateral - tz * back,
       );
-      const clearCast = clearOfCast(cast, outOf.x, outOf.z);
-      const clear = clearOfVehicles(vehicles, clearCast.x, clearCast.z);
+      const clear = standClear(ground.blocks, vehicles, cast, outOf.x, outOf.z);
       const person = personFor(id, 20_000 + g * 3 + m);
       if (person === null) continue;
       person.x = clear.x;
@@ -561,8 +559,7 @@ export function createPassers(
           let x = at.x + nx * lateral - tx * back;
           let z = at.z + nz * lateral - tz * back;
           const outOf = outOfBlocks(ground.blocks, x, z);
-          const clearCast = clearOfCast(cast, outOf.x, outOf.z);
-          const clear = clearOfVehicles(vehicles, clearCast.x, clearCast.z);
+          const clear = standClear(ground.blocks, vehicles, cast, outOf.x, outOf.z);
           x = clear.x;
           z = clear.z;
           const person = personFor(id, 20_000 + g * 3 + m);

@@ -204,12 +204,13 @@ function separate(
 /** Steps anybody a push has moved back out of the stalls. Nobody else can have walked into one. */
 function clearBlocks(
   bodies: Body[],
-  moved: boolean[],
+  moved: boolean[] | null,
   blocks: readonly CrowdBlock[] | undefined,
+  staffedOnly = false,
 ): void {
   bodies.forEach((body, i) => {
-    if (!moved[i] || body.fixed) return;
-    const clear = outOfBlocks(blocks, body.x, body.z);
+    if ((moved !== null && !moved[i]) || body.fixed) return;
+    const clear = outOfBlocks(blocks, body.x, body.z, staffedOnly);
     body.x = clear.x;
     body.z = clear.z;
   });
@@ -350,11 +351,17 @@ function keepApart(
    * smaller lie than two heads in the same place. A few rounds, because a
    * push in a knot of three can close another gap; each stops the moment
    * nobody is too close.
+   *
+   * The staff side of a shop counter is the exception: nobody may be left
+   * there, so those are cleared between the rounds and the gap is found
+   * along the front.
    */
+  clearBlocks(bodies, null, blocks, true);
   let active: boolean[] | null = null;
   for (let pass = 0; pass < CROWD.spacing.settlePasses; pass += 1) {
     const moved = bodies.map(() => false);
     if (!separate(bodies, false, active, moved, true)) break;
+    clearBlocks(bodies, moved, blocks, true);
     active = moved;
   }
   const out = people.map((person, i) => {

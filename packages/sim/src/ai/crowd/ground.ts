@@ -116,6 +116,12 @@ export interface CrowdBlock {
    * which is how shoppers came to stand beside the keeper.
    */
   readonly behind?: number;
+  /**
+   * With `behind`: how far to each side the way round it starts, metres. The
+   * front slants back to the wall over it, so somebody coming along the
+   * pavement curves out round the counter instead of stepping sideways at it.
+   */
+  readonly approach?: number;
 }
 
 /**
@@ -238,7 +244,10 @@ function indexOf(blocks: readonly CrowdBlock[]): BlockIndex {
   const cells = new Map<number, IndexedBlock[]>();
   for (const block of blocks) {
     const entry = { block, sin: Math.sin(block.facing), cos: Math.cos(block.facing) };
-    const reach = Math.hypot(block.halfAlong, Math.max(block.halfThrough, block.behind ?? 0));
+    const reach = Math.hypot(
+      block.halfAlong + (block.approach ?? 0),
+      Math.max(block.halfThrough, block.behind ?? 0),
+    );
     const x0 = Math.floor((block.x - reach) / cell);
     const x1 = Math.floor((block.x + reach) / cell);
     const z0 = Math.floor((block.z - reach) / cell);
@@ -270,6 +279,8 @@ export function outOfBlocks(
   blocks: readonly CrowdBlock[] | undefined,
   x: number,
   z: number,
+  /** Only the ones with a staff side: the shop counters. */
+  staffedOnly = false,
 ): Point {
   if (blocks === undefined || blocks.length === 0) return { x, z };
   const index = indexOf(blocks);
@@ -283,15 +294,24 @@ export function outOfBlocks(
     const bucket = index.cells.get(key);
     if (bucket === undefined) break;
     for (const { block, sin, cos } of bucket) {
+      if (staffedOnly && block.behind === undefined) continue;
       const dx = outX - block.x;
       const dz = outZ - block.z;
       const along = dx * cos - dz * sin;
       const through = dx * sin + dz * cos;
-      const back = block.behind ?? block.halfThrough;
-      if (Math.abs(along) > block.halfAlong || through > block.halfThrough || through < -back) {
+      const { approach = 0, behind } = block;
+      const past = Math.abs(along) - block.halfAlong;
+      if (past > approach) continue;
+      if (behind !== undefined) {
+        const slant = past > 0 ? (past / approach) * (block.halfThrough + behind) : 0;
+        const shift = block.halfThrough - slant - through;
+        if (shift <= 0 || through < -behind) continue;
+        outX += shift * sin;
+        outZ += shift * cos;
         continue;
       }
-      const side = through >= 0 || block.behind !== undefined ? 1 : -1;
+      if (Math.abs(through) > block.halfThrough) continue;
+      const side = through >= 0 ? 1 : -1;
       const shift = side * block.halfThrough - through;
       outX += shift * sin;
       outZ += shift * cos;

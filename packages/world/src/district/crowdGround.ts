@@ -11,6 +11,7 @@
  * rings, in the same order, with the same station ids.
  */
 
+import { outOfBlocks } from '@roomate/sim';
 import type { CrowdBlock, CrowdGround, CrowdKeeper, CrowdStation, CrowdWay } from '@roomate/sim';
 import {
   KEEPERS,
@@ -494,6 +495,7 @@ function counterBlocks(layout: DistrictLayout): readonly CrowdBlock[] {
       halfThrough: SHOP_COUNTER.depth / 2 + SHOP_COUNTER.clearM,
       facing,
       behind: SHOP_COUNTER.behindM,
+      approach: SHOP_COUNTER.approachM,
     };
   });
 }
@@ -505,17 +507,7 @@ function clearOfCounters(
 ): readonly CrowdWay[] {
   return ways.map((ring) => ({
     id: ring.id,
-    points: ring.points.map((point) => {
-      for (const { x, z, halfAlong, halfThrough, facing, behind = halfThrough } of counters) {
-        const [sin, cos] = [Math.sin(facing), Math.cos(facing)];
-        const along = (point.x - x) * cos - (point.z - z) * sin;
-        const through = (point.x - x) * sin + (point.z - z) * cos;
-        if (Math.abs(along) > halfAlong || through > halfThrough || through < -behind) continue;
-        const out = halfThrough - through;
-        return { x: point.x + sin * out, z: point.z + cos * out };
-      }
-      return point;
-    }),
+    points: ring.points.map((point) => outOfBlocks(counters, point.x, point.z)),
   }));
 }
 

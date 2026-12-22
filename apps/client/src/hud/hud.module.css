@@ -1195,6 +1195,12 @@
   }
 }
 
+/* What lands on the purse passes over the cards under it. */
+.hud:has(.coinDelta) > .topRight,
+.hud:has(.coinFlight) > .topRight {
+  z-index: 7;
+}
+
 /* Figures that change stand still: every digit is as wide as the next. */
 .figure {
   font-variant-numeric: tabular-nums;
@@ -2215,8 +2221,11 @@
     max-width: 100%;
   }
 
+  /* The one large mark in play: a step up from the bar's 18. */
   .actionButton .offer svg {
     flex: none;
+    width: 28px;
+    height: 28px;
   }
 
   .actionButton .offerWord {

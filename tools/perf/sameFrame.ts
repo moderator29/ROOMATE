@@ -79,6 +79,8 @@ const BENCH = `(() => {
       if (stamp) stamp.onBeforeShadow = () => {};
       const fresh = draw();
       for (const o of held) o.castShadow = false;
+      /* The control: with the kept shadows gone altogether, the picture has to change. */
+      const bare = draw();
       if (stamp) stamp.onBeforeShadow = stampDraw;
       culled = [];
       get().scene.traverse((o) => { if (o.isMesh && o.frustumCulled) culled.push(o); });
@@ -86,7 +88,7 @@ const BENCH = `(() => {
       const all = draw();
       for (const o of culled) o.frustumCulled = true;
       return { casters: held.length, of: game.data.length / 4, again: differ(game.data, again.data),
-        shadows: differ(game.data, fresh.data), culling: differ(game.data, all.data),
+        shadows: differ(game.data, fresh.data), bare: differ(game.data, bare.data), culling: differ(game.data, all.data),
         game: game.c.toDataURL('image/png'), fresh: fresh.c.toDataURL('image/png') };
     },
   };
@@ -103,6 +105,7 @@ interface Compared {
   readonly of: number;
   readonly again: Difference;
   readonly shadows: Difference;
+  readonly bare: Difference;
   readonly culling: Difference;
   readonly game: string;
   readonly fresh: string;
@@ -151,7 +154,7 @@ async function main(): Promise<void> {
       const seen = await page.evaluate<Compared>('window.__bench.compare()');
       console.log(
         `moment ${i + 1} (${key === null ? 'standing' : `walking ${key}`}), ${seen.casters} still casters, ${seen.of} px: ` +
-          `same twice ${said(seen.again)}, shadows afresh ${said(seen.shadows)}, nothing culled ${said(seen.culling)}`,
+          `same twice ${said(seen.again)}, shadows afresh ${said(seen.shadows)}, nothing culled ${said(seen.culling)}, without them (must differ) ${said(seen.bare)}`,
       );
       for (const name of ['game', 'fresh'] as const)
         writeFileSync(

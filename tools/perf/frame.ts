@@ -8,6 +8,7 @@
  * back and forth, and reports:
  * - every render pass (by framebuffer and size): draw calls, triangles and
  *   the pixels full-screen passes cover, counted at the WebGL calls
+ * - draws and triangles by the React component that owns the mesh
  * - bytes sent to the GPU each frame
  * - React commits, which components rendered in them and which set them off
  * - main-thread script per frame, and the functions it went to, from a CPU
@@ -24,6 +25,7 @@ import type { Page } from '@playwright/test';
 import { TIER_QUALITY, type DeviceTier } from '../../packages/content/src/perf/budgets.ts';
 import { flag, launch, seedScript, serve, type Served } from './browser.ts';
 import { summariseProfile, type CpuProfile, type ProfileRow } from './frameProfile.ts';
+import { CHANGED, OWNERS } from './owners.ts';
 import { PERF_SCENES, type PerfScene } from './scenes.ts';
 
 const PHONE = { width: 390, height: 844 } as const;
@@ -58,6 +60,7 @@ const COUNTER = `(() => {
   wrap('bufferData', (a) => { if (c.on) c.upload += size(a[1]); });
   wrap('texSubImage2D', (a) => { if (c.on) c.upload += size(a[8]); });
   const nameOf = (t) => t && (t.displayName || t.name || (t.type && nameOf(t.type)) || (t.render && nameOf(t.render)));
+${CHANGED}
   const walk = (f) => {
     for (; f; f = f.sibling) {
       const old = f.alternate;
@@ -65,19 +68,28 @@ const COUNTER = `(() => {
       if ((f.flags & 1) && (f.tag === 0 || f.tag === 11 || f.tag === 15 || f.tag === 14)) {
         const n = nameOf(f.type) || '?'; c.rendered[n] = (c.rendered[n] || 0) + 1;
         /* Same props as last time: it rendered for a hook of its own, so the render began here. */
-        if (old !== null && old.memoizedProps === f.memoizedProps) c.began[n] = (c.began[n] || 0) + 1;
+        if (old !== null && old.memoizedProps === f.memoizedProps) {
+          const why = n + changed(old, f);
+          c.began[why] = (c.began[why] || 0) + 1;
+        }
       }
       if (old === null || f.child !== old.child) walk(f.child);
     }
   };
   const hook = window.__REACT_DEVTOOLS_GLOBAL_HOOK__ ??= { renderers: new Map(), supportsFiber: true, inject: () => 1, onCommitFiberUnmount() {}, onPostCommitFiberRoot() {} };
-  hook.onCommitFiberRoot = (_, root) => { if (!c.on) return; c.commits++; try { walk(root.current); } catch {} };
+  const roots = window.__fiberRoots = new Set();
+  hook.onCommitFiberRoot = (_, root) => { roots.add(root); if (!c.on) return; c.commits++; try { walk(root.current); } catch {} };
 })()`;
 
 interface Pass {
   readonly calls: number;
   readonly tris: number;
   readonly full: number;
+}
+
+interface Drawn {
+  readonly calls: number;
+  readonly tris: number;
 }
 
 interface Counted {
@@ -115,6 +127,8 @@ export interface FrameCost {
   readonly rendered: readonly (readonly [string, number])[];
   /** The components whose own state or store set a render off. */
   readonly began: readonly (readonly [string, number])[];
+  /** Draws and triangles by the component that owns the mesh, most triangles first. */
+  readonly owners: readonly (Drawn & { readonly who: string })[];
   readonly scriptMs: number;
   readonly profile: readonly ProfileRow[];
   readonly errors: readonly string[];
@@ -158,6 +172,15 @@ async function measure(page: Page, base: string, scene: PerfScene, tier: DeviceT
   const counted = await page.evaluate<Counted>('window.__frameCost.on = false, window.__frameCost');
   const frames = Math.max(1, (await page.evaluate<number>(FRAMES)) - from);
 
+  /* Who drew it, from a few frames of their own: the wrapping costs script too. */
+  await page.evaluate(OWNERS);
+  const ownedFrom = await page.evaluate<number>(FRAMES);
+  await walkFor(page, 2);
+  const owned = await page.evaluate<Readonly<Record<string, Drawn>>>(
+    'window.__owned?.stop() ?? {}',
+  );
+  const ownedFrames = Math.max(1, (await page.evaluate<number>(FRAMES)) - ownedFrom);
+
   const per = (value: number): number => Math.round((value / frames) * 10) / 10;
   const ranked = (counts: Readonly<Record<string, number>>) =>
     Object.entries(counts)
@@ -180,6 +203,13 @@ async function measure(page: Page, base: string, scene: PerfScene, tier: DeviceT
     commits: per(counted.commits),
     rendered: ranked(counted.rendered),
     began: ranked(counted.began),
+    owners: Object.entries(owned)
+      .map(([who, d]) => ({
+        who,
+        calls: Math.round((d.calls / ownedFrames) * 10) / 10,
+        tris: Math.round(d.tris / ownedFrames),
+      }))
+      .sort((a, b) => b.tris - a.tris),
     scriptMs: summary.scriptMs,
     profile: summary.rows,
     errors,
@@ -197,6 +227,10 @@ function print(cost: FrameCost): void {
     console.log(`  pass ${key.padEnd(18)} ${p.calls} calls  ${p.tris} tris  ${p.full} full-screen`);
   console.log(`  rendered: ${cost.rendered.map(([n, k]) => `${n} ${k}`).join(', ')}`);
   console.log(`  set off by: ${cost.began.map(([n, k]) => `${n} ${k}`).join(', ')}`);
+  for (const row of cost.owners.slice(0, 30))
+    console.log(
+      `  drawn ${String(row.calls).padStart(6)} calls ${String(row.tris).padStart(8)} tris  ${row.who}`,
+    );
   for (const row of cost.profile)
     console.log(`  ${row.totalMs.toFixed(2)} ms (self ${row.selfMs.toFixed(2)})  ${row.where}`);
   for (const error of cost.errors) console.log(`  ERROR ${error}`);

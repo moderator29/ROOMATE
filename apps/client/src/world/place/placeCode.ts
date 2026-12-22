@@ -58,9 +58,14 @@ export function fetched<P extends object>(
   };
 }
 
-/** What the button on a stuck door does. */
+/**
+ * What the button on a stuck door does. A ride that cannot be shown sets him
+ * down where he paid to go, whether its code hangs or is lost: after a new
+ * version goes out, an open page may never get the old file again.
+ */
 export function tryAgain(): void {
   const { place, landing, retry } = usePlace.getState();
+  if (skipRide()) return;
   if (useWorldLoad.getState().lost) retry();
-  else if (!skipRide()) comeBack({ place, landing });
+  else comeBack({ place, landing });
 }

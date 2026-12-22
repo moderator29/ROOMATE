@@ -17,6 +17,7 @@ import { AgXToneMapping, PCFShadowMap, type Group } from 'three';
 import type { CharacterId } from '@roomate/content';
 import type { MoverState } from '@roomate/sim';
 import { PlaceComing } from '../../../perf/PlaceComing.tsx';
+import { RestWhenCovered } from '../../../perf/RestWhenCovered.tsx';
 import { WorldWarmUp } from '../../../perf/WorldWarmUp.tsx';
 import { CameraRig } from '../../../scene/CameraRig.tsx';
 import { LocalPlayer } from '../../../scene/LocalPlayer.tsx';
@@ -106,6 +107,7 @@ export function CoastPlay({
       data-testid="coast-play"
     >
       <WorldWarmUp post={false} />
+      <RestWhenCovered />
       <Suspense fallback={<PlaceComing />}>
         <Scene
           minuteOfDay={Math.round(landedAt * 60)}

@@ -15,6 +15,20 @@ const LeavingContext = createContext(false);
 /** The shell's: true round the screen that is on its way out. */
 export const Leaving = LeavingContext.Provider;
 
+const RestingContext = createContext(false);
+
+/**
+ * The shell's: true round the game while it waits, unseen, under a screen
+ * opened from it. It is being left for as long as this lasts, too. What the
+ * game writes on the whole document (its theme, its hour) comes off with this
+ * and not with `Leaving`: the game can still be seen while it goes.
+ */
+export const Resting = RestingContext.Provider;
+
+export function useResting(): boolean {
+  return useContext(RestingContext);
+}
+
 export function useLeaving(): boolean {
   return useContext(LeavingContext);
 }

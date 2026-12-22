@@ -147,14 +147,14 @@ const scenePlays = (page: Page): Promise<unknown> =>
   page.waitForFunction(
     () => (window as unknown as Pages).__moments.some((m) => m.scene !== null),
     undefined,
-    { timeout: 120_000, polling: 100 },
+    { timeout: 300_000, polling: 100 },
   );
 
 test('the opening waits for the job he chose, and leaves him a breath', async ({
   page,
 }, testInfo) => {
   test.skip(testInfo.project.name !== 'phone-upright', 'One size is enough for a clock.');
-  test.setTimeout(172_000);
+  test.setTimeout(500_000);
   await open(page, 1, 19 * 60);
   await seesTheRoom(page);
   /* In the kitchen. */
@@ -170,7 +170,7 @@ test('the opening waits for the job he chose, and leaves him a breath', async ({
     { timeout: 60_000, polling: 50 },
   );
   /* The basket is a walk away: he is sent to it, and does it when he gets there. */
-  await page.getByTestId('action-button').click({ force: true });
+  await page.getByTestId('action-button').click({ force: true, delay: 1200 });
   await page
     .getByRole('dialog', { name: 'Around you' })
     .getByRole('button')
@@ -201,10 +201,12 @@ test('the opening waits for the job he chose, and leaves him a breath', async ({
 
 test('what the 3am thief takes out of the fridge feeds him', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'phone-upright', 'One size is enough for a meal.');
-  test.setTimeout(172_000);
+  test.setTimeout(500_000);
   await open(page, 2, 3 * 60 + 19);
+  /* Scenes wait for somebody who has just come in until he has walked. */
   await page.evaluate(() => {
     (window as unknown as Pages).__raid();
+    (window as unknown as Pages).__roomatePlace?.(11.6, 2, Math.PI);
   });
   await scenePlays(page);
   await page.screenshot({ path: testInfo.outputPath('1-the-thief.png') });

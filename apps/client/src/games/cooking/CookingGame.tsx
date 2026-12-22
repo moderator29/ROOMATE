@@ -2,9 +2,8 @@
  * Cooking, played.
  *
  * Fills the screen over the cupboards: every touch is a chop, and a touch
- * held and moved is the spoon. The first run is dinner, and hands its plate
- * to `onDinner` once, however it went; walking out hands over none, and the
- * dinner is made all the same. "Go again" after that is for fun.
+ * held and moved is the spoon. The first run is dinner, and dinner is made
+ * once, however it went and even if he walks out. "Go again" is for fun.
  *
  * The frame round the game (start, pause, result) is a first version, to be
  * swapped for the shared games kit when it lands.
@@ -61,8 +60,8 @@ export interface CookingGameProps {
   readonly characterId: CharacterId;
   /** What this run is, for its seed: the recipe and the day. */
   readonly runId: string;
-  /** Dinner is made: the first plate, or null if he walked out. Called once; answers with what is said of it. */
-  readonly onDinner: (plate: CookedPlate | null) => string | null;
+  /** Dinner is made. Called once, when the first plate is down or he walks out, and told nothing of how it went. */
+  readonly onDinner: () => void;
   readonly onClose: () => void;
   /** The kitchen cannot be drawn on this device: dinner is made another way. */
   readonly onBroken: () => void;
@@ -83,7 +82,7 @@ export function CookingGame({
   const [round, setRound] = useState(0);
   const [pops, setPops] = useState<readonly Pop[]>([]);
   const [ready, setReady] = useState(false);
-  const [end, setEnd] = useState<{ plate: CookedPlate; opinion: string | null } | null>(null);
+  const [end, setEnd] = useState<CookedPlate | null>(null);
   const served = useRef(false);
   const start = useMemo(
     () => newCookFrame(recipe, heated, worktopM, seedFromString(`${runId}:0`)),
@@ -207,13 +206,13 @@ export function CookingGame({
   const finish = useCallback(
     (state: CookState) => {
       const plate = cookedPlate(state);
-      const opinion = served.current ? null : onDinner(plate);
+      if (!served.current) onDinner();
       served.current = true;
       haptic(plate.grade === 'poor' ? 'error' : 'goal');
       setReady(false);
       setStage('done');
       window.setTimeout(() => {
-        setEnd({ plate, opinion });
+        setEnd(plate);
       }, RESULT_AFTER_MS);
     },
     [onDinner],
@@ -236,7 +235,7 @@ export function CookingGame({
   };
 
   const leave = (): void => {
-    if (!served.current) onDinner(null);
+    if (!served.current) onDinner();
     served.current = true;
     onClose();
   };
@@ -410,8 +409,7 @@ export function CookingGame({
       {end === null ? null : (
         <div className={cx(styles.over, styles.clear)}>
           <CookingResult
-            plate={end.plate}
-            opinion={end.opinion}
+            plate={end}
             heated={heated}
             practice={round > 0}
             onAgain={again}

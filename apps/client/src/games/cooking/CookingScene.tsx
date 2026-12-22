@@ -42,7 +42,7 @@ export interface CookingSceneProps {
 const SHOTS = {
   juggle: { x: -0.02, y: 0.14, z: 0.36, wide: 0.76, tall: 0.62, pitch: 35 },
   pan: { x: 0.2, y: 0.16, z: 0.36, wide: 0.5, tall: 0.5, pitch: 39 },
-  plate: { x: 0.0, y: 0.33, z: 0.3, wide: 0.5, tall: 0.82, pitch: 24 },
+  plate: { x: 0.0, y: 0.33, z: 0.3, wide: 0.57, tall: 0.82, pitch: 24 },
 } as const;
 type Shot = keyof typeof SHOTS;
 
@@ -145,11 +145,21 @@ function Run({ frame, calm, onEvent, onEnd }: Omit<CookingSceneProps, 'character
     const shot = SHOTS[shotFor(now)];
     const half = Math.tan(MathUtils.degToRad(LENS / 2));
     const aspect = size.width / Math.max(1, size.height);
-    const away = Math.max(shot.wide / (half * aspect), shot.tall / half);
+    /* On a wide screen heads need the height, and the card is to one side, so the plate goes to the other. */
+    const wide = aspect > 1.05;
+    const tall = wide && shot === SHOTS.juggle ? 0.78 : shot.tall;
+    const aside = wide && shot === SHOTS.plate ? 0.32 : 0;
+    const away = Math.max(shot.wide / (half * aspect), tall / half);
     /* On a tall screen the work sits above the thumb, not under it. */
     const low = shot === SHOTS.plate ? 0.39 : 0.12;
     const drop = aspect < 0.8 ? away * half * low : 0;
-    const want = { x: shot.x, y: now.top + shot.y - drop, z: shot.z, away, pitch: shot.pitch };
+    const want = {
+      x: shot.x + aside,
+      y: now.top + shot.y - drop + (tall - shot.tall),
+      z: shot.z,
+      away,
+      pitch: shot.pitch,
+    };
     lens.current ??= want;
     const rate = calm ? 1000 : 2.6;
     const l = lens.current;

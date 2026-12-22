@@ -7,7 +7,6 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { FLAT_3B, appliance, type ApplianceId, type RecipeDef } from '@roomate/content';
-import type { CookedPlate } from '@roomate/sim';
 import { serveUp } from '../../games/cooking/serveUp.ts';
 import { loadChunk } from '../../platform/loadChunk.ts';
 import { useKitchen } from '../../state/kitchen.ts';
@@ -53,15 +52,11 @@ export function CookPlay({ recipe, at, day, onClose }: CookPlayProps): React.JSX
     };
   }, [setCooking]);
 
-  const onDinner = useCallback(
-    (plate: CookedPlate | null): string | null => {
-      const { dinner, opinion } = serveUp(recipe.id, at, day, plate);
-      if (dinner.ok) toast(dinner.line, 'success');
-      else toast(dinner.reason, 'warning');
-      return opinion;
-    },
-    [recipe.id, at, day, toast],
-  );
+  const onDinner = useCallback(() => {
+    const dinner = serveUp(recipe.id, at, day);
+    if (dinner.ok) toast(dinner.line, 'success');
+    else toast(dinner.reason, 'warning');
+  }, [recipe.id, at, day, toast]);
 
   if (quiet) return <CookSheet recipe={recipe} at={at} day={day} onClose={onClose} />;
   return createPortal(

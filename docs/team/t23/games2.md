@@ -6,7 +6,8 @@ The audit, the money ruling's first use and the shared kit are the first games l
 ## Plan
 
 - [x] d-first. Why a flat scene cuts into a chore: found, fixed as a patch for the controls and HUD lanes, tests written
-- [ ] c. Cooking: rules and tests in node, then the scene, then a strip of eight frames
+- [x] c. Cooking: rules, scene, strip of eight frames
+- [ ] c. Cooking: the kit's frame round it, the everyday lane's grips, its own sounds, the cold plate
 - [ ] d. Chores from the wheel: ten seconds of doing, a small gesture each
 - [ ] e. A night out: the queue, the door and the bar, in the game
 - [ ] g. Events, mileposts and collections you can see in the flat
@@ -41,21 +42,41 @@ The audit, the money ruling's first use and the shared kit are the first games l
 - **Busy belongs to an actor, not to the flat.** In a shared flat one friend can be washing up while the other is in a scene.
 - **How well he cooks never changes what the food gives.** The meal's grade stays what the shopping makes it, as today. The skill shows on the plate and in what the flatmates say. Best and worst cook leave the same larder and the same hunger, with a test.
 
-## 3. Cooking, the design
+## 3. Cooking
 
-About 50 seconds, thumb only, nothing to read. Two moves and one decision.
+**Reach it.** Stand at the cooker in the flat, Cook, any recipe. Dev address: `/?larder=cooker#larder`, with shopping in (`&worktop=0.6` for a new kitchen's height, `&gamepace=2` to run it faster for pictures).
 
-1. **Chop (about 15 s).** His paw feeds the food under the knife. A tap is a cut. Cuts on the beat are even; a late one leaves a lump, an early one a sliver. The pieces he makes are the pieces that go in the pan.
-2. **Stir (about 25 s).** The thumb goes round and the spoon follows. A piece that sits still browns, then burns; slivers burn first and lumps stay raw. The hob is hotter on one side. Stir too hard and pieces go over the edge. Half way a flatmate turns the gas up to help.
-3. **Plate it.** The pan goes on cooking until the player says stop. Too soon is pale, too late is smoke.
+**What it is.** About 30 seconds, one thumb.
 
-The plate shows those pieces: how many, what size, how brown. No meter is needed, because the food is the meter.
+1. He peeks over the worktop. Light the gas and he hops up onto his step stool.
+2. **Chop.** A flatmate pushes the food at him with a wooden pusher and will not slow down. Every touch is a cut. On the beat the slices are even; late leaves a lump; at the very end it is nearly a paw.
+3. **Stir, at the same time.** The first load goes in the pan while the next is still coming. A touch held and moved is the spoon. What sits still browns, then burns; the hob is hotter on one side; stir too hard and food goes over the edge, where Tuesday is waiting on the rug.
+4. The other flatmate turns the gas up to help.
+5. **Plate it.** The pan goes on cooking until the player says stop. Too soon is pale, too late is smoke.
+6. The plate shows the pieces he cut, as they came out, and a flatmate says one thing about whatever most went wrong.
 
-Cooking on the cold counter is chopping only. A brew has nothing to chop.
+**What "good" means.** At least 72 percent of the food, by weight, came out golden: browned right through and not burnt. "Fine" is 47 percent or more. Under that is "Dinner, technically".
 
-**State.** The rules are written and tuned in node, not on the branch yet: over sixty seeds of the pot of plenty, careful stirring gives 22 good plates and no poor one, fast stirring loses four or five pieces over the edge, and no stirring never earns a good plate. Chopping takes 11 seconds and the whole game about 31. These are scripted hands, not a person.
+Sixty pots of plenty each, by scripted hands, not people:
+
+| Hands                                                                | Good | Fine | Poor |
+| -------------------------------------------------------------------- | ---- | ---- | ---- |
+| Practised: within 4 ticks of the beat, steady stirring between loads | 38   | 22   | 0    |
+| A careful first go: within 12 ticks, stirs with rests, stops early   | 6    | 51   | 3    |
+| Frantic: stirs as fast as it goes                                    | 9    | 47   | 4    |
+| Never stirs                                                          | 0    | 25   | 35   |
+
+**The same dinner.** `serveUp` cooks the recipe through the larder as before and is not given the plate, so it cannot treat a good one differently. The test plays a whole game well, a whole game badly and walks out of a third, and finds the same shopping used, the same meal, the same hunger and mood after eating, the same purse and the same flat.
+
+**Any worktop.** The height comes from the home's own counter. `cookStance` (sim) puts his belly half a centimetre off the edge, asks his wrists for nothing further than 8 cm past it, leans him in by 0.1 radians, and makes the stool as tall as he needs. A test asks it of all 20 bodies at 0.60, 0.75 and 0.94 m, against shoulders and arms measured off the shipped models (`COOK_BODIES`), and fails if a model moves.
+
+**Stand-ins.** The start, pause and result are a first version, to be swapped for the games kit. How a tool sits in a paw is one file, `toolAtPaw.ts`: it already keeps a point and a turn for each paw, which is what the everyday lane asked for. The knife, spoon, pan and stool are drawn here until theirs exist. The stool's hop is `stoolHop` (sim).
+
+**Not done.** The cold plate is chopping only, 15 seconds, with nothing to juggle: it is not a game yet by our own rule. Every sound is borrowed: a crate for the knife, a griddle for the pan. Nobody has played it with a thumb.
 
 ## 4. Requests
 
-- **Controls and HUD:** take `scene-waits.patch`.
+- **Controls:** take `scene-waits.patch` (passed on, 22 December).
 - **Backend:** the one line above, once the rule is in.
+- **Load or frame, `scene/HouseScene.tsx`:** while a recipe is on, the flat behind the game is still drawn, so a phone runs two scenes at once. `useKitchen((s) => s.cooking)` is true for exactly that time; the flat's `Canvas` can take `frameloop={cooking ? 'never' : 'always'}`.
+- **Everyday:** the five answers are taken in, see "Any worktop" and "Stand-ins".

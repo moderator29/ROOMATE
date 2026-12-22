@@ -239,6 +239,14 @@
   }
 }
 
+@media (min-aspect-ratio: 21 / 20) and (min-height: 561px) {
+  .over {
+    align-items: center;
+    justify-items: end;
+    padding-inline-end: 8vw;
+  }
+}
+
 @keyframes fade {
   from {
     opacity: 0;

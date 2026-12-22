@@ -1,12 +1,11 @@
 import { COOKING_COPY, formatNumber } from '@roomate/content';
 import type { CookedPlate } from '@roomate/sim';
 import { Button } from '../../kit/index.ts';
+import { opinionOf } from './serveUp.ts';
 import styles from './cooking.module.css';
 
 export interface CookingResultProps {
   readonly plate: CookedPlate;
-  /** What a flatmate says of it; null on a go that was only for fun. */
-  readonly opinion: string | null;
   readonly heated: boolean;
   readonly practice: boolean;
   readonly onAgain: () => void;
@@ -22,7 +21,6 @@ const TITLE = {
 /** How it came out, under the plate itself. */
 export function CookingResult({
   plate,
-  opinion,
   heated,
   practice,
   onAgain,
@@ -44,7 +42,7 @@ export function CookingResult({
       data-grade={plate.grade}
     >
       <h2 className={styles.title}>{title}</h2>
-      {opinion === null ? null : <p className={styles.opinion}>{opinion}</p>}
+      <p className={styles.opinion}>{opinionOf(plate)}</p>
       <ul className={styles.counts}>
         {counts
           .filter(([, count]) => count > 0)
@@ -60,7 +58,7 @@ export function CookingResult({
           {COOKING_COPY.again}
         </Button>
         <Button variant="primary" size="l" block onClick={onDone} testId="cooking-done">
-          {COOKING_COPY.done}
+          {practice ? COOKING_COPY.enough : COOKING_COPY.done}
         </Button>
       </div>
     </section>

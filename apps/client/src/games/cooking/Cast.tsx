@@ -50,10 +50,10 @@ function cookFace(now: CookFrame): Expression {
   if (now.state.phase === 'plate') {
     const { grade } = cookedPlate(now.state);
     if (now.sincePlated < 0.9) return 'nervous';
-    return grade === 'good' ? 'proud' : grade === 'fine' ? 'nervous' : 'embarrassed';
+    return grade === 'good' ? 'proud' : grade === 'fine' ? 'side-eye' : 'deadpan';
   }
   if (now.sincePaw < 1.4 || now.sinceOver < 0.8) return 'gasp';
-  if (now.sinceBurnt < 1.4) return 'frustrated';
+  if (now.sinceBurnt < 1.4) return 'gasp';
   if (now.sinceGas < 1.6) return 'surprised';
   if (catching(now)) return 'nervous';
   return now.sinceEven < 0.7 ? 'happy' : 'neutral';
@@ -176,7 +176,7 @@ const knifeTurn = new Euler();
 /** Where he looks, up from the worktop: well past the food, so his face stays in the light. */
 const BOARD_LOOK = { x: KITCHEN.knife.x * 2.4, y: 0.42, z: 1.5 };
 const PAN_LOOK = { x: KITCHEN.pan.x * 2, y: 0.5, z: 1.6 };
-const CAMERA_LOOK = { x: 0, y: 0.5, z: 3 };
+const CAMERA_LOOK = { x: 0, y: 1.1, z: 3 };
 
 /** The two either side of him, metres across: shoulder to shoulder behind the same worktop. */
 const BESIDE = 0.68;

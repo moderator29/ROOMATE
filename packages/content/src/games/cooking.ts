@@ -147,5 +147,6 @@ export const COOKING_COPY = {
   same: 'It fills him just the same.',
   practice: 'Just for fun. Nothing used up.',
   done: 'Serve it',
+  enough: 'Enough',
   again: 'Go again',
 } as const;

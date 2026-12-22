@@ -2084,7 +2084,7 @@
 
 /*
  * While a bit has the room (the catch cam, the choice) the HUD rests where it
- * stands: dimmed, never gone, so nothing under a thumb disappears. The marks
+ * stands: dimmed, not gone, so nothing under a thumb disappears. The marks
  * that hang in the world step out until the scene is over.
  */
 :global([data-hud-rest]),
@@ -2106,12 +2106,11 @@
   visibility: hidden;
 }
 
-/* On a short sideways screen the card stands where the bar of keys is. */
-@media (orientation: landscape) and (max-height: 500px) {
-  :global(:root[data-comedy-sheet] [data-hud-rest='']:not([data-top-strip])) {
-    opacity: 0;
-    visibility: hidden;
-  }
+/* While a card asks, only the card and the way out are there to be read. */
+:global(:root[data-comedy-sheet] [data-hud-rest='']),
+:global(:root[data-comedy-sheet] [data-hud-rest='keys'] > :not([data-hud-live])) {
+  opacity: 0;
+  visibility: hidden;
 }
 
 /*

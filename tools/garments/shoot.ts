@@ -51,14 +51,20 @@ for (const shot of shots) {
   page.on('pageerror', (error) => said.add(error.message));
   await page.goto(`${base}/?garments=${query}`);
   const wearers = new URLSearchParams(query).get('close') === null ? 2 : 1;
-  /* Never a fixed wait: every raccoon seated, every garment on, then a few drawn frames. */
+  /*
+   * Never a fixed wait: every raccoon seated, every garment on, then a few
+   * drawn frames. (No named function inside what runs in the page: the
+   * compiler wraps those in a helper the page does not have.)
+   */
   try {
     await page.waitForFunction(
       (count) => {
         const sheet = document.querySelector('[data-testid="garment-sheet"]');
-        if (sheet === null) return false;
-        const read = (name: string): number => Number(sheet.getAttribute(name) ?? '0');
-        return read('data-seated') >= read('data-cells') && read('data-dressed') >= count;
+        return (
+          sheet !== null &&
+          Number(sheet.getAttribute('data-seated')) >= Number(sheet.getAttribute('data-cells')) &&
+          Number(sheet.getAttribute('data-dressed')) >= count
+        );
       },
       wearers,
       { timeout: 90_000 },
@@ -66,18 +72,8 @@ for (const shot of shots) {
   } catch {
     console.log(`${name}: not every raccoon was seated and dressed`);
   }
-  await page.evaluate(
-    () =>
-      new Promise<void>((done) => {
-        let left = 12;
-        const step = (): void => {
-          left -= 1;
-          if (left <= 0) done();
-          else window.requestAnimationFrame(step);
-        };
-        window.requestAnimationFrame(step);
-      }),
-  );
+  for (let drawn = 0; drawn < 12; drawn += 1)
+    await page.evaluate(() => new Promise((done) => window.requestAnimationFrame(done)));
   for (let frame = 0; frame < frames; frame += 1) {
     const file = frames === 1 ? `${name}.jpg` : `${name}-${String(frame)}.jpg`;
     await page.screenshot({ path: join(outDir, file), type: 'jpeg', quality: 88 });

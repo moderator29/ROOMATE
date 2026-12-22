@@ -19,6 +19,8 @@
  * browser lay the page out, and the speech layer asks for this every frame.
  */
 
+import { screenSize } from './measured.ts';
+
 /** The button that stands on the rung a head-height label reaches. */
 const PAUSE = '[data-testid="pause-button"]';
 
@@ -49,8 +51,7 @@ let held: Measured | null = null;
  * has changed size or the button has been replaced.
  */
 export function rightControlRail(): number {
-  const width = window.innerWidth;
-  const height = window.innerHeight;
+  const { width, height } = screenSize();
   const element = document.querySelector(PAUSE);
   if (element === null) return UNMEASURED + CLEARANCE;
   if (held !== null && held.element === element && held.width === width && held.height === height) {

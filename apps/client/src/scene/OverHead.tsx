@@ -13,6 +13,7 @@ import { Html } from '@react-three/drei';
 import { Vector3, type Camera, type Object3D } from 'three';
 import { holdInside, playArea } from '../overlay/holdInside.ts';
 import styles from './overHead.module.css';
+import { sizeOf } from '../overlay/measured.ts';
 
 const AT = new Vector3();
 
@@ -31,12 +32,7 @@ export function OverHead({
       const y = (-AT.y * 0.5 + 0.5) * size.height;
       const element = box.current;
       if (element === null) return [x, y];
-      const held = holdInside(
-        x,
-        y,
-        { width: element.offsetWidth, height: element.offsetHeight },
-        playArea(),
-      );
+      const held = holdInside(x, y, sizeOf(element), playArea());
       element.style.visibility = held === null ? 'hidden' : 'visible';
       if (held === null) return [x, y];
       element.style.setProperty('--tail', `${held.tail.toFixed(0)}px`);

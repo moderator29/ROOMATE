@@ -19,7 +19,7 @@ import { tagAnchor } from '@roomate/sim';
 import { Hand } from '../ui/icons/index.ts';
 import { ActionTag, cx, useIsWide } from '../ui/index.ts';
 import { clearAnchor, setAnchor, type WorldPoint } from './anchors.ts';
-import { playArea, underControl } from '../overlay/holdInside.ts';
+import { keepOffControls } from '../overlay/holdInside.ts';
 import { useGameStore } from './store.ts';
 import type { GameApi } from './types.ts';
 import styles from '../hud/hud.module.css';
@@ -43,10 +43,8 @@ export function WorldTagLayer({ game }: WorldTagLayerProps): React.JSX.Element {
       if (element) {
         setAnchor(id, element, point, {
           fadesWithMarks: true,
-          /* A thumb on the stick must not find a pip under it. */
           afterPlace: (x, y) => {
-            const size = { width: element.offsetWidth, height: element.offsetHeight };
-            if (underControl(x, y, size, playArea().controls)) element.style.visibility = 'hidden';
+            keepOffControls(element, x, y);
           },
         });
       } else clearAnchor(id);

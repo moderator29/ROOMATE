@@ -57,7 +57,8 @@ export function TagProjector(): null {
       const [x, y, z] = point();
       PROJECTED.set(x, y, z).project(camera);
       const behind = PROJECTED.z > 1;
-      element.style.visibility = behind ? 'hidden' : 'visible';
+      const shown = behind ? 'hidden' : 'visible';
+      if (element.style.visibility !== shown) element.style.visibility = shown;
       if (behind) {
         publishPlacement(id, 0, 0, true);
         return;

@@ -10,6 +10,7 @@ import { MARGIN, TAIL_CORNER } from './anchorFit.ts';
 import { BUBBLE_GAP } from './bubbleLayout.ts';
 import { safeSides } from './safeArea.ts';
 import { topBands, type Band } from './topBands.ts';
+import { screenSize, sizeOf } from './measured.ts';
 
 export interface Box {
   readonly left: number;
@@ -111,8 +112,7 @@ let read: { readonly at: number; readonly area: PlayArea } | null = null;
 
 export function playArea(): PlayArea {
   const now = performance.now();
-  const width = window.innerWidth;
-  const height = window.innerHeight;
+  const { width, height } = screenSize();
   if (read !== null && now - read.at < FRESH_MS && read.area.width === width) return read.area;
   const safe = safeSides();
   const controls = [...document.querySelectorAll(CONTROLS)]
@@ -128,4 +128,16 @@ export function playArea(): PlayArea {
   };
   read = { at: now, area };
   return area;
+}
+
+/**
+ * A thumb on the stick must not find a mark under it: what the mark draws is
+ * hidden while it would be. The mark itself is the projector's to show, so it
+ * is what stands in it that goes, and it is written only when it changes.
+ */
+export function keepOffControls(mark: HTMLElement, x: number, y: number): void {
+  const drawn = mark.firstElementChild;
+  if (!(drawn instanceof HTMLElement)) return;
+  const wanted = underControl(x, y, sizeOf(mark), playArea().controls) ? 'hidden' : '';
+  if (drawn.style.visibility !== wanted) drawn.style.visibility = wanted;
 }

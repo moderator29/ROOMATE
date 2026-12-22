@@ -38,6 +38,7 @@ import { useComedyView } from '../comedy/useComedyView.ts';
 import { isSelf } from '../comedy/names.ts';
 import { useBubbleVoices } from '../comedy/sound/useBubbleVoices.ts';
 import styles from './hud.module.css';
+import { screenSize, sizeOf } from '../overlay/measured.ts';
 
 /** How long before the end of a bubble's life the fade starts. */
 const FADE_MS = 400;
@@ -149,8 +150,7 @@ export function SpeechLayer(): React.JSX.Element | null {
     let frame = 0;
     const tick = (): void => {
       frame = requestAnimationFrame(tick);
-      const width = window.innerWidth;
-      const height = window.innerHeight;
+      const { width, height } = screenSize();
       /*
        * A bubble stops at the controls, not at the glass. The right edge is
        * the pause button's, measured off the button; the left edge is the
@@ -305,7 +305,7 @@ function settle(shown: readonly Shown[], height: number): readonly number[] {
   /* Measured on the anchor, which no drop moves: a bubble easing into place
      reports a half-way top, and reading that back see-saws. */
   const boxes = newestFirst.map(({ element, centre }) => {
-    const half = element.offsetWidth / 2;
+    const half = sizeOf(element).width / 2;
     const { top, height: tall } = element.getBoundingClientRect();
     return { left: centre - half, right: centre + half, top, height: tall };
   });
@@ -328,7 +328,7 @@ function settle(shown: readonly Shown[], height: number): readonly number[] {
 /** Where the game area ends: at an open sheet along the bottom, or the action keys. */
 function gameFloor(height: number): number {
   const sheet = document.querySelector('[data-testid="comedy-choice"]')?.getBoundingClientRect();
-  if (sheet !== undefined && sheet.left < window.innerWidth / 2) return sheet.top;
+  if (sheet !== undefined && sheet.left < screenSize().width / 2) return sheet.top;
   const keys = document.querySelector('[data-testid="hud-actions"]')?.getBoundingClientRect();
   return keys === undefined || keys.height === 0 ? height : keys.top;
 }
@@ -337,7 +337,7 @@ function gameFloor(height: number): number {
 function sideOf(actorId: string): 'left' | 'right' {
   const at = readPlacement(`plate-${actorId}`);
   if (at === null) return 'left';
-  return at.x < window.innerWidth / 2 ? 'left' : 'right';
+  return at.x < screenSize().width / 2 ? 'left' : 'right';
 }
 
 /**

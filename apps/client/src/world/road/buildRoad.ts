@@ -308,7 +308,7 @@ function kerbRun(run: KerbRun, out: Record<RoadPart, Builder>): void {
       const a1 = vOut[k - 1];
       const b1 = vOut[k];
       if (a0 && b0 && a1 && b1) {
-        if (dropped || (ha < footTop - 0.005 && !r.island)) {
+        if (dropped || (Math.min(ha, hb) < footTop - 0.005 && !r.island)) {
           /* A paved path across the verge, falling to the dropped kerb; a
              driveway's is a concrete crossover. */
           quad(

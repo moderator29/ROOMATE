@@ -94,7 +94,7 @@ export const FRONTAGE = {
     screen: '#9fd8e8',
   },
   /** What stands along Number 14's own wall, metres from its door toward the Late Shelf. */
-  home: { potsM: -2.3, lockersM: -6.2 },
+  home: { potsM: 2.6, lockersM: -7.6 },
   bikes: {
     /** Bikes leant on the road kit's hoops: one or two each, some with snow on the saddle. */
     perHoop: 2,

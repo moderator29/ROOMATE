@@ -42,6 +42,7 @@ import { districtRoads } from '../road/districtRoads.ts';
 import { pedCrossings } from '../road/pedCrossings.ts';
 import { createSnowCrew } from './snowCrew.ts';
 import { createTerrace } from './terrace.ts';
+import { createArrivalRoom } from './arrivalRoom.ts';
 import { createCounterQueue } from './counterQueue.ts';
 import { createNudges } from './nudge.ts';
 import {
@@ -190,6 +191,7 @@ export function CityLife({
     [layout, ground],
   );
   const queueNear = useRef<CrowdPerson[]>([]);
+  const room = useMemo(() => createArrivalRoom(), []);
   const nudges = useMemo(() => createNudges(), []);
   const clock = useRef<SimClock>(start);
   const people = useRef<readonly CrowdPerson[]>([]);
@@ -275,6 +277,8 @@ export function CityLife({
     for (const person of crewNear.current) all.push(person);
     for (const person of sittersNear.current) all.push(person);
     for (const person of queueNear.current) all.push(person);
+    /* Nobody on the spot he lands on. */
+    room.step(all, viewerRef.current);
     reportCharacters(presence, all);
     /* Whoever an impatient car has crept up on, hopping back and telling it off. */
     nudges.step(all, vehicles.current, frozen ? 0 : dt);

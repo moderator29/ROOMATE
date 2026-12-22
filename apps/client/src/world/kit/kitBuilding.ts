@@ -15,7 +15,15 @@
  * (`districts/batch.ts`): a street of these is nine draw calls.
  */
 
-import { BufferAttribute, BufferGeometry, Color, ExtrudeGeometry, Shape } from 'three';
+import {
+  BufferAttribute,
+  BufferGeometry,
+  Color,
+  ExtrudeGeometry,
+  Shape,
+  CylinderGeometry,
+  IcosahedronGeometry,
+} from 'three';
 import type { DistrictKit, KitBuildingStyle } from '@roomate/content';
 import { Batch } from '../districts/batch.ts';
 import { hash2 } from '../districts/noise.ts';
@@ -120,7 +128,8 @@ const PLANT = col('#8c9094');
 const CREAM = col('#efe6d2');
 const BRASS = col('#c9a24a');
 const LEAF = col('#4f7d47');
-const POT = col('#b0603c');
+const POT = col('#a8603f');
+const EARTH = col('#3b2c21');
 const LAMP = col('#fff0cf');
 
 type V3 = readonly [number, number, number];
@@ -883,8 +892,37 @@ function houseFront(f: Frame, ground: number): void {
   /* Two steps and a pair of clipped shrubs in pots. */
   site.box('trim', [dx, 0.07, f.zf + 0.3], [doorW + 0.7, 0.14, 0.6], f.trim);
   for (const side of [-1, 1] as const) {
-    site.box('trim', [dx + side * (doorW / 2 + 0.55), 0.24, f.zf + 0.32], [0.42, 0.48, 0.42], POT);
-    site.box('trim', [dx + side * (doorW / 2 + 0.55), 0.8, f.zf + 0.32], [0.46, 0.66, 0.46], LEAF);
+    pottedEvergreen(f, dx + side * (doorW / 2 + 0.55), f.zf + 0.32, side);
+  }
+}
+
+/**
+ * A clipped evergreen in a clay pot: a rimmed, tapered pot, earth, and a cone
+ * of small tufts in three greens. It was two boxes, one on the other, and
+ * read as crates.
+ */
+function pottedEvergreen(f: Frame, x: number, z: number, seed: number): void {
+  const { site } = f;
+  const pot = (r: number, top: number, h: number, y: number, colour: Color): void => {
+    const g = new CylinderGeometry(top, r, h, 12);
+    g.translate(x, y + h / 2, z);
+    site.add('trim', g, colour);
+  };
+  pot(0.15, 0.2, 0.34, 0, POT);
+  pot(0.225, 0.225, 0.06, 0.33, POT.clone().multiplyScalar(1.12));
+  pot(0.18, 0.18, 0.02, 0.38, EARTH);
+  const tufts = 34;
+  for (let k = 0; k < tufts; k += 1) {
+    const up = k / (tufts - 1);
+    const turn = k * 2.39996 + seed;
+    const out = 0.2 * (1 - up) ** 0.8;
+    const size = 0.105 - up * 0.045;
+    const g = new IcosahedronGeometry(size, 0);
+    g.scale(1, 1.25, 1);
+    g.rotateY(turn);
+    g.rotateZ((k % 5) * 0.4);
+    g.translate(x + Math.cos(turn) * out, 0.46 + up * 0.66, z + Math.sin(turn) * out);
+    site.add('trim', g, LEAF.clone().multiplyScalar(0.62 + ((k * 7) % 5) * 0.11));
   }
 }
 

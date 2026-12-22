@@ -38,6 +38,9 @@ import { LevelTileBatch } from '../../render/LevelTileBatch.tsx';
 import type { LevelTile } from '../../render/levelTiles.ts';
 import type { StreetPiece, StreetPieceKind } from './furnish.ts';
 import { BENCH_SLAT, benchPieces } from './streetBench.ts';
+import { bareTree } from './streetTree.ts';
+import { winterAsked } from '../winter/season.ts';
+import { hash2 } from '../districts/noise.ts';
 import type { StreetlightSpot } from './streetlights.ts';
 import { roadMaterials } from './roadMaterials.ts';
 import { libraryParameters } from '../../scene/materials/sharedMaterial.ts';
@@ -93,8 +96,13 @@ const SOFT = new RoundedBoxGeometry(1, 1, 1, 1, 0.12);
 const SLAT = new RoundedBoxGeometry(1, BENCH_SLAT.thick, BENCH_SLAT.wide, 1, 0.012);
 const HOOP = new TorusGeometry(K.hoops.radius, K.hoops.tube, 5, 12, Math.PI);
 
+/** The street's tree out of leaf (`streetTree.ts`). */
+const BARE = { near: bareTree('near'), far: bareTree('far') };
+
 /** What stands for a shape once the camera is a few strides off: its outline, without the bevels. */
 const PLAIN: ReadonlyMap<BufferGeometry, BufferGeometry> = new Map<BufferGeometry, BufferGeometry>([
+  [BARE.near.bark, BARE.far.bark],
+  [BARE.near.snow, BARE.far.snow],
   [SOFT, BOX],
   [SLAT, new BoxGeometry(1, BENCH_SLAT.thick, BENCH_SLAT.wide)],
   [CYL, new CylinderGeometry(1, 1, 1, 7)],
@@ -132,6 +140,7 @@ const binRib = tint(painted, '#3a5a49');
 const mouth = tint(painted, '#141615');
 const band = tint(painted, '#e8e6dc');
 const bark = tint(painted, '#4d3d30');
+const lying = tint(painted, '#eef2f6');
 const leaves = tint(foliage, '#4f7a3a');
 const leavesDeep = tint(foliage, '#3f6a31');
 
@@ -161,10 +170,20 @@ function speedFace(kmh: number): MeshStandardMaterial {
   return new MeshStandardMaterial({ map: t, roughness: 0.4 });
 }
 
-function partsOf(kind: StreetPieceKind, sign: Material | null): readonly Part[] {
+function partsOf(kind: StreetPieceKind, sign: Material | null, winter: boolean): readonly Part[] {
   switch (kind) {
     case 'tree': {
       const t = K.tree;
+      if (winter)
+        return [
+          {
+            geometry: BOX,
+            material: roadMaterials().grate,
+            local: m4(0, 0.006, 0, K.treePit.size, 0.012, K.treePit.size),
+          },
+          { geometry: BARE.near.bark, ...bark, local: m4(0, 0, 0, 1, 1, 1) },
+          { geometry: BARE.near.snow, ...lying, local: m4(0, 0, 0, 1, 1, 1) },
+        ];
       return [
         {
           geometry: BOX,
@@ -456,6 +475,7 @@ export function StreetFurniture({
 }): React.JSX.Element {
   const lens = useMemo(() => new MeshBasicMaterial({ color: '#fff6e8', toneMapped: false }), []);
   lens.color.set('#fff6e8').multiplyScalar(0.35 + on * 3.2);
+  const winter = winterAsked();
   const merged = useMemo(() => {
     const signs = new Map<number, Material>();
     const cells = new Map<
@@ -499,8 +519,13 @@ export function StreetFurniture({
       const turned =
         p.kind === 'sign'
           ? frame.clone().multiply(new Matrix4().makeRotationY(Math.PI / 2))
-          : frame;
-      for (const part of partsOf(p.kind, face)) add(part, turned, p.at.x, p.at.z);
+          : p.kind === 'tree'
+            ? /* One tree, turned: no two on a street hold their limbs out alike. */
+              frame
+                .clone()
+                .multiply(new Matrix4().makeRotationY(hash2(p.at.x, p.at.z) * Math.PI * 2))
+            : frame;
+      for (const part of partsOf(p.kind, face, winter)) add(part, turned, p.at.x, p.at.z);
     }
     for (const spot of lamps)
       for (const { part, frame } of lampParts(spot, lens))
@@ -519,7 +544,7 @@ export function StreetFurniture({
         far: welded(far),
       })),
     }));
-  }, [pieces, lamps, lens, extra]);
+  }, [pieces, lamps, lens, extra, winter]);
   useEffect(
     () => () => {
       for (const { tiles } of merged)

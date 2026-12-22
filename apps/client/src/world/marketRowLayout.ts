@@ -5,7 +5,7 @@
  * `marketRow.ts` takes to work out), and the flat never pays for the rest.
  */
 
-import { DEEP_END_LOT, MARKET_ROW } from '@roomate/content';
+import { DEEP_END_LOT, MARKET_ROW, ROW_ARRIVAL } from '@roomate/content';
 import {
   facingRadians,
   generateDistrict,
@@ -99,8 +99,9 @@ export function streetDoorstep(landmarkId: string = HOME_LANDMARK): {
   z: number;
   facing: number;
 } {
-  const home =
-    landmarkId === HOME_LANDMARK ? HOME_ON_STREET : (buildingOnRow(landmarkId) ?? HOME_ON_STREET);
+  /* Number 14's own step is the district's arrival, chosen for the view down the Row. */
+  if (landmarkId === HOME_LANDMARK) return { ...ROW_ARRIVAL };
+  const home = buildingOnRow(landmarkId) ?? HOME_ON_STREET;
   if (home === null) {
     const arena = MARKET_ROW_LAYOUT.obstacles.arena;
     return { x: (arena.minX + arena.maxX) / 2, z: (arena.minZ + arena.maxZ) / 2, facing: 0 };

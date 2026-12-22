@@ -218,7 +218,7 @@ function shell(r: Room): void {
   r.box([mid, 0.055, (front + back) / 2], [span, 0.01, deep], IRON);
   const floor = col(FLOOR[seed % FLOOR.length] ?? '#8a6a4a');
   for (let k = 0; k < boards; k += 1) {
-    const g = flat(span / boards - 0.012, deep, 1, 4);
+    const g = flat(span / boards - 0.012, deep, 1, r.plain ? 2 : 4);
     g.rotateX(-Math.PI / 2);
     g.translate(x0 + (span * (k + 0.5)) / boards, 0.07, (front + back) / 2);
     r.add(g, floor.clone().multiplyScalar(0.84 + r.roll() * 0.3));
@@ -231,12 +231,12 @@ function shell(r: Room): void {
     [0.05, 0.95, dado],
     [0.95, ceiling, wall],
   ] as const) {
-    const rows = y0 < 0.5 ? 2 : 5;
+    const rows = r.plain ? (y0 < 0.5 ? 1 : 3) : y0 < 0.5 ? 2 : 5;
     const g = flat(span, y1 - y0, along, rows);
     g.translate(mid, (y0 + y1) / 2, back);
     r.add(g, colour);
     for (const side of [-1, 1] as const) {
-      const s = flat(deep, y1 - y0, 5, rows);
+      const s = flat(deep, y1 - y0, r.plain ? 3 : 5, rows);
       s.rotateY(side < 0 ? Math.PI / 2 : -Math.PI / 2);
       s.translate(side < 0 ? x0 : x1, (y0 + y1) / 2, (front + back) / 2);
       r.add(s, colour);
@@ -277,7 +277,7 @@ function shelves(
   levels.forEach((y, level) => {
     r.box([(from + to) / 2, y, z], [width, 0.035, depth], WOOD);
     if (r.plain) {
-      const blocks = Math.max(1, Math.round(width / 0.36));
+      const blocks = Math.max(1, Math.round(width / 0.62));
       for (let k = 0; k < blocks; k += 1) {
         const h = 0.15 + r.roll() * 0.13;
         r.box(
@@ -570,7 +570,7 @@ function bookshop(r: Room): void {
   shelves(r, x0 + 0.12, x1 - 0.12, [0.3, 0.72, 1.14, 1.56, 1.98], (x, y, z) => books(r, x, y, z));
   for (const [a, b] of windows(r.room)) {
     const y = stage(r, a, b, 0.6);
-    const across = Math.max(2, Math.round((b - a) / 0.3));
+    const across = Math.max(2, Math.round((b - a) / (r.plain ? 0.5 : 0.3)));
     for (let k = 0; k < across; k += 1) {
       const x = a + ((b - a) * (k + 0.5)) / across;
       const up = k % 2 === 0 ? 0 : 0.2;
@@ -578,6 +578,7 @@ function bookshop(r: Room): void {
       const h = 0.26 + r.roll() * 0.08;
       const cover = stock(r.roll());
       r.box([x, y + up + h / 2 + 0.01, front - 0.36 - up * 0.3], [0.2, h, 0.03], cover, 0, -0.16);
+      if (r.plain) continue;
       r.box(
         [x, y + up + h * 0.66, front - 0.338 - up * 0.3],
         [0.13, 0.045, 0.012],

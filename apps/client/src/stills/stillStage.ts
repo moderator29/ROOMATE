@@ -5,7 +5,7 @@
  * clips and faces.
  */
 
-import type { StillFood } from './food/FoodStage.tsx';
+import type { StillFood } from './food/stillFood.ts';
 import type {
   AnimHint,
   CharacterClip,

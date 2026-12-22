@@ -8,6 +8,9 @@ import { Button, Modal } from '../ui/index.ts';
 import { FlatCoach } from './FlatCoach.tsx';
 import { FlatTips } from './FlatTips.tsx';
 import { PauseSheet } from './pause/index.ts';
+import { holdInput } from '../input/lifecycle.ts';
+import { useCoversWorld } from '../perf/worldCovered.ts';
+import { useLeaving } from '../ui/leaving.ts';
 import { usePause } from '../state/pause.ts';
 import { useFlatCoachStep } from '../state/welcome.ts';
 import { useProfile } from '../state/profile.ts';
@@ -42,18 +45,25 @@ export function FlatScreen({
 }: FlatScreenProps): React.JSX.Element {
   const paused = usePause((s) => s.paused);
   const setPaused = usePause((s) => s.setPaused);
-  // Leaving the flat never leaves the next visit paused.
-  useEffect(
-    () => () => {
-      setPaused(false);
-    },
-    [setPaused],
-  );
   const [leaving, setLeaving] = useState(false);
   const kitchenOpen = useKitchen((s) => s.open);
   const closeKitchen = useKitchen((s) => s.close);
-  // Leaving the flat never leaves the cupboards open for the next visit.
-  useEffect(() => closeKitchen, [closeKitchen]);
+  /*
+   * Another screen is over the game, or it is on its way out: it is not
+   * drawn, not steered, and the next visit starts neither paused nor with
+   * the cupboards open.
+   */
+  const left = useLeaving();
+  useCoversWorld(left);
+  useEffect(() => (left ? holdInput() : undefined), [left]);
+  useEffect(() => {
+    const putAway = (): void => {
+      setPaused(false);
+      closeKitchen();
+    };
+    if (left) putAway();
+    return putAway;
+  }, [left, setPaused, closeKitchen]);
   // The tour teaches the same two things while it is running. One at a time.
   const tourInFlat = useFlatCoachStep() !== null;
   /* Seated on a flight: no walking lesson. */

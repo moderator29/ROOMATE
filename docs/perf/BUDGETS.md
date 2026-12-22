@@ -22,7 +22,7 @@ CI runs the first-load test and the scenes marked `ci` in `tools/perf/scenes.ts`
 
 ## First load
 
-Measured 2026-12-22T19:53:28.452Z, viewport 844x390, production build (`pnpm build:client`) served by `vite preview`, a fresh browser with an empty cache and service workers blocked. The steps run in one browser, in order, so a file fetched by an earlier step is not counted twice: the total is what a new player downloads before playing.
+Measured 2026-12-22T20:21:58.695Z, viewport 844x390, production build (`pnpm build:client`) served by `vite preview`, a fresh browser with an empty cache and service workers blocked. The steps run in one browser, in order, so a file fetched by an earlier step is not counted twice: the total is what a new player downloads before playing.
 
 **PASS**: 7.0 MB as served, against 8.0 MB (7.5 MB uncompressed).
 
@@ -30,14 +30,14 @@ Script for the first screen: 133 KB as served, against 450 KB (pass).
 
 The first load ends at a defined moment, not when the network goes quiet: the `roomate:first-playable` mark, set once the player's raccoon has loaded and the flat has drawn it, plus 1 s. A file asked for after that arrives late. Late files are measured in the same run and held to their own budget below.
 
-**Arrives late: FAIL**: 4.2 MB as served, against 4.0 MB.
+**Arrives late: PASS**: 3.9 MB as served, against 4.0 MB.
 
 | Step | What happens | Counts toward | Files | As served | Uncompressed |
 | --- | --- | --- | ---: | ---: | ---: |
 | Title | A new player opens the game: the title screen. | first load | 28 | 0.9 MB | 1.0 MB |
 | Character studio | They go on to make their raccoon. | first load | 198 | 2.5 MB | 2.9 MB |
 | The flat | Made, they arrive in Flat 3B: up to the player in and the flat drawn. | first load | 53 | 3.6 MB | 3.6 MB |
-| Arrives late | What the game asks for once the player can play: late roommates, dressing. | arrives late | 71 | 4.2 MB | 4.2 MB |
+| Arrives late | What the game asks for once the player can play: late roommates, dressing. | arrives late | 71 | 3.9 MB | 3.9 MB |
 
 Arrives late, largest first:
 
@@ -45,7 +45,7 @@ Arrives late, largest first:
 | --- | ---: |
 | `/assets/pets/tuesday.glb` | 448 KB |
 | `/assets/raccoon/bosslady.glb` | 337 KB |
-| `/assets/gallery/kit-luxe-palm-bamboo-planter/kit-luxe-palm-bamboo-planter.glb` | 245 KB |
+| `/assets/gallery/kit-luxe-palm-bamboo-planter/kit-luxe-palm-bamboo-planter.glb` | 206 KB |
 | `/assets/gallery/kit-luxe-palm-potted/kit-luxe-palm-potted.glb` | 134 KB |
 | `/assets/gallery/kit-living-plant-money-tree/kit-living-plant-money-tree.glb` | 131 KB |
 | `/assets/gallery/kit-living-plant-monstera/kit-living-plant-monstera.glb` | 129 KB |

@@ -11,7 +11,6 @@ import { IconButton } from './IconButton.tsx';
 import { useGround, type GroundAsk } from './useGround.ts';
 import styles from './Sheet.module.css';
 
-/** Must match `--rm-dur-slow`, the exit in Sheet.module.css. */
 /** Must match `--rm-dur-exit-tall`, which the way out runs on. */
 const EXIT_MS = 240;
 

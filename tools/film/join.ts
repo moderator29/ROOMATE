@@ -35,8 +35,6 @@ import { Words } from './words.ts';
 /** Seconds a caption takes to come and go, and a title. */
 const CAPTION_FADE = 0.12;
 const TITLE_FADE = 0.3;
-/** Seconds the end card takes to come up out of the dark. */
-const CARD_RISE = 0.4;
 
 const BT709 = [
   ...['-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709'],
@@ -46,6 +44,11 @@ const EXACT = [
   ...['-an', '-c:v', 'libx264', '-preset', 'ultrafast', '-qp', '0', '-pix_fmt', 'yuv420p'],
   ...['-r', String(FPS), '-video_track_timescale', '24000', ...BT709],
 ];
+
+/* Out of BT.709 and back by name: left to itself ffmpeg takes the older matrix, and reds turn orange. */
+const TO_RGB =
+  'scale=in_color_matrix=bt709:in_range=tv:flags=accurate_rnd+full_chroma_int,format=rgba';
+const TO_FILM = 'scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int';
 
 const ffmpeg = (args: readonly string[]): void => {
   execFileSync(FFMPEG, ['-v', 'error', '-y', ...args], { maxBuffer: 1 << 26 });
@@ -84,12 +87,12 @@ function roundCorners(radius: number): string {
 function print(grab: string, length: number): string {
   const w = Math.round((upright ? 0.86 : 0.62) * size.width);
   const edge = Math.round(w * 0.025);
-  const plate = `scale=${fit}:force_original_aspect_ratio=increase,crop=${fit},gblur=sigma=42,eq=brightness=-0.16:saturation=0.8`;
+  const plate = `scale=${fit}:force_original_aspect_ratio=increase,crop=${fit},gblur=sigma=42,colorchannelmixer=rr=0.62:gg=0.62:bb=0.62`;
   return [
-    `[0:v]${grab},split[a][b]`,
+    `[0:v]${grab},${TO_RGB},split[a][b]`,
     `[b]${plate}[bg]`,
-    `[a]scale=${String(w)}:-2:flags=lanczos,pad=iw+${String(edge * 2)}:ih+${String(edge * 5)}:${String(edge)}:${String(edge)}:color=0xf4f1ea,format=rgba,rotate=-0.026:c=none:ow=rotw(-0.026):oh=roth(-0.026)[p]`,
-    `[bg][p]overlay=(W-w)/2:(H-h)/2,scale=2*iw:-2,zoompan=z='1+0.045*on/${String(length)}':x='(iw-iw/zoom)/2':y='(ih-ih/zoom)/2':d=${String(length)}:s=${String(size.width)}x${String(size.height)}:fps=${String(FPS)},setsar=1,format=yuv420p[v]`,
+    `[a]scale=${String(w)}:-2:flags=lanczos,pad=iw+${String(edge * 2)}:ih+${String(edge * 5)}:${String(edge)}:${String(edge)}:color=0xf4f1ea,rotate=-0.026:c=none:ow=rotw(-0.026):oh=roth(-0.026)[p]`,
+    `[bg][p]overlay=(W-w)/2:(H-h)/2:format=rgb,scale=2*iw:-2,zoompan=z='1+0.045*on/${String(length)}':x='(iw-iw/zoom)/2':y='(ih-ih/zoom)/2':d=${String(length)}:s=${String(size.width)}x${String(size.height)}:fps=${String(FPS)},setsar=1,${TO_FILM},format=yuv420p[v]`,
   ].join(';');
 }
 
@@ -107,9 +110,9 @@ function cutPiece(piece: Piece, file: string): void {
     const tall = Math.round((size.height * 0.94) / 2) * 2;
     const at = Math.round(cut.phoneOver.at * FPS);
     const graph = [
-      `[1:v]trim=start_frame=${String(at)}:end_frame=${String(at + 1)},setpts=PTS-STARTPTS,scale=${fit},gblur=sigma=30,eq=brightness=-0.1,loop=loop=${String(length)}:size=1,setpts=N/${String(FPS)}/TB[bg]`,
-      `[0:v]${grab},scale=-2:${String(tall)}:flags=lanczos,format=rgba,geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='${roundCorners(tall * 0.045)}'[ph]`,
-      `[bg][ph]overlay=(W-w)/2:(H-h)/2:shortest=1,setsar=1,format=yuv420p[v]`,
+      `[1:v]trim=start_frame=${String(at)}:end_frame=${String(at + 1)},setpts=PTS-STARTPTS,${TO_RGB},scale=${fit},gblur=sigma=30,colorchannelmixer=rr=0.7:gg=0.7:bb=0.7,loop=loop=${String(length)}:size=1,setpts=N/${String(FPS)}/TB[bg]`,
+      `[0:v]${grab},${TO_RGB},scale=-2:${String(tall)}:flags=lanczos,geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='${roundCorners(tall * 0.045)}'[ph]`,
+      `[bg][ph]overlay=(W-w)/2:(H-h)/2:shortest=1:format=rgb,setsar=1,${TO_FILM},format=yuv420p[v]`,
     ].join(';');
     ffmpeg(['-i', phone, '-i', plate, '-filter_complex', graph, ...ending]);
   } else {
@@ -171,7 +174,8 @@ try {
   const card = join(dir, 'card.mp4');
   ffmpeg([
     ...['-framerate', String(FPS), '-i', join(dir, 'end-%05d.png'), '-vf'],
-    `scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd,fade=in:st=0:d=${String(CARD_RISE)}:color=0x0b0d1c,format=yuv420p`,
+    /* A breath of grain: a dark, even glow shows its steps without it. */
+    `${TO_FILM},format=yuv420p,noise=c0s=3:c0f=t+u`,
     ...[...EXACT, card],
   ]);
   parts.push(card);
@@ -200,7 +204,7 @@ try {
     inputs.push('-loop', '1', '-framerate', String(FPS), '-t', long.toFixed(4));
     inputs.push('-i', drawn[i] ?? '');
     graph.push(
-      `[${String(i + 1)}:v]format=rgba,fade=in:st=0:d=${String(fade)}:alpha=1,fade=out:st=${Math.max(0, long - fade).toFixed(3)}:d=${String(fade)}:alpha=1,setpts=PTS-STARTPTS+${t.toFixed(4)}/TB[w${String(i)}]`,
+      `[${String(i + 1)}:v]format=rgba,fade=in:st=0:d=${String(fade)}:alpha=1,fade=out:st=${Math.max(0, long - fade).toFixed(3)}:d=${String(fade)}:alpha=1,${TO_FILM},format=yuva420p,setpts=PTS-STARTPTS+${t.toFixed(4)}/TB[w${String(i)}]`,
       `[v${String(i)}][w${String(i)}]overlay=0:0:eof_action=pass:format=auto[v${String(i + 1)}]`,
     );
   }
@@ -230,7 +234,7 @@ try {
     if (!fine) process.exitCode = 1;
   }
   for (const note of notes) console.log(`NOTE ${note}`);
-  /* The end card holds still on purpose, so standing still is asked of the takes, not of the film. */
+  /* Prints and the end card hold still on purpose, so standing still is asked of the takes, not of the film. */
   for (const fault of takeFaults(out, total, true)) console.log(`PICTURE ${fault}`);
   const joins = [...list.slice(1).map((p) => p.at + p.melt), end];
   sheets(

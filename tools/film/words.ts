@@ -10,7 +10,7 @@
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { chromium, type Browser } from '@playwright/test';
+import { chromium, type Browser, type Page } from '@playwright/test';
 import { CHARACTERS } from '../../packages/content/src/index.ts';
 import type { Title } from './edit.ts';
 import { FPS, type Caption } from './shot.ts';
@@ -68,7 +68,7 @@ body{--u:${String(u)}px;font-family:'Mona Sans',sans-serif;color:${CREAM};-webki
 .mark img{display:block;width:100%}
 .under{position:absolute;left:0;right:0;top:${upright ? '55%' : '62%'};text-align:center;font-weight:640;font-size:calc(var(--u)*${upright ? '24' : '30'});padding:0 8%;text-wrap:balance}
 .under i{display:block;width:calc(var(--u)*96);height:calc(var(--u)*4);margin:calc(var(--u)*18) auto 0;border-radius:9px;background:${GOLD};transform-origin:50% 50%}
-.crumb{position:absolute;left:0;top:0;width:calc(var(--u)*13);height:calc(var(--u)*10)}`;
+.crumb{position:absolute;left:0;top:0;width:calc(var(--u)*24);height:calc(var(--u)*19)}`;
 }
 
 function captionHtml(caption: Caption): string {
@@ -115,9 +115,17 @@ export class Words {
     await this.browser.close();
   }
 
+  private async page(): Promise<Page> {
+    const page = await this.browser.newPage({ viewport: this.size });
+    /* tsx names functions with a helper the page does not have: give it one. */
+    await page.addInitScript({ content: 'globalThis.__name = (f) => f;' });
+    await page.goto('about:blank');
+    return page;
+  }
+
   /** Each caption or title as a clear picture the size of the frame. */
   async draw(list: readonly (Caption | Title)[], folder: string): Promise<string[]> {
-    const page = await this.browser.newPage({ viewport: this.size });
+    const page = await this.page();
     await page.setContent(`<style>${sheet(this.size)}</style><div id="on"></div>`);
     const files: string[] = [];
     for (const [i, one] of list.entries()) {
@@ -144,11 +152,11 @@ export class Words {
     end: { readonly seconds: number; readonly line: string; readonly crumb?: number },
     folder: string,
   ): Promise<number> {
-    const page = await this.browser.newPage({ viewport: this.size });
+    const page = await this.page();
     const mark = readFileSync(join(PUBLIC, 'brand/wordmark.svg')).toString('base64');
     await page.setContent(
       `<style>${sheet(this.size)}</style><div class="card"><div class="mark"><img src="data:image/svg+xml;base64,${mark}">` +
-        '<svg class="crumb" viewBox="0 0 13 10"><path d="M1 6.4C.7 3.600 2.600 1.700 4.800 1.300 7.400.300 10.900 1.200 11.900 3.900 12.700 6.500 10.900 8.900 7.900 9.200 5 9.600 1.500 9.300 1 6.400Z" fill="#c98a45"/><path d="M2.300 5C2.900 3.200 4.800 2.300 6.900 2.300 8.900 2.200 10 3 10.400 3.900 8.300 3.400 4.900 3.500 2.300 5Z" fill="#e8b577"/></svg></div>' +
+        '<svg class="crumb" viewBox="-1 -1 28 22"><path d="M2 13L4.500 6.500 9 5.200 12 1.500 17.500 2.800 20 5.800 24.500 8 23.500 14 19.500 15.800 16 19 9.500 17.200 4.500 18Z" stroke-linejoin="round" fill="#c98440" stroke="#100c22" stroke-width="2"/><path d="M5 10.500L6.200 7.800 10 6.700 12.800 3.700 16.500 4.700 19 7.500 13 8.200 9.500 10.200Z" fill="#edc08a"/><path d="M6 14.500l2.500-1 1.500 1.700-2.700 1zM14 11.500l1.600.4-.5 1.500-1.700-.4zM19 14l2.400-1.200.6 1.600-2 1.300z" fill="#93592a"/></svg></div>' +
         `<div class="under"><span>${escaped(end.line)}</span><i></i></div></div>`,
     );
     await page.evaluate(async () => {
@@ -200,8 +208,8 @@ export class Words {
   }
 }
 
-/** The top of the name's third letter, shares of the wordmark: where the crumb comes to rest. */
-const REST = { x: 0.43, y: 0.375 } as const;
+/** The dip in the M, shares of the wordmark: where the crumb comes to rest. */
+const REST = { x: 0.482, y: 0.4 } as const;
 
 /** The crumb `t` seconds after it lands (before that it is falling), shares of the wordmark. */
 export function crumbAt(t: number): { x: number; y: number; turn: number } | null {
@@ -211,11 +219,11 @@ export function crumbAt(t: number): { x: number; y: number; turn: number } | nul
   if (t < -fall) return null;
   if (t < 0) {
     const k = (t + fall) / fall;
-    return { x: REST.x - 0.012 * (1 - k), y: REST.y - 2.1 * (1 - k * k), turn: 150 * k };
+    return { x: REST.x - 0.012 * (1 - k), y: REST.y - 2.1 * (1 - k * k), turn: -170 + 150 * k };
   }
   if (t < hop) {
     const k = t / hop;
-    return { x: REST.x + 0.014 * k, y: REST.y - 0.13 * 4 * k * (1 - k), turn: 150 + 44 * k };
+    return { x: REST.x, y: REST.y - 0.13 * 4 * k * (1 - k), turn: -20 + 32 * k };
   }
-  return { x: REST.x + 0.014, y: REST.y, turn: 194 };
+  return { x: REST.x, y: REST.y, turn: 12 };
 }

@@ -191,7 +191,7 @@ export class Studio {
         await this.breathe();
       }
       if (!large) {
-        await page.setViewportSize(full);
+        await this.resize(place, shot, wanted, full, size);
         large = true;
       }
       await hands.at(wanted / FPS);
@@ -203,6 +203,27 @@ export class Studio {
       await this.breathe();
     }
     await hands.away();
+  }
+
+  /** Full size, and not before the canvas itself has it: it is told a moment after the window. */
+  private async resize(
+    place: Place,
+    shot: PlainShot,
+    frame: number,
+    full: Size,
+    size: Size,
+  ): Promise<void> {
+    await place.page.setViewportSize(full);
+    for (let i = 0; i < 100; i += 1) {
+      const width = await place.page.evaluate(() =>
+        Math.max(0, ...Array.from(document.querySelectorAll('canvas')).map((c) => c.width)),
+      );
+      if (Math.abs(width - size.width) <= 2) return;
+      await pause(30);
+      /* No time passes: React only takes the new size in with a frame. */
+      await this.step(place, shot, frame, 0, true);
+    }
+    throw new Error(`${shot.id}: the canvas never came to ${String(size.width)} pixels across`);
   }
 
   /** Draws one frame at full size and takes it off the page. */

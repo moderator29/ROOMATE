@@ -49,6 +49,7 @@ import { ACTING_CLIP_DEFS, ACTING_CLIP_FACES } from './acting.js';
 import { CHORE_CLIP_DEFS, CHORE_CLIP_FACES } from './chores.js';
 import { TRAVEL_CLIP_DEFS, TRAVEL_CLIP_FACES } from './travel.js';
 import { BED_CLIP_DEFS, BED_CLIP_FACES } from './bed.js';
+import { STAND_CLIP_DEFS } from './standing.js';
 
 export {
   AT_UNIT_M,
@@ -1323,6 +1324,7 @@ export const AUTHORED_CLIP_DEFS: Readonly<Record<AuthoredClip, AuthoredClipDef>>
   ...CHORE_CLIP_DEFS,
   ...TRAVEL_CLIP_DEFS,
   ...BED_CLIP_DEFS,
+  ...STAND_CLIP_DEFS,
 };
 
 /**

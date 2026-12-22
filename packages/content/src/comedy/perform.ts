@@ -15,6 +15,7 @@
 
 import type { AnimHint } from '../interactions.js';
 import type { CharacterClip } from '../clips/authored.js';
+import { STAND_CLIP_NAMES, type StandClip } from '../clips/standing.js';
 import type { Expression } from '../face/expressions.js';
 import type {
   ComedyFace,
@@ -94,6 +95,13 @@ export const BEAT_EXPRESSION: Readonly<Partial<Record<StageDirection['beat'], Ex
   fall: 'frustrated',
 };
 
+/** A model with no standing clip of its own stands in the generated idle. */
+function standFallbacks(): Record<StandClip, readonly StageClip[]> {
+  const chains: Partial<Record<StandClip, readonly StageClip[]>> = {};
+  for (const name of STAND_CLIP_NAMES) chains[name] = ['idle'];
+  return chains as Record<StandClip, readonly StageClip[]>;
+}
+
 /**
  * What a model plays when it does not carry a clip, nearest first. Every
  * chain ends on one of the ten clips every raccoon model carries.
@@ -105,6 +113,7 @@ export const CLIP_FALLBACK: Readonly<Record<StageClip, readonly StageClip[]>> = 
   'bed-in-right': ['lie'],
   'bed-sleep': ['lie'],
   'bed-sleep-right': ['lie'],
+  ...standFallbacks(),
   'sleep-sofa': ['sit'],
   argue: ['push', 'reach'],
   'argue-point': ['reach'],

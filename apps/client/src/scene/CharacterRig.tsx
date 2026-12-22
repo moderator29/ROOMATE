@@ -43,6 +43,8 @@ import {
   BED_BEATS,
   BED_IN_SECONDS,
   BED_STEPS,
+  isStandClip,
+  standClipFor,
   bedClips,
   seatBody,
   MOVEMENT,
@@ -213,6 +215,8 @@ function GlbRig({
   );
   const { actions } = useAnimations(clips, wrapper);
   const current = useRef<Pose | CharacterClip>('idle');
+  /** The clip he stands at rest in, his own (`clips/standing.ts`). */
+  const atEase = standClipFor(characterId);
   /** What is playing and how far in, for the tool in his paws (`HeldTool.tsx`). */
   const nowPlaying = useRef<PlayingClip>({ name: 'idle', time: 0, duration: 0 });
   /** Seconds into the authored clip playing, for the face it wears by default. */
@@ -501,8 +505,12 @@ function GlbRig({
       // poses the whole body itself, so the stance fades out of its way.
       /* An authored clip poses the whole body from bind, so the stance and the stabiliser stand aside. */
       const authoredNow = isAuthoredClip(current.current);
+      /* Standing at rest is authored too, and is still standing: the life of an idle goes over it. */
+      const atRest = isStandClip(current.current);
       const wanted =
-        speed < BODY_FEEL.gaitStart && motion.current.action === null && !authoredNow ? 1 : 0;
+        speed < BODY_FEEL.gaitStart && motion.current.action === null && (!authoredNow || atRest)
+          ? 1
+          : 0;
       stance.current += (wanted - stance.current) * (1 - Math.exp(-BODY_FEEL.stanceFade * delta));
       /*
        * The stabiliser stays on through an action, and only a walk takes it
@@ -524,7 +532,12 @@ function GlbRig({
       spineHold.current +=
         (spineWanted - spineHold.current) * (1 - Math.exp(-BODY_FEEL.stanceFade * delta));
       clipPose.take();
-      applyPose(pose, stance.current, spineHold.current);
+      /*
+       * The stance bends the generated idle into a character. His own
+       * standing clip is that character already (`clips/standing.ts`), so
+       * over it the stance adds nothing.
+       */
+      applyPose(pose, atRest ? 0 : stance.current, spineHold.current);
       drawGesture(delta);
       const lift = applyLife(lifeRig, life.current, {
         delta,
@@ -637,7 +650,13 @@ function GlbRig({
       (gait === 'idle' || clipDef?.moving === true);
     const want: Pose | CharacterClip = poseBeforeMeasured(
       seated.current,
-      clipPlays && asked !== null ? asked : gait === 'idle' && acting !== null ? acting : gait,
+      clipPlays && asked !== null
+        ? asked
+        : gait === 'idle' && acting !== null
+          ? acting
+          : gait === 'idle' && (actions[atEase] ?? null) !== null
+            ? atEase
+            : gait,
       gait,
     );
     clipSeconds.current += delta;
@@ -660,7 +679,9 @@ function GlbRig({
         }
         to.reset().play();
         /* Two of them on one sofa must not nod in step: each starts his sit at his own place in it. */
-        if (def?.seat === true && def.loop) to.time = ownShare(characterId) * to.getClip().duration;
+        if ((def?.seat === true && def.loop) || isStandClip(want)) {
+          to.time = ownShare(characterId) * to.getClip().duration;
+        }
         if (from) to.crossFadeFrom(from, MOVEMENT.blendMs / 1000, false);
       }
       current.current = want;
@@ -770,7 +791,8 @@ function GlbRig({
 
     if (spine) {
       perfStats.bodyTiltDeg = tiltOf(spine.hips, spine.head);
-      perfStats.bodyPose = current.current;
+      /* The read-out says what he is doing, not which clip: at rest is `idle` whoever he is. */
+      perfStats.bodyPose = isStandClip(current.current) ? 'idle' : current.current;
       perfStats.bodyHipY = worldY(spine.hips);
       /* The hips stand in for a rig with no toe bones, so the read-out is
          always a height off the floor and never an infinity. */

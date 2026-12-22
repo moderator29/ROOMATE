@@ -11,6 +11,7 @@
  */
 
 import { BED_CLIP_NAMES } from './bed.js';
+import { STAND_CLIP_NAMES } from './standing.js';
 
 /** Generated clips some models carry. A model without one plays `idle`. */
 export const LIFE_CLIPS = [
@@ -142,6 +143,7 @@ export const AUTHORED_CLIPS = [
   ...CHORE_CLIP_NAMES,
   ...TRAVEL_CLIPS,
   ...BED_CLIP_NAMES,
+  ...STAND_CLIP_NAMES,
 ] as const;
 export type AuthoredClip = (typeof AUTHORED_CLIPS)[number];
 

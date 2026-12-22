@@ -1,8 +1,8 @@
 /**
  * Seven in the morning on Market Row.
  *
- * One photograph of the game, alone: only the story, in its sky, and what this
- * is and the way in, on its road, stand on it. Tap a flatmate and it says where it was.
+ * One photograph of the game, alone: the headline and what you are moving into,
+ * in its sky, and the way in, on its road, stand on it. Tap a flatmate and it says where it was.
  * As the page leaves, the street comes closer and the headline lifts away.
  * Whose rent is due is said underneath, beside what is left of breakfast.
  */
@@ -25,6 +25,15 @@ import { loosen } from './looseLetters.ts';
 import { Spill } from './Spill.tsx';
 import styles from './hero.module.css';
 
+/** What follows each word: the greeting has its line, and the story breaks after two words or in three. */
+const BREAKS = [
+  undefined,
+  styles.breakAlways,
+  styles.breakThree,
+  styles.breakTwo,
+  styles.breakThree,
+];
+
 function rentLine(days: number): string {
   if (days === 0) return HERO.back.today;
   return days === 1 ? HERO.back.tomorrow : HERO.back.inDays(days);
@@ -36,6 +45,8 @@ export function Hero(): React.JSX.Element {
   const returning = useSiteAccount((s) => s.returning);
   const look = useHello((s) => s.look);
   const flat = useHello((s) => s.flat);
+  /** Somebody who lives here is greeted by their own clock. Everybody else is told what happened. */
+  const greeting = signedIn || returning ? HERO.hours[look] : HERO.greeting;
   const [talking, setTalking] = useState<string | null>(null);
   const run = useRef<HTMLDivElement>(null);
   const picture = useRef<HTMLDivElement>(null);
@@ -125,22 +136,18 @@ export function Hero(): React.JSX.Element {
 
           <div className={cx(scene.box, styles.box, styles.sky)}>
             <div className={styles.head}>
-              <p className={styles.what}>
-                {HERO.what.map((sentence) => (
-                  <Fragment key={sentence}>
-                    <span className={styles.sentence}>{sentence}</span>{' '}
-                  </Fragment>
-                ))}
-              </p>
               <h1
                 id="hero-title"
                 ref={title}
                 className={styles.title}
-                aria-label={HERO.title.join(' ')}
+                aria-label={[...greeting, ...HERO.title].join(' ')}
               >
-                {HERO.title.map((word, index) => (
+                {[...greeting, ...HERO.title].map((word, index) => (
                   <Fragment key={word}>
-                    <span className={styles.word} aria-hidden="true">
+                    <span
+                      className={cx(styles.word, index < greeting.length && styles.greeting)}
+                      aria-hidden="true"
+                    >
                       <span className={styles.wordInner} style={vars({ '--i': String(index) })}>
                         {[...word].map((letter, at) => (
                           <span
@@ -153,10 +160,17 @@ export function Hero(): React.JSX.Element {
                         ))}
                       </span>
                     </span>
-                    <span className={index === 1 ? styles.breakTwo : styles.breakThree}> </span>
+                    <span className={BREAKS[index]}> </span>
                   </Fragment>
                 ))}
               </h1>
+              <p className={styles.pitch}>
+                {HERO.pitch.map((sentence) => (
+                  <Fragment key={sentence}>
+                    <span className={styles.sentence}>{sentence}</span>{' '}
+                  </Fragment>
+                ))}
+              </p>
             </div>
           </div>
 

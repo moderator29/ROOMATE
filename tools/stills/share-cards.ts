@@ -38,18 +38,30 @@ function card({ says, ground, dark, art }: Drawing): string {
   </style><div class="card">${art}<div class="says">${says.join('\n')}</div></div>`;
 }
 
-/** The hero as the page opens on it: the words in the sky, and nothing else over the picture. */
+/** The hero as the page opens on it: good morning, what happened, what you are moving into, and the key. */
 function home(): string {
   return `<style>
-    .card.home .street { top: -20px; }
-    .card.home .says, .card.home .what { left: 51.5%; bottom: auto; transform: translateX(-50%); text-align: center; }
-    .card.home .says { top: 92px; font-size: 66px; }
-    .card.home .what { top: 48px; font-size: 25px; font-weight: 700; white-space: nowrap; }
+    .card.home .street { width: 1200px; top: 0; }
+    .card.home .words { left: 50.7%; top: 40px; width: 800px; transform: translateX(-50%); text-align: center; }
+    .card.home .words > * { position: static; display: block; white-space: nowrap; }
+    .card.home .hello, .card.home .what { font-weight: 850; font-stretch: var(--site-wide); letter-spacing: -.05em; line-height: .92; }
+    .card.home .hello { font-size: 45px; }
+    .card.home .what { font-size: 63px; white-space: pre; }
+    .card.home .pitch { margin-top: 6px; font-size: 32px; font-weight: 800; letter-spacing: -.02em; line-height: 1.06; white-space: pre; }
+    .card.home .key { left: 44px; bottom: 40px; padding: 20px 32px 23px; border-radius: 18px; background: var(--site-gold);
+      color: var(--site-on-gold); font-size: 37px; font-weight: 800; font-stretch: var(--site-wide); letter-spacing: -.035em; line-height: 1; }
   </style>${card({
-    says: ['Someone ate', 'your breakfast.'],
+    says: [],
     ground: 'snow',
     dark: false,
-    art: `<img class="street" src="${HERO_LIGHTS.morning.wide}"><div class="what">${HERO.what.join(' ')}</div>`,
+    art: `<img class="street" src="${HERO_LIGHTS.morning.wide}">
+      <div class="words"><span class="hello">${HERO.greeting.join(' ')}</span><span class="what">${[
+        HERO.title.slice(0, 2).join(' '),
+        HERO.title.slice(2).join(' '),
+      ].join(
+        '\n',
+      )}</span><span class="pitch">${[HERO.pitch.slice(0, 2).join(' '), HERO.pitch[2]].join('\n')}</span></div>
+      <div class="key">${HERO.play}</div>`,
   }).replace('class="card"', 'class="card home"')}`;
 }
 

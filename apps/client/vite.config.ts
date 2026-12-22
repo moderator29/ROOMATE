@@ -98,7 +98,7 @@ function absoluteShareCard(): Plugin {
         const site = process.env['VITE_SITE_URL']?.trim().replace(/\/$/, '');
         if (!site) return html;
         return html
-          .replace('content="/share/', `content="${site}/share/`)
+          .replaceAll('content="/share/', `content="${site}/share/`)
           .replace(
             '<meta property="og:type" content="website" />',
             `<meta property="og:type" content="website" />\n    <meta property="og:url" content="${site}/" />`,

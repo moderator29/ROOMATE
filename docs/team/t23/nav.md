@@ -111,6 +111,23 @@ Measured in headless Chromium on the shared build machine, not on a phone, with 
 
 The trail adds two meshes while a way is shown, and none otherwise.
 
+## Seen on the drive trial (`d22-drive` at `4b5764a6e`, merged in a throwaway tree, never pushed)
+
+For session E, to reproduce two faults. Market Row, 390x844, page opened with `debug=1&hour=10.6&weather=bright` on day 2, `window.__drive.pace = 3`, the courtesy car (`courtesy-1`, hatchback) taken from its own kerb and steered for Fairlight Square.
+
+The car stood at x -28.12, z 23.20, heading -1.069 (radians, 0 is +z), speed 0, from the first of these frames to the last reading at second 3151.1. `driveNow()` and the car's own transform in the scene agree on all three. It is 104.9 m along `street-e2`.
+
+| Picture                         | Game time | Signal second | What it shows                                                                                                                |
+| ------------------------------- | --------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `drive-lens-inside-vehicle.jpg` | 10:44     | 3126.5        | The view is one flat blue. It looks like the lens inside a vehicle; which one, and where the lens was, were **not recorded** |
+| `drive-van-on-zebra.jpg`, first | 10:46     | 3128.8        | The van stands on the mid-block zebra, stopped behind another car                                                            |
+| second                          | 10:51     | 3136.6        | The same van. Different walkers at its near side                                                                             |
+| third                           | 10:55     | 3142.6        | The same                                                                                                                     |
+| fourth                          | 10:59     | 3147.8        | The same, with four or more walkers bunched beside it                                                                        |
+
+- The times come from the signal second, which my harness counts beside the street's own clock (same start, same ticks). The clock in the pictures stands still at 10:36 because the game's loop does not run in the harness.
+- The van's own position was **not recorded**: it is on the crossing at about x -31, westbound. It was still there at second 3151.1, when the turn ended.
+
 ## Found in the world
 
 - **The Market Hall stands over its pavement.** Its east wall is at x 55.52 and the kerb of the street beside it at 55.4, so there is no footway along that side and the wall is 11 cm over the road. The guide goes round and offers no bay there. For the owner of Market Row.

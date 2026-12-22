@@ -165,9 +165,12 @@ function paintClouds(ctx: Ink, { p, frame, palette, seconds }: LiveOptions): voi
     draw(x + 16, y + 46, cloud.size * 0.94, k === EARED);
     /* A shaded belly under a lit top, so a white cloud still shows over white ground. */
     ctx.globalAlpha = alpha * (light.night > 0.5 ? 0.34 : 0.9);
-    ctx.fillStyle = palette.lit('#b9c8dd');
+    ctx.fillStyle = palette.lit('#b9c8dd', light.glow > 0 ? 0.95 : 1);
     draw(x + 2, y + 5, cloud.size, k === EARED);
-    ctx.fillStyle = palette.lit(light.cloud > 0.5 ? '#dfe4ea' : '#ffffff');
+    ctx.fillStyle = palette.lit(
+      light.cloud > 0.5 ? '#dfe4ea' : '#ffffff',
+      light.glow > 0 ? 0.95 : 1,
+    );
     draw(x, y, cloud.size, k === EARED);
   });
   ctx.globalAlpha = 1;

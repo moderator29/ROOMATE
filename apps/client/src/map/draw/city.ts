@@ -14,6 +14,7 @@ import {
   TAILWAY_LINES,
   TAILWAY_STOPS,
 } from '@roomate/content';
+import { openStateAt } from '@roomate/sim';
 import { MARKET_ROW_LAYOUT } from '../../world/marketRowLayout.ts';
 import { closedWords } from '../closed.ts';
 import { REGISTRY } from '../registry.ts';
@@ -275,8 +276,14 @@ function build(): CityDrawing {
 
   /* A building with an open room in it stands, mist or no mist; the rest is a plan and no place. */
   const standing = new Set(openPlaces.map((record) => record.place));
+  const allNight = new Set(
+    openPlaces
+      .filter((record) => record.purpose !== 'home' && openStateAt(record.hours, 3 * 60).open)
+      .map((record) => record.place),
+  );
   const STANDING = SOLIDS.map((solid) => {
-    if (solid.place !== null && standing.has(solid.place)) return solid;
+    if (solid.place !== null && standing.has(solid.place))
+      return allNight.has(solid.place) ? { ...solid, allNight: true } : solid;
     const drawn = asItsDistrict(solid);
     return drawn === solid ? solid : { ...drawn, place: null };
   });

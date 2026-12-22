@@ -254,6 +254,8 @@ export interface MapLight {
   readonly season: Season;
   /** 0 by day, 1 in the dark. */
   readonly night: number;
+  /** 0 to 1: how dark it looks, which is sooner than it is night. Lamps go by this. */
+  readonly dark: number;
   /** 0 to 1: the warm hour either side of sunset and sunrise. */
   readonly glow: number;
   /** 0 clear, 1 heavy cloud. */
@@ -350,7 +352,7 @@ export function awakeAt(hour: number): number {
  * a lamp. A winter noon keeps a few on.
  */
 export const roomsLit = ({ night, awake, season }: MapLight): number =>
-  Math.max(season === 'winter' && night < 0.5 ? 0.13 : 0, Math.min(1, night * 1.8) * awake * 0.7);
+  Math.max(season === 'winter' && night < 0.5 ? 0.13 : 0, Math.min(1, night * 1.8) * awake * 0.78);
 
 /**
  * The light of a minute of the day. The season is the city's own unless one is
@@ -369,6 +371,7 @@ export function lightAt(
   return {
     season,
     night,
+    dark: night ** 0.45,
     glow: Math.max(0, 1 - Math.abs(night - 0.5) * 2) * (1 - sky.tintStrength * 0.7),
     cloud: 1 - sky.sunScale,
     wet: isWetWeather(weather),
@@ -377,20 +380,26 @@ export function lightAt(
   };
 }
 
+/** Dark enough that words on the map are white. */
+export const isDark = (light: MapLight): boolean => light.dark > 0.5;
+
 const WARM: Rgb = [255, 158, 92];
 const GREY: Rgb = [146, 160, 176];
+/** What the sky lays on the snow between sunset and dark. */
+const BLUE_HOUR: Rgb = [92, 104, 196];
 const NIGHT_LIGHT: Rgb = [0.36, 0.43, 0.68];
 
 export function paletteAt(light: MapLight): MapPalette {
   const snowy = light.season === 'winter';
   const day = snowy ? MAP_WINTER_DAY : MAP_DAY;
   const dark = snowy ? MAP_WINTER_NIGHT : MAP_NIGHT;
-  const wash = (colour: string): string => {
+  /* Once the sun is down the blue comes fast; day and dark are where they were. */
+  const wash = (colour: string, tint: Rgb = BLUE_HOUR): string => {
     if (!colour.startsWith('#')) return colour;
     const grey = blendRgb(parse(colour), GREY, light.cloud * 0.34 * (1 - light.night * 0.6));
-    return write(blendRgb(grey, WARM, light.glow * 0.2));
+    return write(blendRgb(grey, tint, light.glow * 0.24));
   };
-  const token = (from: string, to: string): string => wash(mixToken(from, to, light.night));
+  const token = (from: string, to: string): string => wash(mixToken(from, to, light.dark));
   const area = Object.fromEntries(
     (Object.keys(MAP_DAY.area) as AreaKind[]).map((kind) => [
       kind,
@@ -414,9 +423,7 @@ export function paletteAt(light: MapLight): MapPalette {
         : [
             [
               key,
-              marks.includes(key)
-                ? (light.night > 0.5 ? dark : day)[key]
-                : token(day[key], dark[key]),
+              marks.includes(key) ? (isDark(light) ? dark : day)[key] : token(day[key], dark[key]),
             ],
           ],
     ),
@@ -432,12 +439,13 @@ export function paletteAt(light: MapLight): MapPalette {
       base[1] * NIGHT_LIGHT[1],
       base[2] * NIGHT_LIGHT[2],
     ];
-    const hour = blendRgb(base, unlit, light.night);
+    const hour = blendRgb(base, unlit, light.dark);
     const turned: Rgb =
       shade > 1
         ? blendRgb(hour, [255, 250, 235], (shade - 1) * (1 - light.night * 0.7))
         : [hour[0] * shade, hour[1] * shade, hour[2] * (shade + (1 - shade) * 0.3)];
-    const out = wash(write(turned));
+    /* The last of the sun is on what faces it, and the blue on everything else. */
+    const out = wash(write(turned), shade > 0.95 ? WARM : BLUE_HOUR);
     known.set(key, out);
     return out;
   };

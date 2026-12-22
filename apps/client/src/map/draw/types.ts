@@ -124,6 +124,8 @@ export interface DrawnSolid {
   readonly roof: string;
   /** Set for a building with a shop at the pavement: its board and its canvas. */
   readonly shop: { readonly board: string; readonly awning: string | null } | null;
+  /** Somebody is up in it all night: a hospital, a hotel. */
+  readonly allNight?: boolean;
   readonly state: DrawState;
   readonly rank: SolidRank;
 }

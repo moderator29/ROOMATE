@@ -32,7 +32,7 @@ import { cx, useReducedMotion } from '../../ui/index.ts';
 import { usePlace } from '../../world/place/placeStore.ts';
 import { weatherToday } from '../../world/weatherNow.ts';
 import { cityDrawing } from '../draw/city.ts';
-import { lightAt, paletteAt } from '../draw/colours.ts';
+import { isDark, lightAt, paletteAt } from '../draw/colours.ts';
 import type { MapFrame, ScreenPoint } from '../draw/projection.ts';
 import { distanceLabel, mapMinute, openingOf } from '../format.ts';
 import { openNow, ownCarAt, vehiclesAt, whoIsIn } from '../live.ts';
@@ -670,7 +670,7 @@ function OpenMap(): React.JSX.Element {
       {...ground}
       data-testid="map-screen"
       data-level={settled?.level ?? 'city'}
-      data-night={palette.light.night > 0.5 ? 'yes' : 'no'}
+      data-night={isDark(palette.light) ? 'yes' : 'no'}
     >
       <div
         ref={stage}

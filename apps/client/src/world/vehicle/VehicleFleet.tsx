@@ -12,6 +12,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { VEHICLE_KINDS, type VehicleKindId } from '@roomate/content';
 import { createGradientEnvironment } from '../../scene/lighting/gradientEnvironment.ts';
 import { useGraphicsTier } from '../../render/graphicsTier.ts';
+import { useReleased } from '../landscape/useReleased.ts';
 import { VehicleFleet } from './fleet.ts';
 
 /** A street's sky for the paint to reflect: sky over a band of buildings over road. */
@@ -82,9 +83,12 @@ export function VehicleFleetMesh({
     handle.current = fleet;
     return (): void => {
       handle.current = null;
-      fleet.dispose();
     };
   }, [fleet, handle]);
+  /* Only when it is really gone: a disposed fleet handed over again threw on every frame. */
+  useReleased(fleet, (gone) => {
+    gone.dispose();
+  });
 
   /* By value, so a caller passing a fresh array each render builds nothing twice. */
   const wanted = prepare?.join(',') ?? '';

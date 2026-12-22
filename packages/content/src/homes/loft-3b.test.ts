@@ -100,7 +100,9 @@ describe('the loft’s plan', () => {
   });
 
   it('gives no two chairs at the long table the same make', () => {
-    const chairs = LOFT_3B.objects.filter((o) => o.kit?.startsWith('loft/chair-') === true);
+    const chairs = LOFT_3B.objects.filter(
+      (o) => o.room === 'loft-living' && o.kit?.startsWith('loft/chair-') === true,
+    );
     expect(chairs.length).toBeGreaterThanOrEqual(4);
     expect(new Set(chairs.map((o) => o.kit)).size).toBe(chairs.length);
   });
@@ -164,7 +166,7 @@ describe('a home’s walls, face by face', () => {
 
   it('keeps every doorway where the plan has it, on both faces', () => {
     const wall = LOFT_3B.walls.find((w) => w.id === 'loft-private');
-    const planned = (wall?.openings ?? []).map((o) => 4 + o.at);
+    const planned = (wall?.openings ?? []).map((o) => (wall?.from[0] ?? 0) + o.at);
     for (const side of [true, false]) {
       const found = faces
         .filter((f) => f.wall.id.startsWith('loft-private+') === side)
@@ -191,7 +193,8 @@ describe('a home’s light by the hour', () => {
     expect(homeLightAt(shell, 21).key.intensity).toBeLessThan(
       homeLightAt(shell, 12).key.intensity / 4,
     );
-    for (const lamp of shell.light.lamps)
+    /* All but the one that stands for daylight come round off the walls. */
+    for (const lamp of shell.light.lamps.filter((l) => l.id !== 'window'))
       expect(lampAt(lamp, 21)).toBeGreaterThan(lampAt(lamp, 12));
   });
 

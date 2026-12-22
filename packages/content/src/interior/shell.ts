@@ -62,7 +62,14 @@ export interface HomeShell {
     readonly colour: string;
   };
   /** Where the cat plays with her wool, and the way she bats it (radians, 0 is +z). */
-  readonly cat?: { readonly at: readonly [number, number, number]; readonly facing: number };
+  readonly cat?: {
+    readonly at: readonly [number, number, number];
+    readonly facing: number;
+    /** Rooms she has always got to first, and where in them she is asleep. */
+    readonly naps?: Readonly<
+      Record<string, { readonly at: readonly [number, number, number]; readonly facing: number }>
+    >;
+  };
   readonly light: {
     /**
      * What the key's shadow covers while he is in a room, where that is more
@@ -77,6 +84,8 @@ export interface HomeShell {
           readonly across: number;
           readonly below: number;
           readonly above: number;
+          /** Where the day's light comes from in this room, if its windows face another way. */
+          readonly from?: readonly [number, number, number];
         }
       >
     >;

@@ -139,6 +139,10 @@ Founder: `docs/refs/chat-prompts/2026-12-22-living-universe-transformation.md`. 
   - [x] The living room's first view (6.5 from the lead and the coordinator), then reframed: two storeys, gallery, street outside, real fire, quiet rug (`docs/screens/t22-world/loft/`)
   - [x] Three places in the living room: fire and sofa, puzzle table, games corner under a clock that tells the game's time; coats, mirror and bicycle in the hall; proof through the game's own camera at 20 percent
   - [x] The kitchen's first view: range, hood, sink and washing-up, island, floor, clock (`docs/screens/t22-world/loft/kitchen-*`)
+  - [ ] Your room, on the outside corner by the front door (`loftYours.ts`): first view upright, day and evening, done (`docs/screens/t22-world/loft/yours-*`)
+    - [ ] What the lens sees past the outside walls: floor's end, sky and the row, held sideways and on wide screens
+    - [ ] Asleep in the bed, once motion's sleep is on the base; unpacking the box as something to do
+  - [ ] Bathroom, hall, then the four roommates' rooms; study, utility, store and terrace locked with a note each (`docs/team/handoff/homes.md`)
   - [ ] The rest of the kitchen, to the reach rules in the plan (0.60 m tops, 0.08 m from the edge, a place for the step stool)
   - [ ] Swap `outdoorHour` for the shared winter clock when it is on the base, and `LOFT_CUT` for lane bodies' table
   - [ ] A stair and a second floor in the sim, so the gallery can be walked (needs a ruling)

@@ -361,8 +361,21 @@ function clouds(light: SkyState): BufferGeometry {
   return geometry;
 }
 
+/** The north view turned to the west, slid along so the middle of the row stands across from your window. */
+const ROUND_THE_CORNER = {
+  'rotation-y': Math.PI / 2,
+  position: [0, 0, -7],
+} as const;
+
 /** `hour` is the light's own (`lightHour`), not the clock's. */
-export function StreetOutlook({ hour }: { readonly hour: number }): React.JSX.Element {
+export function StreetOutlook({
+  hour,
+  west = false,
+}: {
+  readonly hour: number;
+  /** Seen from a room whose windows face west: the same town, round the corner. */
+  readonly west?: boolean;
+}): React.JSX.Element {
   const evening = eveningShare(hour);
   const [town, bank] = useMemo(() => {
     const light = skyAt(hour, [0, 0]);
@@ -403,9 +416,9 @@ export function StreetOutlook({ hour }: { readonly hour: number }): React.JSX.El
     [solid, air],
   );
   return (
-    <>
+    <group {...(west ? ROUND_THE_CORNER : {})}>
       <mesh name="street-outlook" geometry={town} material={solid} />
       <mesh name="street-clouds" geometry={bank} material={air} renderOrder={-1} />
-    </>
+    </group>
   );
 }

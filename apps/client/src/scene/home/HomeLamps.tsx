@@ -56,6 +56,7 @@ export function HomeLamps({
     (room.z[0] + room.z[1]) / 2,
   ];
   const covers = shell.light.covers?.[room.id];
+  const from = covers?.from ?? key.from;
   const across = covers?.across ?? REACH;
   const below = covers?.below ?? REACH;
   const above = covers?.above ?? REACH;
@@ -120,7 +121,7 @@ export function HomeLamps({
         ref={light}
         color={key.colour}
         intensity={key.intensity}
-        position={[x + key.from[0], key.from[1], z + key.from[2]]}
+        position={[x + from[0], from[1], z + from[2]]}
         target={target}
         castShadow
         shadow-mapSize={[homeShadowMapSize, homeShadowMapSize]}

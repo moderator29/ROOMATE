@@ -3,8 +3,9 @@
  *
  * A converted warehouse floor, 26 by 18 metres under a 3.2 m ceiling, for
  * the player and four roommates: an open living room and kitchen on the
- * north side, a wide gallery through the middle, five bedrooms and the
- * bathroom on the south. North is z = 0. The camera rests to the south-east
+ * north side, a wide gallery through the middle, four bedrooms, the store and
+ * the bathroom on the south, and the player's own room on the outside corner
+ * beside the front door. North is z = 0. The camera rests to the south-east
  * of him looking north-west, so each room's best walls are its north and
  * west ones.
  *
@@ -25,8 +26,17 @@ import type {
 import type { HomeShell } from '../interior/shell.js';
 import { KITCHEN_GLOWS, KITCHEN_LAMPS, KITCHEN_SILL, LOFT_KITCHEN } from './loftKitchen.js';
 import { LOFT_CUT, pieceIn } from './loftPiece.js';
+import {
+  LOFT_YOURS,
+  YOUR_CAT,
+  YOUR_DOOR,
+  YOUR_LIGHT,
+  YOURS_GLOWS,
+  YOURS_LAMPS,
+} from './loftYours.js';
 
 export { LOFT_CUT } from './loftPiece.js';
+export { YOUR_NAME } from './loftYours.js';
 
 /**
  * Who the front door opens on the loft for:
@@ -64,6 +74,9 @@ const D = 18;
 /** Where the day rooms end and the gallery begins, and the gallery's far side: 2.6 m between. */
 const DAY = 9;
 const PRIVATE = 11.6;
+/** The hall and your room, along the outside wall: how far in they reach, and where one ends and the other begins. */
+const WEST = 5.6;
+const FRONT = 12.6;
 /** The living room goes up through the floor above: the mill's own height, gallery and all. */
 const LIVING_HEIGHT = 5.2;
 const OUTER = 0.3;
@@ -116,27 +129,35 @@ const ROOMS: readonly InteriorRoomDef[] = [
   {
     id: 'loft-hall',
     name: 'Hall',
-    x: [0, 4],
-    z: [DAY, 13.5],
+    x: [0, WEST],
+    z: [DAY, FRONT],
     floor: 'tile',
     walls: 'forest-paint',
   },
-  { id: 'loft-store', name: 'Store', x: [0, 4], z: [13.5, D], floor: 'tile', surface: 'concrete' },
+  /* Just inside the front door, on the outside corner: the one private room the lens can show a window in. */
+  {
+    id: 'loft-yours',
+    name: 'Your room',
+    x: [0, WEST],
+    z: [FRONT, D],
+    floor: 'board',
+    surface: 'walnut',
+  },
   {
     id: 'loft-gallery',
     name: 'Gallery',
-    x: [4, W],
+    x: [WEST, W],
     z: [DAY, PRIVATE],
     floor: 'board',
     surface: 'oak-wide',
   },
   {
-    id: 'loft-boss',
-    name: 'The Boss’s room',
-    x: [4, 8.2],
+    id: 'loft-store',
+    name: 'Store',
+    x: [WEST, 8.2],
     z: [PRIVATE, D],
-    floor: 'board',
-    surface: 'walnut',
+    floor: 'tile',
+    surface: 'concrete',
   },
   {
     id: 'loft-billpayer',
@@ -155,12 +176,12 @@ const ROOMS: readonly InteriorRoomDef[] = [
     warmth: 'cool',
   },
   {
-    id: 'loft-yours',
-    name: 'Your room',
+    id: 'loft-boss',
+    name: 'The Boss’s room',
     x: [15.2, 19.2],
     z: [PRIVATE, D],
     floor: 'board',
-    surface: 'oak-wide',
+    surface: 'walnut',
   },
   {
     id: 'loft-freeloader',
@@ -218,13 +239,18 @@ const WALLS: readonly WallDef[] = [
   inner('study-utility', [19, 4.2], [22.5, 4.2]),
   inner('terrace-west', [22.5, 0], [22.5, DAY], [door(2.2), door(7)]),
   inner('day-south', [0, DAY], [W, DAY], [way(2, 1.5), way(7, 2.4), way(14.5, 2)]),
-  inner('hall-gallery', [4, DAY], [4, D], [way(1.3, 1.6)]),
-  inner('hall-store', [0, 13.5], [4, 13.5], [door(2)]),
+  inner('hall-gallery', [WEST, DAY], [WEST, D], [way(1.3, 1.6)]),
+  inner(
+    'hall-yours',
+    [0, FRONT],
+    [WEST, FRONT],
+    [way(YOUR_DOOR.x, YOUR_DOOR.width, YOUR_DOOR.head)],
+  ),
   inner(
     'private',
-    [4, PRIVATE],
+    [WEST, PRIVATE],
     [W, PRIVATE],
-    [door(2.1), door(6), door(9.5), door(13.2), door(16.8), door(20.2)],
+    [6.9, 10, 13.5, 17.2, 20.8, 24.2].map((x) => door(x - WEST)),
   ),
   ...[8.2, 11.8, 15.2, 19.2, 22.4].map((x) =>
     inner(`private-${x.toFixed(1)}`, [x, PRIVATE], [x, D]),
@@ -506,7 +532,7 @@ const SEEN_BEYOND: readonly InteriorObjectDef[] = [
     look: 'loft',
     kit: 'loft/runner',
   }),
-  piece('boots', 'slippers', [5.3, 9.42], [1.3, 0.3, 0.6], 180, {
+  piece('boots', 'slippers', [6.42, 9.42], [1.3, 0.3, 0.6], 180, {
     room: 'loft-gallery',
     look: 'loft',
     kit: 'loft/boot-row',
@@ -518,10 +544,9 @@ const SHELL_WINDOWS: readonly InteriorObjectDef[] = [
   { ...northWindow('loft-window-kitchen-a', 'loft-kitchen', 12.4, 2.4, 1.95), ...KITCHEN_SILL },
   { ...northWindow('loft-window-kitchen-b', 'loft-kitchen', 16.4, 2.4, 1.95), ...KITCHEN_SILL },
   northWindow('loft-window-study', 'loft-study', 20.75, 1.6),
-  southWindow('loft-window-boss', 'loft-boss', 6.1, 2),
   southWindow('loft-window-billpayer', 'loft-billpayer', 10, 1.8),
   southWindow('loft-window-bathroom', 'loft-bathroom', 13.5, 1.2),
-  southWindow('loft-window-yours', 'loft-yours', 17.2, 2),
+  southWindow('loft-window-boss', 'loft-boss', 17.2, 2),
   southWindow('loft-window-freeloader', 'loft-freeloader', 20.8, 1.4),
   southWindow('loft-window-bosslady', 'loft-bosslady', 24.2, 1.8),
 ];
@@ -529,12 +554,13 @@ const SHELL_WINDOWS: readonly InteriorObjectDef[] = [
 const SHELL: HomeShell = {
   ceiling: 3.2,
   ceilingColour: '#fbf3e4',
-  cat: { at: [7.4, 0, 5.7], facing: 0.4 },
+  cat: { at: [7.4, 0, 5.7], facing: 0.4, naps: { 'loft-yours': YOUR_CAT } },
   beams: { pitch: 1.65, width: 0.17, depth: 0.22, colour: '#7a5638' },
   light: {
     /* From the kitchen the living room is in the picture too, so the key's shadow covers both. */
     covers: {
       'loft-kitchen': { at: [9.5, 4.5], across: 10.7, below: 4.9, above: 9.1 },
+      'loft-yours': YOUR_LIGHT,
     },
     day: {
       fill: 1.15,
@@ -595,9 +621,11 @@ const SHELL: HomeShell = {
         reach: 5.2,
       },
       ...KITCHEN_LAMPS,
+      ...YOURS_LAMPS,
     ],
     glows: [
       ...KITCHEN_GLOWS,
+      ...YOURS_GLOWS,
       /* The lamp on the puzzle table, on the table and on the boards under it. */
       {
         room: LIVING,
@@ -697,11 +725,12 @@ export const LOFT_3B: InteriorDef = {
   cellSize: 0.25,
   rooms: ROOMS,
   walls: WALLS,
-  objects: [...LIVING_ROOM, ...LOFT_KITCHEN, ...SEEN_BEYOND, ...SHELL_WINDOWS],
+  objects: [...LIVING_ROOM, ...LOFT_KITCHEN, ...LOFT_YOURS, ...SEEN_BEYOND, ...SHELL_WINDOWS],
   spawnPoints: [
     { x: 6.3, z: 5.7 },
     { x: 5.2, z: 5.9 },
     { x: 4.2, z: 5.8 },
     { x: 8.7, z: 4.4 },
+    { x: 3.3, z: 5.9 },
   ],
 };

@@ -90,6 +90,19 @@ for (const size of sizeList.split(',')) {
       if (m.type() === 'error' || m.type() === 'warning') errors.push(m.text().slice(0, 300));
     });
     await page.addInitScript(COUNTER);
+    /* `you=Name` is a player who has been through creation as this raccoon: what he wrote is on his things. */
+    const asked = new URLSearchParams(query);
+    const you = asked.get('you');
+    if (you !== null) {
+      const profile = JSON.stringify({
+        name: you,
+        characterId: asked.get('character') ?? 'boss',
+        created: true,
+      });
+      await page.addInitScript(
+        `localStorage.setItem('roomate.profile.v2', ${JSON.stringify(profile)})`,
+      );
+    }
     /* `home=flat` pictures the old flat with the same counter, for a before. */
     const home = query.includes('home=') ? '' : '&home=loft-3b';
     await page.goto(`${base}/?room&debug=1${home}&${query}`);

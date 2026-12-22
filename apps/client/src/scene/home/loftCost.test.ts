@@ -18,6 +18,7 @@ import { geometryFor } from '../props/shapes.tsx';
 const CEILINGS = [
   ['loft-living', 56_000],
   ['loft-kitchen', 26_000],
+  ['loft-yours', 30_000],
 ] as const;
 
 describe.each(CEILINGS)('%s', (room, ceiling) => {

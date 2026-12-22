@@ -21,6 +21,7 @@ import {
   type InteriorStyle,
   type WallFace,
 } from '@roomate/content';
+import { CatRig } from '../CatRig.tsx';
 import { AutoDoors } from '../AutoDoors.tsx';
 import { InteriorFloors } from '../InteriorFloors.tsx';
 import { KitLife } from '../KitLife.tsx';
@@ -43,6 +44,7 @@ import { StreetOutlook } from './StreetOutlook.tsx';
 import { SunShafts } from './SunShafts.tsx';
 import { TailClock } from './TailClock.tsx';
 import { ceilingParts, faceParts, heightsOf } from './roomParts.ts';
+import { YourWords } from './YourWords.tsx';
 import { roomsInView } from './roomsInView.ts';
 
 const NOTHING: readonly PlacedPart[] = [];
@@ -141,17 +143,23 @@ export function HomeInterior({
     };
   }, []);
   const { inView, here } = useRooms(home, focusRef);
+  /* One cat: wherever he goes to lie down, she is there already. */
+  const nap = shell.cat?.naps?.[here];
   const built = useRef(new Set<string>());
   for (const id of inView) built.current.add(id);
   const room = home.rooms.find((r) => r.id === here) ?? home.rooms[0];
   return (
     <>
       {room === undefined ? null : <HomeLamps shell={shell} room={room} hour={hour} />}
-      <StreetOutlook hour={hour} />
+      <StreetOutlook hour={hour} west={here === 'loft-yours'} />
       <BodyShades />
       {shell.cat === undefined ? null : (
         <Suspense fallback={null}>
-          <CatAndWool at={shell.cat.at} facing={shell.cat.facing} />
+          {nap === undefined ? (
+            <CatAndWool at={shell.cat.at} facing={shell.cat.facing} />
+          ) : (
+            <CatRig clip="sleep" position={nap.at} facing={nap.facing} />
+          )}
         </Suspense>
       )}
       <Outside faces={faces} objects={objects} rooms={home.rooms} shell={shell} />
@@ -267,6 +275,7 @@ function Room({
       />
       <InteriorFloors rooms={rooms} style={style} />
       <LoftPrints objects={own} />
+      <YourWords objects={own} />
       <ObjectShades objects={own} />
       <WallArt objects={own} />
       <KitLife objects={own} />
@@ -291,7 +300,7 @@ function Room({
         .map((o) => (
           <TailClock key={o.id} clock={o} />
         ))}
-      <SunShafts objects={own} shell={shell} hour={hour} />
+      <SunShafts room={room.id} objects={own} shell={shell} hour={hour} />
     </group>
   );
 }

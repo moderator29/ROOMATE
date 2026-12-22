@@ -58,6 +58,25 @@ import {
   velvetSofa,
 } from './loft/seating.ts';
 
+import {
+  bedsideCrate,
+  clipLamp,
+  colanderLamp,
+  flatPack,
+  freshPaint,
+  hallPlant,
+  movedBox,
+  openBox,
+  paintTins,
+  pinnedSheet,
+  stringLights,
+  suitcase,
+  trestleDesk,
+  yourBed,
+  yourDoor,
+  yourWardrobe,
+} from './loft/yours.ts';
+
 type Builder = (object: InteriorObjectDef) => Part[];
 
 /** A steel-framed mill window: slim bars in a grid, a deep oak sill inside. */
@@ -170,6 +189,9 @@ const LOFT_BUILDERS: Readonly<Partial<Record<ObjectKind, Builder>>> = {
   fridge: roundFridge,
   cooker: range,
   sink: bigSink,
+  bed: yourBed,
+  wardrobe: yourWardrobe,
+  desk: trestleDesk,
 };
 
 /** Pieces told apart by name, where one kind has several in the room (`kit: 'loft/...'`). */
@@ -206,6 +228,19 @@ const LOFT_PIECES: Readonly<Record<string, Builder>> = {
   'loft/coat-rail': coatRail,
   'loft/hall-mirror': hallMirror,
   'loft/hall-bike': hallBike,
+  'loft/fresh-paint': freshPaint,
+  'loft/crate': bedsideCrate,
+  'loft/flat-pack': flatPack,
+  'loft/clip-lamp': clipLamp,
+  'loft/your-door': yourDoor,
+  'loft/moved-box': movedBox,
+  'loft/open-box': openBox,
+  'loft/hall-plant': hallPlant,
+  'loft/suitcase': suitcase,
+  'loft/paint-tins': paintTins,
+  'loft/string-lights': stringLights,
+  'loft/pinned-sheet': pinnedSheet,
+  'loft/colander-lamp': colanderLamp,
 };
 
 /** The loft's own build of an object that asks for one, or nothing: rugs and notes are print alone. */

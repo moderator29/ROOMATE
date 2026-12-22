@@ -205,7 +205,8 @@ function RestDriver({
   readonly query: URLSearchParams;
   readonly motion: MotionRef;
 }): null {
-  const objects = INTERIORS[query.get('place') ?? '']?.objects ?? FLAT_3B.objects;
+  const home = query.get(HOME_FLAG.query) === HOME_FLAG.loft ? LOFT_3B : FLAT_3B;
+  const objects = INTERIORS[query.get('place') ?? '']?.objects ?? home.objects;
   const object = objects.find((one) => one.id === query.get('rest'));
   const anim = ANIM_HINTS.find((one) => one === query.get('anim')) ?? 'lie';
   const rise = Number(query.get('rise') ?? 'NaN');

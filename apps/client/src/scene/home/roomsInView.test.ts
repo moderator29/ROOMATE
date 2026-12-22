@@ -22,13 +22,13 @@ describe('the rooms a camera can see', () => {
   });
 
   it('draws his room even when the lens stands in the next one', () => {
-    const rooms = seen([6, 12.5], [0, -1], [6, 10.5]);
+    const rooms = seen([17.2, 12.5], [0, -1], [17.2, 10.5]);
     expect(rooms).toContain('loft-gallery');
     expect(rooms).toContain('loft-boss');
   });
 
   it('never draws a room with no way to it from where he is', () => {
-    expect(seen([5, 14], [0, 1], [6, 15])).toEqual(['loft-boss']);
+    expect(seen([16.2, 14], [0, 1], [17.2, 15])).toEqual(['loft-boss']);
   });
 
   it('sees more as the view widens, and never less', () => {

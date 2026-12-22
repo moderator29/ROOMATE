@@ -4488,3 +4488,9 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **Counters on Market Row serve from the shopfront line** so that a walking lane of 1.48 m stays open. Order of work on the crowd: bodies, then the limits and the lane, then city life.
 - **The courtesy car may have an open sunroof** with his ears in the snow.
 - **Shaders on Market Row: 130 after this merge, over the limit of 127.** The limit stays; the speed lane brings it back.
+
+## 22 December 2026: your room moves to the outside corner (homes lane)
+
+- **Decision.** In Loft 3B the player's room takes the corner beside the front door (5.6 by 5.4 m), where the store was; the store goes along the gallery and stays locked, and the Boss takes the room that was the player's. The hall gives up 0.9 m.
+- **Why.** The lens always looks north-west. On the south side a room's only outside wall is behind the lens, and a west window there would look at our own hall. On this corner the window, the bed and the door are all in one upright picture, with the evening sky in it.
+- **It is moving-in day.** The boxes are creation's, at their size and with his own words on them, and the sign with his name is on his door.

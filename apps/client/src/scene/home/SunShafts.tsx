@@ -34,12 +34,15 @@ function shaftGeometry(
     const sill = pane.elevation ?? 0;
     const count = Math.max(2, Math.round(pane.width / SHEET.apart));
     for (let i = 0; i < count; i += 1) {
-      const x = pane.x - pane.width / 2 + ((i + 0.5) * pane.width) / count;
+      const across = -pane.width / 2 + ((i + 0.5) * pane.width) / count;
+      /* A north window runs along x and a west one along z; the sheets stand a hand in from the glass. */
+      const [x, z] =
+        pane.rotation === 90 ? [pane.x + 0.18, pane.z + across] : [pane.x + across, pane.z + 0.18];
       const reach = Math.min(SHEET.reach, (sill + pane.height) / Math.max(0.05, -along.y));
       const corner = (k: number, y: number): readonly [number, number, number] => [
         x + along.x * k,
         y + along.y * k,
-        pane.z + 0.18 + along.z * k,
+        z + along.z * k,
       ];
       /* Three rows, so the light is held in the middle of the sheet and lost at both edges. */
       const rows = [sill, sill + pane.height * 0.5, sill + pane.height] as const;
@@ -72,20 +75,24 @@ function shaftGeometry(
 }
 
 export function SunShafts({
+  room,
   objects,
   shell,
   hour,
 }: {
+  readonly room: string;
   readonly objects: readonly InteriorObjectDef[];
   readonly shell: HomeShell;
   readonly hour: number;
 }): React.JSX.Element | null {
-  /* The key comes from the north: only a window in a north wall lets it in. */
+  /* Only a window in the wall the key comes from lets it in: the north one, or where the room says. */
+  const own = shell.light.covers?.[room]?.from;
   const windows = useMemo(
-    () => objects.filter((o) => o.kind === 'glazing' && o.rotation === 0),
-    [objects],
+    () =>
+      objects.filter((o) => o.kind === 'glazing' && o.rotation === (own === undefined ? 0 : 90)),
+    [objects, own],
   );
-  const from = useMemo(() => homeLightAt(shell, hour).key.from, [shell, hour]);
+  const from = useMemo(() => own ?? homeLightAt(shell, hour).key.from, [shell, hour, own]);
   const geometry = useMemo(() => shaftGeometry(windows, from), [windows, from]);
   useEffect(() => () => geometry.dispose(), [geometry]);
   const material = useMemo(

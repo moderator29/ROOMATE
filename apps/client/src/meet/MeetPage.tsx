@@ -13,12 +13,12 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useFrame } from '@react-three/fiber';
 import {
-  DAY_HOME,
   DEAD_OF_NIGHT_HOME,
   MEET_FPS,
   MEET_SHOTS,
   MORNING_HOME,
-  NIGHT_HOME,
+  SUPPER_LIGHT,
+  VISIT_LIGHT,
   type HomeLightLook,
   type MeetLight,
   type MeetShot,
@@ -38,8 +38,8 @@ const FPS = 24;
 
 const LIGHT: Readonly<Record<MeetLight, HomeLightLook>> = {
   morning: MORNING_HOME,
-  day: DAY_HOME,
-  evening: NIGHT_HOME,
+  day: VISIT_LIGHT,
+  evening: SUPPER_LIGHT,
   night: DEAD_OF_NIGHT_HOME,
 };
 

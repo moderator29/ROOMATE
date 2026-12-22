@@ -37,7 +37,7 @@ export const THE_KNOCK = shot('knock', {
   sounds: [{ at: RAP + DOOR_KNOCK_RAPS.soundAt, sound: 'knock', gain: 0.3 }],
   scene: {
     seconds: L + 3.4,
-    hour: 9,
+    hour: 11,
     cast: [
       {
         id: 'billpayer',
@@ -46,23 +46,24 @@ export const THE_KNOCK = shot('knock', {
           { from: RAP, to: 20, at: KNOCKS, facing: 180, clip: 'door-knock', expression: 'nervous' },
         ],
       },
-      stays('boss', [5.05, 1.25], { look: [6, 0.2], clip: 'hands-hips', expression: 'smug' }),
-      stays('bosslady', [5.0, 2.0], {
-        look: [6, 0.2],
+      stays('boss', [4.75, 0.75], { look: [8, 2.4], expression: 'smug' }),
+      stays('bosslady', [4.35, 1.45], {
+        look: [6, 0.9],
         clip: 'pose-arms-folded',
         expression: 'side-eye',
       }),
-      stays('freeloader', [5.65, 1.75], { look: [6, 0.2], crumbs: 1, expression: 'hungry' }),
+      stays('freeloader', [5.15, 1.4], { look: [6, 0.4], crumbs: 1, expression: 'hungry' }),
     ],
     camera: [
-      { t: 0, target: [5.75, 0.8, 0.95], azimuth: 62, pitch: 6, distance: 2.7, fov: 38 },
-      { t: L + 3.4, target: [5.85, 0.88, 0.8], azimuth: 66, pitch: 5, distance: 2.2, fov: 38 },
+      { t: 0, target: [5.55, 0.78, 0.75], azimuth: 34, pitch: 12, distance: 3.2, fov: 38 },
+      { t: L + 3.4, target: [5.65, 0.84, 0.7], azimuth: 30, pitch: 11, distance: 2.8, fov: 38 },
     ],
   },
 });
 
 const GROANS = L + 0.4;
-/** 11. The Night Owl, up before noon for the first time this year. */
+const OWL: PlanPoint = [5.75, 3.35];
+/** 10. The Night Owl, up before noon for the first time this year. */
 export const THE_NIGHT_OWL = shot(
   'nightowl',
   {
@@ -71,14 +72,28 @@ export const THE_NIGHT_OWL = shot(
     voices: [{ id: 'F1-07', who: 'nightowl', at: GROANS }],
     scene: {
       seconds: L + 4.2,
-      hour: 9,
+      hour: 11,
+      struck: ['hall-plant'],
       cast: [
-        stays('nightowl', [6.3, 4.05], { facing: 6, expression: 'sleepy' }),
-        stays('billpayer', [6.95, 5.35], { look: 'nightowl', expression: 'embarrassed' }),
+        {
+          id: 'nightowl',
+          blocking: [
+            { from: 0, to: GROANS, at: OWL, look: [5.0, 5.4], expression: 'yawn' },
+            {
+              from: GROANS,
+              to: 20,
+              at: OWL,
+              look: [5.0, 5.4],
+              clip: 'talk',
+              expression: 'neutral',
+            },
+          ],
+        },
+        stays('billpayer', [6.55, 4.75], { look: 'nightowl', expression: 'embarrassed' }),
       ],
       camera: [
-        { t: 0, target: [6.35, 0.85, 4.2], azimuth: -14, pitch: 5, distance: 2.5, fov: 36 },
-        { t: L + 4.2, target: [6.3, 0.95, 4.05], azimuth: -10, pitch: 4, distance: 1.75, fov: 36 },
+        { t: 0, target: [5.95, 0.82, 3.5], azimuth: -24, pitch: 10, distance: 2.3, fov: 38 },
+        { t: L + 4.2, target: [5.8, 0.92, 3.35], azimuth: -22, pitch: 9, distance: 1.7, fov: 38 },
       ],
     },
   },
@@ -93,19 +108,20 @@ export const THE_NIGHT_OWL = shot(
   ],
 );
 
-/** 12. Still talking. Behind them, somebody has found the fridge. */
+/** 11. Still talking. Behind them, somebody has found the fridge. */
 export const THE_FRIDGE = shot('fridge', {
   light: 'day',
   interior: TERN_HOUSE_12A,
   scene: {
     seconds: L + 2.9,
-    hour: 9,
+    hour: 11,
+    struck: ['hall-plant', 'fig'],
     fridge: ['milk', 'eggs', 'leftover-pizza'],
     doors: [{ objectId: 'fridge', opens: L + 0.5, shuts: 99 }],
     cast: [
-      stays('nightowl', [4.95, 3.0], { look: 'boss', clip: 'talk', expression: 'sleepy' }),
-      stays('boss', [5.75, 3.55], { look: 'nightowl', clip: 'listen', expression: 'happy' }),
-      stays('bosslady', [5.15, 4.0], {
+      stays('nightowl', [5.2, 2.25], { look: [6.2, 4.2], clip: 'talk', expression: 'neutral' }),
+      stays('boss', [6.05, 2.7], { look: 'nightowl', clip: 'listen', expression: 'happy' }),
+      stays('bosslady', [5.65, 3.55], {
         look: 'nightowl',
         clip: 'pose-arms-folded',
         expression: 'deadpan',
@@ -122,12 +138,12 @@ export const THE_FRIDGE = shot('fridge', {
             ],
             expression: 'scheming',
           },
-          { from: L + 0.4, to: L + 1.7, at: [2.05, 1.25], facing: 180, expression: 'love-struck' },
+          { from: L + 0.4, to: L + 1.5, at: [2.05, 1.25], facing: 180, expression: 'love-struck' },
           {
-            from: L + 1.7,
+            from: L + 1.5,
             to: 20,
             at: [2.05, 1.25],
-            facing: 60,
+            look: [6.4, 4.8],
             chews: true,
             crumbs: 1,
             expression: 'happy',
@@ -136,14 +152,14 @@ export const THE_FRIDGE = shot('fridge', {
       },
     ],
     camera: [
-      { t: 0, target: [3.7, 0.72, 2.4], azimuth: 48, pitch: 11, distance: 4.2, fov: 38 },
-      { t: L + 2.9, target: [3.4, 0.72, 2.2], azimuth: 48, pitch: 10, distance: 3.8, fov: 38 },
+      { t: 0, target: [3.75, 0.7, 2.35], azimuth: 48, pitch: 17, distance: 4.4, fov: 38 },
+      { t: L + 2.9, target: [3.3, 0.72, 2.05], azimuth: 48, pitch: 16, distance: 4.0, fov: 38 },
     ],
   },
 });
 
 const GRIND = L + 0.6;
-/** 14a. Glasshouse: the Tech Bro's fire, and what his guest does in front of it. */
+/** 12. Glasshouse: the Tech Bro's fire, and what his guest does in front of it. */
 export const GLASSHOUSE_FIRE = shot(
   'fire',
   {
@@ -152,33 +168,38 @@ export const GLASSHOUSE_FIRE = shot(
     voices: [{ id: 'F1-00', who: 'gymbro', at: GRIND }],
     scene: {
       seconds: L + 3.2,
-      hour: 10,
+      hour: 13,
+      struck: ['vase-coffee', 'tree-living'],
       cast: [
         {
           id: 'gymbro',
           blocking: [
-            { from: 0, to: GRIND, at: [2.9, 1.55], facing: 40, expression: 'smug' },
+            { from: 0, to: GRIND, at: [2.95, 1.6], look: [6.4, 2.7], expression: 'smug' },
             {
               from: GRIND,
               to: 20,
-              at: [2.9, 1.55],
-              facing: 40,
+              at: [2.95, 1.6],
+              look: [6.4, 2.7],
               clip: 'pose-flex',
               expression: 'smug',
             },
           ],
         },
-        stays('techbro', [4.55, 1.55], {
+        stays('techbro', [4.1, 0.95], { look: 'gymbro', clip: 'listen', expression: 'deadpan' }),
+        stays('boss', [1.4, 4.15], {
+          rest: 'chair-woven-2',
           look: 'gymbro',
-          clip: 'phone-type',
-          expression: 'neutral',
+          expression: 'starstruck',
         }),
-        stays('boss', [4.95, 3.75], { look: 'gymbro', clip: 'listen', expression: 'starstruck' }),
-        stays('billpayer', [5.4, 3.05], { look: 'gymbro', expression: 'deadpan' }),
+        stays('billpayer', [1.4, 2.35], {
+          rest: 'chair-woven-1',
+          look: 'gymbro',
+          expression: 'deadpan',
+        }),
       ],
       camera: [
-        { t: 0, target: [3.2, 0.95, 2.4], azimuth: 40, pitch: 13, distance: 5.4, fov: 40 },
-        { t: L + 3.2, target: [3.2, 0.95, 2.2], azimuth: 38, pitch: 11, distance: 4.7, fov: 40 },
+        { t: 0, target: [2.8, 0.75, 2.4], azimuth: 82, pitch: 15, distance: 3.9, fov: 46 },
+        { t: L + 3.2, target: [2.7, 0.78, 2.2], azimuth: 80, pitch: 13, distance: 3.4, fov: 46 },
       ],
     },
   },
@@ -187,7 +208,9 @@ export const GLASSHOUSE_FIRE = shot(
 
 const MINE = L + 0.2;
 const RISK = MINE + 1.9;
-/** 14b. His protein bar has been handled. */
+/** What the Freeloader tells: us, not him. */
+const TO_US: PlanPoint = [4.2, 3.6];
+/** 13. His protein bar has been handled. */
 export const PROTEIN_BAR = shot(
   'protein',
   {
@@ -199,7 +222,8 @@ export const PROTEIN_BAR = shot(
     ],
     scene: {
       seconds: L + 5.2,
-      hour: 10,
+      hour: 13,
+      struck: ['vase-coffee', 'tree-living'],
       cast: [
         {
           id: 'gymbro',
@@ -220,7 +244,7 @@ export const PROTEIN_BAR = shot(
           blocking: [
             {
               from: 0,
-              to: RISK,
+              to: RISK - 0.3,
               at: [3.95, 1.65],
               look: 'gymbro',
               chews: true,
@@ -228,10 +252,10 @@ export const PROTEIN_BAR = shot(
               expression: 'happy',
             },
             {
-              from: RISK,
+              from: RISK - 0.3,
               to: 20,
               at: [3.95, 1.65],
-              look: 'gymbro',
+              look: TO_US,
               crumbs: 1,
               clip: 'shrug',
               expression: 'smug',
@@ -240,18 +264,25 @@ export const PROTEIN_BAR = shot(
         },
       ],
       camera: [
-        { t: 0, target: [3.45, 0.88, 1.65], azimuth: 4, pitch: 5, distance: 2.6, fov: 36 },
-        { t: RISK - 0.1, target: [3.45, 0.9, 1.65], azimuth: 2, pitch: 5, distance: 2.45, fov: 36 },
+        { t: 0, target: [3.45, 0.82, 1.65], azimuth: 4, pitch: 9, distance: 2.6, fov: 36 },
+        {
+          t: RISK - 0.1,
+          target: [3.45, 0.84, 1.65],
+          azimuth: 2,
+          pitch: 9,
+          distance: 2.45,
+          fov: 36,
+        },
         {
           t: RISK - 0.05,
-          target: [3.9, 0.95, 1.65],
-          azimuth: 14,
-          pitch: 4,
-          distance: 1.55,
+          target: [3.86, 0.9, 1.65],
+          azimuth: 9,
+          pitch: 8,
+          distance: 1.7,
           fov: 36,
           cut: true,
         },
-        { t: L + 5.2, target: [3.9, 0.95, 1.65], azimuth: 12, pitch: 4, distance: 1.4, fov: 36 },
+        { t: L + 5.2, target: [3.9, 0.92, 1.65], azimuth: 7, pitch: 8, distance: 1.45, fov: 36 },
       ],
     },
   },
@@ -267,29 +298,53 @@ export const PROTEIN_BAR = shot(
   ],
 );
 
-/** 10. Number 4: five laughing at a table for six. The sixth is ours, and he is eating. */
+const LOOKS_UP = L + 2.1;
+/** 14. Number 4: five laughing at a table for six. The sixth is ours, and he is eating. */
 export const TABLE_FOR_SIX = shot('six', {
   light: 'evening',
   interior: DUPLEX_GROUND,
   scene: {
-    seconds: L + 3.4,
+    seconds: L + 3.6,
     hour: 22,
     cast: [
-      stays('banker', [4.15, 6.05], { rest: 'chair-n1', expression: 'giggle' }),
-      stays('shopkeeper', [4.85, 6.05], { rest: 'chair-n2', expression: 'laughing' }),
-      stays('caretaker', [5.55, 6.05], { rest: 'chair-n3', expression: 'happy' }),
-      stays('student', [4.15, 7.55], { rest: 'chair-s1', expression: 'laughing' }),
-      stays('cook', [4.85, 7.55], { rest: 'chair-s2', expression: 'happy' }),
-      stays('freeloader', [5.55, 7.55], {
+      stays('banker', [4.15, 6.05], { rest: 'chair-n1', look: 'shopkeeper', expression: 'giggle' }),
+      stays('shopkeeper', [4.85, 6.05], { rest: 'chair-n2', look: 'cook', expression: 'laughing' }),
+      stays('caretaker', [5.55, 6.05], { rest: 'chair-n3', look: 'cook', expression: 'happy' }),
+      {
+        id: 'freeloader',
+        blocking: [
+          {
+            from: 0,
+            to: LOOKS_UP,
+            at: [4.15, 7.55],
+            rest: 'chair-s1',
+            look: [4.15, 6.7],
+            crumbs: 1,
+            chews: true,
+            expression: 'happy',
+          },
+          {
+            from: LOOKS_UP,
+            to: 20,
+            at: [4.15, 7.55],
+            rest: 'chair-s1',
+            look: [1.8, 6.4],
+            crumbs: 1,
+            chews: true,
+            expression: 'cheeky',
+          },
+        ],
+      },
+      stays('cook', [4.85, 7.55], { rest: 'chair-s2', look: 'shopkeeper', expression: 'laughing' }),
+      stays('student', [5.55, 7.55], {
         rest: 'chair-s3',
-        crumbs: 1,
-        chews: true,
-        expression: 'happy',
+        look: 'caretaker',
+        expression: 'laughing',
       }),
     ],
     camera: [
-      { t: 0, target: [4.95, 0.75, 6.8], azimuth: -90, pitch: 9, distance: 4.0, fov: 38 },
-      { t: L + 3.4, target: [5.1, 0.78, 6.8], azimuth: -88, pitch: 9, distance: 3.0, fov: 38 },
+      { t: 0, target: [4.95, 0.68, 6.75], azimuth: -90, pitch: 14, distance: 3.7, fov: 36 },
+      { t: L + 3.6, target: [4.85, 0.74, 6.85], azimuth: -92, pitch: 12, distance: 2.8, fov: 36 },
     ],
   },
 });

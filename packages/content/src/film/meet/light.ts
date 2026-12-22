@@ -1,0 +1,48 @@
+/**
+ * The film's two house lights the game has no staged look for: a friend's
+ * home by day, and any home full of people after dark, every lamp on. The
+ * morning and the dead of night are the game's own (`render/homeLight.ts`).
+ */
+
+import {
+  DAY_HOME,
+  NIGHT_HOME,
+  type HomeLightLook,
+  type PracticalLamp,
+} from '../../render/homeLight.js';
+
+/** Sun through a friend's big windows: warm, and with an edge to it. */
+export const VISIT_LIGHT: HomeLightLook = {
+  ...DAY_HOME,
+  fillScale: 0.62,
+  sunScale: 0.4,
+  key: { colour: '#ffd9a6', intensity: 3.4, from: [-5, 5, -8], softness: 2 },
+};
+
+const lit = (
+  objectId: string,
+  height: number,
+  intensity: number,
+  reach: number,
+  shadows = false,
+): PracticalLamp => ({ objectId, height, colour: '#ffc583', intensity, reach, shadows });
+
+/** Supper: a lamp over the table, one by the sofa, one over the hob. Other homes' lamps are skipped. */
+export const SUPPER_LIGHT: HomeLightLook = {
+  ...NIGHT_HOME,
+  fillScale: 0.34,
+  key: { colour: '#9fb4e8', intensity: 0.5, from: [-1.5, 8, -8] },
+  lamps: [
+    /* Flat 3B. */
+    lit('table', 2.2, 5.5, 5, true),
+    lit('sofa', 2.3, 4.2, 5),
+    lit('lamp-floor', 1.5, 3, 4.5),
+    lit('lamp', 1.2, 2.2, 4),
+    lit('cooker', 1.6, 1.6, 3),
+    /* Number 4. */
+    lit('dining-table', 2.1, 6, 5, true),
+    lit('island', 2, 3, 4),
+    lit('floor-lamp', 1.5, 3, 4.5),
+    lit('lamp-living', 1.1, 2, 3.5),
+  ],
+};

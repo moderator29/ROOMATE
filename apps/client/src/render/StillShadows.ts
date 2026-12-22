@@ -24,6 +24,7 @@ import {
   Scene,
   WebGLRenderTarget,
   type DirectionalLight,
+  type Light,
   type WebGLRenderer,
 } from 'three';
 import { casterSignature, casterVersion, castersIn } from './stillCasters.ts';
@@ -137,16 +138,36 @@ export class StillShadows {
     gl.info.autoReset = false;
     shadow.map = this.kept;
     /* Borrowed, not added: `add` would take them out of the real scene. */
-    bakeScene.children = [light, ...this.casters];
+    const lamps = this.otherLights();
+    for (const lamp of lamps) lamp.layers.enable(BAKE_LAYER);
+    /*
+     * A shadow's shader does not care how many lights there are, and three
+     * builds it again for every number of them. So the bake has the scene's
+     * own lights, and has counted them before its first shadow is drawn.
+     */
+    bakeScene.children = [light, ...lamps];
+    gl.compile(bakeScene, this.bakeCamera);
+    bakeScene.children = [light, ...lamps, ...this.casters];
     for (const mesh of this.casters) mesh.castShadow = true;
     gl.setRenderTarget(this.bakeTarget);
     gl.render(bakeScene, this.bakeCamera);
     gl.setRenderTarget(target);
     for (const mesh of this.casters) mesh.castShadow = false;
+    for (const lamp of lamps) lamp.layers.disable(BAKE_LAYER);
     bakeScene.children = [];
     gl.info.autoReset = wasAuto;
     this.kept = shadow.map as WebGLRenderTarget | null;
     shadow.map = live;
+  }
+
+  /** Every light the scene is drawn with but the sun. None of them throws a shadow. */
+  private otherLights(): Light[] {
+    const found: Light[] = [];
+    this.scene.traverseVisible((object) => {
+      const lamp = object as Light;
+      if (lamp.isLight && object !== this.light && !object.castShadow) found.push(lamp);
+    });
+    return found;
   }
 
   /** Runs inside three's shadow pass, its map bound and just cleared. */

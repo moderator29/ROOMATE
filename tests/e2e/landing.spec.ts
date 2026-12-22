@@ -457,7 +457,7 @@ for (const { width, height } of [
     const bill = page.getByTestId('site-rent-share');
     await expect(bill).toContainText('240');
     let left = 5;
-    for (const id of ['freeloader', 'boss', 'nightowl', 'bosslady']) {
+    for (const id of ['freeloader', 'boss', 'billpayer', 'bosslady']) {
       const friend = page.getByTestId(`site-rent-${id}`);
       // On his head: they stand in front of one another.
       const box = await friend.boundingBox();
@@ -503,11 +503,11 @@ test('rent day by keyboard, with less motion: the excuse is said, then the shrug
   // He is seen to shrug before he is gone.
   expect(await top()).toBeCloseTo(standing, 0);
   await expect.poll(top).toBeGreaterThan(standing + 50);
-  for (const name of ['The Boss Lady', 'The Freeloader', 'The Night Owl']) {
+  for (const name of ['The Boss Lady', 'The Freeloader', 'The Bill-Payer']) {
     await scene.getByRole('button', { name, exact: true }).focus();
     await page.keyboard.press('Enter');
   }
-  await expect(said).toContainText('I just woke up');
+  await expect(said).toContainText('I am resting');
   await expect(said).toContainText('It is always you');
   await scene.getByRole('button', { name: 'Ask them again' }).focus();
   await page.keyboard.press('Enter');
@@ -563,6 +563,78 @@ test('the shop run lets a scroll through, starting on its key', async ({ page })
   await key.waitFor({ state: 'attached' });
   expect(await key.evaluate((node) => getComputedStyle(node).touchAction)).toBe('pan-y');
 });
+
+for (const { width, height } of [
+  { width: 360, height: 740 },
+  { width: 390, height: 844 },
+  { width: 844, height: 390 },
+  { width: 1440, height: 900 },
+]) {
+  test(`the file: a page for each, one for you, at ${String(width)}x${String(height)}`, async ({
+    page,
+  }) => {
+    test.setTimeout(60_000);
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    const scene = page.locator('#s-characters');
+    await scene.waitFor({ state: 'attached' });
+    await scene.evaluate((node) => {
+      node.scrollIntoView({ behavior: 'instant', block: 'start' });
+    });
+    const sheet = page.getByTestId('site-file-page');
+    await expect(sheet).toContainText('The Freeloader');
+    /* Somebody to be, picked and kept. */
+    await page.getByTestId('site-character-move-in').click();
+    await expect(page.getByTestId('account-scrim')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('account-scrim')).toBeHidden();
+    await expect(page.getByTestId('site-character-move-in')).toContainText('This is you now');
+
+    /* A page goes with a pull, and comes back with an arrow. */
+    const box = await sheet.boundingBox();
+    if (box === null) throw new Error('no page to pull');
+    const y = box.y + box.height * 0.62;
+    await page.mouse.move(box.x + box.width * 0.8, y);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * 0.3, y, { steps: 6 });
+    await page.mouse.up();
+    await expect(sheet).toContainText('The Boss');
+    await sheet.press('ArrowLeft');
+    await expect(sheet).toContainText('The Freeloader');
+    await expect(sheet).toContainText('This is you now');
+
+    /* On every page the stamp lands clear of every word. */
+    const next = page.getByTestId('site-file-next');
+    while (await next.isEnabled()) {
+      await page.waitForTimeout(1_000);
+      const covered = await sheet.evaluate((node) => {
+        const stamp = node.querySelector('[data-stamp]')?.getBoundingClientRect();
+        if (stamp === undefined) return ['no stamp'];
+        const words = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+        const under: string[] = [];
+        for (let one = words.nextNode(); one !== null; one = words.nextNode()) {
+          if (one.parentElement?.hasAttribute('data-stamp') === true) continue;
+          const range = document.createRange();
+          range.selectNodeContents(one);
+          for (const box of range.getClientRects())
+            if (
+              box.right > stamp.left &&
+              box.left < stamp.right &&
+              box.bottom > stamp.top + 2 &&
+              box.top < stamp.bottom - 2
+            )
+              under.push(one.textContent ?? '');
+        }
+        return under;
+      });
+      expect(covered).toEqual([]);
+      await next.click();
+    }
+    await expect(sheet).toContainText('Nobody yet');
+    await expect(sheet).toContainText('I leave the hall light on.');
+    await expect(page.getByTestId('site-file-name')).toBeVisible();
+  });
+}
 
 test('nothing of the shop run is fetched until it is near', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });

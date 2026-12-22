@@ -1,0 +1,48 @@
+/*
+ * What every pressable thing in the kit shares: it answers the thumb at
+ * once, it shows where the keyboard is, and it is never under 44 px to
+ * touch however small it is drawn.
+ */
+
+.control {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  font-family: var(--rm-font);
+  font-stretch: 100%;
+  font-weight: var(--rm-fw-strong);
+  line-height: 1;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--rm-dur-fast) var(--rm-ease-out),
+    color var(--rm-dur-fast) var(--rm-ease-out),
+    box-shadow var(--rm-dur-fast) var(--rm-ease-out),
+    transform var(--rm-dur-press) var(--rm-ease-out);
+}
+
+.control:active:not(:disabled),
+.control[data-force='pressed'] {
+  transform: scale(0.97);
+}
+
+.control:disabled {
+  cursor: not-allowed;
+}
+
+.control:focus-visible,
+.control[data-force='focus'] {
+  outline: 3px solid var(--rm-focus);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+/* The invisible margin that makes a 36 px control a 44 px target. */
+.reach::after {
+  content: '';
+  position: absolute;
+  inset: calc((var(--rm-ctl-s) - var(--rm-touch)) / 2);
+}

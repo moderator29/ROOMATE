@@ -4240,3 +4240,22 @@ Builds the entry above. What was decided, and why.
 - **A body that arrives already in bed is not cut until its model has finished fading in**, and getting up puts a material back only if the mesh still wears the bed's copy. The cut used to be taken from the see-through copies a late model fades in with (`ModelBoundary`), so anybody born asleep (a roommate in bed when the player walks in) got up invisible.
 - **A scene's own `sleep-bed` clip is ignored in a staged bed**, where it would lay the old pose inside the new one. The clip stays for the films that play it away from a bed frame.
 - `tools/dev/shoot-sequence.ts` and `?motion=` (`apps/client/src/dev/MotionStage.tsx`) are how any action is judged from now on: one raccoon, one object, the page's own clock, tiled stills.
+## 22 December 2026: navigation becomes five places
+
+Decided by the coordinator under the founder's delegation ("any big decisions please think of the best way that help the platform").
+
+- The ten bottom tabs, clipped on a phone, become five places with one-word names: **Flat, Me, City, Wallet, Mates**, plus one gear for settings and help. The plan and the five journeys are in `docs/design/JOURNEYS.md` (design lane, session B).
+- Why: ten tabs cannot fit a 360 px phone, several named screens that were empty, and the founder scored the first screens 2 to 2.5.
+- A label is the title of what it opens. A screen is named for what is on it today ("My week" while only the player is ranked, "Flatmates" until another player can be added).
+- Old routes redirect; whoever replaces a screen deletes the old one in the same change.
+- Design owns the shell and routes; the HUD lane owns the one key that opens the places over the paused game.
+- Build order: first open to first night, then Wallet, then the rest.
+
+## 22 December 2026: one look, daylight and ink (design lane, `t22-design`)
+
+- **One token source and one kit.** `apps/client/src/styles/system.css` (`--rm-*`) and `apps/client/src/kit/` are the shared look every lane builds on; the written rule is `docs/design/SYSTEM.md`. Why a new folder and not an edit of `ui/` in place: the older kit is used by 128 stylesheets and by the HUD session A is rebuilding, and changing it under them would break screens nobody could check in time. Screens move over one at a time; `ui/` and the `--c-*` tokens are deleted when the last one has moved.
+- **The game takes the landing page's typeface.** Mona Sans variable, SIL OFL 1.1, one 98 KB file cut wide for display and normal for text. No new dependency: the two font files are the same ones `d21-landing` self-hosts. Baloo 2 and Nunito go when the last screen leaves the older kit (85 KB lighter than today).
+- **The surface rule:** ink over the live world, daylight wherever the player stops to choose or read. No third look; the purple loading identity ends.
+- **The system has no uppercase label, glass, gradient, nested card, pill badge or outline button**, and `tools/guards/oneLook.test.ts` lets the counts of those in the rest of the client only fall.
+- **Tabs hold five at most** (`MAX_TABS`); a sixth throws. Ten bottom tabs is regrouped, not scrolled.
+- **Desktop, keyboard and controller are first class** (the founder, 22 December: the web build is also the desktop release): visible focus on every control, one Tab stop per set with arrow keys inside, layouts at 1440x900 that are not stretched phones.

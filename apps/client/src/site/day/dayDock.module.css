@@ -22,7 +22,7 @@
     width var(--motion-smooth) var(--ease-smooth),
     height var(--motion-smooth) var(--ease-smooth),
     right var(--motion-smooth) var(--ease-smooth);
-  animation: arrive var(--motion-cinema) var(--ease-enter) 900ms both;
+  animation: arrive var(--motion-cinema) var(--ease-enter) 1300ms both;
 }
 
 .up {

@@ -135,6 +135,113 @@
   translate: -50% 0;
 }
 
+/* Small silent scenes, each at its own pace. The section leaving stops them. */
+.on .somebody[data-does='dance'] {
+  animation: dance 1.2s var(--ease-smooth) infinite;
+}
+
+.on .somebody[data-does='duck'] {
+  animation: duck 7s var(--ease-smooth) infinite;
+}
+
+.on .somebody[data-does='pace'] {
+  animation: pace 9s linear infinite;
+}
+
+.on .somebody[data-does='scold'] {
+  animation: scold 3.6s var(--ease-smooth) infinite;
+}
+
+@keyframes dance {
+  0%,
+  100% {
+    transform: translate(-9%, 0) rotate(-7deg);
+  }
+
+  25%,
+  75% {
+    transform: translate(0, -7%);
+  }
+
+  50% {
+    transform: translate(9%, 0) rotate(7deg);
+  }
+}
+
+@keyframes duck {
+  0%,
+  52%,
+  100% {
+    transform: none;
+  }
+
+  58%,
+  80% {
+    transform: translateY(62%);
+  }
+
+  86%,
+  92% {
+    transform: translateY(38%);
+  }
+}
+
+@keyframes pace {
+  0% {
+    transform: translateX(-92%);
+  }
+
+  12%,
+  36% {
+    transform: translate(-30%, -2%);
+  }
+
+  24%,
+  48% {
+    transform: translateX(10%);
+  }
+
+  49%,
+  50% {
+    transform: translateX(100%);
+  }
+
+  51% {
+    transform: translateX(100%) scaleX(-1);
+  }
+
+  75% {
+    transform: translate(0, -2%) scaleX(-1);
+  }
+
+  99% {
+    transform: translateX(-92%) scaleX(-1);
+  }
+
+  100% {
+    transform: translateX(-92%);
+  }
+}
+
+@keyframes scold {
+  0%,
+  44%,
+  100% {
+    transform: none;
+  }
+
+  50%,
+  62%,
+  74% {
+    transform: translate(7%, -4%) rotate(5deg);
+  }
+
+  56%,
+  68% {
+    transform: translate(4%, 0) rotate(1deg);
+  }
+}
+
 /* Being built: the blind is most of the way down over a bare bulb. */
 .building .room {
   background:
@@ -256,6 +363,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .on .somebody {
+    animation: none !important;
+  }
+
   .room {
     opacity: 1;
     transition: none;
@@ -294,8 +405,53 @@
   }
 }
 
+/* A phone on its side: the title is one line, so the first row is on the screen. */
 @media (max-height: 560px) {
+  .coming {
+    --site-t-title: min(4vw, 2.125rem);
+
+    padding-top: 40px;
+  }
+
+  .head {
+    flex-basis: 100%;
+    max-width: none;
+  }
+
+  .head h2 {
+    white-space: nowrap;
+  }
+
+  .head p {
+    max-width: none;
+    margin-top: 6px;
+    font-size: 1rem;
+  }
+
+  .top {
+    margin-bottom: 16px;
+  }
+
   .key {
     display: none;
+  }
+
+  .house {
+    gap: 18px 24px;
+    padding-top: 16px;
+  }
+
+  .frame {
+    width: min(100%, 27svh);
+    margin: 0 auto;
+  }
+
+  .name {
+    margin-top: 6px;
+    font-size: 1rem;
+  }
+
+  .status {
+    margin-top: 2px;
   }
 }

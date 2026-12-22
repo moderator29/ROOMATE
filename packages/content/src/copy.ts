@@ -21,6 +21,7 @@ export const SHELL_COPY = {
   'boot.label.assets': 'Unpacking the raccoons',
   'boot.label.nearly': 'Nearly there',
   'boot.label.ready': 'Ready',
+  'boot.label.slow': 'A slow line tonight. Still coming.',
   'boot.aria.loading': 'Loading',
   'nav.back': 'Go back',
 
@@ -690,6 +691,9 @@ export const SHELL_COPY = {
   'kit.wordmark.tagline': 'Life in the Trenches',
   'kit.sheet.close': 'Close',
   'kit.toast.dismiss': 'Dismiss',
+  'kit.button.working': 'Working',
+  'kit.error.retry': 'Try again',
+  'kit.price.free': 'Free',
   'kit.tile.locked': 'Locked',
   'kit.tabs.main': 'Main',
   'kit.tabs.more': 'More',

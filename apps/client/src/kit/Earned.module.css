@@ -1,0 +1,118 @@
+/*
+ * The earned moment. Ink over everything, one gold disc that springs open,
+ * the figure, the words, one key. The parts arrive one after another, a
+ * stagger apart, and the whole thing is over in under a second.
+ */
+
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  display: grid;
+  place-items: center;
+  padding: var(--rm-gutter);
+  background: color-mix(in srgb, var(--rm-ink-950) 95%, transparent);
+  color: var(--rm-text);
+  font-family: var(--rm-font);
+  animation: dim var(--rm-dur-base) var(--rm-ease-out) both;
+}
+
+.leaving {
+  animation: lift var(--rm-dur-base) var(--rm-ease-in) both;
+}
+
+.moment {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--rm-sp-2);
+  width: min(100%, 360px);
+  outline: none;
+  text-align: center;
+}
+
+.moment:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.burst {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(56vw, 220px, 40dvh);
+  aspect-ratio: 1;
+  margin-bottom: var(--rm-sp-4);
+}
+
+.disc {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--rm-r-round);
+  background: var(--rm-gold-500);
+  box-shadow: 0 0 0 14px color-mix(in srgb, var(--rm-gold-500) 22%, transparent);
+  animation: open var(--rm-dur-slow) var(--rm-ease-spring) both;
+}
+
+.picture {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 78%;
+  animation: land var(--rm-dur-slow) var(--rm-ease-spring) var(--rm-stagger) both;
+}
+
+.figure {
+  composes: numeral from './type.module.css';
+  color: var(--rm-gold-500);
+  animation: rise var(--rm-dur-base) var(--rm-ease-out) calc(var(--rm-stagger) * 2) both;
+}
+
+.title {
+  composes: title from './type.module.css';
+  animation: rise var(--rm-dur-base) var(--rm-ease-out) calc(var(--rm-stagger) * 3) both;
+}
+
+.detail {
+  composes: lead from './type.module.css';
+  animation: rise var(--rm-dur-base) var(--rm-ease-out) calc(var(--rm-stagger) * 4) both;
+}
+
+.action {
+  width: 100%;
+  margin-top: var(--rm-sp-6);
+  animation: rise var(--rm-dur-base) var(--rm-ease-out) calc(var(--rm-stagger) * 6) both;
+}
+
+@keyframes dim {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes lift {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes open {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: scale(0.6) translateY(16px);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}

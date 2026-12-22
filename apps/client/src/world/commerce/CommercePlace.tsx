@@ -35,14 +35,6 @@ import { ForkyardTotem, MallDoors, Podium, WaterGrid } from './PlazaParts.tsx';
 import { ShopFront } from './ShopFront.tsx';
 import { ShowroomParts } from './ShowroomParts.tsx';
 
-/** Every Lane 11 place this component draws. */
-export const COMMERCE_PLACES: readonly string[] = [
-  GLASSWHARF,
-  FORKYARD_PLACE,
-  KEYTURN_PLACE,
-  SHORT_LEASE_SHOWROOM_PLACE,
-];
-
 function brandsOf(slots: readonly UnitSlot[]): readonly Brand[] {
   return slots.map((slot) => brandById(slot.brandId)).filter((b): b is Brand => b !== undefined);
 }

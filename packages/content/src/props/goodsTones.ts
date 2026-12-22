@@ -54,12 +54,18 @@ export const GOODS_TONE = {
   rattan: '#c9ab7a',
   card: '#b88f63',
   paper: '#f2eee6',
+  vellum: '#eadfc4',
   /* Wax, glass and what is in the bottle. */
   wax: '#f1e6cf',
   glass: '#d6e7ea',
   amber: '#b8742c',
   /* A bulb that is off. */
   bulb: '#fff3d8',
+  /* Lit: a sign's tube, a small screen. */
+  neonPink: '#ff5d7e',
+  neonBlue: '#5dc8ff',
+  neonGold: '#ffc14d',
+  screen: '#8fe0d0',
 } as const;
 
 export type GoodsTone = keyof typeof GOODS_TONE;

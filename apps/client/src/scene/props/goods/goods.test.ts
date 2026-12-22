@@ -24,7 +24,8 @@ import { Matrix4 } from 'three';
 import { paintParts, placeParts, type Part } from '../shapes.tsx';
 import { GOODS_BAY_BUILDERS } from './bays.ts';
 import { GOODS_BUILDERS, GOODS_MAKERS } from './index.ts';
-import { ART, SHEET_SIDE, SHEET_UNIT, TICKET_ROWS, type LabelId } from './labelArt.ts';
+import { ART, TICKET_ROWS, type LabelId } from './labelArt.ts';
+import { SHEET_SIDE, SHEET_UNIT } from './labelPen.ts';
 import { measureGoods } from './measure.ts';
 import { bayParts, stockParts } from './shelf.ts';
 

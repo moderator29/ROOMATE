@@ -8,19 +8,17 @@
 
 import { type BufferGeometry, CanvasTexture, SRGBColorSpace } from 'three';
 import { buyable, formatCoins } from '@roomate/content';
+import { ART, type LabelId, TICKET_ROWS } from './labelArt.ts';
 import {
-  ART,
   type Draw,
   INK,
-  type LabelId,
   PAPER,
   type Pen,
   SHEET_SIDE,
   SHEET_UNIT,
-  TICKET_ROWS,
   wash,
   words,
-} from './labelArt.ts';
+} from './labelPen.ts';
 
 /** Kept clear round a label, so the next one never bleeds in at a distance. */
 const GUTTER = 3;
@@ -123,7 +121,7 @@ export function ticketed(itemId: string, shape: BufferGeometry): BufferGeometry 
       draw: (g, w, h) => {
         wash(g, PAPER, 0, 0, w, h);
         words(g, formatCoins(thing.priceMinor), w / 2, h * 0.36, h * 0.6, INK, w * 0.92);
-        words(g, thing.name.toUpperCase(), w / 2, h * 0.8, h * 0.26, INK, w * 0.94, 700);
+        words(g, thing.name, w / 2, h * 0.8, h * 0.26, INK, w * 0.94, 700);
       },
     };
     tickets.set(itemId, cell);

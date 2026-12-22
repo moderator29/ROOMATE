@@ -14,28 +14,12 @@
  */
 
 import { GOODS_MEASURES } from './goodsMeasures.js';
-import { GOODS_TONE, type GoodsTone } from './goodsTones.js';
+import type { GoodsAisle, GoodsHold, GoodsRow } from './goodsRow.js';
+import { HOME_ROWS } from './goodsRowsHome.js';
+import { SHOP_ROWS } from './goodsRowsShop.js';
+import { GOODS_TONE } from './goodsTones.js';
 
-/** Which part of a shop a thing is shelved in. */
-export type GoodsAisle =
-  | 'kitchen'
-  | 'home'
-  | 'soft'
-  | 'plants'
-  | 'cleaning'
-  | 'bath'
-  | 'tech'
-  | 'tools'
-  | 'desk'
-  | 'hobby'
-  | 'travel'
-  | 'odd';
-
-/**
- * How a paw takes it (the five grips of the held-object plan): round its
- * side, by its handle, between thumb and fingers, flat on a palm, or in both.
- */
-export type GoodsHold = 'cylinder' | 'handle' | 'pinch' | 'tray' | 'two-paw';
+export type { GoodsAisle, GoodsHold } from './goodsRow.js';
 
 /** Where a paw takes a thing, for the held-object system. */
 export interface GoodsGrip {
@@ -71,230 +55,7 @@ export const GOODS_BAY = {
   jitter: 0.07,
 } as const;
 
-interface Row {
-  readonly aisle: GoodsAisle;
-  readonly hold: GoodsHold;
-  /** Its colourways: the body's colour first, then what trims it. Two to four. */
-  readonly ways: readonly (readonly GoodsTone[])[];
-}
-
-const row = (
-  aisle: GoodsAisle,
-  hold: GoodsHold,
-  ...ways: readonly (readonly GoodsTone[])[]
-): Row => ({ aisle, hold, ways });
-
-const ROWS = {
-  /* Kitchen. */
-  'mug-set': row(
-    'kitchen',
-    'handle',
-    ['mustard', 'white'],
-    ['forest', 'white'],
-    ['brick', 'white'],
-    ['cream', 'white'],
-  ),
-  'bowl-set': row(
-    'kitchen',
-    'two-paw',
-    ['white', 'cobalt'],
-    ['cream', 'brick'],
-    ['ink', 'mustard'],
-  ),
-  'plate-set': row(
-    'kitchen',
-    'two-paw',
-    ['white', 'ink'],
-    ['cream', 'ochre'],
-    ['sage', 'deepSage'],
-  ),
-  'glass-set': row('kitchen', 'cylinder', ['glass', 'white'], ['blue', 'white']),
-  'kettle-fast': row(
-    'kitchen',
-    'handle',
-    ['tomato', 'black'],
-    ['steel', 'black'],
-    ['cream', 'oak'],
-    ['forest', 'black'],
-  ),
-  'toaster-two': row(
-    'kitchen',
-    'two-paw',
-    ['cream', 'charcoal'],
-    ['sage', 'charcoal'],
-    ['charcoal', 'steel'],
-    ['tomato', 'charcoal'],
-  ),
-  'sauce-pan': row('kitchen', 'handle', ['steel', 'black'], ['copper', 'black'], ['ink', 'black']),
-  'cook-pot-big': row(
-    'kitchen',
-    'two-paw',
-    ['brick', 'cream'],
-    ['cobalt', 'cream'],
-    ['steel', 'steel'],
-    ['forest', 'cream'],
-  ),
-  'frying-pan': row(
-    'kitchen',
-    'handle',
-    ['charcoal', 'black'],
-    ['copper', 'oak'],
-    ['steel', 'black'],
-  ),
-  'lunch-flask': row(
-    'kitchen',
-    'cylinder',
-    ['cobalt', 'steel'],
-    ['forest', 'steel'],
-    ['mustard', 'steel'],
-    ['tomato', 'steel'],
-  ),
-  /* Cleaning. */
-  'washing-up-liquid': row(
-    'cleaning',
-    'cylinder',
-    ['leaf', 'white'],
-    ['mustard', 'white'],
-    ['cobalt', 'white'],
-  ),
-  'surface-spray': row(
-    'cleaning',
-    'handle',
-    ['cobalt', 'white'],
-    ['tomato', 'white'],
-    ['leaf', 'white'],
-  ),
-  'bleach-bottle': row(
-    'cleaning',
-    'cylinder',
-    ['white', 'cobalt'],
-    ['white', 'tomato'],
-    ['cream', 'teal'],
-  ),
-  'laundry-powder': row(
-    'cleaning',
-    'two-paw',
-    ['cobalt', 'white'],
-    ['mustard', 'white'],
-    ['tomato', 'white'],
-  ),
-  'dish-sponges': row(
-    'cleaning',
-    'pinch',
-    ['lemon', 'deepSage'],
-    ['blush', 'graphite'],
-    ['blue', 'ink'],
-  ),
-  /* Home. */
-  'candle-set': row('home', 'cylinder', ['plum', 'blush'], ['wax', 'oat'], ['forest', 'sage']),
-  'reed-diffuser': row('home', 'cylinder', ['amber', 'oat'], ['glass', 'cream'], ['plum', 'blush']),
-  'vase-tall': row(
-    'home',
-    'cylinder',
-    ['brick', 'clay'],
-    ['cream', 'clay'],
-    ['cobalt', 'clay'],
-    ['forest', 'clay'],
-  ),
-  'wall-clock-round': row(
-    'home',
-    'two-paw',
-    ['black', 'brass'],
-    ['oak', 'black'],
-    ['white', 'steel'],
-    ['terracotta', 'black'],
-  ),
-  'photo-frames': row(
-    'home',
-    'pinch',
-    ['oak', 'paper'],
-    ['black', 'paper'],
-    ['brass', 'paper'],
-    ['white', 'paper'],
-  ),
-  'framed-print': row(
-    'home',
-    'two-paw',
-    ['oak', 'paper'],
-    ['black', 'paper'],
-    ['white', 'paper'],
-    ['walnut', 'paper'],
-  ),
-  'bedside-lamp': row(
-    'home',
-    'cylinder',
-    ['ink', 'oat', 'brass'],
-    ['cream', 'oat', 'brass'],
-    ['forest', 'white', 'brass'],
-    ['brick', 'cream', 'black'],
-  ),
-  'storage-boxes': row(
-    'home',
-    'two-paw',
-    ['forest', 'oak'],
-    ['oat', 'walnut'],
-    ['ink', 'oak'],
-    ['brick', 'oak'],
-  ),
-  /* Soft goods. */
-  'cushion-pair': row(
-    'soft',
-    'two-paw',
-    ['mustard', 'ink'],
-    ['brick', 'cream'],
-    ['forest', 'oat'],
-    ['cobalt', 'mustard'],
-  ),
-  'towel-set': row(
-    'soft',
-    'two-paw',
-    ['cobalt', 'white'],
-    ['white', 'sand'],
-    ['forest', 'white'],
-    ['brick', 'white'],
-  ),
-  /* Plants. */
-  'small-succulent': row(
-    'plants',
-    'cylinder',
-    ['white', 'leafLight'],
-    ['terracotta', 'leaf'],
-    ['ink', 'sage'],
-  ),
-  'desk-cactus': row(
-    'plants',
-    'cylinder',
-    ['pot', 'leaf'],
-    ['white', 'leafDark'],
-    ['ochre', 'leaf'],
-  ),
-  'herb-pots': row('plants', 'two-paw', ['white', 'oak'], ['pot', 'oak'], ['sage', 'walnut']),
-  'plant-pot-clay': row(
-    'plants',
-    'two-paw',
-    ['brick', 'brick'],
-    ['clay', 'clay'],
-    ['white', 'oat'],
-  ),
-  'watering-can': row(
-    'plants',
-    'handle',
-    ['mustard', 'black'],
-    ['forest', 'brass'],
-    ['steel', 'steel'],
-    ['tomato', 'black'],
-  ),
-  /* Tech. */
-  'bluetooth-speaker-small': row(
-    'tech',
-    'cylinder',
-    ['charcoal', 'black'],
-    ['sage', 'cream'],
-    ['terracotta', 'cream'],
-    ['ink', 'ochre'],
-  ),
-  'desk-radio-fm': row('tech', 'handle', ['cream', 'oak'], ['forest', 'oak'], ['brick', 'walnut']),
-} as const satisfies Record<string, Row>;
+const ROWS = { ...HOME_ROWS, ...SHOP_ROWS } as const satisfies Record<string, GoodsRow>;
 
 /**
  * Where the paw goes on things that are not simply taken round the middle:
@@ -348,7 +109,7 @@ export const GOODS_PROPS: Readonly<Record<GoodsId, GoodsProp>> = Object.fromEntr
   GOODS_IDS.map((id): [GoodsId, GoodsProp] => {
     /* Unmeasured, it is nothing at all, and the client's test says so by name. */
     const measured = GOODS_MEASURES[id] ?? [0, 0, 0, 0];
-    const { aisle, hold, ways }: Row = ROWS[id];
+    const { aisle, hold, ways }: GoodsRow = ROWS[id];
     const part = GRIP_AT[id] ?? [0, GRIP_HEIGHT[hold], 0];
     return [
       id,
@@ -379,6 +140,19 @@ const SAME_AS: Readonly<Record<string, GoodsId>> = {
   'fast-kettle': 'kettle-fast',
   'bluetooth-speaker': 'bluetooth-speaker-small',
   'desk-radio': 'desk-radio-fm',
+  'tool-box': 'tool-box-basic',
+  'wall-poster': 'wall-poster-art',
+  'warm-bulb': 'warm-bulb-pack',
+  'old-camera': 'old-camera-film',
+  'hand-torch': 'hand-torch-led',
+  'mop-bucket': 'mop-and-bucket',
+  'floor-cushion': 'floor-cushion-big',
+  'traffic-cone': 'traffic-cone-orange',
+  'lucky-key': 'lucky-key-old',
+  'old-ticket': 'old-ticket-stub',
+  'stopped-clock': 'stopped-clock-old',
+  'pair-of-dice': 'dice-set',
+  'bottle-cap': 'bottle-cap-jar',
 };
 
 /** The model of this thing, or undefined when it has none. */

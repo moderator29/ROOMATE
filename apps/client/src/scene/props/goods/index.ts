@@ -15,6 +15,20 @@ import {
   type InteriorObjectDef,
 } from '@roomate/content';
 import type { Part } from '../shapes.tsx';
+import { BATH } from './bath.ts';
+import { BEDDING } from './bedding.ts';
+import { DESK } from './desk.ts';
+import { GADGETS } from './gadgets.ts';
+import { GARDEN } from './garden.ts';
+import { HOUSE } from './house.ts';
+import { LARDER } from './larder.ts';
+import { MACHINES } from './machines.ts';
+import { ODDMENTS } from './oddments.ts';
+import { PASTIMES } from './pastimes.ts';
+import { SCRUB } from './scrub.ts';
+import { STANDING } from './standing.ts';
+import { TOOLS } from './tools.ts';
+import { TRAVEL } from './travel.ts';
 import * as cleaning from './cleaning.ts';
 import * as home from './home.ts';
 import * as kitchen from './kitchen.ts';
@@ -56,6 +70,20 @@ export const GOODS_MAKERS: Readonly<Record<GoodsId, GoodsMaker>> = {
   'watering-can': plants.wateringCan,
   'bluetooth-speaker-small': tech.speaker,
   'desk-radio-fm': tech.radio,
+  ...BATH,
+  ...BEDDING,
+  ...DESK,
+  ...GADGETS,
+  ...GARDEN,
+  ...HOUSE,
+  ...LARDER,
+  ...MACHINES,
+  ...ODDMENTS,
+  ...PASTIMES,
+  ...SCRUB,
+  ...STANDING,
+  ...TOOLS,
+  ...TRAVEL,
 };
 
 const shaped = new Map<string, readonly Piece[]>();

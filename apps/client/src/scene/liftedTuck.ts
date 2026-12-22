@@ -51,6 +51,8 @@ const INSIDE = 0.014;
 /** A paw or a shoe fatter than its cuff by no more than this is let in under it. */
 const PAW_IN = 0.05;
 const SHOE_IN = 0.08;
+/** Standing outside a cuff on the sleeve's side of its edge, this much more. */
+const CUFF_IN = 0.1;
 /** Fur that lies on the cloth, facing as it does, is let in, a throat or a nape from further; a ruff over a shoulder is not. */
 const FUR_IN = 0.03;
 const NAPE_IN = 0.09;
@@ -59,6 +61,8 @@ const UP_THE_SLEEVE = 0.04;
 /** His own collar is drawn in to this share of the garment's, and this far under its edge. */
 const COLLAR_IN = 0.72;
 const COLLAR_UNDER = 0.05;
+/** The foot of a neck stands out past the collar by no more than this. */
+const THROAT_OVER = 0.09;
 /** From this far under the neck joint up, a trunk vertex is judged as a neck. */
 const NECK_FROM = 0.1;
 /** Bins round a neck. */
@@ -69,10 +73,13 @@ const TAIL_CLEAR = 0.33;
 const TAIL_ROOT = 0.04;
 const TAIL_UNDER_HIPS = 0.06;
 /** Fur that lies along the garment within this is the seat or the thigh inside it. */
-const SEAT_NEAR = 0.1;
+const SEAT_NEAR = 0.06;
 
 const HAND = /Hand/;
 const FOOT = /Foot|Toe/;
+const SHIN = /(Left|Right)Leg$/;
+/** Over the ankle joint by this a shoe's heel still is foot. */
+const ANKLE_OVER = 0.03;
 const HEAD = /Head|headfront/;
 
 const OPEN = 0;
@@ -108,8 +115,9 @@ export function tuck(
   const isTop = clothTop >= (jointAt(body, 'Spine1')?.[1] ?? -Infinity);
   const neck = jointAt(body, 'Neck')?.[1] ?? Infinity;
   const neckFrom = neck - NECK_FROM;
+  const ankle = (jointAt(body, 'LeftFoot')?.[1] ?? -Infinity) + ANKLE_OVER;
   const tail = tailOf(body, welded, links, dressed, normal, grid);
-  const ruff = collar === null ? null : ruffOf(body, welded, links, dressed, normal, grid, neck);
+  const ruff = collar === null ? null : ruffOf(body, welded, links, dressed, normal, grid);
 
   const state = new Uint8Array(count);
   const to = new Float32Array(3);
@@ -131,8 +139,11 @@ export function tuck(
     const none = near === Infinity;
     const out = grid.side >= 0;
     let now = OPEN;
+    /* The rigging gave the back of many a heel to the shin: under the ankle and not trouser, it is foot. */
+    const paw = HAND.test(name);
+    const foot = FOOT.test(name) || (SHIN.test(name) && y < ankle && dressed[v] !== 1);
     if (tail[v] === 1) now = OPEN;
-    else if (dressed[v] === 1 && (HAND.test(name) || FOOT.test(name))) {
+    else if (dressed[v] === 1 && (paw || foot)) {
       /* His own cuff or turn-up goes back up the sleeve it came out of. */
       if (!none && !grid.rim) {
         if (out) inside();
@@ -142,11 +153,14 @@ export function tuck(
         upTheSleeve(lies.bone, limb, grid.at, to);
         now = DRAWN_IN;
       }
-    } else if (HAND.test(name) || FOOT.test(name)) {
+    } else if (paw || foot) {
       if (!none && !grid.rim) {
         if (!out)
           now = near <= rule.under && sheathed(body, v, name, lies.bone, grid) ? UNDER : OPEN;
-        else if (near <= (HAND.test(name) ? PAW_IN : SHOE_IN) && facing(normal, v, grid) > 0.3) {
+        else if (
+          near <= FUR_IN ||
+          (near <= (paw ? PAW_IN : SHOE_IN) && facing(normal, v, grid) > 0.3)
+        ) {
           inside();
           now = UNDER;
         }
@@ -155,13 +169,18 @@ export function tuck(
         !none &&
         grid.rim &&
         out &&
-        HAND.test(name) &&
-        near <= PAW_IN &&
+        paw &&
+        near <= CUFF_IN &&
         upTheSleeve(lies.bone, body.joints.indexOf(limbOf(name)), grid.at, to, [x, y, z])
       )
         now = UNDER;
     } else if (HEAD.test(name) && dressed[v] !== 1) {
       now = OPEN;
+    } else if (collar?.throat(x, y, z) === true && dressed[v] !== 1 && (none || out || grid.rim)) {
+      /* The foot of his neck stands wider than the collar here and there: it goes down inside it. */
+      collar.within(x, y, z, to);
+      now = UNDER;
+      position.set(to, v * 3);
     } else if (ruff?.[v] === 1) {
       /* His ruff hangs over his shoulders, whichever joint the rigger gave it to. */
       if (
@@ -422,6 +441,8 @@ function limbOf(name: string): string {
 const HEAD_OVER = 0.12;
 /** Fur that lies along the garment within this is his own shoulder, not a ruff over it. */
 const SHOULDER_NEAR = 0.12;
+/** Further from the neck than this it is a ruff's tip that lies on the shoulder, unless it is flat along it. */
+const RUFF_FROM = 0.28;
 
 /**
  * His ruff: the fur that runs down from his head, along his own surface, as
@@ -435,8 +456,9 @@ function ruffOf(
   dressed: Uint8Array,
   normal: Float32Array,
   grid: ClothGrid,
-  neck: number,
 ): Uint8Array {
+  const at = jointAt(body, 'Neck') ?? [0, Infinity, 0];
+  const neck = at[1];
   const out = new Uint8Array(welded.length);
   const stack: number[] = [];
   for (let v = 0; v < welded.length; v += 1) {
@@ -452,7 +474,15 @@ function ruffOf(
       const z = body.position[other * 3 + 2] ?? 0;
       if (y < neck - NECK_FROM) continue;
       grid.nearest(x, y, z);
-      if (grid.distance < SHOULDER_NEAR && !grid.rim && facing(normal, other, grid) > 0.3) continue;
+      const low = y < neck - 0.02;
+      const about = Math.hypot(x - at[0], z - at[2]) < RUFF_FROM;
+      if (
+        grid.distance < SHOULDER_NEAR &&
+        !grid.rim &&
+        (about || low) &&
+        facing(normal, other, grid) > (about ? 0.3 : 0.75)
+      )
+        continue;
       out[other] = 1;
       stack.push(other);
     }
@@ -462,6 +492,8 @@ function ruffOf(
 interface Collar {
   /** Where a point of his own collar goes: inside the garment's, under its edge. */
   within: (x: number, y: number, z: number, to: Float32Array) => void;
+  /** Whether a point is on the foot of his neck: under the edge of the collar and close about it. */
+  throat: (x: number, y: number, z: number) => boolean;
 }
 
 /** The garment's collar as it stands round his neck: how wide it is each way, and how high. */
@@ -486,6 +518,11 @@ function collarOf(body: SkinnedSurface, cloth: ClothSurface): Collar | null {
   if (known.length === 0) return null;
   const least = Math.min(...known);
   return {
+    throat: (x, y, z) => {
+      const s = side(x, z);
+      const far = Math.hypot(x - neck[0], z - neck[2]);
+      return y < (high[s] ?? -Infinity) && far < (wide[s] ?? Infinity) + THROAT_OVER;
+    },
     within: (x, y, z, to) => {
       const s = side(x, z);
       const far = Math.hypot(x - neck[0], z - neck[2]);

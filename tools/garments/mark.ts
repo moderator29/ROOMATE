@@ -109,6 +109,7 @@ const SEAT_OVER = 0.25;
 const ANKLE_UNDER = 0.06;
 const TRUNK = /^(Hips|Spine|Spine1|Spine2|Neck|Head|headfront|(Left|Right)(Shoulder|UpLeg|Leg))$/;
 
+const COLLAR_BEHIND = 0.07;
 /** Over the ankle joint by this it is trouser, whoever he is. */
 const TURN_UP = 0.1;
 
@@ -167,7 +168,7 @@ function ownClothes(body: Body, spec: NonNullable<MarkSpec['clothes']>): Uint8Ar
     const v = (body.index[t * 3] ?? 0) * 3;
     const y = body.position[v + 1] ?? 0;
     const back = at('Hips', 2) - (body.position[v + 2] ?? 0);
-    return y < at('Hips', 1) + SEAT_OVER && y > at('LeftFoot', 1) && back < seat;
+    return y < at('Hips', 1) + SEAT_OVER && y > at('LeftFoot', 1) + TURN_UP && back < seat;
   };
   const ruffed = (t: number): boolean => {
     const v = (body.index[t * 3] ?? 0) * 3;
@@ -175,7 +176,10 @@ function ownClothes(body: Body, spec: NonNullable<MarkSpec['clothes']>): Uint8Ar
       (body.position[v] ?? 0) - at('Neck', 0),
       (body.position[v + 2] ?? 0) - at('Neck', 2),
     );
-    return far > (spec.collarWide ?? Infinity) && (body.position[v + 1] ?? 0) > neck - 0.02;
+    /* A collar stands further off a nape than off a throat. */
+    const behind = (body.position[v + 2] ?? 0) < at('Neck', 2);
+    const wide = (spec.collarWide ?? Infinity) + (behind ? COLLAR_BEHIND : 0);
+    return far > wide && (body.position[v + 1] ?? 0) > neck - 0.02;
   };
   if (spec.wrist !== undefined)
     zones.push({

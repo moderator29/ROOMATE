@@ -481,7 +481,7 @@ export const MARK_SPECS: Readonly<Record<string, MarkSpec>> = {
           [90, 60, 50],
         ],
       },
-      neckTop: 0.05,
+      neckTop: 0.035,
       neck: {
         cloth: [
           [4, 21, 68],
@@ -611,7 +611,7 @@ export const MARK_SPECS: Readonly<Record<string, MarkSpec>> = {
         ],
       },
       seatDepth: 0.27,
-      collarWide: 0.25,
+      collarWide: 0.21,
       neckTop: 0.08,
       neck: {
         cloth: [

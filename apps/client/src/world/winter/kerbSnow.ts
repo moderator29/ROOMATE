@@ -13,7 +13,8 @@
  * tapers to nothing at every dropped kerb, so crossings stay clear.
  */
 
-import { BufferAttribute, BufferGeometry, Color } from 'three';
+import { BufferAttribute, BufferGeometry, Color, IcosahedronGeometry } from 'three';
+import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { KERB, KERB_SNOW } from '@roomate/content';
 import { add, cumulative, p2, sampleAt, scale, type P2 } from '../road/geometry2d.ts';
 import { kerbHeightAt, type KerbRun, type RoadLayout } from '../road/layout.ts';
@@ -90,7 +91,12 @@ interface Builder {
 export function kerbBankGeometry(
   layout: RoadLayout,
   stretches: readonly BankStretch[],
-): { readonly bank: BufferGeometry; readonly slush: BufferGeometry } {
+): {
+  readonly bank: BufferGeometry;
+  readonly slush: BufferGeometry;
+  /** How many of the bank's vertices are its skin; the rest are clods, round on every side. */
+  readonly skin: number;
+} {
   const b = KERB_SNOW.bank;
   const runs = new Map<string, KerbRun>(layout.kerbs.map((run) => [run.id, run]));
   const bank: Builder = { position: [], colour: [], index: [] };
@@ -155,10 +161,10 @@ export function kerbBankGeometry(
       ring.push({ a: reach + 0.05, y: -0.01 });
       for (const [j, point] of ring.entries()) {
         const knob =
-          (snowNoise(s * b.knobScale, point.a * b.knobScale, salt, 41) - 0.5) *
-          2 *
-          b.knobM *
-          Math.min(1, point.y / 0.1);
+          ((snowNoise(s * b.knobScale, point.a * b.knobScale, salt, 41) - 0.5) * 2 * b.knobM +
+            (snowNoise(s * b.crumbScale, point.a * b.crumbScale, salt, 43) - 0.5) * 2 * b.crumbM) *
+          Math.min(1, point.y / 0.1) *
+          (0.3 + 0.7 * taper);
         const y = Math.max(-0.01, point.y + (j > 0 && j < ring.length - 1 ? knob : 0));
         const where = add(at, scale(intoRoad, point.a));
         bank.position.push(where.x, y, where.z);
@@ -203,7 +209,63 @@ export function kerbBankGeometry(
       face(slush.index, a + 1, a + 2, a + 3);
     }
   }
-  return { bank: build(bank, 3), slush: build(slush, 4) };
+  const skin = bank.position.length / 3;
+  for (const stretch of stretches) {
+    const run = runs.get(stretch.runId);
+    if (run !== undefined) clods(bank, run, cumulative(run.points), stretch, saltOf(run.id));
+  }
+  return { bank: build(bank, 3), slush: build(slush, 4), skin };
+}
+
+const CLOD = mergeVertices(
+  new IcosahedronGeometry(0.5, 0).deleteAttribute('uv').deleteAttribute('normal'),
+);
+
+/**
+ * Lumps of packed snow lying at the bank's foot and on its shoulders, where
+ * the plough's blade threw them: what makes it snow that was moved, not a
+ * mound that was modelled.
+ */
+function clods(
+  into: Builder,
+  run: KerbRun,
+  cum: readonly number[],
+  stretch: BankStretch,
+  salt: number,
+): void {
+  const b = KERB_SNOW.bank;
+  const [small, big] = b.clodM;
+  const shape = CLOD.getAttribute('position');
+  const index = CLOD.getIndex();
+  const clean = new Color(KERB_SNOW.colour);
+  const dirty = new Color(KERB_SNOW.dirty);
+  const tone = new Color();
+  const count = Math.round((stretch.to - stretch.from) * b.clodsPerM);
+  for (let k = 0; k < count; k += 1) {
+    const roll = (n: number): number => snowNoise(k * 7.31 + n * 3.7, salt * 1.9, n * 11.3, 71);
+    const s = stretch.from + ((k + roll(1)) / count) * (stretch.to - stretch.from);
+    const { at } = sampleAt(run.points, cum, s);
+    const out = outwardAt(run, cum, s);
+    const size = small + (big - small) * roll(2) ** 2;
+    const profile = bankProfile(salt, s);
+    /* Most lie on the road just past the foot; some rolled back onto the footway. */
+    const back = roll(3) > 0.74;
+    const a = back ? -b.overKerbM - roll(4) * 0.3 : profile.width * (0.86 + roll(4) * 0.5);
+    const ground = back ? KERB.height : 0;
+    const where = add(at, scale(out, -a));
+    const base = into.position.length / 3;
+    for (let i = 0; i < shape.count; i += 1) {
+      const y = shape.getY(i) * size * 0.8 + size * 0.24;
+      into.position.push(
+        where.x + shape.getX(i) * size * (0.8 + 0.5 * roll(i + 5)),
+        ground + Math.max(-0.005, y),
+        where.z + shape.getZ(i) * size * (0.8 + 0.5 * roll(i + 9)),
+      );
+      tone.copy(dirty).lerp(clean, smooth(y / size + (back ? 0.7 : 0.35)));
+      into.colour.push(tone.r, tone.g, tone.b);
+    }
+    for (let i = 0; i < (index?.count ?? 0); i += 1) into.index.push(base + (index?.getX(i) ?? 0));
+  }
 }
 
 /** The run's outward normal at `s`, interpolated between its sampled points. */

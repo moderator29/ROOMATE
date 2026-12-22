@@ -120,19 +120,25 @@ export const KERB_SNOW = {
   bank: {
     /** Sample spacing along the kerb, and rings across the bank. */
     stepM: 0.24,
-    rings: 7,
+    rings: 8,
     /** Typical crest height and how far it reaches into the road. */
-    heightM: 0.42,
-    widthM: 0.95,
+    heightM: 0.31,
+    widthM: 0.8,
     /** Noise wavelengths along the kerb: the heaps, and the lumps on them. */
-    heapM: 2.7,
-    lumpM: 0.75,
+    heapM: 1.9,
+    lumpM: 0.6,
     /** Share of the crest the heaps and lumps add or take away. */
-    heapAmount: 1.15,
-    lumpAmount: 0.38,
+    heapAmount: 0.95,
+    lumpAmount: 0.3,
     /** Knobbles on the surface, metres, and their size. */
-    knobM: 0.055,
-    knobScale: 3.4,
+    knobM: 0.11,
+    knobScale: 3.1,
+    /** Finer crumbling over the knobbles, metres, and its size. */
+    crumbM: 0.04,
+    crumbScale: 8.5,
+    /** Clods the plough threw: how many a metre, and how big across, metres. */
+    clodsPerM: 4,
+    clodM: [0.05, 0.24],
     /** The lowest a dip goes, as a share of the crest: banks part, then rejoin. */
     floor: 0.06,
     /** How far it climbs over the kerb top towards the footway. */

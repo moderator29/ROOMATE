@@ -9,7 +9,7 @@ import { snowNoise } from './snowNoise.ts';
 describe('the ploughed snow along the kerbs', () => {
   const roads = layoutRoads(districtRoadNetwork(MARKET_ROW_LAYOUT));
   const stretches = bankStretches(roads, () => true);
-  const { bank, slush } = kerbBankGeometry(roads, stretches);
+  const { bank, slush, skin } = kerbBankGeometry(roads, stretches);
 
   it('banks snow along most of the streets', () => {
     const metres = stretches.reduce((sum, s) => sum + s.to - s.from, 0);
@@ -59,7 +59,8 @@ describe('the ploughed snow along the kerbs', () => {
     for (const geometry of [bank, slush]) {
       const normals = geometry.getAttribute('normal');
       let down = 0;
-      for (let i = 0; i < normals.count; i += 1) if (normals.getY(i) < -0.05) down += 1;
+      const count = geometry === bank ? skin : normals.count;
+      for (let i = 0; i < count; i += 1) if (normals.getY(i) < -0.05) down += 1;
       expect(down).toBe(0);
     }
   });

@@ -22,7 +22,7 @@ import {
 } from '@roomate/content';
 import type { JourneySummary } from '@roomate/sim';
 import { Meter, RaccoonMark, cx, needLevel, useCountUp, vars } from '../../ui/index.ts';
-import { faceOf, howHeIs } from './howHeIs.ts';
+import { faceOf, howHeIs } from '../../hud/howHeIs.ts';
 import styles from './journey.module.css';
 
 const ICON = {

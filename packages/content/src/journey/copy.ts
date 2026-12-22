@@ -10,7 +10,6 @@
 
 export const JOURNEY_COPY = {
   'journey.title': 'Your Journey',
-  'journey.open': 'Open your journey',
   'journey.day': 'Day {day} / {total}',
   'journey.day.aria': 'Day {day} of {total}',
   'journey.lease': 'Lease',

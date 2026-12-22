@@ -13,13 +13,22 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
-import { Backpack, ChevronDown, Route } from '../ui/icons/index.ts';
+import { Backpack, ChevronDown, ChevronRight, Route } from '../ui/icons/index.ts';
 import { HUD_METERS, NEED_ALERT, formatList, j, t, type HudMeterKey } from '@roomate/content';
-import { haptic, needLevel, useFlashOnChange, useIsUpright, vars } from '../ui/index.ts';
+import {
+  RaccoonMark,
+  haptic,
+  needLevel,
+  useFlashOnChange,
+  useIsUpright,
+  vars,
+} from '../ui/index.ts';
 import { cx } from '../ui/cx.ts';
 import { Unfold } from '../ui/Unfold.tsx';
 import { playSound } from '../audio/bus.ts';
 import { useGameStore } from '../game/store.ts';
+import { useProfile } from '../state/profile.ts';
+import { faceOf, howHeIs } from './howHeIs.ts';
 import { NEED_ICON, NeedsPanel } from './NeedsPanel.tsx';
 import { RoommatePanel } from './RoommatePanel.tsx';
 import { PocketsSheet } from './pockets/PocketsSheet.tsx';
@@ -80,6 +89,7 @@ export interface StatusChipProps {
 
 export function StatusChip({ onJourney }: StatusChipProps): React.JSX.Element {
   const meters = useGameStore((s) => s.meters);
+  const characterId = useProfile((s) => s.characterId);
   const [open, setOpen] = useState(false);
   const [pockets, setPockets] = useState(false);
   const upright = useIsUpright();
@@ -113,8 +123,12 @@ export function StatusChip({ onJourney }: StatusChipProps): React.JSX.Element {
         className={cx(styles.card, styles.statusCard)}
         testId="hud-status-card"
       >
-        <RoommatePanel />
+        <p className={styles.statusHow}>
+          <RaccoonMark characterId={characterId} size={48} mood={faceOf(meters)} />
+          {howHeIs(meters)}
+        </p>
         <NeedsPanel />
+        <RoommatePanel />
         {/* Upright the top row has no room for it; it is read here. */}
         {upright ? <StreakChip /> : null}
         <button
@@ -128,6 +142,7 @@ export function StatusChip({ onJourney }: StatusChipProps): React.JSX.Element {
         >
           <Backpack size={16} aria-hidden />
           {t('flat.pockets.title')}
+          <ChevronRight size={16} aria-hidden />
         </button>
         {onJourney === undefined ? null : (
           <button
@@ -140,7 +155,8 @@ export function StatusChip({ onJourney }: StatusChipProps): React.JSX.Element {
             data-testid="journey-open"
           >
             <Route size={16} aria-hidden />
-            {j('journey.open')}
+            {j('journey.title')}
+            <ChevronRight size={16} aria-hidden />
           </button>
         )}
       </Unfold>

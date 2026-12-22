@@ -12,16 +12,28 @@
  *
  * Local metres: x across the front, y up, z out toward the street, with the
  * street face at z = depth / 2. Everything is merged per material
- * (`districts/batch.ts`): a street of these is seven draw calls.
+ * (`districts/batch.ts`): a street of these is nine draw calls.
  */
 
-import { Color, ExtrudeGeometry, Shape, type BufferGeometry } from 'three';
+import { BufferAttribute, BufferGeometry, Color, ExtrudeGeometry, Shape } from 'three';
 import type { DistrictKit, KitBuildingStyle } from '@roomate/content';
 import { Batch } from '../districts/batch.ts';
 import { hash2 } from '../districts/noise.ts';
+import { buildShopRoom, ROOM_DEPTH } from './kitRoom.ts';
 import { roomUv, shopUv, signUv } from './kitTextures.ts';
 
-export type KitKey = 'brick' | 'render' | 'stone' | 'trim' | 'panes' | 'signs' | 'glow';
+export type KitKey =
+  | 'brick'
+  | 'render'
+  | 'stone'
+  | 'trim'
+  | 'panes'
+  | 'signs'
+  | 'glow'
+  /** The rooms behind the shop glass, lit where they were built (`kitRoom.ts`). */
+  | 'room'
+  /** What the sky leaves on the glass in front of them. */
+  | 'glass';
 
 export const KIT_KEYS: readonly KitKey[] = [
   'brick',
@@ -31,6 +43,8 @@ export const KIT_KEYS: readonly KitKey[] = [
   'panes',
   'signs',
   'glow',
+  'room',
+  'glass',
 ];
 
 export type KitBatches = Record<KitKey, Batch>;
@@ -44,6 +58,8 @@ export function kitBatches(): KitBatches {
     panes: new Batch(),
     signs: new Batch(),
     glow: new Batch(),
+    room: new Batch(),
+    glass: new Batch(),
   };
 }
 
@@ -148,6 +164,64 @@ class Site {
     geometry.translate(this.plot.x, 0, this.plot.z);
     this.batches[key].add(geometry, colour);
   }
+
+  /** A geometry in local metres that carries its own colours. */
+  addPainted(key: KitKey, geometry: BufferGeometry): void {
+    geometry.rotateY(this.plot.out);
+    geometry.translate(this.plot.x, 0, this.plot.z);
+    this.batches[key].addPainted(geometry);
+  }
+}
+
+/**
+ * One pane of clear glass: the sky lying along its top and a slanting streak
+ * of the street, as light to add over the room behind. Nothing is blended by
+ * depth, so panes never sort against each other.
+ */
+function glassPane(cx: number, cy: number, w: number, h: number, z: number): BufferGeometry {
+  const x0 = cx - w / 2;
+  const y0 = cy - h / 2;
+  const position: number[] = [];
+  const colour: number[] = [];
+  const corner = (u: number, v: number, strength: number, lift: number): void => {
+    position.push(x0 + u * w, y0 + v * h, z + lift);
+    colour.push(0.62 * strength, 0.78 * strength, 0.95 * strength);
+  };
+  const quad = (list: readonly (readonly [number, number, number])[], lift: number): void => {
+    for (const k of [0, 1, 2, 0, 2, 3]) {
+      const [u, v, strength] = list[k] ?? [0, 0, 0];
+      corner(u, v, strength, lift);
+    }
+  };
+  quad(
+    [
+      [0, 0, 0.015],
+      [1, 0, 0.015],
+      [1, 1, 0.12],
+      [0, 1, 0.12],
+    ],
+    0,
+  );
+  const lean = Math.min(0.42, (h / w) * 0.34);
+  for (const [from, wide, strength] of [
+    [0.12, 0.2, 0.11],
+    [0.4, 0.07, 0.08],
+  ] as const) {
+    quad(
+      [
+        [from, 0, 0],
+        [from + wide, 0, 0],
+        [Math.min(1, from + wide + lean), 1, strength],
+        [Math.min(1, from + lean), 1, strength],
+      ],
+      0.002,
+    );
+  }
+  const g = new BufferGeometry();
+  g.setAttribute('position', new BufferAttribute(new Float32Array(position), 3));
+  g.setAttribute('color', new BufferAttribute(new Float32Array(colour), 3));
+  g.computeVertexNormals();
+  return g;
 }
 
 /** The masonry over an arched opening: a rectangle with a half ellipse cut from its foot. */
@@ -319,7 +393,8 @@ function glazing(f: Frame, x0: number, x1: number, y0: number, y1: number, displ
   const z = f.zf - plot.style.reveal + 0.03;
   for (let k = 0; k < panes; k++) {
     const cx = x0 + (k + 0.5) * pw;
-    site.pane('panes', [cx, y0 + h / 2, z], pw, h, shopUv(display));
+    if (f.full) site.addPainted('glass', glassPane(cx, y0 + h / 2, pw, h, z));
+    else site.pane('panes', [cx, y0 + h / 2, z], pw, h, shopUv(display));
     if (f.full && k > 0)
       site.box('trim', [x0 + k * pw, y0 + h / 2, z + 0.05], [0.06, h, 0.1], f.frame);
   }
@@ -372,6 +447,57 @@ function door(f: Frame, dx: number, width: number, height: number, top: number):
   );
 }
 
+/** A shop's door, seen through: stiles, rails and a kick panel round clear glass. */
+function shopDoor(f: Frame, dx: number, width: number, height: number, top: number): void {
+  if (!f.full) {
+    door(f, dx, width, height, top);
+    return;
+  }
+  const { site, plot } = f;
+  const z = f.zf - plot.style.reveal + 0.04;
+  const leaf = f.frame.clone().multiplyScalar(0.82);
+  const stile = 0.11;
+  for (const side of [-1, 1] as const) {
+    site.box(
+      'trim',
+      [dx + (side * (width - stile)) / 2, height / 2, z],
+      [stile, height, 0.06],
+      leaf,
+    );
+    site.box(
+      'trim',
+      [dx + side * (width / 2 + 0.03), top / 2, z + 0.02],
+      [0.07, top, 0.12],
+      f.frame,
+    );
+  }
+  site.box('trim', [dx, 0.3, z], [width, 0.5, 0.06], leaf);
+  site.box(
+    'trim',
+    [dx, 0.3, z + 0.036],
+    [width - 0.34, 0.3, 0.02],
+    leaf.clone().multiplyScalar(1.2),
+  );
+  site.box('trim', [dx, height - 0.07, z], [width, 0.14, 0.06], leaf);
+  site.addPainted(
+    'glass',
+    glassPane(dx, (0.55 + height - 0.14) / 2, width - stile * 2, height - 0.69, z),
+  );
+  if (top > height + 0.25)
+    site.addPainted('glass', glassPane(dx, (height + top) / 2, width, top - height - 0.08, z));
+  /* A long pull, the head of the frame, an open card on the glass, a worn step. */
+  site.box('trim', [dx + width * 0.36, 0.86, z + 0.07], [0.03, 0.42, 0.035], BRASS);
+  site.box('trim', [dx, height + 0.04, z + 0.02], [width + 0.12, 0.08, 0.12], f.frame);
+  site.box('trim', [dx - width * 0.08, height * 0.66, z + 0.012], [0.26, 0.17, 0.008], CREAM);
+  site.box('trim', [dx - width * 0.08, height * 0.66, z + 0.018], [0.18, 0.05, 0.006], f.wall);
+  site.box(
+    'trim',
+    [dx, 0.04, f.zf - plot.style.reveal / 2 + 0.06],
+    [width + 0.3, 0.08, plot.style.reveal + 0.2],
+    f.trim,
+  );
+}
+
 /** A canvas awning in stripes, with its scalloped valance. */
 function awning(f: Frame, width: number, y: number): void {
   const { site, plot } = f;
@@ -398,13 +524,23 @@ function awning(f: Frame, width: number, y: number): void {
     );
   }
   for (const side of [-1, 1] as const) {
+    /* A cheek of the same cloth closes each end, and an iron arm holds the front bar out. */
+    const cheek = new Shape();
+    cheek.moveTo(0, 0);
+    cheek.lineTo(reach, -drop);
+    cheek.lineTo(0, -drop);
+    const cloak = new ExtrudeGeometry(cheek, { depth: 0.02, bevelEnabled: false });
+    cloak.rotateY(-Math.PI / 2);
+    cloak.translate(side * (width / 2 - 0.02) + 0.01, y - 0.01, f.zf);
+    site.add('trim', cloak, cloth);
     site.box(
       'trim',
-      [side * (width / 2 - 0.02), y - drop - 0.02, f.zf + reach / 2],
+      [side * (width / 2 - 0.05), y - drop - 0.02, f.zf + reach / 2],
       [0.03, 0.03, reach],
       METAL,
     );
   }
+  site.box('trim', [0, y - drop + 0.02, f.zf + reach - 0.02], [width, 0.035, 0.035], METAL);
 }
 
 /** Lamps on swan-neck arms over a board, each with a lit head. */
@@ -419,6 +555,17 @@ function boardLamps(f: Frame, width: number, y: number): void {
   }
 }
 
+/** How far back a shop's room goes: less in a shallow building, which keeps a wall behind it. */
+function roomDepth(plot: KitPlot): number {
+  return Math.min(ROOM_DEPTH, plot.depth - plot.style.reveal - 0.8);
+}
+
+/** Where a shop's ceiling is: under the board its name is on. */
+function shopHead(style: KitBuildingStyle): number {
+  const board = style.shopfront === 'modern' ? 0.44 : style.shopfront === 'lobby' ? 0.7 : 0.62;
+  return style.shopHeight - board - 0.12;
+}
+
 /** The ground floor when it trades. */
 function shopfront(f: Frame, ground: number, shop: KitShop): void {
   const { site, plot } = f;
@@ -428,7 +575,7 @@ function shopfront(f: Frame, ground: number, shop: KitShop): void {
   const cut = style.shopfront;
   const pil = cut === 'lobby' ? 0.7 : cut === 'modern' ? 0.3 : 0.42;
   const boardH = cut === 'modern' ? 0.44 : cut === 'lobby' ? 0.7 : 0.62;
-  const head = ground - boardH - 0.12;
+  const head = shopHead(style);
   const open = W - pil * 2;
   const zs = f.zf - R / 2 + 0.04;
   const board = col(
@@ -465,7 +612,43 @@ function shopfront(f: Frame, ground: number, shop: KitShop): void {
     -open / 2 + doorW / 2 + 0.2,
     Math.min(open / 2 - doorW / 2 - 0.2, plot.doorX),
   );
-  const riser = cut === 'traditional' ? 0.52 : 0.14;
+  const riser = cut === 'traditional' ? 0.44 : 0.14;
+  if (f.full) {
+    const front = f.zf - R;
+    const back = front - roomDepth(plot);
+    /* The wall round the room: behind it, and up to its two sides. */
+    site.box(
+      f.wallKey,
+      [0, head / 2, (back - plot.depth / 2) / 2],
+      [W, head, back + plot.depth / 2],
+      f.wall,
+    );
+    for (const side of [-1, 1] as const)
+      site.box(
+        f.wallKey,
+        [side * (W / 2 - pil / 2), head / 2, (front + back) / 2],
+        [pil, head, front - back],
+        f.wall,
+      );
+    buildShopRoom(
+      {
+        x0: -open / 2,
+        x1: open / 2,
+        ceiling: head,
+        front,
+        back,
+        door: dx,
+        doorWidth: doorW,
+        riser,
+        display: shop.display,
+        seed: plot.seed,
+        paint: shop.ground,
+      },
+      (geometry) => {
+        site.addPainted('room', geometry);
+      },
+    );
+  }
   if (cut === 'arcade') {
     /* Arches on piers, the glass behind them. */
     const bays = Math.max(1, Math.round(open / style.bay));
@@ -482,7 +665,7 @@ function shopfront(f: Frame, ground: number, shop: KitShop): void {
         site.add(f.wallKey, fill, f.wall);
       }
       if (j === doorBay) {
-        door(f, cx, Math.min(doorW, inner - 0.5), doorH, head);
+        shopDoor(f, cx, Math.min(doorW, inner - 0.5), doorH, head);
         glazing(
           f,
           cx - inner / 2,
@@ -504,7 +687,7 @@ function shopfront(f: Frame, ground: number, shop: KitShop): void {
   } else {
     const left = -open / 2;
     const right = open / 2;
-    door(f, dx, doorW, doorH, head);
+    shopDoor(f, dx, doorW, doorH, head);
     if (cut === 'lobby') {
       /* A second leaf's worth of brass, and a canopy with lights under it. */
       site.box('trim', [dx, doorH / 2, f.zf - R + 0.09], [0.05, doorH, 0.04], f.frame);
@@ -763,8 +946,15 @@ export function addKitBuilding(
   const ground = plot.shop === null ? style.storey + 0.35 : style.shopHeight;
   const top = ground + Math.max(0, plot.storeys - 1) * style.storey;
   const R = style.reveal;
-  /* The body, its face set back to where the panes are; the front's masonry is built over it. */
-  f.site.box(f.wallKey, [0, top / 2, -R / 2], [plot.width, top, plot.depth - R], wall);
+  /* The body, its face set back to where the panes are; the front's masonry is built over it.
+     A shop's ground floor is hollow: `shopfront` walls it in and furnishes it. */
+  const from = full && plot.shop !== null ? shopHead(style) : 0;
+  f.site.box(
+    f.wallKey,
+    [0, (from + top) / 2, -R / 2],
+    [plot.width, top - from, plot.depth - R],
+    wall,
+  );
   if (plot.shop === null) houseFront(f, ground);
   else shopfront(f, ground, plot.shop);
   for (let level = 0; level < plot.storeys - 1; level++) {

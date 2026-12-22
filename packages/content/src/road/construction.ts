@@ -146,17 +146,17 @@ export const STREETLIGHT = {
   commercial: {
     height: 8,
     reach: 1.2,
-    colour: '#ffcf96',
-    intensity: 120,
-    range: 16,
+    colour: '#ffddb4',
+    intensity: 105,
+    range: 13,
     bothSides: true,
   },
   market: {
     height: 8,
     reach: 1.2,
-    colour: '#ffcf96',
-    intensity: 120,
-    range: 16,
+    colour: '#ffddb4',
+    intensity: 105,
+    range: 13,
     bothSides: true,
   },
   residential: {
@@ -183,8 +183,12 @@ export const STREETLIGHT = {
     range: 11,
     bothSides: false,
   },
-  /** The lamp's cone: light within this cosine of straight down. */
-  coneCos: 0.05,
+  /**
+   * The lamp's cone: light within this cosine of straight down, easing to
+   * full 0.4 above it. At 0.05 every lamp lit thirteen metres of road each
+   * way and the pools ran into one brown flood; a real lantern is cut off.
+   */
+  coneCos: 0.72,
   /** The sun's elevation, in degrees, below which the lamps are lit. */
   onBelowSunDeg: 4,
 } as const;
@@ -232,8 +236,10 @@ export const SIGNAL_HARDWARE = {
   /** Middle of the traffic head above the footway. */
   headY: 2.65,
   head: { width: 0.3, height: 0.86, depth: 0.24 },
-  /** The dark back plate with a pale border that frames a head. */
-  backplate: { width: 0.58, height: 1.12 },
+  /** The hood over each lens: how far it reaches, and how much of the way round it wraps. */
+  hood: { reach: 0.17, wrap: 0.62 },
+  /** Bottle green housings with a dark face, and the push button on the pole. */
+  paint: { housing: '#3f4f49', face: '#1b1e20', button: '#d99a2b', buttonY: 0.86 },
   lens: { radius: 0.095, step: 0.27 },
   /** The walking-figure head, lower on the same pole. */
   walkY: 1.95,
@@ -255,9 +261,12 @@ export const SIGNAL_HARDWARE = {
  */
 export const DISTRICT_ROAD_LIGHT = {
   radius: 6,
-  height: 5.5,
-  colour: '#ffd3a0',
-  intensity: 70,
+  /** Shop light comes out of the glass at head height, and dies on the kerb. */
+  height: 2.5,
+  colour: '#ffdcb0',
+  intensity: 11,
+  range: 5.4,
+  coneCos: 0.1,
 } as const;
 
 /**

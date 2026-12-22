@@ -18,6 +18,7 @@ import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { KERB, KERB_SNOW } from '@roomate/content';
 import { add, cumulative, p2, sampleAt, scale, type P2 } from '../road/geometry2d.ts';
 import { kerbHeightAt, type KerbRun, type RoadLayout } from '../road/layout.ts';
+import { gapOpens, type KerbGap } from './kerbGaps.ts';
 import { snowNoise } from './snowNoise.ts';
 
 /** One stretch of bank: a kerb run between two dropped kerbs. */
@@ -26,6 +27,8 @@ export interface BankStretch {
   /** Metres along the run. */
   readonly from: number;
   readonly to: number;
+  /** How far each end takes to come down, where it is not the plough's own. */
+  readonly taper: readonly [number, number];
 }
 
 const smooth = (t: number): number => {
@@ -33,10 +36,13 @@ const smooth = (t: number): number => {
   return c * c * (3 - 2 * c);
 };
 
+const taperAt = (dug: boolean): number => (dug ? KERB_SNOW.gap.taperM : KERB_SNOW.bank.taperM);
+
 /** Where the kerb stands full height: the stretches the plough banked snow against. */
 export function bankStretches(
   layout: RoadLayout,
   within: (x: number, z: number) => boolean,
+  gaps: readonly KerbGap[] = [],
 ): readonly BankStretch[] {
   const out: BankStretch[] = [];
   const step = KERB_SNOW.bank.stepM;
@@ -46,14 +52,21 @@ export function bankStretches(
     if (run.island || run.centre !== null) continue;
     const length = run.s[run.s.length - 1] ?? 0;
     const cum = cumulative(run.points);
+    const dug = (s: number): boolean => {
+      const { at, dir } = sampleAt(run.points, cum, s);
+      const outward = outwardAt(run, cum, s);
+      return gaps.some((gap) => gapOpens(gap, at, dir, outward));
+    };
     let start: number | null = null;
     for (let s = 0; s <= length + 1e-6; s += step) {
       const { at } = sampleAt(run.points, cum, s);
-      const banked = kerbHeightAt(run, s) >= KERB.height * 0.95 && within(at.x, at.z);
+      const banked = kerbHeightAt(run, s) >= KERB.height * 0.95 && within(at.x, at.z) && !dug(s);
       if (banked && start === null) start = s;
       if ((!banked || s + step > length) && start !== null) {
         const end = banked ? s : s - step;
-        if (end - start >= KERB_SNOW.bank.taperM) out.push({ runId: run.id, from: start, to: end });
+        const taper = [taperAt(dug(start - step)), taperAt(dug(end + step))] as const;
+        if (end - start >= Math.max(...taper))
+          out.push({ runId: run.id, from: start, to: end, taper });
         start = null;
       }
     }
@@ -141,8 +154,8 @@ export function kerbBankGeometry(
       const outward = outwardAt(run, cum, s);
       const intoRoad = scale(outward, -1);
       const taper = Math.min(
-        smooth((s - stretch.from) / b.taperM),
-        smooth((stretch.to - s) / b.taperM),
+        smooth((s - stretch.from) / stretch.taper[0]),
+        smooth((stretch.to - s) / stretch.taper[1]),
       );
       const profile = bankProfile(salt, s);
       const crest = Math.max(0.02, profile.height * taper);

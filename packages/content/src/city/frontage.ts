@@ -150,6 +150,13 @@ export const KERB_SNOW = {
     /** The steepest it rises along the kerb, metres up per metre along: loose snow slumps past this. */
     steepest: 1.15,
   },
+  /**
+   * Dug through, besides the dropped kerbs: opposite every street door, and
+   * beside every parked car, wide enough to step out of it and onto the
+   * pavement. Metres clear, how far off the kerb can be, how steeply the
+   * snow falls to a gap, and how many of the player's own places are kept.
+   */
+  gap: { doorM: 1.5, doorReachM: 9, carM: 2.8, carReachM: 3, taperM: 1.2, ownCars: 3 },
   /** The wet slush on the road in front of the bank: dark, glossy, ragged. */
   slush: {
     widthM: 0.55,

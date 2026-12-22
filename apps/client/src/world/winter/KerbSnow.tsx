@@ -10,6 +10,7 @@ import { Color, DoubleSide, MeshStandardMaterial } from 'three';
 import { FRONTAGE_AREAS, KERB_SNOW } from '@roomate/content';
 import type { DistrictLayout } from '@roomate/world';
 import { districtRoads } from '../road/districtRoads.ts';
+import { kerbGaps } from './kerbGaps.ts';
 import { bankStretches, kerbBankGeometry } from './kerbSnow.ts';
 import { addSnowGrain } from './snowGrain.ts';
 import { tileGeometry } from '../../perf/tileGeometry.ts';
@@ -33,7 +34,7 @@ function inFilmStreets(x: number, z: number): boolean {
 export function KerbSnow({ layout }: { readonly layout: DistrictLayout }): React.JSX.Element {
   const { banks, snow, slush, wet } = useMemo(() => {
     const roads = districtRoads(layout);
-    const stretches = bankStretches(roads, inFilmStreets);
+    const stretches = bankStretches(roads, inFilmStreets, kerbGaps(layout));
     const shapes = kerbBankGeometry(roads, stretches);
     const plain = kerbBankGeometry(roads, stretches, true);
     plain.slush.dispose();

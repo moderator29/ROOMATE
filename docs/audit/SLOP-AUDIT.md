@@ -89,9 +89,9 @@ Score is how much it costs the first impression, 5 being worst.
 - Fix: bottom sheet upright (the project's own rule), map first.
 - Owner: controls or design, whoever takes the map.
 
-### 10. Places listed before they are finished; first minute thin (3)
+### 10. The first minute in 3D is the weakest minute (4)
 
-See the 3D section below.
+The hall, the first street frame, sleeping and sitting. Ranked list with pictures in the 3D section below.
 
 ### 11. Leftovers from decisions that were reversed (2)
 
@@ -134,11 +134,28 @@ See the 3D section below.
 
 ## The 3D side
 
-*(Pictures and the ranked ten are added in the next commit, when this lane's turn at the render queue comes. What can be said from code and from the other lanes' stills today:)*
+Stills: `shots/play-390.jpg` and `shots/street-390.jpg` are the game as a new player gets it, upright. `shots/flat-living-a-1280.jpg`, `flat-living-b-1280.jpg` and `flat-kitchen-1280.jpg` are the flat through the dev room camera, which stands where a player's camera can. Sleep and sitting are judged from the motion and bodies lanes' own "before" sheets (`docs/screens/t22-motion/audit/sleep-before-quarter-390x844.jpg` on `t22-motion`, `docs/screens/d21-bodies/sit-boss-before-after.jpg` on `d21-bodies`). The bedrooms, the bathroom and more of the street were queued and given up to the shared render queue; they are the next thing this lane shoots.
 
-- The method is geometry written in code: 430 box and 234 cylinder geometries in 93 `world/` and `scene/` files, against 22 model loads. That is not by itself a fault. The living room built this way holds up at its hero angle (`apps/client/public/media/landing/flat-wide.webp` on `d21-media`): real proportions, a dressed table, plants, warm light. The beach kiosk and the airport desks hold up too.
-- Where it fails is the single prop made of one or two primitives, seen close, which is exactly what an upright phone camera does. The hall's coat stand is a pole with a flat green box and tan slabs for coats; the stool is an octagonal prism (`docs/screens/d21-upright/before/play-390x844.jpg`). The first thing a new player sees is that corner.
-- `world/` has 781 files across twenty-odd places. The founder's own gate (art direction, "Scope") was one finished flat before any city.
+A fair word first. The method is geometry written in code (430 box and 234 cylinder geometries in 93 `world/` and `scene/` files, 22 model loads), and that is not by itself the fault. The staged living room on `d21-media` (`apps/client/public/media/landing/flat-wide.webp`), the beach kiosk and the airport desks hold up at their hero angles; I would score them 5 to 6. The fault is what the player's own camera sees in the first minute, which nobody staged.
+
+### The worst ten, flat and first street
+
+| # | What | Picture | Why it reads as generated | Fix | Lane |
+|---|---|---|---|---|---|
+| 1 | The hall coat stand: a turned pole carrying one flat green box and two tan slabs as "coats" | `play-390.jpg`, `flat-living-b-1280.jpg` | Recoloured boxes standing in for cloth. It is the first object a new player faces, at arm's length | One modelled coat and a bag with folds, or an empty stand | world |
+| 2 | The first street frame: the camera looks at kerb and tarmac, the player's raccoon is not in the picture, the shop is a box with coloured rectangles for stock, and the HUD says "Nobody about" | `street-390.jpg` | A place that is a front, shown from an angle nobody chose, and empty | Frame the raccoon and the shop door on arrival; real shelf dressing behind the glass; two or three people on the first street | controls (framing), world |
+| 3 | Sleep: he sits on the edge, pops upright, then is replaced by a lump under a duvet with his sunglasses still on, and gets up by standing on the mattress | motion lane's sheet | A clip triggered at a position; no lie-down, no contact with pillow, no change of state on the face | Already the motion lane's first job. Hold it to: approach, sit, swing legs, lie, settle, glasses off, breath; and the reverse | motion |
+| 4 | Sitting: seat height now fits (bodies lane), but the pose is one block on every seat, legs straight out with no bend at the knee, same on sofa, chair, stool and bench | bodies lane's sheet | One pose reused; nothing connects feet to floor or back to backrest | Knee bend with feet planted; two or three seat families (low sofa, chair, perch) | motion, bodies |
+| 5 | The television stands on the floor by the window, leaning, with a wire outline for a stand, and shows a flat vector sunset | `flat-living-b-1280.jpg` | Floating prop; a picture style from another product | On its console or wall; screen content rendered from the game (a still of the city, the weather) | world |
+| 6 | The view from every window: flat-shaded grey hills and a box house, no street, no neighbours | `flat-living-b-1280.jpg` | A void where the city the game is about should be | A baked still of the real street outside Flat 3B at each time of day | world |
+| 7 | Laptops and mugs on the floor and against the skirting: a laptop on a tray at floor level by a door, another on the floor, a mug on the rug, one that reads as stuck to the wall beside a door | `flat-living-a-1280.jpg`, `flat-kitchen-1280.jpg`, `flat-living-b-1280.jpg` | Placement by coordinates; mess with no story (who works on the floor by a door?) | Mess belongs on surfaces and tells who left it; a placement test that every small prop rests on a surface that makes sense for it | world |
+| 8 | Doors: identical flat orange slabs, a black bar for a handle, no frame depth, no panels, three in a row on one wall | `flat-living-a-1280.jpg`, `flat-kitchen-1280.jpg` | The same box three times | One modelled door with a frame, a lever handle and a threshold; a name or a mark per room | world, bodies |
+| 9 | The blue stool and the slippers: an octagonal prism with stripes, half on the doormat; slippers as two blobs on slabs | `play-390.jpg`, `flat-living-b-1280.jpg` | Faceted primitives beside smooth furniture; one finish level broken | Replace or remove; nothing sits half on a mat | world |
+| 10 | Dust and crumbs: square white sprites hanging in the kitchen air, brown dots on the hall floor | `flat-kitchen-1280.jpg`, `play-390.jpg` | Square particles read as rendering errors | Soft round sprites that fade with distance, or none | frame, world |
+
+Also seen in the same frames, for the HUD lane: the comedy choice panel sat in the middle of the screen with every option cut off ("Admit it a…", "Call it a d…", "Ask who …"), so the player could not read what they were choosing (`play-390.jpg`); `d21-upright` has moved it to the bottom edge, and the labels should be checked there at 360 wide. On the street the place label "Late Shelf" is cut off under the joystick (`street-390.jpg`).
+
+And the scope point: `world/` holds 781 files across some twenty places. The founder's own gate in the art direction was one finished flat with three raccoons in a comedy beat before any city. The ten rows above are all inside that gate.
 
 ## What is clean, so nobody spends time on it
 

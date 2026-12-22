@@ -14,10 +14,10 @@ import { COAST_BEACH, COAST_LAYOUT, type CharacterClip, type CharacterId } from 
 import type { CoastTramPose } from '@roomate/sim';
 import { CharacterRig } from '../../../scene/CharacterRig.tsx';
 import type { Motion } from '../../../scene/motion.ts';
-import { BAR_DECK_Y, BAR_SECOND, BAR_SERVER } from './BeachBar.tsx';
+import { BAR_SECOND, BAR_SERVER } from './BeachBar.tsx';
 import { TOWER_GROUND_Y } from './LifeguardTower.tsx';
 import { ICE_CREAM } from './beachDetails.ts';
-import { sandY } from './beachLayout.ts';
+import { BAR_DECK_Y, sandY } from './beachLayout.ts';
 
 const SEA = Math.PI;
 const T = COAST_BEACH.lifeguard;

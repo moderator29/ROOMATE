@@ -21,6 +21,48 @@ export function sitDropFor(heightM: number): number {
   return Math.max(0, heightM * REST.sitHipShare - REST.sitHipOverSeatM);
 }
 
+/** Where the drawn hips are, off his origin the way he faces, and how long his thigh is. */
+export interface DrawnHip {
+  readonly over: number;
+  readonly ahead: number;
+  /** To his left: some clips put his weight on one hip. */
+  readonly aside: number;
+  readonly thigh: number;
+}
+
+/** What the seat and the skeleton tell each other about one sitter. */
+export interface SitDrawing {
+  /** 0 on his feet, 1 sat. */
+  weight: number;
+  /** The floor under his feet, in the world. */
+  floorY: number;
+  hip: DrawnHip | null;
+}
+
+export interface SeatedAt {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+}
+
+/**
+ * Where the origin of a body goes for its hips to be on the seat: the bone
+ * its backside's depth over the cushion, and far enough forward that a short
+ * thigh still puts the knee past the front edge.
+ */
+export function seatOrigin(frame: RestFrame, hip: DrawnHip): SeatedAt {
+  const front = frame.front ?? REST.seat.frontM;
+  const forward = front === 'along' ? 0 : Math.max(0, front + REST.seat.kneeClearM - hip.thigh);
+  const ahead = forward - hip.ahead;
+  const sin = Math.sin(frame.facing);
+  const cos = Math.cos(frame.facing);
+  return {
+    x: frame.head.x + sin * ahead - cos * hip.aside,
+    y: frame.origin.y + REST.sitSink + REST.sitHipOverSeatM - hip.over,
+    z: frame.head.z + cos * ahead + sin * hip.aside,
+  };
+}
+
 /** `frame`, with its origin moved for a body `heightM` tall. */
 export function fitRestFrame(frame: RestFrame, heightM: number): RestFrame {
   if (frame.pose !== 'sit' || frame.exact === true) return frame;
@@ -73,7 +115,9 @@ export function lieStage(
   /* Out towards where he came from, square to the bed. */
   const side = (from.x - middle.x) * ahead.z - (from.z - middle.z) * ahead.x >= 0 ? 1 : -1;
   const out = { x: ahead.z * side, z: -ahead.x * side };
-  const edge = { x: middle.x + out.x * REST.lieEdgeM, z: middle.z + out.z * REST.lieEdgeM };
+  /* Near enough the side of it that his shins hang over, not through the mattress. */
+  const edgeOut = Math.max(REST.lieEdgeM, (frame.across ?? 0) / 2 - REST.lieEdgeInM);
+  const edge = { x: middle.x + out.x * edgeOut, z: middle.z + out.z * edgeOut };
   const surface = frame.origin.y - REST.lieLift;
   const edgeY = Math.max(0, surface - sitDropFor(heightM));
   const outFacing = Math.atan2(out.x, out.z);

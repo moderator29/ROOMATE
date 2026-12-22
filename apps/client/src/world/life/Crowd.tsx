@@ -88,6 +88,8 @@ interface CrowdProps {
   readonly viewerRef: { readonly current: Viewer };
   /** Each citizen's role, by id, for casting. Keepers are cast by counter. */
   readonly rolesRef: { readonly current: ReadonlyMap<string, string> };
+  /** Who a place has cast itself, by id, because who fits where matters there (a cabin's seats). */
+  readonly castRef?: { readonly current: ReadonlyMap<string, CrowdModelId> };
   /**
    * Draw people this far from the camera, and further, as the welded far
    * figure (`crowdBake.ts`, `FarLite`): a few hundred triangles each. Off
@@ -283,6 +285,7 @@ function CrowdDrawn({
   capacity,
   viewerRef,
   rolesRef,
+  castRef,
   lite,
   umbrellas = 0,
   ride,
@@ -420,7 +423,9 @@ function CrowdDrawn({
         info = {
           facing: person.facing,
           phase: hashUnit(person.id) * CROWD_LOD.walkFrames,
-          model: castAvoiding(person.id, roles.get(person.id), nearby),
+          model:
+            castRef?.current.get(person.id) ??
+            castAvoiding(person.id, roles.get(person.id), nearby),
           at: { x: person.x, z: person.z },
         };
         drawn.current.set(person.id, info);

@@ -2,9 +2,8 @@
  * A character's own fixed look, where the model does not carry it.
  *
  * The Boss Lady wears the Student's body re-dyed until a model of her own
- * is approved (DECISIONS, 15 December 2026), so her hair bun, the longer
- * hem of her cardigan, the whistle round her neck and the
- * clipboard in her paw are drawn here (`CHARACTER_TRIMMINGS` in content).
+ * is approved (DECISIONS, 15 December 2026), so the hair bun, the whistle round the neck and the
+ * clipboard in the paw are drawn here (`CHARACTER_TRIMMINGS` in content).
  * Each piece follows a joint the way a bought cap does (`wearSockets.ts`): it lives beside the
  * model in the character's own space and copies the joint every frame, and
  * head pieces scale with the measured head.
@@ -18,7 +17,6 @@ import { useFrame } from '@react-three/fiber';
 import {
   BufferGeometry,
   Color,
-  DoubleSide,
   Float32BufferAttribute,
   Quaternion,
   Vector3,
@@ -30,7 +28,6 @@ import { followFit, followJoint, headFit, mountFor, type HeadFit } from './wearS
 
 const SOCKET: Record<TrimmingId, string> = {
   bun: 'head-top',
-  hem: 'hips',
   whistle: 'neck',
   clipboard: 'hand-right',
 };
@@ -106,58 +103,6 @@ function Bun(): React.JSX.Element {
         <meshStandardMaterial color={C.plum} roughness={0.75} />
       </mesh>
     </group>
-  );
-}
-
-/*
- * The cardigan's longer hem: a ribbed knit band whose top tucks up inside
- * the cardigan, so the two read as one garment, easing out a little over
- * the hips and rolling in at the edge the way a knit does.
- */
-const HEM_PROFILE = [
-  [0.172, 0.035],
-  [0.19, -0.01],
-  [0.203, -0.055],
-  [0.2, -0.078],
-  [0.192, -0.086],
-] as const;
-const HEM_RIBS = 56;
-const HEM_RIB_DEPTH = 0.012;
-
-function hemGeometry(): BufferGeometry {
-  const around = 112;
-  const rows = HEM_PROFILE.length;
-  const positions: number[] = [];
-  const index: number[] = [];
-  for (let r = 0; r < rows; r += 1) {
-    const [radius, y] = HEM_PROFILE[r] ?? [0.2, 0];
-    for (let a = 0; a <= around; a += 1) {
-      const angle = (a / around) * Math.PI * 2;
-      const rib = 1 + HEM_RIB_DEPTH * Math.cos(angle * HEM_RIBS);
-      positions.push(Math.sin(angle) * radius * rib, y, Math.cos(angle) * radius * rib);
-    }
-  }
-  for (let r = 0; r + 1 < rows; r += 1) {
-    for (let a = 0; a < around; a += 1) {
-      const p = r * (around + 1) + a;
-      const q = p + around + 1;
-      index.push(p, q, p + 1, p + 1, q, q + 1);
-    }
-  }
-  const geometry = new BufferGeometry();
-  geometry.setAttribute('position', new Float32BufferAttribute(positions, 3));
-  geometry.setIndex(index);
-  geometry.computeVertexNormals();
-  return geometry;
-}
-
-function Hem(): React.JSX.Element {
-  const geometry = useMemo(hemGeometry, []);
-  useEffect(() => () => geometry.dispose(), [geometry]);
-  return (
-    <mesh geometry={geometry}>
-      <meshStandardMaterial color={C.knit} roughness={0.95} side={DoubleSide} />
-    </mesh>
   );
 }
 
@@ -250,7 +195,6 @@ function Clipboard(): React.JSX.Element {
 
 const PIECES: Record<TrimmingId, () => React.JSX.Element> = {
   bun: Bun,
-  hem: Hem,
   whistle: Whistle,
   clipboard: Clipboard,
 };

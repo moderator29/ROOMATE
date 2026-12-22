@@ -125,7 +125,7 @@ const WALLS: readonly WallDef[] = [
 /* ---------------------------------------------------------------- ground */
 
 /** The seat of a park bench, as `KIND_POINTS['park-bench']` measures the prop. */
-const BENCH_Y = 0.48;
+const BENCH_Y = 0.4;
 /** Five to a three-metre bench: the park bench's own row, a body every 0.57 m. */
 const BENCH_SEATS = [-1.136, -0.568, 0, 0.568, 1.136] as const;
 

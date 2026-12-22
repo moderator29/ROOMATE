@@ -357,7 +357,8 @@ test('skipping a scene with a choice in it stops at the choice, and pays nothing
 test('the two waits are told as beats: the walk and finding people', async ({ page }, info) => {
   const errors = watchErrors(page);
   const shot = (name: string): string => `docs/screens/story/${info.project.name}-${name}.jpg`;
-  await enter(page);
+  /* Somebody with a job behind him: a new player is not told of the search. */
+  await enter(page, storySave(['c1-key-and-note']));
   await travel(page, 'market-hall');
   await expect(page.getByTestId('go-story')).toHaveCount(0, { timeout: 60_000 });
 

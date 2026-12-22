@@ -99,6 +99,7 @@ export function CoastPlay({
   );
   return (
     <Canvas
+      resize={{ offsetSize: true }}
       shadows={{ enabled: true, type: PCFShadowMap }}
       dpr={[1, 2]}
       gl={{ antialias: true, powerPreference: 'high-performance', toneMapping: AgXToneMapping }}

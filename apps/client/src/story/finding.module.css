@@ -89,8 +89,9 @@
 }
 
 @keyframes findIn {
+  /* Never from nothing: on a slow phone the first frame of it is a blank box. */
   from {
-    opacity: 0;
+    opacity: 0.6;
     transform: translateX(6px);
   }
   to {

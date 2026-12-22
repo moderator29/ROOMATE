@@ -85,6 +85,7 @@ export function GreenPlay({
   );
   return (
     <Canvas
+      resize={{ offsetSize: true }}
       shadows={{ enabled: true, type: PCFShadowMap }}
       dpr={[1, 2]}
       gl={{

@@ -149,3 +149,42 @@ describe('a job the player chose finishes before a scene starts', () => {
     expect(flat.scene()).toBe('The Midnight Snack');
   });
 });
+
+describe('the 3am thief', () => {
+  it('is fed by what he took: the meal is on his meter after the flat has gone on', async () => {
+    const flat = await play(2, 2.5, 'a');
+    const { useThings } = await import('../state/things.ts');
+    const { useLarder } = await import('../screens/larder/larderStore.ts');
+    const { useComedy } = await import('../state/comedy.ts');
+    const { useShowcase } = await import('../comedy/showcase/useShowcase.ts');
+    useLarder.getState().reset();
+    useLarder.setState((held) => ({
+      ...held,
+      meals: [
+        {
+          id: -1,
+          itemId: 'meal-pot-of-plenty-good',
+          count: 1,
+          place: 'stored',
+          acquiredDay: 2,
+          paidMinor: 0,
+          stacks: false,
+        },
+      ],
+      places: { '-1': 'chiller' },
+    }));
+    /* The kitchen is rebuilt from the bag whenever the bag moves. */
+    useThings.setState((held) => ({ ...held }));
+    flat.run(60, () => flat.scene() !== null);
+    expect(flat.scene()).toBe('The Midnight Snack');
+    const run = useShowcase.getState().run;
+    if (run === null) throw new Error('no scene');
+    const choice = run.options.find((option) => option.kind !== 'own-it');
+    if (choice === undefined) throw new Error('no way to deny it');
+    const before = flat.hud().needs.hunger;
+    expect(useComedy.getState().answer(run.runId, choice.kind)).toBe(true);
+    flat.run(1);
+    expect(useLarder.getState().meals).toHaveLength(0);
+    expect(flat.hud().needs.hunger).toBeGreaterThan(before + 15);
+  });
+});

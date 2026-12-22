@@ -54,6 +54,7 @@ import type { Motion } from '../scene/CharacterRig.tsx';
 import type { InputSource } from '../input/useInput.ts';
 import { useGameStore } from '../game/store.ts';
 import { debugHour } from '../perf/stats.ts';
+import { LatePlayer } from '../perf/LatePlayer.tsx';
 import { AdaptiveQuality } from '../perf/AdaptiveQuality.tsx';
 import { LetGoOfCanvas } from '../perf/LetGoOfCanvas.tsx';
 import { StreetCostProbe } from './StreetCostProbe.tsx';
@@ -656,15 +657,17 @@ export function StreetScene({
           /* His fur under a sky, not the flat's room light; home from the coast, sunburnt (`characterEnv.ts`). */
           <CharacterEnvIntensity value={OUTDOOR_ENV_INTENSITY}>
             <CharacterSunburn value={sunburnt ? SUNBURN_TINT.amount : 0}>
-              <LocalPlayer
-                characterId={characterId}
-                start={start}
-                arrivals={arrivals}
-                obstacles={MARKET_ROW_OBSTACLES}
-                input={walking}
-                onMove={onMove}
-                rideRef={ride}
-              />
+              <LatePlayer>
+                <LocalPlayer
+                  characterId={characterId}
+                  start={start}
+                  arrivals={arrivals}
+                  obstacles={MARKET_ROW_OBSTACLES}
+                  input={walking}
+                  onMove={onMove}
+                  rideRef={ride}
+                />
+              </LatePlayer>
             </CharacterSunburn>
           </CharacterEnvIntensity>
         )}

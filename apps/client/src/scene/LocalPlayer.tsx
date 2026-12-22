@@ -181,6 +181,8 @@ export function LocalPlayer({
     motion.current.speed = 0;
     motion.current.action = null;
     motion.current.rest = null;
+    /* The way he faces goes with where he is: `onMove` moves the camera's aim, and an arrival reads both. */
+    playerFacing.radians = at.facing;
     onMove?.(state.current, 0);
   }, [arrivals, onMove]);
 

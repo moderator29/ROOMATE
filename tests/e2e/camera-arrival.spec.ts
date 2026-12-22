@@ -180,3 +180,39 @@ test('walking ends the first look at once', async ({ page }, testInfo) => {
     held += Math.min((seen[i]?.at ?? 0) - (seen[i - 1]?.at ?? 0), LONGEST_FRAME_MS);
   expect(held, 'the hold was cut short').toBeLessThan(HOLD_MS);
 });
+
+test('turning the phone does not start the first look again', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'phone-upright', 'It turns the one page both ways.');
+  test.setTimeout(170_000);
+  await arrive(page);
+  const from = (await samples(page)).length - 1;
+  /* In the middle of the hold. */
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.waitForFunction(
+    () => (window as unknown as { __look: { look: number }[] }).__look.at(-1)?.look === 0,
+    undefined,
+    { timeout: 120_000, polling: 100 },
+  );
+  const seen = (await samples(page)).slice(from);
+  let held = 0;
+  for (let i = 1; i < seen.length; i += 1) {
+    expect(seen[i]?.look ?? 0).toBeLessThanOrEqual((seen[i - 1]?.look ?? 0) + 1e-6);
+    if ((seen[i]?.look ?? 0) >= 1)
+      held += Math.min((seen[i]?.at ?? 0) - (seen[i - 1]?.at ?? 0), LONGEST_FRAME_MS);
+  }
+  expect(held, 'one hold, not two').toBeLessThan(HOLD_MS * 1.25);
+  /* And after it is over. */
+  const yaw = seen.at(-1)?.yaw ?? 0;
+  const over = from + seen.length;
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForFunction(
+    (count) => (window as unknown as { __look: unknown[] }).__look.length > count + 10,
+    over,
+    { timeout: 60_000, polling: 100 },
+  );
+  for (const s of (await samples(page)).slice(over)) {
+    expect(s.look).toBe(0);
+    expect(Math.abs(s.yaw - yaw)).toBeLessThan(2);
+  }
+  console.log(`held ${String(Math.round(held))} ms across the turn`);
+});

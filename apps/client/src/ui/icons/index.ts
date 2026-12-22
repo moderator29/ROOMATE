@@ -10,6 +10,8 @@
 import * as Lucide from 'lucide-react';
 import { familyIcon } from './family.tsx';
 
+export { Coins } from './coin.ts';
+
 export type { LucideIcon as IconComponent } from 'lucide-react';
 export { ICON_DEFAULT, ICON_STEPS, familyStroke, snapIconSize, type IconStep } from './family.tsx';
 
@@ -83,7 +85,6 @@ export const CloudRain = familyIcon(Lucide.CloudRain);
 export const CloudSnow = familyIcon(Lucide.CloudSnow);
 export const CloudUpload = familyIcon(Lucide.CloudUpload);
 export const Coffee = familyIcon(Lucide.Coffee);
-export const Coins = familyIcon(Lucide.Coins);
 export const Compass = familyIcon(Lucide.Compass);
 export const Cookie = familyIcon(Lucide.Cookie);
 export const CookingPot = familyIcon(Lucide.CookingPot);

@@ -24,6 +24,7 @@ import {
 } from '../../ui/icons/index.ts';
 import { formatCoins, t } from '@roomate/content';
 import { cx } from '../../ui/cx.ts';
+import { IconButton } from '../../kit/index.ts';
 import { SheetHandle, feedback, tap } from '../../ui/index.ts';
 import { motionMs } from '../../ui/motion.ts';
 import { useDismissable } from '../../ui/useDismissable.ts';
@@ -236,77 +237,56 @@ export function Phone(): React.JSX.Element | null {
           {openThread !== undefined &&
           roomGroupId(openThread.id) !== null &&
           !hasEnded(openThread) ? (
-            <button
-              type="button"
-              className={styles.close}
+            <IconButton
+              icon={UserPlus}
+              label={t('phone.invite.title')}
+              feedback="open"
               onClick={() => {
-                feedback('open');
                 openChat({ kind: 'invite', id: openThread.id });
               }}
-              aria-label={t('phone.invite.title')}
-              data-testid="phone-group-add"
-            >
-              <UserPlus size={18} strokeWidth={2} aria-hidden />
-            </button>
+              testId="phone-group-add"
+            />
           ) : null}
           {openThread === undefined ? null : (
-            <button
-              type="button"
-              className={styles.close}
+            <IconButton
+              icon={openThread.muted ? BellOff : Bell}
+              label={openThread.muted ? t('phone.thread.unmute') : t('phone.thread.mute')}
+              pressed={openThread.muted}
+              feedback="select"
               onClick={() => {
-                feedback('select');
                 setMuted(openThread.id, !openThread.muted);
               }}
-              aria-label={openThread.muted ? t('phone.thread.unmute') : t('phone.thread.mute')}
-              aria-pressed={openThread.muted}
-              data-testid="phone-mute"
-            >
-              {openThread.muted ? (
-                <BellOff size={18} strokeWidth={2} aria-hidden />
-              ) : (
-                <Bell size={18} strokeWidth={2} aria-hidden />
-              )}
-            </button>
+              testId="phone-mute"
+            />
           )}
           {app === 'home' ? (
             <>
-              <button
-                type="button"
-                className={styles.close}
+              <IconButton
+                icon={Ear}
+                label={t('phone.app.nosy')}
                 onClick={() => {
-                  tap();
                   goTo('nosy');
                 }}
-                aria-label={t('phone.app.nosy')}
-                data-testid="phone-app-nosy"
-              >
-                <Ear size={18} strokeWidth={2} aria-hidden />
-              </button>
-              <button
-                type="button"
-                className={styles.close}
+                testId="phone-app-nosy"
+              />
+              <IconButton
+                icon={Settings}
+                label={t('hud.settings')}
+                feedback="none"
                 onClick={() => {
                   leave('settings');
                 }}
-                aria-label={t('hud.settings')}
-                data-testid="phone-settings"
-              >
-                <Settings size={18} strokeWidth={2} aria-hidden />
-              </button>
+                testId="phone-settings"
+              />
             </>
           ) : null}
-          <button
-            type="button"
-            className={styles.close}
-            onClick={() => {
-              feedback('none');
-              hide();
-            }}
-            aria-label={t('phone.close')}
-            data-testid="phone-close"
-          >
-            <X size={18} strokeWidth={2} aria-hidden />
-          </button>
+          <IconButton
+            icon={X}
+            label={t('phone.close')}
+            feedback="none"
+            onClick={hide}
+            testId="phone-close"
+          />
         </header>
 
         <div

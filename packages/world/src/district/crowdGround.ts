@@ -276,6 +276,8 @@ function parkedCarBlocks(layout: DistrictLayout): readonly CrowdBlock[] {
 
 /** From the wall to a building's entrance point. */
 const ENTRANCE_OUT_M = 1.1;
+/** How far along the wall from the middle of a door its keeper stands, metres. */
+const BESIDE_DOOR_M = 1.3;
 
 /**
  * A shop that serves the pavement, and never from the middle of it: the clear
@@ -691,7 +693,7 @@ export function crowdGroundFor(layout: DistrictLayout, market?: MarketDef): Crow
       ...anchor(ways, x, z),
       ...hoursOf(building.place),
       /*
-       * In the doorway, which is a pace back the way the shopper came —
+       * Beside the door, so that nobody has to walk round them to go in —
        * unless this is the market hall and its own keeper has gone out to
        * stand at a stall, which is where the trade actually happens.
        */
@@ -699,8 +701,8 @@ export function crowdGroundFor(layout: DistrictLayout, market?: MarketDef): Crow
         ? {}
         : keeperAt(
             building.place,
-            x,
-            z,
+            outside === null ? x + Math.cos(facing) * BESIDE_DOOR_M : x,
+            outside === null ? z - Math.sin(facing) * BESIDE_DOOR_M : z,
             facing,
             outside === null ? 1.6 : Math.hypot(outside.keeper.x - x, outside.keeper.z - z),
           )),

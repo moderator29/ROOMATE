@@ -50,10 +50,12 @@ export const FRONTAGE_AREAS: readonly FrontageArea[] = [
 export const FRONTAGE = {
   /** Pavement top: the district's slab. */
   surfaceY: 0.14,
-  /** Where the shop's strip sits, metres out from the entrance line. */
-  stripOutM: 0.75,
+  /** From the glass to the middle of what a shop puts by its door, metres. */
+  stripM: 0.38,
   /** Kept clear either side of a door, metres along the front. */
   doorClearM: 1.1,
+  /** And either side of a counter, with whoever serves, is served and waits. */
+  counterClearM: 3,
   /** One in this many shopfronts puts out a café terrace; the rest a board or crates. */
   terraceEvery: 3,
   terrace: {

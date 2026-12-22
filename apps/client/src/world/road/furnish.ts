@@ -94,7 +94,10 @@ export function streetPieces(
           out.push({
             id: `${seg.id}-x${ci}-${side}-${at.toFixed(1)}-bollard`,
             kind: 'bollard',
-            at: add(centre, scale(right, side * (seg.halfWidth + KERB.width + 0.25))),
+            at: add(
+              centre,
+              scale(right, side * (seg.halfWidth + KERB.width + STREET_KIT.bollardInM)),
+            ),
             toRoad,
             along: dir,
             classId: seg.cls.id,
@@ -111,7 +114,7 @@ export function streetPieces(
         kind: 'bin',
         at: add(
           points[0] ?? p2(0, 0),
-          scale(right, seg.halfWidth + KERB.width + seg.cls.verge + 0.5),
+          scale(right, seg.halfWidth + KERB.width + seg.cls.verge + STREET_KIT.crossingBinInM),
         ),
         toRoad: scale(right, -1),
         along: dirs[0] ?? p2(1, 0),

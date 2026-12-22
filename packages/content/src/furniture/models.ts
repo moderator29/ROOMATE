@@ -77,7 +77,8 @@ export const FURNITURE_MODELS: Readonly<Partial<Record<ObjectKind, FurnitureMode
   /* Meshy made the leather grey; ref 16's chairs are warm tan. */
   chair: { ...model('rm-dining-chair-leather'), tint: '#c98d5f' },
   armchair: model('rm-armchair-boucle'),
-  'coffee-table': model('rm-coffee-table-round'),
+  /* The black round table read as a hole in the rug from above; this one has a top that takes light. */
+  'coffee-table': model('ph-coffee-table-round-01'),
   'side-table': model('ph-side-table-01'),
   sideboard: model('ph-modern-wooden-cabinet'),
   /* The kit's own low oak unit: the slatted cabinet shimmered under the set. */

@@ -46,6 +46,14 @@ const MOUNT = {
   bedside: 0.5,
 } as const;
 
+/**
+ * Where a new session stands him: in the living room, on the largest patch
+ * of clear floor it has (east of the coffee table, a body's width and more
+ * from everything), looking north-west across the room to the windows.
+ * Radians, 0 facing +Z.
+ */
+export const FLAT_START = { x: 5.45, z: 2.3, facing: (5 * Math.PI) / 4 } as const;
+
 export const FLAT_3B: ApartmentDef = {
   id: 'flat-3b',
   name: 'Flat 3B',
@@ -2991,10 +2999,19 @@ export const FLAT_3B: ApartmentDef = {
     },
   ],
 
+  /*
+   * Where a session opens. The first is the player's (`FLAT_START`); the
+   * rest are the roommates', each where somebody would be of an afternoon and
+   * all on clear floor a body's width from furniture: in front of the sofa,
+   * by the east window, at the kitchen island. The indoor camera looks
+   * north-west, so from the player's spot the first two are in the picture
+   * beyond him with their faces to the lens, and nothing stands between him
+   * and it. They were four spots in the hall, shoulder to shoulder.
+   */
   spawnPoints: [
-    { x: 1.4, z: 2.7 },
-    { x: 2, z: 3.4 },
-    { x: 1.4, z: 1.9 },
-    { x: 2.4, z: 2.2 },
+    { x: FLAT_START.x, z: FLAT_START.z },
+    { x: 3.75, z: 3.08 },
+    { x: 5.35, z: 1.05 },
+    { x: 9.35, z: 2.65 },
   ],
 };

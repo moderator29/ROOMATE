@@ -58,13 +58,13 @@ export const FLAT_SPOTS: Readonly<
     { readonly wide: readonly [number, number]; readonly tall: readonly [number, number] }
   >
 > = {
-  fridge: { wide: [57, 29], tall: [54, 30] },
-  cooker: { wide: [73, 25], tall: [79, 20] },
-  sofa: { wide: [46, 74], tall: [30, 69] },
+  fridge: { wide: [50, 24], tall: [52, 20] },
+  cooker: { wide: [66, 34], tall: [80, 30] },
+  table: { wide: [58, 72], tall: [62, 53] },
 };
 
 /** Who stands at the window before anybody has scrolled: this point of the room is behind the glass. */
-export const FLAT_FIRST = { wide: [52, 45], tall: [46, 52] } as const;
+export const FLAT_FIRST = { wide: [36, 58], tall: [39, 46] } as const;
 
 /** The fifth of the rent: an outline of a raccoon, until somebody moves in. */
 export const YOU = `${AT}/you.webp`;

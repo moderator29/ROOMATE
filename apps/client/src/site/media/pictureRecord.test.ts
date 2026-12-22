@@ -18,8 +18,6 @@ const STATES = ['untouched', 'graded', 'retouched', 'drawing'];
  * gets shorter: take a name off when its clean picture lands, and never add one.
  */
 const AWAITING_A_RESHOOT: readonly string[] = [
-  'stills/flat',
-  'stills/flat-tall',
   'stills/airport',
   'stills/airport-tall',
   'stills/coast',
@@ -30,8 +28,6 @@ const AWAITING_A_RESHOOT: readonly string[] = [
   'landing/facade-tall',
   'landing/wall-night',
   'landing/window-frame',
-  'landing/flat-wide',
-  'landing/flat-tall',
   'landing/news-bosslady',
   'landing/news-upright',
   'landing/news-upright-tall',

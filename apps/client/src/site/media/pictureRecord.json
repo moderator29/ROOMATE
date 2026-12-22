@@ -1,11 +1,11 @@
 {
   "stills/flat": [
-    "retouched",
-    "The Boss's painted brows are switched off. A new shoot replaces it."
+    "graded",
+    "The living room at half past seven in the evening. The bin bag and the fan taken off the set. Cropped at the right and the foot."
   ],
   "stills/flat-tall": [
-    "retouched",
-    "The Boss is darkened and his painted brows are off. A new shoot replaces it."
+    "graded",
+    "The living room at half past seven in the evening. The bin bag and the fan taken off the set. Cropped top and foot."
   ],
   "stills/home": ["graded", "Taken with the mug off the coffee table."],
   "stills/home-tall": ["graded", "Cut from the same frame."],
@@ -49,8 +49,14 @@
   "landing/facade-tall": ["retouched", "As the wide one."],
   "landing/wall-night": ["retouched", "Made from the front of No. 14."],
   "landing/window-frame": ["retouched", "Made from the front of No. 14."],
-  "landing/flat-wide": ["retouched", "The flat's picture, as above."],
-  "landing/flat-tall": ["retouched", "The flat's picture, as above."],
+  "landing/flat-wide": [
+    "graded",
+    "The living room at half past seven in the evening. The bin bag and the fan taken off the set. Cropped at the right and the foot."
+  ],
+  "landing/flat-tall": [
+    "graded",
+    "The living room at half past seven in the evening. The bin bag and the fan taken off the set. Not cropped."
+  ],
   "landing/news-bosslady": ["retouched", "Cut from the wide hero."],
   "landing/news-upright": ["retouched", "Drawn phones showing the flat's picture."],
   "landing/news-upright-tall": ["retouched", "As the wide one."],

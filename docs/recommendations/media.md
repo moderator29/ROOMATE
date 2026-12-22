@@ -20,3 +20,23 @@
 | 12  | **Ask in the game.** The guide's search and answers inside the pause menu.                                                        | Help where the trouble is.                                      | medium | Next                              |
 | 13  | **"Did this fix it?"** One tap under each fault.                                                                                  | We learn which answer is bad.                                   | small  | Founder: a yes to counting taps   |
 | 14  | **Every picture re-shot with one command.** The cameras are written down, so a better model means a better site the same day.     | The site never shows an older game than the one people play.    | medium | Next: shooting works, not one key |
+
+## What is retouched in the site's pictures
+
+Every picture starts as a frame of the game's own models, clips and lighting. These things were changed for the picture, so nobody mistakes them for what the game draws today.
+
+**Hero, wide and tall**
+
+- The sky is brightened and the whole picture is colour graded.
+- Traffic, banners, boards and passers-by are left out.
+- The snow in front is placed by the photographer. In the wide picture its heap was then raised and widened by hand, its edge broken and shaded, and a shadow from it laid on the street, so the words stand on snow.
+- The contact shadows under the feet are drawn: soft discs in the scene, then darker and tighter by hand.
+- The Boss has the game's painted brows switched off, and his fur darkened towards his approved sheet. The game shows him paler, with light brows, until his face is fixed there.
+
+**The front of No. 14**
+
+- The windows are retouched and the lamp is turned up. Lane landing graded it again for morning light and made the night wall and the window frame from it.
+
+**The flat**
+
+- Cropped and colour graded.

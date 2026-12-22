@@ -28,8 +28,8 @@
 
 .thingAt {
   position: absolute;
-  right: 24%;
-  bottom: 16%;
+  right: calc(50% - 26px);
+  bottom: 34%;
   width: 1px;
   height: 1px;
 }
@@ -38,9 +38,9 @@
 .bubble {
   composes: body from '../../kit/type.module.css';
   position: absolute;
-  top: calc(64px + env(safe-area-inset-top));
+  top: calc(74px + env(safe-area-inset-top));
   right: var(--rm-gutter);
-  max-width: min(48%, 260px);
+  max-width: min(45%, 260px);
   margin: 0;
   padding: var(--rm-sp-2) var(--rm-sp-3);
   border-radius: var(--rm-r-m);
@@ -48,6 +48,7 @@
   color: var(--rm-text);
   font-weight: var(--rm-fw-strong);
   line-height: 1.3;
+  text-wrap: balance;
   transform-origin: 0 40%;
   animation: speak var(--rm-dur-enter) var(--rm-ease-out) both;
 }

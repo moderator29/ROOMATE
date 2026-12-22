@@ -101,7 +101,20 @@ for (const [width, height] of SIZES) {
     if (width === 390 && process.env['SHOP_FRAMES'] !== undefined) {
       await page.getByTestId('shop-buy-tinned-fish').scrollIntoViewIfNeeded();
       await page.getByTestId('shop-buy-tinned-fish').click();
-      for (let at = 0; at < 6; at += 1) await shoot(`tap-${String(at)}`);
+      /* The shelf's half of a tap: up, over and down again, held at each. */
+      const picked = page.locator('[data-testid="shop-item-tinned-fish"] img').last();
+      for (const ms of [90, 180, 420]) {
+        await picked.evaluate((thing, at) => {
+          for (const one of thing.getAnimations()) {
+            one.pause();
+            one.currentTime = at;
+          }
+        }, ms);
+        await shoot(`tap-${String(ms)}`);
+      }
+      await picked.evaluate((thing) => {
+        for (const one of thing.getAnimations()) one.finish();
+      });
       /* Held still from its first moment, so a software-drawn frame catches the flight. */
       await page.evaluate(`{
         const play = Element.prototype.animate;
@@ -128,8 +141,9 @@ for (const [width, height] of SIZES) {
       await expect(flight).toHaveCount(0);
       await shoot('sold');
       await page.getByRole('tab', { name: 'For the flat' }).click();
-      await page.getByTestId('shop-buy-laundry-basket').click();
       await drawn(page);
+      await page.getByTestId('shop-buy-laundry-basket').click();
+      for (let at = 0; at < 4; at += 1) await shoot(`refused-${String(at)}`);
       await page.waitForTimeout(900);
       await shoot('shop-flat');
     }

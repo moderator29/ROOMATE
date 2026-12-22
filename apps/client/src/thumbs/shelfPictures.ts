@@ -49,6 +49,8 @@ const YAW = { good: -0.42, furniture: 0.55 } as const;
 export const BOARD = { top: 26, edge: 13 } as const;
 /** How far up from the front of the board a thing's middle stands. */
 const STANDS_AT = 12;
+/** The strip light over a shelf: how far down from its top, and how thick, in page pixels. */
+const STRIP = { at: 7, thick: 4 } as const;
 /** What share of its place the tallest and the widest thing on a shelf may fill. */
 const FILLS_UP = 0.94;
 const FILLS_ACROSS = 0.86;
@@ -88,7 +90,7 @@ export function shelfScale(itemIds: readonly string[], slot: ShelfSlot): number 
     if (seen === undefined) return [];
     return [
       (slot.width * FILLS_ACROSS) / seen.wide,
-      ((slot.height - STANDS_AT) * FILLS_UP) / seen.tall,
+      ((slot.height - STANDS_AT - STRIP.at - STRIP.thick) * FILLS_UP) / seen.tall,
     ];
   });
   /* Whole steps, so a picture is found again when a shelf is laid out anew. */
@@ -273,9 +275,6 @@ export function shopWall(): string | null {
   return wall;
 }
 
-/** The strip light over a shelf: how far down from its top, and how thick, in page pixels. */
-const STRIP = { at: 7, thick: 4 } as const;
-
 /** The strip light and what it does to the wall under it, for the back of a bay. */
 function stripLight(above: number): CanvasTexture | null {
   const sheet = document.createElement('canvas');
@@ -285,8 +284,8 @@ function stripLight(above: number): CanvasTexture | null {
   if (pen === null) return null;
   const from = (STRIP.at + STRIP.thick) * DENSITY;
   const fall = pen.createLinearGradient(0, from, 0, sheet.height * 0.94);
-  fall.addColorStop(0, 'rgba(255, 240, 208, 0.42)');
-  fall.addColorStop(0.35, 'rgba(255, 240, 208, 0.17)');
+  fall.addColorStop(0, 'rgba(255, 240, 208, 0.26)');
+  fall.addColorStop(0.35, 'rgba(255, 240, 208, 0.1)');
   fall.addColorStop(1, 'rgba(255, 240, 208, 0)');
   pen.fillStyle = fall;
   pen.fillRect(0, from, 8, sheet.height - from);

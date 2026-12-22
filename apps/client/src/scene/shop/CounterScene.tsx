@@ -40,8 +40,8 @@ import { SHOP_FILL, SHOP_KEY, SHOP_PAINT, oakBoards, painted } from './shopSet.t
 const TOP = 0.6;
 const SET = {
   counter: { width: 4.4, depth: 0.58, thick: 0.045 },
-  keeper: [-0.27, 0.12, -0.47] as const,
-  thingX: 0.17,
+  keeper: [-0.46, 0.12, -0.47] as const,
+  thingX: 0.1,
   wall: -0.98,
   shelf: { depth: 0.2, thick: 0.026, at: 0.76 },
   lamp: [0.02, 1.66, -0.1] as const,
@@ -50,12 +50,15 @@ const SET = {
 const EDGE = SET.counter.depth / 2;
 const REACH = 0.05;
 /**
- * Where the eye stands: over the player's own side of the counter, close and
- * wide, so the thing between them is near and the keeper is a whole raccoon.
+ * Where the eye stands: over the player's own side of the counter, back far
+ * enough that his ears clear the header and both paws are on the wood.
  */
-const EYE = { from: [-0.02, 1.02, 1.36] as const, at: [-0.02, 0.865, 0] as const, fov: 41 };
+const EYE = { from: [-0.02, 1.04, 1.53] as const, at: [-0.02, 0.87, 0] as const, fov: 48 };
 /** Narrower than this the eye steps back, so he and the thing still fit across. */
 const NARROW = 1.24;
+
+/** Wider than this there is empty wall to the left of him. */
+const WIDE_ROOM = 1.6;
 
 /** What he keeps at his back, left to right. All of it is on sale below. */
 const STOCK: readonly (readonly [id: string, x: number])[] = [
@@ -320,9 +323,54 @@ function Notice(): React.JSX.Element | null {
   }, []);
   if (paper === null) return null;
   return (
-    <mesh position={[-0.4, TOP + 0.074, 0.2]} rotation={[-0.14, 0.32, 0]} castShadow>
+    <mesh position={[0.5, TOP + 0.074, 0.16]} rotation={[-0.14, -0.36, 0]} castShadow>
       <planeGeometry args={[0.12, 0.15]} />
       <meshStandardMaterial map={paper} roughness={0.9} side={2} />
+    </mesh>
+  );
+}
+
+/** The one rule of the house, stencilled across the front of the counter. */
+function HouseRule(): React.JSX.Element | null {
+  const [paint, setPaint] = useState<CanvasTexture | null>(null);
+  useEffect(() => {
+    let live = true;
+    let made: CanvasTexture | null = null;
+    void document.fonts
+      .load('800 80px "Mona Sans"')
+      .then(() => {
+        const sheet = document.createElement('canvas');
+        sheet.width = 1024;
+        sheet.height = 128;
+        const pen = sheet.getContext('2d');
+        if (pen === null || !live) return;
+        pen.fillStyle = SHOP_PAINT.paper;
+        pen.textAlign = 'center';
+        pen.textBaseline = 'middle';
+        pen.font = '800 84px "Mona Sans"';
+        pen.fillText('You sniff it, you buy it.', 512, 68, 1000);
+        made = new CanvasTexture(sheet);
+        made.colorSpace = SRGBColorSpace;
+        made.anisotropy = 4;
+        setPaint(made);
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+      made?.dispose();
+    };
+  }, []);
+  if (paint === null) return null;
+  return (
+    <mesh position={[-0.02, 0.42, EDGE - 0.028]}>
+      <planeGeometry args={[1.04, 0.13]} />
+      <meshStandardMaterial
+        map={paint}
+        roughness={0.8}
+        transparent
+        opacity={0.86}
+        depthWrite={false}
+      />
     </mesh>
   );
 }
@@ -331,6 +379,8 @@ function Notice(): React.JSX.Element | null {
 function Neon({ still }: { readonly still: boolean }): React.JSX.Element | null {
   const [sign, setSign] = useState<CanvasTexture | null>(null);
   const glass = useRef<MeshBasicMaterial>(null);
+  /* Where there is wall to spare it hangs the other side of him, clear of what he says. */
+  const wide = useThree((state) => state.size.width / state.size.height > WIDE_ROOM);
   useEffect(() => {
     let live = true;
     let made: CanvasTexture | null = null;
@@ -379,7 +429,7 @@ function Neon({ still }: { readonly still: boolean }): React.JSX.Element | null 
   });
   if (sign === null) return null;
   return (
-    <mesh position={[0.42, 1.16, SET.wall + 0.03]}>
+    <mesh position={[wide ? -1.22 : 0.42, wide ? 1.24 : 1.16, SET.wall + 0.03]}>
       <planeGeometry args={[0.58, 0.16]} />
       <meshBasicMaterial ref={glass} map={sign} transparent depthWrite={false} toneMapped={false} />
     </mesh>
@@ -463,10 +513,10 @@ const CLIP_OF: Readonly<Record<KeeperMood, StageClip>> = {
 };
 /** Radians he is turned by: to the player, to the thing, to the player again. */
 const TURN_OF: Readonly<Record<KeeperMood, number>> = {
-  waiting: -0.05,
-  fetching: 0.3,
-  selling: 0.1,
-  refusing: -0.05,
+  waiting: 0.3,
+  fetching: 0.55,
+  selling: 0.4,
+  refusing: 0.3,
 };
 
 /** Turns him to what he is doing. A no is a shake of the head: twice, and done. */
@@ -543,6 +593,7 @@ export function CounterScene({
         <Stocked key={id} itemId={id} x={x} />
       ))}
       <Notice />
+      <HouseRule />
       <Neon still={still} />
       <Lamp still={still} />
       {itemId === null ? null : (

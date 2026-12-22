@@ -133,6 +133,7 @@
   padding: 0 2px;
   border-radius: var(--rm-r-s);
   background: var(--rm-surface-raised);
+  color: var(--rm-text);
   box-shadow: var(--rm-e-1);
   transition:
     translate var(--rm-dur-base) var(--rm-ease-out),

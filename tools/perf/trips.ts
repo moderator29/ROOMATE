@@ -51,6 +51,9 @@ const COUNT = `(async () => {
     textures: now?.gpuTextures, geometries: now?.gpuGeometries, programs: now?.programs, heapMB: Math.round(performance.memory.usedJSHeapSize / 1e6) };
 })()`;
 
+/** How long a place is waited for before turning round. Short, it leaves in the middle of loading. */
+const patience = Number(flag('patience') ?? '60');
+
 const go = (where: 'street' | 'home'): string => `(async () => {
   const { usePlace, street, load } = window.__trip;
   const at = usePlace.getState();
@@ -61,7 +64,7 @@ const go = (where: 'street' | 'home'): string => `(async () => {
   const spent = { files: 0, shaders: 0 };
   let last = began;
   await new Promise((r) => setTimeout(r, 50));
-  while (performance.now() - began < 60000) {
+  while (performance.now() - began < ${patience * 1000}) {
     const { stage } = load.getState();
     const now = performance.now();
     if (stage === 'ready' && now - began > 400) break;

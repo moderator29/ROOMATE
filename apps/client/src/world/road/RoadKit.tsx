@@ -2,7 +2,7 @@
  * A road network, drawn: the road kit's one entry point for a scene.
  *
  * Give it a `RoadNetwork` (content data) and it lays out, builds and draws
- * the whole thing, a few tiles for each of its seven materials. Lights on the road
+ * the whole thing, one batch of tiles for each of its seven materials. Lights on the road
  * (streetlamps, signal heads, shop fronts) are handed in as plain points
  * and reach the road's materials through `useRoadLights`, not as scene
  * lights, so a street of thirty lamps costs no more draw calls than a street
@@ -11,9 +11,9 @@
 
 import { useEffect, useMemo } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { Color } from 'three';
+import { type BufferGeometry, Color } from 'three';
 import { ROAD_LIGHTS, type RoadNetwork } from '@roomate/content';
-import { stillCaster } from '../../render/stillCasters.ts';
+import { TileBatch } from '../../render/TileBatch.tsx';
 import { buildRoadGeometry, type RoadPart } from './buildRoad.ts';
 import { layoutRoads, type RoadLayout } from './layout.ts';
 import { nearestLights } from './nearestLights.ts';
@@ -30,6 +30,8 @@ const ORDER: readonly RoadPart[] = [
   'paving',
   'tactile',
 ];
+
+const NO_TILES: readonly BufferGeometry[] = [];
 
 /** The layout for a network, memoised on the network object. */
 export function useRoadLayout(network: RoadNetwork): RoadLayout {
@@ -58,18 +60,15 @@ export function RoadKit({
   );
   return (
     <group>
-      {ORDER.flatMap((part) =>
-        (geometries[part] ?? []).map((tile) => (
-          <mesh
-            key={tile.id}
-            ref={stillCaster}
-            geometry={tile}
-            material={materials[part]}
-            receiveShadow
-            castShadow={CASTS.has(part)}
-          />
-        )),
-      )}
+      {ORDER.map((part) => (
+        <TileBatch
+          key={part}
+          tiles={geometries[part] ?? NO_TILES}
+          material={materials[part]}
+          receiveShadow
+          castShadow={CASTS.has(part)}
+        />
+      ))}
     </group>
   );
 }

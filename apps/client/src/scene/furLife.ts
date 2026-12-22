@@ -28,7 +28,7 @@ import {
   type Object3D,
 } from 'three';
 import { FUR_LIFE } from '@roomate/content';
-import { bindPlace, tailOnHips } from './tailWeights.ts';
+import { bindPlace, mendWeights } from './tailWeights.ts';
 
 const ATTRIBUTE = 'roomateFur';
 
@@ -204,7 +204,7 @@ export function injectFur(
  */
 export function installFur(root: Object3D, key: string): FurUniforms | null {
   let uniforms: FurUniforms | null = null;
-  tailOnHips(root);
+  mendWeights(root);
   root.traverse((node) => {
     if (uniforms !== null || !(node instanceof SkinnedMesh)) return;
     /* `instanceof` narrows to SkinnedMesh<any>; name the plain type. */
@@ -278,7 +278,7 @@ export function followFur(far: SkinnedMesh, full: Material | Material[]): void {
  * the processor (the far crowd, a test). Hangs the tail off the hips first.
  */
 export function tuckedPositions(mesh: SkinnedMesh): BufferAttribute | null {
-  tailOnHips(mesh);
+  mendWeights(mesh);
   const hips = bindPlace(mesh, /Hips$/);
   if (hips === null) return null;
   const { geometry } = mesh;

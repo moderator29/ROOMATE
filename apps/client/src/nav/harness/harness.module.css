@@ -38,7 +38,7 @@
   }
 }
 
-/* The `drive-map` slot, as drawn at `75536201`. */
+/* The `drive-map` slot: upright as drawn at `75536201`; sideways as this lane asks for it. */
 .driveSlot {
   position: absolute;
   z-index: 2;
@@ -57,14 +57,14 @@
     top: calc(var(--safe-top) + 52px);
     right: calc(var(--safe-right) + 12px);
     left: auto;
-    width: 128px;
-    height: 176px;
+    width: 228px;
+    height: 98px;
   }
 }
 
 @media (orientation: landscape) and (max-height: 370px) {
   .driveSlot {
     width: 100px;
-    height: 148px;
+    height: 92px;
   }
 }

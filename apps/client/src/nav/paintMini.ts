@@ -25,7 +25,10 @@ export interface MiniFrame {
   readonly foot: number;
   readonly sheet: GroundSheet | null;
   readonly tokens: MapTokens;
+  /** From the player himself, whether or not he is on it. */
   readonly way: readonly GuidePoint[];
+  /** The walk from the bay to the door, dotted. */
+  readonly onward: readonly GuidePoint[];
   readonly end: GuidePoint | null;
   readonly cars: readonly (GuidePoint & { readonly heading: number })[];
   readonly driving: boolean;
@@ -86,6 +89,23 @@ export function wayLeft(points: readonly GuidePoint[], along: number): readonly 
   return points.slice(-1);
 }
 
+/** What is left of a way, drawn from where he really is: there is always a line back to it. */
+export function wayFrom(
+  at: GuidePoint,
+  points: readonly GuidePoint[],
+  along: number,
+): readonly GuidePoint[] {
+  return points.length === 0 ? [] : [{ x: at.x, z: at.z }, ...wayLeft(points, along)];
+}
+
+function trace(ctx: CanvasRenderingContext2D, line: readonly GuidePoint[]): void {
+  ctx.beginPath();
+  line.forEach((point, k) => {
+    if (k === 0) ctx.moveTo(point.x, point.z);
+    else ctx.lineTo(point.x, point.z);
+  });
+}
+
 export function paintMini(ctx: CanvasRenderingContext2D, frame: MiniFrame): void {
   const { size, ratio, at, bearing, pxPerM, drop, sheet } = frame;
   const half = size / 2;
@@ -101,14 +121,21 @@ export function paintMini(ctx: CanvasRenderingContext2D, frame: MiniFrame): void
   ctx.translate(-at.x, -at.z);
   if (sheet !== null)
     ctx.drawImage(sheet.picture, sheet.minX, sheet.minZ, sheet.width, sheet.depth);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  if (frame.onward.length > 1) {
+    trace(ctx, frame.onward);
+    ctx.setLineDash([0, 6 / pxPerM]);
+    ctx.strokeStyle = tokens.routeCase;
+    ctx.lineWidth = 6.5 / pxPerM;
+    ctx.stroke();
+    ctx.strokeStyle = tokens.route;
+    ctx.lineWidth = 4 / pxPerM;
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
   if (frame.way.length > 1) {
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.beginPath();
-    frame.way.forEach((point, k) => {
-      if (k === 0) ctx.moveTo(point.x, point.z);
-      else ctx.lineTo(point.x, point.z);
-    });
+    trace(ctx, frame.way);
     const width = frame.driving ? 6 : 4.5;
     ctx.strokeStyle = tokens.routeCase;
     ctx.lineWidth = (width + 4) / pxPerM;

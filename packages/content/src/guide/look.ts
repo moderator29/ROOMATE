@@ -11,12 +11,14 @@ export const MINI_MAP = {
   reachM: { foot: 42, drive: 62 },
   /** Indoors a room fills it: metres either side of him, at most. */
   roomReachM: 7,
-  /** Pixels at the foot of the on-foot map that the next turn is written over. */
+  /** Pixels at the foot of a square map that the next turn is written over. */
   stripPx: 24,
+  /** Taller than this for its width, the words go under the map; wider than this, beside it. */
+  shape: { tall: 1.2, wide: 1.5 },
   /** Marks keep this far in from the map's edge, clear of its round corners. */
   insetPx: 12,
   /** At the wheel the car sits this share of the size below the middle: more road ahead. */
-  aheadShare: { foot: 0, drive: 0.2 },
+  aheadShare: { foot: 0, drive: 0.28 },
   /** Frames a second. A map does not need the game's own rate. */
   fps: { foot: 15, drive: 24 },
   /** How quickly the map swings round to a new heading, a second. */
@@ -62,15 +64,31 @@ export const GUIDE_PRINTS = {
   liftM: 0.012,
 } as const;
 
-/** At the wheel, worn gold chevrons down the lane. */
-export const GUIDE_CHEVRONS = {
-  everyM: 4.2,
-  sizeM: 1.5,
-  startM: 6,
-  aheadM: 90,
-  easeM: 12,
+/**
+ * At the wheel, one soft gold ribbon on the road from the bumper into the
+ * turn. Thin enough that the road's own paint is read through it.
+ */
+export const GUIDE_RIBBON = {
+  widthM: 0.95,
   colour: '#ffc02e',
-  opacity: 0.8,
+  /** Over one: it is lit by the street, and has to show in the shade and by night. */
+  lift: 1.9,
+  /** How strong it is at its strongest, which is at a turn, and the share of that elsewhere. */
+  opacity: 0.74,
+  plain: 0.5,
+  turnFromM: 20,
+  turnPastM: 9,
+  /** The middle of the car to its bumper. */
+  noseM: 2.4,
+  /** It has come into the lane by this far ahead. */
+  joinM: 7,
+  stepM: 0.7,
+  reachM: 70,
+  /** Fades out over this much at its reach, and over this much at a bay. */
+  easeM: 24,
+  endM: 2.4,
+  /** The most points it is ever made of. */
+  spots: 104,
 } as const;
 
 /** The pin over the door he is going to, ruled by the screen it is seen on. */
@@ -98,8 +116,11 @@ export const GUIDE_DOOR = {
   heightM: 2.5,
   colour: '#ffcf6a',
   opacity: 0.55,
-  /** From nothing at the first to full at the second, metres from it. */
-  fromM: 3.6,
+  /** Seen from down the street, so the prints lead to a light: from nothing at the first metres to this share. */
+  farM: 34,
+  farShare: 0.5,
+  /** And from that share to full, metres from it. */
+  fromM: 9,
   fullM: 2,
 } as const;
 

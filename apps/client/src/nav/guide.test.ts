@@ -1,7 +1,7 @@
 /** The guide's wiring: the shared pin, the way out of a room, and the map's own geometry. */
 
 import { afterEach, describe, expect, test } from 'vitest';
-import { GUIDE_PRINTS, HOME_UNIT, SEED_DISTRICT, TOWER_QUAY } from '@roomate/content';
+import { GUIDE_PRINTS, GUIDE_RIBBON, HOME_UNIT, SEED_DISTRICT, TOWER_QUAY } from '@roomate/content';
 import { lineIsClear, secondsUntilWalk, startFollowing } from '@roomate/sim';
 import { MARKET_ROW_LAYOUT } from '../world/marketRowLayout.ts';
 import { usePin } from '../map/pins.ts';
@@ -11,8 +11,9 @@ import { feedDrive } from './driveFeed.ts';
 import { lendPose, poseNow } from './guidePose.ts';
 import { guideNow, guideToPin, useGuide } from './guideStore.ts';
 import { footfallsOf, printsShown } from './prints.ts';
-import { sayStep } from './MiniMap.tsx';
-import { placeOn, wayLeft } from './paintMini.ts';
+import { fitOf, sayStep } from './MiniMap.tsx';
+import { placeOn, wayFrom, wayLeft } from './paintMini.ts';
+import { ribbonOf } from './ribbon.ts';
 import { lendSignalClock } from './signalClock.ts';
 import { steerAlong } from './steer.ts';
 import { planFrom } from './useGuideFollower.ts';
@@ -247,4 +248,56 @@ describe('at the lights on Market Row', () => {
     giveBack();
     expect(crossingAhead()?.says).toBe('look');
   });
+});
+
+describe('the ribbon on the road', () => {
+  const lane = [
+    { x: 0, z: 0 },
+    { x: 0, z: 60 },
+    { x: 40, z: 60 },
+  ];
+  const { noseM, stepM, reachM, spots } = GUIDE_RIBBON;
+
+  test('starts at the bumper, keeps to the way, and is brightest at the turn', () => {
+    const ribbon = ribbonOf({ x: 1, z: 25, facing: 0 }, lane, 25, [60]);
+    expect(ribbon[0]?.x).toBeCloseTo(1);
+    expect(ribbon[0]?.z).toBeCloseTo(25 + noseM);
+    expect(ribbon.length).toBeLessThanOrEqual(spots);
+    expect((ribbon.length - 1) * stepM).toBeLessThanOrEqual(reachM);
+    for (const spot of ribbon.filter((one) => one.z > 33 && one.z < 59))
+      expect(spot.x).toBeCloseTo(0, 1);
+    const brightest = ribbon.reduce((best, one) => (one.strength > best.strength ? one : best));
+    expect(Math.hypot(brightest.x, brightest.z - 60)).toBeLessThan(4);
+    expect(ribbon.at(-1)?.strength).toBeLessThan(0.05);
+  });
+
+  test('past the end it lies behind the car, and never under it', () => {
+    const ribbon = ribbonOf({ x: 40, z: 60, facing: Math.PI / 2 }, lane.slice(0, 2), 60, []);
+    expect(ribbon.length).toBeGreaterThan(5);
+    for (const spot of ribbon)
+      expect(Math.hypot(spot.x - 40, spot.z - 60)).toBeGreaterThan(noseM - 0.01);
+  });
+});
+
+test('the map fits its box: words over a square, under it when tall, beside it when wide', () => {
+  expect(fitOf(96, 96)).toEqual({ size: 96, layout: 'over' });
+  expect(fitOf(144, 192)).toEqual({ size: 144, layout: 'under' });
+  expect(fitOf(228, 98)).toEqual({ size: 98, layout: 'beside' });
+  expect(fitOf(100, 92)).toEqual({ size: 100, layout: 'over' });
+});
+
+test('the line starts at the player, and runs back to the end once he is past it', () => {
+  const line = [
+    { x: 0, z: 0 },
+    { x: 0, z: 10 },
+  ];
+  expect(wayFrom({ x: 2, z: 4 }, line, 4)).toEqual([
+    { x: 2, z: 4 },
+    { x: 0, z: 4 },
+    { x: 0, z: 10 },
+  ]);
+  expect(wayFrom({ x: 3, z: 16 }, line, 10)).toEqual([
+    { x: 3, z: 16 },
+    { x: 0, z: 10 },
+  ]);
 });

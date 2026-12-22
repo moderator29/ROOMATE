@@ -46,9 +46,9 @@ export function pressedTextures(kind: 'foot' | 'drive'): PressedTextures | null 
   drawGlow(cover.ctx, CELL);
   cover.ctx.restore();
 
-  /* The press, softened: a paw does not leave a cut edge. */
+  /* The press, softened: a paw does not leave a cut edge. The ribbon lies flat. */
   height.ctx.filter = 'blur(3px)';
-  drawMark(height.ctx, CELL, kind);
+  if (kind === 'foot') drawMark(height.ctx, CELL, kind);
   const from = height.ctx.getImageData(0, 0, CELL * 2, CELL);
   const to = lean.ctx.createImageData(CELL * 2, CELL);
   const deep = (x: number, y: number): number => {

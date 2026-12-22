@@ -139,7 +139,8 @@ describe('at the wheel', () => {
       driveRoute(must(net), { x: -60, z: 1.7, facing: Math.PI / 2 }, { x: -9, z: 45 }),
     );
     expect(route.turns.map((turn) => turn.way)).toEqual(['right']);
-    expect(route.park.x).toBeCloseTo(-4.6);
+    /* In the bay, its flank just inside the line and the snow side left free. */
+    expect(route.park.x).toBeCloseTo(-(3.4 + 0.1 + 1.85 / 2));
     expect(route.park.facing).toBeCloseTo(0);
     expect(stepsOf(AREA, route, 'The Shed').map((step) => step.say)).toEqual(['right', 'park']);
     expect(must(stepsOf(AREA, route, null)[0])).toMatchObject({

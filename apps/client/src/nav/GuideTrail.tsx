@@ -1,7 +1,7 @@
 /**
  * The way, on the ground itself: his own prints pressed into the paving a few
- * steps ahead of him, worn gold chevrons down the lane at the wheel, a pin
- * over the door he is going to, and the door lit as he reaches it.
+ * steps ahead of him, one soft gold ribbon from the bumper round the turn at
+ * the wheel, a pin over the door he is going to, and a light on that door.
  *
  * Mounted inside the street's canvas as `<GuideTrail />`. It asks for nothing:
  * the way comes from the guide's store. Nothing is built until a way has been
@@ -31,11 +31,11 @@ import {
   type Camera,
 } from 'three';
 import {
-  GUIDE_CHEVRONS,
   GUIDE_DOOR,
   GUIDE_HAND,
   GUIDE_MARKER,
   GUIDE_PRINTS,
+  GUIDE_RIBBON,
   GUIDE_WALK,
   KERB,
 } from '@roomate/content';
@@ -44,21 +44,16 @@ import { MAP_DAY } from '../map/draw/colours.ts';
 import { seasonNow } from '../world/winter/season.ts';
 import { guidePlan } from './areas.ts';
 import { crossingAhead } from './crossingAhead.ts';
-import { poseNow } from './guidePose.ts';
+import { poseNow, type GuidePose } from './guidePose.ts';
 import { guideNow, useGuide, type GuideDoor } from './guideStore.ts';
 import { drawDoorLight, drawHand, drawPin } from './marks.ts';
 import { wayLeft } from './paintMini.ts';
 import { PRINT_CELL, pressedTextures } from './pressed.ts';
-import {
-  chevronsShown,
-  footfallsOf,
-  printsShown,
-  type Footfall,
-  type ShownPrint,
-} from './prints.ts';
+import { footfallsOf, printsShown, type Footfall, type ShownPrint } from './prints.ts';
+import { ribbonOf } from './ribbon.ts';
 
-/** Quads the one mesh can hold: the prints, the glow, or the chevrons. */
-const MOST = 32;
+/** Quads the one mesh can hold: the prints and the glow, or the ribbon. */
+const MOST = GUIDE_RIBBON.spots;
 /** How fast a mark comes and goes, a second. */
 const EASE_RATE = 9;
 const RED = '#c8322b';
@@ -90,7 +85,7 @@ function painted(size: number, draw: (ctx: CanvasRenderingContext2D) => void): C
 const WET = new Color(GUIDE_PRINTS.wet.colour);
 const SNOW = new Color(GUIDE_PRINTS.snow.colour);
 const GLOW = new Color(GUIDE_PRINTS.glow.colour).multiplyScalar(GUIDE_PRINTS.glow.lift);
-const GOLD = new Color(GUIDE_CHEVRONS.colour);
+const GOLD = new Color(GUIDE_RIBBON.colour).multiplyScalar(GUIDE_RIBBON.lift);
 
 class Trail {
   readonly group = new Group();
@@ -103,6 +98,7 @@ class Trail {
   private route: GuideRoute | null = null;
   private falls: readonly Footfall[] = [];
   private roads: readonly boolean[] = [];
+  private turns: readonly number[] = [];
   private door: GuideDoor | null = null;
   private end: GuidePoint | null = null;
   private shown = 0;
@@ -200,7 +196,8 @@ class Trail {
     this.route = route;
     this.cut(route.kind);
     this.falls = footfallsOf(route);
-    this.roads = this.falls.map((fall) => route.kind === 'drive' || onRoad(route.area, fall));
+    this.roads = this.falls.map((fall) => onRoad(route.area, fall));
+    this.turns = route.kind === 'drive' ? route.turns.map((turn) => turn.along) : [];
     this.shown = 0;
   }
 
@@ -218,7 +215,8 @@ class Trail {
     const along = guideNow.following?.along ?? 0;
     const crossing = guiding && route.kind === 'foot' ? crossingAhead() : null;
     const held = crossing !== null && crossing.says === 'wait' ? crossing.step.along : undefined;
-    this.lay(along, held);
+    if (route?.kind === 'drive') this.unroll(along, him);
+    else this.lay(along, held);
 
     /* The door and the pin outlast the way by the moment it takes them to go. */
     if (target !== null && (guiding || status === 'arrived')) {
@@ -273,11 +271,13 @@ class Trail {
 
   private lightDoor(him: GuidePoint | null, wanted: boolean, near: number): void {
     const { door } = this;
-    const { fromM, fullM, opacity, heightM } = GUIDE_DOOR;
+    const { farM, farShare, fromM, fullM, opacity, heightM } = GUIDE_DOOR;
     let want = 0;
     if (door !== null && him !== null && wanted) {
       const metres = Math.hypot(him.x - door.x, him.z - door.z);
-      want = Math.min(1, Math.max(0, (fromM - metres) / (fromM - fullM)));
+      const share = (from: number, to: number): number =>
+        Math.min(1, Math.max(0, (from - metres) / (from - to)));
+      want = share(farM, farM * 0.7) * farShare + share(fromM, fullM) * (1 - farShare);
     }
     this.lit += (want - this.lit) * near;
     if (want === 0 && this.lit < 0.004) this.lit = 0;
@@ -289,14 +289,10 @@ class Trail {
   }
 
   private lay(along: number, holdAt: number | undefined): void {
-    const { geometry } = this.prints;
     const { route } = this;
     let quads = 0;
     if (route !== null && this.shown > 0) {
-      const driving = route.kind === 'drive';
-      const seen = driving
-        ? chevronsShown(this.falls, along)
-        : printsShown(this.falls, along, holdAt);
+      const seen = printsShown(this.falls, along, holdAt);
       const first = seen[0];
       const from = first === undefined ? 0 : this.falls.indexOf(first.fall);
       const next = seen.find((print) => print.next);
@@ -315,13 +311,60 @@ class Trail {
           print,
           road,
           'mark',
-          driving ? GUIDE_CHEVRONS.sizeM : GUIDE_PRINTS.sizeM,
-          driving ? GOLD : this.winter && !road ? SNOW : WET,
-          (driving ? GUIDE_CHEVRONS.opacity : press.opacity) * print.strength * this.shown,
+          GUIDE_PRINTS.sizeM,
+          this.winter && !road ? SNOW : WET,
+          press.opacity * print.strength * this.shown,
         );
         quads += 1;
       });
     }
+    this.show(quads);
+  }
+
+  /** The ribbon, from the bumper: each piece shares its edge with the next. */
+  private unroll(along: number, car: GuidePose | null): void {
+    const { geometry } = this.prints;
+    const { route } = this;
+    if (route === null || car === null || this.shown === 0) {
+      this.show(0);
+      return;
+    }
+    const position = geometry.getAttribute('position');
+    const uv = geometry.getAttribute('uv');
+    const ink = geometry.getAttribute('color');
+    const spots = ribbonOf(car, route.points, along, this.turns);
+    const half = GUIDE_RIBBON.widthM / 2;
+    const [low, high] = PRINT_CELL.mark;
+    const quads = Math.max(0, Math.min(MOST, spots.length - 1));
+    for (let k = 0; k < quads; k += 1) {
+      const from = spots[k];
+      const to = spots[k + 1];
+      if (from === undefined || to === undefined) break;
+      /* Heel left, heel right, toe right, toe left, as a print is wound. */
+      const corners = [
+        [from, -half],
+        [from, half],
+        [to, half],
+        [to, -half],
+      ] as const;
+      corners.forEach(([spot, right], c) => {
+        const at = k * 4 + c;
+        position.setXYZ(
+          at,
+          spot.x + spot.rightX * right,
+          GUIDE_PRINTS.liftM,
+          spot.z + spot.rightZ * right,
+        );
+        uv.setXY(at, right < 0 ? low : high, 0.5);
+        const opacity = spot.strength * GUIDE_RIBBON.opacity * this.shown;
+        ink.setXYZW(at, GOLD.r, GOLD.g, GOLD.b, opacity);
+      });
+    }
+    this.show(quads);
+  }
+
+  private show(quads: number): void {
+    const { geometry } = this.prints;
     this.prints.visible = quads > 0;
     geometry.setDrawRange(0, quads * 6);
     for (const name of ['position', 'uv', 'color']) {

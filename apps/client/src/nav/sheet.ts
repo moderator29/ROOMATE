@@ -1,8 +1,9 @@
 /**
  * A place painted once, flat and north up, for the mini map to turn and slide.
  *
- * A street is painted by the map's own painter (`map/draw`), so a street on
- * the mini map is the street on the big one. A room is its own floor plan, in
+ * A street is painted by the city map's own ground and roofs (`map/draw`),
+ * looked at from straight above so the picture can be turned: the same snow,
+ * roofs, shadows and lamplight as the big map seen close. A room is its own floor plan, in
  * the same colours. Painting costs milliseconds and moving the picture costs
  * one `drawImage`, so it is painted when the place or the light changes and
  * never as the player walks.
@@ -12,7 +13,9 @@ import { MINI_MAP, blocksWalking, interiorAt, standSpots, MOVEMENT } from '@room
 import { cityPointOf, guideSolids } from '@roomate/sim';
 import { cityDrawing } from '../map/draw/city.ts';
 import type { MapPalette } from '../map/draw/colours.ts';
-import { paintFlat } from '../map/draw/paintFlat.ts';
+import { paintGround } from '../map/draw/paintGround.ts';
+import { paintSolids } from '../map/draw/paintSolids.ts';
+import { plainFrame, projectorOf } from '../map/draw/projection.ts';
 import { REGISTRY } from '../map/registry.ts';
 import { GUIDED_AREAS, guideArea } from './areas.ts';
 
@@ -47,8 +50,16 @@ function paintRoom(ctx: CanvasRenderingContext2D, place: string, palette: MapPal
   }
 }
 
-/** Paints one place. Null where there is no canvas or the guide has no such place. */
-export function paintSheet(place: string, palette: MapPalette, pxPerM: number): GroundSheet | null {
+/**
+ * Paints one place, `pxPerM` CSS pixels to a metre on a screen of `ratio`.
+ * Null where there is no canvas or the guide has no such place.
+ */
+export function paintSheet(
+  place: string,
+  palette: MapPalette,
+  pxPerM: number,
+  ratio: number,
+): GroundSheet | null {
   const area = guideArea(place);
   if (area === null) return null;
   const { arena } = area.solid;
@@ -63,29 +74,32 @@ export function paintSheet(place: string, palette: MapPalette, pxPerM: number): 
   const width = box.maxX - box.minX;
   const depth = box.maxZ - box.minZ;
   const picture = document.createElement('canvas');
-  picture.width = Math.round(width * pxPerM);
-  picture.height = Math.round(depth * pxPerM);
+  picture.width = Math.round(width * pxPerM * ratio);
+  picture.height = Math.round(depth * pxPerM * ratio);
   const ctx = picture.getContext('2d', { alpha: false });
   if (ctx === null) return null;
+  ctx.scale(ratio, ratio);
   const sheet = { picture, minX: box.minX, minZ: box.minZ, width, depth };
   if (street) {
     const origin = cityPointOf(REGISTRY.places, place);
-    paintFlat(ctx, {
-      box: {
-        minX: box.minX + origin.x,
-        maxX: box.maxX + origin.x,
-        minZ: box.minZ + origin.z,
-        maxZ: box.maxZ + origin.z,
+    const frame = plainFrame(width * pxPerM, depth * pxPerM);
+    const seen = projectorOf(
+      {
+        cx: origin.x + (box.minX + box.maxX) / 2,
+        cz: origin.z + (box.minZ + box.maxZ) / 2,
+        scale: pxPerM,
+        bearing: 0,
+        tilt: 0,
       },
-      pxPerMetre: pxPerM,
-      palette,
-      drawing: cityDrawing(),
-      calm: true,
-    });
+      frame,
+    );
+    const drawing = cityDrawing();
+    paintGround(ctx, seen, frame, drawing, palette);
+    paintSolids(ctx, seen, frame, drawing, palette);
     return sheet;
   }
   ctx.fillStyle = palette.tokens.land;
-  ctx.fillRect(0, 0, picture.width, picture.height);
+  ctx.fillRect(0, 0, width * pxPerM, depth * pxPerM);
   ctx.scale(pxPerM, pxPerM);
   ctx.translate(-box.minX, -box.minZ);
   paintRoom(ctx, place, palette);

@@ -55,6 +55,8 @@ export interface GuideStore {
   readonly status: GuideStatus;
   readonly route: GuideRoute | null;
   readonly steps: readonly GuideStep[];
+  /** At the wheel, the walk from the bay to the door. */
+  readonly onward: readonly GuidePoint[];
   /** Indoors, the door the way leads to. Null out on the street. */
   readonly door: GuidePoint | null;
   /** A short line that stands on the card for a moment, or null. */
@@ -74,7 +76,14 @@ const PIN_SLACK_M = 24;
 /** Where the player is along the way, rewritten in place. Null with no way to follow. */
 export const guideNow: { following: Following | null } = { following: null };
 
-const NOWHERE = { status: 'none', route: null, steps: [], door: null, note: null } as const;
+const NOWHERE = {
+  status: 'none',
+  route: null,
+  steps: [],
+  onward: [],
+  door: null,
+  note: null,
+} as const;
 
 export const useGuide = create<GuideStore>((set) => {
   const aim = (target: GuideTarget): true => {

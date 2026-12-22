@@ -192,22 +192,27 @@ function pawShape(ctx: Ink, size: number, grow: number): void {
   }
 }
 
-/** How a mark is cut: his print on foot, a chevron at the wheel, white where it is. */
+/** What is laid on the ground, white where it is: his print on foot, the ribbon's cross-section at the wheel. */
 export function drawMark(ctx: Ink, size: number, kind: 'foot' | 'drive'): void {
-  ctx.fillStyle = PAPER;
   if (kind === 'foot') {
+    ctx.fillStyle = PAPER;
     pawShape(ctx, size, 0);
     return;
   }
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  ctx.strokeStyle = PAPER;
-  ctx.lineWidth = size * 0.17;
-  ctx.beginPath();
-  ctx.moveTo(size * 0.18, size * 0.66);
-  ctx.lineTo(size * 0.5, size * 0.34);
-  ctx.lineTo(size * 0.82, size * 0.66);
-  ctx.stroke();
+  const across = ctx.createLinearGradient(0, 0, size, 0);
+  for (const [at, strength] of [
+    [0, 0],
+    [0.14, 0.3],
+    [0.24, 0.8],
+    [0.5, 1],
+    [0.76, 0.8],
+    [0.86, 0.3],
+    [1, 0],
+  ] as const) {
+    across.addColorStop(at, `rgba(255, 255, 255, ${String(strength)})`);
+  }
+  ctx.fillStyle = across;
+  ctx.fillRect(0, 0, size, size);
 }
 
 /** A soft round light, strongest at the middle. */

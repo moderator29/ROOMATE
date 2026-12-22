@@ -24,8 +24,7 @@
 
 .face {
   display: block;
-  width: 100%;
-  aspect-ratio: 1;
+  flex: none;
   transition: opacity var(--rm-dur-press) var(--rm-ease-out);
 }
 
@@ -48,20 +47,37 @@
   animation: stepIn var(--rm-dur-enter) var(--rm-ease-out);
 }
 
-/* On foot the next turn lies along the foot of the square, over the map. */
-.foot .step {
+/* On a square the next turn lies along the foot of it, over the map. */
+.map[data-layout='over'] .step {
   position: absolute;
   inset: auto 0 0;
   padding: 3px var(--rm-sp-2);
   background: color-mix(in srgb, var(--rm-surface) 88%, transparent);
 }
 
-/* At the wheel it has a strip of its own. */
-.drive .step {
+/* In a tall box it has a strip of its own, which grows up over the map for a long name. */
+.map[data-layout='under'] .step {
+  position: absolute;
+  inset: auto 0 0;
   display: grid;
   align-content: center;
-  height: 48px;
-  padding: 0 var(--rm-sp-2);
+  min-height: 48px;
+  padding: var(--rm-sp-1) var(--rm-sp-2);
+  background: var(--rm-surface);
+}
+
+/* In a wide box it stands beside the map, and the map keeps the outer edge. */
+.map[data-layout='beside'] {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+}
+
+.map[data-layout='beside'] .step {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  padding: 0 var(--rm-sp-3);
 }
 
 .lead {
@@ -82,17 +98,17 @@
   font-weight: var(--rm-fw-strong);
 }
 
-.drive .lead {
+.map:not([data-layout='over']) .lead {
   font-size: var(--rm-fs-body);
 }
 
+/* Never cut: a long name takes a second line. */
 .words {
-  overflow: hidden;
   color: var(--rm-text-soft);
   font-size: var(--rm-fs-small);
   line-height: 1.25;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 
 @keyframes stepIn {

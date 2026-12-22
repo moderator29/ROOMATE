@@ -3,7 +3,7 @@
  * them show from where he is. Pure numbers; `GuideTrail.tsx` draws them.
  */
 
-import { GUIDE_CHEVRONS, GUIDE_PRINTS } from '@roomate/content';
+import { GUIDE_PRINTS } from '@roomate/content';
 import type { GuidePoint, GuideRoute } from '@roomate/sim';
 
 export interface Footfall {
@@ -49,10 +49,7 @@ function marksDown(
 }
 
 export function footfallsOf(route: GuideRoute): readonly Footfall[] {
-  if (route.kind === 'drive') {
-    const { startM, everyM } = GUIDE_CHEVRONS;
-    return marksDown(route.points, startM, everyM, 0, 0);
-  }
+  if (route.kind === 'drive') return [];
   const { stepM, sideM, toeOutRad } = GUIDE_PRINTS;
   return marksDown(route.points, stepM * 0.5, stepM, sideM, toeOutRad);
 }
@@ -96,15 +93,4 @@ export function printsShown(
     shown.push({ fall, strength, next });
   }
   return shown;
-}
-
-/** The chevrons down the lane: from a little ahead of the car, fading at both ends. */
-export function chevronsShown(falls: readonly Footfall[], along: number): readonly ShownPrint[] {
-  const { startM, aheadM, easeM } = GUIDE_CHEVRONS;
-  return falls.flatMap((fall) => {
-    const metres = fall.along - along;
-    if (metres < startM * 0.5 || metres > aheadM) return [];
-    const strength = smooth((metres - startM * 0.5) / startM) * smooth((aheadM - metres) / easeM);
-    return [{ fall, strength, next: false }];
-  });
 }

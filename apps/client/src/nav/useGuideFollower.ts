@@ -33,6 +33,7 @@ export function planFrom(
     useGuide.setState({
       route: null,
       steps: [],
+      onward: [],
       door: null,
       status: 'arrived',
       note: GUIDE_COPY.arrived,
@@ -51,6 +52,7 @@ export function planFrom(
       useGuide.setState({
         route: walk,
         steps: stepsOf(area, walk, door.label),
+        onward: [],
         status: 'guiding',
         door: door.at,
         note: null,
@@ -70,6 +72,7 @@ export function planFrom(
     useGuide.setState({
       route: null,
       steps: [],
+      onward: [],
       door: null,
       status: first === undefined ? 'lost' : 'ride',
       note: first !== undefined ? GUIDE_COPY.ride : driving ? GUIDE_COPY.noRoad : GUIDE_COPY.lost,
@@ -77,10 +80,12 @@ export function planFrom(
     return;
   }
   const area = guideArea(place);
+  const after = legs?.[1];
   guideNow.following = startFollowing(first);
   useGuide.setState({
     route: first,
     steps: area === null ? [] : stepsOf(area, first, target.name),
+    onward: after?.kind === 'foot' ? after.points : [],
     status: 'guiding',
     door: null,
     note,

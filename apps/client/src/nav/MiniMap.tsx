@@ -16,7 +16,6 @@ import { useGameStore } from '../game/store.ts';
 import { lightAt, paletteAt } from '../map/draw/colours.ts';
 import { useRouter } from '../state/router.ts';
 import { cameraView } from '../scene/cameraView.ts';
-import { cx } from '../ui/cx.ts';
 import {
   CornerUpLeft,
   CornerUpRight,
@@ -36,7 +35,7 @@ import { crossingAhead } from './crossingAhead.ts';
 import { useParkedVehicles, type ParkedVehicle } from './driveFeed.ts';
 import { poseNow } from './guidePose.ts';
 import { guideNow, useGuide, type GuideStatus } from './guideStore.ts';
-import { paintMini, wayLeft } from './paintMini.ts';
+import { paintMini, wayFrom } from './paintMini.ts';
 import { paintSheet, type GroundSheet } from './sheet.ts';
 import { useGuideFollower } from './useGuideFollower.ts';
 import styles from './miniMap.module.css';
@@ -115,7 +114,10 @@ function said(status: GuideStatus, steps: readonly GuideStep[], note: string | n
   const turns = steps.filter((step) => step.say !== 'cross');
   const next = following === null ? null : nextStep(turns, following.along);
   if (next === null) return null;
-  const { far, words, aloud } = sayStep(next.step, next.inM);
+  /* To the end it is what is left, so a car past its bay is told how far back the bay is. */
+  const last = next.step === turns[turns.length - 1];
+  const inM = last && following !== null ? following.leftM : next.inM;
+  const { far, words, aloud } = sayStep(next.step, inM);
   return { icon: ICONS[next.step.say], far, words: note ?? words, aloud: note ?? aloud };
 }
 
@@ -132,6 +134,23 @@ export function DriveMap(): React.JSX.Element | null {
 function Face({ mode }: { readonly mode: MiniMapMode }): React.JSX.Element | null {
   const place = usePlace((s) => s.place);
   return guideArea(place) === null ? null : <Map key={place} mode={mode} place={place} />;
+}
+
+/** Where the next turn is written: over the foot of a square, under the map, or beside it. */
+type Layout = 'over' | 'under' | 'beside';
+
+interface Fit {
+  /** The map itself is square, this many pixels a side. */
+  readonly size: number;
+  readonly layout: Layout;
+}
+
+/** How the map and its words share a box. Pure, so it is tested. */
+export function fitOf(width: number, height: number): Fit {
+  const { tall, wide } = MINI_MAP.shape;
+  if (height >= width * tall) return { size: Math.round(width), layout: 'under' };
+  if (width >= height * wide) return { size: Math.round(height), layout: 'beside' };
+  return { size: Math.round(Math.max(width, height)), layout: 'over' };
 }
 
 function Map({
@@ -154,20 +173,23 @@ function Map({
   const note = useGuide((s) => s.note);
   const canvas = useRef<HTMLCanvasElement>(null);
   const sheet = useRef<GroundSheet | null>(null);
-  const [size, setSize] = useState(0);
+  const box = useRef<HTMLButtonElement>(null);
+  const [{ size, layout }, setFit] = useState<Fit>({ size: 0, layout: 'over' });
+  const onward = useGuide((s) => s.onward);
   const ratio = Math.min(2, Math.max(1, window.devicePixelRatio));
   const street = GUIDED_AREAS.includes(place);
-  const foot = mode === 'foot' && status !== 'none' ? MINI_MAP.stripPx : 0;
+  const foot = layout === 'over' && status !== 'none' ? MINI_MAP.stripPx : 0;
   const reach = street ? MINI_MAP.reachM[mode] : MINI_MAP.roomReachM;
 
-  /* As wide as the box it was put in, whatever that box is. */
+  /* It fits the box it was put in, whatever that box is. */
   useEffect(() => {
-    const face = canvas.current;
-    if (face === null) return;
+    const slot = box.current;
+    if (slot === null) return;
     const watch = new ResizeObserver(() => {
-      setSize(Math.round(face.clientWidth));
+      const next = fitOf(slot.clientWidth, slot.clientHeight);
+      setFit((was) => (was.size === next.size && was.layout === next.layout ? was : next));
     });
-    watch.observe(face);
+    watch.observe(slot);
     return () => {
       watch.disconnect();
     };
@@ -185,9 +207,9 @@ function Map({
     const paint = (): void => {
       const pxPerM = Math.min(
         street ? MINI_MAP.sheetPxPerM : MINI_MAP.sheetPxPerM * 4,
-        (size / 2 / reach) * ratio,
+        size / 2 / reach,
       );
-      sheet.current = paintSheet(place, palette, pxPerM);
+      sheet.current = paintSheet(place, palette, pxPerM, ratio);
     };
     /* The first picture is wanted now; a change of light can wait for a quiet moment. */
     if (sheet.current === null || typeof window.requestIdleCallback !== 'function') {
@@ -251,7 +273,8 @@ function Map({
         foot,
         sheet: painted,
         tokens: palette.tokens,
-        way: route === null ? [] : wayLeft(route.points, along),
+        way: route === null ? [] : wayFrom(at, route.points, along),
+        onward,
         end,
         cars,
         driving: mode === 'drive',
@@ -261,7 +284,7 @@ function Map({
     return () => {
       cancelAnimationFrame(asked);
     };
-  }, [size, ratio, reach, mode, route, target, door, place, cars, palette, foot]);
+  }, [size, ratio, reach, mode, route, onward, target, door, place, cars, palette, foot]);
 
   /* The words change a few times a minute: four looks a second is plenty. */
   const [line, setLine] = useState<Said | null>(null);
@@ -288,8 +311,10 @@ function Map({
   return (
     <button
       {...ground}
+      ref={box}
       type="button"
-      className={cx(styles.map, mode === 'drive' ? styles.drive : styles.foot)}
+      className={styles.map}
+      data-layout={layout}
       data-status={status}
       data-testid={mode === 'drive' ? 'drive-map' : 'mini-map'}
       aria-label={
@@ -301,14 +326,19 @@ function Map({
         go('map');
       }}
     >
-      <canvas ref={canvas} className={styles.face} aria-hidden />
+      <canvas
+        ref={canvas}
+        className={styles.face}
+        style={{ width: size, height: size }}
+        aria-hidden
+      />
       {line === null || Icon === undefined ? null : (
         <span className={styles.step} data-testid="mini-map-step">
           <span className={styles.lead} data-wait={line.wait === true}>
-            <Icon size={mode === 'drive' ? 20 : 16} aria-hidden />
+            <Icon size={layout === 'over' ? 16 : 20} aria-hidden />
             <strong>{line.far}</strong>
           </span>
-          {mode === 'drive' ? <span className={styles.words}>{line.words}</span> : null}
+          {layout !== 'over' ? <span className={styles.words}>{line.words}</span> : null}
         </span>
       )}
     </button>

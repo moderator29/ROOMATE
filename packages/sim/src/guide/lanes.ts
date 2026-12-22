@@ -70,8 +70,16 @@ export function headingBetween(a: GuidePoint, b: GuidePoint): GuidePoint {
 
 /** How far right of the middle line a band of this kind lies for a direction. Null: none. */
 function bandRight(cls: RoadClass, kind: 'running' | 'parking', flow: 1 | -1): number | null {
+  return bandOf(cls, kind, flow)?.middle ?? null;
+}
+
+function bandOf(
+  cls: RoadClass,
+  kind: 'running' | 'parking',
+  flow: 1 | -1,
+): { readonly middle: number; readonly width: number } | null {
   let edge = -widthOf(cls) / 2;
-  let best: number | null = null;
+  let best: { middle: number; width: number } | null = null;
   for (const band of cls.bands) {
     const middle = edge + band.width / 2;
     edge += band.width;
@@ -79,7 +87,8 @@ function bandRight(cls: RoadClass, kind: 'running' | 'parking', flow: 1 | -1): n
     /* A parking band runs neither way: it belongs to the side it lies on. */
     const kept = DRIVE_SIDE === 'right' ? Math.sign(middle) : -Math.sign(middle);
     if (kind === 'running' ? band.flow !== flow : kept !== flow) continue;
-    if (best === null || Math.abs(middle) > Math.abs(best)) best = middle;
+    if (best === null || Math.abs(middle) > Math.abs(best.middle))
+      best = { middle, width: band.width };
   }
   return best;
 }
@@ -148,6 +157,7 @@ function baysOf(
   pullIn: number,
   side: 'left' | 'right',
   alongSegment: (alongLane: number) => number,
+  segmentM: number,
 ): readonly ParkingSpot[] {
   const spots: ParkingSpot[] = [];
   const total = lengthOf(lane);
@@ -164,7 +174,23 @@ function baysOf(
     const right = rightOf(dir);
     const spot = { x: at.x + right.x * pullIn, z: at.z + right.z * pullIn };
     const onSegment = alongSegment(along);
-    if (kept.some((zone) => onSegment >= zone.from && onSegment <= zone.to)) continue;
+    const halfCar = GUIDE_PARKING.carM.long / 2;
+    if (kept.some((zone) => onSegment >= zone.from - halfCar && onSegment <= zone.to + halfCar))
+      continue;
+    const toEnd = Math.min(onSegment, segmentM - onSegment);
+    if (toEnd < GUIDE_PARKING.clearOfEndM) continue;
+    const drives = (segment.driveways ?? []).filter((drive) => drive.side === side);
+    if (drives.some((drive) => Math.abs(drive.along - onSegment) < drive.width / 2 + halfCar + 1))
+      continue;
+    const atDoor = area.landmarks.some((door) => {
+      const dx = door.x - spot.x;
+      const dz = door.z - spot.z;
+      return (
+        Math.abs(dx * dir.x + dz * dir.z) < GUIDE_PARKING.clearOfDoorM &&
+        Math.abs(dx * right.x + dz * right.z) < GUIDE_PARKING.doorAcrossM
+      );
+    });
+    if (atDoor) continue;
     if (area.parked.some((car) => apartM(car, spot) < GUIDE_PARKING.bayM)) continue;
     /* Measured across the whole road: a crossing's two kerbs are one crossing. */
     const half = widthOf(cls) / 2;
@@ -182,6 +208,10 @@ function baysOf(
     if (pullFrom === undefined || !lineIsClear(solids, pullFrom, spot, GUIDE_DRIVE.bodyRadiusM)) {
       continue;
     }
+    const reach = halfCar - GUIDE_PARKING.carM.wide / 2;
+    const tail = { x: spot.x - dir.x * reach, z: spot.z - dir.z * reach };
+    const nose = { x: spot.x + dir.x * reach, z: spot.z + dir.z * reach };
+    if (!lineIsClear(solids, tail, nose, GUIDE_PARKING.carM.wide / 2)) continue;
     spots.push({ ...spot, facing: Math.atan2(dir.x, dir.z), along });
   }
   return spots;
@@ -258,7 +288,7 @@ function lanesOf(
     if (a === undefined || b === undefined || y === undefined || z === undefined) continue;
     const toNode = flow === 1 ? end : start;
     const leadsOn = flow === 1 ? endsIn : startsIn;
-    const parking = bandRight(cls, 'parking', flow);
+    const parking = bandOf(cls, 'parking', flow);
     const metres = lengthOf(points);
     lanes.push({
       id: `${segment.id}${flow === 1 ? '>' : '<'}`,
@@ -279,9 +309,16 @@ function lanesOf(
               segment,
               cls,
               points,
-              Math.abs(parking - right) * (DRIVE_SIDE === 'right' ? 1 : -1),
+              /* Up against the bay's line, not its middle: the snow lies along the kerb. */
+              (Math.abs(parking.middle) -
+                parking.width / 2 +
+                GUIDE_PARKING.insideLineM +
+                GUIDE_PARKING.carM.wide / 2 -
+                Math.abs(right)) *
+                (DRIVE_SIDE === 'right' ? 1 : -1),
               flow === 1 ? DRIVE_SIDE : DRIVE_SIDE === 'right' ? 'left' : 'right',
               (metresAlong) => (flow === 1 ? first + metresAlong : last - metresAlong),
+              total,
             ),
     });
   }

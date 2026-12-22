@@ -53,9 +53,17 @@ export const GUIDE_DRIVE = {
 
 /** Where a car may be left at the kerb. */
 export const GUIDE_PARKING = {
-  /** Kept clear of a junction mouth and of a crossing. */
+  /** Kept clear of a junction mouth, of the road's own end, and of a crossing: the road kit's rules for the bays it paints. */
   clearOfMouthM: 5,
+  clearOfEndM: 10,
   clearOfCrossingM: 6,
+  /** No car across a doorway or a driveway: half its length, and this far over the pavement. */
+  clearOfDoorM: 2.3,
+  doorAcrossM: 7,
+  /** The car itself, nose to tail and flank to flank. */
+  carM: { long: 4.4, wide: 1.85 },
+  /** Its flank stands this far inside the bay's line on the road side, so as much snow as can be is left at the kerb. */
+  insideLineM: 0.1,
   /** Bumper to bumper, with room to pull out. */
   bayM: 6.5,
   /** Pulling in takes this many metres of road. */

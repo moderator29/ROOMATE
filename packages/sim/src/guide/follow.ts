@@ -72,7 +72,8 @@ export function follow(
   if (near === null) return { ...held, status: 'arrived', leftM: 0 };
   const end = route.points[route.points.length - 1];
   const toEnd = end === undefined ? 0 : apartM(at, end);
-  const leftM = Math.max(0, route.metres - near.along);
+  /* Past the end the way has run out, and what is left is the way back to it. */
+  const leftM = Math.max(route.metres - near.along, toEnd);
   if (!rolling && toEnd <= feel.arriveM && leftM <= feel.arriveM * 2) {
     return { status: 'arrived', along: near.along, offM: near.off, offFor: 0, leftM: 0 };
   }

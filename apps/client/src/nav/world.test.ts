@@ -7,10 +7,14 @@ import { describe, expect, test } from 'vitest';
 import {
   COAST_HALT_ID,
   GUIDE_DRIVE,
+  GUIDE_PARKING,
+  HOME_UNIT,
   GUIDE_WALK,
   MOVEMENT,
+  ROAD_CLASSES,
   SEED_DISTRICT,
   TOWER_QUAY,
+  t,
 } from '@roomate/content';
 import {
   driveRoute,
@@ -23,6 +27,7 @@ import {
   apartM,
   planTrip,
   squareAt,
+  type DriveLane,
   type GuidePoint,
 } from '@roomate/sim';
 import { REGISTRY, playerPoint } from '../map/registry.ts';
@@ -121,7 +126,119 @@ describe('on foot', () => {
   });
 });
 
+/** Metres right of the middle of the road, for a point beside a lane; null past its ends. */
+function rightOfMiddle(id: string, lane: DriveLane, at: GuidePoint): number | null {
+  const roads = must(areaOf(id).roads, 'roads');
+  const segment = must(
+    roads.segments.find((one) => one.id === lane.segment),
+    lane.segment,
+  );
+  const { bands } = ROAD_CLASSES[segment.classId];
+  let edge = bands.reduce((sum, band) => sum - band.width / 2, 0);
+  let own = 0;
+  for (const band of bands) {
+    if (band.kind === 'running') own = Math.max(own, edge + band.width / 2);
+    edge += band.width;
+  }
+  for (let k = 1; k < lane.points.length; k += 1) {
+    const a = must(lane.points[k - 1], 'a');
+    const b = must(lane.points[k], 'b');
+    const span = apartM(a, b);
+    const dir = { x: (b.x - a.x) / span, z: (b.z - a.z) / span };
+    const along = (at.x - a.x) * dir.x + (at.z - a.z) * dir.z;
+    if (along > 0 && along < span) return own + (at.z - a.z) * dir.x - (at.x - a.x) * dir.z;
+  }
+  return null;
+}
+
+/** The band of the road on a driver's own side that holds a point, or null. */
+function bandAt(id: string, lane: DriveLane, at: GuidePoint): string | null {
+  const right = rightOfMiddle(id, lane, at);
+  if (right === null || right < 0) return null;
+  const roads = must(areaOf(id).roads, 'roads');
+  const { classId } = must(
+    roads.segments.find((one) => one.id === lane.segment),
+    lane.segment,
+  );
+  const { bands } = ROAD_CLASSES[classId];
+  let edge = bands.reduce((sum, band) => sum - band.width / 2, 0);
+  for (const band of bands) {
+    if (right >= edge && right < edge + band.width) return band.kind;
+    edge += band.width;
+  }
+  return null;
+}
+
 describe('at the wheel', () => {
+  for (const id of [SEED_DISTRICT, TOWER_QUAY]) {
+    test(`${id}: every bay is a kerb space, the whole car in it, clear of doors, crossings and walls`, () => {
+      const net = must(planOf(id).drive, 'roads');
+      const area = areaOf(id);
+      const solids = guideSolids(area);
+      const { long, wide } = GUIDE_PARKING.carM;
+      let bays = 0;
+      for (const lane of net.lanes) {
+        for (const bay of lane.bays) {
+          bays += 1;
+          const what = `${lane.id} at ${bay.x.toFixed(1)},${bay.z.toFixed(1)}`;
+          const dir = { x: Math.sin(bay.facing), z: Math.cos(bay.facing) };
+          for (const u of [-long / 2, 0, long / 2]) {
+            for (const v of [-wide / 2, wide / 2]) {
+              const at = { x: bay.x + dir.x * u - dir.z * v, z: bay.z + dir.z * u + dir.x * v };
+              expect(bandAt(id, lane, at), what).toBe('parking');
+              expect(isWalkable(at.x, at.z, 0.01, solids), what).toBe(true);
+            }
+          }
+          const ahead = (to: GuidePoint) =>
+            Math.abs((to.x - bay.x) * dir.x + (to.z - bay.z) * dir.z);
+          const across = (to: GuidePoint) =>
+            Math.abs((to.z - bay.z) * dir.x - (to.x - bay.x) * dir.z);
+          for (const door of area.landmarks) {
+            if (across(door) < 7) expect(ahead(door), `${what}, ${door.name}`).toBeGreaterThan(2.2);
+          }
+          for (const { a, b } of area.crossings) {
+            const mid = { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 };
+            if (across(mid) < apartM(a, b) / 2 + 1)
+              expect(ahead(mid), `${what}, a crossing`).toBeGreaterThan(5.9);
+          }
+        }
+      }
+      expect(bays).toBeGreaterThan(20);
+    });
+
+    test(`${id}: no route runs in a cycle lane`, () => {
+      const net = must(planOf(id).drive, 'roads');
+      const targets = spread(id).filter((_, k) => k % 9 === 0);
+      let looked = 0;
+      for (const lane of net.lanes) {
+        const at = must(lane.points[0], 'a start');
+        const facing = Math.atan2(lane.sets.x, lane.sets.z);
+        for (const to of targets) {
+          const route = must(driveRoute(net, { ...at, facing }, to), lane.id);
+          /* All of it but the last few metres, where he crosses the lane to pull in. */
+          const until = route.metres - GUIDE_PARKING.pullInM - 2;
+          let walked = 0;
+          for (let k = 1; k < route.points.length; k += 1) {
+            const a = must(route.points[k - 1], 'a');
+            const b = must(route.points[k], 'b');
+            const span = apartM(a, b);
+            for (let m = 0; m < span && walked + m < until; m += 0.5) {
+              const spot = { x: a.x + ((b.x - a.x) * m) / span, z: a.z + ((b.z - a.z) * m) / span };
+              looked += 1;
+              for (const other of net.lanes)
+                if (bandAt(id, other, spot) === 'cycle')
+                  throw new Error(
+                    `${lane.id}: ${other.id} at ${spot.x.toFixed(1)},${spot.z.toFixed(1)}`,
+                  );
+            }
+            walked += span;
+          }
+        }
+      }
+      expect(looked).toBeGreaterThan(1000);
+    }, 120_000);
+  }
+
   for (const id of [SEED_DISTRICT, TOWER_QUAY]) {
     test(`${id}: every lane, every turn and every bay is clear of buildings and inside the world`, () => {
       const net = must(planOf(id).drive, 'roads');
@@ -169,6 +286,9 @@ test('water: nobody is sent off the quay wall or into the sea', () => {
   }
 });
 
+/** Coin enough for any fare: this asks whether a way is there, not whether he can pay. */
+const FULL_PURSE = 100_000;
+
 test('every open place can be reached from every other by a way the game offers', () => {
   const open = REGISTRY.records.filter(
     (record) => record.stage === 'open' && record.source === 'place' && reachable(record.place),
@@ -193,11 +313,25 @@ test('every open place can be reached from every other by a way the game offers'
         if (at !== null) lost.push(`${from.id} > ${to.id} at ${at.x},${at.z}`);
       }
       if (!legs.some((leg) => leg.kind === 'ride')) continue;
-      /* A ride is only a way if the map sells one, with an empty purse, at any hour. */
+      /*
+       * A ride is only a way if the map sells one. At three in the morning
+       * nothing runs and nobody drives, so then only home is promised, and
+       * home is free. Two places too close for a taxi, or on one block, are
+       * next door: the map has nothing to say of them and he walks.
+       */
       for (const minute of [180, 540, 1080, 1430]) {
-        const ways = waysTo(to, playerPoint(from.place, null), 1440 + minute, minute, 0);
-        if (!ways.some((way) => way.available))
-          lost.push(`${from.id} > ${to.id} at ${minute}: no way`);
+        const at = playerPoint(from.place, null);
+        const purses = to.id === HOME_UNIT ? [0, FULL_PURSE] : [FULL_PURSE];
+        for (const purse of purses) {
+          const ways = waysTo(to, at, 1440 + minute, minute, purse);
+          const nightly = minute < 300 && to.id !== HOME_UNIT;
+          const block = (place: string) => place.split('/').slice(0, 4).join('/');
+          const nextDoor =
+            block(from.place) === block(to.place) ||
+            ways.some((way) => way.reason === t('nav.taxi.near'));
+          if (!nightly && !nextDoor && !ways.some((way) => way.available))
+            lost.push(`${from.id} > ${to.id} at ${minute} with ${purse}: no way`);
+        }
       }
     }
   }

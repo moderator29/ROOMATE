@@ -2,7 +2,7 @@
 
 Building: **The Green**, agreed by the coordinator on 22 December. Next, one at a time: the Waterfront, Silk Walk, the Old Lanes, Hillcrest, Larkhill, Linden Gate, the Ring Road. Lampside and Airport Edge stay with the places lane. (`docs/world/DISTRICTS-PLAN.md` section 9 still lists the Waterfront as this lane's first and The Green as free; the coordinator's message is later.)
 
-Merged into this branch: `origin/d22-districts` at f0ecdac2 (the kit and Tower Quay) and the base at 6e21bb95.
+Merged into this branch: `origin/d22-districts` at f0ecdac2 (the kit and Tower Quay) and the base at 394e5da2.
 
 ## What exists, what is missing
 
@@ -60,6 +60,7 @@ Everything is written in metres ahead of the arrival and to its right (`packages
 - [x] Paths named
 - [ ] Coordinator's word on the first view (its light waits for the new sky)
 - [ ] Sideways and desktop: lawns need more on them, and sideways is over the triangle budget
+- [ ] Its own door (`docs/design/ARRIVALS.md`): the park gate, taken straight on, with a duck standing in the gap. The warm-up behind the door is mounted; an arrival has not been filmed since
 - [ ] Night, with pools of light
 - [ ] The cafe's inside, furnished to the bar
 - [ ] Tub hire; feeding the ducks; sitting on benches and the rug

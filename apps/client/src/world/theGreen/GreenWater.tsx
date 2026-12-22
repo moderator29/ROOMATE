@@ -33,6 +33,7 @@ import {
   WebGLRenderTarget,
 } from 'three';
 import { GREEN_COLOURS, GREEN_PLAN, GREEN_TUBS } from '@roomate/content';
+import { drawingHeld } from '../../perf/worldLoad.ts';
 import { makeDetailNormals } from '../sea/detailNormals.ts';
 import { seaSkyAt } from '../sea/seaSkyState.ts';
 import { DUCK_COUNT, ducksAt, shoreAt, tubAt } from './greenPlan.ts';
@@ -251,7 +252,8 @@ export function GreenWater({ hours, secondsRef }: GreenWaterProps): React.JSX.El
   );
 
   useFrame(({ camera }) => {
-    if (!(camera instanceof PerspectiveCamera)) return;
+    /* While the door is shut nothing is drawn, and a mirror of nothing is work for nobody. */
+    if (drawingHeld() || !(camera instanceof PerspectiveCamera)) return;
     const u = made.material.uniforms;
     const seconds = secondsRef.current;
     if (u['uTime'] !== undefined) u['uTime'].value = seconds;

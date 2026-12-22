@@ -26,6 +26,26 @@ export interface PriceProps {
 }
 
 /**
+ * The one coin mark: a gold disc with ROOMATE's R on it, flat, in three
+ * colours and drawn heavy, so it reads at 16 px on daylight and on ink.
+ * Money anywhere in the game is this coin. The crown is the logo's and stays
+ * on the logo.
+ */
+export function Coin({
+  className,
+}: {
+  readonly className?: string | undefined;
+}): React.JSX.Element {
+  return (
+    <svg className={cx(styles.coin, className)} viewBox="0 0 24 24" aria-hidden="true">
+      <circle className={styles.rim} cx="12" cy="12" r="11.5" />
+      <circle className={styles.face} cx="12" cy="12" r="9.5" />
+      <path className={styles.mark} d="M9 17V7h3.6a3 3 0 0 1 0 6H9m3.4 0 2.9 4" />
+    </svg>
+  );
+}
+
+/**
  * The one way coins are written anywhere in the game: the coin, then the
  * number. One invented Coin, never a real currency. Zero reads "Free".
  */
@@ -47,11 +67,7 @@ export function Price({
   }
   return (
     <span className={cx(styles.price, styles[size], styles[tone])} data-testid={testId}>
-      <svg className={styles.coin} viewBox="0 0 24 24" aria-hidden="true">
-        <circle className={styles.rim} cx="12" cy="12" r="11" />
-        <circle className={styles.face} cx="12" cy="12" r="8.5" />
-        <path className={styles.mark} d="M9.5 16V8h3.2a2.4 2.4 0 0 1 0 4.8H9.5m3 0 2.2 3.2" />
-      </svg>
+      <Coin />
       <span className={styles.amount}>
         {tone === 'earned' ? '+' : ''}
         {format(amountMinor)}

@@ -316,14 +316,69 @@ interface ModelFrames {
   readonly ride: RideFit | null;
 }
 
-function normalsFor(positions: Float32Array, index: BufferAttribute | null): Float32Array {
-  const geometry = new BufferGeometry();
-  geometry.setAttribute('position', new BufferAttribute(positions, 3));
-  if (index !== null) geometry.setIndex(index);
-  geometry.computeVertexNormals();
-  const normal = geometry.getAttribute('normal').array;
-  geometry.dispose();
-  return Float32Array.from(normal);
+/**
+ * For each point, the first one standing in the same place. The files split
+ * a point wherever the texture has a seam, so one corner of a cheek is up to
+ * five points, and each lit by its own triangles alone it is five facets.
+ */
+export function placesOf(positions: ArrayLike<number>): Int32Array {
+  const first = new Map<string, number>();
+  const out = new Int32Array(positions.length / 3);
+  for (let v = 0; v < out.length; v += 1) {
+    const x = Math.round((positions[v * 3] ?? 0) * 1e5);
+    const y = Math.round((positions[v * 3 + 1] ?? 0) * 1e5);
+    const z = Math.round((positions[v * 3 + 2] ?? 0) * 1e5);
+    const at = `${x},${y},${z}`;
+    const known = first.get(at);
+    out[v] = known ?? v;
+    if (known === undefined) first.set(at, v);
+  }
+  return out;
+}
+
+/** The way each point faces: every triangle that meets at its place, by its size, seams or no seams. */
+export function sharedNormals(
+  positions: Float32Array,
+  corners: ArrayLike<number>,
+  places: Int32Array,
+): Float32Array {
+  /* Plain numbers throughout: this runs for every pose of every model as a place loads. */
+  const sum = new Float32Array(positions.length);
+  for (let c = 0; c + 2 < corners.length; c += 3) {
+    const a = corners[c] ?? 0;
+    const b = corners[c + 1] ?? 0;
+    const d = corners[c + 2] ?? 0;
+    const ax = positions[a * 3] ?? 0;
+    const ay = positions[a * 3 + 1] ?? 0;
+    const az = positions[a * 3 + 2] ?? 0;
+    const ux = (positions[b * 3] ?? 0) - ax;
+    const uy = (positions[b * 3 + 1] ?? 0) - ay;
+    const uz = (positions[b * 3 + 2] ?? 0) - az;
+    const vx = (positions[d * 3] ?? 0) - ax;
+    const vy = (positions[d * 3 + 1] ?? 0) - ay;
+    const vz = (positions[d * 3 + 2] ?? 0) - az;
+    const nx = uy * vz - uz * vy;
+    const ny = uz * vx - ux * vz;
+    const nz = ux * vy - uy * vx;
+    for (let k = 0; k < 3; k += 1) {
+      const to = (places[k === 0 ? a : k === 1 ? b : d] ?? 0) * 3;
+      sum[to] = (sum[to] ?? 0) + nx;
+      sum[to + 1] = (sum[to + 1] ?? 0) + ny;
+      sum[to + 2] = (sum[to + 2] ?? 0) + nz;
+    }
+  }
+  const out = new Float32Array(positions.length);
+  for (let v = 0; v < places.length; v += 1) {
+    const from = (places[v] ?? v) * 3;
+    const x = sum[from] ?? 0;
+    const y = sum[from + 1] ?? 0;
+    const z = sum[from + 2] ?? 0;
+    const long = Math.sqrt(x * x + y * y + z * z) || 1;
+    out[v * 3] = x / long;
+    out[v * 3 + 1] = y / long;
+    out[v * 3 + 2] = z / long;
+  }
+  return out;
 }
 
 function framesOf(gltf: GLTF, rides: boolean): ModelFrames | null {
@@ -424,9 +479,13 @@ function framesOf(gltf: GLTF, rides: boolean): ModelFrames | null {
     uv[i * 2 + 1] = uvAttribute === undefined ? 0 : uvAttribute.getY(i);
   }
   const corners = index === null ? Array.from({ length: count }, (_, i) => i) : index.array;
+  const bind = new Float32Array(count * 3);
+  for (let i = 0; i < count; i += 1)
+    bind.set([upright.getX(i), upright.getY(i), upright.getZ(i)], i * 3);
+  const places = placesOf(bind);
   return {
     frames,
-    normals: frames.map((frame) => normalsFor(frame, index)),
+    normals: frames.map((frame) => sharedNormals(frame, corners, places)),
     uv,
     index: corners,
     seat,

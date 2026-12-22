@@ -15,6 +15,9 @@
  *
  * Re-run it whenever a source model changes, in `public/assets/raccoon/`
  * or in `public/assets/city/`, where the townsfolk and the dog live.
+ *
+ * With `--textures` only the texture of each far copy is made again, from
+ * the full model's own, and its shape and clips are left as they are.
  */
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -22,17 +25,10 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { NodeIO, type Document } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
-import {
-  meshopt,
-  prune,
-  resample,
-  simplify,
-  textureCompress,
-  TextureResizeFilter,
-  weld,
-} from '@gltf-transform/functions';
+import { meshopt, prune, resample, simplify, weld } from '@gltf-transform/functions';
 import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
 import sharp from 'sharp';
+import { coveredPixels, fillGutters } from './fillGutters.ts';
 import {
   CROWD_LOD,
   CROWD_MODEL_DIR,
@@ -67,7 +63,26 @@ function triangles(doc: Document): number {
   return total;
 }
 
+/** The full model's texture with the gaps between its patches filled, at the far copy's size. */
+async function farTexture(full: Document): Promise<Uint8Array<ArrayBuffer>> {
+  const image = full.getRoot().listTextures()[0]?.getImage();
+  if (image === null || image === undefined) throw new Error('A model with no texture.');
+  const { data, info } = await sharp(image)
+    .removeAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const { width, height } = info;
+  const filled = fillGutters(data, coveredPixels(full, width, height), width, height);
+  const px = CROWD_LOD.farTexturePx;
+  const small = await sharp(filled, { raw: { width, height, channels: 3 } })
+    .resize(px, px, { kernel: 'lanczos3' })
+    .webp({ quality: 80 })
+    .toBuffer();
+  return Uint8Array.from(small);
+}
+
 async function main(): Promise<void> {
+  const texturesOnly = process.argv.includes('--textures');
   await MeshoptSimplifier.ready;
   await MeshoptDecoder.ready;
   await MeshoptEncoder.ready;
@@ -81,6 +96,16 @@ async function main(): Promise<void> {
     const out = resolve(source, 'crowd');
     mkdirSync(out, { recursive: true });
     const doc = await io.readBinary(readFileSync(resolve(source, `${id}.glb`)));
+    const texture = await farTexture(doc);
+    const file = resolve(out, `${id}.glb`);
+    if (texturesOnly) {
+      const far = await io.readBinary(readFileSync(file));
+      far.getRoot().listTextures()[0]?.setImage(texture).setMimeType('image/webp');
+      const bytes = await io.writeBinary(far);
+      writeFileSync(file, bytes);
+      process.stdout.write(`${id}: texture filled, ${bytes.byteLength} bytes\n`);
+      continue;
+    }
     for (const clip of doc.getRoot().listAnimations()) {
       if (!KEEP_CLIPS.has(clip.getName())) {
         clip.dispose();
@@ -105,16 +130,11 @@ async function main(): Promise<void> {
         lockBorder: false,
       }),
       prune({ keepAttributes: false, keepLeaves: false }),
-      textureCompress({
-        encoder: sharp,
-        targetFormat: 'webp',
-        resize: [CROWD_LOD.farTexturePx, CROWD_LOD.farTexturePx],
-        resizeFilter: TextureResizeFilter.LANCZOS3,
-      }),
       meshopt({ encoder: MeshoptEncoder, level: 'high' }),
     );
+    doc.getRoot().listTextures()[0]?.setImage(texture).setMimeType('image/webp');
     const bytes = await io.writeBinary(doc);
-    writeFileSync(resolve(out, `${id}.glb`), bytes);
+    writeFileSync(file, bytes);
     process.stdout.write(
       `${id}: ${before} -> ${triangles(doc)} triangles, ${bytes.byteLength} bytes\n`,
     );

@@ -210,6 +210,10 @@
 }
 
 @media (max-height: 480px) and (orientation: landscape) {
+  .room {
+    --fy: 1;
+  }
+
   .paint {
     top: 22%;
   }

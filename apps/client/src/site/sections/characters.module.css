@@ -316,7 +316,7 @@
 .about {
   display: grid;
   gap: 28px;
-  margin-top: -40px;
+  margin-top: 0;
 }
 
 .who {
@@ -397,6 +397,17 @@
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 5px;
+}
+
+@media (min-width: 640px) and (max-width: 899px) {
+  .about {
+    grid-template-columns: 1.4fr 1fr;
+    gap: 12px 48px;
+  }
+
+  .about > :first-child {
+    grid-column: 1 / -1;
+  }
 }
 
 @media (min-width: 900px) {

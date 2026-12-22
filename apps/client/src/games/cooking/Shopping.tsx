@@ -8,17 +8,17 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import {
   BufferGeometry,
-  CapsuleGeometry,
   CircleGeometry,
   Color,
+  CylinderGeometry,
   Group,
   InstancedMesh,
   Matrix4,
   Mesh,
-  MeshPhysicalMaterial,
   MeshStandardMaterial,
   Quaternion,
   Euler,
+  SphereGeometry,
   Vector3,
 } from 'three';
 import { COOK_TIPS, FOOD_PROPS, PRODUCE_PROPS, type CookTip } from '@roomate/content';
@@ -133,10 +133,10 @@ export function Shopping({
 const BITS = 70;
 
 /** One bit of what was in the packet: a grain, a bean or a short tube. */
-function bitShape(kind: NonNullable<CookTip['bits']>): CapsuleGeometry {
-  if (kind === 'grain') return new CapsuleGeometry(0.0022, 0.006, 2, 5);
-  if (kind === 'bean') return new CapsuleGeometry(0.0055, 0.006, 3, 7);
-  return new CapsuleGeometry(0.0042, 0.024, 1, 7);
+function bitShape(kind: NonNullable<CookTip['bits']>): BufferGeometry {
+  if (kind === 'grain') return new SphereGeometry(1, 5, 4).scale(0.0022, 0.0052, 0.0022);
+  if (kind === 'bean') return new SphereGeometry(1, 7, 5).scale(0.0055, 0.0088, 0.0055);
+  return new CylinderGeometry(0.0042, 0.0042, 0.026, 7);
 }
 
 const place = new Vector3();
@@ -180,14 +180,12 @@ export function PanBase({
   }, [kind, colour]);
   const wet = useMemo(
     () =>
-      new MeshPhysicalMaterial({
+      new MeshStandardMaterial({
         color: new Color(sauce ?? '#d9a53a'),
-        roughness: 0.14,
+        roughness: sauce === null ? 0.16 : 0.42,
         transparent: true,
-        opacity: sauce === null ? 0.2 : 0.88,
+        opacity: sauce === null ? 0.2 : 0.9,
         depthWrite: false,
-        clearcoat: 0.6,
-        clearcoatRoughness: 0.12,
       }),
     [sauce],
   );

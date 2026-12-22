@@ -88,7 +88,7 @@ The founder's rule: days are counted and never fall. Settled 22 December with th
 - **Signed in:** he sees the server's figure for his account, the larger of the old streak row's two numbers, and never one a device counted. Offline he sees the last figure this device was given for him, marked as not synced. Signing out clears it from the phone.
 - **Until the game server counts,** a finished day still calls `keep_streak_day`, as the live version does, so nobody loses a day whichever goes live first. Once the server's own count has arrived it is not called.
 - **A guest** in a build with accounts sees no count and no card. In a build with no accounts at all the device counts by the same rule (`packages/sim/src/streak/daily.ts`).
-- **One place knows where the count comes from:** `apps/client/src/lib/streak.ts`. The backend's two fields go in through `serverCounted()`; nothing calls it until their names arrive.
+- **One place knows where the count comes from:** `apps/client/src/lib/streak.ts`. The backend's `days: { played, today }` goes in through `serverCounted()`, and nothing calls it with a count yet: when their `useDaysPlayed()` and `usePays('days-played')` are on the base, use those. Their day is a UTC date, so no line here names an hour.
 - **What `keep_streak_day` still does:** it counts days in a row and can pay the old wallet, which play cannot spend. The game reads nothing of that and says nothing of it.
 - **The old count on a device** goes to the account signed in, once, or is dropped. **"Nights in"** starts an old save from the largest number it held, and also looks at the days it recorded surviving.
 - **Mileposts** at 3, 7, 14, 30, 60 and 100 days: the card says the day and one line, and never speaks of coins.

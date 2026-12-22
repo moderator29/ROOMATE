@@ -116,11 +116,19 @@ describe('days played, signed in', () => {
     const game = await open();
     rows['maple'] = { current: 6, best: 6, last_day: TODAY };
     await game.signIn('maple');
-    game.serverCounted({ days: 41, lastDay: TODAY });
+    const today = game.deviceDay(NOON, new Date(NOON).getTimezoneOffset());
+    game.serverCounted({ played: 41, today: true });
     await game.now().refresh();
     await game.now().keep();
     expect(called).toEqual([]);
-    expect(game.now().streak.days).toBe(41);
+    expect(game.now().streak).toEqual({ days: 41, lastDay: today });
+    game.serverCounted({ played: 41, today: false });
+    await game.now().refresh();
+    expect(game.now().streak).toEqual({ days: 41, lastDay: today - 1 });
+    /* An answer without the field: as before, the database counts. */
+    game.serverCounted(null);
+    await game.now().keep();
+    expect(called).toEqual(['keep_streak_day']);
   });
 
   it('never shows one account the figure of another on the same phone', async () => {

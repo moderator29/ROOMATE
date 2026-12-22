@@ -204,14 +204,15 @@ function GasLight({ frame }: { readonly frame: FrameRef }): React.JSX.Element {
   const { top } = frame.current;
   const light = useMemo(() => {
     const point = new PointLight(LOOK.flameUp, 0, 2.2, 1.8);
-    point.position.set(KITCHEN.pan.x, top + 0.12, KITCHEN.pan.z);
+    /* Over the pan and in front of him: on his chin, and not burning out the food. */
+    point.position.set(KITCHEN.pan.x, top + 0.3, KITCHEN.pan.z - 0.08);
     return point;
   }, [top]);
   useFrame(({ clock }, delta) => {
     const { state } = frame.current;
     const up = state.heated && state.phase === 'cook' && gasUp(state);
     const flick = 1 + Math.sin(clock.elapsedTime * 27) * 0.12;
-    light.intensity = ease(light.intensity, up ? 3.2 * flick : 0, 8, delta);
+    light.intensity = ease(light.intensity, up ? 1.9 * flick : 0, 8, delta);
   });
   return <primitive object={light} />;
 }

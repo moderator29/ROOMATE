@@ -39,15 +39,30 @@ export interface KeptDay {
   readonly kept: boolean;
 }
 
+/** `days` on the purse answer: never there as a zero, only absent. */
+export interface ServerDays {
+  readonly played: number;
+  /** Whether today already counts. The server's day is a UTC date. */
+  readonly today: boolean;
+}
+
 /** What the game server last said, for whoever is signed in. */
-let counted: DailyStreak | null = null;
+let counted: ServerDays | null = null;
 
 /**
- * Hands over the game server's own count, or null when somebody else signs
- * in. The purse answer that will carry it is still to come from the backend.
+ * Hands over the game server's own count, or null when its answer has none
+ * or somebody else signs in. Nothing calls this with a count until the
+ * backend's `useDaysPlayed()` is on the base, which then takes its place.
  */
-export function serverCounted(streak: DailyStreak | null): void {
-  counted = streak;
+export function serverCounted(days: ServerDays | null): void {
+  counted = days;
+}
+
+/** The server's answer as the chip reads it: today is either its last day or not yet one. */
+function asPlayed({ played, today }: ServerDays): DailyStreak {
+  const now = Date.now();
+  const day = Math.floor((now / 60_000 + zoneMinutes(new Date(now).getTimezoneOffset())) / 1440);
+  return { days: played, lastDay: today ? day : day - 1 };
 }
 
 /** Minutes east of UTC, as the database counts them. */
@@ -57,7 +72,7 @@ export function zoneMinutes(offsetFromDate: number): number {
 
 /** What the server holds; null when there is none, no session or no sane answer. */
 export async function readDaysPlayed(): Promise<DailyStreak | null> {
-  if (counted !== null) return counted;
+  if (counted !== null) return asPlayed(counted);
   const client = supabase();
   if (client === null) return null;
   try {

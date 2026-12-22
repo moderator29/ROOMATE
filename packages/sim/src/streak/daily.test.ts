@@ -88,7 +88,7 @@ describe('the words for it', () => {
       .map(([, line]) => line)
       .join(' ');
     expect(words).not.toMatch(
-      /reset|lost|lose|missed|broke|ended|at risk|used|keep your|tonight|in a row|streak/i,
+      /midnight|o'clock|hour|\d:\d|reset|lost|lose|missed|broke|ended|at risk|used|keep your|tonight|in a row|streak/i,
     );
   });
 });

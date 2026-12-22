@@ -26,6 +26,32 @@ At tier `mid`, an ordinary phone, every pass counted: **150 draw calls and 300,0
 
 What differs by device (how far detail goes, how many people) is a number in `GRAPHICS_TIERS`, `packages/content/src/graphics.ts`. Never read the device in a component.
 
+## Recipes: a richer look, with its price
+
+Each of these is in the game now. Prices are **measured** on Market Row at tier `mid`, one upright view. Copy the one you need. The calls stay the same however many you add; the triangles grow with the count.
+
+| What it gives | How many are there | Calls | Triangles | Copy from |
+| --- | --- | ---: | ---: | --- |
+| Strings of warm bulbs overhead | 145 bulbs and wires | 2 | 3,200 | `world/city/Festoons.tsx` |
+| Washing on lines across the windows, smoke off the flues | 341 pieces | 2 | 2,500 | `FacadeLife` |
+| Lit shop signs over a whole row | the row, from one atlas | 2 | 7,100 | `FacadeSigns` |
+| Carved shopfronts: frames, sills, goods behind glass | the row, merged | 2 | 12,000 | `Frontage` |
+| Shrubs and pots that sway | 375 plants | 4 | 2,300 | `Planting` |
+| Cloth on the lamp columns, steam off the stalls | 226 pieces | 2 | 7,600 | `StreetMotion` |
+| A flock of pigeons | 21 | 1 | 7,200 | `Pigeons` |
+| Bicycles ridden past | all of them | 1 | 2,700 | `world/transit/Cyclists.tsx` |
+| Cloth banners that move | two rows | 3 | 2,600 | `world/city/StreetBanners.tsx` |
+
+So a street with every one of these is about 19 calls and 47,000 triangles.
+
+**More lamps.** The light on the road is painted by the road's own material: hand it a list with `useRoadLights` and it uses the nearest. A lamp then costs its post, one copy of a shape already drawn. Its glow at night comes from an emissive colour above 1, which the bloom picks up. No new light object.
+
+**A bevelled edge.** The kit's `chunk` shape has one for 44 triangles against a plain box's 12. Use it for anything within ten metres of the player and the plain box beyond.
+
+**A richer room.** The flat has about 20 calls and 60,000 triangles to spare. That is, for example, forty more props of 1,500 triangles, if they share materials or repeat.
+
+**Something under every object.** `GROUND_SHADOW` pads are one instanced draw for the whole crowd. Add your things to one mesh of pads and nothing floats.
+
 ## Check it
 
 1. Add your place to `tools/perf/scenes.ts`: an id, `outdoor` or `interior`, and the query that stands a player in it.

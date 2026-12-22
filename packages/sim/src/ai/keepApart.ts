@@ -38,6 +38,8 @@ export interface StepAside {
 export interface ApartPlan {
   readonly from: number;
   readonly steps: ReadonlyMap<string, readonly StepAside[]>;
+  /** The ticks at which each came on, or was cut to another spot. */
+  readonly cuts: ReadonlyMap<string, ReadonlySet<number>>;
 }
 
 const NONE: StepAside = { x: 0, z: 0 };
@@ -138,6 +140,38 @@ export function settle(walkers: readonly Walker[], free: (x: number, z: number) 
   }
 }
 
+/** How far a mark in the furniture is moved to get out of it, metres, and how finely. */
+const OUT_M = 0.9;
+const RING_M = 0.05;
+const ROUND = 24;
+
+/**
+ * The nearest floor to a mark somebody typed inside a table or a wall. Of
+ * two ways out he takes the one nearer where he already is, so a path over
+ * the corner of a table goes round one side of it. Null when the mark is
+ * deep in something, which is a scene's way of perching him on it.
+ */
+function onFloor(
+  mark: StepAside,
+  from: StepAside,
+  free: (x: number, z: number) => boolean,
+): StepAside | null {
+  let best: StepAside | null = null;
+  let least = Infinity;
+  for (let far = RING_M; far <= OUT_M; far += RING_M) {
+    for (let turn = 0; turn < ROUND; turn += 1) {
+      const way = (turn / ROUND) * Math.PI * 2;
+      const [x, z] = [mark.x + Math.sin(way) * far, mark.z + Math.cos(way) * far];
+      const cost = far + Math.hypot(x - from.x, z - from.z);
+      if (cost < least && free(x, z)) {
+        best = { x, z };
+        least = cost;
+      }
+    }
+  }
+  return best;
+}
+
 /**
  * Walks a scene through and works out who steps aside, and when. `at` is
  * where the scene has everybody at a second; anybody it leaves out is not
@@ -151,6 +185,7 @@ export function keepApart(
 ): ApartPlan {
   const steps = new Map<string, StepAside[]>();
   const cuts = new Map<string, Set<number>>();
+  const told = new Map<string, Map<number, StagedBody>>();
   const tick = 1 / STAGE_ROOM.ticksPerSecond;
   const last = new Map<string, { readonly body: StagedBody; readonly aside: StepAside }>();
   const count = Math.max(0, Math.ceil((to - from) / tick)) + 1;
@@ -164,10 +199,12 @@ export function keepApart(
       const same = moved < STAGE_ROOM.cutM && was !== undefined && !body.held;
       const aside = same ? was.aside : NONE;
       const speed = same ? moved / tick : 0;
-      const wedged = !free(body.x, body.z);
+      const drawn = { x: body.x + aside.x, z: body.z + aside.z };
+      const mark = body.held || free(body.x, body.z) ? body : onFloor(body, drawn, free);
+      const wedged = mark === null;
       const kept = { x: body.x + aside.x * back, z: body.z + aside.z * back };
       /* Easing back to his mark never takes him through the furniture. */
-      const on = wedged || free(kept.x, kept.z) ? kept : { x: body.x, z: body.z };
+      const on = mark === null || free(kept.x, kept.z) ? kept : mark;
       return {
         body,
         x: on.x,
@@ -189,15 +226,26 @@ export function keepApart(
         track = [];
         steps.set(body.id, track);
         cuts.set(body.id, new Set());
+        told.set(body.id, new Map());
       }
       if (cut) cuts.get(body.id)?.add(n);
+      if (!body.held) told.get(body.id)?.set(n, body);
       /* Nobody is anywhere before he comes on: his first step holds for the time he was away. */
       while (track.length < n) track.push(aside);
       track.push(aside);
     }
   }
-  const eased = [...steps].map(([id, track]) => [id, ease(track, cuts.get(id))] as const);
-  return { from, steps: new Map(eased) };
+  const eased = [...steps].map(([id, track]) => {
+    const marks = told.get(id);
+    /* Evened out, a step may cut a corner: there he keeps the one that has floor under it. */
+    const smooth = ease(track, cuts.get(id)).map((aside, n) => {
+      const mark = marks?.get(n);
+      if (mark === undefined || free(mark.x + aside.x, mark.z + aside.z)) return aside;
+      return track[n] ?? aside;
+    });
+    return [id, smooth] as const;
+  });
+  return { from, steps: new Map(eased), cuts };
 }
 
 /** A track evened out over the moments either side, never across a cut. */
@@ -229,6 +277,6 @@ export function stepAside(plan: ApartPlan, id: string, t: number): StepAside {
   const a = track[low] ?? NONE;
   const b = track[low + 1] ?? a;
   /* Across a cut there is nothing to ease between. */
-  if (Math.hypot(b.x - a.x, b.z - a.z) > STAGE_ROOM.cutM) return n - low < 0.5 ? a : b;
+  if (plan.cuts.get(id)?.has(low + 1) === true) return a;
   return { x: a.x + (b.x - a.x) * (n - low), z: a.z + (b.z - a.z) * (n - low) };
 }

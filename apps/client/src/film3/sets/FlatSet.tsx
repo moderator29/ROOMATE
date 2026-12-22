@@ -9,6 +9,7 @@
 
 import { useMemo, useRef } from 'react';
 import { DAY_HOME, FLAT_3B } from '@roomate/content';
+import { stageFloor } from '@roomate/sim';
 import { HouseScene } from '../../scene/HouseScene.tsx';
 import { Actors, act, faceTo, motionAt, sit, stand, walk, type Cast } from '../cast.tsx';
 import { filmSeconds, smooth } from '../clock.ts';
@@ -27,19 +28,22 @@ const LID_TOP = 0.42;
  */
 const SIT_Z = CASE.z + 0.1;
 /** The floor line the others keep clear of: the case's footprint and a body's radius. */
-const KEEP_X = CASE.x + 0.39 + 0.42;
+const KEEP_X = CASE.x + 0.39 + 0.3;
+
+const FLOOR = stageFloor(FLAT_3B);
 
 const SHOTS: readonly Shot[] = [
   /*
-   * The hook: over the sofa's back at the Gym Bro's face as he sits on the
-   * case and it bursts, the others spread so no face is behind another.
+   * The hook: between the sofa and the table at the Gym Bro, all of him, as
+   * he sits on the case and it bursts, the others spread so no face is
+   * behind another.
    */
   {
     from: 0,
     to: 2.9,
     keys: [
-      { t: 0, pos: [4.35, 1.3, 4.95], look: [5.45, 0.72, 2.95], fov: 46 },
-      { t: 2.9, pos: [4.5, 1.25, 4.8], look: [5.45, 0.74, 2.95], fov: 42 },
+      { t: 0, pos: [5.8, 1.35, 4.8], look: [5.45, 0.62, 2.95], fov: 50 },
+      { t: 2.9, pos: [5.78, 1.3, 4.6], look: [5.45, 0.64, 2.95], fov: 48 },
     ],
   },
   /* Calm under the motto: the morning flat, a slow drift. */
@@ -101,9 +105,9 @@ const SHOTS: readonly Shot[] = [
 function newCast(): Cast<Who> {
   return {
     freeloader: motionAt(8.6, 2.6, -Math.PI / 2),
-    gymbro: motionAt(3.2, 3.4, Math.PI / 2),
+    gymbro: motionAt(5.2, 4.7, Math.PI),
     billpayer: motionAt(6.35, 1.75, -0.6),
-    nightowl: motionAt(4.0, 5.6, Math.PI),
+    nightowl: motionAt(5.0, 5.5, Math.PI),
     boss: motionAt(2.1, 1.4, Math.PI / 2),
   };
 }
@@ -133,13 +137,13 @@ export function FlatSet(): React.JSX.Element {
     /* The hook, a flash-forward: he sits, he bounces, the case wins. */
     if (t < 6) {
       const burst = 1.55;
-      stand(fl, 6.6, 2.85, -Math.PI / 2);
+      stand(fl, 6.6, 1.9, -Math.PI / 2);
       faceTo(fl, CASE.x, CASE.z + 0.6);
       act(fl, t < burst ? 'hands-hips' : 'caught-freeze', t < burst ? 'smug' : 'guilty');
-      stand(bp, 4.45, 1.75, 0.7);
+      stand(bp, 3.9, 1.75, 0.7);
       faceTo(bp, CASE.x, CASE.z);
       act(bp, t < burst ? 'listen' : 'facepalm', 'frustrated');
-      stand(no, 5.5, 1.0, 0);
+      stand(no, 5.9, 1.0, 0);
       act(no, 'double-take', 'surprised');
       stand(boss, 2.1, 1.4, 1.2);
       act(boss, 'phone', 'happy');
@@ -168,7 +172,8 @@ export function FlatSet(): React.JSX.Element {
         9.0,
         [
           [8.6, 2.6],
-          [7.6, 3.5],
+          [8.25, 4.45],
+          [KEEP_X, 4.45],
           [KEEP_X, 3.45],
         ],
         -Math.PI / 2,
@@ -183,16 +188,17 @@ export function FlatSet(): React.JSX.Element {
         fl,
         t,
         15.0,
-        16.0,
+        16.6,
         [
           [KEEP_X, 3.45],
-          [6.45, 3.95],
+          [KEEP_X, 4.4],
+          [6.85, 4.55],
         ],
         -2.2,
       );
       act(fl, t < 21.9 ? 'hands-hips' : 'caught-freeze', t < 21.9 ? 'smug' : 'guilty');
     } else {
-      stand(fl, 6.45, 3.95, -2.4);
+      stand(fl, 6.85, 4.55, -2.4);
       act(fl, 'talk', 'smug');
     }
     toaster.current = t >= 12.9;
@@ -207,21 +213,21 @@ export function FlatSet(): React.JSX.Element {
 
     /* The Gym Bro: the line, the walk, the sit, the win. */
     if (t < 16.0) {
-      stand(gb, 3.2, 3.4, Math.PI / 2);
+      stand(gb, 5.2, 4.7, Math.PI);
       act(gb, t >= 15.4 ? 'talk' : 'listen', t >= 15.4 ? 'happy' : 'neutral');
     } else if (t < 16.9) {
       /* In front of the case, square to it, never into it. */
       walk(gb, t, 16.0, 16.9, [
-        [3.2, 3.4],
-        [4.6, 3.95],
-        [CASE.x, 3.85],
+        [5.2, 4.7],
+        [5.55, 4.4],
+        [CASE.x + 0.15, 3.85],
       ]);
       act(gb, null, 'happy');
     } else if (t < 17.4) {
       /* Hops up and backs onto the lid: he rises over the front edge, he does not pass through it. */
       const u = smooth(t, 16.9, 17.4);
       const hop = Math.sin(u * Math.PI) * 0.18;
-      sit(gb, CASE.x, LID_TOP + 0.02 + hop, 3.85 + (SIT_Z - 3.85) * u, 0);
+      sit(gb, CASE.x + 0.15 * (1 - u), LID_TOP + 0.02 + hop, 3.85 + (SIT_Z - 3.85) * u, 0);
       act(gb, null, 'happy');
     } else {
       const bounce =
@@ -242,14 +248,14 @@ export function FlatSet(): React.JSX.Element {
     /* The Night Owl comes in from the corridor and squints at the zip. */
     if (t < 21.6) {
       walk(no, t, 19.8, 21.6, [
-        [4.0, 5.6],
-        [5.2, 4.85],
-        [6.85, 4.5],
+        [5.0, 5.5],
+        [6.0, 5.4],
+        [KEEP_X, 4.45],
       ]);
       act(no, null, 'neutral');
     } else {
-      /* Beside the Freeloader, not in him: half a metre and more off his shoulder. */
-      stand(no, 6.85, 4.5, -2.6);
+      /* Inside the door, beside the Freeloader and not in him. */
+      stand(no, KEEP_X, 4.45, -2.6);
       faceTo(no, CASE.x, CASE.z);
       act(no, t < 23.7 ? 'double-take' : 'eye-roll', t < 23.7 ? 'surprised' : 'frustrated');
     }
@@ -275,7 +281,7 @@ export function FlatSet(): React.JSX.Element {
         squashRef={squash}
         toasterRef={toaster}
       />
-      <Actors cast={cast} who={WHO} direct={direct} present={onStage} />
+      <Actors cast={cast} who={WHO} direct={direct} present={onStage} floor={FLOOR} />
     </HouseScene>
   );
 }

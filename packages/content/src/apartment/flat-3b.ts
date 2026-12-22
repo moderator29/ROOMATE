@@ -2410,6 +2410,7 @@ export const FLAT_3B: ApartmentDef = {
       height: 0.8,
       rotation: 180,
       solid: true,
+      restAt: [{ x: 16.5, z: 3.79, surfaceY: 0.4, facing: 180, pose: 'sit' }],
     },
     {
       id: 'armchair-terrace',

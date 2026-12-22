@@ -18,31 +18,22 @@ export type ActivityId =
   | 'basketball'
   | 'football'
   | 'tennis'
-  | 'jog-loop'
-  | 'picnic'
   | 'parachute-tandem'
   | 'parachute-solo'
   | 'bowling'
   | 'arcade'
-  | 'cinema'
-  | 'beach-day'
   | 'paddleboard'
-  | 'rooftop-event'
-  | 'sky-gym'
-  | 'sky-pool';
+  | 'rooftop-event';
 
 export type ActivityVenueId =
   | 'sports-centre'
   | 'green-courts'
   | 'green-pitch'
-  | 'the-green'
   | 'drop-zone'
   | 'bowl'
   | 'arcade-hall'
-  | 'picture-house'
   | 'saltmere-sands'
-  | 'quay-roofs'
-  | 'sky-club';
+  | 'quay-roofs';
 
 /** What practice at an activity makes a raccoon better at. */
 export type SkillId = 'fitness' | 'ball' | 'bowling' | 'reflex' | 'sky';

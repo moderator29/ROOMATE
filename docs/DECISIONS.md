@@ -4271,9 +4271,14 @@ Decided by the coordinator under the founder's delegation ("any big decisions pl
 - **What is drawn on the floor is solid** if it is 35 cm or taller: `drawnIsSolid.test.ts` asks the obstacles, not the flags, in every interior. A parasol's pole and a pergola's posts are solid and the rest of them is walked under. The flat's bin bag moved beside the counter, because once solid it took the corner sofa's only place.
 - **The world's furniture is cut for raccoons, not people.** A raccoon's leg is half a person's, so on a person's sofa the knees reached the edge only when the hips perched on it. Seat 0.30 m high and 0.35 deep, 0.75 wide for each sitter (width is never scaled down: heads are up to 0.84 across), armrest 0.48; bed 0.34; table 0.56 with 0.50 of knee room; worktop and basin 0.60 with everything used within 0.15 of the front edge; stool 0.45 with a footrest at 0.28; door lever 0.62. One table, in content: `REST.seat.cut` and `REST.cutFor`. Feet that do not reach hang toes down; no leg is stretched.
 - **A seat says its own size:** `seatMeasure(object, seat)` in the sim gives the cushion's height and how far the backrest and the front lip are. `seatMeasure.test.ts` holds it to the drawn furniture and fails any new seat over 0.34 high or 0.40 deep. Seats built before the ruling are listed there by place and kind, and come off the list as they are recut.
+- **A shop's counter stands on its front**, with its keeper behind and its queue along it, in one table (`STREET_COUNTER`), so the crowd cannot be laid through it.
 - **The Boss's own map is brought to his approved sheet, not corrected by a light.** His bake was a fifth too light and too grey, and the 0.42 exposure that hid it left his muzzle white. `tools/characters/regrade-to-sheet.ts` moves the picture inside the file to the patches measured in `sheets/boss.json`; no geometry changes, and the untouched files stay in `assets/characters/original/raccoon/`. With a right map he takes neither the exposure nor the shared saturation lift, which had turned him orange.
 - **The room's reflected light on a raccoon is 0.15, not 1.15.** At 1.15 it was a grey wash over every colour in the cast.
 - **A place is laid out in any size and cut to a raccoon's once, by `cutToSize`** (`packages/content/src/furniture/`): seats to 0.30 m, tables 0.56, worktops and desks 0.60, a bar 0.70 with 0.45 stools. A piece keeps its width and its back where it was, and what stands on it comes down with it. Used by the Overnight, the Mend, the airport, the Forkyard, the plaza, both showrooms and the letting agent. The homes are still to do; the world lane owns them.
+- **Everything outdoors gives a player room.** The townsfolk used to stand on the player's own spot at a counter. They keep 0.75 m, and the passers-by, who are walked by a separate rule, now step round the townsfolk too, at walking pace: before, they jumped up to 1.6 m at a corner.
+- **Nobody outdoors is inside a building, and the rule reads the buildings** (`packages/sim/src/ai/crowd/pavement.ts`). The planned walks were right; people were pulled off them, catching up with their day in a straight line, carrying a step aside round a corner, or lining up back through a door. `outOfBuildings.test.ts` watches a whole day on two layouts, and a new district with a crowd is one line in its list.
+- **The shopkeeper's body is a keeper's only** (`KEEPERS_ONLY`). His apron is part of the model, so two of him chatting by a counter read as two more people serving.
+- **A gap within 2 mm of whole counts as whole.** The crowd's last spacing pass ran all 8 rounds every tick over rounding errors; it now takes 2 on average.
 - **Crypto Degen's grin is modelled and stays;** nothing is drawn over it, and his brows carry the feeling.
 - **Brows rest on the top of a pair of shades with their slant kept,** never drawn across the lens; none is drawn on a hat, hood or headband.
 
@@ -4448,3 +4453,14 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **Counters on Market Row serve from the shopfront line** so that a walking lane of 1.48 m stays open. Order of work on the crowd: bodies, then the limits and the lane, then city life.
 - **The courtesy car may have an open sunroof** with his ears in the snow.
 - **Shaders on Market Row: 130 after this merge, over the limit of 127.** The limit stays; the speed lane brings it back.
+- **Put, not walked** (`walk/placed.ts`): further in one frame than a run would take him, and not the way he was already being carried, and his planted feet, lean and ground height all start afresh. On a frame slower than 1/20 s his feet go by the clip, since a planted foot falls further behind than a leg is long.
+- **A tail joined to his side has less room on that side** (`tailRoom.ts`), measured on each model by how much of its volume the swing keeps. Easing the swing along the fur was tried and dropped: it caved the Boss's tail in.
+- **A ground shadow is darker than any floor**: the flat's shadow green was a light patch on a dark carpet.
+
+## 22 December 2026: paws and everyday things (lane `d22-everyday`)
+
+- **The finger joints are one system for every hand**, held or empty (`pawJoints.ts`, `pawFit.ts`). Why: two systems curling the same fingers fight.
+- **Arms are solved without the build's stretch** (`evenly.ts`), then drawn with it. Why: a stretched arm changes length as it turns, and paws landed 2 to 5 cm off what they were sent to.
+- **A thing worked by a thumb has no clip** (`Motion.led`): whoever runs the action says where the working end goes, and arm, wrist and fingers follow on every body. He leans from the hips when it is past his reach.
+- **A knife lies under the palm and runs across him**, never fisted and never straight ahead. Why: a fist folds the wrist past 100 degrees.
+- **The inside of his skin and sleeves is drawn in shade** (`FUR_LIFE.insideShade`). Why: a gaping hem read as a torn flap.

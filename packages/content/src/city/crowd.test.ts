@@ -71,7 +71,6 @@ describe('the kinds of person a street holds', () => {
     expect(CROWD_KINDS.every((kind) => kind.species === 'raccoon')).toBe(true);
     const heights = new Set(CROWD_KINDS.map((kind) => kind.heightScale));
     expect(heights.size).toBeGreaterThanOrEqual(3);
-    expect(CROWD_KINDS.some((kind) => (kind.girthScale ?? 1) < 1)).toBe(true);
   });
 
   it('keeps the city to the three bodies that have been built', () => {

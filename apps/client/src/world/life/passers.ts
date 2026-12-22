@@ -13,8 +13,8 @@
  * - How many are out follows `CROWD_DENSITY_BY_HOUR`, decided as a group
  *   comes back, so nobody vanishes in sight when the hour turns.
  * - Nobody is drawn in a stall, a parked car, a moving vehicle or a cast
- *   member: the same `outOfBlocks`, `clearOfVehicles`, `clearOfCast` the
- *   townsfolk answer to.
+ *   member: the same `outOfBlocks` and `standClear`
+ *   the townsfolk answer to.
  *
  * - At a corner or a mid-block zebra, some groups cross (`PASSER_CROSSING`):
  *   to the kerb, waiting there facing the far side until the junction's
@@ -28,12 +28,11 @@
 
 import { CITY_PASSERS, CROWD_DENSITY_BY_HOUR, PASSER_CROSSING, SNOW_CREW } from '@roomate/content';
 import {
-  clearOfCast,
-  clearOfVehicles,
   createRng,
   makeCitizens,
   nextRandom,
   outOfBlocks,
+  standClear,
   secondsUntilWalk,
   signalAt,
   seedFromString,
@@ -79,6 +78,9 @@ interface Crossing {
   /** At a plain zebra: seconds of looking each way left. */
   look: number;
 }
+/** Slower than this, metres a second, is standing. */
+const STILL_MPS = 0.05;
+const NO_CAST: readonly CrowdCastSpot[] = [];
 const DENSIEST = Math.max(...CROWD_DENSITY_BY_HOUR);
 /** Points sampled along every ring this often, for choosing where a group comes back. */
 const SAMPLE_M = 4;
@@ -345,6 +347,8 @@ export function createPassers(
     group.lane = group.dir * P.welcome.laneM;
     group.cross = null;
     group.carry = P.welcome.carry[host % P.welcome.carry.length] ?? null;
+    /* New people: whoever was out behind the card does not have to walk there first. */
+    group.visit += 1;
   };
 
   let density = 1;
@@ -398,6 +402,54 @@ export function createPassers(
       };
       records.set(id, person);
     }
+    return person;
+  };
+
+  /** How fast, and which way, the last one `placed` really went: somebody told to stand may still be walking up. */
+  const walked = { pace: 0, facing: 0 };
+
+  /**
+   * One of a group, where their line puts them once they are clear of
+   * everything, and walked there: `stride` for the way they were going and a
+   * side step at `giveWayMps` on top. Put there at once, they jumped a metre
+   * at every corner and whenever somebody they gave room to turned.
+   */
+  const placed = (
+    id: string,
+    index: number,
+    lineX: number,
+    lineZ: number,
+    stride: number,
+    dt: number,
+    vehicles: readonly CrowdVehicle[],
+    cast: readonly CrowdCastSpot[],
+  ): Live | null => {
+    const isNew = !records.has(id);
+    const person = personFor(id, index);
+    if (person === null) return null;
+    const outOf = outOfBlocks(ground.blocks, lineX, lineZ);
+    let { x, z } = standClear(ground.blocks, vehicles, cast, outOf.x, outOf.z);
+    if (!isNew) {
+      const dx = x - person.x;
+      const dz = z - person.z;
+      const far = Math.hypot(dx, dz);
+      const most = stride + P.giveWayMps * dt;
+      if (far > most) {
+        const kept = outOfBlocks(
+          ground.blocks,
+          person.x + (dx / far) * most,
+          person.z + (dz / far) * most,
+        );
+        /* Held up against a stall or a parked car his line goes through: he is let past it. */
+        const held = Math.hypot(kept.x - person.x, kept.z - person.z) < most * P.heldShare;
+        if (!held) ({ x, z } = standClear(ground.blocks, vehicles, NO_CAST, kept.x, kept.z));
+      }
+    }
+    const pace = isNew || dt <= 0 ? 0 : Math.hypot(x - person.x, z - person.z) / dt;
+    walked.pace = pace > STILL_MPS ? pace : 0;
+    if (walked.pace > 0) walked.facing = Math.atan2(x - person.x, z - person.z);
+    person.x = x;
+    person.z = z;
     return person;
   };
 
@@ -502,6 +554,7 @@ export function createPassers(
   const placeCrossing = (
     group: Group,
     g: number,
+    dt: number,
     vehicles: readonly CrowdVehicle[],
     cast: readonly CrowdCastSpot[],
     clock: number | undefined,
@@ -537,24 +590,28 @@ export function createPassers(
       const side = group.size === 1 ? 0 : m === 2 ? 0 : m === 0 ? -0.5 : 0.5;
       const back = m === 2 ? P.behindM : 0;
       const lateral = side * P.besideM;
-      const outOf = outOfBlocks(
-        ground.blocks,
+      const person = placed(
+        id,
+        20_000 + g * 3 + m,
         baseX + tz * lateral - tx * back,
         baseZ - tx * lateral - tz * back,
+        group.pace * (hurry ? X.hurry : 1) * dt,
+        dt,
+        vehicles,
+        cast,
       );
-      const clearCast = clearOfCast(cast, outOf.x, outOf.z);
-      const clear = clearOfVehicles(vehicles, clearCast.x, clearCast.z);
-      const person = personFor(id, 20_000 + g * 3 + m);
       if (person === null) continue;
-      person.x = clear.x;
-      person.z = clear.z;
-      person.speed = waiting ? 0 : group.pace * (hurry ? X.hurry : 1);
+      const there = waiting && walked.pace === 0;
+      person.speed = waiting ? walked.pace : group.pace * (hurry ? X.hurry : 1);
       person.workwear = null;
       delete person.carry;
-      person.activity = waiting ? 'standing' : 'walking';
-      person.reason = waiting ? 'crossing' : null;
-      person.facing = Math.atan2(tx, tz) + (waiting && group.size > 1 ? side * 0.4 : 0);
-      if (talk === undefined) delete person.talk;
+      person.activity = there ? 'standing' : 'walking';
+      person.reason = there ? 'crossing' : null;
+      person.facing =
+        waiting && !there
+          ? walked.facing
+          : Math.atan2(tx, tz) + (there && group.size > 1 ? side * 0.4 : 0);
+      if (talk === undefined || !there) delete person.talk;
       else person.talk = talk;
       people.push(person);
       live.add(id);
@@ -615,7 +672,7 @@ export function createPassers(
       people.length = 0;
       live.clear();
       groups.forEach((group, g) => {
-        const ring = rings[group.ring];
+        let ring = rings[group.ring];
         if (ring === undefined) return;
         along(ring, group.s, at);
         if (group.out) {
@@ -633,6 +690,8 @@ export function createPassers(
         }
         if (group.cross !== null) {
           stepCrossing(group, dt, signalClock);
+          /* Over the road, they are on the far pavement's ring from this frame on. */
+          ring = rings[group.ring] ?? ring;
         } else if (group.stopped > 0) {
           group.stopped = Math.max(0, group.stopped - dt);
         } else {
@@ -645,7 +704,7 @@ export function createPassers(
           if (!group.gritter) maybeCross(group, ring, before);
         }
         if (group.cross !== null) {
-          placeCrossing(group, g, vehicles, cast, signalClock);
+          placeCrossing(group, g, dt, vehicles, cast, signalClock);
           return;
         }
         along(ring, group.s, at);
@@ -671,34 +730,42 @@ export function createPassers(
             lateral = inward * P.rainInM + group.lane * P.rainLaneShare + side * P.besideM;
           }
           if (stopped) lateral += inward * P.windowStepM;
-          let x = at.x + nx * lateral - tx * back;
-          let z = at.z + nz * lateral - tz * back;
-          const round = roundPlayer(viewer, x, z, tx, tz);
-          const outOf = outOfBlocks(ground.blocks, round.x, round.z);
-          const clearCast = clearOfCast(cast, outOf.x, outOf.z);
-          const clear = clearOfVehicles(vehicles, clearCast.x, clearCast.z);
-          x = clear.x;
-          z = clear.z;
-          const person = personFor(id, 20_000 + g * 3 + m);
+          const round = roundPlayer(
+            viewer,
+            at.x + nx * lateral - tx * back,
+            at.z + nz * lateral - tz * back,
+            tx,
+            tz,
+          );
+          const person = placed(
+            id,
+            20_000 + g * 3 + m,
+            round.x,
+            round.z,
+            group.pace * dt,
+            dt,
+            vehicles,
+            cast,
+          );
           if (person === null) continue;
-          person.x = x;
-          person.z = z;
-          person.speed = stopped ? 0 : group.pace;
+          const there = stopped && walked.pace === 0;
+          person.speed = stopped ? walked.pace : group.pace;
           person.workwear = group.gritter ? SNOW_CREW.workwear : null;
           if (group.gritter) person.carry = 'grit';
           else if (group.carry !== null && m === 0) person.carry = group.carry;
           else delete person.carry;
-          person.activity =
-            stopped && group.size > 1 ? 'talking' : stopped ? 'standing' : 'walking';
-          person.reason = stopped ? 'window' : null;
-          if (stopped) {
+          person.activity = there && group.size > 1 ? 'talking' : there ? 'standing' : 'walking';
+          person.reason = there ? 'window' : null;
+          if (stopped && !there) {
+            person.facing = walked.facing;
+          } else if (stopped) {
             /* Facing the window, a little turned towards each other when talking. */
             person.facing =
               Math.atan2(nx * inward, nz * inward) + (group.size > 1 ? side * 0.6 : 0);
           } else {
             person.facing = Math.atan2(tx, tz);
           }
-          if (talk === undefined) delete person.talk;
+          if (talk === undefined || !there) delete person.talk;
           else person.talk = talk;
           people.push(person);
           live.add(id);

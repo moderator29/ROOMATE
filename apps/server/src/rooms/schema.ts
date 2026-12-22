@@ -5,7 +5,7 @@
  * movement and reconciles against what comes back.
  */
 
-import { Schema, MapSchema, type } from '@colyseus/schema';
+import { ArraySchema, Schema, MapSchema, type } from '@colyseus/schema';
 
 export class PlayerState extends Schema {
   @type('string') sessionId = '';
@@ -32,13 +32,17 @@ export class PlayerState extends Schema {
   /**
    * What this player has to give, in minor units.
    *
-   * The server's own figure, seeded from `PURSE.start` when they walk in and
-   * changed by nothing but a gift the server itself carried. It is here so
+   * The balance of the player's purse, as the purse service last wrote it. It is here so
    * every client can draw an honest "you have" beside the gift sheet without
    * any client ever being asked how much it thinks it has.
    */
   @type('number') coinsMinor = 0;
 
+  /**
+   * What this raccoon has on: item ids, at most one to a slot. Written only
+   * from the player's own purse record, so it is always something they own.
+   */
+  @type(['string']) worn = new ArraySchema<string>();
   /** Who this player will hear from: anyone, friends or nobody. */
   @type('string') openTo = 'anyone';
 

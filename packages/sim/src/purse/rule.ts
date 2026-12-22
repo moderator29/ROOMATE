@@ -40,8 +40,6 @@ export type PurseQuote =
       readonly amountMinor: number;
       /** The words for the ledger line. */
       readonly label: string;
-      /** What a spend buys: item id to count, added to what they own. */
-      readonly grants?: Readonly<Record<string, number>>;
       /** Set for an earning that is paid once: `day-bonus:day-12`. */
       readonly onceKey?: string;
     }
@@ -49,7 +47,15 @@ export type PurseQuote =
 
 export type PurseRule = (ask: PurseAsk, sight: PurseSight) => PurseQuote;
 
-/** The rules the server prices by, one per type, apart for spending and earning. */
+/**
+ * The rules the server prices by, one per type, apart for spending and
+ * earning.
+ *
+ * Buying a thing from the catalogue is not one of these: that is `buyOnce`
+ * in `items/till.ts`, which moves the coins and the thing together. A spend
+ * rule here is for something paid for and not owned afterwards: a fare, a
+ * fee.
+ */
 export interface PurseRules {
   readonly spend: Readonly<Record<string, PurseRule>>;
   readonly earn: Readonly<Record<string, PurseRule>>;

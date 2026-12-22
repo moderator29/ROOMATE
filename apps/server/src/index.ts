@@ -22,7 +22,7 @@ import { release, reserve, sweepReservations } from './rooms/reservations.js';
 import { STARTER_PURSE_RULES } from '@roomate/sim';
 import { CoinDesk, supabaseLinkFrom } from './rooms/coin.js';
 import { purseRoutes } from './purse/routes.js';
-import { Purse } from './purse/service.js';
+import { Purse, setSharedPurse } from './purse/service.js';
 import { FilePurseStore, MemoryPurseStore, type PurseStore } from './purse/store.js';
 
 const PORT = Number(process.env['PORT'] ?? 2567);
@@ -305,9 +305,18 @@ function purseStore(): PurseStore {
 }
 
 const identity = new CoinDesk(supabaseLinkFrom(process.env));
+/*
+ * `PURSE_CLAIM_OPEN=1` switches on the one-time claim of a browser's old
+ * save. Off until the client sends the whole save, wardrobe included.
+ */
+const purse = new Purse(purseStore(), STARTER_PURSE_RULES, Date.now, {
+  claimOpen: process.env['PURSE_CLAIM_OPEN'] === '1',
+});
+// The rooms spend the same purse the routes do.
+setSharedPurse(purse);
 app.use(
   purseRoutes({
-    purse: new Purse(purseStore(), STARTER_PURSE_RULES),
+    purse,
     whoIs: (accessToken) => identity.identify(accessToken),
     writeAllowed,
   }),

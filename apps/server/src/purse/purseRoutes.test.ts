@@ -20,11 +20,12 @@ import {
   purseAnswerSchema,
   purseGuestSchema,
   purseViewSchema,
+  purseWornAnswerSchema,
   type PurseAnswer,
   type PurseGuest,
   type PurseView,
 } from '@roomate/shared';
-import type { PurseRules } from '@roomate/sim';
+import { honestClaimCapMinor, type PurseRules } from '@roomate/sim';
 import { purseRoutes } from './routes.js';
 import { Purse } from './service.js';
 import { FilePurseStore, MemoryPurseStore, type PurseStore } from './store.js';
@@ -32,12 +33,7 @@ import type { PurseRecord } from './ledger.js';
 
 const RULES: PurseRules = {
   spend: {
-    snack: (ask) => ({
-      ok: true,
-      amountMinor: coins(10) * ask.count,
-      label: 'Snack',
-      grants: { [ask.id]: ask.count },
-    }),
+    snack: (ask) => ({ ok: true, amountMinor: coins(10) * ask.count, label: 'Snack' }),
   },
   earn: {
     chore: () => ({ ok: true, amountMinor: coins(45), label: 'Chore' }),
@@ -62,7 +58,7 @@ async function start(
   app.use(express.json({ limit: '8kb' }));
   app.use(
     purseRoutes({
-      purse: new Purse(store, RULES),
+      purse: new Purse(store, RULES, Date.now, { claimOpen: true }),
       whoIs: (token) => Promise.resolve(token === TOKEN ? PROFILE : null),
       writeAllowed: origin,
       ...(guestsPerAddressPerHour === undefined ? {} : { guestsPerAddressPerHour }),
@@ -201,7 +197,6 @@ describe('one press, one entry', () => {
     expect(answers.filter((answer) => answer.ok && !answer.replayed)).toHaveLength(1);
     const seen = await view(running, auth);
     expect(seen.balanceMinor).toBe(PURSE.start - coins(10));
-    expect(seen.owned).toEqual({ crisps: 1 });
     expect(seen.entries.filter((entry) => entry.intentId === 'press-same-0001')).toHaveLength(1);
   });
 
@@ -219,15 +214,22 @@ describe('one press, one entry', () => {
     expect(short).toBe(8);
     const seen = await view(running, auth);
     expect(seen.balanceMinor).toBe(0);
-    expect(seen.owned).toEqual({ crisps: 32 });
+    expect(seen.entriesTotal).toBe(17);
   });
 });
 
 describe('a restart', () => {
   it('loses nothing: the balance, the item and the answer to an old press are still there', async () => {
     const { auth } = await guest(running);
-    const first = await intent(running, auth, snack('press-keep-0001', 3));
-    expect(first).toMatchObject({ ok: true, replayed: false });
+    const noodles = {
+      intentId: 'press-keep-0001',
+      kind: 'spend',
+      what: { type: 'item', id: 'instant-noodles', count: 3 },
+    };
+    const first = await intent(running, auth, noodles);
+    expect(first).toMatchObject({ ok: true, replayed: false, receipt: { count: 3 } });
+    const paid = first.ok ? -first.entry.amountMinor : 0;
+    expect(paid).toBeGreaterThan(0);
     await intent(running, auth, {
       intentId: 'press-keep-0002',
       kind: 'earn',
@@ -241,11 +243,12 @@ describe('a restart', () => {
 
     const after = await view(running, auth);
     expect(after).toEqual(before);
-    expect(after.balanceMinor).toBe(PURSE.start - coins(30) + coins(45));
-    expect(after.owned).toEqual({ crisps: 3 });
+    expect(after.balanceMinor).toBe(PURSE.start - paid + coins(45));
+    expect(after.owned).toEqual({ 'instant-noodles': 3 });
+    expect(after.lines).toMatchObject([{ itemId: 'instant-noodles', count: 3 }]);
     // The press that was answered before the restart is still answered, not bought again.
-    const again = await intent(running, auth, snack('press-keep-0001', 3));
-    expect(again).toMatchObject({ ok: true, replayed: true });
+    const again = await intent(running, auth, noodles);
+    expect(again).toMatchObject({ ok: true, replayed: true, receipt: { count: 3 } });
     expect((await view(running, auth)).balanceMinor).toBe(before.balanceMinor);
   });
 });
@@ -256,13 +259,43 @@ describe('the one-time claim', () => {
     const claim = (intentId: string, statedMinor: number) =>
       call(running, 'POST', PURSE_ROUTES.claimLocal, auth, { intentId, statedMinor });
     const first = purseAnswerSchema.parse((await claim('claim-0001', coins(1_000_000))).json);
-    expect(first).toMatchObject({ ok: true, balanceMinor: PURSE_SERVER.claimCapMinor });
+    expect(first).toMatchObject({ ok: true, balanceMinor: honestClaimCapMinor() });
     const second = purseAnswerSchema.parse((await claim('claim-0002', coins(1_000_000))).json);
     expect(second).toMatchObject({ ok: false, code: 'claimed' });
     const seen = await view(running, auth);
     expect(seen.claimedLocal).toBe(true);
-    expect(seen.balanceMinor).toBe(PURSE_SERVER.claimCapMinor);
+    expect(seen.balanceMinor).toBe(honestClaimCapMinor());
     expect((await claim('claim-0003', -5)).status).toBe(400);
+  });
+});
+
+describe('wearing over HTTP', () => {
+  it('wears what was bought, shows it in the view, and refuses what is not owned', async () => {
+    const { auth } = await guest(running);
+    const post = (path: string, body: unknown) => call(running, 'POST', path, auth, body);
+    const notOwned = await post(PURSE_ROUTES.wear, { intentId: 'wear-0001', itemId: 'flat-cap' });
+    expect(purseWornAnswerSchema.parse(notOwned.json)).toMatchObject({
+      ok: false,
+      code: 'not-owned',
+    });
+    await post(PURSE_ROUTES.claimLocal, { intentId: 'claim-0001', statedMinor: coins(2000) });
+    const bought = await intent(running, auth, {
+      intentId: 'press-cap-0001',
+      kind: 'spend',
+      what: { type: 'item', id: 'flat-cap' },
+    });
+    expect(bought.ok).toBe(true);
+    const worn = await post(PURSE_ROUTES.wear, { intentId: 'wear-0002', itemId: 'flat-cap' });
+    expect(purseWornAnswerSchema.parse(worn.json)).toEqual({
+      ok: true,
+      worn: { head: 'flat-cap' },
+    });
+    expect((await view(running, auth)).worn).toEqual({ head: 'flat-cap' });
+    const off = await post(PURSE_ROUTES.takeOff, { intentId: 'wear-0003', slot: 'head' });
+    expect(purseWornAnswerSchema.parse(off.json)).toEqual({ ok: true, worn: {} });
+    expect((await post(PURSE_ROUTES.takeOff, { intentId: 'wear-0004', slot: 'tail' })).status).toBe(
+      400,
+    );
   });
 });
 

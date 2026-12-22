@@ -4,33 +4,39 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { PURSE, PURSE_SERVER, buyable, coins } from '@roomate/content';
-import { STARTER_PURSE_RULES, type PurseRules } from '@roomate/sim';
-import type { PurseIntent } from '@roomate/shared';
+import { PURSE, PURSE_SERVER, WEAR_SLOTS, buyable, coins } from '@roomate/content';
+import { honestClaimCapMinor, ledgerBalances, type PurseRules } from '@roomate/sim';
+import { PURSE_WEAR_SLOTS, type PurseIntent } from '@roomate/shared';
 import {
+  balanceOf,
   decideClaimLocal,
   decideIntent,
+  decideTakeOff,
+  decideWear,
+  entriesOf,
   ledgerSum,
   openRecord,
   viewOf,
+  wornOf,
   type PurseRecord,
 } from './ledger.js';
 
 const NOW = Date.parse('2026-12-22T10:00:00Z');
 
+function price(itemId: string): number {
+  const item = buyable(itemId);
+  if (item === undefined) throw new Error(`the catalogue has no ${itemId}`);
+  return item.priceMinor;
+}
+
+const NOODLES = 'instant-noodles';
+const CAP = 'flat-cap';
+const HEADPHONES = 'good-headphones';
+
 /** Rules with round numbers, so a test reads as arithmetic. */
 const RULES: PurseRules = {
   spend: {
-    hat: (_ask, sight) =>
-      (sight.owned['hat'] ?? 0) > 0
-        ? { ok: false, code: 'owned' }
-        : { ok: true, amountMinor: coins(100), label: 'Hat', grants: { hat: 1 } },
-    snack: (ask) => ({
-      ok: true,
-      amountMinor: coins(10) * ask.count,
-      label: 'Snack',
-      grants: { [ask.id]: ask.count },
-    }),
+    fare: (ask) => ({ ok: true, amountMinor: coins(10) * ask.count, label: 'Fare' }),
     broken: () => ({ ok: true, amountMinor: -500, label: 'A rule gone wrong' }),
     fraction: () => ({ ok: true, amountMinor: 0.5, label: 'Half a minor unit' }),
   },
@@ -53,6 +59,9 @@ function spend(intentId: string, type: string, id = type, count?: number): Purse
   };
 }
 
+const buy = (intentId: string, itemId: string, count?: number): PurseIntent =>
+  spend(intentId, 'item', itemId, count);
+
 function earn(intentId: string, type: string, id = type): PurseIntent {
   return { intentId, kind: 'earn', what: { type, id } };
 }
@@ -66,44 +75,71 @@ function after(record: PurseRecord, intent: PurseIntent, now = NOW): PurseRecord
 
 const fresh = (): PurseRecord => openRecord('u_test-player', NOW);
 
+/** A purse with the claim's cap in it, for buying more than 320 Coin of things. */
+function rich(): PurseRecord {
+  const claimed = decideClaimLocal(
+    fresh(),
+    { intentId: 'claim-rich', statedMinor: honestClaimCapMinor() },
+    NOW,
+    true,
+  ).next;
+  if (claimed === undefined) throw new Error('expected a write');
+  return claimed;
+}
+
+/** Everything that must be true of a record whatever was done to it. */
+function sound(record: PurseRecord): void {
+  const wallet = record.till.holdings.wallet;
+  expect(record.marks).toHaveLength(wallet.ledger.length);
+  expect(ledgerBalances(wallet)).toBe(true);
+  expect(ledgerSum(record)).toBe(wallet.balanceMinor);
+  expect(wallet.balanceMinor).toBeGreaterThanOrEqual(0);
+}
+
 describe('a new purse', () => {
   it('opens with the starting balance as its first ledger line', () => {
     const record = fresh();
-    expect(record.balanceMinor).toBe(PURSE.start);
-    expect(record.entries).toHaveLength(1);
-    expect(record.entries[0]).toMatchObject({ kind: 'open', amountMinor: PURSE.start });
-    expect(ledgerSum(record)).toBe(record.balanceMinor);
+    expect(balanceOf(record)).toBe(PURSE.start);
+    expect(entriesOf(record)).toMatchObject([{ kind: 'open', amountMinor: PURSE.start }]);
+    sound(record);
   });
 });
 
-describe('spending', () => {
-  it('takes the price the rule names, and gives the thing in the same write', () => {
-    const decision = decideIntent(fresh(), spend('press-0001', 'hat'), RULES, NOW);
+describe('buying from the catalogue', () => {
+  it('takes the catalogue price and gives the thing in the same write, with a receipt', () => {
+    const decision = decideIntent(fresh(), buy('press-0001', NOODLES, 2), RULES, NOW);
+    const paid = price(NOODLES) * 2;
     expect(decision.answer).toMatchObject({
       ok: true,
       replayed: false,
-      balanceMinor: PURSE.start - coins(100),
-      owned: { hat: 1 },
+      balanceMinor: PURSE.start - paid,
+      owned: { [NOODLES]: 2 },
+      entry: { kind: 'spend', type: 'item', id: NOODLES, count: 2, amountMinor: -paid },
+      receipt: { intentId: 'press-0001', itemId: NOODLES, count: 2, paidMinor: paid },
     });
-    expect(decision.next?.balanceMinor).toBe(PURSE.start - coins(100));
-    expect(decision.next?.owned).toEqual({ hat: 1 });
     expect(decision.next?.version).toBe(2);
+    if (decision.next !== undefined) sound(decision.next);
   });
 
   it('answers a repeated press with the first answer and writes nothing', () => {
-    const bought = after(fresh(), spend('press-0001', 'hat'));
-    const again = decideIntent(bought, spend('press-0001', 'hat'), RULES, NOW + 5000);
+    const bought = after(fresh(), buy('press-0001', NOODLES));
+    const again = decideIntent(bought, buy('press-0001', NOODLES), RULES, NOW + 5000);
     expect(again.next).toBeUndefined();
-    expect(again.answer).toMatchObject({ ok: true, replayed: true, owned: { hat: 1 } });
-    expect(again.answer.balanceMinor).toBe(bought.balanceMinor);
+    expect(again.answer).toMatchObject({
+      ok: true,
+      replayed: true,
+      balanceMinor: balanceOf(bought),
+      receipt: { intentId: 'press-0001' },
+    });
   });
 
   it('refuses an id reused for a different thing rather than replaying the wrong receipt', () => {
-    const bought = after(fresh(), spend('press-0001', 'hat'));
+    const bought = after(fresh(), buy('press-0001', NOODLES));
     for (const other of [
-      spend('press-0001', 'snack'),
-      spend('press-0001', 'hat', 'hat', 2),
+      buy('press-0001', 'good-coffee'),
+      buy('press-0001', NOODLES, 2),
       earn('press-0001', 'chore'),
+      spend('press-0001', 'fare'),
     ]) {
       const decision = decideIntent(bought, other, RULES, NOW);
       expect(decision.next).toBeUndefined();
@@ -112,33 +148,46 @@ describe('spending', () => {
   });
 
   it('refuses what the purse cannot afford, says by how much, and changes nothing', () => {
-    // 320 Coin to start: three hats is one too many.
-    let record = after(fresh(), spend('press-0001', 'snack', 'snack', 30));
-    expect(record.balanceMinor).toBe(coins(20));
-    const refused = decideIntent(record, spend('press-0002', 'hat'), RULES, NOW);
+    const count = Math.floor(PURSE.start / price(NOODLES)) + 1;
+    const refused = decideIntent(fresh(), buy('press-0001', NOODLES, count), RULES, NOW);
     expect(refused.next).toBeUndefined();
     expect(refused.answer).toEqual({
       ok: false,
       code: 'short',
-      balanceMinor: coins(20),
-      shortByMinor: coins(80),
-    });
-    record = after(record, spend('press-0003', 'snack', 'snack', 2));
-    expect(record.balanceMinor).toBe(0);
-    expect(decideIntent(record, spend('press-0004', 'snack'), RULES, NOW).answer).toMatchObject({
-      code: 'short',
+      balanceMinor: PURSE.start,
+      shortByMinor: price(NOODLES) * count - PURSE.start,
     });
   });
 
-  it('refuses a type with no rule, and passes on what a rule refuses', () => {
-    expect(decideIntent(fresh(), spend('press-0001', 'yacht'), RULES, NOW).answer).toMatchObject({
+  it('refuses a thing nobody sells, and a second of something owned once', () => {
+    expect(decideIntent(fresh(), buy('press-0001', 'yacht'), RULES, NOW).answer).toMatchObject({
       ok: false,
       code: 'unknown',
     });
-    const hatted = after(fresh(), spend('press-0001', 'hat'));
-    expect(decideIntent(hatted, spend('press-0002', 'hat'), RULES, NOW).answer).toMatchObject({
+    const capped = after(rich(), buy('press-0002', CAP));
+    expect(decideIntent(capped, buy('press-0003', CAP), RULES, NOW).answer).toMatchObject({
       ok: false,
       code: 'owned',
+    });
+    expect(decideIntent(rich(), buy('press-0004', CAP, 2), RULES, NOW).answer).toMatchObject({
+      ok: false,
+      code: 'owned',
+    });
+  });
+});
+
+describe('other spending', () => {
+  it('takes what the rule names and gives nothing to own', () => {
+    const record = after(fresh(), spend('press-0001', 'fare', 'route-7', 3));
+    expect(balanceOf(record)).toBe(PURSE.start - coins(30));
+    expect(viewOf(record).owned).toEqual({});
+    sound(record);
+  });
+
+  it('refuses a type with no rule', () => {
+    expect(decideIntent(fresh(), spend('press-0001', 'yacht'), RULES, NOW).answer).toMatchObject({
+      ok: false,
+      code: 'unknown',
     });
   });
 
@@ -151,10 +200,16 @@ describe('spending', () => {
   });
 
   it('cannot be spent as an earning, or earned as a spend', () => {
-    expect(decideIntent(fresh(), earn('press-0001', 'hat'), RULES, NOW).answer).toMatchObject({
+    expect(decideIntent(fresh(), earn('press-0001', 'fare'), RULES, NOW).answer).toMatchObject({
       code: 'unknown',
     });
     expect(decideIntent(fresh(), spend('press-0001', 'chore'), RULES, NOW).answer).toMatchObject({
+      code: 'unknown',
+    });
+    // Nothing can be earned by naming a catalogue item.
+    expect(
+      decideIntent(fresh(), earn('press-0002', 'item', NOODLES), RULES, NOW).answer,
+    ).toMatchObject({
       code: 'unknown',
     });
   });
@@ -163,7 +218,8 @@ describe('spending', () => {
 describe('earning', () => {
   it('pays what the rule names', () => {
     const record = after(fresh(), earn('press-0001', 'chore'));
-    expect(record.balanceMinor).toBe(PURSE.start + coins(45));
+    expect(balanceOf(record)).toBe(PURSE.start + coins(45));
+    sound(record);
   });
 
   it('pays a once-only earning once, however many presses ask', () => {
@@ -190,128 +246,237 @@ describe('earning', () => {
     }
     expect(paid).toBeLessThanOrEqual(PURSE_SERVER.earnPerHourMinor);
     expect(paid).toBeGreaterThan(PURSE_SERVER.earnPerHourMinor - coins(45));
-    expect(record.balanceMinor).toBe(PURSE.start + paid);
+    expect(balanceOf(record)).toBe(PURSE.start + paid);
     const later = decideIntent(record, earn('press-late', 'chore'), RULES, NOW + 3_600_001);
     expect(later.answer.ok).toBe(true);
   });
 });
 
 describe('the ledger', () => {
-  it('always adds up to the balance, and every line carries the balance after it', () => {
+  it('always adds up, every line carries the balance after it, and it pages', () => {
     let record = fresh();
     record = after(record, earn('press-0001', 'chore'));
-    record = after(record, spend('press-0002', 'hat'));
-    record = after(record, spend('press-0003', 'snack', 'crisps', 3));
-    expect(ledgerSum(record)).toBe(record.balanceMinor);
+    record = after(record, buy('press-0002', NOODLES));
+    record = after(record, spend('press-0003', 'fare', 'route-7', 3));
+    sound(record);
     let running = 0;
-    for (const entry of record.entries) {
+    for (const entry of entriesOf(record)) {
       running += entry.amountMinor;
       expect(entry.balanceMinor).toBe(running);
     }
-    expect(record.owned).toEqual({ hat: 1, crisps: 3 });
     const view = viewOf(record);
-    expect(view.entries[0]?.intentId).toBe('press-0003');
-    expect(view.entries).toHaveLength(4);
+    expect(view.entries.map((entry) => entry.intentId)).toEqual([
+      'press-0003',
+      'press-0002',
+      'press-0001',
+      'open-u_test-player',
+    ]);
+    expect(view.entriesTotal).toBe(4);
+    expect(view.lines).toMatchObject([{ itemId: NOODLES, count: 1, place: 'carried' }]);
+    // The page before the newest two.
+    expect(viewOf(record, 2, 2).entries.map((entry) => entry.intentId)).toEqual([
+      'press-0001',
+      'open-u_test-player',
+    ]);
+    expect(viewOf(record, 4).entries).toEqual([]);
   });
 });
 
 describe('the one-time claim of a browser balance', () => {
   it('puts what the browser held in place of the starting balance', () => {
-    const decision = decideClaimLocal(fresh(), 'claim-0001', coins(900), NOW);
-    expect(decision.next).toMatchObject({ balanceMinor: coins(900), claimedLocal: true });
-    expect(decision.answer).toMatchObject({ ok: true, balanceMinor: coins(900) });
-    // A player who had spent down to less than the start is not topped up.
-    expect(decideClaimLocal(fresh(), 'claim-0001', coins(15), NOW).next?.balanceMinor).toBe(
-      coins(15),
+    const decision = decideClaimLocal(
+      fresh(),
+      { intentId: 'claim-0001', statedMinor: coins(900) },
+      NOW,
+      true,
     );
+    expect(decision.next?.claimedLocal).toBe(true);
+    expect(decision.answer).toMatchObject({ ok: true, balanceMinor: coins(900) });
+    if (decision.next !== undefined) sound(decision.next);
+    // A player who had spent down to less than the start is not topped up.
+    const less = decideClaimLocal(
+      fresh(),
+      { intentId: 'claim-0001', statedMinor: coins(15) },
+      NOW,
+      true,
+    );
+    expect(less.answer.balanceMinor).toBe(coins(15));
+    if (less.next !== undefined) sound(less.next);
   });
 
   it('grants no more than the cap, and writes down what was stated', () => {
-    const decision = decideClaimLocal(fresh(), 'claim-0001', coins(9_999_999), NOW);
-    expect(decision.next?.balanceMinor).toBe(PURSE_SERVER.claimCapMinor);
-    const entry = decision.next?.entries.at(-1);
+    const decision = decideClaimLocal(
+      fresh(),
+      { intentId: 'claim-0001', statedMinor: coins(9_999_999) },
+      NOW,
+      true,
+    );
+    expect(decision.answer.balanceMinor).toBe(honestClaimCapMinor());
+    const entry = decision.next === undefined ? undefined : entriesOf(decision.next).at(-1);
     expect(entry).toMatchObject({ kind: 'claim-local' });
     expect(entry?.label).toContain(String(coins(9_999_999)));
-    expect(entry?.label).toContain(String(PURSE_SERVER.claimCapMinor));
+    expect(entry?.label).toContain(String(honestClaimCapMinor()));
   });
 
   it('cannot be made twice, and a repeat of the same press writes nothing', () => {
-    const claimed = decideClaimLocal(fresh(), 'claim-0001', coins(900), NOW).next;
+    const claimed = decideClaimLocal(
+      fresh(),
+      { intentId: 'claim-0001', statedMinor: coins(900) },
+      NOW,
+      true,
+    ).next;
     if (claimed === undefined) throw new Error('expected a write');
-    const repeat = decideClaimLocal(claimed, 'claim-0001', coins(5000), NOW);
+    const repeat = decideClaimLocal(
+      claimed,
+      { intentId: 'claim-0001', statedMinor: coins(5000) },
+      NOW,
+      true,
+    );
     expect(repeat.next).toBeUndefined();
     expect(repeat.answer).toMatchObject({ ok: true, replayed: true, balanceMinor: coins(900) });
-    const second = decideClaimLocal(claimed, 'claim-0002', coins(5000), NOW);
+    const second = decideClaimLocal(
+      claimed,
+      { intentId: 'claim-0002', statedMinor: coins(5000) },
+      NOW,
+      true,
+    );
     expect(second.next).toBeUndefined();
     expect(second.answer).toEqual({ ok: false, code: 'claimed', balanceMinor: coins(900) });
   });
 
+  it('is used up even when the browser held exactly the starting balance', () => {
+    const same = decideClaimLocal(
+      fresh(),
+      { intentId: 'claim-0001', statedMinor: PURSE.start },
+      NOW,
+      true,
+    );
+    expect(same.answer).toMatchObject({ ok: true, balanceMinor: PURSE.start });
+    expect(same.next?.claimedLocal).toBe(true);
+    if (same.next === undefined) return;
+    sound(same.next);
+    expect(
+      decideClaimLocal(same.next, { intentId: 'claim-0002', statedMinor: coins(5000) }, NOW, true)
+        .answer,
+    ).toMatchObject({
+      ok: false,
+      code: 'claimed',
+    });
+  });
+
   it('keeps what was earned and spent on the server before the claim', () => {
     const earned = after(fresh(), earn('press-0001', 'chore'));
-    const claimed = decideClaimLocal(earned, 'claim-0001', coins(1000), NOW).next;
-    expect(claimed?.balanceMinor).toBe(coins(1000) + coins(45));
-    expect(claimed === undefined ? 0 : ledgerSum(claimed)).toBe(claimed?.balanceMinor);
+    const claimed = decideClaimLocal(
+      earned,
+      { intentId: 'claim-0001', statedMinor: coins(1000) },
+      NOW,
+      true,
+    );
+    expect(claimed.answer.balanceMinor).toBe(coins(1000) + coins(45));
     // Never below nothing, however little the browser says it held.
-    const spent = after(fresh(), spend('press-0001', 'snack', 'snack', 31));
-    expect(decideClaimLocal(spent, 'claim-0001', 0, NOW).next?.balanceMinor).toBe(0);
+    const spent = after(fresh(), spend('press-0001', 'fare', 'route-7', 31));
+    const emptied = decideClaimLocal(spent, { intentId: 'claim-0001', statedMinor: 0 }, NOW, true);
+    expect(emptied.answer.balanceMinor).toBe(0);
+    if (emptied.next !== undefined) sound(emptied.next);
   });
 });
 
-describe('the starter rules', () => {
-  it('sell a catalogue item at the catalogue price and refuse what is not in it', () => {
-    const item = buyable('instant-noodles');
-    const unknown = decideIntent(
+describe('the claim carries the wardrobe', () => {
+  const claim = {
+    intentId: 'claim-0001',
+    statedMinor: coins(400),
+    owned: [
+      { itemId: CAP, count: 1, worn: true },
+      { itemId: CAP, count: 5 },
+      { itemId: HEADPHONES, count: 1, worn: true },
+      { itemId: NOODLES, count: 500 },
+      { itemId: 'solid-gold-yacht', count: 1 },
+    ],
+  };
+
+  it('keeps what the catalogue sells, one of a thing owned once, and what was worn', () => {
+    const done = decideClaimLocal(
       fresh(),
-      spend('press-0001', 'item', 'no-such-thing'),
-      STARTER_PURSE_RULES,
+      {
+        ...claim,
+        owned: claim.owned.map((line) => ({ ...line, count: Math.min(line.count, 99) })),
+      },
       NOW,
+      true,
     );
-    expect(unknown.answer).toMatchObject({ ok: false, code: 'unknown' });
-    if (item === undefined) return;
-    const bought = decideIntent(
-      fresh(),
-      spend('press-0002', 'item', item.id),
-      STARTER_PURSE_RULES,
-      NOW,
-    );
-    if (item.priceMinor <= PURSE.start) {
-      expect(bought.answer).toMatchObject({
-        ok: true,
-        balanceMinor: PURSE.start - item.priceMinor,
-      });
-    } else {
-      expect(bought.answer).toMatchObject({ ok: false, code: 'short' });
-    }
+    if (done.next === undefined) throw new Error('expected a write');
+    const view = viewOf(done.next);
+    // One cap however many were stated; noodles held to the most a line may carry; no yacht.
+    expect(view.owned).toEqual({
+      [CAP]: 1,
+      [HEADPHONES]: 1,
+      [NOODLES]: PURSE_SERVER.claimCountPerLine,
+    });
+    // Two things for one head: the first is worn, the second is carried.
+    expect(view.worn).toEqual({ head: CAP });
+    expect(view.balanceMinor).toBe(coins(400));
+    expect(entriesOf(done.next).at(-1)?.label).toContain('things 3 of 5');
+    // Carried over, not bought: nothing was paid for any of it.
+    expect(view.lines.every((line) => line.paidMinor === 0)).toBe(true);
+    sound(done.next);
   });
 
-  it('pay the chore wage, and the day bonus once for a day', () => {
-    const chore = decideIntent(
+  it('is refused, and not used up, while the server has it switched off', () => {
+    const shut = decideClaimLocal(
       fresh(),
-      earn('press-0001', 'chore', 'dishes'),
-      STARTER_PURSE_RULES,
+      { intentId: 'claim-0001', statedMinor: coins(400) },
       NOW,
+      false,
     );
-    expect(chore.next?.balanceMinor).toBe(PURSE.start + PURSE.choreWage);
-    const bonus = decideIntent(
+    expect(shut.next).toBeUndefined();
+    expect(shut.answer).toEqual({ ok: false, code: 'not-open', balanceMinor: PURSE.start });
+    const later = decideClaimLocal(
       fresh(),
-      earn('press-0002', 'day-bonus', 'day-12'),
-      STARTER_PURSE_RULES,
+      { intentId: 'claim-0001', statedMinor: coins(400) },
       NOW,
+      true,
     );
-    expect(bonus.next?.balanceMinor).toBe(PURSE.start + PURSE.dayBonus);
-    const again = decideIntent(
-      bonus.next ?? fresh(),
-      earn('press-0003', 'day-bonus', 'day-12'),
-      STARTER_PURSE_RULES,
-      NOW,
-    );
-    expect(again.answer).toMatchObject({ ok: false, code: 'done-already' });
-    const nonsense = decideIntent(
-      fresh(),
-      earn('press-0004', 'day-bonus', 'day-0'),
-      STARTER_PURSE_RULES,
-      NOW,
-    );
-    expect(nonsense.answer).toMatchObject({ ok: false, code: 'invalid' });
+    expect(later.answer).toMatchObject({ ok: true, balanceMinor: coins(400) });
+  });
+});
+
+describe('wearing', () => {
+  it('uses the same slots on the wire as the catalogue does', () => {
+    expect([...PURSE_WEAR_SLOTS]).toEqual([...WEAR_SLOTS]);
+  });
+
+  it('puts on only what is owned, one thing to a slot, and takes it off again', () => {
+    expect(decideWear(fresh(), CAP, NOW).answer).toEqual({
+      ok: false,
+      code: 'not-owned',
+      worn: {},
+    });
+    expect(decideWear(fresh(), 'yacht', NOW).answer).toMatchObject({ ok: false, code: 'unknown' });
+    // Noodles are owned and are not a thing anybody wears.
+    const fed = after(fresh(), buy('press-0001', NOODLES));
+    expect(decideWear(fed, NOODLES, NOW).answer).toMatchObject({ ok: false, code: 'unknown' });
+
+    let record = after(rich(), buy('press-0002', CAP));
+    record = after(record, buy('press-0003', HEADPHONES));
+    const on = decideWear(record, CAP, NOW);
+    expect(on.answer).toEqual({ ok: true, worn: { head: CAP } });
+    if (on.next === undefined) throw new Error('expected a write');
+    // Asking again changes nothing and writes nothing.
+    expect(decideWear(on.next, CAP, NOW).next).toBeUndefined();
+    // The headphones go on the same head: the cap comes off, and is still owned.
+    const swapped = decideWear(on.next, HEADPHONES, NOW);
+    expect(swapped.answer).toEqual({ ok: true, worn: { head: HEADPHONES } });
+    if (swapped.next === undefined) throw new Error('expected a write');
+    expect(viewOf(swapped.next).owned).toMatchObject({ [CAP]: 1, [HEADPHONES]: 1 });
+    sound(swapped.next);
+
+    const off = decideTakeOff(swapped.next, 'head', NOW);
+    expect(off.answer).toEqual({ ok: true, worn: {} });
+    if (off.next === undefined) throw new Error('expected a write');
+    expect(wornOf(off.next)).toEqual({});
+    expect(decideTakeOff(off.next, 'head', NOW).answer).toMatchObject({
+      ok: false,
+      code: 'not-worn-there',
+    });
   });
 });

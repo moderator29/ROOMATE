@@ -141,18 +141,18 @@ export const PURSE = {
  */
 export const PURSE_SERVER = {
   /**
-   * The most the one-time claim of a browser's old balance may leave in the
-   * purse. The stated balance is only a number the browser sent.
+   * How many days of honest earning the one-time claim of a browser's old
+   * balance is believed for, on top of the starting purse. The cap itself is
+   * worked out from the wages: `honestClaimCapMinor` in `packages/sim`.
    */
-  claimCapMinor: coins(5000),
+  claimDays: 7,
+  /** The most owned lines a claim may carry, and the most of one thing. */
+  claimLines: 300,
+  claimCountPerLine: 99,
   /** The most one player may earn in any hour, across every rule. */
   earnPerHourMinor: coins(1500),
   /** How many ledger lines a view carries, newest first. */
   entriesShown: 50,
-  /** How many ledger lines are kept with the purse for a repeat to find. */
-  entriesKept: 500,
-  /** How many once-only earnings are remembered. */
-  onceKeysKept: 2000,
   /** Guest purses one address may open in an hour. */
   guestsPerAddressPerHour: 6,
   /** Purse requests one player may make in ten seconds. */

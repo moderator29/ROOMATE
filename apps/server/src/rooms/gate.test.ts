@@ -13,7 +13,13 @@ import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { matchMaker } from '@colyseus/core';
 import { PURSE } from '@roomate/content';
-import { CLIENT_MESSAGE, HOLD_MESSAGE, PRESENCE_MESSAGE, SERVER_MESSAGE } from '@roomate/shared';
+import {
+  CLIENT_MESSAGE,
+  HOLD_MESSAGE,
+  PRESENCE_MESSAGE,
+  PURSE_MESSAGE,
+  SERVER_MESSAGE,
+} from '@roomate/shared';
 import { RATE_LIMIT } from './budget.js';
 import { HouseRoom } from './HouseRoom.js';
 import {
@@ -35,6 +41,11 @@ const CLIENT_NAMES: readonly string[] = [
   PRESENCE_MESSAGE.coinSend,
   HOLD_MESSAGE.claim,
   HOLD_MESSAGE.release,
+  PURSE_MESSAGE.ask,
+  PURSE_MESSAGE.intent,
+  PURSE_MESSAGE.claimLocal,
+  PURSE_MESSAGE.wear,
+  PURSE_MESSAGE.takeOff,
 ];
 
 class OpenHouse extends HouseRoom {

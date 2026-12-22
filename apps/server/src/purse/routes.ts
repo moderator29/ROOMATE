@@ -14,7 +14,13 @@
 import { createHash } from 'node:crypto';
 import express from 'express';
 import { PURSE_SERVER } from '@roomate/content';
-import { PURSE_ROUTES, purseClaimLocalSchema, purseIntentSchema } from '@roomate/shared';
+import {
+  PURSE_ROUTES,
+  purseClaimLocalSchema,
+  purseIntentSchema,
+  purseTakeOffSchema,
+  purseWearSchema,
+} from '@roomate/shared';
 import { PurseBusy, accountPlayerId, type Purse } from './service.js';
 
 export interface PurseRouteDeps {
@@ -98,7 +104,11 @@ export function purseRoutes(deps: PurseRouteDeps): express.Router {
 
   /** Run a handler for a known player, turning every failure into a plain status. */
   function forPlayer(
-    handle: (playerId: string, body: unknown) => Promise<unknown>,
+    handle: (
+      playerId: string,
+      body: unknown,
+      query: Readonly<Record<string, unknown>>,
+    ) => Promise<unknown>,
   ): express.RequestHandler {
     return (req, res) => {
       void (async () => {
@@ -115,7 +125,7 @@ export function purseRoutes(deps: PurseRouteDeps): express.Router {
           res.status(429).json({ error: 'Too many purse requests. Try again in a moment.' });
           return;
         }
-        res.json(await handle(playerId, req.body as unknown));
+        res.json(await handle(playerId, req.body as unknown, req.query));
       })().catch((error: unknown) => {
         if (error instanceof BadBody) {
           res.status(400).json({ error: 'That purse request did not look right.' });
@@ -145,7 +155,17 @@ export function purseRoutes(deps: PurseRouteDeps): express.Router {
 
   router.get(
     PURSE_ROUTES.view,
-    forPlayer((playerId) => deps.purse.view(playerId)),
+    forPlayer((playerId, _body, query) => {
+      // `before` pages back through the ledger: skip that many of the newest.
+      const before = Number(query['before'] ?? 0);
+      const limit = Number(query['limit'] ?? Number.NaN);
+      if (!Number.isInteger(before) || before < 0 || before > 1_000_000) throw new BadBody();
+      return deps.purse.view(
+        playerId,
+        before,
+        Number.isInteger(limit) && limit > 0 ? limit : undefined,
+      );
+    }),
   );
 
   router.post(
@@ -163,6 +183,24 @@ export function purseRoutes(deps: PurseRouteDeps): express.Router {
       const parsed = purseClaimLocalSchema.safeParse(body);
       if (!parsed.success) throw new BadBody();
       return deps.purse.claimLocal(playerId, parsed.data);
+    }),
+  );
+
+  router.post(
+    PURSE_ROUTES.wear,
+    forPlayer((playerId, body) => {
+      const parsed = purseWearSchema.safeParse(body);
+      if (!parsed.success) throw new BadBody();
+      return deps.purse.wear(playerId, parsed.data.itemId);
+    }),
+  );
+
+  router.post(
+    PURSE_ROUTES.takeOff,
+    forPlayer((playerId, body) => {
+      const parsed = purseTakeOffSchema.safeParse(body);
+      if (!parsed.success) throw new BadBody();
+      return deps.purse.takeOff(playerId, parsed.data.slot);
     }),
   );
 

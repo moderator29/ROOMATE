@@ -60,12 +60,14 @@ export async function walkIn(
   flat: Flat,
   name: string,
   at?: Standing,
+  extra: Readonly<Record<string, unknown>> = {},
 ): Promise<Player> {
   const room = await new Client(endpoint).joinById(flat.roomId, {
     code: flat.code,
     name,
     characterId: 'boss',
     ...(at === undefined ? {} : { pose: { x: at.x, z: at.z, facing: 0, speed: 0 } }),
+    ...extra,
   });
   const player: Player = { room, got: [] };
   room.onMessage('*', (type: string | number, payload: unknown) => {
@@ -103,6 +105,7 @@ interface RawPlayer {
   z: number;
   connected: boolean;
   coinsMinor: number;
+  worn?: { forEach: (cb: (itemId: string) => void) => void };
 }
 interface RawState {
   holds?: { forEach: (cb: (hold: RawHold, slot: string) => void) => void };
@@ -120,6 +123,17 @@ export function holdsSeenBy(player: Player): Record<string, RawHold> {
       verb: hold.verb,
       phase: hold.phase,
     };
+  });
+  return out;
+}
+
+/** What each raccoon has on, as this client has decoded it. */
+export function wornSeenBy(player: Player): Record<string, string[]> {
+  const out: Record<string, string[]> = {};
+  (player.room.state as RawState | undefined)?.players?.forEach((seen, id) => {
+    const worn: string[] = [];
+    seen.worn?.forEach((itemId) => worn.push(itemId));
+    out[id] = worn;
   });
   return out;
 }

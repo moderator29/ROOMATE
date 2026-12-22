@@ -6,26 +6,34 @@
  * nobody else wrote in between. If somebody did, it reads again and decides
  * again from the new record, so a second server process, or a second tab,
  * can never make a balance be written from a stale read.
+ *
+ * The routes and the rooms both come through here, so a thing bought at a
+ * till over HTTP and a ticket bought in a flat over the socket spend the
+ * same coins.
  */
 
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
-import type { PurseRules } from '@roomate/sim';
+import type { WearSlot } from '@roomate/content';
+import { STARTER_PURSE_RULES, type PurseRules } from '@roomate/sim';
 import type {
   PurseAnswer,
   PurseClaimLocal,
   PurseGuest,
   PurseIntent,
   PurseView,
+  PurseWornAnswer,
 } from '@roomate/shared';
 import {
   decideClaimLocal,
   decideIntent,
+  decideTakeOff,
+  decideWear,
   openRecord,
   viewOf,
   type Decision,
   type PurseRecord,
 } from './ledger.js';
-import type { PurseStore } from './store.js';
+import { MemoryPurseStore, type PurseStore } from './store.js';
 
 /** How many times a write is retried when somebody else wrote first. */
 const WRITE_TRIES = 5;
@@ -47,17 +55,80 @@ export function accountPlayerId(profileId: string): string {
   return `u_${profileId}`;
 }
 
+/**
+ * Whether this purse lasts only as long as one connection.
+ *
+ * A client that names no account and no guest purse still gets pocket money
+ * for the visit, as it always did. It is kept in memory, it dies with the
+ * connection, and nothing in it can ever reach a purse that lasts: see
+ * `mayGive`.
+ */
+export function isSessionPurse(playerId: string): boolean {
+  return playerId.startsWith('s_');
+}
+
+/**
+ * Whether coins may move from one purse to another.
+ *
+ * A visit's pocket money is handed out fresh every time somebody walks in.
+ * If it could be given to a purse that lasts, walking in and out would mint
+ * coins for ever. So it may go to another visit's pocket and nowhere else.
+ */
+export function mayGive(fromId: string, toId: string): boolean {
+  return !isSessionPurse(fromId) || isSessionPurse(toId);
+}
+
+type Listener = (record: PurseRecord) => void;
+
 export class Purse {
   readonly #store: PurseStore;
+  /** Pocket money for visits with no purse of their own. Never written to disk. */
+  readonly #visits = new MemoryPurseStore();
   readonly #rules: PurseRules;
   readonly #now: () => number;
+  readonly #claimOpen: boolean;
   /** The tail of each player's queue of decisions. */
   readonly #turns = new Map<string, Promise<void>>();
+  readonly #listeners = new Set<Listener>();
 
-  constructor(store: PurseStore, rules: PurseRules, now: () => number = Date.now) {
+  /**
+   * `claimOpen` switches on the one-time claim of a browser's old save. Off
+   * unless said, so a server cannot take claims before the client can send
+   * the whole save, wardrobe included.
+   */
+  constructor(
+    store: PurseStore,
+    rules: PurseRules,
+    now: () => number = Date.now,
+    options: { readonly claimOpen?: boolean } = {},
+  ) {
     this.#store = store;
     this.#rules = rules;
     this.#now = now;
+    this.#claimOpen = options.claimOpen ?? false;
+  }
+
+  #storeFor(playerId: string): PurseStore {
+    return isSessionPurse(playerId) ? this.#visits : this.#store;
+  }
+
+  /** Be told after every write, with the record as written. Returns the way to stop. */
+  onChange(listener: Listener): () => void {
+    this.#listeners.add(listener);
+    return () => {
+      this.#listeners.delete(listener);
+    };
+  }
+
+  #tell(record: PurseRecord): void {
+    for (const listener of this.#listeners) {
+      try {
+        listener(record);
+      } catch (error) {
+        // A listener is somebody drawing a number. It must not undo a write.
+        console.error('A purse listener failed:', error);
+      }
+    }
   }
 
   /** Open a purse for a browser with no account, and hand it its secret once. */
@@ -82,12 +153,24 @@ export class Purse {
     return given.length === kept.length && timingSafeEqual(given, kept);
   }
 
-  /** The record, opened with the starting balance the first time it is asked for. */
-  async #recordOf(playerId: string): Promise<PurseRecord> {
-    const found = await this.#store.read(playerId);
+  /** Pocket money for one visit by a client with no purse of its own. */
+  async openVisit(sessionId: string): Promise<PurseRecord> {
+    const record = openRecord(`s_${sessionId}`, this.#now());
+    await this.#visits.write(record, null);
+    return record;
+  }
+
+  /** The visit is over: its pocket money goes with it. */
+  closeVisit(playerId: string): void {
+    if (isSessionPurse(playerId)) this.#visits.forget(playerId);
+  }
+
+  /** The record, opened with the starting balance the first time an account asks. */
+  async read(playerId: string): Promise<PurseRecord> {
+    const found = await this.#storeFor(playerId).read(playerId);
     if (found !== null) return found;
-    // A guest's purse is opened by `openGuest` and nowhere else: an id that
-    // names no record is not a guest, so there is nothing to open here.
+    // A guest's purse is opened by `openGuest`, a visit's by `openVisit`: an
+    // id of theirs that names no record is nobody's, and nothing is opened.
     if (!playerId.startsWith('u_')) throw new Error('No such purse.');
     const opened = openRecord(playerId, this.#now());
     if (await this.#store.write(opened, null)) return opened;
@@ -96,8 +179,8 @@ export class Purse {
     return raced;
   }
 
-  async view(playerId: string): Promise<PurseView> {
-    return viewOf(await this.#recordOf(playerId));
+  async view(playerId: string, before?: number, limit?: number): Promise<PurseView> {
+    return viewOf(await this.read(playerId), before, limit);
   }
 
   /**
@@ -122,27 +205,60 @@ export class Purse {
     return result;
   }
 
-  #apply(playerId: string, decide: (record: PurseRecord) => Decision): Promise<PurseAnswer> {
+  /**
+   * Read the player's record, decide, and write what was decided, once.
+   *
+   * `decide` may run more than once, each time on a fresher record, so it
+   * must be a function of the record it is given and nothing it remembers.
+   */
+  apply<A>(playerId: string, decide: (record: PurseRecord) => Decision<A>): Promise<A> {
     return this.#inTurn(playerId, async () => {
+      const store = this.#storeFor(playerId);
       for (let attempt = 0; attempt < WRITE_TRIES; attempt += 1) {
-        const record = await this.#recordOf(playerId);
+        const record = await this.read(playerId);
         const decision = decide(record);
         if (decision.next === undefined) return decision.answer;
-        if (await this.#store.write(decision.next, record.version)) return decision.answer;
+        if (await store.write(decision.next, record.version)) {
+          this.#tell(decision.next);
+          return decision.answer;
+        }
       }
       throw new PurseBusy();
     });
   }
 
   intent(playerId: string, intent: PurseIntent): Promise<PurseAnswer> {
-    return this.#apply(playerId, (record) =>
-      decideIntent(record, intent, this.#rules, this.#now()),
-    );
+    return this.apply(playerId, (record) => decideIntent(record, intent, this.#rules, this.#now()));
   }
 
   claimLocal(playerId: string, claim: PurseClaimLocal): Promise<PurseAnswer> {
-    return this.#apply(playerId, (record) =>
-      decideClaimLocal(record, claim.intentId, claim.statedMinor, this.#now()),
+    return this.apply(playerId, (record) =>
+      decideClaimLocal(record, claim, this.#now(), this.#claimOpen),
     );
   }
+
+  wear(playerId: string, itemId: string): Promise<PurseWornAnswer> {
+    return this.apply(playerId, (record) => decideWear(record, itemId, this.#now()));
+  }
+
+  takeOff(playerId: string, slot: WearSlot): Promise<PurseWornAnswer> {
+    return this.apply(playerId, (record) => decideTakeOff(record, slot, this.#now()));
+  }
+}
+
+/**
+ * The purse this process uses.
+ *
+ * The routes are handed one; a room is built by the matchmaker and cannot be
+ * handed anything, so it asks here. Until the server sets one, it is a purse
+ * in memory, which is what a test of a room wants.
+ */
+let shared: Purse = new Purse(new MemoryPurseStore(), STARTER_PURSE_RULES);
+
+export function sharedPurse(): Purse {
+  return shared;
+}
+
+export function setSharedPurse(purse: Purse): void {
+  shared = purse;
 }

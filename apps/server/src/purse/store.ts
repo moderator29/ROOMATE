@@ -15,8 +15,8 @@
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { z } from 'zod';
-import { purseEntrySchema } from '@roomate/shared';
-import type { PurseRecord } from './ledger.js';
+import { purseLineSchema, purseReceiptSchema } from '@roomate/shared';
+import type { FlatThings, PurseRecord } from './ledger.js';
 
 export interface PurseStore {
   read(playerId: string): Promise<PurseRecord | null>;
@@ -42,18 +42,96 @@ export class MemoryPurseStore implements PurseStore {
     this.#records.set(next.playerId, next);
     return Promise.resolve(true);
   }
+
+  /** Drop a record. Only a purse that was never meant to last is dropped. */
+  forget(playerId: string): void {
+    this.#records.delete(playerId);
+  }
 }
+
+const txnSchema = z.object({
+  id: z.number().int().positive(),
+  kind: z.enum([
+    'earn',
+    'spend',
+    'transfer-out',
+    'transfer-in',
+    'refund',
+    'rent',
+    'bill',
+    'save',
+    'unsave',
+  ]),
+  amountMinor: z.number().int().positive(),
+  balanceAfter: z.number().int().nonnegative(),
+  day: z.number().int(),
+  minuteOfDay: z.number().int(),
+  counterparty: z.string(),
+  note: z.string(),
+});
+
+const markSchema = z.object({
+  intentId: z.string(),
+  type: z.string(),
+  id: z.string(),
+  count: z.number().int().positive(),
+  at: z.number(),
+});
+
+/**
+ * What a flat sold that is not a catalogue item. These are the simulation's
+ * own values, written only by this server after the simulation's own rule
+ * produced them, so they are checked for being lists and read back as what
+ * was written.
+ */
+const flatSchema = z.object({
+  garage: z.object({ vehicles: z.array(z.unknown()), nextId: z.number().int().positive() }),
+  tickets: z.array(z.unknown()),
+  counter: z.array(z.unknown()),
+  admissions: z.array(z.string()),
+  stays: z.array(z.unknown()),
+  barServed: z.array(z.string()),
+});
 
 const recordSchema = z.object({
   playerId: z.string(),
   version: z.number().int().positive(),
-  balanceMinor: z.number().int().nonnegative(),
-  owned: z.record(z.string(), z.number().int().positive()),
-  entries: z.array(purseEntrySchema),
+  openedAt: z.number(),
+  till: z.object({
+    holdings: z.object({
+      wallet: z.object({
+        username: z.string(),
+        balanceMinor: z.number().int().nonnegative(),
+        ledger: z.array(txnSchema),
+      }),
+      inventory: z.object({
+        items: z.array(purseLineSchema),
+        nextId: z.number().int().positive(),
+      }),
+    }),
+    receipts: z.array(purseReceiptSchema),
+  }),
+  marks: z.array(markSchema),
+  flat: flatSchema,
   onceKeys: z.array(z.string()),
   claimedLocal: z.boolean(),
   secretHash: z.string().optional(),
 });
+
+/**
+ * Read a stored record back as the record it was written as.
+ *
+ * The coins, the things and the receipts are checked field by field. The
+ * flat's extras are the one place the stored shape is taken on trust, and
+ * only because nothing but this server writes them.
+ */
+export function parseRecord(stored: unknown): PurseRecord {
+  const parsed = recordSchema.parse(stored);
+  if (parsed.marks.length !== parsed.till.holdings.wallet.ledger.length) {
+    throw new Error('A stored purse has a ledger and marks of different lengths.');
+  }
+  return { ...parsed, flat: parsed.flat as unknown as FlatThings };
+}
 
 /** A player id as a file name: ids are minted here and hold nothing else. */
 const SAFE_ID = /^[a-z]_[A-Za-z0-9_-]{8,64}$/;
@@ -88,7 +166,7 @@ export class FilePurseStore implements PurseStore {
       if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
       throw error;
     }
-    return recordSchema.parse(JSON.parse(text));
+    return parseRecord(JSON.parse(text));
   }
 
   write(next: PurseRecord, expected: number | null): Promise<boolean> {

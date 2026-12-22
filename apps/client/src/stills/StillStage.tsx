@@ -271,13 +271,17 @@ export function StillStage(): React.JSX.Element {
   });
   /* After the street has set its own sky and air for the frame, before the frame is drawn. */
   const fill = useRef<PointLight>(null);
-  useFrame(({ camera: lens }) => {
+  useFrame(({ camera: lens, internal }) => {
     const { sky, haze, fill: bounce } = spec.light ?? {};
     if (sky !== undefined) scene.backgroundIntensity = sky;
     if (haze !== undefined && scene.fog instanceof FogExp2) scene.fog.density = haze;
-    if (fill.current === null) return;
-    fill.current.intensity = bounce ?? 0;
-    fill.current.position.copy(lens.position).setY(lens.position.y + 0.1);
+    if (fill.current !== null) {
+      fill.current.intensity = bounce ?? 0;
+      fill.current.position.copy(lens.position).setY(lens.position.y + 0.1);
+    }
+    /* A callback with a place in the queue stops the canvas drawing itself. Where
+       the page has no post effects to draw it instead, that falls to this one. */
+    if (internal.priority === 1) gl.render(scene, lens);
   }, 0.5);
   return (
     <CharacterEnvIntensity

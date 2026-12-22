@@ -72,9 +72,8 @@ async function step(page: Page, count: number, frame = FRAME_MS): Promise<void> 
 }
 
 /**
- * Draws one frame and reads it off the canvas before the browser can let it
- * go: a page that draws without post effects has nothing left on its canvas
- * by the time a screenshot is taken.
+ * Draws one frame and reads it off the canvas in the same breath, before the
+ * browser can let it go.
  */
 async function press(page: Page, file: string, type: 'png' | 'jpeg', ms = FRAME_MS): Promise<void> {
   const data = await page.evaluate(

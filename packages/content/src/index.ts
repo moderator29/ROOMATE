@@ -81,6 +81,7 @@ export * from './city/heroCorner.js';
 export * from './city/crowd.js';
 export * from './city/crowdMotion.js';
 export * from './city/market.js';
+export * from './city/shopCounter.js';
 export * from './city/keepers.js';
 export * from './city/purpose.js';
 export * from './themes.js';

@@ -4,7 +4,8 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { MARKET_ROW, SEED_DISTRICT, portalsAt } from '@roomate/content';
+import { MARKET_ROW, SEED_DISTRICT, SHOP_COUNTER, portalsAt } from '@roomate/content';
+import { districtSurfaceAt } from '@roomate/world';
 import { MARKET_ROW_LAYOUT } from '../marketRow.ts';
 import { COUNTER_REACH, streetCounters } from './stands.ts';
 
@@ -18,6 +19,14 @@ describe('doors on the Row', () => {
       return !counters.some((counter) => counter.venue.place === landmark.place);
     });
     expect(dead.map((landmark) => landmark.name)).toEqual([]);
+  });
+
+  it('serves the player on the pavement, in front of the counter and not in it', () => {
+    for (const { stand, x, z, out, venue } of counters) {
+      expect(districtSurfaceAt(MARKET_ROW_LAYOUT, stand.x, stand.z), venue.name).toBe('pavement');
+      const clear = (stand.x - x) * out.x + (stand.z - z) * out.z - SHOP_COUNTER.depth / 2;
+      expect(clear, venue.name).toBeGreaterThan(0.35);
+    }
   });
 
   it('puts each street counter within reach of its own door', () => {

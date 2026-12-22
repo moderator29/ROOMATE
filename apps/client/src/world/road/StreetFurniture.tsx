@@ -48,6 +48,10 @@ import { libraryParameters } from '../../scene/materials/sharedMaterial.ts';
 
 export interface Part {
   readonly geometry: BufferGeometry;
+  /** Its outline for a few strides off, where `PLAIN` does not know the shape. */
+  readonly plain?: BufferGeometry;
+  /** Under a hand's breadth across: not drawn down the street. */
+  readonly small?: true;
   readonly material: Material;
   /** A colour per vertex, for the shared painted and foliage materials. */
   readonly colour?: string;
@@ -240,16 +244,23 @@ function partsOf(kind: StreetPieceKind, sign: Material | null, winter: boolean):
       const post = (x: number, z: number): Part => ({
         geometry: SOFT,
         material: steel,
+        small: true,
         local: m4(x * (r - 0.03), h - 0.17, z * (r - 0.03), 0.04, 0.24, 0.04),
       });
       return [
-        { geometry: BOX, material: steel, local: m4(0, 0.03, 0, r * 1.8, 0.06, r * 1.8) },
+        {
+          geometry: BOX,
+          material: steel,
+          small: true,
+          local: m4(0, 0.03, 0, r * 1.8, 0.06, r * 1.8),
+        },
         { geometry: BIN, ...binPaint, local: m4(0, 0.06 + body / 2, 0, r, body, r) },
         /* Ribs up the body, so it is pressed steel and not a block of colour. */
         ...[-0.5, 0, 0.5].flatMap((k): readonly Part[] =>
           [-1, 1].map((side) => ({
             geometry: SOFT,
             ...binRib,
+            small: true as const,
             local: m4(k * r, 0.06 + body / 2, side * r * 0.94, 0.035, body - 0.08, 0.03),
           })),
         ),
@@ -315,6 +326,7 @@ function partsOf(kind: StreetPieceKind, sign: Material | null, winter: boolean):
           ...[0, 1, 2].map((k) => ({
             geometry: BOX,
             ...mouth,
+            small: true as const,
             local: m4(
               side * c.width * 0.235,
               c.height * 0.76 + k * 0.05,
@@ -419,17 +431,21 @@ function lampParts(
     part: { geometry, material: steel, local },
     frame,
   });
+  const small = (geometry: BufferGeometry, local: Matrix4): { part: Part; frame: Matrix4 } => ({
+    part: { geometry, material: steel, local, small: true },
+    frame,
+  });
   return [
     /* A cast column: a wide foot, a waisted base, a collar, then the shaft. */
-    iron(COLUMN_FOOT, m4(0, 0.09, 0, 0.2, 0.18, 0.2)),
+    small(COLUMN_FOOT, m4(0, 0.09, 0, 0.2, 0.18, 0.2)),
     iron(COLUMN_BASE, m4(0, 0.58, 0, 0.13, 0.8, 0.13)),
-    iron(COLUMN_FOOT, m4(0, 1.02, 0, 0.12, 0.08, 0.12)),
+    small(COLUMN_FOOT, m4(0, 1.02, 0, 0.12, 0.08, 0.12)),
     iron(POST, m4(0, h / 2, 0, 0.062, h, 0.062)),
     /* The arm, a stay under it, and the lantern: a dished hood over a flat lens. */
     iron(BOX, m4(spot.reach / 2, h - 0.08, 0, spot.reach + 0.1, 0.05, 0.05)),
-    iron(BOX, m4(spot.reach * 0.26, h - 0.32, 0, 0.035, spot.reach * 0.72, 0.035, 0, 0, -0.85)),
+    small(BOX, m4(spot.reach * 0.26, h - 0.32, 0, 0.035, spot.reach * 0.72, 0.035, 0, 0, -0.85)),
     iron(HOOD, m4(spot.reach, h - 0.06, 0, 0.33, 0.24, 0.33)),
-    iron(COLUMN_FOOT, m4(spot.reach, h - 0.19, 0, 0.345, 0.04, 0.345)),
+    small(COLUMN_FOOT, m4(spot.reach, h - 0.19, 0, 0.345, 0.04, 0.345)),
     {
       part: {
         geometry: CYL,
@@ -439,6 +455,13 @@ function lampParts(
       frame,
     },
   ];
+}
+
+/** One square's pieces of one material, at each level (`levelTiles.ts`). */
+interface Square {
+  readonly near: BufferGeometry[];
+  readonly far: BufferGeometry[];
+  readonly beyond: BufferGeometry[];
 }
 
 /** One square's pieces as one geometry, corners shared. */
@@ -472,10 +495,7 @@ export function StreetFurniture({
   const winter = winterAsked();
   const merged = useMemo(() => {
     const signs = new Map<number, Material>();
-    const cells = new Map<
-      Material,
-      Map<string, { near: BufferGeometry[]; far: BufferGeometry[] }>
-    >();
+    const cells = new Map<Material, Map<string, Square>>();
     const put = (part: Part, frame: Matrix4, geometry: BufferGeometry): BufferGeometry => {
       /* A copy either way: `toNonIndexed` hands an unindexed shape back as itself. */
       const g = geometry.index === null ? geometry.clone() : geometry.toNonIndexed();
@@ -491,15 +511,15 @@ export function StreetFurniture({
     };
     /* A piece goes whole into the square it stands in, so no bench is half plain. */
     const add = (part: Part, frame: Matrix4, x: number, z: number): void => {
-      const byCell =
-        cells.get(part.material) ??
-        new Map<string, { near: BufferGeometry[]; far: BufferGeometry[] }>();
+      const byCell = cells.get(part.material) ?? new Map<string, Square>();
       cells.set(part.material, byCell);
       const key = `${String(Math.floor(x / LEVEL_TILE_M))}:${String(Math.floor(z / LEVEL_TILE_M))}`;
-      const cell = byCell.get(key) ?? { near: [], far: [] };
+      const cell = byCell.get(key) ?? { near: [], far: [], beyond: [] };
       byCell.set(key, cell);
       cell.near.push(put(part, frame, part.geometry));
-      cell.far.push(put(part, frame, PLAIN.get(part.geometry) ?? part.geometry));
+      const plain = part.plain ?? PLAIN.get(part.geometry) ?? part.geometry;
+      cell.far.push(put(part, frame, plain));
+      if (part.small !== true) cell.beyond.push(put(part, frame, plain));
     };
     for (const p of pieces) {
       const kmh = ROAD_CLASSES[p.classId].speedKmh;
@@ -533,9 +553,10 @@ export function StreetFurniture({
     }
     return [...cells.entries()].map(([material, byCell]) => ({
       material,
-      tiles: [...byCell.values()].map(({ near, far }): LevelTile => ({
+      tiles: [...byCell.values()].map(({ near, far, beyond }): LevelTile => ({
         near: welded(near),
         far: welded(far),
+        beyond: beyond.length === 0 ? null : welded(beyond),
       })),
     }));
   }, [pieces, lamps, lens, extra, winter]);
@@ -545,6 +566,7 @@ export function StreetFurniture({
         for (const tile of tiles) {
           tile.near.dispose();
           tile.far.dispose();
+          tile.beyond?.dispose();
         }
     },
     [merged],

@@ -121,6 +121,13 @@ export const LIFT_SPECS: Readonly<Record<string, LiftSpec>> = {
     ],
     keepShare: 0.02,
     caps: [],
+    /*
+     * Seen on the game's stage. Worn open over the wearer's own top, it is
+     * clean on these; on the Bill-Payer, the Boss Lady, the Crypto Degen and
+     * the Gym Bro their own dark tops show as specks through its front. The
+     * Tech Bro and the Banker have not been seen on the stage yet.
+     */
+    onlyFor: ['musician', 'student', 'nurse', 'rider', 'nightowl'],
     notFor: {
       influencer: 'flecks of her own puffer come through the front panels',
     },
@@ -129,8 +136,9 @@ export const LIFT_SPECS: Readonly<Record<string, LiftSpec>> = {
   'smart-trousers': {
     source: 'billpayer',
     parts: [
+      /* The waist, with its black belt. Not the root of the tail behind it, which is as dark. */
       {
-        covers: ['Hips', ...LEGS],
+        covers: ['Hips'],
         cloth: [
           [60, 60, 62],
           [35, 35, 38],
@@ -143,11 +151,33 @@ export const LIFT_SPECS: Readonly<Record<string, LiftSpec>> = {
           [215, 215, 215],
           [240, 240, 240],
           [108, 108, 110],
+          /* The tip of his tie and the cord of his pass, hanging over the belt. */
+          [30, 30, 62],
+          [20, 20, 40],
         ],
+        front: -0.04,
       },
-      /* The trousers stop at the black shoe. */
-      { covers: FEET, cloth: [[60, 60, 62]], notCloth: [[8, 8, 8], [32, 32, 32], [150, 150, 152]] },
+      /* The legs, down to the black shoe. */
+      {
+        covers: [...LEGS, ...FEET],
+        cloth: [
+          [60, 60, 62],
+          [38, 38, 42],
+          [62, 62, 90],
+          [58, 88, 90],
+        ],
+        notCloth: [
+          [150, 150, 152],
+          [215, 215, 215],
+          [108, 108, 110],
+          [8, 8, 8],
+          [22, 22, 24],
+        ],
+        front: -0.04,
+      },
     ],
+    /* Not offered yet: the tip of the Bill-Payer's tie still hangs from the belt in the cut. */
+    onlyFor: [],
     keepShare: 0.02,
     caps: [...FEET, 'LeftLeg', 'RightLeg'],
     hemTo: { LeftFoot: -0.9, RightFoot: -0.9, LeftLeg: -0.9, RightLeg: -0.9 },
@@ -173,6 +203,12 @@ export const LIFT_SPECS: Readonly<Record<string, LiftSpec>> = {
         ],
       },
     ],
+    /*
+     * For under a jacket: on its own a wearer's long sleeves show past its
+     * short ones. The Freeloader's arms are bare. The Student, the Musician
+     * and the Gym Bro were seen on the stage with the denim jacket over it.
+     */
+    onlyFor: ['freeloader', 'student', 'musician', 'gymbro'],
     keepShare: 0.02,
     caps: [],
   },
@@ -182,6 +218,8 @@ export const LIFT_SPECS: Readonly<Record<string, LiftSpec>> = {
     parts: [
       {
         covers: ['Hips', 'Spine', 'Spine1', ...ARMS],
+        /* Below the ruff, whose pale fur is the shirt's own grey in shadow. */
+        band: [-1, 0.37],
         cloth: [
           [240, 240, 240],
           [212, 212, 214],
@@ -212,8 +250,10 @@ export const LIFT_SPECS: Readonly<Record<string, LiftSpec>> = {
         ],
       },
     ],
+    /* Not looked at on the cast in the game yet. */
+    onlyFor: ['billpayer'],
     keepShare: 0.02,
-    caps: ['LeftForeArm', 'RightForeArm', 'LeftArm', 'RightArm'],
+    caps: ['LeftForeArm', 'RightForeArm'],
   },
   /*
    * Bare feet, off the Shopkeeper (of the five barefoot raccoons hers are the

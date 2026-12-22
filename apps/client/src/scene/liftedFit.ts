@@ -783,6 +783,10 @@ export function covered(
  * over a slim jacket is a large number. `tools/garments/fits.ts` lists the
  * cast by it, and a garment's fit list is everyone under a threshold.
  *
+ * Under trousers it also counts what the cloth hid of his trunk standing
+ * outside it: the hem of his own long top, eaten ragged where it hung over
+ * the waistband.
+ *
  * It does not see what hangs clear behind him below the waist, because that
  * is how a tail is known: the Landlord's coat skirt is missed, and is ruled
  * out by eye (`notFor` in the garment's spec).
@@ -797,9 +801,16 @@ export function standsOut(
   const grid = new ClothGrid(cloth, rimEdge, 0.04, STANDS_OUT_REACH);
   const lead = leadJoint(body);
   const skip = body.joints.map((name) => NOT_UNDER_CLOTH.test(name));
+  /* Under trousers, the hem of his own top hanging over the waistband is his trunk, hidden, outside the cloth. */
+  let clothTop = -Infinity;
+  for (let i = 1; i < cloth.position.length; i += 3)
+    clothTop = Math.max(clothTop, cloth.position[i] ?? 0);
+  const isTop = clothTop >= (jointAt(body, 'Spine1')?.[1] ?? -Infinity);
+  const trunk = body.joints.map((name) => OWN.has(name) && !LIMBS.has(name));
   let total = 0;
   for (let t = 0; t < state.length; t += 1) {
-    if (state[t] !== SHOWN || skip[lead[t] ?? 0] === true) continue;
+    const eaten = state[t] === HIDDEN && !isTop && trunk[lead[t] ?? 0] === true;
+    if ((state[t] !== SHOWN && !eaten) || skip[lead[t] ?? 0] === true) continue;
     const corner = [0, 1, 2].map((k) => {
       const v = (body.index[t * 3 + k] ?? 0) * 3;
       return [body.position[v] ?? 0, body.position[v + 1] ?? 0, body.position[v + 2] ?? 0];
@@ -811,6 +822,7 @@ export function standsOut(
       ((a[2] ?? 0) + (b[2] ?? 0) + (c[2] ?? 0)) / 3,
     );
     if (grid.distance === Infinity || grid.rim || grid.side < 0) continue;
+    if (eaten && grid.distance < EATEN_FROM) continue;
     const u = [(b[0] ?? 0) - (a[0] ?? 0), (b[1] ?? 0) - (a[1] ?? 0), (b[2] ?? 0) - (a[2] ?? 0)];
     const w = [(c[0] ?? 0) - (a[0] ?? 0), (c[1] ?? 0) - (a[1] ?? 0), (c[2] ?? 0) - (a[2] ?? 0)];
     const area =
@@ -824,6 +836,8 @@ export function standsOut(
   return total * 1000;
 }
 
+/** Outside the cloth by at least this, a hidden piece of his trunk was the hem of his own top. */
+const EATEN_FROM = 0.012;
 /** How far from the cloth a body still counts as standing out through it. */
 const STANDS_OUT_REACH = 0.3;
 /** Joints that are never under a garment for the trunk and limbs. */
@@ -845,8 +859,13 @@ function cover(
   const lies = reachOf(body, cloth);
   const limb = body.joints.map((name) => LIMBS.has(name));
   let clothFoot = Infinity;
-  for (let i = 1; i < cloth.position.length; i += 3)
+  let clothTop = -Infinity;
+  for (let i = 1; i < cloth.position.length; i += 3) {
     clothFoot = Math.min(clothFoot, cloth.position[i] ?? 0);
+    clothTop = Math.max(clothTop, cloth.position[i] ?? 0);
+  }
+  /* A top reaches his chest; trousers stop at the waist. */
+  const isTop = clothTop >= (jointAt(body, 'Spine1')?.[1] ?? -Infinity);
 
   /* Where his legs and hips stand: a tail is what runs out behind them, below the waist. */
   let low = Infinity;
@@ -934,6 +953,11 @@ function cover(
       if (grid.rim && limb[joint] !== true && !clothOver(t)) continue;
       if (grid.side < 0) out[t] = grid.distance <= rule.under ? HIDDEN : SHOWN;
       else if (grid.distance <= rule.through) out[t] = HIDDEN;
+      /*
+       * Standing clear outside the cloth, his trunk is hidden under a top (his
+       * own shirt, bulkier than the jacket). Outside a pair of trousers it is
+       * the hem of his own top hanging over the waistband, and stays.
+       */ else if (limb[joint] !== true && !isTop) continue;
       else out[t] = tailPlace ? MAYBE_TAIL : HIDDEN;
       continue;
     }
@@ -950,6 +974,46 @@ function cover(
   spread(body, out, centre, [TAIL], MAYBE_TAIL, TAIL, rule.tailRoot);
   spread(body, out, centre, [SHOWN, TAIL], MAYBE_OPEN, SHOWN);
   for (let t = 0; t < count; t += 1) if (out[t] !== SHOWN && out[t] !== TAIL) out[t] = HIDDEN;
+  return out;
+}
+
+/** Inside the outer cloth by less than this, an inner triangle would flicker through it. */
+const TOO_CLOSE_UNDER = 0.012;
+
+/**
+ * One garment under another: one entry for each of the inner cloth's
+ * triangles, 1 where it would come through the outer one and is not drawn.
+ *
+ * Cloth under cloth is left to the depth of the picture: the shirt is drawn
+ * whole, the jacket in front of it, and the line where the lapel crosses the
+ * shirt is as clean as the lapel. (Leaving out every shirt triangle the
+ * jacket is over cut that line in triangle-sized teeth.) Only what stands
+ * outside the jacket, or so close under it that it would flicker through,
+ * is left out. Past the jacket's open edge the shirt is always drawn.
+ */
+export function under(
+  inner: Surface,
+  outer: Surface,
+  outerRim: ArrayLike<number>,
+  rule: CoverRule = COVER,
+): Uint8Array<ArrayBuffer> {
+  const grid = new ClothGrid(outer, outerRim, 0.04, rule.own);
+  const count = inner.index.length / 3;
+  const out = new Uint8Array(count);
+  for (let t = 0; t < count; t += 1) {
+    let x = 0;
+    let y = 0;
+    let z = 0;
+    for (let k = 0; k < 3; k += 1) {
+      const v = inner.index[t * 3 + k] ?? 0;
+      x += (inner.position[v * 3] ?? 0) / 3;
+      y += (inner.position[v * 3 + 1] ?? 0) / 3;
+      z += (inner.position[v * 3 + 2] ?? 0) / 3;
+    }
+    grid.nearest(x, y, z);
+    if (grid.distance === Infinity || grid.rim) continue;
+    if (grid.side >= 0 || grid.distance <= TOO_CLOSE_UNDER) out[t] = 1;
+  }
   return out;
 }
 

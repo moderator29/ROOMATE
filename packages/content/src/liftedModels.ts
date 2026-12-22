@@ -44,6 +44,27 @@ export const LIFTED_MODELS: Readonly<Record<string, LiftedModel>> = {
     slots: ['body'],
     released: false,
   },
+  /* The Freeloader's yellow T-shirt: a plain top, on its own or under a jacket. */
+  'faded-tee': {
+    model: '/assets/garments/faded-tee.glb',
+    liftedFrom: 'freeloader',
+    slots: ['body'],
+    released: false,
+  },
+  /* The Bill-Payer's white shirt, with its tie and his pass on its cord. */
+  'work-shirt': {
+    model: '/assets/garments/work-shirt.glb',
+    liftedFrom: 'billpayer',
+    slots: ['body'],
+    released: false,
+  },
+  /* The Bill-Payer's grey trousers and belt. */
+  'smart-trousers': {
+    model: '/assets/garments/smart-trousers.glb',
+    liftedFrom: 'billpayer',
+    slots: ['legs'],
+    released: false,
+  },
   /*
    * Bare feet, off the Shopkeeper. Worn in the feet slot by a raccoon whose
    * model has shoes on: his own shoes stop being drawn (`meshParts.ts`) and
@@ -56,6 +77,14 @@ export const LIFTED_MODELS: Readonly<Record<string, LiftedModel>> = {
     released: false,
   },
 };
+
+/**
+ * Garments worn over a top: a jacket, a coat. One is drawn over whatever
+ * lifted top is under it, and the top is drawn only where the jacket is not
+ * over it. An outfit has no slot for these yet (`WearSlot` has `body` alone
+ * for a top): they need `'outer'` there, and `slots: ['outer']` on the row.
+ */
+export const LIFTED_OUTER: ReadonlySet<string> = new Set(['denim-jacket']);
 
 /** Whether a lifted garment may be shown, sold or worn on this raccoon. Not lifted: no say. */
 export function liftedFits(itemId: string, characterId: CharacterId): boolean {

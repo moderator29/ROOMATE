@@ -97,10 +97,17 @@ async function main(): Promise<void> {
     const most = (measured.get(spec.source) ?? 0) * OVER_SOURCE + AND_A_LITTLE;
     for (const [name, out] of measured) {
       const ruledOut = spec.notFor?.[name];
-      const passes = out <= most && ruledOut === undefined;
+      const picked = spec.onlyFor?.includes(name);
+      const passes = out <= most && ruledOut === undefined && picked !== false;
       if (passes) fits.push(name);
       const why =
-        ruledOut !== undefined ? `no, by eye: ${ruledOut}` : passes ? 'fits' : 'no, stands out';
+        ruledOut !== undefined
+          ? `no, by eye: ${ruledOut}`
+          : passes
+            ? 'fits'
+            : picked === false
+              ? 'no, not yet seen clean'
+              : 'no, stands out';
       lines.push(`   * ${name.padEnd(12)} ${out.toFixed(1).padStart(6)}  ${why}`);
       console.log(`${item} ${name}: ${out.toFixed(1)} ${why}`);
     }

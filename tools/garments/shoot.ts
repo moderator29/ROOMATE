@@ -50,7 +50,10 @@ for (const shot of shots) {
   });
   page.on('pageerror', (error) => said.add(error.message));
   await page.goto(`${base}/?garments=${query}`);
-  const wearers = new URLSearchParams(query).get('close') === null ? 2 : 1;
+  const asked = new URLSearchParams(query);
+  const cast = (asked.get('cast') ?? '').split(',').filter((id) => id !== '').length;
+  const layers = asked.get('over') === null ? 1 : 2;
+  const wearers = (cast > 0 ? cast : asked.get('close') === null ? 2 : 1) * layers;
   /*
    * Never a fixed wait: every raccoon seated, every garment on, then a few
    * drawn frames. (No named function inside what runs in the page: the

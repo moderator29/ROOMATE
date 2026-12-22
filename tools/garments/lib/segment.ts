@@ -44,6 +44,13 @@ export interface LiftSpec {
    * hangs clear behind a raccoon below the waist.
    */
   readonly notFor?: Readonly<Record<string, string>>;
+  /**
+   * The only models the garment is for, where the measure cannot be trusted
+   * to say (it does not see a wearer's own long sleeve past a short one, or
+   * the hem of his own top over a waistband): each was looked at and is clean.
+   * Left out, the measure decides.
+   */
+  readonly onlyFor?: readonly string[];
   /** Hems let down before they are closed: the height each named joint's hem is dropped to. */
   readonly hemTo?: Readonly<Record<string, number>>;
 }

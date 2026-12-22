@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { carry, covered, fitted, openEdges, withoutCaps, type FitSkeleton } from './liftedFit.ts';
+import {
+  carry,
+  covered,
+  fitted,
+  openEdges,
+  under,
+  withoutCaps,
+  type FitSkeleton,
+} from './liftedFit.ts';
 
 /** A square tube along Y from 0 to `length`, `half` wide, open at both ends, faces outward. */
 function tube(length: number, half: number): { position: Float32Array; index: Uint32Array } {
@@ -149,6 +157,34 @@ describe('the body under cloth', () => {
 
   it('leaves alone what is far outside the cloth', () => {
     expect(Array.from(covered(limb(0.5, 0.2, 0.8, 'Hips'), sleeve, rim))).toEqual(all(0));
+  });
+});
+
+describe('one garment under another', () => {
+  const jacket = tube(1, 0.1);
+  const rim = openEdges(jacket.position, jacket.index);
+  const shirt = (half: number, from: number): { position: Float32Array; index: Uint32Array } => {
+    const made = tube(0.6, half);
+    return {
+      position: Float32Array.from(made.position, (value, i) =>
+        i % 3 === 1 ? value + from : value,
+      ),
+      index: made.index,
+    };
+  };
+  const all = (value: number): number[] => new Array<number>(8).fill(value);
+
+  it('draws a shirt sleeve whole inside a jacket sleeve: the picture sorts them', () => {
+    expect(Array.from(under(shirt(0.06, 0.2), jacket, rim))).toEqual(all(0));
+  });
+
+  it('leaves out a shirt that would come through the jacket', () => {
+    expect(Array.from(under(shirt(0.13, 0.2), jacket, rim))).toEqual(all(1));
+    expect(Array.from(under(shirt(0.095, 0.2), jacket, rim))).toEqual(all(1));
+  });
+
+  it('draws the shirt where no jacket is near', () => {
+    expect(Array.from(under(shirt(0.13, 2), jacket, rim))).toEqual(all(0));
   });
 });
 

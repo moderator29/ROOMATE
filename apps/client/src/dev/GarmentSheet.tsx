@@ -20,7 +20,7 @@ import {
   type Outfit,
   type WearSlot,
 } from '@roomate/content';
-import { liftedOnNow } from '../scene/LiftedGarment.tsx';
+import { liftedOnNow, wearOver } from '../scene/LiftedGarment.tsx';
 import { RaccoonStage, type StageClip, type StageTurn } from '../scene/studio/RaccoonStage.tsx';
 
 const POSES: readonly StageClip[] = ['idle', 'walk', 'run', 'lean', 'stand-use'];
@@ -84,6 +84,8 @@ export function GarmentSheet({ query }: { readonly query: URLSearchParams }): Re
   const pose = POSES.find((one) => one === query.get('pose')) ?? 'idle';
   const turn = ((Number(query.get('turn') ?? '35') || 35) * Math.PI) / 180;
   const moving = query.get('moving') !== null;
+  /* `over=denim-jacket`: a jacket over whatever top is worn (see `wearOver`). */
+  wearOver(query.get('over'));
   const worn = outfitOf(itemIds);
   /* How many garments are on, for whoever is taking the picture to wait for. */
   const [dressed, setDressed] = useState(0);
@@ -104,7 +106,18 @@ export function GarmentSheet({ query }: { readonly query: URLSearchParams }): Re
     { who: wearer, worn, facing: 0 },
     { who: wearer, worn, facing: turn },
   ];
-  const cells = close ? all.filter((cell) => cell.facing !== 0) : all;
+  /* `cast=a,b,c`: the garment on each of them (up to eight), turned, as a catalogue sheet. */
+  const cast = (query.get('cast') ?? '')
+    .split(',')
+    .map((id) => CHARACTERS.find((character) => character.id === id)?.id)
+    .filter((id): id is CharacterId => id !== undefined)
+    .slice(0, 8);
+  const cells =
+    cast.length > 0
+      ? cast.map((who) => ({ who, worn, facing: turn }))
+      : close
+        ? all.filter((cell) => cell.facing !== 0)
+        : all;
   return (
     <div
       data-testid="garment-sheet"
@@ -114,8 +127,8 @@ export function GarmentSheet({ query }: { readonly query: URLSearchParams }): Re
       style={{
         height: '100%',
         display: 'grid',
-        gridTemplateColumns: close ? '1fr' : '1fr 1fr',
-        gridTemplateRows: '1fr 1fr',
+        gridTemplateColumns: cast.length > 0 || !close ? '1fr 1fr' : '1fr',
+        gridTemplateRows: `repeat(${String(Math.ceil(cells.length / (cast.length > 0 || !close ? 2 : 1)))}, 1fr)`,
       }}
     >
       {cells.map((cell, at) => (

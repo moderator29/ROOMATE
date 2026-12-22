@@ -32,11 +32,23 @@ import {
 import {
   BARE_FEET,
   LIFTED_MODELS,
+  LIFTED_OUTER,
   WORN_MODELS,
+  liftedFits,
   meshPart,
   type CharacterId,
 } from '@roomate/content';
-import { carry, covered, fitted, openEdges, withoutCaps, type FitSkeleton } from './liftedFit.ts';
+import {
+  carry,
+  covered,
+  fitted,
+  openEdges,
+  under,
+  withoutCaps,
+  type ClothSurface,
+  type FitSkeleton,
+  type SkinnedSurface,
+} from './liftedFit.ts';
 import { mendSkin } from './tailWeights.ts';
 
 function isSkinned(object: Object3D): object is SkinnedMesh {
@@ -99,6 +111,8 @@ interface Dressed {
   readonly hides: Map<string, Uint8Array>;
   /** The geometry drawn now, when it is not `whole`. */
   view: BufferGeometry | null;
+  /** The garments on him, by item: each one's mesh and fit. */
+  readonly cloths: Map<string, { readonly mesh: SkinnedMesh; readonly fit: Fit }>;
 }
 
 const DRESSED = new WeakMap<SkinnedMesh, Dressed>();
@@ -131,19 +145,73 @@ function redrawBody(body: SkinnedMesh, state: Dressed): void {
   body.geometry = view;
 }
 
-function hide(body: SkinnedMesh, itemId: string, mask: Uint8Array): void {
+/** What an outer garment hides of an inner one, by the two fits: worked out once a pair. */
+const UNDER = new Map<string, Uint8Array>();
+
+/**
+ * A jacket over a shirt: the shirt is drawn only where the jacket is not
+ * over it (its open front, a collar above the lapels), exactly as a body is
+ * under cloth. Each inner garment is drawn from its own vertices with the
+ * covered triangles left out.
+ */
+function relayer(state: Dressed): void {
+  const outers = [...state.cloths].filter(([itemId]) => LIFTED_OUTER.has(itemId));
+  for (const [itemId, inner] of state.cloths) {
+    const whole = inner.fit.geometry;
+    if (inner.mesh.geometry !== whole) inner.mesh.geometry.dispose();
+    inner.mesh.geometry = whole;
+    const index = whole.getIndex();
+    if (LIFTED_OUTER.has(itemId) || outers.length === 0 || index === null) continue;
+    const masks = outers.map(([outerId, outer]) => {
+      const key = `${whole.uuid}<${outer.fit.geometry.uuid}:${outerId}`;
+      let mask = UNDER.get(key);
+      if (mask === undefined) {
+        const over = outer.fit.cloth;
+        mask = under(inner.fit.cloth, over, openEdges(over.position, over.index));
+        UNDER.set(key, mask);
+      }
+      return mask;
+    });
+    /* The inner cloth's caps are not in its fitted surface: they stay, at the end of the index. */
+    const solid = inner.fit.cloth.index;
+    const kept: number[] = [];
+    for (let t = 0; t < solid.length / 3; t += 1) {
+      if (masks.some((mask) => mask[t] === 1)) continue;
+      kept.push(solid[t * 3] ?? 0, solid[t * 3 + 1] ?? 0, solid[t * 3 + 2] ?? 0);
+    }
+    const view = new BufferGeometry();
+    for (const [name, attribute] of Object.entries(whole.attributes))
+      view.setAttribute(name, attribute);
+    view.setIndex(kept);
+    view.boundingSphere = whole.boundingSphere;
+    inner.mesh.geometry = view;
+  }
+}
+
+function hide(
+  body: SkinnedMesh,
+  itemId: string,
+  mask: Uint8Array,
+  cloth: { readonly mesh: SkinnedMesh; readonly fit: Fit },
+): void {
   let state = DRESSED.get(body);
   if (state === undefined) {
-    state = { whole: body.geometry, hides: new Map(), view: null };
+    state = { whole: body.geometry, hides: new Map(), view: null, cloths: new Map() };
     DRESSED.set(body, state);
   }
   state.hides.set(itemId, mask);
+  state.cloths.set(itemId, cloth);
+  relayer(state);
   redrawBody(body, state);
 }
 
 function unhide(body: SkinnedMesh, itemId: string): void {
   const state = DRESSED.get(body);
   if (state === undefined || !state.hides.delete(itemId)) return;
+  const gone = state.cloths.get(itemId);
+  if (gone !== undefined && gone.mesh.geometry !== gone.fit.geometry) gone.mesh.geometry.dispose();
+  state.cloths.delete(itemId);
+  relayer(state);
   redrawBody(body, state);
 }
 
@@ -159,6 +227,8 @@ function wholeOf(body: SkinnedMesh): BufferGeometry {
 interface Fit {
   readonly geometry: BufferGeometry;
   readonly hides: Uint8Array;
+  /** The fitted cloth as numbers, for laying another garment over it. */
+  readonly cloth: SkinnedSurface & ClothSurface;
 }
 
 /** By the wearer's geometry and the garment: every clone of one raccoon shares a fit. */
@@ -222,13 +292,21 @@ function fit(
   geometry.setIndex(new BufferAttribute(index, 1));
   geometry.computeBoundingSphere();
 
+  const solid = withoutCaps(index, uvs);
+  const fittedCloth = {
+    position,
+    index: solid,
+    skinIndex: joints,
+    skinWeight,
+    joints: to.joints,
+    jointPosition: to.jointPosition,
+  };
   if (shoesOf !== null) {
     const shoes = meshPart(shoesOf, 'shoes');
     /* A list made for another model would leave the wrong triangles out. */
     if (shoes === undefined || shoes.length !== bodyIndex.count / 3) return null;
-    return { geometry, hides: shoes };
+    return { geometry, hides: shoes, cloth: fittedCloth };
   }
-  const solid = withoutCaps(index, uvs);
   const hides = covered(
     {
       position: plain(whole.getAttribute('position')),
@@ -238,10 +316,10 @@ function fit(
       joints: to.joints,
       jointPosition: to.jointPosition,
     },
-    { position, index: solid, skinIndex: joints, skinWeight, joints: to.joints },
+    fittedCloth,
     openEdges(position, solid),
   );
-  return { geometry, hides };
+  return { geometry, hides, cloth: fittedCloth };
 }
 
 /* ------------------------------------------------------------------ */
@@ -313,7 +391,7 @@ interface Placed {
   readonly body: SkinnedMesh;
 }
 
-export function LiftedGarment({ itemId, model, root, characterId }: LiftedGarmentProps): null {
+function Lifted({ itemId, model, root, characterId }: LiftedGarmentProps): null {
   const gltf = useGLTF(model);
   const placed = useRef<Placed | null>(null);
   const since = useRef(1);
@@ -365,7 +443,7 @@ export function LiftedGarment({ itemId, model, root, characterId }: LiftedGarmen
     whole.computeBoundingBox();
     const box = whole.boundingBox;
     if (box !== null) mendSkin(mesh, 'cloth', box.max.y - box.min.y);
-    hide(body, itemId, made.hides);
+    hide(body, itemId, made.hides, { mesh, fit: made });
     placed.current = { mesh, body };
     onNow += 1;
     invalidate();
@@ -383,4 +461,37 @@ export function LiftedGarment({ itemId, model, root, characterId }: LiftedGarmen
     [itemId],
   );
   return null;
+}
+
+/**
+ * The outer garment every dressed raccoon on the page wears over his top.
+ *
+ * Dev scaffolding, set by the garment sheet: an outfit has one `body` slot
+ * today, so a jacket and the shirt under it cannot both be in it. When the
+ * catalogue has an outer slot (asked of commerce), the jacket arrives through
+ * `WornItems` like anything else and this goes.
+ */
+let wornOver: string | null = null;
+export function wearOver(itemId: string | null): void {
+  wornOver = itemId;
+}
+
+/** One lifted garment on a raccoon, and over it the outer one where a top is worn under a jacket. */
+export function LiftedGarment(props: LiftedGarmentProps): React.JSX.Element {
+  const over =
+    wornOver !== null &&
+    wornOver !== props.itemId &&
+    props.itemId !== BARE_FEET &&
+    LIFTED_MODELS[props.itemId]?.slots[0] === 'body' &&
+    liftedFits(wornOver, props.characterId)
+      ? LIFTED_MODELS[wornOver]?.model
+      : undefined;
+  return (
+    <>
+      <Lifted {...props} />
+      {over === undefined || wornOver === null ? null : (
+        <Lifted {...props} itemId={wornOver} model={over} />
+      )}
+    </>
+  );
 }

@@ -15,3 +15,7 @@ Bro the universe the building of new areas bigger areas the map upgrades etc the
 ## 4 (with a picture: img/2026-12-22-rooms-1-2-of-10.png, the walked camera sheet of the flat's eight spots)
 
 Bro I don't want to see any room in this looks fucking remove it and make rooms very huge different rooms quality furnishings and many more flows change every little things in this room and no area in game or place in game should have this looks and have something this bad as a character house or roomate house you get me this looks is 1.2/10 I need something gigantic quality many many things bro think outside the fucking boxxxx and I don't want to see bad works bad codes and bad looks impress me fucking impress me and keep going hard!!!!
+
+## 5
+
+Bro not only homes but roads malls new areas train beach etc many many of them are 2/10 I need 8-9/10 all fucking generational noticeable upgrade and top notch do your thing!!!

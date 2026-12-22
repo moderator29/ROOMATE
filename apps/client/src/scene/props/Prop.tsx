@@ -41,7 +41,8 @@ import {
 } from './shapes.tsx';
 import { cutDepthMaterial, materialFor, paintedMaterialFor } from './materials.ts';
 import { BUILDERS } from './registry.ts';
-import { GoodsComing, LateGoods } from './LateGoods.tsx';
+import { PlaceComing } from '../../perf/PlaceComing.tsx';
+import { LateGoods } from './LateGoods.tsx';
 import type { GoodsObject } from './goods/ShopGoods.tsx';
 import { FurnitureModelView } from './FurnitureModel.tsx';
 import { useDressingHere } from '../../perf/arriveLate.ts';
@@ -288,7 +289,7 @@ export function Scenery({
           </ModelBoundary>
         ))}
       {goods.length > 0 && (
-        <ModelBoundary name="the shop goods" fallback={<GoodsComing />} fade="once open">
+        <ModelBoundary name="the shop goods" fallback={<PlaceComing />} fade="once open">
           <LateGoods objects={goods} swap={swap} still={still} />
         </ModelBoundary>
       )}

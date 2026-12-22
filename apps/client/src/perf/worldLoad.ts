@@ -94,6 +94,30 @@ export function drawingHeld(): boolean {
 }
 
 /*
+ * Places whose own code or shell is still on its way. A place fetched when it
+ * is walked to is no file to three.js's loading manager, so the wait for
+ * files saw a quiet moment and opened the door on a mall not yet there, and
+ * its people came in seconds after him (22 December).
+ */
+let coming = 0;
+
+/** A place is on its way from now until the returned call, which may be made twice. */
+export function placeComing(): () => void {
+  coming += 1;
+  let here = false;
+  return () => {
+    if (here) return;
+    here = true;
+    coming -= 1;
+  };
+}
+
+/** Whether the place itself is still to come: nothing else of it can be waited for yet. */
+export function placeOnItsWay(): boolean {
+  return coming > 0;
+}
+
+/*
  * Pictures a scene takes of itself, a mirror for its glass, draw everything
  * in it at once. Behind the card they wait until each shader has been drawn
  * with, or they undo the point of using them a few at a time.
@@ -119,30 +143,4 @@ export function setWarming(on: boolean): void {
   const due = [...waiting];
   waiting.clear();
   for (const take of due) take();
-}
-
-/** How long files may keep coming once the player's own model is in. */
-const STRAGGLERS_MS = 4_000;
-
-/* What the place cannot open without: a shop's stock, while its makers are fetched. */
-let holds = 0;
-
-/**
- * Says a thing on its way is no straggler: the wait for files does not run
- * out on it. The warm-up still ends every wait in the end. Returns the
- * release, which may be called twice.
- */
-export function holdDoor(): () => void {
-  let holding = true;
-  holds += 1;
-  return () => {
-    if (!holding) return;
-    holding = false;
-    holds -= 1;
-  };
-}
-
-/** Whether to stop waiting for files, `waited` milliseconds after the player's own model came. */
-export function filesIn(quiet: boolean, waited: number): boolean {
-  return holds === 0 && (quiet || waited >= STRAGGLERS_MS);
 }

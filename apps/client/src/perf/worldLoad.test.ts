@@ -1,8 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   beginWorld,
-  filesIn,
-  holdDoor,
   useWorldLoad,
   worldFailed,
   worldPending,
@@ -68,22 +66,5 @@ describe('what counts as something arriving', () => {
     expect(useWorldLoad.getState().failed).toBe(true);
     beginWorld('code');
     expect(useWorldLoad.getState().failed).toBe(false);
-  });
-});
-
-describe('the wait for files', () => {
-  it('ends when they are in, or when the last of them have had their time', () => {
-    expect(filesIn(true, 0)).toBe(true);
-    expect(filesIn(false, 3_999)).toBe(false);
-    expect(filesIn(false, 4_000)).toBe(true);
-  });
-
-  it('gives no such limit to what the place cannot open without, however often one lets go', () => {
-    const [shelves, stage] = [holdDoor(), holdDoor()];
-    shelves();
-    shelves();
-    expect(filesIn(false, 15_000)).toBe(false);
-    stage();
-    expect(filesIn(false, 15_000)).toBe(true);
   });
 });

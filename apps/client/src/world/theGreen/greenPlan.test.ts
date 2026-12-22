@@ -9,6 +9,8 @@ import {
   greenPoint,
 } from '@roomate/content';
 import { isWalkable } from '@roomate/sim';
+import { Batch } from '../districts/batch.ts';
+import { flatDisc } from './winterPark.ts';
 import {
   BANDSTAND,
   ducksAt,
@@ -167,6 +169,19 @@ describe('The Green', () => {
         ).toBeLessThan(0.5);
       });
       before = now;
+    }
+  });
+
+  it('presses a track into a slope, not through it', () => {
+    /* Half way down the walk, where the rise is steepest. */
+    const at = greenPoint([11, 0.2]);
+    const crisp = new Batch();
+    flatDisc({ crisp }, at.x, at.z, 0.09, 0.09, 0);
+    const mark = crisp.build()?.getAttribute('position');
+    expect(mark?.count).toBeGreaterThan(0);
+    for (let i = 0; i < (mark?.count ?? 0); i++) {
+      const over = (mark?.getY(i) ?? 0) - groundAt(mark?.getX(i) ?? 0, mark?.getZ(i) ?? 0);
+      expect(over).toBeGreaterThan(0.055);
     }
   });
 

@@ -331,8 +331,9 @@ function redStems(kit: Kit): void {
   }
 }
 
-function flatDisc(
-  kit: Kit,
+/** A mark pressed in the snow, laid over the ground point by point, so a slope never cuts it off. */
+export function flatDisc(
+  kit: Pick<Kit, 'crisp'>,
   x: number,
   z: number,
   rx: number,
@@ -343,11 +344,10 @@ function flatDisc(
   const disc = new CylinderGeometry(0, 1, 0.0001, sides, 1, true);
   disc.scale(rx, 1, rz);
   disc.rotateY(turn);
-  disc.translate(
-    x,
-    groundAt(x, z) + (distanceTo(WALK, false, x, z) < G.walk.width / 2 ? 0.058 : 0.014),
-    z,
-  );
+  disc.translate(x, 0, z);
+  const lift = distanceTo(WALK, false, x, z) < G.walk.width / 2 ? 0.062 : 0.016;
+  const at = disc.getAttribute('position');
+  for (let i = 0; i < at.count; i++) at.setY(i, groundAt(at.getX(i), at.getZ(i)) + lift);
   kit.crisp.add(disc, PRINT);
 }
 

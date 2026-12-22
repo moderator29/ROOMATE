@@ -1,8 +1,8 @@
 # New areas (lane `t23-areas`)
 
-Building: **The Green**, agreed by the coordinator on 22 December. Next, one at a time: the Waterfront, Silk Walk, the Old Lanes, Hillcrest, Larkhill, Linden Gate, the Ring Road. Lampside and Airport Edge stay with the places lane. (`docs/world/DISTRICTS-PLAN.md` section 9 still lists the Waterfront as this lane's first and The Green as free; the coordinator's message is later.)
+Building: **The Green**, agreed by the coordinator on 22 December. After it: Lampside (the coordinator, 22 December), as one place with the `games2` lane's night out. The Waterfront is the districts lane's. Also this lane's now: the shared planting, for every place.
 
-Merged into this branch: `origin/d22-districts` at f0ecdac2 (the kit and Tower Quay) and the base at 394e5da2.
+Merged into this branch: `origin/d22-districts` at f0ecdac2 (the kit and Tower Quay) and the base at 316d7f1fd.
 
 ## What exists, what is missing
 
@@ -50,33 +50,33 @@ Everything is written in metres ahead of the arrival and to its right (`packages
 - **Heroes.** The boathouse cafe, The Damp Biscuit (walk in from the deck, no loading); the bandstand on its islet; the tub jetty.
 - **To do, ours.** Tub hire: paddle a claw-foot bathtub round the lake with alternating thumbs. The games lane owns the rules of mini-games, so this lane builds the tub, the lake and the mount, and agrees the rules with them.
 - **Night.** Warm pools under the lanterns, lit cafe windows, strings of bulbs over the deck, all of it again in the water, and dark lawns between.
-- **Names.** Crumb Walk, The Long Waddle (round the lake), Second Thoughts Bridge, Plug Jetty.
+- **Names.** Crumb Walk, The Long Waddle (round the lake), Second Thoughts (the bridge), Plug Jetty.
+
+- **Winter** (`GREEN_WINTER`, shown while `seasonNow()` says so; summer is kept). The lake freezes but for one hole. Twenty-three ducks queue for it behind a rope, nine seconds each, and the clean one hurries back to the end. The tubs are on skates. The band stands in its blocks of ice, back in spring, halfway through the chorus. Somebody built a snow raccoon with breadsticks for arms. Red stems stand where the tulips were. Snow cover, snowfall, breath, bank shapes, snow grain, bare trees and the short afternoon are the street's own (`world/winter`), not copies.
 
 ### Checklist
 
-- [x] First view by day, in the running game
-- [x] On the map as open; a journey lands at the arrival
-- [x] Lake with a real reflection, wakes and lapping; tubs, ducks, walkers, a duck patrol, falling leaves, wind in the grass
-- [x] Paths named
-- [ ] Coordinator's word on the first view (its light waits for the new sky)
-- [ ] Sideways and desktop: lawns need more on them, and sideways is over the triangle budget
-- [ ] Its own door (`docs/design/ARRIVALS.md`): the park gate, taken straight on, with a duck standing in the gap. The warm-up behind the door is mounted; an arrival has not been filmed since
-- [ ] Night, with pools of light
+- [x] First view in the running game, summer and winter; on the map as open
+- [x] Winter by season, with a test that beds, people, plumes and obstacles follow it
+- [x] Paths named, walkable, joined to the loop (the bridge is drawn, not walkable)
+- [x] Under 350,000 triangles at 390x844, 360x740 and 844x390
+- [ ] Coordinator's word on the winter arrival (light waits for the new sky: `lightHour` replaces one line in `GreenScene.tsx`)
+- [ ] The far tree cards, fixed at the source, as a commit of its own
 - [ ] The cafe's inside, furnished to the bar
-- [ ] Tub hire; feeding the ducks; sitting on benches and the rug
+- [ ] Night, with pools of light
+- [ ] Its own door (`docs/design/ARRIVALS.md`)
+- [ ] Tub hire; feeding the ducks; sitting; joining the queue
 - [ ] The islet and bridge walkable
-- [ ] Sound bed, winter, rain, a way out on foot
+- [ ] Sound bed, rain, a way out on foot
 
 ## Contracts
 
-- **Map lane.** The Green has no roads, so it has no `RoadNetwork`. `GREEN_PATHS` (content) is every footpath: `id`, `name`, `kind`, `width`, `points` in district metres; a `loop` closes on itself, and the lake path is given as the shore it follows. `GREEN_PLAN.shore` through `greenPoint` is the lake's outline. `RoadSegment` on this branch has no `name` field, on Tower Quay's roads either; tell this lane the shape your test reads if it is not this.
+- **Map and nav lanes.** `GREEN_PATHS` (content, `districts/kit/greenLines.ts`) is every footpath: `id`, `name` (16 letters or fewer), `kind`, `width`, `points` in district metres. The loop ends on its first point; every other path starts or ends on a point of the loop. Agreed with the map lane. Do not route on Second Thoughts yet. `GREEN_SHORE` is the lake's outline.
 - **Any scene with a slope.** `floorAt(x, z)` lifts the player's group, as `GreenPlay.tsx` does.
 
 ## Requests (through the lead)
 
-1. **Districts lane: `apps/client/src/world/districts/surfaceMaterial.ts` never projects its textures in metres.** `patch()` swaps `vMapUv` and its siblings for `dUv` in the shader before three expands its `#include` chunks, and those names exist only inside the chunks, so nothing is swapped and every surface uses the mesh's own UVs. A merged box shows one whole tile per face however big it is, and a mesh with no UVs shows one flat colour. Seen here: a gravel path was blank until this lane wrote its own UVs (`layTexture` in `theGreen/build.ts`). It is the likely cause of Tower Quay's blurred square. Fix: replace the chunk includes with their expanded text first, then swap the names.
-2. **Whoever owns the landscape: far tree cards show their fold.** From 95 m a broadleaf card is lit one half bright and one half dark. The Green draws its bank trees as real shapes instead (`BankTrees.tsx`).
-3. **Lead: which season.** `SEASON` is winter and the Row is under snow; Tower Quay and The Green are in leaf. A player walks from snow into tulips. Winter for The Green (bare trees, a frozen lake to skate tubs on) is planned after the night, unless the ruling is that the city turns to summer.
+None open. The `surfaceMaterial.ts` fix is on the base and this lane's workaround is gone. The far tree cards are this lane's own work now. The season is ruled: winter.
 
 ## Decisions
 

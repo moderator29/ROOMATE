@@ -1,7 +1,7 @@
 /**
  * The photographer's own sets at `/stills.html` (dev server only, never in
- * a build): `?set=flat&hour=<h>[&fridge=1]` is Flat 3B as the game draws
- * it, and `?set=studio` is a plain lit floor for cut-outs of the cast.
+ * a build): `?set=flat&hour=<h>[&fridge=1][&home=glasshouse]` is Flat 3B (or
+ * the glass house) as the game draws it, and `?set=studio` is a plain lit floor for cut-outs of the cast.
  */
 
 import { createRoot } from 'react-dom/client';

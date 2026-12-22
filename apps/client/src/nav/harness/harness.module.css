@@ -1,0 +1,29 @@
+/*
+ * The box `origin/d21-upright` gives the `map` slot, copied by its numbers so
+ * the harness shows the map where it will sit. The HUD draws the real one.
+ */
+
+.slot {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--safe-top) + 96px);
+  left: calc(var(--safe-left) + 12px);
+  width: 96px;
+  height: 96px;
+  overflow: hidden;
+  border-radius: 14px;
+  box-shadow: var(--rm-e-3);
+}
+
+@media (orientation: landscape) and (max-height: 560px) {
+  .slot {
+    top: calc(var(--safe-top) + 52px);
+  }
+}
+
+@media (min-width: 700px) and (min-height: 700px) {
+  .slot {
+    width: 128px;
+    height: 128px;
+  }
+}

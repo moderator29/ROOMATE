@@ -1,0 +1,104 @@
+/*
+ * The mini map inside its HUD slot. The slot draws the corners, the rim and
+ * the shadow and says how big it is; this fills it edge to edge.
+ */
+
+.map {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: inherit;
+  background: var(--rm-ink-900);
+  color: var(--rm-day-0);
+  font-family: var(--rm-font);
+  text-align: left;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+
+.face {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  transition: opacity var(--rm-dur-press) var(--rm-ease-out);
+}
+
+@media (hover: hover) {
+  .map:hover .face {
+    opacity: 0.92;
+  }
+}
+
+.map:active .face {
+  opacity: 0.78;
+}
+
+.map:focus-visible {
+  outline: 3px solid var(--rm-day-0);
+  outline-offset: -3px;
+}
+
+.step {
+  animation: stepIn var(--rm-dur-enter) var(--rm-ease-out);
+}
+
+/* On foot the next turn lies along the foot of the square, over the map. */
+.foot .step {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 3px var(--rm-sp-2);
+  background: color-mix(in srgb, var(--rm-ink-900) 88%, transparent);
+}
+
+/* At the wheel it has a strip of its own. */
+.drive .step {
+  display: grid;
+  align-content: center;
+  height: 48px;
+  padding: 0 var(--rm-sp-2);
+}
+
+.lead {
+  display: flex;
+  align-items: center;
+  gap: var(--rm-sp-1);
+  font-size: var(--rm-fs-small);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.lead strong {
+  font-weight: var(--rm-fw-strong);
+}
+
+.drive .lead {
+  font-size: var(--rm-fs-body);
+}
+
+.words {
+  overflow: hidden;
+  color: var(--rm-mist-200);
+  font-size: var(--rm-fs-small);
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@keyframes stepIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step {
+    animation: none;
+  }
+}

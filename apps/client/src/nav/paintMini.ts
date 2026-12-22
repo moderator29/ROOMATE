@@ -1,0 +1,136 @@
+/**
+ * One frame of the mini map: the painted ground, the way still to go, the
+ * marks, and the player. Plain arithmetic on a canvas, no React.
+ */
+
+import type { GuidePoint } from '@roomate/sim';
+import { MINI_MAP } from '@roomate/content';
+import type { MapTokens } from '../map/draw/colours.ts';
+import { drawCar, drawPin, drawYou } from './marks.ts';
+import type { GroundSheet } from './sheet.ts';
+
+export interface MiniFrame {
+  /** CSS pixels, and the screen's own pixels in one of them. */
+  readonly size: number;
+  readonly ratio: number;
+  readonly at: GuidePoint;
+  /** Radians, 0 is +z, as the sim has it. */
+  readonly facing: number;
+  /** How far the map is turned: 0 is north up. */
+  readonly bearing: number;
+  readonly pxPerM: number;
+  /** Pixels the player sits below the middle. */
+  readonly drop: number;
+  readonly sheet: GroundSheet | null;
+  readonly tokens: MapTokens;
+  readonly way: readonly GuidePoint[];
+  readonly end: GuidePoint | null;
+  readonly cars: readonly (GuidePoint & { readonly facing: number })[];
+  readonly places: readonly (GuidePoint & { readonly colour: string })[];
+  readonly driving: boolean;
+}
+
+export interface Placed {
+  readonly x: number;
+  readonly y: number;
+  /** False when the point was off the map and is held at its edge. */
+  readonly on: boolean;
+}
+
+/** A point of the ground on the map's face. Pure, so it is tested. */
+export function placeOn(
+  frame: Pick<MiniFrame, 'size' | 'at' | 'bearing' | 'pxPerM' | 'drop'>,
+  point: GuidePoint,
+  inset: number,
+): Placed {
+  const dx = (point.x - frame.at.x) * frame.pxPerM;
+  const dz = (point.z - frame.at.z) * frame.pxPerM;
+  const sin = Math.sin(frame.bearing);
+  const cos = Math.cos(frame.bearing);
+  const half = frame.size / 2;
+  const x = dx * cos - dz * sin;
+  const y = dx * sin + dz * cos;
+  /* Held at the edge along the line from the player, so an edge pin still points the way. */
+  const room = (away: number, low: number, high: number): number =>
+    away > 0 ? high / away : away < 0 ? low / away : Number.POSITIVE_INFINITY;
+  const share = Math.min(
+    1,
+    room(x, -half + inset, half - inset),
+    room(y, -half + inset - frame.drop, half - inset - frame.drop),
+  );
+  return { x: half + x * share, y: half + frame.drop + y * share, on: share === 1 };
+}
+
+/** What is left of a way from a distance along it. */
+export function wayLeft(points: readonly GuidePoint[], along: number): readonly GuidePoint[] {
+  let walked = 0;
+  for (let k = 1; k < points.length; k += 1) {
+    const a = points[k - 1];
+    const b = points[k];
+    if (a === undefined || b === undefined) continue;
+    const span = Math.hypot(b.x - a.x, b.z - a.z);
+    if (walked + span > along) {
+      const t = span === 0 ? 0 : (along - walked) / span;
+      return [{ x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t }, ...points.slice(k)];
+    }
+    walked += span;
+  }
+  return points.slice(-1);
+}
+
+export function paintMini(ctx: CanvasRenderingContext2D, frame: MiniFrame): void {
+  const { size, ratio, at, bearing, pxPerM, drop, sheet } = frame;
+  const half = size / 2;
+  const { tokens } = frame;
+  const inset = MINI_MAP.insetPx;
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  ctx.fillStyle = tokens.land;
+  ctx.fillRect(0, 0, size, size);
+  ctx.save();
+  ctx.translate(half, half + drop);
+  ctx.rotate(bearing);
+  ctx.scale(pxPerM, pxPerM);
+  ctx.translate(-at.x, -at.z);
+  if (sheet !== null)
+    ctx.drawImage(sheet.picture, sheet.minX, sheet.minZ, sheet.width, sheet.depth);
+  if (frame.way.length > 1) {
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    frame.way.forEach((point, k) => {
+      if (k === 0) ctx.moveTo(point.x, point.z);
+      else ctx.lineTo(point.x, point.z);
+    });
+    const width = frame.driving ? 6 : 4.5;
+    ctx.strokeStyle = tokens.routeCase;
+    ctx.lineWidth = (width + 4) / pxPerM;
+    ctx.stroke();
+    ctx.strokeStyle = tokens.route;
+    ctx.lineWidth = width / pxPerM;
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  for (const place of frame.places) {
+    const spot = placeOn(frame, place, 0);
+    if (!spot.on) continue;
+    ctx.beginPath();
+    ctx.arc(spot.x, spot.y, 4, 0, Math.PI * 2);
+    ctx.fillStyle = place.colour;
+    ctx.fill();
+    ctx.lineWidth = 1.75;
+    ctx.strokeStyle = '#ffffff';
+    ctx.stroke();
+  }
+  for (const car of frame.cars) {
+    const spot = placeOn(frame, car, inset);
+    drawCar(ctx, spot.x, spot.y, spot.on ? 20 : 16, Math.PI - car.facing + bearing, tokens.car);
+  }
+  if (frame.end !== null) {
+    const spot = placeOn(frame, frame.end, inset);
+    drawPin(ctx, spot.x, spot.on ? spot.y : spot.y + 10, spot.on ? 26 : 20, tokens.pin);
+  }
+  const heading = Math.PI - frame.facing + bearing;
+  if (frame.driving) drawCar(ctx, half, half + drop, 26, heading, tokens.you);
+  else drawYou(ctx, half, half + drop, 20, heading, tokens.you);
+}

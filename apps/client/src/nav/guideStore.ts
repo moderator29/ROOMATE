@@ -1,0 +1,113 @@
+/**
+ * Where the player is being shown the way to, and the way.
+ *
+ * The store holds what changes a few times in a walk: the target, the legs,
+ * what the card says. Where the player is along the way changes every look,
+ * so it lives in `guideNow`, which the map and the trail read as they draw.
+ *
+ * Anything may set a target: the big map drops a pin or picks a place, a
+ * quest names a door, the car key points at the car.
+ */
+
+import { create } from 'zustand';
+import { GUIDE_COPY } from '@roomate/content';
+import {
+  nearestOpen,
+  type Following,
+  type GuidePoint,
+  type GuideRoute,
+  type GuideSpot,
+  type GuideStep,
+} from '@roomate/sim';
+import { REGISTRY } from '../map/registry.ts';
+import { targetFor } from '../map/travelWorld.ts';
+import { useDriving } from '../state/driving.ts';
+import { guidePlan, spotOf } from './areas.ts';
+
+export interface GuideTarget {
+  readonly kind: 'place' | 'pin' | 'car';
+  readonly name: string;
+  readonly spot: GuideSpot;
+  /** Where a journey there would put the player, for a target on another street. */
+  readonly landing: GuideSpot;
+}
+
+/**
+ * - `none`: nowhere asked for.
+ * - `guiding`: there is a way and it is being followed.
+ * - `parked`: the drive is done; the walk starts when the player gets out.
+ * - `ride`: the target is on another street, and the map sells the way.
+ * - `lost`: no honest way can be offered from here.
+ * - `arrived`: there.
+ */
+export type GuideStatus = 'none' | 'guiding' | 'parked' | 'ride' | 'lost' | 'arrived';
+
+export interface GuideStore {
+  readonly target: GuideTarget | null;
+  readonly status: GuideStatus;
+  readonly route: GuideRoute | null;
+  readonly steps: readonly GuideStep[];
+  /** Indoors, the door the way leads to. Null out on the street. */
+  readonly door: GuidePoint | null;
+  /** A short line that stands on the card for a moment, or null. */
+  readonly note: string | null;
+  /** Show the way to a place by its address. False when it has no spot. */
+  readonly toPlace: (place: string) => boolean;
+  /** Drop a pin, in the metres of the street it is on. False over water or out of the world. */
+  readonly toPoint: (area: string, at: GuidePoint) => boolean;
+  /** Back to where a car was left. False when it was never moved. */
+  readonly toCar: (vehicleId: string, area: string) => boolean;
+  readonly stop: () => void;
+}
+
+/** How far a dropped pin may be moved to stand on open ground. */
+const PIN_SLACK_M = 24;
+
+/** Where the player is along the way, rewritten in place. Null with no way to follow. */
+export const guideNow: { following: Following | null } = { following: null };
+
+const NOWHERE = { status: 'none', route: null, steps: [], door: null, note: null } as const;
+
+export const useGuide = create<GuideStore>((set) => {
+  const aim = (target: GuideTarget): true => {
+    guideNow.following = null;
+    set({ ...NOWHERE, target, status: 'guiding' });
+    return true;
+  };
+  return {
+    ...NOWHERE,
+    target: null,
+
+    toPlace: (place) => {
+      const spot = spotOf(place);
+      const travel = targetFor(place);
+      if (spot === null || travel === null) return false;
+      return aim({
+        kind: 'place',
+        name: REGISTRY.byId.get(place)?.name ?? REGISTRY.places.get(place)?.name ?? '',
+        spot,
+        landing: { area: travel.place, at: travel.landing },
+      });
+    },
+
+    toPoint: (area, at) => {
+      const plan = guidePlan(area);
+      const open = plan === null ? null : nearestOpen(plan.walk, at);
+      if (open === null || Math.hypot(open.x - at.x, open.z - at.z) > PIN_SLACK_M) return false;
+      const spot = { area, at: open };
+      return aim({ kind: 'pin', name: GUIDE_COPY.pin, spot, landing: spot });
+    },
+
+    toCar: (vehicleId, area) => {
+      const at = useDriving.getState().left[vehicleId];
+      if (at === undefined) return false;
+      const spot = { area, at: { x: at.x, z: at.z } };
+      return aim({ kind: 'car', name: GUIDE_COPY.car, spot, landing: spot });
+    },
+
+    stop: () => {
+      guideNow.following = null;
+      set({ ...NOWHERE, target: null });
+    },
+  };
+});

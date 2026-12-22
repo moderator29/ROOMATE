@@ -31,6 +31,7 @@ import {
   type GuideSpot,
 } from '@roomate/sim';
 import { DOORS, REGISTRY } from '../map/registry.ts';
+import { roomArea } from './indoors.ts';
 import { coastObstacles } from '../world/coast/play/coastGround.ts';
 import { MARKET_ROW_LAYOUT } from '../world/marketRowLayout.ts';
 import { marketRowObstacles, marketRowRoads } from '../world/marketRowSolid.ts';
@@ -117,12 +118,12 @@ export const GUIDED_AREAS: readonly string[] = Object.keys(MAKERS);
 const areas = new Map<string, GuideArea>();
 const plans = new Map<string, GuidePlan>();
 
-/** What the guide knows of a place, or null for a place it does not guide. */
+/** What the guide knows of a street or a room, or null for a place that is neither. */
 export function guideArea(id: string): GuideArea | null {
   const held = areas.get(id);
   if (held !== undefined) return held;
-  const made = MAKERS[id]?.();
-  if (made === undefined) return null;
+  const made = MAKERS[id]?.() ?? roomArea(id);
+  if (made === null) return null;
   areas.set(id, made);
   return made;
 }
@@ -146,7 +147,7 @@ export function guidePlan(id: string): GuidePlan | null {
 export function spotOf(place: string): GuideSpot | null {
   const district = ancestorOfKind(place, 'district');
   if (district === null) return null;
-  const plan = guidePlan(district);
+  const plan = GUIDED_AREAS.includes(district) ? guidePlan(district) : null;
   const record = REGISTRY.byId.get(place);
   if (plan === null) return record === undefined ? null : { area: place, at: record.point };
   const origin = cityPointOf(REGISTRY.places, district);

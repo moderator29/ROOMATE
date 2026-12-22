@@ -52,9 +52,9 @@ Every picture starts as a frame of the game's own models, clips and lighting. Th
 
 **The map's place photos**
 
+- Rule from 22 December: nothing is painted out of, or into, a picture of the game. A fault in the frame means another frame, and the fault goes to its owner. Older pictures above that break this rule are listed as they are until they are shot again.
 - Each is one frame of the real place with its own crowd in it, from a camera a player does not have, with two or three of the cast posed in front. All are cropped, brightened and colour graded.
 - The Boss has the painted brows off in every one.
-- Riverside Central: soft contact shadows are drawn under the three flatmates' feet.
 - The glass house: three grey discs of steam from the mug are painted out, and the open top of the set is cropped off.
 - Lampside: a photographer's light near the camera lights the three raccoons. The street's own lamps leave them almost black.
 - Gull Point: nothing is painted. The beach bar's sign is cut off by its own roof in the game too.

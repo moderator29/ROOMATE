@@ -47,6 +47,13 @@ export const wallFadeUniforms = {
  */
 export function wallSpared(point: Vec3, eye: Vec3, room: FadeRoom): boolean {
   const [west, east, north, south] = room;
+  /* The corner of a wall the lens is outside of goes with the rest of that wall. */
+  const taken =
+    (point[0] < west + WALL_REACH && eye[0] < west) ||
+    (point[0] > east - WALL_REACH && eye[0] > east) ||
+    (point[2] < north + WALL_REACH && eye[2] < north) ||
+    (point[2] > south - WALL_REACH && eye[2] > south);
+  if (taken) return false;
   return (
     (point[0] < west + WALL_REACH && eye[0] > west + WALL_REACH) ||
     (point[0] > east - WALL_REACH && eye[0] < east - WALL_REACH) ||
@@ -110,7 +117,12 @@ if (uFadeStrength > 0.0) {
     (fadeAt.x > uFadeRoom.y - fadeReach && uFadeEye.x < uFadeRoom.y - fadeReach) ||
     (fadeAt.y < uFadeRoom.z + fadeReach && uFadeEye.z > uFadeRoom.z + fadeReach) ||
     (fadeAt.y > uFadeRoom.w - fadeReach && uFadeEye.z < uFadeRoom.w - fadeReach);
-  if (fadeSpan > 0.001 && !fadeSpared) {
+  bool fadeTaken =
+    (fadeAt.x < uFadeRoom.x + fadeReach && uFadeEye.x < uFadeRoom.x) ||
+    (fadeAt.x > uFadeRoom.y - fadeReach && uFadeEye.x > uFadeRoom.y) ||
+    (fadeAt.y < uFadeRoom.z + fadeReach && uFadeEye.z < uFadeRoom.z) ||
+    (fadeAt.y > uFadeRoom.w - fadeReach && uFadeEye.z > uFadeRoom.w);
+  if (fadeSpan > 0.001 && (fadeTaken || !fadeSpared)) {
     float before = dot(uFadeFocus.xz - ${VARYING}.xz, fadeLine) / fadeSpan;
     float fade = smoothstep(0.0, 1.0, clamp((before - uFadeMargin) / max(uFadeSoft, 0.001), 0.0, 1.0));
     if (fade * uFadeMost * uFadeStrength > wallFadeBayer(gl_FragCoord.xy)) discard;

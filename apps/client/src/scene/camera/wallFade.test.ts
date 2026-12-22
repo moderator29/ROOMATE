@@ -64,6 +64,8 @@ describe('near walls fade, never cut', () => {
     it('still takes away the walls the lens is outside of', () => {
       expect(at(5.6, 16)).toBe(1);
       expect(at(3, 18)).toBe(1);
+      /* Its corner too: no stub of it is left standing at the end of the wall that stays. */
+      expect(at(0.1, 18)).toBe(1);
       expect(wallSpared([5.6, 1.2, 16], eye, room)).toBe(false);
     });
 

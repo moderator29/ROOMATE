@@ -125,6 +125,96 @@ export const LIFT_SPECS: Readonly<Record<string, LiftSpec>> = {
       influencer: 'flecks of her own puffer come through the front panels',
     },
   },
+  /* The Bill-Payer's grey trousers, with their belt: a waist of their own, so they go under any top. */
+  'smart-trousers': {
+    source: 'billpayer',
+    parts: [
+      {
+        covers: ['Hips', ...LEGS],
+        cloth: [
+          [60, 60, 62],
+          [35, 35, 38],
+          [62, 62, 90],
+          [58, 88, 90],
+          [12, 12, 14],
+        ],
+        notCloth: [
+          [150, 150, 152],
+          [215, 215, 215],
+          [240, 240, 240],
+          [108, 108, 110],
+        ],
+      },
+      /* The trousers stop at the black shoe. */
+      { covers: FEET, cloth: [[60, 60, 62]], notCloth: [[8, 8, 8], [32, 32, 32], [150, 150, 152]] },
+    ],
+    keepShare: 0.02,
+    caps: [...FEET, 'LeftLeg', 'RightLeg'],
+    hemTo: { LeftFoot: -0.9, RightFoot: -0.9, LeftLeg: -0.9, RightLeg: -0.9 },
+  },
+  /* The Freeloader's yellow T-shirt: the plain top that goes under a jacket. */
+  'faded-tee': {
+    source: 'freeloader',
+    parts: [
+      {
+        covers: ['Hips', 'Spine', 'Spine1', 'Spine2', 'Neck', ...ARMS, 'LeftUpLeg', 'RightUpLeg'],
+        cloth: [
+          [235, 180, 40],
+          [200, 150, 30],
+          [245, 205, 80],
+          [160, 115, 25],
+        ],
+        notCloth: [
+          [150, 95, 50],
+          [90, 55, 30],
+          [215, 180, 140],
+          [120, 140, 150],
+          [70, 90, 100],
+        ],
+      },
+    ],
+    keepShare: 0.02,
+    caps: [],
+  },
+  /* The Bill-Payer's white shirt, with its tie and his pass on its cord. */
+  'work-shirt': {
+    source: 'billpayer',
+    parts: [
+      {
+        covers: ['Hips', 'Spine', 'Spine1', ...ARMS],
+        cloth: [
+          [240, 240, 240],
+          [212, 212, 214],
+          [180, 180, 184],
+          [240, 240, 212],
+          [30, 30, 62],
+          [150, 150, 154],
+        ],
+        notCloth: [
+          [60, 60, 62],
+          [35, 35, 38],
+          [92, 92, 94],
+          [12, 12, 14],
+        ],
+      },
+      /* Under the ruff white collar meets white fur: only the collar's own white and the tie. */
+      {
+        covers: ['Spine2', 'Neck'],
+        cloth: [
+          [244, 244, 246],
+          [30, 30, 62],
+        ],
+        notCloth: [
+          [150, 150, 152],
+          [120, 120, 122],
+          [212, 212, 214],
+          [92, 92, 94],
+        ],
+      },
+    ],
+    keepShare: 0.02,
+    caps: ['LeftForeArm', 'RightForeArm', 'LeftArm', 'RightArm'],
+  },
   /*
    * Bare feet, off the Shopkeeper (of the five barefoot raccoons hers are the
    * smoothest and shortest; the Server's are long and spiked at the ankle):
@@ -145,5 +235,10 @@ export const LIFT_SPECS: Readonly<Record<string, LiftSpec>> = {
     ],
     keepShare: 0.05,
     caps: [],
+    /* Untinted (the colour hold): only on raccoons whose fur is near the donor's grey. */
+    notFor: {
+      freeloader: 'brown fur: the paws are not tinted yet',
+      gymbro: 'orange fur: the paws are not tinted yet',
+    },
   },
 };

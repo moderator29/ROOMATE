@@ -13,10 +13,15 @@
  *    move it: to the wearer's joint, turned to lie along the wearer's bone,
  *    and let out or taken up along that bone where a limb is longer or
  *    shorter. Nothing is made wider or narrower, and the wearer is untouched.
- * 2. **The cover.** The body under cloth is not drawn. A triangle of the
- *    wearer is hidden when the cloth is the nearest thing to it and it lies
- *    inside the cloth or just through it. So nothing pokes through, and the
- *    cloth is never blown up to clear a body.
+ * 2. **The cover.** The body under cloth is not drawn, so nothing pokes
+ *    through and the cloth is never blown up to clear a body. Under a garment
+ *    the wearer's own trunk and limbs are his own clothes and are hidden
+ *    whole where the cloth reaches (and on to the wrist or ankle of a limb it
+ *    sleeves); his tail, his neck fur over a collar, and whatever is beyond
+ *    the cloth (his trousers under a jacket) stay. `covered` has the rules.
+ * 3. **The fit list.** How far a body still stands out through the fitted
+ *    cloth is one number (`standsOut`); a garment is offered only to the
+ *    models that stay near the number of the raccoon it came off.
  */
 
 /** The bone a joint's vertices lie along: the joint it points at. */

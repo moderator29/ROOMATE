@@ -36,7 +36,6 @@ export * from './meshParts.js';
 export * from './wornModels.js';
 export * from './liftedFits.js';
 export * from './liftedModels.js';
-export * from './meshParts.js';
 export * from './foodWithoutArt.js';
 export * from './art.js';
 export * from './shelves.js';

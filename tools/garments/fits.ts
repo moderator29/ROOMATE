@@ -57,7 +57,7 @@ async function main(): Promise<void> {
     if (!existsSync(file)) continue;
     if (item === BARE_FEET) {
       const shod = Object.entries(MESH_PARTS)
-        .filter(([, parts]) => parts.shoes !== undefined)
+        .filter(([name, parts]) => parts.shoes !== undefined && spec.notFor?.[name] === undefined)
         .map(([name]) => name);
       rows.push(
         `  /* Whoever has a list of his own shoes' triangles to leave out (\`MESH_PARTS\`). */\n` +

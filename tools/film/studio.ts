@@ -91,6 +91,8 @@ const STRIDE = 2;
  * decide where its cars are, or a take could not be taken up again.
  */
 const ROUND_MS = 20_000;
+/** For a still nobody joins to anything, a nearer one will do. */
+const ROUND_STILL_MS = 2_000;
 /** Frames really drawn, small, before a kept one: shaders are built and trails are laid. */
 const SIGHTED = 3;
 const JPEG = 95;
@@ -187,9 +189,14 @@ export class Studio {
     const place = await this.open(shot, dpr, html, full);
     const { page } = place;
     const ready = Date.now();
-    /* The interface lays itself out for the size it is played at, so a hand finds its button. */
-    await page.setViewportSize(html ? full : SMALL);
-    await this.begin(place, shot);
+    await page.setViewportSize(html ? smallOf(full) : SMALL);
+    await this.begin(place, shot, exact ? ROUND_MS : ROUND_STILL_MS, async () => {
+      if (!html) return;
+      /* The interface lays itself out for the size it is played at, so a hand finds its button. */
+      await page.setViewportSize(full);
+      await pause(200);
+      for (let i = 0; i < 12; i += 1) await this.step(place, shot, 0, 1, true);
+    });
     const hands = new Hands(page, place.cdp, shot.hands ?? [], full);
     const total = Math.round(shot.seconds * FPS);
     let large = html;
@@ -361,17 +368,22 @@ export class Studio {
   }
 
   /** The shot's first frame: its lens, its people, and the time the world runs before it. */
-  private async begin(place: Place, shot: PlainShot): Promise<void> {
+  private async begin(
+    place: Place,
+    shot: PlainShot,
+    round: number,
+    grow: () => Promise<void>,
+  ): Promise<void> {
     await place.page.evaluate((handed) => {
       (globalThis as Stage).roomateWorldShot?.(handed);
     }, lensOf(shot));
     if (shot.stage === 'set') await this.ready(place, shot);
-    const behind = await place.page.evaluate((round) => {
+    const behind = await place.page.evaluate((to) => {
       const g = globalThis as Stage;
       const now = g.__filmNow?.() ?? 0;
       g.__filmSeed?.(0x1f1e2b1);
-      return Math.ceil((now + 1) / round) * round - now;
-    }, ROUND_MS);
+      return Math.ceil((now + 1) / to) * to - now;
+    }, round);
     const even = Math.ceil(behind / (FRAME_MS * STRIDE));
     for (let i = 0; i < even; i += 1) {
       await this.step(place, shot, 0, behind / even / FRAME_MS, true);
@@ -382,6 +394,7 @@ export class Studio {
       await this.step(place, shot, 0, STRIDE, true);
       await this.breathe();
     }
+    await grow();
     /* A pose and a crossfade come to rest before the shutter opens. */
     if (shot.stage === 'acted')
       for (let i = 0; i < 16; i += 1) await this.step(place, shot, 0, STRIDE, true);

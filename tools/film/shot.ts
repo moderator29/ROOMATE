@@ -146,5 +146,8 @@ const EXTRA: Readonly<Record<FilmShot['stage'], string>> = {
 /** The address a shot opens; shots with the same one share a loaded page. */
 export function placeOf(shot: FilmShot): string {
   const [query = '', hash] = shot.query.split('#');
-  return `${shot.page}?${query}${EXTRA[shot.stage]}${hash === undefined ? '' : `#${hash}`}`;
+  /* The game's own street is opened by a developer's address, which names who plays. */
+  const who =
+    shot.stage === 'play' && shot.player !== undefined ? `&character=${shot.player.id}` : '';
+  return `${shot.page}?${query}${EXTRA[shot.stage]}${who}${hash === undefined ? '' : `#${hash}`}`;
 }

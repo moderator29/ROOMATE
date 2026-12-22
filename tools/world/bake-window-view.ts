@@ -24,8 +24,8 @@ if (still === undefined || view === undefined || phase === undefined) {
 const WIDTH = 1536;
 const HEIGHT = 768;
 /** Shares of the height: the sky is solid down to `SOLID`, gone by `CLEAR`. */
-const SOLID = 0.3;
-const CLEAR = 0.41;
+const SOLID = 0.4;
+const CLEAR = 0.48;
 
 const sky = Buffer.from(
   `<svg xmlns="http://www.w3.org/2000/svg" width="${String(WIDTH)}" height="${String(HEIGHT)}">

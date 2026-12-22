@@ -47,15 +47,23 @@ function splayedLegs(
         [sx * foot, radius * 0.6, sz * foot],
       ],
       radius,
-      { sides: 8 },
+      { sides: 6 },
     ),
+  );
+}
+
+/** Four straight rails tying the legs at height `y`, corner to corner at half-side `r`. */
+function rails(colour: string, r: number, y: number, radius: number): Part[] {
+  const at = corners(r, y);
+  return at.map((from, i) =>
+    tube(colour, [0, 0, 0], [from, at[(i + 1) % at.length] ?? from], radius, { sides: 5 }),
   );
 }
 
 /**
  * A hall coat stand: a weighted foot, a turned post with a collar, four
- * bentwood hooks and four pegs under them, a coat on one hook and a tote on
- * another, because a stand with nothing on it is a post.
+ * bentwood hooks and four pegs under them, a pleated coat with its collar and sleeves, a scarf and a
+ * canvas tote, because a stand with nothing on it is a post.
  */
 export function coatStand(o: InteriorObjectDef): Part[] {
   const { width: w, height: h } = o;
@@ -66,7 +74,6 @@ export function coatStand(o: InteriorObjectDef): Part[] {
       PROPS.charcoal,
       [0, 0, 0],
       [
-        [0, 0],
         [w * 0.4, 0],
         [w * 0.42, 0.01],
         [w * 0.42, 0.02],
@@ -96,7 +103,7 @@ export function coatStand(o: InteriorObjectDef): Part[] {
         [0.026, h - 0.002],
         [0, h],
       ],
-      { sides: 12 },
+      { sides: 9 },
     ),
   ];
   for (let i = 0; i < 4; i += 1) {
@@ -114,7 +121,7 @@ export function coatStand(o: InteriorObjectDef): Part[] {
           [sx * reach, h - 0.045, sz * reach],
         ],
         0.012,
-        { sides: 7 },
+        { sides: 5 },
       ),
       ball(wood, [sx * reach, h - 0.04, sz * reach], 0.02),
     );
@@ -134,54 +141,66 @@ export function coatStand(o: InteriorObjectDef): Part[] {
       ),
     );
   }
-  /* The coat, hung by its loop from the front-left hook: shoulders, a body that
-     falls and flares, two sleeves. */
+  /* A coat on the front-left hook: a pleated body that falls from the
+     shoulders, a turned-down collar, a sleeve at each side. */
   const coatBearing = Math.PI / 4 + Math.PI / 2;
   const cx = Math.sin(coatBearing) * reach * 0.9;
   const cz = Math.cos(coatBearing) * reach * 0.9;
   const drop = h * 0.5;
   const coatY = h - 0.1 - drop;
-  const across: Vec3 = [Math.cos(coatBearing), 0, -Math.sin(coatBearing)];
+  const ax = Math.cos(coatBearing);
+  const az = -Math.sin(coatBearing);
   parts.push(
     lathe(
       PROPS.linenDeep,
       [cx, coatY, cz],
       [
-        [0, 0],
-        [0.19, 0],
-        [0.2, 0.02],
-        [0.17, drop * 0.5],
-        [0.175, drop * 0.8],
-        [0.16, drop * 0.88],
-        [0.06, drop * 0.95],
-        [0.05, drop],
-        [0, drop],
+        [0.2, 0],
+        [0.185, drop * 0.3],
+        [0.165, drop * 0.62],
+        [0.17, drop * 0.84],
+        [0.15, drop * 0.9],
+        [0.055, drop * 0.96],
+        [0.045, drop],
       ],
-      { sides: 14, scale: [1, 1, 0.3], turn: [0, coatBearing, 0] },
+      { sides: 18, folds: [9, 0.1], scale: [1, 1, 0.34], turn: [0, coatBearing, 0] },
     ),
-    /* The collar, turned down, and a sleeve hanging at each side. */
     lathe(
       PROPS.linenBlue,
-      [cx, coatY + drop * 0.93, cz],
+      [cx, coatY + drop * 0.92, cz],
       [
-        [0.05, 0],
-        [0.085, 0.012],
-        [0.07, 0.05],
-        [0.04, 0.06],
+        [0.06, 0],
+        [0.1, 0.01],
+        [0.08, 0.055],
+        [0.045, 0.07],
       ],
-      { sides: 10, scale: [1, 1, 0.42], turn: [0, coatBearing, 0] },
+      { sides: 9, scale: [1, 1, 0.42], turn: [0, coatBearing, 0] },
     ),
     ...[-1, 1].map((side) =>
-      tube(
+      lathe(
         PROPS.linenDeep,
-        [cx, coatY, cz],
+        [cx + ax * side * 0.175, coatY + drop * 0.24, cz + az * side * 0.175],
         [
-          [across[0] * side * 0.15, drop * 0.86, across[2] * side * 0.15],
-          [across[0] * side * 0.2, drop * 0.6, across[2] * side * 0.2],
-          [across[0] * side * 0.205, drop * 0.3, across[2] * side * 0.205],
+          [0.042, 0],
+          [0.05, drop * 0.3],
+          [0.058, drop * 0.58],
+          [0.03, drop * 0.64],
         ],
-        0.04,
-        { sides: 8 },
+        { sides: 8, folds: [4, 0.1], turn: [0, 0, side * 0.07] },
+      ),
+    ),
+    /* A scarf looped over the next hook, its two ends hanging uneven. */
+    ...[0, 1].map((end) =>
+      soft(
+        PROPS.cushion,
+        [
+          Math.sin(coatBearing + Math.PI / 2) * reach * (0.8 + end * 0.14),
+          h - 0.1 - (0.22 + end * 0.09),
+          Math.cos(coatBearing + Math.PI / 2) * reach * (0.8 + end * 0.14),
+        ],
+        [0.1, 0.44 + end * 0.18, 0.022],
+        0.01,
+        { turn: [0, coatBearing + Math.PI / 2 + end * 0.3, 0.04 - end * 0.1] },
       ),
     ),
   );
@@ -227,7 +246,6 @@ export function stool(o: InteriorObjectDef): Part[] {
       PROPS.woodPale,
       [0, 0, 0],
       [
-        [0, under],
         [r * 0.86, under],
         [r * 0.96, under + 0.01],
         [r, under + 0.026],
@@ -236,18 +254,16 @@ export function stool(o: InteriorObjectDef): Part[] {
         [r * 0.5, h - 0.004],
         [0, h - 0.006],
       ],
+      { sides: 18 },
     ),
     ...splayedLegs(PALETTE.woodWarm, r * 0.5, r * 0.82, under, 0.016),
-    tube(PALETTE.woodWarm, [0, 0, 0], corners(r * 0.68, h * 0.34), 0.009, {
-      closed: true,
-      sides: 6,
-    }),
+    ...rails(PALETTE.woodWarm, r * 0.7, h * 0.34, 0.008),
   ];
 }
 
 /**
  * A kitchen bar stool: an upholstered round pad on an oak frame, with the
- * footrest ring a raccoon's feet find. The pad's top is the object's height.
+ * footrest rails a raccoon's feet find. The pad's top is the object's height.
  */
 export function barStool(o: InteriorObjectDef): Part[] {
   const { width: w, height: h } = o;
@@ -258,7 +274,6 @@ export function barStool(o: InteriorObjectDef): Part[] {
       PROPS.cushion,
       [0, 0, 0],
       [
-        [0, pad],
         [r * 0.84, pad],
         [r * 0.95, pad + 0.012],
         [r * 0.97, pad + 0.04],
@@ -266,6 +281,7 @@ export function barStool(o: InteriorObjectDef): Part[] {
         [r * 0.6, h - 0.002],
         [0, h],
       ],
+      { sides: 18 },
     ),
     /* The piping round the pad, and the timber ring it sits on. */
     lathe(
@@ -281,19 +297,14 @@ export function barStool(o: InteriorObjectDef): Part[] {
       PALETTE.woodWarm,
       [0, 0, 0],
       [
-        [0, pad - 0.03],
         [r * 0.8, pad - 0.03],
         [r * 0.86, pad - 0.015],
         [r * 0.82, pad],
-        [0, pad],
       ],
     ),
     ...splayedLegs(PALETTE.woodWarm, r * 0.48, r * 0.74, pad - 0.02, 0.016),
-    tube(CHROME, [0, 0, 0], corners(r * 0.665, h * 0.3), 0.01, {
-      closed: true,
-      sides: 6,
-      ...GLOSS,
-    }),
+    /* The footrest: four slim dark rails between the legs, where the feet find them. */
+    ...rails(PROPS.charcoal, r * 0.65, h * 0.3, 0.007),
   ];
 }
 
@@ -312,7 +323,6 @@ export function pouf(o: InteriorObjectDef): Part[] {
       body,
       [0, 0, 0],
       [
-        [0, 0],
         [r * 0.78, 0],
         [r * 0.93, h * 0.06],
         [r, h * 0.3],
@@ -322,6 +332,7 @@ export function pouf(o: InteriorObjectDef): Part[] {
         [r * 0.45, h * 0.995],
         [0, h],
       ],
+      { sides: 18 },
     ),
     ...[h * 0.1, h * 0.88].map((y, i) =>
       lathe(
@@ -338,7 +349,6 @@ export function pouf(o: InteriorObjectDef): Part[] {
       trim,
       [0, h - 0.004, 0],
       [
-        [0, 0],
         [0.028, 0],
         [0.03, 0.006],
         [0.018, 0.012],
@@ -366,7 +376,6 @@ export function toilet(o: InteriorObjectDef): Part[] {
       PROPS.porcelain,
       [0, 0, centre],
       [
-        [0, 0],
         [rim * 0.78, 0],
         [rim * 0.8, 0.03],
         [rim * 0.64, seat * 0.22],
@@ -402,7 +411,6 @@ export function toilet(o: InteriorObjectDef): Part[] {
       PROPS.applianceWhite,
       [0, seat + rim * long * 0.98, back + 0.215],
       [
-        [0, 0],
         [rim * 1.0, 0],
         [rim * 1.04, 0.009],
         [rim * 0.98, 0.02],
@@ -462,7 +470,6 @@ export function basin(o: InteriorObjectDef): Part[] {
       PROPS.porcelain,
       [0, 0, -d * 0.04],
       [
-        [0, 0],
         [r * 0.42, 0],
         [r * 0.44, 0.02],
         [r * 0.33, 0.07],
@@ -506,7 +513,7 @@ export function basin(o: InteriorObjectDef): Part[] {
         [0, h + 0.15, tapZ + 0.135],
       ],
       0.011,
-      { sides: 8, ...GLOSS },
+      { sides: 6, ...GLOSS },
     ),
     tube(
       CHROME,
@@ -593,7 +600,6 @@ export function mug(o: InteriorObjectDef): Part[] {
       PROPS.applianceWhite,
       [0, 0, 0],
       [
-        [0, 0],
         [r * 0.8, 0],
         [r * 0.92, h * 0.08],
         [r, h * 0.5],
@@ -603,7 +609,7 @@ export function mug(o: InteriorObjectDef): Part[] {
         [r * 0.78, h * 0.16],
         [0, h * 0.14],
       ],
-      { sides: 14 },
+      { sides: 10 },
     ),
     disc(PALETTE.woodWarm, [0, h * 0.82, 0], r * 0.89),
     tube(
@@ -631,7 +637,6 @@ export function bottle(o: InteriorObjectDef): Part[] {
       PROPS.leafDeep,
       [0, 0, 0],
       [
-        [0, 0],
         [r * 0.9, 0],
         [r, h * 0.03],
         [r, h * 0.56],
@@ -642,7 +647,7 @@ export function bottle(o: InteriorObjectDef): Part[] {
         [r * 0.42, h * 0.93],
         [0, h * 0.93],
       ],
-      { sides: 12 },
+      { sides: 9 },
     ),
     lathe(
       PROPS.paper,
@@ -653,7 +658,7 @@ export function bottle(o: InteriorObjectDef): Part[] {
         [r * 1.02, h * 0.47],
         [r * 1.015, h * 0.48],
       ],
-      { sides: 12 },
+      { sides: 9 },
     ),
     lathe(
       PROPS.charcoal,
@@ -664,7 +669,7 @@ export function bottle(o: InteriorObjectDef): Part[] {
         [r * 0.4, h],
         [0, h],
       ],
-      { sides: 12 },
+      { sides: 9 },
     ),
   ];
 }

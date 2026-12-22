@@ -110,6 +110,41 @@ describe.each(HOME_HOSTS)('$who letting a friend in', (host) => {
     );
   });
 
+  /* A chair and the sofa left nine centimetres to get through, and the player stuck there (22 December). */
+  it('has a way from the sofa back to the door with room to spare, so nobody is kept in', () => {
+    const obstacles = buildObstacles(home(host));
+    const wide = MOVEMENT.radius + 0.1;
+    const step = 0.05;
+    const key = (i: number, j: number): string => `${String(i)}:${String(j)}`;
+    const cell = (at: Point): readonly [number, number] => [
+      Math.round(at.x / step),
+      Math.round(at.z / step),
+    ];
+    /* From where he stood up, or as near as somebody this wide can stand. */
+    const from = cell(host.seat.from);
+    const open = [from];
+    const seen = new Set([key(...from)]);
+    let out = false;
+    for (let next = open.pop(); next !== undefined && !out; next = open.pop()) {
+      const [i, j] = next;
+      out = Math.hypot(i * step - host.doorway.x, j * step - host.doorway.z) < 0.3;
+      for (const [di, dj] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ] as const) {
+        const at = key(i + di, j + dj);
+        if (seen.has(at)) continue;
+        seen.add(at);
+        const near = Math.hypot((i + di - from[0]) * step, (j + dj - from[1]) * step) < 0.3;
+        if (near || isWalkable((i + di) * step, (j + dj) * step, wide, obstacles))
+          open.push([i + di, j + dj]);
+      }
+    }
+    expect(out).toBe(true);
+  });
+
   it('greets him by name, leads him in round the furniture, and sits down', () => {
     const states = visit(host, 40, following(host));
     expect(states[0]?.line).toContain('Scrapper');

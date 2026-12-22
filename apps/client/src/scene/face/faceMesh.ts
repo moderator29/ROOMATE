@@ -29,6 +29,7 @@ import {
   FACE_VERTEX_HEAD,
   type FaceUniformName,
 } from './faceShader.ts';
+import { lensesOf, type BothLenses } from './lensDepth.ts';
 
 export type FaceUniforms = Readonly<Record<FaceUniformName, { value: Vector4 | Color }>>;
 
@@ -182,7 +183,10 @@ function fixedFor({ hat, mouth }: FaceRig): Vector4 {
   return new Vector4(cloth.r / sum, cloth.g / sum, cloth.b / sum, sculpted);
 }
 
-function uniformsFor(rig: FaceRig): { uniforms: FaceUniforms; slots: FaceSlots } {
+function uniformsFor(
+  rig: FaceRig,
+  [right, left]: BothLenses,
+): { uniforms: FaceUniforms; slots: FaceSlots } {
   const { eye, lens, brow, nose, mouth } = rig;
   const slots: FaceSlots = {
     a: new Vector4(1, 1, 0, 0),
@@ -209,6 +213,9 @@ function uniformsFor(rig: FaceRig): { uniforms: FaceUniforms; slots: FaceSlots }
     roomateFaceLens: {
       value: lens === null ? new Vector4() : new Vector4(lens.x, lens.y, lens.rx, lens.ry),
     },
+    roomateFaceDeepA: { value: right.plane },
+    roomateFaceDeepB: { value: left.plane },
+    roomateFaceRim: { value: new Vector4(right.rim, left.rim, 0, 0) },
     roomateFaceBrow: { value: browFor(rig) },
     roomateFaceMouth: {
       value: new Vector4(
@@ -263,7 +270,7 @@ export function installFace(root: Object3D, rig: FaceRig, key: string): FaceSlot
     if (head.length === 0) return;
     if (rig.hood !== undefined) tuckHood(geometry, head, rig.hood);
     markFace(geometry, head);
-    const made = uniformsFor(rig);
+    const made = uniformsFor(rig, lensesOf(geometry, rig));
     const uniforms = made.uniforms;
     const before = material.onBeforeCompile.bind(material);
     const beforeKey = material.customProgramCacheKey.bind(material);

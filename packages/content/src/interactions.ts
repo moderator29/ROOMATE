@@ -525,7 +525,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'console-play',
-    tag: 'Play Games',
+    tag: 'Play games',
     verb: 'play',
     label: 'Lose badly to a stranger online.',
     kinds: ['laptop', 'tv'],
@@ -538,7 +538,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'sofa-sit',
-    tag: 'Sit Down',
+    tag: 'Sit down',
     verb: 'sit',
     label: 'Sink into the sofa. Earn nothing.',
     kinds: ['sofa', 'chair', 'stool'],
@@ -608,7 +608,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   {
     id: 'fridge-raid',
     residentsOnly: true,
-    tag: 'Take Food',
+    tag: 'Take food',
     verb: 'raid',
     label: "Eat a roommate's leftovers. Deny everything.",
     kinds: ['fridge'],
@@ -621,7 +621,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'fridge-open',
-    tag: 'Open Fridge',
+    tag: 'Open fridge',
     verb: 'open',
     label: 'Open the fridge. Stare. Close it.',
     kinds: ['fridge'],
@@ -647,7 +647,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'sink-wash-up',
-    tag: 'Wash Dishes',
+    tag: 'Wash dishes',
     verb: 'wash',
     label: 'Face the washing up. It will not face itself.',
     kinds: ['sink'],
@@ -660,7 +660,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'make-coffee',
-    tag: 'Make Coffee',
+    tag: 'Make coffee',
     verb: 'brew',
     label: 'Coffee: the one roommate that never lets you down.',
     kinds: ['kettle', 'counter'],
@@ -690,7 +690,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   {
     id: 'wardrobe-change',
     residentsOnly: true,
-    tag: 'Get Changed',
+    tag: 'Get changed',
     verb: 'change',
     label: 'Change into something that smells clean.',
     kinds: ['wardrobe'],
@@ -703,7 +703,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   {
     id: 'wardrobe-open',
     residentsOnly: true,
-    tag: 'Open Wardrobe',
+    tag: 'Open wardrobe',
     verb: 'open',
     label: 'Stare into the wardrobe. Decide nothing.',
     kinds: ['wardrobe'],
@@ -742,7 +742,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'brush-teeth',
-    tag: 'Brush Teeth',
+    tag: 'Brush teeth',
     verb: 'brush',
     label: 'Brush your teeth. Two honest minutes.',
     kinds: ['basin', 'mirror'],
@@ -756,7 +756,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   // --- Balcony ---
   {
     id: 'balcony-chill',
-    tag: 'Chill Out',
+    tag: 'Chill out',
     verb: 'chill',
     label: 'Watch the street. Judge everyone on it.',
     kinds: ['rail'],
@@ -768,7 +768,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'balcony-lean',
-    tag: 'Lean on Rail',
+    tag: 'Lean on rail',
     verb: 'lean',
     label: 'Lean on the rail and sigh at the skyline.',
     kinds: ['rail'],
@@ -782,7 +782,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   // --- Laundry ---
   {
     id: 'laundry-wash',
-    tag: 'Do Laundry',
+    tag: 'Do laundry',
     verb: 'wash',
     label: 'Wash the pile before it becomes a pet.',
     kinds: ['washer'],
@@ -795,7 +795,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'laundry-dry',
-    tag: 'Dry Washing',
+    tag: 'Dry washing',
     verb: 'dry',
     label: 'Dry the washing. Mostly dry will do.',
     kinds: ['drying-rack'],
@@ -808,7 +808,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'laundry-fold',
-    tag: 'Fold Washing',
+    tag: 'Fold washing',
     verb: 'fold',
     label: 'Fold it all. Nobody will ever notice.',
     kinds: ['basket'],
@@ -823,7 +823,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   // --- Hall and the rest of the flat ---
   {
     id: 'check-post',
-    tag: 'Check Post',
+    tag: 'Check post',
     verb: 'check',
     label: 'Check the post. Bills, bills, a flyer.',
     kinds: ['door', 'sideboard'],
@@ -836,7 +836,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'bins-out',
-    tag: 'Take Bins Out',
+    tag: 'Take bins out',
     verb: 'tidy',
     label: 'Take the bins down. Hold your breath.',
     kinds: ['bin-bag'],
@@ -849,7 +849,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'tidy-surfaces',
-    tag: 'Tidy Up',
+    tag: 'Tidy up',
     verb: 'tidy',
     label: 'Clear the surfaces. Find three mugs and a sock.',
     kinds: ['coffee-table', 'counter', 'sideboard', 'cupboard'],
@@ -892,7 +892,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'water-plant',
-    tag: 'Water Plant',
+    tag: 'Water plant',
     verb: 'water',
     label: 'Water the plant. Still alive, just.',
     kinds: ['plant'],
@@ -909,7 +909,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
    */
   {
     id: 'sweep-floor',
-    tag: 'Sweep Floor',
+    tag: 'Sweep floor',
     verb: 'sweep',
     label: 'Sweep the crumbs into a pile. Bin the pile.',
     kinds: ['rug', 'counter'],
@@ -923,7 +923,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'tv-plug-in',
-    tag: 'Plug In TV',
+    tag: 'Plug in TV',
     verb: 'switch-on',
     label: 'Push the plug home. Civilisation returns.',
     kinds: ['socket'],
@@ -949,7 +949,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'fan-on',
-    tag: 'Fan On',
+    tag: 'Fan on',
     verb: 'switch-on',
     label: 'Turn the fan on. Watch the paperwork leave.',
     kinds: ['standing-fan'],
@@ -962,7 +962,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'fan-off',
-    tag: 'Fan Off',
+    tag: 'Fan off',
     verb: 'switch-off',
     label: 'Turn the fan off. The papers settle.',
     kinds: ['standing-fan'],
@@ -975,7 +975,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'ac-on',
-    tag: 'AC On',
+    tag: 'AC on',
     verb: 'switch-on',
     label: 'Point the remote. Press. Press harder.',
     kinds: ['air-con', 'ac-split'],
@@ -988,7 +988,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'ac-off',
-    tag: 'AC Off',
+    tag: 'AC off',
     verb: 'switch-off',
     label: 'Off. Someone checked the bill.',
     kinds: ['air-con', 'ac-split'],
@@ -1013,7 +1013,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
    */
   {
     id: 'fridge-snack',
-    tag: 'Own Snack',
+    tag: 'Own snack',
     verb: 'eat',
     label: 'Eat your own food. Revolutionary.',
     kinds: ['fridge'],
@@ -1025,7 +1025,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'fridge-stock',
-    tag: 'Check Stock',
+    tag: 'Check stock',
     verb: 'check',
     label: 'Count what is left. Make a face.',
     kinds: ['fridge'],
@@ -1038,7 +1038,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'fridge-purge',
-    tag: 'Bin The Ancient',
+    tag: 'Bin the ancient',
     verb: 'tidy',
     label: 'Something in here has a birthday.',
     kinds: ['fridge'],
@@ -1051,7 +1051,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'hob-scrub',
-    tag: 'Scrub The Hob',
+    tag: 'Scrub the hob',
     verb: 'wash',
     label: 'Scrub last night off the hob.',
     kinds: ['cooker'],
@@ -1064,7 +1064,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'hob-check',
-    tag: 'Check The Hob',
+    tag: 'Check the hob',
     verb: 'check',
     label: 'Did you leave it on? You did not.',
     kinds: ['cooker'],
@@ -1077,7 +1077,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'drainer-clear',
-    tag: 'Clear Drainer',
+    tag: 'Clear drainer',
     verb: 'tidy',
     label: 'Put the dry things away. Finally.',
     kinds: ['sink'],
@@ -1090,7 +1090,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'counter-standing-work',
-    tag: 'Work Standing',
+    tag: 'Work standing',
     verb: 'work',
     label: 'Answer one email. Standing up. Briefly.',
     kinds: ['counter'],
@@ -1103,7 +1103,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'cupboard-survey',
-    tag: 'Survey Tins',
+    tag: 'Survey tins',
     verb: 'open',
     label: 'Four tins of beans. A plan forms.',
     kinds: ['cupboard'],
@@ -1116,7 +1116,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'cupboard-raid',
-    tag: 'Raid Cupboard',
+    tag: 'Raid cupboard',
     verb: 'raid',
     label: 'Whose pasta is this now? Yours.',
     residentsOnly: true,
@@ -1130,7 +1130,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'kettle-check',
-    tag: 'Reboil It',
+    tag: 'Reboil it',
     verb: 'check',
     label: 'It boiled. You forgot. Boil it again.',
     kinds: ['kettle'],
@@ -1143,7 +1143,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'table-spread-out',
-    tag: 'Spread Out',
+    tag: 'Spread out',
     verb: 'work',
     label: 'Take the whole table. Nobody objects.',
     kinds: ['table'],
@@ -1156,7 +1156,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'table-clear',
-    tag: 'Clear Table',
+    tag: 'Clear table',
     verb: 'tidy',
     label: 'Clear the table. Eat like people.',
     kinds: ['table'],
@@ -1169,7 +1169,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'stool-lean',
-    tag: 'Lean On Stool',
+    tag: 'Lean on stool',
     verb: 'lean',
     label: 'Lean. Survey the kitchen. Do nothing.',
     kinds: ['stool'],
@@ -1193,7 +1193,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'sofa-cushions',
-    tag: 'Dig In Cushions',
+    tag: 'Dig in cushions',
     verb: 'tidy',
     label: 'Coins. Crumbs. One sock. Worth it.',
     kinds: ['sofa'],
@@ -1207,7 +1207,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'tv-flick',
-    tag: 'Flick Channels',
+    tag: 'Flick channels',
     verb: 'check',
     label: 'Flick through everything. Watch nothing.',
     kinds: ['tv'],
@@ -1219,7 +1219,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'dust-shelves',
-    tag: 'Dust Shelves',
+    tag: 'Dust shelves',
     verb: 'tidy',
     label: 'Dust it. Watch it land somewhere else.',
     kinds: ['tv-stand', 'shelf', 'books'],
@@ -1244,7 +1244,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'coffee-table-magazines',
-    tag: 'Old Magazines',
+    tag: 'Old magazines',
     verb: 'read',
     label: 'Read a magazine from two years ago.',
     kinds: ['coffee-table'],
@@ -1256,7 +1256,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'rug-floor-nap',
-    tag: 'Floor Nap',
+    tag: 'Floor nap',
     verb: 'nap',
     label: 'The floor is fine. The floor is good.',
     kinds: ['rug'],
@@ -1269,7 +1269,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'rug-shake',
-    tag: 'Shake The Rug',
+    tag: 'Shake the rug',
     verb: 'tidy',
     label: 'Shake it out. Regret opening your eyes.',
     kinds: ['rug'],
@@ -1282,7 +1282,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'plant-pep-talk',
-    tag: 'Talk To Plant',
+    tag: 'Talk to plant',
     verb: 'check',
     label: 'Tell the plant about your week.',
     kinds: ['plant'],
@@ -1294,7 +1294,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'lamp-read',
-    tag: 'Read By Lamp',
+    tag: 'Read by lamp',
     verb: 'read',
     label: 'The good lamp. The good chapter.',
     kinds: ['lamp'],
@@ -1306,7 +1306,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'lamp-fiddle',
-    tag: 'Fix The Lamp',
+    tag: 'Fix the lamp',
     verb: 'check',
     label: 'Wiggle the switch. It works now. Somehow.',
     kinds: ['lamp'],
@@ -1318,7 +1318,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'bed-nap',
-    tag: 'Quick Lie Down',
+    tag: 'Quick lie down',
     verb: 'nap',
     label: 'Twenty minutes. That is the deal.',
     kinds: ['bed'],
@@ -1331,7 +1331,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'bed-make',
-    tag: 'Make The Bed',
+    tag: 'Make the bed',
     verb: 'fold',
     label: 'Make the bed. Feel briefly capable.',
     kinds: ['bed'],
@@ -1344,7 +1344,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'wardrobe-sort',
-    tag: 'Sort Clothes',
+    tag: 'Sort clothes',
     verb: 'tidy',
     label: 'Sort the pile into two smaller piles.',
     kinds: ['wardrobe'],
@@ -1357,7 +1357,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'desk-clear',
-    tag: 'Clear The Desk',
+    tag: 'Clear the desk',
     verb: 'tidy',
     label: 'Clear it. Work happens here, allegedly.',
     kinds: ['desk'],
@@ -1370,7 +1370,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'desk-read',
-    tag: 'Read At Desk',
+    tag: 'Read at desk',
     verb: 'read',
     label: 'Read properly. Upright. Like an adult.',
     kinds: ['desk'],
@@ -1382,7 +1382,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'toilet-scrub',
-    tag: 'Scrub The Loo',
+    tag: 'Scrub the loo',
     verb: 'wash',
     label: 'Somebody has to. It is you.',
     kinds: ['toilet'],
@@ -1395,7 +1395,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'shower-rinse',
-    tag: 'Quick Rinse',
+    tag: 'Quick rinse',
     verb: 'wash',
     label: 'Ninety seconds. Counts as a shower.',
     kinds: ['shower'],
@@ -1407,7 +1407,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'basin-splash',
-    tag: 'Splash Face',
+    tag: 'Splash face',
     verb: 'wash',
     label: 'Cold water. New raccoon. Briefly.',
     kinds: ['basin'],
@@ -1419,7 +1419,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'mirror-pep',
-    tag: 'Pep Talk',
+    tag: 'Pep talk',
     verb: 'check',
     label: 'Look yourself in the eye. Say something kind.',
     kinds: ['mirror'],
@@ -1431,7 +1431,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'washer-unload',
-    tag: 'Unload Washer',
+    tag: 'Unload washer',
     verb: 'open',
     label: 'It finished four hours ago. Sorry.',
     kinds: ['washer'],
@@ -1444,7 +1444,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'washer-check',
-    tag: 'Is It Done',
+    tag: 'Is it done',
     verb: 'check',
     label: 'Stare at the drum. Learn nothing.',
     kinds: ['washer'],
@@ -1456,7 +1456,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'rack-fold',
-    tag: 'Fold Off Rack',
+    tag: 'Fold off rack',
     verb: 'fold',
     label: 'Fold it straight off the rack. Efficient.',
     kinds: ['drying-rack'],
@@ -1469,7 +1469,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'picture-straighten',
-    tag: 'Straighten It',
+    tag: 'Straighten it',
     verb: 'tidy',
     label: 'Straighten the picture. Step back. Again.',
     kinds: ['picture'],
@@ -1481,7 +1481,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'clock-check',
-    tag: 'Check The Time',
+    tag: 'Check the time',
     verb: 'check',
     label: 'Later than that. Always later than that.',
     kinds: ['clock'],
@@ -1493,7 +1493,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'pinboard-read',
-    tag: 'Read The Notes',
+    tag: 'Read the notes',
     verb: 'check',
     label: 'Three notes. Two are about the bins.',
     kinds: ['pinboard'],
@@ -1505,7 +1505,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'pinboard-tidy',
-    tag: 'Clear The Board',
+    tag: 'Clear the board',
     verb: 'tidy',
     label: 'Take down the note about the bins.',
     kinds: ['pinboard'],
@@ -1517,7 +1517,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'window-open',
-    tag: 'Let Air In',
+    tag: 'Let air in',
     verb: 'open',
     label: 'Open a window. The flat exhales.',
     kinds: ['window', 'glazing'],
@@ -1529,7 +1529,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'window-watch',
-    tag: 'Watch The Street',
+    tag: 'Watch the street',
     verb: 'lean',
     label: 'Lean on the sill. Watch nothing happen.',
     kinds: ['window', 'glazing'],
@@ -1541,7 +1541,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'door-peek',
-    tag: 'Open The Door',
+    tag: 'Open the door',
     verb: 'open',
     label: 'Open it. Nobody. Close it. Again.',
     kinds: ['door'],
@@ -1563,7 +1563,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'collect-crockery',
-    tag: 'Collect Mugs',
+    tag: 'Collect mugs',
     verb: 'tidy',
     label: 'Carry six mugs in two hands. Expert.',
     kinds: ['mug', 'bowl', 'bottle'],
@@ -1576,7 +1576,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'bowl-wash',
-    tag: 'Rinse It',
+    tag: 'Rinse it',
     verb: 'wash',
     label: 'Rinse it now, not in four days.',
     kinds: ['bowl'],
@@ -1601,7 +1601,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'laptop-watch',
-    tag: 'One Episode',
+    tag: 'One episode',
     verb: 'watch',
     label: 'One episode. One. You have been warned.',
     kinds: ['laptop'],
@@ -1613,10 +1613,10 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'slippers-on',
-    tag: 'Slippers On',
+    tag: 'Slippers on',
     feet: {
       offerWhen: ['none', 'socks', 'sandals', 'shoes'],
-      tagWhen: { sandals: 'Swap Sandals', shoes: 'Swap Shoes' },
+      tagWhen: { sandals: 'Swap sandals', shoes: 'Swap shoes' },
     },
     verb: 'change',
     label: 'Slippers on. The day is over now.',
@@ -1630,7 +1630,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'basket-sort',
-    tag: 'Sort The Basket',
+    tag: 'Sort the basket',
     verb: 'tidy',
     label: 'Sort darks from lights. Mostly guessing.',
     kinds: ['basket'],

@@ -159,12 +159,36 @@
   gap: 4px;
 }
 
+.need {
+  color: var(--hud-quiet);
+}
+
+/* While a need is fine it is only a mark; its level speaks when it is low. */
+.need[data-level='ok'] .mini {
+  visibility: hidden;
+}
+
 .need[data-level='low'] svg {
-  color: var(--rm-warn);
+  color: var(--hud-gold);
+  animation: needCall 1.6s var(--ease-io) infinite;
 }
 
 .need[data-level='empty'] svg {
   color: var(--rm-bad);
+  animation: needCall 0.9s var(--ease-io) infinite;
+}
+
+@keyframes needCall {
+  50% {
+    color: var(--rm-warn);
+    transform: scale(1.22);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .need svg {
+    animation: none;
+  }
 }
 
 .mini {
@@ -185,7 +209,7 @@
 }
 
 .need[data-level='low'] .miniFill {
-  background: var(--rm-warn);
+  background: var(--hud-gold);
 }
 
 .need[data-level='empty'] .miniFill {
@@ -641,8 +665,13 @@
 }
 
 .choiceFlavour {
+  font-family: var(--font-text);
+  font-weight: 400;
   color: var(--id-text-soft);
-  font-style: italic;
+}
+
+.verb strong {
+  font-size: var(--t-body);
 }
 
 .ring {
@@ -1314,7 +1343,7 @@
  * late and hangs over it on the way.
  */
 .sayAnchor > * {
-  transform: translateX(var(--shift, 0));
+  transform: translate(var(--shift, 0), var(--drop, 0));
 }
 
 /*

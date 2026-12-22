@@ -27,6 +27,8 @@ import { clearAnchor, setAnchor } from '../game/anchors.ts';
 import { MARGIN, applyAnchorFit, fitAnchor, type AnchorInset } from '../overlay/anchorFit.ts';
 import { safeSides } from '../overlay/safeArea.ts';
 import { rightControlRail } from '../overlay/controlRail.ts';
+import { readPlacement } from '../overlay/placements.ts';
+import { dropUnderTop, topBands } from '../overlay/topBands.ts';
 import { useGameStore, type Bubble } from '../game/store.ts';
 import { useComedyView } from '../comedy/useComedyView.ts';
 import { isSelf } from '../comedy/names.ts';
@@ -124,6 +126,7 @@ export function SpeechLayer(): React.JSX.Element | null {
         right: Math.max(rightControlRail(), sheetRight, safe.right + MARGIN),
       };
       const out: number[] = [];
+      const bands = anchors.current.size === 0 ? [] : topBands();
       for (const [id, element] of anchors.current) {
         const seen = fitAnchor(element, width, height, inset);
         if (!seen) {
@@ -137,6 +140,7 @@ export function SpeechLayer(): React.JSX.Element | null {
         }
         const fit = applyAnchorFit(element, seen.x, seen.y, width, height, inset);
         if (fit.off) out.push(id);
+        else dropUnderTop(element, bands);
       }
       adriftNow.current = out;
     };
@@ -189,7 +193,7 @@ export function SpeechLayer(): React.JSX.Element | null {
             >
               <SpeechBubble
                 text={bubble.text}
-                tail="none"
+                tail={mine.includes(bubble) ? 'none' : sideOf(bubble.actorId)}
                 tone={bubble.tone}
                 {...speakerOf(bubble.actorId)}
               />
@@ -225,6 +229,13 @@ export function SpeechLayer(): React.JSX.Element | null {
       )}
     </>
   );
+}
+
+/** Which way an out-of-shot speaker is, so the tail still leans towards him. */
+function sideOf(actorId: string): 'left' | 'right' | 'none' {
+  const at = readPlacement(`plate-${actorId}`);
+  if (at === null) return 'none';
+  return at.x < window.innerWidth / 2 ? 'left' : 'right';
 }
 
 /**

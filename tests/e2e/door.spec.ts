@@ -62,7 +62,7 @@ test('opening the front door walks there, plays the clip and swings the leaf', a
   else {
     await page.getByTestId('action-button').click();
     const sheet = page.getByTestId('verb-sheet');
-    if (await sheet.isVisible()) await sheet.getByText('Open The Door').first().click();
+    if (await sheet.isVisible()) await sheet.getByText('Open the door').first().click();
   }
   await expect(page.getByTestId('action-running')).toBeVisible({ timeout: 40_000 });
   // Long enough for the leaf to finish its swing: it eases open at five

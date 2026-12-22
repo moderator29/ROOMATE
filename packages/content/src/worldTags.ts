@@ -74,12 +74,6 @@ export const WORLD_TAGS = {
  * the upper part of it instead.
  */
 export const OFFSCREEN_MARKS = {
-  /** The band at the top the arrows stay out of: clock, coins, needs. */
-  topSafe: 120,
-  /** The band at the bottom the thumbs own. */
-  thumbHeight: 200,
-  /** At or below this width the lower frame belongs to the cards. */
-  narrowWidth: 480,
-  /** On a narrow screen, how far down the frame an arrow may go. */
-  narrowFloor: 0.56,
+  /** How far down the edge a tab stands: under the top rows, over the thumbs. */
+  at: 0.4,
 } as const;

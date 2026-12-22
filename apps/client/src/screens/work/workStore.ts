@@ -63,6 +63,7 @@ import { useJar } from '../../state/jar.ts';
 import { lifeMark } from '../../state/thisLife.ts';
 import { newIntentId } from '../../state/intent.ts';
 import {
+  askBalance,
   askWorkLeft,
   earnCoin,
   resendEarnings,
@@ -745,6 +746,7 @@ export function useWorkDay(): void {
     settleDay(day);
     void resendEarnings().then(askPayLeft);
   }, [settleDay, askPayLeft, day]);
+  useEffect(askBalance, []);
   /* The day that pays is the purse's: ask again as its next one starts. */
   const nextDayInMs = payLeft === null || payLeft === 'device' ? null : payLeft.nextDayInMs;
   useEffect(() => {

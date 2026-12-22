@@ -172,14 +172,17 @@ export type PaidWorkLeft =
 
 export async function askWorkLeft(): Promise<PaidWorkLeft> {
   if (!playsOnServer()) return 'device';
-  const { transport, identity, purse } = purseLink();
+  const { transport, identity } = purseLink();
   const who = await identity();
   if (who === null) return null;
-  // The balance beside the work, from the same purse.
-  void purse.refresh();
   const sent = await transport.workLeft(who);
   if (!sent.sent) return null;
   return sent.body.settles ? sent.body : 'device';
+}
+
+/** The balance as the server has it, for a screen that is opening. Each wage brings it again by itself. */
+export function askBalance(): void {
+  if (playsOnServer()) void purseLink().purse.refresh();
 }
 
 /** What is known before anybody has been asked: a build with no server purse never needs to. */

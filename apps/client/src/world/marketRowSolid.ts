@@ -21,9 +21,8 @@ import {
 } from '@roomate/world';
 import { planFrontage, type FrontagePlan } from './frontage/plan.ts';
 import { MARKET_ROW_LAYOUT } from './marketRowLayout.ts';
-import { districtRoadNetwork } from './road/districtNetwork.ts';
+import { districtRoads } from './road/districtRoads.ts';
 import { streetPieces } from './road/furnish.ts';
-import { layoutRoads } from './road/layout.ts';
 
 /** Works a value out the first time it is read, and keeps it. */
 function once<T>(work: () => T): () => T {
@@ -85,7 +84,7 @@ export const marketRowTowers = once((): readonly CityTower[] => [
 ]);
 
 /** The Row's roads, laid out once: the shops' pavement and the streetlights both start from them. */
-export const marketRowRoads = once(() => layoutRoads(districtRoadNetwork(MARKET_ROW_LAYOUT)));
+export const marketRowRoads = once(() => districtRoads(MARKET_ROW_LAYOUT));
 
 /**
  * What the shops on the film streets put out on their own pavement: café

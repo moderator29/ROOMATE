@@ -17,6 +17,7 @@
 import { useMemo, useRef } from 'react';
 import { ModelBoundary } from './ModelBoundary.tsx';
 import { Canvas, useFrame } from '@react-three/fiber';
+import { LetGoOfCanvas } from '../perf/LetGoOfCanvas.tsx';
 import { NeutralToneMapping, PCFShadowMap, Vector3 } from 'three';
 import {
   CAMERA,
@@ -350,6 +351,7 @@ export function HouseScene({
         {children}
         <WorldLens />
       </ModelBoundary>
+      <LetGoOfCanvas />
     </Canvas>
   );
 }

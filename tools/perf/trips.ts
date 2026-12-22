@@ -29,8 +29,8 @@ const CLIENT = join(import.meta.dirname, '../../apps/client');
 
 const WAY_IN = `
 import { SEED_DISTRICT as tripStreet } from '@roomate/content';
-import { worldPending as tripPending } from '../../perf/worldLoad.ts';
-window.__trip = { usePlace, pending: tripPending, street: tripStreet };`;
+import { useWorldLoad as tripLoad } from '../../perf/worldLoad.ts';
+window.__trip = { usePlace, load: tripLoad, street: tripStreet };`;
 
 /** Remembers every context without keeping one alive. */
 const WATCH = `(() => {
@@ -52,17 +52,28 @@ const COUNT = `(async () => {
 })()`;
 
 const go = (where: 'street' | 'home'): string => `(async () => {
-  const { usePlace, street, pending } = window.__trip;
+  const { usePlace, street, load } = window.__trip;
   const at = usePlace.getState();
   window.__home ??= [at.place, at.landing];
   if ('${where}' === 'home') at.placeAt(...window.__home);
   else at.placeAt(street, { x: 0, z: 0, facing: 0 });
-  await new Promise((r) => setTimeout(r, 300));
   const began = performance.now();
-  while (pending() && performance.now() - began < 60000) await new Promise((r) => setTimeout(r, 100));
+  const spent = { files: 0, shaders: 0 };
+  let last = began;
+  await new Promise((r) => setTimeout(r, 50));
+  while (performance.now() - began < 60000) {
+    const { stage } = load.getState();
+    const now = performance.now();
+    if (stage === 'ready' && now - began > 400) break;
+    if (stage in spent) spent[stage] += now - last;
+    last = now;
+    await new Promise((r) => setTimeout(r, 50));
+  }
+  const took = performance.now() - began;
   /* The old canvas lets go half a second after it is taken down. */
   await new Promise((r) => setTimeout(r, 900));
-  return Math.round(performance.now() - began);
+  const s = (ms) => (ms / 1000).toFixed(1);
+  return s(took) + ' s (files ' + s(spent.files) + ', shaders to first frames ' + s(spent.shaders) + ')';
 })()`;
 
 const trips = Number(flag('trips') ?? '5');
@@ -88,7 +99,8 @@ const server = await preview({
   root: CLIENT,
   logLevel: 'error',
   build: { outDir: out },
-  preview: { port: Number(flag('port') ?? '5297'), strictPort: true },
+  /* Port 0: whichever is free, so a run never lands on somebody else's server. */
+  preview: { port: 0 },
 });
 const browser = await launch();
 try {
@@ -111,10 +123,10 @@ try {
   await page.waitForTimeout(1500);
   console.log('at home   ', JSON.stringify(await page.evaluate(COUNT)));
   for (let trip = 1; trip <= trips; trip += 1) {
-    const there = await page.evaluate<number>(go('street'));
-    const back = await page.evaluate<number>(go('home'));
+    const there = await page.evaluate<string>(go('street'));
+    const back = await page.evaluate<string>(go('home'));
     console.log(
-      `trip ${trip} (${there} ms out, ${back} ms home)`,
+      `trip ${trip}: out ${there}; home ${back}`,
       JSON.stringify(await page.evaluate(COUNT)),
     );
   }

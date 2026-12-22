@@ -37,11 +37,29 @@ function size(page: Page): string {
   return `${String(view.width)}x${String(view.height)}`;
 }
 
-/** A motion token's value, as the page resolves it. */
-async function token(page: Page, name: string): Promise<string> {
+interface Timing {
+  readonly ms: number;
+  readonly easing: string;
+}
+
+/**
+ * A pair of motion tokens as the browser resolves them. Asked of an element
+ * that wears them, because a built stylesheet writes `260ms` as `.26s`.
+ */
+async function tokens(page: Page, duration: string, easing: string): Promise<Timing> {
   return page.evaluate(
-    (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim(),
-    name,
+    ([length, curve]) => {
+      const probe = document.createElement('i');
+      probe.style.animation = `probe var(${length}) var(${curve})`;
+      document.body.append(probe);
+      const style = getComputedStyle(probe);
+      const raw = style.animationDuration.trim();
+      const ms = Number.parseFloat(raw) * (raw.endsWith('ms') ? 1 : 1000);
+      const easing = style.animationTimingFunction;
+      probe.remove();
+      return { ms, easing };
+    },
+    [duration, easing] as const,
   );
 }
 
@@ -92,16 +110,15 @@ test('game to phone eases in and out on the motion tokens', async ({ page }) => 
   await expect(page.getByTestId('game-reveal')).toHaveCount(0, { timeout: 30_000 });
   await answerAnyBeat(page);
 
-  const enter = await token(page, '--motion-enter');
-  const exit = await token(page, '--motion-exit');
-  const easeEnter = await token(page, '--ease-enter');
-  const easeExit = await token(page, '--ease-exit');
+  /* The phone moves on the smooth pair, and leaves on the quicker exit (`phone.module.css`). */
+  const enter = await tokens(page, '--motion-smooth', '--ease-smooth');
+  const exit = await tokens(page, '--motion-exit', '--ease-smooth');
 
   await page.getByTestId('phone-key').first().click();
   const opening = await motionOf(page, 'phone');
   expect(opening.name).toContain('phoneIn');
-  expect(opening.ms).toBe(Number.parseFloat(enter));
-  expect(opening.easing).toBe(easeEnter);
+  expect(opening.ms).toBe(enter.ms);
+  expect(opening.easing).toBe(enter.easing);
 
   await page.waitForTimeout(600);
   await page.screenshot({ path: `docs/screens/lane25/phone-${size(page)}.jpg`, quality: 82 });
@@ -129,11 +146,11 @@ test('game to phone eases in and out on the motion tokens', async ({ page }) => 
   );
   await page.getByTestId('phone-close').click();
   const closing = await watching;
-  expect(closing?.name).toContain('phoneOut');
-  expect(closing?.ms).toBe(Number.parseFloat(exit));
-  expect(closing?.easing).toBe(easeExit);
+  expect(closing.name).toContain('phoneOut');
+  expect(closing.ms).toBe(exit.ms);
+  expect(closing.easing).toBe(exit.easing);
   /* An exit is always quicker than its entrance. */
-  expect(Number.parseFloat(exit)).toBeLessThan(Number.parseFloat(enter));
+  expect(exit.ms).toBeLessThan(enter.ms);
   await expect(page.getByTestId('phone')).toHaveCount(0);
 
   /* Every icon drawn on the game screen belongs to the family. */
@@ -193,6 +210,9 @@ test('story card, stage and decision wear the family', async ({ page }) => {
 
   /* Every choice on the stage is a family row: v2's row surface and corner. */
   const option = page.locator('[data-testid^="story-option-"]').first();
-  const radius = await option.evaluate((el) => getComputedStyle(el).borderTopLeftRadius);
-  expect(radius).toBe(await token(page, '--radius-m'));
+  const corner = await option.evaluate((el) => {
+    const style = getComputedStyle(el);
+    return { worn: style.borderTopLeftRadius, family: style.getPropertyValue('--radius-m').trim() };
+  });
+  expect(corner.worn).toBe(corner.family);
 });

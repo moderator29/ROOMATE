@@ -34,8 +34,7 @@ import { type Batch } from './districtMaterials.ts';
 import { tiledDetailMap } from './detailMap.ts';
 import { DISTRICT_LOD, DISTRICT_TILE_M } from './lodTuning.ts';
 import { batchOfTileKey, tileKey } from '../perf/tiles.ts';
-import { districtRoadNetwork } from './road/districtNetwork.ts';
-import { layoutRoads } from './road/layout.ts';
+import { districtRoads } from './road/districtRoads.ts';
 import { fixtureParts } from './road/RoadFixtures.tsx';
 import { RoadKit, useRoadLights, type RoadLight } from './road/RoadKit.tsx';
 import { signalPoles } from './road/signalPoles.ts';
@@ -107,7 +106,7 @@ export function DistrictView({
    * kerbs, footways, crossings, paint, drains and the signals from the
    * district's own grid. The lamps and lit shopfronts light its surface.
    */
-  const roads = useMemo(() => layoutRoads(districtRoadNetwork(layout)), [layout]);
+  const roads = useMemo(() => districtRoads(layout), [layout]);
   const poles = useMemo(() => signalPoles(roads), [roads]);
   const bodies = useMemo(
     () => [...signalBodyParts(poles), ...fixtureParts(roads.fixtures)],

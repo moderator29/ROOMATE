@@ -890,8 +890,11 @@ export const OUTDOOR_FILL = { byDay: 0.18, byNight: 0.46 } as const;
  * Metres and opacity.
  */
 export const GROUND_SHADOW = {
-  /** The colour, which is the flat's own shadow green rather than black. */
-  colour: '#46503f',
+  /**
+   * The colour: a trace of the flat's shadow green, and darker than any floor
+   * there is. Laid over a dark carpet, the shadow green itself was a light patch.
+   */
+  colour: '#0b0e09',
   /** A standing raccoon's own, before their build scales it. */
   radiusMetres: 0.9,
   /**
@@ -905,7 +908,7 @@ export const GROUND_SHADOW = {
    */
   offsetMetres: 0.34,
   /** Darkest, at the middle, right under the feet. */
-  opacity: 0.46,
+  opacity: 0.36,
   /**
    * Clear of the ground its owner stands on, wherever that is: the road, a
    * pavement, a mall's floor. The ground's own height is the caller's.

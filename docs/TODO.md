@@ -11,7 +11,9 @@ Priority A, the core experience:
   - [x] A standing clip of his own for each of the cast (`adcd813c`, on the lane)
   - [ ] Sleep: rebuilt in beats with the bed's own duvet (`84c6dd29`, on the lane); waiting to be accepted and merged (ledger A-024)
   - [x] On `d22-walk`, not merged: walk-to reaches everything on the grid; feet held; weight in starts, stops and turns (A-026, A-028); a manner per raccoon (A-027); a notice queue; passing close; the body for heavy carrying
-  - [ ] Carrying across the flat: `bins-out` holds the bag only while he stands at the bin, so nobody ever walks with one. The sim has to keep `held` on the way to the chute; the walk is ready for it (`ladenManner`)
+  - [x] What he picks up stays in his paw while he walks (`TAKEN_ALONG`): the bin bag to the front door, a mug to the sink. Placeholder: put down early it eases away and leaves nothing on the floor, and only the player keeps things yet, not the roommates.
+  - [x] Kerbs, front steps, shadow discs on their owner's own ground (`marketRowGround`); a raccoon put somewhere new lets go of his feet at once (`walk/placed.ts`).
+  - [ ] Two-paw things (everyday's tray): arm swing off, set after the life layer. Tower Quay kerbs: no walkable scene to check them in yet.
   - [ ] Next, none started: walk to stand onto `standClipFor` once motion's branch and the walk meet; chores (A-029); one action system that sends `claim` and `release` (A-030); sitting poses per seat (A-025); faces (A-032)
 - [ ] `controls` (B): the "moves by itself" report traced and fixed with tests; camera framing and distance per device; zoom; interior and exterior transitions; wall and roof fading
   - [x] "Moves by itself": ten causes fixed, on the base (`docs/team/controls-report.md`, `tests/e2e/controls-rest.spec.ts`, merge `2ab06c3b`)

@@ -4453,3 +4453,6 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **Counters on Market Row serve from the shopfront line** so that a walking lane of 1.48 m stays open. Order of work on the crowd: bodies, then the limits and the lane, then city life.
 - **The courtesy car may have an open sunroof** with his ears in the snow.
 - **Shaders on Market Row: 130 after this merge, over the limit of 127.** The limit stays; the speed lane brings it back.
+- **Put, not walked** (`walk/placed.ts`): further in one frame than a run would take him, and not the way he was already being carried, and his planted feet, lean and ground height all start afresh. On a frame slower than 1/20 s his feet go by the clip, since a planted foot falls further behind than a leg is long.
+- **A tail joined to his side has less room on that side** (`tailRoom.ts`), measured on each model by how much of its volume the swing keeps. Easing the swing along the fur was tried and dropped: it caved the Boss's tail in.
+- **A ground shadow is darker than any floor**: the flat's shadow green was a light patch on a dark carpet.

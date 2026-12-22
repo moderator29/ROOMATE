@@ -29,6 +29,7 @@ import {
 } from 'three';
 import { FUR_LIFE } from '@roomate/content';
 import { joinFamily } from '../render/foundation/shaderFamily.ts';
+import { tailRoom, withinRoom, type TailRoom } from './tailRoom.ts';
 import { bindPlace, mendWeights } from './tailWeights.ts';
 
 const ATTRIBUTE = 'roomateFur';
@@ -36,6 +37,8 @@ const ATTRIBUTE = 'roomateFur';
 export interface FurUniforms {
   readonly roomateFurTail: { value: number };
   readonly roomateFurLift: { value: number };
+  /** Read by the driver alone: how far this body's tail can go. */
+  readonly roomateFurRoom: { value: TailRoom };
   /** The tip's own turn over the root's, radians: it lags, then whips past. */
   readonly roomateFurTip: { value: number };
   /** 0 hanging behind him, 1 pressed up his back: he is on a seat. */
@@ -117,15 +120,22 @@ export interface FurShape {
   readonly earY: number;
   readonly earX: number;
   readonly hasEars: boolean;
+  /** How far its tail can swing before it caves in. */
+  readonly room: TailRoom;
   /** Metres of the mesh's own, sole to crown. */
   readonly height: number;
 }
+
+const marked = new WeakMap<BufferGeometry, FurShape>();
 
 /**
  * Marks each vertex with how much it is tail and how much (and which side)
  * it is ear, from the bind pose. Returns where the hinges are.
  */
 export function markFur(geometry: BufferGeometry, hips: Vector3, head: Vector3 | null): FurShape {
+  /* One shape however many raccoons wear it. */
+  const known = marked.get(geometry);
+  if (known !== undefined) return known;
   const position = geometry.getAttribute('position');
   const count = position.count;
   let minY = Infinity;
@@ -188,14 +198,22 @@ export function markFur(geometry: BufferGeometry, hips: Vector3, head: Vector3 |
   geometry.setAttribute(ATTRIBUTE, new BufferAttribute(values, 2));
   const tuckTo = new Vector3(...FUR_LIFE.tuckTo).multiplyScalar(height);
   if (fur > 0) tuckTo.x -= (across / fur) * FUR_LIFE.tuckIn;
-  return {
-    pivot: tailed ? new Vector3(hips.x, hips.y, rootZ) : null,
+  const pivot = tailed ? new Vector3(hips.x, hips.y, rootZ) : null;
+  const { most } = FUR_LIFE.room;
+  const shape: FurShape = {
+    pivot,
+    room:
+      pivot === null
+        ? { minus: most, plus: most }
+        : tailRoom(geometry, (i) => values[i * 2] ?? 0, pivot),
     tuckTo,
     earY,
     earX: headX,
     hasEars: ears > 0,
     height,
   };
+  marked.set(geometry, shape);
+  return shape;
 }
 
 /**
@@ -247,6 +265,7 @@ export function installFur(root: Object3D): FurUniforms | null {
       roomateFurTail: { value: 0 },
       roomateFurTip: { value: 0 },
       roomateFurLift: { value: 0 },
+      roomateFurRoom: { value: shape.room },
       roomateFurTuck: { value: 0 },
       roomateFurTuckTo: { value: shape.tuckTo },
       roomateFurEarL: { value: 0 },
@@ -404,8 +423,10 @@ export class FurDriver {
       Math.sin((t / f.swaySeconds) * Math.PI * 2) * f.sway * (0.35 + 0.65 * still) +
       flickShape * f.flick * this.flickSign;
     this.follow(delta, body);
-    uniforms.roomateFurTail.value = sway + this.root.at;
-    uniforms.roomateFurTip.value = this.tip.at - this.root.at;
+    const room = uniforms.roomateFurRoom.value;
+    const root = withinRoom(sway + this.root.at, room);
+    uniforms.roomateFurTail.value = root;
+    uniforms.roomateFurTip.value = withinRoom(sway + this.tip.at, room) - root;
     uniforms.roomateFurLift.value =
       f.lift * (0.4 + 0.6 * flickShape) + f.walkLift * (1 - still) + this.rise.at;
     const tall = uniforms.roomateBellyReach.value.y / f.belly.reach[1];

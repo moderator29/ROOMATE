@@ -2824,3 +2824,4 @@ The full list is `docs/recommendations/UPGRADES-22DEC.md`: 208 items by area, a 
 2. **Sneaking.** The lightest stick at night walks on the toes, tail held still, ears turning to each room. Gives pranks a body. Medium.
 3. **Two on one heavy thing.** A sofa or a wardrobe carried by two roommates, one walking backwards. A joke and a reason to cooperate. Large.
 4. **Tiredness in the step.** Low energy shortens the bounce and drops the tail, so a need is seen before a bar is read. Small.
+5. **A bag left where he drops it.** Put down early, the bin bag stays on that spot for a roommate to trip over, complain about or quietly kick along. Medium.

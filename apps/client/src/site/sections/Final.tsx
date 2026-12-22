@@ -11,10 +11,11 @@ import { cx } from '../../ui/cx.ts';
 import { useSiteAccount } from '../account/siteAccount.ts';
 import { FINAL } from '../copy/story.ts';
 import { span, useScene } from '../day/useScene.ts';
-import { HERO_CAST, HERO_SCENE } from '../media/landingPictures.ts';
+import { HERO_CAST, HERO_FULL } from '../media/landingPictures.ts';
 import scene from '../media/scene.module.css';
 import { TwoWay } from '../media/TwoWay.tsx';
 import { PlayKey } from '../PlayKey.tsx';
+import { SnowHeap } from '../landing/SnowHeap.tsx';
 import street from '../landing/hero.module.css';
 import shared from './sections.module.css';
 import styles from './final.module.css';
@@ -67,7 +68,7 @@ export function Final(): React.JSX.Element {
       <div className={cx(scene.stage, street.stage, styles.stage)} data-scene="">
         <div ref={outside} className={styles.outside}>
           <div className={cx(scene.box, street.box, street.street)}>
-            <TwoWay picture={HERO_SCENE} alt="" className={scene.picture} />
+            <TwoWay picture={HERO_FULL} alt="" className={scene.picture} />
           </div>
           <span className={styles.light} aria-hidden="true" />
           <div className={cx(scene.box, street.box, street.sky)}>
@@ -77,6 +78,9 @@ export function Final(): React.JSX.Element {
           </div>
           <div className={cx(scene.box, street.box, street.front)}>
             <TwoWay picture={HERO_CAST} alt={FINAL.sceneLabel} className={scene.picture} />
+          </div>
+          <div className={cx(scene.box, street.box, street.near)}>
+            <SnowHeap />
           </div>
           <span ref={glare} className={styles.glare} aria-hidden="true" />
           <div ref={words} className={cx(street.words, styles.words)}>

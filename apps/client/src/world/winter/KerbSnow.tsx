@@ -9,8 +9,7 @@ import { useEffect, useMemo } from 'react';
 import { Color, DoubleSide, MeshStandardMaterial } from 'three';
 import { FRONTAGE_AREAS, KERB_SNOW } from '@roomate/content';
 import type { DistrictLayout } from '@roomate/world';
-import { districtRoadNetwork } from '../road/districtNetwork.ts';
-import { layoutRoads } from '../road/layout.ts';
+import { districtRoads } from '../road/districtRoads.ts';
 import { bankStretches, kerbBankGeometry } from './kerbSnow.ts';
 import { addSnowGrain } from './snowGrain.ts';
 import { tileGeometry } from '../../perf/tileGeometry.ts';
@@ -31,7 +30,7 @@ function inFilmStreets(x: number, z: number): boolean {
 
 export function KerbSnow({ layout }: { readonly layout: DistrictLayout }): React.JSX.Element {
   const { banks, snow, slush, wet } = useMemo(() => {
-    const roads = layoutRoads(districtRoadNetwork(layout));
+    const roads = districtRoads(layout);
     const shapes = kerbBankGeometry(roads, bankStretches(roads, inFilmStreets));
     const snow = new MeshStandardMaterial({
       vertexColors: true,

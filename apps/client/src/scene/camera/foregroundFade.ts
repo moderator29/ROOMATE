@@ -99,6 +99,22 @@ export function keepForeground(id: string | null): void {
   kept = id;
 }
 
+/**
+ * The piece a body is on, by where the body is: a bed is in use from the
+ * first step towards it until he stands beside it again, which is longer
+ * than the action the game knows about. Null when he is on nothing.
+ */
+let keptAt: { readonly x: number; readonly z: number } | null = null;
+
+/** Name the spot of the piece the player's body is getting onto or off. His rig calls this, on change. */
+export function keepForegroundAt(spot: { readonly x: number; readonly z: number } | null): void {
+  keptAt = spot;
+}
+
+function underHim(thing: Standing): boolean {
+  return keptAt !== null && Math.hypot(thing.x - keptAt.x, thing.z - keptAt.z) < thing.reach;
+}
+
 /** Register a piece. `show` is called only when its opacity changes. Returns its unregister. */
 export function watchForeground(thing: Standing, show: (opacity: number) => void): () => void {
   const entry: Watched = { thing, show, shown: 1 };
@@ -125,7 +141,7 @@ export function stepForegroundFade(
   const ease = 1 - Math.exp((-delta * 1000) / CAMERA_FOREGROUND.easeMs);
   for (const entry of watched) {
     const wanted =
-      kept !== null && entry.thing.id === kept && !entry.thing.hung
+      !entry.thing.hung && ((kept !== null && entry.thing.id === kept) || underHim(entry.thing))
         ? 1
         : foregroundOpacity(entry.thing, eye, focus, strength, sideSlope);
     if (Math.abs(wanted - entry.shown) < 0.004) {

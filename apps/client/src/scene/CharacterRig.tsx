@@ -107,6 +107,7 @@ import { ClipPose } from './clipPose.ts';
 import { FurDriver, installFur, type FurUniforms } from './furLife.ts';
 import { installFace, type FaceSlots } from './face/faceMesh.ts';
 import { ArrivingShadow } from './ArrivingShadow.tsx';
+import { keepForegroundAt } from './camera/foregroundFade.ts';
 import { bedDuvetNodes } from './props/kinds/fine.ts';
 import { markPlayerModelReady, registerPlayerRig } from '../perf/playerFirst.ts';
 import { FaceDriver } from './face/faceDriver.ts';
@@ -1166,6 +1167,7 @@ export function CharacterRig({
   /** What the cover is draped over, the bed's own made duvet it stands in for, and the scene to find that in. */
   const draped = useRef<'flat' | 'body' | null>(null);
   const madeDuvet = useRef<MadeDuvet | null>(null);
+  const madeHidden = useRef(false);
   const scene = useThree((state) => state.scene);
   /** Whether he has been read since he fell still, and how far up him the cover is drawn. */
   const readAsleep = useRef(false);
@@ -1185,7 +1187,9 @@ export function CharacterRig({
   const ankleM = useRef(0);
   /** How far his body slopes from his propped head down to his hips, once lying. */
   const slope = useRef<number>(REST.bed.slopeGuess);
-  const bedRest = useMemo<BedRest>(() => ({ slope: 0 }), []);
+  /** And how far he is turned, seen from above, to lie straight down it. */
+  const skew = useRef(0);
+  const bedRest = useMemo<BedRest>(() => ({ slope: 0, skew: 0 }), []);
   /** How far onto the furniture the raccoon is, 0 on its feet, 1 settled. */
   const settled = useRef(0);
   /** The cover pulled up over him in bed, and the clock his breathing runs on. */
@@ -1307,11 +1311,13 @@ export function CharacterRig({
       lie.current.pose = null;
       lie.current.time = null;
       lie.current.tuck = 0;
+      if (player && planned.current !== null) keepForegroundAt(null);
       planned.current = null;
       bedBones.current = null;
       bodyFor.current = 0;
       readAsleep.current = false;
       slope.current = REST.bed.slopeGuess;
+      skew.current = 0;
       if (tipper) {
         tipper.quaternion.identity();
         tipper.position.set(0, 0, 0);
@@ -1321,6 +1327,7 @@ export function CharacterRig({
       if (madeDuvet.current !== null) {
         for (const node of madeDuvet.current.nodes) node.visible = true;
         madeDuvet.current = null;
+        madeHidden.current = false;
       }
       draped.current = null;
       drape.current = null;
@@ -1339,6 +1346,8 @@ export function CharacterRig({
         was !== null && was.seat === seat && was.x === here.x && was.z === here.z
           ? was.plan
           : bedPlan(seat, from, heightM);
+      /* The bed he is on is never ghosted under him, from his first step to standing again. */
+      if (player && was?.plan !== plan) keepForegroundAt(plan.pillow);
       planned.current = { seat, x: here.x, z: here.z, plan };
       bedMoment(plan, from, k, moment);
       const clips = bedClips(plan.side === 1);
@@ -1357,8 +1366,10 @@ export function CharacterRig({
         const room = g.parent;
         /* Twice: the slope found on the first pass is stood on by the second. */
         for (let pass = 0; pass < 2; pass += 1) {
+          const down = moment.lying * moment.lying;
           tipper.quaternion
-            .setFromAxisAngle(ACROSS_BED, slope.current * moment.lying * moment.lying)
+            .setFromAxisAngle(UPWARD, skew.current * down)
+            .multiply(bedTurn.setFromAxisAngle(ACROSS_BED, slope.current * down))
             .multiply(bedTurn.setFromAxisAngle(UPWARD, -plan.facing))
             .multiply(moment.turn);
           if (bones === null || room === null) break;
@@ -1381,6 +1392,11 @@ export function CharacterRig({
             slope.current + bedRest.slope * REST.bed.slopeGain,
             0,
             REST.bed.slopeMost,
+          );
+          skew.current = MathUtils.clamp(
+            skew.current + bedRest.skew * REST.bed.slopeGain,
+            -REST.bed.skewMost,
+            REST.bed.skewMost,
           );
         }
         /*
@@ -1531,8 +1547,9 @@ export function CharacterRig({
         if (draped.current === 'body') readFor.current += delta;
         const laid = drape.current;
         sheet.visible = laid !== null;
-        /* One duvet: while this one is drawn, the made one is not. */
-        if (madeDuvet.current !== null) {
+        /* One duvet: while this one is drawn, the made one is not. Set when it changes, not every frame. */
+        if (madeDuvet.current !== null && madeHidden.current !== (laid !== null)) {
+          madeHidden.current = laid !== null;
           for (const node of madeDuvet.current.nodes) node.visible = laid === null;
         }
         sheet.scale.set(1, breath, 1);

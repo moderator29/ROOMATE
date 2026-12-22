@@ -152,9 +152,9 @@ export const REST = {
      * What it no longer clears is not drawn (`bedClip.ts`), so a round
      * raccoon lies under low hills rather than a block his own depth.
      */
-    squash: 0.5,
+    squash: 0.6,
     /** Passes that smooth it into one form where he is not drawn under it. */
-    settle: 14,
+    settle: 7,
     /** Metres below the turned edge over which the cloth comes down to that share. */
     edgeBlend: 0.3,
     /** Seconds he is read for after lying down, so a moving clip is all under it. */
@@ -221,7 +221,9 @@ export const REST = {
     /** How high the hop over the edge of the mattress goes. */
     hopM: 0.07,
     /** Lying, the middle of his head is this far from the pillow's point towards the side he faces. */
-    faceShiftM: 0.07,
+    faceShiftM: 0,
+    /** The most he may be turned, seen from above, to lie straight down the bed. */
+    skewMost: 0.5,
     /** The cover is pulled up over this share of getting in, ending at the end. */
     coverShare: 0.17,
     /** Of that pull, the share spent bringing it up to his hips, where his paw takes it. */

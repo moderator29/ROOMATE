@@ -260,6 +260,12 @@ function over(point: Point, under: number, surface: number, weight: number): num
 /** What `bedShift` finds besides the move. */
 export interface BedRest {
   /**
+   * Radians more he should be turned, seen from above, for his hips to lie
+   * straight down the bed from his head: his lying line is the middle of his
+   * half of the bed, whatever the curl of his back does to it.
+   */
+  skew: number;
+  /**
    * Radians more his body should slope from his head down to his hips. His
    * head is the biggest thing on him: with it on the pillow and his body
    * level, his hips hang over the mattress. A sleeper's body lies on the
@@ -296,6 +302,11 @@ export function bedShift(
   if (rest !== undefined) {
     const apart = Math.hypot(bones.hips.x - bones.head.x, bones.hips.z - bones.head.z);
     rest.slope = Math.atan2(hipsOver - headOver, Math.max(0.2, apart));
+    /* Across the bed, the way the frame's own x runs. */
+    const aside =
+      (bones.hips.x - bones.head.x) * Math.cos(plan.facing) -
+      (bones.hips.z - bones.head.z) * Math.sin(plan.facing);
+    rest.skew = -Math.atan2(aside, Math.max(0.2, apart));
   }
   for (const knee of bones.knees) onBed = Math.min(onBed, over(knee, REST.bed.kneeM, bed, legsUp));
   for (const ankle of bones.ankles) {

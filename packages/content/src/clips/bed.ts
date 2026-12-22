@@ -77,11 +77,11 @@ const CURLED: KeyPose = {
   rFore: { dir: [0.5, 0.72, 0.48] },
   rHand: { x: -14 },
   /* Knees drawn up, the top one a little further so it rests ahead of the other. */
-  lThigh: { x: -52, z: 4 },
-  lShin: { x: 78 },
+  lThigh: { x: -36, z: 4 },
+  lShin: { x: 62 },
   lFoot: { x: 22 },
-  rThigh: { x: -74, z: 10 },
-  rShin: { x: 88 },
+  rThigh: { x: -54, z: 10 },
+  rShin: { x: 74 },
   rFoot: { x: 26 },
 };
 
@@ -151,25 +151,26 @@ const BED_IN: AuthoredClipDef = {
     /* Landed: a little back, then forward as the mattress gives. */
     k(at(BED_BEATS.up), ON_EDGE, { spine: { x: -6 }, head: { x: 6 } }),
     k(at(0.355), ON_EDGE, { spine: { x: 12 }, chest: { x: 6 }, head: { x: -6 } }),
-    /* The stretch: both arms up and out, back arched, head back. */
+    /* The stretch: elbows up and out, paws back by his ears, back arched, head back. */
     k(at(0.41), ON_EDGE, {
       spine: { x: -10 },
       chest: { x: -8 },
       head: { x: -20 },
-      lArm: { dir: [0.55, 0.8, -0.1] },
-      lFore: { dir: [0.2, 0.95, 0.2] },
-      rArm: { dir: [-0.6, 0.72, 0.1] },
-      rFore: { dir: [0.3, 0.9, 0.3] },
+      lArm: { dir: [0.72, 0.66, -0.05] },
+      lFore: { dir: [-0.45, 0.85, 0.2] },
+      rArm: { dir: [-0.74, 0.6, 0.05] },
+      rFore: { dir: [0.42, 0.86, 0.22] },
       lShin: { x: 60 },
       rShin: { x: 70 },
     }),
     k(at(0.455), ON_EDGE, {
       spine: { x: 2 },
       head: { x: 4, y: 12 },
-      lArm: { dir: [0.8, 0.1, 0.2] },
-      lFore: { dir: [0.6, -0.7, 0.2] },
-      rArm: { dir: [-0.7, -0.2, 0.5] },
-      rFore: { dir: [0.1, 0.5, 0.8] },
+      /* Down through bent elbows, never straight out to the sides. */
+      lArm: { dir: [0.6, -0.5, 0.3] },
+      lFore: { dir: [0.3, -0.9, 0.2] },
+      rArm: { dir: [-0.6, -0.55, 0.4] },
+      rFore: { dir: [-0.1, -0.3, 0.95] },
     }),
     /* A paw planted towards the pillow, looking at it. */
     k(at(BED_BEATS.sat), ON_EDGE, {

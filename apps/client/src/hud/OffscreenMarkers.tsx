@@ -13,8 +13,12 @@
  * for good once you have said hello: an arrow to somebody you have already
  * met is noise.
  *
- * The arrows use the same projection the nameplates do, so they cost no
- * extra work and never disagree with the plates about where a raccoon is.
+ * The arrow points at the next turn of the way there (`wayTowards.ts`): it
+ * pointed straight at him, and a roommate in his bedroom sent a new player
+ * into the living room's wall.
+ *
+ * Who is in shot is the projection the nameplates use, so it costs no
+ * extra work and never disagrees with the plates about where a raccoon is.
  * They read it from `overlay/placements`, which the projector writes: this
  * used to be a `document.querySelector` and a regular expression over the
  * plate's inline transform, once per roommate per frame, which was both
@@ -27,8 +31,10 @@ import { useEffect, useRef } from 'react';
 import { CHARACTERS, MEET_QUEST_ID, OFFSCREEN_MARKS, t, type CharacterId } from '@roomate/content';
 import { safeSides } from '../overlay/safeArea.ts';
 import { readPlacement } from '../overlay/placements.ts';
+import { cameraView, playerBody } from '../scene/cameraView.ts';
 import { useGameStore } from '../game/store.ts';
 import { vars } from '../ui/index.ts';
+import { bearingOnScreen, nextTurn } from './wayTowards.ts';
 import styles from './hud.module.css';
 
 export function OffscreenMarkers(): React.JSX.Element | null {
@@ -47,12 +53,14 @@ export function OffscreenMarkers(): React.JSX.Element | null {
   const marks = useRef(new Map<CharacterId, HTMLDivElement>());
   useEffect(() => {
     let frame = 0;
+    let bearing = 0;
+    let looked: { readonly id: CharacterId; readonly at: number } | null = null;
     const tick = (): void => {
       frame = requestAnimationFrame(tick);
       const width = window.innerWidth;
       const height = window.innerHeight;
       /** The unmet, out of shot: the first of them is the one pointed at. */
-      let next: { element: HTMLDivElement; x: number; y: number } | null = null;
+      let next: { id: CharacterId; element: HTMLDivElement } | null = null;
       let company = false;
 
       for (const [id, element] of marks.current) {
@@ -63,23 +71,29 @@ export function OffscreenMarkers(): React.JSX.Element | null {
         if (at === null) continue;
         const { x, y } = at;
         if (!at.hidden && x > 0 && x < width && y > 0 && y < height) company = true;
-        else next ??= { element, x, y };
+        else next ??= { id, element };
       }
       if (next === null || company) return;
 
-      const { element, x, y } = next;
-      const side = x < width / 2 ? 'left' : 'right';
+      const { id, element } = next;
+      const now = performance.now();
+      if (looked?.id !== id || now - looked.at > OFFSCREEN_MARKS.lookAgainMs) {
+        const mate = useGameStore.getState().agents.find((agent) => agent.id === id);
+        if (mate === undefined) return;
+        looked = { id, at: now };
+        bearing = bearingOnScreen(playerBody, nextTurn(playerBody, mate), cameraView.yaw);
+      }
+      const side = Math.abs(bearing) > 90 ? 'left' : 'right';
       const safe = safeSides();
       const left = side === 'left' ? safe.left : width - safe.right;
       /* One place on each edge, whoever it is and wherever he goes: only the
          arrow turns. */
       const top = height * OFFSCREEN_MARKS.at;
       element.dataset.side = side;
-      const angle = (Math.atan2(y - top, x - left) * 180) / Math.PI;
       element.style.setProperty('--mark', '1');
       element.style.setProperty('--mx', `${left.toFixed(0)}px`);
       element.style.setProperty('--my', `${top.toFixed(0)}px`);
-      element.style.setProperty('--rot', `${angle.toFixed(0)}deg`);
+      element.style.setProperty('--rot', `${bearing.toFixed(0)}deg`);
     };
     frame = requestAnimationFrame(tick);
     return () => {

@@ -167,6 +167,9 @@ export function mirrorClip(def: AuthoredClipDef): AuthoredClipDef {
  */
 export const MOUTH_UNDER_NOSE_M: readonly [number, number] = [0.045, 0.005];
 
+/** How far out from the skin his mouth is drawn on a rim meets his lips, metres. */
+export const LIPS_AHEAD_M = 0.014;
+
 /**
  * Which way a can points at his lips (`rPawToMouth`), base to rim, in his
  * own frame (x to his left, y up, z the way he faces): in toward his

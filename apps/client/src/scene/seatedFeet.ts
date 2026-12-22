@@ -15,7 +15,7 @@
 
 import { MathUtils, Quaternion, SkinnedMesh, Vector3, type Matrix4, type Object3D } from 'three';
 import { REST } from '@roomate/content';
-import { aim, type Leg } from './seatedLegs.ts';
+import { aim, type Leg, type Sole } from './seatedLegs.ts';
 
 /** A foot as the model was built: stood flat, facing +z. */
 export interface BuiltFoot {
@@ -68,6 +68,8 @@ function turnIn(matrix: Matrix4): Quaternion {
 export interface FeetOn {
   /** How high his ankles are with his soles down, in the world. */
   readonly ankleY: number;
+  /** How each foot lies on the floor when he stands (`readSoles`): a boot need not match its fellow. */
+  readonly soles?: readonly Sole[] | undefined;
   /** A point on the line his knees stay in front of (`seatLip`), in the world, or null. */
   readonly lip: Vector3 | null;
   /** Upholstery down to the floor in front, for a heel to rest on. */
@@ -148,7 +150,8 @@ export function settleFeet(
     const how = hang.legs[i];
     if (built === undefined || how === undefined) return;
     leg.foot.getWorldPosition(ankle);
-    const air = MathUtils.smoothstep(ankle.y - on.ankleY, hang.fromM, hang.fullM);
+    const floorY = on.ankleY + (on.soles?.[i]?.above ?? 0);
+    const air = MathUtils.smoothstep(ankle.y - floorY, hang.fromM, hang.fullM);
     hanging = Math.max(hanging, air);
     const swing = i === hang.swings ? legSwing(on.seconds, on.share) * air : 0;
     leg.thigh.getWorldPosition(hip);
@@ -182,7 +185,8 @@ export function settleFeet(
     }
     leg.foot.getWorldPosition(ankle);
     /* No further down than the floor lets them. */
-    const room = Math.max(0, ankle.y - on.ankleY) / (hang.toeM * on.size);
+    const toeM = on.soles?.[i]?.reach ?? hang.toeM * on.size;
+    const room = Math.max(0, ankle.y - floorY) / Math.max(toeM, 1e-3);
     const down = Math.min(how.toes * RAD, Math.asin(Math.min(1, room)));
     const splay = (i === 0 ? 1 : -1) * how.apart * Math.max(0, on.follows) * RAD * air;
     const toes = MathUtils.clamp(built.out * toesOutShare, -toesOutMost * RAD, toesOutMost * RAD);

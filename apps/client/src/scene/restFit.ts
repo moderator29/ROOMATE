@@ -146,6 +146,9 @@ function backTouches(
   return false;
 }
 
+/** How finely the lean is looked for: a whole degree is 6 mm at his shoulders. */
+const LEAN_STEP_DEG = 0.25;
+
 /**
  * How far his pelvis rolls back for his back to meet the backrest, radians.
  * `spine` is his own back (`SeatBody.spine`), `hipAhead` how far his hip bone
@@ -162,7 +165,7 @@ export function reclineFor(
   const { softLeast, softMost, hardMost } = REST.seat.recline;
   const soft = frame.hipOver !== undefined;
   const most = soft ? softMost : hardMost;
-  for (let lean = soft ? softLeast : 0; lean < most; lean += 1) {
+  for (let lean = soft ? softLeast : 0; lean < most; lean += LEAN_STEP_DEG) {
     if (backTouches(frame, frame.back, frame.backTop, hipAhead, spine, scale, lean * DEG))
       return lean * DEG;
   }

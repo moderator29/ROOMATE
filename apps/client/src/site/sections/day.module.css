@@ -1,329 +1,770 @@
 /*
- * The rota: six hours down a line of daylight. Wide, it is a ledger with
- * the title standing beside it; upright, one column with the line at its
- * edge. Nothing here is a card.
+ * The rota on the fridge. Upright the fridge is one door over another, both
+ * wider than the thumb's reach; wide, it is two doors side by side with the
+ * title standing still on the left one. One panel per screen: it is an
+ * appliance, not a card.
  */
 
+/* A kitchen with the blind half down: dark behind, so the fridge is what is lit. */
 .day {
-  padding-bottom: clamp(72px, 9vw, 152px);
+  --side-r: max(10px, env(safe-area-inset-right, 0px));
+  --side-l: max(10px, env(safe-area-inset-left, 0px));
+
+  padding: 148px var(--side-r) 0 var(--side-l);
+  overflow-x: clip;
+  background:
+    linear-gradient(var(--site-ink) 0 8px, transparent 8px),
+    radial-gradient(
+      ellipse 90% 520px at 30% 120px,
+      color-mix(in srgb, var(--site-evening-shade) 92%, var(--site-sky)),
+      transparent
+    ),
+    linear-gradient(var(--site-evening), var(--site-night-2) 60%, var(--site-night-1));
 }
 
-.grid {
+/* The room is a room at any hour: no wash of the hour before or after. */
+.day::before,
+.day::after {
+  display: none;
+}
+
+.fridge {
+  /* Enamel, the rubber between the doors, and the steel of the handles. */
+  --enamel: var(--site-noon);
+  --enamel-low: var(--site-noon-shade);
+  --seal: var(--site-ink);
+  --join: 9px;
+
+  position: relative;
+  z-index: 1;
   display: grid;
-  gap: clamp(28px, 5vw, 72px);
+  gap: var(--join);
+  max-width: var(--site-max);
+  margin: 0 auto;
+  padding: var(--join) var(--join) 0;
+  border-radius: 34px 34px 14px 14px;
+  background: var(--seal);
+  box-shadow: 0 0 60px color-mix(in srgb, var(--site-night-0) 60%, transparent);
+}
+
+/* Lit from the window on the left: a bright rim, a body, a turned-away edge. */
+.door {
+  position: relative;
+  border-radius: 16px;
+  background:
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--site-snow) 70%, transparent),
+      transparent 7% 90%,
+      color-mix(in srgb, var(--site-ink) 16%, transparent)
+    ),
+    linear-gradient(168deg, var(--enamel), var(--enamel) 45%, var(--enamel-low));
+  box-shadow:
+    inset 0 2px 0 color-mix(in srgb, var(--site-snow) 90%, transparent),
+    inset 0 -3px 6px color-mix(in srgb, var(--site-ink) 22%, transparent);
+}
+
+.top {
+  padding: 40px 18px 30px;
+  border-radius: 26px 26px 16px 16px;
 }
 
 .head {
   margin-bottom: 0;
 }
 
-/* How long a day is, as large as the hours themselves. */
-.length {
-  display: flex;
-  align-items: baseline;
-  gap: 14px;
-  max-width: 24rem;
-  margin: clamp(20px, 3vw, 40px) 0 0;
-  opacity: 0;
-  transform: translateY(20px);
-  transition:
-    opacity var(--motion-cinema) var(--ease-smooth) 200ms,
-    transform var(--motion-cinema) var(--ease-enter) 200ms;
+/* ---------- Handles ---------- */
+
+.handle {
+  composes: bar from './handle.module.css';
+  right: 16px;
+  bottom: 22px;
+  width: 20px;
+  height: 128px;
 }
 
-.length.on {
-  opacity: 1;
-  transform: none;
+.long .handle {
+  top: 22px;
+  bottom: auto;
+}
+
+/* Somebody opened this with jam on. */
+.prints {
+  position: absolute;
+  right: 46px;
+  bottom: 26px;
+  width: 70px;
+  height: 130px;
+  color: var(--site-dusk-shade);
+  opacity: 0.5;
+}
+
+.prints svg {
+  position: absolute;
+  width: 26px;
+}
+
+.prints svg:nth-child(1) {
+  top: 0;
+  right: 0;
+  transform: rotate(38deg);
+}
+
+.prints svg:nth-child(2) {
+  top: 38px;
+  right: 30px;
+  opacity: 0.7;
+  transform: rotate(14deg);
+}
+
+.prints svg:nth-child(3) {
+  top: 84px;
+  right: 14px;
+  opacity: 0.45;
+  transform: rotate(28deg);
+}
+
+/* ---------- How long a day is, in magnets ---------- */
+
+.length {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  margin: 26px 0 0;
 }
 
 .minutes {
-  color: var(--site-gold-deep);
+  display: flex;
+  color: var(--site-dusk);
   font-family: var(--site-font-display);
-  font-size: clamp(4rem, 9vw, 8.5rem);
+  font-size: clamp(6rem, 13vw, 12rem);
   font-stretch: var(--site-wide);
-  font-variant-numeric: tabular-nums;
   font-weight: 900;
-  line-height: 0.82;
-  letter-spacing: -0.05em;
+  line-height: 0.8;
+  letter-spacing: -0.04em;
+}
+
+/* Thick plastic, held a finger off the door. */
+.minutes > span {
+  display: block;
+  text-shadow:
+    0 1px 0 var(--site-dusk-shade),
+    0 2px 0 var(--site-dusk-shade),
+    0 3px 0 var(--site-dusk-shade),
+    0 4px 0 var(--site-dusk-shade),
+    0 5px 0 var(--site-dusk-shade),
+    6px 14px 12px color-mix(in srgb, var(--site-ink) 40%, transparent);
+  opacity: 0;
+  transform: translateY(-40px) rotate(14deg) scale(1.2);
+}
+
+.length.on .minutes > span {
+  animation: stick 520ms var(--ease-smooth) calc(200ms + var(--i) * 170ms) both;
+}
+
+.minutes > span:nth-child(1) {
+  --lean: -6deg;
+}
+
+.minutes > span:nth-child(2) {
+  --lean: 5deg;
+}
+
+@keyframes stick {
+  from {
+    opacity: 0;
+    transform: translateY(-40px) rotate(14deg) scale(1.2);
+  }
+
+  30% {
+    opacity: 1;
+  }
+
+  /* Pulled in, over-turned, and settled. */
+  62% {
+    transform: rotate(calc(var(--lean) * 2)) scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: rotate(var(--lean));
+  }
 }
 
 .lengthUnit {
-  color: var(--site-text);
+  max-width: 11rem;
   font-size: var(--site-t-lede);
-  font-weight: 650;
+  font-weight: 700;
   line-height: 1.25;
   text-wrap: balance;
 }
 
-/* ---------- The line of daylight ---------- */
+/* ---------- The long door ---------- */
 
-.rota {
-  --rail: 4px;
-  --sun: 22px;
-
-  position: relative;
-  padding-left: calc(var(--sun) + 14px);
+.long {
+  padding: 158px 12px 46px;
 }
 
-.line {
+/*
+ * The window's light on the enamel. It stays level with the reader and slides
+ * across the door as they go down the day, the way it does in a kitchen.
+ */
+.light {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  left: calc((var(--sun) - var(--rail)) / 2);
-  width: var(--rail);
-  border-radius: var(--rail);
-  background: linear-gradient(
-    to bottom,
-    var(--site-gold) 0%,
-    var(--site-noon-shade) 22%,
-    var(--site-plaster-shade) 44%,
-    var(--site-dusk) 62%,
-    var(--site-evening) 82%,
-    var(--site-night-1) 100%
-  );
+  inset: 0;
+  overflow: clip;
+  border-radius: inherit;
+  pointer-events: none;
 }
 
-/* Stuck level with the reader's eye, so it travels the line as the page moves. */
-.sun {
+.light::before {
   position: sticky;
-  top: 46svh;
+  top: 0;
   display: block;
-  width: var(--sun);
-  height: var(--sun);
-  margin-left: calc((var(--rail) - var(--sun)) / 2);
-  border: 4px solid var(--site-snow);
-  border-radius: 50%;
-  background: var(--site-gold);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--site-ink) 18%, transparent);
+  width: 62%;
+  height: 100svh;
+  background:
+    linear-gradient(90deg, transparent 47%, var(--enamel) 47% 53%, transparent 53%),
+    linear-gradient(transparent 48%, var(--enamel) 48% 51%, transparent 51%), var(--site-snow);
+  content: '';
+  opacity: 0.5;
+  transform: skewX(-16deg);
 }
 
-/* ---------- The hours ---------- */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .light {
+      view-timeline: --door block;
+    }
+
+    .light::before {
+      animation: morning linear both;
+      animation-timeline: --door;
+    }
+  }
+}
+
+@keyframes morning {
+  from {
+    opacity: 0.55;
+    transform: translateX(-70%) skewX(-16deg);
+  }
+
+  60% {
+    opacity: 0.5;
+  }
+
+  to {
+    opacity: 0;
+    transform: translateX(150%) skewX(-16deg);
+  }
+}
+
+/* ---------- The sheet of paper ---------- */
+
+.paper {
+  position: relative;
+  max-width: 1060px;
+  padding: 44px 16px 24px;
+  border-radius: 3px;
+  background:
+    linear-gradient(
+      100deg,
+      transparent 60%,
+      color-mix(in srgb, var(--site-noon-shade) 22%, transparent)
+    ),
+    var(--site-snow);
+  box-shadow:
+    0 2px 2px color-mix(in srgb, var(--site-ink) 20%, transparent),
+    8px 18px 26px -8px color-mix(in srgb, var(--site-ink) 40%, transparent);
+  transform: rotate(-0.7deg);
+}
+
+.crown,
+.number {
+  position: absolute;
+  top: -20px;
+  filter: drop-shadow(3px 7px 4px color-mix(in srgb, var(--site-ink) 42%, transparent));
+}
+
+.crown {
+  left: 18px;
+  transform: rotate(-9deg);
+}
+
+.number {
+  right: 22px;
+  padding: 7px 12px 9px;
+  border-radius: 8px;
+  background: var(--site-evening);
+  box-shadow: inset 0 -4px 0 color-mix(in srgb, var(--site-ink) 45%, transparent);
+  color: var(--site-snow);
+  font-size: 1.25rem;
+  font-stretch: var(--site-wide);
+  font-weight: 900;
+  line-height: 1;
+  transform: rotate(6deg);
+}
+
+.sheet {
+  margin: 0;
+  font-family: var(--site-font-display);
+  font-size: var(--site-t-heading);
+  font-stretch: var(--site-wide);
+  font-weight: 850;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.rules {
+  margin: 4px 0 18px;
+  color: var(--site-text-soft);
+  font-size: var(--site-t-small);
+  font-weight: 600;
+}
 
 .hours {
-  display: grid;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.hour {
-  display: grid;
-  gap: 10px 32px;
-  padding: clamp(22px, 3.2vw, 44px) 0;
-  border-top: 1px solid var(--site-line);
-}
+/* ---------- An hour ---------- */
 
-.hour:last-child {
-  border-bottom: 1px solid var(--site-line);
+.hour {
+  position: relative;
+  display: grid;
+  grid-template-columns: 6.4rem minmax(0, 1fr);
+  gap: 10px 12px;
+  align-items: center;
+  padding: 16px 0 26px;
+  border-top: 2px solid color-mix(in srgb, var(--site-evening) 26%, transparent);
 }
 
 .hour > * {
   margin: 0;
-  opacity: 0;
-  transform: translateY(24px);
-  transition:
-    opacity var(--motion-cinema) var(--ease-smooth),
-    transform var(--motion-cinema) var(--ease-enter);
-}
-
-.hour > :nth-child(2) {
-  transition-delay: 70ms;
-}
-
-.hour > :nth-child(3) {
-  transition-delay: 140ms;
-}
-
-.hour > :nth-child(4) {
-  transition-delay: 210ms;
-}
-
-.hour.on > * {
-  opacity: 1;
-  transform: none;
 }
 
 .clock {
-  color: var(--site-text);
   font-family: var(--site-font-display);
-  font-size: clamp(3.25rem, 15vw, 6.5rem);
+  font-size: 1.875rem;
   font-stretch: var(--site-wide);
   font-variant-numeric: tabular-nums;
   font-weight: 900;
-  line-height: 0.86;
-  letter-spacing: -0.055em;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+
+/* Upright, the plan runs the width of the sheet under its hour. */
+.plan {
+  display: contents;
 }
 
 .plan h3 {
   margin: 0;
   font-size: var(--site-t-heading);
   font-weight: 800;
-  line-height: 1.1;
+  line-height: 1.2;
   letter-spacing: -0.02em;
 }
 
+/* Crossed out in one stroke, by whoever stuck the note on. */
+.struck {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.struck::after {
+  position: absolute;
+  top: 54%;
+  right: -7px;
+  left: -5px;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--site-dusk-shade);
+  content: '';
+  transform: rotate(-2.4deg) scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 300ms var(--ease-smooth) 480ms;
+}
+
+.on .struck::after {
+  transform: rotate(-2.4deg);
+}
+
 .plan p {
+  grid-column: 1 / -1;
   max-width: 34rem;
-  margin: 6px 0 0;
+  margin: 0;
   color: var(--site-text-soft);
   font-size: var(--site-t-body);
-  line-height: 1.5;
+  line-height: 1.45;
   text-wrap: pretty;
 }
 
 .figure {
   display: flex;
-  align-items: baseline;
-  gap: 10px;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 18px;
+  padding-left: 11px;
 }
 
 .value {
-  min-width: calc(var(--digits, 1) * 0.62em);
-  color: var(--site-gold-deep);
+  position: relative;
+  padding: 2px 4px;
   font-family: var(--site-font-display);
-  font-size: clamp(2rem, 4.4vw, 3.5rem);
+  font-size: 1.625rem;
   font-stretch: var(--site-wide);
-  font-variant-numeric: tabular-nums;
   font-weight: 900;
-  line-height: 1;
-  letter-spacing: -0.04em;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.ring {
+  position: absolute;
+  inset: -5px -11px;
+  width: calc(100% + 22px);
+  height: calc(100% + 10px);
+  overflow: visible;
+}
+
+.ring path {
+  fill: none;
+  stroke: var(--site-dusk-shade);
+  stroke-linecap: round;
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
 }
 
 .unit {
-  max-width: 14rem;
-  color: var(--site-text-soft);
+  color: var(--site-text);
   font-size: var(--site-t-small);
   font-weight: 650;
-  line-height: 1.3;
-}
-
-/* What happens instead: the one loud line of the hour. */
-.really {
-  display: grid;
-  gap: 2px;
-  max-width: 30rem;
-  color: var(--site-text);
-  font-family: var(--site-font-display);
-  font-size: var(--site-t-lede);
-  font-weight: 700;
   line-height: 1.3;
   text-wrap: balance;
 }
 
-.tag {
-  color: var(--site-text-soft);
-  font-family: var(--site-font-text);
+/* ---------- The note on top ---------- */
+
+.note {
+  --lean: 2.4deg;
+  --tint: var(--site-plaster);
+
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-column: 1 / -1;
+  justify-self: end;
+  gap: 8px;
+  width: min(84%, 19rem);
+  margin: 4px -20px -8px 0;
+  padding: 18px 18px 14px;
+  border-radius: 2px 2px 18px 2px / 2px 2px 8px 2px;
+  background: linear-gradient(
+    color-mix(in srgb, var(--tint) 86%, var(--site-ink)),
+    var(--tint) 14px 78%,
+    color-mix(in srgb, var(--tint) 88%, var(--site-snow))
+  );
+  box-shadow:
+    0 1px 1px color-mix(in srgb, var(--site-ink) 24%, transparent),
+    5px 16px 16px -7px color-mix(in srgb, var(--site-ink) 46%, transparent);
+  transform: rotate(var(--lean));
+  transform-origin: 50% 0;
+}
+
+.hour:nth-child(even) .note {
+  --lean: -2deg;
+
+  justify-self: start;
+  margin-right: 0;
+  margin-left: -20px;
+}
+
+.hour:nth-child(3n) .note {
+  --lean: 3.6deg;
+}
+
+/* Everybody took a pad. The Boss Lady paid for the pads. */
+.note.boss {
+  --tint: var(--site-dusk);
+}
+
+.note.billpayer {
+  --tint: var(--site-sunrise);
+}
+
+.said {
+  font-size: 1.1875rem;
+  font-weight: 750;
+  line-height: 1.24;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.signed {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--site-ink-warm);
   font-size: var(--site-t-caption);
   font-weight: 650;
 }
 
-/* A sideways phone or a small tablet: the hour beside its plan. */
-@media (min-width: 640px) {
-  .hour {
-    --clock: clamp(3.25rem, 9.5vw, 6.5rem);
+.paw {
+  flex: none;
+  width: 17px;
+  transform: rotate(-14deg);
+}
 
-    /* Every hour takes the same width, whichever digits it holds. */
-    grid-template-columns: calc(var(--clock) * 3.3) minmax(0, 1fr);
-    align-items: start;
+/* Waits off the paper, comes in fast, lands flat, and the bottom edge lifts. */
+@media (prefers-reduced-motion: no-preference) {
+  .hour:not(.on) .note {
+    opacity: 0;
   }
 
-  .clock {
-    grid-row: span 3;
-    font-size: var(--clock);
-  }
-
-  .plan,
-  .figure,
-  .really {
-    grid-column: 2;
+  .hour.on .note {
+    animation:
+      slap 560ms var(--ease-smooth) 120ms both,
+      draught 5200ms var(--ease-smooth) 900ms infinite alternate;
   }
 }
 
-/* Wide: the title stands still beside the ledger while the hours pass. */
-@media (min-width: 1100px) {
-  .grid {
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.75fr);
-    align-items: start;
-  }
-
-  .side {
-    position: sticky;
-    top: clamp(72px, 12svh, 128px);
-  }
-
-  .hour {
-    --clock: clamp(3.75rem, 5.4vw, 6.5rem);
-
-    grid-template-columns: calc(var(--clock) * 3.3) minmax(0, 1.5fr) minmax(0, 1fr);
-    column-gap: clamp(32px, 3vw, 56px);
-  }
-
-  .clock {
-    grid-row: span 2;
-  }
-
-  .plan {
-    grid-column: 2;
-  }
-
-  .figure {
-    grid-column: 3;
-    grid-row: 1;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .really {
-    grid-column: 2 / span 2;
-  }
-}
-
-/* A short sideways screen holds the sun a little higher, clear of the dock. */
-@media (max-height: 560px) {
-  .sun {
-    top: 38svh;
-  }
-}
-
-/*
- * The hour the sun is beside stands in full ink and the others wait, where
- * the browser can read the scroll in CSS. Only the numerals dim: every word
- * stays at full strength.
- */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .clock time {
-      display: inline-block;
-      animation: passing linear both;
-      animation-timeline: view();
-      animation-range: cover 8% cover 92%;
-    }
-  }
-}
-
-@keyframes passing {
+/* Stuck along the top only, so the rest of it stirs. */
+@keyframes draught {
   from {
-    opacity: 0.3;
-    transform: translateX(-0.06em);
-  }
-
-  38%,
-  62% {
-    opacity: 1;
-    transform: none;
+    transform: rotate(var(--lean));
   }
 
   to {
-    opacity: 0.3;
-    transform: translateX(0.06em);
+    transform: rotate(calc(var(--lean) - 1.2deg)) skewX(0.8deg);
+  }
+}
+
+@keyframes slap {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 34px, 0) rotate(calc(var(--lean) * -3)) scale(1.28);
+  }
+
+  25% {
+    opacity: 1;
+  }
+
+  52% {
+    transform: rotate(calc(var(--lean) * 1.5)) scale(0.965);
+  }
+
+  78% {
+    transform: rotate(calc(var(--lean) * 0.7)) scale(1.012) skewX(1deg);
+  }
+
+  to {
+    opacity: 1;
+    transform: rotate(var(--lean));
+  }
+}
+
+/* ---------- A sideways phone, a tablet ---------- */
+
+@media (min-width: 640px) {
+  .day {
+    --side-r: max(var(--site-gutter), env(safe-area-inset-right, 0px));
+    --side-l: max(var(--site-gutter), env(safe-area-inset-left, 0px));
+  }
+
+  .top {
+    padding: 48px 40px 40px;
+  }
+
+  .side {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 32px;
+    padding-right: 76px;
+  }
+
+  .length {
+    margin: 0;
+  }
+
+  .prints {
+    display: none;
+  }
+
+  .long {
+    padding: 112px 46px 56px 26px;
+  }
+
+  .long .handle {
+    height: 84px;
+  }
+
+  .paper {
+    padding: 52px 34px 30px;
+  }
+
+  .hour {
+    grid-template-columns: 7.75rem minmax(0, 1fr) minmax(0, 13.5rem);
+    align-items: start;
+    column-gap: 22px;
+    padding: 24px 0 30px;
+  }
+
+  .plan {
+    display: block;
+  }
+
+  .plan h3 {
+    font-size: 1.5rem;
+  }
+
+  .plan p {
+    margin-top: 4px;
+  }
+
+  .figure {
+    grid-column: 2;
+  }
+
+  .clock {
+    font-size: 2.25rem;
+  }
+
+  .note,
+  .hour:nth-child(even) .note {
+    grid-row: 1 / span 2;
+    grid-column: 3;
+    align-self: center;
+    justify-self: end;
+    width: 100%;
+    margin: 0 -52px 0 0;
+  }
+
+  .hour:nth-child(even) .note {
+    margin-right: -34px;
+  }
+}
+
+/* ---------- Wide: two doors ---------- */
+
+/* A tablet on its side: one door over the other still, with more air. */
+@media (min-width: 1000px) {
+  .paper {
+    max-width: none;
+  }
+
+  .hour {
+    grid-template-columns: 11rem minmax(0, 1fr) minmax(0, 19rem);
+  }
+
+  .clock {
+    font-size: 3.25rem;
+  }
+}
+
+@media (min-width: 1360px) {
+  .fridge {
+    grid-template-columns: minmax(0, 0.71fr) minmax(0, 1.6fr);
+  }
+
+  .top {
+    padding: 0 84px 60px clamp(28px, 2.6vw, 52px);
+    border-radius: 26px 16px 16px;
+  }
+
+  /* Sized to the door, so it stays on two lines and off the handle. */
+  .side {
+    --site-t-title: clamp(3.25rem, 3.9vw, 4.75rem);
+
+    position: sticky;
+    top: clamp(56px, 10svh, 112px);
+    display: block;
+    padding: 56px 0 0;
+  }
+
+  .length {
+    margin-top: clamp(28px, 5svh, 56px);
+  }
+
+  /* The two handles meet over the join, as long as the doors are. */
+  .top .handle,
+  .long .handle {
+    top: 60px;
+    bottom: 60px;
+    width: 26px;
+    height: auto;
+  }
+
+  .top .handle {
+    right: 20px;
+  }
+
+  .long {
+    padding: 64px 92px 72px 84px;
+    border-radius: 16px 26px 16px 16px;
+  }
+
+  .long .handle {
+    right: auto;
+    left: 20px;
+  }
+
+  .paper {
+    padding: 60px 44px 34px;
+  }
+
+  .hour {
+    grid-template-columns: 9.5rem minmax(0, 1fr) minmax(0, 15.5rem);
+    padding: 30px 0 34px;
+  }
+
+  .clock {
+    font-size: 2.875rem;
+  }
+
+  .note,
+  .hour:nth-child(even) .note {
+    margin-right: -92px;
+    padding: 24px 22px 18px;
+  }
+
+  .hour:nth-child(even) .note {
+    margin-right: -68px;
+  }
+
+  .said {
+    font-size: 1.3125rem;
+  }
+}
+
+/* A desk with room: the hours grow back. */
+@media (min-width: 1600px) {
+  .hour {
+    grid-template-columns: 12rem minmax(0, 1fr) minmax(0, 19rem);
+  }
+
+  .clock {
+    font-size: 3.625rem;
+  }
+
+  .plan h3 {
+    font-size: 1.875rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .length,
-  .hour > * {
+  .minutes > span,
+  .length.on .minutes > span {
     opacity: 1;
-    transform: none;
+    transform: rotate(var(--lean));
+    animation: none;
+  }
+
+  .struck::after {
+    transform: rotate(-2.4deg);
     transition: none;
   }
 }

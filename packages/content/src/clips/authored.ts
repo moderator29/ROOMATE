@@ -13,6 +13,7 @@
 import { BED_CLIP_NAMES } from './bed.js';
 import { SIT_CLIP_NAMES } from './sit.js';
 import { STAND_CLIP_NAMES } from './standing.js';
+import { EVERYDAY_CLIP_NAMES } from '../handheld/names.js';
 
 /** Generated clips some models carry. A model without one plays `idle`. */
 export const LIFE_CLIPS = [
@@ -146,6 +147,8 @@ export const AUTHORED_CLIPS = [
   ...BED_CLIP_NAMES,
   ...SIT_CLIP_NAMES,
   ...STAND_CLIP_NAMES,
+  /* A thing in the paw, used the way a person uses it (`handheld/`, the everyday lane). */
+  ...EVERYDAY_CLIP_NAMES,
 ] as const;
 export type AuthoredClip = (typeof AUTHORED_CLIPS)[number];
 

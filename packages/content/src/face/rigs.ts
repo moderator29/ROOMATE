@@ -49,7 +49,19 @@ export interface FaceRig {
   readonly brow: { readonly x: number; readonly y: number; readonly colour: number };
   readonly nose: { readonly y: number; readonly rx: number; readonly ry: number };
   /** The painted mouth's middle and half its width, and the muzzle round it. */
-  readonly mouth: { readonly y: number; readonly halfWidth: number; readonly muzzle: number };
+  readonly mouth: {
+    readonly y: number;
+    readonly halfWidth: number;
+    readonly muzzle: number;
+    /**
+     * The mouth is modelled, teeth and all, not painted: nothing covers it
+     * and nothing is drawn over it, for its edges and shadows show through
+     * any paint. His own mouth stays, and the brows carry the change.
+     */
+    readonly sculpted?: boolean;
+  };
+  /** The cloth of a hat that comes down to the brows, as his texture has it: no brow is drawn on it. */
+  readonly hat?: number;
   /** The design's own face: the dials this raccoon has when he feels nothing. */
   readonly neutral: Partial<FaceDials>;
   /** Lashes flicked out from the upper lid: part of the Boss Lady's read. */
@@ -105,11 +117,11 @@ export const FACE_RIGS: Partial<Readonly<Record<CharacterId, FaceRig>>> = {
     },
   },
   boss: {
-    eye: { x: 0.15, y: 0.54, rx: 0.05, ry: 0.045, style: 'hidden', iris: 0x3a2418, lid: 0x302520 },
-    lens: { x: 0.16, y: 0.54, rx: 0.14, ry: 0.09, colour: 0x302520 },
-    brow: { x: 0.16, y: 0.645, colour: 0x2a211e },
+    eye: { x: 0.15, y: 0.54, rx: 0.05, ry: 0.045, style: 'hidden', iris: 0x3a2418, lid: 0x241711 },
+    lens: { x: 0.16, y: 0.54, rx: 0.14, ry: 0.09, colour: 0x241711 },
+    brow: { x: 0.16, y: 0.645, colour: 0x1f1411 },
     nose: { y: 0.44, rx: 0.068, ry: 0.025 },
-    mouth: { y: 0.38, halfWidth: 0.12, muzzle: 0xb08c77 },
+    mouth: { y: 0.38, halfWidth: 0.12, muzzle: 0x8e6049 },
     neutral: { mouthCurve: 0.6, mouthSkew: 0.15 },
     /* Calm smirk-anger: he never shouts. The brows come down and the smirk stays. */
     expressions: {
@@ -123,6 +135,7 @@ export const FACE_RIGS: Partial<Readonly<Record<CharacterId, FaceRig>>> = {
     brow: { x: 0.14, y: 0.575, colour: 0x331405 },
     nose: { y: 0.378, rx: 0.06, ry: 0.03 },
     mouth: { y: 0.315, halfWidth: 0.1, muzzle: 0xf1bc89 },
+    hat: 0x562b66,
     neutral: { mouthCurve: 0.55 },
   },
   cook: {
@@ -131,14 +144,15 @@ export const FACE_RIGS: Partial<Readonly<Record<CharacterId, FaceRig>>> = {
     brow: { x: 0.15, y: 0.45, colour: 0x171717 },
     nose: { y: 0.248, rx: 0.055, ry: 0.032 },
     mouth: { y: 0.193, halfWidth: 0.1, muzzle: 0xe7dbd3 },
+    hat: 0xe67b0d,
     neutral: { mouthCurve: 0.3 },
   },
   cryptodegen: {
     eye: { x: 0.15, y: 0.635, rx: 0.05, ry: 0.045, style: 'hidden', iris: 0x3a2418, lid: 0x272224 },
     lens: { x: 0.16, y: 0.635, rx: 0.14, ry: 0.065, colour: 0x272224 },
-    brow: { x: 0.16, y: 0.72, colour: 0x383539 },
+    brow: { x: 0.15, y: 0.745, colour: 0x383539 },
     nose: { y: 0.576, rx: 0.048, ry: 0.026 },
-    mouth: { y: 0.47, halfWidth: 0.11, muzzle: 0xd8cfd1 },
+    mouth: { y: 0.47, halfWidth: 0.11, muzzle: 0xd8cfd1, sculpted: true },
     neutral: { mouthCurve: 0.95, mouthOpen: 0.75, teeth: 1, mouthWidth: 1.05 },
   },
   freeloader: {
@@ -166,9 +180,11 @@ export const FACE_RIGS: Partial<Readonly<Record<CharacterId, FaceRig>>> = {
   gymbro: {
     eye: { x: 0.14, y: 0.6, rx: 0.045, ry: 0.04, style: 'hidden', iris: 0x3a2418, lid: 0x49261c },
     lens: { x: 0.15, y: 0.595, rx: 0.12, ry: 0.055, colour: 0x49261c },
-    brow: { x: 0.15, y: 0.665, colour: 0x632518 },
+    brow: { x: 0.15, y: 0.63, colour: 0x3d140c },
     nose: { y: 0.545, rx: 0.047, ry: 0.025 },
     mouth: { y: 0.488, halfWidth: 0.09, muzzle: 0xf6c2a9 },
+    /* His headband. */
+    hat: 0xc1000d,
     neutral: { mouthCurve: 0.4 },
     /* All teeth, all the time: a grin, a grimace and a war cry are the same mouth. */
     expressions: {
@@ -184,6 +200,7 @@ export const FACE_RIGS: Partial<Readonly<Record<CharacterId, FaceRig>>> = {
     brow: { x: 0.16, y: 0.635, colour: 0x492e33 },
     nose: { y: 0.432, rx: 0.042, ry: 0.028 },
     mouth: { y: 0.385, halfWidth: 0.05, muzzle: 0xe8e0d2 },
+    hat: 0xda3876,
     neutral: { mouthCurve: 0.15, mouthSkew: 0.2 },
   },
   landlord: {
@@ -208,6 +225,7 @@ export const FACE_RIGS: Partial<Readonly<Record<CharacterId, FaceRig>>> = {
     brow: { x: 0.16, y: 0.645, colour: 0x2b1614 },
     nose: { y: 0.469, rx: 0.055, ry: 0.033 },
     mouth: { y: 0.405, halfWidth: 0.1, muzzle: 0xc8957a },
+    hat: 0xc80d1f,
     neutral: { mouthCurve: 0.4 },
   },
   nightowl: {
@@ -322,7 +340,7 @@ export const FACE_DRAW = {
    */
   shaded: {
     /* Was 1.4: a talking Gym Bro opened right across his muzzle (16 December). */
-    mouth: 1.22,
+    mouth: 1.1,
     browThickness: 1.4,
     browLength: 1.15,
     browMove: 1.4,
@@ -344,7 +362,18 @@ export const FACE_DRAW = {
   lidTilt: 0.85,
   squintLift: 1.6,
   /** Mouth line thickness and the depth of a full smile, in mouth half-widths. Pushed for a phone held sideways. */
-  mouthLine: 0.2,
+  mouthLine: 0.12,
+  /**
+   * What the lips' line is drawn in, and how much of the muzzle it takes on.
+   * The painted mouths are a thin near-black line; until 22 December this was
+   * twice as thick in a colour that came out mid-grey, and a closed mouth
+   * read as a bar across the muzzle.
+   */
+  mouthLineColour: 0x342421,
+  mouthLineMuzzle: 0.03,
+  /** How close a colour's red, green and blue shares are to the hat's to be hat (all), and to be fur (none). */
+  hatNear: 0.1,
+  hatFar: 0.2,
   mouthBend: 0.66,
   /**
    * The open mouth, against the half-width (16 December: it was a flat oval

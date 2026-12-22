@@ -51,11 +51,13 @@ import { TRAVEL_CLIP_DEFS, TRAVEL_CLIP_FACES } from './travel.js';
 import { BED_CLIP_DEFS, BED_CLIP_FACES } from './bed.js';
 import { SIT_CLIP_DEFS } from './sit.js';
 import { STAND_CLIP_DEFS } from './standing.js';
+import { EVERYDAY_CLIP_DEFS, EVERYDAY_CLIP_FACES } from '../handheld/clips.js';
 
 export {
   AT_UNIT_M,
   CAN_AT_LIPS_TILT,
   HIP_AHEAD_OF_MIDDLE_M,
+  LIPS_AHEAD_M,
   MOUTH_UNDER_NOSE_M,
   SEAT_CUSHION_M,
   SEAT_HIP_M,
@@ -142,6 +144,18 @@ export interface AuthoredClipDef {
    * and sat a hand's width over the cushion (found on the plane, 16 December).
    */
   readonly seat?: boolean;
+  /**
+   * What `rPawToMouth` carries to his lips, for a thing that is not a can
+   * (`handheld/`): the point of it that meets them and the way it runs
+   * from the paw to that point, both in the right paw's own frame in
+   * metres (the left is the mirror), and how that line lies at his lips,
+   * in his frame. Left out, it is a can's rim (`CAN_AT_LIPS_TILT`).
+   */
+  readonly toMouth?: {
+    readonly point: readonly [number, number, number];
+    readonly axis: readonly [number, number, number];
+    readonly tilt: readonly [number, number, number];
+  };
 }
 
 /** Seconds each part trails the hips by: the overlap that gives a pose weight. */
@@ -1329,6 +1343,7 @@ export const AUTHORED_CLIP_DEFS: Readonly<Record<AuthoredClip, AuthoredClipDef>>
   ...BED_CLIP_DEFS,
   ...SIT_CLIP_DEFS,
   ...STAND_CLIP_DEFS,
+  ...EVERYDAY_CLIP_DEFS,
 };
 
 /**
@@ -1383,6 +1398,7 @@ export const CLIP_FACES: Partial<
   ...CHORE_CLIP_FACES,
   ...TRAVEL_CLIP_FACES,
   ...BED_CLIP_FACES,
+  ...EVERYDAY_CLIP_FACES,
 };
 
 /** The face a clip wears `seconds` into it, or null for none. */

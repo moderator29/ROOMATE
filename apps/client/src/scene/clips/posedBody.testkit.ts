@@ -32,11 +32,13 @@ import { applyNormalisation, measureNormalisation } from '../normaliseCharacter.
 import {
   AUTHORED_CLIP_DEFS,
   CHARACTERS,
+  FACE_RIGS,
   REST,
   isAuthoredClip,
   seatOfBack,
   seatSpine,
   type CharacterId,
+  type FaceRig,
 } from '@roomate/content';
 import { tuckedPositions } from '../furLife.ts';
 
@@ -48,7 +50,7 @@ import { reclineFor, seatForward, seatLip, seatOrigin, tableEdge } from '../rest
 import { findArms } from '../pawGrip.ts';
 import { layPaws, pawsRest, sitsOver } from '../seatedPaws.ts';
 import { findFeet, settleFeet, shinsFollow } from '../seatedFeet.ts';
-import { bendLegs, findLegs } from '../seatedLegs.ts';
+import { bendLegs, findLegs, readSoles, type Sole } from '../seatedLegs.ts';
 import { findTrunk, leanBack } from '../seatedSpine.ts';
 import { mendWeights } from '../tailWeights.ts';
 import { authoredClips } from './authorClips.ts';
@@ -105,6 +107,12 @@ export async function loadFile(url: string): Promise<GLTF> {
   });
 }
 
+/** The face drawn on the body in this file, as `CharacterRig` hands it to the clips. */
+export function faceOf(url: string): FaceRig | null {
+  const who = CHARACTERS.find((c) => c.model === url);
+  return who === undefined ? null : (FACE_RIGS[who.id] ?? null);
+}
+
 /** Reads one shipped model with its skin, ready to pose. */
 export async function loadBody(url: string): Promise<LoadedBody> {
   const gltf = await loadFile(url);
@@ -113,7 +121,7 @@ export async function loadBody(url: string): Promise<LoadedBody> {
   /* Built from the source body and played on a clone of it, as in the game. */
   const clips: readonly AnimationClip[] = [
     ...onTheMark(gltf.animations),
-    ...authoredClips(gltf.scene, gltf.animations),
+    ...authoredClips(gltf.scene, gltf.animations, faceOf(url)),
   ];
   const scene = cloneSkeleton(gltf.scene);
   /* The wrapper the game seats the model in (`GlbRig`'s primitive). */
@@ -156,10 +164,12 @@ export async function loadBody(url: string): Promise<LoadedBody> {
   const at = (bone: Object3D | undefined): Vector3 =>
     bone?.getWorldPosition(new Vector3()) ?? new Vector3();
   let ankleOver = 0;
+  let soles: Sole[] = [];
   posedIn('idle', 0, () => {
     applyNormalisation(wrapper, measureNormalisation(wrapper));
     root.updateMatrixWorld(true);
     ankleOver = at(legs[0]?.foot).y;
+    soles = readSoles(legs, root);
   });
 
   const upright = meshes.map((mesh) => mesh.geometry.getAttribute('position'));
@@ -249,9 +259,10 @@ export async function loadBody(url: string): Promise<LoadedBody> {
             name === 'seated' ? sitsOver(paws.seatY !== null) : 0,
           );
         }
-        bendLegs(legs, facing, 1, floor + ankleOver);
+        bendLegs(legs, facing, 1, floor + ankleOver, soles);
         settleFeet(legs, feet, facing, 1, {
           ankleY: floor + ankleOver,
+          soles,
           lip: seatLip(frame),
           soft: frame.hipOver !== undefined,
           follows: shinsFollow(who),

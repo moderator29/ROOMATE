@@ -93,12 +93,12 @@ export function Horizon({ hours, shore, level = 0 }: HorizonProps): React.JSX.El
 
   useEffect(() => {
     const sky = seaSkyAt(hours);
-    const rock = new Color(SEA_HORIZON.islandRock).multiplyScalar(0.4 + sky.fill * 0.6);
+    const rock = new Color(SEA_HORIZON.islandRock).multiplyScalar(0.4 + sky.daylight * 0.6);
     islandMaterial.color.copy(rock.lerp(sky.horizon, SEA_HORIZON.islandHaze * sky.haze));
     hullMaterial.color.copy(new Color('#2a2c30').lerp(sky.horizon, 0.45));
     // A sail catches the low sun; at night it is only a pale shape.
     sailMaterial.color.copy(
-      new Color('#f4efe4').multiplyScalar(0.35 + sky.fill * 0.7).lerp(sky.horizon, 0.3),
+      new Color('#f4efe4').multiplyScalar(0.35 + sky.daylight * 0.7).lerp(sky.horizon, 0.3),
     );
   }, [hours, islandMaterial, hullMaterial, sailMaterial]);
 

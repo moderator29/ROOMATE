@@ -53,9 +53,9 @@
     <!--
       The site opens on snow, not on the game's night, and its first picture
       is asked for before the script that draws it. The game's addresses get
-      neither. The paths are `HERO_SCENE` and `HERO_CAST` in
-      `src/site/media/landingPictures.ts`; `heroPreload.test.ts` holds them
-      together.
+      neither. The names are `HERO_LIGHTS` in
+      `src/site/media/landingPictures.ts`, at the size this screen will draw;
+      `heroPreload.test.ts` runs this script and holds the two together.
     -->
     <script>
       (function () {
@@ -70,19 +70,31 @@
         document.documentElement.dataset.boot = 'site';
         if (path !== '/') return;
         shape = matchMedia('(max-aspect-ratio: 1/1)').matches ? 'tall' : 'wide';
-        function ask(href, as, type) {
+        function ask(href, as, type, widths, sizes) {
           var link = document.createElement('link');
           link.rel = 'preload';
           link.as = as;
-          link.href = href;
+          if (widths) {
+            link.imageSrcset = widths
+              .map(function (w) {
+                return href + w + '.webp ' + w + 'w';
+              })
+              .join(', ');
+            link.imageSizes = sizes;
+          } else link.href = href;
           if (type) {
             link.type = type;
             link.crossOrigin = '';
           } else link.fetchPriority = 'high';
           document.head.appendChild(link);
         }
-        ask('/media/landing/hero-' + shape + '-empty.webp', 'image');
-        ask('/media/landing/hero-' + shape + '-cast.webp', 'image');
+        ask(
+          '/media/landing/hero-morning-' + shape + '-',
+          'image',
+          '',
+          shape === 'tall' ? [640, 828, 1200] : [1280, 1920, 2880],
+          shape === 'tall' ? 'max(100vw, 50vh)' : 'max(100vw, 177.78vh)',
+        );
         ask('/fonts/mona-sans-latin.woff2', 'font', 'font/woff2');
       })();
     </script>

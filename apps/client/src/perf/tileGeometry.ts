@@ -14,6 +14,9 @@
 
 import { BufferAttribute, BufferGeometry } from 'three';
 
+/** Where in the grid a tile was cut from, in its `userData`: two cuts of one place share it. */
+export const TILE_KEY = 'roomateTile';
+
 /** Tile numbers are kept under this either side of the origin. */
 const SPAN = 4096;
 
@@ -159,5 +162,9 @@ export function tileGeometry(
   }
   source.dispose();
   const slotOf = new Uint32Array(vertices);
-  return [...tiles.values()].map((corners) => cut(channels, corners, slotOf));
+  return [...tiles.entries()].map(([key, corners]) => {
+    const tile = cut(channels, corners, slotOf);
+    tile.userData = { [TILE_KEY]: key };
+    return tile;
+  });
 }

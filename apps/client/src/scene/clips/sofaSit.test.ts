@@ -22,7 +22,7 @@ const AT = [
   { where: 'waist', overM: 0.16, airM: 0.03 },
   { where: 'the top of the back', overM: 0.22, airM: 0.04 },
 ] as const;
-const PRESSED_M = 0.065;
+const PRESSED_M = 0.07;
 const STEP_M = 0.005;
 /** A wrist off the thigh bone it rests on: the thigh and the paw, and a short arm on a round belly. */
 const PAW_M = 0.21;

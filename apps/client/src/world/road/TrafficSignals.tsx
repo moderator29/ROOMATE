@@ -2,8 +2,8 @@
  * Traffic and pedestrian signals that work: every head shows `signalAt` for
  * its junction and approach group, the phase Lane 12's cars obey.
  *
- * Instanced: poles, mast arms, head housings with back plates, traffic
- * lenses and walking-figure lenses. A lens's colour is written only when its
+ * The bodies (`signalHead.ts`) are merged with the street kit; the traffic
+ * lenses and walking-figure lenses are instanced. A lens's colour is written only when its
  * junction changes phase, which is a few times a minute. Each lit lens is
  * also handed to the road as a small light (`signalRoadLights`), so a red
  * stands on the wet asphalt under it the way it does in the rain references.
@@ -30,6 +30,7 @@ import { signalAt, type Aspect, type JunctionSignal } from '@roomate/sim';
 import type { RoadLight } from './RoadKit.tsx';
 import { KIT_PAINTED, KIT_STEEL, type Part } from './StreetFurniture.tsx';
 import type { SignalPole } from './signalPoles.ts';
+import { buttonPieces, trafficHeadPieces, walkHeadPieces, type HeadPiece } from './signalHead.ts';
 
 const POLE = new CylinderGeometry(1, 1, 1, 10);
 POLE.translate(0, 0.5, 0);
@@ -203,7 +204,7 @@ export function signalRoadLights(
 }
 
 /**
- * The signals' bodies (poles, mast arms, housings, back plates) in world
+ * The signals' bodies (poles, mast arms, housings, hoods, push buttons) in world
  * space, for the street kit to merge with its own steel and paint: they never
  * change, so they cost no draw calls of their own.
  */
@@ -212,9 +213,14 @@ export function signalBodyParts(poles: readonly SignalPole[]): readonly Part[] {
   const steelPart = (matrix: Matrix4, geometry: BufferGeometry): void => {
     out.push({ geometry, material: KIT_STEEL, local: matrix.clone() });
   };
-  const housing = (matrix: Matrix4): void => {
-    out.push({ geometry: BOX, material: KIT_PAINTED, colour: '#17191b', local: matrix.clone() });
+  const stand = (pieces: readonly HeadPiece[], matrix: Matrix4): void => {
+    const local = matrix.clone();
+    for (const piece of pieces) out.push({ ...piece, material: KIT_PAINTED, local });
   };
+  const traffic = trafficHeadPieces();
+  const walking = walkHeadPieces();
+  const button = buttonPieces();
+  const whole = new Vector3(1, 1, 1);
   const m = new Matrix4();
   const one = new Quaternion();
   for (const pole of poles) {
@@ -228,21 +234,25 @@ export function signalBodyParts(poles: readonly SignalPole[]): readonly Part[] {
       POLE,
     );
     const head = headAt(pole);
-    const q = turn(pole.faces);
-    housing(m.compose(head, q, new Vector3(HW.head.depth, HW.head.height, HW.head.width)));
-    housing(
-      m.compose(
-        onFace(head, pole.faces, -HW.head.depth / 2 - 0.01, 0),
-        q,
-        new Vector3(0.02, HW.backplate.height, HW.backplate.width),
-      ),
-    );
+    stand(traffic, m.compose(head, turn(pole.faces), whole));
     const walkCentre = new Vector3(pole.at.x, 0.14 + HW.walkY, pole.at.z);
-    housing(
+    stand(walking, m.compose(onFace(walkCentre, pole.across, 0.12, 0), turn(pole.across), whole));
+    /* A foot collar, a cap, and the button on the pavement side of the pole. */
+    steelPart(
+      m.compose(new Vector3(pole.at.x, 0.14, pole.at.z), one, new Vector3(0.12, 0.16, 0.12)),
+      POLE,
+    );
+    stand(
+      button,
       m.compose(
-        onFace(walkCentre, pole.across, 0.12, 0),
-        turn(pole.across),
-        new Vector3(HW.walkHead.depth, HW.walkHead.height, HW.walkHead.width),
+        onFace(
+          new Vector3(pole.at.x, 0.14 + HW.paint.buttonY, pole.at.z),
+          pole.across + Math.PI,
+          HW.poleRadius,
+          0,
+        ),
+        turn(pole.across + Math.PI),
+        whole,
       ),
     );
     if (pole.mastReach > 0) {

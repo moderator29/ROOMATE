@@ -29,6 +29,7 @@ const HSV = /* glsl */ `
   uniform float roomateWearsGold;
   uniform float roomateWearsShades;
   uniform float roomateExposure;
+uniform float roomateSaturation;
   vec3 roomateHsv(vec3 rgb) {
     float high = max(rgb.r, max(rgb.g, rgb.b));
     float low = min(rgb.r, min(rgb.g, rgb.b));
@@ -84,7 +85,7 @@ const SORT = /* glsl */ `
     smoothstep(0.0, ${n(CHARACTER_LIGHT.grade.greyBelow)}, roomateHsvHere.y);
   diffuseColor.rgb = max(
     vec3(0.0),
-    mix(vec3(roomateLuma), diffuseColor.rgb, 1.0 + ${n(CHARACTER_LIGHT.grade.saturationGain)} * roomateRoom)
+    mix(vec3(roomateLuma), diffuseColor.rgb, 1.0 + roomateSaturation * roomateRoom)
   );
 `;
 
@@ -165,12 +166,17 @@ export function tuneCharacterMaterials(
     tuned.add(material);
     /*
      * One shader for the whole cast. Who wears gold, who wears dark glass
-     * and how his bake is exposed are uniforms, so a new raccoon is three
-     * numbers and never a second program to compile.
+     * how his bake is exposed and how much colour it is given are uniforms, so
+     * a new raccoon is four numbers and never a second program to compile.
      */
     const uniforms = {
       roomateWearsGold: { value: STAGE_MATERIAL.wearsGold[characterId] === true ? 1 : 0 },
       roomateWearsShades: { value: STAGE_MATERIAL.wearsShades[characterId] === true ? 1 : 0 },
+      roomateSaturation: {
+        value:
+          CHARACTER_LIGHT.grade.saturationGainOf[characterId] ??
+          CHARACTER_LIGHT.grade.saturationGain,
+      },
       roomateExposure: { value: CHARACTER_LIGHT.grade.exposure[characterId] ?? 1 },
     };
     material.customProgramCacheKey = () => 'roomate-character';

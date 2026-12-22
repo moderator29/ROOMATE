@@ -15,7 +15,7 @@ import { useEffect, useMemo } from 'react';
 import {
   BoxGeometry,
   BufferAttribute,
-  BufferGeometry,
+  type BufferGeometry,
   Color,
   CanvasTexture,
   CylinderGeometry,
@@ -26,14 +26,22 @@ import {
   MeshStandardMaterial,
   Quaternion,
   SRGBColorSpace,
+  SphereGeometry,
   TorusGeometry,
   Vector3,
 } from 'three';
-import { MERGED_TILES, ROAD_CLASSES, STREET_KIT as K } from '@roomate/content';
+import { ROAD_CLASSES, STREET_KIT as K } from '@roomate/content';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { tileGeometry } from '../../perf/tileGeometry.ts';
-import { TileBatch } from '../../render/TileBatch.tsx';
+import { LevelTileBatch } from '../../render/LevelTileBatch.tsx';
+import type { LevelTile } from '../../render/levelTiles.ts';
 import type { StreetPiece, StreetPieceKind } from './furnish.ts';
+import { BENCH_SLAT, benchPieces } from './streetBench.ts';
+import { signPlates } from './streetSign.ts';
+import { bareTree } from './streetTree.ts';
+import { winterAsked } from '../winter/season.ts';
+import { hash2 } from '../districts/noise.ts';
 import type { StreetlightSpot } from './streetlights.ts';
 import { roadMaterials } from './roadMaterials.ts';
 import { libraryParameters } from '../../scene/materials/sharedMaterial.ts';
@@ -47,12 +55,23 @@ export interface Part {
   readonly local: Matrix4;
 }
 
-const m4 = (x: number, y: number, z: number, sx = 1, sy = 1, sz = 1, rotY = 0, rotX = 0): Matrix4 =>
+const m4 = (
+  x: number,
+  y: number,
+  z: number,
+  sx = 1,
+  sy = 1,
+  sz = 1,
+  rotY = 0,
+  rotX = 0,
+  rotZ = 0,
+): Matrix4 =>
   new Matrix4().compose(
     new Vector3(x, y, z),
     new Quaternion()
       .setFromAxisAngle(new Vector3(0, 1, 0), rotY)
-      .multiply(new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), rotX)),
+      .multiply(new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), rotX))
+      .multiply(new Quaternion().setFromAxisAngle(new Vector3(0, 0, 1), rotZ)),
     new Vector3(sx, sy, sz),
   );
 
@@ -69,7 +88,37 @@ const BLOB = new IcosahedronGeometry(1, 1);
  * read as a capsule raccoon on the pavement (15 December).
  */
 const BIN = new CylinderGeometry(Math.SQRT2, Math.SQRT2 * 0.86, 1, 4, 1).rotateY(Math.PI / 4);
+/* The lamp column's turned parts, and the lantern's dished hood. */
+const COLUMN_FOOT = new CylinderGeometry(0.86, 1, 1, 10);
+const COLUMN_BASE = new CylinderGeometry(0.62, 1, 1, 10, 1, true);
+const HOOD = new SphereGeometry(1, 12, 5, 0, Math.PI * 2, 0, Math.PI / 2);
+/* A box with its edges eased, a metre each way; and a bench slat a metre long. */
+const SOFT = new RoundedBoxGeometry(1, 1, 1, 1, 0.12);
+const SLAT = new RoundedBoxGeometry(1, BENCH_SLAT.thick, BENCH_SLAT.wide, 1, 0.012);
 const HOOP = new TorusGeometry(K.hoops.radius, K.hoops.tube, 5, 12, Math.PI);
+
+/** The street's tree out of leaf (`streetTree.ts`). */
+const PLATES = signPlates(K.sign.clearM, 28);
+const BARE = { near: bareTree('near'), far: bareTree('far') };
+
+/** What stands for a shape once the camera is a few strides off: its outline, without the bevels. */
+const PLAIN: ReadonlyMap<BufferGeometry, BufferGeometry> = new Map<BufferGeometry, BufferGeometry>([
+  [BARE.near.bark, BARE.far.bark],
+  [BARE.near.snow, BARE.far.snow],
+  [SOFT, BOX],
+  [PLATES, signPlates(K.sign.clearM, 14)],
+  [SLAT, new BoxGeometry(1, BENCH_SLAT.thick, BENCH_SLAT.wide)],
+  [CYL, new CylinderGeometry(1, 1, 1, 7)],
+  [POST, new CylinderGeometry(1, 1, 1, 5, 1, true)],
+  [BOLLARD, new CylinderGeometry(1, 1, 1, 6)],
+  [RING, new CylinderGeometry(1, 1, 1, 6, 1, true)],
+  [COLUMN_FOOT, new CylinderGeometry(0.86, 1, 1, 6)],
+  [COLUMN_BASE, new CylinderGeometry(0.62, 1, 1, 6, 1, true)],
+  [HOOD, new SphereGeometry(1, 7, 2, 0, Math.PI * 2, 0, Math.PI / 2)],
+  [HOOP, new TorusGeometry(K.hoops.radius, K.hoops.tube, 3, 6, Math.PI)],
+]);
+/** Pieces are gathered in squares this far across, small enough that few are near at once. */
+const LEVEL_TILE_M = 12;
 
 const steel = new MeshStandardMaterial(libraryParameters('black-steel'));
 /** The kit's shared steel and painted materials, for parts merged in from elsewhere. */
@@ -88,9 +137,13 @@ const tint = (material: Material, colour: string): { material: Material; colour:
 });
 const timber = tint(painted, '#8b6a48');
 const cabinetPaint = tint(painted, '#5b665f');
+const cabinetDoor = tint(painted, '#697569');
 const binPaint = tint(painted, '#2f4a3b');
+const binRib = tint(painted, '#3a5a49');
+const mouth = tint(painted, '#141615');
 const band = tint(painted, '#e8e6dc');
 const bark = tint(painted, '#4d3d30');
+const lying = tint(painted, '#eef2f6');
 const leaves = tint(foliage, '#4f7a3a');
 const leavesDeep = tint(foliage, '#3f6a31');
 
@@ -120,10 +173,20 @@ function speedFace(kmh: number): MeshStandardMaterial {
   return new MeshStandardMaterial({ map: t, roughness: 0.4 });
 }
 
-function partsOf(kind: StreetPieceKind, sign: Material | null): readonly Part[] {
+function partsOf(kind: StreetPieceKind, sign: Material | null, winter: boolean): readonly Part[] {
   switch (kind) {
     case 'tree': {
       const t = K.tree;
+      if (winter)
+        return [
+          {
+            geometry: BOX,
+            material: roadMaterials().grate,
+            local: m4(0, 0.006, 0, K.treePit.size, 0.012, K.treePit.size),
+          },
+          { geometry: BARE.near.bark, ...bark, local: m4(0, 0, 0, 1, 1, 1) },
+          { geometry: BARE.near.snow, ...lying, local: m4(0, 0, 0, 1, 1, 1) },
+        ];
       return [
         {
           geometry: BOX,
@@ -164,42 +227,40 @@ function partsOf(kind: StreetPieceKind, sign: Material | null): readonly Part[] 
         },
       ];
     }
-    case 'bench': {
-      const b = K.bench;
-      return [
-        { geometry: BOX, ...timber, local: m4(0, b.seatY, 0, b.length, 0.06, b.depth) },
-        {
-          geometry: BOX,
-          ...timber,
-          local: m4(0, b.backY, b.depth / 2 - 0.03, b.length, 0.3, 0.05, 0, -0.18),
-        },
-        {
-          geometry: BOX,
-          material: steel,
-          local: m4(-b.length * 0.4, b.seatY / 2, 0, 0.06, b.seatY, b.depth * 0.9),
-        },
-        {
-          geometry: BOX,
-          material: steel,
-          local: m4(b.length * 0.4, b.seatY / 2, 0, 0.06, b.seatY, b.depth * 0.9),
-        },
-      ];
-    }
+    case 'bench':
+      return benchPieces().map(({ role, at: [x, y, z], size: [w, h, d], tilt }): Part =>
+        role === 'seat' || role === 'back'
+          ? { geometry: SLAT, ...timber, local: m4(x, y, z, w, 1, 1, 0, tilt) }
+          : { geometry: SOFT, material: steel, local: m4(x, y, z, w, h, d, 0, tilt) },
+      );
     case 'bin': {
       const r = K.bin.radius;
       const h = K.bin.height;
-      const slot = (z: number): Part => ({
-        geometry: BOX,
+      const body = h - 0.3;
+      const post = (x: number, z: number): Part => ({
+        geometry: SOFT,
         material: steel,
-        local: m4(0, h - 0.22, z, r * 1.1, 0.07, 0.03),
+        local: m4(x * (r - 0.03), h - 0.17, z * (r - 0.03), 0.04, 0.24, 0.04),
       });
       return [
         { geometry: BOX, material: steel, local: m4(0, 0.03, 0, r * 1.8, 0.06, r * 1.8) },
-        { geometry: BIN, ...binPaint, local: m4(0, 0.06 + (h - 0.14) / 2, 0, r, h - 0.14, r) },
-        /* The lid, proud of the body all round: the lip that says bin. */
-        { geometry: BOX, material: steel, local: m4(0, h - 0.04, 0, r * 2.2, 0.08, r * 2.2) },
-        slot(r * 1.02),
-        slot(-r * 1.02),
+        { geometry: BIN, ...binPaint, local: m4(0, 0.06 + body / 2, 0, r, body, r) },
+        /* Ribs up the body, so it is pressed steel and not a block of colour. */
+        ...[-0.5, 0, 0.5].flatMap((k): readonly Part[] =>
+          [-1, 1].map((side) => ({
+            geometry: SOFT,
+            ...binRib,
+            local: m4(k * r, 0.06 + body / 2, side * r * 0.94, 0.035, body - 0.08, 0.03),
+          })),
+        ),
+        { geometry: BOX, ...band, local: m4(0, 0.06 + body, 0, r * 2.06, 0.035, r * 2.06) },
+        /* The mouth: dark, open on every side, under a roof on four posts. */
+        { geometry: BOX, ...mouth, local: m4(0, 0.075 + body, 0, r * 1.7, 0.03, r * 1.7) },
+        post(-1, -1),
+        post(1, -1),
+        post(-1, 1),
+        post(1, 1),
+        { geometry: SOFT, ...binPaint, local: m4(0, h - 0.03, 0, r * 2.2, 0.075, r * 2.2) },
       ];
     }
     case 'bollard':
@@ -233,9 +294,41 @@ function partsOf(kind: StreetPieceKind, sign: Material | null): readonly Part[] 
       const c = K.cabinet;
       return [
         {
-          geometry: BOX,
+          geometry: SOFT,
           ...cabinetPaint,
           local: m4(0, c.height / 2 + 0.05, 0, c.width, c.height, c.depth),
+        },
+        /* Two doors with a gap between, louvres, and a roof that sheds rain. */
+        ...[-1, 1].flatMap((side): readonly Part[] => [
+          {
+            geometry: SOFT,
+            ...cabinetDoor,
+            local: m4(
+              side * c.width * 0.235,
+              c.height / 2 + 0.05,
+              -c.depth / 2 - 0.004,
+              c.width * 0.43,
+              c.height * 0.84,
+              0.03,
+            ),
+          },
+          ...[0, 1, 2].map((k) => ({
+            geometry: BOX,
+            ...mouth,
+            local: m4(
+              side * c.width * 0.235,
+              c.height * 0.76 + k * 0.05,
+              -c.depth / 2 - 0.021,
+              c.width * 0.26,
+              0.018,
+              0.006,
+            ),
+          })),
+        ]),
+        {
+          geometry: SOFT,
+          ...cabinetPaint,
+          local: m4(0, c.height + 0.07, 0, c.width + 0.08, 0.06, c.depth + 0.1),
         },
         {
           geometry: BOX,
@@ -277,23 +370,14 @@ function partsOf(kind: StreetPieceKind, sign: Material | null): readonly Part[] 
         {
           geometry: POST,
           material: steel,
-          local: m4(0, K.sign.pole / 2, 0, 0.04, K.sign.pole, 0.04),
+          local: m4(0, K.sign.pole / 2, 0, K.sign.poleR, K.sign.pole, K.sign.poleR),
         },
         ...(sign
           ? [
               {
-                geometry: CYL,
+                geometry: PLATES,
                 material: sign,
-                local: m4(
-                  0,
-                  K.sign.pole - K.sign.face / 2,
-                  0,
-                  K.sign.face / 2,
-                  0.02,
-                  K.sign.face / 2,
-                  0,
-                  Math.PI / 2,
-                ),
+                local: m4(0, K.sign.pole - K.sign.face / 2, 0, K.sign.face / 2, K.sign.face / 2, 1),
               },
             ]
           : []),
@@ -331,35 +415,44 @@ function lampParts(
     new Vector3(1, 1, 1),
   );
   const h = spot.height - 0.14;
+  const iron = (geometry: BufferGeometry, local: Matrix4): { part: Part; frame: Matrix4 } => ({
+    part: { geometry, material: steel, local },
+    frame,
+  });
   return [
-    { part: { geometry: POST, material: steel, local: m4(0, h / 2, 0, 0.07, h, 0.07) }, frame },
+    /* A cast column: a wide foot, a waisted base, a collar, then the shaft. */
+    iron(COLUMN_FOOT, m4(0, 0.09, 0, 0.2, 0.18, 0.2)),
+    iron(COLUMN_BASE, m4(0, 0.58, 0, 0.13, 0.8, 0.13)),
+    iron(COLUMN_FOOT, m4(0, 1.02, 0, 0.12, 0.08, 0.12)),
+    iron(POST, m4(0, h / 2, 0, 0.062, h, 0.062)),
+    /* The arm, a stay under it, and the lantern: a dished hood over a flat lens. */
+    iron(BOX, m4(spot.reach / 2, h - 0.08, 0, spot.reach + 0.1, 0.05, 0.05)),
+    iron(BOX, m4(spot.reach * 0.26, h - 0.32, 0, 0.035, spot.reach * 0.72, 0.035, 0, 0, -0.85)),
+    iron(HOOD, m4(spot.reach, h - 0.06, 0, 0.33, 0.24, 0.33)),
+    iron(COLUMN_FOOT, m4(spot.reach, h - 0.19, 0, 0.345, 0.04, 0.345)),
     {
       part: {
-        geometry: BOX,
-        material: steel,
-        local: m4(spot.reach / 2, h - 0.08, 0, spot.reach + 0.2, 0.06, 0.06),
+        geometry: CYL,
+        material: lens,
+        local: m4(spot.reach, h - 0.215, 0, 0.27, 0.03, 0.27),
       },
-      frame,
-    },
-    {
-      part: {
-        geometry: BOX,
-        material: steel,
-        local: m4(spot.reach, h - 0.15, 0, 0.62, 0.09, 0.26),
-      },
-      frame,
-    },
-    {
-      part: { geometry: BOX, material: lens, local: m4(spot.reach, h - 0.2, 0, 0.5, 0.01, 0.18) },
       frame,
     },
   ];
 }
 
+/** One square's pieces as one geometry, corners shared. */
+function welded(list: BufferGeometry[]): BufferGeometry {
+  const merged = mergeGeometries(list);
+  for (const g of list) g.dispose();
+  const [whole] = tileGeometry(merged, LEVEL_TILE_M, Infinity);
+  /* Safe: a square is only made when a piece goes into it, so there is always one. */
+  return whole as BufferGeometry;
+}
+
 /**
- * Every piece and lamp, merged into one geometry per material: a street's
- * whole kit is about nine draw calls, and a few more where a material is
- * heavy enough to be cut into tiles.
+ * Every piece and lamp, merged by material and by square: one draw call a
+ * material, bevelled where the camera is and plain everywhere else.
  */
 export function StreetFurniture({
   pieces,
@@ -376,11 +469,16 @@ export function StreetFurniture({
 }): React.JSX.Element {
   const lens = useMemo(() => new MeshBasicMaterial({ color: '#fff6e8', toneMapped: false }), []);
   lens.color.set('#fff6e8').multiplyScalar(0.35 + on * 3.2);
+  const winter = winterAsked();
   const merged = useMemo(() => {
     const signs = new Map<number, Material>();
-    const byMaterial = new Map<Material, BufferGeometry[]>();
-    const add = (part: Part, frame: Matrix4): void => {
-      const g = part.geometry.toNonIndexed();
+    const cells = new Map<
+      Material,
+      Map<string, { near: BufferGeometry[]; far: BufferGeometry[] }>
+    >();
+    const put = (part: Part, frame: Matrix4, geometry: BufferGeometry): BufferGeometry => {
+      /* A copy either way: `toNonIndexed` hands an unindexed shape back as itself. */
+      const g = geometry.index === null ? geometry.clone() : geometry.toNonIndexed();
       g.applyMatrix4(frame.clone().multiply(part.local));
       if (part.colour) {
         const c = new Color(part.colour);
@@ -389,9 +487,19 @@ export function StreetFurniture({
         for (let i = 0; i < n; i += 1) colours.set([c.r, c.g, c.b], i * 3);
         g.setAttribute('color', new BufferAttribute(colours, 3));
       }
-      const list = byMaterial.get(part.material) ?? [];
-      list.push(g);
-      byMaterial.set(part.material, list);
+      return g;
+    };
+    /* A piece goes whole into the square it stands in, so no bench is half plain. */
+    const add = (part: Part, frame: Matrix4, x: number, z: number): void => {
+      const byCell =
+        cells.get(part.material) ??
+        new Map<string, { near: BufferGeometry[]; far: BufferGeometry[] }>();
+      cells.set(part.material, byCell);
+      const key = `${String(Math.floor(x / LEVEL_TILE_M))}:${String(Math.floor(z / LEVEL_TILE_M))}`;
+      const cell = byCell.get(key) ?? { near: [], far: [] };
+      byCell.set(key, cell);
+      cell.near.push(put(part, frame, part.geometry));
+      cell.far.push(put(part, frame, PLAIN.get(part.geometry) ?? part.geometry));
     };
     for (const p of pieces) {
       const kmh = ROAD_CLASSES[p.classId].speedKmh;
@@ -405,29 +513,52 @@ export function StreetFurniture({
       const turned =
         p.kind === 'sign'
           ? frame.clone().multiply(new Matrix4().makeRotationY(Math.PI / 2))
-          : frame;
-      for (const part of partsOf(p.kind, face)) add(part, turned);
+          : p.kind === 'tree'
+            ? /* One tree, turned: no two on a street hold their limbs out alike. */
+              frame
+                .clone()
+                .multiply(new Matrix4().makeRotationY(hash2(p.at.x, p.at.z) * Math.PI * 2))
+            : frame;
+      for (const part of partsOf(p.kind, face, winter)) add(part, turned, p.at.x, p.at.z);
     }
-    for (const spot of lamps) for (const { part, frame } of lampParts(spot, lens)) add(part, frame);
+    for (const spot of lamps)
+      for (const { part, frame } of lampParts(spot, lens))
+        add(part, frame, spot.foot.x, spot.foot.z);
     const identity = new Matrix4();
-    for (const part of extra) add(part, identity);
-    return [...byMaterial.entries()].map(([material, list]) => {
-      const geometry = mergeGeometries(list) ?? new BufferGeometry();
-      for (const g of list) g.dispose();
-      const tiles = tileGeometry(geometry, MERGED_TILES.tileM, MERGED_TILES.wholeUnder);
-      return { material, tiles };
-    });
-  }, [pieces, lamps, lens, extra]);
+    const middle = new Vector3();
+    for (const part of extra) {
+      part.geometry.computeBoundingBox();
+      part.geometry.boundingBox?.getCenter(middle).applyMatrix4(part.local);
+      add(part, identity, middle.x, middle.z);
+    }
+    return [...cells.entries()].map(([material, byCell]) => ({
+      material,
+      tiles: [...byCell.values()].map(({ near, far }): LevelTile => ({
+        near: welded(near),
+        far: welded(far),
+      })),
+    }));
+  }, [pieces, lamps, lens, extra, winter]);
   useEffect(
     () => () => {
-      for (const { tiles } of merged) for (const tile of tiles) tile.dispose();
+      for (const { tiles } of merged)
+        for (const tile of tiles) {
+          tile.near.dispose();
+          tile.far.dispose();
+        }
     },
     [merged],
   );
   return (
     <group>
       {merged.map(({ material, tiles }) => (
-        <TileBatch key={material.id} tiles={tiles} material={material} castShadow receiveShadow />
+        <LevelTileBatch
+          key={material.id}
+          tiles={tiles}
+          material={material}
+          castShadow
+          receiveShadow
+        />
       ))}
     </group>
   );

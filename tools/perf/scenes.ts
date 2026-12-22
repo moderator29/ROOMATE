@@ -26,16 +26,31 @@ export const PERF_SCENES: readonly PerfScene[] = [
   { id: 'flat', label: 'Flat 3B, the opening', kind: 'interior', query: '', ci: true },
   {
     id: 'street-day',
+    /* The stand every number since 20 December was taken from, on the road by the counter. */
     label: 'Market Row by the corner shop, 11:00',
     kind: 'outdoor',
-    query: 'at=corner-shop&hour=11',
+    query: 'at=spot:-32.054:20.05:180&hour=11',
     ci: true,
   },
   {
     id: 'street-night',
     label: 'Market Row by the corner shop, 22:00',
     kind: 'outdoor',
-    query: 'at=corner-shop&hour=22',
+    query: 'at=spot:-32.054:20.05:180&hour=22',
+    ci: false,
+  },
+  {
+    id: 'row-day',
+    label: 'Market Row from the arrival, along the shops, 12:00',
+    kind: 'outdoor',
+    query: 'at=row&hour=12',
+    ci: false,
+  },
+  {
+    id: 'row-night',
+    label: 'Market Row from the arrival, along the shops, 22:00',
+    kind: 'outdoor',
+    query: 'at=row&hour=22',
     ci: false,
   },
   {

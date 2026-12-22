@@ -12,6 +12,7 @@
 
 import { coins } from './money.js';
 import { PROPS } from './palette.js';
+import { clipMinutes } from './handheld/flows.js';
 import type { ObjectKind } from './apartment/types.js';
 import type { NeedKey } from './needs.js';
 import type { PoseBone } from './stage.js';
@@ -29,6 +30,8 @@ export type InteractionVerb =
   | 'cook'
   | 'eat'
   | 'raid'
+  /** A drink in the paw: the bottle out of the fridge (`handheld/flows.ts`). */
+  | 'drink'
   | 'wash'
   | 'brew'
   | 'sleep'
@@ -533,6 +536,10 @@ export const REST = {
     stoolM: 0.45,
     footrestM: 0.28,
     doorHandleM: 0.62,
+    /** A bar drunk at from a `stoolM` stool. */
+    barM: 0.7,
+    coffeeTableM: 0.28,
+    sideTableM: 0.4,
   },
   /** The least gap between two raccoons sharing one piece of furniture. */
   seatGap: 0.8,
@@ -956,6 +963,23 @@ export const INTERACTIONS: readonly InteractionDef[] = [
     cleanlinessDelta: -3,
     anim: 'reach',
   },
+  /*
+   * A bottle of water, drunk properly: taken, opened, tipped, swallowed,
+   * capped, put back (`drink-bottle`). Its length is its clip's; the sim
+   * may make it the one that goes down the wrong way (`HANDHELD_FLOWS`).
+   */
+  {
+    id: 'fridge-water',
+    tag: 'Drink Water',
+    verb: 'drink',
+    label: 'Cold water, straight from the bottle.',
+    kinds: ['fridge'],
+    durationMinutes: clipMinutes('drink-bottle'),
+    needDeltas: { hunger: 3, energy: 4, sanity: 3 },
+    moneyDelta: 0,
+    cleanlinessDelta: 0,
+    anim: 'eat',
+  },
   {
     id: 'fridge-open',
     tag: 'Open Fridge',
@@ -994,6 +1018,19 @@ export const INTERACTIONS: readonly InteractionDef[] = [
     cleanlinessDelta: 14,
     anim: 'scrub',
     chore: true,
+  },
+  /* A mug of tea drunk standing at the kettle, blown on first or regretted (`HANDHELD_FLOWS`). */
+  {
+    id: 'kettle-tea',
+    tag: 'Drink Tea',
+    verb: 'drink',
+    label: 'A mug of tea. Blow on it first.',
+    kinds: ['kettle'],
+    durationMinutes: clipMinutes('sip-mug'),
+    needDeltas: { energy: 6, sanity: 5, hunger: 1 },
+    moneyDelta: 0,
+    cleanlinessDelta: 0,
+    anim: 'eat',
   },
   {
     id: 'make-coffee',
@@ -1990,6 +2027,7 @@ export const VERB_LABEL: Readonly<Record<InteractionVerb, string>> = {
   cook: 'Cook',
   eat: 'Eat',
   raid: 'Raid',
+  drink: 'Drink',
   wash: 'Wash up',
   brew: 'Brew',
   sleep: 'Sleep',

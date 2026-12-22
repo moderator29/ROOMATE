@@ -170,7 +170,7 @@ export const FLOOR = {
   tile: 0.5,
   jointWidth: 0.018,
   /** Joint colours, barely darker than the floor so it reads as one surface. */
-  boardJoint: '#b2865f',
+  boardJoint: '#a4968a',
   tileJoint: '#c6c4b2',
   /** The side of the slab and the dark line along its top edge. */
   slabSide: '#9a7450',

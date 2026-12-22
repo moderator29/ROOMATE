@@ -154,19 +154,35 @@
    *           anything that travels
    *   spring  a small overshoot, kept for the earned thing only
    */
-  --rm-dur-press: 80ms;
+  /*
+   * One language with the HUD (ruling of 22 December). A key answers in
+   * `press`; a state changes in `fast`; a panel comes in over `enter` and
+   * goes out over `exit`, and out is always quicker than in. A full-height
+   * sheet may take the `-tall` pair. `base` and `slow` are for a thing that
+   * moves where it stands; `scene` is one place to another, `reveal` a place
+   * shown for the first time.
+   */
+  --rm-dur-press: 90ms;
   --rm-dur-fast: 140ms;
   --rm-dur-base: 220ms;
+  --rm-dur-enter: 260ms;
+  --rm-dur-exit: 180ms;
+  --rm-dur-enter-tall: 360ms;
+  --rm-dur-exit-tall: 240ms;
   --rm-dur-slow: 360ms;
-  --rm-dur-scene: 600ms;
+  --rm-dur-scene: 520ms;
+  --rm-dur-reveal: 760ms;
   --rm-dur-spin: 800ms;
   --rm-dur-run: 1200ms;
   --rm-dur-breathe: 1400ms;
   --rm-stagger: 40ms;
-  --rm-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --rm-ease-in: cubic-bezier(0.5, 0, 0.9, 0.3);
+  --rm-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --rm-ease-in: cubic-bezier(0.55, 0, 0.75, 0.2);
   --rm-ease-move: cubic-bezier(0.45, 0, 0.2, 1);
   --rm-ease-spring: cubic-bezier(0.34, 1.4, 0.5, 1);
+
+  /* What always stands over the live game: ink the room still shows through. */
+  --rm-surface-over: color-mix(in srgb, var(--rm-ink-900) 74%, transparent);
 }
 
 /* ---------- Roles on daylight: the default ground ---------- */
@@ -263,8 +279,13 @@
     --rm-dur-press: 0ms;
     --rm-dur-fast: 0ms;
     --rm-dur-base: 0ms;
+    --rm-dur-enter: 0ms;
+    --rm-dur-exit: 0ms;
+    --rm-dur-enter-tall: 0ms;
+    --rm-dur-exit-tall: 0ms;
     --rm-dur-slow: 0ms;
     --rm-dur-scene: 0ms;
+    --rm-dur-reveal: 0ms;
     --rm-stagger: 0ms;
   }
 }
@@ -273,7 +294,12 @@ html[data-motion='reduced'] {
   --rm-dur-press: 0ms;
   --rm-dur-fast: 0ms;
   --rm-dur-base: 0ms;
+  --rm-dur-enter: 0ms;
+  --rm-dur-exit: 0ms;
+  --rm-dur-enter-tall: 0ms;
+  --rm-dur-exit-tall: 0ms;
   --rm-dur-slow: 0ms;
   --rm-dur-scene: 0ms;
+  --rm-dur-reveal: 0ms;
   --rm-stagger: 0ms;
 }

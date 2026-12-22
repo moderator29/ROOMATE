@@ -23,6 +23,7 @@ import { release, reserve, reserveShared, sweepReservations } from './rooms/rese
 import { RedisPresence } from '@colyseus/redis-presence';
 import { RedisDriver } from '@colyseus/redis-driver';
 import { resetTicks, tickReport } from './rooms/tickStats.js';
+import { drain, isDraining, liveCounts } from './rooms/live.js';
 import { STARTER_PURSE_RULES } from '@roomate/sim';
 import { CoinDesk, supabaseLinkFrom } from './rooms/coin.js';
 import { purseRoutes } from './purse/routes.js';
@@ -46,6 +47,8 @@ const REDIS_URL = process.env['REDIS_URL'] ?? '';
 const SHARED = REDIS_URL !== '';
 const PUBLIC_ADDRESS = process.env['PUBLIC_ADDRESS'] ?? '';
 const PURSE_TOPIC = 'roomate:purse-changed';
+/** How often each process checks that the others are still there. */
+const DEAD_PROCESS_CHECK_MS = Number(process.env['DEAD_PROCESS_CHECK_MS'] ?? 15_000);
 const PROCESS_TAG = randomInt(1_000_000_000).toString(36);
 const ROOM_NAME = HOUSE_ROOM;
 
@@ -117,7 +120,8 @@ app.get('/health', (req, res) => {
       uptimeSeconds: Math.round(process.uptime()),
       at: new Date().toISOString(),
       // What THIS process holds, which with more than one is not the totals above.
-      here: { rooms: matchMaker.stats.local.roomCount, players: matchMaker.stats.local.ccu },
+      here: liveCounts(),
+      draining: isDraining(),
       // What a process is costing, for the load tool and for whoever is on call.
       tick: tickReport(),
       loopDelayMs: { mean: loopDelay.mean / 1e6, max: loopDelay.max / 1e6 },
@@ -236,6 +240,10 @@ app.post('/rooms', (req, res) => {
      * as the backstop for the race; this one exists so the player is told the
      * truth. 503 is the status the client maps to "the building is full".
      */
+    if (isDraining()) {
+      res.status(503).json({ error: 'This server is restarting. Try again in a moment.' });
+      return;
+    }
     const housesNow = await matchMaker.query({ name: ROOM_NAME });
     if (housesNow.length >= MAX_ROOMS) {
       res.status(503).json({ error: 'The building is full. Try again in a minute.' });
@@ -320,6 +328,19 @@ app.get('/rooms/:code', (req, res) => {
     if (!room) {
       res.status(404).json({ error: 'No house with that code.' });
       return;
+    }
+    /*
+     * With more than one process the listing can name a flat whose process
+     * has died. Asking that process whether it is there clears its rooms out
+     * if it is not, so a dead flat is "no house with that code" and not a
+     * door that never opens.
+     */
+    if (SHARED && room.processId !== undefined && room.processId !== matchMaker.processId) {
+      const alive: unknown = await matchMaker.healthCheckProcessId(room.processId);
+      if (alive === false) {
+        res.status(404).json({ error: 'No house with that code.' });
+        return;
+      }
     }
     // `taken` lets a joining player's picker default to a raccoon nobody in
     // the flat is wearing, so two devices do not show one character
@@ -480,8 +501,36 @@ gameServer
     process.exit(1);
   });
 
+/**
+ * Stopping, for a deploy or a restart.
+ *
+ * First a drain: this process opens no more rooms and tells the players in
+ * the ones it has how long they have (`DRAIN_SECONDS`, 15 unless set). When
+ * the rooms are empty or the time is up, the server shuts down. Nothing a
+ * player owns is in a room, so what they lose is their place in it; they
+ * rejoin by code. A second signal skips the wait.
+ */
+const DRAIN_SECONDS = Number(process.env['DRAIN_SECONDS'] ?? 15);
+let stopping = false;
 for (const signal of ['SIGTERM', 'SIGINT'] as const) {
   process.on(signal, () => {
-    void gameServer.gracefullyShutdown().then(() => process.exit(0));
+    if (stopping) process.exit(0);
+    stopping = true;
+    const seconds = Number.isFinite(DRAIN_SECONDS) && DRAIN_SECONDS >= 0 ? DRAIN_SECONDS : 15;
+    void drain(seconds)
+      .then(() => gameServer.gracefullyShutdown())
+      .then(() => process.exit(0));
   });
+}
+
+/*
+ * With more than one process, one that dies without a word leaves its rooms
+ * in the shared listing. Each process checks the others now and then and
+ * clears out what a dead one left, so a code does not point at a flat that
+ * no longer exists for long.
+ */
+if (SHARED) {
+  setInterval(() => {
+    void matchMaker.healthCheckAllProcesses().catch(() => undefined);
+  }, DEAD_PROCESS_CHECK_MS).unref();
 }

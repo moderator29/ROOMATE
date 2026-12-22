@@ -592,16 +592,14 @@ export interface SeenChore {
   readonly choreId: string;
   /** The thing they held to do it: the reason on the ledger line. */
   readonly objectId: string;
-  /** One per chore, flat and sim day: the same for every tick that reports it. */
-  readonly key: string;
 }
 
 /**
  * Pay the wage for a chore the room saw done.
  *
- * Once for its key, which the room builds from the chore, the flat and the
- * sim day, so a chore pays once a day however long the player stands there
- * and however many ticks report it. The amount is the economy's chore wage;
+ * Once per chore per day of the player's own purse calendar (`purseClock`),
+ * whichever flat it was done in: a player in two flats on one day is paid
+ * for the dishes once, not once in each. The amount is the economy's chore wage;
  * nothing the client sent is in scope. Null means nothing was paid.
  */
 export function decideSeenChore(
@@ -609,7 +607,9 @@ export function decideSeenChore(
   chore: SeenChore,
   now: number,
 ): Decision<PurseEntry | null> {
-  const onceKey = `chore:${chore.key}`;
+  const day = purseClock(record, now).day;
+  const key = `${chore.choreId}:day-${String(day)}`;
+  const onceKey = `chore:${key}`;
   if (record.onceKeys.includes(onceKey)) return { answer: null };
   if (earnedLastHour(record, now) + PURSE.choreWage > PURSE_SERVER.earnPerHourMinor) {
     return { answer: null };
@@ -625,7 +625,7 @@ export function decideSeenChore(
   const next = adopt(
     record,
     { wallet: paid.wallet, onceKey },
-    { intentId: `seen-${chore.key}`, type: 'chore', id: chore.choreId, count: 1 },
+    { intentId: `seen-${key}`, type: 'chore', id: chore.choreId, count: 1 },
     now,
   );
   return { answer: lastEntry(next) ?? null, next };

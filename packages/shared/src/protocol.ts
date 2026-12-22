@@ -1033,6 +1033,8 @@ export const CLIENT_MESSAGE = {
 export const SERVER_MESSAGE = {
   simEvents: 'simEvents',
   toast: 'toast',
+  /** The server process is stopping: `{ inSeconds }`. Rejoin by code afterwards. */
+  closing: 'closing',
   pong: 'pong',
   /** A social intent the server would not carry out, and why. */
   socialRefused: 'socialRefused',
@@ -1193,6 +1195,13 @@ export const simEventSchema = z.discriminatedUnion('kind', [
 export type SimEvent = z.infer<typeof simEventSchema>;
 
 /** A short friendly line for the player, shown as a toast. */
+/**
+ * The server process holding this room is about to stop, for a deploy.
+ * Nothing the player owns is in the room; they rejoin by its code after.
+ */
+export const closingSchema = z.object({ inSeconds: z.number().int().nonnegative() });
+export type Closing = z.infer<typeof closingSchema>;
+
 export const toastSchema = z.object({
   text: z.string().min(1).max(120),
   tone: z.enum(['info', 'good', 'bad']),

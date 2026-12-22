@@ -78,6 +78,7 @@ import {
   type ClaimIntent,
   type ChoreDone,
   type ClaimResult,
+  type Closing,
   type HoldEnded,
   SERVER_MESSAGE,
   coinSendIntentSchema,
@@ -143,6 +144,7 @@ import {
 } from '@roomate/shared';
 import { HoldState, HouseState, PlayerState } from './schema.js';
 import { noteTick } from './tickStats.js';
+import { isDraining, roomClosed, roomOpened } from './live.js';
 import {
   NO_HOLDS,
   claimHold,
@@ -453,8 +455,23 @@ export class HouseRoom extends Room<{ state: HouseState }> {
   /** When each session last moved their microphone switch. */
   readonly #lastMic = new Map<string, number>();
 
+  /** For `live.ts`: how many sockets are connected to this room. */
+  get connected(): number {
+    return this.clients.length;
+  }
+
+  /** For `live.ts`: the process is stopping. Tell everybody, and let nobody else in. */
+  closing(inSeconds: number): void {
+    void this.lock();
+    const notice: Closing = { inSeconds };
+    this.broadcast(SERVER_MESSAGE.closing, notice);
+  }
+
   override async onCreate(options: unknown): Promise<void> {
+    // A process on its way out opens nothing new: its rooms would die with it.
+    if (isDraining()) throw new BuildingFull();
     const code = await this.admit(options);
+    roomOpened(this);
     this.state.code = code;
     this.#code = code;
     if (this.isFlat) {
@@ -1331,8 +1348,8 @@ export class HouseRoom extends Room<{ state: HouseState }> {
    *
    * The server watched it: the player held the thing, settled, without a
    * break, for the chore's own duration on the room's clock. That is what
-   * the wage is paid for, once for that chore in this flat on this sim day,
-   * through the purse. The holder is told either way.
+   * the wage is paid for, once for that chore on that day of the player's
+   * own purse calendar, through the purse. The holder is told either way.
    */
   #finishChores(): void {
     if (this.#watched.size === 0) return;
@@ -1346,14 +1363,12 @@ export class HouseRoom extends Room<{ state: HouseState }> {
 
   async #payChore(watch: WatchedChore): Promise<void> {
     const purseId = this.#purseIds.get(watch.by);
-    const day = this.#today().day;
     let amountMinor = 0;
-    if (purseId !== undefined && this.#code !== null) {
+    if (purseId !== undefined) {
       try {
         const entry = await this.#purse.seenChore(purseId, {
           choreId: watch.choreId,
           objectId: watch.objectId,
-          key: `${watch.choreId}:${this.#code}:day-${String(day)}`,
         });
         amountMinor = entry?.amountMinor ?? 0;
       } catch (error) {
@@ -1575,6 +1590,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
   }
 
   override onDispose(): void {
+    roomClosed(this);
     this.#stopPurse?.();
     this.#stopPurse = null;
     // Pocket money for visits still open goes with the room.

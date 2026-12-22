@@ -19,6 +19,7 @@ import { placePeople, type PersonSpot } from '../districts/people.ts';
 import type { DistrictModule, DistrictSceneProps } from '../districts/types.ts';
 import { StageRaccoon } from '../recs/StageRaccoon.tsx';
 import { Resort, TERRACE_TOP } from './Resort.tsx';
+import { lightHour } from '../winter/light.ts';
 
 const R = LAKE_RESORT;
 const D = R.deck;
@@ -158,7 +159,7 @@ function terraceSpots(): PersonSpot[] {
 }
 
 function Scene({ minuteOfDay, viewer, raccoon }: DistrictSceneProps): React.JSX.Element {
-  const hours = minuteOfDay / 60;
+  const hours = lightHour(minuteOfDay / 60);
   const night = hours < 5.5 || hours > 20;
   const plantList = useMemo(() => lifted(plants()), []);
   const deckRef = useRef(useMemo(() => placePeople('stillwater-deck', deckSpots()), []));

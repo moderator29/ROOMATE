@@ -18,6 +18,7 @@ import { placePeople, type PersonSpot } from '../districts/people.ts';
 import type { DistrictModule, DistrictSceneProps } from '../districts/types.ts';
 import { StageRaccoon } from '../recs/StageRaccoon.tsx';
 import { DECK_Y, Park } from './Park.tsx';
+import { lightHour } from '../winter/light.ts';
 
 const P = PODIUM_PARK;
 const PD = P.podium;
@@ -195,7 +196,7 @@ function bedCells(): readonly (readonly [number, number, number])[] {
 }
 
 function Scene({ minuteOfDay, viewer, raccoon }: DistrictSceneProps): React.JSX.Element {
-  const hours = minuteOfDay / 60;
+  const hours = lightHour(minuteOfDay / 60);
   const night = hours < 5.5 || hours > 19.8;
   const plantList = useMemo(plants, []);
   const beds = useMemo(bedCells, []);

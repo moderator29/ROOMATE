@@ -6,6 +6,7 @@
  */
 
 import { LAMPS, WINTER } from '@roomate/content';
+import { winterAsked } from './season.ts';
 
 const ease = (t: number): number => {
   const c = Math.min(1, Math.max(0, t));
@@ -20,6 +21,16 @@ export function winterShift(hour: number): number {
   if (h < l.fullFrom) return l.shiftH * ease((h - l.rampFrom) / (l.fullFrom - l.rampFrom));
   if (h < l.holdTo) return l.shiftH;
   return l.shiftH * (1 - ease((h - l.holdTo) / (l.endAt - l.holdTo)));
+}
+
+/**
+ * The hour the light thinks it is, by season: what every place out of doors
+ * hands its sky, sun, lamps and windows. Never the clock itself: at six on a
+ * winter evening it is night on Market Row, and it must be night at the
+ * seaside too. People, trams and shops go by the clock.
+ */
+export function lightHour(clock: number, winter = winterAsked()): number {
+  return winter ? clock + winterShift(clock) : clock;
 }
 
 /** The sky the street is drawn under in winter: the light's hour, and the night at least as deep as that hour's. */

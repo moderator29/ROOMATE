@@ -183,7 +183,9 @@ async function main(): Promise<void> {
     for (const hour of hours) {
       if (district !== undefined) {
         const place = `district=${district}&view=${flag('view') ?? 'game'}&hour=${String(hour)}`;
-        await page.goto(`${baseUrl}/districts.html?${place}&freeze=1&tier=mid&panel=off`);
+        await page.goto(
+          `${baseUrl}/districts.html?${place}&season=summer&freeze=1&tier=mid&panel=off`,
+        );
         await page.waitForSelector('canvas', { timeout: 120_000 });
         await page.waitForTimeout(Number(flag('settle') ?? '20000'));
       }

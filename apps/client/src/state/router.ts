@@ -57,6 +57,8 @@ export function isRoute(value: string): value is Route {
 }
 
 function routeFromHash(): Route | null {
+  /* No address: a test, or a tool drawing screens outside a page. */
+  if (typeof window === 'undefined') return null;
   const raw = window.location.hash.replace(/^#\/?/, '');
   if (raw === '' || raw === 'boot') return null;
   return isRoute(raw) ? raw : null;
@@ -95,7 +97,8 @@ export interface RouterStore {
 }
 
 export const useRouter = create<RouterStore>((set, get) => ({
-  route: 'boot',
+  /* A link to a screen opens on that screen, with no start-up card first. */
+  route: initialRouteFromHash() ?? 'boot',
   direction: 'forward',
 
   go: (route) => {

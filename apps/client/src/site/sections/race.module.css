@@ -1,0 +1,215 @@
+/*
+ * The words on the hour's own ground, and the street edge to edge under
+ * them. The key lies on the road, inside the thumb's reach; it lets a
+ * scroll through, so nobody passing is held up.
+ */
+
+.race {
+  padding: 0;
+  overflow: clip;
+}
+
+.scene {
+  display: flex;
+  flex-direction: column;
+  height: 100svh;
+  min-height: 340px;
+}
+
+.words {
+  display: grid;
+  flex: none;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 0 48px;
+  padding: clamp(28px, 6svh, 72px) max(var(--site-gutter), env(safe-area-inset-right, 0px))
+    clamp(14px, 2.4svh, 26px) max(var(--site-gutter), env(safe-area-inset-left, 0px));
+}
+
+.head {
+  margin-bottom: 0;
+}
+
+/* The slogan, once it has been earned: the largest thing on the screen, in the headline's two lines. */
+.motto h2 {
+  font-size: min(var(--site-t-title), 10.8vw);
+  white-space: nowrap;
+}
+
+.motto h2 > :nth-child(3)::after {
+  content: '\A';
+  white-space: pre;
+}
+
+.told {
+  grid-column: 1;
+  min-height: calc(var(--site-t-lede) * 2.8);
+  margin-top: 8px;
+}
+
+.told p {
+  margin: 0;
+  color: var(--site-ink);
+  font-size: var(--site-t-lede);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.told strong {
+  font-size: min(1em, 4.05vw);
+  white-space: nowrap;
+  display: block;
+  font-weight: 800;
+}
+
+.clocks {
+  display: flex;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  gap: 28px;
+  margin: 0;
+}
+
+.clocks dt {
+  color: var(--site-ink-soft);
+  font-size: 0.9375rem;
+  font-weight: 650;
+}
+
+.clocks dd {
+  margin: 0;
+  font-size: clamp(1.75rem, 3.4vw, 3rem);
+  font-stretch: var(--site-wide);
+  font-variant-numeric: tabular-nums;
+  font-weight: 850;
+  line-height: 1.05;
+}
+
+.street {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: 50% 100% / cover no-repeat;
+}
+
+/* Asked for one screen before it is reached, not with the page. */
+.near {
+  background-image: url('/media/landing/race/still-wide.webp');
+}
+
+.canvas {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+
+.drawn {
+  opacity: 1;
+}
+
+.key {
+  composes: press from '../keys.module.css';
+  position: absolute;
+  bottom: 22px;
+  left: max(var(--site-gutter), env(safe-area-inset-left, 0px));
+  min-width: 220px;
+  min-height: 60px;
+  padding: 0 28px;
+  border-radius: 999px;
+  background: var(--site-snow);
+  box-shadow:
+    0 5px 0 var(--site-snow-shade),
+    0 14px 22px -8px color-mix(in srgb, var(--site-ink) 60%, transparent);
+  color: var(--site-ink);
+  font-family: var(--site-font-display);
+  font-size: 1.1875rem;
+  font-weight: 750;
+  text-align: center;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-touch-callout: none;
+  transition:
+    transform var(--motion-press) var(--ease-smooth),
+    box-shadow var(--motion-press) var(--ease-smooth);
+}
+
+.key:active,
+.down {
+  box-shadow:
+    0 1px 0 var(--site-snow-shade),
+    0 6px 12px -6px color-mix(in srgb, var(--site-ink) 60%, transparent);
+  transform: translateY(4px);
+}
+
+@media (hover: hover) {
+  .key:hover {
+    background: var(--site-pearl-light);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .canvas {
+    transition: opacity var(--motion-smooth) var(--ease-smooth);
+  }
+
+  .told p {
+    animation: said var(--motion-smooth) var(--ease-enter);
+  }
+}
+
+@keyframes said {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .words {
+    grid-template-columns: 1fr;
+    padding-top: clamp(24px, 4.4svh, 60px);
+    padding-bottom: 12px;
+  }
+
+  .clocks {
+    grid-row: auto;
+    grid-column: 1;
+    gap: 34px;
+    margin-top: 6px;
+  }
+
+  .clocks > div {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  .clocks dd {
+    font-size: 1.625rem;
+  }
+
+  .near {
+    background-image: url('/media/landing/race/still-tall.webp');
+  }
+
+  .key {
+    right: var(--site-gutter);
+    bottom: calc(var(--site-dock) - 8px);
+    min-height: 56px;
+    margin-inline: auto;
+  }
+}
+
+@media (max-height: 480px) and (orientation: landscape) {
+  .words {
+    padding-block: 14px 8px;
+  }
+
+  .told {
+    min-height: 0;
+    margin-top: 2px;
+  }
+}

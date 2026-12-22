@@ -44,6 +44,22 @@ export const FLAT = {
 export const RENT_COINS = 1200;
 
 /** One rent jar, and nobody but the player reaching for it: how the game works. */
+/** Eleven in the morning. The slogan, as something a thumb finds out for itself. */
+export const SHOP_RUN = {
+  title: 'He only went for eggs.',
+  lede: 'He is walking home. You could hurry him.',
+  him: 'Him',
+  her: 'The Boss Lady',
+  hold: 'Hold to hurry',
+  again: 'Go again',
+  walked: (time: string): string => `Walked. ${time}. All the eggs.`,
+  nearly: (time: string): string => `Hurried a bit. ${time}. All the eggs, just.`,
+  hurried: (time: string): string => `Hurried. ${time}. No eggs.`,
+  /** For anybody who hears the page: what the picture shows. */
+  scene:
+    'The Freeloader carries a tall armful of shopping home along Market Row, from The Late Shelf to Number 14. The Boss Lady walks behind him.',
+} as const;
+
 export const TOGETHER = {
   /** On the jar. */
   jar: 'RENT',

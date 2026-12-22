@@ -895,11 +895,11 @@ export function greenPlumes(winter: boolean): readonly Plume[] {
   const [cx, cz] = GREEN_CAFE.counter.at;
   const [sx, sz] = GREEN_CAFE.stove.at;
   const steam = (x: number, z: number, y: number, more: Partial<Plume> = {}): void => {
-    const soft = { puffs: 5, life: 2.4, rise: 0.55, size: 0.16, thick: 0.3 };
+    const soft = { puffs: 6, life: 2.6, rise: 0.6, size: 0.2, thick: 0.5 };
     out.push({ ...h.world(x, z), y: b.floor + y, ...soft, ...more });
   };
-  steam(cx + 1.45, cz, 1.58, { puffs: 9, life: 3.2, rise: 1.1, size: 0.42, thick: 0.42 });
-  steam(sx - 0.1, sz + 0.06, 1.1, { puffs: 7, rise: 0.8, size: 0.26, thick: 0.4 });
+  steam(cx + 1.52, cz, 1.58, { puffs: 12, life: 3.6, rise: 1.7, size: 0.5, thick: 0.6 });
+  steam(sx - 0.1, sz + 0.06, 1.1, { puffs: 9, rise: 1, size: 0.3, thick: 0.5 });
   for (const table of GREEN_CAFE_TABLES) {
     (['left', 'right'] as const).forEach((side, i) => {
       if (table.taken[i] !== true) return;

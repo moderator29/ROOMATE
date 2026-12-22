@@ -347,6 +347,9 @@ export function greenMaterials(winter: boolean): GreenMaterials {
   });
   const signs = bareOfSnow(new MeshStandardMaterial({ map: signTexture(winter), roughness: 0.62 }));
   signs.emissiveMap = signs.map;
+  /* A honey-coloured wood: the set it is cut from is a dark one. */
+  const honey = wearing('planks', '#ffe9c4', 0.6, 0.9);
+  honey.color.multiplyScalar(1.75);
   const glass = new MeshStandardMaterial({
     color: '#bcd2cd',
     roughness: 0.06,
@@ -374,7 +377,7 @@ export function greenMaterials(winter: boolean): GreenMaterials {
       ),
       'hall',
     ),
-    hallPlanks: keepRoomLight(bareOfSnow(wearing('planks', '#f0d9b4', 0.62, 0.9)), 'planks'),
+    hallPlanks: keepRoomLight(bareOfSnow(honey), 'planks'),
     hallMetal: keepRoomLight(
       bareOfSnow(
         new MeshStandardMaterial({ vertexColors: true, roughness: 0.28, metalness: 0.85 }),

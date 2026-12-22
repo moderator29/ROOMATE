@@ -12,13 +12,13 @@ import { house } from './greenPlan.ts';
 
 const FLOOR = GREEN_PLAN.boathouse.floor;
 /** Candela by day and after dark, and how far each reaches, metres. */
-const LAMPS = { day: 9, night: 15, reach: 9 } as const;
-const FIRE = { bright: 5, reach: 5 } as const;
+const LAMPS = { day: 17, night: 22, reach: 10 } as const;
+const FIRE = { bright: 8, reach: 6 } as const;
 
 export function CafeLight({ night }: { readonly night: number }): React.JSX.Element {
   const fire = useRef<PointLight>(null);
   const h = house();
-  const lamps = h.world(-0.2, -6.9);
+  const lamps = h.world(0, -5.9);
   const [sx, sz] = GREEN_CAFE.stove.at;
   const stove = h.world(sx - 0.1, sz + 0.95);
   useFrame(({ clock }) => {

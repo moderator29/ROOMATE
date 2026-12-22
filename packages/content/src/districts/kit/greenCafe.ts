@@ -21,7 +21,7 @@ export interface CafeTable {
 
 export const GREEN_CAFE = {
   /** Where the room is judged from: a few steps in, looking down it to the stove. */
-  entry: { at: [-0.25, -5], look: Math.PI - 0.24 },
+  entry: { at: [-0.4, -5], look: Math.PI - 0.3 },
   /** The windows in the wall behind the counter: middles, width, sill and height. */
   backWindows: { x: [-2.55, -0.85, 0.85], width: 1.44, sill: 0.96, height: 1.72 },
   /** The counter stops short of the left wall: the keeper's way round. */
@@ -35,11 +35,21 @@ export const GREEN_CAFE = {
     [-1.9, -8.95],
     [-0.1, -8.95],
   ],
-  beams: { at: [-1.7, -4.4, -7.1, -9.7], menu: -9.7 },
+  beams: [-1.7, -4.4, -7.1, -9.7],
   /** Tub number four, retired, on ropes from the roof. */
   tub: { at: [1.35, -8.2], hangs: 2.72 },
   /** The one dry biscuit, under glass: metres right of the counter's middle. */
-  dryOne: 0.62,
+  dryOne: 0.86,
+  /** The runner from the doors to the counter, and the menu standing at the end of it. */
+  runner: { x: 0.12, from: -0.75, to: -8.3, width: 1.25 },
+  menu: { at: [1.28, -8.3], turn: -0.32 },
+  /** Wet feet, from the doors to the stove. */
+  trail: [
+    [0.3, -1],
+    [0.5, -3.4],
+    [0.7, -5.4],
+    [2, -7.9],
+  ],
   /** Biscuits pegged out to dry over the stove. */
   line: { from: [1.2, -9.55], to: [3.8, -9], height: 1.98, pegged: 8 },
   /** Boots drying on the hearth, a pair each. */
@@ -56,7 +66,7 @@ export const GREEN_CAFE = {
 export const GREEN_CAFE_TABLES: readonly CafeTable[] = [
   { id: 'counter', at: [-1.35, -7], turn: 0.35, taken: [true, true] },
   { id: 'stove', at: [1.55, -6.75], turn: -0.5, taken: [false, true] },
-  { id: 'lake', at: [-2.95, -4.5], turn: 0.1, taken: [false, true] },
+  { id: 'lake', at: [-1.95, -4.35], turn: 1.25, taken: [false, true] },
   { id: 'park', at: [2.95, -4.2], turn: -0.1, taken: [true, true] },
   { id: 'door-left', at: [-2.9, -1.75], turn: 0, taken: [false, true] },
   { id: 'door-right', at: [2.9, -1.75], turn: 0, taken: [true, false] },

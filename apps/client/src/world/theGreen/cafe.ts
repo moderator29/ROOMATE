@@ -109,7 +109,7 @@ function shell(kit: Kit): void {
     const [cx, cy] = half(0.02);
     kit.hallPlanks.add(slab(deep, 0.03, slope, s * B.pitch, cx, cy, mid), P.pale);
     const [rx, ry] = half(0.11);
-    for (const z of [...C.beams.at, -3.05, -5.75, -8.4])
+    for (const z of [...C.beams, -3.05, -5.75, -8.4])
       kit.hallPlanks.add(slab(0.1, 0.16, slope, s * B.pitch, rx, ry, z), P.oak);
     /* The dado carries on round the two ends, open at the doors. */
     for (const [z, from] of [
@@ -118,7 +118,7 @@ function shell(kit: Kit): void {
     ] as const)
       kit.hall.box([(s * (W + from)) / 2, Y + 0.29, z], [W - from, 0.58, 0.03], P.green);
   }
-  for (const z of C.beams.at) {
+  for (const z of C.beams) {
     kit.hallPlanks.box([0, Y + B.eaves - 0.12, z], [W * 2, 0.2, 0.18], P.oak);
     for (const s of [-1, 1] as const)
       kit.hallPlanks.add(
@@ -325,15 +325,15 @@ function pastryCase(kit: Kit, x: number, z: number, top: number): void {
         [-0.07, 0],
         [0.02, 0.05],
       ] as const) {
-        const ring = new TorusGeometry(0.052, 0.03, 9, 18).rotateX(Math.PI / 2);
+        const ring = new TorusGeometry(0.052, 0.03, 7, 13).rotateX(Math.PI / 2);
         kit.hall.add(ring.translate(px, top + 0.072 + dy, z + dz), P.crust);
-        const ice = new TorusGeometry(0.052, 0.027, 8, 18).rotateX(Math.PI / 2);
+        const ice = new TorusGeometry(0.052, 0.027, 6, 13).rotateX(Math.PI / 2);
         kit.hall.add(ice.translate(px, top + 0.082 + dy, z + dz), k === 2 ? P.cocoa : P.icing);
       }
     } else {
       /* Buns with a cap of cream. */
       for (const dz of [0.1, -0.07]) {
-        const bun = new SphereGeometry(0.078, 14, 9).scale(1, 0.72, 1);
+        const bun = new SphereGeometry(0.078, 11, 7).scale(1, 0.72, 1);
         kit.hall.add(bun.translate(px, top + 0.085, z + dz), P.bun);
         kit.hall.add(new SphereGeometry(0.03, 9, 6).translate(px, top + 0.14, z + dz), P.cream);
       }
@@ -484,9 +484,9 @@ function counter(kit: Kit): void {
   kit.hallMetal.box([cx, Y + 0.14, cz + depth / 2 + 0.04], [width - 0.1, 0.025, 0.025], P.brass);
   kit.hallPlanks.box([cx, top - 0.03, cz], [width + 0.1, 0.06, depth + 0.08], P.top);
   contact(kit, cx, cz, width, depth, 0.32);
-  pastryCase(kit, cx - 0.5, cz + 0.02, top);
+  pastryCase(kit, cx - 0.15, cz + 0.02, top);
   dryOne(kit, cx + C.dryOne, cz + 0.04, top);
-  urn(kit, cx + 1.45, cz - 0.02, top);
+  urn(kit, cx + 1.52, cz - 0.02, top);
   till(kit, cx - 1.62, cz, top);
   /* Cups waiting, stacked by the urn. */
   for (let k = 0; k < 5; k++) {
@@ -500,7 +500,7 @@ function counter(kit: Kit): void {
           [0.045, 0.07],
           [0.04, 0.02],
         ],
-        [cx + 1.03 + (k % 2) * 0.1, top + s * 0.045, cz - 0.24 + k * 0.05],
+        [cx + 1.13 + (k % 2) * 0.1, top + s * 0.045, cz - 0.24 + k * 0.05],
         k % 2 === 0 ? P.china : P.mint,
         12,
       );
@@ -518,10 +518,74 @@ function counter(kit: Kit): void {
     kit.glass.add(jar.translate(x, shelf + tall / 2, back));
     disc(kit.hall, 0.06, 0.035, [x, shelf + tall + 0.017, back], k % 3 === 0 ? P.red : P.oak, 14);
   }
-  /* The menu, on the beam over the counter. */
-  const menu = C.beams.menu + 0.12;
-  kit.hallPlanks.box([cx - 0.35, Y + 2.86, menu], [1.62, 0.86, 0.04], P.darkOak);
-  kit.signs.quad([cx - 0.35, Y + 2.86, menu + 0.025], 1.5, 0.75, 0, SIGN_UV.menu);
+}
+
+/** The menu, chalked on a board that stands where the queue would. */
+function menuBoard(kit: Kit): void {
+  const [x, z] = C.menu.at;
+  const turn = C.menu.turn;
+  const out = (d: number): readonly [number, number] => [
+    x + Math.sin(turn) * d,
+    z + Math.cos(turn) * d,
+  ];
+  const [fx, fz] = out(0.03);
+  const [sx, sz] = out(0.052);
+  kit.hall.box([x, Y + 0.56, z], [0.8, 0.92, 0.04], P.oak, turn);
+  kit.signs.quad([fx, Y + 0.56, fz], 0.7, 0.8, turn, SIGN_UV.menu);
+  kit.hall.box([sx, Y + 0.13, sz], [0.8, 0.03, 0.05], P.oak, turn);
+  for (const s of [-1, 1] as const) {
+    const lx = x + Math.cos(turn) * s * 0.37;
+    const lz = z - Math.sin(turn) * s * 0.37;
+    kit.hall.box([lx, Y + 0.06, lz], [0.05, 0.12, 0.05], P.oak, turn);
+    rod(
+      kit.hall,
+      [lx, Y + 0.95, lz],
+      [lx - Math.sin(turn) * 0.34, Y, lz - Math.cos(turn) * 0.34],
+      0.018,
+      P.oak,
+      6,
+    );
+  }
+  contact(kit, x, z - 0.12, 0.7, 0.3, 0.16);
+}
+
+/** A striped runner, and the wet feet that ignored it. */
+function floor(kit: Kit): void {
+  const { x, from, to, width } = C.runner;
+  const rows = Math.round((from - to) / 0.21);
+  const deep = (from - to) / rows;
+  for (let k = 0; k < rows; k++) {
+    const colour = [P.red, P.red, P.cream, P.sage, P.cream][k % 5] ?? P.red;
+    const tone = colour.clone().multiplyScalar(k % 2 === 0 ? 1 : 0.9);
+    kit.hall.box([x, Y + 0.006, from - (k + 0.5) * deep], [width, 0.012, deep], tone);
+  }
+  for (const s of [-1, 1] as const)
+    kit.hall.box(
+      [x + s * (width / 2 - 0.03), Y + 0.008, (from + to) / 2],
+      [0.05, 0.013, from - to],
+      P.mustard,
+    );
+  C.trail.forEach((a, i) => {
+    const b = C.trail[i + 1];
+    if (b === undefined) return;
+    const steps = Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.3);
+    for (let k = 0; k < steps; k++) {
+      const side = k % 2 === 0 ? 0.08 : -0.08;
+      const px = a[0] + ((b[0] - a[0]) * k) / steps + side;
+      const pz = a[1] + ((b[1] - a[1]) * k) / steps;
+      const wet = new CircleGeometry(0.07, 10).scale(1, 1.35, 1).rotateX(-Math.PI / 2);
+      kit.glass.add(wet.translate(px, Y + 0.018, pz));
+    }
+  });
+  /* What the boots let go of. */
+  for (const [px, pz, r] of [
+    [0.55, -1.25, 0.34],
+    [1.9, -8.15, 0.26],
+    [3.1, -8.25, 0.2],
+  ] as const) {
+    const pool = new CircleGeometry(r, 20).scale(1.3, 0.8, 1).rotateX(-Math.PI / 2);
+    kit.glass.add(pool.translate(px, Y + 0.02, pz));
+  }
 }
 
 /** Tub number four. It hangs where everyone can learn from it. */
@@ -547,7 +611,9 @@ function retiredTub(kit: Kit): void {
 
 export function addCafe(kit: Kit, winter: boolean): void {
   shell(kit);
+  floor(kit);
   counter(kit);
+  menuBoard(kit);
   addStove(kit);
   addWetThings(kit, winter);
   GREEN_CAFE_TABLES.forEach((t, n) => {

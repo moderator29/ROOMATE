@@ -38,7 +38,7 @@ export function keepRoomLight<T extends MeshStandardMaterial>(material: T, name:
           float aside = ${(B.width / 2).toFixed(2)} - 0.2 - abs(vRoomAt.x);
           float along = min(-vRoomAt.z - 0.2, vRoomAt.z + ${B.depth.toFixed(2)} - 0.2);
           float wall = max(0.0, min(aside, along));
-          float sky = mix(0.3, 0.62, exp(-wall * 0.55)) * mix(1.0, 0.45, smoothstep(2.4, 5.2, vRoomAt.y));
+          float sky = mix(0.42, 0.72, exp(-wall * 0.55)) * mix(1.0, 0.45, smoothstep(2.4, 5.2, vRoomAt.y));
           float corner = 1.0 - 0.42 * exp(-max(0.0, max(aside, along) - wall) * 4.0) * exp(-wall * 4.0);
           float foot = 1.0 - 0.38 * exp(-max(0.0, vRoomAt.y) * 5.0) * exp(-wall * 4.5);
           float reaches = sky * corner * foot;

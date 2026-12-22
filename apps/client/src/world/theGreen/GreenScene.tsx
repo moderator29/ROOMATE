@@ -38,6 +38,7 @@ import { GreenWater, MIRRORED } from './GreenWater.tsx';
 import { addPaths, lawnGeometry } from './landGeometry.ts';
 import { addPark } from './parkPieces.ts';
 import { Smoke } from './Smoke.tsx';
+import { Thrift } from './Thrift.tsx';
 import { addRoofSnow, addWinterPark } from './winterPark.ts';
 
 const G = GREEN_PLAN;
@@ -169,6 +170,7 @@ export function GreenScene({
         <GrassNear viewerRef={here} />
       )}
       <CafeLight night={night} />
+      <Thrift viewerRef={here} />
       <Smoke plumes={plumes} night={night} />
       <GreenLife secondsRef={seconds} viewerRef={here} shadows={shadows} winter={winter} />
       {raccoon === null ? null : (

@@ -134,55 +134,57 @@ export const ROAD_GEOMETRY = {
  * how far the arm reaches over the road, and the lamp's colour. Colour
  * temperatures are the district cards' (`docs/design/DISTRICT-KITS.md`):
  * warm 2700 K on the shopping street, 3000 K in the homes, a cooler 4000 K
- * on the main road. Intensity is in the scene's own light units.
+ * on the main road. Intensity is in the scene's own light units. A lamp
+ * reaches the middle of the road half way to the next one, thinly: when the
+ * range stopped short of that, a junction had no light on it at all.
  */
 export const STREETLIGHT = {
   main: {
     height: 10,
     reach: 1.6,
     colour: '#fff0dc',
-    intensity: 190,
-    range: 20,
+    intensity: 340,
+    range: 28,
     bothSides: true,
   },
   commercial: {
     height: 8,
     reach: 1.2,
     colour: '#ffcf96',
-    intensity: 120,
-    range: 16,
+    intensity: 240,
+    range: 23,
     bothSides: true,
   },
   market: {
     height: 8,
     reach: 1.2,
     colour: '#ffcf96',
-    intensity: 120,
-    range: 16,
+    intensity: 240,
+    range: 23,
     bothSides: true,
   },
   residential: {
     height: 6,
     reach: 0.9,
     colour: '#ffd9ad',
-    intensity: 150,
-    range: 14,
+    intensity: 210,
+    range: 19,
     bothSides: false,
   },
   side: {
     height: 6,
     reach: 0.6,
     colour: '#ffcf96',
-    intensity: 120,
-    range: 13,
+    intensity: 190,
+    range: 17,
     bothSides: false,
   },
   gated: {
     height: 4.5,
     reach: 0.4,
     colour: '#ffe0bd',
-    intensity: 80,
-    range: 11,
+    intensity: 120,
+    range: 14,
     bothSides: false,
   },
   /** The lamp's cone: light within this cosine of straight down. */

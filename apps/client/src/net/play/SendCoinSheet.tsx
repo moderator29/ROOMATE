@@ -13,8 +13,6 @@ import { COIN_SEND, formatCoins, mp } from '@roomate/content';
 import { Button, Sheet, feedback } from '../../ui/index.ts';
 import { useNet } from '../NetProvider.tsx';
 import { useNetStore } from '../store.ts';
-import { supabase } from '../../lib/supabase.ts';
-import { useWallet } from '../../lib/wallet.ts';
 import styles from './play.module.css';
 
 export interface SendCoinSheetProps {
@@ -22,13 +20,6 @@ export interface SendCoinSheetProps {
   readonly to: string | null;
   readonly name: string;
   readonly onClose: () => void;
-}
-
-async function freshToken(): Promise<string | null> {
-  const client = supabase();
-  if (client === null) return null;
-  const { data } = await client.auth.getSession();
-  return data.session?.access_token ?? null;
 }
 
 export function SendCoinSheet({ to, name, onClose }: SendCoinSheetProps): React.JSX.Element {
@@ -55,7 +46,6 @@ export function SendCoinSheet({ to, name, onClose }: SendCoinSheetProps): React.
       useNetStore
         .getState()
         .pushToast(mp('coin.sent', { amount: formatCoins(result.amountMinor), name }), 'good');
-      void useWallet.getState().load();
       onClose();
       return;
     }
@@ -65,15 +55,10 @@ export function SendCoinSheet({ to, name, onClose }: SendCoinSheetProps): React.
   const send = (amountMinor: number): void => {
     if (to === null) return;
     setLine(null);
-    void freshToken().then((accessToken) => {
-      if (accessToken === null) {
-        setLine(mp('coin.guest'));
-        return;
-      }
-      const requestId = crypto.randomUUID();
-      setWaiting(requestId);
-      net.connection.sendCoin({ requestId, to, amountMinor, accessToken });
-    });
+    /* One id per press: the server answers a repeat with the first answer. */
+    const requestId = crypto.randomUUID();
+    setWaiting(requestId);
+    net.connection.sendCoin({ requestId, to, amountMinor });
   };
 
   return (

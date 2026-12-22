@@ -7,11 +7,13 @@
  * models (food, clothes) those things appear without this file changing.
  */
 
-import { hasArt } from './art.js';
+import { hasArt, onSale } from './art.js';
 import { buyable, type Buyable } from './buyables.js';
 import { CATALOGUE } from './catalogue/index.js';
 import type { CatalogueCategory } from './catalogue/types.js';
-import { SHOP_ITEMS, type ShopCategory } from './shop.js';
+import { foodFor } from './larder/food.js';
+import { SHOP_ITEMS, getShopItem, type ShopCategory } from './shop.js';
+import { fitsWearer } from './wornModels.js';
 
 export type ShelfId = 'furniture' | 'home' | 'plants' | 'wear' | 'food' | 'kit';
 
@@ -24,13 +26,13 @@ export interface Shelf {
   readonly items: readonly Buyable[];
 }
 
-/** In the order the tabs are drawn. */
+/** In the order the tabs are drawn: what a new player can afford and wants comes first. */
 const SHELF_LABEL: Readonly<Record<ShelfId, string>> = {
+  food: 'Food',
+  wear: 'Clothes',
   furniture: 'Furniture',
   home: 'Home',
   plants: 'Plants',
-  wear: 'Clothes',
-  food: 'Food',
   kit: 'Kit',
 };
 
@@ -81,7 +83,7 @@ const SHELF_LINE: Readonly<Record<ShelfId, string>> = {
 export const SHOP_LINE = 'Real things for a real flat. Rent not included.';
 
 /** Every shelf with something on it, cheapest first within a shelf. */
-export function shopShelves(): readonly Shelf[] {
+export function shopShelves(characterId?: string): readonly Shelf[] {
   const placed = new Map<string, ShelfId>();
   for (const item of SHOP_ITEMS) placed.set(item.id, BY_SHOP[item.category]);
   for (const item of CATALOGUE) {
@@ -89,7 +91,9 @@ export function shopShelves(): readonly Shelf[] {
   }
   const shelves = new Map<ShelfId, Buyable[]>();
   for (const [itemId, shelf] of placed) {
-    if (!hasArt(itemId)) continue;
+    if (!hasArt(itemId) || !onSale(itemId)) continue;
+    /* Clothes that do not fit this raccoon are not put in front of him. */
+    if (!fitsWearer(itemId, characterId)) continue;
     const item = buyable(itemId);
     if (item === undefined) continue;
     shelves.set(shelf, [...(shelves.get(shelf) ?? []), item]);
@@ -102,8 +106,29 @@ export function shopShelves(): readonly Shelf[] {
         id,
         label: SHELF_LABEL[id],
         line: SHELF_LINE[id],
-        items: [...items].sort((a, b) => a.priceMinor - b.priceMinor || a.id.localeCompare(b.id)),
+        /* Food is shelved best first: what fills most, then what costs least. */
+        items: [...items].sort(
+          (a, b) =>
+            (id === 'food' ? (fillsOf(b.id) ?? 0) - (fillsOf(a.id) ?? 0) : 0) ||
+            a.priceMinor - b.priceMinor ||
+            a.id.localeCompare(b.id),
+        ),
       },
     ];
   });
+}
+
+/**
+ * How much of a full belly one of this fills, out of a hundred, or undefined
+ * for a thing that is not eaten. The number the game itself applies: what
+ * the corner shop's own food gives when used, or what a grocery gives eaten
+ * as it is. A card shows it because it is what the choice is about.
+ */
+export function fillsOf(itemId: string): number | undefined {
+  const shelf = getShopItem(itemId);
+  const used = shelf?.use?.needDeltas.hunger;
+  if (used !== undefined) return used > 0 ? used : undefined;
+  if (shelf !== undefined) return undefined;
+  const raw = foodFor(itemId)?.rawHunger;
+  return raw !== undefined && raw > 0 ? raw : undefined;
 }

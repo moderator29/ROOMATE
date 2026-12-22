@@ -396,6 +396,8 @@ export function FlatGame({
     ...(seed === undefined ? {} : { seed }),
   });
 
+  /** True for a frame the flat's own walk had his legs: the walk's give-up clock runs only then. */
+  const walkedByFlat = useRef(false);
   /*
    * The stick, with the flat's own hand over it.
    *
@@ -427,17 +429,19 @@ export function FlatGame({
           /* Between two places, behind the curtain, there is no floor to walk on. */
           usePlace.getState().crossing !== null;
         /* Who is driving is decided in one place (`input/drive.ts`). */
+        const knock = knockWalk(motion.current);
         const drive = resolveDrive({
           own,
           held,
           /* A knock is a walk to something he chose to use, like any other. */
-          approach: knockWalk(motion.current) ?? (inFlat ? game.autoWalk() : null),
+          approach: knock ?? (inFlat ? game.autoWalk() : null),
           /* A journey playing on this street walks the raccoon itself. */
           story: inFlat || held ? null : storySteer(motion.current),
           cancelTilt: APPROACH.cancelTilt,
         });
         if (held || drive.dropApproach) cancelKnock();
         if (drive.dropApproach) game.cancelApproach();
+        walkedByFlat.current = drive.driver === 'approach' && knock === null;
         driveNow.driver = drive.driver;
         perfStats.driver = drive.driver;
         perfStats.inputDevice = driveNow.device;
@@ -508,7 +512,7 @@ export function FlatGame({
   const playerGesture = useGameStore((s) => s.gesture);
   const playerFace = useGameStore((s) => s.expression);
   const onMove = useCallback(
-    (state: MoverState): void => {
+    (state: MoverState, steppedSeconds: number): void => {
       focus.current[0] = state.x;
       focus.current[2] = state.z;
       motion.current.x = state.x;
@@ -524,7 +528,8 @@ export function FlatGame({
        */
       perfStats.x = state.x;
       perfStats.z = state.z;
-      game.onMove(state);
+      game.onMove(state, walkedByFlat.current ? steppedSeconds : 0);
+      walkedByFlat.current = false;
     },
     [game],
   );

@@ -16,29 +16,29 @@ const both = (name: string): TwoWays => ({
 });
 
 /**
- * The hero is one street in two pixel-aligned files: nobody in it, and the
- * four alone with their shadows. The headline is set between them.
+ * The hero is one photograph of the running game: the street with the four in
+ * it, and their shadows as the game drew them.
  */
+export const HERO_FULL: TwoWays = both('hero');
+/** The same camera a moment before they came: shown only while they hop in. */
 export const HERO_SCENE: TwoWays = {
   wide: `${AT}/hero-wide-empty.webp`,
   tall: `${AT}/hero-tall-empty.webp`,
 };
-/** The same street's lit windows and lamps, for whoever comes in the evening or at night. */
-export const HERO_LIGHTS: TwoWays = {
-  wide: `${AT}/hero-wide-lights.webp`,
-  tall: `${AT}/hero-tall-lights.webp`,
-};
+/**
+ * The four cut out of `HERO_FULL` along the outline the game drew for that
+ * frame. It lies on the same pixels, so the headline can go between.
+ */
 export const HERO_CAST: TwoWays = {
   wide: `${AT}/hero-wide-cast.webp`,
   tall: `${AT}/hero-tall-cast.webp`,
 };
-
 /** Where each flatmate stands in the hero, for tapping: ears to waist, clear of the dock. */
 export const HERO_SPOTS: Readonly<Record<string, { readonly wide: Rect; readonly tall: Rect }>> = {
-  bosslady: { wide: [34.5, 38.5, 13.5, 32], tall: [0, 41, 24, 24] },
-  freeloader: { wide: [48, 42, 19.5, 29], tall: [25, 43.5, 29, 23] },
-  boss: { wide: [67.5, 38.5, 15.5, 32], tall: [54, 40.5, 22, 24] },
-  fourth: { wide: [83, 39.5, 13.5, 32], tall: [76.5, 42, 23, 24] },
+  bosslady: { wide: [31.1, 43.8, 14.2, 29.2], tall: [0.0, 42.8, 24.8, 13.6] },
+  freeloader: { wide: [46.8, 45.2, 20.4, 31.8], tall: [19.6, 43.7, 39.0, 13.8] },
+  gymbro: { wide: [63.5, 45.6, 16.3, 29.4], tall: [49.1, 43.3, 23.7, 13.6] },
+  fourth: { wide: [77.8, 42.2, 20.0, 32.0], tall: [68.9, 42.1, 25.9, 14.4] },
 };
 
 /** The front of No. 14, dead straight on, and the glass of the lit window in it. */
@@ -58,13 +58,13 @@ export const FLAT_SPOTS: Readonly<
     { readonly wide: readonly [number, number]; readonly tall: readonly [number, number] }
   >
 > = {
-  fridge: { wide: [57, 29], tall: [54, 30] },
-  cooker: { wide: [73, 25], tall: [79, 20] },
-  sofa: { wide: [46, 74], tall: [30, 69] },
+  fridge: { wide: [50, 24], tall: [52, 20] },
+  cooker: { wide: [66, 34], tall: [80, 30] },
+  table: { wide: [58, 72], tall: [62, 53] },
 };
 
 /** Who stands at the window before anybody has scrolled: this point of the room is behind the glass. */
-export const FLAT_FIRST = { wide: [52, 45], tall: [46, 52] } as const;
+export const FLAT_FIRST = { wide: [36, 58], tall: [39, 46] } as const;
 
 /** The fifth of the rent: an outline of a raccoon, until somebody moves in. */
 export const YOU = `${AT}/you.webp`;

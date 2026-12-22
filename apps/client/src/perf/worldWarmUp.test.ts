@@ -11,7 +11,11 @@ beforeEach(() => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
   vi.stubGlobal('requestAnimationFrame', () => 0);
   vi.stubGlobal('cancelAnimationFrame', () => undefined);
-  vi.stubGlobal('window', globalThis);
+  vi.stubGlobal('window', {
+    setInterval: setInterval,
+    clearInterval: clearInterval,
+    matchMedia: () => ({ matches: false, addEventListener: () => undefined }),
+  });
 });
 afterEach(() => {
   vi.unstubAllGlobals();

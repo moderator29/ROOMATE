@@ -17,6 +17,10 @@ import { SEED_DISTRICT as tripStreet } from '@roomate/content';
 import { useWorldLoad as tripLoad } from '../../perf/worldLoad.ts';
 window.__trip = { usePlace, load: tripLoad, street: tripStreet };`;
 
+/** `?hold=1` keeps everybody where they are, so two pictures are of one street. */
+const CROWD_RUNS = 'frozen = false,';
+const CROWD_HELD = `frozen = window.location.search.includes('hold=1'),`;
+
 export interface Served {
   readonly url: string;
   readonly close: () => Promise<void>;
@@ -38,8 +42,13 @@ export async function tripBuild(kept: string | undefined, onlyBuild: boolean): P
         {
           name: 'trip-way-in',
           enforce: 'pre',
-          transform: (code: string, id: string) =>
-            id.endsWith('/world/place/placeStore.ts') ? `${code}\n${WAY_IN}` : null,
+          transform: (code: string, id: string) => {
+            if (id.endsWith('/world/place/placeStore.ts')) return `${code}\n${WAY_IN}`;
+            if (!id.endsWith('/world/life/CityLife.tsx')) return null;
+            if (!code.includes(CROWD_RUNS))
+              throw new Error('CityLife no longer says how it is held.');
+            return code.replace(CROWD_RUNS, CROWD_HELD);
+          },
         },
       ],
     });

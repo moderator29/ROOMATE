@@ -152,3 +152,27 @@ export function stallsIn(profile: CpuProfile, overMs: number, top = 14): readonl
   close();
   return stalls.sort((a, b) => b.ms - a.ms);
 }
+
+/** What the script was doing between two moments of the profile, each function with everything it called, most first. */
+export function workBetween(
+  profile: CpuProfile,
+  fromMs: number,
+  toMs: number,
+  top = 14,
+): readonly ProfileRow[] {
+  let clock = 0;
+  const kept: [number, number][] = [];
+  profile.samples.forEach((id, index) => {
+    clock += (profile.timeDeltas[index] ?? 0) / 1000;
+    if (clock >= fromMs && clock < toMs) kept.push([id, profile.timeDeltas[index + 1] ?? 0]);
+  });
+  return summariseProfile(
+    {
+      nodes: profile.nodes,
+      samples: kept.map(([id]) => id),
+      timeDeltas: kept.map(([, delta]) => delta),
+    },
+    1,
+    top,
+  ).rows;
+}

@@ -89,7 +89,8 @@ export function bedPlan(frame: RestFrame, from: Spot, heightM: number): BedPlan 
     edgeSit: { x: middle.x + out.x * sit, z: middle.z + out.z * sit },
     mattressY,
     half,
-    foot: typeof frame.front === 'number' ? frame.front - reach : undefined,
+    foot:
+      typeof frame.front === 'number' ? (frame.mattress?.front ?? frame.front) - reach : undefined,
     pillowM:
       frame.pillowM === undefined || frame.pillowM <= 0
         ? REST.bed.pillowM

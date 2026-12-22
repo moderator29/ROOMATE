@@ -133,6 +133,8 @@ export interface RestFrame {
    * line is the edge he sits on to get in.
    */
   readonly across?: number | undefined;
+  /** Lying, how wide the mattress is and how far it runs from the pillow, where its frame stands out past it. */
+  readonly mattress?: { readonly across: number; readonly front: number } | undefined;
   /** Lying, how high the drawn pillow stands over the surface, metres. */
   readonly pillowM?: number | undefined;
   /**
@@ -218,10 +220,20 @@ export function restFrameFor(
     };
   }
   const [left, right] = [toEdge(object, anchor, 90), toEdge(object, anchor, -90)];
+  const front = toEdge(object, anchor);
+  const across = left === undefined || right === undefined ? undefined : 2 * Math.min(left, right);
+  const inside = REST.bed.mattressOf[object.kind];
   return {
     ...frame,
-    front: toEdge(object, anchor),
-    across: left === undefined || right === undefined ? undefined : 2 * Math.min(left, right),
+    front,
+    across,
+    mattress:
+      inside === undefined || across === undefined || front === undefined
+        ? undefined
+        : {
+            across: across * inside.across,
+            front: front - (object.depth ?? 0) * inside.footShare,
+          },
     pillowM: anchor.pillowM ?? 0,
     covered: REST.bed.coveredKinds.includes(object.kind),
   };

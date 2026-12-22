@@ -2133,7 +2133,8 @@ export function CharacterRig({
           drape.current = null;
           draped.current = null;
         } else {
-          if (madeDuvet.current === null) madeDuvet.current = findMadeDuvet(scene, g, seat.across);
+          if (madeDuvet.current === null)
+            madeDuvet.current = findMadeDuvet(scene, g, seat.mattress?.across ?? seat.across);
           const look = madeDuvet.current;
           /* A slept-in bed: its cover is his from where it was left, the same cloth. */
           const was = drape.current === null && look.bedId !== null ? takeCover(look.bedId) : null;

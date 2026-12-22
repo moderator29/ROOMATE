@@ -250,6 +250,15 @@ export const REST = {
      */
     cheekDownM: 0.1,
     pillowWithinM: 1.2,
+    /**
+     * Where the mattress of a bed drawn in one piece ends inside its
+     * footprint: its share of the width, and how much of the length is frame
+     * past it at the foot (`bedCover.test.ts`). The cover is cut to that. A bed
+     * with a duvet of its own has the cover cut to that duvet instead.
+     */
+    mattressOf: { bed: { across: 0.8, footShare: 0.07 } } as Readonly<
+      Record<string, { readonly across: number; readonly footShare: number }>
+    >,
     /** Half a bed's width where the frame does not say: a single. */
     halfAcrossM: 0.5,
     /** Where his hips lie, from the pillow down the bed: where he sits on the edge. */

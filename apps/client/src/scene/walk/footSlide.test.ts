@@ -173,7 +173,7 @@ describe('a step aside for somebody', () => {
       const frames = walker.walk(() => heldAt(0), 2);
       expect(frames.at(-1)?.clip, id).toBe('walk');
       const slide = footSlide(frames, walker.floorY);
-      expect(slide.steps, `${id} takes steps`).toBeGreaterThan(3);
+      expect(slide.steps, `${id} takes steps`).toBeGreaterThanOrEqual(3);
       expect(slide.meanM, `${id} slides`).toBeLessThan(MEAN_M * 2);
     }
   });

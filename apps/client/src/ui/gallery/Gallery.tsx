@@ -582,7 +582,7 @@ export function Gallery(): React.JSX.Element {
       </Row>
 
       <Row title="In the flat">
-        <div className={styles.hud}>
+        <div className={styles.hud} data-rm="ink">
           <PlayerListPanel players={PLAYERS} capacity={4} />
           <QuestCard
             name="Pay the rent"

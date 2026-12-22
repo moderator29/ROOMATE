@@ -53,7 +53,7 @@ export function Curtain({ held = false, label }: CurtainProps): React.JSX.Elemen
       </span>
       {waiting ? (
         <span className={cx(styles.flat, state === 'leaving' && styles.leaving)} aria-hidden="true">
-          <TwoWay picture={FLAT_ROOM} alt="" className={styles.room} />
+          <TwoWay picture={FLAT_ROOM} alt="" className={styles.room} first />
           <span className={styles.wait}>{SITE_TEXT.flatWait}</span>
         </span>
       ) : null}

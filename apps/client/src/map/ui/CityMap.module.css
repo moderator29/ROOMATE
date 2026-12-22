@@ -1337,28 +1337,29 @@
 
 /*
  * Held upright: the map over the top half and the list on a sheet along the
- * bottom, the shape every map on a phone has. Pulled down, the sheet keeps
- * its handle, the way back and the search in sight; pulled up, or searched,
- * it opens again. The levels stand over the map, the zoom keys on its corner.
+ * bottom, three places showing. Pulled up, or searched, it has the screen;
+ * pulled down it keeps its handle, the way back and the search in sight. The levels stand over the map, the zoom keys on its corner.
  */
 @media (orientation: portrait) {
   .sheet {
-    --sheet-h: 54%;
-
     top: auto;
     right: 0;
     bottom: var(--keyboard, 0px);
     left: 0;
     width: 100%;
     max-width: 760px;
-    height: var(--sheet-h);
+    height: calc(var(--sheet-h) + var(--safe-bottom));
+    max-height: calc(100% - var(--keyboard, 0px) - var(--safe-top) - 68px);
     margin: 0 auto;
     padding-bottom: var(--safe-bottom);
     border-radius: 20px 20px 0 0;
+    transition:
+      height var(--m-base) var(--m-ease),
+      translate var(--m-base) var(--m-ease);
   }
 
   .sheetHidden {
-    transform: translateY(calc(100% - 80px));
+    transform: none;
     opacity: 1;
     pointer-events: auto;
   }
@@ -1388,11 +1389,16 @@
   }
 
   .zoomStack {
-    bottom: calc(54% + 12px);
-    transition: bottom var(--m-base) var(--m-ease);
+    bottom: calc(var(--sheet-h) + var(--safe-bottom) + 12px);
+    transition:
+      bottom var(--m-base) var(--m-ease),
+      opacity var(--m-base) var(--m-ease),
+      visibility var(--m-base);
   }
 
-  .sheet[data-rest='peek'] ~ .zoomStack {
-    bottom: 92px;
+  /* Pulled right up there is no corner left to stand in. */
+  .sheet[data-rest='full'] ~ .zoomStack {
+    opacity: 0;
+    visibility: hidden;
   }
 }

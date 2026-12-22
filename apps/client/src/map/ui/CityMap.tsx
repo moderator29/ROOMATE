@@ -10,7 +10,7 @@
  * Escape on a desktop walks back one step at a time.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import {
   ArrowLeft,
   LocateFixed,
@@ -64,6 +64,8 @@ import { useMapGestures } from './useMapGestures.ts';
 import styles from './CityMap.module.css';
 
 type SheetView = 'list' | 'place' | 'go';
+/** Where the sheet stands: pulled right up, showing its first rows, or just its head. */
+type SheetRest = 'full' | 'low' | 'peek';
 
 const CITY_DISTRICTS = REGISTRY.records.filter(
   (record) => record.kind === 'district' && record.city === SEED_CITY,
@@ -93,8 +95,33 @@ const CITY_TOP_PX = 48;
 const STREET_SPAN_M = 110;
 const PLACE_SPAN_M = 46;
 const FLY_MS = 420;
-/** What of the sheet still shows when it is pulled down, upright: `.sheetHidden`. */
+/** The sheet's heights, upright. The list rests with three places showing. */
 const SHEET_PEEK_PX = 80;
+const LIST_LOW_PX = 316;
+const PANEL_LOW_SHARE = 0.54;
+const SHEET_FULL_SHARE = 0.78;
+
+function sheetHeight(rest: SheetRest, view: SheetView, screen: number): number {
+  if (rest === 'peek') return SHEET_PEEK_PX;
+  if (rest === 'full') return Math.round(screen * SHEET_FULL_SHARE);
+  return view === 'list' ? LIST_LOW_PX : Math.round(screen * PANEL_LOW_SHARE);
+}
+
+/**
+ * The part of the screen the map shows in. Upright the sheet stands on the
+ * bottom edge and takes height; sideways it stands on the left and takes
+ * width. Pulled right up it lies over the map, which stays where it was.
+ */
+function visibleMap(
+  size: { readonly width: number; readonly height: number; readonly sheet: number },
+  rest: SheetRest,
+  view: SheetView,
+): MapViewport {
+  const { width, height } = size;
+  if (height <= width) return { width, height, inset: rest === 'peek' ? 0 : size.sheet + 12 };
+  const under = rest === 'full' ? 'low' : rest;
+  return { width, height: height - sheetHeight(under, view, height), inset: 0 };
+}
 
 const LEVELS: readonly {
   readonly id: Exclude<MapLevelId, 'destination'>;
@@ -131,22 +158,11 @@ export function CityMap(): React.JSX.Element {
 
   const root = useRef<HTMLDivElement | null>(null);
   const sheet = useRef<HTMLElement | null>(null);
-  const [size, setSize] = useState({ width: 844, height: 390, sheet: 300, sheetHeight: 0 });
-  const [sheetOpen, setSheetOpen] = useState(true);
-  /* Upright the sheet stands on the bottom edge and takes height; sideways
-     it stands on the left and takes width. */
-  const upright = size.height > size.width;
-  const viewport: MapViewport = useMemo(
-    () =>
-      upright
-        ? {
-            width: size.width,
-            height: size.height - (sheetOpen ? size.sheetHeight : SHEET_PEEK_PX),
-            inset: 0,
-          }
-        : { width: size.width, height: size.height, inset: sheetOpen ? size.sheet + 12 : 0 },
-    [size, sheetOpen, upright],
-  );
+  const [size, setSize] = useState({ width: 844, height: 390, sheet: 300 });
+  const [rest, setRest] = useState<SheetRest>('low');
+  const sheetOpen = rest !== 'peek';
+  const [view, setView] = useState<SheetView>(journey !== null || arrival !== null ? 'go' : 'list');
+  const viewport = useMemo(() => visibleMap(size, rest, view), [size, rest, view]);
 
   const onStreet = self !== null && place.split('/').length === 3;
   const localX = onStreet ? self.x : landing.x;
@@ -171,7 +187,6 @@ export function CityMap(): React.JSX.Element {
   );
   const level = levelOf(camera, viewport);
 
-  const [view, setView] = useState<SheetView>(journey !== null || arrival !== null ? 'go' : 'list');
   const [selectedId, setSelectedId] = useState<string | null>(useTravel.getState().destination);
   const [tab, setTab] = useState<ListTab>('nearby');
   const [filter, setFilter] = useState<PlaceCategory | null>(null);
@@ -180,6 +195,7 @@ export function CityMap(): React.JSX.Element {
 
   /* Measure the screen and the sheet; refit on the first real measurement. */
   const fitted = useRef(false);
+  const journeyOpen = useRef(view === 'go');
   useEffect(() => {
     const element = root.current;
     if (element === null) return;
@@ -188,15 +204,11 @@ export function CityMap(): React.JSX.Element {
         width: element.clientWidth,
         height: element.clientHeight,
         sheet: sheet.current?.offsetWidth ?? 300,
-        sheetHeight: sheet.current?.offsetHeight ?? 0,
       };
       setSize(next);
       if (!fitted.current && next.width > 0) {
         fitted.current = true;
-        const vp =
-          next.height > next.width
-            ? { width: next.width, height: next.height - next.sheetHeight, inset: 0 }
-            : { width: next.width, height: next.height, inset: next.sheet + 12 };
+        const vp = visibleMap(next, 'low', journeyOpen.current ? 'go' : 'list');
         setCamera(
           place.startsWith(MARKET_ROW_LAYOUT.def.id)
             ? fitBounds(ROW_BOUNDS, vp, 24, CITY_TOP_PX)
@@ -240,6 +252,27 @@ export function CityMap(): React.JSX.Element {
     [reduced, stopFlight],
   );
   useEffect(() => stopFlight, [stopFlight]);
+
+  /**
+   * Move the sheet, or change what is on it. The map shows in more or less of
+   * the screen afterwards, so the camera gives way by the same amount and
+   * nothing drawn on it jumps. Returns the part it will show in, to fly by.
+   */
+  const show = useCallback(
+    (nextRest: SheetRest, nextView: SheetView): MapViewport => {
+      const next = visibleMap(size, nextRest, nextView);
+      setRest(nextRest);
+      setView(nextView);
+      if (next.height !== viewport.height) {
+        setCamera((current) => ({
+          ...current,
+          cz: current.cz + (next.height - viewport.height) / 2 / current.scale,
+        }));
+      }
+      return next;
+    },
+    [size, viewport],
+  );
 
   useMapGestures(root, {
     pan: (dx, dz) => {
@@ -338,28 +371,27 @@ export function CityMap(): React.JSX.Element {
       const record = recordOf(id);
       if (record === null) return;
       setSelectedId(id);
-      setView('place');
-      setSheetOpen(true);
+      const seen = show('low', 'place');
       if (record.kind === 'district') {
-        flyTo(fitBounds(districtBounds(id), viewport, 24, CITY_TOP_PX));
+        flyTo(fitBounds(districtBounds(id), seen, 24, CITY_TOP_PX));
       } else {
-        flyTo(frameAt(record.door ?? record.point, PLACE_SPAN_M, viewport));
+        flyTo(frameAt(record.door ?? record.point, PLACE_SPAN_M, seen));
       }
     },
-    [flyTo, viewport],
+    [flyTo, show],
   );
 
   const toList = useCallback(() => {
-    setView('list');
+    show('low', 'list');
     setSelectedId(null);
     clearDestination();
-  }, [clearDestination]);
+  }, [clearDestination, show]);
 
   const stepBack = useCallback(() => {
     if (view === 'go') {
       if (useTravel.getState().journey !== null) return;
       clearDestination();
-      setView('place');
+      show('low', 'place');
       return;
     }
     if (view === 'place') {
@@ -367,7 +399,7 @@ export function CityMap(): React.JSX.Element {
       return;
     }
     back();
-  }, [view, back, clearDestination, toList]);
+  }, [view, back, clearDestination, show, toList]);
 
   /* Escape belongs to the sheet while it is showing a place or a journey. */
   useEffect(() => {
@@ -401,7 +433,13 @@ export function CityMap(): React.JSX.Element {
   const shownLevel: Exclude<MapLevelId, 'destination'> = level === 'destination' ? 'local' : level;
 
   return (
-    <div ref={root} className={styles.root} data-testid="map-screen" data-level={level}>
+    <div
+      ref={root}
+      className={styles.root}
+      style={{ '--sheet-h': `${String(sheetHeight(rest, view, size.height))}px` } as CSSProperties}
+      data-testid="map-screen"
+      data-level={level}
+    >
       <MapDrawing
         camera={camera}
         viewport={viewport}
@@ -428,14 +466,14 @@ export function CityMap(): React.JSX.Element {
         aria-label={t('tab.map')}
         data-map-ui
         data-testid="map-sheet"
-        data-rest={sheetOpen ? 'open' : 'peek'}
+        data-rest={rest}
       >
         <SheetHandle
           onClose={() => {
-            setSheetOpen(false);
+            show(rest === 'full' ? 'low' : 'peek', view);
           }}
           onOpen={() => {
-            setSheetOpen(true);
+            show(rest === 'peek' ? 'low' : 'full', view);
           }}
         />
         {view === 'list' ? (
@@ -453,7 +491,7 @@ export function CityMap(): React.JSX.Element {
                   type="search"
                   value={search}
                   onFocus={() => {
-                    setSheetOpen(true);
+                    show('full', view);
                   }}
                   onChange={(event) => {
                     setSearch(event.target.value);
@@ -504,11 +542,11 @@ export function CityMap(): React.JSX.Element {
             onPick={pick}
             onGo={() => {
               choose(selected.place);
-              setView('go');
+              show('low', 'go');
             }}
             onOpenArea={() => {
-              flyTo(fitBounds(districtBounds(selected.id), viewport, 24, CITY_TOP_PX));
-              setView('list');
+              const seen = show('low', 'list');
+              flyTo(fitBounds(districtBounds(selected.id), seen, 24, CITY_TOP_PX));
               setSelectedId(null);
             }}
           />
@@ -538,7 +576,7 @@ export function CityMap(): React.JSX.Element {
           }
           label={sheetOpen ? t('nav.sheet.hide') : t('nav.sheet.show')}
           onClick={() => {
-            setSheetOpen((open) => !open);
+            show(sheetOpen ? 'peek' : 'low', view);
           }}
           testId="map-sheet-toggle"
         />

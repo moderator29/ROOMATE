@@ -17,6 +17,8 @@
     height: 22px;
     margin-bottom: -6px;
     touch-action: none;
+    /* A mouse's pull is a pull, never the start of a selection. */
+    user-select: none;
     cursor: grab;
   }
 
@@ -31,5 +33,6 @@
   /* The header under the handle drags the sheet too, so it never scrolls. */
   .handle ~ header {
     touch-action: none;
+    user-select: none;
   }
 }

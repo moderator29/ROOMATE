@@ -22,6 +22,14 @@ export function letter(
   return size;
 }
 
+/** How wide `words` come out in letters this high, in dots. */
+export function wordsWide(words: string, high: number, weight = 850): number {
+  const ink = document.createElement('canvas').getContext('2d');
+  if (ink === null) return words.length * high * 0.6;
+  ink.font = `${String(weight)} ${String(Math.round(high))}px ${FACE}`;
+  return ink.measureText(words).width;
+}
+
 /** A sheet of paper, `wide` by `high` dots, with whatever `write` puts on it. */
 export function paperTexture(
   wide: number,

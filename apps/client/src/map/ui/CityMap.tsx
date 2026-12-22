@@ -46,6 +46,7 @@ import { startJourney } from '../startJourney.ts';
 import { useTravel } from '../travelStore.ts';
 import { pointAlong, waysTo } from '../ways.ts';
 import { BrowseList, OpenWord, PlaceDisc, type ListTab } from './BrowseList.tsx';
+import { CloudCover } from './CloudCover.tsx';
 import { CompassKey } from './CompassKey.tsx';
 import { FloatKey, SignpostKey } from './controls.tsx';
 import { ArrivalCard, TripCard, WaysList } from './GoPanel.tsx';
@@ -155,7 +156,7 @@ export function CityMap(): React.JSX.Element {
   const frame: MapFrame = useMemo(
     () =>
       side
-        ? { width, height, left: SIDE_PX + 24, right: 0, top: 16, bottom: 16 }
+        ? { width, height, left: SIDE_PX + 24, right: 0, top: 44, bottom: 30 }
         : {
             width,
             height,
@@ -638,6 +639,7 @@ export function CityMap(): React.JSX.Element {
         <canvas ref={still} className={styles.still} aria-hidden="true" />
         <canvas ref={shade} className={styles.live} aria-hidden="true" />
         <canvas ref={live} className={styles.live} aria-hidden="true" />
+        <CloudCover palette={palette} />
         <MapPins
           engine={engine}
           areas={areas}

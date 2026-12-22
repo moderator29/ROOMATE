@@ -42,7 +42,13 @@ Scale the canvas to its pixel ratio first; both painters work in screen pixels. 
 
 `paintCity` writes station names from the district level in, and never in a picture under 300 px wide, so a car's map stays clean. Pass `unnamed: true` to leave them out. `cityView(frame)` in `cityView.ts` is the opening view.
 
+## Landmarks and mist
+
+`paintCity` stands a landmark in every district and lays mist on the shut ones. Both stay out of a picture under 300 px wide, so a car's map keeps its streets.
+
 ## Walks and rides
+
+A way of kind `longwalk` has an empty `route` on purpose: show it as a journey, never guide along it.
 
 `walkBetween(from, to)` in `streets.ts`: `basis` is `street` only where one real street joins both ends; anything else is not a walk to offer. `roadLine(from, to)` is the line a ride is drawn along, a picture only.
 

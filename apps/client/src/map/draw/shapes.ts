@@ -116,7 +116,28 @@ export function blob(
   return lap.slice(start, end > start ? end : undefined);
 }
 
+const boxes = new WeakMap<readonly CityPoint[], Box>();
+
+/** The box round a line or a ring, worked out once: most questions about it end there. */
+function boxRound(points: readonly CityPoint[]): Box {
+  const held = boxes.get(points);
+  if (held !== undefined) return held;
+  const box = { minX: Infinity, maxX: -Infinity, minZ: Infinity, maxZ: -Infinity };
+  for (const { x, z } of points) {
+    box.minX = Math.min(box.minX, x);
+    box.maxX = Math.max(box.maxX, x);
+    box.minZ = Math.min(box.minZ, z);
+    box.maxZ = Math.max(box.maxZ, z);
+  }
+  boxes.set(points, box);
+  return box;
+}
+
+const beyond = (box: Box, x: number, z: number, by: number): boolean =>
+  x < box.minX - by || x > box.maxX + by || z < box.minZ - by || z > box.maxZ + by;
+
 export function inRing(ring: readonly CityPoint[], x: number, z: number): boolean {
+  if (beyond(boxRound(ring), x, z, 0)) return false;
   let inside = false;
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i, i += 1) {
     const a = ring[i];
@@ -143,6 +164,14 @@ export function lineGap(points: readonly CityPoint[], x: number, z: number): num
   }
   return best;
 }
+
+/** Whether a point stands more than this many metres off a line. */
+export const clearOf = (
+  points: readonly CityPoint[],
+  x: number,
+  z: number,
+  metres: number,
+): boolean => beyond(boxRound(points), x, z, metres) || lineGap(points, x, z) > metres;
 
 /** Repeatable numbers from a name: the same city on every device. */
 export function rollFrom(seed: string): () => number {

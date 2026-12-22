@@ -153,7 +153,8 @@ export class MapEngine {
   private level: MapLevelId;
   private carried = new Map<string, Carried>();
   private now: LiveNow = { vehicles: () => [], route: null, follow: null };
-  private readonly born = performance.now();
+  /** When the first picture was up: the map's own time starts there. */
+  private born = performance.now();
 
   constructor(private readonly options: MapEngineOptions) {
     this.view = options.view;
@@ -471,7 +472,12 @@ export class MapEngine {
     ctx.setTransform(width / frame.width, 0, 0, height / frame.height, 0, 0);
     const unnamed = this.bound().level === 'city';
     paintCity(ctx, { view: this.view, frame, palette: this.palette, drawing, unnamed });
-    still.dataset.painted = 'yes';
+    if (still.dataset.painted !== 'yes') {
+      still.dataset.painted = 'yes';
+      this.born = performance.now();
+      /* The first picture takes a moment to draw, and the rise over the city waits for it. */
+      if (this.flight !== null) this.flight = { ...this.flight, starts: this.born };
+    }
     this.painted = {
       view: this.view,
       middle: toScreen(projectorOf(this.view, frame), { x: this.view.cx, z: this.view.cz }),

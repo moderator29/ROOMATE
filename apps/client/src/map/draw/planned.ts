@@ -10,7 +10,7 @@
  */
 
 import type { DistrictCharacter, DistrictPlot } from '@roomate/content';
-import { blob, boxOf, lineGap, pickFrom, rollFrom, roundedBox } from './shapes.ts';
+import { blob, boxOf, clearOf, pickFrom, rollFrom, roundedBox } from './shapes.ts';
 import type {
   CityPoint,
   DrawnArea,
@@ -400,7 +400,7 @@ function scatter(
     const free = (thing: { readonly x: number; readonly z: number }, reach: number): boolean =>
       Math.abs(thing.x - x) > reach || Math.abs(thing.z - z) > reach;
     const clearOfHouses = pen.solids.every((s) => free(s, Math.max(s.width, s.depth) / 2 + r));
-    const clearOfLanes = pen.roads.every((road) => lineGap(road.points, x, z) > road.width / 2 + r);
+    const clearOfLanes = pen.roads.every((road) => clearOf(road.points, x, z, road.width / 2 + r));
     if (clearOfHouses && clearOfLanes && pen.trees.every((tree) => free(tree, r)))
       plant(pen, x, z, r, kind);
   }

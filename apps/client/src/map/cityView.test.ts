@@ -60,8 +60,8 @@ describe('the city, as the map opens', () => {
   });
 
   it.each([
-    ['1180x820', { width: 1180, height: 820, left: 388, right: 0, top: 16, bottom: 16 }],
-    ['1440x900', { width: 1440, height: 900, left: 388, right: 0, top: 16, bottom: 16 }],
+    ['1180x820', { width: 1180, height: 820, left: 388, right: 0, top: 44, bottom: 30 }],
+    ['1440x900', { width: 1440, height: 900, left: 388, right: 0, top: 44, bottom: 30 }],
     ['820x1180', { width: 820, height: 1180, left: 0, right: 0, top: 64, bottom: 150 }],
   ])('keeps every open name on the map and clear of the zoom keys at %s', (_, frame) => {
     const view = cityView(frame);

@@ -23,7 +23,7 @@ import { DECKS, WATERS, countryside } from './land.ts';
 import { sketchOf, type Clear } from './planned.ts';
 import { cityness, suburbs } from './suburbs.ts';
 import { cityRoads } from './roads.ts';
-import { boxOf, inRing, lineGap, rollFrom, roundedBox } from './shapes.ts';
+import { boxOf, clearOf, inRing, rollFrom, roundedBox } from './shapes.ts';
 import type {
   CityDrawing,
   DrawnArea,
@@ -75,7 +75,7 @@ function build(): CityDrawing {
     (own: string | null): Clear =>
     (x, z, margin) =>
       !onRiver(x, z, margin + 3) &&
-      ROADS.every((road) => lineGap(road.points, x, z) > road.width / 2 + road.pavement + margin) &&
+      ROADS.every((road) => clearOf(road.points, x, z, road.width / 2 + road.pavement + margin)) &&
       HERO_SOLIDS.every(
         (solid) =>
           Math.abs(solid.x - x) > solid.width / 2 + margin + 3 ||

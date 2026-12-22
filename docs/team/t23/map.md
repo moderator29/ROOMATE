@@ -13,8 +13,12 @@
 - [x] Opening and setting off, looked at frame by frame (`opening-and-setting-off.jpg`)
 - [x] Walks only where a real street joins both ends; rides drawn along the roads
 - [x] Station names from the district level in; the six playing sizes looked at by day
-- [ ] The veil over a closed district, lifting as it opens
-- [ ] One tall, funny landmark per district
+- [x] One tall, funny landmark per district (`draw/landmarks/`), told apart with the names hidden
+- [x] Mist over a shut district, parting once when it opens (`draw/veil.ts`, `lifted.ts`)
+- [x] What a shut district says: one table, `CLOSED_DISTRICTS` in `packages/content/src/city/closedDistricts.ts`
+- [x] The long walk home, free, from anywhere in the city
+- [x] Windows go out at bedtime, by the real clock (`awakeAt`, `draw/colours.ts`); chimney smoke; skaters
+- [x] The map opens through cloud, which parts when the city is drawn
 - [ ] Street names written on the map
 - [ ] Pinch, two-finger lean and frame rate on a real phone
 - [ ] Look hour: swap to `lightHour` in `lightAt` (`draw/colours.ts`, one line) when it is on the base, then look at the new sunset
@@ -24,7 +28,7 @@
 
 - **Out on the street:** Market Row, Tower Quay.
 - **Rooms only:** Airport Edge (the terminal), Larkhill (Fern Close homes), and Glasswharf, the thirteenth, beside the plan's twelve.
-- **Shut:** the Ring Road, Silk Walk, Lampside, the Old Lanes, the Green, the Waterfront, Hillcrest, Villa Estate.
+- **Shut:** the Ring Road, Silk Walk, Lampside, the Old Lanes, the Green, the Waterfront, Hillcrest, Linden Gate.
 
 ## Decisions
 
@@ -35,6 +39,9 @@
 
 - **The season is the city's.** Snow lies on what faces up and stands still, swept off the windward slopes; roads are cleared; moving things carry none.
 - **Suburb houses are scenery.** No name, no pin, nothing to press.
+- **The long walk home** is a journey, not a route: offered only to Flat 3B, last on the list, first when nothing else can be paid for, with no line for nav to follow. From Gull Point the flight home is already free, because the return is paid at the desk.
+- **A district is open on the map if any door in it opens.** So Larkhill has no mist.
+- **When a district opens,** take its row out of `CLOSED_DISTRICTS` and change its line in `entry.test.ts`; the mist and the news on the map follow.
 - **A walk needs a street.** Market Row and Tower Quay are separate places with no pavement between them, so the map offers a ride there and says nothing of walking (`streets.ts`).
 - **The sheet and keys use the kit's `useGround('clock-live')`,** in one line of `CityMap.tsx`. Until the clock has first run it reads midnight while the map reads 14:00, so there the sheet is told `day`.
 
@@ -47,6 +54,5 @@
 ## Requests
 
 - **Rail owner:** the ferry lines' paths should follow the river, then the boats can be drawn.
-- **Travel owner:** with no walk between places, a player in Tower Quay or Glasswharf with less than the fare has no way home on the map. Say what the free way back is.
 - **Nav:** once `packages/sim/src/guide` is on the base, the walk test here should ask it too.
 - **HUD:** the phone still reads `--m-accent-*`; the map's own pin colours are `--map-pin-*` now.

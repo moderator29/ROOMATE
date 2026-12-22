@@ -13,7 +13,7 @@ export const FLAT = {
   title: 'This is your flat. Sorry.',
   lede: 'Four raccoons, one fridge and a rota nobody follows.',
   hint: 'Tap anything that looks suspicious.',
-  sceneLabel: 'Flat 3B seen from the window: a kitchen, a sofa and the flatmates',
+  sceneLabel: 'Flat 3B seen from the window: a kitchen, a table and four flatmates',
   spotsLabel: 'Things in the flat',
   spots: [
     {
@@ -27,9 +27,9 @@ export const FLAT = {
       line: 'Cook for one and four turn up. Nobody saw who left the pan.',
     },
     {
-      id: 'sofa',
-      name: 'The sofa',
-      line: 'Seats three. Somebody has been asleep on it since Tuesday.',
+      id: 'table',
+      name: 'The table',
+      line: 'Where the bills are opened, read twice and blamed on somebody else.',
     },
     {
       id: 'door',

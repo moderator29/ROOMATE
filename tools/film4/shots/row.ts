@@ -4,7 +4,7 @@ import type { StillActor } from '../../../apps/client/src/stills/stillStage.ts';
 import { crane, glide, onHead, walk, type ActedShot } from '../shot.ts';
 
 /** The pavement outside the shops, and its height. */
-const PAVEMENT = { z: 18.85, y: 0.14 } as const;
+const PAVEMENT = { z: 18.35, y: 0.14 } as const;
 
 const NIGHT = {
   page: 'index.html',
@@ -56,9 +56,9 @@ export const ROW: readonly ActedShot[] = [
         },
         /* Over the snow and down on its other side: first only the chair, then all of him. */
         cam: crane(
-          { pos: [s.x + 3.6, 1.75, 26.4], look: [s.x, 1.9, 18.9], fov: 20 },
+          { pos: [s.x + 3.6, 1.45, 26.4], look: [s.x, 1.95, 18.4], fov: 20 },
           [s.x + 3.8, 3.4, 23],
-          { pos: [s.x + 3.3, 1.55, 21.3], look: [s.x + 0.15, 1.02, 18.7], fov: 42 },
+          { pos: [s.x + 3.3, 1.5, 20.9], look: [s.x + 0.15, 1.02, 18.3], fov: 42 },
           t,
           1.1,
           3.1,
@@ -73,7 +73,7 @@ export const ROW: readonly ActedShot[] = [
             id: 'shopkeeper',
             x: -29.5,
             y: PAVEMENT.y,
-            z: 17.95,
+            z: 17.55,
             facing: 25,
             face: 'surprised',
             look: seen,
@@ -82,7 +82,7 @@ export const ROW: readonly ActedShot[] = [
             id: 'nurse',
             x: -27.9,
             y: PAVEMENT.y,
-            z: 17.95,
+            z: 17.55,
             facing: -15,
             face: t < 2.6 ? 'gasp' : 'giggle',
             look: seen,

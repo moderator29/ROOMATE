@@ -154,6 +154,16 @@ describe('the first morning', () => {
   });
 });
 
+describe('a morning already gone', () => {
+  it('has no breakfast in it', async () => {
+    const flat = await open();
+    flat.useGameStore.getState().patch({ clock: { day: 1, minuteOfDay: 13 * 60 } });
+    flat.start();
+    flat.run(1);
+    expect(flat.scene()).toBeNull();
+  });
+});
+
 describe('closing the page in the middle', () => {
   it('before the answer, comes back on the question', async () => {
     const before = await open();
@@ -223,6 +233,33 @@ describe('the errand', () => {
     flat.tellStory({ type: 'arrived', place: HOME_UNIT });
     flat.run(1);
     expect(flat.scene()?.play.kind).toBe('breakfast-home');
+  });
+
+  it('teaches him nothing till he has walked, and then the stick is learned', async () => {
+    const flat = await sent();
+    const { worldReady } = await import('../perf/worldLoad.ts');
+    const { useTourCard } = await import('../state/tourCard.ts');
+    const { useProfile } = await import('../state/profile.ts');
+    worldReady();
+    flat.game.onMove({ x: 5.9, z: 3.4, facing: 0, speed: 0 }, 0.05);
+    flat.run(5);
+    expect(useTourCard.getState().card).toBeNull();
+    expect(useProfile.getState().welcome.done).not.toContain('move');
+    flat.game.onMove({ x: 4.2, z: 3.4, facing: 0, speed: 1 }, 0.05);
+    flat.run(1);
+    expect(useProfile.getState().welcome.done).toContain('move');
+  });
+
+  it('is asked for all the same when he says nothing', async () => {
+    const flat = await open();
+    flat.start();
+    flat.run(0.5);
+    const { answerNothing } = await import('../comedy/showcase/answerNothing.ts');
+    answerNothing();
+    expect(flat.active()?.id).toBe(BREAKFAST_MISSION);
+    flat.over();
+    flat.run(1);
+    expect(flat.phase()).toBe('errand');
   });
 
   it('can be let go, and the flat never mentions it', async () => {

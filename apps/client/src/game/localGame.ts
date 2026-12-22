@@ -1568,7 +1568,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
   const savedComedy =
     useComedy.getState().soloFlat === null ? (readFlatSave()?.comedy ?? null) : null;
   /* Asked before anything is written down: once the day is saved, it has begun. */
-  const firstMorning = breakfastWaits() && state.clock.day === CLOCK.startDay;
+  const firstMorning = breakfastWaits();
   /* How far into this visit the player is: no scene lands on somebody still arriving. */
   let arrival: Arrival = arriveAt(options.spawn.x, options.spawn.z);
   /** Seconds left of being put where a scene with bodies ended. */

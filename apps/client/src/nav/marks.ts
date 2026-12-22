@@ -146,7 +146,7 @@ export function drawTick(
   ctx.restore();
 }
 
-/** A car from above, nose along `heading` (radians clockwise from up). */
+/** A car from above, nose along `heading` (radians clockwise from up). `trim` is its rim and its glass. */
 export function drawCar(
   ctx: Ink,
   x: number,
@@ -154,6 +154,7 @@ export function drawCar(
   size: number,
   heading: number,
   colour: string,
+  trim: string,
 ): void {
   const w = size * 0.5;
   ctx.save();
@@ -165,9 +166,9 @@ export function drawCar(
     ctx.roundRect(-w / 2 - grow, -size / 2 - grow, w + grow * 2, size + grow * 2, w * 0.36 + grow);
     ctx.fill();
   };
-  body(size * 0.09, PAPER);
+  body(size * 0.09, trim);
   body(0, colour);
-  ctx.fillStyle = INK;
+  ctx.fillStyle = trim;
   ctx.beginPath();
   ctx.roundRect(-w * 0.36, -size * 0.2, w * 0.72, size * 0.17, w * 0.1);
   ctx.roundRect(-w * 0.32, size * 0.22, w * 0.64, size * 0.12, w * 0.08);

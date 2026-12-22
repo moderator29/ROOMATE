@@ -121,7 +121,15 @@ export function paintMini(ctx: CanvasRenderingContext2D, frame: MiniFrame): void
 
   for (const car of frame.cars) {
     const spot = placeOn(frame, car, inset);
-    drawCar(ctx, spot.x, spot.y, spot.on ? 20 : 16, Math.PI - car.heading + bearing, tokens.car);
+    drawCar(
+      ctx,
+      spot.x,
+      spot.y,
+      spot.on ? 20 : 16,
+      Math.PI - car.heading + bearing,
+      tokens.car,
+      tokens.labelHalo,
+    );
   }
   if (frame.end !== null) {
     const spot = placeOn(frame, frame.end, inset);
@@ -134,6 +142,7 @@ export function paintMini(ctx: CanvasRenderingContext2D, frame: MiniFrame): void
     drawTick(ctx, north.x, north.y, 9, north.towards, tokens.label, tokens.labelHalo);
   }
   const heading = Math.PI - frame.facing + bearing;
-  if (frame.driving) drawCar(ctx, half, half + drop, 26, heading, tokens.you);
+  /* The map's own car colour, not his: the way under it is blue, and a blue car was lost on it. */
+  if (frame.driving) drawCar(ctx, half, half + drop, 28, heading, tokens.car, tokens.labelHalo);
   else drawYou(ctx, half, half + drop, 20, heading, tokens.you);
 }

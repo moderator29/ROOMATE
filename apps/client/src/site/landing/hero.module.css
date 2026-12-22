@@ -10,9 +10,13 @@
   color: var(--site-ink);
 }
 
+/* Up and down scrolls the page; across draws in the snow. */
 .stage {
   position: sticky;
   top: 0;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .box {
@@ -53,6 +57,7 @@
   animation: dawn var(--motion-film) var(--ease-smooth) both;
 }
 
+.trail,
 .snowfall {
   position: absolute;
   inset: 0;
@@ -89,8 +94,8 @@
 .word {
   display: block;
   overflow: hidden;
-  padding: 0.1em 0.06em 0.24em;
-  margin: -0.1em -0.06em -0.24em;
+  padding: 0.1em 0.06em 0.36em;
+  margin: -0.1em -0.06em -0.36em;
 }
 
 .wordInner {
@@ -99,7 +104,66 @@
   animation-delay: calc(80ms + var(--i) * 110ms);
 }
 
+/* Each letter can be shoved; once one has been, nothing clips it. */
+.letter {
+  display: inline-block;
+}
+
+.title[data-loose] .word {
+  overflow: visible;
+}
+
 /* ---------- The flatmates ---------- */
+
+/* Their picture, fetched and waiting for the pieces to land. */
+.unseen {
+  visibility: hidden;
+}
+
+/* One of them hopping into place, with the whole picture's size and one body's shape. */
+.piece {
+  position: absolute;
+  inset: 0;
+  transform-origin: var(--feet-wide) 91%;
+  animation: hop 620ms both;
+  animation-delay: calc(140ms + var(--i) * 150ms);
+}
+
+.cutout {
+  clip-path: var(--cut-wide);
+}
+
+@keyframes hop {
+  0% {
+    opacity: 0;
+    transform: translateY(7%) scale(1.06, 0.72);
+    animation-timing-function: var(--ease-enter);
+  }
+
+  12% {
+    opacity: 1;
+  }
+
+  42% {
+    transform: translateY(-4.5%) scale(0.97, 1.05);
+    animation-timing-function: var(--ease-in);
+  }
+
+  68% {
+    transform: scale(1.04, 0.94);
+    animation-timing-function: var(--ease-smooth);
+  }
+
+  84% {
+    transform: scale(0.99, 1.015);
+    animation-timing-function: var(--ease-smooth);
+  }
+
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
 
 .front {
   pointer-events: none;
@@ -175,7 +239,7 @@
 .turn,
 .lede,
 .go {
-  animation: settle var(--motion-cinema) var(--ease-enter) 620ms both;
+  animation: settle var(--motion-cinema) var(--ease-enter) 1080ms both;
 }
 
 .go {
@@ -223,6 +287,14 @@
     --fy: 0;
 
     transform-origin: 50% 60%;
+  }
+
+  .piece {
+    transform-origin: var(--feet-tall) 65%;
+  }
+
+  .cutout {
+    clip-path: var(--cut-tall);
   }
 
   .title {

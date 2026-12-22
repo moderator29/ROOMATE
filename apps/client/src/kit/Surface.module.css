@@ -1,0 +1,8 @@
+.surface {
+  background: var(--rm-surface);
+  color: var(--rm-text);
+  font-family: var(--rm-font);
+  font-size: var(--rm-fs-body);
+  font-weight: var(--rm-fw-text);
+  line-height: var(--rm-lh-text);
+}

@@ -4,7 +4,7 @@
  */
 
 import { useState } from 'react';
-import { ACTS } from '../characters/acts.ts';
+import { CAST_CUT } from '../media/landingPictures.ts';
 import { Still } from '../media/Still.tsx';
 import { Play } from '../../ui/icons/site.ts';
 import {
@@ -110,10 +110,13 @@ export function CollectionsBody(): React.JSX.Element {
         <ul className={styles.raccoons}>
           {raccoons().map((r) => (
             <li key={r.id} className={styles.raccoon}>
-              <Still
-                id={ACTS[r.id].still}
+              <img
+                src={CAST_CUT(r.id)}
                 alt=""
-                sizes="(max-width: 700px) 44vw, 260px"
+                width={768}
+                height={1114}
+                loading="lazy"
+                decoding="async"
                 className={styles.cut}
               />
               <strong>{r.name}</strong>

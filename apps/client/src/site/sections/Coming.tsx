@@ -13,17 +13,17 @@ import { vars } from '../../ui/style.ts';
 import { STATUS_LABEL, type Status } from '../copy/sections.ts';
 import { COMING } from '../copy/story.ts';
 import { useInView } from '../useInView.ts';
-import { CUTOUT, WINDOW_FRAME } from '../media/landingPictures.ts';
+import { CAST_CUT, WINDOW_FRAME } from '../media/landingPictures.ts';
 import { SectionHead } from './SectionHead.tsx';
 import shared from './sections.module.css';
 import styles from './coming.module.css';
 
-/** Who is standing in each lit window. */
-const HOME: Readonly<Record<string, string>> = {
-  flat: 'freeloader',
-  weather: 'boss',
-  travel: 'nightowl',
-  cars: 'bosslady',
+/** Who is in each lit window, and what they are up to when nobody looks. */
+const HOME: Readonly<Record<string, { readonly who: string; readonly does: string }>> = {
+  flat: { who: 'freeloader', does: 'dance' },
+  weather: { who: 'boss', does: 'duck' },
+  travel: { who: 'nightowl', does: 'pace' },
+  cars: { who: 'bosslady', does: 'scold' },
 };
 
 const ORDER: readonly Status[] = ['available', 'building', 'planned'];
@@ -72,11 +72,12 @@ export function Coming(): React.JSX.Element {
                     <span className={styles.room}>
                       {home === undefined ? null : (
                         <img
-                          src={CUTOUT(home)}
+                          src={CAST_CUT(home.who)}
                           alt=""
                           loading="lazy"
                           decoding="async"
                           className={styles.somebody}
+                          data-does={home.does}
                         />
                       )}
                     </span>

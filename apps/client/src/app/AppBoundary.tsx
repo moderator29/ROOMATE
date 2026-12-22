@@ -10,7 +10,8 @@
 
 import type { ReactNode } from 'react';
 import { ErrorBoundary } from '../ui/index.ts';
-import { ErrorScreen } from '../screens/index.ts';
+import { ChunkLoadError } from '../platform/loadChunk.ts';
+import { ErrorScreen } from '../screens/ErrorScreen.tsx';
 
 function reload(): void {
   window.location.reload();
@@ -22,7 +23,16 @@ function toTitle(): void {
 
 export function AppBoundary({ children }: { readonly children: ReactNode }): React.JSX.Element {
   return (
-    <ErrorBoundary fallback={<ErrorScreen kind="crash" onRetry={reload} onBack={toTitle} />}>
+    <ErrorBoundary
+      fallback={(error) => (
+        /* Code that never arrived is a connection, not a crash, and is said as one. */
+        <ErrorScreen
+          kind={error instanceof ChunkLoadError ? 'offline' : 'crash'}
+          onRetry={reload}
+          onBack={toTitle}
+        />
+      )}
+    >
       {children}
     </ErrorBoundary>
   );

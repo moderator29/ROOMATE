@@ -1,12 +1,8 @@
 import { lazy, Suspense } from 'react';
-import { characterIdSchema } from '@roomate/shared';
-import { DEFAULT_CHARACTER_ID } from '@roomate/content';
 import { Router } from './Router.tsx';
 import { AccountGate } from '../auth/AccountGate.tsx';
-import { DevRecap } from './DevRecap.tsx';
-import { CharacterTestScreen, ErrorScreen, type ErrorKind } from '../screens/index.ts';
 import { SceneLoading } from './SceneLoading.tsx';
-import { SpinScreen, devSpin } from '../screens/spin/index.ts';
+import { loadChunk } from '../platform/loadChunk.ts';
 
 /**
  * The app is the shell router.
@@ -18,14 +14,15 @@ import { SpinScreen, devSpin } from '../screens/spin/index.ts';
  * `?viewer` is the one query flag that ships: the character test is a screen
  * players can reach from their profile, and the flag is the link the founder
  * sends someone to look at the raccoons without walking the shell. The rest
- * — `room`, `error`, `play`, `recap` — are development only and are gated
- * on it.
+ * are development only and live in `dev/DevRoutes.tsx`, which a production
+ * build does not contain.
  */
-const RoomPreview = lazy(async () => {
-  const module = await import('../dev/RoomPreview.tsx');
-  return { default: module.RoomPreview };
+const CharacterTestScreen = lazy(async () => {
+  const module = await loadChunk(() => import('../screens/menus.ts'));
+  return { default: module.CharacterTestScreen };
 });
 
+<<<<<<< HEAD
 const StyleFrame = lazy(async () => {
   const module = await import('../dev/styleFrame/StyleFrame.tsx');
   return { default: module.StyleFrame };
@@ -78,18 +75,22 @@ const FlatGame = lazy(async () => {
   const module = await import('../game/FlatGame.tsx');
   return { default: module.FlatGame };
 });
+=======
+const DevRoutes = import.meta.env.DEV
+  ? lazy(async () => {
+      const module = await import('../dev/DevRoutes.tsx');
+      return { default: module.DevRoutes };
+    })
+  : null;
+>>>>>>> c46ab728ad4171fea80987fe06cf1325f78b40c9
 
 export function App(): React.JSX.Element {
-  const isDev = import.meta.env.DEV;
   const query = new URLSearchParams(window.location.search);
 
   if (query.has('viewer')) {
-    return <CharacterTestScreen />;
-  }
-
-  if (isDev && query.has('weargrid')) {
     return (
       <Suspense fallback={<SceneLoading />}>
+<<<<<<< HEAD
         <WearGrid
           itemId={query.get('weargrid') ?? ''}
           from={query.get('from') ?? 'front'}
@@ -212,19 +213,24 @@ export function App(): React.JSX.Element {
     return (
       <Suspense fallback={<SceneLoading />}>
         <FlatGame characterId={picked.success ? picked.data : DEFAULT_CHARACTER_ID} seed="FLAT3B" />
+=======
+        <CharacterTestScreen />
+>>>>>>> c46ab728ad4171fea80987fe06cf1325f78b40c9
       </Suspense>
     );
   }
 
   /* Login first (founder, 16 December): every player has an account before playing. */
-  return (
+  const game = (
     <AccountGate>
       <Router />
     </AccountGate>
   );
-}
 
-/** Throws on render: the dev-only stand-in for a screen that breaks. */
-function Crash(): React.JSX.Element {
-  throw new Error('A screen broke on purpose (?crash).');
+  if (DevRoutes === null) return game;
+  return (
+    <Suspense fallback={<SceneLoading />}>
+      <DevRoutes query={query}>{game}</DevRoutes>
+    </Suspense>
+  );
 }

@@ -1,0 +1,100 @@
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--rm-sp-4);
+  width: 100%;
+  min-height: var(--rm-touch);
+  padding: var(--rm-sp-1) 0;
+  border: 0;
+  background: transparent;
+  color: var(--rm-text);
+  font-family: var(--rm-font);
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.label {
+  composes: label from './type.module.css';
+}
+
+.detail {
+  composes: small from './type.module.css';
+  line-height: 1.3;
+}
+
+.track {
+  position: relative;
+  flex: none;
+  width: 52px;
+  height: 32px;
+  border-radius: var(--rm-r-round);
+  background: var(--rm-edge);
+  transition: background-color var(--rm-dur-base) var(--rm-ease-out);
+}
+
+.thumb {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--rm-r-round);
+  background: var(--rm-day-0);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 28%);
+  transition:
+    transform var(--rm-dur-base) var(--rm-ease-move),
+    width var(--rm-dur-press) var(--rm-ease-out);
+}
+
+.on .track {
+  background: var(--rm-ok-600);
+}
+
+.on .thumb {
+  transform: translateX(20px);
+}
+
+/* The thumb squashes toward where it is going while it is held. */
+.toggle:active:not(:disabled) .thumb {
+  width: 28px;
+}
+
+.toggle.on:active:not(:disabled) .thumb {
+  transform: translateX(16px);
+}
+
+.toggle:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.toggle:focus-visible .track {
+  outline: 3px solid var(--rm-focus);
+  outline-offset: 2px;
+}
+
+.toggle:disabled {
+  cursor: not-allowed;
+}
+
+.toggle:disabled .track {
+  background: var(--rm-off);
+}
+
+.toggle:disabled .thumb {
+  background: var(--rm-on-off);
+  box-shadow: none;
+}
+
+.toggle:disabled .label {
+  color: var(--rm-text-faint);
+}

@@ -28,6 +28,7 @@ import {
 } from 'three';
 import { CUTAWAY, IDLE, LIGHT_POOL, PROP_SURFACES } from '@roomate/content';
 import type { Surface } from './shapes.tsx';
+import { labelSheet } from './food/labels.ts';
 import { fadeNearCamera } from '../camera/wallFade.ts';
 
 /** Shared clock for every shader that moves. `SceneLife` advances it. */
@@ -363,8 +364,17 @@ export function paintedMaterialFor(surface: Surface, opacity: number, wall = fal
   let material: Material;
   if (surface === 'glow') {
     material = new MeshBasicMaterial({ vertexColors: true, toneMapped: false });
+<<<<<<< HEAD
   } else if (surface === 'gloss' || surface === 'glass' || surface === 'pane') {
     material = polished(UNPAINTED, surface, true);
+=======
+  } else if (surface === 'gloss' || surface === 'glass') {
+    material = polished(UNPAINTED, surface === 'glass', true);
+  } else if (surface === 'print') {
+    const printed = light(UNPAINTED, false, true);
+    printed.map = labelSheet();
+    material = printed;
+>>>>>>> c46ab728ad4171fea80987fe06cf1325f78b40c9
   } else if (surface === 'plaster' || surface === 'oak-slats') {
     material = textured(surface);
   } else if (surface === 'soft' || surface === 'pool') {

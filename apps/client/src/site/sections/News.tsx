@@ -11,7 +11,8 @@ import shared from './sections.module.css';
 import styles from './news.module.css';
 
 /** Where the open story's picture fills the right of the screen (`news.module.css`). */
-const DESK = '(min-width: 1000px) and (min-aspect-ratio: 1/1)';
+const DESK =
+  '(min-width: 1000px) and (min-aspect-ratio: 1/1), (min-width: 640px) and (max-height: 560px)';
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 

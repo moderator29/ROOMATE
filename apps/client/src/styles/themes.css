@@ -20,14 +20,14 @@
 @property --theme-accent {
   syntax: '<color>';
   inherits: true;
-  initial-value: #f2f0eb;
+  initial-value: #f3f7fc;
 }
 
 :root {
   --theme-blend: 900ms;
 
   /* The place's accent. Off-white where nothing names one. */
-  --theme-accent: #f2f0eb;
+  --theme-accent: #f3f7fc;
 
   transition: --theme-accent var(--theme-blend) var(--ease);
 }

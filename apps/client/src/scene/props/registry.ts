@@ -30,6 +30,7 @@ import * as airport from './kinds/airport.ts';
 import * as kit from './kinds/kit.ts';
 import * as modern from './kinds/modern.ts';
 import * as market from './kinds/market.ts';
+import { FOOD_BUILDERS } from './food/index.ts';
 
 export type PropBuilder = (object: InteriorObjectDef) => Part[];
 
@@ -40,6 +41,8 @@ const withLook =
     object.look === undefined ? house(object) : kit(object);
 
 export const BUILDERS: Record<ObjectKind, PropBuilder> = {
+  ...FOOD_BUILDERS,
+
   fridge: withLook(kitchen.fridge, modern.fridge),
   cooker: withLook(kitchen.cooker, modern.cooker),
   sink: withLook(kitchen.sink, modern.sink),

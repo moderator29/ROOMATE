@@ -5,6 +5,7 @@
  * clips and faces.
  */
 
+import type { StillFood } from './food/stillFood.ts';
 import type {
   AnimHint,
   CharacterClip,
@@ -75,6 +76,8 @@ export interface StillSpec {
   readonly cam?: StillLens;
   readonly cast?: readonly StillActor[];
   readonly banks?: readonly StillBank[];
+  /** The food pilot: on the floor, or in a paw. */
+  readonly food?: readonly StillFood[];
   /** Names of parts of the page's scene to leave out: the traffic, the skyline. */
   readonly without?: readonly string[];
   /** The photographer's light: how bright the sky is shown, how thick the air, how strong the bounce on the cast. */

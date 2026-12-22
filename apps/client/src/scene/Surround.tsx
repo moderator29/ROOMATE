@@ -15,6 +15,7 @@ import {
   viewSky,
   windowViewFor,
   type InteriorDef,
+  type InteriorObjectDef,
   type InteriorSetting,
 } from '@roomate/content';
 import { Scenery } from './props/Prop.tsx';
@@ -25,6 +26,7 @@ import { ViewHorizon } from './outside/ViewHorizon.tsx';
 /** The town's lit windows, as `surround.ts` paints them. */
 const TOWN_GLOW = '#ffd29a';
 
+<<<<<<< HEAD
 /**
  * Views that have a baked still for each light of the day
  * (`public/assets/backdrops/view-<view>-<phase>.webp`): our own lane,
@@ -47,6 +49,10 @@ function outlookOf(interior: InteriorDef, setting: InteriorSetting): Outlook {
     },
   };
 }
+=======
+/** One empty list for good: a new one each time rebuilt everything outside the window. */
+const NOTHING_OF_ITS_OWN: readonly InteriorObjectDef[] = [];
+>>>>>>> c46ab728ad4171fea80987fe06cf1325f78b40c9
 
 /** The plan an interior covers: every room, whichever are being drawn. */
 export function planBounds(interior: InteriorDef): PlanBounds {
@@ -85,7 +91,7 @@ export function Surround({
   if (setting.ownGrounds === true) return null;
   return (
     <>
-      <Scenery objects={[]} structure={structure} />
+      <Scenery objects={NOTHING_OF_ITS_OWN} structure={structure} />
       <ViewHorizon
         sky={viewSky(setting.view, phase)}
         glow={windowViewFor(setting.view)?.glow ?? TOWN_GLOW}

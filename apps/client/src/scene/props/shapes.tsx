@@ -20,13 +20,17 @@ import {
   BufferAttribute,
   CatmullRomCurve3,
   CircleGeometry,
-  type BufferGeometry,
+  BufferGeometry,
   Color,
   ConeGeometry,
   CylinderGeometry,
   ExtrudeGeometry,
   Euler,
+<<<<<<< HEAD
   LatheGeometry,
+=======
+  Matrix3,
+>>>>>>> c46ab728ad4171fea80987fe06cf1325f78b40c9
   Matrix4,
   PlaneGeometry,
   Quaternion,
@@ -36,7 +40,6 @@ import {
   Vector2,
   Vector3,
 } from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 export type Vec3 = readonly [number, number, number];
 
@@ -69,6 +72,8 @@ export type Surface =
   | 'pane'
   /** Real plaster and oak slats (`INTERIOR_TEXTURES`), tiled in world metres. */
   | 'plaster'
+  /** Printed paper: the foods' shared label sheet (`food/labels.ts`). */
+  | 'print'
   | 'oak-slats';
 
 export type PartShape =
@@ -87,6 +92,7 @@ export type PartShape =
   | { readonly form: 'decal'; readonly size: readonly [number, number] }
   /** A round patch lying on the floor: the pool a lamp paints. */
   | { readonly form: 'disc'; readonly radius: number }
+<<<<<<< HEAD
   /**
    * A turned shape: a profile of [radius, height] points spun about the
    * upright axis. A stool seat with a soft edge, a basin, a lamp foot, a mug.
@@ -117,6 +123,10 @@ export type PartShape =
       /** A rounder ease, for cloth seen close: a pillow, a rolled sheet. */
       readonly smooth?: boolean;
     };
+=======
+  /** Shaped once by its own builder and kept; every use of it is a copy. */
+  | { readonly form: 'made'; readonly geometry: BufferGeometry };
+>>>>>>> c46ab728ad4171fea80987fe06cf1325f78b40c9
 
 export interface PartExtra {
   /** Rotation in radians, applied about the part's own centre. */
@@ -387,6 +397,8 @@ export function geometryFor(shape: PartShape): BufferGeometry {
       plane.rotateX(-Math.PI / 2);
       return plane;
     }
+    case 'made':
+      return shape.geometry.clone();
     case 'disc': {
       const circle = new CircleGeometry(shape.radius, 14);
       circle.rotateX(-Math.PI / 2);
@@ -412,44 +424,165 @@ export interface MergedMesh {
 const keyOf = (surface: Surface, colour: string, opacity: number): string =>
   `${surface}|${colour}|${opacity}`;
 
+/** One shape's vertices with nothing shared between faces, ready to be copied into a merge. */
+interface Template {
+  readonly count: number;
+  readonly position: ArrayLike<number>;
+  readonly normal: ArrayLike<number>;
+  readonly uv: ArrayLike<number>;
+  /** Red, green and blue a vertex, where a made shape comes shaded: the part's colour is laid over it. */
+  readonly shade: ArrayLike<number> | null;
+}
+
+/**
+ * Every shape built so far, by its numbers. Kept between merges: the flat is
+ * merged again whenever a wall is cut for the camera or a thing is moved,
+ * and nearly every shape in it is one it had before.
+ */
+const templates = new Map<string, Template>();
+/** Shapes kept before the store is emptied and starts again; a home uses a few hundred. */
+const MAX_TEMPLATES = 4_000;
+/** Made shapes are told apart by the geometry itself: writing one out as text costs more than building it. */
+const madeTemplates = new WeakMap<BufferGeometry, Template>();
+
+function templateFor(shape: PartShape): Template {
+  if (shape.form === 'made') {
+    const kept = madeTemplates.get(shape.geometry) ?? templateOf(shape);
+    madeTemplates.set(shape.geometry, kept);
+    return kept;
+  }
+  const key = JSON.stringify(shape);
+  const known = templates.get(key);
+  if (known !== undefined) return known;
+  if (templates.size >= MAX_TEMPLATES) templates.clear();
+  const made = templateOf(shape);
+  templates.set(key, made);
+  return made;
+}
+
+function templateOf(shape: PartShape): Template {
+  const built = geometryFor(shape);
+  // Extruded shapes arrive flattened already, so only index the ones that are.
+  const flat = built.index ? built.toNonIndexed() : built;
+  const shaded = flat.hasAttribute('color') ? flat.getAttribute('color') : null;
+  return {
+    count: flat.getAttribute('position').count,
+    position: flat.getAttribute('position').array,
+    normal: flat.getAttribute('normal').array,
+    uv: flat.getAttribute('uv').array,
+    shade:
+      shaded === null
+        ? null
+        : Float32Array.from({ length: shaded.count * 3 }, (_, i) =>
+            shaded.getComponent(Math.floor(i / 3), i % 3),
+          ),
+  };
+}
+
+interface Baked {
+  readonly key: string;
+  /** The first part of the group: what they all share can be read off it. */
+  readonly first: Part;
+  readonly geometry: BufferGeometry;
+}
+
+/**
+ * Bakes parts into world space, one geometry per key, writing each part's
+ * vertices straight into the finished arrays.
+ *
+ * It used to make a geometry per part, flatten it, move it and then copy the
+ * lot again to merge it. A flat is thousands of parts drawn from a few
+ * hundred shapes, and that was the longest freeze of the whole load. Each
+ * different shape is now built once and copied; the numbers are the same.
+ *
+ * `paint` is how many colour channels a surface's vertices carry, or null
+ * where the colour stays on the material.
+ */
+function bakeGroups(
+  placed: readonly PlacedPart[],
+  keyFor: (surface: Surface, colour: string, opacity: number) => string,
+  paint: ((surface: Surface) => 3 | 4) | null,
+): Baked[] {
+  const groups = new Map<
+    string,
+    { readonly first: Part; readonly items: { placed: PlacedPart; template: Template }[] }
+  >();
+  for (const one of placed) {
+    const { part } = one;
+    const template = templateFor(part.shape);
+    const key = keyFor(part.surface ?? 'solid', part.colour, part.opacity ?? 1);
+    const group = groups.get(key);
+    if (group === undefined) groups.set(key, { first: part, items: [{ placed: one, template }] });
+    else group.items.push({ placed: one, template });
+  }
+
+  const turn = new Matrix3();
+  const colour = new Color();
+  return [...groups].map(([key, { first, items }]) => {
+    const total = items.reduce((sum, { template }) => sum + template.count, 0);
+    const channels = paint?.(first.surface ?? 'solid') ?? 0;
+    const position = new Float32Array(total * 3);
+    const normal = new Float32Array(total * 3);
+    const uv = new Float32Array(total * 2);
+    const painted = new Float32Array(total * channels);
+    let at = 0;
+    for (const { placed: one, template } of items) {
+      const from = one.matrix.elements;
+      const n = turn.getNormalMatrix(one.matrix).elements;
+      if (channels > 0) colour.set(one.part.colour);
+      const alpha = one.part.opacity ?? 1;
+      uv.set(template.uv, at * 2);
+      for (let v = 0; v < template.count; v += 1, at += 1) {
+        const x = template.position[v * 3] ?? 0;
+        const y = template.position[v * 3 + 1] ?? 0;
+        const z = template.position[v * 3 + 2] ?? 0;
+        position[at * 3] = from[0] * x + from[4] * y + from[8] * z + from[12];
+        position[at * 3 + 1] = from[1] * x + from[5] * y + from[9] * z + from[13];
+        position[at * 3 + 2] = from[2] * x + from[6] * y + from[10] * z + from[14];
+        const nx = template.normal[v * 3] ?? 0;
+        const ny = template.normal[v * 3 + 1] ?? 0;
+        const nz = template.normal[v * 3 + 2] ?? 0;
+        const wx = n[0] * nx + n[3] * ny + n[6] * nz;
+        const wy = n[1] * nx + n[4] * ny + n[7] * nz;
+        const wz = n[2] * nx + n[5] * ny + n[8] * nz;
+        const long = Math.sqrt(wx * wx + wy * wy + wz * wz) || 1;
+        normal[at * 3] = wx / long;
+        normal[at * 3 + 1] = wy / long;
+        normal[at * 3 + 2] = wz / long;
+        if (channels > 0) {
+          painted[at * channels] = colour.r * (template.shade?.[v * 3] ?? 1);
+          painted[at * channels + 1] = colour.g * (template.shade?.[v * 3 + 1] ?? 1);
+          painted[at * channels + 2] = colour.b * (template.shade?.[v * 3 + 2] ?? 1);
+          if (channels === 4) painted[at * channels + 3] = alpha;
+        }
+      }
+    }
+    const geometry = new BufferGeometry();
+    geometry.setAttribute('position', new BufferAttribute(position, 3));
+    geometry.setAttribute('normal', new BufferAttribute(normal, 3));
+    geometry.setAttribute('uv', new BufferAttribute(uv, 2));
+    if (channels > 0) geometry.setAttribute('color', new BufferAttribute(painted, channels));
+    return { key, first, geometry };
+  });
+}
+
 /**
  * Bake every part into world space and merge the ones that share a material.
  * One mesh per colour, not one per prop: a flat with four hundred boxes in it
  * still draws in the time a phone has.
  */
 export function mergeParts(placed: readonly PlacedPart[]): MergedMesh[] {
-  const groups = new Map<string, { surface: Surface; colour: string; opacity: number }>();
-  const pieces = new Map<string, BufferGeometry[]>();
-
-  for (const { part: p, matrix } of placed) {
-    const surface = p.surface ?? 'solid';
-    const opacity = p.opacity ?? 1;
-    const key = keyOf(surface, p.colour, opacity);
-    // Baked geometry has no index in common across shapes, so everything is
-    // flattened first: merging mixes indexed and non-indexed otherwise.
-    const built = geometryFor(p.shape);
-    // Merging mixes indexed and non-indexed geometry otherwise. Extruded
-    // shapes arrive flattened already, so only index the ones that are.
-    const geometry = built.index ? built.toNonIndexed() : built;
-    geometry.applyMatrix4(matrix);
-    const bucket = pieces.get(key);
-    if (bucket) bucket.push(geometry);
-    else {
-      pieces.set(key, [geometry]);
-      groups.set(key, { surface, colour: p.colour, opacity });
-    }
-  }
-
-  const merged: MergedMesh[] = [];
-  for (const [key, list] of pieces) {
-    const group = groups.get(key);
-    if (!group) continue;
-    const geometry = list.length === 1 ? list[0] : mergeGeometries(list, false);
-    if (!geometry) continue;
-    if (list.length > 1) for (const g of list) g.dispose();
-    merged.push({ key, ...group, geometry });
-  }
-  return merged;
+  return bakeGroups(
+    placed,
+    (surface, colour, opacity) => keyOf(surface, colour, opacity),
+    null,
+  ).map(({ key, first, geometry }) => ({
+    key,
+    surface: first.surface ?? 'solid',
+    colour: first.colour,
+    opacity: first.opacity ?? 1,
+    geometry,
+  }));
 }
 
 /**
@@ -485,23 +618,6 @@ const paintsAlpha = (surface: Surface): boolean => surface === 'soft';
 const paintKeyOf = (surface: Surface, opacity: number): string =>
   surface === 'pool' ? `pool|${opacity}` : surface;
 
-/** Fill a `color` attribute with one part's colour, and its alpha if asked. */
-function painted(geometry: BufferGeometry, colour: string, alpha: number | null): void {
-  const position = geometry.getAttribute('position');
-  const count = position === undefined ? 0 : position.count;
-  const items = alpha === null ? 3 : 4;
-  const data = new Float32Array(count * items);
-  const rgb = new Color(colour);
-  for (let vertex = 0; vertex < count; vertex += 1) {
-    const at = vertex * items;
-    data[at] = rgb.r;
-    data[at + 1] = rgb.g;
-    data[at + 2] = rgb.b;
-    if (alpha !== null) data[at + 3] = alpha;
-  }
-  geometry.setAttribute('color', new BufferAttribute(data, items));
-}
-
 /**
  * Bake every part into world space and merge everything that shares a
  * surface, with each part's colour written into its own vertices.
@@ -509,37 +625,16 @@ function painted(geometry: BufferGeometry, colour: string, alpha: number | null)
  * One draw call per surface for a whole scene of props, whatever its palette.
  */
 export function paintParts(placed: readonly PlacedPart[]): PaintedMesh[] {
-  const groups = new Map<string, { surface: Surface; opacity: number }>();
-  const pieces = new Map<string, BufferGeometry[]>();
-
-  for (const { part: p, matrix } of placed) {
-    const surface = p.surface ?? 'solid';
-    const opacity = p.opacity ?? 1;
-    const key = paintKeyOf(surface, opacity);
-    const built = geometryFor(p.shape);
-    // Merging mixes indexed and non-indexed geometry otherwise. Extruded
-    // shapes arrive flattened already, so only index the ones that are.
-    const geometry = built.index ? built.toNonIndexed() : built;
-    geometry.applyMatrix4(matrix);
-    painted(geometry, p.colour, paintsAlpha(surface) ? opacity : null);
-    const bucket = pieces.get(key);
-    if (bucket) bucket.push(geometry);
-    else {
-      pieces.set(key, [geometry]);
-      groups.set(key, { surface, opacity });
-    }
-  }
-
-  const meshes: PaintedMesh[] = [];
-  for (const [key, list] of pieces) {
-    const group = groups.get(key);
-    if (!group) continue;
-    const geometry = list.length === 1 ? list[0] : mergeGeometries(list, false);
-    if (!geometry) continue;
-    if (list.length > 1) for (const g of list) g.dispose();
-    meshes.push({ key, ...group, geometry });
-  }
-  return meshes;
+  return bakeGroups(
+    placed,
+    (surface, _colour, opacity) => paintKeyOf(surface, opacity),
+    (surface) => (paintsAlpha(surface) ? 4 : 3),
+  ).map(({ key, first, geometry }) => ({
+    key,
+    surface: first.surface ?? 'solid',
+    opacity: first.opacity ?? 1,
+    geometry,
+  }));
 }
 
 /** A world transform from a position and an XYZ Euler rotation. */

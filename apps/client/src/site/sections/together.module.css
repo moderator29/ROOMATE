@@ -52,16 +52,14 @@
 .share {
   position: absolute;
   inset: 0;
-  display: flex;
-  align-items: center;
-  flex-direction: column;
-  justify-content: flex-end;
-  padding-bottom: calc(var(--name) + var(--cat) * 0.3);
   margin: 0;
 }
 
+/* Centred by a transform, so a count that changes its width moves no layout. */
 .number {
-  display: block;
+  position: absolute;
+  bottom: calc(var(--name) + var(--cat) * 0.3);
+  left: 50%;
   font-size: min(96cqh, 142cqw / var(--digits));
   font-stretch: var(--site-wide);
   font-weight: 900;
@@ -69,7 +67,7 @@
   letter-spacing: -0.07em;
   text-indent: -0.05em;
   white-space: nowrap;
-  animation: due var(--motion-cinema) var(--ease-enter);
+  transform: translateX(-50%);
 }
 
 .each {
@@ -106,9 +104,7 @@
   composes: press from '../keys.module.css';
   display: block;
   width: 100%;
-  transform: translateY(104%);
-  transition: transform var(--motion-cinema) var(--ease-enter);
-  transition-delay: calc(var(--i) * 80ms);
+  visibility: hidden;
 }
 
 .friend img {
@@ -116,22 +112,50 @@
   width: 100%;
   height: auto;
   aspect-ratio: 384 / 557;
+  transform: translateY(104%);
+  transition: transform var(--motion-cinema) var(--ease-enter);
 }
 
-.on .friend {
+/* The place stays put and the raccoon comes up in it, so it is always as easy to tap. */
+.friend.here {
+  visibility: visible;
+}
+
+.friend.here img {
   transform: none;
 }
 
-/* You: nobody there yet, and already owing. */
+/* You: nobody there yet, and already owing. The place drops in last. */
 .you {
   position: relative;
-  opacity: 0;
-  transition: opacity var(--motion-cinema) var(--ease-enter);
-  transition-delay: calc(var(--i) * 80ms);
+  visibility: hidden;
 }
 
-.on .you {
-  opacity: 1;
+.you.here {
+  visibility: visible;
+  animation: drop-in 760ms var(--ease-enter) both;
+}
+
+@keyframes drop-in {
+  0% {
+    transform: translateY(-130%) rotate(-9deg);
+  }
+
+  46% {
+    transform: translateY(0) scale(1.08, 0.86);
+  }
+
+  66% {
+    transform: translateY(-9%) scale(0.98, 1.03) rotate(2deg);
+  }
+
+  84% {
+    transform: translateY(0) scale(1.03, 0.96);
+  }
+
+  100% {
+    transform: none;
+  }
 }
 
 .you img {
@@ -153,25 +177,30 @@
   text-align: center;
 }
 
+@keyframes due {
+  from {
+    opacity: 0;
+    transform: translateY(0.18em);
+  }
+}
+
 /* Everybody else has ducked: it was you all along. */
-.alone {
+.you.alone {
   animation: due var(--motion-cinema) var(--ease-enter);
 }
 
 /* Asked for money: only the ears are left, listening. */
-.on .ducked {
-  transform: translateY(80%);
-  transition-delay: 0s;
+.friend.ducked img {
+  transform: translateY(68%);
 }
 
 @media (hover: hover) {
-  .on .friend:not(.ducked):hover {
+  .friend.here:not(.ducked):hover img {
     transform: translateY(3%);
-    transition-delay: 0s;
   }
 
-  .on .ducked:hover {
-    transform: translateY(66%);
+  .friend.ducked:hover img {
+    transform: translateY(54%);
   }
 }
 
@@ -196,13 +225,6 @@
   animation: due var(--motion-cinema) var(--ease-enter);
 }
 
-@keyframes due {
-  from {
-    opacity: 0;
-    transform: translateY(0.18em);
-  }
-}
-
 @media (max-width: 380px) {
   .foot > button {
     padding: 0 16px;
@@ -215,9 +237,9 @@
     --cat: min(27cqw, 42cqh);
   }
 
-  .share {
-    justify-content: center;
-    padding-bottom: calc(var(--name) + var(--cat) * 1.05);
+  .number {
+    bottom: calc(50% + (var(--name) + var(--cat) * 1.05) / 2);
+    transform: translate(-50%, 50%);
   }
 
   .friends {
@@ -256,6 +278,12 @@
     font-size: 1rem;
   }
 
+  .foot > button {
+    padding: 0 14px;
+    font-size: var(--site-t-small);
+    white-space: nowrap;
+  }
+
   .said {
     font-size: 1.125rem;
   }
@@ -263,10 +291,14 @@
 
 @media (prefers-reduced-motion: reduce) {
   .friend {
+    visibility: visible;
+  }
+
+  .friend img {
     transform: none;
   }
 
-  .number,
+  .you.here,
   .said span {
     animation: none;
   }

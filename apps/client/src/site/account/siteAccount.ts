@@ -53,6 +53,9 @@ export interface SiteAccountStore {
   readonly closeCard: () => void;
 }
 
+/** Where `auth/pendingRaccoon.ts` keeps a pick: with none there, its code is not fetched. */
+const PICK_KEY = 'roomate.pending.raccoon';
+
 function holds(key: string): boolean {
   try {
     return window.localStorage.getItem(key) !== null;
@@ -91,6 +94,7 @@ export const useSiteAccount = create<SiteAccountStore>((set) => ({
     );
   },
   recallPick: () => {
+    if (!holds(PICK_KEY)) return;
     void import('../../auth/pendingRaccoon.ts').then(({ pendingRaccoon }) => {
       const saved = pendingRaccoon();
       if (saved !== null) set({ pick: saved });

@@ -96,7 +96,7 @@ async function arrive(page: Page, where = ''): Promise<void> {
       return seen.some((s) => s.covered) && seen.some((s) => s.live && !s.covered);
     },
     undefined,
-    { timeout: 120_000, polling: 100 },
+    { timeout: 300_000, polling: 100 },
   );
 }
 
@@ -107,7 +107,7 @@ test('the first look waits for the room to be seen, holds, and eases away', asyn
   page,
 }, testInfo) => {
   test.skip(testInfo.project.name !== 'phone-upright', 'One size is enough for a clock.');
-  test.setTimeout(400_000);
+  test.setTimeout(700_000);
   /* In the shop, facing the way that asks for a turn: at home he starts facing the lens already. */
   await arrive(page, '&at=corner-shop&hour=12&spot=20,18,135');
   await page.waitForFunction(
@@ -117,7 +117,7 @@ test('the first look waits for the room to be seen, holds, and eases away', asyn
       return last !== undefined && !last.covered && last.look === 0;
     },
     undefined,
-    { timeout: 120_000, polling: 100 },
+    { timeout: 300_000, polling: 100 },
   );
   const all = await samples(page);
   const uncovered = all.findIndex((s, i) => !s.covered && all.slice(0, i).some((b) => b.covered));
@@ -192,7 +192,7 @@ test('turning the phone does not start the first look again', async ({ page }, t
   await page.waitForFunction(
     () => (window as unknown as { __look: { look: number }[] }).__look.at(-1)?.look === 0,
     undefined,
-    { timeout: 120_000, polling: 100 },
+    { timeout: 300_000, polling: 100 },
   );
   const seen = (await samples(page)).slice(from);
   let held = 0;

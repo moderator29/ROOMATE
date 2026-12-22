@@ -129,7 +129,7 @@ export interface StillSpec {
     readonly shadow?: boolean;
   };
   /**
-   * The station's clock (`rail.html`): seconds since the `hour` and `minute`
+   * The station's clock (`rail.html`), or the mall's (`mall.html`): seconds since the `hour` and `minute`
    * of the page's address, at the pace the trains really keep. Left out, it
    * runs from the moment the page loaded.
    */

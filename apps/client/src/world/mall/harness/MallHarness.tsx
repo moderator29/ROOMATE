@@ -41,6 +41,7 @@ import { ShopFlowPeople } from '../../shopflow/ShopFlowPeople.tsx';
 import { mallUnitSpots } from '../../shopflow/mallUnitSpots.ts';
 import { mallTextureBytes } from '../mallBudget.ts';
 import { MALL_VIEWS, isMallView, type MallView } from '../views.ts';
+import { STATION_CLOCK } from '../../../stills/stationClock.ts';
 import { FilmSlot } from '../../../film/FilmSlot.tsx';
 import { pitch2ShotAsked } from '../../../film/asked.ts';
 
@@ -161,6 +162,7 @@ export function MallHarness(): React.JSX.Element {
   const desk = useMemo(() => new LiftDesk(), []);
   const clockStart = useRef<number | null>(null);
   const seconds = useCallback((): number => {
+    if (STATION_CLOCK.seconds !== null) return startAt + STATION_CLOCK.seconds;
     const now = performance.now() / 1000;
     if (clockStart.current === null) clockStart.current = now;
     return frozen ? startAt : startAt + (now - clockStart.current);

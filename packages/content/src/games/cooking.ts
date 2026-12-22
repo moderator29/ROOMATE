@@ -19,11 +19,6 @@ import type { FoodTag } from '../larder/food.js';
 export type CookFault = 'burnt' | 'raw' | 'floor' | 'lumps';
 
 export const COOKING = {
-  ticksPerSecond: 60,
-  /** The spoon's place is read once in this many ticks. */
-  inputEvery: 3,
-  /** The thumb's place each way is a whole number from minus this to this. */
-  inputSteps: 100,
   chop: {
     /** What is worth a knife. Rice, oil and tea go in as they are. */
     tags: ['veg', 'protein', 'flavour', 'sweet'] satisfies readonly FoodTag[],
@@ -64,7 +59,7 @@ export const COOKING = {
     /** A piece going over the edge faster than this is gone. */
     overSpeed: 1.45,
     /** The hottest place: the hob has never been level. */
-    hot: { x: 34, y: -22 },
+    hot: { x: 34, y: 22 },
     /** Share of the heat left far from it, and how far that is. */
     coolest: 0.1,
     coolFrom: 130,
@@ -82,6 +77,8 @@ export const COOKING = {
     /** "Plate it" is offered this long after the last of it went in. */
     plateAfterTicks: 90,
   },
+  /** The plate has its moment before anybody says anything. */
+  plateTicks: 105,
   /** How brown: 1 is golden all the way through. */
   done: { golden: 0.7, burnt: 1.4, smoke: 2.1 },
   /** Share of the food, by weight, that came out golden for each grade. */
@@ -116,18 +113,19 @@ export const COOKING_LINES: Readonly<Record<CookFault | 'good', readonly string[
 };
 
 export const COOKING_COPY = {
-  how: 'Tap to chop. Circle to stir.',
-  howCold: 'Tap to chop.',
-  start: 'Light the gas',
-  startCold: 'Start chopping',
+  screen: {
+    how: 'Tap to chop. Circle to stir.',
+    howKeys: 'Space to chop. Arrows to stir. Enter to plate.',
+    start: 'Light the gas',
+    loading: 'Finding the big pan',
+    paused: 'It will not burn. Much.',
+    finish: 'Serve it',
+    broken: 'The gas will not light',
+    instead: 'Cook it the quiet way',
+  },
+  /** Said instead for a plate made cold. */
+  cold: { how: 'Tap to chop.', howKeys: 'Space to chop.', start: 'Start chopping' },
   plate: 'Plate it',
-  pause: 'Pause',
-  paused: 'It will not burn. Much.',
-  carryOn: 'Carry on',
-  leave: 'Let them finish it',
-  loading: 'Finding the big pan',
-  broken: 'The gas will not light',
-  onPaper: 'Cook it the quiet way',
   even: 'Even',
   board: 'That was the board',
   paw: 'That was a paw',
@@ -146,7 +144,4 @@ export const COOKING_COPY = {
   floor: 'Over the side',
   same: 'It fills him just the same.',
   practice: 'Just for fun. Nothing used up.',
-  done: 'Serve it',
-  enough: 'Enough',
-  again: 'Go again',
 } as const;

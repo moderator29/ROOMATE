@@ -101,6 +101,10 @@ export const WORK_COPY = {
   'work.paid.quality.good': 'Good work. They said so.',
   'work.paid.quality.fine': 'Fine. Nobody complained.',
   'work.paid.quality.poor': 'Rough shift. It shows in the pay.',
+  /* A played shift's stamp. It says how it went and never touches the wage. */
+  'work.paid.stamp.good': 'Stamped: one trip',
+  'work.paid.stamp.fine': 'Stamped: one trip and a bit',
+  'work.paid.stamp.poor': 'Stamped: a gift to the pigeons',
   'work.paid.base': 'The shift',
   'work.paid.lateline': 'Late',
   'work.paid.qualityline': 'How it went',

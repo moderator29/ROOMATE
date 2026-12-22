@@ -55,6 +55,6 @@ export function panPlace(x: number, y: number): { readonly x: number; readonly z
   const { pan } = KITCHEN;
   return {
     x: pan.x + (x / 100) * pan.radius * 0.94,
-    z: pan.z + (y / 100) * pan.radius * 0.94,
+    z: pan.z - (y / 100) * pan.radius * 0.94,
   };
 }

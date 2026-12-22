@@ -4,23 +4,21 @@ import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import {
   AdditiveBlending,
-  Box3,
   Color,
   InstancedMesh,
   Matrix4,
-  Mesh,
   MeshBasicMaterial,
   PlaneGeometry,
   Vector3,
   type Group,
 } from 'three';
 import { gasUp } from '@roomate/sim';
-import { useAssetGLTF } from '../../perf/gltfLoaders.ts';
 import { createGradientEnvironment } from '../../scene/lighting/gradientEnvironment.ts';
 import { kitchenShapes, panShape, plateShape } from './kitchenShapes.ts';
 import { eveningTexture, flameTexture, floorTexture, rugTexture } from './kitchenTextures.ts';
 import { KITCHEN, LOOK } from './look.ts';
-import { ease, panTip, type FrameRef } from './frame.ts';
+import { Dress, ease } from '../kit/index.ts';
+import { panTip, type FrameRef } from './frame.ts';
 
 /** What the pan, the stone and the brass have to reflect. */
 export function KitchenReflections(): null {
@@ -69,39 +67,6 @@ function Tiles(): React.JSX.Element {
       <boxGeometry args={[TILE.wide - 0.008, TILE.tall - 0.008, 0.02]} />
       <meshStandardMaterial roughness={0.24} />
     </instancedMesh>
-  );
-}
-
-interface StoodProps {
-  readonly asset: string;
-  readonly at: readonly [number, number, number];
-  readonly turn?: number;
-  /** Metres tall; the model keeps its proportions. */
-  readonly tall: number;
-}
-
-/** One of the gallery's kitchen things, stood on its foot. */
-function Stood({ asset, at, turn = 0, tall }: StoodProps): React.JSX.Element {
-  const { scene } = useAssetGLTF(`/assets/gallery/${asset}/${asset}.glb`);
-  const { copy, scale, foot, middle } = useMemo(() => {
-    const own = scene.clone(true);
-    own.traverse((child) => {
-      if (!(child instanceof Mesh)) return;
-      child.castShadow = true;
-      child.receiveShadow = true;
-    });
-    const box = new Box3().setFromObject(own);
-    return {
-      copy: own,
-      scale: tall / Math.max(box.getSize(new Vector3()).y, 1e-3),
-      foot: box.min.y,
-      middle: box.getCenter(new Vector3()),
-    };
-  }, [scene, tall]);
-  return (
-    <group position={[at[0], at[1], at[2]]} rotation-y={turn} scale={scale}>
-      <primitive object={copy} position={[-middle.x, -foot, -middle.z]} />
-    </group>
   );
 }
 
@@ -240,25 +205,25 @@ export function KitchenSet({ frame }: { readonly frame: FrameRef }): React.JSX.E
       </mesh>
       <Pan frame={frame} />
       <Gas frame={frame} />
-      <Stood asset="kit-kitchen-spice-rack" at={[0.3, 1.36, wallZ + 0.13]} tall={0.24} />
-      <Stood
+      <Dress asset="kit-kitchen-spice-rack" at={[0.3, 1.36, wallZ + 0.13]} tall={0.24} />
+      <Dress
         asset="kit-kitchen-oil-bottles"
         at={[0.78, 1.36, wallZ + 0.13]}
         tall={0.27}
         turn={0.3}
       />
-      <Stood asset="kit-kitchen-utensil-crock" at={[-0.62, top, 0.7]} tall={0.27} turn={0.5} />
-      <Stood asset="kit-kitchen-fruit-bowl-real" at={[-1.7, 1.36, wallZ + 0.13]} tall={0.15} />
-      <Stood asset="kit-kitchen-oil-bottles" at={[0.67, top, 0.72]} tall={0.2} turn={-0.4} />
-      <Stood asset="rm-fridge-steel" at={[1.35, 0, wallZ + 0.36]} tall={1.35} />
-      <Stood asset="rm-kitchen-unit-dark" at={[-1.25, 0, wallZ + 0.3]} tall={0.6} />
-      <Stood
+      <Dress asset="kit-kitchen-utensil-crock" at={[-0.62, top, 0.7]} tall={0.27} turn={0.5} />
+      <Dress asset="kit-kitchen-fruit-bowl-real" at={[-1.7, 1.36, wallZ + 0.13]} tall={0.15} />
+      <Dress asset="kit-kitchen-oil-bottles" at={[0.67, top, 0.72]} tall={0.2} turn={-0.4} />
+      <Dress asset="rm-fridge-steel" at={[1.35, 0, wallZ + 0.36]} tall={1.35} />
+      <Dress asset="rm-kitchen-unit-dark" at={[-1.25, 0, wallZ + 0.3]} tall={0.6} />
+      <Dress
         asset="kit-kitchen-kettle-steel"
         at={[-1.1, 0.6, wallZ + 0.3]}
         tall={0.24}
         turn={0.6}
       />
-      <Stood asset="kit-kitchen-pendant-dining" at={[0.5, top + 1.35, -0.55]} tall={0.9} />
+      <Dress asset="kit-kitchen-pendant-dining" at={[0.5, top + 1.35, -0.55]} tall={0.9} />
     </>
   );
 }

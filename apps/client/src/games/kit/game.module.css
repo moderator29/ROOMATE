@@ -1,0 +1,496 @@
+/* A small game over the screen it came from: the scene fills the glass, everything else sits on its edges. */
+
+.game {
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  animation: arrive var(--rm-dur-scene) var(--rm-ease-out);
+}
+
+.glass {
+  position: absolute;
+  inset: 0;
+}
+
+.canvas {
+  opacity: 0;
+  transition: opacity var(--rm-dur-scene) var(--rm-ease-out);
+}
+
+.shown {
+  opacity: 1;
+}
+
+.centre {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--rm-gutter);
+}
+
+/* ---------- Along the top: which van, how many are up, the points ---------- */
+
+.top {
+  position: absolute;
+  inset-block-start: max(var(--rm-sp-3), env(safe-area-inset-top));
+  inset-inline: max(var(--rm-sp-4), env(safe-area-inset-left))
+    max(var(--rm-sp-4), env(safe-area-inset-right));
+  display: flex;
+  align-items: center;
+  gap: var(--rm-sp-2);
+  pointer-events: none;
+  animation: drop var(--rm-dur-enter) var(--rm-ease-out);
+}
+
+.top button {
+  pointer-events: auto;
+}
+
+.docket {
+  display: flex;
+  align-items: center;
+  gap: var(--rm-sp-3);
+  min-height: var(--rm-ctl-m);
+  padding-inline: var(--rm-sp-3);
+  border-radius: var(--rm-r-m);
+  background: var(--rm-surface);
+}
+
+.where {
+  composes: label from '../../kit/type.module.css';
+  white-space: nowrap;
+}
+
+.pips {
+  display: flex;
+  gap: 3px;
+}
+
+.pip {
+  inline-size: 9px;
+  block-size: 9px;
+  border-radius: 2px;
+  background: var(--rm-quiet-press);
+  transition:
+    background-color var(--rm-dur-fast) var(--rm-ease-out),
+    transform var(--rm-dur-enter) var(--rm-ease-spring);
+}
+
+.on {
+  background: var(--rm-text);
+  transform: scale(1.12);
+}
+
+.score {
+  composes: heading from '../../kit/type.module.css';
+  margin-inline-start: auto;
+  padding: var(--rm-sp-2) var(--rm-sp-3);
+  min-inline-size: 64px;
+  border-radius: var(--rm-r-m);
+  background: var(--rm-surface);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Words over the tower ---------- */
+
+.pops {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.pop {
+  composes: heading from '../../kit/type.module.css';
+  position: absolute;
+  padding: var(--rm-sp-1) var(--rm-sp-3);
+  border-radius: var(--rm-r-s);
+  background: var(--rm-surface);
+  white-space: nowrap;
+  transform: translate(-50%, -100%);
+  animation: pop 900ms var(--rm-ease-out) both;
+}
+
+.good {
+  color: var(--rm-earned);
+}
+
+.bad {
+  color: var(--rm-bad);
+}
+
+.word {
+  composes: lead from '../../kit/type.module.css';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: calc(max(var(--rm-sp-3), env(safe-area-inset-top)) + 60px);
+  margin: 0 auto;
+  inline-size: fit-content;
+  max-inline-size: calc(100% - 2 * var(--rm-gutter));
+  padding: var(--rm-sp-2) var(--rm-sp-4);
+  border-radius: var(--rm-r-m);
+  background: var(--rm-text);
+  color: var(--rm-surface);
+  font-weight: var(--rm-fw-strong);
+  text-align: center;
+  pointer-events: none;
+  animation: drop var(--rm-dur-enter) var(--rm-ease-out);
+}
+
+/* ---------- Under the thumb ---------- */
+
+.foot {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: max(var(--rm-sp-5), env(safe-area-inset-bottom));
+  display: grid;
+  justify-items: center;
+  gap: var(--rm-sp-3);
+  inline-size: min(100% - 2 * var(--rm-gutter), 360px);
+  margin-inline: auto;
+  pointer-events: none;
+}
+
+.foot button {
+  pointer-events: auto;
+}
+
+.groove {
+  position: relative;
+  inline-size: 216px;
+  block-size: 8px;
+  border-radius: var(--rm-r-round);
+  background: color-mix(in srgb, var(--rm-day-0) 26%, transparent);
+}
+
+.puck {
+  --hand-x: 0;
+  --hand-y: 0;
+  position: absolute;
+  inset-block-start: -14px;
+  inset-inline-start: calc(50% - 18px);
+  inline-size: 36px;
+  block-size: 36px;
+  border-radius: var(--rm-r-round);
+  background: var(--rm-text);
+  box-shadow: var(--rm-e-3);
+  transform: translate(calc(var(--hand-x) * 90px), 0);
+}
+
+.gap {
+  margin-inline-start: auto;
+}
+
+/* Stirring: the puck goes round inside a ring. */
+.ring {
+  position: relative;
+  inline-size: 132px;
+  block-size: 132px;
+  border: 8px solid color-mix(in srgb, var(--rm-day-0) 26%, transparent);
+  border-radius: var(--rm-r-round);
+}
+
+.ring .puck {
+  inset-block-start: calc(50% - 18px);
+  transform: translate(calc(var(--hand-x) * 44px), calc(var(--hand-y) * -44px));
+}
+
+.ring .circling {
+  animation: circle 2200ms linear infinite;
+}
+
+/* Tapping: anywhere will do; this is only where the thumb already is. */
+.button {
+  inline-size: 72px;
+  block-size: 72px;
+  border: 8px solid color-mix(in srgb, var(--rm-day-0) 26%, transparent);
+  border-radius: var(--rm-r-round);
+  background: var(--rm-text);
+  background-clip: padding-box;
+}
+
+.tapping {
+  animation: tap 900ms var(--rm-ease-move) infinite;
+}
+
+.count {
+  composes: display from '../../kit/type.module.css';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 34%;
+  margin: 0;
+  font-size: var(--rm-fs-numeral);
+  text-align: center;
+  pointer-events: none;
+  animation: count 700ms var(--rm-ease-out) both;
+}
+
+.showing {
+  animation: swipe 2200ms var(--rm-ease-move) infinite;
+}
+
+.how {
+  composes: lead from '../../kit/type.module.css';
+  margin: var(--rm-sp-2) 0 0;
+  padding: var(--rm-sp-2) var(--rm-sp-4);
+  border-radius: var(--rm-r-m);
+  background: var(--rm-surface);
+  color: var(--rm-text);
+  font-weight: var(--rm-fw-strong);
+}
+
+.byKeys {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .byThumb {
+    display: none;
+  }
+
+  .byKeys {
+    display: inline;
+  }
+}
+
+/* ---------- Paused, and how it went ---------- */
+
+.over {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  padding: var(--rm-gutter);
+  padding-block-end: max(var(--rm-gutter), env(safe-area-inset-bottom));
+  background: color-mix(in srgb, var(--rm-ink-950) 34%, transparent);
+  animation: fade var(--rm-dur-enter) var(--rm-ease-out);
+}
+
+.card {
+  display: grid;
+  gap: var(--rm-sp-3);
+  inline-size: min(100%, 380px);
+  max-block-size: 100%;
+  overflow: auto;
+  padding: var(--rm-sp-5);
+  border-radius: var(--rm-r-l);
+  background: var(--rm-surface);
+  box-shadow: var(--rm-e-2);
+  animation: rise var(--rm-dur-enter-tall) var(--rm-ease-out);
+}
+
+.title {
+  composes: title from '../../kit/type.module.css';
+  margin: 0;
+}
+
+.picture {
+  display: grid;
+  place-items: center;
+}
+
+.grade {
+  composes: lead from '../../kit/type.module.css';
+  margin: 0;
+}
+
+.points {
+  display: flex;
+  align-items: baseline;
+  gap: var(--rm-sp-3);
+  margin: 0;
+}
+
+.figure {
+  composes: display from '../../kit/type.module.css';
+  font-variant-numeric: tabular-nums;
+}
+
+.beside {
+  composes: body from '../../kit/type.module.css';
+  color: var(--rm-text-soft);
+}
+
+.earned {
+  color: var(--rm-earned);
+  font-weight: var(--rm-fw-strong);
+}
+
+.rows {
+  display: grid;
+  gap: var(--rm-sp-2);
+  margin: 0 0 var(--rm-sp-2);
+}
+
+.rows > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--rm-sp-3);
+}
+
+.label {
+  composes: body from '../../kit/type.module.css';
+  color: var(--rm-text-soft);
+}
+
+.value {
+  composes: number from '../../kit/type.module.css';
+  margin: 0;
+}
+
+.note {
+  composes: small from '../../kit/type.module.css';
+  margin: 0;
+  color: var(--rm-text-soft);
+}
+
+/* On its side: the card goes to the edge, the foot out of the bay's way. */
+@media (max-height: 560px) and (orientation: landscape) {
+  .over {
+    align-items: center;
+    justify-items: end;
+  }
+
+  .card {
+    inline-size: 340px;
+    gap: var(--rm-sp-2);
+    padding: var(--rm-sp-4);
+  }
+
+  .foot {
+    inset-inline: auto max(var(--rm-gutter), env(safe-area-inset-right));
+    inline-size: 290px;
+    margin: 0;
+  }
+}
+
+@media (min-width: 768px) and (min-height: 561px) {
+  .over {
+    align-items: center;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: scale(1.03);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+}
+
+@keyframes pop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -60%) scale(0.7);
+  }
+
+  18% {
+    opacity: 1;
+    transform: translate(-50%, -112%) scale(1.06);
+  }
+
+  30% {
+    transform: translate(-50%, -104%) scale(1);
+  }
+
+  75% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -150%) scale(1);
+  }
+}
+
+@keyframes count {
+  from {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+
+  40% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes circle {
+  0%,
+  100% {
+    transform: translate(44px, 0);
+  }
+
+  25% {
+    transform: translate(0, 44px);
+  }
+
+  50% {
+    transform: translate(-44px, 0);
+  }
+
+  75% {
+    transform: translate(0, -44px);
+  }
+}
+
+@keyframes tap {
+  0%,
+  60%,
+  100% {
+    transform: scale(1);
+  }
+
+  25% {
+    transform: scale(0.86);
+  }
+}
+
+@keyframes swipe {
+  0%,
+  100% {
+    transform: translateX(-74px);
+  }
+
+  50% {
+    transform: translateX(74px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .showing,
+  .ring .circling,
+  .tapping {
+    animation: none;
+  }
+
+  .pop {
+    animation: none;
+    transform: translate(-50%, -104%);
+  }
+}

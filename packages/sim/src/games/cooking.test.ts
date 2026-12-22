@@ -1,17 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { COOKING, RECIPES, recipe, type RecipeDef } from '@roomate/content';
+import { COOKING, GAME_KIT, RECIPES, recipe, type RecipeDef } from '@roomate/content';
 import {
   boardFor,
   browned,
   canPlate,
   cookedPlate,
+  cookingRules,
   createCooking,
   fedPast,
   stepCooking,
-  type CookInput,
   type CookPiece,
   type CookState,
 } from './cooking.js';
+import { replayGame, startRun, tickRun, type GameInput } from './kit.js';
 
 /** A pair of scripted hands: how steady the knife is, and what the thumb does with the spoon. */
 interface Hands {
@@ -87,13 +88,13 @@ function play(recipeId: string, hands: Hands, seed: number): CookState {
     }
     if (!cutting && state.pieces.length > 0) {
       turn += 1;
-      if (tick % COOKING.inputEvery === 0) at = hands.stir(state, turn);
+      if (tick % GAME_KIT.readEvery === 0) at = hands.stir(state, turn);
     }
-    const input: CookInput = {
+    const input: GameInput = {
       tap,
       x: at[0],
       y: at[1],
-      plate: canPlate(state) && browned(state.pieces) >= hands.calls,
+      act: canPlate(state) && browned(state.pieces) >= hands.calls,
     };
     state = stepCooking(state, input);
   }
@@ -122,9 +123,9 @@ describe('the juggle', () => {
       expect(boardFor(def).length, def.id).toBeGreaterThanOrEqual(2);
     }
     let state = createCooking({ board: boardFor(POT), heated: true }, 1);
-    while (state.load === 0) state = stepCooking(state, { tap: false, x: 0, y: 0, plate: false });
+    while (state.load === 0) state = stepCooking(state, { tap: false, x: 0, y: 0, act: false });
     const raw = browned(state.pieces);
-    while (state.load === 1) state = stepCooking(state, { tap: false, x: 0, y: 0, plate: true });
+    while (state.load === 1) state = stepCooking(state, { tap: false, x: 0, y: 0, act: true });
     expect(browned(state.pieces)).toBeGreaterThan(raw);
     /* "Plate it" is not taken while there is food on the board. */
     expect(state.phase).toBe('cook');
@@ -156,7 +157,7 @@ describe('the juggle', () => {
 });
 
 describe('the board', () => {
-  const NOTHING: CookInput = { tap: false, x: 0, y: 0, plate: false };
+  const NOTHING: GameInput = { tap: false, x: 0, y: 0, act: false };
   const board = [{ tag: 'veg', length: 6 }] as const;
   const { leadTicks, beatTicks } = COOKING.chop;
   /** Taps on the ticks a slice count has passed the knife. */
@@ -221,11 +222,27 @@ describe('the plate', () => {
     let state = createCooking({ board: [{ tag: 'veg', length: 6 }], heated: true }, 2);
     const events: string[] = [];
     while (state.phase === 'cook' && state.tick < 9000) {
-      state = stepCooking(state, { tap: false, x: 0, y: 0, plate: false });
+      state = stepCooking(state, { tap: false, x: 0, y: 0, act: false });
       for (const event of state.events)
         if (event.kind === 'plated') events.push(String(event.smoke));
     }
     expect(events).toEqual(['true']);
     expect(state.tick / 60).toBeLessThan(75);
+  });
+});
+
+describe('as the kit runs it', () => {
+  const rules = cookingRules({ board: boardFor(POT), heated: true });
+
+  it('is over once the plate has had its moment, inside its longest run', () => {
+    for (const plated of [true, false]) {
+      const run = startRun(rules, 4);
+      while (!rules.done(run.state)) {
+        tickRun(run, { x: 0, y: 0, taps: 0, acts: plated && canPlate(run.state) ? 1 : 0 });
+      }
+      expect(run.state.tick - run.state.platedAt).toBe(COOKING.plateTicks);
+      expect(run.tick).toBeLessThanOrEqual(rules.mostTicks);
+      expect(replayGame(rules, 4, run.readings)).toEqual(run.state);
+    }
   });
 });

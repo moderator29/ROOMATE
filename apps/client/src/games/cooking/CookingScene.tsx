@@ -1,41 +1,33 @@
 /**
- * The cooking game's scene: it steps the rules at their own sixty a second,
- * tells the page what happened, lights the kitchen and moves the camera from
- * the board to the pan to the plate. No rule is decided here.
+ * The cooking game's scene: it marks when each thing happened, lights the
+ * kitchen and moves the camera from the board to the pan to the plate. The
+ * kit runs the rules; none is decided here.
  */
 
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { MathUtils, PerspectiveCamera, PointLight, Vector3 } from 'three';
-import { COOKING, type CharacterId } from '@roomate/content';
-import { gasUp, stepCooking, type CookEvent, type CookState } from '@roomate/sim';
+import type { CharacterId } from '@roomate/content';
+import { gasUp, type CookEvent } from '@roomate/sim';
+import { fadeSoundGain, loopSound } from '../../audio/index.ts';
 import { Cast } from './Cast.tsx';
 import { Food } from './Food.tsx';
 import { KitchenReflections, KitchenSet } from './KitchenSet.tsx';
 import { KITCHEN, LOOK, panPlace } from './look.ts';
-import { ease, type CookFrame, type FrameRef } from './frame.ts';
+import { ease, type GameSpot } from '../kit/index.ts';
+import { newCookFrame, type CookFrame, type CookHandle, type FrameRef } from './frame.ts';
 
-const TICK = 1 / COOKING.ticksPerSecond;
-/** The most a slow frame may owe: past this the kitchen runs slower, it never skips. */
+/** The longest step the drawing takes, seconds: as the kit's loop. */
 const MOST_BEHIND = 0.1;
 const LENS = 32;
 
-/** How fast the rules run against the wall clock: one in play; `?gamepace=` for the screenshot pass. */
-const PACE = ((): number => {
-  if (!import.meta.env.DEV || typeof window === 'undefined') return 1;
-  const pace = Number(new URLSearchParams(window.location.search).get('gamepace'));
-  return pace > 0 && pace <= 10 ? pace : 1;
-})();
-
 export interface CookingSceneProps {
-  readonly frame: FrameRef;
+  readonly handle: CookHandle;
   readonly characterId: CharacterId;
+  /** How high the worktop is in this home, metres. */
+  readonly worktopM: number;
   /** Less motion asked for: the camera changes shot without swinging. */
   readonly calm: boolean;
-  /** Something happened, and where on the screen (pixels) it did. */
-  readonly onEvent: (event: CookEvent, x: number, y: number) => void;
-  /** It is on the plate. Once a run. */
-  readonly onEnd: (state: CookState) => void;
 }
 
 /** What each part of the game has to have in the frame: its middle (up from the worktop), half its width and height, and how steep. */
@@ -83,32 +75,58 @@ function mark(now: CookFrame, event: CookEvent): void {
   }
 }
 
-const target = new Vector3();
-const spot = new Vector3();
+/** Where words about it belong, metres. */
+function spotFor(now: CookFrame, event: CookEvent): GameSpot | null {
+  const { knife, pan } = KITCHEN;
+  const { top } = now;
+  switch (event.kind) {
+    case 'over':
+    case 'burnt': {
+      const piece = now.state.pieces[event.piece];
+      const at = panPlace(piece?.x ?? 0, piece?.y ?? 0);
+      return { x: at.x, y: top + 0.16, z: at.z };
+    }
+    case 'gas':
+    case 'plated':
+      return { x: pan.x, y: top + 0.2, z: pan.z };
+    case 'tip-in':
+      return null;
+    default:
+      return { x: knife.x, y: top + 0.22, z: knife.z };
+  }
+}
 
-function Run({ frame, calm, onEvent, onEnd }: Omit<CookingSceneProps, 'characterId'>): null {
+const target = new Vector3();
+
+function Run({
+  handle,
+  frame,
+  calm,
+}: {
+  readonly handle: CookHandle;
+  readonly frame: { current: CookFrame };
+  readonly calm: boolean;
+}): null {
   const camera = useThree((s) => s.camera);
   const size = useThree((s) => s.size);
-  const owed = useRef(0);
   const lens = useRef<{ x: number; y: number; z: number; away: number; pitch: number } | null>(
     null,
   );
 
-  const told = (now: CookFrame, event: CookEvent): void => {
-    mark(now, event);
-    const { knife, pan } = KITCHEN;
-    const { top } = now;
-    spot.set(knife.x, top + 0.22, knife.z);
-    if (event.kind === 'over' || event.kind === 'burnt') {
-      const piece = now.state.pieces[event.piece];
-      const at = panPlace(piece?.x ?? 0, piece?.y ?? 0);
-      spot.set(at.x, top + 0.16, at.z);
-    } else if (event.kind === 'gas') spot.set(pan.x, top + 0.2, pan.z);
-    spot.project(camera);
-    onEvent(event, ((spot.x + 1) / 2) * size.width, ((1 - spot.y) / 2) * size.height);
-  };
+  useEffect(() => {
+    handle.hear = (event) => {
+      mark(frame.current, event);
+      return spotFor(frame.current, event);
+    };
+    return () => {
+      handle.hear = null;
+    };
+  }, [handle, frame]);
 
   useFrame((_, raw) => {
+    if (frame.current.run !== handle.run) {
+      frame.current = newCookFrame(handle, frame.current.top);
+    }
     const now = frame.current;
     const delta = Math.min(raw, MOST_BEHIND);
     if (now.running) now.sinceStart += delta;
@@ -120,26 +138,6 @@ function Run({ frame, calm, onEvent, onEnd }: Omit<CookingSceneProps, 'character
     now.sinceGas += delta;
     if (now.state.phase === 'plate') now.sincePlated += delta;
     for (const [piece, since] of now.over) now.over.set(piece, since + delta);
-    if (now.running) {
-      owed.current += delta * PACE;
-      while (owed.current >= TICK && now.state.phase === 'cook') {
-        owed.current -= TICK;
-        const steps = COOKING.inputSteps;
-        now.state = stepCooking(now.state, {
-          tap: now.tap,
-          plate: now.plate,
-          x: Math.round(now.thumb.x * steps),
-          y: Math.round(now.thumb.y * steps),
-        });
-        now.tap = false;
-        now.plate = false;
-        for (const event of now.state.events) told(now, event);
-        if (now.state.phase === 'plate') {
-          now.running = false;
-          onEnd(now.state);
-        }
-      }
-    }
 
     if (!(camera instanceof PerspectiveCamera)) return;
     const shot = SHOTS[shotFor(now)];
@@ -179,6 +177,25 @@ function Run({ frame, calm, onEvent, onEnd }: Omit<CookingSceneProps, 'character
   return null;
 }
 
+const SIZZLE = 'griddleSizzle';
+
+/** The pan is heard while it is on, and louder the more there is in it. */
+function useSizzle(frame: FrameRef): void {
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      const { state, running } = frame.current;
+      const on = running && state.heated && state.phase === 'cook';
+      if (on) loopSound(SIZZLE);
+      const inPan = state.pieces.filter((one) => !one.over).length;
+      fadeSoundGain(SIZZLE, on ? 0.1 + 0.9 * Math.min(1, inPan / 12) : 0, 300);
+    }, 250);
+    return () => {
+      window.clearInterval(timer);
+      fadeSoundGain(SIZZLE, 0, 400);
+    };
+  }, [frame]);
+}
+
 /** The gas on his chin: low and blue, then a great orange flare when it is turned up. */
 function GasLight({ frame }: { readonly frame: FrameRef }): React.JSX.Element {
   const { top } = frame.current;
@@ -198,12 +215,14 @@ function GasLight({ frame }: { readonly frame: FrameRef }): React.JSX.Element {
 }
 
 export function CookingScene({
-  frame,
+  handle,
   characterId,
+  worktopM,
   calm,
-  onEvent,
-  onEnd,
 }: CookingSceneProps): React.JSX.Element {
+  const first = useMemo(() => newCookFrame(handle, worktopM), [handle, worktopM]);
+  const frame = useRef(first);
+  useSizzle(frame);
   return (
     <>
       <color attach="background" args={['#3a2a22']} />
@@ -241,7 +260,7 @@ export function CookingScene({
       <KitchenSet frame={frame} />
       <Food frame={frame} />
       <Cast frame={frame} characterId={characterId} />
-      <Run frame={frame} calm={calm} onEvent={onEvent} onEnd={onEnd} />
+      <Run handle={handle} frame={frame} calm={calm} />
     </>
   );
 }

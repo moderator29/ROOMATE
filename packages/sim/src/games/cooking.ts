@@ -15,11 +15,13 @@
 
 import {
   COOKING,
+  GAME_KIT,
   type BeatGrade,
   type CookFault,
   type FoodTag,
   type RecipeDef,
 } from '@roomate/content';
+import type { GameInput, GameRules } from './kit.js';
 import { createRng, nextInt, nextRandom, type RngState } from '../core/rng.js';
 
 /** One load on the board. */
@@ -63,6 +65,8 @@ export type CookEvent =
 export interface CookState {
   readonly phase: 'cook' | 'plate';
   readonly tick: number;
+  /** The tick it went on the plate, or -1 while it is still cooking. */
+  readonly platedAt: number;
   readonly board: readonly BoardLoad[];
   /** The load at the knife; past the last one, the board is empty. */
   readonly load: number;
@@ -86,16 +90,6 @@ export interface CookState {
   readonly events: readonly CookEvent[];
 }
 
-export interface CookInput {
-  /** A tap this tick: a cut. */
-  readonly tap: boolean;
-  /** The thumb, each way, from -100 to 100. */
-  readonly x: number;
-  readonly y: number;
-  /** "Plate it" was pressed. */
-  readonly plate: boolean;
-}
-
 /** What goes on the board for a recipe: the things worth a knife, load by load. */
 export function boardFor(def: RecipeDef): readonly BoardLoad[] {
   const { chop } = COOKING;
@@ -111,15 +105,19 @@ export function boardFor(def: RecipeDef): readonly BoardLoad[] {
   return tags.map((tag) => ({ tag, length }));
 }
 
-export function createCooking(
-  setup: { readonly board: readonly BoardLoad[]; readonly heated: boolean },
-  seed: number,
-): CookState {
+export interface CookSetup {
+  readonly board: readonly BoardLoad[];
+  /** False for a plate made cold on the counter. */
+  readonly heated: boolean;
+}
+
+export function createCooking(setup: CookSetup, seed: number): CookState {
   const { help } = COOKING.pan;
   const roll = nextInt(createRng(seed), help.spreadTicks);
   return {
     phase: 'cook',
     tick: 0,
+    platedAt: -1,
     board: setup.board,
     load: 0,
     loadTick: 0,
@@ -190,7 +188,7 @@ function tipIn(state: CookState, tag: FoodTag, sizes: readonly number[]): CookSt
   };
 }
 
-function stepBoard(before: CookState, input: CookInput): CookState {
+function stepBoard(before: CookState, input: GameInput): CookState {
   const { chop } = COOKING;
   const on = before.board[before.load];
   if (on === undefined) return before;
@@ -270,10 +268,11 @@ function shoulder(pieces: readonly Loose[]): void {
 }
 
 /** The spoon, chasing the thumb round the pan. */
-function spoonTo(from: CookState['spoon'], input: CookInput): CookState['spoon'] {
-  const { pan, inputSteps } = COOKING;
-  let x = (Math.max(-inputSteps, Math.min(inputSteps, input.x)) / inputSteps) * pan.spoonReach;
-  let y = (Math.max(-inputSteps, Math.min(inputSteps, input.y)) / inputSteps) * pan.spoonReach;
+function spoonTo(from: CookState['spoon'], input: GameInput): CookState['spoon'] {
+  const { pan } = COOKING;
+  const { handSteps } = GAME_KIT;
+  let x = (Math.max(-handSteps, Math.min(handSteps, input.x)) / handSteps) * pan.spoonReach;
+  let y = (Math.max(-handSteps, Math.min(handSteps, input.y)) / handSteps) * pan.spoonReach;
   const out = Math.sqrt(x * x + y * y);
   if (out > pan.spoonReach) {
     x *= pan.spoonReach / out;
@@ -286,7 +285,7 @@ function spoonTo(from: CookState['spoon'], input: CookInput): CookState['spoon']
   return { x: from.x + dx * step, y: from.y + dy * step };
 }
 
-function stepPan(before: CookState, input: CookInput): CookState {
+function stepPan(before: CookState, input: GameInput): CookState {
   const { pan, done } = COOKING;
   const events: CookEvent[] = [...before.events];
   const gas = gasUp(before);
@@ -363,7 +362,7 @@ export function canPlate(state: CookState): boolean {
 }
 
 /** One tick: the knife reads the tap, the spoon reads the thumb. */
-export function stepCooking(before: CookState, input: CookInput): CookState {
+export function stepCooking(before: CookState, input: GameInput): CookState {
   if (before.phase === 'plate') return { ...before, tick: before.tick + 1, events: [] };
   let state: CookState = { ...before, tick: before.tick + 1, events: [] };
   if (state.heated && gasUp(state) !== gasUp(before)) {
@@ -373,11 +372,11 @@ export function stepCooking(before: CookState, input: CookInput): CookState {
   const empty = state.load >= state.board.length;
   if (!state.heated) {
     return empty
-      ? { ...state, phase: 'plate', events: [...state.events, { kind: 'plated', smoke: false }] }
+      ? { ...state, phase: 'plate', platedAt: state.tick, events: [...state.events, { kind: 'plated', smoke: false }] }
       : state;
   }
   state = stepPan(state, input);
-  const asked = input.plate && canPlate(state);
+  const asked = input.act && canPlate(state);
   const last = state.pieces[state.pieces.length - 1];
   const smoke =
     empty &&
@@ -386,7 +385,24 @@ export function stepCooking(before: CookState, input: CookInput): CookState {
   return {
     ...state,
     phase: 'plate',
+    platedAt: state.tick,
     events: [...state.events, { kind: 'plated', smoke: !asked }],
+  };
+}
+
+/** A recipe as the games kit runs one. It is over once the plate has had its moment. */
+export function cookingRules(setup: CookSetup): GameRules<CookState, CookEvent> {
+  const { chop, pan } = COOKING;
+  const board = setup.board.reduce(
+    (sum, on, i) => sum + forLoad(chop.leadTicks, i) + on.length * forLoad(chop.beatTicks, i),
+    0,
+  );
+  return {
+    create: (seed) => createCooking(setup, seed),
+    step: stepCooking,
+    events: (state) => state.events,
+    done: (state) => state.phase === 'plate' && state.tick - state.platedAt >= COOKING.plateTicks,
+    mostTicks: Math.ceil(board) + pan.mostTicks + COOKING.plateTicks + 1,
   };
 }
 

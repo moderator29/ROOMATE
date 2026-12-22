@@ -56,8 +56,16 @@ export function PaySlipCard({ done }: PaySlipCardProps): React.JSX.Element {
 
       {slip.quality.outOf === 0 ? null : (
         <p className={styles.slipLine} data-testid="slip-quality">
-          <Star size={18} strokeWidth={2.4} aria-hidden />
-          {tw(`work.paid.quality.${slip.quality.grade}`)}
+          {slip.played ? (
+            <Stamp size={18} strokeWidth={2.4} aria-hidden />
+          ) : (
+            <Star size={18} strokeWidth={2.4} aria-hidden />
+          )}
+          {tw(
+            slip.played
+              ? `work.paid.stamp.${slip.quality.grade}`
+              : `work.paid.quality.${slip.quality.grade}`,
+          )}
         </p>
       )}
 
@@ -72,7 +80,7 @@ export function PaySlipCard({ done }: PaySlipCardProps): React.JSX.Element {
             <span className={styles.share}>{formatPercent(slip.latePct)}</span>
           </li>
         )}
-        {slip.quality.outOf === 0 ? null : (
+        {slip.quality.outOf === 0 || slip.played ? null : (
           <li className={styles.slipRow} data-testid="slip-share">
             <span>{tw('work.paid.qualityline')}</span>
             <span className={styles.share}>{formatPercent(slip.qualityPct)}</span>

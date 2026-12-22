@@ -51,6 +51,7 @@ import {
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { CROWD_LOD, CYCLING, MOVEMENT, SIT_POSE, type CrowdModelId } from '@roomate/content';
+import { joinFamily } from '../../render/foundation/shaderFamily.ts';
 import { applyLife, applySit, createLifeState, resolveLifeRig } from '../../scene/motionLife.ts';
 import { tuckedPositions } from '../../scene/furLife.ts';
 import { bendLegs, findLegs } from '../../scene/seatedLegs.ts';
@@ -626,14 +627,9 @@ export function bakeFar(
 
   const { geometry, bakeAttribute } = cornerGeometry(corners, capacity);
 
-  const materialFor = (
-    indexTexture: Texture,
-    cornerCount: number,
-    key: string,
-  ): MeshLambertMaterial => {
+  const materialFor = (indexTexture: Texture, cornerCount: number): MeshLambertMaterial => {
     const material = new MeshLambertMaterial({ map: atlas, color: new Color('#ffffff') });
-    material.customProgramCacheKey = () => key;
-    material.onBeforeCompile = (shader) => {
+    joinFamily(material, 'crowd-far', (shader) => {
       shader.defines = { ...shader.defines, CROWD_MODELS: Math.max(1, ids.length) };
       Object.assign(shader.uniforms, {
         uCrowdPos: { value: pos.texture },
@@ -654,10 +650,10 @@ export function bakeFar(
           'vec3 objectNormal = crowdNormal;\n#ifdef USE_TANGENT\nvec3 objectTangent = vec3( tangent.xyz );\n#endif',
         )
         .replace('#include <begin_vertex>', 'vec3 transformed = crowdPosition;');
-    };
+    });
     return material;
   };
-  const material = materialFor(idx.texture, corners, 'roomate-crowd-far');
+  const material = materialFor(idx.texture, corners);
 
   let lite: FarLite | null = null;
   let liteIndex: { texture: Texture; bytes: number } | null = null;
@@ -677,7 +673,7 @@ export function bakeFar(
     lite = {
       geometry: made.geometry,
       bakeAttribute: made.bakeAttribute,
-      material: materialFor(liteIndex.texture, liteCorners, 'roomate-crowd-far-lite'),
+      material: materialFor(liteIndex.texture, liteCorners),
       trianglesPerFigure: liteCorners / 3,
     };
   }

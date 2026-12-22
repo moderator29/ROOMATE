@@ -21,7 +21,8 @@ import { CharacterEnvIntensity } from '../../scene/lighting/characterEnv.ts';
 import { knifeDown, knifeWrist, spoonEnd, spoonWrist } from './cookHands.ts';
 import { knifeShape, stirrerShape, stoolShape } from './kitchenShapes.ts';
 import { KITCHEN } from './look.ts';
-import { ease, type CookFrame, type FrameRef } from './frame.ts';
+import { ease, pawTargets, standing } from '../kit/index.ts';
+import { type CookFrame, type FrameRef } from './frame.ts';
 import { knifeInPaw, newHold, stirrerInPaw } from './toolAtPaw.ts';
 
 /** He is the one to watch, so the lamp holds on his fur a little more than on theirs. */
@@ -32,7 +33,6 @@ const HOP_SECONDS = 0.62;
 /** After the plate is down: the tools go down and his paws are his own. */
 const DOWNED_AFTER = 1.2;
 
-const standing = (): Motion => ({ x: 0, z: 0, facing: 0, speed: 0, action: null });
 
 interface RoleProps {
   readonly frame: FrameRef;
@@ -70,7 +70,7 @@ function Cook({ frame, characterId }: RoleProps): React.JSX.Element {
   /* His wrists as the rig takes them, left then right; how each is turned goes with it. */
   const holds = useMemo(() => ({ left: newHold(), right: newHold() }), []);
   const grip = useMemo<[Vector3, Vector3]>(() => [holds.left.at, holds.right.at], [holds]);
-  const motion = useRef<Motion>(standing());
+  const motion = useRef<Motion>(standing(0, 0, 0));
   const body = useRef<Group>(null);
   const knife = useRef<Group>(null);
   const spoon = useRef<Group>(null);
@@ -192,7 +192,7 @@ function Feeder({ frame, characterId }: RoleProps): React.JSX.Element {
   );
   const hold = useMemo(() => newHold(), []);
   const grip = useMemo<[Vector3, Vector3]>(() => [new Vector3(), hold.at], [hold]);
-  const motion = useRef<Motion>({ ...standing(), facing: 0.55 });
+  const motion = useRef<Motion>(standing(0, 0, 0.55));
   const tool = useRef<Mesh>(null);
   const reach = useRef(0);
   const shape = useMemo(() => stirrerShape(0.34, true), []);
@@ -259,8 +259,8 @@ function Helper({ frame, characterId }: RoleProps): React.JSX.Element {
     () => cookStance(COOK_BODIES[characterId], top, KITCHEN.near),
     [characterId, top],
   );
-  const grip = useMemo<[Vector3, Vector3]>(() => [new Vector3(), new Vector3()], []);
-  const motion = useRef<Motion>({ ...standing(), facing: -0.55 });
+  const grip = useMemo(() => pawTargets(), []);
+  const motion = useRef<Motion>(standing(0, 0, -0.55));
   const body = useRef<Group>(null);
   const { z } = stance;
   const near = stance.x + BESIDE + 0.03;

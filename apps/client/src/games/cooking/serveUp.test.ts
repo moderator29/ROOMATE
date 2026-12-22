@@ -52,7 +52,7 @@ function playedTo(result: 'best' | 'worst'): void {
       tap: cut && on !== undefined && past < on.length - 0.5,
       x: result === 'best' ? Math.round(Math.cos(turn) * 70) : 0,
       y: result === 'best' ? Math.round(Math.sin(turn) * 70) : 0,
-      plate: result === 'best' && browned(state.pieces) > 1,
+      act: result === 'best' && browned(state.pieces) > 1,
     });
   }
   expect(cookedPlate(state).grade).toBe(result === 'best' ? 'good' : 'poor');

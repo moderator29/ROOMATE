@@ -56,7 +56,8 @@ export function CookPlay({ recipe, at, day, onClose }: CookPlayProps): React.JSX
     const dinner = serveUp(recipe.id, at, day);
     if (dinner.ok) toast(dinner.line, 'success');
     else toast(dinner.reason, 'warning');
-  }, [recipe.id, at, day, toast]);
+    onClose();
+  }, [recipe.id, at, day, toast, onClose]);
 
   if (quiet) return <CookSheet recipe={recipe} at={at} day={day} onClose={onClose} />;
   return createPortal(

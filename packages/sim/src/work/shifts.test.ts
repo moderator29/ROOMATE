@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   COIN_MINOR,
+  STANDING,
   WORK,
   coins,
   shiftById,
@@ -16,6 +17,7 @@ import {
   payForOddJob,
   payForShift,
   qualityOf,
+  shiftRunId,
   shiftStanding,
   type WorkStanding,
 } from './shifts.js';
@@ -291,5 +293,73 @@ describe('what a shift is worth', () => {
     });
     expect(good.xp).toBeGreaterThan(bad.xp);
     expect(bad.xp).toBeGreaterThan(0);
+  });
+});
+
+describe('a shift played as a game', () => {
+  const played = (grade: 'good' | 'fine' | 'poor', over = {}): ReturnType<typeof payForShift> =>
+    payForShift(PORTER, {
+      minutesLate: 0,
+      grades: [grade, grade, grade],
+      rostered: false,
+      played: true,
+      ...over,
+    });
+
+  it('pays a perfect run and a terrible one the same coins and the same experience', () => {
+    const best = played('good');
+    const worst = played('poor');
+    expect(best.payMinor).toBe(worst.payMinor);
+    expect(best.xp).toBe(worst.xp);
+    /* And that is the listed wage, which is what plain grades pay on the card. */
+    const plain = payForShift(PORTER, {
+      minutesLate: 0,
+      grades: ['fine', 'fine', 'fine'],
+      rostered: false,
+    });
+    expect(best.payMinor).toBe(PORTER.payMinor);
+    expect(best.payMinor).toBe(plain.payMinor);
+    expect(best.xp).toBe(PORTER.xp);
+    expect(best.xp).toBe(plain.xp);
+  });
+
+  it('follows the rank at that place, and pays every run at a rank the same', () => {
+    const wages = STANDING.rungs.map((_, rung) => {
+      const shiftsHere = rung * STANDING.shiftsPerRung;
+      const best = played('good', { shiftsHere });
+      const worst = played('poor', { shiftsHere });
+      expect(best.payMinor).toBe(worst.payMinor);
+      expect(best.xp).toBe(worst.xp);
+      return best.payMinor;
+    });
+    expect(wages).toEqual([...new Set(wages)].sort((a, b) => a - b));
+  });
+
+  it('still counts lateness and the Roster, which do not come from the play', () => {
+    for (const over of [{ minutesLate: WORK.lateGraceMinutes + 1 }, { rostered: true }]) {
+      expect(played('good', over).payMinor).not.toBe(PORTER.payMinor);
+      expect(played('good', over).payMinor).toBe(played('poor', over).payMinor);
+      expect(played('good', over).xp).toBe(played('poor', over).xp);
+    }
+  });
+
+  it('keeps how it went, for the stamp', () => {
+    expect(played('good').quality.grade).toBe('good');
+    expect(played('poor').quality.grade).toBe('poor');
+    expect(played('good').played).toBe(true);
+  });
+
+  it('leaves a shift answered on the card as it was', () => {
+    const card = { minutesLate: 0, rostered: false };
+    const good = payForShift(PORTER, { ...card, grades: ['good', 'good', 'good'] });
+    const poor = payForShift(PORTER, { ...card, grades: ['poor', 'poor', 'poor'] });
+    expect(good.payMinor).toBeGreaterThan(poor.payMinor);
+    expect(good.played).toBe(false);
+  });
+
+  it('names one shift worked with one id the purse will take', () => {
+    expect(shiftRunId('hall-porter', 12)).toBe(shiftRunId('hall-porter', 12));
+    expect(shiftRunId('hall-porter', 12)).not.toBe(shiftRunId('hall-porter', 13));
+    expect(shiftRunId('hall-porter', 12)).toMatch(/^[A-Za-z0-9_-]{8,64}$/);
   });
 });

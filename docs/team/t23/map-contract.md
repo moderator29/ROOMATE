@@ -1,0 +1,47 @@
+# The map contract (lane `map`, 22 December 2026)
+
+What the big map, the mini map and the driving map share, so the city is drawn once. Everything is in `apps/client/src/map/`. Shapes and calls here are kept; the look behind them is still moving.
+
+## The drawing
+
+```ts
+import { cityDrawing } from '../map/draw/city.ts';
+```
+
+`cityDrawing()` builds the city on its first call and returns the same object after that. Importing the file builds nothing. The shapes are in `draw/types.ts`: `districts`, `areas` (water, parks, squares, wharves), `roads`, `rails`, `stations`, `solids` (buildings), `landmarks`, `trees`. All in city metres: Market Row's middle is the origin, +x east, +z south, heights above the street.
+
+- **`state`** on every shape: `open` (a player can stand there today), `planned` (on the city plan, not built, drawn pale, never offered), `scenery` (woods and fields, no name, nothing to press).
+- **`road.drivable`** is true only where the 3D world has that road. The avenues between districts follow the bus lines and are not laid in 3D yet: draw them, never route a car along them.
+- There is no separate drawing per level. The painter leaves out what would be too small, by pixels.
+
+## Painting
+
+| Call                                                                                        | Gives                                                                                                                                        |
+| ------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `paintCity(ctx, { view, frame, palette, drawing })` in `draw/paintCity.ts`                  | the whole map: turned, tilted, with walls                                                                                                    |
+| `paintFlat(ctx, { box, pxPerMetre, palette, drawing, calm? })` in `draw/paintFlat.ts`       | one box of the city straight down, north up, buildings as footprints. City (x, z) is at `((x - minX) * pxPerMetre, (z - minZ) * pxPerMetre)` |
+| `projectorOf(view, frame)`, `toScreen`, `toGround`, `screenHeading` in `draw/projection.ts` | where a city point lands, and the way back                                                                                                   |
+
+**At 96 to 128 px square** (the on-foot mini map) pass `calm: true` to `paintFlat` and show 120 to 200 m across: plain blocks, the places a player can use in their district's colour, no roofs and no rail. Paint it at the size it is shown; a big picture shrunk down goes to mush.
+
+Scale the canvas to its pixel ratio first; both painters work in screen pixels. The view is parallel, so a painted picture can be slid and scaled without painting it again.
+
+## Colour
+
+`paletteAt(lightAt(minuteOfDay, weatherId))` in `draw/colours.ts` gives the hour's colours. Hold on to it; make a new one when the hour or weather moves.
+
+- `palette.tokens`: `route`, `routeCase`, `you`, `car`, `pin`, `label`, `labelHalo`, and the ground (`land`, `road`, `roadMain`, `kerb`, `area.water` ...). The first seven flip between day and night and are never tinted by the weather.
+- `palette.lit(hex, shade)`: any other colour, as the hour lights it.
+- A district's colour is `district.accent`.
+
+## Calls
+
+| Call                                                                          | Does                                                                                                                     |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `usePin` in `pins.ts`: `dropOn(placeId)`, `dropAt({ x, z })`, `lift()`, `pin` | the one dropped pin, shared by every map. Charges nothing, moves nobody                                                  |
+| `waysTo(record, from, minute, minuteOfDay, balance)` in `ways.ts`             | every way there, with time and fare                                                                                      |
+| `startJourney(record, way, at)` in `startJourney.ts`                          | sets off: the fare leaves the purse, `useTravel` runs the trip. False means refused; the reason is `useTravel().refusal` |
+
+## Opening a district
+
+A district built from a kit joins the map with one entry in `draw/kitDistricts.ts`: its kit, its `RoadNetwork`, its street names, and its plots through `plotsAsSolids`. Its sketch then stops being drawn. Its status comes from the place tree.

@@ -25,16 +25,10 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import {
-  DefaultLoadingManager,
-  HalfFloatType,
-  Texture,
-  type Material,
-  WebGLRenderTarget,
-  type Mesh,
-} from 'three';
+import { DefaultLoadingManager, HalfFloatType, type Texture, WebGLRenderTarget } from 'three';
 import { useGraphicsTier } from '../render/graphicsTier.ts';
 import { holdPlayable, playerLoading } from './playerFirst.ts';
+import { sendSome, texturesUnder } from './sendTextures.ts';
 import { beginWorld, holdDrawing, worldProgress, worldReady } from './worldLoad.ts';
 
 /** How long nothing may be loading before the files count as here, in milliseconds. */
@@ -43,8 +37,6 @@ const QUIET_MS = 150;
 const STRAGGLERS_MS = 4_000;
 /** The longest a world is held back for anything at all. */
 const GIVE_UP_MS = 20_000;
-/** Milliseconds of each frame spent sending textures to the card. */
-const UPLOAD_BUDGET_MS = 10;
 /** Frames drawn behind the card before it lifts. */
 const FRAMES_FIRST = 2;
 
@@ -74,15 +66,6 @@ function listen(): void {
   };
 }
 listen();
-
-/** Every texture a material holds, its own and its shader's. */
-function texturesOf(material: Material, into: Set<Texture>): void {
-  for (const value of Object.values(material) as unknown[]) {
-    if (!(value instanceof Texture)) continue;
-    const texture = value as Texture;
-    if (!texture.isRenderTargetTexture) into.add(texture);
-  }
-}
 
 /** three's own program has this and its types do not say so: built, asked without stalling. */
 interface Buildable {
@@ -190,22 +173,12 @@ export function WorldWarmUp(): null {
     window.clearInterval(counting);
     target?.dispose();
     if (step.current !== 'shaders') return;
-    const found = new Set<Texture>();
-    scene.traverseVisible((object) => {
-      const material = (object as Mesh).material as Material | Material[] | undefined;
-      if (material === undefined) return;
-      for (const one of Array.isArray(material) ? material : [material]) texturesOf(one, found);
-    });
-    queue.current = [...found];
+    queue.current = texturesUnder(scene);
     step.current = 'textures';
   }
 
   function upload(now: number): void {
-    while (queue.current.length > 0) {
-      const next = queue.current.pop();
-      if (next !== undefined && next.image !== null && next.version > 0) gl.initTexture(next);
-      if (performance.now() - now > UPLOAD_BUDGET_MS) return;
-    }
+    if (!sendSome(gl, queue.current, now)) return;
     step.current = 'frames';
     draw();
   }

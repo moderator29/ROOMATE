@@ -57,10 +57,9 @@ const REWARD_CALL = new RegExp(
  */
 const REVIEWED: Readonly<Record<string, RegExp>> = {
   'screens/ShopScreen.tsx': /done\.ok/,
-  'screens/account/LiveShop.tsx': /done === null/,
   'screens/InventoryScreen.tsx': /done\.ok/,
   'net/play/SendCoinSheet.tsx': /result\.ok/,
-  // The balance shown is always the server's number (`lib/wallet.ts`).
+  // The balance shown is always the purse's own number.
   'hud/CoinPill.tsx': /balance > before/,
   'world/hospital/MendVisit.tsx': /paidMinor > 0/,
   // The Overnight's desk and bar: only a sale the sim made, never a repeat.

@@ -10,6 +10,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import {
+  AdditiveBlending,
   Color,
   MeshBasicMaterial,
   MeshStandardMaterial,
@@ -96,7 +97,12 @@ interface KitMaterials extends Record<KitKey, Material> {
   readonly panes: MeshStandardMaterial;
   readonly signs: MeshStandardMaterial;
   readonly glow: MeshBasicMaterial;
+  readonly room: MeshBasicMaterial;
+  readonly glass: MeshBasicMaterial;
 }
+
+/** What only shows, and never stands in the sun: no shadow from it or on it. */
+const UNLIT: ReadonlySet<KitKey> = new Set(['glow', 'room', 'glass']);
 
 export function KitStreet({
   kit,
@@ -196,6 +202,13 @@ export function KitStreet({
       panes,
       signs: board,
       glow: new MeshBasicMaterial({ vertexColors: true }),
+      room: new MeshBasicMaterial({ vertexColors: true }),
+      glass: new MeshBasicMaterial({
+        vertexColors: true,
+        transparent: true,
+        depthWrite: false,
+        blending: AdditiveBlending,
+      }),
     };
   }, [signs]);
 
@@ -212,6 +225,9 @@ export function KitStreet({
   materials.panes.emissiveIntensity = 0.1 + lit * 1.25;
   materials.signs.emissiveIntensity = lit * 0.5;
   materials.glow.color.setScalar(0.55 + lit * 1.6);
+  /* A shop is a little dimmer than the street by day and the brightest thing on it by night. */
+  materials.room.color.setScalar(0.85 + lit * 0.35);
+  materials.glass.color.setScalar(1 - lit * 0.8);
 
   const drawn: React.JSX.Element[] = [];
   for (const tile of tiles) {
@@ -226,14 +242,14 @@ export function KitStreet({
     for (const key of KIT_KEYS) {
       const geometry = set[key];
       if (geometry === undefined) continue;
-      const solid = key !== 'glow' && key !== 'panes' && key !== 'signs';
+      const solid = !UNLIT.has(key) && key !== 'panes' && key !== 'signs';
       drawn.push(
         <mesh
           key={`${cacheKey}:${key}`}
           geometry={geometry}
           material={materials[key]}
           castShadow={shadows && solid}
-          receiveShadow={shadows && key !== 'glow'}
+          receiveShadow={shadows && !UNLIT.has(key)}
         />,
       );
     }

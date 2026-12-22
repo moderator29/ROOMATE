@@ -30,12 +30,11 @@ import {
   type LodTuning,
 } from '@roomate/world';
 import { batchKeyOf, InstancedParts } from './InstancedParts.tsx';
-import { type Batch } from './districtMaterials.ts';
+import { trianglesOfBatch, type Batch } from './districtMaterials.ts';
 import { tiledDetailMap } from './detailMap.ts';
-import { DISTRICT_LOD, DISTRICT_TILE_M } from './lodTuning.ts';
-import { batchOfTileKey, tileKey } from '../perf/tiles.ts';
-import { districtRoadNetwork } from './road/districtNetwork.ts';
-import { layoutRoads } from './road/layout.ts';
+import { DISTRICT_LOD, DISTRICT_TILE_M, DISTRICT_WHOLE_UNDER } from './lodTuning.ts';
+import { batchOfTileKey, tiledGroups } from '../perf/tiles.ts';
+import { districtRoads } from './road/districtRoads.ts';
 import { fixtureParts } from './road/RoadFixtures.tsx';
 import { RoadKit, useRoadLights, type RoadLight } from './road/RoadKit.tsx';
 import { signalPoles } from './road/signalPoles.ts';
@@ -107,7 +106,7 @@ export function DistrictView({
    * kerbs, footways, crossings, paint, drains and the signals from the
    * district's own grid. The lamps and lit shopfronts light its surface.
    */
-  const roads = useMemo(() => layoutRoads(districtRoadNetwork(layout)), [layout]);
+  const roads = useMemo(() => districtRoads(layout), [layout]);
   const poles = useMemo(() => signalPoles(roads), [roads]);
   const bodies = useMemo(
     () => [...signalBodyParts(poles), ...fixtureParts(roads.fixtures)],
@@ -130,8 +129,8 @@ export function DistrictView({
           z: pool.z,
           colour: DISTRICT_ROAD_LIGHT.colour,
           intensity: DISTRICT_ROAD_LIGHT.intensity * pool.strength,
-          range: pool.radius * 2.2,
-          coneCos: 0.05,
+          range: DISTRICT_ROAD_LIGHT.range,
+          coneCos: DISTRICT_ROAD_LIGHT.coneCos,
         })),
     [layout],
   );
@@ -176,8 +175,11 @@ export function DistrictView({
      * By batch and by tile (`perf/tiles.ts`): each tile is its own mesh with
      * its own bounding sphere, so the tiles out of view are not drawn.
      */
-    return groupBy([...fixed, ...instances], (instance) =>
-      tileKey(batchKeyOf(instance), instance.x, instance.z, DISTRICT_TILE_M),
+    return tiledGroups(
+      groupBy([...fixed, ...instances], batchKeyOf),
+      DISTRICT_TILE_M,
+      (batch) => trianglesOfBatch(batch as Batch),
+      DISTRICT_WHOLE_UNDER,
     );
   }, [layout, plan, onPlan, fixed]);
 

@@ -16,7 +16,7 @@ import styles from './hero.module.css';
 
 type Turn = 'waiting' | 'arriving' | 'here';
 
-export function HeroCast(): React.JSX.Element {
+export function HeroCast({ onLanded }: { readonly onLanded: () => void }): React.JSX.Element {
   const [turn, setTurn] = useState<Turn>(() => (lessMotion() ? 'here' : 'waiting'));
   const last = CAST_PIECES.length - 1;
   return (
@@ -43,7 +43,9 @@ export function HeroCast(): React.JSX.Element {
                 '--feet-tall': `${String(piece.feet.tall)}%`,
               })}
               onAnimationEnd={() => {
-                if (index === last) setTurn('here');
+                if (index !== last) return;
+                setTurn('here');
+                onLanded();
               }}
             >
               <TwoWay

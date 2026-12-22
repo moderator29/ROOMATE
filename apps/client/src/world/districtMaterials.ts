@@ -355,6 +355,12 @@ export function geometryForBatch(batch: Batch): BufferGeometry {
   return UNIT_BOX;
 }
 
+/** How many triangles one copy of a batch's shape is. */
+export function trianglesOfBatch(batch: Batch): number {
+  const shape = geometryForBatch(batch);
+  return (shape.index?.count ?? shape.getAttribute('position').count) / 3;
+}
+
 /** Which streamed surface set dresses each batch, once it has arrived. */
 export const SURFACE_OF_BATCH: Readonly<Partial<Record<Batch, SurfaceId>>> = {
   asphalt: 'asphalt',

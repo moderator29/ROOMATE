@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { spreadOf, summariseProfile, type CpuProfile } from './frameProfile.ts';
+import { spreadOf, stallsIn, summariseProfile, type CpuProfile } from './frameProfile.ts';
 
 const node = (id: number, functionName: string, children: readonly number[] = []) => ({
   id,
@@ -45,5 +45,38 @@ describe('spreadOf', () => {
 
   it('is all zero when no frame was drawn', () => {
     expect(spreadOf([])).toEqual({ low: 0, middle: 0, high: 0 });
+  });
+});
+
+describe('stallsIn', () => {
+  const node = (id: number, functionName: string, children: readonly number[] = []) => ({
+    id,
+    callFrame: { functionName, url: functionName.startsWith('(') ? '' : 'a.js', lineNumber: 0 },
+    children,
+  });
+  const profile = {
+    nodes: [
+      node(1, '(root)', [2, 3, 5]),
+      node(2, '(idle)'),
+      node(3, 'load', [4]),
+      node(4, 'parse'),
+      node(5, 'step'),
+    ],
+    samples: [2, 3, 4, 2, 5, 2],
+    timeDeltas: [0, 5_000, 20_000, 60_000, 5_000, 8_000],
+  };
+
+  it('finds the stretch with no rest in it, and what it was spent in', () => {
+    const [worst, ...others] = stallsIn(profile, 50);
+    expect(others).toEqual([]);
+    expect(worst?.ms).toBe(80);
+    expect(worst?.in).toEqual([
+      { where: 'a.js:1 load', ms: 80 },
+      { where: 'a.js:1 parse', ms: 60 },
+    ]);
+  });
+
+  it('counts short work as no stall', () => {
+    expect(stallsIn(profile, 100)).toEqual([]);
   });
 });

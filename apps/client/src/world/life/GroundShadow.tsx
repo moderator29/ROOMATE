@@ -92,6 +92,8 @@ export function shadowMaterial(): MeshBasicMaterial {
     depthWrite: false,
     toneMapped: false,
     side: DoubleSide,
+    /* Flat on the ground: its far side is never in front of its near one, so once is enough. */
+    forceSinglePass: true,
   });
   return material;
 }

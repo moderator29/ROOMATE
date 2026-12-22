@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { LAMPS, SUN_SET } from '@roomate/content';
-import { lightHour, winterShift, winterSky } from './light.ts';
+import { lightHour, winterSky } from './light.ts';
+import { winterShift } from './winterShift.ts';
 
 describe('the winter light', () => {
   it('leaves the morning on the clock', () => {

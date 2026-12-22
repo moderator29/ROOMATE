@@ -25,6 +25,8 @@ export interface SeaSkyState extends DomeSky {
   readonly waterShallow: Color;
 }
 
+const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
+const smooth = (t: number): number => t * t * (3 - 2 * t);
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
 const [SIN, COS] = [Math.sin, Math.cos].map((turn) => turn((COAST_BEARING * Math.PI) / 180)) as [
   number,
@@ -37,7 +39,7 @@ const atCoast = ({ x, y, z }: Vector3): Vector3 =>
 
 /** The sky at an hour, under `wet` from a clear day (0) to rain (1). */
 export function seaSkyAt(hours: number, wet = 0): SeaSkyState {
-  const w = Math.min(1, Math.max(0, wet));
+  const w = clamp01(wet);
   const clear = citySkyAt(hours, true);
   const cloud = citySkyAt(hours, false);
   const light = outdoorSun(hours, w);

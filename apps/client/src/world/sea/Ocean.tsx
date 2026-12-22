@@ -502,7 +502,7 @@ export function Ocean({
     uniforms.uKeyDir.value.copy(sky.keyDirection);
     uniforms.uKeyColour.value.copy(sky.keyColour);
     uniforms.uKeyIntensity.value = sky.keyIntensity * SEA_SURFACE.sunShare;
-    uniforms.uFillSky.value.copy(sky.daylightSky);
+    uniforms.uFillSky.value.copy(sky.horizon);
     uniforms.uFill.value = sky.daylight;
     // Lamps only show once the light has gone; rain brings them on sooner.
     lampOn.current = Math.min(1, Math.max(0, (sky.night + rain * 0.35 - 0.2) / 0.5));

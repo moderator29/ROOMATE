@@ -246,6 +246,33 @@ function statusText(row: RailBoard['rows'][number]): string {
   return row.inMinutes <= 0 ? RAIL_COPY['board.due'] : `${row.inMinutes} min`;
 }
 
+const unlit = new Map<string, HTMLCanvasElement>();
+
+/** A panel with every dot off, drawn once a size and stamped under every board. */
+function unlitDots(width: number, height: number, rows: number): HTMLCanvasElement {
+  const key = `${String(width)}x${String(height)}`;
+  const kept = unlit.get(key);
+  if (kept !== undefined) return kept;
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  unlit.set(key, canvas);
+  const g = canvas.getContext('2d');
+  if (g === null) return canvas;
+  const dot = width / MATRIX_W;
+  g.fillStyle = 'rgb(12 12 12)';
+  g.fillRect(0, 0, width, height);
+  g.fillStyle = 'rgb(40 30 18)';
+  g.beginPath();
+  for (let y = 0; y < rows; y += 1)
+    for (let x = 0; x < MATRIX_W; x += 1) {
+      g.moveTo((x + 0.8) * dot, (y + 0.5) * dot);
+      g.arc((x + 0.5) * dot, (y + 0.5) * dot, dot * 0.3, 0, Math.PI * 2);
+    }
+  g.fill();
+  return canvas;
+}
+
 /**
  * The main departure board, drawn as amber dots: the rows of the network's
  * own board for this stop and minute. Rendered small, then every lit pixel
@@ -286,17 +313,19 @@ export function drawBoard(
   }
   const pixels = s.getImageData(0, 0, MATRIX_W, height).data;
   const dot = target.width / MATRIX_W;
-  g.fillStyle = 'rgb(12 12 12)';
-  g.fillRect(0, 0, target.width, target.height);
-  for (let y = 0; y < height; y += 1) {
+  g.drawImage(unlitDots(target.width, target.height, height), 0, 0);
+  /* Every lit dot in one shape: a fill for each was most of a board's cost. */
+  g.fillStyle = 'rgb(255 177 46)';
+  g.beginPath();
+  for (let y = 0; y < height; y += 1)
     for (let x = 0; x < MATRIX_W; x += 1) {
-      const lit = (pixels[(y * MATRIX_W + x) * 4] ?? 0) > 90;
-      g.fillStyle = lit ? 'rgb(255 177 46)' : 'rgb(40 30 18)';
-      g.beginPath();
-      g.arc((x + 0.5) * dot, (y + 0.5) * dot, dot * (lit ? 0.46 : 0.3), 0, Math.PI * 2);
-      g.fill();
+      if ((pixels[(y * MATRIX_W + x) * 4] ?? 0) <= 90) continue;
+      const cx = (x + 0.5) * dot;
+      const cy = (y + 0.5) * dot;
+      g.moveTo(cx + dot * 0.46, cy);
+      g.arc(cx, cy, dot * 0.46, 0, Math.PI * 2);
     }
-  }
+  g.fill();
 }
 
 /** A canvas sized for a board of `rows` departures, and its texture. */

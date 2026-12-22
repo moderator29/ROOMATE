@@ -16,6 +16,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { DirectionalLight, Object3D } from 'three';
 import { CITY_LIGHT, SHADOW_STEP_M, type TierSettings } from '@roomate/content';
 import { useStillShadows } from '../useStillShadows.ts';
+import { takeShadowOnly } from '../shadowOnly.ts';
 import { fitShadow } from './shadowFit.ts';
 
 type Vec3 = readonly [number, number, number];
@@ -91,6 +92,7 @@ export function SunShadow({
       camera.updateProjectionMatrix();
     }
   });
+  useEffect(() => takeShadowOnly(scene, light), [scene, light]);
   /* After the light is placed: what stands still is only drawn again when it moves. */
   useStillShadows(held, settings.shadows);
 

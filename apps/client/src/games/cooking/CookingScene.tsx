@@ -12,6 +12,7 @@ import { gasUp, type CookEvent } from '@roomate/sim';
 import { fadeSoundGain, loopSound } from '../../audio/index.ts';
 import { Cast } from './Cast.tsx';
 import { Food } from './Food.tsx';
+import { PanBase, Shopping } from './Shopping.tsx';
 import { KitchenReflections, KitchenSet } from './KitchenSet.tsx';
 import { KITCHEN, LOOK, panPlace } from './look.ts';
 import { ease, type GameSpot } from '../kit/index.ts';
@@ -26,6 +27,8 @@ export interface CookingSceneProps {
   readonly characterId: CharacterId;
   /** How high the worktop is in this home, metres. */
   readonly worktopM: number;
+  /** What went in out of its tin or packet, by shop id. */
+  readonly opened: readonly string[];
   /** Less motion asked for: the camera changes shot without swinging. */
   readonly calm: boolean;
 }
@@ -196,11 +199,11 @@ function useSizzle(frame: FrameRef): void {
   }, [frame]);
 }
 
-/** The gas on his chin: low and blue, then a great orange flare when it is turned up. */
+/** The gas on his chin when it is turned up. Turned low it is only the ring: any more shines off the hob's glass. */
 function GasLight({ frame }: { readonly frame: FrameRef }): React.JSX.Element {
   const { top } = frame.current;
   const light = useMemo(() => {
-    const point = new PointLight(LOOK.flame, 0.3, 2.2, 1.8);
+    const point = new PointLight(LOOK.flameUp, 0, 2.2, 1.8);
     point.position.set(KITCHEN.pan.x, top + 0.12, KITCHEN.pan.z);
     return point;
   }, [top]);
@@ -208,8 +211,7 @@ function GasLight({ frame }: { readonly frame: FrameRef }): React.JSX.Element {
     const { state } = frame.current;
     const up = state.heated && state.phase === 'cook' && gasUp(state);
     const flick = 1 + Math.sin(clock.elapsedTime * 27) * 0.12;
-    light.intensity = ease(light.intensity, up ? 3.2 * flick : 0.3, 8, delta);
-    light.color.set(up ? LOOK.flameUp : LOOK.flame);
+    light.intensity = ease(light.intensity, up ? 3.2 * flick : 0, 8, delta);
   });
   return <primitive object={light} />;
 }
@@ -218,6 +220,7 @@ export function CookingScene({
   handle,
   characterId,
   worktopM,
+  opened,
   calm,
 }: CookingSceneProps): React.JSX.Element {
   const first = useMemo(() => newCookFrame(handle, worktopM), [handle, worktopM]);
@@ -258,6 +261,8 @@ export function CookingScene({
       <GasLight frame={frame} />
       <KitchenReflections />
       <KitchenSet frame={frame} />
+      <Shopping frame={frame} opened={opened} />
+      <PanBase frame={frame} opened={opened} />
       <Food frame={frame} />
       <Cast frame={frame} characterId={characterId} />
       <Run handle={handle} frame={frame} calm={calm} />

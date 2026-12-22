@@ -7,12 +7,14 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { FLAT_3B, appliance, type ApplianceId, type RecipeDef } from '@roomate/content';
+import { cookPlan, type Bought } from '@roomate/sim';
 import { serveUp } from '../../games/cooking/serveUp.ts';
 import { loadChunk } from '../../platform/loadChunk.ts';
 import { useKitchen } from '../../state/kitchen.ts';
 import { useProfile } from '../../state/profile.ts';
 import { useToasts } from '../../state/toasts.ts';
 import { ErrorBoundary } from '../../ui/ErrorBoundary.tsx';
+import { useLarder } from './larderStore.ts';
 import { CookSheet } from './CookSheet.tsx';
 
 /** The game and three.js with it: fetched when somebody cooks, never with the menus. */
@@ -39,7 +41,14 @@ export interface CookPlayProps {
 }
 
 export function CookPlay({ recipe, at, day, onClose }: CookPlayProps): React.JSX.Element {
-  const [quiet, setQuiet] = useState(false);
+  /* Food is only a game with a pan to look after. A cold plate is made on its own sheet. */
+  const hot = appliance(recipe.appliance).heats && appliance(at).heats;
+  const [quiet, setQuiet] = useState(!hot);
+  /* Read once: serving it empties the cupboards, and the board stays what it was. */
+  const [bought] = useState<readonly Bought[]>(() => {
+    const plan = cookPlan(useLarder.getState().larder, recipe, day);
+    return plan.ok ? plan.picks : [];
+  });
   const characterId = useProfile((s) => s.characterId);
   const toast = useToasts((s) => s.push);
 
@@ -65,7 +74,8 @@ export function CookPlay({ recipe, at, day, onClose }: CookPlayProps): React.JSX
       <Suspense fallback={null}>
         <CookingGame
           recipe={recipe}
-          heated={appliance(recipe.appliance).heats && appliance(at).heats}
+          bought={bought}
+          heated={hot}
           worktopM={worktopHere()}
           characterId={characterId}
           runId={`cook:${recipe.id}:${String(day)}`}

@@ -11,9 +11,11 @@ import { useMemo, useRef } from 'react';
 import { COOKING_COPY, formatNumber, type CharacterId, type RecipeDef } from '@roomate/content';
 import {
   boardFor,
+  tippedIn,
   canPlate,
   cookedPlate,
   cookingRules,
+  type Bought,
   type CookEvent,
   type CookState,
 } from '@roomate/sim';
@@ -27,10 +29,14 @@ import { opinionOf } from './serveUp.ts';
 /** How far out an arrow key puts the spoon, as a share of the pan. */
 const KEY_OUT = 0.8;
 
-function specFor(recipe: RecipeDef, heated: boolean): GameSpec<CookState, CookEvent> {
+function specFor(
+  recipe: RecipeDef,
+  bought: readonly Bought[],
+  heated: boolean,
+): GameSpec<CookState, CookEvent> {
   return {
     id: 'cooking',
-    rules: cookingRules({ board: boardFor(recipe), heated }),
+    rules: cookingRules({ board: boardFor(recipe, bought), heated }),
     words: heated ? COOKING_COPY.screen : { ...COOKING_COPY.screen, ...COOKING_COPY.cold },
     exposure: 1.05,
     /* One thumb for both, and a cut has to land on the beat: every touch is one, held or not. */
@@ -106,6 +112,8 @@ function resultOf(end: CookState, practice: boolean): GameResult {
 
 export interface CookingGameProps {
   readonly recipe: RecipeDef;
+  /** What came out of the cupboards for it. The same array for the whole run. */
+  readonly bought: readonly Bought[];
   /** Whether there is a flame under it. */
   readonly heated: boolean;
   /** How high the worktop is in this home, metres. */
@@ -123,6 +131,7 @@ export interface CookingGameProps {
 
 export function CookingGame({
   recipe,
+  bought,
   heated,
   worktopM,
   characterId,
@@ -131,7 +140,8 @@ export function CookingGame({
   onClose,
   onBroken,
 }: CookingGameProps): React.JSX.Element {
-  const spec = useMemo(() => specFor(recipe, heated), [recipe, heated]);
+  const spec = useMemo(() => specFor(recipe, bought, heated), [recipe, bought, heated]);
+  const opened = useMemo(() => tippedIn(bought), [bought]);
   const held = useRef<CookHandle | null>(null);
   return (
     <GameScreen
@@ -149,7 +159,13 @@ export function CookingGame({
       {(handle, calm) => {
         held.current = handle;
         return (
-          <CookingScene handle={handle} characterId={characterId} worktopM={worktopM} calm={calm} />
+          <CookingScene
+            handle={handle}
+            characterId={characterId}
+            worktopM={worktopM}
+            opened={opened}
+            calm={calm}
+          />
         );
       }}
     </GameScreen>

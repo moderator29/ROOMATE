@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { COOKING, GAME_KIT, RECIPES, recipe, type RecipeDef } from '@roomate/content';
+import {
+  COOKING,
+  COOK_CUTS,
+  COOK_CUTS_SPARE,
+  COOK_TIPS,
+  GAME_KIT,
+  RECIPES,
+  foodFor,
+  recipe,
+  type RecipeDef,
+} from '@roomate/content';
 import {
   boardFor,
   browned,
@@ -9,6 +19,7 @@ import {
   createCooking,
   fedPast,
   stepCooking,
+  tippedIn,
   type CookPiece,
   type CookState,
 } from './cooking.js';
@@ -181,7 +192,7 @@ describe('the juggle', () => {
 
 describe('the board', () => {
   const NOTHING: GameInput = { tap: false, x: 0, y: 0, act: false };
-  const board = [{ tag: 'veg', length: 6 }] as const;
+  const board = [{ itemId: 'carrot-bunch', length: 6 }] as const;
   const { leadTicks, beatTicks } = COOKING.chop;
   /** Taps on the ticks a slice count has passed the knife. */
   function cutAt(...slices: readonly number[]): CookState {
@@ -211,7 +222,6 @@ describe('the board', () => {
 
 describe('the plate', () => {
   const piece: CookPiece = {
-    tag: 'veg',
     load: 0,
     size: 1,
     x: 0,
@@ -242,7 +252,7 @@ describe('the plate', () => {
   });
 
   it('ends in smoke if nobody calls it', () => {
-    let state = createCooking({ board: [{ tag: 'veg', length: 6 }], heated: true }, 2);
+    let state = createCooking({ board: [{ itemId: 'carrot-bunch', length: 6 }], heated: true }, 2);
     const events: string[] = [];
     while (state.phase === 'cook' && state.tick < 9000) {
       state = stepCooking(state, { tap: false, x: 0, y: 0, act: false });
@@ -267,5 +277,54 @@ describe('as the kit runs it', () => {
       expect(run.tick).toBeLessThanOrEqual(rules.mostTicks);
       expect(replayGame(rules, 4, run.readings)).toEqual(run.state);
     }
+  });
+});
+
+describe('what he bought is what he cuts', () => {
+  const bought = [
+    { itemId: 'tinned-tomatoes', count: 1 },
+    { itemId: 'mushroom-box', count: 2 },
+    { itemId: 'carrot-bunch', count: 1 },
+  ];
+
+  it('puts one of each on the board before any twice, and never a tin', () => {
+    expect(boardFor(POT, bought).map((one) => one.itemId)).toEqual([
+      'mushroom-box',
+      'carrot-bunch',
+      'mushroom-box',
+    ]);
+    expect(tippedIn(bought)).toEqual(['tinned-tomatoes']);
+    for (const itemId of Object.keys(COOK_TIPS)) expect(COOK_CUTS[itemId], itemId).toBeUndefined();
+  });
+
+  it('is the same game whatever is on the board', () => {
+    const plain = createCooking({ board: boardFor(POT), heated: true }, 9);
+    const strip = ({ board: _board, ...rest }: CookState): unknown => rest;
+    const taps = (tick: number): GameInput => ({
+      tap: tick % 37 === 0,
+      x: Math.round(Math.sin(tick / 19) * 60),
+      y: Math.round(Math.cos(tick / 19) * 60),
+      act: false,
+    });
+    for (const itemId of Object.keys(COOK_CUTS)) {
+      const board = boardFor(POT, [{ itemId, count: 1 }]);
+      expect(board.map((one) => one.itemId)).toEqual([itemId, itemId, itemId]);
+      expect(board.map((one) => one.length)).toEqual(boardFor(POT).map((one) => one.length));
+    }
+    let a = plain;
+    let b = createCooking({ board: boardFor(POT, bought), heated: true }, 9);
+    for (let tick = 1; tick < 900; tick += 1) {
+      a = stepCooking(a, taps(tick));
+      b = stepCooking(b, taps(tick));
+    }
+    expect(strip(b)).toEqual(strip(a));
+  });
+
+  it('cuts and tips only what the shop sells as food, and always has a spare to cut', () => {
+    for (const itemId of [...Object.keys(COOK_CUTS), ...Object.keys(COOK_TIPS)]) {
+      expect(foodFor(itemId), itemId).toBeDefined();
+    }
+    for (const itemId of Object.values(COOK_CUTS_SPARE)) expect(COOK_CUTS[itemId]).toBeDefined();
+    expect(boardFor(POT, [{ itemId: 'honey-jar', count: 3 }])).toEqual(boardFor(POT));
   });
 });

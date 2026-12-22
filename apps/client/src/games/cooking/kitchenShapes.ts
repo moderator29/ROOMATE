@@ -50,8 +50,8 @@ export function kitchenShapes(top: number): Record<Finish, BufferGeometry> {
     parts.metal.push(box(LOOK.brass, [x, 1.28, wallZ + 0.1], [0.018, 0.1, 0.16], 0.005));
   }
 
-  /* The island: a pale stone top over dark cupboards with brass bars. */
-  parts.gloss.push(box(LOOK.top, [0, top - 0.02, (near + far) / 2], [wide, 0.04, deep], 0.012));
+  /* The island: a pale honed stone top, which throws no lamp back, over dark cupboards with brass bars. */
+  parts.matte.push(box(LOOK.top, [0, top - 0.02, (near + far) / 2], [wide, 0.04, deep], 0.012));
   parts.matte.push(
     box(
       LOOK.cupboard,

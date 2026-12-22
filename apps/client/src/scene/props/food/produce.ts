@@ -79,7 +79,7 @@ const blunt = (t: number, head: number, tail: number): number =>
   Math.sqrt(Math.max(0, 1 - Math.max(0, 1 - (1 - t) / tail) ** 2));
 
 /** A leaf seen from either side: two folds of it, from its stalk to its tip. */
-function leaf(from: Vector3, to: Vector3, wide: Vector3): readonly (readonly At[])[] {
+export function leaf(from: Vector3, to: Vector3, wide: Vector3): readonly (readonly At[])[] {
   const mid = from.clone().lerp(to, 0.45);
   const at = (v: Vector3): At => [v.x, v.y, v.z];
   const [l, r] = [mid.clone().add(wide), mid.clone().sub(wide)];

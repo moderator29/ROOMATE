@@ -3,7 +3,7 @@
 import { CanvasTexture, RepeatWrapping, SRGBColorSpace } from 'three';
 import { LOOK } from './look.ts';
 
-function canvas(
+export function canvas(
   width: number,
   height: number,
   paint: (context: CanvasRenderingContext2D) => void,
@@ -31,21 +31,27 @@ export function smokeTexture(): CanvasTexture {
   });
 }
 
-/** One tongue of gas: hot at the root, thin at the tip. */
+/** A skirt of gas: tongues side by side, blunt at the root, no two as tall. It wraps round. */
 export function flameTexture(): CanvasTexture {
-  return canvas(32, 64, (c) => {
-    const g = c.createRadialGradient(16, 50, 1, 16, 42, 34);
-    g.addColorStop(0, 'rgba(255,255,255,1)');
-    g.addColorStop(0.35, 'rgba(255,255,255,0.55)');
-    g.addColorStop(1, 'rgba(255,255,255,0)');
-    c.fillStyle = g;
-    c.beginPath();
-    c.moveTo(16, 2);
-    c.quadraticCurveTo(31, 40, 26, 54);
-    c.quadraticCurveTo(16, 66, 6, 54);
-    c.quadraticCurveTo(1, 40, 16, 2);
-    c.fill();
+  const texture = canvas(256, 64, (c) => {
+    const tall = [50, 34, 56, 40, 30, 52, 38, 46];
+    tall.forEach((high, i) => {
+      const x = i * 32 + 16;
+      const g = c.createLinearGradient(0, 64, 0, 64 - high);
+      g.addColorStop(0, 'rgba(255,255,255,0.15)');
+      g.addColorStop(0.25, 'rgba(255,255,255,0.85)');
+      g.addColorStop(0.6, 'rgba(255,255,255,0.4)');
+      g.addColorStop(1, 'rgba(255,255,255,0)');
+      c.fillStyle = g;
+      c.beginPath();
+      c.moveTo(x - 16, 64);
+      c.quadraticCurveTo(x - 9, 64 - high * 0.55, x + (i % 2 === 0 ? 5 : -4), 64 - high);
+      c.quadraticCurveTo(x + 10, 64 - high * 0.5, x + 16, 64);
+      c.fill();
+    });
   });
+  texture.wrapS = RepeatWrapping;
+  return texture;
 }
 
 /** Big square tiles, cream and slate, no two quite the same. */

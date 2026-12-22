@@ -15,6 +15,8 @@
 
 import {
   COOKING,
+  COOK_CUTS,
+  COOK_CUTS_SPARE,
   GAME_KIT,
   type BeatGrade,
   type CookFault,
@@ -26,13 +28,13 @@ import { createRng, nextInt, nextRandom, type RngState } from '../core/rng.js';
 
 /** One load on the board. */
 export interface BoardLoad {
-  readonly tag: FoodTag;
+  /** What it is, by its id in the shop. Only ever for how it looks. */
+  readonly itemId: string;
   /** How many perfect slices long it is. */
   readonly length: number;
 }
 
 export interface CookPiece {
-  readonly tag: FoodTag;
   /** Which load it was cut from. */
   readonly load: number;
   /** 1 is a perfect slice. */
@@ -90,8 +92,18 @@ export interface CookState {
   readonly events: readonly CookEvent[];
 }
 
-/** What goes on the board for a recipe: the things worth a knife, load by load. */
-export function boardFor(def: RecipeDef): readonly BoardLoad[] {
+/** What came out of the cupboards for it: `cookPlan`'s picks say this and more. */
+export interface Bought {
+  readonly itemId: string;
+  readonly count: number;
+}
+
+/**
+ * What goes on the board for a recipe, load by load. How many loads and how
+ * long is the recipe's alone; what they are is what he bought, one of each
+ * before any twice. With nothing worth a knife, the flat finds something.
+ */
+export function boardFor(def: RecipeDef, bought: readonly Bought[] = []): readonly BoardLoad[] {
   const { chop } = COOKING;
   const worth: readonly FoodTag[] = chop.tags;
   const tags = def.needs
@@ -102,7 +114,21 @@ export function boardFor(def: RecipeDef): readonly BoardLoad[] {
   if (only !== undefined) while (tags.length < chop.leastLoads) tags.push(only);
   const share = Math.round(chop.slices / Math.max(1, tags.length));
   const length = Math.max(chop.leastSlices, Math.min(chop.mostSlices, share));
-  return tags.map((tag) => ({ tag, length }));
+  const cuttable = bought.filter((one) => one.itemId in COOK_CUTS);
+  const most = Math.max(0, ...cuttable.map((one) => one.count));
+  const items = Array.from({ length: most }, (_, nth) =>
+    cuttable.filter((one) => one.count > nth).map((one) => one.itemId),
+  ).flat();
+  return tags.map((tag, i) => ({
+    itemId: items[i % Math.max(1, items.length)] ?? COOK_CUTS_SPARE[tag],
+    length,
+  }));
+}
+
+/** What goes in out of its tin or packet, never cut: each thing once. */
+export function tippedIn(bought: readonly Bought[]): readonly string[] {
+  const whole = bought.filter((one) => !(one.itemId in COOK_CUTS)).map((one) => one.itemId);
+  return [...new Set(whole)];
 }
 
 export interface CookSetup {
@@ -146,7 +172,7 @@ export function fedPast(state: Pick<CookState, 'load' | 'loadTick'>): number {
 }
 
 /** The board is clear: what was cut goes in the pan, each to its own place. */
-function tipIn(state: CookState, tag: FoodTag, sizes: readonly number[]): CookState {
+function tipIn(state: CookState, sizes: readonly number[]): CookState {
   let rng = state.rng;
   const pieces = sizes.map((size): CookPiece => {
     let x = 0;
@@ -163,7 +189,6 @@ function tipIn(state: CookState, tag: FoodTag, sizes: readonly number[]): CookSt
       y = 0;
     }
     return {
-      tag,
       load: state.load,
       size,
       x,
@@ -222,7 +247,7 @@ function stepBoard(before: CookState, input: GameInput): CookState {
   if (!ended) return next;
   /* What is left goes in as it is, up to and including the whole thing. */
   const left = on.length - lastCut;
-  return tipIn(next, on.tag, left > 0 ? [...cut, left] : cut);
+  return tipIn(next, left > 0 ? [...cut, left] : cut);
 }
 
 export function gasUp(state: Pick<CookState, 'tick' | 'helpAt'>): boolean {

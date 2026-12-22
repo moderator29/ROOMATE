@@ -5,12 +5,13 @@ import { useFrame, useThree } from '@react-three/fiber';
 import {
   AdditiveBlending,
   Color,
-  InstancedMesh,
+  CylinderGeometry,
+  DoubleSide,
+  Group,
   Matrix4,
+  Mesh,
   MeshBasicMaterial,
-  PlaneGeometry,
-  Vector3,
-  type Group,
+  type InstancedMesh,
 } from 'three';
 import { gasUp } from '@roomate/sim';
 import { createGradientEnvironment } from '../../scene/lighting/gradientEnvironment.ts';
@@ -70,64 +71,69 @@ function Tiles(): React.JSX.Element {
   );
 }
 
-const FLAMES = 22;
+/** One ring of tongues, wider at the top than the root, open at both ends. */
+const SKIRTS = [
+  { repeat: 3, speed: 13, lag: 0 },
+  { repeat: 2, speed: 9, lag: 0.37 },
+] as const;
 
-/** The gas: a ring of small blue tongues, tall and orange round the pan when somebody helps. */
+/** The gas: a low blue ring under the pan, and a fire up round its sides when somebody helps. */
 function Gas({ frame }: { readonly frame: FrameRef }): React.JSX.Element {
   const up = useRef(0);
-  const { flames, map } = useMemo(() => {
-    const tongue = new PlaneGeometry(0.036, 0.06);
-    tongue.translate(0, 0.03, 0);
-    const texture = flameTexture();
-    const mesh = new InstancedMesh(
-      tongue,
-      new MeshBasicMaterial({
-        map: texture,
-        transparent: true,
-        depthWrite: false,
-        blending: AdditiveBlending,
-        toneMapped: false,
-      }),
-      FLAMES,
-    );
-    mesh.frustumCulled = false;
-    return { flames: mesh, map: texture };
+  const { skirts, group } = useMemo(() => {
+    const root = new Group();
+    const made = SKIRTS.map(({ repeat }) => {
+      const map = flameTexture();
+      map.repeat.set(repeat, 1);
+      const shape = new CylinderGeometry(1.14, 1, 1, 44, 1, true);
+      shape.translate(0, 0.5, 0);
+      const mesh = new Mesh(
+        shape,
+        new MeshBasicMaterial({
+          map,
+          transparent: true,
+          depthWrite: false,
+          blending: AdditiveBlending,
+          side: DoubleSide,
+          toneMapped: false,
+        }),
+      );
+      root.add(mesh);
+      return { mesh, map };
+    });
+    return { skirts: made, group: root };
   }, []);
   useEffect(
     () => () => {
-      flames.geometry.dispose();
-      flames.dispose();
-      map.dispose();
+      for (const { mesh, map } of skirts) {
+        mesh.geometry.dispose();
+        mesh.material.dispose();
+        map.dispose();
+      }
     },
-    [flames, map],
+    [skirts],
   );
-  useFrame(({ camera, clock }, delta) => {
+  useFrame(({ clock }, delta) => {
     const { state, top } = frame.current;
     const lit = state.heated && state.phase === 'cook';
     up.current = ease(up.current, gasUp(state) ? 1 : 0, 7, delta);
     const { pan } = KITCHEN;
-    /* Turned to the camera, but always standing up. */
-    const facing = Math.atan2(camera.position.x - pan.x, camera.position.z - pan.z);
-    for (let i = 0; i < FLAMES; i += 1) {
-      const round = (i / FLAMES) * Math.PI * 2;
-      const far = 0.12 + up.current * 0.075;
-      const flick = 1 + Math.sin(clock.elapsedTime * (17 + (i % 5) * 3) + i * 2.3) * 0.25;
-      const tall = lit ? (0.6 + up.current * 1.5) * flick : 0;
-      place.makeRotationY(facing);
-      place.scale(reach.set(0.9 + up.current * 0.8, tall, 1));
-      place.setPosition(pan.x + Math.cos(round) * far, top + 0.02, pan.z + Math.sin(round) * far);
-      flames.setMatrixAt(i, place);
-      flames.setColorAt(i, tint.set(LOOK.flame).lerp(hot, up.current));
-    }
-    flames.instanceMatrix.needsUpdate = true;
-    if (flames.instanceColor !== null) flames.instanceColor.needsUpdate = true;
+    group.visible = lit;
+    group.position.set(pan.x, top + 0.02, pan.z);
+    skirts.forEach(({ mesh, map }, i) => {
+      const { speed, lag } = SKIRTS[i] ?? SKIRTS[0];
+      const t = clock.elapsedTime;
+      const flick = 1 + Math.sin(t * speed + lag * 9) * 0.14 + Math.sin(t * speed * 2.7) * 0.1;
+      const wide = 0.163 + up.current * 0.03 + i * 0.006;
+      mesh.scale.set(wide, (0.034 + up.current * 0.077) * flick * (1 - i * 0.2), wide);
+      /* The tongues jump, they do not turn round the pan. */
+      map.offset.x = Math.floor(t * 11 + lag * 3) * 0.385 + lag;
+      mesh.material.color.set(LOOK.flame).lerp(hot, up.current);
+    });
   });
-  return <primitive object={flames} />;
+  return <primitive object={group} />;
 }
 
-const place = new Matrix4();
-const reach = new Vector3();
-const tint = new Color();
 const hot = new Color(LOOK.flameUp);
 
 function Pan({ frame }: { readonly frame: FrameRef }): React.JSX.Element {
@@ -195,7 +201,7 @@ export function KitchenSet({ frame }: { readonly frame: FrameRef }): React.JSX.E
         <meshStandardMaterial vertexColors roughness={0.68} />
       </mesh>
       <mesh geometry={shapes.gloss} castShadow receiveShadow>
-        <meshStandardMaterial vertexColors roughness={0.24} />
+        <meshStandardMaterial vertexColors roughness={0.4} />
       </mesh>
       <mesh geometry={shapes.metal} castShadow receiveShadow>
         <meshStandardMaterial vertexColors roughness={0.32} metalness={0.8} />

@@ -16,7 +16,7 @@ export const ROW: readonly ActedShot[] = [
     id: 'ridge',
     stage: 'acted',
     page: 'index.html',
-    query: 'play&at=home-kerb&debug=1&hour=11&weather=bright',
+    query: 'play&at=home-kerb&debug=1&hour=9.6&weather=bright',
     seconds: 4,
     at: (t) => {
       const s = walk(
@@ -41,8 +41,8 @@ export const ROW: readonly ActedShot[] = [
       return {
         outdoor: true,
         without: ['street-traffic'],
-        light: { haze: 0.002, fill: 1 },
-        sun: { from: [58, 24], at: [-28, 0.5, 20], power: 2.8, color: '#ffd2a0', reach: 14 },
+        light: { haze: 0.0015, fill: 0, room: 0.55 },
+        sun: { from: [58, 24], at: [-28, 0.5, 20], power: 3.2, color: '#ffc890', reach: 14 },
         cam: glide(
           { pos: [s.x + 4.2, 1.55, 27.2], look: [s.x - 0.1, 1.72, 19.9], fov: 25 },
           { pos: [s.x + 3.7, 2.9, 26.3], look: [s.x + 0.1, 1.05, 19.9], fov: 28 },

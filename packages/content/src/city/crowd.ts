@@ -914,8 +914,8 @@ export const GROUND_SHADOW = {
    * pavement, a mall's floor. The ground's own height is the caller's.
    */
   heightMetres: 0.015,
-  /** Sides on the fan. Sixteen is round at the distance it is seen from. */
-  sides: 16,
+  /** Sides on the fan: round at the distance it is seen from, and its edge is faded away. */
+  sides: 10,
   /**
    * How much of the disc is solid before the fade starts, as a fraction of
    * the radius. All fade and it reads as a smudge; none and it reads as a

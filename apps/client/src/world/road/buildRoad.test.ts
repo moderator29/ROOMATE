@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { BufferGeometry } from 'three';
+import { KERB, MARKINGS, ROAD_CLASSES, type RoadClassId } from '@roomate/content';
 import { MARKET_ROW_LAYOUT } from '../marketRow.ts';
 import { buildRoadGeometry } from './buildRoad.ts';
 import { districtRoadNetwork } from './districtNetwork.ts';
@@ -79,5 +80,90 @@ describe('the road of Market Row', () => {
       .flat()
       .reduce((sum, tile) => sum + (tile.index?.count ?? 0) / 3, 0);
     expect(count).toBeLessThan(70_000);
+  });
+
+  it('lays the lines over the coloured cycle lane, never level with it', () => {
+    const heights = new Set<number>();
+    for (const tile of parts.paint ?? []) {
+      const position = tile.getAttribute('position');
+      for (let i = 0; i < position.count; i += 1) heights.add(Math.round(position.getY(i) * 1e4));
+    }
+    expect([...heights].sort()).toEqual([
+      Math.round(MARKINGS.lift * 1e4),
+      Math.round((MARKINGS.lift + MARKINGS.overLane) * 1e4),
+    ]);
+  });
+});
+
+/** Every class of road with a planted verge between its kerb and its footway. */
+const PLANTED = (Object.keys(ROAD_CLASSES) as RoadClassId[]).filter(
+  (id) => ROAD_CLASSES[id].verge > 0,
+);
+
+describe('the slope down to a crossing', () => {
+  /*
+   * Until 22 December only the near end of each piece was asked whether the
+   * kerb had come down, so on the way down to every crossing the grass stood
+   * level, up to 9 cm over the kerb beside it, and on the way up it was paved.
+   */
+  it.each(PLANTED)('is paved on both sides of the crossing: a %s road', (classId) => {
+    const roads = layoutRoads({
+      id: `one-${classId}`,
+      seed: 'one',
+      nodes: [
+        { id: 'a', x: -60, z: 0, control: 'end' },
+        { id: 'b', x: 60, z: 0, control: 'end' },
+      ],
+      segments: [
+        {
+          id: 'ab',
+          classId,
+          from: 'a',
+          to: 'b',
+          via: [],
+          crossings: [{ along: 60, kind: 'zebra' }],
+        },
+      ],
+    });
+    const parts = buildRoadGeometry(roads);
+    const grass = (parts.verge ?? []).flatMap((tile) => {
+      const at = tile.getAttribute('position');
+      const index = tile.index;
+      return Array.from({ length: (index?.count ?? 0) / 3 }, (_, t) =>
+        [0, 1, 2].map((c) => {
+          const v = index?.getX(t * 3 + c) ?? 0;
+          return p2(at.getX(v), at.getZ(v));
+        }),
+      );
+    });
+    const onGrass = (x: number, z: number): boolean =>
+      grass.some((corners) => {
+        const turns = corners.map((a, k) => {
+          const b = corners[(k + 1) % 3] ?? a;
+          return Math.sign((b.x - a.x) * (z - a.z) - (b.z - a.z) * (x - a.x));
+        });
+        return turns.every((t) => t > 0) || turns.every((t) => t < 0);
+      });
+
+    let slopes = 0;
+    const standing: string[] = [];
+    for (const run of roads.kerbs) {
+      if (run.island || run.verge <= 0) continue;
+      for (const drop of run.drops) {
+        for (const s of [drop.from - KERB.dropRamp / 2, drop.to + KERB.dropRamp / 2]) {
+          const k = run.s.findIndex((along) => along >= s);
+          const [a, b, out] = [run.points[k - 1], run.points[k], run.outward[k]];
+          if (a === undefined || b === undefined || out === undefined) continue;
+          const from = run.s[k - 1] ?? 0;
+          const t = (s - from) / Math.max((run.s[k] ?? 0) - from, 1e-6);
+          const back = KERB.width + run.verge / 2;
+          slopes += 1;
+          if (onGrass(a.x + (b.x - a.x) * t + out.x * back, a.z + (b.z - a.z) * t + out.z * back))
+            standing.push(`${run.id} at ${s.toFixed(1)}`);
+        }
+      }
+    }
+    expect(slopes).toBeGreaterThanOrEqual(4);
+    expect(standing).toEqual([]);
   });
 });

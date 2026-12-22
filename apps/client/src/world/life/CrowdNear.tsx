@@ -146,8 +146,7 @@ export function CrowdNear({ model, index, near }: CrowdNearProps): React.JSX.Ele
       child.frustumCulled = false;
     });
     /* Townsfolk have no tail, and their hair is not ears. */
-    fur.current =
-      CROWD_MODEL_SPECIES[model] === 'raccoon' ? installFur(scene, `crowd-${model}`) : null;
+    fur.current = CROWD_MODEL_SPECIES[model] === 'raccoon' ? installFur(scene) : null;
     /* Townsfolk models are not characters, and have no face rig. */
     const rig = Object.entries(FACE_RIGS).find(([id]) => id === model)?.[1];
     face.current = rig === undefined ? null : installFace(scene, rig, `crowd-${model}`);

@@ -4374,3 +4374,31 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **Outdoors has its own framing**, as data per kind of place: a lower camera with the horizon about 35 to 40 percent from the top, settling along the street. Rooms keep theirs. The player's own drag always wins.
 - **Turning back on himself** he brakes, plants, then swings round (`MOVEMENT.pivot`); the speeds do not change.
 - **Coin gifts between players are hidden, not refused,** while sending Coin is off.
+- **Work pays a fixed wage.** The server cannot see a game being played, so no Coin rides on a score a phone reports. Skill earns the best score, a stamp and standing at that job, which opens better shifts. Wages move from the device to the server behind a switch, one payment per run.
+- **An activity is offered only when it can be played.** The 22 December audit (`docs/team/t23/games.md` on `t23-games`) found 15 of 17 activities out of reach and every game at 3 or under. They stay hidden until each is a real game of 40 to 90 seconds, then get a desk where they belong.
+- **One finger system:** the joints in `scene/handheld` (everyday lane), for every hand, held or empty.
+- **Sheets over play follow the clock** (`ground="clock"`): daylight in the day, ink from 18:42 to 06:12. Full screens stay on daylight; creation stays on ink, as a stage over a live scene. The city map turns with the hour.
+- **One coin:** the kit's R. The crown stays in the wordmark, which is the founder's.
+- **A cut-out of a real render may be page art** on the landing page, recorded, never captioned as a game scene.
+
+## 22 December 2026, midday: camera, names, needs, winter light, the long walk home
+
+- **The player stands at about 20 percent of the screen's height**, indoors and outdoors. Why: the founder said the character still looks a bit big; a pair sheet at 20 and 25 percent showed more of the room at 20 with nothing hiding him. Models are not rescaled. He can still ask for 25.
+- **Residents carry their approved names** (the Caretaker, the Cook), and no flatmate's model plays a stranger. Personal names only on his word.
+- **Needs change through the running flat, never around it.** The flat keeps its own copy of hunger, energy and the rest, so a screen that writes them from outside is undone a moment later. Every screen that feeds, tires or cheers uses `awayNeeds` (see `screens/larder/feltInFlat.ts`).
+- **No scene starts on a player who is doing or walking to a chosen job.** One exception: the 3am scene may wake a sleeper, because it is written for that and gives the lost sleep back.
+- **The long walk home is always free.** From anywhere in the city to the flat, costing time and no Coin, shown as a journey. Nobody can be stranded.
+- **Winter light on the clock:** gold from 15:30, lamps 16:39, last sun 17:14, full night about 18:45. Before, it was night by 18:00 and most play was in the dark.
+- **Pay follows what the server counts** (shifts done at a place), never the phone's word on how well one was played.
+- **The landing headline is "Someone ate your breakfast."** with one line on what the game is and Play. The top picture may later move as a quiet loop; the three films stay paused.
+- **The Waterfront is built by the districts lane** (session E), after the weights of the station quarter, Tower Quay and the coast. The areas lane (session D) goes from The Green to Lampside. This replaces the earlier line that gave the Waterfront to areas and Lampside to the places lane, which keeps the mall, the station's inside, Gull Point beach and Airport Edge.
+- **Worktops at 0.60 m in new homes, and a step stool everywhere else.** Measured easy reach is 0.41 to 0.60 m by body, while the kitchens built so far stand at 0.92 to 0.94 m. He hooks out a stool, hops up and works from there. One rule fits every home and every raccoon.
+
+## 22 December 2026, afternoon: streaks, a new life, pavements, the landing line
+
+- **Days played are counted and never fall.** This replaces the streak that started again after two missed days. Prizes come at total days. Why: nobody should lose something for having a life outside the game.
+- **Starting over is a new life with its own id, made by the server**, so a first day's wage is not refused as already paid. The daily limit of paid shifts and odd jobs stays with the purse, so starting over is never a way to earn.
+- **He is told what is left to earn before he starts a shift.** With nothing left, a shift is unpaid practice, clearly marked.
+- **Pavement height is for drawing only.** Everyone stands on the pavement as drawn (0.14 m), through one shared function; the sim, the prediction and the server stay flat.
+- **On the landing page, the line that says what the game is sits above the headline**, in the sky, and Play stands alone at the bottom. A night picture ships only when a real night frame passes the contrast test.
+- **Nothing in the game mentions an activity nobody can reach yet**, and none scoring under 7 opens.

@@ -277,7 +277,7 @@ const HERO_CORNER: Pitch2Shot = {
 /* ------------------------------------------------------------- the market */
 
 /** The coffee cart on Market Row: its stand in the city, from the hall's front. */
-const MARKET_HALL = { x: 43.9, z: 11.55 } as const;
+const MARKET_HALL = { x: 41, z: 11.55 } as const;
 const CART = MARKET_ROW_MARKET.stalls[1].stand;
 const CART_X = MARKET_HALL.x + CART.x;
 const CART_Z = MARKET_HALL.z + CART.z;

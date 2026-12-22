@@ -168,7 +168,7 @@ describe('a raccoon’s tail and ears', () => {
     far.material.onBeforeCompile(shader, {} as WebGLRenderer);
     expect(lead).not.toBeNull();
     expect(shader.uniforms['roomateFurTuck']).toBe(lead?.roomateFurTuck);
-    expect(shader.vertexShader).toContain('roomateFurTuck * tailW');
+    expect(shader.vertexShader).toContain('roomateFurTuck * tuckShare');
     expect(far.mesh.geometry.getAttribute('roomateFur').count).toBeGreaterThan(0);
   });
 });

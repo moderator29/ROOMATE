@@ -1,59 +1,76 @@
-# The places sheet: contract between the shell and the HUD
+# The places and the phone: contract between the shell and the HUD
 
-Design lane (`t22-design`) owns the sheet, the five places and their routes. The HUD lane (`d21-upright`) owns the one key in play that opens it. This note is the whole agreement; neither side builds until both have read it. Navigation it serves: `docs/design/JOURNEYS.md` section 1 (Flat, Me, City, Wallet, Mates, and one gear).
+Agreed 22 December 2026 between the design lane (`t22-design`, the shell: the five places, their routes and their screens) and the HUD lane (`d21-upright`, the HUD and the phone). Navigation it serves: `docs/design/JOURNEYS.md` section 1 (Flat, Me, City, Wallet, Mates, and one gear).
 
-## What the key calls
+## One phone, one way in
 
-One function, exported by the shell from `apps/client/src/places/index.ts`:
+Decided by the coordinator: there is **one key in play and it is the phone** (the founder's words: "the phone HUD"). The phone's home screen **is** the five places. There is no second sheet.
+
+- **The one phone is `apps/client/src/hud/phone/Phone.tsx`** (with `PhoneKey.tsx`, `phone.module.css` and the store `state/phone.ts`), as the HUD lane rebuilt it on `d21-upright`: the kit's ink sheet, about half the screen, one tile style.
+- **The HUD lane edits:** the phone's frame (sheet, header, the key and its badge, how it opens, closes and rests input), and what lives on the phone itself: Messages, Notices, Nosy, Tonight.
+- **The design lane edits:** what the home screen lists and where each tile goes. That is one module, `apps/client/src/places/` (the five places, their routes, the redirects from old routes, the badge count), which `Phone.tsx` reads in place of its own `APPS` list; and the place screens themselves. The design lane does not restyle the phone's frame, and the HUD lane does not add a destination of its own: a new one goes into a place.
+- A change that needs both (a tile's look, a place that wants a count on its tile) is agreed by message first and made by the file's owner.
+
+## What the shell exports
+
+From `apps/client/src/places/index.ts`:
 
 ```ts
-/** Open the places over the game. `at` picks the place to land on. */
+export type PlaceId = 'flat' | 'me' | 'city' | 'wallet' | 'mates';
+
+/** The five, in order, for the phone's home screen: id, word, icon, route. */
+export const PLACES: readonly PlaceDef[];
+
+/** Open the phone. With `at`, go straight to that place. */
 export function openPlaces(at?: PlaceId): void;
 export function closePlaces(): void;
-export type PlaceId = 'flat' | 'me' | 'city' | 'wallet' | 'mates';
-/** For the key's own pressed look, and for anything that must stand down while it is up. */
+
+/** For behaviour: anything that must stand down while the phone is up. */
 export function usePlacesOpen(): boolean;
+
+/** Unread messages plus unseen notices: the number on the phone key. */
+export function usePlacesBadge(): number;
 ```
 
-The HUD draws the key (its place, size, icon and badge are the HUD's) and calls `openPlaces()` with no argument: the sheet lands on the place the player used last, Flat the first time. A HUD element that belongs to a place may deep-link: the coin count calls `openPlaces('wallet')`. The HUD mounts nothing of the sheet and imports nothing else from the shell.
+`openPlaces` and `closePlaces` drive the phone's own store (`usePhone`); they do not mount anything. While the phone is open the root carries `data-places="open"` for styling with no React.
 
-An unread count on the key is read from `usePlacesBadge(): number` (same module). The shell decides what counts; the HUD only draws the number.
+Who calls what: the phone key calls `openPlaces()` (home screen: the five places). The coin count in the HUD calls `openPlaces('wallet')`. The pause sheet gains one row, "Places", that calls `openPlaces()`.
 
-## Pause, and what stands down
+## Where things live on the phone
 
-Opening the sheet is the shell's job, start to finish. On open it:
+- **Home screen:** five tiles, one per place, then nothing else. The gear (Settings and Help) is top right; **Nosy sits beside the gear**.
+- **Messages and Notices live inside Mates**: they are the first two sections of that place, and Mates opens on whichever has something unread, else on the flatmates you live with. It never opens on an empty state.
+- A place opened from the phone is that place's screen (a route); Back returns to the phone's home screen, and Back there closes the phone.
 
-1. sets `usePause` (`state/pause.ts`) to paused, so the sim holds exactly as it does for the pause sheet. In a shared flat the sim cannot stop (`holdsSim` says so); the sheet still opens and the world carries on behind it, dimmed.
-2. takes the dismiss hold (`ui/dismissStack.ts`), so Escape and the phone's back gesture close the sheet and do not leave the screen.
-3. releases every held input: the shell calls the input layer's "release all" (the controls lane's lifecycle hold: joystick centred, held keys dropped, any drag ended) before the first frame of the sheet, so a thumb that was steering does not keep steering under it. **Needed from the controls lane:** the name of that call. Until it exists the shell dispatches the same `blur` the window does when it loses focus.
+## Pause and input
 
-While `usePlacesOpen()` is true the HUD: hides the joystick, the action tray and object prompts; keeps the top status row (hour, coins) because the sheet does not cover it on a wide screen; takes no gameplay input. It does not need to pause anything itself.
+- Opening the phone pauses as the pause sheet does (`usePause`); in a shared flat the sim cannot stop and the world carries on behind, dimmed.
+- **Rest:** the phone takes the dismiss hold, and taking it already calls `restInput('overlay')` in `apps/client/src/input/lifecycle.ts` (controls lane, on `t22-controls`). Screens of the shell that open over the game use the same module's `holdInput(): () => void`, as the HUD's choice sheet does. Nobody dispatches a fake `blur`.
+- While `usePlacesOpen()` is true the HUD hides the joystick, the action tray and object prompts and takes no gameplay input.
 
-## How it looks and where it sits
+## Size and layers
 
-Built on the kit's `Sheet` rules: a bottom sheet on a phone held upright covering the lower 88% (the game stays visible above it); a side sheet 420 px wide on a phone held sideways, a tablet and a desktop. Daylight ground. The five places are a bar of icon-over-word keys at the foot (upright) or down the sheet's edge (sideways and wide); the gear is top right. Layer: above the HUD, below toasts and the earned moment.
+- **Height:** the sheet's top edge is at `max(12dvh, safe-top + 60px)`, never a fixed share of the screen, so it cannot cover the status row on a small notched phone.
+- **The top status row stays visible above the sheet on a phone held upright, dimmed** under the scrim.
+- Sideways and wide: a side sheet, as the kit's `Sheet` rule.
+- Above the HUD; below toasts and the earned moment.
 
-## How it closes
+## Closing
 
-Any of: the sheet's close key, the scrim, Escape, the back gesture, a drag down on its header (upright), or the HUD's key pressed again. A place can also close it by sending the player into the world ("Go" on the map): it calls `closePlaces()` itself.
+The close key, the scrim, Escape, the back gesture from the home screen, or a drag down on the header (upright). **Pressing the phone key again closes it because the scrim lies over the dimmed row and takes the tap**; the key is not lifted above the scrim. A place can close the phone by sending the player into the world ("Go" on the map calls `closePlaces()`).
 
-On close the shell, in this order: releases the dismiss hold, un-pauses only if it was the one that paused (if the player opened the sheet from the pause sheet, the game stays paused), and returns focus.
+On close: the dismiss hold is released, the game un-pauses only if the phone was what paused it, and focus returns.
 
 ## Focus
 
-- On open, focus goes to the selected place's key in the bar; Tab then walks the place's content, and the bar is one Tab stop with arrows inside (the kit's `Tabs` contract). A controller's shoulder buttons move between places.
-- Focus is trapped in the sheet while it is open.
-- On close, focus returns to the element that opened it. The HUD's key must therefore be a real focusable `button` (not a `div`), still in the document when the sheet closes. If the opener is gone, focus goes to the game canvas.
+- On open, focus goes to the first place tile; arrows walk the tiles, Tab reaches the gear and Nosy. A controller's shoulder buttons move between places once inside one.
+- Focus is trapped in the phone while it is open.
+- On close, focus returns to what opened it. **The phone key stays a real, mounted `button`** for that; if the opener is gone, focus goes to the game canvas.
 
 ## Routes
 
-Each place is a route (`#/flat`, `#/me`, `#/city`, `#/wallet`, `#/mates`), so a reload or a shared link lands on it; opened over the game they are the sheet's content rather than a full screen. Old routes redirect to the place that took their content (`#/jar` to `#/wallet`, `#/den` and `#/profile` to `#/me`, and so on; the table lives beside the router). Nothing a saved link or the back gesture opens goes dead.
+Each place is a route (`#/flat`, `#/me`, `#/city`, `#/wallet`, `#/mates`): a reload or a shared link lands on it. Old routes redirect to the place that took their content (`#/jar` to `#/wallet`, `#/den` and `#/profile` to `#/me`, and so on); the table lives in `places/`. Nothing a saved link or the back gesture opens goes dead, and whoever replaces a screen deletes the old one in the same change.
 
-## Not in this contract
+## Order of building
 
-What each place contains; the pause sheet (the HUD lane's, which gains one row, "Places", that calls `openPlaces()`); the key's art.
-
-## Open questions for the HUD lane
-
-1. Is the top status row meant to stay visible over the sheet on a phone held upright, or does the sheet cover it?
-2. Does the HUD want `usePlacesOpen()` as a hook, or an attribute on the root (`data-places="open"`) it can style against with no React at all? The shell can give both.
+First open to first night (with the rebuilt character creation), then Wallet (commerce owns its content and wiring, the design lane its shell), then the rest. Each journey is shown at 390x844 and 844x390 before the next starts.

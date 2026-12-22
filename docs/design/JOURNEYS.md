@@ -14,7 +14,7 @@ Today the home screen has ten bottom tabs at 390 px wide (two of them cut to "Th
 | **Wallet** | money in, money out                                        | The Jar, Send, Ask, The Stash, The Trail, Papers                                                                        |
 | **Mates**  | the people                                                 | Friends (flatmates and players), Ranks, Play together, invites                                                          |
 
-Settings and Help are not places. They are one gear at the top right of every place, and in the pause sheet during play.
+Settings and Help are not places. They are one gear at the top right of every place and of the phone, and in the pause sheet during play.
 
 Rules:
 
@@ -22,7 +22,8 @@ Rules:
 - **One word each, six letters or fewer**, so five fit at 360 px without scrolling or cutting.
 - **A place opens on its most used thing**, not on a menu of its parts. Me opens on the raccoon on his stage; Wallet opens on the balance and what is owed; City opens on the map.
 - **Inside a place, sections are `Tabs`** (five at most) or a `List`. Never a grid of tiles that are only links.
-- **During play none of this is on screen.** The HUD (session A's HUD lane) has its own compact controls; one key opens the places as a sheet over the paused game.
+- **During play none of this is on screen.** The HUD (session A's HUD lane) has its own compact controls, and one key: the raccoon's phone. The phone's home screen is the five places (`docs/team/places-sheet-contract.md`). There is no second menu.
+- **Messages and Notices live inside Mates**, as its first two sections; Nosy sits beside the gear. Mates never opens on an empty state: with nothing unread it opens on the flatmates you live with.
 
 ## 2. Names promise what opens
 

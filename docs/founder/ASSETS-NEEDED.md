@@ -19,7 +19,8 @@ The same for all twenty, read from the files:
 - One mesh, one material, one colour texture at 1024 by 1024 (WebP). No normal or roughness map.
 - About 10,000 to 10,600 triangles each, inside the 12,000 budget.
 - 28 bones. **No face bones and no shape keys**, so no model can blink, look or move its mouth by itself (ledger A-032).
-- Glasses, hats, clothes and tails are part of the one mesh. Nothing can be taken off or swapped without rebuilding the model (ledger A-092).
+- Glasses, hats, clothes and tails are part of the one mesh. Nothing can be taken off as a separate piece without rebuilding the model (ledger A-092).
+- New on the base on 22 December (`packages/content/src/meshParts.ts`): for nine of the cast the triangles of the shoes, the glasses or both are marked, so the game can stop drawing them. It leaves a hole: there is no foot inside a shoe and no eye behind a lens. The game does not use the lists yet.
 - One bone per hand: fingers cannot curl round a handle.
 - Two lighter copies each for distance, in `apps/client/public/assets/raccoon/lod/`.
 - A body portrait and a head portrait each, in `apps/client/public/assets/portraits/`.

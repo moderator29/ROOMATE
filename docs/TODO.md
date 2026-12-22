@@ -2,7 +2,7 @@
 
 Founder: `docs/refs/chat-prompts/2026-12-22-living-universe-transformation.md`. Shared brief: `docs/team/TRANSFORMATION.md`. Agents: `docs/team/REGISTER.md`. Base branch `claude/blissful-cray-scx7vo` (`fix-21dec` locally). Bar: 8 out of 10 in every area, looked at in the running game. Never main, never a deploy, no Vercel previews, nothing spent.
 
-Every ask he made on 21 and 22 December, with its status and proof: `docs/founder/ASKS-LEDGER.md` (173 rows; lane `d22-ledger`). The sub-lists below were brought level with it on 22 December at 07:30 UTC. "On the lane" means pushed to that branch and not yet merged into the base.
+Every ask he made on 21 and 22 December, with its status and proof: `docs/founder/ASKS-LEDGER.md` (190 rows; lane `d22-ledger`). The sub-lists below were brought level with it on 22 December at 07:30 UTC. "On the lane" means pushed to that branch and not yet merged into the base.
 
 Priority A, the core experience:
 
@@ -89,6 +89,14 @@ The site and the standing review:
   - [ ] `docs/team/REGISTER.md` on the base is stale: 13 agents, session B "starting"; `t22-lead` has 14 of 17; today's lanes are in neither (A-005)
   - [ ] The twenty questions with recommended answers (A-016) and the Meshy balance check (A-015): no record found
 - [x] `ledger` (A, lane `d22-ledger`): `docs/founder/ASKS-LEDGER.md`, `docs/founder/ASSETS-NEEDED.md`, the four index pages, and `tools/guards/ledger.test.ts`
+- [ ] His later messages of 22 December (`docs/refs/chat-prompts/2026-12-22-big-universe-generational.md`; ledger section L, rows A-174 to A-190). None has an entry in a lane's queue yet:
+  - [ ] The flat's rooms rebuilt: bigger, different rooms, quality furnishings; no room anywhere left at the look he scored 1.2 (A-188, A-189)
+  - [ ] Roads, malls, the train and the beach from his 2 to 8 or 9 (A-190)
+  - [ ] Legs on the sofa as he pictured them (A-177); everyday actions with real hands, drinking from a bottle (A-182)
+  - [ ] A written plan for a world of thousands of places, each area with its own look (A-180, A-181)
+  - [ ] Driving from inside the car (A-184); the car bug he sent (A-185)
+  - [ ] An answer to "is this character too big" (A-178) and to "any questions for me" (A-175)
+  - [ ] A standing recommendations agent (A-186); more chaos and comedy (A-187)
 
 Paused or waiting on the founder:
 

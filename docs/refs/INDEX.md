@@ -17,8 +17,9 @@ This is an index of what the founder sent. It is not the outside research librar
 
 | Folder          | Holds                                                                                                             | Use it for                                                             |
 | --------------- | ----------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `chat-prompts/` | 58 prompts word for word, 9 December to 22 December, with the images that came inside four of them and nine film fault stills | The instruction itself. Newest wins. Start with the two below |
+| `chat-prompts/` | 59 prompt files word for word, 9 December to 22 December, with the images that came inside four of them, nine film fault stills, and `img/` for the two pictures of 22 December | The instruction itself. Newest wins. Start with the two below |
 
+- `chat-prompts/2026-12-22-big-universe-generational.md`: his five later messages of 22 December: the sofa picture, the flat's rooms at 1.2 out of 10, the outdoor places at 2. The newest words in the repository.
 - `chat-prompts/2026-12-22-living-universe-transformation.md`: the transformation prompt. Tracked ask by ask in `docs/founder/ASKS-LEDGER.md`.
 - `chat-prompts/2026-12-21-mobile-first-landing-revamp.md`: phone upright first, the landing page, the films' faults.
 - `chat-prompts/2026-12-15-founder-benchmark-confirmed.md`: the words behind the locked art direction.

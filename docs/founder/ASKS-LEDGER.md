@@ -6,6 +6,7 @@ Sources, read line by line:
 
 - `docs/refs/chat-prompts/2026-12-22-living-universe-transformation.md`: his own message (M) and the five briefs he pasted with it. B1 is the main brief (26 sections). B2 and B3 are the six-agent instruction, sent twice. B4 is the continuation (25 sections). B5 is the living universe (21 sections).
 - `docs/refs/chat-prompts/2026-12-21-mobile-first-landing-revamp.md` (D21).
+- `docs/refs/chat-prompts/2026-12-22-big-universe-generational.md` (L1 to L5): five short messages of 22 December, which reached the base at 07:30 UTC while this ledger was being finished. They are section L. Almost every row there is `not started` for an honest reason: nobody has had time.
 
 How to read a row:
 
@@ -14,7 +15,7 @@ How to read a row:
 - Lists in his briefs (thirty kinds of shop, forty actions) are one row each, not one row per bullet.
 - `tools/guards/ledger.test.ts` fails if a row says done with no evidence a reader can find, if a row done on the base names a file that is not there, or if the count table does not match the rows.
 
-Checked against: base at `0d5c523a`; lanes `d21-*` and `t22-*` as fetched at 07:15 UTC.
+Checked against: base at `0d5c523a` for sections A to K and `52d140b9` for section L; lanes `d21-*` and `t22-*` as fetched at 07:15 UTC. Lanes have pushed since; a row can only be behind, not ahead.
 
 ## A. How the team works
 
@@ -244,41 +245,67 @@ Checked against: base at `0d5c523a`; lanes `d21-*` and `t22-*` as fetched at 07:
 | A-172 | "Testing results and honest quality assessments" (B4 §19.13); test as a real player (B1 §22)  | docs | in progress  | Per-lane specs (`tests/e2e/controls-rest.spec.ts`, `owning.spec.ts`, `first-journey.spec.ts`); no run of the whole merged base with every lane in it                                                       | coordinator |
 | A-173 | "go read that my big prompt line to line all the stuffs you haven't tackled" (22 Dec, later)  | docs | done on lane | This file, on `d22-ledger`                                                                                                                                                                                 | ledger      |
 
+## L. His later messages of 22 December
+
+| #     | His words                                                                                                                                 | Area   | Status      | Evidence                                                                                                                                                                                                                              | Owner       |
+| ----- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------ | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| A-174 | "launch more agents ... keep organizing and keep grinding" (L1)                                                                           | team   | in progress | New lanes on 22 December: `d22-ledger`, `d22-landing2`, `t22-garments-meshparts` (merged, `5928da81`). `docs/team/REGISTER.md` on base lists none of them                                                                             | coordinator |
+| A-175 | "is there any questions you have for me that I haven't answered ?" (L1)                                                                   | team   | not started | No questions page on any branch (see A-016). The open questions this ledger found are in `docs/founder/ASSETS-NEEDED.md` and under the ranked list below                                                                              | coordinator |
+| A-176 | "stop making mistakes if make mistakes fix it ... always cross check ... re audit and fix" (L2)                                           | team   | in progress | `521008ab` on `t22-lead`: five standing rules in `docs/team/SESSION-B.md`. No such page for session A on base; the two independent audits are unticked in `docs/TODO.md`                                                              | coordinator |
+| A-177 | "make that character leg go down more in the couch ... like someone sitting on a couch" (L3, with a picture)                              | motion | not started | Picture `docs/refs/chat-prompts/img/2026-12-22-sofa-legs.png`. The seated pose was already called "a doll on the front edge" (A-025); nothing since the message                                                                       | motion      |
+| A-178 | "this character still look big in the game a bit do you think this is the best for the game" (L3)                                         | design | not started | A question to answer. No answer or measurement of the raccoon against a room is recorded                                                                                                                                              | coordinator |
+| A-179 | "tell all agents building the fronted ... epic rich quality ... industry standard"; "right now is 3/10 ... 8/10 atleast" (L3)             | design | in progress | `docs/design/SYSTEM.md` and the kit are on base, but two screen files use the kit (`docs/design/SYSTEM-INDEX.md`). First screens not rebuilt (A-076)                                                                                  | design      |
+| A-180 | "a very big universe with thousands of places areas vicinity like a real world" (L3)                                                      | world  | not started | `docs/DECISIONS.md` of 22 December put more cities behind the core; these later words outrank it. No universe plan exists (A-170)                                                                                                     | none        |
+| A-181 | "all the new areas should have it own unique looks and identity and blend and work with the game" (L3)                                    | world  | not started | No identity guide per area found. `docs/team/world-audit.md` on `t22-world` scores places; it does not set a look for each                                                                                                            | world       |
+| A-182 | "those little stuffs" (washing, cooking) "with actually flow"; "bottle water ... pick in is hand ... put it their mouth" (L3)             | motion | not started | No drink action found in `packages/content/src/interactions.ts`. The models have one bone per hand (`docs/founder/ASSETS-NEEDED.md`), so a real grip needs a decision too                                                             | motion      |
+| A-183 | "shopping with shop malls full with things" (L3)                                                                                          | world  | not started | `docs/recommendations/mall.md` predates the message; the shop lists 28 things (A-093). Nothing since                                                                                                                                  | world       |
+| A-184 | "when I enter a car ... to be controlling as the car is driving"; "the cars bike flow" (L3)                                               | world  | in progress | A driver's seat and prompt exist on base (`apps/client/src/world/transit/DriveSeat.tsx`, `DrivePrompt.tsx`); not run by this lane. The 22 December order of work put driving last (A-138)                                             | none        |
+| A-185 | "I sent a bug on in few days ago too" (the car, L3)                                                                                       | world  | in progress | Taken to be `docs/refs/founder-bugs/2026-12-15/` (a van through a raccoon). `7dc18b24` on base (marked work in progress): no car is put down on somebody. `0a743566` on `d21-bodies`, not merged: a real raccoon on the crossing page | bodies      |
+| A-186 | "start a recommendations agents to start looking for little things big things" (L3)                                                       | team   | in progress | `docs/recommendations/` on base holds a list per area and per lane. No standing recommendations agent is named in `docs/team/REGISTER.md`                                                                                             | coordinator |
+| A-187 | "make more chaos and fun and the flow" (L3)                                                                                               | comedy | not started | `docs/founder/COMEDY-LIBRARY.md` is the source; no comedy work found since 22 December. No lane owns comedy                                                                                                                           | none        |
+| A-188 | "I don't want to see any room in this looks ... make rooms very huge different rooms quality furnishings ... 1.2/10" (L4, with a picture) | world  | not started | Picture `docs/refs/chat-prompts/img/2026-12-22-rooms-1-2-of-10.png`. The bed and windows rebuilt on `t22-world` (`096ddabf`, `6b911742`) predate the message and are not a rebuild of the rooms                                       | world       |
+| A-189 | "no area in game or place in game should have this looks" (L4)                                                                            | world  | not started | No check exists that holds other rooms to a bar. The world audit on `t22-world` is the nearest thing                                                                                                                                  | world       |
+| A-190 | "not only homes but roads malls new areas train beach etc many many of them are 2/10 I need 8-9/10" (L5)                                  | world  | not started | Nothing since the message. Fern Close (`a1e55700` on `t22-world`) is the one new street and is not merged                                                                                                                             | world       |
+
 ## Count by status
 
 | Status        | Rows |
 | ------------- | ---- |
 | done on base  | 28   |
 | done on lane  | 14   |
-| in progress   | 79   |
-| not started   | 41   |
+| in progress   | 85   |
+| not started   | 52   |
 | needs founder | 5    |
 | unverified    | 6    |
-| Total         | 173  |
+| Total         | 190  |
 
 ## The twenty that matter most to a player and have no owner or no progress
 
-Ranked by how soon a player feels the gap. "No owner" means no lane has it in its queue.
+Ranked by how soon a player feels the gap. "No owner" means no lane has it in its queue. Re-ranked after his later messages (section L), which put the flat's rooms at 1.2 out of 10 and the outdoor places at 2.
 
 1. **A-026 Walking that does not slide.** He called movement the biggest problem; every second of play is walking. Owner motion, not started, held behind sleep.
-2. **A-028 Starting, stopping and turning.** He still swivels on the spot. Owner motion, not started.
-3. **A-029 Chores that look like the chore.** The game is chores. Owner motion, not started.
-4. **A-030 and A-036 One action system.** Approach, align, act, leave, cancel, the same for every object. Server half is waiting for it. Owner motion, not started.
-5. **A-076 The first screens.** Loading, title, sign-in and the first entry to the flat are still the old look; only creation is rebuilt. Owner design, not started.
-6. **A-092 Clothes that exist.** 103 worn things, none real, none on sale. One suit is proven. Owner garments; needs models or his word on credits.
-7. **A-027 A walk and manner per raccoon.** Nineteen characters, one gait. Owner motion, not started.
-8. **A-032 Faces: blink, look, react.** The models have no face bones, so this needs a decision as well as work. Owner motion, not started.
-9. **A-120 and A-133 A street of shops you can enter.** Most doors on Market Row are painted on. Owner world, not started.
-10. **A-085 Mini-games.** He asked for every one to be reviewed. No owner, not started.
-11. **A-122 The map.** Not even photographed yet. Owner world, not started.
-12. **A-102 Reasons to come back tomorrow.** Daily reward, milestones, events, collections: only the streak mark moved. No owner.
-13. **A-127 People with routines.** Streets and shops with nobody in them score 3 in the world audit. No owner.
-14. **A-128 Meeting and greeting.** Neighbours, invitations, visits. No owner.
-15. **A-134 Street furniture and signs.** Twenty approved models are not placed on the first street a player sees. Owner world, next.
-16. **A-041 Real doors.** One flat slab everywhere. Owner world, waits for bodies.
-17. **A-121 The airport.** Scores 5, empty hall. Owner world, not started.
-18. **A-126 Evening and night that change the street.** Owner world, not started.
-19. **A-099 and A-100 Shops with their own character, and a bag you can sort.** Owner commerce, not started.
-20. **A-086 The small things: dialogs, toasts, settings, focus.** Still the old kit. Owner design, not started.
+2. **A-188 and A-189 The flat's rooms, rebuilt.** His newest and lowest score. Bigger, different rooms with quality furnishings, and no room anywhere left at the old look. Owner world, not started.
+3. **A-028 Starting, stopping and turning.** He still swivels on the spot. Owner motion, not started.
+4. **A-029 Chores that look like the chore.** The game is chores. Owner motion, not started.
+5. **A-030 and A-036 One action system.** Approach, align, act, leave, cancel, the same for every object. Server half is waiting for it. Owner motion, not started.
+6. **A-177 and A-025 Sitting that looks like sitting.** He sent a picture of the legs on the sofa. Owner motion, not started.
+7. **A-076 The first screens.** Loading, title, sign-in and the first entry to the flat are still the old look; only creation is rebuilt. Owner design, not started.
+8. **A-190, A-120 and A-133 Roads, malls, the train, the beach, and a street of shops you can enter.** He scored them 2. Most doors on Market Row are painted on. Owner world, not started.
+9. **A-092 Clothes that exist.** 103 worn things, none real, none on sale. One suit is proven. Owner garments; needs models or his word on credits.
+10. **A-182 Everyday actions with real hands.** Drinking from a bottle, cooking, washing. The models have one bone per hand. Owner motion, not started.
+11. **A-027 A walk and manner per raccoon.** Nineteen characters, one gait. Owner motion, not started.
+12. **A-032 Faces: blink, look, react.** The models have no face bones, so this needs a decision as well as work. Owner motion, not started.
+13. **A-180 and A-170 A much bigger world, with a plan.** Thousands of places need a written structure first; none exists. No owner.
+14. **A-085 Mini-games.** He asked for every one to be reviewed. No owner, not started.
+15. **A-122 The map.** Not even photographed yet. Owner world, not started.
+16. **A-102 Reasons to come back tomorrow.** Daily reward, milestones, events, collections: only the streak mark moved. No owner.
+17. **A-127 and A-128 People with routines, who meet and greet.** Streets and shops with nobody in them score 3 in the world audit. No owner.
+18. **A-134 and A-041 Street furniture, signs and real doors.** Twenty approved models are not placed on the first street; every door is one flat slab. Owner world.
+19. **A-121 and A-126 The airport, and evenings that change the street.** The airport scores 5 with an empty hall. Owner world, not started.
+20. **A-184 Driving from inside the car.** A driver's seat exists; the 22 December order of work put driving last, and his later words ask for it. No owner.
 
-Just outside the twenty, and needing him rather than a lane: his screenshot with the yellow circles (A-063), a first try on a real phone (A-051, A-149), the database role so purses are kept (A-113), and his word on the films (A-160).
+Pushed out of the twenty by the later messages, still open: shops with their own character and a bag you can sort (A-099, A-100); dialogs, toasts and settings on the new kit (A-086); more chaos and comedy (A-187).
+
+Needing him rather than a lane: his screenshot with the yellow circles (A-063), a first try on a real phone (A-051, A-149), the database role so purses are kept (A-113), his word on the films (A-160), and the three raccoon decisions in `docs/founder/ASSETS-NEEDED.md` (which Rider, Boss's chain and fur, a sheet for the Boss Lady).
+
+His question "is there any questions you have for me" (A-175) has no written answer yet. The questions this ledger can stand behind are those five.

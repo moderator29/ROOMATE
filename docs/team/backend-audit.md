@@ -119,3 +119,16 @@ A dropped socket keeps the raccoon, its position, its money and its seat. Proved
 | `apps/server/src/purse/purseRoutes.test.ts` | Real HTTP over files: identity, twenty identical presses make one entry, twenty-four racing presses never overdraw, a restart loses nothing, a body cannot name another player or a price, the limits, two processes cannot both write from one read.                                              |
 
 One fault found by the tests rather than by reading: twenty presses at once exhausted the write retries and most were told the purse was busy. Fixed by lining up one player's decisions in the process.
+
+## 8. After the convergence (same day, later)
+
+What changed since the sections above were written. Where they disagree, this section is right.
+
+- **The flat's pocket money is on the purse.** `gift`, `buyVehicle`, `buyTicket`, `orderAtCounter`, `enterVenue`, `orderDrink`, `stayCheckIn` and `barOrder` now read and write the player's purse record through `Purse.apply`; the room-memory wallets, garage, tickets, receipts, admissions and stays are deleted. The rejoin faucet is closed: a guest or an account that leaves and walks back in has what it left with (`purseRoom.test.ts`).
+- **A client that names no purse** still gets 320 Coin for the visit, in memory, so an old client works. It can be given only to another visit, never to a purse that lasts, and it buys nothing to keep. Tested.
+- **The buy path is commerce's `buyOnce`.** The record stores its `Till` whole.
+- **Clothes are on the server.** `PlayerState.worn` shows every other player what a raccoon has on, from that player's own record. Wear and take-off are intents. Open: the door still judges `enterVenue.wearing` from the client, because no wardrobe has been claimed onto the server yet.
+- **Purse requests travel by room message or HTTP** into the same methods. The owner is sent their purse after every write.
+- **Idempotency no longer stops at 500 entries.** Every ledger line's intent id is kept.
+- **New things a hostile client could try, and what happens:** a guest key with the wrong secret gets a visit's pocket money and not the purse (tested); `purseIntent` from a visit answers null; a claim is refused while the switch is off; a claim's owned list is filtered by the catalogue, held to one of anything owned once and 99 of anything else.
+- **Still open from this work:** a gift is two writes to two purses, with a refund if the second fails; a crash between them loses the gift until Postgres makes it one transaction. Tickets and stays carry days of a flat's own calendar, which means little in another flat. A purse's whole ledger is one record, which grows for ever.

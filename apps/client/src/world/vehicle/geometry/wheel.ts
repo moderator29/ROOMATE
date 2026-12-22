@@ -13,7 +13,7 @@
  * sixteen wire spokes.
  */
 
-import { LatheGeometry, Matrix4, Vector2, type BufferGeometry } from 'three';
+import { CircleGeometry, LatheGeometry, Matrix4, Vector2, type BufferGeometry } from 'three';
 import { TriangleSink } from './buffer.ts';
 import { axleDisc, box } from './parts.ts';
 
@@ -22,18 +22,12 @@ const SIDEWALL = '#26282b';
 
 type Profile = readonly (readonly [number, number])[];
 
-/** The whole tyre in one turning, for a wheel seen from far off. */
+/** The whole tyre in one turning, for a wheel seen from far off: a tread and its two shoulders. */
 const TYRE_FAR: Profile = [
-  [0.64, -0.4],
-  [0.7, -0.5],
-  [0.88, -0.52],
-  [0.96, -0.46],
+  [0.64, -0.46],
   [1, -0.36],
   [1, 0.36],
-  [0.96, 0.46],
-  [0.88, 0.52],
-  [0.7, 0.5],
-  [0.64, 0.4],
+  [0.64, 0.46],
 ];
 
 /** The tyre across the road: the same round shoulders and a flat tread, its grooves and rib too fine to see. */
@@ -166,24 +160,28 @@ function midWheel(): BufferGeometry {
   return sink.build();
 }
 
+/** The wheel down the street, seventeen points across: a black ring with a pale face, dark behind. */
+function farWheel(): BufferGeometry {
+  const sink = new TriangleSink(true, 'paint');
+  const segments = 12;
+  sink.geometry(lathe(TYRE_FAR, segments), TYRE, 0);
+  const face = (x: number): BufferGeometry =>
+    new CircleGeometry(0.64, segments).rotateY((Math.sign(x) * Math.PI) / 2).translate(x, 0, 0);
+  sink.geometry(face(0.45), RIM, 1);
+  sink.geometry(face(-0.45), BARREL, 0);
+  return sink.build();
+}
+
 export function carWheel(detail: WheelDetail): BufferGeometry {
   if (detail === 'mid') return midWheel();
+  if (detail === 'far') return farWheel();
   const sink = new TriangleSink(true, 'paint');
-  const segments = detail === 'near' ? 36 : 14;
-  if (detail === 'far') {
-    sink.geometry(lathe(TYRE_FAR, segments), TYRE, 0);
-  } else {
-    /* Near to, the tyre is three turnings: a satin sidewall each side with a
-       moulded rib, and between them a darker tread band cut by grooves. */
-    sink.geometry(lathe(SIDEWALL_IN, segments), SIDEWALL, 0);
-    sink.geometry(lathe(TREAD, segments), TYRE, 0);
-    sink.geometry(lathe(SIDEWALL_OUT, segments), SIDEWALL, 0);
-  }
-  if (detail === 'far') {
-    sink.geometry(axleDisc(0.36, 0.64, 0.02, segments), RIM, 1);
-    sink.geometry(axleDisc(-0.36, 0.64, 0.02, segments), BARREL, 0);
-    return sink.build();
-  }
+  const segments = 36;
+  /* Near to, the tyre is three turnings: a satin sidewall each side with a
+     moulded rib, and between them a darker tread band cut by grooves. */
+  sink.geometry(lathe(SIDEWALL_IN, segments), SIDEWALL, 0);
+  sink.geometry(lathe(TREAD, segments), TYRE, 0);
+  sink.geometry(lathe(SIDEWALL_OUT, segments), SIDEWALL, 0);
   /* The rim's lip, its barrel (dark, seen between the spokes) and the dish. */
   sink.geometry(
     lathe(

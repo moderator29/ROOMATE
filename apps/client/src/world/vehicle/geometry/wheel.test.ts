@@ -14,12 +14,15 @@ const size = (g: BufferGeometry): readonly number[] => {
 describe('a wheel across the road', () => {
   it('costs a third of the one beside him, or less', () => {
     expect(triangles(carWheel('mid'))).toBeLessThan(triangles(carWheel('near')) / 3);
+    /* Eighteen cars' wheels are in one view of the Row. */
+    expect(triangles(carWheel('far'))).toBeLessThan(120);
     expect(triangles(spokedWheel('far'))).toBeLessThan(triangles(spokedWheel()) / 3);
   });
 
   it('is as big round and as wide', () => {
     for (const [plain, built] of [
       [carWheel('mid'), carWheel('near')],
+      [carWheel('far'), carWheel('near')],
       [spokedWheel('far'), spokedWheel()],
     ] as const) {
       const [, high = 0, long = 0] = size(plain);

@@ -100,7 +100,7 @@ export function RoomStill(): React.JSX.Element {
         outside="street"
         outsideSetting={outsideSetting}
       >
-        <DirectedStage scene={scene} objects={FLAT_3B.objects} />
+        <DirectedStage scene={scene} room={FLAT_3B} />
         <ContainerContents objects={FLAT_3B.objects} chillerStock={[]} />
       </HouseScene>
     </div>

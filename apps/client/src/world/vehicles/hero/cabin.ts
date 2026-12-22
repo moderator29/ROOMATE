@@ -272,7 +272,7 @@ function rearBench(parts: CabinParts): void {
       c.vinyl,
     ),
   );
-  for (const x of [-0.42, 0, 0.42]) {
+  for (const x of [-seat.x, 0, seat.x]) {
     add(
       parts,
       'cloth',
@@ -286,7 +286,7 @@ function rearBench(parts: CabinParts): void {
     tint(put(softBox(1.34, 0.6, 0.13, 16), { at: [0, 0.3, -0.065] }), c.vinyl),
   ];
   const cloth: BufferGeometry[] = [];
-  for (const x of [-0.42, 0, 0.42]) {
+  for (const x of [-seat.x, 0, seat.x]) {
     cloth.push(tint(put(softBox(0.34, 0.48, 0.03, 12), { at: [x, 0.29, 0.005] }), c.cloth));
     back.push(tint(put(softBox(0.24, 0.14, 0.09, 12), { at: [x, 0.7, -0.07] }), c.vinyl));
   }

@@ -4585,6 +4585,7 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **The shared branch takes everything that works,** not only what scores 8. Unfinished places stay shut (the Loft, Tower Quay). Main still waits for his word; every batch is kept ready for it.
 - **The Green is open.** The map draws a place as open when it can be walked into, not when it has rooms.
 - **Whoever the room puts out keeps no place in it:** the 60 seconds to come back are for a lost connection, not for somebody disconnected for a message the game does not have.
+
 ## 22 December 2026: the tour never keeps the flat's comedy from anybody
 
 - Nothing opens over a new player while a tour card is up: no scene, no staged night, no house event. It used to wait for the first two of six cards only.
@@ -4592,3 +4593,9 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - The tour holds nothing past three minutes of play into a new life, and scenes stop waiting for a first step after three minutes of any visit.
 - A house event waits for him while he is busy, and is put to him at the latest as the next part of the day begins.
 - His time counts from when the room can be seen (`roomInSight` in `perf/worldLoad.ts`), not from behind the loading door. Numbers in `packages/content/src/tour.ts`.
+
+## 22 December 2026, evening: raccoons are the heart of the brand
+
+- **The rule** (the founder's words are in `docs/refs/chat-prompts/2026-12-22-raccoons-are-the-heart.md`): every character in ROOMATE, in every part of it, is a raccoon. Outfits, accessories, coats and builds differ; the species never does. Animals that are not characters (the flat's cat, pigeons, gulls) stay animals.
+- **Done now:** the four human models of 10 December, out of every crowd since the 16th but still on disk and in the tables, are deleted with everything that named them. A test fails if a human body is ever shipped again (`crowdCasting.test.ts`).
+- **Smaller:** he said "make it more small", so at rest the raccoon is 18 hundredths of the screen indoors and on the street, from 20, and 17 in a square, from 19. The model keeps its size; it is the camera, as before. The ceiling stops the indoor lens from standing further back than 16 hundredths.

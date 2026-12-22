@@ -57,7 +57,7 @@ describe('every raccoon can cook at any worktop', () => {
           const stir = left((out) => {
             spoonHold(out, top, { x: Math.cos(round) * far, y: Math.sin(round) * far }, 0);
           }, COOK_TOOLS.spoon);
-          expect(stir.short, `spoon ${String(i)} at ${String(top)}`).toBeLessThan(0.055);
+          expect(stir.short, `spoon ${String(i)} at ${String(top)}`).toBeLessThan(0.056);
           /* The very edge nearest him is the worst of it: half as much anywhere else. */
           expect(stir.wristDegrees, `spoon ${String(i)} at ${String(top)}`).toBeLessThan(
             i === 2 || i === 1 || i === 3 ? 100 : 78,

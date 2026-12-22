@@ -183,17 +183,7 @@ export function makeCitizens(seed: string, ground: CrowdGround, count: number): 
     const kind = kindPick.value ?? CROWD_KINDS[0];
     if (kind === undefined) break;
 
-    /*
-     * Fur or skin, off the same roll.
-     *
-     * The browns and greys that make a raccoon read as an animal make a
-     * person read as stone, so the townsfolk take their colour from the
-     * skin list instead. The roll itself is untouched — the same index,
-     * folded into whichever list is shorter — so the dice, and therefore
-     * every seeded crowd, are exactly what they were.
-     */
-    const palette = kind.species === 'townsfolk' ? CROWD_LOOKS.skins : CROWD_LOOKS.fur;
-    const colour = palette[furRoll.value % palette.length];
+    const colour = CROWD_LOOKS.fur[furRoll.value % CROWD_LOOKS.fur.length];
 
     const look: CitizenLook = {
       kind,

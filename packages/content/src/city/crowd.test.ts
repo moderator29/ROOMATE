@@ -15,10 +15,7 @@ import {
   CROWD,
   CROWD_DENSITY_BY_HOUR,
   CROWD_KINDS,
-  CROWD_MODEL_IDS,
-  CROWD_MODEL_SPECIES,
   CROWD_LOOKS,
-  CROWD_SPECIES_WEIGHTS,
   KEEPER_WORKWEAR,
   WORKWEAR,
   type CitizenRole,
@@ -68,48 +65,14 @@ describe('the hours of the day', () => {
 describe('the kinds of person a street holds', () => {
   it('is all raccoons, in more than one build', () => {
     // The founder, 16 December: every passer-by is one of our raccoons.
-    expect(CROWD_KINDS.every((kind) => kind.species === 'raccoon')).toBe(true);
     const heights = new Set(CROWD_KINDS.map((kind) => kind.heightScale));
     expect(heights.size).toBeGreaterThanOrEqual(3);
   });
 
-  it('keeps the city to the three bodies that have been built', () => {
-    // A species is a set of real model files, not a head swapped on a
-    // shared mesh: the boxes went out on 9 December. Three is what
-    // `CROWD_MODEL_SPECIES` covers, and a fourth wants models first.
-    const species = new Set(CROWD_KINDS.map((kind) => kind.species));
-    expect(species.size).toBeLessThanOrEqual(3);
-    for (const name of species) {
-      const models = CROWD_MODEL_IDS.filter((id) => CROWD_MODEL_SPECIES[id] === name);
-      expect(models.length, `${name} has no model to be drawn as`).toBeGreaterThan(0);
-    }
-  });
-
-  it('holds the dog back until there is an upright one to build from', () => {
-    /*
-     * The founder asked for dogs on the street and `places.json` gives five
-     * regulars to them — jobs done standing up. The sheet's dog is drawn on
-     * four legs, and this pipeline rigs every character as a biped on the
-     * Mixamo skeleton, so the one that was generated came back as a
-     * quadruped folded upright. It is out of the roster, not cancelled.
-     *
-     * This test is the gate on its return: a dog comes back when it comes
-     * back as a species with a model, not as a weight somebody re-added.
-     * `docs/DECISIONS.md`, 11 December.
-     */
-    expect(CROWD_KINDS.some((kind) => kind.species === ('dog' as string))).toBe(false);
-    expect(CROWD_MODEL_IDS.some((id) => (id as string) === 'dog')).toBe(false);
-  });
-
-  it('casts nobody as a human townsperson', () => {
-    expect(CROWD_MODEL_IDS.every((id) => CROWD_MODEL_SPECIES[id] === 'raccoon')).toBe(true);
-    expect(CROWD_SPECIES_WEIGHTS.townsfolk).toBe(0);
-  });
-
-  it('keeps the hair list as neutral as the skin list', () => {
+  it('keeps the hair list neutral', () => {
     /*
      * A hair list is an easy place to describe one country's idea of a
-     * crowd, so it is held to the same rule as the skins: a spread of
+     * crowd, so it is held to the rule of the coats: a spread of
      * tones that could be anybody, and nothing that places the city.
      * `CLAUDE.md` §5 and `docs/DIRECTIVE.md` §3: no country-specific
      * anything, and the game launches globally.
@@ -119,16 +82,15 @@ describe('the kinds of person a street holds', () => {
       expect(hair).toMatch(/^#[0-9a-f]{6}$/);
     }
     expect(new Set(CROWD_LOOKS.hairs).size).toBe(CROWD_LOOKS.hairs.length);
-    /* Darks, mid-browns and greys: nobody's hair is their own skin. */
+    /* Darks, mid-browns and greys. */
     const value = (hex: string): number => Number.parseInt(hex.slice(1, 3), 16);
     const darkest = Math.min(...CROWD_LOOKS.hairs.map(value));
     const lightest = Math.max(...CROWD_LOOKS.hairs.map(value));
     expect(darkest).toBeLessThan(0x40);
     expect(lightest).toBeGreaterThan(0xa0);
-    for (const hair of CROWD_LOOKS.hairs) expect(CROWD_LOOKS.skins).not.toContain(hair);
   });
 
-  it('keeps the work garment as neutral as the skin and hair lists', () => {
+  it('keeps the work garment as neutral as the hair list', () => {
     /*
      * A garment list is the easiest place of the three to put one
      * country's idea of a uniform, so it is held to the same rule: these
@@ -138,10 +100,9 @@ describe('the kinds of person a street holds', () => {
     const colours = Object.values(WORKWEAR);
     expect(colours.length).toBeGreaterThanOrEqual(4);
     for (const colour of colours) expect(colour).toMatch(/^#[0-9a-f]{6}$/);
-    /* Nobody's work garment is the same colour as their own coat or skin. */
+    /* Nobody's work garment is the same colour as their own coat. */
     for (const colour of colours) {
       expect(CROWD_LOOKS.coats).not.toContain(colour);
-      expect(CROWD_LOOKS.skins).not.toContain(colour);
       expect(CROWD_LOOKS.fur).not.toContain(colour);
     }
     expect(new Set(colours).size).toBe(colours.length);

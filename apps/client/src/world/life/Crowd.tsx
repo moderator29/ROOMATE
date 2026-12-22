@@ -24,7 +24,7 @@
  * Plus the patch of shade under every pair of feet, one call: the street
  * has no shadow map, and without it every figure floats.
  *
- * Who is drawn as what is `crowdCasting.ts`: species first, then by role,
+ * Who is drawn as what is `crowdCasting.ts`: by role,
  * by counter and by id, so a person is the same figure every time they
  * pass. Their coat colour tints the model, and their build scales it, so no
  * two shopkeepers on the Row are the same shopkeeper.

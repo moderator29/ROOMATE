@@ -36,7 +36,7 @@ declare global {
 const query = new URLSearchParams(window.location.search);
 const id = query.get('id') ?? 'boss';
 const distance = Number(query.get('d') ?? '0');
-const dir = id.startsWith('townsfolk') ? '/assets/city' : '/assets/raccoon';
+const dir = '/assets/raccoon';
 const full = `${dir}/${id}.glb`;
 const urls = [full, ...characterLodUrls(full)];
 

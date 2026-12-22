@@ -1,7 +1,9 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { FLAT_3B, HOME_UNIT, SEED_DISTRICT } from '@roomate/content';
 import { createHousehold, createNeeds } from '@roomate/sim';
+import { worldReady } from '../perf/worldLoad.ts';
 import { useComedy } from '../state/comedy.ts';
+import { useProfile } from '../state/profile.ts';
 import { usePlace } from '../world/place/placeStore.ts';
 import { createLocalGame } from './localGame.ts';
 import { useGameStore } from './store.ts';
@@ -34,6 +36,8 @@ const setups = (): readonly string[] =>
 
 /** In the evening, when the flat has the most to say. */
 function evening(): ReturnType<typeof createLocalGame> {
+  worldReady();
+  useProfile.setState({ welcome: { done: [], skipped: true } });
   useGameStore.setState({
     clock: { day: 2, minuteOfDay: 1080 },
     needs: createNeeds(),

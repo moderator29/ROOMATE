@@ -73,40 +73,33 @@ export const GUIDE_PRINTS = {
 } as const;
 
 /**
- * At the wheel, light laid down the whole of his lane: two bright edges with
- * a faint fill between. As wide as the lane, because the lens sits low
- * behind the car and anything narrower is hidden by it: the edges show on
- * either side of him, and the bend of them says where to go.
+ * At the wheel, one soft gold ribbon on the road from the bumper into the
+ * turn. Thin enough that the road's own paint is read through it.
  */
 export const GUIDE_RIBBON = {
-  widthM: 2.7,
-  colour: '#ffb81f',
+  widthM: 0.95,
+  colour: '#ffc02e',
   /** Over one: it is lit by the street, and has to show in the shade and by night. */
   lift: 1.7,
-  /** Its own light, for the dark between the lamps and against the snow. */
-  glow: 0.95,
+  /** Its own light, for the dark between the lamps. */
+  glow: 0.42,
   /** How strong it is at its strongest, which is at a turn, and the share of that elsewhere. */
-  opacity: 0.95,
-  plain: 0.72,
-  /** Across it: how strong the edge is and the fill, and how wide the edge, as a share of the width. */
-  across: { edge: 1, fill: 0.2, edgeShare: 0.085, softShare: 0.05 },
-  /** Pointers along it, one to this many metres, this strong. */
-  pointer: { everyM: 5.4, opacity: 0.5 },
+  opacity: 0.74,
+  plain: 0.5,
   turnFromM: 20,
   /** Bright well past it, so with a car over the turn the far side still shows where it goes. */
   turnPastM: 34,
-  /** The middle of the car to its bumper, and to its tail, where the light begins. */
+  /** The middle of the car to its bumper. */
   noseM: 2.4,
-  tailM: 2.4,
   /** It has come into the lane by this far ahead. */
   joinM: 7,
   stepM: 0.7,
-  reachM: 75,
+  reachM: 70,
   /** Fades out over this much at its reach, and over this much at a bay. */
   easeM: 24,
   endM: 2.4,
   /** The most points it is ever made of. */
-  spots: 112,
+  spots: 104,
 } as const;
 
 /** The pin over the door he is going to, ruled by the screen it is seen on. */
@@ -116,8 +109,6 @@ export const GUIDE_MARKER = {
   /** Never taller than this share of the view, nor smaller than this one. */
   mostShare: 0.08,
   leastShare: 0.045,
-  /** How far it is, written under it: pixels tall against a pin of a hundred. */
-  label: { textPx: 40, heightPx: 54 },
   /** The middle of it, above the ground: over a shop's door. */
   overM: 2.7,
   /** Gone when he is this near, whole from here. The door takes over. */

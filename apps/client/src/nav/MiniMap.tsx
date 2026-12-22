@@ -36,7 +36,6 @@ import { crossingAhead } from './crossingAhead.ts';
 import { driveNow, useParkedVehicles, type ParkedVehicle } from './driveFeed.ts';
 import { poseNow } from './guidePose.ts';
 import { guideNow, useGuide, type GuideStatus } from './guideStore.ts';
-import { metresLeft } from './metresLeft.ts';
 import { paintMini, wayFrom } from './paintMini.ts';
 import { paintSheet, type GroundSheet } from './sheet.ts';
 import { useGuideFollower } from './useGuideFollower.ts';
@@ -63,11 +62,14 @@ export function sayStep(
   inM: number,
 ): { far: string; words: string; aloud: string } {
   const copy = GUIDE_COPY.step[step.say];
+  const near = Math.round(inM);
+  const tens = near < 100 ? 5 : 10;
+  const metres = near < 3 ? 0 : near < 20 ? near : Math.round(near / tens) * tens;
   const by = step.by === null ? copy.near : fill(copy.by, 'by', step.by);
   const into =
     step.onto === null ? null : fill(fill(GUIDE_COPY.into, 'turn', copy.near), 'street', step.onto);
   return {
-    far: metresLeft(inM),
+    far: metres === 0 ? GUIDE_COPY.now : fill(GUIDE_COPY.metres, 'metres', String(metres)),
     /* The letter P beside it says what to do there; the name alone fits the strip. */
     words: step.onto ?? (step.say === 'park' ? step.by : null) ?? by,
     aloud: into ?? by,

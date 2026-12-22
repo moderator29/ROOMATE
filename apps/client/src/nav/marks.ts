@@ -6,8 +6,6 @@
  * map and on a texture in the street.
  */
 
-import { GUIDE_MARKER, GUIDE_RIBBON } from '@roomate/content';
-
 const INK = '#0d1730';
 const PAPER = '#ffffff';
 
@@ -89,23 +87,6 @@ export function drawPin(ctx: Ink, x: number, y: number, height: number, colour: 
   shape(0);
   ctx.fillStyle = PAPER;
   oval(ctx, 0, -height + r, r * 0.42, r * 0.42);
-  ctx.restore();
-}
-
-/** How far it is to a pin, on a card under its point. */
-export function drawFar(ctx: Ink, x: number, top: number, words: string): void {
-  const { textPx, heightPx } = GUIDE_MARKER.label;
-  ctx.save();
-  ctx.font = `700 ${String(textPx)}px 'Mona Sans', system-ui, sans-serif`;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  const wide = ctx.measureText(words).width + textPx * 0.8;
-  ctx.fillStyle = PAPER;
-  ctx.beginPath();
-  ctx.roundRect(x - wide / 2, top, wide, heightPx, heightPx * 0.32);
-  ctx.fill();
-  ctx.fillStyle = INK;
-  ctx.fillText(words, x, top + heightPx * 0.53);
   ctx.restore();
 }
 
@@ -211,42 +192,27 @@ function pawShape(ctx: Ink, size: number, grow: number): void {
   }
 }
 
-/** His print, white where it is. */
-export function drawPrint(ctx: Ink, size: number): void {
-  ctx.fillStyle = PAPER;
-  pawShape(ctx, size, 0);
-}
-
-/** A piece of the band of light down the lane: its edges, its fill, and one pointer the way it runs. */
-export function drawBand(ctx: Ink, size: number): void {
-  const { across, pointer, widthM } = GUIDE_RIBBON;
-  const { edge, fill, edgeShare, softShare } = across;
-  const strip = ctx.createLinearGradient(0, 0, size, 0);
-  const stops = [
-    [0, 0],
-    [softShare, edge],
-    [edgeShare, edge],
-    [edgeShare + softShare * 2, fill * 1.6],
-    [0.3, fill],
-  ] as const;
-  for (const [at, strength] of stops) {
-    const ink = `rgba(255, 255, 255, ${String(Math.min(1, strength))})`;
-    strip.addColorStop(at, ink);
-    strip.addColorStop(1 - at, ink);
+/** What is laid on the ground, white where it is: his print on foot, the ribbon's cross-section at the wheel. */
+export function drawMark(ctx: Ink, size: number, kind: 'foot' | 'drive'): void {
+  if (kind === 'foot') {
+    ctx.fillStyle = PAPER;
+    pawShape(ctx, size, 0);
+    return;
   }
-  ctx.fillStyle = strip;
+  const across = ctx.createLinearGradient(0, 0, size, 0);
+  for (const [at, strength] of [
+    [0, 0],
+    [0.14, 0.3],
+    [0.24, 0.8],
+    [0.5, 1],
+    [0.76, 0.8],
+    [0.86, 0.3],
+    [1, 0],
+  ] as const) {
+    across.addColorStop(at, `rgba(255, 255, 255, ${String(strength)})`);
+  }
+  ctx.fillStyle = across;
   ctx.fillRect(0, 0, size, size);
-  /* Drawn as long as it is wide on the road, whatever the piece's own length is. */
-  const long = (widthM / pointer.everyM) * size;
-  ctx.strokeStyle = `rgba(255, 255, 255, ${String(pointer.opacity)})`;
-  ctx.lineWidth = size * 0.07;
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  ctx.beginPath();
-  ctx.moveTo(size * 0.32, size / 2 + long * 0.12);
-  ctx.lineTo(size * 0.5, size / 2 - long * 0.12);
-  ctx.lineTo(size * 0.68, size / 2 + long * 0.12);
-  ctx.stroke();
 }
 
 /** A soft round light, strongest at the middle. */

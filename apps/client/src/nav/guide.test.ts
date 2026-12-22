@@ -3,14 +3,12 @@
 import { afterEach, describe, expect, test } from 'vitest';
 import {
   GAIT_MANNER,
-  GUIDE_PARKING,
   GUIDE_RIBBON,
   HOME_UNIT,
   KERB,
   MINI_MAP,
   MOVEMENT,
   PLAYABLE_CHARACTER_IDS,
-  ROAD_CLASSES,
   SEED_DISTRICT,
   STRIDES,
   GLASSWHARF,
@@ -321,12 +319,12 @@ describe('the ribbon on the road', () => {
     { x: 0, z: 60 },
     { x: 40, z: 60 },
   ];
-  const { noseM, tailM, stepM, reachM, spots } = GUIDE_RIBBON;
+  const { noseM, stepM, reachM, spots } = GUIDE_RIBBON;
 
-  test('starts beside the car, keeps to the way, and is brightest at the turn', () => {
+  test('starts at the bumper, keeps to the way, and is brightest at the turn', () => {
     const ribbon = ribbonOf({ x: 1, z: 25, facing: 0 }, lane, 25, [60]);
     expect(ribbon[0]?.x).toBeCloseTo(1);
-    expect(ribbon[0]?.z).toBeCloseTo(25 - tailM);
+    expect(ribbon[0]?.z).toBeCloseTo(25 + noseM);
     expect(ribbon.length).toBeLessThanOrEqual(spots);
     expect((ribbon.length - 1) * stepM).toBeLessThanOrEqual(reachM);
     for (const spot of ribbon.filter((one) => one.z > 33 && one.z < 59))
@@ -337,13 +335,6 @@ describe('the ribbon on the road', () => {
     /* With a car over the turn, the far side of it still leads. */
     const beyond = ribbon.filter((one) => one.x > 6 && one.x < 16);
     expect(Math.min(...beyond.map((one) => one.strength))).toBeGreaterThan(0.7);
-  });
-
-  test('is wider than the car, so its edges show either side, and stays in the lane', () => {
-    expect(GUIDE_RIBBON.widthM).toBeGreaterThan(GUIDE_PARKING.carM.wide + 0.6);
-    for (const id of ['market', 'commercial'] as const)
-      for (const band of ROAD_CLASSES[id].bands)
-        if (band.kind === 'running') expect(GUIDE_RIBBON.widthM).toBeLessThan(band.width);
   });
 
   test('past the end it lies behind the car, and never under it', () => {

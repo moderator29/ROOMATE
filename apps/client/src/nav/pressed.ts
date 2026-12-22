@@ -5,8 +5,8 @@
  * Two squares side by side: the mark, and a soft glow for the next one.
  */
 
-import { CanvasTexture, LinearFilter, RepeatWrapping, SRGBColorSpace } from 'three';
-import { drawBand, drawGlow, drawPrint } from './marks.ts';
+import { CanvasTexture, LinearFilter, SRGBColorSpace } from 'three';
+import { drawGlow, drawMark } from './marks.ts';
 
 const CELL = 128;
 /** How steep the sides of a print are drawn. */
@@ -40,8 +40,7 @@ export function pressedTextures(kind: 'foot' | 'drive'): PressedTextures | null 
   const height = sheet();
   const lean = sheet();
   if (cover === null || height === null || lean === null) return null;
-  if (kind === 'foot') drawPrint(cover.ctx, CELL);
-  else drawBand(cover.ctx, CELL);
+  drawMark(cover.ctx, CELL, kind);
   cover.ctx.save();
   cover.ctx.translate(CELL, 0);
   drawGlow(cover.ctx, CELL);
@@ -49,7 +48,7 @@ export function pressedTextures(kind: 'foot' | 'drive'): PressedTextures | null 
 
   /* The press, softened: a paw does not leave a cut edge. The ribbon lies flat. */
   height.ctx.filter = 'blur(3px)';
-  if (kind === 'foot') drawPrint(height.ctx, CELL);
+  if (kind === 'foot') drawMark(height.ctx, CELL, kind);
   const from = height.ctx.getImageData(0, 0, CELL * 2, CELL);
   const to = lean.ctx.createImageData(CELL * 2, CELL);
   const deep = (x: number, y: number): number => {
@@ -73,11 +72,5 @@ export function pressedTextures(kind: 'foot' | 'drive'): PressedTextures | null 
   lean.ctx.putImageData(to, 0, 0);
   const covered = textureOf(cover.canvas);
   covered.colorSpace = SRGBColorSpace;
-  const leaning = textureOf(lean.canvas);
-  if (kind === 'drive') {
-    /* The band runs on: one piece after another down the lane. */
-    covered.wrapT = RepeatWrapping;
-    leaning.wrapT = RepeatWrapping;
-  }
-  return { cover: covered, lean: leaning };
+  return { cover: covered, lean: textureOf(lean.canvas) };
 }

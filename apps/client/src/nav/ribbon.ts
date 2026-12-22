@@ -1,5 +1,5 @@
 /**
- * The way as a driver sees it: one band of light from beside the car, down the
+ * The way as a driver sees it: one ribbon from the car's own bumper, down the
  * lane and round the turn. Pure numbers; `GuideTrail.tsx` draws them.
  */
 
@@ -11,8 +11,6 @@ export interface RibbonSpot extends GuidePoint {
   /** To the right of the way it runs, a metre long. */
   readonly rightX: number;
   readonly rightZ: number;
-  /** Metres from its beginning. */
-  readonly atM: number;
   /** 0 to 1: brightest at a turn, gone at the far end. */
   readonly strength: number;
 }
@@ -43,13 +41,13 @@ function evenly(line: readonly GuidePoint[], step: number, most: number): readon
   return out;
 }
 
-/** From the car into the way, leaving along the bonnet and arriving along the lane. */
+/** From the bumper into the way, leaving along the bonnet and arriving along the lane. */
 function joining(
   car: GuidePoint & { readonly facing: number },
   to: GuidePoint,
   on: GuidePoint,
 ): readonly GuidePoint[] {
-  const { noseM, tailM } = GUIDE_RIBBON;
+  const { noseM } = GUIDE_RIBBON;
   const nose = { x: Math.sin(car.facing), z: Math.cos(car.facing) };
   const away = Math.hypot(to.x - car.x, to.z - car.z);
   if (away <= noseM) return [];
@@ -66,7 +64,7 @@ function joining(
   const pull = run * 0.4;
   const c1 = { x: from.x + nose.x * pull, z: from.z + nose.z * pull };
   const c2 = { x: to.x - lead.x * pull, z: to.z - lead.z * pull };
-  const curve: GuidePoint[] = [{ x: car.x - nose.x * tailM, z: car.z - nose.z * tailM }];
+  const curve: GuidePoint[] = [];
   for (let k = 0; k <= 8; k += 1) {
     const t = k / 8;
     const u = 1 - t;
@@ -97,7 +95,7 @@ export function ribbonOf(
   const even = evenly(line, stepM, Math.min(reachM, stepM * (spots - 1)));
   const long = (even.length - 1) * stepM;
   /* The way's own metres and the ribbon's part company only while it joins. */
-  const offset = along - GUIDE_RIBBON.tailM;
+  const offset = along + GUIDE_RIBBON.noseM;
   return even.map((point, k) => {
     const before = even[k - 1] ?? point;
     const after = even[k + 1] ?? point;
@@ -114,7 +112,6 @@ export function ribbonOf(
     return {
       x: point.x,
       z: point.z,
-      atM: at,
       rightX: -dz / length,
       rightZ: dx / length,
       strength: (plain + (1 - plain) * near) * smooth(gone) * smooth((at + 0.3) / 1.2),

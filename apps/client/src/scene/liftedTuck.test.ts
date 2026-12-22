@@ -99,6 +99,67 @@ describe('the wearer tucked under a sleeve', () => {
   });
 });
 
+describe('the wearer under a jacket worn open', () => {
+  /* A jacket round a chest, its front (towards +Z) left out: three walls of a tube. */
+  const walls = tube(0.3, 0, 0.5, 1);
+  const jacket = {
+    position: walls.position,
+    index: walls.index.filter((_, at) => Math.floor(at / 6) % 4 !== 2),
+    ...skin(12, 0),
+    joints: ['Spine1'],
+  };
+  const edge = openEdges(jacket.position, jacket.index);
+  const chest = (half: number): SkinnedSurface => part(half, 'Spine1', 0.2, 0.5, 0.8);
+
+  it('draws the shirt its front shows, and leaves out his back', () => {
+    const { hides } = tuck(chest(0.2), jacket, edge, open);
+    /* Two triangles a side, two rows: the front is the third side of each row. */
+    for (const row of [0, 1]) {
+      const side = (n: number): number[] => [0, 1].map((k) => hides[row * 8 + n * 2 + k] ?? -1);
+      expect(side(2)).toEqual([0, 0]);
+      expect(side(0)).toEqual([1, 1]);
+    }
+  });
+
+  it('squeezes a chest wider than it straight in, so a print keeps its shape', () => {
+    const body = chest(0.4);
+    const { position } = tuck(body, jacket, edge, open);
+    for (let v = 0; v < position.length / 3; v += 1) {
+      const [x = 0, y = 0, z = 0] = position.slice(v * 3, v * 3 + 3);
+      expect(y).toBeCloseTo(body.position[v * 3 + 1] ?? 0, 6);
+      expect(Math.hypot(x, z)).toBeLessThan(Math.hypot(0.3, 0.3));
+      /* On the same line out from his spine as before. */
+      expect(Math.abs(x)).toBeCloseTo(Math.abs(z), 5);
+    }
+  });
+
+  it('puts an arm into its loose cuff thinner than the cuff, so no corner comes over the lip', () => {
+    /* The same jacket with a sleeve on it, and an arm that fills the sleeve past its end. */
+    const both = {
+      position: Float32Array.from([...jacket.position, ...sleeve.position]),
+      index: Uint32Array.from([...jacket.index, ...Array.from(sleeve.index, (v) => v + 12)]),
+      skinIndex: Uint16Array.from([
+        ...jacket.skinIndex,
+        ...sleeve.skinIndex.map((_, at) => (at % 4 ? 0 : 1)),
+      ]),
+      skinWeight: Float32Array.from([...jacket.skinWeight, ...sleeve.skinWeight]),
+      joints: ['Spine1', 'LeftForeArm'],
+    };
+    const arm = part(0.12, 'LeftForeArm', 0.8, 1.02, 1.1, 1.3);
+    const body = {
+      ...arm,
+      joints: [...arm.joints, 'Spine1'],
+      jointPosition: [...Array.from(arm.jointPosition), 0, 0.5, 0],
+    };
+    const { position } = tuck(body, both, openEdges(both.position, both.index), open);
+    /* The ring just past the cuff has gone back up inside it. */
+    for (let v = 4; v < 8; v += 1) {
+      expect(position[v * 3 + 1]).toBeLessThan(0.95);
+      expect(Math.abs(position[v * 3] ?? 1)).toBeLessThan(0.06);
+    }
+  });
+});
+
 describe('how far he stands out', () => {
   it('is nothing once he is tucked in, and something where he is left outside', () => {
     const fat = part(0.14, 'LeftForeArm', 0.2, 0.8);

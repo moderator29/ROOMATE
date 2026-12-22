@@ -118,6 +118,9 @@ export const LIFT_SPECS: Readonly<Record<string, LiftSpec>> = {
           /* Copper buttons. */
           [160, 120, 90],
           [125, 88, 62],
+          /* The shade under the collar and up inside it: blue, where fur in shade is brown. */
+          [2, 12, 27],
+          [12, 28, 42],
         ],
         notCloth: [
           [85, 45, 35],
@@ -126,18 +129,43 @@ export const LIFT_SPECS: Readonly<Record<string, LiftSpec>> = {
           [215, 215, 215],
         ],
       },
+      /* The top of the back collar, which the rigging gave to the head. */
+      {
+        covers: ['Head'],
+        band: [0.2, 0.36],
+        cloth: [
+          [74, 98, 117],
+          [57, 76, 92],
+          [45, 62, 72],
+          [22, 38, 50],
+          [5, 20, 33],
+        ],
+        notCloth: [
+          [40, 17, 3],
+          [62, 32, 15],
+          [90, 55, 35],
+          [130, 90, 65],
+          [12, 12, 12],
+        ],
+      },
+    ],
+    /* Its copper buttons. */
+    loose: [
+      [88, 70, 61],
+      [96, 80, 74],
     ],
     keepShare: 0.02,
-    caps: [],
+    caps: ['LeftForeArm', 'RightForeArm', 'LeftArm', 'RightArm'],
     /*
-     * Seen on the game's stage. Worn open over the wearer's own top, it is
-     * clean on these; on the Bill-Payer, the Boss Lady, the Crypto Degen and
-     * the Gym Bro their own dark tops show as specks through its front. The
-     * Tech Bro and the Banker have not been seen on the stage yet.
+     * Nobody until it scores 8 walking: it is 7 there on all six shot, the
+     * Musician, Student, Nurse, Rider, Tech Bro and Banker, who are the ones
+     * to put back (`docs/team/handoff/garments.md`).
      */
-    onlyFor: ['musician', 'student', 'nurse', 'rider', 'nightowl'],
+    onlyFor: [],
     notFor: {
       influencer: 'flecks of her own puffer come through the front panels',
+      cryptodegen: 'the headphones round his neck are torn by the collar',
+      gymbro: 'his ruff lies on his shoulders and comes through the jacket',
     },
   },
   /* The Bill-Payer's grey trousers, with their belt: a waist of their own, so they go under any top. */
@@ -216,8 +244,11 @@ export const LIFT_SPECS: Readonly<Record<string, LiftSpec>> = {
      * short ones. The Freeloader's arms are bare. The Student, the Musician
      * and the Gym Bro were seen on the stage with the denim jacket over it.
      */
-    onlyFor: ['freeloader', 'student', 'musician', 'gymbro'],
+    /* Nobody: its sleeves are ragged on the game's stage (5). */
+    onlyFor: [],
     keepShare: 0.02,
+    reach: 0.55,
+    /* No dark lining: the inside of its sleeves is modelled. */
     caps: [],
   },
   /* The Bill-Payer's white shirt, with its tie and his pass on its cord. */
@@ -258,8 +289,8 @@ export const LIFT_SPECS: Readonly<Record<string, LiftSpec>> = {
         ],
       },
     ],
-    /* Not looked at on the cast in the game yet. */
-    onlyFor: ['billpayer'],
+    /* Nobody: lifted, never clean and never scored close up. */
+    onlyFor: [],
     keepShare: 0.02,
     caps: ['LeftForeArm', 'RightForeArm'],
   },

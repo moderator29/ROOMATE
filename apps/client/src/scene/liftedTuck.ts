@@ -20,6 +20,7 @@
 
 import { ClothGrid, weld } from './clothGrid.ts';
 import { COVER, type ClothSurface, type CoverRule, type SkinnedSurface } from './liftedFit.ts';
+import { TRUNK, frontOf, seenThrough } from './liftedFront.ts';
 import { BEYOND, LEG, LIMBS, OWN, beyond, jointAt, reachOf } from './liftedReach.ts';
 
 export interface TuckOptions {
@@ -41,6 +42,11 @@ export interface Tucked {
   readonly hangs: Uint8Array<ArrayBuffer>;
 }
 
+interface SleeveFit {
+  readonly share: number;
+  readonly up: number;
+}
+
 /** How far inside the cloth a tucked vertex lies. */
 const INSIDE = 0.014;
 /** A paw or a shoe fatter than its cuff by no more than this is let in under it. */
@@ -53,6 +59,11 @@ const FUR_IN = 0.03;
 const NAPE_IN = 0.09;
 /** Past a cuff his own sleeve is drawn back this far up inside it. */
 const UP_THE_SLEEVE = 0.04;
+/** The arm in a sleeve is this share of its width where it goes in. */
+const ARM_SHARE = 0.8;
+/** A jacket's turned-up cuff is loose: the arm in it is thinner, and goes in further before it ends. */
+const LOOSE: SleeveFit = { share: 0.5, up: 0.12 };
+const SNUG: SleeveFit = { share: ARM_SHARE, up: UP_THE_SLEEVE };
 /** His own collar is drawn in to this share of the garment's, and this far under its edge. */
 const COLLAR_IN = 0.72;
 const COLLAR_UNDER = 0.05;
@@ -97,27 +108,32 @@ export function tuck(
   const welded = weld(body.position);
   const position = Float32Array.from(body.position);
   const reach = Math.max(rule.own, rule.under);
-  const grid = new ClothGrid(cloth, rimEdge, 0.04, reach);
+  /* A top reaches his chest; trousers stop at the waist. */
+  let clothTop = -Infinity;
+  for (let i = 1; i < cloth.position.length; i += 3)
+    clothTop = Math.max(clothTop, cloth.position[i] ?? 0);
+  const isTop = clothTop >= (jointAt(body, 'Spine1')?.[1] ?? -Infinity);
+  const front = isTop && !options.closed ? frontOf(body, cloth) : null;
+  const grid = new ClothGrid(cloth, rimEdge, 0.04, reach, front !== null);
   const lies = reachOf(body, cloth);
   const joint = leadOf(body);
   const { normal, dressed, links } = survey(body, welded, options.clothes);
   const collar = options.closed ? collarOf(body, cloth) : null;
 
   let clothFoot = Infinity;
-  let clothTop = -Infinity;
-  for (let i = 1; i < cloth.position.length; i += 3) {
+  for (let i = 1; i < cloth.position.length; i += 3)
     clothFoot = Math.min(clothFoot, cloth.position[i] ?? 0);
-    clothTop = Math.max(clothTop, cloth.position[i] ?? 0);
-  }
-  /* A top reaches his chest; trousers stop at the waist. */
-  const isTop = clothTop >= (jointAt(body, 'Spine1')?.[1] ?? -Infinity);
   const neckAt = jointAt(body, 'Neck');
   const neck = neckAt?.[1] ?? Infinity;
   const neckFrom = neck - NECK_FROM;
   const ankle = (jointAt(body, 'LeftFoot')?.[1] ?? -Infinity) + ANKLE_OVER;
   const tail = tailOf(body, welded, links, dressed, normal, grid);
-  const ruff = collar === null ? null : ruffOf(body, welded, links, dressed, normal, grid, joint);
+  const ruff =
+    collar === null && front === null
+      ? null
+      : ruffOf(body, welded, links, dressed, normal, grid, joint);
 
+  const fit = front === null ? SNUG : LOOSE;
   const state = new Uint8Array(count);
   const to = new Float32Array(3);
   /** Just inside the cloth where it is nearest. */
@@ -142,14 +158,24 @@ export function tuck(
     const paw = HAND.test(name);
     const foot = FOOT.test(name) || (SHIN.test(name) && y < ankle && dressed[v] !== 1);
     if (tail[v] === 1) now = OPEN;
-    else if (dressed[v] === 1 && (paw || foot)) {
+    else if (
+      front !== null &&
+      (ruff?.[v] !== 1 || front.nape(x, y, z)) &&
+      (TRUNK.has(name) || (HEAD.test(name) && front.nape(x, y, z))) &&
+      front.within(x, y, z, to)
+    ) {
+      now = UNDER;
+      position.set(to, v * 3);
+      state[v] = now;
+      continue;
+    } else if (dressed[v] === 1 && (paw || foot)) {
       /* His own cuff or turn-up goes back up the sleeve it came out of. */
       if (!none && !grid.rim) {
         if (out) inside();
         now = out ? DRAWN_IN : UNDER;
       } else if (!none) {
         const limb = body.joints.indexOf(limbOf(name));
-        upTheSleeve(lies.bone, limb, grid.at, to);
+        upTheSleeve(fit, lies.bone, limb, grid.at, to);
         now = DRAWN_IN;
       }
     } else if (paw || foot) {
@@ -173,7 +199,7 @@ export function tuck(
         SHIN.test(name) &&
         near <= SHOE_IN
       ) {
-        upTheSleeve(lies.bone, body.joints.indexOf(limbOf(name)), grid.at, to);
+        upTheSleeve(fit, lies.bone, body.joints.indexOf(limbOf(name)), grid.at, to);
         now = UNDER;
         position.set(to, v * 3);
       }
@@ -183,7 +209,7 @@ export function tuck(
         out &&
         paw &&
         near <= CUFF_IN &&
-        upTheSleeve(lies.bone, body.joints.indexOf(limbOf(name)), grid.at, to, [x, y, z])
+        upTheSleeve(fit, lies.bone, body.joints.indexOf(limbOf(name)), grid.at, to, [x, y, z])
       )
         now = UNDER;
     } else if (
@@ -221,7 +247,7 @@ export function tuck(
         }
       } else if (grid.rim) {
         if (sleeved) {
-          upTheSleeve(lies.bone, j, grid.at, to);
+          upTheSleeve(fit, lies.bone, j, grid.at, to);
           now = DRAWN_IN;
         } else if (!out) now = UNDER;
       } else if (!out) now = near <= rule.under ? UNDER : OPEN;
@@ -306,8 +332,15 @@ export function tuck(
   welded.forEach((w, v) => {
     for (let axis = 0; axis < 3; axis += 1) inTo[v * 3 + axis] = inTo[w * 3 + axis] ?? 0;
   });
-  for (let t = 0; t < triangles; t += 1)
-    if (cornersOf(t).every((v) => state[v] !== OPEN)) hides[t] = 1;
+  /* An open front shows what is under it: of a jacket's wearer, only what no gap shows is left out. */
+  for (let t = 0; t < triangles; t += 1) {
+    const corners = cornersOf(t);
+    if (corners.some((v) => state[v] === OPEN)) continue;
+    if (front !== null && corners.some((v) => TRUNK.has(body.joints[joint[v] ?? 0] ?? ''))) {
+      if (seenThrough(inTo, corners, grid)) continue;
+    }
+    hides[t] = 1;
+  }
   return { hides, position: inTo, hangs };
 }
 
@@ -428,6 +461,7 @@ function facing(normal: Float32Array, v: number, grid: ClothGrid): number {
  * outside the sleeve, on its own side of the edge.
  */
 function upTheSleeve(
+  fit: SleeveFit,
   bone: Float32Array,
   joint: number,
   edge: readonly number[],
@@ -448,7 +482,7 @@ function upTheSleeve(
   for (let axis = 0; axis < 3; axis += 1) {
     const run = bone[o + 3 + axis] ?? 0;
     const on = (bone[o + axis] ?? 0) + run * along;
-    to[axis] = on + ((edge[axis] ?? 0) - on) * 0.8 - (run / length) * UP_THE_SLEEVE;
+    to[axis] = on + ((edge[axis] ?? 0) - on) * fit.share - (run / length) * fit.up;
   }
   return alongOf(from) < along;
 }

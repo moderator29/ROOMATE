@@ -237,6 +237,34 @@ the game's own idle and walk it stands 0.0 mm out on all five
 (`liftedStride.test.ts`: five of five fail on the old file). Not yet seen on
 the merged walk, so the scores above stand until it is shot.
 
+## Round seven: the denim jacket, cut again
+
+- **The cut had lost cloth.** The shade under the collar was read as black
+  jeans, the top of the back collar is moved by the head bone and was never
+  looked at, and six copper buttons were thrown out as scraps. All are back.
+- **What is under an open front is drawn** (`liftedFront.ts`). The wearer is
+  squeezed straight in towards his spine, not across to the nearest cloth, so
+  a V-neck, a stripe or a print keeps its shape, and he eases back to his own
+  width under the hem.
+- **His nape goes into the collar, his ruff stays out of it.** A turned-up cuff
+  is loose, so the arm in it is thinner than in a suit's.
+- **Shot, and to be listed at 8:** Musician, Student, Nurse, Rider, Tech Bro,
+  Banker. Nobody is on `fits` yet. Off for good reason: the
+  Crypto Degen (headphones torn by the collar), the Gym Bro (ruff through the
+  shoulders), and whoever has a pocket, a pouch or a wide lapel at the front.
+- **Scored** on `15a` to `15d`: 8 standing, 7 walking on all six. In a stride
+  a thin notch shows in one place of the right cuff on five of them (widest on
+  the Musician), and a corner of the Student's cardigan comes through at the
+  shoulder. The notch's cause is not found. Ruled out: how far up and how thin
+  the arm goes in (changed twice, still there), and uneven weights in the cuff.
+- **A cuff's edge is known by its corners too** (`clothGrid.ts`): an arm past a
+  corner was left at the lip. On for open garments only. The suit has the same
+  gap in its rule and is left as it is.
+- **The T-shirt is not ready (5).** On the game's stage (`16`) its sleeve ends and
+  armholes are ragged on everyone, the Freeloader it came off included.
+- **Over a lifted shirt it has not been seen.** Both sit in `body` today, so
+  only one is worn. That needs `outer`.
+
 ## Which of the 103 inventory items this method can make
 
 A first list from the cast picture; each is confirmed only when lifted and seen.

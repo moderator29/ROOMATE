@@ -28,12 +28,16 @@ export class ClothGrid {
   private readonly hi: [number, number, number] = [-Infinity, -Infinity, -Infinity];
   /** Nine numbers a triangle: its three corners, read once. */
   private readonly corners: Float32Array;
+  /** Three entries a triangle, 1 where the corner is on an open edge; null when corners are not asked. */
+  private readonly rimCorner: Uint8Array | null;
 
   constructor(
     cloth: Surface,
     private readonly rimEdge: ArrayLike<number>,
     private readonly cell: number,
     private readonly reach: number,
+    /** Count a corner of an open edge as the edge, whichever triangle it is reached by. */
+    cornersToo = false,
   ) {
     const count = cloth.index.length / 3;
     this.seen = new Int32Array(count).fill(-1);
@@ -43,6 +47,7 @@ export class ClothGrid {
       for (let axis = 0; axis < 3; axis += 1)
         this.corners[i * 3 + axis] = cloth.position[v * 3 + axis] ?? 0;
     }
+    this.rimCorner = cornersToo ? this.cornersOnRim(count) : null;
     const from = [0, 0, 0];
     const to = [0, 0, 0];
     for (let t = 0; t < count; t += 1) {
@@ -186,6 +191,20 @@ export class ClothGrid {
     return along >= 0 && along <= far;
   }
 
+  /** Which corners lie on an open edge: a triangle beside the edge can touch it by a corner alone. */
+  private cornersOnRim(count: number): Uint8Array {
+    const place = (i: number): string =>
+      [0, 1, 2].map((axis) => (this.corners[i * 3 + axis] ?? 0).toFixed(4)).join();
+    const on = new Set<string>();
+    for (let t = 0; t < count; t += 1)
+      for (let e = 0; e < 3; e += 1) {
+        if (this.rimEdge[t * 3 + e] !== 1) continue;
+        on.add(place(t * 3 + e));
+        on.add(place(t * 3 + ((e + 1) % 3)));
+      }
+    return Uint8Array.from({ length: count * 3 }, (_, i) => (on.has(place(i)) ? 1 : 0));
+  }
+
   /** Closest point on one triangle, noting when it lands on an open edge. */
   private closest(t: number, px: number, py: number, pz: number): void {
     const c = this.corners;
@@ -278,6 +297,9 @@ export class ClothGrid {
     this.face[1] = ny / long;
     this.face[2] = nz / long;
     this.rim = edge >= 0 && (this.rimEdge[t * 3 + edge] ?? 0) === 1;
+    if (this.rim || this.rimCorner === null || edge < 0) return;
+    const corner = v === 0 && w === 0 ? 0 : v === 1 ? 1 : w === 1 ? 2 : -1;
+    this.rim = corner >= 0 && this.rimCorner[t * 3 + corner] === 1;
   }
 }
 

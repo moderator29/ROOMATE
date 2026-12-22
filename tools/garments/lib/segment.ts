@@ -38,6 +38,12 @@ export interface LiftSpec {
   readonly keepShare: number;
   /** A sleeve is cut off square this far from the middle along X (`cutSleeves`): at its cuff, not the wrist fur after it. */
   readonly reach?: number;
+  /**
+   * The colours of the garment's small pieces that touch nothing (a jacket's
+   * buttons). Each is taken whole when it is that colour all in all, and is no
+   * scrap however small.
+   */
+  readonly loose?: readonly Rgb[];
   /** A box nothing in is taken from, whatever its colour: a tuft of throat fur over a tie's knot. */
   readonly without?: { readonly from: readonly number[]; readonly to: readonly number[] };
   /** An open edge brought up level: a back collar's notch the fur hung over (`levelEdge`). */
@@ -223,6 +229,8 @@ export function segment(body: Body, spec: LiftSpec): Uint8Array {
     kept.set(next);
   }
 
+  const own = spec.loose === undefined ? null : buttons(body, beside, spec.loose);
+
   /* Scraps: pieces of the cut too small to be cloth. */
   const piece = new Int32Array(count).fill(-1);
   const sizes: number[] = [];
@@ -247,9 +255,52 @@ export function segment(body: Body, spec: LiftSpec): Uint8Array {
   const total = sizes.reduce((sum, size) => sum + size, 0);
   for (let t = 0; t < count; t += 1) {
     const id = piece[t] ?? -1;
-    if (id >= 0 && (sizes[id] ?? 0) < total * spec.keepShare) kept[t] = 0;
+    if (own?.[t] === 1) kept[t] = 1;
+    else if (id >= 0 && (sizes[id] ?? 0) < total * spec.keepShare) kept[t] = 0;
   }
   return kept;
+}
+
+/** A piece of a model with no more triangles than this is a button, not a sleeve. */
+const BUTTON = 100;
+/** A button is this near its colour (`distance`). */
+const BUTTON_NEAR = 16;
+
+/** 1 for every triangle of a small loose piece that is one of the colours, taken over the whole piece. */
+function buttons(body: Body, beside: Int32Array, colours: readonly Rgb[]): Uint8Array {
+  const count = beside.length / 3;
+  const own = new Uint8Array(count);
+  const seen = new Uint8Array(count);
+  for (let start = 0; start < count; start += 1) {
+    if (seen[start] === 1) continue;
+    const members: number[] = [];
+    const stack = [start];
+    seen[start] = 1;
+    for (let t = stack.pop(); t !== undefined; t = stack.pop()) {
+      members.push(t);
+      for (let e = 0; e < 3; e += 1) {
+        const n = beside[t * 3 + e] ?? -1;
+        if (n < 0 || seen[n] === 1) continue;
+        seen[n] = 1;
+        stack.push(n);
+      }
+    }
+    if (members.length < 3 || members.length > BUTTON) continue;
+    const sum: [number, number, number] = [0, 0, 0];
+    for (const t of members) {
+      const at = [0, 1].map((axis) =>
+        [0, 1, 2].reduce(
+          (all, k) => all + (body.uv[(body.index[t * 3 + k] ?? 0) * 2 + axis] ?? 0) / 3,
+          0,
+        ),
+      );
+      const colour = texel(body.picture, at[0] ?? 0, at[1] ?? 0);
+      for (const axis of [0, 1, 2] as const) sum[axis] += colour[axis] / members.length;
+    }
+    if (colours.some((colour) => distance(sum, colour) < BUTTON_NEAR))
+      for (const t of members) own[t] = 1;
+  }
+  return own;
 }
 
 /** 1 for every triangle of the model's largest connected piece: him, without what hangs loose on him. */

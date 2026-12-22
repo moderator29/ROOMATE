@@ -135,7 +135,7 @@ import { useToasts } from '../state/toasts.ts';
 import { isOvernightPlace } from '../world/leisure/overnightPlaces.ts';
 import { useStay } from '../state/stay.ts';
 import { useLiftRide } from '../world/leisure/useLiftRide.ts';
-import { MARKET_ROW_LAYOUT } from '../world/marketRow.ts';
+import { MARKET_ROW_LAYOUT } from '../world/marketRowLayout.ts';
 import { landingFor } from '../world/place/arrive.ts';
 import { useTrip } from '../state/trip.ts';
 import { cabinSeatOf, useCabinRide } from '../state/cabinRide.ts';

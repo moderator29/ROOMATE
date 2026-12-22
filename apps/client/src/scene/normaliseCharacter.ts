@@ -12,6 +12,7 @@
 
 import { CAMERA_READABILITY } from '@roomate/content';
 import { Box3, Matrix4, SkinnedMesh, Vector3, type Object3D } from 'three';
+import { posedBox } from './posedPoints.ts';
 
 /**
  * Raccoon height in metres, from the model contract.
@@ -66,12 +67,9 @@ export function measureNormalisation(
   object.traverse((child) => {
     if (child instanceof SkinnedMesh) {
       // Skinning-aware: reflects the pose the bones are actually in.
-      child.computeBoundingBox();
-      if (child.boundingBox) {
-        toObject.multiplyMatrices(inverseObject, child.matrixWorld);
-        box.union(new Box3().copy(child.boundingBox).applyMatrix4(toObject));
-        posed = true;
-      }
+      toObject.multiplyMatrices(inverseObject, child.matrixWorld);
+      box.union(posedBox(child as SkinnedMesh).clone().applyMatrix4(toObject));
+      posed = true;
     }
   });
 

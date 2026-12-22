@@ -48,6 +48,7 @@ import {
 } from '@roomate/content';
 import { heldPlacement } from '../things/pawGrip.ts';
 import { socketDef } from '../wearSockets.ts';
+import { posedBox, posedPoints } from '../posedPoints.ts';
 
 const FPS = 30;
 const DEG = Math.PI / 180;
@@ -239,6 +240,8 @@ export function readRest(root: Object3D, idle: AnimationClip | null = null): Rig
   const contacts = CONTACT_JOINTS.map((name) =>
     bones.find((b) => strip(b.name) === strip(name)),
   ).filter((bone): bone is (typeof bones)[number] => bone !== undefined);
+  /* Measured when he first sits or drinks: it reads every vertex of him twice over. */
+  let seat: { readonly rig: SeatRig | null } | null = null;
   return {
     parts,
     others,
@@ -246,7 +249,10 @@ export function readRest(root: Object3D, idle: AnimationClip | null = null): Rig
     height,
     root,
     contacts,
-    seat: readSeatRig(root, parts, contacts, idle),
+    get seat() {
+      seat ??= { rig: readSeatRig(root, parts, contacts, idle) };
+      return seat.rig;
+    },
   };
 }
 
@@ -484,7 +490,7 @@ function buildTracks(def: AuthoredClipDef, rig: RigRest): KeyframeTrack[] {
   }
   for (const side of ['r', 'l'] as const) {
     const field = side === 'r' ? 'rPawToMouth' : 'lPawToMouth';
-    if (rig.seat === null || !def.keys.some((key) => (key.pose[field] ?? 0) > 0)) continue;
+    if (!def.keys.some((key) => (key.pose[field] ?? 0) > 0) || rig.seat === null) continue;
     const weights = Array.from({ length: frames }, (_, f) => {
       const { i0, i1, i2, i3, u } = bracket(
         def,
@@ -619,10 +625,12 @@ function measureSeatRig(
     if (!(child instanceof SkinnedMesh)) return;
     const { geometry } = child as SkinnedMesh;
     if (geometry.getAttribute('position') === undefined) return;
-    child.computeBoundingBox();
-    if (child.boundingBox === null) return;
     const toRoot = new Matrix4().copy(root.matrixWorld).invert().multiply(child.matrixWorld);
-    box.union(child.boundingBox.clone().applyMatrix4(toRoot));
+    box.union(
+      posedBox(child as SkinnedMesh)
+        .clone()
+        .applyMatrix4(toRoot),
+    );
   });
   const height = box.max.y - box.min.y;
   if (box.isEmpty() || !(height > 0)) return null;
@@ -686,8 +694,11 @@ function measureMouth(
     const mesh = child as SkinnedMesh;
     const position = mesh.geometry.getAttribute('position');
     if (position === undefined) return;
+    const points = posedPoints(mesh);
     for (let i = 0; i < position.count; i += 1) {
-      mesh.getVertexPosition(i, v).applyMatrix4(mesh.matrixWorld).applyMatrix4(toRoot);
+      v.fromArray(points, i * 3)
+        .applyMatrix4(mesh.matrixWorld)
+        .applyMatrix4(toRoot);
       if (Math.abs(v.x - skull.x) * metres > MOUTH_HALF_WIDTH_M) continue;
       const up = (v.y - skull.y) * metres;
       if (up < -MOUTH_BELOW_SKULL_M || up > MOUTH_ABOVE_SKULL_M) continue;

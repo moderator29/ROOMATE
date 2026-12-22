@@ -56,7 +56,8 @@ function listen(): void {
   if (listening) return;
   listening = true;
   const manager = DefaultLoadingManager;
-  const { onStart, onProgress, onLoad } = manager;
+  /* Whoever listened first still hears. three's types call these set; they start out undefined. */
+  const { onStart, onProgress, onLoad }: Partial<typeof manager> = manager;
   manager.onStart = (url, loaded, total): void => {
     files.loading = true;
     onStart?.(url, loaded, total);
@@ -64,12 +65,12 @@ function listen(): void {
   manager.onProgress = (url, loaded, total): void => {
     files.loaded = loaded;
     files.total = total;
-    onProgress(url, loaded, total);
+    onProgress?.(url, loaded, total);
   };
   manager.onLoad = (): void => {
     files.loading = false;
     files.quietSince = performance.now();
-    onLoad();
+    onLoad?.();
   };
 }
 listen();
@@ -133,8 +134,10 @@ export function WorldWarmUp(): null {
     () => {
       const now = performance.now();
       if (step.current === 'done') return;
-      if (now - startedAt.current > GIVE_UP_MS) {
-        finish();
+      if (now - startedAt.current > GIVE_UP_MS && step.current !== 'frames') {
+        /* Still drawn twice before the card lifts: the first draw is the long one. */
+        step.current = 'frames';
+        draw();
         return;
       }
       if (step.current === 'files') waitForFiles(now);

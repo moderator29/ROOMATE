@@ -55,11 +55,11 @@ export function GameReveal({ children }: { readonly children: ReactNode }): Reac
     };
   }, [opened]);
 
-  /* For a scene that opens the game: nobody speaks behind a shut door. */
+  /* For whoever must know the world cannot be seen yet: the camera's first look reads it. */
   useLayoutEffect(() => {
-    useWorldLoad.setState({ doorShut: !done });
+    useWorldLoad.setState({ veilUp: !done });
     return () => {
-      useWorldLoad.setState({ doorShut: false });
+      useWorldLoad.setState({ veilUp: false });
     };
   }, [done]);
 

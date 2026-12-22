@@ -61,14 +61,33 @@ export const cameraView: CameraView = {
 export const playerFacing = { radians: 0 };
 
 /**
+ * Opens a place on him: where he stands and which way he faces, told to the
+ * camera together, before a frame of it is drawn. His raccoon writes both
+ * every frame once he is there, but he may mount after the camera or still
+ * be loading, and an arrival read before his first frame was the last
+ * place's, or nought (Number 14, 22 December). Nothing that opens a view may
+ * wait for him.
+ */
+export function openViewAt(
+  start: { readonly x: number; readonly z: number; readonly facing: number },
+  focus: [number, number, number],
+): void {
+  focus[0] = start.x;
+  focus[2] = start.z;
+  playerFacing.radians = start.facing;
+}
+
+/**
  * Where the player's raccoon is drawn, in world metres: on the cushion when
  * he sits, on the mattress when he lies, where he walks otherwise. The mover
  * keeps where he stood before an action; the camera has to watch the body,
  * or it frames the floor he left while he lies a step away, close under the
  * lens. `stamp` goes up on every write, so the rig can tell a live body from
- * one left over by a scene that has gone.
+ * one left over by a scene that has gone. `speed` is the mover's, in metres
+ * a second: whether he is walking, which how far the drawn body moved this
+ * frame does not say (putting him down somewhere moves him too).
  */
-export const playerBody = { x: 0, z: 0, stamp: 0 };
+export const playerBody = { x: 0, y: 0, z: 0, speed: 0, stamp: 0 };
 
 /** What the world can show the camera. Implemented by the world lane. */
 export interface WorldFrame {

@@ -13,8 +13,7 @@
  * and plays the walk as a flipbook in one draw call for the whole city
  * (`apps/client/src/world/life/crowdBake.ts`).
  *
- * Re-run it whenever a source model changes, in `public/assets/raccoon/`
- * or in `public/assets/city/`, where the townsfolk and the dog live.
+ * Re-run it whenever a source model changes, in `public/assets/raccoon/`.
  */
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -37,20 +36,13 @@ import {
   CROWD_LOD,
   CROWD_MODEL_DIR,
   CROWD_MODEL_IDS,
-  CROWD_MODEL_SPECIES,
-  type CrowdModelId,
 } from '../../packages/content/src/city/crowd.ts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PUBLIC = resolve(HERE, '../../apps/client/public');
 
-/**
- * Where a model's full file lives. The cast is under `raccoon`; the
- * townsfolk and the dog, who are not raccoons, are under `city`.
- */
-function folderOf(id: CrowdModelId): string {
-  return resolve(PUBLIC, CROWD_MODEL_DIR[CROWD_MODEL_SPECIES[id]].replace(/^\//, ''));
-}
+/** Where the full models live. */
+const FOLDER = resolve(PUBLIC, CROWD_MODEL_DIR.replace(/^\//, ''));
 
 /** The clips the far crowd bakes. Everything else is dropped. */
 const KEEP_CLIPS = new Set(['idle', 'walk']);
@@ -77,7 +69,7 @@ async function main(): Promise<void> {
   });
 
   for (const id of CROWD_MODEL_IDS) {
-    const source = folderOf(id);
+    const source = FOLDER;
     const out = resolve(source, 'crowd');
     mkdirSync(out, { recursive: true });
     const doc = await io.readBinary(readFileSync(resolve(source, `${id}.glb`)));

@@ -91,6 +91,19 @@
   background: var(--rm-quiet-press);
 }
 
+/* ---------- glass: ink the place behind still shows through ---------- */
+
+.glass {
+  background: var(--rm-surface-over);
+  box-shadow: inset 0 0 0 1px var(--rm-edge-over);
+  color: var(--rm-day-0);
+}
+
+.glass:active:not(:disabled),
+.glass[data-force='pressed'] {
+  background: var(--rm-ink-950);
+}
+
 /* ---------- destructive ---------- */
 
 .destructive {
@@ -104,7 +117,7 @@
 
 .destructive:active:not(:disabled),
 .destructive[data-force='pressed'] {
-  background: color-mix(in srgb, var(--rm-bad-700) 84%, var(--rm-ink-950));
+  background: var(--rm-bad-press);
 }
 
 /* Hover belongs to a pointer; a thumb leaves no hover behind it. */

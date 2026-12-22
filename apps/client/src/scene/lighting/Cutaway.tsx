@@ -15,6 +15,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { Vector3 } from 'three';
 import { CUTAWAY } from '@roomate/content';
 import { cutaway } from '../props/materials.ts';
+import { wallFadeUniforms } from '../camera/wallFade.ts';
 
 export interface CutawayProps {
   /** The point the camera watches: the player's raccoon. */
@@ -36,6 +37,9 @@ export function Cutaway({ focus, focusRef, enabled = true }: CutawayProps): null
 
     cutaway.uCutCamera.value.copy(camera.position);
     cutaway.uCutFocus.value.copy(target);
+
+    /* Under the low indoor camera a piece in the way goes whole, so the tube cuts nothing. */
+    cutaway.uCutCuts.value = wallFadeUniforms.uFadeStrength.value > 0.5 ? 0 : 1;
 
     // Ease the tube open and shut, so arriving in the flat does not pop.
     const wanted = enabled ? CUTAWAY.radius : 0;

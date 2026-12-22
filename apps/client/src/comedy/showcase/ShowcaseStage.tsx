@@ -23,7 +23,7 @@ import {
 } from '@roomate/content';
 import { DirectedStage, sceneClock } from '../directed/DirectedStage.tsx';
 import { stageCast } from '../directed/stager.ts';
-import { placeComing, useWorldLoad } from '../../perf/worldLoad.ts';
+import { placeComing, roomInSight } from '../../perf/worldLoad.ts';
 import { simHeldNow } from '../../state/pause.ts';
 import { useComedyView } from '../useComedyView.ts';
 import { answerNothing } from './answerNothing.ts';
@@ -72,12 +72,6 @@ function played(
   return { scene: scene.scene, asksAt: KITCHEN_3AM_FREEZE, ends: scene.thiefEnds };
 }
 
-/** Nothing plays behind the front door: it waits for the flat to be drawn, however long that is. */
-function roomInSight(): boolean {
-  const { stage, curtainUp, doorShut } = useWorldLoad.getState();
-  return stage === 'ready' && !curtainUp && !doorShut;
-}
-
 export function ShowcaseStage({ room }: { readonly room: InteriorDef }): React.JSX.Element | null {
   const run = useShowcase((s) => s.run);
   const ending = useShowcase((s) => s.ending);
@@ -101,7 +95,7 @@ export function ShowcaseStage({ room }: { readonly room: InteriorDef }): React.J
   useFrame((_, delta) => {
     const now = useShowcase.getState();
     if (show === null || now.phase === 'handback') return;
-    /* Nothing moves until every raccoon in it has loaded (`Ready`), nor while paused. */
+    /* Nor behind the front door. Nothing moves until every raccoon in it has loaded (`Ready`), nor while paused. */
     if (!sceneClock.ready || simHeldNow() || !roomInSight()) return;
     const step = Math.min(delta, MAX_STEP_S);
     if (now.phase === 'choosing') {

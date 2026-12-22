@@ -5,6 +5,7 @@ import {
   WebGLRenderTarget,
   type WebGLRenderer,
 } from 'three';
+import { lastTouches } from './lastTouches.ts';
 
 /** Stands in for the post stack's buffer: a shader is built for where it is drawn. */
 let offScreen: WebGLRenderTarget | null = null;
@@ -28,6 +29,7 @@ export async function compileQuietly(
   scene: Scene,
   throughPost: boolean,
 ): Promise<void> {
+  lastTouches(scene, root);
   const before = gl.getRenderTarget();
   if (throughPost) {
     offScreen ??= new WebGLRenderTarget(1, 1);

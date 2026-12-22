@@ -1,6 +1,6 @@
 /*
- * The cut-outs are 768 by 1114, the raccoon standing, head in the top two
- * fifths. `head` shows that part in a square; `body` shows all of him.
+ * `body` is the cut-out, 448 wide, the raccoon standing. `head` is the
+ * square of it that `tools/portraits/cast-heads.ts` cut for the whole cast.
  */
 
 .portrait {
@@ -23,11 +23,8 @@
 }
 
 .head .picture {
-  position: absolute;
-  top: -6%;
-  left: -30%;
-  width: 160%;
-  height: auto;
+  width: 100%;
+  height: 100%;
 }
 
 .head.s {

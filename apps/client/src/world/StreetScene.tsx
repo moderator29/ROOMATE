@@ -58,6 +58,7 @@ import type { Motion } from '../scene/CharacterRig.tsx';
 import type { InputSource } from '../input/useInput.ts';
 import { useGameStore } from '../game/store.ts';
 import { debugHour } from '../perf/stats.ts';
+import { LatePlayer } from '../perf/LatePlayer.tsx';
 import { AdaptiveQuality } from '../perf/AdaptiveQuality.tsx';
 import { LetGoOfCanvas } from '../perf/LetGoOfCanvas.tsx';
 import { StreetCostProbe } from './StreetCostProbe.tsx';
@@ -67,6 +68,7 @@ import { HeroCorner } from './heroCorner/HeroCorner.tsx';
 import { Frontage } from './frontage/Frontage.tsx';
 import { DeepEndFront } from './nightlife/deepEnd/DeepEndFront.tsx';
 import { KerbSnow } from './winter/KerbSnow.tsx';
+import { snowReliefGeometry } from './winter/snowRelief.ts';
 import { PawPrints } from './winter/PawPrints.tsx';
 import {
   HOME_LANDMARK,
@@ -75,6 +77,7 @@ import {
   MARKET_ROW_FRONTAGE,
   MARKET_ROW_PLANTING,
   MARKET_ROW_CAMERA_BLOCKERS,
+  MARKET_ROW_WAYS,
   MARKET_ROW_CITY_BOXES,
   MARKET_ROW_KIT_LAYOUT,
   MARKET_ROW_SIGNS,
@@ -130,11 +133,7 @@ import { dayOneClock } from '../state/firstMorning.ts';
 import { mendFrontInstances } from './hospital/mendFront.ts';
 import { overnightFrontInstances } from './leisure/overnightFront.ts';
 import { Footsteps } from '../audio/Footsteps.tsx';
-import {
-  CharacterEnvIntensity,
-  CharacterSunburn,
-  OUTDOOR_ENV_INTENSITY,
-} from '../scene/lighting/characterEnv.ts';
+import { CharacterSunburn } from '../scene/lighting/characterEnv.ts';
 import { useTrip } from '../state/trip.ts';
 import { SquareTone } from '../audio/SquareTone.tsx';
 import { EngineTone } from '../audio/EngineTone.tsx';
@@ -295,6 +294,7 @@ export function StreetScene({
   );
   const streetLevel = useMemo(() => streetLevelAsked(), []);
   const winter = useMemo(() => winterAsked(), []);
+  const lying = useMemo(() => (winter ? snowReliefGeometry() : undefined), [winter]);
   /* A winter afternoon is short: the light runs ahead of the clock (`winter/light.ts`). */
   const sky = useMemo(() => (winter ? winterSky(clockSky) : clockSky), [winter, clockSky]);
   const filming = useMemo(() => filmAsked(), []);
@@ -593,6 +593,7 @@ export function StreetScene({
             targetRef={focusRef}
             zoom="wide"
             blockers={blockers}
+            ways={MARKET_ROW_WAYS}
           />
         )}
         <DistrictView
@@ -616,6 +617,7 @@ export function StreetScene({
           counters={MARKET_ROW_KIT_PLAN.counters}
           night={sky.night}
           shadows={settings.shadows}
+          lying={lying}
         />
         <FacadeLife layout={MARKET_ROW_BOX_LAYOUT} cold={winter || isWetWeather(weather.id)} />
         <Pigeons
@@ -700,9 +702,9 @@ export function StreetScene({
         {/* The ear, at the raccoon's head, facing the way the camera faces. */}
         <SoundListener motion={motionRef} />
         {filming || filmShot !== null ? null : (
-          /* His fur under a sky, not the flat's room light; home from the coast, sunburnt (`characterEnv.ts`). */
-          <CharacterEnvIntensity value={OUTDOOR_ENV_INTENSITY}>
-            <CharacterSunburn value={sunburnt ? SUNBURN_TINT.amount : 0}>
+          /* Home from the coast, sunburnt (`characterEnv.ts`). */
+          <CharacterSunburn value={sunburnt ? SUNBURN_TINT.amount : 0}>
+            <LatePlayer>
               <GroundProvider value={marketRowGround()}>
                 <LocalPlayer
                   characterId={characterId}
@@ -714,8 +716,8 @@ export function StreetScene({
                   rideRef={ride}
                 />
               </GroundProvider>
-            </CharacterSunburn>
-          </CharacterEnvIntensity>
+            </LatePlayer>
+          </CharacterSunburn>
         )}
         {/*
         The drive. Mounted only while the player is in something, so a

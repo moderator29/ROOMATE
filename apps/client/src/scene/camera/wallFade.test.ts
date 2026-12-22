@@ -30,18 +30,20 @@ describe('near walls fade, never cut', () => {
     expect(wallFadeAt([0, 1.2, 3.9], EYE, FOCUS)).toBe(1);
   });
 
-  it('keeps the dither to an edge: the band between whole and gone is narrow', () => {
-    expect(CAMERA_INDOOR.fadeSoftness).toBeLessThanOrEqual(0.4);
-  });
-
-  it('fades more the nearer the camera, with no step', () => {
+  it('ends at a line, not a strip of dots: a wall along the line of sight shows the whole band', () => {
+    let first = Number.POSITIVE_INFINITY;
+    let last = 0;
     let previous = 0;
-    for (let z = 0; z <= 4; z += 0.01) {
+    for (let z = 0; z <= 4; z += 0.001) {
       const here = wallFadeAt([0, 1.2, z], EYE, FOCUS);
       expect(here).toBeGreaterThanOrEqual(previous - 1e-12);
-      expect(here - previous).toBeLessThan(0.06);
+      if (here > 0 && here < 1) {
+        first = Math.min(first, z);
+        last = z;
+      }
       previous = here;
     }
+    expect(last - first).toBeLessThan(0.05);
   });
 
   it('is off when the rig turns it off (the map stops)', () => {

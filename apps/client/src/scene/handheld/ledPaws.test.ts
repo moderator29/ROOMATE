@@ -76,7 +76,7 @@ describe('Led paws', () => {
     /* The Boss's arms are short for his belly: his knife works this much nearer. */
     /* And the slim ones turn a pan's handle back past their side, or it folds the wrist. */
     const slim = belly < 0.15;
-    const near = id === 'boss' ? 0.05 : 0;
+    const near = id === 'boss' ? 0.06 : 0;
     const chop = tool(
       HELD_TOOLS['chef-knife'],
       new Vector3(-0.06, top, belly + 0.07 - near),

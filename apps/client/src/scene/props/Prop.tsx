@@ -12,11 +12,13 @@
  */
 
 import { useEffect, useMemo } from 'react';
-import { Matrix4 } from 'three';
+import { BufferAttribute, Matrix4 } from 'three';
 import { ModelBoundary } from '../ModelBoundary.tsx';
 
 import {
   arrivesLate,
+  isGoodsBay,
+  isGoodsKind,
   LATE_DRESSING,
   PALETTE,
   swapColour,
@@ -36,11 +38,19 @@ import {
   type Vec3,
 } from './shapes.tsx';
 import { cutDepthMaterial, materialFor, paintedMaterialFor } from './materials.ts';
-import { hangsOnWall } from './wallMounts.ts';
+import { cutWithItsWall } from './wallMounts.ts';
+import { watchForeground, type Standing } from '../camera/foregroundFade.ts';
+import { PIECE_ATTRIBUTE, pieceSlot, setPieceSolid } from '../camera/pieceTable.ts';
+import { carriedBy, standingOf } from '../camera/standing.ts';
 import { BUILDERS } from './registry.ts';
+import { shelvingParts } from './goodsShelving.ts';
+import { GoodsComing } from './GoodsComing.tsx';
+import { LateGoods } from './LateGoods.tsx';
+import type { GoodsObject } from './goods/ShopGoods.tsx';
 import { isAnimatable, modelInRoom } from './drawnAs.ts';
 import { FurnitureModelView } from './FurnitureModel.tsx';
 import { useDressingHere } from '../../perf/arriveLate.ts';
+import { perfStats } from '../../perf/stats.ts';
 import { stillCaster } from '../../render/stillCasters.ts';
 
 const DEG = Math.PI / 180;
@@ -148,6 +158,15 @@ interface MovingObject {
   readonly position: Vec3;
   readonly rotation: Vec3;
   readonly nodes: readonly MovingNode[];
+  /** Its slot in the piece table, so its moving parts are cleared with it. */
+  readonly piece: number;
+}
+
+/** An object drawn from its approved model, and what it stands on. */
+interface Modelled {
+  readonly object: InteriorObjectDef;
+  readonly model: FurnitureModel;
+  readonly on: string | undefined;
 }
 
 export interface SceneryProps {
@@ -201,20 +220,40 @@ export function Scenery({
   lightless = false,
   plain = false,
 }: SceneryProps): React.JSX.Element {
-  const { merged, wallMeshes, moving, modelled } = useMemo(() => {
+  const goods = useMemo(
+    () => objects.filter((object): object is GoodsObject => isGoodsKind(object.kind)),
+    [objects],
+  );
+  const { merged, wallMeshes, moving, modelled, standing } = useMemo(() => {
     const placed: PlacedPart[] = structure.map((p) => ({ ...p, part: swapped(p.part, swap) }));
     /*
-     * What is fixed to a wall fades with it near the camera (`camera/wallFade.ts`),
-     * so it is merged with the walls: the same material, and no draw call of its own.
+     * A window or a door ends where its wall ends near the camera
+     * (`camera/wallFade.ts`), so it is merged with the walls. A cupboard or a
+     * shelf on the wall is a piece like any other and goes whole.
      */
     const onWalls: PlacedPart[] = walls.map((p) => ({ ...p, part: swapped(p.part, swap) }));
     const byObject = new Map<string, MovingObject>();
-    const real: { readonly object: InteriorObjectDef; readonly model: FurnitureModel }[] = [];
+    const under = carriedBy(objects);
+    /* The merged pieces, for the camera to clear whole when they stand in its way. */
+    const pieces: { readonly slot: number; readonly thing: Standing }[] = [];
+    const real: Modelled[] = [];
 
     for (const object of objects) {
-      const build = BUILDERS[object.kind];
       const world = objectMatrix(object);
       const shadow = closed ? null : contactShadow(object);
+      if (isGoodsKind(object.kind)) {
+        /* The shop's goods come after (`LateGoods`): their shelves and the shade under them are here. */
+        const bare = isGoodsBay(object.kind) ? shelvingParts() : [];
+        const parts = shadow === null ? bare : [...bare, shadow];
+        placed.push(
+          ...placeParts(
+            parts.map((part) => swapped(part, swap)),
+            world,
+          ),
+        );
+        continue;
+      }
+      const build = BUILDERS[object.kind];
       const animatable = isAnimatable(object);
       const built = build(object);
       /*
@@ -223,12 +262,13 @@ export function Scenery({
        */
       const model = plain ? undefined : modelInRoom(object, built);
       if (model !== undefined) {
-        real.push({ object, model });
+        real.push({ object, model, on: under.get(object.id) });
         /* The model is the fitting; the warm pool it throws on the floor stays built. */
         const kept = built.filter((part) => part.surface === 'pool');
         for (const part of shadow ? [...kept, shadow] : kept) {
           placed.push({
             part: swapped(part, swap),
+            piece: pieceSlot(object.id),
             matrix: world
               .clone()
               .multiply(composeMatrix(part.at, part.turn ?? ORIGIN, part.scale ?? UNIT)),
@@ -238,11 +278,15 @@ export function Scenery({
       }
       const parts = (shadow ? [...built, shadow] : built).map((part) => swapped(part, swap));
 
-      const into = hangsOnWall(object) ? onWalls : placed;
+      const hung = cutWithItsWall(object);
+      const into = hung ? onWalls : placed;
+      const piece = hung ? 0 : pieceSlot(object.id);
+      if (piece > 0) pieces.push({ slot: piece, thing: standingOf(object, under.get(object.id)) });
       for (const part of parts) {
         if (!part.node || !animatable) {
           into.push({
             part,
+            piece,
             matrix: world
               .clone()
               .multiply(composeMatrix(part.at, part.turn ?? ORIGIN, part.scale ?? UNIT)),
@@ -254,6 +298,7 @@ export function Scenery({
           position: [object.x, object.elevation ?? 0, object.z] as Vec3,
           rotation: [0, object.rotation * DEG, 0] as Vec3,
           nodes: [],
+          piece,
         };
         const found = owner.nodes.find((n) => n.node === part.node);
         const nodes = found
@@ -268,8 +313,24 @@ export function Scenery({
       wallMeshes: paintParts(onWalls),
       moving: [...byObject.values()],
       modelled: real,
+      standing: pieces,
     };
   }, [objects, plain, structure, swap, walls, closed]);
+
+  useEffect(() => {
+    const stops = standing.map(({ slot, thing }) =>
+      watchForeground(
+        thing,
+        (opacity) => {
+          setPieceSolid(slot, opacity);
+        },
+        false,
+      ),
+    );
+    return () => {
+      for (const stop of stops) stop();
+    };
+  }, [standing]);
 
   useEffect(() => () => merged.forEach((m) => m.geometry.dispose()), [merged]);
   useEffect(() => () => wallMeshes.forEach((m) => m.geometry.dispose()), [wallMeshes]);
@@ -298,11 +359,16 @@ export function Scenery({
       {/* Each model waits on its own file, so one slow download hides nothing else. */}
       {modelled
         .filter(({ object }) => !arrivesLate(object))
-        .map(({ object, model }) => (
+        .map(({ object, model, on }) => (
           <ModelBoundary key={object.id} name={object.id}>
-            <FurnitureModelView object={object} model={model} level={closed ? 1 : 0} />
+            <FurnitureModelView object={object} model={model} level={closed ? 1 : 0} on={on} />
           </ModelBoundary>
         ))}
+      {goods.length > 0 && (
+        <ModelBoundary name="the shop goods" fallback={<GoodsComing />} fade="once open">
+          <LateGoods objects={goods} swap={swap} still={still} />
+        </ModelBoundary>
+      )}
       <LateDressing
         modelled={modelled.filter(({ object }) => arrivesLate(object))}
         level={closed ? 1 : 0}
@@ -318,10 +384,15 @@ export function Scenery({
             <group key={node.node} name={node.node} position={node.pivot}>
               {OWN_MATERIAL_NODES.has(node.node) ? (
                 node.parts.map((part, index) => (
-                  <PartMesh key={`${node.node}-${index}`} part={part} pivot={node.pivot} />
+                  <PartMesh
+                    key={`${node.node}-${index}`}
+                    part={part}
+                    pivot={node.pivot}
+                    piece={object.piece}
+                  />
                 ))
               ) : (
-                <NodeMeshes node={node} />
+                <NodeMeshes node={node} piece={object.piece} />
               )}
             </group>
           ))}
@@ -339,11 +410,22 @@ const OWN_MATERIAL_NODES: ReadonlySet<string> = new Set(['screen']);
  * a whole, so its parts need not be meshes of their own: the flat's 59 parts
  * were a draw call each in the picture and another in the shadow map.
  */
-function NodeMeshes({ node }: { readonly node: MovingNode }): React.JSX.Element {
+function NodeMeshes({
+  node,
+  piece,
+}: {
+  readonly node: MovingNode;
+  readonly piece: number;
+}): React.JSX.Element {
   const meshes = useMemo(() => {
     const [x, y, z] = node.pivot;
-    return paintParts(placeParts(node.parts, new Matrix4().makeTranslation(-x, -y, -z)));
-  }, [node]);
+    return paintParts(
+      placeParts(node.parts, new Matrix4().makeTranslation(-x, -y, -z)).map((part) => ({
+        ...part,
+        piece,
+      })),
+    );
+  }, [node, piece]);
   useEffect(() => () => meshes.forEach((m) => m.geometry.dispose()), [meshes]);
   return (
     <>
@@ -365,18 +447,32 @@ function NodeMeshes({ node }: { readonly node: MovingNode }): React.JSX.Element 
 function PartMesh({
   part,
   pivot,
+  piece,
 }: {
   readonly part: Part;
   readonly pivot: Vec3;
+  readonly piece: number;
 }): React.JSX.Element {
-  const geometry = useMemo(() => geometryFor(part.shape), [part.shape]);
+  const geometry = useMemo(() => {
+    const shape = geometryFor(part.shape);
+    const count = shape.getAttribute('position').count;
+    shape.setAttribute(
+      PIECE_ATTRIBUTE,
+      new BufferAttribute(new Float32Array(count).fill(piece), 1),
+    );
+    return shape;
+  }, [part.shape, piece]);
   const surface = part.surface ?? 'solid';
   // A moving part gets its own copy of the material: a flickering television
   // must not take every other painted light in the flat with it.
-  const material = useMemo(
-    () => materialFor(surface, part.colour, part.opacity ?? 1).clone(),
-    [surface, part.colour, part.opacity],
-  );
+  const material = useMemo(() => {
+    const shared = materialFor(surface, part.colour, part.opacity ?? 1);
+    /* A clone leaves the shader hooks behind, and without them a cleared set keeps its picture. */
+    const own = shared.clone();
+    own.onBeforeCompile = shared.onBeforeCompile.bind(shared);
+    own.customProgramCacheKey = shared.customProgramCacheKey.bind(shared);
+    return own;
+  }, [surface, part.colour, part.opacity]);
   useEffect(
     () => () => {
       geometry.dispose();
@@ -398,6 +494,10 @@ function PartMesh({
   );
 }
 
+const landed = (): void => {
+  perfStats.dressingIn += 1;
+};
+
 /**
  * The home's dressing, asked for only after the player is in
  * (`LATE_DRESSING`), each piece fading up as its file lands.
@@ -407,23 +507,25 @@ function LateDressing({
   level,
 }: {
   readonly level: 0 | 1;
-  readonly modelled: readonly {
-    readonly object: InteriorObjectDef;
-    readonly model: FurnitureModel;
-  }[];
+  readonly modelled: readonly Modelled[];
 }): React.JSX.Element | null {
   const here = useDressingHere(LATE_DRESSING.afterSeconds);
+  /* For the stills, which wait for the home to be dressed (`perf/stats.ts`). */
+  useEffect(() => {
+    perfStats.dressingDue = modelled.length;
+    perfStats.dressingIn = 0;
+  }, [modelled.length]);
   if (!here) return null;
   return (
     <>
-      {modelled.map(({ object, model }) => (
-        <ModelBoundary key={object.id} name={object.id} fade={false}>
-          <FurnitureModelView
-            object={object}
-            model={model}
-            level={level}
-            fadeSeconds={LATE_DRESSING.fadeSeconds}
-          />
+      {modelled.map(({ object, model, on }) => (
+        <ModelBoundary
+          key={object.id}
+          name={object.id}
+          late
+          onShown={landed}
+        >
+          <FurnitureModelView object={object} model={model} level={level} on={on} />
         </ModelBoundary>
       ))}
     </>

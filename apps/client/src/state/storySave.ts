@@ -17,8 +17,8 @@
 
 import { create } from 'zustand';
 import { z } from 'zod';
-import { CHAPTERS } from '@roomate/content';
-import { createStoryState, reconcileStory, type StoryState } from '@roomate/sim';
+import { BREAKFAST_MISSION, CHAPTERS } from '@roomate/content';
+import { beginQuietly, createStoryState, reconcileStory, type StoryState } from '@roomate/sim';
 import { reportSaveIssue } from './saveHealth.ts';
 
 const STORAGE_KEY = 'roomate.story.v1';
@@ -94,3 +94,9 @@ export const useStorySave = create<StorySaveStore>((set, get) => ({
     write(fresh);
   },
 }));
+
+/** The breakfast scene is over: the errand it ends on is in hand. */
+export function sendForBreakfast(): void {
+  const { story, commit } = useStorySave.getState();
+  commit(beginQuietly(story, CHAPTERS, BREAKFAST_MISSION));
+}

@@ -21,4 +21,11 @@ export const CREATE_COPY = {
   nameHint: 'What the flat will call you.',
   /** The rows of choices, one word each. */
   steps: { who: 'Who', name: 'Name', look: 'Look', vibe: 'Vibe' },
+  /**
+   * A face tile holds one line. A name too long for it is said short there;
+   * the full name is set wide under the stage the moment he is picked.
+   */
+  tileNames: { cryptodegen: 'Degen', rider: 'Rider', nurse: 'Nurse' } as Readonly<
+    Record<string, string>
+  >,
 } as const;

@@ -80,6 +80,20 @@ describe('one clock, on the map and in the game', () => {
     leave();
   });
 
+  it('keeps what else the flat saved: who he has said hello to, and the days he ate', () => {
+    writeFlatSave({
+      clock: NOON,
+      needs: createNeeds(),
+      household: createHousehold(),
+      met: ['billpayer', 'freeloader'],
+      daysFed: 2,
+    });
+    watch(10);
+    endWatch();
+    expect(readFlatSave()).toMatchObject({ met: ['billpayer', 'freeloader'], daysFed: 2 });
+    expect(readFlatSave()?.clock.minuteOfDay).toBeCloseTo(NOON.minuteOfDay + 10, 1);
+  });
+
   it('wakes on the saved day after a reload, and begins no first day by itself', () => {
     writeFlatSave({ clock: NOON, needs: createNeeds(), household: createHousehold() });
     useGameStore.getState().patch({ clock: { day: 1, minuteOfDay: 0 } });

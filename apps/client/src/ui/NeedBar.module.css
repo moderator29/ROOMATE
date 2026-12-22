@@ -1,13 +1,13 @@
 /*
- * Three cells: the icon down the left across both rows, the word and the
- * warning mark on the first row, the bar across the second. The short-screen
+ * The icon down the left across both rows; the word, the warning mark and
+ * the figure on the first row, the bar across the second. The short-screen
  * block at the foot of this file folds it into one row with no word.
  */
 .need {
   display: grid;
-  grid-template-columns: 22px 1fr auto;
+  grid-template-columns: 22px auto 1fr auto;
   align-items: center;
-  gap: var(--s-2) var(--s-3);
+  gap: var(--s-2);
   width: 100%;
 }
 
@@ -22,6 +22,14 @@
   /* Quiet while the need is fine (the quality bar, 14 December): colour is
      kept for meaning, so it arrives with trouble — amber, then coral. */
   color: var(--c-cream-soft);
+}
+
+.figure {
+  grid-column: 4;
+  color: var(--id-text-soft);
+  font-size: var(--t-small);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
 }
 
 .label {
@@ -74,6 +82,7 @@
   background: var(--c-warn);
 }
 
+.low .warnMark,
 .low .label,
 .low .icon {
   color: var(--c-warn);
@@ -85,6 +94,7 @@
   animation: throb var(--dur-pulse) var(--ease-io) infinite;
 }
 
+.critical .warnMark,
 .critical .label,
 .critical .icon {
   color: var(--c-coral-text);
@@ -122,7 +132,7 @@
  */
 @media (max-height: 560px) and (orientation: landscape) {
   .need {
-    grid-template-columns: 22px minmax(0, 1fr) auto;
+    grid-template-columns: 22px minmax(0, 1fr) auto auto;
     gap: var(--s-2);
   }
 
@@ -141,6 +151,16 @@
 
   /* The bar no longer needs a row of its own: one row, three cells. */
   .track {
-    grid-column: auto;
+    grid-area: 1 / 2;
+  }
+
+  .figure {
+    grid-area: 1 / 3;
+    min-width: 3ch;
+    text-align: right;
+  }
+
+  .warnMark {
+    grid-area: 1 / 4;
   }
 }

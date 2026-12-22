@@ -21,7 +21,16 @@
  * HUD; that still holds.
  */
 
-import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Suspense,
+  lazy,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   AIRPORT,
   DEEP_END_OFFSET,
@@ -51,7 +60,6 @@ import {
   MEND_CROWD,
   interiorAt,
   levelOf,
-  knockLine,
   neighbourAtDoor,
   type CharacterId,
   type PortalDef,
@@ -63,6 +71,7 @@ import {
 import {
   buildObstacles,
   restFrameFor,
+  knockLine,
   rotaMinute,
   simMinute,
   staffCrowd,
@@ -152,6 +161,8 @@ import { OvernightLiftRide } from '../world/leisure/OvernightLiftRide.tsx';
 import { useStorySave } from '../state/storySave.ts';
 import { useLiftRide } from '../world/leisure/useLiftRide.ts';
 import { MARKET_ROW_LAYOUT } from '../world/marketRowLayout.ts';
+import { openViewAt } from '../scene/cameraView.ts';
+import { LatePlayer } from '../perf/LatePlayer.tsx';
 import { landingFor } from '../world/place/arrive.ts';
 import { useTrip } from '../state/trip.ts';
 import { cabinSeatOf, useCabinRide } from '../state/cabinRide.ts';
@@ -215,10 +226,8 @@ const HOTEL_BED_REST = HOTEL_BED === undefined ? null : (restFrameFor(HOTEL_BED,
 const CAMERA_AIM_HEIGHT = 0.6;
 
 /* The cabin in the air, fetched only when a flight is boarded (`state/cabinRide.ts`). */
-const CabinRide = lazy(() =>
-  loadChunk(() => import('../world/airport/cabin/play/CabinRide.tsx')).then((m) => ({
-    default: m.CabinRide,
-  })),
+const CabinRide = fetched(() =>
+  loadChunk(() => import('../world/airport/cabin/play/CabinRide.tsx')).then((m) => m.CabinRide),
 );
 
 /* The walking guide: the corner's small map and the prints on the ground (`nav/`). */
@@ -230,10 +239,8 @@ const GuideTrail = lazy(() =>
 );
 
 /* The train ride, fetched only when a rail journey is paid for (`state/trainRide.ts`). */
-const TrainRide = lazy(() =>
-  loadChunk(() => import('../world/rail/ride/TrainRide.tsx')).then((m) => ({
-    default: m.TrainRide,
-  })),
+const TrainRide = fetched(() =>
+  loadChunk(() => import('../world/rail/ride/TrainRide.tsx')).then((m) => m.TrainRide),
 );
 
 /* The Green, the park and its lake (`world/theGreen`). */
@@ -321,6 +328,8 @@ export function FlatGame({
   const trainPhase = useTrainRide((s) =>
     s.riding === null ? null : trainRideAt(s.seconds, s.riding.cruiseSeconds).phase,
   );
+  /** On the train or in the air: the place he left still counts as his, but its controls are not drawn. */
+  const carried = onTrain !== null || riding !== null;
   const seat = useMemo(() => (riding === null ? null : cabinSeatOf(riding)), [riding]);
   useEffect(() => {
     useCabinRide.getState().onTicket(useFlight.getState().ticket);
@@ -486,6 +495,12 @@ export function FlatGame({
   // The camera and the world tags read this every frame; it must not go
   // through React state.
   const focus = useRef<[number, number, number]>([start.x, CAMERA_AIM_HEIGHT, start.z]);
+  /* A new place, or a new spot in this one: the camera knows both before it draws (`openViewAt`). */
+  const opensAt = useRef(start);
+  opensAt.current = start;
+  useLayoutEffect(() => {
+    openViewAt(opensAt.current, focus.current);
+  }, [place, arrivals, fromShowcase]);
   /*
    * Where the raccoon is and how fast, for everything that listens rather
    * than draws: the footsteps, the room tone, and the reach test that offers
@@ -729,7 +744,7 @@ export function FlatGame({
          */
         const neighbour = neighbourAtDoor(portal.objectId);
         if (neighbour !== null) {
-          const line = knockLine(neighbour, useGameStore.getState().clock.minuteOfDay / 60);
+          const line = knockLine(neighbour, useGameStore.getState().clock);
           const door = interior.objects.find((object) => object.id === portal.objectId);
           const spot = door === undefined ? null : knockSpot(door, characterId);
           if (spot === null) {
@@ -796,11 +811,11 @@ export function FlatGame({
         data-worn={Object.values(outfit).join(' ')}
       >
         {onTrain !== null ? (
-          <Suspense fallback={null}>
+          <Suspense key={tries} fallback={null}>
             <TrainRide characterId={characterId} worn={outfit} />
           </Suspense>
         ) : riding !== null && seat !== null ? (
-          <Suspense fallback={null}>
+          <Suspense key={tries} fallback={null}>
             <CabinRide characterId={characterId} seat={seat} worn={outfit} />
           </Suspense>
         ) : away !== null ? (
@@ -867,24 +882,26 @@ export function FlatGame({
               {filmShot === null && !showcaseOn ? (
                 /* Home from the coast, he wears the sun indoors too (`state/trip.ts`). */
                 <CharacterSunburn value={sunburnt ? SUNBURN_TINT.amount : 0}>
-                  <LocalPlayer
-                    key={fromShowcase ? `resume-${String(resume.count)}` : 'player'}
-                    characterId={characterId}
-                    start={start}
-                    arrivals={arrivals}
-                    obstacles={walkable}
-                    input={driver}
-                    onMove={onMove}
-                    action={playerAction}
-                    rest={playerRest}
-                    gesture={playerGesture}
-                    expression={playerFace}
-                    worn={outfit}
-                    carrying={carrying}
-                    clip={cooking ? 'cook' : actionClip}
-                    held={actionHeld}
-                    inHand={inFlat ? inHand : null}
-                  />
+                  <LatePlayer>
+                    <LocalPlayer
+                      key={fromShowcase ? `resume-${String(resume.count)}` : 'player'}
+                      characterId={characterId}
+                      start={start}
+                      arrivals={arrivals}
+                      obstacles={walkable}
+                      input={driver}
+                      onMove={onMove}
+                      action={playerAction}
+                      rest={playerRest}
+                      gesture={playerGesture}
+                      expression={playerFace}
+                      worn={outfit}
+                      carrying={carrying}
+                      clip={cooking ? 'cook' : actionClip}
+                      held={actionHeld}
+                      inHand={inFlat ? inHand : null}
+                    />
+                  </LatePlayer>
                 </CharacterSunburn>
               ) : null}
               {showcaseOn ? (
@@ -996,7 +1013,7 @@ export function FlatGame({
             </HouseScene>
           </DressLate.Provider>
         )}
-        {inFlat ? (
+        {inFlat && !carried ? (
           <>
             <ActionFeedback />
             {showcaseOn ? null : <DevicePanel game={game} />}
@@ -1034,19 +1051,14 @@ export function FlatGame({
         wants the brake under their thumb instead. Lane W's drive cluster
         takes that corner while they are driving.
       */}
-        {driving || showcaseOn ? null : (
-          <Live>
-            {(clock) => (
-              <WayOut
-                place={place}
-                portals={walkThrough}
-                hour={clock.minuteOfDay / 60}
-                extras={placed}
-                block={levelOf(place) !== null}
-                onTake={onTake}
-              />
-            )}
-          </Live>
+        {driving || carried || showcaseOn ? null : (
+          <WayOut
+            place={place}
+            portals={walkThrough}
+            extras={placed}
+            block={levelOf(place) !== null}
+            onTake={onTake}
+          />
         )}
         <LiftPanel
           place={place}
@@ -1061,17 +1073,17 @@ export function FlatGame({
             take({ ...portal, seconds: PORTAL_TIMING.door }, performance.now(), landingFor(portal));
           }}
         />
-        {atCounter === null && !driving ? (
+        {atCounter === null && !driving && !carried ? (
           <Live>
             {(clock) => <CounterPrompt venue={counter} clock={clock} onOpen={openCounter} />}
           </Live>
         ) : null}
-        {ordering === null && !driving ? (
+        {ordering === null && !driving && !carried ? (
           <Live>
             {(clock) => <OrderPrompt slot={orderCounter} clock={clock} onOpen={setOrdering} />}
           </Live>
         ) : null}
-        {inMend && !driving ? (
+        {inMend && !driving && !carried ? (
           <Suspense fallback={null}>
             <Live>
               {(clock, needs) => (
@@ -1086,7 +1098,7 @@ export function FlatGame({
             </Live>
           </Suspense>
         ) : null}
-        {!driving ? (
+        {!driving && !carried ? (
           <Live>
             {(clock, needs) => (
               <ActivityDesk
@@ -1101,14 +1113,14 @@ export function FlatGame({
             )}
           </Live>
         ) : null}
-        {inAirport && !driving && riding === null ? (
+        {inAirport && !driving && !carried ? (
           <Suspense fallback={null}>
             <Live>
               {(clock) => <AirportVisit at={motion} clock={clock} coinsMinor={coinsMinor} />}
             </Live>
           </Suspense>
         ) : null}
-        {inOvernight && !driving ? (
+        {inOvernight && !driving && !carried ? (
           <Suspense fallback={null}>
             <Live>
               {(clock) => (
@@ -1148,18 +1160,18 @@ export function FlatGame({
             />
           )}
         </Live>
-        {/* Seated on a flight there is nowhere to walk. */}
-        {showcaseOn || riding !== null ? null : (
-          <Joystick onChange={input.setStick} side={stickSide} />
-        )}
+        {/* On a train or a flight there is nowhere to walk. */}
+        {showcaseOn || carried ? null : <Joystick onChange={input.setStick} side={stickSide} />}
         {inFlat ? <ShowcaseOverlay room={interior} /> : null}
         <PlayNetBar selfAt={focus} />
         <ContextTheme />
         <StickFlag />
-        <Suspense fallback={null}>
-          <GuideCorner motion={motion} />
-        </Suspense>
-        {inFlat ? (
+        {carried ? null : (
+          <Suspense fallback={null}>
+            <GuideCorner motion={motion} />
+          </Suspense>
+        )}
+        {inFlat && !carried ? (
           <Hud game={game} {...(onSettings === undefined ? {} : { onSettings })} />
         ) : (
           <StreetHud />

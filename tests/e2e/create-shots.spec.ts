@@ -11,6 +11,7 @@
 
 import { test, expect, type Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
+import { scrolledAbove } from './helpers/heldStill.ts';
 
 const OUT = 'docs/screens/create';
 
@@ -123,8 +124,82 @@ test.describe('the creator', () => {
     );
     expect(small, 'controls under 44px').toEqual([]);
 
+    /*
+     * His ears never run up behind the keys over the stage: the stage says
+     * where the top of him is framed, and it is 12 px clear of the key row.
+     */
+    const hero = page.getByTestId('hero-preview');
+    await expect(hero).toHaveAttribute('data-ready', 'true', { timeout: 90_000 });
+    const heroBox = await hero.boundingBox();
+    const headTop = (heroBox?.y ?? 0) + Number(await hero.getAttribute('data-top'));
+    for (const id of ['create-back', 'create-undo', 'create-randomise'] as const) {
+      const key = await page.getByTestId(id).boundingBox();
+      expect(key, `${id} has no box`).not.toBeNull();
+      if (!key) continue;
+      expect(headTop, `his head is under ${id}`).toBeGreaterThanOrEqual(key.y + key.height + 12);
+    }
+
+    /*
+     * Nobody moves in nameless. From any step the gold key, pressed with no
+     * name, opens Name with the field marked and stays on this screen.
+     */
+    const tabs = page.getByTestId('create-steps').getByRole('tab');
+    /* Opening a step never moves the screen: every box above the keys stays at 0,0. */
+    const still = async (when: string): Promise<void> => {
+      for (const id of ['start-button', 'hero-preview'] as const) {
+        expect(await scrolledAbove(page, id), `scrolled ${when}, above ${id}`).toEqual([]);
+      }
+    };
+    await still('on opening');
+    const steps = (await tabs.count()) > 0 ? ['Who', 'Vibe', 'Name'] : ['all'];
+    for (const step of steps) {
+      if (step !== 'all') await tabs.filter({ hasText: step }).click();
+      await page.getByTestId('start-button').click();
+      await expect(
+        page.getByTestId('create-screen'),
+        `moved in nameless from ${step}`,
+      ).toBeVisible();
+      await expect(page.getByTestId('name-field'), `Name not opened from ${step}`).toBeVisible();
+      await expect(page.getByTestId('name-field')).toHaveAttribute('aria-invalid', 'true');
+      await expect(page.getByTestId('create-screen').getByRole('alert')).toBeVisible();
+      await still(`after Move in from ${step}`);
+    }
+    // Arrow keys walk the steps, and focus moved in code scrolls nothing.
+    if ((await tabs.count()) > 0) {
+      await tabs.first().focus();
+      for (let press = 0; press < 3; press += 1) {
+        await page.keyboard.press('ArrowRight');
+        await still(`after arrow ${String(press + 1)}`);
+      }
+    }
+
     expect(errors, `console errors: ${errors.join(' | ')}`).toEqual([]);
     info.annotations.push({ type: 'frame', description: size });
+  });
+
+  test('shows each raccoon live as he is picked', async ({ page }) => {
+    const view = page.viewportSize();
+    if (!view) throw new Error('This spec needs a fixed viewport.');
+    test.skip(view.width !== 390, 'One size is enough to prove the stage re-seats.');
+
+    const errors = await openCreate(page);
+    const hero = page.getByTestId('hero-preview');
+    await expect(hero).toHaveAttribute('data-ready', 'true', { timeout: 90_000 });
+    /*
+     * Five in a row on a stage that is already up. Each one is measured and
+     * seated afresh: the stage marks itself ready and his portrait steps aside.
+     */
+    for (const id of ['freeloader', 'billpayer', 'cryptodegen', 'nightowl', 'boss'] as const) {
+      await page.getByTestId(`pedestal-${id}`).scrollIntoViewIfNeeded();
+      await page.getByTestId(`pedestal-${id}`).click();
+      await expect(page.getByTestId(`pedestal-${id}`)).toHaveAttribute('aria-pressed', 'true');
+      await expect(hero, `${id} never came up live`).toHaveAttribute('data-ready', 'true', {
+        timeout: 30_000,
+      });
+      await expect(hero.locator('img'), `${id}'s portrait stayed up`).toHaveCount(0);
+      await expect(hero.locator('canvas')).toBeVisible();
+    }
+    expect(errors, `console errors: ${errors.join(' | ')}`).toEqual([]);
   });
 
   test('casts the raccoon the rows are set to', async ({ page }, info) => {

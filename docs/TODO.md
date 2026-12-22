@@ -4,6 +4,22 @@ Founder: `docs/refs/chat-prompts/2026-12-22-living-universe-transformation.md`. 
 
 Every ask he made on 21 and 22 December, with its status and proof: `docs/founder/ASKS-LEDGER.md` (190 rows; lane `d22-ledger`). The sub-lists below were brought level with it on 22 December at 07:30 UTC. "On the lane" means pushed to that branch and not yet merged into the base.
 
+Lane `d22-goods` (22 December): the things on the shop shelves. Audit: `docs/team/goods-audit.md`. Pictures: `docs/screens/d22-goods/`.
+
+- [x] Audit of the 354 non-food, non-worn things by category, with route and order
+- [x] The goods kit: forms (lathe, bevelled block, rod, cut plate, pillow, leaf, wrapped label), a label sheet, tones, a measured registry, tests
+- [x] First proof: one bay, 28 facings of 32 distinct goods, old shelf beside new at 390x844 (scored 7.5 by the lane; waiting for the coordinator's ruling before the roll-out)
+- [x] Roll-out: 311 goods, every one looked at in the game's renderer near and far; 308 fit to sell, 3 held back with reasons
+- [x] Every good checked for loose pieces, buried labels and unreadable ink (`goods.sound.test.ts`)
+- [x] Ten named bays (`goodsBays.ts`); a shop's bays joined into five draw calls (`GoodsBays.tsx`)
+- [x] Goods load with the shop, behind its door; guarded
+- [x] Where a paw takes each good and its solid, measured from the model
+- [ ] Commerce sells them: `hasArt` ends `fitToSell(itemId) || hasGoodsModel(itemId)`, thumbnails fetch the goods' chunk (steps in `docs/team/handoff/d22-goods.md`)
+- [ ] The bay to 8: dark back, dark ticket rail, strip light under each shelf, one thing that moves
+- [ ] The mall and Market Row take named bays; the Green Crate once its till sells what a bay shows
+- [ ] A bay near him in full and the rest of the shop light, chosen as he walks
+- [ ] The paw builders joined up once `d22-everyday` is on the base; tools off their shop cards; a two-paw builder
+
 Priority A, the core experience:
 
 - [ ] `motion` (B): action audit with frame sequences; locomotion blending, starts, stops, turns, no foot slide; gait and idle life per personality; one action system for every object; sleep that looks like a person sleeping; sitting per furniture; chores that look like the chore
@@ -117,11 +133,19 @@ Paused or waiting on the founder:
 Brief: the shared look, then the first journey. Rule: `docs/design/SYSTEM.md`. Recommendations: `docs/recommendations/t22-design.md`.
 
 - [x] Milestone 1: tokens (`styles/system.css`), kit (`apps/client/src/kit/`), `SYSTEM.md`, dev gallery, `oneLook` guard, pictures in `docs/screens/t22-design/kit/`
-- [ ] `RaccoonStage`: the real model, lit and posed, one canvas, never an empty box; handed to commerce
+- [x] `RaccoonStage`: the real model, lit and posed, one canvas, never an empty box; handed to commerce
+- [x] Kit parts with ROOMATE in them: `Portrait`, `Thumb`, `DayBar`, `Earned`; rows without tiles; raccoon empty states; prices in full
+- [x] The cast under light: rig and grade measured against the sheets for Boss, Bill-Payer, Freeloader (`SYSTEM.md` section 9)
+- [x] Token remap proposal on branch `t22-design-remap` with twelve before and after pairs
+- [ ] The stage's faces: eyes that read through the glasses, measured against the sheets
+- [ ] The other six of the cast measured and graded; portraits re-rendered
+- [ ] The same three raccoons shot in the flat before and after the grade, with patch numbers
+- [ ] Kit tests: arrow keys in `Tabs` and `Segmented`, the `Sheet` focus trap; motion shown as frame sequences; first load measured with the font
 - [ ] Before pictures of loading, title, sign-in, character creation, first flat (`docs/screens/t22-design/before/`)
 - [ ] First journey rebuilt on the kit: loading, title, sign-in, character creation, first entry to the flat
-- [ ] `docs/design/JOURNEYS.md`: first open to first night, buying and wearing, going outside, returning next day; five-place navigation; Den and profile merged
-- [ ] `docs/refs/library/`: reference library, one section per lane
+- [x] `docs/design/JOURNEYS.md`: first open to first night, buying and wearing, going outside, returning next day; five-place navigation; Den and profile merged
+- [x] `docs/refs/library/`: reference library started, one section per lane (world and commerce sections are theirs to fill)
+- [ ] The menu shell regrouped to five places, Den and profile merged into Me (after the first journey; agree with the HUD lane)
 - [ ] Sweep: pause, settings, dialogs, toasts onto the kit (agree with the HUD lane first)
 - [ ] Older `ui/` kit, `--c-*` tokens, Baloo 2 and Nunito deleted when the last screen has moved
 

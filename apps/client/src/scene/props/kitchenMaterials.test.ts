@@ -19,7 +19,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { FLAT_3B, type InteriorObjectDef, type ObjectKind } from '@roomate/content';
-import { BUILDERS } from './registry.ts';
+import { EVERY_BUILDER as BUILDERS } from './everyBuilder.testkit.ts';
 import type { Part } from './shapes.tsx';
 
 /** The kinds this file owns, as `registry.ts` maps them. */

@@ -136,16 +136,15 @@ function saysReady({ jsx }: Drawn, game: ts.SourceFile): boolean {
 
 describe('every scene of the game', () => {
   const game = parsed(FLAT_GAME);
-  /* A ride has no door of its own yet, and hands over to a place that has one. */
-  const behindDoors = scenes(game).filter(({ when }) => !/^(onTrain|riding)\b/.test(when));
+  const all = scenes(game);
 
   it('is read out of the game', () => {
-    expect(behindDoors.flatMap(({ jsx }) => tags(jsx))).toEqual(
-      expect.arrayContaining(['CoastPlay', 'StreetScene', 'HouseScene']),
+    expect(all.flatMap(({ jsx }) => tags(jsx))).toEqual(
+      expect.arrayContaining(['TrainRide', 'CabinRide', 'CoastPlay', 'StreetScene', 'HouseScene']),
     );
   });
 
-  it.each(behindDoors)('says when it is ready: $when', (scene) => {
+  it.each(all)('says when it is ready: $when', (scene) => {
     expect(saysReady(scene, game)).toBe(true);
   });
 });

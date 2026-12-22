@@ -33,6 +33,8 @@ interface ComedyStore {
   readonly solo: ComedyAnswerer | null;
   /** The solo flat's desk and fittings, kept between visits. */
   readonly soloFlat: SoloComedy | null;
+  /** The player left the flat, so a bit waiting on them is asked again when they are back. */
+  readonly soloAway: boolean;
   readonly receive: (stage: ComedyStageMessage) => void;
   readonly setAnswerer: (from: 'online' | 'solo', answerer: ComedyAnswerer | null) => void;
   readonly keepSolo: (soloFlat: SoloComedy) => void;
@@ -49,11 +51,12 @@ export const useComedy = create<ComedyStore>((set, get) => ({
   online: null,
   solo: null,
   soloFlat: null,
+  soloAway: false,
   receive: (stage) => set({ stages: [...get().stages, stage].slice(-STAGES_KEPT) }),
   setAnswerer: (from, answerer) =>
     set(from === 'online' ? { online: answerer } : { solo: answerer }),
   keepSolo: (soloFlat) => set({ soloFlat }),
-  forgetSolo: () => set({ soloFlat: null, stages: [] }),
+  forgetSolo: () => set({ soloFlat: null, soloAway: false, stages: [] }),
   letGo: (runId) => {
     const flat = get().soloFlat;
     if (flat === null) return;

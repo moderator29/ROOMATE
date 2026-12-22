@@ -63,8 +63,32 @@ async function createStep(page: Page, name: string): Promise<void> {
   if ((await tab.count()) > 0) await tab.click();
 }
 
-test('a brand new player walks the whole flow', async ({ page }) => {
-  test.setTimeout(480_000);
+/*
+ * The whole flow, walked in four parts. Each part loads the flat once, so
+ * each fits one turn on a machine the lanes share; together they are the walk
+ * a brand new player makes, end to end.
+ */
+
+/** A player who has already moved in: the later parts start from here. */
+const MOVED_IN = JSON.stringify({
+  name: 'Scrapper',
+  characterId: 'freeloader',
+  personality: 'messy',
+  created: true,
+  coinsMinor: 25_000,
+  settings: { stickSide: 'left', muted: true, quality: 'low', reducedMotion: true },
+  welcome: { done: [], skipped: true },
+  coached: true,
+});
+
+async function movedIn(page: Page): Promise<void> {
+  await page.addInitScript(
+    `window.localStorage.setItem('roomate.profile.v2', ${JSON.stringify(MOVED_IN)})`,
+  );
+}
+
+test('a brand new player: Play opens the flat', async ({ page }) => {
+  test.setTimeout(170_000);
   const errors: string[] = [];
   watch(page, errors);
   await page.addInitScript(`window.localStorage.clear()`);
@@ -84,7 +108,16 @@ test('a brand new player walks the whole flow', async ({ page }) => {
   await expect(page.getByTestId('comedy-choice')).toBeVisible({ timeout: 150_000 });
   await expect(page.getByTestId('flat-coach')).toHaveCount(0);
 
-  // And the creator is still there, one tap from the title screen.
+  expect(errors, errors.join(' | ')).toEqual([]);
+});
+
+test('a brand new player: makes a raccoon and moves in', async ({ page }) => {
+  test.setTimeout(170_000);
+  const errors: string[] = [];
+  watch(page, errors);
+  await page.addInitScript(`window.localStorage.clear()`);
+
+  // The creator is one tap from the title screen.
   await page.goto('/#create');
   await expect(page.getByTestId('create-screen')).toBeVisible();
   /* The creator since 22 December: the raccoon on his stage and three rows of
@@ -99,10 +132,33 @@ test('a brand new player walks the whole flow', async ({ page }) => {
   await page.getByTestId('start-button').click();
   await expect(page.getByTestId('flat-screen')).toBeVisible({ timeout: 60_000 });
 
+  expect(errors, errors.join(' | ')).toEqual([]);
+});
+
+test('a player in the flat: settings and back', async ({ page }) => {
+  test.setTimeout(170_000);
+  const errors: string[] = [];
+  watch(page, errors);
+  await movedIn(page);
+
+  await page.goto('/#play');
+  await expect(page.getByTestId('flat-screen')).toBeVisible({ timeout: 60_000 });
   await page.getByTestId('pause-button').click();
   await page.getByTestId('pause-settings').click();
   await expect(page.getByTestId('settings-screen')).toBeVisible();
   await page.goBack();
+  await expect(page.getByTestId('flat-screen')).toBeVisible({ timeout: 60_000 });
+
+  expect(errors, errors.join(' | ')).toEqual([]);
+});
+
+test('a player in the flat: leaves and comes home', async ({ page }) => {
+  test.setTimeout(170_000);
+  const errors: string[] = [];
+  watch(page, errors);
+  await movedIn(page);
+
+  await page.goto('/#play');
   await expect(page.getByTestId('flat-screen')).toBeVisible({ timeout: 60_000 });
   await page.getByTestId('pause-button').click();
   // Leaving asks first now, which is right — a day is ten sim hours and a

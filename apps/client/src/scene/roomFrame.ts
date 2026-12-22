@@ -39,6 +39,24 @@ const DEG = Math.PI / 180;
 export interface RoomSpan {
   readonly x: readonly [number, number];
   readonly z: readonly [number, number];
+  /**
+   * The room's own ceiling, in metres off its floor, when it is not the
+   * kit's: a double-height hall, an attic. The camera keeps its lens under
+   * whatever the room says, so a taller room gives it more room and a lower
+   * one is never looked at through its own ceiling.
+   */
+  readonly ceiling?: number;
+}
+
+/** The ceiling over a point: the room's own if it names one, the place's usual otherwise. */
+export function ceilingAt(
+  rooms: readonly RoomSpan[] | undefined,
+  x: number,
+  z: number,
+  usual: number,
+): number {
+  const room = rooms?.find((r) => x >= r.x[0] && x <= r.x[1] && z >= r.z[0] && z <= r.z[1]);
+  return room?.ceiling ?? usual;
 }
 
 /**

@@ -9,7 +9,7 @@
  * A neighbour here is four honest facts and nothing more: where they live,
  * when they are in, what you hear through the door when they are, and what
  * the landing tells you when they are not. Everything the game says about
- * them is computed from those — `docs/FEEL.md` §10, a screen shows the real
+ * them is computed from those (`sim/atwork/neighbours.ts`) — `docs/FEEL.md` §10, a screen shows the real
  * thing or it is not drawn — so a neighbour cannot be at home in the block
  * view and out on the landing in the same minute.
  *
@@ -44,8 +44,10 @@ export interface NeighbourDef {
   /**
    * When they are in, as hour ranges. A range that wraps midnight is written
    * as two, so the lookup stays a comparison and never a special case.
+   * `rota` for somebody with a job in the city: they are in when their own
+   * shifts say they are not out (`atwork/workers.ts`), and it is written once.
    */
-  readonly atHome: readonly HourRange[];
+  readonly atHome: readonly HourRange[] | 'rota';
   /** Whether knocking gets the door opened, rather than only answered. */
   readonly answers: boolean;
   /** What you get when you knock and they are in. */
@@ -92,10 +94,10 @@ export const NEIGHBOURS: readonly NeighbourDef[] = [
     character: 'nurse',
     name: 'The Night Nurse',
     line: 'Works nights. Knows exactly who came in late.',
-    /* Home from the shift at seven, asleep, up in the afternoon, gone by
-       nine at night. The one neighbour whose hours are the inverse of yours,
+    /* Home from the shift in the morning, asleep, up in the afternoon, gone
+       again by night. The one neighbour whose hours are the inverse of yours,
        which is why she is the one who sees the building. */
-    atHome: [[7, 21]],
+    atHome: 'rota',
     answers: true,
     knock: 'She opens the door in her coat. She has heard everything.',
     away: 'On a shift. Her door is cold and her mat is straight.',
@@ -118,12 +120,6 @@ export const NEIGHBOURS: readonly NeighbourDef[] = [
   },
 ];
 
-/** True when this neighbour is in at that hour of the day. */
-export function isHomeAt(neighbour: NeighbourDef, hour: number): boolean {
-  const h = ((hour % 24) + 24) % 24;
-  return neighbour.atHome.some(([from, to]) => h >= from && h < to);
-}
-
 /** The neighbour at a unit's place id, if anybody lives there. */
 export function neighbourAt(place: string): NeighbourDef | null {
   return NEIGHBOURS.find((neighbour) => neighbour.place === place) ?? null;
@@ -132,11 +128,6 @@ export function neighbourAt(place: string): NeighbourDef | null {
 /** Everybody whose door opens onto this landing. */
 export function neighboursOn(floor: string): readonly NeighbourDef[] {
   return NEIGHBOURS.filter((neighbour) => neighbour.floor === floor);
-}
-
-/** What knocking on that door gets you, at this hour. */
-export function knockLine(neighbour: NeighbourDef, hour: number): string {
-  return isHomeAt(neighbour, hour) ? neighbour.knock : neighbour.away;
 }
 
 /**

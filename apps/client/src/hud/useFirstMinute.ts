@@ -7,7 +7,7 @@
 
 import { useLayoutEffect, useState, useEffect } from 'react';
 import { useShowcase } from '../comedy/showcase/useShowcase.ts';
-import { useWorldLoad } from '../perf/worldLoad.ts';
+import { useRoomInSight } from '../perf/worldLoad.ts';
 import { useFlatCoachStep } from '../state/welcome.ts';
 import { useStorySave } from '../state/storySave.ts';
 import { partsToCome } from './firstMinute.ts';
@@ -18,8 +18,8 @@ export function useFirstMinute(): void {
   const step = useFlatCoachStep()?.id ?? null;
   /* His minute starts when he has the stick: a scene that opens the flat is not part of it. */
   const staging = useShowcase((s) => s.run !== null);
-  const drawn = useWorldLoad((s) => s.stage === 'ready' && !s.curtainUp);
-  const seen = drawn && !staging;
+  const inSight = useRoomInSight();
+  const seen = inSight && !staging;
   /* Sent somewhere already: what it is, and the way out, are his at once. */
   const sent = useStorySave((s) => s.story.active !== null);
   const [seconds, setSeconds] = useState(0);

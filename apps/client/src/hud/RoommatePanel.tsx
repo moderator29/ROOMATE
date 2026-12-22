@@ -16,9 +16,12 @@ import styles from './hud.module.css';
 /** How many Flat 3B sleeps. The flat owns the figure, not this panel. */
 const CAPACITY = FLAT_3B.sleeps;
 
-export function RoommatePanel(): React.JSX.Element {
+export function RoommatePanel(): React.JSX.Element | null {
   const roommates = useGameStore((s) => s.roommates);
   const [open, setOpen] = useState(false);
+
+  /* Nobody in is no figure to read: the card is his alone until somebody is. */
+  if (roommates.length === 0 && !open) return null;
 
   const players: readonly PlayerEntry[] = roommates.map((mate) => ({
     id: mate.id,

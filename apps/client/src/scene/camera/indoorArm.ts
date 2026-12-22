@@ -40,3 +40,23 @@ export function indoorArm(
     Math.min(wanted, armUnderCeiling(aimHeight, ceiling, pitchDegrees)),
   );
 }
+
+/**
+ * The arm the zoom asks for at a place on the ladder: the close stop at 0,
+ * the room stop (where the game rests) at `room`, and out to the far arm by
+ * `wideEnd`. Past that the low camera is handing over to the map's and its
+ * own arm stays at its widest.
+ */
+export function armAt(
+  position: number,
+  room: number,
+  arms: { readonly closeArm: number; readonly roomArm: number; readonly farArm: number },
+  wideEnd: number = CAMERA_INDOOR.wideEnd,
+): number {
+  if (position <= room) {
+    const share = Math.min(1, Math.max(0, position / Math.max(room, 1e-6)));
+    return arms.closeArm + (arms.roomArm - arms.closeArm) * share;
+  }
+  const share = Math.min(1, (position - room) / Math.max(wideEnd - room, 1e-6));
+  return arms.roomArm + (arms.farArm - arms.roomArm) * share;
+}

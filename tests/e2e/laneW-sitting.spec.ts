@@ -154,7 +154,8 @@ async function sitDown(page: Page): Promise<void> {
   const sheet = page.getByTestId('verb-sheet');
   const sit = sheet.getByRole('button', { name: /sit/i }).first();
   await sit.click();
-  await expect(page.getByTestId('action-running')).toBeVisible({ timeout: 30_000 });
+  /* He walks there first, and a page drawn a frame a second takes minutes over a few metres. */
+  await expect(page.getByTestId('action-running')).toBeVisible({ timeout: 150_000 });
 }
 
 for (const seat of SEATS) {

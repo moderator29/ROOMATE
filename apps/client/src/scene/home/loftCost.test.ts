@@ -7,7 +7,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { furnitureModelFor, LOFT_3B } from '@roomate/content';
-import { BUILDERS } from '../props/registry.ts';
+import { EVERY_BUILDER as BUILDERS } from '../props/everyBuilder.testkit.ts';
 import { geometryFor } from '../props/shapes.tsx';
 
 /**

@@ -25,3 +25,12 @@ What, why, size, and where it stands. Newest at the bottom of each part.
 |---|---|---|---|
 | `?motion=` stage and `tools/dev/shoot-sequence.ts` | Any action on any object, stepped by the page's own clock, tiled into one sheet | 1 day | built |
 | A foot-slide number on the stage | The founder's "no sliding" needs a measure, not an eye | half a day | next |
+
+## Standing
+
+| What | Why | Size | State |
+|---|---|---|---|
+| A standing clip of his own for each of the cast, played by the rig and the shared stage | Fifteen of eighteen stood in the generated idle's arms-out pose | 1 day | built |
+| The street crowd, the portrait tool and the model viewer moved to the same clips; `STAGE_POSES` and the stabiliser deleted | Two ways to stand is one too many | half a day | next |
+| A second standing clip each, and a change of stance every half minute or so | One stance held for ever is a statue | 1 day | next |
+| Fingers: paws relaxed rather than flat | The rigs' hands are one bone each; needs finger bones or a hand shape | needs the founder (model work) | needs the founder |

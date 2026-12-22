@@ -10,7 +10,8 @@
 
 import { expect, test, type Page } from '@playwright/test';
 
-test.use({ storageState: { cookies: [], origins: [] } });
+/* At one dot to a pixel: it is the morning that is checked here, not the drawing of it. */
+test.use({ storageState: { cookies: [], origins: [] }, deviceScaleFactor: 1 });
 
 const SCENE = '[data-testid="showcase-on"]';
 const ANSWERS = ['own-it', 'excuse', 'blame', 'amends'] as const;
@@ -78,7 +79,7 @@ const once = (name: string): void => {
   test.skip(name !== 'phone-upright', 'a rule, checked once');
 };
 
-test('the first morning: the scene, four answers, and one next thing', async ({ page }, info) => {
+test('the first morning: the scene comes up by itself, and asks', async ({ page }, info) => {
   test.skip(!['phone-upright', 'phone-upright-small'].includes(info.project.name), 'upright');
   test.setTimeout(400_000);
   const said = listen(page);
@@ -101,6 +102,21 @@ test('the first morning: the scene, four answers, and one next thing', async ({ 
       0,
     );
   }
+  expect(said).toEqual([]);
+});
+
+test('closed at the question, it opens on it; answered, there is one next thing', async ({
+  page,
+}, info) => {
+  once(info.project.name);
+  test.setTimeout(300_000);
+  await left(page, 'asked', null);
+  await page.goto('/#play');
+  await expect(page.locator(SCENE)).toHaveCount(1, { timeout: 200_000 });
+  await expect(page.getByTestId('comedy-choice')).toBeVisible({ timeout: 200_000 });
+  /* Nobody says it all again. */
+  await expect(page.getByTestId('scene-line')).toHaveCount(0);
+
   await page.getByTestId('comedy-answer-amends').tap();
 
   /* One next thing, and no lesson before he walks. */
@@ -111,18 +127,6 @@ test('the first morning: the scene, four answers, and one next thing', async ({ 
   await expect(page.getByTestId('flat-coach')).toHaveCount(0);
   await pill.tap();
   await expect(page.getByTestId('story-way')).toBeVisible();
-  expect(said).toEqual([]);
-});
-
-test('closed at the question, it opens on the question', async ({ page }, info) => {
-  once(info.project.name);
-  test.setTimeout(300_000);
-  await left(page, 'asked', null);
-  await page.goto('/#play');
-  await expect(page.locator(SCENE)).toHaveCount(1, { timeout: 200_000 });
-  await expect(page.getByTestId('comedy-choice')).toBeVisible({ timeout: 200_000 });
-  /* Nobody says it all again. */
-  await expect(page.getByTestId('scene-line')).toHaveCount(0);
 });
 
 test('closed on the errand, it opens on the errand, and the map loses nothing', async ({

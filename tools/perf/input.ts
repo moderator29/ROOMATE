@@ -126,8 +126,12 @@ async function measure(page: Page, base: string, scene: PerfScene, tier: DeviceT
     await page.waitForTimeout(60);
     await page.evaluate('window.__input.push = null');
     await touch(cdp, 'touchMove', x + dx, y + dy);
+    /* Held until the game answers, as a thumb is. Two seconds without is a push lost. */
+    await page
+      .waitForFunction('window.__input.push === undefined', undefined, { timeout: 2_000 })
+      .catch(() => undefined);
     /* Uneven on purpose, so pushes land at every point of a frame. */
-    await page.waitForTimeout(350 + ((i * 37) % 50));
+    await page.waitForTimeout((i * 37) % 50);
     await touch(cdp, 'touchEnd');
     await page.waitForTimeout(250);
   }

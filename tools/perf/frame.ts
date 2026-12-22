@@ -22,7 +22,8 @@
  * No frame rate: the machine it runs on has no GPU. Options: `--tier`,
  * `--scenes`, `--frames <n>`, `--throttle <n>`, `--port`, `--base-url`,
  * `--still <dir>` to save a picture, `--json <file>` to keep the numbers,
- * `--arriving <ms>` to measure that long after the card instead.
+ * `--arriving <ms>` to measure that long after the card instead, `--check` to
+ * fail (exit 1) when a scene is over its budget.
  */
 
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -30,7 +31,8 @@ import { join } from 'node:path';
 import type { Page } from '@playwright/test';
 import { TIER_QUALITY, type DeviceTier } from '../../packages/content/src/perf/budgets.ts';
 import { watchArrivals } from './arrivals.ts';
-import { flag, launch, seedScript, serve, type Served } from './browser.ts';
+import { flag, has, launch, seedScript, serve, type Served } from './browser.ts';
+import { overBudget } from './frameCheck.ts';
 import {
   spreadOf,
   summariseProfile,
@@ -319,6 +321,9 @@ async function main(): Promise<void> {
       });
       const cost = await measure(await context.newPage(), served.baseUrl, scene, tier);
       print(cost);
+      const over = has('check') ? overBudget(cost, scene.kind) : [];
+      for (const what of over) console.log(`  OVER BUDGET: ${what}`);
+      if (over.length > 0) process.exitCode = 1;
       costs.push(cost);
       await context.close();
     }

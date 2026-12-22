@@ -23,6 +23,7 @@ import {
 import { bufferAt, playBuffer, soundContext } from '../../audio/engine/engine.ts';
 import { SYNTH_TAKES, renderSynth } from '../../audio/synth/fx.ts';
 import { babbleEnvelope, nowSeconds, startTalking } from '../../scene/face/lipFlap.ts';
+import { taskEach } from '../../perf/taskEach.ts';
 import type { CueMoment, SoundMoment } from './timeline.ts';
 
 const AUDIO_BASE = '/assets/audio';
@@ -59,18 +60,21 @@ function cueBuffer(context: AudioContext, sound: CueSoundId, take: number): Audi
   return made;
 }
 
-/** Ask for every library file a list of moments will need, so each is in by its moment. */
+/**
+ * Ask for every sound a list of moments will need, so each is in by its
+ * moment: one a task, because those built in code take real time to render.
+ * One wanted before its turn is made on the spot by `cueBuffer`.
+ */
 export function warmMoments(moments: readonly SoundMoment[]): void {
   const context = soundContext();
   if (context === null) return;
-  const asked = new Set<string>();
+  const wanted = new Map<string, () => void>();
   for (const moment of moments) {
     if (moment.kind !== 'cue') continue;
     const key = `${moment.sound}#${String(moment.take)}`;
-    if (asked.has(key)) continue;
-    asked.add(key);
-    cueBuffer(context, moment.sound, moment.take);
+    if (!wanted.has(key)) wanted.set(key, () => void cueBuffer(context, moment.sound, moment.take));
   }
+  taskEach([...wanted.values()]);
 }
 
 export interface CueShot {

@@ -51,7 +51,7 @@ import {
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {
   CROWD_LOD,
-  STRAINED_CROWD_SHARE,
+  STRAINED_CROWD_NEAR,
   CYCLING,
   CROWD_MODEL_IDS,
   GROUND_SHADOW,
@@ -69,7 +69,7 @@ import type { RideLink } from './rideLink.ts';
 import { castAvoiding, farUrl, hashUnit, modelIndex } from './crowdCasting.ts';
 import { usePlayerFirst } from '../../perf/playerFirst.ts';
 import { CrowdNear, type NearCrowd, type NearSlot } from './CrowdNear.tsx';
-import { chooseNear } from './nearTier.ts';
+import { chooseNear, type NearBands } from './nearTier.ts';
 import { perfStats } from '../../perf/stats.ts';
 import { useProfile } from '../../state/profile.ts';
 import { useGraphicsTier } from '../../render/graphicsTier.ts';
@@ -130,11 +130,12 @@ interface Viewer {
 /** A floor gap above this is another storey. */
 const STOREY_GAP_M = 2;
 
-const NEAR_BANDS = {
+const NEAR_BANDS: NearBands = {
   radius: CROWD_LOD.nearRadiusMetres,
   release: CROWD_LOD.nearReleaseMetres,
   swapMargin: CROWD_LOD.nearSwapMarginMetres,
 };
+const STRAINED_BANDS: NearBands = { ...NEAR_BANDS, ...STRAINED_CROWD_NEAR };
 
 /** How far up or down a person's floor is from the viewer's; zero where a place has one floor. */
 function floorGap(person: CrowdPerson, viewer: Viewer): number {
@@ -455,11 +456,8 @@ function CrowdDrawn({
     /* The near tier, measured from the camera (`nearTier.ts`). */
     const byId = new Map(visible.map((entry) => [entry.person.id, entry]));
     const cam = camera.position;
-    const room = useRelief.getState().strained
-      ? Math.ceil(crowdNear * STRAINED_CROWD_SHARE)
-      : crowdNear;
     const holders = chooseNear(
-      near.slots.slice(0, room).map((slot) => slot?.id ?? null),
+      near.slots.map((slot) => slot?.id ?? null),
       visible.map(({ person, info }) => ({
         id: person.id,
         d: Math.hypot(
@@ -468,7 +466,7 @@ function CrowdDrawn({
           info.at.z - cam.z,
         ),
       })),
-      NEAR_BANDS,
+      useRelief.getState().strained ? STRAINED_BANDS : NEAR_BANDS,
     );
 
     const wanted = near.slots.map((_, i) => byId.get(holders[i] ?? '')?.info.model ?? null);

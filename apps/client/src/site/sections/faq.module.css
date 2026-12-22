@@ -191,6 +191,10 @@
 }
 
 @media (min-width: 960px) {
+  .head {
+    max-width: 46%;
+  }
+
   .list {
     min-height: clamp(520px, 41vw, 780px);
   }

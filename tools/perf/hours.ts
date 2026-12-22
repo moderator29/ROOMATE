@@ -9,6 +9,7 @@
  * (drags the camera round first), `--district id` (a place on the districts review page
  * in place of Market Row, with `--view`), `--patch x,y,w,h` (the mean colour of
  * a part of each picture, CSS pixels), `--radii 0,1,2,4` (a picture for each softness of the sun's shadow),
+ * `--walk 3` (that many more pictures, a step further each time),
  * `--no-pools` (the painted lamp pools hidden), `--no-air` (the physical sky's air pass
  * switched off, to see what it draws). Prints each hour's calls and
  * triangles, and what a white card reads in the sun and in the shade. An hour
@@ -256,6 +257,16 @@ async function main(): Promise<void> {
                   .join(', ')),
         );
         writeFileSync(still(hour, radius), Buffer.from(drawn.shot.split(',')[1] ?? '', 'base64'));
+        for (let step = 1; step <= Number(flag('walk') ?? '0'); step += 1) {
+          await page.keyboard.down('KeyW');
+          await page.waitForTimeout(400);
+          await page.keyboard.up('KeyW');
+          await page.screenshot({
+            path: still(hour, radius).replace('.jpg', `-walk${String(step)}.jpg`),
+            type: 'jpeg',
+            quality: 92,
+          });
+        }
       }
     }
   } finally {

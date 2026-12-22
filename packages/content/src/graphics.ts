@@ -199,8 +199,14 @@ export const CITY_LIGHT = {
   wetByDay: 0.12,
   wetByNight: 0.75,
   wetInRain: 1,
-  /** The sun's soft-shadow blur radius (PCF soft). */
-  shadowRadius: 4,
+  /**
+   * How far the sun's shadow is blurred, in texels of its map. three takes
+   * five samples and turns them by a noise pattern, so spread wider than a
+   * texel or so they come apart into a grid of dots on fur, cars and roads:
+   * at the phone's own pixels 1 shows none, 1.5 a faint one, 4 (until
+   * 22 December) nothing else (`docs/screens/d21-frame/shadow-radius-*`).
+   */
+  shadowRadius: 1,
   /** Shadow bias, against acne on the big flat road planes. */
   shadowBias: -0.0004,
   shadowNormalBias: 0.04,

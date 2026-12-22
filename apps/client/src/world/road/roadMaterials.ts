@@ -355,6 +355,8 @@ if (uRoadRipple > 0.001 && roadPuddle > 0.01) {
       .replace(
         '#include <lights_fragment_maps>',
         `#include <lights_fragment_maps>
+/* The sun's glare eases up to its ceiling, keeping its colour. The lamps' streaks come after it. */
+reflectedLight.directSpecular /= 1.0 + max(reflectedLight.directSpecular.r, max(reflectedLight.directSpecular.g, reflectedLight.directSpecular.b)) / ${WET.sunGlare.toFixed(2)};
 /* Dry, rough stone and asphalt shadow their own grazing reflections, so
    the sky only shows faintly; a wet surface mirrors it, a puddle most of all. */
 radiance *= mix(${WET.dryReflection.toFixed(2)}, 1.0, roadWet);

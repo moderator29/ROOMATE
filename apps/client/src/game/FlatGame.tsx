@@ -21,7 +21,7 @@
  * HUD; that still holds.
  */
 
-import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AIRPORT,
   DEEP_END_OFFSET,
@@ -202,17 +202,13 @@ const HOTEL_BED_REST = HOTEL_BED === undefined ? null : (restFrameFor(HOTEL_BED,
 const CAMERA_AIM_HEIGHT = 0.6;
 
 /* The cabin in the air, fetched only when a flight is boarded (`state/cabinRide.ts`). */
-const CabinRide = lazy(() =>
-  loadChunk(() => import('../world/airport/cabin/play/CabinRide.tsx')).then((m) => ({
-    default: m.CabinRide,
-  })),
+const CabinRide = fetched(() =>
+  loadChunk(() => import('../world/airport/cabin/play/CabinRide.tsx')).then((m) => m.CabinRide),
 );
 
 /* The train ride, fetched only when a rail journey is paid for (`state/trainRide.ts`). */
-const TrainRide = lazy(() =>
-  loadChunk(() => import('../world/rail/ride/TrainRide.tsx')).then((m) => ({
-    default: m.TrainRide,
-  })),
+const TrainRide = fetched(() =>
+  loadChunk(() => import('../world/rail/ride/TrainRide.tsx')).then((m) => m.TrainRide),
 );
 
 /* Gull Point, fetched only when a flight lands there (`state/trip.ts`). */
@@ -746,11 +742,11 @@ export function FlatGame({
         data-worn={Object.values(outfit).join(' ')}
       >
         {onTrain !== null ? (
-          <Suspense fallback={null}>
+          <Suspense key={tries} fallback={null}>
             <TrainRide characterId={characterId} worn={outfit} />
           </Suspense>
         ) : riding !== null && seat !== null ? (
-          <Suspense fallback={null}>
+          <Suspense key={tries} fallback={null}>
             <CabinRide characterId={characterId} seat={seat} worn={outfit} />
           </Suspense>
         ) : away !== null ? (

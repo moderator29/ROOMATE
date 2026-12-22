@@ -14,7 +14,13 @@
  */
 
 import { create } from 'zustand';
-import { HOME_UNIT, MARKET_ROW, portalById, type PortalDef } from '@roomate/content';
+import {
+  HOME_UNIT,
+  MARKET_ROW,
+  portalById,
+  type PortalDef,
+  type ThresholdRide,
+} from '@roomate/content';
 import { generateDistrict, type Landing } from '@roomate/world';
 import { beginWorld } from '../../perf/worldLoad.ts';
 import { placeId } from '@roomate/world';
@@ -34,6 +40,13 @@ export interface Crossing {
   readonly startedAt: number;
 }
 
+/** A scene drawn instead of the place (`rides.ts`). */
+export interface Aboard {
+  readonly kind: ThresholdRide;
+  /** Where it is taking him, if it is taking him anywhere. */
+  readonly name: string | null;
+}
+
 export interface PlaceState {
   /** The place the scene is drawing. */
   readonly place: string;
@@ -50,11 +63,14 @@ export interface PlaceState {
   readonly placing: boolean;
   /** Where the player was before this place, for a door that turns out to be stuck. */
   readonly from: { readonly place: string; readonly landing: Landing } | null;
+  readonly aboard: Aboard | null;
   /** Bumped to build the same place again from nothing. */
   readonly tries: number;
   /** The line a shut door answers with, until it is dismissed. */
   readonly refused: { readonly id: number; readonly line: string } | null;
   readonly take: (portal: PortalDef, now: number, landing?: Landing) => void;
+  /** On to a train or a plane, or off it: another scene comes, and has a door of its own. */
+  readonly board: (aboard: Aboard | null) => void;
   readonly settle: () => void;
   /** The place would not come: build it again. */
   readonly retry: () => void;
@@ -110,6 +126,7 @@ export const usePlace = create<PlaceState>((set, get) => ({
   crossing: null,
   placing: false,
   from: null,
+  aboard: null,
   tries: 0,
   refused: null,
 
@@ -136,6 +153,12 @@ export const usePlace = create<PlaceState>((set, get) => ({
       },
       refused: null,
     });
+  },
+
+  board: (aboard) => {
+    if (aboard?.kind === get().aboard?.kind) return;
+    beginWorld('code');
+    set({ aboard, placing: true, refused: null });
   },
 
   settle: () => {

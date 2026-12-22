@@ -209,6 +209,12 @@ export const SHIFT_OUTINGS: readonly ShiftOuting[] = [
   },
 ];
 
+/** The Landlord, when the map finds him: what he is at, by where he is. */
+export const LANDLORD_ON_THE_MAP = {
+  home: 'At home. Counting something. Possibly you.',
+  office: 'At his desk, under a wall of other people’s keys.',
+} as const;
+
 /** One line of a written day. `leaves` is the hour he goes out of the door. */
 export interface WrittenErrand {
   readonly errand: string;

@@ -37,6 +37,27 @@ export function MapPinKey({
   );
 }
 
+/** Somebody's face on the map, pressed to see what he is up to. */
+export function PersonKey({
+  children,
+  label,
+  onClick,
+  testId,
+}: {
+  readonly children: ReactNode;
+  readonly label: string;
+  readonly onClick: () => void;
+  readonly testId: string;
+}): React.JSX.Element {
+  return (
+    <span className={styles.personKey}>
+      <Button variant="quiet" size="s" onClick={onClick} ariaLabel={label} testId={testId}>
+        {children}
+      </Button>
+    </span>
+  );
+}
+
 /** A district's name, written on the map and pressed to go there. */
 export function AreaKey({
   children,

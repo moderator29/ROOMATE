@@ -107,6 +107,7 @@ import { RowPaving } from './city/RowPaving.tsx';
 import { StreetLevelView, streetLevelAsked } from '../render/StreetLevelView.tsx';
 import { NightLights } from '../render/NightLights.tsx';
 import { STREET_WET } from './detailMap.ts';
+import { MatesOnStreet } from './mates/MatesOnStreet.tsx';
 import { CityLife } from './life/CityLife.tsx';
 import { GroundShadow } from './life/GroundShadow.tsx';
 import { cycleLanesOfDistrict, lanesOfDistrict } from './transit/lanes.ts';
@@ -749,7 +750,10 @@ export function StreetScene({
         <FilmSlot stage="street" />
         <WorldLens />
         {/* Everybody who shares the street stands on its pavements too. */}
-        <GroundProvider value={marketRowGround()}>{children}</GroundProvider>
+        <GroundProvider value={marketRowGround()}>
+          {filming || filmShot !== null ? null : <MatesOnStreet />}
+          {children}
+        </GroundProvider>
       </Canvas>
       <DrivePrompt parked={atRest} enabled={crossing === null} />
     </>

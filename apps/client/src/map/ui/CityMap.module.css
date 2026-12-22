@@ -84,6 +84,7 @@
 .area,
 .pin,
 .you,
+.person,
 .car {
   position: absolute;
   animation: arrive var(--rm-dur-enter) var(--rm-ease-out) backwards;
@@ -312,6 +313,71 @@
   border-radius: 0 0 3px;
   background: var(--rm-sky-600);
   z-index: -1;
+}
+
+.person {
+  transform: translate(-50%, -100%);
+  transform-origin: 50% 100%;
+  padding-bottom: 7px;
+  transition: scale var(--rm-dur-base) var(--rm-ease-out);
+}
+
+.personOn {
+  scale: 1.22;
+}
+
+/* Smaller than his own face and ringed in another colour: he is never in doubt which is him. */
+.personKey > button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 2.5px solid var(--rm-day-0);
+  border-radius: 50%;
+  background: var(--rm-ok-300);
+  box-shadow:
+    0 0 0 2px var(--rm-ok-600),
+    var(--rm-e-1);
+  pointer-events: auto;
+}
+
+/* A thumb's worth of room round a small face. */
+.personKey::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+}
+
+.person::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  translate: -50% 0;
+  rotate: 45deg;
+  border-radius: 0 0 3px;
+  background: var(--rm-ok-600);
+  z-index: -1;
+}
+
+.personFace {
+  flex: none;
+  overflow: hidden;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--rm-surface);
+}
+
+.personLine {
+  font-size: var(--rm-fs-body);
 }
 
 .youRing {

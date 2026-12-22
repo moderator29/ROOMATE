@@ -9,7 +9,14 @@
  */
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { AIRPORT_DISTRICT, SEED_CITY, t, type PlaceCategory, HOME_UNIT } from '@roomate/content';
+import {
+  AIRPORT_DISTRICT,
+  SEED_CITY,
+  t,
+  type CharacterId,
+  type PlaceCategory,
+  HOME_UNIT,
+} from '@roomate/content';
 import {
   ancestorOfKind,
   discover,
@@ -36,6 +43,7 @@ import { CITY_WITHIN, cityView, closeUpOf, districtRecords, placeSpan } from '..
 import { fitView, viewAt } from '../motion.ts';
 import { areaNames, pinPoint, placePins, signposts } from '../pinLayout.ts';
 import { isGround } from '../entry.ts';
+import { nameOfPerson, peopleFrom, peopleSeen, personOfKey, pointOfPerson } from '../people.ts';
 import { openedSince } from '../lifted.ts';
 import { REGISTRY, WALK_KPH, cityOf, playerPoint, recordOf } from '../registry.ts';
 import { streetsAt, walkBetween } from '../streets.ts';
@@ -63,12 +71,13 @@ import { markOf } from './marks.tsx';
 import { MapEngine, type Settled } from './mapEngine.ts';
 import { MapPins, type Said } from './MapPins.tsx';
 import { MapSheet, sheetSizes, type SheetRest } from './MapSheet.tsx';
+import { PersonHead } from './PersonHead.tsx';
 import { PlaceCard } from './PlaceCard.tsx';
 import { useMapGestures } from './useMapGestures.ts';
 import styles from './CityMap.module.css';
 import { useLeaving } from '../../ui/leaving.ts';
 
-type SheetView = 'list' | 'place' | 'go';
+type SheetView = 'list' | 'place' | 'go' | 'person';
 
 /** Room along the top for the keys there, and the side sheet's width. */
 const TOP_PX = 64;
@@ -80,6 +89,7 @@ const SAID_MS = 2400;
 const LIGHT_STEP = 10;
 const STREET_SPAN_M = 150;
 const PLACE_SPAN_M = 74;
+const PERSON_SPAN_M = 110;
 /** Two on a phone, with room to say how far and whether it is open; three where there is width. */
 const QUICK_PICKS = { phone: 2, wide: 3 } as const;
 const QUICK_WIDE_PX = 600;
@@ -159,6 +169,7 @@ function OpenMap(): React.JSX.Element {
   const [filter, setFilter] = useState<PlaceCategory | null>(null);
   const [search, setSearch] = useState('');
   const [picked, setPicked] = useState<string | null>(null);
+  const [personId, setPersonId] = useState<CharacterId | null>(null);
   const selected = selectedId === null ? null : recordOf(selectedId);
   const searching = search.trim().length > 0;
 
@@ -326,9 +337,13 @@ function OpenMap(): React.JSX.Element {
     engine?.setLive({
       vehicles: (seconds) => vehiclesAt(minuteFor(seconds)),
       route,
-      follow: null,
+      follow: personId === null ? null : () => pointOfPerson(personId),
+      movedTo: (key) => {
+        const id = personOfKey(key);
+        return id === null ? null : pointOfPerson(id);
+      },
     });
-  }, [engine, route]);
+  }, [engine, route, personId]);
 
   /* Setting off is a moment: the whole way is framed, then the traveller runs it. */
   const setOff = riding !== null;
@@ -445,6 +460,22 @@ function OpenMap(): React.JSX.Element {
   }, [settled]);
   const car = useMemo(() => ownCarAt(owned), [owned]);
 
+  /* ---------- Who is out ---------- */
+
+  const peopleSaid = useGameStore(peopleSeen);
+  const people = useMemo(() => peopleFrom(peopleSaid), [peopleSaid]);
+  const faces = useMemo(
+    () =>
+      narrowed
+        ? []
+        : people.flatMap(({ id }) => {
+            const at = pointOfPerson(id);
+            return at === null ? [] : [{ id, name: nameOfPerson(id), at }];
+          }),
+    [people, narrowed],
+  );
+  const person = people.find(({ id }) => id === personId) ?? null;
+
   /* ---------- What a press does ---------- */
 
   const pick = useCallback(
@@ -475,13 +506,30 @@ function OpenMap(): React.JSX.Element {
     });
   }, []);
 
+  const meet = useCallback((id: CharacterId) => {
+    const at = pointOfPerson(id);
+    if (at === null) return;
+    setPersonId(id);
+    setSelectedId(null);
+    setView('person');
+    setRest('half');
+    engineRef.current?.fly(viewAt(at, PERSON_SPAN_M, frameRef.current));
+  }, []);
+
   const toList = useCallback(() => {
     setView('list');
+    setPersonId(null);
     setSelectedId(null);
     setPicked(null);
     setRest('peek');
     useTravel.getState().clearDestination();
   }, []);
+
+  /* He has gone in at his own front door: there is nobody to follow any more. */
+  const gone = view === 'person' && person === null;
+  useEffect(() => {
+    if (gone) toList();
+  }, [gone, toList]);
 
   const stepBack = useCallback(() => {
     if (view === 'go') {
@@ -491,7 +539,7 @@ function OpenMap(): React.JSX.Element {
       setView('place');
       return;
     }
-    if (view === 'place') toList();
+    if (view === 'place' || view === 'person') toList();
     else back();
   }, [view, back, toList]);
 
@@ -623,6 +671,8 @@ function OpenMap(): React.JSX.Element {
     );
 
   let sheetHead: React.ReactNode = view === 'list' ? browseHead : placeHead;
+  if (view === 'person' && person !== null)
+    sheetHead = <PersonHead person={person} onBack={stepBack} />;
   if (bare && selected !== null && arrival === null) sheetHead = <TripCard record={selected} />;
   if (bare && arrival !== null)
     sheetHead = (
@@ -660,6 +710,25 @@ function OpenMap(): React.JSX.Element {
   if (view === 'go' && !bare && selected !== null)
     foot = <SetOffKey record={selected} way={chosen} />;
 
+  if (view === 'person' && person !== null && person.is !== 'homeward' && person.place !== hereId)
+    foot = (
+      <Button
+        variant="primary"
+        size="l"
+        block
+        icon={Navigation}
+        onClick={() => {
+          useTravel.getState().choose(person.place);
+          setSelectedId(person.place);
+          setPersonId(null);
+          setView('go');
+        }}
+        testId="person-go"
+      >
+        {t('nav.person.go')}
+      </Button>
+    );
+
   const middle = (): void => {
     engineRef.current?.fly(viewAt(player, STREET_SPAN_M, frameRef.current));
   };
@@ -694,6 +763,9 @@ function OpenMap(): React.JSX.Element {
           characterId={characterId}
           riding={riding}
           said={said}
+          people={faces}
+          followed={personId}
+          onPerson={meet}
           car={settled?.level === 'city' ? null : car}
           onPick={pick}
           onGather={gather}
@@ -783,6 +855,11 @@ function OpenMap(): React.JSX.Element {
             hereId={hereId}
             onPick={pick}
           />
+        ) : null}
+        {view === 'person' && person !== null ? (
+          <p className={styles.personLine} data-testid="person-line">
+            {person.doing}
+          </p>
         ) : null}
         {view === 'place' && selected !== null && measuredSelected !== null ? (
           <PlaceCard

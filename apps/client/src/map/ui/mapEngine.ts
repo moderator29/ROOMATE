@@ -61,6 +61,8 @@ const SLICE_MS = { first: 14, next: 6 } as const;
 /** One pixel of the shade covers this many of the screen's: it is all soft. */
 const SHADE_PX = 6;
 const IDLE_FRAME_MS = 33;
+/** Somebody followed may walk this share of the free screen from its middle before the map goes after him. */
+const FOLLOW = { share: 0.22, ms: 1100 } as const;
 const FRAME_EASE_MS = 260;
 /** The mist waits for the map to land, then takes its time. */
 const PART = { after: 1.15, takes: 1.9 } as const;
@@ -81,6 +83,8 @@ export interface LiveNow {
   readonly vehicles: (seconds: number) => readonly LiveVehicle[];
   readonly route: readonly CityPoint[] | null;
   readonly follow: (() => CityPoint | null) | null;
+  /** Where something carried is by now, for what does not keep still; null leaves it where it was put. */
+  readonly movedTo?: (key: string) => CityPoint | null;
 }
 
 interface Flight {
@@ -236,6 +240,8 @@ export class MapEngine {
 
   grab(): void {
     this.held = true;
+    /* A hand on the map wins over whoever it was following. */
+    this.now = { ...this.now, follow: null };
     this.flight = null;
     this.thrown = null;
     this.touch();
@@ -342,7 +348,8 @@ export class MapEngine {
     if (!resting || now - this.liveAt >= IDLE_FRAME_MS) {
       this.liveAt = now;
       this.paintMoving(p, (now - this.born) / 1000);
-      for (const { element, at } of this.carried.values()) this.put(element, at, p);
+      for (const [key, { element, at }] of this.carried)
+        this.put(element, this.now.movedTo?.(key) ?? at, p);
     }
   };
 
@@ -385,17 +392,23 @@ export class MapEngine {
       moving = true;
     } else if (!this.held) {
       const follow = this.now.follow?.() ?? null;
-      if (follow !== null) {
-        const k = 1 - Math.exp(-dt / 260);
-        this.view = {
-          ...this.view,
-          cx: this.view.cx + (follow.x - this.view.cx) * k,
-          cz: this.view.cz + (follow.z - this.view.cz) * k,
-        };
+      if (follow !== null && this.strayed(follow)) {
+        this.fly({ ...this.view, cx: follow.x, cz: follow.z }, FOLLOW.ms);
         moving = true;
       }
     }
     return moving;
+  }
+
+  /**
+   * Whether somebody followed has walked far enough from the middle to go after
+   * him. Between two steps like that the map lies still, and still is sharp.
+   */
+  private strayed({ x, z }: CityPoint): boolean {
+    const { left, right, top, bottom, width, height } = this.frame;
+    const free = Math.min(width - left - right, height - top - bottom);
+    const metres = Math.hypot(x - this.view.cx, z - this.view.cz);
+    return metres * this.view.scale > free * FOLLOW.share;
   }
 
   /** Where the painted picture lies on the screen now, and how far it is stretched. */

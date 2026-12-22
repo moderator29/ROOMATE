@@ -15,7 +15,8 @@ import { landmarkAt } from '../draw/landmarks/anchors.ts';
 import { headOf } from '../draw/landmarks/index.ts';
 import type { DrawnDistrict } from '../draw/types.ts';
 import { nameWidth, type AreaName, type PlacePin } from '../pinLayout.ts';
-import { AreaKey, MapPinKey } from './controls.tsx';
+import { personKey } from '../people.ts';
+import { AreaKey, MapPinKey, PersonKey } from './controls.tsx';
 import { closedWords } from '../closed.ts';
 import { CarFront, Hammer } from './icons.ts';
 import type { MapEngine } from './mapEngine.ts';
@@ -95,6 +96,13 @@ function LandmarkWord({
   );
 }
 
+/** A raccoon of the flat who is out in the city: his face, and a tail to the ground he is on. */
+export interface PersonPin {
+  readonly id: CharacterId;
+  readonly name: string;
+  readonly at: CityPoint;
+}
+
 export interface MapPinsProps {
   readonly engine: MapEngine | null;
   readonly areas: readonly AreaName[];
@@ -104,6 +112,10 @@ export interface MapPinsProps {
   readonly characterId: CharacterId;
   /** The way they are travelling, while a journey runs. */
   readonly riding: string | null;
+  readonly people: readonly PersonPin[];
+  /** Whose card is open. */
+  readonly followed: CharacterId | null;
+  readonly onPerson: (id: CharacterId) => void;
   readonly car: CityPoint | null;
   readonly said: Said | null;
   readonly onPick: (id: string) => void;
@@ -134,6 +146,9 @@ function MapPinsInner({
   you,
   characterId,
   riding,
+  people,
+  followed,
+  onPerson,
   car,
   said,
   onPick,
@@ -203,6 +218,28 @@ function MapPinsInner({
                 {record.name}
               </span>
             ) : null}
+          </span>
+        </Carried>
+      ))}
+
+      {people.map(({ id, name, at }) => (
+        <Carried
+          key={id}
+          engine={engine}
+          id={personKey(id)}
+          at={at}
+          className={id === followed ? styles.onTop : undefined}
+        >
+          <span className={cx(styles.person, id === followed && styles.personOn)}>
+            <PersonKey
+              label={t('nav.person', { name })}
+              onClick={() => {
+                onPerson(id);
+              }}
+              testId={`person-${id}`}
+            >
+              <Portrait characterId={id} size="s" />
+            </PersonKey>
           </span>
         </Carried>
       ))}

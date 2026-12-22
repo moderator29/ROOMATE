@@ -225,17 +225,17 @@ test('the raccoon stops when the game is covered or left', async ({ page }, test
     await page.mouse.move(cx + 22, cy + 22, { steps: 3 });
     await page.waitForTimeout(400);
     const pressed = await page.evaluate(() => {
-      const key = document.querySelector<HTMLElement>('[data-testid="phone-key"]');
+      const key = document.querySelector<HTMLElement>('[data-testid="pause-button"]');
       key?.click();
       return key !== null;
     });
-    expect(pressed, 'the phone key is on screen').toBe(true);
-    await expect(page.getByTestId('phone')).toBeVisible();
+    expect(pressed, 'the pause key is on screen').toBe(true);
+    await expect(page.getByTestId('pause-sheet')).toBeVisible();
     await settle(page);
     expect.soft(await drift(page), 'under an open sheet').toBeLessThan(STILL_M);
     await page.mouse.up();
-    await page.getByTestId('phone-close').click();
-    await expect(page.getByTestId('phone')).toBeHidden();
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('pause-sheet')).toBeHidden();
     expect.soft(await drift(page), 'after the sheet closes').toBeLessThan(STILL_M);
   });
 

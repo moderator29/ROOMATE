@@ -22,7 +22,7 @@ const TODAY: Readonly<Record<string, DistrictEntry>> = {
   'silk-walk': 'shut',
   lampside: 'shut',
   'old-lanes': 'shut',
-  'the-green': 'shut',
+  'the-green': 'street',
   waterfront: 'shut',
   hillcrest: 'shut',
   'villa-estate': 'shut',
@@ -55,9 +55,10 @@ describe('what can be entered today', () => {
       /* No dates, and nothing to earn, buy or wait at the door for. */
       expect(said, id).not.toMatch(/\d|soon|tomorrow|week|month|unlock|level|earn|reach|coin/i);
     }
-    expect(shut.filter((id) => CLOSED_DISTRICTS[id]?.state === 'building')).toEqual(['the-green']);
+    expect(shut.filter((id) => CLOSED_DISTRICTS[id]?.state === 'building')).toEqual([]);
     expect(closedWords(`${SEED_CITY}/larkhill`)).toBeNull();
     expect(closedWords(`${SEED_CITY}/market-row`)).toBeNull();
+    expect(closedWords(`${SEED_CITY}/the-green`)).toBeNull();
     expect(closedWords(`${SEED_CITY}/tower-quay`) === null).toBe(QUAY_IS_OPEN);
   });
 });

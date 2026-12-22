@@ -5,7 +5,7 @@ import { BoxGeometry, DefaultLoadingManager, Mesh, type WebGLRenderer } from 'th
 import { GRAPHICS_TIERS } from '@roomate/content';
 import { PlaceComing } from './PlaceComing.tsx';
 import { WorldWarmUp } from './WorldWarmUp.tsx';
-import { useWorldLoad } from './worldLoad.ts';
+import { fillingComing, useWorldLoad } from './worldLoad.ts';
 import { watchWait } from '../threshold/doorPhase.ts';
 
 /* What the device can carry is not the question here. */
@@ -151,4 +151,25 @@ it('waits four seconds at most for a file that does not come, the people at the 
   await place.wait(400);
   expect(place.compiled()).toBe(1);
   DefaultLoadingManager.itemEnd('a late one');
+});
+
+it('opens onto bare shelves when what fills a place is lost, and at once when it comes', async () => {
+  const lost = await arriving();
+  const came = fillingComing();
+  await lost.land();
+  await lost.wait(3_800);
+  expect(lost.compiled()).toBe(0);
+  await lost.wait(400);
+  expect(lost.compiled()).toBe(1);
+  came();
+  await leave();
+
+  const full = await arriving();
+  const here = fillingComing();
+  await full.land();
+  await full.wait(1_000);
+  expect(full.compiled()).toBe(0);
+  here();
+  await full.wait(300);
+  expect(full.compiled()).toBe(1);
 });

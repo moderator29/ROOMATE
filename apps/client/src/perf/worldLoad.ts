@@ -101,29 +101,52 @@ export function drawingHeld(): boolean {
   return held;
 }
 
+/** Counts things still on their way: `began` returns what says one is here, which may be said twice. */
+function onTheWay(): { readonly began: () => () => void; readonly any: () => boolean } {
+  let left = 0;
+  return {
+    began: () => {
+      left += 1;
+      let here = false;
+      return () => {
+        if (here) return;
+        here = true;
+        left -= 1;
+      };
+    },
+    any: () => left > 0,
+  };
+}
+
 /*
  * Places whose own code or shell is still on its way. A place fetched when it
  * is walked to is no file to three.js's loading manager, so the wait for
  * files saw a quiet moment and opened the door on a mall not yet there, and
  * its people came in seconds after him (22 December).
  */
-let coming = 0;
+const places = onTheWay();
 
-/** A place is on its way from now until the returned call, which may be made twice. */
-export function placeComing(): () => void {
-  coming += 1;
-  let here = false;
-  return () => {
-    if (here) return;
-    here = true;
-    coming -= 1;
-  };
-}
+/**
+ * THE PLACE ITSELF is on its way until the returned call. Its door stays shut
+ * however long that is, and offers another try when nothing moves. For what
+ * he could not stand in the place without: its floor and its walls.
+ */
+export const placeComing = places.began;
 
 /** Whether the place itself is still to come: nothing else of it can be waited for yet. */
-export function placeOnItsWay(): boolean {
-  return coming > 0;
-}
+export const placeOnItsWay = places.any;
+
+const fillings = onTheWay();
+
+/**
+ * Something that FILLS the place is on its way until the returned call:
+ * shelves, people, plants. It is waited for as a late file is, a few seconds,
+ * then the door opens without it and it appears when it comes.
+ */
+export const fillingComing = fillings.began;
+
+/** Whether anything that fills the place is still to come. */
+export const fillingOnItsWay = fillings.any;
 
 /*
  * Pictures a scene takes of itself, a mirror for its glass, draw everything

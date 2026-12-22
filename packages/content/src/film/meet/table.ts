@@ -216,14 +216,8 @@ export const THE_BOX = shot('box', {
   },
 });
 
-/** The old red school chair The World's film carries home the night before. */
-const FIFTH_CHAIR: InteriorObjectDef = {
-  ...chair('chair-fifth', TABLE.x, TABLE.z + 0.98, 180),
-  kit: 'loft/chair-school',
-  width: 0.38,
-  depth: 0.4,
-  height: 0.68,
-};
+/** The red school chair The World's film carries home the night before. */
+const FIFTH_CHAIR = { at: [TABLE.x, 0, TABLE.z + 0.98], turn: 180 } as const;
 const NEW_BOX: SceneProp = {
   id: 'new-box',
   kind: 'cereal-box',
@@ -266,6 +260,7 @@ const sits = (
 /** 17. Four of the five chairs are taken. The lens comes down behind the fifth. */
 export const FIVE_CHAIRS = shot('chairs', {
   light: 'evening',
+  redChair: FIFTH_CHAIR,
   scene: {
     seconds: L + 6.5,
     hour: 23.5,
@@ -275,7 +270,6 @@ export const FIVE_CHAIRS = shot('chairs', {
       chair('seat-2', TABLE.x + 0.42, TABLE.z - 0.72, 0),
       chair('seat-3', TABLE.x - 1.02, TABLE.z, 90),
       chair('seat-4', TABLE.x + 1.02, TABLE.z, 270),
-      FIFTH_CHAIR,
     ],
     props: [NEW_BOX, FIFTH_BOWL, ...THEIR_BOWLS],
     cast: [
@@ -319,31 +313,32 @@ export const DO_NOT_TOUCH = shot(
   'untouched',
   {
     light: 'night',
+    redChair: FIFTH_CHAIR,
     voices: [{ id: 'A01', who: 'freeloader', at: L + 2 }],
     scene: {
       seconds: L + 6.4,
       hour: 3,
       struck: EVERY_CHAIR,
-      dressing: [FIFTH_CHAIR],
+      dressing: [],
       props: [{ ...NEW_BOX, label: 'Do not touch' }, FIFTH_BOWL],
       doors: [{ objectId: 'fridge', opens: 0, shuts: 99 }],
       cast: [
         {
           id: 'freeloader',
           blocking: [
-            { from: 0, to: RISES, path: [at(1.5, -0.8), at(0.46, -0.8)], expression: 'scheming' },
+            { from: 0, to: RISES, path: [at(1.5, -0.8), at(0.1, -0.8)], expression: 'scheming' },
             {
               from: RISES,
               to: L + 2,
-              at: at(0.46, -0.8),
+              at: at(0.1, -0.8),
               look: at(0.2, 0.12),
               expression: 'love-struck',
             },
-            { from: L + 2, to: L + 5.8, at: at(0.46, -0.8), look: FIFTH, expression: 'cheeky' },
+            { from: L + 2, to: L + 5.8, at: at(0.1, -0.8), look: FIFTH, expression: 'cheeky' },
             {
               from: L + 5.8,
               to: 20,
-              at: at(0.46, -0.8),
+              at: at(0.1, -0.8),
               look: FIFTH,
               clip: 'caught-freeze',
               expression: 'guilty',
@@ -352,20 +347,21 @@ export const DO_NOT_TOUCH = shot(
         },
       ],
       camera: [
+        /* High enough that his mouth clears the box he is hiding behind. */
         {
           t: 0,
-          target: [TABLE.x + 0.26, 0.98, TABLE.z + 0.06],
-          azimuth: -10,
-          pitch: 5,
-          distance: 1.55,
+          target: [TABLE.x + 0.06, 0.93, TABLE.z - 0.1],
+          azimuth: -9,
+          pitch: 18,
+          distance: 1.85,
           fov: 34,
         },
         {
           t: L + 6.4,
-          target: [TABLE.x + 0.28, 0.98, TABLE.z + 0.06],
-          azimuth: -5,
-          pitch: 4,
-          distance: 1.25,
+          target: [TABLE.x + 0.08, 0.95, TABLE.z - 0.1],
+          azimuth: -4,
+          pitch: 17,
+          distance: 1.55,
           fov: 34,
         },
       ],

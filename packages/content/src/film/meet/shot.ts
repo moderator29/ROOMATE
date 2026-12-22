@@ -21,6 +21,13 @@ export interface MeetShot {
   readonly lead: number;
   readonly voices: readonly TakeVoice[];
   readonly sounds: readonly TakeSound[];
+  /** The World's red chair, where it stands in this shot, metres and degrees. */
+  readonly redChair?: RedChair;
+}
+
+export interface RedChair {
+  readonly at: readonly [number, number, number];
+  readonly turn: number;
 }
 
 /** The run-up every shot has unless it says. */
@@ -38,6 +45,7 @@ export interface ShotParts {
   readonly lead?: number;
   readonly voices?: readonly TakeVoice[];
   readonly sounds?: readonly TakeSound[];
+  readonly redChair?: RedChair;
 }
 
 /** A shot, with a line for each voice so whoever speaks turns to the lens. */
@@ -50,6 +58,7 @@ export function shot(id: string, parts: ShotParts, spoken: readonly DirectedLine
     lead: parts.lead ?? LEAD_S,
     voices: parts.voices ?? [],
     sounds: parts.sounds ?? [],
+    ...(parts.redChair === undefined ? {} : { redChair: parts.redChair }),
     scene: {
       id: `meet-${id}`,
       title: 'Meet the Roommates',

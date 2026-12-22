@@ -24,6 +24,7 @@ import {
   type MeetShot,
 } from '@roomate/content';
 import { sceneClock, DirectedStage, type StageActing } from '../comedy/directed/DirectedStage.tsx';
+import { ChairProp } from '../film4/ChairProp.tsx';
 import { HouseScene } from '../scene/HouseScene.tsx';
 import { registerDirectorCamera } from '../scene/nearFade.ts';
 import { ContainerContents } from '../scene/things/ContainerContents.tsx';
@@ -110,6 +111,7 @@ function Shot({ shot }: { readonly shot: MeetShot }): React.JSX.Element {
     >
       <Driver />
       <DirectedStage scene={scene} room={room} driven bubbles={false} acting={acting} />
+      {shot.redChair === undefined ? null : <ChairProp chair={shot.redChair} />}
       <ContainerContents objects={set.objects} chillerStock={scene.fridge} />
     </HouseScene>
   );

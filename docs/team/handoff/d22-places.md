@@ -52,26 +52,34 @@ Two faults, neither of them the suspects named before (`FloorProbe`, `WorldWarmU
 2. **No shoppers. A player would have met this one.** `Crowd` tested people in the mall's
    metres against a frustum in the world's. `life/localFrustum.ts` and its test.
 
-## Measured in the game, 390x844, mid tier, 14:10, the base's camera (not `t22-controls`)
+## Measured
 
-| Floor   | Calls (limit 150) | Triangles (limit 300,000) |
-| ------- | ----------------- | ------------------------- |
-| Ground  | 207               | 422,697                   |
-| Level 1 | 135               | 323,523                   |
-| Level 2 | 223               | 617,635                   |
+**Nothing counts yet.** Every picture and number taken from the dev server on 5378 between
+12:50 and 14:15 on 22 December is void: the server had lived through a merge and served an
+old `content/city/crowd.ts` beside new code. A walker's head was turned by a number that was
+not there, so walkers had no heads. `tools/world/servedFresh.ts` now holds every module a
+page loaded against the disk, and `shoot-places.ts` refuses the picture if one differs.
+Restart the server after every merge and every change in `packages/`.
 
-`cost.mts.txt` lists what draws them; it sums two frames, so halve its rows, and it reads
-before the crowd's models are in. The socks are 24,288 triangles, and the same again in
-the shadow map, on every floor. The atrium's sun and backdrop come from the street's
-`outdoorSky(hour, 'bright')` (`MallLight.tsx`), which the frame lane is replacing. The same `hour` sets the shops' opening and the light
-(`GalleriaPlace.tsx`): when `lightHour` lands, only the light takes it.
+The first cost of the three floors, before the cost work: 207 calls and 422,697 triangles
+(ground), 135 and 323,523 (Level 1), 223 and 617,635 (Level 2). The limits inside a building
+are 150 and 300,000. From the code, what the fabric and furniture draw from each arrival is
+about 144,000, 62,000 and 117,000 triangles, before the player, the crowd and the socks.
+`world/mall/mallCost.test.ts` holds the fabric to its share.
 
-## Open, seen in the pictures
+## Faults, and where each stands
 
-- A shopper within two metres is drawn as a broken, faceted figure (Level 1, left; ground
-  floor, bottom right). It looks like the far figure used up close. Cause not found.
-- Level 1's arrival puts the lens inside the escalator's head.
-- The food hall's chairs are 0.46 high (`mall/floor.ts`), over the raccoon cut of 0.30.
+- **Shoppers in shards beside the lens**: solved, on the base (`life/farCopy.ts`).
+- **Level 1's arrival inside the escalator's head**: moved in content; no picture yet.
+- **Seats at 0.46**: 0.30 in content (`MALL_CUT`); no picture yet.
+- **Green feet**: the street's shadow disc is 15 cm up, to clear a kerb. The mall passes
+  `shadeMetres` to `Crowd`, a stopgap to drop when the walk lane's shadows follow the ground.
+- **The player beige**: he wore the flat's walls as his reflection, at full strength, on top
+  of the mall's own sun. The mall and the station now give him the outdoor strength
+  (`FlatGame.tsx`, `furLight`). Not yet seen in the game.
+- **No rings on his tail from behind**: in his texture (`boss.glb`), for the bodies lane.
+- **The door can open before the player is shown** (`ArriveFade` waits for his shaders and
+  the door does not): with the loading lane.
 
 ## Commands
 

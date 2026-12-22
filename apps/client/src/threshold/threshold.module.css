@@ -42,6 +42,12 @@
   user-select: none;
 }
 
+/* Its edges are feathered in the file, so the patch has no outline. */
+.visitor {
+  position: absolute;
+  user-select: none;
+}
+
 /* Held upright, the file is only the middle of the picture. `THRESHOLD_PICTURE`. */
 @media (max-aspect-ratio: 75/100) {
   .picture {
@@ -170,6 +176,26 @@
   animation-name: swingRight;
 }
 
+/* A sliding leaf stays in its half of the doorway and its picture goes into the wall. */
+.slides {
+  animation: none;
+}
+
+.slides .whole {
+  animation: slide var(--motion-reveal) var(--rm-ease-move) forwards;
+}
+
+@keyframes slide {
+  12% {
+    transform: translateX(calc(var(--away) * 0.02));
+  }
+
+  66%,
+  to {
+    transform: translateX(var(--away));
+  }
+}
+
 @keyframes swing {
   /* The latch gives before the door does. */
   12% {
@@ -241,6 +267,7 @@
 @media (prefers-reduced-motion: reduce) {
   .open .plane,
   .leaf,
+  .slides .whole,
   .unmeasured,
   .feet {
     animation: none;

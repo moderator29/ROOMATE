@@ -179,4 +179,20 @@ for at, p in (((-1.8, -2.6, 2.95), 34), ((1.8, -2.6, 2.95), 34)):
     area(at, (at[0] * 0.5, 0, 1.2), 1.8, p, "#ffe9cf").visible_camera = False
 o = area((0, 0.5, 1.4), (0, -2, 0.6), 1.5, 16, "#e6f0ff", 2)
 o.visible_camera = o.visible_transmission = o.visible_glossy = False
-shoot(sys.argv[2], float(sys.argv[1]), int(sys.argv[3]), threads=int(sys.argv[4]))
+VISITOR = sys.argv[5] if len(sys.argv) > 5 else None
+if VISITOR == "duck":
+    # somebody minded the weather
+    wet = mat("wet", "#9db9c9", 0.12)
+    for k, (x, y, r, w) in enumerate(
+        ((0.02, -1.15, 0.27, 1.25), (0.22, -1.2, 0.17, 1.4), (-0.2, -1.12, 0.15, 1.3))
+    ):
+        top = 0.004 + k * 0.0004
+        lathe([(0, top), (r * 0.9, top), (r, 0)], (x, y, 0), wet).scale.x = w
+    bits.duck(0.06, -1.12, 0.95, 0.3)
+shoot(
+    sys.argv[2],
+    float(sys.argv[1]),
+    int(sys.argv[3]),
+    threads=int(sys.argv[4]),
+    spot=VISITOR is not None,
+)

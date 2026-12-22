@@ -10,22 +10,22 @@
  * Somebody put down by a cab or a bus took no door, and gets the same for as
  * long as the place needs and no longer.
  *
- * A place with a picture of its own way in is waited for in front of it
- * (`thresholds.ts` in content, `docs/design/ARRIVALS.md`); any other gets
- * plain doors with its name on. Nothing here says "loading". A quick door
+ * Each place is waited for in front of its own way in (`thresholds.ts` in
+ * content, `docs/design/ARRIVALS.md`), or in the hall if it has none yet. Nothing here says "loading". A quick door
  * says nothing at all; a stair and a lift say where they are taking you, and
  * the lift says which floor, the one number worth reading on a wait.
  */
 
 import { useEffect, useState } from 'react';
 import { placeId } from '@roomate/world';
-import { t, thresholdOf } from '@roomate/content';
+import { HOME_UNIT, PORTALS, SEED_DISTRICT, t, thresholdOf } from '@roomate/content';
 import { ArrowDown, ArrowUp, Footprints } from '../../ui/icons/index.ts';
 import { playCrossing } from '../../audio/crossing.ts';
+import { useTravel } from '../../map/travelStore.ts';
+import { targetFor } from '../../map/travelWorld.ts';
 import { useWorldLoad } from '../../perf/worldLoad.ts';
 import { useDoorPhase } from '../../threshold/doorPhase.ts';
 import { fetchDoorPictures } from '../../threshold/fetchPictures.ts';
-import { PlainDoors } from '../../threshold/PlainDoors.tsx';
 import { Threshold } from '../../threshold/Threshold.tsx';
 import { Button } from '../../ui/index.ts';
 import { motionMs } from '../../ui/motion.ts';
@@ -91,13 +91,24 @@ export function PlaceTransition(): React.JSX.Element | null {
   }, [leaving, settle]);
 
   /* The next door's picture is fetched while there is time to: a door never opens late. */
+  const heading = useTravel((s) => s.destination);
   useEffect(() => {
     if (!ready) return;
-    const later = window.setTimeout(fetchDoorPictures, PICTURES_AFTER_MS);
+    const near = PORTALS.flatMap(({ from: here, to }) =>
+      here === place && to !== null ? [to] : [],
+    );
+    const later = window.setTimeout(() => {
+      fetchDoorPictures([...near, HOME_UNIT, SEED_DISTRICT]);
+    }, PICTURES_AFTER_MS);
     return () => {
       window.clearTimeout(later);
     };
-  }, [ready]);
+  }, [ready, place]);
+  /* And a chosen destination's at once: the way there is its wait. */
+  useEffect(() => {
+    const target = heading === null ? null : targetFor(heading);
+    if (target !== null) fetchDoorPictures([target.place]);
+  }, [heading]);
 
   if (crossing === null && !placing) return null;
 
@@ -107,11 +118,10 @@ export function PlaceTransition(): React.JSX.Element | null {
   const where = crossing?.toName ?? WORLD.nodes.get(placeId(...place.split('/')))?.name;
   const down = (crossing?.note ?? '').toLowerCase().includes('down');
 
-  const way = thresholdOf(place);
   const late = door === 'slow' || door === 'stuck';
   const label = !words ? undefined : (
     <>
-      {where === undefined || way === null ? null : <span className={styles.where}>{where}</span>}
+      {where === undefined ? null : <span className={styles.where}>{where}</span>}
       {crossing === null || crossing.note === null ? null : (
         <span className={styles.note}>
           {crossing.kind !== 'lift' ? (
@@ -150,15 +160,9 @@ export function PlaceTransition(): React.JSX.Element | null {
       aria-live="polite"
     >
       {/* What is really done fills the line, not a clock: files here and shaders built. */}
-      {way === null ? (
-        <PlainDoors open={leaving} fraction={fraction} name={words ? where : undefined}>
-          {label}
-        </PlainDoors>
-      ) : (
-        <Threshold door={way} open={leaving} fraction={fraction}>
-          {label}
-        </Threshold>
-      )}
+      <Threshold door={thresholdOf(place)} open={leaving} fraction={fraction}>
+        {label}
+      </Threshold>
     </div>
   );
 }

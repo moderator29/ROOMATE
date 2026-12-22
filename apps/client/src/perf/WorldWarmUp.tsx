@@ -38,7 +38,14 @@ import { useGraphicsTier } from '../render/graphicsTier.ts';
 import { holdPlayable, playerLoading } from './playerFirst.ts';
 import { sendSome, texturesUnder } from './sendTextures.ts';
 import { firstUse, whenDrawn, type FirstUse } from './firstUse.ts';
-import { beginWorld, holdDrawing, setWarming, worldProgress, worldReady } from './worldLoad.ts';
+import {
+  beginWorld,
+  doorHeld,
+  holdDrawing,
+  setWarming,
+  worldProgress,
+  worldReady,
+} from './worldLoad.ts';
 
 /** How long nothing may be loading before the files count as here, in milliseconds. */
 const QUIET_MS = 150;
@@ -178,6 +185,7 @@ export function WorldWarmUp(): null {
     playerAt.current ??= now;
     const quiet = !files.loading && now - Math.max(files.quietSince, playerAt.current) > QUIET_MS;
     if (!quiet && now - playerAt.current < STRAGGLERS_MS) return;
+    if (doorHeld()) return;
     step.current = 'shaders';
     void build();
   }

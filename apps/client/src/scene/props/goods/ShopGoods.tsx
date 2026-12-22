@@ -14,10 +14,14 @@ import { stillCaster } from '../../../render/stillCasters.ts';
 import { cutDepthMaterial, paintedMaterialFor } from '../materials.ts';
 import type { PropBuilder } from '../registry.ts';
 import { composeMatrix, paintParts, placeParts } from '../shapes.tsx';
-import { GOODS_BAY_BUILDERS } from './bays.ts';
+import { FULL_BAYS, GOODS_BAY_BUILDERS, LIGHT_BAY_BUILDERS } from './bays.ts';
 import { GOODS_BUILDERS } from './index.ts';
 
-const GOODS: Record<GoodsObjectKind, PropBuilder> = { ...GOODS_BUILDERS, ...GOODS_BAY_BUILDERS };
+type Builders = Record<GoodsObjectKind, PropBuilder>;
+const FULL: Builders = { ...GOODS_BUILDERS, ...GOODS_BAY_BUILDERS };
+const LIGHT: Builders = { ...GOODS_BUILDERS, ...LIGHT_BAY_BUILDERS };
+
+const isBay = ({ kind }: GoodsObject): boolean => kind in GOODS_BAY_BUILDERS;
 
 export interface GoodsObject extends InteriorObjectDef {
   readonly kind: GoodsObjectKind;
@@ -31,24 +35,23 @@ interface ShopGoodsProps {
 }
 
 export function ShopGoods({ objects, swap, still }: ShopGoodsProps): React.JSX.Element {
-  const meshes = useMemo(
-    () =>
-      paintParts(
-        objects.flatMap((object) =>
-          placeParts(
-            GOODS[object.kind](object).map((part) => ({
-              ...part,
-              colour: swapColour(swap, part.colour),
-            })),
-            composeMatrix(
-              [object.x, object.elevation ?? 0, object.z],
-              [0, (object.rotation * Math.PI) / 180, 0],
-            ),
+  const meshes = useMemo(() => {
+    const builders = objects.filter(isBay).length > FULL_BAYS ? LIGHT : FULL;
+    return paintParts(
+      objects.flatMap((object) =>
+        placeParts(
+          builders[object.kind](object).map((part) => ({
+            ...part,
+            colour: swapColour(swap, part.colour),
+          })),
+          composeMatrix(
+            [object.x, object.elevation ?? 0, object.z],
+            [0, (object.rotation * Math.PI) / 180, 0],
           ),
         ),
       ),
-    [objects, swap],
-  );
+    );
+  }, [objects, swap]);
   useEffect(
     () => () => {
       for (const { geometry } of meshes) geometry.dispose();

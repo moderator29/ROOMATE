@@ -9,10 +9,16 @@ Lane `d22-goods` (22 December): the things on the shop shelves. Audit: `docs/tea
 - [x] Audit of the 354 non-food, non-worn things by category, with route and order
 - [x] The goods kit: forms (lathe, bevelled block, rod, cut plate, pillow, leaf, wrapped label), a label sheet, tones, a measured registry, tests
 - [x] First proof: one bay, 28 facings of 32 distinct goods, old shelf beside new at 390x844 (scored 7.5 by the lane; waiting for the coordinator's ruling before the roll-out)
-- [ ] Commerce flips two lines so the 35 ids are sold and get thumbnails (`hasArt`, `propShapeFor`; see the lane's report)
-- [ ] Roll-out, 30 to 60 at a time, each with a contact sheet: homeware (23 left), kitchen (30), plants (9), bedding (12), tech (39), cleaning (14), then the rest
-- [ ] Cushions read flat from the front: needs a tuft or a second panel
-- [ ] The bay in a real shop room (world lane places it; the stage is not the game)
+- [x] Roll-out: 311 goods, every one looked at in the game's renderer near and far; 308 fit to sell, 3 held back with reasons
+- [x] Every good checked for loose pieces, buried labels and unreadable ink (`goods.sound.test.ts`)
+- [x] Ten named bays (`goodsBays.ts`); a shop's bays joined into five draw calls (`GoodsBays.tsx`)
+- [x] Goods load with the shop, behind its door; guarded
+- [x] Where a paw takes each good and its solid, measured from the model
+- [ ] Commerce sells them: `hasArt` ends `fitToSell(itemId) || hasGoodsModel(itemId)`, thumbnails fetch the goods' chunk (steps in `docs/team/handoff/d22-goods.md`)
+- [ ] The bay to 8: dark back, dark ticket rail, strip light under each shelf, one thing that moves
+- [ ] The mall and Market Row take named bays; the Green Crate once its till sells what a bay shows
+- [ ] A bay near him in full and the rest of the shop light, chosen as he walks
+- [ ] The paw builders joined up once `d22-everyday` is on the base; tools off their shop cards; a two-paw builder
 
 Priority A, the core experience:
 

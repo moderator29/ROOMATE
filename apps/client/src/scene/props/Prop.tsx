@@ -11,7 +11,7 @@
  *     scene.getObjectByName('fridge')?.getObjectByName('door')
  */
 
-import { Suspense, useEffect, useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { Matrix4 } from 'three';
 import { ModelBoundary } from '../ModelBoundary.tsx';
 
@@ -41,7 +41,7 @@ import {
 } from './shapes.tsx';
 import { cutDepthMaterial, materialFor, paintedMaterialFor } from './materials.ts';
 import { BUILDERS } from './registry.ts';
-import { LateGoods } from './lateGoods.ts';
+import { GoodsComing, LateGoods } from './LateGoods.tsx';
 import type { GoodsObject } from './goods/ShopGoods.tsx';
 import { FurnitureModelView } from './FurnitureModel.tsx';
 import { useDressingHere } from '../../perf/arriveLate.ts';
@@ -288,9 +288,9 @@ export function Scenery({
           </ModelBoundary>
         ))}
       {goods.length > 0 && (
-        <Suspense fallback={null}>
+        <ModelBoundary name="the shop goods" fallback={<GoodsComing />} fade={false}>
           <LateGoods objects={goods} swap={swap} still={still} />
-        </Suspense>
+        </ModelBoundary>
       )}
       <LateDressing modelled={modelled.filter(({ object }) => arrivesLate(object))} />
       {moving.map((object) => (

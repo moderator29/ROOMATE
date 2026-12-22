@@ -3,7 +3,7 @@
  *
  * Three hundred makers, their labels and their tables are about as much
  * script as the flat itself. Nothing on the way into the game may pull them
- * in: the only door is the `import()` in `scene/props/lateGoods.ts`, and
+ * in: the only door is the `import()` in `scene/props/LateGoods.tsx`, and
  * outside the shop nobody reads the models' tables by name.
  */
 
@@ -46,7 +46,7 @@ describe('the shop goods', () => {
       ),
     );
     expect(early).toEqual([]);
-    const door = readFileSync(join(SRC, 'scene', 'props', 'lateGoods.ts'), 'utf8');
+    const door = readFileSync(join(SRC, 'scene', 'props', 'LateGoods.tsx'), 'utf8');
     expect(door).toMatch(/import\('\.\/goods\/ShopGoods\.tsx'\)/);
   });
 

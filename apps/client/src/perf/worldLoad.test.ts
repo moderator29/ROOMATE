@@ -1,5 +1,13 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { beginWorld, useWorldLoad, worldPending, worldProgress, worldReady } from './worldLoad.ts';
+import {
+  beginWorld,
+  doorHeld,
+  holdDoor,
+  useWorldLoad,
+  worldPending,
+  worldProgress,
+  worldReady,
+} from './worldLoad.ts';
 
 const fraction = (): number => useWorldLoad.getState().fraction;
 
@@ -28,5 +36,16 @@ describe('the loading bar', () => {
   it('counts nothing asked for as nothing done', () => {
     worldProgress('files', 0, 0);
     expect(fraction()).toBeLessThan(0.3);
+  });
+});
+
+describe('the door', () => {
+  it('stays shut until everything it waits for is in, however often one lets go', () => {
+    const [shelves, stage] = [holdDoor(), holdDoor()];
+    shelves();
+    shelves();
+    expect(doorHeld()).toBe(true);
+    stage();
+    expect(doorHeld()).toBe(false);
   });
 });

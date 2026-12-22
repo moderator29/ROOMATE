@@ -92,3 +92,25 @@ export function setWarming(on: boolean): void {
   waiting.clear();
   for (const take of due) take();
 }
+
+/*
+ * What the place cannot open without, beyond files: a shop's stock while its
+ * makers are fetched. Files stop being waited for after a few seconds; this
+ * is waited for until the warm-up gives up on the whole place.
+ */
+let doorHolds = 0;
+
+/** Keeps the door shut. Returns the release, which may be called twice. */
+export function holdDoor(): () => void {
+  let holding = true;
+  doorHolds += 1;
+  return () => {
+    if (!holding) return;
+    holding = false;
+    doorHolds -= 1;
+  };
+}
+
+export function doorHeld(): boolean {
+  return doorHolds > 0;
+}

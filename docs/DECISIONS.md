@@ -4367,3 +4367,11 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **Outdoors has its own framing**, as data per kind of place: a lower camera with the horizon about 35 to 40 percent from the top, settling along the street. Rooms keep theirs. The player's own drag always wins.
 - **Turning back on himself** he brakes, plants, then swings round (`MOVEMENT.pivot`); the speeds do not change.
 - **Coin gifts between players are hidden, not refused,** while sending Coin is off.
+
+### 22 December 2026, the shop's goods (lane `d22-goods`)
+
+- **The goods load with the shop.** Their makers, labels and tables are a chunk of their own (`scene/props/LateGoods.tsx`), and the place's door stays shut until they stand on the shelves (`holdDoor`, `perf/worldLoad.ts`). The till asks a bare list of ids (`props/goodsSale.ts`). `tools/guards/goodsLoadLate.test.ts` fails when anything on the way into the game reaches them.
+- **A paw's inputs are measured, never typed.** `pnpm goods:measure` reads where each good is taken and the solid the fingers stop at off the drawn model (`props/goodsHeld.ts`). A person says only which part is the handle (`HANDLE_AT`).
+- **Ink is always readable.** A label's paper is let down with white until it stands 3.6 to 1 from the ink, whatever colour the thing is.
+- **Held back from sale:** the fishing rod, the nail clippers and the small telescope, each with its reason in `GOODS_HELD_BACK`. A smaller range that is all right beats a full one with faults.
+- **The label sheet is 2048 px, not 1024** as first written, with room for 210 priced tickets in a session.

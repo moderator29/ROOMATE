@@ -2817,3 +2817,9 @@ The full list is `docs/recommendations/UPGRADES-22DEC.md`: 208 items by area, a 
 3. **Shelves that empty.** A bay drawn from stock counts, with gaps where the last one went and a ticket that says so. Adds life and a reason to come back tomorrow. Medium; the bay already lays out by facings.
 4. **A label a flatmate can write on.** The storage box says MINE or NOT YOURS; let the owner choose the word from a short list. Adds comedy between roommates. Small.
 5. **A goods stage in the pipeline.** `goods.html?view=sheet` shot on every pull request that touches a maker, so nobody ships a model unseen. Small.
+
+Round two (22 December 2026, lane `d22-goods`):
+
+1. **The shelf notices him.** The thing nearest his paw leans out a centimetre and its ticket tips up. Adds life to a shop and says what can be picked up without a prompt. Small.
+2. **Reduced to clear.** One faded good a day at the end of the bottom shelf, marked down by hand on a yellow ticket, with a dent. Adds a reason to look at every bay. Small, plus a price rule for commerce.
+3. **A flatmate's facing.** Each bay turns one thing the wrong way round, and tidying it earns a nod from the keeper. Adds a joke that is also a thing to do. Small.

@@ -315,8 +315,3 @@ export function fillPlanterSlot(slot: PlanterSlot, band: RecsClimateBand): Part[
   }
   return place(parts, slot.x, slot.y, slot.z, slot.rotY);
 }
-
-/** How many plants a slot holds in a band. Used by the test that no slot is left empty. */
-export function plantsInSlot(slot: PlanterSlot, band: RecsClimateBand): number {
-  return fillPlanterSlot(slot, band).filter((part) => part.tag === 'planter-plant').length;
-}

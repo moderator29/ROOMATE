@@ -67,11 +67,6 @@ export function pressInLift(id: string, stop: number): void {
   if (car !== undefined) car.state = liftCarCall(car.spec, car.state, stop);
 }
 
-/** Where a car is: its floor height, door openness and the stop it stands at or passed. */
-export function liftNow(id: string): LiftState | null {
-  return CARS.get(id)?.state ?? null;
-}
-
 /** How long a car waits idle before it answers the next pretend caller, s. */
 const IDLE_CALL = 6;
 /** Beyond this, metres, a lift is not heard. */

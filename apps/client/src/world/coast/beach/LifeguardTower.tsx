@@ -15,11 +15,6 @@ const TYPE = '"Baloo 2", "Nunito", system-ui, sans-serif';
 
 /** The ground under the tower, and the seat the lifeguard sits on. */
 export const TOWER_GROUND_Y = sandY(T.x, T.z);
-export const TOWER_SEAT = {
-  x: T.x,
-  y: TOWER_GROUND_Y + T.platformY + 0.45,
-  z: T.z - 0.55,
-} as const;
 
 function signTexture(): CanvasTexture | null {
   if (typeof document === 'undefined') return null;

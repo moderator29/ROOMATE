@@ -16,11 +16,6 @@ export function useWelcomeStep(): WelcomeStep | null {
   return nextWelcomeStep(welcome.done);
 }
 
-/** True once there is nothing left to teach. */
-export function useWelcomeFinished(): boolean {
-  return useWelcomeStep() === null;
-}
-
 /**
  * The step the flat should be teaching, or null.
  *

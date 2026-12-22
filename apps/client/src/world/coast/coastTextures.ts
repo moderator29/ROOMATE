@@ -112,59 +112,6 @@ function blotches(
   }
 }
 
-/** Aggregate: small light and dark stones pressed into a binder. */
-function aggregate(p: Pad, count: number, light: string, dark: string, salt: number): void {
-  const size = p.c.width;
-  for (let i = 0; i < count; i += 1) {
-    const x = hash2(i, 11, salt) * size;
-    const y = hash2(i, 12, salt) * p.c.height;
-    const r = 0.6 + hash2(i, 13, salt) * 1.8;
-    const lit = hash2(i, 14, salt) > 0.55;
-    p.g.fillStyle = lit ? light : dark;
-    p.g.beginPath();
-    p.g.ellipse(x, y, r, r * (0.6 + hash2(i, 15, salt) * 0.4), hash2(i, 16, salt) * 3, 0, 7);
-    p.g.fill();
-    p.h.fillStyle = lit ? '#a8a8a8' : '#6a6a6a';
-    p.h.beginPath();
-    p.h.arc(x, y, r, 0, 7);
-    p.h.fill();
-  }
-}
-
-/** Worn road asphalt: grey binder, aggregate, polished wheel paths, a few sealed cracks. 1 tile = 6 m. */
-export function asphaltSurface(): Surface | null {
-  const p = pad(1024);
-  if (p === null) return null;
-  const S = 1024;
-  p.g.fillStyle = '#5d6066';
-  p.g.fillRect(0, 0, S, S);
-  blotches(p.g, S, 26, (v) => (v > 0.5 ? 'rgba(120,124,130,0.35)' : 'rgba(40,42,46,0.3)'), 3);
-  aggregate(p, 9000, '#8d9096', '#3c3e42', 5);
-  /* Sealed cracks: dark, thin, wandering. */
-  p.g.strokeStyle = 'rgba(28,29,32,0.75)';
-  p.h.strokeStyle = '#4a4a4a';
-  for (let k = 0; k < 7; k += 1) {
-    let x = hash2(k, 21, 7) * S;
-    let y = hash2(k, 22, 7) * S;
-    p.g.lineWidth = 1.2 + hash2(k, 23, 7) * 1.6;
-    p.h.lineWidth = p.g.lineWidth;
-    p.g.beginPath();
-    p.h.beginPath();
-    p.g.moveTo(x, y);
-    p.h.moveTo(x, y);
-    for (let s = 0; s < 14; s += 1) {
-      x += (hash2(k, s, 31) - 0.5) * 60;
-      y += (hash2(k, s, 32) - 0.3) * 40;
-      p.g.lineTo(x, y);
-      p.h.lineTo(x, y);
-    }
-    p.g.stroke();
-    p.h.stroke();
-  }
-  tooth(p, 22, 60, 9);
-  return done(p);
-}
-
 /** Road paint, worn: white with the asphalt showing through. Drawn into a transparent tile. */
 export function paintTexture(colour: string): Texture | null {
   if (typeof document === 'undefined') return null;
@@ -270,54 +217,6 @@ export function ballastSurface(): Surface | null {
   return done(p);
 }
 
-/** Concrete: sleepers, the seawall, kerbs and cabinets' plinths. 1 tile = 2 m. */
-export function concreteSurface(base = '#a29d94'): Surface | null {
-  const p = pad(512);
-  if (p === null) return null;
-  const S = 512;
-  p.g.fillStyle = base;
-  p.g.fillRect(0, 0, S, S);
-  blotches(p.g, S, 22, (v) => (v > 0.5 ? 'rgba(255,250,240,0.18)' : 'rgba(60,56,50,0.16)'), 71);
-  for (let i = 0; i < 900; i += 1) {
-    const x = hash2(i, 1, 73) * S;
-    const y = hash2(i, 2, 73) * S;
-    p.g.fillStyle = hash2(i, 3, 73) > 0.5 ? 'rgba(70,66,60,0.5)' : 'rgba(230,226,218,0.4)';
-    p.g.fillRect(x, y, 1.5, 1.5);
-    p.h.fillStyle = '#5a5a5a';
-    p.h.fillRect(x, y, 1.5, 1.5);
-  }
-  tooth(p, 14, 26, 75);
-  return done(p);
-}
-
-/** The platform deck: blue-grey with a fine terrazzo fleck. 1 tile = 2 m. */
-export function platformSurface(): Surface | null {
-  const p = pad(512);
-  if (p === null) return null;
-  const S = 512;
-  p.g.fillStyle = '#7d8ea3';
-  p.g.fillRect(0, 0, S, S);
-  blotches(p.g, S, 18, (v) => (v > 0.5 ? 'rgba(200,214,230,0.22)' : 'rgba(60,72,90,0.18)'), 81);
-  for (let i = 0; i < 3200; i += 1) {
-    const x = hash2(i, 1, 83) * S;
-    const y = hash2(i, 2, 83) * S;
-    const v = hash2(i, 3, 83);
-    p.g.fillStyle = v > 0.7 ? '#e9edf2' : v > 0.35 ? '#56657a' : '#a9b6c6';
-    p.g.fillRect(x, y, 1 + v * 2, 1 + v * 2);
-  }
-  /* Slab joints every metre. */
-  p.g.fillStyle = 'rgba(55,64,78,0.55)';
-  p.h.fillStyle = '#555555';
-  for (const at of [0, S / 2]) {
-    p.g.fillRect(at, 0, 2, S);
-    p.g.fillRect(0, at, S, 2);
-    p.h.fillRect(at, 0, 2, S);
-    p.h.fillRect(0, at, S, 2);
-  }
-  tooth(p, 12, 20, 85);
-  return done(p);
-}
-
 /** Tactile warning strip: yellow, with rows of round blisters. 1 tile = 0.3 m square. */
 export function tactileSurface(): Surface | null {
   const p = pad(256);
@@ -373,25 +272,6 @@ export function gratingSurface(): Surface | null {
   p.g.fillRect(0, 0, S, 10);
   p.g.fillRect(0, S - 10, S, 10);
   tooth(p, 14, 20, 93);
-  return done(p);
-}
-
-/** Painted timber: posts, beams, fence boards. 1 tile = 1 m, grain along u. */
-export function timberSurface(base = '#6a4a32'): Surface | null {
-  const p = pad(256);
-  if (p === null) return null;
-  const S = 256;
-  p.g.fillStyle = base;
-  p.g.fillRect(0, 0, S, S);
-  for (let y = 0; y < S; y += 1) {
-    const v = Math.sin(y * 0.21 + Math.sin(y * 0.05) * 3) * 0.5 + hash2(0, y, 101) * 0.5;
-    p.g.fillStyle = v > 0.55 ? 'rgba(30,18,10,0.22)' : 'rgba(255,230,200,0.06)';
-    p.g.fillRect(0, y, S, 1);
-    const lift = Math.round(118 + v * 30);
-    p.h.fillStyle = `rgb(${lift},${lift},${lift})`;
-    p.h.fillRect(0, y, S, 1);
-  }
-  tooth(p, 10, 12, 103);
   return done(p);
 }
 

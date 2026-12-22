@@ -42,7 +42,6 @@ import { BufferBank } from './buffers.ts';
 import {
   busReadout,
   buildGraph,
-  duckHold,
   duckPulse,
   setBusLevels,
   type BusGraph,
@@ -1386,11 +1385,6 @@ export function musicWantedNow(): SoundId | null {
 /** A sound that lands as a moment (coins, a goal) ducks the music for it. */
 export function duckForSound(sound: SoundId): void {
   if (graph !== null && ACCENT_SOUNDS.includes(sound)) duckPulse(graph, AUDIO_DUCKING.accent);
-}
-
-/** Hold the mix down while a flatmate is speaking. */
-export function duckForVoice(speaking: boolean): void {
-  if (graph !== null) duckHold(graph, AUDIO_DUCKING.voice, speaking);
 }
 
 /* --------------------------------------------------------------- probe */

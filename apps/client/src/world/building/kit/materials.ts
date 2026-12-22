@@ -342,6 +342,3 @@ export function setKitTime(nightLevel: number, hourOfDay: number): void {
   hour.value = hourOfDay;
   daylight.value = 1 - nightLevel * 0.92;
 }
-
-/** Every family that needs the sky's reflection when the scene supplies none. */
-export const REFLECTIVE: readonly KitFamily[] = ['glass', 'metal', 'steel', 'water', 'far'];

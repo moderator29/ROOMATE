@@ -9,7 +9,6 @@
  */
 
 import {
-  INTERIORS,
   SEED_PLACES,
   counterpartOf,
   interiorAt,
@@ -27,9 +26,6 @@ import { buildingOnRow, streetDoorstep } from '../marketRow.ts';
 
 /** Built once. The world is data and it never changes while the tab is open. */
 export const WORLD = worldGraphFrom(SEED_PLACES);
-
-/** Every place the game can actually draw an interior for. */
-export const WALKABLE: readonly string[] = Object.keys(INTERIORS);
 
 /**
  * The doorstep a street portal comes out on.

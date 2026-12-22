@@ -4,7 +4,7 @@ import type { StillActor } from '../../../apps/client/src/stills/stillStage.ts';
 import { crane, glide, onHead, walk, type ActedShot } from '../shot.ts';
 
 /** The pavement outside the shops, and its height. */
-const PAVEMENT = { z: 19.9, y: 0.14 } as const;
+const PAVEMENT = { z: 18.85, y: 0.14 } as const;
 
 const NIGHT = {
   page: 'index.html',
@@ -21,10 +21,10 @@ export const ROW: readonly ActedShot[] = [
     at: (t) => {
       const s = walk(
         [
-          [-33.4, PAVEMENT.z],
+          [-34.3, PAVEMENT.z],
           [-22, PAVEMENT.z],
         ],
-        1.55,
+        1.2,
         t,
         -0.6,
       );
@@ -45,9 +45,9 @@ export const ROW: readonly ActedShot[] = [
         sun: { from: [58, 24], at: [-28, 0.5, 20], power: 3.2, color: '#ffc890', reach: 14 },
         /* Over the snow and down on its other side: first only the chair, then all of him. */
         cam: crane(
-          { pos: [s.x + 3.6, 1.75, 26.4], look: [s.x, 1.9, 19.9], fov: 20 },
+          { pos: [s.x + 3.6, 1.75, 26.4], look: [s.x, 1.9, 18.9], fov: 20 },
           [s.x + 3.8, 3.4, 23],
-          { pos: [s.x + 3.1, 1.15, 21.1], look: [s.x - 0.5, 0.95, 19.6], fov: 42 },
+          { pos: [s.x + 3.3, 1.55, 21.3], look: [s.x + 0.15, 1.02, 18.7], fov: 42 },
           t,
           1.1,
           3.1,
@@ -60,18 +60,18 @@ export const ROW: readonly ActedShot[] = [
           him,
           {
             id: 'shopkeeper',
-            x: -30.1,
+            x: -29.5,
             y: PAVEMENT.y,
-            z: 18.3,
+            z: 17.95,
             facing: 25,
             face: 'surprised',
             look: seen,
           },
           {
             id: 'nurse',
-            x: -28.9,
+            x: -27.9,
             y: PAVEMENT.y,
-            z: 18.2,
+            z: 17.95,
             facing: -15,
             face: t < 2.6 ? 'gasp' : 'giggle',
             look: seen,

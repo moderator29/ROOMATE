@@ -12,8 +12,9 @@ Merge order agreed with the lead: districts, map, drive, nav, then the HUD's lin
 | ----------- | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | `49b218d25` | Prints on his own stride, ways that end at the door or the counter                | full unit suite: 8014 passed, 3 failed, all three want pictures that are missing from my sparse checkout |
 | `50f4ce5fb` | The map is painted past the edge of a place; a new way is remarked on once a trip | typecheck 0, guide and map tests 61 of 61                                                                |
-| `212674e9d` | A shop's way ends at its counter's own customer spot                              | with the unfinished work on top, see below                                                               |
-| last        | `UNFINISHED`: the lane-wide light, metres under the pin                           | see below                                                                                                |
+| `212674e9d` | A shop's way ends at its counter's own customer spot                              | with the next two on top                                                                                 |
+| `557349bf0` | `tools/dev/film-nav.ts`                                                           | typecheck and lint; never run                                                                            |
+| `3053130e1` | `UNFINISHED`: the lane-wide light, metres under the pin                           | typecheck 0, lint 0 on these files, guide and map tests 62 of 62; no full suite                          |
 
 The branch holds base `ff6dd6d0f` and `t23-map` `697926cd2`. Not run at any point: browser specs, a build, `pnpm perf:shaders`, a phone.
 

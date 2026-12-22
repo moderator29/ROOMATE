@@ -6,18 +6,72 @@
 
 /** The thumb stick on the glass. */
 export const STICK = {
-  /** Travel of the knob from where the thumb landed, in pixels, for full tilt. */
+  /** Travel of the knob from the stick's centre, in pixels, for full tilt. */
   radiusPx: 38,
+  /** How wide the knob is. The pad is drawn to hold it at full tilt. */
+  knobPx: 46,
   /**
-   * The share of that travel a thumb may wander before he moves at all. A
-   * thumb resting on glass shifts three to five pixels without meaning to.
+   * How far a thumb may wander before he moves at all. A thumb resting on
+   * glass shifts three to five pixels without meaning to, whatever the size
+   * of the stick, so this is never less than so many pixels.
    */
-  deadZone: 0.16,
-  /** Full tilt is reached this far out, so the last pixels are not a strain. */
-  fullAt: 0.96,
-  /** Above 1 the middle of the travel is gentler: a slow walk is easy to hold. */
-  curve: 1.3,
+  deadPx: 5.2,
+  /** Once running he keeps running down to this tilt, so the edge never chatters. */
+  runKeepTilt: 0.8,
+  /**
+   * A thumb landing this close to the edge of the glass cannot push the whole
+   * travel towards it, so the travel shortens to the room there is, but never
+   * under this many pixels.
+   */
+  edgeRadiusPx: 22,
+  /** A press this near a button was meant for the button, so the stick stays out of it. */
+  clearOfKeysPx: 12,
 } as const;
+
+/**
+ * How the stick stands on the glass. Move: under the thumb, and it follows.
+ * Fixed: in its corner. Off: never drawn, and works as Move does.
+ */
+export const STICK_MODES = ['move', 'fixed', 'off'] as const;
+export type StickMode = (typeof STICK_MODES)[number];
+
+export const STICK_SIZES = ['small', 'medium', 'large'] as const;
+export type StickSize = (typeof STICK_SIZES)[number];
+
+/** Each size, as a share of the numbers in `STICK`. */
+export const STICK_SCALE: Readonly<Record<StickSize, number>> = {
+  small: 0.84,
+  medium: 1,
+  large: 1.24,
+};
+
+export const STICK_LOOKS = ['faint', 'clear', 'bold'] as const;
+export type StickLook = (typeof STICK_LOOKS)[number];
+
+/** How solid the stick is drawn, waiting and held: 0 is not there, 1 is solid. */
+export const STICK_STRENGTH: Readonly<
+  Record<StickLook, { readonly rest: number; readonly held: number }>
+> = {
+  faint: { rest: 0.28, held: 0.5 },
+  clear: { rest: 0.55, held: 0.85 },
+  bold: { rest: 0.85, held: 1 },
+};
+
+export const STICK_FEELS = ['gentle', 'even', 'quick'] as const;
+export type StickFeel = (typeof STICK_FEELS)[number];
+
+/**
+ * What a push of the thumb is worth. `deadZone` and `fullAt` are shares of
+ * the travel: nothing before the first, full tilt from the second. Above 1
+ * the curve makes the middle gentler, so a slow walk is easy to hold.
+ */
+export const STICK_SHAPES: Readonly<
+  Record<StickFeel, { readonly deadZone: number; readonly fullAt: number; readonly curve: number }>
+> = {
+  gentle: { deadZone: 0.17, fullAt: 1, curve: 1.6 },
+  even: { deadZone: 0.14, fullAt: 0.92, curve: 1.2 },
+  quick: { deadZone: 0.14, fullAt: 0.74, curve: 1 },
+};
 
 /** A gamepad, read through the browser's standard layout. */
 export const GAMEPAD = {

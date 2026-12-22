@@ -19,6 +19,12 @@
   gap: 10px;
 }
 
+/* The stick is on the right: the keys keep to the other thumb. */
+html[data-stick='right'] .net-actions {
+  right: auto;
+  left: calc(env(safe-area-inset-left, 0px) + 16px);
+}
+
 /* Under an open side sheet: the sheet is the thing being used now. */
 .net-actions--under {
   z-index: 30;

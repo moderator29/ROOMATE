@@ -1,8 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { MOVEMENT, STICK } from '@roomate/content';
-import { padCentre, shapePush, StickMachine, STICK_REST } from './stick.ts';
+import {
+  MOVEMENT,
+  STICK,
+  STICK_FEELS,
+  STICK_SCALE,
+  STICK_SHAPES,
+  STICK_SIZES,
+} from '@roomate/content';
+import { nearAny, shapePush, StickMachine, STICK_REST } from './stick.ts';
 
 const R = STICK.radiusPx;
+const EVEN = STICK_SHAPES.even;
 const thumb = { id: 7, x: 100, y: 600, kind: 'touch', primary: true } as const;
 
 /** A stick with a thumb down and pushed `dx`, `dy` pixels from where it landed. */
@@ -15,7 +23,7 @@ function pushed(dx: number, dy: number): StickMachine {
 
 describe('the push a thumb makes', () => {
   it('is nothing inside the dead zone, in any direction', () => {
-    const edge = STICK.deadZone * 0.99;
+    const edge = EVEN.deadZone * 0.99;
     for (let step = 0; step < 16; step += 1) {
       const angle = (step / 16) * Math.PI * 2;
       expect(shapePush(Math.cos(angle) * edge, Math.sin(angle) * edge)).toBe(STICK_REST);
@@ -23,13 +31,13 @@ describe('the push a thumb makes', () => {
   });
 
   it('starts from a crawl just outside the dead zone, not from a jump', () => {
-    const push = shapePush(STICK.deadZone + 0.02, 0);
+    const push = shapePush(EVEN.deadZone + 0.02, 0);
     expect(push.x).toBeGreaterThan(0);
     expect(push.x).toBeLessThan(0.05);
   });
 
   it('reaches full tilt before the end of the travel and never passes it', () => {
-    expect(Math.hypot(shapePush(0, -STICK.fullAt).x, shapePush(0, -STICK.fullAt).z)).toBeCloseTo(1);
+    expect(Math.hypot(shapePush(0, -EVEN.fullAt).x, shapePush(0, -EVEN.fullAt).z)).toBeCloseTo(1);
     const over = shapePush(3, 4);
     expect(Math.hypot(over.x, over.z)).toBeCloseTo(1);
   });
@@ -124,15 +132,165 @@ describe('the stick is at rest unless one live pointer holds it', () => {
   });
 });
 
-describe('where the pad is drawn', () => {
-  it('is under the thumb when there is room', () => {
-    expect(padCentre(150, 300, 122)).toBe(150);
+describe('a stick that follows the thumb', () => {
+  it('stands under the thumb and stays there inside the rim', () => {
+    expect(pushed(0, 0).centre).toEqual({ x: thumb.x, y: thumb.y });
+    expect(pushed(R - 1, 0).centre).toEqual({ x: thumb.x, y: thumb.y });
   });
-  it('is held inside the zone near an edge', () => {
-    expect(padCentre(4, 300, 122)).toBe(61);
-    expect(padCentre(298, 300, 122)).toBe(239);
+
+  it('comes along behind the thumb, never more than one travel away', () => {
+    const { centre } = pushed(200, 0);
+    expect(centre.x).toBeCloseTo(thumb.x + 200 - R);
+    expect(centre.y).toBeCloseTo(thumb.y);
+    const slant = pushed(300, -400);
+    expect(Math.hypot(thumb.x + 300 - slant.centre.x, thumb.y - 400 - slant.centre.y)).toBeCloseTo(
+      R,
+    );
   });
-  it('is the middle of a zone narrower than the pad', () => {
-    expect(padCentre(90, 97, 122)).toBe(48.5);
+
+  it('gives full speed at the rim and no more for a longer stretch', () => {
+    expect(pushed(R, 0).vector.x).toBeCloseTo(1);
+    expect(pushed(400, 0).vector.x).toBeCloseTo(1);
+  });
+
+  it('answers a turn back at once, however far past the rim the thumb went', () => {
+    const stick = pushed(300, 0);
+    /* Twelve pixels back he has slowed; the old stick was still flat out 262 px later. */
+    stick.move(thumb.id, thumb.x + 288, thumb.y);
+    expect(stick.vector.x).toBeLessThan(0.7);
+    expect(stick.vector.run).toBe(false);
+    /* One travel and a little back he already walks the other way. */
+    stick.move(thumb.id, thumb.x + 300 - R - 12, thumb.y);
+    expect(stick.vector.x).toBeLessThan(0);
+    /* Two travels back he runs. */
+    stick.move(thumb.id, thumb.x + 300 - 2 * R, thumb.y);
+    expect(stick.vector.x).toBeCloseTo(-1);
+    expect(stick.vector.run).toBe(true);
+  });
+
+  it('starts the next press from the thumb, not from where it was towed', () => {
+    const stick = pushed(300, 0);
+    stick.release(thumb.id);
+    stick.press({ ...thumb, x: 40, y: 700 });
+    expect(stick.centre).toEqual({ x: 40, y: 700 });
+    expect(stick.vector).toBe(STICK_REST);
+  });
+});
+
+describe('a stick near the edge of the glass', () => {
+  function atEdge(room: number): StickMachine {
+    const stick = new StickMachine();
+    stick.press({ ...thumb, x: room, room });
+    return stick;
+  }
+
+  it('reaches full speed towards the edge in the room there is', () => {
+    const stick = atEdge(26);
+    stick.move(thumb.id, 0, thumb.y);
+    expect(stick.vector.x).toBeCloseTo(-1);
+    expect(stick.vector.run).toBe(true);
+  });
+
+  it('is still at rest as it lands, and for a thumb that trembles', () => {
+    const stick = atEdge(4);
+    expect(stick.vector).toBe(STICK_REST);
+    stick.move(thumb.id, 4 + 4, thumb.y + 3);
+    expect(stick.vector).toBe(STICK_REST);
+  });
+
+  it('keeps its whole travel anywhere else', () => {
+    const stick = atEdge(300);
+    stick.move(thumb.id, 300 + 26, thumb.y);
+    expect(stick.vector.run).toBe(false);
+  });
+});
+
+describe('a fixed stick', () => {
+  const centre = { x: 80, y: 760 };
+  function fixed(x: number, y: number): StickMachine {
+    const stick = new StickMachine();
+    stick.press({ ...thumb, x, y, centre });
+    return stick;
+  }
+
+  it('reads the press from its own centre', () => {
+    expect(fixed(80, 760).vector).toBe(STICK_REST);
+    expect(fixed(80 + R, 760).vector.x).toBeCloseTo(1);
+    expect(fixed(80, 760 - R).vector.z).toBeCloseTo(-1);
+  });
+
+  it('never moves its centre, and holds the knob on the rim', () => {
+    const stick = fixed(80, 760);
+    stick.move(thumb.id, 380, 760);
+    expect(stick.centre).toEqual(centre);
+    expect(stick.knob).toEqual({ x: R, y: 0 });
+    expect(stick.vector.x).toBeCloseTo(1);
+  });
+
+  it('comes to rest when the thumb lifts away from the centre', () => {
+    const stick = fixed(80 + R, 760);
+    stick.release(thumb.id);
+    expect(stick.vector).toBe(STICK_REST);
+    expect(stick.knob).toEqual({ x: 0, y: 0 });
+  });
+});
+
+describe('the edge of a run', () => {
+  it('does not flick between a walk and a run under a thumb held on it', () => {
+    const stick = pushed(R, 0);
+    const edge = R * 0.8;
+    let changes = 0;
+    let was = stick.vector.run;
+    for (let step = 0; step < 40; step += 1) {
+      stick.move(thumb.id, thumb.x + edge + (step % 2 === 0 ? 1 : -1), thumb.y);
+      if (stick.vector.run !== was) changes += 1;
+      was = stick.vector.run;
+    }
+    expect(changes).toBeLessThanOrEqual(1);
+  });
+
+  it('is a walk again well before he stands still', () => {
+    const stick = pushed(R, 0);
+    stick.move(thumb.id, thumb.x + R * 0.6, thumb.y);
+    expect(stick.vector.run).toBe(false);
+    expect(stick.vector.x).toBeGreaterThan(0);
+  });
+});
+
+describe('the sizes and the feels', () => {
+  it('all rest under a trembling thumb and all run at the rim', () => {
+    for (const size of STICK_SIZES) {
+      for (const feel of STICK_FEELS) {
+        const radius = R * STICK_SCALE[size];
+        const stick = new StickMachine({ radius, shape: STICK_SHAPES[feel] });
+        stick.press(thumb);
+        stick.move(thumb.id, thumb.x + 4, thumb.y + 3);
+        expect(stick.vector, `${size} ${feel} trembling`).toBe(STICK_REST);
+        stick.move(thumb.id, thumb.x + radius, thumb.y);
+        expect(stick.vector.run, `${size} ${feel} at the rim`).toBe(true);
+      }
+    }
+  });
+
+  it('gives more for the same push the quicker it is set', () => {
+    const at = (feel: 'gentle' | 'even' | 'quick'): number =>
+      shapePush(0.6, 0, STICK_SHAPES[feel]).x;
+    expect(at('gentle')).toBeLessThan(at('even'));
+    expect(at('even')).toBeLessThan(at('quick'));
+  });
+});
+
+describe('a press by a button', () => {
+  const key = { left: 100, right: 150, top: 600, bottom: 650 };
+  it('is the button within the clear distance, on every side and corner', () => {
+    expect(nearAny(125, 625, [key], 12)).toBe(true);
+    expect(nearAny(90, 625, [key], 12)).toBe(true);
+    expect(nearAny(125, 661, [key], 12)).toBe(true);
+    expect(nearAny(158, 658, [key], 12)).toBe(true);
+  });
+  it('is the stick past it, and by a button that has no size', () => {
+    expect(nearAny(87, 625, [key], 12)).toBe(false);
+    expect(nearAny(160, 660, [key], 12)).toBe(false);
+    expect(nearAny(100, 600, [{ left: 100, right: 100, top: 600, bottom: 600 }], 12)).toBe(false);
   });
 });

@@ -107,6 +107,18 @@ describe('reading an older or damaged save', () => {
     expect(profile.stats.daysSurvived).toBe(3);
   });
 
+  it('gives a player from before the stick had settings one that follows his thumb', () => {
+    expect(GOOD.settings).not.toHaveProperty('stickMode');
+    expect(parseProfile(GOOD).settings).toMatchObject({
+      stickMode: 'move',
+      stickSize: 'medium',
+      stickLook: 'clear',
+      stickFeel: 'even',
+    });
+    const odd = { ...GOOD, settings: { ...GOOD.settings, stickMode: 'sideways' } };
+    expect(parseProfile(odd).settings.stickMode).toBe('move');
+  });
+
   it('fills in a field an older build never wrote', () => {
     const { welcome, ...older } = GOOD;
     expect(welcome).toBeDefined();

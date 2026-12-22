@@ -276,7 +276,6 @@ export function FlatGame({
   const playerIn = usePlayerIn(true);
   useEffect(() => (playerIn ? warmStreet() : undefined), [playerIn]);
   // Which thumb steers, from the player's own settings.
-  const stickSide = useProfile((s) => s.settings.stickSide);
 
   const place = usePlace((s) => s.place);
   const landing = usePlace((s) => s.landing);
@@ -1123,7 +1122,7 @@ export function FlatGame({
           )}
         </Live>
         {/* On a train or a flight there is nowhere to walk. */}
-        {showcaseOn || carried ? null : <Joystick onChange={input.setStick} side={stickSide} />}
+        {showcaseOn || carried ? null : <Joystick onChange={input.setStick} />}
         {inFlat ? <ShowcaseOverlay /> : null}
         <PlayNetBar selfAt={focus} />
         <ContextTheme />

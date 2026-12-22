@@ -1,0 +1,38 @@
+diff --git a/packages/content/src/city/grocer.ts b/packages/content/src/city/grocer.ts
+index 06257f6c7..f35576962 100644
+--- a/packages/content/src/city/grocer.ts
++++ b/packages/content/src/city/grocer.ts
+@@ -187,7 +187,7 @@ const FITTINGS: readonly InteriorObjectDef[] = [
+     rotation: 0,
+     solid: true,
+     // The raccoon's side of the counter: a pace off it, looking across.
+-    interactAt: { x: 9.4, z: 2.6, facing: 90 },
++    interactAt: { x: 5, z: 1.5, facing: 180 },
+   },
+   {
+     id: 'grocer-till-bowl',
+@@ -340,7 +340,23 @@ export const GREEN_CRATE: InteriorDef = {
+   cellSize: 0.25,
+   rooms: ROOMS,
+   walls: WALLS,
+-  objects: [...shelving(), ...goods(VENUE === undefined ? [] : venueStock(VENUE)), ...FITTINGS],
++  objects: [
++    ...(['general', 'kitchen', 'bath', 'plants', 'tools'] as const).map(
++      (bay, i): InteriorObjectDef => ({
++        id: `bay-${bay}`,
++        kind: `goods-bay-${bay}`,
++        room: 'shop',
++        x: 1.4 + i * 1.8,
++        z: 0.32,
++        width: 1.8,
++        depth: 0.4,
++        height: 1.54,
++        rotation: 0,
++        solid: true,
++      }),
++    ),
++    ...FITTINGS.filter(({ id }) => id !== 'grocer-window'),
++  ],
+   /* Just inside the door, looking into the shop. Arrival is the place's. */
+   spawnPoints: [{ x: 5.2, z: 8.2 }],
+ };

@@ -60,6 +60,40 @@ No bay yet for Tumble Box (toys) or Full Stretch (sport): the goods exist (`hobb
 
 Each shadow-casting surface is drawn once more into the shadow map. Sizes to plan with: a whole interior is at most 300,000 triangles and a view 150 calls, so one near bay and the rest light.
 
+## The shop frame, and its patch
+
+`docs/screens/d22-goods/game-shop-shelf-390x844.jpg` is the Green Crate with five light bays. The whole view is 33 calls and 163,245 triangles. It needs an edit to `packages/content/src/city/grocer.ts`, which is not this lane's file (`docs/TODO.md` gives the Green Crate to Lane 11, the shop interiors). The exact lines are in `d22-goods-shop-frame.patch`: `git apply docs/team/handoff/d22-goods-shop-frame.patch`.
+
+Do not ship it as it is. It takes the food off the shelves and the window off the wall, and the changed `interactAt` was only to stand him at the shelf for the picture: leave out that line and the till keeps its place. The till does not sell these goods yet, and the tickets show the catalogue's price, not this shop's 0.94.
+
+**How the shop should place them:** two bays back to back as an aisle 1.6 m inside the door, a third as its end display facing the door, and the till beside it, so he walks in with goods within 2 m of him on both sides.
+
+## Shop fronts: one row, not a bay
+
+A light bay is too heavy for a mall front or a Market Row room. What fits is one row of light goods (300 triangles or fewer each, 183 on average) on the front's own shelf, with no fixture and no tickets. The counts below are the goods' real light triangles, laid end to end with 0.12 m between, over both windows (4.2 m; Fullbar 11.7 m) or the back shelf.
+
+| Front                      | Now    | One row of goods | Triangles |
+| -------------------------- | ------ | ---------------- | --------- |
+| Fullbar                    | 528    | 28               | 5,358     |
+| Callbox                    | 828    | 14               | 2,214     |
+| Late Bloom                 | 996    | 11               | 3,016     |
+| Tumble Box                 | 2,568  | 12               | 2,671     |
+| Well Kept                  | 4,500  | 17               | 2,222     |
+| Velvet Hour                | 7,008  | 17               | 2,070     |
+| Dog-Ear Books              | 7,500  | 12               | 2,172     |
+| Still Open                 | 3,930  | 14               | 2,294     |
+| The Late Shelf, back shelf | room's | 26               | 2,733     |
+| Half Moon Books, back      | room's | 35               | 5,820     |
+| Second Thread, back        | room's | 17               | 2,849     |
+| The Copper Kettle, back    | room's | 27               | 7,441     |
+
+- Well Kept, Velvet Hour, Dog-Ear Books and Still Open come out lighter than what they replace.
+- To ask for: Fullbar 2,700 (14 goods, every second place), Callbox 2,200, Late Bloom 3,000, Tumble Box 2,700.
+- Glint Case, Off The Rail and Mirror Test: nothing here suits them. There is no jewellery and no clothing in these goods.
+- The Copper Kettle is over what its room can take: use the mugs, plates and kettle on a third of the shelf, about 2,500.
+- Calls: the goods share one label sheet and the game's painted surfaces, but a joined set is still up to five meshes. It adds no calls only if its parts go into the front's own merge, which `placeParts` and `paintParts` allow; the printed labels are one call for the whole floor.
+- Not built: `stockParts` lays whole bays. A front needs a one-row version of it.
+
 ## For commerce
 
 1. `packages/content/src/art.ts`, the last line of `hasArt`: `return fitToSell(itemId) || hasGoodsModel(itemId);`

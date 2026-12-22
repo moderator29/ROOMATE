@@ -51,7 +51,8 @@ export function Festoons({ night }: { readonly night: number }): React.JSX.Eleme
     /* Lights, not surfaces: snow does not lie on a lit bulb. */
     material.userData.roomateSnow = true;
     const mesh = new InstancedMesh(
-      new IcosahedronGeometry(FESTOONS.bulbM, 1),
+      /* Unlit, so only its outline shows, and that is a few pixels across. */
+      new IcosahedronGeometry(FESTOONS.bulbM, 0),
       material,
       bulbs.length,
     );

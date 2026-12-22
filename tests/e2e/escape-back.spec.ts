@@ -100,11 +100,10 @@ test.describe('Escape on a keyboard', () => {
     /* The bag starts empty, so the sheet needs something to open on. A
      * basket, bought the way a player buys one, then on to the Bag from the
      * Shop so history holds the Shop behind it. */
-    await page.getByRole('tab', { name: 'All' }).click();
+    await page.getByRole('tab', { name: 'For the flat' }).click();
     await page.getByTestId('shop-buy-laundry-basket').click();
     await page.getByTestId('shop-confirm').click();
-    await page.getByTestId('shop-receipt-keep').click();
-    await expect(page.getByTestId('shop-receipt')).toBeHidden();
+    await expect(page.getByTestId('shop-receipt-place')).toBeVisible();
     await page.getByTestId('shop-to-bag').click();
     await expect(page.getByTestId('inventory-screen')).toBeVisible({ timeout: 10_000 });
 

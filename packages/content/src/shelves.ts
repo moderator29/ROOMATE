@@ -112,9 +112,6 @@ export function foldThin<T>(
   return folded;
 }
 
-/** What the shop says when every shelf is showing. */
-export const SHOP_LINE = 'Real things for a real flat. Rent not included.';
-
 /** Every shelf with something on it, cheapest first within a shelf. */
 export function shopShelves(characterId?: string): readonly Shelf[] {
   const placed = new Map<string, ShelfId>();

@@ -147,6 +147,20 @@
   white-space: nowrap;
 }
 
+/* His already: a mark on the ticket's corner. */
+.owned {
+  position: absolute;
+  top: -6px;
+  right: -2px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--rm-r-round);
+  background: var(--rm-ok);
+  color: var(--rm-on-fill);
+}
+
 .cost {
   display: flex;
   align-items: center;

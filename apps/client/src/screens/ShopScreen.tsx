@@ -52,6 +52,9 @@ import styles from './shop/shop.module.css';
 /** How long what he says stays up. */
 const SAID_MS = 5_200;
 
+/** Page pixels across from which a shelf holds more than a phone's three. */
+const WIDE_FROM = 600;
+
 /** The thing just sold, while it is in the air. */
 interface Flight {
   readonly picture: string;
@@ -91,13 +94,17 @@ export function ShopScreen(): React.JSX.Element {
   /* Worked out when he walks in and when the tab turns, not under his thumb
      each time a coin moves: a shelf must not shuffle as he reaches for it. */
   const cameWith = useRef({ hunger, coinsMinor });
+  const [board] = useState(() =>
+    window.innerWidth < WIDE_FROM ? SHOP_COUNTER.firstShelf : SHOP_COUNTER.firstShelfWide,
+  );
   const now = useMemo(
     () =>
       needsNow(
         stock.flatMap((shelf) => shelf.items),
         cameWith.current,
+        board,
       ),
-    [stock],
+    [stock, board],
   );
   const shelves = useMemo<readonly ShelfOfGoods[]>(() => {
     const open = stock.find((shelf) => shelf.id === tab);
@@ -405,10 +412,6 @@ export function ShopScreen(): React.JSX.Element {
           setTill(null);
           if (on.ok) go('wardrobe');
           else pushToast(on.reason, 'warning');
-        }}
-        onPlace={() => {
-          setTill(null);
-          go('place');
         }}
         onSee={() => {
           setTill(null);

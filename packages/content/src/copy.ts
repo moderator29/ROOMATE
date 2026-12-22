@@ -22,6 +22,7 @@ export const SHELL_COPY = {
   'boot.label.nearly': 'Nearly there',
   'boot.label.ready': 'Ready',
   'boot.label.slow': 'A slow line tonight. Still coming.',
+  'arrival.stuck.line': 'This door is stuck. Our fault, not yours.',
   'boot.aria.loading': 'Loading',
   'nav.back': 'Go back',
 
@@ -547,7 +548,6 @@ export const SHELL_COPY = {
   'flat.pockets.title': 'In your pockets',
   'flat.pockets.use': 'Use',
   'flat.pockets.empty': 'Nothing to use. The shop is on the home screen.',
-  'shop.filter.all': 'All',
   'shop.receipt.paid': 'Paid',
   'shop.count.n': '{count} things on the shelves',
 
@@ -679,7 +679,6 @@ export const SHELL_COPY = {
   'shop.counter': 'On the counter',
   'shop.toBag': 'Your things',
   'shop.card.short': 'Need {amount} more',
-  'shop.fills': 'Fills {amount}',
   'purse.offline': 'Not connected. Nothing was charged.',
   'purse.device.notice': 'Saved on this device',
   'shop.fail.unsaved': 'This device would not save it. Nothing was charged.',
@@ -715,6 +714,7 @@ export const SHELL_COPY = {
    * because they are not visible on the page, and which a screen reader
    * reads out in English to a player using the game in any other language.
    */
+  'brand.name': 'ROOMATE',
   'kit.wordmark.full': 'ROOMATE, Life in the Trenches',
   'kit.wordmark.tagline': 'Life in the Trenches',
   'kit.sheet.close': 'Close',

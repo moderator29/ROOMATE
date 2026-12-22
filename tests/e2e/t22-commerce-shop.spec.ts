@@ -103,14 +103,14 @@ for (const [width, height] of SIZES) {
       await page.getByTestId('shop-buy-tinned-fish').click();
       for (let at = 0; at < 6; at += 1) await shoot(`tap-${String(at)}`);
       /* Held still from its first moment, so a software-drawn frame catches the flight. */
-      await page.evaluate(() => {
+      await page.evaluate(`{
         const play = Element.prototype.animate;
-        Element.prototype.animate = function held(this: Element, ...asked) {
+        Element.prototype.animate = function (...asked) {
           const one = play.apply(this, asked);
           if (this.getAttribute('data-testid') === 'shop-flight') one.pause();
           return one;
         };
-      });
+      }`);
       await page.getByTestId('shop-confirm').click();
       const flight = page.getByTestId('shop-flight');
       await expect(flight).toBeAttached();
@@ -136,3 +136,45 @@ for (const [width, height] of SIZES) {
     expect(errors, errors.join(' | ')).toEqual([]);
   });
 }
+
+test('nothing leaves the counter until the purse has said yes, and a refusal moves nothing', async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== 'phone-upright', 'Once.');
+  test.setTimeout(150_000);
+  await openShop(page);
+  /* A device that will not save: the purse says no. */
+  await page.evaluate(`{
+    const keep = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === 'roomate.things.v1' && !window.allowed) throw new Error('full');
+      keep.call(this, key, value);
+    };
+  }`);
+  await page.getByTestId('shop-confirm').click();
+  await expect(page.getByTestId('shop-till-failure')).toBeVisible();
+  await expect(page.getByTestId('shop-confirm')).toHaveText('Try again');
+  await expect(page.getByTestId('shop-purse')).toHaveText('42');
+  await expect(page.getByTestId('shop-flight')).toHaveCount(0);
+
+  /* The same press again, once it will: one charge, and the purse counts down. */
+  await page.evaluate(() => {
+    Object.assign(window, { allowed: true });
+  });
+  await page.getByTestId('shop-confirm').click();
+  await expect(page.getByTestId('shop-purse')).toHaveText('7');
+  await expect(page.getByTestId('shop-held')).toHaveText('1 in your bag');
+  await expect(page.getByTestId('shop-till-failure')).toHaveCount(0);
+  await expect(page.getByTestId('shop-flight')).toHaveCount(0, { timeout: SLOW });
+});
+
+test('with less motion asked for, the shop is still and still sells', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone-upright', 'Once.');
+  test.setTimeout(150_000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openShop(page);
+  await page.getByTestId('shop-confirm').click();
+  await expect(page.getByTestId('shop-purse')).toHaveText('7');
+  await expect(page.getByTestId('shop-held')).toHaveText('1 in your bag');
+  await expect(page.getByTestId('shop-flight')).toHaveCount(0, { timeout: SLOW });
+});

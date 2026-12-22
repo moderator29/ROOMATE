@@ -8,7 +8,8 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { formatCoinsFull, t, type Buyable } from '@roomate/content';
-import { Price } from '../../kit/index.ts';
+import { Icon, Price } from '../../kit/index.ts';
+import { BadgeCheck } from '../../ui/icons/index.ts';
 import { cx } from '../../ui/cx.ts';
 import { vars } from '../../ui/style.ts';
 import {
@@ -110,6 +111,11 @@ function Good({
           )}
         </span>
         <span className={cx(styles.ticket, short && styles.beyond)}>
+          {owned ? (
+            <span className={styles.owned} title={t('shop.owned')}>
+              <Icon icon={BadgeCheck} size="s" />
+            </span>
+          ) : null}
           <span className={styles.goodName}>{item.name}</span>
           <span className={styles.cost}>
             <Price amountMinor={priceMinor} size="s" />

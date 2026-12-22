@@ -72,6 +72,14 @@
   animation: hush var(--rm-dur-exit) var(--rm-ease-in) both;
 }
 
+/* Room to spare: the words stand beside him, not across the shop from him. */
+@media (min-width: 600px) and (orientation: portrait) {
+  .bubble {
+    right: auto;
+    left: 57%;
+  }
+}
+
 /* The near edge of the counter: his side is wood, the player's is paper. */
 .panel {
   position: relative;

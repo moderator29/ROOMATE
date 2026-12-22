@@ -386,12 +386,12 @@ function Light(): React.JSX.Element {
         color={SHOP_KEY.colour}
         intensity={SHOP_KEY.intensity}
         castShadow
-        shadow-mapSize={[1024, 1024]}
+        shadow-mapSize={[2048, 1024]}
         shadow-bias={-0.0006}
         shadow-normalBias={0.012}
         shadow-radius={5}
-        shadow-camera-left={-1.3}
-        shadow-camera-right={1.3}
+        shadow-camera-left={-2.4}
+        shadow-camera-right={2.4}
         shadow-camera-top={1.1}
         shadow-camera-bottom={-0.8}
         shadow-camera-near={0.5}

@@ -10,8 +10,9 @@
 export const SHOP_COUNTER = {
   /** Under this much hunger (100 is full) the first shelf is what fills him. */
   hungryBelow: 60,
-  /** How many things stand on that first shelf. */
+  /** How many things stand on that first shelf: one board of a phone, and of anything wider. */
   firstShelf: 3,
+  firstShelfWide: 6,
   /** Metres the biggest thing on the counter may be; furniture is shown as a model of itself. */
   largestOnCounter: 0.3,
   /** How long, after a purchase, a second tap is taken for the first one's. */
@@ -25,7 +26,7 @@ export const SHOP_COUNTER = {
 
 /** What the keeper says, twelve words or fewer, read and never voiced. */
 export const KEEPER_LINES = {
-  hungry: 'You look hungry. First shelf. Do not argue.',
+  hungry: 'Hungry? First shelf. Do not argue.',
   fed: 'You look fed. Suspicious, but welcome.',
   scaleModel: 'Real one is bigger. Mostly.',
   short: 'Good taste. Come back with {amount} more.',

@@ -1,15 +1,26 @@
 /**
  * An amount of money, drawn the one way.
  *
- * The gold mark and a number, never a currency symbol: ROOMATE's Coin is
+ * The kit's one coin and a number, never a currency symbol: ROOMATE's Coin is
  * invented so the game reads the same in every country. Every figure on a
  * money screen goes through here, so the mark, the size and the formatting
  * can only ever agree with each other.
  */
 
 import { formatCoins, formatCoinsFull } from '@roomate/content';
+import { Coin } from '../../kit/index.ts';
 import { cx } from '../../ui/index.ts';
+import { vars } from '../../ui/style.ts';
 import styles from './coins.module.css';
+
+/** The kit's coin on its own, this many pixels across: beside a figure a screen sets itself. */
+export function CoinMark({ size }: { readonly size: number }): React.JSX.Element {
+  return (
+    <span className={styles.mark} style={vars({ '--rm-coin': `${String(size)}px` })}>
+      <Coin />
+    </span>
+  );
+}
 
 export type CoinsSize = 'hero' | 'row' | 'small';
 
@@ -23,8 +34,6 @@ export interface CoinsProps {
   readonly testId?: string;
 }
 
-const MARK: Readonly<Record<CoinsSize, number>> = { hero: 34, row: 18, small: 15 };
-
 export function Coins({
   amountMinor,
   size = 'row',
@@ -32,13 +41,12 @@ export function Coins({
   sign,
   testId,
 }: CoinsProps): React.JSX.Element {
-  const mark = MARK[size];
   return (
     <span
       className={cx(styles.coins, styles[size], sign === 'in' && styles.in)}
       data-testid={testId}
     >
-      <img className={styles.mark} src="/brand/coin.svg" alt="" width={mark} height={mark} />
+      <Coin />
       <span className={styles.value}>
         {/* The sign belongs to the number: "+1,130", never a plus before the coin. */}
         {sign === undefined ? null : (

@@ -19,9 +19,16 @@ describe('fading the characters in the way, and only them', () => {
   });
 
   it('fades somebody standing on the line to the player', () => {
-    expect(occlusionFade(camera, { x: 0.2, y: 2.4, z: 4.2 }, player)).toBe(
-      NEAR_FADE.occludedOpacity,
-    );
+    expect(occlusionFade(camera, { x: 0.2, y: 2, z: 3 }, player)).toBe(NEAR_FADE.occludedOpacity);
+  });
+
+  it('does not draw a back across the bottom of the picture, not even as a ghost', () => {
+    /* A shopper two metres from a street lens that stands 4.7 behind him. */
+    const lens = { x: 0, y: 1.9, z: 4.6 };
+    const him = { x: 0, y: 0.7, z: 0 };
+    expect(occlusionFade(lens, { x: -0.6, y: 0.7, z: 2.8 }, him)).toBe(0);
+    /* The same body well off to the side hides nothing. */
+    expect(occlusionFade(lens, { x: -2, y: 0.7, z: 2.8 }, him)).toBe(1);
   });
 
   it('never fades the player, or somebody beside him', () => {

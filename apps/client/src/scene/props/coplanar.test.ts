@@ -39,7 +39,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { FLAT_3B, type InteriorObjectDef } from '@roomate/content';
-import { BUILDERS } from './registry.ts';
+import { EVERY_BUILDER as BUILDERS } from './everyBuilder.testkit.ts';
 import type { Part } from './shapes.tsx';
 
 const DEG = Math.PI / 180;

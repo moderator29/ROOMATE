@@ -42,6 +42,14 @@ const FLAT_ROOMS = [
 
 export const PERF_SCENES: readonly PerfScene[] = [
   { id: 'flat', label: 'Flat 3B, the opening', kind: 'interior', query: '', ci: true },
+  /* The same frame with furniture clearing off, so its cost has a before (`scene/camera/foregroundFade.ts`). */
+  {
+    id: 'flat-plain',
+    label: 'Flat 3B, furniture left alone',
+    kind: 'interior',
+    query: 'camfade=0',
+    ci: false,
+  },
   ...FLAT_ROOMS.map(([room, x, z]): PerfScene => ({
     id: `flat-${room}`,
     label: `Flat 3B, ${room}, 12:00`,

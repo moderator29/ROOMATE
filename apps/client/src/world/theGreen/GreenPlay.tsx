@@ -15,7 +15,6 @@ import { AdaptiveQuality } from '../../perf/AdaptiveQuality.tsx';
 import { WorldWarmUp } from '../../perf/WorldWarmUp.tsx';
 import { CameraRig } from '../../scene/CameraRig.tsx';
 import { LocalPlayer } from '../../scene/LocalPlayer.tsx';
-import { CharacterEnvIntensity, OUTDOOR_ENV_INTENSITY } from '../../scene/lighting/characterEnv.ts';
 import type { Motion } from '../../scene/motion.ts';
 import { StreetCostProbe } from '../StreetCostProbe.tsx';
 import { weatherToday } from '../weatherNow.ts';
@@ -117,16 +116,14 @@ export function GreenPlay({
         <planeGeometry args={[0.86, 0.86]} />
       </mesh>
       <group ref={lift} position-y={ground}>
-        <CharacterEnvIntensity value={OUTDOOR_ENV_INTENSITY}>
-          <LocalPlayer
-            characterId={characterId}
-            start={start}
-            arrivals={arrivals}
-            obstacles={obstacles}
-            input={input}
-            onMove={onMove}
-          />
-        </CharacterEnvIntensity>
+        <LocalPlayer
+          characterId={characterId}
+          start={start}
+          arrivals={arrivals}
+          obstacles={obstacles}
+          input={input}
+          onMove={onMove}
+        />
       </group>
       {children}
     </Canvas>

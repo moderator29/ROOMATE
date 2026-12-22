@@ -73,7 +73,14 @@ function Drift({ eye, aim, fov }: DriftProps): null {
   return null;
 }
 
+/** Out by the sea with no sky picture, the cast are lit from all round by this many rooms' worth. */
+const OUT_HERE = 3;
+
 function Light(): React.JSX.Element {
+  const scene = useThree((state) => state.scene);
+  useEffect(() => {
+    scene.environmentIntensity = OUT_HERE;
+  }, [scene]);
   const sun = useMemo(() => SUN_DIRECTION.clone().multiplyScalar(60), []);
   return (
     <>

@@ -38,6 +38,7 @@ import {
   WebGLRenderTarget,
 } from 'three';
 import { useGraphicsTier } from '../render/graphicsTier.ts';
+import { lastTouches } from '../render/lastTouches.ts';
 import { holdPlayable, playerLoading } from './playerFirst.ts';
 import { sendSome, texturesUnder } from './sendTextures.ts';
 import { firstUse, whenDrawn, type FirstUse } from './firstUse.ts';
@@ -217,6 +218,7 @@ export function WorldWarmUp({ post = true }: WorldWarmUpProps): null {
    * three.js writes a different program for each.
    */
   async function build(): Promise<void> {
+    lastTouches(scene, scene);
     const target = throughPost ? new WebGLRenderTarget(1, 1, { type: HalfFloatType }) : null;
     const before = gl.getRenderTarget();
     gl.setRenderTarget(target);

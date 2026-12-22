@@ -1,0 +1,1084 @@
+From 09e8b6356201dc05e55b8bf1f1e266de935f32fa Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 12:16:05 +0000
+Subject: [PATCH] WIP near the lens
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01M1K9uuiHm7Y7vn6rsbssVu
+---
+ apps/client/src/scene/CameraRig.tsx           | 91 ++++++++++++++++++-
+ .../client/src/scene/camera/foregroundFade.ts | 15 +++
+ apps/client/src/scene/camera/pieceTable.ts    | 64 ++++++++++++-
+ apps/client/src/scene/camera/sideStep.test.ts | 55 +++++++++++
+ apps/client/src/scene/camera/sideStep.ts      | 71 +++++++++++++++
+ apps/client/src/scene/nearFade.test.ts        |  8 ++
+ apps/client/src/scene/nearFade.ts             |  6 +-
+ apps/client/src/scene/props/Prop.tsx          | 10 +-
+ apps/client/src/scene/props/materials.ts      |  8 +-
+ apps/client/src/world/life/Crowd.tsx          | 47 +++++++---
+ apps/client/src/world/life/CrowdNear.tsx      |  7 +-
+ apps/client/src/world/life/crowdBake.ts       | 20 +++-
+ .../client/src/world/road/StreetFurniture.tsx | 14 ++-
+ .../src/world/road/streetStanding.test.ts     | 67 ++++++++++++++
+ apps/client/src/world/road/streetStanding.ts  | 90 ++++++++++++++++++
+ packages/content/src/camera.ts                | 16 ++++
+ packages/content/src/palette.ts               |  4 +-
+ tools/dev/shoot-outdoors.ts                   | 10 ++
+ 18 files changed, 558 insertions(+), 45 deletions(-)
+ create mode 100644 apps/client/src/scene/camera/sideStep.test.ts
+ create mode 100644 apps/client/src/scene/camera/sideStep.ts
+ create mode 100644 apps/client/src/world/road/streetStanding.test.ts
+ create mode 100644 apps/client/src/world/road/streetStanding.ts
+
+diff --git a/apps/client/src/scene/CameraRig.tsx b/apps/client/src/scene/CameraRig.tsx
+index 68b78b2b3..1299c0ad9 100644
+--- a/apps/client/src/scene/CameraRig.tsx
++++ b/apps/client/src/scene/CameraRig.tsx
+@@ -30,7 +30,15 @@
+ 
+ import { useCallback, useEffect, useMemo, useRef } from 'react';
+ import { useFrame, useThree } from '@react-three/fiber';
+-import { Raycaster, Vector3, type Camera, type Mesh, type Object3D, type SkinnedMesh } from 'three';
++import {
++  Raycaster,
++  Vector2,
++  Vector3,
++  type Camera,
++  type Mesh,
++  type Object3D,
++  type SkinnedMesh,
++} from 'three';
+ import {
+   CAMERA,
+   CAMERA_ARRIVAL,
+@@ -39,6 +47,7 @@ import {
+   CAMERA_ORBIT,
+   CAMERA_READABILITY,
+   CAMERA_STREET,
++  CAMERA_SUBJECT,
+   CAMERA_VIEWS,
+   CAMERA_ZOOM,
+   ROOM_FRAME,
+@@ -59,7 +68,14 @@ import { inputSuspended, onRest } from '../input/lifecycle.ts';
+ import { armAt, indoorArm } from './camera/indoorArm.ts';
+ import { wallFadeAt, wallFadeUniforms } from './camera/wallFade.ts';
+ import { PIECE_ATTRIBUTE, pieceSolid } from './camera/pieceTable.ts';
+-import { keepForeground, stepForegroundFade } from './camera/foregroundFade.ts';
++import {
++  keepForeground,
++  standingNear,
++  stepForegroundFade,
++  type Standing,
++} from './camera/foregroundFade.ts';
++import { bodyStanding, chooseStep } from './camera/sideStep.ts';
++import { characterSpots } from '../world/presence/characterSpots.ts';
+ import { rememberedZoom, rememberZoom } from './camera/zoomMemory.ts';
+ import { type ArrivalClock, arrivalTurn, stepArrival } from './camera/arrival.ts';
+ import { bearingBehind, putDown } from './camera/arriveBehind.ts';
+@@ -171,6 +187,8 @@ let restAs =
+     : null;
+ const corner = new Vector3();
+ const NO_BLOCKERS: readonly CameraBlocker[] = [];
++/* Reused: what stands near him when the step to the side is chosen. */
++const around: Standing[] = [];
+ /* Reused every frame: the lens and the point it watches, for the furniture fade. */
+ const fadeEye: [number, number, number] = [0, 0, 0];
+ const fadeFocus: [number, number, number] = [0, 0, 0];
+@@ -435,7 +453,34 @@ export function CameraRig({
+       }
+       return count;
+     };
++    /* What is drawn at a point of the screen, nearest first: whose it is, by its parents' names. */
++    const at2 = new Vector2();
++    const pick = (px: number, py: number): unknown[] => {
++      scene.updateMatrixWorld();
++      at2.set((px / window.innerWidth) * 2 - 1, 1 - (py / window.innerHeight) * 2);
++      ray.setFromCamera(at2, camera);
++      ray.far = Number.POSITIVE_INFINITY;
++      return ray
++        .intersectObjects(scene.children, true)
++        .slice(0, 6)
++        .map((found) => {
++          const names: string[] = [];
++          for (let up: Object3D | null = found.object; up !== null; up = up.parent)
++            names.push(up.name || up.type);
++          const mesh = found.object as Mesh;
++          const material = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
++          return {
++            metres: Math.round(found.distance * 100) / 100,
++            at: found.point.toArray().map((n) => Math.round(n * 100) / 100),
++            instance: found.instanceId ?? null,
++            opacity: material?.opacity ?? null,
++            material: material?.type ?? null,
++            names: names.slice(0, 6),
++          };
++        });
++    };
+     const host = window as unknown as {
++      __roomatePick?: typeof pick;
+       __roomateBlocked?: typeof blocked;
+       __roomateSkins?: typeof skins;
+       __roomateDrawnBox?: typeof drawn;
+@@ -444,11 +489,13 @@ export function CameraRig({
+     host.__roomateShare = (share) => {
+       restAs = share;
+     };
++    host.__roomatePick = pick;
+     host.__roomateSkins = skins;
+     host.__roomateBlocked = blocked;
+     host.__roomateDrawnBox = drawn;
+     return () => {
+       delete host.__roomateShare;
++      delete host.__roomatePick;
+       if (host.__roomateSkins === skins) delete host.__roomateSkins;
+       if (host.__roomateBlocked === blocked) delete host.__roomateBlocked;
+       if (host.__roomateDrawnBox === drawn) delete host.__roomateDrawnBox;
+@@ -552,6 +599,9 @@ export function CameraRig({
+   const lead = useRef<Turning>({ at: 0, speed: 0 });
+   /** Frames left in which the camera is put where it belongs and does not ease there: he was just put down. */
+   const placedFor = useRef(0);
++  /** The step to the side: where it was last looked at and what was chosen, and the turn on its way there. */
++  const steppedAt = useRef({ x: Number.NaN, z: 0, degrees: 0 });
++  const stepTurn = useRef<Turning>({ at: 0, speed: 0 });
+   /** Whether he has been seen since he was put down here. */
+   const shownHere = useRef(false);
+   const openTo = blockers ?? NO_BLOCKERS;
+@@ -901,6 +951,7 @@ export function CameraRig({
+         orbit.current.tilt = 0;
+         placedFor.current = 2;
+         shownHere.current = false;
++        steppedAt.current = { x: Number.NaN, z: 0, degrees: 0 };
+       } else if (riding) followRide(way, t[0], t[2], facing);
+       else stepHeading(way, ways, openTo, t[0], t[2], steering);
+       /* Behind a loading card or a curtain nothing turns: the ease is for him to see. */
+@@ -909,7 +960,35 @@ export function CameraRig({
+       const settle = reducedMotion ? 1 : CAMERA_STREET.settleMs;
+       if (shownHere.current) turnTowards(streetTurn.current, way.heading + 180, settle, delta);
+       easeTo(squareShare.current, way.kind === 'square' ? 1 : 0, settle, delta);
+-      wantedYaw = streetTurn.current.at;
++      /*
++       * And a step to the side, if that has a cleaner view of him. Looked at
++       * when he is put down and as he walks, never while he stands or steers.
++       */
++      const { sideStep } = CAMERA_STREET;
++      const from = steppedAt.current;
++      const due = !(Math.hypot(t[0] - from.x, t[2] - from.z) < sideStep.everyMetres);
++      if (riding) from.degrees = 0;
++      else if (due && !steering && shownHere.current) {
++        around.length = 0;
++        standingNear(t[0], t[2], sideStep.withinMetres, around);
++        for (const spot of characterSpots()) {
++          const off = Math.hypot(spot.x - t[0], spot.z - t[2]);
++          if (off > 0.3 && off < sideStep.withinMetres)
++            around.push(bodyStanding(spot.x, spot.z, CAMERA_SUBJECT.height));
++        }
++        from.x = t[0];
++        from.z = t[2];
++        from.degrees = chooseStep(
++          around,
++          [t[0], 0, t[2]],
++          framed * Math.cos((pitch * Math.PI) / 180),
++          look.current.y + framed * Math.sin((pitch * Math.PI) / 180),
++          way.heading + 180,
++          from.degrees,
++        );
++      }
++      easeTo(stepTurn.current, from.degrees, settle * 2, delta);
++      wantedYaw = streetTurn.current.at + stepTurn.current.at;
+       /* The turn has its own ease, and the player's drag on top of it has none. */
+       yawEaseMs = 0;
+     }
+@@ -1066,7 +1145,11 @@ export function CameraRig({
+       stepForegroundFade(
+         fadeEye,
+         fadeFocus,
+-        wallFadeUniforms.uFadeStrength.value,
++        outdoors
++          ? easedPosition.current < ladderIndexOf('building')
++            ? 1
++            : 0
++          : wallFadeUniforms.uFadeStrength.value,
+         delta,
+         Math.tan((fov * Math.PI) / 360) * aspect,
+       );
+diff --git a/apps/client/src/scene/camera/foregroundFade.ts b/apps/client/src/scene/camera/foregroundFade.ts
+index 438146956..42f78937f 100644
+--- a/apps/client/src/scene/camera/foregroundFade.ts
++++ b/apps/client/src/scene/camera/foregroundFade.ts
+@@ -227,6 +227,15 @@ export function watchForeground(
+   };
+ }
+ 
++/** What stands on the floor within `reach` metres of a point, added to `into`. */
++export function standingNear(x: number, z: number, reach: number, into: Standing[]): void {
++  for (const { thing } of watched) {
++    if (thing.hung || thing.top <= CAMERA_FOREGROUND.flat) continue;
++    if (Math.abs(thing.x - x) > reach || Math.abs(thing.z - z) > reach) continue;
++    into.push(thing);
++  }
++}
++
+ /** How many pieces are registered, for the cost note in the report. */
+ export function foregroundWatched(): number {
+   return watched.size;
+@@ -245,8 +254,11 @@ export function stepForegroundFade(
+   away.clear();
+   for (const entry of watched) {
+     const { thing } = entry;
++    /* A street has a thousand pieces and a handful near him: the rest cost a subtraction. */
++    const far = Math.abs(thing.x - focus[0]) > NEAR_HIM || Math.abs(thing.z - focus[2]) > NEAR_HIM;
+     entry.gone =
+       on &&
++      !far &&
+       (thing.hung
+         ? wallFadeAt([thing.x, thing.top, thing.z], eye, focus) > 0.5
+         : standsInTheWay(thing, eye, focus, entry.gone, sideSlope));
+@@ -272,6 +284,9 @@ export function stepForegroundFade(
+ /** The pieces that go this frame, by what stands at the bottom of each. Reused. */
+ const away = new Set<Watched>();
+ 
++/** Further from him than this, in metres, nothing can be between him and the lens. */
++const NEAR_HIM = 12;
++
+ /** The piece a thing stands on, or itself. A piece and what stands on it come and go as one. */
+ function under(entry: Watched): Watched {
+   return entry.thing.on === undefined ? entry : (byId.get(entry.thing.on) ?? entry);
+diff --git a/apps/client/src/scene/camera/pieceTable.ts b/apps/client/src/scene/camera/pieceTable.ts
+index 454852a4d..46ddd35f9 100644
+--- a/apps/client/src/scene/camera/pieceTable.ts
++++ b/apps/client/src/scene/camera/pieceTable.ts
+@@ -10,13 +10,21 @@
+  * own, and the tube that used to cut a hole through the kitchen is off.
+  */
+ 
+-import { DataTexture, NearestFilter, RedFormat, UnsignedByteType } from 'three';
++import {
++  BufferAttribute,
++  DataTexture,
++  NearestFilter,
++  RedFormat,
++  UnsignedByteType,
++  type BufferGeometry,
++  type Material,
++} from 'three';
+ 
+ /** The vertex attribute the slot travels in. A mesh without it reads slot 0, which is always whole. */
+ export const PIECE_ATTRIBUTE = 'aPiece';
+ 
+ /** Slots kept: far more pieces than any one home holds. Slot 0 is never given out. */
+-const SLOTS = 2048;
++const SLOTS = 4096;
+ 
+ const solid = new Uint8Array(SLOTS).fill(255);
+ const slots = new Map<string, number>();
+@@ -29,6 +37,14 @@ function makeTexture(): DataTexture {
+   return texture;
+ }
+ 
++/** A fragment's way out: an even dither while `solid` is on its way, all of it at 1 and none at 0. */
++export const ditherOut = (solid: string): string => `
++  if (${solid} < 0.999) {
++    ivec2 pq = ivec2(mod(gl_FragCoord.xy, 4.0));
++    int pm[16] = int[16](0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5);
++    if (${solid} <= (float(pm[pq.x + pq.y * 4]) + 0.5) / 16.0) discard;
++  }`;
++
+ /** What the shaders read: one texel a slot. */
+ export const pieceUniforms = { uPieces: { value: makeTexture() } };
+ 
+@@ -42,6 +58,50 @@ export function pieceSlot(id: string): number {
+   return slot;
+ }
+ 
++/** Writes a piece's slot into every vertex of a shape that is about to be merged. */
++export function writeSlot(geometry: BufferGeometry, slot: number): void {
++  const count = geometry.getAttribute('position').count;
++  geometry.setAttribute(
++    PIECE_ATTRIBUTE,
++    new BufferAttribute(new Float32Array(count).fill(slot), 1),
++  );
++}
++
++const patched = new WeakSet<Material>();
++
++/**
++ * Makes a material outside the prop kit read the piece table, so what is
++ * merged under it can be cleared a piece at a time. It chains onto whatever
++ * the material already does to its shader. Once a material; asked again it
++ * does nothing.
++ */
++export function clearsByPiece(material: Material): void {
++  if (patched.has(material)) return;
++  patched.add(material);
++  const before = material.onBeforeCompile.bind(material);
++  const key = material.customProgramCacheKey.bind(material);
++  material.onBeforeCompile = (shader, renderer) => {
++    before(shader, renderer);
++    Object.assign(shader.uniforms, pieceUniforms);
++    shader.vertexShader = shader.vertexShader
++      .replace(
++        '#include <common>',
++        `#include <common>\nattribute float ${PIECE_ATTRIBUTE};\nuniform sampler2D uPieces;\nvarying float vPieceOut;`,
++      )
++      .replace(
++        '#include <project_vertex>',
++        `vPieceOut = ${PIECE_ATTRIBUTE} < 0.5 ? 1.0 : texelFetch(uPieces, ivec2(int(${PIECE_ATTRIBUTE} + 0.5), 0), 0).r;\n#include <project_vertex>`,
++      );
++    shader.fragmentShader = shader.fragmentShader
++      .replace('#include <common>', '#include <common>\nvarying float vPieceOut;')
++      .replace(
++        '#include <clipping_planes_fragment>',
++        `#include <clipping_planes_fragment>\n${ditherOut('vPieceOut')}`,
++      );
++  };
++  material.customProgramCacheKey = () => `${key()}+piece`;
++}
++
+ /** Draw a piece this solid, 1 whole to 0 gone. */
+ export function setPieceSolid(slot: number, opacity: number): void {
+   if (slot <= 0 || slot >= SLOTS) return;
+diff --git a/apps/client/src/scene/camera/sideStep.test.ts b/apps/client/src/scene/camera/sideStep.test.ts
+new file mode 100644
+index 000000000..17ad66895
+--- /dev/null
++++ b/apps/client/src/scene/camera/sideStep.test.ts
+@@ -0,0 +1,55 @@
++import { describe, expect, it } from 'vitest';
++import { CAMERA_STREET } from '@roomate/content';
++import { bodyStanding, chooseStep, inTheWay } from './sideStep.ts';
++import type { Standing } from './foregroundFade.ts';
++
++const HIM = [0, 0, 0] as const;
++/* The street lens: 4.65 m back, 1.95 m up, straight behind him along +Z. */
++const choose = (things: readonly Standing[], current = 0): number =>
++  chooseStep(things, HIM, 4.65, 1.95, 0, current);
++const post: Standing = {
++  x: 0.02,
++  z: 2.4,
++  halfWidth: 0.1,
++  halfDepth: 0.1,
++  turn: 0,
++  base: 0,
++  top: 6,
++  hung: false,
++};
++const eye = (step: number) =>
++  [Math.sin((step * Math.PI) / 180) * 4.65, 1.95, Math.cos((step * Math.PI) / 180) * 4.65] as const;
++
++describe('the step to the side', () => {
++  it('is none on a clear street, and none for somebody walking beside him', () => {
++    expect(choose([])).toBe(0);
++    expect(choose([bodyStanding(1, 0, 1.35), bodyStanding(-1.1, 0.2, 1.35)])).toBe(0);
++  });
++
++  it('finds a clean view past a post on the line to him', () => {
++    expect(inTheWay([post], eye(0), HIM)).toBeGreaterThan(0.2);
++    const step = choose([post]);
++    expect(step).not.toBe(0);
++    expect(inTheWay([post], eye(step), HIM)).toBeLessThan(0.05);
++  });
++
++  it('goes the other way when somebody stands on the first side', () => {
++    const step = choose([post]);
++    const blocker = bodyStanding(eye(step)[0] * 0.6, eye(step)[2] * 0.6, 1.35);
++    expect(Math.sign(choose([post, blocker]))).toBe(-Math.sign(step));
++  });
++
++  it('keeps the step it has until another is clearly better, and gives it up when the way is clear', () => {
++    const step = choose([post]);
++    expect(choose([post], step)).toBe(step);
++    /* A hair off the line, the difference is not worth a move. */
++    expect(choose([{ ...post, x: 0.05 }], step)).toBe(step);
++    const far = CAMERA_STREET.sideStep.degrees[3];
++    expect(choose([], far)).toBe(0);
++  });
++
++  it('never leaves the street: at most a small angle', () => {
++    for (const degrees of CAMERA_STREET.sideStep.degrees)
++      expect(Math.abs(degrees)).toBeLessThan(15);
++  });
++});
+diff --git a/apps/client/src/scene/camera/sideStep.ts b/apps/client/src/scene/camera/sideStep.ts
+new file mode 100644
+index 000000000..f0b31a9e9
+--- /dev/null
++++ b/apps/client/src/scene/camera/sideStep.ts
+@@ -0,0 +1,71 @@
++/**
++ * A step to the side before anything is faded.
++ *
++ * Out of doors the lens stands behind him on the line of the street. If a
++ * post or a passer-by is on that line, a few degrees to one side usually has
++ * a clean view, and a street with nobody in front of him is better than one
++ * with ghosts. What is still in the way after that is cleared
++ * (`foregroundFade.ts`, `nearFade.ts`).
++ *
++ * Chosen when he is put down and then only as he walks, by the metre, so a
++ * passer-by never moves the camera of somebody standing still.
++ */
++
++import { CAMERA_STREET } from '@roomate/content';
++import { coveredShare, type Standing } from './foregroundFade.ts';
++
++type Vec3 = readonly [number, number, number];
++const DEG = Math.PI / 180;
++const { sideStep: TUNING } = CAMERA_STREET;
++
++/** A body, as wide as it hides. */
++export function bodyStanding(x: number, z: number, height: number): Standing {
++  const half = TUNING.bodyHalf;
++  return { x, z, halfWidth: half, halfDepth: half, turn: 0, base: 0, top: height, hung: false };
++}
++
++/** The lens `bearing` degrees round him, as far back and as high as it is now. */
++function eyeAt(him: Vec3, back: number, up: number, bearing: number): Vec3 {
++  return [him[0] + Math.sin(bearing * DEG) * back, up, him[2] + Math.cos(bearing * DEG) * back];
++}
++
++/** How much stands between a lens there and him: shares of his outline, and a half for each thing close under the lens. */
++export function inTheWay(things: readonly Standing[], eye: Vec3, him: Vec3): number {
++  let sum = 0;
++  const span = Math.hypot(him[0] - eye[0], him[2] - eye[2]) || 1;
++  const ux = (him[0] - eye[0]) / span;
++  const uz = (him[2] - eye[2]) / span;
++  for (const thing of things) {
++    sum += coveredShare(thing, eye, him);
++    const px = thing.x - eye[0];
++    const pz = thing.z - eye[2];
++    const along = px * ux + pz * uz;
++    const aside = Math.abs(px * uz - pz * ux);
++    if (along > 0 && along < span * TUNING.closeShare && aside < TUNING.closeAside) sum += 0.5;
++  }
++  return sum;
++}
++
++/** The step to take, in degrees: the one it has, unless another is clearly better. */
++export function chooseStep(
++  things: readonly Standing[],
++  him: Vec3,
++  back: number,
++  up: number,
++  bearing: number,
++  current: number,
++): number {
++  const cost = (step: number): number =>
++    inTheWay(things, eyeAt(him, back, up, bearing + step), him) +
++    Math.abs(step) * TUNING.costPerDegree;
++  let best = current;
++  let least = cost(current) - TUNING.gain;
++  for (const step of TUNING.degrees) {
++    const now = cost(step);
++    if (now < least) {
++      least = now;
++      best = step;
++    }
++  }
++  return best;
++}
+diff --git a/apps/client/src/scene/nearFade.test.ts b/apps/client/src/scene/nearFade.test.ts
+index 57e62bae7..1f1591a2f 100644
+--- a/apps/client/src/scene/nearFade.test.ts
++++ b/apps/client/src/scene/nearFade.test.ts
+@@ -34,6 +34,14 @@ describe('fading the characters in the way, and only them', () => {
+   it('never fades the player, or somebody beside him', () => {
+     expect(occlusionFade(camera, player, player)).toBe(1);
+     expect(occlusionFade(camera, { x: 0.3, y: 1, z: 0.3 }, player)).toBe(1);
++    expect(occlusionFade(camera, { x: 0.7, y: 1, z: 0.2 }, player)).toBe(1);
++  });
++
++  it('fades somebody standing close over him, between him and the lens', () => {
++    /* Number 14, 22 December: a raccoon in blue 0.65 m from his chest stayed solid across him. */
++    const lens = { x: 0, y: 1.9, z: 4.6 };
++    const him = { x: 0, y: 0.7, z: 0 };
++    expect(occlusionFade(lens, { x: 0.2, y: 0.7, z: 0.62 }, him)).toBe(NEAR_FADE.occludedOpacity);
+   });
+ 
+   it('leaves solid whoever is behind the player or behind the camera', () => {
+diff --git a/apps/client/src/scene/nearFade.ts b/apps/client/src/scene/nearFade.ts
+index e88abec03..0efa33a8f 100644
+--- a/apps/client/src/scene/nearFade.ts
++++ b/apps/client/src/scene/nearFade.ts
+@@ -120,14 +120,12 @@ export function occlusionFade(camera: Point3, chest: Point3, player: Point3 | nu
+   const lz = player.z - camera.z;
+   const length2 = lx * lx + ly * ly + lz * lz;
+   if (length2 < 1e-6) return 1;
+-  const besideX = chest.x - player.x;
+-  const besideY = chest.y - player.y;
+-  const besideZ = chest.z - player.z;
+-  if (Math.hypot(besideX, besideY, besideZ) < NEAR_FADE.besidePlayerM) return 1;
+   const t =
+     ((chest.x - camera.x) * lx + (chest.y - camera.y) * ly + (chest.z - camera.z) * lz) / length2;
+   /* Behind the camera, or past the player: not in the way. */
+   if (t <= 0 || t >= 1) return 1;
++  /* Walking beside him, not between: how far in front of him it is, and not how near. */
++  if ((1 - t) * Math.sqrt(length2) < NEAR_FADE.besidePlayerM) return 1;
+   const off = Math.hypot(
+     camera.x + lx * t - chest.x,
+     camera.y + ly * t - chest.y,
+diff --git a/apps/client/src/scene/props/Prop.tsx b/apps/client/src/scene/props/Prop.tsx
+index 608ee4d20..3765b7f00 100644
+--- a/apps/client/src/scene/props/Prop.tsx
++++ b/apps/client/src/scene/props/Prop.tsx
+@@ -12,7 +12,7 @@
+  */
+ 
+ import { useEffect, useMemo } from 'react';
+-import { BufferAttribute, Matrix4 } from 'three';
++import { Matrix4 } from 'three';
+ import { ModelBoundary } from '../ModelBoundary.tsx';
+ 
+ import {
+@@ -41,7 +41,7 @@ import {
+ import { cutDepthMaterial, materialFor, paintedMaterialFor } from './materials.ts';
+ import { cutWithItsWall } from './wallMounts.ts';
+ import { watchForeground, type Standing } from '../camera/foregroundFade.ts';
+-import { PIECE_ATTRIBUTE, pieceSlot, setPieceSolid } from '../camera/pieceTable.ts';
++import { pieceSlot, setPieceSolid, writeSlot } from '../camera/pieceTable.ts';
+ import { carriedBy, standingOf } from '../camera/standing.ts';
+ import { BUILDERS } from './registry.ts';
+ import { FurnitureModelView } from './FurnitureModel.tsx';
+@@ -405,11 +405,7 @@ function PartMesh({
+ }): React.JSX.Element {
+   const geometry = useMemo(() => {
+     const shape = geometryFor(part.shape);
+-    const count = shape.getAttribute('position').count;
+-    shape.setAttribute(
+-      PIECE_ATTRIBUTE,
+-      new BufferAttribute(new Float32Array(count).fill(piece), 1),
+-    );
++    writeSlot(shape, piece);
+     return shape;
+   }, [part.shape, piece]);
+   const surface = part.surface ?? 'solid';
+diff --git a/apps/client/src/scene/props/materials.ts b/apps/client/src/scene/props/materials.ts
+index 460310902..8eab0d2ac 100644
+--- a/apps/client/src/scene/props/materials.ts
++++ b/apps/client/src/scene/props/materials.ts
+@@ -30,7 +30,7 @@ import { CUTAWAY, IDLE, LIGHT_POOL, PROP_SURFACES } from '@roomate/content';
+ import type { Surface } from './shapes.tsx';
+ import { labelSheet } from './food/labels.ts';
+ import { fadeNearCamera } from '../camera/wallFade.ts';
+-import { PIECE_ATTRIBUTE, pieceUniforms } from '../camera/pieceTable.ts';
++import { ditherOut, PIECE_ATTRIBUTE, pieceUniforms } from '../camera/pieceTable.ts';
+ 
+ /** Shared clock for every shader that moves. `SceneLife` advances it. */
+ export const swayTime = { value: 0 };
+@@ -137,11 +137,7 @@ const CUTAWAY_MIDGROUND = '0.5';
+  */
+ const cutBody = (thin: boolean): string => `
+   // The whole piece on its way out or back: a dither for a fifth of a second, then nothing.
+-  if (vPieceSolid < 0.999) {
+-    ivec2 pq = ivec2(mod(gl_FragCoord.xy, 4.0));
+-    int pm[16] = int[16](0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5);
+-    if (vPieceSolid <= (float(pm[pq.x + pq.y * 4]) + 0.5) / 16.0) discard;
+-  }
++${ditherOut('vPieceSolid')}
+   if (uCutCuts * uCutRadius > 0.0 && vCutWorld.y > uCutFloor) {
+     vec3 cutAxis = uCutFocus - uCutCamera;
+     float cutSpan = length(cutAxis);
+diff --git a/apps/client/src/world/life/Crowd.tsx b/apps/client/src/world/life/Crowd.tsx
+index 363d48f3a..2fcea4491 100644
+--- a/apps/client/src/world/life/Crowd.tsx
++++ b/apps/client/src/world/life/Crowd.tsx
+@@ -51,6 +51,7 @@ import {
+ import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
+ import {
+   CUTAWAY,
++  NEAR_FADE,
+   CROWD_LOD,
+   STRAINED_CROWD_NEAR,
+   CYCLING,
+@@ -65,7 +66,7 @@ import {
+ } from '@roomate/content';
+ import { conversationBeat, pastimeOf, type CrowdPerson, type TalkAct } from '@roomate/sim';
+ import { shadowGeometry, shadowMaterial } from './GroundShadow.tsx';
+-import { FRAME, bakeFar, type RideFit } from './crowdBake.ts';
++import { bakedBlend, bakeFar, FRAME, type RideFit } from './crowdBake.ts';
+ import type { RideLink } from './rideLink.ts';
+ import { castAvoiding, farUrl, hashUnit, modelIndex } from './crowdCasting.ts';
+ import { usePlayerFirst } from '../../perf/playerFirst.ts';
+@@ -181,6 +182,8 @@ function giveWay(
+ const WALK_BLEND = 0.35;
+ 
+ interface Drawn {
++  /** How solid the figure is drawn, eased (`scene/nearFade.ts`). */
++  solid: number;
+   facing: number;
+   phase: number;
+   model: CrowdModelId;
+@@ -435,6 +438,7 @@ function CrowdDrawn({
+             castRef?.current.get(person.id) ??
+             castAvoiding(person.id, roles.get(person.id), nearby),
+           at: { x: person.x, z: person.z },
++          solid: 1,
+         };
+         drawn.current.set(person.id, info);
+       }
+@@ -453,13 +457,31 @@ function CrowdDrawn({
+       });
+     }
+ 
++    const him =
++      playCameraLive() && playerBody.stamp > 0
++        ? { x: playerBody.x, y: playerBody.y + CUTAWAY.eye, z: playerBody.z }
++        : null;
++    /** How solid somebody here may be drawn, with him there and the lens where it is (`scene/nearFade.ts`). */
++    const across = (at: { readonly x: number; readonly z: number }, chest: number): number => {
++      if (him === null) return 1;
++      s.sphere.center.set(at.x, chest, at.z);
++      return occlusionFade(camera.position, s.sphere.center, him);
++    };
++
+     /* Conversations in sight: who has the floor, and what everybody else is doing. */
+     const talking = readConversations(
+       visible.map((entry) => entry.person),
+       talkBegan.current,
+       state.clock.elapsedTime,
+     );
+-    saidRef.current = bubblesFor(visible, talking, viewer);
++    /* Nobody speaks from in front of him: the line would hang on his back, over a head that is not there. */
++    saidRef.current = bubblesFor(
++      visible.filter(
++        ({ person, info }) => across(info.at, (person.floorY ?? 0) + FIGURE_HEIGHT_M / 2) === 1,
++      ),
++      talking,
++      viewer,
++    );
+ 
+     /* The near tier, measured from the camera (`nearTier.ts`). */
+     const byId = new Map(visible.map((entry) => [entry.person.id, entry]));
+@@ -499,10 +521,6 @@ function CrowdDrawn({
+       if (id !== null) holderOf.set(id, i);
+     });
+ 
+-    const him =
+-      playCameraLive() && playerBody.stamp > 0
+-        ? { x: playerBody.x, y: playerBody.y + CUTAWAY.eye, z: playerBody.z }
+-        : null;
+     for (const { person, info } of visible) {
+       const m = modelIndex(info.model);
+       const height = FIGURE_HEIGHT_M * person.look.height;
+@@ -558,12 +576,13 @@ function CrowdDrawn({
+        * Across the bottom of the picture, close under the lens, nobody is
+        * drawn (`scene/nearFade.ts`): not their figure, and not the shadow,
+        * the coffee or the umbrella that would be left without them. A near
+-       * model eases itself out.
++       * model eases itself out, to a ghost further off; a far figure has no
++       * ghost to be and goes.
+        */
+-      if (him !== null) {
+-        s.sphere.center.set(info.at.x, y + height / 2, info.at.z);
+-        if (occlusionFade(camera.position, s.sphere.center, him) === 0) continue;
+-      }
++      const clear = across(info.at, y + height / 2);
++      const wanted = clear < (drawnNear ? 0.01 : 1) ? 0 : 1;
++      info.solid += (wanted - info.solid) * Math.min(1, (delta * 1000) / NEAR_FADE.easeMs);
++      if (info.solid < 0.02) continue;
+ 
+       if (!drawnNear) {
+         let a: number = FRAME.idle;
+@@ -599,7 +618,7 @@ function CrowdDrawn({
+         if (liteMesh !== null && liteData !== null && away >= liteFrom) {
+           liteMesh.setMatrixAt(liteCount, s.matrix);
+           liteMesh.setColorAt(liteCount, s.colour);
+-          liteData.set([m, a, b, blend], liteCount * 4);
++          liteData.set([m, a, b, bakedBlend(blend, info.solid)], liteCount * 4);
+           liteCount += 1;
+         } else {
+           farMesh.setMatrixAt(farCount, s.matrix);
+@@ -607,7 +626,7 @@ function CrowdDrawn({
+           bakeData[farCount * 4] = m;
+           bakeData[farCount * 4 + 1] = a;
+           bakeData[farCount * 4 + 2] = b;
+-          bakeData[farCount * 4 + 3] = blend;
++          bakeData[farCount * 4 + 3] = bakedBlend(blend, info.solid);
+           farCount += 1;
+         }
+       }
+@@ -692,7 +711,7 @@ function CrowdDrawn({
+       bakeData[farCount * 4] = m;
+       bakeData[farCount * 4 + 1] = a;
+       bakeData[farCount * 4 + 2] = b;
+-      bakeData[farCount * 4 + 3] = blend;
++      bakeData[farCount * 4 + 3] = bakedBlend(blend, 1);
+       farCount += 1;
+     }
+ 
+diff --git a/apps/client/src/world/life/CrowdNear.tsx b/apps/client/src/world/life/CrowdNear.tsx
+index 9bcd5be2f..70480817b 100644
+--- a/apps/client/src/world/life/CrowdNear.tsx
++++ b/apps/client/src/world/life/CrowdNear.tsx
+@@ -286,7 +286,12 @@ export function CrowdNear({ model, index, near }: CrowdNearProps): React.JSX.Ele
+     solid.current = live
+       ? before + (wantedSolid - before) * Math.min(1, (delta * 1000) / NEAR_FADE.easeMs)
+       : wantedSolid;
+-    if (Math.abs(solid.current - before) > 0.002) applyFade(worn(scene), solid.current);
++    /*
++     * Every frame of a fade, and not only while it changes: the far levels'
++     * copies arrive when they have loaded, and one that landed after the
++     * fade had finished stood there solid.
++     */
++    if (solid.current < 0.998 || before < 0.998) applyFade(worn(scene), solid.current);
+     group.rotation.y = slot.facing;
+     group.scale.setScalar(slot.height);
+     body.scale.setScalar(1 / measure.height);
+diff --git a/apps/client/src/world/life/crowdBake.ts b/apps/client/src/world/life/crowdBake.ts
+index c3005b827..38f5b32d7 100644
+--- a/apps/client/src/world/life/crowdBake.ts
++++ b/apps/client/src/world/life/crowdBake.ts
+@@ -51,6 +51,7 @@ import {
+ import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
+ import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js';
+ import { CROWD_LOD, CYCLING, MOVEMENT, SIT_POSE, type CrowdModelId } from '@roomate/content';
++import { ditherOut } from '../../scene/camera/pieceTable.ts';
+ import { applyLife, applySit, createLifeState, resolveLifeRig } from '../../scene/motionLife.ts';
+ import { tuckedPositions } from '../../scene/furLife.ts';
+ import { bendLegs, findLegs } from '../../scene/seatedLegs.ts';
+@@ -463,14 +464,23 @@ uniform float uCrowdUvBase[CROWD_MODELS];
+ uniform float uCrowdCorners;
+ uniform float uCrowdCells;
+ attribute vec4 aBake;
++varying float vCrowdGone;
+ ivec2 crowdAt( float i ) {
+   int k = int( i + 0.5 );
+   return ivec2( k % ${ROW}, k / ${ROW} );
+ }
+ `;
+ 
++/** The fourth number of a figure's instance: how far between its two poses it is, and how solid it is drawn. */
++export function bakedBlend(blend: number, solid: number): number {
++  return Math.min(blend, 0.999) + Math.round((1 - Math.min(1, Math.max(0, solid))) * 8);
++}
++
+ const VERTEX_FETCH = /* glsl */ `
+ int crowdModel = int( aBake.x + 0.5 );
++/* Two numbers in one: the blend is the fraction, and the whole part is how gone he is, in eighths. */
++float crowdBlend = fract( aBake.w );
++vCrowdGone = floor( aBake.w ) / 8.0;
+ float crowdVertex = texelFetch( uCrowdIndex, crowdAt( aBake.x * uCrowdCorners + position.x ), 0 ).r;
+ float crowdKeep = step( 0.0, crowdVertex );
+ crowdVertex = max( crowdVertex, 0.0 );
+@@ -481,12 +491,12 @@ float crowdB = crowdBase + aBake.z * crowdCount + crowdVertex;
+ vec3 crowdPosition = mix(
+   texelFetch( uCrowdPos, crowdAt( crowdA ), 0 ).xyz,
+   texelFetch( uCrowdPos, crowdAt( crowdB ), 0 ).xyz,
+-  aBake.w
++  crowdBlend
+ ) * crowdKeep;
+ vec3 crowdNormal = normalize( mix(
+   texelFetch( uCrowdNormal, crowdAt( crowdA ), 0 ).xyz,
+   texelFetch( uCrowdNormal, crowdAt( crowdB ), 0 ).xyz,
+-  aBake.w
++  crowdBlend
+ ) + vec3( 0.0, 1e-4, 0.0 ) );
+ vec2 crowdUv = texelFetch( uCrowdUv, crowdAt( uCrowdUvBase[ crowdModel ] + crowdVertex ), 0 ).xy;
+ #ifdef USE_MAP
+@@ -654,6 +664,12 @@ export function bakeFar(
+           'vec3 objectNormal = crowdNormal;\n#ifdef USE_TANGENT\nvec3 objectTangent = vec3( tangent.xyz );\n#endif',
+         )
+         .replace('#include <begin_vertex>', 'vec3 transformed = crowdPosition;');
++      shader.fragmentShader = shader.fragmentShader
++        .replace('#include <common>', '#include <common>\nvarying float vCrowdGone;')
++        .replace(
++          '#include <clipping_planes_fragment>',
++          `#include <clipping_planes_fragment>\n${ditherOut('1.0 - vCrowdGone')}`,
++        );
+     };
+     return material;
+   };
+diff --git a/apps/client/src/world/road/StreetFurniture.tsx b/apps/client/src/world/road/StreetFurniture.tsx
+index e7d246271..2ebe84e88 100644
+--- a/apps/client/src/world/road/StreetFurniture.tsx
++++ b/apps/client/src/world/road/StreetFurniture.tsx
+@@ -31,6 +31,8 @@ import {
+ } from 'three';
+ import { MERGED_TILES, ROAD_CLASSES, STREET_KIT as K } from '@roomate/content';
+ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
++import { clearsByPiece, pieceSlot, writeSlot } from '../../scene/camera/pieceTable.ts';
++import { lampId, watchStreet } from './streetStanding.ts';
+ import { tileGeometry } from '../../perf/tileGeometry.ts';
+ import { TileBatch } from '../../render/TileBatch.tsx';
+ import type { StreetPiece, StreetPieceKind } from './furnish.ts';
+@@ -379,7 +381,8 @@ export function StreetFurniture({
+   const merged = useMemo(() => {
+     const signs = new Map<number, Material>();
+     const byMaterial = new Map<Material, BufferGeometry[]>();
+-    const add = (part: Part, frame: Matrix4): void => {
++    /* `slot`: the piece it belongs to, so a post in front of him is cleared whole (`streetStanding.ts`). */
++    const add = (part: Part, frame: Matrix4, slot = 0): void => {
+       const g = part.geometry.toNonIndexed();
+       g.applyMatrix4(frame.clone().multiply(part.local));
+       if (part.colour) {
+@@ -389,6 +392,8 @@ export function StreetFurniture({
+         for (let i = 0; i < n; i += 1) colours.set([c.r, c.g, c.b], i * 3);
+         g.setAttribute('color', new BufferAttribute(colours, 3));
+       }
++      writeSlot(g, slot);
++      clearsByPiece(part.material);
+       const list = byMaterial.get(part.material) ?? [];
+       list.push(g);
+       byMaterial.set(part.material, list);
+@@ -406,9 +411,11 @@ export function StreetFurniture({
+         p.kind === 'sign'
+           ? frame.clone().multiply(new Matrix4().makeRotationY(Math.PI / 2))
+           : frame;
+-      for (const part of partsOf(p.kind, face)) add(part, turned);
++      for (const part of partsOf(p.kind, face)) add(part, turned, pieceSlot(p.id));
+     }
+-    for (const spot of lamps) for (const { part, frame } of lampParts(spot, lens)) add(part, frame);
++    for (const spot of lamps)
++      for (const { part, frame } of lampParts(spot, lens))
++        add(part, frame, pieceSlot(lampId(spot)));
+     const identity = new Matrix4();
+     for (const part of extra) add(part, identity);
+     return [...byMaterial.entries()].map(([material, list]) => {
+@@ -418,6 +425,7 @@ export function StreetFurniture({
+       return { material, tiles };
+     });
+   }, [pieces, lamps, lens, extra]);
++  useEffect(() => watchStreet(pieces, lamps), [pieces, lamps]);
+   useEffect(
+     () => () => {
+       for (const { tiles } of merged) for (const tile of tiles) tile.dispose();
+diff --git a/apps/client/src/world/road/streetStanding.test.ts b/apps/client/src/world/road/streetStanding.test.ts
+new file mode 100644
+index 000000000..01e83bd56
+--- /dev/null
++++ b/apps/client/src/world/road/streetStanding.test.ts
+@@ -0,0 +1,67 @@
++import { afterEach, describe, expect, it } from 'vitest';
++import { BoxGeometry, MeshStandardMaterial } from 'three';
++import { stepForegroundFade } from '../../scene/camera/foregroundFade.ts';
++import {
++  clearsByPiece,
++  PIECE_ATTRIBUTE,
++  pieceSlot,
++  pieceSolid,
++  writeSlot,
++} from '../../scene/camera/pieceTable.ts';
++import type { StreetPiece } from './furnish.ts';
++import { lampId, watchStreet } from './streetStanding.ts';
++
++const piece = (id: string, kind: StreetPiece['kind'], x: number, z: number): StreetPiece => ({
++  id,
++  kind,
++  at: { x, z },
++  toRoad: { x: 0, z: 1 },
++  along: { x: 1, z: 0 },
++  classId: 'market',
++  segmentId: 's',
++  alongS: 0,
++});
++const EYE = [0, 1.95, 4.65] as const;
++const HIM = [0, 0.6, 0] as const;
++const settle = (strength: number): void => {
++  for (let frame = 0; frame < 60; frame += 1) stepForegroundFade(EYE, HIM, strength, 0.05);
++};
++
++describe("the street's own furniture in front of him", () => {
++  let stop = (): void => undefined;
++  afterEach(() => {
++    stop();
++  });
++
++  it('clears a bollard and a lamp post on the line, whole, and leaves the ones beside and behind him', () => {
++    const lamp = { foot: { x: 0.1, z: 2 }, toRoad: { x: 0, z: 1 }, height: 6, reach: 1 };
++    stop = watchStreet(
++      [
++        piece('front', 'bollard', 0, 1.2),
++        piece('beside', 'bollard', 1.6, 0.4),
++        piece('behind', 'bench', 0, -1.5),
++      ],
++      [lamp as Parameters<typeof watchStreet>[1][number]],
++    );
++    settle(1);
++    expect(pieceSolid(pieceSlot('front'))).toBe(0);
++    expect(pieceSolid(pieceSlot(lampId(lamp)))).toBe(0);
++    expect(pieceSolid(pieceSlot('beside'))).toBe(1);
++    expect(pieceSolid(pieceSlot('behind'))).toBe(1);
++    /* From the map stops up everything is there. */
++    settle(0);
++    expect(pieceSolid(pieceSlot('front'))).toBe(1);
++  });
++
++  it('puts the slot in every corner and patches a material once', () => {
++    const shape = new BoxGeometry(1, 1, 1);
++    writeSlot(shape, 9);
++    expect(new Set(shape.getAttribute(PIECE_ATTRIBUTE).array)).toEqual(new Set([9]));
++    const material = new MeshStandardMaterial();
++    clearsByPiece(material);
++    const key = material.customProgramCacheKey();
++    clearsByPiece(material);
++    expect(material.customProgramCacheKey()).toBe(key);
++    expect(key).toContain('+piece');
++  });
++});
+diff --git a/apps/client/src/world/road/streetStanding.ts b/apps/client/src/world/road/streetStanding.ts
+new file mode 100644
+index 000000000..d1db8678d
+--- /dev/null
++++ b/apps/client/src/world/road/streetStanding.ts
+@@ -0,0 +1,90 @@
++/**
++ * The street's own furniture as the camera's clearing rule sees it
++ * (`scene/camera/foregroundFade.ts`): a bench, a bollard or a lamp post
++ * between the lens and him goes whole, like a wardrobe does indoors.
++ */
++
++import { STREET_KIT } from '@roomate/content';
++import { watchForeground, type Standing } from '../../scene/camera/foregroundFade.ts';
++import { pieceSlot, setPieceSolid } from '../../scene/camera/pieceTable.ts';
++import type { StreetPiece, StreetPieceKind } from './furnish.ts';
++import type { StreetlightSpot } from './streetlights.ts';
++
++const K = STREET_KIT;
++/** A lamp post is a little thicker than it is drawn: it hides more than its width while he passes. */
++const POST = 0.1;
++
++/** Half the width along the kerb, half the depth across it, and the height, in metres. A tree is its trunk: its crown is over the lens. */
++function sizeOf(kind: StreetPieceKind): readonly [number, number, number] {
++  switch (kind) {
++    case 'bench':
++      return [K.bench.length / 2, K.bench.depth / 2, K.bench.backY];
++    case 'bin':
++      return [K.bin.radius, K.bin.radius, K.bin.height];
++    case 'bollard':
++      return [K.bollard.radius, K.bollard.radius, K.bollard.height];
++    case 'cabinet':
++      return [K.cabinet.width / 2, K.cabinet.depth / 2, K.cabinet.height];
++    case 'hydrant':
++      return [K.hydrant.radius, K.hydrant.radius, K.hydrant.height];
++    case 'hoops':
++      return [K.hoops.gap * (K.hoops.count / 2), K.hoops.tube, K.hoops.radius * 2];
++    case 'sign':
++      return [POST, POST, K.sign.pole + K.sign.face];
++    case 'tree':
++      return [K.tree.trunkRadius, K.tree.trunkRadius, K.tree.trunkHeight];
++  }
++}
++
++export function lampId(spot: Pick<StreetlightSpot, 'foot'>): string {
++  return `lamp-${spot.foot.x.toFixed(2)}-${spot.foot.z.toFixed(2)}`;
++}
++
++export function pieceStanding(piece: StreetPiece): Standing {
++  const [halfWidth, halfDepth, top] = sizeOf(piece.kind);
++  return {
++    id: piece.id,
++    x: piece.at.x,
++    z: piece.at.z,
++    halfWidth,
++    halfDepth,
++    turn: Math.atan2(-piece.along.z, piece.along.x),
++    base: 0,
++    top,
++    hung: false,
++  };
++}
++
++/** Watch every piece and lamp post. Returns how to stop. */
++export function watchStreet(
++  pieces: readonly StreetPiece[],
++  lamps: readonly StreetlightSpot[],
++): () => void {
++  const all: Standing[] = [
++    ...pieces.map(pieceStanding),
++    ...lamps.map((spot): Standing => ({
++      id: lampId(spot),
++      x: spot.foot.x,
++      z: spot.foot.z,
++      halfWidth: POST,
++      halfDepth: POST,
++      turn: 0,
++      base: 0,
++      top: spot.height,
++      hung: false,
++    })),
++  ];
++  const stops = all.map((thing) => {
++    const slot = pieceSlot(thing.id ?? '');
++    return watchForeground(
++      thing,
++      (opacity) => {
++        setPieceSolid(slot, opacity);
++      },
++      false,
++    );
++  });
++  return () => {
++    for (const stop of stops) stop();
++  };
++}
+diff --git a/packages/content/src/camera.ts b/packages/content/src/camera.ts
+index 94a04ceff..d4dc7eff0 100644
+--- a/packages/content/src/camera.ts
++++ b/packages/content/src/camera.ts
+@@ -657,6 +657,22 @@ export const CAMERA_STREET = {
+    * slack is him standing off his place in the picture.
+    */
+   slack: 0.1,
++  /** The step to the side the lens takes before anything in front of him is faded (`scene/camera/sideStep.ts`). */
++  sideStep: {
++    /** The steps it may take round him, in degrees. Small, so the street still runs away behind him. */
++    degrees: [0, 7, -7, 13, -13],
++    /** What a degree costs, against a share of him hidden, and by how much a new step has to win. */
++    costPerDegree: 0.012,
++    gain: 0.12,
++    /** Metres he walks before it is looked at again. */
++    everyMetres: 0.8,
++    /** What counts as close under the lens: this share of the way to him, and this near the line, in metres. */
++    closeShare: 0.5,
++    closeAside: 1,
++    /** Half a body's width, in metres, and how near him a thing has to be to be looked at. */
++    bodyHalf: 0.3,
++    withinMetres: 7,
++  },
+   /** How far the aim leads him when he walks across the picture, in metres. */
+   lead: 0.45,
+ } as const;
+diff --git a/packages/content/src/palette.ts b/packages/content/src/palette.ts
+index 1e4a136f1..c4a6cf5df 100644
+--- a/packages/content/src/palette.ts
++++ b/packages/content/src/palette.ts
+@@ -600,8 +600,8 @@ export const NEAR_FADE = {
+    * not drawn. Small, so a close-up on a face is never hidden.
+    */
+   directorInsideM: 0.22,
+-  /** Within this of the player's chest a body is beside him, not in front of him. */
+-  besidePlayerM: 0.7,
++  /** No more than this in front of the player's chest, toward the lens, a body is beside him and not in his way, in metres. */
++  besidePlayerM: 0.45,
+   /** How long the fade takes to follow, in milliseconds. */
+   easeMs: 180,
+   /**
+diff --git a/tools/dev/shoot-outdoors.ts b/tools/dev/shoot-outdoors.ts
+index 164f99154..dfdded535 100644
+--- a/tools/dev/shoot-outdoors.ts
++++ b/tools/dev/shoot-outdoors.ts
+@@ -57,6 +57,7 @@ interface Hooks {
+     readonly drawCalls: number;
+     readonly triangles: number;
+   };
++  readonly __roomatePick: (px: number, py: number) => unknown[];
+   readonly __roomatePlace: (x: number, z: number, facing: number) => void;
+   readonly __roomateDrawnBox: () => {
+     left: number;
+@@ -163,6 +164,15 @@ for (const size of sizes.split(',')) {
+       triangles: perf.triangles,
+     };
+     rows.push(row);
++    /* `OUT_PICK="150,600;..."`: what is drawn at those points of the picture. */
++    for (const point of (process.env['OUT_PICK'] ?? '').split(';').filter(Boolean)) {
++      const [px = 0, py = 0] = point.split(',').map(Number);
++      const hits = await page.evaluate(
++        (to) => (window as unknown as Hooks).__roomatePick(to.px, to.py),
++        { px, py },
++      );
++      console.log(`${point}: ${hits.map((hit) => JSON.stringify(hit)).join('\n    ')}`);
++    }
+     console.log(JSON.stringify(row));
+     await page.screenshot({
+       path: join(outDir, `${label}-${name}-${size}.jpg`),
+-- 
+2.43.0
+

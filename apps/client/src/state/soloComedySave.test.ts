@@ -36,6 +36,7 @@ function flatAt(day: number, minute: number): SoloFlat {
     landlord: createLandlord(),
     larder: emptyLarder(),
     arriving: false,
+    busy: false,
   };
 }
 

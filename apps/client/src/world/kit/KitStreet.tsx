@@ -8,6 +8,7 @@ import { useEffect, useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
 import {
   AdditiveBlending,
+  type BufferGeometry,
   Color,
   MeshBasicMaterial,
   MeshStandardMaterial,
@@ -41,6 +42,8 @@ export interface KitStreetProps {
   /** A moving viewer. Without one every building is drawn in full. */
   readonly viewerRef?: { readonly current: { readonly x: number; readonly z: number } };
   readonly shadows?: boolean;
+  /** What lies on the pavement and takes the light of the windows: the snow outside a door. */
+  readonly lying?: BufferGeometry | undefined;
 }
 
 interface KitMaterials extends Record<KitKey, Material> {
@@ -65,6 +68,7 @@ export function KitStreet({
   night,
   viewerRef,
   shadows = false,
+  lying,
 }: KitStreetProps): React.JSX.Element {
   const materials = useMemo((): KitMaterials => {
     const bricks = brickMaps();
@@ -151,8 +155,8 @@ export function KitStreet({
 
   const tiered = viewerRef !== undefined;
   const street = useMemo(
-    () => new PlotBatches(plots, counters, kit, materials, shadows, tiered),
-    [plots, counters, kit, materials, shadows, tiered],
+    () => new PlotBatches(plots, counters, kit, materials, shadows, tiered, lying),
+    [plots, counters, kit, materials, shadows, tiered, lying],
   );
   useReleased(street, (gone) => {
     gone.dispose();

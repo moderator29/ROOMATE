@@ -12,10 +12,12 @@ import {
 import {
   SOLO_PLAYER,
   answerSolo,
+  askAgain,
   landSolo,
   openSoloComedy,
   soloScene,
   tickSolo,
+  tickSoloAway,
   type SoloComedy,
   type SoloFlat,
   type SoloShop,
@@ -42,6 +44,7 @@ function flatAt(minute: number, day = 2): SoloFlat {
     landlord: createLandlord(),
     larder: kitchen(),
     arriving: false,
+    busy: false,
   };
 }
 
@@ -154,5 +157,26 @@ describe('a solo bit buys only through the real purse', () => {
     };
     landSolo(openSoloComedy('x'), answered('billpayer'), flatAt(600), shop);
     expect(asked).toEqual([]);
+  });
+
+  it('waits for a player who left before answering, and asks from the top', () => {
+    const { solo, flat, runId } = untilAsked();
+    const later = { ...flat, clock: { day: flat.clock.day + 1, minuteOfDay: 600 } };
+    const away = tickSoloAway(solo, later);
+    expect(away.desk).toBe(solo.desk);
+    expect(away.binHours).not.toBe(solo.binHours);
+
+    /* Without being asked again, the clock would answer for them on the spot. */
+    expect(tickSolo(away, later).turn.answered).toHaveLength(1);
+    const back = askAgain(away, later.clock);
+    expect(back.setup).toMatchObject({ runId, part: 'setup' });
+    const ran = tickSolo(back.solo, later);
+    expect(ran.turn.answered).toEqual([]);
+    expect(ran.solo.desk.director.running?.runId).toBe(runId);
+  });
+
+  it('has nothing to ask a player who left nothing open', () => {
+    const solo = openSoloComedy('x');
+    expect(askAgain(solo, { day: 2, minuteOfDay: 600 })).toEqual({ solo, setup: null });
   });
 });

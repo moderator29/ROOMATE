@@ -88,16 +88,17 @@
 }
 
 /*
- * In the gap of sky the street leaves, pinned to the picture: what the game is
- * in the clearest of it, then the headline over the four. Three lines, with
- * "ate your" on the middle one; two where there is less sky than that.
+ * In the gap of sky the street leaves, pinned to the picture: good morning,
+ * what happened, and what you are moving into, over the four. What happened
+ * takes two lines; three, with "ate your" on the middle one, on a phone held
+ * upright, where the sky is tall.
  */
 .head {
   position: absolute;
   /* Never above the screen, however short the window crops the picture. */
   top: max(8%, calc(14px + var(--h) * 0.013 + (var(--h) - 100cqh) * var(--fy)));
   left: 51.4%;
-  font-size: min(var(--w) * 0.053, 9.5cqh);
+  font-size: min(var(--w) * 0.0445, 9.5cqh);
   text-align: center;
   white-space: nowrap;
   translate: -50% 0;
@@ -113,10 +114,21 @@
   will-change: transform;
 }
 
+/* As wide as the word under it, near enough. */
+.greeting {
+  font-size: 0.7em;
+}
+
+.breakAlways {
+  display: block;
+  height: 0;
+  margin-top: -0.12em;
+}
+
 /* Dark by day and light by night, with the headline (`heroLights.ts`). */
-.what {
-  margin: 0 0 0.45em;
-  font-size: clamp(1.1875rem, 1.6vw, 1.5rem);
+.pitch {
+  margin: 0.7em 0 0;
+  font-size: clamp(1.1875rem, 1.8vw, 2rem);
   font-weight: 700;
   line-height: 1.25;
 }
@@ -136,7 +148,7 @@
 }
 
 /* The gaps between the words: whichever set is a block is where it breaks. */
-.breakThree {
+.breakTwo {
   display: block;
   height: 0;
 }
@@ -288,6 +300,15 @@
     font-size: min(var(--w) * 0.146, 14.6cqw);
   }
 
+  .breakThree {
+    display: block;
+    height: 0;
+  }
+
+  .breakTwo {
+    display: inline;
+  }
+
   .go {
     right: var(--site-gutter);
     bottom: calc(86px + env(safe-area-inset-bottom, 0px));
@@ -297,8 +318,8 @@
     width: 100%;
   }
 
-  .what {
-    max-width: 11em;
+  .pitch {
+    max-width: 14em;
     margin-inline: auto;
     font-size: min(1.1875rem, 5.3cqw);
     white-space: normal;
@@ -309,6 +330,10 @@
 @media (max-aspect-ratio: 1/1) and (max-height: 780px) {
   .play {
     min-height: 56px;
+  }
+
+  .pitch {
+    margin-top: 0.4em;
   }
 }
 
@@ -346,8 +371,10 @@
     min-width: 50%;
   }
 
-  .what {
+  .pitch {
     max-width: none;
+    margin-top: 0.4em;
+    font-size: 1.5rem;
   }
 }
 
@@ -357,21 +384,10 @@
     font-size: min(var(--w) * 0.05, 8.4cqh);
   }
 
-  .what {
-    max-width: 11em;
-    margin-inline: auto;
-    font-size: 0.9375rem;
+  .pitch {
+    margin-top: 0.3em;
+    font-size: 0.875rem;
     line-height: 1.2;
-    white-space: normal;
-  }
-
-  .breakThree {
-    display: inline;
-  }
-
-  .breakTwo {
-    display: block;
-    height: 0;
   }
 
   .says {

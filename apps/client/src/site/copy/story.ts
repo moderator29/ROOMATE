@@ -75,9 +75,9 @@ export const TOGETHER = {
     { id: 'freeloader', name: 'The Freeloader', excuse: '“I paid last week. In spirit.”' },
     { id: 'boss', name: 'The Boss', excuse: '“Send me an invoice. To my other address.”' },
     {
-      id: 'nightowl',
-      name: 'The Night Owl',
-      excuse: '“It is six in the evening. I just woke up.”',
+      id: 'billpayer',
+      name: 'The Bill-Payer',
+      excuse: '“I paid March. And April. And yours. I am resting.”',
     },
   ],
   each: 'coins each',
@@ -299,7 +299,7 @@ export const FINAL = {
   title: 'Your turn.',
   lede: 'They ate it again. Come and do something about it.',
   /** On the box beside it, the second morning. */
-  play: 'Play now',
+  play: 'Play ROOMATE',
   create: 'Create account',
   sceneLabel: 'The four flatmates in the snow outside, looking at you',
 } as const;

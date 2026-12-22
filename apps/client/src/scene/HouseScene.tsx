@@ -45,7 +45,6 @@ import { isInterior } from './cameraLadder.ts';
 import { useCameraLevel } from './cameraView.ts';
 import { Cutaway } from './lighting/Cutaway.tsx';
 import { SunRig } from './lighting/SunRig.tsx';
-import { CharacterEnvIntensity, HOME_ENV_INTENSITY } from './lighting/characterEnv.ts';
 import { SceneLife } from './lighting/SceneLife.tsx';
 import { HomeLights } from './lighting/HomeLights.tsx';
 import { Surround, planBounds } from './Surround.tsx';
@@ -382,11 +381,7 @@ export function HouseScene({
         )}
         {outside === 'own' ? null : <WindowRain bounds={glass.bounds} windows={glass.windows} />}
         <MakeWay interior={interior} />
-        {interior.shell === undefined ? (
-          children
-        ) : (
-          <CharacterEnvIntensity value={HOME_ENV_INTENSITY}>{children}</CharacterEnvIntensity>
-        )}
+        {children}
         <WorldLens />
       </ModelBoundary>
       <LetGoOfCanvas />

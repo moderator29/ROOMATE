@@ -63,6 +63,13 @@ describe('room to arrive in', () => {
     expect(seen(room, [{ ...following, id: 'later' }], 0, ARRIVAL_ROOM.holdS)).toEqual(['later']);
   });
 
+  it('leaves a keeper behind the counter he lands at', () => {
+    const room = createArrivalRoom();
+    expect(seen(room, [at('keeper-mirek', 1.4), at('citizen-1', 1.4)], 0)).toEqual([
+      'keeper-mirek',
+    ]);
+  });
+
   it('counts the hold from when the card lifts, and clears the way again then', () => {
     const room = createArrivalRoom();
     const step = (

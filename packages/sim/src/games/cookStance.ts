@@ -15,29 +15,20 @@ export interface CookStance {
   readonly z: number;
   /** Where a wrist is at its furthest, front to back. */
   readonly wristZ: number;
+  /** Where the knife comes down, front to back: nearer him when his arms are short for his belly. */
+  readonly knifeZ: number;
 }
 
 export function cookStance(body: CookBody, worktopM: number, edgeZ: number): CookStance {
+  const { bellyGap, knifePast, knifeSpare, wristPast } = COOK_STANCE;
+  const pastBelly = body.arm - (body.belly - body.shoulderZ);
   const easy = body.shoulderY - COOK_STANCE.easyUnderShoulder;
   return {
     liftM: Math.max(0, worktopM - easy),
     x: -(body.leftX + body.rightX) / 2,
-    z: edgeZ - body.belly - COOK_STANCE.bellyGap,
-    wristZ: edgeZ + COOK_STANCE.wristPast,
-  };
-}
-
-/** Where a point on him is once he is stood there, leaning in from his feet. */
-export function onCook(
-  stance: CookStance,
-  own: { readonly x: number; readonly y: number; readonly z: number },
-): { readonly x: number; readonly y: number; readonly z: number } {
-  const c = Math.cos(COOK_STANCE.lean);
-  const s = Math.sin(COOK_STANCE.lean);
-  return {
-    x: stance.x + own.x,
-    y: stance.liftM + own.y * c - own.z * s,
-    z: stance.z + own.y * s + own.z * c,
+    z: edgeZ - body.belly - bellyGap,
+    wristZ: edgeZ + wristPast,
+    knifeZ: edgeZ + Math.min(knifePast, pastBelly - knifeSpare),
   };
 }
 

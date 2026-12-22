@@ -1,0 +1,130 @@
+[
+  {
+    "id": "hall",
+    "frames": 60,
+    "x": 1.3,
+    "z": 2.6,
+    "cameraDistance": 3.1999999999999993,
+    "drawCalls": 71,
+    "triangles": 124706,
+    "cameraLevel": "room",
+    "cameraPitch": 20,
+    "cameraFov": 70,
+    "cameraArm": 3.2,
+    "cameraArmWanted": 3.2,
+    "playerBox": {
+      "left": 25.135870116467476,
+      "top": 359.1879792953728,
+      "right": 174.2311667883084,
+      "bottom": 619.2172058218563
+    },
+    "heightPx": 227,
+    "share": 26.9,
+    "inFrame": true,
+    "measured": "drawn",
+    "metres": 1.33,
+    "drawnBox": {
+      "left": 32.55219418890534,
+      "top": 373.0351594519657,
+      "right": 169.7120809781509,
+      "bottom": 600.1398672099533,
+      "metres": 1.33
+    }
+  },
+  {
+    "id": "living-a",
+    "frames": 97,
+    "x": 3.6,
+    "z": 2,
+    "cameraDistance": 3.1999999999999993,
+    "drawCalls": 79,
+    "triangles": 129346,
+    "cameraLevel": "room",
+    "cameraPitch": 20,
+    "cameraFov": 70,
+    "cameraArm": 3.2,
+    "cameraArmWanted": 3.2,
+    "playerBox": {
+      "left": 89.96340011282987,
+      "top": 383.42432303253304,
+      "right": 258.68828268314127,
+      "bottom": 684.9809889814537
+    },
+    "heightPx": 253,
+    "share": 30,
+    "inFrame": true,
+    "measured": "drawn",
+    "metres": 1.48,
+    "drawnBox": {
+      "left": 36.867602505862116,
+      "top": 405.86548170717975,
+      "right": 260.17414272578327,
+      "bottom": 659.3299105650821,
+      "metres": 1.48
+    }
+  },
+  {
+    "id": "living-b",
+    "frames": 134,
+    "x": 5.2,
+    "z": 3.2,
+    "cameraDistance": 3.1999999999999993,
+    "drawCalls": 112,
+    "triangles": 181180,
+    "cameraLevel": "room",
+    "cameraPitch": 20,
+    "cameraFov": 70,
+    "cameraArm": 3.2,
+    "cameraArmWanted": 3.2,
+    "playerBox": {
+      "left": 73.99404145152319,
+      "top": 380.40426576642255,
+      "right": 239.129208073755,
+      "bottom": 675.3665718128043
+    },
+    "heightPx": 249,
+    "share": 29.5,
+    "inFrame": true,
+    "measured": "drawn",
+    "metres": 1.34,
+    "drawnBox": {
+      "left": 69.49744039024061,
+      "top": 401.6118257608563,
+      "right": 238.5823363847264,
+      "bottom": 650.8341885354187,
+      "metres": 1.34
+    }
+  },
+  {
+    "id": "kitchen",
+    "frames": 171,
+    "x": 10.2,
+    "z": 2.2,
+    "cameraDistance": 3.1999999999999993,
+    "drawCalls": 117,
+    "triangles": 178539,
+    "cameraLevel": "room",
+    "cameraPitch": 20,
+    "cameraFov": 70,
+    "cameraArm": 3.2,
+    "cameraArmWanted": 3.2,
+    "playerBox": {
+      "left": 87.99808333340802,
+      "top": 377.5934138262391,
+      "right": 250.12967654632286,
+      "bottom": 667.0147869808986
+    },
+    "heightPx": 239,
+    "share": 28.3,
+    "inFrame": true,
+    "measured": "drawn",
+    "metres": 1.34,
+    "drawnBox": {
+      "left": 82.03702166015327,
+      "top": 397.10683333811096,
+      "right": 243.4968786090437,
+      "bottom": 635.8598485191213,
+      "metres": 1.34
+    }
+  }
+]

@@ -144,6 +144,8 @@ export interface StreetFraming extends Framing {
   readonly fov: number;
   /** How far above the usual aim point the camera looks, in metres. */
   readonly aimLift: number;
+  /** How far the aim stands to the side of him, in metres. */
+  readonly sideShift: number;
 }
 
 /** How much closer the street camera comes at the character stop. */
@@ -157,11 +159,12 @@ const STREET_CLOSE = 0.65;
  * eases — distance in log space, pitch, lens and aim together — onto the
  * ladder's own framing, so a pinch out lifts from a street-level view to
  * the roofs without a cut. Above the building stop it is the ladder.
+ * `square` is how much of the picture is a square's rather than a street's.
  */
-export function streetFramingAt(position: number, aspect: number): StreetFraming {
+export function streetFramingAt(position: number, aspect: number, square = 0): StreetFraming {
   const held = Math.min(Math.max(position, 0), CAMERA_LADDER.length - 1);
   const building = ladderIndexOf('building');
-  const street = streetLens(aspect);
+  const street = streetLens(aspect, square);
   const level = levelAt(held);
   const nearWalls = stopAt(Math.round(held)).nearWalls;
   if (held === STREET_REST) return { ...street, level, nearWalls };
@@ -172,7 +175,7 @@ export function streetFramingAt(position: number, aspect: number): StreetFraming
     return { ...street, distance, level, nearWalls };
   }
   if (held >= building) {
-    return { ...framingAt(held, aspect), fov: CAMERA.fov, aimLift: 0 };
+    return { ...framingAt(held, aspect), fov: CAMERA.fov, aimLift: 0, sideShift: 0 };
   }
   const t = (held - STREET_REST) / (building - STREET_REST);
   const smooth = t * t * (3 - 2 * t);
@@ -185,6 +188,7 @@ export function streetFramingAt(position: number, aspect: number): StreetFraming
     pitch: street.pitch + (top.pitch - street.pitch) * smooth,
     fov: street.fov + (CAMERA.fov - street.fov) * smooth,
     aimLift: street.aimLift * (1 - smooth),
+    sideShift: street.sideShift * (1 - smooth),
     level,
     nearWalls,
   };

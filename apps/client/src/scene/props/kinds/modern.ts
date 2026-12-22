@@ -15,6 +15,7 @@
 import { KIT_COLOURS, type InteriorObjectDef } from '@roomate/content';
 import { box, cylinder, disc, round, type Part, type Vec3 } from '../shapes.tsx';
 import { NODE } from './kitchen.ts';
+import { bowl, lidUp, pan, sunkBowl, tap, TOILET_SEAT } from './plumbing.ts';
 
 const C = KIT_COLOURS;
 
@@ -157,15 +158,22 @@ function doors(width: number, front: number, colour: string, top: number): Part[
 }
 
 /** A base unit: carcass, recessed plinth, doors and the stone worktop. */
-function baseUnit(o: InteriorObjectDef, worktop = true): Part[] {
+function baseUnit(o: InteriorObjectDef, worktop = true, hollow = 0): Part[] {
   const { width: w, depth: d, height: top } = o;
   const front = d / 2 - 0.01;
+  const body = top - SLAB - PLINTH - hollow;
   return [
-    box(
-      C.joinery,
-      [0, PLINTH + (top - SLAB - PLINTH) / 2, -0.01],
-      [w, top - SLAB - PLINTH, d - 0.02],
-    ),
+    box(C.joinery, [0, PLINTH + body / 2, -0.01], [w, body, d - 0.02]),
+    /* Over a hollow it is only two sides: a bowl hangs between them. */
+    ...(hollow === 0
+      ? []
+      : [-1, 1].map((side) =>
+          box(
+            C.joinery,
+            [side * (w / 2 - 0.01), top - SLAB - hollow / 2, -0.01],
+            [0.02, hollow, d - 0.02],
+          ),
+        )),
     box(C.ink, [0, PLINTH / 2, -0.04], [w - 0.02, PLINTH, d - 0.08]),
     ...doors(w, front, C.joinery, top),
     ...(worktop ? [box(C.stone, [0, top - SLAB / 2, 0.01], [w + 0.02, SLAB, d + 0.02])] : []),
@@ -249,26 +257,23 @@ export function cooker(o: InteriorObjectDef): Part[] {
 /** The sink as a base unit: an undermount bowl in the stone and a tall chrome tap. */
 export function sink(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: top } = o;
-  const bowl = Math.min(0.5, w - 0.1);
+  const wide = Math.min(0.5, w - 0.1);
   return [
-    ...baseUnit(o, false),
+    ...baseUnit(o, false, 0.17),
     // The worktop round the bowl, in four pieces so the bowl shows.
     box(C.stone, [0, top - SLAB / 2, -d / 2 + 0.06], [w + 0.02, SLAB, 0.14]),
     box(C.stone, [0, top - SLAB / 2, d / 2 - 0.04], [w + 0.02, SLAB, 0.1]),
     ...[-1, 1].map((side) =>
       box(
         C.stone,
-        [side * ((w + bowl) / 4 + 0.005), top - SLAB / 2, 0.02],
-        [(w - bowl) / 2 + 0.01, SLAB, d - 0.22],
+        [side * ((w + wide) / 4 + 0.005), top - SLAB / 2, 0.02],
+        [(w - wide) / 2 + 0.01, SLAB, d - 0.22],
       ),
     ),
-    box(C.chrome, [0, top - 0.1, 0.02], [bowl, 0.01, d - 0.24]),
-    // The tap: a stem, a high arc and a lever.
-    cylinder(C.chrome, [0, top + 0.16, -d / 2 + 0.09], [0.014, 0.016, 0.32]),
-    cylinder(C.chrome, [0, top + 0.31, -d / 2 + 0.18], [0.011, 0.011, 0.18], {
-      turn: [Math.PI / 2, 0, 0],
-    }),
-    box(C.chrome, [0.04, top + 0.1, -d / 2 + 0.09], [0.06, 0.012, 0.012]),
+    ...sunkBowl([C.chrome, C.chrome, C.ink], [wide, 0.18, d - 0.22], [0, top - 0.004, 0.02]),
+    // The tap: a high arc and a lever.
+    ...tap(C.chrome, [0, top, -d / 2 + 0.07], 0.32, 0.22),
+    box(C.chrome, [0.04, top + 0.06, -d / 2 + 0.07], [0.06, 0.012, 0.012]),
   ];
 }
 
@@ -289,16 +294,24 @@ export function fridge(o: InteriorObjectDef): Part[] {
   ];
 }
 
-/** A floating vanity: an oak drawer on the wall, a white stone basin on it, a wall tap. */
+/**
+ * A floating vanity: an oak drawer hung on the wall, a white stone basin on it
+ * and a tap out of the stone upstand behind. It belongs against a wall
+ * (`wallHung.test.ts` holds every home to that); the upstand is its own, so
+ * the tap is never in the air.
+ */
 export function basin(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d } = o;
   const top = 0.86;
   return [
     box(C.oak, [0, top - 0.2, 0], [w, 0.34, d]),
     box(C.ink, [0, top - 0.2, d / 2 + 0.002], [w - 0.04, 0.008, 0.004]),
-    round(C.appliance, [0, top + 0.06, 0.02], [w * 0.7, 0.12, d * 0.8]),
-    box(C.stone, [0, top + 0.115, 0.03], [w * 0.58, 0.01, d * 0.6]),
-    cylinder(C.chrome, [0, top + 0.26, -d / 2 + 0.06], [0.012, 0.012, 0.16], {
+    ...bowl([C.appliance, C.chrome], w * 0.7, d * 0.8, 0.15, top + 0.12, 0.02),
+    box(C.stone, [0, top + 0.15, -d / 2 + 0.01], [w, 0.36, 0.02]),
+    cylinder(C.chrome, [0, top + 0.24, -d / 2 + 0.024], [0.026, 0.026, 0.008], {
+      turn: [Math.PI / 2, 0, 0],
+    }),
+    cylinder(C.chrome, [0, top + 0.24, -d / 2 + 0.1], [0.012, 0.012, 0.16], {
       turn: [Math.PI / 2, 0, 0],
     }),
   ];
@@ -307,11 +320,19 @@ export function basin(o: InteriorObjectDef): Part[] {
 /** A wall-hung WC on a concealed cistern, its flush plate in chrome. */
 export function toilet(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d } = o;
+  const middle = -d / 2 + 0.2 + TOILET_SEAT.depth / 2;
   return [
     box(C.stone, [0, 0.55, -d / 2 + 0.08], [w, 1.1, 0.16]),
     box(C.chrome, [0, 0.95, -d / 2 + 0.165], [0.2, 0.14, 0.008]),
-    round(C.appliance, [0, 0.33, 0.04], [w * 0.75, 0.24, d - 0.16]),
-    round(C.appliance, [0, 0.46, 0.04], [w * 0.8, 0.03, d - 0.14]),
+    ...pan([C.appliance, C.appliance, C.water], middle, [
+      [0, 0.09],
+      [0.4, 0.09],
+      [0.72, 0.13],
+      [0.88, 0.2],
+    ]),
+    /* Where it is hung from, and the lid against the panel. */
+    box(C.appliance, [0, 0.18, -d / 2 + 0.2], [w * 0.5, 0.17, 0.12]),
+    lidUp(C.appliance, [0, TOILET_SEAT.height + 0.004, -d / 2 + 0.2], 0.08),
   ];
 }
 

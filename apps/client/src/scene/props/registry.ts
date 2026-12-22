@@ -7,7 +7,7 @@
  * thing in `packages/content` moves the art and the collision together.
  */
 
-import type { InteriorObjectDef, ObjectKind } from '@roomate/content';
+import type { BuiltKind, InteriorObjectDef } from '@roomate/content';
 import type { Part } from './shapes.tsx';
 import * as kitchen from './kinds/kitchen.ts';
 import * as living from './kinds/living.ts';
@@ -29,6 +29,8 @@ import * as leisure from './kinds/leisure.ts';
 import * as airport from './kinds/airport.ts';
 import * as kit from './kinds/kit.ts';
 import * as modern from './kinds/modern.ts';
+import * as plumbing from './kinds/plumbing.ts';
+import * as wares from './kinds/wares.ts';
 import * as market from './kinds/market.ts';
 import { loftPiece } from './kinds/loft.ts';
 import { FOOD_BUILDERS } from './food/index.ts';
@@ -41,12 +43,17 @@ const withLook =
   (object) =>
     object.look === undefined ? house(object) : kit(object);
 
-const HOUSE_BUILDERS: Record<ObjectKind, PropBuilder> = {
+/**
+ * Every kind but the shop's goods: three hundred makers nobody needs before
+ * they walk into a shop, so `ShopGoods.tsx` draws those and is fetched with
+ * the place (`tools/guards/goodsLoadLate.test.ts` keeps it so).
+ */
+const HOUSE_BUILDERS: Record<BuiltKind, PropBuilder> = {
   ...FOOD_BUILDERS,
 
   fridge: withLook(kitchen.fridge, modern.fridge),
   cooker: withLook(kitchen.cooker, modern.cooker),
-  sink: withLook(kitchen.sink, modern.sink),
+  sink: withLook(plumbing.sink, modern.sink),
   counter: withLook(kitchen.counter, modern.counter),
   cupboard: kitchen.cupboard,
   kettle: kitchen.kettle,
@@ -69,9 +76,9 @@ const HOUSE_BUILDERS: Record<ObjectKind, PropBuilder> = {
   bed: withLook(rooms.bed, modern.bed),
   wardrobe: rooms.wardrobe,
   desk: fine.desk,
-  toilet: withLook(fine.toilet, modern.toilet),
+  toilet: withLook(plumbing.toilet, modern.toilet),
   shower: withLook(rooms.shower, modern.shower),
-  basin: withLook(fine.basin, modern.basin),
+  basin: withLook(plumbing.basin, modern.basin),
   mirror: rooms.mirror,
 
   picture: walls.picture,
@@ -88,13 +95,13 @@ const HOUSE_BUILDERS: Record<ObjectKind, PropBuilder> = {
   lift: building.lift,
   postbox: building.postbox,
 
-  mug: fine.mug,
+  mug: wares.mug,
   books: clutter.books,
   bowl: clutter.bowl,
   bottle: fine.bottle,
   laptop: clutter.laptop,
-  slippers: clutter.slippers,
-  basket: clutter.basket,
+  slippers: wares.slippers,
+  basket: wares.basket,
 
   /* The park and the square: sheet `batch-2D-park-and-square.png`. */
   'park-bench': park.parkBench,
@@ -318,4 +325,4 @@ export const BUILDERS = Object.fromEntries(
     kind,
     (object) => (object.look === 'loft' ? loftPiece(object) : house(object)),
   ]),
-) as Record<ObjectKind, PropBuilder>;
+) as Record<BuiltKind, PropBuilder>;

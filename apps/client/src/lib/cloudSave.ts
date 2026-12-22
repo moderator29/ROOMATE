@@ -26,7 +26,7 @@ import { supabase } from './supabase.ts';
 import { isNetworkError, type DbError } from './support.ts';
 
 /** The files a save is made of. The read marks and the sync marker stay on this device. */
-const SAVE_KEY = /^roomate\.[a-z]+\.v\d+$/;
+const SAVE_KEY = /^roomate\.[a-zA-Z]+\.v\d+$/;
 const DEVICE_ONLY: ReadonlySet<string> = new Set(['roomate.help.v1', 'roomate.cloud.v1']);
 
 export interface Snapshot {

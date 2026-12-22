@@ -14,7 +14,14 @@
  */
 
 import { create } from 'zustand';
-import { FLAT_START, HOME_UNIT, MARKET_ROW, portalById, type PortalDef } from '@roomate/content';
+import {
+  FLAT_START,
+  HOME_UNIT,
+  MARKET_ROW,
+  portalById,
+  type PortalDef,
+  type ThresholdRide,
+} from '@roomate/content';
 import { generateDistrict, type Landing } from '@roomate/world';
 import { beginWorld } from '../../perf/worldLoad.ts';
 import { placeId } from '@roomate/world';
@@ -34,6 +41,13 @@ export interface Crossing {
   readonly startedAt: number;
 }
 
+/** A scene drawn instead of the place (`rides.ts`). */
+export interface Aboard {
+  readonly kind: ThresholdRide;
+  /** Where it is taking him, if it is taking him anywhere. */
+  readonly name: string | null;
+}
+
 export interface PlaceState {
   /** The place the scene is drawing. */
   readonly place: string;
@@ -50,11 +64,14 @@ export interface PlaceState {
   readonly placing: boolean;
   /** Where the player was before this place, for a door that turns out to be stuck. */
   readonly from: { readonly place: string; readonly landing: Landing } | null;
+  readonly aboard: Aboard | null;
   /** Bumped to build the same place again from nothing. */
   readonly tries: number;
   /** The line a shut door answers with, until it is dismissed. */
   readonly refused: { readonly id: number; readonly line: string } | null;
   readonly take: (portal: PortalDef, now: number, landing?: Landing) => void;
+  /** On to a train or a plane, or off it: another scene comes, and has a door of its own. */
+  readonly board: (aboard: Aboard | null) => void;
   readonly settle: () => void;
   /** The place would not come: build it again. */
   readonly retry: () => void;
@@ -91,7 +108,13 @@ function asked(): { readonly place: string; readonly landing: Landing } | null {
   if (typeof window === 'undefined') return null;
   const venue = new URLSearchParams(window.location.search).get('at');
   if (venue === null || venue === '') return null;
-  return standingAt(generateDistrict(MARKET_ROW), venue);
+  const stood = standingAt(generateDistrict(MARKET_ROW), venue);
+  /* `&spot=x,z,degrees` puts him down there instead, facing that way: an arrival like any other. */
+  const [x, z, turn] = (new URLSearchParams(window.location.search).get('spot') ?? '')
+    .split(',')
+    .map(Number);
+  if (stood === null || x === undefined || z === undefined || turn === undefined) return stood;
+  return { ...stood, landing: { x, z, facing: (turn * Math.PI) / 180 } };
 }
 
 /* A place this build does not have is no place to stand: he starts at home. */
@@ -110,6 +133,7 @@ export const usePlace = create<PlaceState>((set, get) => ({
   crossing: null,
   placing: false,
   from: null,
+  aboard: null,
   tries: 0,
   refused: null,
 
@@ -136,6 +160,12 @@ export const usePlace = create<PlaceState>((set, get) => ({
       },
       refused: null,
     });
+  },
+
+  board: (aboard) => {
+    if (aboard?.kind === get().aboard?.kind) return;
+    beginWorld('code');
+    set({ aboard, placing: true, refused: null });
   },
 
   settle: () => {

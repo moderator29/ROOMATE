@@ -4291,9 +4291,12 @@ Decided by the coordinator under the founder's delegation ("any big decisions pl
 - **Everything outdoors gives a player room.** The townsfolk used to stand on the player's own spot at a counter. They keep 0.75 m, and the passers-by, who are walked by a separate rule, now step round the townsfolk too, at walking pace: before, they jumped up to 1.6 m at a corner.
 - **Nobody outdoors is inside a building, and the rule reads the buildings** (`packages/sim/src/ai/crowd/pavement.ts`). The planned walks were right; people were pulled off them, catching up with their day in a straight line, carrying a step aside round a corner, or lining up back through a door. `outOfBuildings.test.ts` watches a whole day on two layouts, and a new district with a crowd is one line in its list.
 - **The shopkeeper's body is a keeper's only** (`KEEPERS_ONLY`). His apron is part of the model, so two of him chatting by a counter read as two more people serving.
+- **A raccoon wears the light of the place he stands in** (`placeLight.ts`): the scene's own sky at its own strength, like everybody else there, so it follows the hour. The painted picture of the flat's walls, which he wore everywhere at a fixed strength, is left for places with no sky. No value per place is needed.
 - **A gap within 2 mm of whole counts as whole.** The crowd's last spacing pass ran all 8 rounds every tick over rounding errors; it now takes 2 on average.
 - **Crypto Degen's grin is modelled and stays;** nothing is drawn over it, and his brows carry the feeling.
 - **Brows rest on the top of a pair of shades with their slant kept,** never drawn across the lens; none is drawn on a hat, hood or headband.
+- **A raccoon is measured once for each model, in the first moment of his idle, and never as he happens to be** (`scene/firstPlaced.ts`). He used to be measured a few frames in, tail and arms included, which stood the same raccoon up to 15 cm sideways and 24 cm forward or back of his mark from one load to the next. Every seat, bed and worktop is fitted to that same moment.
+- **The cook's paws hold their tools by the everyday lane's grip** (`games/cooking/cookHands.ts`): the knife runs across him and the board is turned to meet it, his left paw steadies, stirs or lifts the pan. His stance is read from the way he stands at rest (`COOK_BODIES`), not from the old idle, whose belly drifts 17 cm in three seconds.
 
 ## 22 December 2026: coordinator's rulings of the day
 
@@ -4353,22 +4356,6 @@ The independent audit found play money living in the browser (`profile.coinsMino
 - **Why it happened every time:** a player's flat used the fixed seed `flat-3b`, so the 30% roll on the first tick gave the same scene in second 0 of every new session. A player's visit now draws its own dice; the comedy seed is kept in the flat's save. Tests and previews still name a seed.
 - **While an answer is owed the HUD dims in place**: a press on a resting key nudges the sheet, he slows to a stand, world prompts step out, pause stays live, and the sheet says how long before the game answers for the player.
 
-## 22 December 2026: bodies take up room (lane `bodies`)
-
-- **Doors open for whoever may go through them, before he gets there**, stop against a body, and stay open while somebody stands in the way. A locked door stays shut, and one being knocked at stays shut until the knock is done.
-- **A knock is a walk to a chosen thing.** It goes through `resolveDrive` like any approach, so a scene or a push on the stick calls it off.
-- **One body to a seat, and a cabin seat is 0.74 m wide.** Raccoon heads are wider than a real airline seat, so the seat gives, not the head. The hero car's rear outer seats moved out for the same reason (0.42 to 0.53 m from the middle).
-- **Short legs hang.** A sitter's hips are on the cushion and his feet hang if they do not reach the floor. The tail stands beside the hip, never through it.
-- **Lying down:** `front` runs from the pillow to the foot, the pillow's height is measured from the drawn bed, and a sofa is got onto from the front only.
-- **Brows keep their own colour** on every raccoon. **Flat door numbers** use numerals drawn on a 7 by 5 grid, so an 8 is not read as a backwards E.
-- **Graphics tiers never change what is solid.** Collision takes no tier, so two players in one place always meet the same furniture.
-- **Two bodies are never in the same place.** Roommates ask for elbow room before they use a thing (`elbowRoom.ts`). Staged scenes are walked once before they play and everybody is given a step aside (`keepApart.ts`). In live play indoors the same rule runs each frame (`makeWay.ts`).
-- **In live play only the drawing steps aside.** The mover, the server and the quests keep the true position, so a body can never shut anybody in a room. In the corridor, which is narrower than two heads, ears may touch by up to 10 cm.
-- **A clip that travels is held on its mark.** `carry` and `push` came with up to 2 m of slide in them.
-- **A scene's walks go round the furniture.** The typed path is kept where it is clear and routed where something stands in it (`roundTheFurniture.ts`), a mark inside a table is moved to the nearest floor, and `bodiesApart.test.ts` fails a scene that stands anybody in a wall or a table. In a doorway a step aside goes along the queue, never into the frame.
-- **Every raccoon is drawn as modelled.** The build in a profile or on a cast member no longer stretches him: size is a camera question. The field stays so old saves load. People in the background may be 5% smaller or bigger, and a child smaller still, by the same amount every way: girth is gone from the crowd.
-- **What is drawn on the floor is solid** if it is 35 cm or taller: `drawnIsSolid.test.ts` asks the obstacles, not the flags, in every interior. A parasol's pole and a pergola's posts are solid and the rest of them is walked under. The flat's bin bag moved beside the counter, because once solid it took the corner sofa's only place.
-
 ## 22 December 2026: standing at rest is each raccoon's own clip (lane `motion`)
 
 - **The generated idle is no longer what a raccoon stands in.** It holds the arms out from the sides with the palms forward on every model; three of the cast had a stance laid over it and fifteen did not (the founder's sheet of the eighteen). Each character now has an authored standing clip (`packages/content/src/clips/standing.ts`, `standClipFor(id)`): arms down, weight on one leg, breath baked in, and what his paws do when he has nothing to do with them (the Banker's behind his back, the Nurse's clasped, the Gym Bro's off his lats). Authored from the bind pose, so it is the same on every rig, and built the first time it is played.
@@ -4380,6 +4367,7 @@ The independent audit found play money living in the browser (`profile.coinsMino
 - **The cover is the bed's own duvet, found by its node name** (`BED_NODES.duvet`, the flat's bed cut into `frame`, `duvet` and `pillow-1` by the world lane). While a sleeper's cover is drawn the made duvet is not, and the flat sheet the world lane laid under it shows where the cover is turned back.
 - **What is turned back lies folded on the rest**: a doubled, creased layer at the cover's edge, deeper and thicker the more of it is turned (`REST.cover.turned`), and gone once the cover is up at his chest. Before this the turned-back part simply was not drawn.
 - **Getting up, the cover is not put away.** He pushes it down past his hips and it stays there; when he is gone the cloth is handed to the bed (a mesh named `slept-in` in the bed's own group) and the made duvet stays hidden. The next sleeper takes it from where it was left. Nothing makes a bed again yet: that is a chore to build, not something a bed does by itself.
+
 ## 22 December 2026: districts are built from a kit, and Tower Quay is the first (districts lane)
 
 - **Decision.** A district is data: a `DistrictKit` (`packages/content/src/districts/kit/`) of building styles, ground, furniture, signs, trees, light and people, plus a plan of roads, plots, towers and hand-made hero places. The client builds it with `KitStreet` (buildings with real depth: window reveals, sills, cornices, fitted shopfronts, lit rooms), `KitRoads` (the road kit) and a scene of its own for the heroes.
@@ -4406,6 +4394,15 @@ The independent audit found play money living in the browser (`profile.coinsMino
 - **The landing gained a stop at 10:00, "A day, in theory".** It uses no pictures on purpose, so it cannot fall foul of the picture rule, and every figure in it is tested against the game's tables.
 - **The hero was not touched.** It is a layered composite on the record as retouched; rebuilding it round a single clean frame waits for that frame, so no second code path was written for a picture that does not exist.
 - **No quiz, trailer or new character picture this round**: new close-ups of the cast wait for the Boss's colour fix.
+
+## 22 December 2026: the goods on the shelves (lane `d22-goods`)
+
+- **Shelf goods are built in code, not downloaded.** Route B for everything that fits on a shelf. Why: no money and no sign-up are allowed, a built model takes two to four colourways for nothing, weighs no bytes on the wire, and shares the game's materials, which a downloaded scan does not. Route A stays open for furniture-sized things.
+- **One registry, one kind for each good.** `GOODS_PROPS` in `packages/content/src/props/goods.ts`, kinds `goods-<id>`, registered in `BUILDERS` beside the food. Sizes and triangle counts are measured from the makers and written by `pnpm goods:measure`; the test fails when a maker and its row disagree.
+- **No new shader program.** Labels are a new surface, `goods-print`, on the same lit material as the food's `print`, with a second 1024 px sheet. Cost: one more texture and one more draw call for each merged group.
+- **Budget: 2,000 triangles near, 300 across the shop** (the game's `prop` lod0 and the food's far limit). Why not the 1,200 of a small prop: a round thing near the lens needs 20 to 26 sides to show no facets, and a shelf shows only its front row in full.
+- **A bay is merged, not instanced.** All the stock on a bay becomes one mesh for each surface (five draw calls for the bay and everything on it); rows behind the front use the light models. Why: instancing would cost a draw call for each distinct good and colourway, and a bay holds about thirty.
+- **Labels are ink on white, tinted by the part's colour,** so one label serves every colourway. Brands are the game's own houses (Aisle Nine, Nestwell, Late Bloom); nothing real is named.
 
 ## 22 December 2026: the coordinator's rulings of the day (main session)
 
@@ -4463,6 +4460,22 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **Who builds which district.** The district lane: Market Row, Fern Close, Tower Quay. The new-areas lane: the Green, the Waterfront, Silk Walk, the Old Lanes, Hillcrest, Larkhill, Linden Gate, Ring Road. The places lane: Lampside and Airport Edge.
 - **What stands on a faded piece of furniture fades with it**, by the same amount.
 - **A walk-to stops within 20 cm of its spot** and gives up only on time he was really being walked.
+
+## 22 December 2026: furniture in front of the lens goes whole (lane `controls`)
+
+- **A piece in the way of the low indoor camera is cleared whole, with everything that stands on it, over 200 ms.** The tube that cut a curved hole through merged furniture is off under that camera. Why: at the cooker it sliced the long counter and left the board and the bottles in the air. Each merged piece has a slot in one small texture, so this costs no draw call and no material.
+- **`standingOn` in `props/wallMounts.ts` is the one answer to what stands on what,** by where a thing is and with the footprint turned; there is no list of kinds to forget one from.
+- **The follow camera has almost no slack along the line to the lens** (0.05 m; 0.34 m across the screen as before). Why: slack in depth is his size, and it made the ruled 20 percent read as 22 to 23.
+- **A wall ends at a line, not a strip of dots:** the fade band is 3 cm. The lens may stand 0.2 m under a ceiling, so the farthest zoom is a true 16 percent under 2.8 m.
+- **The 20 beside 25 percent pair is one held instant shot twice,** so only the framing differs. The founder picks; the default stays 20 until he does.
+
+## 22 December 2026: the view out of doors (lane `controls`)
+
+- **An outdoor framing is chosen by where things land in the picture,** per kind of place: on a street the horizon 37 percent down, him 20 percent tall with his feet at 66 and a little off the middle; in a square 36, 19 and 64. The lens is worked out from that, so it is the same picture at every playing size.
+- **The view follows the street, not his face,** and by metres walked, not by the clock. Why: a raccoon at a shop window was a picture of a shop window, and a view that follows how he is turned moves while he stands.
+- **The first look at his face is for rooms.** Out of doors the first thing to see is the street.
+- **Nobody is drawn across the bottom of the picture,** rather than drawn as a ghost.
+
 - **Ears and tails move in the shader** (corrects "ears and tail on their own bones" above): all 20 raccoons, near, far and crowd, have 28 joints and no ear or tail bone. One shared bend, written by the walk lane, trails the tail when he moves and lays it beside him when he sits. The approved models are not re-rigged.
 - **Outdoors has its own framing**, as data per kind of place: a lower camera with the horizon about 35 to 40 percent from the top, settling along the street. Rooms keep theirs. The player's own drag always wins.
 - **Turning back on himself** he brakes, plants, then swings round (`MOVEMENT.pivot`); the speeds do not change.
@@ -4535,6 +4548,17 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **He steps up and down kerbs** (`walk/ground.ts`): the body is eased, each foot stands on its own ground, and he hops the kerb at a run. The street gives one height function to everybody drawn on it.
 - **The Boss has one big slow thing of his own**: a belly on its own spring (`FUR_LIFE.belly`), a heel that thuds, and arms held off his sides.
 
+### 22 December 2026, the shop's goods (lane `d22-goods`)
+
+- **The goods load with the shop.** Their makers, labels and tables are a chunk of their own (`scene/props/LateGoods.tsx`), and the door waits for them as for a late file (`scene/props/GoodsComing.tsx`). The till asks a bare list of ids (`props/goodsSale.ts`). `tools/guards/goodsLoadLate.test.ts` fails when anything on the way into the game reaches them.
+- **A paw's inputs are measured, never typed.** `pnpm goods:measure` reads where each good is taken and the solid the fingers stop at off the drawn model (`props/goodsHeld.ts`). A person says only which part is the handle (`HANDLE_AT`).
+- **Ink is always readable.** A label's paper is let down with white until it stands 3.6 to 1 from the ink, whatever colour the thing is.
+- **Held back from sale:** the fishing rod, the nail clippers and the small telescope, each with its reason in `GOODS_HELD_BACK`. A smaller range that is all right beats a full one with faults.
+- **The label sheet is 2048 px, not 1024** as first written, with room for 210 priced tickets in a session.
+- **Goods fill a shop, they are not the shop.** The door waits a few seconds for them and then opens on bare shelves, which the room draws itself, and the goods ease in. A lost download never keeps anybody outside.
+- **A window is six to ten chosen things, not a shelf of stock**, in light models from the pavement and in full only at the front he stands at. A shop these goods do not suit has no window set rather than a false one.
+- **The toilet's seat point moves from 0.42 to 0.30** with its new model, by the raccoon-cut table.
+
 ## 22 December 2026, afternoon: eight agents, and rulings on the way
 
 - **Eight agents across all sessions, until he says "round up"** (his words: `docs/refs/chat-prompts/2026-12-22-eight-agents-landing-map.md`). The current ones stay, because they know the work: landing; map with navigation; screens and controls; motion; homes and creation; the city and its places; bodies and hands; speed and light. The other lanes left handoffs in `docs/team/handoff/` on their branches, and their queues moved.
@@ -4561,3 +4585,17 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **The shared branch takes everything that works,** not only what scores 8. Unfinished places stay shut (the Loft, Tower Quay). Main still waits for his word; every batch is kept ready for it.
 - **The Green is open.** The map draws a place as open when it can be walked into, not when it has rooms.
 - **Whoever the room puts out keeps no place in it:** the 60 seconds to come back are for a lost connection, not for somebody disconnected for a message the game does not have.
+
+## 22 December 2026: the tour never keeps the flat's comedy from anybody
+
+- Nothing opens over a new player while a tour card is up: no scene, no staged night, no house event. It used to wait for the first two of six cards only.
+- A card goes when he has done what it asks. One he ignores eases out after 60 seconds of play. The action key and the needs card may come back once, and then hold nothing.
+- The tour holds nothing past three minutes of play into a new life, and scenes stop waiting for a first step after three minutes of any visit.
+- A house event waits for him while he is busy, and is put to him at the latest as the next part of the day begins.
+- His time counts from when the room can be seen (`roomInSight` in `perf/worldLoad.ts`), not from behind the loading door. Numbers in `packages/content/src/tour.ts`.
+
+## 22 December 2026, evening: raccoons are the heart of the brand
+
+- **The rule** (the founder's words are in `docs/refs/chat-prompts/2026-12-22-raccoons-are-the-heart.md`): every character in ROOMATE, in every part of it, is a raccoon. Outfits, accessories, coats and builds differ; the species never does. Animals that are not characters (the flat's cat, pigeons, gulls) stay animals.
+- **Done now:** the four human models of 10 December, out of every crowd since the 16th but still on disk and in the tables, are deleted with everything that named them. A test fails if a human body is ever shipped again (`crowdCasting.test.ts`).
+- **Smaller:** he said "make it more small", so at rest the raccoon is 18 hundredths of the screen indoors and on the street, from 20, and 17 in a square, from 19. The model keeps its size; it is the camera, as before. The ceiling stops the indoor lens from standing further back than 16 hundredths.

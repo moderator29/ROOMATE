@@ -1,26 +1,13 @@
 /**
- * What each person on the street is, and which model they are drawn as.
+ * Which raccoon each person on the street is drawn as.
  *
- * Two decisions, in this order. **Species** first, from `CROWD_KINDS`'
- * weights: roughly a quarter of a pavement is the cast's own raccoons and
- * the rest are townsfolk, which is `docs/DIRECTIVE.md` §1.1 — the raccoons
- * are selectable player characters, not the entire population, so a street
- * of the player's own species alone reads as a cast rather than a city. **Model**
- * second, within that species, from what they do: the role the simulation
- * gave them, or the counter a keeper stands behind.
+ * Everybody is a raccoon: they are the heart of the brand (the founder,
+ * 22 December). Who they are comes from what they do, the role the
+ * simulation gave them or the counter a keeper stands behind, and from their
+ * own id, so somebody is the same raccoon every time they walk past.
  *
- * Both are drawn from the person's own id, so somebody is the same
- * townsperson every time they walk past.
- *
- * The tables are `CROWD_CASTING_*` and `CROWD_MODEL_SPECIES` in
- * `packages/content`; a new model is a new id there and nothing here.
- *
- * Why the species is decided here rather than carried on the person: the
- * simulation already draws a `CrowdKind` per citizen, but `CrowdPerson`
- * does not carry it to the renderer, and the only thing the sim's own pick
- * changes is a build multiplier that arrives separately in `person.look`.
- * Surfacing `kind` on `CrowdPerson` would let the two picks become one; it
- * is a change in `packages/sim` and is noted for whoever owns that file.
+ * The tables are `CROWD_CASTING_*` in `packages/content`; a new model is a
+ * new id there and nothing here.
  */
 
 import {
@@ -29,13 +16,10 @@ import {
   CROWD_CASTING_KEEPERS,
   CROWD_MODEL_DIR,
   CROWD_MODEL_IDS,
-  CROWD_MODEL_SPECIES,
-  CROWD_SPECIES_WEIGHTS,
   KEEPERS_ONLY,
   CHARACTERS,
   type CrowdCasting,
   type CrowdModelId,
-  type CrowdSpecies,
 } from '@roomate/content';
 
 const KEEPER_PREFIX = 'keeper-';
@@ -60,38 +44,14 @@ function pick(list: readonly CrowdCasting[], roll: number): CrowdModelId {
   return list[list.length - 1]?.model ?? 'shopkeeper';
 }
 
-const SPECIES: readonly CrowdSpecies[] = ['raccoon', 'townsfolk'];
+/** Everybody a passer-by may be, in the roster's own order. */
+export const PASSERS_BY: readonly CrowdModelId[] = CROWD_MODEL_IDS.filter(
+  (model) => !KEEPERS_ONLY.has(model),
+);
 
-/** Everybody of one species a passer-by may be, in the roster's own order. */
-export function modelsOf(species: CrowdSpecies): readonly CrowdModelId[] {
-  return CROWD_MODEL_IDS.filter(
-    (model) => CROWD_MODEL_SPECIES[model] === species && !KEEPERS_ONLY.has(model),
-  );
-}
-
-/**
- * What this person is: raccoon or townsperson, by the weights in
- * `CROWD_KINDS`. A roll of their own, so species and model are independent
- * and a role's third choice is not always the same species.
- */
-export function speciesFor(personId: string): CrowdSpecies {
-  const total = SPECIES.reduce((sum, name) => sum + CROWD_SPECIES_WEIGHTS[name], 0);
-  let left = hashUnit(`${personId}#species`) * total;
-  for (const name of SPECIES) {
-    left -= CROWD_SPECIES_WEIGHTS[name];
-    if (left < 0) return name;
-  }
-  return 'raccoon';
-}
-
-/** A role's models of one species, or that species' whole roster. */
-function listFor(species: CrowdSpecies, roleId: string | undefined): readonly CrowdCasting[] {
+function listFor(roleId: string | undefined): readonly CrowdCasting[] {
   const role = roleId === undefined ? undefined : CROWD_CASTING_BY_ROLE[roleId];
-  const theirs = (role ?? CROWD_CASTING_ANYONE).filter(
-    (entry) => CROWD_MODEL_SPECIES[entry.model] === species,
-  );
-  if (theirs.length > 0) return theirs;
-  return modelsOf(species).map((model) => ({ model, weight: 1 }));
+  return role ?? CROWD_CASTING_ANYONE;
 }
 
 export function castFor(personId: string, roleId: string | undefined): CrowdModelId {
@@ -99,7 +59,7 @@ export function castFor(personId: string, roleId: string | undefined): CrowdMode
     const keeper = CROWD_CASTING_KEEPERS[personId.slice(KEEPER_PREFIX.length)];
     if (keeper !== undefined) return keeper;
   }
-  return pick(listFor(speciesFor(personId), roleId), hashUnit(personId));
+  return pick(listFor(roleId), hashUnit(personId));
 }
 
 /**
@@ -107,11 +67,8 @@ export function castFor(personId: string, roleId: string | undefined): CrowdMode
  *
  * Cast once, when a person first appears, against whoever is already drawn
  * near them, and kept from then on — a person never changes model in front
- * of you. The second choice stays inside their own species: a townsperson
- * standing next to another townsperson becomes a different townsperson, not
- * a raccoon, or the mix on the pavement would drift every time two people
- * met. Their role's own models are tried first, in an order of the person's
- * own, then the rest of their species; only if every one of them is taken
+ * of you. Their role's own models are tried first, in an order of the
+ * person's own, then everybody else; only if every one of them is taken
  * nearby does the first choice stand.
  */
 export function castAvoiding(
@@ -122,7 +79,7 @@ export function castAvoiding(
   const first = castFor(personId, roleId);
   /* A keeper is a named regular behind their own counter: always the same raccoon. */
   if (personId.startsWith(KEEPER_PREFIX) || !avoid.has(first)) return first;
-  const kin = modelsOf(speciesFor(personId));
+  const kin = PASSERS_BY;
   const start = Math.floor(hashUnit(`${personId}#again`) * Math.max(1, kin.length));
   const role = roleId === undefined ? undefined : CROWD_CASTING_BY_ROLE[roleId];
   const roleModels = (role ?? [])
@@ -140,15 +97,13 @@ export function modelIndex(model: CrowdModelId): number {
 
 /**
  * The full model: the cast's own record where there is one, so a new
- * playable raccoon drops in, and the species' own folder for everybody
- * else — the townsfolk are not in the character roster, because nobody
- * plays them.
+ * playable raccoon drops in, and the crowd's folder for anybody else.
  */
 export function nearUrl(model: CrowdModelId): string {
   const cast = CHARACTERS.find((character) => character.id === model)?.model;
-  return cast ?? `${CROWD_MODEL_DIR[CROWD_MODEL_SPECIES[model]]}/${model}.glb`;
+  return cast ?? `${CROWD_MODEL_DIR}/${model}.glb`;
 }
 
 export function farUrl(model: CrowdModelId): string {
-  return `${CROWD_MODEL_DIR[CROWD_MODEL_SPECIES[model]]}/crowd/${model}.glb`;
+  return `${CROWD_MODEL_DIR}/crowd/${model}.glb`;
 }

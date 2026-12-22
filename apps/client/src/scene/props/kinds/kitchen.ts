@@ -418,36 +418,6 @@ function splashback(w: number, d: number, h: number, alongX: boolean): Part[] {
 }
 
 /**
- * The sink, with a basin you can see into and a tap that bends.
- *
- * The basin was a steel slab flush with the worktop and the tap was an
- * upright pipe with a box on top — a lollipop, from any angle the game
- * actually uses. The sheet's saucepan and press both get their read from a
- * dark interior under a lighter rim, so the basin is now a charcoal well
- * inside a steel surround, and the tap is a riser, a lean and a downturned
- * spout: three cylinders that make the swan neck a single box cannot.
- */
-export function sink(o: InteriorObjectDef): Part[] {
-  const { width: w, depth: d, height: h } = o;
-  const back = -d * 0.32;
-  return [
-    round(PROPS.applianceWhite, [0, (h - 0.05) / 2 + 0.03, 0], [w, h - 0.11, d]),
-    box(PROPS.charcoal, [0, 0.03, 0], [w * 0.9, 0.06, d * 0.9]),
-    box(PROPS.woodPale, [0, h - 0.025, 0], [w + 0.05, 0.05, d + 0.05]),
-    box(PROPS.steel, [0, h - 0.015, 0], [w * 0.68, 0.05, d * 0.62]),
-    // The well: dark, and set down far enough to read as a hollow.
-    box(PROPS.charcoal, [0, h - 0.055, 0], [w * 0.56, 0.07, d * 0.5]),
-    box(PROPS.water, [0, h - 0.035, 0], [w * 0.54, 0.02, d * 0.48], { surface: 'solid' }),
-    cylinder(PROPS.steel, [0, h + 0.1, back], [0.026, 0.03, 0.2]),
-    cylinder(PROPS.steel, [0, h + 0.21, back + d * 0.07], [0.023, 0.023, 0.14], {
-      turn: [-0.85, 0, 0],
-    }),
-    cylinder(PROPS.steel, [0, h + 0.22, back + d * 0.2], [0.02, 0.02, 0.07]),
-    box(PROPS.steel, [w * 0.1, h + 0.19, back], [0.09, 0.022, 0.022]),
-  ];
-}
-
-/**
  * A wall unit in the dark cabinetry of reference 16, with the warm LED strip
  * that reference lights the worktop with. The strip is a glowing bar tucked
  * under the front edge, so the light reads as coming from the cabinet rather

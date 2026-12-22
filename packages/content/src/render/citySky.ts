@@ -44,17 +44,17 @@ export const OUTDOOR_SUN: readonly OutdoorSunKey[] = [
   { hour: 5.7, ...MOON, colour: '#8fa6d8', strength: 0, fill: 0.3 },
   { hour: 5.71, bearing: 90, elevation: 3.5, colour: '#ff9450', strength: 0, fill: 0.3 },
   { hour: 6.2, bearing: 90, elevation: 5, colour: '#ffa060', strength: 1.8, fill: 0.8 },
-  { hour: 7, bearing: 90, elevation: 8, colour: '#ffbd82', strength: 2.6, fill: 1.2 },
-  { hour: 8, bearing: 90, elevation: 16, colour: '#ffdcb2', strength: 2.2, fill: 1.5 },
-  { hour: 9, bearing: 88, elevation: 27, colour: '#ffebcc', strength: 1.9, fill: 1.7 },
-  { hour: 10.5, bearing: 60, elevation: 45, colour: '#fff3de', strength: 1.8, fill: 1.8 },
-  { hour: 11.5, bearing: 14, elevation: 57, colour: '#fff6e2', strength: 1.8, fill: 1.8 },
-  { hour: 12, bearing: 10, elevation: 60, colour: '#fff6e2', strength: 1.8, fill: 1.8 },
-  { hour: 14, bearing: 2, elevation: 54, colour: '#fff3dc', strength: 1.8, fill: 1.8 },
-  { hour: 15, bearing: -10, elevation: 44, colour: '#ffeccc', strength: 1.85, fill: 1.75 },
-  { hour: 16, bearing: -60, elevation: 30, colour: '#ffddaa', strength: 2, fill: 1.6 },
-  { hour: 17, bearing: -82, elevation: 18, colour: '#ffc684', strength: 2.4, fill: 1.4 },
-  { hour: 18, bearing: -84, elevation: 8, colour: '#ffa45a', strength: 2.6, fill: 1.1 },
+  { hour: 7, bearing: 90, elevation: 8, colour: '#ffbd82', strength: 2.3, fill: 1.4 },
+  { hour: 8, bearing: 90, elevation: 16, colour: '#ffdcb2', strength: 1.9, fill: 1.8 },
+  { hour: 9, bearing: 88, elevation: 27, colour: '#ffebcc', strength: 1.95, fill: 2.1 },
+  { hour: 10.5, bearing: 60, elevation: 45, colour: '#fff3de', strength: 2, fill: 2.4 },
+  { hour: 11.5, bearing: 14, elevation: 57, colour: '#fff6e2', strength: 2.1, fill: 2.5 },
+  { hour: 12, bearing: 10, elevation: 60, colour: '#fff6e2', strength: 2.1, fill: 2.5 },
+  { hour: 14, bearing: 2, elevation: 54, colour: '#fff3dc', strength: 2.1, fill: 2.4 },
+  { hour: 15, bearing: -10, elevation: 44, colour: '#ffeccc', strength: 2.1, fill: 2.2 },
+  { hour: 16, bearing: -60, elevation: 30, colour: '#ffddaa', strength: 2.1, fill: 1.8 },
+  { hour: 17, bearing: -82, elevation: 18, colour: '#ffc684', strength: 2.2, fill: 1.5 },
+  { hour: 18, bearing: -84, elevation: 8, colour: '#ffa45a', strength: 2.2, fill: 1.1 },
   { hour: 18.6, bearing: -84, elevation: 4.5, colour: '#ff8848', strength: 1.4, fill: 0.8 },
   { hour: 18.99, bearing: -84, elevation: 3.5, colour: '#ff7c40', strength: 0, fill: 0.5 },
   { hour: 19, ...MOON, colour: '#a2a8d8', strength: 0, fill: 0.5 },
@@ -67,7 +67,7 @@ export const OUTDOOR_SUN: readonly OutdoorSunKey[] = [
  * from below. Without it a wall, a bench or a back turned from the sun was
  * lit by the sky's picture alone and went near black at midday.
  */
-export const SKY_FILL = { sky: '#bfd2f0', ground: '#cfcac4' } as const;
+export const SKY_FILL = { sky: '#ccdaf0', ground: '#cfcac4' } as const;
 
 /** The sun the sky draws goes on down past the last street-level light, this fast. */
 export const SUN_SET = {

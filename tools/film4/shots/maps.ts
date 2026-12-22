@@ -42,11 +42,25 @@ export const MAPS: readonly FilmShot[] = [
     ],
   },
   {
+    /* To the mall: the ways there, the train among them. */
+    id: 'map-train',
+    stage: 'play',
+    ...map('home-kerb', 13.2),
+    seconds: 4,
+    hands: [
+      { kind: 'tap', t: 0.8, on: row('glasswharf/plaza-block/glasswharf-plaza') },
+      { kind: 'tap', t: 2.2, on: id('panel-go') },
+    ],
+  },
+  {
     id: 'map-dusk',
     stage: 'play',
     ...map('home-kerb', 16.4),
     seconds: 3.5,
-    hands: [{ kind: 'tap', t: 1.2, on: id(`edge-${RIVERSIDE}/airport-edge`) }],
+    hands: [
+      { kind: 'tap', t: 0.7, on: mark('hillcrest') },
+      { kind: 'tap', t: 2.4, on: id('map-whole') },
+    ],
   },
   {
     /* Ninety metres from home, at eleven at night. */

@@ -71,6 +71,9 @@ export const CUES: Readonly<Record<string, Cues>> = {
     sounds: [bed('train-cabin'), bed('walla-in-sparse', -20)],
   },
   escalator: { sounds: [bed('tone-atrium'), bed('escalator-hum', -18), bed('walla-in-busy', -20)] },
+  'map-train': {
+    sounds: [bed('wind-light', -22), at(0.8, 'page-turn', -14), at(2.6, 'train-run', -22)],
+  },
   'map-dusk': {
     captions: [boss(0.3, 2.2, 'It is 130 metres.')],
     sounds: [bed('wind-light', -22), at(1.2, 'page-turn', -12)],
@@ -108,6 +111,7 @@ export const CUES: Readonly<Record<string, Cues>> = {
       ...steps('pad-board', 0.2, 3.2, 0.62, -22),
     ],
   },
+  down: { sounds: [bed('tone-room', -18), bed('clock-tick', -18), at(1.72, 'creak', -8)] },
   sits: {
     captions: [boss(0.9, 2.3, 'Where is the chair?'), him(2.7, 4.2, NEARLY)],
     sounds: [

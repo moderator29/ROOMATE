@@ -97,6 +97,38 @@ export const FLAT: readonly ActedShot[] = [
     },
   },
   {
+    /* Under the table's edge: four iron feet coming down on a sleeping floor. */
+    ...PAGE,
+    id: 'down',
+    stage: 'acted',
+    seconds: 2.5,
+    at: (t) => {
+      const up = 0.24 * (1 - ease(t, 0.1, 1.7));
+      const him: StillActor = {
+        id: 'freeloader',
+        x: GAP.x,
+        z: GAP.z + 0.56,
+        facing: 180,
+        face: t < 1.75 ? 'nervous' : 'gasp',
+        look: t < 1.75 ? [GAP.x, 0.1, GAP.z] : [4.2, 0.7, 3.9],
+        armful: { ahead: 0.34, up: 0.6 + up, apart: 0.34 },
+      };
+      return {
+        light: LIGHT,
+        food: LEFT_OVER,
+        cam: glide(
+          { pos: [6.05, 0.22, 2.35], look: [7.5, 0.3, 4], fov: 40 },
+          { pos: [6.15, 0.3, 2.4], look: [7.5, 0.52, 4.05], fov: 42 },
+          t,
+          1.5,
+          2.4,
+        ),
+        chair: { at: [GAP.x, up, GAP.z], turn: GAP.turn, tilt: 4 * (1 - ease(t, 1.5, 1.75)) },
+        cast: [him, ...ASLEEP],
+      };
+    },
+  },
+  {
     ...PAGE,
     id: 'sits',
     stage: 'acted',

@@ -10,6 +10,7 @@ Each lane's own note is `docs/team/handoff/<lane>.md` on its branch.
 | backend | `07b326355` | Ended. All money switches off. Full suite, build, browser and real Postgres not run on the tip. |
 | design | `c3831df7a` | Ended. Router patch sent to the coordinator. The last creation changes are WIP and unfilmed. |
 | controls | `bb935154e` | Ended. For the HUD agent, after motion and HUD land. `first-minute.spec` does not pass yet. |
+| commerce | `bc853e507` | Ended. The shop works for one player on one device. The pill fix is a patch on that branch, not in its code. |
 
 ## Not in the lanes' own notes
 

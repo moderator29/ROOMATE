@@ -6,7 +6,10 @@
  *
  * The view's limits are 150 draw calls and 300,000 triangles. The fabric may
  * take the shares below; the rest is the crowd, the furniture's models, the
- * raccoons and the post stack.
+ * raccoons and the post stack. Each floor's share is what it cost when all
+ * three were first measured inside the limits, and a little air: in the game,
+ * from the arrivals, 123 calls and 287,218 triangles on the ground floor, 90
+ * and 248,792 on Level 1, 130 and 265,700 on Level 2 (22 December).
  */
 
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -20,7 +23,7 @@ import {
 import { sockGeometry } from './sockModel.ts';
 import { awayFrom, buildPlayFabric, shownInFull, type PlayFabric } from './playFabric.ts';
 
-const FABRIC_TRIANGLES = 185_000;
+const FABRIC_TRIANGLES = { g: 176_000, l1: 138_000, l2: 187_000 } as const;
 const FABRIC_CALLS = 48;
 
 const PLANS = {
@@ -65,7 +68,7 @@ describe.each(['g', 'l1', 'l2'] as const)(
           const triangles = costFrom(fabric, x, z);
           if (triangles > worst.triangles) worst = { triangles, x, z };
         }
-      expect(worst.triangles, JSON.stringify(worst)).toBeLessThan(FABRIC_TRIANGLES);
+      expect(worst.triangles, JSON.stringify(worst)).toBeLessThan(FABRIC_TRIANGLES[floor]);
     });
 
     it('stays inside its draw calls', () => {

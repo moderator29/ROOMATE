@@ -66,15 +66,15 @@ Tests: `shifts.test.ts` ("a shift played as a game": best and worst run pay the 
 
 **`shiftSeed(shiftId, day)` is a seed for the dice and nothing more.** Everybody on day 12 gets day 12's three vans on their first run, on purpose, so flatmates can compare scores on the same drops; the start card says so ("Day 12's vans. Same for everyone."). It names the day because two players may be on different days. "Go again" is thrown afresh.
 
-**What a run is for: `PlayedFor`** (`packages/content/src/games/kit.ts`), worked out before he starts. The backend lane will supply it; until then `ShiftRunView` defaults to `wage`. It is mapped in that one file.
+**What a run is for: `PlayedFor`** (`packages/content/src/games/kit.ts`), in the backend's words (`t22-backend`, ccc9581a5). It is asked in one place, `playedPayNow` in `screens/work/playedPay.ts`, as he clocks on, and kept for that run: when it is over there is one fewer left, and the slip is about the one he did.
 
-| `PlayedFor` | Start card                       | Slip                                                   |
-| ----------- | -------------------------------- | ------------------------------------------------------ |
-| `wage`      | the day's vans                   | stamp, wage, rank                                      |
-| `practice`  | "Practice run. You still learn." | stamp, best score, experience. No coin line            |
-| `best`      | "Just for the glory."            | stamp, best score. No coin line and no experience line |
+| `PlayedFor`  | Start card                                                       | Slip                                          |
+| ------------ | ---------------------------------------------------------------- | --------------------------------------------- |
+| `paid`       | "Pays 210. Paid shifts left today: 2", the wage of his rank here | stamp, wage, rank                             |
+| `practice`   | "Practice: half the experience. Left today: 2", no figure        | stamp, best score, experience. No coin line   |
+| `score-only` | "Just for the score. Show off."                                  | stamp, best score. No coin or experience line |
 
-The slip prints the simulation's figures: halving the experience, or paying none, has to happen where the slip is made, in the backend lane's path. Only `wage` can be reached today.
+**When their branch lands, for whoever joins the two:** `playedPayNow` answers from `useWorkPay('shift')` and `useWorkLeft()`; `practice.shifts` is the second number. `finishShift` must keep `played: true`. Their slip can also be `waiting` or `refused`: `PlayedSlip` then has to show their line for it in place of the wage, and strike the pay sound only on `paid`, because today its wage has always arrived. The slip prints the store's own figures, so the halving is theirs. Only `paid` can be reached today.
 
 **Kept for later, unused:** the rules can be played again from a seed and a list of thumb readings (`replayGame`), with the same result on any machine. If a board of scores between players is ever wanted, that is how a server would check one. It proves the score follows from the thumb, not that the thumb was a person's.
 
@@ -86,9 +86,10 @@ The slip prints the simulation's figures: halving the experience, or paying none
 - [ ] Batting, the founder's named ask, with the sports on the Green
 - (cooking, chores, a night out, events and collections are `games2`)
 - [ ] Odd jobs: `carry-crates` and `shift-the-bins` can run on the porter's rules with one short van
-- [ ] `useCoversWorld()` (`perf/worldCovered.ts`, commit 2d8491980) in `GameScreen.tsx` once it is on the base: one line for every game on the kit. Then measure the flat's draw calls while a game is open and the first frame after it closes, and check pause, a hidden tab, and a game that fails to load and hands over to the card
+- [x] The world behind a game rests (§7)
 - [ ] The other five shifts, each its own verb. Until then they answer questions on the card
-- [ ] A rise at a job gets its own moment on the slip
+- [x] A rise at a job gets its own moment on the slip
+- [ ] The backend's word for what a run is for (§3), when it is on the base
 - [ ] The console, bowling, the arcade, sports, gym, cinema; then the skydive's own faults
 
 **Does anything offer the 15 unreachable activities today?** No map, list or sign names one of them: `ACTIVITY_DESKS` is the only way in and holds the skydive alone. Two near things: the mall has an arcade unit with a brand, Tilt Hall (`packages/content/src/mall/units.ts`), which is a shopfront with nothing to play; and the profile's skills panel says skills come from places a player cannot yet go. Read from the code, not walked.
@@ -111,18 +112,35 @@ The slip prints the simulation's figures: halving the experience, or paying none
 
 Scores against `docs/design/THE-LEVEL.md`, by the lane that built it:
 
-| Line           | Score | Why                                                                                                                                                             |
-| -------------- | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1 First glance | 8     | Warm van, cold street, one raccoon under a leaning tower                                                                                                        |
-| 2 Density      | 8     | Hall, van, stock, keeper, lamp, pigeons. On a short sideways screen the wall above the shutters is still plain                                                  |
-| 3 Material     | 8     | Wood, wet stone, paint and fur read. The windows are a painted picture and look it on a tablet                                                                  |
-| 4 Life         | 8     | Flatmate, keeper, four pigeons, bulbs, steam                                                                                                                    |
-| 5 Motion       | **7** | Seen only at about one frame a second here. Every move is written with a wind-up and a settle, but nobody has watched it run, so feet and timing are not proved |
-| 6 Interface    | 8     | Kit and tokens, one gold button, thumb anywhere, pause, failure path. The payslip after it is still the old card                                                |
-| 7 Identity     | 9     | "Fresh / ish. Fruit, bread and regret." A duck on top                                                                                                           |
-| 8 Uniform      | 8     |                                                                                                                                                                 |
+| Line           | Score | Why                                                                                                                                          |
+| -------------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 First glance | 8     | Warm van, cold street, one raccoon under a leaning tower                                                                                     |
+| 2 Density      | 8     | Hall, van, stock, keeper, lamp, pigeons. On a short sideways screen the wall above the shutters is still plain                               |
+| 3 Material     | 8     | Wood, wet stone, paint and fur read. The windows are a painted picture and look it on a tablet                                               |
+| 4 Life         | 8     | Flatmate, keeper, four pigeons, bulbs, steam                                                                                                 |
+| 5 Motion       | 8     | Looked at a thirtieth of a second at a time: a run, a catch, a topple (`motion-*.jpg`). Nobody has watched it at speed on a phone            |
+| 6 Interface    | 8     | Kit and tokens, one gold button, thumb anywhere, pause, failure path. The slip lands over the bay: stamp, wage running up, rank and its rise |
+| 7 Identity     | 9     | "Fresh / ish. Fruit, bread and regret." A duck on top                                                                                        |
+| 8 Uniform      | 8     |                                                                                                                                              |
 
-**Score: 7**, for motion. Cost with four crates up, shadows included: **77 draw calls, 287,000 triangles** upright; **114 and 361,000** sideways, where the wings are drawn. No frame rate is claimed: no device.
+**Score: 8**, by the lane that built it, from stills and frames in steps. **Fun: not yet tried by a person.**
+
+**Cost**, four crates up, shadows included. No frame rate is claimed: no device.
+
+|          | Draw calls    | Triangles            |
+| -------- | ------------- | -------------------- |
+| Upright  | 77, now 74    | 287,000, now 189,000 |
+| Sideways | 114, the same | 361,000, now 263,000 |
+
+The saving is blocks and planks worn only on the face that shows (`facedBox`). Shader programs in his canvas: 36 in the last count, 31 before. The set's three finishes already share theirs; the rest differ by map, instancing or shadow, so there was no family to join without changing how something looks. The rise was not traced.
+
+**Feet, measured** on the Boss's own bones over a whole three-van run (`feet.test.ts`): 43 cm of slide a step under the walk and run clips, worst 143; **0.0002 cm now, worst 0.002**. The flatmate's feet are planted the same way and were looked at, not measured. The street's new walk (`scene/walk`) steps the way a body faces, and the porter runs sideways facing the player, so his steps stay his own; he takes its weight (`bodyWeight.ts`), at under half so the tower stays over him.
+
+**The world behind** (`useCoversWorld`, one line in `GameScreen`). The work board is a screen of its own today, with no flat behind it, so the porter gains nothing yet; a game opened from the world will. Measured by putting the porter over the running flat: the flat draws nothing while the porter loads, plays, is paused, or the tab goes and comes back. It drew again 9 and 16 ms after he closed, in two runs. The first two frames were 339 and 433 ms, then 680 and 780, where the flat's usual frame was about 300 in this software renderer: up to two and a half times one frame, on a shared machine, so worth a look on a phone.
+
+**Found on the way and fixed:** when a game failed to load, the waiting card stayed over the error card and its button could not be pressed. `porter.spec.ts` now breaks a model on purpose and works the shift on paper.
+
+**Three things that would lift it:** a person with a phone, for whether it is fun; the hall's windows as rooms with depth, not a painting; the keeper chalking up the count where the player can see it.
 
 ## 8. The kit
 

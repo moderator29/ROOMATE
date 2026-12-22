@@ -13,11 +13,12 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Hammer } from '../../ui/icons/index.ts';
-import { BEATS_PER_SHIFT, formatNumber, shiftById, tw, type PlayedFor } from '@roomate/content';
+import { BEATS_PER_SHIFT, formatNumber, shiftById, tw } from '@roomate/content';
 import { shiftSeed } from '@roomate/sim';
 import { Button, Meter, Panel } from '../../ui/index.ts';
+import { payLine, playedPayNow } from './playedPay.ts';
 import { PlayedSlip } from './PlayedSlip.tsx';
-import { useWork, type ShiftRun, type WorkDone } from './workStore.ts';
+import { siteCount, useWork, type ShiftRun, type WorkDone } from './workStore.ts';
 import { ErrorBoundary } from '../../ui/ErrorBoundary.tsx';
 import { useProfile } from '../../state/profile.ts';
 import { useGameStore } from '../../game/store.ts';
@@ -34,23 +35,23 @@ export interface ShiftRunViewProps {
   /** Null once a played shift is over: its slip is still up, over the place it was worked. */
   readonly run: ShiftRun | null;
   readonly played: WorkDone | null;
-  /** The purse says what this one is for before he starts; until it does, a wage. */
-  readonly playedFor?: PlayedFor;
 }
 
 /** Hauling is played; every other trade is still answered on the card. */
-export function ShiftRunView({
-  run,
-  played,
-  playedFor = 'wage',
-}: ShiftRunViewProps): React.JSX.Element | null {
+export function ShiftRunView({ run, played }: ShiftRunViewProps): React.JSX.Element | null {
   const [onPaper, setOnPaper] = useState(false);
   const characterId = useProfile((s) => s.characterId);
   const day = useGameStore((s) => s.clock.day);
   const playedShift = useWork((s) => s.playedShift);
   const walkOut = useWork((s) => s.walkOut);
   /* Named when he clocks on: the run is gone from the store by the time its slip is read. */
-  const [shift] = useState(() => (run === null ? null : { id: run.shiftId, day }));
+  const [shift] = useState(() => {
+    const def = run === null ? undefined : shiftById(run.shiftId);
+    if (def === undefined) return null;
+    const pay = playedPayNow(day);
+    const here = siteCount(useWork.getState(), def.placeId);
+    return { id: def.id, day, playedFor: pay.playedFor, payLine: payLine(pay, def, here) };
+  });
   if (run !== null && (shiftById(run.shiftId)?.kind !== 'haul' || onPaper)) {
     return <ShiftCard run={run} />;
   }
@@ -63,11 +64,12 @@ export function ShiftRunView({
           characterId={characterId}
           seed={shiftSeed(shift.id, shift.day)}
           day={shift.day}
-          playedFor={playedFor}
+          playedFor={shift.playedFor}
+          payLine={shift.payLine}
           onShift={playedShift}
           after={
             played === null ? undefined : (
-              <PlayedSlip done={played} shiftId={shift.id} playedFor={playedFor} />
+              <PlayedSlip done={played} shiftId={shift.id} playedFor={shift.playedFor} />
             )
           }
           onLeave={walkOut}

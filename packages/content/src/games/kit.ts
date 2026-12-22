@@ -18,7 +18,7 @@ export const GAME_KIT = {
 } as const;
 
 /** What a run is for. The purse says which before it starts; each is a way to play, none is a telling-off. */
-export type PlayedFor = 'wage' | 'practice' | 'best';
+export type PlayedFor = 'paid' | 'practice' | 'score-only';
 
 export const GAME_KIT_COPY = {
   leave: 'Walk out',
@@ -28,8 +28,8 @@ export const GAME_KIT_COPY = {
   newBest: 'New best',
   again: 'Go again',
   playedFor: {
-    wage: null,
-    practice: 'Practice run. You still learn.',
-    best: 'Just for the glory.',
-  } satisfies Readonly<Record<PlayedFor, string | null>>,
+    paid: 'Pays {wage}. Paid shifts left today: {left}',
+    practice: 'Practice: half the experience. Left today: {left}',
+    'score-only': 'Just for the score. Show off.',
+  } satisfies Readonly<Record<PlayedFor, string>>,
 } as const;

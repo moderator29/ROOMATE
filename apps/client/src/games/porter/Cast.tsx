@@ -19,6 +19,7 @@ import { PORTER, type CharacterId, type Expression } from '@roomate/content';
 import { CharacterRig, type Motion } from '../../scene/CharacterRig.tsx';
 import { CharacterEnvIntensity, OUTDOOR_ENV_INTENSITY } from '../../scene/lighting/characterEnv.ts';
 import { Feet, Limbs, ease, pawTargets, react, standing } from '../kit/index.ts';
+import { createBodyWeight, leanOf, stepBodyWeight } from '../../scene/walk/bodyWeight.ts';
 import { VAN } from './bayShapes.ts';
 import { LOOK } from './look.ts';
 import { BOARD, type PorterFrame } from './frame.ts';
@@ -28,8 +29,12 @@ type FrameRef = { readonly current: PorterFrame };
 /** He is the one to watch, so the morning holds on his fur more than on the others. */
 const PORTER_ENV = 0.62;
 
-/** Radians he tips into a run for each metre a second. */
-const LEAN_IN = 0.035;
+/** Radians he tips into a steady run for each metre a second. */
+const LEAN_IN = 0.02;
+/** How much of the street's lean he may use with a tower on his head, and still be under it. */
+const UNDER_IT = 0.45;
+/** Metres from his hips to the floor, near enough: what a crouch is a share of. */
+const LEG = 0.4;
 
 /** How the porter feels about it. */
 function porterFace(now: PorterFrame): Expression {
@@ -53,6 +58,8 @@ function Porter({
   const limbs = useRef<Limbs | null>(null);
   const feet = useRef<Feet | null>(null);
   const holding = useRef(0);
+  const weight = useRef(createBodyWeight());
+  const tip = useRef(0);
   useFrame(({ clock }, delta) => {
     const now = frame.current;
     const { state } = now;
@@ -65,18 +72,21 @@ function Porter({
     const cheers = resting && state.phaseTick > 70;
     me.clip = cheers ? 'cheer' : null;
     /* A paw round each grip, going up and down with the board as it tips. */
-    const tip = -state.lean * BOARD.gripOut;
+    const slope = -state.lean * BOARD.gripOut;
     const y = BOARD.sits - BOARD.gripDown - now.bounce * 0.03;
-    grip[0].set(state.x + BOARD.gripOut, y + tip, 0.03);
-    grip[1].set(state.x - BOARD.gripOut, y - tip, 0.03);
+    grip[0].set(state.x + BOARD.gripOut, y + slope, 0.03);
+    grip[1].set(state.x - BOARD.gripOut, y - slope, 0.03);
     /* The load is in his whole body: he leans in under it, gives when one lands, and shakes. */
     const g = body.current;
     if (g !== null) {
       const load = state.phase === 'van' ? state.held.length : 0;
       const shake = load < 3 ? 0 : Math.sin(clock.elapsedTime * 34) * 0.0035 * (load - 2);
       g.position.set(state.x, 0, 0);
-      g.rotation.z =
-        ease(g.rotation.z, -state.lean * 0.55 - state.speed * LEAN_IN, 14, delta) + shake;
+      /* The street's own weight: back on his heels to stop, down over his feet to turn round. */
+      stepBodyWeight(weight.current, delta, state.speed, Math.PI / 2);
+      const push = leanOf(weight.current, Math.PI / 2);
+      tip.current = ease(tip.current, -state.lean * 0.55 - state.speed * LEAN_IN, 14, delta);
+      g.rotation.z = tip.current - push.pitch * UNDER_IT + shake;
       g.rotation.x = ease(g.rotation.x, 0.014 * load + 0.07 * now.bounce, 14, delta);
       const here = { x: state.x, z: 0, facing: me.facing, vx: state.speed, vz: 0 };
       if (limbs.current === null) {
@@ -90,7 +100,7 @@ function Porter({
       } else {
         feet.current ??= new Feet(mine.rest, here);
         feet.current.update(here, delta);
-        g.position.y = feet.current.bob;
+        g.position.y = feet.current.bob - push.crouch * LEG;
         g.updateMatrixWorld(true);
         g.position.y -= mine.drop(feet.current);
         g.updateMatrixWorld(true);

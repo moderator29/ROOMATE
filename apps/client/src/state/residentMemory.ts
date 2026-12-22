@@ -2,8 +2,10 @@
  * What the residents of the Row remember of this raccoon: who has said
  * hello, how often, and who was walked into (`ResidentMemory` in
  * `packages/sim`). Kept on this device; an unreadable record is no record.
+ * A new raccoon is a stranger: "Start again" clears it (`wipe.ts`).
  */
 
+import { create } from 'zustand';
 import { z } from 'zod';
 import { residentById } from '@roomate/content';
 import type { ResidentMemory } from '@roomate/sim';
@@ -25,7 +27,7 @@ export function parseResidentMemory(stored: unknown): ResidentMemory {
   );
 }
 
-export function readResidentMemory(): ResidentMemory {
+function readResidentMemory(): ResidentMemory {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     return raw === null ? {} : parseResidentMemory(JSON.parse(raw) as unknown);
@@ -35,10 +37,29 @@ export function readResidentMemory(): ResidentMemory {
   }
 }
 
-export function writeResidentMemory(memory: ResidentMemory): void {
+function writeResidentMemory(memory: ResidentMemory): void {
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(memory));
   } catch {
     /* Nothing to do, and nothing worth saying in front of a player. */
   }
 }
+
+interface ResidentMemoryStore {
+  /** The street reads this every step, so a wipe is felt by a street already running. */
+  readonly memory: ResidentMemory;
+  readonly remember: (memory: ResidentMemory) => void;
+  readonly reset: () => void;
+}
+
+export const useResidentMemory = create<ResidentMemoryStore>((set) => ({
+  memory: readResidentMemory(),
+  remember: (memory) => {
+    writeResidentMemory(memory);
+    set({ memory });
+  },
+  reset: () => {
+    writeResidentMemory({});
+    set({ memory: {} });
+  },
+}));

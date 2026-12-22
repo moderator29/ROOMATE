@@ -45,6 +45,7 @@ import { usePhoneBook } from './phoneBook.ts';
 import { useNosy } from './nosy.ts';
 import { useProfile } from './profile.ts';
 import { useQuestsDone } from './questsDone.ts';
+import { useResidentMemory } from './residentMemory.ts';
 import { useStorySave } from './storySave.ts';
 import { useThings } from './things.ts';
 import { useTickets } from '../world/nightlife/tickets/ticketStore.ts';
@@ -77,4 +78,5 @@ export function wipeSave(): void {
   useQuestsDone.getState().reset();
   useBadges.getState().reset();
   useFlatLog.getState().reset();
+  useResidentMemory.getState().reset();
 }

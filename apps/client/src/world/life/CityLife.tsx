@@ -66,7 +66,7 @@ import { useCrowdLite } from './useCrowdLite.ts';
 import { createFootsteps } from './playerOnFoot.ts';
 import { useProfile } from '../../state/profile.ts';
 import { useDriving } from '../../state/driving.ts';
-import { readResidentMemory, writeResidentMemory } from '../../state/residentMemory.ts';
+import { useResidentMemory } from '../../state/residentMemory.ts';
 
 export interface CityLifeSample extends CrowdSnapshot {
   /** Milliseconds the last simulation tick took. Measured, never guessed. */
@@ -176,7 +176,14 @@ export function CityLife({
    */
   const opening = useMemo(
     () =>
-      createCrowd(layout.def.seed, ground, start, CROWD.population, readResidentMemory(), playerIs),
+      createCrowd(
+        layout.def.seed,
+        ground,
+        start,
+        CROWD.population,
+        useResidentMemory.getState().memory,
+        playerIs,
+      ),
     [layout.def.seed, ground, start, playerIs],
   );
   const crowd = useRef(opening);
@@ -214,11 +221,7 @@ export function CityLife({
   // A new district, or a new hour from the harness, starts the street again.
   useEffect(() => {
     clock.current = start;
-    /* The residents keep what they know of you through a change of hour, saved or not. */
-    crowd.current = {
-      ...opening,
-      reactions: createReactions(crowd.current.reactions.memory),
-    };
+    crowd.current = opening;
     roles.current = rolesOf(opening);
     people.current = [];
   }, [opening, start]);
@@ -230,6 +233,12 @@ export function CityLife({
     clock.current = now;
     if (signalClockRef !== undefined) {
       signalClockRef.current = signalSeconds(now.day, now.minuteOfDay);
+    }
+
+    /* What they know of you is the store's: kept through a change of hour, gone with a wipe. */
+    const { memory, remember } = useResidentMemory.getState();
+    if (memory !== crowd.current.reactions.memory) {
+      crowd.current = { ...crowd.current, reactions: createReactions(memory) };
     }
 
     const began = performance.now();
@@ -247,9 +256,7 @@ export function CityLife({
     const simMs = performance.now() - began;
     cost.current.total += simMs;
     cost.current.ticks += 1;
-    if (stepped.state.reactions.memory !== crowd.current.reactions.memory) {
-      writeResidentMemory(stepped.state.reactions.memory);
-    }
+    if (stepped.state.reactions.memory !== memory) remember(stepped.state.reactions.memory);
     crowd.current = stepped.state;
     const hour = clockHour(now) + (now.minuteOfDay % 60) / 60;
     const residents = stepped.snapshot.people.filter((person) => person.resident !== undefined);

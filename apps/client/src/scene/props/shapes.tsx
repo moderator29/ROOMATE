@@ -26,11 +26,8 @@ import {
   CylinderGeometry,
   ExtrudeGeometry,
   Euler,
-<<<<<<< HEAD
   LatheGeometry,
-=======
   Matrix3,
->>>>>>> c46ab728ad4171fea80987fe06cf1325f78b40c9
   Matrix4,
   PlaneGeometry,
   Quaternion,
@@ -92,7 +89,6 @@ export type PartShape =
   | { readonly form: 'decal'; readonly size: readonly [number, number] }
   /** A round patch lying on the floor: the pool a lamp paints. */
   | { readonly form: 'disc'; readonly radius: number }
-<<<<<<< HEAD
   /**
    * A turned shape: a profile of [radius, height] points spun about the
    * upright axis. A stool seat with a soft edge, a basin, a lamp foot, a mug.
@@ -122,11 +118,9 @@ export type PartShape =
       readonly radius: number;
       /** A rounder ease, for cloth seen close: a pillow, a rolled sheet. */
       readonly smooth?: boolean;
-    };
-=======
+    }
   /** Shaped once by its own builder and kept; every use of it is a copy. */
   | { readonly form: 'made'; readonly geometry: BufferGeometry };
->>>>>>> c46ab728ad4171fea80987fe06cf1325f78b40c9
 
 export interface PartExtra {
   /** Rotation in radians, applied about the part's own centre. */

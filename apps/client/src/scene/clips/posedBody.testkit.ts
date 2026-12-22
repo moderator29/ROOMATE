@@ -84,19 +84,12 @@ export async function loadBody(url: string): Promise<LoadedBody> {
   const gltf = await new Promise<GLTF>((done, fail) => {
     new GLTFLoader().parse(bytes, '', done, fail);
   });
-<<<<<<< HEAD
-  const scene = gltf.scene;
-  tailOnHips(scene);
-  /* Built before anything has posed the bones, as in the game. */
+  const source = gltf.scene;
+  tailOnHips(source);
+  /* Built from the source body before anything has posed it, and played on a clone, as in the game. */
   const clips: readonly AnimationClip[] = [
     ...onTheMark(gltf.animations),
-    ...authoredClips(scene, gltf.animations),
-=======
-  /* Built from the source body and played on a clone of it, as in the game. */
-  const clips: readonly AnimationClip[] = [
-    ...gltf.animations,
-    ...authoredClips(gltf.scene, gltf.animations),
->>>>>>> c46ab728ad4171fea80987fe06cf1325f78b40c9
+    ...authoredClips(source, gltf.animations),
   ];
   const scene = cloneSkeleton(gltf.scene);
   /* The wrapper the game seats the model in (`GlbRig`'s primitive). */

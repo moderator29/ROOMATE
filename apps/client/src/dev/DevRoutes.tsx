@@ -21,6 +21,16 @@ const RoomPreview = lazy(async () => {
   return { default: module.RoomPreview };
 });
 
+const SeatSheet = lazy(async () => {
+  const module = await import('./SeatSheet.tsx');
+  return { default: module.SeatSheet };
+});
+
+const DoorSheet = lazy(async () => {
+  const module = await import('./DoorSheet.tsx');
+  return { default: module.DoorSheet };
+});
+
 const StyleFrame = lazy(async () => {
   const module = await import('./styleFrame/StyleFrame.tsx');
   return { default: module.StyleFrame };
@@ -137,6 +147,22 @@ export function DevRoutes({
     return (
       <Suspense fallback={<SceneLoading />}>
         <FilmPage reelId={query.get('reel') ?? 'open'} />
+      </Suspense>
+    );
+  }
+
+  if (query.has('seats')) {
+    return (
+      <Suspense fallback={<SceneLoading />}>
+        <SeatSheet query={query} />
+      </Suspense>
+    );
+  }
+
+  if (query.has('doorwalk')) {
+    return (
+      <Suspense fallback={<SceneLoading />}>
+        <DoorSheet query={query} />
       </Suspense>
     );
   }

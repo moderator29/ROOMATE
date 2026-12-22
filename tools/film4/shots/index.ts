@@ -1,6 +1,7 @@
 /** Every shot of The World, in the order of `docs/films/world/shots.md`. */
 
 import type { FilmShot } from '../../film/shot.ts';
+import { CUES } from '../cues.ts';
 import type { ActedShot } from '../shot.ts';
 import { AIRPORT } from './airport.ts';
 import { CABIN } from './cabin.ts';
@@ -28,4 +29,7 @@ export const ACTED: readonly ActedShot[] = [
   ...FLAT,
 ];
 
-export const SHOTS: readonly FilmShot[] = [...ACTED, ...MAPS];
+export const SHOTS: readonly FilmShot[] = [...ACTED, ...MAPS].map((shot) => ({
+  ...shot,
+  ...CUES[shot.id],
+}));

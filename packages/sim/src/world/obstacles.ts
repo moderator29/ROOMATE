@@ -7,6 +7,7 @@
 import {
   MOVEMENT,
   blocksWalking,
+  overheadPosts,
   standSpots,
   type InteriorDef,
   type WallDef,
@@ -62,6 +63,9 @@ export function buildObstacles(apartment: InteriorDef): Obstacles {
   /* Every piece of floor furniture, whatever its entry says (`footprint.ts`). */
   const spots = standSpots(apartment.objects);
   for (const object of apartment.objects) {
+    for (const { x, z, halfM } of overheadPosts(object)) {
+      boxes.push({ minX: x - halfM, maxX: x + halfM, minZ: z - halfM, maxZ: z + halfM });
+    }
     if (!blocksWalking(object, spots, MOVEMENT.radius)) continue;
     boxes.push(boxBounds(object));
   }

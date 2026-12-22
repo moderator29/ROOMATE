@@ -41,7 +41,6 @@ function card({ says, ground, dark, art }: Drawing): string {
 function heap(): string {
   const [width, height] = HEAP.wide.size;
   return `<svg class="street" viewBox="0 0 ${String(width)} ${String(height)}">
-    <path d="${HEAP.wide.behind}" fill="var(--site-snow-shade)"/>
     <path d="${HEAP.wide.body}" fill="var(--site-snow)"/></svg>`;
 }
 

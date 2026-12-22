@@ -190,9 +190,10 @@
 /* ---------- The drawn snow ---------- */
 
 .heap {
+  --heap-lit: white;
   --heap-light: var(--site-snow);
-  --heap-mid: var(--site-snow-shade);
-  --heap-hollow: var(--site-noon);
+  --heap-mid: var(--site-noon);
+  --heap-hollow: var(--site-noon-shade);
 
   position: absolute;
   inset: 0;
@@ -205,33 +206,36 @@
   display: none;
 }
 
-.heapLight {
-  stop-color: var(--heap-light);
+.heapBody {
+  fill: var(--heap-light);
 }
 
-.heapMid {
-  stop-color: color-mix(in srgb, var(--heap-mid) 45%, var(--heap-light));
+.heapRim {
+  fill: none;
+  stroke: var(--heap-hollow);
+  stroke-opacity: 0.13;
 }
 
-.heapBehind {
-  fill: var(--heap-mid);
+.heapLit {
+  stop-color: var(--heap-lit);
 }
 
-.heapHollow {
-  fill: var(--heap-hollow);
-  opacity: 0.32;
+.heapShade {
+  stop-color: var(--heap-mid);
 }
 
 .stage[data-look='evening'] .heap {
+  --heap-lit: color-mix(in srgb, var(--site-sunrise) 60%, var(--site-pearl-light));
   --heap-light: var(--site-sunrise);
   --heap-mid: var(--site-sunrise-shade);
   --heap-hollow: var(--site-sunrise-shade);
 }
 
 .stage[data-look='night'] .heap {
+  --heap-lit: var(--site-evening-shade);
   --heap-light: var(--site-night-3);
-  --heap-mid: var(--site-evening-shade);
-  --heap-hollow: var(--site-night-1);
+  --heap-mid: var(--site-night-2);
+  --heap-hollow: var(--site-noon-shade);
 }
 
 .near {
@@ -343,10 +347,10 @@
   bottom: clamp(28px, 6svh, 72px);
   left: max(var(--site-gutter), env(safe-area-inset-left, 0px));
 
-  /* As wide as the snow heap in the picture, wherever the screen crops it. */
+  /* As wide as the drawn snow, wherever the screen crops it. */
   --w: max(100cqw, 177.78cqh);
 
-  width: min(580px, 0.335 * var(--w) - 0.84 * (var(--w) - 100cqw) - var(--site-gutter));
+  width: min(580px, 0.31 * var(--w) - 0.84 * (var(--w) - 100cqw) - var(--site-gutter));
 }
 
 .turn {
@@ -606,6 +610,6 @@
   }
 
   .words {
-    width: min(580px, 0.34 * var(--w) - (var(--w) - 100cqw) - var(--site-gutter));
+    width: min(580px, 0.31 * var(--w) - (var(--w) - 100cqw) - var(--site-gutter));
   }
 }

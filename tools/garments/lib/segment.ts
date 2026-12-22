@@ -38,6 +38,8 @@ export interface LiftSpec {
   readonly keepShare: number;
   /** A sleeve is cut off square this far from the middle along X (`cutSleeves`): at its cuff, not the wrist fur after it. */
   readonly reach?: number;
+  /** A box nothing in is taken from, whatever its colour: a tuft of throat fur over a tie's knot. */
+  readonly without?: { readonly from: readonly number[]; readonly to: readonly number[] };
   /** An open edge brought up level: a back collar's notch the fur hung over (`levelEdge`). */
   readonly level?: { readonly from: readonly number[]; readonly to: readonly number[] };
   /** Joints whose open ends are closed with a dark cap: the hems and cuffs (`cap.ts`). */
@@ -142,6 +144,11 @@ export function leadJoint(body: Body): Uint16Array {
 /** Triangles this far past a sleeve's cut are taken, for the cut to go through. */
 const PAST_THE_CUT = 0.03;
 
+function inBox(at: readonly number[], box: LiftSpec['without']): boolean {
+  if (box === undefined) return false;
+  return at.every((x, axis) => x >= (box.from[axis] ?? 0) && x <= (box.to[axis] ?? 0));
+}
+
 /** One entry a triangle: 1 where it is the garment. */
 export function segment(body: Body, spec: LiftSpec): Uint8Array {
   const count = body.index.length / 3;
@@ -155,13 +162,14 @@ export function segment(body: Body, spec: LiftSpec): Uint8Array {
     if (part === undefined) continue;
     const first = (body.index[t * 3] ?? 0) * 3;
     if (part.front !== undefined && (body.position[first + 2] ?? 0) < part.front) continue;
-    if (spec.reach !== undefined) {
-      const x = [0, 1, 2].reduce(
-        (sum, k) => sum + (body.position[(body.index[t * 3 + k] ?? 0) * 3] ?? 0) / 3,
+    const at = [0, 1, 2].map((axis) =>
+      [0, 1, 2].reduce(
+        (sum, k) => sum + (body.position[(body.index[t * 3 + k] ?? 0) * 3 + axis] ?? 0) / 3,
         0,
-      );
-      if (Math.abs(x) > spec.reach + PAST_THE_CUT) continue;
-    }
+      ),
+    );
+    if (Math.abs(at[0] ?? 0) > (spec.reach ?? Infinity) + PAST_THE_CUT) continue;
+    if (inBox(at, spec.without)) continue;
     const height = body.position[first + 1] ?? 0;
     if (part.band !== undefined && (height < part.band[0] || height > part.band[1])) continue;
     const a = body.index[t * 3] ?? 0;
@@ -196,6 +204,15 @@ export function segment(body: Body, spec: LiftSpec): Uint8Array {
         if (kept[n] === kept[t]) same += 1;
         else other += 1;
       }
+      const v = (body.index[t * 3] ?? 0) * 3;
+      if (
+        kept[t] === 0 &&
+        inBox(
+          [0, 1, 2].map((axis) => body.position[v + axis] ?? 0),
+          spec.without,
+        )
+      )
+        continue;
       if (
         other >= 2 &&
         same <= 1 &&

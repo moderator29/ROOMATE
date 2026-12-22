@@ -75,6 +75,7 @@ export const LIFT_SPECS: Readonly<Record<string, LiftSpec>> = {
     /* His ruff is two loose pieces of 92 and 98 triangles against the suit's three thousand. */
     keepShare: 0.1,
     reach: 0.722,
+    without: { from: [-0.06, 0.335, 0.3], to: [0.06, 0.6, 0.7] },
     level: { from: [-0.14, 0.3, -1], to: [0.14, 0.385, 0.2] },
     /* The hems and the cuffs: a clean dark end that a foot or a paw comes out of. */
     caps: [...FEET, 'LeftLeg', 'RightLeg', 'LeftForeArm', 'RightForeArm', 'LeftHand', 'RightHand'],

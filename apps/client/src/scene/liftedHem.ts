@@ -15,7 +15,7 @@ import { jointAt, type ClothSurface, type SkinnedSurface } from './liftedReach.t
 const OVER = 0.16;
 const UNDER = 0.13;
 /** The most a hem is brought out; where the foot is wider still it rides up instead. */
-const LET_OUT = 0.05;
+const LET_OUT = 0.075;
 const RIDE_UP = 0.13;
 /** Clear of the shoe by this. */
 const CLEAR = 0.014;

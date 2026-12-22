@@ -19,6 +19,8 @@ import {
   largestPiece,
   leadJoint,
   loosePieces,
+  neighbours,
+  weld,
   segment,
   type LiftPart,
   type Rgb,
@@ -107,6 +109,33 @@ const SEAT_OVER = 0.25;
 const ANKLE_UNDER = 0.06;
 const TRUNK = /^(Hips|Spine|Spine1|Spine2|Neck|Head|headfront|(Left|Right)(Shoulder|UpLeg|Leg))$/;
 
+/** Over the ankle joint by this it is trouser, whoever he is. */
+const TURN_UP = 0.1;
+
+/**
+ * Keeps only what runs down from over `from` without a break: a turn-up is
+ * the end of a trouser leg, and the shadow under a heel, the same colour, is
+ * not.
+ */
+function fromAbove(body: Body, found: Uint8Array, from: number): void {
+  const beside = neighbours(body.index, weld(body.position));
+  const kept = new Uint8Array(found.length);
+  const stack: number[] = [];
+  for (let t = 0; t < found.length; t += 1) {
+    if (found[t] !== 1 || (body.position[(body.index[t * 3] ?? 0) * 3 + 1] ?? 0) < from) continue;
+    kept[t] = 1;
+    stack.push(t);
+  }
+  for (let t = stack.pop(); t !== undefined; t = stack.pop())
+    for (let e = 0; e < 3; e += 1) {
+      const n = beside[t * 3 + e] ?? -1;
+      if (n < 0 || kept[n] === 1 || found[n] !== 1) continue;
+      kept[n] = 1;
+      stack.push(n);
+    }
+  found.set(kept);
+}
+
 /** His own clothes round the neck and at the seat, by colour (`clothes` in `MARK_SPECS`). */
 function ownClothes(body: Body, spec: NonNullable<MarkSpec['clothes']>): Uint8Array {
   const { joints, jointPosition } = skeletonOf(body);
@@ -154,16 +183,20 @@ function ownClothes(body: Body, spec: NonNullable<MarkSpec['clothes']>): Uint8Ar
       cloth: spec.wrist.cloth,
       notCloth: spec.wrist.fur,
     });
-  if (spec.ankle !== undefined)
-    zones.push({
-      covers: body.joints.filter((joint) => /(Left|Right)(Foot|Leg)$/.test(joint)),
-      cloth: spec.ankle.cloth,
-      notCloth: spec.ankle.fur,
-      band: [at('LeftFoot', 1) - ANKLE_UNDER, at('LeftLeg', 1)],
-    });
+  const ankles: LiftPart | null =
+    spec.ankle === undefined
+      ? null
+      : {
+          covers: body.joints.filter((joint) => /(Left|Right)(Foot|Leg)$/.test(joint)),
+          cloth: spec.ankle.cloth,
+          notCloth: spec.ankle.fur,
+          band: [at('LeftFoot', 1) - ANKLE_UNDER, at('LeftLeg', 1)],
+        };
+  if (ankles !== null) zones.push(ankles);
   const out = new Uint8Array(body.index.length / 3);
   zones.forEach((zone, which) => {
     const found = segment(body, { source: '', parts: [zone], keepShare: 0, caps: [] });
+    if (zone === ankles) fromAbove(body, found, at('LeftFoot', 1) + TURN_UP);
     found.forEach((on, t) => {
       const wide = Math.abs(body.position[(body.index[t * 3] ?? 0) * 3] ?? 0);
       if (seated(t)) out[t] = 1;

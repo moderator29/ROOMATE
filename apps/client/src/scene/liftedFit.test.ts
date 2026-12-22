@@ -1,0 +1,96 @@
+import { describe, expect, it } from 'vitest';
+import { capsOf, carry, fitted, withoutCaps, type FitSkeleton } from './liftedFit.ts';
+
+/** A square tube along Y from 0 to `length`, `half` wide, open at both ends, faces outward. */
+function tube(length: number, half: number): { position: Float32Array; index: Uint32Array } {
+  const ring = [
+    [-half, -half],
+    [half, -half],
+    [half, half],
+    [-half, half],
+  ];
+  const position: number[] = [];
+  for (const y of [0, length]) for (const [x, z] of ring) position.push(x ?? 0, y, z ?? 0);
+  const index: number[] = [];
+  for (let side = 0; side < 4; side += 1) {
+    const a = side;
+    const b = (side + 1) % 4;
+    index.push(a, a + 4, b, b, a + 4, b + 4);
+  }
+  return { position: Float32Array.from(position), index: Uint32Array.from(index) };
+}
+
+const skin = (
+  count: number,
+  joint: number,
+): { skinIndex: Uint16Array; skinWeight: Float32Array } => {
+  const skinIndex = new Uint16Array(count * 4);
+  const skinWeight = new Float32Array(count * 4);
+  for (let v = 0; v < count; v += 1) {
+    skinIndex[v * 4] = joint;
+    skinWeight[v * 4] = 1;
+  }
+  return { skinIndex, skinWeight };
+};
+
+describe('carrying cloth from one skeleton to another', () => {
+  const from: FitSkeleton = {
+    joints: ['LeftArm', 'LeftForeArm'],
+    jointPosition: [0, 0, 0, 0, 1, 0],
+  };
+
+  it('leaves the cloth alone on the raccoon it came off', () => {
+    const cloth = tube(1, 0.1);
+    const { position } = fitted(
+      { ...cloth, normal: new Float32Array(cloth.position.length), ...skin(8, 0) },
+      carry(from, from),
+    );
+    expect(Array.from(position)).toEqual(Array.from(cloth.position));
+  });
+
+  it('moves with the joint, lies along the bone and takes up its length, never its girth', () => {
+    /* The wearer's arm starts two along X, points along X and is half as long. */
+    const to: FitSkeleton = {
+      joints: ['LeftArm', 'LeftForeArm'],
+      jointPosition: [2, 0, 0, 2.5, 0, 0],
+    };
+    const cloth = tube(1, 0.1);
+    const { position } = fitted(
+      { ...cloth, normal: new Float32Array(cloth.position.length), ...skin(8, 0) },
+      carry(from, to),
+    );
+    const xs = [...position].filter((_, i) => i % 3 === 0);
+    const ys = [...position].filter((_, i) => i % 3 === 1);
+    const zs = [...position].filter((_, i) => i % 3 === 2);
+    expect(Math.min(...xs)).toBeCloseTo(2, 5);
+    expect(Math.max(...xs)).toBeCloseTo(2.5, 5);
+    expect(Math.max(...ys) - Math.min(...ys)).toBeCloseTo(0.2, 5);
+    expect(Math.max(...zs) - Math.min(...zs)).toBeCloseTo(0.2, 5);
+  });
+
+  it('keeps a hand its own size', () => {
+    const hands: FitSkeleton = {
+      joints: ['LeftHand', 'LeftHandMiddle4'],
+      jointPosition: [0, 0, 0, 0, 1, 0],
+    };
+    const longer: FitSkeleton = {
+      joints: ['LeftHand', 'LeftHandMiddle4'],
+      jointPosition: [0, 0, 0, 0, 2, 0],
+    };
+    const cloth = tube(1, 0.1);
+    const { position } = fitted(
+      { ...cloth, normal: new Float32Array(cloth.position.length), ...skin(8, 0) },
+      carry(hands, longer),
+    );
+    expect(Math.max(...[...position].filter((_, i) => i % 3 === 1))).toBeCloseTo(1, 5);
+  });
+});
+
+describe('caps and collars', () => {
+  it('knows a cap by its one place on the colour map', () => {
+    const index = [0, 1, 2, 3, 4, 5];
+    const uv = [0, 0, 1, 0, 0, 1, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5];
+    expect(Array.from(withoutCaps(index, uv))).toEqual([0, 1, 2]);
+    expect(Array.from(capsOf(index, uv))).toEqual([3, 4, 5]);
+  });
+});

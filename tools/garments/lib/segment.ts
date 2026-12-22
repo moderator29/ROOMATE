@@ -36,6 +36,18 @@ export interface LiftSpec {
   readonly parts: readonly LiftPart[];
   /** Pieces smaller than this share of the whole cut are dropped. */
   readonly keepShare: number;
+  /** A sleeve is cut off square this far from the middle along X (`cutSleeves`): at its cuff, not the wrist fur after it. */
+  readonly reach?: number;
+  /**
+   * The colours of the garment's small pieces that touch nothing (a jacket's
+   * buttons). Each is taken whole when it is that colour all in all, and is no
+   * scrap however small.
+   */
+  readonly loose?: readonly Rgb[];
+  /** A box nothing in is taken from, whatever its colour: a tuft of throat fur over a tie's knot. */
+  readonly without?: { readonly from: readonly number[]; readonly to: readonly number[] };
+  /** An open edge brought up level: a back collar's notch the fur hung over (`levelEdge`). */
+  readonly level?: { readonly from: readonly number[]; readonly to: readonly number[] };
   /** Joints whose open ends are closed with a dark cap: the hems and cuffs (`cap.ts`). */
   readonly caps: readonly string[];
   /**
@@ -44,8 +56,17 @@ export interface LiftSpec {
    * hangs clear behind a raccoon below the waist.
    */
   readonly notFor?: Readonly<Record<string, string>>;
-  /** Hems let down before they are closed: the height each named joint's hem is dropped to. */
-  readonly hemTo?: Readonly<Record<string, number>>;
+  /**
+   * The only models the garment is for, where the measure cannot be trusted
+   * to say (it does not see a wearer's own long sleeve past a short one, or
+   * the hem of his own top over a waistband): each was looked at and is clean.
+   * Left out, the measure decides.
+   */
+  readonly onlyFor?: readonly string[];
+  /** Trouser legs are cut off level here, under the knee, where they are one clean ring (`cutLegs`). */
+  readonly legCut?: number;
+  /** The height of the dark floor inside a closed collar (`plugCollar`): a top that replaces the wearer's own. */
+  readonly collarFloor?: number;
 }
 
 /** Hue matters more than light: a fold in navy is still navy, and the map has shading baked in. */
@@ -126,6 +147,14 @@ export function leadJoint(body: Body): Uint16Array {
   return out;
 }
 
+/** Triangles this far past a sleeve's cut are taken, for the cut to go through. */
+const PAST_THE_CUT = 0.03;
+
+function inBox(at: readonly number[], box: LiftSpec['without']): boolean {
+  if (box === undefined) return false;
+  return at.every((x, axis) => x >= (box.from[axis] ?? 0) && x <= (box.to[axis] ?? 0));
+}
+
 /** One entry a triangle: 1 where it is the garment. */
 export function segment(body: Body, spec: LiftSpec): Uint8Array {
   const count = body.index.length / 3;
@@ -139,6 +168,14 @@ export function segment(body: Body, spec: LiftSpec): Uint8Array {
     if (part === undefined) continue;
     const first = (body.index[t * 3] ?? 0) * 3;
     if (part.front !== undefined && (body.position[first + 2] ?? 0) < part.front) continue;
+    const at = [0, 1, 2].map((axis) =>
+      [0, 1, 2].reduce(
+        (sum, k) => sum + (body.position[(body.index[t * 3 + k] ?? 0) * 3 + axis] ?? 0) / 3,
+        0,
+      ),
+    );
+    if (Math.abs(at[0] ?? 0) > (spec.reach ?? Infinity) + PAST_THE_CUT) continue;
+    if (inBox(at, spec.without)) continue;
     const height = body.position[first + 1] ?? 0;
     if (part.band !== undefined && (height < part.band[0] || height > part.band[1])) continue;
     const a = body.index[t * 3] ?? 0;
@@ -173,6 +210,15 @@ export function segment(body: Body, spec: LiftSpec): Uint8Array {
         if (kept[n] === kept[t]) same += 1;
         else other += 1;
       }
+      const v = (body.index[t * 3] ?? 0) * 3;
+      if (
+        kept[t] === 0 &&
+        inBox(
+          [0, 1, 2].map((axis) => body.position[v + axis] ?? 0),
+          spec.without,
+        )
+      )
+        continue;
       if (
         other >= 2 &&
         same <= 1 &&
@@ -182,6 +228,8 @@ export function segment(body: Body, spec: LiftSpec): Uint8Array {
     }
     kept.set(next);
   }
+
+  const own = spec.loose === undefined ? null : buttons(body, beside, spec.loose);
 
   /* Scraps: pieces of the cut too small to be cloth. */
   const piece = new Int32Array(count).fill(-1);
@@ -207,9 +255,79 @@ export function segment(body: Body, spec: LiftSpec): Uint8Array {
   const total = sizes.reduce((sum, size) => sum + size, 0);
   for (let t = 0; t < count; t += 1) {
     const id = piece[t] ?? -1;
-    if (id >= 0 && (sizes[id] ?? 0) < total * spec.keepShare) kept[t] = 0;
+    if (own?.[t] === 1) kept[t] = 1;
+    else if (id >= 0 && (sizes[id] ?? 0) < total * spec.keepShare) kept[t] = 0;
   }
   return kept;
+}
+
+/** A piece of a model with no more triangles than this is a button, not a sleeve. */
+const BUTTON = 100;
+/** A button is this near its colour (`distance`). */
+const BUTTON_NEAR = 16;
+
+/** 1 for every triangle of a small loose piece that is one of the colours, taken over the whole piece. */
+function buttons(body: Body, beside: Int32Array, colours: readonly Rgb[]): Uint8Array {
+  const count = beside.length / 3;
+  const own = new Uint8Array(count);
+  const seen = new Uint8Array(count);
+  for (let start = 0; start < count; start += 1) {
+    if (seen[start] === 1) continue;
+    const members: number[] = [];
+    const stack = [start];
+    seen[start] = 1;
+    for (let t = stack.pop(); t !== undefined; t = stack.pop()) {
+      members.push(t);
+      for (let e = 0; e < 3; e += 1) {
+        const n = beside[t * 3 + e] ?? -1;
+        if (n < 0 || seen[n] === 1) continue;
+        seen[n] = 1;
+        stack.push(n);
+      }
+    }
+    if (members.length < 3 || members.length > BUTTON) continue;
+    const sum: [number, number, number] = [0, 0, 0];
+    for (const t of members) {
+      const at = [0, 1].map((axis) =>
+        [0, 1, 2].reduce(
+          (all, k) => all + (body.uv[(body.index[t * 3 + k] ?? 0) * 2 + axis] ?? 0) / 3,
+          0,
+        ),
+      );
+      const colour = texel(body.picture, at[0] ?? 0, at[1] ?? 0);
+      for (const axis of [0, 1, 2] as const) sum[axis] += colour[axis] / members.length;
+    }
+    if (colours.some((colour) => distance(sum, colour) < BUTTON_NEAR))
+      for (const t of members) own[t] = 1;
+  }
+  return own;
+}
+
+/** 1 for every triangle of the model's largest connected piece: him, without what hangs loose on him. */
+export function largestPiece(body: Body): Uint8Array {
+  const count = body.index.length / 3;
+  const beside = neighbours(body.index, weld(body.position));
+  const seen = new Uint8Array(count);
+  let most: number[] = [];
+  for (let start = 0; start < count; start += 1) {
+    if (seen[start] === 1) continue;
+    const members: number[] = [];
+    const stack = [start];
+    seen[start] = 1;
+    for (let t = stack.pop(); t !== undefined; t = stack.pop()) {
+      members.push(t);
+      for (let e = 0; e < 3; e += 1) {
+        const n = beside[t * 3 + e] ?? -1;
+        if (n < 0 || seen[n] === 1) continue;
+        seen[n] = 1;
+        stack.push(n);
+      }
+    }
+    if (members.length > most.length) most = members;
+  }
+  const out = new Uint8Array(count);
+  for (const t of most) out[t] = 1;
+  return out;
 }
 
 /** A lens comes within this of the front of its frame; an eye behind it does not. */

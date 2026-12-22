@@ -5,7 +5,7 @@
  * moves with the body. A row is drawn on whoever owns the thing; it is sold
  * only once its `released` is true, and only to the characters it fits. This is the
  * one gate for clothes: a lifted or generated garment arrives as a row here
- * and nowhere else. It is empty on purpose (22 December). Every worn thing in the game was a few
+ * and nowhere else. Every other worn thing in the game is a few
  * boxes and spheres built in code, and none passed that look; they stay in
  * the data, stay owned and stay worn where a player already has them, and
  * are not sold. `docs/team/garment-inventory.md` lists each one and the
@@ -46,7 +46,22 @@ export interface WornModel {
 
 export type WornModels = Readonly<Record<string, WornModel>>;
 
-export const WORN_MODELS: WornModels = {};
+export const WORN_MODELS: WornModels = {
+  /*
+   * The Banker's three-piece: jacket, waistcoat, shirt, tie and trousers.
+   * On the four it was judged clean on, standing and walking, 22 December;
+   * everybody else is off it by measure or by eye. The Nurse stands with her
+   * paws together in front of her, and they go in through the waistcoat. Not
+   * released: the coordinator passes it.
+   */
+  'full-suit': {
+    model: '/assets/garments/full-suit.glb',
+    liftedFrom: 'banker',
+    slots: ['body', 'legs'],
+    fits: { models: ['freeloader', 'cryptodegen', 'rider', 'banker'] },
+    released: false,
+  },
+};
 
 /** Whether this worn thing has a fitted model at all, released or not. */
 export function hasWornModel(itemId: string, models: WornModels = WORN_MODELS): boolean {

@@ -27,7 +27,7 @@
  * inheriting the skeleton's scale.
  */
 
-import { useMemo, useRef } from 'react';
+import { Suspense, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import {
   BoxGeometry,
@@ -44,6 +44,7 @@ import {
   GARMENT_FIT,
   PROPS,
   fabricFor,
+  fitsWearer,
   SLOT_SOCKET,
   garmentFor,
   isReleasedSkinned,
@@ -72,6 +73,7 @@ import { fuseGeometry } from './mergeParts.ts';
 import { matte } from './wornMaterials.ts';
 import { fabric } from './fabric.ts';
 import { KitPiece } from './WornKit.tsx';
+import { LiftedGarment, liftedModel } from './LiftedGarment.tsx';
 import { SkinnedGarment } from './SkinnedGarment.tsx';
 
 /**
@@ -423,7 +425,21 @@ function WornPiece({ itemId, slot, root }: PieceProps): React.JSX.Element {
  * One worn thing, on whatever carries it: a hat on the head like any cap,
  * a tabard or a belt on the measured body, and a boot on each foot.
  */
-function Worn({ itemId, slot, root }: PieceProps): React.JSX.Element {
+function Worn({
+  itemId,
+  slot,
+  root,
+  characterId,
+}: PieceProps & { readonly characterId: CharacterId }): React.JSX.Element {
+  /* A garment lifted off the cast (`WORN_MODELS`) is real cloth and comes before any cut in code. */
+  const lifted = liftedModel(itemId);
+  if (lifted !== undefined) {
+    return (
+      <Suspense fallback={null}>
+        <LiftedGarment itemId={itemId} model={lifted} root={root} characterId={characterId} />
+      </Suspense>
+    );
+  }
   if (isSkinnedGarment(itemId)) return <SkinnedGarment itemId={itemId} root={root} />;
   const kit = workKitFor(itemId);
   if (kit === undefined || kit.rides === 'head') {
@@ -463,8 +479,10 @@ export function drawnWear(
 ): readonly { readonly slot: WearSlot; readonly itemId: string }[] {
   return worn(outfit).filter(
     (entry) =>
+      fitsWearer(entry.itemId, characterId) &&
       (!UNDRAWN.has(entry.slot) ||
         workKitFor(entry.itemId) !== undefined ||
+        liftedModel(entry.itemId) !== undefined ||
         isSkinnedGarment(entry.itemId)) &&
       showsOn(characterId, entry.slot),
   );
@@ -495,7 +513,13 @@ export function WornItems({ outfit, characterId, root }: WornItemsProps): React.
   return (
     <group name="worn">
       {on.map((entry) => (
-        <Worn key={entry.slot} itemId={entry.itemId} slot={entry.slot} root={root} />
+        <Worn
+          key={entry.slot}
+          itemId={entry.itemId}
+          slot={entry.slot}
+          root={root}
+          characterId={characterId}
+        />
       ))}
     </group>
   );

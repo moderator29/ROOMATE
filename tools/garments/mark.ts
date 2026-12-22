@@ -15,9 +15,19 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { format, resolveConfig } from 'prettier';
 import { preview } from './lib/preview.ts';
-import { leadJoint, loosePieces, segment, type LiftPart, type Rgb } from './lib/segment.ts';
+import {
+  largestPiece,
+  leadJoint,
+  loosePieces,
+  neighbours,
+  weld,
+  segment,
+  type LiftPart,
+  type Rgb,
+} from './lib/segment.ts';
 import { readBody, texel, type Body } from './lib/skin.ts';
-import { MARK_SPECS } from './markSpecs.ts';
+import { skeletonOf } from './lib/skeleton.ts';
+import { MARK_SPECS, type MarkSpec } from './markSpecs.ts';
 
 const CAST = resolve(import.meta.dirname, '../../apps/client/public/assets/raccoon');
 const OUT = resolve(import.meta.dirname, '../../packages/content/src/meshParts.ts');
@@ -90,6 +100,122 @@ function shoeParts(body: Body): LiftPart[] {
   ];
 }
 
+/** From this far under the neck joint his collar is judged, and out to this far each side. */
+const NECK_FROM = 0.2;
+const NECK_WIDE = 0.42;
+/** The seat, from a little over the hips to the knees, behind the legs. */
+const SEAT_OVER = 0.25;
+/** A turn-up hangs no lower under the ankle joint than this: under it is shoe, whatever its colour. */
+const ANKLE_UNDER = 0.06;
+const TRUNK = /^(Hips|Spine|Spine1|Spine2|Neck|Head|headfront|(Left|Right)(Shoulder|UpLeg|Leg))$/;
+
+const COLLAR_BEHIND = 0.07;
+const CUFF_PAST = 0.05;
+/** Over the ankle joint by this it is trouser, whoever he is. */
+const TURN_UP = 0.1;
+
+/**
+ * Keeps only what runs down from over `from` without a break: a turn-up is
+ * the end of a trouser leg, and the shadow under a heel, the same colour, is
+ * not.
+ */
+function fromAbove(body: Body, found: Uint8Array, from: number): void {
+  const beside = neighbours(body.index, weld(body.position));
+  const kept = new Uint8Array(found.length);
+  const stack: number[] = [];
+  for (let t = 0; t < found.length; t += 1) {
+    if (found[t] !== 1 || (body.position[(body.index[t * 3] ?? 0) * 3 + 1] ?? 0) < from) continue;
+    kept[t] = 1;
+    stack.push(t);
+  }
+  for (let t = stack.pop(); t !== undefined; t = stack.pop())
+    for (let e = 0; e < 3; e += 1) {
+      const n = beside[t * 3 + e] ?? -1;
+      if (n < 0 || kept[n] === 1 || found[n] !== 1) continue;
+      kept[n] = 1;
+      stack.push(n);
+    }
+  found.set(kept);
+}
+
+/** His own clothes round the neck and at the seat, by colour (`clothes` in `MARK_SPECS`). */
+function ownClothes(body: Body, spec: NonNullable<MarkSpec['clothes']>): Uint8Array {
+  const { joints, jointPosition } = skeletonOf(body);
+  const at = (name: string, axis: number): number =>
+    jointPosition[joints.indexOf(name) * 3 + axis] ?? 0;
+  const covers = body.joints.filter((joint) => TRUNK.test(joint));
+  const neck = at('Neck', 1);
+  const zones: LiftPart[] = [
+    {
+      covers,
+      cloth: spec.neck.cloth,
+      notCloth: spec.neck.fur,
+      band: [neck - NECK_FROM, neck + spec.neckTop],
+    },
+    {
+      covers,
+      cloth: spec.seat.cloth,
+      notCloth: spec.seat.fur,
+      band: [at('LeftLeg', 1) - NECK_FROM, at('Hips', 1) + SEAT_OVER],
+    },
+  ];
+  /* The seat of him forward of where his tail comes out, whatever its colour. */
+  const seat = spec.seatDepth;
+  const lead = leadJoint(body);
+  const main = largestPiece(body);
+  const seated = (t: number): boolean => {
+    if (seat === undefined || main[t] !== 1) return false;
+    if (!TRUNK.test(body.joints[lead[t] ?? 0] ?? '')) return false;
+    const v = (body.index[t * 3] ?? 0) * 3;
+    const y = body.position[v + 1] ?? 0;
+    const back = at('Hips', 2) - (body.position[v + 2] ?? 0);
+    return y < at('Hips', 1) + SEAT_OVER && y > at('LeftFoot', 1) + TURN_UP && back < seat;
+  };
+  /** On a paw, only its end by the wrist can be his cuff: a black claw is not. */
+  const cuffed = (t: number): boolean =>
+    Math.abs(body.position[(body.index[t * 3] ?? 0) * 3] ?? 0) <
+    Math.abs(at('LeftHand', 0)) + CUFF_PAST;
+  const ruffed = (t: number): boolean => {
+    const v = (body.index[t * 3] ?? 0) * 3;
+    const far = Math.hypot(
+      (body.position[v] ?? 0) - at('Neck', 0),
+      (body.position[v + 2] ?? 0) - at('Neck', 2),
+    );
+    /* A collar stands further off a nape than off a throat. */
+    const behind = (body.position[v + 2] ?? 0) < at('Neck', 2);
+    const wide = (spec.collarWide ?? Infinity) + (behind ? COLLAR_BEHIND : 0);
+    return far > wide && (body.position[v + 1] ?? 0) > neck - 0.02;
+  };
+  if (spec.wrist !== undefined)
+    zones.push({
+      covers: body.joints.filter((joint) => /Hand|ForeArm/.test(joint)),
+      cloth: spec.wrist.cloth,
+      notCloth: spec.wrist.fur,
+    });
+  const ankles: LiftPart | null =
+    spec.ankle === undefined
+      ? null
+      : {
+          covers: body.joints.filter((joint) => /(Left|Right)(Foot|Leg)$/.test(joint)),
+          cloth: spec.ankle.cloth,
+          notCloth: spec.ankle.fur,
+          band: [at('LeftFoot', 1) - (spec.turnUpUnder ?? ANKLE_UNDER), at('LeftLeg', 1)],
+        };
+  if (ankles !== null) zones.push(ankles);
+  const out = new Uint8Array(body.index.length / 3);
+  zones.forEach((zone, which) => {
+    const found = segment(body, { source: '', parts: [zone], keepShare: 0, caps: [] });
+    if (zone === ankles) fromAbove(body, found, at('LeftFoot', 1) + TURN_UP);
+    found.forEach((on, t) => {
+      const wide = Math.abs(body.position[(body.index[t * 3] ?? 0) * 3] ?? 0);
+      if (seated(t)) out[t] = 1;
+      if (/Hand/.test(body.joints[lead[t] ?? 0] ?? '') && !cuffed(t)) return;
+      if (on === 1 && (which !== 0 || (wide < NECK_WIDE && !ruffed(t)))) out[t] = 1;
+    });
+  });
+  return out;
+}
+
 async function main(): Promise<void> {
   const previewAt = process.argv[2] === '--preview' ? process.argv[3] : undefined;
   if (previewAt !== undefined) mkdirSync(previewAt, { recursive: true });
@@ -109,6 +235,8 @@ async function main(): Promise<void> {
         loosePieces(body, HEAD, { height: spec.eyewear, front: EYEWEAR_FRONT }),
         { y: 0.56, times: 3.4, z: 0.4 },
       ]);
+    if (spec.clothes !== undefined)
+      sets.push(['clothes', ownClothes(body, spec.clothes), { y: 0.3, times: 2.6 }]);
     for (const [part, marked, look] of sets) {
       const n = marked.reduce((sum, on) => sum + on, 0);
       const span = [Infinity, -Infinity, Infinity, -Infinity];
@@ -171,13 +299,15 @@ async function main(): Promise<void> {
  * (\`docs/team/garments-report.md\`).
  */
 
-export type MeshPart = 'shoes' | 'eyewear';
+export type MeshPart = 'shoes' | 'eyewear' | 'clothes';
 
 export interface MeshParts {
   /** Triangles in the body mesh the lists were made from. */
   readonly triangles: number;
   readonly shoes?: string;
   readonly eyewear?: string;
+  /** His own clothes where they meet his fur: round the neck and at the seat. */
+  readonly clothes?: string;
 }
 
 export const MESH_PARTS: Readonly<Record<string, MeshParts>> = {

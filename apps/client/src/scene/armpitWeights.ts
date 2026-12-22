@@ -50,9 +50,15 @@ interface Patch {
  * `height` is his, in the mesh's own space.
  *
  * Runs once a model as it loads, so it looks at the whole skin only to find
- * the tears, and works on nothing but the cloth round them.
+ * the tears, and works on nothing but the cloth round them. `still` are points
+ * that keep what they have: the sheet that closes a collar lies between the
+ * two arms and is neither's.
  */
-export function easeArmpits({ geometry, skeleton }: SkinnedMesh, height: number): void {
+export function easeArmpits(
+  { geometry, skeleton }: SkinnedMesh,
+  height: number,
+  still: Iterable<number> = [],
+): void {
   const index = geometry.getIndex();
   if (index === null) return;
   const position = geometry.getAttribute('position');
@@ -75,6 +81,7 @@ export function easeArmpits({ geometry, skeleton }: SkinnedMesh, height: number)
     }
     if (held > KEPT_SHARE) kept[i] = 1;
   }
+  for (const point of still) kept[point] = 1;
 
   /* The edges it tears along, their length, and the boxes they lie in: one each side of him. */
   const reach = 2.5 * SPREAD * height;

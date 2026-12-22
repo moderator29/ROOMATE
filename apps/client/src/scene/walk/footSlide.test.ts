@@ -1,0 +1,97 @@
+/**
+ * Planted feet stay planted, for every member of the cast at every speed.
+ *
+ * Each shipped model is walked by the sim's own `stepMovement` and posed by
+ * the same `WalkRig` the game runs (`walkHarness.testkit.ts`), and the ball
+ * of each foot is followed across the floor. Before 22 December the same
+ * measure read 19 to 70 cm a step; `legacy` keeps that way of playing the
+ * clips so the test can show the old code failing the new line.
+ */
+
+import { beforeAll, describe, expect, it } from 'vitest';
+import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { CHARACTERS, MOVEMENT, STAND_IN_MODEL, STRIDES } from '@roomate/content';
+import { loadFile } from '../clips/posedBody.testkit.ts';
+import { measureStride } from './strideMeasure.testkit.ts';
+import { createWalker, footSlide, heldAt } from './walkHarness.testkit.ts';
+
+/** A slow stroll, half stick, the middle of the blend, full stick (the trot), the run. */
+const SPEEDS = [0.6, MOVEMENT.walkSpeed / 2, 1.5, MOVEMENT.walkSpeed, MOVEMENT.runSpeed];
+/** Metres a planted foot may travel in a step, on average, and in the worst step of a walk. */
+const MEAN_M = 0.02;
+const WORST_M = 0.06;
+
+const files = new Map<string, GLTF>();
+const fresh = async (id: string): Promise<GLTF> => {
+  const character = CHARACTERS.find((c) => c.id === id);
+  return loadFile(character?.model ?? STAND_IN_MODEL);
+};
+
+beforeAll(async () => {
+  for (const character of CHARACTERS) files.set(character.id, await fresh(character.id));
+}, 120_000);
+
+describe('the stride data is the models’ own', () => {
+  it.each(CHARACTERS.map((c) => c.id))('%s is measured as stored', async (id) => {
+    /* Measuring seats the model, so it has a copy of its own. */
+    const measured = measureStride(await fresh(id));
+    const stored = STRIDES[id];
+    expect(measured.legM).toBeCloseTo(stored.legM, 3);
+    expect(measured.soleM).toBeCloseTo(stored.soleM, 3);
+    for (const name of ['walk', 'run'] as const) {
+      expect(measured[name].strideM, name).toBeCloseTo(stored[name].strideM, 3);
+      expect(measured[name].cycleSeconds, name).toBeCloseTo(stored[name].cycleSeconds, 3);
+      expect(measured[name].cycles, name).toBe(stored[name].cycles);
+      expect(measured[name].leftLandsAt, name).toBeCloseTo(stored[name].leftLandsAt, 3);
+      expect(measured[name].lands, name).toEqual(stored[name].lands);
+      expect(measured[name].down, name).toEqual(stored[name].down);
+    }
+  });
+});
+
+describe('planted feet stay planted', () => {
+  it.each(CHARACTERS.map((c) => c.id))('%s slides under 2 cm a step at every speed', (id) => {
+    const character = CHARACTERS.find((c) => c.id === id);
+    const gltf = files.get(id);
+    if (character === undefined || gltf === undefined) throw new Error(`no model for ${id}`);
+    const walker = createWalker(gltf, character);
+    for (const speed of SPEEDS) {
+      /* Up to speed and into the gait first; then four seconds of it. */
+      walker.walk(() => heldAt(speed), 1.5);
+      const slide = footSlide(
+        walker.walk(() => heldAt(speed), 4),
+        walker.floorY,
+      );
+      expect(slide.steps, `${id} takes steps at ${speed}`).toBeGreaterThan(6);
+      expect(slide.meanM, `${id} at ${speed} m/s, mean`).toBeLessThan(MEAN_M);
+      expect(slide.worstM, `${id} at ${speed} m/s, worst step`).toBeLessThan(WORST_M);
+    }
+  });
+
+  it('is a line the old way of playing the clips does not pass', async () => {
+    for (const id of ['boss', 'server', 'gymbro'] as const) {
+      const character = CHARACTERS.find((c) => c.id === id);
+      if (character === undefined) throw new Error(`no ${id}`);
+      const walker = createWalker(await fresh(id), character, { legacy: true });
+      walker.walk(() => heldAt(MOVEMENT.walkSpeed), 1.5);
+      const slide = footSlide(
+        walker.walk(() => heldAt(MOVEMENT.walkSpeed), 4),
+        walker.floorY,
+      );
+      expect(slide.meanM, `${id}, the old way`).toBeGreaterThan(0.2);
+    }
+  });
+
+  it('holds at 30 frames a second as at 60', () => {
+    const character = CHARACTERS.find((c) => c.id === 'boss');
+    const gltf = files.get('boss');
+    if (character === undefined || gltf === undefined) throw new Error('no boss');
+    const walker = createWalker(gltf, character);
+    walker.walk(() => heldAt(MOVEMENT.walkSpeed), 1.5, 30);
+    const slide = footSlide(
+      walker.walk(() => heldAt(MOVEMENT.walkSpeed), 4, 30),
+      walker.floorY,
+    );
+    expect(slide.meanM).toBeLessThan(MEAN_M);
+  });
+});

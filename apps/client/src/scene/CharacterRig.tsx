@@ -43,6 +43,7 @@ import {
   NEAR_FADE,
   REST,
   LOOK_SCALE,
+  STRIDES,
   STAGE_FACING,
   SUNBURN_TINT,
   clampBuild,
@@ -94,6 +95,7 @@ import {
 } from './nearFade.ts';
 import { cutaway } from './props/materials.ts';
 import { ClipPose } from './clipPose.ts';
+import { WalkRig, feetAreHis } from './walk/walkRig.ts';
 import { FurDriver, installFur, type FurUniforms } from './furLife.ts';
 import { installFace, type FaceSlots } from './face/faceMesh.ts';
 import { ArrivingShadow } from './ArrivingShadow.tsx';
@@ -238,6 +240,11 @@ function GlbRig({
     [scene, characterId],
   );
   const clipPose = useMemo(() => new ClipPose(scene), [scene]);
+  /* His legs, tied to the floor he covers (`walk/walkRig.ts`): made once his group is in the scene. */
+  const walkRig = useRef<WalkRig | null>(null);
+  useEffect(() => {
+    walkRig.current = null;
+  }, [scene, characterId]);
   const youngRig = useMemo(() => resolveYoungRig(scene), [scene]);
   const life = useRef(createLifeState(characterId.length * 7919));
   /* His tail and ears (`furLife.ts`): installed with his own materials, timed per raccoon. */
@@ -572,6 +579,22 @@ function GlbRig({
         lean.current?.updateMatrixWorld(true);
         gripPaws(arms, grip, gripWeight.current);
       }
+      /* Last, over everything: each foot held where it was put down. */
+      if (lean.current) {
+        walkRig.current ??= new WalkRig(
+          lean.current,
+          (name) => findBone(scene, name),
+          STRIDES[characterId],
+        );
+        walkRig.current.plant(
+          delta,
+          motion.current.facing,
+          feetAreHis(current.current) &&
+            motion.current.action === null &&
+            (sit?.current.weight ?? 0) < 0.001 &&
+            (lie?.current.tip ?? 0) < 0.001,
+        );
+      }
       clipPose.keep();
     }
 
@@ -607,10 +630,12 @@ function GlbRig({
       asked !== null &&
       (actions[asked] ?? null) !== null &&
       (gait === 'idle' || clipDef?.moving === true);
+    /* On the move there is one clip to ask for: the walk rig blends the run into it by speed. */
+    const stride = gait === 'idle' ? 'idle' : 'walk';
     const want: Pose | CharacterClip = poseBeforeMeasured(
       seated.current,
-      clipPlays && asked !== null ? asked : gait === 'idle' && acting !== null ? acting : gait,
-      gait,
+      clipPlays && asked !== null ? asked : gait === 'idle' && acting !== null ? acting : stride,
+      stride,
     );
     clipSeconds.current += delta;
     if (want !== current.current) {
@@ -640,7 +665,19 @@ function GlbRig({
       clipSeconds.current = 0;
     }
 
-    // Match the clip's pace to the real speed so the feet do not skate.
+    /*
+     * The walk and the run are put where the floor he has covered says they
+     * are, never left to the clock (`walk/walkRig.ts`). Every frame, moving
+     * or not: it is how the rig knows he has stopped, or been cut elsewhere.
+     */
+    walkRig.current?.drive(
+      delta,
+      motion.current.facing,
+      current.current === 'walk',
+      { walk: actions['walk'] ?? null, run: actions['run'] ?? null },
+      MOVEMENT.blendMs / 1000,
+      motion.current.onTheSpot === true ? speed : 0,
+    );
     // Action clips are not locomotion and keep their authored pace.
     const playing = actions[current.current];
     nowPlaying.current.name = current.current;
@@ -651,18 +688,17 @@ function GlbRig({
       const pacedClip = pacedDef?.moving === true;
       const authored = pacedClip
         ? MOVEMENT.walkSpeed * (pacedDef?.paceShareOfWalk ?? CLIP_PACE.sneakShareOfWalk)
-        : current.current === 'run'
-          ? MOVEMENT.runClipSpeed
-          : current.current === 'walk'
-            ? MOVEMENT.walkClipSpeed
-            : 0;
+        : 0;
       const [min, max] = MOVEMENT.clipRateRange;
-      playing.timeScale =
-        authored > 0
-          ? pacedClip && speed < BODY_FEEL.gaitStart
-            ? CLIP_PACE.sneakStandingRate
-            : MathUtils.clamp(speed / authored, min, max)
-          : 1;
+      /* The walk's own clock is stopped: the walk rig has just put it where it belongs. */
+      if (current.current !== 'walk') {
+        playing.timeScale =
+          authored > 0
+            ? pacedClip && speed < BODY_FEEL.gaitStart
+              ? CLIP_PACE.sneakStandingRate
+              : MathUtils.clamp(speed / authored, min, max)
+            : 1;
+      }
 
       /*
        * A pose you hold is not a clip you play. The generated `sit` is the

@@ -1,0 +1,87 @@
+/**
+ * How a raccoon's legs are tied to the floor: tuning for `scene/walk`.
+ *
+ * The measured half is `strides.ts`. This is the designed half: which clip
+ * a speed wears, how quick the steps are, how far a stride may be stretched
+ * before the legs run out, and how a foot is held where it was put.
+ */
+
+export const GAIT_FEEL = {
+  /**
+   * Below `strollBelow` he strolls (the walk clip alone); by `runAbove` he
+   * runs (the run clip alone); between, the two are blended in step, and that
+   * blend is the trot. The stroll's top is metres a second per metre of leg,
+   * because a walk is tied to the leg: the shortest legs in the cast (0.28 m)
+   * leave it near 0.7 m/s, the longest (0.43 m) near 1.1. The run's start is
+   * plain metres a second, so the sim's full-stick walk of 2.2 is about half
+   * and half on every body: a light trot, not a slow sprint (ruled 22
+   * December: full stick is honestly a trot and should look like one).
+   */
+  strollBelow: 2.5,
+  runAbove: 3.4,
+  /**
+   * The steps he is aiming for, as speed in metres a second against cycles a
+   * second (one cycle is a left and a right step). The stride is stretched or
+   * shortened to keep this, inside `strideScale`, and the pace gives way
+   * where the stride cannot.
+   */
+  cadence: [
+    [0.25, 0.8],
+    [1.0, 1.4],
+    [1.9, 1.42],
+    [2.2, 1.5],
+    [3.6, 2.05],
+  ],
+  /** How far a clip's stride may be scaled: least, most at a stroll, most at a run. */
+  strideScale: { min: 0.6, stroll: 1.45, run: 1.3 },
+  /** The most floor a planted foot may pass under the body in one step, per metre of leg. */
+  stanceReach: 1.0,
+  /** How fast the speed the gait reads follows the ground really covered, reciprocal seconds. */
+  speedFollow: 14,
+  /** A move of more than this in one frame is a cut, not a step, metres. */
+  cutM: 1.2,
+  /** Ground speed that counts as on the move, starting and stopping, metres a second. */
+  moveAbove: 0.12,
+  moveBelow: 0.05,
+  lock: {
+    /** How far through its swing a lifted foot has given up where it was planted for the clip's path. */
+    carry: 0.6,
+    /** How high a lifted foot is carried over the clip's own height, share of the leg, strolling and running. */
+    strollLift: 0.17,
+    runLift: 0.03,
+    /**
+     * A foot coming down is planted as soon as the clip has its ball this near
+     * the floor (metres per metre of height scale), once it is this far through
+     * its swing: the last of a landing is not travelled across the floor.
+     */
+    landWithin: 0.012,
+    landAfter: 0.6,
+    /**
+     * And a foot going up stays planted until the clip has lifted its ball
+     * this far, or it is this far through its swing whatever the clip says.
+     */
+    liftBeyond: 0.012,
+    liftBy: 0.22,
+    /** A planted foot this far behind the hip, per metre of leg, is lifted whatever the stride says. */
+    behind: 0.78,
+    /** How far past straight a planted foot may pull the leg, as a share of its length. */
+    reach: 0.985,
+    /** The most the hips come down to let a planted foot stay put, as a share of the leg. */
+    hipDrop: 0.3,
+    /** How fast the hips follow that, reciprocal seconds. */
+    hipFollow: 26,
+    /** How fast the whole layer eases in and out round a seat or an acted clip, reciprocal seconds. */
+    ease: 14,
+  },
+  standing: {
+    /** A planted foot this far from where the stance wants it takes a step, metres per metre of leg. */
+    stepBeyond: 0.2,
+    /** Or turned this far from where the body faces, radians. */
+    stepBeyondTurn: 0.6,
+    /** Seconds a step on the spot takes, and how high the foot comes, share of the leg. */
+    stepSeconds: 0.2,
+    stepLift: 0.14,
+    /** Seconds on the spot before the settling step, so a stop reads as a stop first. */
+    settleAfter: 0.1,
+  },
+} as const;

@@ -16,7 +16,15 @@ import { createHash } from 'node:crypto';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import sharp from 'sharp';
-import { creaseHeights, matPixels, normalsOf, noteSvg, RUG_SHEET, rugPixels } from './home-rug.ts';
+import {
+  creaseHeights,
+  matPixels,
+  normalsOf,
+  noteSvg,
+  RUG_SHEET,
+  rugPixels,
+  runnerPixels,
+} from './home-rug.ts';
 
 const OUT = 'apps/client/public/assets/textures/interior';
 const PRINTS = 'apps/client/public/assets/backdrops/loft-living-prints.webp';
@@ -39,7 +47,7 @@ interface Source {
 const SOURCES: Readonly<Record<string, Source>> = {
   'old-brick': { slug: 'red_brick', grain: false, size: 1024 },
   velvet: { slug: 'velour_velvet', grain: true, size: 512, mean: 232 },
-  leather: { slug: 'brown_leather', grain: true, size: 512, mean: 214, matt: 0.62, creases: 6 },
+  leather: { slug: 'brown_leather', grain: true, size: 512, mean: 214, matt: 0.62, creases: 3 },
   timber: { slug: 'oak_veneer_01', grain: true, size: 512, mean: 214 },
 };
 
@@ -94,7 +102,7 @@ async function bakeMaterial(id: string, source: Source): Promise<void> {
             {
               input: Buffer.from(
                 Uint8Array.from({ length: size * size * 3 }, (_, i) =>
-                  Math.round(255 * (0.62 + 0.38 * (folds[Math.floor(i / 3)] ?? 1))),
+                  Math.round(255 * (0.84 + 0.16 * (folds[Math.floor(i / 3)] ?? 1))),
                 ),
               ),
               raw: { width: size, height: size, channels: 3 },
@@ -123,7 +131,7 @@ async function bakeMaterial(id: string, source: Source): Promise<void> {
 
 /** The rug fills the top of the sheet; the portrait sits under it. */
 async function bakePrints(): Promise<void> {
-  const { width, height, rug, portrait, mat, note } = RUG_SHEET;
+  const { width, height, rug, portrait, mat, note, runner } = RUG_SHEET;
   const face = await sharp('apps/client/public/assets/portraits/boss-head.png')
     .resize(portrait.width, portrait.height, { fit: 'contain', background: '#00000000' })
     .toBuffer();
@@ -136,8 +144,9 @@ async function bakePrints(): Promise<void> {
   const woven = [
     { weave: rugPixels(), at: rug, strength: 1.5 },
     { weave: matPixels(), at: mat, strength: 1.3 },
+    { weave: runnerPixels(), at: runner, strength: 1 },
   ];
-  const laid = (input: Buffer, at: typeof rug | typeof mat) => ({
+  const laid = (input: Buffer, at: typeof rug | typeof mat | typeof runner) => ({
     input,
     raw: { width: at.width, height: at.height, channels: 3 as const },
     left: at.left,

@@ -26,6 +26,26 @@ import {
 import { hearth } from './loft/hearth.ts';
 import { C, CLOTH, made, TIMBER } from './loft/kit.ts';
 import { bootRow, catBed, floorSeat, pizzaBox } from './loft/left.ts';
+import {
+  bigSink,
+  catBowls,
+  copperHood,
+  dirtyStack,
+  domeRow,
+  flourPrints,
+  flourSpill,
+  groceries,
+  island,
+  islandStool,
+  jarShelf,
+  kitchenRun,
+  range,
+  sillHerbs,
+  skateboard,
+  stoolBay,
+  tailClock,
+  tiles,
+} from './loft/kitchen.ts';
 import { gallery, library } from './loft/library.ts';
 import {
   clubChair,
@@ -148,12 +168,30 @@ const LOFT_BUILDERS: Readonly<Partial<Record<ObjectKind, Builder>>> = {
   plant: spillingPlant,
   rail: gallery,
   fridge: roundFridge,
+  cooker: range,
+  sink: bigSink,
 };
 
 /** Pieces told apart by name, where one kind has several in the room (`kit: 'loft/...'`). */
 const LOFT_PIECES: Readonly<Record<string, Builder>> = {
   'loft/floor-seat': floorSeat,
   'loft/pizza-box': pizzaBox,
+  'loft/kitchen-run': kitchenRun,
+  'loft/stool-bay': stoolBay,
+  'loft/hood': copperHood,
+  'loft/tiles': tiles,
+  'loft/jar-shelf': jarShelf,
+  'loft/sill-herbs': sillHerbs,
+  'loft/dirty-stack': dirtyStack,
+  'loft/flour-spill': flourSpill,
+  'loft/flour-prints': flourPrints,
+  'loft/island': island,
+  'loft/island-stool': islandStool,
+  'loft/dome-row': domeRow,
+  'loft/cat-bowls': catBowls,
+  'loft/groceries': groceries,
+  'loft/tail-clock': tailClock,
+  'loft/skateboard': skateboard,
   'loft/cat-bed': catBed,
   'loft/boot-row': bootRow,
   'loft/puzzle-table': puzzleTable,

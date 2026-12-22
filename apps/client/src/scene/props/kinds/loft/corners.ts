@@ -312,39 +312,71 @@ export function bigScreen(o: InteriorObjectDef): Part[] {
   ];
 }
 
-/** The kitchen's one shape for now: a round-shouldered fridge in cream, everybody's notes on it. */
+/**
+ * A round-shouldered fridge in cream, everybody's notes on it. Its door is a
+ * part of its own on a hinge, so it opens (`PropAnimator`), and there is
+ * something to see when it does: a light, three shelves and slim pickings.
+ */
 export function roundFridge(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   const front = d / 2;
+  const cream = '#e4d8bd';
   const split = h * 0.68;
+  const door = { node: 'door', pivot: [-w / 2 + 0.01, 0, front - 0.085] as Vec3 };
+  const glossy = { ...GLOSS, smooth: true };
+  const inside = front - 0.088;
+  const note = (
+    colour: string,
+    at: readonly [number, number],
+    size: readonly [number, number],
+    lean: number,
+  ): Part =>
+    box(colour, [at[0], at[1], front - 0.013], [size[0], size[1], 0.003], {
+      ...door,
+      turn: [0, 0, lean],
+    });
   return [
-    soft('#e4d8bd', [0, h / 2 + 0.03, -0.02], [w, h - 0.06, d - 0.05], 0.09, {
-      ...GLOSS,
-      smooth: true,
-    }),
-    soft('#e4d8bd', [0, split / 2 + 0.05, front - 0.05], [w - 0.02, split - 0.06, 0.07], 0.032, {
-      ...GLOSS,
-      smooth: true,
-    }),
+    soft(cream, [0, h / 2 + 0.03, -0.045], [w, h - 0.06, d - 0.1], 0.09, glossy),
+    box(C.iron, [0, 0.02, 0], [w - 0.1, 0.04, d - 0.1]),
+    /* The freezer stays shut: nobody has seen in there since spring. */
     soft(
-      '#e4d8bd',
+      cream,
       [0, (h + split) / 2 + 0.005, front - 0.05],
       [w - 0.02, h - split - 0.05, 0.07],
       0.032,
-      {
-        ...GLOSS,
-        smooth: true,
-      },
+      glossy,
     ),
-    box(C.iron, [0, 0.02, 0], [w - 0.1, 0.04, d - 0.1]),
-    ...[split - 0.16, split + 0.13].map((y) =>
-      soft(C.brass, [-w / 2 + 0.08, y, front], [0.026, 0.17, 0.03], 0.01, GLOSS),
-    ),
-    box(C.ochre, [0.06, split - 0.2, front - 0.013], [0.13, 0.13, 0.003], { turn: [0, 0, 0.08] }),
-    box(C.paper, [0.19, split - 0.34, front - 0.013], [0.14, 0.2, 0.003], { turn: [0, 0, -0.06] }),
-    box('#8fb3c0', [-0.05, split - 0.4, front - 0.013], [0.12, 0.11, 0.003], {
-      turn: [0, 0, -0.12],
+    soft(C.brass, [w / 2 - 0.08, split + 0.13, front], [0.026, 0.17, 0.03], 0.01, GLOSS),
+    /* The cold side, lit. */
+    box('#fff4dc', [0, split / 2 + 0.05, inside], [w - 0.12, split - 0.16, 0.004], {
+      surface: 'glow',
     }),
+    ...[0.32, 0.55, 0.78].map((y) =>
+      box('#cfd8d6', [0, y * split + 0.03, inside + 0.022], [w - 0.13, 0.008, 0.04], GLOSS),
+    ),
+    ...(
+      [
+        ['#f4f1e8', -0.19, 0.55, 0.05, 0.13],
+        ['#b3512f', -0.08, 0.55, 0.045, 0.07],
+        [C.ochre, 0.13, 0.32, 0.09, 0.05],
+        ['#7d8a4e', -0.12, 0.32, 0.06, 0.09],
+        [C.velvet, 0.18, 0.78, 0.05, 0.1],
+      ] as const
+    ).map(([colour, x, shelf, wide, tall]) =>
+      box(colour, [x, shelf * split + 0.034 + tall / 2, inside + 0.024], [wide, tall, 0.034]),
+    ),
+    /* The door, and what has been stuck to it. */
+    soft(cream, [0, split / 2 + 0.05, front - 0.05], [w - 0.02, split - 0.06, 0.07], 0.032, {
+      ...glossy,
+      ...door,
+    }),
+    soft(C.brass, [w / 2 - 0.08, split - 0.16, front], [0.026, 0.17, 0.03], 0.01, {
+      ...GLOSS,
+      ...door,
+    }),
+    note(C.ochre, [-0.06, split - 0.2], [0.13, 0.13], 0.08),
+    note(C.paper, [-0.19, split - 0.34], [0.14, 0.2], -0.06),
+    note('#8fb3c0', [0.05, split - 0.4], [0.12, 0.11], -0.12),
   ];
 }
 

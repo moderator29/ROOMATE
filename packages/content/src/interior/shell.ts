@@ -64,6 +64,22 @@ export interface HomeShell {
   /** Where the cat plays with her wool, and the way she bats it (radians, 0 is +z). */
   readonly cat?: { readonly at: readonly [number, number, number]; readonly facing: number };
   readonly light: {
+    /**
+     * What the key's shadow covers while he is in a room, where that is more
+     * than the room: a middle on the floor, and how far to each side of it,
+     * below and above it the light's own view reaches, in metres.
+     */
+    readonly covers?: Readonly<
+      Record<
+        string,
+        {
+          readonly at: readonly [number, number];
+          readonly across: number;
+          readonly below: number;
+          readonly above: number;
+        }
+      >
+    >;
     readonly day: LightLevels;
     readonly evening: LightLevels;
     readonly lamps: readonly RoomLamp[];

@@ -42,8 +42,30 @@ export function floorSeat(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   const top = h - 0.012;
   return [
-    stuffed(C.plum, [0, h / 2, 0], [w, h, d], { round: h * 0.46, puff: 0.02, detail: 9 }),
-    ball('#8a5066', [0, top + 0.012, 0], 0.016, CLOTH),
+    /* Four quarters pulled down to a button, a welt round the seam, one corner sat flatter than the rest. */
+    ...[-1, 1].flatMap((sx) =>
+      [-1, 1].map((sz) =>
+        stuffed(
+          sx * sz > 0 ? '#643648' : '#5d3143',
+          [(sx * w) / 4.12, h / 2 - (sx > 0 && sz > 0 ? 0.008 : 0), (sz * d) / 4.12],
+          [w / 2 + 0.012, h, d / 2 + 0.012],
+          { round: h * 0.44, puff: 0.012, detail: 6, shade: 0.5, worn: 0.28 },
+        ),
+      ),
+    ),
+    tube(
+      '#7d4a5c',
+      [0, h / 2, 0],
+      Array.from({ length: 16 }, (_, i): Vec3 => {
+        const a = (i / 16) * Math.PI * 2;
+        /* A square with its corners eased. */
+        const r = 1 / (Math.abs(Math.cos(a)) ** 6 + Math.abs(Math.sin(a)) ** 6) ** (1 / 6);
+        return [Math.cos(a) * r * (w / 2 + 0.004), 0, Math.sin(a) * r * (d / 2 + 0.004)];
+      }),
+      0.0075,
+      { ...CLOTH, sides: 5, closed: true },
+    ),
+    ball('#8a5066', [0, top - 0.004, 0], 0.017, CLOTH),
     ...controller([0.1, top, 0.09], -0.5),
     /* The cable: off the cushion, a loop, and away towards the big screen. */
     tube(

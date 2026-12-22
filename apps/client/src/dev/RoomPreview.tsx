@@ -39,14 +39,17 @@ function Standing({
   characterId,
   x,
   z,
+  facing = 340,
   build,
 }: {
   readonly characterId: string;
   readonly x: number;
   readonly z: number;
+  /** Degrees, 0 towards +z. */
+  readonly facing?: number;
   readonly build?: CharacterBuild;
 }): React.JSX.Element {
-  const motion = useStaticMotion(x, z, 340);
+  const motion = useStaticMotion(x, z, facing);
   const picked = characterIdSchema.safeParse(characterId);
   return (
     <CharacterRig
@@ -58,11 +61,19 @@ function Standing({
 }
 
 /**
- * Dev only: `guest=x,z` stands a second raccoon there, a flatmate in the
+ * Dev only: `guest=x,z` (and the way he faces, in degrees) stands a second raccoon there, a flatmate in the
  * household's list, so whatever reacts to flatmates (a door opening as one
  * walks up) can be filmed beside the player's own spot.
  */
-function Guest({ x, z }: { readonly x: number; readonly z: number }): React.JSX.Element {
+function Guest({
+  x,
+  z,
+  facing,
+}: {
+  readonly x: number;
+  readonly z: number;
+  readonly facing: number;
+}): React.JSX.Element {
   useEffect(() => {
     const before = useGameStore.getState().agents;
     useGameStore.setState({
@@ -71,7 +82,7 @@ function Guest({ x, z }: { readonly x: number; readonly z: number }): React.JSX.
           id: 'billpayer',
           x,
           z,
-          facing: 0,
+          facing: (facing * Math.PI) / 180,
           speed: 0,
           anim: null,
           clip: null,
@@ -87,8 +98,8 @@ function Guest({ x, z }: { readonly x: number; readonly z: number }): React.JSX.
       ],
     });
     return () => useGameStore.setState({ agents: before });
-  }, [x, z]);
-  return <Standing characterId="billpayer" x={x} z={z} />;
+  }, [x, z, facing]);
+  return <Standing characterId="billpayer" x={x} z={z} facing={facing} />;
 }
 
 /**
@@ -378,7 +389,7 @@ export function RoomPreview({ query }: RoomPreviewProps): React.JSX.Element {
   const at = (query.get('at') ?? '').split(',').map(Number);
   const standing = at.length === 2 && at.every(Number.isFinite) ? at : undefined;
   const guestAt = (query.get('guest') ?? '').split(',').map(Number);
-  const guest = guestAt.length === 2 && guestAt.every(Number.isFinite) ? guestAt : undefined;
+  const guest = guestAt.length >= 2 && guestAt.every(Number.isFinite) ? guestAt : undefined;
   const face = Number(query.get('face') ?? 'NaN');
   if (Number.isFinite(face)) motion.current.facing = (face * Math.PI) / 180;
   if (standing !== undefined) {
@@ -411,7 +422,9 @@ export function RoomPreview({ query }: RoomPreviewProps): React.JSX.Element {
         <DevEye query={query} />
         {interior === LOFT_3B ? <LoftHousehold query={query} /> : null}
         <RestDriver query={query} motion={motion} />
-        {guest === undefined ? null : <Guest x={guest[0] ?? 0} z={guest[1] ?? 0} />}
+        {guest === undefined ? null : (
+          <Guest x={guest[0] ?? 0} z={guest[1] ?? 0} facing={guest[2] ?? 0} />
+        )}
         {query.has('ghost') ? <Ghosts characterId={characterId} at={aim} /> : null}
         {query.has('cats') ? <CatLineUp /> : null}
         {query.has('builds') ? (

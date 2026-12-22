@@ -32,6 +32,7 @@ import { wallFadeUniforms } from '../camera/wallFade.ts';
 import { BodyShades } from './BodyShades.tsx';
 import { CatAndWool } from './CatAndWool.tsx';
 import { HearthFire } from './HearthFire.tsx';
+import { HobLife } from './HobLife.tsx';
 import { HomeGlows } from './HomeGlows.tsx';
 import { HomeLamps } from './HomeLamps.tsx';
 import { ObjectShades } from './ObjectShades.tsx';
@@ -39,6 +40,7 @@ import { LoftPrints } from './LoftPrints.tsx';
 import { MillClockHands } from './MillClockHands.tsx';
 import { StreetOutlook } from './StreetOutlook.tsx';
 import { SunShafts } from './SunShafts.tsx';
+import { TailClock } from './TailClock.tsx';
 import { ceilingParts, faceParts, heightsOf } from './roomParts.ts';
 import { roomsInView } from './roomsInView.ts';
 
@@ -270,9 +272,19 @@ function Room({
           <HearthFire key={o.id} hearth={o} />
         ))}
       {own
+        .filter((o) => o.kind === 'cooker' && o.look === 'loft')
+        .map((o) => (
+          <HobLife key={o.id} range={o} />
+        ))}
+      {own
         .filter((o) => o.kind === 'clock' && o.look === 'loft')
         .map((o) => (
           <MillClockHands key={o.id} clock={o} hour={clock} />
+        ))}
+      {own
+        .filter((o) => o.kit === 'loft/tail-clock')
+        .map((o) => (
+          <TailClock key={o.id} clock={o} />
         ))}
       <SunShafts objects={own} shell={shell} hour={hour} />
     </group>

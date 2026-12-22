@@ -8,11 +8,12 @@
 /** Where each printed thing sits on the shared sheet, in pixels. */
 export const RUG_SHEET = {
   width: 1408,
-  height: 1624,
+  height: 2048,
   rug: { left: 0, top: 0, width: 1408, height: 972 },
   portrait: { left: 0, top: 984, width: 384, height: 480 },
   mat: { left: 396, top: 984, width: 640, height: 640 },
   note: { left: 1048, top: 984, width: 352, height: 440 },
+  runner: { left: 0, top: 1636, width: 1408, height: 408 },
 } as const;
 
 type Rgb = readonly [number, number, number];
@@ -133,6 +134,57 @@ export function matPixels(): Weave {
       const at = (y * width + x) * 3;
       for (let c = 0; c < 3; c += 1) {
         out[at + c] = Math.max(0, Math.min(255, Math.round((base[c] ?? 0) * light)));
+      }
+    }
+  }
+  return { colour: out, height: high };
+}
+
+const BANDS: readonly (readonly [number, Rgb])[] = [
+  [30, [205, 190, 158]],
+  [12, [58, 82, 92]],
+  [16, [205, 190, 158]],
+  [34, [168, 82, 52]],
+  [10, [205, 190, 158]],
+  [8, [196, 146, 66]],
+  [10, [205, 190, 158]],
+  [34, [58, 82, 92]],
+  [16, [205, 190, 158]],
+  [12, [168, 82, 52]],
+];
+
+/** The kitchen's runner: a flat cotton weave striped across, washed until the stripes ran a little. */
+export function runnerPixels(): Weave {
+  const { width, height } = RUG_SHEET.runner;
+  const out = Buffer.alloc(width * height * 3);
+  const high = new Float32Array(width * height);
+  const cycle = BANDS.reduce((sum, [wide]) => sum + wide, 0);
+  const colourAt = (x: number): Rgb => {
+    let left = ((x % cycle) + cycle) % cycle;
+    for (const [wide, colour] of BANDS) {
+      if (left < wide) return colour;
+      left -= wide;
+    }
+    return [205, 190, 158];
+  };
+  for (let y = 0; y < height; y += 1) {
+    /* No weaver keeps a stripe dead straight. */
+    const bow = (noise(y / 60, 3, 81) - 0.5) * 7;
+    for (let x = 0; x < width; x += 1) {
+      const rib = Math.abs(((y / 6) % 1) - 0.5) * 2;
+      const pick = Math.abs((((x + (Math.floor(y / 6) % 2) * 3) / 6) % 1) - 0.5) * 2;
+      const round = Math.sqrt(Math.max(0, 1 - rib * rib)) * (0.7 + 0.3 * (1 - pick));
+      const worn = 0.86 + 0.24 * noise(x / 110, y / 80, 83);
+      const colour = mix(
+        colourAt(x + bow),
+        [205, 190, 158],
+        0.1 + 0.22 * noise(x / 40, y / 40, 85),
+      );
+      const light = (0.68 + 0.38 * round) * worn * (0.95 + 0.1 * hash(x, y, 87));
+      high[y * width + x] = round;
+      const at = (y * width + x) * 3;
+      for (let c = 0; c < 3; c += 1) {
+        out[at + c] = Math.max(0, Math.min(255, Math.round((colour[c] ?? 0) * light)));
       }
     }
   }

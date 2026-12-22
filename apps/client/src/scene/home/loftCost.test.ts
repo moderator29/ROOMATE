@@ -11,16 +11,19 @@ import { BUILDERS } from '../props/registry.ts';
 import { geometryFor } from '../props/shapes.tsx';
 
 /**
- * Triangles the living room's built pieces may spend: a room two storeys high
- * with three places in it. The frame's own limits are `HOME_BUDGET`, and
- * `tools/world/shoot-home.ts` holds a still to them.
+ * Triangles each room's built pieces may spend. The frame's own limits are
+ * `HOME_BUDGET`, and `tools/world/shoot-home.ts` holds a still to them; from
+ * the kitchen the living room is in the picture too.
  */
-const LIVING_CEILING = 56_000;
+const CEILINGS = [
+  ['loft-living', 56_000],
+  ['loft-kitchen', 26_000],
+] as const;
 
-describe('the loft living room', () => {
+describe.each(CEILINGS)('%s', (room, ceiling) => {
   it('keeps its built pieces under their triangle ceiling', () => {
     const rows = LOFT_3B.objects
-      .filter((o) => o.room === 'loft-living' && furnitureModelFor(o) === undefined)
+      .filter((o) => o.room === room && furnitureModelFor(o) === undefined)
       .map((object) => {
         const triangles = BUILDERS[object.kind](object).reduce((sum, part) => {
           const geometry = geometryFor(part.shape);
@@ -35,6 +38,6 @@ describe('the loft living room', () => {
         [...rows.map((r) => `${r.id} ${String(r.triangles)}`), `total ${String(total)}`].join('\n'),
       );
     }
-    expect(total).toBeLessThan(LIVING_CEILING);
+    expect(total).toBeLessThan(ceiling);
   });
 });

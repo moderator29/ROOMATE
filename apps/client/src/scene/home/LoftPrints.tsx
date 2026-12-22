@@ -1,6 +1,6 @@
 /**
  * The living room's printed surfaces: the tufted rug, the jute mats, the
- * portrait over the fire and the note on the ladder, cut from one sheet of
+ * portrait over the fire, the kitchen's runner and the note on the ladder, cut from one sheet of
  * our own (`tools/textures/bake-home.ts`), so they all cost one draw and one
  * download.
  *
@@ -29,7 +29,7 @@ const SHEET_URL = '/assets/backdrops/loft-living-prints.webp';
 /** How the wool and the jute lie, for the light. */
 const RELIEF_URL = '/assets/backdrops/loft-living-prints-normal.webp';
 /** The sheet and the pictures on it, in its own pixels (`RUG_SHEET` in the baker). */
-const SHEET = { width: 1408, height: 1624 } as const;
+const SHEET = { width: 1408, height: 2048 } as const;
 interface Picture {
   readonly left: number;
   readonly top: number;
@@ -39,6 +39,8 @@ interface Picture {
 const RUG: Picture = { left: 0, top: 0, width: 1408, height: 972 };
 /** A length of the same wool, cut for a passage. */
 const RUNNER: Picture = { left: 0, top: 270, width: 1408, height: 430 };
+/** The kitchen's striped cotton. */
+const FLATWEAVE: Picture = { left: 0, top: 1636, width: 1408, height: 408 };
 const FACE: Picture = { left: 0, top: 984, width: 384, height: 480 };
 const MAT: Picture = { left: 396, top: 984, width: 640, height: 640 };
 const NOTE: Picture = { left: 1048, top: 984, width: 352, height: 440 };
@@ -61,6 +63,13 @@ interface Laid {
   readonly pile?: Pile;
 }
 
+/** What is on the floor by name; anything else is the big rug. */
+const LAID: Readonly<Record<string, { readonly picture: Picture; readonly pile: Pile }>> = {
+  'loft/mat': { picture: MAT, pile: JUTE },
+  'loft/runner': { picture: RUNNER, pile: WOOL },
+  'loft/flatweave': { picture: FLATWEAVE, pile: JUTE },
+};
+
 function laidOn(object: InteriorObjectDef): Laid | null {
   if (object.look !== 'loft') return null;
   const stand = new Matrix4()
@@ -77,12 +86,9 @@ function laidOn(object: InteriorObjectDef): Laid | null {
     const flat = new Matrix4()
       .makeRotationX(-Math.PI / 2)
       .scale(new Vector3(object.width, object.depth, 1));
-    const mat = object.kit === 'loft/mat';
-    const wool = object.kit === 'loft/runner' ? RUNNER : RUG;
     return {
-      picture: mat ? MAT : wool,
+      ...(LAID[object.kit ?? ''] ?? { picture: RUG, pile: WOOL }),
       matrix: stand.multiply(flat),
-      pile: mat ? JUTE : WOOL,
     };
   }
   if (object.kind === 'fireplace') {

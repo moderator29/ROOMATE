@@ -93,7 +93,9 @@ An island in the middle of the room, south of the hob, broke this. The kitchen i
 - **A place for the step stool.** A short raccoon hooks it out, hops up and works from there. The everyday lane builds the stool, the hop and the one shared model, so none is modelled here. It gets a place tucked under the island or beside the cooker, out of the walkway, with clear floor in front of both the cooker and the sink to pull it out onto.
 - **Food at the island:** stools at the height that lets him rest his elbows on the 0.60 top.
 
-A test holds it when the kitchen is furnished: no `counter`, `sink`, `table`, `sideboard` or `fridge` box crosses the line from the resting lens to the cooker.
+**Built so far, 22 December (`packages/content/src/homes/loftKitchen.ts`):** the run with the range, hood, sink and the stool's bay; the island at x 11.5 to 13.9, z 2.2 to 3.1, a little east of the plan so that an upright phone sees it, and still 1.2 m off the line to the cooker; stools at 0.45 with a ring for the feet at 0.28. Still to come: the larder, the table for six, the south and east sides.
+
+Tests hold it (`loftKitchen.test.ts`): no `counter`, `sink`, `table`, `sideboard` or `fridge` box crosses the line from the resting lens to the cooker.
 
 ## 3. Flows per room (his "many more flows")
 

@@ -23,6 +23,10 @@ import type {
   WallDef,
 } from '../apartment/types.js';
 import type { HomeShell } from '../interior/shell.js';
+import { KITCHEN_GLOWS, KITCHEN_LAMPS, KITCHEN_SILL, LOFT_KITCHEN } from './loftKitchen.js';
+import { LOFT_CUT, pieceIn } from './loftPiece.js';
+
+export { LOFT_CUT } from './loftPiece.js';
 
 /**
  * Who the front door opens on the loft for:
@@ -42,23 +46,6 @@ export const HOME_FLAG: {
 /** Whether this player's home is the loft: `shared` is a flat with other people in it. */
 export const loftIsHome = (shared: boolean, live: HomeLive = HOME_FLAG.live): boolean =>
   live === 'everyone' || (live === 'alone' && !shared);
-
-/**
- * The raccoon cut, in metres. The figures are lane bodies' (`REST.seat.cut`
- * and `REST.cutFor` on `d21-bodies`, measured on all twenty models); when
- * that branch lands this record is replaced by an import of it.
- */
-export const LOFT_CUT = {
-  seat: 0.3,
-  seatDepth: 0.35,
-  perSitter: 0.75,
-  /* `armrestM` in lane bodies' table; its import replaces this whole record. */
-  armrest: 0.48,
-  sofaBack: 0.68,
-  coffeeTable: 0.27,
-  sideTable: 0.42,
-  pouf: 0.28,
-} as const;
 
 /**
  * What a frame of the home may cost, everything counted: every raccoon, the
@@ -99,7 +86,7 @@ const ROOMS: readonly InteriorRoomDef[] = [
     x: [10, 19],
     z: [0, DAY],
     floor: 'tile',
-    surface: 'terrazzo',
+    surface: 'checks',
     warmth: 'cool',
   },
   {
@@ -276,27 +263,7 @@ const southWindow = (id: string, room: string, x: number, width: number): Interi
 
 const LIVING = 'loft-living';
 
-/** A piece of the living room on one line: what, where, how big, which way. */
-const piece = (
-  id: string,
-  kind: InteriorObjectDef['kind'],
-  at: readonly [number, number],
-  size: readonly [number, number, number],
-  rotation = 0,
-  more: Partial<InteriorObjectDef> = {},
-): InteriorObjectDef => ({
-  id: `loft-${id}`,
-  kind,
-  room: LIVING,
-  x: at[0],
-  z: at[1],
-  width: size[0],
-  depth: size[1],
-  height: size[2],
-  rotation,
-  solid: false,
-  ...more,
-});
+const piece = pieceIn(LIVING);
 
 const SOFA = { x: 5.35, z: 2.75, width: 2.75, depth: 0.86 } as const;
 /** The middle of a seat, forward of the sofa's own middle: the back takes the rest. */
@@ -430,7 +397,7 @@ const LIVING_ROOM: readonly InteriorObjectDef[] = [
     look: 'loft',
     kit: 'loft/floor-seat',
   }),
-  piece('pizza', 'food-cold-pizza', [8.66, 7.34], [0.36, 0.36, 0.05], 128, {
+  piece('pizza', 'food-cold-pizza', [8.62, 7.3], [0.36, 0.36, 0.05], 152, {
     look: 'loft',
     kit: 'loft/pizza-box',
   }),
@@ -512,9 +479,8 @@ const LIVING_ROOM: readonly InteriorObjectDef[] = [
 ];
 
 /**
- * The two rooms seen past the living room when the phone is held sideways:
- * the hall's green wall with everybody's coats, the mirror and a bicycle,
- * and one shape in the kitchen until that room is built.
+ * What is seen past the living room when the phone is held sideways: the
+ * hall's green wall with everybody's coats, the mirror and a bicycle.
  */
 const SEEN_BEYOND: readonly InteriorObjectDef[] = [
   piece('coats', 'coat-stand', [0.16, 9.72], [1.08, 0.24, 0.86], 90, {
@@ -545,17 +511,12 @@ const SEEN_BEYOND: readonly InteriorObjectDef[] = [
     look: 'loft',
     kit: 'loft/boot-row',
   }),
-  piece('fridge', 'fridge', [10.75, 0.5], [0.72, 0.62, 1.46], 0, {
-    room: 'loft-kitchen',
-    look: 'loft',
-    solid: true,
-  }),
 ];
 
 /** The rest of the home is a shell: its windows, and nothing on the floor yet. */
 const SHELL_WINDOWS: readonly InteriorObjectDef[] = [
-  northWindow('loft-window-kitchen-a', 'loft-kitchen', 12.4, 2.4),
-  northWindow('loft-window-kitchen-b', 'loft-kitchen', 16.4, 2.4),
+  { ...northWindow('loft-window-kitchen-a', 'loft-kitchen', 12.4, 2.4, 1.95), ...KITCHEN_SILL },
+  { ...northWindow('loft-window-kitchen-b', 'loft-kitchen', 16.4, 2.4, 1.95), ...KITCHEN_SILL },
   northWindow('loft-window-study', 'loft-study', 20.75, 1.6),
   southWindow('loft-window-boss', 'loft-boss', 6.1, 2),
   southWindow('loft-window-billpayer', 'loft-billpayer', 10, 1.8),
@@ -571,6 +532,10 @@ const SHELL: HomeShell = {
   cat: { at: [7.4, 0, 5.7], facing: 0.4 },
   beams: { pitch: 1.65, width: 0.17, depth: 0.22, colour: '#7a5638' },
   light: {
+    /* From the kitchen the living room is in the picture too, so the key's shadow covers both. */
+    covers: {
+      'loft-kitchen': { at: [9.5, 4.5], across: 10.7, below: 4.9, above: 9.1 },
+    },
     day: {
       fill: 1.15,
       reflection: 0.5,
@@ -629,8 +594,10 @@ const SHELL: HomeShell = {
         day: 3.2,
         reach: 5.2,
       },
+      ...KITCHEN_LAMPS,
     ],
     glows: [
+      ...KITCHEN_GLOWS,
       /* The lamp on the puzzle table, on the table and on the boards under it. */
       {
         room: LIVING,
@@ -669,7 +636,7 @@ const SHELL: HomeShell = {
         strength: 0.24,
         day: 0.02,
       },
-      /* The hall's lamp on its green wall and its floor, and the kitchen's on its white one. */
+      /* The hall's lamp on its green wall and its floor. */
       {
         room: 'loft-hall',
         at: [0.17, 1.5, 10.1],
@@ -687,15 +654,6 @@ const SHELL: HomeShell = {
         colour: '#ffbf72',
         strength: 0.3,
         day: 0.05,
-      },
-      {
-        room: 'loft-kitchen',
-        at: [11.2, 1.5, 0.16],
-        size: [1.7, 1.4],
-        faces: 'south',
-        colour: '#ffc988',
-        strength: 0.4,
-        day: 0.06,
       },
       /* Strip lights under the library's shelves, below and above. */
       ...[1.0, 1.44, 1.88, 2.32, 3.4, 3.84, 4.28].map((y) => ({
@@ -739,7 +697,7 @@ export const LOFT_3B: InteriorDef = {
   cellSize: 0.25,
   rooms: ROOMS,
   walls: WALLS,
-  objects: [...LIVING_ROOM, ...SEEN_BEYOND, ...SHELL_WINDOWS],
+  objects: [...LIVING_ROOM, ...LOFT_KITCHEN, ...SEEN_BEYOND, ...SHELL_WINDOWS],
   spawnPoints: [
     { x: 6.3, z: 5.7 },
     { x: 5.2, z: 5.9 },

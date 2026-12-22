@@ -4398,6 +4398,8 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **In a home on the kit a near wall ends in a clean line**, not a band of dots: the dots showed as a ragged seam where a faded wall met a beam that stays. A second seam, down the doorways, was two rooms' linings drawn in one plane; each now stops at the middle of its wall.
 - **Nothing the player should see stands on the line from him to the lens.** The game clears furniture that hides him, so a chair placed there is a chair nobody ever sees.
 - **The cat's wool game belongs to the home** (`HomeShell.cat`), so she is in the game and not only in the preview.
+- **The loft's kitchen has a chequered stone floor, navy joinery, green handmade tile and a copper hood.** Why: every room of this home is to look like a different room, and the living room is brick, brown and teal.
+- **A home's few real lamps move between its rooms in the dark.** They go down, move and come up, so the number compiled into the shaders never changes and no lamp is seen to jump.
 
 ## 22 December 2026, midday: camera, names, needs, winter light, the long walk home
 

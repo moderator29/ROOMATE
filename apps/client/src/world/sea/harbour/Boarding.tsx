@@ -19,7 +19,6 @@ import type { Group } from 'three';
 import { Crowd } from '../../life/Crowd.tsx';
 import { BoatBody } from '../boats/BoatBody.tsx';
 import { HELM_SEAT_HEIGHT, buildBoat } from '../boats/boatKit.ts';
-import type { BoatMaterials } from '../boats/boatMaterials.ts';
 import { isDark } from './harbourLayout.ts';
 import type { Wake } from '../Ocean.tsx';
 import { boardingPose } from './boarding.ts';
@@ -27,13 +26,11 @@ import { boardingPose } from './boarding.ts';
 const SPEC = BOAT_SPECS.speed;
 
 export function Boarding({
-  materials,
   secondsRef,
   wakeRef,
   viewerRef,
   rolesRef,
 }: {
-  readonly materials: BoatMaterials;
   readonly secondsRef: { readonly current: number };
   readonly wakeRef: { current: Wake | null };
   readonly viewerRef: { readonly current: { readonly x: number; readonly z: number } };

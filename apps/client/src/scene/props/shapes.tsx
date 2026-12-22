@@ -241,6 +241,25 @@ interface Template {
   readonly uv: ArrayLike<number>;
 }
 
+/**
+ * Every shape built so far, by its numbers. Kept between merges: the flat is
+ * merged again whenever a wall is cut for the camera or a thing is moved,
+ * and nearly every shape in it is one it had before.
+ */
+const templates = new Map<string, Template>();
+/** Shapes kept before the store is emptied and starts again; a home uses a few hundred. */
+const MAX_TEMPLATES = 4_000;
+
+function templateFor(shape: PartShape): Template {
+  const key = JSON.stringify(shape);
+  const known = templates.get(key);
+  if (known !== undefined) return known;
+  if (templates.size >= MAX_TEMPLATES) templates.clear();
+  const made = templateOf(shape);
+  templates.set(key, made);
+  return made;
+}
+
 function templateOf(shape: PartShape): Template {
   const built = geometryFor(shape);
   // Extruded shapes arrive flattened already, so only index the ones that are.
@@ -277,19 +296,13 @@ function bakeGroups(
   keyFor: (surface: Surface, colour: string, opacity: number) => string,
   paint: ((surface: Surface) => 3 | 4) | null,
 ): Baked[] {
-  const templates = new Map<string, Template>();
   const groups = new Map<
     string,
     { readonly first: Part; readonly items: { placed: PlacedPart; template: Template }[] }
   >();
   for (const one of placed) {
     const { part } = one;
-    const shape = JSON.stringify(part.shape);
-    let template = templates.get(shape);
-    if (template === undefined) {
-      template = templateOf(part.shape);
-      templates.set(shape, template);
-    }
+    const template = templateFor(part.shape);
     const key = keyFor(part.surface ?? 'solid', part.colour, part.opacity ?? 1);
     const group = groups.get(key);
     if (group === undefined) groups.set(key, { first: part, items: [{ placed: one, template }] });

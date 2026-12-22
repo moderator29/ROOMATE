@@ -172,6 +172,7 @@ import { PlayNetBar } from '../net/play/PlayNetBar.tsx';
 import { ContextTheme } from '../theme/ContextTheme.tsx';
 import { useGame } from './useGame.ts';
 import { useGameStore } from './store.ts';
+import { useSteadyList } from './useSteadyList.ts';
 import { useProfile } from '../state/profile.ts';
 import { carriedFrom, outfitFrom, placedInFlat, useThings } from '../state/things.ts';
 import {
@@ -327,7 +328,8 @@ export function FlatGame({
    */
   const cleanliness = useGameStore((s) => s.household.cleanliness);
   const mess = useMemo(() => messObjects({ cleanliness }), [cleanliness]);
-  const scenery = useMemo(() => [...placed, ...mess], [placed, mess]);
+  /* Steady: a new list here merges the whole flat again (`useSteadyList.ts`). */
+  const scenery = useSteadyList(useMemo(() => [...placed, ...mess], [placed, mess]));
   const wardrobe = useMemo(() => outfitFrom({ items, placements, nextId: 1 }), [items, placements]);
   /* Mid-change into slippers, what is on his feet follows the bend (`footwearSwap.ts`). */
   const outfit = useFootwearSwap(wardrobe);

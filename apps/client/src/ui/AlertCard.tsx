@@ -25,11 +25,11 @@ export function AlertCard({
   return (
     <article className={styles.card} data-testid={testId}>
       <span className={styles.icon} aria-hidden="true">
-        {icon ?? <CalendarClock size={22} strokeWidth={2.4} />}
+        {icon ?? <CalendarClock size={18} />}
       </span>
       <h3 className={styles.title}>{title}</h3>
       <div className={styles.action}>
-        <Button size="s" onClick={onAction}>
+        <Button size="s" variant="secondary" onClick={onAction}>
           {actionLabel}
         </Button>
       </div>

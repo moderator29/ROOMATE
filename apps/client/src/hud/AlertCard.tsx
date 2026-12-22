@@ -38,7 +38,7 @@ export function AlertCard({ game }: AlertCardProps): React.JSX.Element | null {
         title={QUEST_COPY.rentAlertTitle}
         countdown={countdown}
         actionLabel={QUEST_COPY.rentAlertAction}
-        icon={<CalendarClock size={22} aria-hidden />}
+        icon={<CalendarClock size={18} aria-hidden />}
         onAction={() => {
           setOpen(true);
         }}

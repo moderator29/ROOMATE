@@ -16,7 +16,7 @@
  * A tap opens the Wallet.
  */
 
-import { formatCoins, t } from '@roomate/content';
+import { formatCoins, formatCoinsFull, t } from '@roomate/content';
 import { useEffect, useRef, useState } from 'react';
 import { cx } from '../ui/cx.ts';
 import { feedback, prefersReducedMotion, useCountUp, vars } from '../ui/index.ts';
@@ -31,6 +31,14 @@ const FLASH_MS = 1100;
 /** The coins that fly in on a gain, and when the first of them lands. */
 const FLIGHT = [0, 1, 2] as const;
 const LANDS_MS = 420;
+
+/** From here on there is no room for every digit, in minor units. */
+const TOO_LONG_MINOR = 10_000_000;
+
+/** Every coin of it while it fits: 80 paid into "4K" would change nothing. */
+function purse(amountMinor: number): string {
+  return amountMinor < TOO_LONG_MINOR ? formatCoinsFull(amountMinor) : formatCoins(amountMinor);
+}
 
 export function CoinPill(): React.JSX.Element {
   const balance = useProfile(yoursMinor);
@@ -81,7 +89,7 @@ export function CoinPill(): React.JSX.Element {
   return (
     <button
       type="button"
-      aria-label={t('hud.coins.open', { coins: formatCoins(balance) })}
+      aria-label={t('hud.coins.open', { coins: purse(balance) })}
       className={cx(
         styles.coinKey,
         styles.pill,
@@ -114,7 +122,7 @@ export function CoinPill(): React.JSX.Element {
             />
           ))
         : null}
-      <span className={styles.figure}>{formatCoins(shown)}</span>
+      <span className={styles.figure}>{purse(shown)}</span>
       {direction === null ? null : (
         <span
           className={cx(styles.coinDelta, direction === 'down' && styles.coinDeltaDown)}

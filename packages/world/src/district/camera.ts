@@ -80,6 +80,11 @@ export const CAMERA_CLEARANCE = {
   /** Metres of air between the lens and a wall. */
   margin: 0.6,
   /**
+   * Metres of air between the lens and the front he stands at: past the
+   * hanging signs, which reach 0.84 m out from the wall over his head.
+   */
+  signs: 1.3,
+  /**
    * Metres of air the lens needs **above** a roof before flying over it
    * counts as clear.
    *
@@ -157,6 +162,34 @@ export function clearCameraFraction(
     }
   }
   return Math.max(clearance.leastFraction, clear);
+}
+
+/**
+ * The way back from somebody standing at a shop front, swung out from the
+ * wall: he may be nose to the glass, and the lens still looks past the signs
+ * that hang over the pavement and not into the back of one. Nothing for
+ * anybody further from the wall than the lens has to be.
+ */
+export function outFromWall(
+  blockers: readonly CameraBlocker[],
+  look: Point3,
+  offset: Point3,
+  signs: number = CAMERA_CLEARANCE.signs,
+): Point3 {
+  let front: CameraBlocker | undefined;
+  let air = signs;
+  for (const blocker of blockers) {
+    if (look.y >= blocker.top) continue;
+    const here = airAt(blocker, look);
+    if (here < air) [front, air] = [blocker, here];
+  }
+  if (front === undefined) return offset;
+  const { x, z } = look;
+  /* The side of it he is on: the wall runs on that way past the last shop. */
+  if (air === front.minX - x) return { ...offset, x: Math.min(offset.x, air - signs) };
+  if (air === x - front.maxX) return { ...offset, x: Math.max(offset.x, signs - air) };
+  if (air === front.minZ - z) return { ...offset, z: Math.min(offset.z, air - signs) };
+  return { ...offset, z: Math.max(offset.z, signs - air) };
 }
 
 const DEG = Math.PI / 180;

@@ -14,6 +14,13 @@
  * (`apps/client/src/world/life/crowdBake.ts`).
  *
  * Re-run it whenever a source model changes, in `public/assets/raccoon/`.
+ *
+ * Each file also carries the figure once more for the people furthest off: a
+ * couple of hundred triangles over the far copy's own points, so it wants no
+ * second texture and no second set of poses (`crowdBake.ts`, `FarLite`).
+ *
+ * With `--textures` only the texture of each far copy and its thinned figure
+ * are made again; its shape and its clips are left as they are.
  */
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -21,17 +28,12 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { NodeIO, type Document } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
-import {
-  meshopt,
-  prune,
-  resample,
-  simplify,
-  textureCompress,
-  TextureResizeFilter,
-  weld,
-} from '@gltf-transform/functions';
+import { meshopt, prune, resample, simplify, weld } from '@gltf-transform/functions';
 import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
 import sharp from 'sharp';
+import { coveredPixels, fillGutters } from './fillGutters.ts';
+import { withImage } from '../characters/glbImage.ts';
+import { thinFigure } from './thinFigure.ts';
 import {
   CROWD_LOD,
   CROWD_MODEL_DIR,
@@ -59,7 +61,26 @@ function triangles(doc: Document): number {
   return total;
 }
 
+/** The full model's texture with the gaps between its patches filled, at the far copy's size. */
+async function farTexture(full: Document): Promise<Uint8Array<ArrayBuffer>> {
+  const image = full.getRoot().listTextures()[0]?.getImage();
+  if (image === null || image === undefined) throw new Error('A model with no texture.');
+  const { data, info } = await sharp(image)
+    .removeAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const { width, height } = info;
+  const filled = fillGutters(data, coveredPixels(full, width, height), width, height);
+  const px = CROWD_LOD.farTexturePx;
+  const small = await sharp(filled, { raw: { width, height, channels: 3 } })
+    .resize(px, px, { kernel: 'lanczos3' })
+    .webp({ quality: 80 })
+    .toBuffer();
+  return Uint8Array.from(small);
+}
+
 async function main(): Promise<void> {
+  const texturesOnly = process.argv.includes('--textures');
   await MeshoptSimplifier.ready;
   await MeshoptDecoder.ready;
   await MeshoptEncoder.ready;
@@ -73,6 +94,21 @@ async function main(): Promise<void> {
     const out = resolve(source, 'crowd');
     mkdirSync(out, { recursive: true });
     const doc = await io.readBinary(readFileSync(resolve(source, `${id}.glb`)));
+    const texture = await farTexture(doc);
+    const file = resolve(out, `${id}.glb`);
+    /** The finished file, with its texture and its thinned figure; every other byte as it was. */
+    const finish = async (far: Buffer, said: string): Promise<void> => {
+      const lite = thinFigure(await io.readBinary(far), CROWD_LOD.liteTriangles);
+      const bytes = withImage(far, texture, { lite });
+      writeFileSync(file, bytes);
+      process.stdout.write(
+        `${id}: ${said}, ${String(lite.at.length / 3)} furthest off, ${bytes.byteLength} bytes\n`,
+      );
+    };
+    if (texturesOnly) {
+      await finish(readFileSync(file), 'texture filled');
+      continue;
+    }
     for (const clip of doc.getRoot().listAnimations()) {
       if (!KEEP_CLIPS.has(clip.getName())) {
         clip.dispose();
@@ -97,18 +133,12 @@ async function main(): Promise<void> {
         lockBorder: false,
       }),
       prune({ keepAttributes: false, keepLeaves: false }),
-      textureCompress({
-        encoder: sharp,
-        targetFormat: 'webp',
-        resize: [CROWD_LOD.farTexturePx, CROWD_LOD.farTexturePx],
-        resizeFilter: TextureResizeFilter.LANCZOS3,
-      }),
       meshopt({ encoder: MeshoptEncoder, level: 'high' }),
     );
-    const bytes = await io.writeBinary(doc);
-    writeFileSync(resolve(out, `${id}.glb`), bytes);
-    process.stdout.write(
-      `${id}: ${before} -> ${triangles(doc)} triangles, ${bytes.byteLength} bytes\n`,
+    /* From the file as written: only then are its points in the order they keep. */
+    await finish(
+      Buffer.from(await io.writeBinary(doc)),
+      `${before} -> ${triangles(doc)} triangles`,
     );
   }
 }

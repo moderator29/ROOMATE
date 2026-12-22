@@ -83,6 +83,7 @@ import { easeSpread, spaceOut, type SpreadOffset } from './spacing.js';
 import { assignPosts, stationArrival, waitArrival, type Arrival, type CrowdPost } from './posts.js';
 import { standClear, type CrowdCastSpot, type CrowdVehicle } from './vehicles.js';
 import type { Pastime } from './pastime.js';
+import { headingBack, outOfBuildings, partWayBack } from './pavement.js';
 
 export type CrowdTier = 'near' | 'middle' | 'far';
 export type CrowdActivity = 'walking' | 'standing' | 'queuing' | 'talking' | 'sitting';
@@ -603,14 +604,17 @@ function advanceMind(
   // middle tier would have drawn. A little faster than the routine itself,
   // so somebody who stopped for a chat catches up rather than lagging all day.
   const pace = paceOf(citizen, pose, context.weather.pace);
-  const moved = moveToward(next, pose, Math.max(pace, CROWD.pace.stroll) * 1.35, dtSeconds);
+  const towards = headingBack(state.ground.ways, next, pose);
+  const moved = moveToward(next, towards, Math.max(pace, CROWD.pace.stroll) * 1.35, dtSeconds);
   next = {
     ...next,
     x: moved.x,
     z: moved.z,
     speed: pose.activity === 'walking' ? Math.max(moved.speed, pace * 0.4) : moved.speed,
     facing:
-      moved.speed > 0.05 ? faceTowards(next.x, next.z, pose.x, pose.z, next.facing) : pose.facing,
+      moved.speed > 0.05
+        ? faceTowards(next.x, next.z, towards.x, towards.z, next.facing)
+        : pose.facing,
   };
 
   if (minute < next.nextDecisionMinute) return next;
@@ -956,8 +960,7 @@ export function stepCrowd(
     const k = Math.min(1, input.dtSeconds / entry.secondsLeft);
     const next: Rejoin = {
       id: entry.id,
-      x: entry.x + (candidate.pose.x - entry.x) * k,
-      z: entry.z + (candidate.pose.z - entry.z) * k,
+      ...partWayBack(state.ground.ways, entry, candidate.pose, k),
       facing: candidate.pose.facing,
       secondsLeft: entry.secondsLeft - input.dtSeconds,
     };
@@ -1100,8 +1103,14 @@ export function stepCrowd(
     input.cast,
     blocks,
   );
+  const drawn = spaced.people.map((person, i) => {
+    const plan = people[i];
+    if (plan === undefined) return person;
+    const out = outOfBuildings(state.ground.ways, plan, person);
+    return out === person ? person : { ...person, x: out.x, z: out.z };
+  });
   const snapshot: CrowdSnapshot = {
-    people: spaced.people,
+    people: drawn,
     flows: [...flows.entries()]
       .map(([wayId, count]) => ({ wayId, people: count }))
       .sort((a, b) => (a.wayId < b.wayId ? -1 : 1)),

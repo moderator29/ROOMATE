@@ -435,6 +435,8 @@ export const CROWD = {
      */
     nearBudget: 24,
   },
+  /** How far in from the line people walk the buildings of a block begin, metres (`pavement.ts`). */
+  pavementInsetM: 1.5,
   /** Seconds a demoted person takes to rejoin their routine's own line. */
   rejoinSeconds: 1.6,
   /** Paces, metres a second, multiplied by the role and the weather. */

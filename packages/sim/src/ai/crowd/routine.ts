@@ -23,6 +23,7 @@ import {
   type StopKind,
 } from '@roomate/content';
 import { clockHour, type SimClock } from '../../clock/clock.js';
+import { roundBlocks } from './pavement.js';
 import { createRng, nextRandom, seedFromString } from '../../core/rng.js';
 import type { Citizen } from './citizens.js';
 import {
@@ -172,7 +173,8 @@ export function buildDayPlan(citizen: Citizen, ground: CrowdGround): DayPlan {
     const to = citizen.stops[stop.at];
     const arriveMinute = wrap(stop.fromHour * 60);
     const previousArrive = wrap(previous.fromHour * 60);
-    const path = routeBetween(ground, from, to, routeVariationFor(citizen.id, index));
+    const route = routeBetween(ground, from, to, routeVariationFor(citizen.id, index));
+    const path = roundBlocks(ground.ways, route);
     const length = pathLength(path);
     const gap = forward(previousArrive, arriveMinute);
     /*

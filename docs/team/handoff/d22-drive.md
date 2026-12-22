@@ -9,6 +9,8 @@ The task: get into a car and drive it himself, then bikes, to 8 or better on the
 - The chase view never shows the driver: the roof covers him in every frame.
 - For the first moment in the car there is no car: `HeroCar` draws nothing until its file and rig are ready, so he sits on air (`cabin-entering`).
 - The climb in was not seen in any still: its clock (`seated`) takes the frame's whole time, so one long frame skips the beats.
+- The needle on the cabin dial is painted at about 70 and never moves (`cabinTextures.ts`, `paintDials`). The panel and `driveNow()` are right.
+- The right paw rests below the rim, not at two o'clock (`cabin-wheel`). Fingers are `d22-everyday`'s; reaching the rim is ours.
 - Exhaust reads as one white ball beside the car, not a breath.
 
 ## The player's place while he drives

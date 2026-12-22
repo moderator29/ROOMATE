@@ -30,6 +30,7 @@ import {
   t,
 } from '@roomate/content';
 import { useGameStore, type GameState } from '../game/store.ts';
+import { useLeaving } from '../ui/leaving.ts';
 import { useProfile } from './profile.ts';
 import { reportSaveIssue } from './saveHealth.ts';
 
@@ -498,7 +499,18 @@ export function useDayWatch(): void {
   const lastAction = useRef<string | null>(null);
   const lastOutcome = useRef<string | null>(null);
 
+  /* Under another screen the day is that screen's to live: the watch starts again where it ends. */
+  const left = useLeaving();
   useEffect(() => {
+    if (left) return;
+    const now = useGameStore.getState();
+    if (now.clock.day !== start.current.day) {
+      start.current = reading(now);
+      tally.current = new Map();
+      ledger.current = [];
+    }
+    seen.current = reading(now);
+    seenClock.current = now.clock;
     const unsubscribe = useGameStore.subscribe((state) => {
       // Watch the jar between pushes, so the recap can show where the day's
       // money actually went rather than one number for the whole day.
@@ -568,5 +580,5 @@ export function useDayWatch(): void {
       ledger.current = [];
     });
     return unsubscribe;
-  }, [record, addCoins, addStats]);
+  }, [record, addCoins, addStats, left]);
 }

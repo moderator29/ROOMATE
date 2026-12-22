@@ -37,6 +37,7 @@ import {
   PBR_SETS,
   type TowerFacade,
 } from '@roomate/content';
+import { stillCaster } from '../../render/stillCasters.ts';
 import type { TowerBox } from '@roomate/world';
 import { paintFacade } from './facadeMaps.ts';
 import { towerGeometries } from './towerGeometry.ts';
@@ -140,6 +141,7 @@ function Tiles({
       {tiles.map((tile) => (
         <mesh
           key={tile.id}
+          ref={stillCaster}
           geometry={tile}
           material={material}
           castShadow={shadows}

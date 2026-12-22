@@ -26,12 +26,6 @@ export const RENDER_QUALITY = {
    */
   dropBelowFps: 35,
   raiseAboveFps: 50,
-  /**
-   * Samples in a row under `dropBelowFps`, with the ratio already at its
-   * lowest, before the renderer eases off what it draws (`EASED`). It stays
-   * eased for the session: coming back up would only make it slow again.
-   */
-  easeAfterSamples: 5,
   /** How long a sample is, and how long to wait before moving again. */
   sampleMs: 1000,
   holdMs: 4000,

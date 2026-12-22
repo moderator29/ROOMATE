@@ -31,12 +31,6 @@ export interface TierSettings {
    * one fixed sun, so it is sized apart from the street's.
    */
   readonly homeShadowMapSize: number;
-  /**
-   * The sun's shadow map is redrawn every this many frames. Everything that
-   * casts is drawn again for it, which was two thirds of the flat's frame
-   * (21 December); only the people move, and theirs is then a frame late.
-   */
-  readonly shadowEvery: number;
   /** The post-processing stack. Off on `low`. */
   readonly post: boolean;
   /** Screen-space ambient occlusion in corners and under things. */
@@ -63,7 +57,6 @@ export const GRAPHICS_TIERS: Readonly<Record<GraphicsTier, TierSettings>> = {
     shadowMapSize: 512,
     shadowReach: 18,
     homeShadowMapSize: 1024,
-    shadowEvery: 3,
     post: false,
     ambientOcclusion: false,
     bloom: false,
@@ -76,7 +69,6 @@ export const GRAPHICS_TIERS: Readonly<Record<GraphicsTier, TierSettings>> = {
     shadowMapSize: 1024,
     shadowReach: 24,
     homeShadowMapSize: 1024,
-    shadowEvery: 2,
     post: true,
     ambientOcclusion: false,
     bloom: true,
@@ -90,7 +82,6 @@ export const GRAPHICS_TIERS: Readonly<Record<GraphicsTier, TierSettings>> = {
     shadowMapSize: 2048,
     shadowReach: 34,
     homeShadowMapSize: 2048,
-    shadowEvery: 1,
     post: true,
     ambientOcclusion: true,
     bloom: true,
@@ -101,11 +92,12 @@ export const GRAPHICS_TIERS: Readonly<Record<GraphicsTier, TierSettings>> = {
 };
 
 /**
- * What `auto` gives up when a device is still slow at its lowest pixel
- * ratio. Only what can change without rebuilding a shader or the post
- * stack, so easing off is never a hitch of its own, and nothing here blurs.
+ * How far the player walks before the street's shadow map moves with them,
+ * in metres. Between moves what stands still keeps its shadow without being
+ * drawn again (`render/StillShadows.ts` in the client). The map reaches half
+ * this further, so the edge never shows.
  */
-export const EASED: Partial<TierSettings> = { shadowEvery: 4 };
+export const SHADOW_STEP_M = 3;
 
 /** The light out of doors: how hard the sky's image lights the street. */
 export const CITY_LIGHT = {

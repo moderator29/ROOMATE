@@ -8,6 +8,8 @@
  * this walks the React tree instead and charges every buffer to the nearest
  * components above it. Hidden objects are listed apart: they hold script
  * memory, but nothing on the GPU until they are first drawn.
+ * `--snapshot` adds the whole heap by constructor. Point it at a production
+ * build for the true size: the dev server's own machinery is in the other.
  * Options: `--tier`, `--settle <ms>`, `--json <file>`.
  */
 
@@ -15,6 +17,7 @@ import { writeFileSync } from 'node:fs';
 import { TIER_QUALITY, type DeviceTier } from '../../packages/content/src/perf/budgets.ts';
 import { flag, launch, seedScript, serve, type Served } from './browser.ts';
 import { heapByFunction, type HeapProfile } from './heapProfile.ts';
+import { SnapshotSummary, type ConstructorRow } from './heapSnapshot.ts';
 import { PERF_SCENES } from './scenes.ts';
 
 const ROOTS = `(() => {
@@ -141,9 +144,20 @@ async function main(): Promise<void> {
     for (const row of allocated.self) console.log(`${mb(row.bytes)}  ${row.where}`);
     console.log('--');
     for (const row of allocated.total) console.log(`${mb(row.bytes)}  ${row.where}`);
+    let constructors: readonly ConstructorRow[] = [];
+    if (process.argv.includes('--snapshot')) {
+      const summary = new SnapshotSummary();
+      cdp.on('HeapProfiler.addHeapSnapshotChunk', ({ chunk }) => {
+        summary.write(chunk);
+      });
+      await cdp.send('HeapProfiler.takeHeapSnapshot', { reportProgress: false });
+      constructors = summary.largest(40);
+      console.log('heap by constructor, MB');
+      for (const row of constructors) console.log(`${mb(row.bytes)}  ${row.count} x ${row.name}`);
+    }
     const json = flag('json');
     if (json !== undefined)
-      writeFileSync(json, JSON.stringify({ query, tier, heap, rows, allocated }));
+      writeFileSync(json, JSON.stringify({ query, tier, heap, rows, allocated, constructors }));
   } finally {
     await browser.close();
     served.stop();

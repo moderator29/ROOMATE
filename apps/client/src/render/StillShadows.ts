@@ -1,0 +1,178 @@
+/**
+ * The still part of a sun's shadow map, kept between frames.
+ *
+ * Three draws every caster into the shadow map again each frame: on a phone
+ * that was two thirds of the flat's triangles, for walls and sofas that had
+ * not moved. Here the still casters (`stillCasters.ts`) are drawn into a map
+ * of their own only when they or the sun change. Each frame three clears
+ * its map as ever, the kept depth is copied in, and only what moves is drawn
+ * on top. So a walking raccoon's shadow is this frame's, never a late one.
+ *
+ * How it hooks in, with nothing of three's changed:
+ * - the bake renders a scene of its own that borrows the light and the
+ *   casters without taking them from their parents;
+ * - the copy is made by a stamp, a mesh only the shadow camera can see,
+ *   which is first in the scene and so first into the cleared map.
+ */
+
+import {
+  BufferGeometry,
+  Float32BufferAttribute,
+  Mesh,
+  MeshBasicMaterial,
+  OrthographicCamera,
+  Scene,
+  WebGLRenderTarget,
+  type DirectionalLight,
+  type WebGLRenderer,
+} from 'three';
+import { casterSignature, casterVersion, castersIn } from './stillCasters.ts';
+
+/** Layers nothing else in the game uses: the stamp's, and the bake's empty picture. */
+const STAMP_LAYER = 28;
+const BAKE_LAYER = 27;
+
+interface Framebuffered {
+  readonly __webglFramebuffer?: WebGLFramebuffer;
+}
+
+export class StillShadows {
+  private readonly scene: Scene;
+  private readonly light: DirectionalLight;
+  private readonly gl: WebGLRenderer;
+  private readonly stamp: Mesh;
+  private readonly bakeScene = new Scene();
+  private readonly bakeCamera = new OrthographicCamera();
+  private readonly bakeTarget = new WebGLRenderTarget(1, 1);
+  private kept: WebGLRenderTarget | null = null;
+  private casters: readonly Mesh[] = [];
+  private seen = { version: -1, signature: 0, light: '' };
+
+  constructor(gl: WebGLRenderer, scene: Scene, light: DirectionalLight) {
+    this.gl = gl;
+    this.scene = scene;
+    this.light = light;
+    const speck = new BufferGeometry();
+    speck.setAttribute('position', new Float32BufferAttribute(new Float32Array(9), 3));
+    this.stamp = new Mesh(speck, new MeshBasicMaterial());
+    this.stamp.name = 'still-shadows';
+    this.stamp.layers.set(STAMP_LAYER);
+    this.stamp.castShadow = true;
+    this.stamp.frustumCulled = false;
+    this.stamp.onBeforeShadow = () => {
+      this.copyKept();
+    };
+    scene.add(this.stamp);
+    /* First into the map: depth is copied over whatever is there. */
+    scene.children.splice(scene.children.indexOf(this.stamp), 1);
+    scene.children.unshift(this.stamp);
+
+    light.layers.enable(BAKE_LAYER);
+    light.shadow.camera.layers.enable(STAMP_LAYER);
+    this.bakeCamera.layers.set(BAKE_LAYER);
+    this.bakeScene.matrixWorldAutoUpdate = false;
+  }
+
+  /** Before the frame is drawn, with the sun where this frame has it. */
+  update(): void {
+    if (this.seen.version !== casterVersion()) {
+      for (const mesh of this.casters) mesh.castShadow = true;
+      this.casters = castersIn(this.scene);
+      for (const mesh of this.casters) mesh.castShadow = false;
+    }
+    const signature = casterSignature(this.casters);
+    const light = this.lightKey();
+    const { seen } = this;
+    if (
+      this.kept !== null &&
+      seen.version === casterVersion() &&
+      seen.signature === signature &&
+      seen.light === light
+    )
+      return;
+    this.seen = { version: casterVersion(), signature, light };
+    this.bake();
+  }
+
+  dispose(): void {
+    this.scene.remove(this.stamp);
+    this.stamp.geometry.dispose();
+    (this.stamp.material as MeshBasicMaterial).dispose();
+    for (const mesh of this.casters) mesh.castShadow = true;
+    this.light.shadow.camera.layers.disable(STAMP_LAYER);
+    this.light.layers.disable(BAKE_LAYER);
+    this.kept?.depthTexture?.dispose();
+    this.kept?.dispose();
+    this.bakeTarget.dispose();
+  }
+
+  /** Where the sun stands and what its map covers: any change and the kept depth is wrong. */
+  private lightKey(): string {
+    const { position, target, shadow } = this.light;
+    const { left, right, top, bottom, near, far } = shadow.camera;
+    return [
+      ...position.toArray(),
+      ...target.position.toArray(),
+      left,
+      right,
+      top,
+      bottom,
+      near,
+      far,
+      shadow.mapSize.x,
+    ].join(' ');
+  }
+
+  private bake(): void {
+    const { gl, light, scene, bakeScene } = this;
+    const { shadow } = light;
+    /* The casters' own places, which a mesh mounted this frame does not have yet. */
+    scene.updateMatrixWorld();
+    light.updateMatrixWorld();
+    light.target.updateMatrixWorld();
+
+    const live = shadow.map;
+    const target = gl.getRenderTarget();
+    const wasAuto = gl.info.autoReset;
+    gl.info.autoReset = false;
+    shadow.map = this.kept;
+    /* Borrowed, not added: `add` would take them out of the real scene. */
+    bakeScene.children = [light, ...this.casters];
+    for (const mesh of this.casters) mesh.castShadow = true;
+    gl.setRenderTarget(this.bakeTarget);
+    gl.render(bakeScene, this.bakeCamera);
+    gl.setRenderTarget(target);
+    for (const mesh of this.casters) mesh.castShadow = false;
+    bakeScene.children = [];
+    gl.info.autoReset = wasAuto;
+    this.kept = shadow.map as WebGLRenderTarget | null;
+    shadow.map = live;
+  }
+
+  /** Runs inside three's shadow pass, its map bound and just cleared. */
+  private copyKept(): void {
+    const { gl, kept } = this;
+    const map = this.light.shadow.map as WebGLRenderTarget | null;
+    if (kept === null || map === null || kept === map) return;
+    const from = (gl.properties.get(kept) as Framebuffered).__webglFramebuffer;
+    const into = (gl.properties.get(map) as Framebuffered).__webglFramebuffer;
+    if (from === undefined || into === undefined) return;
+    const context = gl.getContext() as WebGL2RenderingContext;
+    const { width, height } = map;
+    context.bindFramebuffer(context.READ_FRAMEBUFFER, from);
+    context.blitFramebuffer(
+      0,
+      0,
+      width,
+      height,
+      0,
+      0,
+      width,
+      height,
+      context.DEPTH_BUFFER_BIT,
+      context.NEAREST,
+    );
+    /* Put back by hand, so three's own record of what is bound stays true. */
+    context.bindFramebuffer(context.READ_FRAMEBUFFER, into);
+  }
+}

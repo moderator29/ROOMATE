@@ -3,8 +3,9 @@
  * item 2). The shadow map covers the tier's reach either side of the focus
  * at the tier's map size (`GRAPHICS_TIERS`), so a phone keeps a sharp
  * shadow where it matters instead of a blurred one over the whole district.
- * The box follows the focus in whole texels (`shadowFit.ts`), so walking
- * never makes shadow edges crawl.
+ * The box follows the focus a few metres at a time, in whole texels
+ * (`shadowFit.ts`), so walking never makes shadow edges crawl and what
+ * stands still keeps its shadow between moves (`render/StillShadows.ts`).
  *
  * Soft edges come from PCF with a blur radius: the canvas must ask for
  * `shadows={{ type: PCFShadowMap }}` (three removed PCFSoftShadowMap).
@@ -13,8 +14,8 @@
 import { useEffect, useMemo } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { DirectionalLight, Object3D } from 'three';
-import { CITY_LIGHT, type TierSettings } from '@roomate/content';
-import { useShadowCadence } from '../useShadowCadence.ts';
+import { CITY_LIGHT, SHADOW_STEP_M, type TierSettings } from '@roomate/content';
+import { useStillShadows } from '../useStillShadows.ts';
 import { fitShadow } from './shadowFit.ts';
 
 type Vec3 = readonly [number, number, number];
@@ -40,7 +41,6 @@ export function SunShadow({
   const light = useMemo(() => new DirectionalLight(), []);
   const target = useMemo(() => new Object3D(), []);
   const held = useMemo(() => ({ current: light }), [light]);
-  const due = useShadowCadence(held, settings.shadowEvery);
 
   useEffect(() => {
     light.target = target;
@@ -70,9 +70,13 @@ export function SunShadow({
   }, [light, settings]);
 
   useFrame(() => {
-    /* The map and the light move together, or every shadow would slide between redraws. */
-    if (!due.current) return;
-    const fit = fitShadow(focusRef.current, toSun, settings.shadowReach, settings.shadowMapSize);
+    const fit = fitShadow(
+      focusRef.current,
+      toSun,
+      settings.shadowReach,
+      settings.shadowMapSize,
+      SHADOW_STEP_M,
+    );
     light.position.set(...fit.position);
     target.position.set(...fit.target);
     target.updateMatrixWorld();
@@ -87,6 +91,8 @@ export function SunShadow({
       camera.updateProjectionMatrix();
     }
   });
+  /* After the light is placed: what stands still is only drawn again when it moves. */
+  useStillShadows(held, settings.shadows);
 
   return <primitive object={light} />;
 }

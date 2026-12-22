@@ -29,7 +29,7 @@ import {
 import { IDLE, LIGHT_POOL, PALETTE } from '@roomate/content';
 import { setPoolStrength } from '../props/materials.ts';
 import { useGraphicsTier } from '../../render/graphicsTier.ts';
-import { useShadowCadence } from '../../render/useShadowCadence.ts';
+import { useStillShadows } from '../../render/useStillShadows.ts';
 import { Backdrop } from './Backdrop.tsx';
 import { skyAt } from './timeOfDay.ts';
 
@@ -58,9 +58,9 @@ const FLOOR_BOUNCE = new Color(PALETTE.floorPale);
 /**
  * Shadows, matched to the references: wide and soft, and never black.
  *
- * `radius` is in shadow-map texels, so it is scaled to the tier's map size. `intensity` leaves a fifth of the
- * fill in the darkest part of a shadow, which is what stops a chair leg
- * reading as a hole cut in the floor.
+ * `radius` is in shadow-map texels, so it is scaled to the tier's map size.
+ * `intensity` leaves a fifth of the fill in the darkest part of a shadow,
+ * which is what stops a chair leg reading as a hole cut in the floor.
  */
 const SHADOW = {
   /** The blur, in texels, on a map of `radiusAt` texels: scaled with the map, it looks the same. */
@@ -114,8 +114,9 @@ export function SunRig({
   const bounce = useRef<AmbientLight>(null);
   const sun = useRef<DirectionalLight>(null);
   const aim = useRef<Object3D>(null);
-  const { homeShadowMapSize, shadowEvery } = useGraphicsTier().settings;
-  useShadowCadence(sun, shadowEvery);
+  const { homeShadowMapSize } = useGraphicsTier().settings;
+  /* A scene lit by its own lamps turns the sun down, and its lamps need every caster. */
+  useStillShadows(sun, sunScale === 1);
 
   // The hemisphere's underside is the ground outside; indoors it is the pale
   // plank floor, so it is pulled most of the way there.
@@ -150,7 +151,6 @@ export function SunRig({
     /* A map already made keeps its old size until it is let go. */
     light.shadow.map?.dispose();
     light.shadow.map = null;
-    light.shadow.needsUpdate = true;
   }, [homeShadowMapSize]);
 
   // The room breathes: a very slow swell on the fill, far too slow to notice

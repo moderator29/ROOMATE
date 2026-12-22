@@ -4,17 +4,11 @@
  * The Settings choice wins when the player has made one. On `auto`, a
  * touch device with a small screen is a phone and draws `mid`; anything
  * else draws `high`. The frame-rate ladder in `AdaptiveQuality` still
- * drops the pixel ratio under load; the tier decides what is drawn at all,
- * and a device still slow at the bottom of the ladder is eased (`EASED`).
+ * drops the pixel ratio under load; the tier decides what is drawn at all.
  */
 
-import { useMemo } from 'react';
-import { create } from 'zustand';
-import { EASED, GRAPHICS_TIERS, type GraphicsTier, type TierSettings } from '@roomate/content';
+import { GRAPHICS_TIERS, type GraphicsTier, type TierSettings } from '@roomate/content';
 import { useProfile, type GraphicsQuality } from '../state/profile.ts';
-
-/** Whether this session has been eased. `AdaptiveQuality` sets it, on `auto` only. */
-export const useEased = create<{ readonly eased: boolean }>(() => ({ eased: false }));
 
 export interface DeviceHint {
   /** A finger rather than a mouse. */
@@ -54,10 +48,5 @@ export function useGraphicsTier(): {
 } {
   const quality = useProfile((state) => state.settings.quality);
   const tier = tierFor(quality, deviceHint());
-  const eased = useEased((state) => state.eased) && quality === 'auto';
-  const settings = useMemo(
-    () => (eased ? { ...GRAPHICS_TIERS[tier], ...EASED } : GRAPHICS_TIERS[tier]),
-    [tier, eased],
-  );
-  return { tier, settings };
+  return { tier, settings: GRAPHICS_TIERS[tier] };
 }

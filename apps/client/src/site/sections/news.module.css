@@ -99,3 +99,86 @@
   color: var(--site-text);
   font-weight: 750;
 }
+
+/*
+ * A desk: the headlines down the left and the open one's picture filling
+ * the whole right side of the screen, so all of it is read at once.
+ */
+@media (min-width: 1000px) and (min-aspect-ratio: 1/1) {
+  .news {
+    --site-t-title: min(3.9vw, 8svh);
+
+    display: flex;
+    align-items: center;
+    min-height: 100svh;
+    padding-top: 72px;
+    padding-bottom: calc(var(--site-dock) + 16px);
+    overflow: hidden;
+  }
+
+  .inner {
+    width: 100%;
+  }
+
+  .inner h2 {
+    margin: 0;
+    white-space: nowrap;
+  }
+
+  .item {
+    width: 41vw;
+    padding: clamp(8px, 1.5svh, 20px) 0;
+  }
+
+  .headline {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .title {
+    font-size: clamp(1.375rem, min(2.5vw, 4.4svh), 3rem);
+  }
+
+  .story {
+    display: block;
+    padding: 14px 0 0;
+  }
+
+  .item[open] .story {
+    animation: none;
+  }
+
+  .item[open] .story p {
+    animation: unfold var(--motion-cinema) var(--ease-enter);
+  }
+
+  .story img {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 51vw;
+    height: 100%;
+    border-radius: 0;
+    aspect-ratio: auto;
+    animation: develop var(--motion-cinema) var(--ease-enter);
+  }
+}
+
+/* The picture slides in from the edge of the screen. */
+@keyframes develop {
+  from {
+    clip-path: inset(0 0 0 100%);
+    transform: scale(1.12);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item[open] .story p,
+  .story img {
+    animation: none;
+  }
+}

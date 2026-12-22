@@ -1,5 +1,57 @@
 /* Half past eleven: the panel by the front door, as big as the door. */
 
+/* The same wall as eight o'clock, and one lamp left on over the door. */
+.porch {
+  overflow: clip;
+  background: url('/media/landing/wall-night.webp') center top / 900px auto;
+}
+
+.door {
+  position: relative;
+  isolation: isolate;
+}
+
+.lamp {
+  position: absolute;
+  bottom: calc(100% + 26px);
+  left: 50%;
+  width: 132px;
+  height: 34px;
+  border-radius: 66px 66px 6px 6px;
+  background: var(--site-night-0);
+  translate: -50% 0;
+}
+
+.lamp::before {
+  position: absolute;
+  top: 100%;
+  left: 12%;
+  width: 76%;
+  height: 9px;
+  border-radius: 0 0 40px 40px;
+  background: var(--site-pearl-light);
+  content: '';
+}
+
+/* What it throws on the wall: soft on every side, strongest at the bulb. */
+.door::before {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 50%;
+  width: min(1240px, 190vw);
+  height: 1080px;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--site-gold) 58%, transparent),
+    color-mix(in srgb, var(--site-gold) 22%, transparent) 42%,
+    transparent
+  );
+  content: '';
+  pointer-events: none;
+  translate: -50% -42%;
+}
+
 .wrap {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
@@ -14,6 +66,8 @@
 }
 
 .panel {
+  position: relative;
+  z-index: 1;
   padding: clamp(18px, 2.6vw, 48px);
   border-radius: var(--site-r-lg);
   background: var(--site-snow-shade);
@@ -163,6 +217,7 @@ button.row {
 @media (max-width: 900px) {
   .wrap {
     grid-template-columns: minmax(0, 1fr);
+    gap: 112px;
   }
 }
 

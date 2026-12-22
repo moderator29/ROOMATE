@@ -68,7 +68,11 @@ export function EarlyAccess(): React.JSX.Element {
   const name = email.trim().split('@')[0] ?? '';
 
   return (
-    <section id="s-early" className={shared.section} aria-labelledby="early-title">
+    <section
+      id="s-early"
+      className={cx(shared.section, styles.porch)}
+      aria-labelledby="early-title"
+    >
       <div className={cx(shared.inner, styles.wrap)}>
         <div>
           <SectionHead id="early-title" title={EARLY.title} lede={EARLY.lede} />
@@ -77,76 +81,79 @@ export function EarlyAccess(): React.JSX.Element {
           </SiteLink>
         </div>
 
-        <div className={styles.panel}>
-          {EARLY.bells.map((bell) => (
-            <button
-              key={bell.id}
-              type="button"
-              className={cx(styles.row, rung === bell.id && styles.rung)}
-              onClick={() => {
-                setRung(bell.id);
-              }}
-              data-testid={`site-bell-${bell.id}`}
-            >
-              <span className={styles.name}>{bell.name}</span>
-              <span className={styles.bell} aria-hidden="true" />
-            </button>
-          ))}
-          <p className={cx(styles.row, styles.yours, done && styles.home)} aria-hidden="true">
-            <span className={styles.name}>{name === '' ? EARLY.yours : name}</span>
-            <span className={styles.bell} />
-          </p>
-
-          <p
-            id="early-note"
-            className={cx(styles.note, state === 'bad' && styles.warn)}
-            role="status"
-            data-testid={done ? 'site-early-done' : undefined}
-          >
-            {answer ?? NOTE[state] ?? EARLY.hint}
-          </p>
-
-          {done ? null : (
-            <form
-              className={styles.form}
-              onSubmit={(event) => {
-                void send(event);
-              }}
-              noValidate
-            >
-              <label className={styles.field}>
-                <span className={styles.label}>{EARLY.label}</span>
-                <input
-                  className={styles.input}
-                  type="email"
-                  inputMode="email"
-                  autoComplete="email"
-                  placeholder={EARLY.placeholder}
-                  value={email}
-                  onChange={(event) => {
-                    setEmail(event.target.value);
-                    setRung(null);
-                    if (state === 'bad') setState('idle');
-                  }}
-                  aria-invalid={state === 'bad'}
-                  aria-describedby="early-note"
-                  data-testid="site-early-email"
-                />
-              </label>
+        <div className={styles.door}>
+          <span className={styles.lamp} aria-hidden="true" />
+          <div className={styles.panel}>
+            {EARLY.bells.map((bell) => (
               <button
-                type="submit"
-                className={styles.join}
-                disabled={state === 'sending'}
-                data-testid="site-early-join"
+                key={bell.id}
+                type="button"
+                className={cx(styles.row, rung === bell.id && styles.rung)}
+                onClick={() => {
+                  setRung(bell.id);
+                }}
+                data-testid={`site-bell-${bell.id}`}
               >
-                {state === 'sending'
-                  ? EARLY.sending
-                  : state === 'failed'
-                    ? EARLY.retry
-                    : EARLY.join}
+                <span className={styles.name}>{bell.name}</span>
+                <span className={styles.bell} aria-hidden="true" />
               </button>
-            </form>
-          )}
+            ))}
+            <p className={cx(styles.row, styles.yours, done && styles.home)} aria-hidden="true">
+              <span className={styles.name}>{name === '' ? EARLY.yours : name}</span>
+              <span className={styles.bell} />
+            </p>
+
+            <p
+              id="early-note"
+              className={cx(styles.note, state === 'bad' && styles.warn)}
+              role="status"
+              data-testid={done ? 'site-early-done' : undefined}
+            >
+              {answer ?? NOTE[state] ?? EARLY.hint}
+            </p>
+
+            {done ? null : (
+              <form
+                className={styles.form}
+                onSubmit={(event) => {
+                  void send(event);
+                }}
+                noValidate
+              >
+                <label className={styles.field}>
+                  <span className={styles.label}>{EARLY.label}</span>
+                  <input
+                    className={styles.input}
+                    type="email"
+                    inputMode="email"
+                    autoComplete="email"
+                    placeholder={EARLY.placeholder}
+                    value={email}
+                    onChange={(event) => {
+                      setEmail(event.target.value);
+                      setRung(null);
+                      if (state === 'bad') setState('idle');
+                    }}
+                    aria-invalid={state === 'bad'}
+                    aria-describedby="early-note"
+                    data-testid="site-early-email"
+                  />
+                </label>
+                <button
+                  type="submit"
+                  className={styles.join}
+                  disabled={state === 'sending'}
+                  data-testid="site-early-join"
+                >
+                  {state === 'sending'
+                    ? EARLY.sending
+                    : state === 'failed'
+                      ? EARLY.retry
+                      : EARLY.join}
+                </button>
+              </form>
+            )}
+          </div>
         </div>
       </div>
     </section>

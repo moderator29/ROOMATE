@@ -4444,3 +4444,12 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **Heavy things change the walk, not the speed** (`CARRY_WEIGHT`). What he picks up stays in his paw until he is where it belongs or his paws are wanted (`TAKEN_ALONG`): the bin bag goes to the front door, a mug to the sink. It is for drawing only: the chore counts when the pick-up ends. And a near shoulder goes back when somebody is passed close (`GAIT_FEEL.pass`).
 - **He steps up and down kerbs** (`walk/ground.ts`): the body is eased, each foot stands on its own ground, and he hops the kerb at a run. The street gives one height function to everybody drawn on it.
 - **The Boss has one big slow thing of his own**: a belly on its own spring (`FUR_LIFE.belly`), a heel that thuds, and arms held off his sides.
+
+## 22 December 2026, afternoon: eight agents, and rulings on the way
+
+- **Eight agents across all sessions, until he says "round up"** (his words: `docs/refs/chat-prompts/2026-12-22-eight-agents-landing-map.md`). The current ones stay, because they know the work: landing; map with navigation; screens and controls; motion; homes and creation; the city and its places; bodies and hands; speed and light. The other lanes left handoffs in `docs/team/handoff/` on their branches, and their queues moved.
+- **The map shows only what is true.** Flatmates really go out before their faces appear on it: one timetable read by the flat, the street and the map; at least two stay home; nobody leaves a chapter, an event or a rota task.
+- **"Slow is smooth. Smooth is fast." becomes a rule of play.** Who runs with full arms wobbles, plain to see, and may drop one thing he can pick up again. Walking never drops. Never coins, a gift or a story item.
+- **Counters on Market Row serve from the shopfront line** so that a walking lane of 1.48 m stays open. Order of work on the crowd: bodies, then the limits and the lane, then city life.
+- **The courtesy car may have an open sunroof** with his ears in the snow.
+- **Shaders on Market Row: 130 after this merge, over the limit of 127.** The limit stays; the speed lane brings it back.

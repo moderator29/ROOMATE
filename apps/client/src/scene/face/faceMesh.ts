@@ -174,6 +174,14 @@ export function isShaded(rig: FaceRig): boolean {
   return rig.eye.style !== 'open';
 }
 
+/** What never moves: the hat's shares of red, green and blue, and whether the mouth is sculpted. */
+function fixedFor({ hat, mouth }: FaceRig): Vector4 {
+  const cloth = new Color(hat ?? 0);
+  const sum = Math.max(cloth.r + cloth.g + cloth.b, 0.001);
+  const sculpted = mouth.sculpted === true ? 1 : 0;
+  return new Vector4(cloth.r / sum, cloth.g / sum, cloth.b / sum, sculpted);
+}
+
 function uniformsFor(rig: FaceRig): { uniforms: FaceUniforms; slots: FaceSlots } {
   const { eye, lens, brow, nose, mouth } = rig;
   const slots: FaceSlots = {
@@ -216,6 +224,7 @@ function uniformsFor(rig: FaceRig): { uniforms: FaceUniforms; slots: FaceSlots }
     roomateFaceLensColour: { value: new Color(lens?.colour ?? eye.lid) },
     roomateFaceBrowColour: { value: new Color(brow.colour) },
     roomateFaceMuzzle: { value: new Color(mouth.muzzle) },
+    roomateFaceFixed: { value: fixedFor(rig) },
     roomateFaceA: { value: slots.a },
     roomateFaceB: { value: slots.b },
     roomateFaceC: { value: slots.c },

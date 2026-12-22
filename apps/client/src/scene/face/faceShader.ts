@@ -26,6 +26,7 @@ export const FACE_UNIFORM_NAMES = [
   'roomateFaceLensColour',
   'roomateFaceBrowColour',
   'roomateFaceMuzzle',
+  'roomateFaceFixed',
   'roomateFaceA',
   'roomateFaceB',
   'roomateFaceC',
@@ -61,6 +62,7 @@ uniform vec3 roomateFaceLid;
 uniform vec3 roomateFaceLensColour;
 uniform vec3 roomateFaceBrowColour;
 uniform vec3 roomateFaceMuzzle;
+uniform vec4 roomateFaceFixed;    // a hat's shares of red, green and blue (0 for none), sculpted mouth
 uniform vec4 roomateFaceA;        // lid right, lid left, lid tilt, squint
 uniform vec4 roomateFaceB;        // pupil, gaze x, gaze y, brow raise
 uniform vec4 roomateFaceC;        // brow tilt, mouth curve, mouth open, mouth width
@@ -107,6 +109,10 @@ const n = (value: number): string => value.toFixed(4);
 const {
   mouthBend,
   mouthLine,
+  mouthLineColour,
+  mouthLineMuzzle,
+  hatNear,
+  hatFar,
   mouthDrop,
   mouthLift,
   mouthSpan,
@@ -162,7 +168,11 @@ if (vRoomateMask > 0.01 && roomateFaceStyle.z > 0.5) {
   float erase = roomateCover(roomateEllipse(p - vec2(0.0, my - 0.004), eraseR) + fur * 0.006, px, eraseR.y * 0.3);
   erase *= 1.0 - smoothstep(noseBottom - 0.012, noseBottom + 0.004, p.y);
   vec3 muzzle = roomateFaceMuzzle * (0.95 + 0.1 * roomateNoise(p * 90.0));
+  erase *= 1.0 - roomateFaceFixed.w;
   col = mix(col, muzzle, erase);
+  // A sculpted mouth is left as it is: what is drawn from here to the tongue is put back.
+  vec3 ownMouth = col;
+  float ownRough = rough;
 
   float u = p.x / max(hw, 0.0001);
   float uu = clamp(u, -1.0, 1.0);
@@ -228,10 +238,10 @@ if (vRoomateMask > 0.01 && roomateFaceStyle.z > 0.5) {
   float lineD = max(abs(p.y - upperY) - thick * 0.5 * lineThin, within * hw);
   // The lower lip of an open mouth: a thin soft edge, not a second line.
   float lowerD = max(abs(p.y - lowerY) - thick * 0.22, withinOpen) + (1.0 - step(0.05, open)) * 1.0;
-  vec3 lineCol = mix(vec3(0.17, 0.1, 0.09), roomateFaceMuzzle, 0.18);
+  vec3 lineCol = mix(${lin(mouthLineColour)}, roomateFaceMuzzle, ${n(mouthLineMuzzle)});
   float lips = max(roomateCover(lineD, px, thick * 0.3), roomateCover(lowerD, px, thick * 0.45) * 0.6);
   float smileCorner = max(roomateFaceC.y - 0.3, 0.0);
-  vec2 corner = vec2(ax - hw * 1.02, p.y - (lineY + bend * 0.6 + 0.012 * smileCorner));
+  vec2 corner = vec2(ax - hw * 1.02, p.y - (lineY + 0.012 * smileCorner));
   float tick = roomateCover(max(abs(corner.x + corner.y * 0.6) - thick * 0.35, abs(corner.y) - 0.012 * smileCorner - 0.001), px, 0.0006) * step(0.01, smileCorner);
   // The philtrum, from the nose down to the lip.
   float phil = roomateCover(max(abs(p.x) - thick * 0.32, max(p.y - noseBottom, upperY - p.y)), px, 0.0006);
@@ -242,6 +252,8 @@ if (vRoomateMask > 0.01 && roomateFaceStyle.z > 0.5) {
   // The lower lip catches the light along its top: it is a lip, with a front to it.
   float lowerLit = roomateCover(max(abs(p.y - (lowerY - thick * 0.55)) - thick * 0.22, withinOpen + ow * 0.2), px, thick * 0.3) * step(0.08, open);
   col = mix(col, col * 1.16 + vec3(0.02, 0.0, 0.0), lowerLit * 0.5 * mask);
+  col = mix(col, ownMouth, roomateFaceFixed.w);
+  rough = mix(rough, ownRough, roomateFaceFixed.w);
   // Tongue out at one corner: licking the lips.
   vec2 tc = p - vec2(-hw * 0.5, lineY - 0.01 * roomateFaceD.w);
   float tongueOut = roomateCover(roomateEllipse(tc, vec2(hw * 0.24, 0.016 * roomateFaceD.w + 0.0001)), px, 0.001) * step(0.02, roomateFaceD.w) * step(p.y, lineY + 0.002);
@@ -373,7 +385,16 @@ if (vRoomateMask > 0.01 && roomateFaceStyle.z > 0.5) {
     float d = max(abs(p.y - yc) - w * 0.5, abs(xb) - L * 0.5) + fur * 0.005;
     // Behind shades the brow is bigger, so its edge is softer: fur, not paint.
     float browSoft = max(0.0012, w * roomateFaceF.z);
-    float brow = roomateCover(d, px, browSoft);
+    // On a hat there is no brow: a raised one goes up under the brim.
+    float onHat = 0.0;
+    #ifdef USE_MAP
+    if (dot(roomateFaceFixed.rgb, vec3(1.0)) > 0.5) {
+      vec3 cloth = texture2D(map, vMapUv).rgb;
+      cloth /= max(dot(cloth, vec3(1.0)), 0.001);
+      onHat = 1.0 - smoothstep(${n(hatNear)}, ${n(hatFar)}, distance(cloth, roomateFaceFixed.rgb));
+    }
+    #endif
+    float brow = roomateCover(d, px, browSoft) * (1.0 - onHat);
     // Always his own colour. Where the fur under it is as dark, the shape
     // carries it and its value moves one small step off the fur, never to a
     // pale patch: the Boss is deep brown all over, brows too.
@@ -387,7 +408,7 @@ if (vRoomateMask > 0.01 && roomateFaceStyle.z > 0.5) {
     vec3 bc = roomateFaceBrowColour * (apart * apart) / max(own, 0.0001);
     bc *= 0.88 + 0.24 * roomateNoise(p * 220.0);
     // A soft edge in the other tone, so the stroke reads at any size.
-    float edge = roomateCover(d - w * 0.28, px, browSoft) * (1.0 - brow) * (1.0 - roomateFaceF.z);
+    float edge = roomateCover(d - w * 0.28, px, browSoft) * (1.0 - brow) * (1.0 - roomateFaceF.z) * (1.0 - onHat);
     vec3 edgeCol = mix(col, under > 0.45 ? ${rgb(browLight)} : ${rgb(browDark)}, 0.35);
     col = mix(col, edgeCol, edge * mask);
     col = mix(col, bc, brow * mask);

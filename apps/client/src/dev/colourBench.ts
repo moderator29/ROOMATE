@@ -35,7 +35,9 @@ import {
   PALETTE,
   getCharacter,
   type CharacterId,
+  type Expression,
 } from '@roomate/content';
+import { FaceDriver } from '../scene/face/faceDriver.ts';
 import { installFace } from '../scene/face/faceMesh.ts';
 import { createRoomEnvironment, ROOM_ENV_INTENSITY } from '../scene/lighting/roomEnvironment.ts';
 import { skyAt } from '../scene/lighting/timeOfDay.ts';
@@ -91,6 +93,17 @@ function unlit(root: Object3D): void {
   });
 }
 
+/** A second and a half of the game's own face driver: long enough to arrive, short of a yawn. */
+const FACE_FRAMES = 90;
+/** Two syllables a second or so, caught on a loud one. */
+const TALK_BEAT = 8;
+
+/** A face as the game would have it: its driver run until the expression has arrived. */
+export interface Wearing {
+  readonly expression: Expression;
+  readonly talking: boolean;
+}
+
 /** One raccoon at one stage, as a data URL; `head` fills the picture with his head. */
 export async function draw(
   id: CharacterId,
@@ -98,6 +111,7 @@ export async function draw(
   head: boolean,
   env: number = ROOM_ENV_INTENSITY,
   agx = true,
+  wearing: Wearing = { expression: 'neutral', talking: false },
 ): Promise<string> {
   const gl = booth();
   const url = getCharacter(id).model;
@@ -118,7 +132,17 @@ export async function draw(
   }
   const rig = FACE_RIGS[id];
   if (rig !== undefined && (stage === 'face' || stage === 'flat')) {
-    installFace(body, rig, id);
+    const slots = installFace(body, rig, id);
+    if (slots !== null) {
+      const driver = new FaceDriver(rig, 1);
+      for (let i = 1; i <= FACE_FRAMES; i += 1) {
+        const loud = wearing.talking && i % TALK_BEAT < TALK_BEAT / 2 + 1 ? 0.9 : 0;
+        driver.update(1 / 60, wearing.expression, slots, { x: 0, y: 0 }, 0, {
+          talk: loud,
+          burst: 0,
+        });
+      }
+    }
   }
   gl.toneMapping = stage === 'flat' && agx ? AgXToneMapping : NoToneMapping;
   gl.toneMappingExposure = stage === 'flat' ? LIGHTING.exposure : 1;

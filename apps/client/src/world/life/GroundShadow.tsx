@@ -76,16 +76,18 @@ function fanGeometry(): BufferGeometry {
 
 /** Shared by the player's shadow and the crowd's, so the two are one material. */
 let geometry: BufferGeometry | null = null;
-let material: MeshBasicMaterial | null = null;
+const materials = new Map<string, MeshBasicMaterial>();
 
 export function shadowGeometry(): BufferGeometry {
   geometry ??= fanGeometry();
   return geometry;
 }
 
-export function shadowMaterial(): MeshBasicMaterial {
-  material ??= new MeshBasicMaterial({
-    color: new Color(GROUND_SHADOW.colour),
+export function shadowMaterial(colour: string = GROUND_SHADOW.colour): MeshBasicMaterial {
+  const known = materials.get(colour);
+  if (known !== undefined) return known;
+  const material = new MeshBasicMaterial({
+    color: new Color(colour),
     vertexColors: true,
     transparent: true,
     opacity: GROUND_SHADOW.opacity,
@@ -95,6 +97,7 @@ export function shadowMaterial(): MeshBasicMaterial {
     /* Flat on the ground: its far side is never in front of its near one, so once is enough. */
     forceSinglePass: true,
   });
+  materials.set(colour, material);
   return material;
 }
 

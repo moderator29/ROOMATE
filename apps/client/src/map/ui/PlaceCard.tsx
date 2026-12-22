@@ -28,6 +28,7 @@ import { placeSpan } from '../cityView.ts';
 import { viewAt } from '../motion.ts';
 import { stillOf, stillSource } from '../pictures.ts';
 import { discoveryRewardOf } from '../placePurpose.ts';
+import { paintPortrait } from '../draw/landmarks/portrait.ts';
 import { REGISTRY } from '../registry.ts';
 import { OpenWord, PlaceDisc } from './BrowseList.tsx';
 import styles from './CityMap.module.css';
@@ -69,6 +70,13 @@ function DrawnPicture({
     element.width = PICTURE.width * ratio;
     element.height = PICTURE.height * ratio;
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    const shut = cityDrawing().districts.find(
+      (district) => district.place === record.place && district.state !== 'open',
+    );
+    if (shut !== undefined) {
+      paintPortrait(ctx, shut, PICTURE, palette);
+      return;
+    }
     const size = REGISTRY.places.get(record.place)?.size.width ?? 60;
     const span = record.kind === 'district' ? size * 0.62 : placeSpan(record.place, 34);
     const frame = plainFrame(PICTURE.width, PICTURE.height);

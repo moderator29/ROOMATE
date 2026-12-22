@@ -13,13 +13,14 @@
 - [x] Opening and setting off, looked at frame by frame (`opening-and-setting-off.jpg`)
 - [x] Walks only where a real street joins both ends; rides drawn along the roads
 - [x] Station names from the district level in; the six playing sizes looked at by day
-- [x] One tall, funny landmark per district (`draw/landmarks/`), told apart with the names hidden
+- [x] One tall, funny landmark per district, built from solids in the city's own view, sun, shadow and snow (`draw/landmarks/models.ts`)
+- [x] A shut district's card shows its landmark (`portrait.ts`)
 - [x] Mist over a shut district, parting once when it opens (`draw/veil.ts`, `lifted.ts`)
 - [x] What a shut district says: one table, `CLOSED_DISTRICTS` in `packages/content/src/city/closedDistricts.ts`
 - [x] The long walk home, free, from anywhere in the city
 - [x] Windows go out at bedtime, by the real clock (`awakeAt`, `draw/colours.ts`); chimney smoke; skaters
 - [x] The map opens through cloud, which parts when the city is drawn
-- [ ] Street names written on the map
+- [x] Street names written along the roads
 - [ ] Pinch, two-finger lean and frame rate on a real phone
 - [ ] Look hour: swap to `lightHour` in `lightAt` (`draw/colours.ts`, one line) when it is on the base, then look at the new sunset
 - [ ] The Green's paths, once its kit is on this branch
@@ -41,6 +42,8 @@
 - **Suburb houses are scenery.** No name, no pin, nothing to press.
 - **The long walk home** is a journey, not a route: offered only to Flat 3B, last on the list, first when nothing else can be paid for, with no line for nav to follow. From Gull Point the flight home is already free, because the return is paid at the desk.
 - **A district is open on the map if any door in it opens.** So Larkhill has no mist.
+- **A landmark is built, not drawn.** `build.ts` has the shapes, `models.ts` the thirteen, `paintModel.ts` puts them through the houses' own rules. A flat figure with an outline read as a sticker on a window.
+- **A name that would cover a landmark waits for the next zoom;** an open district's name never does.
 - **When a district opens,** take its row out of `CLOSED_DISTRICTS` and change its line in `entry.test.ts`; the mist and the news on the map follow.
 - **A walk needs a street.** Market Row and Tower Quay are separate places with no pavement between them, so the map offers a ride there and says nothing of walking (`streets.ts`).
 - **The sheet and keys use the kit's `useGround('clock-live')`,** in one line of `CityMap.tsx`. Until the clock has first run it reads midnight while the map reads 14:00, so there the sheet is told `day`.

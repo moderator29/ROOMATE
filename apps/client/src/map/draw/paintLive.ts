@@ -115,7 +115,7 @@ function paintVehicles(ctx: Ink, { p, palette, vehicles }: LiveOptions): void {
 const CLOUDS = [
   { at: 0.12, up: 0.1, size: 1, speed: 1 },
   { at: 0.72, up: 0.02, size: 1.25, speed: 0.8 },
-  { at: 0.42, up: 0.86, size: 1.1, speed: 0.9 },
+  { at: 0.27, up: 0.9, size: 1, speed: 0.9 },
   { at: 0.95, up: 0.62, size: 0.8, speed: 1.15 },
   { at: 0.2, up: 0.66, size: 0.9, speed: 1.05 },
   { at: 0.6, up: 0.34, size: 1.1, speed: 0.95 },

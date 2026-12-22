@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cityDrawing } from './draw/city.ts';
-import { FIGURES } from './draw/landmarks/index.ts';
+import { MODELS } from './draw/landmarks/models.ts';
 import { districtEntry } from './entry.ts';
 import { openedSince } from './lifted.ts';
 
@@ -38,7 +38,7 @@ describe('the mist over a shut district', () => {
   });
 
   it('has one landmark standing out of every district', () => {
-    expect(Object.keys(FIGURES).sort()).toEqual(
+    expect(Object.keys(MODELS).sort()).toEqual(
       cityDrawing()
         .districts.map((district) => district.id)
         .sort(),

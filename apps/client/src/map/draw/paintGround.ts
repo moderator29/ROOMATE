@@ -382,6 +382,58 @@ export const namedStations = (
 ): CityDrawing['stations'] =>
   freeWidth(frame) < ROOM_PX || levelOf(view, frame) === 'city' ? [] : drawing.stations;
 
+/** A street this wide on the screen, in pixels, has room for its name. */
+const STREET_NAME_FROM_PX = 17;
+/** The same name again no sooner than this many pixels on. */
+const STREET_NAME_EVERY_PX = 300;
+
+/** Street names, written along the roads from the level where a road is wide enough. */
+export function paintStreetNames(
+  ctx: Ink,
+  p: Projector,
+  frame: MapFrame,
+  drawing: CityDrawing,
+  palette: MapPalette,
+): void {
+  if (freeWidth(frame) < ROOM_PX) return;
+  const { scale } = p.view;
+  const pale = palette.snowy || palette.light.night > 0.5;
+  ctx.save();
+  ctx.font = "600 14px 'Mona Sans', system-ui, sans-serif";
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.lineWidth = 6;
+  ctx.lineJoin = 'round';
+  ctx.fillStyle = pale ? 'rgba(240, 245, 255, 0.92)' : 'rgba(38, 50, 78, 0.86)';
+  const written = new Map<string, { readonly x: number; readonly y: number }[]>();
+  for (const road of drawing.roads) {
+    const { name } = road;
+    if (name === null || road.width * scale < STREET_NAME_FROM_PX) continue;
+    const wide = ctx.measureText(name).width;
+    ctx.strokeStyle = road.rank === 'main' ? palette.tokens.roadMain : palette.tokens.road;
+    road.points.slice(1).forEach((point, k) => {
+      const before = road.points[k];
+      if (before === undefined) return;
+      const [a, b] = [toScreen(p, before), toScreen(p, point)];
+      if (Math.hypot(b.x - a.x, b.y - a.y) < wide + 24) return;
+      const at = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+      if (at.x < 0 || at.x > frame.width || at.y < 0 || at.y > frame.height) return;
+      const same = written.get(name) ?? [];
+      if (same.some((q) => Math.hypot(q.x - at.x, q.y - at.y) < STREET_NAME_EVERY_PX)) return;
+      written.set(name, [...same, at]);
+      const [left, right] = a.x < b.x ? [a, b] : [b, a];
+      ctx.save();
+      ctx.translate(at.x, at.y);
+      ctx.rotate(Math.atan2(right.y - left.y, right.x - left.x));
+      /* Laid in the road's own colour first: the white line stops for a name. */
+      ctx.strokeText(name, 0, 0.5);
+      ctx.fillText(name, 0, 0.5);
+      ctx.restore();
+    });
+  }
+  ctx.restore();
+}
+
 export function paintStationNames(
   ctx: Ink,
   p: Projector,
@@ -396,7 +448,7 @@ export function paintStationNames(
   ctx.lineJoin = 'round';
   ctx.lineWidth = 4;
   const stands = landmarksShown(drawing.districts, p.view.scale, frame).map((district) =>
-    landmarkBox(toScreen(p, landmarkAt(district)), p.view.scale),
+    landmarkBox(toScreen(p, landmarkAt(district)), p.view.scale, district.id),
   );
   for (const station of namedStations(drawing, p.view, frame)) {
     const at = toScreen(p, station.at);

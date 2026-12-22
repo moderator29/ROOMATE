@@ -52,7 +52,15 @@ const MARGIN = 4;
 /** The corner the round keys stand in, in pixels: nothing is written under them. */
 const KEYS = { width: 116, height: 66 } as const;
 /** From this width the zoom keys stand among them, one above the other. */
-const WIDE_KEYS = { from: 600, width: 172, height: 126 } as const;
+const WIDE_KEYS = { from: 600, tall: 600, width: 172, height: 126 } as const;
+
+/** The share of `a` that lies on `b`. */
+const covered = (a: Box, b: Box): number =>
+  (Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) *
+    Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0))) /
+  ((a.x1 - a.x0) * (a.y1 - a.y0));
+/** A name may brush a landmark's edge, and no more. */
+const MOST_COVERED = 0.3;
 
 const overlaps = (a: Box, b: Box): boolean =>
   a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
@@ -139,6 +147,8 @@ export function areaNames(
   const { districts } = drawing;
   /* A name stays by its district, and there goes where it covers the fewest roofs. */
   const roofs = drawing.solids
+    /* What the mist covers may be written over. */
+    .filter((solid) => solid.state !== 'planned')
     .map((solid) => toScreen(p, solid))
     .filter((at) => onScreen(at, frame));
   const under = (box: Box): number =>
@@ -149,10 +159,10 @@ export function areaNames(
       (area) => area.district !== null && area.district !== id && inRing(area.ring, at.x, at.z),
     );
   const stands: readonly Box[] = landmarksShown(districts, view.scale, frame).map((district) => {
-    return landmarkBox(toScreen(p, landmarkAt(district)), view.scale);
+    return landmarkBox(toScreen(p, landmarkAt(district)), view.scale, district.id);
   });
   const pin = toScreen(p, you);
-  const wide = frame.width >= WIDE_KEYS.from;
+  const wide = frame.width >= WIDE_KEYS.from && frame.height >= WIDE_KEYS.tall;
   const keys = wide ? WIDE_KEYS : KEYS;
   /* Beside a side sheet the keys stand at the foot of the screen itself. */
   const foot = frame.left > 0 ? 0 : frame.bottom;
@@ -200,7 +210,7 @@ export function areaNames(
           /* A name that would run off the side is pulled in beside its district. */
           const on = { x: Math.max(low, Math.min(high, spot.x)), y: spot.y };
           const box: Box = { x0: on.x - half, x1: on.x + half, y0: on.y - 12, y1: on.y + 12 };
-          if (box.y1 > frame.height - frame.bottom + MARGIN) return [];
+          if (box.y0 < MARGIN || box.y1 > frame.height - frame.bottom + MARGIN) return [];
           if (taken.some((other) => overlaps(other, box))) return [];
           /* Never on a neighbour: a name belongs to the district it is nearest. */
           const at = toGround(p, on);
@@ -222,6 +232,10 @@ export function areaNames(
         });
         const won = open.sort((a, b) => a.cost - b.cost)[0];
         if (won === undefined) return [];
+        /* No clear spot: a shut district's name waits for the next zoom, an open one's never does. */
+        const { box: own } = won;
+        if (district.state !== 'open' && stands.some((other) => covered(own, other) > MOST_COVERED))
+          return [];
         taken.push(won.box);
         return [{ district, at: won.at }];
       })

@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { HOME_UNIT } from '@roomate/content';
 import { cityView, placeSpan } from './cityView.ts';
 import { cityDrawing } from './draw/city.ts';
-import { landmarkAt, landmarkPx } from './draw/landmarks/anchors.ts';
+import { landmarkAt, landmarkBox, landmarkPx } from './draw/landmarks/anchors.ts';
 import { projectorOf, toScreen, type MapFrame } from './draw/projection.ts';
 import { areaNames } from './pinLayout.ts';
 import { playerPoint } from './registry.ts';
@@ -52,11 +52,33 @@ describe('the city, as the map opens', () => {
     }
   });
 
-  it.each(PHONES)('names every district it shows at %s', (_, frame) => {
-    const view = cityView(frame);
-    const names = areaNames(drawing, view, frame, HOME).map((name) => name.district.id);
+  it('names every district it shows on a phone of the usual size', () => {
+    const [, frame] = PHONES[0] ?? ['', null];
+    if (frame === null) throw new Error('no phone');
+    const names = areaNames(drawing, cityView(frame), frame, HOME).map((name) => name.district.id);
     for (const district of drawing.districts.filter((entry) => entry.centre.x < 800))
       expect(names, district.name).toContain(district.id);
+  });
+
+  it.each([
+    ...PHONES,
+    ['844x390', { width: 844, height: 390, left: 388, right: 0, top: 44, bottom: 30 }] as const,
+  ])('names what is open, and writes over no landmark for what is shut, at %s', (_, frame) => {
+    const view = cityView(frame);
+    const p = projectorOf(view, frame);
+    const names = areaNames(drawing, view, frame, HOME);
+    for (const open of drawing.districts.filter(
+      (entry) => entry.state === 'open' && entry.centre.x < 800,
+    ))
+      expect(names.map((name) => name.district.id)).toContain(open.id);
+    for (const { district, at } of names.filter((name) => name.district.state !== 'open')) {
+      const spot = toScreen(p, at);
+      for (const other of drawing.districts) {
+        const box = landmarkBox(toScreen(p, landmarkAt(other)), view.scale, other.id);
+        const on = spot.x > box.x0 && spot.x < box.x1 && spot.y > box.y0 && spot.y < box.y1;
+        expect(on, `${district.name} on ${other.name}`).toBe(false);
+      }
+    }
   });
 
   it.each([

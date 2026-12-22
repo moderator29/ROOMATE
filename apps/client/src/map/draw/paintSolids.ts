@@ -111,19 +111,19 @@ function cornersOf(b: Placed): readonly CityPoint[] {
  * One sun for the whole map, low in the west-north-west. Metres a shadow runs
  * east and south for each metre of height: long, and longer in winter.
  */
-const SUN_RUN = {
+export const SUN_RUN = {
   summer: { x: 0.74, z: 0.26, most: 46 },
   winter: { x: 1.12, z: 0.38, most: 58 },
 } as const;
 
 /** Which way the prevailing wind comes from, as a step on the ground. */
-const WIND_FROM = {
+export const WIND_FROM = {
   x: Math.sin((WIND.prevailingBearingDeg * Math.PI) / 180),
   z: -Math.cos((WIND.prevailingBearingDeg * Math.PI) / 180),
 } as const;
 
 /** The outline round a set of points, always wound the same way. */
-function hull(points: readonly CityPoint[]): readonly CityPoint[] {
+export function hull(points: readonly CityPoint[]): readonly CityPoint[] {
   const sorted = [...points].sort((a, b) => a.x - b.x || a.z - b.z);
   const turn = (a: CityPoint, b: CityPoint, c: CityPoint): number =>
     (b.x - a.x) * (c.z - a.z) - (b.z - a.z) * (c.x - a.x);

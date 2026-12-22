@@ -142,6 +142,18 @@
   --site-sunrise-shade: #fbb999;
   --site-pearl-light: #fff6da; /* lamplight: a lit room, a note, a bubble */
 
+  /*
+   * THE FREELOADER, sampled off his approved sheet (docs/refs/characters):
+   * his arm is drawn once on the site, and it has to be his.
+   */
+  --site-fur-lit: #b8663f;
+  --site-fur: #92492b;
+  --site-fur-low: #622910;
+  --site-fur-deep: #3d1709;
+  --site-tee-lit: #fda629;
+  --site-tee: #f08712;
+  --site-tee-low: #b45401;
+
   /* TYPE COLOURS: ink on light grounds, snow or `--site-text*` on dark ones. */
   --site-ink: #0d1730;
   --site-ink-soft: #37435e;

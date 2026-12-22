@@ -28,6 +28,8 @@ export interface DrawnHip {
   /** To his left: some clips put his weight on one hip. */
   readonly aside: number;
   readonly thigh: number;
+  /** How far his back reaches behind his hips (`seatBody`). */
+  readonly back: number;
 }
 
 /** What the seat and the skeleton tell each other about one sitter. */
@@ -47,18 +49,21 @@ export interface SeatedAt {
 
 /**
  * Where the origin of a body goes for its hips to be on the seat: the bone
- * its backside's depth over the cushion, and far enough forward that a short
- * thigh still puts the knee past the front edge.
+ * its backside's depth over the cushion, his back against the backrest, and
+ * further forward only when the seat is too deep for his thigh, so his knee
+ * still passes the front edge.
  */
 export function seatOrigin(frame: RestFrame, hip: DrawnHip): SeatedAt {
   const front = frame.front ?? REST.seat.frontM;
-  const forward = front === 'along' ? 0 : Math.max(0, front + REST.seat.kneeClearM - hip.thigh);
+  const leaning = frame.back === undefined ? 0 : hip.back - frame.back;
+  const clearing = front === 'along' ? 0 : front + REST.seat.kneeClearM - hip.thigh;
+  const forward = front === 'along' ? 0 : Math.max(0, leaning, clearing);
   const ahead = forward - hip.ahead;
   const sin = Math.sin(frame.facing);
   const cos = Math.cos(frame.facing);
   return {
     x: frame.head.x + sin * ahead - cos * hip.aside,
-    y: frame.origin.y + REST.sitSink + REST.sitHipOverSeatM - hip.over,
+    y: frame.origin.y + REST.sitSink + (frame.hipOver ?? REST.sitHipOverSeatM) - hip.over,
     z: frame.head.z + cos * ahead + sin * hip.aside,
   };
 }

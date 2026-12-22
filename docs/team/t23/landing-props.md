@@ -1,0 +1,75 @@
+# Order for media: the landing page's props, rendered
+
+Asked for by the landing lane, 22 December 2026, on the coordinator's ruling: the page's drawn props become real renders of the game's own models, so nothing on it looks cheaper than the hero. It comes after take 3 of the hero. The layout is built and does not change; each drawn prop is a placeholder with the render's exact place and proportions.
+
+## Rules for every piece
+
+- **The game's own model, material and shader**, in the photographer (`apps/client/src/stills`). Where the table says there is no model, nothing is shot until one exists: tell the landing lane, and the drawing stays or the prop goes.
+- **Cut out along the outline the game draws**, clear background. Nothing painted, reshaped or shaded by hand. Proportions as rendered.
+- **Shadow:** none in the file. The page lays a plain soft one under each piece.
+- **Camera:** 50 mm look, straight on, lens at 0.9 m, level, so every piece stands on one floor line. The foot of the prop touches the bottom edge of the file.
+- **Light, News:** one warm lamp on the landing's ceiling (the page's lamp glass is `--site-pearl-light`), above and to the side named in the table, and a cool, low fill from the night. Right for all four floors, so the pieces belong to one building.
+- **Files:** WebP with alpha, at twice the size it is drawn. One file serves phone and desk.
+- **Names:** `apps/client/public/media/landing/props/<id>.webp`.
+- **Weight:** News 200 KB in all, no piece over 45 KB. Every piece loads only when its section is near, so the first load does not grow.
+- **Record line** for `pictureRecord.json`, state `graded`: "Rendered by the game from its own model and cut out along its outline, used as page art on the landing's stairwell. Not a scene from the game. Nothing painted on it; proportions kept." Add to it anything done on the set.
+
+## News, 22:00 (the stairwell)
+
+"Drawn at" is the size on a desk, in CSS pixels; the file is twice that. The lamp is above and to the left (L) or right (R) of the piece.
+
+| Id            | What it is                                                                                              | Model in the repository                                                                                                                                                                  | Lamp | Drawn at  | KB  | On the page as                                                                                                  |
+| ------------- | ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- | --------- | --- | --------------------------------------------------------------------------------------------------------------- |
+| `door-3b`     | The flat's own front door, shut, with its frame. No light under it: the page draws that, and the shadow | `kind: 'door'`, id `door-front` in `content/src/apartment/flat-3b.ts`, drawn by `scene/props/kinds/walls.ts`. **Check that it carries a 3B plate; if not, the page keeps its own plate** | L    | 166 x 261 | 30  | Floor 3, wide only                                                                                              |
+| `parcels`     | Four parcels in a leaning tower, for one flat                                                           | **None.** `mess.ts` has one small flattened box and `market.crateStack` is produce crates. Needs a plain parcel (three sizes, tape, a blank label)                                       | L    | 116 x 196 | 25  | Floor 3, wide only. The tower teeters, turning on its foot                                                      |
+| `tuesday`     | The Freeloader's cat, sitting, three-quarter view, looking at the reader                                | `assets/pets/tuesday.glb` through `scene/CatRig.tsx`; a sitting clip from `content/src/pet/look.ts`                                                                                      | L    | 84 x 74   | 12  | Third step of the top flight, wide only. Two frames if cheap: eyes open, eyes shut                              |
+| `phone`       | A phone, upright, the game on its screen                                                                | **Not found as a prop.** A phone is held in the `phone` travel clip: say if that shape stands up close, otherwise the drawing stays                                                      | L    | 62 x 118  | 10  | Floor 3, both. It turns on its side and back                                                                    |
+| `suitcases`   | Two cases side by side, one large, one small                                                            | `kind: 'suitcase'`, `scene/props/kinds/leisure.ts`. It is plain up close: bevels and a handle worth seeing would help                                                                    | L    | 168 x 140 | 25  | Floor 2, wide only                                                                                              |
+| `umbrella`    | One umbrella, furled, leaning seven degrees, wet                                                        | `umbrellaShaft` and `umbrellaCanopy` in `scene/WornItems.tsx`; `gallery/kit-hall-umbrella-stand` is a stand, if one is wanted                                                            | L    | 70 x 190  | 10  | Floor 2, wide only. The page keeps the puddle and the drip                                                      |
+| `bikes`       | Two bicycles, a big one and one half its size, side on                                                  | `buildTwoWheeler`, frame `bicycle`, `world/vehicle/geometry/twoWheeler.ts`, near detail                                                                                                  | R    | 330 x 126 | 35  | Floor 1, wide only                                                                                              |
+| `chairs`      | A tall chair and a raccoon-high one                                                                     | `kind: 'chair'`, `scene/props/kinds/living.ts`, at two sizes                                                                                                                             | R    | 96 x 112  | 15  | Floor 1, both                                                                                                   |
+| `clipboard`   | The Boss Lady's clipboard and whistle, hung together                                                    | Both are drawn in `scene/Trimmings.tsx`                                                                                                                                                  | R    | 104 x 136 | 15  | Ground floor, both                                                                                              |
+| `lift`        | The lift's front, doors shut, with a dark empty display. The page writes "Thinking" on it               | `building.lift` in `scene/props/kinds/building.ts`                                                                                                                                       | R    | 132 x 190 | 25  | Ground floor, both                                                                                              |
+| `letterboxes` | A bank of six, one of them stuffed                                                                      | `building.postbox` in the same file. The page keeps the numbers and the "Not for you" label                                                                                              | R    | 210 x 137 | 20  | Ground floor, both                                                                                              |
+| `sofa-walk`   | The flat's green sofa on its way out, side on. Under it, two bare feet and a ringed tail: nobody's face | `kind: 'sofa'`, id `sofa`, for the sofa. The carrier is any barefoot flatmate with a ringed tail, behind and under it                                                                    | R    | 205 x 128 | 45  | Ground floor, wide only. Four frames of the walk in one strip, 40 KB more at most; one frame is enough to start |
+
+That is 267 KB if every piece takes its whole allowance, so **not all can**: the first to go is `sofa-walk`'s strip, then `phone` and `umbrella`. 200 KB is the limit.
+
+**One more living thing,** for the landings that are empty in the middle: a neighbour asleep on the top step of the lowest flight, chin on a shopping bag. Any resident not in the hero, in a seated clip with the eyes shut, lamp R, 150 x 150, 25 KB. If it does not fit the 200, it replaces `suitcases`.
+
+## The fridge, 10:00
+
+- **The Freeloader's real arm**, as already ordered on the lane page (GRIP first).
+- **Its shelves are drawn flat**: jars, milk, a cake box, leftovers, the pot. Wanted as one render of the game's own fridge, open, stocked, straight on: 760 x 900 drawn, 120 KB, record line as above with "fridge" for "stairwell". The model is `kind: 'fridge'` (`kitchen.ts`); **what is inside it up close was not checked by this lane**, so look before promising it. The pot must be a piece of its own, because it is taken out.
+
+## Rent day, 18:00 (being rebuilt, placeholders for now)
+
+The green sofa again, four hours before it is carried out: the flatmates stand behind it, and duck when they are asked for the rent.
+
+| Id             | What it is                                                                                                                  | Model                                                                                             | Drawn at               | KB      |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ---------------------- | ------- |
+| `sofa-front`   | The flat's sofa, straight on, empty                                                                                         | `kind: 'sofa'`, id `sofa`                                                                         | 1100 x 400             | 60      |
+| `room-dusk`    | The living room wall behind it at 18:00 in winter, low light through the window. **A real frame, whole, with nobody in it** | The flat, `stills/FlatSet.tsx`                                                                    | 1920 wide, 828 upright | 150, 60 |
+| Four flatmates | Standing, front on, lit by that same window; and each one's ears alone, listening                                           | The Boss Lady, the Freeloader, the Boss, the Night Owl. Today's cut-outs are lit for another room | 300 x 435 each         | 25 each |
+| `landlord`     | In the doorway, one frame, for when everybody has ducked                                                                    | The Landlord                                                                                      | 260 x 420              | 30      |
+
+If the whole joke can be one real frame each way (all standing; all ducked), that is better than cut-outs. **Ask the landing lane before shooting this row**: the layout is not settled.
+
+## Early access and Questions, one night scene (not started)
+
+One dark kitchen lit by the open fridge, and the door of the building with its bells. Order to follow once the layout stands. Nothing to shoot yet.
+
+## What is still drawn flat, or a stand-in, on the page today
+
+| Hour  | Section          | Still drawn or standing in                                                                        |
+| ----- | ---------------- | ------------------------------------------------------------------------------------------------- |
+| 07:00 | Hero             | A staged photograph, one render. A few flakes over it are drawn by the page, off with less motion |
+| 10:00 | A day, in theory | The whole kitchen: fridge, shelves, food, the pot, notes, magnets, and the arm                    |
+| 18:00 | Rent day         | Flat orange. The cast are renders, lit for another room; "you" is an outline                      |
+| 20:00 | What is coming   | The blinds and the lights. The wall and window frames are pictures, retouched before the rule     |
+| 22:00 | News             | Everything in the table above, the stairs and the lamps                                           |
+| 23:30 | Early access     | The bell panel and the lamp. The wall is a picture, retouched before the rule                     |
+| 03:00 | Questions        | The dark and the light from the fridge. The cast and the bowl are renders                         |
+| 07:00 | Move in          | The front doors. The street behind them is the hero's photograph                                  |
+
+Retouched pictures still on the page, waiting to be shot again: see `AWAITING_A_RESHOOT` in `apps/client/src/site/media/pictureRecord.test.ts`. `landing/news-bosslady`, `landing/news-upright` and `landing/news-upright-tall` are used by nothing now and can be deleted.

@@ -41,13 +41,6 @@
   background: none;
 }
 
-/* Somebody who comes at night finds the street dark (`landing/hello.ts`). */
-.overNight {
-  --site-text: var(--site-snow);
-
-  color: var(--site-snow);
-}
-
 .home {
   display: flex;
   align-items: center;
@@ -89,30 +82,26 @@
   margin-right: -12px;
 }
 
-/* On a wide screen a wall in shade stands behind these two, so the type is snow. */
-@media (min-aspect-ratio: 1/1) {
-  .over::before {
-    position: absolute;
-    z-index: -1;
-    top: 0;
-    right: 0;
-    width: min(46%, 620px);
-    height: 190px;
-    background: radial-gradient(farthest-side at 100% 0, var(--site-ink), transparent);
-    content: '';
-    opacity: 0.72;
-    pointer-events: none;
-  }
+/*
+ * Over the photograph the two stand on the dock's own ink, so they read in
+ * every light and at every size, and nothing is laid over the picture.
+ */
+.over .actions {
+  gap: 0;
+  padding: 0 4px;
+  border-radius: 16px;
+  background: var(--site-ink);
+  color: var(--site-snow);
+}
 
-  .over .actions {
-    color: var(--site-snow);
-  }
+.over .menu {
+  margin-right: 0;
 }
 
 @media (hover: hover) {
   .text:hover,
   .menu:hover {
-    background: color-mix(in srgb, var(--site-ink) 10%, transparent);
+    background: color-mix(in srgb, currentcolor 12%, transparent);
   }
 }
 

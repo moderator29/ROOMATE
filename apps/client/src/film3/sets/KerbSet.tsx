@@ -71,14 +71,18 @@ const SHOTS: readonly Shot[] = [
       { t: 27.6, pos: [-10.8, 3.6, 28.2], look: [-17.2, 1.0, 20.0], fov: 40 },
     ],
   },
-  /* From inside, out of the open driver's door at the Boss as he calls them in and climbs in. */
+  /*
+   * From the middle of the dashboard, out of the open driver's door at the
+   * Boss as he calls them in and climbs in. Any further back is where the Gym
+   * Bro's head is once he is in his seat.
+   */
   {
     from: 27.6,
     to: 30,
     rel: true,
     keys: [
-      { t: 27.6, pos: [-0.2, 1.35, 0.25], look: [1.6, 1.1, -0.4], fov: 52 },
-      { t: 30, pos: [-0.22, 1.33, 0.2], look: [1.2, 1.05, -0.35], fov: 50 },
+      { t: 27.6, pos: [-0.05, 1.42, 0.55], look: [1.6, 1.1, -0.4], fov: 52 },
+      { t: 30, pos: [-0.06, 1.42, 0.53], look: [1.2, 1.05, -0.35], fov: 50 },
     ],
   },
   {
@@ -95,8 +99,8 @@ const SHOTS: readonly Shot[] = [
     to: 34.8,
     rel: true,
     keys: [
-      { t: 31.4, pos: [0, 1.3, 0.05], look: [0, 1.02, -1.05], fov: 66 },
-      { t: 34.8, pos: [0.02, 1.3, -0.02], look: [0.04, 1.02, -1.05], fov: 62 },
+      { t: 31.4, pos: [-0.04, 1.3, 0.05], look: [0, 1.02, -1.05], fov: 66 },
+      { t: 34.8, pos: [-0.03, 1.3, -0.02], look: [0.04, 1.02, -1.05], fov: 62 },
     ],
   },
   {

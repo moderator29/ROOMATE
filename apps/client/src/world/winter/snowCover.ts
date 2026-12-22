@@ -9,7 +9,9 @@
  * of how far the surface faces up, a world-space noise (so drifts stay put
  * as the camera moves) and one shared amount. Under the cover the surface
  * goes blue-white, rough and dull. The ground has its own winter
- * (`STREET_SNOW` in `detailMap.ts`) and characters are never covered.
+ * (`STREET_SNOW` in `detailMap.ts`). Nobody who lives in the street is
+ * covered: a skinned body is passed over here, and one drawn any other way
+ * says so itself, with `userData.roomateNoSnow` (`streetBodies.test.ts`).
  */
 
 import {
@@ -22,10 +24,11 @@ import {
   SkinnedMesh,
   type Material,
   type Object3D,
+  Texture,
   type WebGLProgramParametersWithUniforms,
   type WebGLRenderer,
 } from 'three';
-import { WINTER } from '@roomate/content';
+import { CAR_SNOW, WINTER } from '@roomate/content';
 
 /** How much lying snow, 0 to 1. Shared by every covered material. */
 export const SNOW_COVER = { value: 0 };
@@ -63,19 +66,23 @@ float roomateCoverNoise( vec2 p ) {
               mix( roomateCoverHash( i + vec2( 0.0, 1.0 ) ), roomateCoverHash( i + vec2( 1.0, 1.0 ) ), u.x ), u.y );
 }
 float roomateCoverMask() {
-  float up = smoothstep( ${WINTER.coverFacing.toFixed(3)}, ${(WINTER.coverFacing + 0.25).toFixed(3)}, vRoomateSnowNormal.y );
   vec2 p = vRoomateSnowWorld.xz * ${WINTER.coverNoise.toFixed(3)} + vRoomateSnowWorld.y * 0.37;
   float n = roomateCoverNoise( p ) * 0.6 + roomateCoverNoise( p * 3.1 ) * 0.4;
+  /* Lying snow ends in an edge, wandering a little: over a car's rounded side it faded like a second coat of paint. */
+  float edge = ${(WINTER.coverFacing + 0.125).toFixed(3)} + ( n - 0.5 ) * 0.14;
+  float up = smoothstep( edge - 0.045, edge + 0.045, vRoomateSnowNormal.y );
   float drift = smoothstep( 0.05, 0.25, n + roomateCover * 0.35 - 0.12 );
   float above = step( ${WINTER.groundBelowM.toFixed(3)}, vRoomateSnowWorld.y );
   return up * drift * above * roomateCover;
 }
 `;
 
-const COLOUR_BODY = `
+const COVER_LINE = `
 #include <color_fragment>
 float roomateSnow = roomateCoverMask();
-diffuseColor.rgb = mix( diffuseColor.rgb, vec3( ${COLOUR.r.toFixed(3)}, ${COLOUR.g.toFixed(3)}, ${COLOUR.b.toFixed(3)} ), roomateSnow );
+`;
+
+const COLOUR_BODY = `${COVER_LINE}diffuseColor.rgb = mix( diffuseColor.rgb, vec3( ${COLOUR.r.toFixed(3)}, ${COLOUR.g.toFixed(3)}, ${COLOUR.b.toFixed(3)} ), roomateSnow );
 `;
 
 /*
@@ -94,6 +101,39 @@ roughnessFactor = mix( roughnessFactor, 0.78, roomateSnow );
 metalnessFactor = mix( metalnessFactor, 0.0, roomateSnow );
 `;
 
+/*
+ * A car's snow is its own (`snowOnCar`): a cap on the roof and the bonnet and
+ * nowhere else. The fleet draws every car in one batch, so its body material
+ * carries `userData.roomateCarSnow`, a float texture one row high with a
+ * texel for each instance: how much lies on the roof, how much on the bonnet,
+ * and the car's height in metres. A body drawn with its trim in one mesh says
+ * which vertices are panels in its own `paint`, and only those are covered.
+ */
+const CAR_VERTEX_HEAD = `
+uniform highp sampler2D roomateCarSnow;
+varying float vRoomateCarSnow;
+`;
+
+const carVertexBody = (panel: string): string => `
+vRoomateCarSnow = 0.0;
+#ifdef USE_BATCHING
+  vec4 roomateLying = texelFetch( roomateCarSnow, ivec2( int( getIndirectIndex( gl_DrawID ) ), 0 ), 0 );
+  float roomateUpTheCar = position.y / max( roomateLying.b, 0.5 );
+  vRoomateCarSnow = step( 0.5, ${panel} ) * ( roomateUpTheCar > ${CAR_SNOW.roofAbove.toFixed(2)} ? roomateLying.r : roomateUpTheCar > ${CAR_SNOW.bonnetAbove.toFixed(2)} ? roomateLying.g : 0.0 );
+#endif
+`;
+
+const CAR_FRAGMENT_HEAD = `
+varying float vRoomateCarSnow;
+`;
+
+/* Thin snow is patches with an edge, not a paler paint. */
+const CAR_COVER = `
+#include <color_fragment>
+float roomatePatch = roomateCoverNoise( vRoomateSnowWorld.xz * 2.3 );
+float roomateSnow = roomateCoverMask() * smoothstep( 0.0, 0.08, vRoomateCarSnow * 1.08 - roomatePatch * ( 1.0 - vRoomateCarSnow ) - 0.04 );
+`;
+
 /** Whether this material takes the cover at all. */
 function coverable(material: Material): boolean {
   if (material.userData.roomateSnow === true) return false;
@@ -109,6 +149,8 @@ function coverable(material: Material): boolean {
 function patch(material: Material): void {
   const before = material.onBeforeCompile.bind(material);
   const key = material.customProgramCacheKey.bind(material);
+  const lying: unknown = material.userData.roomateCarSnow;
+  const car = lying instanceof Texture ? lying : null;
   material.onBeforeCompile = (
     shader: WebGLProgramParametersWithUniforms,
     renderer: WebGLRenderer,
@@ -116,14 +158,19 @@ function patch(material: Material): void {
     before(shader, renderer);
     shader.uniforms.roomateCover = SNOW_COVER;
     shader.uniforms.roomateViewInverse = SNOW_VIEW_INVERSE;
-    shader.vertexShader = `${VERTEX_HEAD}${shader.vertexShader}`.replace(
-      '#include <project_vertex>',
-      VERTEX_BODY,
-    );
-    let fragment = `${FRAGMENT_HEAD}${shader.fragmentShader}`.replace(
-      '#include <color_fragment>',
-      COLOUR_BODY,
-    );
+    if (car !== null) shader.uniforms.roomateCarSnow = { value: car };
+    shader.vertexShader =
+      `${car === null ? '' : CAR_VERTEX_HEAD}${VERTEX_HEAD}${shader.vertexShader}`.replace(
+        '#include <project_vertex>',
+        car === null
+          ? VERTEX_BODY
+          : `${VERTEX_BODY}${carVertexBody(shader.vertexShader.includes('attribute float paint;') ? 'paint' : '1.0')}`,
+      );
+    let fragment =
+      `${car === null ? '' : CAR_FRAGMENT_HEAD}${FRAGMENT_HEAD}${shader.fragmentShader}`.replace(
+        '#include <color_fragment>',
+        car === null ? COLOUR_BODY : COLOUR_BODY.replace(COVER_LINE, CAR_COVER),
+      );
     if (fragment.includes('#include <emissivemap_fragment>')) {
       fragment = fragment.replace('#include <emissivemap_fragment>', GLOW_BODY);
     }
@@ -132,7 +179,7 @@ function patch(material: Material): void {
     }
     shader.fragmentShader = fragment;
   };
-  material.customProgramCacheKey = () => `${key()}-roomate-snow`;
+  material.customProgramCacheKey = () => `${key()}-roomate-snow${car === null ? '' : '-car'}`;
   material.userData.roomateSnow = true;
   material.needsUpdate = true;
 }

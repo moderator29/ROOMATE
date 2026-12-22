@@ -895,17 +895,10 @@ export const GROUND_SHADOW = {
   /** Darkest, at the middle, right under the feet. */
   opacity: 0.46,
   /**
-   * Clear of the ground, whichever ground it is.
-   *
-   * The district lays its tarmac four centimetres thick and its kerbed
-   * pavements fourteen, both measured up from zero, so a disc placed a
-   * finger's width off the origin is inside the pavement and invisible —
-   * which is exactly what the first pass of this drew, or rather did not.
-   * It sits above the taller of the two. On the road that leaves it a hand
-   * clear of the tarmac, which at the distance a street is seen from is
-   * under a pixel and costs nothing.
+   * Clear of the ground its owner stands on, wherever that is: the road, a
+   * pavement, a mall's floor. The ground's own height is the caller's.
    */
-  heightMetres: 0.155,
+  heightMetres: 0.015,
   /** Sides on the fan. Sixteen is round at the distance it is seen from. */
   sides: 16,
   /**
@@ -1398,6 +1391,31 @@ export const CITY_PASSERS = {
   releaseM: 58,
   /** A group that goes comes back on a pavement this far out, behind the haze of the far figure. */
   spawnM: { min: 44, max: 56 },
+  /**
+   * The share of groups put on the streets the player can see along, and how
+   * far either side of him such a street runs. Placed anywhere near, most of
+   * them walked behind the blocks and the Row looked shut at ten at night.
+   */
+  inViewShare: 0.65,
+  inViewM: 10,
+  /**
+   * Out already when he arrives, at any hour: a few on his own pavement, this
+   * far along it, coming and going. At ten at night the nearest was a street
+   * away, and a lit row with nobody on it looks shut.
+   */
+  welcome: {
+    groups: 3,
+    min: 4,
+    max: 22,
+    /** Out from the middle of the pavement, on the right of the way they walk. */
+    laneM: 0.85,
+    acrossM: 3,
+    /** Coming home with the shopping, or lit by a phone. */
+    carry: ['shopping', 'phone', 'shopping'],
+  },
+  /** They walk round the player: how wide, and from how far off they start to. */
+  playerM: 0.95,
+  playerFromM: 2.8,
   /** Either side of the pavement's centre line, by direction, and a little jitter. */
   laneM: 0.55,
   laneJitterM: 0.25,
@@ -1462,6 +1480,21 @@ export const TERRACE_SITTERS = {
 } as const;
 
 /**
+ * People waiting at a shop that serves over a counter on the pavement
+ * (`world/life/counterQueue.ts`): how many by day, and beside which end of
+ * the counter, so the player's own place in front of it stays free. Metres.
+ */
+export const COUNTER_QUEUE = {
+  most: 3,
+  /** Along the front from the middle of the counter to the one being served. */
+  firstM: 0.75,
+  spacingM: 0.78,
+  /** Nobody queues in a ruler-straight line. */
+  staggerM: 0.14,
+  drawWithinM: 60,
+} as const;
+
+/**
  * The snow crew (the founder, 16 December, follow-up 3): when it snows,
  * raccoon workers in hi-vis clear the pavements. Some shop doors have a
  * worker out front clearing the step, and a gritter or two walks the
@@ -1480,6 +1513,12 @@ export const SNOW_CREW = {
   /** A gritter's pace, metres a second: pushing a full bin. */
   gritPace: 0.55,
   workwear: 'hi-vis',
+  /**
+   * Two neighbours beside Number 14's door, each brushing his snow onto the
+   * other's step: one heap, and it never gets smaller. By the wall, so the
+   * middle of the pavement stays open. District metres.
+   */
+  feud: { x: -24.3, z: 16.95, reachM: 0.72, heapM: 0.34 },
 } as const;
 
 /**

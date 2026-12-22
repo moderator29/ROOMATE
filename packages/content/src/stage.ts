@@ -434,17 +434,22 @@ export const CHARACTER_LIGHT = {
    * material lifts saturation where there is little of it and leaves cloth
    * that is already saturated alone: gain times (1 - saturation), fading out below `greyBelow`.
    * `exposure` is the same idea for a bake that is too light or too dark.
-   * The textures and the models are not touched. Measured with
-   * `tools/design/cast-light.py`.
+   * Measured with `tools/design/cast-light.py`.
    */
   grade: {
     saturationGain: 1.3,
+    /**
+     * A raccoon whose own map was brought to his sheet wants no lift: on a
+     * right map it goes past the sheet and turns brown fur orange.
+     */
+    saturationGainOf: { boss: 0 } as Record<string, number>,
     /** Under this saturation the lift fades out, so grey fur stays grey. */
     greyBelow: 0.3,
     /**
      * A raccoon whose bake is lighter or darker than his sheet under the
-     * same white light. The Boss's fur is baked about a quarter too light.
+     * same white light. The Boss is not here: his own map was brought to his
+     * sheet instead (`tools/characters/regrade-to-sheet.ts`).
      */
-    exposure: { boss: 0.42, billpayer: 1.25 } as Record<string, number>,
+    exposure: { billpayer: 1.25 } as Record<string, number>,
   },
 } as const;

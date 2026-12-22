@@ -93,6 +93,8 @@ export const FRONTAGE = {
     door: '#5b636c',
     screen: '#9fd8e8',
   },
+  /** What stands along Number 14's own wall, metres from its door toward the Late Shelf. */
+  home: { potsM: 2.6, lockersM: -7.6 },
   bikes: {
     /** Bikes leant on the road kit's hoops: one or two each, some with snow on the saddle. */
     perHoop: 2,
@@ -119,27 +121,47 @@ export const KERB_SNOW = {
    */
   bank: {
     /** Sample spacing along the kerb, and rings across the bank. */
-    stepM: 0.3,
-    rings: 7,
+    stepM: 0.24,
+    rings: 8,
     /** Typical crest height and how far it reaches into the road. */
-    heightM: 0.42,
-    widthM: 0.95,
+    heightM: 0.31,
+    widthM: 0.8,
     /** Noise wavelengths along the kerb: the heaps, and the lumps on them. */
-    heapM: 2.7,
-    lumpM: 0.75,
+    heapM: 1.9,
+    lumpM: 0.6,
     /** Share of the crest the heaps and lumps add or take away. */
-    heapAmount: 1.15,
-    lumpAmount: 0.38,
+    heapAmount: 0.95,
+    lumpAmount: 0.3,
     /** Knobbles on the surface, metres, and their size. */
-    knobM: 0.055,
-    knobScale: 3.4,
+    knobM: 0.11,
+    knobScale: 3.1,
+    /** Finer crumbling over the knobbles, metres, and its size. */
+    crumbM: 0.04,
+    crumbScale: 8.5,
+    /** Clods the plough threw: how many a metre, and how big across, metres. */
+    clodsPerM: 4,
+    clodM: [0.05, 0.24],
     /** The lowest a dip goes, as a share of the crest: banks part, then rejoin. */
     floor: 0.06,
     /** How far it climbs over the kerb top towards the footway. */
     overKerbM: 0.32,
     /** Its ends taper over this length, at a crossing or a driveway. */
-    taperM: 1.4,
+    taperM: 2.2,
+    /** The steepest it rises along the kerb, metres up per metre along: loose snow slumps past this. */
+    steepest: 1.15,
   },
+  /**
+   * Dug through, besides the dropped kerbs: opposite every street door, and
+   * beside every parked car, wide enough to step out of it and onto the
+   * pavement. Metres clear, how far off the kerb can be, how steeply the
+   * snow falls to a gap, and how many of the player's own places are kept.
+   */
+  /**
+   * Beside parking the plough cuts the bank back to a steep edge: a parked
+   * car stands this far off the kerb, and the snow stays between the two.
+   */
+  bay: { carOffKerbM: 0.35 },
+  gap: { doorM: 1.5, doorReachM: 9, carM: 2.8, carReachM: 3, taperM: 1.2, ownCars: 3 },
   /** The wet slush on the road in front of the bank: dark, glossy, ragged. */
   slush: {
     widthM: 0.55,
@@ -252,7 +274,8 @@ export const DEEP_END_FRONT = {
     door: '#2a1c16',
     fanlight: '#ffbf73',
     arch: { halfWidthM: 1.5, springM: 3.0 },
-    steps: { count: 3, riseM: 0.12, treadM: 0.36 },
+    /** Each step is this much narrower than the one under it. */
+    steps: { count: 3, riseM: 0.12, treadM: 0.36, widthM: 4.4, narrowerM: 0.2 },
     windows: { offsetM: 3.1, halfWidthM: 0.6, sillM: 1.5, tallM: 2.3 },
     band: { yM: 6.15, heightM: 0.72, words: 'PUBLIC BATHS  ·  MCMIV' },
     wave: { yM: 8.35, widthM: 6.4, ampM: 0.42, waves: 2.5, thickM: 0.14 },

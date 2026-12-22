@@ -36,6 +36,7 @@ import { findArms, restPaws } from '../pawGrip.ts';
 import { bendLegs, findLegs } from '../seatedLegs.ts';
 import { tailOnHips } from '../tailWeights.ts';
 import { authoredClips } from './authorClips.ts';
+import { onTheMark } from './onTheMark.ts';
 
 const PUBLIC = resolve(import.meta.dirname, '../../../public');
 
@@ -51,6 +52,10 @@ export interface PosedBody {
 }
 
 export interface LoadedBody {
+  /** The clips in the model's own file. */
+  /** Every clip he can play, the authored ones too. */
+  readonly has: ReadonlySet<string>;
+  readonly own: readonly { readonly name: string; readonly seconds: number }[];
   /** The body in a clip at a time: an authored clip by name, or one of the file's own. */
   pose(clip: string, seconds?: number): PosedBody;
   /** The body sat on a seat as `CharacterRig` sits it, in the room the frame is in. */
@@ -82,7 +87,7 @@ export async function loadBody(url: string): Promise<LoadedBody> {
   tailOnHips(scene);
   /* Built before anything has posed the bones, as in the game. */
   const clips: readonly AnimationClip[] = [
-    ...gltf.animations,
+    ...onTheMark(gltf.animations),
     ...authoredClips(scene, gltf.animations),
   ];
   /* The wrapper the game seats the model in (`GlbRig`'s primitive). */
@@ -157,6 +162,8 @@ export async function loadBody(url: string): Promise<LoadedBody> {
   };
 
   return {
+    has: new Set(clips.map((clip) => clip.name)),
+    own: gltf.animations.map(({ name, duration }) => ({ name, seconds: duration })),
     pose: (name, seconds = 0) =>
       posedIn(name, seconds, () =>
         readBody(isAuthoredClip(name) && AUTHORED_CLIP_DEFS[name].seat === true),

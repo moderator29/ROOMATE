@@ -72,7 +72,7 @@ export const TRANSIT_COPY = {
   'kerb.arrived.again': 'Go somewhere else',
 
   // Honest refusals, each with a way forward
-  'kerb.refuse.short': 'Not enough coins for that fare. Walking is free.',
+  'kerb.refuse.short': 'Not enough coins for that fare. The map walks you home free.',
   'kerb.refuse.hours': 'No Flag runs at this hour. The Loop or walk.',
   'kerb.refuse.loopHours': 'The Loop has stopped for the night. Flag or walk.',
   'kerb.refuse.near': 'That is close enough to walk. Save the coins.',

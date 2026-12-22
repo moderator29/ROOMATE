@@ -3,6 +3,7 @@
  * either somewhere a player can go today, or is marked as not open.
  */
 
+import { districtEntry } from '../entry.ts';
 import { describe, expect, it } from 'vitest';
 import {
   RIVERSIDE_BOUNDS,
@@ -11,7 +12,7 @@ import {
   TOWER_QUAY_PLOTS,
 } from '@roomate/content';
 import { MARKET_ROW_LAYOUT } from '../../world/marketRowLayout.ts';
-import { REGISTRY, recordOf } from '../registry.ts';
+import { REGISTRY } from '../registry.ts';
 import { reachable } from '../travelWorld.ts';
 import { cityDrawing } from './city.ts';
 import { KIT_DISTRICTS } from './kitDistricts.ts';
@@ -28,7 +29,7 @@ describe('the city drawing', () => {
     for (const plot of RIVERSIDE_DISTRICTS) {
       const drawn = drawing.districts.find((district) => district.id === plot.id);
       expect(drawn, plot.id).toBeDefined();
-      const open = recordOf(`mainland/riverside/${plot.id}`)?.status === 'open';
+      const open = districtEntry(plot.id) !== 'shut';
       expect(drawn?.state, plot.id).toBe(open ? 'open' : 'planned');
     }
   });
@@ -113,6 +114,29 @@ describe('the city drawing', () => {
       expect(Number.isFinite(solid.x + solid.z + solid.height), solid.id).toBe(true);
       expect(Math.abs(solid.x), solid.id).toBeLessThan(width / 2);
       expect(Math.abs(solid.z), solid.id).toBeLessThan(depth / 2);
+    }
+  });
+});
+
+describe('a building and its pin', () => {
+  it('stand together on Market Row, wherever the layout moves them', () => {
+    const { solids } = cityDrawing();
+    const places = ['block-b/market-hall', 'block-g/long-room', 'block-d/green-crate'];
+    for (const id of places) {
+      const record = REGISTRY.byId.get(`mainland/riverside/market-row/${id}`);
+      const walls = solids.filter((solid) => solid.place === record?.place);
+      const door = record?.door ?? null;
+      expect(walls.length, id).toBeGreaterThan(0);
+      if (door === null) throw new Error(`${id} has no door`);
+      const off = Math.min(
+        ...walls.map((b) =>
+          Math.hypot(
+            Math.max(0, Math.abs(door.x - b.x) - Math.max(b.width, b.depth) / 2),
+            Math.max(0, Math.abs(door.z - b.z) - Math.max(b.width, b.depth) / 2),
+          ),
+        ),
+      );
+      expect(off, id).toBeLessThan(3);
     }
   });
 });

@@ -8,14 +8,17 @@
 
 import { CLOCK, clockLabel, formatNumber, t } from '@roomate/content';
 import { openStateAt, type DestinationRecord, type DistanceBasis } from '@roomate/sim';
+import { closedWords, districtOpen } from './entry.ts';
 import type { DestinationStage } from '@roomate/content';
 
-export function distanceLabel(metres: number, basis: DistanceBasis): string {
+/** `tight` is for a chip, where "about" is one sign. */
+export function distanceLabel(metres: number, basis: DistanceBasis, tight = false): string {
   const plain =
     metres < 1000
       ? t('nav.metres', { metres: formatNumber(Math.max(10, Math.round(metres / 10) * 10)) })
       : t('nav.km', { km: (Math.round(metres / 100) / 10).toFixed(1) });
-  return basis === 'straight' ? t('nav.about', { distance: plain }) : plain;
+  if (basis !== 'straight') return plain;
+  return t(tight ? 'nav.about.tight' : 'nav.about', { distance: plain });
 }
 
 export function minutesLabel(minutes: number): string {
@@ -43,6 +46,11 @@ export function openingOf(
   record: DestinationRecord,
   minuteOfDay: number,
 ): { readonly tone: OpenTone; readonly text: string } {
+  /* No street of its own yet, but homes to visit: that is not shut. */
+  if (record.kind === 'district' && record.stage !== 'open' && districtOpen(record.place))
+    return { tone: 'open', text: t('nav.doors.open') };
+  const closed = record.kind === 'district' ? closedWords(record.place) : null;
+  if (closed !== null) return { tone: 'listed', text: closed.word };
   if (record.stage === 'planned' || record.stage === 'built')
     return { tone: 'listed', text: stageWord(record.stage) };
   if (record.stage === 'locked') return { tone: 'shut', text: stageWord(record.stage) };

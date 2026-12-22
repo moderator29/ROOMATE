@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { MERIDIAN_SQUARE, QUAY_WALK, SEED_DISTRICT, TOWER_QUAY } from '@roomate/content';
 import { recordOf } from './registry.ts';
 import { reachable, targetFor } from './travelWorld.ts';
-import { openInside } from './ui/PlacePanel.tsx';
+import { openInside } from './ui/PlaceCard.tsx';
 
 describe('a district on the map', () => {
   it('lists what is open inside Tower Quay, and nothing it cannot deliver', () => {

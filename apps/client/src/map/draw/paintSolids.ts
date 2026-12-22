@@ -6,7 +6,8 @@
  * there are pixels to draw them in, and not before.
  */
 
-import { MAP_DAY, MAP_NIGHT, fade, mix, type MapPalette } from './colours.ts';
+import { WIND } from '@roomate/content';
+import { MAP_DAY, MAP_NIGHT, fade, mix, roomsLit, type MapPalette } from './colours.ts';
 import { nearness, screenX, screenY, type MapFrame, type Projector } from './projection.ts';
 import { rollFrom } from './shapes.ts';
 import type { CityDrawing, CityPoint, DrawnSolid, DrawnTree } from './types.ts';
@@ -29,12 +30,14 @@ const farness = (scale: number): number => clamp((1.3 - scale) / 0.9, 0, 1);
 export function liftOf(scale: number): (metres: number) => number {
   const far = farness(scale);
   const low = 1 + far * 0.7;
-  const cap = 26 + far * 74;
+  /* In a street a tower stops at about its podium; from a district on it is a tower again. */
+  const near = clamp((scale - 1.7) / 1.6, 0, 1);
+  const cap = 26 - near * 15 + far * 74;
   return (metres) => {
     const first = Math.min(metres, 16) * low;
     const rest = Math.max(0, metres - 16) * 0.62;
     const full = first + rest;
-    return full < cap ? full : cap + Math.log1p((full - cap) / 12) * 3;
+    return full < cap ? full : cap + Math.log1p((full - cap) / 12) * (3 - near * 1.6);
   };
 }
 
@@ -104,8 +107,20 @@ function cornersOf(b: Placed): readonly CityPoint[] {
 
 /* ---------- Shadows ---------- */
 
-/** Metres a shadow runs east and south for each metre of height: a mid-morning sun. */
-const SHADOW = { x: 0.52, z: 0.2, most: 34 } as const;
+/**
+ * One sun for the whole map, low in the west-north-west. Metres a shadow runs
+ * east and south for each metre of height: long, and longer in winter.
+ */
+const SUN_RUN = {
+  summer: { x: 0.74, z: 0.26, most: 46 },
+  winter: { x: 1.12, z: 0.38, most: 58 },
+} as const;
+
+/** Which way the prevailing wind comes from, as a step on the ground. */
+const WIND_FROM = {
+  x: Math.sin((WIND.prevailingBearingDeg * Math.PI) / 180),
+  z: -Math.cos((WIND.prevailingBearingDeg * Math.PI) / 180),
+} as const;
 
 /** The outline round a set of points, always wound the same way. */
 function hull(points: readonly CityPoint[]): readonly CityPoint[] {
@@ -136,13 +151,14 @@ function paintShadows(
   trees: readonly DrawnTree[],
   palette: MapPalette,
 ): void {
+  const run = SUN_RUN[palette.light.season];
   ctx.beginPath();
   for (const b of solids) {
-    const from = Math.min(b.foot, SHADOW.most);
-    const to = Math.min(b.top, SHADOW.most);
+    const from = Math.min(b.foot, run.most);
+    const to = Math.min(b.top, run.most);
     const corners = cornersOf(b);
     const cast = (h: number): CityPoint[] =>
-      corners.map((c) => ({ x: c.x + h * SHADOW.x, z: c.z + h * SHADOW.z }));
+      corners.map((c) => ({ x: c.x + h * run.x, z: c.z + h * run.z }));
     hull([...cast(from), ...cast(to)]).forEach((point, k) => {
       const x = screenX(p, point.x, point.z);
       const y = screenY(p, point.x, point.z);
@@ -202,7 +218,7 @@ function wallsOf(p: Projector, b: Placed): readonly Wall[] {
 /** How a wall takes the light: bright facing the left of the screen, dim facing the right. */
 function shadeOf(p: Projector, nx: number, nz: number): number {
   const across = nx * p.cos - nz * p.sin;
-  return clamp(0.9 - across * 0.24, 0.62, 1.12);
+  return clamp(0.88 - across * 0.34, 0.5, 1.16);
 }
 
 /** Draws in a wall's own metres: x along it from its left end, y up from its foot. */
@@ -246,7 +262,8 @@ function paintWindows(
   const w = stepX * (glass ? 0.76 : 0.5);
   const h = stepY * (glass ? 0.62 : 0.54);
   const { night } = palette.light;
-  const share = night * (glass ? 0.42 : 0.5);
+  /* Winter days are short: a few rooms have their lamps on at noon. */
+  const share = roomsLit(palette.light) * (glass ? 0.86 : 1);
   const lights = new Path2D();
   const panes = new Path2D();
   for (let r = 0; r < rows; r += 1) {
@@ -265,6 +282,20 @@ function paintWindows(
     ctx.fillStyle = MAP_NIGHT.window;
     ctx.fill(lights);
   }
+}
+
+/** A house somebody is home in: one or two warm windows, in the evening more than at noon. */
+function paintHomeLights(ctx: Ink, p: Projector, wall: Wall, b: Placed, palette: MapPalette): void {
+  const roll = rollFrom(`${b.solid.id}${wall.front ? 'f' : 's'}`);
+  if (roll() > roomsLit(palette.light)) return;
+  const count = wall.length > 12 ? 3 : 2;
+  const w = Math.max(1.5, 1.1 / p.view.scale);
+  const h = Math.max(1.7, 1.15 / Math.max(p.rise, 0.01));
+  onWall(ctx, p, wall, b.foot, () => {
+    ctx.fillStyle = MAP_NIGHT.window;
+    for (let k = 0; k < count; k += 1)
+      if (roll() < 0.6) ctx.fillRect((wall.length / count) * (k + 0.5) - w / 2, 1.2, w, h);
+  });
 }
 
 const SHOP_M = 3.5;
@@ -346,11 +377,30 @@ function wallColour(b: Placed, accent: string | undefined): string {
   return accent === undefined ? '#e9e4d8' : mix('#f3eee3', accent, 0.22);
 }
 
-function roofColour(b: Placed, accent: string | undefined): string {
-  if (b.solid.state !== 'planned') return b.solid.roof;
-  return accent === undefined
-    ? '#ffffff'
-    : mix('#ffffff', accent, b.solid.shape === 'gable' ? 0.42 : 0.12);
+/**
+ * Snow on a flat roof: a shaded drift inside its edge and a lit one on it, so
+ * a rim of the roof's own colour still says which building it is.
+ */
+function snowCap(ctx: Ink, p: Projector, b: Placed, palette: MapPalette): void {
+  const { tokens } = palette;
+  const px = Math.min(b.width, b.depth) * p.view.scale;
+  const rim = clamp(px * 0.16, 0.9, 2.8) / p.view.scale;
+  const lay = (by: number, colour: string): void => {
+    polygon(
+      ctx,
+      p,
+      cornersOf(inset(b, by)).map((c) => ({ ...c, up: b.top })),
+      colour,
+    );
+  };
+  lay(rim, tokens.snowShade);
+  if (px > 7) lay(rim + 0.9 / p.view.scale, tokens.snow);
+  else lay(rim, tokens.snow);
+}
+
+/** A sketch's roof is its district's own, a shade paler than anything that is built. */
+function roofColour(b: Placed): string {
+  return b.solid.state === 'planned' ? mix(b.solid.roof, '#ffffff', 0.12) : b.solid.roof;
 }
 
 function paintWalls(
@@ -375,6 +425,10 @@ function paintWalls(
       colour,
     );
     if (b.solid.state === 'planned') continue;
+    if (b.solid.state === 'scenery') {
+      paintHomeLights(ctx, p, side, b, palette);
+      continue;
+    }
     const shop = b.solid.shop !== null && side.front && SHOP_M * p.rise > 2.6 ? SHOP_M : 0.6;
     const height = eaves - b.foot - shop - 0.5;
     if (height > 1.5) {
@@ -392,21 +446,24 @@ function inset(b: Placed, by: number): Placed {
 
 function paintBox(ctx: Ink, p: Projector, b: Placed, palette: MapPalette, accent?: string): void {
   paintWalls(ctx, p, b, palette, wallColour(b, accent), b.top);
-  const roof = roofColour(b, accent);
+  const roof = roofColour(b);
   polygon(
     ctx,
     p,
     cornersOf(b).map((c) => ({ ...c, up: b.top })),
     palette.lit(roof, 1.1),
   );
+  if (palette.snowy) snowCap(ctx, p, b, palette);
   if (Math.min(b.width, b.depth) * p.view.scale < 9) return;
-  const lip = clamp(1.4 / p.view.scale, 0.5, 1.1);
-  polygon(
-    ctx,
-    p,
-    cornersOf(inset(b, lip)).map((c) => ({ ...c, up: b.top })),
-    palette.lit(roof, 0.93),
-  );
+  if (!palette.snowy) {
+    const lip = clamp(1.4 / p.view.scale, 0.5, 1.1);
+    polygon(
+      ctx,
+      p,
+      cornersOf(inset(b, lip)).map((c) => ({ ...c, up: b.top })),
+      palette.lit(roof, 0.93),
+    );
+  }
   if (b.solid.state === 'planned' || b.solid.floors < 2) return;
   const roll = rollFrom(`roof:${b.solid.id}`);
   const plant: Placed = {
@@ -435,7 +492,7 @@ function paintBox(ctx: Ink, p: Projector, b: Placed, palette: MapPalette, accent
     ctx,
     p,
     cornersOf(plant).map((c) => ({ ...c, up: plant.top })),
-    palette.lit(roof, 1.04),
+    palette.snowy ? palette.tokens.snow : palette.lit(roof, 1.04),
   );
 }
 
@@ -474,7 +531,7 @@ function paintVault(
     const ring = Array.from({ length: steps + 1 }, (_, k) => at(k / steps, end));
     polygon(ctx, p, ring, palette.lit(wall, shadeOf(p, rx * end, rz * end)));
   }
-  const roof = roofColour(b, accent);
+  const roof = roofColour(b);
   const strips = Array.from({ length: steps }, (_, k) => k);
   /* The far side first, so the near slope lies over it. */
   if (nx * p.sin + nz * p.cos < 0) strips.reverse();
@@ -485,6 +542,19 @@ function paintVault(
     const shade =
       1.05 - (nx * p.cos - nz * p.sin) * side * 0.2 - (nx * p.sin + nz * p.cos) * side * 0.06;
     polygon(ctx, p, [at(t0, -1), at(t0, 1), at(t1, 1), at(t1, -1)], palette.lit(roof, shade));
+    if (!palette.snowy) continue;
+    /* The city's own wind has swept the slope that faces it: it keeps a drift along the ridge. */
+    const swept = (nx * WIND_FROM.x + nz * WIND_FROM.z) * side > 0;
+    const lies = swept ? 0.3 : 0.86;
+    const s0 = t0 < 0.5 ? Math.max(t0, 0.5 - 0.5 * lies) : t0;
+    const s1 = t0 < 0.5 ? t1 : Math.min(t1, 0.5 + 0.5 * lies);
+    if (s1 <= s0) continue;
+    polygon(
+      ctx,
+      p,
+      [at(s0, -1), at(s0, 1), at(s1, 1), at(s1, -1)],
+      swept ? palette.tokens.snow : palette.tokens.snowShade,
+    );
   }
 }
 
@@ -509,7 +579,7 @@ function paintRound(ctx: Ink, p: Projector, b: Placed, palette: MapPalette, acce
     ctx.closePath();
     ctx.fill();
   }
-  ctx.fillStyle = palette.lit(roofColour(b, accent), 1.06);
+  ctx.fillStyle = palette.snowy ? palette.tokens.snow : palette.lit(roofColour(b), 1.06);
   ctx.beginPath();
   if (b.solid.shape === 'drum') ctx.ellipse(x, top, r, r * squash, 0, 0, Math.PI * 2);
   else {
@@ -548,7 +618,7 @@ function paintTree(ctx: Ink, p: Projector, tree: DrawnTree, palette: MapPalette)
   const ground = screenY(p, tree.x, tree.z);
   const tall = tree.kind === 'tall';
   const y = ground - r * (tall ? 1.7 : 1.15) * Math.sin(p.view.tilt) * 1.3;
-  const dark = mix(tall ? tokens.treeTall : tokens.tree, tokens.treeLight, tree.tone * 0.4);
+  const dark = mix(tall ? tokens.treeTall : tokens.tree, tokens.treeLight, tree.tone * 0.55);
   if (r > 7) {
     ctx.strokeStyle = palette.lit('#7a5b40', 0.9);
     ctx.lineWidth = r * 0.2;
@@ -562,7 +632,7 @@ function paintTree(ctx: Ink, p: Projector, tree: DrawnTree, palette: MapPalette)
   ctx.ellipse(x, y, r * (tall ? 0.72 : 1), r * (tall ? 1.35 : 0.94), 0, 0, Math.PI * 2);
   ctx.fill();
   if (r < 2) return;
-  ctx.fillStyle = mix(dark, tokens.treeLight, 0.75);
+  ctx.fillStyle = palette.snowy ? tokens.snow : mix(dark, tokens.treeLight, 0.75);
   ctx.beginPath();
   ctx.ellipse(
     x - r * 0.26,

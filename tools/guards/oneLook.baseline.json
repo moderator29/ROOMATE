@@ -41,11 +41,6 @@
     "glass": 1,
     "uppercase": 1
   },
-  "map": {
-    "letterspacing": 1,
-    "glass": 3,
-    "gradient": 1
-  },
   "motto": {
     "uppercase": 1,
     "letterspacing": 3,

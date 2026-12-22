@@ -293,7 +293,7 @@ const MORNING_FREELOADER: readonly Blocking[] = [
   {
     from: GIVES_UP,
     to: CAT + 2.2,
-    path: [QUEUE_3, [9.0, 4.6], [6.5, 4.75], [5.6, 4.6], SOFA],
+    path: [QUEUE_3, [9.0, 4.6], [6.5, 4.6], [5.75, 4.6], [5.75, 3.2], [4.4, 3.1]],
     expression: 'happy',
     carry: ['face-towel'],
   },
@@ -440,7 +440,7 @@ export const MORNING_LAPSE = { from: LAPSE, to: GIVES_UP - 0.4 } as const;
 
 /* ------------------------------------------------------------ evening */
 
-const BILLS_SPOT: PlanPoint = [4.2, 2.85];
+const BILLS_SPOT: PlanPoint = [4.2, 2.6];
 const GYM_SIDE: PlanPoint = [2.85, 3.55];
 const BOSS_SIDE: PlanPoint = [5.55, 3.55];
 
@@ -645,7 +645,8 @@ export const MEET_EVENING: MeetFlatSet = {
     props: [],
     fridge: [],
     dressing: [],
-    struck: CEILING_FIXTURES,
+    /* The coffee table is pushed out of it: five of them will not fit round it. */
+    struck: [...CEILING_FIXTURES, 'coffee-table', 'books-coffee', 'mug-coffee', 'bowl-coffee'],
     camera: framed(EVENING_CAMERA),
     cues: [{ at: CAT_SPOT + 0.6, sound: 'stingDouble' }],
     witness: { at: [3.75, 0.45, 3.95], clip: 'loaf', watches: 'freeloader', from: CAT_SPOT - 0.6 },

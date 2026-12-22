@@ -54,7 +54,7 @@ function RemoteRaccoonView({
 
   return (
     <>
-      <CharacterRig characterId={raccoon.characterId} motion={motion} />
+      <CharacterRig characterId={raccoon.characterId} motion={motion} makesWay />
       <Nameplate
         motion={motion}
         name={raccoon.name}

@@ -37,7 +37,8 @@ import {
   type StageDirection,
   type StageMark,
 } from '@roomate/content';
-import { keepApart, stepAside, type ApartPlan } from '@roomate/sim';
+import { pathFinder } from '../directed/roundTheFurniture.ts';
+import { keepApart, stageFloor, stepAside, type ApartPlan } from '@roomate/sim';
 
 /** How long a turn on the spot takes. */
 const TURN_MS = 380;
@@ -257,15 +258,19 @@ function spotKey(spot: Spot): string {
 /**
  * A scene's directions, blocked onto a flat. `script` gives the cast's
  * opening places, the marks and the entrances; `flat` the furniture any
- * place the marks do not name is found by.
+ * place the marks do not name is found by, and that walks go round; null out of doors,
+ * where `floor` says what there is to stand on.
  */
 export function blockScene(
   directions: readonly StageDirection[],
   script: Pick<SceneScriptDef, 'cast' | 'marks' | 'entrances'>,
-  flat: Pick<ApartmentDef, 'objects' | 'rooms'>,
+  flat: ApartmentDef | null,
   endMs: number,
   slipSlideM: number = SLIP_SLIDE_M,
+  floor: Floor | undefined = flat === null ? undefined : stageFloor(flat),
 ): Blocking {
+  const { objects, rooms } = flat ?? { objects: [], rooms: [] };
+  const round = flat === null ? null : pathFinder(flat);
   const tracks = new Map<string, ActorTrack>();
   /* Where each actor will be once the walk they are on ends. */
   const placed = new Map<string, Point>();
@@ -307,19 +312,19 @@ export function blockScene(
 
   const furniture = (spot: Spot): Point | null => {
     if (spot.kind === 'object') {
-      const o = flat.objects.find((obj) => obj.kind === spot.objectKind);
+      const o = objects.find((obj) => obj.kind === spot.objectKind);
       return o === undefined ? null : [o.x, o.z];
     }
     if (spot.kind === 'objectId') {
-      const o = flat.objects.find((obj) => obj.id === spot.id);
+      const o = objects.find((obj) => obj.id === spot.id);
       return o === undefined ? null : [o.x, o.z];
     }
     if (spot.kind === 'room') {
-      const r = flat.rooms.find((room) => room.id === spot.room);
+      const r = rooms.find((room) => room.id === spot.room);
       return r === undefined ? null : [(r.x[0] + r.x[1]) / 2, (r.z[0] + r.z[1]) / 2];
     }
     if (spot.kind === 'door') {
-      const o = flat.objects.find((obj) => obj.kind === 'door');
+      const o = objects.find((obj) => obj.kind === 'door');
       return o === undefined ? null : [o.x, o.z];
     }
     return placed.get(spot.id) ?? null;
@@ -347,7 +352,8 @@ export function blockScene(
     to: StageMark,
     slide = false,
   ): void => {
-    const path: Point[] = [from, ...(to.via ?? []), [to.x, to.z]];
+    const marks: readonly Point[] = [from, ...(to.via ?? []), [to.x, to.z]];
+    const path = round === null || slide ? marks : round(marks);
     const length = pathLength(path);
     track.legs.push({ t0: d.atMs, t1: d.atMs + d.ms, path, length, slide });
     if (!slide) track.turns.push({ at: d.atMs + d.ms, facing: to.facingDeg * DEG });
@@ -385,9 +391,9 @@ export function blockScene(
     if (spot.kind === 'actor') return { kind: 'face', who: spot.id };
     const o =
       spot.kind === 'object'
-        ? flat.objects.find((obj) => obj.kind === spot.objectKind)
+        ? objects.find((obj) => obj.kind === spot.objectKind)
         : spot.kind === 'objectId'
-          ? flat.objects.find((obj) => obj.id === spot.id)
+          ? objects.find((obj) => obj.id === spot.id)
           : undefined;
     if (o === undefined) return null;
     return { kind: 'floor', x: o.x, y: (o.elevation ?? 0) + o.height, z: o.z };
@@ -583,7 +589,7 @@ export function blockScene(
   return {
     endMs,
     actors,
-    apart: apartIn(actors, endMs),
+    apart: apartIn(actors, endMs, floor),
     bubbles: bubbles.map((b) => {
       /* A speaker's next line takes the bubble over: no two from one mouth. */
       const next = bubbles.find((o) => o.who === b.who && o.from > b.from);
@@ -671,22 +677,33 @@ function actorAt(track: ActorTrack, t: number): ActorPose {
   };
 }
 
+/** Whether anybody can stand at a spot. */
+type Floor = (x: number, z: number) => boolean;
+
 /** Tipped this far a body is on the floor, and stays where it fell, radians. */
 const FALLEN = 0.5;
 
-function apartIn(tracks: readonly ActorTrack[], endMs: number): ApartPlan {
-  return keepApart(0, endMs / 1000, (t) =>
-    tracks
-      .map((track) => actorAt(track, t * 1000))
-      .filter((actor) => actor.onStage)
-      .map(({ id, character, x, z, facing, clip, pitch, roll }) => ({
-        id,
-        x,
-        z,
-        facing,
-        head: headRoom(character, clip, false),
-        held: Math.hypot(pitch, roll) > FALLEN,
-      })),
+function apartIn(
+  tracks: readonly ActorTrack[],
+  endMs: number,
+  floor: Floor | undefined,
+): ApartPlan {
+  return keepApart(
+    0,
+    endMs / 1000,
+    (t) =>
+      tracks
+        .map((track) => actorAt(track, t * 1000))
+        .filter((actor) => actor.onStage)
+        .map(({ id, character, x, z, facing, clip, pitch, roll }) => ({
+          id,
+          x,
+          z,
+          facing,
+          head: headRoom(character, clip, false),
+          held: Math.hypot(pitch, roll) > FALLEN,
+        })),
+    floor,
   );
 }
 

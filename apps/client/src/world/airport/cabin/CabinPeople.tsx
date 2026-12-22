@@ -22,7 +22,6 @@ import {
   cabinRowZ,
   cabinSeatX,
   cabinSitForward,
-  type CharacterBuild,
   type CharacterClip,
   type CharacterId,
   type Outfit,
@@ -100,7 +99,6 @@ export function SeatedRaccoon({
   row,
   seat,
   who,
-  build,
   worn,
   player = false,
   clip = 'seated',
@@ -110,8 +108,7 @@ export function SeatedRaccoon({
   readonly row: number;
   readonly seat: number;
   readonly who: CharacterId;
-  /** The player's own height, build and clothes; the cast wear their own. */
-  readonly build?: CharacterBuild | undefined;
+  /** The player's own clothes; the cast wear their own. */
   readonly worn?: Outfit | undefined;
   readonly player?: boolean;
   readonly clip?: CharacterClip;
@@ -128,7 +125,6 @@ export function SeatedRaccoon({
       <CharacterRig
         characterId={who}
         motion={motion}
-        build={build}
         worn={worn}
         player={player}
         carrying={holding === undefined ? undefined : [holding]}

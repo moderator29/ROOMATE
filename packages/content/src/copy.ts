@@ -1097,6 +1097,8 @@ export const SHELL_COPY = {
   'nav.paid': 'Paid',
   'nav.now': 'Now',
   'nav.day': 'Day {day}, {time}',
+  'nav.doors.open': 'Some doors open',
+  'nav.opened': '{name} is open. Go and see.',
   'nav.level.city': 'City',
   'nav.level.district': 'District',
   'nav.level.street': 'Street',

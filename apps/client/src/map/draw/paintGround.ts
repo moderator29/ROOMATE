@@ -6,6 +6,7 @@
  */
 
 import { fade, mix, type MapPalette } from './colours.ts';
+import { ROOM_PX } from './landmarks/anchors.ts';
 import { RIVER_LINE } from '@roomate/content';
 import type { MapFrame, MapView, Projector } from './projection.ts';
 import { screenX, screenY, toScreen } from './projection.ts';
@@ -373,16 +374,13 @@ export function paintGround(
   });
 }
 
-/** A picture narrower than this is a car's or a corner's: it has no room for words. */
-const NAMES_NEED_PX = 300;
-
 /** The stations that say their name: none while the districts are saying theirs. */
 export const namedStations = (
   drawing: CityDrawing,
   view: MapView,
   frame: MapFrame,
 ): CityDrawing['stations'] =>
-  freeWidth(frame) < NAMES_NEED_PX || levelOf(view, frame) === 'city' ? [] : drawing.stations;
+  freeWidth(frame) < ROOM_PX || levelOf(view, frame) === 'city' ? [] : drawing.stations;
 
 export function paintStationNames(
   ctx: Ink,

@@ -38,6 +38,7 @@ import { SIM_MINUTES_PER_SECOND, openNow, ownCarAt, vehiclesAt, whoIsIn } from '
 import { CITY_WITHIN, cityView, cornersOf, districtRecords, placeSpan } from '../cityView.ts';
 import { fitView, viewAt } from '../motion.ts';
 import { areaNames, pinPoint, placePins, signposts } from '../pinLayout.ts';
+import { openedSince } from '../lifted.ts';
 import { REGISTRY, WALK_KPH, cityOf, playerPoint, recordOf } from '../registry.ts';
 import { streetsAt, walkBetween } from '../streets.ts';
 import { useSavedPlaces } from '../saved.ts';
@@ -126,6 +127,7 @@ export function CityMap(): React.JSX.Element {
   const engineRef = useRef<MapEngine | null>(null);
   const [engine, setEngine] = useState<MapEngine | null>(null);
   const [settled, setSettled] = useState<Settled | null>(null);
+  const [opened] = useState(() => openedSince(cityDrawing().districts));
 
   /* ---------- What the sheet shows ---------- */
 
@@ -221,6 +223,7 @@ export function CityMap(): React.JSX.Element {
       frame: frameRef.current,
       palette: paletteRef.current,
       reduced,
+      opened,
       onSettle: setSettled,
     });
     engineRef.current = made;
@@ -673,6 +676,15 @@ export function CityMap(): React.JSX.Element {
           <span aria-hidden="true">{time}</span>
         </span>
       </div>
+
+      {opened.map((id) => {
+        const district = cityDrawing().districts.find((entry) => entry.id === id);
+        return district === undefined ? null : (
+          <p key={id} className={styles.news} role="status" data-testid={`opened-${id}`}>
+            {t('nav.opened', { name: district.name })}
+          </p>
+        );
+      })}
 
       <div className={styles.posts} data-map-ui>
         {posts.map((post) => (

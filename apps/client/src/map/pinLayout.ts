@@ -7,6 +7,7 @@
  * something is left off until there is room. Pure, so it is tested.
  */
 
+import { landmarkAt, landmarkPx, landmarksShown } from './draw/landmarks/anchors.ts';
 import type { CityPoint, DestinationRecord } from '@roomate/sim';
 import type { CityDrawing, DrawnDistrict } from './draw/types.ts';
 import {
@@ -147,6 +148,11 @@ export function areaNames(
     drawing.areas.some(
       (area) => area.district !== null && area.district !== id && inRing(area.ring, at.x, at.z),
     );
+  const tall = landmarkPx(view.scale);
+  const stands: readonly Box[] = landmarksShown(districts, view.scale, frame).map((district) => {
+    const foot = toScreen(p, landmarkAt(district));
+    return { x0: foot.x - tall * 0.42, x1: foot.x + tall * 0.42, y0: foot.y - tall, y1: foot.y };
+  });
   const pin = toScreen(p, you);
   const wide = frame.width >= WIDE_KEYS.from;
   const keys = wide ? WIDE_KEYS : KEYS;
@@ -181,8 +187,11 @@ export function areaNames(
           z: district.centre.z - district.size.depth / 2 - 10,
         });
         const centre = toScreen(p, district.centre);
+        /* Its landmark is what the eye finds, so its name stands right under it. */
+        const mark = toScreen(p, landmarkAt(district));
+        const below = { x: mark.x, y: mark.y + 15 };
         /* Everywhere over and round it; what each spot costs decides. */
-        const spots: ScreenPoint[] = [];
+        const spots: ScreenPoint[] = [below];
         for (let y = Math.min(head.y, centre.y) - 24; y <= foot.y + 24; y += SEARCH.y)
           for (let aside = -reach; aside <= reach; aside += SEARCH.x)
             spots.push({ x: centre.x + aside, y });
@@ -197,7 +206,8 @@ export function areaNames(
           if (taken.some((other) => overlaps(other, box))) return [];
           /* Never on a neighbour: a name belongs to the district it is nearest. */
           const at = toGround(p, on);
-          if (districts.some((other) => other !== district && closer(other, district, at)))
+          const own = spot === below;
+          if (!own && districts.some((other) => other !== district && closer(other, district, at)))
             return [];
           return [
             {
@@ -205,9 +215,10 @@ export function areaNames(
               at,
               cost:
                 under(box) * 0.4 +
-                gapTo(district, at) / 7 +
-                (astray(district.id, at) ? 9 : 0) +
-                Math.hypot(on.x - centre.x, on.y - centre.y) / 9,
+                (own ? 0 : gapTo(district, at) / 7) +
+                (!own && astray(district.id, at) ? 9 : 0) +
+                (stands.some((other) => overlaps(other, box)) ? 26 : 0) +
+                Math.hypot(on.x - below.x, on.y - below.y) / 7,
             },
           ];
         });

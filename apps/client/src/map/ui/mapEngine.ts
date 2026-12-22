@@ -15,7 +15,13 @@ import type { CityPoint } from '@roomate/sim';
 import type { MapPalette } from '../draw/colours.ts';
 import type { Box } from '../draw/shapes.ts';
 import { paintCity } from '../draw/paintCity.ts';
-import { farShare, paintEdges, paintLive, type LiveVehicle } from '../draw/paintLive.ts';
+import {
+  farShare,
+  paintEdges,
+  paintLive,
+  type LiveOptions,
+  type LiveVehicle,
+} from '../draw/paintLive.ts';
 import {
   projectorOf,
   toScreen,
@@ -52,6 +58,8 @@ const REST_MS = 90;
 const SHADE_PX = 6;
 const IDLE_FRAME_MS = 33;
 const FRAME_EASE_MS = 260;
+/** The mist waits for the map to land, then takes its time. */
+const PART = { after: 1.15, takes: 1.9 } as const;
 
 /** A page element the engine carries: where it belongs in the city. */
 export interface Carried {
@@ -99,6 +107,8 @@ export interface MapEngineOptions {
   readonly frame: MapFrame;
   readonly palette: MapPalette;
   readonly reduced: boolean;
+  /** Districts that opened since the player last looked: their mist parts once the map lands. */
+  readonly opened: readonly string[];
   /** Told when the map comes to rest, or passes into another level. */
   readonly onSettle: (settled: Settled) => void;
 }
@@ -492,7 +502,16 @@ export class MapEngine {
       seconds: reduced ? 4 : seconds,
       vehicles: this.now.vehicles(seconds),
       route: this.now.route,
+      ...this.parting(seconds),
     });
+  }
+
+  private parting(seconds: number): Pick<LiveOptions, 'parting'> {
+    const { opened, reduced, drawing } = this.options;
+    const gone = (seconds - PART.after) / PART.takes;
+    if (reduced || opened.length === 0 || gone >= 1) return {};
+    const districts = drawing.districts.filter((district) => opened.includes(district.id));
+    return { parting: { districts, gone: settleEase(Math.max(0, gone)) } };
   }
 
   private put(element: HTMLElement, at: CityPoint, p: Projector): void {

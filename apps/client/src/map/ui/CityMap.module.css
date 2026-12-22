@@ -836,3 +836,34 @@
     font-size: var(--rm-fs-small);
   }
 }
+
+/* A district that opened since the last look: said once as its mist parts, then gone. */
+.news {
+  position: absolute;
+  top: calc(var(--safe-top) + 72px);
+  left: 50%;
+  z-index: 3;
+  margin: 0;
+  padding: var(--rm-sp-3) var(--rm-sp-4);
+  border-radius: 999px;
+  background: var(--rm-surface);
+  color: var(--rm-text);
+  font-weight: var(--rm-fw-strong);
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-50%);
+  animation: news 6s var(--rm-ease-out) 1.4s both;
+  pointer-events: none;
+}
+
+@keyframes news {
+  0%,
+  100% {
+    opacity: 0;
+  }
+
+  6%,
+  88% {
+    opacity: 1;
+  }
+}

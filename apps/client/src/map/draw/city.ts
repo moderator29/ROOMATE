@@ -38,6 +38,11 @@ const kitOf = (id: string) => KIT_DISTRICTS.find((entry) => entry.id === id);
 function build(): CityDrawing {
   const ROADS = cityRoads();
 
+  const openPlaces = REGISTRY.records.filter(
+    (record) => record.source === 'place' && record.stage === 'open' && record.kind !== 'district',
+  );
+  const openDistricts = new Set(openPlaces.map((record) => record.district));
+
   /** Every district the place tree has in this city, open or listed. */
   const DISTRICTS: readonly DrawnDistrict[] = REGISTRY.records
     .filter((record) => record.kind === 'district' && record.city === SEED_CITY)
@@ -57,17 +62,14 @@ function build(): CityDrawing {
           centre: record.point,
           size,
           ring: roundedBox(boxOf(record.point.x, record.point.z, size.width, size.depth), 24),
-          state: record.status === 'open' ? 'open' : 'planned',
+          /* Open if any door in it is: Larkhill has homes to visit and no street yet. */
+          state: openDistricts.has(record.place) ? 'open' : 'planned',
           source: kit === undefined ? 'layout' : 'kit',
         },
       ];
     });
 
   /* ---------- What a sketch must keep clear of ---------- */
-
-  const openPlaces = REGISTRY.records.filter(
-    (record) => record.source === 'place' && record.stage === 'open' && record.kind !== 'district',
-  );
 
   const clearFor =
     (own: string | null): Clear =>

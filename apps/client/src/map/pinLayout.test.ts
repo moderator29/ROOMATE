@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { landmarkAt } from './draw/landmarks/anchors.ts';
 import { cityDrawing } from './draw/city.ts';
 import { projectorOf, toScreen } from './draw/projection.ts';
 import { fitView, viewAt } from './motion.ts';
@@ -42,6 +43,12 @@ describe('names on the city view', () => {
         Math.max(0, Math.abs(at.z - d.centre.z) - d.size.depth / 2),
       );
     for (const { district, at } of names) {
+      /* Right under its own landmark a name can only be that landmark's. */
+      const spot = toScreen(p, at);
+      const behind = Math.abs(spot.x - you.x) < 30 && spot.y > you.y - 50 && spot.y < you.y;
+      expect(behind, district.name).toBe(false);
+      const foot = toScreen(p, landmarkAt(district));
+      if (Math.hypot(spot.x - foot.x, spot.y - foot.y) < 60 && spot.y > foot.y) continue;
       const own = outside(district, at);
       const apart = DISTRICTS.filter(
         (other) =>
@@ -52,9 +59,6 @@ describe('names on the city view', () => {
       );
       for (const other of apart)
         expect(outside(other, at), `${district.name} on ${other.name}`).toBeGreaterThanOrEqual(own);
-      const on = toScreen(p, at);
-      const behind = Math.abs(on.x - you.x) < 30 && on.y > you.y - 50 && on.y < you.y;
-      expect(behind, district.name).toBe(false);
     }
   });
 

@@ -14,6 +14,16 @@ import { reachable, targetFor } from './travelWorld.ts';
 
 export type DistrictEntry = 'street' | 'rooms' | 'shut';
 
+/** Whether any door in a district can be gone through, by its whole address. */
+export const districtOpen = (place: string): boolean =>
+  REGISTRY.records.some(
+    (record) =>
+      record.source === 'place' &&
+      record.kind !== 'district' &&
+      record.district === place &&
+      record.stage === 'open',
+  );
+
 export function districtEntry(id: string): DistrictEntry {
   const place = `${SEED_CITY}/${id}`;
   const target = targetFor(place);

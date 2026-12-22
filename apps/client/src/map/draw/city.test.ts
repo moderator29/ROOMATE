@@ -3,6 +3,7 @@
  * either somewhere a player can go today, or is marked as not open.
  */
 
+import { districtEntry } from '../entry.ts';
 import { describe, expect, it } from 'vitest';
 import {
   RIVERSIDE_BOUNDS,
@@ -11,7 +12,7 @@ import {
   TOWER_QUAY_PLOTS,
 } from '@roomate/content';
 import { MARKET_ROW_LAYOUT } from '../../world/marketRowLayout.ts';
-import { REGISTRY, recordOf } from '../registry.ts';
+import { REGISTRY } from '../registry.ts';
 import { reachable } from '../travelWorld.ts';
 import { cityDrawing } from './city.ts';
 import { KIT_DISTRICTS } from './kitDistricts.ts';
@@ -28,7 +29,7 @@ describe('the city drawing', () => {
     for (const plot of RIVERSIDE_DISTRICTS) {
       const drawn = drawing.districts.find((district) => district.id === plot.id);
       expect(drawn, plot.id).toBeDefined();
-      const open = recordOf(`mainland/riverside/${plot.id}`)?.status === 'open';
+      const open = districtEntry(plot.id) !== 'shut';
       expect(drawn?.state, plot.id).toBe(open ? 'open' : 'planned');
     }
   });

@@ -4,6 +4,8 @@
  * river, and the day's own sky.
  */
 
+import { paintVeil } from './veil.ts';
+import type { DrawnDistrict } from './types.ts';
 import type { CityPoint } from '@roomate/sim';
 import { fade, type MapPalette } from './colours.ts';
 import { RIVER_LINE } from '@roomate/content';
@@ -28,6 +30,8 @@ export interface LiveOptions {
   readonly seconds: number;
   readonly vehicles: readonly LiveVehicle[];
   readonly route: readonly CityPoint[] | null;
+  /** Districts whose mist is parting, and how far it has gone, 0 to 1. */
+  readonly parting?: { readonly districts: readonly DrawnDistrict[]; readonly gone: number };
 }
 
 const clamp01 = (value: number): number => Math.max(0, Math.min(1, value));
@@ -236,6 +240,8 @@ export function paintLive(ctx: Ink, options: LiveOptions): void {
   paintGlints(ctx, options);
   paintRoute(ctx, options);
   paintVehicles(ctx, options);
+  for (const district of options.parting?.districts ?? [])
+    paintVeil(ctx, options.p, district, options.palette, options.parting?.gone ?? 1);
   paintClouds(ctx, options);
   paintSnowfall(ctx, options);
   paintRain(ctx, options);

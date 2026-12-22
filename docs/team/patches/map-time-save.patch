@@ -1,0 +1,51 @@
+diff --git a/apps/client/src/state/oneClock.test.ts b/apps/client/src/state/oneClock.test.ts
+--- a/apps/client/src/state/oneClock.test.ts
++++ b/apps/client/src/state/oneClock.test.ts
+@@ -80,6 +80,21 @@
+     leave();
+   });
+ 
++  it('keeps who he has met and the days he was fed while the map lives the hours', () => {
++    writeFlatSave({
++      clock: NOON,
++      needs: createNeeds(),
++      household: createHousehold(),
++      met: ['boss', 'freeloader'],
++      daysFed: 4,
++    });
++    watch(10);
++    endWatch();
++    expect(readFlatSave()?.clock.minuteOfDay).toBeCloseTo(NOON.minuteOfDay + 10, 1);
++    expect(readFlatSave()?.met).toEqual(expect.arrayContaining(['boss', 'freeloader']));
++    expect(readFlatSave()?.daysFed).toBe(4);
++  });
++
+   it('wakes on the saved day after a reload, and begins no first day by itself', () => {
+     writeFlatSave({ clock: NOON, needs: createNeeds(), household: createHousehold() });
+     useGameStore.getState().patch({ clock: { day: 1, minuteOfDay: 0 } });
+diff --git a/apps/client/src/state/oneClock.ts b/apps/client/src/state/oneClock.ts
+--- a/apps/client/src/state/oneClock.ts
++++ b/apps/client/src/state/oneClock.ts
+@@ -52,9 +52,19 @@
+ function write(): void {
+   sinceSave = 0;
+   const { clock, household, needs } = useGameStore.getState();
+-  /* The flat's comedy memory rides in the same save, and stays in it. */
+-  const comedy = useComedy.getState().soloFlat ?? readFlatSave()?.comedy;
+-  writeFlatSave({ clock, household, needs, ...(comedy === undefined ? {} : { comedy }) });
++  /*
++   * The map lives the hours and nothing else. Who he has met, the days he has
++   * been fed and the flat's comedy ride in the same save, and stay in it.
++   */
++  const saved = readFlatSave();
++  const comedy = useComedy.getState().soloFlat ?? saved?.comedy;
++  writeFlatSave({
++    ...saved,
++    clock,
++    household,
++    needs,
++    ...(comedy === undefined ? {} : { comedy }),
++  });
+ }
+ 
+ /** Spends sim minutes on the day: his needs, the flat's dirt and rent, and the hour. */

@@ -22,7 +22,6 @@ export interface DocSection {
 }
 
 export interface DocContent {
-  readonly kicker: string;
   readonly title: string;
   readonly intro: string;
   /** Shown as "Last updated"; the date this text was last changed. */
@@ -50,15 +49,17 @@ export const DOC_TEXT = {
   back: 'Back to the landing',
   play: 'Play now',
   related: 'Read next',
+  ask: 'Ask it something',
+  askHint: 'rent, shower, friends',
+  askNothing: 'Nothing on that. Try one word.',
 } as const;
 
 const GUIDE: DocContent = {
-  kicker: 'How to play',
   title: 'Living with raccoons: a guide.',
   intro:
     'Everything you need for your first week in Flat 3B: how to move, how to stay fed and sane, how to pay the rent and how to get out into the city.',
-  updated: '16 December 2026',
-  updatedIso: '2026-12-16',
+  updated: '21 December 2026',
+  updatedIso: '2026-12-21',
   draft: false,
   sections: [
     {
@@ -142,7 +143,7 @@ const GUIDE: DocContent = {
           'Travel: walk, drive, take the train, or check in at the airport and fly.',
           'Weather: it snows in winter, and sometimes sleets. Dress for it.',
         ),
-        p('Places still being built are marked In development on the landing page.'),
+        p('Places still being built are marked “In the works” on the landing page.'),
       ],
     },
     {
@@ -170,7 +171,6 @@ const GUIDE: DocContent = {
 };
 
 const RULES: DocContent = {
-  kicker: 'Community rules',
   title: 'Be a good roommate.',
   intro:
     'ROOMATE is a game about living with other people. These rules keep it funny for everyone, including the person on the other side of the screen.',
@@ -227,7 +227,6 @@ const RULES: DocContent = {
 };
 
 const PRIVACY: DocContent = {
-  kicker: 'Privacy policy',
   title: 'What we keep, and why.',
   intro:
     'A plain account of the information ROOMATE handles, written from what the game actually does.',
@@ -333,7 +332,6 @@ const PRIVACY: DocContent = {
 };
 
 const TERMS: DocContent = {
-  kicker: 'Terms of service',
   title: 'The tenancy agreement.',
   intro: 'The terms for playing ROOMATE. Shorter than a real lease, and with fewer raccoons in it.',
   updated: '16 December 2026',

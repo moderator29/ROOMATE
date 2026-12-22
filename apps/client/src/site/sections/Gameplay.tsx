@@ -1,142 +1,158 @@
 /**
- * Gameplay: short loops captured from the running game (no trailer cuts),
- * one large with its title and a strip of the others to pick from. The
- * clips are muted, load only once the section is reached and play only
- * while it is on screen; reduced motion shows the posters until asked.
+ * The game, running: a reel of loops captured from it, edge to edge. The
+ * frame in the middle plays, the ones beside it hold still. Each clip is
+ * asked for only when its frame reaches the middle, and with reduced motion
+ * nothing plays until the key is pressed.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { cx } from '../../ui/cx.ts';
-import { Maximize2, Pause, Play } from '../../ui/icons/site.ts';
+import { ChevronLeft, ChevronRight, Pause, Play } from '../../ui/icons/site.ts';
+import { vars } from '../../ui/style.ts';
 import { GAMEPLAY } from '../copy/sections.ts';
-import { useInView } from '../useInView.ts';
+import { lessMotion } from '../day/useScene.ts';
 import { SectionHead } from './SectionHead.tsx';
 import shared from './sections.module.css';
+import screen from './screen.module.css';
 import styles from './gameplay.module.css';
 
-const CLIPS = '/media/clips';
-
-function stillWanted(): boolean {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
+const REEL = '/media/reel';
+/** The frame in the middle to begin with, so the strip runs off both sides. */
+const START = 1;
 
 export function Gameplay(): React.JSX.Element {
-  const [ref, seen] = useInView<HTMLDivElement>('200px 0px 200px 0px');
-  const [chosen, setChosen] = useState<string>(GAMEPLAY.clips[0]?.id ?? '');
-  const [playing, setPlaying] = useState(false);
-  const video = useRef<HTMLVideoElement>(null);
-  const clip = GAMEPLAY.clips.find((c) => c.id === chosen) ?? GAMEPLAY.clips[0];
+  const strip = useRef<HTMLOListElement>(null);
+  const [middle, setMiddle] = useState(START);
+  const [onScreen, setOnScreen] = useState(false);
+  const [wanted, setWanted] = useState(() => !lessMotion());
+  const running = wanted && onScreen;
+  const now = GAMEPLAY.clips[middle];
 
-  /* Plays while on screen, unless the visitor asked for stillness. */
+  useLayoutEffect(() => {
+    const node = strip.current;
+    const one = node?.children[START];
+    if (node !== null && one instanceof HTMLElement)
+      node.scrollLeft = one.offsetLeft - (node.clientWidth - one.offsetWidth) / 2;
+  }, []);
+
   useEffect(() => {
-    const node = video.current;
-    if (node === null || !seen) return;
-    if (stillWanted()) return;
-    const watch = new IntersectionObserver(([entry]) => {
-      if (entry?.isIntersecting === true) {
-        void node.play().then(
-          () => {
-            setPlaying(true);
-          },
-          () => {
-            setPlaying(false);
-          },
-        );
-      } else {
-        node.pause();
-        setPlaying(false);
-      }
-    });
+    const node = strip.current;
+    if (node === null) return;
+    const watch = new IntersectionObserver(
+      ([entry]) => {
+        setOnScreen(entry?.isIntersecting === true);
+      },
+      { threshold: 0.35 },
+    );
     watch.observe(node);
     return () => {
       watch.disconnect();
     };
-  }, [seen, chosen]);
+  }, []);
 
-  const toggle = (): void => {
-    const node = video.current;
-    if (node === null) return;
-    if (node.paused) {
-      void node.play().then(() => {
-        setPlaying(true);
-      });
-    } else {
-      node.pause();
-      setPlaying(false);
-    }
+  useEffect(() => {
+    strip.current?.querySelectorAll('video').forEach((video, index) => {
+      if (running && index === middle) {
+        /* A browser that will not play it leaves the first frame up. */
+        void video.play().catch(() => undefined);
+      } else video.pause();
+    });
+  }, [running, middle]);
+
+  const read = (): void => {
+    const node = strip.current;
+    const one = node?.children[0];
+    if (node === null || !(one instanceof HTMLElement)) return;
+    const second = node.children[1];
+    const stride = second instanceof HTMLElement ? second.offsetLeft - one.offsetLeft : 1;
+    setMiddle(
+      Math.min(GAMEPLAY.clips.length - 1, Math.max(0, Math.round(node.scrollLeft / stride))),
+    );
   };
 
-  const full = (): void => {
-    void video.current?.requestFullscreen?.();
+  const show = (index: number): void => {
+    const node = strip.current;
+    const one = node?.children[index];
+    if (node === null || !(one instanceof HTMLElement)) return;
+    node.scrollTo({
+      left: one.offsetLeft - (node.clientWidth - one.offsetWidth) / 2,
+      behavior: lessMotion() ? 'auto' : 'smooth',
+    });
   };
 
-  if (clip === undefined) return <></>;
   return (
-    <section id="s-gameplay" className={shared.section} aria-labelledby="gameplay-title">
-      <div className={shared.inner}>
-        <SectionHead id="gameplay-title" title={GAMEPLAY.title} lede={GAMEPLAY.lede} />
-        <div ref={ref} className={styles.player}>
-          <div className={styles.screen}>
-            <video
-              key={clip.id}
-              ref={video}
-              className={styles.video}
-              poster={`${CLIPS}/${clip.id}.webp`}
-              src={seen ? `${CLIPS}/${clip.id}.mp4` : undefined}
-              muted
-              loop
-              playsInline
-              preload="none"
-              aria-label={clip.title}
-            />
-            <span className={styles.scan} aria-hidden="true" />
-            <div className={styles.caption} key={`caption-${clip.id}`}>
-              <span className={styles.tag}>{clip.tag}</span>
-              <h3 className={styles.clipTitle}>{clip.title}</h3>
-              <p className={styles.clipLine}>{clip.line}</p>
-            </div>
-            <div className={styles.controls}>
-              <button
-                type="button"
-                className={styles.control}
-                onClick={toggle}
-                aria-label={playing ? GAMEPLAY.pause : GAMEPLAY.play}
-                data-testid="site-clip-toggle"
-              >
-                {playing ? <Pause size={18} /> : <Play size={18} />}
-              </button>
-              <button
-                type="button"
-                className={styles.control}
-                onClick={full}
-                aria-label={GAMEPLAY.full}
-              >
-                <Maximize2 size={18} />
-              </button>
-            </div>
-          </div>
-
-          <ul className={styles.strip}>
-            {GAMEPLAY.clips.map((item, index) => (
-              <li key={item.id} style={{ '--i': index } as React.CSSProperties}>
-                <button
-                  type="button"
-                  className={cx(styles.thumb, item.id === chosen && styles.thumbOn)}
-                  aria-pressed={item.id === chosen}
-                  onClick={() => {
-                    setChosen(item.id);
-                  }}
-                  data-testid={`site-clip-${item.id}`}
-                >
-                  <img src={`${CLIPS}/${item.id}.webp`} alt="" loading="lazy" />
-                  <span className={styles.thumbText}>
-                    <span className={styles.thumbTag}>{item.tag}</span>
-                    {item.title}
-                  </span>
-                </button>
+    <section
+      id="s-gameplay"
+      className={cx(shared.section, shared.plaster, styles.reel)}
+      aria-labelledby="gameplay-title"
+    >
+      <div className={cx(screen.screen, styles.first)} data-scene="">
+        <div className={styles.across}>
+          <SectionHead
+            id="gameplay-title"
+            title={GAMEPLAY.title}
+            lede={GAMEPLAY.lede}
+            className={screen.head}
+          />
+        </div>
+        <div className={styles.window}>
+          <ol ref={strip} className={styles.strip} onScroll={read} aria-label={GAMEPLAY.reel}>
+            {GAMEPLAY.clips.map((clip, index) => (
+              <li key={clip.id} className={cx(styles.frame, index === middle && styles.middle)}>
+                <video
+                  src={onScreen && index === middle ? `${REEL}/${clip.id}.mp4` : undefined}
+                  poster={onScreen || index === START ? `${REEL}/${clip.id}.webp` : undefined}
+                  style={vars({ '--at': clip.at })}
+                  muted
+                  loop
+                  playsInline
+                  preload="none"
+                  aria-label={clip.title}
+                />
               </li>
             ))}
-          </ul>
+          </ol>
+        </div>
+        <div className={cx(styles.across, styles.plate)}>
+          <div key={now?.id} className={styles.words} aria-live="polite">
+            <h3>{now?.title}</h3>
+            <p>{now?.line}</p>
+          </div>
+          <div className={styles.keys}>
+            <button
+              type="button"
+              className={styles.step}
+              aria-label={GAMEPLAY.previous}
+              disabled={middle === 0}
+              onClick={() => {
+                show(middle - 1);
+              }}
+            >
+              <ChevronLeft size={22} />
+            </button>
+            <button
+              type="button"
+              className={styles.step}
+              aria-label={wanted ? GAMEPLAY.pause : GAMEPLAY.play}
+              data-testid="site-clip-toggle"
+              onClick={() => {
+                setWanted(!wanted);
+              }}
+            >
+              {wanted ? <Pause size={20} /> : <Play size={20} />}
+            </button>
+            <button
+              type="button"
+              className={styles.step}
+              aria-label={GAMEPLAY.next}
+              disabled={middle === GAMEPLAY.clips.length - 1}
+              onClick={() => {
+                show(middle + 1);
+              }}
+            >
+              <ChevronRight size={22} />
+            </button>
+          </div>
         </div>
       </div>
     </section>

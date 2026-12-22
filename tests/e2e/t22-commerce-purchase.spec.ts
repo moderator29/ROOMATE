@@ -17,7 +17,7 @@ import { mkdir } from 'node:fs/promises';
 import { test, expect, type Page } from '@playwright/test';
 
 const OUT = 'docs/screens/t22-commerce/after';
-const LAMP_PRICE = 18_000;
+const BASKET_PRICE = 12_000;
 const START = 125_000;
 
 function profile(coinsMinor: number): Record<string, unknown> {
@@ -122,10 +122,13 @@ test('a basket is charged once and survives a reload; an owned cap is worn in th
   await page.goto('/#shop');
   await expect(page.getByTestId('shop-screen')).toBeVisible();
 
-  /* Nothing worn has a fitted model, so nothing worn is on the shelf. */
+  /* It opens on Food. Nothing worn has a fitted model, so nothing worn is on any shelf. */
+  await expect(page.getByTestId('shop-item-instant-noodles')).toBeVisible();
+  await page.getByRole('tab', { name: 'All' }).click();
   await expect(page.getByTestId('shop-item-laundry-basket')).toBeVisible();
   await expect(page.getByTestId('shop-item-flat-cap')).toHaveCount(0);
-  await expect(page.getByTestId('shop-item-instant-noodles')).toHaveCount(0);
+  /* Nor a lamp that is a faceted cone: withdrawn until its model is raised. */
+  await expect(page.getByTestId('shop-item-desk-lamp')).toHaveCount(0);
 
   await page.getByTestId('shop-buy-laundry-basket').click();
   await expect(page.getByTestId('shop-confirm')).toBeVisible();
@@ -138,18 +141,19 @@ test('a basket is charged once and survives a reload; an owned cap is worn in th
 
   await expect.poll(async () => (await save(page)).receipts.length, { timeout: 10_000 }).toBe(1);
   let held = await save(page);
-  expect(held.coinsMinor).toBe(START - LAMP_PRICE);
+  expect(held.coinsMinor).toBe(START - BASKET_PRICE);
   expect(held.lines.filter((line) => line.itemId === 'laundry-basket')).toHaveLength(1);
   expect(held.ledger.filter((line) => line.note === 'Laundry basket')).toHaveLength(1);
   await expect(page.getByTestId('shop-receipt')).toBeVisible();
   await expect(page.getByTestId('shop-receipt-paid')).toContainText('120');
-  await expect(page.getByTestId('shop-receipt-left')).toContainText('1,070');
+  await expect(page.getByTestId('shop-receipt-left')).toContainText('1,130');
 
   await page.reload();
   await expect(page.getByTestId('shop-screen')).toBeVisible();
+  await page.getByRole('tab', { name: 'All' }).click();
   await expect(page.getByTestId('shop-item-laundry-basket')).toContainText('Owned');
   held = await save(page);
-  expect(held.coinsMinor).toBe(START - LAMP_PRICE);
+  expect(held.coinsMinor).toBe(START - BASKET_PRICE);
   expect(held.receipts).toHaveLength(1);
 
   /* The Trail is the ledger: one line for the basket, at a real hour. */
@@ -179,10 +183,69 @@ test('a basket is charged once and survives a reload; an owned cap is worn in th
 test('a thing the player cannot afford says how short, and moves nothing', async ({ page }) => {
   await seed(page, 10_000);
   await page.goto('/#shop');
+  await page.getByRole('tab', { name: 'All' }).click();
   await page.getByTestId('shop-buy-laundry-basket').click();
-  await expect(page.getByTestId('shop-till-short')).toContainText('80');
+  await expect(page.getByTestId('shop-till-short')).toContainText('20');
   await expect(page.getByTestId('shop-confirm')).toBeDisabled();
   const held = await save(page);
   expect(held.coinsMinor).toBe(10_000);
   expect(held.receipts).toHaveLength(0);
 });
+
+/**
+ * Every box from a thing up to the page that has been scrolled sideways, and
+ * every box above the shop that has been scrolled at all. The shelf scrolls
+ * down by design, and only down; nothing above it scrolls.
+ */
+async function moved(page: Page, testId: string): Promise<readonly string[]> {
+  return page.evaluate((id) => {
+    const found: string[] = [];
+    const shop = document.querySelector('[data-testid="shop-screen"]');
+    let box: Element | null = document.querySelector(`[data-testid="${id}"]`);
+    for (; box !== null; box = box.parentElement) {
+      const above = shop !== null && box !== shop && box.contains(shop);
+      if (box.scrollLeft !== 0 || (above && box.scrollTop !== 0)) {
+        found.push(
+          `${box.tagName}.${box.className} ${String(box.scrollLeft)},${String(box.scrollTop)}`,
+        );
+      }
+    }
+    return found;
+  }, testId);
+}
+
+for (const [width, height] of [
+  [390, 844],
+  [844, 390],
+] as const) {
+  test(`the shop, the till and the receipt hold still at ${String(width)}x${String(height)}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await seed(page, START);
+    await page.goto('/#shop');
+    await expect(page.getByTestId('shop-screen')).toBeVisible({ timeout: 30_000 });
+    expect(await moved(page, 'shop-screen')).toEqual([]);
+
+    /* Each counter in turn: picking one moves the focus to it. */
+    const tabs = page.getByRole('tab');
+    const count = await tabs.count();
+    for (let index = 0; index < count; index += 1) {
+      await tabs.nth(index).click();
+      expect(await moved(page, 'shop-screen'), `tab ${String(index)}`).toEqual([]);
+    }
+
+    await page.getByRole('tab', { name: 'All' }).click();
+    await page.getByTestId('shop-buy-laundry-basket').click();
+    await expect(page.getByTestId('shop-confirm')).toBeVisible();
+    await page.getByTestId('shop-confirm').focus();
+    expect(await moved(page, 'shop-confirm')).toEqual([]);
+    expect(await moved(page, 'shop-screen')).toEqual([]);
+
+    await page.getByTestId('shop-confirm').click();
+    await expect(page.getByTestId('shop-receipt')).toBeVisible();
+    await page.getByTestId('shop-receipt-keep').focus();
+    expect(await moved(page, 'shop-receipt-keep')).toEqual([]);
+    expect(await moved(page, 'shop-screen')).toEqual([]);
+  });
+}

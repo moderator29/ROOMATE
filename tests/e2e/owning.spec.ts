@@ -51,6 +51,11 @@ const PROFILE = {
 };
 
 const LAMP = 'desk-lamp';
+/**
+ * What is bought over the counter here. The lamp left the shelf on 22
+ * December until its model is raised; one already owned still stands.
+ */
+const BOUGHT = 'laundry-basket';
 const CAP = 'flat-cap';
 const FOOD = 'instant-noodles';
 
@@ -259,6 +264,8 @@ async function lampAlreadyPlaced(page: Page): Promise<void> {
 async function buyInShop(page: Page, itemId: string, leave = 'shop-receipt-keep'): Promise<void> {
   await page.goto('/#shop');
   await atScreen(page, 'shop-screen');
+  /* The shop opens on Food; everything else is on the whole shelf. */
+  await page.getByRole('tab', { name: 'All' }).click();
   const tile = page.getByTestId(`shop-item-${itemId}`);
   await tile.scrollIntoViewIfNeeded();
   await page.getByTestId(`shop-buy-${itemId}`).click();
@@ -291,23 +298,23 @@ test.describe('buying something means owning it', () => {
    * the step under test is not the buying, the bought and placed lamp is put
    * straight into the save. The assertions are the ones the single test made.
    */
-  test('a lamp is bought and put down in the flat', async ({ page }, info) => {
+  test('a basket is bought and put down in the flat', async ({ page }, info) => {
     const errors = await open(page, '#home');
 
     const spentBefore = await purse(page);
-    await buyInShop(page, LAMP, 'shop-receipt-place');
+    await buyInShop(page, BOUGHT, 'shop-receipt-place');
     await expect(page.getByTestId('place-screen')).toBeVisible();
 
     // The money went, and the thing is owned, for the flat, standing nowhere.
     const bought = await things(page);
     expect(bought.items).toHaveLength(1);
-    expect(bought.items[0]?.itemId).toBe(LAMP);
+    expect(bought.items[0]?.itemId).toBe(BOUGHT);
     expect(bought.items[0]?.place).toBe('flat');
     expect(bought.placements).toEqual([]);
     expect(await purse(page)).toBeLessThan(spentBefore);
 
     // The receipt took us straight to the plan, because that is where it went.
-    await expect(page.locator(`[data-testid^="place-thing-${LAMP}-"]`).first()).toBeVisible();
+    await expect(page.locator(`[data-testid^="place-thing-${BOUGHT}-"]`).first()).toBeVisible();
 
     // Pick a square the plan says will take it, then put it down for real.
     const free = page.locator('[data-testid^="place-cell-"]:not([disabled])');
@@ -316,7 +323,7 @@ test.describe('buying something means owning it', () => {
 
     const down = await things(page);
     expect(down.placements).toHaveLength(1);
-    expect(down.placements[0]?.itemId).toBe(LAMP);
+    expect(down.placements[0]?.itemId).toBe(BOUGHT);
 
     // After: the flat, with the lamp standing in it.
     await page.goto('/#play');
@@ -511,12 +518,12 @@ test.describe('buying something means owning it', () => {
 
   test('a thing is sold back and the coins come in', async ({ page }, info) => {
     const errors = await open(page, '#home');
-    await buyInShop(page, LAMP);
+    await buyInShop(page, BOUGHT);
     const after = await purse(page);
 
     await page.goto('/#inventory');
-    await bagTile(page, LAMP).click();
-    await page.getByTestId(`inventory-sheet-sell-${LAMP}`).click();
+    await bagTile(page, BOUGHT).click();
+    await page.getByTestId(`inventory-sheet-sell-${BOUGHT}`).click();
     await expect(page.getByTestId('inventory-sell-modal')).toBeVisible();
     await page.screenshot({ path: `${OUT}/${info.project.name}-sell.png` });
     await page.getByTestId('inventory-sell-go').click();

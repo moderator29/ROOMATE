@@ -92,6 +92,8 @@ test('a new player can find work, a shop and a forecourt from the flat', async (
   await expect(page.getByTestId('shop-screen')).toBeVisible();
   const before = await purse(page);
   /* A basket: the shelf holds only things with a real picture of themselves. */
+  /* The shop opens on Food; the basket is on the whole shelf. */
+  await page.getByRole('tab', { name: 'All' }).click();
   await page.getByTestId('shop-buy-laundry-basket').click();
   // The shop asks before it spends, as the forecourt does.
   await page.getByTestId('shop-confirm').click();

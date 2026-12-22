@@ -1,4 +1,4 @@
-import type { BuiltKind } from '@roomate/content';
+import type { BuiltKind, GoodsId } from '@roomate/content';
 
 /** One food or thing placed in a still: on the floor, or held by a raccoon. */
 export interface StillFood {
@@ -11,6 +11,8 @@ export interface StillFood {
     readonly depth: number;
     readonly height: number;
   };
+  /** A thing from the shops in place of a food, at its own size: a duffel bag, a watering can. */
+  readonly good?: GoodsId;
   /** The version for hands across the room. */
   readonly far?: boolean;
   readonly x?: number;

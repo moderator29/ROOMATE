@@ -52,6 +52,7 @@
   justify-self: end;
   align-self: start;
   max-width: 24ch;
+  min-height: 44px;
   font-size: var(--site-t-heading);
   font-weight: 700;
   line-height: 1.15;

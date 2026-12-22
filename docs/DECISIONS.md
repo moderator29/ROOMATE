@@ -4307,3 +4307,11 @@ The independent audit found play money living in the browser (`profile.coinsMino
 
 - **A thing whose model is too plain to charge for leaves the shelf.** The founder's ruling, through the lead: "An item without a real render is NOT on sale. A faceted cone for a lamp must not reach a till." A placeable row can now be marked `rough` (the right thing, drawn too plainly) beside `stand-in` (drawn as something else); `fitToSell` is what the shelf and the till ask, and `hasOwnObject` still gives an owned thing its picture. Seven rows are marked today: three lamps and four rugs. They stay owned and stay where they stand. The list for world is `docs/team/commerce-shop-art.md`. Why a mark in the registry and not a list in the shop: the till on the server asks the same function, so nothing can be bought by naming its id.
 - **A garment fits a list of characters, not a range of girth.** Garments proved that builds are no longer applied to bodies and that what breaks a fit is the model itself (long fur, an apron of its own). `WORN_MODELS[id].fits` is `{ models: CharacterId[] }` and the check is `fitsWearer(itemId, characterId)`; `fitsBuild` is deleted.
+
+## 22 December 2026: the landing, round two (lane `d22-landing2`)
+
+- **Places are shown best photograph first.** Fairlight Square leads, then the glass house, the mall and the station (graded, nothing painted), then the ones waiting to be shot again, then the unphotographed. Why: the media lane's ruling, and the strip opened on a place with no picture.
+- **A place with no photograph keeps its frame and says so.** No stand-in picture and no hidden card.
+- **The landing gained a stop at 10:00, "A day, in theory".** It uses no pictures on purpose, so it cannot fall foul of the picture rule, and every figure in it is tested against the game's tables.
+- **The hero was not touched.** It is a layered composite on the record as retouched; rebuilding it round a single clean frame waits for that frame, so no second code path was written for a picture that does not exist.
+- **No quiz, trailer or new character picture this round**: new close-ups of the cast wait for the Boss's colour fix.

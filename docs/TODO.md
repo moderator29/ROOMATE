@@ -133,6 +133,9 @@ Founder: `docs/refs/chat-prompts/2026-12-21-mobile-first-landing-revamp.md`. Bas
   - [ ] Paused on his word of 22 December; fixes so far are on `d21-films` (`8e8c51ec`, `c769b10e`); no new render exists
 - [ ] `landing`: hero, navigation, motion, page structure (Play key contrast, 539 px overflow on a 390 px phone)
   - [x] Merged into the base (`8bced1c0`); see the transformation section above for what is next
+  - [x] Round two (`d22-landing2`): critique by section (`docs/recommendations/landing-critique-22dec.md`), "A day, in theory" at 10:00 with tested figures, places led by Fairlight Square, a frame for unphotographed places, keyboard rings, `tests/e2e/site-finish.spec.ts`
+  - [ ] Hero, flat, front and cast rebuilt on clean frames when the media lane lands them
+  - [ ] "Which flatmate are you?" (59 list, 25); the rota read from a returning player's save
 - [ ] `media`: HD stills and clips, characters, world, docs and legal pages
 - [ ] Two independent audits, fixes, then main on the founder's word
 

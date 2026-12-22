@@ -37,6 +37,7 @@ import {
   X as LucideX,
   Briefcase as LucideBriefcase,
   Bus as LucideBus,
+  CameraOff as LucideCameraOff,
   Car as LucideCar,
   ChevronLeft as LucideChevronLeft,
   ChevronRight as LucideChevronRight,
@@ -85,6 +86,7 @@ export const VolumeX = familyIcon(LucideVolumeX);
 export const X = familyIcon(LucideX);
 export const Briefcase = familyIcon(LucideBriefcase);
 export const Bus = familyIcon(LucideBus);
+export const CameraOff = familyIcon(LucideCameraOff);
 export const Car = familyIcon(LucideCar);
 export const ChevronLeft = familyIcon(LucideChevronLeft);
 export const ChevronRight = familyIcon(LucideChevronRight);

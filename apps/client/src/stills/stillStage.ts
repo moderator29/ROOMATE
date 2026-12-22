@@ -49,12 +49,6 @@ export interface StillActor {
   readonly held?: HandTool;
   /** Things from the wardrobe, by where they are worn. */
   readonly worn?: Outfit;
-  /** The size of the shadow under the feet outdoors, against the player's own. */
-  readonly shadow?: number;
-  /** Leaves off the brows the game paints over the fur, as on the approved sheet. */
-  readonly browless?: boolean;
-  /** Drawn apart in the matte's blue, so this one can be finished on their own. */
-  readonly apart?: boolean;
 }
 
 /** A ploughed ridge of snow, for the foreground of a winter street. */
@@ -88,8 +82,6 @@ export interface StillSpec {
   readonly without?: readonly string[];
   /** The photographer's light: how bright the sky is shown, how thick the air, how strong the bounce on the cast. */
   readonly light?: { readonly sky?: number; readonly haze?: number; readonly fill?: number };
-  /** Trimmings the cast leaves off for this picture. */
-  readonly unworn?: readonly string[];
   /** Under a sky rather than a room's lamps: softer reflections on the fur. */
   readonly outdoor?: boolean;
 }

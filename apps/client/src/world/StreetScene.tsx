@@ -24,7 +24,7 @@ import { FacadeLife, chimneyParts } from './life/FacadeLife.tsx';
 import { Pigeons } from './life/Pigeons.tsx';
 import { winterAsked } from './winter/season.ts';
 import { winterSky } from './winter/light.ts';
-import { StreetStory } from './winter/StreetStory.tsx';
+import { SnowPile, StreetStory } from './winter/StreetStory.tsx';
 import { Breath } from './winter/Breath.tsx';
 import { ColdIdle } from './winter/ColdIdle.tsx';
 import type { StagePose } from '../comedy/gate/blocking.ts';
@@ -41,6 +41,7 @@ import {
   MARKET_ROW_MARKET,
   MARKET_ROW_KIT,
   pitch2Shot,
+  SNOW_CREW,
   SUNBURN_TINT,
   type CharacterId,
   isWetWeather,
@@ -537,6 +538,9 @@ export function StreetScene({
         {!winter && weather.id === 'rain' ? <RainStreet /> : null}
         {winter ? <KerbSnow layout={MARKET_ROW_LAYOUT} /> : null}
         {winter ? <PawPrints /> : null}
+        {winter ? (
+          <SnowPile x={SNOW_CREW.feud.x} z={SNOW_CREW.feud.z} radius={SNOW_CREW.feud.heapM} />
+        ) : null}
         <Frontage plan={MARKET_ROW_FRONTAGE} winter={winter} />
         <DeepEndFront winter={winter} hour={clockSky.hour} night={sky.night} />
         {winter && filmShot === null ? (

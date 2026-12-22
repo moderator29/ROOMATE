@@ -2,11 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { Vector3 } from 'three';
 import { STREET_MOTION } from '@roomate/content';
 import { MARKET_ROW_MARKET } from '@roomate/content';
-import { MARKET_ROW_KIT_LAYOUT } from '../marketRow.ts';
+import { MARKET_ROW_BANNERS, MARKET_ROW_KIT_LAYOUT } from '../marketRow.ts';
 import { marketStallInstances } from '../MarketStalls.tsx';
 import { districtRoadNetwork } from '../road/districtNetwork.ts';
 import { layoutRoads } from '../road/layout.ts';
 import { streetlightSpots } from '../road/streetlights.ts';
+import { wearsBanners } from '../city/bannerPlan.ts';
 import { bannersFor, stallVents, steamFor } from './StreetMotion.tsx';
 
 const B = STREET_MOTION.banner;
@@ -18,14 +19,26 @@ describe('street motion', () => {
     marketStallInstances(MARKET_ROW_KIT_LAYOUT, MARKET_ROW_MARKET),
   );
 
-  it('hangs a banner on every other streetlight, beside its column, under its arm', () => {
+  it('never hangs plain cloth through a printed banner on the same column', () => {
+    const printed = MARKET_ROW_BANNERS.faces.filter((face) => face.format === 'pole');
+    const at = new Vector3();
+    for (const matrix of bannersFor(lamps).matrices) {
+      at.setFromMatrixPosition(matrix);
+      for (const face of printed)
+        expect(Math.hypot(at.x - face.x, at.z - face.z)).toBeGreaterThan(B.width);
+    }
+  });
+
+  it('hangs a banner on every other bare streetlight, beside its column, under its arm', () => {
     const banners = bannersFor(lamps);
     expect(lamps.length).toBeGreaterThan(0);
-    expect(banners.matrices.length).toBe(Math.ceil(lamps.length / B.everyLamp));
+    const bare = lamps.filter(({ id }, i) => i % B.everyLamp === 0 && !wearsBanners(id));
+    expect(bare.length).toBeGreaterThan(10);
+    expect(banners.matrices.length).toBe(bare.length);
     const at = new Vector3();
     const out = new Vector3();
     banners.matrices.forEach((matrix, i) => {
-      const lamp = lamps[i * B.everyLamp];
+      const lamp = bare[i];
       if (lamp === undefined) throw new Error('a banner without a streetlight');
       at.setFromMatrixPosition(matrix);
       /* Its centre is half a cloth out from the column, towards the road. */

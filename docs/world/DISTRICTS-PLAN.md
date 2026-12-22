@@ -173,3 +173,5 @@ For any lane taking a district. Nothing in the builder is edited; five pieces of
 7. **Then the heroes**: two or three hand-made places, people with somewhere to go, a sound bed, winter, and the map card. Shoot at 390x844 by day and by night with `tools/world/shoot-street.ts`, and on Market Row `?at=spot:<x>:<z>:<degrees>` stands the raccoon anywhere.
 
 The map draws from the same data: buildings from the plots (`x`, `z`, `width`, `depth`, `out`, `storeys`), roads from the `RoadNetwork`, colour from the kit's `accent`.
+
+**Every district lists its slabs.** `blocks` is a rectangle for every slab drawn behind the footways at the kerb's height, kept in the plan (Tower Quay: `TOWER_QUAY_BLOCKS`), and the scene draws from the same list. People stand on `streetHeight(roads, district)`; a district without its slabs has everybody ankle deep behind the pavement. Hold each district to no `streetHoles(...)` in its own test.

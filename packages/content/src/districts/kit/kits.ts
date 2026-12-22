@@ -111,7 +111,111 @@ export const MARKET_ROW_KIT: DistrictKit = {
   budget: DISTRICT_BUDGET,
 };
 
-export const DISTRICT_KITS: readonly DistrictKit[] = [MARKET_ROW_KIT];
+/** Tower Quay: the business core on the river. */
+export const TOWER_QUAY_KIT: DistrictKit = {
+  id: 'tower-quay',
+  name: 'Tower Quay',
+  line: 'Glass towers, stone plazas and a quay on the river.',
+  identity:
+    'The tall end of town. Pale stone podiums with double-height lobbies, glass towers above ' +
+    'them, a granite plaza with a clock, and a broad quay walk under cool white lamps.',
+  accent: '#3f7f96',
+  ground: { road: '#7f8388', pavement: '#d9d6cf', kerb: '#c4c2bc', slab: 0.9 },
+  styles: [
+    {
+      id: 'stone-podium',
+      finish: 'stone',
+      walls: ['#e4ded1', '#d9d4c8', '#ece6da'],
+      trims: ['#f3efe6', '#c9c2b4'],
+      frames: ['#2b3238', '#3c3a36'],
+      storey: 3.6,
+      shopHeight: 5.4,
+      bay: 3.4,
+      window: 'ribbon',
+      windowSize: { width: 2.5, height: 2.1 },
+      reveal: 0.24,
+      cornice: 0.42,
+      roof: 'parapet',
+      shopfront: 'lobby',
+      balconies: 0,
+      awnings: 0,
+      awningColours: ['#2e4a5c'],
+      stringCourse: true,
+      weight: 4,
+    },
+    {
+      id: 'stone-arcade',
+      finish: 'stone',
+      walls: ['#d6cdbb', '#e0d8c8'],
+      trims: ['#f0eadc', '#b8ae9a'],
+      frames: ['#26323a', '#4a4036'],
+      storey: 3.5,
+      shopHeight: 5,
+      bay: 3.2,
+      window: 'arched',
+      windowSize: { width: 1.5, height: 2.3 },
+      reveal: 0.26,
+      cornice: 0.5,
+      roof: 'cornice',
+      shopfront: 'arcade',
+      balconies: 0,
+      awnings: 0.35,
+      awningColours: ['#23404f', '#3a3a3a', '#6b2b2b'],
+      stringCourse: true,
+      weight: 3,
+    },
+    {
+      id: 'quay-warehouse',
+      finish: 'brick',
+      walls: ['#8f5645', '#7f4c40', '#9a6450'],
+      trims: ['#d9d0c0', '#2e3336'],
+      frames: ['#22292d', '#e9e4d8'],
+      storey: 3.8,
+      shopHeight: 4.6,
+      bay: 3.6,
+      window: 'arched',
+      windowSize: { width: 1.7, height: 2.4 },
+      reveal: 0.28,
+      cornice: 0.3,
+      roof: 'parapet',
+      shopfront: 'modern',
+      balconies: 0.1,
+      awnings: 0.5,
+      awningColours: ['#1f2f3a', '#8a2f2a'],
+      stringCourse: false,
+      weight: 2,
+    },
+  ],
+  furniture: {
+    lampEvery: 22,
+    treeEvery: 14,
+    benchEvery: 24,
+    binEvery: 36,
+    bollardEvery: 2.4,
+    planterEvery: 16,
+    bikeHoopEvery: 60,
+  },
+  signage: {
+    style: 'letters',
+    boards: [
+      { ground: '#2b3238', ink: '#e9d9a8' },
+      { ground: '#e9e4d8', ink: '#22292d' },
+      { ground: '#1f3a44', ink: '#f0ece2' },
+      { ground: '#3a2f2a', ink: '#f0d9a0' },
+    ],
+  },
+  trees: ['street-plane', 'field-maple'],
+  light: {
+    lamp: '#f2f0e4',
+    litShare: 0.5,
+    rooms: ['#fff1d0', '#e9f0f5', '#ffe3ae', '#dfe9f0'],
+    shop: '#fff0cc',
+  },
+  life: { per100m: 10, activities: ['walking', 'standing', 'sitting'] },
+  budget: DISTRICT_BUDGET,
+};
+
+export const DISTRICT_KITS: readonly DistrictKit[] = [MARKET_ROW_KIT, TOWER_QUAY_KIT];
 
 export function districtKit(id: string): DistrictKit | undefined {
   return DISTRICT_KITS.find((kit) => kit.id === id);

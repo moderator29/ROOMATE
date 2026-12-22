@@ -10,10 +10,11 @@
  * advert on a lamp post names a shop a player can actually walk into.
  *
  * Where each kind goes is tuned below: vertical pairs on lamp columns in
- * district sequences (never every column), one shopping street with
- * overhead banners strung across it, tall lit banners down selected
+ * district sequences (never every column), tall lit banners down selected
  * facades, lit signs standing on the roofs of lower buildings, and a few
- * roadside billboards and screens. Every word is plain English, spelled
+ * roadside billboards and screens. Nothing hangs over the road: spans of
+ * panels did until 22 December, and from the crossing two adverts were the
+ * top half of the picture. Every word is plain English, spelled
  * out here once and checked by `streetBanners.test.ts`. All names are
  * fictional and global.
  */
@@ -220,46 +221,6 @@ export const STREET_BANNERS = {
     sway: 0.05,
   },
   /**
-   * Banners strung across one shopping street on wires from front to
-   * front, the reference's "street of banners": a few spans, each with a
-   * row of hanging panels that leads the eye down the street.
-   */
-  overhead: {
-    /** The Row's centre line, z: the spans cross it between the fronts either side. */
-    streetZ: 26,
-    /**
-     * Spans across the street, between these x positions (district metres):
-     * the Row's block east of the avenue, so four spans line up down it.
-     */
-    fromX: 12,
-    toX: 50,
-    spans: 4,
-    /** The wire's height at its ends, and its sag in the middle. */
-    height: 9.6,
-    sag: 0.3,
-    /**
-     * Panels per span: big enough to frame the street from the pavement
-     * (the reference's street of banners), their feet well over a bus.
-     */
-    perSpan: 3,
-    width: 3.4,
-    tall: 4,
-    drop: 0.12,
-    /** The share of the span, front to front, the panels spread across. */
-    spread: 0.8,
-    sway: 0.07,
-    sequence: [
-      'winter-market',
-      'ad-grindshift',
-      'market-row',
-      'ad-lint-trap',
-      'ice-rink',
-      'ad-drip-theory',
-      'jazz',
-      'ad-fullbar',
-    ],
-  },
-  /**
    * Tall banners hung down the faces of the bigger buildings on the main
    * streets, edge-lit at night like the reference: one per chosen front,
    * on the pier at one end so the shop windows and the fascia stay clear.
@@ -314,14 +275,14 @@ export const STREET_BANNERS = {
    * district metres, `facing` radians about y (0 faces +z).
    */
   billboards: [
-    { art: 'ad-fullbar', x: -135, z: 52, facing: Math.PI / 2, width: 9, tall: 3.2, post: 6.4 },
+    { art: 'ad-fullbar', x: -135, z: 52, facing: Math.PI / 2, width: 7.2, tall: 2.56, post: 6.4 },
     {
       art: 'ad-quiet-please',
       x: 135,
       z: -52,
       facing: -Math.PI / 2,
-      width: 9,
-      tall: 3.2,
+      width: 7.2,
+      tall: 2.56,
       post: 6.4,
     },
     { art: 'ad-grindshift', x: -88, z: -95, facing: 0, width: 8, tall: 2.8, post: 5.6 },
@@ -333,7 +294,7 @@ export const STREET_BANNERS = {
     litDay: 0.92,
     litNight: 1.2,
   },
-  /** The metal: columns' brackets, wires, frames and billboard posts. */
+  /** The metal: columns' brackets, frames and billboard posts. */
   metal: '#2b2e33',
   /** The lit edge strips on facade banners. */
   edgeLight: '#e8f4ff',

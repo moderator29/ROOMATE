@@ -167,7 +167,7 @@ const LOCK_WAIT_MS = 4000;
  * `LOCK_STALE_MS` is removed, which is far longer than any write takes.
  * Returns the way to let go.
  */
-async function lockFile(path: string): Promise<() => Promise<void>> {
+export async function lockFile(path: string): Promise<() => Promise<void>> {
   const began = Date.now();
   for (;;) {
     try {

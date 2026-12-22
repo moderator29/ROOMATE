@@ -165,6 +165,23 @@ export const PURSE_SERVER = {
   dayBonusPresentMinutes: 240,
 } as const;
 
+/** A flat's household as the server keeps it between rooms. */
+export const HOME_SERVER = {
+  /**
+   * How long one room's claim on a household lasts without being renewed.
+   * A room whose process died stops renewing, and the household is free
+   * again after this long.
+   */
+  leaseSeconds: 60,
+  /** The longest a room goes without saving its household, which also renews its claim. */
+  saveSeconds: 20,
+  /** How many payments into the jar a household remembers, so one is never counted twice. */
+  paidInKept: 2000,
+  /** The least and the most one payment into the jar may be. */
+  payInMinMinor: coins(1),
+  payInMaxMinor: coins(5000),
+} as const;
+
 /** One letter for a day's work, read off the numbers the sim reported. */
 export type DayGrade = 'S' | 'A' | 'B' | 'C' | 'D';
 

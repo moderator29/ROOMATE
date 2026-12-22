@@ -114,6 +114,8 @@ export interface LocalPlayerProps {
   readonly clip?: CharacterClip | null;
   /** What a pick-up has put in his paw (`PICKED_UP`). */
   readonly held?: HandTool | null;
+  /** What he has kept in it and is walking about with (`TAKEN_ALONG`). */
+  readonly inHand?: HandTool | null;
 }
 
 /** Vehicles further than this, metres, cannot be walked into this frame. */
@@ -138,6 +140,7 @@ export function LocalPlayer({
   rideRef,
   clip = null,
   held = null,
+  inHand = null,
 }: LocalPlayerProps): React.JSX.Element {
   /* The height and build picked in the creator: his rig, not the cast member's. */
   const build = useProfile((profile) => profile.build);
@@ -252,6 +255,7 @@ export function LocalPlayer({
       shownFace.current = expression;
     }
     motion.current.held = held;
+    motion.current.inHand = ride ? null : inHand;
     /* His mouth moves with his voice, and he looks at whoever talks to him. */
     FLAT_CAST.act(LOCAL_SPEAKER, motion.current, nowSeconds());
     perfStats.bodyX = body.x;

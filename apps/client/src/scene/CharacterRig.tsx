@@ -544,7 +544,7 @@ function GlbRig({
         turning.current = turn;
         carriedWeight.current = MathUtils.damp(
           carriedWeight.current,
-          CARRY_WEIGHT[motion.current.held ?? 'mug'] ?? 0,
+          CARRY_WEIGHT[motion.current.inHand ?? motion.current.held ?? 'mug'] ?? 0,
           GAIT_FEEL.pass.rate,
           delta,
         );
@@ -890,7 +890,7 @@ function farRead(renderer: WebGLRenderer, camera: Camera, body: Object3D): numbe
 
 /** Nothing in his paws and nothing they are closed on. */
 function handsFree(motion: Motion): boolean {
-  return (motion.held ?? null) === null && (motion.grip ?? null) === null;
+  return (motion.held ?? motion.inHand ?? motion.grip ?? null) === null;
 }
 
 /** On the move and turning, he looks into the turn; otherwise wherever he pleases. */

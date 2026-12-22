@@ -73,6 +73,8 @@ export interface Motion {
    * The tools a chore clip holds are the clip's own (`CLIP_TOOLS`).
    */
   held?: HandTool | null;
+  /** What stayed in his paw when the pick-up was over (`TAKEN_ALONG`): he walks about with it. */
+  inHand?: HandTool | null;
   /** Sauce round the mouth, 0 to 1: evidence the face cannot hide. */
   sauce?: number;
   /**

@@ -50,6 +50,7 @@ import {
   type GoalId,
   type InteriorDef,
   type InteriorObjectDef,
+  type TakenAlong,
   medicineById,
   type PairApproachId,
   type PersonalityId,
@@ -137,6 +138,8 @@ import {
   showcaseDue,
   startShowcase,
   stepApproach,
+  stillInHand,
+  takenAlong,
   stepHousehold,
   stepNeeds,
   frameStepSeconds,
@@ -326,6 +329,8 @@ interface LocalState {
   } | null;
   /** The walk up to an action, while the flat is driving one. */
   approach: ApproachState | null;
+  /** What he picked up and is still walking about with. */
+  inHand: TakenAlong | null;
   /** What that walk wants the legs to do this frame. */
   steer: MoveInput | null;
   actionEvent: ActionEvent | null;
@@ -582,6 +587,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     facing: 0,
     action: null,
     approach: null,
+    inHand: null,
     steer: null,
     actionEvent: null,
     pendingEvent: null,
@@ -1103,6 +1109,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
             progress: 1 - state.action.remainingMinutes / Math.max(1, state.action.totalMinutes),
           }
         : null,
+      inHand: state.inHand?.tool ?? null,
       approach: state.approach
         ? {
             objectId: state.approach.objectId,
@@ -1290,6 +1297,8 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
         return;
       }
     }
+    /* His paws are wanted: whatever was in them is put down. */
+    state.inHand = null;
     // Optimistic: the action shows the instant it is asked for, before any
     // authority has agreed. The server's answer replaces it, it never waits.
     state.action = {
@@ -1390,6 +1399,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     note('finish', nowMs);
 
     const effects = inFlight.effects;
+    state.inHand = takenAlong(effects.interactionId);
     state.needs = applyNeedDeltas(state.needs, effects.needDeltas);
     state.household = applyInteractionToHousehold(state.household, effects, state.clock.day);
     /* The plug is home, the fan is on: the device answers as the body finishes. */
@@ -1835,6 +1845,10 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       state.z = mover.z;
       state.facing = mover.facing;
       const nowMs = performance.now();
+      if (state.inHand !== null) {
+        state.inHand = stillInHand(state.inHand, here(), home.objects);
+        if (state.inHand === null) push();
+      }
       /*
        * Moving cancels a timed action, as the spec asks: you cannot wash up
        * from the hallway. The grace is for the walk-up — arriving at the

@@ -33,7 +33,7 @@ import { panTip, type FrameRef } from './frame.ts';
 const isFood = (kind: string): kind is FoodKind => (FOOD_KINDS as readonly string[]).includes(kind);
 
 /** A thing as it came from the shop, no wider than `wide` metres. Null when it has no model. */
-function shopThing(itemId: string, wide: number, turn: number): Group | null {
+export function shopThing(itemId: string, wide: number, turn: number): Group | null {
   const fresh = PRODUCE_PROPS[itemId];
   const packed = FOOD_PROPS[itemId];
   const row = fresh ?? packed;

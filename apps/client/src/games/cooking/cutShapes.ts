@@ -109,6 +109,46 @@ const FORMS: Readonly<Record<CutForm, Form>> = {
       [0, 0.027],
     ],
   },
+  /* Whole along their length, pinched at both ends, and no green left on. */
+  pods: {
+    each: 1,
+    thick: 0.0155,
+    along: (u) => 0.25 + 0.75 * Math.sin(Math.PI * Math.min(1, Math.max(0, u))) ** 0.5,
+    outline: ring(10, (a) => 1 + Math.abs(Math.cos(a * 2.5)) * 0.12),
+    strands: [
+      [-0.032, -0.02],
+      [0, -0.02],
+      [0.032, -0.02],
+      [-0.016, 0.008],
+      [0.016, 0.008],
+    ],
+  },
+  /* Rolled up in themselves, ruffled at the edge. */
+  leaves: {
+    each: 1,
+    thick: 0.04,
+    along: (u) => ends(0.06, 0.3)(u) * (0.86 + 0.14 * Math.sin(u * 23)),
+    outline: ring(36, (a) => 0.9 + 0.12 * Math.sin(a * 9) + 0.05 * Math.sin(a * 4 + 1)),
+  },
+  bulb: {
+    each: 3,
+    thick: 0.043,
+    along: (u) => ends(0.42, 0.5)(u) * (u > 0.86 ? 0.8 : 1),
+    outline: ring(24, (a) => 0.8 + 0.2 * Math.abs(Math.cos(a * 3)) ** 0.7),
+  },
+  /* Blunt where the leaf was, pointed at the other end. */
+  berry: {
+    each: 4,
+    thick: 0.036,
+    along: (u) => Math.sqrt(Math.min(1, u * 1.35)) * ends(0.02, 0.22)(u),
+    outline: ring(14),
+  },
+  knob: {
+    each: 1,
+    thick: 0.04,
+    along: (u) => ends(0.12, 0.14)(u) * (0.72 + 0.28 * Math.abs(Math.sin(u * 8.5 + 0.6))),
+    outline: ring(16, (a) => 1 + Math.sin(a * 2 + 1) * 0.12),
+  },
   banana: {
     each: 1,
     thick: 0.035,

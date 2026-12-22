@@ -56,6 +56,11 @@ const WalkStrip = lazy(async () => {
   return { default: module.WalkStrip };
 });
 
+const CutSheet = lazy(async () => {
+  const module = await import('./CutSheet.tsx');
+  return { default: module.CutSheet };
+});
+
 const Showcase = lazy(async () => {
   const module = await import('./Showcase.tsx');
   return { default: module.Showcase };
@@ -126,6 +131,14 @@ export function DevRoutes({
     return (
       <Suspense fallback={<SceneLoading />}>
         <ClipSheet query={query} />
+      </Suspense>
+    );
+  }
+
+  if (query.has('cuts')) {
+    return (
+      <Suspense fallback={<SceneLoading />}>
+        <CutSheet query={query} />
       </Suspense>
     );
   }

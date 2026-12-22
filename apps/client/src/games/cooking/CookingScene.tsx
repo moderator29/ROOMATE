@@ -38,11 +38,15 @@ const SHOTS = {
   juggle: { x: -0.02, y: 0.14, z: 0.36, wide: 0.76, tall: 0.62, pitch: 35 },
   pan: { x: 0.2, y: 0.16, z: 0.36, wide: 0.5, tall: 0.5, pitch: 39 },
   plate: { x: 0.0, y: 0.33, z: 0.3, wide: 0.57, tall: 0.82, pitch: 24 },
+  /** Upright, from further off: his ears are in it, and the card is under the plate. */
+  plateTall: { x: 0.0, y: 0.36, z: 0.3, wide: 0.68, tall: 1.06, pitch: 24 },
 } as const;
 type Shot = keyof typeof SHOTS;
 
-function shotFor(now: CookFrame): Shot {
-  if (now.state.phase === 'plate') return now.sincePlated > 0.25 ? 'plate' : 'pan';
+function shotFor(now: CookFrame, tall: boolean): Shot {
+  if (now.state.phase === 'plate') {
+    return now.sincePlated <= 0.25 ? 'pan' : tall ? 'plateTall' : 'plate';
+  }
   return now.state.heated && now.state.load >= now.state.board.length ? 'pan' : 'juggle';
 }
 
@@ -143,16 +147,16 @@ function Run({
     for (const [piece, since] of now.over) now.over.set(piece, since + delta);
 
     if (!(camera instanceof PerspectiveCamera)) return;
-    const shot = SHOTS[shotFor(now)];
-    const half = Math.tan(MathUtils.degToRad(LENS / 2));
     const aspect = size.width / Math.max(1, size.height);
+    const shot = SHOTS[shotFor(now, aspect < 0.8)];
+    const half = Math.tan(MathUtils.degToRad(LENS / 2));
     /* On a wide screen heads need the height, and the card is to one side, so the plate goes to the other. */
     const wide = aspect > 1.05;
     const tall = wide && shot === SHOTS.juggle ? 0.78 : shot.tall;
     const aside = wide && shot === SHOTS.plate ? 0.32 : 0;
     const away = Math.max(shot.wide / (half * aspect), tall / half);
     /* On a tall screen the work sits above the thumb, not under it. */
-    const low = shot === SHOTS.plate ? 0.39 : 0.12;
+    const low = shot === SHOTS.plateTall ? 0.36 : 0.12;
     const drop = aspect < 0.8 ? away * half * low : 0;
     const want = {
       x: shot.x + aside,

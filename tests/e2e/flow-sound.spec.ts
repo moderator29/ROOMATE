@@ -56,12 +56,6 @@ async function probe(page: Page): Promise<Probe> {
   return value as Probe;
 }
 
-function upright(page: Page): boolean {
-  const viewport = page.viewportSize();
-  if (!viewport) throw new Error('This spec needs a fixed viewport.');
-  return viewport.height > viewport.width;
-}
-
 /**
  * Start at the title, press Play, and land in the flat with the audio
  * unlocked — then step across to a screen *without reloading*, because a
@@ -134,7 +128,6 @@ test.describe('the flows outside the flat are audible', () => {
   test.setTimeout(240_000);
 
   test('the kitchen is heard at every step of the food loop', async ({ page }) => {
-    test.skip(upright(page), 'The rotate card is over every screen on an upright phone.');
     const errors = await openUnlocked(page, '#larder');
     await expect(page.getByTestId('larder-screen')).toBeVisible({ timeout: 30_000 });
     await shopAndStore(page);
@@ -174,7 +167,6 @@ test.describe('the flows outside the flat are audible', () => {
   });
 
   test('the Larder photographed at every playing size', async ({ page }, info) => {
-    test.skip(upright(page), 'The rotate card is over every screen on an upright phone.');
     const errors = await openUnlocked(page, '#larder');
     await expect(page.getByTestId('larder-screen')).toBeVisible({ timeout: 30_000 });
     await shopAndStore(page);

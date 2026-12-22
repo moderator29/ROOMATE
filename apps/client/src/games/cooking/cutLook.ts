@@ -6,7 +6,7 @@
  */
 
 import { MeshStandardMaterial, type CanvasTexture, type Texture } from 'three';
-import { COOKING, type CookCut, type CutFace } from '@roomate/content';
+import { COOKING, type CookCut, type CutFace, type CutMarks } from '@roomate/content';
 import { canvas } from './kitchenTextures.ts';
 
 type Ink = CanvasRenderingContext2D;
@@ -145,6 +145,66 @@ const INSIDE: Readonly<Record<CutFace, (c: Ink, look: CookCut) => void>> = {
   },
 };
 
+/** Across the picture is along the food, and down it is once round. */
+const MARKS: Readonly<Record<CutMarks, (c: Ink, look: CookCut) => void>> = {
+  kernels: (c, { skinToo }) => {
+    c.fillStyle = skinToo;
+    c.fillRect(SIZE, 0, SIZE, SIZE);
+    for (let row = 0; row < 14; row += 1) {
+      for (let k = 0; k < 20; k += 1) {
+        const [x, y] = [SIZE + (k + 0.5) * 12.8, (row + 0.5) * (SIZE / 14)];
+        c.fillStyle = (row * 7 + k * 3) % 5 === 0 ? '#ffe27a' : '#f4c632';
+        c.beginPath();
+        c.ellipse(x, y, 5.6, 8, 0, 0, 7);
+        c.fill();
+      }
+    }
+  },
+  diamonds: (c, { skinToo, heart }) => {
+    c.strokeStyle = skinToo;
+    c.lineWidth = 6;
+    for (let k = -8; k < 16; k += 1) {
+      for (const lean of [-1, 1]) {
+        c.beginPath();
+        c.moveTo(SIZE + k * 32, 0);
+        c.lineTo(SIZE + k * 32 + lean * SIZE, SIZE);
+        c.stroke();
+      }
+    }
+    c.fillStyle = heart;
+    for (let row = 0; row < 16; row += 1) {
+      for (let k = 0; k < 9; k += 1) {
+        c.beginPath();
+        c.arc(SIZE + k * 32 + (row % 2) * 16, row * 16, 3, 0, 7);
+        c.fill();
+      }
+    }
+  },
+  pips: (c, { skinToo }) => {
+    c.fillStyle = skinToo;
+    for (let row = 0; row < 10; row += 1) {
+      for (let k = 0; k < 8; k += 1) {
+        c.beginPath();
+        c.ellipse(SIZE + k * 32 + (row % 2) * 16 + 8, row * 25.6 + 8, 6, 2.6, 0, 0, 7);
+        c.fill();
+      }
+    }
+  },
+  stripes: (c, { skinToo }) => {
+    c.strokeStyle = skinToo;
+    c.lineWidth = 15;
+    for (let row = 0; row < 7; row += 1) {
+      c.beginPath();
+      for (let k = 0; k <= 16; k += 1) {
+        const y = (row + 0.5) * (SIZE / 7) + (k % 2 === 0 ? 5 : -5);
+        if (k === 0) c.moveTo(SIZE, y);
+        else c.lineTo(SIZE + k * 16, y);
+      }
+      c.stroke();
+    }
+  },
+};
+
 function paintSkin(c: Ink, look: CookCut): void {
   const { form, skin, skinToo } = look;
   c.save();
@@ -163,6 +223,11 @@ function paintSkin(c: Ink, look: CookCut): void {
     c.fillStyle = g;
     c.fillRect(SIZE, 0, SIZE, SIZE);
   }
+  if (look.marks !== undefined) {
+    MARKS[look.marks](c, look);
+    c.restore();
+    return;
+  }
   c.strokeStyle = skinToo;
   c.fillStyle = skinToo;
   scatter(46, 7, (a, b, s) => {
@@ -170,7 +235,7 @@ function paintSkin(c: Ink, look: CookCut): void {
     c.globalAlpha = 0.25 + s * 0.4;
     c.beginPath();
     if (form === 'taper') c.ellipse(x, y, 2, 8 + s * 26, 0, 0, 7);
-    else if (form === 'round' || form === 'stalks' || form === 'log' || form === 'banana')
+    else if (['round', 'stalks', 'pods', 'log', 'banana', 'bulb', 'leaves'].includes(form))
       c.ellipse(x, y, 16 + s * 46, 1.6 + s * 1.6, 0, 0, 7);
     else if (form === 'mushroom' || form === 'pepper') c.ellipse(x, y, 14, 9, 0, 0, 7);
     else c.ellipse(x, y, 3 + s * 8, 2 + s * 5, a, 0, 7);

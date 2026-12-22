@@ -20,8 +20,16 @@ export type CutForm =
   | 'tuber'
   | 'spindle'
   | 'stalks'
+  | 'pods'
+  | 'leaves'
+  | 'bulb'
+  | 'berry'
+  | 'knob'
   | 'banana'
   | 'block';
+
+/** What the skin has on it, where streaks and spots would not say what it is. */
+export type CutMarks = 'kernels' | 'diamonds' | 'pips' | 'stripes';
 
 /** What the knife finds inside. */
 export type CutFace =
@@ -36,6 +44,7 @@ export interface CookCut {
   readonly flesh: string;
   /** The heart of it: seeds, rings, the core. */
   readonly heart: string;
+  readonly marks?: CutMarks;
 }
 
 const cut = (
@@ -45,7 +54,16 @@ const cut = (
   skinToo: string,
   flesh: string,
   heart: string,
-): CookCut => ({ form, face, skin, skinToo, flesh, heart });
+  marks?: CutMarks,
+): CookCut => ({
+  form,
+  face,
+  skin,
+  skinToo,
+  flesh,
+  heart,
+  ...(marks === undefined ? {} : { marks }),
+});
 
 export const COOK_CUTS: Readonly<Record<string, CookCut>> = {
   'carrot-bunch': cut('taper', 'core', '#e8681a', '#c9500a', '#f58a35', '#ffb458'),
@@ -58,16 +76,16 @@ export const COOK_CUTS: Readonly<Record<string, CookCut>> = {
   'sweet-banana': cut('banana', 'star', '#f6cc33', '#8a6a24', '#fdf0c4', '#c9a86a'),
 
   'red-tomato': cut('round', 'segments', '#d8301e', '#b32014', '#f0644a', '#e8b04a'),
-  'leafy-greens': cut('stalks', 'layers', '#e4eec0', '#2f7d33', '#d8e8a8', '#6faa4c'),
+  'leafy-greens': cut('leaves', 'rings', '#3f8a35', '#235f25', '#cfe39a', '#5c9a3e'),
   'white-cabbage': cut('round', 'rings', '#b9d18a', '#8fb35e', '#f2f5d8', '#c4d79a'),
   'lettuce-head': cut('round', 'rings', '#7fb84a', '#4f8f30', '#e6f2b8', '#9ccb62'),
-  'okra-pods': cut('stalks', 'seeds', '#6fa040', '#4d7d2c', '#dbe8b0', '#f6f2dc'),
-  'green-beans': cut('stalks', 'plain', '#4f9a3a', '#3a7a2a', '#a8d07a', '#d4e8a8'),
+  'okra-pods': cut('pods', 'star', '#7fae48', '#557f2c', '#e2ecb8', '#8fae5a'),
+  'green-beans': cut('pods', 'core', '#4f9a3a', '#3a7a2a', '#a8d07a', '#dcecb0'),
   aubergine: cut('spindle', 'seeds', '#4a2350', '#33163a', '#f1ead0', '#b89a6a'),
   cucumber: cut('log', 'seeds', '#3f7d35', '#2c5f28', '#dcedb4', '#f2f6dc'),
   'pumpkin-wedge': cut('tuber', 'plain', '#d98a2c', '#8a7a3a', '#f7a63a', '#e8902a'),
   beetroot: cut('round', 'rings', '#5e1a34', '#3f1024', '#a02350', '#c84a78'),
-  'corn-cobs': cut('log', 'core', '#f4c632', '#d9a21c', '#fbe48a', '#efe6c8'),
+  'corn-cobs': cut('log', 'core', '#f4c632', '#c98f14', '#fbe48a', '#efe6c8', 'kernels'),
   'avocado-pair': cut('tuber', 'core', '#3a4a26', '#26341a', '#cfdc7a', '#7a4a26'),
 
   'yam-tuber': cut('spindle', 'plain', '#7a5638', '#543a24', '#f6eed8', '#e8dcc0'),
@@ -79,21 +97,21 @@ export const COOK_CUTS: Readonly<Record<string, CookCut>> = {
 
   'block-cheese': cut('block', 'plain', '#f2b632', '#dc9a1e', '#f9cd5c', '#eebc44'),
 
-  'garlic-bulb': cut('round', 'segments', '#f4ecdc', '#c9b4c4', '#fbf6e8', '#e4d8b4'),
-  'ginger-root': cut('tuber', 'core', '#c09a5c', '#94703a', '#f2d878', '#e2c258'),
+  'garlic-bulb': cut('bulb', 'segments', '#f6efe2', '#b98fae', '#fdf9ec', '#d8c89a'),
+  'ginger-root': cut('knob', 'core', '#c8a468', '#8f6a34', '#f2d878', '#e2c258'),
   'chilli-pepper': cut('taper', 'seeds', '#cf2016', '#9c120c', '#ec5a3c', '#f6e2b0'),
   'lemon-pair': cut('round', 'segments', '#f6d42c', '#dcb818', '#fbe97a', '#fdf6d0'),
   'lime-pair': cut('round', 'segments', '#6fae34', '#4f8a24', '#cfe68a', '#f2f8d8'),
-  'fresh-herbs': cut('stalks', 'layers', '#5f9f3f', '#2f7a2c', '#a4cc74', '#d8e8b0'),
+  'fresh-herbs': cut('leaves', 'rings', '#4f9f3a', '#2a6a28', '#9cc968', '#3f8230'),
 
   'mango-fruit': cut('tuber', 'plain', '#ef9a2a', '#d6502c', '#fbb732', '#f4a426'),
-  'pineapple-whole': cut('log', 'segments', '#c08a2c', '#7c5a20', '#f9de5c', '#f4eaa0'),
-  'strawberry-punnet': cut('round', 'core', '#d8261e', '#f0c65a', '#ee5a48', '#fbdcc8'),
+  'pineapple-whole': cut('log', 'segments', '#c98a2a', '#6a4a18', '#f9de5c', '#f4eaa0', 'diamonds'),
+  'strawberry-punnet': cut('berry', 'core', '#d8261e', '#fbe08a', '#ee5a48', '#fbdcc8', 'pips'),
   'apple-bag': cut('round', 'star', '#c4281f', '#e0b23e', '#fbf3d4', '#8a5a30'),
   'orange-net': cut('round', 'segments', '#f08a1e', '#d9730f', '#f9a63a', '#fde2a8'),
   'papaya-fruit': cut('spindle', 'seeds', '#e8a83a', '#7a9a3a', '#f4803c', '#2f2a26'),
   'guava-fruit': cut('round', 'seeds', '#c4cf58', '#9aad3a', '#f4848a', '#fbe0b4'),
-  'watermelon-half': cut('round', 'seeds', '#3f8a3a', '#25602a', '#ee4a4a', '#2a1a18'),
+  'watermelon-half': cut('round', 'seeds', '#5aa845', '#1f5a26', '#ee4a4a', '#2a1a18', 'stripes'),
 };
 
 /** What the flat has in the back of a cupboard, when nothing bought can be cut. */

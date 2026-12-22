@@ -19,18 +19,6 @@ export function canvas(
   return texture;
 }
 
-/** One soft round puff. */
-export function smokeTexture(): CanvasTexture {
-  return canvas(64, 64, (c) => {
-    const g = c.createRadialGradient(32, 32, 2, 32, 32, 31);
-    g.addColorStop(0, 'rgba(255,255,255,0.9)');
-    g.addColorStop(0.5, 'rgba(255,255,255,0.4)');
-    g.addColorStop(1, 'rgba(255,255,255,0)');
-    c.fillStyle = g;
-    c.fillRect(0, 0, 64, 64);
-  });
-}
-
 /** A skirt of gas: tongues side by side, blunt at the root, no two as tall. It wraps round. */
 export function flameTexture(): CanvasTexture {
   const texture = canvas(256, 64, (c) => {

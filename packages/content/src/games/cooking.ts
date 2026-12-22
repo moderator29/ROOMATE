@@ -142,6 +142,6 @@ export const COOKING_COPY = {
   lumpy: 'Too big',
   charcoal: 'Charcoal',
   floor: 'Over the side',
-  same: 'It fills him just the same.',
+  same: 'It fills a belly just the same.',
   practice: 'Just for fun. Nothing used up.',
 } as const;

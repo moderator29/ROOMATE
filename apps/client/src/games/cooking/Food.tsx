@@ -6,35 +6,20 @@
 
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import {
-  Euler,
-  Group,
-  InstancedMesh,
-  Matrix4,
-  Mesh,
-  MeshBasicMaterial,
-  MeshStandardMaterial,
-  PlaneGeometry,
-  Quaternion,
-  Vector3,
-  type Texture,
-} from 'three';
+import { Euler, Group, Mesh, MeshStandardMaterial, Quaternion, Vector3, type Texture } from 'three';
 import { COOKING, COOK_CUTS, COOK_CUTS_SPARE, type CookCut, type CutForm } from '@roomate/content';
-import { fedPast, type CookPiece } from '@roomate/sim';
+import { cookedPlate, fedPast, type CookPiece } from '@roomate/sim';
 import { cutMaterial, cutPicture, type Heat } from './cutLook.ts';
 import { crownShape, cutShape, farFaceUp, isTwoBits, thickOf } from './cutShapes.ts';
-import { smokeTexture } from './kitchenTextures.ts';
+import { Wisps } from './Wisps.ts';
 import { KITCHEN, panPlace } from './look.ts';
 import { panTip, type CookFrame, type FrameRef } from './frame.ts';
-
-const PUFFS = 24;
 
 const at = new Vector3();
 const from = new Vector3();
 const size = new Vector3();
 const turn = new Quaternion();
 const lie = new Euler();
-const matrix = new Matrix4();
 
 /** Where on the board a stretch of the load is, by how much of it has been fed. */
 function onBoard(
@@ -289,28 +274,21 @@ function placePiece(
   turn.setFromEuler(lie);
 }
 
+/** Whether what is on the plate is burnt enough to go on smoking. */
+function poor(now: CookFrame): boolean {
+  const { grade, fault } = cookedPlate(now.state);
+  return grade !== 'good' && fault === 'burnt';
+}
+
 export function Food({ frame }: { readonly frame: FrameRef }): React.JSX.Element {
   const food = useMemo(() => new BoardFood(), []);
-  const puffs = useMemo(() => {
-    const material = new MeshBasicMaterial({
-      map: smokeTexture(),
-      transparent: true,
-      depthWrite: false,
-      opacity: 0.6,
-      color: '#77737a',
-    });
-    const mesh = new InstancedMesh(new PlaneGeometry(1, 1), material, PUFFS);
-    mesh.frustumCulled = false;
-    mesh.count = 0;
-    return mesh;
-  }, []);
+  const smoke = useMemo(() => new Wisps(), []);
   useEffect(
     () => () => {
       food.dispose();
-      puffs.geometry.dispose();
-      puffs.dispose();
+      smoke.dispose();
     },
-    [food, puffs],
+    [food, smoke],
   );
   const smoking = useRef<number[]>([]);
 
@@ -382,27 +360,16 @@ export function Food({ frame }: { readonly frame: FrameRef }): React.JSX.Element
       }
     });
 
-    /* The smoke is off the very pieces that are catching: it is the warning. */
-    const sources = smoking.current.length / 3;
-    puffs.count = sources === 0 ? 0 : Math.min(PUFFS, 4 + sources * 3);
-    for (let i = 0; i < puffs.count; i += 1) {
-      const s = (i % sources) * 3;
-      const k = (clock.elapsedTime * 0.55 + i * 0.37) % 1;
-      const wide = (0.07 + k * 0.26) * (k > 0.7 ? (1 - k) / 0.3 : 1);
-      at.set(
-        (smoking.current[s] ?? 0) + Math.sin(k * 6 + i) * 0.02,
-        (smoking.current[s + 1] ?? 0) + 0.02 + k * 0.62,
-        smoking.current[s + 2] ?? 0,
-      );
-      puffs.setMatrixAt(i, matrix.compose(at, camera.quaternion, size.setScalar(wide)));
-    }
-    puffs.instanceMatrix.needsUpdate = true;
+    /* The smoke is off the very pieces that are catching: it is the warning. A good dinner has none. */
+    const plated = state.phase === 'plate';
+    const left = !plated ? 1 : poor(now) ? 1 - soft((now.sincePlated - 2.2) / 2.5) : 0;
+    smoke.draw(smoking.current, left, clock.elapsedTime, camera.position);
   });
 
   return (
     <>
       <primitive object={food.group} />
-      <primitive object={puffs} />
+      <primitive object={smoke.mesh} />
     </>
   );
 }

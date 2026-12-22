@@ -1,5 +1,7 @@
 # Games, second lane (`t23-games2`)
 
+**Wound down 22 December. Start with `docs/team/handoff/games2.md`.**
+
 Owner of: cooking, chores from the wheel, a night out, events, mileposts and collections. Updated 22 December 2026.
 The audit, the money ruling's first use and the shared kit are the first games lane's (`docs/team/t23/games.md`).
 
@@ -75,7 +77,7 @@ Sixty pots of plenty each, by scripted hands, not people:
 
 **Stand-ins.** How a tool sits in a paw is one file, `toolAtPaw.ts`: it already keeps a point and a turn for each paw, which is what the everyday lane asked for. The knife, spoon, pan and stool are drawn here until theirs exist. The stool's hop is `stoolHop` (sim).
 
-**The food is what he bought** (22 December). `boardFor` takes the cupboards' own picks: carrots in, carrots on the board. `COOK_CUTS` (content) says what each thing looks like cut, 41 of them on ten shapes; a tin or packet is not cut but stands open by the hob, and what was in it lies in the pan (`COOK_TIPS`). It is only looks: the loads, slices and heat are the recipe's, and a test plays the same thumb over different shopping and gets the same run. Each slice is truly that stretch of that carrot (`cutShapes.ts`), and each end of it browns by itself (`cutLook.ts`): one never stirred is raw on top and black below, and lands on the plate black side up.
+**The food is what he bought** (22 December). `boardFor` takes the cupboards' own picks: carrots in, carrots on the board. `COOK_CUTS` (content) says what each thing looks like cut, 41 of them on fifteen shapes; a tin or packet is not cut but stands open by the hob, and what was in it lies in the pan (`COOK_TIPS`). It is only looks: the loads, slices and heat are the recipe's, and a test plays the same thumb over different shopping and gets the same run. Each slice is truly that stretch of that carrot (`cutShapes.ts`), and each end of it browns by itself (`cutLook.ts`): one never stirred is raw on top and black below, and lands on the plate black side up.
 
 **Not done.** The cold plate is chopping only, with nothing to juggle, so it is out of the game: it is made on the quiet sheet, as is a hot recipe with no hob. Every sound is borrowed: a crate for the knife, a griddle for the pan. Nobody has played it with a thumb.
 

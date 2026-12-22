@@ -15,7 +15,9 @@ describe('what has art', () => {
     for (const placeable of PLACEABLES) {
       const thing = buyable(placeable.itemId);
       if (thing === undefined || thing.wearSlot !== undefined) continue;
-      expect(hasArt(placeable.itemId), placeable.itemId).toBe(!placeable.standIn);
+      expect(hasArt(placeable.itemId), placeable.itemId).toBe(
+        !placeable.standIn && !placeable.rough,
+      );
     }
   });
 

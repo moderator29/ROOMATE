@@ -176,12 +176,12 @@ function draw(kind: ThumbKind, id: string): string | null {
 /** The geometry each built subject owns, so it can be let go after its picture. */
 /** How far the floor and walls reach past the thing, as a share of its size. */
 const CORNER_REACH = 2.6;
-/** The contact shadow: three discs, widest and faintest first. */
-const SHADOW_RINGS: readonly { readonly scale: number; readonly opacity: number }[] = [
-  { scale: 1.25, opacity: 0.07 },
-  { scale: 1.0, opacity: 0.09 },
-  { scale: 0.72, opacity: 0.11 },
-];
+/**
+ * The contact shadow: many thin discs, widest first, so the edge fades
+ * instead of stepping. Each is this dark; together they are a soft pool.
+ */
+const SHADOW_RINGS = 14;
+const SHADOW_RING_OPACITY = 0.022;
 
 /**
  * A lit corner of a room for the thing to stand in: a floor, two walls
@@ -226,11 +226,12 @@ function roomCorner(subject: Group): { readonly group: Group; readonly dispose: 
   side.position.set(centre.x - span / 2, floorY + span / 2, centre.z);
 
   const footprint = Math.max(size.x, size.z) * 0.62;
-  SHADOW_RINGS.forEach((ring, index) => {
-    const disc = add(new CircleGeometry(footprint * ring.scale, 40), '#000000', ring.opacity);
+  for (let ring = 0; ring < SHADOW_RINGS; ring += 1) {
+    const reach = 1.3 - (ring / SHADOW_RINGS) * 0.75;
+    const disc = add(new CircleGeometry(footprint * reach, 48), '#000000', SHADOW_RING_OPACITY);
     disc.rotation.x = -Math.PI / 2;
-    disc.position.set(centre.x, floorY + 0.002 * (index + 1), centre.z);
-  });
+    disc.position.set(centre.x, floorY + 0.0004 * (ring + 1), centre.z);
+  }
 
   return {
     group,

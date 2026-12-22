@@ -9,6 +9,8 @@
  *   one that is truly that thing: the same object that stands in the room is
  *   what the picture is rendered from. A row marked `standIn` (a bean bag
  *   drawn as a stool) can be placed but has no picture of its own.
+ *   A row marked `rough` (a lamp that is a faceted cone) is the right thing
+ *   drawn too plainly to charge for: it is withdrawn until its model is raised.
  * - **Things that are worn** have a model when `WORN_MODELS` holds a row.
  *   Having one is not being sold: a row is sold once it is `released`, and
  *   only to the builds it fits (`onSale`, `fitsBuild`). It is empty on purpose (22 December): every worn thing in the game
@@ -26,7 +28,7 @@
 import { brandMenuLine } from './brands/index.js';
 import { buyable } from './buyables.js';
 import { sellableWithoutArt } from './foodWithoutArt.js';
-import { hasOwnObject } from './placeables.js';
+import { fitToSell } from './placeables.js';
 import { FOOD_PROPS } from './props/food.js';
 import { hasWornModel, isReleased } from './wornModels.js';
 
@@ -36,7 +38,7 @@ export function hasArt(itemId: string): boolean {
   if (item === undefined) return false;
   if (item.wearSlot !== undefined) return hasWornModel(itemId);
   if (item.consumable) return itemId in FOOD_PROPS;
-  return hasOwnObject(itemId);
+  return fitToSell(itemId);
 }
 
 /**

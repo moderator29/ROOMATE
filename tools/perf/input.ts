@@ -26,6 +26,7 @@ import {
   stallsIn,
   summariseProfile,
   type CpuProfile,
+  type ProfileRow,
   type Spread,
   type Stall,
 } from './frameProfile.ts';
@@ -78,6 +79,7 @@ interface InputCost {
   readonly walkedFrames: number;
   readonly scriptMs: number;
   readonly longTasks: readonly number[];
+  readonly profile: readonly ProfileRow[];
   /** The worst of them, and what they were spent in. */
   readonly stalls: readonly Stall[];
 }
@@ -150,6 +152,7 @@ async function measure(page: Page, base: string, scene: PerfScene, tier: DeviceT
   const walkedFrames = (await page.evaluate<number>('window.__roomatePerf.frames')) - before;
   const walked = await page.evaluate<Answered>('({ answers: [], long: window.__input.long })');
 
+  const summary = summariseProfile(profile, Math.max(1, walkedFrames), 90);
   const cost: InputCost = {
     id: scene.id,
     throttle,
@@ -159,7 +162,8 @@ async function measure(page: Page, base: string, scene: PerfScene, tier: DeviceT
     answerMs: spreadOf(pushed.answers.map(([ms]) => ms)),
     answerFrames: spreadOf(pushed.answers.map(([, frames]) => frames)),
     walkedFrames,
-    scriptMs: summariseProfile(profile, Math.max(1, walkedFrames)).scriptMs,
+    scriptMs: summary.scriptMs,
+    profile: summary.rows,
     longTasks: walked.long.filter(([start]) => start > from).map(([, ms]) => Math.round(ms)),
     stalls: stallsIn(profile, 50).slice(0, 8),
   };

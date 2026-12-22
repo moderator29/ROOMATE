@@ -1,5 +1,24 @@
 # Handoff: districts lane (`d22-districts`), 22 December 2026, 10:25 UTC
 
+## Where it stands, 22 December, evening (read this first)
+
+One agent works for the whole session now, one item at a time. The queue, in the coordinator's order: goods' final round when the base hash comes (`docs/team/handoff/d22-goods.md` on `origin/d22-goods`); the crowd wall with its clear lane, after bodies and life have landed; Market Row to 8; driving; far figures; the mall's floors; the station with people and a train; the coast; Tower Quay.
+
+**In progress:** the triangles of cars, towers, shops, furniture and goods at the crowded corner (`at=spot:-45:18:105&hour=12&arrive=0`). 518,676 triangles and 155 calls against 350,000 and 150. One commit a kind, the same view before and after, compared enlarged. By kind, triangles in the frame: people near 71,407; cars and bikes 67,342; people far 61,958; towers and signs 54,572; rebuilt shops and rooms 53,822; street furniture and lamps 43,115; shop goods on the pavement 30,132; road and snow 24,191; the staged four 19,415; other box buildings 17,810; hero corner 16,644; the player 12,888; signals 10,944; festoons and banners 9,664.
+
+**Checked in full** (types, lint, 7,941 tests; one that timed out passes alone): `ac60da7fd`. Its order and what each commit is are in the log.
+
+**Local work since, checked only by its own tests and by the type check up to `dd015384a`:** Gull Point's boats in one yard (`0ada50153`, `dd015384a`: not measured in the scene); walkers round the camera (`8c7660107`, then `572909d95`); drift, swept path and sledge track (`82605d336`: not pictured); the clear lane as data and a check (`3ebaf3f54`).
+
+**WIP, not type checked:** Tower Quay's buildings in one call a material (`world/kit/plotBatches.ts`, which Market Row's rebuilt shops also use), its cars from the city fleet, its slabs from the plan. Its street view's panel read 475 calls once and one settled frame counted 93: the panel adds up every pass between two frames, so read it after the scene has settled.
+
+**The clear lane.** `packages/content/src/city/pavementRoom.ts`: `RACCOON_WIDTH_M`, `PAVEMENT_ROOM.laneM` (1.48 m), and `PAVEMENT_PEOPLE` still to come. 23 metres of the Row are too narrow with nobody out, most of them at the market hall's stalls (x 30 to 47, z 19). The check does not count shop counters, pots or terrace chairs yet, nor calls and triangles along the street. Placement goes in after bodies and life: hooks in `posts.ts`, `spacing.ts`, `crowd.ts` and `passers.ts`, the rules in a file of their own.
+
+**The five pavement counters** (The Late Shelf, Second Thread, Nail and Bucket, The Long Room, The Short Lease) leave about 0.48 m beside a customer. Proposed: a hatch flush in the window, the customer 0.45 m from the glass (0.40 at The Short Lease). Not built; columns and doors not checked.
+
+**Not known yet:** what the brown box at the bottom left of that corner's picture is. Whether furniture between the lens and the player fades on the street (`foregroundFade.ts` is on the controls branch, not here).
+
+
 The lane keeps **Market Row, Fern Close and Tower Quay**. The Waterfront is this lane's too, after the cost work (22 December); Lampside and Airport Edge are with places. t23-map draws from this lane's data and t23-areas builds with this kit (`docs/world/DISTRICTS-PLAN.md`, section 9).
 
 **First pair taken 22 December, 10:39 UTC: day 5, night 4.** `docs/screens/d22-districts/row-day-390x844-v1.jpg` and `row-night-390x844-v1.jpg`. Nothing rolls out before the pair is 8.

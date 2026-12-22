@@ -29,9 +29,10 @@ export const LOOK = {
 
 /**
  * Where everything stands, bar how high: the worktop's height is the home's
- * own and comes in with the run (`CookFrame.top`). What his paws hold is
- * within a wrist's reach of the near edge; the food is past it, at the end
- * of the knife and the spoon.
+ * own and comes in with the run (`CookFrame.top`), and so does how near him
+ * the knife is (`CookFrame.knifeZ`). The knife lies across him, from his
+ * right, as an arm wants it, so the food comes to it from in front, down a
+ * board turned to match.
  */
 export const KITCHEN = {
   /** His edge of the worktop, and the camera's. */
@@ -40,11 +41,15 @@ export const KITCHEN = {
   left: -0.76,
   right: 0.76,
   wallZ: -1.15,
-  /** Where the knife comes down. */
-  knife: { x: -0.26, z: 0.45 },
-  board: { x: -0.37, z: 0.47, wide: 0.7, deep: 0.24, thick: 0.03 },
-  pan: { x: 0.33, z: 0.47, radius: 0.19, height: 0.055, sits: 0.05 },
-  plate: { x: 0.0, z: 0.69, radius: 0.15 },
+  /** Where the knife comes down, and how far ahead of straight across him it points, radians. */
+  knife: { x: -0.06, ahead: 0.31 },
+  /** How far along it is laid from under the knife, and its size: `long` away from him. */
+  board: { along: 0.23, wide: 0.27, long: 0.53, thick: 0.036 },
+  /** What is cut waits beside the board's load, on his left: across, the first one's place along, and between them. */
+  heap: { across: 0.09, along: 0.1, each: 0.08, columns: 4 },
+  pan: { x: 0.3, z: 0.42, radius: 0.19, height: 0.055, sits: 0.05, handleTo: 0.52 },
+  plate: { x: -0.1, z: 0.52, radius: 0.15 },
+  plateWaits: { x: -0.52, z: 0.5 },
   /** Metres of food to a perfect slice, and how thick through the food is. */
   slice: 0.052,
   food: 0.036,
@@ -56,5 +61,22 @@ export function panPlace(x: number, y: number): { readonly x: number; readonly z
   return {
     x: pan.x + (x / 100) * pan.radius * 0.87,
     z: pan.z - (y / 100) * pan.radius * 0.87,
+  };
+}
+
+const { ahead } = KITCHEN.knife;
+/** Away from him down the board, and across it to his left. */
+const ALONG = { x: -Math.sin(ahead), z: Math.cos(ahead) } as const;
+const ACROSS = { x: Math.cos(ahead), z: Math.sin(ahead) } as const;
+
+/** A place on the board: metres from under the knife, away from him down it and across to his left. */
+export function boardPlace(
+  knifeZ: number,
+  along: number,
+  across: number,
+): { readonly x: number; readonly z: number } {
+  return {
+    x: KITCHEN.knife.x + ALONG.x * along + ACROSS.x * across,
+    z: knifeZ + ALONG.z * along + ACROSS.z * across,
   };
 }

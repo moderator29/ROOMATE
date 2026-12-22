@@ -20,10 +20,6 @@ import { PlaceComing } from '../../../perf/PlaceComing.tsx';
 import { WorldWarmUp } from '../../../perf/WorldWarmUp.tsx';
 import { CameraRig } from '../../../scene/CameraRig.tsx';
 import { LocalPlayer } from '../../../scene/LocalPlayer.tsx';
-import {
-  CharacterEnvIntensity,
-  OUTDOOR_ENV_INTENSITY,
-} from '../../../scene/lighting/characterEnv.ts';
 import type { InputSource } from '../../../input/useInput.ts';
 import type { Motion } from '../../../scene/motion.ts';
 import { coastTown } from '../CoastTown.tsx';
@@ -123,17 +119,14 @@ export function CoastPlay({
           blockers={blockers}
         />
         <Grounded motionRef={motionRef} from={coastGroundY(start.x, start.z)}>
-          {/* Out of doors: the flat's walls at full strength turn his fur beige. */}
-          <CharacterEnvIntensity value={OUTDOOR_ENV_INTENSITY}>
-            <LocalPlayer
-              characterId={characterId}
-              start={start}
-              arrivals={arrivals}
-              obstacles={obstacles}
-              input={input}
-              onMove={onMove}
-            />
-          </CharacterEnvIntensity>
+          <LocalPlayer
+            characterId={characterId}
+            start={start}
+            arrivals={arrivals}
+            obstacles={obstacles}
+            input={input}
+            onMove={onMove}
+          />
         </Grounded>
       </Suspense>
       {children}

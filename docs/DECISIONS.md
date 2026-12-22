@@ -4291,9 +4291,12 @@ Decided by the coordinator under the founder's delegation ("any big decisions pl
 - **Everything outdoors gives a player room.** The townsfolk used to stand on the player's own spot at a counter. They keep 0.75 m, and the passers-by, who are walked by a separate rule, now step round the townsfolk too, at walking pace: before, they jumped up to 1.6 m at a corner.
 - **Nobody outdoors is inside a building, and the rule reads the buildings** (`packages/sim/src/ai/crowd/pavement.ts`). The planned walks were right; people were pulled off them, catching up with their day in a straight line, carrying a step aside round a corner, or lining up back through a door. `outOfBuildings.test.ts` watches a whole day on two layouts, and a new district with a crowd is one line in its list.
 - **The shopkeeper's body is a keeper's only** (`KEEPERS_ONLY`). His apron is part of the model, so two of him chatting by a counter read as two more people serving.
+- **A raccoon wears the light of the place he stands in** (`placeLight.ts`): the scene's own sky at its own strength, like everybody else there, so it follows the hour. The painted picture of the flat's walls, which he wore everywhere at a fixed strength, is left for places with no sky. No value per place is needed.
 - **A gap within 2 mm of whole counts as whole.** The crowd's last spacing pass ran all 8 rounds every tick over rounding errors; it now takes 2 on average.
 - **Crypto Degen's grin is modelled and stays;** nothing is drawn over it, and his brows carry the feeling.
 - **Brows rest on the top of a pair of shades with their slant kept,** never drawn across the lens; none is drawn on a hat, hood or headband.
+- **A raccoon is measured once for each model, in the first moment of his idle, and never as he happens to be** (`scene/firstPlaced.ts`). He used to be measured a few frames in, tail and arms included, which stood the same raccoon up to 15 cm sideways and 24 cm forward or back of his mark from one load to the next. Every seat, bed and worktop is fitted to that same moment.
+- **The cook's paws hold their tools by the everyday lane's grip** (`games/cooking/cookHands.ts`): the knife runs across him and the board is turned to meet it, his left paw steadies, stirs or lifts the pan. His stance is read from the way he stands at rest (`COOK_BODIES`), not from the old idle, whose belly drifts 17 cm in three seconds.
 
 ## 22 December 2026: coordinator's rulings of the day
 
@@ -4353,22 +4356,6 @@ The independent audit found play money living in the browser (`profile.coinsMino
 - **Why it happened every time:** a player's flat used the fixed seed `flat-3b`, so the 30% roll on the first tick gave the same scene in second 0 of every new session. A player's visit now draws its own dice; the comedy seed is kept in the flat's save. Tests and previews still name a seed.
 - **While an answer is owed the HUD dims in place**: a press on a resting key nudges the sheet, he slows to a stand, world prompts step out, pause stays live, and the sheet says how long before the game answers for the player.
 
-## 22 December 2026: bodies take up room (lane `bodies`)
-
-- **Doors open for whoever may go through them, before he gets there**, stop against a body, and stay open while somebody stands in the way. A locked door stays shut, and one being knocked at stays shut until the knock is done.
-- **A knock is a walk to a chosen thing.** It goes through `resolveDrive` like any approach, so a scene or a push on the stick calls it off.
-- **One body to a seat, and a cabin seat is 0.74 m wide.** Raccoon heads are wider than a real airline seat, so the seat gives, not the head. The hero car's rear outer seats moved out for the same reason (0.42 to 0.53 m from the middle).
-- **Short legs hang.** A sitter's hips are on the cushion and his feet hang if they do not reach the floor. The tail stands beside the hip, never through it.
-- **Lying down:** `front` runs from the pillow to the foot, the pillow's height is measured from the drawn bed, and a sofa is got onto from the front only.
-- **Brows keep their own colour** on every raccoon. **Flat door numbers** use numerals drawn on a 7 by 5 grid, so an 8 is not read as a backwards E.
-- **Graphics tiers never change what is solid.** Collision takes no tier, so two players in one place always meet the same furniture.
-- **Two bodies are never in the same place.** Roommates ask for elbow room before they use a thing (`elbowRoom.ts`). Staged scenes are walked once before they play and everybody is given a step aside (`keepApart.ts`). In live play indoors the same rule runs each frame (`makeWay.ts`).
-- **In live play only the drawing steps aside.** The mover, the server and the quests keep the true position, so a body can never shut anybody in a room. In the corridor, which is narrower than two heads, ears may touch by up to 10 cm.
-- **A clip that travels is held on its mark.** `carry` and `push` came with up to 2 m of slide in them.
-- **A scene's walks go round the furniture.** The typed path is kept where it is clear and routed where something stands in it (`roundTheFurniture.ts`), a mark inside a table is moved to the nearest floor, and `bodiesApart.test.ts` fails a scene that stands anybody in a wall or a table. In a doorway a step aside goes along the queue, never into the frame.
-- **Every raccoon is drawn as modelled.** The build in a profile or on a cast member no longer stretches him: size is a camera question. The field stays so old saves load. People in the background may be 5% smaller or bigger, and a child smaller still, by the same amount every way: girth is gone from the crowd.
-- **What is drawn on the floor is solid** if it is 35 cm or taller: `drawnIsSolid.test.ts` asks the obstacles, not the flags, in every interior. A parasol's pole and a pergola's posts are solid and the rest of them is walked under. The flat's bin bag moved beside the counter, because once solid it took the corner sofa's only place.
-
 ## 22 December 2026: standing at rest is each raccoon's own clip (lane `motion`)
 
 - **The generated idle is no longer what a raccoon stands in.** It holds the arms out from the sides with the palms forward on every model; three of the cast had a stance laid over it and fifteen did not (the founder's sheet of the eighteen). Each character now has an authored standing clip (`packages/content/src/clips/standing.ts`, `standClipFor(id)`): arms down, weight on one leg, breath baked in, and what his paws do when he has nothing to do with them (the Banker's behind his back, the Nurse's clasped, the Gym Bro's off his lats). Authored from the bind pose, so it is the same on every rig, and built the first time it is played.
@@ -4380,6 +4367,7 @@ The independent audit found play money living in the browser (`profile.coinsMino
 - **The cover is the bed's own duvet, found by its node name** (`BED_NODES.duvet`, the flat's bed cut into `frame`, `duvet` and `pillow-1` by the world lane). While a sleeper's cover is drawn the made duvet is not, and the flat sheet the world lane laid under it shows where the cover is turned back.
 - **What is turned back lies folded on the rest**: a doubled, creased layer at the cover's edge, deeper and thicker the more of it is turned (`REST.cover.turned`), and gone once the cover is up at his chest. Before this the turned-back part simply was not drawn.
 - **Getting up, the cover is not put away.** He pushes it down past his hips and it stays there; when he is gone the cloth is handed to the bed (a mesh named `slept-in` in the bed's own group) and the made duvet stays hidden. The next sleeper takes it from where it was left. Nothing makes a bed again yet: that is a chore to build, not something a bed does by itself.
+
 ## 22 December 2026: districts are built from a kit, and Tower Quay is the first (districts lane)
 
 - **Decision.** A district is data: a `DistrictKit` (`packages/content/src/districts/kit/`) of building styles, ground, furniture, signs, trees, light and people, plus a plan of roads, plots, towers and hand-made hero places. The client builds it with `KitStreet` (buildings with real depth: window reveals, sills, cornices, fitted shopfronts, lit rooms), `KitRoads` (the road kit) and a scene of its own for the heroes.

@@ -1,50 +1,73 @@
 import { describe, expect, it } from 'vitest';
-import { Group, type Object3D } from 'three';
-import { FirstPlaced } from './firstPlaced.ts';
-import { loadFile } from './clips/posedBody.testkit.ts';
-
-/** Somebody standing in a place where nothing has been drawn yet. */
-async function standing(model: string): Promise<{ wrapper: Group; hips: Object3D }> {
-  const { scene } = await loadFile(model);
-  const wrapper = new Group();
-  wrapper.add(scene);
-  const place = new Group();
-  place.position.set(5.2, 0, 8.3);
-  place.add(wrapper);
-  const hips = scene.getObjectByName('mixamorigHips');
-  if (hips === undefined) throw new Error('no hips');
-  return { wrapper, hips };
-}
-
-const off = (wrapper: Group): number => Math.hypot(wrapper.position.x, wrapper.position.z);
+import { AnimationMixer, Group } from 'three';
+import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js';
+import { CHARACTERS, FACE_RIGS } from '@roomate/content';
+import { authoredClips } from './clips/authorClips.ts';
+import { onTheMark } from './clips/onTheMark.ts';
+import { loadBody, loadFile } from './clips/posedBody.testkit.ts';
+import { standingOf } from './firstPlaced.ts';
 
 describe('putting a raccoon where he stands', () => {
-  it('is right first time behind the loading card, for the player and for anybody else', async () => {
-    for (const model of ['/assets/raccoon/techbro.glb', '/assets/city/townsfolk-stout.glb']) {
-      const { wrapper } = await standing(model);
-      const first = new FirstPlaced();
-      const frames = [1, 2, 3].map(() => first.update(wrapper));
-      expect(frames, model).toEqual([false, false, true]);
-      expect(off(wrapper), model).toBeLessThan(0.5);
-    }
-  });
+  it('is the body every seat and worktop is fitted to, read once for each model', async () => {
+    for (const { id } of CHARACTERS) {
+      const url = `/assets/raccoon/${id}.glb`;
+      const { scene, animations } = await loadFile(url);
+      const stood = standingOf(scene, onTheMark(animations), false);
+      expect(standingOf(scene, animations, false), id).toBe(stood);
 
-  it('shows him in the end whatever is measured, and puts him right as soon as it can', async () => {
-    const { wrapper, hips } = await standing('/assets/raccoon/techbro.glb');
-    const first = new FirstPlaced();
-    const was = hips.position.x;
-    /* A pose that is metres from where he stands. */
-    hips.position.x = was + 400;
-    for (let frame = 0; frame < 90; frame += 1) first.update(wrapper);
-    expect(first.placed).toBe(false);
-    first.update(wrapper);
-    expect(first.placed).toBe(true);
-    const wrong = off(wrapper);
-    hips.position.x = was;
-    for (let frame = 0; frame < 30; frame += 1) first.update(wrapper);
-    expect(wrong).toBeGreaterThan(2);
-    expect(off(wrapper)).toBeLessThan(0.5);
-    /* And then he is left alone. */
-    expect([...Array(60).keys()].some(() => first.update(wrapper))).toBe(false);
+      const body = (await loadBody(url)).pose('idle', 0);
+      const { scale, offset } = stood.normalisation;
+      const hips = scene.getObjectByName('mixamorigHips');
+      expect(hips, id).toBeDefined();
+      const lowest = Math.min(...body.points.map((p) => p.y));
+      expect(lowest, id).toBeCloseTo(0, 2);
+      const ankle = body.joint('mixamorigLeftFoot')?.elements[13];
+      expect(stood.ankleOver, id).toBeCloseTo(ankle ?? 0, 3);
+      expect(Math.hypot(offset.x, offset.z) * scale, id).toBeLessThan(0.35);
+    }
+  }, 60_000);
+
+  it('is the same place whatever he is doing when he loads', async () => {
+    for (const { id } of CHARACTERS) {
+      const url = `/assets/raccoon/${id}.glb`;
+      const { scene, animations } = await loadFile(url);
+      const { normalisation, ankleOver } = standingOf(scene, animations, false);
+      const clips = [
+        ...onTheMark(animations),
+        ...authoredClips(scene, animations, FACE_RIGS[id] ?? null),
+      ];
+      for (const [name, moments] of [
+        ['idle', 10],
+        ['seated', 2],
+        ['walk', 2],
+      ] as const) {
+        const clip = clips.find((one) => one.name === name);
+        if (clip === undefined) throw new Error(`${id} has no ${name}`);
+        for (let i = 0; i < moments; i += 1) {
+          /* Another copy of him, caught there, and already across town. */
+          const busy = cloneSkeleton(scene);
+          const mixer = new AnimationMixer(busy);
+          mixer.clipAction(clip).play();
+          mixer.setTime((clip.duration * i) / moments);
+          const place = new Group();
+          place.position.set(5.2, 0, 8.3);
+          place.add(busy);
+          place.updateMatrixWorld(true);
+          const stood = standingOf(busy, animations, false);
+          const from = `${id} at ${name} ${String(i)}`;
+          expect(stood.normalisation.offset.distanceTo(normalisation.offset), from).toBeLessThan(
+            1e-3,
+          );
+          expect(stood.normalisation.scale, from).toBeCloseTo(normalisation.scale, 4);
+          expect(stood.ankleOver, from).toBeCloseTo(ankleOver ?? 0, 3);
+        }
+      }
+    }
+  }, 120_000);
+
+  it('measures a young one as he is drawn', async () => {
+    const { scene, animations } = await loadFile('/assets/raccoon/techbro.glb');
+    const [grown, young] = [false, true].map((one) => standingOf(scene, animations, one));
+    expect(young?.normalisation.scale).not.toBeCloseTo(grown?.normalisation.scale ?? 0, 2);
   });
 });

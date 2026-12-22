@@ -13,7 +13,6 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { CHARACTERS, getCharacter, type CharacterId } from '@roomate/content';
 import { CharacterRig } from '../../scene/CharacterRig.tsx';
 import type { Motion } from '../../scene/motion.ts';
-import { CharacterEnvIntensity, OUTDOOR_ENV_INTENSITY } from '../../scene/lighting/characterEnv.ts';
 import { useFrontDoor } from '../frontDoorState.ts';
 
 /**
@@ -103,13 +102,11 @@ export function Cast({ player, upright }: CastProps): React.JSX.Element {
   const ids = castFor(player);
   return (
     <group>
-      <CharacterEnvIntensity value={OUTDOOR_ENV_INTENSITY}>
-        {ids.map((id, index) => {
-          const spot = (upright ? UPRIGHT_SPOTS : SPOTS)[index];
-          if (getCharacter(id).model === null || spot === undefined) return null;
-          return <Member key={id} characterId={id} spot={spot} lead={index === 0} />;
-        })}
-      </CharacterEnvIntensity>
+      {ids.map((id, index) => {
+        const spot = (upright ? UPRIGHT_SPOTS : SPOTS)[index];
+        if (getCharacter(id).model === null || spot === undefined) return null;
+        return <Member key={id} characterId={id} spot={spot} lead={index === 0} />;
+      })}
     </group>
   );
 }

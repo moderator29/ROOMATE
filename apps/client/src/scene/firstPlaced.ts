@@ -1,51 +1,70 @@
 /**
- * When a loaded raccoon is measured and put where he stands.
+ * Where a loaded raccoon is put so that he stands on his mark: his height
+ * brought to the game's, his feet on the floor, himself in the middle.
  *
- * A measurement taken before the mixer has posed him is of whatever pose the
- * file was left in, metres from where he stands, so it waits a few frames and
- * takes only a believable one. If none has come after `GIVE_UP_AFTER_FRAMES`
- * he is shown as last measured, for a player must not wait for ever to see
- * himself, but that is never the last word: he is measured again now and then
- * until it is believable. It was kept for good, and he stood out of sight.
+ * Read off a copy of him in the first moment of his idle, never off him as he
+ * is. He used to be measured a few frames in, in whatever he was doing, his
+ * tail and his arms in it, so the same raccoon was put up to 15 cm to one side
+ * and 24 cm forward or back from one load to the next, and one first seen
+ * sitting stood that far off the floor. Every seat, bed, bench and worktop is
+ * fitted to the body in that same first moment.
  */
 
-import type { Object3D } from 'three';
+import { AnimationMixer, Group, Vector3, type AnimationClip, type Object3D } from 'three';
+import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import {
   applyNormalisation,
   measureNormalisation,
   type Normalisation,
 } from './normaliseCharacter.ts';
+import { findLegs, readSoles, type Sole } from './seatedLegs.ts';
+import { findBone } from './studio/idlePose.ts';
+import { mendWeights } from './tailWeights.ts';
+import { applyYoung, resolveYoungRig } from './youngBody.ts';
 
-/** Frames to let the mixer pose the skeleton before measuring it. */
-const AFTER_FRAMES = 3;
-/** A measurement outside these is the unposed file, not the raccoon. */
-const MIN_PLAUSIBLE_HEIGHT = 0.3;
-const MAX_PLAUSIBLE_OFFSET = 2;
-/** Take whatever we have rather than leave a player invisible for ever. */
-const GIVE_UP_AFTER_FRAMES = 90;
-/** Shown on a doubtful measurement, he is measured again this often: it reads his whole body. */
-const DOUBT_EVERY_FRAMES = 30;
+export interface Standing {
+  readonly normalisation: Normalisation;
+  /** His ankle over his sole, metres; null for a body with no legs of ours. */
+  readonly ankleOver: number | null;
+  /** And how each foot lies on the floor. */
+  readonly soles: readonly Sole[];
+}
 
-const believable = (n: Normalisation): boolean =>
-  n.posed && n.measuredHeight > MIN_PLAUSIBLE_HEIGHT && n.offset.length() < MAX_PLAUSIBLE_OFFSET;
+/** One reading for each model, grown and young, however many are wearing it. */
+const known = new WeakMap<Object3D, Map<boolean, Standing>>();
 
-export class FirstPlaced {
-  private frames = 0;
-  private sure = false;
-  /** Whether he has been put anywhere: until then nobody should see him. */
-  placed = false;
+export function standingOf(
+  model: Object3D,
+  clips: readonly AnimationClip[],
+  young: boolean,
+): Standing {
+  const readings = known.get(model) ?? new Map<boolean, Standing>();
+  known.set(model, readings);
+  const read = readings.get(young) ?? readStanding(model, clips, young);
+  readings.set(young, read);
+  return read;
+}
 
-  /** Call every frame, his skeleton posed. True on a frame that put him somewhere. */
-  update(wrapper: Object3D): boolean {
-    if (this.sure) return false;
-    this.frames += 1;
-    if (this.frames < AFTER_FRAMES) return false;
-    if (this.placed && this.frames % DOUBT_EVERY_FRAMES !== 0) return false;
-    const measured = measureNormalisation(wrapper);
-    this.sure = believable(measured);
-    if (!this.sure && this.frames <= GIVE_UP_AFTER_FRAMES) return false;
-    applyNormalisation(wrapper, measured);
-    this.placed = true;
-    return true;
+function readStanding(model: Object3D, clips: readonly AnimationClip[], young: boolean): Standing {
+  const scene = cloneSkeleton(model);
+  mendWeights(scene);
+  const wrapper = new Group();
+  wrapper.add(scene);
+  const idle = clips.find((clip) => clip.name === 'idle') ?? clips[0];
+  if (idle !== undefined) {
+    const mixer = new AnimationMixer(scene);
+    mixer.clipAction(idle).play();
+    mixer.setTime(0);
   }
+  applyYoung(resolveYoungRig(scene), young ? 1 : 0);
+  const normalisation = measureNormalisation(wrapper);
+  applyNormalisation(wrapper, normalisation);
+  wrapper.updateMatrixWorld(true);
+  const legs = findLegs((name) => findBone(scene, name));
+  const foot = legs[0]?.foot;
+  return {
+    normalisation,
+    ankleOver: foot?.getWorldPosition(new Vector3()).y ?? null,
+    soles: readSoles(legs, wrapper),
+  };
 }

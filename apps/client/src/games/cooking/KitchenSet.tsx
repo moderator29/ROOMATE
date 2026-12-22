@@ -11,6 +11,7 @@ import {
   Matrix4,
   Mesh,
   MeshBasicMaterial,
+  type BufferGeometry,
   type InstancedMesh,
 } from 'three';
 import { gasUp } from '@roomate/sim';
@@ -19,7 +20,7 @@ import { kitchenShapes, panShape, plateShape } from './kitchenShapes.ts';
 import { eveningTexture, flameTexture, floorTexture, rugTexture } from './kitchenTextures.ts';
 import { KITCHEN, LOOK } from './look.ts';
 import { Dress, ease } from '../kit/index.ts';
-import { panTip, type FrameRef } from './frame.ts';
+import { panTip, platePlace, type FrameRef } from './frame.ts';
 
 /** What the pan, the stone and the brass have to reflect. */
 export function KitchenReflections(): null {
@@ -163,6 +164,25 @@ function Pan({ frame }: { readonly frame: FrameRef }): React.JSX.Element {
   );
 }
 
+function Plate({
+  frame,
+  shape,
+}: {
+  readonly frame: FrameRef;
+  readonly shape: BufferGeometry;
+}): React.JSX.Element {
+  const mesh = useRef<Mesh>(null);
+  useFrame(() => {
+    const at = platePlace(frame.current);
+    mesh.current?.position.set(at.x, at.y, at.z);
+  });
+  return (
+    <mesh ref={mesh} geometry={shape} castShadow receiveShadow>
+      <meshStandardMaterial vertexColors roughness={0.2} />
+    </mesh>
+  );
+}
+
 export function KitchenSet({ frame }: { readonly frame: FrameRef }): React.JSX.Element {
   const { top } = frame.current;
   const shapes = useMemo(() => ({ ...kitchenShapes(top), plate: plateShape() }), [top]);
@@ -177,7 +197,7 @@ export function KitchenSet({ frame }: { readonly frame: FrameRef }): React.JSX.E
     },
     [shapes, painted],
   );
-  const { wallZ, plate } = KITCHEN;
+  const { wallZ } = KITCHEN;
   return (
     <>
       <mesh rotation-x={-Math.PI / 2} receiveShadow>
@@ -206,9 +226,7 @@ export function KitchenSet({ frame }: { readonly frame: FrameRef }): React.JSX.E
       <mesh geometry={shapes.metal} castShadow receiveShadow>
         <meshStandardMaterial vertexColors roughness={0.32} metalness={0.8} />
       </mesh>
-      <mesh geometry={shapes.plate} position={[plate.x, top, plate.z]} castShadow receiveShadow>
-        <meshStandardMaterial vertexColors roughness={0.2} />
-      </mesh>
+      <Plate frame={frame} shape={shapes.plate} />
       <Pan frame={frame} />
       <Gas frame={frame} />
       <Dress asset="kit-kitchen-spice-rack" at={[0.3, 1.36, wallZ + 0.13]} tall={0.24} />

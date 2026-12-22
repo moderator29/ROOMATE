@@ -141,37 +141,7 @@ describe('the zoom ladder', () => {
     }
   });
 
-  /*
-   * VISUAL-REBOOT §2.1, 15 December (binding): a chase camera 3.5 to 5 m
-   * back. That puts him at about a quarter of the screen, near the band the
-   * room stop holds, which the founder's 14 December "too big" brought down
-   * to 22-30%. BUILD-FLOW ruling 3's fifth of the screen is superseded.
-   */
-  it('rests the street camera with the raccoon at about a quarter of the screen, at every size', () => {
-    for (const { name, width, height } of PLAYING) {
-      const framing = streetFramingAt(STREET_REST, width / height);
-      const fraction = characterFraction(framing.distance, framing.pitch, framing.fov);
-      expectSubject(fraction, width, height, name);
-      expect(
-        characterPixels(height, framing.distance, framing.pitch, framing.fov) / height,
-      ).toBeCloseTo(fraction, 10);
-    }
-  });
-
-  it('keeps the street camera a chase camera: 1.6 to 2.4 m up, 3.5 to 5 m back, a 50 to 60 degree lens', () => {
-    const framing = streetFramingAt(STREET_REST, SIDEWAYS);
-    const pitch = (framing.pitch * Math.PI) / 180;
-    // The scenes aim at 0.6 m (`CAMERA_AIM_HEIGHT` in StreetScene and FlatGame), then lift.
-    const up = 0.6 + framing.aimLift + framing.distance * Math.sin(pitch);
-    const back = framing.distance * Math.cos(pitch);
-    expect(framing.fov).toBeGreaterThanOrEqual(50);
-    expect(framing.fov).toBeLessThanOrEqual(60);
-    expect(up).toBeGreaterThanOrEqual(1.6);
-    expect(up).toBeLessThanOrEqual(2.4);
-    expect(back).toBeGreaterThanOrEqual(3.5);
-    expect(back).toBeLessThanOrEqual(5);
-  });
-
+  /* Where he and the horizon land in the picture is `outdoorFraming.test.ts`. */
   it('keeps the horizon in the frame of the street camera', () => {
     const framing = streetFramingAt(STREET_REST, SIDEWAYS);
     expect(framing.pitch).toBeLessThan(framing.fov / 2);

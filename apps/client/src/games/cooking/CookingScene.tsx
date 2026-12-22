@@ -7,8 +7,8 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { MathUtils, PerspectiveCamera, PointLight, Vector3 } from 'three';
-import type { CharacterId } from '@roomate/content';
-import { gasUp, type CookEvent } from '@roomate/sim';
+import { COOK_BODIES, type CharacterId } from '@roomate/content';
+import { cookStance, gasUp, type CookEvent } from '@roomate/sim';
 import { fadeSoundGain, loopSound } from '../../audio/index.ts';
 import { Cast } from './Cast.tsx';
 import { Food } from './Food.tsx';
@@ -99,7 +99,7 @@ function spotFor(now: CookFrame, event: CookEvent): GameSpot | null {
     case 'tip-in':
       return null;
     default:
-      return { x: knife.x, y: top + 0.22, z: knife.z };
+      return { x: knife.x, y: top + 0.22, z: now.knifeZ };
   }
 }
 
@@ -132,7 +132,7 @@ function Run({
 
   useFrame((_, raw) => {
     if (frame.current.run !== handle.run) {
-      frame.current = newCookFrame(handle, frame.current.top);
+      frame.current = newCookFrame(handle, frame.current.top, frame.current.knifeZ);
     }
     const now = frame.current;
     const delta = Math.min(raw, MOST_BEHIND);
@@ -228,7 +228,10 @@ export function CookingScene({
   opened,
   calm,
 }: CookingSceneProps): React.JSX.Element {
-  const first = useMemo(() => newCookFrame(handle, worktopM), [handle, worktopM]);
+  const first = useMemo(() => {
+    const { knifeZ } = cookStance(COOK_BODIES[characterId], worktopM, KITCHEN.near);
+    return newCookFrame(handle, worktopM, knifeZ);
+  }, [characterId, handle, worktopM]);
   const frame = useRef(first);
   useSizzle(frame);
   return (

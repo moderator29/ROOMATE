@@ -9,10 +9,12 @@
  * the front reads as legs going through the sofa (found 21 December). On a
  * walk the tail kicked with one leg.
  *
- * So once per geometry the limbs' share of everything well behind the
- * legs is handed to the hips, blended in over a band so the seat of him
- * still creases. The mesh's own space faces +z with +y up, as `furLife.ts`
- * reads it. Shared geometry is changed once however many raccoons wear it.
+ * So once per geometry the limbs' share of the tail is handed to the hips:
+ * of whatever hangs in one piece with it (`tailPieces`), and round its root,
+ * where it is one skin with the seat of him, of what is well behind the
+ * legs, blended in over a band so he still creases. The mesh's own space
+ * faces +z with +y up, as `furLife.ts` reads it. Shared geometry is changed
+ * once however many raccoons wear it.
  *
  * The head has the same trouble one joint up. The tool gave the skin of a
  * big raccoon head to the neck and the shoulders as well, up past the eyes,
@@ -52,6 +54,19 @@ const PAST_HEEL = 0.17;
 const LEG_BONE = /(UpLeg|Leg|Foot|ToeBase|Toe_End)$/;
 /** Some tails were given to the arm that hung nearest, too. */
 const ARM_BONE = /(Shoulder|Arm|Hand\w*)$/;
+/**
+ * Where he is cut across to see what hangs under, as shares of the way from
+ * the knee up to the hips. At one or other of them every tail is free.
+ */
+const TAIL_CUTS = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1];
+/** Under the highest cut that finds one, by this share of his height, the pieces have the whole say. */
+const CUT_BLEND = 0.16;
+/** A piece that goes back this share of the way to the last of him is his tail. */
+const TAIL_REACH = 0.6;
+/** And one that comes this far round in front of his hips, by his height, is an apron or a leg. */
+const ROUND_FRONT = 0.04;
+/** Points of a mesh this close are one point split for its texture, in the mesh's own units. */
+const SAME = 1e-4;
 /** Over the hips by this share of his height it is his back, not a tail. */
 const BACK_FROM = 0.1;
 
@@ -68,6 +83,14 @@ const PAW_BONE = /(Arm|Hand\w*)$/;
 const RUFF_FULL = 0.4;
 
 const done = new WeakSet<BufferGeometry>();
+
+/** How sure it is that each point is tail, by where it hangs: `tailPieces`. */
+const tails = new WeakMap<BufferGeometry, Float32Array>();
+
+/** How surely a point of a mended mesh hangs with the tail, 0 to 1; nought where it is not known. */
+export function hangsWithTail(geometry: BufferGeometry, point: number): number {
+  return tails.get(geometry)?.[point] ?? 0;
+}
 
 function smooth(from: number, to: number, x: number): number {
   const t = Math.min(1, Math.max(0, (x - from) / (to - from)));
@@ -290,6 +313,107 @@ function patchSkin(
   index.needsUpdate = true;
 }
 
+/** How far back anything of him under `top` goes. */
+function lastOf(position: ReturnType<BufferGeometry['getAttribute']>, top: number): number {
+  let last = Infinity;
+  for (let i = 0; i < position.count; i += 1)
+    if (position.getY(i) <= top) last = Math.min(last, position.getZ(i));
+  return last;
+}
+
+/**
+ * Which points hang in one piece with the tail, and the highest cut that
+ * found it (none: minus infinity, and nothing is known).
+ *
+ * How far back a point is does not say: the near side of a tail lies as close
+ * to the leg as the calf does, and left with the leg it was drawn out of the
+ * Nurse's tail in spikes at every step (found 22 December). But under its
+ * root a tail is a skin of its own. So he is cut across at a few heights, and
+ * a piece that hangs under the cut, goes about as far back as he does and
+ * never comes round to his front is tail, all of it, and so is any loose tuft
+ * wholly behind his legs.
+ */
+function tailPieces(
+  { geometry }: SkinnedMesh,
+  height: number,
+  hips: Vector3,
+  knee: Vector3,
+): { readonly isTail: Uint8Array; readonly top: number } {
+  const position = geometry.getAttribute('position');
+  const count = position.count;
+  let highest = -Infinity;
+  const isTail = new Uint8Array(count);
+  const { index } = geometry;
+  if (index === null) return { isTail, top: highest };
+  /* Points split at a texture's seam are one, or the seam would cut him too. */
+  const first = new Map<string, number>();
+  const same = Int32Array.from({ length: count }, (_, i) => {
+    if (position.getY(i) > hips.y) return i;
+    const key = [position.getX(i), position.getY(i), position.getZ(i)]
+      .map((v) => Math.round(v / SAME))
+      .join();
+    const at = first.get(key) ?? i;
+    first.set(key, at);
+    return at;
+  });
+  const back = Math.min(hips.z, knee.z);
+  const past = back - PAST_HEEL * height;
+  /* A tail goes about as far back as anything on him does; the back of an apron does not. */
+  const far = Math.min(past, back - TAIL_REACH * (back - lastOf(position, hips.y)));
+  const above = Int32Array.from({ length: count }, (_, i) => i);
+  const rootOf = (point: number): number => {
+    let at = point;
+    while (above[at] !== at) {
+      above[at] = above[above[at] ?? at] ?? at;
+      at = above[at] ?? at;
+    }
+    return at;
+  };
+  /* From the lowest cut up, so each face is joined on once, at the first it hangs under. */
+  const tops = TAIL_CUTS.map((cut) => knee.y + cut * (hips.y - knee.y));
+  const faces = tops.map((): number[] => []);
+  for (let i = 0; i < index.count; i += 3) {
+    const highestOf = Math.max(
+      position.getY(index.getX(i)),
+      position.getY(index.getX(i + 1)),
+      position.getY(index.getX(i + 2)),
+    );
+    faces[tops.findIndex((top) => highestOf <= top)]?.push(i);
+  }
+  const below = Array.from({ length: count }, (_, i) => i).filter(
+    (i) => position.getY(i) <= hips.y,
+  );
+  tops.forEach((top, level) => {
+    for (const i of faces[level] ?? []) {
+      const a = same[index.getX(i)] ?? 0;
+      const b = same[index.getX(i + 1)] ?? 0;
+      const c = same[index.getX(i + 2)] ?? 0;
+      above[rootOf(a)] = rootOf(b);
+      above[rootOf(b)] = rootOf(c);
+    }
+    /* How far each piece comes forward, and how far back it goes. */
+    const front = new Float32Array(count).fill(-Infinity);
+    const end = new Float32Array(count).fill(Infinity);
+    const under = below.filter((i) => position.getY(i) <= top);
+    for (const i of under) {
+      const root = rootOf(same[i] ?? i);
+      front[root] = Math.max(front[root] ?? 0, position.getZ(i));
+      end[root] = Math.min(end[root] ?? 0, position.getZ(i));
+    }
+    for (const i of under) {
+      const root = rootOf(same[i] ?? i);
+      const to = end[root] ?? 0;
+      const from = front[root] ?? 0;
+      const tuft = to < past && from < back - TAIL_FROM * height;
+      const whole = to < far && from < hips.z + ROUND_FRONT * height;
+      if (!tuft && !whole) continue;
+      isTail[i] = 1;
+      highest = top;
+    }
+  });
+  return { isTail, top: highest };
+}
+
 function hangTail(mesh: SkinnedMesh, height: number): void {
   const { geometry, skeleton } = mesh;
   const names = skeleton.bones.map((bone) => bone.name.replace(/:/g, ''));
@@ -305,15 +429,23 @@ function hangTail(mesh: SkinnedMesh, height: number): void {
     names.flatMap((name, i) => (LEG_BONE.test(name) || ARM_BONE.test(name) ? [i] : [])),
   );
   const back = Math.min(hips.z, knee.z);
+  const { isTail, top } = tailPieces(mesh, height, hips, knee);
+  const sure = new Float32Array(position.count);
+  tails.set(geometry, sure);
   for (let i = 0; i < position.count; i += 1) {
     const behind = back - position.getZ(i);
-    const share =
+    const byDepth =
       smooth(TAIL_FROM * height, TAIL_FULL * height, behind) *
       Math.max(
         smooth(ankle.y, ankle.y + HEEL_CLEAR * height, position.getY(i)),
         smooth(PAST_HEEL * height, (PAST_HEEL + HEEL_CLEAR) * height, behind),
       ) *
       (1 - smooth(hips.y + BACK_FROM * height, hips.y + 2 * BACK_FROM * height, position.getY(i)));
+    /* Under a cut it is known which skin is tail; over it, only how far back it is. */
+    const known = smooth(0, CUT_BLEND * height, top - position.getY(i));
+    const hangs = isTail[i] ?? 0;
+    sure[i] = hangs * known;
+    const share = byDepth + (hangs - byDepth) * known;
     if (share <= 0) continue;
     let given = 0;
     let slot = 0;

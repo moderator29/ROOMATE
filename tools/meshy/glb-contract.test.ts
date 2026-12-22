@@ -6,7 +6,7 @@
  * One clip list for every character. The founder, 9 December: every character
  * moves with the same flow in the entire game, so a raccoon you only meet
  * carries the same ten clips as one you play — and so, since 10 December, do
- * the townsfolk and the dog who fill the street beside them. They are held to
+ * the passers-by who fill the street beside them. They are held to
  * exactly the same contract here because that is the whole claim being made
  * about them: one pipeline, one fidelity, not two products stapled together.
  */
@@ -18,11 +18,7 @@ import { inspectGlb, CONTRACT, type GlbReport } from './glb-contract.ts';
 import { LIFE_ACTIONS, LIFE_CAST } from './plan.ts';
 import { CAT_LOOK } from '../../packages/content/src/pet/look.ts';
 import { CHARACTERS } from '../../packages/content/src/characters.ts';
-import {
-  CROWD_MODEL_DIR,
-  CROWD_MODEL_IDS,
-  CROWD_MODEL_SPECIES,
-} from '../../packages/content/src/city/crowd.ts';
+import { CROWD_MODEL_DIR, CROWD_MODEL_IDS } from '../../packages/content/src/city/crowd.ts';
 
 const REPO = resolve(import.meta.dirname, '../..');
 const PUBLIC = resolve(REPO, 'apps/client/public');
@@ -37,7 +33,7 @@ const city = CROWD_MODEL_IDS.filter(
   (id) => !CHARACTERS.some((character) => character.id === id),
 ).map((id) => ({
   id,
-  path: resolve(PUBLIC, `${CROWD_MODEL_DIR[CROWD_MODEL_SPECIES[id]].replace(/^\//, '')}/${id}.glb`),
+  path: resolve(PUBLIC, `${CROWD_MODEL_DIR.replace(/^\//, '')}/${id}.glb`),
 }));
 
 const MODELS = [...cast, ...city];

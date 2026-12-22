@@ -175,22 +175,6 @@ export const WORLD = {
   ] as readonly Place[],
 } as const;
 
-export const CHARACTERS = {
-  title: 'These are your flatmates. Also sorry.',
-  lede: 'Push the queue along. They will not like it.',
-  queue: 'The raccoons, in a queue. Drag it, or use the arrows.',
-  previous: 'Previous raccoon',
-  next: 'Next raccoon',
-  playable: 'You can be this one',
-  inCity: 'You will meet this one',
-  flatmate: 'Lives in 3B',
-  poke: 'Poke',
-  all: 'See everybody',
-  moveIn: 'Move in as',
-  yours: 'This is you now',
-  yoursNote: 'Make an account and they move in with you.',
-} as const;
-
 export interface Clip {
   readonly id: string;
   readonly title: string;

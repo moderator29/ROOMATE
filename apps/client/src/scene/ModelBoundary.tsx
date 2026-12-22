@@ -34,6 +34,8 @@ export interface ModelBoundaryProps {
    * door opens, and fades in only if the door had to open without it.
    */
   readonly fade?: boolean | 'once open';
+  /** Asked for after the scene is up: it fades in even when its file is already here. */
+  readonly late?: boolean;
   /** Called once the model can be seen, however late it came; never, if it does not come. */
   readonly onShown?: (() => void) | undefined;
 }
@@ -57,9 +59,10 @@ export function ModelBoundary({
   fallback = null,
   broken = null,
   fade = true,
+  late = false,
   onShown,
 }: ModelBoundaryProps): React.JSX.Element {
-  const waited = useRef(false);
+  const waited = useRef(late);
   return (
     <Catch name={name} broken={broken}>
       <Suspense

@@ -229,19 +229,34 @@
   display: grid;
   gap: var(--s-1);
   width: min(240px, calc(25vw - var(--s-3)));
-  min-width: 180px;
+  min-width: 260px;
   padding: var(--s-1) var(--s-2) var(--s-2);
 }
 
-/* The way to the journey card, as the last line of the status card. */
+/* How he is, said once in plain words; the figures under it say the same. */
+.statusHow {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  margin: 0;
+  padding: var(--s-2);
+  color: var(--hud-ink);
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  font-weight: 700;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+/* The ways on from here, as the last lines of the status card. */
 .statusRow {
   composes: own from '../ui/family.module.css';
   display: flex;
   align-items: center;
-  gap: var(--s-2);
+  gap: calc(var(--s-2) + 6px);
+  width: 100%;
   min-height: var(--touch-min);
-  margin-top: var(--s-1);
-  padding: 0 var(--s-2);
+  padding: 0 calc(var(--s-2) + 3px);
   border-top: 1px solid var(--hud-line);
   color: var(--hud-ink);
   font-family: var(--font-display);
@@ -249,6 +264,11 @@
   font-weight: 700;
   text-align: left;
   cursor: pointer;
+}
+
+/* The chevron stands at the far edge, where the eye looks for it. */
+.statusRow svg:last-child {
+  margin-left: auto;
 }
 
 .statusRow svg {
@@ -391,7 +411,8 @@
  */
 .needs {
   display: grid;
-  gap: var(--s-2);
+  gap: var(--s-3);
+  padding: 0 var(--s-2) var(--s-2);
 }
 
 /* Bars assemble rather than appear all at once. */

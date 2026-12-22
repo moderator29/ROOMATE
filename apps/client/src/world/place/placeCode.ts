@@ -6,7 +6,8 @@
  * stays shut and offers another try, and trying again makes a new `lazy`,
  * which asks again. A request that HANGS never answers, and a second import
  * joins it, so then trying again is a fresh page that opens at the same
- * door (`platform/comeBack.ts`).
+ * door (`platform/comeBack.ts`). A train or a plane that hangs is left out,
+ * and he is where he paid to go (`rides.ts`).
  */
 
 import { createElement, lazy, type ComponentType, type FunctionComponent } from 'react';
@@ -14,12 +15,18 @@ import { ChunkLoadError } from '../../platform/loadChunk.ts';
 import { comeBack } from '../../platform/comeBack.ts';
 import { placeComing, useWorldLoad, worldLost, worldPending } from '../../perf/worldLoad.ts';
 import { usePlace } from './placeStore.ts';
+import { skipRide } from './rides.ts';
 
 /** Called when he tries again, or goes somewhere else: what was lost is asked for anew. */
 const forget = new Set<() => void>();
 
 usePlace.subscribe((now, before) => {
-  if (now.tries === before.tries && now.arrivals === before.arrivals) return;
+  if (
+    now.tries === before.tries &&
+    now.arrivals === before.arrivals &&
+    now.aboard === before.aboard
+  )
+    return;
   for (const one of forget) one();
   forget.clear();
 });
@@ -55,5 +62,5 @@ export function fetched<P extends object>(
 export function tryAgain(): void {
   const { place, landing, retry } = usePlace.getState();
   if (useWorldLoad.getState().lost) retry();
-  else comeBack({ place, landing });
+  else if (!skipRide()) comeBack({ place, landing });
 }

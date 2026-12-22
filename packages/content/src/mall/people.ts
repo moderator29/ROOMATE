@@ -92,8 +92,7 @@ export type MallRole =
 
 /**
  * Who is drawn as what, by role, the way `CROWD_CASTING_BY_ROLE` casts the
- * street. The species is still the crowd's own roll; these say which model
- * of that species a job prefers.
+ * street: which raccoons a job prefers.
  */
 export const MALL_CASTING: Readonly<Record<MallRole, readonly CrowdCasting[]>> = {
   'mall-shopper': [
@@ -101,39 +100,20 @@ export const MALL_CASTING: Readonly<Record<MallRole, readonly CrowdCasting[]>> =
     { model: 'freeloader', weight: 2 },
     { model: 'rider', weight: 1 },
     { model: 'boss', weight: 1 },
-    { model: 'townsfolk-slim', weight: 3 },
-    { model: 'townsfolk-youth', weight: 3 },
-    { model: 'townsfolk-stout', weight: 2 },
-    { model: 'townsfolk-runner', weight: 2 },
   ],
   'mall-assistant': [
     { model: 'shopkeeper', weight: 3 },
     { model: 'server', weight: 2 },
-    { model: 'townsfolk-slim', weight: 3 },
-    { model: 'townsfolk-youth', weight: 2 },
   ],
   'mall-cashier': [
     { model: 'server', weight: 3 },
     { model: 'shopkeeper', weight: 2 },
-    { model: 'townsfolk-slim', weight: 2 },
-    { model: 'townsfolk-stout', weight: 2 },
   ],
-  'mall-cook': [
-    { model: 'cook', weight: 4 },
-    { model: 'townsfolk-stout', weight: 3 },
-  ],
+  'mall-cook': [{ model: 'cook', weight: 4 }],
   'mall-guard': [
     { model: 'meterreader', weight: 2 },
     { model: 'boss', weight: 1 },
-    { model: 'townsfolk-stout', weight: 3 },
   ],
-  'mall-cleaner': [
-    { model: 'caretaker', weight: 3 },
-    { model: 'townsfolk-stout', weight: 2 },
-    { model: 'townsfolk-slim', weight: 1 },
-  ],
-  'mall-desk': [
-    { model: 'server', weight: 2 },
-    { model: 'townsfolk-slim', weight: 2 },
-  ],
+  'mall-cleaner': [{ model: 'caretaker', weight: 3 }],
+  'mall-desk': [{ model: 'server', weight: 2 }],
 };

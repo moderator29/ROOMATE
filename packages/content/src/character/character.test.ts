@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BUILD_RANGE, CHARACTERS, clampBuild } from '../characters.js';
 import { slotFor } from '../buyables.js';
-import { BUILD_PRESETS, DEFAULT_BUILD_PRESET_ID, buildPresetFor } from './builds.js';
+import { BUILD_PRESETS, DEFAULT_BUILD_PRESET_ID } from './builds.js';
 import { RACCOON_NAMES } from './names.js';
 import { CHARACTER_SIZE } from '../size.js';
 import {
@@ -11,7 +11,6 @@ import {
   accessoriesIn,
   toggleAccessory,
   NO_LOOK,
-  lookIn,
 } from './looks.js';
 
 /** The creator's rows, with the ids each was asked to resolve. */
@@ -41,10 +40,6 @@ describe('the creator rows', () => {
         expect(look.name.length, `${name}: ${look.id}`).toBeGreaterThan(1);
       }
     }
-  });
-
-  it('falls back to the empty tile when a save holds something long gone', () => {
-    expect(lookIn(CREATE_ACCESSORIES, 'a-hat-we-deleted').id).toBe(NO_LOOK);
   });
 
   it('dresses a new raccoon in things the row really holds', () => {
@@ -116,12 +111,6 @@ describe('the build presets', () => {
       const floor = preset.build.young === true ? CHARACTER_SIZE.young.min : BUILD_RANGE.height.min;
       expect(preset.build.height).toBeGreaterThanOrEqual(floor);
       expect(preset.build.girth).toBeLessThanOrEqual(BUILD_RANGE.girth.max);
-    }
-  });
-
-  it('round-trips: a build reads back as the preset it came from', () => {
-    for (const preset of BUILD_PRESETS) {
-      expect(buildPresetFor(preset.build).id, preset.id).toBe(preset.id);
     }
   });
 

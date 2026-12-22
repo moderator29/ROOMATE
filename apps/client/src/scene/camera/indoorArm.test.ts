@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { CAMERA_INDOOR, INTERIOR_KIT } from '@roomate/content';
-import { armUnderCeiling, indoorArm } from './indoorArm.ts';
-import { characterFraction, indoorLens } from '../cameraFraming.ts';
+import { CAMERA_INDOOR, CAMERA_SUBJECT, INTERIOR_KIT } from '@roomate/content';
+import { armAt, armUnderCeiling, indoorArm } from './indoorArm.ts';
+import { indoorLens, restShare } from '../cameraFraming.ts';
 
 describe('the indoor arm', () => {
   it('keeps the lens under the ceiling', () => {
@@ -24,22 +24,82 @@ describe('the indoor arm', () => {
     /* There is no place argument left to get it wrong with. The upright phone's own lens: */
     const lens = indoorLens(390 / 844);
     const arm = indoorArm(lens.roomArm, INTERIOR_KIT.ceiling, lens.pitch, lens.aimHeight);
-    expect(arm).toBeGreaterThan(3.5);
+    expect(arm).toBeCloseTo(lens.roomArm, 6);
   });
 
-  it.each([
+  const SIZES = [
     ['phone upright', 390, 844],
     ['small phone upright', 360, 740],
     ['phone sideways', 844, 390],
     ['tablet upright', 820, 1180],
     ['tablet sideways', 1180, 820],
     ['desktop', 1440, 900],
-  ])('frames him at a quarter to a third of the screen at rest: %s', (_, width, height) => {
-    const lens = indoorLens(width / height);
-    const arm = indoorArm(lens.roomArm, INTERIOR_KIT.ceiling, lens.pitch, lens.aimHeight);
-    /* His height over what the lens sees at that distance; his box on screen runs a little over this. */
-    const share = characterFraction(arm, lens.pitch, lens.fov);
-    expect(share).toBeGreaterThan(0.21);
-    expect(share).toBeLessThan(0.31);
+  ] as const;
+
+  /** His outline's share of the screen's height with the lens this far back, under this flat's ceiling. */
+  function share(width: number, height: number, position: number, rest?: number): number {
+    const lens = indoorLens(width / height, rest);
+    const arm = indoorArm(
+      armAt(position, 1, lens),
+      INTERIOR_KIT.ceiling,
+      lens.pitch,
+      lens.aimHeight,
+    );
+    const tall = CAMERA_SUBJECT.height * Math.cos((lens.pitch * Math.PI) / 180);
+    return tall / (2 * arm * Math.tan((lens.fov * Math.PI) / 360));
+  }
+
+  it.each(SIZES)('frames him at the chosen share of the screen at rest: %s', (_, width, height) => {
+    expect(share(width, height, 1)).toBeCloseTo(restShare(), 3);
+  });
+
+  it.each(SIZES)('gives each named preset exactly its share: %s', (_, width, height) => {
+    for (const preset of Object.values(CAMERA_SUBJECT.presets)) {
+      expect(share(width, height, 1, preset)).toBeCloseTo(preset, 3);
+    }
+  });
+
+  it.each(SIZES)(
+    'zooms in to the nearest and out to the farthest share: %s',
+    (_, width, height) => {
+      expect(share(width, height, 0)).toBeCloseTo(CAMERA_SUBJECT.nearest, 3);
+      expect(share(width, height, CAMERA_INDOOR.wideEnd)).toBeCloseTo(CAMERA_SUBJECT.farthest, 3);
+    },
+  );
+
+  it("never asks for an arm this flat's ceiling would cut short: what the data says is what he gets", () => {
+    for (const [, width, height] of SIZES) {
+      const lens = indoorLens(width / height);
+      expect(indoorArm(lens.farArm, INTERIOR_KIT.ceiling, lens.pitch, lens.aimHeight)).toBeCloseTo(
+        lens.farArm,
+        6,
+      );
+    }
+  });
+
+  it('keeps the order of the three arms whatever preset is chosen', () => {
+    for (const rest of [0.16, 0.2, 0.25, 0.3]) {
+      const lens = indoorLens(390 / 844, rest);
+      expect(lens.closeArm).toBeLessThanOrEqual(lens.roomArm);
+      expect(lens.roomArm).toBeLessThanOrEqual(lens.farArm);
+    }
+  });
+
+  it('holds the arm under a lower ceiling and lets it run under a higher one', () => {
+    const lens = indoorLens(390 / 844);
+    expect(indoorArm(lens.farArm, 2.4, lens.pitch, lens.aimHeight)).toBeLessThan(lens.farArm);
+    expect(indoorArm(6, 3.2, lens.pitch, lens.aimHeight)).toBeGreaterThan(lens.farArm);
+  });
+
+  it('runs the arm out without a step across the room stop', () => {
+    const lens = indoorLens(390 / 844);
+    let previous = armAt(0, 1, lens);
+    for (let position = 0; position <= 1.6; position += 0.01) {
+      const now = armAt(position, 1, lens);
+      expect(now).toBeGreaterThanOrEqual(previous - 1e-9);
+      expect(now - previous).toBeLessThan(0.04);
+      previous = now;
+    }
+    expect(armAt(5, 1, lens)).toBe(lens.farArm);
   });
 });

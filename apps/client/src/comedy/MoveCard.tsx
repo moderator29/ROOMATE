@@ -9,7 +9,7 @@
 
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { useWorldLoad } from '../perf/worldLoad.ts';
+import { useRoomInSight } from '../perf/worldLoad.ts';
 import type { IconComponent } from '../ui/icons/index.ts';
 import { useGround } from '../kit/index.ts';
 import { useInputHold } from '../input/useInputHold.ts';
@@ -29,7 +29,7 @@ export interface MoveCardProps {
 
 /** Nobody is asked anything until the front door is off the room. */
 export function MoveCard(props: MoveCardProps): React.JSX.Element | null {
-  const inSight = useWorldLoad((s) => s.stage === 'ready' && !s.curtainUp);
+  const inSight = useRoomInSight();
   return inSight ? <StandingCard {...props} /> : null;
 }
 

@@ -293,12 +293,14 @@ function ListBoard({ ground }: { ground: Ground }): React.JSX.Element {
   const query = new URLSearchParams(window.location.search);
   const asked = query.get('stage');
   const bare = query.get('bare') !== null;
+  /* The cast's cut-outs are shot here: no set behind him, in the cut-out's own shape. */
+  const cut = query.get('cut') !== null;
   const stage = CHARACTERS.find((c) => c.id === asked)?.id;
   return (
     <>
       {stage !== undefined ? (
         <Block title="Raccoon stage: the real model, dressed">
-          <div className={bare ? styles.stageTall : styles.stage}>
+          <div className={cut ? styles.stageCut : bare ? styles.stageTall : styles.stage}>
             <RaccoonStage
               testId="kit-stage"
               characterId={stage}
@@ -307,6 +309,7 @@ function ListBoard({ ground }: { ground: Ground }): React.JSX.Element {
               worn={bare ? [] : ['flat-cap', 'gold-chain']}
               interactive={!bare}
               still={bare}
+              plate={!cut}
             />
           </div>
         </Block>

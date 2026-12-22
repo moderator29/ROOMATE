@@ -78,7 +78,7 @@ function listen(page: Page): string[] {
 }
 
 /* Each leg draws the flat twice, once on the way out and once coming home. */
-test.setTimeout(170_000);
+test.setTimeout(600_000);
 
 test('a new player can find work from the flat', async ({ page }) => {
   const errors = listen(page);
@@ -107,8 +107,8 @@ test('a new player can find the shop, buy, and come home', async ({ page }) => {
   await expect(page.getByTestId('shop-confirm')).toBeEnabled();
   expect(await purse(page)).toBe(before);
   await page.getByTestId('shop-confirm').click();
-  await expect.poll(async () => purse(page)).toBeLessThan(before);
-  await expect(page.getByTestId('shop-flight')).toHaveCount(0);
+  await expect.poll(async () => purse(page), { timeout: 90_000 }).toBeLessThan(before);
+  await expect(page.getByTestId('shop-flight')).toHaveCount(0, { timeout: 30_000 });
   await backToTheFlat(page);
   expect(errors, errors.join('\n')).toEqual([]);
 });

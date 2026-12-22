@@ -185,6 +185,8 @@ export function LocalPlayer({
     motion.current.speed = 0;
     motion.current.action = null;
     motion.current.rest = null;
+    /* The way he faces goes with where he is: `onMove` moves the camera's aim, and an arrival reads both. */
+    playerFacing.radians = at.facing;
     onMove?.(state.current, 0, motion.current.stand ?? 0);
   }, [arrivals, onMove]);
 
@@ -272,7 +274,9 @@ export function LocalPlayer({
     /* His mouth moves with his voice, and he looks at whoever talks to him. */
     FLAT_CAST.act(LOCAL_SPEAKER, motion.current, nowSeconds());
     playerBody.x = body.x;
+    playerBody.y = body.y;
     playerBody.z = body.z;
+    playerBody.speed = next.speed;
     playerBody.stamp += 1;
     perfStats.bodyX = body.x;
     perfStats.bodyY = body.y;

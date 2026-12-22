@@ -1,41 +1,77 @@
 import { describe, expect, it } from 'vitest';
 import { Vector3 } from 'three';
-import { CHARACTERS, COOK_BODIES, COOK_STANCE } from '@roomate/content';
-import { cookStance, onCook, stoolHop } from '@roomate/sim';
+import {
+  CHARACTERS,
+  COOK_BODIES,
+  COOK_STANCE,
+  standClipFor,
+  type HeldThing,
+} from '@roomate/content';
+import { cookStance, stoolHop } from '@roomate/sim';
 import { loadBody } from '../../scene/clips/posedBody.testkit.ts';
-import { knifeWrist, spoonEnd, spoonWrist } from './cookHands.ts';
+import { loadPerformer } from '../../scene/handheld/handheld.testkit.ts';
+import type { LedReport } from '../../scene/handheld/ledPaws.ts';
+import { knifeHold, newHold, panHold, spoonHold, steadyHold, type PawHold } from './cookHands.ts';
+import { COOK_TOOLS } from './cookTools.ts';
 import { KITCHEN } from './look.ts';
 
-/** Today's homes, new kitchens, and one nobody has built. */
-const WORKTOPS = [0.6, 0.94, 0.75];
+/** Today's homes and new kitchens. */
+const WORKTOPS = [0.6, 0.94];
+
+/** What his wrist is asked for, and how it went: metres short, degrees of bend. */
+type Asked = (hold: (out: PawHold) => void, thing: HeldThing | null) => LedReport;
 
 describe('every raccoon can cook at any worktop', () => {
-  it.each(CHARACTERS.map((one) => one.id))('%s reaches the knife and the whole pan', (id) => {
-    const body = COOK_BODIES[id];
-    for (const top of WORKTOPS) {
-      const stance = cookStance(body, top, KITCHEN.near);
-      const shoulder = (x: number) => {
-        const at = onCook(stance, { x, y: body.shoulderY, z: body.shoulderZ });
-        return new Vector3(at.x, at.y, at.z);
-      };
-      const right = shoulder(body.rightX);
-      const left = shoulder(body.leftX);
-      const wrist = new Vector3();
-      for (const down of [0, 1]) {
-        knifeWrist(wrist, top, stance.wristZ, down, true);
-        expect(right.distanceTo(wrist), `knife at ${String(top)}`).toBeLessThanOrEqual(body.arm);
+  it.each(CHARACTERS.map((one) => one.id))(
+    '%s chops, steadies, stirs the whole pan and lifts it',
+    async (id) => {
+      const he = await loadPerformer(`/assets/raccoon/${id}.glb`);
+      for (const top of WORKTOPS) {
+        const stance = cookStance(COOK_BODIES[id], top, KITCHEN.near);
+        const by =
+          (paw: 'left' | 'right'): Asked =>
+          (hold, thing) => {
+            const led = newHold();
+            hold(led);
+            led.at.sub(new Vector3(stance.x, stance.liftM, stance.z));
+            const report = he.led({ [paw]: { thing, ...led } }, 0, standClipFor(id)).report(paw);
+            if (report === null) throw new Error('nothing was led');
+            return report;
+          };
+        const [left, right] = [by('left'), by('right')];
+        for (const down of [0, 1]) {
+          const chop = right((out) => {
+            knifeHold(out, top, stance.knifeZ, down, true);
+          }, COOK_TOOLS.knife);
+          expect(chop.short, `knife at ${String(top)}`).toBeLessThan(0.02);
+          expect(chop.wristDegrees, `knife at ${String(top)}`).toBeLessThan(70);
+        }
+        const still = left((out) => {
+          steadyHold(out, top, stance.knifeZ, KITCHEN.food * 2, 0);
+        }, null);
+        expect(still.short, `steady at ${String(top)}`).toBeLessThan(0.02);
+        expect(still.wristDegrees, `steady at ${String(top)}`).toBeLessThan(70);
+        for (let i = 0; i <= 8; i += 1) {
+          const round = (i / 8) * Math.PI * 2;
+          const far = i === 8 ? 0 : 88;
+          const stir = left((out) => {
+            spoonHold(out, top, { x: Math.cos(round) * far, y: Math.sin(round) * far }, 0);
+          }, COOK_TOOLS.spoon);
+          expect(stir.short, `spoon ${String(i)} at ${String(top)}`).toBeLessThan(0.056);
+          /* The very edge nearest him is the worst of it: half as much anywhere else. */
+          expect(stir.wristDegrees, `spoon ${String(i)} at ${String(top)}`).toBeLessThan(
+            i === 2 || i === 1 || i === 3 ? 100 : 78,
+          );
+        }
+        const lift = left((out) => {
+          panHold(out, top, { x: -0.06, y: 0.11, z: 0.1, turn: 0.42 });
+        }, COOK_TOOLS.pan);
+        expect(lift.short, `pan at ${String(top)}`).toBeLessThan(0.05);
+        expect(lift.wristDegrees, `pan at ${String(top)}`).toBeLessThan(110);
       }
-      const end = new Vector3();
-      for (let i = 0; i <= 8; i += 1) {
-        const round = (i / 8) * Math.PI * 2;
-        const far = i === 8 ? 0 : 88;
-        spoonEnd(end, top, { x: Math.cos(round) * far, y: Math.sin(round) * far }, 0);
-        spoonWrist(wrist, top, stance.wristZ, end);
-        expect(left.distanceTo(wrist), `spoon at ${String(top)}`).toBeLessThanOrEqual(body.arm);
-        expect(wrist.z - KITCHEN.near).toBeLessThanOrEqual(0.08);
-      }
-    }
-  });
+    },
+    60_000,
+  );
 
   it('stands with his belly at the edge, on a stool only as high as he needs', () => {
     for (const body of Object.values(COOK_BODIES)) {
@@ -70,7 +106,7 @@ describe('every raccoon can cook at any worktop', () => {
 describe('the table of bodies', () => {
   it('is the shipped bodies', async () => {
     for (const { id } of CHARACTERS) {
-      const posed = (await loadBody(`/assets/raccoon/${id}.glb`)).pose('idle', 0);
+      const posed = (await loadBody(`/assets/raccoon/${id}.glb`)).pose(standClipFor(id), 0);
       const joint = (name: string): Vector3 => {
         const at = posed.joint(`mixamorig${name}`);
         if (at === undefined) throw new Error(`${id} has no ${name}`);

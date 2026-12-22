@@ -32,6 +32,7 @@ import { labelSheet } from './food/labels.ts';
 import { goodsPaper } from './goodsPaper.ts';
 import { fadeNearCamera } from '../camera/wallFade.ts';
 import { takeSeat } from '../seatDent.ts';
+import { PIECE_ATTRIBUTE, pieceUniforms } from '../camera/pieceTable.ts';
 
 /** Shared clock for every shader that moves. `SceneLife` advances it. */
 export const swayTime = { value: 0 };
@@ -49,6 +50,14 @@ export const cutaway = {
   uCutFloor: { value: CUTAWAY.floorKeep },
   uCutClearance: { value: CUTAWAY.clearance },
   uCutKeep: { value: CUTAWAY.keep },
+  /**
+   * 1 where the tube cuts furniture, 0 where whole pieces are cleared
+   * instead (`camera/foregroundFade.ts`): under the low indoor camera. The
+   * radius is left alone, because a raccoon in the way still fades by it.
+   */
+  uCutCuts: { value: 1 },
+  /** How solid each merged piece is drawn, a texel a piece (`camera/pieceTable.ts`). */
+  ...pieceUniforms,
 };
 
 const cache = new Map<string, Material>();
@@ -129,7 +138,13 @@ const CUTAWAY_MIDGROUND = '0.5';
  * plant in the way disappears instead of filling with holes.
  */
 const cutBody = (thin: boolean): string => `
-  if (uCutRadius > 0.0 && vCutWorld.y > uCutFloor) {
+  // The whole piece on its way out or back: a dither for a fifth of a second, then nothing.
+  if (vPieceSolid < 0.999) {
+    ivec2 pq = ivec2(mod(gl_FragCoord.xy, 4.0));
+    int pm[16] = int[16](0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5);
+    if (vPieceSolid <= (float(pm[pq.x + pq.y * 4]) + 0.5) / 16.0) discard;
+  }
+  if (uCutCuts * uCutRadius > 0.0 && vCutWorld.y > uCutFloor) {
     vec3 cutAxis = uCutFocus - uCutCamera;
     float cutSpan = length(cutAxis);
     vec3 cutDir = cutAxis / max(cutSpan, 0.001);
@@ -177,12 +192,18 @@ function cut(shader: { vertexShader: string; fragmentShader: string }, sway: boo
       '#include <common>',
       `#include <common>
        varying vec3 vCutWorld;
+       attribute float ${PIECE_ATTRIBUTE};
+       uniform sampler2D uPieces;
+       varying float vPieceSolid;
        ${sway ? 'uniform float uSwayTime;' : ''}`,
     )
     .replace('#include <begin_vertex>', `#include <begin_vertex>\n${sway ? SWAY : ''}`)
     .replace(
       '#include <project_vertex>',
       `vCutWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;
+       vPieceSolid = ${PIECE_ATTRIBUTE} < 0.5
+         ? 1.0
+         : texelFetch(uPieces, ivec2(int(${PIECE_ATTRIBUTE} + 0.5), 0), 0).r;
        #include <project_vertex>`,
     );
   shader.fragmentShader = shader.fragmentShader
@@ -190,6 +211,8 @@ function cut(shader: { vertexShader: string; fragmentShader: string }, sway: boo
       '#include <common>',
       `#include <common>
        varying vec3 vCutWorld;
+       varying float vPieceSolid;
+       uniform float uCutCuts;
        uniform vec3 uCutCamera;
        uniform vec3 uCutFocus;
        uniform float uCutRadius;
@@ -407,6 +430,19 @@ function textured(id: InteriorTextureId): MeshStandardMaterial {
 }
 
 /**
+ * A lit screen goes with the thing it is part of: the tube took a laptop's
+ * body from in front of him and left its screen hanging there.
+ */
+function clearsWithItsPiece(lit: MeshBasicMaterial): MeshBasicMaterial {
+  lit.onBeforeCompile = (shader) => {
+    for (const [name, uniform] of Object.entries(cutaway)) shader.uniforms[name] = uniform;
+    cut(shader, false);
+  };
+  lit.customProgramCacheKey = () => 'roomate-clears';
+  return lit;
+}
+
+/**
  * The material a `paintParts` mesh is drawn with: one per surface, whatever
  * the palette, because the colour arrives in the vertices.
  *
@@ -424,7 +460,7 @@ export function paintedMaterialFor(surface: Surface, opacity: number, wall = fal
 
   let material: Material;
   if (surface === 'glow') {
-    material = new MeshBasicMaterial({ vertexColors: true, toneMapped: false });
+    material = clearsWithItsPiece(new MeshBasicMaterial({ vertexColors: true, toneMapped: false }));
   } else if (surface === 'flame') {
     material = burning();
   } else if (surface === 'gloss' || surface === 'glass' || surface === 'pane') {
@@ -459,7 +495,8 @@ export function paintedMaterialFor(surface: Surface, opacity: number, wall = fal
       pools.push({ material: flat, base: opacity });
       flat.visible = poolsPainted;
     }
-    material = flat;
+    /* A contact shadow leaves with what casts it. */
+    material = clearsWithItsPiece(flat);
   } else {
     material = light(UNPAINTED, surface === 'leaf', true);
   }
@@ -476,7 +513,9 @@ export function materialFor(surface: Surface, colour: string, opacity: number): 
 
   let material: Material;
   if (surface === 'glow') {
-    material = new MeshBasicMaterial({ color: new Color(colour), toneMapped: false });
+    material = clearsWithItsPiece(
+      new MeshBasicMaterial({ color: new Color(colour), toneMapped: false }),
+    );
   } else if (surface === 'gloss' || surface === 'glass' || surface === 'pane') {
     material = polished(colour, surface);
   } else if (surface === 'soft' || surface === 'pool') {

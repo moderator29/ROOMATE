@@ -2277,7 +2277,7 @@ export const ACTION_COPY = {
   doingKicker: 'Doing now',
   /** Over the ring while the raccoon is still walking over. */
   goingKicker: 'On the way',
-  walkingTo: 'Walking over',
+  walkingTo: 'Walking to',
   turningTo: 'Getting into position',
   /** Under the Stop button, and the sheet's own subtitle. */
   stopAnyTime: 'Stop any time',

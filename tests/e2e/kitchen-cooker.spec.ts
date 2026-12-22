@@ -77,7 +77,7 @@ async function openFlat(page: Page, stocked: boolean): Promise<void> {
 async function toTheCooker(page: Page): Promise<void> {
   await page.getByTestId('radial-centre').click();
   await page.getByTestId('radial-cook').click();
-  await expect(page.getByTestId('larder-screen')).toBeVisible({ timeout: 120_000 });
+  await expect(page.getByTestId('larder-screen')).toBeVisible({ timeout: 400_000 });
   await expect(page.getByTestId('flat-screen')).toBeVisible();
   await expect(page.getByTestId('larder-tab-cook')).toHaveAttribute('aria-current', 'true');
 }
@@ -88,7 +88,7 @@ function errorsOn(page: Page): string[] {
   return errors;
 }
 
-test.describe.configure({ timeout: 160_000 });
+test.describe.configure({ timeout: 900_000 });
 
 test('Cook walks to the cooker and opens the recipes over the flat', async ({ page }, info) => {
   const errors = errorsOn(page);

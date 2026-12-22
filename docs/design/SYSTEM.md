@@ -30,7 +30,8 @@ One rule, decided once:
 - **Ink is for anything drawn over the live world.** The HUD, a prompt beside an object, a toast, a quick sheet opened mid-play at night. Ink controls with light icons sit on any 3D frame and read.
 - **A sheet opened over play follows the clock.** Daylight by day, ink while the city's lamps are on (`LAMPS`, by the light's hour: 16:39 to 06:12 on a winter clock, 18:24 to 06:12 in summer): the HUD's sheets, the quick shop, the Jar pulled up mid-play. It says `ground="clock"`. The ground is settled as the sheet opens and never turns over in the player's hands.
 - **One exception, the city map.** Its picture turns to night with the hour, so its own sheet and buttons turn with it, eased: `ground="clock-live"`, or `useGround('clock-live')` spread on whatever holds its buttons. No other full screen does this.
-- **Daylight is for anywhere the player stops to choose or read.** Title, sign-in, character creation, wardrobe, shops, wallet, map, settings, pause, every full screen, and every sheet that is not over play.
+- **A screen that lies over a live 3D stage is ink.** The place behind is the picture, and ink controls sit on any frame of it. Character creation is the first: the hall runs under the raccoon's name into the ink of the choices. The founder saw it so and wants it so.
+- **Daylight is for anywhere the player stops to choose or read.** Title, sign-in, wardrobe, shops, wallet, map, settings, pause, every full screen, and every sheet that is not over play.
 - **The raccoon and the world supply the picture.** A full screen that has a raccoon or a place shows it, on a stage, with the interface on daylight beside or under it. A screen is never a stack of grey panels.
 - **Loading belongs to the screen it leads to.** The first load is daylight with the mark; there is no separate purple loading identity.
 
@@ -79,7 +80,25 @@ Twelve words or fewer per line in the game. Numbers that change use `number` so 
 
 **Elevation:** `--rm-e-0` flat, `-1` a card, `-2` a sheet, `-3` a toast or dialog. On ink a card has no shadow; its lighter fill does the work.
 
-**Motion:** durations `--rm-dur-press` 80, `-fast` 140, `-base` 220, `-slow` 360, `-scene` 600 ms; `--rm-stagger` 40. Curves `--rm-ease-out` (arriving), `-in` (leaving), `-move` (travelling; the motto's smooth curve), `-spring` (the earned thing only). Rules: a press answers in 80 ms by scaling to 0.97; nothing appears without easing; a sheet travels, it does not fade; one thing moves at a time. Every duration is 0 under reduced motion (the phone's setting or ours).
+**Motion: one language, shared with the HUD** (ruling of 22 December). The `--rm-*` names are the one set; the HUD's older `--motion-*` and `--hud-*` names are aliases of them, made in the HUD lane's own file. A screen never writes a time or a curve of its own (`tools/guards/kitMotion.test.ts` fails the kit if it does).
+
+| What happens                     | Token                                       | Value                         | How it moves                                                             |
+| -------------------------------- | ------------------------------------------- | ----------------------------- | ------------------------------------------------------------------------ |
+| A key is pressed                 | `--rm-dur-press`                            | 90 ms                         | Scales to 0.97 and back. A haptic, never a sound.                        |
+| A state changes (hover, on, off) | `--rm-dur-fast`                             | 140 ms                        | Colour only.                                                             |
+| A thing moves where it stands    | `--rm-dur-base`, `--rm-dur-slow`            | 220, 360 ms                   | A toggle's knob, the tab line, a bar filling: `--rm-ease-move`.          |
+| A panel or toast comes in        | `--rm-dur-enter`                            | 260 ms                        | Rises from the edge it belongs to, `--rm-ease-out` (0.16, 1, 0.3, 1).    |
+| A panel or toast goes out        | `--rm-dur-exit`                             | 180 ms                        | Back the way it came, `--rm-ease-in` (0.55, 0, 0.75, 0.2).               |
+| A full-height sheet              | `--rm-dur-enter-tall`, `--rm-dur-exit-tall` | 360 in, 240 out               | The one exception to 260 and 180: it has further to travel.              |
+| One place to another             | `--rm-dur-scene`                            | 520 ms                        | `--rm-ease-move`.                                                        |
+| A place shown for the first time | `--rm-dur-reveal`                           | 760 ms                        | The stage's arrival runs on this length.                                 |
+| A number counts                  | `ui/useCountUp`                             | to the figure, then stops     | Full figures; it never counts down to fake a loss.                       |
+| Something is earned              | `--rm-ease-spring`, `--rm-stagger` 40 ms    | the mark lands, then the rest | The only overshoot in the interface. Gold, one flourish, never a shower. |
+| A wait                           | `--rm-dur-spin` 800, `--rm-dur-run` 1200    | loops                         | The spinner and the running bar.                                         |
+
+Rules. **Out is always quicker than in.** One thing moves at a time. Nothing appears without easing. A sheet travels; it does not fade in place. **With less motion asked for** (the phone's setting or ours) nothing travels: every duration above is 0 except the two waits, which must still show they are alive. The guard reads all of this from `system.css`: out under in, the tall pair at most 360 and 240, every moving duration 80 ms or less when reduced, and the kit's unmount timers equal to the tokens they wait on.
+
+**Surfaces over the live game.** `--rm-surface-over` (ink-900 at 74 per cent) is for what always stands over the room; `--rm-surface-raised` is the solid plate for what has just opened or changed. They are the HUD's `--hud-still` and `--hud-lift` under the one set of names.
 
 **Sizes:** `--rm-touch` 44; controls `--rm-ctl-s` 36, `-m` 44, `-l` 52; icons 16, 20, 24, 40.
 
@@ -159,9 +178,13 @@ The older interface loads Baloo 2 (two weights) and Nunito (three): 5 latin file
 
 ## 9. The raccoon, and the cast under light
 
-**One raccoon everywhere.** The interface shows the real 3D model, lit and posed, through `RaccoonStage` (character creation, wardrobe, a shop's try-on, profile), and a still of that same model through `Portrait` (a row, a toast, an empty state, the stage's first paint). No drawn stand-in, no paper doll, no empty box. One stage per screen: it is one canvas, and it stops drawing off screen and when the tab is hidden.
+**One raccoon everywhere.** The interface shows the real 3D model, lit and posed, through `RaccoonStage` (character creation, wardrobe, a shop's try-on, profile), and a still of that same model through `Portrait`: the cast's posed cut-outs in `public/media/landing/cast/` (the media lane's, the same pictures the landing page uses), whole or cropped to head and shoulders with one crop for every raccoon. No drawn stand-in, no paper doll, no T-pose, no empty box. One stage per screen: it is one canvas, and it stops drawing off screen and when the tab is hidden.
 
 **The stage is a lit place.** It stands on the ground's own set (`STAGE_SETS` in `packages/content/src/stage.ts`): a sweep of light and a lit floor with a soft two-lobe contact shadow, in the daylight or the ink palette. `plate={false}` gives a see-through canvas where the screen itself is the backdrop.
+
+**A sense of place, and of life.** On a set the sweep carries a floor line and a doorway of light behind him (`STAGE_PLACE`): enough to say he has just come in, and nothing else. He breathes and shifts his weight, and his head is held with his body so the idle cannot lift his chin or turn him away. When he is picked his face makes its one reaction (`STAGE_GREETING`, from the expressions the game already has) and then rests; a newly picked raccoon steps in from the side instead of popping. `still` holds one frame for a picture or a measurement.
+
+**What a stage may offer to change.** Only what has a real model. Worn things are listed only when `hasArt` says they have a fitted model (none today, so creation has no Look step). Build is not offered: it scales the model per axis (girth and height, 0.9 to 1.15), and a rescaled raccoon has not been shown to fit a seat, a bed or a grip.
 
 **The rig** (`STAGE_LIGHTS`, `CHARACTER_LIGHT`): no filmic tone mapping on the stage (colour goes straight from linear to the screen, so a bake is not washed out); a near-white sky and warm ground hemisphere at 3.1; a soft warm key from front left above at 2.3; a warm rim at 1.2 and a cool kicker at 0.5 behind; the character's own wrapped key and edge light at 0.10 and 0.14; environment at 0.45 for gold and lenses.
 
@@ -180,6 +203,25 @@ The older interface loads Baloo 2 (two weights) and Nunito (three): 5 latin file
 | Freeloader cheek fur | 0.67, 0.55, 0.67            | 0.69, 0.59, 0.67                 |
 
 Value is within 0.05 of the sheet on every fur and cloth patch but the Bill-Payer's trousers (0.09 dark). Brown fur saturation is within 0.08. Not met: the Bill-Payer's greys are 0.07 to 0.18 under the sheet's saturation; his sheet is a lavender grey and his bake is a neutral one, and lifting a near-grey paints a false tint (tried: purple fur, teal trousers), so they are left neutral.
+
+**Lenses, raccoon by raccoon** (each checked against his own sheet in `docs/refs/characters/` from close-ups, 22 December; the table is tested in `packages/content/src/face/rigs.test.ts`). **Provisional:** the cast's colours are being checked against the sheets by the bodies lane, and these numbers are not built on until it reports.
+
+| On his sheet                                 | Who                                                                       | On the stage                                                                                                                                                               |
+| -------------------------------------------- | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dark sunglasses, eyes hidden                 | Boss, Shopkeeper, Cook, Server, Caretaker, Musician, Tech Bro, Influencer | Rig `hidden`: dark lenses, no eye. The Boss's lens measures 0.14 median luminance against 0.09 on his sheet.                                                               |
+| Dark sunglasses with a hint of an eye        | Banker, Crypto Degen, Night Owl                                           | Rig `tinted` with its own `lens.show`: Banker 0.06, Crypto Degen 0.05, Night Owl 0.07 (he was 0.78). The mix is in linear light, so 0.14 already reads mid-grey on screen. |
+| Dark sunglasses, a hint too faint to measure | Gym Bro                                                                   | Rig `hidden`: his sheet's eye is 0.03 over the lens.                                                                                                                       |
+| Dark sunglasses with a hint of an eye        | Delivery Rider                                                            | NOT MET: his model carries no glasses, only the mask, and a rig cannot draw a frame. The garments lane is building them as a worn prop; his rig then goes dark.            |
+| Clear or lightly tinted glasses, eyes read   | Bill-Payer, Freeloader, Night Nurse, Student                              | Eyes in full. Lens luminance, sheet to stage: Bill-Payer 0.12 to 0.15, Freeloader 0.15 to 0.14.                                                                            |
+| No glasses                                   | Meter Man                                                                 | No lens. The Boss Lady and the Landlord are not playable and were not checked against a sheet.                                                                             |
+
+Method: `tools/design/lens-shots.ts` shoots each face on the stage close and at play size, `tools/design/lens-sheet.py` lays sheet, before and after side by side. An earlier note here said three raccoons showed more eye than their sheets; close-ups showed it was two (Night Owl and the Banker), and both are now a hint.
+
+**Headroom.** A screen that keeps keys over the top of the stage passes `headroom` (pixels); the camera steps back until the top of him is under it, and the stage reports where it framed him as `data-top`. Creation asks for 68 (12 in, a 44 key, 12 of clear air) and its spec measures it at every size.
+
+**Cut-outs.** `kit/Portrait` shows stills shot from this same stage on nothing (`tools/design/cut-outs.ts`, packed by `cut-outs.py` into `apps/client/public/kit/cast/`, 448 wide, about 30 KB each), so a tile and the live raccoon are one character under one light. Re-shoot them whenever the rig, the light or a model changes.
+
+**The whole cast on one sheet** (`docs/screens/t22-design/cast/all-eighteen-stage.jpg`): `tools/design/cast-light.ts` with the eighteen ids (each shot waits until he is seated, never a fixed time), then `tools/design/cast-sheet.py`; the exact commands are at the top of that file. The stage is held on one frame (`still`), so two runs give the same picture.
 
 **Method**, so anyone can repeat it: with the dev server up, `flock -w 1500 /tmp/roomate-render.lock pnpm tsx tools/design/cast-light.ts http://localhost:<port> <dir>` photographs each raccoon bare and facing front on the stage; `python3 tools/design/cast-light.py <dir>` samples named square patches (listed in that file, picked once by eye in both pictures) and prints both numbers and the difference. A change to the rig, the grade or a model is checked with it before it lands.
 

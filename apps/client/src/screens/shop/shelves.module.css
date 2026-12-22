@@ -85,8 +85,10 @@
   transition: translate var(--rm-dur-base) var(--rm-ease-spring);
 }
 
+/* It reaches past its own thing, so a tap on it belongs to whatever is under it. */
 .shade {
   right: auto;
+  pointer-events: none;
   left: 50%;
   z-index: 0;
   width: calc(100% * var(--reach));

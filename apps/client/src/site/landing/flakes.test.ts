@@ -5,7 +5,7 @@ import { CLEAR_SKY, HEADLINE_SKY } from './heroLights.ts';
 
 describe.each(['wide', 'tall'] as const)('the flakes on the %s hero', (shape) => {
   const kept: readonly Rect[] = [
-    CLEAR_SKY[shape],
+    ...CLEAR_SKY[shape],
     ...HEADLINE_SKY[shape],
     ...Object.values(HERO_SPOTS).map((spot) => spot[shape]),
   ];

@@ -18,7 +18,14 @@
 
 import { useEffect, useState } from 'react';
 import { placeId } from '@roomate/world';
-import { HOME_UNIT, PORTALS, SEED_DISTRICT, t, thresholdOf } from '@roomate/content';
+import {
+  HOME_UNIT,
+  PORTALS,
+  SEED_DISTRICT,
+  THRESHOLD_OF_RIDE,
+  t,
+  thresholdOf,
+} from '@roomate/content';
 import { ArrowDown, ArrowUp, Footprints } from '../../ui/icons/index.ts';
 import { playCrossing } from '../../audio/crossing.ts';
 import { useTravel } from '../../map/travelStore.ts';
@@ -49,10 +56,13 @@ export function PlaceTransition(): React.JSX.Element | null {
   const place = usePlace((s) => s.place);
   const settle = usePlace((s) => s.settle);
   const from = usePlace((s) => s.from);
+  const aboard = usePlace((s) => s.aboard);
   const goBack = usePlace((s) => s.goBack);
   /* Every arrival, and every fresh try at one, is a wait of its own. */
   const wait = usePlace((s) =>
-    s.crossing === null && !s.placing ? null : `${String(s.arrivals)}-${String(s.tries)}`,
+    s.crossing === null && !s.placing
+      ? null
+      : `${String(s.arrivals)}-${String(s.tries)}-${s.aboard?.kind ?? ''}`,
   );
 
   const ready = useWorldLoad((s) => s.stage === 'ready');
@@ -98,7 +108,7 @@ export function PlaceTransition(): React.JSX.Element | null {
       here === place && to !== null ? [to] : [],
     );
     const later = window.setTimeout(() => {
-      fetchDoorPictures([...near, HOME_UNIT, SEED_DISTRICT]);
+      fetchDoorPictures([...near, HOME_UNIT, SEED_DISTRICT].map(thresholdOf));
     }, PICTURES_AFTER_MS);
     return () => {
       window.clearTimeout(later);
@@ -107,7 +117,7 @@ export function PlaceTransition(): React.JSX.Element | null {
   /* And a chosen destination's at once: the way there is its wait. */
   useEffect(() => {
     const target = heading === null ? null : targetFor(heading);
-    if (target !== null) fetchDoorPictures([target.place]);
+    if (target !== null) fetchDoorPictures([thresholdOf(target.place), THRESHOLD_OF_RIDE.train]);
   }, [heading]);
 
   if (crossing === null && !placing) return null;
@@ -115,7 +125,8 @@ export function PlaceTransition(): React.JSX.Element | null {
   /* A quick door says nothing, until the wait is no longer quick. */
   const words = (crossing?.seconds ?? 0) >= WORDS_ABOVE_SECONDS || (walked && !ready);
   /* A door says where it goes; a cab puts you down somewhere, so the map's own name does. */
-  const where = crossing?.toName ?? WORLD.nodes.get(placeId(...place.split('/')))?.name;
+  const where =
+    crossing?.toName ?? aboard?.name ?? WORLD.nodes.get(placeId(...place.split('/')))?.name;
   const down = (crossing?.note ?? '').toLowerCase().includes('down');
 
   const late = door === 'slow' || door === 'stuck';
@@ -140,7 +151,8 @@ export function PlaceTransition(): React.JSX.Element | null {
           <Button variant="primary" onClick={tryAgain} testId="arrival-retry">
             {t('error.action.retry')}
           </Button>
-          {from === null ? null : (
+          {/* There is no getting off half way. */}
+          {from === null || (aboard !== null && aboard.kind !== 'coast') ? null : (
             <Button variant="secondary" onClick={goBack} testId="arrival-back">
               {t('error.action.back')}
             </Button>
@@ -160,7 +172,11 @@ export function PlaceTransition(): React.JSX.Element | null {
       aria-live="polite"
     >
       {/* What is really done fills the line, not a clock: files here and shaders built. */}
-      <Threshold door={thresholdOf(place)} open={leaving} fraction={fraction}>
+      <Threshold
+        door={aboard === null ? thresholdOf(place) : THRESHOLD_OF_RIDE[aboard.kind]}
+        open={leaving}
+        fraction={fraction}
+      >
         {label}
       </Threshold>
     </div>

@@ -18,15 +18,7 @@ import {
   Vector3,
   type AnimationClip,
 } from 'three';
-import {
-  CHARACTERS,
-  DEFAULT_BUILD,
-  HANDHELD_PROPS,
-  LIPS_AHEAD_M,
-  clampBuild,
-  type HandheldPropId,
-  type Paw,
-} from '@roomate/content';
+import { HANDHELD_PROPS, LIPS_AHEAD_M, type HandheldPropId, type Paw } from '@roomate/content';
 import { applyNormalisation, measureNormalisation } from '../normaliseCharacter.ts';
 import { authoredClips } from '../clips/authorClips.ts';
 import { faceOf, loadFile } from '../clips/posedBody.testkit.ts';
@@ -65,11 +57,13 @@ export interface Performer {
   readonly triangles: readonly number[];
   /** The body `seconds` into a clip, the driver run from the clip's start to there. */
   at(clip: string, seconds: number): Moment;
-  /** Standing idle with his paws led, long enough to have got there; `report` is how it went. */
+  /** Standing with his paws led, long enough to have got there; `report` is how it went. */
   led(
     led: Led,
     /** Degrees his chest hangs back of the plain idle, as his own carriage may have it. */
     slouch?: number,
+    /** What he stands in: the file's idle unless told. */
+    clip?: string,
   ): { readonly moment: Moment; report(paw: Paw): LedReport | null };
 }
 
@@ -102,9 +96,6 @@ export async function loadPerformer(
   lean.add(wrapper);
   const root = new Group();
   root.add(lean);
-  /* As wide and as tall as the rig draws him (`buildScale` in `CharacterRig.tsx`). */
-  const built = clampBuild(CHARACTERS.find((c) => c.model === url)?.build ?? DEFAULT_BUILD);
-  root.scale.set(built.girth, built.height, built.girth);
   const meshes: SkinnedMesh[] = [];
   scene.traverse((child) => {
     if (child instanceof SkinnedMesh) meshes.push(child as SkinnedMesh);
@@ -286,8 +277,8 @@ export async function loadPerformer(
 
   return {
     triangles,
-    led: (led, slouch = 0) => {
-      const stop = play('idle', 0);
+    led: (led, slouch = 0, clip = 'idle') => {
+      const stop = play(clip, 0);
       find('mixamorigSpine')?.rotateX(-slouch * MathUtils.DEG2RAD);
       root.updateMatrixWorld(true);
       ledPaws.update(led, 100, lean);

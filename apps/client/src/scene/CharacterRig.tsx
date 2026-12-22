@@ -78,17 +78,18 @@ import {
   STAGE_ROOM,
   type CharacterId,
 } from '@roomate/content';
-import { FirstPlaced } from './firstPlaced.ts';
-import { CHARACTER_HEIGHT_M } from './normaliseCharacter.ts';
-import { createRoomEnvironment } from './lighting/roomEnvironment.ts';
-import { CharacterEnvIntensity, CharacterSunburn } from './lighting/characterEnv.ts';
+import { standingOf, type Standing } from './firstPlaced.ts';
+import { CHARACTER_HEIGHT_M, applyNormalisation } from './normaliseCharacter.ts';
+import { createRoomEnvironment, ROOM_ENV_INTENSITY } from './lighting/roomEnvironment.ts';
+import { CharacterSunburn } from './lighting/characterEnv.ts';
+import { createPlaceLight, type PlaceLight } from './lighting/placeLight.ts';
 import { debugEnabled, perfStats } from '../perf/stats.ts';
 import { useCharacterLods } from '../perf/characterLod.ts';
 import { tuneCharacterMaterials } from './studio/characterMaterial.ts';
 import { applyPose, findBone, resolvePose } from './studio/idlePose.ts';
 import { holdFor, holdTime } from './studio/restClip.ts';
 import { applyGesture, gestureEnvelope, resolveGestures } from './studio/gesturePose.ts';
-import { gaitForSpeed, poseBeforeMeasured, type Pose } from './gait.ts';
+import { gaitForSpeed, type Pose } from './gait.ts';
 import type { RestFrame } from '@roomate/sim';
 import type {
   BedClip,
@@ -131,6 +132,7 @@ import {
   playCameraLive,
   solidity,
 } from './nearFade.ts';
+import { playerBody } from './cameraView.ts';
 import { cutaway } from './props/materials.ts';
 import { ClipPose } from './clipPose.ts';
 import { WalkRig, carriageFor, feetAreHis, paceOf } from './walk/walkRig.ts';
@@ -142,7 +144,7 @@ import { usePlayerShown } from './usePlayerShown.ts';
 import { markPlayerModelReady, registerPlayerRig } from '../perf/playerFirst.ts';
 import { FaceDriver } from './face/faceDriver.ts';
 import { findFeet, settleFeet, shinsFollow } from './seatedFeet.ts';
-import { bendLegs, findLegs, readSoles, type Sole } from './seatedLegs.ts';
+import { bendLegs, findLegs, type Sole } from './seatedLegs.ts';
 import { softDisc } from './softDisc.ts';
 import { findTrunk, leanBack } from './seatedSpine.ts';
 import { createSeatMoment, seatMoment, seatPlan, type SeatPlan } from './seatStage.ts';
@@ -198,6 +200,7 @@ import { createFoot, reachFoot, stepFoot, type FootAim, type StepWindow } from '
 
 /** Scratch for the near-camera fade, so no frame allocates a vector. */
 const nearPoint = new Vector3();
+const playerChest = new Vector3();
 const onScreen = new Vector3();
 
 /**
@@ -253,12 +256,11 @@ function GlbRig({
 }): React.JSX.Element {
   const wrapper = useRef<Group>(null);
   const lean = useRef<Group>(null);
-  const first = useMemo(() => new FirstPlaced(), []);
   const renderer = useThree((state) => state.gl);
   const camera = useThree((state) => state.camera);
+  const place = useThree((state) => state.scene);
   const gltf = useGLTF(url);
-  /* Full strength indoors, less out of doors: see `lighting/characterEnv.ts`. */
-  const envIntensity = useContext(CharacterEnvIntensity);
+  const light = useRef<PlaceLight | null>(null);
   const sunburn = useContext(CharacterSunburn);
   // The player's model is in: the crowd may start loading (`perf/playerFirst.ts`).
   useEffect(() => {
@@ -348,6 +350,9 @@ function GlbRig({
     walkRig.current = null;
   }, [scene, characterId]);
   const youngRig = useMemo(() => resolveYoungRig(scene), [scene]);
+  /** Where he is put so that he stands on his mark, and what he was last put by. */
+  const standing = useMemo(() => standingOf(gltf.scene, clips, young), [gltf.scene, clips, young]);
+  const placed = useRef<Standing | null>(null);
   const life = useRef(createLifeState(characterId.length * 7919));
   /* His tail and ears (`furLife.ts`): installed with his own materials, timed per raccoon. */
   const fur = useRef<FurUniforms | null>(null);
@@ -427,9 +432,10 @@ function GlbRig({
    * carefully he is seated on it.
    */
   useEffect(() => {
+    const room = createRoomEnvironment(renderer);
     tuneCharacterMaterials(scene, renderer, characterId, {
-      environment: createRoomEnvironment(renderer),
-      intensity: envIntensity,
+      environment: room,
+      intensity: ROOM_ENV_INTENSITY,
     });
     scene.traverse((child) => {
       if (!(child instanceof Mesh)) return;
@@ -449,6 +455,7 @@ function GlbRig({
       for (const material of own) material.color.multiply(burn);
     }
     fading.current = own;
+    light.current = createPlaceLight(room);
     /* His face, in his own material: see `face/faceShader.ts`. */
     const rig = FACE_RIGS[characterId];
     face.current = rig === undefined ? null : installFace(scene, rig, characterId);
@@ -461,14 +468,14 @@ function GlbRig({
       fur.current = null;
       for (const material of own) material.dispose();
     };
-  }, [scene, renderer, characterId, envIntensity, sunburn]);
+  }, [scene, renderer, characterId, sunburn]);
 
   /*
    * His far levels (`perf/characterLod.ts`), on his own bones and in copies
    * of the materials made his own just above, fetched the first time he
    * stands far enough from the camera to want one.
    */
-  useCharacterLods(scene, url, `${characterId}:${envIntensity}:${sunburn}`);
+  useCharacterLods(scene, url, `${characterId}:${sunburn}`);
 
   /**
    * One frame of whatever small motion the simulation has this raccoon
@@ -498,20 +505,26 @@ function GlbRig({
   useFrame((_, delta) => {
     const group = wrapper.current;
     if (!group) return;
-    /* Before the seating measure, so a young body is seated as it is drawn. */
     applyYoung(youngRig, young ? 1 : 0);
 
     /*
      * A ghost while he stands between the camera and the player, solid
      * otherwise (`nearFade.ts`). The chest is the measuring point, the same
-     * height the cutaway tube aims at, and the player is where that tube
-     * points; with no tube running there is no player to hide.
+     * height the cutaway tube aims at. The player is where that tube points,
+     * or, out of doors where there is none, where his body was last drawn:
+     * without that nobody on a street ever faded, and a passer-by stood
+     * across the whole picture.
      */
     group.getWorldPosition(nearPoint);
     nearPoint.y += CUTAWAY.eye;
     const fromCamera = camera.position.distanceTo(nearPoint);
     const ease = Math.min(1, (delta * 1000) / NEAR_FADE.easeMs);
-    const focus = cutaway.uCutRadius.value > 0 ? cutaway.uCutFocus.value : null;
+    const focus =
+      cutaway.uCutRadius.value > 0
+        ? cutaway.uCutFocus.value
+        : playerBody.stamp > 0
+          ? playerChest.set(playerBody.x, playerBody.y + CUTAWAY.eye, playerBody.z)
+          : null;
     /*
      * Only someone standing in the way fades. The player never does, and
      * nobody in bed or on his way in or out of one does: a sleeper is below
@@ -531,23 +544,21 @@ function GlbRig({
     /* A film cuts: easing across a cut would draw a few frames of ghost. */
     solid.current = playCamera ? solid.current + (wantedSolid - solid.current) * ease : wantedSolid;
     applyFade(fading.current, solid.current);
+    light.current?.wear(scene, place);
     group.visible = solid.current > 0.02;
     if (debugEnabled()) {
       perfStats.nearestRaccoonM = Math.min(perfStats.nearestRaccoonM, fromCamera);
       perfStats.nearFadeMin = Math.min(perfStats.nearFadeMin, solid.current);
     }
 
-    /* Out of sight until he has been put where he stands (`firstPlaced.ts`), and no longer. */
-    if (first.update(group)) {
-      stance.current = 1;
-      const feet = legs[0]?.foot;
-      if (feet && lean.current) {
-        lean.current.updateWorldMatrix(true, true);
-        ankleOver.current = lean.current.worldToLocal(feet.getWorldPosition(atRoot)).y;
-        soles.current = readSoles(legs, lean.current.parent ?? lean.current);
-      }
+    /* On the first frame his clip has posed, and again if he grows up (`firstPlaced.ts`). */
+    if (placed.current !== standing) {
+      if (placed.current === null) stance.current = 1;
+      placed.current = standing;
+      applyNormalisation(group, standing.normalisation);
+      ankleOver.current = standing.ankleOver ?? ankleOver.current;
+      soles.current = standing.soles;
     }
-    if (!first.placed) group.visible = false;
 
     const pace = paceOf(motion.current.speed, aside?.speed ?? 0);
     /* Pushing at a wall covers no floor: he stands there, he does not tread air. */
@@ -586,278 +597,269 @@ function GlbRig({
      * the group. It fades out the moment he moves, so a walk clip is never
      * fighting a stance authored for standing.
      */
-    if (first.placed) {
-      // The standing stabiliser is authored for the idle pose. An action clip
-      // poses the whole body itself, so the stance fades out of its way.
-      /* An authored clip poses the whole body from bind, so the stance and the stabiliser stand aside. */
-      const authoredNow = isAuthoredClip(current.current);
-      /* Standing at rest is authored too, and is still standing: the life of an idle goes over it. */
-      const atRest = isStandClip(current.current);
-      const wanted =
-        speed < BODY_FEEL.gaitStart && motion.current.action === null && (!authoredNow || atRest)
-          ? 1
-          : 0;
-      stance.current += (wanted - stance.current) * (1 - Math.exp(-BODY_FEEL.stanceFade * delta));
-      /*
-       * The stabiliser stays on through an action, and only a walk takes it
-       * off. A clip that poses the body is a reason to drop the standing
-       * stance; it is not a reason to let the hips' baked turn walk him
-       * round, which is precisely what a seated raccoon did — he rotated on
-       * the chair and never stopped.
-       */
-      /*
-       * Except lying down. The stabiliser pulls the hips back towards the
-       * authored standing rest, and the `lie` clip's whole job is to turn
-       * the hips through ninety degrees: held, a raccoon put to bed stood
-       * bolt upright on the mattress (found in the Mend's ward, 14 December).
-       * Only when that clip is really playing: a bed with a rest frame is
-       * staged by the outer rig on the sit and idle clips, which want it.
-       */
-      const lying = motion.current.action === 'lie' && (lie?.current.pose ?? null) === null;
-      const spineWanted = speed < BODY_FEEL.gaitStart && !lying && !authoredNow ? 1 : 0;
-      spineHold.current +=
-        (spineWanted - spineHold.current) * (1 - Math.exp(-BODY_FEEL.stanceFade * delta));
-      clipPose.take();
-      if (lean.current) handheld?.remember(current.current, lean.current);
-      /*
-       * The stance bends the generated idle into a character. His own
-       * standing clip is that character already (`clips/standing.ts`), so
-       * over it the stance adds nothing.
-       */
-      applyPose(pose, atRest ? 0 : stance.current, spineHold.current);
-      drawGesture(delta);
-      if (lean.current) {
-        walkRig.current ??= new WalkRig(
-          lean.current,
-          (name) => findBone(scene, name),
-          STRIDES[characterId],
-          GAIT_MANNER[characterId],
-        );
-      }
-      const body = lean.current;
-      if (body) {
-        // Give back the turn the stance costs, in step with it: the stabiliser
-        // parks the body on the rest pose, which this rig authored facing away
-        // from the camera, so the correction fades in exactly as the stance does.
-        body.rotation.y = (STAGE_FACING[characterId] ?? 0) * spineHold.current;
-        /*
-         * Weight, before the feet are held so they stay down through it: he
-         * carries himself forward at a run, and every start, stop and turn is
-         * a push his body leans into and settles from.
-         */
-        const weight = walkRig.current?.weigh(delta, speed, motion.current.facing);
-        /* Put somewhere new, facing another way: he did not turn to get there. */
-        const placed = walkRig.current?.placed ?? false;
-        const turn =
-          delta > 0 && !placed
-            ? shortestTurn(lastFacing.current, motion.current.facing) / delta
-            : 0;
-        if (placed) headLead.current = 0;
-        lastFacing.current = motion.current.facing;
-        turning.current = turn;
-        carriedWeight.current = MathUtils.damp(
-          carriedWeight.current,
-          CARRY_WEIGHT[motion.current.inHand ?? motion.current.held ?? 'mug'] ?? 0,
-          GAIT_FEEL.pass.rate,
-          delta,
-        );
-        slip.current = MathUtils.damp(
-          slip.current,
-          slipPast(motion.current, bodiesHere(), aside),
-          GAIT_FEEL.pass.rate,
-          delta,
-        );
-        /* The head goes first into a turn: it looks where he will be facing a moment on. */
-        headLead.current = MathUtils.damp(
-          headLead.current,
-          MathUtils.clamp(
-            turn * GAIT_FEEL.headLead,
-            -GAIT_FEEL.headLeadMost,
-            GAIT_FEEL.headLeadMost,
-          ),
-          GAIT_FEEL.headLeadRate,
-          delta,
-        );
-        carried.current = MathUtils.damp(
-          carried.current,
-          MathUtils.clamp(speed / MOVEMENT.runSpeed, 0, 1) * BODY_FEEL.leanPitchAtRun,
-          BODY_FEEL.leanDamping,
-          delta,
-        );
-        body.rotation.x = carried.current + (weight?.pitch ?? 0);
-        body.rotation.z = -(weight?.roll ?? 0);
-        sunk.current = weight?.crouch ?? 0;
-      }
-      const lift = applyLife(lifeRig, life.current, {
-        delta,
-        speed,
-        moving: MathUtils.clamp(speed / MOVEMENT.walkSpeed, 0, 1),
-        talking:
-          (motion.current.talk ?? 0) > 0.05 && (!authoredNow || current.current === 'seated'),
-        lookAt: sit?.current.look ?? lookFor(motion.current) ?? leadLook(headLead.current, speed),
-        manner: carriageFor(
-          ladenManner(GAIT_MANNER[characterId], carriedWeight.current),
-          walkRig.current,
-          handsFree(motion.current) ? 1 : 0,
-          slip.current,
-        ),
-        /* Drinking, or in a clip that says where he looks with nobody speaking to him: his head is the clip's. */
-        sipping:
-          hasHandheld(current.current) && (motion.current.lookAt ?? null) === null
-            ? 1
-            : sippingNow(current.current, actions[current.current]?.time ?? 0),
-        nod: nodNow(nod.current, motion.current.nod ?? 0, delta),
-        idle: stance.current,
-        peer: faceDriver.current?.peer() ?? 0,
-        idleClip: current.current === 'idle',
-        atRest,
-        /* A line being said or an emote being drawn: he faces the room, not where the idle looks. */
-        acting: (motion.current.talk ?? 0) > 0.05 || gesture.current !== null,
-        posture: easePosture(
-          posture.current,
-          faceDriver.current?.current().expression ?? motion.current.expression ?? 'neutral',
-          delta,
-        ),
-      });
-      if (fur.current !== null) {
-        furDriver.current.step(
-          fur.current,
-          delta,
-          MathUtils.clamp(speed / MOVEMENT.walkSpeed, 0, 1),
-          (motion.current.talk ?? 0) > 0.05,
-          {
-            turn: turning.current,
-            speed,
-            phase: walkRig.current?.gait.phase ?? 0,
-            pricks: motion.current.prick ?? 0,
-            belly: GAIT_MANNER[characterId].belly,
-          },
-        );
-        /* Lying down his tail lies down too, back and down along his legs; sat, it stands up beside his hip. */
-        const laid = lie?.current.tail ?? 0;
-        fur.current.roomateFurTuck.value = Math.max(
-          current.current === 'seat-in' ? 0 : (sit?.current.weight ?? 0),
-          (lie?.current.tuck ?? 0) * (1 - laid),
-          clipSits(current.current) && current.current !== 'seat-in' ? 1 : 0,
-        );
-        /* Stood up beside him it has him on one side and the seat on the other: it stirs, it does not swing. */
-        fur.current.roomateFurTail.value *= MathUtils.lerp(
-          1,
-          REST.seat.tailStirs,
-          fur.current.roomateFurTuck.value,
-        );
-        if (laid > 0) {
-          fur.current.roomateFurLift.value = MathUtils.lerp(
-            fur.current.roomateFurLift.value,
-            REST.bed.tailLaid,
-            laid,
-          );
-        }
-      }
-      if (lean.current) lean.current.position.y = lift - sunk.current;
-      /*
-       * On a seat his legs are a sitter's whatever clip has the rest of him:
-       * a phone call, a wag of the finger and a flex are all authored on
-       * their feet, and played on a sofa they stood him up in the cushion.
-       */
-      const facingRoot = lean.current?.parent;
-      if (sit !== null && facingRoot && legs.length > 0) {
-        const bent = current.current === 'sleep-sofa' ? 0 : sit.current.weight;
-        const staging = current.current === 'seat-in';
-        seatedBend.current = staging ? bent : MathUtils.damp(seatedBend.current, bent, 12, delta);
-        const idleLean = (sit.current.paws?.table ?? null) === null ? 1 : REST.seat.table.upright;
-        /* With something to do he sits up to it; with nothing to do he is right back on it. */
-        const back =
-          sit.current.recline *
-          (current.current === 'seated' || staging ? idleLean : REST.seat.recline.busyShare) *
-          (current.current === 'sleep-sofa' ? 0 : 1);
-        recline.current = staging
-          ? back
-          : MathUtils.damp(recline.current, back, REST.seat.recline.rate, delta);
-        if (seatedBend.current <= 0.001) {
-          seatedFor.current = 0;
-          sit.current.hang = 0;
-        } else {
-          facingRoot.updateWorldMatrix(true, true);
-          facingRoot.getWorldQuaternion(facingTurn);
-          facingRoot.getWorldScale(rigScale);
-          if (trunk !== null) {
-            leanBack(
-              trunk,
-              facingAhead.set(0, 0, 1).applyQuaternion(facingTurn),
-              recline.current,
-              sitsOver((sit.current.paws?.seatY ?? null) !== null) * lapWeight.current,
-            );
-          }
-          bendLegs(
-            legs,
-            facingAhead.set(0, 0, 1).applyQuaternion(facingTurn),
-            seatedBend.current,
-            sit.current.floorY + ankleOver.current * rigScale.y,
-            soles.current,
-          );
-          seatedFor.current += delta;
-          sit.current.hang = settleFeet(legs, feetBuilt, facingAhead, seatedBend.current, {
-            ankleY: sit.current.floorY + ankleOver.current * rigScale.y,
-            soles: soles.current,
-            lip: sit.current.lip,
-            soft: sit.current.lipSoft,
-            follows: shinsFollow(characterId),
-            size: rigScale.y,
-            seconds: seatedFor.current,
-            share: ownShare(characterId),
-          });
-        }
-      }
-      /* Nothing to do with his paws: they lie on his lap, wherever his build puts it. */
-      const idleLap =
-        sit !== null &&
-        (motion.current.grip ?? motion.current.led ?? null) === null &&
-        current.current === 'seated';
-      const lapGoal = idleLap ? sit.current.weight : 0;
-      lapWeight.current =
-        current.current === 'seat-in'
-          ? (sit?.current.lap ?? 0)
-          : MathUtils.damp(lapWeight.current, lapGoal, 6, delta);
-      if (sit !== null) sit.current.paw = null;
-      const paws = sit?.current.paws ?? null;
-      if (
-        lapWeight.current > 0.001 &&
-        paws !== null &&
-        hipBone &&
-        legs.length > 0 &&
-        arms.length > 0
-      ) {
-        facingAhead.set(0, 0, 1).applyQuaternion(facingTurn);
-        const down = layPaws(arms, legs, hipBone, facingAhead, paws, lapWeight.current);
-        if (sit !== null && lapWeight.current > 0.9) sit.current.paw = down;
-      }
-      const grip = motion.current.grip ?? null;
-      gripWeight.current = MathUtils.damp(gripWeight.current, grip === null ? 0 : 1, 5, delta);
-      if (grip !== null && arms.length > 0 && gripWeight.current > 0.001) {
-        lean.current?.updateMatrixWorld(true);
-        gripPaws(arms, grip, gripWeight.current);
-      }
-      if (handheld !== null && lean.current && handheldReady()) {
-        handheld.update(current.current, actions[current.current]?.time ?? 0, lean.current);
-        if (player) for (const sound of handheld.due) playSound(sound);
-      }
-      if (lean.current) ledPaws?.update(motion.current.led ?? null, delta, lean.current);
-      /* Last, over everything: each foot held where it was put down. */
-      if (walkRig.current) {
-        walkRig.current.plant(
-          delta,
-          motion.current.facing,
-          feetAreHis(current.current) &&
-            motion.current.action === null &&
-            (sit?.current.weight ?? 0) < 0.001 &&
-            (lie?.current.tip ?? 0) < 0.001,
-          ground,
-          motion.current.stand ?? 0,
-        );
-      }
-      clipPose.keep();
+    // The standing stabiliser is authored for the idle pose. An action clip
+    // poses the whole body itself, so the stance fades out of its way.
+    /* An authored clip poses the whole body from bind, so the stance and the stabiliser stand aside. */
+    const authoredNow = isAuthoredClip(current.current);
+    /* Standing at rest is authored too, and is still standing: the life of an idle goes over it. */
+    const atRest = isStandClip(current.current);
+    const wanted =
+      speed < BODY_FEEL.gaitStart && motion.current.action === null && (!authoredNow || atRest)
+        ? 1
+        : 0;
+    stance.current += (wanted - stance.current) * (1 - Math.exp(-BODY_FEEL.stanceFade * delta));
+    /*
+     * The stabiliser stays on through an action, and only a walk takes it
+     * off. A clip that poses the body is a reason to drop the standing
+     * stance; it is not a reason to let the hips' baked turn walk him
+     * round, which is precisely what a seated raccoon did — he rotated on
+     * the chair and never stopped.
+     */
+    /*
+     * Except lying down. The stabiliser pulls the hips back towards the
+     * authored standing rest, and the `lie` clip's whole job is to turn
+     * the hips through ninety degrees: held, a raccoon put to bed stood
+     * bolt upright on the mattress (found in the Mend's ward, 14 December).
+     * Only when that clip is really playing: a bed with a rest frame is
+     * staged by the outer rig on the sit and idle clips, which want it.
+     */
+    const lying = motion.current.action === 'lie' && (lie?.current.pose ?? null) === null;
+    const spineWanted = speed < BODY_FEEL.gaitStart && !lying && !authoredNow ? 1 : 0;
+    spineHold.current +=
+      (spineWanted - spineHold.current) * (1 - Math.exp(-BODY_FEEL.stanceFade * delta));
+    clipPose.take();
+    if (lean.current) handheld?.remember(current.current, lean.current);
+    /*
+     * The stance bends the generated idle into a character. His own
+     * standing clip is that character already (`clips/standing.ts`), so
+     * over it the stance adds nothing.
+     */
+    applyPose(pose, atRest ? 0 : stance.current, spineHold.current);
+    drawGesture(delta);
+    if (lean.current) {
+      walkRig.current ??= new WalkRig(
+        lean.current,
+        (name) => findBone(scene, name),
+        STRIDES[characterId],
+        GAIT_MANNER[characterId],
+      );
     }
+    const body = lean.current;
+    if (body) {
+      // Give back the turn the stance costs, in step with it: the stabiliser
+      // parks the body on the rest pose, which this rig authored facing away
+      // from the camera, so the correction fades in exactly as the stance does.
+      body.rotation.y = (STAGE_FACING[characterId] ?? 0) * spineHold.current;
+      /*
+       * Weight, before the feet are held so they stay down through it: he
+       * carries himself forward at a run, and every start, stop and turn is
+       * a push his body leans into and settles from.
+       */
+      const weight = walkRig.current?.weigh(delta, speed, motion.current.facing);
+      /* Put somewhere new, facing another way: he did not turn to get there. */
+      const placed = walkRig.current?.placed ?? false;
+      const turn =
+        delta > 0 && !placed ? shortestTurn(lastFacing.current, motion.current.facing) / delta : 0;
+      if (placed) headLead.current = 0;
+      lastFacing.current = motion.current.facing;
+      turning.current = turn;
+      carriedWeight.current = MathUtils.damp(
+        carriedWeight.current,
+        CARRY_WEIGHT[motion.current.inHand ?? motion.current.held ?? 'mug'] ?? 0,
+        GAIT_FEEL.pass.rate,
+        delta,
+      );
+      slip.current = MathUtils.damp(
+        slip.current,
+        slipPast(motion.current, bodiesHere(), aside),
+        GAIT_FEEL.pass.rate,
+        delta,
+      );
+      /* The head goes first into a turn: it looks where he will be facing a moment on. */
+      headLead.current = MathUtils.damp(
+        headLead.current,
+        MathUtils.clamp(turn * GAIT_FEEL.headLead, -GAIT_FEEL.headLeadMost, GAIT_FEEL.headLeadMost),
+        GAIT_FEEL.headLeadRate,
+        delta,
+      );
+      carried.current = MathUtils.damp(
+        carried.current,
+        MathUtils.clamp(speed / MOVEMENT.runSpeed, 0, 1) * BODY_FEEL.leanPitchAtRun,
+        BODY_FEEL.leanDamping,
+        delta,
+      );
+      body.rotation.x = carried.current + (weight?.pitch ?? 0);
+      body.rotation.z = -(weight?.roll ?? 0);
+      sunk.current = weight?.crouch ?? 0;
+    }
+    const lift = applyLife(lifeRig, life.current, {
+      delta,
+      speed,
+      moving: MathUtils.clamp(speed / MOVEMENT.walkSpeed, 0, 1),
+      talking: (motion.current.talk ?? 0) > 0.05 && (!authoredNow || current.current === 'seated'),
+      lookAt: sit?.current.look ?? lookFor(motion.current) ?? leadLook(headLead.current, speed),
+      manner: carriageFor(
+        ladenManner(GAIT_MANNER[characterId], carriedWeight.current),
+        walkRig.current,
+        handsFree(motion.current) ? 1 : 0,
+        slip.current,
+      ),
+      /* Drinking, or in a clip that says where he looks with nobody speaking to him: his head is the clip's. */
+      sipping:
+        hasHandheld(current.current) && (motion.current.lookAt ?? null) === null
+          ? 1
+          : sippingNow(current.current, actions[current.current]?.time ?? 0),
+      nod: nodNow(nod.current, motion.current.nod ?? 0, delta),
+      idle: stance.current,
+      peer: faceDriver.current?.peer() ?? 0,
+      idleClip: current.current === 'idle',
+      atRest,
+      /* A line being said or an emote being drawn: he faces the room, not where the idle looks. */
+      acting: (motion.current.talk ?? 0) > 0.05 || gesture.current !== null,
+      posture: easePosture(
+        posture.current,
+        faceDriver.current?.current().expression ?? motion.current.expression ?? 'neutral',
+        delta,
+      ),
+    });
+    if (fur.current !== null) {
+      furDriver.current.step(
+        fur.current,
+        delta,
+        MathUtils.clamp(speed / MOVEMENT.walkSpeed, 0, 1),
+        (motion.current.talk ?? 0) > 0.05,
+        {
+          turn: turning.current,
+          speed,
+          phase: walkRig.current?.gait.phase ?? 0,
+          pricks: motion.current.prick ?? 0,
+          belly: GAIT_MANNER[characterId].belly,
+        },
+      );
+      /* Lying down his tail lies down too, back and down along his legs; sat, it stands up beside his hip. */
+      const laid = lie?.current.tail ?? 0;
+      fur.current.roomateFurTuck.value = Math.max(
+        current.current === 'seat-in' ? 0 : (sit?.current.weight ?? 0),
+        (lie?.current.tuck ?? 0) * (1 - laid),
+        clipSits(current.current) && current.current !== 'seat-in' ? 1 : 0,
+      );
+      /* Stood up beside him it has him on one side and the seat on the other: it stirs, it does not swing. */
+      fur.current.roomateFurTail.value *= MathUtils.lerp(
+        1,
+        REST.seat.tailStirs,
+        fur.current.roomateFurTuck.value,
+      );
+      if (laid > 0) {
+        fur.current.roomateFurLift.value = MathUtils.lerp(
+          fur.current.roomateFurLift.value,
+          REST.bed.tailLaid,
+          laid,
+        );
+      }
+    }
+    if (lean.current) lean.current.position.y = lift - sunk.current;
+    /*
+     * On a seat his legs are a sitter's whatever clip has the rest of him:
+     * a phone call, a wag of the finger and a flex are all authored on
+     * their feet, and played on a sofa they stood him up in the cushion.
+     */
+    const facingRoot = lean.current?.parent;
+    if (sit !== null && facingRoot && legs.length > 0) {
+      const bent = current.current === 'sleep-sofa' ? 0 : sit.current.weight;
+      const staging = current.current === 'seat-in';
+      seatedBend.current = staging ? bent : MathUtils.damp(seatedBend.current, bent, 12, delta);
+      const idleLean = (sit.current.paws?.table ?? null) === null ? 1 : REST.seat.table.upright;
+      /* With something to do he sits up to it; with nothing to do he is right back on it. */
+      const back =
+        sit.current.recline *
+        (current.current === 'seated' || staging ? idleLean : REST.seat.recline.busyShare) *
+        (current.current === 'sleep-sofa' ? 0 : 1);
+      recline.current = staging
+        ? back
+        : MathUtils.damp(recline.current, back, REST.seat.recline.rate, delta);
+      if (seatedBend.current <= 0.001) {
+        seatedFor.current = 0;
+        sit.current.hang = 0;
+      } else {
+        facingRoot.updateWorldMatrix(true, true);
+        facingRoot.getWorldQuaternion(facingTurn);
+        facingRoot.getWorldScale(rigScale);
+        if (trunk !== null) {
+          leanBack(
+            trunk,
+            facingAhead.set(0, 0, 1).applyQuaternion(facingTurn),
+            recline.current,
+            sitsOver((sit.current.paws?.seatY ?? null) !== null) * lapWeight.current,
+          );
+        }
+        bendLegs(
+          legs,
+          facingAhead.set(0, 0, 1).applyQuaternion(facingTurn),
+          seatedBend.current,
+          sit.current.floorY + ankleOver.current * rigScale.y,
+          soles.current,
+        );
+        seatedFor.current += delta;
+        sit.current.hang = settleFeet(legs, feetBuilt, facingAhead, seatedBend.current, {
+          ankleY: sit.current.floorY + ankleOver.current * rigScale.y,
+          soles: soles.current,
+          lip: sit.current.lip,
+          soft: sit.current.lipSoft,
+          follows: shinsFollow(characterId),
+          size: rigScale.y,
+          seconds: seatedFor.current,
+          share: ownShare(characterId),
+        });
+      }
+    }
+    /* Nothing to do with his paws: they lie on his lap, wherever his build puts it. */
+    const idleLap =
+      sit !== null &&
+      (motion.current.grip ?? motion.current.led ?? null) === null &&
+      current.current === 'seated';
+    const lapGoal = idleLap ? sit.current.weight : 0;
+    lapWeight.current =
+      current.current === 'seat-in'
+        ? (sit?.current.lap ?? 0)
+        : MathUtils.damp(lapWeight.current, lapGoal, 6, delta);
+    if (sit !== null) sit.current.paw = null;
+    const paws = sit?.current.paws ?? null;
+    if (
+      lapWeight.current > 0.001 &&
+      paws !== null &&
+      hipBone &&
+      legs.length > 0 &&
+      arms.length > 0
+    ) {
+      facingAhead.set(0, 0, 1).applyQuaternion(facingTurn);
+      const down = layPaws(arms, legs, hipBone, facingAhead, paws, lapWeight.current);
+      if (sit !== null && lapWeight.current > 0.9) sit.current.paw = down;
+    }
+    const grip = motion.current.grip ?? null;
+    gripWeight.current = MathUtils.damp(gripWeight.current, grip === null ? 0 : 1, 5, delta);
+    if (grip !== null && arms.length > 0 && gripWeight.current > 0.001) {
+      lean.current?.updateMatrixWorld(true);
+      gripPaws(arms, grip, gripWeight.current);
+    }
+    if (handheld !== null && lean.current && handheldReady()) {
+      handheld.update(current.current, actions[current.current]?.time ?? 0, lean.current);
+      if (player) for (const sound of handheld.due) playSound(sound);
+    }
+    if (lean.current) ledPaws?.update(motion.current.led ?? null, delta, lean.current);
+    /* Last, over everything: each foot held where it was put down. */
+    if (walkRig.current) {
+      walkRig.current.plant(
+        delta,
+        motion.current.facing,
+        feetAreHis(current.current) &&
+          motion.current.action === null &&
+          (sit?.current.weight ?? 0) < 0.001 &&
+          (lie?.current.tip ?? 0) < 0.001,
+        ground,
+        motion.current.stand ?? 0,
+      );
+    }
+    clipPose.keep();
 
     const gait = gaitForSpeed(
       speed,
@@ -895,17 +897,14 @@ function GlbRig({
       (gait === 'idle' || clipDef?.moving === true);
     /* On the move there is one clip to ask for: the walk rig blends the run into it by speed. */
     const stride = gait === 'idle' ? 'idle' : 'walk';
-    const want: Pose | CharacterClip = poseBeforeMeasured(
-      first.placed,
+    const want: Pose | CharacterClip =
       clipPlays && asked !== null
         ? asked
         : gait === 'idle' && acting !== null
           ? acting
           : gait === 'idle' && (actions[atEase] ?? null) !== null
             ? atEase
-            : stride,
-      stride,
-    );
+            : stride;
     clipSeconds.current += delta;
     if (want !== current.current) {
       const from: AnimationAction | null = actions[current.current] ?? null;

@@ -131,7 +131,7 @@
 
 .label {
   position: absolute;
-  bottom: calc(var(--rm-sp-4) + env(safe-area-inset-bottom));
+  bottom: calc(var(--rm-sp-2) + env(safe-area-inset-bottom));
   left: 50%;
   display: grid;
   gap: var(--rm-sp-1);
@@ -139,7 +139,7 @@
   box-sizing: border-box;
   width: max-content;
   max-width: calc(100% - 32px - env(safe-area-inset-left) - env(safe-area-inset-right));
-  padding: var(--rm-sp-3) var(--rm-sp-5);
+  padding: var(--rm-sp-2) var(--rm-sp-5);
   border-radius: var(--rm-r-m);
   background: var(--rm-ink-950);
   color: var(--rm-day-0);

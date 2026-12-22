@@ -16,6 +16,7 @@ import { useNetStore } from '../net/store.ts';
 import { useDayRecap } from './dayRecap.ts';
 import { useKitchen } from './kitchen.ts';
 import { usePhone } from './phone.ts';
+import { momentHeld } from '../perf/stillMoment.ts';
 
 interface PauseStore {
   readonly paused: boolean;
@@ -40,6 +41,7 @@ export function holdsSim(paused: boolean, status: ConnectionStatus): boolean {
  * clock does not also run on while the player reads the list.
  */
 export function simHeldNow(): boolean {
+  if (momentHeld()) return true;
   const stopped =
     usePause.getState().paused ||
     useDayRecap.getState().pending !== null ||

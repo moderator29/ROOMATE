@@ -719,6 +719,16 @@
 
 /* ---------- A place ---------- */
 
+/* The gold key takes what room is left; beside it, the way shown on foot. */
+.goKeys {
+  display: flex;
+  gap: var(--rm-sp-2);
+}
+
+.goKeys > :last-child {
+  flex: 1;
+}
+
 .placeHead {
   display: flex;
   align-items: center;

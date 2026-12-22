@@ -116,6 +116,10 @@ export interface PerfStats {
   /** The street's people: full models drawn, flipbook figures drawn. */
   crowdNear: number;
   crowdFar: number;
+  /** Metres from the lens to the nearest far copy drawn; never under `CROWD_LOD.farFromLens.neverM`. */
+  crowdFarNearestM: number;
+  /** People on screen not drawn, being too near the lens with no full model. */
+  crowdLeftOut: number;
   /** Umbrellas drawn over the crowd this frame (sleet, rain). */
   crowdUmbrellas: number;
   /** Street motion drawn: lamp banners, facade cloths (washing, curtains), pigeons. */
@@ -184,6 +188,8 @@ export const perfStats: PerfStats = {
   driveParked: 0,
   crowdNear: 0,
   crowdFar: 0,
+  crowdFarNearestM: Infinity,
+  crowdLeftOut: 0,
   crowdUmbrellas: 0,
   streetBanners: 0,
   facadeCloths: 0,

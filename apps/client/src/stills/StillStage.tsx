@@ -27,6 +27,7 @@ import {
   Vector3,
   type WebGLRenderer,
 } from 'three';
+import { lightFaces } from './faceLight.ts';
 import { useWorldLoad } from '../perf/worldLoad.ts';
 import { CharacterRig } from '../scene/CharacterRig.tsx';
 import { registerDirectorCamera } from '../scene/nearFade.ts';
@@ -325,6 +326,7 @@ export function StillStage(): React.JSX.Element {
     const { sky, haze, fill: bounce } = spec.light ?? {};
     if (sky !== undefined) scene.backgroundIntensity = sky;
     if (haze !== undefined && scene.fog instanceof FogExp2) scene.fog.density = haze;
+    if (cast.current !== null) lightFaces(scene, cast.current, lens, spec.light?.face);
     if (fill.current !== null) {
       fill.current.intensity = bounce ?? 0;
       fill.current.position.copy(lens.position).setY(lens.position.y + 0.1);
@@ -339,7 +341,14 @@ export function StillStage(): React.JSX.Element {
         <SnowBank key={`bank-${String(i)}`} bank={bank} />
       ))}
       {/* The photographer's bounce: it reaches the cast and dies before the houses. */}
-      <pointLight ref={fill} color="#fff3e2" distance={7} decay={2} intensity={0} />
+      <pointLight
+        ref={fill}
+        name="still-fill"
+        color="#fff3e2"
+        distance={7}
+        decay={2}
+        intensity={0}
+      />
       {spec.sun === undefined ? null : <LowSun sun={spec.sun} />}
       {spec.food === undefined ? null : <FoodStage foods={spec.food} />}
       <group ref={cast}>

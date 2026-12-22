@@ -73,8 +73,16 @@ const smallOf = (full: Size): Size => {
   return { width: Math.round(full.width * k), height: Math.round(full.height * k) };
 };
 const FRAME_MS = 1000 / FPS;
+/** A place that has worked this long and is not ready never will be. */
+const LONGEST_LOAD_MS = 240_000;
 /** While a place loads, time runs in longer steps. */
 const LOAD_MS = 60;
+/**
+ * While the game tries its shaders out it lets more in at once the sooner a
+ * draw is done (`perf/firstUse.ts`), by this clock. In long steps every draw
+ * looks slow, and it goes on one shader at a time until nobody waits.
+ */
+const SHADERS_MS = 10;
 /** Unseen time runs in steps of this many frames, under the tenth of a second the game takes in one go. */
 const STRIDE = 2;
 /**
@@ -434,13 +442,16 @@ export class Studio {
 
   /** Steps the place, unseen, until it says it is drawn and nothing moves on the network. */
   private async ready(place: Place, shot: PlainShot): Promise<void> {
-    const began = Date.now();
+    /* Working time only: the page may stand still for minutes while another has the machine. */
+    let spent = 0;
     const game = shot.page.startsWith('index.html');
     const cast = shot.specs?.[0]?.cast?.length ?? 0;
     let quiet = 0;
+    let world: string | null = null;
     let same = 0;
     let waiting = -1;
     for (let frames = 0; frames < 24 || quiet < 8; frames += 1) {
+      const from = Date.now();
       const state = await place.page.evaluate(
         async ({ ms, spec, first }) => {
           const g = globalThis as Stage;
@@ -466,16 +477,22 @@ export class Studio {
           };
         },
         {
-          ms: LOAD_MS,
+          ms: world === 'shaders' ? SHADERS_MS : LOAD_MS,
           spec: shot.specs?.[0] ?? null,
           first: shot.stage === 'set' ? (shot.from ?? 0) : null,
         },
       );
-      if (Date.now() - began > 240_000)
+      world = state.world;
+      if (process.env['FILM_LOG'] !== undefined && frames % 50 === 0)
+        console.log(
+          `  ${(spent / 1000).toFixed(1)} s, step ${String(frames)}: ${JSON.stringify(state)}, ${String(place.inFlight.count)} in flight`,
+        );
+      if (spent > LONGEST_LOAD_MS)
         throw new Error(
           `${shot.id} never finished loading: ${JSON.stringify(state)}, ${String(place.inFlight.count)} files in flight. ${this.problems().slice(0, 4).join(' | ')}`,
         );
       await pause(40);
+      spent += Date.now() - from;
       await this.breathe();
       same = place.inFlight.count === waiting ? same + 1 : 0;
       waiting = place.inFlight.count;

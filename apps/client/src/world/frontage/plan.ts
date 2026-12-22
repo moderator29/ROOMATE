@@ -8,6 +8,7 @@
 
 import { FRONTAGE, FRONTAGE_AREAS, FRONTAGE_SCALE } from '@roomate/content';
 import type { BuildingRecord, DistrictLayout } from '@roomate/world';
+import { HOME_LANDMARK } from '../marketRowLayout.ts';
 import type { StreetPiece } from '../road/furnish.ts';
 
 /** A model from the gallery, stood at a point and turned. */
@@ -108,7 +109,8 @@ export function planFrontage(
     const free = (u: number): boolean => Math.abs(u - door) > F.doorClearM && Math.abs(u) < half;
     const pick = pickOf(b.id, 1);
     shop += 1;
-    if (keepClear(front.x, front.z)) continue;
+    /* A house puts nothing out: a trade board stood at Number 14's door, in its tenants' way. */
+    if (b.landmarkId === HOME_LANDMARK || keepClear(front.x, front.z)) continue;
     if (shop % F.terraceEvery === 0 && b.width >= 7) {
       /* A café terrace: tables in a row along the glass, two chairs each, a parasol, a heater. */
       const t = F.terrace;

@@ -110,9 +110,17 @@ describe('the street furniture, against the people using it', () => {
      */
     const seat = topOfPart('bench', 'bench', true);
     expect(seat).toBeLessThan(SHORTEST_HIP);
-    /* And a real bench seat is about 26% of the person on it. */
-    expect(seat / TOWNSPERSON).toBeGreaterThan(0.2);
+    /* How high exactly is the raccoon cut's to say, in the next test: his legs are short for a person's 26%. */
     expect(seat / TOWNSPERSON).toBeLessThan(0.3);
+  });
+
+  it('cuts the bench to the raccoon table: 0.30 high, no deeper than 0.40', () => {
+    const slab = dressingParts(record('bench'), 'near', '#9a9a9a')
+      .filter((part) => part.part === 'bench')
+      .reduce((best, part) => (part.sx > best.sx ? part : best));
+    expect(topOfPart('bench', 'bench', true)).toBeCloseTo(0.3, 3);
+    expect(slab.sz).toBeLessThanOrEqual(0.4);
+    expect(slab.sx).toBeGreaterThanOrEqual(1.5);
   });
 
   it('keeps the bench back below the shoulder of somebody sitting on it', () => {

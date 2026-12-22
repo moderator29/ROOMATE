@@ -39,6 +39,20 @@ export const PERF_SCENES: readonly PerfScene[] = [
     ci: false,
   },
   {
+    id: 'row-day',
+    label: 'Market Row from the arrival, along the shops, 12:00',
+    kind: 'outdoor',
+    query: 'at=row&hour=12',
+    ci: false,
+  },
+  {
+    id: 'row-night',
+    label: 'Market Row from the arrival, along the shops, 22:00',
+    kind: 'outdoor',
+    query: 'at=row&hour=22',
+    ci: false,
+  },
+  {
     id: 'market-hall',
     label: 'Market Row from the market hall, 11:00',
     kind: 'outdoor',

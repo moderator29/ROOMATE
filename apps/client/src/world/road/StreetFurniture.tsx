@@ -30,11 +30,12 @@ import {
   TorusGeometry,
   Vector3,
 } from 'three';
-import { MERGED_TILES, ROAD_CLASSES, STREET_KIT as K } from '@roomate/content';
+import { ROAD_CLASSES, STREET_KIT as K } from '@roomate/content';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { tileGeometry } from '../../perf/tileGeometry.ts';
-import { TileBatch } from '../../render/TileBatch.tsx';
+import { LevelTileBatch } from '../../render/LevelTileBatch.tsx';
+import type { LevelTile } from '../../render/levelTiles.ts';
 import type { StreetPiece, StreetPieceKind } from './furnish.ts';
 import { BENCH_SLAT, benchPieces } from './streetBench.ts';
 import type { StreetlightSpot } from './streetlights.ts';
@@ -91,6 +92,22 @@ const HOOD = new SphereGeometry(1, 12, 5, 0, Math.PI * 2, 0, Math.PI / 2);
 const SOFT = new RoundedBoxGeometry(1, 1, 1, 1, 0.12);
 const SLAT = new RoundedBoxGeometry(1, BENCH_SLAT.thick, BENCH_SLAT.wide, 1, 0.012);
 const HOOP = new TorusGeometry(K.hoops.radius, K.hoops.tube, 5, 12, Math.PI);
+
+/** What stands for a shape once the camera is a few strides off: its outline, without the bevels. */
+const PLAIN: ReadonlyMap<BufferGeometry, BufferGeometry> = new Map<BufferGeometry, BufferGeometry>([
+  [SOFT, BOX],
+  [SLAT, new BoxGeometry(1, BENCH_SLAT.thick, BENCH_SLAT.wide)],
+  [CYL, new CylinderGeometry(1, 1, 1, 7)],
+  [POST, new CylinderGeometry(1, 1, 1, 5, 1, true)],
+  [BOLLARD, new CylinderGeometry(1, 1, 1, 6)],
+  [RING, new CylinderGeometry(1, 1, 1, 6, 1, true)],
+  [COLUMN_FOOT, new CylinderGeometry(0.86, 1, 1, 6)],
+  [COLUMN_BASE, new CylinderGeometry(0.62, 1, 1, 6, 1, true)],
+  [HOOD, new SphereGeometry(1, 7, 2, 0, Math.PI * 2, 0, Math.PI / 2)],
+  [HOOP, new TorusGeometry(K.hoops.radius, K.hoops.tube, 3, 6, Math.PI)],
+]);
+/** Pieces are gathered in squares this far across, small enough that few are near at once. */
+const LEVEL_TILE_M = 12;
 
 const steel = new MeshStandardMaterial(libraryParameters('black-steel'));
 /** The kit's shared steel and painted materials, for parts merged in from elsewhere. */
@@ -411,10 +428,18 @@ function lampParts(
   ];
 }
 
+/** One square's pieces as one geometry, corners shared. */
+function welded(list: BufferGeometry[]): BufferGeometry {
+  const merged = mergeGeometries(list);
+  for (const g of list) g.dispose();
+  const [whole] = tileGeometry(merged, LEVEL_TILE_M, Infinity);
+  /* Safe: a square is only made when a piece goes into it, so there is always one. */
+  return whole as BufferGeometry;
+}
+
 /**
- * Every piece and lamp, merged into one geometry per material: a street's
- * whole kit is about nine draw calls, and a few more where a material is
- * heavy enough to be cut into tiles.
+ * Every piece and lamp, merged by material and by square: one draw call a
+ * material, bevelled where the camera is and plain everywhere else.
  */
 export function StreetFurniture({
   pieces,
@@ -433,10 +458,13 @@ export function StreetFurniture({
   lens.color.set('#fff6e8').multiplyScalar(0.35 + on * 3.2);
   const merged = useMemo(() => {
     const signs = new Map<number, Material>();
-    const byMaterial = new Map<Material, BufferGeometry[]>();
-    const add = (part: Part, frame: Matrix4): void => {
+    const cells = new Map<
+      Material,
+      Map<string, { near: BufferGeometry[]; far: BufferGeometry[] }>
+    >();
+    const put = (part: Part, frame: Matrix4, geometry: BufferGeometry): BufferGeometry => {
       /* A copy either way: `toNonIndexed` hands an unindexed shape back as itself. */
-      const g = part.geometry.index === null ? part.geometry.clone() : part.geometry.toNonIndexed();
+      const g = geometry.index === null ? geometry.clone() : geometry.toNonIndexed();
       g.applyMatrix4(frame.clone().multiply(part.local));
       if (part.colour) {
         const c = new Color(part.colour);
@@ -445,9 +473,19 @@ export function StreetFurniture({
         for (let i = 0; i < n; i += 1) colours.set([c.r, c.g, c.b], i * 3);
         g.setAttribute('color', new BufferAttribute(colours, 3));
       }
-      const list = byMaterial.get(part.material) ?? [];
-      list.push(g);
-      byMaterial.set(part.material, list);
+      return g;
+    };
+    /* A piece goes whole into the square it stands in, so no bench is half plain. */
+    const add = (part: Part, frame: Matrix4, x: number, z: number): void => {
+      const byCell =
+        cells.get(part.material) ??
+        new Map<string, { near: BufferGeometry[]; far: BufferGeometry[] }>();
+      cells.set(part.material, byCell);
+      const key = `${String(Math.floor(x / LEVEL_TILE_M))}:${String(Math.floor(z / LEVEL_TILE_M))}`;
+      const cell = byCell.get(key) ?? { near: [], far: [] };
+      byCell.set(key, cell);
+      cell.near.push(put(part, frame, part.geometry));
+      cell.far.push(put(part, frame, PLAIN.get(part.geometry) ?? part.geometry));
     };
     for (const p of pieces) {
       const kmh = ROAD_CLASSES[p.classId].speedKmh;
@@ -462,28 +500,46 @@ export function StreetFurniture({
         p.kind === 'sign'
           ? frame.clone().multiply(new Matrix4().makeRotationY(Math.PI / 2))
           : frame;
-      for (const part of partsOf(p.kind, face)) add(part, turned);
+      for (const part of partsOf(p.kind, face)) add(part, turned, p.at.x, p.at.z);
     }
-    for (const spot of lamps) for (const { part, frame } of lampParts(spot, lens)) add(part, frame);
+    for (const spot of lamps)
+      for (const { part, frame } of lampParts(spot, lens))
+        add(part, frame, spot.foot.x, spot.foot.z);
     const identity = new Matrix4();
-    for (const part of extra) add(part, identity);
-    return [...byMaterial.entries()].map(([material, list]) => {
-      const geometry = mergeGeometries(list) ?? new BufferGeometry();
-      for (const g of list) g.dispose();
-      const tiles = tileGeometry(geometry, MERGED_TILES.tileM, MERGED_TILES.wholeUnder);
-      return { material, tiles };
-    });
+    const middle = new Vector3();
+    for (const part of extra) {
+      part.geometry.computeBoundingBox();
+      part.geometry.boundingBox?.getCenter(middle).applyMatrix4(part.local);
+      add(part, identity, middle.x, middle.z);
+    }
+    return [...cells.entries()].map(([material, byCell]) => ({
+      material,
+      tiles: [...byCell.values()].map(({ near, far }): LevelTile => ({
+        near: welded(near),
+        far: welded(far),
+      })),
+    }));
   }, [pieces, lamps, lens, extra]);
   useEffect(
     () => () => {
-      for (const { tiles } of merged) for (const tile of tiles) tile.dispose();
+      for (const { tiles } of merged)
+        for (const tile of tiles) {
+          tile.near.dispose();
+          tile.far.dispose();
+        }
     },
     [merged],
   );
   return (
     <group>
       {merged.map(({ material, tiles }) => (
-        <TileBatch key={material.id} tiles={tiles} material={material} castShadow receiveShadow />
+        <LevelTileBatch
+          key={material.id}
+          tiles={tiles}
+          material={material}
+          castShadow
+          receiveShadow
+        />
       ))}
     </group>
   );

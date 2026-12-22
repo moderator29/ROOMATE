@@ -22,6 +22,7 @@ import {
 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { FRONTAGE } from '@roomate/content';
+import type { LevelTile } from '../../render/levelTiles.ts';
 import type { BuiltPlace } from './plan.ts';
 
 const SNOW = '#eef2f6';
@@ -107,8 +108,13 @@ function crate(
   w: number,
   h: number,
   wood: string,
+  fine: boolean,
 ): void {
   const d = w * 0.8;
+  if (!fine) {
+    p.box(wood, [x, y + h / 2, z], [w, h, d]);
+    return;
+  }
   p.box('#5d4630', [x, y + 0.015, z], [w - 0.02, 0.03, d - 0.02]);
   const slats = 3;
   const sh = h / slats;
@@ -128,7 +134,7 @@ function crate(
     p.box(wood, [x + sx * (w / 2 - 0.03), y + h / 2, z + sz * (d / 2 - 0.03)], [0.035, h, 0.035]);
 }
 
-function crates(p: Parts, pick: number, winter: boolean): void {
+function crates(p: Parts, pick: number, winter: boolean, fine: boolean): void {
   const c = FRONTAGE.crates;
   const stacks = 2 + Math.floor(pick * 2);
   for (let i = 0; i < stacks; i += 1) {
@@ -136,7 +142,7 @@ function crates(p: Parts, pick: number, winter: boolean): void {
     const high = 1 + ((Math.floor(pick * 97) >> i) & 1);
     const wood = pickFrom(c.colours, (pick * 7 + i * 0.37) % 1);
     for (let k = 0; k < high; k += 1)
-      crate(p, x, k * c.heightM, 0, c.sizeM, c.heightM - 0.01, wood);
+      crate(p, x, k * c.heightM, 0, c.sizeM, c.heightM - 0.01, wood, fine);
     const top = high * c.heightM;
     /* Heaped with one fruit, no two the same shade; snow caught between them. */
     const fruit = new Color(pickFrom(c.fruit, (pick * 13 + i * 0.29) % 1));
@@ -147,17 +153,17 @@ function crates(p: Parts, pick: number, winter: boolean): void {
       const v = Math.floor(k / across) - (deep - 1) / 2;
       const tone = 0.84 + ((k * 7 + i * 3) % 5) * 0.07;
       p.put(
-        new IcosahedronGeometry(0.058, 1),
+        new IcosahedronGeometry(0.058, fine ? 1 : 0),
         `#${fruit.clone().multiplyScalar(tone).getHexString()}`,
         [x + u * 0.095, top - 0.015 + (k % 3) * 0.012, v * 0.095],
       );
-      if (winter && k % 5 === 2)
+      if (winter && fine && k % 5 === 2)
         p.put(new IcosahedronGeometry(0.036, 0), SNOW, [x + u * 0.095, top + 0.035, v * 0.095]);
     }
   }
 }
 
-function planters(p: Parts, winter: boolean): void {
+function planters(p: Parts, winter: boolean, fine: boolean): void {
   const c = FRONTAGE.planters;
   for (const side of [-0.55, 0.55]) {
     p.put(new CylinderGeometry(c.potR, c.potR * 0.78, c.potH, 14), c.pot, [side, c.potH / 2, 0]);
@@ -173,7 +179,7 @@ function planters(p: Parts, winter: boolean): void {
     ]);
     /* A clipped bush is many tufts, not a ball: three rings of them, each its own green. */
     const leaf = new Color(c.leaf);
-    const tufts = 19;
+    const tufts = fine ? 19 : 9;
     for (let k = 0; k < tufts; k += 1) {
       const t = (k + 0.5) / tufts;
       const y = 1 - t * 1.7;
@@ -186,7 +192,7 @@ function planters(p: Parts, winter: boolean): void {
         Math.sin(turn) * ring * c.shrubR * 0.72,
       ];
       p.put(
-        new IcosahedronGeometry(c.shrubR * 0.4, 0),
+        new IcosahedronGeometry(c.shrubR * (fine ? 0.4 : 0.52), 0),
         `#${leaf.clone().multiplyScalar(tone).getHexString()}`,
         at,
         [turn, k, 0],
@@ -220,11 +226,16 @@ function lockers(p: Parts, winter: boolean): void {
   if (winter) p.box(SNOW, [0, h + 0.04, 0], [w + 0.06, 0.08, c.depthM * 0.9]);
 }
 
-function bike(p: Parts, pick: number, winter: boolean): void {
+function bike(p: Parts, pick: number, winter: boolean, fine: boolean): void {
   const r = FRONTAGE.bikes.wheelR;
   const frame = pickFrom(FRONTAGE.bikes.frame, pick);
   const wheel = (z: number): void => {
-    p.put(new TorusGeometry(r, 0.022, 6, 18), '#1d1f22', [0, r, z], [0, Math.PI / 2, 0]);
+    p.put(
+      new TorusGeometry(r, 0.022, fine ? 6 : 3, fine ? 18 : 10),
+      '#1d1f22',
+      [0, r, z],
+      [0, Math.PI / 2, 0],
+    );
     p.put(new CylinderGeometry(0.02, 0.02, 0.06, 6), STEEL, [0, r, z], [0, 0, Math.PI / 2]);
   };
   wheel(-0.5);
@@ -233,7 +244,7 @@ function bike(p: Parts, pick: number, winter: boolean): void {
     const from = new Vector3(...a);
     const to = new Vector3(...b);
     const length = from.distanceTo(to);
-    const g = new CylinderGeometry(rad, rad, length, 6);
+    const g = new CylinderGeometry(rad, rad, length, fine ? 6 : 3);
     const q = new Quaternion().setFromUnitVectors(
       new Vector3(0, 1, 0),
       to.clone().sub(from).normalize(),
@@ -262,23 +273,48 @@ function bike(p: Parts, pick: number, winter: boolean): void {
   if (winter && pick > 0.4) p.box(SNOW, [0, r + 0.585, -0.18], [0.09, 0.035, 0.2]);
 }
 
-/** The whole street's built pieces, merged: one mesh for the solid, one for the glow. */
+/** Pieces are gathered in squares this far across (`render/levelTiles.ts`). */
+const LEVEL_TILE_M = 12;
+
+/** The street's built pieces, merged by the square they stand in, as built and plain. */
 export function frontageGeometry(
   built: readonly BuiltPlace[],
   surfaceY: number,
   winter: boolean,
-): { readonly solid: BufferGeometry | null; readonly glow: BufferGeometry | null } {
+): { readonly solid: readonly LevelTile[]; readonly glow: BufferGeometry | null } {
+  const squares = new Map<string, BuiltPlace[]>();
+  for (const b of built) {
+    const key = `${String(Math.floor(b.x / LEVEL_TILE_M))}:${String(Math.floor(b.z / LEVEL_TILE_M))}`;
+    squares.set(key, [...(squares.get(key) ?? []), b]);
+  }
+  const glow: BufferGeometry[] = [];
+  const solid = [...squares.values()].map((places): LevelTile => {
+    const near = placed(places, surfaceY, winter, true);
+    const far = placed(places, surfaceY, winter, false);
+    glow.push(...near.glow);
+    for (const g of far.glow) g.dispose();
+    return { near: merge(near.solid), far: merge(far.solid) };
+  });
+  return { solid, glow: glow.length === 0 ? null : merge(glow) };
+}
+
+function placed(
+  places: readonly BuiltPlace[],
+  surfaceY: number,
+  winter: boolean,
+  fine: boolean,
+): { readonly solid: BufferGeometry[]; readonly glow: BufferGeometry[] } {
   const solid: BufferGeometry[] = [];
   const glow: BufferGeometry[] = [];
   const place = new Matrix4();
-  for (const b of built) {
+  for (const b of places) {
     const p = new Parts();
     if (b.kind === 'parasol') parasol(p, b.pick, winter);
     else if (b.kind === 'heater') heater(p, winter);
-    else if (b.kind === 'crates') crates(p, b.pick, winter);
-    else if (b.kind === 'planters') planters(p, winter);
+    else if (b.kind === 'crates') crates(p, b.pick, winter, fine);
+    else if (b.kind === 'planters') planters(p, winter, fine);
     else if (b.kind === 'lockers') lockers(p, winter);
-    else bike(p, b.pick, winter);
+    else bike(p, b.pick, winter, fine);
     /* A bike leans a little on its hoop; everything else stands upright. */
     const lean =
       b.kind === 'bike' ? new Matrix4().makeRotationZ((b.pick - 0.5) * 0.12) : new Matrix4();
@@ -289,12 +325,14 @@ export function frontageGeometry(
     for (const g of p.solid) solid.push(g.applyMatrix4(place));
     for (const g of p.glow) glow.push(g.applyMatrix4(place));
   }
-  const merge = (list: BufferGeometry[]): BufferGeometry | null => {
-    if (list.length === 0) return null;
-    const merged = mergeGeometries(list);
-    for (const g of list) g.dispose();
-    merged.computeBoundingSphere();
-    return merged;
-  };
-  return { solid: merge(solid), glow: merge(glow) };
+  return { solid, glow };
+}
+
+/** One geometry of many, with an index for the batch it goes into. */
+function merge(list: readonly BufferGeometry[]): BufferGeometry {
+  const merged = mergeGeometries([...list]);
+  for (const g of list) g.dispose();
+  merged.setIndex([...Array(merged.getAttribute('position').count).keys()]);
+  merged.computeBoundingSphere();
+  return merged;
 }

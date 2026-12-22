@@ -91,6 +91,8 @@ interface Builder {
 export function kerbBankGeometry(
   layout: RoadLayout,
   stretches: readonly BankStretch[],
+  /** Seen from a street away: a third of the rows, half the rings, and no thrown clods. */
+  plain = false,
 ): {
   readonly bank: BufferGeometry;
   readonly slush: BufferGeometry;
@@ -107,13 +109,13 @@ export function kerbBankGeometry(
   const shade = new Color(KERB_SNOW.hollow);
   const wet = new Color(KERB_SNOW.slush.colour);
   /* Across the bank: two rings on the kerb top, then the face, then out to the foot. */
-  const across = b.rings;
+  const across = plain ? Math.max(2, Math.round(b.rings / 2)) : b.rings;
   for (const stretch of stretches) {
     const run = runs.get(stretch.runId);
     if (run === undefined) continue;
     const salt = saltOf(run.id);
     const cum = cumulative(run.points);
-    const count = Math.max(2, Math.ceil((stretch.to - stretch.from) / b.stepM));
+    const count = Math.max(2, Math.ceil((stretch.to - stretch.from) / (b.stepM * (plain ? 3 : 1))));
     /*
      * Two rings over the kerb top, `across + 1` down the face, one under the
      * road. This said one fewer until 22 December, so every row of triangles
@@ -210,7 +212,7 @@ export function kerbBankGeometry(
     }
   }
   const skin = bank.position.length / 3;
-  for (const stretch of stretches) {
+  for (const stretch of plain ? [] : stretches) {
     const run = runs.get(stretch.runId);
     if (run !== undefined) clods(bank, run, cumulative(run.points), stretch, saltOf(run.id));
   }

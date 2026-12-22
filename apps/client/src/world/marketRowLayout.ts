@@ -58,7 +58,7 @@ export function buildingOnRow(id: string): BuildingRecord | null {
 
 /**
  * The doorstep of a building on the Row: a pace out from the entrance the
- * generator gave it, facing away from it. Number 14 unless another is named.
+ * generator gave it, looking along the front. Number 14 unless another is named.
  *
  * It takes a landmark now because it has to. Every street portal in the game
  * landed on Number 14's doormat, so stepping out of the grocer — or out of
@@ -91,10 +91,25 @@ export function streetDoorstep(landmarkId: string = HOME_LANDMARK): {
    * went the wrong way down the Row.
    */
   const inward = facingRadians(home.entrance.facing);
-  const facing = inward + Math.PI;
   return {
-    x: home.entrance.x - Math.sin(inward) * 1.4,
-    z: home.entrance.z - Math.cos(inward) * 1.4,
-    facing,
+    x: home.entrance.x - Math.sin(inward) * DOORSTEP_OUT_M,
+    z: home.entrance.z - Math.cos(inward) * DOORSTEP_OUT_M,
+    facing: alongTheFront(home, inward),
   };
+}
+
+/** A pace out of the door: the middle of the pavement, not the kerb. */
+const DOORSTEP_OUT_M = 0.75;
+
+/**
+ * The way a raccoon looks as he steps out: along the shopfronts, whichever
+ * way Fairlight Square lies. Facing straight out he looked across the road,
+ * and the camera behind him was in the wall.
+ */
+function alongTheFront(home: BuildingRecord, inward: number): number {
+  const { square } = MARKET_ROW_LAYOUT;
+  const along = inward + Math.PI / 2;
+  if (square === null) return along;
+  const toSquare = (square.x - home.x) * Math.sin(along) + (square.z - home.z) * Math.cos(along);
+  return toSquare >= 0 ? along : along + Math.PI;
 }

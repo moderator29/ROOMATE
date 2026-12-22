@@ -29,6 +29,7 @@ import {
   KEYTURN_PLACE,
   SHORT_LEASE_SHOWROOM_PLACE,
   MEND_DESK_ID,
+  ROW_ARRIVAL,
   SOCIAL_VENUE,
   VENUES,
   interiorAt,
@@ -243,6 +244,8 @@ function openPlace(
       },
     };
   }
+  /* Where a player first stands on the Row, looking along it. */
+  if (id === 'row') return { place: layout.def.id, landing: ROW_ARRIVAL };
   if (id === 'home-kerb') {
     /* The pavement outside Number 14, beside the kerb a bought vehicle
        stands at: where Lane 30's vehicle proof begins its walk. */

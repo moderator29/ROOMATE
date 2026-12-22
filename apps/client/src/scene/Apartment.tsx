@@ -9,7 +9,7 @@
  * top. Walls the camera looks over are cut to a lip so it can see in.
  */
 
-import { useMemo, useRef, useState } from 'react';
+import { memo, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Matrix4 } from 'three';
 import {
@@ -638,7 +638,8 @@ export function Apartment({
 /** What hangs from a ceiling, and so goes when the ceilings do. */
 const CEILING_HUNG: ReadonlySet<string> = new Set(['ceiling-light', 'ceiling-fan', 'pendant-lamp']);
 
-function WholeInterior({
+/** Kept while only the hour moves: nothing it builds goes by the clock. */
+const WholeInterior = memo(function WholeInterior({
   apartment,
   rooms,
   extras,
@@ -841,7 +842,9 @@ function WholeInterior({
   return (
     <>
       <Scenery objects={props} structure={structure} walls={wallPlaced} swap={swap} />
-      {style === undefined ? null : <InteriorFloors rooms={visible} style={style} />}
+      {style === undefined ? null : (
+        <InteriorFloors rooms={visible} style={style} lamplit={apartment.light !== undefined} />
+      )}
       <KitLife objects={objects} />
       <WallArt objects={objects} />
       <DevHide />
@@ -856,4 +859,4 @@ function WholeInterior({
       )}
     </>
   );
-}
+});

@@ -50,6 +50,30 @@ export interface GlowPatch {
   readonly day?: number;
 }
 
+/** A home's real light: the key through its windows and the lamps of each room, by day and in the evening. */
+export interface HomeLight {
+  /**
+   * What the key's shadow covers while he is in a room, where that is more
+   * than the room: a middle on the floor, and how far to each side of it,
+   * below and above it the light's own view reaches, in metres.
+   */
+  readonly covers?: Readonly<
+    Record<
+      string,
+      {
+        readonly at: readonly [number, number];
+        readonly across: number;
+        readonly below: number;
+        readonly above: number;
+      }
+    >
+  >;
+  readonly day: LightLevels;
+  readonly evening: LightLevels;
+  readonly lamps: readonly RoomLamp[];
+  readonly glows: readonly GlowPatch[];
+}
+
 export interface HomeShell {
   /** Floor to ceiling, in metres, for this home alone. A room may say its own. */
   readonly ceiling: number;
@@ -63,28 +87,7 @@ export interface HomeShell {
   };
   /** Where the cat plays with her wool, and the way she bats it (radians, 0 is +z). */
   readonly cat?: { readonly at: readonly [number, number, number]; readonly facing: number };
-  readonly light: {
-    /**
-     * What the key's shadow covers while he is in a room, where that is more
-     * than the room: a middle on the floor, and how far to each side of it,
-     * below and above it the light's own view reaches, in metres.
-     */
-    readonly covers?: Readonly<
-      Record<
-        string,
-        {
-          readonly at: readonly [number, number];
-          readonly across: number;
-          readonly below: number;
-          readonly above: number;
-        }
-      >
-    >;
-    readonly day: LightLevels;
-    readonly evening: LightLevels;
-    readonly lamps: readonly RoomLamp[];
-    readonly glows: readonly GlowPatch[];
-  };
+  readonly light: HomeLight;
 }
 
 /** Real lamps drawn at once. Fixed, because the number of lights is compiled into every shader. */
@@ -116,8 +119,8 @@ function mixHex(a: string, b: string, t: number): string {
 }
 
 /** The home's fill and key at an hour. */
-export function homeLightAt(shell: HomeShell, hour: number): LightLevels {
-  const { day, evening } = shell.light;
+export function homeLightAt(home: { readonly light: HomeLight }, hour: number): LightLevels {
+  const { day, evening } = home.light;
   const t = eveningShare(hour);
   return {
     fill: between(day.fill, evening.fill, t),

@@ -6,7 +6,7 @@
  * Units are metres, Y up, as in BUILD_SPEC "Apartment world spec".
  */
 
-import type { HomeShell } from '../interior/shell.js';
+import type { HomeLight, HomeShell } from '../interior/shell.js';
 import type { GoodsKind } from '../props/goods.js';
 import type { GoodsBayKind } from '../props/goodsBays.js';
 
@@ -710,6 +710,11 @@ export interface InteriorDef {
    * drawn only when they are in view.
    */
   readonly shell?: HomeShell;
+  /**
+   * Real lamps by the hour for a home that is not on the kit: it is lit as
+   * one, and built as it always was.
+   */
+  readonly light?: HomeLight;
 }
 
 /**
@@ -745,6 +750,8 @@ export interface ApartmentDef {
   readonly rooms: readonly RoomDef[];
   readonly walls: readonly WallDef[];
   readonly objects: readonly ObjectDef[];
+  /** Real lamps by the hour, as on `InteriorDef`. */
+  readonly light?: HomeLight;
   /** Where a raccoon appears when it joins. */
   readonly spawnPoints: readonly { readonly x: number; readonly z: number }[];
   /**

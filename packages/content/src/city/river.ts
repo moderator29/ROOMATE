@@ -64,7 +64,12 @@ export const RIVER_LINE: readonly RiverPoint[] = sample();
  * metres of bank as water; a negative one asks for a point well clear of it.
  */
 export function onRiver(x: number, z: number, margin = 0): boolean {
-  return RIVER_LINE.some(
-    (point) => Math.hypot(point.x - x, point.z - z) < point.width / 2 + margin,
-  );
+  /* Asked of every tree on the map, so the far points are turned away on one sum. */
+  return RIVER_LINE.some((point) => {
+    const reach = point.width / 2 + margin;
+    const dx = point.x - x;
+    if (reach <= 0 || dx >= reach || dx <= -reach) return false;
+    const dz = point.z - z;
+    return dx * dx + dz * dz < reach * reach;
+  });
 }

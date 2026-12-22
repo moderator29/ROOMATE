@@ -250,7 +250,7 @@ const LIVING_ROOM: readonly InteriorObjectDef[] = [
   piece('curtain-a', 'curtains', [1.5, 0.27], [2.85, 0.14, 2.86], 0, { look: 'loft' }),
   piece('curtain-b', 'curtains', [6, 0.27], [3.35, 0.14, 2.86], 0, { look: 'loft' }),
   piece('fire', 'fireplace', [3.6, 0.36], [1.75, 0.42, 3.2], 0, { look: 'loft', solid: true }),
-  piece('rug', 'rug', [4.15, 3.1], [5.1, 4.08, 0.02], 0, { look: 'loft' }),
+  piece('rug', 'rug', [4.25, 4.08], [6.25, 5, 0.02], 90, { look: 'loft' }),
   piece('sofa', 'sofa', [SOFA.x, SOFA.z], [SOFA.width, SOFA.depth, LOFT_CUT.sofaBack], 90, {
     look: 'loft',
     solid: true,

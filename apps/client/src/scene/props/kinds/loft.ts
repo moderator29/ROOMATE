@@ -82,17 +82,17 @@ const WOOL = [
   [0.001, 0.109],
 ] as const;
 
-/** A ball of red wool the cat has had: where it rolled to, off the rug's near corner, and its thread. */
+/** A ball of pale wool the cat has had: where it rolled to, near the rug's corner, and its thread. */
 function catsWool(w: number, d: number): Part[] {
-  const x = w / 2 - 1.02;
-  const z = d / 2 + 0.2;
+  const x = -w / 2 + 1.85;
+  const z = d / 2 - 1.05;
   return [
-    lathe(C.rust, [x, 0, z], WOOL, { ...CLOTH, sides: 14 }),
+    lathe('#dfe3da', [x, 0.013, z], WOOL, { ...CLOTH, sides: 14 }),
     /* The winding: loops laid over one another at every angle. */
     ...Array.from({ length: 9 }, (_, i) =>
       tube(
-        i % 2 === 0 ? '#c2613f' : '#96402a',
-        [x, 0.055, z],
+        i % 2 === 0 ? '#f2f1e6' : '#b9c4bd',
+        [x, 0.068, z],
         Array.from({ length: 9 }, (_, k) => {
           const a = (k / 9) * Math.PI * 2;
           const out = 0.054;
@@ -107,8 +107,8 @@ function catsWool(w: number, d: number): Part[] {
       ),
     ),
     tube(
-      C.rust,
-      [x, 0.02, z],
+      '#eef0e6',
+      [x, 0.03, z],
       [
         [0, -0.01, 0],
         [-0.16, -0.012, 0.1],

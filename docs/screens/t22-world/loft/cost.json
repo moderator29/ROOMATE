@@ -1,0 +1,86 @@
+[
+  {
+    "name": "day",
+    "size": "390x844",
+    "file": "/tmp/claude-0/s/358119260889/scratchpad/world/final/day-390x844.jpg",
+    "drawCalls": 92,
+    "triangles": 143971,
+    "raccoons": [
+      {
+        "share": 14.3,
+        "box": [
+          -2,
+          315,
+          96,
+          435
+        ]
+      },
+      {
+        "share": 7.8,
+        "box": [
+          166,
+          567,
+          234,
+          633
+        ]
+      },
+      {
+        "share": 19.6,
+        "box": [
+          100,
+          345,
+          214,
+          510
+        ]
+      }
+    ],
+    "errors": [
+      "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+      "[.WebGL-0xd240984aa00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+      "[.WebGL-0xd240984aa00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+      "[.WebGL-0xd240984aa00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+      "[.WebGL-0xd240984aa00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)",
+      "THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported."
+    ]
+  },
+  {
+    "name": "evening",
+    "size": "390x844",
+    "file": "/tmp/claude-0/s/358119260889/scratchpad/world/final/evening-390x844.jpg",
+    "drawCalls": 91,
+    "triangles": 143799,
+    "raccoons": [
+      {
+        "share": 14.3,
+        "box": [
+          -2,
+          315,
+          96,
+          435
+        ]
+      },
+      {
+        "share": 3.2,
+        "box": [
+          232,
+          391,
+          280,
+          419
+        ]
+      },
+      {
+        "share": 19.7,
+        "box": [
+          99,
+          345,
+          214,
+          511
+        ]
+      }
+    ],
+    "errors": [
+      "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+      "THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported."
+    ]
+  }
+]

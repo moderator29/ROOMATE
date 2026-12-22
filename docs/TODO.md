@@ -119,6 +119,7 @@ Brief: the shared look, then the first journey. Rule: `docs/design/SYSTEM.md`. R
 - [ ] `docs/refs/library/`: reference library, one section per lane
 - [ ] Sweep: pause, settings, dialogs, toasts onto the kit (agree with the HUD lane first)
 - [ ] Older `ui/` kit, `--c-*` tokens, Baloo 2 and Nunito deleted when the last screen has moved
+
 # WORLD (lane `t22-world`, from 22 December 2026)
 
 Founder: `docs/refs/chat-prompts/2026-12-22-living-universe-transformation.md`. Audit: `docs/team/world-audit.md`.

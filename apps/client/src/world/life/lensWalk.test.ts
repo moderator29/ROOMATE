@@ -5,14 +5,16 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { CAMERA_STREET } from '@roomate/content';
+import { streetLens } from '../../scene/cameraFraming.ts';
 import { createRoundLens } from './sidestep.ts';
 import { streetAt } from './streetPeople.testkit.ts';
 
 /** This near the glass, and this near the middle of it, a body fills a quarter of the picture. */
 const NEAR_M = 2.5;
 const MIDDLE_M = 0.9;
-const BACK_M = CAMERA_STREET.upright.distance;
+/** How far behind him the camera stands on a phone held upright. */
+const LENS = streetLens(390 / 844);
+const BACK_M = LENS.distance * Math.cos((LENS.pitch * Math.PI) / 180);
 
 const STOPS = Array.from({ length: 11 }, (_, i) => -90 + i * 20);
 

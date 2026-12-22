@@ -1,16 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { PORTER } from '@roomate/content';
 import {
+  PORTER_RULES,
   createPorter,
   porterFlight,
-  porterInput,
   porterPlace,
-  porterReads,
   porterTop,
-  replayPorter,
   stepPorter,
   type PorterState,
 } from './porter.js';
+import { handStep, newHand, replayGame, startRun, tickRun } from './kit.js';
 
 type Thumb = (state: PorterState) => number;
 
@@ -21,29 +20,28 @@ function chaser(late: number, aimError: number): Thumb {
   return (state) => {
     const one = state.throws[state.next];
     if (one === undefined || state.phaseTick < one.tick + late)
-      return porterInput(state.x / PORTER.reach);
+      return handStep(state.x / PORTER.reach);
     const last = state.held.length - 1;
     const lean = last < 0 ? 0 : porterPlace(state, last).x - state.x;
     const wobble = (state.next % 2 === 0 ? 1 : -1) * aimError;
-    return porterInput((one.landsAt - lean + wobble) / PORTER.reach);
+    return handStep((one.landsAt - lean + wobble) / PORTER.reach);
   };
 }
 
-function play(seed: number, thumb: Thumb): { end: PorterState; inputs: number[]; topples: number } {
-  let state = createPorter(seed);
-  const inputs: number[] = [];
-  let input = 0;
+function play(
+  seed: number,
+  thumb: Thumb,
+): { end: PorterState; readings: number[]; topples: number } {
+  const run = startRun(PORTER_RULES, seed);
+  const hand = newHand();
   let topples = 0;
-  while (state.phase !== 'done') {
-    if (porterReads(state)) {
-      input = thumb(state);
-      inputs.push(input);
-    }
-    state = stepPorter(state, input);
-    topples += state.events.filter((e) => e.kind === 'topple').length;
-    if (state.tick > 20_000) throw new Error('A run never ended.');
+  while (run.state.phase !== 'done') {
+    hand.x = thumb(run.state) / 100;
+    tickRun(run, hand);
+    topples += run.state.events.filter((e) => e.kind === 'topple').length;
+    if (run.tick > 20_000) throw new Error('A run never ended.');
   }
-  return { end: state, inputs, topples };
+  return { end: run.state, readings: run.readings, topples };
 }
 
 const SEEDS = Array.from({ length: 40 }, (_, i) => i * 7919 + 1);
@@ -56,7 +54,7 @@ const average = (thumb: Thumb): number =>
 describe('the porter', () => {
   it('plays the same run from the same seed and thumb', () => {
     const run = play(42, chaser(10, 0.05));
-    expect(replayPorter(42, run.inputs)).toEqual({ ...run.end });
+    expect(replayGame(PORTER_RULES, 42, run.readings)).toEqual({ ...run.end });
   });
 
   it('drops the first crate where he stands, so a new player catches one', () => {
@@ -84,7 +82,7 @@ describe('the porter', () => {
       const thumb: Thumb = chaser(20, 0.17);
       let input = 0;
       while (state.phase !== 'done') {
-        if (porterReads(state)) input = thumb(state);
+        if (state.tick % 3 === 0) input = thumb(state);
         const after = stepPorter(state, input);
         const fell = after.events.find((e) => e.kind === 'topple');
         if (fell !== undefined) {
@@ -126,17 +124,18 @@ describe('the porter', () => {
 
   it('refuses a list no run could have made', () => {
     const run = play(5, chaser(8, 0));
-    expect(replayPorter(5, run.inputs.slice(0, 50))).toBeNull();
-    expect(replayPorter(5, [...run.inputs.slice(0, -1), 101])).toBeNull();
-    expect(replayPorter(5, [...run.inputs.slice(0, -1), 0.5])).toBeNull();
+    expect(replayGame(PORTER_RULES, 5, run.readings.slice(0, 50))).toBeNull();
+    expect(replayGame(PORTER_RULES, 5, [...run.readings.slice(0, -1), 1e9])).toBeNull();
+    expect(replayGame(PORTER_RULES, 5, [...run.readings.slice(0, -1), 0.5])).toBeNull();
     expect(
-      replayPorter(
+      replayGame(
+        PORTER_RULES,
         5,
         Array.from({ length: 5_000 }, () => 0),
       ),
     ).toBeNull();
     /* Another seed's list is a worse run, not a refusal: the crates land elsewhere. */
-    const other = replayPorter(6, run.inputs);
+    const other = replayGame(PORTER_RULES, 6, run.readings);
     expect(other === null || share(other) < share(run.end)).toBe(true);
   });
 });

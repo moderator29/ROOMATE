@@ -15,7 +15,11 @@ describe('the porter game', () => {
   });
 
   it('says everything in twelve words or fewer, and has a line for every van', () => {
-    const lines = [...Object.values(PORTER_COPY), ...Object.values(PORTER_LINES).flat()];
+    const lines = [
+      ...Object.values({ ...PORTER_COPY, screen: '' }),
+      ...Object.values(PORTER_COPY.screen),
+      ...Object.values(PORTER_LINES).flat(),
+    ];
     for (const line of lines) expect(line.split(' ').length).toBeLessThanOrEqual(12);
     for (const said of Object.values(PORTER_LINES)) expect(said).toHaveLength(PORTER.vans.length);
   });

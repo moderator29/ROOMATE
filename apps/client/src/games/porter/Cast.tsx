@@ -11,7 +11,6 @@ import {
   ConeGeometry,
   CylinderGeometry,
   SphereGeometry,
-  Vector3,
   type BufferGeometry,
   type Group,
 } from 'three';
@@ -19,22 +18,12 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { PORTER, type CharacterId, type Expression } from '@roomate/content';
 import { CharacterRig, type Motion } from '../../scene/CharacterRig.tsx';
 import { CharacterEnvIntensity, OUTDOOR_ENV_INTENSITY } from '../../scene/lighting/characterEnv.ts';
+import { ease, pawTargets, react, standing } from '../kit/index.ts';
 import { VAN } from './bayShapes.ts';
 import { LOOK } from './look.ts';
 import { BOARD, type PorterFrame } from './frame.ts';
 
 type FrameRef = { readonly current: PorterFrame };
-
-const ease = (from: number, to: number, rate: number, delta: number): number =>
-  from + (to - from) * (1 - Math.exp(-rate * delta));
-
-const still = (x: number, z: number, facing: number): Motion => ({
-  x,
-  z,
-  facing,
-  speed: 0,
-  action: null,
-});
 
 /** He is the one to watch, so the morning holds on his fur more than on the others. */
 const PORTER_ENV = 0.62;
@@ -55,8 +44,8 @@ function Porter({
   readonly frame: FrameRef;
   readonly characterId: CharacterId;
 }): React.JSX.Element {
-  const grip = useMemo<[Vector3, Vector3]>(() => [new Vector3(), new Vector3()], []);
-  const motion = useRef<Motion>({ ...still(0, 0, 0), grip });
+  const grip = useMemo(() => pawTargets(), []);
+  const motion = useRef<Motion>({ ...standing(0, 0, 0), grip });
   const body = useRef<Group>(null);
   useFrame(({ clock }, delta) => {
     const now = frame.current;
@@ -107,7 +96,7 @@ function Thrower({
   readonly characterId: CharacterId;
 }): React.JSX.Element {
   const body = useRef<Group>(null);
-  const motion = useRef<Motion>(still(-0.3, VAN.back - 0.55, 0));
+  const motion = useRef<Motion>(standing(-0.3, VAN.back - 0.55, 0));
   const side = useRef(-1);
   useFrame((_, delta) => {
     const now = frame.current;
@@ -130,7 +119,8 @@ function Thrower({
     }
     me.action = until < 0.34 || now.sinceThrow < 0.4 ? 'reach' : null;
     me.expression = now.sinceTopple < 2 || now.sinceMiss < 1.4 ? 'smug' : 'neutral';
-    me.clip = now.sinceTopple < 1.8 && now.sinceThrow > 0.5 && until > 0.5 ? 'laugh' : null;
+    me.clip = null;
+    if (now.sinceThrow > 0.5 && until > 0.5) react(me, 'laugh', now.sinceTopple);
     me.lookAt = { x: state.x, y: 1.5, z: 0 };
   });
   return (
@@ -141,14 +131,15 @@ function Thrower({
 }
 
 function Keeper({ frame }: { readonly frame: FrameRef }): React.JSX.Element {
-  const motion = useRef<Motion>({ ...still(1.62, -0.78, -0.8), nod: 0 });
+  const motion = useRef<Motion>({ ...standing(1.62, -0.78, -0.8), nod: 0 });
   const seen = useRef(0);
   useFrame(() => {
     const now = frame.current;
     const me = motion.current;
     me.lookAt = { x: now.state.x, y: 2.1, z: 0 };
-    me.expression = now.sinceTopple < 2 ? 'angry' : now.sinceMiss < 1.4 ? 'frustrated' : 'neutral';
-    me.clip = now.sinceTopple < 2 ? 'facepalm' : null;
+    me.expression = now.sinceMiss < 1.4 ? 'frustrated' : 'neutral';
+    me.clip = null;
+    react(me, 'wince', now.sinceTopple);
     const { run } = now.state;
     if (run > seen.current) me.nod = (me.nod ?? 0) + 1;
     seen.current = run;

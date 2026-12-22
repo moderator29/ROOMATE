@@ -2,7 +2,7 @@
  * The hall porter's shift is a game: it opens over the board, it is played
  * with a thumb, and the shift pays for how it went.
  *
- * The thumb here follows what is falling, read off the frame the client
+ * The thumb here follows what is falling, read off the run the client
  * leaves on the window in development. `gamepace` runs the rules faster,
  * because software rendering draws a few frames a second.
  */
@@ -23,9 +23,9 @@ async function openPorter(page: Page): Promise<void> {
 /** A thumb that goes where the next one lands. */
 async function lendAThumb(page: Page): Promise<void> {
   await page.evaluate(`setInterval(() => {
-    const now = window.porterFrame?.current;
-    const one = now?.state.throws[now.state.next];
-    if (now && one && now.state.phaseTick > one.tick) now.thumb = one.landsAt / 1.15;
+    const now = window.gameHandle;
+    const one = now?.run.state.throws[now.run.state.next];
+    if (now && one && now.run.state.phaseTick > one.tick) now.hand.x = one.landsAt / 1.15;
   }, 16)`);
 }
 
@@ -48,8 +48,8 @@ test('a porter plays the shift and is paid for it', async ({ page }) => {
 test('dragging anywhere moves the porter, and pausing stops the vans', async ({ page }) => {
   await openPorter(page);
   await page.getByTestId('porter-start').click();
-  const thumb = (): Promise<number> => page.evaluate('window.porterFrame.current.thumb');
-  const tick = (): Promise<number> => page.evaluate('window.porterFrame.current.state.tick');
+  const thumb = (): Promise<number> => page.evaluate('window.gameHandle.hand.x');
+  const tick = (): Promise<number> => page.evaluate('window.gameHandle.run.tick');
 
   await page.mouse.move(190, 600);
   await page.mouse.down();

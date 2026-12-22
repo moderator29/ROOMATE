@@ -73,13 +73,13 @@ Tests: `shifts.test.ts` ("a shift played as a game": best and worst run pay the 
 - Suggested once-key `shift:hall-porter:day-12`, as `day-bonus` does it. **A question for backend:** the day is the game's day. A player who starts again is on day 1 a second time with the same guest purse, and would be told `done-already`. `day-bonus` has the same hole.
 - **The server can check** that the shift exists, that this one was not paid before, how many shifts a real day can hold, and the hourly ceiling. **It cannot check** that anybody worked it.
 
-**Kept for later, unused:** the rules can be played again from a seed and a list of thumb readings (`replayPorter`), with the same result on any machine. If a board of scores between players is ever wanted, that is how a server would check one. It proves the score follows from the thumb, not that the thumb was a person's.
+**Kept for later, unused:** the rules can be played again from a seed and a list of thumb readings (`replayGame`), with the same result on any machine. If a board of scores between players is ever wanted, that is how a server would check one. It proves the score follows from the thumb, not that the thumb was a person's.
 
 ## 4. Plan
 
 - [x] Play and score every activity
 - [x] Rebuild the weakest: the porter's shift
-- [ ] The shared kit out of the porter: start, countdown, result card, retry, pause, thumb. `games2` is waiting for it
+- [x] The shared kit out of the porter (§8)
 - [ ] Batting, the founder's named ask, with the sports on the Green
 - (cooking, chores, a night out, events and collections are `games2`)
 - [ ] Odd jobs: `carry-crates` and `shift-the-bins` can run on the porter's rules with one short van
@@ -119,3 +119,31 @@ Scores against `docs/design/THE-LEVEL.md`, by the lane that built it:
 | 8 Uniform      | 8     |                                                                                                                                                                 |
 
 **Score: 7**, for motion. Cost with four crates up, shadows included: **77 draw calls, 287,000 triangles** upright; **114 and 361,000** sideways, where the wings are drawn. No frame rate is claimed: no device.
+
+## 8. The kit
+
+`packages/sim/src/games/kit.ts`, `packages/content/src/games/kit.ts`, `apps/client/src/games/kit/`. The porter runs on it, and the same scripted thumb gives the same 225 as before the move. `games2` asks for changes; `games` makes them.
+
+**A game brings three things.**
+
+1. **Rules**, a `GameRules`: `create(seed)`, `step(state, input)`, `events(state)`, `done(state)`, `mostTicks`. `input` is `{ x, y, tap, act }`: x and y whole steps from -100 to 100, read every 3 ticks; `tap` and `act` true on the very tick they happened. Every three ticks go down as one whole number, taps included, and `replayGame(rules, seed, readings)` plays the list again.
+2. **A `GameSpec`**: its id, words, and what each state looks like. `strip` is the line along the top (the score is optional). `control` is what the thumb does now, and may change as the game goes on. `act` is the gold button's words, or null.
+3. **A scene** that draws `handle.run.state` every frame and sets `handle.hear`, which is told each event and answers where words about it go.
+
+`<GameScreen game runId onEvent result onFirst onLeave onBroken>` does the rest: loading, one start, the count, the pause (Escape, P, a hidden tab), the best score, the card, going again. `onFirst` is called once, with the first run's end, when the player leaves; `onLeave` if he left before finishing one; `onBroken` if it cannot be drawn.
+
+| `control`  | Thumb                                                                                        | Keys           |
+| ---------- | -------------------------------------------------------------------------------------------- | -------------- |
+| `slide`    | side to side from anywhere                                                                   | arrows or A, D |
+| `stir`     | across and up from anywhere                                                                  | arrows or WASD |
+| `tap`      | counted the moment it lands                                                                  | Space          |
+| `stir-tap` | one thumb for both: a touch under 0.2 s that moves under 10 px is a tap, counted as it lifts | both           |
+| `none`     | nothing                                                                                      |                |
+
+- A drag goes on from where the hand was, not from the middle, so lifting the thumb and putting it down again never throws the spoon.
+- The gold button sits above the glass, so pressing it is never a drag or a tap. Enter presses it.
+- The arrow keys need the game's own `keys(state, held)`, which says where they put the hand.
+- `countFrom: 3` counts down before the run and before every retry. The porter leaves it out: his first second is the van opening.
+- Cast: `pawTargets()` for `motion.grip`, `react(motion, 'laugh' | 'wince' | 'duck' | 'point', since)`, `ease`, `standing`. Set: `Dress`, `Steam`.
+- In development `window.gameHandle` is the run and the hand, and `?gamepace=4` runs it faster.
+- **Proved by the porter:** `slide`, the loop, start, pause, card, retry. **Built and not yet used by any game:** `stir`, `tap`, `stir-tap`, `act`, the count, the card's picture. Their rules side is tested (`kit.test.ts`); their feel on glass is not.

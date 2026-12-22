@@ -38,11 +38,6 @@ export interface PorterVan {
 }
 
 export const PORTER = {
-  ticksPerSecond: 60,
-  /** The thumb is read once in this many ticks, so a whole run is a short list. */
-  inputEvery: 3,
-  /** The thumb's place is a whole number from minus this to this. */
-  inputSteps: 100,
   /** How far each way the porter can go, metres. */
   reach: 1.15,
   /** How he chases the thumb: a damped pull, and the fastest he can run. */
@@ -107,17 +102,18 @@ export const PORTER_LINES: Readonly<Record<BeatGrade, readonly string[]>> = {
 };
 
 export const PORTER_COPY = {
-  how: 'Drag to run. Catch everything.',
-  howKeys: 'Arrow keys to run. Catch everything.',
-  start: 'Open the van',
-  again: 'Go again',
+  screen: {
+    paused: 'Vans can wait',
+    finish: 'See the payslip',
+    how: 'Drag to run. Catch everything.',
+    howKeys: 'Arrow keys to run. Catch everything.',
+    start: 'Open the van',
+    loading: 'The van is backing in',
+    broken: 'The van would not start',
+    instead: 'Work it on paper',
+  },
   wage: 'Same wage, however it went.',
   practice: 'Just for the number. The wage is earned.',
-  finish: 'See the payslip',
-  leave: 'Walk out',
-  carryOn: 'Carry on',
-  paused: 'Vans can wait',
-  pause: 'Pause',
   van: 'Van {n} of {count}',
   centred: 'Dead centre',
   cracked: 'Omelette',
@@ -131,9 +127,4 @@ export const PORTER_COPY = {
   ducks: 'Ducks on top',
   run: 'Best run, dead centre',
   points: 'Points',
-  best: 'Your best',
-  newBest: 'New best',
-  loading: 'The van is backing in',
-  broken: 'The van would not start',
-  onPaper: 'Work it on paper',
 } as const;

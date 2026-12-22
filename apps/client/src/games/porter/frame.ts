@@ -1,9 +1,10 @@
 /**
- * What the game's drawing shares between frames, on refs and never in React:
- * the run itself, where the thumb is, and what is lying on the floor.
+ * What the porter's drawing shares between frames, on refs and never in
+ * React: the run, what is lying on the floor, and how long since each moment.
  */
 
-import { createPorter, type PorterEvent, type PorterState } from '@roomate/sim';
+import type { PorterEvent, PorterState } from '@roomate/sim';
+import type { GameHandle } from '../kit/index.ts';
 import { PORTER, type PorterLoad } from '@roomate/content';
 
 /** The board as it is drawn: on his ears, a little under where the rules hold it, a rope and a grip hung from each end,
@@ -39,15 +40,12 @@ export interface Crumb {
   age: number;
 }
 
+export type PorterHandle = GameHandle<PorterState, PorterEvent>;
+
 export interface PorterFrame {
-  state: PorterState;
-  /** Where the thumb is, minus one to one. */
-  thumb: number;
-  /** An arrow key held: minus one, none or one. */
-  key: number;
-  running: boolean;
-  /** Every reading the rules took, for the server to play again. */
-  inputs: number[];
+  readonly state: PorterState;
+  /** The run all of this belongs to: another one starts with a clean floor. */
+  readonly run: PorterHandle['run'];
   loose: Loose[];
   crumbs: Crumb[];
   /** The tower's bounce from the last catch, and how long since each kind of moment. */
@@ -60,13 +58,13 @@ export interface PorterFrame {
   sinceThrow: number;
 }
 
-export function newFrame(seed: number): PorterFrame {
+export function newFrame(handle: PorterHandle): PorterFrame {
+  const { run } = handle;
   return {
-    state: createPorter(seed),
-    thumb: 0,
-    key: 0,
-    running: false,
-    inputs: [],
+    get state() {
+      return run.state;
+    },
+    run,
     loose: [],
     crumbs: [],
     bounce: 0,
@@ -77,5 +75,3 @@ export function newFrame(seed: number): PorterFrame {
     sinceThrow: 99,
   };
 }
-
-export type PorterMoment = PorterEvent;

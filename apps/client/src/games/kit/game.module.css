@@ -1,4 +1,4 @@
-/* The porter game over the board: the bay fills the glass, everything else sits on its edges. */
+/* A small game over the screen it came from: the scene fills the glass, everything else sits on its edges. */
 
 .game {
   position: fixed;
@@ -61,7 +61,7 @@
   background: var(--rm-surface);
 }
 
-.van {
+.where {
   composes: label from '../../kit/type.module.css';
   white-space: nowrap;
 }
@@ -169,7 +169,8 @@
 }
 
 .puck {
-  --thumb: 0;
+  --hand-x: 0;
+  --hand-y: 0;
   position: absolute;
   inset-block-start: -14px;
   inset-inline-start: calc(50% - 18px);
@@ -178,7 +179,55 @@
   border-radius: var(--rm-r-round);
   background: var(--rm-text);
   box-shadow: var(--rm-e-3);
-  transform: translateX(calc(var(--thumb) * 90px));
+  transform: translate(calc(var(--hand-x) * 90px), 0);
+}
+
+.gap {
+  margin-inline-start: auto;
+}
+
+/* Stirring: the puck goes round inside a ring. */
+.ring {
+  position: relative;
+  inline-size: 132px;
+  block-size: 132px;
+  border: 8px solid color-mix(in srgb, var(--rm-day-0) 26%, transparent);
+  border-radius: var(--rm-r-round);
+}
+
+.ring .puck {
+  inset-block-start: calc(50% - 18px);
+  transform: translate(calc(var(--hand-x) * 44px), calc(var(--hand-y) * -44px));
+}
+
+.ring .circling {
+  animation: circle 2200ms linear infinite;
+}
+
+/* Tapping: anywhere will do; this is only where the thumb already is. */
+.button {
+  inline-size: 72px;
+  block-size: 72px;
+  border: 8px solid color-mix(in srgb, var(--rm-day-0) 26%, transparent);
+  border-radius: var(--rm-r-round);
+  background: var(--rm-text);
+  background-clip: padding-box;
+}
+
+.tapping {
+  animation: tap 900ms var(--rm-ease-move) infinite;
+}
+
+.count {
+  composes: display from '../../kit/type.module.css';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 34%;
+  margin: 0;
+  font-size: var(--rm-fs-numeral);
+  text-align: center;
+  pointer-events: none;
+  animation: count 700ms var(--rm-ease-out) both;
 }
 
 .showing {
@@ -238,6 +287,16 @@
 
 .title {
   composes: title from '../../kit/type.module.css';
+  margin: 0;
+}
+
+.picture {
+  display: grid;
+  place-items: center;
+}
+
+.grade {
+  composes: lead from '../../kit/type.module.css';
   margin: 0;
 }
 
@@ -369,6 +428,49 @@
   }
 }
 
+@keyframes count {
+  from {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+
+  40% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes circle {
+  0%,
+  100% {
+    transform: translate(44px, 0);
+  }
+
+  25% {
+    transform: translate(0, 44px);
+  }
+
+  50% {
+    transform: translate(-44px, 0);
+  }
+
+  75% {
+    transform: translate(0, -44px);
+  }
+}
+
+@keyframes tap {
+  0%,
+  60%,
+  100% {
+    transform: scale(1);
+  }
+
+  25% {
+    transform: scale(0.86);
+  }
+}
+
 @keyframes swipe {
   0%,
   100% {
@@ -381,7 +483,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .showing {
+  .showing,
+  .ring .circling,
+  .tapping {
     animation: none;
   }
 

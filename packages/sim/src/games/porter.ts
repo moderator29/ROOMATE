@@ -4,14 +4,15 @@
  * Runs in whole ticks from a seed and a list of thumb positions, and uses
  * nothing but plain arithmetic, so the same seed and the same list give the
  * same run on every machine. That is what lets a server check a result: it
- * hands out the seed, takes back the list and plays it (`replayPorter`),
- * and never has to believe a score.
+ * hands out the seed, takes back the list and plays it (`replayGame`), and
+ * never has to believe a score.
  *
  * What a replay cannot tell is whether a thumb or a script made the list.
  */
 
-import { PORTER, PORTER_LOADS, type BeatGrade, type PorterLoad } from '@roomate/content';
+import { GAME_KIT, PORTER, PORTER_LOADS, type BeatGrade, type PorterLoad } from '@roomate/content';
 import { createRng, nextInt, nextRandom, type RngState } from '../core/rng.js';
+import type { GameRules } from './kit.js';
 
 export interface PorterThrow {
   readonly load: PorterLoad;
@@ -77,7 +78,7 @@ export interface PorterState {
   readonly events: readonly PorterEvent[];
 }
 
-const DT = 1 / PORTER.ticksPerSecond;
+const DT = 1 / GAME_KIT.ticksPerSecond;
 
 /** A van's throws: the load shuffled, the first one down the middle, the duck last. */
 function throwsFor(van: number, rng: RngState): { throws: PorterThrow[]; rng: RngState } {
@@ -177,18 +178,6 @@ export function porterFlight(
   };
 }
 
-/** The thumb as the rules read it: a whole number of steps, so a list of them is exact. */
-export function porterInput(share: number): number {
-  const steps = PORTER.inputSteps;
-  const whole = Math.round(Math.max(-1, Math.min(1, share)) * steps);
-  return whole === 0 ? 0 : whole;
-}
-
-/** Whether this tick reads the thumb. */
-export function porterReads(state: PorterState): boolean {
-  return state.tick % PORTER.inputEvery === 0;
-}
-
 function gradeOf(carried: number, thrown: number): BeatGrade {
   const share = thrown === 0 ? 0 : carried / thrown;
   if (share >= PORTER.grades.good) return 'good';
@@ -227,15 +216,12 @@ function swayed(state: PorterState, push: number): { lean: number; leanSpeed: nu
 }
 
 /**
- * One tick. `input` is the thumb (`porterInput`), read only on the ticks
- * `porterReads` says; on the others the last one stands.
+ * One tick. `hand` is where the thumb is, in the kit's whole steps.
  */
-export function stepPorter(before: PorterState, input: number): PorterState {
+export function stepPorter(before: PorterState, hand: number): PorterState {
   if (before.phase === 'done') return { ...before, events: [] };
   const events: PorterEvent[] = [];
-  const reads = porterReads(before);
-  const steps = Math.max(-PORTER.inputSteps, Math.min(PORTER.inputSteps, Math.trunc(input)));
-  const want = reads ? (steps / PORTER.inputSteps) * PORTER.reach : before.want;
+  const want = (hand / GAME_KIT.handSteps) * PORTER.reach;
   const ran = runTo(before, want);
   const state = { ...before, x: ran.x, speed: ran.speed, want };
   const leant = swayed(state, ran.push);
@@ -354,9 +340,12 @@ export function stepPorter(before: PorterState, input: number): PorterState {
   };
 }
 
-/** The most readings a whole run can have: longer than this is not a run. */
-export function porterMostInputs(): number {
-  const ticks = PORTER.vans.reduce(
+export const PORTER_RULES: GameRules<PorterState, PorterEvent> = {
+  create: createPorter,
+  step: (state, input) => stepPorter(state, input.x),
+  events: (state) => state.events,
+  done: (state) => state.phase === 'done',
+  mostTicks: PORTER.vans.reduce<number>(
     (sum, van) =>
       sum +
       PORTER.firstThrowTicks +
@@ -364,24 +353,5 @@ export function porterMostInputs(): number {
       PORTER.flightTicks +
       PORTER.unloadTicks,
     0,
-  );
-  return Math.ceil(ticks / PORTER.inputEvery) + 1;
-}
-
-/**
- * Plays a run again from its seed and its thumb readings. Null when the list
- * is not one a run could have made: too long, a value out of range, or it
- * stops before the last van is done.
- */
-export function replayPorter(seed: number, inputs: readonly number[]): PorterState | null {
-  if (inputs.length > porterMostInputs()) return null;
-  const steps = PORTER.inputSteps;
-  if (inputs.some((one) => !Number.isInteger(one) || one < -steps || one > steps)) return null;
-  let state = createPorter(seed);
-  for (const input of inputs) {
-    for (let i = 0; i < PORTER.inputEvery && state.phase !== 'done'; i += 1) {
-      state = stepPorter(state, input);
-    }
-  }
-  return state.phase === 'done' ? state : null;
-}
+  ),
+};

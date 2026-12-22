@@ -1,60 +1,35 @@
 /**
- * The porter game's scene: it steps the rules at their own sixty a second,
- * turns what they say happened into things that fall, roll and bounce, and
- * keeps the camera on the tower. No rule is decided here.
+ * The porter game's scene: it turns what the rules say happened into things
+ * that fall, roll and bounce, and keeps the camera on the tower. No rule is
+ * decided here.
  */
 
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { MathUtils, PerspectiveCamera, SpotLight, Vector3 } from 'three';
 import { PORTER, type CharacterId } from '@roomate/content';
-import {
-  porterInput,
-  porterPlace,
-  porterReads,
-  porterTop,
-  stepPorter,
-  type PorterEvent,
-  type PorterState,
-} from '@roomate/sim';
+import { porterPlace, porterTop, type PorterEvent } from '@roomate/sim';
 import { BayReflections, BaySet } from './BaySet.tsx';
 import { Cast } from './Cast.tsx';
 import { Loads, towerTop } from './Loads.tsx';
 import { LAMP } from './bayShapes.ts';
 import { LOOK } from './look.ts';
-import type { Loose, PorterFrame } from './frame.ts';
+import { newFrame, type Loose, type PorterFrame, type PorterHandle } from './frame.ts';
 
-const TICK = 1 / PORTER.ticksPerSecond;
-/** The most a slow frame may owe: past this the bay runs slower, it never skips. */
+/** The longest step the drawing takes, seconds: as the kit's loop. */
 const MOST_BEHIND = 0.1;
 const GRAVITY = 9.8;
-/** How far ahead of him an arrow key puts the thumb, as a share of the bay. */
-const KEY_AHEAD = 0.5;
 const LENS = 34;
 
-/**
- * How fast the rules run against the wall clock: one in play. The screenshot
- * pass (`?gamepace=4`, as the jump has) runs them faster, because software
- * rendering draws a few frames a second.
- */
-const PACE = ((): number => {
-  if (!import.meta.env.DEV || typeof window === 'undefined') return 1;
-  const pace = Number(new URLSearchParams(window.location.search).get('gamepace'));
-  return pace > 0 && pace <= 10 ? pace : 1;
-})();
 /** What has to be in the frame, metres: half the bay across, and the tallest throw. */
 const HALF_WIDE = 1.8;
 const HALF_TALL = 2.75;
 
 export interface PorterSceneProps {
-  readonly frame: { readonly current: PorterFrame };
+  readonly handle: PorterHandle;
   readonly characterId: CharacterId;
   /** Less motion asked for: the camera holds still. */
   readonly calm: boolean;
-  /** Something happened, and where on the screen (pixels) it did. */
-  readonly onEvent: (event: PorterEvent, x: number, y: number) => void;
-  /** The last van's tower is down. Once a run. */
-  readonly onEnd: (state: PorterState) => void;
 }
 
 /** The goods jump out of a crate that has hit the floor. */
@@ -132,76 +107,90 @@ function fall(now: PorterFrame, delta: number): void {
   now.crumbs = now.crumbs.filter((one) => one.age < 5.6).slice(-72);
 }
 
-const target = new Vector3();
-const spot = new Vector3();
-
-function Run({ frame, calm, onEvent, onEnd }: Omit<PorterSceneProps, 'characterId'>): null {
-  const camera = useThree((s) => s.camera);
-  const size = useThree((s) => s.size);
-  const owed = useRef(0);
-  const lens = useRef<{ x: number; lift: number } | null>(null);
-
-  const happened = (now: PorterFrame, event: PorterEvent): void => {
-    const top = towerTop(now);
-    let from = { x: top.x, y: top.y + 0.35 };
-    switch (event.kind) {
-      case 'throw':
-        now.sinceThrow = 0;
-        break;
-      case 'catch':
-        now.sinceCatch = 0;
-        now.bounce = 1;
-        break;
-      case 'crack':
-        break;
-      case 'miss':
-        now.sinceMiss = 0;
+/** What a moment does to the bay, and where words about it go. */
+function happened(now: PorterFrame, event: PorterEvent): { x: number; y: number } {
+  const top = towerTop(now);
+  let from = { x: top.x, y: top.y + 0.35 };
+  switch (event.kind) {
+    case 'throw':
+      now.sinceThrow = 0;
+      break;
+    case 'catch':
+      now.sinceCatch = 0;
+      now.bounce = 1;
+      break;
+    case 'crack':
+      break;
+    case 'miss':
+      now.sinceMiss = 0;
+      now.loose.push({
+        load: event.load,
+        x: event.x,
+        y: 0.05,
+        /* One that came off the stack goes down in front of him, not through his feet. */
+        z: Math.abs(event.x - now.state.x) < 0.55 ? 0.42 : 0,
+        vx: 0,
+        vy: -5,
+        vz: 0.35,
+        turn: 0,
+        spin: event.x < now.state.x ? 3 : -3,
+        age: 0,
+        burst: false,
+      });
+      from = { x: event.x, y: 0.7 };
+      break;
+    case 'topple': {
+      now.sinceTopple = 0;
+      const held = [...now.state.held, ...event.lost];
+      const lean = event.way * PORTER.sway.limit;
+      event.lost.forEach((one, i) => {
+        const place = porterPlace({ x: now.state.x, held, lean }, event.from + i);
         now.loose.push({
-          load: event.load,
-          x: event.x,
-          y: 0.05,
-          /* One that came off the stack goes down in front of him, not through his feet. */
-          z: Math.abs(event.x - now.state.x) < 0.55 ? 0.42 : 0,
-          vx: 0,
-          vy: -5,
-          vz: 0.35,
-          turn: 0,
-          spin: event.x < now.state.x ? 3 : -3,
+          load: one.load,
+          x: place.x,
+          y: place.y,
+          z: 0,
+          vx: event.way * (0.9 + i * 0.42),
+          vy: 0.9 - i * 0.1,
+          vz: 0.35 + ((i * 7) % 5) * 0.09,
+          turn: -lean,
+          spin: -event.way * (1.6 + i * 0.7),
           age: 0,
           burst: false,
         });
-        from = { x: event.x, y: 0.7 };
-        break;
-      case 'topple': {
-        now.sinceTopple = 0;
-        const held = [...now.state.held, ...event.lost];
-        const lean = event.way * PORTER.sway.limit;
-        event.lost.forEach((one, i) => {
-          const place = porterPlace({ x: now.state.x, held, lean }, event.from + i);
-          now.loose.push({
-            load: one.load,
-            x: place.x,
-            y: place.y,
-            z: 0,
-            vx: event.way * (0.9 + i * 0.42),
-            vy: 0.9 - i * 0.1,
-            vz: 0.35 + ((i * 7) % 5) * 0.09,
-            turn: -lean,
-            spin: -event.way * (1.6 + i * 0.7),
-            age: 0,
-            burst: false,
-          });
-        });
-        break;
-      }
-      case 'van':
-        break;
+      });
+      break;
     }
-    spot.set(MathUtils.clamp(from.x, -1.35, 1.35), from.y, 0).project(camera);
-    onEvent(event, ((spot.x + 1) / 2) * size.width, ((1 - spot.y) / 2) * size.height);
-  };
+    case 'van':
+      break;
+  }
+  return { x: MathUtils.clamp(from.x, -1.35, 1.35), y: from.y };
+}
+
+const target = new Vector3();
+
+function Bay({
+  handle,
+  frame,
+  calm,
+}: {
+  readonly handle: PorterHandle;
+  readonly frame: { current: PorterFrame };
+  readonly calm: boolean;
+}): null {
+  const camera = useThree((s) => s.camera);
+  const size = useThree((s) => s.size);
+  const lens = useRef<{ x: number; lift: number } | null>(null);
+
+  useEffect(() => {
+    handle.hear = (event) => happened(frame.current, event);
+    return () => {
+      handle.hear = null;
+    };
+  }, [handle, frame]);
 
   useFrame((_, raw) => {
+    if (frame.current.run !== handle.run) frame.current = newFrame(handle);
     const now = frame.current;
     const delta = Math.min(raw, MOST_BEHIND);
     now.sinceCatch += delta;
@@ -209,25 +198,7 @@ function Run({ frame, calm, onEvent, onEnd }: Omit<PorterSceneProps, 'characterI
     now.sinceTopple += delta;
     now.sinceThrow += delta;
     now.bounce *= Math.exp(-9 * delta);
-    if (now.running) {
-      owed.current += delta * PACE;
-      while (owed.current >= TICK && now.state.phase !== 'done') {
-        owed.current -= TICK;
-        if (porterReads(now.state)) {
-          if (now.key !== 0) {
-            now.thumb = MathUtils.clamp(now.state.x / PORTER.reach + now.key * KEY_AHEAD, -1, 1);
-          }
-          now.inputs.push(porterInput(now.thumb));
-        }
-        now.state = stepPorter(now.state, now.inputs[now.inputs.length - 1] ?? 0);
-        for (const event of now.state.events) happened(now, event);
-        if (now.state.phase === 'done') {
-          now.running = false;
-          onEnd(now.state);
-        }
-      }
-    }
-    if (now.running || now.state.phase === 'done') fall(now, delta);
+    if (handle.playing || now.state.phase === 'done') fall(now, delta);
 
     /* The camera: back far enough for the bay's width or its height, whichever asks for more. */
     if (!(camera instanceof PerspectiveCamera)) return;
@@ -276,13 +247,8 @@ function JobLamp(): React.JSX.Element {
   );
 }
 
-export function PorterScene({
-  frame,
-  characterId,
-  calm,
-  onEvent,
-  onEnd,
-}: PorterSceneProps): React.JSX.Element {
+export function PorterScene({ handle, characterId, calm }: PorterSceneProps): React.JSX.Element {
+  const frame = useRef(newFrame(handle));
   return (
     <>
       <color attach="background" args={[LOOK.sky.middle]} />
@@ -325,12 +291,13 @@ export function PorterScene({
         decay={1.8}
         color="#ffb867"
       />
+      {/* First, so everything after it draws this frame's bay. */}
+      <Bay handle={handle} frame={frame} calm={calm} />
       <JobLamp />
       <BayReflections />
       <BaySet />
       <Loads frame={frame} />
       <Cast frame={frame} characterId={characterId} />
-      <Run frame={frame} calm={calm} onEvent={onEvent} onEnd={onEnd} />
     </>
   );
 }

@@ -223,20 +223,6 @@ export function chair(o: InteriorObjectDef): Part[] {
   ];
 }
 
-/** A stool's top *is* its height, which is what the sim seats him on. */
-export function stool(o: InteriorObjectDef): Part[] {
-  const { width: w, height: h } = o;
-  return [
-    cylinder(PALETTE.woodWarm, [0, h - 0.025, 0], [w * 0.45, w * 0.45, 0.05]),
-    ...[
-      [-w * 0.3, -w * 0.3],
-      [w * 0.3, -w * 0.3],
-      [-w * 0.3, w * 0.3],
-      [w * 0.3, w * 0.3],
-    ].map(([x, z]) => leg(PROPS.rail, [x ?? 0, 0, z ?? 0], h - 0.05, 0.016)),
-  ];
-}
-
 export function rug(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d } = o;
   return [

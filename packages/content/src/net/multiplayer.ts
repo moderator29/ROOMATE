@@ -14,6 +14,19 @@ import { VEHICLE_KINDS } from '../transit/vehicles.js';
 /** The fastest anything in the game goes, in metres a second. */
 const FASTEST_VEHICLE = Math.max(...VEHICLE_KINDS.map((kind) => kind.topSpeedKph)) / 3.6;
 
+/**
+ * Comedy in a shared flat. The arrival gate itself (twenty seconds, a metre
+ * walked) is `COMEDY_TUNING.arrival`, the same numbers the game uses alone;
+ * this is only what having more than one player adds.
+ */
+export const COMEDY_ROOM = {
+  /**
+   * A flat waits for its newest arrival before any scene starts, but not
+   * for ever: after this long one idle joiner no longer holds everybody up.
+   */
+  householdWaitSeconds: 90,
+} as const;
+
 export const MULTIPLAYER = {
   /**
    * How many raccoons one shared place holds before the server opens a

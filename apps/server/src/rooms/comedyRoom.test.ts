@@ -15,10 +15,18 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Server, matchMaker } from '@colyseus/core';
 import { WebSocketTransport } from '@colyseus/ws-transport';
 import { Client, type Room } from '@colyseus/sdk';
-import { CULPRIT_CHOICES, VICTIM_CHOICES, bitById, type BitDef } from '@roomate/content';
+import {
+  CLOCK,
+  COMEDY_TUNING,
+  CULPRIT_CHOICES,
+  VICTIM_CHOICES,
+  bitById,
+  type BitDef,
+} from '@roomate/content';
 import { calendarAt, createNeeds, openCalendar, type Needs, type SimClock } from '@roomate/sim';
 import {
   CLIENT_MESSAGE,
+  PRESENCE_MESSAGE,
   COMEDY_CHOICES,
   SERVER_MESSAGE,
   comedyStageSchema,
@@ -108,14 +116,55 @@ interface Flat {
   readonly house: ComedyHouse;
 }
 
-async function moveIn(characterId: CharacterId): Promise<Flat> {
+/** By the sofa, and a few steps across the living room from it. */
+const CAME_IN = { x: 4.2, z: 3.1 };
+const WALKED_TO = { x: 5.7, z: 2.3 };
+
+function whereIs(room: Room): { x: number; z: number } | undefined {
+  const state = room.state as {
+    readonly players?: { get(id: string): { readonly x: number; readonly z: number } | undefined };
+  };
+  const at = state.players?.get(room.sessionId);
+  return at === undefined ? undefined : { x: at.x, z: at.z };
+}
+
+/**
+ * Walk a little, as anybody does on coming in. Comedy waits for it: a
+ * player who has not walked a metre is still arriving and is never cast.
+ */
+async function walkAbout(room: Room): Promise<void> {
+  const steps = 8;
+  for (let step = 1; step <= steps; step += 1) {
+    room.send(PRESENCE_MESSAGE.pose, {
+      seq: step,
+      x: CAME_IN.x + ((WALKED_TO.x - CAME_IN.x) * step) / steps,
+      z: CAME_IN.z + ((WALKED_TO.z - CAME_IN.z) * step) / steps,
+      facing: 0,
+      speed: 2,
+    });
+    await settle(110);
+  }
+  for (let waited = 0; waited < 40; waited += 1) {
+    const at = whereIs(room);
+    if (at !== undefined && Math.hypot(at.x - CAME_IN.x, at.z - CAME_IN.z) >= 1.2) return;
+    await settle(50);
+  }
+  throw new Error('the player never got across the room');
+}
+
+async function moveIn(characterId: CharacterId, walk = true): Promise<Flat> {
   clock.offsetMs = 0;
   const code = mintRoomCode(() => randomInt(1_000_000) / 1_000_000);
   reserve(code, Date.now());
   const openedAt = Date.now();
   const made = await matchMaker.createRoom('house', { code });
   const client = new Client(`http://localhost:${String(PORT)}`);
-  const room = await client.joinById(made.roomId, { code, name: 'Ada', characterId });
+  const room = await client.joinById(made.roomId, {
+    code,
+    name: 'Ada',
+    characterId,
+    pose: { ...CAME_IN, facing: 0, speed: 0 },
+  });
   const stages: ComedyStageMessage[] = [];
   room.onMessage(SERVER_MESSAGE.comedyStage, (payload: unknown) => {
     stages.push(comedyStageSchema.parse(payload));
@@ -123,6 +172,7 @@ async function moveIn(characterId: CharacterId): Promise<Flat> {
   room.onMessage('*', () => undefined);
   const house = matchMaker.getLocalRoomById(made.roomId);
   if (!(house instanceof ComedyHouse)) throw new Error('the flat is a comedy house');
+  if (walk) await walkAbout(room);
   return { room, stages, openedAt, house };
 }
 
@@ -278,4 +328,80 @@ describe("a player's own needs, held where the bits read them", () => {
     await settle(150);
     expect(flat.house.needsOf(id)).toBeUndefined();
   });
+});
+
+describe('a player who is still arriving', () => {
+  const thief = bitById('midnight-thief');
+
+  it('gets no scene at all while they have not walked, through nights that give a walker one', async () => {
+    if (thief === undefined) throw new Error('midnight-thief is a bit');
+    bits = [thief];
+    // The same flat and the same nights as the test above, and nobody has walked.
+    const flat = await moveIn('gymbro', false);
+    const setup = await throughTheNights(flat, 'midnight-thief');
+    expect(setup).toBeUndefined();
+    expect(flat.stages.filter((stage) => stage.part === 'setup')).toEqual([]);
+
+    // They walk: the flat is theirs to be in, and the nights go on as they do.
+    await walkAbout(flat.room);
+    const after = await throughTheNights(flat, 'midnight-thief', 8);
+    expect(after, 'no scene even after walking').toBeDefined();
+    await flat.room.leave();
+  }, 60_000);
+});
+
+describe('a choice sheet that is up', () => {
+  /** Real milliseconds in which the flat's clock passes the desk's own wait for an answer. */
+  const TIMEOUT_MS =
+    ((COMEDY_TUNING.choiceTimeoutMinutes + 1) * CLOCK.secondsPerSimHour * 1000) / 60;
+  const READ_MS = COMEDY_TUNING.choiceReadSeconds * 1000;
+
+  /** A flat where the bit waits on the player, found by trying until the player is the chooser. */
+  async function waitingOnThePlayer(): Promise<{ flat: Flat; setup: ComedyStageMessage }> {
+    const def = bitById('midnight-thief');
+    if (def === undefined) throw new Error('midnight-thief is a bit');
+    for (let attempt = 0; attempt < 8; attempt += 1) {
+      bits = [def];
+      const flat = await moveIn('gymbro');
+      const setup = await throughTheNights(flat, 'midnight-thief');
+      if (setup?.choice?.chooserId === flat.room.sessionId) return { flat, setup };
+      await flat.room.leave();
+    }
+    throw new Error('the player was never the one asked');
+  }
+
+  const answeredFor = (flat: Flat, setup: ComedyStageMessage): boolean =>
+    flat.stages.some((stage) => stage.part === 'outcome' && stage.runId === setup.runId);
+
+  it('holds the bit for the reading time and no longer, and is not held for anybody else’s sheet', async () => {
+    const { flat, setup } = await waitingOnThePlayer();
+    flat.room.send(CLIENT_MESSAGE.comedySheet, { runId: setup.runId, open: true });
+    await settle(200);
+
+    // Past the desk's own wait, with the sheet up: nobody has answered for them.
+    clock.offsetMs += TIMEOUT_MS;
+    await settle(400);
+    expect(answeredFor(flat, setup)).toBe(false);
+
+    // Most of the reading time gone, still up: still theirs to answer.
+    clock.offsetMs += READ_MS - TIMEOUT_MS - 2000;
+    await settle(400);
+    expect(answeredFor(flat, setup)).toBe(false);
+
+    // The reading time is a cap: after it, the desk's wait runs, and then it answers.
+    clock.offsetMs += 2000 + TIMEOUT_MS;
+    for (let waited = 0; waited < 40 && !answeredFor(flat, setup); waited += 1) await settle(100);
+    expect(answeredFor(flat, setup)).toBe(true);
+    await flat.room.leave();
+  }, 120_000);
+
+  it('without a sheet, the game answers on the desk’s own wait as before', async () => {
+    const { flat, setup } = await waitingOnThePlayer();
+    // A sheet for some other run holds nothing.
+    flat.room.send(CLIENT_MESSAGE.comedySheet, { runId: 'not-this-run', open: true });
+    clock.offsetMs += TIMEOUT_MS;
+    for (let waited = 0; waited < 40 && !answeredFor(flat, setup); waited += 1) await settle(100);
+    expect(answeredFor(flat, setup)).toBe(true);
+    await flat.room.leave();
+  }, 120_000);
 });

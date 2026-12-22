@@ -140,6 +140,7 @@ import {
   groupLeaveIntentSchema,
   groupSendIntentSchema,
   comedyChoiceIntentSchema,
+  comedySheetIntentSchema,
   type GroupInvited,
   type GroupMessage,
   type Dm,
@@ -166,6 +167,15 @@ import {
 } from '@roomate/shared';
 import { HoldState, HouseState, MemberView, PlayerState } from './schema.js';
 import { noteTick } from './tickStats.js';
+import {
+  arriveAt,
+  comedyGate,
+  comedySeedFor,
+  stepArrival,
+  stepSheetHold,
+  type Arrival,
+  type SheetHold,
+} from './arrivals.js';
 import {
   choreIntoBook,
   openBook,
@@ -422,6 +432,10 @@ export class HouseRoom extends Room<{ state: HouseState }> {
   readonly #watched = new Map<string, WatchedChore>();
   /** A flat's jar, rent day and dirt, by the sim's own rules. Opened with the room. */
   #book: FlatBook = openBook({ day: 1, minuteOfDay: 0 });
+  /** Each player's own arrival, for comedy: when they came in and whether they have walked. */
+  readonly #arrivals = new Map<string, Arrival>();
+  /** The choice sheet the room has been told is up, if it is the waiting bit's. */
+  #sheet: SheetHold | null = null;
   /** The room's sim minute each player walked in at, for a day's bonus. */
   readonly #arrived = new Map<string, number>();
   readonly #homes = this.homes();
@@ -549,7 +563,8 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     this.state.code = code;
     this.#code = code;
     if (this.isFlat) {
-      this.#comedy = openComedyDesk(seedFromString(code));
+      // Seeded by this room as well as its code, so two sessions of one code are not one show.
+      this.#comedy = openComedyDesk(comedySeedFor(code, this.roomId));
       const opened = this.#today();
       this.#book = openBook(wholeMinute(opened));
       this.#publishHousehold();
@@ -1042,6 +1057,30 @@ export class HouseRoom extends Room<{ state: HouseState }> {
      * a result. The desk checks the run is live, that this player is its
      * chooser and that the bit offers it; anything else changes nothing.
      */
+    /*
+     * The chooser's sheet went up or came down. Only the player the running
+     * bit is waiting on can hold it, only for that run, and one run is held
+     * once: opening the sheet again does not buy the reading time again.
+     */
+    this.#on(CLIENT_MESSAGE.comedySheet, comedySheetIntentSchema, (client, data) => {
+      const run = this.#comedy?.director.running ?? null;
+      if (run === null || run.runId !== data.runId || run.chooserId !== client.sessionId) return;
+      const now = this.nowMs();
+      if (data.open) {
+        if (this.#sheet?.runId !== run.runId) {
+          this.#sheet = {
+            runId: run.runId,
+            sessionId: client.sessionId,
+            openedMs: now,
+            closedMs: null,
+            spentMs: 0,
+          };
+        }
+      } else if (this.#sheet?.runId === run.runId && this.#sheet.closedMs === null) {
+        this.#sheet = { ...this.#sheet, closedMs: now };
+      }
+    });
+
     this.#on(CLIENT_MESSAGE.comedyChoice, comedyChoiceIntentSchema, (client, data) => {
       if (this.#comedy === null) return;
       const now = wholeMinute(this.#today());
@@ -2294,6 +2333,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     player.isHost = this.state.players.size === 0;
     player.connected = true;
     this.#arrived.set(client.sessionId, this.#simMinute());
+    this.#arrivals.set(client.sessionId, arriveAt(this.nowMs(), player.x, player.z));
 
     if (profile !== null) player.signedIn = true;
     if (record !== null) {
@@ -2394,6 +2434,8 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     this.#purseIds.delete(sessionId);
     this.#publishMembers();
     this.#arrived.delete(sessionId);
+    this.#arrivals.delete(sessionId);
+    if (this.#sheet?.sessionId === sessionId) this.#sheet = null;
     this.#purses.delete(sessionId);
     this.#nightAnswers.delete(sessionId);
     this.#social.delete(sessionId);
@@ -3294,7 +3336,8 @@ export class HouseRoom extends Room<{ state: HouseState }> {
   #tickComedy(): void {
     if (this.#comedy === null || this.#hold === null || this.#holdClock === null) return;
     const now = this.#today();
-    const players = [...this.state.players.entries()].map(([id, player]) => ({
+    const nowMs = this.nowMs();
+    const everybody = [...this.state.players.entries()].map(([id, player]) => ({
       id,
       character: characterIdSchema.catch('boss').parse(player.characterId),
     }));
@@ -3302,18 +3345,54 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       this.#hold,
       this.#holdClock,
       now,
-      players.map((p) => p.id),
+      everybody.map((p) => p.id),
     );
     this.#holdClock = now;
+
+    // Each player's own arrival: nobody is cast while they are still coming
+    // in, and the flat waits a while for its newest (`arrivals.ts`).
+    const present = new Map<string, Arrival>();
+    for (const [id, player] of this.state.players) {
+      const arrival = this.#arrivals.get(id);
+      if (arrival === undefined) continue;
+      const stepped = stepArrival(arrival, player.x, player.z);
+      if (stepped !== arrival) this.#arrivals.set(id, stepped);
+      if (player.connected) present.set(id, stepped);
+    }
+    const gate = comedyGate(present, nowMs);
+    const players = everybody.filter((p) => gate.castable.includes(p.id));
+
+    // While the chooser's sheet is up the waiting bit's clock is put back,
+    // for the reading time at most, so the game does not answer for a reader.
+    const waiting = this.#comedy.director.running;
+    if (this.#sheet !== null) {
+      if (waiting === null || waiting.runId !== this.#sheet.runId) {
+        this.#sheet = null;
+      } else {
+        const held = stepSheetHold(this.#sheet, nowMs);
+        this.#sheet = held.hold;
+        if (held.minutes > 0) {
+          this.#comedy = {
+            ...this.#comedy,
+            director: {
+              ...this.#comedy.director,
+              running: { ...waiting, startedAt: waiting.startedAt + held.minutes },
+            },
+          };
+        }
+      }
+    }
+
     const facts = flatFacts(this.#hold, now, this.#code ?? '', {
       // A meal ordered today is on its way: the delivery a bit argues over. A coffee is not.
       deliveryDue: [...this.#purses.values()].some((record) =>
         record.flat.counter.some((receipt) => receipt.day === now.day && isMealReceipt(receipt)),
       ),
     });
+    const scene = holdScene(this.#hold, now, players, facts);
     const turn = tickComedyDesk(
       this.#comedy,
-      holdScene(this.#hold, now, players, facts),
+      gate.arriving ? { ...scene, arriving: true } : scene,
       this.comedyBits(),
     );
     this.#comedy = turn.desk;

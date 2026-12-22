@@ -48,7 +48,7 @@ Priority B, connected lifestyle systems:
   - [x] Rent on the server: jar first, an even split between flatmates at home, the short covered, nothing taken for a rent that cannot be paid (`splitRent`, `rentDone`)
   - [x] A home's members, kept with it; rent falls on members in or out; `homeJoin`, `homeLeave`, `homeRemove`; late fees collected
   - [x] The file purse store takes turns per purse across processes (the two-store race that failed under load); the home lease in the two-process CI job
-  - [ ] The room's comedy director gated per player like the local game (waits on the HUD lane's constants on `d21-upright`)
+  - [x] The room's comedy gated per player joining, a 90 second cap on waiting for a joiner, a gated player never cast, a seed per session, and a reading hold on `comedySheet`
   - [ ] Needs on the server; `docs/team/server-switches.md`
   - [x] Eight more interiors enforced (ten in all), each walked by a bot in a real room; lift places and the airport wait
   - [x] A server with nothing set starts, serves `/health` and has every switch off (`defaults.test.ts`)

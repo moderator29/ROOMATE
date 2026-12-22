@@ -212,6 +212,26 @@ Coin is never in neither place: shares go into the jar first, and the jar then p
 - **The floor's own dirt** (`floorDirt`) is not saved; the flat's cleanliness is.
 - Tested with two stores over one directory, in CI against Postgres as the least-privilege role, and with two real server processes (`twoProcesses.test.ts`: one home, two rooms, one keeps it; given back when its process is told to stop). A holder that dies without a word is proved with the clock passed in, not by waiting out a real 60 seconds.
 
+## 3d. Comedy and the player who has just walked in (built on the server; the sheet message is the HUD lane's to send)
+
+Alone, the game starts no scene on somebody who is still arriving: not in their first 20 seconds, and not until they have walked a metre (`COMEDY_TUNING.arrival`). A flat's room now keeps the same gate, with the same numbers, **for each player from the moment they join** (`apps/server/src/rooms/arrivals.ts`):
+
+- **A household waits for its newest member.** While anybody in the room is inside their own gate, the director neither looks nor rolls, and its dice are untouched (`arriving` on the scene, the sim's own switch).
+- **For 90 seconds at most** (`COMEDY_ROOM.householdWaitSeconds`). After that one idle joiner no longer holds everybody up.
+- **A player inside their gate is never cast,** waited for or not. They are simply not in the scene the director sees.
+- A dropped player is not waited for.
+- **Each room's show is its own.** The seed is the flat's code and the room's id together, through the seeded generator: two sessions of one code no longer open on the same scene, and one room still replays its own dice.
+
+The coach's first two steps are the device's and are not known to the server; the room's gate is the 20 seconds and the metre.
+
+**Reading time.** A bit that waits on a player's answer times out on the flat's clock (`choiceTimeoutMinutes`, 8 sim minutes, 12 real seconds), and then the game answers for them. So that it does not answer for somebody who is still reading, the client tells the room when the sheet is up:
+
+```
+comedySheet { runId, open }      // client to server, when the sheet opens and when it closes
+```
+
+While the sheet of **the player the running bit is waiting on** is up, for **that run**, the room puts the bit's clock back by the time it has been up, for `COMEDY_TUNING.choiceReadSeconds` (20) at most. One run is held once: closing and opening the sheet again does not buy the time again. A sheet for another run, or from anybody but the chooser, changes nothing. It goes through the same gate as every message (zod, and the sender's allowance). Nothing is sent back: the answer, or the game's own, arrives as the `comedyStage` outcome as it does now. Until the client sends it, the room answers on the desk's wait alone, as before.
+
 ## 4. Walls and furniture in shared places (interiors built per place; streets wait)
 
 **Built, 22 December.** Session A answered and the lead ruled: interiors may be enforced now, per place, behind a checked list. `apps/server/src/rooms/enforcedInteriors.ts` is that list. A place on it gets the flat's wall check and the flat's hold rule from `interiorAt(place)` and `buildObstacles`, the same data the client draws. On it today, ten places: the grocer, the social venue, the market hall, the club in the old baths, the hospital, hotel room 904, the lettings office, the landlord's house, the food court and the duplex's upper floor. Each passes two checks in `enforcedInteriors.test.ts`: every spot a body stands at is clear of the walls and reachable from every other, and a bot walks that tour through a real room, a body's width from the walls, there and back, without once being pulled back.

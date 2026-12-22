@@ -930,6 +930,20 @@ export const comedyChoiceIntentSchema = z.object({
 });
 export type ComedyChoiceIntent = z.infer<typeof comedyChoiceIntentSchema>;
 
+/**
+ * The player's choice sheet for a bit went up, or came down.
+ *
+ * While the sheet of the player a bit is waiting on is up, the room holds
+ * that bit's own timeout, for the reading time and no longer
+ * (`COMEDY_TUNING.choiceReadSeconds`), so the game does not answer for
+ * somebody who is still reading. Sent once when the sheet opens and once
+ * when it closes; anybody else's, and one for another run, changes nothing.
+ */
+export const comedySheetIntentSchema = z
+  .object({ runId: comedyRunIdSchema, open: z.boolean() })
+  .strict();
+export type ComedySheetIntent = z.infer<typeof comedySheetIntentSchema>;
+
 /** The beat names of the contract. A client skips a beat it does not know yet. */
 export const COMEDY_BEATS = [
   'move',
@@ -1028,6 +1042,8 @@ export const CLIENT_MESSAGE = {
   groupSend: 'groupSend',
   groupLeave: 'groupLeave',
   comedyChoice: 'comedyChoice',
+  /** `{ runId, open }`: the choice sheet for a bit is up, or down again. */
+  comedySheet: 'comedySheet',
 } as const;
 
 export const SERVER_MESSAGE = {

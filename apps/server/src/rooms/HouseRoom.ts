@@ -10,6 +10,7 @@
 import { CloseCode, Room, matchMaker, type Client } from '@colyseus/core';
 import type { z } from 'zod';
 import {
+  CHORES,
   COMEDY_BITS,
   FLAT_3B,
   HOLDS,
@@ -75,6 +76,7 @@ import {
   claimIntentSchema,
   releaseIntentSchema,
   type ClaimIntent,
+  type ChoreDone,
   type ClaimResult,
   type HoldEnded,
   SERVER_MESSAGE,
@@ -274,6 +276,17 @@ function iceServers(): IceServers {
  */
 const HARD_MESSAGES_PER_SECOND = 240;
 
+/** A chore a player is part-way through, as the room watches it. */
+interface WatchedChore {
+  readonly by: string;
+  readonly verb: string;
+  readonly objectId: string;
+  readonly choreId: string;
+  /** The room's sim minute at which it will have been held long enough. */
+  readonly until: number;
+  done: boolean;
+}
+
 /** What the gate does with a payload that is not the shape it should be. */
 type Invalid = (client: Client) => void;
 
@@ -352,6 +365,8 @@ export class HouseRoom extends Room<{ state: HouseState }> {
   #holds: Holds = NO_HOLDS;
   /** When each session last asked for a new hold, for the cooldown. */
   readonly #lastClaim = new Map<string, number>();
+  /** Chores being watched: a settled hold on a chore's thing, by slot. */
+  readonly #watched = new Map<string, WatchedChore>();
   readonly #pending = new Map<string, PendingInput>();
   readonly #budgets = new Map<string, Budget>();
   /**
@@ -1241,6 +1256,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
   #setHolds(next: Holds): void {
     if (next === this.#holds) return;
     this.#holds = next;
+    this.#watchChores(next);
     const shown = this.state.holds;
     for (const slot of [...shown.keys()]) {
       if (!next.has(slot)) shown.delete(slot);
@@ -1260,6 +1276,97 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       state.phase = hold.phase;
       shown.set(hold.slot, state);
     }
+  }
+
+  /**
+   * Which chore on the rota a hold is doing, and how long it takes, or null
+   * when holding that thing that way is not a chore.
+   */
+  protected choreOf(objectId: string, verb: string): { choreId: string; minutes: number } | null {
+    const object = FLAT_3B.objects.find((candidate) => candidate.id === objectId);
+    if (object === undefined) return null;
+    const def = interactionsForKind(object.kind).find((candidate) => candidate.verb === verb);
+    if (def?.chore !== true) return null;
+    const chore = CHORES.find((candidate) => candidate.interactionIds.includes(def.id));
+    return chore === undefined ? null : { choreId: chore.id, minutes: def.durationMinutes };
+  }
+
+  /** The room's sim time as one number of minutes, for measuring how long a hold has lasted. */
+  #simMinute(): number {
+    const now = this.#today();
+    return now.day * 1440 + now.minuteOfDay;
+  }
+
+  /**
+   * Keep the list of watched chores in step with the holds: a settled hold
+   * on a chore's thing starts a watch, and a hold that ends or changes hands
+   * ends it. The watch is of an unbroken hold, so letting go and taking the
+   * thing again starts the time again.
+   */
+  #watchChores(holds: Holds): void {
+    for (const [slot, watch] of this.#watched) {
+      const hold = holds.get(slot);
+      if (hold === undefined || hold.by !== watch.by || hold.verb !== watch.verb) {
+        this.#watched.delete(slot);
+      }
+    }
+    if (!this.isFlat) return;
+    for (const hold of holds.values()) {
+      if (hold.phase !== 'settled' || this.#watched.has(hold.slot)) continue;
+      const chore = this.choreOf(hold.objectId, hold.verb);
+      if (chore === null) continue;
+      this.#watched.set(hold.slot, {
+        by: hold.by,
+        verb: hold.verb,
+        objectId: hold.objectId,
+        choreId: chore.choreId,
+        until: this.#simMinute() + chore.minutes,
+        done: false,
+      });
+    }
+  }
+
+  /**
+   * Once a tick: a chore held for as long as it takes is done.
+   *
+   * The server watched it: the player held the thing, settled, without a
+   * break, for the chore's own duration on the room's clock. That is what
+   * the wage is paid for, once for that chore in this flat on this sim day,
+   * through the purse. The holder is told either way.
+   */
+  #finishChores(): void {
+    if (this.#watched.size === 0) return;
+    const minute = this.#simMinute();
+    for (const watch of this.#watched.values()) {
+      if (watch.done || minute < watch.until) continue;
+      watch.done = true;
+      void this.#payChore(watch);
+    }
+  }
+
+  async #payChore(watch: WatchedChore): Promise<void> {
+    const purseId = this.#purseIds.get(watch.by);
+    const day = this.#today().day;
+    let amountMinor = 0;
+    if (purseId !== undefined && this.#code !== null) {
+      try {
+        const entry = await this.#purse.seenChore(purseId, {
+          choreId: watch.choreId,
+          objectId: watch.objectId,
+          key: `${watch.choreId}:${this.#code}:day-${String(day)}`,
+        });
+        amountMinor = entry?.amountMinor ?? 0;
+      } catch (error) {
+        console.error('A watched chore could not be paid:', error);
+      }
+    }
+    const done: ChoreDone = {
+      objectId: watch.objectId,
+      choreId: watch.choreId,
+      paid: amountMinor > 0,
+      amountMinor,
+    };
+    this.clients.find((other) => other.sessionId === watch.by)?.send(HOLD_MESSAGE.choreDone, done);
   }
 
   /** Once a tick: let go of holds that ran out or were walked away from. */
@@ -2490,6 +2597,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     }
 
     this.#sweepHolds();
+    this.#finishChores();
     this.#dropFarCalls();
     this.#publishCalendar();
     this.#tickComedy();

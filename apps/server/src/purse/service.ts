@@ -18,6 +18,7 @@ import { STARTER_PURSE_RULES, credit, type PurseRules } from '@roomate/sim';
 import type {
   PurseAnswer,
   PurseClaimLocal,
+  PurseEntry,
   PurseGuest,
   PurseIntent,
   PurseView,
@@ -28,6 +29,8 @@ import type {
 } from '@roomate/shared';
 import {
   adopt,
+  balanceOf,
+  decideSeenChore,
   decideClaimLocal,
   decideIntent,
   decideTakeOff,
@@ -37,6 +40,7 @@ import {
   viewOf,
   type Decision,
   type PurseRecord,
+  type SeenChore,
 } from './ledger.js';
 import { beginSpin, revealSpin, spinState } from './spin.js';
 import { MemoryPurseStore, type PurseStore } from './store.js';
@@ -96,6 +100,7 @@ export class Purse {
   readonly #rules: PurseRules;
   readonly #now: () => number;
   readonly #claimOpen: boolean;
+  readonly #serverChores: boolean;
   /** The tail of each player's queue of decisions. */
   readonly #turns = new Map<string, Promise<void>>();
   readonly #listeners = new Set<Listener>();
@@ -106,17 +111,24 @@ export class Purse {
    * `claimOpen` switches on the one-time claim of a browser's old save. Off
    * unless said, so a server cannot take claims before the client can send
    * the whole save, wardrobe included.
+   *
+   * `serverChores` says who pays a chore's wage, and it is one or the other,
+   * never both. Off: the device asks (`earn`, type `chore`) and a chore the
+   * room watches is noted and not paid. On: the room pays what it watches,
+   * and the device's ask is refused. There is no setting in which one chore
+   * can be paid by both.
    */
   constructor(
     store: PurseStore,
     rules: PurseRules,
     now: () => number = Date.now,
-    options: { readonly claimOpen?: boolean } = {},
+    options: { readonly claimOpen?: boolean; readonly serverChores?: boolean } = {},
   ) {
     this.#store = store;
     this.#rules = rules;
     this.#now = now;
     this.#claimOpen = options.claimOpen ?? false;
+    this.#serverChores = options.serverChores ?? false;
   }
 
   #storeFor(playerId: string): PurseStore {
@@ -275,8 +287,28 @@ export class Purse {
     });
   }
 
+  /** Whether this purse pays chores the room watches, rather than ones the device reports. */
+  get paysSeenChores(): boolean {
+    return this.#serverChores;
+  }
+
   intent(playerId: string, intent: PurseIntent): Promise<PurseAnswer> {
-    return this.apply(playerId, (record) => decideIntent(record, intent, this.#rules, this.#now()));
+    return this.apply(playerId, (record) => {
+      // The other half of `serverChores`: when the room pays, the device cannot.
+      if (this.#serverChores && intent.kind === 'earn' && intent.what.type === 'chore') {
+        return { answer: { ok: false, code: 'unknown', balanceMinor: balanceOf(record) } };
+      }
+      return decideIntent(record, intent, this.#rules, this.#now());
+    });
+  }
+
+  /**
+   * A chore the room watched through. Pays the wage, once for its key, when
+   * this purse pays watched chores; otherwise pays nothing and says so.
+   */
+  seenChore(playerId: string, chore: SeenChore): Promise<PurseEntry | null> {
+    if (!this.#serverChores) return Promise.resolve(null);
+    return this.apply(playerId, (record) => decideSeenChore(record, chore, this.#now()));
   }
 
   claimLocal(playerId: string, claim: PurseClaimLocal): Promise<PurseAnswer> {

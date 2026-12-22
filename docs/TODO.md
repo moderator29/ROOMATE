@@ -35,7 +35,10 @@ Priority B, connected lifestyle systems:
   - [ ] Migration that drops the old wallet functions, after commerce deletes the client files that call them
   - [ ] The door reads `worn` from the purse; proposal for walls and furniture in shared places
   - [x] Two processes on this machine behind `REDIS_URL` (off), measured (`SCALE-PLAN.md` 3a); shared-place proposal in `backend-contract.md`
-  - [ ] Purse announcements tested across two real processes; a drain before deploy
+  - [x] Chores the room watches, paid once per chore per sim day behind `PURSE_SERVER_CHORES` (off); one payer by construction (`choreRoom.test.ts`)
+  - [x] Flaky-socket suite: dropped mid-purchase, mid-sit, mid-gift, inside and outside the grace (`flakyRoom.test.ts`)
+  - [ ] Purse announcements tested across two real processes; a drain before shutdown; a dead process releasing rooms and holds; the `/health` player count
+  - [ ] Interiors enforced per place behind a checked list, held and riding bodies exempt; elbow room in the hold rule (after merging `d21-bodies`)
 
 Priority C, the world:
 

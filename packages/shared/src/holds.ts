@@ -141,10 +141,28 @@ export const holdSchema = z.object({
 });
 export type HoldView = z.infer<typeof holdSchema>;
 
+/**
+ * Sent to the holder alone when the room has watched a chore through: they
+ * held the chore's thing, settled, for as long as the chore takes.
+ *
+ * `paid` says whether the server put the wage in their purse for it. It is
+ * false when this server leaves chore pay to the device, and when that chore
+ * was already paid today. `amountMinor` is what was paid, or 0.
+ */
+export const choreDoneSchema = z.object({
+  objectId: z.string(),
+  /** Which chore on the rota: `dishes`, `bins`, `surfaces`, `laundry`. */
+  choreId: z.string(),
+  paid: z.boolean(),
+  amountMinor: z.number().int().nonnegative(),
+});
+export type ChoreDone = z.infer<typeof choreDoneSchema>;
+
 /** Message names for the above. */
 export const HOLD_MESSAGE = {
   claim: 'claim',
   release: 'release',
   claimResult: 'claimResult',
   holdEnded: 'holdEnded',
+  choreDone: 'choreDone',
 } as const;

@@ -370,6 +370,9 @@ const identity = new CoinDesk(supabaseLinkFrom(process.env));
  */
 const purse = new Purse(purseStore(), STARTER_PURSE_RULES, Date.now, {
   claimOpen: process.env['PURSE_CLAIM_OPEN'] === '1',
+  // `PURSE_SERVER_CHORES=1`: the room pays the chores it watches and the
+  // device's own ask is refused. Off: the device asks, as it does today.
+  serverChores: process.env['PURSE_SERVER_CHORES'] === '1',
 });
 // The rooms spend the same purse the routes do.
 setSharedPurse(purse);

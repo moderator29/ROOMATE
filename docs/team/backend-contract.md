@@ -70,7 +70,42 @@ The server also lets go when the holder leaves the room, when they walk more tha
 
 Moved to `docs/team/purse-contract.md`, the one page for money, owned things and clothes.
 
-## 3. Proposal: walls and furniture in shared places (not built; needs session A's yes)
+## 3. Chores the room watches (built on the server; `motion` sends the holds)
+
+A chore's wage is paid for a chore the server saw done. It sees one thing: a hold.
+
+**The rule.** A player holds a chore's thing, with the chore's verb, `settled`, without a break, for the chore's own duration on the room's clock. At that moment the chore is done. Nothing else counts and nothing else is needed: no "I finished" message exists.
+
+| Chore (`CHORES`) | Thing (kind)                                             | Verb   | Sim minutes          |
+| ---------------- | -------------------------------------------------------- | ------ | -------------------- |
+| `dishes`         | sink                                                     | `wash` | 20                   |
+| `bins`           | bin-bag                                                  | `tidy` | 15                   |
+| `surfaces`       | coffee-table, counter, sideboard, cupboard               | `tidy` | 25                   |
+| `laundry`        | washer `wash` 60, drying-rack `dry` 50, basket `fold` 20 |        | any one of the three |
+
+The table is read from content, not typed into the server: an interaction marked `chore: true` whose id is in a `CHORES` entry's `interactionIds`, for `durationMinutes`.
+
+**What the action system does:** exactly the hold contract in section 1. `claim` the thing with the chore's verb when the player picks it, `claim` again on arrival, again every 15 seconds while the animation plays, `release` when it ends or is interrupted. Keep the hold for at least the interaction's `durationMinutes` of sim time. If the hold breaks (released, walked away, lapsed, dropped past its grace) the watch starts again from nothing on the next settled hold.
+
+**What comes back,** to the holder alone, the moment the duration is reached, without releasing: `choreDone { objectId, choreId, paid, amountMinor }`.
+
+- `paid: true`: the server put the chore wage (`PURSE.choreWage`) in the purse. The `purse` message follows with the new balance and a ledger line of type `chore` whose label names the chore and the thing it was done at.
+- `paid: false`: watched, not paid. Either this server leaves chore pay to the device (below), or that chore was already paid in this flat this sim day.
+
+**Once per chore per sim day,** per flat, per player. Doing the dishes twice in a day is watched twice and paid once.
+
+**Who pays: one switch, never both.** `PURSE_SERVER_CHORES` on the server.
+
+| Switch      | A chore the room watches              | The device's own ask (`purseIntent` earn, type `chore`) |
+| ----------- | ------------------------------------- | ------------------------------------------------------- |
+| off (today) | noted, `choreDone` with `paid: false` | pays, as it does now                                    |
+| on          | pays                                  | refused with `unknown`                                  |
+
+There is no setting in which both pay; `choreRoom.test.ts` holds that. The switch goes on when the action system sends holds for chores, and the client then stops sending the earn intent for chores and shows the wage from `choreDone`.
+
+**Not covered, and said plainly:** the household jar's reward (`CHORES[].reward`), cleanliness and needs are still worked out on the device. A player who holds the sink for 20 sim minutes without drawing the animation is paid: the server watches the hold, not the washing. Chores outside the rota (`sweep-floor`, `fridge-purge`) are watched by nobody.
+
+## 4. Proposal: walls and furniture in shared places (not built; needs session A's yes)
 
 **The gap.** In a flat the server holds the flat's walls and furniture, so a pose cannot pass through a wall and a claim is checked for distance and seat count. In a shared place it holds neither: a rewritten client can walk through buildings, and a hold is one holder to a named seat with no check that the seat exists or that the player is near it.
 

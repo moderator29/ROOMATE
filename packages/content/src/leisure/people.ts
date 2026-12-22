@@ -174,7 +174,7 @@ export const OVERNIGHT_STAFF: readonly StaffDef[] = [
     place: OVERNIGHT_ROOF,
     name: 'Moss',
     role: 'Pool',
-    model: 'gymbro',
+    model: 'caretaker',
     x: 20.6,
     z: 5.35,
     facing: 0,
@@ -231,7 +231,7 @@ export const OVERNIGHT_GUESTS: readonly GuestSlotDef[] = [
   {
     id: 'g-lounge-chair-a1',
     area: 'lounge',
-    model: 'nightowl',
+    model: 'banker',
     spot: { kind: 'seat', objectId: 'overnight-cafe-chair-a1', seat: 0 },
   },
   {
@@ -257,11 +257,11 @@ export const OVERNIGHT_GUESTS: readonly GuestSlotDef[] = [
   ...[0, 2, 4, 1, 3].map((i, n): GuestSlotDef => ({
     id: `g-lounger-south-${String(i)}`,
     area: 'loungers',
-    model: (['influencer', 'boss', 'student', 'musician', 'nightowl'] as const)[n] ?? 'boss',
+    model: (['influencer', 'boss', 'student', 'musician', 'nurse'] as const)[n] ?? 'boss',
     spot: { kind: 'seat', objectId: `overnight-lounger-south-${String(i)}`, seat: 0 },
   })),
   ...[
-    { x: 11.0, z: POOL_TOP + 1.3, facing: 70, model: 'gymbro' as const },
+    { x: 11.0, z: POOL_TOP + 1.3, facing: 70, model: 'caretaker' as const },
     { x: 15.2, z: POOL_TOP + 2.6, facing: -110, model: 'rider' as const },
     { x: 13.0, z: POOL_TOP + 3.4, facing: 160, model: 'techbro' as const },
     { x: 17.2, z: POOL_TOP + 1.2, facing: -30, model: 'student' as const },
@@ -283,7 +283,7 @@ export const OVERNIGHT_GUESTS: readonly GuestSlotDef[] = [
   ...[0, 2, 1].map((i, n): GuestSlotDef => ({
     id: `g-bar-stool-${String(i)}`,
     area: 'bar',
-    model: (['nightowl', 'techbro', 'boss'] as const)[n] ?? 'nightowl',
+    model: (['server', 'techbro', 'boss'] as const)[n] ?? 'server',
     spot: { kind: 'seat', objectId: `overnight-bar-stool-${String(i)}`, seat: 0 },
   })),
   {

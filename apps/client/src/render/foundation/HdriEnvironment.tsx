@@ -80,7 +80,7 @@ export function HdriEnvironment({
     let live = true;
     // On mobile (≤1024px), force 256 resolution even for backgrounds to save bandwidth
     const isMobile = typeof window !== 'undefined' && window.innerWidth <= 1024;
-    const size = isMobile ? '256' : (background ? '1k' : '256');
+    const size = isMobile ? '256' : background ? '1k' : '256';
     loadSky(gl, hdri, size)
       .then((loaded) => {
         if (live) setSky(loaded);

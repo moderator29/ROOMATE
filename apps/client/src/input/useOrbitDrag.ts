@@ -5,7 +5,8 @@
  */
 
 import { useEffect, useRef } from 'react';
-import { isDrag, orbitBy, type Orbit } from './orbitGesture.ts';
+import { isDrag, orbitBy, playerTurn, type Orbit } from './orbitGesture.ts';
+import { onRest } from './lifecycle.ts';
 
 export function useOrbitDrag(
   element: HTMLElement | null,
@@ -36,6 +37,7 @@ export function useOrbitDrag(
       if (!dragging && !isDrag(dx, dy)) return;
       dragging = true;
       const next = orbitBy(start, dx, dy, range());
+      playerTurn.degrees += next.yaw - state.yaw;
       state.yaw = next.yaw;
       state.tilt = next.tilt;
       state.movedAt = performance.now();
@@ -48,12 +50,19 @@ export function useOrbitDrag(
       if (left !== undefined) start = { ...left, yaw: state.yaw, tilt: state.tilt };
     };
 
+    /* Any end the canvas was not told about: no finger is turning the camera. */
+    const stopRest = onRest(() => {
+      down.clear();
+      dragging = false;
+    });
+
     element.addEventListener('pointerdown', onDown);
     element.addEventListener('pointermove', onMove);
     element.addEventListener('pointerup', onUp);
     element.addEventListener('pointercancel', onUp);
     element.addEventListener('pointerleave', onUp);
     return () => {
+      stopRest();
       element.removeEventListener('pointerdown', onDown);
       element.removeEventListener('pointermove', onMove);
       element.removeEventListener('pointerup', onUp);

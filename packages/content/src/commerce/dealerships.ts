@@ -57,9 +57,9 @@ export interface Showroom {
   readonly arrival: { readonly x: number; readonly z: number; readonly facing: number };
 }
 
-const SEAT_Y = 0.44;
+const SEAT_Y = 0.49;
 /** A sofa cushion's top, as the sofa prop draws it (`KIND_POINTS.sofa`). */
-const SOFA_SEAT_Y = 0.52;
+const SOFA_SEAT_Y = 0.45;
 
 function piece(
   room: string,

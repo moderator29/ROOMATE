@@ -53,7 +53,7 @@ export function GullBeach({
   wakesRef,
 }: GullBeachProps): React.JSX.Element {
   const lamps = useMemo(harbourLamps, []);
-  const layout = useMemo(() => beachLayout(detail.rentalShare), [detail.rentalShare]);
+  const layout = useMemo(beachLayout, []);
   const people = useMemo(
     () => beachPeople(layout, detail.peopleShare),
     [layout, detail.peopleShare],
@@ -88,7 +88,7 @@ export function GullBeach({
         <BeachSteps />
         <BeachBar />
         <LifeguardTower />
-        <BeachFurniture layout={layout} />
+        <BeachFurniture layout={layout} lean={detail.leanFurniture} />
       </MergeLocal>
       <BeachDetails layout={layout} smallThings={detail.smallThings} />
       <Crowd

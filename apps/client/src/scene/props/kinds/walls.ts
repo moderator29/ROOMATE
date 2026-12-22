@@ -287,7 +287,7 @@ function numberPlate(o: InteriorObjectDef, swings: PartExtra): Part[] {
   const { width: w, height: h } = o;
   const y = h * 0.76;
   const characters = [...plate];
-  const span = PLATE_CELL * 4;
+  const span = PLATE_CELL * 4.5;
   /*
    * On both faces, because a door leaf does not say which way it was hung.
    * The landing doors are laid out along the wall and turned a quarter, so

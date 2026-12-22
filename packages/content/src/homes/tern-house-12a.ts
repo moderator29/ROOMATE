@@ -406,7 +406,7 @@ export const TERN_HOUSE_12A: InteriorDef = {
       solid: true,
       verbs: ['use'],
       interactAt: { x: 2.55, z: 1.55, facing: 180 },
-      restAt: [{ x: 2.57, z: 2.3, surfaceY: 0.46, facing: 90, pose: 'sit' }],
+      restAt: [{ x: 2.57, z: 2.3, surfaceY: 0.49, facing: 90, pose: 'sit' }],
     },
     {
       id: 'dining-chair-east',
@@ -421,7 +421,7 @@ export const TERN_HOUSE_12A: InteriorDef = {
       solid: true,
       verbs: ['use'],
       interactAt: { x: 4.05, z: 1.55, facing: 180 },
-      restAt: [{ x: 4.03, z: 2.3, surfaceY: 0.46, facing: 270, pose: 'sit' }],
+      restAt: [{ x: 4.03, z: 2.3, surfaceY: 0.49, facing: 270, pose: 'sit' }],
     },
     {
       id: 'fruit-table',
@@ -467,10 +467,10 @@ export const TERN_HOUSE_12A: InteriorDef = {
       verbs: ['use'],
       interactAt: { x: 3.3, z: 3.3, facing: 135 },
       restAt: [
-        { x: 3.99, z: 4.15, surfaceY: 0.52, facing: 270, pose: 'sit' },
-        { x: 3.99, z: 5.05, surfaceY: 0.52, facing: 270, pose: 'sit' },
+        { x: 3.99, z: 4.15, surfaceY: 0.43, facing: 270, pose: 'sit' },
+        { x: 3.99, z: 5.05, surfaceY: 0.43, facing: 270, pose: 'sit' },
         // The nap, head on the far arm, as `KIND_POINTS.sofa` lays it.
-        { x: 3.99, z: 5.4, surfaceY: 0.52, facing: 180, pose: 'lie' },
+        { x: 3.99, z: 5.4, surfaceY: 0.43, facing: 180, pose: 'lie', pillowM: 0.19 },
       ],
     },
     {
@@ -643,7 +643,7 @@ export const TERN_HOUSE_12A: InteriorDef = {
       solid: true,
       verbs: ['use'],
       interactAt: { x: 6.25, z: 2.65, facing: 180 },
-      restAt: [{ x: 6.25, z: 0.53, surfaceY: 0.56, facing: 0, pose: 'lie' }],
+      restAt: [{ x: 6.25, z: 0.53, surfaceY: 0.56, facing: 0, pose: 'lie', pillowM: 0.13 }],
     },
     {
       id: 'bedside-west',

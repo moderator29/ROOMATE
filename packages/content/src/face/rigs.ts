@@ -297,7 +297,12 @@ export const FACE_DRAW = {
    */
   browAboveFrame: 0.04,
   browLensSpan: 1.05,
-  /** Brows drawn in this when the fur under them is too close to their own colour. */
+  /**
+   * The least a brow's value stands off the fur under it, 0 to 1 as the eye
+   * sees it: darker, or a touch lighter where the fur is near black already.
+   */
+  browStep: 0.09,
+  /** The soft edge round a brow: light on pale fur, dark on dark. Never the brow itself. */
   browLight: 0xe9dfd0,
   browDark: 0x1a1412,
   /** How much lighter than the mask a closing lid is drawn, so the lid reads on a dark mask. */

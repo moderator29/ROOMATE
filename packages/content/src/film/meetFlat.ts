@@ -440,7 +440,7 @@ export const MORNING_LAPSE = { from: LAPSE, to: GIVES_UP - 0.4 } as const;
 
 /* ------------------------------------------------------------ evening */
 
-const BILLS_SPOT: PlanPoint = [4.2, 2.95];
+const BILLS_SPOT: PlanPoint = [4.2, 2.85];
 const GYM_SIDE: PlanPoint = [2.85, 3.55];
 const BOSS_SIDE: PlanPoint = [5.55, 3.55];
 
@@ -483,7 +483,7 @@ const EVENING_BILL: readonly Blocking[] = [
     expression: 'frustrated',
   },
   { from: HUG_LINE, to: HUG, at: BILLS_SPOT, facing: 0, clip: 'talk', expression: 'embarrassed' },
-  { from: HUG, to: EVENING_END, at: [4.2, 3.0], facing: 0, clip: 'hug', expression: 'happy' },
+  { from: HUG, to: EVENING_END, at: [4.2, 2.7], facing: 180, clip: 'hug', expression: 'happy' },
 ];
 
 const EVENING_GYM: readonly Blocking[] = [
@@ -500,7 +500,7 @@ const EVENING_GYM: readonly Blocking[] = [
   {
     from: HUG,
     to: EVENING_END,
-    at: [3.75, 3.35],
+    at: [3.35, 2.85],
     look: 'billpayer',
     clip: 'hug',
     expression: 'happy',
@@ -521,7 +521,7 @@ const EVENING_OWL: readonly Blocking[] = [
   {
     from: HUG,
     to: EVENING_END,
-    at: [4.6, 3.4],
+    at: [4.65, 3.4],
     look: 'billpayer',
     clip: 'hug',
     expression: 'happy',
@@ -553,7 +553,7 @@ const EVENING_FREELOADER: readonly Blocking[] = [
   {
     from: HUG,
     to: CAT_SPOT + 0.6,
-    at: [3.95, 3.45],
+    at: [3.8, 3.4],
     look: 'billpayer',
     clip: 'hug',
     expression: 'happy',
@@ -581,7 +581,7 @@ const EVENING_BOSS: readonly Blocking[] = [
   {
     from: HUG,
     to: EVENING_END,
-    at: [4.85, 3.3],
+    at: [5.1, 2.85],
     look: 'billpayer',
     clip: 'hug',
     expression: 'happy',

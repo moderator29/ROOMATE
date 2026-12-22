@@ -1,17 +1,27 @@
 /**
  * One movement intent, however the player expressed it.
  *
- * Touch is the main input (CLAUDE.md section 3), so the joystick feeds this
- * directly; the keyboard is added on top for desktop. Nothing here depends on
- * hover. The vector is camera-relative: the raccoon walks the way the stick
- * points on screen, which is the only thing that feels right with a fixed
- * three-quarter camera.
+ * Touch is the main input (CLAUDE.md section 3), so the thumb stick feeds
+ * this directly; a gamepad and the keyboard are read beside it for a desk.
+ * Nothing here depends on hover. The vector is camera-relative: the raccoon
+ * walks the way the stick points on screen.
+ *
+ * One device drives at a time, in this order: a thumb on the glass, then a
+ * gamepad stick out of its dead zone, then the keys. Each is its own small
+ * machine (`stick.ts`, `gamepad.ts`, `keys.ts`) and every one of them is
+ * put back to rest from one place (`lifecycle.ts`).
  */
 
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { cameraView } from '../scene/cameraView.ts';
 import type { MoveInput } from '@roomate/sim';
 import { isTyping } from './typing.ts';
+import { KeyMachine } from './keys.ts';
+import { PadMachine, type PadSnapshot } from './gamepad.ts';
+import { STICK_REST, type StickVector } from './stick.ts';
+import { inputSuspended, installInputLifecycle, onRest } from './lifecycle.ts';
+import { playerTurn } from './orbitGesture.ts';
+import { driveNow, type InputDevice } from './drive.ts';
 
 /*
  * The screen is not the world.
@@ -27,7 +37,7 @@ import { isTyping } from './typing.ts';
  * Screen up is away from the camera. At 45 degrees the camera is to the
  * south-east, so away from it is north-west: a rotation by minus the yaw.
  */
-function toWorld(x: number, z: number, yawDegrees: number): { x: number; z: number } {
+export function toWorld(x: number, z: number, yawDegrees: number): { x: number; z: number } {
   const yaw = (yawDegrees * Math.PI) / 180;
   const cos = Math.cos(yaw);
   const sin = Math.sin(yaw);
@@ -50,10 +60,21 @@ const REAIM_RADIANS = Math.PI / 5;
  * the screen, he spun on the spot. So the bearing is taken when a direction
  * is first held and kept until it is let go, or until the player points
  * somewhere clearly new — the way every third-person game holds a stick.
+ *
+ * A turn the player makes with his own hand is the exception: he is
+ * looking at the screen as he drags it, and "up" has to stay up the screen.
+ * The held bearing follows his drag degree for degree, and follows nothing
+ * the camera does by itself.
  */
-class HeldBasis {
+export class HeldBasis {
   private yaw: number | null = null;
   private angle = 0;
+  private turn = 0;
+
+  constructor(
+    private readonly cameraYaw: () => number = () => cameraView.yaw,
+    private readonly handTurn: () => number = () => playerTurn.degrees,
+  ) {}
 
   worldOf(x: number, z: number, run: boolean): MoveInput {
     if (x === 0 && z === 0) {
@@ -62,25 +83,18 @@ class HeldBasis {
     }
     const angle = Math.atan2(x, z);
     const swing = Math.abs(((angle - this.angle + 3 * Math.PI) % (2 * Math.PI)) - Math.PI);
+    const turn = this.handTurn();
     if (this.yaw === null || swing > REAIM_RADIANS) {
-      this.yaw = cameraView.yaw;
+      this.yaw = this.cameraYaw();
       this.angle = angle;
+    } else {
+      this.yaw += turn - this.turn;
     }
+    this.turn = turn;
     const world = toWorld(x, z, this.yaw);
     return { x: world.x, z: world.z, run };
   }
 }
-
-const KEY_VECTORS: Record<string, readonly [number, number]> = {
-  KeyW: [0, -1],
-  ArrowUp: [0, -1],
-  KeyS: [0, 1],
-  ArrowDown: [0, 1],
-  KeyA: [-1, 0],
-  ArrowLeft: [-1, 0],
-  KeyD: [1, 0],
-  ArrowRight: [1, 0],
-};
 
 export interface InputSource {
   /** Reads the current intent. Called once a frame, never triggers a render. */
@@ -89,71 +103,79 @@ export interface InputSource {
   readonly setStick: (x: number, z: number, run: boolean) => void;
 }
 
+/** The pads the browser has, or none where it has no such thing. */
+function pads(): readonly (PadSnapshot | null)[] {
+  if (typeof navigator === 'undefined' || typeof navigator.getGamepads !== 'function') return [];
+  return navigator.getGamepads();
+}
+
+/**
+ * The player's intent in screen space, from whichever device is driving,
+ * and which one that was. Pure but for the three machines handed in.
+ */
+export function pickDevice(
+  suspended: boolean,
+  stick: StickVector,
+  pad: StickVector,
+  keys: StickVector,
+): { readonly vector: StickVector; readonly device: InputDevice } {
+  if (suspended) return { vector: STICK_REST, device: 'none' };
+  if (stick.x !== 0 || stick.z !== 0) return { vector: stick, device: 'stick' };
+  if (pad.x !== 0 || pad.z !== 0) return { vector: pad, device: 'gamepad' };
+  if (keys.x !== 0 || keys.z !== 0) return { vector: keys, device: 'keys' };
+  return { vector: STICK_REST, device: 'none' };
+}
+
 export function useInput(): InputSource {
-  const keys = useRef(new Set<string>());
-  const shift = useRef(false);
+  const keys = useMemo(() => new KeyMachine(), []);
+  const pad = useMemo(() => new PadMachine(), []);
   /* Screen space, as the thumb pushed it; turned into the world on read. */
-  const stick = useRef<MoveInput>({ x: 0, z: 0, run: false });
+  const stick = useRef<StickVector>(STICK_REST);
   const basis = useRef(new HeldBasis());
 
   useEffect(() => {
     const down = (e: KeyboardEvent): void => {
       // A name or a chat line keeps its letters: W, A, S and D are words there.
-      if (isTyping(e.target)) return;
-      if (e.code in KEY_VECTORS) {
-        keys.current.add(e.code);
-        // Arrow keys scroll the page otherwise, and the game screen never
-        // scrolls.
-        e.preventDefault();
-      }
-      if (e.key === 'Shift') shift.current = true;
+      // Arrow keys scroll the page otherwise, and the game screen never scrolls.
+      if (keys.press(e, isTyping(e.target) || inputSuspended())) e.preventDefault();
     };
     const up = (e: KeyboardEvent): void => {
-      keys.current.delete(e.code);
-      if (e.key === 'Shift') shift.current = false;
+      keys.release(e);
     };
-    // A tab switch never leaves a key stuck down.
-    const clear = (): void => {
-      keys.current.clear();
-      shift.current = false;
-    };
+    const uninstall = installInputLifecycle(window, document);
+    const stopRest = onRest((reason) => {
+      /* The joystick lets go of its own hold; this is the value it left here. */
+      if (reason !== 'fingers-up') {
+        stick.current = STICK_REST;
+        keys.clear();
+        pad.reset();
+      }
+    });
 
     window.addEventListener('keydown', down);
     window.addEventListener('keyup', up);
-    window.addEventListener('blur', clear);
-    document.addEventListener('visibilitychange', clear);
     return () => {
       window.removeEventListener('keydown', down);
       window.removeEventListener('keyup', up);
-      window.removeEventListener('blur', clear);
-      document.removeEventListener('visibilitychange', clear);
+      stopRest();
+      uninstall();
     };
-  }, []);
+  }, [keys, pad]);
 
   const setStick = useCallback((x: number, z: number, run: boolean): void => {
-    stick.current = { x, z, run };
+    stick.current = x === 0 && z === 0 ? STICK_REST : { x, z, run };
   }, []);
 
   const read = useCallback((): MoveInput => {
-    // The stick wins while it is held: a player with a thumb down is not also
-    // on the keyboard.
-    const held = stick.current;
-    if (held.x !== 0 || held.z !== 0) return basis.current.worldOf(held.x, held.z, held.run);
-
-    let x = 0;
-    let z = 0;
-    for (const code of keys.current) {
-      const v = KEY_VECTORS[code];
-      if (v) {
-        x += v[0];
-        z += v[1];
-      }
-    }
-    const length = Math.hypot(x, z);
-    if (length === 0) return basis.current.worldOf(0, 0, false);
-    // Diagonals must not be faster than the cardinals.
-    return basis.current.worldOf(x / length, z / length, shift.current);
-  }, []);
+    const suspended = inputSuspended();
+    /* A pad is read every frame even when something else drives, so it
+       notices its own stick coming back to rest. */
+    const padMove = suspended ? STICK_REST : pad.read(pads()).move;
+    if (suspended) pad.reset();
+    const { vector, device } = pickDevice(suspended, stick.current, padMove, keys.vector);
+    driveNow.device = device;
+    return basis.current.worldOf(vector.x, vector.z, vector.run);
+  }, [keys, pad]);
 
   return { read, setStick };
 }

@@ -667,8 +667,9 @@ function measureMouth(
     const mesh = child as SkinnedMesh;
     const position = mesh.geometry.getAttribute('position');
     if (position === undefined) return;
+    rootInverse.copy(root.matrixWorld).invert();
     for (let i = 0; i < position.count; i += 1) {
-      intoRoot(root, mesh.getVertexPosition(i, v).applyMatrix4(mesh.matrixWorld));
+      mesh.getVertexPosition(i, v).applyMatrix4(mesh.matrixWorld).applyMatrix4(rootInverse);
       if (Math.abs(v.x - skull.x) * metres > MOUTH_HALF_WIDTH_M) continue;
       const up = (v.y - skull.y) * metres;
       if (up < -MOUTH_BELOW_SKULL_M || up > MOUTH_ABOVE_SKULL_M) continue;
@@ -684,39 +685,45 @@ function measureMouth(
 
 const swing = new Quaternion();
 const shinWorld = new Quaternion();
-const footWorld = new Quaternion();
 const parentWorld = new Quaternion();
 const sideways = new Vector3();
 const LEVEL_UP = new Vector3(0, 1, 0);
 
-/** The lowest of these joints, in the model's own space. */
+/**
+ * The lowest of these joints, in the model's own space, as the world
+ * matrices stand: whoever moved a bone has brought them up to date.
+ */
 function lowestOf(root: Object3D, joints: readonly Object3D[]): number {
-  root.updateMatrixWorld(true);
-  return Math.min(...joints.map((joint) => intoRoot(root, joint.getWorldPosition(at)).y));
+  rootInverse.copy(root.matrixWorld).invert();
+  let lowest = Infinity;
+  for (const joint of joints)
+    lowest = Math.min(
+      lowest,
+      at.setFromMatrixPosition(joint.matrixWorld).applyMatrix4(rootInverse).y,
+    );
+  return lowest;
 }
 
 /**
- * Swings one shin forward about the knee by `angle` (radians) from its
- * local rotation `shinLocal`, the foot kept level as it was.
+ * One shin's swing about the knee, from the turns the clip gives it. They
+ * are read once: the fit tries nineteen angles on every frame of every
+ * seated clip, and going back over the whole skeleton for each held the
+ * page up for the best part of a second a raccoon.
  */
-function swingShin(
-  leg: SeatLeg,
-  shinLocal: Quaternion,
-  footLocal: Quaternion,
-  angle: number,
-): void {
-  leg.shin.quaternion.copy(shinLocal);
-  leg.foot.quaternion.copy(footLocal);
-  leg.shin.updateWorldMatrix(true, true);
-  leg.foot.getWorldQuaternion(footWorld);
-  leg.shin.getWorldQuaternion(shinWorld);
-  const parent = leg.shin.parent;
-  if (parent === null) return;
-  parent.getWorldQuaternion(parentWorld);
-  swing.setFromAxisAngle(sideways, angle);
-  shinWorld.premultiply(swing);
-  leg.shin.quaternion.copy(parentWorld.invert().multiply(shinWorld));
-  leg.foot.quaternion.copy(shinWorld.clone().invert().multiply(footWorld));
+function shinSwing(leg: SeatLeg): (angle: number) => void {
+  const { shin, foot } = leg;
+  const footFrom = foot.getWorldQuaternion(new Quaternion());
+  const shinFrom = shin.getWorldQuaternion(new Quaternion());
+  const intoParent = new Quaternion();
+  shin.parent?.getWorldQuaternion(intoParent).invert();
+  /** Swings the shin forward by `angle` radians, the foot kept level as it was. */
+  return (angle) => {
+    swing.setFromAxisAngle(sideways, angle);
+    shinWorld.copy(shinFrom).premultiply(swing);
+    shin.quaternion.copy(intoParent).multiply(shinWorld);
+    foot.quaternion.copy(shinWorld).invert().multiply(footFrom);
+    shin.updateWorldMatrix(false, true);
+  };
 }
 
 /**
@@ -766,23 +773,23 @@ function fitSeat(
     parent.worldToLocal(target);
     hips.bone.position.add(target.sub(now));
     values.set([hips.bone.position.x, hips.bone.position.y, hips.bone.position.z], f * 3);
+    hips.bone.updateWorldMatrix(false, true);
     for (const leg of seat.legs) {
       const shinTrack = byPart.get(leg.shinPart);
       const footTrack = byPart.get(leg.footPart);
       if (shinTrack === undefined || footTrack === undefined || leg.contacts.length === 0) continue;
       if (lowestOf(root, leg.contacts) >= seat.contactFloor) continue;
-      const shinLocal = leg.shin.quaternion.clone();
-      const footLocal = leg.foot.quaternion.clone();
+      const swingTo = shinSwing(leg);
       /* Bisect the swing: through the floor at nought, clear of it at the far end. */
       let low = 0;
       let high = SHIN_SWING_MAX;
       for (let i = 0; i < 18; i += 1) {
         const mid = (low + high) / 2;
-        swingShin(leg, shinLocal, footLocal, mid);
+        swingTo(mid);
         if (lowestOf(root, leg.contacts) < seat.contactFloor) low = mid;
         else high = mid;
       }
-      swingShin(leg, shinLocal, footLocal, high);
+      swingTo(high);
       const s = leg.shin.quaternion;
       const t = leg.foot.quaternion;
       shinTrack.values.set([s.x, s.y, s.z, s.w], f * 4);

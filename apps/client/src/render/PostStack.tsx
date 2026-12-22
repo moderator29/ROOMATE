@@ -56,13 +56,14 @@ export function PostStack({ settings, lut, sky }: PostStackProps): null {
   const camera = useThree((state) => state.camera);
   const size = useThree((state) => state.size);
 
+  const { postSamples, ambientOcclusion, bloom, edgeFilter } = settings;
   const composer = useMemo(() => {
     const made = new EffectComposer(gl, {
       frameBufferType: HalfFloatType,
-      multisampling: Math.min(settings.postSamples, gl.capabilities.maxSamples),
+      multisampling: Math.min(postSamples, gl.capabilities.maxSamples),
     });
     made.addPass(new RenderPass(scene, camera));
-    if (settings.ambientOcclusion) {
+    if (ambientOcclusion) {
       const ao = new N8AOPostPass(scene, camera);
       ao.configuration.aoRadius = POST_FX.aoRadius;
       ao.configuration.intensity = POST_FX.aoIntensity;
@@ -75,7 +76,7 @@ export function PostStack({ settings, lut, sky }: PostStackProps): null {
     }
     const effects = [
       ...(sky ?? []),
-      ...(settings.bloom
+      ...(bloom
         ? [
             new BloomEffect({
               luminanceThreshold: POST_FX.bloomThreshold,
@@ -96,11 +97,11 @@ export function PostStack({ settings, lut, sky }: PostStackProps): null {
         darkness: POST_FX.vignetteDarkness,
         offset: POST_FX.vignetteOffset,
       }),
-      new SMAAEffect({ preset: SMAAPreset.MEDIUM }),
+      ...(edgeFilter ? [new SMAAEffect({ preset: SMAAPreset.MEDIUM })] : []),
     ];
     made.addPass(new EffectPass(camera, ...effects));
     return made;
-  }, [gl, scene, camera, settings, lut, sky]);
+  }, [gl, scene, camera, postSamples, ambientOcclusion, bloom, edgeFilter, lut, sky]);
 
   /* The stack is sized here, not when it is built: a resize resizes it
      rather than rebuilding every pass. */

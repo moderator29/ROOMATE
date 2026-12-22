@@ -627,6 +627,39 @@ export const water = bottle(
   ['water', 0.074, 0.114],
 );
 
+/** A tall box left standing open: two flaps up, the bag inside pulled about. */
+export const cereal: FoodMaker = (fine) => {
+  const [w, h, d] = [0.19, 0.27, 0.062];
+  const [red, card, wall] = ['#e8542f', '#cbb48c', 0.003];
+  const flap = (side: 1 | -1): BufferGeometry =>
+    bevelled([w - 0.004, 0.042, 0.0016], 0.0005, [0, 0.021, 0], false)
+      .rotateX(side * 0.62)
+      .translate(0, h - 0.001, (side * d) / 2 - side * 0.001);
+  const end = (side: 1 | -1): BufferGeometry =>
+    bevelled([0.0016, 0.03, d - 0.006], 0.0005, [0, 0.015, 0], false)
+      .rotateZ(-side * 1.1)
+      .translate((side * w) / 2 - side * 0.001, h - 0.001, 0);
+  const front = d / 2 + 0.0006;
+  return [
+    matte(red, bevelled([w, h - 0.012, d], 0.003, [0, (h - 0.012) / 2, 0], fine)),
+    ...([1, -1] as const).flatMap((side) => [
+      matte(
+        red,
+        bevelled([w, 0.014, wall], 0.001, [0, h - 0.007, side * (d / 2 - wall / 2)], false),
+      ),
+      matte(
+        red,
+        bevelled([wall, 0.014, d], 0.001, [side * (w / 2 - wall / 2), h - 0.007, 0], false),
+      ),
+      matte(card, flap(side)),
+      matte(card, end(side)),
+    ]),
+    matte('#eef0ec', bevelled([w - 0.03, 0.02, d - 0.024], 0.004, [0.004, h - 0.004, 0], fine)),
+    print('cereal', flat(w - 0.004, 0.093, [0, 0.196, front])),
+    print('cerealBowl', flat(w - 0.004, 0.093, [0, 0.08, front])),
+  ];
+};
+
 /** A box of tea with one bag already out on its string. */
 export const tea: FoodMaker = (fine) => {
   const [w, h, d] = [0.16, 0.098, 0.082];

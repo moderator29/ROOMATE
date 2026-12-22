@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ShaderChunk, ShaderLib } from 'three';
-import { patch } from './surfaceMaterial.ts';
+import { ShaderChunk, ShaderLib, Texture } from 'three';
+import { patch, projectedMaterial } from './surfaceMaterial.ts';
 
 /** Every map a district material can wear, as three's switches. */
 const SWITCHES = [
@@ -91,5 +91,13 @@ describe('a district surface, as three hands it to the compiler', () => {
   it('leaves the lines other patches look for', () => {
     for (const line of ['color_fragment', 'metalnessmap_fragment', 'emissivemap_fragment'])
       expect(patched()).toContain(`#include <${line}>`);
+  });
+});
+
+describe('a wall in maps made in code', () => {
+  it('wears every map the baked sets wear, so one shader draws both', () => {
+    const made = projectedMaterial({ color: new Texture(), normal: new Texture() }, 1);
+    for (const slot of ['map', 'normalMap', 'roughnessMap', 'aoMap'] as const)
+      expect(made[slot], slot).not.toBeNull();
   });
 });

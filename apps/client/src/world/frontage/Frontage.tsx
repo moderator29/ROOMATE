@@ -39,7 +39,15 @@ export function Frontage({
         shadow: true,
         places: plan.chairs,
       },
-      { asset: BOARD, part: 'standing_chalkboard_01', level: 1, shadow: true, places: plan.boards },
+      {
+        asset: BOARD,
+        part: 'standing_chalkboard_01',
+        level: 1,
+        /* 1,736 triangles in the frame's rounded edges, 490 without: eleven stand in one view of the Row. */
+        further: { level: 2, fromM: 7 },
+        shadow: true,
+        places: plan.boards,
+      },
     ],
     [plan],
   );

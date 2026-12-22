@@ -24,6 +24,9 @@ import { tileGeometry } from '../../perf/tileGeometry.ts';
 import { add, bendsOf, distance, normalise, p2, scale, sub, type P2 } from './geometry2d.ts';
 import { kerbHeightAt, offsetRun, type KerbRun, type RoadLayout } from './layout.ts';
 
+/** Many small shapes close together: cut finer, so a crossing behind him is not drawn with the one ahead. */
+const FINE_PARTS: ReadonlySet<string> = new Set(['paint', 'kerb', 'tactile']);
+
 export type RoadPart = 'asphalt' | 'gutter' | 'kerb' | 'paving' | 'tactile' | 'verge' | 'paint';
 
 /** Collects triangles for one material. */
@@ -553,7 +556,9 @@ export function buildRoadGeometry(
   const geometries: Partial<Record<RoadPart, readonly BufferGeometry[]>> = {};
   for (const part of Object.keys(out) as RoadPart[]) {
     const g = out[part].build();
-    if (g) geometries[part] = tileGeometry(g, MERGED_TILES.tileM, MERGED_TILES.wholeUnder);
+    if (g === null) continue;
+    const { tileM, closeTileM, wholeUnder } = MERGED_TILES;
+    geometries[part] = tileGeometry(g, FINE_PARTS.has(part) ? closeTileM : tileM, wholeUnder);
   }
   return geometries;
 }

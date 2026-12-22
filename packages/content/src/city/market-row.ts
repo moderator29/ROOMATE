@@ -82,8 +82,8 @@ export const KERB_ZONE_LENGTH = { stop: 12.2, loading: 7.5 } as const;
 /**
  * The Row's kerbs that are not for parking (MKT-050, MKT-051). Every Loop
  * stop is kept clear, and the hall's goods come in through one loading bay
- * on the kerb in front of it, west of its door and clear of the junction,
- * where the delivery van stands. District metres, as the stops are; the
+ * on the kerb in front of it, west of its door, clear of the junction and of
+ * the zebra at x 31, where the delivery van stands. District metres, as the stops are; the
  * hall's door is at x 41 on this kerb (`generateDistrict`).
  */
 const MARKET_ROW_KERB_ZONES = [
@@ -97,7 +97,7 @@ const MARKET_ROW_KERB_ZONES = [
   {
     id: 'hall-loading',
     use: 'loading' as const,
-    x: 33,
+    x: 25.5,
     z: 19,
     length: KERB_ZONE_LENGTH.loading,
   },

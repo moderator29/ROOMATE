@@ -30,6 +30,7 @@ ROOMATE's interface is daylight and ink: flat confident colour, one wide grotesk
 ## Who owns what
 
 Session A (coordinator, session_01M1K9uuaKHvrp84dH6QVZQj). Branches `d21-*`:
+
 - `frame`: cost of a frame, phone quality tier. `load`: download, start-up, memory.
 - `upright`, now the HUD lane: gameplay HUD, top status, objectives, task list, joystick and action tray, sheets, pause, e2e at all sizes.
 - `bodies`: doors, collision, seat contract, cabins, traffic stopping for bodies, camera through walls.
@@ -38,6 +39,7 @@ Session A (coordinator, session_01M1K9uuaKHvrp84dH6QVZQj). Branches `d21-*`:
 - `films`: paused on the founder's word; its work is kept.
 
 Session B (second cloud session). Branches `t22-*`:
+
 - `motion`: how raccoons move and act: locomotion blending, starts, stops, turns, gait per personality, idle life, the action system (approach, align, act, exit, interrupt), chores, and sleep.
 - `world`: buildings and places: home types (bungalow, duplex), avenue shops, a richer map, the airport, street life.
 - `design`: shared tokens and components, icon family, title, loading, sign-in, character creation, onboarding.

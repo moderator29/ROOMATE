@@ -5,7 +5,7 @@
  * Overnight and the shops outright, so a player waited for the whole city's
  * code before they could stand in their own kitchen. Each group is one
  * download now, and the street, the one place everybody goes, is fetched in
- * a quiet moment once the player is in (`warmStreet`).
+ * quiet moments once the player is in (`warmStreet`).
  *
  * Every one of these is drawn inside a `Suspense` of its own at the call
  * site, so a place on its way never takes down what is already on screen.
@@ -15,7 +15,8 @@ import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
 import type * as StreetModule from '../world/StreetScene.tsx';
 import type * as AirportModule from './airportPlace.ts';
 import type * as OvernightModule from './overnightPlace.ts';
-import { loadChunk } from '../platform/loadChunk.ts';
+import { loadChunk, whenIdle } from '../platform/loadChunk.ts';
+import { MARKET_ROW_STEPS } from '../world/marketRowSolid.ts';
 
 const street = (): Promise<typeof StreetModule> =>
   loadChunk(() => import('../world/StreetScene.tsx'));
@@ -23,9 +24,32 @@ const airport = (): Promise<typeof AirportModule> => loadChunk(() => import('./a
 const overnight = (): Promise<typeof OvernightModule> =>
   loadChunk(() => import('./overnightPlace.ts'));
 
-/** Fetches the street's code ahead of the front door. A failure is met at the door. */
-export function warmStreet(): void {
-  street().catch(() => undefined);
+/** The longest one quiet moment is waited for, in milliseconds. */
+const STEP_WAIT_MS = 3_000;
+
+/**
+ * Gets the street ready ahead of the front door: what stands on it is
+ * worked out one piece to a quiet moment, then its code is fetched. All at
+ * once it was a stall in the middle of the player's first walk. A failure
+ * is met at the door, and so is a player who gets there first.
+ */
+export function warmStreet(): () => void {
+  let cancel = (): void => undefined;
+  const next = (at: number): void => {
+    const step = MARKET_ROW_STEPS[at];
+    cancel = whenIdle(() => {
+      if (step === undefined) {
+        street().catch(() => undefined);
+        return;
+      }
+      step();
+      next(at + 1);
+    }, STEP_WAIT_MS);
+  };
+  next(0);
+  return () => {
+    cancel();
+  };
 }
 
 /** One named component of a group, as a lazy component of its own. */

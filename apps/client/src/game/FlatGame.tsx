@@ -76,7 +76,7 @@ import { FlatCat } from '../scene/pets/FlatCat.tsx';
 import { DressLate } from '../perf/arriveLate.ts';
 import { usePlayerIn } from '../perf/playerFirst.ts';
 import { WorldWarmUp } from '../perf/WorldWarmUp.tsx';
-import { loadChunk, whenIdle } from '../platform/loadChunk.ts';
+import { loadChunk } from '../platform/loadChunk.ts';
 import { Kitchen3amStage } from '../comedy/showcase/Kitchen3amStage.tsx';
 import { ShowcaseOverlay } from '../comedy/showcase/ShowcaseOverlay.tsx';
 import { useShowcase } from '../comedy/showcase/useShowcase.ts';
@@ -222,9 +222,6 @@ const CoastPlay = lazy(() =>
   })),
 );
 
-/** Longest the street's code waits for a quiet moment, in milliseconds. */
-const WARM_STREET_MS = 8_000;
-
 /** How many door-and-stair pills the prompt shows at once. Matches `MOST`. */
 const PILLS_SHOWN = 3;
 
@@ -256,7 +253,7 @@ export function FlatGame({
   const input = useInput();
   /* The street is the first door most players open: its code is here before they reach it. */
   const playerIn = usePlayerIn(true);
-  useEffect(() => (playerIn ? whenIdle(warmStreet, WARM_STREET_MS) : undefined), [playerIn]);
+  useEffect(() => (playerIn ? warmStreet() : undefined), [playerIn]);
   // Which thumb steers, from the player's own settings.
   const stickSide = useProfile((s) => s.settings.stickSide);
 

@@ -84,17 +84,19 @@ export const marketRowTowers = once((): readonly CityTower[] => [
   ),
 ]);
 
+/** The Row's roads, laid out once: the shops' pavement and the streetlights both start from them. */
+export const marketRowRoads = once(() => layoutRoads(districtRoadNetwork(MARKET_ROW_LAYOUT)));
+
 /**
  * What the shops on the film streets put out on their own pavement: café
  * terraces, boards, crates, planters and lockers, and bikes on the road
  * kit's hoops (`frontage/plan.ts`). Worked out once, like the layout.
  */
 export const marketRowFrontage = once((): FrontagePlan => {
-  const roads = layoutRoads(districtRoadNetwork(MARKET_ROW_LAYOUT));
   const doors = MARKET_ROW_LAYOUT.buildings.map((b) => ({ x: b.entrance.x, z: b.entrance.z }));
   return planFrontage(
     MARKET_ROW_LAYOUT,
-    streetPieces(roads, doors).filter((piece) => piece.kind === 'hoops'),
+    streetPieces(marketRowRoads(), doors).filter((piece) => piece.kind === 'hoops'),
     undefined,
     new Set([DEEP_END_LOT]),
   );
@@ -111,3 +113,15 @@ export const marketRowObstacles = once(() => ({
   ],
   arena: MARKET_ROW_LAYOUT.obstacles.arena,
 }));
+
+/**
+ * The same work a piece at a time, in the order each needs the last, for a
+ * phone to do between frames before anybody opens the front door.
+ */
+export const MARKET_ROW_STEPS: readonly (() => unknown)[] = [
+  marketRowPlanting,
+  marketRowTowers,
+  marketRowRoads,
+  marketRowFrontage,
+  marketRowObstacles,
+];

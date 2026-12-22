@@ -328,23 +328,23 @@ const OUT: FilmShot = {
     seconds: 3.2,
     stage: {
       cast: [
-        actor('boss', -37.6, 19.0, 88, { y: PAVE, face: 'cheeky' }),
-        actor('gymbro', -38.5, 19.75, 80, { y: PAVE, face: 'giggle' }),
-        actor('freeloader', -38.9, 18.55, 94, { y: PAVE, face: 'happy' }),
-        actor('billpayer', -40.3, 19.2, 90, { y: PAVE, face: 'deadpan' }),
+        actor('boss', -35.2, 18.1, 88, { y: PAVE, face: 'cheeky' }),
+        actor('gymbro', -35.75, 18.72, 80, { y: PAVE, face: 'giggle' }),
+        actor('freeloader', -36.7, 17.95, 94, { y: PAVE, face: 'happy' }),
+        actor('billpayer', -37.3, 18.6, 90, { y: PAVE, face: 'deadpan' }),
       ],
     },
     walks: {
-      boss: [-33.2, 19.0],
-      gymbro: [-33.7, 19.7],
-      freeloader: [-34.7, 18.6],
-      billpayer: [-36.4, 19.2],
+      boss: [-31.4, 18.15],
+      gymbro: [-31.7, 18.75],
+      freeloader: [-33.1, 18.0],
+      billpayer: [-33.8, 18.6],
     },
     cuts: [
       {
         t: 0,
-        from: lens([-29.4, 0.95, 19.5], [-39, 1.0, 19.1], 40),
-        to: lens([-28.6, 0.95, 19.5], [-39, 1.0, 19.1], 40),
+        from: lens([-29.0, 0.9, 18.9], [-37, 0.95, 18.25], 40),
+        to: lens([-28.2, 0.9, 18.9], [-37, 0.95, 18.25], 40),
       },
     ],
   }),
@@ -423,17 +423,21 @@ const SAMPLE: FilmShot = {
     seconds: 6.3,
     stage: {
       cast: [
-        actor('freeloader', AISLE.x - 0.25, AISLE.z, 12, { y: L2, face: 'happy' }),
-        actor('billpayer', AISLE.x + 0.5, AISLE.z + 0.35, 305, { y: L2, face: 'deadpan' }),
+        actor('freeloader', AISLE.x - 0.3, AISLE.z, 12, {
+          y: L2,
+          face: 'happy',
+          armful: { ahead: 0.3, up: 0.58, apart: 0.24 },
+        }),
+        actor('billpayer', AISLE.x + 0.6, AISLE.z + 0.3, 315, { y: L2, face: 'deadpan' }),
       ],
-      food: [{ id: 'food-noodle-bowl', held: 'freeloader' }],
+      food: [{ id: 'noodle-bowl', held: 'freeloader' }],
     },
     said: [
       { id: 'F2-05', t: 0.7 },
       { id: 'F2-07', t: 3.4 },
     ],
     beats: [
-      { t: 2.3, cast: { freeloader: { face: 'guilty' }, billpayer: { face: 'eye-roll' } } },
+      { t: 2.3, cast: { freeloader: { face: 'cheeky' }, billpayer: { face: 'eye-roll' } } },
       { t: 3.3, cast: { billpayer: { face: 'deadpan', facing: 340 } } },
     ],
     cuts: [
@@ -442,7 +446,7 @@ const SAMPLE: FilmShot = {
         from: lens([18.35, L2 + 1.2, -13.1], [18.05, L2 + 0.85, AISLE.z], 40),
         to: lens([18.3, L2 + 1.15, -13.6], [18.1, L2 + 0.85, AISLE.z], 36),
       },
-      { t: 3.2, from: lens([18.0, L2 + 1.1, -13.9], [18.65, L2 + 0.95, AISLE.z + 0.35], 34) },
+      { t: 3.2, from: lens([18.0, L2 + 1.1, -13.9], [18.75, L2 + 0.95, AISLE.z + 0.3], 34) },
     ],
   }),
 };
@@ -515,7 +519,9 @@ const HIS_HOURS: FilmShot = {
           freeloader: { x: DOOR.x - 1.4 },
         },
       },
-      { t: 1.3, cast: { nightowl: { clip: 'stretch' } } },
+      /* The yawn is a whole stretch, and then he is awake. */
+      { t: 0.4, cast: { nightowl: { face: 'yawn' } } },
+      { t: 1.25, cast: { nightowl: { face: 'happy' } } },
       { t: 2.9, cast: { boss: { face: 'sad' } } },
       { t: 3.2, cast: { gymbro: { face: 'sad' } } },
       { t: 3.5, cast: { billpayer: { face: 'deadpan' } } },

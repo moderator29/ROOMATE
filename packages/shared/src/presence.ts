@@ -19,6 +19,7 @@ import {
   roomCodeSchema,
   sessionIdSchema,
 } from './protocol.js';
+import { purseGuestKeySchema } from './purse.js';
 
 /** The room name for a shared public place: the street, the square, a shop. */
 export const PLACE_ROOM = 'place';
@@ -88,6 +89,8 @@ export const presenceJoinSchema = z.object({
   /** Where the raccoon is standing as it walks in, so it appears there. */
   pose: poseSchema.optional(),
   accessToken: accessTokenSchema.optional(),
+  /** A browser with no account: the purse it was given by `POST /purse/guest`. */
+  guest: purseGuestKeySchema.optional(),
 });
 export type PresenceJoin = z.infer<typeof presenceJoinSchema>;
 

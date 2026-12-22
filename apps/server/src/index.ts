@@ -19,6 +19,11 @@ import {
   writeAllowed as isWriteAllowed,
 } from './origins.js';
 import { release, reserve, sweepReservations } from './rooms/reservations.js';
+import { STARTER_PURSE_RULES } from '@roomate/sim';
+import { CoinDesk, supabaseLinkFrom } from './rooms/coin.js';
+import { purseRoutes } from './purse/routes.js';
+import { Purse, setSharedPurse } from './purse/service.js';
+import { FilePurseStore, MemoryPurseStore, type PurseStore } from './purse/store.js';
 
 const PORT = Number(process.env['PORT'] ?? 2567);
 const ROOM_NAME = HOUSE_ROOM;
@@ -60,7 +65,7 @@ app.use((req, res, next) => {
   if (typeof origin === 'string' && originAllowed(origin)) {
     res.setHeader('Access-Control-Allow-Origin', origin);
     res.setHeader('Vary', 'Origin');
-    res.setHeader('Access-Control-Allow-Headers', 'content-type');
+    res.setHeader('Access-Control-Allow-Headers', 'content-type, authorization');
     res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
   }
   if (req.method === 'OPTIONS') {
@@ -280,6 +285,42 @@ app.get('/rooms/:code', (req, res) => {
     res.status(500).json({ error: 'Could not look that house up.' });
   });
 });
+
+/**
+ * The purse: one balance per player, kept here and nowhere else.
+ *
+ * `PURSE_DIR` names a directory on a disk that outlives the process (a
+ * Railway volume), and purses are files in it. Without it they are held in
+ * memory and lost on a restart, which is right for a laptop and wrong for
+ * anything players use, so production says so loudly rather than quietly
+ * forgetting what people earned.
+ */
+function purseStore(): PurseStore {
+  const dir = process.env['PURSE_DIR'] ?? '';
+  if (dir !== '') return new FilePurseStore(dir);
+  if (ORIGINS.production) {
+    console.error('PURSE_DIR is not set: purses are in memory and will not survive a restart.');
+  }
+  return new MemoryPurseStore();
+}
+
+const identity = new CoinDesk(supabaseLinkFrom(process.env));
+/*
+ * `PURSE_CLAIM_OPEN=1` switches on the one-time claim of a browser's old
+ * save. Off until the client sends the whole save, wardrobe included.
+ */
+const purse = new Purse(purseStore(), STARTER_PURSE_RULES, Date.now, {
+  claimOpen: process.env['PURSE_CLAIM_OPEN'] === '1',
+});
+// The rooms spend the same purse the routes do.
+setSharedPurse(purse);
+app.use(
+  purseRoutes({
+    purse,
+    whoIs: (accessToken) => identity.identify(accessToken),
+    writeAllowed,
+  }),
+);
 
 /** Anything else is a mistyped URL, answered in JSON like the rest. */
 app.use((_req, res) => {

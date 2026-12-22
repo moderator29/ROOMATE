@@ -133,6 +133,32 @@ export const PURSE = {
   dayBonus: coins(60),
 } as const;
 
+/**
+ * The server's own limits on the purse it keeps for each player.
+ *
+ * `docs/DECISIONS.md` (22 December 2026, "One purse") says why each number
+ * is what it is.
+ */
+export const PURSE_SERVER = {
+  /**
+   * How many days of honest earning the one-time claim of a browser's old
+   * balance is believed for, on top of the starting purse. The cap itself is
+   * worked out from the wages: `honestClaimCapMinor` in `packages/sim`.
+   */
+  claimDays: 7,
+  /** The most owned lines a claim may carry, and the most of one thing. */
+  claimLines: 300,
+  claimCountPerLine: 99,
+  /** The most one player may earn in any hour, across every rule. */
+  earnPerHourMinor: coins(1500),
+  /** How many ledger lines a view carries, newest first. */
+  entriesShown: 50,
+  /** Guest purses one address may open in an hour. */
+  guestsPerAddressPerHour: 6,
+  /** Purse requests one player may make in ten seconds. */
+  requestsPerTenSeconds: 40,
+} as const;
+
 /** One letter for a day's work, read off the numbers the sim reported. */
 export type DayGrade = 'S' | 'A' | 'B' | 'C' | 'D';
 

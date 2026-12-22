@@ -8,34 +8,36 @@
  */
 
 import { CloseCode, Room, matchMaker, type Client } from '@colyseus/core';
+import type { z } from 'zod';
 import {
   COMEDY_BITS,
   FLAT_3B,
+  HOLDS,
   INTERACT,
   LIVE_VOICE,
   MOVEMENT,
   MULTIPLAYER,
-  PURSE,
   type BitDef,
 } from '@roomate/content';
 import {
-  EMPTY_GARAGE,
   buildObstacles,
   buyVehicle,
   calendarAt,
   emptyInventory,
   normaliseUsername,
   openCalendar,
-  openWallet,
   seedFromString,
   stepMovement,
   isWalkable,
+  credit,
+  debit,
+  isIncoming,
+  type Txn,
+  interactSpot,
+  interactionsForKind,
+  restCapacity,
   wholeMinute,
   type Calendar,
-  type Garage,
-  type CounterReceipt,
-  type HotelStay,
-  type NightTicket,
   type Obstacles,
   type SimClock,
   type Holdings,
@@ -55,13 +57,24 @@ import {
   settleAnswered,
   stepFlatHold,
   tickComedyDesk,
-  type Wallet,
   type WalletClock,
 } from '@roomate/sim';
 import {
   CLIENT_MESSAGE,
+  HOLD_MESSAGE,
   NET,
+  PURSE_MESSAGE,
+  purseAskSchema,
+  purseClaimLocalSchema,
+  purseIntentSchema,
+  purseTakeOffSchema,
+  purseWearSchema,
   PRESENCE_MESSAGE,
+  claimIntentSchema,
+  releaseIntentSchema,
+  type ClaimIntent,
+  type ClaimResult,
+  type HoldEnded,
   SERVER_MESSAGE,
   coinSendIntentSchema,
   poseIntentSchema,
@@ -124,7 +137,17 @@ import {
   type StayCheckInIntent,
   type BarOrderIntent,
 } from '@roomate/shared';
-import { HouseState, PlayerState } from './schema.js';
+import { HoldState, HouseState, PlayerState } from './schema.js';
+import {
+  NO_HOLDS,
+  claimHold,
+  holderDropped,
+  holderReturned,
+  releaseHolds,
+  sweepHolds,
+  type Holdable,
+  type Holds,
+} from './holds.js';
 import {
   answer as answerGroup,
   createGroup,
@@ -140,8 +163,25 @@ import { serveOrder } from './counterOrders.js';
 import { sellTicket } from './nightTickets.js';
 import { atTheBar, atTheDoor } from './nightOut.js';
 import { barServe, deskCheckIn } from './hotelDesk.js';
-import { acceptPose, type Bounds, type HeldPose, type PoseLimits } from './pose.js';
+import { acceptPose, crossesAny, type Bounds, type HeldPose, type PoseLimits } from './pose.js';
 import { CoinDesk, reviewCoinSend, supabaseLinkFrom } from './coin.js';
+import {
+  adopt,
+  balanceOf,
+  viewOf as purseViewOf,
+  wornOf,
+  type Change,
+  type Decision,
+  type Mark,
+  type PurseRecord,
+} from '../purse/ledger.js';
+import {
+  accountPlayerId,
+  isSessionPurse,
+  mayGive,
+  sharedPurse,
+  type Purse,
+} from '../purse/service.js';
 import {
   carryGift,
   eitherMuted,
@@ -220,6 +260,20 @@ function iceServers(): IceServers {
   return { servers };
 }
 
+/**
+ * The hard ceiling on messages from one connection in one second.
+ *
+ * The allowance in `budget.ts` is the rule a player meets: past it a message
+ * is dropped, and only a client that keeps at it is shown the door. This is
+ * the backstop under it, enforced by the transport before any handler runs:
+ * several times what the game can send at its busiest, so nobody playing
+ * ever reaches it, and a script that does is disconnected at once.
+ */
+const HARD_MESSAGES_PER_SECOND = 240;
+
+/** What the gate does with a payload that is not the shape it should be. */
+type Invalid = (client: Client) => void;
+
 /** The only place there is in Stage 0: Flat 3B. */
 const HOME_LOCATION_ID = 'flat-3b';
 
@@ -287,41 +341,33 @@ export class HouseRoom extends Room<{ state: HouseState }> {
   override state = new HouseState();
 
   readonly #obstacles: Obstacles = buildObstacles(FLAT_3B);
+  /** The flat's walls alone, doorways open: what a reported pose may not pass through. */
+  readonly #walls: Obstacles = buildObstacles({ ...FLAT_3B, objects: [] });
+  /** Every message name this room answers, each wired through `#gate`. */
+  readonly #wired = new Set<string>();
+  /** Who holds which seat, bed or appliance. Mirrored into `state.holds`. */
+  #holds: Holds = NO_HOLDS;
+  /** When each session last asked for a new hold, for the cooldown. */
+  readonly #lastClaim = new Map<string, number>();
   readonly #pending = new Map<string, PendingInput>();
   readonly #budgets = new Map<string, Budget>();
   /**
-   * The wallets this server holds, one per session.
-   *
-   * The only ledger a gift ever touches. A client is never asked what it has
-   * and never told to adjust it: it draws `PlayerState.coinsMinor`, which is
-   * written from these.
+   * The purse every player here spends: one per player, kept by the purse
+   * service and shared with the HTTP routes. A client is never asked what it
+   * has and never told to adjust it: it draws `PlayerState.coinsMinor`,
+   * which is written from the purse's own record after every write.
    */
-  readonly #wallets = new Map<string, Wallet>();
-  /**
-   * What each session owns with wheels, one garage per session.
-   *
-   * Beside the wallets and for the same reason: the price of a vehicle is
-   * resolved here, from the catalogue, and a client is never asked what it
-   * costs. `docs/VEHICLE-CONTRACT.md` §4.
-   */
-  readonly #garages = new Map<string, Garage>();
-  /**
-   * Tickets for nights out, one list per session, beside the wallets that
-   * paid for them. The price and the night are resolved in `nightTickets.ts`.
-   */
-  readonly #tickets = new Map<string, readonly NightTicket[]>();
-  /** Till receipts per session, so a repeat tap at a counter buys nothing twice. */
-  readonly #receipts = new Map<string, readonly CounterReceipt[]>();
-  /** `venue:night` keys each session has been let in on: the door charges once a night. */
-  readonly #admissions = new Map<string, readonly string[]>();
+  readonly #purse = this.purse();
+  /** Which purse each session spends: an account's, a guest's or a visit's. */
+  readonly #purseIds = new Map<string, string>();
+  /** Each session's purse record as last written, for rules that read the whole room. */
+  readonly #purses = new Map<string, PurseRecord>();
+  /** Stops listening to the purse when the room closes. */
+  #stopPurse: (() => void) | null = null;
+  /** Sessions with a gift on its way, so two cannot pass the same cooldown. */
+  readonly #giving = new Set<string>();
   /** Door and bar answers already given, by session and request id: a repeat moves nothing. */
   readonly #nightAnswers = new Map<string, Map<string, { name: string; payload: unknown }>>();
-  /**
-   * Hotel stays, one list per session, and the bar orders already served,
-   * beside the wallets that paid. Priced and decided in `hotelDesk.ts`.
-   */
-  readonly #stays = new Map<string, readonly HotelStay[]>();
-  readonly #barServed = new Map<string, readonly string[]>();
   /**
    * The room's sim calendar, opened on move-in day when the room opens.
    * Everything the server judges by date reads it: the box office and the
@@ -413,9 +459,9 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     // Patch at the tick rate: a patch between ticks carries nothing new, and
     // the client's interpolation is built around one snapshot per tick.
     this.setPatchRate(TICK_MS);
+    this.maxMessagesPerSecond = HARD_MESSAGES_PER_SECOND;
 
-    this.onMessage(CLIENT_MESSAGE.move, (client, payload: unknown) => {
-      if (!this.#allow(client)) return;
+    this.#on(CLIENT_MESSAGE.move, moveIntentSchema, (client, data) => {
       /*
        * A move intent is stepped through the flat's own obstacles, so it
        * means nothing in a shared place: the walls it would be checked
@@ -424,41 +470,30 @@ export class HouseRoom extends Room<{ state: HouseState }> {
        * holds to a speed and the place's edges (finding 15).
        */
       if (!this.isFlat) return;
-      const parsed = moveIntentSchema.safeParse(payload);
-      if (!parsed.success) return;
       const player = this.state.players.get(client.sessionId);
       if (!player) return;
       // Ignore anything older than what we have already applied, so a
       // reordered packet cannot rewind a raccoon.
-      if (parsed.data.seq <= player.lastSeq) return;
+      if (data.seq <= player.lastSeq) return;
       // One input is kept per tick: a client that sends faster than the tick
       // rate gets no extra ground, which is the point.
-      this.#pending.set(client.sessionId, parsed.data);
+      this.#pending.set(client.sessionId, data);
     });
 
-    this.onMessage(CLIENT_MESSAGE.interact, (client, payload: unknown) => {
-      if (!this.#allow(client)) return;
-      const parsed = interactIntentSchema.safeParse(payload);
-      if (!parsed.success) return;
+    this.#on(CLIENT_MESSAGE.interact, interactIntentSchema, (client, data) => {
       if (!this.#offCooldown(client.sessionId, 'interact')) return;
-      this.#handleInteract(client.sessionId, parsed.data.objectId, parsed.data.verb);
+      this.#handleInteract(client.sessionId, data.objectId, data.verb);
     });
 
-    this.onMessage(CLIENT_MESSAGE.emote, (client, payload: unknown) => {
-      if (!this.#allow(client)) return;
-      const parsed = emoteIntentSchema.safeParse(payload);
-      if (!parsed.success) return;
+    this.#on(CLIENT_MESSAGE.emote, emoteIntentSchema, (client, data) => {
       if (!this.state.players.has(client.sessionId)) return;
       // An emote reaches every client, so it is cooled down harder than the
       // message allowance alone: four players cannot be made to flicker.
       if (!this.#offCooldown(client.sessionId, 'emote')) return;
-      this.#emit([{ kind: 'emote', by: client.sessionId, mark: parsed.data.mark }]);
+      this.#emit([{ kind: 'emote', by: client.sessionId, mark: data.mark }]);
     });
 
-    this.onMessage(CLIENT_MESSAGE.say, (client, payload: unknown) => {
-      if (!this.#allow(client)) return;
-      const parsed = sayIntentSchema.safeParse(payload);
-      if (!parsed.success) return;
+    this.#on(CLIENT_MESSAGE.say, sayIntentSchema, (client, data) => {
       const speaker = this.#socialOf(client.sessionId);
       if (speaker === undefined) return;
       const now = Date.now();
@@ -471,7 +506,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       // The id crosses, never the words: the client draws the line itself.
       // Sent person by person rather than broadcast, so a mute holds.
       this.#deliver('say', client.sessionId, SERVER_MESSAGE.simEvents, [
-        { kind: 'say', by: client.sessionId, phraseId: parsed.data.phraseId },
+        { kind: 'say', by: client.sessionId, phraseId: data.phraseId },
       ]);
     });
 
@@ -481,25 +516,28 @@ export class HouseRoom extends Room<{ state: HouseState }> {
      * and then for the rate. What goes out is the tidied line the server
      * judged — the sender's own bubble included — never what was typed.
      */
-    this.onMessage(CLIENT_MESSAGE.chat, (client, payload: unknown) => {
-      if (!this.#allow(client)) return;
-      const parsed = chatIntentSchema.safeParse(payload);
-      if (!parsed.success) {
-        this.#refuse(client, 'chat', 'too-long');
-        return;
-      }
-      const chat = this.#chat.get(client.sessionId);
-      if (chat === undefined) return;
-      const now = Date.now();
-      const verdict = reviewText(chat, parsed.data.text, now);
-      if (!verdict.ok) {
-        this.#refuse(client, 'chat', verdict.code);
-        return;
-      }
-      this.#chat.set(client.sessionId, noteText(chat, verdict.text, now));
-      const line: ChatLine = { id: this.#nextLineId++, by: client.sessionId, text: verdict.text };
-      this.#deliver('text', client.sessionId, SERVER_MESSAGE.chat, line);
-    });
+    this.#on(
+      CLIENT_MESSAGE.chat,
+      chatIntentSchema,
+      (client, data) => {
+        const chat = this.#chat.get(client.sessionId);
+        if (chat === undefined) return;
+        const now = Date.now();
+        const verdict = reviewText(chat, data.text, now);
+        if (!verdict.ok) {
+          this.#refuse(client, 'chat', verdict.code);
+          return;
+        }
+        this.#chat.set(client.sessionId, noteText(chat, verdict.text, now));
+        const line: ChatLine = { id: this.#nextLineId++, by: client.sessionId, text: verdict.text };
+        this.#deliver('text', client.sessionId, SERVER_MESSAGE.chat, line);
+      },
+      {
+        invalid: (client) => {
+          this.#refuse(client, 'chat', 'too-long');
+        },
+      },
+    );
 
     /*
      * A voice note, in two kinds of message: a head saying what is coming,
@@ -507,62 +545,67 @@ export class HouseRoom extends Room<{ state: HouseState }> {
      * has to come up in chunks; it goes down whole. Nothing of it is kept
      * once it has been sent on.
      */
-    this.onMessage(CLIENT_MESSAGE.voiceStart, (client, payload: unknown) => {
-      if (!this.#allow(client)) return;
-      const parsed = voiceStartIntentSchema.safeParse(payload);
-      if (!parsed.success) {
-        this.#refuse(client, 'voice', 'failed');
-        return;
-      }
-      const chat = this.#chat.get(client.sessionId);
-      if (chat === undefined) return;
-      const step = startClip(chat, parsed.data, Date.now());
-      if (!step.ok) {
-        this.#refuse(client, 'voice', step.code);
-        return;
-      }
-      this.#chat.set(client.sessionId, step.state);
-    });
+    this.#on(
+      CLIENT_MESSAGE.voiceStart,
+      voiceStartIntentSchema,
+      (client, data) => {
+        const chat = this.#chat.get(client.sessionId);
+        if (chat === undefined) return;
+        const step = startClip(chat, data, Date.now());
+        if (!step.ok) {
+          this.#refuse(client, 'voice', step.code);
+          return;
+        }
+        this.#chat.set(client.sessionId, step.state);
+      },
+      {
+        invalid: (client) => {
+          this.#refuse(client, 'voice', 'failed');
+        },
+      },
+    );
 
-    this.onMessage(CLIENT_MESSAGE.voiceChunk, (client, payload: unknown) => {
-      if (!this.#allow(client)) return;
-      const chat = this.#chat.get(client.sessionId);
-      if (chat === undefined) return;
-      const parsed = voiceChunkIntentSchema.safeParse(payload);
-      if (!parsed.success) {
-        // A piece that is not a piece spoils the clip it claimed to be part of.
-        this.#chat.set(client.sessionId, { ...chat, clip: undefined });
-        this.#refuse(client, 'voice', 'failed');
-        return;
-      }
-      const step = addChunk(chat, parsed.data, Date.now());
-      this.#chat.set(client.sessionId, step.state);
-      if (!step.ok) {
-        this.#refuse(client, 'voice', step.code);
-        return;
-      }
-      if (step.done === null) return;
-      const note: VoiceNote = {
-        id: this.#nextLineId++,
-        by: client.sessionId,
-        mime: step.done.mime,
-        durationMs: step.done.durationMs,
-        data: step.done.data,
-      };
-      this.#deliver('voice', client.sessionId, SERVER_MESSAGE.voice, note);
-    });
+    this.#on(
+      CLIENT_MESSAGE.voiceChunk,
+      voiceChunkIntentSchema,
+      (client, data) => {
+        const chat = this.#chat.get(client.sessionId);
+        if (chat === undefined) return;
+        const step = addChunk(chat, data, Date.now());
+        this.#chat.set(client.sessionId, step.state);
+        if (!step.ok) {
+          this.#refuse(client, 'voice', step.code);
+          return;
+        }
+        if (step.done === null) return;
+        const note: VoiceNote = {
+          id: this.#nextLineId++,
+          by: client.sessionId,
+          mime: step.done.mime,
+          durationMs: step.done.durationMs,
+          data: step.done.data,
+        };
+        this.#deliver('voice', client.sessionId, SERVER_MESSAGE.voice, note);
+      },
+      {
+        invalid: (client) => {
+          // A piece that is not a piece spoils the clip it claimed to be part of.
+          const chat = this.#chat.get(client.sessionId);
+          if (chat === undefined) return;
+          this.#chat.set(client.sessionId, { ...chat, clip: undefined });
+          this.#refuse(client, 'voice', 'failed');
+        },
+      },
+    );
 
-    this.onMessage(CLIENT_MESSAGE.chatPrefs, (client, payload: unknown) => {
-      if (!this.#allow(client)) return;
-      const parsed = chatPrefsIntentSchema.safeParse(payload);
-      if (!parsed.success) return;
+    this.#on(CLIENT_MESSAGE.chatPrefs, chatPrefsIntentSchema, (client, data) => {
       const chat = this.#chat.get(client.sessionId);
       if (chat === undefined) return;
       this.#chat.set(client.sessionId, {
         ...chat,
-        hearText: parsed.data.text,
-        hearVoice: parsed.data.voice,
-        hearLive: parsed.data.live,
+        hearText: data.text,
+        hearVoice: data.voice,
+        hearLive: data.live,
       });
       /*
        * The ICE servers go back in answer to the first settings push rather
@@ -572,7 +615,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       client.send(SERVER_MESSAGE.iceServers, iceServers());
       // Switching live voice off switches the microphone off with it.
       const player = this.state.players.get(client.sessionId);
-      if (player && !parsed.data.live) player.liveMic = false;
+      if (player && !data.live) player.liveMic = false;
     });
 
     /*
@@ -582,14 +625,11 @@ export class HouseRoom extends Room<{ state: HouseState }> {
      * cooldown of its own: it is a patch to everybody in the place, so
      * flicking it is a way to cost sixteen phones work (finding 3).
      */
-    this.onMessage(CLIENT_MESSAGE.liveMic, (client, payload: unknown) => {
-      if (!this.#allow(client)) return;
-      const parsed = liveMicIntentSchema.safeParse(payload);
-      if (!parsed.success) return;
+    this.#on(CLIENT_MESSAGE.liveMic, liveMicIntentSchema, (client, data) => {
       const player = this.state.players.get(client.sessionId);
       const chat = this.#chat.get(client.sessionId);
       if (!player || chat === undefined) return;
-      const wanted = parsed.data.on && chat.hearLive;
+      const wanted = data.on && chat.hearLive;
       if (wanted === player.liveMic) return;
       const now = Date.now();
       const last = this.#lastMic.get(client.sessionId);
@@ -613,16 +653,13 @@ export class HouseRoom extends Room<{ state: HouseState }> {
      *
      * Signalling is counted on its own allowance: see `#allowSignal`.
      */
-    this.onMessage(CLIENT_MESSAGE.rtcSignal, (client, payload: unknown) => {
-      if (!this.#allowSignal(client)) return;
-      const parsed = rtcSignalIntentSchema.safeParse(payload);
-      if (!parsed.success) return;
-      const to = this.clients.find((other) => other.sessionId === parsed.data.to);
+    this.#onSignal(CLIENT_MESSAGE.rtcSignal, rtcSignalIntentSchema, (client, data) => {
+      const to = this.clients.find((other) => other.sessionId === data.to);
       if (to === undefined || to.sessionId === client.sessionId) return;
       if (!this.#mayReach('live', client.sessionId, to.sessionId)) return;
       if (this.#apartMetres(client.sessionId, to.sessionId) > LIVE_VOICE.callMetres) return;
       const pair = pairKey(client.sessionId, to.sessionId);
-      if (parsed.data.kind === 'offer') {
+      if (data.kind === 'offer') {
         // One offer per pair per cooldown: each one rebuilds a peer
         // connection at the other end, so a flood of them is work a
         // stranger can make somebody else's phone do (finding 3).
@@ -633,10 +670,10 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       }
       const signal: RtcSignal = {
         from: client.sessionId,
-        kind: parsed.data.kind,
-        data: parsed.data.data,
+        kind: data.kind,
+        data: data.data,
       };
-      if (parsed.data.kind === 'bye') this.#calls.delete(pair);
+      if (data.kind === 'bye') this.#calls.delete(pair);
       else this.#calls.add(pair);
       to.send(SERVER_MESSAGE.rtcSignal, signal);
     });
@@ -648,11 +685,8 @@ export class HouseRoom extends Room<{ state: HouseState }> {
      * acknowledgement the sender's phone turns into "delivered" is the
      * truth. A refusal goes back to the sender alone, as a code.
      */
-    this.onMessage(CLIENT_MESSAGE.dm, (client, payload: unknown) => {
-      if (!this.#allow(client)) return;
-      const parsed = dmIntentSchema.safeParse(payload);
-      if (!parsed.success) return;
-      const { to: toId, text, ref } = parsed.data;
+    this.#on(CLIENT_MESSAGE.dm, dmIntentSchema, (client, data) => {
+      const { to: toId, text, ref } = data;
       const refuse = (code: Extract<DmAck, { ok: false }>['code']): void => {
         const ack: DmAck = { ok: false, ref, code };
         client.send(SERVER_MESSAGE.dmAck, ack);
@@ -690,24 +724,27 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     });
 
     /* A read mark and a typing mark: relayed as they are, to one player who may hear. */
-    this.onMessage(CLIENT_MESSAGE.dmRead, (client, payload: unknown) => {
-      if (!this.#allowSignal(client)) return;
-      const parsed = dmReadIntentSchema.safeParse(payload);
-      if (!parsed.success || parsed.data.to === client.sessionId) return;
-      const to = this.clients.find((other) => other.sessionId === parsed.data.to);
+    this.#onSignal(CLIENT_MESSAGE.dmRead, dmReadIntentSchema, (client, data) => {
+      if (data.to === client.sessionId) return;
+      const to = this.clients.find((other) => other.sessionId === data.to);
       if (to === undefined || !this.#mayReach('dm', client.sessionId, to.sessionId)) return;
-      to.send(SERVER_MESSAGE.dmRead, { by: client.sessionId, upTo: parsed.data.upTo });
+      to.send(SERVER_MESSAGE.dmRead, { by: client.sessionId, upTo: data.upTo });
     });
 
-    this.onMessage(CLIENT_MESSAGE.dmTyping, (client, payload: unknown) => {
-      const parsed = dmTypingIntentSchema.safeParse(payload);
-      if (!parsed.success || parsed.data.to === client.sessionId) return;
+    /*
+     * Counted on the signalling allowance like the read mark. It used to be
+     * counted on nothing at all: the typing cooldown stopped it being
+     * carried, but every one was still parsed, so it was the one message a
+     * client could send without limit.
+     */
+    this.#onSignal(CLIENT_MESSAGE.dmTyping, dmTypingIntentSchema, (client, data) => {
+      if (data.to === client.sessionId) return;
       const chat = this.#chat.get(client.sessionId);
       if (chat === undefined) return;
       const now = Date.now();
       if (!mayMarkTyping(chat, now)) return;
       this.#chat.set(client.sessionId, { ...chat, typingAt: now });
-      const to = this.clients.find((other) => other.sessionId === parsed.data.to);
+      const to = this.clients.find((other) => other.sessionId === data.to);
       if (to === undefined || !this.#mayReach('dm', client.sessionId, to.sessionId)) return;
       to.send(SERVER_MESSAGE.dmTyping, { by: client.sessionId });
     });
@@ -718,11 +755,8 @@ export class HouseRoom extends Room<{ state: HouseState }> {
      * member who may hear from the sender — judged by the same floor as a
      * direct message.
      */
-    this.onMessage(CLIENT_MESSAGE.groupCreate, (client, payload: unknown) => {
-      if (!this.#allow(client)) return;
-      const parsed = groupCreateIntentSchema.safeParse(payload);
-      if (!parsed.success) return;
-      const { ref, name, invite } = parsed.data;
+    this.#on(CLIENT_MESSAGE.groupCreate, groupCreateIntentSchema, (client, data) => {
+      const { ref, name, invite } = data;
       const reachable = invite.filter(
         (to) => this.#isHere(to) && this.#mayReach('dm', client.sessionId, to),
       );
@@ -746,11 +780,8 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       for (const to of step.group.invited) this.#sendInvite(step.group, client.sessionId, to);
     });
 
-    this.onMessage(CLIENT_MESSAGE.groupInvite, (client, payload: unknown) => {
-      if (!this.#allow(client)) return;
-      const parsed = groupInviteIntentSchema.safeParse(payload);
-      if (!parsed.success) return;
-      const { group: id, to } = parsed.data;
+    this.#on(CLIENT_MESSAGE.groupInvite, groupInviteIntentSchema, (client, data) => {
+      const { group: id, to } = data;
       if (!this.#isHere(to) || !this.#mayReach('dm', client.sessionId, to)) return;
       const step = inviteTo(this.#groups, id, client.sessionId, to);
       if (!step.ok) return;
@@ -759,30 +790,21 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       this.#sendInvite(step.group, client.sessionId, to);
     });
 
-    this.onMessage(CLIENT_MESSAGE.groupAnswer, (client, payload: unknown) => {
-      if (!this.#allow(client)) return;
-      const parsed = groupAnswerIntentSchema.safeParse(payload);
-      if (!parsed.success) return;
-      const step = answerGroup(this.#groups, parsed.data.group, client.sessionId, parsed.data.join);
+    this.#on(CLIENT_MESSAGE.groupAnswer, groupAnswerIntentSchema, (client, data) => {
+      const step = answerGroup(this.#groups, data.group, client.sessionId, data.join);
       if (!step.ok) return;
       this.#groups = step.groups;
       this.#tellMembers(step.group);
-      if (!parsed.data.join) client.send(SERVER_MESSAGE.groupGone, { id: step.group.id });
+      if (!data.join) client.send(SERVER_MESSAGE.groupGone, { id: step.group.id });
     });
 
-    this.onMessage(CLIENT_MESSAGE.groupLeave, (client, payload: unknown) => {
-      if (!this.#allow(client)) return;
-      const parsed = groupLeaveIntentSchema.safeParse(payload);
-      if (!parsed.success) return;
-      this.#leaveGroups(client.sessionId, parsed.data.group);
-      client.send(SERVER_MESSAGE.groupGone, { id: parsed.data.group });
+    this.#on(CLIENT_MESSAGE.groupLeave, groupLeaveIntentSchema, (client, data) => {
+      this.#leaveGroups(client.sessionId, data.group);
+      client.send(SERVER_MESSAGE.groupGone, { id: data.group });
     });
 
-    this.onMessage(CLIENT_MESSAGE.groupSend, (client, payload: unknown) => {
-      if (!this.#allow(client)) return;
-      const parsed = groupSendIntentSchema.safeParse(payload);
-      if (!parsed.success) return;
-      const { group: id, text, ref } = parsed.data;
+    this.#on(CLIENT_MESSAGE.groupSend, groupSendIntentSchema, (client, data) => {
+      const { group: id, text, ref } = data;
       const group = this.#groups.get(id);
       if (group === undefined || !group.members.includes(client.sessionId)) {
         client.send(SERVER_MESSAGE.groupAck, { ok: false, ref, code: 'gone' });
@@ -812,15 +834,12 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       client.send(SERVER_MESSAGE.groupAck, { ok: true, ref, id: message.id, text: verdict.text });
     });
 
-    this.onMessage(CLIENT_MESSAGE.mute, (client, payload: unknown) => {
-      if (!this.#allow(client)) return;
-      const parsed = muteIntentSchema.safeParse(payload);
-      if (!parsed.success) return;
+    this.#on(CLIENT_MESSAGE.mute, muteIntentSchema, (client, data) => {
       const state = this.#socialOf(client.sessionId);
-      if (state === undefined || parsed.data.about === client.sessionId) return;
+      if (state === undefined || data.about === client.sessionId) return;
       this.#social.set(
         client.sessionId,
-        parsed.data.on ? mute(state, parsed.data.about) : unmute(state, parsed.data.about),
+        data.on ? mute(state, data.about) : unmute(state, data.about),
       );
     });
 
@@ -834,11 +853,8 @@ export class HouseRoom extends Room<{ state: HouseState }> {
      * figure then goes out on the receipt so both players see the same
      * number — outbound only, as the server's own statement of what it did.
      */
-    this.onMessage(CLIENT_MESSAGE.gift, (client, payload: unknown) => {
-      if (!this.#allow(client)) return;
-      const parsed = giftIntentSchema.safeParse(payload);
-      if (!parsed.success) return;
-      this.#handleGift(client, parsed.data.to, parsed.data.giftId);
+    this.#on(CLIENT_MESSAGE.gift, giftIntentSchema, (client, data) => {
+      void this.#handleGift(client, data.to, data.giftId);
     });
 
     /*
@@ -847,94 +863,67 @@ export class HouseRoom extends Room<{ state: HouseState }> {
      * price comes out of the catalogue on this side, and the request id is
      * what makes a double tap cost one vehicle rather than two.
      */
-    this.onMessage(CLIENT_MESSAGE.buyVehicle, (client, payload: unknown) => {
-      if (!this.#allow(client)) return;
-      const parsed = buyVehicleIntentSchema.safeParse(payload);
-      if (!parsed.success) return;
-      this.#handleBuyVehicle(client, parsed.data.kindId, parsed.data.requestId);
+    this.#on(CLIENT_MESSAGE.buyVehicle, buyVehicleIntentSchema, (client, data) => {
+      void this.#handleBuyVehicle(client, data.kindId, data.requestId);
     });
 
     /*
      * Buying a ticket for a night out. A night's id and a request id, never
      * a price: the night is rebuilt and priced on this side.
      */
-    this.onMessage(CLIENT_MESSAGE.buyTicket, (client, payload: unknown) => {
-      if (!this.#allow(client)) return;
-      const parsed = buyTicketIntentSchema.safeParse(payload);
-      if (!parsed.success) return;
-      this.#handleBuyTicket(client, parsed.data.eventId, parsed.data.requestId);
+    this.#on(CLIENT_MESSAGE.buyTicket, buyTicketIntentSchema, (client, data) => {
+      void this.#handleBuyTicket(client, data.eventId, data.requestId);
     });
 
     /*
      * An order at a brand's counter. Brand, line, count and request id,
      * never a price: the menu is read on this side (`counterOrders.ts`).
      */
-    this.onMessage(CLIENT_MESSAGE.orderAtCounter, (client, payload: unknown) => {
-      if (!this.#allow(client)) return;
-      const parsed = orderAtCounterIntentSchema.safeParse(payload);
-      if (!parsed.success) return;
-      this.#handleOrderAtCounter(client, parsed.data);
+    this.#on(CLIENT_MESSAGE.orderAtCounter, orderAtCounterIntentSchema, (client, data) => {
+      void this.#handleOrderAtCounter(client, data);
     });
     /* At a venue's door and its bar: names and a request id, never a price. */
-    this.onMessage(CLIENT_MESSAGE.enterVenue, (client, payload: unknown) => {
-      if (!this.#allow(client)) return;
-      const parsed = enterVenueIntentSchema.safeParse(payload);
-      if (!parsed.success) return;
-      this.#handleEnterVenue(client, parsed.data);
+    this.#on(CLIENT_MESSAGE.enterVenue, enterVenueIntentSchema, (client, data) => {
+      void this.#handleEnterVenue(client, data);
     });
-    this.onMessage(CLIENT_MESSAGE.orderDrink, (client, payload: unknown) => {
-      if (!this.#allow(client)) return;
-      const parsed = orderDrinkIntentSchema.safeParse(payload);
-      if (!parsed.success) return;
-      this.#handleOrderDrink(client, parsed.data);
+    this.#on(CLIENT_MESSAGE.orderDrink, orderDrinkIntentSchema, (client, data) => {
+      void this.#handleOrderDrink(client, data);
     });
     /**
      * A hotel desk and its bar: a hotel, a room type or an item, and a
      * request id. Priced, roomed and charged on this side (`hotelDesk.ts`).
      */
-    this.onMessage(CLIENT_MESSAGE.stayCheckIn, (client, payload: unknown) => {
-      if (!this.#allow(client)) return;
-      const parsed = stayCheckInIntentSchema.safeParse(payload);
-      if (!parsed.success) return;
-      this.#handleCheckIn(client, parsed.data);
+    this.#on(CLIENT_MESSAGE.stayCheckIn, stayCheckInIntentSchema, (client, data) => {
+      void this.#handleCheckIn(client, data);
     });
-    this.onMessage(CLIENT_MESSAGE.barOrder, (client, payload: unknown) => {
-      if (!this.#allow(client)) return;
-      const parsed = barOrderIntentSchema.safeParse(payload);
-      if (!parsed.success) return;
-      this.#handleBarOrder(client, parsed.data);
+    this.#on(CLIENT_MESSAGE.barOrder, barOrderIntentSchema, (client, data) => {
+      void this.#handleBarOrder(client, data);
     });
 
-    this.onMessage(CLIENT_MESSAGE.reach, (client, payload: unknown) => {
-      if (!this.#allow(client)) return;
-      const parsed = reachIntentSchema.safeParse(payload);
-      if (!parsed.success) return;
+    this.#on(CLIENT_MESSAGE.reach, reachIntentSchema, (client, data) => {
       const state = this.#socialOf(client.sessionId);
       const player = this.state.players.get(client.sessionId);
       if (state === undefined || !player) return;
-      this.#social.set(client.sessionId, setReach(state, parsed.data.openTo));
-      player.openTo = parsed.data.openTo;
+      this.#social.set(client.sessionId, setReach(state, data.openTo));
+      player.openTo = data.openTo;
     });
 
-    this.onMessage(CLIENT_MESSAGE.report, (client, payload: unknown) => {
-      if (!this.#allow(client)) return;
-      const parsed = reportIntentSchema.safeParse(payload);
-      if (!parsed.success) return;
+    this.#on(CLIENT_MESSAGE.report, reportIntentSchema, (client, data) => {
       const reporter = this.#socialOf(client.sessionId);
       if (reporter === undefined) return;
       const now = Date.now();
-      const review = reviewReport(reporter, client.sessionId, parsed.data.about, now);
+      const review = reviewReport(reporter, client.sessionId, data.about, now);
       if (!review.ok) {
         this.#refuse(client, 'report', review.code);
         return;
       }
-      this.#social.set(client.sessionId, noteReport(reporter, parsed.data.about, now));
+      this.#social.set(client.sessionId, noteReport(reporter, data.about, now));
       this.#reports.push({
         at: now,
         by: client.sessionId,
-        about: parsed.data.about,
-        reasonId: parsed.data.reasonId,
-        lines: this.#chat.get(parsed.data.about)?.recent ?? [],
+        about: data.about,
+        reasonId: data.reasonId,
+        lines: this.#chat.get(data.about)?.recent ?? [],
       });
       if (this.#reports.length > MAX_REPORTS_KEPT) this.#reports.shift();
     });
@@ -944,15 +933,13 @@ export class HouseRoom extends Room<{ state: HouseState }> {
      * a result. The desk checks the run is live, that this player is its
      * chooser and that the bit offers it; anything else changes nothing.
      */
-    this.onMessage(CLIENT_MESSAGE.comedyChoice, (client, payload: unknown) => {
-      if (!this.#allow(client)) return;
-      const parsed = comedyChoiceIntentSchema.safeParse(payload);
-      if (!parsed.success || this.#comedy === null) return;
+    this.#on(CLIENT_MESSAGE.comedyChoice, comedyChoiceIntentSchema, (client, data) => {
+      if (this.#comedy === null) return;
       const now = wholeMinute(this.#today());
       const done = answerComedy(
         this.#comedy,
         client.sessionId,
-        parsed.data,
+        data,
         { day: now.day, minute: now.minuteOfDay },
         this.comedyBits(),
       );
@@ -961,21 +948,78 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       this.#playAnswered(done.answered);
     });
 
-    this.onMessage(CLIENT_MESSAGE.ping, (client, payload: unknown) => {
-      if (!this.#allow(client)) return;
-      const parsed = pingIntentSchema.safeParse(payload);
-      if (!parsed.success) return;
+    this.#on(CLIENT_MESSAGE.ping, pingIntentSchema, (client, data) => {
       // Echo the client's own clock reading: the client measures the round
       // trip, so the two clocks never have to agree.
-      client.send(SERVER_MESSAGE.pong, { t: parsed.data.t });
+      client.send(SERVER_MESSAGE.pong, { t: data.t });
     });
 
     this.#wirePresence();
+    this.#wireHolds();
+    this.#wirePurse();
+    this.#stopPurse = this.#purse.onChange((record) => {
+      this.#purseChanged(record);
+    });
     this.#publishCalendar();
 
     this.setSimulationInterval(() => {
       this.#tick(TICK_MS / 1000);
     }, TICK_MS);
+  }
+
+  /**
+   * The one way a message from a client reaches this room.
+   *
+   * Every handler is wired through here and nowhere else, so three things
+   * are true of every message by construction rather than by remembering:
+   * it is counted against the sender's allowance before anything else is
+   * done with it, it is parsed by its zod schema, and the handler is only
+   * ever handed the parsed value, never what was sent. The frame itself was
+   * already held to 4 KB by the transport, and to `HARD_MESSAGES_PER_SECOND`.
+   * `gate.test.ts` fails if a message is wired any other way.
+   */
+  #gate<S extends z.ZodType>(
+    name: string,
+    schema: S,
+    allowed: (client: Client) => boolean,
+    handle: (client: Client, data: z.output<S>) => void,
+    invalid: Invalid | undefined,
+  ): void {
+    if (this.#wired.has(name)) throw new Error(`The message "${name}" is wired twice.`);
+    this.#wired.add(name);
+    this.onMessage(name, (client: Client, payload: unknown) => {
+      if (!allowed(client)) return;
+      const parsed = schema.safeParse(payload);
+      if (!parsed.success) {
+        invalid?.(client);
+        return;
+      }
+      handle(client, parsed.data);
+    });
+  }
+
+  /** A message counted on the ordinary allowance. */
+  #on<S extends z.ZodType>(
+    name: string,
+    schema: S,
+    handle: (client: Client, data: z.output<S>) => void,
+    options: { readonly invalid?: Invalid } = {},
+  ): void {
+    this.#gate(name, schema, (client) => this.#allow(client), handle, options.invalid);
+  }
+
+  /** A message counted on the signalling allowance: see `#allowSignal`. */
+  #onSignal<S extends z.ZodType>(
+    name: string,
+    schema: S,
+    handle: (client: Client, data: z.output<S>) => void,
+  ): void {
+    this.#gate(name, schema, (client) => this.#allowSignal(client), handle, undefined);
+  }
+
+  /** The names this room answers. For the test that checks none is missing. */
+  protected get wiredMessages(): ReadonlySet<string> {
+    return this.#wired;
   }
 
   /**
@@ -1043,17 +1087,184 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     };
   }
 
+  /** The purse this room spends. A test hands in one over its own store. */
+  protected purse(): Purse {
+    return sharedPurse();
+  }
+
   /** The Supabase link. A test hands in one with a fake fetch. */
   protected coinDesk(): CoinDesk {
     return new CoinDesk(supabaseLinkFrom(process.env));
   }
 
+  /**
+   * The fastest a reported pose may travel here, in metres a second. Nobody
+   * drives in a flat, so a flat holds a pose to a run; a shared place keeps
+   * the quickest vehicle's pace.
+   */
+  protected poseMaxSpeed(): number {
+    return MOVEMENT.runSpeed * MULTIPLAYER.flatPoseHeadroom;
+  }
+
+  /**
+   * Whether the straight line between two points passes through something
+   * solid here. A flat: its walls, doorways open. Furniture is left out on
+   * purpose, because a raccoon on the sofa is inside the sofa's box.
+   * A shared place answers no: the server does not hold its walls.
+   */
+  protected poseBlocked(from: { x: number; z: number }, to: { x: number; z: number }): boolean {
+    return crossesAny(from, to, this.#walls.boxes);
+  }
+
+  /** How long a dropped player keeps their place, in seconds. A seam for tests. */
+  protected reconnectSeconds(): number {
+    return MULTIPLAYER.reconnectSeconds;
+  }
+
   #poseLimits(): PoseLimits {
     return {
-      maxSpeed: MULTIPLAYER.maxPoseSpeed,
+      maxSpeed: this.poseMaxSpeed(),
       slack: MULTIPLAYER.poseSlackMetres,
       bounds: this.poseBounds(),
+      blocked: (from, to) => this.poseBlocked(from, to),
+      blockedResyncMs: MULTIPLAYER.poseBlockedResyncSeconds * 1000,
     };
+  }
+
+  /**
+   * What the room knows about a thing a player wants to hold.
+   *
+   * A flat has its furniture's data, so the seats are counted and the
+   * distance is checked here. null: no such thing. `not-that`: it is there
+   * and cannot be used that way. `PlaceRoom` overrides this.
+   */
+  protected holdable(objectId: string, verb: ClaimIntent['verb']): Holdable | 'not-that' | null {
+    const object = FLAT_3B.objects.find((candidate) => candidate.id === objectId);
+    if (object === undefined) return null;
+    const def = interactionsForKind(object.kind).find((candidate) => candidate.verb === verb);
+    if (def === undefined && object.verbs?.some((allowed) => allowed === verb) !== true) {
+      return 'not-that';
+    }
+    return {
+      kind: 'known',
+      capacity: def === undefined ? 1 : restCapacity(object, def.anim),
+      near: [interactSpot(object), { x: object.x, z: object.z }],
+    };
+  }
+
+  /** Using a shared thing: `holds.ts` decides, this answers and publishes. */
+  #wireHolds(): void {
+    this.#on(HOLD_MESSAGE.claim, claimIntentSchema, (client, data) => {
+      this.#handleClaim(client, data);
+    });
+    this.#on(HOLD_MESSAGE.release, releaseIntentSchema, (client, data) => {
+      if (!this.state.players.has(client.sessionId)) return;
+      this.#setHolds(releaseHolds(this.#holds, client.sessionId, data.objectId).holds);
+    });
+  }
+
+  #handleClaim(client: Client, intent: ClaimIntent): void {
+    const sessionId = client.sessionId;
+    const player = this.state.players.get(sessionId);
+    if (!player) return;
+    const refuse = (code: Extract<ClaimResult, { ok: false }>['code'], by?: string): void => {
+      const result: ClaimResult = {
+        ok: false,
+        requestId: intent.requestId,
+        objectId: intent.objectId,
+        code,
+        ...(by === undefined ? {} : { by }),
+      };
+      client.send(HOLD_MESSAGE.claimResult, result);
+    };
+
+    const holdable = this.holdable(intent.objectId, intent.verb);
+    if (holdable === null) {
+      refuse('unknown');
+      return;
+    }
+    if (holdable === 'not-that') {
+      refuse('not-that');
+      return;
+    }
+
+    const now = Date.now();
+    // Keeping a hold alive is not a new claim and is never cooled down.
+    const keeping = [...this.#holds.values()].some(
+      (hold) => hold.by === sessionId && hold.objectId === intent.objectId,
+    );
+    if (!keeping) {
+      const last = this.#lastClaim.get(sessionId);
+      if (last !== undefined && now - last < HOLDS.cooldownMs) {
+        refuse('too-soon');
+        return;
+      }
+      this.#lastClaim.set(sessionId, now);
+    }
+
+    const done = claimHold(
+      this.#holds,
+      {
+        by: sessionId,
+        objectId: intent.objectId,
+        verb: intent.verb,
+        seat: intent.seat,
+        at: { x: player.x, z: player.z },
+        now,
+      },
+      holdable,
+    );
+    if (!done.ok) {
+      refuse(done.code, done.by);
+      return;
+    }
+    this.#setHolds(done.holds);
+    const result: ClaimResult = {
+      ok: true,
+      requestId: intent.requestId,
+      objectId: done.hold.objectId,
+      seat: done.hold.seat,
+      phase: done.hold.phase,
+    };
+    client.send(HOLD_MESSAGE.claimResult, result);
+  }
+
+  /** Keep the new holds and write the difference into the room state. */
+  #setHolds(next: Holds): void {
+    if (next === this.#holds) return;
+    this.#holds = next;
+    const shown = this.state.holds;
+    for (const slot of [...shown.keys()]) {
+      if (!next.has(slot)) shown.delete(slot);
+    }
+    for (const hold of next.values()) {
+      const was = shown.get(hold.slot);
+      if (was !== undefined && was.by === hold.by) {
+        if (was.verb !== hold.verb) was.verb = hold.verb;
+        if (was.phase !== hold.phase) was.phase = hold.phase;
+        continue;
+      }
+      const state = new HoldState();
+      state.objectId = hold.objectId;
+      state.seat = hold.seat;
+      state.by = hold.by;
+      state.verb = hold.verb;
+      state.phase = hold.phase;
+      shown.set(hold.slot, state);
+    }
+  }
+
+  /** Once a tick: let go of holds that ran out or were walked away from. */
+  #sweepHolds(): void {
+    const swept = sweepHolds(this.#holds, Date.now(), (id) => this.state.players.get(id));
+    if (swept.ended.length === 0) return;
+    this.#setHolds(swept.holds);
+    for (const { hold, why } of swept.ended) {
+      const ended: HoldEnded = { objectId: hold.objectId, seat: hold.seat, why };
+      this.clients
+        .find((other) => other.sessionId === hold.by)
+        ?.send(HOLD_MESSAGE.holdEnded, ended);
+    }
   }
 
   /**
@@ -1061,15 +1272,12 @@ export class HouseRoom extends Room<{ state: HouseState }> {
    * player reports, and sending Coin to whoever is in front of you.
    */
   #wirePresence(): void {
-    this.onMessage(PRESENCE_MESSAGE.pose, (client, payload: unknown) => {
-      if (!this.#allow(client)) return;
-      const parsed = poseIntentSchema.safeParse(payload);
-      if (!parsed.success) return;
+    this.#on(PRESENCE_MESSAGE.pose, poseIntentSchema, (client, data) => {
       const player = this.state.players.get(client.sessionId);
       if (!player) return;
       const held = acceptPose(
         this.#poses.get(client.sessionId) ?? null,
-        parsed.data,
+        data,
         Date.now(),
         this.#poseLimits(),
       );
@@ -1083,11 +1291,8 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       player.lastSeq = held.seq;
     });
 
-    this.onMessage(PRESENCE_MESSAGE.coinSend, (client, payload: unknown) => {
-      if (!this.#allow(client)) return;
-      const parsed = coinSendIntentSchema.safeParse(payload);
-      if (!parsed.success) return;
-      void this.#sendCoin(client, parsed.data);
+    this.#on(PRESENCE_MESSAGE.coinSend, coinSendIntentSchema, (client, data) => {
+      void this.#sendCoin(client, data);
     });
   }
 
@@ -1192,22 +1397,50 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     });
   }
 
-  /** Ask Supabase who this player is, and mark them signed in if it says. */
-  async #identify(sessionId: string, token: string | undefined): Promise<void> {
-    const profile = await this.#coin.identify(token);
-    const player = this.state.players.get(sessionId);
-    if (profile === null || !player) return;
-    this.#profiles.set(sessionId, profile);
-    player.signedIn = true;
+  /** The raccoon the spin dealt a signed-in player, once Supabase has said. */
+  async #wearDealt(sessionId: string, token: string | undefined): Promise<void> {
     // The spin is the server's: a signed-in raccoon is the one it was dealt.
     const dealt = await this.#coin.dealtCharacter(token);
     const still = this.state.players.get(sessionId);
     if (dealt !== null && still) still.characterId = dealt;
   }
 
+  /**
+   * Which purse this player spends, and its record.
+   *
+   * An account's if Supabase says who they are; a guest's if the secret is
+   * the one that purse was opened with; otherwise, in a flat, pocket money
+   * for this visit only. In a shared place a player with no purse of their
+   * own has none: nothing is spent there, and a balance the game would
+   * never honour is not shown (audit 2026-12-09, finding 13).
+   */
+  async #purseFor(
+    sessionId: string,
+    profile: string | null,
+    guest: PresenceJoin['guest'],
+  ): Promise<PurseRecord | null> {
+    try {
+      if (profile !== null) return await this.#purse.read(accountPlayerId(profile));
+      if (guest !== undefined && (await this.#purse.isGuest(guest.playerId, guest.secret))) {
+        return await this.#purse.read(guest.playerId);
+      }
+    } catch (error) {
+      // The store did not answer. They still get in, on pocket money.
+      console.error('Could not read a purse on join:', error);
+    }
+    return this.isFlat ? this.#purse.openVisit(sessionId) : null;
+  }
+
   /** Where a joining raccoon first stands: where it says, within reason. */
   #firstPose(pose: Pose): HeldPose | null {
     return acceptPose(null, { ...pose, seq: 0 }, Date.now(), this.#poseLimits());
+  }
+
+  override onDispose(): void {
+    this.#stopPurse?.();
+    this.#stopPurse = null;
+    // Pocket money for visits still open goes with the room.
+    for (const purseId of this.#purseIds.values()) this.#purse.closeVisit(purseId);
   }
 
   /** Close an empty flat after the grace, unless somebody walks in first. */
@@ -1218,7 +1451,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     }, MULTIPLAYER.houseEmptyGraceSeconds * 1000);
   }
 
-  override onJoin(client: Client, options: unknown): void {
+  override async onJoin(client: Client, options: unknown): Promise<void> {
     const parsed = presenceJoinSchema.safeParse(options);
     if (!parsed.success) {
       throw new Error('Those join details did not look right.');
@@ -1243,6 +1476,14 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     this.#emptyTimer?.clear();
     this.#emptyTimer = null;
 
+    /*
+     * Who they are and what they have, before they are in the room: so the
+     * first thing anybody sees of them is their own purse and their own
+     * clothes, and there is no moment in which they could spend the wrong one.
+     */
+    const profile = await this.#coin.identify(join.accessToken);
+    const record = await this.#purseFor(client.sessionId, profile, join.guest);
+
     const spawn = FLAT_3B.spawnPoints[this.#nextSpawn % FLAT_3B.spawnPoints.length];
     this.#nextSpawn += 1;
 
@@ -1263,27 +1504,22 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     player.isHost = this.state.players.size === 0;
     player.connected = true;
 
-    /*
-     * The purse is opened here, by the server, from the server's own number.
-     * Nothing a joining client sends has any bearing on it: `joinOptions`
-     * carries a name and a raccoon and that is all the schema allows.
-     *
-     * Only in a flat. A shared place has no pocket money in it — gifts are
-     * the flat's and nothing else spends this purse — so opening one on a
-     * street was a balance the game would never honour, held per session for
-     * sixteen strangers (audit 2026-12-09, finding 13).
-     */
-    if (this.isFlat) {
-      const wallet = openWallet(normaliseUsername(client.sessionId), PURSE.start);
-      this.#wallets.set(client.sessionId, wallet);
-      player.coinsMinor = wallet.balanceMinor;
+    if (profile !== null) {
+      this.#profiles.set(client.sessionId, profile);
+      player.signedIn = true;
+    }
+    if (record !== null) {
+      this.#purseIds.set(client.sessionId, record.playerId);
+      this.#purses.set(client.sessionId, record);
+      player.coinsMinor = balanceOf(record);
+      player.worn.push(...Object.values(wornOf(record)));
     }
     this.#social.set(client.sessionId, freshSocial(Date.now()));
     this.#chat.set(client.sessionId, freshChat());
     player.openTo = 'anyone';
 
     this.state.players.set(client.sessionId, player);
-    void this.#identify(client.sessionId, join.accessToken);
+    void this.#wearDealt(client.sessionId, join.accessToken);
     void this.#publishMetadata();
   }
 
@@ -1304,14 +1540,17 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     // A dropped player is not steering, so their raccoon stops rather than
     // walking on into a wall.
     this.#pending.delete(client.sessionId);
+    // What they hold waits a short while for them, not the whole window.
+    this.#setHolds(holderDropped(this.#holds, client.sessionId, Date.now()));
     // `taken` counts connected players only, so it is wrong the moment one
     // drops: republish, or the next joiner's picker steers them away from a
     // raccoon nobody is wearing.
     void this.#publishMetadata();
 
     try {
-      await this.allowReconnection(client, MULTIPLAYER.reconnectSeconds);
+      await this.allowReconnection(client, this.reconnectSeconds());
       player.connected = true;
+      this.#setHolds(holderReturned(this.#holds, client.sessionId, Date.now()));
       void this.#publishMetadata();
     } catch {
       this.#remove(client.sessionId);
@@ -1350,20 +1589,15 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     this.#pending.delete(sessionId);
     this.#budgets.delete(sessionId);
     this.#lastAction.delete(sessionId);
-    /*
-     * The wallet goes with the session, because there is nowhere to keep it.
-     * Stated plainly rather than hidden: until there are accounts, coins
-     * given in a flat live as long as the flat does. The alternative — a
-     * balance that looks saved and is not — is the lie this project's own
-     * rules forbid.
-     */
-    this.#wallets.delete(sessionId);
-    this.#tickets.delete(sessionId);
-    this.#receipts.delete(sessionId);
-    this.#admissions.delete(sessionId);
+    this.#setHolds(releaseHolds(this.#holds, sessionId).holds);
+    this.#lastClaim.delete(sessionId);
+    // A visit's pocket money goes with the visit. A purse that lasts stays
+    // where it is kept; only this room's copy of it is dropped.
+    const purseId = this.#purseIds.get(sessionId);
+    if (purseId !== undefined) this.#purse.closeVisit(purseId);
+    this.#purseIds.delete(sessionId);
+    this.#purses.delete(sessionId);
     this.#nightAnswers.delete(sessionId);
-    this.#stays.delete(sessionId);
-    this.#barServed.delete(sessionId);
     this.#social.delete(sessionId);
     this.#chat.delete(sessionId);
     this.#leaveGroups(sessionId, null);
@@ -1598,94 +1832,313 @@ export class HouseRoom extends Room<{ state: HouseState }> {
   }
 
   /**
+   * The purse, for its owner: asked for once the client is listening, and
+   * sent again by `#purseChanged` after every write.
+   */
+  #wirePurse(): void {
+    this.#on(PURSE_MESSAGE.ask, purseAskSchema, (client) => {
+      const record = this.#purses.get(client.sessionId);
+      if (record !== undefined) client.send(PURSE_MESSAGE.purse, purseViewOf(record));
+    });
+    /*
+     * The same four requests the HTTP routes take, with the same schemas,
+     * into the same purse methods. A room is one more way to reach the
+     * purse, not a second purse. Whose it is comes from the connection.
+     */
+    this.#on(PURSE_MESSAGE.intent, purseIntentSchema, (client, data) => {
+      this.#answerPurse(client, PURSE_MESSAGE.answer, data.intentId, (purseId) =>
+        this.#purse.intent(purseId, data),
+      );
+    });
+    this.#on(PURSE_MESSAGE.claimLocal, purseClaimLocalSchema, (client, data) => {
+      this.#answerPurse(client, PURSE_MESSAGE.answer, data.intentId, (purseId) =>
+        this.#purse.claimLocal(purseId, data),
+      );
+    });
+    this.#on(PURSE_MESSAGE.wear, purseWearSchema, (client, data) => {
+      this.#answerPurse(client, PURSE_MESSAGE.wornAnswer, data.intentId, (purseId) =>
+        this.#purse.wear(purseId, data.itemId),
+      );
+    });
+    this.#on(PURSE_MESSAGE.takeOff, purseTakeOffSchema, (client, data) => {
+      this.#answerPurse(client, PURSE_MESSAGE.wornAnswer, data.intentId, (purseId) =>
+        this.#purse.takeOff(purseId, data.slot),
+      );
+    });
+  }
+
+  /**
+   * Put one request to the purse and send its answer to the asker. A null
+   * answer means the purse could not be written: nothing moved, and the same
+   * intent id may be sent again.
+   */
+  #answerPurse(
+    client: Client,
+    name: string,
+    intentId: string,
+    ask: (purseId: string) => Promise<unknown>,
+  ): void {
+    const purseId = this.#purseIds.get(client.sessionId);
+    // A visit's pocket money buys nothing to keep: there is nowhere to keep it.
+    if (purseId === undefined || isSessionPurse(purseId)) {
+      client.send(name, { intentId, answer: null });
+      return;
+    }
+    ask(purseId)
+      .then((answer) => {
+        client.send(name, { intentId, answer });
+      })
+      .catch((error: unknown) => {
+        console.error('A purse request failed in a room:', error);
+        client.send(name, { intentId, answer: null });
+      });
+  }
+
+  /**
+   * A purse was written, here or over HTTP. Everybody in this room spending
+   * that purse has their copy replaced, their balance and clothes redrawn
+   * for the room, and their own view sent to them alone.
+   */
+  #purseChanged(record: PurseRecord): void {
+    for (const [sessionId, purseId] of this.#purseIds) {
+      if (purseId !== record.playerId) continue;
+      this.#purses.set(sessionId, record);
+      const player = this.state.players.get(sessionId);
+      if (!player) continue;
+      const balance = balanceOf(record);
+      if (player.coinsMinor !== balance) player.coinsMinor = balance;
+      const worn = Object.values(wornOf(record));
+      const shown = [...player.worn];
+      if (shown.length !== worn.length || shown.some((itemId, i) => itemId !== worn[i])) {
+        player.worn.splice(0, player.worn.length, ...worn);
+      }
+      this.clients
+        .find((other) => other.sessionId === sessionId)
+        ?.send(PURSE_MESSAGE.purse, purseViewOf(record));
+    }
+  }
+
+  /**
+   * Run one money rule against a player's purse and write what it decides.
+   *
+   * The rule is handed the record as the store holds it now, not this
+   * room's copy, so a till press over HTTP a moment ago is already in it.
+   * Undefined means the purse could not be read or written: nothing moved,
+   * and the caller says nothing rather than something untrue.
+   */
+  async #withPurse<A>(
+    sessionId: string,
+    decide: (record: PurseRecord) => Decision<A>,
+  ): Promise<A | undefined> {
+    const purseId = this.#purseIds.get(sessionId);
+    if (purseId === undefined) return undefined;
+    try {
+      return await this.#purse.apply(purseId, decide);
+    } catch (error) {
+      console.error('A purse write failed in a room:', error);
+      return undefined;
+    }
+  }
+
+  /** The record a rule's result becomes, or undefined when it changed nothing. */
+  #written(record: PurseRecord, change: Change, mark: Omit<Mark, 'at'>): PurseRecord | undefined {
+    const same =
+      (change.wallet === undefined || change.wallet === record.till.holdings.wallet) &&
+      (change.flat === undefined || change.flat === record.flat);
+    return same ? undefined : adopt(record, change, mark, Date.now());
+  }
+
+  /** Ledger lines a rule produced on a copy, written onto the purse as it now stands. */
+  async #replayOnPurse(
+    sessionId: string,
+    lines: readonly Txn[],
+    mark: Omit<Mark, 'at'>,
+  ): Promise<void> {
+    if (lines.length === 0) return;
+    await this.#withPurse<null>(sessionId, (record) => {
+      let wallet = record.till.holdings.wallet;
+      const clock = this.#walletClock();
+      for (const line of lines) {
+        const moved = isIncoming(line.kind)
+          ? credit(wallet, line.amountMinor, 'earn', line.note, clock)
+          : debit(wallet, line.amountMinor, 'spend', line.note, clock);
+        // A charge the purse can no longer cover is not taken.
+        if (moved.ok) wallet = moved.wallet;
+      }
+      const next = this.#written(record, { wallet }, mark);
+      return next === undefined ? { answer: null } : { answer: null, next };
+    });
+  }
+
+  /**
    * Carry one gift, or say why not.
    *
-   * Split out of the handler so the order reads as the rules do: look, move,
-   * write down, tell everyone. The amount is never in scope until the review
-   * has handed one back.
+   * The order reads as the rules do: look, take from the giver, give to the
+   * taker, tell everyone. The amount is never in scope until the review has
+   * handed one back. The two purses are two writes; if the second cannot be
+   * made the first is given back, so coins are never taken and not given.
    */
-  #handleGift(client: Client, toId: string, giftId: GiftId): void {
+  async #handleGift(client: Client, toId: string, giftId: GiftId): Promise<void> {
     // The flat's pocket money stays in the flat. Strangers move real Coin.
     if (!this.isFlat) return;
     const fromId = client.sessionId;
     const giver = this.state.players.get(fromId);
     const taker = this.state.players.get(toId);
-    const fromSocial = this.#socialOf(fromId);
-    const fromWallet = this.#wallets.get(fromId);
-    const toWallet = this.#wallets.get(toId);
-    if (!giver || fromSocial === undefined || fromWallet === undefined) return;
-    if (!taker || toWallet === undefined) {
+    const fromPurse = this.#purseIds.get(fromId);
+    if (!giver || this.#socialOf(fromId) === undefined || fromPurse === undefined) return;
+    const toPurse = this.#purseIds.get(toId);
+    const toRecord = this.#purses.get(toId);
+    if (!taker || toPurse === undefined || toRecord === undefined) {
       this.#refuse(client, 'gift', 'gone');
       return;
     }
-
-    const now = Date.now();
-    const verdict = reviewGift({
-      giftId,
-      fromId,
-      toId,
-      from: fromSocial,
-      to: this.#socialOf(toId),
-      wallet: fromWallet,
-      apartMetres: Math.hypot(giver.x - taker.x, giver.z - taker.z),
-      now,
-    });
-    if (!verdict.ok) {
-      this.#refuse(client, 'gift', verdict.code);
+    // Two tabs of one account are one purse: nothing to give.
+    if (fromPurse === toPurse) {
+      this.#refuse(client, 'gift', 'self');
       return;
     }
-
-    const moved = carryGift(verdict.gift, fromWallet, toWallet, now);
-    if (!moved.ok) {
-      this.#refuse(client, 'gift', moved.code);
+    // A visit's pocket money never reaches a purse that lasts: `mayGive`.
+    if (!mayGive(fromPurse, toPurse)) {
+      this.#refuse(client, 'gift', 'closed');
       return;
     }
+    // One gift at a time from each player, so the cooldown is read after the last one landed.
+    if (this.#giving.has(fromId)) {
+      this.#refuse(client, 'gift', 'too-soon');
+      return;
+    }
+    this.#giving.add(fromId);
+    try {
+      const now = Date.now();
+      const mark = {
+        intentId: `gift-${fromId}-${String(now)}`,
+        type: 'gift',
+        id: giftId,
+        count: 1,
+      };
+      type Taken =
+        | { ok: true; amountMinor: number; note: string; leftMinor: number }
+        | { ok: false; code: SocialRefusal };
+      const taken = await this.#withPurse<Taken>(fromId, (record) => {
+        const fromSocial = this.#socialOf(fromId);
+        if (fromSocial === undefined) return { answer: { ok: false, code: 'gone' } };
+        const wallet = record.till.holdings.wallet;
+        const verdict = reviewGift({
+          giftId,
+          fromId,
+          toId,
+          from: fromSocial,
+          to: this.#socialOf(toId),
+          wallet,
+          apartMetres: Math.hypot(giver.x - taker.x, giver.z - taker.z),
+          now,
+        });
+        if (!verdict.ok) return { answer: { ok: false, code: verdict.code } };
+        const moved = carryGift(verdict.gift, wallet, toRecord.till.holdings.wallet, now);
+        if (!moved.ok) return { answer: { ok: false, code: moved.code } };
+        return {
+          answer: {
+            ok: true,
+            amountMinor: moved.amountMinor,
+            note: verdict.gift.note,
+            leftMinor: moved.from.balanceMinor,
+          },
+          next: adopt(record, { wallet: moved.from }, mark, now),
+        };
+      });
+      if (taken === undefined) {
+        this.#refuse(client, 'gift', 'failed');
+        return;
+      }
+      if (!taken.ok) {
+        this.#refuse(client, 'gift', taken.code);
+        return;
+      }
 
-    this.#wallets.set(fromId, moved.from);
-    this.#wallets.set(toId, moved.to);
-    this.#social.set(fromId, noteGift(fromSocial, toId, moved.amountMinor, now));
-    giver.coinsMinor = moved.from.balanceMinor;
-    taker.coinsMinor = moved.to.balanceMinor;
+      const given = await this.#withPurse<number | null>(toId, (record) => {
+        const paid = credit(
+          record.till.holdings.wallet,
+          taken.amountMinor,
+          'transfer-in',
+          taken.note,
+          this.#walletClock(),
+          normaliseUsername(fromPurse),
+        );
+        if (!paid.ok) return { answer: null };
+        return {
+          answer: paid.wallet.balanceMinor,
+          next: adopt(record, { wallet: paid.wallet }, mark, now),
+        };
+      });
+      if (given === undefined || given === null) {
+        // The taker has gone or their purse would not write: give it back.
+        await this.#withPurse<null>(fromId, (record) => {
+          const back = credit(
+            record.till.holdings.wallet,
+            taken.amountMinor,
+            'refund',
+            taken.note,
+            this.#walletClock(),
+          );
+          if (!back.ok) return { answer: null };
+          return { answer: null, next: adopt(record, { wallet: back.wallet }, mark, Date.now()) };
+        });
+        this.#refuse(client, 'gift', 'gone');
+        return;
+      }
 
-    this.#emit([
-      {
-        kind: 'gift',
-        from: fromId,
-        to: toId,
-        giftId,
-        amountMinor: moved.amountMinor,
-        fromBalanceMinor: moved.from.balanceMinor,
-        toBalanceMinor: moved.to.balanceMinor,
-      },
-    ]);
+      const fromSocial = this.#socialOf(fromId);
+      if (fromSocial !== undefined) {
+        this.#social.set(fromId, noteGift(fromSocial, toId, taken.amountMinor, now));
+      }
+      this.#emit([
+        {
+          kind: 'gift',
+          from: fromId,
+          to: toId,
+          giftId,
+          amountMinor: taken.amountMinor,
+          fromBalanceMinor: taken.leftMinor,
+          toBalanceMinor: given,
+        },
+      ]);
+    } finally {
+      this.#giving.delete(fromId);
+    }
   }
 
   /**
    * Buy one vehicle, with the price read here and nowhere else.
    *
-   * `buyVehicle` is pure: it is handed this session's wallet and garage and
-   * returns both, or a refusal with a sentence in it. Nothing is written
+   * `buyVehicle` is pure: it is handed this player's holdings and garage
+   * and returns both, or a refusal with a sentence in it. Nothing is written
    * until it says yes, so a refused purchase leaves the player exactly as
-   * they were — and a repeat of the same request id returns the first
-   * result without touching the wallet.
+   * they were, and a repeat of the same request id returns the first result
+   * without touching the purse.
    */
-  #handleBuyVehicle(client: Client, kindId: string, requestId: string): void {
-    // Pocket money is the flat's, and so is anything it buys. A shared
-    // place has no purse to spend (finding 13).
+  async #handleBuyVehicle(client: Client, kindId: string, requestId: string): Promise<void> {
+    // A flat's rule, sold in a flat. A shared place sells nothing (finding 13).
     if (!this.isFlat) return;
-    const sessionId = client.sessionId;
-    const player = this.state.players.get(sessionId);
-    const wallet = this.#wallets.get(sessionId);
-    if (!player || wallet === undefined) return;
-    const garage = this.#garages.get(sessionId) ?? EMPTY_GARAGE;
-
-    const done = buyVehicle(
-      { wallet, inventory: emptyInventory() },
-      garage,
-      kindId,
-      this.#walletClock(),
-      requestId,
+    const done = await this.#withPurse<ReturnType<typeof buyVehicle>>(
+      client.sessionId,
+      (record) => {
+        const result = buyVehicle(
+          { wallet: record.till.holdings.wallet, inventory: emptyInventory() },
+          record.flat.garage,
+          kindId,
+          this.#walletClock(),
+          requestId,
+        );
+        if (!result.ok) return { answer: result };
+        const next = this.#written(
+          record,
+          { wallet: result.holdings.wallet, flat: { ...record.flat, garage: result.garage } },
+          { intentId: requestId, type: 'vehicle', id: kindId, count: 1 },
+        );
+        return next === undefined ? { answer: result } : { answer: result, next };
+      },
     );
+    if (done === undefined) return;
     if (!done.ok) {
       const refused: VehicleRefusedMessage = {
         requestId,
@@ -1696,11 +2149,6 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       client.send(SERVER_MESSAGE.vehicleRefused, refused);
       return;
     }
-
-    this.#wallets.set(sessionId, done.holdings.wallet);
-    this.#garages.set(sessionId, done.garage);
-    player.coinsMinor = done.holdings.wallet.balanceMinor;
-
     const bought: VehicleBoughtMessage = {
       requestId,
       vehicleId: done.vehicle.id,
@@ -1712,64 +2160,84 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     client.send(SERVER_MESSAGE.vehicleBought, bought);
   }
 
-  /**
-   * Sell one ticket for a night out. Pocket money is the flat's, so a
-   * shared place sells none, as it buys no vehicles. Nothing is written
-   * until `sellTicket` says yes; a repeat request id moves nothing.
-   */
-  #handleBuyTicket(client: Client, eventId: string, requestId: string): void {
-    if (!this.isFlat || this.#code === null) return;
-    const sessionId = client.sessionId;
-    const player = this.state.players.get(sessionId);
-    const wallet = this.#wallets.get(sessionId);
-    if (!player || wallet === undefined) return;
-    const answer = sellTicket({
-      wallet,
-      tickets: this.#tickets.get(sessionId) ?? [],
-      roomTickets: [...this.#tickets.values()].flat(),
-      eventId,
-      requestId,
-      clock: this.#today(),
-      seed: seedFromString(this.#code),
-    });
-    if (!answer.ok) {
-      client.send(SERVER_MESSAGE.ticketRefused, answer.message);
-      return;
+  /** What everybody else in the room holds of one kind, for rules that count the room. */
+  #othersHold<T>(sessionId: string, pick: (record: PurseRecord) => readonly T[]): T[] {
+    const out: T[] = [];
+    for (const [other, record] of this.#purses) {
+      if (other !== sessionId) out.push(...pick(record));
     }
-    this.#wallets.set(sessionId, answer.wallet);
-    this.#tickets.set(sessionId, answer.tickets);
-    player.coinsMinor = answer.wallet.balanceMinor;
-    client.send(SERVER_MESSAGE.ticketBought, answer.message);
+    return out;
   }
 
   /**
-   * Serve one order at a counter. The flat's wallet pays, as for a ticket;
-   * nothing is written until `serveOrder` says yes, and the client shows
-   * the receipt only when `counterServed` arrives.
+   * Sell one ticket for a night out. Nothing is written until `sellTicket`
+   * says yes; a repeat request id moves nothing.
    */
-  #handleOrderAtCounter(
+  async #handleBuyTicket(client: Client, eventId: string, requestId: string): Promise<void> {
+    const code = this.#code;
+    if (!this.isFlat || code === null) return;
+    const sessionId = client.sessionId;
+    const answer = await this.#withPurse<ReturnType<typeof sellTicket>>(sessionId, (record) => {
+      const sold = sellTicket({
+        wallet: record.till.holdings.wallet,
+        tickets: record.flat.tickets,
+        roomTickets: [
+          ...record.flat.tickets,
+          ...this.#othersHold(sessionId, (other) => other.flat.tickets),
+        ],
+        eventId,
+        requestId,
+        clock: this.#today(),
+        seed: seedFromString(code),
+      });
+      if (!sold.ok) return { answer: sold };
+      const next = this.#written(
+        record,
+        { wallet: sold.wallet, flat: { ...record.flat, tickets: sold.tickets } },
+        { intentId: requestId, type: 'ticket', id: eventId, count: 1 },
+      );
+      return next === undefined ? { answer: sold } : { answer: sold, next };
+    });
+    if (answer === undefined) return;
+    client.send(
+      answer.ok ? SERVER_MESSAGE.ticketBought : SERVER_MESSAGE.ticketRefused,
+      answer.message,
+    );
+  }
+
+  /**
+   * Serve one order at a counter. Nothing is written until `serveOrder`
+   * says yes, and the client shows the receipt only when `counterServed`
+   * arrives.
+   */
+  async #handleOrderAtCounter(
     client: Client,
     order: { brandId: string; lineId: string; count: number; requestId: string },
-  ): void {
+  ): Promise<void> {
     if (!this.isFlat) return;
-    const sessionId = client.sessionId;
-    const player = this.state.players.get(sessionId);
-    const wallet = this.#wallets.get(sessionId);
-    if (!player || wallet === undefined) return;
-    const answer = serveOrder({
-      wallet,
-      receipts: this.#receipts.get(sessionId) ?? [],
-      ...order,
-      clock: this.#today(),
-    });
-    if (!answer.ok) {
-      client.send(SERVER_MESSAGE.counterRefused, answer.message);
-      return;
-    }
-    this.#wallets.set(sessionId, answer.wallet);
-    this.#receipts.set(sessionId, answer.receipts);
-    player.coinsMinor = answer.wallet.balanceMinor;
-    client.send(SERVER_MESSAGE.counterServed, answer.message);
+    const answer = await this.#withPurse<ReturnType<typeof serveOrder>>(
+      client.sessionId,
+      (record) => {
+        const served = serveOrder({
+          wallet: record.till.holdings.wallet,
+          receipts: record.flat.counter,
+          ...order,
+          clock: this.#today(),
+        });
+        if (!served.ok) return { answer: served };
+        const next = this.#written(
+          record,
+          { wallet: served.wallet, flat: { ...record.flat, counter: served.receipts } },
+          { intentId: order.requestId, type: 'counter', id: order.lineId, count: order.count },
+        );
+        return next === undefined ? { answer: served } : { answer: served, next };
+      },
+    );
+    if (answer === undefined) return;
+    client.send(
+      answer.ok ? SERVER_MESSAGE.counterServed : SERVER_MESSAGE.counterRefused,
+      answer.message,
+    );
   }
 
   /** A repeat of an answered request: the first answer again, nothing moved. */
@@ -1791,113 +2259,135 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     client.send(name, payload);
   }
 
-  /** The door: `atTheDoor` decides, and only a yes writes the wallet. Flats only, as tickets. */
-  #handleEnterVenue(client: Client, intent: EnterVenueIntent): void {
-    if (!this.isFlat || this.#code === null) return;
+  /** The door: `atTheDoor` decides, and only a yes writes the purse. Flats only, as tickets. */
+  async #handleEnterVenue(client: Client, intent: EnterVenueIntent): Promise<void> {
+    const code = this.#code;
+    if (!this.isFlat || code === null) return;
     if (this.#repeatAnswer(client, intent.requestId)) return;
-    const sessionId = client.sessionId;
-    const player = this.state.players.get(sessionId);
-    const wallet = this.#wallets.get(sessionId);
-    if (!player || wallet === undefined) return;
-    const outcome = atTheDoor({
-      wallet,
-      admissions: this.#admissions.get(sessionId) ?? [],
-      tickets: this.#tickets.get(sessionId) ?? [],
-      venueId: intent.venueId,
-      wearing: intent.wearing,
-      requestId: intent.requestId,
-      clock: this.#today(),
-      seed: seedFromString(this.#code),
-    });
-    if (!outcome.ok) {
-      this.#answerNight(client, intent.requestId, SERVER_MESSAGE.venueRefused, outcome.message);
-      return;
-    }
-    this.#wallets.set(sessionId, outcome.wallet);
-    this.#admissions.set(sessionId, outcome.admissions);
-    player.coinsMinor = outcome.wallet.balanceMinor;
-    this.#answerNight(client, intent.requestId, SERVER_MESSAGE.venueEntered, outcome.message);
+    const outcome = await this.#withPurse<ReturnType<typeof atTheDoor>>(
+      client.sessionId,
+      (record) => {
+        const door = atTheDoor({
+          wallet: record.till.holdings.wallet,
+          admissions: record.flat.admissions,
+          tickets: record.flat.tickets,
+          venueId: intent.venueId,
+          wearing: intent.wearing,
+          requestId: intent.requestId,
+          clock: this.#today(),
+          seed: seedFromString(code),
+        });
+        if (!door.ok) return { answer: door };
+        const next = this.#written(
+          record,
+          { wallet: door.wallet, flat: { ...record.flat, admissions: door.admissions } },
+          { intentId: intent.requestId, type: 'door', id: intent.venueId, count: 1 },
+        );
+        return next === undefined ? { answer: door } : { answer: door, next };
+      },
+    );
+    if (outcome === undefined) return;
+    this.#answerNight(
+      client,
+      intent.requestId,
+      outcome.ok ? SERVER_MESSAGE.venueEntered : SERVER_MESSAGE.venueRefused,
+      outcome.message,
+    );
   }
 
   /** The bar: `atTheBar` decides, for a guest the door let in tonight. */
-  #handleOrderDrink(client: Client, intent: OrderDrinkIntent): void {
-    if (!this.isFlat || this.#code === null) return;
+  async #handleOrderDrink(client: Client, intent: OrderDrinkIntent): Promise<void> {
+    const code = this.#code;
+    if (!this.isFlat || code === null) return;
     if (this.#repeatAnswer(client, intent.requestId)) return;
-    const sessionId = client.sessionId;
-    const player = this.state.players.get(sessionId);
-    const wallet = this.#wallets.get(sessionId);
-    if (!player || wallet === undefined) return;
-    const outcome = atTheBar({
-      wallet,
-      admissions: this.#admissions.get(sessionId) ?? [],
-      venueId: intent.venueId,
-      lineId: intent.lineId,
-      requestId: intent.requestId,
-      clock: this.#today(),
-      seed: seedFromString(this.#code),
-    });
-    if (!outcome.ok) {
-      this.#answerNight(client, intent.requestId, SERVER_MESSAGE.drinkRefused, outcome.message);
-      return;
-    }
-    this.#wallets.set(sessionId, outcome.wallet);
-    player.coinsMinor = outcome.wallet.balanceMinor;
-    this.#answerNight(client, intent.requestId, SERVER_MESSAGE.drinkServed, outcome.message);
+    const outcome = await this.#withPurse<ReturnType<typeof atTheBar>>(
+      client.sessionId,
+      (record) => {
+        const bar = atTheBar({
+          wallet: record.till.holdings.wallet,
+          admissions: record.flat.admissions,
+          venueId: intent.venueId,
+          lineId: intent.lineId,
+          requestId: intent.requestId,
+          clock: this.#today(),
+          seed: seedFromString(code),
+        });
+        if (!bar.ok) return { answer: bar };
+        const next = this.#written(
+          record,
+          { wallet: bar.wallet },
+          { intentId: intent.requestId, type: 'drink', id: intent.lineId, count: 1 },
+        );
+        return next === undefined ? { answer: bar } : { answer: bar, next };
+      },
+    );
+    if (outcome === undefined) return;
+    this.#answerNight(
+      client,
+      intent.requestId,
+      outcome.ok ? SERVER_MESSAGE.drinkServed : SERVER_MESSAGE.drinkRefused,
+      outcome.message,
+    );
   }
 
-  /**
-   * Check in at a hotel desk. Pocket money is the flat's, as with tickets;
-   * nothing is written until `deskCheckIn` says yes.
-   */
-  #handleCheckIn(client: Client, intent: StayCheckInIntent): void {
+  /** Check in at a hotel desk. Nothing is written until `deskCheckIn` says yes. */
+  async #handleCheckIn(client: Client, intent: StayCheckInIntent): Promise<void> {
     if (!this.isFlat) return;
     const sessionId = client.sessionId;
-    const player = this.state.players.get(sessionId);
-    const wallet = this.#wallets.get(sessionId);
-    if (!player || wallet === undefined) return;
-    const answer = deskCheckIn({
-      wallet,
-      stays: this.#stays.get(sessionId) ?? [],
-      roomStays: [...this.#stays.values()].flat(),
-      hotelId: intent.hotelId,
-      roomType: intent.roomType,
-      nights: intent.nights,
-      requestId: intent.requestId,
-      clock: this.#today(),
+    const answer = await this.#withPurse<ReturnType<typeof deskCheckIn>>(sessionId, (record) => {
+      const desk = deskCheckIn({
+        wallet: record.till.holdings.wallet,
+        stays: record.flat.stays,
+        roomStays: [
+          ...record.flat.stays,
+          ...this.#othersHold(sessionId, (other) => other.flat.stays),
+        ],
+        hotelId: intent.hotelId,
+        roomType: intent.roomType,
+        nights: intent.nights,
+        requestId: intent.requestId,
+        clock: this.#today(),
+      });
+      if (!desk.ok) return { answer: desk };
+      const next = this.#written(
+        record,
+        { wallet: desk.wallet, flat: { ...record.flat, stays: desk.stays } },
+        { intentId: intent.requestId, type: 'stay', id: intent.hotelId, count: intent.nights },
+      );
+      return next === undefined ? { answer: desk } : { answer: desk, next };
     });
-    if (!answer.ok) {
-      client.send(SERVER_MESSAGE.stayRefused, answer.message);
-      return;
-    }
-    this.#wallets.set(sessionId, answer.wallet);
-    this.#stays.set(sessionId, answer.stays);
-    player.coinsMinor = answer.wallet.balanceMinor;
-    client.send(SERVER_MESSAGE.stayCheckedIn, answer.message);
+    if (answer === undefined) return;
+    client.send(
+      answer.ok ? SERVER_MESSAGE.stayCheckedIn : SERVER_MESSAGE.stayRefused,
+      answer.message,
+    );
   }
 
   /** Serve one order at a hotel bar, or say why not. */
-  #handleBarOrder(client: Client, intent: BarOrderIntent): void {
+  async #handleBarOrder(client: Client, intent: BarOrderIntent): Promise<void> {
     if (!this.isFlat) return;
-    const sessionId = client.sessionId;
-    const player = this.state.players.get(sessionId);
-    const wallet = this.#wallets.get(sessionId);
-    if (!player || wallet === undefined) return;
-    const answer = barServe({
-      wallet,
-      served: this.#barServed.get(sessionId) ?? [],
-      hotelId: intent.hotelId,
-      itemId: intent.itemId,
-      requestId: intent.requestId,
-      clock: this.#today(),
-    });
-    if (!answer.ok) {
-      client.send(SERVER_MESSAGE.stayRefused, answer.message);
-      return;
-    }
-    this.#wallets.set(sessionId, answer.wallet);
-    this.#barServed.set(sessionId, answer.served);
-    player.coinsMinor = answer.wallet.balanceMinor;
-    client.send(SERVER_MESSAGE.barServed, answer.message);
+    const answer = await this.#withPurse<ReturnType<typeof barServe>>(
+      client.sessionId,
+      (record) => {
+        const bar = barServe({
+          wallet: record.till.holdings.wallet,
+          served: record.flat.barServed,
+          hotelId: intent.hotelId,
+          itemId: intent.itemId,
+          requestId: intent.requestId,
+          clock: this.#today(),
+        });
+        if (!bar.ok) return { answer: bar };
+        const next = this.#written(
+          record,
+          { wallet: bar.wallet, flat: { ...record.flat, barServed: bar.served } },
+          { intentId: intent.requestId, type: 'hotel-bar', id: intent.itemId, count: 1 },
+        );
+        return next === undefined ? { answer: bar } : { answer: bar, next };
+      },
+    );
+    if (answer === undefined) return;
+    client.send(answer.ok ? SERVER_MESSAGE.barServed : SERVER_MESSAGE.stayRefused, answer.message);
   }
 
   /** The sim time now, on the room's own calendar. */
@@ -1951,6 +2441,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       this.#closeFridge();
     }
 
+    this.#sweepHolds();
     this.#dropFarCalls();
     this.#publishCalendar();
     this.#tickComedy();
@@ -1998,8 +2489,8 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     this.#holdClock = now;
     const facts = flatFacts(this.#hold, now, this.#code ?? '', {
       // A meal ordered today is on its way: the delivery a bit argues over. A coffee is not.
-      deliveryDue: [...this.#receipts.values()].some((list) =>
-        list.some((receipt) => receipt.day === now.day && isMealReceipt(receipt)),
+      deliveryDue: [...this.#purses.values()].some((record) =>
+        record.flat.counter.some((receipt) => receipt.day === now.day && isMealReceipt(receipt)),
       ),
     });
     const turn = tickComedyDesk(
@@ -2023,16 +2514,21 @@ export class HouseRoom extends Room<{ state: HouseState }> {
   #playAnswered(answered: Answered): void {
     if (this.#hold === null) return;
     const holdings: Record<string, Holdings> = {};
-    for (const [id, wallet] of this.#wallets) {
-      holdings[id] = { wallet, inventory: emptyInventory() };
+    for (const [id, record] of this.#purses) {
+      holdings[id] = { wallet: record.till.holdings.wallet, inventory: emptyInventory() };
     }
     const now = this.#today();
     const settled = settleAnswered(answered, holdings, now);
     for (const [id, held] of Object.entries(settled.holdings)) {
-      if (this.#wallets.get(id) === held.wallet) continue;
-      this.#wallets.set(id, held.wallet);
-      const player = this.state.players.get(id);
-      if (player) player.coinsMinor = held.wallet.balanceMinor;
+      const before = this.#purses.get(id)?.till.holdings.wallet;
+      if (before === undefined || before === held.wallet) continue;
+      // What the bit charged or paid, written onto the purse as it now stands.
+      void this.#replayOnPurse(id, held.wallet.ledger.slice(before.ledger.length), {
+        intentId: `bit-${answered.stage.runId}`,
+        type: 'comedy',
+        id: answered.stage.runId,
+        count: 1,
+      });
     }
     this.#hold = fitBought(
       applyToHold(this.#hold, answered.ripple, now.day, answered.stage.runId),

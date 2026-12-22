@@ -208,12 +208,31 @@ export function oldLanes(): Model {
       pitched([12.6, 27.2, 1], [21, 12, 25], '#7a4a3a', '#d6a45c', 'south'),
       box({ at: [17, 29, -5], size: [3.6, 12, 3.6], wall: '#8a5a34', lean: [1.8, 0] }),
       line(23, 17, -9, 10),
-      shirt(-7.6, 23, 17.4, 6, 9, '#e0442f'),
-      shirt(0.6, 23, 17.4, 7, 7.6, '#ffffff'),
       line(11, 19, -11, 12),
-      shirt(-9.6, 11, 19.4, 5.6, 8, '#ffc23c'),
-      shirt(-2.4, 11, 19.4, 4.6, 9, '#3f8fd0'),
-      shirt(4.4, 11, 19.4, 6, 7, '#4f9a45'),
+    ],
+    moving: [
+      {
+        parts: [
+          shirt(-7.6, 23, 17.4, 6, 9, '#e0442f'),
+          shirt(0.6, 23, 17.4, 7, 7.6, '#ffffff'),
+          shirt(-9.6, 11, 19.4, 5.6, 8, '#ffc23c'),
+          shirt(-2.4, 11, 19.4, 4.6, 9, '#3f8fd0'),
+          shirt(4.4, 11, 19.4, 6, 7, '#4f9a45'),
+        ],
+        /* Pegged along the top, blown at the foot, one after another; a tap is a gust. */
+        pose:
+          ({ seconds, tapped }) =>
+          ([x, y, z]) => {
+            const hang = (y > 13 ? 23 : 11) - y;
+            const gust = tapped === null ? 0 : Math.max(0, 1 - tapped / 1.6);
+            const blow = Math.sin(seconds * 1.7 + x * 0.22) * (0.5 + gust * 0.5) + gust * 0.5;
+            return [
+              x + hang * blow * 0.16,
+              y + hang * Math.abs(blow) * 0.14,
+              z + hang * blow * 0.2,
+            ];
+          },
+      },
     ],
   };
 }
@@ -282,10 +301,7 @@ export function glasswharf(): Model {
       '#d9fbfb',
     );
   return {
-    lights: [
-      { at: [14, 7, 5], colour: '#a5eef0', reach: 28 },
-      { at: at(22, 9, 9), colour: WARM, reach: 16 },
-    ],
+    lights: [{ at: [14, 7, 5], colour: '#a5eef0', reach: 28 }],
     parts: [
       plate(
         [
@@ -326,36 +342,56 @@ export function glasswharf(): Model {
         [0, 0, -0.3],
         '#1d3550',
       ),
-      side(-1, 0, 1, '#c8372d'),
-      side(1, 0.28, 1, '#c8372d'),
-      side(1, 0, 0.28, '#fff8ee'),
-      { faces: [face(deck, middle, '#c99a62', 'roof')] },
-      port(9, 10),
-      port(16, 10.4),
-      port(23, 11),
-      turned(
-        at(30, 7.4, 9.4),
-        [0.44, 0, 0.9],
-        [
-          [0, 2.6, '#20293c'],
-          [0.8, 1, '#20293c'],
+    ],
+    moving: [
+      {
+        lights: [{ at: at(22, 9, 9), colour: WARM, reach: 16 }],
+        parts: [
+          side(-1, 0, 1, '#c8372d'),
+          side(1, 0.28, 1, '#c8372d'),
+          side(1, 0, 0.28, '#fff8ee'),
+          { faces: [face(deck, middle, '#c99a62', 'roof')] },
+          port(9, 10),
+          port(16, 10.4),
+          port(23, 11),
+          turned(
+            at(30, 7.4, 9.4),
+            [0.44, 0, 0.9],
+            [
+              [0, 2.6, '#20293c'],
+              [0.8, 1, '#20293c'],
+            ],
+            { sides: 5, skin: 'bare', cap: 'bare' },
+          ),
+          box({ at: at(6, 0, 15), size: [9, 8, 9], wall: '#ffffff', turn: 0.45 }),
+          turned(
+            at(2, -1, 23),
+            UP,
+            [
+              [0, 2.6, '#f0b429'],
+              [7, 2.4, '#2a3448'],
+              [9, 2.4, '#2a3448'],
+            ],
+            { sides: 10 },
+          ),
         ],
-        { sides: 5, skin: 'bare', cap: 'bare' },
-      ),
-      box({ at: at(6, 0, 15), size: [9, 8, 9], wall: '#ffffff', turn: 0.45 }),
-      turned(
-        at(2, -1, 23),
-        UP,
-        [
-          [0, 2.6, '#f0b429'],
-          [7, 2.4, '#2a3448'],
-          [9, 2.4, '#2a3448'],
-        ],
-        { sides: 10 },
-      ),
-      shard(-9, 0.4, 9, 7, -1),
-      shard(9.6, 0.4, 7, 9, 2),
-      shard(13, 0.4, 10, 5, -2),
+        /* It has not stopped since. A tap and it tries once more to leave. */
+        pose: ({ seconds, tapped }) => {
+          const heave = tapped === null ? 0 : Math.max(0, 1 - tapped / 1.8);
+          const roll = Math.sin(seconds * 1.1) * (0.045 + heave * 0.06);
+          const lift = Math.sin(seconds * 0.8 + 1) * 0.7 + Math.sin(heave * Math.PI) * 1.4;
+          return ([x, y, z]) => {
+            const across = (x - 2) * 0.44 + (z - 1) * 0.9;
+            const side = -(y - 1) * roll;
+            return [x + side * 0.44, y + across * roll + lift, z + side * 0.9];
+          };
+        },
+      },
+      {
+        /* Broken glass keeps still, in front of the bow. */
+        pose: () => (point) => point,
+        parts: [shard(-9, 0.4, 9, 7, -1), shard(9.6, 0.4, 7, 9, 2), shard(13, 0.4, 10, 5, -2)],
+      },
     ],
   };
 }
@@ -544,6 +580,28 @@ export function waterfront(): Model {
         top: 'bare',
       }),
       chip(-1.6, 9),
+    ],
+    moving: [
+      {
+        parts: [
+          box({ at: [0, 0, 0], size: [2.6, 9, 2.6], wall: '#ffd04a', skin: 'bare', top: 'bare' }),
+        ],
+        /* One chip, over the side, end over end. There are plenty more. */
+        pose: ({ tapped }) => {
+          if (tapped === null || tapped > 2) return null;
+          const fall = Math.min(1, tapped / 0.8);
+          const spin = fall * 7.4;
+          const high = 6 + 38 * (1 - fall * fall) + Math.sin(fall * Math.PI) * 9;
+          return ([x, y, z]) => {
+            const up = y - 4.5;
+            return [
+              6 + fall * 20 + x * Math.cos(spin) - up * Math.sin(spin),
+              high + x * Math.sin(spin) + up * Math.cos(spin),
+              28 + fall * 9 + z,
+            ];
+          };
+        },
+      },
     ],
   };
 }
@@ -878,23 +936,36 @@ export function theGreen(): Model {
           points: side.points.map(([x, y, z]): V3 => [x * 1.18, y, z * 0.76]),
         })),
       },
-      ball([3, 26, 1], [1, 0.1, 0.5], 18, 13, '#f5c531', { skin: 'round', sides: 12 }),
-      ball([12, 42, 7], UP, 10.5, 10.5, '#f5c531', { skin: 'round', sides: 12 }),
-      turned(
-        [18, 40, 13],
-        [0.8, -0.2, 0.7],
-        [
-          [0, 4.4, '#ef7d22'],
-          [10, 1.8, '#ef7d22'],
+    ],
+    moving: [
+      {
+        lights: [{ at: [6, 26, 12], colour: WARM, reach: 20 }],
+        parts: [
+          ball([3, 26, 1], [1, 0.1, 0.5], 18, 13, '#f5c531', { skin: 'round', sides: 12 }),
+          ball([12, 42, 7], UP, 10.5, 10.5, '#f5c531', { skin: 'round', sides: 12 }),
+          turned(
+            [18, 40, 13],
+            [0.8, -0.2, 0.7],
+            [
+              [0, 4.4, '#ef7d22'],
+              [10, 1.8, '#ef7d22'],
+            ],
+            {
+              sides: 8,
+              skin: 'bare',
+              cap: 'bare',
+            },
+          ),
+          ball([10.4, 46.4, 16], UP, 2, 2, '#0d1730', { skin: 'bare', sides: 8 }),
+          ball([20.4, 46.4, 9.4], UP, 2, 2, '#0d1730', { skin: 'bare', sides: 8 }),
         ],
-        {
-          sides: 8,
-          skin: 'bare',
-          cap: 'bare',
+        /* Two hops, the second smaller. The captain has been disturbed. */
+        pose: ({ tapped }) => {
+          const by = tapped === null ? 1 : Math.min(1, tapped / 0.95);
+          const hop = Math.abs(Math.sin(by * Math.PI * 2)) * (1 - by * 0.6) * (by < 1 ? 7 : 0);
+          return ([x, y, z]) => [x, y + hop, z];
         },
-      ),
-      ball([10.4, 46.4, 16], UP, 2, 2, '#0d1730', { skin: 'bare', sides: 8 }),
-      ball([20.4, 46.4, 9.4], UP, 2, 2, '#0d1730', { skin: 'bare', sides: 8 }),
+      },
     ],
   };
 }

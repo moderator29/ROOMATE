@@ -89,6 +89,35 @@
   animation: arrive var(--rm-dur-enter) var(--rm-ease-out) backwards;
 }
 
+/* A landmark's word, over its head, until it has been read. */
+.said {
+  position: absolute;
+  left: 0;
+  padding: var(--rm-sp-2) var(--rm-sp-3);
+  border-radius: 14px;
+  background: var(--rm-surface);
+  box-shadow: var(--rm-shadow-2);
+  color: var(--rm-text);
+  font-size: 0.9375rem;
+  font-weight: var(--rm-fw-strong);
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateX(calc(-50% + var(--aside)));
+  animation: arrive var(--rm-dur-enter) var(--rm-ease-out) backwards;
+}
+
+.said::after {
+  position: absolute;
+  bottom: -5px;
+  left: calc(50% - 6px - var(--aside));
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  background: inherit;
+  content: '';
+  rotate: 45deg;
+}
+
 @keyframes arrive {
   from {
     opacity: 0;

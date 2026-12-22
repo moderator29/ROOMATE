@@ -14,7 +14,7 @@
 import type { CityPoint } from '@roomate/sim';
 import type { MapPalette } from '../draw/colours.ts';
 import type { Box } from '../draw/shapes.ts';
-import { paintCity } from '../draw/paintCity.ts';
+import { paintCity, paintLandmarkLife } from '../draw/paintCity.ts';
 import {
   farShare,
   paintEdges,
@@ -30,7 +30,8 @@ import {
   type Projector,
   type ScreenPoint,
 } from '../draw/projection.ts';
-import type { CityDrawing } from '../draw/types.ts';
+import { landmarkAt, landmarkBox, landmarksShown } from '../draw/landmarks/anchors.ts';
+import type { CityDrawing, DrawnDistrict } from '../draw/types.ts';
 import {
   MAP_LIMITS,
   blendView,
@@ -89,6 +90,7 @@ interface Flight {
 
 interface Painted {
   readonly view: MapView;
+  readonly frame: MapFrame;
   readonly middle: ScreenPoint;
   readonly width: number;
   readonly height: number;
@@ -152,6 +154,7 @@ export class MapEngine {
   private lean = 0;
   private level: MapLevelId;
   private carried = new Map<string, Carried>();
+  private tapped: { readonly id: string; readonly at: number } | null = null;
   private now: LiveNow = { vehicles: () => [], route: null, follow: null };
   /** When the first picture was up: the map's own time starts there. */
   private born = performance.now();
@@ -381,15 +384,63 @@ export class MapEngine {
     return moving;
   }
 
+  /** Where the painted picture lies on the screen now, and how far it is stretched. */
+  private laid(p: Projector, painted: Painted): { x: number; y: number; stretch: number } {
+    const stretch = this.view.scale / painted.view.scale;
+    const middle = toScreen(p, { x: painted.view.cx, z: painted.view.cz });
+    return {
+      x: middle.x - painted.middle.x * stretch,
+      y: middle.y - painted.middle.y * stretch,
+      stretch,
+    };
+  }
+
+  /** The boat, the washing and whatever was tapped: glued to the picture they belong to. */
+  private paintLife(ctx: CanvasRenderingContext2D, p: Projector, seconds: number): void {
+    const { painted, palette, tapped } = this;
+    if (painted === null) return;
+    const { reduced, drawing } = this.options;
+    const { x, y, stretch } = this.laid(p, painted);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(stretch, stretch);
+    paintLandmarkLife(
+      ctx,
+      { view: painted.view, frame: painted.frame, palette, drawing },
+      reduced ? 0 : seconds,
+      reduced || tapped === null
+        ? null
+        : { id: tapped.id, age: (performance.now() - tapped.at) / 1000 },
+    );
+    ctx.restore();
+  }
+
+  /** The landmark under a point of the screen: the nearest one where two stand close. */
+  landmarkUnder(
+    at: ScreenPoint,
+  ): { readonly district: DrawnDistrict; readonly foot: ScreenPoint } | null {
+    const p = projectorOf(this.view, this.frame);
+    const under = landmarksShown(this.options.drawing.districts, this.view.scale, this.frame)
+      .map((district) => ({ district, foot: toScreen(p, landmarkAt(district)) }))
+      .filter(({ district, foot }) => {
+        const box = landmarkBox(foot, this.view.scale, district.id);
+        return at.x > box.x0 && at.x < box.x1 && at.y > box.y0 && at.y < box.y1;
+      })
+      .sort((a, b) => b.foot.y - a.foot.y);
+    return under[0] ?? null;
+  }
+
+  /** Sets off whatever a landmark does when it is tapped. */
+  stir(id: string): void {
+    this.tapped = { id, at: performance.now() };
+  }
+
   /** Slides the painted city into place, and paints it again when it no longer serves. */
   private keepPicture(p: Projector, resting: boolean): void {
     if (!this.serves(p, resting)) this.paintStill(resting);
     const { painted } = this;
     if (painted === null) return;
-    const stretch = this.view.scale / painted.view.scale;
-    const middle = toScreen(p, { x: painted.view.cx, z: painted.view.cz });
-    const x = middle.x - painted.middle.x * stretch;
-    const y = middle.y - painted.middle.y * stretch;
+    const { x, y, stretch } = this.laid(p, painted);
     this.options.still.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${stretch.toFixed(5)})`;
   }
 
@@ -471,7 +522,14 @@ export class MapEngine {
     }
     ctx.setTransform(width / frame.width, 0, 0, height / frame.height, 0, 0);
     const unnamed = this.bound().level === 'city';
-    paintCity(ctx, { view: this.view, frame, palette: this.palette, drawing, unnamed });
+    paintCity(ctx, {
+      view: this.view,
+      frame,
+      palette: this.palette,
+      drawing,
+      unnamed,
+      stillOnly: true,
+    });
     if (still.dataset.painted !== 'yes') {
       still.dataset.painted = 'yes';
       this.born = performance.now();
@@ -480,6 +538,7 @@ export class MapEngine {
     }
     this.painted = {
       view: this.view,
+      frame,
       middle: toScreen(projectorOf(this.view, frame), { x: this.view.cx, z: this.view.cz }),
       width: frame.width,
       height: frame.height,
@@ -500,6 +559,7 @@ export class MapEngine {
     }
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.clearRect(0, 0, this.frame.width, this.frame.height);
+    this.paintLife(ctx, p, seconds);
     /* With less motion asked for, the sky and the water hold still; trains still keep time. */
     paintLive(ctx, {
       p,

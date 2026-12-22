@@ -234,7 +234,13 @@ export const REST = {
      * eyes, and under others (the Boss, the Gym Bro) blank dark sockets.
      * Only these have eyes underneath.
      */
-    eyesUnderGlasses: ['student', 'bosslady', 'billpayer', 'freeloader', 'landlord'] as readonly string[],
+    eyesUnderGlasses: [
+      'student',
+      'bosslady',
+      'billpayer',
+      'freeloader',
+      'landlord',
+    ] as readonly string[],
     /**
      * His head goes to the pillow as it is drawn, not to where the footprint
      * says a pillow would be: the middle of his head this far down the bed

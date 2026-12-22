@@ -82,12 +82,7 @@ const normal = new Vector3();
  * The plane at `zCut` in `frame` (the rig's outer group, feet at +z, head
  * at -z): what is towards the head is drawn, what is towards the feet is not.
  */
-export function placeBedClip(
-  bed: BedClip,
-  frame: Object3D,
-  zCut: number,
-  back: BehindHim,
-): void {
+export function placeBedClip(bed: BedClip, frame: Object3D, zCut: number, back: BehindHim): void {
   frame.updateWorldMatrix(true, false);
   point.set(0, 0, zCut).applyMatrix4(frame.matrixWorld);
   normal.set(0, 0, -1).transformDirection(frame.matrixWorld);

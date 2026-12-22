@@ -1568,7 +1568,12 @@ export function CharacterRig({
       if (madeDuvet.current !== null) {
         /* Up and away: the cover stays where he pushed it, on the bed that has no made one now. */
         const bedId = madeDuvet.current.bedId;
-        if (cover.current && drape.current !== null && shapedCover.current !== null && bedId !== null) {
+        if (
+          cover.current &&
+          drape.current !== null &&
+          shapedCover.current !== null &&
+          bedId !== null
+        ) {
           leaveSleptIn(
             cover.current,
             fold.current,

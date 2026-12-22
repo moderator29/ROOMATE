@@ -13,7 +13,10 @@ function body(): BufferGeometry {
 describe('a body without a part of it', () => {
   it('leaves out the listed triangles and keeps the rest in order', () => {
     const whole = body();
-    const without = withoutParts(whole, [Uint8Array.from([0, 1, 0, 0]), Uint8Array.from([0, 0, 0, 1])]);
+    const without = withoutParts(whole, [
+      Uint8Array.from([0, 1, 0, 0]),
+      Uint8Array.from([0, 0, 0, 1]),
+    ]);
     expect(Array.from(without?.getIndex()?.array ?? [])).toEqual([0, 1, 2, 2, 3, 4]);
   });
 
@@ -24,7 +27,7 @@ describe('a body without a part of it', () => {
     expect(whole.getIndex()?.count).toBe(12);
   });
 
-  it('is nothing when there is nothing to leave out or the list is another body\'s', () => {
+  it("is nothing when there is nothing to leave out or the list is another body's", () => {
     const whole = body();
     expect(withoutParts(whole, [undefined])).toBeNull();
     expect(withoutParts(whole, [Uint8Array.from([0, 0, 0, 0])])).toBeNull();

@@ -207,13 +207,7 @@ export function bedMoment(
  * Once he is down (`cover` rising from 0) it comes up to his hips, where
  * his paw takes it, and then to his chest with the paw.
  */
-export function coverEdge(
-  k: number,
-  cover: number,
-  back: number,
-  hips: number,
-  made = 1,
-): number {
+export function coverEdge(k: number, cover: number, back: number, hips: number, made = 1): number {
   const turned = smooth(BED_BEATS.backed, BED_BEATS.crouched, k);
   if (cover <= 0) return mix(made, back, turned);
   const reach = REST.bed.pull.reachShare;

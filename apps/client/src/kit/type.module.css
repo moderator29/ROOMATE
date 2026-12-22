@@ -1,0 +1,89 @@
+/*
+ * The type scale as classes to compose: one family, cut wide for display
+ * and at its normal width for text (`styles/system.css`).
+ *
+ *   .heading {
+ *     composes: title from '../kit/type.module.css';
+ *   }
+ *
+ * No letterspaced capitals anywhere: a label is a short sentence in
+ * sentence case, set strong.
+ */
+
+.display,
+.title,
+.heading {
+  font-family: var(--rm-font);
+  font-stretch: var(--rm-wide);
+  font-weight: var(--rm-fw-display);
+  letter-spacing: -0.015em;
+  color: var(--rm-text);
+  text-wrap: balance;
+}
+
+.display {
+  font-size: var(--rm-fs-display);
+  line-height: var(--rm-lh-display);
+}
+
+.title {
+  font-size: var(--rm-fs-title);
+  line-height: var(--rm-lh-heading);
+}
+
+.heading {
+  font-size: var(--rm-fs-heading);
+  line-height: var(--rm-lh-heading);
+  font-weight: 750;
+}
+
+.lead,
+.body,
+.small,
+.label,
+.number {
+  font-family: var(--rm-font);
+  font-stretch: 100%;
+  font-weight: var(--rm-fw-text);
+  line-height: var(--rm-lh-text);
+  color: var(--rm-text);
+}
+
+.lead {
+  font-size: var(--rm-fs-lead);
+  color: var(--rm-text-soft);
+}
+
+.body {
+  font-size: var(--rm-fs-body);
+}
+
+.small {
+  font-size: var(--rm-fs-small);
+  color: var(--rm-text-soft);
+}
+
+/* The word on a control, a row's title, a field's name. */
+.label {
+  font-size: var(--rm-fs-body);
+  font-weight: var(--rm-fw-strong);
+  line-height: 1.2;
+}
+
+/* A price or a count in a line of text: the text face, set strong. */
+.number {
+  font-size: var(--rm-fs-body);
+  font-weight: var(--rm-fw-strong);
+  line-height: 1.2;
+}
+
+/* The huge figure: the hour, a reward, the price that is the point. */
+.numeral {
+  font-family: var(--rm-font);
+  font-size: var(--rm-fs-numeral);
+  font-stretch: var(--rm-wide);
+  font-weight: var(--rm-fw-display);
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+  color: var(--rm-text);
+}

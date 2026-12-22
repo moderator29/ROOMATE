@@ -144,3 +144,15 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* A narrow summary (a phone on its side): the face sits over the words, not beside them. */
+@container lifesummary (max-width: 260px) {
+  .open {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: var(--s-2);
+  }
+
+  .open > :first-child {
+    grid-column: 1 / -1;
+  }
+}

@@ -4221,3 +4221,32 @@ Builds the entry above. What was decided, and why.
 - The rotate card, the orientation setting and the landscape lock are deleted; the manifest says `any`. The founder's order. Phone upright 390x844 is the main target (CLAUDE.md section 3).
 - The raccoons' babble no longer plays in the game. Mouths still move with the bubble. The 17 December change that set the voice slider to 0 had muted players' voice chat instead, and is undone. The films' captions, removed the same day by mistake, are back.
 - The renderer never drops under a pixel ratio of 1 (17 December had set phones to 1 and 0.75, which blurred the game without removing the cause of the lag).
+
+## 22 December 2026: the transformation; engine stays; two sessions; films paused
+
+- **We stay on the web engine** (three.js, React Three Fiber, Colyseus). The founder's word, 22 December, after asking which engine suits the game. Why: tap-a-link play on phones is where the players are, everything is built on it, and the faults he sees come from how things were built. A desktop release for Steam is this same build in a desktop shell, decided when the game is at the bar. A second repo on a native engine cannot be merged back, because code does not carry between engines; only designs, models, data and rules do.
+- **One brief and one look for every agent**: `docs/team/TRANSFORMATION.md`. Daylight and ink, one gold action, compact ink HUD, glow only for the active or earned thing. The landing page's tokens are the seed of the shared tokens; lane `design` owns them.
+- **Two cloud sessions, 13 agents, limit 17.** Session A: frame, load, upright (HUD), bodies, landing, media, slop. Session B (session_01M1K9utdNpUoM9hPhTN3Pq5): motion, world, design, commerce, controls, backend. Register: `docs/team/REGISTER.md`.
+- **Films are paused** on his word ("pause the video agent until its work is needed"). Nothing deleted.
+- **Branch pushes cost nothing on Vercel**: only `main` builds there (deployment list checked 22 December). No preview is ever requested.
+- **Order of work**: movement and actions first, then controls and camera, HUD and first screens, then shops and wallet, then one street, one avenue and the airport. More cities, countryside, police scenes and driving wait until the core is at the bar.
+
+## 22 December 2026: navigation becomes five places
+
+Decided by the coordinator under the founder's delegation ("any big decisions please think of the best way that help the platform").
+
+- The ten bottom tabs, clipped on a phone, become five places with one-word names: **Flat, Me, City, Wallet, Mates**, plus one gear for settings and help. The plan and the five journeys are in `docs/design/JOURNEYS.md` (design lane, session B).
+- Why: ten tabs cannot fit a 360 px phone, several named screens that were empty, and the founder scored the first screens 2 to 2.5.
+- A label is the title of what it opens. A screen is named for what is on it today ("My week" while only the player is ranked, "Flatmates" until another player can be added).
+- Old routes redirect; whoever replaces a screen deletes the old one in the same change.
+- Design owns the shell and routes; the HUD lane owns the one key that opens the places over the paused game.
+- Build order: first open to first night, then Wallet, then the rest.
+
+## 22 December 2026: one look, daylight and ink (design lane, `t22-design`)
+
+- **One token source and one kit.** `apps/client/src/styles/system.css` (`--rm-*`) and `apps/client/src/kit/` are the shared look every lane builds on; the written rule is `docs/design/SYSTEM.md`. Why a new folder and not an edit of `ui/` in place: the older kit is used by 128 stylesheets and by the HUD session A is rebuilding, and changing it under them would break screens nobody could check in time. Screens move over one at a time; `ui/` and the `--c-*` tokens are deleted when the last one has moved.
+- **The game takes the landing page's typeface.** Mona Sans variable, SIL OFL 1.1, one 98 KB file cut wide for display and normal for text. No new dependency: the two font files are the same ones `d21-landing` self-hosts. Baloo 2 and Nunito go when the last screen leaves the older kit (85 KB lighter than today).
+- **The surface rule:** ink over the live world, daylight wherever the player stops to choose or read. No third look; the purple loading identity ends.
+- **The system has no uppercase label, glass, gradient, nested card, pill badge or outline button**, and `tools/guards/oneLook.test.ts` lets the counts of those in the rest of the client only fall.
+- **Tabs hold five at most** (`MAX_TABS`); a sixth throws. Ten bottom tabs is regrouped, not scrolled.
+- **Desktop, keyboard and controller are first class** (the founder, 22 December: the web build is also the desktop release): visible focus on every control, one Tab stop per set with arrow keys inside, layouts at 1440x900 that are not stretched phones.

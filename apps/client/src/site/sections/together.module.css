@@ -1,0 +1,305 @@
+/*
+ * Six in the evening: a very large number and four raccoons who owe it. The
+ * whole thing is one screen, and the dock's height is left free under it.
+ */
+
+.together {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.scene {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: clamp(8px, 1.6svh, 24px);
+  height: clamp(600px, 100svh, 1200px);
+  padding: clamp(28px, 6svh, 88px) 0 var(--site-dock);
+}
+
+.top,
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px clamp(32px, 6vw, 120px);
+}
+
+.head {
+  margin-bottom: 0;
+}
+
+.lede {
+  max-width: 24rem;
+  margin: 0 0 0.4em;
+  color: var(--site-text-soft);
+  font-size: var(--site-t-lede);
+  font-weight: 550;
+  line-height: 1.4;
+}
+
+.table {
+  position: relative;
+  container-type: size;
+}
+
+.share,
+.friends {
+  --cat: min(16.5cqw, 42cqh);
+  --name: clamp(30px, 2.8vw, 52px);
+}
+
+.share {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+}
+
+/* Centred by a transform, so a count that changes its width moves no layout. */
+.number {
+  position: absolute;
+  bottom: calc(var(--name) + var(--cat) * 0.3);
+  left: 50%;
+  font-size: min(96cqh, 142cqw / var(--digits));
+  font-stretch: var(--site-wide);
+  font-weight: 900;
+  line-height: 0.86;
+  letter-spacing: -0.07em;
+  text-indent: -0.05em;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.each {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  font-size: clamp(1.125rem, 1.8vw, 2rem);
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.friends {
+  position: absolute;
+  right: 0;
+  bottom: var(--name);
+  left: 0;
+  display: flex;
+  justify-content: center;
+  gap: 2.4cqw;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  list-style: none;
+}
+
+.friends li {
+  flex: none;
+  width: var(--cat);
+}
+
+.friend {
+  composes: press from '../keys.module.css';
+  display: block;
+  width: 100%;
+  visibility: hidden;
+}
+
+.friend img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 384 / 557;
+  transform: translateY(104%);
+  transition: transform var(--motion-cinema) var(--ease-enter);
+}
+
+/* The place stays put and the raccoon comes up in it, so it is always as easy to tap. */
+.friend.here {
+  visibility: visible;
+}
+
+.friend.here img {
+  transform: none;
+}
+
+/* You: nobody there yet, and already owing. The place drops in last. */
+.you {
+  position: relative;
+  visibility: hidden;
+}
+
+.you.here {
+  visibility: visible;
+  animation: drop-in 760ms var(--ease-enter) both;
+}
+
+@keyframes drop-in {
+  0% {
+    transform: translateY(-130%) rotate(-9deg);
+  }
+
+  46% {
+    transform: translateY(0) scale(1.08, 0.86);
+  }
+
+  66% {
+    transform: translateY(-9%) scale(0.98, 1.03) rotate(2deg);
+  }
+
+  84% {
+    transform: translateY(0) scale(1.03, 0.96);
+  }
+
+  100% {
+    transform: none;
+  }
+}
+
+.you img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 384 / 557;
+}
+
+.you span {
+  position: absolute;
+  top: 57%;
+  right: 0;
+  left: 0;
+  font-size: calc(var(--cat) * 0.2);
+  font-stretch: var(--site-wide);
+  font-weight: 850;
+  line-height: 1;
+  text-align: center;
+}
+
+@keyframes due {
+  from {
+    opacity: 0;
+    transform: translateY(0.18em);
+  }
+}
+
+/* Everybody else has ducked: it was you all along. */
+.you.alone {
+  animation: due var(--motion-cinema) var(--ease-enter);
+}
+
+/* Asked for money: only the ears are left, listening. */
+.friend.ducked img {
+  transform: translateY(68%);
+}
+
+@media (hover: hover) {
+  .friend.here:not(.ducked):hover img {
+    transform: translateY(3%);
+  }
+
+  .friend.ducked:hover img {
+    transform: translateY(54%);
+  }
+}
+
+.foot {
+  align-items: center;
+}
+
+.said {
+  flex: 1 1 24ch;
+  min-height: 2.24em;
+  margin: 0;
+  font-size: clamp(1.25rem, 2.1vw, 2.25rem);
+  font-stretch: var(--site-wide);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.said span {
+  display: block;
+  animation: due var(--motion-cinema) var(--ease-enter);
+}
+
+@media (max-width: 380px) {
+  .foot > button {
+    padding: 0 16px;
+  }
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .share,
+  .friends {
+    --cat: min(27cqw, 42cqh);
+  }
+
+  .number {
+    bottom: calc(50% + (var(--name) + var(--cat) * 1.05) / 2);
+    transform: translate(-50%, 50%);
+  }
+
+  .friends {
+    gap: 0;
+    margin: 0 calc(-1 * var(--site-gutter));
+  }
+
+  .friends li {
+    margin: 0 -2.8cqw;
+  }
+
+  .said {
+    flex-basis: 100%;
+  }
+}
+
+/* A phone on its side: the words on the left, the number on the right. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .scene {
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    height: 100svh;
+    min-height: 340px;
+  }
+
+  .table {
+    grid-row: 1 / 3;
+    grid-column: 2;
+  }
+
+  .foot {
+    align-self: start;
+  }
+
+  .lede {
+    font-size: 1rem;
+  }
+
+  .foot > button {
+    padding: 0 14px;
+    font-size: var(--site-t-small);
+    white-space: nowrap;
+  }
+
+  .said {
+    font-size: 1.125rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .friend {
+    visibility: visible;
+  }
+
+  .friend img {
+    transform: none;
+  }
+
+  .you.here,
+  .said span {
+    animation: none;
+  }
+}

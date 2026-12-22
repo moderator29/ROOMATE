@@ -2,11 +2,17 @@ import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { profiles } from './profiles.ts';
+import { readProfiles } from './readProfiles.ts';
 
 const PUBLIC = resolve(__dirname, '../../../public');
 
 describe('site profiles', () => {
   const all = profiles();
+
+  it('are what the game says today', async () => {
+    const today = `${JSON.stringify(readProfiles(), null, 2)}\n`;
+    await expect(today).toMatchFileSnapshot('./profiles.json');
+  });
 
   it('lists every raccoon once, flatmates first', () => {
     expect(new Set(all.map((p) => p.id)).size).toBe(all.length);

@@ -4,7 +4,7 @@
  * The sky's HDRI is fetched after first load, prefiltered once through
  * PMREM and kept, so every physically based surface lights and reflects from
  * the same sky: glass shows it, lacquer and wet roads shine with it. Each sky
- * is loaded once per session, whatever mounts it. Until it arrives, and if it
+ * is loaded once per session and prefiltered once per canvas. Until it arrives, and if it
  * never does, the scene keeps whatever light it already had. A sky that
  * only lights the scene loads the 256 file; a sky shown as the backdrop loads
  * the sharper 1k file.
@@ -29,23 +29,47 @@ interface Sky {
   readonly image: Texture;
 }
 
-const skies = new Map<string, Promise<Sky>>();
+/** The files, once a session: decoded pixels belong to nobody's graphics context. */
+const images = new Map<string, Promise<Texture>>();
 
-/** One sky at one size, loaded and prefiltered once for the session. */
-export function loadSky(gl: WebGLRenderer, id: HdriId, size: HdriSize = '1k'): Promise<Sky> {
+/**
+ * The prefiltered light, once per renderer. It is a render target's texture,
+ * so it lives and dies with the context it was made in: the flat and the
+ * street are two canvases, and while this was one map for the page, going
+ * out and coming home lit the flat from a texture its own context had never
+ * heard of.
+ */
+const skies = new WeakMap<WebGLRenderer, Map<string, Promise<Sky>>>();
+
+function loadImage(id: HdriId, size: HdriSize): Promise<Texture> {
   const key = `${id}:${size}`;
-  const known = skies.get(key);
+  const known = images.get(key);
   if (known !== undefined) return known;
   const made = new HDRLoader().loadAsync(hdriUrl(id, size)).then((image) => {
     image.mapping = EquirectangularReflectionMapping;
+    return image;
+  });
+  // A failed fetch is forgotten, so the next scene may try again.
+  made.catch(() => images.delete(key));
+  images.set(key, made);
+  return made;
+}
+
+/** One sky at one size, loaded once for the session and prefiltered once for this renderer. */
+export function loadSky(gl: WebGLRenderer, id: HdriId, size: HdriSize = '1k'): Promise<Sky> {
+  const mine = skies.get(gl) ?? new Map<string, Promise<Sky>>();
+  skies.set(gl, mine);
+  const key = `${id}:${size}`;
+  const known = mine.get(key);
+  if (known !== undefined) return known;
+  const made = loadImage(id, size).then((image) => {
     const pmrem = new PMREMGenerator(gl);
     const light = pmrem.fromEquirectangular(image).texture;
     pmrem.dispose();
     return { light, image };
   });
-  // A failed fetch is forgotten, so the next scene may try again.
-  made.catch(() => skies.delete(key));
-  skies.set(key, made);
+  made.catch(() => mine.delete(key));
+  mine.set(key, made);
   return made;
 }
 
@@ -78,9 +102,13 @@ export function HdriEnvironment({
   useEffect(() => {
     if (!wanted) return;
     let live = true;
-    // On mobile (≤1024px), force 256 resolution even for backgrounds to save bandwidth
-    const isMobile = typeof window !== 'undefined' && window.innerWidth <= 1024;
-    const size = isMobile ? '256' : (background ? '1k' : '256');
+    /*
+     * Light is a blur by the time it reaches a surface, so it comes from the
+     * small file on every device. A sky that is looked at needs the sharp
+     * one, on a phone as much as anywhere: at 256 across a whole horizon a
+     * phone shows about 30 pixels of it.
+     */
+    const size: HdriSize = background ? '1k' : '256';
     loadSky(gl, hdri, size)
       .then((loaded) => {
         if (live) setSky(loaded);

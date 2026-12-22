@@ -15,6 +15,10 @@
     ),
     var(--c-identity-night-deep);
   color: var(--c-cream-soft);
+}
+
+/* The measured card takes over from this same card, already up: fading in again would dim it. */
+.appearing {
   animation: fade var(--motion-enter) var(--ease-enter);
 }
 
@@ -31,7 +35,7 @@
   height: auto;
 }
 
-/* An indeterminate hairline: a short light running along a faint rule. */
+/* A faint rule: a light runs along it, or, where progress is known, fills it. */
 .track {
   position: relative;
   width: 100%;
@@ -50,6 +54,15 @@
   border-radius: inherit;
   background: linear-gradient(90deg, transparent, var(--c-identity-gold) 50%, transparent);
   animation: run var(--dur-shimmer) var(--ease-io) infinite;
+}
+
+.fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--c-identity-gold);
+  transform-origin: left;
+  transition: transform var(--dur-base) var(--ease-io);
 }
 
 .motto {

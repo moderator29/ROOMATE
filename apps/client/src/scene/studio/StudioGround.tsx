@@ -17,7 +17,7 @@
 import { useEffect, useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Color, DoubleSide, ShaderMaterial } from 'three';
-import { STAGE_GROUND } from '@roomate/content';
+import { STAGE_GROUND, STAGE_SETS, type StageSet } from '@roomate/content';
 import { SRGB_OUT, glsl as n } from '../lighting/screenQuad.ts';
 
 const { shadow } = STAGE_GROUND;
@@ -36,6 +36,7 @@ const FRAGMENT = /* glsl */ `
   uniform vec3 uShadow;
   uniform float uSettle;
   uniform float uPoolShown;
+  uniform float uStrength;
   varying vec2 vPlane;
   ${SRGB_OUT}
 
@@ -52,7 +53,7 @@ const FRAGMENT = /* glsl */ `
     float distance = length(metres);
     float core = exp(-pow(distance / ${n(shadow.coreRadius)}, 2.0)) * ${n(shadow.coreStrength)};
     float spread = exp(-pow(distance / ${n(shadow.spreadRadius)}, 2.0)) * ${n(shadow.spreadStrength)};
-    float dark = clamp(core + spread, 0.0, 1.0);
+    float dark = clamp((core + spread) * uStrength, 0.0, 1.0);
     colour = mix(colour, uShadow, dark);
 
     // No edge: the disc runs out of alpha before it runs out of geometry.
@@ -70,28 +71,30 @@ export interface StudioGroundProps {
    * disc of violet light under him would be a puddle of paint on the rug.
    */
   readonly pool: boolean;
+  /** One of the interface's two sets; left out, the character test's own. */
+  readonly set?: StageSet | undefined;
 }
 
-export function StudioGround({ settle, pool }: StudioGroundProps): React.JSX.Element {
-  const material = useMemo(
-    () =>
-      new ShaderMaterial({
-        vertexShader: VERTEX,
-        fragmentShader: FRAGMENT,
-        uniforms: {
-          uPool: { value: new Color(STAGE_GROUND.pool) },
-          uRim: { value: new Color(STAGE_GROUND.rim) },
-          uShadow: { value: new Color(shadow.colour) },
-          uSettle: { value: 0 },
-          uPoolShown: { value: 0 },
-        },
-        transparent: true,
-        depthWrite: false,
-        side: DoubleSide,
-        toneMapped: false,
-      }),
-    [],
-  );
+export function StudioGround({ settle, pool, set }: StudioGroundProps): React.JSX.Element {
+  const material = useMemo(() => {
+    const look = set === undefined ? undefined : STAGE_SETS[set].ground;
+    return new ShaderMaterial({
+      vertexShader: VERTEX,
+      fragmentShader: FRAGMENT,
+      uniforms: {
+        uPool: { value: new Color(look?.pool ?? STAGE_GROUND.pool) },
+        uRim: { value: new Color(look?.rim ?? STAGE_GROUND.rim) },
+        uShadow: { value: new Color(look?.shadow ?? shadow.colour) },
+        uStrength: { value: look?.strength ?? 1 },
+        uSettle: { value: 0 },
+        uPoolShown: { value: 0 },
+      },
+      transparent: true,
+      depthWrite: false,
+      side: DoubleSide,
+      toneMapped: false,
+    });
+  }, [set]);
 
   useFrame(() => {
     const shown = material.uniforms['uSettle'];

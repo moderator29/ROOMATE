@@ -1,14 +1,12 @@
 /**
- * Every word on the landing, in one table (docs/LANDING-BRIEF.md).
+ * The words round the landing: the brand, the bar, the day's timetable, the
+ * hero and the footer. The page is one day in ROOMATE, so every stop has an
+ * hour (`story.ts` and `sections.ts` hold the stops' own words).
  *
  * The site keeps its own copy rather than reading the game's tables in
- * `@roomate/content`: the landing must paint without the game's 311 KB
- * content chunk, and one file per page is still one place to translate.
- * Game facts the landing shows (names, taglines, personalities) are read
- * from content inside the lazy sections that draw the raccoons.
- *
- * Every claim here is something the game does today. Where a line talks
- * about the future it says so.
+ * `@roomate/content`: the landing must paint without the game's content
+ * chunk. Every claim here is something the game does today. Where a line
+ * talks about the future it says so.
  */
 
 export const BRAND = {
@@ -20,25 +18,38 @@ export const BRAND = {
   studio: 'EBEN STUDIO',
 } as const;
 
+export interface Stop {
+  /** The section's id on the page. */
+  readonly id: string;
+  /** Minutes after midnight. Past 24 hours it is already tomorrow. */
+  readonly at: number;
+  readonly label: string;
+}
+
+/** The day, in page order. The dock, the menu and the sections all read it. */
+export const STOPS = [
+  { id: 'top', at: 7 * 60, label: 'Good morning' },
+  { id: 's-flat', at: 7 * 60 + 30, label: 'The flat' },
+  { id: 's-characters', at: 8 * 60 + 30, label: 'The flatmates' },
+  { id: 's-world', at: 12 * 60, label: 'The city' },
+  { id: 's-gameplay', at: 15 * 60, label: 'Things that happen' },
+  { id: 's-together', at: 18 * 60, label: 'Rent day' },
+  { id: 's-coming', at: 20 * 60, label: 'What is coming' },
+  { id: 's-tomorrow', at: 21 * 60, label: 'Tomorrow' },
+  { id: 's-news', at: 22 * 60, label: 'News' },
+  { id: 's-early', at: 23 * 60 + 30, label: 'Early access' },
+  { id: 's-faq', at: 27 * 60, label: 'Questions' },
+  { id: 's-final', at: 31 * 60, label: 'Move in' },
+] as const satisfies readonly Stop[];
+
+export type StopId = (typeof STOPS)[number]['id'];
+
 export const NAV = {
   sound: 'City sound',
   soundOn: 'Sound on',
   soundOff: 'Sound off',
   label: 'Main',
   skip: 'Skip to content',
-  /** Every destination, in page order. The menu sheet lists them all. */
-  links: [
-    { id: 'home', label: 'Home', href: '#top' },
-    { id: 'game', label: 'The Game', href: '#s-game' },
-    { id: 'world', label: 'The World', href: '#s-world' },
-    { id: 'characters', label: 'Characters', href: '#s-characters' },
-    { id: 'gameplay', label: 'Gameplay', href: '#s-gameplay' },
-    { id: 'coming', label: "What's Coming", href: '#s-coming' },
-    { id: 'news', label: 'News', href: '#s-news' },
-    { id: 'community', label: 'Community', href: '#s-community' },
-  ],
-  /** The few that stay in the bar on a wide screen. */
-  bar: ['world', 'characters', 'coming', 'news'],
   pages: [
     { id: 'guide', label: 'How to play', href: '/guide' },
     { id: 'collections', label: 'Collections', href: '/collections' },
@@ -49,74 +60,60 @@ export const NAV = {
   ],
   pagesLabel: 'Guide and policies',
   menu: 'Menu',
+  menuTitle: 'Where in the day?',
+  close: 'Close',
   signIn: 'Sign in',
   create: 'Create account',
-  play: 'Play now',
+  play: 'Play',
   continue: 'Continue',
-  menuOpen: 'Open menu',
-  menuClose: 'Close menu',
-  progress: 'How far down the page you are',
+  dock: 'The day so far',
+  dial: 'Time of day. Drag to move through the page',
 } as const;
 
 export const HERO = {
-  eyebrow: 'Raccoon life sim · Free in your browser',
-  headline: ['A whole city of', 'roommate problems.'],
-  lede: 'Share a flat with raccoons who have opinions. Split the rent, raid the fridge, then go out into a city that never sleeps.',
+  /** Two words across the whole street. */
+  headline: ['Good', 'morning.'],
+  turn: 'Someone ate your breakfast.',
+  lede: 'A raccoon life sim about sharing a flat, paying the rent and surviving the day. Free in your browser.',
   play: 'Play now',
-  playLine: 'No download. Starts in your browser.',
-  continue: 'Continue playing',
-  continueLine: 'Your flat is where you left it.',
-  explore: 'Explore the world',
-  create: 'Create account',
-  signIn: 'Sign in',
+  continue: 'Keep playing',
   signedInAs: 'Signed in as',
-  scroll: 'Scroll',
-  place: 'Late Lane, Lampside',
-  sceneLabel: 'Raccoon roommates on a city street at night, from the game',
-  live: 'Live from the game',
-  awake: 'The city is awake',
-  still: 'A still from the game',
+  castLabel: 'Your flatmates. Tap one.',
+  cast: [
+    { id: 'bosslady', name: 'The Boss Lady', line: 'I labelled it. In capital letters.' },
+    { id: 'freeloader', name: 'The Freeloader', line: 'What breakfast? This is my breakfast.' },
+    { id: 'boss', name: 'The Boss', line: 'I would like it noted that I was asleep.' },
+    { id: 'fourth', name: 'The Bill-Payer', line: 'I paid for that breakfast.' },
+  ],
 } as const;
 
 export const FOOTER = {
-  blurb: 'A raccoon life sim about sharing a flat, a city and the bill.',
+  label: 'The rest of the site',
   columns: [
     {
-      title: 'Play',
+      title: 'The game',
       links: [
-        { label: 'Play now', href: '/play' },
         { label: 'How to play', href: '/guide' },
-        { label: 'Characters', href: '/#s-characters' },
-        { label: 'The world', href: '/#s-world' },
-        { label: 'What’s coming', href: '/#s-coming' },
-      ],
-    },
-    {
-      title: 'Collections',
-      links: [
-        { label: 'Characters', href: '/collections#characters' },
-        { label: 'Outfits and accessories', href: '/collections#outfits' },
-        { label: 'Places', href: '/collections#places' },
-        { label: 'Vehicles', href: '/collections#vehicles' },
-        { label: 'Media', href: '/collections#media' },
+        { label: 'Collections', href: '/collections' },
+        { label: 'What is coming', href: '/#s-coming' },
       ],
     },
     {
       title: 'Help',
       links: [
         { label: 'Questions and answers', href: '/faq' },
-        { label: 'Help and support', href: '/play#help' },
+        { label: 'Support', href: '/play#help' },
         { label: 'Community rules', href: '/rules' },
       ],
     },
     {
-      title: 'Legal',
+      title: 'Small print',
       links: [
-        { label: 'Privacy policy', href: '/privacy' },
-        { label: 'Terms of service', href: '/terms' },
+        { label: 'Privacy', href: '/privacy' },
+        { label: 'Terms', href: '/terms' },
       ],
     },
   ],
   copyright: '© 2026 EBEN STUDIO',
-  top: 'Back to top',
+  top: 'Start the day again',
 } as const;

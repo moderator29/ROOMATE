@@ -30,7 +30,7 @@ import {
 import { speciesOf, type SpeciesId } from '@roomate/content';
 import { foliageAtlas } from './foliageAtlas.ts';
 import { builtSpecies } from './plantShapes.ts';
-import { addWind, plantMaterial } from './windMaterial.ts';
+import { addWind, lightBothSides, plantMaterial } from './windMaterial.ts';
 
 export const IMPOSTOR = { columns: 4, rows: 2, cell: 256 } as const;
 
@@ -139,6 +139,7 @@ export function impostorAtlas(
   const material = plantMaterial(target.texture, { vertexColors: false });
   material.onBeforeCompile = (shader) => {
     addWind(shader);
+    lightBothSides(shader);
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nattribute vec4 aCell;')
       .replace(
@@ -154,6 +155,9 @@ export function impostorAtlas(
   atlases.set(gl, forRenderer);
   return atlas;
 }
+
+/** How far a card's lit side leans out at its edges: 0 is a flat top, 2 a ball. */
+const CROWN_ROUND = 1.3;
 
 /**
  * Two crossed unit cards, base centred on the origin, with a per-instance
@@ -177,9 +181,12 @@ export function impostorCards(capacity: number): InstancedBufferGeometry {
       [-0.5, 1],
     ] as const) {
       positions.push(ax * s, t, az * s);
-      /* Lit mostly from above, as a crown is: never black on the side away
-         from the sun. */
-      normals.push(az * 0.45, 0.85, ax * 0.45);
+      /*
+       * Lit as a round crown is: from above, and from whichever side the edge
+       * is on. Where the two cards cross, both say the same, so there is no
+       * fold to see.
+       */
+      normals.push(ax * s * CROWN_ROUND, 1, az * s * CROWN_ROUND);
       uvs.push(s + 0.5, t);
       wind.push(0.35 * t * t, 0, 0.35);
     }

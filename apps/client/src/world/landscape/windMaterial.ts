@@ -105,7 +105,10 @@ export function plantMaterial(
     alphaToCoverage: true,
     side: DoubleSide,
   });
-  material.onBeforeCompile = addWind;
+  material.onBeforeCompile = (shader) => {
+    addWind(shader);
+    lightBothSides(shader);
+  };
   material.customProgramCacheKey = () => 'roomate-plant-wind';
   return material;
 }

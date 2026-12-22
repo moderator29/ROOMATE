@@ -197,6 +197,7 @@ export * from './districts/kit/greenSurfaces.js';
 export * from './districts/kit/theGreen.js';
 export * from './districts/kit/greenLines.js';
 export * from './districts/kit/greenCafe.js';
+export * from './districts/kit/greenRink.js';
 export * from './gait/stride.js';
 export * from './gait/strides.js';
 export * from './gait/feel.js';

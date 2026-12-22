@@ -12,6 +12,7 @@ import {
   playerOrderSpot,
   GREEN_PATHS,
   GREEN_PLAN,
+  GREEN_RINK,
   GREEN_SEAT,
   GREEN_TUBS,
   GREEN_WINTER,
@@ -329,5 +330,32 @@ describe('The Green', () => {
     const at = house().local(keeper?.x ?? 0, keeper?.z ?? 0);
     const [, cz] = GREEN_CAFE.counter.at;
     expect(at.z).toBeLessThan(cz - GREEN_CAFE.counter.depth / 2);
+  });
+
+  it('sweeps a lane a tub can race: on the ice, clear of the hole, the islet, the deck and the bridge', () => {
+    const { lane, hole, islet, boxes, boarding } = GREEN_RINK;
+    const length = lane.reduce((sum, p, i) => {
+      const q = lane[(i + 1) % lane.length] ?? p;
+      return sum + Math.hypot(p.x - q.x, p.z - q.z);
+    }, 0);
+    expect(length).toBeGreaterThan(140);
+    expect(length).toBeLessThan(160);
+    for (const p of lane) {
+      const half = p.width / 2;
+      expect(shoreAt(p.x, p.z)).toBeLessThan(-half - 0.8);
+      expect(Math.hypot(p.x - hole.x, p.z - hole.z)).toBeGreaterThan(hole.radius + half + 1);
+      expect(Math.hypot(p.x - islet.x, p.z - islet.z)).toBeGreaterThan(islet.radius + half + 1);
+      for (const box of boxes) {
+        const dx = p.x - box.x;
+        const dz = p.z - box.z;
+        const x = Math.abs(dx * Math.cos(box.turn) - dz * Math.sin(box.turn)) - box.width / 2;
+        const z = Math.abs(dx * Math.sin(box.turn) + dz * Math.cos(box.turn)) - box.depth / 2;
+        expect(Math.hypot(Math.max(0, x), Math.max(0, z))).toBeGreaterThan(half + 0.8);
+      }
+    }
+    const nearest = Math.min(...lane.map((p) => Math.hypot(p.x - hole.x, p.z - hole.z)));
+    expect(nearest - hole.radius).toBeLessThan(4.5);
+    expect(boarding).toHaveLength(4);
+    for (const p of boarding) expect(wetAt(p.x, p.z) || shoreAt(p.x, p.z) < -1).toBe(true);
   });
 });

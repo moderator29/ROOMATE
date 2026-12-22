@@ -87,7 +87,7 @@ export const WORLD = {
       plot: 'glasswharf',
       picture: 'glasswharf',
       tall: 'glasswharf-tall',
-      alt: 'The plaza at Glasswharf with its lit shopfronts',
+      alt: 'Three raccoons on the plaza at Glasswharf, shops on two floors behind them',
       things: ['Eight counters at Forkyard', 'Cars and bikes on Motor Row'],
     },
     {

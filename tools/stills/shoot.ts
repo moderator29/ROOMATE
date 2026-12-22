@@ -21,6 +21,7 @@ import type { Page } from '@playwright/test';
 import { takeClock } from '../film4/pageClock.ts';
 import { FPS, specAt, type Beat } from './clip.ts';
 import { watchGl } from './clock.ts';
+import { profiled } from './profile.ts';
 import { flag, launch, seedScript } from '../perf/browser.ts';
 import type { StillSpec } from '../../apps/client/src/stills/stillStage.ts';
 
@@ -253,9 +254,16 @@ async function main(): Promise<void> {
       }
       console.log(`${shot.name} whole ${since()}`);
     };
+    let named = false;
     const take = async (shot: PlanShot): Promise<void> => {
       await page.setViewportSize(SMALL);
       await page.evaluate((spec) => (globalThis as Stage).roomateStill?.set(spec), shot.spec);
+      /* The first frame at full size is the slow one: on the clock, it is named too. */
+      if (process.argv.includes('--clock') && !named) {
+        named = true;
+        const costs = await profiled(page, () => step(page, 1, SETTLE_MS));
+        for (const cost of costs) console.log(`  ${cost}`);
+      }
       await step(page, shot.steps ?? 20, SETTLE_MS);
       for (let i = 0; i < 60 && inFlight > 0; i += 1) {
         await page.waitForTimeout(100);

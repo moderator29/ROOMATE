@@ -42,8 +42,8 @@
 .key > button {
   border: 0;
   border-radius: var(--hud-radius);
-  background: var(--hud-glass);
-  box-shadow: var(--shadow-ambient);
+  background: var(--hud-still);
+  box-shadow: var(--hud-rim);
   color: var(--hud-ink);
 }
 

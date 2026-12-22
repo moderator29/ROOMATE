@@ -11,12 +11,14 @@ import {
   Eye,
   Gamepad2,
   Laptop,
+  MailCheck,
   Moon,
   Power,
   ShowerHead,
   Shirt,
   Sofa,
   Sprout,
+  StickyNote,
   Toilet,
   Trash2,
   Tv,
@@ -25,8 +27,18 @@ import {
   type IconComponent,
 } from '../ui/icons/index.ts';
 
+/** A verb that means something else at one thing: the post is letters, not a look. */
+const AT_ONE_THING: Readonly<Record<string, IconComponent>> = {
+  'check-post': MailCheck,
+  'pinboard-read': StickyNote,
+};
+
+export function markFor(id: string, verb: InteractionVerb): IconComponent {
+  return AT_ONE_THING[id] ?? VERB_ICON[verb];
+}
+
 /** What the main key shows for each thing there is to do: the thing, not a hand. */
-export const VERB_ICON: Readonly<Record<InteractionVerb, IconComponent>> = {
+const VERB_ICON: Readonly<Record<InteractionVerb, IconComponent>> = {
   open: DoorOpen,
   watch: Tv,
   play: Gamepad2,

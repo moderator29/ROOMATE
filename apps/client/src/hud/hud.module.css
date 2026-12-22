@@ -2576,3 +2576,11 @@
     font-size: var(--t-heading);
   }
 }
+
+/* Upright the line of news hangs where the objective stands: it waits. */
+@media (orientation: portrait) {
+  .hud:has(.notice:not([data-leaving])) .cards {
+    opacity: 0;
+    pointer-events: none;
+  }
+}

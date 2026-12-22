@@ -37,7 +37,7 @@ import { Sheet, haptic, tap, usePresence } from '../ui/index.ts';
 import { cx } from '../ui/cx.ts';
 import { Portrait } from '../kit/index.ts';
 import { DoingCard } from './DoingCard.tsx';
-import { VERB_ICON } from './verbIcon.ts';
+import { markFor } from './verbIcon.ts';
 import { useGameStore } from '../game/store.ts';
 import type { GameApi } from '../game/types.ts';
 import styles from './hud.module.css';
@@ -300,7 +300,7 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
           walk there, and tapping it does both. */}
       <MainKey
         offer={{
-          mark: VERB_ICON[first.verb],
+          mark: markFor(first.id, first.verb),
           word: first.tag,
           about: walking ? (name ?? ACTION_COPY.goToKicker) : sub,
           testId: 'action-button',

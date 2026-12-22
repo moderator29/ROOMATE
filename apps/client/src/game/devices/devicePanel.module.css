@@ -6,7 +6,8 @@
 
 .plate {
   position: absolute;
-  top: calc(var(--safe-top) + 64px);
+  /* The second line of the top strip, level with the objective. */
+  top: calc(var(--safe-top) + var(--s-2) + var(--hud-key) + var(--s-2));
   right: calc(var(--safe-right) + var(--s-3));
   z-index: 3;
   display: grid;
@@ -47,6 +48,12 @@
   display: inline-flex;
   align-items: center;
   gap: var(--s-1);
+}
+
+/* It always stands, so it is the HUD's quiet glass (`hud.module.css`). */
+.plate .comfort {
+  background: var(--hud-still);
+  box-shadow: var(--hud-rim);
 }
 
 /* Drawn small, pressed at 44 px. */

@@ -142,10 +142,6 @@
   outline-offset: 2px;
 }
 
-.statusChipOpen {
-  border-color: var(--c-gold);
-}
-
 .minis {
   display: flex;
   align-items: center;
@@ -165,7 +161,7 @@
 
 /* While a need is fine it is only a mark; its level speaks when it is low. */
 .need[data-level='ok'] .mini {
-  visibility: hidden;
+  display: none;
 }
 
 .need[data-level='low'] svg {
@@ -396,7 +392,7 @@
  */
 .needs {
   display: grid;
-  gap: var(--s-1);
+  gap: var(--s-2);
 }
 
 /* Bars assemble rather than appear all at once. */
@@ -1688,16 +1684,12 @@
 
 .hud .statusChipOpen,
 .hud .iconButton[aria-expanded='true'] {
-  background: var(--hud-ink);
-  color: var(--hud-glass-press);
+  background: var(--hud-raised);
+  color: var(--hud-ink);
 }
 
-.statusChipOpen .mini {
-  background: color-mix(in srgb, var(--hud-glass-press) 18%, transparent);
-}
-
-.hud .statusChipOpen .need[data-level='ok'] .miniFill {
-  background: var(--hud-glass-press);
+.statusChipOpen .need {
+  color: var(--hud-ink);
 }
 
 .statusCard {
@@ -1753,10 +1745,6 @@
 }
 
 /* The needs, folded: quiet while they are fine, coloured only in trouble. */
-.need[data-level='ok'] .miniFill {
-  background: var(--hud-quiet);
-}
-
 .mini {
   background: color-mix(in srgb, var(--c-cream) 14%, transparent);
 }

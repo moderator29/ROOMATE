@@ -5,22 +5,15 @@
  * the type that light is written over in: ink by day, snow after sunset.
  */
 
-import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import sharp from 'sharp';
 import { expect, it } from 'vitest';
-import type { Rect } from '../media/landingPictures.ts';
+import type { Rect, TwoWays } from '../media/landingPictures.ts';
 import { CLEAR_SKY, HEADLINE_SKY, LIGHTS, TYPE } from './heroLights.ts';
 
 const LEAST = 4.5;
 /** For type as large as the headline. */
 const LEAST_LARGE = 3;
-
-/**
- * Frames shot before the line existed. They are waiting to be replaced, and
- * are known by their bytes, so whatever takes their place is not excused.
- */
-const BEFORE_THE_LINE: ReadonlySet<string> = new Set(['0e5806fda2ae22aa', '12ebb156bd585857']);
 
 const file = (path: string): Buffer =>
   readFileSync(new URL(`../../../public${path}`, import.meta.url));
@@ -68,14 +61,16 @@ async function worst(
   return least;
 }
 
+/** Every size a frame is kept in: a smaller one is scaled, so its pixels are its own. */
+const files = (frame: TwoWays, shape: 'wide' | 'tall'): readonly string[] =>
+  frame.sizes?.[shape].split(', ').map((one) => one.replace(/ \d+w$/, '')) ?? [frame[shape]];
+
 for (const hour of ['morning', 'afternoon', 'evening', 'night'] as const) {
   const frame = LIGHTS[hour];
   if (frame === undefined) continue;
   for (const shape of ['tall', 'wide'] as const) {
-    it(`can be read on the ${shape} ${hour} frame`, async () => {
-      const picture = file(frame[shape]);
-      const id = createHash('sha256').update(picture).digest('hex').slice(0, 16);
-      if (BEFORE_THE_LINE.has(id)) return;
+    it.each(files(frame, shape))('can be read on %s', async (path) => {
+      const picture = file(path);
       const over = type(TYPE[hour]);
       expect(await worst(picture, CLEAR_SKY[shape], over), 'the line').toBeGreaterThanOrEqual(
         LEAST,
@@ -88,16 +83,6 @@ for (const hour of ['morning', 'afternoon', 'evening', 'night'] as const) {
     });
   }
 }
-
-it('would refuse the frames it excuses, so it is looking at the right place', async () => {
-  for (const shape of ['tall', 'wide'] as const) {
-    const picture = file(LIGHTS.morning[shape]);
-    const id = createHash('sha256').update(picture).digest('hex').slice(0, 16);
-    if (BEFORE_THE_LINE.has(id)) {
-      expect(await worst(picture, CLEAR_SKY[shape], type(TYPE.morning))).toBeLessThan(LEAST);
-    }
-  }
-});
 
 it('writes in the colour the page does', () => {
   const css = read('./hero.module.css');

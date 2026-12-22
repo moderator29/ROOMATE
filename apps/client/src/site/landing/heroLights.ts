@@ -5,12 +5,11 @@
  * morning: the words never name a light the picture does not have.
  */
 
-import { HERO_FULL, type Rect, type TwoWays } from '../media/landingPictures.ts';
+import { HERO_LIGHTS, type Rect, type TwoWays } from '../media/landingPictures.ts';
 import type { HourLook } from './hello.ts';
 
-export const LIGHTS: Partial<Record<HourLook, TwoWays>> & { readonly morning: TwoWays } = {
-  morning: HERO_FULL,
-};
+export const LIGHTS: Partial<Record<HourLook, TwoWays>> & { readonly morning: TwoWays } =
+  HERO_LIGHTS;
 
 /** The hour the picture can show for the hour it is. */
 export function shownAt(look: HourLook): HourLook {
@@ -43,7 +42,7 @@ export const CLEAR_SKY: { readonly wide: Rect; readonly tall: Rect } = {
 export const HEADLINE_SKY: { readonly wide: readonly Rect[]; readonly tall: readonly Rect[] } = {
   wide: [
     [37, 10, 29, 30],
-    [35, 21, 33, 17],
+    [35, 21, 32.5, 17],
   ],
   tall: [
     [12, 16, 74, 24],

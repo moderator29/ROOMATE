@@ -138,7 +138,9 @@ const LIFE: Readonly<Record<NewsItem['id'], () => React.JSX.Element>> = {
   bosslady: () => (
     <>
       <Lift label={NEWS.lift} />
-      <Letterboxes label={NEWS.post} />
+      <span className={styles.hall}>
+        <Letterboxes label={NEWS.post} />
+      </span>
       <Sofa />
     </>
   ),

@@ -4,6 +4,7 @@
  * can be driven from the keyboard, and Play opens the game.
  */
 
+import sharp from 'sharp';
 import { expect, test, type Page } from '@playwright/test';
 
 /* This file sets its own sizes, so one project is enough. */
@@ -112,6 +113,88 @@ test('the gold key reads at 4.5 to 1 or better', async ({ page }) => {
   });
   expect(ratio).toBeGreaterThan(4.5);
 });
+
+/** WCAG luminance of one sRGB pixel. */
+function light(r: number, g: number, b: number): number {
+  const linear = (value: number): number => {
+    const c = value / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
+}
+
+for (const [width, height] of [
+  [390, 844],
+  [1180, 820],
+  [1440, 900],
+] as const) {
+  test(`the news reads at 4.5 to 1 under its own lamps at ${String(width)}x${String(height)}`, async ({
+    page,
+  }) => {
+    test.setTimeout(90_000);
+    await page.setViewportSize({ width, height });
+    await open(page);
+    const landings = page.locator('#s-news li:has(h3)');
+    expect(await landings.count()).toBe(4);
+    for (let floor = 0; floor < 4; floor += 1) {
+      const landing = landings.nth(floor);
+      await landing.evaluate((node) => {
+        const top = node.getBoundingClientRect().top + window.scrollY;
+        window.scrollTo({ top: top - window.innerHeight * 0.15, behavior: 'instant' });
+      });
+      /* The lamp comes on as the landing is reached. */
+      await page.waitForTimeout(1_500);
+      const words = await landing.evaluate((node) =>
+        [...node.querySelectorAll('h3, time, p')]
+          .filter((one) => one.closest('[aria-hidden]') === null)
+          .map((one) => {
+            const range = document.createRange();
+            range.selectNodeContents(one);
+            const { left, top, width, height } = range.getBoundingClientRect();
+            return {
+              said: one.textContent,
+              colour: getComputedStyle(one).color,
+              box: { left, top, width, height },
+            };
+          }),
+      );
+      expect(words.length).toBeGreaterThan(2);
+      const hide = await page.addStyleTag({
+        content:
+          '#s-news li * { color: transparent !important; transition: none !important } #s-news li p svg { visibility: hidden }',
+      });
+      await page.waitForTimeout(300);
+      const wall = sharp(await page.screenshot({ scale: 'css' }));
+      await hide.evaluate((node) => {
+        (node as HTMLElement).remove();
+      });
+      for (const { said, colour, box } of words) {
+        const { data, info } = await wall
+          .clone()
+          .extract({
+            left: Math.round(box.left),
+            top: Math.round(box.top),
+            width: Math.round(box.width),
+            height: Math.round(box.height),
+          })
+          .removeAlpha()
+          .raw()
+          .toBuffer({ resolveWithObject: true });
+        const [r = 0, g = 0, b = 0] = (colour.match(/[\d.]+/g) ?? []).map(Number);
+        const type = light(r, g, b);
+        let worst = Infinity;
+        for (let at = 0; at < data.length; at += info.channels) {
+          const behind = light(data[at] ?? 0, data[at + 1] ?? 0, data[at + 2] ?? 0);
+          worst = Math.min(
+            worst,
+            (Math.max(type, behind) + 0.05) / (Math.min(type, behind) + 0.05),
+          );
+        }
+        expect.soft(worst, `${String(floor)}: ${said}`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+}
 
 test('there is never more than one gold Play on the screen', async ({ page }) => {
   await open(page);

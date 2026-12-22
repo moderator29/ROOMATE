@@ -29,11 +29,11 @@
 }
 
 /*
- * Which part of the photograph a screen of another shape keeps: the four,
- * who stand to the right in today's frame, and the road under them.
+ * Which part of the photograph a screen of another shape keeps: its middle,
+ * where the four are, and the road under them.
  */
 .box {
-  --fx: 0.84;
+  --fx: 0.5;
   --fy: 0.6;
 
   transform-origin: 56% 62%;
@@ -271,7 +271,7 @@
 /* Upright: the headline over the four, Play under the thumb and over the dock. */
 @media (max-aspect-ratio: 1/1) {
   .box {
-    --fx: 0.32;
+    --fx: 0.5;
     --fy: 1;
 
     transform-origin: 50% 60%;
@@ -350,7 +350,7 @@
 /* A phone on its side: short, so everything is a size down. */
 @media (max-height: 480px) and (orientation: landscape) {
   .head {
-    font-size: min(var(--w) * 0.05, 8.6cqh);
+    font-size: min(var(--w) * 0.05, 8.4cqh);
   }
 
   .what {
@@ -380,13 +380,6 @@
 
   .play {
     min-height: 52px;
-  }
-}
-
-/* Desks taller than the picture: crop from the left, so the last one has air. */
-@media (min-aspect-ratio: 3/2) and (min-width: 1200px) {
-  .box {
-    --fx: 1;
   }
 }
 

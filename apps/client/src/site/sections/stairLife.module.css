@@ -355,14 +355,22 @@
 
 /* ---------- The sofa ---------- */
 
-/* It crosses the hall in front of the lift, in no hurry, over and over. */
+/* It comes in past the letterboxes, has a rest in the open beside the lift, and takes the stairs. */
 .walk {
+  --rest: 83px;
+
   position: absolute;
   z-index: 2;
   bottom: -9px;
   left: 50%;
-  width: 250px;
-  margin-left: -125px;
+  width: 205px;
+  margin-left: -102px;
+  transform: translateX(var(--rest));
+}
+
+/* On this floor's wall, where a letterbox belongs, so a sofa can stop under them. */
+.hall {
+  margin-bottom: 128px;
 }
 
 .sofa {
@@ -406,7 +414,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .walk {
-    animation: carried 17s linear infinite;
+    animation: carried 17s var(--ease-smooth) infinite;
   }
 
   .sofa {
@@ -426,6 +434,11 @@
 @keyframes carried {
   from {
     transform: translateX(640px);
+  }
+
+  30%,
+  68% {
+    transform: translateX(var(--rest));
   }
 
   to {

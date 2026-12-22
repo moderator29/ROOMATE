@@ -236,7 +236,7 @@ export const NEWS = {
       date: '16 December 2026',
       dateTime: '2026-12-16',
       title: 'Seats at raccoon knee height',
-      body: 'Trains and planes now seat every raccoon at its own size.',
+      body: 'Seats on trains and planes are now raccoon high. Both feet on the floor.',
       said: 'My feet touch the floor. Tell nobody I cried.',
       by: 'boss',
     },

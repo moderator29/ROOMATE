@@ -19,6 +19,7 @@ import place from '../media/place.module.css';
 import scene from '../media/scene.module.css';
 import { PlayKey } from '../PlayKey.tsx';
 import { useHello, watchHour } from './hello.ts';
+import { Flakes } from './Flakes.tsx';
 import { HeroPicture } from './HeroPicture.tsx';
 import { loosen } from './looseLetters.ts';
 import { Spill } from './Spill.tsx';
@@ -89,6 +90,7 @@ export function Hero(): React.JSX.Element {
             aria-label={HERO.castLabel}
           >
             <HeroPicture look={look} alt="" first />
+            <Flakes />
             {HERO.cast.map((member, index) => {
               const spot = HERO_SPOTS[member.id];
               const on = talking === member.id;

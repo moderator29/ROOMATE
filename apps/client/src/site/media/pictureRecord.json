@@ -25,26 +25,6 @@
   "stills/mall-tall": ["graded", "Cropped."],
   "stills/station": ["graded", ""],
   "stills/station-tall": ["graded", ""],
-  "landing/hero-wide": [
-    "graded",
-    "The four in one frame on the street, 8:12 in the morning. Traffic, banners, boards and passers-by taken off the set; a light near the camera on the four."
-  ],
-  "landing/hero-wide-empty": [
-    "graded",
-    "The same camera and light before the four are there; one resident stands far off by the shops. Shown only while the four hop in."
-  ],
-  "landing/hero-wide-cast": [
-    "graded",
-    "Cut from the full frame by the outline the game drew for it, for the headline to go behind. It lies on the same pixels."
-  ],
-  "landing/hero-tall-empty": [
-    "graded",
-    "The same camera and light before the four are there; one resident stands far off by the shops. Shown only while the four hop in."
-  ],
-  "landing/hero-tall-cast": [
-    "graded",
-    "Cut from the full frame by the outline the game drew for it, for the headline to go behind. It lies on the same pixels."
-  ],
   "landing/facade-wide": ["retouched", "The windows are retouched and one lamp is turned up."],
   "landing/facade-tall": ["retouched", "As the wide one."],
   "landing/wall-night": ["retouched", "Made from the front of No. 14."],
@@ -84,8 +64,85 @@
     "graded",
     "Traffic, banners, boards and passers-by taken off the set; a light near the camera on the three. Not cropped."
   ],
-  "landing/hero-tall": [
+  "landing/hero-morning-wide": [
     "graded",
-    "The four in one frame on the street, 8:12 in the morning. Traffic, banners, boards and passers-by taken off the set; a light near the camera on the four."
+    "The running game's winter street, dressed and lit for a photograph: extra lamps, a dawn sky dome behind the city, and cereal, a bowl, paw prints and snow made as set pieces. Two arms were posed by hand. Nothing was painted on the picture; one even grade.",
+    {
+      "sky": "A sky dome in the scene, drawn by the game's renderer in the same frame. Not the game's own winter sky, which is grey at that hour. The haze over the towers was given a matching colour and thinned.",
+      "setPieces": [
+        "loose cereal",
+        "the mouthful",
+        "the upturned bowl with its spoon and milk",
+        "the wet paw prints",
+        "the snow under the cereal",
+        "the heap of snow at the right",
+        "snow with a thickness on ledges and awnings"
+      ],
+      "placed": [
+        "the four flatmates, at the game's own size",
+        "four neighbours far back",
+        "steam from a drain",
+        "the cereal box, the game's own shop food"
+      ],
+      "posed": [
+        "the Boss Lady's left arm, pointing",
+        "the Freeloader's right arm, holding the box, his fingers closed by the game's finger joints"
+      ],
+      "leftOut": [
+        "moving traffic",
+        "street banners",
+        "advertising boards",
+        "the street's own crowd",
+        "the interface",
+        "the green traffic light's reflection on the wet road",
+        "the Boss Lady's whistle"
+      ],
+      "lamps": [
+        "a warm key from the front left",
+        "a low orange sun from the far left, as three weaker lamps side by side",
+        "a soft fill at the camera that reaches only the cast"
+      ],
+      "grade": "One grade over the whole frame: saturation up 16 per cent, a gentle contrast curve, the resize and a light sharpening. No masks."
+    }
+  ],
+  "landing/hero-morning-tall": [
+    "graded",
+    "The running game's winter street, dressed and lit for a photograph: extra lamps, a dawn sky dome behind the city, and cereal, a bowl, paw prints and snow made as set pieces. Two arms were posed by hand. Nothing was painted on the picture; one even grade.",
+    {
+      "sky": "A sky dome in the scene, drawn by the game's renderer in the same frame. Not the game's own winter sky, which is grey at that hour. The haze over the towers was given a matching colour and thinned.",
+      "setPieces": [
+        "loose cereal",
+        "the mouthful",
+        "the upturned bowl with its spoon and milk",
+        "the wet paw prints",
+        "the snow under the cereal",
+        "the heap of snow at the right",
+        "snow with a thickness on ledges and awnings"
+      ],
+      "placed": [
+        "the four flatmates, at the game's own size",
+        "four neighbours far back",
+        "steam from a drain",
+        "the cereal box, the game's own shop food"
+      ],
+      "posed": [
+        "the Boss Lady's left arm, pointing",
+        "the Freeloader's right arm, holding the box, his fingers closed by the game's finger joints"
+      ],
+      "leftOut": [
+        "moving traffic",
+        "street banners",
+        "advertising boards",
+        "the street's own crowd",
+        "the interface",
+        "the green traffic light's reflection on the wet road"
+      ],
+      "lamps": [
+        "a warm key from the front left",
+        "a low orange sun from the far left",
+        "a soft fill at the camera that reaches only the cast"
+      ],
+      "grade": "One grade over the whole frame: saturation up 16 per cent, a gentle contrast curve, the resize and a light sharpening. No masks."
+    }
   ]
 }

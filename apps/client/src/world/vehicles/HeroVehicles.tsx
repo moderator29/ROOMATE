@@ -9,10 +9,10 @@
  * one under the player. Nothing here decides where a vehicle is.
  */
 
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import {
-  COLLECTION_DRAW,
+  CYCLING,
   HERO_CAR,
   PALETTE,
   VEHICLE_MODELS,
@@ -22,11 +22,12 @@ import {
   type CollectionModel,
   type VehicleKindId,
 } from '@roomate/content';
-import { footprintBounds, topSpeedOf } from '@roomate/sim';
+import { footprintBounds } from '@roomate/sim';
 import { createGradientEnvironment } from '../../scene/lighting/gradientEnvironment.ts';
 import type { DrawnVehicle } from '../vehicle/drawn.ts';
 import { disposeVehicle, setVehicleEnvironment, type BuiltVehicle } from './build/tree.ts';
-import { buildVehicle, leanFor, poseVehicle } from './vehicle.ts';
+import { buildVehicle, poseVehicle } from './vehicle.ts';
+import { PlayerBikes } from './PlayerBike.tsx';
 import { StreetHeroCars } from './hero/StreetHeroCars.tsx';
 import { reportVehicles, useVehicleSource } from '../presence/vehicleFootprints.ts';
 
@@ -37,7 +38,7 @@ import { reportVehicles, useVehicleSource } from '../presence/vehicleFootprints.
  * body. Two-wheelers keep their collection models.
  */
 function drawnHere(kindId: VehicleKindId): boolean {
-  if (kindId === HERO_CAR.street.kind) return true;
+  if (kindId === HERO_CAR.street.kind || kindId === 'bicycle') return true;
   return collectionModelForKind(kindId) !== undefined && VEHICLE_MODELS[kindId] === undefined;
 }
 
@@ -73,7 +74,10 @@ export function fleetOnly(drivenRef: { readonly current: DrawnVehicle | null }):
 
 function built(model: CollectionModel, kindId: VehicleKindId, colour: string): BuiltVehicle {
   const paint = collectionPaintFor(model, vehicleKind(kindId).colours, colour);
-  return buildVehicle(model.id, { tier: 'near', paint: paint.colour });
+  const made = buildVehicle(model.id, { tier: 'near', paint: paint.colour });
+  /* Built for a grown-up, drawn for a raccoon, as the street's bicycles are. */
+  if (model.form !== 'car') made.root.scale.setScalar(CYCLING.scale);
+  return made;
 }
 
 /** The metres a fleet spin stands for, at the kind's own wheel radius. */
@@ -169,27 +173,20 @@ export function HeroVehicles({
     [driven],
   );
 
-  const last = useRef<{ x: number; z: number } | null>(null);
-  const lean = useRef(0);
-  useFrame((_, delta) => {
+  useFrame(() => {
     if (driven === null) return;
     const pose = drivenRef.current;
     driven.root.visible = pose !== null;
     if (pose === null) return;
-    const was = last.current;
-    const moved = was === null ? 0 : Math.hypot(pose.x - was.x, pose.z - was.z);
-    last.current = { x: pose.x, z: pose.z };
-    const speed = delta > 0 ? moved / delta : 0;
     /* The fleet's steer is left-positive; the model's pose is left-negative. */
     const steer = -(pose.steer ?? 0);
-    const wanted = leanFor(steer, speed, topSpeedOf(vehicleKind(pose.kindId)));
-    lean.current += (wanted - lean.current) * Math.min(1, delta * COLLECTION_DRAW.leanEase);
     driven.root.position.set(pose.x, 0, pose.z);
     driven.root.rotation.y = pose.facing;
     poseVehicle(driven, {
       rolledM: rolledOf(pose),
       steer,
-      lean: lean.current,
+      /* The lean the drive works out, which the rider on it takes too (`riderPose.ts`). */
+      lean: pose.roll ?? 0,
       parked: false,
       /* The pedal, or the stick pulled back: the drive lights the lamps. */
       braking: braking || (pose.lamps?.tail ?? 0) >= 1,
@@ -203,6 +200,9 @@ export function HeroVehicles({
   const heroDriving =
     riding !== null && riding.kindId === HERO_CAR.street.kind ? riding.colour : null;
 
+  const cycles = useMemo(() => parked.filter((vehicle) => vehicle.kindId === 'bicycle'), [parked]);
+  const cycling = riding?.kindId === 'bicycle' ? riding.colour : null;
+
   return (
     <group name="hero-vehicles">
       <StreetHeroCars
@@ -214,6 +214,7 @@ export function HeroVehicles({
       {standing.map((made, index) => (
         <primitive key={`${made.model.id}-${String(index)}`} object={made.root} />
       ))}
+      <PlayerBikes parked={cycles} riding={cycling} drivenRef={drivenRef} />
       {driven === null ? null : <primitive object={driven.root} />}
     </group>
   );

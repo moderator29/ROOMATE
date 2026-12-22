@@ -92,6 +92,10 @@ export interface Motion {
    * to the clip.
    */
   grip?: readonly [Vector3, Vector3] | null;
+  /** Where his ankles go, left then right, in the world: pegs, pedals, the road. */
+  feet?: readonly [Vector3, Vector3] | null;
+  /** His whole body over to the left with the bike under him, radians. */
+  tilt?: number;
 }
 
 /** Where a raccoon's eyes are above his feet, metres: aim `lookAt` here to meet them. */

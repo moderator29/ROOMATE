@@ -5,7 +5,6 @@ export {
   adoptVehicle,
   buildStandIn,
   buildVehicle,
-  leanFor,
   loadVehicle,
   poseVehicle,
   type AdoptReport,

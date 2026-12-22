@@ -142,7 +142,7 @@ export const DRIVE_FEEL = {
  * A player who owns nothing still finds one car they are allowed into, so
  * the first walk down the stairs can end at a steering wheel. It is lent,
  * never owned: it is not in the garage, cannot be sold, and stands at its
- * own kerb again the next day.
+ * own kerb again the next day (`stillThere` in the client's `state/driving.ts`).
  */
 export const COURTESY_CAR = {
   id: 'courtesy-1',

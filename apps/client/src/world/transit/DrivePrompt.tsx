@@ -22,6 +22,7 @@ import { tap } from '../../ui/index.ts';
 import { cx } from '../../ui/cx.ts';
 import { useDriving } from '../../state/driving.ts';
 import styles from './drive.module.css';
+import { takeTheWheel } from './driverSeat.ts';
 import { SpeedReadout } from './SpeedReadout.tsx';
 import { isTyping } from '../../input/typing.ts';
 
@@ -41,7 +42,6 @@ export function DrivePrompt({ parked, enabled }: DrivePromptProps): React.JSX.El
   const braking = useDriving((s) => s.braking);
   const stage = useDriving((s) => s.stage);
   const refusal = useDriving((s) => s.refusal);
-  const getIn = useDriving((s) => s.getIn);
   const getOut = useDriving((s) => s.getOut);
   const setBraking = useDriving((s) => s.setBraking);
   const clearRefusal = useDriving((s) => s.clearRefusal);
@@ -142,6 +142,11 @@ export function DrivePrompt({ parked, enabled }: DrivePromptProps): React.JSX.El
 
   return (
     <div className={cx(styles.cluster, styles.onFoot)}>
+      {refusal === null ? null : (
+        <p className={styles.refusal} role="status">
+          {refusal}
+        </p>
+      )}
       <button
         type="button"
         className={styles.prompt}
@@ -149,7 +154,7 @@ export function DrivePrompt({ parked, enabled }: DrivePromptProps): React.JSX.El
         data-vehicle={nearby.vehicleId}
         onClick={() => {
           tap();
-          getIn(nearby);
+          void takeTheWheel(nearby);
         }}
       >
         <span className={styles.icon}>

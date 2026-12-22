@@ -49,6 +49,10 @@ export interface Ride {
   readonly clip?: CharacterClip;
   /** Where his paws close, left then right, in the world: a wheel's rim, a handlebar. */
   readonly grip?: readonly [Vector3, Vector3] | null;
+  /** Where his ankles go, left then right, in the world: pegs, pedals, the road. */
+  readonly feet?: readonly [Vector3, Vector3] | null;
+  /** How far over he is with the bike, radians to the left. */
+  readonly tilt?: number;
   /** The face he makes for now; absent, his own. */
   readonly face?: Expression | null;
 }
@@ -188,6 +192,11 @@ export function LocalPlayer({
     onMove?.(state.current);
   }, [arrivals, onMove]);
 
+  /*
+   * Ahead of the rig, which is a child and so would run first and draw where
+   * he was a frame ago: at the wheel that is a quarter of a metre behind his
+   * own seat.
+   */
   useFrame((_, delta) => {
     const dt = Math.min(delta, MAX_STEP_SECONDS);
     const ride = rideRef?.current ?? null;
@@ -253,6 +262,8 @@ export function LocalPlayer({
       shownFace.current = face;
     }
     motion.current.grip = ride?.grip ?? null;
+    motion.current.feet = ride?.feet ?? null;
+    motion.current.tilt = ride?.tilt ?? 0;
     motion.current.held = held;
     /* His mouth moves with his voice, and he looks at whoever talks to him. */
     FLAT_CAST.act(LOCAL_SPEAKER, motion.current, nowSeconds());
@@ -261,7 +272,7 @@ export function LocalPlayer({
     perfStats.bodyZ = body.z;
     reportCharacters(presence, ride ? NOBODY : standing);
     onMove?.(next);
-  });
+  }, -1);
 
   return (
     <CharacterRig

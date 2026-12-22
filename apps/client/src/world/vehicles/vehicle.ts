@@ -232,18 +232,3 @@ export function poseVehicle(vehicle: BuiltVehicle, pose: VehiclePose): void {
   if (vehicle.stand !== null) vehicle.stand.visible = pose.parked;
   setBraking(vehicle, pose.braking);
 }
-
-/**
- * How far a two-wheeler leans for a steer and a speed.
- *
- * Not a physics model: a bike that stays bolt upright through a corner reads
- * as a toy on a string, and this is the smallest thing that stops it.
- */
-export function leanFor(steer: number, speedMps: number, topSpeedMps: number): number {
-  const share = Math.min(1, Math.abs(speedMps) / Math.max(0.001, topSpeedMps));
-  const eased = Math.sqrt(share);
-  return Math.max(
-    -COLLECTION_DRAW.leanMax,
-    Math.min(COLLECTION_DRAW.leanMax, -steer * 1.6 * eased),
-  );
-}

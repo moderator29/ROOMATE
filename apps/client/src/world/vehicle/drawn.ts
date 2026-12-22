@@ -36,6 +36,8 @@ export interface DrawnVehicle {
   readonly pitch?: number;
   /** How far the body is up on them, metres; the wheels stay on the road. */
   readonly bounce?: number;
+  /** A bicycle's cranks, radians, 0 with the left pedal up. */
+  readonly crank?: number;
   /** Lamps; dark and parked when left out. */
   readonly lamps?: VehicleLamps;
   /**

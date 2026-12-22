@@ -103,10 +103,6 @@ export interface CollectionModel {
  * these turn that into a machine that looks ridden.
  */
 export const COLLECTION_DRAW = {
-  /** How far a two-wheeler leans at full steer and full speed, in radians. */
-  leanMax: 0.6,
-  /** How quickly the lean follows, per second. */
-  leanEase: 6,
   /** A parked motorcycle rests on its side stand at this lean, to the left. */
   standLean: 0.17,
   /**

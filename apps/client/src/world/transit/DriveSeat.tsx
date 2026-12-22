@@ -26,6 +26,8 @@ import { Vector3 } from 'three';
 import {
   DRIVE_FEEL,
   DRIVE_VIEW,
+  CYCLING,
+  RIDER,
   HERO_CAR,
   VEHICLE_LOOK,
   VEHICLE_SHAPE,
@@ -70,6 +72,8 @@ import { characterSpots } from '../presence/characterSpots.ts';
 import { reportDrivenCar, soundDrivenHorn } from '../presence/drivenCar.ts';
 import { vehicleFootprints } from '../presence/vehicleFootprints.ts';
 import { playSound } from '../../audio/bus.ts';
+import { leaveTheWheel } from './driverSeat.ts';
+import { poseRider, riderPoints, rides } from './riderPose.ts';
 import { bumpSound } from './bumps.ts';
 import { nextGetInGag, playGetInGag, type GetInGag } from './getInGag.ts';
 import { wheelGrip } from '../vehicles/hero/wheelGrip.ts';
@@ -88,6 +92,8 @@ export interface DriveSeatProps {
   readonly roads: readonly Bounds[];
   /** The hour on the street's clock, for the lamps. */
   readonly hour: number;
+  /** The day, so a lent car knows when to go home. */
+  readonly day: number;
   /** The vehicle's pose, written every frame for `Traffic` to draw. */
   readonly drivenRef: { current: DrawnVehicle | null };
   /** Where the raccoon's body and mover go, written every frame. */
@@ -125,6 +131,7 @@ export function DriveSeat({
   obstacles,
   roads,
   hour,
+  day,
   drivenRef,
   rideRef,
   focusRef,
@@ -164,6 +171,10 @@ export function DriveSeat({
   /* The one small thing that happens on getting in, and whether it has. */
   const gag = useRef<GetInGag | null>(null);
   const wait = useRef<YieldWait>(NOT_WAITING);
+  /* On two wheels: his points on it, the pedals, and the foot he puts down. */
+  const rider = useMemo(() => (rides(vehicle.kindId) ? riderPoints() : null), [vehicle.kindId]);
+  const crank = useRef<number>(RIDER.readyCrankRad);
+  const footDown = useRef(0);
 
   /* A fresh vehicle is a fresh drive: getting out of one and into another
      must not inherit the first one's speed. */
@@ -175,9 +186,11 @@ export function DriveSeat({
     leaving.current = 0;
     heard.current = new Set();
     body.current = AT_REST_ON_SPRINGS;
-    gag.current = nextGetInGag();
+    gag.current = hero ? nextGetInGag() : null;
+    crank.current = RIDER.readyCrankRad;
+    footDown.current = 0;
     wait.current = NOT_WAITING;
-  }, [vehicle.vehicleId, vehicle.x, vehicle.z, vehicle.facing]);
+  }, [vehicle.vehicleId, vehicle.x, vehicle.z, vehicle.facing, hero]);
 
   /* The camera takes the chase view for as long as he is in the seat. */
   useEffect(() => {
@@ -203,15 +216,17 @@ export function DriveSeat({
   useEffect(
     () => () => {
       const last = state.current;
-      park(vehicle.vehicleId, { x: last.x, z: last.z, facing: last.facing });
+      park(vehicle.vehicleId, { x: last.x, z: last.z, facing: last.facing, day });
+      leaveTheWheel(vehicle.vehicleId);
       drivenRef.current = null;
       rideRef.current = null;
       reportDrivenCar(null);
       endDrive();
     },
-    [park, vehicle.vehicleId, drivenRef, rideRef],
+    [park, vehicle.vehicleId, day, drivenRef, rideRef],
   );
 
+  /* Before everything that draws from it: the car, then him in it, then the lens. */
   useFrame((_, delta) => {
     const seconds = Math.min(delta, DRIVE_FEEL.frameMaxSeconds) * drivePace();
     seated.current += delta;
@@ -267,6 +282,18 @@ export function DriveSeat({
       state.current = past.state;
     }
     const next = state.current;
+    if (rider !== null) {
+      const still = Math.abs(next.speedMps) < CYCLING.footDownMps;
+      footDown.current +=
+        ((still ? 1 : 0) - footDown.current) *
+        (1 - Math.exp((-3 * seconds) / CYCLING.footEaseSeconds));
+      /* He pedals while he is pushing it along, and coasts with his feet still. */
+      if (asked.throttle > 0.05 && next.speedMps > CYCLING.footDownMps)
+        crank.current =
+          (crank.current + (next.speedMps * seconds) / (kind.wheelRadius * RIDER.gear * 0.6)) %
+          (Math.PI * 2);
+    }
+    const roll = body.current.roll + footDown.current * RIDER.stopLeanRad;
     reportDrivenCar({
       x: next.x,
       z: next.z,
@@ -293,9 +320,10 @@ export function DriveSeat({
       spin: spin.current,
       /* The sim's wheel is -1 to 1; the picture's is radians. */
       steer: next.steer * VEHICLE_SHAPE.steerMax,
-      roll: body.current.roll,
-      pitch: body.current.pitch,
-      bounce,
+      roll,
+      pitch: rider === null ? body.current.pitch : 0,
+      bounce: rider === null ? bounce : 0,
+      crank: crank.current,
       lamps: {
         head: night ? VEHICLE_LOOK.levels.headNight : VEHICLE_LOOK.levels.headDay,
         tail: slowing
@@ -326,16 +354,34 @@ export function DriveSeat({
     /* A kind with a model in the collection sits on the seat that model
        draws (`docs/design/VEHICLE-CONTRACT-LANE30.md` §4); a kind without
        one keeps the seat worked out from its box. */
-    const rest: RestFrame = hero
-      ? lifted(heroSeatFrame(next), bounce)
-      : model === undefined
-        ? {
-            origin: { x: seat.x, y: seatHeight(kind) - DRIVE_VIEW.seatDropM, z: seat.z },
-            head: { x: seat.x, z: seat.z },
-            facing: next.facing,
-            pose: 'sit',
-          }
-        : seatFrameOf(model, next);
+    const saddle =
+      rider === null
+        ? null
+        : poseRider(
+            vehicle.kindId,
+            {
+              x: next.x,
+              z: next.z,
+              facing: next.facing,
+              lean: roll,
+              steer: next.steer * VEHICLE_SHAPE.steerMax,
+              crank: crank.current,
+              footDown: footDown.current,
+            },
+            rider,
+          );
+    const rest: RestFrame =
+      saddle ??
+      (hero
+        ? lifted(heroSeatFrame(next), bounce)
+        : model === undefined
+          ? {
+              origin: { x: seat.x, y: seatHeight(kind) - DRIVE_VIEW.seatDropM, z: seat.z },
+              head: { x: seat.x, z: seat.z },
+              facing: next.facing,
+              pose: 'sit',
+            }
+          : seatFrameOf(model, next));
     /* His paws are on the rim from the moment the belt is home, and go round with it. */
     const held = hero && beats?.clip === 'drive' && beats.belted ? grip : null;
     if (held !== null) {
@@ -355,7 +401,13 @@ export function DriveSeat({
     const face = out ? null : playGetInGag(gag.current, seated.current);
     rideRef.current =
       beats === null
-        ? { x: door.x, z: door.z, facing: next.facing, rest }
+        ? {
+            x: door.x,
+            z: door.z,
+            facing: next.facing,
+            rest,
+            ...(rider === null ? {} : { grip: rider.grip, feet: rider.feet, tilt: roll }),
+          }
         : { x: door.x, z: door.z, facing: next.facing, rest, clip: beats.clip, face, grip: held };
 
     /*
@@ -401,7 +453,7 @@ export function DriveSeat({
     const stopped = isParked(next);
     stoppedRef.current = stopped;
     perfStats.driveParked = stopped ? 1 : 0;
-  });
+  }, -2);
 
   return null;
 }

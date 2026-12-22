@@ -8,7 +8,7 @@ import {
 } from '@roomate/content';
 import { measureVehicle } from './build/tree.ts';
 import { seatFrameOf, worldOf } from './seat.ts';
-import { AT_REST, adoptVehicle, buildStandIn, leanFor, poseVehicle } from './vehicle.ts';
+import { AT_REST, adoptVehicle, buildStandIn, poseVehicle } from './vehicle.ts';
 
 /**
  * Lane 23's table, `packages/content/src/perf/vehicleBudgets.ts`. The near
@@ -108,10 +108,7 @@ describe('posing', () => {
     poseVehicle(bike, AT_REST);
     expect(bike.chassis.rotation.z).toBeCloseTo(-COLLECTION_DRAW.standLean);
     expect(bike.stand?.visible).toBe(true);
-    const left = leanFor(-0.3, 10, 25);
-    expect(left).toBeGreaterThan(0);
-    expect(leanFor(-0.3, 0, 25)).toBeCloseTo(0);
-    expect(Math.abs(leanFor(-2, 25, 25))).toBeLessThanOrEqual(COLLECTION_DRAW.leanMax);
+    const left = 0.3;
     poseVehicle(bike, { ...AT_REST, parked: false, lean: left });
     expect(bike.chassis.rotation.z).toBeCloseTo(-left);
     expect(bike.stand?.visible).toBe(false);

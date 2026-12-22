@@ -86,7 +86,7 @@ import { KerbBoards } from './rail/KerbBoards.tsx';
 import { Planting } from './landscape/Planting.tsx';
 import { useGarage } from '../state/garage.ts';
 import { usePlace } from './place/placeStore.ts';
-import { useDriving } from '../state/driving.ts';
+import { stillThere, useDriving } from '../state/driving.ts';
 import { marketStallInstances } from './MarketStalls.tsx';
 import { installHeightFog } from '../render/heightFog.ts';
 import { useGraphicsTier } from '../render/graphicsTier.ts';
@@ -264,11 +264,11 @@ export function StreetScene({
     );
     return row.map((pair) => {
       const moved = left[pair.record.id];
-      return moved === undefined
+      return moved === undefined || !stillThere(pair.record.id, moved, today)
         ? pair
         : { record: pair.record, drawn: { ...pair.drawn, ...moved } };
     });
-  }, [ownGarage, left]);
+  }, [ownGarage, left, today]);
   /* The one being driven is drawn by `DriveSeat` instead: a car cannot be
      at the kerb and under the player at the same time. */
   const mine = useMemo(
@@ -701,6 +701,7 @@ export function StreetScene({
             obstacles={MARKET_ROW_OBSTACLES}
             roads={MARKET_ROW_ROADS}
             hour={clockSky.hour}
+            day={today}
             drivenRef={driven}
             rideRef={ride}
             focusRef={focusRef}

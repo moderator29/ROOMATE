@@ -15,7 +15,8 @@
  */
 
 import { create } from 'zustand';
-import type { VehicleKindId } from '@roomate/content';
+import { z } from 'zod';
+import { COURTESY_CAR, type VehicleKindId } from '@roomate/content';
 
 /** A vehicle the player owns, as the street drew it. */
 export interface DrivableVehicle {
@@ -36,6 +37,49 @@ export interface LeftPose {
   readonly x: number;
   readonly z: number;
   readonly facing: number;
+  /** The day it was left on. */
+  readonly day: number;
+}
+
+const STORAGE_KEY = 'roomate.leftCars.v1';
+
+const leftSchema = z.record(
+  z.string().min(1).max(200),
+  z.object({
+    x: z.number().finite(),
+    z: z.number().finite(),
+    facing: z.number().finite(),
+    day: z.number().int(),
+  }),
+);
+
+/** Where every car was left, out of storage. A spoiled record is an empty one. */
+export function parseLeft(stored: unknown): Readonly<Record<string, LeftPose>> {
+  const result = leftSchema.safeParse(stored);
+  return result.success ? result.data : {};
+}
+
+function readLeft(): Readonly<Record<string, LeftPose>> {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    return raw === null ? {} : parseLeft(JSON.parse(raw) as unknown);
+  } catch {
+    /* No storage, or a half-written key: every car is at its own kerb. */
+    return {};
+  }
+}
+
+function writeLeft(left: Readonly<Record<string, LeftPose>>): void {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(left));
+  } catch {
+    /* Private browsing refuses storage: remembered until the page goes. */
+  }
+}
+
+/** His own car stands where he left it for good; the lent one is home by morning. */
+export function stillThere(vehicleId: string, pose: LeftPose, today: number): boolean {
+  return vehicleId !== COURTESY_CAR.id || pose.day === today;
 }
 
 /**
@@ -58,9 +102,8 @@ export interface DrivingStore {
    * end of the Row. Without this the street would draw it back at the kerb
    * outside Number 14 the moment the player let go of it, which is the kind
    * of thing `docs/FEEL.md` §10 is about: it would look like the drive never
-   * happened. It lasts as long as the session does — the garage record owns
-   * `keptAt: 'home-kerb'` and nothing finer, so a reload still finds the car
-   * at its own kerb.
+   * happened. It is kept on this device, so a reload finds the car where
+   * it was left; the lent one goes home overnight (`stillThere`).
    */
   readonly left: Readonly<Record<string, LeftPose>>;
   /** The vehicle the player is sitting in, or null when they are on foot. */
@@ -84,6 +127,8 @@ export interface DrivingStore {
   readonly setStage: (stage: DriveStage) => void;
   /** Out of the vehicle now: the getting-out is done, or the street is going away. */
   readonly stepOut: () => void;
+  /** Say why not, on the pavement or in the seat. */
+  readonly refuse: (line: string) => void;
   readonly setBraking: (braking: boolean) => void;
   readonly clearRefusal: () => void;
   readonly reset: () => void;
@@ -92,7 +137,7 @@ export interface DrivingStore {
 export const useDriving = create<DrivingStore>((set, get) => ({
   nearby: null,
   kerb: [],
-  left: {},
+  left: readLeft(),
   riding: null,
   braking: false,
   stage: 'in',
@@ -109,7 +154,9 @@ export const useDriving = create<DrivingStore>((set, get) => ({
   },
 
   park: (vehicleId, pose) => {
-    set({ left: { ...get().left, [vehicleId]: pose } });
+    const left = { ...get().left, [vehicleId]: pose };
+    writeLeft(left);
+    set({ left });
   },
 
   getIn: (vehicle) => {
@@ -134,6 +181,10 @@ export const useDriving = create<DrivingStore>((set, get) => ({
   stepOut: () => {
     if (get().riding === null) return;
     set({ riding: null, braking: false, refusal: null, stage: 'in' });
+  },
+
+  refuse: (line) => {
+    set({ refusal: line });
   },
 
   setBraking: (braking) => {

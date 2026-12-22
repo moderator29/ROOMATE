@@ -259,6 +259,12 @@ function GlbRig({
   /** The arms, closed on `motion.grip` when it is set (`pawGrip.ts`). */
   const arms = useMemo(() => findArms((name) => findBone(scene, name)), [scene]);
   const gripWeight = useRef(0);
+  const footWeight = useRef(0);
+  /** His legs as chains the same reach can put on a peg or the road. */
+  const legChains = useMemo(
+    () => legs.map((leg) => ({ upper: leg.thigh, fore: leg.shin, hand: leg.foot })),
+    [legs],
+  );
   /** How far his paws are laid on his lap. */
   const lapWeight = useRef(0);
   const spine = useMemo(() => {
@@ -572,6 +578,12 @@ function GlbRig({
         lean.current?.updateMatrixWorld(true);
         gripPaws(arms, grip, gripWeight.current);
       }
+      const feet = motion.current.feet ?? null;
+      footWeight.current = MathUtils.damp(footWeight.current, feet === null ? 0 : 1, 5, delta);
+      if (feet !== null && legChains.length > 0 && footWeight.current > 0.001) {
+        lean.current?.updateMatrixWorld(true);
+        gripPaws(legChains, feet, footWeight.current);
+      }
       clipPose.keep();
     }
 
@@ -703,7 +715,7 @@ function GlbRig({
       );
       body.rotation.z = MathUtils.damp(
         body.rotation.z,
-        bank * BODY_FEEL.leanRollAtTurn,
+        bank * BODY_FEEL.leanRollAtTurn - (motion.current.tilt ?? 0),
         BODY_FEEL.leanDamping,
         delta,
       );

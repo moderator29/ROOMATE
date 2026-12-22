@@ -59,6 +59,22 @@ export const RIDE_POSE = {
   footDownSide: 0.42,
 } as const;
 
+/** The player on two wheels: his own machine, at the size of him. */
+export const RIDER = {
+  /** The leg his bicycle is built round, hip to ankle, metres. */
+  bicycleLegM: 0.5,
+  /** His ankle over whatever the foot is on. */
+  ankleM: 0.07,
+  /** Stopped: how far out the foot goes down, and how far the machine tips on to it. */
+  footOutM: 0.26,
+  stopLeanRad: 0.1,
+  /** Parked, a bicycle leans on its stand. */
+  kickstandRad: 0.12,
+  /** The left pedal where a stopped rider leaves it, and the gear from wheel to crank. */
+  readyCrankRad: Math.PI * 1.2,
+  gear: 2.4,
+} as const;
+
 /** The three bikes on the street. Colours are the frames'. */
 export type BikeStyleId = 'city' | 'road' | 'cargo';
 

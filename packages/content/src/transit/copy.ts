@@ -138,6 +138,7 @@ export const TRANSIT_COPY = {
   'drive.in': 'Get in',
   'drive.out': 'Get out',
   'drive.out.stop': 'Stop first',
+  'drive.taken': 'Somebody else has the wheel.',
   'drive.brake': 'Brake',
   /* What he says on getting in (`GET_IN_GAGS`), thought rather than announced. */
   'drive.gag.horn': 'That was the horn.',

@@ -1,6 +1,7 @@
 /*
- * Price. The coin is ours, drawn flat in the two golds so it reads on
- * daylight and on ink alike; the number takes the colour of its meaning.
+ * Price. The coin is a gold disc with a darker rim and ROOMATE's R in ink,
+ * drawn flat, so it reads on daylight and on ink alike; the number takes the
+ * colour of its meaning.
  */
 
 .price {
@@ -53,8 +54,8 @@
 
 .mark {
   fill: none;
-  stroke: var(--rm-gold-800);
-  stroke-width: 2;
+  stroke: var(--rm-ink-900);
+  stroke-width: 2.8;
   stroke-linecap: round;
   stroke-linejoin: round;
 }

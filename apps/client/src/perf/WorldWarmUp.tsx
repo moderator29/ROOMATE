@@ -13,11 +13,12 @@
  *  2. the shaders are built, side by side where the browser can
  *     (`KHR_parallel_shader_compile`), with the page still alive;
  *  3. the textures are on the card, a few milliseconds' worth a frame;
- *  4. two frames have been drawn, which pays for the shadow and post passes.
+ *  4. every shader has been drawn with, a few to a draw (`firstUse.ts`);
+ *  5. two frames have been drawn, whole.
  *
  * Only then is the world `ready` (`worldLoad.ts`), and whatever covers it
- * may lift. `GIVE_UP_MS` ends the wait whatever happens: a scene that will
- * not settle is shown as it is, as it always was.
+ * may lift. `GIVE_UP_MS` ends the wait for stragglers: a scene that will not
+ * settle is shown as it is. One with nothing in it is not shown at all.
  *
  * One per canvas, keyed by the place it draws, so walking from the flat to
  * the landing in the same canvas gets the same treatment.
@@ -25,11 +26,19 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { DefaultLoadingManager, HalfFloatType, type Texture, WebGLRenderTarget } from 'three';
+import {
+  DefaultLoadingManager,
+  HalfFloatType,
+  type Mesh,
+  type Object3D,
+  type Texture,
+  WebGLRenderTarget,
+} from 'three';
 import { useGraphicsTier } from '../render/graphicsTier.ts';
 import { holdPlayable, playerLoading } from './playerFirst.ts';
 import { sendSome, texturesUnder } from './sendTextures.ts';
-import { beginWorld, holdDrawing, worldProgress, worldReady } from './worldLoad.ts';
+import { firstUse, whenDrawn, type FirstUse } from './firstUse.ts';
+import { beginWorld, holdDrawing, setWarming, worldProgress, worldReady } from './worldLoad.ts';
 
 /** How long nothing may be loading before the files count as here, in milliseconds. */
 const QUIET_MS = 150;
@@ -76,7 +85,22 @@ function isBuilt(program: object): boolean {
   return (program as Buildable).isReady?.() ?? true;
 }
 
-type Step = 'files' | 'shaders' | 'textures' | 'frames' | 'done';
+function hasSomething(scene: Object3D): boolean {
+  let found = false;
+  scene.traverseVisible((object) => {
+    found ||= (object as Partial<Mesh>).isMesh === true;
+  });
+  return found;
+}
+
+type Step = 'files' | 'shaders' | 'textures' | 'first use' | 'frames' | 'done';
+
+/** The batch being drawn: when it began, and what says the card has done it. */
+interface Using {
+  readonly batches: FirstUse;
+  drawn: (() => boolean) | null;
+  at: number;
+}
 
 export function WorldWarmUp(): null {
   const gl = useThree((state) => state.gl);
@@ -92,6 +116,9 @@ export function WorldWarmUp(): null {
   const drawnAtRelease = useRef(-1);
   const [held, setHeld] = useState(true);
 
+  const using = useRef<Using | null>(null);
+  const shaders = useRef(0);
+
   const letGo = useRef<() => void>(() => undefined);
 
   /* Asking each shader for its errors makes the page wait for it to finish: only while developing. */
@@ -104,9 +131,13 @@ export function WorldWarmUp(): null {
     filesBefore.current = { loaded: files.loaded, total: files.total };
     beginWorld('files');
     holdDrawing(true);
+    setWarming(true);
     const release = holdPlayable();
     letGo.current = release;
     return () => {
+      using.current?.batches.end();
+      using.current = null;
+      setWarming(false);
       holdDrawing(false);
       release();
     };
@@ -117,14 +148,12 @@ export function WorldWarmUp(): null {
     () => {
       const now = performance.now();
       if (step.current === 'done') return;
-      if (now - startedAt.current > GIVE_UP_MS && step.current !== 'frames') {
-        /* Still drawn twice before the card lifts: the first draw is the long one. */
-        step.current = 'frames';
-        draw();
-        return;
-      }
+      /* Drawing is the last of it, and has to be done whatever happens. */
+      const drawing = step.current === 'first use' || step.current === 'frames';
+      if (now - startedAt.current > GIVE_UP_MS && !drawing) step.current = 'first use';
       if (step.current === 'files') waitForFiles(now);
       else if (step.current === 'textures') upload(now);
+      else if (step.current === 'first use') useSome(now);
       else if (step.current === 'frames') countFrame();
     },
     held ? 1 : 0,
@@ -167,10 +196,11 @@ export function WorldWarmUp(): null {
     const total = gl.info.programs?.length ?? 0;
     const counting = window.setInterval(() => {
       const ready = (gl.info.programs ?? []).filter(isBuilt).length;
-      worldProgress('shaders', ready, total);
+      worldProgress('shaders', ready, total * 2);
     }, 100);
     await built;
     window.clearInterval(counting);
+    shaders.current = total;
     target?.dispose();
     if (step.current !== 'shaders') return;
     queue.current = texturesUnder(scene);
@@ -179,14 +209,43 @@ export function WorldWarmUp(): null {
 
   function upload(now: number): void {
     if (!sendSome(gl, queue.current, now)) return;
-    step.current = 'frames';
-    draw();
+    step.current = 'first use';
+  }
+
+  /** One draw with a few new shaders in it, then nothing until the card has done it. */
+  function useSome(now: number): void {
+    const batch = (using.current ??= { batches: firstUse(gl, camera), drawn: null, at: 0 });
+    const { batches } = batch;
+    if (batch.at > 0 && batch.drawn === null) {
+      holdDrawing(true);
+      batch.drawn = whenDrawn(gl);
+      return;
+    }
+    if (batch.drawn !== null) {
+      if (!batch.drawn()) return;
+      batches.took(now - batch.at);
+      worldProgress('shaders', shaders.current + batches.used(), shaders.current * 2);
+      if (batches.complete() || now - startedAt.current > GIVE_UP_MS * 3) {
+        batches.end();
+        setWarming(false);
+        step.current = 'frames';
+        draw();
+        return;
+      }
+    }
+    batch.drawn = null;
+    batch.at = now;
+    batches.nextBatch();
+    if (settings.post) holdDrawing(false);
+    else gl.render(scene, camera);
   }
 
   function countFrame(): void {
     if (held) return;
     if (drawnAtRelease.current < 0) drawnAtRelease.current = gl.info.render.frame;
-    if (gl.info.render.frame - drawnAtRelease.current >= FRAMES_FIRST) finish();
+    /* Frames of nothing are not a place: a scene that never filled stays behind its door. */
+    if (gl.info.render.frame - drawnAtRelease.current >= FRAMES_FIRST && hasSomething(scene))
+      finish();
   }
 
   return null;

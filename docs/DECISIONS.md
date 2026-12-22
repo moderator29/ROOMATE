@@ -4362,3 +4362,7 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **Who builds which district.** The district lane: Market Row, Fern Close, Tower Quay. The new-areas lane: the Green, the Waterfront, Silk Walk, the Old Lanes, Hillcrest, Larkhill, Linden Gate, Ring Road. The places lane: Lampside and Airport Edge.
 - **What stands on a faded piece of furniture fades with it**, by the same amount.
 - **A walk-to stops within 20 cm of its spot** and gives up only on time he was really being walked.
+- **Ears and tails move in the shader** (corrects "ears and tail on their own bones" above): all 20 raccoons, near, far and crowd, have 28 joints and no ear or tail bone. One shared bend, written by the walk lane, trails the tail when he moves and lays it beside him when he sits. The approved models are not re-rigged.
+- **Outdoors has its own framing**, as data per kind of place: a lower camera with the horizon about 35 to 40 percent from the top, settling along the street. Rooms keep theirs. The player's own drag always wins.
+- **Turning back on himself** he brakes, plants, then swings round (`MOVEMENT.pivot`); the speeds do not change.
+- **Coin gifts between players are hidden, not refused,** while sending Coin is off.

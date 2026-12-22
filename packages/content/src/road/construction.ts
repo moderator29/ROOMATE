@@ -78,6 +78,8 @@ export const PAVEMENT = {
 export const MARKINGS = {
   /** A little above the asphalt, so the paint never fights it for depth. */
   lift: 0.004,
+  /** Lines over the coloured cycle lane, metres above it: level with it, the two flicker through each other. */
+  overLane: 0.002,
   centre: { width: 0.12, dash: 3.0, gap: 6.0 },
   /** Lane divider on a multi-lane road. */
   lane: { width: 0.1, dash: 3.0, gap: 9.0 },

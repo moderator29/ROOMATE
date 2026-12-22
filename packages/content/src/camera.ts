@@ -580,57 +580,85 @@ export const CAMERA_READABILITY = {
   minCharacterPx: 22,
 } as const;
 
+/** The kinds of ground there are out of doors, as the camera frames them. A room has its own (`CAMERA_SUBJECT`, `CAMERA_INDOOR`). */
+export type OutdoorKind = 'street' | 'square';
+
 /**
- * The street camera: low, behind the raccoon, looking down the street.
+ * Where things land in the picture, as shares of the screen: what a framing
+ * is chosen by. The lens that puts them there is worked out
+ * (`outdoorLens` in `scene/cameraFraming.ts`), so nothing here is an angle
+ * or a distance, and it is the same picture at every playing size.
+ */
+export interface OutdoorFrame {
+  /** The horizon, down from the top. */
+  readonly horizon: number;
+  /** How much of the height he takes, ears to toes. */
+  readonly subject: number;
+  /** His feet, down from the top. */
+  readonly feet: number;
+  /** How far he stands off the middle, toward the stick's side, as a share of the width. */
+  readonly aside: number;
+}
+
+/**
+ * The camera out of doors: low, behind the raccoon, looking the way the
+ * street runs.
  *
- * VISUAL-REBOOT §2.1 (15 December, binding): a third-person chase camera
- * behind and a little above the raccoon, about 1.6 to 2.4 m up and 3.5 to
- * 5 m back, a 50 to 60 degree vertical lens, with the horizon in frame. The
- * player drags to orbit (`CAMERA_ORBIT`) and pinches between an
- * over-the-shoulder close view and a raised one. The high isometric view is
- * the map's alone.
- *
- * At these numbers the lens sits about 2 m up and 4.5 m back. A 1.312 m
- * raccoon is about 27% of the screen height at every playing size (the
- * share depends only on distance, pitch and lens). `cameraLadder.test.ts`
- * holds the ranges.
- *
- * Superseded: BUILD-FLOW ruling 3's 8 to 10 m street camera at 45 to 50
- * degrees, which put him at a fifth of the screen.
+ * It was a pitch, a distance and an aim, and it followed the way he faced.
+ * At 390x844 that was his back against a shop window, half the picture bare
+ * road, and no horizon (Market Row, 22 December).
  */
 export const CAMERA_STREET = {
-  /** Vertical field of view, in degrees. */
+  /** Vertical field of view, in degrees, on a wide screen and on a phone held upright, where the same lens would show a strip of kerb. */
   fov: 55,
-  /** Degrees below the horizon. */
-  pitch: 13,
-  /** How far back the camera sits, along the arm, in metres. */
-  distance: 4.6,
+  upright: { fov: 70 },
   /**
-   * How far above the usual aim point (the raccoon's middle) the camera
-   * looks, in metres. Looking at his shoulders rather than his belly puts
-   * him in the lower half of the frame and the street ahead above him.
+   * The picture, per kind of place. A square is seen a little further out,
+   * with more of its ground and its sky.
    */
-  aimLift: 0.45,
+  frame: {
+    street: { horizon: 0.37, subject: 0.2, feet: 0.66, aside: 0.06 },
+    square: { horizon: 0.36, subject: 0.19, feet: 0.64, aside: 0.05 },
+  } satisfies Record<OutdoorKind, OutdoorFrame>,
+  /** The height the scenes give as the point to watch, in metres off the ground; the lens aims from there. */
+  watched: 0.6,
   /**
-   * How quickly the bearing swings round behind him, in milliseconds. Lazy
-   * on purpose: a turn on the spot does not whip the street round.
+   * How long the view takes to come round, and to change from one kind of
+   * place to the next, in milliseconds: the interface's scene time
+   * (`--rm-scene`), eased in and out.
    */
-  yawEaseMs: 900,
+  settleMs: 520,
+  /** Which way the view looks (`scene/camera/streetHeading.ts`). Everything here is counted in metres walked, so nothing turns while he stands. */
+  heading: {
+    /** Metres over which the way he is going is averaged: a doorway's worth of side step is not a new way. */
+    overMetres: 1.2,
+    /** How settled that average has to be before it is believed, 0 to 1. */
+    settled: 0.6,
+    /** How straight back he has to be going for the view to turn round after him. */
+    back: 0.8,
+    /** How straight down a crossing street, and how far from his own, for the view to take the corner. */
+    corner: 0.85,
+    leaves: 0.5,
+    /** In a square, the turn he has to make before the view follows, in degrees. */
+    squareTurn: 30,
+    /** What may be left of a turn once he has walked on from it, in degrees. */
+    squareLeft: 8,
+    /** Facing a street this squarely across, he has not chosen an end of it: the view takes the longer one. */
+    undecided: 0.35,
+    /** How far past a street's edge still counts as on it, in metres: a doorway, a step. */
+    edgeMetres: 2,
+    /** The view must run this far before it meets a wall, in metres, or another way is looked for. */
+    openMetres: 16,
+    /** The turns tried, in degrees, nearest first, when it does not. */
+    tries: [0, 30, -30, 60, -60, 90, -90, 135, -135, 180],
+  },
   /**
-   * The camera only re-aims behind him while he walks away from it or
-   * across it. Walking towards the camera holds the bearing, or the stick's
-   * "down" would turn him, swing the camera, and turn him again forever.
-   * The half-angle, in degrees, of the cone he may face and still be
-   * followed.
+   * Slack in the follow out of doors, in metres. Less than in a room: here
+   * slack is him standing off his place in the picture.
    */
-  followWithinDegrees: 110,
-  /**
-   * A phone held upright. The lens is measured up and down, so the sideways
-   * numbers left 27 degrees across: his back and a strip of kerb. A wider
-   * lens a step further back shows the street either side of him, and the
-   * lower pitch and higher aim put the way ahead above his head.
-   */
-  upright: { fov: 70, pitch: 11, distance: 5, aimLift: 0.65 },
+  slack: 0.1,
+  /** How far the aim leads him when he walks across the picture, in metres. */
+  lead: 0.45,
 } as const;
 
 /**
@@ -754,6 +782,8 @@ export const CAMERA_ORBIT = {
   indoorRange: 70,
   /** A drag shorter than this many pixels is a tap, not a turn. */
   slopPixels: 6,
+  /** How long after his last touch the camera is still his, in milliseconds. Nothing turns it back before then. */
+  heldForMs: 1200,
   /** After he has been walking this long, in milliseconds, the turn eases back behind him. */
   returnAfterMs: 1600,
   returnMs: 1200,

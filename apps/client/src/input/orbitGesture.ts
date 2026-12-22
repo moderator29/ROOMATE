@@ -12,6 +12,8 @@ export interface Orbit {
   tilt: number;
   /** When the player last turned it, in milliseconds (`performance.now()`). */
   movedAt: number;
+  /** True while a finger or the mouse is down on a drag, moving or not. */
+  held?: boolean;
 }
 
 /**

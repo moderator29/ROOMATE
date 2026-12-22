@@ -49,7 +49,7 @@ import {
   type CameraViewId,
   type CameraZoom,
 } from '@roomate/content';
-import { clearCameraFraction, openCameraYaw, type CameraBlocker } from '@roomate/world';
+import { clearCameraFraction, type CameraBlocker } from '@roomate/world';
 import { useZoomGesture } from '../input/useZoomGesture.ts';
 import { useOrbitDrag } from '../input/useOrbitDrag.ts';
 import { orbitReturn } from '../input/orbitGesture.ts';
@@ -63,6 +63,13 @@ import { keepForeground, stepForegroundFade } from './camera/foregroundFade.ts';
 import { rememberedZoom, rememberZoom } from './camera/zoomMemory.ts';
 import { type ArrivalClock, arrivalTurn, stepArrival } from './camera/arrival.ts';
 import { bearingBehind, putDown } from './camera/arriveBehind.ts';
+import {
+  arriveHeading,
+  followRide,
+  stepHeading,
+  type OutdoorWays,
+  type StreetHeading,
+} from './camera/streetHeading.ts';
 import { useDriving } from '../state/driving.ts';
 import { playerLoading } from '../perf/playerFirst.ts';
 import { useWorldLoad, worldPending } from '../perf/worldLoad.ts';
@@ -76,9 +83,12 @@ import {
   clampDistance,
   distanceForAspect,
   farPlaneFor,
+  easeTo,
   followTo,
   indoorLens,
   pitchForAspect,
+  turnTowards,
+  type Turning,
 } from './cameraFraming.ts';
 import {
   STREET_REST,
@@ -160,6 +170,7 @@ let restAs =
       })()
     : null;
 const corner = new Vector3();
+const NO_BLOCKERS: readonly CameraBlocker[] = [];
 /* Reused every frame: the lens and the point it watches, for the furniture fade. */
 const fadeEye: [number, number, number] = [0, 0, 0];
 const fadeFocus: [number, number, number] = [0, 0, 0];
@@ -198,9 +209,10 @@ function measureBox(
   }
 }
 
-/** The short way round from one bearing to another, in degrees, -180 to 180. */
-function turnBetween(from: number, to: number): number {
-  return ((((to - from + 540) % 360) + 360) % 360) - 180;
+/** Whether the player can see the world this frame: the loading card and the curtain are off it, and he is drawn. */
+function inView(): boolean {
+  const { curtainUp, veilUp } = useWorldLoad.getState();
+  return !playerLoading() && !worldPending() && !curtainUp && !veilUp;
 }
 
 export function worldMarkOpacity(position: number): number {
@@ -257,6 +269,11 @@ interface CameraRigProps {
    */
   readonly blockers?: readonly CameraBlocker[] | undefined;
   /**
+   * Outdoors, the streets and squares of the place: the view runs along the
+   * one he is on (`camera/streetHeading.ts`). Left out, it is all open ground.
+   */
+  readonly ways?: OutdoorWays | undefined;
+  /**
    * Indoors, the rooms of the place: the aim slides back from an outside
    * wall so the frame is the room he is in, not the facade past it
    * (`roomFrame.ts`).
@@ -273,6 +290,7 @@ export function CameraRig({
   pitch: heldPitch,
   indoors = false,
   blockers,
+  ways,
   rooms,
 }: CameraRigProps): React.JSX.Element {
   const { camera, size, gl } = useThree();
@@ -526,22 +544,18 @@ export function CameraRig({
   const easedYaw = useRef<number>(CAMERA.yaw);
   /** The chosen view as it was last seen, so a change commands a stop. */
   const lastView = useRef<CameraViewId | null>(null);
-  /**
-   * The bearing the street has settled on, and when it was last looked at.
-   *
-   * Out of doors the house bearing can be pointed straight into a block, and
-   * no amount of pulling the lens in fixes that — so the camera takes the
-   * open quarter instead. It is a handful of box tests, four times a second
-   * rather than sixty: a bearing that is reconsidered every frame is a
-   * bearing that flickers.
-   */
-  const streetYaw = useRef<number>(CAMERA.yaw);
-  const yawCheckedAt = useRef(0);
-  /** At the wheel a long step is speed, not an arrival. */
-  const riding = useRef(false);
-  riding.current = useDriving((s) => s.riding !== null);
-  /** The bearing behind the raccoon the street camera is following. */
-  const followYaw = useRef<number | null>(null);
+  /** Out of doors: which way the view looks and why, the turn on its way there, and how much of the picture is a square's. */
+  const street = useRef<StreetHeading | null>(null);
+  const streetTurn = useRef<Turning>({ at: CAMERA.yaw, speed: 0 });
+  const squareShare = useRef<Turning>({ at: 0, speed: 0 });
+  /** How far the aim leads him across the picture, in metres. */
+  const lead = useRef<Turning>({ at: 0, speed: 0 });
+  /** Frames left in which the camera is put where it belongs and does not ease there: he was just put down. */
+  const placedFor = useRef(0);
+  /** Whether he has been seen since he was put down here. */
+  const shownHere = useRef(false);
+  const openTo = blockers ?? NO_BLOCKERS;
+  const riding = useDriving((s) => s.riding !== null);
   /** The director's request count last frame, so a new cut is seen once. */
   const directorSerial = useRef(useCameraDirector.getState().serial);
 
@@ -689,9 +703,8 @@ export function CameraRig({
       const high = { ...framingAt(easedPosition.current, aspect), fov: CAMERA.fov, aimLift: 0 };
       lowShare = outdoors ? 0 : lowCameraShare(easedPosition.current);
       const low = indoorLens(aspect, restAs ?? undefined);
-      sideShift = low.sideShift;
       const framing = outdoors
-        ? streetFramingAt(easedPosition.current, aspect)
+        ? streetFramingAt(easedPosition.current, aspect, squareShare.current.at)
         : lowShare <= 0
           ? high
           : {
@@ -702,6 +715,7 @@ export function CameraRig({
             };
       fov = framing.fov;
       aimLift = framing.aimLift;
+      sideShift = 'sideShift' in framing ? framing.sideShift : low.sideShift * lowShare;
       setCameraLevel(framing.level);
       marks.current = publishWorldMarks(worldMarkOpacity(easedPosition.current), marks.current);
 
@@ -804,11 +818,20 @@ export function CameraRig({
     const ease = 1 - Math.exp((-delta * 1000) / CAMERA.smoothingMs);
     if (shot?.at === undefined) {
       /*
-       * Upright he stands a little toward the stick's side, so the action
-       * keys' column is clear of him: the aim is to his side, toward them.
+       * He stands a little toward the stick's side, so the action keys'
+       * column is clear of him: the aim is to his side, toward them. Out of
+       * doors it also leads him when he walks across the picture.
        */
+      if (outdoors) {
+        const right = ((easedYaw.current + 90) * Math.PI) / 180;
+        const across =
+          street.current === null
+            ? 0
+            : street.current.goingX * Math.sin(right) + street.current.goingZ * Math.cos(right);
+        easeTo(lead.current, across * CAMERA_STREET.lead, CAMERA_STREET.settleMs, delta);
+      }
       const bearing = (easedYaw.current * Math.PI) / 180;
-      const aside = sideShift * lowShare * (stickSide === 'right' ? -1 : 1);
+      const aside = sideShift * (stickSide === 'right' ? -1 : 1) + lead.current.at;
       wantedPoint.current.set(
         t[0] + Math.cos(bearing) * aside,
         t[1] + aimLift,
@@ -855,57 +878,40 @@ export function CameraRig({
     let wantedYaw: number = CAMERA.yaw;
     if (outdoors) {
       /*
-       * The street camera sits behind him, but only re-aims while he walks
-       * away from it or across it. Walking towards the camera holds the
-       * bearing: otherwise the stick's "down" turns him, the camera swings,
-       * and "down" turns him again, round and round.
+       * Along the street, toward where he is going (`camera/streetHeading.ts`).
+       * The lens stands behind, so its bearing is the way it looks turned
+       * half round. While the camera is in the player's hands nothing turns.
        */
-      const behind = bearingBehind(playerFacing.radians);
-      const facingAway = Math.abs(turnBetween(easedYaw.current, behind));
-      if (followYaw.current === null || facingAway <= CAMERA_STREET.followWithinDegrees) {
-        followYaw.current = behind;
-      }
-      wantedYaw = followYaw.current;
-      /* Put down here, the view starts behind him: no bearing carries over from the last place. */
-      if (
-        !riding.current &&
-        putDown(
-          lastFocus.current === null ? null : { x: lastFocus.current[0], z: lastFocus.current[1] },
-          t[0],
-          t[2],
-        )
-      ) {
-        wantedYaw = behind;
-        followYaw.current = wantedYaw;
-        streetYaw.current = wantedYaw;
-        easedYaw.current = wantedYaw;
+      const steering =
+        orbit.current.held === true ||
+        performance.now() - orbit.current.movedAt < CAMERA_ORBIT.heldForMs;
+      const facing = (playerFacing.radians * 180) / Math.PI;
+      let way = street.current;
+      if (way === null || (!riding && putDown(way, t[0], t[2]))) {
+        /*
+         * Put down here (the first time, out of a shop, off the map): the
+         * view starts behind him, with nothing carried over from the last
+         * place, and eases from there to run along the street.
+         */
+        way = arriveHeading(ways, openTo, t[0], t[2], facing);
+        street.current = way;
+        streetTurn.current = { at: bearingBehind(playerFacing.radians), speed: 0 };
+        squareShare.current = { at: way.kind === 'square' ? 1 : 0, speed: 0 };
         orbit.current.yaw = 0;
         orbit.current.tilt = 0;
-      }
-      yawEaseMs = CAMERA_STREET.yawEaseMs;
-    }
-    /*
-     * Outdoors, a fixed bearing is a frame of wall as often as it is a
-     * frame of street. The quarters are the district's own grid, so taking
-     * one of them is looking along a street rather than into a building.
-     */
-    if (!manual && !indoors && blockers !== undefined && blockers.length > 0) {
-      const now = performance.now();
-      if (now - yawCheckedAt.current > CAMERA_FEEL.wallEaseOutMs / 2) {
-        yawCheckedAt.current = now;
-        streetYaw.current = openCameraYaw(
-          blockers,
-          { x: look.current.x, y: look.current.y, z: look.current.z },
-          framed,
-          pitch,
-          [wantedYaw, wantedYaw + 90, wantedYaw + 180, wantedYaw + 270],
-          streetYaw.current,
-        );
-      }
-      wantedYaw = streetYaw.current;
-      /* The house view holds its bearing with no easing at all, because
-         indoors it never changes. Out here it does. */
-      yawEaseMs = Math.max(yawEaseMs, CAMERA_FEEL.streetYawEaseMs);
+        placedFor.current = 2;
+        shownHere.current = false;
+      } else if (riding) followRide(way, t[0], t[2], facing);
+      else stepHeading(way, ways, openTo, t[0], t[2], steering);
+      /* Behind a loading card or a curtain nothing turns: the ease is for him to see. */
+      shownHere.current ||= inView();
+      /* The one place the bearing out of doors is decided, on foot and at the wheel. */
+      const settle = reducedMotion ? 1 : CAMERA_STREET.settleMs;
+      if (shownHere.current) turnTowards(streetTurn.current, way.heading + 180, settle, delta);
+      easeTo(squareShare.current, way.kind === 'square' ? 1 : 0, settle, delta);
+      wantedYaw = streetTurn.current.at;
+      /* The turn has its own ease, and the player's drag on top of it has none. */
+      yawEaseMs = 0;
     }
     /*
      * The player's own turn, on top of whatever bearing the rig wants. It
@@ -919,7 +925,11 @@ export function CameraRig({
       const stepped = last === null ? 0 : Math.hypot(here[0] - last[0], here[1] - last[1]);
       lastFocus.current = here;
       walkingMs.current = stepped > 0.002 ? walkingMs.current + delta * 1000 : 0;
-      if (outdoors) {
+      if (
+        outdoors &&
+        orbit.current.held !== true &&
+        performance.now() - orbit.current.movedAt >= CAMERA_ORBIT.heldForMs
+      ) {
         const keep = orbitReturn(walkingMs.current, delta);
         orbit.current.yaw *= keep;
         orbit.current.tilt *= keep;
@@ -929,9 +939,10 @@ export function CameraRig({
        * The first look (`camera/arrival.ts`): a quarter to his front on
        * arrival, held, then eased away; at once if he walks. Taken once,
        * from the way he faces on the first frame his body is live, and not
-       * at all for someone who has asked for less motion.
+       * at all for someone who has asked for less motion. Indoors only: out
+       * of doors the first thing to see is the street.
        */
-      if (bodyLive && !reducedMotion && !ARRIVE_OFF) {
+      if (bodyLive && indoors && !reducedMotion && !ARRIVE_OFF) {
         const first: ArrivalClock = arrival.current ?? {
           turn: arrivalTurn(
             (playerFacing.radians * 180) / Math.PI,
@@ -943,11 +954,7 @@ export function CameraRig({
         };
         arrival.current = first;
         /* The hold starts when the loading card and the curtain are off and he is drawn, not at mount. */
-        arrivalSeen.current ||=
-          !playerLoading() &&
-          !worldPending() &&
-          !useWorldLoad.getState().curtainUp &&
-          !useWorldLoad.getState().veilUp;
+        arrivalSeen.current ||= inView();
         /*
          * Walking by the mover's own speed: the aim passing from the place he
          * was put to his body reads as a step, and it spent the hold on the
@@ -979,10 +986,13 @@ export function CameraRig({
      * screen (`CAMERA_FEEL.deadzoneDepth`). The dev tools aim at a fixed
      * point, so they skip the slack and go straight there.
      */
-    if (cutNow) look.current.copy(wantedPoint.current);
+    /* Just put down: the aim is there at once, not trailing in from the last place. */
+    const placed = placedFor.current > 0;
+    if (placed) placedFor.current -= 1;
+    if (cutNow || placed) look.current.copy(wantedPoint.current);
     else if (manual) look.current.lerp(wantedPoint.current, ease);
     else {
-      const across = CAMERA_FEEL.deadzone * view.slackScale;
+      const across = (outdoors ? CAMERA_STREET.slack : CAMERA_FEEL.deadzone) * view.slackScale;
       const toLens = (easedYaw.current * Math.PI) / 180;
       followTo(
         look.current,
@@ -990,7 +1000,7 @@ export function CameraRig({
         Math.sin(toLens),
         Math.cos(toLens),
         across,
-        across + (Math.min(across, CAMERA_FEEL.deadzoneDepth) - across) * lowShare,
+        across + (Math.min(across, CAMERA_FEEL.deadzoneDepth) - across) * (outdoors ? 1 : lowShare),
         ease,
       );
     }
@@ -1016,7 +1026,7 @@ export function CameraRig({
       offset.multiplyScalar(easedClear.current);
     }
     desired.current.copy(look.current).add(offset);
-    if (cutNow) camera.position.copy(desired.current);
+    if (cutNow || placed) camera.position.copy(desired.current);
     else camera.position.lerp(desired.current, ease);
     /*
      * CITY-134: the pull-in above is eased, and so is the position, so at a

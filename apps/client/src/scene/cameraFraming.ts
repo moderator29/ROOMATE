@@ -17,6 +17,7 @@ import {
   CAMERA_STREET,
   CAMERA_SUBJECT,
   CAMERA_ZOOM,
+  type OutdoorFrame,
   type ZoomTuning,
 } from '@roomate/content';
 import { Vector3 } from 'three';
@@ -105,20 +106,60 @@ export function indoorLens(
   };
 }
 
-/** The street camera on this window: `CAMERA_STREET`, upright to sideways. */
-export function streetLens(aspect: number): {
+/** The camera out of doors: a lens and where it stands from the point the scene watches. */
+export interface OutdoorLens {
   readonly distance: number;
   readonly pitch: number;
   readonly fov: number;
+  /** Metres the aim is above the point the scene watches. */
   readonly aimLift: number;
-} {
-  const { upright, distance, pitch, fov, aimLift } = CAMERA_STREET;
+  /** Metres the aim stands to the side of him, so he is off the middle by the frame's share. */
+  readonly sideShift: number;
+}
+
+/**
+ * The lens that lands the horizon and the raccoon where the frame says.
+ *
+ * Where the horizon falls depends on the pitch alone, so it gives the pitch.
+ * A point `y` up on him, `D` away along the ground from a lens `H` up, falls
+ * at a known share of the screen when `H - y` is `D` times a slope that
+ * share fixes; his feet and his ears give two of those, and `D` and `H`
+ * come out of them. Nothing is searched for.
+ */
+export function lensFor(frame: OutdoorFrame, fov: number, aspect: number): OutdoorLens {
+  const tall = 2 * Math.tan((fov / 2) * DEG);
+  const pitch = Math.atan((0.5 - frame.horizon) * tall);
+  const slope = (down: number): number => Math.tan(pitch + Math.atan((down - 0.5) * tall));
+  const feet = slope(frame.feet);
+  const ears = slope(frame.feet - frame.subject);
+  const back = CAMERA_SUBJECT.height / (feet - ears);
+  const up = back * feet;
+  /* Level with his chest, straight ahead of the lens: what the width is measured at. */
+  const deep = back * Math.cos(pitch) + (up - CAMERA_SUBJECT.height / 2) * Math.sin(pitch);
   return {
-    distance: shaped(upright.distance, distance, aspect),
-    pitch: shaped(upright.pitch, pitch, aspect),
-    fov: shaped(upright.fov, fov, aspect),
-    aimLift: shaped(upright.aimLift, aimLift, aspect),
+    distance: back / Math.cos(pitch),
+    pitch: pitch / DEG,
+    fov,
+    aimLift: up - back * Math.tan(pitch) - CAMERA_STREET.watched,
+    sideShift: frame.aside * tall * aspect * deep,
   };
+}
+
+/** The camera out of doors on this window. `square` is how much of the way from a street's picture to a square's, 0 to 1. */
+export function streetLens(aspect: number, square = 0): OutdoorLens {
+  const { frame, fov, upright } = CAMERA_STREET;
+  const mix = (key: keyof OutdoorFrame): number =>
+    frame.street[key] + (frame.square[key] - frame.street[key]) * square;
+  return lensFor(
+    {
+      horizon: mix('horizon'),
+      subject: mix('subject'),
+      feet: mix('feet'),
+      aside: mix('aside'),
+    },
+    shaped(upright.fov, fov, aspect),
+    aspect,
+  );
 }
 
 /**
@@ -303,7 +344,8 @@ export function followFraction(gap: number, deadzone: number, falloff: number): 
  * own slack along the line to the lens and across it. `lensX, lensZ` is the
  * level unit direction from the aim to the lens. The two are apart because
  * they are seen apart: slack across is a room that holds still, slack in
- * depth is him growing and shrinking.
+ * depth is him growing and shrinking. Up and down there is none: slack there
+ * would be him standing too high in the picture.
  */
 export function followTo(
   look: Vector3,
@@ -321,9 +363,38 @@ export function followTo(
   const sideX = dx - depth * lensX;
   const sideZ = dz - depth * lensZ;
   const falloff = CAMERA_FEEL.deadzoneFalloff;
-  const across = followFraction(Math.hypot(sideX, dy, sideZ), slackAcross, falloff) * ease;
+  const across = followFraction(Math.hypot(sideX, sideZ), slackAcross, falloff) * ease;
   const along = followFraction(Math.abs(depth), slackDepth, falloff) * ease;
   look.x += sideX * across + depth * lensX * along;
-  look.y += dy * across;
+  look.y += dy * ease;
   look.z += sideZ * across + depth * lensZ * along;
+}
+
+/** A value on its way somewhere, and how fast it is going, a second. */
+export interface Turning {
+  at: number;
+  speed: number;
+}
+
+/**
+ * One frame of a turn that starts and lands softly: a critically damped
+ * spring, the short way round. `settleMs` is about how long it takes. Asked
+ * for a new place part way, it goes there from the speed it has.
+ */
+export function turnTowards(turn: Turning, wanted: number, settleMs: number, dt: number): void {
+  easeTo(turn, turn.at + ((((wanted - turn.at + 180) % 360) + 360) % 360) - 180, settleMs, dt);
+}
+
+/** The same spring for anything that is not an angle. */
+export function easeTo(turn: Turning, wanted: number, settleMs: number, dt: number): void {
+  if (dt <= 0) return;
+  const gap = wanted - turn.at;
+  /* A spring is within a twentieth of its place after 4.7 of its own periods. */
+  const rate = 4.7 / (settleMs / 1000);
+  const decay = Math.exp(-rate * dt);
+  const push = (turn.speed - rate * gap) * dt;
+  /* Written from the target's side: the gap left, and the speed, after `dt`. */
+  const left = (push - gap) * decay;
+  turn.speed = (turn.speed - rate * push) * decay;
+  turn.at = turn.at + gap + left;
 }

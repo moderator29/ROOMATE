@@ -1,31 +1,35 @@
 import { describe, expect, it } from 'vitest';
-import { CAMERA, CAMERA_ARRIVAL, MOVEMENT } from '@roomate/content';
-import { openCameraYaw } from '@roomate/world';
+import { CAMERA_ARRIVAL, CAMERA_STREET, MOVEMENT } from '@roomate/content';
+import { turnTowards } from '../cameraFraming.ts';
 import { bearingBehind, putDown } from './arriveBehind.ts';
+import { arriveHeading } from './streetHeading.ts';
 
 const DEG = Math.PI / 180;
 const turn = (a: number, b: number): number =>
   Math.abs(((((b - a + 180) % 360) + 360) % 360) - 180);
-/** What the street rig does once a bearing is chosen: keeps it while it is clear, and all of this ground is. */
-const keeps = (bearing: number, wanted: number): number =>
-  openCameraYaw([], { x: 0, y: 0.6, z: 0 }, 5, 11, [wanted], bearing);
+const STREET = { from: { x: -60, z: 0 }, to: { x: 60, z: 0 }, width: 12 };
 
 describe('arriving on a street', () => {
   it.each([0, 45, 90, 135, 180, 225, 270, 315])(
     'stands the view behind him, facing %d',
     (facing) => {
-      const wanted = bearingBehind(facing * DEG);
-      /* The lens is on his far side: it looks the way he looks. */
-      expect(turn(wanted + 180, facing)).toBeLessThan(1e-9);
-      /* First arrival, and from a view left over by the last place. */
-      for (const old of [CAMERA.yaw, 200]) {
-        const start = putDown(null, 10, 10) ? wanted : old;
-        expect(turn(keeps(start, wanted), wanted)).toBeLessThan(1e-9);
-        const jumped = putDown({ x: -40, z: 3 }, 10, 10) ? wanted : old;
-        expect(turn(keeps(jumped, wanted), wanted)).toBeLessThan(1e-9);
-        /* What the rig did before: the old bearing is clear, so it is kept, whichever way he faces. */
-        expect(keeps(old, wanted)).toBe(old);
+      const start = bearingBehind(facing * DEG);
+      /* The lens is on his far side: it looks the way he looks, whatever the last place left behind. */
+      expect(turn(start + 180, facing)).toBeLessThan(1e-9);
+      expect(putDown(null, 10, 2)).toBe(true);
+      expect(putDown({ x: -40, z: 3 }, 10, 2)).toBe(true);
+      /* And eases from there to run along the street: a quarter turn at the most, and the way he half faces. */
+      const way = arriveHeading({ streets: [STREET], squares: [] }, [], 10, 2, facing);
+      expect(Math.abs(Math.sin(way.heading * DEG))).toBeCloseTo(1, 9);
+      expect(turn(way.heading, facing)).toBeLessThanOrEqual(90 + 1e-9);
+      const view = { at: start, speed: 0 };
+      let last = view.at;
+      for (let frame = 0; frame < 60; frame += 1) {
+        turnTowards(view, way.heading + 180, CAMERA_STREET.settleMs, 1 / 30);
+        expect(turn(last, view.at)).toBeLessThan(20);
+        last = view.at;
       }
+      expect(turn(view.at + 180, way.heading)).toBeLessThan(0.5);
     },
   );
 

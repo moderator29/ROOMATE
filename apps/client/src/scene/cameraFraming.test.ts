@@ -14,7 +14,6 @@ describe('the lens held upright', () => {
     expect(indoorLens(SIDEWAYS).fov).toBe(CAMERA_INDOOR.fov);
     expect(indoorLens(SIDEWAYS).pitch).toBe(CAMERA_INDOOR.pitch);
     expect(streetLens(SIDEWAYS).fov).toBe(CAMERA_STREET.fov);
-    expect(streetLens(SIDEWAYS).pitch).toBe(CAMERA_STREET.pitch);
   });
 
   it('looks out over the raccoon rather than down on him', () => {

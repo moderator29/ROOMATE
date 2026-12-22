@@ -157,6 +157,30 @@ For lane `world`, not fixed here because the flat is being replaced: from the ba
 
 On arriving, the lens stands a quarter to his front, holds two seconds and eases round behind him; walking ends it at once (`scene/camera/arrival.ts`, `CAMERA_ARRIVAL`). World's first-frame shots showed the two seconds were spent before anyone could see him. Two causes, both mine: the clock ran from the first frame his body was live, and the frames just after a room appears are long ones. The clock now counts only while the loading card and the curtain are off and he is drawn, and a frame counts for at most 100 ms. `arrival.test.ts` holds both.
 
+## Out of doors (22 December)
+
+The default view on the street looked at his back against a wall. The pitch was not why: at 11 degrees the horizon was already 36 percent down, behind a building. The rig took a bearing once, from the house's fixed angle, and kept it for as long as nothing stood behind the lens; it never asked what it was looking at.
+
+- **The picture is the data** (`CAMERA_STREET.frame`): where the horizon and his feet fall, how tall he is and how far off the middle, as shares of the screen, for a street and for a square. A room keeps `CAMERA_SUBJECT`. `lensFor` works out the lens; nothing is searched for. `outdoorFraming.test.ts` puts it through a real camera at the six playing sizes, and refuses the old numbers.
+- **The view runs along the street he is on**, toward the end he is going to (`scene/camera/streetHeading.ts`); in open ground it looks the way he goes, or the nearest way that is not a wall within 16 m. It is counted in metres he has really covered, averaged over 1.2 m, never in how he is turned or how fast he moves: standing turns nothing, and turning back brings the view round once, about 3 m later, with today's mover and with one that brakes and plants.
+- **Put down somewhere, the view starts behind him** (`arriveBehind.ts`, its own commit) and eases along the street in 520 ms, starting when the loading card is off.
+- **His drag wins.** While a finger is on the picture and for 1.2 s after, nothing turns it back; his drag is no longer smoothed.
+- **Nobody stands across the picture.** A person less than half way from the lens to him, and on the line, is not drawn. Out of doors nobody had ever faded: the fade did not know where he was.
+
+Measured at 390x844, midday, same light, districts' tip aca71b176 merged with this branch in a throwaway worktree (removed, never pushed): horizon / his height / feet, percent of the screen from the top; his middle, percent from the left; the way the view looks, degrees. Height and feet are his posed outline; the horizon comes from the pitch and lens the rig drew with. `tools/dev/shoot-outdoors.ts`, frames in `docs/screens/t22-controls/outdoors/`.
+
+| Place                       | Before                          | After                         |
+| --------------------------- | ------------------------------- | ----------------------------- |
+| Market Row, the corner shop | 36.1 / 31.9 / 75.2 / 47 / 325   | 37 / 20.3 / 66.8 / 45.5 / 90  |
+| Market Row, Number 14       | 36.1 / 122.8 / 169.4 / 13 / 325 | 37 / 19.2 / 65.8 / 46.4 / 270 |
+| Fairlight Square            | 36.1 / 22 / 67.3 / 48.4 / 125   | 36 / 19.5 / 64.8 / 44.9 / 0   |
+
+At Number 14 the old view was pulled in against his back by the wall behind it.
+
+Known: in the square one seated regular still fills the lower left corner; she is not drawn by the crowd or the flatmates' rig. Trees, poles and awnings close to the lens are not cleared.
+
+For `d22-drive`: the bearing is decided in one place in `CameraRig.tsx` (`way.heading`), on foot and at the wheel; `followRide` gives it the car's nose. `openCameraYaw` is gone, so the wrap round it becomes that call.
+
 ## Camera, first look (before any camera change)
 
 Stills of the flat as it stands, one per playing size, in `docs/screens/t22-controls/before-flat-<size>.jpg`. Taken with a choice card up, without `origin/d21-bodies`, and not measured: they are the starting point for milestone 2, not proof of anything fixed.

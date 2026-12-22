@@ -583,6 +583,15 @@ export const NEAR_FADE = {
   occludeRadius: 0.75,
   /** How much of a body in the way is still drawn: a ghost, not a hole. */
   occludedOpacity: 0.28,
+  /**
+   * Less than this share of the way from the lens to the player, and within
+   * this many metres of the line between them, a body is not drawn at all:
+   * there it is only a back across the bottom of the picture, and a ghost of
+   * one is no better (22 December, the square at midday). Off to the side it
+   * hides nothing and stays solid.
+   */
+  clearShare: 0.5,
+  clearRadius: 1.3,
   /** Nearer the camera than this, a body is not drawn: the lens is inside it. */
   insideM: 0.9,
   /**

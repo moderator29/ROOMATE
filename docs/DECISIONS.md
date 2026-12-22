@@ -4384,3 +4384,10 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **The follow camera has almost no slack along the line to the lens** (0.05 m; 0.34 m across the screen as before). Why: slack in depth is his size, and it made the ruled 20 percent read as 22 to 23.
 - **A wall ends at a line, not a strip of dots:** the fade band is 3 cm. The lens may stand 0.2 m under a ceiling, so the farthest zoom is a true 16 percent under 2.8 m.
 - **The 20 beside 25 percent pair is one held instant shot twice,** so only the framing differs. The founder picks; the default stays 20 until he does.
+
+## 22 December 2026: the view out of doors (lane `controls`)
+
+- **An outdoor framing is chosen by where things land in the picture,** per kind of place: on a street the horizon 37 percent down, him 20 percent tall with his feet at 66 and a little off the middle; in a square 36, 19 and 64. The lens is worked out from that, so it is the same picture at every playing size.
+- **The view follows the street, not his face,** and by metres walked, not by the clock. Why: a raccoon at a shop window was a picture of a shop window, and a view that follows how he is turned moves while he stands.
+- **The first look at his face is for rooms.** Out of doors the first thing to see is the street.
+- **Nobody is drawn across the bottom of the picture,** rather than drawn as a ghost.

@@ -36,6 +36,7 @@ export function useOrbitDrag(
       const dy = event.clientY - start.y;
       if (!dragging && !isDrag(dx, dy)) return;
       dragging = true;
+      state.held = true;
       const next = orbitBy(start, dx, dy, range());
       playerTurn.degrees += next.yaw - state.yaw;
       state.yaw = next.yaw;
@@ -45,6 +46,7 @@ export function useOrbitDrag(
     const onUp = (event: PointerEvent): void => {
       down.delete(event.pointerId);
       dragging = false;
+      state.held = false;
       /* Out of a pinch with one finger still down: a fresh drag from where it is. */
       const left = [...down.values()][0];
       if (left !== undefined) start = { ...left, yaw: state.yaw, tilt: state.tilt };
@@ -54,6 +56,7 @@ export function useOrbitDrag(
     const stopRest = onRest(() => {
       down.clear();
       dragging = false;
+      state.held = false;
     });
 
     element.addEventListener('pointerdown', onDown);

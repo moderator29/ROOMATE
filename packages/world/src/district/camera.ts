@@ -147,75 +147,38 @@ export function clearCameraFraction(
 
 const DEG = Math.PI / 180;
 
-/** Where a camera at this bearing and pitch sits, relative to its subject. */
-export function yawOffset(distance: number, pitchDegrees: number, yawDegrees: number): Point3 {
-  const pitch = pitchDegrees * DEG;
-  const yaw = yawDegrees * DEG;
-  const flat = Math.cos(pitch) * distance;
-  return { x: Math.sin(yaw) * flat, y: Math.sin(pitch) * distance, z: Math.cos(yaw) * flat };
-}
-
-/** How readily the camera gives up the house bearing for an open one. */
-export const CAMERA_SWING = {
-  /**
-   * How much further than the lens itself the bearing is judged on.
-   *
-   * Not whether the camera fits — whether the *view* opens. A bearing with
-   * a facade eight metres behind the lens passes a test of the lens alone
-   * and still fills half a landscape frame with wall; probed to twice the
-   * distance, the bearing that looks along the street wins instead.
-   */
-  probe: 2.4,
-  /** The margin a different bearing has to win by. Hysteresis, in short. */
-  gain: 0.3,
-} as const;
-
 /**
- * Which way round the camera should stand, out of doors.
- *
- * The flat is shot at one fixed bearing and must be: its walls are modelled
- * cut for that one angle. A street is not. Standing on the wrong side of it,
- * the house bearing puts a six-storey facade between the lens and the
- * raccoon — a frame of wall — and no amount of pulling the lens in fixes a
- * bearing that is pointed at a building.
- *
- * So out of doors the camera scores the four quarters of the district's own
- * grid on how far the view opens behind the lens, and keeps the one it has
- * unless another is clearly better. The hysteresis is the whole of the
- * design: walking down a pavement must not be a camera that swings at every
- * doorway.
+ * How far a level look goes before it meets a building, in metres, up to
+ * `reach`: whether a view is a view, or a wall. `heading` is the way it
+ * looks, in degrees, 0 towards +Z.
  */
-export function openCameraYaw(
+export function openView(
   blockers: readonly CameraBlocker[],
-  look: Point3,
-  distance: number,
-  pitchDegrees: number,
-  candidates: readonly number[],
-  current: number,
-  swing: typeof CAMERA_SWING = CAMERA_SWING,
+  from: Point3,
+  heading: number,
+  reach: number,
 ): number {
-  if (candidates.length === 0) return current;
-  const clearAt = (yaw: number, reach: number): number =>
-    clearCameraFraction(blockers, look, yawOffset(reach, pitchDegrees, yaw));
-  /*
-   * Two questions, and the first one outranks the second: can the lens
-   * stand there at all, and does the view open behind it? Weighted rather
-   * than ranked, so a bearing that is merely a little tight never beats one
-   * that is clear — a bearing scored on the long probe alone put the lens
-   * inside a shop front and filled the frame with its back wall.
-   */
-  const score = (yaw: number): number =>
-    clearAt(yaw, distance) * 2 + clearAt(yaw, distance * swing.probe);
-
-  let best = current;
-  let bestScore = score(current);
-  if (bestScore >= 3) return current;
-  for (const yaw of candidates) {
-    const next = score(yaw);
-    if (next > bestScore + swing.gain) {
-      best = yaw;
-      bestScore = next;
+  const dx = Math.sin(heading * DEG);
+  const dz = Math.cos(heading * DEG);
+  let open = reach;
+  for (const box of blockers) {
+    if (from.y >= box.top) continue;
+    let near = 0;
+    let far = open;
+    for (const [at, way, low, high] of [
+      [from.x, dx, box.minX, box.maxX],
+      [from.z, dz, box.minZ, box.maxZ],
+    ] as const) {
+      if (Math.abs(way) < 1e-9) {
+        if (at < low || at > high) far = -1;
+        continue;
+      }
+      const a = (low - at) / way;
+      const b = (high - at) / way;
+      near = Math.max(near, Math.min(a, b));
+      far = Math.min(far, Math.max(a, b));
     }
+    if (near <= far) open = near;
   }
-  return best;
+  return open;
 }

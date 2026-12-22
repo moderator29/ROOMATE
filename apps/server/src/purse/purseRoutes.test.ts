@@ -270,7 +270,7 @@ describe('the one-time claim', () => {
 });
 
 describe('wearing over HTTP', () => {
-  it('wears what was bought, shows it in the view, and refuses what is not owned', async () => {
+  it('wears what is owned, shows it in the view, and refuses what is not owned', async () => {
     const { auth } = await guest(running);
     const post = (path: string, body: unknown) => call(running, 'POST', path, auth, body);
     const notOwned = await post(PURSE_ROUTES.wear, { intentId: 'wear-0001', itemId: 'flat-cap' });
@@ -278,13 +278,12 @@ describe('wearing over HTTP', () => {
       ok: false,
       code: 'not-owned',
     });
-    await post(PURSE_ROUTES.claimLocal, { intentId: 'claim-0001', statedMinor: coins(2000) });
-    const bought = await intent(running, auth, {
-      intentId: 'press-cap-0001',
-      kind: 'spend',
-      what: { type: 'item', id: 'flat-cap' },
+    // A cap is not on sale yet, so it arrives the way a wardrobe does: with the old save.
+    await post(PURSE_ROUTES.claimLocal, {
+      intentId: 'claim-0001',
+      statedMinor: PURSE.start,
+      owned: [{ itemId: 'flat-cap', count: 1 }],
     });
-    expect(bought.ok).toBe(true);
     const worn = await post(PURSE_ROUTES.wear, { intentId: 'wear-0002', itemId: 'flat-cap' });
     expect(purseWornAnswerSchema.parse(worn.json)).toEqual({
       ok: true,

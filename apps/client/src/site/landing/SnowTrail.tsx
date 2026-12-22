@@ -38,23 +38,36 @@ interface Look {
   readonly cast: Uint8ClampedArray;
 }
 
-function pixels(picture: HTMLImageElement, wide: number, tall: number): Uint8ClampedArray | null {
+/** Shrunk away from the main thread, so the first touch never waits for it. */
+async function pixels(
+  picture: HTMLImageElement,
+  wide: number,
+  tall: number,
+): Promise<Uint8ClampedArray | null> {
+  const file = await fetch(picture.currentSrc);
+  const small = await createImageBitmap(await file.blob(), {
+    resizeWidth: wide,
+    resizeHeight: tall,
+  });
   const canvas = document.createElement('canvas');
   canvas.width = wide;
   canvas.height = tall;
   const pen = canvas.getContext('2d', { willReadFrequently: true });
   if (pen === null) return null;
-  pen.drawImage(picture, 0, 0, wide, tall);
+  pen.drawImage(small, 0, 0);
+  small.close();
   return pen.getImageData(0, 0, wide, tall).data;
 }
 
-function look(street: HTMLImageElement, cast: HTMLImageElement): Look | null {
+async function look(street: HTMLImageElement, cast: HTMLImageElement): Promise<Look | null> {
   if (street.naturalWidth === 0 || cast.naturalWidth === 0) return null;
+  const src = street.currentSrc;
   const tall = Math.round((LOOK_PX * street.naturalHeight) / street.naturalWidth);
-  const one = pixels(street, LOOK_PX, tall);
-  const two = pixels(cast, LOOK_PX, tall);
+  /* One after the other: two small pauses nobody feels, not one somebody might. */
+  const one = await pixels(street, LOOK_PX, tall);
+  const two = await pixels(cast, LOOK_PX, tall);
   if (one === null || two === null) return null;
-  return { src: street.currentSrc, wide: LOOK_PX, tall, street: one, cast: two };
+  return { src, wide: LOOK_PX, tall, street: one, cast: two };
 }
 
 function isSnow(seen: Look, x: number, y: number): boolean {
@@ -84,6 +97,7 @@ export function SnowTrail(): React.JSX.Element {
     const groove = css.getPropertyValue('--site-noon-shade');
     const lip = css.getPropertyValue('--site-snow');
     let seen: Look | null = null;
+    let looking = false;
     let marks: Mark[] = [];
     let frame = 0;
 
@@ -113,8 +127,20 @@ export function SnowTrail(): React.JSX.Element {
       frame = marks.length > 0 ? window.requestAnimationFrame(draw) : 0;
     };
     const mark = (event: PointerEvent): void => {
-      if (seen === null || seen.src !== street.currentSrc) seen = look(street, cast);
-      if (seen === null) return;
+      if (seen === null || seen.src !== street.currentSrc) {
+        if (looking) return;
+        looking = true;
+        /* A picture that cannot be read leaves the snow as it is. */
+        void look(street, cast)
+          .then((found) => {
+            seen = found;
+          })
+          .catch(() => undefined)
+          .finally(() => {
+            looking = false;
+          });
+        return;
+      }
       const box = street.getBoundingClientRect();
       const x = (event.clientX - box.left) / box.width;
       const y = (event.clientY - box.top) / box.height;

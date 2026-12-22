@@ -529,10 +529,3 @@
     white-space: nowrap;
   }
 }
-
-/* Upright: the line about them starts right under the queue. */
-@media (max-width: 639px) and (max-aspect-ratio: 1/1) {
-  .about {
-    margin-top: -44px;
-  }
-}

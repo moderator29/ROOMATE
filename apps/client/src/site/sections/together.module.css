@@ -104,8 +104,7 @@
   composes: press from '../keys.module.css';
   display: block;
   width: 100%;
-  transform: translateY(104%);
-  transition: transform var(--motion-cinema) var(--ease-enter);
+  visibility: hidden;
 }
 
 .friend img {
@@ -113,9 +112,16 @@
   width: 100%;
   height: auto;
   aspect-ratio: 384 / 557;
+  transform: translateY(104%);
+  transition: transform var(--motion-cinema) var(--ease-enter);
 }
 
+/* The place stays put and the raccoon comes up in it, so it is always as easy to tap. */
 .friend.here {
+  visibility: visible;
+}
+
+.friend.here img {
   transform: none;
 }
 
@@ -171,23 +177,30 @@
   text-align: center;
 }
 
+@keyframes due {
+  from {
+    opacity: 0;
+    transform: translateY(0.18em);
+  }
+}
+
 /* Everybody else has ducked: it was you all along. */
 .you.alone {
   animation: due var(--motion-cinema) var(--ease-enter);
 }
 
 /* Asked for money: only the ears are left, listening. */
-.friend.ducked {
-  transform: translateY(80%);
+.friend.ducked img {
+  transform: translateY(68%);
 }
 
 @media (hover: hover) {
-  .friend:not(.ducked):hover {
+  .friend.here:not(.ducked):hover img {
     transform: translateY(3%);
   }
 
-  .friend.ducked:hover {
-    transform: translateY(66%);
+  .friend.ducked:hover img {
+    transform: translateY(54%);
   }
 }
 
@@ -278,6 +291,10 @@
 
 @media (prefers-reduced-motion: reduce) {
   .friend {
+    visibility: visible;
+  }
+
+  .friend img {
     transform: none;
   }
 

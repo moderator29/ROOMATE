@@ -23,7 +23,7 @@ import {
 } from '@roomate/content';
 import { supabase } from './supabase.ts';
 import { unconfiguredRefusal, type Refusal } from './messages.ts';
-import type { Result } from './economy.ts';
+import type { Result } from './result.ts';
 import {
   eventFrom,
   eventSchema,

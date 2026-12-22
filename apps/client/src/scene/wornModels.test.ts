@@ -25,7 +25,7 @@ import {
   slotFor,
   venueStock,
   VENUES,
-  WORN_MODELS,
+  isReleased,
   type WearSlot,
 } from '@roomate/content';
 import { drawnWear, hasWornModel, isDrawnWear } from './WornItems.tsx';
@@ -131,7 +131,7 @@ describe('every worn slot has a mesh, or is named and not sold', () => {
       if (brand.shelves === undefined) continue;
       for (const item of brandShelfStock(brand)) {
         if (slotFor(item.id) === undefined) continue;
-        expect(item.id in WORN_MODELS, `${brand.id} sells ${item.id} unfitted`).toBe(true);
+        expect(isReleased(item.id), `${brand.id} sells ${item.id} unreleased`).toBe(true);
       }
     }
   });

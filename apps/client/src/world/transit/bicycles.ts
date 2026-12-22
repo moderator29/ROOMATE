@@ -373,7 +373,7 @@ export interface BikeKit {
 }
 
 /**
- * One material for every piece: vertex colours, with the instance's
+ * One material for every piece: vertex colours, with the bike's own
  * colour laid on only where `paint` says, so a red frame keeps black tyres.
  */
 function paintedMaterial(): MeshLambertMaterial {
@@ -386,14 +386,14 @@ function paintedMaterial(): MeshLambertMaterial {
         '#include <color_vertex>',
         `#if defined( USE_COLOR_ALPHA )
   vColor = vec4( 1.0 );
-#elif defined( USE_COLOR ) || defined( USE_INSTANCING_COLOR )
+#elif defined( USE_COLOR ) || defined( USE_BATCHING_COLOR )
   vColor.xyz = vec3( 1.0 );
 #endif
 #ifdef USE_COLOR
   vColor.xyz *= color.xyz;
 #endif
-#ifdef USE_INSTANCING_COLOR
-  vColor.xyz = mix( vColor.xyz, vColor.xyz * instanceColor.xyz, paint );
+#ifdef USE_BATCHING_COLOR
+  vColor.xyz = mix( vColor.xyz, vColor.xyz * getBatchingColor( getIndirectIndex( gl_DrawID ) ).xyz, paint );
 #endif`,
       );
   };

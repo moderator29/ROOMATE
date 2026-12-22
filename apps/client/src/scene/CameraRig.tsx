@@ -906,8 +906,9 @@ export function CameraRig({
         arrival.current = first;
         /* The hold starts when the veil is off and he is drawn, not at mount. */
         arrivalSeen.current ||= !playerLoading() && !useWorldLoad.getState().curtainUp;
-        wantedYaw +=
-          first.turn * stepArrival(first, delta * 1000, arrivalSeen.current, walkingMs.current > 0);
+        const left = stepArrival(first, delta * 1000, arrivalSeen.current, walkingMs.current > 0);
+        wantedYaw += first.turn * left;
+        perfStats.arrivalLook = left;
       }
       pitch = Math.min(Math.max(pitch + orbit.current.tilt, 4), 88);
     }

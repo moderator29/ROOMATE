@@ -133,6 +133,8 @@ const browser = await chromium.launch({
  * along the corridor, bedroom A to its bed, back, and bedroom C. With
  * `SHOOT_ROUTE=1` the shooter takes no stills: it walks this once and
  * counts the steps where something stands between the lens and him.
+ * `SHOOT_LEGS="0-7"` walks only those legs of it. `SHOOT_ARRIVE=1` takes the
+ * three stills of the first look instead.
  */
 const ROUTE: readonly (readonly [number, number])[] = [
   [1.3, 2.6],
@@ -194,6 +196,66 @@ for (const size of sizeList.split(',')) {
   const entry =
     elsewhere === undefined || elsewhere === '' ? '' : `&at=place:${encodeURIComponent(elsewhere)}`;
   await page.goto(`${base}/?debug=1${entry}${process.env['SHOOT_QUERY'] ?? ''}#play`);
+  if (process.env['SHOOT_ARRIVE'] === '1') {
+    /*
+     * `SHOOT_ARRIVE=1`: the first look, in three stills: under the curtain,
+     * the moment it is gone (the lens a quarter to his front, the hold not
+     * yet begun), and behind him again once he has walked. Each with the
+     * lens's bearing and how much of the turn is left.
+     */
+    const look = async (name: string): Promise<void> => {
+      const read = await page.evaluate(() => {
+        const s = (
+          window as unknown as {
+            __roomatePerf: { cameraYaw: number; arrivalLook: number; facing: number };
+          }
+        ).__roomatePerf;
+        return {
+          yaw: s.cameraYaw,
+          left: s.arrivalLook,
+          facing: (s.facing * 180) / Math.PI,
+          curtain: document.querySelector('[data-testid="flat-curtain"]') !== null,
+        };
+      });
+      await page.screenshot({
+        path: join(outDir, `${label}-${name}-${size}.jpg`),
+        type: 'jpeg',
+        quality: 72,
+      });
+      console.log(
+        `${size} ${name}: curtain ${read.curtain ? 'up' : 'gone'}, lens bearing ${read.yaw.toFixed(1)}, he faces ${read.facing.toFixed(1)}, turn left ${read.left.toFixed(2)}`,
+      );
+    };
+    await page.waitForSelector('canvas', { timeout: 120_000 });
+    await page.waitForFunction(
+      () =>
+        ((window as unknown as { __roomatePerf?: { frames: number } }).__roomatePerf?.frames ?? 0) >
+        2,
+      undefined,
+      { timeout: 120_000 },
+    );
+    await look('1-curtain-up');
+    await page.waitForSelector('[data-testid="flat-curtain"]', {
+      state: 'detached',
+      timeout: 120_000,
+    });
+    await look('2-curtain-gone');
+    await page.keyboard.down('KeyW');
+    await afterFrames(page, 3);
+    await page.keyboard.up('KeyW');
+    await page.waitForFunction(
+      () =>
+        (window as unknown as { __roomatePerf: { arrivalLook: number } }).__roomatePerf
+          .arrivalLook === 0,
+      undefined,
+      { timeout: 90_000 },
+    );
+    await afterFrames(page, 6);
+    await look('3-after-walking');
+    await context.close();
+    continue;
+  }
+
   await page.waitForSelector('canvas', { timeout: 120_000 });
   await page.waitForFunction(
     () => {
@@ -207,6 +269,15 @@ for (const size of sizeList.split(',')) {
   await page
     .waitForSelector('[data-testid="flat-curtain"]', { state: 'detached', timeout: 60_000 })
     .catch(() => undefined);
+
+  /* The first look on arrival is a turn of its own: stills wait until it is over. */
+  await page.waitForFunction(
+    () =>
+      ((window as unknown as { __roomatePerf: { arrivalLook?: number } }).__roomatePerf
+        .arrivalLook ?? 0) === 0,
+    undefined,
+    { timeout: 90_000 },
+  );
 
   const strip = process.env['SHOOT_STRIP'];
   if (strip !== undefined && strip !== '') {
@@ -261,7 +332,12 @@ for (const size of sizeList.split(',')) {
     let most = 0;
     let points = 0;
     const where: string[] = [];
-    for (let leg = 0; leg + 1 < ROUTE.length; leg += 1) {
+    /* `SHOOT_LEGS="0-7"`: part of the route, so one walk fits one turn of the lock. */
+    const [firstLeg = 0, lastLeg = ROUTE.length - 2] = (process.env['SHOOT_LEGS'] ?? '')
+      .split('-')
+      .filter((part) => part !== '')
+      .map(Number);
+    for (let leg = firstLeg; leg <= lastLeg && leg + 1 < ROUTE.length; leg += 1) {
       const [ax = 0, az = 0] = ROUTE[leg] ?? [];
       const [bx = 0, bz = 0] = ROUTE[leg + 1] ?? [];
       const length = Math.hypot(bx - ax, bz - az);
@@ -291,7 +367,7 @@ for (const size of sizeList.split(',')) {
         if (hidden >= 2) most += 1;
       }
     }
-    const line = `${size} route ${process.env['SHOOT_QUERY'] ?? ''}: ${String(steps)} steps, something in front of him at ${String(any)} (${((any / steps) * 100).toFixed(0)}%), two or more of feet, chest and head at ${String(most)}, ${String(points)} of ${String(steps * 3)} points`;
+    const line = `${size} route ${process.env['SHOOT_QUERY'] ?? ''} legs ${String(firstLeg)} to ${String(lastLeg)}: ${String(steps)} steps, something in front of him at ${String(any)} (${((any / steps) * 100).toFixed(0)}%), two or more of feet, chest and head at ${String(most)}, ${String(points)} of ${String(steps * 3)} points`;
     console.log(line);
     console.log(where.join(' '));
     writeFileSync(join(outDir, `${label}-route-${size}.txt`), `${line}\n${where.join(' ')}\n`);

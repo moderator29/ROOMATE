@@ -113,6 +113,8 @@ export interface PerfStats {
   doorsOpen: number;
   /** The camera's compass bearing in degrees, as drawn: the stick is read against it. */
   cameraYaw: number;
+  /** How much of the first look on arrival is still turned in, 1 held to 0 over (`camera/arrival.ts`). */
+  arrivalLook: number;
   /** Which way the local raccoon faces, in radians, 0 towards +Z. */
   facing: number;
   /**
@@ -198,6 +200,7 @@ export const perfStats: PerfStats = {
   doorsHung: 0,
   doorsOpen: 0,
   cameraYaw: 45,
+  arrivalLook: 0,
   facing: 0,
   driveSpeedMps: 0,
   driveParked: 0,

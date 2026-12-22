@@ -23,8 +23,9 @@
  * the same grid.
  */
 
-import { Color, type Material, type WebGLProgramParametersWithUniforms } from 'three';
+import { Color, type Material } from 'three';
 import { TOWER_ROOMS, type TowerFacadeDef } from '@roomate/content';
+import { joinFamily } from '../../render/foundation/shaderFamily.ts';
 
 export interface RoomUniforms {
   readonly uRoomCells: { value: [number, number] };
@@ -221,17 +222,14 @@ const ROOM = /* glsl */ `
 
 /**
  * Patch a facade material's shader. Chains any patch already on it (the
- * haze), and keys the program by facade so each keeps its own uniforms.
+ * haze). Every facade shares the one shader, with its own rooms in its uniforms.
  */
-export function withRooms<M extends Material>(material: M, uniforms: RoomUniforms, key: string): M {
-  const before = material.onBeforeCompile.bind(material);
-  material.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms, renderer) => {
-    before(shader, renderer);
+export function withRooms<M extends Material>(material: M, uniforms: RoomUniforms): M {
+  joinFamily(material, 'rooms', (shader) => {
     Object.assign(shader.uniforms, uniforms);
     shader.fragmentShader = shader.fragmentShader
       .replace('void main() {', `${DECLARE}\nvoid main() {`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${ROOM}`);
-  };
-  material.customProgramCacheKey = () => `rooms-${key}`;
+  });
   return material;
 }

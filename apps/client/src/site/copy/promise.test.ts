@@ -7,6 +7,8 @@
 
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
+import { DOCS } from './docs.ts';
+import { FAQ } from './faq.ts';
 import { HERO } from './landing.ts';
 import { SHARE } from './share.ts';
 import { PAGE_TITLES } from './site.ts';
@@ -51,4 +53,10 @@ it('opens on the founder’s own words, on the page and on a pasted link', () =>
   expect(HERO.play).toBe('Play ROOMATE');
   expect(tags.filter((tag) => tag === headline)).toHaveLength(2);
   expect(tags.filter((tag) => tag === HERO.pitch.join(' '))).toHaveLength(2);
+});
+
+it('promises no way in that a build with accounts does not have', () => {
+  const said = [...words(DOCS), ...words(FAQ)];
+  expect(said.length).toBeGreaterThan(100);
+  expect(said.filter((line) => /\bguests?\b|play straight away/i.test(line))).toEqual([]);
 });

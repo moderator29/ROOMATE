@@ -58,7 +58,7 @@ export function isRoute(value: string): value is Route {
 
 function routeFromHash(): Route | null {
   /* No address: a test, or a tool drawing screens outside a page. */
-  if (typeof window === 'undefined') return null;
+  if (typeof window === 'undefined' || !('location' in window)) return null;
   const raw = window.location.hash.replace(/^#\/?/, '');
   if (raw === '' || raw === 'boot') return null;
   return isRoute(raw) ? raw : null;

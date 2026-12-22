@@ -1202,8 +1202,8 @@ export const SHELL_COPY = {
   'travel.arrived.walkin': 'Walk in',
   'travel.arrived.stay': 'Stay on the map',
   'travel.refuse.here': 'You are already here.',
-  'travel.refuse.shut': 'Not open to visitors yet.',
-  'travel.refuse.mode': 'That way does not run from here.',
+  'travel.refuse.shut': 'Shut. The door has not even been introduced to its key.',
+  'travel.refuse.mode': 'That one does not stop here. It has standards.',
   'travel.refuse.coins': 'Not enough coins for that fare.',
   'travel.refuse.retry': 'Pick another way',
 

@@ -18,6 +18,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { throughTheDoor } from './helpers/frontDoor.ts';
+import { takeWay } from './helpers/go.ts';
 import { walkLeg, where, type Where } from './helpers/walk.ts';
 
 test.describe.configure({ mode: 'serial' });
@@ -28,13 +29,15 @@ test.use({ deviceScaleFactor: 1 });
 const KEEP = process.env['FIRST_LIFE_KEEP'];
 const kept = new Map<string, Record<string, string>>();
 
+const LANDING = 'mainland/riverside/market-row/block-a/number-14/f3';
+const FLAT = `${LANDING}/flat-3b`;
+
 /** The way from the living room to the kitchen, and on to bed, clear of the furniture. */
 const THROUGH_TO_THE_KITCHEN: readonly Where[] = [
   { x: 3.2, z: 1.8 },
   { x: 6.0, z: 1.8 },
   { x: 9.0, z: 1.8 },
 ];
-const TO_THE_SINK: Where = { x: 10.8, z: 1.4 };
 const TO_THE_FRIDGE: Where = { x: 8.6, z: 1.5 };
 const TO_BED: readonly Where[] = [
   { x: 9.0, z: 1.8 },
@@ -52,7 +55,6 @@ interface Life {
   readonly met: number;
   readonly hunger: number;
   readonly energy: number;
-  readonly chores: number;
 }
 
 /** His day, off the save the game writes. */
@@ -63,7 +65,6 @@ async function life(page: Page): Promise<Life> {
       clock?: { day: number; minuteOfDay: number };
       met?: string[];
       needs?: { hunger: number; energy: number };
-      household?: { choresDone: number };
     };
     return {
       day: save.clock?.day ?? 0,
@@ -71,7 +72,6 @@ async function life(page: Page): Promise<Life> {
       met: save.met?.length ?? 0,
       hunger: save.needs?.hunger ?? 0,
       energy: save.needs?.energy ?? 0,
-      chores: save.household?.choresDone ?? 0,
     };
   });
 }
@@ -165,6 +165,22 @@ async function towardsAStranger(page: Page): Promise<void> {
   if (nearest !== undefined) await walkLeg(page, nearest, 5, 1.1);
 }
 
+/** Up to a way out of this place, and through it by its row in Go. */
+async function through(page: Page, portalId: string, arrives: string): Promise<void> {
+  const at = await page
+    .waitForFunction((id) => window.__roomatePerf?.portals?.[id], portalId, { timeout: 60_000 })
+    .then((found) => found.jsonValue());
+  if (at === undefined) throw new Error(`No way out called ${portalId}.`);
+  await expect(async () => {
+    await answerAnybody(page);
+    await walkLeg(page, at, 12, 1.2);
+    await takeWay(page, portalId, 4_000);
+  }).toPass({ timeout: 150_000 });
+  await expect(page.getByTestId('play-screen')).toHaveAttribute('data-place', arrives, {
+    timeout: 60_000,
+  });
+}
+
 /** Does one thing from what is around him: the main key's list, and its row. */
 async function doIt(page: Page, tag: string): Promise<void> {
   await expect(async () => {
@@ -229,17 +245,25 @@ for (const [met, which] of ['first', 'second', 'third'].entries()) {
   });
 }
 
-test('he washes up and is paid for it', async ({ page }, info) => {
+test('he takes a paid job, out on his own landing', async ({ page }, info) => {
   const errors = listen(page);
   await comeBack(page, info);
-  const before = { coins: await purse(page), chores: (await life(page)).chores };
-  await walk(page, [...THROUGH_TO_THE_KITCHEN, TO_THE_SINK]);
-  await doIt(page, 'Wash dishes');
-  await expect(page.getByTestId('action-running')).toBeVisible({ timeout: 60_000 });
-  await still(page, info, '5-washing-up');
-  await expect.poll(async () => purse(page), { timeout: 240_000 }).toBeGreaterThan(before.coins);
-  expect((await life(page)).chores).toBeGreaterThan(before.chores);
-  await still(page, info, '6-paid');
+  await through(page, 'flat-out', LANDING);
+  const before = await purse(page);
+  await page.getByTestId('phone-key').click();
+  await page.getByTestId('phone-place-flat').click();
+  await page.getByTestId('quick-work').click();
+  await page.getByTestId('take-sweep-the-landing').click({ timeout: 60_000 });
+  await expect(page.getByTestId('pay-slip')).toBeVisible({ timeout: 60_000 });
+  await still(page, info, '5-paid');
+  await page.getByTestId('slip-done').click();
+  await expect.poll(async () => purse(page), { timeout: 30_000 }).toBeGreaterThan(before);
+  /* Back out of the board and the phone, and in at his own door. */
+  await page.goBack();
+  await expect(page.getByTestId('home-screen')).toBeVisible({ timeout: 30_000 });
+  await page.goBack();
+  await expect(page.getByTestId('play-screen')).toBeVisible({ timeout: 60_000 });
+  await through(page, 'third-home', FLAT);
   await leave(page, info);
   expect(errors).toEqual([]);
 });

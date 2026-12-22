@@ -14,7 +14,7 @@ import { lieStage, seatOrigin } from './restFit.ts';
 
 const TALL = CAMERA_READABILITY.characterHeight;
 /** A middling sitter's hips, off his own origin: `seatSweep.test.ts` has the real ones. */
-const HIP = { over: 0.5, ahead: 0, aside: 0, thigh: 0.2 };
+const HIP = { over: 0.5, ahead: 0, aside: 0, thigh: 0.2, back: 0.25 };
 const NEAR_M = 0.3;
 
 const RESTS = Object.entries(INTERIORS).flatMap(([place, interior]) =>
@@ -53,7 +53,7 @@ describe('resting', () => {
         const off = Math.hypot(at.x - anchor.x, at.z - anchor.z);
         const over = at.y + HIP.over - anchor.surfaceY;
         if (off > NEAR_M) wrong.push(`${name}: hips ${off.toFixed(2)} m off`);
-        if (Math.abs(over - REST.sitHipOverSeatM) > 0.01)
+        if (Math.abs(over - (frame.hipOver ?? REST.sitHipOverSeatM)) > 0.01)
           wrong.push(`${name}: hips ${over.toFixed(2)} over`);
         continue;
       }

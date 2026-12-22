@@ -29,7 +29,14 @@ import {
   type AnimationClip,
 } from 'three';
 import { applyNormalisation, measureNormalisation } from '../normaliseCharacter.ts';
-import { AUTHORED_CLIP_DEFS, REST, isAuthoredClip } from '@roomate/content';
+import {
+  AUTHORED_CLIP_DEFS,
+  CHARACTERS,
+  REST,
+  SEAT_BODY_DEFAULT,
+  isAuthoredClip,
+  seatBody,
+} from '@roomate/content';
 import { tuckedPositions } from '../furLife.ts';
 import type { RestFrame } from '@roomate/sim';
 import { seatOrigin } from '../restFit.ts';
@@ -129,6 +136,8 @@ export async function loadBody(url: string): Promise<LoadedBody> {
   };
 
   const legs = findLegs((name) => scene.getObjectByName(name.replace(':', '')));
+  const who = CHARACTERS.find(({ model }) => model === url);
+  const { back: backReach } = who === undefined ? SEAT_BODY_DEFAULT : seatBody(who.id);
   const arms = findArms((name) => scene.getObjectByName(name.replace(':', '')));
   const at = (bone: Object3D | undefined): Vector3 =>
     bone?.getWorldPosition(new Vector3()) ?? new Vector3();
@@ -183,6 +192,7 @@ export async function loadBody(url: string): Promise<LoadedBody> {
           ahead: hip.z,
           aside: hip.x,
           thigh: at(legs[0]?.thigh).distanceTo(at(legs[0]?.shin)),
+          back: backReach,
         });
         root.position.set(origin.x, origin.y, origin.z);
         root.rotation.y = frame.facing;

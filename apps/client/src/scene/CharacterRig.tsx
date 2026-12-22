@@ -51,6 +51,7 @@ import {
   type CharacterBuild,
   STAGE_ROOM,
   type CharacterId,
+  seatBody,
 } from '@roomate/content';
 import {
   CHARACTER_HEIGHT_M,
@@ -728,6 +729,7 @@ function GlbRig({
           ahead: atBone.dot(facingAhead),
           aside: atBone.x * facingAhead.z - atBone.z * facingAhead.x,
           thigh: legs[0] === undefined ? 0.2 : boneLength(legs[0].thigh, legs[0].shin),
+          back: seatBody(characterId).back * root.getWorldScale(rigScale).y,
         };
         const was = sit.current.hip ?? drawn;
         sit.current.hip = {
@@ -735,6 +737,7 @@ function GlbRig({
           ahead: MathUtils.damp(was.ahead, drawn.ahead, 20, delta),
           aside: MathUtils.damp(was.aside, drawn.aside, 20, delta),
           thigh: drawn.thigh,
+          back: drawn.back,
         };
       } else {
         sit.current.hip = null;

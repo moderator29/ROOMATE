@@ -208,6 +208,37 @@ export const REST = {
     >,
     /** How far his knee joint passes the front edge: the calf and its fur behind it. */
     kneeClearM: 0.08,
+    /**
+     * How much of a seat's depth is behind his back: the backrest, and on
+     * the boucle sofa the scatter cushions he leans on. A kind not named has
+     * nothing to lean on. Read off the drawn furniture (`seatMeasure.test.ts`).
+     */
+    backShareOf: {
+      sofa: 0.595,
+      armchair: 0.175,
+      chair: 0.235,
+      'waiting-bench': 0.145,
+      'gate-seats': 0.16,
+      'park-bench': 0.26,
+      wheelchair: 0.28,
+    } as Readonly<Record<string, number>>,
+    backShareOfKit: { 'kit/luxe/rattan-sofa': 0.3 } as Readonly<Record<string, number>>,
+    /** Upholstery he sinks into: his hip bone over the cushion, denting it. */
+    hipOverSoftM: 0.09,
+    soft: ['sofa', 'armchair'] as readonly string[],
+    /**
+     * A seat cut for a raccoon, metres: his knee is under 0.35 off the floor
+     * and his thigh 0.2 long. `cushionM` and `depthM` (backrest to lip) are
+     * what to build to; nothing may pass the `most` values except the kinds
+     * meant to be high or long.
+     */
+    cut: {
+      cushionM: 0.3,
+      depthM: 0.35,
+      mostCushionM: 0.34,
+      mostDepthM: 0.4,
+      except: ['stool', 'bar-stool', 'lounger', 'exam-bed', 'deck-steps', 'wheelchair'],
+    },
   },
   /** The least gap between two raccoons sharing one piece of furniture. */
   seatGap: 0.8,

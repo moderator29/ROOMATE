@@ -87,7 +87,7 @@ async function movedIn(page: Page): Promise<void> {
   );
 }
 
-test('a brand new player: Play opens the flat', async ({ page }) => {
+test('a brand new player: Play asks who he is, then opens the flat', async ({ page }) => {
   test.setTimeout(170_000);
   const errors: string[] = [];
   watch(page, errors);
@@ -97,14 +97,14 @@ test('a brand new player: Play opens the flat', async ({ page }) => {
   await expect(page.getByTestId('boot-screen')).toBeVisible();
   await expect(page.getByTestId('title-screen')).toBeVisible({ timeout: 20_000 });
   /*
-   * Play opens the flat. Nothing stands in the doorway: no slideshow, no
-   * account prompt and no creator. The raccoon on the title screen is the
-   * one the player is, under its own name, until they say otherwise.
+   * Play asks one thing, who is moving in, and opens the flat: no
+   * slideshow and no account prompt. The first of them is already picked.
    */
   await throughTheDoor(page);
   await page.getByTestId('play-button').click();
+  await page.getByTestId('start-button').click({ timeout: 60_000 });
   await expect(page.getByTestId('flat-screen')).toBeVisible({ timeout: 60_000 });
-  await expect(page.getByTestId('flat-coach')).toContainText('Learn to move', { timeout: 60_000 });
+  await expect(page.getByTestId('flat-coach')).toContainText('Find your feet', { timeout: 60_000 });
 
   expect(errors, errors.join(' | ')).toEqual([]);
 });

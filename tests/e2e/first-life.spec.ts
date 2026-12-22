@@ -150,6 +150,21 @@ async function walk(page: Page, corners: readonly Where[]): Promise<void> {
   }
 }
 
+/** A few steps towards the nearest of them he has not met. */
+async function towardsAStranger(page: Page): Promise<void> {
+  const from = await where(page);
+  const strangers = await page.evaluate(() => {
+    const raw = window.localStorage.getItem('roomate.flat.v1');
+    const known = (JSON.parse(raw ?? '{}') as { met?: string[] }).met ?? [];
+    return Object.entries(window.__roomatePerf?.others ?? {})
+      .filter(([id]) => !known.includes(id))
+      .map(([, at]) => at);
+  });
+  const away = (at: Where): number => Math.hypot(at.x - from.x, at.z - from.z);
+  const [nearest] = strangers.sort((a, b) => away(a) - away(b));
+  if (nearest !== undefined) await walkLeg(page, nearest, 5, 1.1);
+}
+
 /** Does one thing from what is around him: the main key's list, and its row. */
 async function doIt(page: Page, tag: string): Promise<void> {
   await expect(async () => {
@@ -195,37 +210,24 @@ test('he says who he is, and is shown round in three cards', async ({ page }, in
   expect(errors).toEqual([]);
 });
 
-test('he says hello to all three', async ({ page }, info) => {
-  const errors = listen(page);
-  await comeBack(page, info);
-  const hello = page.getByTestId('greet-button');
-  for (let met = (await life(page)).met; met < 3; met += 1) {
+for (const [met, which] of ['first', 'second', 'third'].entries()) {
+  test(`he says his ${which} hello`, async ({ page }, info) => {
+    const errors = listen(page);
+    await comeBack(page, info);
+    const hello = page.getByTestId('greet-button');
     await expect(async () => {
       await answerAnybody(page);
-      if (!(await hello.isVisible())) {
-        const from = await where(page);
-        const strangers = await page.evaluate(() => {
-          const raw = window.localStorage.getItem('roomate.flat.v1');
-          const known = (JSON.parse(raw ?? '{}') as { met?: string[] }).met ?? [];
-          return Object.entries(window.__roomatePerf?.others ?? {})
-            .filter(([id]) => !known.includes(id))
-            .map(([, at]) => at);
-        });
-        const [nearest] = strangers.sort(
-          (a, b) => Math.hypot(a.x - from.x, a.z - from.z) - Math.hypot(b.x - from.x, b.z - from.z),
-        );
-        if (nearest !== undefined) await walkLeg(page, nearest, 5, 1.1);
-      }
+      if (!(await hello.isVisible())) await towardsAStranger(page);
       await hello.click({ timeout: 2_000 });
     }).toPass({ timeout: 240_000 });
-    await expect.poll(async () => (await life(page)).met, { timeout: 60_000 }).toBeGreaterThan(met);
-    await still(page, info, `4-hello-${String(met + 1)}`);
-  }
-  /* Everybody met: the story is offered, at home. */
-  await expect(page.getByTestId('story-offer')).toBeVisible({ timeout: 60_000 });
-  await leave(page, info);
-  expect(errors).toEqual([]);
-});
+    await expect.poll(async () => (await life(page)).met, { timeout: 60_000 }).toBe(met + 1);
+    await still(page, info, `4-hello-${which}`);
+    /* Everybody met: the story is offered, at home. */
+    if (met === 2) await expect(page.getByTestId('story-offer')).toBeVisible({ timeout: 60_000 });
+    await leave(page, info);
+    expect(errors).toEqual([]);
+  });
+}
 
 test('he washes up and is paid for it', async ({ page }, info) => {
   const errors = listen(page);

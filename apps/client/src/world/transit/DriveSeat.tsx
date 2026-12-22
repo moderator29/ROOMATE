@@ -57,7 +57,7 @@ import {
   type YieldWait,
 } from '@roomate/sim';
 import type { InputSource } from '../../input/useInput.ts';
-import { playerFacing } from '../../scene/cameraView.ts';
+import { driveView, playerFacing } from '../../scene/cameraView.ts';
 import { perfStats } from '../../perf/stats.ts';
 import { useDriving, type DrivableVehicle } from '../../state/driving.ts';
 import type { Ride } from '../../scene/LocalPlayer.tsx';
@@ -164,6 +164,14 @@ export function DriveSeat({
     lean.current = LEVEL;
     wait.current = NOT_WAITING;
   }, [vehicle.vehicleId, vehicle.x, vehicle.z, vehicle.facing]);
+
+  /* The camera takes the chase view for as long as he is in the seat. */
+  useEffect(() => {
+    driveView.active = true;
+    return () => {
+      driveView.active = false;
+    };
+  }, []);
 
   /* Anything but the hero car is got out of at once: no belt, no door to swing. */
   useEffect(() => {

@@ -38,6 +38,7 @@ import {
   CAMERA_STREET,
   CAMERA_VIEWS,
   CAMERA_ZOOM,
+  DRIVE_VIEW,
   ROOM_FRAME,
   INTERIOR_KIT,
   ZOOM_LEVEL,
@@ -71,7 +72,13 @@ import {
   restingIndex,
   streetFramingAt,
 } from './cameraLadder.ts';
-import { cameraView, playerFacing, setCameraLevel, topReachableIndex } from './cameraView.ts';
+import {
+  cameraView,
+  driveView,
+  playerFacing,
+  setCameraLevel,
+  topReachableIndex,
+} from './cameraView.ts';
 import { keepRoomInFrame, roomBoundsAt, roomFitScale, type RoomSpan } from './roomFrame.ts';
 import { useCameraDirector } from './cameraDirector.ts';
 import { roomShare } from './roomShare.ts';
@@ -248,6 +255,8 @@ export function CameraRig({
   const easedDistance = useRef<number | null>(null);
   /** The push-in while a chore runs, eased in and out. */
   const easedPush = useRef(1);
+  /** How far into the chase view the camera is, 0 on foot to 1 at the wheel. */
+  const chase = useRef(0);
   /** The last world-mark opacity written to the document. */
   const marks = useRef(1);
   /** How far in a small room has brought the camera, eased; null before the first frame. */
@@ -378,7 +387,19 @@ export function CameraRig({
       // camera: the stop still decides the framing and the clamps still have
       // the last word, so no view can put the lens inside a wall or lose the
       // raccoon off the end of the screen.
-      pitch = Math.min(Math.max(framing.pitch + view.pitchOffset, 4), 88);
+      /* At the wheel the view pulls back and tips down to a chase view, eased both ways. */
+      const chaseWanted = outdoors && driveView.active ? 1 : 0;
+      chase.current = reducedMotion
+        ? chaseWanted
+        : chase.current +
+          (chaseWanted - chase.current) * (1 - Math.exp((-delta * 1000) / DRIVE_VIEW.chaseEaseMs));
+      pitch = Math.min(
+        Math.max(
+          framing.pitch + view.pitchOffset + DRIVE_VIEW.chasePitchLiftDeg * chase.current,
+          4,
+        ),
+        88,
+      );
       /*
        * Indoors, a room smaller than the frame brings the camera in until it
        * fills it: a bedroom shot is the bedroom, not the building's outside
@@ -405,6 +426,8 @@ export function CameraRig({
           (fitWanted - fit.current) * (1 - Math.exp((-delta * 1000) / ROOM_FRAME.fitEaseMs));
       const fitted = framing.distance * easedPush.current * view.distanceScale * fit.current;
       framed = clampDistance(fitted, pitch, t[1], size.height, outdoors ? { fov } : null);
+      /* The chase arm is measured for a car, not for a raccoon's readable size. */
+      framed *= 1 + (DRIVE_VIEW.chaseDistanceScale - 1) * chase.current;
       /*
        * The low indoor camera: an arm from his chest, as long as the stop
        * asks, held under the ceiling and inside the flat. Blended into the
@@ -528,11 +551,17 @@ export function CameraRig({
        */
       const behind = (playerFacing.radians * 180) / Math.PI + 180;
       const facingAway = Math.abs(turnBetween(easedYaw.current, behind));
-      if (followYaw.current === null || facingAway <= CAMERA_STREET.followWithinDegrees) {
+      /* A car has no "walking towards the camera": back on the stick is the
+         brake, so the view stays behind the car all the way round a corner. */
+      if (
+        followYaw.current === null ||
+        driveView.active ||
+        facingAway <= CAMERA_STREET.followWithinDegrees
+      ) {
         followYaw.current = behind;
       }
       wantedYaw = followYaw.current;
-      yawEaseMs = CAMERA_STREET.yawEaseMs;
+      yawEaseMs = driveView.active ? DRIVE_VIEW.chaseYawEaseMs : CAMERA_STREET.yawEaseMs;
     }
     /*
      * Outdoors, a fixed bearing is a frame of wall as often as it is a

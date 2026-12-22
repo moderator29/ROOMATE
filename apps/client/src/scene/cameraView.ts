@@ -60,6 +60,13 @@ export const cameraView: CameraView = {
  */
 export const playerFacing = { radians: 0 };
 
+/**
+ * Whether the player is at the wheel. Written by the drive when he gets in
+ * and out; the rig eases to the chase view (`DRIVE_VIEW`) and back. A plain
+ * record for the same reason as `playerFacing`.
+ */
+export const driveView = { active: false };
+
 /** What the world can show the camera. Implemented by the world lane. */
 export interface WorldFrame {
   /**

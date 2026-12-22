@@ -599,6 +599,17 @@ export const DRIVE_VIEW = {
   /** Metres above the road the camera aims while driving. */
   aimHeightM: 1.1,
   /**
+   * The chase view. On foot the street camera sits a few metres behind a
+   * raccoon; behind a car that is a frame full of door. So while he drives
+   * the arm is this many times longer and tipped this much further down,
+   * eased in as he gets in and out again as he steps out, and the bearing
+   * comes round behind the car this quickly.
+   */
+  chaseDistanceScale: 2.2,
+  chasePitchLiftDeg: 7,
+  chaseEaseMs: 700,
+  chaseYawEaseMs: 420,
+  /**
    * How far below the sim's eye line the driver's own origin is put, in
    * metres.
    *

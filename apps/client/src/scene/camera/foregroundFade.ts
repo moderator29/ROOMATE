@@ -83,6 +83,16 @@ export function foregroundOpacity(
   return Math.min(ghosted, 1 - cleared * strength);
 }
 
+/** True when any part of a piece is nearer the lens than he is, along the line between them. */
+export function onLensSide(thing: Standing, eye: Vec3, focus: Vec3): boolean {
+  const dx = focus[0] - eye[0];
+  const dz = focus[2] - eye[2];
+  const span = Math.hypot(dx, dz);
+  if (span < 1e-3) return false;
+  const along = ((thing.x - eye[0]) * dx + (thing.z - eye[2]) * dz) / span;
+  return along - thing.reach < span;
+}
+
 interface Watched {
   readonly thing: Standing;
   readonly show: (opacity: number) => void;
@@ -125,10 +135,15 @@ export function stepForegroundFade(
   const ease = 1 - Math.exp((-delta * 1000) / CAMERA_FOREGROUND.easeMs);
   for (const entry of watched) {
     const ruled = foregroundOpacity(entry.thing, eye, focus, strength, sideSlope);
-    /* In use and in the way: he shows through it, and it stays a sofa. */
+    /*
+     * In use: never taken away. If any of it stands on the lens's side of
+     * him (a sofa seen from behind, with him on it) he shows through it.
+     */
     const wanted =
-      kept !== null && entry.thing.id === kept && !entry.thing.hung && ruled < 1
-        ? Math.max(ruled, CAMERA_FOREGROUND.inUse)
+      kept !== null && entry.thing.id === kept && !entry.thing.hung
+        ? onLensSide(entry.thing, eye, focus) && strength > 0
+          ? CAMERA_FOREGROUND.inUse
+          : 1
         : ruled;
     if (Math.abs(wanted - entry.shown) < 0.004) {
       if (entry.shown !== wanted && (wanted === 1 || wanted === 0)) {

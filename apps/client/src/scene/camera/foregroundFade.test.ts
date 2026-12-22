@@ -92,16 +92,30 @@ describe('the pass over the pieces', () => {
     expect(seen.at(-1)).toBe(1);
   });
 
-  it('never takes away the piece he is using: in the way, it only lets him show through', () => {
+  it('never takes away the piece he is using: on the lens side of him, he shows through it', () => {
     const seen: number[] = [];
-    const sofa = { reach: 1.1, top: 0.8, hung: false, id: 'sofa', x: 0.4, z: 3.0 };
+    /* A sofa he lies on, its back to the lens. */
+    const sofa = { reach: 1.1, top: 0.8, hung: false, id: 'sofa', x: 0.1, z: 0.3 };
     const stop = watchForeground(sofa, (opacity) => seen.push(opacity));
     keepForeground('sofa');
     for (let frame = 0; frame < 120; frame += 1) stepForegroundFade(EYE, FOCUS, 1, 0.05);
     expect(seen.at(-1)).toBeCloseTo(CAMERA_FOREGROUND.inUse, 2);
     keepForeground(null);
     for (let frame = 0; frame < 120; frame += 1) stepForegroundFade(EYE, FOCUS, 1, 0.05);
-    expect(seen.at(-1)).toBe(0);
+    expect(seen.at(-1)).toBe(1);
+    stop();
+  });
+
+  it('leaves the piece in use whole when all of it is beyond him', () => {
+    const seen: number[] = [];
+    const stop = watchForeground(
+      { reach: 0.4, top: 0.9, hung: false, id: 'basin', x: 0, z: -1.2 },
+      (opacity) => seen.push(opacity),
+    );
+    keepForeground('basin');
+    for (let frame = 0; frame < 20; frame += 1) stepForegroundFade(EYE, FOCUS, 1, 0.05);
+    expect(seen).toEqual([]);
+    keepForeground(null);
     stop();
   });
 });

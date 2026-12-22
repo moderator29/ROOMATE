@@ -30,7 +30,7 @@
 
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { Vector3, type Camera } from 'three';
+import { Box3, Vector3, type Camera, type Mesh, type Object3D, type SkinnedMesh } from 'three';
 import {
   CAMERA,
   CAMERA_FEEL,
@@ -79,7 +79,13 @@ import {
   restingIndex,
   streetFramingAt,
 } from './cameraLadder.ts';
-import { cameraView, playerFacing, setCameraLevel, topReachableIndex } from './cameraView.ts';
+import {
+  cameraView,
+  playerBody,
+  playerFacing,
+  setCameraLevel,
+  topReachableIndex,
+} from './cameraView.ts';
 import { keepRoomInFrame, roomBoundsAt, roomFitScale, type RoomSpan } from './roomFrame.ts';
 import { useCameraDirector } from './cameraDirector.ts';
 import { roomShare } from './roomShare.ts';
@@ -235,6 +241,94 @@ export function CameraRig({
   const { camera, size, gl } = useThree();
   /* The player's camera: while it runs, a body in its way may fade (`nearFade.ts`). */
   useEffect(() => registerPlayCamera(), []);
+  /*
+   * Behind `?debug=1` only: every skinned mesh in the scene, where it is and
+   * whether anything is hiding it. For a body that is in the game and not on
+   * screen: elsewhere, switched off up its parents, or see-through.
+   */
+  const scene = useThree((state) => state.scene);
+  useEffect(() => {
+    if (!debugEnabled()) return undefined;
+    const at = new Vector3();
+    const skins = (): unknown[] => {
+      const rows: unknown[] = [];
+      scene.traverse((child) => {
+        if (!(child as { isSkinnedMesh?: boolean }).isSkinnedMesh) return;
+        const mesh = child as Mesh;
+        const hiddenBy: string[] = [];
+        let owner = '';
+        for (let up: Object3D | null = mesh; up !== null; up = up.parent) {
+          if (!up.visible) hiddenBy.push(up.name || up.type);
+          if (up.name !== '' && up.parent !== null) owner = up.name;
+        }
+        mesh.getWorldPosition(at);
+        const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+        rows.push({
+          mesh: mesh.name,
+          owner,
+          at: [at.x, at.y, at.z].map((n) => Math.round(n * 100) / 100),
+          hiddenBy,
+          materials: materials.map((m) => ({
+            opacity: m.opacity,
+            transparent: m.transparent,
+            visible: m.visible,
+            clips: m.clippingPlanes?.length ?? 0,
+          })),
+        });
+      });
+      return rows;
+    };
+    /*
+     * The player's raccoon as it is really drawn: the skinned meshes standing
+     * where his body is, their posed bounds put through the camera. The
+     * rig's own `playerBox` is a box of the height a raccoon is meant to be;
+     * this is the one that would notice a body drawn at another size.
+     */
+    const box = new Box3();
+    const part = new Box3();
+    const point = new Vector3();
+    const drawn = (): { left: number; top: number; right: number; bottom: number } | null => {
+      box.makeEmpty();
+      scene.updateMatrixWorld();
+      scene.traverse((child) => {
+        if (!(child as { isSkinnedMesh?: boolean }).isSkinnedMesh) return;
+        const mesh = child as SkinnedMesh;
+        for (let up: Object3D | null = mesh; up !== null; up = up.parent) if (!up.visible) return;
+        mesh.computeBoundingBox();
+        part.copy(mesh.boundingBox ?? part.makeEmpty()).applyMatrix4(mesh.matrixWorld);
+        part.getCenter(point);
+        if (Math.hypot(point.x - playerBody.x, point.z - playerBody.z) < 0.7) box.union(part);
+      });
+      if (box.isEmpty()) return null;
+      const out = { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity };
+      for (let i = 0; i < 8; i += 1) {
+        point
+          .set(
+            i & 1 ? box.max.x : box.min.x,
+            i & 2 ? box.max.y : box.min.y,
+            i & 4 ? box.max.z : box.min.z,
+          )
+          .project(camera);
+        const px = (point.x * 0.5 + 0.5) * window.innerWidth;
+        const py = (-point.y * 0.5 + 0.5) * window.innerHeight;
+        out.left = Math.min(out.left, px);
+        out.right = Math.max(out.right, px);
+        out.top = Math.min(out.top, py);
+        out.bottom = Math.max(out.bottom, py);
+      }
+      return { ...out, metres: Math.round((box.max.y - box.min.y) * 100) / 100 } as typeof out;
+    };
+    const host = window as unknown as {
+      __roomateSkins?: typeof skins;
+      __roomateDrawnBox?: typeof drawn;
+    };
+    host.__roomateSkins = skins;
+    host.__roomateDrawnBox = drawn;
+    return () => {
+      if (host.__roomateSkins === skins) delete host.__roomateSkins;
+      if (host.__roomateDrawnBox === drawn) delete host.__roomateDrawnBox;
+    };
+  }, [scene, camera]);
   const look = useRef(new Vector3(target[0], target[1], target[2]));
   const desired = useRef(new Vector3());
   /** The lens's own offset from its aim, this frame, for the facade check. */
@@ -283,6 +377,12 @@ export function CameraRig({
         pad.reset();
       }),
     [pad],
+  );
+  /** The body's write count last frame, and the point watched this frame (reused). */
+  const bodyStamp = useRef(playerBody.stamp);
+  const watched = useMemo<[number, number, number]>(
+    () => [target[0], target[1], target[2]],
+    [target],
   );
   /** How long he has been walking, in milliseconds, so a turn eases back behind him. */
   const walkingMs = useRef(0);
@@ -355,7 +455,30 @@ export function CameraRig({
 
   useFrame((_, delta) => {
     const aspect = size.width / size.height;
-    const t = targetRef?.current ?? target;
+    const given = targetRef?.current ?? target;
+    /*
+     * Watch the body, not the mover: an action settles him onto a seat or a
+     * bed a step from where he stood, and the lens goes with him. Only while
+     * his body is being written this frame, and only near the target the
+     * scene gave, so a scene with no player, or one framing something else,
+     * keeps its own aim. The aim itself is eased below, so sitting down and
+     * standing up are a glide.
+     */
+    const bodyLive = !manual && playerBody.stamp !== bodyStamp.current;
+    bodyStamp.current = playerBody.stamp;
+    if (
+      bodyLive &&
+      Math.hypot(playerBody.x - given[0], playerBody.z - given[2]) < CAMERA_FEEL.bodyFollowWithin
+    ) {
+      watched[0] = playerBody.x;
+      watched[1] = given[1];
+      watched[2] = playerBody.z;
+    } else {
+      watched[0] = given[0];
+      watched[1] = given[1];
+      watched[2] = given[2];
+    }
+    const t = watched;
 
     // A caller naming close or wide is commanding a stop: the player's own
     // position follows it, and they can pinch away from it afterwards.

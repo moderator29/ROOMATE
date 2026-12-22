@@ -288,6 +288,12 @@ export const ROOM_FRAME = {
 
 export const CAMERA_FEEL = {
   /**
+   * The camera watches his drawn body rather than the mover while the two
+   * are within this of each other, in metres: a seat or a bed is a step
+   * away, never a room away.
+   */
+  bodyFollowWithin: 2.5,
+  /**
    * Wheel and trackpad sensitivity, in ladder levels per pixel of `deltaY`.
    * A notch of a mouse wheel is about 120 pixels, so it moves roughly a
    * third of a level: four notches climb from the flat to the building. A

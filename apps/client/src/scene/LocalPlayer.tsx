@@ -18,7 +18,7 @@ import { reportCharacters, useCharacterSource } from '../world/presence/characte
 import { vehicleFootprints } from '../world/presence/vehicleFootprints.ts';
 import type { InputSource } from '../input/useInput.ts';
 import { debugEnabled, perfStats } from '../perf/stats.ts';
-import { playerFacing } from './cameraView.ts';
+import { playerBody, playerFacing } from './cameraView.ts';
 import type { AnimHint } from '@roomate/content';
 import type { Gesture, RestFrame } from '@roomate/sim';
 import { cancelKnock, stepKnock } from '../game/playerKnock.ts';
@@ -262,6 +262,9 @@ export function LocalPlayer({
     motion.current.held = held;
     /* His mouth moves with his voice, and he looks at whoever talks to him. */
     FLAT_CAST.act(LOCAL_SPEAKER, motion.current, nowSeconds());
+    playerBody.x = body.x;
+    playerBody.z = body.z;
+    playerBody.stamp += 1;
     perfStats.bodyX = body.x;
     perfStats.bodyY = body.y;
     perfStats.bodyZ = body.z;

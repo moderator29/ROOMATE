@@ -28,7 +28,13 @@
  * stay in `packages/content`.
  */
 
-import { buyItem, type Holdings, type PurchaseDone, type WalletClock } from '@roomate/sim';
+import {
+  buyItem,
+  scaledPriceMinor,
+  type Holdings,
+  type PurchaseDone,
+  type WalletClock,
+} from '@roomate/sim';
 
 /**
  * What a venue is, in one word, for its sign and its silhouette.
@@ -162,8 +168,7 @@ export function minutesUntilOpen(venue: VenueDef, minuteOfDay: number): number {
  * never below one Coin, so nothing is ever free by rounding.
  */
 export function priceAtVenue(venue: VenueDef, basePriceMinor: number): number {
-  const scaled = basePriceMinor * venue.priceMultiplier;
-  return Math.max(100, Math.round(scaled / 100) * 100);
+  return scaledPriceMinor(basePriceMinor, venue.priceMultiplier);
 }
 
 /** The venue's own stock line for an item, or null when it is not on sale. */

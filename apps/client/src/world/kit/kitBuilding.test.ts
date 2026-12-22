@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { Box3, Vector3 } from 'three';
-import { DISTRICT_KITS, MARKET_ROW_KIT } from '@roomate/content';
-import { MARKET_ROW_LAYOUT } from '../marketRowLayout.ts';
+import { DISTRICT_KITS, KERB, MARKET_ROW_KIT } from '@roomate/content';
+import { HOME_ON_STREET, MARKET_ROW_LAYOUT } from '../marketRowLayout.ts';
 import {
   addKitBuilding,
   KIT_KEYS,
@@ -29,6 +29,8 @@ function built(plot: KitPlot, full: boolean): { triangles: number; box: Box3 } {
       expect(Number.isFinite(position.array[i])).toBe(true);
     }
     triangles += position.count / 3;
+    /* Light lying on the pavement is not the building. */
+    if (key === 'spill') continue;
     geometry.computeBoundingBox();
     if (geometry.boundingBox !== null) box.union(geometry.boundingBox);
   }
@@ -73,6 +75,24 @@ describe('the district kit on Market Row', () => {
       const far = built(plot, false).triangles;
       expect(near).toBeLessThan(14_000);
       expect(far).toBeLessThan(near * 0.35);
+    }
+  });
+
+  it('throws light from Number 14’s lit windows onto the pavement, on top of the paving and short of the kerb', () => {
+    const home = HOME_ON_STREET;
+    const plot = plan.plots.find(({ id }) => id === home?.id);
+    if (home === null || plot === undefined) throw new Error('nobody lives here');
+    const batches = kitBatches();
+    addKitBuilding(batches, plot, MARKET_ROW_KIT, true);
+    const spill = batches.spill.build();
+    const position = spill?.getAttribute('position');
+    if (position === undefined) throw new Error('every window on the street is dark');
+    expect(position.count / 3).toBeGreaterThan(30);
+    for (let i = 0; i < position.count; i += 1) {
+      expect(position.getY(i)).toBeGreaterThan(KERB.height);
+      expect(position.getY(i)).toBeLessThan(KERB.height + 0.03);
+      expect(position.getZ(i)).toBeLessThan(19.45);
+      expect(position.getZ(i)).toBeGreaterThan(home.z);
     }
   });
 

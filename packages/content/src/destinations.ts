@@ -211,7 +211,7 @@ export const DESTINATIONS: readonly DestinationEntry[] = [
     mark: 'district',
     prominence: 'landmark',
     hours: 'always',
-    activities: [],
+    activities: ['Walk round the lake', 'Watch the ducks'],
     keywords: ['district', 'park', 'lake'],
   },
   ...LAID_OUT_DISTRICTS,

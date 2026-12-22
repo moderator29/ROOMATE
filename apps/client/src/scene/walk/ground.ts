@@ -11,6 +11,7 @@
 import { createContext, useContext } from 'react';
 import { GAIT_FEEL } from '@roomate/content';
 import type { GroundHeight } from '@roomate/world';
+import { PlaceWatch } from './placed.ts';
 
 export const FLAT: GroundHeight = () => 0;
 
@@ -29,12 +30,11 @@ export interface Stand {
   wanted: number;
   /** Seconds into a hop, or past the end of one. */
   hop: number;
-  x: number;
-  z: number;
+  readonly watch: PlaceWatch;
 }
 
 export function createStand(): Stand {
-  return { y: 0, level: 0, rising: 0, wanted: 0, hop: Infinity, x: Number.NaN, z: 0 };
+  return { y: 0, level: 0, rising: 0, wanted: 0, hop: Infinity, watch: new PlaceWatch() };
 }
 
 interface Walking {
@@ -47,10 +47,7 @@ interface Walking {
 /** One frame of his body over the ground; answers `stand.y`. */
 export function stepStand(stand: Stand, he: Walking, ground: GroundHeight, delta: number): number {
   const feel = GAIT_FEEL.kerb;
-  const placed = Number.isNaN(stand.x) || Math.hypot(he.x - stand.x, he.z - stand.z) > feel.placedM;
-  stand.x = he.x;
-  stand.z = he.z;
-  if (placed) {
+  if (stand.watch.step(he.x, he.z, delta)) {
     stand.level = stand.wanted = stand.y = ground(he.x, he.z);
     stand.rising = 0;
     stand.hop = Infinity;

@@ -60,22 +60,26 @@ describe('pushing at a wall', () => {
 });
 
 describe('a floor that carries him', () => {
-  it('takes his planted feet with it: he does not step to keep up', async () => {
-    const he = await walker('boss', { floorSpeed: 1.5 });
-    const frames = he.walk(() => STILL, 3);
-    for (const frame of frames) {
-      expect(frame.clip).toBe('idle');
-      expect(frame.planted).toEqual([true, true]);
-    }
-    /* Each foot stays where it is under him, to the millimetre. */
-    const first = frames[0] as WalkFrame;
-    const last = frames[frames.length - 1] as WalkFrame;
-    for (const foot of [0, 1] as const) {
-      expect(last.balls[foot].x - last.x).toBeCloseTo(first.balls[foot].x - first.x, 3);
-      expect(last.balls[foot].z - last.z).toBeCloseTo(first.balls[foot].z - first.z, 3);
-    }
-    expect(he.rig.gait.moving).toBe(false);
-  });
+  /* A travelator, and a train at full speed. */
+  it.each([1.5, 20])(
+    'takes his planted feet with it at %s m/s: he does not step to keep up',
+    async (floorSpeed) => {
+      const he = await walker('boss', { floorSpeed });
+      const frames = he.walk(() => STILL, 3);
+      for (const frame of frames) {
+        expect(frame.clip).toBe('idle');
+        expect(frame.planted).toEqual([true, true]);
+      }
+      /* Each foot stays where it is under him, to the millimetre. */
+      const first = frames[0] as WalkFrame;
+      const last = frames[frames.length - 1] as WalkFrame;
+      for (const foot of [0, 1] as const) {
+        expect(last.balls[foot].x - last.x).toBeCloseTo(first.balls[foot].x - first.x, 3);
+        expect(last.balls[foot].z - last.z).toBeCloseTo(first.balls[foot].z - first.z, 3);
+      }
+      expect(he.rig.gait.moving).toBe(false);
+    },
+  );
 });
 
 describe('stopping', () => {

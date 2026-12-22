@@ -4454,3 +4454,14 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **Counters on Market Row serve from the shopfront line** so that a walking lane of 1.48 m stays open. Order of work on the crowd: bodies, then the limits and the lane, then city life.
 - **The courtesy car may have an open sunroof** with his ears in the snow.
 - **Shaders on Market Row: 130 after this merge, over the limit of 127.** The limit stays; the speed lane brings it back.
+- **Put, not walked** (`walk/placed.ts`): further in one frame than a run would take him, and not the way he was already being carried, and his planted feet, lean and ground height all start afresh. On a frame slower than 1/20 s his feet go by the clip, since a planted foot falls further behind than a leg is long.
+- **A tail joined to his side has less room on that side** (`tailRoom.ts`), measured on each model by how much of its volume the swing keeps. Easing the swing along the fur was tried and dropped: it caved the Boss's tail in.
+- **A ground shadow is darker than any floor**: the flat's shadow green was a light patch on a dark carpet.
+
+## 22 December 2026: paws and everyday things (lane `d22-everyday`)
+
+- **The finger joints are one system for every hand**, held or empty (`pawJoints.ts`, `pawFit.ts`). Why: two systems curling the same fingers fight.
+- **Arms are solved without the build's stretch** (`evenly.ts`), then drawn with it. Why: a stretched arm changes length as it turns, and paws landed 2 to 5 cm off what they were sent to.
+- **A thing worked by a thumb has no clip** (`Motion.led`): whoever runs the action says where the working end goes, and arm, wrist and fingers follow on every body. He leans from the hips when it is past his reach.
+- **A knife lies under the palm and runs across him**, never fisted and never straight ahead. Why: a fist folds the wrist past 100 degrees.
+- **The inside of his skin and sleeves is drawn in shade** (`FUR_LIFE.insideShade`). Why: a gaping hem read as a torn flap.

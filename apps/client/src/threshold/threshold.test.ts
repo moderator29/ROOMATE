@@ -1,12 +1,18 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
+  AIRPORT,
+  HOME_FLOOR,
   HOME_UNIT,
+  SECOND_CITY,
   SEED_DISTRICT,
   THRESHOLD_PICTURE,
   THRESHOLDS,
   thresholdOf,
+  THRESHOLD_VISITOR,
   thresholdPicture,
+  visitorOn,
+  visitorPicture,
   type ThresholdId,
 } from '@roomate/content';
 
@@ -19,6 +25,23 @@ describe('the doors a wait stands behind', () => {
       const file = PUBLIC + thresholdPicture(id, shape);
       expect(existsSync(file)).toBe(true);
       expect(statSync(file).size).toBeLessThan(120 * 1024);
+    }
+    for (const visitor of THRESHOLDS[id].visitors) {
+      const file = PUBLIC + visitorPicture(id, visitor);
+      expect(existsSync(file)).toBe(true);
+      expect(statSync(file).size).toBeLessThan(20 * 1024);
+    }
+  });
+
+  it.each(IDS)('%s shows every joke it has within a week, its own among them', (id) => {
+    const seen = new Set(Array.from({ length: 7 }, (_, day) => visitorOn(id, 20_000 + day)));
+    expect(seen).toEqual(new Set([null, ...THRESHOLDS[id].visitors]));
+  });
+
+  it('keeps the changing patch clear of every opening, so no leaf can cut it', () => {
+    for (const id of IDS) {
+      const { y, height } = THRESHOLDS[id].opening;
+      expect(THRESHOLD_VISITOR.y).toBeGreaterThanOrEqual(y + height);
     }
   });
 
@@ -35,7 +58,11 @@ describe('the doors a wait stands behind', () => {
   it('knows home and the street, and says so when a place has none', () => {
     expect(thresholdOf(HOME_UNIT)).toBe('home');
     expect(thresholdOf(SEED_DISTRICT)).toBe('street');
-    expect(thresholdOf('nowhere/at/all')).toBeNull();
+    expect(thresholdOf(AIRPORT)).toBe('airport');
+    expect(thresholdOf(SECOND_CITY)).toBe('coast');
+    /* Inside the Row's address, but a landing, not the street. */
+    expect(thresholdOf(HOME_FLOOR)).toBe('hall');
+    expect(thresholdOf('nowhere/at/all')).toBe('hall');
   });
 
   it('is asked for in index.html by the name the first screen uses', () => {

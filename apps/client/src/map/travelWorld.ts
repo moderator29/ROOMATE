@@ -8,7 +8,7 @@
  * and the one place that knows which places the renderer can actually mount.
  */
 
-import { INTERIORS, SEED_DISTRICT, TOWER_QUAY, TRAVEL_LANDING } from '@roomate/content';
+import { INTERIORS, SEED_DISTRICT, THE_GREEN, TOWER_QUAY, TRAVEL_LANDING } from '@roomate/content';
 import { travelTarget, type PlaceFacts, type TravelTarget } from '@roomate/sim';
 import { ancestryOf, clearLanding, type PlaceNode } from '@roomate/world';
 import { marketRowObstacles } from '../world/marketRowSolid.ts';
@@ -25,6 +25,7 @@ export const DRAWABLE: readonly string[] = [
   ...Object.keys(INTERIORS),
   SEED_DISTRICT,
   ...(REGISTRY.places.get(TOWER_QUAY)?.status === 'open' ? [TOWER_QUAY] : []),
+  THE_GREEN,
 ];
 
 /**

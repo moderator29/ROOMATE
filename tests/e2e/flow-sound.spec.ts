@@ -56,12 +56,6 @@ async function probe(page: Page): Promise<Probe> {
   return value as Probe;
 }
 
-function upright(page: Page): boolean {
-  const viewport = page.viewportSize();
-  if (!viewport) throw new Error('This spec needs a fixed viewport.');
-  return viewport.height > viewport.width;
-}
-
 /**
  * Start at the title, press Play, and land in the flat with the audio
  * unlocked — then step across to a screen *without reloading*, because a
@@ -134,7 +128,6 @@ test.describe('the flows outside the flat are audible', () => {
   test.setTimeout(240_000);
 
   test('the kitchen is heard at every step of the food loop', async ({ page }) => {
-    test.skip(upright(page), 'The rotate card is over every screen on an upright phone.');
     const errors = await openUnlocked(page, '#larder');
     await expect(page.getByTestId('larder-screen')).toBeVisible({ timeout: 30_000 });
     await shopAndStore(page);
@@ -153,16 +146,14 @@ test.describe('the flows outside the flat are audible', () => {
     const start = page.getByTestId('cook-pot-of-plenty');
     await expect(start).toBeEnabled({ timeout: 10_000 });
     await start.click();
-    await expect(page.getByTestId('cook-sheet')).toBeVisible();
-    await heard(page, 'kettle');
-    await expect(page.getByTestId('cook-status')).toContainText(/pot of plenty/i, {
-      timeout: 20_000,
-    });
+    await page.getByTestId('cooking-start').click({ timeout: 90_000 });
+    await heard(page, 'griddleSizzle');
 
-    // And it is not left simmering behind a closed sheet.
-    await page.getByTestId('cook-close').click();
+    // And it is not left sizzling once he has walked out.
+    await page.getByTestId('cooking-pause').click();
+    await page.getByTestId('cooking-leave').click();
     await expect
-      .poll(async () => (await probe(page)).playing.includes('kettle'), { timeout: 10_000 })
+      .poll(async () => (await probe(page)).playing.includes('griddleSizzle'), { timeout: 10_000 })
       .toBe(false);
 
     // A bowl eaten is crockery: `VERB_SOUND.eat`, the cooker's own voice.
@@ -176,7 +167,6 @@ test.describe('the flows outside the flat are audible', () => {
   });
 
   test('the Larder photographed at every playing size', async ({ page }, info) => {
-    test.skip(upright(page), 'The rotate card is over every screen on an upright phone.');
     const errors = await openUnlocked(page, '#larder');
     await expect(page.getByTestId('larder-screen')).toBeVisible({ timeout: 30_000 });
     await shopAndStore(page);
@@ -190,10 +180,8 @@ test.describe('the flows outside the flat are audible', () => {
     const start = page.getByTestId('cook-pot-of-plenty');
     await expect(start).toBeEnabled({ timeout: 10_000 });
     await start.click();
-    await expect(page.getByTestId('cook-sheet')).toBeVisible();
-    await expect(page.getByTestId('cook-pot')).toBeVisible();
-    /* The sheet slides in; photographing it halfway shows a sheet that is
-       half transparent and a pot nobody can read. */
+    await expect(page.getByTestId('cooking-start')).toBeVisible({ timeout: 90_000 });
+    /* The kitchen fades in; halfway it is a photograph of nothing much. */
     await page.waitForTimeout(600);
     await page.screenshot({ path: `${OUT}/cooking-${info.project.name}.png` });
 

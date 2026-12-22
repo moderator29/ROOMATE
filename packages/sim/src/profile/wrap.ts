@@ -14,7 +14,7 @@
 import { biggestSpend, ledgerForDay, totals, type Totals } from '../economy/history.js';
 import type { Txn } from '../economy/wallet.js';
 import { RENT_WARNING_DAYS } from '@roomate/content';
-import { levelBar, type Progress, type Streak } from './progress.js';
+import { levelBar, type Nights, type Progress } from './progress.js';
 
 /** How the day went, in one word. The card's colour comes from this. */
 export type DayMood = 'good' | 'steady' | 'tight';
@@ -28,7 +28,7 @@ export type WrapLine =
   | { readonly kind: 'biggest'; readonly amountMinor: number; readonly note: string }
   | { readonly kind: 'chores'; readonly count: number }
   | { readonly kind: 'friends'; readonly count: number }
-  | { readonly kind: 'streak'; readonly days: number }
+  | { readonly kind: 'nights'; readonly days: number }
   | { readonly kind: 'level'; readonly level: number }
   | { readonly kind: 'rent-near'; readonly days: number; readonly amountMinor: number }
   | { readonly kind: 'rent-today'; readonly amountMinor: number }
@@ -46,7 +46,7 @@ export interface DayFacts {
   readonly progress: Progress;
   /** True when a level was crossed today, from `addXp`'s own answer. */
   readonly levelledUp?: boolean;
-  readonly streak: Streak;
+  readonly nights: Nights;
   /** The next rent, and how many days until it is taken. */
   readonly rentMinor: number;
   readonly rentInDays: number;
@@ -92,7 +92,7 @@ export function wrapDay(facts: DayFacts): DayWrap {
   // now buys says whether today was that day.
   const level = levelBar(facts.progress.xp).level;
   if (facts.levelledUp === true) lines.push({ kind: 'level', level });
-  if (facts.streak.days > 1) lines.push({ kind: 'streak', days: facts.streak.days });
+  if (facts.nights.count > 1) lines.push({ kind: 'nights', days: facts.nights.count });
 
   if (facts.rentInDays <= RENT_WARNING_DAYS && facts.rentMinor > 0) {
     if (facts.balanceMinor < facts.rentMinor) {

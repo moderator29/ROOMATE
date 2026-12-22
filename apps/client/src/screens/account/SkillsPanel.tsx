@@ -1,7 +1,7 @@
 /**
- * The skills line in the profile: what the player has practised at the gym,
- * the courts, the lanes, the arcade and the drop zone, and how far into the
- * next level each one is. Read straight off `state/activity.ts`, which only
+ * The skills line in the profile: what the player has practised, which today
+ * is the skydive alone (`ACTIVITY_DESKS`), and how far into the next level
+ * each one is. Read straight off `state/activity.ts`, which only
  * adds practice once a session was really collected.
  */
 

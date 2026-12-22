@@ -89,7 +89,9 @@ Priority B, connected lifestyle systems:
   - [x] One payer for a day: the device stands down when the room pays (`tools/net/oneDayBonus.test.ts`)
   - [x] Sending Coin refused on the server unless `PURSE_SEND_COIN=1` (`placeRoom.test.ts`, `defaults.test.ts`)
   - [x] `outer` slot on the wire, claimed and saved (`outerSlot.test.ts`); commerce adds it to the catalogue
-  - [ ] The room is told its place (`flat-3b`, `loft-3b`), and its walls come from that place
+  - [x] Two-guest Coin test, send and gift; gifts behind `PURSE_SEND_COIN` too (`twoGuests.test.ts`)
+  - [x] One payer for a chore, whichever switches are on (`tools/net/oneChoreWage.test.ts`)
+  - [x] A claim nobody answered is a no; a late yes is handed back (`net/holds.ts`)
   - [ ] Build the action contract's first step: the `phase` message, three new phases, their timeouts, behind `ROOM_SERVER_ACTIONS` (off); waits for clip lengths in content
   - [ ] The room is told its place and builds its floor from it (`place-ties.md` rows 1, 3, 4, 5, 9); waits for world's new id
   - [ ] Placed furniture saved with the home; outfit and profile presets on the server; what a player sees after a restart, measured

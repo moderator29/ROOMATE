@@ -3246,7 +3246,13 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     if (requestId !== undefined) {
       // This press may have gone through before, here or in a room that is gone.
       const past = await this.#pastTransfer(fromPurse, transferId);
-      if (past === null || (past !== undefined && past.id !== giftId)) {
+      const paidTo = this.#purseIds.get(toId)?.toLowerCase();
+      const other =
+        past !== null &&
+        past !== undefined &&
+        (past.id !== giftId || (paidTo ?? past.to) !== past.to);
+      // Unreadable, or this id was a different gift or for somebody else.
+      if (past === null || other) {
         this.#refuse(client, 'gift', 'failed');
         return;
       }

@@ -294,6 +294,26 @@ describe.each([SEND, GIFT])('$name between two guests', (way) => {
 });
 
 describe('one press used for two different things', () => {
+  it('is refused for a gift to somebody else: it was for Bo, not for Cy', async () => {
+    const pair = await together();
+    GIFT.press(pair, 'press-0001');
+    await until('the gift is answered', () => GIFT.answers(pair).length === 1);
+    await apart(pair);
+    const cy = await purse.openGuest();
+    const flat = await openFlat();
+    const at = { x: 6.4, z: 1.9 };
+    const a = await walkIn(test.endpoint, flat, 'Ada', at, { guest: ada });
+    const b = await walkIn(test.endpoint, flat, 'Cy', at, { guest: cy });
+    const withCy = { a, b };
+    await until('both are in', () => Object.keys(playersSeenBy(a)).length === 2);
+    GIFT.press(withCy, 'press-0001');
+    await until('it is answered', () => GIFT.answers(withCy).length === 1);
+    expect(GIFT.answers(withCy)).toEqual(['failed']);
+    expect((await purse.view(cy.playerId)).balanceMinor).toBe(PURSE.start);
+    expect(await gained()).toEqual(ONCE);
+    await apart(withCy);
+  }, 30_000);
+
   it('is refused: the first send stands and the second moves nothing', async () => {
     const pair = await together();
     SEND.press(pair, 'press-0001');

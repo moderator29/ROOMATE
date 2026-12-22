@@ -37,3 +37,34 @@
     height: 128px;
   }
 }
+
+/* The `drive-map` slot, as drawn at `75536201`. */
+.driveSlot {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--safe-top) + 96px);
+  left: calc(var(--safe-left) + 12px);
+  width: 144px;
+  height: 192px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--rm-surface);
+  box-shadow: var(--rm-e-3);
+}
+
+@media (orientation: landscape) and (max-height: 560px) {
+  .driveSlot {
+    top: calc(var(--safe-top) + 52px);
+    right: calc(var(--safe-right) + 12px);
+    left: auto;
+    width: 128px;
+    height: 176px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 370px) {
+  .driveSlot {
+    width: 100px;
+    height: 148px;
+  }
+}

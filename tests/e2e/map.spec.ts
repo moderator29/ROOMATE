@@ -205,6 +205,8 @@ test('go here: confirm, pay only on setting off, travel, arrive inside', async (
   await settle(page);
   await shoot(page, `go-confirm-${size}`);
   /* "Confirm and go" spends: it is the screen's one gold key. */
+  /* On a side sheet it lands under the pointer that pressed Go: read it at rest, not hovered. */
+  await page.mouse.move(viewport.width / 2, viewport.height / 2);
   await expect(page.getByTestId('go-confirm')).toHaveCSS('background-color', 'rgb(255, 192, 46)');
   expect(await purseOf(page)).toBe(54_000);
 

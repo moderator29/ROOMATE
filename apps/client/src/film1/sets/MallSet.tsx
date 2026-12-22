@@ -202,7 +202,7 @@ const SHOTS: readonly Shot[] = [
   /* The reveal: he got here first. */
   close('freeloader', 5.2, 6.4, -0.3, 34),
   close('gymbro', 6.4, 7.0, 0.2),
-  close('billpayer', 7.0, 10.2, -0.25),
+  close('billpayer', 7.0, 10.2, 0.25),
   close('boss', 10.2, 12.8, 0.3, 32),
   /* The sheet comes in; the crew on the left of the frame, waiting on the till. */
   {
@@ -348,6 +348,14 @@ export function MallSet(): React.JSX.Element {
     inventory: emptyInventory(),
   }));
   const marks = useSheetThumb(s, open);
+  /* The till is a two-hander: the faces behind the sheet are dimmed less than in the game. */
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    root.style.setProperty('--c-overlay', 'rgb(10 12 18 / 0.22)');
+    return () => {
+      root.style.removeProperty('--c-overlay');
+    };
+  }, []);
   return (
     <div style={{ position: 'absolute', inset: 0 }}>
       <FilmStage shots={SHOTS} tone="neutral" exposure={1.0} far={600} seconds={filmSeconds}>

@@ -9,7 +9,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { AnimationMixer, Quaternion, Vector3, type Object3D } from 'three';
+import { AnimationMixer, Quaternion, type Object3D, type Vector3 } from 'three';
 import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import {
   AUTHORED_CLIP_DEFS,

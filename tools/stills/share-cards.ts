@@ -41,13 +41,13 @@ function card({ says, ground, dark, art }: Drawing): string {
 /** The hero as the page opens on it: good morning, what happened, what you are moving into, and the key. */
 function home(): string {
   return `<style>
-    .card.home .street { width: 1200px; top: -4px; }
-    .card.home .words { left: 50%; top: 14px; width: 800px; transform: translateX(-50%); text-align: center; }
+    .card.home .street { width: 1200px; top: 0; }
+    .card.home .words { left: 50.7%; top: 40px; width: 800px; transform: translateX(-50%); text-align: center; }
     .card.home .words > * { position: static; display: block; white-space: nowrap; }
     .card.home .hello, .card.home .what { font-weight: 850; font-stretch: var(--site-wide); letter-spacing: -.05em; line-height: .92; }
-    .card.home .hello { font-size: 50px; }
-    .card.home .what { font-size: 72px; white-space: pre; }
-    .card.home .pitch { margin-top: 9px; font-size: 37px; font-weight: 800; letter-spacing: -.02em; }
+    .card.home .hello { font-size: 45px; }
+    .card.home .what { font-size: 63px; white-space: pre; }
+    .card.home .pitch { margin-top: 6px; font-size: 32px; font-weight: 800; letter-spacing: -.02em; line-height: 1.06; white-space: pre; }
     .card.home .key { left: 44px; bottom: 40px; padding: 20px 32px 23px; border-radius: 18px; background: var(--site-gold);
       color: var(--site-on-gold); font-size: 37px; font-weight: 800; font-stretch: var(--site-wide); letter-spacing: -.035em; line-height: 1; }
   </style>${card({
@@ -58,7 +58,9 @@ function home(): string {
       <div class="words"><span class="hello">${HERO.greeting.join(' ')}</span><span class="what">${[
         HERO.title.slice(0, 2).join(' '),
         HERO.title.slice(2).join(' '),
-      ].join('\n')}</span><span class="pitch">${HERO.pitch.join(' ')}</span></div>
+      ].join(
+        '\n',
+      )}</span><span class="pitch">${[HERO.pitch.slice(0, 2).join(' '), HERO.pitch[2]].join('\n')}</span></div>
       <div class="key">${HERO.play}</div>`,
   }).replace('class="card"', 'class="card home"')}`;
 }

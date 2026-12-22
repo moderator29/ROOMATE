@@ -53,4 +53,17 @@ describe('a model fading in', () => {
     });
     expect(mesh.material).toBe(later);
   });
+
+  it('keeps the shader each material was given', () => {
+    const material = new MeshStandardMaterial();
+    material.onBeforeCompile = (shader) => {
+      shader.fragmentShader = 'fur';
+    };
+    material.customProgramCacheKey = () => 'fur';
+    const [swap] = seeThrough(new Mesh(undefined, material));
+    const copy = swap?.clones[0];
+    const shader = { fragmentShader: '' };
+    copy?.onBeforeCompile(shader as never, undefined as never);
+    expect([copy?.customProgramCacheKey(), shader.fragmentShader]).toEqual(['fur', 'fur']);
+  });
 });

@@ -29,6 +29,9 @@ export function seeThrough(root: Object3D): Swap[] {
     const list = Array.isArray(original) ? original : [original];
     const clones = list.map((material) => {
       const copy = material.clone();
+      /* three leaves these behind: without them he fades in with no face and somebody else's fur. */
+      copy.onBeforeCompile = material.onBeforeCompile.bind(material);
+      copy.customProgramCacheKey = material.customProgramCacheKey.bind(material);
       copy.transparent = true;
       copy.opacity = 0;
       return copy;

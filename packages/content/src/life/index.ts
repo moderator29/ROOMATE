@@ -14,3 +14,5 @@ export { AWAY_A_WHILE, NEIGHBOUR_ROW, NIGHT_CLASS, THE_WATCHHOUSE } from './laid
 export * from './spells.js';
 export * from './copy.js';
 export * from './placement.js';
+export * from './residentTypes.js';
+export * from './residents.js';

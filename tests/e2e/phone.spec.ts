@@ -39,13 +39,7 @@ async function openFlat(page: Page): Promise<void> {
 }
 
 test.describe('the phone', () => {
-  /*
-   * Nine apps, and six of them leave the flat for a screen of the game's,
-   * so the walk reloads the world six times. On a desktop viewport that is
-   * a few seconds each: the old two-minute budget ran out at the ninth app
-   * and surfaced as a click that never resolved, which read as a broken
-   * control and was a clock.
-   */
+  /* Each place draws its own screen and each return draws the room again. */
   test.setTimeout(300_000);
 
   test('opens from the key, shows the flat thread, and puts itself away', async ({
@@ -63,13 +57,25 @@ test.describe('the phone', () => {
 
     const phone = page.getByTestId('phone');
     await expect(phone).toBeVisible();
-    await expect(page.getByTestId('phone-apps')).toBeVisible();
-    // The phone shows the hour and the purse; the HUD's chip never peeks out from under it.
-    await expect(page.getByTestId('hud-clock')).toHaveCount(0);
-    await jpegShot(page, `${OUT}/apps-${size}.jpg`);
+    const places = page.getByTestId('phone-places').getByRole('button');
+    await expect(places).toHaveCount(5);
+    await expect(places.first()).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    await expect(places.nth(1)).toBeFocused();
+    // Upright the status row stays in sight above the phone; sideways the phone has its own.
+    if (view.height > view.width) {
+      const row = await page.getByTestId('hud-clock').boundingBox();
+      const sheet = await phone.boundingBox();
+      expect((row?.y ?? 0) + (row?.height ?? 0)).toBeLessThanOrEqual(sheet?.y ?? 0);
+    } else await expect(page.getByTestId('hud-clock')).toHaveCount(0);
+    // The stick and the keys step out while it is up.
+    await expect(page.getByTestId('hud-actions')).toBeHidden();
+    await expect(page.getByTestId('joystick')).toBeHidden();
+    await jpegShot(page, `${OUT}/places-${size}.jpg`);
 
     // The flat's news, pinned on top of Messages. Day one in a clean flat
     // still has the keys message on it, so there is always something real.
+    await page.getByTestId('phone-place-mates').click();
     await page.getByTestId('phone-app-messages').click();
     await expect(page.getByTestId('phone-threads')).toBeVisible();
     await page.getByTestId('phone-thread-flat').click();
@@ -79,10 +85,8 @@ test.describe('the phone', () => {
     await page.getByTestId('phone-back').click();
     await expect(page.getByTestId('phone-unread')).toHaveCount(0);
     await page.getByTestId('phone-back').click();
-
-    await page.getByTestId('phone-app-wallet').click();
-    await expect(page.getByTestId('phone-balance')).toBeVisible();
-    await jpegShot(page, `${OUT}/wallet-${size}.jpg`);
+    await expect(page.getByTestId('phone-mates')).toBeVisible();
+    await jpegShot(page, `${OUT}/mates-${size}.jpg`);
 
     await page.getByTestId('phone-close').click();
     await expect(phone).toHaveCount(0);
@@ -99,6 +103,7 @@ test.describe('the phone', () => {
 
     await openFlat(page);
     await page.getByTestId('phone-key').click();
+    await page.getByTestId('phone-place-mates').click();
     await page.getByTestId('phone-app-messages').click();
     await expect(page.getByTestId('phone-threads')).toBeVisible();
 
@@ -139,6 +144,7 @@ test.describe('the phone', () => {
     await expect(page.getByTestId('hud')).toBeVisible({ timeout: 30_000 });
     await answerAnyBeat(page);
     await page.getByTestId('phone-key').click();
+    await page.getByTestId('phone-place-mates').click();
     await page.getByTestId('phone-app-messages').click();
     await expect(page.getByTestId('phone-thread-row')).toHaveCount(1);
     await jpegShot(page, `${OUT}/messages-${size}.jpg`);
@@ -153,6 +159,7 @@ test.describe('the phone', () => {
 
     await openFlat(page);
     await page.getByTestId('phone-key').click();
+    await page.getByTestId('phone-place-mates').click();
     await page.getByTestId('phone-app-messages').click();
     await page.getByTestId('phone-new-group').click();
     await expect(page.getByTestId('phone-group-make')).toBeDisabled();
@@ -166,50 +173,36 @@ test.describe('the phone', () => {
     await expect(page.getByTestId('phone-chat-who')).toContainText('The Flat Crew');
   });
 
-  test('every app on the grid opens a screen that exists', async ({ page }) => {
+  test('every place opens, and Back comes home to the phone', async ({ page }) => {
     await openFlat(page);
     await page.getByTestId('phone-key').click();
 
-    /** Each app, and what proves it arrived. */
-    const apps: readonly { readonly id: string; readonly proof: string }[] = [
-      { id: 'messages', proof: 'phone-threads' },
-      { id: 'wallet', proof: 'phone-balance' },
-      { id: 'friends', proof: 'friends-screen' },
-      { id: 'work', proof: 'work-screen' },
-      { id: 'shop', proof: 'shop-screen' },
-      { id: 'yard', proof: 'forecourt-screen' },
-      { id: 'map', proof: 'map-screen' },
-      { id: 'bag', proof: 'inventory-screen' },
-      { id: 'ranks', proof: 'leaderboard-screen' },
-      { id: 'events', proof: 'events-screen' },
-      { id: 'nosy', proof: 'nosy' },
-      { id: 'notices', proof: 'phone-notices-empty' },
-    ];
-
-    const missing: string[] = [];
-    for (const app of apps) {
-      const onPhone = app.proof.startsWith('phone-') || app.proof === 'nosy';
-      if (!(await page.getByTestId('phone').isVisible())) {
-        await page.goto('/#play');
-        await expect(page.getByTestId('play-screen')).toBeVisible({ timeout: 30_000 });
-        /* The key is drawn with the HUD, which waits for the room: wait for
-           the control rather than for a guessed number of milliseconds. */
-        const key = page.getByTestId('phone-key');
-        await expect(key).toBeVisible({ timeout: 30_000 });
-        await key.click();
-        await expect(page.getByTestId('phone')).toBeVisible({ timeout: 10_000 });
-      }
-      await page.getByTestId(`phone-app-${app.id}`).click();
-      const arrived = await page
-        .getByTestId(app.proof)
-        .first()
-        .isVisible()
-        .catch(() => false);
-      if (!arrived) missing.push(`${app.id} opened nothing: no "${app.proof}" on screen`);
-      if (onPhone) await page.getByTestId('phone-back').click();
+    /** Each place, and what proves it arrived. */
+    const places = [
+      { id: 'flat', proof: 'home-screen' },
+      { id: 'me', proof: 'den-screen' },
+      { id: 'city', proof: 'map-screen' },
+      { id: 'wallet', proof: 'jar-screen' },
+    ] as const;
+    for (const place of places) {
+      await page.getByTestId(`phone-place-${place.id}`).click();
+      await expect(page.getByTestId(place.proof)).toBeVisible({ timeout: 30_000 });
+      await page.goBack();
+      await expect(page.getByTestId('phone-places')).toBeVisible({ timeout: 60_000 });
     }
 
-    expect(missing, missing.join('\n')).toEqual([]);
+    // Mates lives on the phone: its lists, then Back to the places.
+    await page.getByTestId('phone-place-mates').click();
+    await page.getByTestId('phone-app-notices').click();
+    await expect(page.getByTestId('phone-notices-empty')).toBeVisible();
+    await page.getByTestId('phone-back').click();
+    await page.getByTestId('phone-back').click();
+    await expect(page.getByTestId('phone-places')).toBeVisible();
+
+    // Back once more puts the phone away and stays in the game.
+    await page.goBack();
+    await expect(page.getByTestId('phone')).toHaveCount(0);
+    await expect(page.getByTestId('hud')).toBeVisible();
   });
 
   test('Nosy answers from the game, with cards from real records', async ({ page }, info) => {
@@ -217,7 +210,6 @@ test.describe('the phone', () => {
     const size = `${String(view.width)}x${String(view.height)}`;
     await openFlat(page);
     await page.getByTestId('phone-key').click();
-    await expect(page.getByTestId('phone-tonight')).toBeVisible();
     await page.getByTestId('phone-app-nosy').click();
     await expect(page.getByTestId('nosy-chip').first()).toBeVisible();
     await page.getByTestId('nosy-field').fill('Where can I eat?');

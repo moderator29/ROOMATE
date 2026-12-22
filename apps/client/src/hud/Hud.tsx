@@ -86,7 +86,7 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
   const focused = confronted || journeyOpen;
   /* The buttons put away for a look at the room (benchmark 05). */
   const hidden = useHudHidden((s) => s.hidden);
-  /* The phone carries its own hour and purse; the chip would sit half under the sheet. */
+  /* Sideways the phone carries its own hour and purse; the chip would sit half under it. */
   const phoneOpen = usePhone((s) => s.open);
   const upright = useIsUpright();
   useStreakKeeper();
@@ -207,7 +207,7 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
         {focused || hidden ? null : (
           <>
             {phoneOpen || upright ? null : <StreakChip />}
-            {phoneOpen ? null : (
+            {phoneOpen && !upright ? null : (
               <div className={cx(styles.card, styles.chip)} data-testid="hud-clock">
                 <ClockPill />
                 <CoinPill />

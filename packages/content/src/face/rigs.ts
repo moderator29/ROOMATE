@@ -16,8 +16,9 @@
  *
  * `style` says what the design shows of the eyes:
  * - `open`: eyes on the fur, or behind clear glasses; drawn in full.
- * - `tinted`: eyes behind dark lenses, as the approved T-poses draw them;
- *   drawn in full and seen through the lens tint.
+ * - `tinted`: eyes behind lenses, as the approved T-poses draw them; drawn
+ *   in full and seen through the lens tint. Sunglasses whose sheet shows only
+ *   a hint of an eye say how much with `lens.show`.
  * - `hidden`: mirrored shades; the eyes are never seen, and the brows and
  *   mouth carry the face, as on the approved Boss.
  */
@@ -45,6 +46,12 @@ export interface FaceRig {
     readonly rx: number;
     readonly ry: number;
     readonly colour: number;
+    /**
+     * How much of the eye this lens lets through, 0 to 1, where his approved
+     * sheet draws darker glasses than `FACE_DRAW.lensShow`: a hint of an eye
+     * behind sunglasses. Set against the sheet (`rigs.test.ts`).
+     */
+    readonly show?: number;
   } | null;
   readonly brow: { readonly x: number; readonly y: number; readonly colour: number };
   readonly nose: { readonly y: number; readonly rx: number; readonly ry: number };
@@ -77,7 +84,7 @@ export interface FaceRig {
 export const FACE_RIGS: Partial<Readonly<Record<CharacterId, FaceRig>>> = {
   banker: {
     eye: { x: 0.12, y: 0.655, rx: 0.05, ry: 0.04, style: 'tinted', iris: 0x3a2418, lid: 0x2b2724 },
-    lens: { x: 0.145, y: 0.66, rx: 0.12, ry: 0.06, colour: 0x2b2724 },
+    lens: { x: 0.145, y: 0.66, rx: 0.12, ry: 0.06, colour: 0x2b2724, show: 0.3 },
     brow: { x: 0.135, y: 0.74, colour: 0x5d5a5a },
     nose: { y: 0.575, rx: 0.05, ry: 0.03 },
     mouth: { y: 0.512, halfWidth: 0.08, muzzle: 0xf2ece5 },
@@ -134,8 +141,8 @@ export const FACE_RIGS: Partial<Readonly<Record<CharacterId, FaceRig>>> = {
     neutral: { mouthCurve: 0.3 },
   },
   cryptodegen: {
-    eye: { x: 0.15, y: 0.635, rx: 0.05, ry: 0.045, style: 'hidden', iris: 0x3a2418, lid: 0x272224 },
-    lens: { x: 0.16, y: 0.635, rx: 0.14, ry: 0.065, colour: 0x272224 },
+    eye: { x: 0.15, y: 0.635, rx: 0.05, ry: 0.045, style: 'tinted', iris: 0x3a2418, lid: 0x272224 },
+    lens: { x: 0.16, y: 0.635, rx: 0.14, ry: 0.065, colour: 0x272224, show: 0.22 },
     brow: { x: 0.16, y: 0.72, colour: 0x383539 },
     nose: { y: 0.576, rx: 0.048, ry: 0.026 },
     mouth: { y: 0.47, halfWidth: 0.11, muzzle: 0xd8cfd1 },
@@ -164,8 +171,8 @@ export const FACE_RIGS: Partial<Readonly<Record<CharacterId, FaceRig>>> = {
     },
   },
   gymbro: {
-    eye: { x: 0.14, y: 0.6, rx: 0.045, ry: 0.04, style: 'hidden', iris: 0x3a2418, lid: 0x49261c },
-    lens: { x: 0.15, y: 0.595, rx: 0.12, ry: 0.055, colour: 0x49261c },
+    eye: { x: 0.14, y: 0.6, rx: 0.045, ry: 0.04, style: 'tinted', iris: 0x3a2418, lid: 0x49261c },
+    lens: { x: 0.15, y: 0.595, rx: 0.12, ry: 0.055, colour: 0x49261c, show: 0.2 },
     brow: { x: 0.15, y: 0.665, colour: 0x632518 },
     nose: { y: 0.545, rx: 0.047, ry: 0.025 },
     mouth: { y: 0.488, halfWidth: 0.09, muzzle: 0xf6c2a9 },
@@ -212,7 +219,7 @@ export const FACE_RIGS: Partial<Readonly<Record<CharacterId, FaceRig>>> = {
   },
   nightowl: {
     eye: { x: 0.1, y: 0.565, rx: 0.055, ry: 0.03, style: 'tinted', iris: 0x3a2418, lid: 0x302620 },
-    lens: { x: 0.15, y: 0.555, rx: 0.13, ry: 0.07, colour: 0x302620 },
+    lens: { x: 0.15, y: 0.555, rx: 0.13, ry: 0.07, colour: 0x302620, show: 0.25 },
     brow: { x: 0.14, y: 0.665, colour: 0x241d19 },
     nose: { y: 0.503, rx: 0.048, ry: 0.03 },
     mouth: { y: 0.443, halfWidth: 0.11, muzzle: 0xfbdccc },
@@ -229,8 +236,16 @@ export const FACE_RIGS: Partial<Readonly<Record<CharacterId, FaceRig>>> = {
     neutral: { lid: 0.9, mouthCurve: 0.1 },
   },
   rider: {
-    eye: { x: 0.107, y: 0.614, rx: 0.05, ry: 0.037, style: 'open', iris: 0x2a1810, lid: 0x2b1d17 },
-    lens: null,
+    eye: {
+      x: 0.107,
+      y: 0.614,
+      rx: 0.05,
+      ry: 0.037,
+      style: 'tinted',
+      iris: 0x2a1810,
+      lid: 0x2b1d17,
+    },
+    lens: { x: 0.12, y: 0.614, rx: 0.105, ry: 0.06, colour: 0x2b1d17, show: 0.3 },
     brow: { x: 0.12, y: 0.69, colour: 0x8d451f },
     nose: { y: 0.527, rx: 0.05, ry: 0.03 },
     mouth: { y: 0.46, halfWidth: 0.08, muzzle: 0xfad9c1 },

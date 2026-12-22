@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buyable } from '../buyables.js';
+import { forSale } from '../missingWearables.js';
 import { CATALOGUE, catalogueItem } from '../catalogue/index.js';
 import { KEEPERS } from '../city/keepers.js';
 import { DEEP_END_PLACE, FORKYARD_PLACE, KEYTURN_PLACE, SEED_PLACES } from '../city/places.js';
@@ -307,7 +308,11 @@ describe('what the brands sell', () => {
         expect(catalogueItem(id), `${brand.id} staple ${id}`).toBeDefined();
       }
       const stock = brandShelfStock(brand);
-      expect(stock.length, brand.id).toBeGreaterThan(0);
+      /* A clothes shop has a bare rail until clothes are fitted (`WORN_MODELS`). */
+      expect(
+        stock.every((item) => forSale(item.id)),
+        brand.id,
+      ).toBe(true);
       expect(new Set(stock.map((item) => item.id)).size).toBe(stock.length);
       for (const item of stock) expect(buyable(item.id), item.id).toBeDefined();
     }

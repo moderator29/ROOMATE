@@ -8,11 +8,24 @@
  * instead of quietly dressing the raccoon in something else.
  */
 
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type * as Content from '@roomate/content';
 import { OUTFIT_TUNING, coins, slotFor } from '@roomate/content';
 import { useProfile } from './profile.ts';
 import { outfitFrom, useThings } from './things.ts';
 import { isOn, parseOutfits, slotsOf, useOutfits } from './outfits.ts';
+
+/*
+ * These tests are about saving and wearing outfits, not about what is on a
+ * shelf today, and they need things to buy that no shop sells yet (nothing
+ * worn has a fitted model). So every catalogue thing is treated as on sale
+ * here; the sale rule itself is tested in
+ * `packages/sim/src/items/tillSale.test.ts`.
+ */
+vi.mock('@roomate/content', async (importOriginal) => ({
+  ...(await importOriginal<typeof Content>()),
+  onSale: () => true,
+}));
 
 const AT = { day: 2, minuteOfDay: 600 };
 

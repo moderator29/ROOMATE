@@ -24,8 +24,6 @@
 .total dt {
   font-size: var(--t-small);
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: var(--c-cream-soft);
 }
 
@@ -125,8 +123,6 @@
 .detailKind {
   font-size: var(--t-small);
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: var(--c-cream-soft);
 }
 

@@ -27,4 +27,15 @@ for test in "$here"/*.test.sql; do
   echo "== $(basename "$test")"
   psql -v ON_ERROR_STOP=1 -q -o /dev/null -d "$db" -f "$test" 2>&1 | sed 's/^psql:[^ ]* NOTICE:  /  /' || status=1
 done
+
+# The game server's Postgres purse store, run against this same database as
+# the least-privilege role the server will use. Only where the JavaScript
+# toolchain is installed (CI sets PURSE_STORE_TEST=1).
+if [ "${PURSE_STORE_TEST:-}" = "1" ]; then
+  echo "== purse store (apps/server/src/purse/postgresStore.test.ts)"
+  psql -v ON_ERROR_STOP=1 -q -d "$db" -c \
+    "do \$\$ begin if not exists (select 1 from pg_roles where rolname = 'purse_ci') then create role purse_ci login password 'purse_ci' in role roomate_game; end if; end \$\$;" >/dev/null
+  PURSE_TEST_DATABASE_URL="postgres://purse_ci:purse_ci@${PGHOST:-localhost}:${PGPORT:-5432}/$db" \
+    pnpm exec vitest run apps/server/src/purse/postgresStore.test.ts || status=1
+fi
 exit "$status"

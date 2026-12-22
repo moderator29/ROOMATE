@@ -1,0 +1,250 @@
+/**
+ * The whole city, assembled once, the first time it is asked for: every shape any of our maps paints.
+ *
+ * The one export another lane needs is `cityDrawing()`
+ * (`docs/team/t23/map-contract.md`). Order inside each list is paint order.
+ * Importing this file builds nothing.
+ */
+
+import { RIVERSIDE_DISTRICTS, SEED_CITY, TAILWAY_LINES, TAILWAY_STOPS } from '@roomate/content';
+import { MARKET_ROW_LAYOUT } from '../../world/marketRowLayout.ts';
+import { REGISTRY } from '../registry.ts';
+import { DISTRICT_ACCENT } from './colours.ts';
+import { HERO_AREAS, HERO_ROADS, HERO_SOLIDS, heroTrees, landmarksIn, placeAt } from './heroes.ts';
+import { KIT_DISTRICTS } from './kitDistricts.ts';
+import { DECKS, RIVER_LINE, WATERS, countryside, onWater } from './land.ts';
+import { sketchOf, type Clear } from './planned.ts';
+import { cityRoads } from './roads.ts';
+import { boxOf, inRing, lineGap, rollFrom, roundedBox } from './shapes.ts';
+import type {
+  CityDrawing,
+  DrawnArea,
+  DrawnDistrict,
+  DrawnRail,
+  DrawnSolid,
+  DrawnTree,
+} from './types.ts';
+
+const kitOf = (id: string) => KIT_DISTRICTS.find((entry) => entry.id === id);
+
+function build(): CityDrawing {
+  const ROADS = cityRoads();
+
+  /** Every district the place tree has in this city, open or listed. */
+  const DISTRICTS: readonly DrawnDistrict[] = REGISTRY.records
+    .filter((record) => record.kind === 'district' && record.city === SEED_CITY)
+    .flatMap((record): DrawnDistrict[] => {
+      const place = REGISTRY.places.get(record.place);
+      if (place === undefined) return [];
+      const id = record.place.slice(SEED_CITY.length + 1);
+      const kit = kitOf(id);
+      const size = { width: place.size.width, depth: place.size.depth };
+      return [
+        {
+          id,
+          place: record.place,
+          name: record.name,
+          line: record.line,
+          accent: kit?.kit.accent ?? DISTRICT_ACCENT[id] ?? '#7f8ca6',
+          centre: record.point,
+          size,
+          ring: roundedBox(boxOf(record.point.x, record.point.z, size.width, size.depth), 24),
+          state: record.status === 'open' ? 'open' : 'planned',
+          source: kit === undefined ? 'layout' : 'kit',
+        },
+      ];
+    });
+
+  /* ---------- What a sketch must keep clear of ---------- */
+
+  const openPlaces = REGISTRY.records.filter(
+    (record) => record.source === 'place' && record.stage === 'open' && record.kind !== 'district',
+  );
+
+  const clearFor =
+    (own: string | null): Clear =>
+    (x, z, margin) =>
+      !onWater(x, z, margin + 3) &&
+      ROADS.every((road) => lineGap(road.points, x, z) > road.width / 2 + road.pavement + margin) &&
+      HERO_SOLIDS.every(
+        (solid) =>
+          Math.abs(solid.x - x) > solid.width / 2 + margin + 3 ||
+          Math.abs(solid.z - z) > solid.depth / 2 + margin + 3,
+      ) &&
+      openPlaces.every(
+        (record) => Math.hypot(record.point.x - x, record.point.z - z) > margin + 12,
+      ) &&
+      (own !== null ||
+        DISTRICTS.every(
+          (district) =>
+            Math.abs(district.centre.x - x) > district.size.width / 2 + margin * 0.7 ||
+            Math.abs(district.centre.z - z) > district.size.depth / 2 + margin * 0.7,
+        ));
+
+  const SKETCHES = RIVERSIDE_DISTRICTS.filter(
+    (plot) => plot.status === 'listed' && kitOf(plot.id) === undefined,
+  ).map((plot) => sketchOf(plot, clearFor(plot.id)));
+
+  /* ---------- Built districts ---------- */
+
+  const KIT_SOLIDS: readonly DrawnSolid[] = KIT_DISTRICTS.flatMap((entry) => {
+    const origin = placeAt(`${SEED_CITY}/${entry.id}`) ?? { x: 0, z: 0 };
+    return entry.solids().map((solid) => ({
+      ...solid,
+      x: solid.x + origin.x,
+      z: solid.z + origin.z,
+      district: entry.id,
+      state: 'open' as const,
+    }));
+  });
+
+  const ROW = MARKET_ROW_LAYOUT;
+  const ROW_AREAS: readonly DrawnArea[] = [
+    ...ROW.blocks.map((block): DrawnArea => ({
+      id: `market-row/${block.id}`,
+      kind: 'yard',
+      ring: roundedBox(
+        {
+          minX: block.x - 1.8,
+          maxX: block.x + block.width + 1.8,
+          minZ: block.z - 1.8,
+          maxZ: block.z + block.depth + 1.8,
+        },
+        3,
+      ),
+      state: 'open',
+      district: 'market-row',
+    })),
+    ...(ROW.square === null
+      ? []
+      : [
+          {
+            id: 'market-row/fairlight-square',
+            kind: 'park' as const,
+            ring: roundedBox(
+              {
+                minX: ROW.square.x,
+                maxX: ROW.square.x + ROW.square.width,
+                minZ: ROW.square.z,
+                maxZ: ROW.square.z + ROW.square.depth,
+              },
+              5,
+            ),
+            state: 'open' as const,
+            district: 'market-row',
+          },
+        ]),
+  ];
+
+  /* ---------- Scenery ---------- */
+
+  const COUNTRY = countryside(clearFor(null));
+
+  function countryTrees(): readonly DrawnTree[] {
+    const roll = rollFrom('riverside-woods');
+    const trees: DrawnTree[] = [];
+    for (const wood of COUNTRY.filter((area) => area.kind === 'wood')) {
+      const xs = wood.ring.map((p) => p.x);
+      const zs = wood.ring.map((p) => p.z);
+      const box = {
+        minX: Math.min(...xs),
+        maxX: Math.max(...xs),
+        minZ: Math.min(...zs),
+        maxZ: Math.max(...zs),
+      };
+      for (let x = box.minX; x < box.maxX; x += 13) {
+        for (let z = box.minZ; z < box.maxZ; z += 13) {
+          const at = { x: x + roll() * 9, z: z + roll() * 9 };
+          if (!inRing(wood.ring, at.x, at.z)) continue;
+          trees.push({
+            ...at,
+            r: 4.6 + roll() * 2.6,
+            kind: roll() < 0.35 ? 'tall' : 'round',
+            tone: roll(),
+            state: 'scenery',
+          });
+        }
+      }
+    }
+    return trees;
+  }
+
+  /** Willows along the river, wherever nothing else stands on the bank. */
+  function bankTrees(): readonly DrawnTree[] {
+    const roll = rollFrom('riverside-bank');
+    const clear = clearFor(null);
+    return RIVER_LINE.flatMap((point, k): DrawnTree[] => {
+      if (k % 2 === 1) return [];
+      return ([-1, 1] as const).flatMap((side): DrawnTree[] => {
+        const at = { x: point.x + roll() * 10, z: point.z + side * (34 + roll() * 10) };
+        return clear(at.x, at.z, 1)
+          ? [{ ...at, r: 3.6 + roll() * 1.8, kind: 'round', tone: roll(), state: 'scenery' }]
+          : [];
+      });
+    });
+  }
+
+  /* ---------- Rail ---------- */
+
+  const RAILS: readonly DrawnRail[] = TAILWAY_LINES.flatMap((line): DrawnRail[] =>
+    line.mode === 'metro' || line.mode === 'glide' || line.mode === 'intercity'
+      ? [
+          {
+            id: line.id,
+            name: line.name,
+            mode: line.mode,
+            colour: line.colour,
+            points: line.path.map((p) => ({ x: p.x, z: p.z, y: p.y ?? 0 })),
+          },
+        ]
+      : [],
+  );
+
+  const SOLIDS: readonly DrawnSolid[] = [
+    ...KIT_SOLIDS,
+    ...HERO_SOLIDS,
+    ...SKETCHES.flatMap((sketch) => sketch.solids),
+  ];
+
+  return {
+    districts: DISTRICTS,
+    areas: [
+      ...COUNTRY,
+      ...SKETCHES.flatMap((sketch) => sketch.areas),
+      ...WATERS,
+      ...DECKS,
+      ...ROW_AREAS,
+      ...HERO_AREAS,
+    ],
+    roads: [...SKETCHES.flatMap((sketch) => sketch.roads), ...ROADS, ...HERO_ROADS],
+    rails: RAILS,
+    stations: TAILWAY_STOPS.filter(
+      (stop) => stop.kind === 'station' && stop.district !== 'saltmere',
+    ).map((stop) => ({
+      id: stop.id,
+      name: stop.name,
+      at: stop.at,
+      lines: RAILS.filter((rail) =>
+        TAILWAY_LINES.some((line) => line.id === rail.id && line.stops.includes(stop.id)),
+      ).map((rail) => rail.id),
+      /* A station stands open when a rider can step off into a place that is. */
+      state: REGISTRY.byId.get(`stop:${stop.id}`)?.stage === 'open' ? 'open' : 'planned',
+    })),
+    solids: SOLIDS,
+    landmarks: landmarksIn(SOLIDS),
+    trees: [
+      ...countryTrees(),
+      ...bankTrees(),
+      ...heroTrees(ROW.square),
+      ...SKETCHES.flatMap((sketch) => sketch.trees),
+    ],
+  };
+}
+
+let built: CityDrawing | null = null;
+
+/** The city's drawing: built on the first call, the same object ever after. */
+export function cityDrawing(): CityDrawing {
+  built ??= build();
+  return built;
+}

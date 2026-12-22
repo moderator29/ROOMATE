@@ -44,6 +44,8 @@ interface FootHold {
   early: boolean;
   /** How far through the stride's swing it was when it left the floor, 0 to 1. */
   leftAt: number;
+  /** How far a foot lifted early has got back to the clip's path, 0 to 1. */
+  out: number;
   /** Where the ball of the foot is planted, the world's metres. */
   x: number;
   z: number;
@@ -65,6 +67,7 @@ const newHold = (): FootHold => ({
   planted: false,
   early: false,
   leftAt: 0,
+  out: 0,
   x: 0,
   z: 0,
   facing: 0,
@@ -298,12 +301,12 @@ export class WalkRig {
         const through = (since - Math.floor(since)) / Math.max(1e-3, 1 - window.down);
         const inWindow = footDown(this.stride, i as 0 | 1, gait.stroll, gait.phase, gait.downMost);
         if (!inWindow) hold.early = false;
-        /* The stroll clip shuffles: a lifted foot is carried clear of the floor. */
         /* Its swing, 0 to 1, from where it really left the floor to where the stride lands it. */
         const flown =
           through >= 1 || hold.planted
             ? 0
             : Math.max(0, (through - hold.leftAt) / Math.max(1e-3, 1 - hold.leftAt));
+        /* The stroll clip shuffles: a lifted foot is carried clear of the floor. */
         const carried =
           Math.sin(flown * Math.PI) *
           length *
@@ -327,7 +330,13 @@ export class WalkRig {
            * clip's own path by `carry` of the way through its swing: a toe
            * does not shoot off the floor.
            */
-          const gone = through >= 1 ? 1 : ease(Math.min(1, flown / feel.carry));
+          /* One lifted early, with the stride still calling it down, goes by the clock instead. */
+          if (hold.early) hold.out = Math.min(1, hold.out + delta * feel.earlyOut);
+          const gone = hold.early
+            ? ease(hold.out)
+            : through >= 1
+              ? 1
+              : ease(Math.min(1, flown / feel.carry));
           hold.offX = (hold.fromX - clipX) * (1 - gone);
           hold.offZ = (hold.fromZ - clipZ) * (1 - gone);
           hold.offTurn = hold.fromTurn * (1 - gone);
@@ -348,6 +357,7 @@ export class WalkRig {
           hold.early = inWindow;
           hold.planted = false;
           hold.leftAt = through >= 1 ? 0 : through;
+          hold.out = 0;
           hold.fromX = hold.x;
           hold.fromZ = hold.z;
           hold.fromTurn = shortest(facing, hold.facing);

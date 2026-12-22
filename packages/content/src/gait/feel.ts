@@ -46,6 +46,8 @@ export const GAIT_FEEL = {
   lock: {
     /** How far through its swing a lifted foot has given up where it was planted for the clip's path. */
     carry: 0.6,
+    /** And how fast one lifted early, because the leg ran out, gets there: reciprocal seconds. */
+    earlyOut: 7,
     /** How high a lifted foot is carried over the clip's own height, share of the leg, strolling and running. */
     strollLift: 0.17,
     runLift: 0.03,

@@ -17,6 +17,7 @@ import {
   clipFace,
   isStandClip,
   standClipFor,
+  type AuthoredClip,
   type CharacterId,
 } from '@roomate/content';
 import { ClipPose } from '../clipPose.ts';
@@ -239,11 +240,11 @@ export interface ArmsCheck {
    * Every limb that goes into him in a clip, at its worst: in the clip's own
    * mood, or in `mood`.
    */
-  sweep(clip: string, mood?: string): Buried[];
+  sweep(clip: AuthoredClip, mood?: string): Buried[];
 }
 
 /** The clips a body plays: all of them, and of the ways to stand only his own. */
-export function clipsOf(who: CharacterId): readonly string[] {
+export function clipsOf(who: CharacterId): readonly AuthoredClip[] {
   return AUTHORED_CLIPS.filter((name) => !name.startsWith('stand') || standClipFor(who) === name);
 }
 
@@ -343,7 +344,7 @@ export async function armsCheck(who: CharacterId, model: string): Promise<ArmsCh
     return filled.bone[here] === bone ? at(filled.deep, here) * CELL_M : 0;
   };
 
-  const sweep = (clip: string, mood?: string): Buried[] => {
+  const sweep = (clip: AuthoredClip, mood?: string): Buried[] => {
     const track = clips.find(({ name }) => name === clip);
     if (track === undefined) throw new Error(`${who} has no clip ${clip}`);
     const lifeState = createLifeState(who.length * 7919);

@@ -13,7 +13,7 @@
  *   and now and then that one swings.
  */
 
-import { MathUtils, Matrix4, Quaternion, SkinnedMesh, Vector3, type Object3D } from 'three';
+import { MathUtils, Quaternion, SkinnedMesh, Vector3, type Matrix4, type Object3D } from 'three';
 import { REST } from '@roomate/content';
 import { aim, type Leg } from './seatedLegs.ts';
 

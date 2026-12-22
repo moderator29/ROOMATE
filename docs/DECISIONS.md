@@ -4274,6 +4274,11 @@ Decided by the coordinator under the founder's delegation ("any big decisions pl
 - **A shop's counter stands on its front**, with its keeper behind and its queue along it, in one table (`SHOP_COUNTER`), so the crowd cannot be laid through it.
 - **The Boss's own map is brought to his approved sheet, not corrected by a light.** His bake was a fifth too light and too grey, and the 0.42 exposure that hid it left his muzzle white. `tools/characters/regrade-to-sheet.ts` moves the picture inside the file to the patches measured in `sheets/boss.json`; no geometry changes, and the untouched files stay in `assets/characters/original/raccoon/`. With a right map he takes neither the exposure nor the shared saturation lift, which had turned him orange.
 - **The room's reflected light on a raccoon is 0.15, not 1.15.** At 1.15 it was a grey wash over every colour in the cast.
+- **A place is laid out in any size and cut to a raccoon's once, by `cutToSize`** (`packages/content/src/furniture/`): seats to 0.30 m, tables 0.56, worktops and desks 0.60, a bar 0.70 with 0.45 stools. A piece keeps its width and its back where it was, and what stands on it comes down with it. Used by the Overnight, the Mend, the airport, the Forkyard, the plaza, both showrooms and the letting agent. The homes are still to do; the world lane owns them.
+- **Everything outdoors gives a player room.** The townsfolk used to stand on the player's own spot at a counter. They keep 0.75 m, and the passers-by, who are walked by a separate rule, now step round the townsfolk too, at walking pace: before, they jumped up to 1.6 m at a corner.
+- **A gap within 2 mm of whole counts as whole.** The crowd's last spacing pass ran all 8 rounds every tick over rounding errors; it now takes 2 on average.
+- **Crypto Degen's grin is modelled and stays;** nothing is drawn over it, and his brows carry the feeling.
+- **Brows rest on the top of a pair of shades with their slant kept,** never drawn across the lens; none is drawn on a hat, hood or headband.
 
 ## 22 December 2026: coordinator's rulings of the day
 

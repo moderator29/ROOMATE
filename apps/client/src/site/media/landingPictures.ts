@@ -36,8 +36,8 @@ export const HERO_SPOTS: Readonly<Record<string, { readonly wide: Rect; readonly
 /** The front of No. 14, dead straight on, and the glass of the lit window in it. */
 export const FACADE = both('facade');
 export const FACADE_GLASS: { readonly wide: Rect; readonly tall: Rect } = {
-  wide: [61.67, 34.44, 16.2, 31.85],
-  tall: [30.56, 50.93, 38.8, 21.48],
+  wide: [57.55, 29.7, 19.55, 38.5],
+  tall: [21.5, 48.15, 49.6, 27.3],
 };
 
 /** One window of the same building at night, with nothing behind the glass. */

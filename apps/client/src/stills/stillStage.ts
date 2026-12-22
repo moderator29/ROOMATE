@@ -61,6 +61,8 @@ export interface StillBank {
   readonly grain?: number;
   /** How far in from each end it takes to reach its full height, metres. */
   readonly slope?: number;
+  /** Below 1 the ends rise fast and then roll over, like a shoulder. Default 1. */
+  readonly round?: number;
   /** Where somebody walked, in the bank's own metres: along it, across it. */
   readonly prints?: readonly (readonly [number, number])[];
 }

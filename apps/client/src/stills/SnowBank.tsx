@@ -58,7 +58,16 @@ function pressed(x: number, z: number, prints: readonly (readonly [number, numbe
 }
 
 export function SnowBank({ bank }: { readonly bank: StillBank }): React.JSX.Element {
-  const { width, depth, height, seed = 1, grain: points = 45, prints = NONE, slope = 0.6 } = bank;
+  const {
+    width,
+    depth,
+    height,
+    seed = 1,
+    grain: points = 45,
+    prints = NONE,
+    slope = 0.6,
+    round = 1,
+  } = bank;
   const geometry = useMemo(() => {
     const plane = new PlaneGeometry(
       width,
@@ -72,7 +81,9 @@ export function SnowBank({ bank }: { readonly bank: StillBank }): React.JSX.Elem
     for (let i = 0; i < spots.count; i += 1) {
       const [x, z] = [spots.getX(i), spots.getZ(i)];
       const across = Math.max(0, 1 - (z / (depth / 2)) ** 2);
-      const ends = Math.min(1, (width / 2 - Math.abs(x)) / slope);
+      /* Ploughed snow slumps: the end wanders in and out along its depth. */
+      const wander = round === 1 ? 0 : 0.09 * (noise(z * 5, 1.7, seed + 5) - 0.5);
+      const ends = Math.min(1, Math.max(0, width / 2 - Math.abs(x) + wander) / slope) ** round;
       const swell = 0.62 + 0.38 * noise(x * 0.7, z * 0.7, seed);
       const lumps =
         0.16 * noise(x * 3.1, z * 3.1, seed + 1) +
@@ -88,7 +99,7 @@ export function SnowBank({ bank }: { readonly bank: StillBank }): React.JSX.Elem
     plane.setAttribute('position', new Float32BufferAttribute(heights, 3));
     plane.computeVertexNormals();
     return plane;
-  }, [width, depth, height, seed, points, prints, slope]);
+  }, [width, depth, height, seed, points, prints, slope, round]);
   const snow = useMemo(cleanSnow, []);
   useEffect(
     () => () => {

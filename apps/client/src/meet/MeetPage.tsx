@@ -86,10 +86,7 @@ function Shot({ shot }: { readonly shot: MeetShot }): React.JSX.Element {
       meetEyes(scene, id, filmSeconds(), motion);
     };
   }, [lips, shot.voices, scene]);
-  useEffect(() => {
-    sceneClock.ready = false;
-    return waitFor(() => !sceneClock.ready);
-  }, []);
+  useEffect(() => waitFor(() => !sceneClock.ready), [shot.id]);
   const set = useMemo(
     () => ({
       ...interior,
@@ -111,11 +108,21 @@ function Shot({ shot }: { readonly shot: MeetShot }): React.JSX.Element {
       outside="street"
     >
       <Driver />
-      <DirectedStage scene={scene} room={room} driven bubbles={false} acting={acting} />
+      <DirectedStage
+        key={shot.id}
+        scene={scene}
+        room={room}
+        driven
+        bubbles={false}
+        acting={acting}
+      />
       <ContainerContents objects={set.objects} chillerStock={scene.fridge} />
     </HouseScene>
   );
 }
+
+/** Shots in one home, in one light, share it: only the cast changes between them. */
+const homeOf = ({ interior, light }: MeetShot): string => `${interior.id} ${light}`;
 
 export function MeetPage(): React.JSX.Element {
   const [placed, setPlaced] = useState(() => placedAt(0));
@@ -165,7 +172,7 @@ export function MeetPage(): React.JSX.Element {
 
   return (
     <div style={{ position: 'fixed', inset: 0, background: '#0f1012' }}>
-      {placed === undefined ? null : <Shot key={placed.shot.id} shot={placed.shot} />}
+      {placed === undefined ? null : <Shot key={homeOf(placed.shot)} shot={placed.shot} />}
     </div>
   );
 }

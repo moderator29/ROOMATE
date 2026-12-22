@@ -255,6 +255,29 @@
 }
 
 /* A small phone: the same words in a little less height, so they stay on the snow. */
+/*
+ * Longer than the picture: it keeps its whole width, so nobody at either end
+ * is cut, and the snow at its foot carries on to the bottom of the screen.
+ */
+@media (max-aspect-ratio: 1/2) {
+  .stage .box {
+    --w: 100cqw;
+    --h: 200cqw;
+
+    top: 0;
+  }
+
+  .street::after {
+    position: absolute;
+    top: 74%;
+    right: 0;
+    left: 0;
+    height: 80cqh;
+    background: linear-gradient(transparent, var(--site-snow) 22cqh);
+    content: '';
+  }
+}
+
 @media (max-aspect-ratio: 3/5) and (max-height: 780px) {
   .lede {
     margin: 6px 0 12px;

@@ -51,7 +51,7 @@ export function Final(): React.JSX.Element {
     >
       <div className={cx(scene.stage, street.stage, styles.stage)} data-scene="">
         <div ref={outside} className={styles.outside}>
-          <div className={cx(scene.box, street.box)}>
+          <div className={cx(scene.box, street.box, street.street)}>
             <TwoWay picture={HERO_SCENE} alt="" className={scene.picture} />
           </div>
           <span className={styles.light} aria-hidden="true" />

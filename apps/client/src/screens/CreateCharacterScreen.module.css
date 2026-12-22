@@ -159,7 +159,17 @@
 
 /* ---------- Sideways, tablet on its side, desktop: two panes ---------- */
 
-@media (max-height: 560px), (min-width: 1000px) {
+/*
+ * An upright phone with its keyboard up is short and narrow: it stays one
+ * column, and his name gives its room to the stage.
+ */
+@media (max-height: 560px) and (max-width: 559px) {
+  .caption {
+    display: none;
+  }
+}
+
+@media (max-height: 560px) and (min-width: 560px), (min-width: 1000px) {
   .screen {
     flex-direction: row;
   }

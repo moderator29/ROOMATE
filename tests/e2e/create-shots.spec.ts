@@ -11,6 +11,7 @@
 
 import { test, expect, type Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
+import { scrolledAbove } from './helpers/heldStill.ts';
 
 const OUT = 'docs/screens/create';
 
@@ -143,6 +144,13 @@ test.describe('the creator', () => {
      * name, opens Name with the field marked and stays on this screen.
      */
     const tabs = page.getByTestId('create-steps').getByRole('tab');
+    /* Opening a step never moves the screen: every box above the keys stays at 0,0. */
+    const still = async (when: string): Promise<void> => {
+      for (const id of ['start-button', 'hero-preview'] as const) {
+        expect(await scrolledAbove(page, id), `scrolled ${when}, above ${id}`).toEqual([]);
+      }
+    };
+    await still('on opening');
     const steps = (await tabs.count()) > 0 ? ['Who', 'Vibe', 'Name'] : ['all'];
     for (const step of steps) {
       if (step !== 'all') await tabs.filter({ hasText: step }).click();
@@ -154,6 +162,15 @@ test.describe('the creator', () => {
       await expect(page.getByTestId('name-field'), `Name not opened from ${step}`).toBeVisible();
       await expect(page.getByTestId('name-field')).toHaveAttribute('aria-invalid', 'true');
       await expect(page.getByTestId('create-screen').getByRole('alert')).toBeVisible();
+      await still(`after Move in from ${step}`);
+    }
+    // Arrow keys walk the steps, and focus moved in code scrolls nothing.
+    if ((await tabs.count()) > 0) {
+      await tabs.first().focus();
+      for (let press = 0; press < 3; press += 1) {
+        await page.keyboard.press('ArrowRight');
+        await still(`after arrow ${String(press + 1)}`);
+      }
     }
 
     expect(errors, `console errors: ${errors.join(' | ')}`).toEqual([]);

@@ -5,6 +5,7 @@ import { useGameStore } from '../game/store.ts';
 import { useProfile } from '../state/profile.ts';
 import styles from './FlatTips.module.css';
 import { isTyping } from '../input/typing.ts';
+import { useLeaving } from '../ui/leaving.ts';
 
 /** A drag has to go somewhere before it counts as steering. */
 const DRAG_PX = 14;
@@ -50,6 +51,7 @@ export function FlatTips({ hidden }: FlatTipsProps): React.JSX.Element | null {
   const stickSide = useProfile((s) => s.settings.stickSide);
   const action = useGameStore((s) => s.action);
 
+  const leaving = useLeaving();
   const [moved, setMoved] = useState(false);
   const [acted, setActed] = useState(false);
   const [gone, setGone] = useState(false);
@@ -57,7 +59,7 @@ export function FlatTips({ hidden }: FlatTipsProps): React.JSX.Element | null {
   const [moveGone, setMoveGone] = useState(false);
 
   useEffect(() => {
-    if (coached || hidden || moved) return;
+    if (coached || hidden || moved || leaving) return;
     let from: { x: number; y: number } | null = null;
     const down = (e: PointerEvent): void => {
       from = { x: e.clientX, y: e.clientY };
@@ -82,7 +84,7 @@ export function FlatTips({ hidden }: FlatTipsProps): React.JSX.Element | null {
       window.removeEventListener('pointerup', up);
       window.removeEventListener('keydown', key);
     };
-  }, [coached, hidden, moved]);
+  }, [coached, hidden, moved, leaving]);
 
   useEffect(() => {
     if (action !== null) setActed(true);

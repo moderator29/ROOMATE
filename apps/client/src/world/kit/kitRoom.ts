@@ -197,6 +197,7 @@ function shell(r: Room): void {
   const along = Math.max(4, Math.round(span / 0.7));
   /* Boards: each its own tone, running back from the street. */
   const boards = Math.max(4, Math.round(span / 0.34));
+  r.box([mid, 0.055, (front + back) / 2], [span, 0.01, deep], IRON);
   const floor = col(FLOOR[seed % FLOOR.length] ?? '#8a6a4a');
   for (let k = 0; k < boards; k += 1) {
     const g = flat(span / boards - 0.012, deep, 1, 4);
@@ -364,8 +365,8 @@ function jars(r: Room, x: number, y: number, z: number): number {
   const kind = r.roll();
   const colour = stock(r.roll());
   if (kind < 0.4) {
-    r.tube([x + 0.05, y, z], 0.05, 0.13, colour, 7);
-    r.tube([x + 0.05, y + 0.04, z], 0.052, 0.055, PAPER, 7, 0.052, 0, true);
+    r.tube([x + 0.05, y, z], 0.05, 0.13, colour, 6);
+    r.tube([x + 0.05, y + 0.04, z], 0.052, 0.055, PAPER, 6, 0.052, 0, true);
   } else if (kind < 0.75) {
     r.tube([x + 0.05, y, z], 0.04, 0.17, colour, 6, 0.036);
     r.tube([x + 0.05, y + 0.17, z], 0.016, 0.07, colour, 5, 0.016, 0, true);

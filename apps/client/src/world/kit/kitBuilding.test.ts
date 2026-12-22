@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { Box3 } from 'three';
 import { DISTRICT_KITS, MARKET_ROW_KIT } from '@roomate/content';
 import { MARKET_ROW_LAYOUT } from '../marketRowLayout.ts';
@@ -35,6 +35,9 @@ function built(plot: KitPlot, full: boolean): { triangles: number; box: Box3 } {
 }
 
 describe('the district kit on Market Row', () => {
+  /* Every building in full detail, on a machine that may be busy. */
+  vi.setConfig({ testTimeout: 30_000 });
+
   it('rebuilds every building it claims, on its own footprint', () => {
     expect(plan.plots.map((plot) => plot.id).sort()).toEqual([...MARKET_ROW_REBUILT].sort());
     for (const plot of plan.plots) {

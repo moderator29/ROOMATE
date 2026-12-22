@@ -98,43 +98,106 @@ function heater(p: Parts, winter: boolean): void {
   if (winter) p.put(new CylinderGeometry(0.3, 0.34, 0.05, 12), SNOW, [0, h + 0.07, 0]);
 }
 
+/** A slatted wooden crate, open at the top, its foot at `y`. */
+function crate(
+  p: Parts,
+  x: number,
+  y: number,
+  z: number,
+  w: number,
+  h: number,
+  wood: string,
+): void {
+  const d = w * 0.8;
+  p.box('#5d4630', [x, y + 0.015, z], [w - 0.02, 0.03, d - 0.02]);
+  const slats = 3;
+  const sh = h / slats;
+  for (let k = 0; k < slats; k += 1) {
+    const sy = y + (k + 0.5) * sh;
+    p.box(wood, [x, sy, z + d / 2 - 0.01], [w, sh - 0.02, 0.02]);
+    p.box(wood, [x, sy, z - d / 2 + 0.01], [w, sh - 0.02, 0.02]);
+    p.box(wood, [x + w / 2 - 0.01, sy, z], [0.02, sh - 0.02, d]);
+    p.box(wood, [x - w / 2 + 0.01, sy, z], [0.02, sh - 0.02, d]);
+  }
+  for (const [sx, sz] of [
+    [1, 1],
+    [1, -1],
+    [-1, 1],
+    [-1, -1],
+  ] as const)
+    p.box(wood, [x + sx * (w / 2 - 0.03), y + h / 2, z + sz * (d / 2 - 0.03)], [0.035, h, 0.035]);
+}
+
 function crates(p: Parts, pick: number, winter: boolean): void {
   const c = FRONTAGE.crates;
   const stacks = 2 + Math.floor(pick * 2);
   for (let i = 0; i < stacks; i += 1) {
     const x = (i - (stacks - 1) / 2) * (c.sizeM + 0.04);
     const high = 1 + ((Math.floor(pick * 97) >> i) & 1);
-    for (let k = 0; k < high; k += 1) {
-      const y = k * c.heightM;
-      p.box(
-        pickFrom(c.colours, (pick * 7 + i * 0.37) % 1),
-        [x, y + c.heightM / 2, 0],
-        [c.sizeM, c.heightM, c.sizeM * 0.8],
-      );
-    }
+    const wood = pickFrom(c.colours, (pick * 7 + i * 0.37) % 1);
+    for (let k = 0; k < high; k += 1)
+      crate(p, x, k * c.heightM, 0, c.sizeM, c.heightM - 0.01, wood);
     const top = high * c.heightM;
-    if (winter && i % 2 === 0)
-      p.box(SNOW, [x, top + 0.02, 0], [c.sizeM * 0.92, 0.04, c.sizeM * 0.72]);
-    else
-      p.box(
-        pickFrom(c.fruit, (pick * 13 + i * 0.29) % 1),
-        [x, top - 0.03, 0],
-        [c.sizeM * 0.86, 0.08, c.sizeM * 0.68],
+    /* Heaped with one fruit, no two the same shade; snow caught between them. */
+    const fruit = new Color(pickFrom(c.fruit, (pick * 13 + i * 0.29) % 1));
+    const across = 4;
+    const deep = 3;
+    for (let k = 0; k < across * deep; k += 1) {
+      const u = (k % across) - (across - 1) / 2 + (Math.floor(k / across) % 2) * 0.24 - 0.12;
+      const v = Math.floor(k / across) - (deep - 1) / 2;
+      const tone = 0.84 + ((k * 7 + i * 3) % 5) * 0.07;
+      p.put(
+        new IcosahedronGeometry(0.058, 1),
+        `#${fruit.clone().multiplyScalar(tone).getHexString()}`,
+        [x + u * 0.095, top - 0.015 + (k % 3) * 0.012, v * 0.095],
       );
+      if (winter && k % 5 === 2)
+        p.put(new IcosahedronGeometry(0.036, 0), SNOW, [x + u * 0.095, top + 0.035, v * 0.095]);
+    }
   }
 }
 
 function planters(p: Parts, winter: boolean): void {
   const c = FRONTAGE.planters;
   for (const side of [-0.55, 0.55]) {
-    p.put(new CylinderGeometry(c.potR, c.potR * 0.8, c.potH, 10), c.pot, [side, c.potH / 2, 0]);
-    p.put(new IcosahedronGeometry(c.shrubR, 1), c.leaf, [side, c.potH + c.shrubR * 0.8, 0]);
-    if (winter)
-      p.put(new IcosahedronGeometry(c.shrubR * 0.72, 1), SNOW, [
-        side,
-        c.potH + c.shrubR * 1.25,
-        0.02,
-      ]);
+    p.put(new CylinderGeometry(c.potR, c.potR * 0.78, c.potH, 14), c.pot, [side, c.potH / 2, 0]);
+    p.put(new CylinderGeometry(c.potR * 1.1, c.potR * 1.1, 0.06, 14), c.pot, [
+      side,
+      c.potH - 0.03,
+      0,
+    ]);
+    p.put(new CylinderGeometry(c.potR * 0.92, c.potR * 0.92, 0.02, 12), '#3b2c21', [
+      side,
+      c.potH + 0.005,
+      0,
+    ]);
+    /* A clipped bush is many tufts, not a ball: three rings of them, each its own green. */
+    const leaf = new Color(c.leaf);
+    const tufts = 19;
+    for (let k = 0; k < tufts; k += 1) {
+      const t = (k + 0.5) / tufts;
+      const y = 1 - t * 1.7;
+      const ring = Math.sqrt(Math.max(0, 1 - y * y));
+      const turn = k * 2.39996;
+      const tone = 0.78 + ((k * 5) % 7) * 0.09;
+      const at: Vec3 = [
+        side + Math.cos(turn) * ring * c.shrubR * 0.72,
+        c.potH + c.shrubR * 0.9 + y * c.shrubR * 0.72,
+        Math.sin(turn) * ring * c.shrubR * 0.72,
+      ];
+      p.put(
+        new IcosahedronGeometry(c.shrubR * 0.4, 0),
+        `#${leaf.clone().multiplyScalar(tone).getHexString()}`,
+        at,
+        [turn, k, 0],
+      );
+      if (winter && y > 0.35)
+        p.put(new IcosahedronGeometry(c.shrubR * 0.3, 0), SNOW, [
+          at[0],
+          at[1] + c.shrubR * 0.2,
+          at[2],
+        ]);
+    }
   }
 }
 

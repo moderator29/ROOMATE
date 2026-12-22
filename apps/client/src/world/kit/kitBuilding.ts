@@ -72,6 +72,8 @@ export interface KitShop {
   /** The board's own colours, from the kit's signage. */
   readonly ground: string;
   readonly ink: string;
+  /** What its awning says, as a place on the sign sheet, when it has an awning. */
+  readonly sloganSlot?: number;
 }
 
 export interface KitPlot {
@@ -523,6 +525,12 @@ function awning(f: Frame, width: number, y: number): void {
       c,
     );
   }
+  /* A plain band across the valance, with the shop's line on it. */
+  const slogan = plot.shop?.sloganSlot;
+  if (slogan !== undefined) {
+    const h = Math.min(0.21, (width - 0.4) / 16);
+    site.pane('signs', [0, y - drop - 0.1, f.zf + reach + 0.018], h * 16, h, signUv(slogan));
+  }
   for (const side of [-1, 1] as const) {
     /* A cheek of the same cloth closes each end, and an iron arm holds the front bar out. */
     const cheek = new Shape();
@@ -554,6 +562,9 @@ function boardLamps(f: Frame, width: number, y: number): void {
     f.site.box('glow', [cx, y - 0.03, f.zf + 0.44], [0.11, 0.02, 0.11], LAMP);
   }
 }
+
+/** The room's own walls stand this far in from the masonry, so the two never fight. */
+const SKIN = 0.02;
 
 /** How far back a shop's room goes: less in a shallow building, which keeps a wall behind it. */
 function roomDepth(plot: KitPlot): number {
@@ -619,8 +630,8 @@ function shopfront(f: Frame, ground: number, shop: KitShop): void {
     /* The wall round the room: behind it, and up to its two sides. */
     site.box(
       f.wallKey,
-      [0, head / 2, (back - plot.depth / 2) / 2],
-      [W, head, back + plot.depth / 2],
+      [0, head / 2, (back - SKIN - plot.depth / 2) / 2],
+      [W, head, back - SKIN + plot.depth / 2],
       f.wall,
     );
     for (const side of [-1, 1] as const)
@@ -632,9 +643,9 @@ function shopfront(f: Frame, ground: number, shop: KitShop): void {
       );
     buildShopRoom(
       {
-        x0: -open / 2,
-        x1: open / 2,
-        ceiling: head,
+        x0: -open / 2 + SKIN,
+        x1: open / 2 - SKIN,
+        ceiling: head - SKIN,
         front,
         back,
         door: dx,

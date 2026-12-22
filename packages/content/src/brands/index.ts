@@ -20,6 +20,7 @@ import type { Brand, BrandCategory, MenuLine, ServiceLine } from './types.js';
 export * from './types.js';
 export { BrandSchema, VehicleMakerSchema } from './schema.js';
 export * from './makers.js';
+export { MENU_NOURISH, nourishmentOf, type Nourishment } from './nourish.js';
 export {
   flatColours,
   flatInkSlots,

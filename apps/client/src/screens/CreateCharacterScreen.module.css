@@ -191,11 +191,18 @@
     min-height: 0;
   }
 
-  /* Beside the stage the faces stay one line that slides; nothing hides under the fold. */
+  /*
+   * Beside the stage the pane is tall: the faces stand two deep and slide
+   * sideways, so nothing hides under the fold and no band is left empty.
+   */
   .scroller {
-    --rm-choice-w: 96px;
+    --rm-choice-w: 88px;
 
+    display: grid;
     flex: none;
+    grid-template-rows: repeat(2, auto);
+    grid-auto-columns: var(--rm-choice-w);
+    grid-auto-flow: column;
   }
 
   /* The key stays put at the foot of the pane; the rows scroll above it. */

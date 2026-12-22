@@ -52,7 +52,7 @@ import {
   Tabs,
 } from '../kit/index.ts';
 import { tap } from '../ui/haptics.ts';
-import { useIsRoomy } from '../ui/useMediaQuery.ts';
+import { useIsRoomy, useIsShort } from '../ui/useMediaQuery.ts';
 import { displayNameError, DISPLAY_NAME_MAX, useProfile } from '../state/profile.ts';
 import { useRouter } from '../state/router.ts';
 import { useWelcomeStep } from '../state/welcome.ts';
@@ -104,6 +104,7 @@ export function CreateCharacterScreen(): React.JSX.Element {
   const completeWelcomeStep = useProfile((s) => s.completeWelcomeStep);
   const welcomeStep = useWelcomeStep();
   const roomy = useIsRoomy();
+  const short = useIsShort();
 
   const rng = useRef<RngState>(createRng(seedFromString(String(Date.now()))));
   const [history, setHistory] = useState(() =>
@@ -187,7 +188,7 @@ export function CreateCharacterScreen(): React.JSX.Element {
       {PLAYABLE_CHARACTERS.map((character) => (
         <Choice
           key={character.id}
-          label={character.name.replace(/^The /, '')}
+          label={CREATE_COPY.tileNames[character.id] ?? character.name.replace(/^The /, '')}
           picture={<Portrait characterId={character.id} size="fill" label={character.name} />}
           selected={character.id === characterId}
           onClick={() => {
@@ -294,18 +295,19 @@ export function CreateCharacterScreen(): React.JSX.Element {
             build={build}
             testId="hero-preview"
           />
+          {/* The keys keep to the corners: the middle of the top is his head's. */}
           <header className={styles.top}>
-            <IconButton
-              icon={ArrowLeft}
-              label={t('nav.back')}
-              variant="secondary"
-              feedback="cancel"
-              onClick={() => {
-                back('home');
-              }}
-              testId="create-back"
-            />
             <div className={styles.topEnd}>
+              <IconButton
+                icon={ArrowLeft}
+                label={t('nav.back')}
+                variant="secondary"
+                feedback="cancel"
+                onClick={() => {
+                  back('home');
+                }}
+                testId="create-back"
+              />
               <IconButton
                 icon={Undo2}
                 label={t('create.action.undo')}
@@ -316,10 +318,20 @@ export function CreateCharacterScreen(): React.JSX.Element {
                 }}
                 testId="create-undo"
               />
+            </div>
+            {short ? (
+              <IconButton
+                icon={Shuffle}
+                label={CREATE_COPY.surprise}
+                variant="primary"
+                onClick={surprise}
+                testId="create-randomise"
+              />
+            ) : (
               <Button icon={Shuffle} onClick={surprise} testId="create-randomise">
                 {CREATE_COPY.surprise}
               </Button>
-            </div>
+            )}
           </header>
         </div>
         {/* Who he is, under his feet and never over them. Keyed, so a new raccoon's name arrives. */}

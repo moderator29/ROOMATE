@@ -88,7 +88,7 @@ Twelve words or fewer per line in the game. Numbers that change use `number` so 
 - One stroke weight (`--rm-icon-stroke`). An icon takes the colour of the text beside it. Never filled, never two-tone, never an emoji.
 - A kit component takes the glyph itself (`icon={Shirt}`), never an element, so no screen picks its own size or weight.
 - An icon alone is a button only with a `label`. If two icons could mean the same thing, one of them goes.
-- The coin is ours and is drawn only by `Price`.
+- **One coin mark.** The crown from the wordmark on a gold disc: the brand's coin (`public/brand/coin.svg`) drawn flat for the interface (gold face, darker rim, the crown in ink; no gradient, no outline) so it reads at 16 px on both grounds. It is `Coin` in the kit and `Price` draws it; nothing else draws a coin. The letter-in-a-circle the kit first shipped and the Lucide coins in older screens are retired as screens move over.
 
 ## 5. Components
 

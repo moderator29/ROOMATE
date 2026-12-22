@@ -42,6 +42,7 @@ import {
 } from '../normaliseCharacter.ts';
 import { PauseWhenHidden } from '../../perf/PauseWhenHidden.tsx';
 import { useRouter } from '../../state/router.ts';
+import { ClipPose } from '../clipPose.ts';
 import { FaceDriver } from '../face/faceDriver.ts';
 import { installFace, type FaceSlots } from '../face/faceMesh.ts';
 import { WornItems } from '../WornItems.tsx';
@@ -187,6 +188,8 @@ function Model({
   const scene = useMemo(() => cloneSkeleton(gltf.scene), [gltf.scene]);
   const { actions } = useAnimations(gltf.animations, wrapper);
   const pose = useMemo(() => resolvePose(scene, characterId, true), [scene, characterId]);
+  /* What the clip wrote, kept apart from the stance drawn over it: see `clipPose.ts`. */
+  const clipPose = useMemo(() => new ClipPose(scene), [scene]);
   const greeting = useMemo<Expression>(() => {
     const wanted = STAGE_GREETING[characterId];
     return EXPRESSIONS.find((one) => one === wanted) ?? 'wink';
@@ -271,8 +274,12 @@ function Model({
       if (!seated.current) return;
     }
 
-    // The character's own stance, laid over the clip the mixer has just run.
+    // The character's own stance, laid over the clip the mixer has just run,
+    // exactly as the game's rig stands him: taken before, kept after, or on a
+    // frame the mixer does not write the turn would go on top of itself.
+    clipPose.take();
     applyPose(pose);
+    clipPose.keep();
 
     if (face.current !== null && faceDriver.current !== null) {
       // His one reaction on being picked, then his face rests and he looks at you.

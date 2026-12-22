@@ -3,7 +3,7 @@
  * camera and its raccoons where a plan asks, and writes PNGs.
  *
  *   flock -w 1500 /tmp/roomate-render.lock npx tsx tools/stills/shoot.ts <plan.json> \
- *     [--only a,b] [--size 960x540] [--live 400] [--out <dir>] [--url http://127.0.0.1:5207]
+ *     [--clock] [--only a,b] [--size 960x540] [--live 400] [--out <dir>] [--url http://127.0.0.1:5207]
  *
  * A plan is one page and many frames of it, so a place loads once. The
  * page's clock is taken over (`tools/film4/pageClock.ts`), so a plan gives
@@ -20,6 +20,7 @@ import { join, resolve } from 'node:path';
 import type { Page } from '@playwright/test';
 import { takeClock } from '../film4/pageClock.ts';
 import { FPS, specAt, type Beat } from './clip.ts';
+import { watchGl } from './clock.ts';
 import { flag, launch, seedScript } from '../perf/browser.ts';
 import type { StillSpec } from '../../apps/client/src/stills/stillStage.ts';
 
@@ -73,16 +74,20 @@ const SLOW_MS = 3000;
 async function step(page: Page, count: number, frame = FRAME_MS): Promise<void> {
   for (let i = 0; i < count; i += 1) {
     const from = Date.now();
-    const [before, after] = await page.evaluate((ms) => {
+    const [before, after, spent] = await page.evaluate((ms) => {
       const stage = globalThis as Stage;
       const was = stage.roomateStill?.tally();
+      const clock = globalThis.stillClock;
+      if (clock !== undefined)
+        Object.assign(clock.times, { build: 0, draw: 0, upload: 0, links: 0 });
       stage.__filmStep?.(ms);
-      return [was, stage.roomateStill?.tally()];
+      clock?.settle();
+      return [was, stage.roomateStill?.tally(), clock?.times] as const;
     }, frame);
     const took = Date.now() - from;
     if (took > SLOW_MS)
       console.log(
-        `one frame took ${(took / 1000).toFixed(1)}s: ${JSON.stringify({ before, after })}`,
+        `one frame took ${(took / 1000).toFixed(1)}s: ${JSON.stringify({ before, after, ...spent })}`,
       );
   }
 }
@@ -122,6 +127,10 @@ async function main(): Promise<void> {
       viewport: SMALL,
       deviceScaleFactor: 1,
     });
+    if (process.argv.includes('--clock'))
+      await context.addInitScript({
+        content: `var __name = (f) => f; (${watchGl.toString()})();`,
+      });
     await context.addInitScript({ content: `var __name = (f) => f; (${takeClock.toString()})();` });
     await context.addInitScript({ content: seedScript('high') });
     await context.addInitScript({

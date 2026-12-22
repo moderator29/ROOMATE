@@ -79,8 +79,7 @@ These pictures were made before the rule above. Each breaks it in the way listed
 **The map's place photos**
 
 - Each is one frame of the real place with its own crowd in it, from a camera a player does not have, with two or three of the cast posed in front. All are cropped, brightened and colour graded.
-- The Boss has the painted brows off in every one he is in: the airport, Gull Point and the glass house. That breaks the rule.
-- The glass house: three grey discs of steam from the mug are painted out, and the open top of the set is cropped off.
+- The Boss has the painted brows off in every one he is in: the airport and Gull Point. That breaks the rule.
 - Lampside and Gull Point: the photographer put a soft shadow disc on the ground under each of the three.
 - Lampside: a photographer's light near the camera lights the three raccoons. The street's own lamps leave them almost black.
 - Gull Point: the beach bar's sign is cut off by its own roof in the game too.

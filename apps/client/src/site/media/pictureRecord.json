@@ -7,8 +7,8 @@
     "retouched",
     "The Boss is darkened and his painted brows are off. A new shoot replaces it."
   ],
-  "stills/home": ["retouched", "Steam painted out; the Boss's painted brows are off."],
-  "stills/home-tall": ["retouched", "Cut from the same frame as the wide one."],
+  "stills/home": ["graded", "Taken with the mug off the coffee table."],
+  "stills/home-tall": ["graded", "Cut from the same frame."],
   "stills/airport": ["retouched", "The Boss's painted brows are switched off."],
   "stills/airport-tall": ["retouched", "The Boss's painted brows are switched off."],
   "stills/coast": [

@@ -20,8 +20,6 @@ const STATES = ['untouched', 'graded', 'retouched', 'drawing'];
 const AWAITING_A_RESHOOT: readonly string[] = [
   'stills/flat',
   'stills/flat-tall',
-  'stills/home',
-  'stills/home-tall',
   'stills/airport',
   'stills/airport-tall',
   'stills/coast',

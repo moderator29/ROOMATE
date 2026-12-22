@@ -63,22 +63,42 @@ for (const size of sizeList.split(',')) {
     });
   };
 
+  /**
+   * Ready to be pictured: no item picture still rendering, and no sheet or
+   * card still moving. Never a count of seconds.
+   */
+  const settled = async (): Promise<void> => {
+    await page.waitForFunction(
+      () =>
+        document.querySelector('[data-art="loading"]') === null &&
+        document
+          .getAnimations()
+          .every(
+            (motion) =>
+              motion.playState !== 'running' ||
+              motion.effect?.getComputedTiming().iterations === Infinity,
+          ),
+      undefined,
+      { timeout: 90_000 },
+    );
+  };
+
   await page.goto(`${base}/#shop`);
   await page.locator('[data-testid="shop-screen"] [data-art="ready"]').first().waitFor({
     timeout: 90_000,
   });
-  await page.waitForTimeout(6000);
+  await settled();
   await shot('shop');
   /* Every other shelf, then back to the one the shop opens on. */
   for (const name of (process.env['SHOOT_TABS'] ?? 'Furniture,Home').split(',')) {
     const tab = page.getByRole('tab', { name });
     if ((await tab.count()) === 0) continue;
     await tab.click();
-    await page.waitForTimeout(4000);
+    await settled();
     await shot(`shop-${name.toLowerCase()}`);
   }
   await page.getByRole('tab', { name: 'All' }).click();
-  await page.waitForTimeout(800);
+  await settled();
 
   let first = true;
   for (const item of items) {
@@ -86,19 +106,19 @@ for (const size of sizeList.split(',')) {
     await card.scrollIntoViewIfNeeded({ timeout: 20_000 });
     await card.click();
     await page.locator('[data-testid="shop-confirm"]').waitFor({ timeout: 20_000 });
-    await page.waitForTimeout(2500);
+    await settled();
     await shot(`till-${item}`);
     if (first) {
       first = false;
       await page.locator('[data-testid="shop-confirm"]').click();
       await page.locator('[data-testid="shop-receipt"]').waitFor({ timeout: 20_000 });
-      await page.waitForTimeout(1200);
+      await settled();
       await shot(`receipt-${item}`);
       await page.locator('[data-testid="shop-receipt-keep"]').click();
     } else {
       await page.locator('[data-testid="shop-confirm-keep"]').click();
     }
-    await page.waitForTimeout(700);
+    await page.locator('[data-testid="shop-confirm"]').waitFor({ state: 'detached', timeout: 20_000 });
   }
   if (errors.length > 0)
     console.log(`${size} console errors:\n  ${[...new Set(errors)].join('\n  ')}`);

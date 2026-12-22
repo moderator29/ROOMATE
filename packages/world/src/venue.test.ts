@@ -103,7 +103,8 @@ describe('a venue stocks from the one catalogue', () => {
         bare += 1;
         continue;
       }
-      expect(stock.length, `${shop.id} has an empty shop`).toBeGreaterThan(20);
+      /* Fifteen, since the lamps and rugs left the shelf until their models are raised. */
+      expect(stock.length, `${shop.id} has an empty shop`).toBeGreaterThan(15);
       signatures.add(
         stock
           .map((item) => item.id)

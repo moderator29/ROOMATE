@@ -32,7 +32,7 @@ function rich(): Till {
 
 describe('what the till will sell', () => {
   it('sells a thing with real art', () => {
-    expect(buyOnce(rich(), { id: 'sale-0001', itemId: 'desk-lamp', count: 1 }, AT).ok).toBe(true);
+    expect(buyOnce(rich(), { id: 'sale-0001', itemId: 'laundry-basket', count: 1 }, AT).ok).toBe(true);
   });
 
   it('sells food, with a model or as the one exception without', () => {

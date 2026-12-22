@@ -1,7 +1,7 @@
 /**
  * The purchase path, end to end, the way a player meets it.
  *
- * Buy a lamp with two taps landing on Buy at once, and it is charged once.
+ * Buy a basket with two taps landing on Buy at once, and it is charged once.
  * Reload the page, and it is still owned, the purse is still right and the
  * Trail holds exactly one line for it. A cap the player already owns is put
  * on in the wardrobe, survives a reload, and the game itself is asked what
@@ -114,7 +114,7 @@ async function shot(page: Page, name: string): Promise<void> {
   });
 }
 
-test('a lamp is charged once and survives a reload; an owned cap is worn in the game', async ({
+test('a basket is charged once and survives a reload; an owned cap is worn in the game', async ({
   page,
 }) => {
   test.setTimeout(420_000);
@@ -123,11 +123,11 @@ test('a lamp is charged once and survives a reload; an owned cap is worn in the 
   await expect(page.getByTestId('shop-screen')).toBeVisible();
 
   /* Nothing worn has a fitted model, so nothing worn is on the shelf. */
-  await expect(page.getByTestId('shop-item-desk-lamp')).toBeVisible();
+  await expect(page.getByTestId('shop-item-laundry-basket')).toBeVisible();
   await expect(page.getByTestId('shop-item-flat-cap')).toHaveCount(0);
   await expect(page.getByTestId('shop-item-instant-noodles')).toHaveCount(0);
 
-  await page.getByTestId('shop-buy-desk-lamp').click();
+  await page.getByTestId('shop-buy-laundry-basket').click();
   await expect(page.getByTestId('shop-confirm')).toBeVisible();
 
   /* Two taps in the same instant, faster than any thumb. */
@@ -139,23 +139,23 @@ test('a lamp is charged once and survives a reload; an owned cap is worn in the 
   await expect.poll(async () => (await save(page)).receipts.length, { timeout: 10_000 }).toBe(1);
   let held = await save(page);
   expect(held.coinsMinor).toBe(START - LAMP_PRICE);
-  expect(held.lines.filter((line) => line.itemId === 'desk-lamp')).toHaveLength(1);
-  expect(held.ledger.filter((line) => line.note === 'Desk lamp')).toHaveLength(1);
+  expect(held.lines.filter((line) => line.itemId === 'laundry-basket')).toHaveLength(1);
+  expect(held.ledger.filter((line) => line.note === 'Laundry basket')).toHaveLength(1);
   await expect(page.getByTestId('shop-receipt')).toBeVisible();
-  await expect(page.getByTestId('shop-receipt-paid')).toContainText('180');
+  await expect(page.getByTestId('shop-receipt-paid')).toContainText('120');
   await expect(page.getByTestId('shop-receipt-left')).toContainText('1,070');
 
   await page.reload();
   await expect(page.getByTestId('shop-screen')).toBeVisible();
-  await expect(page.getByTestId('shop-item-desk-lamp')).toContainText('Owned');
+  await expect(page.getByTestId('shop-item-laundry-basket')).toContainText('Owned');
   held = await save(page);
   expect(held.coinsMinor).toBe(START - LAMP_PRICE);
   expect(held.receipts).toHaveLength(1);
 
-  /* The Trail is the ledger: one line for the lamp, at a real hour. */
+  /* The Trail is the ledger: one line for the basket, at a real hour. */
   await page.goto('/?again=1#trail');
   await expect(page.getByTestId('trail-screen')).toBeVisible();
-  await expect(page.getByText('Desk lamp')).toHaveCount(1);
+  await expect(page.getByText('Laundry basket')).toHaveCount(1);
   await expect(page.getByTestId('trail-screen')).not.toContainText('00:00');
   await shot(page, 'm2-trail');
 
@@ -179,7 +179,7 @@ test('a lamp is charged once and survives a reload; an owned cap is worn in the 
 test('a thing the player cannot afford says how short, and moves nothing', async ({ page }) => {
   await seed(page, 10_000);
   await page.goto('/#shop');
-  await page.getByTestId('shop-buy-desk-lamp').click();
+  await page.getByTestId('shop-buy-laundry-basket').click();
   await expect(page.getByTestId('shop-till-short')).toContainText('80');
   await expect(page.getByTestId('shop-confirm')).toBeDisabled();
   const held = await save(page);

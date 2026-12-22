@@ -48,7 +48,9 @@ describe('what has art', () => {
     expect(onSale('flat-cap')).toBe(false);
     expect(sellableWithoutArt('tool-box')).toBe(false);
     expect(onSale('tool-box')).toBe(false);
-    expect(onSale('desk-lamp')).toBe(true);
+    expect(onSale('laundry-basket')).toBe(true);
+    /* The right thing, drawn too plainly to charge for (22 December). */
+    expect(onSale('desk-lamp')).toBe(false);
   });
 
   it('gives every food in the registry art, a place on the Food shelf, and no plain-list entry', () => {

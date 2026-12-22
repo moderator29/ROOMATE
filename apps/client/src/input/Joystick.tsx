@@ -20,6 +20,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { STICK } from '@roomate/content';
 import { cx } from '../ui/cx.ts';
+import { thumbLifted } from './lift.ts';
 import { onRest } from './lifecycle.ts';
 import { padCentre, StickMachine, type PointerKind } from './stick.ts';
 import styles from './joystick.module.css';
@@ -124,7 +125,9 @@ export function Joystick({ onChange, side = 'left' }: JoystickProps): React.JSX.
 
   const end = useCallback(
     (e: React.PointerEvent<HTMLDivElement>): void => {
-      if (machine.release(e.pointerId)) publish();
+      if (!machine.release(e.pointerId)) return;
+      thumbLifted(e.timeStamp);
+      publish();
     },
     [machine, publish],
   );

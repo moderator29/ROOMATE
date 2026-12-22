@@ -1,0 +1,130 @@
+[
+  {
+    "id": "bathroom",
+    "frames": 65,
+    "x": 10.5,
+    "z": 7.8,
+    "cameraDistance": 3.1999999999999993,
+    "drawCalls": 115,
+    "triangles": 139853,
+    "cameraLevel": "room",
+    "cameraPitch": 20,
+    "cameraFov": 70,
+    "cameraArm": 3.2,
+    "cameraArmWanted": 3.2,
+    "playerBox": {
+      "left": 59.26986523922959,
+      "top": 372.14813685443573,
+      "right": 215.73719561838985,
+      "bottom": 651.1232416955175
+    },
+    "heightPx": 230,
+    "share": 27.3,
+    "inFrame": true,
+    "measured": "drawn",
+    "metres": 1.34,
+    "drawnBox": {
+      "left": 63.54962403915765,
+      "top": 392.69507007730607,
+      "right": 210.97101307421363,
+      "bottom": 622.9625972652987,
+      "metres": 1.34
+    }
+  },
+  {
+    "id": "bedroom-a",
+    "frames": 103,
+    "x": 2.4,
+    "z": 7.8,
+    "cameraDistance": 3.1999999999999993,
+    "drawCalls": 100,
+    "triangles": 150913,
+    "cameraLevel": "room",
+    "cameraPitch": 20,
+    "cameraFov": 70,
+    "cameraArm": 3.2,
+    "cameraArmWanted": 3.2,
+    "playerBox": {
+      "left": 53.08830432592808,
+      "top": 370.298396811533,
+      "right": 207.64242338156163,
+      "bottom": 645.7494189254431
+    },
+    "heightPx": 230,
+    "share": 27.3,
+    "inFrame": true,
+    "measured": "drawn",
+    "metres": 1.35,
+    "drawnBox": {
+      "left": 58.91326628093722,
+      "top": 387.6538450225309,
+      "right": 206.81428536983015,
+      "bottom": 617.9273262855345,
+      "metres": 1.35
+    }
+  },
+  {
+    "id": "bedside",
+    "frames": 140,
+    "x": 2.2,
+    "z": 7.2,
+    "cameraDistance": 3.1999999999999993,
+    "drawCalls": 101,
+    "triangles": 153083,
+    "cameraLevel": "room",
+    "cameraPitch": 20,
+    "cameraFov": 70,
+    "cameraArm": 3.2,
+    "cameraArmWanted": 3.2,
+    "playerBox": {
+      "left": 83.71590200060594,
+      "top": 362.632142265185,
+      "right": 230.39470506366496,
+      "bottom": 623.6010601595192
+    },
+    "heightPx": 224,
+    "share": 26.5,
+    "inFrame": true,
+    "measured": "drawn",
+    "metres": 1.33,
+    "drawnBox": {
+      "left": 83.99782852447562,
+      "top": 381.19919728176984,
+      "right": 226.81265371168357,
+      "bottom": 605.6498654236644,
+      "metres": 1.33
+    }
+  },
+  {
+    "id": "bedroom-c",
+    "frames": 177,
+    "x": 13.4,
+    "z": 7.8,
+    "cameraDistance": 3.1999999999999993,
+    "drawCalls": 209,
+    "triangles": 235441,
+    "cameraLevel": "room",
+    "cameraPitch": 20,
+    "cameraFov": 70,
+    "cameraArm": 3.2,
+    "cameraArmWanted": 3.2,
+    "playerBox": {
+      "left": 88.47644910473358,
+      "top": 381.60770102306554,
+      "right": 254.80801308549073,
+      "bottom": 678.7877009387869
+    },
+    "heightPx": 254,
+    "share": 30.1,
+    "inFrame": true,
+    "measured": "drawn",
+    "metres": 1.33,
+    "drawnBox": {
+      "left": 88.11034102477883,
+      "top": 402.16746188919245,
+      "right": 251.53646320761897,
+      "bottom": 656.619409145798,
+      "metres": 1.33
+    }
+  }
+]

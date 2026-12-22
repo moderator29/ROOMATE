@@ -865,4 +865,10 @@ export const CAMERA_ARRIVAL = {
   holdMs: 2000,
   /** How long the ease round takes, in milliseconds. */
   easeMs: 1400,
+  /**
+   * The most one frame may count towards the hold or the ease, in milliseconds.
+   * The frames just after a room appears are the slowest a phone draws; a
+   * hitch there must not spend the look he was meant to see.
+   */
+  longestFrameMs: 100,
 } as const;

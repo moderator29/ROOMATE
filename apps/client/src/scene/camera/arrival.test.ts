@@ -63,21 +63,39 @@ describe('the clock of the first look', () => {
     expect(clock.sinceMs).toBe(0);
     /* Seen at last: the whole hold is still to come. */
     let held = 0;
-    while (stepArrival(clock, 100, true, false) === 1) held += 100;
+    while (stepArrival(clock, 50, true, false) === 1) held += 50;
     expect(held).toBe(CAMERA_ARRIVAL.holdMs);
   });
 
   it('runs to nothing once he is seen', () => {
     const clock = fresh();
-    stepArrival(clock, CAMERA_ARRIVAL.holdMs, true, false);
-    expect(stepArrival(clock, CAMERA_ARRIVAL.easeMs / 2, true, false)).toBeCloseTo(0.5, 6);
-    expect(stepArrival(clock, CAMERA_ARRIVAL.easeMs, true, false)).toBe(0);
+    const run = (ms: number): number => {
+      let left = 1;
+      for (let spent = 0; spent < ms; spent += 50) left = stepArrival(clock, 50, true, false);
+      return left;
+    };
+    run(CAMERA_ARRIVAL.holdMs);
+    expect(run(CAMERA_ARRIVAL.easeMs / 2)).toBeCloseTo(0.5, 6);
+    expect(run(CAMERA_ARRIVAL.easeMs)).toBe(0);
+  });
+
+  it('counts a hitch as one short frame, not as the time it took', () => {
+    const clock = fresh();
+    /* Three frames of a second each, as a phone draws a room it has just built. */
+    for (let frame = 0; frame < 3; frame += 1) {
+      expect(stepArrival(clock, 1000, true, false)).toBe(1);
+    }
+    expect(clock.sinceMs).toBe(3 * CAMERA_ARRIVAL.longestFrameMs);
   });
 
   it('lets go at once for someone already walking, seen or not', () => {
     const clock = fresh();
     stepArrival(clock, 16, false, true);
     expect(clock.leftAtMs).toBe(0);
-    expect(stepArrival(clock, CAMERA_ARRIVAL.easeMs, true, false)).toBe(0);
+    let left = 1;
+    for (let spent = 0; spent < CAMERA_ARRIVAL.easeMs; spent += 50) {
+      left = stepArrival(clock, 50, true, false);
+    }
+    expect(left).toBe(0);
   });
 });

@@ -146,7 +146,7 @@ async function openFlat(page: Page): Promise<string[]> {
     timeout: 120_000,
   });
   /* The opening scene holds the controls until it is answered (`helpers/comedy.ts`). */
-  await answerAnyBeat(page, 8_000);
+  await answerAnyBeat(page);
   await page.waitForTimeout(800);
   return errors;
 }

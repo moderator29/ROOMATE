@@ -195,11 +195,13 @@ for (const size of sizeList.split(',')) {
   );
   const entry =
     elsewhere === undefined || elsewhere === '' ? '' : `&at=place:${encodeURIComponent(elsewhere)}`;
-  await page.goto(`${base}/?debug=1${entry}${process.env['SHOOT_QUERY'] ?? ''}#play`);
+  /* Measured stills leave the first look out (`arrive=0`); `SHOOT_ARRIVE` is the take of it. */
+  const firstLook = process.env['SHOOT_ARRIVE'] === '1' ? '' : '&arrive=0';
+  await page.goto(`${base}/?debug=1${entry}${firstLook}${process.env['SHOOT_QUERY'] ?? ''}#play`);
   if (process.env['SHOOT_ARRIVE'] === '1') {
     /*
-     * `SHOOT_ARRIVE=1`: the first look, in three stills: under the curtain,
-     * the moment it is gone (the lens a quarter to his front, the hold not
+     * `SHOOT_ARRIVE=1`: the first look, in three stills: under the loading
+     * card, the moment the room is uncovered (the lens a quarter to his front, the hold not
      * yet begun), and behind him again once he has walked. Each with the
      * lens's bearing and how much of the turn is left.
      */
@@ -214,7 +216,9 @@ for (const size of sizeList.split(',')) {
           yaw: s.cameraYaw,
           left: s.arrivalLook,
           facing: (s.facing * 180) / Math.PI,
-          curtain: document.querySelector('[data-testid="flat-curtain"]') !== null,
+          curtain:
+            document.querySelector('[data-testid="flat-curtain"], [data-testid="game-reveal"]') !==
+            null,
         };
       });
       await page.screenshot({
@@ -223,7 +227,7 @@ for (const size of sizeList.split(',')) {
         quality: 72,
       });
       console.log(
-        `${size} ${name}: curtain ${read.curtain ? 'up' : 'gone'}, lens bearing ${read.yaw.toFixed(1)}, he faces ${read.facing.toFixed(1)}, turn left ${read.left.toFixed(2)}`,
+        `${size} ${name}: cover ${read.curtain ? 'up' : 'gone'}, lens bearing ${read.yaw.toFixed(1)}, he faces ${read.facing.toFixed(1)}, turn left ${read.left.toFixed(2)}`,
       );
     };
     await page.waitForSelector('canvas', { timeout: 120_000 });
@@ -234,12 +238,14 @@ for (const size of sizeList.split(',')) {
       undefined,
       { timeout: 120_000 },
     );
-    await look('1-curtain-up');
-    await page.waitForSelector('[data-testid="flat-curtain"]', {
-      state: 'detached',
-      timeout: 120_000,
-    });
-    await look('2-curtain-gone');
+    await look('1-covered');
+    for (const cover of ['game-reveal', 'flat-curtain']) {
+      await page.waitForSelector(`[data-testid="${cover}"]`, {
+        state: 'detached',
+        timeout: 120_000,
+      });
+    }
+    await look('2-uncovered');
     await page.keyboard.down('KeyW');
     await afterFrames(page, 3);
     await page.keyboard.up('KeyW');

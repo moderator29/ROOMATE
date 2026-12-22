@@ -76,7 +76,8 @@ export interface ArrivalClock {
  * his body is drawn. Until then the lens waits at the front quarter and the
  * clock stands still, so the two seconds are never spent behind a cover.
  * Walking is counted even unseen: someone who is already moving is not
- * turned to face the lens.
+ * turned to face the lens. A long frame counts for a short one, so a hitch
+ * as the room appears does not spend the hold.
  */
 export function stepArrival(
   clock: ArrivalClock,
@@ -85,7 +86,7 @@ export function stepArrival(
   walking: boolean,
   tuning: typeof CAMERA_ARRIVAL = CAMERA_ARRIVAL,
 ): number {
-  if (seen) clock.sinceMs += deltaMs;
+  if (seen) clock.sinceMs += Math.min(deltaMs, tuning.longestFrameMs);
   if (walking && clock.leftAtMs === null) clock.leftAtMs = clock.sinceMs;
   return arrivalShare(clock.sinceMs, clock.leftAtMs, tuning);
 }

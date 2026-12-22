@@ -61,7 +61,7 @@ import { keepForeground, stepForegroundFade } from './camera/foregroundFade.ts';
 import { rememberedZoom, rememberZoom } from './camera/zoomMemory.ts';
 import { type ArrivalClock, arrivalTurn, stepArrival } from './camera/arrival.ts';
 import { playerLoading } from '../perf/playerFirst.ts';
-import { useWorldLoad } from '../perf/worldLoad.ts';
+import { useWorldLoad, worldPending } from '../perf/worldLoad.ts';
 import { clampPosition, restAt } from '../input/zoomGesture.ts';
 import { useGameStore } from '../game/store.ts';
 import { debugEnabled, perfStats } from '../perf/stats.ts';
@@ -137,6 +137,11 @@ const FADE_OFF =
   typeof window !== 'undefined' &&
   debugEnabled() &&
   new URLSearchParams(window.location.search).get('camfade') === '0';
+/** Behind `?debug=1` only: `arrive=0` leaves out the first look, so a measured still is not taken part way round it. */
+const ARRIVE_OFF =
+  typeof window !== 'undefined' &&
+  debugEnabled() &&
+  new URLSearchParams(window.location.search).get('arrive') === '0';
 /** Behind `?debug=1` only: `rest=0.25` frames him at that share of the screen at rest, to measure one preset against another. */
 const REST_AS =
   typeof window !== 'undefined' && debugEnabled()
@@ -893,7 +898,7 @@ export function CameraRig({
        * from the way he faces on the first frame his body is live, and not
        * at all for someone who has asked for less motion.
        */
-      if (bodyLive && !reducedMotion) {
+      if (bodyLive && !reducedMotion && !ARRIVE_OFF) {
         const first: ArrivalClock = arrival.current ?? {
           turn: arrivalTurn(
             (playerFacing.radians * 180) / Math.PI,
@@ -904,8 +909,9 @@ export function CameraRig({
           leftAtMs: null,
         };
         arrival.current = first;
-        /* The hold starts when the veil is off and he is drawn, not at mount. */
-        arrivalSeen.current ||= !playerLoading() && !useWorldLoad.getState().curtainUp;
+        /* The hold starts when the loading card and the curtain are off and he is drawn, not at mount. */
+        arrivalSeen.current ||=
+          !playerLoading() && !worldPending() && !useWorldLoad.getState().curtainUp;
         const left = stepArrival(first, delta * 1000, arrivalSeen.current, walkingMs.current > 0);
         wantedYaw += first.turn * left;
         perfStats.arrivalLook = left;

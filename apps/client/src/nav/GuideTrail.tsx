@@ -1,6 +1,6 @@
 /**
  * The way, on the ground itself: his own prints pressed into the paving a few
- * steps ahead of him, one soft gold ribbon from the bumper round the turn at
+ * steps ahead of him, one band of gold light down his lane and round the turn at
  * the wheel, a pin over the door he is going to, and a light on that door.
  *
  * Mounted inside the street's canvas as `<GuideTrail />`. It asks for nothing:
@@ -56,7 +56,8 @@ import { crossingAhead } from './crossingAhead.ts';
 import { poseNow, type GuidePose } from './guidePose.ts';
 import { guideNow, useGuide, type GuideDoor } from './guideStore.ts';
 import { groundOf } from './groundY.ts';
-import { drawDoorLight, drawHand, drawPin } from './marks.ts';
+import { metresLeft } from './metresLeft.ts';
+import { drawDoorLight, drawFar, drawHand, drawPin } from './marks.ts';
 import { wayLeft } from './paintMini.ts';
 import { PRINT_CELL, pressedTextures } from './pressed.ts';
 import { PrintTrail, type Footfall } from './prints.ts';
@@ -99,11 +100,17 @@ const GLOW = new Color(GUIDE_PRINTS.glow.colour).multiplyScalar(GUIDE_PRINTS.glo
 const GOLD = new Color(GUIDE_RIBBON.colour).multiplyScalar(GUIDE_RIBBON.lift);
 
 const SEEN = new Vector3();
+/** The picture the pin and its number share, and where in it the point of the pin is. */
+const PIN_CARD = 192;
+const PIN_TIP = 122;
 
 class Trail {
   readonly group = new Group();
   private readonly prints: Mesh<BufferGeometry, MeshStandardMaterial>;
   private readonly pin: Sprite;
+  /** The pin and the metres under it, drawn again when the number changes. */
+  private readonly pinCard = painted(PIN_CARD, () => undefined);
+  private far: string | null = null;
   private readonly hand: Sprite;
   private readonly light: Mesh<PlaneGeometry, MeshBasicMaterial>;
   private readonly winter = seasonNow() === 'winter';
@@ -154,9 +161,7 @@ class Trail {
 
     this.pin = new Sprite(
       new SpriteMaterial({
-        map: painted(128, (ctx) => {
-          drawPin(ctx, 64, 118, 100, MAP_DAY.pin);
-        }),
+        map: this.pinCard,
         transparent: true,
         /* A mark for him, not a thing in the street: an awning in front of the door does not hide it. */
         depthTest: false,
@@ -187,6 +192,8 @@ class Trail {
         toneMapped: false,
       }),
     );
+    /* Hung by the middle of the pin, not of its card. */
+    this.pin.center.set(0.5, 1 - (PIN_TIP - 50) / PIN_CARD);
     this.pin.renderOrder = 3;
     this.hand.renderOrder = 3;
     this.light.renderOrder = 3;
@@ -244,6 +251,8 @@ class Trail {
     }
     const fov =
       camera instanceof PerspectiveCamera ? (camera.fov * Math.PI) / 180 : (45 * Math.PI) / 180;
+    const left = guideNow.following?.leftM;
+    this.tell(route?.kind === 'foot' && left !== undefined ? metresLeft(left) : '');
     this.hang(camera, fov, him, guiding && target?.spot.area === route.area, near, elapsed);
     this.lightDoor(him, target !== null && (guiding || status === 'arrived'), near);
 
@@ -258,6 +267,19 @@ class Trail {
         Math.min(GUIDE_HAND.heightM, GUIDE_HAND.mostShare / shareOfView(1, metres, fov)),
       );
     }
+  }
+
+  /** Writes how far it is under the pin. Drawn only when the words change. */
+  private tell(far: string): void {
+    if (far === this.far) return;
+    this.far = far;
+    const canvas: unknown = this.pinCard.image;
+    const ctx = canvas instanceof HTMLCanvasElement ? canvas.getContext('2d') : null;
+    if (ctx === null) return;
+    ctx.clearRect(0, 0, PIN_CARD, PIN_CARD);
+    drawPin(ctx, PIN_CARD / 2, PIN_TIP, 100, MAP_DAY.pin);
+    if (far !== '') drawFar(ctx, PIN_CARD / 2, PIN_TIP + 10, far);
+    this.pinCard.needsUpdate = true;
   }
 
   private hang(
@@ -303,8 +325,8 @@ class Trail {
         .applyMatrix4(camera.matrixWorld);
       tall = leastShare / shareOfView(1, metres, fov);
     } else this.pin.position.set(at.x, y, at.z);
-    /* The pin is drawn 100 tall in a square of 128. */
-    this.pin.scale.setScalar(tall * 1.28);
+    /* The pin is drawn 100 tall in its card. */
+    this.pin.scale.setScalar((tall * PIN_CARD) / 100);
   }
 
   private lightDoor(him: GuidePoint | null, wanted: boolean, near: number): void {
@@ -382,7 +404,7 @@ class Trail {
     this.show(quads);
   }
 
-  /** The ribbon, from the bumper: each piece shares its edge with the next. */
+  /** The band of light, from beside the car: each piece shares its edge with the next. */
   private unroll(along: number, car: GuidePose | null): void {
     const { geometry } = this.prints;
     const { route } = this;
@@ -416,7 +438,7 @@ class Trail {
           this.height(spot.x, spot.z) + GUIDE_PRINTS.liftM,
           spot.z + spot.rightZ * right,
         );
-        uv.setXY(at, right < 0 ? low : high, 0.5);
+        uv.setXY(at, right < 0 ? low : high, spot.atM / GUIDE_RIBBON.pointer.everyM);
         const opacity = spot.strength * GUIDE_RIBBON.opacity * this.shown;
         ink.setXYZW(at, GOLD.r, GOLD.g, GOLD.b, opacity);
       });

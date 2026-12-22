@@ -71,10 +71,22 @@ import {
   pastimeOf,
   scriptedBeat,
   type CrowdPerson,
+  type Pastime,
   type TalkAct,
 } from '@roomate/sim';
+import type { GroundHeight } from '@roomate/world';
+import { bodyY, easedGround } from './standing.ts';
+import { broomGoing } from './residentAct.ts';
 import { shadowGeometry, shadowMaterial } from './GroundShadow.tsx';
 import { farSolid, leaveOut, lensIn } from './farCopy.ts';
+import {
+  GROUND_PROPS,
+  groundGeometry,
+  placePile,
+  placeSwept,
+  placeTrodden,
+  type GroundProp,
+} from './groundProps.ts';
 import { localFrustum } from './localFrustum.ts';
 import { FRAME, bakeFar, packed, type RideFit } from './crowdBake.ts';
 import type { RideLink } from './rideLink.ts';
@@ -125,6 +137,14 @@ interface CrowdProps {
    * left out or 0, nobody. One instanced mesh, one draw call (`umbrella.ts`).
    */
   readonly umbrellas?: number;
+  /**
+   * How high the ground is drawn at a point, where a place has kerbs
+   * (`streetHeight`): only the drawing is raised, and the crowd still walks
+   * on the flat. Left out, everybody stands at nought.
+   */
+  readonly groundAt?: GroundHeight | undefined;
+  /** What a street sweeper sweeps up here. */
+  readonly swept?: 'snow' | 'leaf';
   /** Raccoons on bikes, posed and drawn in the same far draw (`rideLink.ts`). */
   readonly ride?: RideLink | undefined;
 }
@@ -245,6 +265,8 @@ interface Drawn {
   model: CrowdModelId;
   /** Where they are drawn this frame: see `giveWay`. */
   readonly at: { x: number; z: number };
+  /** The top of the ground under them, eased over a kerb; undefined until they are first seen. */
+  ground: number | undefined;
   /** How solid their far copy is (`farCopy.ts`); undefined until their first frame. */
   solid: number | undefined;
 }
@@ -350,21 +372,25 @@ const bubbleAt = new Vector3();
 
 /** The bubbles to show: the speakers nearest the player, never more than the cap. */
 function bubblesFor(
-  visible: readonly { readonly person: CrowdPerson; readonly d: number }[],
+  visible: readonly {
+    readonly person: CrowdPerson;
+    readonly d: number;
+    readonly info: Pick<Drawn, 'ground'>;
+  }[],
   talking: ReadonlyMap<string, Said>,
   viewer: Viewer,
   camera: Camera,
   screenPx: number,
 ): readonly SaidNow[] {
   const out: (SaidNow & { d: number })[] = [];
-  for (const { person, d } of visible) {
+  for (const { person, d, info } of visible) {
     const said = talking.get(person.id);
     if (said === undefined || !said.speaking || said.text === '') continue;
     if (d > CONVERSATION.bubbleNearM || floorGap(person, viewer) > STOREY_GAP_M) continue;
     out.push({
       key: said.key,
       x: person.x,
-      y: (person.floorY ?? 0) + FIGURE_HEIGHT_M * person.look.height + 0.25,
+      y: (info.ground ?? 0) + FIGURE_HEIGHT_M * person.look.height + 0.25,
       z: person.z,
       text: said.text,
       murmur: said.murmur,
@@ -392,6 +418,8 @@ function CrowdDrawn({
   lite,
   umbrellas = 0,
   ride,
+  groundAt,
+  swept = 'leaf',
   settled,
 }: CrowdProps & {
   readonly settled: { readonly current: (() => void) | null };
@@ -430,9 +458,14 @@ function CrowdDrawn({
   /* What is in people's hands, every kind of prop in one draw (`crowdProps.ts`). */
   const hands = useMemo(() => {
     const material = propMaterial();
-    const shapes = PROP_KINDS.map((kind) => [kind, propGeometry(kind)] as const);
-    const batch = kindBatch(shapes, material, capacity);
+    const shapes = [
+      ...PROP_KINDS.map((kind) => [kind, propGeometry(kind)] as const),
+      ...GROUND_PROPS.map((kind) => [kind, groundGeometry(kind)] as const),
+    ];
+    const batch = kindBatch<Pastime | GroundProp>(shapes, material, capacity);
     for (const [, geometry] of shapes) geometry.dispose();
+    /* A pile is its own snow, and cleared paving has none (`snowCover.ts`). */
+    batch.mesh.userData.roomateNoSnow = true;
     return { batch, material };
   }, [capacity]);
   useReleased(hands, (gone) => {
@@ -556,6 +589,7 @@ function CrowdDrawn({
             castAvoiding(person.id, roles.get(person.id), nearby),
           at: { x: person.x, z: person.z },
           solid: undefined,
+          ground: undefined,
         };
         drawn.current.set(person.id, info);
       }
@@ -567,6 +601,8 @@ function CrowdDrawn({
       s.sphere.center.set(info.at.x, (person.floorY ?? 0) + height / 2, info.at.z);
       s.sphere.radius = height / 2 + CROWD_LOD.cullMarginMetres;
       if (!s.frustum.intersectsSphere(s.sphere)) continue;
+      const top = (person.floorY ?? 0) + (groundAt?.(info.at.x, info.at.z) ?? 0);
+      info.ground = easedGround(info.ground, top, delta);
       visible.push({
         person,
         d: Math.hypot(person.x - viewer.x, person.z - viewer.z, gap),
@@ -628,8 +664,8 @@ function CrowdDrawn({
       const height = FIGURE_HEIGHT_M * person.look.height;
       const girth = person.look.girth;
       const seat = bake.seat[m] ?? 0.4;
-      const ground = person.floorY ?? 0;
-      const y = ground + (person.seatY === null ? 0 : Math.max(0, person.seatY - seat * height));
+      const ground = info.ground ?? 0;
+      const y = bodyY(person, ground, seat * height);
       s.coat.set(person.look.coat);
       s.colour.copy(s.white).lerp(s.coat, CROWD_LOD.tint);
 
@@ -755,19 +791,24 @@ function CrowdDrawn({
 
       /* Something in their hands: a phone, a coffee, the shopping, a broom. */
       const pastime = pastimeOf(person);
+      const resident = person.resident ?? null;
+      const swinging = resident === null || broomGoing(resident);
       if (pastime !== null) {
         placeProp(
           pastime,
           { x: info.at.x, y, z: info.at.z, facing: info.facing },
           height / FIGURE_HEIGHT_M,
           drawnNear,
-          state.clock.elapsedTime + hashUnit(person.id) * 3,
+          swinging ? state.clock.elapsedTime + hashUnit(person.id) * 3 : 0,
           s.matrix,
         );
         const paws = slotIndex === undefined ? undefined : near.paws[slotIndex];
         if (drawnNear && paws !== undefined) {
-          /* The right paw is waving, so the left has whatever it was. */
-          const spare = person.resident?.gesture === 'wave';
+          /* The right paw is waving, or pointing at the pile, so the left has whatever it was. */
+          const spare =
+            resident?.gesture === 'wave' ||
+            (pastime === 'sweeping' &&
+              (resident?.gesture === 'object' || resident?.gesture === 'startle'));
           gripProp(pastime, spare ? { left: paws.left, right: paws.left } : paws, s.matrix);
         }
         hands.batch.put(pastime, s.matrix);
@@ -862,6 +903,16 @@ function CrowdDrawn({
     }
     shadeMesh.count = shadeCount;
     shadeMesh.instanceMatrix.needsUpdate = true;
+    /* What has been swept up, lying where it was swept whether its sweeper is in view or not. */
+    for (const { resident } of people) {
+      const pile = resident?.pile ?? null;
+      if (pile === null) continue;
+      const top = groundAt?.(pile.x, pile.z) ?? 0;
+      if (swept === 'snow') hands.batch.put('snow-swept', placeSwept(pile, top, s.matrix));
+      hands.batch.put(`${swept}-pile`, placePile(pile, top, pile.whole, s.matrix));
+      if (pile.whole < 0.99)
+        hands.batch.put(`${swept}-trodden`, placeTrodden(pile, top, pile.whole, s.matrix));
+    }
     hands.batch.end();
     if (brollyMesh !== null) {
       brollyMesh.count = brollyCount;

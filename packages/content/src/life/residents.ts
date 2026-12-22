@@ -33,7 +33,7 @@ export const RESIDENTS: readonly ResidentDef[] = [
     lines: {
       hello: [
         'Mind the pile. I have a system.',
-        'Morning. Lift your feet, please.',
+        'Careful. Lift your feet, please.',
         'New? Step wide. That bit is clean.',
       ],
       known: [

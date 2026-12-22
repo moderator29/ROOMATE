@@ -12,11 +12,12 @@ import { createRng, nextRandom, seedFromString } from '../../core/rng.js';
 import type { CrowdPerson } from './crowd.js';
 
 /**
- * `case` (a rolling suitcase), `grit` (a grit bin pushed ahead) and `parcel`
- * (a box held in front in both paws) are only ever carried, never picked by
- * `PASTIMES`.
+ * `case` (a rolling suitcase), `grit` (a grit bin pushed ahead), `parcel` (a
+ * box held in front in both paws) and `onion` (one, under inspection) are only
+ * ever carried, never picked by `PASTIMES`.
  */
-export type Pastime = 'phone' | 'coffee' | 'shopping' | 'sweeping' | 'case' | 'grit' | 'parcel';
+export type Pastime =
+  'phone' | 'coffee' | 'shopping' | 'sweeping' | 'case' | 'grit' | 'parcel' | 'onion';
 
 function unit(id: string, salt: string): number {
   return nextRandom(createRng(seedFromString(`${id}:${salt}`))).value;

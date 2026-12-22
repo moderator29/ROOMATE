@@ -105,10 +105,11 @@ const LONG_TERRACE: Point = { x: 25.4, z: -17.8 };
 
 export const RESIDENT_SPOTS: readonly ResidentSpotDef[] = [
   /* The Green Crate's corner: its step, its counter and its terrace. */
-  street('crate-step', GROCER, 'market', off(L.grocer, SIDE, 0), {
+  street('crate-step', GROCER, 'market', off(L.grocer, 6.3, 7.2), {
     on: 'door-green-crate',
-    along: 2.6,
-    out: 0.2,
+    /* Clear of the sign, the bin and the bollards, and in sight from the crossing. */
+    along: 7.2,
+    out: -1.15,
     face: 'left',
   }),
   street('crate-counter', GROCER, 'market', off(L.grocer, SIDE, 0), {
@@ -131,7 +132,12 @@ export const RESIDENT_SPOTS: readonly ResidentSpotDef[] = [
   street('bucket-chair-far', HARDWARE_STALL, 'cafe', off(L.hardwareStall, -SIDE_CHAIR, -3.7), {
     face: 'kept',
   }),
-  street('works-lamp', SEED_DISTRICT, 'transport', WORKS_STOP, { along: 2, face: 'in', lit: true }),
+  street('works-lamp', SEED_DISTRICT, 'transport', WORKS_STOP, {
+    along: 2,
+    out: 0.9,
+    face: 'in',
+    lit: true,
+  }),
   /* Number 14 and the parade west of it. */
   street('fourteen-step', HOME_BUILDING, 'home', off(HOME_LOT, 0, FRONT), {
     on: 'door-number-14',

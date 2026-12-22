@@ -8,16 +8,19 @@ import type { PlayerOnFoot } from '@roomate/sim';
 
 /** Faster than this between two frames and they were put there, not walking. */
 const JUMP_MPS = 12;
+/** The longest step the player takes in a frame, seconds (`scene/LocalPlayer.tsx`). */
+export const PLAYER_STEP_S = 1 / 15;
 /** How quickly the measured speed follows, a second. */
 const FOLLOW = 12;
 
 export interface Footsteps {
   /**
-   * `dt` is the time the game stepped, not the time that passed: a long
-   * frame moves the player only as far as its cap, and measured against the
-   * clock on the wall he would seem to stand still while he walked.
+   * `delta` is the frame's own time. A long frame moves the player only as
+   * far as his step's cap, so he is measured against that: against the clock
+   * on the wall, or the street's longer cap, he would seem to stand still
+   * while he walked.
    */
-  step(at: { readonly x: number; readonly z: number }, dt: number): PlayerOnFoot;
+  step(at: { readonly x: number; readonly z: number }, delta: number): PlayerOnFoot;
 }
 
 export function createFootsteps(): Footsteps {
@@ -25,7 +28,8 @@ export function createFootsteps(): Footsteps {
   let speed = 0;
   let heading = 0;
   return {
-    step(at, dt) {
+    step(at, delta) {
+      const dt = Math.min(delta, PLAYER_STEP_S);
       if (was !== null && dt > 0) {
         const dx = at.x - was.x;
         const dz = at.z - was.z;

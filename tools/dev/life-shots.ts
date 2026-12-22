@@ -8,6 +8,10 @@
  * `stills` frames `everyMs` apart. Before each still the player may look round
  * and walk, as a player does: `LIFE_SWIPES` is a list of drags (`120:0,0:0`) and
  * `LIFE_WALKS` a list of milliseconds and keys (`,1300:w,,900:a+w`).
+ * `LIFE_STORY` tells one small moment instead, a still at the end of each part:
+ * parts are split by `|`, and each is a list of `goto=x:z` (walks there, by the
+ * street's own metres), `until=text` (waits for a resident to be at it, such as
+ * `caretaker:sweep:sigh`) and `ms=700`, split by `;`.
  * Prints the cost and who was near for each still.
  */
 
@@ -72,17 +76,64 @@ try {
   const stats = (): Promise<Record<string, unknown>> =>
     page.evaluate(() => ({ ...(Reflect.get(window, '__roomatePerf') as object | undefined) }));
   const from = Date.now();
+  /* Behind the front door until the street is ready: nobody has seen it before that. */
+  await page
+    .getByTestId('scene-loading')
+    .waitFor({ state: 'hidden', timeout: 100_000 })
+    .catch(() => {
+      console.log('the loading door never opened');
+    });
+  const opened = Date.now();
   let steady = 0;
-  while (Date.now() - from < 110_000 && steady < 3) {
-    await page.waitForTimeout(1500);
+  while (Date.now() - opened < 10_000 && steady < 1) {
+    await page.waitForTimeout(700);
     const now = await stats();
-    steady =
-      Number(now['crowdNear'] ?? 0) >= 4 && Number(now['raccoonsArriving'] ?? 1) === 0
-        ? steady + 1
-        : 0;
+    steady = Number(now['crowdNear'] ?? 0) >= 4 ? steady + 1 : 0;
   }
   console.log('ready after', Math.round((Date.now() - from) / 1000), 's, steady', steady);
-  const stills = Number(count);
+  const story = (process.env['LIFE_STORY'] ?? '').split('|').filter((part) => part !== '');
+  const stills = story.length > 0 ? story.length : Number(count);
+  /** Walks to a point with the keys a player has: the nearest of eight ways, asked again as he goes. */
+  const goTo = async (x: number, z: number): Promise<void> => {
+    let held: readonly string[] = [];
+    let nearest = Infinity;
+    for (let tries = 0; tries < 60; tries += 1) {
+      const now = await stats();
+      const dx = x - Number(now['x']);
+      const dz = z - Number(now['z']);
+      const away = Math.hypot(dx, dz);
+      if (away < 0.45 || away > nearest + 0.4) break;
+      nearest = Math.min(nearest, away);
+      const yaw = (Number(now['cameraYaw']) * Math.PI) / 180;
+      const ahead = -dx * Math.sin(yaw) - dz * Math.cos(yaw);
+      const right = dx * Math.cos(yaw) - dz * Math.sin(yaw);
+      const turn = Math.round(Math.atan2(right, ahead) / (Math.PI / 4));
+      const keys = [
+        ...(Math.abs(turn) <= 1 ? ['w'] : Math.abs(turn) >= 3 ? ['s'] : []),
+        ...(turn >= 1 && turn <= 3 ? ['d'] : turn <= -1 && turn >= -3 ? ['a'] : []),
+      ];
+      for (const key of held) if (!keys.includes(key)) await page.keyboard.up(key);
+      for (const key of keys) if (!held.includes(key)) await page.keyboard.down(key);
+      held = keys;
+      await page.waitForTimeout(120);
+    }
+    for (const key of held) await page.keyboard.up(key);
+  };
+  const tell = async (part: string): Promise<void> => {
+    for (const step of part.split(';')) {
+      const [verb, value = ''] = step.split('=');
+      if (verb === 'ms') await page.waitForTimeout(Number(value));
+      if (verb === 'goto') {
+        const [x = 0, z = 0] = value.split(':').map(Number);
+        await goTo(x, z);
+      }
+      if (verb === 'until')
+        for (let tries = 0; tries < 160; tries += 1) {
+          if (JSON.stringify((await stats())['residents']).includes(value)) break;
+          await page.waitForTimeout(150);
+        }
+    }
+  };
   const swipes = (process.env['LIFE_SWIPES'] ?? '')
     .split(',')
     .map((one) => one.split(':').map(Number) as [number, number]);
@@ -109,6 +160,7 @@ try {
       await page.waitForTimeout(Number(walkMs));
       for (const key of press) await page.keyboard.up(key);
     }
+    await tell(story[i] ?? '');
     const path = join(outDir, stills === 1 ? `${name}.jpg` : `${name}-${String(i + 1)}.jpg`);
     await page.screenshot({ path, type: 'jpeg', quality: 88 });
     const now = await stats();
@@ -124,8 +176,8 @@ try {
     ]
       .map((key) => `${key}=${JSON.stringify(now[key])}`)
       .join(' ');
-    console.log('saved', path, say);
-    if (i < stills - 1) await page.waitForTimeout(Number(every));
+    console.log(Math.round((Date.now() - from) / 1000), 's saved', path, say);
+    if (i < stills - 1 && story.length === 0) await page.waitForTimeout(Number(every));
   }
   for (const error of errors) console.log('console:', error);
 } finally {

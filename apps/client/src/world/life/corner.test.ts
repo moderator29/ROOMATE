@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { PILE } from './groundProps.ts';
 import { runCorner } from './corner.testkit.ts';
 
 describe('the corner outside the grocer, while residents are at it', () => {
@@ -30,4 +31,21 @@ describe('the corner outside the grocer, while residents are at it', () => {
     },
     90_000,
   );
+
+  it('has everybody walk round what the sweeper has swept up', () => {
+    let through = 0;
+    let passed = 0;
+    runCorner(12.8, { x: -5, z: 9 }, 60, (people) => {
+      const pile = people.find((one) => one.resident?.pile)?.resident?.pile;
+      expect(pile).toBeDefined();
+      for (const one of people) {
+        if (one.resident !== undefined || !pile) continue;
+        const away = Math.hypot(one.x - pile.x, one.z - pile.z);
+        if (away < 3) passed += 1;
+        if (away < PILE.radius) through += 1;
+      }
+    });
+    expect(passed).toBeGreaterThan(0);
+    expect(through).toBe(0);
+  }, 90_000);
 });

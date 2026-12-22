@@ -18,6 +18,7 @@ import {
   type Matrix4,
   MeshStandardMaterial,
   Quaternion,
+  SphereGeometry,
   Vector3,
   type BufferGeometry,
 } from 'three';
@@ -39,6 +40,7 @@ export const PROP_KINDS: readonly Pastime[] = [
   'case',
   'grit',
   'parcel',
+  'onion',
 ];
 
 function painted(geometry: BufferGeometry, hex: number): BufferGeometry {
@@ -126,6 +128,14 @@ export function propGeometry(kind: Pastime): BufferGeometry {
       const label = new BoxGeometry(0.1, 0.07, 0.004);
       label.translate(0.1, 0.1, 0.261);
       return joined([painted(box, 0xb98a55), painted(tape, 0xd9bd8c), painted(label, 0xf4efe4)]);
+    }
+    case 'onion': {
+      const bulb = new SphereGeometry(0.045, 8, 5);
+      bulb.scale(1, 0.86, 1);
+      bulb.translate(0, 0.045, 0);
+      const neck = new CylinderGeometry(0.004, 0.014, 0.035, 5);
+      neck.translate(0, 0.096, 0);
+      return joined([painted(bulb, 0xc98a3c), painted(neck, 0xe3cf9a)]);
     }
     case 'case': {
       /* A cabin case on its wheels, a step behind, its handle up to the hand. */

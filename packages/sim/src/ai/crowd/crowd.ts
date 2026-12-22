@@ -811,6 +811,11 @@ function stepAsideFor(
   return { people, spread: spaced.spread };
 }
 
+/** What the sweepers have swept up: walked round, like somebody standing there, by everybody but the player. */
+export function pilesOf(people: readonly CrowdPerson[]): readonly CrowdCastSpot[] {
+  return people.flatMap(({ resident }) => (resident?.pile ? [resident.pile] : []));
+}
+
 /** Residents further from the player than this are drawn, and take no notice. */
 const REACT_WITHIN_M = 14;
 
@@ -1215,7 +1220,7 @@ export function stepCrowd(
     easeSpread(people, spaceOut(people, blocks), spreadIn, input.dtSeconds, blocks),
     people,
     input.vehicles,
-    input.cast,
+    [...(input.cast ?? []), ...pilesOf(reacted.people)],
   );
   const snapshot: CrowdSnapshot = {
     people: spaced.people,

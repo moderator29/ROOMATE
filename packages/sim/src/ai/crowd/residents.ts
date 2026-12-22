@@ -17,6 +17,7 @@ import {
   PERSON_SCALE,
   RESIDENTS,
   RESIDENT_CHATS,
+  RESIDENT_HOLDS,
   RESIDENT_ROOM,
   RESIDENT_SPOTS,
   type ResidentDef,
@@ -33,7 +34,7 @@ import {
   type WeekStop,
   type Whereabouts,
 } from '../../residents/timetable.js';
-import type { Reaction } from '../../residents/reactions.js';
+import { pilePoint, type Reaction } from '../../residents/reactions.js';
 import type { CitizenLook } from './citizens.js';
 import { conversationId } from './conversation.js';
 import type { CrowdPerson } from './crowd.js';
@@ -63,6 +64,8 @@ export interface ResidentShown {
   readonly lookAt: { readonly x: number; readonly z: number } | null;
   readonly say: string | null;
   readonly sayKey: string;
+  /** What a sweeper has swept up: where it lies, and how much of it is left, 0 to 1. */
+  readonly pile: { readonly x: number; readonly z: number; readonly whole: number } | null;
 }
 
 /** A station this far from the point the table names is a different thing. */
@@ -336,7 +339,10 @@ function personFor(
     look: walker.look,
     workwear: null,
   };
-  const shown = (doing: ResidentDoing | 'walk'): ResidentShown => ({
+  const shown = (
+    doing: ResidentDoing | 'walk',
+    pile: ResidentShown['pile'] = null,
+  ): ResidentShown => ({
     id: def.id,
     doing,
     gesture: null,
@@ -345,6 +351,7 @@ function personFor(
     lookAt: null,
     say: null,
     sayKey: '',
+    pile,
   });
   if (now.kind === 'on-the-way') {
     const { from, to } = now;
@@ -379,7 +386,7 @@ function personFor(
   const talking = stop.with !== null && partners.has(stop.with);
   const members = ids.map((id) => `${RESIDENT_PREFIX}${id}`);
   const lines = RESIDENT_CHATS[ids.join('+')];
-  const carry = CARRY[stop.doing];
+  const carry = RESIDENT_HOLDS[def.id]?.[stop.doing] ?? CARRY[stop.doing];
   return {
     ...base,
     x: station.x,
@@ -395,7 +402,10 @@ function personFor(
           talk: { id: conversationId(members), members, ...(lines === undefined ? {} : { lines }) },
         }
       : {}),
-    resident: shown(stop.doing),
+    resident: shown(
+      stop.doing,
+      stop.doing === 'sweep' ? { ...pilePoint(station), whole: 1 } : null,
+    ),
   };
 }
 
@@ -414,14 +424,16 @@ export function residentsOut(cast: ResidentCast, clock: SimClock): readonly Crow
   });
 }
 
+/** Looked at over the shoulder: the feet stay where they are. */
+const HEAD_ONLY: ReadonlySet<ResidentGesture | null> = new Set([null, 'notice', 'witness', 'sigh']);
+
 /** A resident with what they are doing about the player laid over them. */
 export function withReaction(person: CrowdPerson, reaction: Reaction | undefined): CrowdPerson {
   const { resident } = person;
   if (resident === undefined || reaction === undefined) return person;
   const { gesture, lookAt } = reaction;
   /* A hello and a telling-off are given facing you; a glance is only the head. */
-  const turns =
-    lookAt !== null && gesture !== 'notice' && gesture !== 'witness' && person.seatY === null;
+  const turns = lookAt !== null && !HEAD_ONLY.has(gesture) && person.seatY === null;
   const { talk, ...rest } = person;
   return {
     ...rest,
@@ -440,6 +452,7 @@ export function withReaction(person: CrowdPerson, reaction: Reaction | undefined
       lookAt,
       say: reaction.say,
       sayKey: reaction.sayKey,
+      pile: resident.pile === null ? null : { ...resident.pile, whole: reaction.pile },
     },
   };
 }

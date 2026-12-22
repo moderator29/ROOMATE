@@ -22,6 +22,7 @@ const QUIET: ResidentShown = {
   lookAt: null,
   say: null,
   sayKey: '',
+  pile: null,
 };
 
 /** Both paws, the shoulders and the head, in the body's frame, as shares of the height to the head. */
@@ -81,6 +82,26 @@ describe('a resident’s arms', () => {
       });
       expect(object.left.x - object.right.x).toBeGreaterThan(0.45);
       expect(Math.min(object.left.z, object.right.z)).toBeGreaterThan(0.05);
+
+      /* Over his pile: one paw still has the broom, the other is pointing at what you did. */
+      const blame = await pawsOf(model, {
+        ...QUIET,
+        doing: 'sweep',
+        gesture: 'object',
+        gestureS: 1.18,
+        gestureLasts: 3.4,
+      });
+      expect(blame.left.distanceTo(sweep.left)).toBeLessThan(0.15);
+      expect(blame.right.z).toBeGreaterThan(sweep.right.z);
+
+      const sigh = await pawsOf(model, {
+        ...QUIET,
+        doing: 'sweep',
+        gesture: 'sigh',
+        gestureS: 1.3,
+        gestureLasts: 2.6,
+      });
+      expect(sigh.head.z).toBeGreaterThan(sweep.head.z);
     },
     60_000,
   );

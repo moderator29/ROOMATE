@@ -38,9 +38,10 @@ import {
   type CrowdState,
   type CrowdVehicle,
   type SimClock,
+  pilesOf,
   signalSeconds,
 } from '@roomate/sim';
-import type { DistrictLayout, MarketDef } from '@roomate/world';
+import { streetHeight, type DistrictLayout, type MarketDef } from '@roomate/world';
 import { CrowdEar } from '../../audio/CrowdEar.tsx';
 import { Crowd } from './Crowd.tsx';
 import type { RideLink } from './rideLink.ts';
@@ -167,6 +168,7 @@ export function CityLife({
       ),
     [layout, market, crossings],
   );
+  const groundAt = useMemo(() => streetHeight(districtRoads(layout), layout), [layout]);
   const playerIs = useProfile((state) => state.characterId);
   const start = useMemo<SimClock>(() => createClock(day, hours), [day, hours]);
   /*
@@ -251,7 +253,8 @@ export function CityLife({
       vehicles: asCrowdVehicles(vehicleFootprints(), vehicles.current),
       /* The roommates playing a scene here: walked round, never through, never hidden. */
       cast: spotsOfKind('staged', cast.current),
-      player: useDriving.getState().riding === null ? footsteps.step(viewerRef.current, dt) : null,
+      player:
+        useDriving.getState().riding === null ? footsteps.step(viewerRef.current, delta) : null,
     });
     const simMs = performance.now() - began;
     cost.current.total += simMs;
@@ -266,7 +269,7 @@ export function CityLife({
       hour,
       viewer: viewerRef.current,
       vehicles: vehicles.current,
-      cast: [...cast.current, ...residentSpots.current],
+      cast: [...cast.current, ...residentSpots.current, ...pilesOf(residents)],
       yielded:
         RESIDENT_ROOM.groupsEach *
         residentSpots.current.filter(
@@ -337,6 +340,8 @@ export function CityLife({
         lite={lite}
         umbrellas={isWetWeather(weather) ? SLEET.umbrellaShare : 0}
         ride={ride}
+        groundAt={groundAt}
+        swept={snowCrew ? 'snow' : 'leaf'}
       />
       <Lamps layout={layout} strength={glow} />
       {breathe ? (

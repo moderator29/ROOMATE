@@ -19,7 +19,9 @@ export type ResidentGesture =
   /** Up off their heels, ears back, then down. */
   | 'startle'
   /** Turned to look at somebody else's trouble. */
-  | 'witness';
+  | 'witness'
+  /** What is left of the pile, looked at. Then the broom again. */
+  | 'sigh';
 
 export const RESIDENT_REACT = {
   /** Seen from this far, when the player is in front of them. */
@@ -44,12 +46,19 @@ export const RESIDENT_REACT = {
   /** Closer than this at more than `bumpMps` is walking into somebody. */
   bumpM: 0.75,
   bumpMps: 2.6,
-  /** Closer than this to somebody sweeping is walking over the pile. */
-  overWorkM: 1.5,
+  /** A sweeper's pile is this far in front of them, where the broom ends. */
+  pileAheadM: 1.15,
+  /** Closer than this to its middle is walking through it. */
+  overWorkM: 0.6,
   /** The slowest a player can be going and still have walked over it. */
   overWorkMps: 0.6,
+  /** What a walk through leaves of it, how fast it goes, and how long it takes to sweep up again. */
+  pileLeft: 0.18,
+  pileGoesPerS: 4,
+  resweepS: 26,
   startleS: 0.7,
   objectS: 3.4,
+  sighS: 2.6,
   /** They let one go before they object again, seconds. */
   objectRestS: 14,
   /** Grudges are kept for this many sim days. */
@@ -108,6 +117,10 @@ export const RESIDENT_GESTURE = {
     inS: 0.08,
     outS: 0.2,
   },
+  /** One paw at what you did, the other on the broom. */
+  blame: { arm: { upper: [0.3, -0.5, 0.75], fore: [0.05, -0.3, 1] } satisfies ArmPose },
+  /** Everything goes down a notch: the chin, the shoulders, the day. */
+  sigh: { chin: 0.5, slump: 0.18, inS: 0.6, outS: 0.6 },
   /** A turn of the chest towards somebody else's trouble. */
   witness: { twist: 0.3, inS: 0.35, outS: 0.5 },
   /** Asleep sitting up: chin on chest, listing slowly to one side, and a catch back at the end. */
@@ -124,11 +137,11 @@ export const RESIDENT_GESTURE = {
     hz: 0.13,
     sway: 0.25,
   },
-  /** One paw out over the counter, tapping the point home. */
+  /** An arm out straight at the one thing wrong with it, jabbing. */
   haggle: {
-    arm: { upper: [0.25, -0.7, 0.7], fore: [0, 0.1, 1] } satisfies ArmPose,
-    beat: 0.35,
-    hz: 0.9,
+    arm: { upper: [0.2, -0.3, 0.9], fore: [-0.05, 0.12, 1] } satisfies ArmPose,
+    beat: 0.22,
+    hz: 0.7,
   },
   /** The parcel held in front, both arms round it. */
   deliver: { arm: { upper: [0.25, -0.85, 0.45], fore: [-0.3, 0.05, 1] } satisfies ArmPose },
@@ -158,6 +171,7 @@ export const RESIDENT_FACE: {
     object: 'angry',
     startle: 'gasp',
     witness: 'giggle',
+    sigh: 'sulking',
   },
   doing: {
     sweep: 'proud',
@@ -178,7 +192,7 @@ export const RESIDENT_MUTTER: Readonly<Partial<Record<ResidentDoing, readonly st
   perform: ['This one is about stairs.', 'Everybody! Anybody!', 'La. And then a bit more la.'],
   inspect: ['Hm.', 'Well, there is your problem. Somewhere.', 'That should be on.'],
   deliver: ['Two minutes!', 'It is definitely this door.', 'Hello? Parcel? Anyone?'],
-  sweep: ['There. Clean.', 'Who sheds this much?', 'Every day. The same leaf.'],
+  sweep: ['There. Clean.', 'Who sheds this much?', 'Every day. The same pile.'],
 };
 
 /** Who is drawn as a full model first: a resident counts as this much nearer the lens than they are. */
@@ -205,6 +219,13 @@ export const RESIDENT_ROOM = {
   /** How fast somebody who turns back changes to the other side of the pavement, metres a second. */
   changeSideMps: 0.6,
 } as const;
+
+/** What somebody has in their paw while they are at it, where it is theirs and not the job's. */
+export const RESIDENT_HOLDS: Readonly<
+  Partial<Record<string, Partial<Record<ResidentDoing, 'onion'>>>>
+> = {
+  cook: { haggle: 'onion' },
+};
 
 /** How often a mutter shows: this many seconds long, once in each stretch. */
 export const RESIDENT_MUTTER_EVERY = { stretchS: 13, showS: 3.6 } as const;

@@ -138,15 +138,35 @@ describe('mischief', () => {
     expect(holdsGrudge(hit.state.memory['shopkeeper'], 1000 + R.grudgeDays * 1440)).toBe(false);
   });
 
-  it('has the sweeper object to a stroll across his pile, once', () => {
+  /** Straight across in front of him, `ahead` metres out. */
+  const across =
+    (ahead: number) =>
+    (t: number): PlayerOnFoot => ({ x: 3 - t, z: ahead, speed: 1, heading: -Math.PI / 2 });
+
+  it('has the sweeper tell you off for walking through his pile, once, and sigh at what is left', () => {
     const people = [person('caretaker', { doing: 'sweep' })];
-    const over = run(
-      createReactions(),
-      people,
-      (t) => ({ x: 1, z: 4 - t, speed: 1, heading: Math.PI }),
-      9,
-    );
-    expect(over.seen['caretaker']?.filter((one) => one === 'object')).toHaveLength(1);
+    const over = run(createReactions(), people, across(R.pileAheadM), 9);
+    const seen = over.seen['caretaker'] ?? [];
+    expect(seen.filter((one) => one === 'object')).toHaveLength(1);
+    expect(seen.indexOf('sigh')).toBe(seen.indexOf('object') + 1);
+  });
+
+  it('leaves him alone when you walk round it', () => {
+    const people = [person('caretaker', { doing: 'sweep' })];
+    const round = run(createReactions(), people, across(R.pileAheadM + R.overWorkM + 0.2), 9);
+    expect(round.seen['caretaker']).not.toContain('object');
+    expect(round.last.get('caretaker')?.pile).toBe(1);
+  });
+
+  it('spreads the pile under your feet, and he sweeps it all up again', () => {
+    const people = [person('caretaker', { doing: 'sweep' })];
+    const over = run(createReactions(), people, across(R.pileAheadM), 5);
+    expect(over.last.get('caretaker')?.pile).toBeCloseTo(R.pileLeft);
+    const gone = run(over.state, people, () => standing(20, 20), R.objectS + R.sighS);
+    const part = gone.last.get('caretaker')?.pile ?? 0;
+    expect(part).toBeLessThan(0.4);
+    const after = run(gone.state, people, () => standing(20, 20), R.resweepS);
+    expect(after.last.get('caretaker')?.pile).toBe(1);
   });
 
   it('steps out of the way of somebody walking straight at them, and back', () => {

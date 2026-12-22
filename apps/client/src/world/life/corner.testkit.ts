@@ -4,6 +4,7 @@ import { CROWD, MARKET_ROW, MARKET_ROW_MARKET, RESIDENT_ROOM } from '@roomate/co
 import {
   createClock,
   createCrowd,
+  pilesOf,
   signalSeconds,
   stepCrowd,
   tickClock,
@@ -40,7 +41,7 @@ export function runCorner(
       hour,
       viewer,
       vehicles: [],
-      cast: residents,
+      cast: [...residents, ...pilesOf(residents)],
       weather: stepped.snapshot.weather,
       snow: false,
       signalClock: signalSeconds(clock.day, clock.minuteOfDay),

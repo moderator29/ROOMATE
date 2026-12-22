@@ -14,7 +14,7 @@ import {
   squareObjects,
 } from '@roomate/content';
 import type { CrowdGround, CrowdStation } from '@roomate/sim';
-import { crowdGroundFor, type DistrictLayout, type MarketDef } from '@roomate/world';
+import { crowdGroundFor, streetHeight, type DistrictLayout, type MarketDef } from '@roomate/world';
 import type { FrontagePlan } from '../frontage/plan.ts';
 import { districtDoors } from '../road/doors.ts';
 import { districtRoads } from '../road/districtRoads.ts';
@@ -28,8 +28,10 @@ function seatsOf(
   layout: DistrictLayout,
   frontage: Pick<FrontagePlan, 'chairs' | 'tables'> | null,
 ): readonly CrowdStation[] {
+  const roads = districtRoads(layout);
+  const groundAt = streetHeight(roads, layout);
   const seats: Seat[] = [];
-  for (const piece of streetPieces(districtRoads(layout), districtDoors(layout))) {
+  for (const piece of streetPieces(roads, districtDoors(layout))) {
     if (piece.kind !== 'bench') continue;
     seats.push({
       id: `seat-${piece.id}`,
@@ -38,7 +40,7 @@ function seatsOf(
       z: piece.at.z,
       /* Its back is to the road. */
       facing: Math.atan2(-piece.toRoad.x, -piece.toRoad.z),
-      seatY: STREET_KIT.bench.seatY,
+      seatY: groundAt(piece.at.x, piece.at.z) + STREET_KIT.bench.seatY,
     });
   }
   for (const [i, chair] of (frontage?.chairs ?? []).entries()) {

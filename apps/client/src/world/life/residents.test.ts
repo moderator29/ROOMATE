@@ -19,6 +19,7 @@ import {
   createCrowd,
   createResidentCast,
   outOfBlocks,
+  pilePoint,
   residentPlace,
   residentWalk,
   residentsOut,
@@ -27,6 +28,7 @@ import {
   whereIs,
   type CrowdPerson,
 } from '@roomate/sim';
+import { streetHeight } from '@roomate/world';
 import { MARKET_ROW_LAYOUT as LAYOUT } from '../marketRowLayout.ts';
 import { marketRowFrontage } from '../marketRowSolid.ts';
 import { districtRoads } from '../road/districtRoads.ts';
@@ -77,6 +79,30 @@ describe('residents on Market Row', () => {
         if (stop.spot.indoors || !['sit', 'nap'].includes(stop.doing)) continue;
         expect(CAST.stations.get(stop.spot.id)?.seatY, stop.spot.id).toBeGreaterThan(0.3);
       }
+  });
+
+  it('has paving under everybody, a seat a seat’s height above it, and room for the pile', () => {
+    const height = streetHeight(districtRoads(LAYOUT), LAYOUT);
+    const faults: string[] = [];
+    for (const spot of RESIDENT_SPOTS) {
+      const at = CAST.stations.get(spot.id);
+      if (spot.indoors || at === undefined) continue;
+      const ground = height(at.x, at.z);
+      /* A dropped kerb outside a door is low, and still pavement. */
+      if (ground <= 0) faults.push(`${spot.id}: on the road`);
+      if (at.seatY !== undefined && (at.seatY - ground < 0.25 || at.seatY - ground > 0.6))
+        faults.push(`${spot.id}: a seat ${(at.seatY - ground).toFixed(2)} m up`);
+    }
+    for (const { def } of CAST.walkers)
+      for (const stop of weekOf(def)) {
+        if (stop.doing !== 'sweep') continue;
+        const pile = pilePoint(residentPlace(CAST, def, stop));
+        if (height(pile.x, pile.z) < 0.1) faults.push(`${stop.spot.id}: the pile is in the road`);
+        for (const b of [...LAYOUT.obstacles.boxes, ...FRONTAGE.blocks])
+          if (pile.x > b.minX && pile.x < b.maxX && pile.z > b.minZ && pile.z < b.maxZ)
+            faults.push(`${stop.spot.id}: the pile is inside something`);
+      }
+    expect(faults).toEqual([]);
   });
 
   it('stands nobody in a stall, a parked car or a building', () => {

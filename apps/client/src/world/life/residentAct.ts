@@ -80,7 +80,13 @@ function poseArm(
 }
 
 /** What they do with nobody about. `seconds` runs the prop as well, so the two keep time. */
-function applyDoing(rig: LifeRig, doing: ResidentShown['doing'], seconds: number, k: number): void {
+function applyDoing(
+  rig: LifeRig,
+  doing: ResidentShown['doing'],
+  seconds: number,
+  k: number,
+  swinging: boolean,
+): void {
   const beat = (hz: number): number => Math.sin(seconds * hz * Math.PI * 2);
   switch (doing) {
     case 'nap': {
@@ -111,7 +117,7 @@ function applyDoing(rig: LifeRig, doing: ResidentShown['doing'], seconds: number
       for (const index of [0, 1] as const) poseArm(rig, index, G.deliver.arm, k);
       break;
     case 'sweep':
-      turnBone(rig.chest, UP, G.sweep.twist * beat(PASTIMES.sweepHz) * k);
+      turnBone(rig.chest, UP, G.sweep.twist * (swinging ? beat(PASTIMES.sweepHz) : 0) * k);
       for (const index of [0, 1] as const) poseArm(rig, index, G.sweep.arm, k);
       break;
     case 'perform':
@@ -121,6 +127,11 @@ function applyDoing(rig: LifeRig, doing: ResidentShown['doing'], seconds: number
       break;
     default:
   }
+}
+
+/** Whether a sweeper's broom is moving: not while they have something to say about you. */
+export function broomGoing(shown: Pick<ResidentShown, 'gesture'>): boolean {
+  return shown.gesture === null || shown.gesture === 'notice' || shown.gesture === 'witness';
 }
 
 /** Lays it on. Returns how far off the ground they are, metres. */
@@ -134,10 +145,11 @@ export function applyResident(rig: LifeRig, shown: ResidentShown, seconds: numbe
   const wave = gesture === 'wave' ? gestureShare(t, lasts, G.wave.inS, G.wave.outS) : 0;
   const cross = gesture === 'object' ? gestureShare(t, lasts, G.object.inS, G.object.outS) : 0;
   const jump = gesture === 'startle' ? gestureShare(t, lasts, G.startle.inS, G.startle.outS) : 0;
+  const sigh = gesture === 'sigh' ? gestureShare(t, lasts, G.sigh.inS, G.sigh.outS) : 0;
   const look = gesture === 'witness' ? gestureShare(t, lasts, G.witness.inS, G.witness.outS) : 0;
 
   /* What they were doing gives way to it, and comes back as it ends. */
-  applyDoing(rig, shown.doing, seconds, 1 - Math.max(wave, cross, jump));
+  applyDoing(rig, shown.doing, seconds, 1 - Math.max(wave, cross, jump), broomGoing(shown));
 
   if (wave > 0) {
     const beat = Math.sin(t * G.wave.hz * Math.PI * 2);
@@ -146,12 +158,22 @@ export function applyResident(rig: LifeRig, shown: ResidentShown, seconds: numbe
   if (cross > 0) {
     const beat = Math.sin(t * G.object.hz * Math.PI * 2);
     turnBone(rig.spine, side, -G.object.lean * cross);
-    for (const index of [0, 1] as const)
-      poseArm(rig, index, G.object.arm, cross, [0, G.object.beat * beat, 0]);
+    if (shown.doing === 'sweep') {
+      /* One paw keeps the broom; the other shows you what you did. */
+      poseArm(rig, 0, G.sweep.arm, cross);
+      poseArm(rig, 1, G.blame.arm, cross, [0, G.object.beat * beat, 0]);
+    } else {
+      for (const index of [0, 1] as const)
+        poseArm(rig, index, G.object.arm, cross, [0, G.object.beat * beat, 0]);
+    }
   }
   if (jump > 0) {
     turnBone(rig.spine, side, -G.startle.lean * jump);
     for (const index of [0, 1] as const) poseArm(rig, index, G.startle.arm, jump);
+  }
+  if (sigh > 0) {
+    turnBone(rig.spine, side, G.sigh.slump * sigh);
+    turnBone(rig.head, side, G.sigh.chin * sigh);
   }
   if (look > 0 && shown.lookAt !== null) {
     const to = Math.atan2(

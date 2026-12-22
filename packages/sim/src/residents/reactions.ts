@@ -62,7 +62,7 @@ interface Doing {
   /** What they look at: the player, or a spot. */
   readonly at: { readonly x: number; readonly z: number } | 'player';
   /** A gesture that follows this one at once. */
-  readonly then: 'object' | null;
+  readonly then: 'object' | 'sigh' | null;
 }
 
 interface PersonState {
@@ -72,6 +72,8 @@ interface PersonState {
   /** Seconds until they will object again, or look up again. */
   readonly rest: number;
   readonly aside: { readonly x: number; readonly z: number };
+  /** How much of a sweeper's pile is a pile, 0 to 1. */
+  readonly pile: number;
 }
 
 export interface ReactionState {
@@ -93,9 +95,10 @@ export interface Reaction {
   /** Changes with every new thing said. */
   readonly sayKey: string;
   readonly aside: { readonly x: number; readonly z: number };
+  readonly pile: number;
 }
 
-const CALM: PersonState = { doing: null, seen: 0, rest: 0, aside: { x: 0, z: 0 } };
+const CALM: PersonState = { doing: null, seen: 0, rest: 0, aside: { x: 0, z: 0 }, pile: 1 };
 const STRANGER: Remembered = { hellos: 0, lastHello: -1e9, bumps: 0, lastBump: -1e9 };
 
 export function createReactions(memory: ResidentMemory = {}): ReactionState {
@@ -150,6 +153,33 @@ function asideWanted(
     return still;
   const side = across >= 0 ? 1 : -1;
   return { x: fz * side * stepM, z: -fx * side * stepM };
+}
+
+/** Where a sweeper's pile is: at the end of the broom, whichever way they are turned just now. */
+export function pilePoint(sweeper: Pick<ReactingPerson, 'x' | 'z' | 'facing'>): {
+  x: number;
+  z: number;
+} {
+  return {
+    x: sweeper.x + Math.sin(sweeper.facing) * R.pileAheadM,
+    z: sweeper.z + Math.cos(sweeper.facing) * R.pileAheadM,
+  };
+}
+
+/** Telling you off; a sweeper then has the pile to look at, and to start again. */
+function objecting(person: ReactingPerson, line: string | null): Doing {
+  return {
+    gesture: 'object',
+    t: 0,
+    lasts: R.objectS,
+    line,
+    at: 'player',
+    then: person.doing === 'sweep' ? 'sigh' : null,
+  };
+}
+
+function sighing(person: ReactingPerson): Doing {
+  return { gesture: 'sigh', t: 0, lasts: R.sighS, line: null, at: pilePoint(person), then: null };
 }
 
 /** What they say to nobody, in its turn. */
@@ -207,27 +237,28 @@ export function stepReactions(
     if (doing !== null && doing.t >= doing.lasts) {
       doing =
         doing.then === 'object'
-          ? {
-              gesture: 'object',
-              t: 0,
-              lasts: R.objectS,
-              line: doing.line,
-              at: 'player',
-              then: null,
-            }
-          : null;
+          ? objecting(person, doing.line)
+          : doing.then === 'sigh'
+            ? sighing(person)
+            : null;
     }
 
-    const upset = doing?.gesture === 'startle' || doing?.gesture === 'object';
+    const upset =
+      doing?.gesture === 'startle' || doing?.gesture === 'object' || doing?.gesture === 'sigh';
     const speed = player?.speed ?? 0;
+    const heap = pilePoint(person);
+    const through =
+      person.doing === 'sweep' &&
+      player !== null &&
+      speed > R.overWorkMps &&
+      Math.hypot(player.x - heap.x, player.z - heap.z) < R.overWorkM;
     if (!upset && rest === 0) {
       const bumped = d < R.bumpM && speed > R.bumpMps;
-      const over = person.doing === 'sweep' && d < R.overWorkM && speed > R.overWorkMps;
-      if (bumped || over) {
+      if (bumped || through) {
         const line = pickLine(def.lines.object, `${def.id}:object:${String(known.bumps)}`);
         doing = bumped
           ? { gesture: 'startle', t: 0, lasts: R.startleS, line, at: 'player', then: 'object' }
-          : { gesture: 'object', t: 0, lasts: R.objectS, line, at: 'player', then: null };
+          : objecting(person, line);
         remember(def.id, { ...known, bumps: known.bumps + 1, lastBump: minute });
         rest = R.objectRestS;
         fuss = { x: person.x, z: person.z, by: def.id };
@@ -263,6 +294,13 @@ export function stepReactions(
       }
     }
 
+    /* Swept up again only once they are back at it. */
+    const pile = through
+      ? Math.max(R.pileLeft, was.pile - R.pileGoesPerS * dt)
+      : doing === null
+        ? Math.min(1, was.pile + dt / R.resweepS)
+        : was.pile;
+
     const want = asideWanted(person, player);
     const k = 1 - Math.exp(-R.aside.easePerS * dt);
     next[def.id] = {
@@ -273,6 +311,7 @@ export function stepReactions(
         x: was.aside.x + (want.x - was.aside.x) * k,
         z: was.aside.z + (want.z - was.aside.z) * k,
       },
+      pile,
     };
   }
 
@@ -282,7 +321,12 @@ export function stepReactions(
       const { id } = person.def;
       const now = next[id];
       if (now === undefined || id === fuss.by || person.doing === 'walk') continue;
-      if (RESIDENT_HEEDLESS.has(person.doing) || now.doing?.gesture === 'object') continue;
+      if (
+        RESIDENT_HEEDLESS.has(person.doing) ||
+        now.doing?.gesture === 'object' ||
+        now.doing?.gesture === 'sigh'
+      )
+        continue;
       const d = Math.hypot(person.x - fuss.x, person.z - fuss.z);
       if (d > R.witnessM) continue;
       next[id] = {
@@ -324,6 +368,7 @@ export function stepReactions(
       say: said.say,
       sayKey: said.key,
       aside: now.aside,
+      pile: now.pile,
     });
   }
   return { state: { people: next, memory, hush, elapsed }, reactions };

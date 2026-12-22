@@ -312,6 +312,9 @@ export const FACE_DRAW = {
   lidLift: 0.16,
   /** The lash line along a lid is never lighter than this share of the lid's own colour. */
   lashUnderLid: 0.6,
+  /** A lid darker than this (linear light) cannot carry a darker lash line: it is drawn lighter, by this much. */
+  lashDarkBelow: 0.035,
+  lashLiftOnDark: 0.07,
   /**
    * Behind dark lenses (`tinted` and `hidden`) the brows and mouth carry the
    * face, so they are drawn bigger and the brows move further, with a softer

@@ -13,6 +13,7 @@
  */
 
 import { FACE_DRAW } from '@roomate/content';
+import { LASH_COLOUR, LID_COLOUR, LID_COVER } from './lidRule.ts';
 
 /** Uniforms the shader reads. Values are written each frame by `faceDriver.ts`. */
 export const FACE_UNIFORM_NAMES = [
@@ -125,8 +126,6 @@ const {
   browLight,
   browStep,
   browDark,
-  lidLift,
-  lashUnderLid,
 } = FACE_DRAW;
 
 /** A colour as a GLSL vec3, in linear light like the material's own colours. */
@@ -286,8 +285,8 @@ if (vRoomateMask > 0.01 && roomateFaceStyle.z > 0.5) {
     // Cover the painted eye: the mask fur, or the lens; over the frame it is always fur.
     // The lift is a blink's: it goes as the lid closes, so a lid held shut is the mask's own
     // colour. Lifted, a shut lid filled a round lens with a pale disc that read as an open eye.
-    vec3 lidCol = roomateFaceLid + vec3(${n(lidLift)}) * clamp(lid, 0.0, 1.0);
-    vec3 under = mix(mix(lidCol, roomateFaceLensColour, tinted), lidCol, overFrame);
+    vec3 lidCol = ${LID_COLOUR.glsl};
+    vec3 under = ${LID_COVER.glsl};
     // The cover hides the eye painted on the model, so it stays where that eye is when the drawn
     // one rises. Over the frame there is nothing to hide, only his own fur: a lid-coloured cover
     // there drew a pale ring round a peering eye on a dark mask (the Freeloader, 15 December).
@@ -345,8 +344,8 @@ if (vRoomateMask > 0.01 && roomateFaceStyle.z > 0.5) {
     float wing = max(abs(q.y - (upper * 0.3 + ry * 0.05) + (side * q.x - rx) * 0.35) - ry * 0.07, max(rx * 0.95 - side * q.x, side * q.x - rx * 1.3));
     float lashA = roomateCover(min(lash, wing), px, 0.0006) * step(-ry * 0.95, q.y + ry);
     float lashShow = mix(mix(1.0, roomateFaceStyle.y + 0.2, tinted) * (1.0 - hidden), 1.0, overFrame);
-    // Always a shade darker than the lid it runs along, however dark that is.
-    vec3 lashCol = min(vec3(0.05, 0.04, 0.04), under * ${n(lashUnderLid)});
+    // A shade off the lid it runs along: darker, or lighter where the mask is too dark to go darker.
+    vec3 lashCol = ${LASH_COLOUR.glsl};
     col = mix(col, mix(lashCol, under, 0.25 * tinted * (1.0 - overFrame)), lashA * mask * lashShow);
     // Lashes (style.z 2): three strokes flicked up and out from the outer half of the lid.
     if (roomateFaceStyle.z > 1.5) {

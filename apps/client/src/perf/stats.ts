@@ -45,12 +45,6 @@ export interface PerfStats {
    */
   bodyPose: string;
   /**
-   * What the local raccoon is resting in: `sit`, `lie`, or null on his feet.
-   * Lying down is his standing clip tipped onto his back, so `bodyPose` says
-   * `idle` for somebody asleep.
-   */
-  bodyRest: 'sit' | 'lie' | null;
-  /**
    * How high his hips and his lowest toe are off the floor, in metres,
    * read off the posed skeleton after the mixer and the stance.
    *
@@ -172,7 +166,6 @@ export const perfStats: PerfStats = {
   bodyZ: 0,
   bodyTiltDeg: 0,
   bodyPose: 'idle',
-  bodyRest: null,
   bodyHipY: 0,
   bodyToeY: 0,
   cameraDistance: 0,

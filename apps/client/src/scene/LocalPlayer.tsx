@@ -249,7 +249,6 @@ export function LocalPlayer({
     perfStats.bodyX = body.x;
     perfStats.bodyY = body.y;
     perfStats.bodyZ = body.z;
-    perfStats.bodyRest = motion.current.rest?.pose ?? null;
     reportCharacters(presence, ride ? NOBODY : standing);
     onMove?.(next);
   });

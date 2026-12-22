@@ -207,4 +207,11 @@ export const PERF_SCENES: readonly PerfScene[] = [
     query: 'at=galleria-atrium',
     ci: false,
   },
+  {
+    id: 'station',
+    label: 'Riverside Central, the hall',
+    kind: 'interior',
+    query: 'at=station',
+    ci: false,
+  },
 ];

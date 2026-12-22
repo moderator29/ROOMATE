@@ -20,6 +20,9 @@ import {
   FORKYARD_COUNTERS,
   FORKYARD_PLACE,
   GALLERIA_INTERIOR,
+  RIVERSIDE_CENTRAL_PLACE,
+  STATION_INTERIOR,
+  STATION_OFFSET,
   GALLERIA_OFFSET,
   GALLERIA_PLACE,
   GLASSWHARF,
@@ -347,6 +350,12 @@ function openPlace(
           ? { x: GALLERIA_OFFSET.x - 6, z: GALLERIA_OFFSET.z + 5.2 }
           : { x: GALLERIA_OFFSET.x + 27.5, z: GALLERIA_OFFSET.z - 6 };
     return { place: GALLERIA_PLACE, landing: { x: at.x, z: at.z, facing: Math.PI / 2 } };
+  }
+  if (id === 'station' || id === 'station-gates') {
+    /* Inside the middle doors, looking up the hall at the board; or at the gate line. */
+    const spawn = STATION_INTERIOR.spawnPoints[0] ?? { x: 32, z: 16 };
+    const at = id === 'station' ? spawn : { x: STATION_OFFSET.x + 6, z: 3.2 };
+    return { place: RIVERSIDE_CENTRAL_PLACE, landing: { x: at.x, z: at.z, facing: Math.PI } };
   }
   if (id === 'forkyard') {
     return { place: FORKYARD_PLACE, landing: arrivalLanding(FORKYARD_ARRIVAL) };

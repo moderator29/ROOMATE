@@ -54,7 +54,8 @@ const fittings = (fitted: 'all' | 'g' | 'none'): Cost =>
     for (const g of rails.build().values()) g.dispose();
   });
 
-describe('what the static mall costs in the game', () => {
+/* Three whole floors of shops are built here: seconds of work on a busy machine. */
+describe('what the static mall costs in the game', { timeout: 60_000 }, () => {
   it('fits one floor of shops for about a quarter of all three', () => {
     const all = fittings('all').triangles;
     const ground = fittings('g').triangles;

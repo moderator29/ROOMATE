@@ -40,6 +40,7 @@ import {
   HOSPITAL,
   KEYTURN_PLACE,
   LAMPSIDE,
+  RIVERSIDE_CENTRAL_PLACE,
   MARKET_BUILDING,
   SECOND_CITY,
   SEED_CITY,
@@ -315,6 +316,14 @@ export const DESTINATIONS: readonly DestinationEntry[] = [
     hours: 'always',
     activities: ['Check in', 'Drop a bag', 'Catch a flight'],
     keywords: ['airport', 'flight', 'plane', 'terminal', 'check in', 'gate'],
+  },
+  {
+    place: RIVERSIDE_CENTRAL_PLACE,
+    purpose: 'travel',
+    prominence: 'landmark',
+    hours: 'always',
+    activities: ['Read the board', 'Wait for a train', 'Get a coffee'],
+    keywords: ['station', 'train', 'trains', 'central', 'platform', 'tickets'],
   },
   /* Services, health and going out. */
   {

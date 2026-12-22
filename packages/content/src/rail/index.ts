@@ -9,3 +9,4 @@ export * from './waits.js';
 export * from './film.js';
 export * from './ride.js';
 export * from './bustle.js';
+export * from './place.js';

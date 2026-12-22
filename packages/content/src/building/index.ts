@@ -46,6 +46,7 @@ import { MEND_DOOR_ID, THE_MEND } from '../city/hospital.js';
 import { RIVERSIDE_INTL } from '../flight/terminal.js';
 import { FORKYARD } from '../commerce/forkyard.js';
 import { GLASSWHARF_PLAZA } from '../commerce/glasswharf.js';
+import { RIVERSIDE_CENTRAL_PLACE, STATION_INTERIOR } from '../rail/place.js';
 import {
   GALLERIA_DOOR_ID,
   GALLERIA_INTERIOR,
@@ -104,6 +105,8 @@ export const INTERIORS: Readonly<Record<string, InteriorDef>> = {
   [FORKYARD_PLACE]: FORKYARD,
   /* The mall behind the plaza's doors (lane `places`, 22 December). */
   [GALLERIA_PLACE]: GALLERIA_INTERIOR,
+  /* Riverside Central's hall, reached by a journey. */
+  [RIVERSIDE_CENTRAL_PLACE]: STATION_INTERIOR,
   [KEYTURN_PLACE]: KEYTURN_SHOWROOM.interior,
   [SHORT_LEASE_SHOWROOM_PLACE]: SHORT_LEASE_SHOWROOM.interior,
   /* The showcase homes, Lane 26: `homes/places.ts`. */
@@ -118,6 +121,8 @@ export const INTERIORS: Readonly<Record<string, InteriorDef>> = {
  */
 export const LEFT_BY_JOURNEY: readonly string[] = [
   AIRPORT,
+  /* The Ring Road's streets are not drawn: the station is left by train, bus or cab. */
+  RIVERSIDE_CENTRAL_PLACE,
   /* Glasswharf's streets are Lane 10's, not drawn yet: its places are reached from the map. */
   GLASSWHARF,
   KEYTURN_PLACE,

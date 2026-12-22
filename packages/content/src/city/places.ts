@@ -127,6 +127,10 @@ export const DEALER = `${DEALER_BLOCK}/short-lease`;
  * face a player looks at on the walk there. The illness chapter's
  * `THE_MEND_PLACE` hook names this place.
  */
+/** Riverside Central, the glass station hall on the Ring Road: reached by a journey. */
+export const STATION_BLOCK = `${SEED_CITY}/ring-road/station-block`;
+export const RIVERSIDE_CENTRAL_PLACE = `${STATION_BLOCK}/riverside-central`;
+
 /**
  * Riverside International, at the edge of the home city.
  *
@@ -759,6 +763,24 @@ export const SEED_PLACES: readonly SeedPlace[] = [
     position: { x: 0, y: 0, z: 0 },
     size: { width: 16, depth: 12 },
     arrival: { x: 4.6, z: 10.4, facing: NORTH },
+    status: 'open',
+  },
+  {
+    id: STATION_BLOCK,
+    name: 'The station block',
+    line: 'A forecourt, a taxi rank and the glass hall.',
+    position: { x: 0, y: 0, z: 0 },
+    size: { width: 96, depth: 60 },
+    arrival: { x: 32, z: 16.2, facing: NORTH },
+    status: 'open',
+  },
+  {
+    id: RIVERSIDE_CENTRAL_PLACE,
+    name: 'Riverside Central',
+    line: 'The glass hall. Every line, and the airport train.',
+    position: { x: 0, y: 0, z: 0 },
+    size: { width: 64, depth: 18.4 },
+    arrival: { x: 32, z: 16.2, facing: NORTH },
     status: 'open',
   },
   {

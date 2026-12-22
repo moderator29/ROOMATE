@@ -21,6 +21,7 @@ import {
   type Texture,
   type WebGLRenderTarget,
 } from 'three';
+import { whenWarm } from '../../perf/worldLoad.ts';
 
 /** Pixels on a side of the cube: enough for towers, cheap on a phone. */
 const SIDE = 256;
@@ -43,7 +44,8 @@ export function useCityReflection(sky: Texture | null, lit: boolean): Texture | 
 
   useEffect(() => {
     if (sky === null) return undefined;
-    const timer = window.setTimeout(() => {
+    let callOff = (): void => undefined;
+    const take = (): void => {
       const cube = new WebGLCubeRenderTarget(SIDE, { type: HalfFloatType });
       const camera = new CubeCamera(1, 4000, cube);
       camera.position.set(AT.x, AT.y, AT.z);
@@ -63,8 +65,14 @@ export function useCityReflection(sky: Texture | null, lit: boolean): Texture | 
       setTaken(blurred.texture);
       /* The old one stays alive until the glass has rendered with the new. */
       if (before !== null) window.setTimeout(() => before.dispose(), 1000);
+    };
+    const timer = window.setTimeout(() => {
+      callOff = whenWarm(take);
     }, SETTLE_MS);
-    return () => window.clearTimeout(timer);
+    return () => {
+      window.clearTimeout(timer);
+      callOff();
+    };
   }, [gl, scene, sky, lit]);
 
   useEffect(

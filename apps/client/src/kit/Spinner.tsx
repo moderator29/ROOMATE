@@ -9,5 +9,12 @@ export interface SpinnerProps {
 
 /** A ring in the colour of the text beside it. Every wait has one. */
 export function Spinner({ size = 'm', label }: SpinnerProps): React.JSX.Element {
-  return <span className={cx(styles.spinner, styles[size])} role="status" aria-label={label} />;
+  return (
+    <span
+      className={cx(styles.spinner, styles[size])}
+      role="status"
+      aria-label={label}
+      data-working=""
+    />
+  );
 }

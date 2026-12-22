@@ -28,6 +28,7 @@ export function Spinner({
       className={cx(styles.spinner, tone === 'current' && styles.current)}
       role="status"
       aria-label={label}
+      data-working=""
       style={vars({ '--ring-w': `${String(thickness)}px` }, { width: size, height: size })}
     />
   );

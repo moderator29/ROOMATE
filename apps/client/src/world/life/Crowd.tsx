@@ -77,6 +77,8 @@ import { useRelief } from '../../perf/relief.ts';
 import { umbrellaFor, umbrellaGeometry, umbrellaMaterial } from './umbrella.ts';
 import { TalkBubbles, type SaidNow } from './TalkBubbles.tsx';
 import { PROP_KINDS, placeProp, propGeometry, propMaterial } from './crowdProps.ts';
+import { kindBatch } from '../../render/kindBatch.ts';
+import { useReleased } from '../landscape/useReleased.ts';
 
 interface CrowdProps {
   /** Rewritten in place every frame by the simulation. Never a React prop. */
@@ -320,22 +322,18 @@ function CrowdDrawn({
   /* When each conversation in sight began, on this device's clock: its turns run from there. */
   const talkBegan = useRef(new Map<string, number>());
   const saidRef = useRef<readonly SaidNow[]>([]);
-  /* What is in people's hands: one instanced mesh per kind of prop (`crowdProps.ts`). */
-  const handMeshes = useRef(new Map<string, InstancedMesh>());
-  const hands = useMemo(
-    () => ({
-      material: propMaterial(),
-      kinds: PROP_KINDS.map((kind) => ({ kind, geometry: propGeometry(kind) })),
-    }),
-    [],
-  );
-  useEffect(
-    () => () => {
-      hands.material.dispose();
-      for (const one of hands.kinds) one.geometry.dispose();
-    },
-    [hands],
-  );
+  /* What is in people's hands, every kind of prop in one draw (`crowdProps.ts`). */
+  const hands = useMemo(() => {
+    const material = propMaterial();
+    const shapes = PROP_KINDS.map((kind) => [kind, propGeometry(kind)] as const);
+    const batch = kindBatch(shapes, material, capacity);
+    for (const [, geometry] of shapes) geometry.dispose();
+    return { batch, material };
+  }, [capacity]);
+  useReleased(hands, (gone) => {
+    gone.batch.dispose();
+    gone.material.dispose();
+  });
   const brollyParts = useMemo(
     () => ({
       geometry: umbrellaGeometry(),
@@ -484,7 +482,7 @@ function CrowdDrawn({
     let liteCount = 0;
     let shadeCount = 0;
     let brollyCount = 0;
-    const handCounts = new Map<string, number>();
+    hands.batch.begin();
     const brollyMesh = brolly.current;
     const bakeData = bake.bakeAttribute.array as Float32Array;
     const liteMesh = farLite.current;
@@ -610,9 +608,7 @@ function CrowdDrawn({
 
       /* Something in their hands: a phone, a coffee, the shopping, a broom. */
       const pastime = pastimeOf(person);
-      const handMesh = pastime === null ? undefined : handMeshes.current.get(pastime);
-      if (pastime !== null && handMesh !== undefined) {
-        const n = handCounts.get(pastime) ?? 0;
+      if (pastime !== null) {
         placeProp(
           pastime,
           { x: info.at.x, y, z: info.at.z, facing: info.facing },
@@ -621,8 +617,7 @@ function CrowdDrawn({
           state.clock.elapsedTime + hashUnit(person.id) * 3,
           s.matrix,
         );
-        handMesh.setMatrixAt(n, s.matrix);
-        handCounts.set(pastime, n + 1);
+        hands.batch.put(pastime, s.matrix);
       }
 
       /* Under an umbrella in the wet: held a little forward, tipped into the walk. */
@@ -695,10 +690,7 @@ function CrowdDrawn({
     }
     shadeMesh.count = shadeCount;
     shadeMesh.instanceMatrix.needsUpdate = true;
-    for (const [kind, mesh] of handMeshes.current) {
-      mesh.count = handCounts.get(kind) ?? 0;
-      mesh.instanceMatrix.needsUpdate = true;
-    }
+    hands.batch.end();
     if (brollyMesh !== null) {
       brollyMesh.count = brollyCount;
       brollyMesh.instanceMatrix.needsUpdate = true;
@@ -752,20 +744,7 @@ function CrowdDrawn({
         />
       ) : null}
       <TalkBubbles talkRef={saidRef} />
-      {hands.kinds.map(({ kind, geometry }) => (
-        <instancedMesh
-          key={kind}
-          ref={(mesh) => {
-            if (mesh === null) handMeshes.current.delete(kind);
-            else handMeshes.current.set(kind, mesh);
-          }}
-          args={[geometry, hands.material, capacity]}
-          frustumCulled={false}
-          onUpdate={(mesh) => {
-            mesh.count = 0;
-          }}
-        />
-      ))}
+      <primitive object={hands.batch.mesh} />
       {models.map((model, index) =>
         model === null ? null : (
           /*

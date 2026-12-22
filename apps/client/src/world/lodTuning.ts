@@ -23,4 +23,4 @@ export const DISTRICT_LOD: LodTuning = {
  * stay a few dozen; small enough that what is behind the camera is a tile
  * of its own and is skipped.
  */
-export const DISTRICT_TILE_M = 60;
+export const DISTRICT_TILE_M = 90;

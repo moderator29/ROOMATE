@@ -43,6 +43,7 @@ import { startFrontDoor, useFrontDoor } from './frontDoorState.ts';
 import { loadChunk } from '../platform/loadChunk.ts';
 import type { TitleSceneProps } from './TitleScene.tsx';
 import styles from './frontDoor.module.css';
+import { useLeaving } from '../ui/leaving.ts';
 
 /**
  * The live seafront brings three.js with it, so the still stands until it is
@@ -133,7 +134,9 @@ function Intro(): React.JSX.Element {
 /** The whole screen is the start key until it is pressed. */
 function Press(): React.JSX.Element {
   const pressed = useFrontDoor((s) => s.pressed);
+  const leaving = useLeaving();
   useEffect(() => {
+    if (leaving) return;
     const onKey = (event: KeyboardEvent): void => {
       if (event.repeat) return;
       pressed();
@@ -142,7 +145,7 @@ function Press(): React.JSX.Element {
     return () => {
       window.removeEventListener('keydown', onKey);
     };
-  }, [pressed]);
+  }, [pressed, leaving]);
   const coarse = window.matchMedia('(pointer: coarse)').matches;
   return (
     <button

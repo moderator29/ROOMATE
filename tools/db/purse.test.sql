@@ -84,13 +84,29 @@ select pg_temp.check(
       pg_temp.line(4, 'spend', 500, 27500, 'bit-run-7'))),
   'one press may write two lines in one write');
 
+-- The newest lines may be sent again; only the new ones are written.
+select pg_temp.check(
+  public.purse_write('g_aaaaaaaaaaaa', 3, 4, now(), 27000, '{}'::jsonb,
+    jsonb_build_array(
+      pg_temp.line(3, 'spend', 500, 28000, 'bit-run-7'),
+      pg_temp.line(4, 'spend', 500, 27500, 'bit-run-7'),
+      pg_temp.line(5, 'spend', 500, 27000, 'press-0005'))),
+  'lines already stored are skipped, the new one is written');
+select pg_temp.check(
+  jsonb_array_length(public.purse_read('g_aaaaaaaaaaaa') -> 'ledger') = 5,
+  'and the ledger has each line once');
+select pg_temp.check(
+  pg_temp.fails($q$select public.purse_write('g_aaaaaaaaaaaa', 4, 5, now(), 26000, '{}'::jsonb,
+    jsonb_build_array(pg_temp.line(7, 'spend', 500, 26000, 'press-0007')))$q$, '23514'),
+  'a write that would leave a gap in the ledger is refused');
+
 -- The balance is the ledger's.
 select pg_temp.check(
-  pg_temp.fails($q$select public.purse_write('g_aaaaaaaaaaaa', 3, 4, now(), 99999999, '{}'::jsonb, '[]'::jsonb)$q$, '23514'),
+  pg_temp.fails($q$select public.purse_write('g_aaaaaaaaaaaa', 4, 5, now(), 99999999, '{}'::jsonb, '[]'::jsonb)$q$, '23514'),
   'a balance that is not the newest line''s is refused');
 select pg_temp.check(
-  pg_temp.fails($q$select public.purse_write('g_aaaaaaaaaaaa', 3, 4, now(), -1, '{}'::jsonb,
-    jsonb_build_array(pg_temp.line(5, 'spend', 27501, -1, 'press-0009')))$q$, '23514'),
+  pg_temp.fails($q$select public.purse_write('g_aaaaaaaaaaaa', 4, 5, now(), -1, '{}'::jsonb,
+    jsonb_build_array(pg_temp.line(6, 'spend', 27001, -1, 'press-0009')))$q$, '23514'),
   'a balance below nothing is refused');
 select pg_temp.check(
   pg_temp.fails($q$select public.purse_write('not a player id', null, 1, now(), 0, '{}'::jsonb, '[]'::jsonb)$q$, '23514'),
@@ -123,7 +139,7 @@ select set_config('request.jwt.claims', '', false);
 
 -- The game server's own role can, and only through the functions.
 set role roomate_game;
-select pg_temp.check((public.purse_read('g_aaaaaaaaaaaa') ->> 'version')::int = 3, 'the game server role reads through the function');
+select pg_temp.check((public.purse_read('g_aaaaaaaaaaaa') ->> 'version')::int = 4, 'the game server role reads through the function');
 select pg_temp.check(pg_temp.fails('select count(*) from public.purses', '42501'), 'and cannot read the table directly');
 reset role;
 

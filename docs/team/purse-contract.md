@@ -126,7 +126,7 @@ Open: streak milestones and the spin, which move to the server whole. **What no 
 
 `purseClaimLocal` carries what the browser held: its balance and what it owned. Once per player.
 
-- **Balance**: the lesser of what is stated and the cap replaces the starting balance. The cap is `honestClaimCapMinor()` in `packages/sim/src/purse/claimCap.ts`: the starting purse plus seven days of a full house of chores, the day bonus, and the day's two proper shifts at the average shift's plain pay, worked out from the economy and work tables (4,846.69 Coin today). The ledger line records the stated and the granted figure.
+- **Balance**: the lesser of what is stated and the cap replaces the starting balance. The cap is `honestClaimCapMinor()` in `packages/sim/src/purse/claimCap.ts`: the starting purse plus three sim days of a full house of chores, the day bonus, and the day's two proper shifts at the average shift's plain pay, worked out from the economy and work tables (2,260.01 Coin today). The ledger line records the stated and the granted figure.
 - **Things**: every stated line the catalogue sells is carried over at no cost. A thing owned once is one. Other things are held to 99 a line. What was worn goes on, one to a slot. Unknown ids are dropped and counted in the line's label.
 - **Switched off.** The server refuses with `not-open`, and does not use the claim up, unless `PURSE_CLAIM_OPEN=1`. It stays off until the client sends the whole save, so no wardrobe can vanish.
 

@@ -25,9 +25,14 @@ Priority B, connected lifestyle systems:
   - [x] Purse migration with row level security and SQL test (repo only; never applied to the hosted project)
   - [x] Load tool `tools/load`, measured runs, `docs/team/SCALE-PLAN.md`
   - [ ] Client mirror of the purse and the claim's client half (`commerce`); `claim` and `release` sent by the action system (`motion`); spin screen calls the server
-  - [ ] Postgres store adapter (needs the user's choice of credential for the game server)
-  - [ ] The room's send-Coin path off Supabase `send_coin` and onto the purse; the door reads `worn` from the purse
-  - [ ] `docs/ARCHITECTURE.md`; proposal for walls and furniture in shared places
+  - [x] Postgres store adapter behind `PURSE_DATABASE_URL`, tested in CI as a least-privilege role; founder's steps in `docs/DEPLOY.md`
+  - [x] Send-Coin through the purse; the Supabase money path removed from the server
+  - [x] `docs/ARCHITECTURE.md`
+  - [ ] Buy path refuses items without art (waiting for commerce's function name)
+  - [ ] Market stalls and mall brands priced through `priceOf` (commerce extends it)
+  - [ ] Migration that drops the old wallet functions, after commerce deletes the client files that call them
+  - [ ] The door reads `worn` from the purse; proposal for walls and furniture in shared places
+  - [ ] Two processes on this machine behind a switch, measured
 
 Priority C, the world:
 - [ ] `world` (B): audit; one residential street with a bungalow and a duplex, whole inside and out; an avenue of shops with interiors; a richer map; then the airport

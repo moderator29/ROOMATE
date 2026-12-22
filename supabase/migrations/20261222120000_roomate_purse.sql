@@ -23,7 +23,7 @@
 -- public.inventory, public.shop_items, buy_item, sell_item, send_coin and
 -- character_spins are the older purse and spin; they are left exactly as they
 -- are, because dropping a table is not undone by a later migration and the
--- room's send-Coin path still calls send_coin. A later migration retires them
+-- client's account screens still call them. A later migration retires them
 -- once nothing reads them.
 --
 -- ROW LEVEL SECURITY, AND WHY THERE ARE NO POLICIES
@@ -174,7 +174,8 @@ $$;
 -- Write a purse if nobody else has written it since it was read.
 --
 -- p_expected is the version the caller read, or null when there must be no
--- purse yet. p_lines are the ledger lines added since that version. Returns
+-- purse yet. p_lines are the ledger's newest lines: at least every line added
+-- since that version; lines already stored are skipped. Returns
 -- false, having changed nothing, when the stored version is not the expected
 -- one: the caller reads again and decides again. Everything happens in the
 -- one statement's transaction, so a balance, its lines and what is owned can
@@ -200,6 +201,8 @@ declare
   v_seen jsonb := '{}'::jsonb;
   v_intent text;
   v_n integer;
+  v_have integer;
+  v_count integer;
 begin
   if p_version is null or p_version <> coalesce(p_expected, 0) + 1 then
     raise exception 'a purse is written one version at a time' using errcode = '22023';
@@ -222,7 +225,14 @@ begin
     return false;
   end if;
 
+  -- The caller sends its newest lines, some of which are already here. Only
+  -- the ones past the newest stored line are written.
+  select coalesce(max(l.txn_id), 0) into v_have
+    from public.purse_ledger l
+    where l.player_id = p_player;
+
   for v_line in select * from jsonb_array_elements(coalesce(p_lines, '[]'::jsonb)) loop
+    continue when (v_line ->> 'id')::integer <= v_have;
     v_intent := v_line ->> 'intentId';
     -- Lines of one press written in this call are numbered 0, 1, 2 after
     -- whatever that press already has, so a press sent twice collides on
@@ -250,6 +260,15 @@ begin
       to_timestamp((v_line ->> 'at')::double precision / 1000)
     );
   end loop;
+
+  -- The ledger has no gaps: lines are numbered 1, 2, 3. A caller that added
+  -- more lines than it sent is refused rather than left with a hole.
+  select count(*), coalesce(max(l.txn_id), 0) into v_count, v_have
+    from public.purse_ledger l
+    where l.player_id = p_player;
+  if v_count <> v_have then
+    raise exception 'a purse''s ledger must have no gaps' using errcode = '23514';
+  end if;
 
   -- The balance on the row must be the balance the newest line states. A
   -- caller that got its arithmetic wrong is refused here, not believed.

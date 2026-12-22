@@ -422,8 +422,6 @@ export class HouseRoom extends Room<{ state: HouseState }> {
    * A player in here is moved by their pose, not by the tick: `pose.ts`.
    */
   readonly #poses = new Map<string, HeldPose>();
-  /** Which Supabase profile each session really is, once Supabase has said. */
-  readonly #profiles = new Map<string, string>();
   /** When each session last sent Coin, for the cooldown. */
   readonly #lastCoin = new Map<string, number>();
   /** Answers already given, by request id, so a double tap sends once. */
@@ -1303,16 +1301,17 @@ export class HouseRoom extends Room<{ state: HouseState }> {
   }
 
   /**
-   * Send real Coin to the raccoon in front of you, through `send_coin`.
+   * Send Coin to the raccoon in front of you.
    *
-   * The order is the rules' order: look, decide, then — only then — ask
-   * Supabase to move it as the sender. The amount the client named is the
-   * only number that crosses, and Supabase checks it against the balance
-   * inside the transaction. `coin.ts` says why the server never holds one.
+   * The order is the rules' order: look, decide, then take the coins from
+   * the sender's purse and owe them to the receiver's in one write
+   * (`Purse.give`). The amount the client named is the only number that
+   * crosses, and it is checked against the balance inside that write. Both
+   * must spend a purse that lasts: a visit's pocket money is not Coin.
    */
   async #sendCoin(
     client: Client,
-    intent: { requestId: string; to: string; amountMinor: number; accessToken: string },
+    intent: { requestId: string; to: string; amountMinor: number },
   ): Promise<void> {
     const fromId = client.sessionId;
     const answerKey = `${fromId}:${intent.requestId}`;
@@ -1329,16 +1328,21 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     const giver = this.state.players.get(fromId);
     const taker = this.state.players.get(intent.to);
     if (!giver) return;
+    const lasting = (sessionId: string): string | null => {
+      const purseId = this.#purseIds.get(sessionId);
+      return purseId === undefined || isSessionPurse(purseId) ? null : purseId;
+    };
+    const fromPurse = lasting(fromId);
+    const toPurse = lasting(intent.to);
     const now = Date.now();
     const fromSocial = this.#social.get(fromId);
     const toSocial = this.#social.get(intent.to);
     const verdict = reviewCoinSend({
-      available: this.#coin.available,
       fromId,
       toId: intent.to,
       toPresent: taker !== undefined && taker.connected,
-      fromProfile: this.#profiles.get(fromId) ?? null,
-      toProfile: this.#profiles.get(intent.to) ?? null,
+      fromPurse,
+      toPurse,
       toOpenTo: reachSchema.catch('nobody').parse(taker?.openTo),
       mutedEitherWay:
         fromSocial === undefined ||
@@ -1354,39 +1358,64 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       refuse(verdict);
       return;
     }
-    const toProfile = this.#profiles.get(intent.to);
-    if (toProfile === undefined) return;
+    if (fromPurse === null || toPurse === null) return;
 
-    // Stamped before either call, so a second tap during them is `too-soon`.
+    // Stamped before the write, so a second tap during it is `too-soon`.
     this.#lastCoin.set(fromId, now);
 
-    /*
-     * The token that will pay must be this player's own.
-     *
-     * Supabase decides who is paying from the token, and the token arrives
-     * in the intent — so without this, every check above (how far apart they
-     * are standing, whether the receiver is open, the cooldown, "not
-     * yourself") would be about the session while the money came out of
-     * whatever account the token happened to name. Asked of Supabase rather
-     * than read off the token, and compared with the profile this session
-     * proved it was when it walked in (audit 2026-12-09, finding 12).
-     */
-    const paying = await this.#coin.identify(intent.accessToken);
-    if (paying === null || paying !== this.#profiles.get(fromId)) {
-      refuse('sign-in');
+    // One id for both ends of the transfer: the giver's line and the taker's.
+    const transferId = `coin-${fromPurse}-${intent.requestId}`;
+    const mark = { intentId: transferId, type: 'coin', id: 'send', count: 1 };
+    type Taken = { ok: true; leftMinor: number } | { ok: false; code: CoinRefusal };
+    let result: CoinResult;
+    try {
+      const gave = await this.#purse.give<Taken>(fromPurse, (record) => {
+        const wallet = record.till.holdings.wallet;
+        // This press was written before, by a room that has since forgotten it.
+        if (record.marks.some((line) => line.intentId === transferId)) {
+          return { answer: { ok: true, leftMinor: wallet.balanceMinor } };
+        }
+        if (wallet.balanceMinor < intent.amountMinor)
+          return { answer: { ok: false, code: 'short' } };
+        const paid = debit(
+          wallet,
+          intent.amountMinor,
+          'transfer-out',
+          'Coin',
+          this.#walletClock(),
+          toPurse.toLowerCase(),
+        );
+        if (!paid.ok) return { answer: { ok: false, code: 'failed' } };
+        const owed = [
+          ...record.owed,
+          {
+            transferId,
+            to: toPurse,
+            amountMinor: intent.amountMinor,
+            note: 'Coin',
+            type: 'coin',
+            id: 'send',
+          },
+        ];
+        return {
+          answer: { ok: true, leftMinor: paid.wallet.balanceMinor },
+          next: adopt(record, { wallet: paid.wallet, owed }, mark, now),
+        };
+      });
+      result = gave.answer.ok
+        ? {
+            ok: true,
+            requestId: intent.requestId,
+            to: intent.to,
+            amountMinor: intent.amountMinor,
+            balanceMinor: gave.answer.leftMinor,
+          }
+        : { ok: false, requestId: intent.requestId, code: gave.answer.code };
+    } catch (error) {
+      console.error('A send of Coin could not be written:', error);
+      refuse('failed');
       return;
     }
-
-    const moved = await this.#coin.send(intent.accessToken, toProfile, intent.amountMinor);
-    const result: CoinResult = moved.ok
-      ? {
-          ok: true,
-          requestId: intent.requestId,
-          to: intent.to,
-          amountMinor: intent.amountMinor,
-          balanceMinor: moved.balanceMinor,
-        }
-      : { ok: false, requestId: intent.requestId, code: moved.code };
     this.#coinAnswers.set(answerKey, result);
     while (this.#coinAnswers.size > MAX_COIN_ANSWERS) {
       const oldest = this.#coinAnswers.keys().next();
@@ -1394,21 +1423,13 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       this.#coinAnswers.delete(oldest.value);
     }
     client.send(PRESENCE_MESSAGE.coinResult, result);
-    if (!moved.ok) return;
+    if (!result.ok) return;
     const receiver = this.clients.find((other) => other.sessionId === intent.to);
     receiver?.send(PRESENCE_MESSAGE.coinReceived, {
       from: fromId,
       name: giver.name,
       amountMinor: intent.amountMinor,
     });
-  }
-
-  /** The raccoon the spin dealt a signed-in player, once Supabase has said. */
-  async #wearDealt(sessionId: string, token: string | undefined): Promise<void> {
-    // The spin is the server's: a signed-in raccoon is the one it was dealt.
-    const dealt = await this.#coin.dealtCharacter(token);
-    const still = this.state.players.get(sessionId);
-    if (dealt !== null && still) still.characterId = dealt;
   }
 
   /**
@@ -1510,14 +1531,12 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     player.isHost = this.state.players.size === 0;
     player.connected = true;
 
-    if (profile !== null) {
-      this.#profiles.set(client.sessionId, profile);
-      player.signedIn = true;
-    }
+    if (profile !== null) player.signedIn = true;
     if (record !== null) {
       this.#purseIds.set(client.sessionId, record.playerId);
       this.#purses.set(client.sessionId, record);
       player.coinsMinor = balanceOf(record);
+      player.takesCoin = !isSessionPurse(record.playerId);
       player.worn.push(...Object.values(wornOf(record)));
       // The spin is the server's: a dealt raccoon is the one they are.
       if (record.spin.last !== null) player.characterId = record.spin.last.characterId;
@@ -1527,7 +1546,6 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     player.openTo = 'anyone';
 
     this.state.players.set(client.sessionId, player);
-    void this.#wearDealt(client.sessionId, join.accessToken);
     void this.#publishMetadata();
   }
 
@@ -1610,7 +1628,6 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     this.#chat.delete(sessionId);
     this.#leaveGroups(sessionId, null);
     this.#poses.delete(sessionId);
-    this.#profiles.delete(sessionId);
     this.#lastCoin.delete(sessionId);
     this.#signalBudgets.delete(sessionId);
     this.#lastMic.delete(sessionId);

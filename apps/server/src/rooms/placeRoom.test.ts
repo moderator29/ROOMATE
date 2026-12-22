@@ -5,8 +5,8 @@
  * ships. What it proves: players in the same place meet without a code, a
  * place is scoped to itself, a flat cannot be entered as a place, a pose is
  * believed only as far as it could be true, a dropped player comes back to
- * where they were, and sending Coin is decided by the server — with the
- * money itself moved by a fake Supabase that records what it was asked.
+ * where they were, and sending Coin is decided by the server and moved
+ * through the purse, with a fake Supabase that only says who a token is.
  */
 
 import { createServer } from 'node:http';
@@ -14,7 +14,14 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Server } from '@colyseus/core';
 import { WebSocketTransport } from '@colyseus/ws-transport';
 import { Client, type Room } from '@colyseus/sdk';
-import { HOME_UNIT, LIVE_VOICE, MULTIPLAYER, SEED_DISTRICT, GROCER } from '@roomate/content';
+import {
+  COIN_SEND,
+  HOME_UNIT,
+  LIVE_VOICE,
+  MULTIPLAYER,
+  SEED_DISTRICT,
+  GROCER,
+} from '@roomate/content';
 import {
   CLIENT_MESSAGE,
   PLACE_ROOM,
@@ -28,7 +35,10 @@ import {
   type RtcSignal,
 } from '@roomate/shared';
 import { PlaceRoom } from './PlaceRoom.js';
+import { STARTER_PURSE_RULES } from '@roomate/sim';
 import { CoinDesk, type Fetcher } from './coin.js';
+import { Purse, accountPlayerId } from '../purse/service.js';
+import { MemoryPurseStore } from '../purse/store.js';
 import { freePort } from './freePort.js';
 
 let PORT = 0;
@@ -39,9 +49,7 @@ const PROFILE_B = '22222222-2222-4222-8222-222222222222';
 const TOKEN_A = 'token-for-player-a.aaaaaaaaaaaa.bbbb';
 const TOKEN_B = 'token-for-player-b.aaaaaaaaaaaa.bbbb';
 
-/** What the fake Supabase was asked to move. */
-const moved: { token: string; to: string; amount: number }[] = [];
-
+/** A Supabase that says who a token belongs to, and is asked nothing else. */
 const fakeSupabase: Fetcher = (url, init) => {
   const auth = (init.headers as Record<string, string>)['Authorization'] ?? '';
   const token = auth.replace('Bearer ', '');
@@ -50,22 +58,29 @@ const fakeSupabase: Fetcher = (url, init) => {
     if (token === TOKEN_B) return Promise.resolve(Response.json({ id: PROFILE_B }));
     return Promise.resolve(Response.json({ message: 'bad jwt' }, { status: 401 }));
   }
-  // The room asks which raccoon the spin dealt; these players have not spun.
-  if (url.endsWith('/rpc/spin_state')) {
-    return Promise.resolve(Response.json({ characterId: null, spins: 0 }));
-  }
-  const body = JSON.parse(typeof init.body === 'string' ? init.body : '{}') as {
-    to_profile: string;
-    amount_minor: number;
-  };
-  moved.push({ token, to: body.to_profile, amount: body.amount_minor });
-  return Promise.resolve(Response.json(10_000 - body.amount_minor));
+  // The room moves no money through Supabase any more: any other call is a fault.
+  return Promise.resolve(
+    Response.json({ message: 'not a call this server makes' }, { status: 500 }),
+  );
 };
+
+/** The one purse this file's rooms spend, as the routes would see it. */
+const purse = new Purse(new MemoryPurseStore(), STARTER_PURSE_RULES);
+const PURSE_A = accountPlayerId(PROFILE_A);
+const PURSE_B = accountPlayerId(PROFILE_B);
+
+async function balance(playerId: string): Promise<number> {
+  return (await purse.view(playerId)).balanceMinor;
+}
 
 /** The place room with a Supabase that answers from the table above. */
 class TestPlaceRoom extends PlaceRoom {
   protected override coinDesk(): CoinDesk {
     return new CoinDesk({ url: 'https://fake.supabase.co', anonKey: 'anon' }, fakeSupabase);
+  }
+
+  protected override purse(): Purse {
+    return purse;
   }
 }
 
@@ -268,8 +283,7 @@ describe('reconnecting', () => {
 });
 
 describe('sending Coin to the raccoon in front of you', () => {
-  it('moves it through send_coin as the sender, and tells the receiver', async () => {
-    moved.length = 0;
+  it("moves it from the sender's purse to the receiver's, once, and tells the receiver", async () => {
     const a = await stepIn(SEED_DISTRICT, 'Jo', {
       pose: { x: 0, z: 0, facing: 0, speed: 0 },
       accessToken: TOKEN_A,
@@ -279,50 +293,70 @@ describe('sending Coin to the raccoon in front of you', () => {
       accessToken: TOKEN_B,
     });
     await until(() => playersOf(a.room).get(b.room.sessionId)?.signedIn === true);
+    const hadA = await balance(PURSE_A);
+    const hadB = await balance(PURSE_B);
 
-    a.room.send(PRESENCE_MESSAGE.coinSend, {
-      requestId: 'send-0001',
-      to: b.room.sessionId,
-      amountMinor: 700,
-      accessToken: TOKEN_A,
-    });
+    // No token in the intent: who is paying is the connection.
+    const send = (requestId: string, amountMinor: number): void => {
+      a.room.send(PRESENCE_MESSAGE.coinSend, { requestId, to: b.room.sessionId, amountMinor });
+    };
+    send('send-0001', 700);
     await until(() => a.results.length === 1 && b.received.length === 1);
     expect(a.results[0]).toEqual({
       ok: true,
       requestId: 'send-0001',
       to: b.room.sessionId,
       amountMinor: 700,
-      balanceMinor: 9300,
+      balanceMinor: hadA - 700,
     });
     expect(b.received[0]).toEqual({ from: a.room.sessionId, name: 'Jo', amountMinor: 700 });
-    expect(moved).toEqual([{ token: TOKEN_A, to: PROFILE_B, amount: 700 }]);
+    expect(await balance(PURSE_A)).toBe(hadA - 700);
+    expect(await balance(PURSE_B)).toBe(hadB + 700);
+    // Everybody in the place sees both balances move.
+    await until(() => playersOf(b.room).get(a.room.sessionId)?.coinsMinor === hadA - 700);
 
     // The same request again is the same answer, not a second payment.
-    a.room.send(PRESENCE_MESSAGE.coinSend, {
-      requestId: 'send-0001',
-      to: b.room.sessionId,
-      amountMinor: 700,
-      accessToken: TOKEN_A,
-    });
+    send('send-0001', 700);
     await until(() => a.results.length === 2);
-    expect(moved).toHaveLength(1);
+    expect(a.results[1]).toEqual(a.results[0]);
+    expect(await balance(PURSE_A)).toBe(hadA - 700);
 
-    // A second, new send inside the cooldown is refused before Supabase.
-    a.room.send(PRESENCE_MESSAGE.coinSend, {
-      requestId: 'send-0002',
-      to: b.room.sessionId,
-      amountMinor: 100,
-      accessToken: TOKEN_A,
-    });
+    // A second, new send inside the cooldown is refused before anything moves.
+    send('send-0002', 100);
     await until(() => a.results.length === 3);
     expect(a.results[2]).toEqual({ ok: false, requestId: 'send-0002', code: 'too-soon' });
-    expect(moved).toHaveLength(1);
+    expect(await balance(PURSE_B)).toBe(hadB + 700);
+    expect(b.received).toHaveLength(1);
     await a.room.leave();
     await b.room.leave();
   });
 
-  it('refuses a guest, a stranger across the street, and a malformed intent', async () => {
-    moved.length = 0;
+  it('refuses more than the sender has, and moves nothing', async () => {
+    const a = await stepIn(SEED_DISTRICT, 'Jo', { accessToken: TOKEN_A });
+    const b = await stepIn(SEED_DISTRICT, 'Kit', {
+      pose: { x: 1, z: 0, facing: 0, speed: 0 },
+      accessToken: TOKEN_B,
+    });
+    await until(() => playersOf(a.room).get(b.room.sessionId)?.signedIn === true);
+    const hadA = await balance(PURSE_A);
+    const hadB = await balance(PURSE_B);
+    expect(hadA).toBeLessThan(COIN_SEND.maxMinor);
+    a.room.send(PRESENCE_MESSAGE.coinSend, {
+      requestId: 'send-short',
+      to: b.room.sessionId,
+      amountMinor: hadA + 1,
+    });
+    await until(() => a.results.length === 1);
+    expect(a.results[0]).toEqual({ ok: false, requestId: 'send-short', code: 'short' });
+    expect(await balance(PURSE_A)).toBe(hadA);
+    expect(await balance(PURSE_B)).toBe(hadB);
+    expect(b.received).toEqual([]);
+    await a.room.leave();
+    await b.room.leave();
+  });
+
+  it('refuses a player with no purse that lasts, a stranger across the street, and a malformed intent', async () => {
+    const hadA = await balance(PURSE_A);
     const a = await stepIn(SEED_DISTRICT, 'Lu', {
       pose: { x: 0, z: 0, facing: 0, speed: 0 },
       accessToken: TOKEN_A,
@@ -346,7 +380,7 @@ describe('sending Coin to the raccoon in front of you', () => {
     await until(() => a.results.length === 1);
     expect(a.results[0]).toMatchObject({ ok: false, code: 'sign-in' });
 
-    // Cooldown is stamped only when Supabase is asked, so this is judged on distance.
+    // Cooldown is stamped only when the purse is asked, so this is judged on distance.
     send('far-00001', far.room.sessionId);
     await until(() => a.results.length === 2);
     expect(a.results[1]).toMatchObject({ ok: false, code: 'too-far' });
@@ -361,7 +395,7 @@ describe('sending Coin to the raccoon in front of you', () => {
     });
     await settle(300);
     expect(a.results).toHaveLength(2);
-    expect(moved).toHaveLength(0);
+    expect(await balance(PURSE_A)).toBe(hadA);
     for (const one of [a, guest, far]) await one.room.leave();
   });
 });
@@ -517,7 +551,7 @@ describe('live voice on a street', () => {
  */
 describe('Coin and the player who is not open to it', () => {
   it('refuses a send to somebody set to Friends, and to somebody who has muted the sender', async () => {
-    moved.length = 0;
+    const hadA = await balance(PURSE_A);
     const sender = await stepIn(SEED_DISTRICT, 'Zed', {
       pose: { x: 0, z: 0, facing: 0, speed: 0 },
       accessToken: TOKEN_A,
@@ -559,32 +593,30 @@ describe('Coin and the player who is not open to it', () => {
     await until(() => sender.results.length === 3);
     expect(sender.results[2]).toEqual({ ok: false, requestId: 'muter-001', code: 'closed' });
 
-    // Supabase was never asked to move anything.
-    expect(moved).toEqual([]);
+    // Nothing moved.
+    expect(await balance(PURSE_A)).toBe(hadA);
 
     for (const one of [sender, picky]) await one.room.leave();
   });
 });
 
 /**
- * Audit 2026-12-09, finding 12. Supabase decides who is paying from the
- * token in the intent, so the token has to be the one this session proved
- * itself with on the way in.
+ * Audit 2026-12-09, finding 12, now closed at the root. The token used to
+ * arrive in the intent and decide who paid. Who pays is now the connection:
+ * a token in the intent is not read at all.
  */
-describe('Coin and the token that pays', () => {
-  it('refuses a send whose token is not the sender’s own', async () => {
-    moved.length = 0;
-    const sender = await stepIn(SEED_DISTRICT, 'Bea', {
-      pose: { x: 0, z: 0, facing: 0, speed: 0 },
-      accessToken: TOKEN_A,
-    });
+describe('Coin and a borrowed token', () => {
+  it("pays from the sender's own purse whatever token the intent carries", async () => {
+    const sender = await stepIn(SEED_DISTRICT, 'Bea', { accessToken: TOKEN_A });
     const other = await stepIn(SEED_DISTRICT, 'Cai', {
       pose: { x: 1, z: 0, facing: 0, speed: 0 },
       accessToken: TOKEN_B,
     });
     await until(() => playersOf(sender.room).get(other.room.sessionId)?.signedIn === true);
+    const hadA = await balance(PURSE_A);
+    const hadB = await balance(PURSE_B);
 
-    // Bea walked in as A and now offers B's token: nothing moves.
+    // Bea walked in as A and offers B's token, hoping B pays B.
     sender.room.send(PRESENCE_MESSAGE.coinSend, {
       requestId: 'borrowed1',
       to: other.room.sessionId,
@@ -592,8 +624,9 @@ describe('Coin and the token that pays', () => {
       accessToken: TOKEN_B,
     });
     await until(() => sender.results.length === 1);
-    expect(sender.results[0]).toEqual({ ok: false, requestId: 'borrowed1', code: 'sign-in' });
-    expect(moved).toEqual([]);
+    expect(sender.results[0]).toMatchObject({ ok: true, balanceMinor: hadA - 100 });
+    expect(await balance(PURSE_A)).toBe(hadA - 100);
+    expect(await balance(PURSE_B)).toBe(hadB + 100);
 
     for (const one of [sender, other]) await one.room.leave();
   });

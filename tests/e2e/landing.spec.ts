@@ -435,3 +435,82 @@ test('Play opens the game', async ({ page }) => {
   await expect(page).toHaveURL(/\/play/, { timeout: 90_000 });
   await expect(page.getByTestId('site-hero')).toHaveCount(0);
 });
+
+for (const { width, height } of [
+  { width: 360, height: 740 },
+  { width: 390, height: 844 },
+  { width: 844, height: 390 },
+  { width: 820, height: 1180 },
+  { width: 1180, height: 820 },
+  { width: 1440, height: 900 },
+]) {
+  test(`rent day: nobody pays, and it is you, at ${String(width)}x${String(height)}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    const scene = page.locator('#s-together');
+    await scene.waitFor({ state: 'attached' });
+    await scene.evaluate((node) => {
+      node.scrollIntoView({ behavior: 'instant', block: 'start' });
+    });
+    const bill = page.getByTestId('site-rent-share');
+    await expect(bill).toContainText('240');
+    let left = 5;
+    for (const id of ['freeloader', 'boss', 'nightowl', 'bosslady']) {
+      const friend = page.getByTestId(`site-rent-${id}`);
+      // On his head: they stand in front of one another.
+      const box = await friend.boundingBox();
+      if (box === null) throw new Error('nobody there');
+      await friend.click({ position: { x: box.width / 2, y: box.height * 0.16 } });
+      await expect(friend).toHaveAttribute('aria-pressed', 'true');
+      left -= 1;
+      await expect(bill).toContainText(String(1200 / left));
+    }
+    const invite = page.getByTestId('site-together-create');
+    await expect(invite).toBeVisible();
+    // What is said never lies on the bill.
+    const said = await scene.getByRole('status').boundingBox();
+    const paper = await bill.boundingBox();
+    if (said === null || paper === null) throw new Error('nothing to measure');
+    expect(said.y + said.height).toBeLessThanOrEqual(paper.y);
+    // From the top, without looking for it.
+    await page.getByTestId('site-together-again').click();
+    await expect(bill).toContainText('240');
+    await expect(invite).toBeHidden();
+  });
+}
+
+test('rent day by keyboard, with less motion: the excuse is said, then the shrug, then the Landlord', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const scene = page.locator('#s-together');
+  await scene.waitFor({ state: 'attached' });
+  await scene.evaluate((node) => {
+    node.scrollIntoView({ behavior: 'instant', block: 'start' });
+  });
+  const said = scene.getByRole('status');
+  const boss = scene.getByRole('button', { name: 'The Boss', exact: true });
+  await boss.focus();
+  const top = async (): Promise<number> => (await boss.boundingBox())?.y ?? 0;
+  const standing = await top();
+  await page.keyboard.press('Enter');
+  await expect(said).toContainText('Send me an invoice');
+  await expect(said).toContainText('300 coins each');
+  // He is seen to shrug before he is gone.
+  expect(await top()).toBeCloseTo(standing, 0);
+  await expect.poll(top).toBeGreaterThan(standing + 50);
+  for (const name of ['The Boss Lady', 'The Freeloader', 'The Night Owl']) {
+    await scene.getByRole('button', { name, exact: true }).focus();
+    await page.keyboard.press('Enter');
+  }
+  await expect(said).toContainText('I just woke up');
+  await expect(said).toContainText('It is always you');
+  await scene.getByRole('button', { name: 'Ask them again' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(scene.getByRole('button', { name: 'The Boss Lady', exact: true })).toBeFocused();
+  await expect(said).toContainText('Tap a flatmate');
+});

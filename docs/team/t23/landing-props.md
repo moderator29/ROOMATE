@@ -55,18 +55,19 @@ With the clips off the page, the window into the flat is where the page shows th
 - **Steam from the kettle and dust in the sunbeam** are welcome if the game draws them.
 - Record: as the hero's, in media's words, with the same fields.
 
-## Rent day, 18:00 (being rebuilt, placeholders for now)
+## Rent day, 18:00 (the layout is settled: shoot it)
 
-The green sofa again, four hours before it is carried out: the flatmates stand behind it, and duck when they are asked for the rent.
+The kitchen table at six in the evening. The four stand behind it, the bill and an empty jar on it. Ask one for the money: he shrugs and ducks behind the table, down to his eyes, and the bill goes up. When all four are down, the Landlord stands up. One low sun from the left, about 30 degrees above the table, warm; every shadow goes right and down.
 
-| Id             | What it is                                                                                                                  | Model                                                                                             | Drawn at               | KB      |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ---------------------- | ------- |
-| `sofa-front`   | The flat's sofa, straight on, empty                                                                                         | `kind: 'sofa'`, id `sofa`                                                                         | 1100 x 400             | 60      |
-| `room-dusk`    | The living room wall behind it at 18:00 in winter, low light through the window. **A real frame, whole, with nobody in it** | The flat, `stills/FlatSet.tsx`                                                                    | 1920 wide, 828 upright | 150, 60 |
-| Four flatmates | Standing, front on, lit by that same window; and each one's ears alone, listening                                           | The Boss Lady, the Freeloader, the Boss, the Night Owl. Today's cut-outs are lit for another room | 300 x 435 each         | 25 each |
-| `landlord`     | In the doorway, one frame, for when everybody has ducked                                                                    | The Landlord                                                                                      | 260 x 420              | 30      |
+| Id                             | What it is                                                                                                   | Model                                                                          | Shape                           | KB      |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ | ------------------------------- | ------- |
+| `rent-jar`                     | The rent jar, empty but for one button; label facing out, blank or saying RENT. See-through, with its shadow | The flat's own jar                                                             | 480 x 640, cut out              | 30      |
+| `rent-table`                   | The front half of the kitchen table, seen from just above, bare, with the window's light across it           | The flat's own table                                                           | 1920 x 520; 860 x 560 upright   | 60, 40  |
+| `rent-wall`                    | The wall behind it with the window's light on it, nobody there. The upper left stays quiet, for the words    | The flat, `stills/FlatSet.tsx`                                                 | 1920 x 1200; 860 x 1240 upright | 80, 50  |
+| Four flatmates, two poses each | As today's `bosslady`, `freeloader`, `boss`, `nightowl` and their `-poked` files, same canvas and same feet  | Same poses, lit by this sun. The Boss Lady's second pose should be a shrug too | 768 x 1114, cut out             | 40 each |
+| `landlord`                     | One hand out for the money                                                                                   | Same pose, lit by this sun                                                     | 768 wide, cut out               | 40      |
 
-If the whole joke can be one real frame each way (all standing; all ducked), that is better than cut-outs. **Ask the landing lane before shooting this row**: the layout is not settled.
+Kept drawn by the page: the bill (its number counts), the moth and the speech bubble.
 
 ## Clips of the game moving (the section is off the page until these score 8)
 
@@ -88,7 +89,7 @@ One dark kitchen lit by the open fridge, and the door of the building with its b
 | ----- | ---------------- | ------------------------------------------------------------------------------------------------- |
 | 07:00 | Hero             | A staged photograph, one render. A few flakes over it are drawn by the page, off with less motion |
 | 10:00 | A day, in theory | The whole kitchen: fridge, shelves, food, the pot, notes, magnets, and the arm                    |
-| 18:00 | Rent day         | Flat orange. The cast are renders, lit for another room; "you" is an outline                      |
+| 18:00 | Rent day         | The wall, the table, the jar, the bill and the moth. The cast are renders, warmed by a filter     |
 | 20:00 | What is coming   | The blinds and the lights. The wall and window frames are pictures, retouched before the rule     |
 | 22:00 | News             | Everything in the table above, the stairs and the lamps                                           |
 | 23:30 | Early access     | The bell panel and the lamp. The wall is a picture, retouched before the rule                     |

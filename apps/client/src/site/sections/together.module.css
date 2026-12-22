@@ -1,315 +1,549 @@
 /*
- * Six in the evening: a very large number and four raccoons who owe it. The
- * whole thing is one screen, and the dock's height is left free under it.
+ * Six in the evening, at the kitchen table. Low sun from the left lies on
+ * the wall, the wood and everybody's shoulders, and their shadows go right.
  */
 
 .together {
   --hour-before: var(--site-noon);
 
-  padding-top: 0;
-  padding-bottom: 0;
+  padding: 0;
+  overflow: clip;
 }
 
 .scene {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  gap: clamp(8px, 1.6svh, 24px);
-  height: clamp(600px, 100svh, 1200px);
-  padding: clamp(28px, 6svh, 88px) 0 var(--site-dock);
+  --cat: min(66svh, 46vw);
+  --table: 25svh;
+  /* How much of him the table hides, and how far he ducks. */
+  --hid: 0.34;
+  --duck: 0.33;
+
+  position: relative;
+  height: 100svh;
+  min-height: 340px;
+  overflow: clip;
+  background:
+    linear-gradient(
+      100deg,
+      transparent 40%,
+      color-mix(in srgb, var(--site-evening) 34%, transparent) 104%
+    ),
+    linear-gradient(
+      color-mix(in srgb, var(--site-dusk) 90%, var(--site-pearl-light)),
+      var(--site-dusk) 46%,
+      var(--site-dusk-shade)
+    );
 }
 
-.top,
-.foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  justify-content: space-between;
-  gap: 12px clamp(32px, 6vw, 120px);
+/* The window, thrown on the wall. */
+.sun {
+  position: absolute;
+  top: -8%;
+  left: 12%;
+  width: 62%;
+  height: 88%;
+  background:
+    linear-gradient(90deg, transparent 47.5%, var(--site-dusk) 47.5% 52.5%, transparent 52.5%),
+    linear-gradient(transparent 46%, var(--site-dusk) 46% 50%, transparent 50%),
+    linear-gradient(100deg, var(--site-pearl-light), var(--site-plaster));
+  opacity: 0.62;
+  transform: skewX(-18deg);
+}
+
+/* ---------- What is said ---------- */
+
+.words {
+  position: absolute;
+  z-index: 7;
+  top: clamp(28px, 7svh, 84px);
+  left: max(var(--site-gutter), env(safe-area-inset-left, 0px));
+  width: 34%;
 }
 
 .head {
   margin-bottom: 0;
 }
 
+.says {
+  margin-top: clamp(12px, 2.4svh, 26px);
+}
+
 .lede {
-  max-width: 24rem;
-  margin: 0 0 0.4em;
-  color: var(--site-text-soft);
+  max-width: 19rem;
+  margin: 0;
+  color: var(--site-ink-warm);
   font-size: var(--site-t-lede);
-  font-weight: 550;
+  font-weight: 600;
   line-height: 1.4;
 }
 
-.table {
+.bubble {
   position: relative;
-  container-type: size;
+  width: fit-content;
+  max-width: min(100%, 22rem);
+  padding: 16px 20px;
+  border-radius: 18px;
+  background: linear-gradient(172deg, var(--site-snow), var(--site-pearl-light));
+  box-shadow: 0 16px 20px -10px color-mix(in srgb, var(--site-ink) 48%, transparent);
+  color: var(--site-ink);
+  font-size: clamp(1.1875rem, 1.6vw, 1.625rem);
+  font-weight: 750;
+  line-height: 1.24;
+  text-wrap: balance;
+  transform-origin: 20% 100%;
 }
 
-.share,
-.friends {
-  --cat: min(16.5cqw, 42cqh);
-  --name: clamp(30px, 2.8vw, 52px);
-}
-
-.share {
-  position: absolute;
-  inset: 0;
+.bubble p {
   margin: 0;
 }
 
-/* Centred by a transform, so a count that changes its width moves no layout. */
-.number {
-  position: absolute;
-  bottom: calc(var(--name) + var(--cat) * 0.3);
-  left: 50%;
-  font-size: min(96cqh, 142cqw / var(--digits));
-  font-stretch: var(--site-wide);
-  font-weight: 900;
-  line-height: 0.86;
-  letter-spacing: -0.07em;
-  text-indent: -0.05em;
-  white-space: nowrap;
-  transform: translateX(-50%);
-}
-
-.each {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  font-size: clamp(1.125rem, 1.8vw, 2rem);
-  font-weight: 700;
-  line-height: 1.3;
-  text-align: center;
-}
-
-.friends {
-  position: absolute;
-  right: 0;
-  bottom: var(--name);
-  left: 0;
+.keys {
   display: flex;
-  justify-content: center;
-  gap: 2.4cqw;
-  padding: 0;
+  flex-wrap: wrap;
+  column-gap: 22px;
+  margin-top: 4px;
+}
+
+.key {
+  composes: press from '../keys.module.css';
+  min-height: 44px;
+  color: var(--site-ink);
+  font-size: 1rem;
+  font-weight: 700;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 0.24em;
+}
+
+/* ---------- The four of them ---------- */
+
+.cast {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  bottom: calc(var(--table) - var(--cat) * var(--hid));
+  left: 38%;
+  height: var(--cat);
   margin: 0;
-  overflow: hidden;
+  padding: 0;
   list-style: none;
+  pointer-events: none;
 }
 
-.friends li {
-  flex: none;
-  width: var(--cat);
+.place {
+  position: absolute;
+  z-index: 2;
+  bottom: calc(var(--cat) * var(--back));
+  left: var(--at);
+  width: calc(var(--cat) * 0.6894);
+  height: var(--cat);
+  margin-left: calc(var(--cat) * -0.3447);
 }
 
+.behind {
+  z-index: 1;
+}
+
+/* His own width, and only as far down as the table: what is behind it cannot be tapped. */
 .friend {
   composes: press from '../keys.module.css';
-  display: block;
-  width: 100%;
-  visibility: hidden;
-}
+  position: absolute;
+  --under: calc(var(--cat) * (var(--hid) - var(--back)));
 
-.friend img {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 384 / 557;
-  transform: translateY(104%);
+  inset: 8% 24% var(--under);
+  pointer-events: auto;
   transition: transform var(--motion-cinema) var(--ease-enter);
 }
 
-/* The place stays put and the raccoon comes up in it, so it is always as easy to tap. */
-.friend.here {
-  visibility: visible;
+.friend img {
+  position: absolute;
+  bottom: calc(var(--under) * -1);
+  left: 50%;
+  width: calc(var(--cat) * 0.6894);
+  max-width: none;
+  height: var(--cat);
+  margin-left: calc(var(--cat) * -0.3447);
+  /* The same low sun on him as on the wall. */
+  filter: sepia(0.2) saturate(1.16)
+    drop-shadow(
+      calc(var(--cat) * 0.055) calc(var(--cat) * 0.02) 0
+        color-mix(in srgb, var(--site-dusk-shade) 62%, var(--site-evening))
+    );
+  pointer-events: none;
 }
 
-.friend.here img {
-  transform: none;
-}
-
-/* You: nobody there yet, and already owing. The place drops in last. */
-.you {
-  position: relative;
+.shrug {
   visibility: hidden;
 }
 
-.you.here {
-  visibility: visible;
-  animation: drop-in 760ms var(--ease-enter) both;
+.gone .stood {
+  visibility: hidden;
 }
 
-@keyframes drop-in {
+.gone .shrug {
+  visibility: visible;
+}
+
+/* Under the table, as far as the ears. */
+.gone {
+  transform: translateY(calc(var(--cat) * (var(--duck) + var(--back))));
+}
+
+.landlord {
+  position: absolute;
+  z-index: 1;
+  bottom: calc(var(--table) - var(--cat) * 0.3);
+  left: 67%;
+  width: calc(var(--cat) * 0.76);
+  margin-left: calc(var(--cat) * -0.38);
+  filter: sepia(0.2) saturate(1.16)
+    drop-shadow(
+      calc(var(--cat) * 0.055) calc(var(--cat) * 0.02) 0
+        color-mix(in srgb, var(--site-dusk-shade) 62%, var(--site-evening))
+    );
+  transform: translateY(102%);
+  visibility: hidden;
+}
+
+.risen {
+  transform: none;
+  visibility: visible;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scene:not(.on) .friend {
+    transform: translateY(100%);
+  }
+
+  .on .friend {
+    transition-delay: calc(var(--i) * 90ms);
+  }
+
+  .on .friend img {
+    transform-origin: 50% 100%;
+    animation: breathes calc(1500ms + var(--i) * 170ms) var(--ease-smooth) infinite alternate;
+  }
+
+  .on .friend.glances {
+    animation: looks 1100ms var(--ease-smooth) 1900ms;
+  }
+
+  .on .glances .stood {
+    animation: hides 1100ms step-end 1900ms;
+  }
+
+  .on .glances .shrug {
+    animation: shows 1100ms step-end 1900ms;
+  }
+
+  .on .friend.gone {
+    animation: shrugs 1500ms var(--ease-smooth) both;
+  }
+
+  .risen {
+    transition: transform 1100ms var(--ease-enter);
+  }
+
+  .bubble {
+    animation: speaks var(--motion-smooth) var(--ease-enter) 120ms both;
+  }
+}
+
+/* A small hop into it, long enough to be read, and then nobody is there. */
+@keyframes shrugs {
   0% {
-    transform: translateY(-130%) rotate(-9deg);
+    transform: translateY(2%) scale(1.04, 0.95);
   }
 
-  46% {
-    transform: translateY(0) scale(1.08, 0.86);
+  12% {
+    transform: translateY(-5%) scale(0.98, 1.04);
   }
 
-  66% {
-    transform: translateY(-9%) scale(0.98, 1.03) rotate(2deg);
+  22%,
+  58% {
+    transform: none;
   }
 
-  84% {
-    transform: translateY(0) scale(1.03, 0.96);
+  64% {
+    transform: translateY(-2%);
   }
 
   100% {
+    transform: translateY(calc(var(--cat) * (var(--duck) + var(--back))));
+  }
+}
+
+/* Over his glasses, once. */
+@keyframes looks {
+  0%,
+  100% {
+    transform: none;
+  }
+
+  18% {
+    transform: translateY(-3%) scale(0.99, 1.02);
+  }
+
+  34%,
+  84% {
     transform: none;
   }
 }
 
-.you img {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 384 / 557;
-}
+@keyframes hides {
+  0%,
+  88% {
+    visibility: hidden;
+  }
 
-.you span {
-  position: absolute;
-  top: 57%;
-  right: 0;
-  left: 0;
-  font-size: calc(var(--cat) * 0.2);
-  font-stretch: var(--site-wide);
-  font-weight: 850;
-  line-height: 1;
-  text-align: center;
-}
-
-@keyframes due {
-  from {
-    opacity: 0;
-    transform: translateY(0.18em);
+  100% {
+    visibility: visible;
   }
 }
 
-/* Everybody else has ducked: it was you all along. */
-.you.alone {
-  animation: due var(--motion-cinema) var(--ease-enter);
-}
-
-/* Asked for money: only the ears are left, listening. */
-.friend.ducked img {
-  transform: translateY(68%);
-}
-
-@media (hover: hover) {
-  .friend.here:not(.ducked):hover img {
-    transform: translateY(3%);
-  }
-
-  .friend.ducked:hover img {
-    transform: translateY(54%);
-  }
-}
-
-.foot {
-  align-items: center;
-}
-
-.said {
-  flex: 1 1 24ch;
-  min-height: 2.24em;
-  margin: 0;
-  font-size: clamp(1.25rem, 2.1vw, 2.25rem);
-  font-stretch: var(--site-wide);
-  font-weight: 800;
-  line-height: 1.12;
-  letter-spacing: -0.03em;
-  text-wrap: balance;
-}
-
-.said span {
-  display: block;
-  animation: due var(--motion-cinema) var(--ease-enter);
-}
-
-@media (max-width: 380px) {
-  .foot > button {
-    padding: 0 16px;
-  }
-}
-
-@media (max-aspect-ratio: 1/1) {
-  .share,
-  .friends {
-    --cat: min(27cqw, 42cqh);
-  }
-
-  .number {
-    bottom: calc(50% + (var(--name) + var(--cat) * 1.05) / 2);
-    transform: translate(-50%, 50%);
-  }
-
-  .friends {
-    gap: 0;
-    margin: 0 calc(-1 * var(--site-gutter));
-  }
-
-  .friends li {
-    margin: 0 -2.8cqw;
-  }
-
-  .said {
-    flex-basis: 100%;
-  }
-}
-
-/* A phone on its side: the words on the left, the number on the right. */
-@media (max-height: 480px) and (orientation: landscape) {
-  .scene {
-    grid-template-rows: auto minmax(0, 1fr);
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-    height: 100svh;
-    min-height: 340px;
-  }
-
-  .table {
-    grid-row: 1 / 3;
-    grid-column: 2;
-  }
-
-  .foot {
-    align-self: start;
-  }
-
-  .lede {
-    font-size: 1rem;
-  }
-
-  .foot > button {
-    padding: 0 14px;
-    font-size: var(--site-t-small);
-    white-space: nowrap;
-  }
-
-  .said {
-    font-size: 1.125rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .friend {
+@keyframes shows {
+  0%,
+  88% {
     visibility: visible;
   }
 
-  .friend img {
-    transform: none;
-  }
-
-  .you.here,
-  .said span {
-    animation: none;
+  100% {
+    visibility: hidden;
   }
 }
 
-@media (max-width: 700px) and (max-aspect-ratio: 1/1) {
+@keyframes breathes {
+  to {
+    transform: scale(0.994, 1.014);
+  }
+}
+
+@keyframes speaks {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.86);
+  }
+}
+
+@media (hover: hover) {
+  .friend:not(.gone):hover {
+    transform: translateY(-2%);
+  }
+}
+
+/* ---------- The table ---------- */
+
+.table {
+  --wood: color-mix(in srgb, var(--site-dusk-shade) 58%, var(--site-ink-warm));
+  --wood-lit: color-mix(in srgb, var(--site-dusk) 74%, var(--site-ink-warm));
+  --wood-low: color-mix(in srgb, var(--site-dusk-shade) 26%, var(--site-ink-warm));
+
+  position: absolute;
+  z-index: 5;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: var(--table);
+  background:
+    linear-gradient(var(--site-pearl-light), transparent 5px),
+    linear-gradient(
+      104deg,
+      transparent 8%,
+      color-mix(in srgb, var(--site-pearl-light) 66%, transparent) 8.4% 25%,
+      transparent 25.4% 28%,
+      color-mix(in srgb, var(--site-pearl-light) 56%, transparent) 28.4% 44%,
+      transparent 44.4%
+    ),
+    repeating-linear-gradient(
+      1.2deg,
+      transparent 0 13px,
+      color-mix(in srgb, var(--wood-low) 30%, transparent) 13px 14px,
+      transparent 14px 31px
+    ),
+    linear-gradient(94deg, var(--wood-lit), var(--wood) 56%, var(--wood-low));
+  box-shadow: 0 -16px 26px -6px color-mix(in srgb, var(--site-ink) 44%, transparent);
+}
+
+/* The bill: folded so it stands up, and everybody can see it. */
+.bill {
+  position: absolute;
+  bottom: calc(var(--table) * 0.42);
+  left: max(var(--site-gutter), env(safe-area-inset-left, 0px));
+  width: calc(var(--table) * 1.32);
+  padding: calc(var(--table) * 0.07) calc(var(--table) * 0.08) calc(var(--table) * 0.09);
+  margin: 0;
+  border-radius: 3px;
+  background: linear-gradient(
+    174deg,
+    var(--site-snow),
+    var(--site-snow) 62%,
+    var(--site-pearl-light)
+  );
+  box-shadow:
+    calc(var(--table) * 0.1) calc(var(--table) * 0.06) 0
+      color-mix(in srgb, var(--wood-low) 74%, transparent),
+    0 3px 0 var(--site-snow-shade);
+  transform: rotate(-3deg);
+}
+
+/* It is counted from the left, in a box as wide as the whole rent, so nothing moves but the figures. */
+.number {
+  display: block;
+  width: 100%;
+  height: 1em;
+  font-size: calc(var(--table) * 0.46);
+  font-stretch: var(--site-wide);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  white-space: nowrap;
+}
+
+.each {
+  display: block;
+  font-size: max(1rem, calc(var(--table) * 0.098));
+  font-weight: 750;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.jar {
+  position: absolute;
+  bottom: calc(var(--table) * 0.38);
+  left: calc(max(var(--site-gutter), env(safe-area-inset-left, 0px)) + var(--table) * 1.62);
+  width: calc(var(--table) * 0.72);
+}
+
+.jar::before {
+  position: absolute;
+  z-index: -1;
+  bottom: 1%;
+  left: 20%;
+  width: 130%;
+  height: 20%;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--wood-low) 78%, transparent);
+  content: '';
+  transform: skewX(-30deg);
+}
+
+/* ---------- Upright: the words over them, and all of them across it ---------- */
+
+@media (max-aspect-ratio: 1/1) {
   .scene {
-    height: 86svh;
+    --cat: min(50svh, 106vw);
+    --table: 30svh;
+
+    height: 100svh;
     min-height: 600px;
-    padding: 44px 0 20px;
+  }
+
+  .words {
+    top: clamp(34px, 5.4svh, 72px);
+    right: var(--site-gutter);
+    width: auto;
+  }
+
+  .says {
+    margin-top: 10px;
+  }
+
+  .lede {
+    max-width: 22rem;
+  }
+
+  .bubble {
+    width: 100%;
+    max-width: none;
+    padding: 13px 18px;
+    transform-origin: var(--from) 100%;
+  }
+
+  /* It hangs from whoever said it. */
+  .bubble::after {
+    position: absolute;
+    top: calc(100% - 1px);
+    left: clamp(22px, var(--from), 100% - 40px);
+    width: 20px;
+    height: 16px;
+    background: var(--site-pearl-light);
+    clip-path: polygon(0 0, 100% 0, 60% 100%);
+    content: '';
+  }
+
+  .cast {
+    left: 0;
+  }
+
+  .landlord {
+    left: 50%;
+  }
+
+  .sun {
+    left: -18%;
+    width: 104%;
+  }
+
+  .bill {
+    bottom: calc(var(--table) * 0.46);
+    width: calc(var(--table) * 0.86);
+    padding-inline: calc(var(--table) * 0.07);
+  }
+
+  .number {
+    font-size: calc(var(--table) * 0.28);
+  }
+
+  .jar {
+    right: 5%;
+    bottom: calc(var(--table) * 0.42);
+    left: auto;
+    width: calc(var(--table) * 0.5);
+  }
+}
+
+@media (max-height: 480px) and (orientation: landscape) {
+  .scene {
+    --cat: 82svh;
+    --table: 33svh;
+  }
+
+  .words {
+    top: 22px;
+  }
+
+  .head h2 {
+    font-size: 2.125rem;
+  }
+
+  .bill {
+    bottom: calc(var(--table) * 0.2);
+  }
+
+  .jar {
+    bottom: calc(var(--table) * 0.16);
+  }
+
+  .says {
+    margin-top: 8px;
+  }
+
+  .lede,
+  .bubble {
+    font-size: 1rem;
+  }
+
+  .bubble {
+    padding: 10px 14px;
+  }
+}
+
+/* Nothing travels, and the joke keeps its order: he shrugs, and then he is not there. */
+@media (prefers-reduced-motion: reduce) {
+  .friend {
+    transition: none;
+  }
+
+  .gone.shrugs {
+    transform: none;
   }
 }

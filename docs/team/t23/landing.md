@@ -19,6 +19,8 @@ The page announces only what a player can already use. Each line is ticked by so
 | Seats at raccoon knee height     | On a train and on a plane, a seated raccoon has both feet on the floor                            | Planes: tested, every body in the cast, hips on the cushion and soles on the floor (`seatFit.test.ts`, 135 checks pass). Trains: the same cushion height and the same fitted clips, but no test of the bench itself. The story was reworded to say only that | [ ]    |
 | The Boss Lady moves in           | She lives in Flat 3B in a new save, with her clipboard and her whistle                            | She is one of the four flatmates on both, and both things are drawn on her                                                                                                                                                                                   | [ ]    |
 
+- [ ] The 07:30 picture shows Loft 3B. It may go live only when Loft 3B is the home a player walks into, because the page says: "This is your flat." The three things to tap are `FLAT_SPOTS` in `media/landingPictures.ts`, and their jokes are in `copy/`: change both if the picture shows other things.
+
 **"Come back tomorrow" names no coins.** The six amounts come back when streak prizes reach the purse the player spends and the browser can read that they do. Until then the page does not say that a day is counted either: `keep_streak_day` does both, it is not live, and it pays the old account wallet.
 
 The page's other money, each traced to the code that pays it on the player's device today (22 December): 320 in the pocket (`PURSE.start`), 250 in the jar, rent of 1,200 every seven days and 180 more when late (`ECONOMY`), 15 to 30 a chore into the jar and two paid laptop jobs a day, also into the jar (`packages/sim/src/economy/household.ts`). There is no other prize or gift on the page.
@@ -47,7 +49,8 @@ Scored by the lane from stills; motion is judged from the code and stepped frame
 | 10:00 | A day, in theory (now)    | 8   | 8   | 7   | 8   | 8   | 8   | 9   | 7   | 7     | The arm is still a drawing; the real one is ordered                                                       |
 | 12:00 | The city                  | 8   | 8   | 7   | 6   | 7   | 6   | 8   | 7   | 6     | The second gold key is gone; the island is cut by the phone's edge                                        |
 | 15:00 | Things that happen        | 7   | 6   | 6   | 7   | 7   | 7   | 6   | 5   | 5     | Older, greyer clips; the phone crop loses the joke                                                        |
-| 18:00 | Rent day                  | 7   | 5   | 5   | 6   | 8   | 6   | 8   | 6   | 5     | Tiny cast on flat orange; "coins each" floats loose                                                       |
+| 18:00 | Rent day (before)         | 7   | 5   | 5   | 6   | 8   | 6   | 8   | 6   | 5     | Tiny cast on flat orange; "coins each" floats loose                                                       |
+| 18:00 | Rent day (now)            | 9   | 8   | 7   | 8   | 9   | 8   | 9   | 8   | 7     | The jar, table and wall are drawn, and the cast were lit for another room: both ordered                   |
 | 20:00 | What is coming            | 8   | 7   | 8   | 6   | 7   | 8   | 8   | 7   | 6     | Ten equal windows; nobody moves in them until tapped                                                      |
 | 21:00 | Tomorrow                  | 8   | 7   | 7   | 7   | 9   | 8   | 9   | 8   | 7     | One of the strong ones                                                                                    |
 | 22:00 | News (before)             | 6   | 5   | 6   | 4   | 6   | 7   | 5   | 5   | 4     | A plain list beside a picture of phones on the re-shoot list                                              |
@@ -57,6 +60,30 @@ Scored by the lane from stills; motion is judged from the code and stepped frame
 | 03:00 | Questions                 | 8   | 6   | 7   | 5   | 7   | 7   | 7   | 7   | 5     | One pose, much empty dark                                                                                 |
 | 07:00 | Move in                   | 9   | 7   | 8   | 6   | 8   | 8   | 9   | 8   | 6     | The same still as the top, so it waits for the same frame                                                 |
 
+## The page as one day of one flat (plan, 22 December, for the 8.5)
+
+One thread: the shopping. He ate the breakfast, so he is sent for more, and it goes round the whole house before it gets home.
+
+| Hour     | Scene                                                      | What moves                                                 | What a touch does                               | The joke                                                       | What it leaves behind                    | Footage, and is its place in the base                                                            |
+| -------- | ---------------------------------------------------------- | ---------------------------------------------------------- | ----------------------------------------------- | -------------------------------------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| 07:00    | Hero                                                       | Flakes, a glance; later a loop                             | Scrolls on                                      | He is sent out with the box still in his paw                   | The empty box                            | Here. Base                                                                                       |
+| 07:30    | The flat                                                   | The four at breakfast, steam, the light crossing the floor | Three spots answer                              | Four bowls, one breakfast                                      | The shopping list on the fridge          | To film: today's flat. Base                                                                      |
+| 08:30    | The Landlord's file                                        | His paw turns the page; each photo breathes                | Pull a flatmate's card out; he stamps it        | He keeps notes on everyone, and they are all correct           | Your own card, blank                     | Portraits of the game's cast. Base. Replaces "The flatmates"                                     |
+| 10:00    | The fridge                                                 | As now                                                     | Notes lift, the arm steals                      | The rota is a work of fiction                                  | The list again, with "eggs" underlined   | As now. Base                                                                                     |
+| 11:00    | **The race**                                               | He walks home along Market Row with the shopping           | Hold to hurry: it all flies. Let go: he arrives | The one who hurries is overtaken by the Boss Lady, who is not  | One box of eggs on the Landlord's step   | To film: Market Row and Number 14's door. Base. The dropping is acted; the game has no such rule |
+| 12:00    | The city                                                   | As now                                                     | Pick a place                                    |                                                                | A coffee cup, for later                  | As now. Base                                                                                     |
+| 13:00    | The drive                                                  | The street goes by the glass                               | Drag to steer the view                          | Four in the car, none of them has the map                      | The car, parked badly                    | To film. Lead says not in the base: off the page                                                 |
+| 14:00    | The cafe                                                   | Steam, the queue                                           | Tap the counter                                 | One coffee, four spoons                                        | The bill, to the flat                    | To film from t23-areas. Off the page                                                             |
+| 15:00    | The wind up                                                | Two of them in the hall                                    | Tap: "Look behind you. No reason."              | There was a reason                                             | Somebody's shoe in the fridge            | To film: the flat's "Wind up". Base                                                              |
+| 16:30    | Cooking                                                    | The pan, the smoke                                         | Hold to stir, slowly                            | Fast stirring is redecorating                                  | One burnt pan                            | To film from t23-games2. Off the page                                                            |
+| 18:00    | Rent day                                                   | As built                                                   | Ask each one                                    | It is always you                                               | An empty jar                             | Built; props and light to film. Base                                                             |
+| 20:00    | Market Row at night                                        | The lamps come on one by one, windows after them           | Tap a window: who is up                         | The Landlord's window is the last one lit, and he has the eggs | The light under his door                 | To film. Base                                                                                    |
+| 21:00 on | Coming, Tomorrow, News, Early access, Questions, Your turn | As now, then the night scene                               | As now                                          |                                                                | The eggs come back at 03:00, in the bowl | The last one on the evening picture, to film                                                     |
+
+Between scenes: the thing one leaves behind is what crosses into the next, once, eased. With less motion it is simply there.
+
+Weight: a scene's footage is fetched when it is one screen away and let go when it is two away; its poster is the only thing before that. Nothing is added to the first load. Budget: 900 KB a scene upright, 1.5 MB wide.
+
 ## Plan
 
 - [x] Audit, whole page, two sizes
@@ -64,9 +91,9 @@ Scored by the lane from stills; motion is judged from the code and stepped frame
 - [x] Hero ready to hold the new still, swapped by time of day
 - [x] 22:00 news: the stairwell, upright and wide
 - [x] Hero: the headline tells the story, the line stands in the sky with it, Sign in and Menu on ink
-- [ ] Rent day's counting number shifts the layout (up to 0.087 of the page's total): fix it in the rebuild
+- [x] 18:00 rebuilt: the kitchen table, the bill, the jar and four who duck. Its number no longer shifts the layout
 - [ ] Swap the drawn arm for the real one (`RaccoonArm.tsx` alone) and judge the pair
-- [ ] The 5s: early access, questions, rent day, clips
+- [ ] The 5s: early access and questions, as one night scene
 - [ ] Then the 6s: flatmates, city (one gold key), what is coming
 
 ## Decisions
@@ -123,10 +150,9 @@ No longer used by the page: `landing/hero-*-empty`, `landing/hero-*-cast`, `land
 
 - Not felt on a phone; no frame rate claimed.
 - News type against the wall behind it, worst pixel: 6.10 at 360x740, 5.78 at 390x844, 8.81 at 844x390, 8.39 at 820x1180, 4.84 at 1180x820, 5.20 at 1440x900, 5.96 at 1920x1080. Three of the sizes are held by `landing.spec.ts`.
-- Layout shift over one scroll of the page: 0.000 at 1440x900 and 1920x1080, 0.025 at 390x844, 0.043 at 360x740, 0.067 at 820x1180, 0.079 at 1180x820, 0.087 at 844x390. None is from the dock now; what was named was Rent day's number.
+- Layout shift over one scroll of the page, asking one flatmate for the rent on the way: 0.000 at 390x844, 360x740, 844x390, 820x1180, 1180x820 and 1440x900. The same script on the commit before gives 0.015 to 0.071 on the phones and tablets, from Rent day's old number.
 - "Play opens the game" was run under the render lock on f32d1c50d and passes, with the other 19 landing tests, typecheck, lint, the build and 525 site and tool tests.
 - First load before any scrolling, compressed, production build, against the base at 6e21bb95 measured the same way: 390x844 758 KB (was 1,036), 360x740 705 (1,036), 1440x900 855 (1,316), 1440x900 at pixel ratio 2 962 (1,316). Upright fetches one upright hero and no wide one. The flat's two pictures, off screen, are 231 KB of it upright: the next thing to take out.
-- Layout shift was measured before the new hero went in and not since.
 - The change from one light to the next was proved with a stand-in second frame in a private run, because there is only one real frame today. That stand-in is not in the branch.
 - `heroPreload.test.ts` was changed to match the one picture the hero now asks for.
 - The page is taller than on the base: 24,420 px at 390 wide, about 3,400 px more, most of it the news and the fridge.

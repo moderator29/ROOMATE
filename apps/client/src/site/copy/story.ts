@@ -45,8 +45,8 @@ export const RENT_COINS = 1200;
 
 /** One rent jar, and nobody but the player reaching for it: how the game works. */
 export const TOGETHER = {
-  /** Written inside the empty outline beside the flatmates. */
-  you: 'you',
+  /** On the jar. */
+  jar: 'RENT',
   title: 'Rent is due. Who has it?',
   lede: '1200 coins, every seven days. Tap a flatmate to ask for their share.',
   friendsLabel: 'Ask a flatmate for the rent',
@@ -64,11 +64,11 @@ export const TOGETHER = {
       excuse: '“It is six in the evening. I just woke up.”',
     },
   ],
-  theory: 'Five of you in one flat. It is a lovely theory.',
   each: 'coins each',
   yours: 'coins, all yours',
   alone: 'So it is you. It is always you.',
-  invite: 'Make an account, add a real friend',
+  invite: 'Add a real friend',
+  again: 'Ask them again',
 } as const;
 
 export interface RoadmapItem {

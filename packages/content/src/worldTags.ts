@@ -74,8 +74,6 @@ export const WORLD_TAGS = {
  * the upper part of it instead.
  */
 export const OFFSCREEN_MARKS = {
-  /** How far inside the frame an arrow parks. */
-  inset: 26,
   /** The band at the top the arrows stay out of: clock, coins, needs. */
   topSafe: 120,
   /** The band at the bottom the thumbs own. */

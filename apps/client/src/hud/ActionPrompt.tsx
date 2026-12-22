@@ -72,7 +72,7 @@ function greetButton(id: CharacterId, game: GameApi): React.JSX.Element {
     >
       <UserRound size={20} aria-hidden />
       <span aria-hidden>
-        <span className={own.verb}>Say Hello</span>
+        <span className={own.verb}>Say hello</span>
         <span className={own.who}>{short}</span>
       </span>
     </button>

@@ -599,9 +599,9 @@ html[data-motion='reduced'] {
      * `--arc-r` is centre to centre; `--arc-d` is that at 45 degrees.
      */
     --bar-key: 40px;
-    --arc-main: 72px;
-    --arc-r: 66px;
-    --arc-d: 47px;
+    --arc-main: 80px;
+    --arc-r: 70px;
+    --arc-d: 49.5px;
     --arc-c: calc(var(--s-4) + var(--arc-main) / 2);
   }
 }

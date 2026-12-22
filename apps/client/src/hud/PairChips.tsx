@@ -24,7 +24,7 @@
  */
 
 import { useState } from 'react';
-import { PAIR_COPY, t, type PairApproachId } from '@roomate/content';
+import { t, type PairApproachId } from '@roomate/content';
 import { ChipIcon, tap } from '../ui/index.ts';
 import { ChevronUp, Lock } from '../ui/icons/index.ts';
 import { cx } from '../ui/cx.ts';
@@ -104,7 +104,7 @@ export function PairChips({ game }: PairChipsProps): React.JSX.Element | null {
           }}
         >
           <span className={styles.who}>
-            {PAIR_COPY.kicker} {pair.name.replace(/^The\s+/, '')}
+            {t('hud.pair.with', { name: pair.name.replace(/^The\s+/, '') })}
           </span>
           <ChevronUp className={cx(styles.caret, open && styles.caretOpen)} size={14} aria-hidden />
         </button>

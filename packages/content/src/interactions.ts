@@ -2034,7 +2034,6 @@ export const PAIR_REFUSAL = {
   tooSour: 'Be kind to them first.',
 } as const;
 
-/** Copy for the chip stack itself. The voice, not the rules. */
 /**
  * The roster's own numbers: when a roommate reads as asleep, and how much
  * banked warmth counts as a bond without a single fond memory behind it.
@@ -2046,11 +2045,6 @@ export const PAIR_REFUSAL = {
 export const CAST = {
   asleepEnergyUnder: 8,
   warmEnough: 55,
-} as const;
-
-export const PAIR_COPY = {
-  /** The kicker over the stack, naming who it is about. */
-  kicker: 'With',
 } as const;
 
 /**

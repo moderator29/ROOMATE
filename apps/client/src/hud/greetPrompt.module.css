@@ -43,9 +43,20 @@
   }
 }
 
-/* Upright the verb is the key: the chip above it already says who. */
+/* Held upright: the verb, then who, each on a line of its own and never cut. */
 @media (orientation: portrait) {
+  .greet.greet.greet > span {
+    overflow: visible;
+  }
+
+  .verb {
+    display: block;
+    white-space: nowrap;
+  }
+
   .who {
-    display: none;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
   }
 }

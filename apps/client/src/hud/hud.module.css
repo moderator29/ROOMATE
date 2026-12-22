@@ -1442,35 +1442,39 @@
   position: absolute;
   left: 0;
   top: 0;
-  width: 38px;
-  height: 38px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--id-glass);
-  border: 1px solid var(--id-line);
-  /* A thin ring of the roommate's own colour, so two arrows are told apart
-     at a glance on a 360px screen. */
-  box-shadow:
-    inset 0 0 0 2px var(--accent, var(--c-gold)),
-    var(--shadow-card);
-  transform: translate3d(var(--mx), var(--my), 0) translate(-50%, -50%)
-    scale(calc(0.7 + 0.3 * var(--mark, 0)));
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px 0 var(--s-2);
+  border-radius: 0 10px 10px 0;
+  background: var(--hud-glass);
+  color: var(--hud-ink);
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 700;
+  white-space: nowrap;
+  transform: translate3d(var(--mx), var(--my), 0) translateY(-50%);
   opacity: var(--mark, 0);
-  transition:
-    opacity var(--dur-base) var(--ease),
-    transform var(--dur-base) var(--ease);
+  transition: opacity var(--dur-base) var(--ease);
 }
 
-/* A triangle in the character's own colour, turned towards him. */
+/* The tab hangs off whichever edge the roommate is past. */
+.mark[data-side='right'] {
+  flex-direction: row-reverse;
+  padding: 0 var(--s-2) 0 10px;
+  border-radius: 10px 0 0 10px;
+  transform: translate3d(var(--mx), var(--my), 0) translate(-100%, -50%);
+}
+
+/* A triangle in the character's own colour, turned towards them. */
 .markArrow {
   width: 0;
   height: 0;
-  border-left: 9px solid transparent;
-  border-right: 9px solid transparent;
-  /* Mixed towards the cream: a character whose colour is a deep violet
-     would otherwise be a dark triangle on a dark disc. */
-  border-bottom: 14px solid color-mix(in srgb, var(--accent, var(--c-gold)) 65%, var(--c-cream));
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  /* Mixed towards the light: a deep colour would vanish on the ink. */
+  border-bottom: 9px solid color-mix(in srgb, var(--accent, var(--hud-ink)) 60%, var(--hud-ink));
   /* The triangle points up at rest; `--rot` is measured from due east. */
   transform: rotate(calc(var(--rot, 0deg) + 90deg));
 }

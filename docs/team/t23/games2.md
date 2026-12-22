@@ -110,5 +110,5 @@ The founder's rule: days are counted and never fall. The lead's ruling, 22 Decem
 
 - **Controls:** take `scene-waits.patch` (passed on, 22 December).
 - **Backend:** the one line above, once the rule is in.
-- **Load or frame, `scene/HouseScene.tsx`:** while a recipe is on, the flat behind the game is still drawn, so a phone runs two scenes at once. `useKitchen((s) => s.cooking)` is true for exactly that time; the flat's `Canvas` can take `frameloop={cooking ? 'never' : 'always'}`.
+- **Two scenes at once** is answered by the frame lane's `useCoversWorld()`, called once in the kit's `GameScreen`. Everything played in cooking is inside it.
 - **Everyday:** the five answers are taken in, see "Any worktop" and "Stand-ins".

@@ -50,9 +50,9 @@ export const FLAT_SPOTS: Readonly<
     { readonly wide: readonly [number, number]; readonly tall: readonly [number, number] }
   >
 > = {
-  fridge: { wide: [57, 29], tall: [36, 30] },
-  cooker: { wide: [73, 25], tall: [74, 38] },
-  sofa: { wide: [46, 74], tall: [30, 73] },
+  fridge: { wide: [57, 29], tall: [54, 30] },
+  cooker: { wide: [73, 25], tall: [79, 20] },
+  sofa: { wide: [46, 74], tall: [30, 69] },
 };
 
 /** Who stands at the window before anybody has scrolled: this point of the room is behind the glass. */

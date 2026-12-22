@@ -11,10 +11,14 @@ const NIGHT = {
   query: 'play&at=home-kerb&debug=1&hour=23.8&weather=bright',
 } as const;
 
+/** The street's winter air is milky: real darks again, evenly over the whole frame. */
+const GRADE = { curve: '0/0 0.22/0.05 0.6/0.52 0.9/0.93 1/1', saturation: 1.18 } as const;
+
 export const ROW: readonly ActedShot[] = [
   {
     id: 'ridge',
     stage: 'acted',
+    grade: GRADE,
     page: 'index.html',
     query: 'play&at=home-kerb&debug=1&hour=9.6&weather=bright',
     seconds: 4.5,
@@ -84,6 +88,7 @@ export const ROW: readonly ActedShot[] = [
     /* Straight down on the sleeping street: one red dot going home. */
     id: 'row-night',
     stage: 'acted',
+    grade: GRADE,
     ...NIGHT,
     seconds: 3,
     at: (t) => {

@@ -67,9 +67,22 @@ type Stage = typeof globalThis & {
 };
 
 const SMALL = { width: 320, height: 180 } as const;
+/** The same for a page whose interface is filmed: small, but held the way it is played. */
+const smallOf = (full: Size): Size => {
+  const k = 360 / Math.max(full.width, full.height);
+  return { width: Math.round(full.width * k), height: Math.round(full.height * k) };
+};
 const FRAME_MS = 1000 / FPS;
+/** A place that has worked this long and is not ready never will be. */
+const LONGEST_LOAD_MS = 240_000;
 /** While a place loads, time runs in longer steps. */
 const LOAD_MS = 60;
+/**
+ * While the game tries its shaders out it lets more in at once the sooner a
+ * draw is done (`perf/firstUse.ts`), by this clock. In long steps every draw
+ * looks slow, and it goes on one shader at a time until nobody waits.
+ */
+const SHADERS_MS = 10;
 /** Unseen time runs in steps of this many frames, under the tenth of a second the game takes in one go. */
 const STRIDE = 2;
 /**
@@ -78,6 +91,8 @@ const STRIDE = 2;
  * decide where its cars are, or a take could not be taken up again.
  */
 const ROUND_MS = 20_000;
+/** For a still nobody joins to anything, a nearer one will do. */
+const ROUND_STILL_MS = 2_000;
 /** Frames really drawn, small, before a kept one: shaders are built and trails are laid. */
 const SIGHTED = 3;
 const JPEG = 95;
@@ -104,6 +119,15 @@ export interface Times {
   frames: number[];
   /** Of those, the seconds taking the picture off the page. */
   capture: number[];
+}
+
+/** What a page says about itself while it loads; null for what it does not have. */
+interface Said {
+  readonly canvas: boolean;
+  readonly covered: boolean | null;
+  readonly film: boolean | null;
+  readonly world: string | null;
+  readonly cast: number | null;
 }
 
 interface Place {
@@ -165,9 +189,14 @@ export class Studio {
     const place = await this.open(shot, dpr, html, full);
     const { page } = place;
     const ready = Date.now();
-    /* The interface lays itself out for the size it is played at, so a hand finds its button. */
-    await page.setViewportSize(html ? full : SMALL);
-    await this.begin(place, shot);
+    await page.setViewportSize(html ? smallOf(full) : SMALL);
+    await this.begin(place, shot, exact ? ROUND_MS : ROUND_STILL_MS, async () => {
+      if (!html) return;
+      /* The interface lays itself out for the size it is played at, so a hand finds its button. */
+      await page.setViewportSize(full);
+      await pause(200);
+      for (let i = 0; i < 12; i += 1) await this.step(place, shot, 0, 1, true);
+    });
     const hands = new Hands(page, place.cdp, shot.hands ?? [], full);
     const total = Math.round(shot.seconds * FPS);
     let large = html;
@@ -195,7 +224,12 @@ export class Studio {
         large = true;
       }
       await hands.at(wanted / FPS);
-      const picture = await this.shoot(place, shot, wanted, html, kind);
+      const picture = await this.shoot(place, shot, wanted, html, kind, full);
+      const got = sizeOf(picture);
+      if (Math.abs(got.width - size.width) > 1 || Math.abs(got.height - size.height) > 1)
+        throw new Error(
+          `${shot.id}: a picture of ${String(got.width)}x${String(got.height)} where ${String(size.width)}x${String(size.height)} was asked`,
+        );
       next = wanted + 1;
       if (this.times.frames.length === 0) this.times.lead = (Date.now() - ready) / 1000;
       this.times.frames.push((Date.now() - from) / 1000);
@@ -233,6 +267,7 @@ export class Studio {
     frame: number,
     html: boolean,
     kind: Kind,
+    full: Size,
   ): Promise<Buffer> {
     await this.settled(place);
     if (html) {
@@ -241,6 +276,8 @@ export class Studio {
       const { data } = await place.cdp.send('Page.captureScreenshot', {
         format: kind,
         ...(kind === 'jpeg' ? { quality: JPEG } : { optimizeForSpeed: true }),
+        /* Asked for by its box, a page comes in the screen's own pixels; asked for whole, in CSS ones. */
+        clip: { x: 0, y: 0, width: full.width, height: full.height, scale: 1 },
       });
       this.times.capture.push((Date.now() - from) / 1000);
       return Buffer.from(data, 'base64');
@@ -331,17 +368,22 @@ export class Studio {
   }
 
   /** The shot's first frame: its lens, its people, and the time the world runs before it. */
-  private async begin(place: Place, shot: PlainShot): Promise<void> {
+  private async begin(
+    place: Place,
+    shot: PlainShot,
+    round: number,
+    grow: () => Promise<void>,
+  ): Promise<void> {
     await place.page.evaluate((handed) => {
       (globalThis as Stage).roomateWorldShot?.(handed);
     }, lensOf(shot));
     if (shot.stage === 'set') await this.ready(place, shot);
-    const behind = await place.page.evaluate((round) => {
+    const behind = await place.page.evaluate((to) => {
       const g = globalThis as Stage;
       const now = g.__filmNow?.() ?? 0;
       g.__filmSeed?.(0x1f1e2b1);
-      return Math.ceil((now + 1) / round) * round - now;
-    }, ROUND_MS);
+      return Math.ceil((now + 1) / to) * to - now;
+    }, round);
     const even = Math.ceil(behind / (FRAME_MS * STRIDE));
     for (let i = 0; i < even; i += 1) {
       await this.step(place, shot, 0, behind / even / FRAME_MS, true);
@@ -352,6 +394,7 @@ export class Studio {
       await this.step(place, shot, 0, STRIDE, true);
       await this.breathe();
     }
+    await grow();
     /* A pose and a crossfade come to rest before the shutter opens. */
     if (shot.stage === 'acted')
       for (let i = 0; i < 16; i += 1) await this.step(place, shot, 0, STRIDE, true);
@@ -383,7 +426,7 @@ export class Studio {
     });
     const touch = shot.stage === 'play';
     const context = await this.browser.newContext({
-      viewport: html ? full : SMALL,
+      viewport: html ? smallOf(full) : SMALL,
       /* A phone's layout with a film's drawing: the screen is told to be a large one. */
       screen: { width: 1920, height: 1920 },
       deviceScaleFactor: dpr,
@@ -429,14 +472,17 @@ export class Studio {
 
   /** Steps the place, unseen, until it says it is drawn and nothing moves on the network. */
   private async ready(place: Place, shot: PlainShot): Promise<void> {
-    const began = Date.now();
+    /* Working time only: the page may stand still for minutes while another has the machine. */
+    let spent = 0;
     const game = shot.page.startsWith('index.html');
     const cast = shot.specs?.[0]?.cast?.length ?? 0;
     let quiet = 0;
+    let world: string | null = null;
     let same = 0;
     let waiting = -1;
     for (let frames = 0; frames < 24 || quiet < 8; frames += 1) {
-      const state = await place.page.evaluate(
+      const from = Date.now();
+      const state: Said = await place.page.evaluate(
         async ({ ms, spec, first }) => {
           const g = globalThis as Stage;
           if (spec !== null) {
@@ -461,16 +507,22 @@ export class Studio {
           };
         },
         {
-          ms: LOAD_MS,
+          ms: world === 'shaders' ? SHADERS_MS : LOAD_MS,
           spec: shot.specs?.[0] ?? null,
           first: shot.stage === 'set' ? (shot.from ?? 0) : null,
         },
       );
-      if (Date.now() - began > 240_000)
+      world = state.world;
+      if (process.env['FILM_LOG'] !== undefined && frames % 50 === 0)
+        console.log(
+          `  ${(spent / 1000).toFixed(1)} s, step ${String(frames)}: ${JSON.stringify(state)}, ${String(place.inFlight.count)} in flight`,
+        );
+      if (spent > LONGEST_LOAD_MS)
         throw new Error(
           `${shot.id} never finished loading: ${JSON.stringify(state)}, ${String(place.inFlight.count)} files in flight. ${this.problems().slice(0, 4).join(' | ')}`,
         );
       await pause(40);
+      spent += Date.now() - from;
       await this.breathe();
       same = place.inFlight.count === waiting ? same + 1 : 0;
       waiting = place.inFlight.count;
@@ -486,6 +538,18 @@ export class Studio {
       quiet = busy ? 0 : quiet + 1;
     }
   }
+}
+
+/** The size written in a PNG's or a JPEG's own header. */
+export function sizeOf(picture: Buffer): Size {
+  if (picture.readUInt32BE(0) === 0x89504e47)
+    return { width: picture.readUInt32BE(16), height: picture.readUInt32BE(20) };
+  for (let at = 2; at + 9 < picture.length; at += 2 + picture.readUInt16BE(at + 2)) {
+    const mark = picture.readUInt16BE(at);
+    if (mark >= 0xffc0 && mark <= 0xffc3)
+      return { width: picture.readUInt16BE(at + 7), height: picture.readUInt16BE(at + 5) };
+  }
+  throw new Error('Not a PNG or a JPEG');
 }
 
 const HOLD: WorldMove = { kind: 'hold' };

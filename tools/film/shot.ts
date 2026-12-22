@@ -7,6 +7,7 @@ import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import type { WorldMove } from '../../packages/content/src/film/worldTour.ts';
+import type { Grade } from './grade.ts';
 import type { FilmPlayer } from './player.ts';
 import type { StillSpec } from '../../apps/client/src/stills/stillStage.ts';
 
@@ -111,6 +112,8 @@ export interface FilmShot {
   readonly upright?: Upright;
   /** Nothing moves in it, on purpose: a take that stands still is then no fault. */
   readonly held?: boolean;
+  /** One even grade over the whole frame, laid on at the join and on stills (`grade.ts`). */
+  readonly grade?: Grade;
   /** Seconds used in the cut, when not the whole take. */
   readonly cut?: readonly [number, number];
 }
@@ -118,7 +121,9 @@ export interface FilmShot {
 export async function shotsFrom(file: string): Promise<readonly FilmShot[]> {
   const path = resolve(file);
   if (!existsSync(path)) throw new Error(`No shot list at ${path}`);
-  const loaded = (await import(pathToFileURL(path).href)) as { SHOTS?: readonly FilmShot[] };
+  const loaded = (await import(pathToFileURL(path).href)) as {
+    SHOTS?: readonly FilmShot[];
+  };
   if (loaded.SHOTS === undefined) throw new Error(`${path} exports no SHOTS`);
   const seen = new Set<string>();
   for (const shot of loaded.SHOTS) {
@@ -141,5 +146,8 @@ const EXTRA: Readonly<Record<FilmShot['stage'], string>> = {
 /** The address a shot opens; shots with the same one share a loaded page. */
 export function placeOf(shot: FilmShot): string {
   const [query = '', hash] = shot.query.split('#');
-  return `${shot.page}?${query}${EXTRA[shot.stage]}${hash === undefined ? '' : `#${hash}`}`;
+  /* The game's own street is opened by a developer's address, which names who plays. */
+  const who =
+    shot.stage === 'play' && shot.player !== undefined ? `&character=${shot.player.id}` : '';
+  return `${shot.page}?${query}${EXTRA[shot.stage]}${who}${hash === undefined ? '' : `#${hash}`}`;
 }

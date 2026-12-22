@@ -222,12 +222,14 @@ import { debugEnabled } from '../perf/stats.ts';
 import { feltInFlat } from '../screens/larder/feltInFlat.ts';
 import { useLarder } from '../screens/larder/larderStore.ts';
 import {
+  askAgain,
   answerSolo,
   landSolo,
   freshSeed,
   openSoloComedy,
   soloScene,
   tickSolo,
+  tickSoloAway,
   type SoloComedy,
   type SoloFlat,
   type SoloShop,
@@ -1812,10 +1814,25 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     return next;
   }
 
+  /** Standing in it, its door open: a flat's story waits for a player who is out, or on a ride. */
+  function inTheFlat(): boolean {
+    const { place, aboard, placing } = usePlace.getState();
+    return place === HOME_UNIT && aboard === null && !placing;
+  }
+
   function stepComedy(): void {
     if (home.id !== FLAT_3B.id || useNetStore.getState().status === 'connected') return;
     const store = useComedy.getState();
-    const before = startDueShowcase(store.soloFlat ?? savedComedy ?? openSoloComedy(playSeed));
+    const last = store.soloFlat ?? savedComedy ?? openSoloComedy(playSeed);
+    if (!inTheFlat()) {
+      useComedy.setState({ soloAway: true });
+      store.keepSolo(tickSoloAway(last, soloFlat()));
+      return;
+    }
+    const back = store.soloAway ? askAgain(last, state.clock) : { solo: last, setup: null };
+    useComedy.setState({ soloAway: false });
+    if (back.setup !== null) store.receive(back.setup);
+    const before = startDueShowcase(back.solo);
     const ran = tickSolo(before, soloFlat());
     let solo = ran.solo;
     for (const stage of ran.turn.stages) {
@@ -2030,9 +2047,11 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
         useComedyView.getState().set({ answerIn: null });
       return false;
     }
+    /* Just home: the bit has to be put to them again before there is anything to read. */
+    const comedy = useComedy.getState();
     const step = stepChoiceHold(
       choiceHold,
-      (useComedy.getState().soloFlat?.desk.director.running ?? null) !== null,
+      inTheFlat() && !comedy.soloAway && (comedy.soloFlat?.desk.director.running ?? null) !== null,
       useComedyView.getState().choice !== null,
       nowMs,
       COMEDY_TUNING.choiceReadSeconds * 1000,

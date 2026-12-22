@@ -4,6 +4,22 @@ Founder: `docs/refs/chat-prompts/2026-12-22-living-universe-transformation.md`. 
 
 Every ask he made on 21 and 22 December, with its status and proof: `docs/founder/ASKS-LEDGER.md` (190 rows; lane `d22-ledger`). The sub-lists below were brought level with it on 22 December at 07:30 UTC. "On the lane" means pushed to that branch and not yet merged into the base.
 
+Lane `d22-goods` (22 December): the things on the shop shelves. Audit: `docs/team/goods-audit.md`. Pictures: `docs/screens/d22-goods/`.
+
+- [x] Audit of the 354 non-food, non-worn things by category, with route and order
+- [x] The goods kit: forms (lathe, bevelled block, rod, cut plate, pillow, leaf, wrapped label), a label sheet, tones, a measured registry, tests
+- [x] First proof: one bay, 28 facings of 32 distinct goods, old shelf beside new at 390x844 (scored 7.5 by the lane; waiting for the coordinator's ruling before the roll-out)
+- [x] Roll-out: 311 goods, every one looked at in the game's renderer near and far; 308 fit to sell, 3 held back with reasons
+- [x] Every good checked for loose pieces, buried labels and unreadable ink (`goods.sound.test.ts`)
+- [x] Ten named bays (`goodsBays.ts`); a shop's bays joined into five draw calls (`GoodsBays.tsx`)
+- [x] Goods load with the shop, behind its door; guarded
+- [x] Where a paw takes each good and its solid, measured from the model
+- [ ] Commerce sells them: `hasArt` ends `fitToSell(itemId) || hasGoodsModel(itemId)`, thumbnails fetch the goods' chunk (steps in `docs/team/handoff/d22-goods.md`)
+- [ ] The bay to 8: dark back, dark ticket rail, strip light under each shelf, one thing that moves
+- [ ] The mall and Market Row take named bays; the Green Crate once its till sells what a bay shows
+- [ ] A bay near him in full and the rest of the shop light, chosen as he walks
+- [ ] The paw builders joined up once `d22-everyday` is on the base; tools off their shop cards; a two-paw builder
+
 Priority A, the core experience:
 
 - [ ] `motion` (B): action audit with frame sequences; locomotion blending, starts, stops, turns, no foot slide; gait and idle life per personality; one action system for every object; sleep that looks like a person sleeping; sitting per furniture; chores that look like the chore

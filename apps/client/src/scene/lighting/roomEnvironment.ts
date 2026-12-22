@@ -24,8 +24,9 @@ export const ROOM_ENV_INTENSITY = 0.15;
 export function createRoomEnvironment(renderer: WebGLRenderer): Texture {
   return createGradientEnvironment(renderer, {
     key: 'flat',
-    width: 64,
-    height: 32,
+    /* The size of the sky files, so going from this to a place's own sky builds no shader. */
+    width: 256,
+    height: 128,
     top: PALETTE.wallUpper,
     horizon: PALETTE.wallGreen,
     bottom: PALETTE.floorWood,

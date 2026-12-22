@@ -103,6 +103,15 @@ export function thresholdOf(place: string): ThresholdId {
   return THRESHOLD_OF_PLACE[place.split('/').at(-1) ?? ''] ?? 'hall';
 }
 
+/** What takes him somewhere, or is drawn instead of a place, has a door too. */
+export const THRESHOLD_OF_RIDE = {
+  train: 'station',
+  cabin: 'airport',
+  coast: 'coast',
+} as const satisfies Readonly<Record<string, ThresholdId>>;
+
+export type ThresholdRide = keyof typeof THRESHOLD_OF_RIDE;
+
 /** What is on the floor on a given day: usually the picture's own joke, some days a visitor. */
 export function visitorOn(id: ThresholdId, day: number): string | null {
   const { visitors }: ThresholdScene = THRESHOLDS[id];

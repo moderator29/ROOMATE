@@ -38,7 +38,7 @@ const PLACE: Readonly<Record<string, readonly [number, number]>> = {
   bosslady: [21, 0.13],
   freeloader: [43, 0],
   boss: [62, 0.15],
-  nightowl: [81, 0.01],
+  billpayer: [81, 0.01],
 };
 
 export function Together(): React.JSX.Element {

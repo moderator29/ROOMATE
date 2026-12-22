@@ -17,7 +17,6 @@ import { useMemo } from 'react';
 import { COAST_LAYOUT as L, RAIL_REAL_SECONDS_PER_SIM_MINUTE } from '@roomate/content';
 import { coastTown } from '../../world/coast/CoastTown.tsx';
 import { coastGroundY } from '../../world/coast/play/coastGround.ts';
-import { CharacterEnvIntensity, OUTDOOR_ENV_INTENSITY } from '../../scene/lighting/characterEnv.ts';
 import { Actors, act, lie, motionAt, stand, walk, type Cast } from '../cast.tsx';
 import { filmSeconds } from '../clock.ts';
 import { FilmStage } from '../FilmStage.tsx';
@@ -323,16 +322,14 @@ export function CoastSet(): React.JSX.Element {
       <Towel x={SPOT.billpayer.x - 0.2} z={-33.6} colour="#2f8f9c" turn={0.2} />
       <Towel x={SPOT.gymbro.x - 0.3} z={-34.4} colour="#e0533f" turn={0.5} />
       <Towel x={SPOT.towelFl.x} z={SPOT.towelFl.z - 0.9} colour="#f5b427" turn={-0.1} />
-      <CharacterEnvIntensity value={OUTDOOR_ENV_INTENSITY}>
-        <Actors
-          cast={cast}
-          who={WHO}
-          direct={direct}
-          lift={lift}
-          present={(k, t) => !(k === 'nightowl' && t >= 153.0 && t < 158.6)}
-          burn={(k, t) => (k === 'freeloader' && t >= BURNT_FROM ? 1 : 0)}
-        />
-      </CharacterEnvIntensity>
+      <Actors
+        cast={cast}
+        who={WHO}
+        direct={direct}
+        lift={lift}
+        present={(k, t) => !(k === 'nightowl' && t >= 153.0 && t < 158.6)}
+        burn={(k, t) => (k === 'freeloader' && t >= BURNT_FROM ? 1 : 0)}
+      />
     </FilmStage>
   );
 }

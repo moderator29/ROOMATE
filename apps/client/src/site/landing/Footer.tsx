@@ -32,7 +32,10 @@ export function Footer(): React.JSX.Element {
       </nav>
       <RoomateMark height={MARK_HEIGHT} label={BRAND.markLabel} className={styles.mark} />
       <div className={styles.base}>
-        <span>{FOOTER.copyright}</span>
+        <span>
+          {FOOTER.copyright}
+          <span className={styles.way}>{FOOTER.way}</span>
+        </span>
         <button
           type="button"
           className={styles.top}

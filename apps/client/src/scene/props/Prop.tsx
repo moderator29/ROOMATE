@@ -17,6 +17,8 @@ import { ModelBoundary } from '../ModelBoundary.tsx';
 
 import {
   arrivesLate,
+  isGoodsBay,
+  isGoodsKind,
   LATE_DRESSING,
   PALETTE,
   swapColour,
@@ -41,6 +43,10 @@ import { watchForeground, type Standing } from '../camera/foregroundFade.ts';
 import { PIECE_ATTRIBUTE, pieceSlot, setPieceSolid } from '../camera/pieceTable.ts';
 import { carriedBy, standingOf } from '../camera/standing.ts';
 import { BUILDERS } from './registry.ts';
+import { shelvingParts } from './goodsShelving.ts';
+import { GoodsComing } from './GoodsComing.tsx';
+import { LateGoods } from './LateGoods.tsx';
+import type { GoodsObject } from './goods/ShopGoods.tsx';
 import { isAnimatable, modelInRoom } from './drawnAs.ts';
 import { FurnitureModelView } from './FurnitureModel.tsx';
 import { useDressingHere } from '../../perf/arriveLate.ts';
@@ -214,6 +220,10 @@ export function Scenery({
   lightless = false,
   plain = false,
 }: SceneryProps): React.JSX.Element {
+  const goods = useMemo(
+    () => objects.filter((object): object is GoodsObject => isGoodsKind(object.kind)),
+    [objects],
+  );
   const { merged, wallMeshes, moving, modelled, standing } = useMemo(() => {
     const placed: PlacedPart[] = structure.map((p) => ({ ...p, part: swapped(p.part, swap) }));
     /*
@@ -229,9 +239,21 @@ export function Scenery({
     const real: Modelled[] = [];
 
     for (const object of objects) {
-      const build = BUILDERS[object.kind];
       const world = objectMatrix(object);
       const shadow = closed ? null : contactShadow(object);
+      if (isGoodsKind(object.kind)) {
+        /* The shop's goods come after (`LateGoods`): their shelves and the shade under them are here. */
+        const bare = isGoodsBay(object.kind) ? shelvingParts() : [];
+        const parts = shadow === null ? bare : [...bare, shadow];
+        placed.push(
+          ...placeParts(
+            parts.map((part) => swapped(part, swap)),
+            world,
+          ),
+        );
+        continue;
+      }
+      const build = BUILDERS[object.kind];
       const animatable = isAnimatable(object);
       const built = build(object);
       /*
@@ -342,6 +364,11 @@ export function Scenery({
             <FurnitureModelView object={object} model={model} level={closed ? 1 : 0} on={on} />
           </ModelBoundary>
         ))}
+      {goods.length > 0 && (
+        <ModelBoundary name="the shop goods" fallback={<GoodsComing />} fade="once open">
+          <LateGoods objects={goods} swap={swap} still={still} />
+        </ModelBoundary>
+      )}
       <LateDressing
         modelled={modelled.filter(({ object }) => arrivesLate(object))}
         level={closed ? 1 : 0}
@@ -467,6 +494,10 @@ function PartMesh({
   );
 }
 
+const landed = (): void => {
+  perfStats.dressingIn += 1;
+};
+
 /**
  * The home's dressing, asked for only after the player is in
  * (`LATE_DRESSING`), each piece fading up as its file lands.
@@ -482,19 +513,19 @@ function LateDressing({
   /* For the stills, which wait for the home to be dressed (`perf/stats.ts`). */
   useEffect(() => {
     perfStats.dressingDue = modelled.length;
+    perfStats.dressingIn = 0;
   }, [modelled.length]);
   if (!here) return null;
   return (
     <>
       {modelled.map(({ object, model, on }) => (
-        <ModelBoundary key={object.id} name={object.id} fade={false}>
-          <FurnitureModelView
-            object={object}
-            model={model}
-            level={level}
-            on={on}
-            fadeSeconds={LATE_DRESSING.fadeSeconds}
-          />
+        <ModelBoundary
+          key={object.id}
+          name={object.id}
+          late
+          onShown={landed}
+        >
+          <FurnitureModelView object={object} model={model} level={level} on={on} />
         </ModelBoundary>
       ))}
     </>

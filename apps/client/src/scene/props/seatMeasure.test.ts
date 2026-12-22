@@ -57,14 +57,6 @@ const personSized = ({ cushionM, backM, lipM }: SeatMeasure): boolean =>
 
 /** Place and kind, built before the ruling and still to be recut by whoever owns the place. */
 const TO_RECUT: readonly string[] = [
-  /* 0.42 in the one table of seats; the goods lane's 0.30 takes all seven off this list. */
-  'f12/12a toilet',
-  'f3/flat-3b toilet',
-  'f9/room-904 toilet',
-  'fern-close/glasshouse toilet',
-  'fern-close/number-9 toilet',
-  'number-4/f0 toilet',
-  'number-4/f1 toilet',
   'block-a/tern-house sofa',
   'f12/12a armchair',
   'f12/12a chair',

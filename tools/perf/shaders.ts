@@ -12,6 +12,7 @@
  */
 
 import { writeFileSync } from 'node:fs';
+import { loadavg } from 'node:os';
 import { join } from 'node:path';
 import { flag, has, launch, seedScript } from './browser.ts';
 import { shaderFaults, STREET_SHADERS, type StreetShader } from './shaderBudget.ts';
@@ -22,6 +23,8 @@ const RECORD = join(import.meta.dirname, '../../docs/perf/street-shaders.json');
 /** In the square, looking at the street, late on a winter afternoon. */
 const STAND = { x: -93.4, z: 0, facing: 4.712 } as const;
 const HOUR = 17.6;
+/** How long the street may take: minutes on a busy machine that draws in software. */
+const READY_MS = 300_000;
 
 /** Finds the canvases through React, and times the frames. */
 const WATCH = `(() => {
@@ -91,9 +94,17 @@ try {
     `window.__left = performance.now(); window.__trip.usePlace.getState().placeAt(window.__trip.street, ${JSON.stringify(STAND)})`,
   );
   await page.waitForTimeout(400);
-  await page.waitForFunction(`window.__trip.load.getState().stage === 'ready'`, undefined, {
-    timeout: 120_000,
-  });
+  await page
+    .waitForFunction(`window.__trip.load.getState().stage === 'ready'`, undefined, {
+      timeout: READY_MS,
+    })
+    .catch(async () => {
+      /* How far it got: a busy machine is not a broken game, and both look the same from here. */
+      const load = await page.evaluate(`JSON.stringify(window.__trip.load.getState())`);
+      throw new Error(
+        `the street was not ready after ${String(READY_MS / 1000)} s, load average ${loadavg()[0]?.toFixed(1) ?? '?'}: ${String(load)}`,
+      );
+    });
   const longest = await page.evaluate<number[]>(
     `window.__frames.filter(([at]) => at >= window.__left).map(([, ms]) => Math.round(ms)).sort((a, b) => b - a).slice(0, 5)`,
   );

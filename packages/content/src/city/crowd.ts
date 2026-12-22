@@ -945,17 +945,14 @@ export const GROUND_SHADOW = {
  * founder's own townsfolk sheet as the art, rather than somebody else's
  * character pack. `tools/meshy/make-characters.ts`.
  *
- * So a kind is a *build*: which species a person is, and how tall and how
- * broad they stand. It is never a model path — who is drawn as whom is
+ * The people of that sheet left on 16 December, and their files on the 22nd:
+ * every passer-by is one of our raccoons. So a kind is a *build*: how tall
+ * and how broad they stand. It is never a model path — who is drawn as whom is
  * `CROWD_CASTING_*` below — and it is never a branch in the renderer.
  */
-export type CrowdSpecies = 'raccoon' | 'townsfolk';
-
 export interface CrowdKind {
   readonly id: string;
   readonly weight: number;
-  /** Which of the city's two kinds of body this is drawn from. */
-  readonly species: CrowdSpecies;
   /** Multipliers on the shared body, so a kind is not a new rig. */
   readonly headScale: number;
   readonly heightScale: number;
@@ -966,8 +963,7 @@ export interface CrowdKind {
 /*
  * Everybody is a raccoon (the founder, 16 December, circling the girl in
  * red and the man in yellow on the platform: every passer-by is one of OUR
- * raccoon characters). The human townsfolk of 8 December are out of every
- * crowd; their models stay on disk and out of `CROWD_MODEL_IDS`. Variety
+ * raccoon characters). Variety
  * is build: most are the cast's own size, some smaller and slighter, a few
  * young. Colour and coat come from the look as before.
  *
@@ -980,7 +976,6 @@ export const CROWD_KINDS: readonly CrowdKind[] = [
   {
     id: 'raccoon',
     weight: 60,
-    species: 'raccoon',
     headScale: 1,
     heightScale: 1,
   },
@@ -990,7 +985,6 @@ export const CROWD_KINDS: readonly CrowdKind[] = [
        bench and see over the market's counter (streetProps and marketStall tests). */
     id: 'raccoon-slight',
     weight: 28,
-    species: 'raccoon',
     headScale: 1,
     heightScale: 0.95,
   },
@@ -998,19 +992,12 @@ export const CROWD_KINDS: readonly CrowdKind[] = [
     /* The young: about seven tenths of an adult, with a child's proportions. */
     id: 'raccoon-young',
     weight: 12,
-    species: 'raccoon',
     headScale: 1,
     heightScale:
       CHARACTER_SIZE.young.height / ((CHARACTER_SIZE.adult.min + CHARACTER_SIZE.adult.max) / 2),
     young: true,
   },
 ];
-
-/** What share of a pavement each species is, from the weights above. */
-export const CROWD_SPECIES_WEIGHTS: Readonly<Record<CrowdSpecies, number>> = {
-  raccoon: CROWD_KINDS.filter((k) => k.species === 'raccoon').reduce((s, k) => s + k.weight, 0),
-  townsfolk: CROWD_KINDS.filter((k) => k.species === 'townsfolk').reduce((s, k) => s + k.weight, 0),
-};
 
 /**
  * What a passer-by is made of. Variety along a street comes from colour and
@@ -1074,7 +1061,6 @@ export const CROWD_LOOKS = {
     '#9a948e',
     '#d9d4cd',
   ],
-  skins: ['#f0c9a6', '#e3ab80', '#c98d63', '#a66f49', '#7d5236', '#55371f'],
   /** How tall, against the kind's own height: a narrow range, and the same every way. */
   height: { min: CHARACTER_SIZE.adult.min, max: CHARACTER_SIZE.adult.max },
 } as const;
@@ -1147,31 +1133,9 @@ export const BUILD_SCALE = TOWNSPERSON_HEIGHT_M / (FIGURE_HEIGHT_M * COMMONEST_B
 export const PERSON_SCALE = PERSON_HEIGHT_M / FIGURE_HEIGHT_M;
 
 /**
- * The models the city's people are drawn from.
- *
- * The founder, 9 December: *"All the characters are just Steve … they are
- * not raccoons."* The crowd had been a figure built out of boxes, and next
- * to the player's own furred raccoon it read as a blocky placeholder man.
- * Every passer-by is a real model, posed by the same clips the player's rig
- * plays.
- *
- * The founder, 10 December: *"I want the street to be filled with raccoons
- * dogs Townsend people etc"*. So the roster is no longer nine raccoons. The
- * four below them came off his own townsfolk sheet
- * (`docs/refs/sheets/batch-2B-townsfolk.png`, passed twenty of twenty in
- * `docs/refs/sheets/00-SHEET-REVIEW.md`) through the same pipeline as the
- * cast: `tools/meshy/crop-townsfolk.ts` cuts the sheet,
- * `tools/meshy/make-characters.ts` builds them, and they come out at the
- * same ten thousand triangles with the same ten clips on the same rig.
- *
- * The dogs he asked for in the same breath are **held back, not dropped**.
- * The sheet draws its dog on four legs and this pipeline rigs bipeds, so
- * the one that was generated came back as a quadruped folded upright and is
- * not in the roster. It returns the day there is an upright dog to cut from
- * a sheet. `docs/DECISIONS.md`, 11 December.
- *
- * A kind in `CROWD_KINDS` sets a person's species and build; which model of
- * that species they are is decided below, by what they do.
+ * Every passer-by is a real model, one of our own raccoons, posed by the
+ * same clips the player's rig plays. A kind in `CROWD_KINDS` sets a person's
+ * build; which raccoon they are is decided below, by what they do.
  */
 export type CrowdModelId =
   | 'boss'
@@ -1187,17 +1151,10 @@ export type CrowdModelId =
   | 'influencer'
   | 'musician'
   | 'techbro'
-  | 'banker'
-  | 'townsfolk-slim'
-  | 'townsfolk-stout'
-  | 'townsfolk-youth'
-  | 'townsfolk-runner';
+  | 'banker';
 
 /**
  * In a fixed order: the far crowd's atlas and flipbook are laid out by it.
- * The raccoons only, since 16 December (`CROWD_KINDS`): the townsfolk are
- * neither cast nor loaded, and the five people-you-pass raccoons of sheet 2
- * joined the working cast and the flatmates.
  */
 export const CROWD_MODEL_IDS: readonly CrowdModelId[] = [
   'shopkeeper',
@@ -1217,39 +1174,12 @@ export const CROWD_MODEL_IDS: readonly CrowdModelId[] = [
   'banker',
 ];
 
-/** Which body each model is, so a kind can only ever be cast as its own. */
-export const CROWD_MODEL_SPECIES: Readonly<Record<CrowdModelId, CrowdSpecies>> = {
-  shopkeeper: 'raccoon',
-  cook: 'raccoon',
-  server: 'raccoon',
-  rider: 'raccoon',
-  caretaker: 'raccoon',
-  meterreader: 'raccoon',
-  billpayer: 'raccoon',
-  freeloader: 'raccoon',
-  boss: 'raccoon',
-  student: 'raccoon',
-  influencer: 'raccoon',
-  musician: 'raccoon',
-  techbro: 'raccoon',
-  banker: 'raccoon',
-  'townsfolk-slim': 'townsfolk',
-  'townsfolk-stout': 'townsfolk',
-  'townsfolk-youth': 'townsfolk',
-  'townsfolk-runner': 'townsfolk',
-};
-
 /**
- * Where each species' files live, served from the client's public folder.
- *
- * The cast is under `raccoon` because that is what it is; everybody else is
- * under `city`. The far copies sit in a `crowd` folder beside their full
- * models (`tools/roster/make-crowd-lod.ts`).
+ * Where a passer-by's files live, served from the client's public folder.
+ * The far copies sit in a `crowd` folder beside the full models
+ * (`tools/roster/make-crowd-lod.ts`).
  */
-export const CROWD_MODEL_DIR: Readonly<Record<CrowdSpecies, string>> = {
-  raccoon: '/assets/raccoon',
-  townsfolk: '/assets/city',
-};
+export const CROWD_MODEL_DIR = '/assets/raccoon';
 
 /**
  * Drawn behind a counter and nowhere else. His shop apron is part of him, so
@@ -1272,31 +1202,18 @@ export interface CrowdCasting {
  * raccoons at a low weight each, so the cast a player picks is seen on the
  * street without one of them being everywhere.
  *
- * Every role names people as well as raccoons, because the street is mostly
- * people and a role is a job rather than a species. The casting filters this
- * list to the species the person already is (`crowdCasting.ts`), so the
- * weights here are read within a species and never across two: a role with
- * no model of somebody's own species falls back to that species' whole
- * roster.
- *
- * The runner is in sports kit, so she takes the rounds and the odd hours
- * and never stands behind a counter.
+ * A role is a job; the weights are read within it.
  */
 export const CROWD_CASTING_BY_ROLE: Readonly<Record<string, readonly CrowdCasting[]>> = {
   'early-shift': [
     { model: 'meterreader', weight: 3 },
     { model: 'rider', weight: 3 },
     { model: 'caretaker', weight: 1 },
-    { model: 'townsfolk-youth', weight: 3 },
-    { model: 'townsfolk-slim', weight: 2 },
-    { model: 'townsfolk-runner', weight: 2 },
   ],
   'stall-trade': [
     { model: 'caretaker', weight: 2 },
     { model: 'cook', weight: 2 },
     { model: 'server', weight: 2 },
-    { model: 'townsfolk-stout', weight: 3 },
-    { model: 'townsfolk-slim', weight: 2 },
   ],
   'desk-hours': [
     { model: 'server', weight: 2 },
@@ -1304,41 +1221,27 @@ export const CROWD_CASTING_BY_ROLE: Readonly<Record<string, readonly CrowdCastin
     { model: 'freeloader', weight: 2 },
     { model: 'boss', weight: 1 },
     { model: 'meterreader', weight: 1 },
-    { model: 'townsfolk-slim', weight: 3 },
-    { model: 'townsfolk-stout', weight: 2 },
-    { model: 'townsfolk-youth', weight: 2 },
   ],
   'odd-jobs': [
     { model: 'caretaker', weight: 3 },
     { model: 'rider', weight: 2 },
     { model: 'freeloader', weight: 1 },
-    { model: 'townsfolk-stout', weight: 3 },
-    { model: 'townsfolk-youth', weight: 2 },
-    { model: 'townsfolk-runner', weight: 1 },
   ],
   'late-trade': [
     { model: 'cook', weight: 3 },
     { model: 'server', weight: 2 },
-    { model: 'townsfolk-slim', weight: 3 },
-    { model: 'townsfolk-stout', weight: 2 },
   ],
   'long-shift': [
     { model: 'server', weight: 3 },
     { model: 'caretaker', weight: 1 },
-    { model: 'townsfolk-stout', weight: 3 },
-    { model: 'townsfolk-slim', weight: 2 },
   ],
   'night-round': [
     { model: 'rider', weight: 3 },
     { model: 'meterreader', weight: 2 },
-    { model: 'townsfolk-runner', weight: 3 },
-    { model: 'townsfolk-youth', weight: 2 },
   ],
   'small-hours': [
     { model: 'cook', weight: 2 },
     { model: 'rider', weight: 2 },
-    { model: 'townsfolk-slim', weight: 2 },
-    { model: 'townsfolk-runner', weight: 2 },
   ],
   /* The mall's shoppers and staff, cast by job (`mall/people.ts`). */
   ...MALL_CASTING,
@@ -1479,6 +1382,10 @@ export const LENS_BERTH = {
   holdM: 1.9,
   behindM: 3.4,
   stepMps: 1.6,
+  /** Whoever stands still nearer than this in front of it, in its way, moves over too. */
+  standM: 2.8,
+  /** The camera put this far off at once has cut: they are over already. */
+  cutM: 1,
 } as const;
 
 /**

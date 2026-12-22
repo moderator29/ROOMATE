@@ -35,7 +35,6 @@ import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {
   BODY_FEEL,
   CROWD,
-  CROWD_MODEL_SPECIES,
   CUTAWAY,
   FACE_RIGS,
   MOVEMENT,
@@ -176,9 +175,7 @@ export function CrowdNear({ model, index, near }: CrowdNearProps): React.JSX.Ele
       child.material = material;
       child.frustumCulled = false;
     });
-    /* Townsfolk have no tail, and their hair is not ears. */
-    fur.current = CROWD_MODEL_SPECIES[model] === 'raccoon' ? installFur(scene) : null;
-    /* Townsfolk models are not characters, and have no face rig. */
+    fur.current = installFur(scene);
     const rig = Object.entries(FACE_RIGS).find(([id]) => id === model)?.[1];
     face.current = rig === undefined ? null : installFace(scene, rig, `crowd-${model}`);
     faceDriver.current =

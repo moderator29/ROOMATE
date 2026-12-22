@@ -100,8 +100,6 @@ export interface StillSpec {
   };
   /** Leave out every raccoon the page itself stands there. */
   readonly alone?: boolean;
-  /** Under a sky rather than a room's lamps: softer reflections on the fur. */
-  readonly outdoor?: boolean;
 }
 
 /** What is standing in the scene, for aiming a shot. */

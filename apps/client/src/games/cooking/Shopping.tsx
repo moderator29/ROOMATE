@@ -28,7 +28,7 @@ import { paintedMaterialFor } from '../../scene/props/materials.ts';
 import { paintParts, placeParts } from '../../scene/props/shapes.tsx';
 import { ease } from '../kit/index.ts';
 import { KITCHEN } from './look.ts';
-import { panTip, type FrameRef } from './frame.ts';
+import { panTip, platePlace, type FrameRef } from './frame.ts';
 
 const isFood = (kind: string): kind is FoodKind => (FOOD_KINDS as readonly string[]).includes(kind);
 
@@ -203,7 +203,7 @@ export function PanBase({
     const { state, top } = now;
     const on = state.heated && state.phase === 'cook';
     const go =
-      state.phase === 'plate' ? Math.min(1, Math.max(0, (now.sincePlated - 0.3) / 0.45)) : 0;
+      state.phase === 'plate' ? Math.min(1, Math.max(0, (now.sincePlated - 0.5) / 0.45)) : 0;
     const p = pool.current;
     if (p !== null) {
       const want = on ? 0.94 : 0.001;
@@ -218,6 +218,7 @@ export function PanBase({
     }
     if (bits === null) return;
     const lifted = panTip(now);
+    const onto = platePlace(now);
     const hop = Math.sin(Math.PI * go) * 0.1;
     bits.spots.forEach((spot, i) => {
       place.set(
@@ -226,9 +227,9 @@ export function PanBase({
         pan.z + Math.sin(spot.round) * spot.far * pan.radius * 0.84,
       );
       goal.set(
-        plate.x + Math.cos(spot.round) * spot.far * plate.radius * 0.82,
-        top + 0.026 + spot.up * 0.008,
-        plate.z + Math.sin(spot.round) * spot.far * plate.radius * 0.8,
+        onto.x + Math.cos(spot.round) * spot.far * plate.radius * 0.82,
+        onto.y + 0.026 + spot.up * 0.008,
+        onto.z + Math.sin(spot.round) * spot.far * plate.radius * 0.8,
       );
       place.lerp(goal, go);
       place.y += hop;
@@ -238,14 +239,17 @@ export function PanBase({
     bits.mesh.instanceMatrix.needsUpdate = true;
   });
   const disc = useMemo(() => new CircleGeometry(1, 36).rotateX(-Math.PI / 2), []);
-  const { pan, plate } = KITCHEN;
+  const { board, pan, plate } = KITCHEN;
   const { top } = frame.current;
   return (
     <>
       <group position={[pan.x, top + pan.sits + 0.0095, pan.z]} scale={pan.radius * 0.93}>
         <mesh ref={pool} geometry={disc} material={wet} scale={0.001} />
       </group>
-      <group position={[plate.x, top + 0.0225, plate.z]} scale={plate.radius * 0.72}>
+      <group
+        position={[plate.x, top + board.thick + 0.006 + 0.0225, plate.z]}
+        scale={plate.radius * 0.72}
+      >
         <mesh ref={bed} geometry={disc} material={wet} scale={0.001} receiveShadow />
       </group>
       {bits === null ? null : <primitive object={bits.mesh} />}

@@ -29,6 +29,7 @@ import {
 import { CUTAWAY, IDLE, LIGHT_POOL, PROP_SURFACES } from '@roomate/content';
 import type { Surface } from './shapes.tsx';
 import { labelSheet } from './food/labels.ts';
+import { goodsPaper } from './goodsPaper.ts';
 import { fadeNearCamera } from '../camera/wallFade.ts';
 import { takeSeat } from '../seatDent.ts';
 import { PIECE_ATTRIBUTE, pieceUniforms } from '../camera/pieceTable.ts';
@@ -464,9 +465,10 @@ export function paintedMaterialFor(surface: Surface, opacity: number, wall = fal
     material = burning();
   } else if (surface === 'gloss' || surface === 'glass' || surface === 'pane') {
     material = polished(UNPAINTED, surface, true);
-  } else if (surface === 'print') {
+  } else if (surface === 'print' || surface === 'goods-print') {
+    /* The same lit paper for both sheets, so the second costs no new program. */
     const printed = light(UNPAINTED, false, true);
-    printed.map = labelSheet();
+    printed.map = surface === 'print' ? labelSheet() : (goodsPaper()?.texture ?? null);
     material = printed;
   } else if (
     surface === 'plaster' ||

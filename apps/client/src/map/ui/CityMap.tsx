@@ -40,6 +40,7 @@ import { openedSince } from '../lifted.ts';
 import { REGISTRY, WALK_KPH, cityOf, playerPoint, recordOf } from '../registry.ts';
 import { streetsAt, walkBetween } from '../streets.ts';
 import { useSavedPlaces } from '../saved.ts';
+import { showWay } from '../../story/missions/way.ts';
 import { useTravel } from '../travelStore.ts';
 import { pointAlong, waysTo } from '../ways.ts';
 import { BrowseList, OpenWord, PlaceDisc, type ListTab } from './BrowseList.tsx';
@@ -640,22 +641,39 @@ function OpenMap(): React.JSX.Element {
     );
 
   let foot: React.ReactNode;
+  /* On his own street the way can be shown him on the ground, and he walks it. */
+  const onFoot = canGo && walkBetween(player, pinPoint(selected)).basis === 'street';
   if (view === 'place' && canGo)
     foot = (
-      <Button
-        variant="primary"
-        size="l"
-        block
-        icon={Navigation}
-        onClick={() => {
-          useTravel.getState().choose(selected.place);
-          setView('go');
-          setRest('half');
-        }}
-        testId="panel-go"
-      >
-        {t('map.go')}
-      </Button>
+      <div className={styles.goKeys}>
+        {onFoot ? (
+          <Button
+            variant="secondary"
+            size="l"
+            onClick={() => {
+              showWay(selected.place);
+              go('play');
+            }}
+            testId="panel-way"
+          >
+            {t('nav.show.way')}
+          </Button>
+        ) : null}
+        <Button
+          variant="primary"
+          size="l"
+          block
+          {...(onFoot ? {} : { icon: Navigation })}
+          onClick={() => {
+            useTravel.getState().choose(selected.place);
+            setView('go');
+            setRest('half');
+          }}
+          testId="panel-go"
+        >
+          {t('map.go')}
+        </Button>
+      </div>
     );
   if (view === 'go' && !bare && selected !== null)
     foot = <SetOffKey record={selected} way={chosen} />;

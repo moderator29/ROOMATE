@@ -285,6 +285,8 @@ export function StoryStage(): React.JSX.Element | null {
    */
   const speaking = stage !== null && stage.kind !== 'card';
   const outdoors = usePlace((s) => s.place === SEED_DISTRICT);
+  /* A scene waits in the queue until they are off the train or the plane. */
+  const riding = usePlace((s) => s.aboard !== null && s.aboard.kind !== 'coast');
   const leaving = useLeaving();
   useEffect(() => {
     const director = useStoryDirector.getState();
@@ -293,7 +295,7 @@ export function StoryStage(): React.JSX.Element | null {
   }, [speaking, outdoors]);
 
   /* On the body, so it would outlast the screen it belongs to. */
-  if (stage === null || leaving) return null;
+  if (stage === null || leaving || riding) return null;
   const deciding = stage.kind === 'decision';
 
   /*

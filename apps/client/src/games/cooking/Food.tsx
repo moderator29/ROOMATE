@@ -12,35 +12,83 @@ import { cookedPlate, fedPast, type CookPiece } from '@roomate/sim';
 import { cutMaterial, cutPicture, type Heat } from './cutLook.ts';
 import { crownShape, cutShape, farFaceUp, isTwoBits, thickOf } from './cutShapes.ts';
 import { Wisps } from './Wisps.ts';
-import { KITCHEN, panPlace } from './look.ts';
-import { panTip, type CookFrame, type FrameRef } from './frame.ts';
+import { KITCHEN, boardPlace, panPlace } from './look.ts';
+import { panTip, platePlace, type CookFrame, type FrameRef } from './frame.ts';
 
 const at = new Vector3();
 const from = new Vector3();
 const size = new Vector3();
 const turn = new Quaternion();
+const fromTurn = new Quaternion();
+const tumble = new Quaternion();
+const TUMBLES = new Vector3(1, 0, 0);
 const lie = new Euler();
 
-/** Where on the board a stretch of the load is, by how much of it has been fed. */
+const UP = new Vector3(0, 1, 0);
+const { ahead } = KITCHEN.knife;
+/** How many slices can stand out past the knife before his belly turns them aside, and how far round, radians, for each after. */
+const CLEARS = 1.2;
+const TURNS = 0.26;
+
+/**
+ * Where a stretch of the load is, by how much of it has been fed, into `out`
+ * and `turned`. It comes straight down the board; what stands out past the
+ * knife and is not cut meets his belly and swings the lot round to his left.
+ */
 function onBoard(
   out: Vector3,
+  turned: Quaternion,
   now: CookFrame,
   thick: number,
   past: number,
   middle: number,
-  gap: number,
+  lastCut: number,
 ): Vector3 {
   const { knife, board, slice } = KITCHEN;
+  const way = ahead + Math.max(0, past - lastCut - CLEARS) * TURNS;
+  const far = (past - middle) * slice;
+  turned.setFromAxisAngle(UP, Math.PI / 2 - way);
   return out.set(
-    knife.x + (past - middle) * slice + gap,
+    knife.x + Math.sin(way) * far,
     now.top + board.thick + 0.006 + thick,
-    knife.z,
+    now.knifeZ - Math.cos(way) * far,
   );
 }
 
+/** What has been cut of one load, laid beside the board's load in short stacks: how high each is so far. */
+type Stacks = number[];
+
+/** Lays the next piece on its stack, into `out` and `turned`. */
+function onHeap(
+  out: Vector3,
+  turned: Quaternion,
+  now: CookFrame,
+  bit: Bit,
+  thick: number,
+  lump: boolean,
+  nth: number,
+  stacks: Stacks,
+): void {
+  const { board, heap, slice } = KITCHEN;
+  const column = nth % heap.columns;
+  const tall = lump ? thick * 2 : (bit.back - bit.front) * slice;
+  const under = stacks[column] ?? 0;
+  stacks[column] = under + tall;
+  const row = Math.floor(nth / heap.columns);
+  const at = boardPlace(
+    now.knifeZ,
+    heap.along + column * heap.each + (row % 2) * 0.012,
+    heap.across - (row % 2) * 0.01,
+  );
+  out.set(at.x, now.top + board.thick + 0.006 + under + tall / 2, at.z);
+  const spin = Math.PI / 2 - ahead + nth * 0.5;
+  turned.setFromEuler(lie.set(0, spin, lump ? 0 : Math.PI / 2 + bit.round * Math.PI, 'YXZ'));
+}
+
 /** A place on the plate for the nth piece: round and round from the middle, a second layer on the first. */
-function onPlate(out: Vector3, top: number, index: number, count: number): Vector3 {
+function onPlate(out: Vector3, now: CookFrame, index: number, count: number): Vector3 {
   const { plate } = KITCHEN;
+  const there = platePlace(now);
   const lower = Math.ceil(count * 0.68);
   const up = index >= lower;
   const n = up ? index - lower : index;
@@ -50,9 +98,9 @@ function onPlate(out: Vector3, top: number, index: number, count: number): Vecto
     Math.sqrt((n + 0.4) / Math.max(1, up ? count - lower : lower));
   const round = n * 2.39996;
   return out.set(
-    plate.x + Math.cos(round) * far,
-    top + 0.034 + (up ? 0.036 : 0),
-    plate.z + Math.sin(round) * far * 0.94,
+    there.x + Math.cos(round) * far,
+    there.y + 0.034 + (up ? 0.036 : 0),
+    there.z + Math.sin(round) * far * 0.94,
   );
 }
 
@@ -77,6 +125,8 @@ interface Bit {
   /** Which way up it is asked to be, in half turns, and how far round it has come. */
   over: number;
   round: number;
+  /** Seconds since it was cut free. */
+  free: number;
 }
 
 const SPARE = COOK_CUTS[COOK_CUTS_SPARE.veg];
@@ -141,6 +191,7 @@ class BoardFood {
       sat: 0,
       over: up,
       round: up,
+      free: 0,
     };
     this.#bits.set(key, made);
     return made;
@@ -185,6 +236,9 @@ class BoardFood {
   }
 }
 
+/** Seconds a slice takes from the knife to its stack. */
+const SWEPT = 0.3;
+
 /** Ticks sitting still before the spoon can be said to have turned it over. */
 const SETTLED = 24;
 
@@ -210,21 +264,23 @@ function brown(bit: Bit, piece: CookPiece): void {
   }
 }
 
-/** Puts one piece where it is this frame. */
+/** Whether it has to lie as it was: too long to stand on its cut, or in two bits. */
+function lumpy(form: CutForm, bit: Bit, length: number): boolean {
+  return bit.back - bit.front > 1.5 || isTwoBits(form, bit.front, bit.back, length);
+}
+
+/** Puts one piece where it is this frame, from where it lay on the board: `from`, turned `fromTurn`. */
 function placePiece(
   now: CookFrame,
   bit: Bit,
-  form: CutForm,
+  thick: number,
+  lump: boolean,
   piece: CookPiece,
   index: number,
 ): void {
   const { pan, food, slice } = KITCHEN;
   const { state, top } = now;
-  const load = state.board[piece.load];
-  const length = load?.length ?? 6;
-  const lump = piece.size > 1.5 || isTwoBits(form, bit.front, bit.back, length);
   const spin = index * 2.1 + piece.x * 0.02;
-  const thick = thickOf(form);
   const tip = soft(piece.age / COOKING.pan.tipInTicks);
   /* Whatever it was on the board, in the pan it takes the room the rules give it. */
   const fit = state.heated ? 1 + (food / thick - 1) * tip : 1;
@@ -232,7 +288,6 @@ function placePiece(
   const lies = lump ? thick * fit : (piece.size * slice * fit) / 2;
   const floor = top + pan.sits + 0.008 + lies;
   const there = panPlace(piece.x, piece.y);
-  onBoard(from, now, thick, length, (bit.front + bit.back) / 2, 0.012);
   /* A little hop while the spoon has it, and a bigger one going over. */
   const speed = Math.hypot(piece.vx, piece.vy);
   const rolling = Math.sin(Math.min(1, Math.abs(bit.over - bit.round)) * Math.PI);
@@ -244,7 +299,6 @@ function placePiece(
   }
   const over = bit.round * Math.PI;
   lie.set(lump ? over : 0, spin, lump ? 0 : Math.PI / 2 + over, 'YXZ');
-  if (tip < 1) lie.set(tip * Math.PI * 2, spin * tip, lump ? 0 : (tip * Math.PI) / 2, 'YXZ');
 
   if (piece.over) {
     /* Over the lip, a bounce on the worktop, and there it stays as evidence. */
@@ -258,7 +312,7 @@ function placePiece(
     at.set(pan.x + (piece.x / out) * far, top + 0.018 + lies + lift, pan.z + (piece.y / out) * far);
     lie.x += Math.min(t, 0.9) * 9;
   } else if (state.phase === 'plate') {
-    const go = soft((now.sincePlated - 0.35 - index * 0.025) / 0.5);
+    const go = soft((now.sincePlated - 0.6 - index * 0.025) / 0.5);
     /* Up with the pan first, then out of it. */
     const lifted = panTip(now);
     from.copy(at);
@@ -266,12 +320,17 @@ function placePiece(
     from.y += lifted.y + (there.x - pan.x) * Math.sin(lifted.turn);
     from.z += lifted.z;
     if (!state.heated) from.copy(at);
-    onPlate(at, top, index, state.pieces.length);
+    onPlate(at, now, index, state.pieces.length);
     at.y += lies - 0.012;
     at.lerpVectors(from, at, go);
     at.y += Math.sin(Math.PI * go) * 0.16;
   }
   turn.setFromEuler(lie);
+  if (tip < 1 && state.heated) {
+    /* Over once in the air on its way in. */
+    turn.slerpQuaternions(fromTurn, turn, tip);
+    turn.multiply(tumble.setFromAxisAngle(TUMBLES, tip * Math.PI * 2));
+  }
 }
 
 /** Whether what is on the plate is burnt enough to go on smoking. */
@@ -311,29 +370,44 @@ export function Food({ frame }: { readonly frame: FrameRef }): React.JSX.Element
       const thick = thickOf(food.form(now, state.load));
       const { lastCut } = state;
       size.setScalar(1);
-      turn.identity();
-      onBoard(at, now, thick, past, (lastCut + load.length) / 2, 0);
+      onBoard(at, turn, now, thick, past, (lastCut + load.length) / 2, lastCut);
       put(food.bit(now, `${String(state.load)}:rest`, state.load, lastCut, load.length));
       const crown = food.crown(now, state.load);
       if (crown !== null) {
         crown.visible = true;
-        crown.position.copy(onBoard(from, now, thick, past, load.length, 0));
+        crown.position.copy(
+          onBoard(from, crown.quaternion, now, thick, past, load.length, lastCut),
+        );
       }
+      const stacks: Stacks = [];
+      const form = food.form(now, state.load);
       let front = 0;
       state.cut.forEach((one, i) => {
-        /* Each slice falls over a little once it is free. */
-        const fresh = i === state.cut.length - 1 ? soft(now.sinceCut / 0.16) : 1;
-        onBoard(at, now, thick, past, front + one / 2, 0.012 * fresh);
-        turn.setFromEuler(lie.set(0, 0, -0.18 * fresh));
-        put(food.bit(now, `${String(state.load)}:${String(i)}`, state.load, front, front + one));
+        const key = `${String(state.load)}:${String(i)}`;
+        const bit = food.bit(now, key, state.load, front, front + one);
+        onHeap(at, turn, now, bit, thick, lumpy(form, bit, load.length), i, stacks);
+        /* It falls off the knife and is swept aside onto the stack. */
+        bit.free += delta;
+        const go = soft(bit.free / SWEPT);
+        if (go < 1) {
+          onBoard(from, fromTurn, now, thick, past, front + one / 2, front);
+          at.lerpVectors(from, at, go);
+          at.y += Math.sin(Math.PI * go) * 0.05;
+          turn.slerpQuaternions(fromTurn, turn, go);
+        }
+        put(bit);
         front += one;
       });
     }
 
     smoking.current.length = 0;
     let [within, nth, loadOf] = [0, 0, -1];
+    let stacks: Stacks = [];
     state.pieces.forEach((piece, i) => {
-      if (piece.load !== loadOf) [within, nth, loadOf] = [0, 0, piece.load];
+      if (piece.load !== loadOf) {
+        [within, nth, loadOf] = [0, 0, piece.load];
+        stacks = [];
+      }
       const key = `${String(piece.load)}:${String(nth)}`;
       const bit = food.bit(now, key, piece.load, within, within + piece.size);
       brown(bit, piece);
@@ -351,7 +425,15 @@ export function Food({ frame }: { readonly frame: FrameRef }): React.JSX.Element
       bit.heat.below = Math.min(bit.below, most);
       bit.heat.above = Math.min(bit.above, most);
       bit.heat.oil = state.heated ? soft(piece.age / 90) : 0;
-      placePiece(now, bit, food.form(now, piece.load), piece, i);
+      const form = food.form(now, piece.load);
+      const thick = thickOf(form);
+      const length = state.board[piece.load]?.length ?? within + piece.size;
+      const lump = lumpy(form, bit, length);
+      /* The last of a load is what was left at the knife. The rest waited beside it. */
+      if (state.pieces[i + 1]?.load !== piece.load && state.heated) {
+        onBoard(from, fromTurn, now, thick, length, (bit.front + bit.back) / 2, bit.front);
+      } else onHeap(from, fromTurn, now, bit, thick, lump, nth, stacks);
+      placePiece(now, bit, thick, lump, piece, i);
       put(bit);
       within += piece.size;
       nth += 1;

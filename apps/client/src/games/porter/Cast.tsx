@@ -17,7 +17,6 @@ import {
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { PORTER, type CharacterId, type Expression } from '@roomate/content';
 import { CharacterRig, type Motion } from '../../scene/CharacterRig.tsx';
-import { CharacterEnvIntensity, OUTDOOR_ENV_INTENSITY } from '../../scene/lighting/characterEnv.ts';
 import { Feet, Limbs, ease, react, standing } from '../kit/index.ts';
 import { VAN } from './bayShapes.ts';
 import { LOOK } from './look.ts';
@@ -25,9 +24,6 @@ import { Carry } from './carry.ts';
 import type { PorterFrame } from './frame.ts';
 
 type FrameRef = { readonly current: PorterFrame };
-
-/** He is the one to watch, so the morning holds on his fur more than on the others. */
-const PORTER_ENV = 0.62;
 
 /** How the porter feels about it. */
 function porterFace(now: PorterFrame): Expression {
@@ -71,9 +67,7 @@ function Porter({
   });
   return (
     <group ref={body}>
-      <CharacterEnvIntensity.Provider value={PORTER_ENV}>
-        <CharacterRig characterId={characterId} motion={motion} player />
-      </CharacterEnvIntensity.Provider>
+      <CharacterRig characterId={characterId} motion={motion} player />
     </group>
   );
 }
@@ -277,12 +271,12 @@ export function Cast({
   readonly characterId: CharacterId;
 }): React.JSX.Element {
   return (
-    <CharacterEnvIntensity.Provider value={OUTDOOR_ENV_INTENSITY}>
+    <>
       <Porter frame={frame} characterId={characterId} />
       {/* The one flatmate who would rather throw than carry; somebody else if that is you. */}
       <Thrower frame={frame} characterId={characterId === 'freeloader' ? 'rider' : 'freeloader'} />
       <Keeper frame={frame} />
       <Pigeons frame={frame} />
-    </CharacterEnvIntensity.Provider>
+    </>
   );
 }

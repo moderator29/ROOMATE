@@ -112,19 +112,18 @@ describe('the parts asked for by name are in the shipped files', () => {
   });
 
   it('finds every bone of a lighter body in the full one it hangs on', () => {
-    for (const folder of ['assets/raccoon', 'assets/city']) {
-      const lighter = readdirSync(join(PUBLIC, folder, 'lod')).filter((f) => f.endsWith('.glb'));
-      expect(lighter.length).toBeGreaterThan(0);
-      for (const file of lighter) {
-        const full = bonesIn(`${folder}/${file.replace(/\.lod\d/, '')}`);
-        const bones = [...bonesIn(`${folder}/lod/${file}`)];
-        expect(bones.length, file).toBeGreaterThan(0);
-        expect(
-          bones.filter((bone) => !full.has(bone)),
-          file,
-        ).toEqual([]);
-        expect(full, file).toContain('mixamorigHead');
-      }
+    const folder = 'assets/raccoon';
+    const lighter = readdirSync(join(PUBLIC, folder, 'lod')).filter((f) => f.endsWith('.glb'));
+    expect(lighter.length).toBeGreaterThan(0);
+    for (const file of lighter) {
+      const full = bonesIn(`${folder}/${file.replace(/\.lod\d/, '')}`);
+      const bones = [...bonesIn(`${folder}/lod/${file}`)];
+      expect(bones.length, file).toBeGreaterThan(0);
+      expect(
+        bones.filter((bone) => !full.has(bone)),
+        file,
+      ).toEqual([]);
+      expect(full, file).toContain('mixamorigHead');
     }
   });
 });

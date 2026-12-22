@@ -1,0 +1,48 @@
+diff --git a/apps/client/src/scene/props/goods/MallWindows.tsx b/apps/client/src/scene/props/goods/MallWindows.tsx
+new file mode 100644
+index 000000000..488b4d7a2
+--- /dev/null
++++ b/apps/client/src/scene/props/goods/MallWindows.tsx
+@@ -0,0 +1,42 @@
++/** The goods in the mall's shop windows, a floor at a time (`GOODS_WINDOWS`). Only ever fetched late, by `import()`. */
++
++import { useMemo } from 'react';
++import {
++  GOODS_WINDOW_NAMES,
++  GOODS_WINDOWS,
++  MALL_FRONT,
++  MALL_UNITS,
++  type MallLevelId,
++  unitContract,
++} from '@roomate/content';
++import { GoodsWindows } from './GoodsWindows.tsx';
++import { type PlacedWindow, windowWidth } from './window.ts';
++
++/** From the shop line back to the middle of the display, in metres: its half depth and a hand of air. */
++const BEHIND_GLASS = 0.36;
++/** Clear floor between the doorway and the display. */
++const BESIDE_DOOR = 0.25;
++
++function windowsOn(level: MallLevelId): PlacedWindow[] {
++  return MALL_UNITS.filter((unit) => unit.level === level).flatMap((unit) => {
++    const name = GOODS_WINDOW_NAMES.find((one) => one === unit.brandId);
++    if (name === undefined) return [];
++    const { front, door, frontage } = unitContract(unit);
++    const widest = Math.max(...GOODS_WINDOWS[name].map(windowWidth));
++    /* The middle of the glass, or beside the door where the front is a long one. */
++    const middle = (door.width / 2 + frontage / 2 - MALL_FRONT.pier) / 2;
++    return [
++      {
++        name,
++        at: [front.x - front.nx * BEHIND_GLASS, front.y, front.z - front.nz * BEHIND_GLASS],
++        turn: Math.atan2(front.nx, front.nz),
++        aside: Math.min(middle, door.width / 2 + BESIDE_DOOR + widest / 2),
++      } satisfies PlacedWindow,
++    ];
++  });
++}
++
++export function MallWindows({ level }: { readonly level: MallLevelId }): React.JSX.Element {
++  const windows = useMemo(() => windowsOn(level), [level]);
++  return <GoodsWindows windows={windows} />;
++}

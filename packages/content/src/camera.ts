@@ -617,8 +617,8 @@ export const CAMERA_STREET = {
    * with more of its ground and its sky.
    */
   frame: {
-    street: { horizon: 0.37, subject: 0.2, feet: 0.66, aside: 0.06 },
-    square: { horizon: 0.36, subject: 0.19, feet: 0.64, aside: 0.05 },
+    street: { horizon: 0.37, subject: 0.18, feet: 0.66, aside: 0.06 },
+    square: { horizon: 0.36, subject: 0.17, feet: 0.64, aside: 0.05 },
   } satisfies Record<OutdoorKind, OutdoorFrame>,
   /** The height the scenes give as the point to watch, in metres off the ground; the lens aims from there. */
   watched: 0.6,
@@ -675,14 +675,15 @@ export const CAMERA_STREET = {
  * (`indoorLens` in `scene/cameraFraming.ts`), so nothing here is in metres
  * and nothing in the rig knows a room.
  *
- * The ruling of 22 December: at rest he is a fifth of the screen, so the
+ * The ruling of 22 December, made smaller that evening ("make it more
+ * small"): at rest he is under a fifth of the screen, 18 hundredths, so the
  * whole room is in view; a pinch, the wheel or the keys take him in to
  * three tenths and out to about a sixth, and the zoom he chooses is kept.
  * `closer` is the quarter-of-the-screen framing kept beside it, so choosing
  * between the two is changing `rest`.
  */
 export const CAMERA_SUBJECT = {
-  presets: { roomInView: 0.2, closer: 0.25 },
+  presets: { roomInView: 0.18, closer: 0.25 },
   rest: 'roomInView',
   /** Zoomed right in, and right out. */
   nearest: 0.3,

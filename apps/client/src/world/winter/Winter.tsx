@@ -12,6 +12,7 @@ import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Color, FogExp2 } from 'three';
 import { SLEET, WINTER } from '@roomate/content';
+import { touchUp } from '../../render/lastTouches.ts';
 import { STREET_SNOW, STREET_WET } from '../detailMap.ts';
 import { roadUniforms } from '../road/roadMaterials.ts';
 import { SNOW_COVER, SNOW_VIEW_INVERSE, coverScene } from './snowCover.ts';
@@ -41,6 +42,9 @@ export function Winter({
   const wetTo = sleet ? SLEET.wet : clear ? WINTER.wetClear : WINTER.wet;
   const scene = useThree((state) => state.scene);
   const since = useRef(RECOVER_S);
+
+  /* Under snow before it is ever drawn; the walk below is for what nobody built first. */
+  useEffect(() => touchUp(scene, coverScene), [scene]);
 
   useEffect(() => {
     SNOW_COVER.value = WINTER.cover;

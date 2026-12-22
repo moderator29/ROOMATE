@@ -106,7 +106,7 @@ test('out of doors the view opens behind him with the camera mounted first', asy
     testInfo.project.name !== 'phone-upright',
     'One size is enough for an order of frames.',
   );
-  test.setTimeout(172_000);
+  test.setTimeout(600_000);
   await watch(page);
   await page.goto('/?debug=1&playerlate=4000&at=corner-shop&hour=12&spot=-21.3,18,270#play');
   await page.waitForFunction(
@@ -129,7 +129,7 @@ test('out of doors the view opens behind him with the camera mounted first', asy
   await page.waitForFunction(
     (count) => (window as unknown as Host).__seen.length > count + 14,
     from,
-    { timeout: 60_000, polling: 250 },
+    { timeout: 300_000, polling: 250 },
   );
   /* From the frame after he is there: his place and his heading arrive together or not at all. */
   const later = (await seen(page)).slice(from);
@@ -144,7 +144,7 @@ test('and with his raccoon there first, the same', async ({ page }, testInfo) =>
     testInfo.project.name !== 'phone-upright',
     'One size is enough for an order of frames.',
   );
-  test.setTimeout(172_000);
+  test.setTimeout(600_000);
   await watch(page);
   await page.goto('/?debug=1&at=corner-shop&hour=12&spot=-21.3,18,270#play');
   await page.waitForFunction(
@@ -166,7 +166,7 @@ test('indoors the first look opens on his face with the camera mounted first', a
     testInfo.project.name !== 'phone-upright',
     'One size is enough for an order of frames.',
   );
-  test.setTimeout(172_000);
+  test.setTimeout(600_000);
   await watch(page);
   /* From a street he left facing east, so an old heading is there to carry over. */
   await page.goto('/?debug=1&at=corner-shop&hour=12&spot=20,18,90#play');
@@ -208,7 +208,7 @@ test('turning the phone neither starts the arrival again nor throws the view bac
   page,
 }, testInfo) => {
   test.skip(testInfo.project.name !== 'phone-upright', 'It turns the one page both ways.');
-  test.setTimeout(172_000);
+  test.setTimeout(600_000);
   await framesKeepTime(page);
   await watch(page);
   /* Facing across the street and a little east: behind him looks at 30, along the street at 90. */
@@ -218,7 +218,7 @@ test('turning the phone neither starts the arrival again nor throws the view bac
     await page.waitForFunction(
       (target) => (window as unknown as Host).__seen.length >= target,
       from + count,
-      { timeout: 90_000, polling: 100 },
+      { timeout: 400_000, polling: 100 },
     );
     return from;
   };

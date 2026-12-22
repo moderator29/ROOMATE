@@ -8,7 +8,7 @@ import {
   type ObjectKind,
   type ObjectLook,
 } from '@roomate/content';
-import { BUILDERS } from './registry.ts';
+import { EVERY_BUILDER as BUILDERS } from './everyBuilder.testkit.ts';
 import { interiorSwap } from './swap.ts';
 
 const piece = (

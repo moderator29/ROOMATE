@@ -31,8 +31,6 @@ import { useWorldLoad } from '../perf/worldLoad.ts';
 import { CharacterRig } from '../scene/CharacterRig.tsx';
 import { registerDirectorCamera } from '../scene/nearFade.ts';
 import type { Motion } from '../scene/motion.ts';
-import { CharacterEnvIntensity, OUTDOOR_ENV_INTENSITY } from '../scene/lighting/characterEnv.ts';
-import { ROOM_ENV_INTENSITY } from '../scene/lighting/roomEnvironment.ts';
 import { FoodStage } from './food/FoodStage.tsx';
 import { SnowBank } from './SnowBank.tsx';
 import type { StillActor, StillSpec, Vec3 } from './stillStage.ts';
@@ -329,9 +327,7 @@ export function StillStage(): React.JSX.Element {
     if (internal.priority === 1) gl.render(scene, lens);
   }, 0.5);
   return (
-    <CharacterEnvIntensity
-      value={spec.outdoor === true ? OUTDOOR_ENV_INTENSITY : ROOM_ENV_INTENSITY}
-    >
+    <>
       {(spec.banks ?? []).map((bank, i) => (
         <SnowBank key={`bank-${String(i)}`} bank={bank} />
       ))}
@@ -346,6 +342,6 @@ export function StillStage(): React.JSX.Element {
           ))}
         </Suspense>
       </group>
-    </CharacterEnvIntensity>
+    </>
   );
 }

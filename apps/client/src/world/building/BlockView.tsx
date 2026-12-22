@@ -29,10 +29,12 @@ import {
   BLOCK_COPY,
   BLOCK_VIEW,
   LIGHTING,
+  NEIGHBOURS,
   PALETTE,
   type InteriorObjectDef,
   type PortalDef,
 } from '@roomate/content';
+import { neighbourIsHome, type SimClock } from '@roomate/sim';
 import { PauseWhenHidden } from '../../perf/PauseWhenHidden.tsx';
 import { Button } from '../../kit/index.ts';
 import { IconButton, cx, tap } from '../../ui/index.ts';
@@ -43,8 +45,8 @@ import { wayToFloor } from './blockWay.ts';
 import styles from './block.module.css';
 
 export interface BlockViewProps {
-  /** The hour of the game's day, 0 to 24. */
-  readonly hour: number;
+  /** The game's clock: who is in. */
+  readonly clock: SimClock;
   /** Where the player is standing, as a place id. */
   readonly here: string;
   /** What the player bought and put down in the flat. */
@@ -151,15 +153,24 @@ function FloorTargets({
 }
 
 export function BlockView({
-  hour,
+  clock,
   here,
   extras,
   onTake,
   onClose,
 }: BlockViewProps): React.JSX.Element {
+  /* The block is built again when somebody comes or goes, not when the clock ticks. */
+  const inNow = NEIGHBOURS.filter((neighbour) => neighbourIsHome(neighbour, clock))
+    .map(({ place }) => place)
+    .join(' ');
   const model = useMemo(
-    () => blockModel({ hour, here, ...(extras === undefined ? {} : { extras }) }),
-    [hour, here, extras],
+    () =>
+      blockModel({
+        inNow: new Set(inNow.split(' ')),
+        here,
+        ...(extras === undefined ? {} : { extras }),
+      }),
+    [inNow, here, extras],
   );
   const structure = useMemo(() => placeParts(model.parts, new Matrix4()), [model.parts]);
 

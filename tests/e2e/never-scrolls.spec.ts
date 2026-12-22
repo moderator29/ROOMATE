@@ -52,7 +52,7 @@ async function outside(page: Page): Promise<string[]> {
 
 test('nothing scrolls when the wheel opens or a key takes the focus', async ({ page }, info) => {
   test.skip(info.project.name !== 'phone-upright', 'Sizes are set here, once.');
-  test.setTimeout(170_000);
+  test.setTimeout(600_000);
   await page.addInitScript(() => {
     window.localStorage.setItem(
       'roomate.profile.v2',

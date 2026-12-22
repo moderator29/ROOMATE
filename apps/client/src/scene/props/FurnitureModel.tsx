@@ -13,7 +13,6 @@
 
 import { bedMounted } from '../sleptIn.ts';
 import { useEffect, useMemo, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
 import {
   Box3,
   Color,
@@ -32,7 +31,6 @@ import {
   type InteriorObjectDef,
 } from '@roomate/content';
 import { useAssetGLTF } from '../../perf/gltfLoaders.ts';
-import { perfStats } from '../../perf/stats.ts';
 import { stillCaster } from '../../render/stillCasters.ts';
 import { takeCutaway } from './materials.ts';
 import { takeSeat } from '../seatDent.ts';
@@ -83,8 +81,6 @@ function prepare(scene: Object3D, tall: boolean, soft: boolean, look: FurnitureM
 interface FurnitureModelProps {
   readonly object: InteriorObjectDef;
   readonly model: FurnitureModel;
-  /** Fade up over this many seconds when it lands (late dressing); at once if left out. */
-  readonly fadeSeconds?: number;
   /** Which level of detail: 0 is the full model, 1 about two fifths of it. */
   readonly level?: 0 | 1;
   /** The piece it stands on, which it is cleared with. */
@@ -92,7 +88,7 @@ interface FurnitureModelProps {
 }
 
 /**
- * This copy's own materials, so its fade touches no other piece drawn from
+ * This copy's own materials, so fading it touches no other piece drawn from
  * the same model. The cutaway hook is carried over by hand: a material's
  * clone does not copy `onBeforeCompile`.
  */
@@ -132,7 +128,6 @@ export function ownMaterials(root: Object3D): readonly Faded[] {
 export function FurnitureModelView({
   object,
   model,
-  fadeSeconds,
   level = 0,
   on,
 }: FurnitureModelProps): React.JSX.Element {
@@ -194,11 +189,6 @@ export function FurnitureModelView({
     level,
   ]);
 
-  const fading = useMemo(
-    () =>
-      fadeSeconds === undefined ? [] : placed.tiles.flatMap((tile) => ownMaterials(tile.copy)),
-    [placed, fadeSeconds],
-  );
   /* Furniture stands still, so the sun's shadow of it is kept between frames. */
   useEffect(() => {
     const releases: (() => void)[] = [];
@@ -213,44 +203,6 @@ export function FurnitureModelView({
   }, [placed]);
 
   const root = useRef<Group>(null);
-  const age = useRef(0);
-  const landed = useRef(false);
-  useEffect(
-    () => () => {
-      if (landed.current) perfStats.dressingIn -= 1;
-      landed.current = false;
-    },
-    [],
-  );
-  useEffect(() => {
-    age.current = 0;
-    for (const { material } of fading) {
-      material.transparent = true;
-      material.opacity = 0;
-    }
-    return () => {
-      for (const { material } of fading) material.dispose();
-    };
-  }, [fading]);
-  useFrame((_, delta) => {
-    if (fadeSeconds === undefined || fading.length === 0 || age.current >= fadeSeconds) return;
-    age.current = Math.min(fadeSeconds, age.current + delta);
-    const k = age.current / fadeSeconds;
-    const done = k >= 1;
-    if (done && !landed.current) {
-      landed.current = true;
-      perfStats.dressingIn += 1;
-    }
-    const eased = k * k * (3 - 2 * k);
-    for (const { material, opacity, transparent } of fading) {
-      material.opacity = opacity * eased;
-      if (done) {
-        material.transparent = transparent;
-        material.needsUpdate = true;
-      }
-    }
-  });
-
   /*
    * In the way of the low indoor camera the whole piece goes to a ghost, and
    * a piece on a faded wall goes with the wall (`camera/foregroundFade.ts`).
@@ -263,9 +215,9 @@ export function FurnitureModelView({
       /* Its contact shadow is merged with everyone's, and leaves with it. */
       setPieceSolid(pieceSlot(object.id), opacity);
       if (ghost === null && opacity >= 1) return;
-      ghost ??= (
-        fading.length > 0 ? fading : placed.tiles.flatMap((tile) => ownMaterials(tile.copy))
-      ).map((entry) => ({ ...entry, depth: entry.material.depthWrite }));
+      ghost ??= placed.tiles
+        .flatMap((tile) => ownMaterials(tile.copy))
+        .map((entry) => ({ ...entry, depth: entry.material.depthWrite }));
       for (const { material, opacity: whole, transparent, depth } of ghost) {
         material.opacity = whole * opacity;
         const blended = transparent || opacity < 0.995;
@@ -287,10 +239,9 @@ export function FurnitureModelView({
     });
     return () => {
       stop();
-      if (ghost !== null && fading.length === 0)
-        for (const { material } of ghost) material.dispose();
+      if (ghost !== null) for (const { material } of ghost) material.dispose();
     };
-  }, [placed, fading, standing, object.id]);
+  }, [placed, standing, object.id]);
 
   /* A bed somebody got out of is still that bed when its model is mounted again. */
   useEffect(

@@ -10,7 +10,7 @@ import {
   WALL_TRIM,
   type ObjectDef,
 } from '@roomate/content';
-import { BUILDERS } from './registry.ts';
+import { EVERY_BUILDER as BUILDERS } from './everyBuilder.testkit.ts';
 import { ART_COUNT, artIndexFor } from '../WallArt.tsx';
 
 const build = (id: string) => {

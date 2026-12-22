@@ -83,22 +83,26 @@ describe('a gamepad', () => {
 });
 
 describe('asking the browser for pads', () => {
-  function host(): {
+  function host(plugged: readonly (PadSnapshot | null)[] = []): {
     asked: number;
     fire: (type: string) => void;
     addEventListener: (type: string, listener: () => void) => void;
     getGamepads: () => readonly (PadSnapshot | null)[];
   } {
     const listeners = new Map<string, () => void>();
+    let here = plugged;
     const made = {
       asked: 0,
-      fire: (type: string) => listeners.get(type)?.(),
+      fire: (type: string) => {
+        here = type === 'gamepadconnected' ? [REST] : [];
+        listeners.get(type)?.();
+      },
       addEventListener: (type: string, listener: () => void) => {
         listeners.set(type, listener);
       },
       getGamepads: () => {
         made.asked += 1;
-        return [REST];
+        return here;
       },
     };
     return made;
@@ -108,7 +112,11 @@ describe('asking the browser for pads', () => {
     const h = host();
     const read = watchPads(h);
     for (let frame = 0; frame < 600; frame += 1) expect(read()).toHaveLength(0);
-    expect(h.asked).toBe(0);
+    expect(h.asked, 'once, as the game opens').toBe(1);
+  });
+
+  it('knows a pad that already spoke on the page before the game', () => {
+    expect(watchPads(host([null, REST]))()).toEqual([null, REST]);
   });
 
   it('asks once a pad arrives and stops when the last one leaves', () => {

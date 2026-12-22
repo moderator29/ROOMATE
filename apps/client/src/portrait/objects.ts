@@ -36,6 +36,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import {
   INTERIORS,
   furnitureModelUrl,
+  isGoodsKind,
   swapColour,
   type FurnitureModel,
   type InteriorDef,
@@ -46,7 +47,7 @@ import { ktx2LoaderFor } from '../perf/gltfLoaders.ts';
 import { modelInRoom } from '../scene/props/drawnAs.ts';
 import { BUILDERS } from '../scene/props/registry.ts';
 import { interiorSwap } from '../scene/props/swap.ts';
-import { composeMatrix, paintParts, placeParts } from '../scene/props/shapes.tsx';
+import { composeMatrix, paintParts, placeParts, type Part } from '../scene/props/shapes.tsx';
 import { paintedMaterialFor } from '../scene/props/materials.ts';
 import { createStudioEnvironment } from '../scene/studio/studioEnvironment.ts';
 
@@ -102,11 +103,15 @@ async function fromModel(object: InteriorObjectDef, look: FurnitureModel): Promi
   return fitted;
 }
 
+/** What the room's own table builds it from. The shop's goods have makers of their own and no picture here. */
+const built = (object: InteriorObjectDef): Part[] =>
+  isGoodsKind(object.kind) ? [] : BUILDERS[object.kind](object);
+
 /** The code-built one, in the interior's own colours. */
 function fromParts({ home, object }: Subject): Object3D {
   const subject = new Group();
   const swap = interiorSwap(home.id, home.style);
-  const painted = BUILDERS[object.kind](object).map((part) => ({
+  const painted = built(object).map((part) => ({
     ...part,
     colour: swapColour(swap, part.colour),
   }));
@@ -198,7 +203,7 @@ async function shoot(id: string): Promise<string> {
   const wanted = subjects.get(id);
   if (wanted === undefined) throw new Error(`Nothing by this id to shoot: ${id}`);
   const { object } = wanted;
-  const look = modelInRoom(object, BUILDERS[object.kind](object));
+  const look = modelInRoom(object, built(object));
   const subject = look === undefined ? fromParts(wanted) : await fromModel(object, look);
   const scene = new Scene();
   scene.environment = surroundings;

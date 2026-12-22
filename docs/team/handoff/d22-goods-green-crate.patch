@@ -1,0 +1,57 @@
+diff --git a/packages/content/src/city/grocer.ts b/packages/content/src/city/grocer.ts
+index 06257f6c7..392ce3005 100644
+--- a/packages/content/src/city/grocer.ts
++++ b/packages/content/src/city/grocer.ts
+@@ -25,6 +25,8 @@
+ 
+ import type { CatalogueItem } from '../catalogue/index.js';
+ import type { InteriorDef, InteriorObjectDef, WallDef } from '../apartment/types.js';
++import { GOODS_BAY } from '../props/goods.js';
++import type { GoodsBayName } from '../props/goodsBays.js';
+ import { venueById, venueStock } from './venues.js';
+ 
+ /** The plan, in metres. Matches the building's footprint in `places.ts`. */
+@@ -323,6 +325,29 @@ const FITTINGS: readonly InteriorObjectDef[] = [
+   },
+ ];
+ 
++/** An island of stocked bays inside the door: two back to back, a third across their end. */
++function bay(name: GoodsBayName, x: number, z: number, rotation: number): InteriorObjectDef {
++  const { width, depth, height } = GOODS_BAY;
++  return {
++    id: `bay-${name}`,
++    kind: `goods-bay-${name}`,
++    room: 'shop',
++    x,
++    z,
++    width,
++    depth,
++    height,
++    rotation,
++    solid: true,
++  };
++}
++
++const ISLAND: readonly InteriorObjectDef[] = [
++  bay('general', 3.6, 6.5, 0),
++  bay('kitchen', 3.4, 5.4, 270),
++  bay('bath', 3.8, 5.4, 90),
++];
++
+ const VENUE = venueById('grocer');
+ 
+ /**
+@@ -340,7 +365,12 @@ export const GREEN_CRATE: InteriorDef = {
+   cellSize: 0.25,
+   rooms: ROOMS,
+   walls: WALLS,
+-  objects: [...shelving(), ...goods(VENUE === undefined ? [] : venueStock(VENUE)), ...FITTINGS],
++  objects: [
++    ...shelving(),
++    ...goods(VENUE === undefined ? [] : venueStock(VENUE)),
++    ...ISLAND,
++    ...FITTINGS,
++  ],
+   /* Just inside the door, looking into the shop. Arrival is the place's. */
+   spawnPoints: [{ x: 5.2, z: 8.2 }],
+ };

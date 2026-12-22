@@ -102,7 +102,8 @@ export interface PadHost {
  * (after its first button press) and when it leaves.
  */
 export function watchPads(host: PadHost): () => readonly (PadSnapshot | null)[] {
-  let plugged = 0;
+  /* One that spoke on the page before the game has used up its only announcement. */
+  let plugged = [...host.getGamepads()].filter((pad) => pad !== null).length;
   host.addEventListener('gamepadconnected', () => {
     plugged += 1;
   });

@@ -38,13 +38,13 @@ function land(lens: OutdoorLens, aspect: number) {
   };
 }
 
-/** What is asked of the picture, by the coordinator's ruling of 22 December. */
+/** What is asked of the picture, by the ruling of 22 December, a step smaller since that evening. */
 function rightly(seen: ReturnType<typeof land>): boolean {
   return (
     seen.horizon >= 0.35 &&
     seen.horizon <= 0.4 &&
-    seen.share >= 0.185 &&
-    seen.share <= 0.215 &&
+    seen.share >= 0.165 &&
+    seen.share <= 0.195 &&
     seen.feet >= 0.62 &&
     seen.feet <= 0.7 &&
     seen.aside >= 0.02 &&

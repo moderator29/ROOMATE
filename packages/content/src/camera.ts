@@ -925,18 +925,17 @@ export const CAMERA_ARRIVAL = {
 } as const;
 
 /**
- * The strip between a new player and the room's lens that his flatmates keep
- * out of until he has taken his first steps (`game/firstView.ts`).
+ * What has to be clear between the player and the lens when a room is first
+ * shown (`packages/sim/src/ai/clearView.ts`): the length of the indoor arm,
+ * at its longest.
  */
-export const FIRST_VIEW = {
-  /** How far it runs from him, in metres: past where the lens stands upright. */
-  metres: 7,
-  /** Half its width, in metres: a body, his own, and room to spare. */
-  halfWidth: 0.95,
-  /** The least room between two of them when one is moved out of it, in metres. */
-  apart: 0.8,
+export const FIRST_LOOK = {
+  reachMetres: 6.2,
+  /** To either side of that line: a body's width and his own. */
+  sideMetres: 0.95,
+  /** Between two of them, wherever they are put instead. */
+  apartMetres: 0.9,
 } as const;
-
 /**
  * Who is speaking (`scene/camera/speakerTurn.ts`): the lens turns until the
  * player and the speaker are both in the picture, and comes back after.

@@ -6,7 +6,7 @@
  */
 
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { useFrame, useThree } from '@react-three/fiber';
+import { flushSync, useFrame, useThree } from '@react-three/fiber';
 import { FLAT_3B, GLASSHOUSE, REST } from '@roomate/content';
 import { restFrameFor, type RestFrame } from '@roomate/sim';
 import {
@@ -227,7 +227,12 @@ export function StillStage(): React.JSX.Element {
   useEffect(() => registerDirectorCamera(), []);
   useEffect(() => {
     window.roomateStill = {
-      set: setSpec,
+      /* At once, not when React next has a moment: the frame drawn after it must hold it. */
+      set: (next) => {
+        flushSync(() => {
+          setSpec(next);
+        });
+      },
       find: () => {
         const heads: { name: string; head: Vec3 }[] = [];
         scene.traverseVisible((node) => {

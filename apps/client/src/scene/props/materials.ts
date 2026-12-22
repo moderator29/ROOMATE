@@ -358,7 +358,17 @@ export function paintedMaterialFor(surface: Surface, opacity: number, wall = fal
 
   let material: Material;
   if (surface === 'glow') {
-    material = new MeshBasicMaterial({ vertexColors: true, toneMapped: false });
+    const lit = new MeshBasicMaterial({ vertexColors: true, toneMapped: false });
+    /*
+     * A lit screen goes with the thing it is part of: the tube took a
+     * laptop's body from in front of him and left its screen hanging there.
+     */
+    lit.onBeforeCompile = (shader) => {
+      for (const [name, uniform] of Object.entries(cutaway)) shader.uniforms[name] = uniform;
+      cut(shader, false);
+    };
+    lit.customProgramCacheKey = () => 'roomate-glow';
+    material = lit;
   } else if (surface === 'gloss' || surface === 'glass') {
     material = polished(UNPAINTED, surface === 'glass', true);
   } else if (surface === 'print') {

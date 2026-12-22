@@ -237,6 +237,8 @@ for (const size of sizeList.split(',')) {
     share: number;
     inFrame: boolean;
     measured: string;
+    feetPx: number;
+    controlsTop: number | null;
     metres: number | null;
     drawnBox: Box | null;
   })[] = [];
@@ -292,6 +294,13 @@ for (const size of sizeList.split(',')) {
         ).__roomateDrawnBox?.() ?? null,
     );
     const box = drawn ?? now.playerBox;
+    /* Where the controls along the bottom begin, so his feet can be shown to stand above them. */
+    const controlsTop = await page.evaluate(() => {
+      const tops = ['hud-actions', 'joystick-pad', 'go-key']
+        .map((id) => document.querySelector(`[data-testid="${id}"]`)?.getBoundingClientRect().top)
+        .filter((top): top is number => top !== undefined && top > window.innerHeight / 2);
+      return tops.length === 0 ? null : Math.round(Math.min(...tops));
+    });
     const heightPx = Math.round(box.bottom - box.top);
     rows.push({
       id: place.id,
@@ -300,6 +309,8 @@ for (const size of sizeList.split(',')) {
       share: Math.round((heightPx / h) * 1000) / 10,
       inFrame: box.left >= 0 && box.top >= 0 && box.right <= w && box.bottom <= h,
       measured: drawn === null ? 'intended' : 'drawn',
+      feetPx: Math.round(box.bottom),
+      controlsTop,
       metres: drawn?.metres ?? null,
       drawnBox: drawn,
     });
@@ -313,7 +324,7 @@ for (const size of sizeList.split(',')) {
   for (const row of rows) {
     console.log(
       `${size} ${row.id.padEnd(10)} height ${String(row.heightPx).padStart(4)} px (${row.share.toFixed(1)}%) ` +
-        `${row.measured}${row.metres === null ? '' : ` ${String(row.metres)} m`} ` +
+        `${row.measured}${row.metres === null ? '' : ` ${String(row.metres)} m`} feet ${String(row.feetPx)} controls ${String(row.controlsTop)} ` +
         `${row.inFrame ? 'whole' : 'CROPPED'} dist ${row.cameraDistance.toFixed(2)} ` +
         `arm ${row.cameraArm.toFixed(2)}/${row.cameraArmWanted.toFixed(2)} pitch ${row.cameraPitch.toFixed(1)} fov ${row.cameraFov.toFixed(0)} draws ${String(row.drawCalls)} tris ${String(row.triangles)}`,
     );

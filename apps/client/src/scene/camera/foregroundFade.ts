@@ -8,7 +8,7 @@
  * fade uses, so a wall and the picture on it leave together.
  */
 
-import { CAMERA_FOREGROUND, CAMERA_INDOOR, CAMERA_READABILITY } from '@roomate/content';
+import { CAMERA_FOREGROUND, CAMERA_INDOOR } from '@roomate/content';
 import { wallFadeAt } from './wallFade.ts';
 
 type Vec3 = readonly [number, number, number];
@@ -30,6 +30,41 @@ export interface Standing {
 function smooth(t: number): number {
   const k = Math.min(1, Math.max(0, t));
   return k * k * (3 - 2 * k);
+}
+
+/**
+ * The share of his height a piece hides from the lens, 0 to 1.
+ *
+ * A line from the lens to a point on him at height h is over the piece
+ * unless it is still below the piece's top where it crosses the piece's
+ * edge nearest him. The highest h for which it is not is where the piece
+ * stops hiding him; that over his height is the share. Sideways, the piece
+ * has to reach the line to his middle, give or take his own half width.
+ */
+export function coveredShare(
+  thing: Standing,
+  eye: Vec3,
+  focus: Vec3,
+  tuning: typeof CAMERA_FOREGROUND = CAMERA_FOREGROUND,
+): number {
+  const dx = focus[0] - eye[0];
+  const dz = focus[2] - eye[2];
+  const span = Math.hypot(dx, dz);
+  if (span < 1e-3) return 0;
+  const ux = dx / span;
+  const uz = dz / span;
+  const px = thing.x - eye[0];
+  const pz = thing.z - eye[2];
+  const along = px * ux + pz * uz;
+  const aside = Math.abs(px * uz - pz * ux);
+  /* Wholly behind him, or behind the lens: it hides nothing. */
+  if (along - thing.reach > span || along + thing.reach < 0) return 0;
+  /* How far from him, toward the lens, its nearest edge is, as a share of the way. */
+  const near = Math.min(0.98, Math.max(0, (span - along - thing.reach) / span));
+  const hidesTo = (thing.top - eye[1] * near) / (1 - near);
+  const tall = Math.min(1, Math.max(0, hidesTo / CAMERA_INDOOR.subjectHeight));
+  const beside = 1 - smooth((aside - thing.reach * 0.8) / tuning.bodyHalfWidth);
+  return tall * beside;
 }
 
 /**
@@ -57,30 +92,24 @@ export function foregroundOpacity(
   const dz = focus[2] - eye[2];
   const span = Math.hypot(dx, dz);
   if (span < 1e-3) return 1;
-  const ux = dx / span;
-  const uz = dz / span;
   const px = thing.x - eye[0];
   const pz = thing.z - eye[2];
-  /* How far from the lens toward him, and how far off that line. */
-  const along = px * ux + pz * uz;
-  const aside = Math.abs(px * uz - pz * ux);
-  const before = span - along;
-  if (before < tuning.margin || along < -thing.reach) return 1;
+  const along = (px * dx + pz * dz) / span;
+  const aside = Math.abs(px * dz - pz * dx) / span;
 
   /* Close under the lens and in view: gone, eased in over the last half metre. */
   const drop = Math.max(0, eye[1] - thing.top);
   const away = Math.hypot(Math.max(0, Math.hypot(px, pz) - thing.reach), drop);
   const clearWithin = Math.max(tuning.nearLens, thing.reach / tuning.nearSpread);
-  const inView = aside < Math.max(along, 0) * sideSlope + thing.reach + 0.2;
-  const cleared = inView ? smooth((clearWithin - away) / tuning.nearSoft) : 0;
+  const inView = along > -thing.reach && aside < Math.max(along, 0) * sideSlope + thing.reach + 0.2;
+  const cleared = inView && along < span ? smooth((clearWithin - away) / tuning.nearSoft) : 0;
 
-  /* Between the lens and him, and over the line from the lens to his waist: a ghost. */
-  const waist = CAMERA_READABILITY.characterHeight * tuning.coverShare;
-  const waistLine = waist + (eye[1] - waist) * (before / span);
-  const covers = thing.top > waistLine ? 1 - smooth((aside - thing.reach) / tuning.sideReach) : 0;
-
-  const ghosted = 1 - (1 - tuning.ghost) * covers * strength;
-  return Math.min(ghosted, 1 - cleared * strength);
+  /* Covering him on the glass: gone, from a small share of his outline up. */
+  const covers = smooth(
+    (coveredShare(thing, eye, focus, tuning) - tuning.coverFrom) /
+      Math.max(tuning.coverBy - tuning.coverFrom, 1e-6),
+  );
+  return 1 - Math.max(cleared, covers) * strength;
 }
 
 /** True when any part of a piece is nearer the lens than he is, along the line between them. */

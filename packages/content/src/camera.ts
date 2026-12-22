@@ -670,11 +670,13 @@ export const CAMERA_INDOOR = {
    */
   sideShift: 0,
   /**
-   * A phone held upright: a wider lens and a higher aim. At 3.95 m, the
-   * most the ceiling allows, his outline measured 21 to 23 percent of the
-   * screen after a walk; 3.2 m puts him at a quarter to three tenths.
+   * A phone held upright: a wider lens, aimed at his chest and looking down
+   * 24 degrees, so the floor he can walk to is in the picture rather than
+   * the wall and ceiling over him, and his feet stand well above the
+   * controls. At 3.95 m his outline measured 21 to 23 percent of the screen
+   * after a walk; about 3.1 m puts him at a quarter to three tenths.
    */
-  upright: { pitch: 20, fov: 70, aimHeight: 1.15, roomArm: 3.2, closeArm: 2.1, sideShift: 0.3 },
+  upright: { pitch: 24, fov: 70, aimHeight: 0.75, roomArm: 3.1, closeArm: 2.0, sideShift: 0.3 },
   /** How far under the ceiling the lens stays, in metres. */
   ceilingClearance: 0.3,
   /** The shortest the arm is ever pulled in to, in metres; nearer than this he fills the lens. */
@@ -783,41 +785,39 @@ export const CAMERA_LOCATOR = {
  *
  * A wall between the lens and him fades in the shader. A piece of furniture
  * drawn from a model cannot be cut that way without showing its hollow
- * inside, so the whole piece goes instead, in two cases:
+ * inside, so the whole piece is taken away, eased, in two cases:
  *
  * - It stands close under the lens, where anything in view is a blur across
- *   the bottom of the frame. It goes entirely: a ghost of a pale sofa that
- *   near reads as fog.
- * - It stands between the lens and him and is tall enough to cover him above
- *   the waist. It goes to a ghost, so the room still has a wardrobe in it.
+ *   the bottom of the frame.
+ * - It covers him on the glass. What counts is how much of his outline it
+ *   hides from where the lens is, not how tall the piece is: looking down
+ *   20 to 25 degrees from three metres, a coffee table hides his shins and
+ *   a desk hides him to the waist.
  *
- * A desk or a chair in front of his legs is left alone: legs behind a desk
- * is what a desk looks like.
+ * The raccoon himself is never faded.
  */
 export const CAMERA_FOREGROUND = {
-  /** Nearer him than this, on the camera's side, a piece is beside him, not in front. Metres. */
-  margin: 0.35,
-  /** How far to the side of the line from the lens to him a covering piece counts, beyond its own half width. */
-  sideReach: 0.4,
-  /** The share of his height a piece must reach, seen from the lens, to count as covering him. */
-  coverShare: 0.5,
-  /** How much of a covering piece is left: enough to know it is there. */
-  ghost: 0.14,
+  /** How far to the side of a piece, in metres, its hold on the line from the lens to him fades out: his own width and a margin, so a piece comes and goes over a stretch of his walk. */
+  bodyHalfWidth: 0.45,
+  /** The share of his height a piece may hide before it starts to go, and the share at which it is gone. */
+  coverFrom: 0.06,
+  coverBy: 0.16,
   /** Nothing drawn from a model stands within this of the lens, in metres. */
-  nearLens: 2.4,
+  nearLens: 2.2,
   /** A wide piece is cleared from further off: when its half width is this share of its distance. */
   nearSpread: 0.45,
   /** The clearing eases in over this many metres, so a piece does not pop as he walks. */
   nearSoft: 0.5,
   /**
-   * The piece he is using is never taken away under him, but if it stands in
-   * the way it lets him show through: a sofa seen from behind, with him on it.
+   * The piece he is using is never taken away, but if it stands over him on
+   * the lens's side it lets him show through: a sofa seen from behind, with
+   * him on it.
    */
   inUse: 0.42,
   /** Only if it stands this far over where his body is, in metres: a sofa's back does, a mattress does not. */
   inUseRise: 0.15,
   /** How long a piece takes to go and come back, in milliseconds. Nothing pops. */
-  easeMs: 220,
+  easeMs: 200,
 } as const;
 
 /** Where the player's own zoom is kept between rooms and sessions (`scene/camera/zoomMemory.ts`). */

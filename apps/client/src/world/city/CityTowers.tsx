@@ -119,7 +119,7 @@ function facadeMaterial(facade: TowerFacade): MeshStandardMaterial {
   });
   withHaze(made);
   const behind = roomUniforms(TOWER_FACADES[facade], paintedStorey(facade));
-  withRooms(made, behind, facade);
+  withRooms(made, behind);
   rooms.set(facade, behind);
   painted.set(facade, made);
   return made;
@@ -160,8 +160,12 @@ export function CityTowers({
   );
   const name = skyFor(hour);
   const sky = useSkyTexture(name);
-  const city = useCityReflection(sky, night > 0.5);
-  const mirror = city ?? sky;
+  /*
+   * Until it is taken, behind the loading card, the glass has the street's own
+   * light like everything else. The panorama itself is another size, and a
+   * mirror of another size is every tower's shader built a second time.
+   */
+  const mirror = useCityReflection(sky, night > 0.5);
   const glow = useMemo(
     () => new MeshBasicMaterial({ color: new Color('#ffffff'), vertexColors: true }),
     [],

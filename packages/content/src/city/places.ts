@@ -264,7 +264,7 @@ export const SHOP_LOTS = {
   grocer: { x: -14.5, z: 0, width: 11.3, depth: 10.3 },
   clothingStall: { x: -41.2, z: 11.5, width: 8.8, depth: 10.3 },
   hardwareStall: { x: 14.5, z: 0, width: 11.3, depth: 10.3 },
-  showroom: { x: 45.3, z: -11.5, width: 19.3, depth: 10.3 },
+  showroom: { x: 43, z: -11.5, width: 19.3, depth: 10.3 },
   dealer: { x: 47.5, z: 0, width: 11.3, depth: 10.3 },
 } as const;
 
@@ -280,7 +280,7 @@ export const SHOP_LOTS = {
  * place drift apart again.
  */
 export const HOME_LOT = { x: -18.3, z: 11.5, width: 17.9, depth: 10.3 } as const;
-export const MARKET_LOT = { x: 43.9, z: 11.5, width: 23.3, depth: 10.3 } as const;
+export const MARKET_LOT = { x: 41, z: 11.5, width: 23.3, depth: 10.3 } as const;
 
 /**
  * The rest of the city, and the next city.

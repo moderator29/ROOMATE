@@ -409,7 +409,7 @@ export const CROWD = {
    * at the rush rather than all day. The furthest are the welded far
    * figure (`CITY_CROWD_LITE`), so the triangles stay about where they were.
    */
-  population: 450,
+  population: 490,
   /**
    * The three tiers, by metres from the player. Near is a handful of people
    * with a mind; middle is everyone you can make out, walking their routine;

@@ -467,7 +467,7 @@ function CrowdDrawn({
         for (const other of people) {
           if (other.id === person.id) continue;
           /* A resident's raccoon is theirs while the player is anywhere near them. */
-          const own = residentModel(other.id, playerModel);
+          const own = residentModel(other.id);
           if (
             own !== null &&
             Math.hypot(other.x - viewer.x, other.z - viewer.z) <= RESIDENT_ROOM.ownFaceM
@@ -485,7 +485,7 @@ function CrowdDrawn({
           phase: hashUnit(person.id) * CROWD_LOD.walkFrames,
           model:
             castRef?.current.get(person.id) ??
-            residentModel(person.id, playerModel) ??
+            residentModel(person.id) ??
             castAvoiding(person.id, roles.get(person.id), nearby),
           at: { x: person.x, z: person.z },
         };

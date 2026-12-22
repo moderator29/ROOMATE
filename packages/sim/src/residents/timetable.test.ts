@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
+  CHARACTERS,
   CLOCK,
   CORNER_SHOP,
   CROWD_MODEL_IDS,
+  FLATMATES,
   GROCER,
   HOME_BUILDING,
   RESIDENTS,
@@ -12,6 +14,8 @@ import {
   RESIDENT_SPOTS,
   RESIDENT_TRAVEL,
   SEED_PLACES,
+  getCharacter,
+  residentName,
 } from '@roomate/content';
 import { createClock } from '../clock/clock.js';
 import {
@@ -37,7 +41,7 @@ describe('the residents, every five minutes of the week', () => {
   it('gives each of them seven whole days', () => {
     for (const resident of RESIDENTS) {
       const days = resident.week.flatMap((day) => [...day.days]).sort();
-      expect(days, resident.name).toEqual([0, 1, 2, 3, 4, 5, 6]);
+      expect(days, residentName(resident)).toEqual([0, 1, 2, 3, 4, 5, 6]);
     }
   });
 
@@ -54,7 +58,7 @@ describe('the residents, every five minutes of the week', () => {
           !placeOpenAt(now.stop.spot.place, minute)
         )
           faults.add(
-            `${resident.name} at ${now.stop.spot.id}, shut, ${said(minute - (minute % 60))}`,
+            `${residentName(resident)} at ${now.stop.spot.id}, shut, ${said(minute - (minute % 60))}`,
           );
       }
     });
@@ -70,7 +74,7 @@ describe('the residents, every five minutes of the week', () => {
         const gap = (((stop.from - before.from) % WEEK) + WEEK) % WEEK;
         expect(
           gap - stop.leg,
-          `${resident.name}, ${before.spot.id} to ${stop.spot.id} at ${said(stop.from)}: ${String(gap)} for ${String(stop.leg)}`,
+          `${residentName(resident)}, ${before.spot.id} to ${stop.spot.id} at ${said(stop.from)}: ${String(gap)} for ${String(stop.leg)}`,
         ).toBeGreaterThanOrEqual(RESIDENT_TRAVEL.leastStayMinutes);
       });
     }
@@ -83,7 +87,7 @@ describe('the residents, every five minutes of the week', () => {
       for (const resident of RESIDENTS) {
         const now = whereAtWeekMinute(resident, minute);
         if (now.kind !== 'at') continue;
-        at.set(now.stop.spot.id, [...(at.get(now.stop.spot.id) ?? []), resident.name]);
+        at.set(now.stop.spot.id, [...(at.get(now.stop.spot.id) ?? []), residentName(resident)]);
       }
       for (const spot of RESIDENT_SPOTS) {
         const names = at.get(spot.id) ?? [];
@@ -102,7 +106,7 @@ describe('the residents, every five minutes of the week', () => {
       for (const resident of RESIDENTS) {
         const now = whereAtWeekMinute(resident, minute);
         if (now.kind === 'at' && !now.stop.spot.indoors && now.stop.spot.lit !== true)
-          faults.add(`${resident.name} at ${now.stop.spot.id}, ${said(minute)}`);
+          faults.add(`${residentName(resident)} at ${now.stop.spot.id}, ${said(minute)}`);
       }
     });
     expect([...faults].slice(0, 12)).toEqual([]);
@@ -111,7 +115,7 @@ describe('the residents, every five minutes of the week', () => {
   it('never has anybody talking to somebody who is not there for long', () => {
     for (const resident of RESIDENTS) {
       for (const stop of weekOf(resident)) {
-        expect(stop.with !== null, `${resident.name} at ${stop.spot.id}`).toBe(
+        expect(stop.with !== null, `${residentName(resident)} at ${stop.spot.id}`).toBe(
           stop.doing === 'chat',
         );
         if (stop.with === null) continue;
@@ -119,7 +123,9 @@ describe('the residents, every five minutes of the week', () => {
         expect(other).toBeDefined();
         if (other === undefined) continue;
         const theirs = whereAtWeekMinute(other, stop.from + 1);
-        expect(theirs.kind === 'at' && theirs.stop.with, `${resident.name}`).toBe(resident.id);
+        expect(theirs.kind === 'at' && theirs.stop.with, `${residentName(resident)}`).toBe(
+          resident.id,
+        );
         /* At one spot, or across one table. */
         const near = theirs.kind === 'at' ? theirs.stop.spot.near : { x: 1e9, z: 0 };
         expect(Math.hypot(near.x - stop.spot.near.x, near.z - stop.spot.near.z)).toBeLessThan(1.5);
@@ -140,14 +146,34 @@ describe('the residents, every five minutes of the week', () => {
 });
 
 describe('who they are', () => {
-  it('draws each as a raccoon nobody else on the list is', () => {
-    const models = RESIDENTS.map((resident) => resident.model);
-    expect(new Set(models).size).toBe(models.length);
+  it('calls each by the approved name in characters.ts, and nothing else', () => {
     for (const resident of RESIDENTS) {
-      expect(CROWD_MODEL_IDS).toContain(resident.model);
-      expect(CROWD_MODEL_IDS).toContain(resident.understudy);
-      expect(resident.understudy).not.toBe(resident.model);
+      expect(residentName(resident)).toBe(getCharacter(resident.id).name);
+      expect(Object.keys(resident), resident.id).not.toContain('name');
     }
+    const names = new Set(CHARACTERS.map((character) => character.name));
+    const places = [...new Set(RESIDENT_SPOTS.map((spot) => spot.place))];
+    for (let hour = 0; hour < 24 * 7; hour += 1) {
+      const clock = createClock(1 + Math.floor(hour / 24), hour % 24);
+      for (const person of places.flatMap((place) => residentsAt(place, clock)))
+        if (RESIDENTS.some((one) => one.id === person.id)) expect(names).toContain(person.name);
+    }
+  });
+
+  it('has nobody from 3B among them, and nobody twice', () => {
+    const flat = new Set<string>(FLATMATES.map((mate) => mate.id));
+    expect(flat.size).toBeGreaterThanOrEqual(3);
+    const ids = RESIDENTS.map((resident) => resident.id);
+    expect(ids.filter((id) => flat.has(id))).toEqual([]);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const id of ids) expect(CROWD_MODEL_IDS).toContain(id);
+  });
+
+  it('never puts the raccoon the player is anywhere on the map', () => {
+    const friday = createClock(1, 13);
+    expect(residentsAt(GROCER, friday, 'caretaker').map((one) => one.id)).not.toContain(
+      'caretaker',
+    );
   });
 
   it('keeps every line to twelve words', () => {
@@ -170,7 +196,9 @@ describe('who is at a place', () => {
   it('names the people outside the grocer at one on a Friday, and the keeper of an open shop', () => {
     const friday = createClock(1, 13);
     const names = residentsAt(GROCER, friday).map((person) => person.name);
-    expect(names).toEqual(expect.arrayContaining(['Basil', 'Hetty', 'Barnaby']));
+    expect(names).toEqual(
+      expect.arrayContaining(['The Caretaker', 'The Banker', 'The Server', 'The Shopkeeper']),
+    );
     expect(residentsAt(CORNER_SHOP, friday).map((person) => person.name)).toContain('Mirek');
   });
 

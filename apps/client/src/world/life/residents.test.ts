@@ -50,6 +50,27 @@ describe('residents on Market Row', () => {
     expect(CAST.walkers).toHaveLength(RESIDENTS.length);
   });
 
+  it('follows a shop that moves, and never settles for the one next door', () => {
+    /* The Market Hall as the street plan is about to have it: 2.87 m west, its stalls with it. */
+    const moved = {
+      ...GROUND,
+      stations: GROUND.stations.map((station) =>
+        /market-hall|^stall-/.test(station.id) ? { ...station, x: station.x - 2.87 } : station,
+      ),
+    };
+    const after = createResidentCast(moved);
+    for (const id of ['in-hall', 'hall-coffee', 'hall-produce'])
+      expect((after.stations.get(id)?.x ?? 0) - (CAST.stations.get(id)?.x ?? 0), id).toBeCloseTo(
+        -2.87,
+      );
+    /* And where the timetable thinks a spot is, for the walks' minutes, is where it is. */
+    for (const spot of RESIDENT_SPOTS) {
+      const at = CAST.stations.get(spot.id);
+      if (at === undefined) continue;
+      expect(Math.hypot(at.x - spot.near.x, at.z - spot.near.z), spot.id).toBeLessThan(4);
+    }
+  });
+
   it('gives everybody who sits a seat that is drawn', () => {
     for (const walker of CAST.walkers)
       for (const stop of weekOf(walker.def)) {
@@ -99,7 +120,7 @@ describe('residents on Market Row', () => {
         const pace = (walk.length / walk.minutes) * (60 / CLOCK.secondsPerSimHour);
         if (pace > CROWD_MOTION.maxPaceMetresPerSecond || walk.path.length < 2)
           faults.push(
-            `${walker.def.name} ${before.spot.id} to ${stop.spot.id}: ${walk.length.toFixed(0)} m at ${pace.toFixed(2)}`,
+            `${walker.def.id} ${before.spot.id} to ${stop.spot.id}: ${walk.length.toFixed(0)} m at ${pace.toFixed(2)}`,
           );
       });
     }
@@ -114,7 +135,7 @@ describe('residents on Market Row', () => {
         const now = whereIs(walker.def, clock);
         const drawn = out.get(`${RESIDENT_PREFIX}${walker.def.id}`);
         if (now.kind === 'on-the-way') continue;
-        expect(drawn !== undefined, `${walker.def.name} at ${now.stop.spot.id}`).toBe(
+        expect(drawn !== undefined, `${walker.def.id} at ${now.stop.spot.id}`).toBe(
           !now.stop.spot.indoors,
         );
         if (drawn === undefined) continue;
@@ -153,7 +174,7 @@ describe('residents on Market Row', () => {
       state = stepped.state;
       const ids = stepped.snapshot.people.map((person) => person.id);
       expect(new Set(ids).size).toBe(ids.length);
-      expect(ids).toEqual(expect.arrayContaining(['resident-basil', 'resident-hetty']));
+      expect(ids).toEqual(expect.arrayContaining(['resident-caretaker', 'resident-server']));
     }
   });
 
@@ -176,5 +197,12 @@ describe('residents on Market Row', () => {
         Math.hypot(person.x + 7, person.z) < 7,
     );
     expect(loitering.map((person) => person.id)).toEqual([]);
+  });
+
+  it('keeps the raccoon the player is off the street', () => {
+    const clock = createClock(1, 13);
+    const state = createCrowd(MARKET_ROW.seed, GROUND, clock, CROWD.population, {}, 'caretaker');
+    expect(state.residents.walkers.map((walker) => walker.def.id)).not.toContain('caretaker');
+    expect(state.residents.walkers).toHaveLength(RESIDENTS.length - 1);
   });
 });

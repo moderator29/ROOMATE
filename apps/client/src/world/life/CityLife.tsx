@@ -64,6 +64,7 @@ import { MARKET_ROW_LAYOUT } from '../marketRowLayout.ts';
 import { marketRowFrontage } from '../marketRowSolid.ts';
 import { useCrowdLite } from './useCrowdLite.ts';
 import { createFootsteps } from './playerOnFoot.ts';
+import { useProfile } from '../../state/profile.ts';
 import { useDriving } from '../../state/driving.ts';
 import { readResidentMemory, writeResidentMemory } from '../../state/residentMemory.ts';
 
@@ -166,6 +167,7 @@ export function CityLife({
       ),
     [layout, market, crossings],
   );
+  const playerIs = useProfile((state) => state.characterId);
   const start = useMemo<SimClock>(() => createClock(day, hours), [day, hours]);
   /*
    * Planned once a street, not once a render: everybody's whole day is a
@@ -173,8 +175,9 @@ export function CityLife({
    * again, and dropped, each time the lamps or the sky moved on.
    */
   const opening = useMemo(
-    () => createCrowd(layout.def.seed, ground, start, CROWD.population, readResidentMemory()),
-    [layout.def.seed, ground, start],
+    () =>
+      createCrowd(layout.def.seed, ground, start, CROWD.population, readResidentMemory(), playerIs),
+    [layout.def.seed, ground, start, playerIs],
   );
   const crowd = useRef(opening);
   const footsteps = useMemo(() => createFootsteps(), []);
@@ -264,7 +267,7 @@ export function CityLife({
             Math.hypot(spot.x - viewerRef.current.x, spot.z - viewerRef.current.z) <
             RESIDENT_ROOM.nearM,
         ).length,
-      quiet: residentSpots.current,
+      quiet: residents.filter((person) => person.resident?.doing !== 'walk'),
       weather: stepped.snapshot.weather,
       snow: snowCrew,
       wet: isWetWeather(stepped.snapshot.weather.id),

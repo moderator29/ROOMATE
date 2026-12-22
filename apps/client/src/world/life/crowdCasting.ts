@@ -132,18 +132,10 @@ export function castAvoiding(
   return first;
 }
 
-/**
- * The one raccoon a resident is, or null for anybody else. Never the
- * player's own: their understudy plays them then.
- */
-export function residentModel(
-  personId: string,
-  playerModel: CrowdModelId | null,
-): CrowdModelId | null {
+/** The raccoon a resident is, themselves and nobody else; null for anybody who is not one. */
+export function residentModel(personId: string): CrowdModelId | null {
   if (!personId.startsWith(RESIDENT_PREFIX)) return null;
-  const def = residentById(personId.slice(RESIDENT_PREFIX.length));
-  if (def === undefined) return null;
-  return def.model === playerModel ? def.understudy : def.model;
+  return residentById(personId.slice(RESIDENT_PREFIX.length))?.id ?? null;
 }
 
 /** The model's place in the far flipbook, which is laid out in content's order. */

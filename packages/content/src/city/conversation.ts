@@ -17,6 +17,8 @@ export const CONVERSATION = {
   thirdChance: 0.45,
   /** How far apart they stand: the ring's radius by group size, metres. */
   ringM: { pair: 0.52, three: 0.66 },
+  /** Nobody starts a conversation this close to one already going, metres. */
+  apartM: 5,
   /** How much more a near-tier person wants a chat than the need alone says. */
   pull: 1.6,
   /** Seconds one speaker holds the floor, shortest and longest. */

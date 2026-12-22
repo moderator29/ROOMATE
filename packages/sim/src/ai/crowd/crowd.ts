@@ -36,6 +36,7 @@ import {
   WORKWEAR,
   getPersonality,
   getWeather,
+  RESIDENTS,
   RESIDENT_ROOM,
   residentById,
   type PauseReason,
@@ -80,6 +81,7 @@ import { assignPosts, stationArrival, waitArrival, type Arrival, type CrowdPost 
 import { clearOfCast, clearOfVehicles, type CrowdCastSpot, type CrowdVehicle } from './vehicles.js';
 import type { Pastime } from './pastime.js';
 import {
+  cornerKeeper,
   createResidentCast,
   residentsOut,
   withReaction,
@@ -287,15 +289,21 @@ export function createCrowd(
   clock: SimClock,
   population: number = CROWD.population,
   memory: ResidentMemory = {},
+  /** The raccoon the player is: nobody meets themselves out on the street. */
+  playerIs: string | null = null,
 ): CrowdState {
-  const residents = createResidentCast(ground);
+  const residents = createResidentCast(
+    ground,
+    RESIDENTS.filter((resident) => resident.id !== playerIs),
+  );
   /* The residents are some of the population, not more of it. */
   const citizens = makeCitizens(seed, ground, population - residents.walkers.length);
+  const mayWalk = cornerKeeper(residents);
   return {
     seed,
     ground,
     citizens,
-    plans: citizens.map((citizen) => buildDayPlan(citizen, ground)),
+    plans: citizens.map((citizen) => buildDayPlan(citizen, ground, mayWalk)),
     weather: weatherOnDay(seed, clock.day),
     weatherDay: clock.day,
     tiers: {},
@@ -464,7 +472,13 @@ function chooseFor(
     other.id !== mind.id &&
     other.activity === 'walking' &&
     Math.hypot(other.x - mind.x, other.z - mind.z) <= CROWD.talk.metres;
-  const partner = neighbours.find(free);
+  /* A chat has room round it: two of them side by side read as one knot of strangers. */
+  const crowded = neighbours.some(
+    (other) =>
+      other.activity === 'talking' &&
+      Math.hypot(other.x - mind.x, other.z - mind.z) < CONVERSATION.apartM,
+  );
+  const partner = crowded ? undefined : neighbours.find(free);
   const third =
     partner === undefined || CONVERSATION.groupMax < 3
       ? undefined

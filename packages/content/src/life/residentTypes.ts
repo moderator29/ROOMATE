@@ -1,8 +1,8 @@
 /**
  * The shapes a resident is written in.
  *
- * A resident is one of the people who live round Market Row: a name, a job,
- * a temper, and somewhere to be at every hour of the week. They are not an
+ * A resident is one of the approved raccoons, out living round Market Row: a
+ * job, a temper, and somewhere to be at every hour of the week. They are not an
  * addition to the street crowd (`city/crowd.ts`); they take places in it.
  * The rules that read these shapes are pure and live in
  * `packages/sim/src/residents`.
@@ -11,6 +11,7 @@
  * rota's (`WORK_WEEK`): Monday is 0 and move-in day is a Friday.
  */
 
+import type { CharacterId } from '../characters.js';
 import type { CrowdModelId, StopKind } from '../city/crowd.js';
 import type { Weekday } from '../nightlife/types.js';
 import type { PersonalityId } from '../personalities.js';
@@ -59,8 +60,16 @@ export interface ResidentSpotDef {
   readonly indoors: boolean;
   /** In another district: they walk to this stop and ride. */
   readonly away?: true;
-  /** District metres, near the thing it hangs off. */
+  /**
+   * District metres, near the thing it hangs off: measured from the shop's own
+   * lot wherever it is a shop's, so it moves when the shop does.
+   */
   readonly near: { readonly x: number; readonly z: number };
+  /**
+   * The very station it hangs off, by id, for anything a building owns: its
+   * door, its window, its stall. Left out, the nearest of the kind `by` is.
+   */
+  readonly on?: string;
   /** The kind of station it hangs off; null for the bare point itself. */
   readonly by: StopKind | null;
   /** Metres along the frontage from it, and out from the wall. */
@@ -106,18 +115,13 @@ export interface ResidentLines {
 }
 
 export interface ResidentDef {
-  readonly id: string;
-  /** One word, or a title and one word. It goes on a chip and a place card. */
-  readonly name: string;
+  /** The approved raccoon this is. Their name is that raccoon's (`residentName`). */
+  readonly id: CrowdModelId & CharacterId;
   /** Four words at most. */
   readonly job: string;
   /** Twelve words at most: what the neighbours would say. */
   readonly known: string;
   readonly personality: PersonalityId;
-  /** The approved raccoon that plays them, at its own size and colours. */
-  readonly model: CrowdModelId;
-  /** Who plays them when the player is that raccoon. */
-  readonly understudy: CrowdModelId;
   readonly lines: ResidentLines;
   readonly week: readonly ResidentDay[];
 }

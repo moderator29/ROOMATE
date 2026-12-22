@@ -88,7 +88,22 @@ export interface RoutineSpan {
    * straight division it replaced.
    */
   readonly walk: WalkPlan;
+  /** Every way there goes through somebody's corner: they keep in for this one (`WalkKeeper`). */
+  readonly keptIn: boolean;
 }
+
+/**
+ * Whether a walk may be taken: false where it would go through a resident's
+ * corner while they are in it (`residents.ts`). Asked once, as the day is
+ * planned, so nobody is ever taken off the street in front of the player.
+ */
+export type WalkKeeper = (
+  citizen: Citizen,
+  path: readonly Point[],
+  length: number,
+  leaveMinute: number,
+  minutes: number,
+) => boolean;
 
 export interface DayPlan {
   readonly citizenId: string;
@@ -149,7 +164,7 @@ function slackFor(citizen: Citizen, index: number): number {
   return maxShare * nextRandom(roll.state).value;
 }
 
-export function buildDayPlan(citizen: Citizen, ground: CrowdGround): DayPlan {
+export function buildDayPlan(citizen: Citizen, ground: CrowdGround, mayWalk?: WalkKeeper): DayPlan {
   /*
    * The role's hours, moved by this person's own lateness and then by a few
    * minutes per stop. Re-sorted afterwards, because a stop nudged past the
@@ -172,8 +187,6 @@ export function buildDayPlan(citizen: Citizen, ground: CrowdGround): DayPlan {
     const to = citizen.stops[stop.at];
     const arriveMinute = wrap(stop.fromHour * 60);
     const previousArrive = wrap(previous.fromHour * 60);
-    const path = routeBetween(ground, from, to, routeVariationFor(citizen.id, index));
-    const length = pathLength(path);
     const gap = forward(previousArrive, arriveMinute);
     /*
      * The walk takes the time it needs. What it may not do is eat the whole
@@ -181,21 +194,48 @@ export function buildDayPlan(citizen: Citizen, ground: CrowdGround): DayPlan {
      * kept at the far end and the walk gets the rest.
      */
     const { stayMinutes } = CROWD_MOTION.walkWindow;
-    const bare = length / speed;
-    /*
-     * Somebody with a long way to go does not hang about at the stop behind
-     * them: when the route will not fit in the gap less a stay, the stay is
-     * what gives. Only a route that will not fit in the *whole* gap is one
-     * nobody walks, and `isOutdoors` keeps those off the street.
-     */
-    const most = Math.max(0.5, bare > gap - stayMinutes ? gap : gap - stayMinutes);
-    const walkMinutes = Math.max(0.5, Math.min(bare * (1 + slackFor(citizen, index)), most));
+    const usual = routeVariationFor(citizen.id, index);
+    const lay = (variation: RouteVariation) => {
+      const path = routeBetween(ground, from, to, variation);
+      const length = pathLength(path);
+      const bare = length / speed;
+      /*
+       * Somebody with a long way to go does not hang about at the stop behind
+       * them: when the route will not fit in the gap less a stay, the stay is
+       * what gives. Only a route that will not fit in the *whole* gap is one
+       * nobody walks, and `isOutdoors` keeps those off the street.
+       */
+      const most = Math.max(0.5, bare > gap - stayMinutes ? gap : gap - stayMinutes);
+      const walkMinutes = Math.max(0.5, Math.min(bare * (1 + slackFor(citizen, index)), most));
+      const leaveMinute = wrap(arriveMinute - walkMinutes);
+      return { path, length, walkMinutes, leaveMinute };
+    };
+    let laid = lay(usual);
+    let keptIn =
+      mayWalk !== undefined &&
+      !mayWalk(citizen, laid.path, laid.length, laid.leaveMinute, laid.walkMinutes);
+    /* Another zebra, or the other way round the block, before giving the walk up. */
+    for (let other = 1; keptIn && other <= usual.crossingChoices; other += 1) {
+      const tried = lay({
+        ...usual,
+        crossing: usual.crossing + other,
+        longWay: other === usual.crossingChoices ? !usual.longWay : usual.longWay,
+      });
+      if (
+        mayWalk?.(citizen, tried.path, tried.length, tried.leaveMinute, tried.walkMinutes) !== true
+      )
+        continue;
+      laid = tried;
+      keptIn = false;
+    }
+    const { path, length, walkMinutes, leaveMinute } = laid;
 
     spans.push({
       index,
       to,
       kind: stop.at,
-      leaveMinute: wrap(arriveMinute - walkMinutes),
+      leaveMinute,
+      keptIn,
       arriveMinute,
       walk: planWalk(citizen.id, index, path, length, walkMinutes),
       // Filled in below: a stay ends when the next walk begins, not when the
@@ -387,6 +427,7 @@ export function poseAt(citizen: Citizen, plan: DayPlan, clock: SimClock): Routin
       centre: { x: home.x, z: home.z },
       radius: 3,
       walk: emptyWalkPlan(),
+      keptIn: false,
     };
     return {
       x: home.x,
@@ -436,7 +477,7 @@ export function isOutdoors(
    * they are indoors for it, and on the pavement again at the stop. Better
    * a person who was not out than a person who slid.
    */
-  if (walking && span.pace > CROWD_MOTION.maxPaceMetresPerSecond) return false;
+  if (walking && (span.keptIn || span.pace > CROWD_MOTION.maxPaceMetresPerSecond)) return false;
   const hour = walking
     ? clockHour({ day: clock.day, minuteOfDay: wrap(span.leaveMinute) })
     : clockHour(clock);

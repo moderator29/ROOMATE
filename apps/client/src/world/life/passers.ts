@@ -103,6 +103,8 @@ interface Group {
   pace: number;
   size: number;
   lane: number;
+  /** The lane as drawn: eases to `lane` when a group turns back. */
+  drawnLane: number;
   /** Seconds left at a window, or 0 while walking. */
   stopped: number;
   /** Not out this hour: kept, unseen, until it comes back. */
@@ -307,6 +309,7 @@ export function createPassers(
           ? 2
           : 3;
     group.lane = group.dir * P.laneM + (roll() - 0.5) * 2 * P.laneJitterM;
+    group.drawnLane = group.lane;
     /* While out, `stopped` counts down to asking again. */
     group.stopped = group.out ? P.outSeconds : 0;
     group.cross = null;
@@ -362,7 +365,7 @@ export function createPassers(
     const [from, to] = group.dir > 0 ? [before, group.s] : [group.s, before];
     const span = mod(to - from);
     for (const kerb of kerbs) {
-      if (mod(kerb.s - from) > span || isQuiet(kerb.near)) continue;
+      if (mod(kerb.s - from) > span || isQuiet(kerb.near) || isQuiet(kerb.far)) continue;
       if (roll() >= X.chance) return;
       along(ring, group.s, at);
       group.cross = {
@@ -415,6 +418,7 @@ export function createPassers(
       group.s = kerb.farS;
       group.dir = roll() < 0.5 ? 1 : -1;
       group.lane = group.dir * P.laneM + (roll() - 0.5) * 2 * P.laneJitterM;
+      group.drawnLane = group.lane;
       group.cross = null;
     }
   };
@@ -516,6 +520,7 @@ export function createPassers(
             pace: 1,
             size: 1,
             lane: 0,
+            drawnLane: 0,
             stopped: 0,
             out: false,
             visit: 0,
@@ -529,6 +534,13 @@ export function createPassers(
       }
       people.length = 0;
       live.clear();
+      let through = 0;
+      for (const group of groups) {
+        const ring = rings[group.ring];
+        if (group.out || ring === undefined || quiet.length === 0) continue;
+        along(ring, group.s, at);
+        if (isQuiet(at)) through += 1;
+      }
       groups.forEach((group, g) => {
         const ring = rings[group.ring];
         if (ring === undefined) return;
@@ -553,6 +565,17 @@ export function createPassers(
         } else {
           const before = group.s;
           group.s += group.dir * group.pace * dt;
+          const was = isQuiet(at);
+          along(ring, group.s, at);
+          if (!was && isQuiet(at) && (through > 0 || group.size > RESIDENT_ROOM.throughSize)) {
+            /* Somebody is walking through already: they think better of it. */
+            group.dir = group.dir > 0 ? -1 : 1;
+            group.lane = -group.lane;
+            group.s = before;
+          }
+          const over = group.lane - group.drawnLane;
+          const step = RESIDENT_ROOM.changeSideMps * dt;
+          group.drawnLane += Math.min(step, Math.max(-step, over));
           if (!group.gritter && !raining && roll() < P.windowPerSecond * dt && !isQuiet(at)) {
             group.stopped =
               P.windowSeconds.min + (P.windowSeconds.max - P.windowSeconds.min) * roll();
@@ -581,7 +604,7 @@ export function createPassers(
           const id = ids[m] ?? '';
           const side = group.size === 1 ? 0 : m === 2 ? 0 : m === 0 ? -0.5 : 0.5;
           const back = m === 2 ? P.behindM : 0;
-          let lateral = group.lane + side * P.besideM;
+          let lateral = group.drawnLane + side * P.besideM;
           if (raining && !group.gritter) {
             lateral = inward * P.rainInM + group.lane * P.rainLaneShare + side * P.besideM;
           }

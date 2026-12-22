@@ -53,17 +53,17 @@ const standing = (x: number, z: number): PlayerOnFoot => ({ x, z, speed: 0, head
 
 describe('being noticed', () => {
   it('looks up, then says hello once, and not again that afternoon', () => {
-    const people = [person('dot')];
+    const people = [person('influencer')];
     const first = run(createReactions(), people, () => standing(0, 3), 6);
-    expect(first.seen['dot']).toEqual(['notice', 'wave']);
-    expect(first.state.memory['dot']?.hellos).toBe(1);
+    expect(first.seen['influencer']).toEqual(['notice', 'wave']);
+    expect(first.state.memory['influencer']?.hellos).toBe(1);
     const again = run(first.state, people, () => standing(0, 3), 20, 1030);
-    expect(again.seen['dot']).toEqual([]);
+    expect(again.seen['influencer']).toEqual([]);
   });
 
   it('knows you by the third visit', () => {
-    const def = residentById('dot');
-    const people = [person('dot')];
+    const def = residentById('influencer');
+    const people = [person('influencer')];
     let state = createReactions();
     const said: string[] = [];
     for (let visit = 0; visit < 3; visit += 1) {
@@ -78,17 +78,21 @@ describe('being noticed', () => {
   it('does not wake a sleeper by walking past, and is not seen from behind', () => {
     const asleep = run(
       createReactions(),
-      [person('nico', { doing: 'nap', seated: true })],
+      [person('student', { doing: 'nap', seated: true })],
       () => standing(0, 2),
       5,
     );
-    expect(asleep.seen['nico']).toEqual([]);
-    const behind = run(createReactions(), [person('dot')], () => standing(0, -3), 5);
-    expect(behind.seen['dot']).toEqual([]);
+    expect(asleep.seen['student']).toEqual([]);
+    const behind = run(createReactions(), [person('influencer')], () => standing(0, -3), 5);
+    expect(behind.seen['influencer']).toEqual([]);
   });
 
   it('gives one hello at a time', () => {
-    const people = [person('dot'), person('gil', { x: 1.5 }), person('rufus', { x: -1.5 })];
+    const people = [
+      person('influencer'),
+      person('meterreader', { x: 1.5 }),
+      person('rider', { x: -1.5 }),
+    ];
     let state = createReactions();
     for (let t = 0; t < 20; t += DT) {
       const step = stepReactions(state, { dt: DT, minute: 1000, player: standing(0, 3), people });
@@ -110,39 +114,43 @@ describe('mischief', () => {
   });
 
   it('jumps, objects, turns heads near by, and is remembered', () => {
-    const people = [person('barnaby'), person('hetty', { x: 3 }), person('gil', { x: 30 })];
+    const people = [
+      person('shopkeeper'),
+      person('server', { x: 3 }),
+      person('meterreader', { x: 30 }),
+    ];
     const hit = run(createReactions(), people, runInto, 3);
-    expect(hit.seen['barnaby']).toEqual(expect.arrayContaining(['startle', 'object']));
-    expect(hit.seen['hetty']).toContain('witness');
-    expect(hit.seen['gil']).toEqual([]);
-    expect(holdsGrudge(hit.state.memory['barnaby'], 1000)).toBe(true);
+    expect(hit.seen['shopkeeper']).toEqual(expect.arrayContaining(['startle', 'object']));
+    expect(hit.seen['server']).toContain('witness');
+    expect(hit.seen['meterreader']).toEqual([]);
+    expect(holdsGrudge(hit.state.memory['shopkeeper'], 1000)).toBe(true);
     /* The next day: no wave, and a line that says why. */
     const next = run(
       { ...hit.state, people: {} },
-      [person('barnaby')],
+      [person('shopkeeper')],
       () => standing(0, 3),
       6,
       2440,
     );
-    expect(next.seen['barnaby']).toEqual(['notice']);
-    expect(residentById('barnaby')?.lines.wary).toContain(next.said[0]);
+    expect(next.seen['shopkeeper']).toEqual(['notice']);
+    expect(residentById('shopkeeper')?.lines.wary).toContain(next.said[0]);
     /* And forgiven after that. */
-    expect(holdsGrudge(hit.state.memory['barnaby'], 1000 + R.grudgeDays * 1440)).toBe(false);
+    expect(holdsGrudge(hit.state.memory['shopkeeper'], 1000 + R.grudgeDays * 1440)).toBe(false);
   });
 
   it('has the sweeper object to a stroll across his pile, once', () => {
-    const people = [person('basil', { doing: 'sweep' })];
+    const people = [person('caretaker', { doing: 'sweep' })];
     const over = run(
       createReactions(),
       people,
       (t) => ({ x: 1, z: 4 - t, speed: 1, heading: Math.PI }),
       9,
     );
-    expect(over.seen['basil']?.filter((one) => one === 'object')).toHaveLength(1);
+    expect(over.seen['caretaker']?.filter((one) => one === 'object')).toHaveLength(1);
   });
 
   it('steps out of the way of somebody walking straight at them, and back', () => {
-    const people = [person('dot')];
+    const people = [person('influencer')];
     const coming = (t: number): PlayerOnFoot => ({
       x: 0.1,
       z: 4 - t * 1.4,
@@ -150,10 +158,10 @@ describe('mischief', () => {
       heading: Math.PI,
     });
     const during = run(createReactions(), people, coming, 2.4);
-    const aside = during.last.get('dot')?.aside ?? { x: 0, z: 0 };
+    const aside = during.last.get('influencer')?.aside ?? { x: 0, z: 0 };
     expect(Math.abs(aside.x)).toBeGreaterThan(0.3);
     const after = run(during.state, people, (t) => coming(t + 2.4), 6);
-    const back = after.last.get('dot')?.aside ?? { x: 1, z: 1 };
+    const back = after.last.get('influencer')?.aside ?? { x: 1, z: 1 };
     expect(Math.hypot(back.x, back.z)).toBeLessThan(0.05);
   });
 });

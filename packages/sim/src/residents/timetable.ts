@@ -21,6 +21,7 @@ import {
   RESIDENT_TRAVEL,
   WORKERS,
   WORKPLACES,
+  residentName,
   venueAt,
   type ResidentDef,
   type ResidentDoing,
@@ -81,7 +82,7 @@ export function walkMinutes(from: ResidentSpotDef, to: ResidentSpotDef): number 
   const { detour, extraMetres, paceMetresPerSecond } = RESIDENT_TRAVEL;
   const blocks = Math.abs(from.near.x - to.near.x) + Math.abs(from.near.z - to.near.z);
   /* The next thing along the same wall is a few steps, not a journey. */
-  const metres = blocks < 4 ? 4 : blocks * detour + extraMetres;
+  const metres = blocks < 4 ? 14 : blocks * detour + extraMetres;
   return (metres / paceMetresPerSecond) * (60 / CLOCK.secondsPerSimHour);
 }
 
@@ -143,7 +144,7 @@ export function whereAtWeekMinute(resident: ResidentDef, minute: number): Wherea
   const stop = week[at];
   const next = week[(at + 1) % week.length];
   if (stop === undefined || next === undefined) {
-    throw new Error(`${resident.name} has nowhere to be.`);
+    throw new Error(`${residentName(resident)} has nowhere to be.`);
   }
   const since = wrap(now - stop.from, WEEK);
   const stay = wrap(next.from - stop.from, WEEK) || WEEK;
@@ -184,21 +185,27 @@ export interface PersonHere {
 /**
  * Who is at a place at this moment: the residents whose hour it is and the
  * staff on shift, residents first. Nobody at home is listed: where somebody
- * sleeps is not a thing to put on a map.
+ * sleeps is not a thing to put on a map. Nor is the raccoon the player is,
+ * when `playerIs` says: they are wherever the player is.
  */
-export function residentsAt(placeId: string, clock: SimClock): readonly PersonHere[] {
+export function residentsAt(
+  placeId: string,
+  clock: SimClock,
+  playerIs: string | null = null,
+): readonly PersonHere[] {
   const here: PersonHere[] = [];
   const minute = weekMinute(clock);
   for (const resident of RESIDENTS) {
+    if (resident.id === playerIs) continue;
     const now = whereAtWeekMinute(resident, minute);
     if (now.kind !== 'at' || now.stop.spot.place !== placeId || now.stop.doing === 'home') continue;
     here.push({
       id: resident.id,
-      name: resident.name,
+      name: residentName(resident),
       job: resident.job,
       doing: now.stop.doing,
       indoors: now.stop.spot.indoors,
-      model: resident.model,
+      model: resident.id,
     });
   }
   for (const workplace of WORKPLACES) {

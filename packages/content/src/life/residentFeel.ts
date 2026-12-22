@@ -190,7 +190,21 @@ export const RESIDENT_NEARER = { byM: 4, reactingByM: 9 } as const;
  * passers who are out walk through and do not stop, wait or start there; and
  * nobody new is cast as the raccoon of a resident within `ownFaceM`.
  */
-export const RESIDENT_ROOM = { nearM: 30, groupsEach: 6, quietM: 9, ownFaceM: 16 } as const;
+export const RESIDENT_ROOM = {
+  nearM: 30,
+  groupsEach: 6,
+  quietM: 9,
+  ownFaceM: 16,
+  /** The townsfolk plan their walks round a resident by this much, but for this share of them. */
+  cornerM: 5.5,
+  strollBy: 0.2,
+  /** A walk's pauses can put it this many minutes off its steady pace. */
+  slackMinutes: 6,
+  /** The biggest group of passers-by that walks through, one group at a time; the next turns back. */
+  throughSize: 2,
+  /** How fast somebody who turns back changes to the other side of the pavement, metres a second. */
+  changeSideMps: 0.6,
+} as const;
 
 /** How often a mutter shows: this many seconds long, once in each stretch. */
 export const RESIDENT_MUTTER_EVERY = { stretchS: 13, showS: 3.6 } as const;
@@ -200,12 +214,12 @@ export const RESIDENT_MUTTER_EVERY = { stretchS: 13, showS: 3.6 } as const;
  * first one's by id. Everything else on the street says `CONVERSATION.lines`.
  */
 export const RESIDENT_CHATS: Readonly<Record<string, readonly string[]>> = {
-  'barnaby+hetty': [
-    'So I said to the pigeon...',
-    'Is this about the bins?',
-    'It becomes about the bins.',
-    'I have until half past.',
-    'Now, this was before stairs.',
-    'I am writing none of this down.',
+  'server+shopkeeper': [
+    'What did you go out for?',
+    'Five things. One was milk.',
+    'And that is a kite.',
+    'It was next to the milk.',
+    'Is there any milk?',
+    'There was a smell of milk.',
   ],
 };

@@ -5,7 +5,7 @@
 
 import { AnimationMixer, Group, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { RESIDENTS } from '@roomate/content';
+import { RESIDENTS, residentName } from '@roomate/content';
 import type { ResidentShown } from '@roomate/sim';
 import { loadFile } from '../../scene/clips/posedBody.testkit.ts';
 import { resolveLifeRig } from '../../scene/motionLife.ts';
@@ -26,7 +26,7 @@ const QUIET: ResidentShown = {
 
 /** Both paws, the shoulders and the head, in the body's frame, as shares of the height to the head. */
 async function pawsOf(
-  model: (typeof RESIDENTS)[number]['model'],
+  model: (typeof RESIDENTS)[number]['id'],
   shown: ResidentShown,
 ): Promise<{ left: Vector3; right: Vector3; shoulder: Vector3; head: Vector3 }> {
   const gltf = await loadFile(nearUrl(model));
@@ -54,7 +54,7 @@ async function pawsOf(
 }
 
 describe('a resident’s arms', () => {
-  it.each(RESIDENTS.map((one) => [one.name, one.model] as const))(
+  it.each(RESIDENTS.map((one) => [residentName(one), one.id] as const))(
     '%s waves beside the ears, holds a broom in front, and objects with both paws',
     async (_, model) => {
       const wave = await pawsOf(model, {

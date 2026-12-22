@@ -12,9 +12,13 @@ import {
   GROCER,
   HARDWARE_STALL,
   HOME_BUILDING,
+  HOME_LOT,
   HOSPITAL,
+  HOSPITAL_LOT,
   MARKET_BUILDING,
+  MARKET_LOT,
   SEED_DISTRICT,
+  SHOP_LOTS,
   SHOWROOM,
   SOCIAL_VENUE,
   SQUARE_BLOCK,
@@ -22,18 +26,37 @@ import {
 import type { StopKind } from '../city/crowd.js';
 import type { ResidentSpotDef } from './residentTypes.js';
 
-type Where = Pick<ResidentSpotDef, 'along' | 'out' | 'face' | 'lit'> & { readonly holds?: number };
+type Where = Pick<ResidentSpotDef, 'along' | 'out' | 'face' | 'lit' | 'on'> & {
+  readonly holds?: number;
+};
+interface Point {
+  readonly x: number;
+  readonly z: number;
+}
+
+/** A point on or by a building, in metres from the middle of its lot. */
+function off(lot: Point, x: number, z: number): Point {
+  return { x: lot.x + x, z: lot.z + z };
+}
+
+/** From a lot's middle to the pavement a pace outside its door, on the Row and on the side street. */
+const FRONT = 7.4;
+const SIDE = 7.5;
+/** And to the café chairs against the glass there. */
+const FRONT_CHAIR = 6.3;
+const SIDE_CHAIR = 6.3;
+
+const L = SHOP_LOTS;
 
 /** Out on the pavement. */
 function street(
   id: string,
   place: string,
   by: StopKind,
-  x: number,
-  z: number,
+  near: Point,
   where: Where,
 ): ResidentSpotDef {
-  return { id, place, indoors: false, by, near: { x, z }, holds: 1, ...where };
+  return { id, place, indoors: false, by, near, holds: 1, ...where };
 }
 
 /** Through a door: they walk up to it and in, a pace past the step. */
@@ -41,17 +64,18 @@ function inside(
   id: string,
   place: string,
   by: StopKind | null,
-  x: number,
-  z: number,
+  near: Point,
   holds: number,
+  on?: string,
 ): ResidentSpotDef {
   return {
     id,
     place,
     indoors: true,
     by,
-    near: { x, z },
+    near,
     ...(by === null ? {} : { out: -1 }),
+    ...(on === undefined ? {} : { on }),
     face: 'in',
     holds,
   };
@@ -65,65 +89,123 @@ function away(id: string, place: string, holds: number): ResidentSpotDef {
     indoors: true,
     away: true,
     by: 'transport',
-    near: { x: -12, z: 19 },
+    near: CRATE_STOP,
     face: 'out',
     holds,
   };
 }
 
+/* Things of the street's own, which no shop owns: stops, benches, plain doors. */
+const CRATE_STOP: Point = { x: -12, z: 19 };
+const WORKS_STOP: Point = { x: 12, z: 19 };
+const SOUTH_BENCH: Point = { x: -24.4, z: 33.1 };
+const FLATS_WEST: Point = { x: -31.9, z: -18.9 };
+const FLATS_EAST: Point = { x: 13.9, z: -18.9 };
+const LONG_TERRACE: Point = { x: 25.4, z: -17.8 };
+
 export const RESIDENT_SPOTS: readonly ResidentSpotDef[] = [
   /* The Green Crate's corner: its step, its counter and its terrace. */
-  street('crate-step', GROCER, 'market', -7, 0, { along: 2.6, out: 0.2, face: 'left' }),
-  street('crate-counter', GROCER, 'market', -7, 0, { face: 'in', lit: true }),
-  street('crate-chair-near', GROCER, 'cafe', -8.2, -1.6, { face: 'kept' }),
-  street('crate-chair-far', GROCER, 'cafe', -8.2, -2.8, { face: 'kept' }),
-  street('crate-chair-nap', GROCER, 'cafe', -8.2, -3.7, { face: 'kept' }),
+  street('crate-step', GROCER, 'market', off(L.grocer, SIDE, 0), {
+    on: 'door-green-crate',
+    along: 2.6,
+    out: 0.2,
+    face: 'left',
+  }),
+  street('crate-counter', GROCER, 'market', off(L.grocer, SIDE, 0), {
+    on: 'door-green-crate',
+    face: 'in',
+    lit: true,
+  }),
+  street('crate-chair-near', GROCER, 'cafe', off(L.grocer, SIDE_CHAIR, -1.6), { face: 'kept' }),
+  street('crate-chair-far', GROCER, 'cafe', off(L.grocer, SIDE_CHAIR, -2.8), { face: 'kept' }),
+  street('crate-chair-nap', GROCER, 'cafe', off(L.grocer, SIDE_CHAIR, -3.7), { face: 'kept' }),
   /* The works corner, across from it. */
-  street('bucket-counter', HARDWARE_STALL, 'market', 7, 0, { face: 'in', lit: true }),
-  street('bucket-chair-near', HARDWARE_STALL, 'cafe', 8.2, -1.6, { face: 'kept' }),
-  street('bucket-chair-far', HARDWARE_STALL, 'cafe', 8.2, -3.7, { face: 'kept' }),
-  street('works-lamp', SEED_DISTRICT, 'transport', 12, 19, { along: 2, face: 'in', lit: true }),
+  street('bucket-counter', HARDWARE_STALL, 'market', off(L.hardwareStall, -SIDE, 0), {
+    on: 'door-nail-and-bucket',
+    face: 'in',
+    lit: true,
+  }),
+  street('bucket-chair-near', HARDWARE_STALL, 'cafe', off(L.hardwareStall, -SIDE_CHAIR, -1.6), {
+    face: 'kept',
+  }),
+  street('bucket-chair-far', HARDWARE_STALL, 'cafe', off(L.hardwareStall, -SIDE_CHAIR, -3.7), {
+    face: 'kept',
+  }),
+  street('works-lamp', SEED_DISTRICT, 'transport', WORKS_STOP, { along: 2, face: 'in', lit: true }),
   /* Number 14 and the parade west of it. */
-  street('fourteen-step', HOME_BUILDING, 'home', -18.3, 18.9, {
+  street('fourteen-step', HOME_BUILDING, 'home', off(HOME_LOT, 0, FRONT), {
+    on: 'door-number-14',
     along: 0.6,
     out: 0.2,
     face: 'left',
   }),
-  street('fourteen-door', HOME_BUILDING, 'home', -18.3, 18.9, {
+  street('fourteen-door', HOME_BUILDING, 'home', off(HOME_LOT, 0, FRONT), {
+    on: 'door-number-14',
     along: -3.4,
     out: 0.1,
     face: 'in',
   }),
-  street('crate-steps', SEED_DISTRICT, 'transport', -12, 19, { face: 'kept', lit: true }),
-  street('late-window', CORNER_SHOP, 'browse', -29.9, 18.6, { out: 0.3, face: 'in', lit: true }),
-  street('late-counter', CORNER_SHOP, 'market', -32.1, 18.9, { face: 'in', lit: true }),
-  street('parade-chair', SEED_DISTRICT, 'cafe', -38.4, 17.8, { face: 'kept' }),
-  street('thread-rail', CLOTHING_STALL, 'market', -41.2, 18.9, { face: 'in' }),
-  street('south-bench', SEED_DISTRICT, 'green', -24.4, 33.1, { face: 'kept' }),
+  street('crate-steps', SEED_DISTRICT, 'transport', CRATE_STOP, { face: 'kept', lit: true }),
+  street('late-window', CORNER_SHOP, 'browse', off(L.cornerShop, 2.2, FRONT), {
+    on: 'window-late-shelf-left',
+    out: 0.3,
+    face: 'in',
+    lit: true,
+  }),
+  street('late-counter', CORNER_SHOP, 'market', off(L.cornerShop, 0, FRONT), {
+    on: 'door-late-shelf',
+    face: 'in',
+    lit: true,
+  }),
+  street('parade-chair', SEED_DISTRICT, 'cafe', off(L.clothingStall, 2.8, FRONT_CHAIR), {
+    face: 'kept',
+  }),
+  street('thread-rail', CLOTHING_STALL, 'market', off(L.clothingStall, 0, FRONT), {
+    on: 'door-second-thread',
+    face: 'in',
+  }),
+  street('south-bench', SEED_DISTRICT, 'green', SOUTH_BENCH, { face: 'kept' }),
   /* The hall's end of the Row. */
-  street('hall-coffee', MARKET_BUILDING, 'market', 37.9, 18.8, { face: 'in', lit: true }),
-  street('hall-produce', MARKET_BUILDING, 'market', 31.9, 18.8, { face: 'in', lit: true }),
-  street('long-chair', SEED_DISTRICT, 'cafe', 25.4, -17.8, { face: 'kept' }),
-  street('long-window', SHOWROOM, 'browse', 47.5, -18.6, {
+  street('hall-coffee', MARKET_BUILDING, 'market', off(MARKET_LOT, -6, FRONT), {
+    on: 'stall-stall-coffee',
+    face: 'in',
+    lit: true,
+  }),
+  street('hall-produce', MARKET_BUILDING, 'market', off(MARKET_LOT, -12, FRONT), {
+    on: 'stall-stall-produce',
+    face: 'in',
+    lit: true,
+  }),
+  street('long-chair', SEED_DISTRICT, 'cafe', LONG_TERRACE, { face: 'kept' }),
+  street('long-window', SHOWROOM, 'browse', off(L.showroom, 2.2, -FRONT), {
+    on: 'window-long-room-right',
     along: -1,
     out: 0.3,
     face: 'in',
     lit: true,
   }),
   /* Fairlight Square. */
-  street('square-bench', SQUARE_BLOCK, 'green', -88, 4.2, { face: 'kept' }),
-  { ...street('square-gate', SQUARE_BLOCK, 'green', -70.2, 4, { face: 'kept' }), by: null },
+  street('square-bench', SQUARE_BLOCK, 'green', { x: -88, z: 4.2 }, { face: 'kept' }),
+  {
+    id: 'square-gate',
+    place: SQUARE_BLOCK,
+    indoors: false,
+    by: null,
+    near: { x: -70.2, z: 4 },
+    face: 'kept',
+    holds: 1,
+  },
 
   /* Behind doors. */
-  inside('in-fourteen', HOME_BUILDING, 'home', -18.3, 18.9, 6),
-  inside('in-flats-west', SEED_DISTRICT, 'home', -31.9, -18.9, 6),
-  inside('in-flats-east', SEED_DISTRICT, 'home', 13.9, -18.9, 6),
-  inside('in-late-shelf', CORNER_SHOP, 'market', -32.1, 18.9, 3),
-  inside('in-crate', GROCER, 'market', -7, 0, 3),
-  inside('in-hall', MARKET_BUILDING, 'market', 43.9, 18.9, 5),
-  inside('in-long-room', SHOWROOM, 'errand', 45.3, -18.9, 3),
-  inside('in-mend', HOSPITAL, null, -36.2, -34, 3),
-  inside('in-long-night', SOCIAL_VENUE, null, -98, 17.6, 5),
+  inside('in-fourteen', HOME_BUILDING, 'home', off(HOME_LOT, 0, FRONT), 6, 'door-number-14'),
+  inside('in-flats-west', SEED_DISTRICT, 'home', FLATS_WEST, 6),
+  inside('in-flats-east', SEED_DISTRICT, 'home', FLATS_EAST, 6),
+  inside('in-late-shelf', CORNER_SHOP, 'market', off(L.cornerShop, 0, FRONT), 3, 'door-late-shelf'),
+  inside('in-crate', GROCER, 'market', off(L.grocer, SIDE, 0), 3, 'door-green-crate'),
+  inside('in-hall', MARKET_BUILDING, 'market', off(MARKET_LOT, 0, FRONT), 5, 'door-market-hall'),
+  inside('in-long-room', SHOWROOM, 'errand', off(L.showroom, 0, -FRONT), 3, 'door-long-room'),
+  inside('in-mend', HOSPITAL, null, off(HOSPITAL_LOT, 0, 6.5), 3),
+  inside('in-long-night', SOCIAL_VENUE, null, { x: -98, z: 17.6 }, 5),
   away('at-plaza', GLASSWHARF, 5),
   away('at-forkyard', FORKYARD_PLACE, 5),
 ];

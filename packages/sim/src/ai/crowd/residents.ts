@@ -11,11 +11,13 @@
  */
 
 import {
+  CLOCK,
   CONVERSATION,
   CROWD_KINDS,
   PERSON_SCALE,
   RESIDENTS,
   RESIDENT_CHATS,
+  RESIDENT_ROOM,
   RESIDENT_SPOTS,
   type ResidentDef,
   type ResidentDoing,
@@ -44,6 +46,8 @@ import {
   type CrowdGround,
   type CrowdStation,
 } from './ground.js';
+import { createRng, nextRandom, seedFromString } from '../../core/rng.js';
+import type { WalkKeeper } from './routine.js';
 import type { Pastime } from './pastime.js';
 import type { Point } from '../navigate.js';
 
@@ -69,7 +73,7 @@ const CHAT_TURN = 0.75;
 /** The index residents are drawn under: past every citizen, short of the passers (`passers.ts`). */
 const FIRST_INDEX = 10_000;
 
-/** Fourteen people at their own size and in their own colours: nothing about them is rolled. */
+/** The approved raccoons at their own size and in their own colours: nothing about them is rolled. */
 function lookOf(): CitizenLook {
   const kind = CROWD_KINDS[0];
   if (kind === undefined) throw new Error('The crowd has no kinds.');
@@ -86,7 +90,10 @@ function lookOf(): CitizenLook {
 /** Where a spot is on this ground, or null when the thing it hangs off is not there. */
 export function residentStation(ground: CrowdGround, spot: ResidentSpotDef): CrowdStation | null {
   let base: Pick<CrowdStation, 'x' | 'z' | 'facing' | 'seatY'> | null = null;
-  if (spot.by === null) {
+  if (spot.on !== undefined) {
+    /* A shop's own door, window or stall: that one, wherever it now stands. */
+    base = ground.stations.find((station) => station.id === spot.on) ?? null;
+  } else if (spot.by === null) {
     base = { x: spot.near.x, z: spot.near.z, facing: 0 };
   } else {
     let nearest = NEAR_M;
@@ -219,6 +226,92 @@ export function residentWalk(
   };
   walker.walks.set(to.index, walk);
   return walk;
+}
+
+/** A resident's corner: where they are, and between which minutes of the day. */
+interface Corner {
+  readonly x: number;
+  readonly z: number;
+  readonly from: number;
+  readonly to: number;
+}
+
+/** Everywhere a resident stays out of doors, on any day of the week. */
+function cornersOf(cast: ResidentCast): readonly Corner[] {
+  const day = CLOCK.minutesPerDay;
+  const out = new Map<string, Corner>();
+  for (const { def } of cast.walkers) {
+    const week = weekOf(def);
+    week.forEach((stop, i) => {
+      const next = week[(i + 1) % week.length];
+      if (next === undefined || stop.spot.indoors) return;
+      const at = residentPlace(cast, def, stop);
+      const from = stop.from % day;
+      const stay = (next.from - next.leg - stop.from + day * 7) % (day * 7);
+      const corner = { x: at.x, z: at.z, from, to: Math.min(from + stay, day) };
+      out.set([at.x, at.z, corner.from, corner.to].join(), corner);
+    });
+  }
+  return [...out.values()];
+}
+
+/**
+ * Keeps the townsfolk's walks out of the residents' corners (`RESIDENT_ROOM`),
+ * but for the few who stroll by, so three people doing their own thing are
+ * seen doing it and not through a crowd.
+ *
+ * Asked of every walk of everybody's day while the street loads, so it is
+ * arithmetic on the path's own stretches: which come near a corner, and when
+ * at a steady pace. The pauses move that by minutes, hence `slackMinutes`.
+ */
+export function cornerKeeper(cast: ResidentCast): WalkKeeper {
+  const corners = cornersOf(cast);
+  const { cornerM, strollBy, slackMinutes } = RESIDENT_ROOM;
+  const strolls = new Map<string, boolean>();
+  return (citizen, path, length, leaveMinute, minutes) => {
+    let stroller = strolls.get(citizen.id);
+    if (stroller === undefined) {
+      const roll = nextRandom(createRng(seedFromString(`${citizen.id}:strolls-by`)));
+      stroller = roll.value < strollBy;
+      strolls.set(citizen.id, stroller);
+    }
+    if (stroller || length <= 0) return true;
+    let walked = 0;
+    for (let i = 1; i < path.length; i += 1) {
+      const a = path[i - 1];
+      const b = path[i];
+      if (a === undefined || b === undefined) continue;
+      const stretch = Math.hypot(b.x - a.x, b.z - a.z);
+      const at = leaveMinute + (walked / length) * minutes;
+      const until = leaveMinute + ((walked + stretch) / length) * minutes;
+      walked += stretch;
+      for (const corner of corners) {
+        if (Math.min(a.x, b.x) - cornerM > corner.x || Math.max(a.x, b.x) + cornerM < corner.x)
+          continue;
+        if (awayFrom(corner, a, b) >= cornerM) continue;
+        if (overlaps(corner, at - slackMinutes, until + slackMinutes)) return false;
+      }
+    }
+    return true;
+  };
+}
+
+/** Metres from a point to the nearest of a straight stretch. */
+function awayFrom(p: Point, a: Point, b: Point): number {
+  const dx = b.x - a.x;
+  const dz = b.z - a.z;
+  const long = dx * dx + dz * dz;
+  const k = long === 0 ? 0 : Math.min(1, Math.max(0, ((p.x - a.x) * dx + (p.z - a.z) * dz) / long));
+  return Math.hypot(a.x + dx * k - p.x, a.z + dz * k - p.z);
+}
+
+/** Whether a stretch of time and a stay share any minute of the day, past midnight or not. */
+function overlaps(corner: Corner, from: number, until: number): boolean {
+  const day = CLOCK.minutesPerDay;
+  return (
+    (from < corner.to && until > corner.from) ||
+    (from - day < corner.to && until - day > corner.from)
+  );
 }
 
 const CARRY: Readonly<Partial<Record<ResidentDoing, Pastime>>> = {

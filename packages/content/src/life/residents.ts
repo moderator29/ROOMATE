@@ -1,19 +1,23 @@
 /**
  * The residents of Market Row.
  *
- * Fourteen people, one to each raccoon the street draws, so no resident is
- * ever another's twin (`docs/team/t23/life.md` says why that is the way they
- * are told apart). The jokes are in what they do and when, and the lines
- * only name them; several come from the founder's comedy library
+ * Each is an approved raccoon being themselves: the `id` is a character's,
+ * and what they are called is read from `characters.ts` (`residentName`),
+ * never typed again. The founder's rule: the approved raccoons are never
+ * renamed. So nobody who lives in 3B is on this list, or the player would
+ * meet a flatmate's double as a stranger.
+ *
+ * The jokes are in what they do and when, and the lines only name them;
+ * several come from the founder's comedy library
  * (`docs/founder/COMEDY-LIBRARY.md`): the bargain hunter (29), the shopping
- * list (28), the free sample addict (32), the broken slipper (24), the
- * influencer (48).
+ * list (28), the influencer (48).
  *
  * Their hours are checked for the whole week in
- * `packages/world/src/district/residents.test.ts`: every spot open, every
- * walk walkable, every chat with somebody there to talk to.
+ * `packages/sim/src/residents/timetable.test.ts`, and their walks on the
+ * street as it is drawn in `apps/client/src/world/life/residents.test.ts`.
  */
 
+import { getCharacter } from '../characters.js';
 import type { ResidentDef, ResidentDoing, ResidentStop } from './residentTypes.js';
 
 function stop(at: number, spot: string, doing: ResidentDoing, company?: string): ResidentStop {
@@ -22,13 +26,10 @@ function stop(at: number, spot: string, doing: ResidentDoing, company?: string):
 
 export const RESIDENTS: readonly ResidentDef[] = [
   {
-    id: 'basil',
-    name: 'Basil',
+    id: 'caretaker',
     job: 'Street sweeper',
     known: 'Has swept the same step since breakfast. It keeps happening.',
     personality: 'bossy',
-    model: 'caretaker',
-    understudy: 'meterreader',
     lines: {
       hello: [
         'Mind the pile. I have a system.',
@@ -63,102 +64,10 @@ export const RESIDENTS: readonly ResidentDef[] = [
     ],
   },
   {
-    id: 'hetty',
-    name: 'Hetty',
-    job: 'Chairs the residents',
-    known: 'Has a clipboard for everything and a pen for you.',
-    personality: 'bossy',
-    model: 'billpayer',
-    understudy: 'banker',
-    lines: {
-      hello: [
-        'Which flat are you? I will write it down.',
-        'There is a meeting. There is always a meeting.',
-        'You are new. The bins are Tuesdays.',
-      ],
-      known: [
-        'Your bins were nearly right this week.',
-        'I put you down for the meeting.',
-        'Good. A witness.',
-      ],
-      object: [
-        'Excuse me. That is going in the minutes.',
-        'Running? On a shared pavement?',
-        'I have a form for that.',
-      ],
-      wary: ['Item one. You.', 'I remember. I wrote it down.'],
-    },
-    week: [
-      {
-        days: [0, 1, 2, 3, 4],
-        stops: [
-          stop(7.5, 'late-counter', 'haggle'),
-          stop(9, 'in-fourteen', 'work'),
-          stop(12.4, 'crate-chair-near', 'chat', 'barnaby'),
-          stop(14.5, 'in-fourteen', 'work'),
-          stop(17.5, 'crate-counter', 'haggle'),
-          stop(19, 'in-fourteen', 'home'),
-        ],
-      },
-      {
-        days: [5, 6],
-        stops: [
-          stop(9, 'thread-rail', 'haggle'),
-          stop(10.5, 'in-fourteen', 'home'),
-          stop(12.4, 'crate-chair-near', 'chat', 'barnaby'),
-          stop(14.5, 'in-fourteen', 'home'),
-        ],
-      },
-    ],
-  },
-  {
-    id: 'barnaby',
-    name: 'Barnaby',
-    job: 'Retired, allegedly',
-    known: 'Knows everybody. Has not finished a story since spring.',
-    personality: 'chill',
-    model: 'boss',
-    understudy: 'cook',
-    lines: {
-      hello: [
-        'Hello, you. Sit down, it is a long one.',
-        'New face! I knew a face like that.',
-        'Lovely day for standing about.',
-      ],
-      known: [
-        'There you are! Where was I?',
-        'My favourite neighbour. Do not tell Hetty.',
-        'Ah, good. You missed the best part.',
-      ],
-      object: [
-        'Oof. I was using that rib.',
-        'Steady! I am antique.',
-        'In my day we walked into people slowly.',
-      ],
-      wary: ['Easy now. I bruise like fruit.', 'I will just hold on to this wall.'],
-    },
-    week: [
-      {
-        days: [0, 1, 2, 3, 4, 5, 6],
-        stops: [
-          stop(7.5, 'south-bench', 'sit'),
-          stop(10, 'late-counter', 'haggle'),
-          stop(11.4, 'in-fourteen', 'home'),
-          stop(12.4, 'crate-chair-far', 'chat', 'hetty'),
-          stop(15.6, 'south-bench', 'sit'),
-          stop(18, 'in-fourteen', 'home'),
-        ],
-      },
-    ],
-  },
-  {
-    id: 'nico',
-    name: 'Nico',
+    id: 'student',
     job: 'Student, mostly awake',
     known: 'Revises on benches. The benches are winning.',
     personality: 'nightowl',
-    model: 'student',
-    understudy: 'techbro',
     lines: {
       hello: [
         'Is it still today?',
@@ -197,13 +106,10 @@ export const RESIDENTS: readonly ResidentDef[] = [
     ],
   },
   {
-    id: 'dot',
-    name: 'Dot',
+    id: 'influencer',
     job: 'Films her lunch',
     known: 'Nine followers. Two of them are her.',
     personality: 'hustler',
-    model: 'influencer',
-    understudy: 'musician',
     lines: {
       hello: [
         'You are in shot. Stay. No, leave.',
@@ -236,13 +142,10 @@ export const RESIDENTS: readonly ResidentDef[] = [
     ],
   },
   {
-    id: 'rufus',
-    name: 'Rufus',
+    id: 'rider',
     job: 'Courier',
     known: 'Two minutes away. Has been since Monday.',
     personality: 'hustler',
-    model: 'rider',
-    understudy: 'caretaker',
     lines: {
       hello: [
         'Are you 14? Everybody is 14.',
@@ -281,20 +184,17 @@ export const RESIDENTS: readonly ResidentDef[] = [
           stop(9.5, 'fourteen-door', 'deliver'),
           stop(11.5, 'in-hall', 'work'),
           stop(14, 'fourteen-door', 'deliver'),
-          stop(16, 'bucket-chair-far', 'sit'),
+          stop(16, 'bucket-chair-near', 'sit'),
           stop(17.5, 'in-flats-east', 'home'),
         ],
       },
     ],
   },
   {
-    id: 'tibbs',
-    name: 'Mr Tibbs',
+    id: 'banker',
     job: 'Bargain hunter',
     known: 'Spent an hour saving one Coin. Took a cab home.',
     personality: 'chill',
-    model: 'banker',
-    understudy: 'billpayer',
     lines: {
       hello: [
         'Never pay the first price. Or the second.',
@@ -318,7 +218,7 @@ export const RESIDENTS: readonly ResidentDef[] = [
         days: [0, 1, 2, 3, 4],
         stops: [
           stop(9.5, 'bucket-counter', 'haggle'),
-          stop(12, 'hall-produce', 'haggle'),
+          stop(12.4, 'crate-counter', 'haggle'),
           stop(14.4, 'bucket-counter', 'haggle'),
           stop(17.2, 'crate-steps', 'wait'),
           stop(19, 'in-flats-east', 'home'),
@@ -328,7 +228,7 @@ export const RESIDENTS: readonly ResidentDef[] = [
         days: [5, 6],
         stops: [
           stop(10, 'bucket-counter', 'haggle'),
-          stop(13, 'hall-produce', 'haggle'),
+          stop(12.6, 'crate-counter', 'haggle'),
           stop(15, 'long-window', 'browse'),
           stop(17.5, 'in-flats-east', 'home'),
         ],
@@ -336,53 +236,10 @@ export const RESIDENTS: readonly ResidentDef[] = [
     ],
   },
   {
-    id: 'wilf',
-    name: 'Wilf',
-    job: 'Between jobs',
-    known: 'Here for the free samples. There were never free samples.',
-    personality: 'messy',
-    model: 'freeloader',
-    understudy: 'server',
-    lines: {
-      hello: [
-        'Is anybody giving anything out?',
-        'You eating that? Asking for me.',
-        'One slider broke. New walking technique.',
-      ],
-      known: [
-        'There is my friend with the snacks.',
-        'I said I knew you. They said prove it.',
-        'Did you bring the thing? Any thing?',
-      ],
-      object: [
-        'Ow! Now I need a snack.',
-        'That was my good slider.',
-        'I will accept an apology or a pie.',
-      ],
-      wary: ['Not the toes. Not again.', 'Coming through slowly. In sliders.'],
-    },
-    week: [
-      {
-        days: [0, 1, 2, 3, 4, 5, 6],
-        stops: [
-          stop(10, 'hall-produce', 'browse'),
-          stop(11.2, 'in-hall', 'shop'),
-          stop(12.8, 'crate-counter', 'haggle'),
-          stop(15, 'late-counter', 'browse'),
-          stop(17.4, 'in-crate', 'shop'),
-          stop(19.4, 'in-flats-west', 'home'),
-        ],
-      },
-    ],
-  },
-  {
-    id: 'gil',
-    name: 'Gil',
+    id: 'meterreader',
     job: 'Mends the street',
     known: 'Looks at the lamp. The lamp looks back.',
     personality: 'chill',
-    model: 'meterreader',
-    understudy: 'rider',
     lines: {
       hello: [
         'Do not touch it. I have not touched it.',
@@ -423,13 +280,10 @@ export const RESIDENTS: readonly ResidentDef[] = [
     ],
   },
   {
-    id: 'olive',
-    name: 'Olive',
+    id: 'server',
     job: 'Waits tables, nights',
     known: 'Remembers every order. Wishes she did not.',
     personality: 'nightowl',
-    model: 'server',
-    understudy: 'shopkeeper',
     lines: {
       hello: [
         'Table for one? Sorry. Habit.',
@@ -452,9 +306,9 @@ export const RESIDENTS: readonly ResidentDef[] = [
       {
         days: [0, 1, 2, 3, 4, 5, 6],
         stops: [
-          stop(11, 'south-bench', 'sit'),
-          stop(13, 'in-crate', 'shop'),
-          stop(14.2, 'bucket-chair-far', 'sit'),
+          stop(10.8, 'south-bench', 'sit'),
+          stop(12.4, 'crate-chair-far', 'chat', 'shopkeeper'),
+          stop(14.6, 'bucket-chair-far', 'sit'),
           stop(17, 'in-long-night', 'work'),
           stop(23, 'in-flats-west', 'home'),
         ],
@@ -462,13 +316,10 @@ export const RESIDENTS: readonly ResidentDef[] = [
     ],
   },
   {
-    id: 'ludo',
-    name: 'Ludo',
+    id: 'musician',
     job: 'Plays outside, loudly',
     known: 'Works nights. Sorry about the nights.',
     personality: 'nightowl',
-    model: 'musician',
-    understudy: 'influencer',
     lines: {
       hello: [
         'Requests? I know most of one song.',
@@ -501,13 +352,10 @@ export const RESIDENTS: readonly ResidentDef[] = [
     ],
   },
   {
-    id: 'marge',
-    name: 'Marge',
+    id: 'shopkeeper',
     job: 'Sells jam, elsewhere',
     known: 'Went out for five things. Came home with a kite.',
     personality: 'messy',
-    model: 'shopkeeper',
-    understudy: 'cook',
     lines: {
       hello: [
         'Was it milk? It began with milk.',
@@ -532,23 +380,20 @@ export const RESIDENTS: readonly ResidentDef[] = [
         stops: [
           stop(9, 'crate-counter', 'browse'),
           stop(10.4, 'in-crate', 'shop'),
-          stop(12.2, 'bucket-chair-near', 'sit'),
-          stop(13.8, 'hall-coffee', 'browse'),
-          stop(15.4, 'in-long-room', 'shop'),
-          stop(17.3, 'long-chair', 'sit'),
+          stop(12.4, 'crate-chair-near', 'chat', 'server'),
+          stop(14.8, 'hall-coffee', 'browse'),
+          stop(16, 'in-long-room', 'shop'),
+          stop(17.6, 'long-chair', 'sit'),
           stop(19, 'in-flats-east', 'home'),
         ],
       },
     ],
   },
   {
-    id: 'cosmo',
-    name: 'Cosmo',
+    id: 'techbro',
     job: 'Has an app',
     known: 'The app tells you it is raining. In the rain.',
     personality: 'hustler',
-    model: 'techbro',
-    understudy: 'student',
     lines: {
       hello: [
         'Quick question. Do you own a door?',
@@ -589,13 +434,10 @@ export const RESIDENTS: readonly ResidentDef[] = [
     ],
   },
   {
-    id: 'clem',
-    name: 'Clem',
+    id: 'cook',
     job: 'Cook on Forkyard',
     known: 'Picks one onion. Rejects forty. Remembers all forty.',
     personality: 'bossy',
-    model: 'cook',
-    understudy: 'boss',
     lines: {
       hello: [
         'Smell this. No. The other end.',
@@ -627,8 +469,13 @@ export const RESIDENTS: readonly ResidentDef[] = [
   },
 ];
 
-const BY_ID = new Map(RESIDENTS.map((resident) => [resident.id, resident]));
+const BY_ID = new Map<string, ResidentDef>(RESIDENTS.map((resident) => [resident.id, resident]));
 
 export function residentById(id: string): ResidentDef | undefined {
   return BY_ID.get(id);
+}
+
+/** What a resident is called: their own approved name. */
+export function residentName(resident: Pick<ResidentDef, 'id'>): string {
+  return getCharacter(resident.id).name;
 }

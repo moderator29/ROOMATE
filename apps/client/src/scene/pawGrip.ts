@@ -9,11 +9,16 @@
  * is), so it does not care how a rig's bones are oriented.
  */
 
-import { Quaternion, Vector3, type Object3D } from 'three';
+import { Matrix4, Quaternion, Vector3, type Object3D } from 'three';
 import type { Leg } from './seatedLegs.ts';
 
-/** How far down the thigh a resting wrist lies: the paw reaches on to the knee. */
-const PAW_ALONG_THIGH = 0.6;
+/**
+ * How far down the thigh each resting wrist lies, left then right: the paw
+ * reaches on over the knee. Not the same, for nobody sits like a statue.
+ */
+const PAW_ALONG_THIGH = [0.34, 0.5] as const;
+/** How far a resting paw is turned down from the thigh, so it hangs over the knee, as a slope. */
+const PAW_DROOP = 0.45;
 
 export interface Arm {
   readonly upper: Object3D;
@@ -137,8 +142,43 @@ export function restPaws(
   legs.forEach((leg, i) => {
     const at = lap[i === 0 ? 0 : 1];
     leg.thigh.getWorldPosition(at);
-    at.lerp(leg.shin.getWorldPosition(kneeAt), PAW_ALONG_THIGH);
+    leg.shin.getWorldPosition(kneeAt);
+    along[i === 0 ? 0 : 1].subVectors(kneeAt, at).normalize();
+    at.lerp(kneeAt, PAW_ALONG_THIGH[i === 0 ? 0 : 1]);
     at.y += liftM;
   });
   gripPaws(arms, lap, weight);
+  arms.forEach((arm, i) => {
+    layPalm(arm.hand, along[i === 0 ? 0 : 1], i === 0 ? 1 : -1, weight);
+  });
+}
+
+const along = [new Vector3(), new Vector3()] as const;
+const fingers = new Vector3();
+const palm = new Vector3();
+const thumb = new Vector3();
+const basis = new Matrix4();
+const laid = new Quaternion();
+
+/**
+ * Turns a paw palm down with its fingers along the thigh. Left as the clip
+ * had them, they pointed at the floor and in at each other, and a sitter
+ * held both paws in a clump over his lap. The rigs are all one family: a
+ * hand's own y runs to the fingers and its x out of the palm, mirrored on
+ * the right (`side` -1).
+ */
+function layPalm(hand: Object3D, thigh: Vector3, side: 1 | -1, weight: number): void {
+  if (weight <= 0.001 || hand.parent === null) return;
+  fingers.copy(thigh);
+  fingers.y -= PAW_DROOP;
+  fingers.normalize();
+  palm
+    .set(0, -side, 0)
+    .addScaledVector(fingers, side * fingers.y)
+    .normalize();
+  thumb.crossVectors(palm, fingers);
+  laid.setFromRotationMatrix(basis.makeBasis(palm, fingers, thumb));
+  hand.parent.matrixWorld.decompose(place, held, size);
+  hand.quaternion.slerp(held.invert().multiply(laid), weight);
+  hand.updateMatrixWorld(true);
 }

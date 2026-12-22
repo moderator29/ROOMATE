@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { Object3D, Vector3 } from 'three';
-import { elbowFor, gripPaws, type Arm } from './pawGrip.ts';
+import { Matrix4, Object3D, Quaternion, Vector3 } from 'three';
+import { elbowFor, gripPaws, restPaws, type Arm } from './pawGrip.ts';
 
 describe('elbowFor', () => {
   const shoulder = new Vector3(0, 1, 0);
@@ -69,5 +69,42 @@ describe('gripPaws', () => {
     const half = gripped(0.5).paw.distanceTo(target);
     expect(half).toBeLessThan(from);
     expect(half).toBeGreaterThan(0.002);
+  });
+});
+
+describe('restPaws', () => {
+  /** A thigh pointing forward from the hip, `side` 1 the left. */
+  function legOn(
+    body: Object3D,
+    side: 1 | -1,
+  ): { thigh: Object3D; shin: Object3D; foot: Object3D } {
+    const [thigh, shin, foot] = [new Object3D(), new Object3D(), new Object3D()];
+    thigh.position.set(8 * side, 34, 8);
+    shin.position.set(3 * side, -2, 19);
+    foot.position.set(0, -20, 0);
+    body.add(thigh);
+    thigh.add(shin);
+    shin.add(foot);
+    return { thigh, shin, foot };
+  }
+
+  it('lays both palms down with the fingers along the thighs, not in at each other', () => {
+    const body = new Object3D();
+    body.scale.setScalar(0.01);
+    const arms = [armOn(body), armOn(body)];
+    const legs = [legOn(body, 1), legOn(body, -1)];
+    body.updateMatrixWorld(true);
+    restPaws(arms, legs, 0.16, 1);
+    arms.forEach((arm, i) => {
+      const side = i === 0 ? 1 : -1;
+      const turned = new Quaternion().setFromRotationMatrix(
+        new Matrix4().extractRotation(arm.hand.matrixWorld),
+      );
+      const fingers = new Vector3(0, 1, 0).applyQuaternion(turned);
+      const palm = new Vector3(side, 0, 0).applyQuaternion(turned);
+      expect(fingers.z, 'forward, to the knee').toBeGreaterThan(0.8);
+      expect(fingers.x * side, 'never towards the other paw').toBeGreaterThanOrEqual(0);
+      expect(palm.y, 'palm down').toBeLessThan(-0.8);
+    });
   });
 });

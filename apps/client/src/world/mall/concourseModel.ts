@@ -25,6 +25,7 @@ import {
   type MallLevelId,
 } from '@roomate/content';
 import { rgb, type Rgb } from './fitKit.ts';
+import { buildHallPieces } from './hallPieceModel.ts';
 import type { MallBuilder } from './mallGeometry.ts';
 import type { MallMaterialKey } from './mallMaterials.ts';
 
@@ -632,9 +633,9 @@ function lightAndColumns(b: Builder): void {
   }
   for (const x of MALL_COLUMN_XS)
     for (const z of [MALL_VOID.z0 - 1, MALL_VOID.z1 + 1]) {
-      b.cylinder('marbleDark', x, 0, z, 0.4, 0.62, 24);
-      b.cylinder('brass', x, 0.62, z, 0.405, 0.05, 24);
-      b.cylinder('brass', x, 3.05, z, 0.375, 0.04, 24);
+      b.cylinder('marbleDark', x, 0, z, 0.4, 0.62, 16);
+      b.cylinder('brass', x, 0.62, z, 0.405, 0.05, 16);
+      b.cylinder('brass', x, 3.05, z, 0.375, 0.04, 16);
     }
 }
 
@@ -656,6 +657,7 @@ export function buildConcourse(b: Builder, floor?: MallLevelId): void {
   sculptureFrame(b);
   galleryInlay(b);
   on('g', () => {
+    buildHallPieces(b, 'g');
     planterBlooms(b);
     originalBin(b);
     for (const stall of CONCOURSE_STALLS) {
@@ -666,9 +668,11 @@ export function buildConcourse(b: Builder, floor?: MallLevelId): void {
     }
   });
   on('l1', () => {
+    buildHallPieces(b, 'l1');
     longQueue(b);
   });
   on('l2', () => {
+    buildHallPieces(b, 'l2');
     doughnutShrine(b);
   });
 }

@@ -14,6 +14,7 @@ import { GALLERIA_LEVEL_1, GALLERIA_LEVEL_2, GALLERIA_PLACE } from '../city/plac
 import { DOUGHNUT_SHRINE, LONG_QUEUE } from './concourse.js';
 import { MALL_COLUMN_XS, MALL_GALLERY_PLANTER, MALL_GALLERY_PLANTERS } from './floor.js';
 import { ENTRANCE_HALL, MALL_BRIDGES, MALL_LIFTS, MALL_VOID, SHOPFRONT_Z } from './layout.js';
+import { hallPieceBlocks } from './hallPieces.js';
 import { GALLERIA_OFFSET, hallBlock } from './place.js';
 import { MALL_LIFT } from './tuning.js';
 import type { MallLevelId } from './types.js';
@@ -185,6 +186,7 @@ function floorPlan(level: UpperFloor, name: string): InteriorDef {
               1,
             ),
           ]),
+      ...hallPieceBlocks(level, put),
       ...MALL_COLUMN_XS.flatMap((x) =>
         [MALL_VOID.z0 - 1, MALL_VOID.z1 + 1].map((z, side) =>
           put(

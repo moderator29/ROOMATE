@@ -31,6 +31,7 @@ import {
   MALL_KIOSKS,
   MALL_KIOSK_SIZE,
 } from './floor.js';
+import { hallPieceBlocks } from './hallPieces.js';
 import { MALL_LIFT } from './tuning.js';
 import { CONCOURSE_ARRIVAL, CONCOURSE_STALLS, ORIGINAL_BIN, STALL_SIZE } from './concourse.js';
 
@@ -167,6 +168,7 @@ export const GALLERIA_INTERIOR: InteriorDef = {
         MALL_KIOSK_SIZE.canopy,
       ),
     ),
+    ...hallPieceBlocks('g', hallBlock),
     ...CONCOURSE_STALLS.map((stall) =>
       hallBlock(
         stall.id,

@@ -13,7 +13,8 @@
  * failure: exit code 1, and its picture is named `NOT-ARRIVED-`.
  *
  * Options: `--size 390x844` (default), `--suffix <-after>`, `--yaw <drag px>`
- * to orbit before the wide picture, `--wide-only`, `--near-only`, `--tier mid`.
+ * to orbit before the wide picture, `--wide-only`, `--near-only`, `--tier mid`,
+ * `--cold` to load the page again for every vantage.
  */
 
 import { mkdirSync } from 'node:fs';
@@ -43,6 +44,10 @@ interface Counted {
   readonly triangles: number;
   readonly x: number;
   readonly z: number;
+  /** How far back the lens is, and where his body is drawn: a picture without him in it says why. */
+  readonly lensM: number;
+  readonly body: readonly number[];
+  readonly arriving: number;
 }
 
 async function counted(page: Page): Promise<Counted> {
@@ -53,6 +58,9 @@ async function counted(page: Page): Promise<Counted> {
       triangles: perf?.['triangles'] ?? -1,
       x: Math.round((perf?.['x'] ?? 0) * 100) / 100,
       z: Math.round((perf?.['z'] ?? 0) * 100) / 100,
+      lensM: Math.round((perf?.['cameraDistance'] ?? -1) * 100) / 100,
+      body: ['bodyX', 'bodyY', 'bodyZ'].map((k) => Math.round((perf?.[k] ?? 0) * 100) / 100),
+      arriving: perf?.['raccoonsArriving'] ?? -1,
     };
   });
 }
@@ -109,7 +117,26 @@ interface Shot {
   readonly suffix: string;
 }
 
-async function shoot(browser: Browser, at: string, shot: Shot): Promise<void> {
+/** The address the game itself loaded a module from; see `STAGE`. */
+const loadedFrom = (path: string): string =>
+  `performance.getEntriesByType('resource').map((entry) => entry.name).findLast((name) => name.includes('${path}'))`;
+
+/** Moves him to another vantage in the page already open, as the map does. */
+async function moveTo(page: Page, at: string): Promise<void> {
+  await page.evaluate(`(async () => {
+    const { usePlace } = await import(${loadedFrom('/src/world/place/placeStore.ts')});
+    const { standingAt } = await import(${loadedFrom('/src/world/venue/stands.ts')});
+    const stand = standingAt({ buildings: [], lots: [] }, ${JSON.stringify(at)});
+    if (stand === null) throw new Error('No vantage called ' + ${JSON.stringify(at)});
+    usePlace.getState().placeAt(stand.place, stand.landing);
+  })()`);
+  /* The bar starts again for a new place; a moment for the old one to go. */
+  await page.waitForTimeout(500);
+}
+
+/** `vantages`: the first is opened by address, the rest walked to in the same page. */
+async function shoot(browser: Browser, vantages: readonly string[], shot: Shot): Promise<void> {
+  const [first = ''] = vantages;
   const { width, height } = shot;
   const errors: string[] = [];
   const phone = width < 700 || height < 500;
@@ -130,57 +157,77 @@ async function shoot(browser: Browser, at: string, shot: Shot): Promise<void> {
     /* The browser keeps 250 of these unless told otherwise, and the game asks for more. */
     await page.addInitScript('performance.setResourceTimingBufferSize(20000)');
     await page.addInitScript(seedScript(TIER_QUALITY[shot.tier]));
-    const query = [at === '' ? '' : `at=${at}`, flag('query') ?? '', 'debug=1']
+    const query = [first === '' ? '' : `at=${first}`, flag('query') ?? '', 'debug=1']
       .filter((part) => part !== '')
       .join('&');
     await page.goto(`${shot.base}/?${query}#play`, { timeout: 120_000 });
     await page.waitForFunction('window.__roomateBudget !== undefined', undefined, {
       timeout: 120_000,
     });
-    const waitingFor = await arrived(page);
-    await page.setViewportSize({ width, height });
-    await frames(page, 6, 30_000);
-    const stem = `${at === '' ? 'flat' : at.replaceAll(':', '-')}${shot.suffix}-${width}x${height}`;
-
-    if (waitingFor !== null) {
-      /* Never saved under a place's name: a picture of the loading card is not a picture of a place. */
-      const seen = await page.evaluate(
-        `({ frames: ${FRAMES}, place: document.querySelector('[data-testid=play-screen]')?.getAttribute('data-place') ?? null, canvases: document.querySelectorAll('canvas').length })`,
-      );
-      await page.screenshot({ path: join(shot.out, `NOT-ARRIVED-${stem}.png`), timeout: 60_000 });
-      for (const error of [...new Set(errors)].slice(0, 12)) console.log(`  ERROR ${error}`);
-      throw new Error(
-        `never arrived in ${String(PATIENCE_MS / 1000)} s (${waitingFor}): ${JSON.stringify({ ...(await counted(page)), ...(seen as object) })}`,
-      );
+    for (const [turn, at] of vantages.entries()) {
+      if (turn > 0) {
+        await page.setViewportSize({
+          width: Math.round(width / 2),
+          height: Math.round(height / 2),
+        });
+        await moveTo(page, at);
+      }
+      await view(page, at, shot, errors).catch((error: unknown) => {
+        console.log(
+          `${at}: FAILED ${(error instanceof Error ? error.message : String(error)).slice(0, 700)}`,
+        );
+        process.exitCode = 1;
+      });
     }
-    if (!has('wide-only')) {
-      await page.screenshot({ path: join(shot.out, `${stem}.png`), timeout: 60_000 });
-      console.log(`${stem}: ${JSON.stringify(await counted(page))}`);
-    }
-    if (has('near-only')) {
-      for (const error of [...new Set(errors)].slice(0, 12)) console.log(`  ERROR ${error}`);
-      return;
-    }
-
-    /* The wheel, rolled back: the room stop, where the whole place reads. */
-    await page.mouse.move(width / 2, height / 2);
-    const yaw = Number(flag('yaw') ?? '0');
-    if (yaw !== 0) {
-      await page.mouse.down();
-      await page.mouse.move(width / 2 + yaw, height / 2, { steps: 6 });
-      await page.mouse.up();
-    }
-    for (let roll = 0; roll < 6; roll++) {
-      await page.mouse.wheel(0, 400);
-      await frames(page, 1, 5000);
-    }
-    await frames(page, 14, 45_000);
-    await page.screenshot({ path: join(shot.out, `${stem}-wide.png`), timeout: 60_000 });
-    console.log(`${stem}-wide: ${JSON.stringify(await counted(page))}`);
-    for (const error of [...new Set(errors)].slice(0, 8)) console.log(`  ERROR ${error}`);
   } finally {
     await context.close();
   }
+}
+
+/** One vantage, once the page is going there: waited for, photographed and counted. */
+async function view(page: Page, at: string, shot: Shot, errors: string[]): Promise<void> {
+  const { width, height } = shot;
+  const waitingFor = await arrived(page);
+  await page.setViewportSize({ width, height });
+  await frames(page, 6, 30_000);
+  const stem = `${at === '' ? 'flat' : at.replaceAll(':', '-')}${shot.suffix}-${width}x${height}`;
+
+  if (waitingFor !== null) {
+    /* Never saved under a place's name: a picture of the loading card is not a picture of a place. */
+    const seen = await page.evaluate(
+      `({ frames: ${FRAMES}, place: document.querySelector('[data-testid=play-screen]')?.getAttribute('data-place') ?? null, canvases: document.querySelectorAll('canvas').length })`,
+    );
+    await page.screenshot({ path: join(shot.out, `NOT-ARRIVED-${stem}.png`), timeout: 60_000 });
+    for (const error of [...new Set(errors)].slice(0, 12)) console.log(`  ERROR ${error}`);
+    throw new Error(
+      `never arrived in ${String(PATIENCE_MS / 1000)} s (${waitingFor}): ${JSON.stringify({ ...(await counted(page)), ...(seen as object) })}`,
+    );
+  }
+  if (!has('wide-only')) {
+    await page.screenshot({ path: join(shot.out, `${stem}.png`), timeout: 60_000 });
+    console.log(`${stem}: ${JSON.stringify(await counted(page))}`);
+  }
+  if (has('near-only')) {
+    for (const error of [...new Set(errors)].slice(0, 12)) console.log(`  ERROR ${error}`);
+    return;
+  }
+
+  /* The wheel, rolled back: the room stop, where the whole place reads. */
+  await page.mouse.move(width / 2, height / 2);
+  const yaw = Number(flag('yaw') ?? '0');
+  if (yaw !== 0) {
+    await page.mouse.down();
+    await page.mouse.move(width / 2 + yaw, height / 2, { steps: 6 });
+    await page.mouse.up();
+  }
+  for (let roll = 0; roll < 6; roll++) {
+    await page.mouse.wheel(0, 400);
+    await frames(page, 1, 5000);
+  }
+  await frames(page, 14, 45_000);
+  await page.screenshot({ path: join(shot.out, `${stem}-wide.png`), timeout: 60_000 });
+  console.log(`${stem}-wide: ${JSON.stringify(await counted(page))}`);
+  for (const error of [...new Set(errors)].slice(0, 8)) console.log(`  ERROR ${error}`);
 }
 
 async function main(): Promise<void> {
@@ -197,10 +244,12 @@ async function main(): Promise<void> {
   mkdirSync(shot.out, { recursive: true });
   const browser = await launch();
   try {
-    for (const at of (flag('at') ?? '').split(',')) {
-      await shoot(browser, at, shot).catch((error: unknown) => {
+    const all = (flag('at') ?? '').split(',');
+    /* One page load for them all unless each has to be opened cold. */
+    for (const vantages of has('cold') ? all.map((at) => [at]) : [all]) {
+      await shoot(browser, vantages, shot).catch((error: unknown) => {
         console.log(
-          `${at}: FAILED ${(error instanceof Error ? error.message : String(error)).slice(0, 700)}`,
+          `${vantages.join(',')}: FAILED ${(error instanceof Error ? error.message : String(error)).slice(0, 700)}`,
         );
         process.exitCode = 1;
       });

@@ -1264,6 +1264,13 @@ export const CROWD_MODEL_DIR: Readonly<Record<CrowdSpecies, string>> = {
   townsfolk: '/assets/city',
 };
 
+/**
+ * Drawn behind a counter and nowhere else. His shop apron is part of him, so
+ * two of him stopping to talk at a shop read as two more people serving:
+ * that was the second raccoon behind the Late Shelf's counter (22 December).
+ */
+export const KEEPERS_ONLY: ReadonlySet<CrowdModelId> = new Set(['shopkeeper']);
+
 export interface CrowdCasting {
   readonly model: CrowdModelId;
   readonly weight: number;
@@ -1272,8 +1279,8 @@ export interface CrowdCasting {
 /**
  * Who each role is drawn as.
  *
- * The trades wear the trade: whoever works the stalls is a shopkeeper or a
- * cook, the early and night rounds are riders and meter readers, the odd
+ * The trades wear the trade: whoever works the stalls is a caretaker, a
+ * server or a cook (`KEEPERS_ONLY` says why not a shopkeeper), the early and night rounds are riders and meter readers, the odd
  * jobs are the caretaker. The desk crowd is spread across the three flat
  * raccoons at a low weight each, so the cast a player picks is seen on the
  * street without one of them being everywhere.
@@ -1298,8 +1305,9 @@ export const CROWD_CASTING_BY_ROLE: Readonly<Record<string, readonly CrowdCastin
     { model: 'townsfolk-runner', weight: 2 },
   ],
   'stall-trade': [
-    { model: 'shopkeeper', weight: 3 },
+    { model: 'caretaker', weight: 2 },
     { model: 'cook', weight: 2 },
+    { model: 'server', weight: 2 },
     { model: 'townsfolk-stout', weight: 3 },
     { model: 'townsfolk-slim', weight: 2 },
   ],
@@ -1323,7 +1331,7 @@ export const CROWD_CASTING_BY_ROLE: Readonly<Record<string, readonly CrowdCastin
   ],
   'late-trade': [
     { model: 'cook', weight: 3 },
-    { model: 'shopkeeper', weight: 2 },
+    { model: 'server', weight: 2 },
     { model: 'townsfolk-slim', weight: 3 },
     { model: 'townsfolk-stout', weight: 2 },
   ],
@@ -1341,7 +1349,7 @@ export const CROWD_CASTING_BY_ROLE: Readonly<Record<string, readonly CrowdCastin
   ],
   'small-hours': [
     { model: 'cook', weight: 2 },
-    { model: 'shopkeeper', weight: 2 },
+    { model: 'rider', weight: 2 },
     { model: 'townsfolk-slim', weight: 2 },
     { model: 'townsfolk-runner', weight: 2 },
   ],
@@ -1369,7 +1377,7 @@ const OFF_DUTY: Readonly<Partial<Record<CrowdModelId, number>>> = {
   meterreader: 1,
   caretaker: 0.6,
   cook: 0.4,
-  shopkeeper: 0.4,
+  shopkeeper: 0,
 };
 
 export const CROWD_CASTING_ANYONE: readonly CrowdCasting[] = CROWD_MODEL_IDS.map((model) => ({

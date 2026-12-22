@@ -1,10 +1,7 @@
 /**
  * The snow in the hero remembers a finger. Drag across the heap and it leaves
- * a groove, which slowly fills in again.
- *
- * Only snow takes a mark: the first touch reads the picture once, very small,
- * and a point counts where the picture is white and nobody is standing. The
- * canvas draws only while there is a groove to draw.
+ * a groove, which slowly fills in again. Only the drawn heap takes a mark, and
+ * the canvas draws only while there is a groove to draw.
  */
 
 import { useEffect, useRef } from 'react';
@@ -14,13 +11,6 @@ import styles from './hero.module.css';
 /** A groove is gone after this long. */
 const FILL_MS = 6500;
 const MOST_POINTS = 260;
-/** The picture is read at this width. */
-const LOOK_PX = 160;
-/** Snow is at least this bright, and this far from any strong colour. */
-const WHITE = 188;
-const GREY_SPREAD = 46;
-/** Snow lies on the ground: nothing above this part of the picture counts. */
-const GROUND = 0.5;
 
 interface Mark {
   readonly x: number;
@@ -30,56 +20,16 @@ interface Mark {
   readonly joined: boolean;
 }
 
-interface Look {
-  readonly src: string;
-  readonly wide: number;
-  readonly tall: number;
-  readonly street: Uint8ClampedArray;
-  readonly cast: Uint8ClampedArray;
-}
-
-/** Shrunk away from the main thread, so the first touch never waits for it. */
-async function pixels(
-  picture: HTMLImageElement,
-  wide: number,
-  tall: number,
-): Promise<Uint8ClampedArray | null> {
-  const file = await fetch(picture.currentSrc);
-  const small = await createImageBitmap(await file.blob(), {
-    resizeWidth: wide,
-    resizeHeight: tall,
+/** Whether a point of the screen is on the heap that is showing. */
+function onSnow(heaps: readonly SVGGeometryElement[], x: number, y: number): boolean {
+  return heaps.some((heap) => {
+    const away = heap.getScreenCTM()?.inverse();
+    return (
+      away !== undefined &&
+      heap.checkVisibility() &&
+      heap.isPointInFill(new DOMPoint(x, y).matrixTransform(away))
+    );
   });
-  const canvas = document.createElement('canvas');
-  canvas.width = wide;
-  canvas.height = tall;
-  const pen = canvas.getContext('2d', { willReadFrequently: true });
-  if (pen === null) return null;
-  pen.drawImage(small, 0, 0);
-  small.close();
-  return pen.getImageData(0, 0, wide, tall).data;
-}
-
-async function look(street: HTMLImageElement, cast: HTMLImageElement): Promise<Look | null> {
-  if (street.naturalWidth === 0 || cast.naturalWidth === 0) return null;
-  const src = street.currentSrc;
-  const tall = Math.round((LOOK_PX * street.naturalHeight) / street.naturalWidth);
-  /* One after the other: two small pauses nobody feels, not one somebody might. */
-  const one = await pixels(street, LOOK_PX, tall);
-  const two = await pixels(cast, LOOK_PX, tall);
-  if (one === null || two === null) return null;
-  return { src, wide: LOOK_PX, tall, street: one, cast: two };
-}
-
-function isSnow(seen: Look, x: number, y: number): boolean {
-  if (y < GROUND || y > 1 || x < 0 || x > 1) return false;
-  const col = Math.min(seen.wide - 1, Math.floor(x * seen.wide));
-  const row = Math.min(seen.tall - 1, Math.floor(y * seen.tall));
-  const at = (row * seen.wide + col) * 4;
-  if ((seen.cast[at + 3] ?? 0) > 40) return false;
-  const r = seen.street[at] ?? 0;
-  const g = seen.street[at + 1] ?? 0;
-  const b = seen.street[at + 2] ?? 0;
-  return Math.min(r, g, b) > WHITE && Math.max(r, g, b) - Math.min(r, g, b) < GREY_SPREAD;
 }
 
 export function SnowTrail(): React.JSX.Element {
@@ -89,14 +39,11 @@ export function SnowTrail(): React.JSX.Element {
     const pen = canvas?.getContext('2d') ?? null;
     const stage = canvas?.parentElement;
     if (canvas === null || pen === null || !stage || lessMotion()) return;
-    const street = stage.querySelector<HTMLImageElement>('[data-street] img');
-    const cast = stage.querySelector<HTMLImageElement>('[data-cast] img');
-    if (street === null || cast === null) return;
+    const heaps = [...stage.querySelectorAll<SVGPathElement>('path[data-snow]')];
+    if (heaps.length === 0) return;
     const css = getComputedStyle(canvas);
     const groove = css.getPropertyValue('--site-noon-shade');
     const lip = css.getPropertyValue('--site-snow');
-    let seen: Look | null = null;
-    let looking = false;
     let marks: Mark[] = [];
     let frame = 0;
 
@@ -126,25 +73,8 @@ export function SnowTrail(): React.JSX.Element {
       frame = marks.length > 0 ? window.requestAnimationFrame(draw) : 0;
     };
     const mark = (event: PointerEvent): void => {
-      if (seen === null || seen.src !== street.currentSrc) {
-        if (looking) return;
-        looking = true;
-        /* A picture that cannot be read leaves the snow as it is. */
-        void look(street, cast)
-          .then((found) => {
-            seen = found;
-          })
-          .catch(() => undefined)
-          .finally(() => {
-            looking = false;
-          });
-        return;
-      }
-      const box = street.getBoundingClientRect();
-      const x = (event.clientX - box.left) / box.width;
-      const y = (event.clientY - box.top) / box.height;
       const before = marks.at(-1);
-      if (!isSnow(seen, x, y)) {
+      if (!onSnow(heaps, event.clientX, event.clientY)) {
         if (before?.joined === true) marks.push({ ...before, joined: false });
         return;
       }

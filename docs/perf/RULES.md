@@ -1,5 +1,7 @@
 # The frame budget, on one page
 
+New here, or building a place? Start with `docs/perf/STAY-IN-BUDGET.md`: how to build it cheap. This page is the numbers and the rules.
+
 Kept by lane `frame`. For anyone adding a place, a movement, a button or a person. The founder's rule is that the game must not get slower again, so a change to what is drawn or run each frame comes with before and after numbers, taken with the same command.
 
 The scene budgets are the product's own (`packages/content/src/perf/budgets.ts`). The allowances under them are set by this lane, as shares of those budgets. Measured facts are marked **measured**.

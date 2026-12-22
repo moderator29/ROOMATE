@@ -16,11 +16,16 @@
 .picture {
   display: grid;
   place-items: center;
-  height: 200px;
+  height: 220px;
   overflow: hidden;
   border-radius: var(--rm-r-l);
   background: var(--rm-surface-sunken);
   color: var(--rm-text-soft);
+}
+
+.picture > span {
+  width: 220px;
+  height: 220px;
 }
 
 .priceRow {
@@ -42,7 +47,13 @@
 .shortLine {
   composes: body from '../../kit/type.module.css';
   margin: 0;
-  color: var(--rm-warn);
+  color: var(--rm-text-soft);
+}
+
+.failLine {
+  composes: body from '../../kit/type.module.css';
+  margin: 0;
+  color: var(--rm-bad);
 }
 
 .sums {

@@ -3,10 +3,12 @@
  * contract says: one answer per intent id, a refusal that moves nothing.
  */
 
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PurseAnswer, PurseEntry, PurseIntent, PurseView } from '@roomate/shared';
 import {
   createServerPurse,
+  guestIdentity,
+  guestKey,
   httpPurseTransport,
   usePurseMirror,
   type PurseTransport,
@@ -211,5 +213,55 @@ describe('the purse over HTTP', () => {
     expect(got.sent).toBe(true);
     expect(seen[0]?.url).toBe('http://game/purse/intents');
     expect(new Headers(seen[0]?.init?.headers).get('Authorization')).toBe('Guest a.b');
+  });
+});
+
+describe('this browser as a guest', () => {
+  function browserWith(initial: Record<string, string> = {}): Map<string, string> {
+    const map = new Map(Object.entries(initial));
+    vi.stubGlobal('window', {
+      localStorage: {
+        getItem: (key: string) => map.get(key) ?? null,
+        setItem: (key: string, value: string) => {
+          map.set(key, value);
+        },
+      },
+    });
+    return map;
+  }
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('asks the server for a key once, keeps it, and uses the same one in a room and over HTTP', async () => {
+    const kept = browserWith();
+    const server = pretendServer(0);
+    let minted = 0;
+    const transport: PurseTransport = {
+      ...server.transport,
+      guest: () => {
+        minted += 1;
+        return server.transport.guest();
+      },
+    };
+    const first = await guestKey(transport);
+    const again = await guestKey(transport);
+    expect(first).toEqual(again);
+    expect(minted).toBe(1);
+    expect(kept.size).toBe(1);
+    expect(await guestIdentity(transport)).toBe(
+      `Guest ${first?.playerId ?? ''}.${first?.secret ?? ''}`,
+    );
+  });
+
+  it('treats a hand-edited key as no key, and has none when the server is away', async () => {
+    browserWith({ 'roomate.purse.guest.v1': '{"playerId":7}' });
+    const away: PurseTransport = {
+      ...pretendServer(0).transport,
+      guest: () => Promise.resolve({ sent: false }),
+    };
+    expect(await guestKey(away)).toBeNull();
+    expect(await guestIdentity(away)).toBeNull();
   });
 });

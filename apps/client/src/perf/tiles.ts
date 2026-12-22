@@ -24,3 +24,28 @@ export function batchOfTileKey(key: string): string {
   const at = key.indexOf('@');
   return at === -1 ? key : key.slice(0, at);
 }
+
+/**
+ * Every batch split by tile, but for the light ones: a batch of fewer than
+ * `wholeUnder` triangles stays one mesh. Market Row's paving is 144 triangles
+ * and its roofs 848, and cut in eight each was a call for every tile in view
+ * to save the card next to nothing.
+ */
+export function tiledGroups<T extends { readonly x: number; readonly z: number }>(
+  batches: ReadonlyMap<string, readonly T[]>,
+  size: number,
+  trianglesOf: (batch: string) => number,
+  wholeUnder: number,
+): ReadonlyMap<string, readonly T[]> {
+  const out = new Map<string, T[]>();
+  for (const [batch, list] of batches) {
+    const whole = list.length * trianglesOf(batch) < wholeUnder;
+    for (const one of list) {
+      const key = whole ? batch : tileKey(batch, one.x, one.z, size);
+      const held = out.get(key);
+      if (held === undefined) out.set(key, [one]);
+      else held.push(one);
+    }
+  }
+  return out;
+}

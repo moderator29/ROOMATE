@@ -9,8 +9,8 @@
  * is), so it does not care how a rig's bones are oriented.
  */
 
-import { Vector3, type Object3D } from 'three';
-import { aim, type Leg } from './seatedLegs.ts';
+import { Quaternion, Vector3, type Object3D } from 'three';
+import type { Leg } from './seatedLegs.ts';
 
 /** How far down the thigh a resting wrist lies: the paw reaches on to the knee. */
 const PAW_ALONG_THIGH = 0.6;
@@ -40,6 +40,9 @@ const toTarget = new Vector3();
 const pole = new Vector3();
 const bend = new Vector3();
 const aimAt = new Vector3();
+const was = new Vector3();
+const place = new Vector3();
+const size = new Vector3();
 
 /**
  * Where the elbow goes so a chain of `upper` then `fore` metres reaches from
@@ -66,21 +69,53 @@ export function elbowFor(
   return out.copy(from).addScaledVector(toTarget, along).addScaledVector(pole, off);
 }
 
-/** Puts each paw on its target, `weight` 0 the clip alone and 1 fully on. */
+const turn = new Quaternion();
+const held = new Quaternion();
+const undo = new Quaternion();
+
+/** The turn that takes the way from `at` to `end` round to `to`, by `weight`. */
+function turnTowards(at: Vector3, end: Vector3, to: Vector3, weight: number): Quaternion {
+  was.subVectors(end, at).normalize();
+  aimAt.subVectors(to, at).normalize();
+  return turn.setFromUnitVectors(was, aimAt.lerpVectors(was, aimAt, weight).normalize());
+}
+
+/** Puts a turn in the world on a bone whose parent is held `parent` in the world. */
+function turnBone(bone: Object3D, parent: Quaternion, by: Quaternion): void {
+  bone.quaternion.premultiply(parent).premultiply(by).premultiply(undo.copy(parent).invert());
+}
+
+/**
+ * Puts each paw on its target, `weight` 0 the clip alone and 1 fully on.
+ * Every sitter pays for this every frame, so the skeleton is read once, both
+ * turns are worked out from that, and the arm's matrices are made once.
+ */
 export function gripPaws(arms: readonly Arm[], targets: readonly Vector3[], weight: number): void {
   if (weight <= 0.001) return;
   arms.forEach((arm, i) => {
     const target = targets[i];
     if (target === undefined) return;
-    arm.upper.getWorldPosition(shoulder);
-    arm.fore.getWorldPosition(elbow);
-    arm.hand.getWorldPosition(wrist);
+    arm.upper.updateWorldMatrix(true, false);
+    arm.fore.updateWorldMatrix(false, false);
+    arm.hand.updateWorldMatrix(false, false);
+    shoulder.setFromMatrixPosition(arm.upper.matrixWorld);
+    elbow.setFromMatrixPosition(arm.fore.matrixWorld);
+    wrist.setFromMatrixPosition(arm.hand.matrixWorld);
     const upper = shoulder.distanceTo(elbow);
     const fore = elbow.distanceTo(wrist);
+    if (upper < 1e-4 || fore < 1e-4) return;
     elbowFor(shoulder, target, elbow, upper, fore, bend);
-    aim(arm.upper, arm.fore, aimAt.subVectors(bend, shoulder).normalize(), weight);
-    arm.fore.getWorldPosition(elbow);
-    aim(arm.fore, arm.hand, aimAt.subVectors(target, elbow).normalize(), weight);
+    if (arm.upper.parent === null) held.identity();
+    else arm.upper.parent.matrixWorld.decompose(place, held, size);
+    turnTowards(shoulder, elbow, bend, weight);
+    turnBone(arm.upper, held, turn);
+    /* What hangs off the upper arm has gone round with it. */
+    held.multiply(arm.upper.quaternion);
+    elbow.sub(shoulder).applyQuaternion(turn).add(shoulder);
+    wrist.sub(shoulder).applyQuaternion(turn).add(shoulder);
+    turnTowards(elbow, wrist, target, weight);
+    turnBone(arm.fore, held, turn);
+    arm.upper.updateMatrixWorld(true);
   });
 }
 

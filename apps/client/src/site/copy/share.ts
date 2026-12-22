@@ -71,8 +71,8 @@ export function sharedAs(html: string, page: SitePage): string {
   return html
     .replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`)
     .replace(/(<meta\s+name="description"\s+content=")[^"]*/, `$1${line}`)
-    .replace(/(<meta\s+property="og:title"\s+content=")[^"]*/, `$1${title}`)
-    .replace(/(<meta\s+property="og:description"\s+content=")[^"]*/, `$1${line}`)
+    .replace(/(<meta\s+(?:property="og|name="twitter):title"\s+content=")[^"]*/g, `$1${title}`)
+    .replace(/(<meta\s+(?:property="og|name="twitter):description"\s+content=")[^"]*/g, `$1${line}`)
     .replace(/(<meta\s+property="og:url"\s+content="[^"]*)/, `$1${page}`)
-    .replace('/share/home.jpg', `/share/${page}.jpg`);
+    .replaceAll('/share/home.jpg', `/share/${page}.jpg`);
 }

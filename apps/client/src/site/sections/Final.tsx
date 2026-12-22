@@ -93,7 +93,7 @@ export function Final(): React.JSX.Element {
                 <h2 ref={title} id="final-title" className={cx(street.title, styles.title)}>
                   {FINAL.title}
                 </h2>
-                <p className={cx(street.what, styles.again)}>{FINAL.lede}</p>
+                <p className={cx(street.pitch, styles.again)}>{FINAL.lede}</p>
               </div>
             </div>
             <span ref={glare} className={styles.glare} aria-hidden="true" />

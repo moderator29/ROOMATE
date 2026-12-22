@@ -69,17 +69,23 @@ export const NAV = {
   play: 'Play',
   continue: 'Continue',
   dock: 'The day so far',
+  /** At the top of the page: the street in the picture. */
+  street: 'Market Row',
   dial: 'Time of day. Drag to move through the page',
 } as const;
 
 export const HERO = {
+  /** The first line of the headline, at any hour, for somebody who has not moved in yet. */
+  greeting: ['Good', 'morning.'],
   /**
-   * The headline, across the sky: the story, a word at a time. Where it breaks
+   * The rest of it, across the sky: the story, a word at a time. Where it breaks
    * is the stylesheet's business, three lines on a tall screen and two on a
    * squat one.
    */
   title: ['Someone', 'ate', 'your', 'breakfast.'],
-  /** The dock's greeting, by the visitor's own hour. */
+  /** Under the headline: what you are about to move into. */
+  pitch: ['Your flat.', 'Your roommates.', 'Your problem.'],
+  /** The first line for somebody who lives here already, by their own clock. */
   hours: {
     morning: ['Good', 'morning.'],
     afternoon: ['Good', 'grief.'],
@@ -87,8 +93,8 @@ export const HERO = {
     night: ['Go to', 'bed.'],
   },
   /** Under the picture, for somebody who has not moved in yet. */
-  turn: 'Nobody saw anything.',
-  lede: 'Share a flat, pay the rent, survive the day. Everybody you live with is a suspect.',
+  turn: 'Everybody is a suspect.',
+  lede: 'Share a flat, pay the rent, survive the day. One of them has crumbs on.',
   /** For somebody whose flat is on this device: the true day and the true rent. */
   back: {
     today: 'Rent is due today.',
@@ -99,9 +105,7 @@ export const HERO = {
     quiet: 'Nobody has mentioned it.',
     landlord: 'The Landlord is already on your street.',
   },
-  play: 'Play now',
-  /** Just above the key: the one line a stranger needs before pressing it. */
-  what: ['A raccoon life sim.', 'Free in your browser.'],
+  play: 'Play ROOMATE',
   continue: 'Keep playing',
   signedInAs: 'Signed in as',
   castLabel: 'Your flatmates. Tap one.',
@@ -140,6 +144,8 @@ export const FOOTER = {
       ],
     },
   ],
+  /** For whoever read this far and still wonders how to get in. */
+  way: 'It opens in your browser, with nothing to install, and it is free to play.',
   copyright: '© 2026 EBEN STUDIO',
   top: 'Start the day again',
 } as const;

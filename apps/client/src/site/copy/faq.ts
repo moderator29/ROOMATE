@@ -34,7 +34,7 @@ export const FAQ: readonly FaqGroup[] = [
         id: 'cost',
         question: 'Does it cost anything?',
         answer: [
-          'It is free to play in your browser. Coins in the game are earned in the game, by working shifts.',
+          'No. It is free to play. Coins in the game are earned in the game, by working shifts.',
         ],
       },
       {
@@ -61,7 +61,9 @@ export const FAQ: readonly FaqGroup[] = [
       {
         id: 'download',
         question: 'Do I need to download anything?',
-        answer: ['No. It runs in the browser. Press Play and the flat loads.'],
+        answer: [
+          'No. It opens in your browser, with nothing to install. Press Play and the flat loads.',
+        ],
       },
       {
         id: 'controls',

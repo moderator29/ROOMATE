@@ -155,7 +155,7 @@
  * list itself under the fold (Lane F, wave 90). Short screens have width to
  * spare, so they take the two columns sooner, with a narrower summary.
  */
-@media (max-height: 560px) {
+@media (max-height: 560px) and (orientation: landscape) {
   @container life (min-width: 420px) {
     .layout {
       grid-template-columns: minmax(210px, 44%) minmax(0, 1fr);

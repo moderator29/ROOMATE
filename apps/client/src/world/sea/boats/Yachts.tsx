@@ -11,7 +11,6 @@ import { makeCitizens, type CrowdPerson } from '@roomate/sim';
 import { Crowd } from '../../life/Crowd.tsx';
 import { isDark } from '../harbour/harbourLayout.ts';
 import { BoatBody } from './BoatBody.tsx';
-import type { BoatMaterials } from './boatMaterials.ts';
 import { YachtSaloon } from './YachtSaloon.tsx';
 import { yachtLayout, yachtParts, yachtSpec, type YachtLayout } from './yachtKit.ts';
 
@@ -61,13 +60,11 @@ function crewFor(design: YachtDesign, layout: YachtLayout, hero: boolean): Aboar
 export function Yachts({
   level,
   night,
-  materials,
   viewerRef,
   rolesRef,
 }: {
   readonly level: number;
   readonly night: number;
-  readonly materials: BoatMaterials;
   readonly viewerRef: { readonly current: { readonly x: number; readonly z: number } };
   readonly rolesRef: { readonly current: ReadonlyMap<string, string> };
 }): React.JSX.Element {
@@ -131,7 +128,6 @@ export function Yachts({
           <group key={berth.name} position={[berth.x, level, berth.z]} rotation-y={berth.yaw}>
             <BoatBody
               parts={parts}
-              materials={materials}
               paint={{ hull: design.hull, canvas: CUSHION, accent: dark ? '#c9a45c' : '#2a5a8a' }}
               spec={yachtSpec(design)}
               plate={{

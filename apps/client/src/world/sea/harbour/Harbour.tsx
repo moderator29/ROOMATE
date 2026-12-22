@@ -20,7 +20,10 @@ import {
   PLEASURE_CRAFT,
   YACHTS,
 } from '@roomate/content';
-import { LetteringContext, makeLettering } from '../boats/boatLettering.ts';
+import { YardContext } from '../boats/BoatBody.tsx';
+import { makeLettering } from '../boats/boatLettering.ts';
+import { BoatYard } from '../boats/boatYard.ts';
+import { useReleased } from '../../landscape/useReleased.ts';
 import type { CrowdPerson } from '@roomate/sim';
 import { Crowd } from '../../life/Crowd.tsx';
 import { MergeLocal } from '../../coast/MergeLocal.tsx';
@@ -38,6 +41,9 @@ import { harbourPeople } from './harbourPeople.ts';
 
 /** The harbour's fixed parts are batched in strips this long. */
 const HARBOUR_STRIP_METRES = 120;
+
+/** Every boat that is not at a berth: the ferry, the two ships, the staged speedboat and the rest. */
+const BOATS_AFLOAT = 4 + OFFSHORE_FISHING.length + PLEASURE_CRAFT.length + YACHTS.length;
 
 interface HarbourProps {
   /** 0 by day to 1 at night: the lamps, the lantern and the windows come up. */
@@ -91,6 +97,13 @@ export function Harbour({
     [berths],
   );
   useEffect(() => () => lettering.texture?.dispose(), [lettering]);
+  const yard = useMemo(
+    () => new BoatYard(boatMaterials, lettering, berths.length + BOATS_AFLOAT),
+    [boatMaterials, lettering, berths],
+  );
+  useReleased(yard, (gone) => {
+    gone.dispose();
+  });
   const materials = useHarbourMaterials(night, wet);
 
   useFrame(() => {
@@ -101,7 +114,7 @@ export function Harbour({
   });
 
   return (
-    <LetteringContext.Provider value={lettering}>
+    <YardContext.Provider value={yard}>
       <group name="coast-harbour">
         {/* Re-baked when the light or the weather turns, so the batches carry the new glow and sheen. */}
         <MergeLocal
@@ -112,10 +125,11 @@ export function Harbour({
         >
           <HarbourWorks materials={materials} lamps={lamps} berths={berths} />
         </MergeLocal>
-        <Marina berths={berths} level={level} materials={boatMaterials} />
+        <primitive object={yard.group} />
+        <Marina berths={berths} level={level} />
         <Fleet
           level={level}
-          materials={boatMaterials}
+
           secondsRef={secondsRef}
           wakesRef={wakesRef}
           ridersRef={ridersRef}
@@ -124,12 +138,11 @@ export function Harbour({
         <Yachts
           level={level}
           night={night}
-          materials={boatMaterials}
+
           viewerRef={viewerRef}
           rolesRef={rolesRef}
         />
         <Boarding
-          materials={boatMaterials}
           secondsRef={secondsRef}
           wakeRef={boardingWakeRef}
           viewerRef={viewerRef}
@@ -151,6 +164,6 @@ export function Harbour({
         />
         <HarbourSound night={night} wet={wet} ferryRef={ferryRef} />
       </group>
-    </LetteringContext.Provider>
+    </YardContext.Provider>
   );
 }

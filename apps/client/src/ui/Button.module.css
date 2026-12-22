@@ -36,28 +36,32 @@
   composes: calm from './family.module.css';
 }
 
-/* Sizes. The face is 36–48 px; the touch area is never under 44 px. */
+/*
+ * Sizes. The face is 36–48 px; the touch area is never under 44 px.
+ * Written against `.button` as well, so a size always beats the family's
+ * own floor whichever stylesheet the page happens to load first.
+ */
 
-.s {
+.button.s {
   min-height: var(--ctl-h-s);
   padding: 0 var(--ctl-pad);
   font-size: var(--t-small);
 }
 
-.m {
+.button.m {
   min-height: var(--ctl-h);
   padding: 0 calc(var(--ctl-pad) + 2px);
   font-size: var(--t-body);
 }
 
-.l {
+.button.l {
   min-height: var(--ctl-h-l);
   padding: 0 calc(var(--ctl-pad) + 6px);
   font-size: var(--t-body);
 }
 
 /* The title screen's Play: the one hero button, and still a compact one. */
-.xl {
+.button.xl {
   min-height: var(--ctl-h-hero);
   padding: 0 var(--s-6);
   font-size: var(--t-heading);

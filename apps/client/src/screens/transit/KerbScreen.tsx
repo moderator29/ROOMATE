@@ -23,7 +23,7 @@ import {
 } from '@roomate/content';
 import { clockAt, type FareQuote, type TransitRefusal } from '@roomate/sim';
 import { playMoment } from '../../audio/index.ts';
-import { Button, Sheet } from '../../ui/index.ts';
+import { Button, Sheet, tap } from '../../ui/index.ts';
 import { KerbCar } from '../../world/transit/KerbCar.tsx';
 import { useProfile } from '../../state/profile.ts';
 import { useJarClock, useJarInStep } from '../../state/jar.ts';
@@ -93,6 +93,7 @@ function lineFor(offer: Offer): string {
 export function KerbScreen(): React.JSX.Element {
   useJarInStep();
   const back = useRouter((s) => s.back);
+  const go = useRouter((s) => s.go);
   const clock = useJarClock();
   const at = { day: clock.day, minuteOfDay: kerbMinute(clock.minuteOfDay, clock.day) };
   const coinsMinor = useProfile((s) => s.coinsMinor);
@@ -300,6 +301,21 @@ export function KerbScreen(): React.JSX.Element {
               </li>
             ))}
           </ul>
+        </LifeSection>
+        <LifeSection title={tt('kerb.own.heading')}>
+          <button
+            type="button"
+            className={styles.place}
+            data-testid="kerb-yard"
+            disabled={riding}
+            onClick={() => {
+              tap();
+              go('forecourt');
+            }}
+          >
+            <span className={styles.placeName}>{tt('yard.title')}</span>
+            <span className={styles.placeLine}>{tt('kerb.own.line')}</span>
+          </button>
         </LifeSection>
       </LifeLayout>
 

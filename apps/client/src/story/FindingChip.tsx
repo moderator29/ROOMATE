@@ -10,15 +10,19 @@
  * reached, in the raccoon's own words, rather than a toast over a frozen
  * scene; the failed chip is itself the key that looks again.
  *
+ * Out of doors nobody asked to be found, so the failure says its piece and
+ * goes: `PlayNet` keeps looking by itself.
+ *
  * It stands in the slot the connection chip has always had, with the same
  * test id and status attribute, so nothing that waits on the connection
  * had to change.
  */
 
 import { useEffect, useRef, useState } from 'react';
-import { FINDING_BEATS, FINDING_COPY, FINDING_PACE } from '@roomate/content';
+import { FINDING_BEATS, FINDING_COPY, FINDING_PACE, isPrivateFlat } from '@roomate/content';
 import { findingAt, type FindingLink } from '@roomate/sim';
 import { cx } from '../ui/index.ts';
+import { usePlace } from '../world/place/placeStore.ts';
 import { BeatRing } from './BeatRing.tsx';
 import styles from './finding.module.css';
 
@@ -64,7 +68,11 @@ interface FindingChipProps {
   readonly onRetry: () => void;
 }
 
-export function FindingChip({ status, failed, onRetry }: FindingChipProps): React.JSX.Element {
+export function FindingChip({
+  status,
+  failed,
+  onRetry,
+}: FindingChipProps): React.JSX.Element | null {
   const link = linkOf(status, failed);
   /* The search's own clock: from when it started looking, reset by a retry. */
   const [seconds, setSeconds] = useState(0);
@@ -80,6 +88,19 @@ export function FindingChip({ status, failed, onRetry }: FindingChipProps): Reac
       window.clearInterval(timer);
     };
   }, [link]);
+
+  const outdoors = usePlace((s) => !isPrivateFlat(s.place));
+  const [told, setTold] = useState(false);
+  useEffect(() => {
+    if (!outdoors || link !== 'failed') return undefined;
+    const timer = window.setTimeout(() => {
+      setTold(true);
+    }, FINDING_PACE.failedSeconds * 1000);
+    return () => {
+      window.clearTimeout(timer);
+      setTold(false);
+    };
+  }, [outdoors, link]);
 
   const mark = findingAt(seconds, link, FINDING_BEATS.length, FINDING_PACE.beatSeconds);
   const words =
@@ -107,6 +128,8 @@ export function FindingChip({ status, failed, onRetry }: FindingChipProps): Reac
       <span className={styles.words}>{words}</span>
     </span>
   );
+
+  if (told) return null;
 
   /* Failed, the whole chip is the retry key: one target, no clipped button. */
   if (mark.state === 'failed') {

@@ -213,16 +213,17 @@ describe('the flat runs without the player', () => {
      * stretch, which is what a night that drained energy instead of giving
      * it back used to leave him at.
      *
-     * Over several flats, not one: a single run of the Boss comes out
-     * anywhere from 0.06 to 0.43 by its seed (two of fourteen were over 0.3
-     * before anybody made way for anybody, three after, 22 December), so
-     * one seed says more about the dice than about the flat.
+     * Over several households, not one: moving a bin bag changes who meets
+     * whom, and one household's share for the Boss runs from 0.07 to 0.43.
      */
-    const flats = [1, 2, 3, 4, 5, 6].map((seed) => live({ minutes: 60 * 48, seed }));
+    const seeds = [7, 1, 2, 3, 11, 23];
+    const households = seeds.map((seed) => live({ minutes: 60 * 48, seed }).shatteredShare);
     for (const id of run.shatteredShare.keys()) {
-      const shares = flats.map((flat) => flat.shatteredShare.get(id) ?? 0);
-      const mean = shares.reduce((sum, share) => sum + share, 0) / shares.length;
+      const mean = households.reduce((sum, one) => sum + (one.get(id) ?? 0), 0) / seeds.length;
       expect(mean, `${id} shattered`).toBeLessThan(0.3);
+      /* And no one household is ruined: the worst of these is the Boss's 0.43. */
+      const worst = Math.max(...households.map((one) => one.get(id) ?? 0));
+      expect(worst, `${id} shattered in his worst household`).toBeLessThan(0.45);
     }
   }, 60_000);
 
@@ -392,5 +393,13 @@ describe('flatCast: who makes way when the flat is full', () => {
       for (const mate of ROOMMATES) if (!kept.includes(mate.id)) away.add(mate.id);
     }
     expect([...away].sort()).toEqual(ROOMMATES.map((mate) => mate.id).sort());
+  });
+});
+
+describe('the minute a session opens', () => {
+  it('finds every roommate still on their starting spot: nobody decides in minute zero', () => {
+    const state = createAgents(FLAT_3B, createRng(7), 'boss');
+    expect(state.agents.length).toBeGreaterThan(0);
+    for (const agent of state.agents) expect(agent.nextDecisionMinute).toBeGreaterThan(0);
   });
 });

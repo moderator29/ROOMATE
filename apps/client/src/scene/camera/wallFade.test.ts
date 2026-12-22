@@ -14,21 +14,32 @@ describe('near walls fade, never cut', () => {
     expect(wallFadeAt([0, 1.2, -1.5], EYE, FOCUS)).toBe(0);
   });
 
-  it('leaves a wall right beside him whole, so he is never standing in a hole', () => {
-    expect(wallFadeAt([1, 1.2, 0.2], EYE, FOCUS)).toBe(0);
+  it('leaves a wall level with him whole, so he is never standing in a hole', () => {
+    expect(wallFadeAt([1, 1.2, 0.05], EYE, FOCUS)).toBe(0);
+    expect(wallFadeAt([1, 1.2, 0], EYE, FOCUS)).toBe(0);
   });
 
-  it('never screens a wall away entirely: it is still there to read', () => {
-    expect(wallFadeAt([0, 1.2, 3.9], EYE, FOCUS)).toBeLessThanOrEqual(CAMERA_INDOOR.fadeMost);
-    expect(wallFadeAt([0, 1.2, 3.9], EYE, FOCUS)).toBeCloseTo(CAMERA_INDOOR.fadeMost, 6);
+  it('takes away a wall he stands right against on the camera side, so it cannot hide him', () => {
+    /* His own radius is 0.3 m: a wall cannot be nearer his middle than that. */
+    expect(wallFadeAt([0, 1.2, 0.46], EYE, FOCUS)).toBe(CAMERA_INDOOR.fadeMost);
+  });
+
+  it('takes a wall between him and the lens away entirely: no haze of dots is left over the room', () => {
+    expect(CAMERA_INDOOR.fadeMost).toBe(1);
+    expect(wallFadeAt([0, 1.2, 1.5], EYE, FOCUS)).toBe(1);
+    expect(wallFadeAt([0, 1.2, 3.9], EYE, FOCUS)).toBe(1);
+  });
+
+  it('keeps the dither to an edge: the band between whole and gone is narrow', () => {
+    expect(CAMERA_INDOOR.fadeSoftness).toBeLessThanOrEqual(0.4);
   });
 
   it('fades more the nearer the camera, with no step', () => {
     let previous = 0;
-    for (let z = 0; z <= 4; z += 0.1) {
+    for (let z = 0; z <= 4; z += 0.01) {
       const here = wallFadeAt([0, 1.2, z], EYE, FOCUS);
       expect(here).toBeGreaterThanOrEqual(previous - 1e-12);
-      expect(here - previous).toBeLessThan(0.1);
+      expect(here - previous).toBeLessThan(0.06);
       previous = here;
     }
   });

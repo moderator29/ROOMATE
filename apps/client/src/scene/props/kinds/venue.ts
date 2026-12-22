@@ -88,38 +88,6 @@ export function barCounter(o: InteriorObjectDef): Part[] {
 }
 
 /**
- * 2A cell 6 — the bar stool.
- *
- * A round upholstered top, four splayed legs and the footring that makes it
- * a bar stool rather than a kitchen one. The flat already has a `stool`;
- * this is the tall one, and the two are different objects on purpose.
- */
-export function barStool(o: InteriorObjectDef): Part[] {
-  const { width: w, height: h } = o;
-  const parts: Part[] = [
-    cylinder(PROPS.cushion, [0, h - 0.05, 0], [w * 0.46, w * 0.44, 0.1]),
-    cylinder(PROPS.cushionShade, [0, h - 0.11, 0], [w * 0.44, w * 0.4, 0.05]),
-  ];
-  const foot = h * 0.32;
-  for (let i = 0; i < 4; i += 1) {
-    const bearing = (i * Math.PI) / 2 + Math.PI / 4;
-    const x = Math.sin(bearing) * w * 0.32;
-    const z = Math.cos(bearing) * w * 0.32;
-    parts.push(leg(PALETTE.woodWarm, [x, 0, z], h - 0.1, 0.026));
-    const next = ((i + 1) * Math.PI) / 2 + Math.PI / 4;
-    parts.push(
-      box(
-        PALETTE.woodWarm,
-        [(x + Math.sin(next) * w * 0.32) / 2, foot, (z + Math.cos(next) * w * 0.32) / 2],
-        [w * 0.46, 0.035, 0.035],
-        { turn: [0, bearing + Math.PI / 4, 0] },
-      ),
-    );
-  }
-  return parts;
-}
-
-/**
  * 2A cell 7 — the banquette.
  *
  * A long fixed bench in the green: a buttoned back divided into bays, a
@@ -362,43 +330,6 @@ export function ropeBarrier(o: InteriorObjectDef): Part[] {
       }),
     );
   }
-  return parts;
-}
-
-/**
- * 2A cell 16 — the coat stand.
- *
- * A column on a dished foot with four arms and a coat on one of them. The
- * coat is a soft mass rather than a garment: this is the rail's job, not
- * the wardrobe's.
- */
-export function coatStand(o: InteriorObjectDef): Part[] {
-  const { width: w, height: h } = o;
-  const parts: Part[] = [
-    cylinder(PALETTE.woodWarm, [0, 0.03, 0], [w * 0.38, w * 0.5, 0.06]),
-    cylinder(PALETTE.woodWarm, [0, h * 0.5, 0], [0.032, 0.045, h]),
-    cylinder(PALETTE.woodWarm, [0, h * 0.42, 0], [0.06, 0.055, 0.07]),
-    ball(PALETTE.woodWarm, [0, h, 0], 0.05),
-  ];
-  for (let i = 0; i < 4; i += 1) {
-    const bearing = (i * Math.PI) / 2 + Math.PI / 4;
-    const x = Math.sin(bearing) * w * 0.3;
-    const z = Math.cos(bearing) * w * 0.3;
-    parts.push(
-      cylinder(PALETTE.woodWarm, [x / 2, h - 0.08, z / 2], [0.022, 0.026, w * 0.34], {
-        turn: [Math.PI / 2 - 0.5, bearing, 0],
-      }),
-      ball(PALETTE.woodWarm, [x, h - 0.03, z], 0.038),
-    );
-  }
-  // One coat and one bag, because a coat stand with nothing on it is a post.
-  parts.push(
-    round(PROPS.leafDeep, [-w * 0.26, h * 0.6, w * 0.08], [0.22, h * 0.46, 0.14]),
-    round(PROPS.woodPale, [w * 0.26, h * 0.68, -w * 0.06], [0.18, 0.16, 0.08]),
-    cylinder(PROPS.woodPale, [w * 0.26, h * 0.78, -w * 0.06], [0.07, 0.07, 0.02], {
-      turn: [Math.PI / 2, 0, 0],
-    }),
-  );
   return parts;
 }
 

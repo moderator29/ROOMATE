@@ -27,8 +27,6 @@ export const DAILY_STREAK = {
   ] satisfies readonly StreakMilestone[],
   /** Days between changes of the saved time zone, so one day cannot become two. */
   zoneChangeDays: 7,
-  /** Read by the chip's evening ring, which nothing lights any more; it goes with the ring. */
-  atRiskFromMinute: 18 * 60,
 } as const;
 
 /** What the card says of each, by days played. Never of coins. */

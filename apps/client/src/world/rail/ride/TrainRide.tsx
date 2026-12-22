@@ -38,6 +38,7 @@ export function TrainRide({
   if (riding === null) return null;
   return (
     <Canvas
+      resize={{ offsetSize: true }}
       shadows={tier === 'low' ? false : 'percentage'}
       dpr={[1, 2]}
       camera={{ near: 0.05, far: 1800 }}

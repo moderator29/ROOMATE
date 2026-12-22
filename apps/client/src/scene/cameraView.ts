@@ -60,6 +60,16 @@ export const cameraView: CameraView = {
  */
 export const playerFacing = { radians: 0 };
 
+/**
+ * Where the player's raccoon is drawn, in world metres: on the cushion when
+ * he sits, on the mattress when he lies, where he walks otherwise. The mover
+ * keeps where he stood before an action; the camera has to watch the body,
+ * or it frames the floor he left while he lies a step away, close under the
+ * lens. `stamp` goes up on every write, so the rig can tell a live body from
+ * one left over by a scene that has gone.
+ */
+export const playerBody = { x: 0, z: 0, stamp: 0 };
+
 /** What the world can show the camera. Implemented by the world lane. */
 export interface WorldFrame {
   /**

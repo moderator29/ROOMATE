@@ -17,11 +17,10 @@
   position: absolute;
   max-width: 11rem;
   padding: var(--s-2) var(--s-3);
-  border: 2px solid var(--c-violet);
-  border-radius: var(--radius-m);
-  background: color-mix(in srgb, var(--c-scrim) 92%, transparent);
+  border-radius: var(--hud-radius);
+  background: var(--hud-glass-press);
   box-shadow: var(--shadow-card);
-  color: var(--c-cream);
+  color: var(--hud-ink);
   font-family: var(--font-display);
   font-size: var(--t-small);
   font-weight: 700;
@@ -57,6 +56,15 @@
 .done {
   opacity: 0;
   transform: translateY(-0.5rem) scale(0.96);
+}
+
+/* Held upright the arc stands where the bar was. */
+@media (orientation: portrait) {
+  .act {
+    bottom: calc(
+      var(--safe-bottom) + var(--arc-c) + var(--arc-r) + var(--bar-key) / 2 + var(--s-3)
+    );
+  }
 }
 
 @keyframes tipIn {

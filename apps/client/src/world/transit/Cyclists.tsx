@@ -24,6 +24,7 @@ import {
   CROWD_LOD,
   CYCLING,
   FIGURE_HEIGHT_M,
+  VEHICLE_LOOK,
   type BikeStyleId,
   type CrowdModelId,
 } from '@roomate/content';
@@ -165,7 +166,7 @@ const scratch = {
   reach: new Sphere(new Vector3(), CYCLING.seenMarginM),
 };
 const AXLE = new Vector3(1, 0, 0);
-type BikePart = `frame:${BikeStyleId}` | `front:${BikeStyleId}` | 'wheel' | 'cranks';
+type BikePart = `frame:${BikeStyleId}` | `front:${BikeStyleId}` | 'wheel' | 'wheel-far' | 'cranks';
 /** A frame, a front end, two wheels and the cranks. */
 const PARTS_OF_A_BIKE = 5;
 const METAL = new Color('#c4c8cc');
@@ -237,6 +238,7 @@ export function Cyclists({
             [`front:${id}`, kit.shapes[id].front] as const,
           ]),
           ['wheel', kit.wheel],
+          ['wheel-far', kit.wheelFar],
           ['cranks', kit.cranks],
         ],
         kit.material,
@@ -327,12 +329,13 @@ export function Cyclists({
       const steer = steerOf(bike.steer, scratch.steer);
       parts.put(`front:${bike.style}`, scratch.out.multiplyMatrices(base, steer), bike.colour);
 
+      const round = fromLens < VEHICLE_LOOK.wheelM ? 'wheel' : 'wheel-far';
       const rear = wheelAt(shape.rear, bike.spin, scratch.part);
-      parts.put('wheel', scratch.out.multiplyMatrices(base, rear), METAL);
+      parts.put(round, scratch.out.multiplyMatrices(base, rear), METAL);
       const frontRoll = bike.spin * (shape.rear.radius / shape.wheel.radius);
       const front = wheelAt(shape.wheel, frontRoll, scratch.part);
       if (shape.wheelSteers) front.premultiply(steer);
-      parts.put('wheel', scratch.out.multiplyMatrices(base, front), METAL);
+      parts.put(round, scratch.out.multiplyMatrices(base, front), METAL);
 
       scratch.spinTurn.setFromAxisAngle(AXLE, bike.crank);
       scratch.at.set(BIKE_POINTS.bb[0], BIKE_POINTS.bb[1], BIKE_POINTS.bb[2]);

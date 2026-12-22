@@ -11,9 +11,10 @@
 
 import { Component, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Color, NeutralToneMapping, PCFShadowMap, Vector3 } from 'three';
+import { Color, NeutralToneMapping, PCFShadowMap, PerspectiveCamera, Vector3 } from 'three';
 import { LetGoOfCanvas } from '../perf/LetGoOfCanvas.tsx';
 import { FRONT_DOOR, SEAFRONT_COLOURS as C, type CharacterId } from '@roomate/content';
+import { useIsUpright } from '../ui/index.ts';
 import { Skyline } from '../world/Skyline.tsx';
 import { Cast } from './scene/Cast.tsx';
 import { Railway } from './scene/Railway.tsx';
@@ -24,8 +25,22 @@ import { StandInSea, StandInSky, SUN_DIRECTION } from './scene/SkySea.tsx';
 const EYE = new Vector3(1.4, 1.75, 14.5);
 const AIM = new Vector3(0.9, 1.45, -10);
 
+const FOV = 38;
+
+/**
+ * Held upright the window is a third as wide, and the shot above is a strip
+ * of road with nobody on it. This one steps up on the pavement with the cast
+ * and looks past them to the sun, with their feet clear of the keys along
+ * the bottom.
+ */
+const UPRIGHT_EYE = new Vector3(5.2, 1.45, 14);
+const UPRIGHT_AIM = new Vector3(4.4, 0.42, 0);
+const UPRIGHT_FOV = 52;
+
 /** The city across the bay: a small ring of towers on a headland. */
 const CITY_AT: readonly [number, number, number] = [185, 0, -300];
+/** Nearer the sun upright, so the city is in the shot. */
+const CITY_AT_UPRIGHT: readonly [number, number, number] = [78, 0, -330];
 const CITY_SCALE = 0.42;
 const CITY_BOUNDS = { minX: -14, maxX: 14, minZ: -14, maxZ: 14 } as const;
 const CITY_HAZE = new Color(C.seaHorizon);
@@ -35,10 +50,17 @@ const CITY_NIGHT = 0.25;
 interface DriftProps {
   readonly eye: Vector3;
   readonly aim: Vector3;
+  readonly fov: number;
 }
 
-function Drift({ eye, aim }: DriftProps): null {
+function Drift({ eye, aim, fov }: DriftProps): null {
   const camera = useThree((s) => s.camera);
+  /* Turning the phone changes the lens as well as the place it stands. */
+  useEffect(() => {
+    if (!(camera instanceof PerspectiveCamera)) return;
+    camera.fov = fov;
+    camera.updateProjectionMatrix();
+  }, [camera, fov]);
   useFrame((state) => {
     const phase = (state.clock.elapsedTime / FRONT_DOOR.driftSeconds) * Math.PI * 2;
     camera.position.set(
@@ -69,15 +91,16 @@ function Light(): React.JSX.Element {
         shadow-camera-top={10}
         shadow-camera-bottom={-6}
       />
-      {/* The warm bounce off the town behind the camera, so faces read. */}
-      <directionalLight position={[6, 7, 22]} color={C.sunGlow} intensity={0.9} />
+      {/* The town behind the camera, high to one side, so faces read against the sun. */}
+      <directionalLight position={[10, 9, 22]} color={C.townLight} intensity={2.3} />
     </>
   );
 }
 
-function City(): React.JSX.Element {
+function City({ upright }: { readonly upright: boolean }): React.JSX.Element {
+  const at = upright ? CITY_AT_UPRIGHT : CITY_AT;
   return (
-    <group position={[CITY_AT[0], CITY_AT[1], CITY_AT[2]]}>
+    <group position={[at[0], at[1], at[2]]}>
       <mesh position={[0, -0.6, 0]} receiveShadow>
         <cylinderGeometry args={[118, 126, 1.4, 40]} />
         <meshStandardMaterial color={C.island} roughness={0.95} />
@@ -152,14 +175,17 @@ export function TitleScene({
   onReady,
   framing,
 }: TitleSceneProps): React.JSX.Element {
-  const eye = framing?.eye ?? EYE;
-  const aim = framing?.aim ?? AIM;
+  const upright = useIsUpright() && framing === undefined;
+  const eye = framing?.eye ?? (upright ? UPRIGHT_EYE : EYE);
+  const aim = framing?.aim ?? (upright ? UPRIGHT_AIM : AIM);
+  const fov = upright ? UPRIGHT_FOV : FOV;
   const shown = useShown();
   const drawable = useMemo(canDraw, []);
   if (!drawable) return <>{fallback}</>;
   return (
     <SceneGuard fallback={fallback}>
       <Canvas
+        resize={{ offsetSize: true }}
         frameloop={shown ? 'always' : 'never'}
         shadows={{ type: PCFShadowMap }}
         dpr={[1, 1.5]}
@@ -168,19 +194,19 @@ export function TitleScene({
           powerPreference: 'high-performance',
           toneMapping: NeutralToneMapping,
         }}
-        camera={{ fov: 38, near: 0.1, far: 1900, position: [eye.x, eye.y, eye.z] }}
+        camera={{ fov, near: 0.1, far: 1900, position: [eye.x, eye.y, eye.z] }}
         onCreated={() => onReady?.()}
       >
         <LetGoOfCanvas />
-        <Drift eye={eye} aim={aim} />
+        <Drift eye={eye} aim={aim} fov={fov} />
         <Light />
         <StandInSky />
         <StandInSea shoreZ={SHORE_Z} />
         <Shore />
         <Railway />
-        <City />
+        <City upright={upright} />
         <Suspense fallback={null}>
-          <Cast player={player} />
+          <Cast player={player} upright={upright} />
         </Suspense>
       </Canvas>
     </SceneGuard>

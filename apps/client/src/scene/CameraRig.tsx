@@ -30,7 +30,7 @@
 
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { Box3, Vector3, type Camera, type Mesh, type Object3D, type SkinnedMesh } from 'three';
+import { Vector3, type Camera, type Mesh, type Object3D, type SkinnedMesh } from 'three';
 import {
   CAMERA,
   CAMERA_FEEL,
@@ -279,44 +279,47 @@ export function CameraRig({
       return rows;
     };
     /*
-     * The player's raccoon as it is really drawn: the skinned meshes standing
-     * where his body is, their posed bounds put through the camera. The
-     * rig's own `playerBox` is a box of the height a raccoon is meant to be;
-     * this is the one that would notice a body drawn at another size.
+     * The player's raccoon as it is really drawn: every third vertex of the
+     * skinned meshes standing where his body is, posed, put through the
+     * camera. The rig's own `playerBox` is a box of the height a raccoon is
+     * meant to be; a box round the posed body would count his tail's reach
+     * toward the lens as height. This is his outline on the glass.
      */
-    const box = new Box3();
-    const part = new Box3();
     const point = new Vector3();
-    const drawn = (): { left: number; top: number; right: number; bottom: number } | null => {
-      box.makeEmpty();
+    const drawn = (): {
+      left: number;
+      top: number;
+      right: number;
+      bottom: number;
+      metres: number;
+    } | null => {
       scene.updateMatrixWorld();
+      const out = { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity, metres: 0 };
+      let low = Infinity;
+      let high = -Infinity;
       scene.traverse((child) => {
         if (!(child as { isSkinnedMesh?: boolean }).isSkinnedMesh) return;
         const mesh = child as SkinnedMesh;
         for (let up: Object3D | null = mesh; up !== null; up = up.parent) if (!up.visible) return;
-        mesh.computeBoundingBox();
-        part.copy(mesh.boundingBox ?? part.makeEmpty()).applyMatrix4(mesh.matrixWorld);
-        part.getCenter(point);
-        if (Math.hypot(point.x - playerBody.x, point.z - playerBody.z) < 0.7) box.union(part);
+        mesh.getWorldPosition(point);
+        if (Math.hypot(point.x - playerBody.x, point.z - playerBody.z) > 0.9) return;
+        const count = mesh.geometry.getAttribute('position').count;
+        for (let i = 0; i < count; i += 3) {
+          mesh.getVertexPosition(i, point).applyMatrix4(mesh.matrixWorld);
+          low = Math.min(low, point.y);
+          high = Math.max(high, point.y);
+          point.project(camera);
+          const px = (point.x * 0.5 + 0.5) * window.innerWidth;
+          const py = (-point.y * 0.5 + 0.5) * window.innerHeight;
+          out.left = Math.min(out.left, px);
+          out.right = Math.max(out.right, px);
+          out.top = Math.min(out.top, py);
+          out.bottom = Math.max(out.bottom, py);
+        }
       });
-      if (box.isEmpty()) return null;
-      const out = { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity };
-      for (let i = 0; i < 8; i += 1) {
-        point
-          .set(
-            i & 1 ? box.max.x : box.min.x,
-            i & 2 ? box.max.y : box.min.y,
-            i & 4 ? box.max.z : box.min.z,
-          )
-          .project(camera);
-        const px = (point.x * 0.5 + 0.5) * window.innerWidth;
-        const py = (-point.y * 0.5 + 0.5) * window.innerHeight;
-        out.left = Math.min(out.left, px);
-        out.right = Math.max(out.right, px);
-        out.top = Math.min(out.top, py);
-        out.bottom = Math.max(out.bottom, py);
-      }
-      return { ...out, metres: Math.round((box.max.y - box.min.y) * 100) / 100 } as typeof out;
+      if (!Number.isFinite(out.top)) return null;
+      out.metres = Math.round((high - low) * 100) / 100;
+      return out;
     };
     const host = window as unknown as {
       __roomateSkins?: typeof skins;

@@ -69,6 +69,14 @@ for (const size of sizeList.split(',')) {
   });
   await page.waitForTimeout(6000);
   await shot('shop');
+  const food = page.getByRole('tab', { name: 'Food' });
+  if ((await food.count()) > 0) {
+    await food.click();
+    await page.waitForTimeout(3500);
+    await shot('shop-food');
+    await page.getByRole('tab', { name: 'All' }).click();
+    await page.waitForTimeout(800);
+  }
 
   let first = true;
   for (const item of items) {

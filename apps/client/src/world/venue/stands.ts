@@ -41,9 +41,9 @@ import {
 import { mendFrontStand } from '../hospital/mendFront.ts';
 import { overnightStand } from '../leisure/overnightStands.ts';
 import {
-  STREET_COUNTER,
   facingRadians,
   radiansFromDegrees,
+  streetCounterOf,
   type BuildingRecord,
   type DistrictLayout,
   type Landing,
@@ -72,8 +72,13 @@ export interface Counter {
   readonly z: number;
   /** Radians about Y: the way the keeper looks, out over the counter. */
   readonly facing: number;
-  /** Where the raccoon stands to be served. */
-  readonly stand: { readonly x: number; readonly z: number };
+  /** The shop's own doorway with a counter across it, or a cart against its wall. */
+  readonly kind: 'hatch' | 'cart';
+  /** The counter along the front and through it, metres. */
+  readonly width: number;
+  readonly depth: number;
+  /** Where the raccoon stands to be served, and the way he faces (radians). */
+  readonly stand: { readonly x: number; readonly z: number; readonly facing: number };
   /**
    * The shop's own door, and the unit vector from it towards the road.
    *
@@ -131,16 +136,16 @@ export function streetCounters(layout: DistrictLayout): readonly Counter[] {
      */
     const inward = facingRadians(building.entrance.facing);
     const out = { x: -Math.sin(inward), z: -Math.cos(inward) };
+    const { at, kind, width, depth, facing, stand } = streetCounterOf(building);
     return [
       {
         venue,
-        x: building.entrance.x + out.x * STREET_COUNTER.counter,
-        z: building.entrance.z + out.z * STREET_COUNTER.counter,
-        facing: inward + Math.PI,
-        stand: {
-          x: building.entrance.x + out.x * STREET_COUNTER.stand,
-          z: building.entrance.z + out.z * STREET_COUNTER.stand,
-        },
+        ...at,
+        kind,
+        width,
+        depth,
+        facing,
+        stand,
         entrance: { x: building.entrance.x, z: building.entrance.z },
         out,
       },
@@ -438,7 +443,6 @@ export function standingAt(
   if (counter === undefined) return null;
   return {
     place: layout.def.id,
-    /* The keeper's facing, turned around: the customer looks back at him. */
-    landing: { x: counter.stand.x, z: counter.stand.z, facing: counter.facing + Math.PI },
+    landing: { ...counter.stand },
   };
 }

@@ -7,7 +7,7 @@
  */
 
 import { FRONTAGE, FRONTAGE_AREAS, FRONTAGE_SCALE } from '@roomate/content';
-import type { BuildingRecord, DistrictLayout } from '@roomate/world';
+import { servesOutside, type BuildingRecord, type DistrictLayout } from '@roomate/world';
 import { HOME_LANDMARK } from '../marketRowLayout.ts';
 import type { StreetPiece } from '../road/furnish.ts';
 
@@ -74,14 +74,23 @@ function frontOfBuilding(b: BuildingRecord): {
   return { x: b.x + out.x * half, z: b.z + out.z * half, out, along, half, facing };
 }
 
-function square(x: number, z: number, r: number): FrontagePlan['blocks'][number] {
-  return { minX: x - r, maxX: x + r, minZ: z - r, maxZ: z + r };
+/** What something takes up: half its length along the front and half its depth out from it, metres. */
+function footprint(
+  { x, z }: { readonly x: number; readonly z: number },
+  out: { readonly x: number; readonly z: number },
+  halfAlong: number,
+  halfOut: number,
+): FrontagePlan['blocks'][number] {
+  const halfX = Math.abs(out.z) * halfAlong + Math.abs(out.x) * halfOut;
+  const halfZ = Math.abs(out.x) * halfAlong + Math.abs(out.z) * halfOut;
+  return { minX: x - halfX, maxX: x + halfX, minZ: z - halfZ, maxZ: z + halfZ };
 }
 
 /** Every shop's strip on the film streets, and bikes on the hoops there. */
 export function planFrontage(
   layout: DistrictLayout,
   hoops: readonly StreetPiece[],
+  /** Where nothing may be put out: across from where people wait to cross. */
   keepClear: (x: number, z: number) => boolean = () => false,
   /** Lots that dress their own front: the club's rope and canopy. */
   skip: ReadonlySet<string> = new Set(),
@@ -106,18 +115,22 @@ export function planFrontage(
       z: front.z + front.along.z * u + front.out.z * v,
     });
     const half = b.width / 2 - 0.6;
-    const free = (u: number): boolean => Math.abs(u - door) > F.doorClearM && Math.abs(u) < half;
+    /* A shop served from the pavement keeps its wall for its counter and its queue. */
+    const clear = servesOutside(b.place) ? F.counterClearM : F.doorClearM;
+    const free = (u: number): boolean => {
+      const { x, z } = at(u, 0);
+      return Math.abs(u - door) > clear && Math.abs(u) < half && !keepClear(x, z);
+    };
     const pick = pickOf(b.id, 1);
     shop += 1;
-    if (keepClear(front.x, front.z)) continue;
     if (b.landmarkId === HOME_LANDMARK) {
       /* Flats, not a shop: a pair of pots by the step and the tenants' parcel lockers along the wall. */
-      const pots = at(door + F.home.potsM, 0.4);
+      const pots = at(door + F.home.potsM, F.stripM);
       built.push({ kind: 'planters', x: pots.x, z: pots.z, facing: front.facing, pick });
-      blocks.push(square(pots.x, pots.z, 0.45));
+      blocks.push(footprint(pots, front.out, 0.45, 0.34));
       const lockers = at(door + F.home.lockersM, 0.24);
       built.push({ kind: 'lockers', x: lockers.x, z: lockers.z, facing: front.facing, pick });
-      blocks.push(square(lockers.x, lockers.z, 0.65));
+      blocks.push(footprint(lockers, front.out, 0.65, 0.22));
       continue;
     }
     if (shop % F.terraceEvery === 0 && b.width >= 7) {
@@ -146,12 +159,12 @@ export function planFrontage(
           facing: front.facing,
           pick: pickOf(b.id, 10 + k),
         });
-        blocks.push(square(c.x, c.z, 0.75));
+        blocks.push(footprint(c, front.out, 0.95, 0.3));
       }
-      const h = at(door + side * (F.doorClearM + 1.1 + t.tables * t.pitchM - 0.6), t.outM - 0.3);
+      const h = at(door + side * (F.doorClearM + 1.1 + t.tables * t.pitchM - 0.6), 0.3);
       if (free(door + side * (F.doorClearM + 1.1 + t.tables * t.pitchM - 0.6))) {
         built.push({ kind: 'heater', x: h.x, z: h.z, facing: front.facing, pick });
-        blocks.push(square(h.x, h.z, 0.3));
+        blocks.push(footprint(h, front.out, 0.25, 0.25));
       }
     } else {
       /* A board by the door, and crates or a pair of planters the other side. */
@@ -165,11 +178,11 @@ export function planFrontage(
           facing: front.facing + Math.PI / 2,
           scale: FRONTAGE_SCALE,
         });
-        blocks.push(square(p.x, p.z, 0.35));
+        blocks.push(footprint(p, front.out, 0.3, 0.3));
       }
       const otherU = door - (pick > 0.5 ? 1 : -1) * (F.doorClearM + 0.5);
       if (free(otherU)) {
-        const p = at(otherU, 0.45);
+        const p = at(otherU, F.stripM);
         built.push({
           kind: pickOf(b.id, 2) < 0.55 ? 'crates' : 'planters',
           x: p.x,
@@ -177,7 +190,7 @@ export function planFrontage(
           facing: front.facing,
           pick: pickOf(b.id, 3),
         });
-        blocks.push(square(p.x, p.z, 0.45));
+        blocks.push(footprint(p, front.out, 0.45, 0.34));
       }
     }
     /* A bank of parcel lockers on one front in five, at the far end of the strip. */
@@ -186,7 +199,7 @@ export function planFrontage(
       if (free(u)) {
         const p = at(u, 0.24);
         built.push({ kind: 'lockers', x: p.x, z: p.z, facing: front.facing, pick });
-        blocks.push(square(p.x, p.z, 0.65));
+        blocks.push(footprint(p, front.out, 0.65, 0.22));
       }
     }
   }

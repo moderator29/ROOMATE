@@ -1,43 +1,64 @@
 /**
- * The clear lane along Market Row's pavements, with nobody out: what the
- * street itself leaves. People are added when they answer to the same limits.
+ * The clear lane along Market Row's pavements: two raccoons side by side,
+ * from end to end, with everything put out and everybody out, at every hour.
  */
 
 import { describe, expect, it } from 'vitest';
-import { MARKET_ROW_MARKET, PAVEMENT_ROOM, RACCOON_WIDTH_M } from '@roomate/content';
+import { PAVEMENT_ROOM, RACCOON_WIDTH_M } from '@roomate/content';
 import type { CrowdPerson } from '@roomate/sim';
-import { crowdGroundFor } from '@roomate/world';
-import { MARKET_ROW_LAYOUT } from '../marketRowLayout.ts';
-import { districtDoors } from '../road/doors.ts';
-import { districtRoads } from '../road/districtRoads.ts';
-import { streetPieces } from '../road/furnish.ts';
-import { clearWidth, pavementSlices } from './pavementLane.testkit.ts';
+import { clearWidth } from './pavementLane.ts';
+import { pavement, places, streetAt } from './everybodyOut.testkit.ts';
 
-const roads = districtRoads(MARKET_ROW_LAYOUT);
-const { blocks = [] } = crowdGroundFor(MARKET_ROW_LAYOUT, MARKET_ROW_MARKET);
-const things = streetPieces(roads, districtDoors(MARKET_ROW_LAYOUT)).map(({ at }) => ({
-  ...at,
-  radius: 0.25,
-}));
-const slices = pavementSlices(MARKET_ROW_LAYOUT, roads);
+const { slices, things, blocks } = pavement;
 
-/** The shops' counters are the blocks people walk round; the rest are the hall's stalls and the parked cars. */
-const counters = blocks.filter((block) => block.approach !== undefined);
-const others = blocks.filter((block) => block.approach === undefined);
-const shutBy = (what: typeof blocks): number =>
-  slices.filter((s) => clearWidth(s, [], things, what) < PAVEMENT_ROOM.laneM).length;
+/**
+ * What this check really accepts, metres: 1.42. The lane is 1.48, and the
+ * pavement is measured in 5 cm steps, which can read one step and a hair
+ * short at each side. Anything under 1.42 fails.
+ */
+const ACCEPTED_M = PAVEMENT_ROOM.laneM - 0.06;
 
-/** Metres too narrow. The hall's stalls, most of them, and what the shops' counters add. They only ever come down. */
-const TOO_NARROW = { street: 23, counters: 15 };
+/** Every metre too narrow with these people out, worst first. */
+function narrow(people: readonly CrowdPerson[]): string[] {
+  return slices
+    .map((slice) => ({ slice, wide: clearWidth(slice, people, things, blocks) }))
+    .filter(({ wide }) => wide < ACCEPTED_M)
+    .sort((a, b) => a.wide - b.wide)
+    .map(({ slice, wide }) => {
+      const by = people
+        .filter((p) => p.speed === 0 && Math.hypot(p.x - slice.x, p.z - slice.z) < slice.deep)
+        .map((p) => `${p.id} ${p.activity} ${p.reason} (${p.x.toFixed(1)}, ${p.z.toFixed(1)})`);
+      return `${wide.toFixed(2)} at ${slice.x.toFixed(1)}, ${slice.z.toFixed(1)} by ${by.join(', ')}`;
+    });
+}
 
 describe('the clear lane', () => {
-  it('is open along all but the known metres of every pavement', () => {
-    expect(slices.length).toBeGreaterThan(1000);
-    expect(counters.length).toBeGreaterThan(3);
-    const street = shutBy(others);
-    expect(street).toBeLessThanOrEqual(TOO_NARROW.street);
-    expect(shutBy(blocks) - street).toBeLessThanOrEqual(TOO_NARROW.counters);
+  it('accepts 1.42 m and nothing under it', () => {
+    expect(ACCEPTED_M).toBeCloseTo(1.42);
   });
+
+  it('has somewhere to stand on every front', () => {
+    expect(slices.length).toBeGreaterThan(1000);
+    expect(places.length).toBeGreaterThan(slices.length / 4);
+  });
+
+  it('leaves at least 1.42 m, a 1.48 m lane less the measuring step, with nobody out', () => {
+    expect(narrow([])).toEqual([]);
+  });
+
+  it.each([3, 8, 11, 13, 18, 22])(
+    'leaves at least 1.42 m, a 1.48 m lane less the measuring step, with everybody out at %i:00',
+    (hour) => {
+      const shut = [
+        { x: -45, z: 18 },
+        { x: 41, z: 18 },
+        { x: 8, z: -18 },
+        { x: -93, z: 0 },
+      ].flatMap((viewer) => narrow(streetAt(hour, viewer)));
+      expect(shut, shut[0]).toEqual([]);
+    },
+    60_000,
+  );
 
   it('is narrower by whoever stands in it, and not by whoever walks', () => {
     const [slice] = slices.filter((s) => clearWidth(s, [], things, blocks) > 2.2);

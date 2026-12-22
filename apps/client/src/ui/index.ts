@@ -35,7 +35,6 @@ export {
   type NeedTone,
 } from './NeedBar.tsx';
 export { NightCity, type NightCityProps } from './NightCity.tsx';
-export { OptionTile, type OptionTileProps } from './OptionTile.tsx';
 export { Panel, type PanelProps, type PanelTone } from './Panel.tsx';
 export {
   PlayerListPanel,

@@ -1,6 +1,7 @@
 /*
- * Price. The coin is ours, drawn flat in the two golds so it reads on
- * daylight and on ink alike; the number takes the colour of its meaning.
+ * Price. The coin is the brand's crown coin, drawn flat: a gold disc, a
+ * darker rim and the crown in ink, so it reads on daylight and on ink
+ * alike; the number takes the colour of its meaning.
  */
 
 .price {
@@ -52,11 +53,7 @@
 }
 
 .mark {
-  fill: none;
-  stroke: var(--rm-gold-800);
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  fill: var(--rm-ink-900);
 }
 
 .earned {

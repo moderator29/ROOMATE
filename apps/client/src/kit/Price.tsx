@@ -29,6 +29,29 @@ export interface PriceProps {
  * The one way coins are written anywhere in the game: the coin, then the
  * number. One invented Coin, never a real currency. Zero reads "Free".
  */
+/**
+ * The one coin mark: the crown from ROOMATE's own wordmark on a gold disc.
+ * The brand's coin (`/brand/coin.svg`) drawn flat for the interface: no
+ * gradient, no outline, three colours, so it reads at 16 px on daylight and
+ * on ink. Every coin in the game is this one.
+ */
+export function Coin({
+  className,
+}: {
+  readonly className?: string | undefined;
+}): React.JSX.Element {
+  return (
+    <svg className={cx(styles.coin, className)} viewBox="0 0 24 24" aria-hidden="true">
+      <circle className={styles.rim} cx="12" cy="12" r="11.5" />
+      <circle className={styles.face} cx="12" cy="12" r="9.5" />
+      <g className={styles.mark} transform="translate(5.4 6.3) scale(0.132)">
+        <path d="M10,60L4,18C4,12 10,10 14,15L31,34L44,9C47,3 53,3 56,9L69,34L86,15C90,10 96,12 96,18L90,60Z" />
+        <path d="M8,62H92A7,7 0 0 1 92,80H8A7,7 0 0 1 8,62Z" />
+      </g>
+    </svg>
+  );
+}
+
 export function Price({
   amountMinor,
   tone = 'plain',
@@ -47,11 +70,7 @@ export function Price({
   }
   return (
     <span className={cx(styles.price, styles[size], styles[tone])} data-testid={testId}>
-      <svg className={styles.coin} viewBox="0 0 24 24" aria-hidden="true">
-        <circle className={styles.rim} cx="12" cy="12" r="11" />
-        <circle className={styles.face} cx="12" cy="12" r="8.5" />
-        <path className={styles.mark} d="M9.5 16V8h3.2a2.4 2.4 0 0 1 0 4.8H9.5m3 0 2.2 3.2" />
-      </svg>
+      <Coin />
       <span className={styles.amount}>
         {tone === 'earned' ? '+' : ''}
         {format(amountMinor)}

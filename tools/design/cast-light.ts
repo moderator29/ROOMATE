@@ -15,7 +15,8 @@ import { existsSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium } from '@playwright/test';
 
-const [base, outDir, ground = 'day', ids = 'boss,billpayer,freeloader'] = process.argv.slice(2);
+const [base, outDir, ground = 'day', ids = 'boss,billpayer,freeloader', settle = '2500'] =
+  process.argv.slice(2);
 if (base === undefined || outDir === undefined) {
   console.error('Usage: tsx tools/design/cast-light.ts <baseUrl> <outDir> [day|ink] [ids]');
   process.exit(1);
@@ -45,7 +46,7 @@ for (const id of ids.split(',')) {
     { timeout: 90_000 },
   );
   // The settle and the first shader compile, then a still frame.
-  await page.waitForTimeout(2500);
+  await page.waitForTimeout(Number(settle));
   await stage.screenshot({ path: join(outDir, `${id}-${ground}.png`) });
   console.log(`saved ${id}-${ground}.png`);
   await page.close();

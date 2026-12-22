@@ -46,6 +46,17 @@ const Lookbook = lazy(async () => {
   return { default: module.Lookbook };
 });
 
+/* The bodies lane's two sheets: seats and doors, measured in the running game. */
+const SeatSheet = lazy(async () => {
+  const module = await import('./SeatSheet.tsx');
+  return { default: module.SeatSheet };
+});
+
+const DoorSheet = lazy(async () => {
+  const module = await import('./DoorSheet.tsx');
+  return { default: module.DoorSheet };
+});
+
 const ClipSheet = lazy(async () => {
   const module = await import('./ClipSheet.tsx');
   return { default: module.ClipSheet };
@@ -152,6 +163,22 @@ export function DevRoutes({
     return (
       <Suspense fallback={<SceneLoading />}>
         <ClipSheet query={query} />
+      </Suspense>
+    );
+  }
+
+  if (query.has('seats')) {
+    return (
+      <Suspense fallback={<SceneLoading />}>
+        <SeatSheet query={query} />
+      </Suspense>
+    );
+  }
+
+  if (query.has('doorwalk')) {
+    return (
+      <Suspense fallback={<SceneLoading />}>
+        <DoorSheet query={query} />
       </Suspense>
     );
   }

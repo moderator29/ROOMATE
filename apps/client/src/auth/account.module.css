@@ -216,6 +216,15 @@
   justify-content: space-between;
 }
 
+/*
+ * 44 to the eye as well as to the thumb, on every screen: the family's key
+ * drops to 36 on a short one. Doubled so it beats the family's own floor
+ * whichever stylesheet loads first.
+ */
+.link.link {
+  min-height: var(--touch-min);
+}
+
 .link {
   composes: control ghost from '../ui/family.module.css';
   max-width: 100%;

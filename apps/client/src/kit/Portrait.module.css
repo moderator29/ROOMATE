@@ -1,0 +1,77 @@
+/*
+ * The cut-outs are 768 by 1114, the raccoon standing, head in the top two
+ * fifths. `head` shows that part in a square; `body` shows all of him.
+ */
+
+.portrait {
+  position: relative;
+  display: block;
+  flex: none;
+  overflow: hidden;
+}
+
+.picture {
+  display: block;
+  pointer-events: none;
+}
+
+/* ---------- Head and shoulders: one crop for the whole cast ---------- */
+
+.head {
+  width: var(--rm-portrait, 44px);
+  aspect-ratio: 1;
+}
+
+.head .picture {
+  position: absolute;
+  top: -6%;
+  left: -30%;
+  width: 160%;
+  height: auto;
+}
+
+.head.s {
+  --rm-portrait: 32px;
+}
+
+.head.m {
+  --rm-portrait: 44px;
+}
+
+.head.l {
+  --rm-portrait: 72px;
+}
+
+.head.fill {
+  width: 100%;
+}
+
+/* ---------- The whole raccoon ---------- */
+
+.body {
+  height: var(--rm-portrait, 120px);
+  aspect-ratio: 768 / 1114;
+}
+
+.body .picture {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.body.s {
+  --rm-portrait: 72px;
+}
+
+.body.m {
+  --rm-portrait: 120px;
+}
+
+.body.l {
+  --rm-portrait: 200px;
+}
+
+.body.fill {
+  height: 100%;
+  max-width: 100%;
+}

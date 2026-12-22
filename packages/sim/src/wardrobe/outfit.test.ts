@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { WEAR_SLOTS, slotFor, type Outfit } from '@roomate/content';
 import { acquire, emptyInventory, moveItem, type Inventory } from '../items/owned.js';
-import { changesAnything, outfitFit, planOutfit, wornOutfit } from './outfit.js';
+import { changesAnything, outfitFit, outfitOfWorn, planOutfit, wornOutfit } from './outfit.js';
 
 /** An inventory holding one line of each item named, in order, ids from one. */
 function owning(...itemIds: readonly string[]): Inventory {
@@ -181,5 +181,20 @@ describe('a thing that is not worn at all', () => {
     const plan = planOutfit(owning('tinned-beans'), { head: 'tinned-beans' });
     expect(plan.putOn).toEqual([]);
     expect(plan.missing).toEqual([{ slot: 'head', itemId: 'tinned-beans' }]);
+  });
+});
+
+describe('an outfit read off the room state', () => {
+  it('puts each worn thing in its slot', () => {
+    expect(outfitOfWorn(['flat-cap', 'gold-chain'])).toEqual({
+      head: 'flat-cap',
+      neck: 'gold-chain',
+    });
+  });
+
+  it('drops what nothing wears and never fills a slot twice', () => {
+    expect(outfitOfWorn(['instant-noodles', 'no-such-thing', '<b>'])).toEqual({});
+    expect(outfitOfWorn(['flat-cap', 'good-headphones'])).toEqual({ head: 'flat-cap' });
+    expect(outfitOfWorn([])).toEqual({});
   });
 });

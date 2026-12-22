@@ -30,6 +30,11 @@ function set(id: StillId, type: 'avif' | 'webp'): string {
     .join(', ');
 }
 
+/** Whether the photographer has taken it yet. */
+export function taken(id: StillId): boolean {
+  return ALBUM[id].widths.length > 0;
+}
+
 /** One file of a picture, for a poster or a plain address. */
 export function stillUrl(id: StillId, about = 1600, type: 'avif' | 'webp' = 'webp'): string {
   const { widths } = ALBUM[id];

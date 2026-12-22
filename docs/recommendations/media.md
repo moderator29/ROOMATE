@@ -1,5 +1,31 @@
 # Pictures, sections and help: recommendations
 
+## The rule for pictures (22 December 2026)
+
+The site shows real pictures of the real game.
+
+**Allowed**
+
+- Choosing the camera, the lens, the time of day and the weather.
+- Staging and posing before the shot, and taking an object off the set.
+- Extra lights on the set. The picture's row says so.
+- Cropping, scaling the whole picture, and one colour grade applied evenly to the whole frame.
+
+**Not allowed**
+
+- Painting anything in or out, or reshaping or shading by hand.
+- Darkening or lightening one character or one part of the picture.
+- Photographing characters separately and putting them together on a plate.
+- Changing a character's size, against the scene or against another character.
+- Switching off part of a character's face, unless the game does it itself.
+- A shadow painted into the file. Under a cut-out, the shadow is one the game drew in the same shot, or there is none and the page draws a soft one that is plainly page design.
+
+A fault in the frame means another frame, and the fault goes to whoever owns that part of the game.
+
+`apps/client/src/site/media/pictureRecord.json` says of every picture whether it is untouched, graded, retouched or a drawing. `pictureRecord.test.ts` beside it fails when a picture is not on record, or when a retouched one is not already waiting to be shot again.
+
+## Recommendations
+
 22 December 2026. A companion to `landing-59.md`: looks, motion, layout and honest excitement for the pictures, the cast, the map, the clips and the help pages. Nothing here needs an invented number or promise.
 
 **Built** is in the site. **Next** needs no money and no account. **Founder** says what is needed.
@@ -23,7 +49,7 @@
 
 ## What is retouched in the site's pictures
 
-Every picture starts as a frame of the game's own models, clips and lighting. These things were changed for the picture, so nobody mistakes them for what the game draws today.
+These pictures were made before the rule above. Each breaks it in the way listed and is waiting to be shot again.
 
 **Hero, wide and tall**
 
@@ -33,12 +59,14 @@ Every picture starts as a frame of the game's own models, clips and lighting. Th
 - The contact shadows under the feet are drawn: soft discs in the scene, then darker and tighter by hand.
 - The Boss has the game's painted brows switched off, and his fur darkened towards his approved sheet. The game shows him paler, with light brows, until his face is fixed there.
 
+- The upright picture's four (22 December, lane landing): each was photographed alone in the studio and stood on the empty street, smaller and further apart, so nobody covers a face. Their colours are graded halfway towards the first upright shot, their shadows are drawn, and the Boss's knuckles, which stuck out of his fur, are covered with fur from beside them.
+- In the evening and at night the street is the same picture under a wash of colour. The lit windows and lamps are drawn over it; the game lights its own.
 - The empty street, wide and tall, is a second frame with nobody in it, from the same camera. In the wide one a passer-by behind the Boss is painted out from the shopfront beside them. The foot shadows are in the cast cut-outs.
 
 **The cast cut-outs and the bowl**
 
 - Cut out of the studio, with a soft shadow drawn under the feet. A few poses are 5 to 9% smaller, to fit the arms in. The Boss has the painted brows off.
-- The bowl of cereal is built for the website. There is no cereal in the shop yet.
+- The bowl of cereal is built for the website. The shop sells the box it comes from, not the bowl.
 
 **The front of No. 14**
 
@@ -47,3 +75,11 @@ Every picture starts as a frame of the game's own models, clips and lighting. Th
 **The flat**
 
 - Cropped and colour graded. In the tall picture the Boss is darkened towards his sheet, with the painted brows off, as in the hero.
+
+**The map's place photos**
+
+- Each is one frame of the real place with its own crowd in it, from a camera a player does not have, with two or three of the cast posed in front. All are cropped, brightened and colour graded.
+- The Boss has the painted brows off in every one he is in: the airport and Gull Point. That breaks the rule.
+- Lampside and Gull Point: the photographer put a soft shadow disc on the ground under each of the three.
+- Lampside: a photographer's light near the camera lights the three raccoons. The street's own lamps leave them almost black.
+- Gull Point: the beach bar's sign is cut off by its own roof in the game too.

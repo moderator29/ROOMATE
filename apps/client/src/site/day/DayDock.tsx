@@ -11,7 +11,8 @@ import { useEffect, useState } from 'react';
 import { cx } from '../../ui/cx.ts';
 import { vars } from '../../ui/style.ts';
 import { useSiteAccount } from '../account/siteAccount.ts';
-import { NAV, STOPS } from '../copy/landing.ts';
+import { HERO, NAV, STOPS } from '../copy/landing.ts';
+import { hello } from '../landing/hello.ts';
 import { setMenu } from '../landing/menuStore.ts';
 import { PlayKey } from '../PlayKey.tsx';
 import { clockText, DAY_END, DAY_START, goToStop, goToTime, startDay, useDay } from './dayClock.ts';
@@ -50,7 +51,13 @@ export function DayDock(): React.JSX.Element {
     };
   }, []);
 
-  const label = STOPS.find((item) => item.id === stop)?.label ?? '';
+  /* At the very top the page has not begun: it is still the visitor's own hour. */
+  const { look, minutes: theirs } = hello();
+  const own = minutes === DAY_START && look !== 'morning';
+  const time = clockText(own ? theirs : minutes);
+  const label = own
+    ? HERO.hours[look].join(' ').replace('.', '')
+    : (STOPS.find((item) => item.id === stop)?.label ?? '');
   return (
     <div
       className={cx(
@@ -66,13 +73,13 @@ export function DayDock(): React.JSX.Element {
         type="button"
         className={styles.now}
         aria-haspopup="dialog"
-        aria-label={`${NAV.menu}. ${clockText(minutes)}, ${label}`}
+        aria-label={`${NAV.menu}. ${time}, ${label}`}
         onClick={() => {
           setMenu(true);
         }}
         data-testid="site-dock-menu"
       >
-        <time className={styles.clock}>{clockText(minutes)}</time>
+        <time className={styles.clock}>{time}</time>
         <span className={styles.where}>{label}</span>
       </button>
       <div
@@ -96,7 +103,7 @@ export function DayDock(): React.JSX.Element {
           step={5}
           value={minutes}
           aria-label={NAV.dial}
-          aria-valuetext={`${clockText(minutes)}, ${label}`}
+          aria-valuetext={`${time}, ${label}`}
           onKeyDown={(event) => {
             const way = WAYS.get(event.key);
             if (way === undefined) return;

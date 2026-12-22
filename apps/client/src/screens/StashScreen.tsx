@@ -107,7 +107,7 @@ export function StashScreen(): React.JSX.Element {
           <>
             <Figure
               label={t('stash.pot.label')}
-              value={<Coins amountMinor={potMinor} size="hero" testId="stash-pot-amount" />}
+              value={<Coins exact amountMinor={potMinor} size="hero" testId="stash-pot-amount" />}
             />
             <Field
               label={t('stash.amount.label')}
@@ -191,7 +191,7 @@ export function StashScreen(): React.JSX.Element {
                       ) : (
                         <>
                           {t('stash.goal.short')}
-                          <Coins amountMinor={progress.shortMinor} size="small" />
+                          <Coins exact amountMinor={progress.shortMinor} size="small" />
                         </>
                       )}
                     </span>

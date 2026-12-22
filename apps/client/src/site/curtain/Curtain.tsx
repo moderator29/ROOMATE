@@ -1,12 +1,17 @@
 /**
  * The blinds: the way from the page into the game. Eight slats close over
  * the page from the top, the mark lands on them, and the game takes over on
- * the same night colour, so nothing flashes between.
+ * the same night colour, so nothing flashes between. A slow download is
+ * waited out in front of a real picture of the flat.
  */
 
 import { useEffect } from 'react';
 import { vars } from '../../ui/style.ts';
 import { RoomateMark } from '../brand/RoomateMark.tsx';
+import { SITE_TEXT } from '../copy/site.ts';
+import { FLAT_ROOM } from '../media/landingPictures.ts';
+import { TwoWay } from '../media/TwoWay.tsx';
+import { cx } from '../../ui/cx.ts';
 import { useCurtain } from './curtainStore.ts';
 import styles from './curtain.module.css';
 
@@ -32,7 +37,8 @@ export function Curtain({ held = false, label }: CurtainProps): React.JSX.Elemen
     };
   }, [held, state, closed]);
 
-  if (!held && state !== 'closing') return null;
+  if (!held && state === 'open') return null;
+  const waiting = state === 'waiting' || state === 'leaving';
   return (
     <div
       className={held ? styles.held : styles.curtain}
@@ -45,6 +51,12 @@ export function Curtain({ held = false, label }: CurtainProps): React.JSX.Elemen
           <i key={slat} style={vars({ '--i': String(slat) })} />
         ))}
       </span>
+      {waiting ? (
+        <span className={cx(styles.flat, state === 'leaving' && styles.leaving)} aria-hidden="true">
+          <TwoWay picture={FLAT_ROOM} alt="" className={styles.room} first />
+          <span className={styles.wait}>{SITE_TEXT.flatWait}</span>
+        </span>
+      ) : null}
       <RoomateMark height={104} label={label} className={styles.mark} />
     </div>
   );

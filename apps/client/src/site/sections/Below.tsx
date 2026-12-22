@@ -2,12 +2,13 @@
  * Everything on the landing under the hero, as one lazy chunk: it is asked
  * for once the hero has painted, so the first screen never waits for it.
  * Its sections go in one at a time, in page order, so the hero's opening
- * never stops for eleven of them at once.
+ * never stops for a dozen of them at once.
  */
 
 import { useEffect, useState } from 'react';
 import { Characters } from './Characters.tsx';
 import { Coming } from './Coming.tsx';
+import { Day } from './Day.tsx';
 import { EarlyAccess } from './EarlyAccess.tsx';
 import { FaqBlock } from './FaqBlock.tsx';
 import { Final } from './Final.tsx';
@@ -21,6 +22,7 @@ import { WorldExplorer } from './WorldExplorer.tsx';
 const SECTIONS = [
   Flat,
   Characters,
+  Day,
   WorldExplorer,
   Gameplay,
   Together,
@@ -46,10 +48,16 @@ export function Below(): React.JSX.Element {
   const [ready, setReady] = useState(() => (fromTheTop() ? 1 : SECTIONS.length));
   useEffect(() => {
     if (ready === SECTIONS.length) return;
-    const next = window.setTimeout(() => {
-      setReady(ready + 1);
-    }, APART_MS);
+    let next = 0;
+    /* After the last one has been laid out in a frame of its own, or a slow
+       phone would lay several out in one go the moment one is measured. */
+    const frame = window.requestAnimationFrame(() => {
+      next = window.setTimeout(() => {
+        setReady(ready + 1);
+      }, APART_MS);
+    });
     return () => {
+      window.cancelAnimationFrame(frame);
       window.clearTimeout(next);
     };
   }, [ready]);

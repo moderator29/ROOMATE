@@ -155,12 +155,13 @@ export function SendScreen(): React.JSX.Element {
               <SendIcon size={28} strokeWidth={2.6} />
             </span>
             <h2 className={styles.receiptTitle}>{t('send.receipt.title')}</h2>
-            <Coins amountMinor={receipt.amountMinor} size="hero" sign="out" />
+            <Coins exact amountMinor={receipt.amountMinor} size="hero" sign="out" />
             <p className={styles.receiptLine}>
               {t('send.receipt.line', { name: receipt.counterparty })}
             </p>
             <p className={styles.receiptLine}>
-              {t('send.receipt.left')} <Coins amountMinor={receipt.balanceAfter} size="small" />
+              {t('send.receipt.left')}{' '}
+              <Coins exact amountMinor={receipt.balanceAfter} size="small" />
             </p>
           </div>
           <div className={styles.receiptActions}>
@@ -201,12 +202,12 @@ export function SendScreen(): React.JSX.Element {
           <>
             <Figure
               label={t('send.preview.label')}
-              value={<Coins amountMinor={amountMinor} size="hero" exact testId="send-preview" />}
+              value={<Coins exact amountMinor={amountMinor} size="hero" testId="send-preview" />}
               notes={[
                 named === '' ? t('send.preview.nobody') : t('send.preview.to', { name: named }),
                 <>
                   {t('send.preview.after')}
-                  <Coins amountMinor={Math.max(0, afterMinor)} size="small" exact />
+                  <Coins exact amountMinor={Math.max(0, afterMinor)} size="small" />
                 </>,
               ]}
             />
@@ -345,7 +346,7 @@ export function SendScreen(): React.JSX.Element {
           ))}
         </ul>
         <div className={styles.guardSum}>
-          <Coins amountMinor={amountMinor} size="row" sign="out" />
+          <Coins exact amountMinor={amountMinor} size="row" sign="out" />
           <span className={styles.guardTo}>{to.trim().toLowerCase()}</span>
         </div>
         <div className={styles.guardActions}>

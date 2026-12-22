@@ -31,6 +31,7 @@ export const STOPS = [
   { id: 'top', at: 7 * 60, label: 'Good morning' },
   { id: 's-flat', at: 7 * 60 + 30, label: 'The flat' },
   { id: 's-characters', at: 8 * 60 + 30, label: 'The flatmates' },
+  { id: 's-day', at: 10 * 60, label: 'A day, in theory' },
   { id: 's-world', at: 12 * 60, label: 'The city' },
   { id: 's-gameplay', at: 15 * 60, label: 'Things that happen' },
   { id: 's-together', at: 18 * 60, label: 'Rent day' },
@@ -71,10 +72,25 @@ export const NAV = {
 } as const;
 
 export const HERO = {
-  /** Two words across the whole street. */
-  headline: ['Good', 'morning.'],
+  /** Two lines across the whole street, by the visitor's own hour. */
+  hours: {
+    morning: ['Good', 'morning.'],
+    afternoon: ['Good', 'grief.'],
+    evening: ['Good', 'evening.'],
+    night: ['Go to', 'bed.'],
+  },
   turn: 'Someone ate your breakfast.',
   lede: 'A raccoon life sim about sharing a flat, paying the rent and surviving the day. Free in your browser.',
+  /** For somebody whose flat is on this device: the true day and the true rent. */
+  back: {
+    today: 'Rent is due today.',
+    tomorrow: 'Rent is due tomorrow.',
+    inDays: (days: number) => `Rent is due in ${String(days)} days.`,
+    day: (day: number, name: string) =>
+      name === '' ? `Day ${String(day)}.` : `Day ${String(day)}, ${name}.`,
+    quiet: 'Nobody has mentioned it.',
+    landlord: 'The Landlord is already on your street.',
+  },
   play: 'Play now',
   continue: 'Keep playing',
   signedInAs: 'Signed in as',

@@ -5,13 +5,26 @@
  * itself ... all rooms should have doors and be full house." Every doorway
  * in a full-height wall gets a leaf (two, if it is wide) that swings away
  * from whoever walks up, stands open while anyone is in it and closes
- * softly behind them. The leaf never blocks: the doorway stays walkable in
- * the sim, so the door is feel, not a gate.
+ * softly behind them.
+ *
+ * Anyone who walks up may go through, so the doorway is walkable in the sim
+ * and the leaf is tied to where people are instead: it is fully open before
+ * a body can touch it, at any speed (`openAtLeast`), and it never swings
+ * through or shuts on anybody (`clearAngle`). A door that may not be entered
+ * is a solid object in the data.
  */
 
 export const AUTO_DOOR = {
   /** Metres from the doorway's centre at which somebody makes it open. */
-  reach: 1.35,
+  reach: 1.7,
+  /** Nearer than this it is wide open, whatever its clock says: a body's radius and a stride. */
+  openBy: 0.8,
+  /**
+   * A door that swings towards whoever walks up (a flat's front door opens
+   * into the room) has to be done before he is inside the arc of it: wide
+   * open this far past its own length, having started this much sooner.
+   */
+  inward: { clear: 0.45, runUp: 1.1 },
   /** Narrower than this is a hatch, not a doorway: no leaf. */
   minWidth: 0.6,
   /** Up to this wide, one leaf; up to `doubleUpTo`, a pair; wider is an open arch. */

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CAMERA } from '@roomate/content';
+import { HeldBasis, pickDevice, toWorld as toWorldAt } from './useInput.ts';
 
 /**
  * The stick is screen-space; the simulation is world-space.
@@ -43,5 +44,74 @@ describe('a stick push in world space', () => {
       const world = toWorld(x, z);
       expect(Math.hypot(world.x, world.z)).toBeCloseTo(Math.hypot(x, z), 6);
     }
+  });
+});
+
+describe('a held direction and the camera', () => {
+  it('keeps walking the same way in the world while the camera turns by itself', () => {
+    let yaw = 45;
+    const basis = new HeldBasis(
+      () => yaw,
+      () => 0,
+    );
+    const first = basis.worldOf(0, -1, false);
+    yaw = 135;
+    const later = basis.worldOf(0, -1, false);
+    expect(later.x).toBeCloseTo(first.x, 6);
+    expect(later.z).toBeCloseTo(first.z, 6);
+  });
+
+  it("follows a turn the player's own hand made, so up stays up the screen", () => {
+    let yaw = 45;
+    let turned = 0;
+    const basis = new HeldBasis(
+      () => yaw,
+      () => turned,
+    );
+    basis.worldOf(0, -1, false);
+    yaw = 75;
+    turned = 30;
+    const later = basis.worldOf(0, -1, false);
+    const wanted = toWorldAt(0, -1, 75);
+    expect(later.x).toBeCloseTo(wanted.x, 6);
+    expect(later.z).toBeCloseTo(wanted.z, 6);
+  });
+
+  it('reads the camera afresh after the stick has been let go', () => {
+    let yaw = 45;
+    const basis = new HeldBasis(
+      () => yaw,
+      () => 0,
+    );
+    basis.worldOf(0, -1, false);
+    expect(basis.worldOf(0, 0, false)).toEqual({ x: 0, z: 0, run: false });
+    yaw = 135;
+    const again = basis.worldOf(0, -1, false);
+    const wanted = toWorldAt(0, -1, 135);
+    expect(again.x).toBeCloseTo(wanted.x, 6);
+    expect(again.z).toBeCloseTo(wanted.z, 6);
+  });
+});
+
+describe('one control drives at a time', () => {
+  const REST = { x: 0, z: 0, run: false };
+  const STICK = { x: 1, z: 0, run: false };
+  const PAD = { x: 0, z: 1, run: false };
+  const KEYS = { x: -1, z: 0, run: false };
+
+  it('is the thumb on the glass first, then the gamepad, then the keys', () => {
+    expect(pickDevice(false, STICK, PAD, KEYS)).toEqual({ vector: STICK, device: 'stick' });
+    expect(pickDevice(false, REST, PAD, KEYS)).toEqual({ vector: PAD, device: 'gamepad' });
+    expect(pickDevice(false, REST, REST, KEYS)).toEqual({ vector: KEYS, device: 'keys' });
+  });
+
+  it('never adds two controls together', () => {
+    const { vector } = pickDevice(false, STICK, PAD, KEYS);
+    expect(Math.hypot(vector.x, vector.z)).toBeLessThanOrEqual(1);
+  });
+
+  it('is nothing at rest, and nothing while a sheet is open whatever is held', () => {
+    expect(pickDevice(false, REST, REST, REST).device).toBe('none');
+    expect(pickDevice(true, STICK, PAD, KEYS)).toEqual({ vector: REST, device: 'none' });
   });
 });

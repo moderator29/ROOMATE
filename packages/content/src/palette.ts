@@ -818,6 +818,8 @@ export const CAMERA_INDOOR = {
   closeArm: 2.6,
   /** The shortest the arm is ever pulled in to, in metres; nearer than this he fills the lens. */
   minArm: 1.2,
+  /** The steepest it looks down on him, in degrees, when a wall leaves no room behind him. */
+  steepest: 86,
   /** How far inside the flat's outer walls the lens is kept, in metres. */
   wallMargin: 0.25,
   /** In fast, out slow, as on the street: milliseconds to pull in and to ease back out. */

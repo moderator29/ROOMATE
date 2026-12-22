@@ -13,26 +13,28 @@ import { LIFT_INDICATORS, PALETTE, PROPS, type InteriorObjectDef } from '@roomat
 import { box, cylinder, type Part, type PartExtra } from '../shapes.tsx';
 
 /**
- * The glyphs a plate in this building can show, on the chunky three-by-five
+ * The glyphs a plate in this building can show, on the seven-by-five
  * grid the game's own lettering uses. The digits are the lift's floors; the
  * three letters are the flat numbers on the landing doors, which is the only
  * other place in the world a character is cut out of blocks.
  */
 const PLATE_GLYPHS: Readonly<Record<string, readonly string[]>> = {
-  G: ['111', '100', '101', '101', '111'],
-  '1': ['010', '110', '010', '010', '111'],
-  '2': ['111', '001', '111', '100', '111'],
-  '3': ['111', '001', '111', '001', '111'],
-  '4': ['101', '101', '111', '001', '001'],
-  '5': ['111', '100', '111', '001', '111'],
-  A: ['010', '101', '111', '101', '101'],
-  B: ['110', '101', '110', '101', '110'],
-  C: ['011', '100', '100', '100', '011'],
+  G: ['01110', '10001', '10000', '10111', '10001', '10001', '01110'],
+  '1': ['00100', '01100', '00100', '00100', '00100', '00100', '01110'],
+  '2': ['01110', '10001', '00001', '00110', '01000', '10000', '11111'],
+  '3': ['11110', '00001', '00001', '01110', '00001', '00001', '11110'],
+  '4': ['00010', '00110', '01010', '10010', '11111', '00010', '00010'],
+  '5': ['11111', '10000', '11110', '00001', '00001', '10001', '01110'],
+  A: ['01110', '10001', '10001', '11111', '10001', '10001', '10001'],
+  B: ['11110', '10001', '10001', '11110', '10001', '10001', '11110'],
+  C: ['01110', '10001', '10000', '10000', '10000', '10001', '01110'],
 };
 
 /**
  * One floor character, built out of little gold blocks, centred on the
- * origin of whatever it is handed to. Five rows tall by `cell` metres.
+ * origin of whatever it is handed to: five `cell`s tall and a little over
+ * three and a half wide, cut on a grid of seven by five. It was three blocks
+ * across, where a 3 can only be a backwards E, and that is how it was read.
  *
  * A plate on the north wall is read by a raccoon standing in the room and
  * looking north, so their left hand is world -x and the first column goes
@@ -68,21 +70,23 @@ export function plateGlyph(
   const rows = PLATE_GLYPHS[character];
   if (rows === undefined) return [];
   const { axis = 'x', colour = PROPS.gold, relief = 0.012, reverse = false, ...extra } = options;
+  const block = (cell * 5) / 7;
   const parts: Part[] = [];
   rows.forEach((row, r) => {
-    [...row].forEach((bit, c) => {
-      if (bit !== '1') return;
-      const across = (c - 1) * cell * (reverse ? -1 : 1);
-      const y = at[1] + (2 - r) * cell;
+    const y = at[1] + (3 - r) * block;
+    /* One box to a run of blocks: rounder letters for fewer triangles. */
+    for (const run of row.matchAll(/1+/g)) {
+      const length = run[0].length * block;
+      const across = (run.index + run[0].length / 2 - 2.5) * block * (reverse ? -1 : 1);
       parts.push(
         box(
           colour,
           axis === 'x' ? [at[0] + across, y, at[2]] : [at[0], y, at[2] + across],
-          axis === 'x' ? [cell, cell, relief] : [relief, cell, cell],
+          axis === 'x' ? [length, block, relief] : [relief, block, length],
           { surface: 'glow', ...extra },
         ),
       );
-    });
+    }
   });
   return parts;
 }

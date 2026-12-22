@@ -3,7 +3,8 @@
  *
  * The greeting is set across the whole street, over the sky and behind the
  * flatmates' ears: the empty street and the four of them are two aligned
- * files and the words go between. Tap a flatmate and it says where it was. As the
+ * files and the words go between. The greeting and the light are the visitor's
+ * own hour; somebody with a flat is told when its rent is due (`hello.ts`). Tap a flatmate and it says where it was. As the
  * page leaves, the street comes closer and the words sink behind it.
  */
 
@@ -13,22 +14,30 @@ import { vars } from '../../ui/style.ts';
 import { HERO } from '../copy/landing.ts';
 import { useSiteAccount } from '../account/siteAccount.ts';
 import { lessMotion, useScene } from '../day/useScene.ts';
-import { HERO_SCENE, HERO_SPOTS } from '../media/landingPictures.ts';
+import { CAST_CUT, HERO_LIGHTS, HERO_SCENE, HERO_SPOTS } from '../media/landingPictures.ts';
 import { placed } from '../media/place.ts';
 import place from '../media/place.module.css';
 import scene from '../media/scene.module.css';
 import { TwoWay } from '../media/TwoWay.tsx';
 import { PlayKey } from '../PlayKey.tsx';
+import { hello } from './hello.ts';
 import { HeroCast } from './HeroCast.tsx';
 import { loosen } from './looseLetters.ts';
 import { Snowfall } from './Snowfall.tsx';
 import { SnowTrail } from './SnowTrail.tsx';
 import styles from './hero.module.css';
 
+function rentLine(days: number): string {
+  if (days === 0) return HERO.back.today;
+  return days === 1 ? HERO.back.tomorrow : HERO.back.inDays(days);
+}
+
 export function Hero(): React.JSX.Element {
   const signedIn = useSiteAccount((s) => s.status === 'signedIn');
   const name = useSiteAccount((s) => s.name);
   const returning = useSiteAccount((s) => s.returning);
+  const { look, flat } = hello();
+  const headline = HERO.hours[look];
   const [talking, setTalking] = useState<string | null>(null);
   const section = useRef<HTMLElement>(null);
   const back = useRef<HTMLDivElement>(null);
@@ -78,20 +87,34 @@ export function Hero(): React.JSX.Element {
       aria-labelledby="hero-title"
       data-testid="site-hero"
     >
-      <div className={cx(scene.stage, styles.stage)} data-scene="">
-        <div ref={back} className={cx(scene.box, styles.box, styles.street)}>
+      <div className={cx(scene.stage, styles.stage)} data-scene="" data-look={look}>
+        <div ref={back} className={cx(scene.box, styles.box, styles.street)} data-street="">
           <TwoWay picture={HERO_SCENE} alt="" className={scene.picture} first />
+          {look === 'evening' || look === 'night' ? (
+            <TwoWay
+              picture={HERO_LIGHTS}
+              alt=""
+              className={cx(scene.picture, styles.lights)}
+              first
+            />
+          ) : null}
+          {flat?.rentIn === 0 ? (
+            <img
+              className={styles.landlord}
+              src={CAST_CUT('landlord')}
+              alt=""
+              width={768}
+              height={1114}
+              decoding="async"
+              data-testid="site-hero-landlord"
+            />
+          ) : null}
         </div>
         <span className={styles.dawn} aria-hidden="true" />
 
         <div className={cx(scene.box, styles.box, styles.sky)}>
-          <h1
-            id="hero-title"
-            ref={title}
-            className={styles.title}
-            aria-label={HERO.headline.join(' ')}
-          >
-            {HERO.headline.map((word, index) => (
+          <h1 id="hero-title" ref={title} className={styles.title} aria-label={headline.join(' ')}>
+            {headline.map((word, index) => (
               <span key={word} className={styles.word} aria-hidden="true">
                 <span className={styles.wordInner} style={vars({ '--i': String(index) })}>
                   {[...word].map((letter, place) => (
@@ -111,6 +134,7 @@ export function Hero(): React.JSX.Element {
 
         <div
           ref={front}
+          data-cast=""
           className={cx(scene.box, styles.box, styles.front)}
           role="group"
           aria-label={HERO.castLabel}
@@ -151,8 +175,12 @@ export function Hero(): React.JSX.Element {
         <Snowfall />
 
         <div className={styles.words}>
-          <p className={styles.turn}>{HERO.turn}</p>
-          <p className={styles.lede}>{HERO.lede}</p>
+          <p className={styles.turn}>{flat === null ? HERO.turn : rentLine(flat.rentIn)}</p>
+          <p className={styles.lede}>
+            {flat === null
+              ? HERO.lede
+              : `${HERO.back.day(flat.day, signedIn ? name : '')} ${flat.rentIn === 0 ? HERO.back.landlord : HERO.back.quiet}`}
+          </p>
           <div className={styles.go} data-hero-end="">
             <PlayKey
               label={signedIn || returning ? HERO.continue : HERO.play}

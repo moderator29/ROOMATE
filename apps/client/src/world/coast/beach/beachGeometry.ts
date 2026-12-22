@@ -48,11 +48,12 @@ function box(
 /**
  * The canopy: each panel is a curved triangle from the apex to two ribs,
  * sagging a little between the ribs, with a valance hanging below the rim.
- * `half` 0 is the white panels, 1 the coloured.
+ * `half` 0 is the white panels, 1 the coloured. `lean` is the phone's, with
+ * fewer rings and a plainer hem on the same outline.
  */
-export function canopyGeometry(half: 0 | 1): BufferGeometry {
+export function canopyGeometry(half: 0 | 1, lean = false): BufferGeometry {
   const positions: number[] = [];
-  const rings = 3;
+  const rings = lean ? 2 : 3;
   const point = (a: number, k: number, sag: number): [number, number, number] => {
     const r = UMBRELLA_RADIUS * k;
     const droop = Math.sin(k * Math.PI) * 0.05;
@@ -78,11 +79,13 @@ export function canopyGeometry(half: 0 | 1): BufferGeometry {
         const p01 = point(cb, k0, sb);
         const p10 = point(ca, k1, sa);
         const p11 = point(cb, k1, sb);
-        positions.push(...p00, ...p11, ...p10, ...p00, ...p01, ...p11);
+        positions.push(...p00, ...p11, ...p10);
+        /* At the apex the inner edge is a point, so the ring there is one triangle. */
+        if (i > 0) positions.push(...p00, ...p01, ...p11);
       }
     }
     /* The valance: a hanging strip with a scalloped hem. */
-    const steps = 3;
+    const steps = lean ? 2 : 3;
     for (let s = 0; s < steps; s += 1) {
       const aa = a0 + ((a1 - a0) * s) / steps;
       const ab = a0 + ((a1 - a0) * (s + 1)) / steps;
@@ -105,8 +108,13 @@ export function canopyGeometry(half: 0 | 1): BufferGeometry {
   return g;
 }
 
-/** The pole, the finial and the hub under the canopy. */
-export function poleGeometry(): BufferGeometry {
+/** The pole, the finial and the hub under the canopy; `lean` is the pole alone. */
+export function poleGeometry(lean = false): BufferGeometry {
+  if (lean) {
+    const bare = new CylinderGeometry(0.026, 0.03, UMBRELLA_APEX_Y + 0.25, 5, 1, true);
+    bare.translate(0, (UMBRELLA_APEX_Y + 0.25) / 2 - 0.25, 0);
+    return merged([bare]);
+  }
   const pole = new CylinderGeometry(0.024, 0.028, UMBRELLA_APEX_Y + 0.25, 8);
   pole.translate(0, (UMBRELLA_APEX_Y + 0.25) / 2 - 0.25, 0);
   const finial = new CylinderGeometry(0.035, 0.02, 0.12, 8);
@@ -116,11 +124,23 @@ export function poleGeometry(): BufferGeometry {
   return merged([pole, finial, hub]);
 }
 
-/** A timber sun lounger, its back raised, feet towards +z. */
-export function loungerFrameGeometry(): BufferGeometry {
+/** A timber sun lounger, its back raised, feet towards +z. `lean` leaves out what the cushion hides. */
+export function loungerFrameGeometry(lean = false): BufferGeometry {
   const parts: BufferGeometry[] = [];
   const len = 1.9;
   const seatY = 0.3;
+  if (lean) {
+    for (const x of [-0.32, 0.32]) {
+      parts.push(box(0.05, 0.07, len * 0.68, x, seatY, 0.3));
+      for (const z of [0.9, -0.2]) {
+        const leg = new CylinderGeometry(0.035, 0.035, 0.3, 4, 1, true);
+        leg.translate(x, seatY / 2, z);
+        parts.push(leg);
+      }
+    }
+    parts.push(box(0.68, 0.05, 0.66, 0, seatY + 0.26, -0.36, -0.75));
+    return merged(parts);
+  }
   /* Side rails and legs. */
   for (const x of [-0.32, 0.32]) {
     parts.push(box(0.05, 0.07, len * 0.68, x, seatY, 0.3));

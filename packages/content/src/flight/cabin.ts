@@ -30,9 +30,10 @@ export const AIRLINER_CABIN = {
    * One seat's width between armrest centres, and the aisle between the
    * blocks. A raccoon is 0.42 to 0.64 m across the hips sat down, so the
    * seat is cut to him; a person's 0.46 m put every armrest through his fur
-   * (16 December).
+   * (16 December). And his head is wider than he is, 0.61 to 0.87 m: at 0.68 m
+   * two neighbours' cheeks went through each other (21 December).
    */
-  seatWidth: 0.68,
+  seatWidth: 0.74,
   aisle: 0.56,
   /**
    * Cushion top, and the top of the seat back. The cushion is at a
@@ -99,11 +100,8 @@ export const AIRLINER_CABIN = {
   },
   /**
    * The share of the other seats the city's people fill (the airline's load
-   * factor), and how far ahead of the seat back a crowd sitter is placed
-   * (the crowd renderer sits a figure with its hips over this point).
-   */
+   * factor). */
   loadFactor: 0.8,
-  crowdSitForward: 0.3,
   /** The crew's galley trolley: where it stands in the aisle, by row. */
   trolleyRow: 8,
   /**

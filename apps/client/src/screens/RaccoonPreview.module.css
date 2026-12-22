@@ -2,6 +2,8 @@
   position: relative;
   width: 100%;
   min-width: 0;
+  /* Nothing a stage draws may spill onto the words under it. */
+  overflow: hidden;
 }
 
 /* Grows into the spare room of a flex column; `height` becomes the floor. */

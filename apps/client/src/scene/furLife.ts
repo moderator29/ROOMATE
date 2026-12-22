@@ -19,21 +19,26 @@
 
 import {
   BufferAttribute,
-  Matrix4,
   MeshLambertMaterial,
   MeshStandardMaterial,
   SkinnedMesh,
   Vector3,
   type BufferGeometry,
+  type Material,
   type Object3D,
 } from 'three';
 import { FUR_LIFE } from '@roomate/content';
+import { bindPlace, mendWeights } from './tailWeights.ts';
 
 const ATTRIBUTE = 'roomateFur';
 
 export interface FurUniforms {
   readonly roomateFurTail: { value: number };
   readonly roomateFurLift: { value: number };
+  /** 0 hanging behind him, 1 pressed up his back: he is on a seat. */
+  readonly roomateFurTuck: { value: number };
+  /** Where the folded tail's root goes, off its own hinge, in the mesh's units. */
+  readonly roomateFurTuckTo: { value: Vector3 };
   readonly roomateFurEarL: { value: number };
   readonly roomateFurEarR: { value: number };
   readonly roomateFurPivot: { value: Vector3 };
@@ -45,6 +50,8 @@ const VERTEX_HEAD = /* glsl */ `
 attribute vec2 ${ATTRIBUTE};
 uniform float roomateFurTail;
 uniform float roomateFurLift;
+uniform float roomateFurTuck;
+uniform vec3 roomateFurTuckTo;
 uniform float roomateFurEarL;
 uniform float roomateFurEarR;
 uniform vec3 roomateFurPivot;
@@ -63,6 +70,10 @@ const VERTEX_BODY = /* glsl */ `
     fromRoot = vec3(c * fromRoot.x + s * fromRoot.z, fromRoot.y, -s * fromRoot.x + c * fromRoot.z);
     /* A lift curls the tail up as it swings. */
     fromRoot.y += roomateFurLift * tailW * length(fromRoot.xz);
+    /* Sat down, it stands up beside his hip, clear of the backrest. */
+    float tuckShare = min(1.0, tailW * ${FUR_LIFE.tuckRoot.toFixed(3)});
+    vec3 tucked = vec3(fromRoot.x * ${FUR_LIFE.tuckIn.toFixed(3)}, max(0.0, -fromRoot.z) * ${FUR_LIFE.tuckUp.toFixed(3)}, fromRoot.y * ${FUR_LIFE.tuckFlat.toFixed(3)}) + roomateFurTuckTo;
+    fromRoot = mix(fromRoot, tucked, roomateFurTuck * tuckShare);
     transformed = roomateFurPivot + fromRoot;
   }
   float earW = ${ATTRIBUTE}.y;
@@ -82,18 +93,11 @@ function smooth(from: number, to: number, x: number): number {
   return t * t * (3 - 2 * t);
 }
 
-/** Where a bone stood at bind time, in the mesh's own space. */
-function bindPlace(mesh: SkinnedMesh, name: RegExp): Vector3 | null {
-  const index = mesh.skeleton.bones.findIndex((bone) => name.test(bone.name.replace(/:/g, '')));
-  const inverse = mesh.skeleton.boneInverses[index];
-  if (index < 0 || inverse === undefined) return null;
-  const world = new Matrix4().copy(inverse).invert();
-  return new Vector3().setFromMatrixPosition(world).applyMatrix4(mesh.bindMatrixInverse);
-}
-
 export interface FurShape {
   /** The tail's root, in the mesh's own space; null when the model has no tail sticking out. */
   readonly pivot: Vector3 | null;
+  /** Where its root goes when he sits, off the pivot. */
+  readonly tuckTo: Vector3;
   /** The height the ears hinge at, and the head's middle line across. */
   readonly earY: number;
   readonly earX: number;
@@ -123,8 +127,11 @@ export function markFur(geometry: BufferGeometry, hips: Vector3, head: Vector3 |
   let back = Infinity;
   for (let i = 0; i < count; i += 1) {
     const y = position.getY(i);
-    if (Math.abs(position.getX(i) - hips.x) > height * 0.12) continue;
+    /* A tail may curl round to one side; his arms are out well above the band. */
+    const off = Math.abs(position.getX(i) - hips.x);
+    if (off > height * 0.45) continue;
     if (y >= low && y <= high) tip = Math.min(tip, position.getZ(i));
+    if (off > height * 0.12) continue;
     if (y >= waist[0] && y <= waist[1]) back = Math.min(back, position.getZ(i));
   }
   const reach = back - tip;
@@ -136,6 +143,9 @@ export function markFur(geometry: BufferGeometry, hips: Vector3, head: Vector3 |
   const earY = maxY - height * FUR_LIFE.earDepth;
   const values = new Float32Array(count * 2);
   let ears = 0;
+  /* Where the tail is across him: some already lie to one side. */
+  let across = 0;
+  let fur = 0;
   for (let i = 0; i < count; i += 1) {
     const x = position.getX(i);
     const y = position.getY(i);
@@ -143,7 +153,13 @@ export function markFur(geometry: BufferGeometry, hips: Vector3, head: Vector3 |
     if (tailed) {
       const band =
         smooth(low - height * 0.04, low, y) * (1 - smooth(high, high + height * 0.04, y));
-      values[i * 2] = band * smooth(rootZ, tip + reach * 0.3, z);
+      /* Past the root behind him, or round to one side of it: a curled tail is all tail. */
+      const past = Math.max(rootZ - z, Math.abs(x - hips.x) - height * 0.2);
+      const behind = smooth(hips.z - height * 0.06, hips.z - height * 0.12, z);
+      const tail = band * behind * smooth(0, reach * 0.35, past);
+      values[i * 2] = tail;
+      across += tail * (x - hips.x);
+      fur += tail;
     }
     const off = x - headX;
     const ear =
@@ -153,8 +169,11 @@ export function markFur(geometry: BufferGeometry, hips: Vector3, head: Vector3 |
     values[i * 2 + 1] = ear * Math.sign(off);
   }
   geometry.setAttribute(ATTRIBUTE, new BufferAttribute(values, 2));
+  const tuckTo = new Vector3(...FUR_LIFE.tuckTo).multiplyScalar(height);
+  if (fur > 0) tuckTo.x -= (across / fur) * FUR_LIFE.tuckIn;
   return {
     pivot: tailed ? new Vector3(hips.x, hips.y, rootZ) : null,
+    tuckTo,
     earY,
     earX: headX,
     hasEars: ears > 0,
@@ -185,6 +204,7 @@ export function injectFur(
  */
 export function installFur(root: Object3D, key: string): FurUniforms | null {
   let uniforms: FurUniforms | null = null;
+  mendWeights(root);
   root.traverse((node) => {
     if (uniforms !== null || !(node instanceof SkinnedMesh)) return;
     /* `instanceof` narrows to SkinnedMesh<any>; name the plain type. */
@@ -200,23 +220,87 @@ export function installFur(root: Object3D, key: string): FurUniforms | null {
     const made: FurUniforms = {
       roomateFurTail: { value: 0 },
       roomateFurLift: { value: 0 },
+      roomateFurTuck: { value: 0 },
+      roomateFurTuckTo: { value: shape.tuckTo },
       roomateFurEarL: { value: 0 },
       roomateFurEarR: { value: 0 },
       roomateFurPivot: { value: shape.pivot ?? new Vector3() },
       roomateFurEarY: { value: shape.earY },
       roomateFurEarX: { value: shape.earX },
     };
-    const before = material.onBeforeCompile.bind(material);
-    const beforeKey = material.customProgramCacheKey.bind(material);
-    material.onBeforeCompile = (shader, renderer) => {
-      before(shader, renderer);
-      injectFur(shader, made);
-    };
-    material.customProgramCacheKey = () => `${beforeKey()}-fur-${key}`;
-    material.needsUpdate = true;
+    chainFur(material, made, key);
+    installed.set(material, { uniforms: made, key });
     uniforms = made;
   });
   return uniforms;
+}
+
+/** What each material's tail and ears are driven by, for his far levels to follow. */
+const installed = new WeakMap<Material, { readonly uniforms: FurUniforms; readonly key: string }>();
+
+function chainFur(material: Material, made: FurUniforms, key: string): void {
+  const before = material.onBeforeCompile.bind(material);
+  const beforeKey = material.customProgramCacheKey.bind(material);
+  material.onBeforeCompile = (shader, renderer) => {
+    before(shader, renderer);
+    injectFur(shader, made);
+  };
+  material.customProgramCacheKey = () => `${beforeKey()}-fur-${key}`;
+  material.needsUpdate = true;
+}
+
+/**
+ * Gives a far level the tail and ears of the full mesh it stands in for:
+ * marked on its own vertices, moved by the same values. A copied material
+ * carries no shader of ours, so past nine metres every sitter's tail stood
+ * straight out again, through the back of the chair.
+ */
+export function followFur(far: SkinnedMesh, full: Material | Material[]): void {
+  const worn = Array.isArray(full) ? full[0] : full;
+  const lead = worn === undefined ? undefined : installed.get(worn);
+  const material = Array.isArray(far.material) ? far.material[0] : far.material;
+  const hips = bindPlace(far, /Hips$/);
+  if (lead === undefined || hips === null || material === undefined) return;
+  const shape = markFur(far.geometry, hips, bindPlace(far, /Head$/));
+  const made: FurUniforms = {
+    ...lead.uniforms,
+    roomateFurPivot: { value: shape.pivot ?? lead.uniforms.roomateFurPivot.value },
+    roomateFurTuckTo: { value: shape.tuckTo },
+    roomateFurEarY: { value: shape.earY },
+    roomateFurEarX: { value: shape.earX },
+  };
+  chainFur(material, made, `${lead.key}-far`);
+}
+
+/**
+ * The mesh's own vertices with the tail stood up beside the hip, as the shader
+ * folds it for a sitter, or null when it has no tail: for a body posed on
+ * the processor (the far crowd, a test). Hangs the tail off the hips first.
+ */
+export function tuckedPositions(mesh: SkinnedMesh): BufferAttribute | null {
+  mendWeights(mesh);
+  const hips = bindPlace(mesh, /Hips$/);
+  if (hips === null) return null;
+  const { geometry } = mesh;
+  const { pivot, tuckTo } = markFur(geometry, hips, bindPlace(mesh, /Head$/));
+  if (pivot === null) return null;
+  const position = geometry.getAttribute('position');
+  const marks = geometry.getAttribute(ATTRIBUTE);
+  const out = new BufferAttribute(new Float32Array(position.count * 3), 3);
+  for (let i = 0; i < position.count; i += 1) {
+    const share = Math.min(1, marks.getX(i) * FUR_LIFE.tuckRoot);
+    const y = position.getY(i) - pivot.y;
+    const z = position.getZ(i) - pivot.z;
+    out.setXYZ(
+      i,
+      pivot.x +
+        (position.getX(i) - pivot.x) * (1 + (FUR_LIFE.tuckIn - 1) * share) +
+        tuckTo.x * share,
+      pivot.y + y + (Math.max(0, -z) * FUR_LIFE.tuckUp + tuckTo.y - y) * share,
+      pivot.z + z + (y * FUR_LIFE.tuckFlat + tuckTo.z - z) * share,
+    );
+  }
+  return out;
 }
 
 /** Times the tail's sway and flicks and the ears' twitches for one body. */

@@ -18,6 +18,7 @@
  */
 
 import { test, expect, type Page } from '@playwright/test';
+import { cookThrough } from './helpers/cookThrough.ts';
 
 /** A returning player with coins for a week's shopping. */
 const PROFILE = {
@@ -135,16 +136,12 @@ test.describe('the larder', () => {
     expect(Object.keys(away.places)).toHaveLength(3);
     await expect(page.getByTestId('larder-bag')).toHaveCount(0);
 
-    // Cook it. The pot runs, then says what came out.
+    // Cook it. The game opens; walking out of it still leaves a pot of dinner.
     await page.getByTestId('larder-tab-cook').click();
     const cook = page.getByTestId('cook-pot-of-plenty');
     await expect(cook).toBeEnabled();
     await cook.click();
-    await expect(page.getByTestId('cook-sheet')).toBeVisible();
-    await expect(page.getByTestId('cook-status')).toContainText(/pot of plenty/i, {
-      timeout: 15_000,
-    });
-    await page.getByTestId('cook-close').click();
+    await cookThrough(page);
 
     const cooked = await larder(page);
     const meal = cooked.items.find((line) => line.itemId.startsWith('meal-pot-of-plenty'));

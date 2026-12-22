@@ -367,15 +367,6 @@ export function SettingsScreen(): React.JSX.Element {
                     }}
                     testId="haptics-toggle"
                   />
-                  <Toggle
-                    label={t('settings.streak.label')}
-                    hint={t('settings.streak.hint')}
-                    checked={settings.streakReminder}
-                    onChange={(value) => {
-                      setSetting('streakReminder', value);
-                    }}
-                    testId="streak-reminder-toggle"
-                  />
                 </div>
               </Panel>
             </div>

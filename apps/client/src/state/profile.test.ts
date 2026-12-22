@@ -63,6 +63,25 @@ describe('reading an older or damaged save', () => {
     build: { height: 1, girth: 1 },
   };
 
+  it('counts the nights of an old save from the largest it holds, never fewer than it showed', () => {
+    const nights = (over: object): number => parseProfile({ ...GOOD, ...over }).nights.count;
+    expect(nights({ streak: { days: 2, best: 6, lastDay: 40 } })).toBe(6);
+    expect(nights({ streak: { days: 5, best: 5, lastDay: 40 } })).toBe(5);
+    /* More days recorded than any run remembers. */
+    expect(
+      nights({
+        streak: { days: 1, best: 4, lastDay: 9 },
+        stats: { ...GOOD.stats, daysSurvived: 31 },
+      }),
+    ).toBe(31);
+    expect(nights({})).toBe(3);
+    expect(nights({ streak: 'nonsense' })).toBe(3);
+    /* Once it is a count it is left alone, and the rest of the save with it. */
+    const now = parseProfile({ ...GOOD, nights: { count: 12, lastDay: 3 } });
+    expect(now.nights).toEqual({ count: 12, lastDay: 3 });
+    expect(now.name).toBe('Pebble');
+  });
+
   it('keeps the whole profile when one field is out of range', () => {
     const profile = parseProfile({ ...GOOD, build: { height: 0.5, girth: 0.5 } });
     expect(profile.name).toBe('Pebble');

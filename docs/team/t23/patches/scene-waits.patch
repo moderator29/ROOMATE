@@ -1,0 +1,444 @@
+diff --git a/apps/client/src/game/arrival.test.ts b/apps/client/src/game/arrival.test.ts
+index 8b9871c5a..e0c106ab0 100644
+--- a/apps/client/src/game/arrival.test.ts
++++ b/apps/client/src/game/arrival.test.ts
+@@ -32,6 +32,7 @@ function firstScene(seed: string, player: NewPlayer, forSeconds: number): number
+       landlord: createLandlord(),
+       larder: emptyLarder(),
+       arriving: stillArriving(arrival, s < player.coachDoneAt),
++      busy: false,
+     };
+     const ran = tickSolo(solo, flat);
+     solo = ran.solo;
+diff --git a/apps/client/src/game/localGame.ts b/apps/client/src/game/localGame.ts
+index d6fa839ef..c10514a4d 100644
+--- a/apps/client/src/game/localGame.ts
++++ b/apps/client/src/game/localGame.ts
+@@ -1459,6 +1459,8 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
+     useComedy.getState().soloFlat === null ? (readFlatSave()?.comedy ?? null) : null;
+   /* How far into this visit the player is: no scene lands on somebody still arriving. */
+   let arrival: Arrival = arriveAt(options.spawn.x, options.spawn.z);
++  /* The last sim minute he was walking to a job or doing it: what he chose finishes first. */
++  let lastBusyMinute = Number.NEGATIVE_INFINITY;
+   const soloShop: SoloShop = {
+     buy: (buyableId) => useThings.getState().buy(buyableId, wholeMinute(state.clock)).ok,
+     cook: (recipeId) => useLarder.getState().cookRecipe(recipeId, 'cooker', state.clock.day).ok,
+@@ -1475,9 +1477,16 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
+       landlord: state.landlord,
+       larder: useLarder.getState().larder,
+       arriving: stillArriving(arrival, stillCoaching()),
++      busy: simMinute() - lastBusyMinute < COMEDY_TUNING.afterJobMinutes,
+     };
+   }
+ 
++  /** Asleep: the one job the night's promised bit may cut short, and pays out as it does. */
++  function sleeping(): boolean {
++    const verb = state.action?.effects.verb;
++    return verb === 'sleep' || verb === 'nap';
++  }
++
+   function landComedy(solo: SoloComedy, answered: Answered, choice?: ChoiceKind): SoloComedy {
+     const landed = landSolo(solo, answered, soloFlat(), soloShop);
+     state.needs = landed.needs;
+@@ -1514,11 +1523,14 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
+     if (usePlace.getState().place !== HOME_UNIT || useShowcase.getState().run !== null) {
+       return solo;
+     }
+-    const scene = soloScene(soloFlat(), solo);
++    const flat = soloFlat();
++    const woken = sleeping();
++    if (flat.busy && !woken) return solo;
++    const scene = soloScene({ ...flat, busy: false }, solo);
+     const due = showcaseDue(solo.showcase, scene, solo.desk.director.seed, ARRIVED_MINUTE);
+     /* A promised bit keeps its own hour, but never lands the moment the flat opens. */
+     if (due === null || justIn(arrival)) return solo;
+-    if (due.kind === 'opening' && stillCoaching()) return solo;
++    if (due.kind === 'opening' && (woken || stillCoaching())) return solo;
+     const begun = startShowcase(solo.desk, scene, due.bitIds);
+     const run = begun.started;
+     if (run === null) return { ...solo, desk: begun.desk };
+@@ -1534,9 +1546,9 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
+     }
+     const witness = run.cast.witness === undefined ? undefined : run.characters[run.cast.witness];
+     /*
+-     * Whatever he was doing, he is up and at the fridge now. A sleep (or
+-     * anything else) cut short keeps the share of its needs he got, so the
+-     * night's rest so far is not lost (COM-141).
++     * If he was asleep he is up and at the fridge now. The sleep cut short
++     * keeps the share of its needs he got, so the night's rest so far is not
++     * lost (COM-141). Anything else he chose has finished by now.
+      */
+     if (state.action !== null) note('cancel', performance.now());
+     abandonAction();
+@@ -1661,6 +1673,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
+     }
+ 
+     arrival = stepArrival(arrival, dtSeconds, state.x, state.z);
++    if (state.action !== null || state.approach !== null) lastBusyMinute = simMinute();
+     /* He has walked: that was the whole of the first lesson. */
+     if (arrival.walked && coachStep() === 'move') useProfile.getState().completeWelcomeStep('move');
+     stepComedy();
+diff --git a/apps/client/src/game/sceneWaits.test.ts b/apps/client/src/game/sceneWaits.test.ts
+new file mode 100644
+index 000000000..ec2b7e757
+--- /dev/null
++++ b/apps/client/src/game/sceneWaits.test.ts
+@@ -0,0 +1,151 @@
++import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
++import { COMEDY_TUNING, FLAT_3B, bitById, type InteractionVerb } from '@roomate/content';
++import { buildObstacles, stepMovement, type MoverState } from '@roomate/sim';
++
++/*
++ * The flat as the page runs it, frame by frame, with no page: the loop's
++ * animation frame is stepped by hand and the clock on the wall is ours.
++ */
++let nowMs = 0;
++let frame: ((at: number) => void) | null = null;
++
++beforeEach(() => {
++  vi.resetModules();
++  nowMs = 1000;
++  frame = null;
++  vi.stubGlobal('requestAnimationFrame', (run: (at: number) => void) => {
++    frame = run;
++    return 1;
++  });
++  vi.stubGlobal('cancelAnimationFrame', () => {
++    frame = null;
++  });
++  vi.stubGlobal('window', {
++    location: { search: '' },
++    setTimeout: () => 0,
++    clearTimeout: () => undefined,
++  });
++  vi.stubGlobal('document', {
++    hidden: false,
++    addEventListener: () => undefined,
++    removeEventListener: () => undefined,
++  });
++  vi.spyOn(performance, 'now').mockImplementation(() => nowMs);
++});
++
++afterEach(() => {
++  vi.unstubAllGlobals();
++  vi.restoreAllMocks();
++});
++
++const OBSTACLES = buildObstacles(FLAT_3B);
++const HALL = { x: 2, z: 2.6 };
++const STEP = 1 / 20;
++/** These play whole mornings of the real flat, so a busy machine gets longer. */
++const PLAYED_MS = 60_000;
++const CHORES: readonly InteractionVerb[] = ['wash', 'tidy', 'fold', 'dry', 'water'];
++
++async function play(day: number, hour: number, seed: string) {
++  const { createLocalGame } = await import('./localGame.ts');
++  const { useGameStore } = await import('./store.ts');
++  const { useComedy } = await import('../state/comedy.ts');
++  const { useProfile } = await import('../state/profile.ts');
++  const { useShowcase } = await import('../comedy/showcase/useShowcase.ts');
++  useProfile.setState({ welcome: { done: [], skipped: true } });
++  const held = useGameStore.getState();
++  useGameStore.setState({
++    clock: { day, minuteOfDay: hour * 60 },
++    needs: { ...held.needs, hunger: 40 },
++    household: { ...held.household, cleanliness: 50 },
++  });
++  const game = createLocalGame({ spawn: HALL, playerId: 'boss', seed });
++  game.start();
++  let mover: MoverState = { ...HALL, facing: 0, speed: 0 };
++  const run = (seconds: number, until: () => boolean = () => false): number => {
++    for (let t = 0; t < seconds; t += STEP) {
++      if (until()) return t;
++      nowMs += STEP * 1000;
++      frame?.(nowMs);
++      mover = stepMovement(mover, game.autoWalk() ?? { x: 0, z: 0, run: false }, STEP, OBSTACLES);
++      game.onMove(mover, STEP);
++    }
++    return seconds;
++  };
++  return {
++    game,
++    run,
++    hud: () => useGameStore.getState(),
++    scene: () => {
++      const night = useShowcase.getState().run;
++      if (night !== null) return night.title;
++      const live = useComedy.getState().soloFlat?.desk.director.running ?? null;
++      return live === null ? null : (bitById(live.bitId)?.title ?? live.bitId);
++    },
++  };
++}
++
++type Flat = Awaited<ReturnType<typeof play>>;
++
++/** On the way to the job, or doing it. */
++function busy(flat: Flat): boolean {
++  return flat.game.autoWalk() !== null || flat.hud().action !== null;
++}
++
++/** Does chores off the wheel one after another; answers with what a scene cut into, if any. */
++function choresUntilScene(flat: Flat): { readonly scene: string | null; readonly cut: boolean } {
++  flat.run(COMEDY_TUNING.arrival.quietSeconds / 4);
++  for (let job = 0; job < 40; job += 1) {
++    flat.game.interactNearest(CHORES);
++    if (!busy(flat)) return { scene: null, cut: false };
++    flat.run(90, () => flat.scene() !== null || !busy(flat));
++    /* He was at it until this very frame: whether the scene froze the job or dropped it, it cut in. */
++    if (flat.scene() !== null) return { scene: flat.scene(), cut: true };
++    /* A look at the wheel between jobs, sometimes longer than the flat's own breath. */
++    flat.run(job % 3 === 2 ? 12 : 1);
++    if (flat.scene() !== null) return { scene: flat.scene(), cut: false };
++  }
++  return { scene: null, cut: false };
++}
++
++describe('a job the player chose finishes before a scene starts', () => {
++  it.each([
++    [1, 14],
++    [1, 19],
++    [2, 9.5],
++    [3, 12],
++    [2, 1.5],
++    [2, 2.9],
++  ])(
++    'day %d at %d: chores off the wheel are never cut into',
++    async (day, hour) => {
++      for (const seed of ['a', 'b', 'c']) {
++        vi.resetModules();
++        const met = choresUntilScene(await play(day, hour, seed));
++        expect(met.cut, `${seed}: ${met.scene ?? 'no scene'}`).toBe(false);
++      }
++    },
++    PLAYED_MS,
++  );
++
++  it('leaves him a breath, and then the opening he was promised still comes', async () => {
++    const flat = await play(1, 19, 'a');
++    flat.run(5);
++    flat.game.interactNearest(CHORES);
++    flat.run(90, () => !busy(flat));
++    expect(flat.scene()).toBeNull();
++    /* Sim minutes to real seconds at 90 seconds a sim hour. */
++    const breath = COMEDY_TUNING.afterJobMinutes * 1.5;
++    expect(flat.run(60, () => flat.scene() !== null)).toBeGreaterThan(breath - 0.2);
++    expect(flat.scene()).not.toBeNull();
++  });
++
++  it('still wakes a sleeper for the night he was promised', async () => {
++    const flat = await play(2, 2.5, 'a');
++    flat.run(1);
++    flat.game.interactNearest(['sleep']);
++    flat.run(60, () => flat.hud().action !== null);
++    expect(flat.hud().action).not.toBeNull();
++    flat.run(60, () => flat.scene() !== null);
++    expect(flat.scene()).toBe('The Midnight Snack');
++  });
++});
+diff --git a/apps/client/src/game/soloComedy.test.ts b/apps/client/src/game/soloComedy.test.ts
+index d778f2a8c..62fff162b 100644
+--- a/apps/client/src/game/soloComedy.test.ts
++++ b/apps/client/src/game/soloComedy.test.ts
+@@ -42,6 +42,7 @@ function flatAt(minute: number, day = 2): SoloFlat {
+     landlord: createLandlord(),
+     larder: kitchen(),
+     arriving: false,
++    busy: false,
+   };
+ }
+ 
+diff --git a/apps/client/src/game/soloComedy.ts b/apps/client/src/game/soloComedy.ts
+index c8ffcbcff..d4bc592e2 100644
+--- a/apps/client/src/game/soloComedy.ts
++++ b/apps/client/src/game/soloComedy.ts
+@@ -87,6 +87,8 @@ export interface SoloFlat {
+   readonly larder: Larder;
+   /** Still finding their feet: no bit starts yet (`arrival.ts`). */
+   readonly arriving: boolean;
++  /** On the way to, or in the middle of, something he chose: it finishes before a bit starts. */
++  readonly busy: boolean;
+ }
+ 
+ function asleep(agent: Agent): boolean {
+@@ -101,6 +103,7 @@ export function soloScene(flat: SoloFlat, solo: SoloComedy): ComedyScene {
+     isPlayer: true,
+     awake: true,
+     home: true,
++    busy: flat.busy,
+     needs: flat.needs,
+   };
+   const mates = flat.agents.map((agent): ComedyActor => ({
+diff --git a/apps/client/src/state/soloComedySave.test.ts b/apps/client/src/state/soloComedySave.test.ts
+index 2889a0ecc..bdbaf50c6 100644
+--- a/apps/client/src/state/soloComedySave.test.ts
++++ b/apps/client/src/state/soloComedySave.test.ts
+@@ -36,6 +36,7 @@ function flatAt(day: number, minute: number): SoloFlat {
+     landlord: createLandlord(),
+     larder: emptyLarder(),
+     arriving: false,
++    busy: false,
+   };
+ }
+ 
+diff --git a/packages/content/src/comedy/tuning.ts b/packages/content/src/comedy/tuning.ts
+index 6d5ba9f5a..abef60a5e 100644
+--- a/packages/content/src/comedy/tuning.ts
++++ b/packages/content/src/comedy/tuning.ts
+@@ -22,6 +22,11 @@ export const COMEDY_TUNING = {
+    * flat's own, so two flats do not open on the same second.
+    */
+   arrival: { quietSeconds: 20, walkedMetres: 1, settleMinutes: 3 },
++  /**
++   * Sim minutes left alone after a job a player chose is done, so a scene
++   * lands on a player looking at a clean sink and never on the last wipe.
++   */
++  afterJobMinutes: 2,
+   /** How well a character fits a role nobody wrote them into. */
+   defaultFit: 1,
+   /** A real player is this much more likely to be cast in a role they fit. */
+diff --git a/packages/sim/src/comedy/cast.ts b/packages/sim/src/comedy/cast.ts
+index b3fb99467..7089716e4 100644
+--- a/packages/sim/src/comedy/cast.ts
++++ b/packages/sim/src/comedy/cast.ts
+@@ -28,6 +28,7 @@ function inState(role: RoleDef, actor: ComedyActor): boolean {
+ 
+ /** Whether an actor could play this role in this bit right now. */
+ function canPlay(def: BitDef, role: RoleDef, actor: ComedyActor): boolean {
++  if (actor.busy === true) return false;
+   if (!actor.home || !inState(role, actor) || fitOf(role, actor) <= 0) return false;
+   const low = def.when.culpritLow;
+   if (role.role === 'culprit' && low !== undefined && actor.needs[low.need] >= low.below) {
+@@ -68,7 +69,7 @@ export function castBit(
+     cast[role.role] = picked.value.id;
+   }
+   const bystanders = scene.actors
+-    .filter((actor) => actor.home && actor.awake && !taken.has(actor.id))
++    .filter((actor) => actor.home && actor.awake && actor.busy !== true && !taken.has(actor.id))
+     .map((actor) => actor.id);
+   return { casting: { cast, bystanders }, rng: state };
+ }
+diff --git a/packages/sim/src/comedy/desk.test.ts b/packages/sim/src/comedy/desk.test.ts
+index 7b8879d2d..49b571ca1 100644
+--- a/packages/sim/src/comedy/desk.test.ts
++++ b/packages/sim/src/comedy/desk.test.ts
+@@ -188,3 +188,50 @@ describe('a player who is still arriving', () => {
+     expect(desk.director.nextCheckAt).toBeGreaterThan(1440 + 600 + 299);
+   });
+ });
++
++describe('a player in the middle of a job', () => {
++  const at = (minute: number, busy: boolean): ComedyScene => {
++    const flat = scene(1, minute);
++    return { ...flat, actors: flat.actors.map((a) => (a.isPlayer ? { ...a, busy } : a)) };
++  };
++
++  it('is left to finish, with the dice untouched, and gets his scene after', () => {
++    const opened = openComedyDesk(11);
++    let desk = opened;
++    for (let m = 0; m < 300; m += 1) {
++      const turn = tickComedyDesk(desk, at(600 + m, true));
++      desk = turn.desk;
++      expect(turn.stages).toEqual([]);
++    }
++    expect(desk.director.rng).toEqual(opened.director.rng);
++    let started = false;
++    for (let m = 300; m < 600 && !started; m += 1) {
++      const turn = tickComedyDesk(desk, at(600 + m, false));
++      desk = turn.desk;
++      started = turn.stages.length > 0;
++    }
++    expect(started).toBe(true);
++  });
++
++  it('is cast in nothing while his friend plays on', () => {
++    const friends = [
++      { id: PLAYER, character: 'freeloader' as const, busy: true },
++      { id: 'p2', character: 'boss' as const },
++    ];
++    let bits = 0;
++    for (let seed = 1; seed < 60; seed += 1) {
++      let desk = openComedyDesk(seed);
++      for (let m = 0; m < 1440; m += 10) {
++        const turn = tickComedyDesk(desk, scene(1, m, { players: friends }));
++        const run = turn.desk.director.running;
++        if (run !== null && desk.director.running === null) {
++          bits += 1;
++          expect(Object.values(run.cast)).not.toContain(PLAYER);
++          expect(run.bystanders).not.toContain(PLAYER);
++        }
++        desk = turn.desk;
++      }
++    }
++    expect(bits).toBeGreaterThan(0);
++  });
++});
+diff --git a/packages/sim/src/comedy/desk.ts b/packages/sim/src/comedy/desk.ts
+index 029e99ca1..766bdebad 100644
+--- a/packages/sim/src/comedy/desk.ts
++++ b/packages/sim/src/comedy/desk.ts
+@@ -135,7 +135,10 @@ export function tickComedyDesk(
+     return { desk: next, stages, answered };
+   }
+ 
+-  if (!scene.actors.some((actor) => actor.isPlayer)) return { desk: next, stages, answered };
++  /* Nobody to play it to: no player here, or every one of them has their paws full. */
++  if (!scene.actors.some((actor) => actor.isPlayer && actor.busy !== true)) {
++    return { desk: next, stages, answered };
++  }
+   const tick = tickComedy(next.director, scene, next.memory, bits);
+   next = { ...next, director: tick.director };
+   if (tick.started === null) return { desk: next, stages, answered };
+diff --git a/packages/sim/src/comedy/flatScene.ts b/packages/sim/src/comedy/flatScene.ts
+index ea691c5a6..8fbc41c9a 100644
+--- a/packages/sim/src/comedy/flatScene.ts
++++ b/packages/sim/src/comedy/flatScene.ts
+@@ -38,6 +38,8 @@ export interface FlatSceneInput {
+     readonly id: string;
+     readonly character: CharacterId;
+     readonly needs?: Needs;
++    /** In the middle of something they chose (`ComedyActor.busy`). */
++    readonly busy?: boolean;
+   }[];
+   /** The flatmates who live here. The household's own list by default. */
+   readonly mates?: readonly RoommateDef[];
+@@ -59,6 +61,7 @@ export function flatScene(input: FlatSceneInput): ComedyScene {
+     isPlayer: true,
+     awake: true,
+     home: true,
++    busy: p.busy ?? false,
+     needs: p.needs ?? createNeeds(),
+   }));
+   const mates: ComedyActor[] = (input.mates ?? ROOMMATES)
+diff --git a/packages/sim/src/comedy/hold.ts b/packages/sim/src/comedy/hold.ts
+index bbeb06143..249f1d4a4 100644
+--- a/packages/sim/src/comedy/hold.ts
++++ b/packages/sim/src/comedy/hold.ts
+@@ -310,7 +310,11 @@ export function flatCritical(hold: FlatHold, clock: SimClock): boolean {
+ export function holdScene(
+   hold: FlatHold,
+   clock: SimClock,
+-  players: readonly { readonly id: string; readonly character: CharacterId }[],
++  players: readonly {
++    readonly id: string;
++    readonly character: CharacterId;
++    readonly busy?: boolean;
++  }[],
+   facts: readonly FlatFact[],
+   mates: readonly RoommateDef[] = ROOMMATES,
+ ): ComedyScene {
+diff --git a/packages/sim/src/comedy/scene.ts b/packages/sim/src/comedy/scene.ts
+index 0645bd159..d7ff4e2b5 100644
+--- a/packages/sim/src/comedy/scene.ts
++++ b/packages/sim/src/comedy/scene.ts
+@@ -28,6 +28,11 @@ export interface ComedyActor {
+   readonly awake: boolean;
+   /** Whether they are in the flat at all. Out at work is not in the scene. */
+   readonly home: boolean;
++  /**
++   * In the middle of something they chose to do. They finish it first: a busy
++   * actor is cast in nothing, and no bit starts while every player is busy.
++   */
++  readonly busy?: boolean;
+   readonly needs: Needs;
+ }
+ 

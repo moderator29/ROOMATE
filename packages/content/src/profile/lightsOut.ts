@@ -21,7 +21,7 @@ export const LIGHTS_OUT_KINDS = [
   'biggest',
   'chores',
   'friends',
-  'streak',
+  'nights',
   'level',
   'rent-near',
   'rent-today',
@@ -51,7 +51,7 @@ const PLAIN: Readonly<Record<LightsOutKind, (facts: LightsOutFacts) => string>> 
   chores: (f) => (f.count === 1 ? 'One chore done. It counts.' : `${f.count ?? 0} chores done.`),
   friends: (f) =>
     f.count === 1 ? 'Spoke to one of the others.' : `Spoke to ${f.count ?? 0} of the others.`,
-  streak: (f) => `${f.days ?? 0} nights in a row.`,
+  nights: (f) => `Night ${f.days ?? 0} in the flat.`,
   level: (f) => `Level ${f.level ?? 1}.`,
   'rent-near': (f) =>
     f.days === 1

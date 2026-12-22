@@ -3,7 +3,7 @@
  * climb in and out by its beats, the road at a speed, the junction, the bump.
  *
  *   flock -w 2400 /tmp/roomate-render.lock npx tsx tools/stills/drive-strip.ts \
- *     --url http://localhost:<port> --part climb|road|city|view --out <dir>
+ *     --url http://localhost:<port> --part climb|out|road|turn|city|view --out <dir>
  *
  * The real street, the real stick and the real rule. The page's clock is
  * stepped by hand, a fixed bit for each drawn frame (`--step`, milliseconds),
@@ -102,7 +102,6 @@ interface Reading {
 async function read(page: Page): Promise<Reading> {
   return page.evaluate(() => {
     const s = (window as unknown as { __roomatePerf?: Record<string, number> }).__roomatePerf ?? {};
-    const tenth = (n: number): number => Math.round(n * 10) / 10;
     return {
       frames: s['frames'] ?? 0,
       x: s['x'] ?? 0,
@@ -110,8 +109,8 @@ async function read(page: Page): Promise<Reading> {
       facing: s['driveFacing'] ?? 0,
       yaw: s['cameraYaw'] ?? 0,
       bumps: s['driveBumps'] ?? 0,
-      carKph: tenth((s['driveSpeedMps'] ?? 0) * 3.6),
-      mapKph: tenth(((globalThis as Bench).__drive?.now().speedMps ?? 0) * 3.6),
+      carKph: Math.round((s['driveSpeedMps'] ?? 0) * 36) / 10,
+      mapKph: Math.round(((globalThis as Bench).__drive?.now().speedMps ?? 0) * 36) / 10,
       panel: document.querySelector('[data-testid=drive-speed] span')?.textContent ?? '',
       beat: Math.round((s['driveBeat'] ?? 0) * 100) / 100,
       clip: String(s['bodyPose'] ?? ''),
@@ -245,11 +244,17 @@ async function main(): Promise<void> {
         await until((r) => r.beat >= beat);
         await shot(name);
       }
-      await until((r) => r.beat >= 7);
+      return;
+    }
+    if (PART === 'out') {
+      await getIn(HOME);
+      await pace(400);
+      while ((await stage()) !== 'ready' && left() > 40_000) await page.waitForTimeout(100);
       await page.evaluate(() => {
         (globalThis as Bench).__drive?.driving.getState().getOut(true);
       });
-      await until((r) => r.beat < 5);
+      await pace(STEP_MS);
+      await until((r) => r.beat < 1);
       for (const [name, beat] of [
         ['out-1-unbelt', 0.5],
         ['out-2-climb', 2.2],
@@ -330,6 +335,30 @@ async function main(): Promise<void> {
         await leave();
       }
       if (wanted.length > 0) say(`never got to: ${wanted.map(([name]) => name).join(', ')}`);
+      return;
+    }
+
+    if (PART === 'turn') {
+      /* Full lock at the crossing by the corner shop, at road speed: the car must stay in the picture. */
+      const at: Place = { x: 24, z: 23.2, facing: -Math.PI / 2 };
+      await drivable(at);
+      await touch('touchStart', centre);
+      const begun = await read(page);
+      const names = ['turn-1', 'turn-2', 'turn-3'];
+      const angles = [0.35, 0.9, 1.4];
+      while (left() > 25_000 && names.length > 0) {
+        const r = await read(page);
+        const turned = Math.abs(r.facing - at.facing);
+        if (r.x > 8) await push(r, -1, 0);
+        else await push(r, 0, 1);
+        if (turned >= (angles[0] ?? 9)) {
+          angles.shift();
+          await shot(names.shift() ?? 'turn');
+        }
+        if (r.bumps > begun.bumps) break;
+        await until((now) => now.frames > r.frames);
+      }
+      if (names.length > 0) say(`never turned: ${names.join(', ')}`);
       return;
     }
 

@@ -108,13 +108,55 @@ describe('claiming', () => {
     expect(first?.requestId).not.toBe(second?.requestId);
   });
 
-  it('gives up with null when the room never answers', async () => {
+  it('says there was no answer, which is a no, when the room never answers', async () => {
     const room = new FakeRoom();
     const client = new HoldClient();
     client.bind(room);
     const asked = client.claim('sofa', 'sit');
     await vi.advanceTimersByTimeAsync(5000);
-    await expect(asked).resolves.toBeNull();
+    await expect(asked).resolves.toEqual({ ok: false, objectId: 'sofa', code: 'no-answer' });
+    // The server may have said yes to nobody listening: it is told to let go, and is not asked again.
+    expect(room.sent.at(-1)).toEqual({ type: HOLD_MESSAGE.release, message: { objectId: 'sofa' } });
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(room.claims()).toHaveLength(1);
+  });
+
+  it('lets go of a seat granted after it was given up on, and never keeps it alive', async () => {
+    const room = new FakeRoom();
+    const client = new HoldClient();
+    client.bind(room);
+    const asked = client.claim('sofa', 'sit');
+    await vi.advanceTimersByTimeAsync(5000);
+    await expect(asked).resolves.toMatchObject({ code: 'no-answer' });
+    const before = room.sent.length;
+    room.say({ ok: true, phase: 'settled' });
+    expect(room.sent.slice(before)).toEqual([
+      { type: HOLD_MESSAGE.release, message: { objectId: 'sofa' } },
+    ]);
+    await vi.advanceTimersByTimeAsync(120_000);
+    expect(room.claims()).toHaveLength(1);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('does not take the late answer to an old press for the answer to a new one', async () => {
+    const room = new FakeRoom();
+    const client = new HoldClient();
+    client.bind(room);
+    void client.claim('sofa', 'sit');
+    await vi.advanceTimersByTimeAsync(5000);
+    const late = room.claims()[0]?.requestId;
+    const again = client.claim('sofa', 'sit');
+    room.deliver(HOLD_MESSAGE.claimResult, {
+      ok: true,
+      requestId: late,
+      objectId: 'sofa',
+      seat: 0,
+      phase: 'settled',
+    });
+    room.say({ ok: false, code: 'taken' });
+    await expect(again).resolves.toMatchObject({ ok: false, code: 'taken' });
+    await vi.advanceTimersByTimeAsync(120_000);
+    expect(room.claims()).toHaveLength(2);
   });
 
   it('returns a refusal and does not ask again', async () => {
@@ -226,7 +268,7 @@ describe('keeping a hold', () => {
     room.say({ ok: true, phase: 'settled' });
     const waiting = client.claim('bed-a', 'sleep');
     client.bind(null);
-    await expect(waiting).resolves.toBeNull();
+    await expect(waiting).resolves.toMatchObject({ ok: false, code: 'no-answer' });
     expect(vi.getTimerCount()).toBe(0);
     room.deliver(HOLD_MESSAGE.holdEnded, { objectId: 'sofa', seat: 0, why: 'dropped' });
     room.setHolds({ sofa: SOFA });

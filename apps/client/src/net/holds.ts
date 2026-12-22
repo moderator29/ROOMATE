@@ -8,9 +8,10 @@
  * so the server sees the arrival without being told, and every
  * `HOLDS.renewSeconds` once settled. `release` lets go.
  *
- * With no room (solo play) everything is quiet: `claim` answers `null`,
- * `release` does nothing and the store stays empty, so a caller needs no
- * second code path.
+ * With no room (solo play, or a build with no server) everything is quiet:
+ * `claim` answers `null`, which means "nobody to ask, carry on", `release`
+ * does nothing and the store stays empty. A room that does not answer is not
+ * that: it is a no, with the code `no-answer`.
  */
 
 import { HOLDS } from '@roomate/content';
@@ -38,6 +39,16 @@ export interface HoldRoom {
 
 /** Every hold in the room by slot: the object id, or `sofa#1` for a seat. */
 export type HoldsBySlot = Readonly<Record<string, HoldView>>;
+
+/**
+ * What `claim` answers. The server's own yes or no; `no-answer`, a no, when
+ * there was a room and it did not say in time; `null` only when there is no
+ * room at all, and so nobody who could mind.
+ */
+export type ClaimAnswer =
+  | ClaimResult
+  | { readonly ok: false; readonly objectId: string; readonly code: 'no-answer' }
+  | null;
 
 type Listener<T> = (value: T) => void;
 type Unsubscribe = () => void;
@@ -138,11 +149,12 @@ export class HoldClient {
   }
 
   /**
-   * Ask to hold a thing. The answer is the server's; `null` means there is
-   * no room to ask, or the room never answered. After a yes the hold is kept
-   * alive until `release`, a refusal, or the server letting go.
+   * Ask to hold a thing. After a yes the hold is kept alive until `release`,
+   * a refusal, or the server letting go. After `no-answer` nothing is held:
+   * the server is told to let go in case it had said yes, and a yes that
+   * still arrives is handed straight back.
    */
-  async claim(objectId: string, verb: InteractVerb, seat?: number): Promise<ClaimResult | null> {
+  async claim(objectId: string, verb: InteractVerb, seat?: number): Promise<ClaimAnswer> {
     if (this.#room === null) return null;
     this.#forget(objectId);
     const mine: Mine = { objectId, verb, seat, held: false, settled: false, timer: null };
@@ -152,8 +164,13 @@ export class HoldClient {
     // claims. Take it and ask once more, so a caller never has to.
     for (let again = 0; again < TOO_SOON_RETRIES && tooSoon(answer); again += 1) {
       await new Promise((resolve) => setTimeout(resolve, HOLDS.cooldownMs + TOO_SOON_SLACK_MS));
-      if (this.#mine.get(objectId) !== mine) return answer;
+      if (this.#mine.get(objectId) !== mine) break;
       answer = await this.#ask(objectId, verb, seat);
+    }
+    if (answer === null) {
+      // Unless a newer press for the same thing is waiting: then it is that one's to settle.
+      if (this.#mine.get(objectId) === mine) this.release(objectId);
+      return { ok: false, objectId, code: 'no-answer' };
     }
     if (tooSoon(answer) && this.#mine.get(objectId) === mine) this.#forget(objectId);
     return answer;
@@ -240,7 +257,11 @@ export class HoldClient {
     if (!parsed.success) return;
     const answer = parsed.data;
     const mine = this.#mine.get(answer.objectId);
-    if (mine !== undefined) {
+    const waiting = this.#waiting.get(answer.requestId);
+    if (mine === undefined) {
+      // A yes to a press that was given up on or let go: hand it back.
+      if (answer.ok) this.#room?.send(HOLD_MESSAGE.release, { objectId: answer.objectId });
+    } else if (waiting !== undefined || mine.held) {
       if (answer.ok) {
         mine.held = true;
         mine.settled = answer.phase === 'settled';
@@ -252,7 +273,6 @@ export class HoldClient {
         this.#forget(answer.objectId);
       }
     }
-    const waiting = this.#waiting.get(answer.requestId);
     if (waiting !== undefined) this.#answer(answer.requestId, waiting, answer);
   }
 

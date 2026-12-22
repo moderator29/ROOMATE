@@ -72,13 +72,13 @@ The one place in the client that speaks this contract. `HouseConnection` binds i
 
 ```ts
 import { holds } from '../net/holds.ts';
-const answer = await holds.claim('sofa', 'sit'); // null in solo play: carry on as today
+const answer = await holds.claim('sofa', 'sit'); // null: no room to ask, carry on as today
 if (answer && !answer.ok) return refuse(answer.code, answer.by); // do not start the action
 const stop = holds.onHoldEnded(({ objectId, why }) => standUp(objectId, why)); // the server let go
 // ...the action plays; the adapter re-claims by itself...  then: holds.release('sofa'); stop();
 ```
 
-- `claim(objectId, verb, seat?)` resolves with the server's `claimResult`, or `null` when there is no room or no answer within five seconds. A press that lands inside the server's 250 ms cooldown is asked again inside the adapter, so `too-soon` is only ever seen after three tries.
+- `claim(objectId, verb, seat?)` resolves with the server's `claimResult`, or `null` when there is no room at all (solo play, a build with no server), or `{ ok: false, objectId, code: 'no-answer' }` when there is a room and it did not answer within five seconds, or went away. **Only `null` means carry on without a hold; `no-answer` is a no.** After `no-answer` the adapter has already told the server to let go, and hands back a yes that arrives late. A press that lands inside the server's 250 ms cooldown is asked again inside the adapter, so `too-soon` is only ever seen after three tries.
 - After a yes the adapter keeps the hold alive alone: it asks again once a second while the phase is `approach`, which is how the server sees the arrival, and every `HOLDS.renewSeconds` (15) once `settled`. It stops on `release`, on a refusal, on `holdEnded` and when the room goes away. Nothing else has to be called on arrival.
 - `release(objectId?)`: one thing, or with no name everything this player holds.
 - `onHoldEnded(listener)` and `onChoreDone(listener)` return a function that stops listening.

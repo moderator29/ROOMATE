@@ -3,7 +3,7 @@
  * climb in and out by its beats, the road at a speed, the junction, the bump.
  *
  *   flock -w 2400 /tmp/roomate-render.lock npx tsx tools/stills/drive-strip.ts \
- *     --url http://localhost:<port> --part climb|out|road|turn|city|view --out <dir>
+ *     --url http://localhost:<port> --part climb,out,road,turn,city,view --out <dir>
  *
  * The real street, the real stick and the real rule. The page's clock is
  * stepped by hand, a fixed bit for each drawn frame (`--step`, milliseconds),
@@ -23,7 +23,8 @@ function flag(name: string): string | undefined {
 
 const URL_AT = flag('url') ?? 'http://localhost:5173';
 const OUT = flag('out') ?? 'docs/screens/drive-city';
-const PART = flag('part') ?? 'road';
+/** One or more, played one after the other in one page load: `--part city,turn`. */
+const PARTS = (flag('part') ?? 'road').split(',');
 const KIND = flag('kind') ?? 'hatchback';
 const WHO = flag('who') ?? 'boss';
 const HOUR = flag('hour') ?? '12';
@@ -66,7 +67,7 @@ const PROFILE = JSON.stringify({
 
 /** What `world/transit/driveBench.ts` hangs on the window, as this reads it. */
 type Bench = typeof globalThis & {
-  __still?: { step: number };
+  __still?: { step: number; unseen: boolean };
   __drive?: {
     readonly now: () => { readonly speedMps: number; readonly x: number; readonly z: number };
     readonly load: { getState: () => { readonly stage: string } };
@@ -136,6 +137,14 @@ const CLOCK = `(() => {
     raf(tick);
   };
   raf(tick);
+  /* Between two pictures nothing is drawn: the game runs, the software renderer rests. */
+  const gl = WebGL2RenderingContext.prototype;
+  for (const name of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced', 'drawRangeElements']) {
+    const draw = gl[name];
+    gl[name] = function (...args) {
+      if (!window.__still?.unseen) draw.apply(this, args);
+    };
+  }
 })();`;
 
 async function main(): Promise<void> {
@@ -184,7 +193,7 @@ async function main(): Promise<void> {
 
     const pace = async (step: number): Promise<void> => {
       await page.evaluate((ms) => {
-        (globalThis as Bench).__still = { step: ms };
+        (globalThis as Bench).__still = { step: ms, unseen: ms > 0 };
       }, step);
     };
     /** Runs until `when` says so, reading once a frame at most. */
@@ -206,7 +215,7 @@ async function main(): Promise<void> {
       await pace(0);
       /* Let what was already under way be drawn, then stand still for it. */
       const { frames } = await read(page);
-      await until((r) => r.frames > frames + 1, 5_000);
+      await until((r) => r.frames > frames + 2, 5_000);
       const file = `${OUT}/${TAG}${KIND === 'hatchback' ? '' : `${KIND}-`}${name}-${String(W)}x${String(H)}.jpg`;
       await page.screenshot({ path: file, type: 'jpeg', quality: 86, timeout: 60_000 });
       const r = await read(page);
@@ -235,40 +244,6 @@ async function main(): Promise<void> {
       page.evaluate(() => (globalThis as Bench).__drive?.driving.getState().stage);
 
     await pace(STEP_MS);
-    if (PART === 'climb') {
-      await getIn(HOME);
-      for (const [name, beat] of [
-        ['in-1-reach', 0.3],
-        ['in-2-step', 0.75],
-        ['in-3-climb', 1.9],
-        ['in-4-seated', 3.5],
-        ['in-5-belt', 4.9],
-      ] as const) {
-        await until((r) => r.beat >= beat);
-        await shot(name);
-      }
-      return;
-    }
-    if (PART === 'out') {
-      await getIn(HOME);
-      await pace(400);
-      while ((await stage()) !== 'ready' && left() > 40_000) await page.waitForTimeout(100);
-      await page.evaluate(() => {
-        (globalThis as Bench).__drive?.driving.getState().getOut(true);
-      });
-      await pace(STEP_MS);
-      await until((r) => r.beat < 1);
-      for (const [name, beat] of [
-        ['out-1-unbelt', 0.5],
-        ['out-2-climb', 2.2],
-        ['out-3-stood', 3.7],
-      ] as const) {
-        await until((r) => r.beat >= beat);
-        await shot(name);
-      }
-      return;
-    }
-
     const cdp: CDPSession = await context.newCDPSession(page);
     const touch = async (
       type: 'touchStart' | 'touchMove' | 'touchEnd',
@@ -310,99 +285,165 @@ async function main(): Promise<void> {
       await page.waitForTimeout(400);
     };
 
-    if (PART === 'road') {
-      const only = flag('only');
-      const speeds: [string, number][] = [
-        ['road-30', 30],
-        ['road-top', 43.5],
-      ];
-      const wanted = speeds.filter(([name]) => only === undefined || only === name);
-      for (const at of STRAIGHTS) {
-        if (wanted.length === 0 || left() < 40_000) break;
+    const play = async (part: string): Promise<void> => {
+      if (part === 'climb') {
+        await getIn(HOME);
+        for (const [name, beat] of [
+          ['in-1-reach', 0.3],
+          ['in-2-step', 0.75],
+          ['in-3-climb', 1.9],
+          ['in-4-seated', 3.5],
+          ['in-5-belt', 4.9],
+        ] as const) {
+          await until((r) => r.beat >= beat);
+          await shot(name);
+        }
+        return;
+      }
+      if (part === 'out') {
+        await getIn(HOME);
+        await pace(400);
+        while ((await stage()) !== 'ready' && left() > 40_000) await page.waitForTimeout(100);
+        await page.evaluate(() => {
+          (globalThis as Bench).__drive?.driving.getState().getOut(true);
+        });
+        await pace(STEP_MS);
+        await until((r) => r.beat < 1);
+        for (const [name, beat] of [
+          ['out-1-unbelt', 0.5],
+          ['out-2-climb', 2.2],
+          ['out-3-stood', 3.7],
+        ] as const) {
+          await until((r) => r.beat >= beat);
+          await shot(name);
+        }
+        return;
+      }
+
+      if (part === 'road') {
+        const only = flag('only');
+        const speeds: [string, number][] = [
+          ['road-30', 30],
+          ['road-top', 43.5],
+        ];
+        const wanted = speeds.filter(([name]) => only === undefined || only === name);
+        for (const at of STRAIGHTS) {
+          if (wanted.length === 0 || left() < 40_000) break;
+          await drivable(at);
+          await touch('touchStart', centre);
+          const start = await read(page);
+          let next = wanted[0];
+          while (next !== undefined && left() > 25_000) {
+            const [name, kph] = next;
+            const r = await until((now) => now.frames > start.frames && now.carKph >= 0, 20_000);
+            await push(r, Math.sin(at.facing), Math.cos(at.facing));
+            console.log(
+              `  ${String(r.carKph)} km/h at ${r.x.toFixed(1)}, ${r.z.toFixed(1)} ${r.held}`,
+            );
+            if (r.carKph >= kph) {
+              await shot(name);
+              wanted.shift();
+              next = wanted[0];
+            } else if (r.bumps > start.bumps || Math.abs(r.x - at.x) > 48) break;
+            else await until((now) => now.frames > r.frames);
+          }
+          if (wanted.length === 0) {
+            await page.evaluate(() => {
+              (globalThis as Bench).__drive?.driving.getState().setBraking(true);
+            });
+            await until((r) => r.carKph < 25);
+            await shot('road-braking');
+          }
+          await leave();
+        }
+        if (wanted.length > 0) say(`never got to: ${wanted.map(([name]) => name).join(', ')}`);
+        return;
+      }
+
+      if (part === 'turn') {
+        /* Full lock at the crossing by the corner shop, at road speed: the car must stay in the picture. */
+        const at: Place = { x: 24, z: 23.2, facing: -Math.PI / 2 };
         await drivable(at);
         await touch('touchStart', centre);
-        const start = await read(page);
-        let next = wanted[0];
-        while (next !== undefined && left() > 25_000) {
-          const [name, kph] = next;
-          const r = await until((now) => now.frames > start.frames && now.carKph >= 0, 20_000);
-          await push(r, Math.sin(at.facing), Math.cos(at.facing));
+        const begun = await read(page);
+        const names = ['turn-1', 'turn-2', 'turn-3'];
+        const angles = [0.35, 0.9, 1.4];
+        while (left() > 25_000 && names.length > 0) {
+          const r = await read(page);
+          const turned = Math.abs(r.facing - at.facing);
           console.log(
-            `  ${String(r.carKph)} km/h at ${r.x.toFixed(1)}, ${r.z.toFixed(1)} ${r.held}`,
+            `  ${String(r.carKph)} km/h at ${r.x.toFixed(1)}, ${r.z.toFixed(1)} turned ${turned.toFixed(2)}`,
           );
-          if (r.carKph >= kph) {
-            await shot(name);
-            wanted.shift();
-            next = wanted[0];
-          } else if (r.bumps > start.bumps || Math.abs(r.x - at.x) > 48) break;
-          else await until((now) => now.frames > r.frames);
+          if (r.x > 8) await push(r, -1, 0);
+          else await push(r, 0, 1);
+          if (turned >= (angles[0] ?? 9)) {
+            angles.shift();
+            await shot(names.shift() ?? 'turn');
+          }
+          if (r.bumps > begun.bumps) break;
+          await until((now) => now.frames > r.frames);
         }
-        if (wanted.length === 0) {
-          await page.evaluate(() => {
-            (globalThis as Bench).__drive?.driving.getState().setBraking(true);
-          });
-          await until((r) => r.carKph < 25);
-          await shot('road-braking');
-        }
-        await leave();
+        if (names.length > 0) say(`never turned: ${names.join(', ')}`);
+        return;
       }
-      if (wanted.length > 0) say(`never got to: ${wanted.map(([name]) => name).join(', ')}`);
-      return;
-    }
 
-    if (PART === 'turn') {
-      /* Full lock at the crossing by the corner shop, at road speed: the car must stay in the picture. */
-      const at: Place = { x: 24, z: 23.2, facing: -Math.PI / 2 };
-      await drivable(at);
-      await touch('touchStart', centre);
-      const begun = await read(page);
-      const names = ['turn-1', 'turn-2', 'turn-3'];
-      const angles = [0.35, 0.9, 1.4];
-      while (left() > 25_000 && names.length > 0) {
-        const r = await read(page);
-        const turned = Math.abs(r.facing - at.facing);
-        console.log(
-          `  ${String(r.carKph)} km/h at ${r.x.toFixed(1)}, ${r.z.toFixed(1)} turned ${turned.toFixed(2)}`,
+      if (part === 'city') {
+        await drivable(HOME);
+        await shot('seated');
+        await touch('touchStart', centre);
+        const begun = await read(page);
+        let heldShot = false;
+        const went = (r: Reading): number => Math.hypot(r.x - begun.x, r.z - begun.z);
+        let moving = false;
+        let told = '';
+        while (left() > 25_000) {
+          const r = await read(page);
+          await push(r, -1, went(r) < 9 ? 0.3 : 0);
+          /* Who holds the car, and for how long, by the drive's own clock. */
+          const state = `${r.held === '' ? 'free' : r.held} at ${r.x.toFixed(1)}`;
+          if (state !== told)
+            console.log(`  ${String(r.beat)} s: ${state}, ${String(r.carKph)} km/h`);
+          told = state;
+          if (r.held !== '' && !heldShot) {
+            heldShot = true;
+            await shot('held');
+          }
+          if (!moving && went(r) > 2) {
+            moving = true;
+            await shot('pulling-away');
+          }
+          if (r.bumps > begun.bumps || went(r) > 34) break;
+          await until((now) => now.frames > r.frames);
+        }
+        await shot('street');
+        /* Off the stick and on the brake: how far it takes to stand still. */
+        await touch('touchEnd', null);
+        const from = await read(page);
+        await page.evaluate(() => {
+          (globalThis as Bench).__drive?.driving.getState().setBraking(true);
+        });
+        const stood = await until((r) => Math.abs(r.carKph) < 0.3);
+        await page.evaluate(() => {
+          (globalThis as Bench).__drive?.driving.getState().setBraking(false);
+        });
+        say(
+          `stopped from ${String(from.carKph)} km/h in ${Math.hypot(stood.x - from.x, stood.z - from.z).toFixed(1)} m`,
         );
-        if (r.x > 8) await push(r, -1, 0);
-        else await push(r, 0, 1);
-        if (turned >= (angles[0] ?? 9)) {
-          angles.shift();
-          await shot(names.shift() ?? 'turn');
-        }
-        if (r.bumps > begun.bumps) break;
-        await until((now) => now.frames > r.frames);
+        await shot('stopped');
+        return;
       }
-      if (names.length > 0) say(`never turned: ${names.join(', ')}`);
-      return;
-    }
 
-    if (PART === 'city') {
+      /* `view`: at the kerb and standing, for the framing alone. */
       await drivable(HOME);
-      await shot('seated');
-      await touch('touchStart', centre);
-      const begun = await read(page);
-      const went = (r: Reading): number => Math.hypot(r.x - begun.x, r.z - begun.z);
-      let moving = false;
-      while (left() > 25_000) {
-        const r = await read(page);
-        await push(r, -1, went(r) < 6 ? 0.25 : 0);
-        if (!moving && went(r) > 2) {
-          moving = true;
-          await shot('pulling-away');
-        }
-        if (r.bumps > begun.bumps || went(r) > 34) break;
-        await until((now) => now.frames > r.frames);
-      }
-      await shot('street');
-      return;
+      const settled = await read(page);
+      await until((r) => r.frames > settled.frames + 25);
+      await shot('view');
+    };
+    for (const part of PARTS) {
+      say(`part ${part}`);
+      await play(part);
+      await leave();
     }
-
-    /* `view`: at the kerb and standing, for the framing alone. */
-    await drivable(HOME);
-    const settled = await read(page);
-    await until((r) => r.frames > settled.frames + 25);
-    await shot('view');
   } finally {
     await browser.close();
   }

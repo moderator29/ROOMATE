@@ -19,6 +19,7 @@ import {
   MOVEMENT,
   MULTIPLAYER,
   type BitDef,
+  type InteriorDef,
 } from '@roomate/content';
 import {
   buildObstacles,
@@ -170,7 +171,14 @@ import { serveOrder } from './counterOrders.js';
 import { sellTicket } from './nightTickets.js';
 import { atTheBar, atTheDoor } from './nightOut.js';
 import { barServe, deskCheckIn } from './hotelDesk.js';
-import { acceptPose, crossesAny, type Bounds, type HeldPose, type PoseLimits } from './pose.js';
+import {
+  acceptPose,
+  crossesAny,
+  type Bounds,
+  type HeldPose,
+  type PoseLimits,
+  type Spot,
+} from './pose.js';
 import { CoinDesk, reviewCoinSend, supabaseLinkFrom } from './coin.js';
 import {
   adopt,
@@ -359,8 +367,12 @@ export class HouseRoom extends Room<{ state: HouseState }> {
   override state = new HouseState();
 
   readonly #obstacles: Obstacles = buildObstacles(FLAT_3B);
-  /** The flat's walls alone, doorways open: what a reported pose may not pass through. */
-  readonly #walls: Obstacles = buildObstacles({ ...FLAT_3B, objects: [] });
+  /**
+   * The walls of the interior this room is, alone, doorways open: what a
+   * reported pose may not pass through. Built the first time it is asked
+   * for, and null for a room that holds no interior's data.
+   */
+  #walls: Obstacles | null | undefined;
   /** Every message name this room answers, each wired through `#gate`. */
   readonly #wired = new Set<string>();
   /** Who holds which seat, bed or appliance. Mirrored into `state.holds`. */
@@ -1153,7 +1165,20 @@ export class HouseRoom extends Room<{ state: HouseState }> {
    * A shared place answers no: the server does not hold its walls.
    */
   protected poseBlocked(from: { x: number; z: number }, to: { x: number; z: number }): boolean {
-    return crossesAny(from, to, this.#walls.boxes);
+    if (this.#walls === undefined) {
+      const interior = this.interior();
+      this.#walls = interior === null ? null : buildObstacles({ ...interior, objects: [] });
+    }
+    return this.#walls !== null && crossesAny(from, to, this.#walls.boxes);
+  }
+
+  /**
+   * The interior whose walls and furniture this room enforces, or null for
+   * a room that holds none. A flat: Flat 3B. `PlaceRoom` answers for the
+   * shared places on its checked list.
+   */
+  protected interior(): InteriorDef | null {
+    return FLAT_3B;
   }
 
   /** How long a dropped player keeps their place, in seconds. A seam for tests. */
@@ -1161,12 +1186,20 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     return MULTIPLAYER.reconnectSeconds;
   }
 
-  #poseLimits(): PoseLimits {
+  /**
+   * How far a reported pose is believed. A body that holds something is
+   * never tested against the walls: a seat, a bed or a counter puts it where
+   * the furniture is, off the walkable floor, and a wall test there would
+   * pin a sitter to the spot they sat down from.
+   */
+  #poseLimits(sessionId?: string): PoseLimits {
+    const held =
+      sessionId !== undefined && [...this.#holds.values()].some((hold) => hold.by === sessionId);
     return {
       maxSpeed: this.poseMaxSpeed(),
       slack: MULTIPLAYER.poseSlackMetres,
       bounds: this.poseBounds(),
-      blocked: (from, to) => this.poseBlocked(from, to),
+      ...(held ? {} : { blocked: (from: Spot, to: Spot) => this.poseBlocked(from, to) }),
       blockedResyncMs: MULTIPLAYER.poseBlockedResyncSeconds * 1000,
     };
   }
@@ -1174,12 +1207,15 @@ export class HouseRoom extends Room<{ state: HouseState }> {
   /**
    * What the room knows about a thing a player wants to hold.
    *
-   * A flat has its furniture's data, so the seats are counted and the
+   * Where the room holds an interior's data the seats are counted and the
    * distance is checked here. null: no such thing. `not-that`: it is there
-   * and cannot be used that way. `PlaceRoom` overrides this.
+   * and cannot be used that way. Where it holds none, one holder to a named
+   * seat is still kept: see `holds.ts`.
    */
   protected holdable(objectId: string, verb: ClaimIntent['verb']): Holdable | 'not-that' | null {
-    const object = FLAT_3B.objects.find((candidate) => candidate.id === objectId);
+    const interior = this.interior();
+    if (interior === null) return { kind: 'unlisted' };
+    const object = interior.objects.find((candidate) => candidate.id === objectId);
     if (object === undefined) return null;
     const def = interactionsForKind(object.kind).find((candidate) => candidate.verb === verb);
     if (def === undefined && object.verbs?.some((allowed) => allowed === verb) !== true) {
@@ -1300,7 +1336,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
    * when holding that thing that way is not a chore.
    */
   protected choreOf(objectId: string, verb: string): { choreId: string; minutes: number } | null {
-    const object = FLAT_3B.objects.find((candidate) => candidate.id === objectId);
+    const object = this.interior()?.objects.find((candidate) => candidate.id === objectId);
     if (object === undefined) return null;
     const def = interactionsForKind(object.kind).find((candidate) => candidate.verb === verb);
     if (def?.chore !== true) return null;
@@ -1409,7 +1445,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
         this.#poses.get(client.sessionId) ?? null,
         data,
         Date.now(),
-        this.#poseLimits(),
+        this.#poseLimits(client.sessionId),
       );
       if (held === null) return;
       this.#poses.set(client.sessionId, held);

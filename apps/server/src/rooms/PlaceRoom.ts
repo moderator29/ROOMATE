@@ -16,10 +16,10 @@
  *   real Coin, through Supabase, or nothing.
  */
 
-import { MULTIPLAYER, isPublicPlace } from '@roomate/content';
+import { MULTIPLAYER, interiorAt, isPublicPlace, type InteriorDef } from '@roomate/content';
 import { areaIdSchema } from '@roomate/shared';
 import { HouseRoom } from './HouseRoom.js';
-import type { Holdable } from './holds.js';
+import { isEnforcedInterior } from './enforcedInteriors.js';
 import type { Bounds } from './pose.js';
 
 export class PlaceRoom extends HouseRoom {
@@ -47,30 +47,30 @@ export class PlaceRoom extends HouseRoom {
   }
 
   /**
-   * A shared place is as big as the district, which the server does not
-   * draw. It holds the line at the outermost edge anything could be.
+   * The interior this place is, when it is one the server enforces
+   * (`enforcedInteriors.ts`). Then it has the walls and the seat rule a flat
+   * has, from the same data. Any other place: none.
+   */
+  protected override interior(): InteriorDef | null {
+    return isEnforcedInterior(this.#area) ? interiorAt(this.#area) : null;
+  }
+
+  /**
+   * An enforced interior is as big as its floor, with a margin. Any other
+   * shared place is as big as the district, which the server does not
+   * draw: it holds the line at the outermost edge anything could be.
    */
   protected override poseBounds(): Bounds {
+    const interior = this.interior();
+    if (interior !== null) {
+      return { minX: -1, maxX: interior.width + 1, minZ: -1, maxZ: interior.depth + 1 };
+    }
     const edge = MULTIPLAYER.placeHalfExtentMetres;
     return { minX: -edge, maxX: edge, minZ: -edge, maxZ: edge };
   }
 
-  /** People drive here: the quickest vehicle's pace, with headroom. */
+  /** Indoors a run; on a street people drive: the quickest vehicle's pace. */
   protected override poseMaxSpeed(): number {
-    return MULTIPLAYER.maxPoseSpeed;
-  }
-
-  /** The server does not hold a shared place's walls, so it cannot say. */
-  protected override poseBlocked(): boolean {
-    return false;
-  }
-
-  /**
-   * Nor its furniture. One holder to a seat is still kept: the asker names
-   * the seat, and where they stand on arrival is what the leash is
-   * measured from. See `holds.ts`.
-   */
-  protected override holdable(): Holdable {
-    return { kind: 'unlisted' };
+    return this.interior() === null ? MULTIPLAYER.maxPoseSpeed : super.poseMaxSpeed();
   }
 }

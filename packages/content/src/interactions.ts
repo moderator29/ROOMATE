@@ -335,6 +335,8 @@ export const REST = {
     backShareOf: {
       sofa: 0.595,
       'sofa/open': 0.31,
+      'sofa/loft': 0.54,
+      'armchair/loft': 0.49,
       'kit/luxe/rattan-sofa': 0.3,
       armchair: 0.175,
       chair: 0.235,
@@ -346,7 +348,9 @@ export const REST = {
     /** How far over the cushion `backShareOf` is read, metres. */
     backReadAtM: 0.15,
     /** How far a backrest slopes away, run over rise, where it is not `SEAT_BACK_LEAN`. */
-    backSlopeOf: { 'sofa/open': 0.55 } as Readonly<Record<string, number>>,
+    backSlopeOf: { 'sofa/open': 0.55, 'sofa/loft': 0.2, 'armchair/loft': 0.4 } as Readonly<
+      Record<string, number>
+    >,
     /**
      * Leaning back on it (`scene/seatedSpine.ts`): his pelvis rolls back until
      * his back is on the backrest, between `softLeast` and `softMost` degrees in
@@ -386,8 +390,7 @@ export const REST = {
      * His paws with nothing in them (`scene/seatedPaws.ts`): how far down the
      * thigh each lies (the one that would be on the seat, when his arm is too
      * short for it, nearer his hip), or on the seat beside him, clear of his
-     * hip and ahead of it. `stretch` is how much of his arm it may take and
-     * `bend` how far the wrist lies along what it is on.
+     * hip and ahead of it. `bend` is how far the wrist lies along what it is on.
      */
     paws: {
       farThigh: 0.66,
@@ -397,7 +400,8 @@ export const REST = {
       /** With that arm out he sits a little over to it, degrees. */
       overDegrees: 6,
       overSeatM: 0.045,
-      stretch: 1.04,
+      /** Whose arms do not reach the seat beside them, leant back (`sofaSit.test.ts`). */
+      shortArms: ['boss', 'landlord', 'shopkeeper'],
       bend: 0.75,
     },
     /**

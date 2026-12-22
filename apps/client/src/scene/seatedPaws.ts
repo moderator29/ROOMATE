@@ -1,7 +1,8 @@
 /**
  * Two paws at rest on a sitter are never a pair: one lies on his thigh, the
- * other on the seat beside him if his arm is long enough to lie there, or
- * further up his other thigh if it is not. Each hand is bent at the wrist to
+ * other on the seat beside him, or further up his other thigh where his arms
+ * are too short to lie there (`shortArms`: who he is, never asked each frame,
+ * or his paw would hop between the two as he breathes). Each hand is bent at the wrist to
  * lie along what it rests on.
  */
 
@@ -15,7 +16,7 @@ import type { Leg } from './seatedLegs.ts';
 export const PAW_ON_SEAT = 1;
 
 export interface PawsRest {
-  /** The seat's top in the world, or null where there is no room beside him. */
+  /** The seat's top in the world, or null where he has no room or no reach beside him. */
   readonly seatY: number | null;
   /** From his hip bone out to where a paw comes down, metres. */
   readonly outM: number;
@@ -31,8 +32,9 @@ export function pawsRest(
   topY: number,
   scale: number,
 ): PawsRest {
+  const short: readonly CharacterId[] = REST.seat.paws.shortArms;
   return {
-    seatY: seat.hipOver === undefined ? null : topY,
+    seatY: seat.hipOver === undefined || short.includes(who) ? null : topY,
     outM: (seatSide(who) + REST.seat.paws.clearM) * scale,
     overThighM: REST.sitPawOverThighM * scale,
     overSeatM: REST.seat.paws.overSeatM * scale,
@@ -49,20 +51,12 @@ const knee = new Vector3();
 const from = new Vector3();
 const to = new Vector3();
 const side = new Vector3();
-const shoulder = new Vector3();
 const elbow = new Vector3();
 const wrist = new Vector3();
 const lies = new Vector3();
 const turn = new Quaternion();
 const world = new Quaternion();
 const parent = new Quaternion();
-
-function armLength(arm: Arm): number {
-  arm.upper.getWorldPosition(shoulder);
-  arm.fore.getWorldPosition(elbow);
-  arm.hand.getWorldPosition(wrist);
-  return shoulder.distanceTo(elbow) + elbow.distanceTo(wrist);
-}
 
 /** Bends the hand at the wrist so it points `along`, from the way his forearm does. */
 function layHand(fore: Object3D, hand: Object3D, along: Vector3, weight: number): void {
@@ -96,18 +90,14 @@ export function layPaws(
     at.lerp(leg.shin.getWorldPosition(knee), i === PAW_ON_SEAT ? paws.nearThigh : paws.farThigh);
     at.y += rest.overThighM;
   });
-  const arm = arms[PAW_ON_SEAT];
-  let down = false;
-  if (rest.seatY !== null && arm !== undefined) {
+  const down = rest.seatY !== null;
+  if (rest.seatY !== null) {
     side.set(ahead.z, 0, -ahead.x);
-    const reach = armLength(arm);
     hips.getWorldPosition(from);
-    to.copy(from)
+    targets[PAW_ON_SEAT].copy(from)
       .addScaledVector(side, -rest.outM)
       .addScaledVector(ahead, paws.aheadM)
       .setY(rest.seatY + rest.overSeatM);
-    down = shoulder.distanceTo(to) <= reach * paws.stretch;
-    if (down) targets[PAW_ON_SEAT].copy(to);
   }
   gripPaws(arms, targets, weight);
   arms.forEach((each, i) => {

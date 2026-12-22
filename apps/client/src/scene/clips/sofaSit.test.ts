@@ -110,7 +110,12 @@ describe('sat on a sofa', () => {
       if (offThigh('Left') > PAW_M) wrong.push(`${id}: left ${offThigh('Left').toFixed(2)}`);
     }
     expect(wrong).toEqual([]);
-    expect(reached.length).toBeGreaterThanOrEqual(17);
+    const short: readonly string[] = REST.seat.paws.shortArms;
+    expect([...reached].sort()).toEqual(
+      CAST.map(({ id }) => id as string)
+        .filter((id) => !short.includes(id))
+        .sort(),
+    );
   });
 
   it('has both knees past the front edge and both shins in front of it', () => {

@@ -232,25 +232,19 @@ export async function loadBody(url: string): Promise<LoadedBody> {
         root.updateMatrixWorld(true);
         const floor = frame.front === 'along' ? frame.origin.y + REST.sitSink : 0;
         const facing = new Vector3(Math.sin(frame.facing), 0, Math.cos(frame.facing));
+        const paws = pawsRest(who, frame, frame.origin.y + REST.sitSink, 1);
         const recline = reclineFor(frame, seatForward(frame, drawn), seatSpine(who), 1);
         if (trunk !== null) {
           leanBack(
             trunk,
             facing,
             name === 'seated' ? recline : recline * REST.seat.recline.busyShare,
-            name === 'seated' ? sitsOver(frame.hipOver !== undefined) : 0,
+            name === 'seated' ? sitsOver(paws.seatY !== null) : 0,
           );
         }
         bendLegs(legs, facing, 1, floor + ankleOver);
         if (name === 'seated') {
-          layPaws(
-            arms,
-            legs,
-            hipBone,
-            facing,
-            pawsRest(who, frame, frame.origin.y + REST.sitSink, 1),
-            1,
-          );
+          layPaws(arms, legs, hipBone, facing, paws, 1);
         }
         const out = readBody(true);
         root.position.set(0, 0, 0);

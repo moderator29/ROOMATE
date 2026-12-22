@@ -62,6 +62,8 @@ import { PIECE_ATTRIBUTE, pieceSolid } from './camera/pieceTable.ts';
 import { keepForeground, stepForegroundFade } from './camera/foregroundFade.ts';
 import { rememberedZoom, rememberZoom } from './camera/zoomMemory.ts';
 import { type ArrivalClock, arrivalTurn, stepArrival } from './camera/arrival.ts';
+import { bearingBehind, putDown } from './camera/arriveBehind.ts';
+import { useDriving } from '../state/driving.ts';
 import { playerLoading } from '../perf/playerFirst.ts';
 import { useWorldLoad, worldPending } from '../perf/worldLoad.ts';
 import { clampPosition, restAt } from '../input/zoomGesture.ts';
@@ -535,6 +537,9 @@ export function CameraRig({
    */
   const streetYaw = useRef<number>(CAMERA.yaw);
   const yawCheckedAt = useRef(0);
+  /** At the wheel a long step is speed, not an arrival. */
+  const riding = useRef(false);
+  riding.current = useDriving((s) => s.riding !== null);
   /** The bearing behind the raccoon the street camera is following. */
   const followYaw = useRef<number | null>(null);
   /** The director's request count last frame, so a new cut is seen once. */
@@ -855,12 +860,28 @@ export function CameraRig({
        * bearing: otherwise the stick's "down" turns him, the camera swings,
        * and "down" turns him again, round and round.
        */
-      const behind = (playerFacing.radians * 180) / Math.PI + 180;
+      const behind = bearingBehind(playerFacing.radians);
       const facingAway = Math.abs(turnBetween(easedYaw.current, behind));
       if (followYaw.current === null || facingAway <= CAMERA_STREET.followWithinDegrees) {
         followYaw.current = behind;
       }
       wantedYaw = followYaw.current;
+      /* Put down here, the view starts behind him: no bearing carries over from the last place. */
+      if (
+        !riding.current &&
+        putDown(
+          lastFocus.current === null ? null : { x: lastFocus.current[0], z: lastFocus.current[1] },
+          t[0],
+          t[2],
+        )
+      ) {
+        wantedYaw = behind;
+        followYaw.current = wantedYaw;
+        streetYaw.current = wantedYaw;
+        easedYaw.current = wantedYaw;
+        orbit.current.yaw = 0;
+        orbit.current.tilt = 0;
+      }
       yawEaseMs = CAMERA_STREET.yawEaseMs;
     }
     /*

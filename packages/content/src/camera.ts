@@ -881,6 +881,8 @@ export const CAMERA_ARRIVAL = {
   holdMs: 2000,
   /** Over this speed, in metres a second, he is walking and the hold is over. */
   walkingSpeed: 0.1,
+  /** Moved further than this in one frame, he was put there and did not walk, in metres: the mover's longest step is 0.2. */
+  putDownMetres: 3,
   /** How long the ease round takes, in milliseconds. */
   easeMs: 1400,
   /**

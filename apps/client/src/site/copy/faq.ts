@@ -83,8 +83,8 @@ export const FAQ: readonly FaqGroup[] = [
         id: 'need-account',
         question: 'Do I need an account?',
         answer: [
-          'No. You can play straight away, and your flat is saved on that device.',
-          'Make an account with an email and a password and your flat follows you to any device, and you can play with friends.',
+          'If the game asks for one when you press Play, yes. It takes an email, a password and a four-digit code we send you.',
+          'With an account your flat follows you to any device, and you can play with friends. A flat without one is saved on that device only.',
         ],
       },
       {

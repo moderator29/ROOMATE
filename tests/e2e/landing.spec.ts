@@ -583,12 +583,18 @@ for (const { width, height } of [
     });
     const sheet = page.getByTestId('site-file-page');
     await expect(sheet).toContainText('The Freeloader');
+    /* The pages and the dock glide in. Pressed in that instant, the tool moves the page itself. */
+    await page.waitForTimeout(1_200);
+    const arrived = await page.evaluate(() => window.scrollY);
     /* Somebody to be, picked and kept. */
     await page.getByTestId('site-character-move-in').click();
     await expect(page.getByTestId('account-scrim')).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(page.getByTestId('account-scrim')).toBeHidden();
     await expect(page.getByTestId('site-character-move-in')).toContainText('This is you now');
+
+    /* The sign-up card came and went, and he is where he was. */
+    expect(await page.evaluate(() => window.scrollY)).toBe(arrived);
 
     /* A page goes with a pull, and comes back with an arrow. */
     const box = await sheet.boundingBox();

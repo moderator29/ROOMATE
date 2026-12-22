@@ -1,0 +1,141 @@
+/*
+ * Button. Flat colour, no frame, no gradient, no lip: the shape and the
+ * colour say what it is, and the press says it heard you.
+ */
+
+.button {
+  composes: control from './control.module.css';
+  gap: var(--rm-sp-2);
+  min-width: var(--rm-touch);
+  border-radius: var(--rm-r-m);
+  white-space: nowrap;
+}
+
+.word {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  /* Room for descenders inside a line-height of one. */
+  padding-block: 2px;
+}
+
+.s {
+  composes: reach from './control.module.css';
+  min-height: var(--rm-ctl-s);
+  padding: 0 var(--rm-sp-3);
+  border-radius: var(--rm-r-s);
+  font-size: var(--rm-fs-small);
+}
+
+.m {
+  min-height: var(--rm-ctl-m);
+  padding: 0 var(--rm-sp-5);
+  font-size: var(--rm-fs-body);
+}
+
+.l {
+  min-height: var(--rm-ctl-l);
+  padding: 0 var(--rm-sp-6);
+  font-size: var(--rm-fs-lead);
+}
+
+.block {
+  display: flex;
+  width: 100%;
+}
+
+/* ---------- primary: gold on either ground ---------- */
+
+.primary {
+  background: var(--rm-gold-500);
+  color: var(--rm-ink-900);
+}
+
+.primary[data-force='hover'] {
+  background: var(--rm-gold-300);
+}
+
+.primary:active:not(:disabled),
+.primary[data-force='pressed'] {
+  background: var(--rm-gold-600);
+}
+
+/* ---------- secondary: the solid control ---------- */
+
+.secondary {
+  background: var(--rm-fill);
+  color: var(--rm-on-fill);
+}
+
+.secondary[data-force='hover'] {
+  background: var(--rm-fill-hover);
+}
+
+.secondary:active:not(:disabled),
+.secondary[data-force='pressed'] {
+  background: var(--rm-fill-press);
+}
+
+/* ---------- quiet: a tint of the ground ---------- */
+
+.quiet {
+  background: var(--rm-quiet);
+  color: var(--rm-text);
+}
+
+.quiet[data-force='hover'] {
+  background: var(--rm-quiet-hover);
+}
+
+.quiet:active:not(:disabled),
+.quiet[data-force='pressed'] {
+  background: var(--rm-quiet-press);
+}
+
+/* ---------- destructive ---------- */
+
+.destructive {
+  background: var(--rm-bad-600);
+  color: var(--rm-day-0);
+}
+
+.destructive[data-force='hover'] {
+  background: var(--rm-bad-700);
+}
+
+.destructive:active:not(:disabled),
+.destructive[data-force='pressed'] {
+  background: color-mix(in srgb, var(--rm-bad-700) 84%, var(--rm-ink-950));
+}
+
+/* Hover belongs to a pointer; a thumb leaves no hover behind it. */
+@media (hover: hover) {
+  .primary:hover:not(:disabled, :active) {
+    background: var(--rm-gold-300);
+  }
+
+  .secondary:hover:not(:disabled, :active) {
+    background: var(--rm-fill-hover);
+  }
+
+  .quiet:hover:not(:disabled, :active) {
+    background: var(--rm-quiet-hover);
+  }
+
+  .destructive:hover:not(:disabled, :active) {
+    background: var(--rm-bad-700);
+  }
+}
+
+/* ---------- refused: one look, whatever it was ---------- */
+
+/* Nothing to press: the fill goes and only the outline of the shape stays. */
+.button:disabled:not(.loading) {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--rm-line);
+  color: var(--rm-on-off);
+}
+
+/* Waiting keeps its colour: it is busy, not refused. */
+.loading {
+  cursor: progress;
+}

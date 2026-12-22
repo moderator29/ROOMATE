@@ -4241,3 +4241,12 @@ Decided by the coordinator under the founder's delegation ("any big decisions pl
 - Old routes redirect; whoever replaces a screen deletes the old one in the same change.
 - Design owns the shell and routes; the HUD lane owns the one key that opens the places over the paused game.
 - Build order: first open to first night, then Wallet, then the rest.
+
+## 22 December 2026: one look, daylight and ink (design lane, `t22-design`)
+
+- **One token source and one kit.** `apps/client/src/styles/system.css` (`--rm-*`) and `apps/client/src/kit/` are the shared look every lane builds on; the written rule is `docs/design/SYSTEM.md`. Why a new folder and not an edit of `ui/` in place: the older kit is used by 128 stylesheets and by the HUD session A is rebuilding, and changing it under them would break screens nobody could check in time. Screens move over one at a time; `ui/` and the `--c-*` tokens are deleted when the last one has moved.
+- **The game takes the landing page's typeface.** Mona Sans variable, SIL OFL 1.1, one 98 KB file cut wide for display and normal for text. No new dependency: the two font files are the same ones `d21-landing` self-hosts. Baloo 2 and Nunito go when the last screen leaves the older kit (85 KB lighter than today).
+- **The surface rule:** ink over the live world, daylight wherever the player stops to choose or read. No third look; the purple loading identity ends.
+- **The system has no uppercase label, glass, gradient, nested card, pill badge or outline button**, and `tools/guards/oneLook.test.ts` lets the counts of those in the rest of the client only fall.
+- **Tabs hold five at most** (`MAX_TABS`); a sixth throws. Ten bottom tabs is regrouped, not scrolled.
+- **Desktop, keyboard and controller are first class** (the founder, 22 December: the web build is also the desktop release): visible focus on every control, one Tab stop per set with arrow keys inside, layouts at 1440x900 that are not stretched phones.

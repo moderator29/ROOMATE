@@ -1,0 +1,209 @@
+/* The kit's workshop page. A developer tool; never in a production build. */
+
+.page {
+  height: 100dvh;
+  padding: calc(var(--safe-top) + var(--rm-sp-4)) var(--rm-gutter) var(--rm-sp-12);
+  overflow-y: auto;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--rm-sp-4);
+  max-width: 1280px;
+  margin: 0 auto var(--rm-sp-3);
+}
+
+.top > :last-child {
+  width: 200px;
+}
+
+.name {
+  composes: heading from '../type.module.css';
+}
+
+.page > [role='tablist'] {
+  max-width: 1280px;
+  margin-inline: auto;
+}
+
+/* One column on a phone; boards sit side by side where there is room. */
+.board {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: var(--rm-sp-8) var(--rm-sp-10);
+  align-items: start;
+  max-width: 1280px;
+  margin: var(--rm-sp-6) auto 0;
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rm-sp-3);
+  min-width: 0;
+}
+
+.blockTitle {
+  composes: small from '../type.module.css';
+  font-weight: var(--rm-fw-strong);
+}
+
+.display {
+  composes: display from '../type.module.css';
+}
+
+.title {
+  composes: title from '../type.module.css';
+}
+
+.heading {
+  composes: heading from '../type.module.css';
+}
+
+.lead {
+  composes: lead from '../type.module.css';
+}
+
+.body {
+  composes: body from '../type.module.css';
+}
+
+.small {
+  composes: small from '../type.module.css';
+}
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--rm-sp-3) var(--rm-sp-4);
+}
+
+.matrix {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rm-sp-3);
+}
+
+.matrixRow {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--rm-sp-3);
+}
+
+.matrixRow > button {
+  padding-inline: var(--rm-sp-1);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--rm-sp-3);
+}
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rm-sp-2);
+}
+
+.swatch {
+  composes: small from '../type.module.css';
+  display: flex;
+  flex-direction: column;
+  gap: var(--rm-sp-1);
+  width: 64px;
+}
+
+.chip {
+  height: 40px;
+  border-radius: var(--rm-r-s);
+  box-shadow: inset 0 0 0 1px var(--rm-line);
+}
+
+.corner,
+.lift {
+  composes: number from '../type.module.css';
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  background: var(--rm-surface-raised);
+}
+
+.corner {
+  background: var(--rm-fill);
+  color: var(--rm-on-fill);
+}
+
+.corner[data-r='s'] {
+  border-radius: var(--rm-r-s);
+}
+
+.corner[data-r='m'] {
+  border-radius: var(--rm-r-m);
+}
+
+.corner[data-r='l'] {
+  border-radius: var(--rm-r-l);
+}
+
+.lift {
+  border-radius: var(--rm-r-m);
+  color: var(--rm-text);
+}
+
+.lift[data-e='1'] {
+  box-shadow: var(--rm-e-1);
+}
+
+.lift[data-e='3'] {
+  box-shadow: var(--rm-e-3);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--rm-sp-3);
+}
+
+.cards > * {
+  padding: var(--rm-sp-3);
+}
+
+.cardTitle {
+  composes: label from '../type.module.css';
+  display: block;
+  margin-bottom: var(--rm-sp-1);
+  font-size: var(--rm-fs-small);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rm-sp-2);
+}
+
+.bones {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--rm-sp-2);
+}
+
+.sheetBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rm-sp-4);
+}
+
+.stage {
+  height: 360px;
+}
+
+/* The measuring frame of `tools/design/cast-light.ts`. */
+.stageTall {
+  height: 640px;
+}

@@ -6,6 +6,8 @@
  * Units are metres, Y up, as in BUILD_SPEC "Apartment world spec".
  */
 
+import type { GoodsKind } from '../props/goods.js';
+
 export type RoomId =
   | 'hall'
   | 'living'
@@ -149,6 +151,8 @@ export interface TagAnchor {
 }
 
 export type ObjectKind =
+  // The shop's goods, one kind for each thing: `props/goods.ts`
+  | GoodsKind
   // Food and drink, one kind for each food: `props/food.ts`
   | 'food-bread-loaf'
   | 'food-fresh-milk'

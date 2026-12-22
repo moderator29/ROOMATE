@@ -30,6 +30,7 @@ import * as kit from './kinds/kit.ts';
 import * as modern from './kinds/modern.ts';
 import * as market from './kinds/market.ts';
 import { FOOD_BUILDERS } from './food/index.ts';
+import { GOODS_BUILDERS } from './goods/index.ts';
 
 export type PropBuilder = (object: InteriorObjectDef) => Part[];
 
@@ -41,6 +42,7 @@ const withLook =
 
 export const BUILDERS: Record<ObjectKind, PropBuilder> = {
   ...FOOD_BUILDERS,
+  ...GOODS_BUILDERS,
 
   fridge: withLook(kitchen.fridge, modern.fridge),
   cooker: withLook(kitchen.cooker, modern.cooker),

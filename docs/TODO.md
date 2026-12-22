@@ -4,6 +4,16 @@ Founder: `docs/refs/chat-prompts/2026-12-22-living-universe-transformation.md`. 
 
 Every ask he made on 21 and 22 December, with its status and proof: `docs/founder/ASKS-LEDGER.md` (190 rows; lane `d22-ledger`). The sub-lists below were brought level with it on 22 December at 07:30 UTC. "On the lane" means pushed to that branch and not yet merged into the base.
 
+Lane `d22-goods` (22 December): the things on the shop shelves. Audit: `docs/team/goods-audit.md`. Pictures: `docs/screens/d22-goods/`.
+
+- [x] Audit of the 354 non-food, non-worn things by category, with route and order
+- [x] The goods kit: forms (lathe, bevelled block, rod, cut plate, pillow, leaf, wrapped label), a label sheet, tones, a measured registry, tests
+- [x] First proof: one bay, 28 facings of 32 distinct goods, old shelf beside new at 390x844 (scored 7.5 by the lane; waiting for the coordinator's ruling before the roll-out)
+- [ ] Commerce flips two lines so the 35 ids are sold and get thumbnails (`hasArt`, `propShapeFor`; see the lane's report)
+- [ ] Roll-out, 30 to 60 at a time, each with a contact sheet: homeware (23 left), kitchen (30), plants (9), bedding (12), tech (39), cleaning (14), then the rest
+- [ ] Cushions read flat from the front: needs a tuft or a second panel
+- [ ] The bay in a real shop room (world lane places it; the stage is not the game)
+
 Priority A, the core experience:
 
 - [ ] `motion` (B): action audit with frame sequences; locomotion blending, starts, stops, turns, no foot slide; gait and idle life per personality; one action system for every object; sleep that looks like a person sleeping; sitting per furniture; chores that look like the chore

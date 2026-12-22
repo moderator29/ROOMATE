@@ -62,6 +62,8 @@ export type Surface =
   | 'plaster'
   /** Printed paper: the foods' shared label sheet (`food/labels.ts`). */
   | 'print'
+  /** Printed paper: the shop goods' own label sheet (`goods/labels.ts`). */
+  | 'goods-print'
   | 'oak-slats';
 
 export type PartShape =

@@ -2809,3 +2809,11 @@ The full list is `docs/recommendations/UPGRADES-22DEC.md`: 208 items by area, a 
 3. **A "what was done to this picture" line.** A small key on every picture that opens its entry in the picture record: untouched, graded or retouched, and how. Adds trust; nobody else shows it. Small.
 4. **One full-screen postcard between sections.** A single clean frame, edge to edge, with only the place's name on it, starting with Fairlight Square at dusk. Adds scale and breath to a page that is mostly type. Small, once three clean frames exist.
 5. **A being-built strip from the build itself.** The districts in progress, read from the game's own district table with their state, so the page cannot promise a place the game does not have. Adds the big-world pitch honestly. Medium.
+
+## Goods (22 December 2026, lane `d22-goods`)
+
+1. **The thing you bought is the thing you carry.** The same goods model in the raccoon's paws on the way home, by its `hold` (wrap, handle, pinch, tray, both). Adds proof that a purchase is real. Medium; needs the motion lane's carry poses.
+2. **Colourway as a choice at the shelf.** The registry already holds two to four for every good; let the buyer pick, and keep the pick in the flat. Adds ownership for almost no art. Small for commerce, plus one field in the save.
+3. **Shelves that empty.** A bay drawn from stock counts, with gaps where the last one went and a ticket that says so. Adds life and a reason to come back tomorrow. Medium; the bay already lays out by facings.
+4. **A label a flatmate can write on.** The storage box says MINE or NOT YOURS; let the owner choose the word from a short list. Adds comedy between roommates. Small.
+5. **A goods stage in the pipeline.** `goods.html?view=sheet` shot on every pull request that touches a maker, so nobody ships a model unseen. Small.

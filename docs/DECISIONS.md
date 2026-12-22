@@ -4310,3 +4310,12 @@ The independent audit found play money living in the browser (`profile.coinsMino
 - **The landing gained a stop at 10:00, "A day, in theory".** It uses no pictures on purpose, so it cannot fall foul of the picture rule, and every figure in it is tested against the game's tables.
 - **The hero was not touched.** It is a layered composite on the record as retouched; rebuilding it round a single clean frame waits for that frame, so no second code path was written for a picture that does not exist.
 - **No quiz, trailer or new character picture this round**: new close-ups of the cast wait for the Boss's colour fix.
+
+## 22 December 2026: the goods on the shelves (lane `d22-goods`)
+
+- **Shelf goods are built in code, not downloaded.** Route B for everything that fits on a shelf. Why: no money and no sign-up are allowed, a built model takes two to four colourways for nothing, weighs no bytes on the wire, and shares the game's materials, which a downloaded scan does not. Route A stays open for furniture-sized things.
+- **One registry, one kind for each good.** `GOODS_PROPS` in `packages/content/src/props/goods.ts`, kinds `goods-<id>`, registered in `BUILDERS` beside the food. Sizes and triangle counts are measured from the makers and written by `pnpm goods:measure`; the test fails when a maker and its row disagree.
+- **No new shader program.** Labels are a new surface, `goods-print`, on the same lit material as the food's `print`, with a second 1024 px sheet. Cost: one more texture and one more draw call for each merged group.
+- **Budget: 2,000 triangles near, 300 across the shop** (the game's `prop` lod0 and the food's far limit). Why not the 1,200 of a small prop: a round thing near the lens needs 20 to 26 sides to show no facets, and a shelf shows only its front row in full.
+- **A bay is merged, not instanced.** All the stock on a bay becomes one mesh for each surface (five draw calls for the bay and everything on it); rows behind the front use the light models. Why: instancing would cost a draw call for each distinct good and colourway, and a bay holds about thirty.
+- **Labels are ink on white, tinted by the part's colour,** so one label serves every colourway. Brands are the game's own houses (Aisle Nine, Nestwell, Late Bloom); nothing real is named.

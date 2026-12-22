@@ -89,7 +89,7 @@ export function bodyOfAgent(agent: Agent, apartment: InteriorDef): Body {
  * `who` is anybody with a body: a roommate, or a player on the server.
  */
 export function placeIsFree(
-  who: Pick<Agent, 'id' | 'seat' | 'mover'>,
+  who: Pick<Agent, 'seat' | 'mover'> & { readonly id: string },
   object: InteriorObjectDef,
   anim: AnimHint,
   bodies: readonly Body[],

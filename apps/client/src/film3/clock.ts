@@ -29,6 +29,17 @@ export function setFilmFrame(next: number): void {
   for (const listener of listeners) listener();
 }
 
+/** Runs something with the film stood at another second, and puts the film back. */
+export function atFilmSeconds<T>(seconds: number, run: () => T): T {
+  const now = frame;
+  frame = seconds * TAKE_OFF_FPS;
+  try {
+    return run();
+  } finally {
+    frame = now;
+  }
+}
+
 function subscribe(listener: () => void): () => void {
   listeners.add(listener);
   return () => {

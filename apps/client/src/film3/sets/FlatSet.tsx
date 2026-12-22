@@ -30,13 +30,16 @@ const SIT_Z = CASE.z + 0.1;
 const KEEP_X = CASE.x + 0.39 + 0.42;
 
 const SHOTS: readonly Shot[] = [
-  /* The hook: low on the case as the Gym Bro bounces and it bursts. */
+  /*
+   * The hook: over the sofa's back at the Gym Bro's face as he sits on the
+   * case and it bursts, the others spread so no face is behind another.
+   */
   {
     from: 0,
     to: 2.9,
     keys: [
-      { t: 0, pos: [3.45, 1.25, 3.35], look: [5.45, 0.7, 2.95], fov: 46 },
-      { t: 2.9, pos: [3.7, 1.15, 3.3], look: [5.45, 0.72, 2.95], fov: 41 },
+      { t: 0, pos: [4.35, 1.3, 4.95], look: [5.45, 0.72, 2.95], fov: 46 },
+      { t: 2.9, pos: [4.5, 1.25, 4.8], look: [5.45, 0.74, 2.95], fov: 42 },
     ],
   },
   /* Calm under the motto: the morning flat, a slow drift. */
@@ -130,17 +133,18 @@ export function FlatSet(): React.JSX.Element {
     /* The hook, a flash-forward: he sits, he bounces, the case wins. */
     if (t < 6) {
       const burst = 1.55;
-      stand(fl, 6.35, 3.85, -2.3);
+      stand(fl, 6.6, 2.85, -Math.PI / 2);
+      faceTo(fl, CASE.x, CASE.z + 0.6);
       act(fl, t < burst ? 'hands-hips' : 'caught-freeze', t < burst ? 'smug' : 'guilty');
-      stand(bp, 6.35, 1.75, -0.7);
+      stand(bp, 4.45, 1.75, 0.7);
       faceTo(bp, CASE.x, CASE.z);
       act(bp, t < burst ? 'listen' : 'facepalm', 'frustrated');
-      stand(no, 6.9, 4.5, -2.6);
+      stand(no, 5.5, 1.0, 0);
       act(no, 'double-take', 'surprised');
       stand(boss, 2.1, 1.4, 1.2);
       act(boss, 'phone', 'happy');
       if (t < burst) {
-        const bounce = Math.abs(Math.sin(t * 8.5)) * 0.07;
+        const bounce = Math.abs(Math.sin(t * 8.5)) * 0.03;
         sit(gb, CASE.x, LID_TOP + 0.02 + bounce, SIT_Z, 0);
         act(gb, null, 'frustrated');
         lid.current = 0.08;

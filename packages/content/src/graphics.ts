@@ -49,6 +49,13 @@ export interface TierSettings {
   readonly postSamples: number;
   /** Edge smoothing as a filter over the picture: three more full-screen passes. */
   readonly edgeFilter: boolean;
+  /**
+   * How many of the street's people nearest the camera are the full skinned
+   * model; the rest are the far copy, all in one draw. Each is up to 12,000
+   * triangles with a mixer and a face of its own. A phone held upright sees
+   * a narrow slice of the street, so it needs fewer to fill the frame.
+   */
+  readonly crowdNear: number;
 }
 
 export const GRAPHICS_TIERS: Readonly<Record<GraphicsTier, TierSettings>> = {
@@ -63,6 +70,7 @@ export const GRAPHICS_TIERS: Readonly<Record<GraphicsTier, TierSettings>> = {
     surfaceMaps: false,
     postSamples: 0,
     edgeFilter: false,
+    crowdNear: 4,
   },
   mid: {
     shadows: true,
@@ -76,6 +84,7 @@ export const GRAPHICS_TIERS: Readonly<Record<GraphicsTier, TierSettings>> = {
     postSamples: 4,
     /* Four samples a pixel already smooth the edges. */
     edgeFilter: false,
+    crowdNear: 8,
   },
   high: {
     shadows: true,
@@ -88,8 +97,13 @@ export const GRAPHICS_TIERS: Readonly<Record<GraphicsTier, TierSettings>> = {
     surfaceMaps: true,
     postSamples: 4,
     edgeFilter: true,
+    /* The most there can be: `CROWD_LOD` says why sixteen. */
+    crowdNear: 16,
   },
 };
+
+/** The share of `crowdNear` kept on a device that has been slow for a while. */
+export const STRAINED_CROWD_SHARE = 0.5;
 
 /**
  * How far the player walks before the street's shadow map moves with them,

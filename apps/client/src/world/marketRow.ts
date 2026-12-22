@@ -31,6 +31,7 @@ import { facadeSigns, type FacadeSign } from './city/facadeSignPlan.ts';
 import { planBanners, type BannerPlan } from './city/bannerPlan.ts';
 import { districtDoors } from './road/doors.ts';
 import { streetlightSpots } from './road/streetlights.ts';
+import { MARKET_ROW_REBUILT, marketRowKitPlan } from './kit/marketRowKit.ts';
 
 export { MARKET_ROW_LAYOUT, HOME_LANDMARK } from './marketRowLayout.ts';
 
@@ -49,9 +50,16 @@ export const MARKET_ROW_WALL = streetWall(MARKET_ROW_LAYOUT);
 export const MARKET_ROW_KIT_LAYOUT = {
   ...MARKET_ROW_LAYOUT,
   buildings: MARKET_ROW_LAYOUT.buildings.filter(
-    (building) => !MARKET_ROW_WALL.redrawn.has(building.id),
+    (building) =>
+      !MARKET_ROW_WALL.redrawn.has(building.id) && !MARKET_ROW_REBUILT.has(building.id),
   ),
 };
+
+/**
+ * The buildings the district kit draws in place of boxes (`kit/marketRowKit.ts`):
+ * their plots, the names on their boards and their pavement counters.
+ */
+export const MARKET_ROW_KIT_PLAN = marketRowKitPlan(MARKET_ROW_LAYOUT);
 
 /** Every box the city renderer draws: the street wall, the towers and the skyline. */
 export const MARKET_ROW_CITY_BOXES: readonly TowerBox[] = [
@@ -85,7 +93,10 @@ export const MARKET_ROW_CAMERA_BLOCKERS: readonly CameraBlocker[] = [
  * fascias are the shops' own brands now (`FacadeSigns`, `SHOP_BRANDS`).
  */
 export const MARKET_ROW_SIGNS: readonly SignQuad[] = [
-  ...shopSigns(MARKET_ROW_LAYOUT.buildings, MARKET_ROW_WALL.redrawn),
+  ...shopSigns(
+    MARKET_ROW_LAYOUT.buildings,
+    new Set([...MARKET_ROW_WALL.redrawn, ...MARKET_ROW_REBUILT]),
+  ),
 ];
 
 /** The towers' tenants: crown names, tall banners, roof signs and plates (`towerSignage.ts`). */

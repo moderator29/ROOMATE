@@ -1,0 +1,58 @@
+/**
+ * Stills of a scene of the running game, at the playing sizes.
+ *
+ *   flock -w 2400 /tmp/roomate-render.lock pnpm exec tsx tools/world/shoot-street.ts \
+ *     --base-url http://127.0.0.1:5271 --query "at=corner-shop&hour=11" \
+ *     --sizes 390x844,1440x900 --out docs/screens/d22-districts --name row-day
+ *
+ * It waits for the scene, never for a count of seconds: the game says it has
+ * a frame (`__roomateBudget`), then downloads must be quiet for three seconds.
+ * `--path` opens another page of the client (the districts review page).
+ * The pictures are the game's own frames; nothing is retouched.
+ */
+
+import { mkdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { flag, launch, seedScript } from '../perf/browser.ts';
+
+const base = flag('base-url') ?? 'http://127.0.0.1:5173';
+const query = flag('query') ?? '';
+const path = flag('path') ?? '/';
+const out = flag('out') ?? 'docs/screens/d22-districts';
+const name = flag('name') ?? 'street';
+const ready = flag('ready') ?? 'window.__roomateBudget !== undefined';
+const sizes = (flag('sizes') ?? '390x844').split(',').map((size) => {
+  const [w, h] = size.split('x').map(Number);
+  return { width: w ?? 390, height: h ?? 844 };
+});
+
+const browser = await launch();
+try {
+  mkdirSync(out, { recursive: true });
+  for (const size of sizes) {
+    const context = await browser.newContext({ viewport: size, deviceScaleFactor: 1 });
+    const page = await context.newPage();
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    let last = Date.now();
+    page.on('request', () => {
+      last = Date.now();
+    });
+    page.on('requestfinished', () => {
+      last = Date.now();
+    });
+    await page.addInitScript(seedScript('medium'));
+    const hash = path === '/' ? '#play' : '';
+    const full = path === '/' ? `${query === '' ? '' : `${query}&`}debug=1` : query;
+    await page.goto(`${base}${path}?${full}${hash}`, { timeout: 120_000 });
+    await page.waitForFunction(ready, undefined, { timeout: 150_000 });
+    const until = Date.now() + 60_000;
+    while (Date.now() - last < 3_000 && Date.now() < until) await page.waitForTimeout(250);
+    const file = join(out, `${name}-${String(size.width)}x${String(size.height)}.jpg`);
+    await page.screenshot({ path: file, type: 'jpeg', quality: 88, timeout: 60_000 });
+    process.stdout.write(`${file}${errors.length > 0 ? ` errors: ${errors.join(' | ')}` : ''}\n`);
+    await context.close();
+  }
+} finally {
+  await browser.close();
+}

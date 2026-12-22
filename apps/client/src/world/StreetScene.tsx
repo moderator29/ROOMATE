@@ -39,6 +39,7 @@ import {
   CITY_FILM,
   CITY_LIGHT,
   MARKET_ROW_MARKET,
+  MARKET_ROW_KIT,
   pitch2Shot,
   SUNBURN_TINT,
   type CharacterId,
@@ -75,7 +76,9 @@ import {
   MARKET_ROW_FACADE_SIGNS,
   MARKET_ROW_BANNERS,
   MARKET_ROW_TOWER_SIGNS,
+  MARKET_ROW_KIT_PLAN,
 } from './marketRow.ts';
+import { KitStreet } from './kit/KitStreet.tsx';
 import { CityTowers } from './city/CityTowers.tsx';
 import { CitySigns } from './city/CitySigns.tsx';
 import { FacadeSigns } from './city/FacadeSigns.tsx';
@@ -469,7 +472,7 @@ export function StreetScene({
   const kit = useMemo(
     () => [
       ...marketStallInstances(MARKET_ROW_LAYOUT, MARKET_ROW_MARKET),
-      ...venueCounterInstances(MARKET_ROW_LAYOUT),
+      ...venueCounterInstances(MARKET_ROW_LAYOUT, MARKET_ROW_KIT_PLAN.counterPlaces),
       ...mendFrontInstances(MARKET_ROW_LAYOUT),
       ...overnightFrontInstances(MARKET_ROW_LAYOUT),
       ...chimneyParts(MARKET_ROW_LAYOUT),
@@ -578,6 +581,15 @@ export function StreetScene({
           wetness={wetness}
           cold={winter || isWetWeather(weather.id)}
           signalClockRef={signalClock}
+        />
+        {/* The buildings rebuilt with the district kit: walls with depth, real shopfronts. */}
+        <KitStreet
+          kit={MARKET_ROW_KIT}
+          plots={MARKET_ROW_KIT_PLAN.plots}
+          signs={MARKET_ROW_KIT_PLAN.signs}
+          counters={MARKET_ROW_KIT_PLAN.counters}
+          night={sky.night}
+          shadows={settings.shadows}
         />
         <FacadeLife layout={MARKET_ROW_LAYOUT} cold={winter || isWetWeather(weather.id)} />
         <Pigeons

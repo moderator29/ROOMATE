@@ -543,9 +543,9 @@ export const FACE_FEEL = {
   },
   /**
    * Something at his lips: the mouth rounds to the rim whatever he feels,
-   * and works a little as he swallows.
+   * and closes on it a little at each swallow.
    */
-  sip: { open: 0.3, width: 0.6, gulp: 0.1, gulpSeconds: 0.45 },
+  sip: { open: 0.3, width: 0.6, gulp: 0.1 },
   /** Small living motion on the brows and mouth, as fractions of a dial. */
   micro: {
     brow: 0.06,

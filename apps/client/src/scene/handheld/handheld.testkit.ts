@@ -192,10 +192,14 @@ export async function loadPerformer(
   }
 
   const states = new Map<HandheldPropId, PropState | null>();
-  const driver = new HandheldDriver(arms, (prop) => {
-    const made = new Group();
-    return { root: made, set: (state) => states.set(prop, state) };
-  });
+  const driver = new HandheldDriver(
+    arms,
+    (prop) => {
+      const made = new Group();
+      return { root: made, set: (state) => states.set(prop, state) };
+    },
+    faceOf(url),
+  );
   /* On the bench's worktop unless a test takes it away (`surface`). */
   driver.holder.userData['surface'] = true;
 

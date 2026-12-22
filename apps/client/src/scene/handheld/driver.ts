@@ -25,18 +25,22 @@
 
 import { Group, MathUtils, Matrix4, Quaternion, Vector3, type Object3D } from 'three';
 import {
+  ARM,
   HANDHELD_CUES,
   DROP,
+  GULP,
   HANDHELD_PROPS,
   PAW,
   PAW_JOINTS,
   POUR,
   REACH,
+  WET_LIP,
   bitesBy,
   eased,
   mirrored,
   type ClipCues,
   type EverydayClip,
+  type FaceRig,
   type HandheldCue,
   type HandheldPropId,
   type HandheldSound,
@@ -44,6 +48,18 @@ import {
   type Paw,
 } from '@roomate/content';
 import { gripPaws, type Arm } from '../pawGrip.ts';
+import {
+  bindTurn,
+  easiest,
+  lipsOf,
+  pawRound,
+  reachTo,
+  restOfArm,
+  type Approach,
+  type ArmRest,
+  type Lips,
+  type RoundHold,
+} from './armReach.ts';
 import { palmOf } from './palm.ts';
 import { EASY, closePaw, fitPaw, pawBones, type PawBones, type PawClose } from './pawFit.ts';
 
@@ -72,6 +88,8 @@ export interface PropState {
 /** One thing as something drawn: a root to place, and a way to tell it its state. */
 export interface PropView {
   readonly root: Object3D;
+  /** The drop it leaves on his lip (`WET_LIP`): a shape at its own origin. */
+  readonly drip?: Object3D;
   set(state: PropState): void;
 }
 
@@ -97,7 +115,6 @@ const elbow = new Vector3();
 const wrist = new Vector3();
 const shoulderAt = new Vector3();
 const elbowAt = new Vector3();
-const tipped = new Vector3();
 const reachDir = new Vector3();
 const fore = new Vector3();
 const fingers = new Vector3();
@@ -126,6 +143,14 @@ interface Hold {
   readonly at: Vector3;
   readonly turn: Quaternion;
   readonly turnInverse: Quaternion;
+}
+
+/** What a bottle at his lips is asked for: the end he drinks from, and how far over. */
+interface Pour {
+  readonly end: Vector3;
+  readonly tip: number;
+  readonly share: number;
+  readonly size: number;
 }
 
 function holdOf(grip: InPaw): Hold {
@@ -179,6 +204,19 @@ function pouringNow(cues: ClipCues, cue: HandheldCue, seconds: number): number {
       MathUtils.smoothstep(Math.min(seconds - from, to - seconds), 0, POUR.seconds),
     ),
   );
+}
+
+/** How far through a swallow he is, 0 to 1: one for each time the level falls. */
+export function gulpNow(clip: string, seconds: number): number {
+  const track = HANDHELD_CUES[clip as EverydayClip]?.level ?? [];
+  let most = 0;
+  track.forEach((key, i) => {
+    const before = track[i - 1];
+    if (before === undefined || key.value >= before.value) return;
+    const through = (seconds - before.at) / Math.max(1e-6, key.at - before.at);
+    if (through > 0 && through < 1) most = Math.max(most, Math.sin(through * Math.PI));
+  });
+  return most;
 }
 
 /** The same for whatever a clip has him eat or drink: 0 for a clip with nothing in it. */
@@ -251,6 +289,8 @@ export class HandheldDriver {
   constructor(
     arms: readonly Arm[],
     private readonly build: PropBuilder,
+    /** Where his mouth is drawn: without it nothing is brought nearer than the clip brings it. */
+    private readonly face: FaceRig | null = null,
   ) {
     this.holder.name = 'handheld';
     const [left, right] = arms;
@@ -338,6 +378,10 @@ export class HandheldDriver {
     made.view.root.name = prop;
     made.view.root.visible = false;
     this.holder.add(made.view.root);
+    if (made.view.drip !== undefined) {
+      made.view.drip.visible = false;
+      this.holder.add(made.view.drip);
+    }
     this.views.set(prop, made);
     return made;
   }
@@ -452,12 +496,7 @@ export class HandheldDriver {
     side: Side,
     hold: Hold,
     upright: number,
-    pour: {
-      readonly end: Vector3;
-      readonly tip: number;
-      readonly share: number;
-      readonly size: number;
-    } | null,
+    pour: Pour | null,
     weight: number,
   ): void {
     if (weight <= 0.001 || !this.posed.known || this.head === undefined || this.head === null)
@@ -470,46 +509,127 @@ export class HandheldDriver {
     headMove.multiplyMatrices(this.head.matrixWorld, headWas.invert());
     want.applyMatrix4(headMove);
     lipsTurn.premultiply(yaw.setFromRotationMatrix(headMove));
-    if (pour !== null) {
-      /* Tipped about the end at his lips until what is left in it is at that end. */
-      const reach = offset
-        .copy(pour.end)
-        .applyQuaternion(hold.turn)
-        .add(hold.at)
-        .multiplyScalar(pour.size);
-      pointAt.copy(reach).applyQuaternion(lipsTurn).add(want);
-      axisNow.copy(UP).applyQuaternion(hold.turn).applyQuaternion(lipsTurn);
-      const tip = Math.asin(MathUtils.clamp(-axisNow.y, -1, 1));
-      fore.set(-axisNow.z, 0, axisNow.x);
-      if (tip < pour.tip && fore.lengthSq() > 1e-6) {
-        fore.normalize();
-        /* As far as it needs, or as far as his arm goes: halved until the paw can get there. */
-        const { upper, fore: elbow, hand } = side.arm;
-        upper.getWorldPosition(shoulderAt);
-        elbow.getWorldPosition(elbowAt);
-        hand.getWorldPosition(wrist);
-        const arm = shoulderAt.distanceTo(elbowAt) + elbowAt.distanceTo(wrist);
-        const wristFor = (more: number): Vector3 =>
-          tipped
-            .copy(reach)
-            .applyQuaternion(lipsTurn)
-            .applyAxisAngle(fore, -more)
-            .negate()
-            .add(pointAt);
-        let can = 0;
-        let cannot = (pour.tip - tip) * pour.share;
-        if (wristFor(cannot).distanceTo(shoulderAt) <= arm * POUR.stretch) can = cannot;
-        else
-          for (let step = 0; step < 7; step += 1) {
-            const half = (can + cannot) / 2;
-            if (wristFor(half).distanceTo(shoulderAt) <= arm * POUR.stretch) can = half;
-            else cannot = half;
-          }
-        want.copy(wristFor(can));
-        lipsTurn.premultiply(yaw.setFromAxisAngle(fore, -can));
-      }
+    if (pour !== null) this.pouring(base, paw, side, hold, pour);
+    this.reachIn(base, side, paw, want.clone(), lipsTurn, weight);
+  }
+
+  /** Each arm as it was modelled, his mouth, and how each round thing comes to it: read once. */
+  private readonly rests = new Map<Paw, ArmRest | null>();
+  private readonly approaches = new Map<string, Approach>();
+  private lips: Lips | null | undefined = undefined;
+
+  private restFor(base: Object3D, paw: Paw, side: Side): ArmRest | null {
+    const known = this.rests.get(paw);
+    if (known !== undefined) return known;
+    const made = restOfArm(base, side.arm, side.sign);
+    this.rests.set(paw, made);
+    return made;
+  }
+
+  /**
+   * Into `want` and `lipsTurn`: the wrist that holds a bottle with its neck
+   * in his mouth, tipped until what is left in it is at that end, or as far
+   * as his arm goes.
+   */
+  private pouring(base: Object3D, paw: Paw, side: Side, hold: Hold, pour: Pour): void {
+    const rest = this.restFor(base, paw, side);
+    const { head, face } = this;
+    if (rest === null || face === null || head === undefined || head === null) return;
+    const { upper, fore: lower, hand } = side.arm;
+    upper.getWorldPosition(shoulderAt);
+    lower.getWorldPosition(elbowAt);
+    hand.getWorldPosition(wrist);
+    const arm = shoulderAt.distanceTo(elbowAt) + elbowAt.distanceTo(wrist);
+    const [upperU, foreU] = rest.lengths;
+    const unit = arm / (upperU + foreU);
+    this.lips ??= lipsOf(base, head, face, unit / pour.size);
+    if (this.lips === null) return;
+    const end = pour.end.clone().applyQuaternion(hold.turn).add(hold.at).multiplyScalar(pour.size);
+    const round: RoundHold = {
+      fromEnd: end.negate(),
+      axis: new Vector3(0, 1, 0).applyQuaternion(hold.turn),
+      across: new Vector3(0, 0, 1).applyQuaternion(hold.turn),
+    };
+    let approach = this.approaches.get(paw);
+    if (approach === undefined) {
+      approach = easiest(
+        rest,
+        rest.shoulder.clone().multiplyScalar(unit),
+        this.lips.onModel.clone().multiplyScalar(unit),
+        this.lips.headFromMouth.map((point) => point.clone().multiplyScalar(unit)),
+        round,
+        [upperU * unit, foreU * unit],
+      );
+      this.approaches.set(paw, approach);
     }
-    this.put(side, want.clone(), lipsTurn, weight);
+    const mouth = head.localToWorld(this.lips.inHead.clone());
+    /* Turned with his face, and only as far as it is turned: not with its nod. */
+    head.getWorldQuaternion(handWorld);
+    fore.set(0, 0, 1).applyQuaternion(this.headRest(base, head).invert().premultiply(handWorld));
+    const facing = new Quaternion().setFromAxisAngle(UP, Math.atan2(fore.x, fore.z));
+    const least = MathUtils.degToRad(POUR.least);
+    const place = (tip: number): number => {
+      lipsTurn
+        .copy(pawRound(round, side.sign, approach.round, tip, approach.spin))
+        .premultiply(facing);
+      want.copy(round.fromEnd).applyQuaternion(lipsTurn).add(mouth);
+      return want.distanceTo(shoulderAt);
+    };
+    const wanted = MathUtils.lerp(least, Math.max(least, pour.tip), pour.share);
+    if (place(wanted) <= arm * ARM.stretch) return;
+    let can = 0;
+    let cannot = wanted;
+    for (let step = 0; step < 7; step += 1) {
+      const half = (can + cannot) / 2;
+      if (place(half) <= arm * ARM.stretch) can = half;
+      else cannot = half;
+    }
+    place(can);
+  }
+
+  /** His head's turn as modelled, facing +z. */
+  private headTurn: Quaternion | null = null;
+  private headRest(base: Object3D, head: Object3D): Quaternion {
+    this.headTurn ??= bindTurn(base, head);
+    return this.headTurn.clone();
+  }
+
+  /** The paw brought to his face, `weight` of the way, by an arm with its elbow out and its turn shared. */
+  private reachIn(
+    base: Object3D,
+    side: Side,
+    paw: Paw,
+    place: Vector3,
+    turnWorld: Quaternion,
+    weight: number,
+  ): void {
+    const rest = this.restFor(base, paw, side);
+    if (rest === null) {
+      this.put(side, place, turnWorld, weight);
+      return;
+    }
+    const { upper, fore: lower, hand } = side.arm;
+    upper.getWorldPosition(shoulderAt);
+    lower.getWorldPosition(elbowAt);
+    hand.getWorldPosition(wrist);
+    const lengths = [shoulderAt.distanceTo(elbowAt), elbowAt.distanceTo(wrist)] as const;
+    const back = bodyTurn.clone().invert();
+    const pose = reachTo(
+      rest,
+      new Vector3(),
+      place.clone().sub(shoulderAt).applyQuaternion(back),
+      turnWorld.clone().premultiply(back),
+      lengths,
+    );
+    for (const [bone, turned] of [
+      [upper, pose.upper],
+      [lower, pose.fore],
+    ] as const) {
+      bone.getWorldQuaternion(handWorld);
+      setWorldTurn(bone, handWorld.slerp(turned.premultiply(bodyTurn), weight));
+    }
+    hand.getWorldQuaternion(handWorld);
+    setWorldTurn(hand, handWorld.slerp(turnWorld, weight));
   }
 
   /**
@@ -519,7 +639,10 @@ export class HandheldDriver {
    */
   update(clip: string, seconds: number, base: Object3D): void {
     this.due.length = 0;
-    for (const placed of this.views.values()) placed.seen = false;
+    for (const placed of this.views.values()) {
+      placed.seen = false;
+      if (placed.view.drip !== undefined) placed.view.drip.visible = false;
+    }
     const cues: ClipCues | undefined = HANDHELD_CUES[clip as EverydayClip];
     if (cues !== undefined && this.sides !== null) {
       base.updateWorldMatrix(true, true);
@@ -528,6 +651,7 @@ export class HandheldDriver {
       const metres = palmHand.getWorldScale(scaleRead).x / Math.max(1e-6, size);
       this.palm ??= palmOf(base, palmHand, metres);
       this.close(cues, seconds, base, metres);
+      this.swallow(base, clip, seconds);
       (base.parent ?? base).getWorldQuaternion(bodyTurn);
       this.sounds(cues, clip, seconds);
       const state: PropState = {
@@ -583,6 +707,41 @@ export class HandheldDriver {
     }
     this.last = { clip, seconds };
     for (const placed of this.views.values()) placed.view.root.visible = placed.seen;
+  }
+
+  /** His head dips on each swallow, before the bottle is put to his mouth, so the bottle goes with it. */
+  private swallow(base: Object3D, clip: string, seconds: number): void {
+    const { head } = this;
+    const gulp = gulpNow(clip, seconds);
+    if (gulp <= 0 || head === undefined || head === null) return;
+    head.getWorldQuaternion(handWorld);
+    fore.set(1, 0, 0).applyQuaternion(this.headRest(base, head).invert().premultiply(handWorld));
+    const nod = MathUtils.degToRad(GULP.nodDegrees * gulp);
+    setWorldTurn(head, handWorld.premultiply(yaw.setFromAxisAngle(fore, nod)));
+  }
+
+  /** The drop on his lip after a drink: it gathers, runs down his chin, and falls. */
+  private wetLip(base: Object3D, drip: Object3D, since: number, size: number): void {
+    const { head, lips } = this;
+    const { gathers, runs, falls } = WET_LIP;
+    drip.visible = since > 0 && since < gathers + runs + falls;
+    if (!drip.visible || head === undefined || head === null || !lips) {
+      drip.visible = false;
+      return;
+    }
+    const run = MathUtils.smoothstep(since, gathers, gathers + runs);
+    const fall = Math.max(0, since - gathers - runs);
+    head.getWorldQuaternion(handWorld).multiply(this.headRest(base, head).invert());
+    offset
+      .set(0, -WET_LIP.downM - run * WET_LIP.runM, -WET_LIP.backM - run * WET_LIP.backM)
+      .multiplyScalar(size)
+      .applyQuaternion(handWorld);
+    drip.position.copy(lips.inHead);
+    head.localToWorld(drip.position).add(offset);
+    drip.position.y -= 0.5 * DROP.gravity * fall * fall * size;
+    /* Round as it gathers, drawn out as it runs. */
+    const full = MathUtils.smoothstep(since, 0, gathers) * size;
+    drip.scale.set(full, full * (1 + 0.6 * run), full);
   }
 
   private sounds(cues: ClipCues, clip: string, seconds: number): void {
@@ -670,6 +829,10 @@ export class HandheldDriver {
             }
           : null;
       this.withHead(base, cue.paw, side, hold, upright, pour, there * free);
+      if (placed.view.drip !== undefined) {
+        const last = Math.max(...atLips(cues, cue).map(([, to]) => to));
+        this.wetLip(base, placed.view.drip, seconds - last - REACH.toLipsSeconds / 2, size);
+      }
     }
     if (held) {
       side.arm.hand.getWorldPosition(wrist);

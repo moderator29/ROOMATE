@@ -325,7 +325,7 @@ export class FaceDriver {
     const mouth = sippingMouth(
       talkingMouth(n, this.lipLevel, this.lipShape),
       sip,
-      Math.sin((this.seconds / FACE_FEEL.sip.gulpSeconds) * Math.PI * 2),
+      1 - 2 * (act.gulp ?? 0),
     );
     const lid = n.lid * (1 - shut);
     const uneven = (FACE_FEEL.asymmetry[wanted] ?? 0) * n.lid;
@@ -377,6 +377,8 @@ export interface FaceAct {
   readonly burst: number;
   /** Something at his lips, 0 to 1 (`handheld/driver.ts`, `sippingNow`). */
   readonly sip?: number;
+  /** How far through a swallow he is, 0 none to 1 the bottom of it (`gulpNow`). */
+  readonly gulp?: number;
   /** How small the head is on screen, 0 close to 1 far (`FACE_DRAW.shaded.far`). */
   readonly far?: number;
 }
@@ -415,7 +417,7 @@ export function talkingMouth(
   };
 }
 
-/** The mouth with something at it: rounded to the rim, `gulp` (-1 to 1) working it, no teeth. */
+/** The mouth with something at it: rounded to the rim, `gulp` (1 open to -1 on the swallow) working it, no teeth. */
 export function sippingMouth(mouth: LipShape, sip: number, gulp: number): LipShape {
   const { open, width, gulp: depth } = FACE_FEEL.sip;
   return {

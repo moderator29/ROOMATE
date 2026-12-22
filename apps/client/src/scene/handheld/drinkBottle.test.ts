@@ -167,9 +167,9 @@ describe.each(CAST)('$id drinks a bottle of water', ({ id, model }) => {
       );
     };
     /* How far is his arm's to say; the Freeloader, whose drink this is, has the arm for it. */
-    expect(rise(3.8)).toBeGreaterThan(8);
-    const more = id === 'freeloader' ? 8 : -0.1;
-    expect(rise(4.9) - rise(3.8)).toBeGreaterThan(more);
-    expect(rise(6.1) - rise(4.9)).toBeGreaterThan(more);
+    const more = id === 'freeloader' ? 8 : 5;
+    expect(rise(3.8)).toBeGreaterThan(12);
+    expect(rise(4.6) - rise(3.8)).toBeGreaterThan(more);
+    expect(rise(6.1)).toBeGreaterThan(id === 'freeloader' ? 45 : 10);
   });
 });

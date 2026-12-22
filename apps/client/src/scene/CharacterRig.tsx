@@ -83,7 +83,7 @@ import { WornItems } from './WornItems.tsx';
 import { Trimmings } from './Trimmings.tsx';
 import { CarriedThing } from './CarriedThing.tsx';
 import { HeldTools, type PlayingClip } from './HeldTool.tsx';
-import { HandheldDriver, hasHandheld, sippingNow } from './handheld/driver.ts';
+import { HandheldDriver, gulpNow, hasHandheld, sippingNow } from './handheld/driver.ts';
 import { HandheldProps, handheldReady } from './handheld/HandheldProps.tsx';
 import { jointPaws } from './handheld/pawJoints.ts';
 import { mendWeights } from './tailWeights.ts';
@@ -276,8 +276,8 @@ function GlbRig({
   const gripWeight = useRef(0);
   /** The everyday things in his paws, and his paws on them (`handheld/driver.ts`). */
   const handheld = useMemo(
-    () => (arms.length === 2 ? new HandheldDriver(arms, buildProp) : null),
-    [arms],
+    () => (arms.length === 2 ? new HandheldDriver(arms, buildProp, FACE_RIGS[characterId]) : null),
+    [arms, characterId],
   );
   /** How far his paws are laid on his lap. */
   const lapWeight = useRef(0);
@@ -477,6 +477,7 @@ function GlbRig({
           talk: motion.current.talk ?? 0,
           burst: motion.current.burst ?? 0,
           sip: sippingNow(current.current, actions[current.current]?.time ?? 0),
+          gulp: gulpNow(current.current, actions[current.current]?.time ?? 0),
           far: farRead(renderer, camera, group),
         },
       );

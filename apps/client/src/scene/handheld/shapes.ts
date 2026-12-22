@@ -31,6 +31,7 @@ import {
   SANDWICH,
   SPLASH,
   WATER_LOOK,
+  WET_LIP,
   type HandheldPropId,
 } from '@roomate/content';
 import { foodParts, type FoodKind } from '../props/food/index.ts';
@@ -126,8 +127,11 @@ function waterBottle(): PropView {
   const water = liquid(BOTTLE_INSIDE, WATER_LOOK);
   const spilt = drops(HANDHELD_PROPS['water-bottle'].mouth?.point ?? [0, tall, 0]);
   const root = group(water.mesh, ...rest, spilt.root);
+  const drip = pieceMesh(gloss(WATER_LOOK.surface, new SphereGeometry(WET_LIP.radiusM, 10, 8)));
+  drip.castShadow = false;
   return {
     root,
+    drip,
     set: ({ level, open, splash, seconds }: PropState) => {
       spilt.fly(splash);
       water.fill(level * BOTTLE_FULL, seconds);

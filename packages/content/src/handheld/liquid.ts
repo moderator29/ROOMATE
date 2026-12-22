@@ -42,9 +42,26 @@ export const BOTTLE_INSIDE = [
 /**
  * How far a bottle at his lips is tipped, base over mouth, degrees: a little
  * when it is full, up and up as it empties, so there is always water at the
- * end he drinks from. `curve` puts most of it in the last third; `stretch` is
- * how straight his arm may go to get it there, as a share of its length. He
- * tips it up once it is at his lips and levels it there before it comes down,
- * `seconds` each way.
+ * end he drinks from. `curve` puts most of it in the last third; `ARM` says
+ * how far his arm goes. He tips it up once it is at his lips, from `least`,
+ * and levels it there before it comes down, `seconds` each way.
  */
-export const POUR = { full: 12, empty: 58, curve: 1.5, stretch: 0.97, seconds: 0.4 } as const;
+export const POUR = { least: 8, full: 14, empty: 58, curve: 1.5, seconds: 0.4 } as const;
+
+/** What a swallow does: his head dips by this many degrees and comes back up, on the beat the level falls. */
+export const GULP = { nodDegrees: 3.5 } as const;
+
+/**
+ * A wet lip once the bottle is down: a drop gathers under his mouth, runs
+ * down his chin and falls. Seconds for each, metres, and how far below and
+ * behind the point that meets a rim his lower lip is.
+ */
+export const WET_LIP = {
+  gathers: 0.7,
+  runs: 0.7,
+  falls: 0.35,
+  runM: 0.03,
+  radiusM: 0.006,
+  downM: 0.012,
+  backM: 0.008,
+} as const;

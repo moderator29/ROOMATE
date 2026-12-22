@@ -66,14 +66,13 @@ const MUG_LIP: PawVec = [0.036 * Math.SQRT1_2, 0.088, -0.036 * Math.SQRT1_2];
 
 export const HANDHELD_PROPS: Readonly<Record<HandheldPropId, HandheldProp>> = {
   /*
-   * The shop's bottle (`food-water-bottle`), held round its shoulder, just
-   * under the neck: a raccoon's arm is a third of a metre under a big head,
-   * and held lower the rim cannot come to his mouth.
+   * The shop's bottle (`food-water-bottle`), held round its middle, so his
+   * fingers are under his nose and not over it as he drinks.
    */
   'water-bottle': {
     food: 'water-bottle',
     size: [0.082, 0.236, 0.082],
-    grip: wrapped(0.038, 0.162),
+    grip: wrapped(0.04, 0.1),
     /* The shop bottle's own outline (`food/firstWeek.ts`). */
     solid: {
       kind: 'round',

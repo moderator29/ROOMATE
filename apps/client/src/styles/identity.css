@@ -170,26 +170,26 @@
 }
 
 /*
- * The interface at night (IDENTITY.md §6). The world and the controls over
- * it read as one look: v2's charcoal goes a step deeper and cooler and the
- * glass lets more of the lit scene through, so lamps and windows carry the
- * frame. Dusk is the halfway step. Written by `ui/useInterfaceHour.ts`.
+ * The interface over the world. In play every sheet, card and key is one
+ * ink, the site's (docs/team/TRANSFORMATION.md, One look), at every hour: the lamps and windows
+ * carry the time of day, not the panels. `ui/useInterfaceHour.ts` writes the
+ * attribute while the player is in the game.
  */
-html[data-hour='evening'] {
-  --c-night-deep: #0b0c10;
-  --c-night: #121419;
-  --c-scrim: #0c0e12;
-}
-
-html[data-hour='night'] {
-  --c-night-deep: #07090d;
-  --c-night: #0e1118;
-  --c-night-lift: #161a23;
-  --c-night-rise: #222735;
-  --c-scrim: #090b11;
-  --c-cream: #edf0f5;
-  --c-cream-soft: #a7adbb;
-  --id-text-faint: #7f8696;
+html[data-hour] {
+  --c-night-deep: #091124;
+  --c-night: #0d1730;
+  --c-night-lift: #16213f;
+  --c-night-rise: #22315a;
+  --c-night-line: #263560;
+  --c-night-edge: #7b89ad;
+  --c-scrim: #0b1329;
+  --c-cream: #f3f7fc;
+  --c-cream-soft: #b4c1d8;
+  --id-text-faint: #8f9dbd;
+  --id-glass: var(--hud-glass);
+  --v2-ink: var(--hud-glass);
+  --v2-line: transparent;
+  --v2-blur: none;
 }
 
 /* Less motion asked for: every timing in the language collapses. */

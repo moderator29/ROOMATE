@@ -19,16 +19,17 @@
 
 .key > button {
   width: 100%;
+  min-width: 0;
+  min-height: 0;
   height: var(--bar-key);
 }
 
 /* Go wears the HUD's quiet plate over the room, not the menu's key. */
 .key > button {
-  border: 1px solid var(--hud-edge);
+  border: 0;
   border-radius: var(--hud-radius);
   background: var(--hud-glass);
   box-shadow: var(--shadow-ambient);
-  backdrop-filter: var(--hud-blur);
   color: var(--hud-ink);
 }
 
@@ -37,12 +38,10 @@
 }
 
 .key svg {
-  color: var(--hud-ink);
+  color: inherit;
 }
 
-.near svg {
-  color: var(--theme-accent);
-}
+
 
 /*
  * A phone held sideways: the key is the glyph, 36 px to the eye; its word
@@ -59,8 +58,10 @@
   }
 }
 
-.near > button {
-  border-color: color-mix(in srgb, var(--theme-accent) 70%, transparent);
+/* A door in reach: the key turns to light, which no resting key is. */
+.key.near > button {
+  background: var(--hud-ink);
+  color: var(--hud-glass-press);
 }
 
 /* Left-handed: the stick takes the right corner, so the bar takes the left. */

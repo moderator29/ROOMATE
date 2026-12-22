@@ -585,7 +585,7 @@ export function Gallery(): React.JSX.Element {
       <Row title="In the flat">
         <div className={styles.hud}>
           <PlayerListPanel players={PLAYERS} capacity={4} />
-          <QuestCard name="Pay the rent" condition="Collect 1,000 Coins by Day 14" progress={0.4} />
+          <QuestCard name="Pay the rent" condition="Collect 1,000 Coins by Day 14" progress={0.4}  reward="120" open onToggle={noop} />
           <AlertCard
             title="Rent due soon"
             countdown="Two days left"

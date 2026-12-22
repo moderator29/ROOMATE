@@ -113,8 +113,16 @@ async function faults(page: Page): Promise<Faults> {
     /* A link inside a sentence is text; it has no key drawn round it. */
     const keys = shown.filter((el) => getComputedStyle(el).display !== 'inline');
     const small = keys.filter((el) => {
+      /* What a thumb can press: the key, or the invisible reach round it. */
       const r = el.getBoundingClientRect();
-      return Math.round(r.width) < 44 || Math.round(r.height) < 44;
+      const sizes = ['::before', '::after'].map((part) => {
+        const reach = getComputedStyle(el, part);
+        if (reach.content === 'none' || reach.position !== 'absolute') return [0, 0];
+        return [Number.parseFloat(reach.width) || 0, Number.parseFloat(reach.height) || 0];
+      });
+      const wide = Math.max(r.width, ...sizes.map(([w]) => w ?? 0));
+      const tall = Math.max(r.height, ...sizes.map(([, h]) => h ?? 0));
+      return Math.round(wide) < 44 || Math.round(tall) < 44;
     });
     const off = keys.filter((el) => {
       const r = el.getBoundingClientRect();

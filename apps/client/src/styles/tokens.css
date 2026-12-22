@@ -435,18 +435,25 @@
    */
   --shadow-ambient: 0 10px 22px -12px rgb(7 8 9 / 70%);
   /*
-   * The in-play material (the quality bar, 14 December): a dark see-through
-   * plate with a hairline edge, so the world carries the screen and the HUD
-   * is read rather than looked at. No ink outline, no lip, no slab of purple.
+   * The in-play material: solid ink, light icons, no frame round anything
+   * and no blur behind it (which the phone would pay for every frame). The
+   * values are the site's (`--site-*`, identity.css), so the page and the
+   * game are one set. Gold is the one thing to do, or a thing earned.
    */
-  /* Tinted by the place the player is in: `--theme-*`, themes.css. */
-  --hud-glass: color-mix(in srgb, var(--c-night) 62%, transparent);
-  --hud-glass-press: color-mix(in srgb, var(--c-night) 80%, transparent);
-  --hud-edge: color-mix(in srgb, var(--c-cream) 14%, transparent);
-  --hud-ink: var(--c-cream);
-  --hud-quiet: var(--c-cream-soft);
-  --hud-blur: blur(8px) saturate(1.1);
-  --hud-radius: 10px;
+  --hud-glass: rgb(13 23 48 / 88%);
+  --hud-glass-press: #0d1730;
+  --hud-raised: #22315a;
+  --hud-edge: transparent;
+  --hud-line: rgb(243 247 252 / 14%);
+  --hud-ink: #f3f7fc;
+  --hud-quiet: #b4c1d8;
+  --hud-gold: #ffc02e;
+  --hud-gold-press: #f0ab12;
+  --hud-gold-ink: #3a2410;
+  --hud-blur: none;
+  --hud-radius: 12px;
+  /* What a HUD key is drawn at; a thumb still gets 44. */
+  --hud-key: 36px;
   --shadow-card: 0 var(--bevel-h) 0 rgb(15 16 18 / 55%), var(--shadow-ambient);
   --shadow-lift: 0 14px 34px rgb(7 8 9 / 55%);
   --shadow-glow: 0 0 24px rgb(255 255 255 / 14%);
@@ -591,10 +598,10 @@ html[data-motion='reduced'] {
      * three smaller ones round it, all within a thumb's swing of the corner.
      * `--arc-r` is centre to centre; `--arc-d` is that at 45 degrees.
      */
-    --bar-key: 48px;
-    --arc-main: 84px;
-    --arc-r: 78px;
-    --arc-d: 55px;
+    --bar-key: 40px;
+    --arc-main: 72px;
+    --arc-r: 66px;
+    --arc-d: 47px;
     --arc-c: calc(var(--s-4) + var(--arc-main) / 2);
   }
 }

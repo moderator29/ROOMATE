@@ -115,8 +115,6 @@ test.describe('the component kit', () => {
 
   test('every state, on the controls a player meets most', async ({ page, context }, testInfo) => {
     const size = testInfo.project.name;
-    test.skip(size === 'phone-upright', 'the kit is only drawn in landscape');
-
     const errors = await openGallery(page);
 
     for (const id of STATE_IDS) {
@@ -148,8 +146,6 @@ test.describe('the component kit', () => {
 
   test('the kit, top to bottom', async ({ page }, testInfo) => {
     const size = testInfo.project.name;
-    test.skip(size === 'phone-upright', 'the kit is only drawn in landscape');
-
     const errors = await openGallery(page);
     await unroll(page);
     for (const [name, heading] of ROWS) {

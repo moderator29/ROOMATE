@@ -48,7 +48,7 @@ import { useSlotBelow } from './useSlotBelow.ts';
 import { ConfrontationLayer } from '../screens/confrontation/index.ts';
 import { useChatStore } from './chat/chatStore.ts';
 import { JourneySheet } from '../screens/journey/index.ts';
-import { RadialMenu, type RadialAction } from '../ui/index.ts';
+import { RadialMenu, useIsUpright, type RadialAction } from '../ui/index.ts';
 import { cx } from '../ui/cx.ts';
 import { useGameStore } from '../game/store.ts';
 import { useProfile } from '../state/profile.ts';
@@ -87,6 +87,7 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
   const hidden = useHudHidden((s) => s.hidden);
   /* The phone carries its own hour and purse; the chip would sit half under the sheet. */
   const phoneOpen = usePhone((s) => s.open);
+  const upright = useIsUpright();
   useStreakKeeper();
   useSlotBelow(left, hidden);
   useEffect(() => {
@@ -199,7 +200,7 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
         */}
         {focused || hidden ? null : (
           <>
-            {phoneOpen ? null : <StreakChip />}
+            {phoneOpen || upright ? null : <StreakChip />}
             {phoneOpen ? null : (
               <div className={cx(styles.card, styles.chip)} data-testid="hud-clock">
                 <ClockPill />

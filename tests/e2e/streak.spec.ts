@@ -42,18 +42,20 @@ async function openWith(page: Page, back: number, current: number): Promise<void
   await expect(page.getByTestId('hud')).toBeVisible({ timeout: 30_000 });
 }
 
-/* Held upright the count is on the profile and the front door instead: the
-   two rows along the top are the hour, the purse and the way out. */
-test.skip(
-  ({ viewport }) => viewport !== null && viewport.height > viewport.width,
-  'The HUD has no streak chip upright.',
-);
+/** The top row carries the chip; held upright it is in the "How you are" card. */
+async function showStreak(page: Page): Promise<void> {
+  const view = page.viewportSize();
+  if (view !== null && view.height > view.width) {
+    await page.getByTestId('hud-status-toggle').click();
+  }
+}
 
 test('the chip shows the kept count, and steps aside for the phone', async ({ page }) => {
   const view = page.viewportSize();
   if (!view) throw new Error('This spec needs a fixed viewport.');
   const size = `${String(view.width)}x${String(view.height)}`;
   await openWith(page, 0, 7);
+  await showStreak(page);
 
   const chip = page.getByTestId('streak-chip');
   await expect(chip).toBeVisible();
@@ -61,8 +63,13 @@ test('the chip shows the kept count, and steps aside for the phone', async ({ pa
   await expect(chip).toHaveAttribute('data-kept', 'yes');
   await expect(chip).toHaveAccessibleName(/Not synced yet/);
   const box = await chip.boundingBox();
-  expect(box?.height).toBeLessThanOrEqual(29);
+  expect(box?.height).toBeLessThanOrEqual(36);
   await jpegShot(page, `${OUT}/hud-${size}.jpg`);
+  if (view.height > view.width) {
+    await page.getByTestId('hud-status-toggle').click();
+    await expect(chip).toHaveCount(0);
+    return;
+  }
   const corner = await page.getByTestId('hud-corner').boundingBox();
   if (corner !== null) {
     await page.screenshot({
@@ -84,6 +91,7 @@ test('the chip shows the kept count, and steps aside for the phone', async ({ pa
 
 test('a streak that can no longer be carried shows zero, never red', async ({ page }) => {
   await openWith(page, 3, 9);
+  await showStreak(page);
   const chip = page.getByTestId('streak-chip');
   await expect(chip).toHaveAttribute('data-count', '0');
   const colour = await chip.evaluate((node) => getComputedStyle(node).color);

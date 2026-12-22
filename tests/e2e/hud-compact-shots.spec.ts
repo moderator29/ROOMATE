@@ -9,6 +9,7 @@
  */
 
 import { test, expect } from '@playwright/test';
+import { openPair } from './helpers/pair.ts';
 
 const PROFILE = JSON.stringify({
   name: 'Scrapper',
@@ -44,12 +45,13 @@ test('the flat HUD at this size', async ({ page }) => {
    * in front of the player. One shot keeps a loaded machine inside the
    * timeout.
    */
-  const list = page.getByTestId('pair-chips').locator('ul');
+  await openPair(page);
+  const list = page.getByTestId('pair-list');
   if (await list.isVisible()) {
     const box = await page.evaluate(
       (themes) => {
         const root = document.documentElement;
-        const live = document.querySelector('[data-testid="pair-chips"] ul');
+        const live = document.querySelector('[data-testid="pair-list"]');
         if (!(live instanceof HTMLElement)) return null;
         root.style.setProperty('--theme-blend', '0ms');
         const strip = document.createElement('div');

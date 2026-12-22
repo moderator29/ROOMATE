@@ -31,7 +31,19 @@
   right: calc(var(--safe-right) + var(--s-3));
   display: grid;
   place-items: center;
-  /* The HUD's quiet plate: `--hud-glass` in tokens.css. */
+}
+
+/* The HUD's own key (`hud/hud.module.css`), closing its row. */
+.flat > .pause {
+  --key: var(--hud-key);
+  --key-reach: calc((var(--touch-min) - var(--hud-key)) / 2);
+
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+  border-radius: var(--hud-radius);
+  background: var(--hud-glass);
+  color: var(--hud-ink);
 }
 
 /*

@@ -862,6 +862,11 @@ export const SHELL_COPY = {
   'hud.tabs.where': 'Where to',
   'hud.settings': 'Settings',
   // The folded status chip and the key that clears the screen (D-001).
+  'hud.quest.open': 'What it asks',
+  'hud.quest.close': 'Fold the job away',
+  'hud.quest.reward': 'Reward',
+  'hud.pair.open': 'Things to do with {name}',
+  'hud.pair.close': 'Fold the list away',
   'hud.status.open': 'How you are',
   'hud.status.close': 'Fold it away',
   'hud.hide': 'Hide buttons',

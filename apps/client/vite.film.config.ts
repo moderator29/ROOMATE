@@ -33,6 +33,7 @@ const pages = [
   'nav',
   'vehicles',
   'architecture',
+  'stills',
 ];
 
 export default mergeConfig(

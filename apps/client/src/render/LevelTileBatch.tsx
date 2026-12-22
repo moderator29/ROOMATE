@@ -13,6 +13,7 @@ export function LevelTileBatch({
   castShadow,
   receiveShadow,
   nearM,
+  noSnow = false,
 }: {
   readonly tiles: readonly (LevelTile | NearTile)[];
   readonly material: Material;
@@ -20,6 +21,8 @@ export function LevelTileBatch({
   readonly receiveShadow: boolean;
   /** How near the camera comes before a tile is drawn as built, metres. */
   readonly nearM?: number;
+  /** Lying snow keeps off it (`world/winter/snowCover.ts`). */
+  readonly noSnow?: boolean;
 }): React.JSX.Element | null {
   const batch = useMemo(
     () => (tiles.length === 0 ? null : new LevelBatch(tiles, material, nearM)),
@@ -37,6 +40,7 @@ export function LevelTileBatch({
       object={batch.mesh}
       castShadow={castShadow}
       receiveShadow={receiveShadow}
+      userData-roomateNoSnow={noSnow}
     />
   );
 }

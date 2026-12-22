@@ -11,6 +11,7 @@ import { HERO_CORNER, MERGED_TILES } from '@roomate/content';
 import { BufferAttribute, type BufferGeometry, Color } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { tileGeometry } from '../../perf/tileGeometry.ts';
+import { pairTiles, type LevelTile } from '../../render/levelTiles.ts';
 import type { Piece, PieceShape } from './heroPieces.ts';
 
 /** `matte` is stonework, pots and leaves; `sheen` is painted wood. */
@@ -55,7 +56,7 @@ const pictured = (key: string): boolean =>
 
 export interface SurfaceTiles {
   readonly key: string;
-  readonly tiles: readonly BufferGeometry[];
+  readonly tiles: readonly LevelTile[];
   /** Pools of light, glass and pictures lie flat: they throw no shadow. */
   readonly casts: boolean;
 }
@@ -64,6 +65,38 @@ export function heroSurfaces(
   pieces: readonly Piece[],
   shapeOf: (shape: PieceShape, material: string) => BufferGeometry,
 ): readonly SurfaceTiles[] {
+  const built = surfacesOf(pieces, shapeOf);
+  /* Only the caps of snow have a bevel to lose a few strides off: a box is a box at any distance. */
+  const plain = surfacesOf(
+    pieces.filter(({ shape }) => shape === 'snow'),
+    (_, material) => shapeOf('box', material),
+  );
+  return built.map(({ key, tiles, casts }) => {
+    const snow = plain.find((surface) => surface.key === key && SNOW_ONLY.has(key));
+    return {
+      key,
+      tiles:
+        snow === undefined
+          ? tiles.map((tile) => ({ near: tile, far: tile }))
+          : pairTiles(tiles, snow.tiles),
+      casts,
+    };
+  });
+}
+
+/** Surfaces made of nothing but caps of snow. */
+const SNOW_ONLY: ReadonlySet<string> = new Set(['snow']);
+
+interface Tiled {
+  readonly key: string;
+  readonly tiles: readonly BufferGeometry[];
+  readonly casts: boolean;
+}
+
+function surfacesOf(
+  pieces: readonly Piece[],
+  shapeOf: (shape: PieceShape, material: string) => BufferGeometry,
+): readonly Tiled[] {
   const lists = new Map<string, { geometries: BufferGeometry[]; casts: boolean }>();
   const tint = new Color();
   for (const piece of pieces) {

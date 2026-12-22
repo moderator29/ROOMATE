@@ -18,7 +18,7 @@
         "materials": 3,
         "meshes": 1,
         "textures": 5,
-        "textureSize": 512,
+        "textureSize": 256,
         "skinned": false,
         "animations": 0
       },
@@ -26,7 +26,7 @@
         "triangles": 5000,
         "textureSize": 1024
       },
-      "bytes": 95836,
+      "bytes": 46472,
       "pass": true,
       "problem": null,
       "file": "apps/client/public/assets/gallery/kit-luxe-dressing-island/kit-luxe-dressing-island.glb"
@@ -72,7 +72,7 @@
       "file": "apps/client/public/assets/gallery/kit-luxe-dressing-island/kit-luxe-dressing-island.lod2.glb"
     }
   ],
-  "totalBytes": 196748,
+  "totalBytes": 147384,
   "downloadBudget": 800000,
   "pass": true,
   "date": "2026-12-15"

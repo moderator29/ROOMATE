@@ -7,9 +7,11 @@ import { LightsOut } from '../screens/den/LightsOut.tsx';
 import { useLifeInStep } from '../screens/life/lifeStore.ts';
 import { rememberLastAction } from '../support/context.ts';
 import { listenForWorldNotices } from '../audio/worldNotices.ts';
-import { Leaving } from '../ui/leaving.ts';
+import { Leaving, Resting } from '../ui/leaving.ts';
+import { usePlace } from '../world/place/placeStore.ts';
 import { SceneLoading } from './SceneLoading.tsx';
 import { GameReveal } from './GameReveal.tsx';
+import { crossTo, crossed, firstPage, movedOn, type Crossing } from './pages.ts';
 import { motionMs } from '../ui/motion.ts';
 import { useMusicBed } from '../audio/useMusicBed.ts';
 import { useSoundscape } from '../audio/useSoundscape.ts';
@@ -217,30 +219,21 @@ function Page({ route }: { readonly route: Route }): React.JSX.Element {
   }
 }
 
-/**
- * Screens too heavy to slide. The flat is a WebGL scene with the whole
- * apartment in it; sliding it across another screen would mean compositing a
- * full 3D frame in motion exactly where the game is meant to feel smooth. A
- * change to or from one of these is a flow hand-over instead (IDENTITY.md
- * §5): a veil fades over the screen being left, the screens swap under it,
- * and the veil lifts off the one arriving. Only one heavy screen is ever
- * mounted, so there is never a second WebGL context.
- */
-const HEAVY: ReadonlySet<Route> = new Set<Route>(['play']);
-
-/** How a screen change moves: a page sliding over, or a hand-over under a veil. */
-type Crossing = 'slide' | 'veil';
-
-interface Crossed {
-  /** The visit that is ending: the same mounted screen, not another one of its kind. */
-  readonly visit: number;
-  readonly route: Route;
-  readonly kind: Crossing;
-  readonly ms: number;
-}
-
 function crossingMs(kind: Crossing): number {
   return motionMs(kind === 'veil' ? '--motion-flow' : '--motion-smooth');
+}
+
+/**
+ * Where the player is, in one word that changes when the world he left does.
+ * Null on a train or a plane: a ride keeps its own time, and is not left waiting.
+ */
+function useWhereabouts(): string | null {
+  const characterId = useProfile((s) => s.characterId);
+  return usePlace(({ place, arrivals, tries, aboard }) =>
+    aboard === null || aboard.kind === 'coast'
+      ? [characterId, place, arrivals, tries, aboard?.kind ?? 'here'].join(' ')
+      : null,
+  );
 }
 
 /**
@@ -251,7 +244,7 @@ function crossingMs(kind: Crossing): number {
  * and fades out under the one arriving, the way a phone moves between
  * pages. Both are on screen for one step, so nothing pops. A change to or
  * from a heavy route hands over under a veil instead. Reduced motion skips
- * the crossing entirely.
+ * the crossing entirely. What stays mounted is `pages.ts`'s to say.
  */
 export function Router(): React.JSX.Element {
   const route = useRouter((s) => s.route);
@@ -291,21 +284,15 @@ export function Router(): React.JSX.Element {
    * left has to be on the very first frame of the change, or the frame
    * between the two shows the shell's bare background.
    */
-  const [shown, setShown] = useState(route);
-  /* One number a visit, so the screen being left stays the very one the player was on. */
-  const [visit, setVisit] = useState(0);
-  const [leaving, setLeaving] = useState<Crossed | null>(null);
-  /* How the current screen arrived. It outlives the crossing, so the screen
-     keeps its entrance class and never replays a different one. */
-  const [arrival, setArrival] = useState<Crossing>('slide');
-  if (shown !== route) {
-    setShown(route);
-    const kind: Crossing = HEAVY.has(shown) || HEAVY.has(route) ? 'veil' : 'slide';
-    setArrival(kind);
-    const ms = reducedMotion ? 0 : crossingMs(kind);
-    setLeaving(ms === 0 ? null : { visit, route: shown, kind, ms });
-    setVisit(visit + 1);
+  const where = useWhereabouts();
+  const [pages, setPages] = useState(() => firstPage(route));
+  let now = movedOn(pages, where);
+  if (now.here.route !== route) {
+    now = crossTo(now, route, where);
+    if (reducedMotion || crossingMs(now.arrival) === 0) now = crossed(now);
   }
+  if (now !== pages) setPages(now);
+  const { here, going, resting, arrival } = now;
 
   /*
    * What comes next is fetched while the first screen is being read, so
@@ -337,47 +324,61 @@ export function Router(): React.JSX.Element {
   /* The timer only decides when the outgoing screen is thrown away; the
      stylesheet runs the motion, and both read the same identity token. */
   useEffect(() => {
-    if (leaving === null) return;
+    if (going === null) return;
     const timer = window.setTimeout(() => {
-      setLeaving(null);
-    }, leaving.ms);
+      setPages(crossed);
+    }, crossingMs(going.kind));
     return () => {
       window.clearTimeout(timer);
     };
-  }, [leaving]);
+  }, [going]);
 
   const back = direction === 'back';
-  const veil = leaving?.kind === 'veil';
+  const veil = going?.kind === 'veil';
   const outClass = veil ? styles.flowOut : back ? styles.outBack : styles.outForward;
   const inClass = arrival === 'veil' ? styles.flowIn : back ? styles.inBack : styles.inForward;
+
+  const mounted: { visit: number; route: Route; state: 'rest' | 'going' | 'here' }[] = [];
+  if (resting !== null && resting.visit !== going?.visit)
+    mounted.push({ visit: resting.visit, route: 'play', state: 'rest' });
+  if (going !== null) mounted.push({ visit: going.visit, route: going.route, state: 'going' });
+  mounted.push({ visit: here.visit, route: here.route, state: 'here' });
 
   return (
     <div className={styles.host}>
       {/*
-        Both pages in one keyed list. The one being left keeps its key, so it
+        Every page in one keyed list. One being left keeps its key, so it
         keeps everything the player did on it while it goes: given a new key
         it was mounted afresh, and flashed back to how it first opened.
       */}
-      {(leaving === null ? [] : [{ visit: leaving.visit, route: leaving.route, going: true }])
-        .concat({ visit, route, going: false })
-        .map((page) => (
+      {mounted.map((page) => {
+        const away = page.state !== 'here';
+        return (
           <div
             key={page.visit}
-            className={cx(styles.page, ...(page.going ? [styles.under, outClass] : [inClass]))}
-            aria-hidden={page.going || undefined}
-            inert={page.going}
-            data-page={page.going ? 'going' : 'here'}
+            className={cx(
+              styles.page,
+              ...(page.state === 'here'
+                ? [inClass]
+                : [styles.under, page.state === 'going' ? outClass : styles.resting]),
+            )}
+            aria-hidden={away || undefined}
+            inert={away}
+            data-page={page.state}
           >
-            <Leaving value={page.going}>
-              <Suspense fallback={page.going ? null : <SceneLoading />}>
-                <Page route={page.route} />
-              </Suspense>
+            <Leaving value={away}>
+              <Resting value={page.state === 'rest'}>
+                <Suspense fallback={away ? null : <SceneLoading />}>
+                  <Page route={page.route} />
+                </Suspense>
+              </Resting>
             </Leaving>
           </div>
-        ))}
+        );
+      })}
       {veil ? (
         <div
-          key={`veil-${route}`}
+          key={`veil-${String(here.visit)}`}
           className={styles.veil}
           aria-hidden="true"
           data-testid="flow-veil"

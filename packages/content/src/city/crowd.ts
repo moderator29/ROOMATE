@@ -1406,6 +1406,10 @@ export const LENS_BERTH = {
   holdM: 1.9,
   behindM: 3.4,
   stepMps: 1.6,
+  /** Whoever stands still nearer than this in front of it, in its way, moves over too. */
+  standM: 2.8,
+  /** The camera put this far off at once has cut: they are over already. */
+  cutM: 1,
 } as const;
 
 /**

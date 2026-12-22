@@ -17,6 +17,7 @@
  */
 
 import { useEffect } from 'react';
+import { useResting } from '../ui/leaving.ts';
 import { useProfile } from '../state/profile.ts';
 
 export interface HudFlagsProps {
@@ -25,12 +26,14 @@ export interface HudFlagsProps {
 }
 
 export function HudFlags({ panel }: HudFlagsProps): null {
+  const resting = useResting();
   useEffect(() => {
+    if (resting) return;
     if (panel) document.documentElement.dataset.panel = 'on';
     return () => {
       delete document.documentElement.dataset.panel;
     };
-  }, [panel]);
+  }, [panel, resting]);
 
   return null;
 }
@@ -43,12 +46,14 @@ export function HudFlags({ panel }: HudFlagsProps): null {
 export function StickFlag(): null {
   const stickSide = useProfile((state) => state.settings.stickSide);
 
+  const resting = useResting();
   useEffect(() => {
+    if (resting) return;
     document.documentElement.dataset.stick = stickSide;
     return () => {
       delete document.documentElement.dataset.stick;
     };
-  }, [stickSide]);
+  }, [stickSide, resting]);
 
   return null;
 }

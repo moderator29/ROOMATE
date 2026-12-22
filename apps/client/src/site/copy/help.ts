@@ -19,7 +19,7 @@ export const HELP = {
   inWords: 'Every control, in words',
   map: {
     label: 'Show the controls for',
-    ways: { upright: 'Phone upright', sideways: 'Phone sideways', keys: 'Keyboard' },
+    ways: { upright: 'Upright', sideways: 'Sideways', keys: 'Keys' },
     parts: [
       { name: 'Walk', line: 'Thumb down, drag. Push further to run.' },
       { name: 'Use things', line: 'Stand close and the key offers what you can do.' },

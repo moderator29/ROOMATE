@@ -193,8 +193,9 @@ export function createAgents(
       walkedMinutes: 0,
       stalledMinutes: 0,
       wasAt: null,
-      // Staggered, so the three never re-decide on the same tick.
-      nextDecisionMinute: index * AI.staggerMinutes,
+      // Staggered, so the three never re-decide on the same tick, and from
+      // one step in: nobody walks off in the minute a session opens on them.
+      nextDecisionMinute: (index + 1) * AI.staggerMinutes,
       grievances: [],
       fondness: [],
       relationships: [],

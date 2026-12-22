@@ -70,8 +70,17 @@ describe('the lens over a scene', () => {
     Object.assign(speaking, { id: 'bosslady', x: 2.5, z: 0 });
     const turned = step(16);
     expect(turned.turn).not.toBe(0);
+    expect(speaking.framed).toBe('bosslady');
     speaking.id = null;
     expect(step(CAMERA_SPEAKER.holdMs / 2)).toBe(turned);
     expect(step(CAMERA_SPEAKER.holdMs)).toBe(NO_TURN);
+    expect(speaking.framed).toBeNull();
+  });
+
+  it('keeps the plain view when no picture has them both', () => {
+    const watch: SpeakerWatch = { shot: { turn: 30, arm: 1, aim: 0 }, id: 'billpayer', quietMs: 0 };
+    Object.assign(speaking, { id: 'bosslady', x: 0, z: 9 });
+    expect(watchSpeaker(watch, ROOM, { x: 0, z: 0 }, 16)).toBe(NO_TURN);
+    expect(speaking.framed).toBeNull();
   });
 });

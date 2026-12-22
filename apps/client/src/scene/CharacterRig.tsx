@@ -84,6 +84,7 @@ import { createRoomEnvironment, ROOM_ENV_INTENSITY } from './lighting/roomEnviro
 import { CharacterSunburn } from './lighting/characterEnv.ts';
 import { createPlaceLight, type PlaceLight } from './lighting/placeLight.ts';
 import { debugEnabled, perfStats } from '../perf/stats.ts';
+import { speaking } from './camera/speakerTurn.ts';
 import { useCharacterLods } from '../perf/characterLod.ts';
 import { tuneCharacterMaterials } from './studio/characterMaterial.ts';
 import { applyPose, findBone, resolvePose } from './studio/idlePose.ts';
@@ -535,7 +536,7 @@ function GlbRig({
     onScreen.copy(nearPoint).project(camera);
     const playCamera = playCameraLive();
     const wantedSolid = solidity(
-      !player && !framed && !inBed,
+      !player && !framed && !inBed && speaking.framed !== characterId,
       playCamera,
       fromCamera,
       () => occlusionFade(camera.position, nearPoint, focus),

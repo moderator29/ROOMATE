@@ -93,9 +93,11 @@ export interface Speaking {
   id: string | null;
   x: number;
   z: number;
+  /** Whose shot it is, while the lens has him in the picture beside the player. He is drawn solid in it. */
+  framed: string | null;
 }
 
-export const speaking: Speaking = { id: null, x: 0, z: 0 };
+export const speaking: Speaking = { id: null, x: 0, z: 0, framed: null };
 
 /** The lens's own memory of it, from frame to frame. */
 export interface SpeakerWatch {
@@ -115,6 +117,7 @@ export function watchSpeaker(
     if (watch.quietMs > CAMERA_SPEAKER.holdMs) {
       watch.shot = NO_TURN;
       watch.id = null;
+      speaking.framed = null;
     }
     return watch.shot;
   }
@@ -123,6 +126,9 @@ export function watchSpeaker(
   /* Settled on somebody still in the picture: it does not fidget with his every step. */
   if (watch.id === speaking.id && bothInShot(now, watch.shot)) return watch.shot;
   watch.id = speaking.id;
-  watch.shot = speakerShot(now) ?? watch.shot;
+  const found = speakerShot(now);
+  /* Nowhere has them both: the plain view, rather than a picture of neither. */
+  watch.shot = found ?? NO_TURN;
+  speaking.framed = found === null ? null : speaking.id;
   return watch.shot;
 }

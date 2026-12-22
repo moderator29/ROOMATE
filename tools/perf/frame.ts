@@ -8,8 +8,9 @@
  * back and forth, and reports:
  * - every render pass (by framebuffer and size): draw calls, triangles and
  *   the pixels full-screen passes cover, counted at the WebGL calls
+ * - draws and triangles by the React component that owns the mesh
  * - bytes sent to the GPU each frame
- * - React commits, and which components rendered in them
+ * - React commits, which components rendered in them and which set them off
  * - main-thread script per frame, and the functions it went to, from a CPU
  *   profile taken under a 4x slowdown (`--throttle`)
  *
@@ -24,6 +25,7 @@ import type { Page } from '@playwright/test';
 import { TIER_QUALITY, type DeviceTier } from '../../packages/content/src/perf/budgets.ts';
 import { flag, launch, seedScript, serve, type Served } from './browser.ts';
 import { summariseProfile, type CpuProfile, type ProfileRow } from './frameProfile.ts';
+import { CHANGED, OWNERS } from './owners.ts';
 import { PERF_SCENES, type PerfScene } from './scenes.ts';
 
 const PHONE = { width: 390, height: 844 } as const;
@@ -32,7 +34,7 @@ const PHONE = { width: 390, height: 844 } as const;
 const COUNTER = `(() => {
   const P = WebGL2RenderingContext.prototype;
   const ids = new WeakMap(); let next = 1; let bound = null; let view = [0, 0];
-  const c = window.__frameCost = { on: false, passes: {}, upload: 0, commits: 0, rendered: {}, blits: 0 };
+  const c = window.__frameCost = { on: false, passes: {}, upload: 0, commits: 0, rendered: {}, began: {}, blits: 0 };
   const pass = () => {
     const id = bound === null ? 'screen' : (ids.get(bound) ?? (ids.set(bound, next), next++));
     const key = id + ' ' + view[0] + 'x' + view[1];
@@ -52,24 +54,48 @@ const COUNTER = `(() => {
   wrap('drawArrays', (a) => draw(a[0], a[2], 1));
   wrap('drawElementsInstanced', (a) => draw(a[0], a[1], a[4]));
   wrap('drawArraysInstanced', (a) => draw(a[0], a[2], a[3]));
+  /* Batched meshes draw through an extension of their own: one call, many ranges. */
+  const ext = P.getExtension; const seenExt = new WeakSet();
+  P.getExtension = function (name) {
+    const got = ext.call(this, name);
+    if (name !== 'WEBGL_multi_draw' || !got || seenExt.has(got)) return got;
+    seenExt.add(got);
+    for (const method of ['multiDrawElementsWEBGL', 'multiDrawArraysWEBGL']) {
+      const real = got[method].bind(got); const elements = method === 'multiDrawElementsWEBGL';
+      got[method] = (...a) => {
+        const counts = a[elements ? 1 : 3], from = a[elements ? 2 : 4], many = a[elements ? 6 : 5];
+        let sum = 0; for (let i = 0; i < many; i++) sum += counts[from + i];
+        draw(a[0], sum, 1);
+        return real(...a);
+      };
+    }
+    return got;
+  };
   wrap('blitFramebuffer', () => { if (c.on) c.blits++; });
   const size = (x) => (x && x.byteLength) || 0;
   wrap('bufferSubData', (a) => { if (c.on) c.upload += a[4] ? a[4] * (a[2].BYTES_PER_ELEMENT || 1) : size(a[2]); });
   wrap('bufferData', (a) => { if (c.on) c.upload += size(a[1]); });
   wrap('texSubImage2D', (a) => { if (c.on) c.upload += size(a[8]); });
   const nameOf = (t) => t && (t.displayName || t.name || (t.type && nameOf(t.type)) || (t.render && nameOf(t.render)));
+${CHANGED}
   const walk = (f) => {
     for (; f; f = f.sibling) {
       const old = f.alternate;
       if (old === f) continue;
       if ((f.flags & 1) && (f.tag === 0 || f.tag === 11 || f.tag === 15 || f.tag === 14)) {
         const n = nameOf(f.type) || '?'; c.rendered[n] = (c.rendered[n] || 0) + 1;
+        /* Same props as last time: it rendered for a hook of its own, so the render began here. */
+        if (old !== null && old.memoizedProps === f.memoizedProps) {
+          const why = n + changed(old, f);
+          c.began[why] = (c.began[why] || 0) + 1;
+        }
       }
       if (old === null || f.child !== old.child) walk(f.child);
     }
   };
   const hook = window.__REACT_DEVTOOLS_GLOBAL_HOOK__ ??= { renderers: new Map(), supportsFiber: true, inject: () => 1, onCommitFiberUnmount() {}, onPostCommitFiberRoot() {} };
-  hook.onCommitFiberRoot = (_, root) => { if (!c.on) return; c.commits++; try { walk(root.current); } catch {} };
+  const roots = window.__fiberRoots = new Set();
+  hook.onCommitFiberRoot = (_, root) => { roots.add(root); if (!c.on) return; c.commits++; try { walk(root.current); } catch {} };
 })()`;
 
 interface Pass {
@@ -78,12 +104,18 @@ interface Pass {
   readonly full: number;
 }
 
+interface Drawn {
+  readonly calls: number;
+  readonly tris: number;
+}
+
 interface Counted {
   readonly passes: Readonly<Record<string, Pass>>;
   readonly upload: number;
   readonly commits: number;
   readonly blits: number;
   readonly rendered: Readonly<Record<string, number>>;
+  readonly began: Readonly<Record<string, number>>;
 }
 
 const FRAMES = 'window.__roomatePerf?.frames ?? 0';
@@ -110,6 +142,10 @@ export interface FrameCost {
   readonly uploadBytes: number;
   readonly commits: number;
   readonly rendered: readonly (readonly [string, number])[];
+  /** The components whose own state or store set a render off. */
+  readonly began: readonly (readonly [string, number])[];
+  /** Draws and triangles by the component that owns the mesh, most triangles first. */
+  readonly owners: readonly (Drawn & { readonly who: string })[];
   readonly scriptMs: number;
   readonly profile: readonly ProfileRow[];
   readonly errors: readonly string[];
@@ -153,7 +189,21 @@ async function measure(page: Page, base: string, scene: PerfScene, tier: DeviceT
   const counted = await page.evaluate<Counted>('window.__frameCost.on = false, window.__frameCost');
   const frames = Math.max(1, (await page.evaluate<number>(FRAMES)) - from);
 
+  /* Who drew it, from a few frames of their own: the wrapping costs script too. */
+  await page.evaluate(OWNERS);
+  const ownedFrom = await page.evaluate<number>(FRAMES);
+  await walkFor(page, 2);
+  const owned = await page.evaluate<Readonly<Record<string, Drawn>>>(
+    'window.__owned?.stop() ?? {}',
+  );
+  const ownedFrames = Math.max(1, (await page.evaluate<number>(FRAMES)) - ownedFrom);
+
   const per = (value: number): number => Math.round((value / frames) * 10) / 10;
+  const ranked = (counts: Readonly<Record<string, number>>) =>
+    Object.entries(counts)
+      .map(([name, n]) => [name, per(n)] as const)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 25);
   const passes = Object.fromEntries(
     Object.entries(counted.passes)
       .filter(([, p]) => p.calls / frames > 0.05)
@@ -168,10 +218,15 @@ async function measure(page: Page, base: string, scene: PerfScene, tier: DeviceT
     passes,
     uploadBytes: per(counted.upload),
     commits: per(counted.commits),
-    rendered: Object.entries(counted.rendered)
-      .map(([name, n]) => [name, per(n)] as const)
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 25),
+    rendered: ranked(counted.rendered),
+    began: ranked(counted.began),
+    owners: Object.entries(owned)
+      .map(([who, d]) => ({
+        who,
+        calls: Math.round((d.calls / ownedFrames) * 10) / 10,
+        tris: Math.round(d.tris / ownedFrames),
+      }))
+      .sort((a, b) => b.tris - a.tris),
     scriptMs: summary.scriptMs,
     profile: summary.rows,
     errors,
@@ -188,6 +243,11 @@ function print(cost: FrameCost): void {
   for (const [key, p] of Object.entries(cost.passes).sort((a, b) => b[1].tris - a[1].tris))
     console.log(`  pass ${key.padEnd(18)} ${p.calls} calls  ${p.tris} tris  ${p.full} full-screen`);
   console.log(`  rendered: ${cost.rendered.map(([n, k]) => `${n} ${k}`).join(', ')}`);
+  console.log(`  set off by: ${cost.began.map(([n, k]) => `${n} ${k}`).join(', ')}`);
+  for (const row of cost.owners.slice(0, 30))
+    console.log(
+      `  drawn ${String(row.calls).padStart(6)} calls ${String(row.tris).padStart(8)} tris  ${row.who}`,
+    );
   for (const row of cost.profile)
     console.log(`  ${row.totalMs.toFixed(2)} ms (self ${row.selfMs.toFixed(2)})  ${row.where}`);
   for (const error of cost.errors) console.log(`  ERROR ${error}`);

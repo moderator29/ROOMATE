@@ -35,6 +35,7 @@ import {
 } from '@roomate/content';
 import { useAssetGLTF } from '../../perf/gltfLoaders.ts';
 import { shopDressing } from './shopDressing.ts';
+import { stillCaster } from '../../render/stillCasters.ts';
 
 interface Part {
   readonly geometry: BufferGeometry;
@@ -154,7 +155,7 @@ export function PieceInstances({
   return (
     <group>
       {meshes.map((mesh) => (
-        <primitive key={mesh.uuid} object={mesh} />
+        <primitive key={mesh.uuid} object={mesh} ref={stillCaster} />
       ))}
     </group>
   );

@@ -9,11 +9,15 @@
  */
 
 import { lazy, Suspense, useEffect } from 'react';
+import { ErrorBoundary } from '../ui/ErrorBoundary.tsx';
+import { Curtain } from './curtain/Curtain.tsx';
+import { SITE_TEXT } from './copy/site.ts';
 import { SiteApp } from './SiteApp.tsx';
+import { SiteFailure } from './SiteFailure.tsx';
 import { loadGame } from './gameLoader.tsx';
 import { startSurfaceSync, useSurface } from './surface.ts';
 
-const Game = lazy(loadGame);
+const Game = lazy(() => loadGame());
 
 export function Entrance(): React.JSX.Element {
   const surface = useSurface((s) => s.surface);
@@ -21,9 +25,12 @@ export function Entrance(): React.JSX.Element {
 
   if (surface.kind === 'game') {
     return (
-      <Suspense fallback={null}>
-        <Game />
-      </Suspense>
+      /* The same night and crown the curtain closed on, so a slow line shows it, not a blank. */
+      <ErrorBoundary fallback={(error) => <SiteFailure error={error} />}>
+        <Suspense fallback={<Curtain held label={SITE_TEXT.entering} />}>
+          <Game />
+        </Suspense>
+      </ErrorBoundary>
     );
   }
   return <SiteApp surface={surface} />;

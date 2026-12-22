@@ -104,6 +104,17 @@ describe('a vehicle written into the fleet', { timeout: 30_000 }, () => {
     expect(body.getVisibleAt(2)).toBe(false);
   });
 
+  it('swaps sooner on a device that draws less', () => {
+    const fleet = fleetWith(2);
+    const there = { ...vehicle, x: 0, z: VEHICLE_LOOK.detailM * 0.8 };
+    const body = fleet.batch('body');
+    fleet.write([{ ...vehicle, x: 0, z: 0 }, there], 0, 2, { x: 0, z: 0 });
+    expect(body.getGeometryIdAt(1)).toBe(body.getGeometryIdAt(0));
+    fleet.detail = 0.5;
+    fleet.write([{ ...vehicle, x: 0, z: 0 }, there], 0, 2, { x: 0, z: 0 });
+    expect(body.getGeometryIdAt(1)).not.toBe(body.getGeometryIdAt(0));
+  });
+
   it('hides a slot nobody is in, rather than leaving a ghost behind', () => {
     const fleet = fleetWith(2);
     fleet.write([vehicle, vehicle], 0, 2);

@@ -382,3 +382,13 @@
   mix-blend-mode: overlay;
   pointer-events: none;
 }
+
+/*
+ * A phone held upright has no room for the strapline beside the headline:
+ * in the wider face it ran across it. The wordmark signs the card alone.
+ */
+@media (max-width: 767px) {
+  .slogan {
+    display: none;
+  }
+}

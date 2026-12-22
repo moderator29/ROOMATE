@@ -11,6 +11,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { VEHICLE_KINDS, type VehicleKindId } from '@roomate/content';
 import { createGradientEnvironment } from '../../scene/lighting/gradientEnvironment.ts';
+import { useGraphicsTier } from '../../render/graphicsTier.ts';
 import { VehicleFleet } from './fleet.ts';
 
 /** A street's sky for the paint to reflect: sky over a band of buildings over road. */
@@ -66,6 +67,10 @@ export function VehicleFleetMesh({
   sky = 'day',
 }: VehicleFleetProps): React.JSX.Element {
   const fleet = useMemo(() => new VehicleFleet(capacity), [capacity]);
+  const { vehicleDetail } = useGraphicsTier().settings;
+  useEffect(() => {
+    fleet.detail = vehicleDetail;
+  }, [fleet, vehicleDetail]);
   const gl = useThree((state) => state.gl);
   const scene = useThree((state) => state.scene);
 

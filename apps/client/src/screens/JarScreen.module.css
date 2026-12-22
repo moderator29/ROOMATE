@@ -133,3 +133,10 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+/* A narrow summary (a phone on its side): one key to a line, so no word is cut. */
+@container lifesummary (max-width: 230px) {
+  .actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

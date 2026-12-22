@@ -45,7 +45,7 @@ It walks a raccoon on an upright phone and prints calls and triangles for each p
 ## Banned, and what to do instead
 
 1. **`setState` or a store write in `useFrame`.** Keep it in a ref and write to the object.
-2. **Reading the clock or the needs in a component that holds a scene.** They change eight times a second, and everything under that component renders again. Wrap the small part in `Live` (`game/Live.tsx`), or select a yes/no or a rounded step.
+2. **Reading the clock or the needs in a component that holds a scene.** They change eight times a second, and everything under that component renders again. The nearer the root, the worse: the router once followed the clock to step an illness, and drew the whole app on every tick. What only has to run, not draw, subscribes outside React (`followClock` in `screens/life/lifeStore.ts`). Wrap the small part in `Live` (`game/Live.tsx`), or select a yes/no or a rounded step.
 3. **Making things each frame**: `map`, `filter`, `sort`, spreads, `new Vector3`, `new Set`. Make them once and reuse them (`world/road/nearestLights.ts` shows how).
 4. **A `useMemo` keyed on a number that drifts.** The flat's furniture was built again whenever cleanliness ticked down. Key it on what really changes (`game/useMess.ts`).
 5. **A new shadow caster that never moves and is not registered.** Pass its mesh to `stillCaster` (`render/stillCasters.ts`) and its shadow is kept between frames. Never register something that moves, bends or dissolves. Small or flat things cast nothing.
@@ -54,6 +54,11 @@ It walks a raccoon on an upright phone and prints calls and triangles for each p
 8. **`frustumCulled={false}`** without a comment saying why.
 9. **Walking the whole skeleton inside a loop.** Update only the limb that moved. **Measured**: fixing one such loop cut seat fitting to about a third, with identical clips.
 10. **A new full-screen pass, or a second set of edge samples.** The post stack has the only one.
+
+11. **A new list or object each render or push that says the same as the last.** React compares by identity. `items={[]}` rebuilt everything outside the flat's window; the store's `patch` now hands back what did not change (`game/keepSame.ts`), so add a worked-out field to its list.
+12. **One size for every device.** How many full raccoons, how near a car is drawn in full, which passes run: all in `GRAPHICS_TIERS` (`packages/content/src/graphics.ts`).
+
+`perf:frame` names both ends of it: "set off by" is the state that began a render, with its old and new value, and "drawn" is the component behind each draw.
 
 ## Before you hand back
 

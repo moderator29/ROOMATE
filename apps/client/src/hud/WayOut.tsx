@@ -87,8 +87,6 @@ export interface WayOutProps {
   readonly place: string;
   /** The ways out within reach, nearest first. */
   readonly portals: readonly PortalInReach[];
-  /** The hour of the game's day, 0 to 24. The block view reads it. */
-  readonly hour: number;
   /** What the player bought and put down, for the block view's cutaway. */
   readonly extras?: readonly InteriorObjectDef[];
   /** True inside Number 14, where the whole building can be looked at. */
@@ -156,7 +154,6 @@ function useOwnJourney(mine: boolean, landed: () => void): void {
 export function WayOut({
   place,
   portals,
-  hour,
   extras,
   block = false,
   onTake,
@@ -372,7 +369,7 @@ export function WayOut({
 
       {blockOpen ? (
         <BlockView
-          hour={hour}
+          clock={clock}
           here={place}
           {...(extras === undefined ? {} : { extras })}
           onClose={() => {

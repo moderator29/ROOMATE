@@ -49,7 +49,6 @@
 
 .device {
   display: grid;
-  min-height: 300px;
   place-items: center;
 }
 

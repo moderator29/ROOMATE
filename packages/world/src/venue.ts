@@ -256,9 +256,20 @@ export interface VenueOrder {
  * taken from the caller. An intent off the wire carries `venue` and `itemId`;
  * what either is worth is looked up on this side.
  */
-export function buyAtVenue(holdings: Holdings, order: VenueOrder): VenueBuyResult {
-  const { venue, stock, itemId, count, at, carrying } = order;
+/** The counter's answer before any coin moves: the price of one, or why not. */
+export type VenueQuoted = { readonly ok: true; readonly unitPriceMinor: number } | VenueRefused;
 
+/**
+ * The venue's own gates, and what one costs here.
+ *
+ * The door, the shelf and the arms. Whoever settles the purchase asks this
+ * first and hands the price to the till (`buyOnce` in `packages/sim`), so the
+ * price is never the caller's to name.
+ */
+export function quoteAtVenue(
+  order: Omit<VenueOrder, 'at'> & { readonly at: WalletClock },
+): VenueQuoted {
+  const { venue, stock, itemId, count, at, carrying } = order;
   if (!Number.isInteger(count) || count < 1) return { ok: false, code: 'bad-count' };
   if (!isOpenAt(venue, at.minuteOfDay)) {
     return { ok: false, code: 'shut', opensAt: venue.hours.opens };
@@ -266,12 +277,16 @@ export function buyAtVenue(holdings: Holdings, order: VenueOrder): VenueBuyResul
   const line = stockLine(stock, itemId);
   if (line === null) return { ok: false, code: 'not-stocked' };
   if (carrying + count > venue.carryLimit) return { ok: false, code: 'hands-full' };
+  return { ok: true, unitPriceMinor: priceAtVenue(venue, line.priceMinor) };
+}
 
-  const unitPriceMinor = priceAtVenue(venue, line.priceMinor);
-  const done = buyItem(holdings, itemId, at, count, unitPriceMinor);
+export function buyAtVenue(holdings: Holdings, order: VenueOrder): VenueBuyResult {
+  const quote = quoteAtVenue(order);
+  if (!quote.ok) return quote;
+  const done = buyItem(holdings, order.itemId, order.at, order.count, quote.unitPriceMinor);
   if (!done.ok) return { ok: false, code: 'purchase', line: done.reason };
 
-  return { ...done, venueId: venue.id, unitPriceMinor };
+  return { ...done, venueId: order.venue.id, unitPriceMinor: quote.unitPriceMinor };
 }
 
 /**

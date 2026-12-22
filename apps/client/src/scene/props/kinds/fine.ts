@@ -693,6 +693,36 @@ const DUVET_REACH = 0.66;
 const DUVET_THICK = 0.11;
 const PILLOW = { width: 0.62, depth: 0.38, height: 0.12 } as const;
 
+/** A cushion's crown: half an ellipse, turned, to be stretched over a pillow's case. */
+const CROWN: readonly (readonly [number, number])[] = [
+  [0.5, 0],
+  [0.46, 0.2],
+  [0.36, 0.36],
+  [0.2, 0.46],
+  [0, 0.5],
+];
+
+/**
+ * A pillow lying at `at` (the middle of its underside), `high` at its crown:
+ * a case with eased edges and a flange, plumped by a soft crown. Turned, it
+ * stands against a headboard.
+ */
+function pillow(colour: string, at: Vec3, width: number, high: number, turn?: Vec3): Part[] {
+  const lean = turn === undefined ? {} : { turn };
+  const [x, y, z] = at;
+  return [
+    soft(colour, [x, y + high * 0.3, z], [width, high * 0.6, PILLOW.depth], high * 0.3, {
+      ...lean,
+      smooth: true,
+    }),
+    lathe(colour, [x, y + high * 0.42, z], CROWN, {
+      sides: 14,
+      scale: [width * 0.94, high * 1.16, PILLOW.depth * 0.94],
+      ...lean,
+    }),
+  ];
+}
+
 /** The duvet names a bed of this width carries. */
 export function bedDuvetNodes(width: number): readonly string[] {
   return width > DOUBLE_FROM ? [BED_NODE.duvetLeft, BED_NODE.duvetRight] : [BED_NODE.duvet];
@@ -796,21 +826,15 @@ export function bed(o: InteriorObjectDef): Part[] {
       [w - 0.07, 0.04, length * (1 - DUVET_REACH) + 0.1],
       0.018,
     ),
-    /* A plump pillow under each head: a rounded cushion inside its flanged case. */
-    ...pillows.flatMap(([x, z, high]) => {
-      const pz = Math.max(z, head + 0.16 + PILLOW.depth / 2);
-      return [
-        ball(white, [x, top + high * 0.42, pz], 0.5, {
-          scale: [pillowWidth * 0.98, high * 1.16, PILLOW.depth * 0.98],
-        }),
-        soft(white, [x, top + 0.016, pz], [pillowWidth + 0.03, 0.022, PILLOW.depth + 0.03], 0.01),
-        /* And a second one stood against the headboard behind it, as a made bed has. */
-        ball(stitch, [x, top + 0.2, head + 0.15], 0.5, {
-          scale: [pillowWidth * 0.94, PILLOW.depth * 0.92, 0.15],
-          turn: [-0.22, 0, 0],
-        }),
-      ];
-    }),
+    /* A plump pillow under each head, and a second stood against the headboard behind it. */
+    ...pillows.flatMap(([x, z, high]) => [
+      ...pillow(white, [x, top, Math.max(z, head + 0.16 + PILLOW.depth / 2)], pillowWidth, high),
+      ...pillow(stitch, [x, top + 0.2, head + 0.17], pillowWidth * 0.94, 0.13, [
+        Math.PI / 2 - 0.24,
+        0,
+        0,
+      ]),
+    ]),
   ];
   /* The made duvet: one piece on a single, a half each side of the centre line on a double. */
   halves.forEach((node, i) => {
@@ -843,7 +867,7 @@ export function bed(o: InteriorObjectDef): Part[] {
         [x, surface + 0.012, duvetZ - duvetLength / 2 + 0.03],
         [half - 0.004, 0.06, 0.09],
         0.028,
-        named,
+        { ...named, smooth: true },
       ),
       soft(
         white,

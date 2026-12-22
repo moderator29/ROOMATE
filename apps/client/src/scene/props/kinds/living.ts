@@ -156,13 +156,6 @@ export function tv(o: InteriorObjectDef): Part[] {
         ]),
     // What the screen throws on the room in front of it.
     ...lightPool(glowOf(o), [0, -(o.elevation ?? 0) + 0.013, 0.8], 1.1),
-    // And behind it: a soft halo round the set, the light a screen spills on
-    // the wall at night. The hour dims it by day, as it does every pool.
-    ...lightPool(glowOf(o), [0, 0, 0], w * 0.95).map((halo, layer): Part => ({
-      ...halo,
-      at: [0, lift + panel / 2, -d / 2 - 0.05 - layer * 0.004],
-      turn: [Math.PI / 2, 0, 0],
-    })),
   ];
 }
 

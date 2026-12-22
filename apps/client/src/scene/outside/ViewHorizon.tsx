@@ -212,6 +212,13 @@ function paint(sky: ViewSky, glow: string, high: boolean): CanvasTexture {
  * the height that lens sees at the horizon's distance, so nothing is stretched.
  */
 const BAKED_FOV = 55;
+/**
+ * Where the horizon lies in a baked still, as a share of its height from the
+ * bottom. The lane is photographed looking 7.6 degrees down, so the horizon
+ * is above the middle; it is laid on the band's own eye line.
+ */
+const BAKED_HORIZON =
+  0.5 + Math.tan(7.6 * (Math.PI / 180)) / (2 * Math.tan((BAKED_FOV / 2) * (Math.PI / 180)));
 const BAKED_HEIGHT = 2 * RADIUS * Math.tan((BAKED_FOV / 2) * (Math.PI / 180));
 
 /**
@@ -230,7 +237,12 @@ function useBakedView(url: string | undefined): Texture | null {
       texture.wrapS = MirroredRepeatWrapping;
       /* The still fills the middle of the band; its top and bottom rows run on to the band's edges. */
       texture.repeat.set(REPEATS, HEIGHT / BAKED_HEIGHT);
-      texture.offset.set(0, (1 - HEIGHT / BAKED_HEIGHT) / 2);
+      /*
+       * Half a tile round, so the middle of the still faces north, south,
+       * east and west: unshifted, the seams between its mirrored copies lay
+       * on those bearings and every window looked at the still's edge.
+       */
+      texture.offset.set(0.5, BAKED_HORIZON - HEIGHT / BAKED_HEIGHT / 2);
       setBaked(texture);
     });
     return () => {

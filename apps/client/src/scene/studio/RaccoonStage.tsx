@@ -21,7 +21,11 @@ import { BufferAttribute, BufferGeometry, MathUtils, Mesh, type Group } from 'th
 import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import {
   DEFAULT_BUILD,
+  EXPRESSIONS,
   FACE_RIGS,
+  STAGE_GREETING,
+  STAGE_GREETING_SECONDS,
+  type Expression,
   STAGE_FACING,
   STAGE_SHOW,
   getCharacter,
@@ -183,6 +187,10 @@ function Model({
   const scene = useMemo(() => cloneSkeleton(gltf.scene), [gltf.scene]);
   const { actions } = useAnimations(gltf.animations, wrapper);
   const pose = useMemo(() => resolvePose(scene, characterId), [scene, characterId]);
+  const greeting = useMemo<Expression>(() => {
+    const wanted = STAGE_GREETING[characterId];
+    return EXPRESSIONS.find((one) => one === wanted) ?? 'wink';
+  }, [characterId]);
 
   /*
    * His face, as the flat draws it: eyes with an iris and a pupil that read
@@ -240,6 +248,8 @@ function Model({
     // The files do not honour the model contract, so the raccoon is measured
     // and seated once the mixer has posed it, exactly as the world rig does.
     if (!seated.current) {
+      // A still stage draws on demand; it keeps asking until he is seated.
+      state.invalidate();
       frames.current += 1;
       if (frames.current >= SEAT_AFTER_FRAMES) {
         const n = measureNormalisation(group, CHARACTER_HEIGHT_M);
@@ -265,7 +275,10 @@ function Model({
     applyPose(pose);
 
     if (face.current !== null && faceDriver.current !== null) {
-      faceDriver.current.update(animated ? delta : 0, null, face.current);
+      // His one reaction on being picked, then his face rests and he looks at you.
+      const sinceLanded = state.clock.elapsedTime - landedAt.current;
+      const reacting = animated && sinceLanded < STAGE_GREETING_SECONDS;
+      faceDriver.current.update(animated ? delta : 0, reacting ? greeting : null, face.current);
     }
 
     // The turntable: a slow rock between two three-quarter views, so the four

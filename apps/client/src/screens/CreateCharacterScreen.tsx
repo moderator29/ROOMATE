@@ -102,6 +102,12 @@ export function CreateCharacterScreen(): React.JSX.Element {
   );
   const [step, setStep] = useState<Step>('who');
   const [touched, setTouched] = useState(false);
+  /* A step is done once the player has been to it; the name also has to pass. */
+  const [visited, setVisited] = useState<readonly Step[]>([]);
+  const openStep = (next: Step): void => {
+    setVisited((seen) => (seen.includes(step) ? seen : [...seen, step]));
+    setStep(next);
+  };
 
   const draft = history.current;
   const { characterId, personality, build, name } = draft;
@@ -164,7 +170,7 @@ export function CreateCharacterScreen(): React.JSX.Element {
         <Choice
           key={character.id}
           label={character.name.replace(/^The /, '')}
-          picture={<Portrait characterId={character.id} size="l" label={character.name} />}
+          picture={<Portrait characterId={character.id} size="fill" label={character.name} />}
           selected={character.id === characterId}
           onClick={() => {
             change(withCharacter(draft, character.id), 'character');
@@ -335,8 +341,15 @@ export function CreateCharacterScreen(): React.JSX.Element {
             <Tabs
               label={CREATE_COPY.banner}
               value={step}
-              onChange={setStep}
-              items={STEPS.map((id) => ({ id, label: CREATE_COPY.steps[id] }))}
+              onChange={openStep}
+              items={STEPS.map((id) => ({
+                id,
+                label: CREATE_COPY.steps[id],
+                done:
+                  id !== step &&
+                  visited.includes(id) &&
+                  (id !== 'name' || displayNameError(name) === null),
+              }))}
               testId="create-steps"
             />
             <div

@@ -92,14 +92,19 @@
   margin-inline: var(--rm-gutter);
 }
 
-/* Who to be: one line of faces that slides under the thumb. */
+/*
+ * Who to be: one line of faces that slides under the thumb. Three and a half
+ * tiles show, so the half says there are more, and each lands on a snap.
+ */
 .scroller {
+  --rm-choice-w: calc((100% - var(--rm-gutter) - 3 * var(--rm-sp-2)) / 3.5);
+
   display: flex;
   gap: var(--rm-sp-2);
-  padding: var(--rm-sp-1) var(--rm-gutter);
+  padding: var(--rm-sp-2) var(--rm-gutter);
   overflow-x: auto;
   scroll-padding-inline: var(--rm-gutter);
-  scroll-snap-type: x proximity;
+  scroll-snap-type: x mandatory;
   scrollbar-width: none;
   overscroll-behavior-x: contain;
 }
@@ -186,10 +191,20 @@
     min-height: 0;
   }
 
+  /* Beside the stage the faces wrap into rows and the pane scrolls them. */
   .scroller {
+    --rm-choice-w: 92px;
+
     flex-wrap: wrap;
     max-height: 100%;
     overflow: hidden auto;
+    scroll-snap-type: none;
+  }
+
+  /* The key stays put at the foot of the pane; the rows scroll above it. */
+  .go {
+    padding-top: var(--rm-sp-3);
+    box-shadow: 0 -1px 0 var(--rm-line);
   }
 }
 
@@ -200,8 +215,9 @@
   flex-direction: column;
   gap: var(--rm-sp-8);
   min-height: 0;
-  padding: var(--rm-sp-6) var(--rm-gutter);
+  padding: var(--rm-sp-6) var(--rm-gutter) var(--rm-sp-8);
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .all .scroller {

@@ -690,7 +690,7 @@ export const SHELL_COPY = {
   'kit.button.working': 'Working',
   'kit.error.retry': 'Try again',
   'kit.price.free': 'Free',
-  'kit.tile.locked': 'Locked',
+  'kit.tabs.done': 'Done',
   'kit.tabs.main': 'Main',
   'kit.tabs.more': 'More',
   'kit.players.host': 'Host',

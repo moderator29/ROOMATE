@@ -49,6 +49,11 @@
   color: var(--rm-text);
 }
 
+.done {
+  display: inline-flex;
+  color: var(--rm-ok);
+}
+
 .tabOn::after {
   transform: scaleX(1);
 }

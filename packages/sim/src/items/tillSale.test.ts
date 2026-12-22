@@ -13,6 +13,7 @@ import {
   SHOP_ITEMS,
   VENUES,
   WORN_MODELS,
+  isReleased,
   onSale,
 } from '@roomate/content';
 import { openWallet, type WalletClock } from '../economy/wallet.js';
@@ -31,7 +32,9 @@ function rich(): Till {
 
 describe('what the till will sell', () => {
   it('sells a thing with real art', () => {
-    expect(buyOnce(rich(), { id: 'sale-0001', itemId: 'desk-lamp', count: 1 }, AT).ok).toBe(true);
+    expect(buyOnce(rich(), { id: 'sale-0001', itemId: 'laundry-basket', count: 1 }, AT).ok).toBe(
+      true,
+    );
   });
 
   it('sells food, with a model or as the one exception without', () => {
@@ -58,7 +61,7 @@ describe('what the till will sell', () => {
     for (const item of [...SHOP_ITEMS, ...CATALOGUE]) {
       const review = reviewPurchase(rich().holdings, item.id);
       expect(review.ok, item.id).toBe(onSale(item.id));
-      if (item.id in WORN_MODELS) continue;
+      if (isReleased(item.id)) continue;
       if ('wearSlot' in item && item.wearSlot !== undefined) expect(review.ok, item.id).toBe(false);
     }
   });
@@ -76,7 +79,7 @@ describe('whether a seller has anything to sell', () => {
 
   it('finds the clothing stall bare until something worn is fitted', () => {
     expect(hasStock({ kind: 'venue', id: 'clothing-stall' })).toBe(
-      Object.keys(WORN_MODELS).length > 0,
+      Object.keys(WORN_MODELS).some((id) => isReleased(id)),
     );
   });
 

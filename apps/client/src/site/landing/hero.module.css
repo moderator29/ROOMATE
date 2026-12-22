@@ -42,7 +42,12 @@
     translate: calc(var(--look-x, 0) * -14px) calc(var(--look-y, 0) * -7px);
   }
 
+  /* The cut-out lies on the very same pixels of the street, so the two move as one. */
   .front {
+    translate: calc(var(--look-x, 0) * -8px) calc(var(--look-y, 0) * -4px);
+  }
+
+  .near {
     translate: calc(var(--look-x, 0) * -30px) calc(var(--look-y, 0) * -9px);
   }
 }
@@ -72,7 +77,8 @@
 /*
  * The one picture of the street in four lights: `data-look` on the stage is
  * the hour somebody arrives at. The street takes a wash of colour, the four
- * a filter to match, and at night the lamps are lit and the type is snow.
+ * a filter to match, and at night the type is snow. A wash stands in only until
+ * that hour has a photograph of its own.
  */
 .stage:not([data-look='morning']) .street::before {
   position: absolute;
@@ -96,6 +102,10 @@
   );
 }
 
+.stage[data-look='evening'] .title {
+  color: var(--site-snow);
+}
+
 .stage[data-look='evening'] .front {
   filter: brightness(0.94) sepia(0.16);
 }
@@ -112,27 +122,6 @@
 
 .stage[data-look='night'] .front {
   filter: brightness(0.7) saturate(0.86);
-}
-
-/* Lit windows and street lamps, drawn for this picture: over the wash, so they shine. */
-.lights {
-  z-index: 2;
-}
-
-/* The air round the two lamps, at the lamps' own places in the picture. */
-.stage[data-look='night'] .sky::before {
-  --glow: color-mix(in srgb, var(--site-gold-light) 34%, transparent);
-
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(circle at 57.3% 39.2%, var(--glow), transparent 11%),
-    radial-gradient(circle at 33.6% 44.3%, var(--glow), transparent 6%);
-  content: '';
-}
-
-.stage[data-look='evening'] .lights {
-  opacity: 0.7;
 }
 
 /* ---------- The greeting ---------- */
@@ -198,7 +187,67 @@
   filter: brightness(0.62) saturate(0.8);
 }
 
+/* ---------- The drawn snow ---------- */
+
+.heap {
+  --heap-light: var(--site-snow);
+  --heap-mid: var(--site-snow-shade);
+  --heap-hollow: var(--site-noon);
+
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.heapTall {
+  display: none;
+}
+
+.heapLight {
+  stop-color: var(--heap-light);
+}
+
+.heapMid {
+  stop-color: color-mix(in srgb, var(--heap-mid) 45%, var(--heap-light));
+}
+
+.heapBehind {
+  fill: var(--heap-mid);
+}
+
+.heapHollow {
+  fill: var(--heap-hollow);
+  opacity: 0.32;
+}
+
+.stage[data-look='evening'] .heap {
+  --heap-light: var(--site-sunrise);
+  --heap-mid: var(--site-sunrise-shade);
+  --heap-hollow: var(--site-sunrise-shade);
+}
+
+.stage[data-look='night'] .heap {
+  --heap-light: var(--site-night-3);
+  --heap-mid: var(--site-evening-shade);
+  --heap-hollow: var(--site-night-1);
+}
+
+.near {
+  pointer-events: none;
+}
+
 /* ---------- The flatmates ---------- */
+
+/* The street with them in it, and their shadows: over the empty one once they have landed. */
+.landed {
+  transition: opacity 260ms var(--ease-smooth);
+}
+
+.unlanded {
+  opacity: 0;
+}
 
 /* Their picture, fetched and waiting for the pieces to land. */
 .unseen {
@@ -382,16 +431,18 @@
     clip-path: var(--cut-tall);
   }
 
+  .heapWide {
+    display: none;
+  }
+
+  .heapTall {
+    display: block;
+  }
+
   .landlord {
     bottom: 40.5%;
     left: 17.5%;
     width: 13%;
-  }
-
-  .stage[data-look='night'] .sky::before {
-    background:
-      radial-gradient(circle at 69.5% 31.9%, var(--glow), transparent 11%),
-      radial-gradient(circle at 4.5% 36.4%, var(--glow), transparent 8%);
   }
 
   .title {
@@ -426,7 +477,7 @@
 
 /*
  * Longer than the picture: it keeps its whole width, so nobody at either end
- * is cut, and the snow at its foot carries on to the bottom of the screen.
+ * is cut, and the drawn heap carries on to the bottom of the screen.
  */
 @media (max-aspect-ratio: 1/2) {
   .stage .box {
@@ -438,16 +489,6 @@
 
   .stage:not([data-look='morning']) .street::before {
     bottom: -80cqh;
-  }
-
-  .street::after {
-    position: absolute;
-    top: 74%;
-    right: 0;
-    left: 0;
-    height: 80cqh;
-    background: linear-gradient(transparent, var(--site-snow) 22cqh);
-    content: '';
   }
 }
 

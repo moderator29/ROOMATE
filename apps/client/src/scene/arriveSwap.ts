@@ -1,9 +1,9 @@
 /**
- * See-through copies worn only while the picture is being drawn.
+ * Copies that can fade, worn only while the picture is being drawn.
  *
  * A late model fades in on copies of its materials. They used to be put on
  * its meshes for the length of the fade, and anything that copied what a mesh
- * wore in that quarter of a second kept a copy with no opacity: a far level
+ * wore during the fade kept a copy with no opacity: a far level
  * made then (`perf/characterLod.ts`) was a raccoon nobody could ever see, and
  * one put to bed then got up invisible (22 December). So the copies go on as
  * the renderer starts on the scene and come off as it finishes, and nothing
@@ -19,7 +19,7 @@ export interface Swap {
   readonly opacity: readonly number[];
 }
 
-/** See-through copies of everything under `root`, worn by nothing yet. */
+/** Copies that can fade, of everything under `root`, worn by nothing yet. */
 export function seeThrough(root: Object3D): Swap[] {
   const swaps: Swap[] = [];
   root.traverse((object) => {
@@ -29,7 +29,15 @@ export function seeThrough(root: Object3D): Swap[] {
     const list = Array.isArray(original) ? original : [original];
     const clones = list.map((material) => {
       const copy = material.clone();
-      copy.transparent = true;
+      /* three leaves these behind: without them he fades in with no face and somebody else's fur. */
+      copy.onBeforeCompile = material.onBeforeCompile.bind(material);
+      copy.customProgramCacheKey = material.customProgramCacheKey.bind(material);
+      /*
+       * A raccoon is two-sided, and blended he is drawn twice, the inside of
+       * his far side showing through the near one. Speckled he is drawn once
+       * and hides what is behind him. What was see-through already stays so.
+       */
+      if (!material.transparent) copy.alphaHash = true;
       copy.opacity = 0;
       return copy;
     });
@@ -42,6 +50,14 @@ export function seeThrough(root: Object3D): Swap[] {
 export function wear(swaps: readonly Swap[]): () => void {
   const worn = swaps.filter(({ mesh, original }) => mesh.material === original);
   for (const { mesh, original, clones } of worn) {
+    /* The bed cuts off what is under the duvet with a plane it puts on the original, whenever he lies down. */
+    const list = Array.isArray(original) ? original : [original];
+    clones.forEach((clone, i) => {
+      const from = list[i];
+      if (from === undefined) return;
+      clone.clippingPlanes = from.clippingPlanes;
+      clone.clipShadows = from.clipShadows;
+    });
     mesh.material = Array.isArray(original) ? [...clones] : (clones[0] ?? original);
   }
   return () => {

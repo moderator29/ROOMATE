@@ -8,9 +8,8 @@
  *
  * It is a steering controller, not a pathfinder: the route comes from
  * `routeBetween`, the one grid search the roommates already walk on. What is
- * here is the part the roommates do inline — eat the waypoints you are past,
- * head for the next one, stop when the spot is in reach — plus the turn, and
- * a give-up test for a raccoon wedged behind the sofa.
+ * here is walking it: head for the furthest point of the route he could walk
+ * straight to, stop at the spot, turn, and give up when nothing helps.
  *
  * Pure, like everything in `packages/sim`: no clock, no randomness. Progress
  * is measured in sim minutes handed in by the caller.
@@ -26,8 +25,8 @@ import {
   type InteriorObjectDef,
 } from '@roomate/content';
 import type { MoveInput } from '../core/movement.js';
-import { clearingStep, type Obstacles } from '../world/collision.js';
-import { routeBetween, WAYPOINT_REACH, type Point } from '../ai/navigate.js';
+import { clearLine, clearingStep, isWalkable, type Obstacles } from '../world/collision.js';
+import { routeBetween, type Point } from '../ai/navigate.js';
 import { interactionsForKind } from './catalogue.js';
 import { interactSpot } from './interact.js';
 
@@ -39,7 +38,7 @@ export interface ApproachState {
   readonly spot: Point;
   /** What he has to be looking at once he is there. */
   readonly aim: Point;
-  /** Waypoints still to walk through. The spot itself is not in here. */
+  /** The corners still to walk round. The spot itself is not in here. */
   readonly path: readonly Point[];
   readonly phase: ApproachPhase;
   /** Where he was when the walk was last stepped, to see whether he moved. */
@@ -106,15 +105,59 @@ export function planApproach(
   };
 }
 
-/** Drops every waypoint the raccoon is already standing on top of. */
-function trimPath(path: readonly Point[], actor: ApproachActor): readonly Point[] {
-  let index = 0;
-  while (index < path.length) {
-    const next = path[index];
-    if (next === undefined || distance(next, actor) > WAYPOINT_REACH) break;
-    index += 1;
+/**
+ * How many corners of the route he is done with: he heads for the furthest
+ * one he could walk straight to from here. A corner is never crossed off just
+ * for being near. Crossed off from half a metre away, it left him steering
+ * for the next one through the wall between them, and that is where he stood
+ * until the walk gave up: the wall end by the fridge, the bathroom door.
+ */
+function cornersDone(approach: ApproachState, actor: ApproachActor, obstacles: Obstacles): number {
+  const ahead = [...approach.path, approach.spot];
+  for (const room of [APPROACH.cornerRoomMetres, 0]) {
+    for (let i = ahead.length - 1; i > 0; i -= 1) {
+      const point = ahead[i];
+      if (point !== undefined && clearLine(actor, point, MOVEMENT.radius + room, obstacles)) {
+        return i;
+      }
+    }
   }
-  return index === 0 ? path : path.slice(index);
+  const [next] = approach.path;
+  return next !== undefined && distance(next, actor) < APPROACH.cornerReachMetres ? 1 : 0;
+}
+
+/**
+ * The way to push, leant off whatever he is brushing past, so he rounds a
+ * corner instead of catching on it. Between two things the leans cancel out.
+ */
+function roundCorners(heading: Point, actor: ApproachActor, obstacles: Obstacles): Point {
+  const length = distance(heading, actor) || 1;
+  let x = (heading.x - actor.x) / length;
+  let z = (heading.z - actor.z) / length;
+  const range = MOVEMENT.radius + APPROACH.cornerRoomMetres;
+  for (const box of obstacles.boxes) {
+    const awayX = actor.x - Math.min(Math.max(actor.x, box.minX), box.maxX);
+    const awayZ = actor.z - Math.min(Math.max(actor.z, box.minZ), box.maxZ);
+    const gap = Math.hypot(awayX, awayZ);
+    if (gap >= range || gap === 0) continue;
+    const lean = Math.min(1, (range - gap) / APPROACH.cornerRoomMetres) * APPROACH.cornerLean;
+    x += (awayX / gap) * lean;
+    z += (awayZ / gap) * lean;
+  }
+  const pushed = Math.hypot(x, z) || 1;
+  return { x: x / pushed, z: z / pushed };
+}
+
+/**
+ * True when he has walked as close as the furniture lets him: on the spot,
+ * or, when the spot itself is not floor, in reach of it at the route's end.
+ */
+function atTheSpot(approach: ApproachState, actor: ApproachActor, obstacles: Obstacles): boolean {
+  const toSpot = distance(approach.spot, actor);
+  if (toSpot <= APPROACH.arriveMetres) return true;
+  if (toSpot > INTERACT.reachMetres) return false;
+  if (isWalkable(approach.spot.x, approach.spot.z, MOVEMENT.radius, obstacles)) return false;
+  return approach.path.length === 0;
 }
 
 /**
@@ -122,16 +165,12 @@ function trimPath(path: readonly Point[], actor: ApproachActor): readonly Point[
  * arrives at the sink rather than skidding into it. A jog while there is
  * real distance left to cover.
  */
-function walkTowards(heading: Point, actor: ApproachActor, toSpot: number): MoveInput {
-  const dx = heading.x - actor.x;
-  const dz = heading.z - actor.z;
-  const length = Math.hypot(dx, dz) || 1;
-  const tilt = Math.min(1, Math.max(APPROACH.easeFloor, toSpot / APPROACH.easeMetres));
-  return {
-    x: (dx / length) * tilt,
-    z: (dz / length) * tilt,
-    run: toSpot > APPROACH.runBeyondMetres,
-  };
+function walkTowards(way: Point, actor: ApproachActor, toSpot: number): MoveInput {
+  const ease = Math.min(1, Math.max(APPROACH.easeFloor, toSpot / APPROACH.easeMetres));
+  /* He travels the way he faces, so at full pace a sharp corner is a wide arc into the wall. */
+  const ahead = Math.sin(actor.facing) * way.x + Math.cos(actor.facing) * way.z;
+  const tilt = ease * Math.max(APPROACH.cornerFloor, ahead);
+  return { x: way.x * tilt, z: way.z * tilt, run: toSpot > APPROACH.runBeyondMetres };
 }
 
 /**
@@ -158,28 +197,24 @@ export function facingTarget(approach: ApproachState, actor: ApproachActor): boo
 }
 
 /**
- * One step of the walk.
- *
- * `obstacles` is optional only so the unit tests that drive the controller
- * without a flat still compile; with it, a raccoon that has wedged itself in
- * the inside corner of a chair steps out instead of standing there until the
- * walk times out.
+ * One step of the walk. `elapsedMinutes` is time he was really being walked:
+ * nothing while a scene holds him, and never more than the mover itself was
+ * stepped by, or a slow machine gives up on a walk that is going well.
  */
 export function stepApproach(
   approach: ApproachState,
   actor: ApproachActor,
   elapsedMinutes: number,
-  obstacles?: Obstacles,
+  obstacles: Obstacles,
 ): ApproachStep {
-  const path = trimPath(approach.path, actor);
   const toSpot = distance(approach.spot, actor);
 
-  // In reach with nothing left to walk: turn to face it, then go.
-  if (path.length === 0 && toSpot <= INTERACT.reachMetres) {
+  // As close as he gets: turn to face it, then go.
+  if (approach.phase === 'turning' || atTheSpot(approach, actor, obstacles)) {
     if (facingTarget(approach, actor)) return { kind: 'arrived' };
     return {
       kind: 'moving',
-      approach: { ...approach, path, phase: 'turning', was: { x: actor.x, z: actor.z } },
+      approach: { ...approach, phase: 'turning', was: { x: actor.x, z: actor.z } },
       intent: turnTowards(approach.aim, actor),
     };
   }
@@ -201,8 +236,7 @@ export function stepApproach(
   const walkedMinutes = approach.walkedMinutes + elapsedMinutes;
   if (stalledMinutes > APPROACH.giveUpMinutes) return { kind: 'stuck' };
   if (walkedMinutes > APPROACH.maxWalkMinutes) return { kind: 'stuck' };
-
-  const heading = path[0] ?? approach.spot;
+  const path = approach.path.slice(cornersDone(approach, actor, obstacles));
   const next: ApproachState = {
     ...approach,
     path,
@@ -213,11 +247,22 @@ export function stepApproach(
     walkedMinutes,
   };
   // Getting nowhere: step towards open floor rather than on into the corner.
-  if (!moving && stalledMinutes > APPROACH.unwedgeMinutes && obstacles !== undefined) {
+  if (!moving && stalledMinutes > APPROACH.unwedgeMinutes) {
     const out = clearingStep({ x: actor.x, z: actor.z }, MOVEMENT.radius, obstacles);
     if (out !== null) return { kind: 'moving', approach: next, intent: { ...out, run: false } };
   }
-  return { kind: 'moving', approach: next, intent: walkTowards(heading, actor, toSpot) };
+  const way = roundCorners(path[0] ?? approach.spot, actor, obstacles);
+  const intent = walkTowards(way, actor, toSpot);
+  // The mover refuses a step that does not fit: in a tight gap, take small ones.
+  if (moving || stalledMinutes < APPROACH.creepAfterMinutes) {
+    return { kind: 'moving', approach: next, intent };
+  }
+  const { creepTilt } = APPROACH;
+  return {
+    kind: 'moving',
+    approach: next,
+    intent: { x: way.x * creepTilt, z: way.z * creepTilt, run: false },
+  };
 }
 
 /**

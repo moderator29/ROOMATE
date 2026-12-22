@@ -4,35 +4,12 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { MARKET_ROW, MARKET_ROW_MARKET, PAVEMENT_ROOM, RACCOON_WIDTH_M } from '@roomate/content';
-import {
-  createClock,
-  createCrowd,
-  signalSeconds,
-  stepCrowd,
-  tickClock,
-  type CrowdPerson,
-} from '@roomate/sim';
-import { crowdGroundFor } from '@roomate/world';
-import { MARKET_ROW_LAYOUT } from '../marketRowLayout.ts';
-import { marketRowFrontage } from '../marketRowSolid.ts';
-import { districtRoads } from '../road/districtRoads.ts';
-import { pedCrossings } from '../road/pedCrossings.ts';
-import { createClearLane } from './clearLane.ts';
-import { createCounterQueue } from './counterQueue.ts';
-import { createPassers } from './passers.ts';
+import { PAVEMENT_ROOM, RACCOON_WIDTH_M } from '@roomate/content';
+import type { CrowdPerson } from '@roomate/sim';
 import { clearWidth } from './pavementLane.ts';
-import { createSnowCrew } from './snowCrew.ts';
-import { pavementNow, streetWallPlaces } from './streetWallPlaces.ts';
+import { pavement, places, streetAt } from './streetPeople.testkit.ts';
 
-const crossings = pedCrossings(districtRoads(MARKET_ROW_LAYOUT));
-const ground = {
-  ...crowdGroundFor(MARKET_ROW_LAYOUT, MARKET_ROW_MARKET),
-  crossings: crossings.filter(({ nodeId }) => nodeId === null),
-};
-const putOut = marketRowFrontage().blocks;
-const { slices, things, blocks } = pavementNow(MARKET_ROW_LAYOUT, ground, putOut);
-const places = streetWallPlaces(MARKET_ROW_LAYOUT, ground, crossings, putOut);
+const { slices, things, blocks } = pavement;
 
 /**
  * What this check really accepts, metres: 1.42. The lane is 1.48, and the
@@ -53,57 +30,6 @@ function narrow(people: readonly CrowdPerson[]): string[] {
         .map((p) => `${p.id} ${p.activity} ${p.reason} (${p.x.toFixed(1)}, ${p.z.toFixed(1)})`);
       return `${wide.toFixed(2)} at ${slice.x.toFixed(1)}, ${slice.z.toFixed(1)} by ${by.join(', ')}`;
     });
-}
-
-/** Everybody the street draws round `viewer`, half a minute after `hour`. */
-function streetAt(hour: number, viewer: { readonly x: number; readonly z: number }): CrowdPerson[] {
-  const seed = MARKET_ROW.seed;
-  const crew = createSnowCrew(seed, ground);
-  const queue = createCounterQueue(
-    seed,
-    ground,
-    new Map(
-      MARKET_ROW_LAYOUT.buildings.flatMap((b): [string, string][] =>
-        b.place === null ? [] : [[`door-${b.id}`, b.place]],
-      ),
-    ),
-  );
-  const passers = createPassers(seed, ground, crossings);
-  const lane = createClearLane(places);
-  let clock = createClock(3, hour);
-  let state = createCrowd(seed, ground, clock);
-  const all: CrowdPerson[] = [];
-  const near: CrowdPerson[] = [];
-  const dt = 1 / 15;
-  for (let t = 0; t < 30; t += dt) {
-    const previousClock = clock;
-    clock = tickClock(clock, dt);
-    const { state: next, snapshot } = stepCrowd(state, {
-      clock,
-      previousClock,
-      viewer,
-      dtSeconds: dt,
-    });
-    state = next;
-    passers.step({
-      dt,
-      hour,
-      viewer,
-      vehicles: [],
-      cast: [],
-      weather: snapshot.weather,
-      snow: true,
-      signalClock: signalSeconds(clock.day, clock.minuteOfDay),
-    });
-    all.length = 0;
-    all.push(...snapshot.people, ...passers.people);
-    crew.near(viewer, near);
-    all.push(...near);
-    queue.near({ viewer, hour, density: snapshot.weather.density }, near);
-    all.push(...near);
-    lane.step(all, dt);
-  }
-  return all;
 }
 
 describe('the clear lane', () => {

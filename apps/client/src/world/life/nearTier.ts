@@ -27,6 +27,16 @@ export interface Seen {
   readonly d: number;
 }
 
+/**
+ * Who may ask for a full model: everybody on the player's own storey, and
+ * from another only somebody the far copy cannot stand in for, inside
+ * `closeM` of the lens. Shoppers a floor down the atrium held three of the
+ * mall's eight while people on his own floor went without (22 December).
+ */
+export function mayBeNear(sameStorey: boolean, fromLensM: number, closeM: number): boolean {
+  return sameStorey || fromLensM < closeM;
+}
+
 /** The new holder of each slot, or null; `held` is last frame's. */
 export function chooseNear(
   held: readonly (string | null)[],

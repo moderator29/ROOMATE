@@ -72,7 +72,7 @@ import type { RideLink } from './rideLink.ts';
 import { castAvoiding, farUrl, hashUnit, modelIndex, nearUrl } from './crowdCasting.ts';
 import { usePlayerFirst } from '../../perf/playerFirst.ts';
 import { CrowdNear, type NearCrowd, type NearSlot } from './CrowdNear.tsx';
-import { chooseNear, type NearBands } from './nearTier.ts';
+import { chooseNear, mayBeNear, type NearBands } from './nearTier.ts';
 import { perfStats } from '../../perf/stats.ts';
 import { useProfile } from '../../state/profile.ts';
 import { useGraphicsTier } from '../../render/graphicsTier.ts';
@@ -516,7 +516,15 @@ function CrowdDrawn({
     const byId = new Map(visible.map((entry) => [entry.person.id, entry]));
     const holders = chooseNear(
       near.slots.map((slot) => slot?.id ?? null),
-      visible.map(({ person, fromLens }) => ({ id: person.id, d: fromLens })),
+      visible
+        .filter(({ person, fromLens }) =>
+          mayBeNear(
+            floorGap(person, viewer) <= STOREY_GAP_M,
+            fromLens,
+            CROWD_LOD.farFromLens.backM,
+          ),
+        )
+        .map(({ person, fromLens }) => ({ id: person.id, d: fromLens })),
       useRelief.getState().strained ? STRAINED_BANDS : NEAR_BANDS,
     );
     /* All taken: his model is fetched now, so that he has it the moment one is free. */

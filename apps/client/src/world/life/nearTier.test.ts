@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CROWD_LOD } from '@roomate/content';
-import { chooseNear } from './nearTier.ts';
+import { chooseNear, mayBeNear } from './nearTier.ts';
 
 const bands = {
   radius: CROWD_LOD.nearRadiusMetres,
@@ -67,5 +67,16 @@ describe('the near tier', () => {
       { id: 'b', d: bands.radius + 1 },
     ];
     expect(chooseNear(held, seen, bands)).toEqual([null]);
+  });
+});
+
+describe('who may have a full model', () => {
+  it('is anybody on his own floor, however far', () => {
+    expect(mayBeNear(true, 21, 8)).toBe(true);
+  });
+
+  it('is nobody on another floor, but for one so close that no far copy may be drawn', () => {
+    expect(mayBeNear(false, 10.5, 8)).toBe(false);
+    expect(mayBeNear(false, 5, 8)).toBe(true);
   });
 });

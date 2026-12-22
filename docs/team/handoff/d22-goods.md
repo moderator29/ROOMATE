@@ -2,18 +2,13 @@
 
 311 goods are built in code; 308 are fit to sell. Every one has been looked at in the game's own renderer at 390x844, near and in its light model. Pictures: `docs/screens/d22-goods/`.
 
-## The final round, for whoever takes this lane over
+## The final round, 22 December, evening: done
 
-You need nothing but this branch. Do it in this order.
-
-1. **Merge the base** that carries load's door fix (7969b0d4f in the coordinator's tree; `git log -S"fillingComing" -- apps/client/src/perf/worldLoad.ts` must find it). Expect conflicts in `docs/DECISIONS.md` and `docs/IDEAS.md` only: keep both sides. For anything under `apps/client/src/perf`, the base wins: this lane changes nothing there.
-2. **Make the switch:** `git apply docs/team/handoff/d22-goods-switch.patch`. Today the goods are announced with `PlaceComing`, so they count as the place itself, and after load's fix a lost download would keep a player outside. The patch adds `scene/props/GoodsComing.tsx` (`fillingComing()`), uses it in `Prop.tsx`, and brings four tests: goods fill the place and are not the place; they landed; they were lost; he left first. All four pass against load's 3153732cf. Then delete the patch file.
-3. **Check that exact commit,** each its own call: `/home/user/lanes/heavy.sh pnpm exec tsc --build`, then `pnpm lint` (`NODE_OPTIONS=--max-old-space-size=6144`: it dies at 4 GB), `pnpm test`, `pnpm build:client`.
-4. **First load** (render lock): `pnpm perf:first-load`. It must pass 8 MB (6.52 on e314589f8) and `docs/perf/first-load.json` must not name a `ShopGoods` chunk of the goods' own. Then `git checkout docs/perf`.
-5. **Shaders:** `pnpm perf:shaders --build --dist <folder>` through heavy.sh, then `pnpm perf:shaders --dist <folder>` under the render lock. The base stood at 123 of 127. This lane adds no material.
-6. **The door, three ways.** `git apply docs/team/handoff/d22-goods-green-crate.patch`; in `packages/content/src/city/grocer.ts` stand him at the mat for the picture (the counter's `interactAt` to `{ x: 5.2, z: 8.3, facing: 20 }`); start a fresh server; then `tools/goods/door.ts` with `late`, `never` and `fail` (its header has the command; one hold each). Wanted: `late` opens within a few seconds on bare shelves and the goods ease in; `never` and `fail` open on bare shelves and he can walk; none says STILL SHUT. `door.ts` is a tidied copy of the script used here and has not itself been run. Put `grocer.ts` back.
-7. **Film the shelf life** in that same shop, with at most two bays so that they are near: the price card on `general` swings when he walks past within 1.1 m, the fly on `home` circles the fruit bowl every 6.5 s. Nobody has seen either move. Both must be still with reduced motion on.
-8. **Hand the hash to commerce and places**, with the two install patches (the Green Crate, the mall's windows).
+- The base is merged and the goods **fill** the shop (`scene/props/GoodsComing.tsx`, `fillingComing`): a lost download opens the door on bare shelves. The switch patch is in the tree, so its file is gone.
+- Whole-repo typecheck and lint clean, 12,848 tests, production build. First load 6.29 MB of 8. Shaders 127 of 127, the same as the base before goods.
+- **The door**, in the Green Crate with the island patch on and him at the mat, one run each on a machine without a graphics card: nothing held back, open at 17.4 s; goods 9 s late, 18.3 s; goods held until after the door, 18.9 s; goods refused, 18.0 s. Late goods hold the door about a second. He stands there and is seen in all four; late goods appear on the shelves by themselves. Pictures: `docs/screens/d22-goods/door-*.jpg`.
+- These runs found that the player himself was missing after a slow door, in any place: mended in `scene/normaliseCharacter.ts` and `scene/firstPlaced.ts`.
+- **Still to do:** film the shelf life (`general`'s card when he passes within 1.1 m, `home`'s fly every 6.5 s), both still with reduced motion.
 
 After that, in this order: the windows seen in the mall; session D's eight foods (below); toy and sport bays.
 

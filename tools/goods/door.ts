@@ -4,10 +4,10 @@
  *   flock -w 5400 /tmp/roomate-render.lock timeout -k 5 170 \
  *     pnpm exec tsx tools/goods/door.ts http://localhost:5199 <out-dir> late
  *
- * `late` holds the goods' code back 9 s, `never` until after the door has
+ * `plain` holds nothing back, `late` holds the goods' code back 9 s, `never` until after the door has
  * opened, `fail` refuses it. Prints when each thing happened and saves what
  * he saw as the door opened and in the seconds after. The Green Crate has to
- * have bays in it (`docs/team/handoff/d22-goods-green-crate.patch`).
+ * have bays in it, and he has to be seen in every picture (`docs/team/handoff/d22-goods-green-crate.patch`).
  */
 
 import { mkdirSync } from 'node:fs';
@@ -15,8 +15,12 @@ import { join } from 'node:path';
 import { launch, seedScript } from '../perf/browser.ts';
 
 const [base, out, mode] = process.argv.slice(2);
-if (base === undefined || out === undefined || !['late', 'never', 'fail'].includes(mode ?? '')) {
-  throw new Error('usage: door.ts <base-url> <out-dir> late|never|fail');
+if (
+  base === undefined ||
+  out === undefined ||
+  !['plain', 'late', 'never', 'fail'].includes(mode ?? '')
+) {
+  throw new Error('usage: door.ts <base-url> <out-dir> plain|late|never|fail');
 }
 mkdirSync(out, { recursive: true });
 
@@ -28,7 +32,7 @@ const say = (what: string): void => {
 const browser = await launch();
 try {
   const context = await browser.newContext({
-    viewport: { width: 195, height: 422 },
+    viewport: { width: 390, height: 844 },
     hasTouch: true,
     isMobile: true,
     deviceScaleFactor: 1,
@@ -44,6 +48,7 @@ try {
   await page.route('**/goods/ShopGoods.tsx*', async (route) => {
     say('goods asked for');
     if (mode === 'fail') return route.abort();
+    if (mode === 'plain') return route.continue();
     await (mode === 'late' ? new Promise((done) => setTimeout(done, 9_000)) : gate);
     say('goods served');
     return route.continue();

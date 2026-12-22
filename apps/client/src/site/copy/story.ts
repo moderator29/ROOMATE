@@ -208,7 +208,7 @@ export const NEWS = {
       date: '21 December 2026',
       dateTime: '2026-12-21',
       title: 'Hold your phone however you like',
-      body: 'The game now plays upright. Turn the phone sideways if you want more city.',
+      body: 'The game now plays upright, the way a phone is held. Sideways still works.',
       image: '/media/landing/news-upright.webp',
       tall: '/media/landing/news-upright-tall.webp',
     },

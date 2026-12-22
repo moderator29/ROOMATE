@@ -126,6 +126,7 @@ const DOOR_MS = 4_000;
 function useDoorHeld(): { current: (() => void) | null } {
   const settled = useRef<(() => void) | null>(null);
   useLayoutEffect(() => {
+    if (!CROWD_LOD.farFromLens.on) return;
     const item = 'crowd: beside the lens';
     DefaultLoadingManager.itemStart(item);
     const done = (): void => {
@@ -168,7 +169,8 @@ const NEAR_BANDS: NearBands = {
   radius: CROWD_LOD.nearRadiusMetres,
   release: CROWD_LOD.nearReleaseMetres,
   swapMargin: CROWD_LOD.nearSwapMarginMetres,
-  close: CROWD_LOD.farFromLens.leaveM,
+  /* With the rule off nobody is too close, and every swap takes the one margin. */
+  close: CROWD_LOD.farFromLens.on ? CROWD_LOD.farFromLens.leaveM : 0,
   closeMargin: CROWD_LOD.nearSwapCloseMetres,
 };
 const STRAINED_BANDS: NearBands = { ...NEAR_BANDS, ...STRAINED_CROWD_NEAR };
@@ -518,6 +520,7 @@ function CrowdDrawn({
     );
     /* All taken: his model is fetched now, so that he has it the moment one is free. */
     for (const { info, fromLens } of visible) {
+      if (!CROWD_LOD.farFromLens.on) break;
       if (fromLens > CROWD_LOD.nearFetchMetres || fetched.current.has(info.model)) continue;
       fetched.current.add(info.model);
       useGLTF.preload(nearUrl(info.model));
@@ -640,7 +643,10 @@ function CrowdDrawn({
         s.scale.set(height * girth, height * breath, height * girth);
         s.matrix.compose(s.position, s.rotation, s.scale);
         const w = packed(blend, info.solid);
-        if (liteMesh !== null && liteData !== null && fromLens >= liteFrom) {
+        const away = CROWD_LOD.farFromLens.on
+          ? fromLens
+          : Math.hypot(info.at.x - s.lens.x, info.at.z - s.lens.z);
+        if (liteMesh !== null && liteData !== null && away >= liteFrom) {
           liteMesh.setMatrixAt(liteCount, s.matrix);
           liteMesh.setColorAt(liteCount, s.colour);
           liteData.set([m, a, b, w], liteCount * 4);

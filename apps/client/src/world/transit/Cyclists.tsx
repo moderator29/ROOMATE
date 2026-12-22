@@ -317,9 +317,9 @@ export function Cyclists({
       scratch.reach.center.set(pose.x, 0, pose.z);
       if (!scratch.frustum.intersectsSphere(scratch.reach)) continue;
       /* The rider is always the far copy, so beside the lens neither he nor his bike is drawn. */
-      const { neverM, leaveM } = CROWD_LOD.farFromLens;
+      const { on, neverM, leaveM } = CROWD_LOD.farFromLens;
       const fromLens = camera.position.distanceTo(scratch.reach.center);
-      bike.out = fromLens < (bike.out ? leaveM : neverM);
+      bike.out = on && fromLens < (bike.out ? leaveM : neverM);
       if (bike.out) continue;
 
       const base = baseOf(pose.x, pose.z, pose.facing, leg, scratch.base);

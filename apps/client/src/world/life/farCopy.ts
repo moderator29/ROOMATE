@@ -13,12 +13,13 @@
 import type { Camera, Object3D, Vector3 } from 'three';
 import { CROWD_LOD } from '@roomate/content';
 
-/** Where the lens is, in `space`'s own metres. */
+/** Where the lens is, in `space`'s own metres; with the rule off, in the world's, as it was. */
 export function lensIn(camera: Camera, space: Object3D, out: Vector3): Vector3 {
+  if (!on) return out.copy(camera.position);
   return space.worldToLocal(out.setFromMatrixPosition(camera.matrixWorld));
 }
 
-const { neverM, leaveM, backM, fadeS } = CROWD_LOD.farFromLens;
+const { on, neverM, leaveM, backM, fadeS } = CROWD_LOD.farFromLens;
 
 /**
  * How solid the far copy is, 0 to 1, eased from last frame's `was`. It goes
@@ -27,6 +28,7 @@ const { neverM, leaveM, backM, fadeS } = CROWD_LOD.farFromLens;
  * comes up from nothing, so a crowd that is late is never there all at once.
  */
 export function farSolid(was: number | undefined, fromLensM: number, delta: number): number {
+  if (!on) return 1;
   if (fromLensM < neverM) return 0;
   const from = was ?? 0;
   const between = was === undefined || was >= 0.5 ? 1 : 0;

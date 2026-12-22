@@ -1603,7 +1603,14 @@ export const CROWD_LOD = {
    * Somebody nearer than that with no full model is left out: one figure
    * fewer is better than a broken one beside the lens (22 December).
    */
-  farFromLens: { neverM: 6, leaveM: 7, backM: 8, fadeS: 0.25 },
+  farFromLens: {
+    /** Off, the crowd is given out and drawn as it was before this rule. */
+    on: true as boolean,
+    neverM: 6,
+    leaveM: 7,
+    backM: 8,
+    fadeS: 0.25,
+  },
   /** The near copy's texture is cut to this on load; the files are 1024. */
   nearTexturePx: 512,
   /** Frames in the far walk flipbook. Blended in pairs, so eight is smooth. */

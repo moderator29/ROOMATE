@@ -195,6 +195,29 @@ for (const size of sizeList.split(',')) {
   );
   const entry =
     elsewhere === undefined || elsewhere === '' ? '' : `&at=place:${encodeURIComponent(elsewhere)}`;
+  if (process.env['SHOOT_ARRIVE'] === '1') {
+    /* Every change of cover and of the look, with the frame and the time it happened. */
+    await page.addInitScript(() => {
+      const host = window as unknown as {
+        __arriveLog: string[];
+        __roomatePerf?: { frames: number; arrivalLook: number };
+      };
+      host.__arriveLog = [];
+      let last = '';
+      const watch = (): void => {
+        const perf = host.__roomatePerf;
+        const state = `reveal ${document.querySelector('[data-testid="game-reveal"]')?.getAttribute('data-phase') ?? 'gone'}, curtain ${document.querySelector('[data-testid="flat-curtain"]') === null ? 'gone' : 'up'}, look ${perf === undefined ? 'none' : perf.arrivalLook.toFixed(2)}`;
+        if (state !== last) {
+          last = state;
+          host.__arriveLog.push(
+            `${Math.round(performance.now())} ms, frame ${String(perf?.frames ?? 0)}: ${state}`,
+          );
+        }
+        window.requestAnimationFrame(watch);
+      };
+      window.requestAnimationFrame(watch);
+    });
+  }
   /* Measured stills leave the first look out (`arrive=0`); `SHOOT_ARRIVE` is the take of it. */
   const firstLook = process.env['SHOOT_ARRIVE'] === '1' ? '' : '&arrive=0';
   await page.goto(`${base}/?debug=1${entry}${firstLook}${process.env['SHOOT_QUERY'] ?? ''}#play`);
@@ -258,6 +281,10 @@ for (const size of sizeList.split(',')) {
     );
     await afterFrames(page, 6);
     await look('3-after-walking');
+    const log = await page.evaluate(
+      () => (window as unknown as { __arriveLog: string[] }).__arriveLog,
+    );
+    console.log(log.join('\n'));
     await context.close();
     continue;
   }

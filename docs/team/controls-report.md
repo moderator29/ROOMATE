@@ -115,7 +115,34 @@ Known and not fixed:
 - **Seated on the sofa he is seen from behind, through it.** The right fix is an action framing that turns the lens to the front of the piece, which needs the indoor turn to go further than 70 degrees each way. Now that walls fade from any side that may be possible; not tried.
 - Furniture built from code parts and merged cannot be cleared one piece at a time. A tall one in the way is cut by the tube as before.
 - `tests/e2e/camera.spec.ts` has not been run against the new rest rule.
-- The wide holds (844x390, tablets on their side, 1440x900) are reframed in data and held by a unit test of his share, but not yet shot.
+
+## His size on screen is one number (22 December, latest ruling)
+
+The founder still read him as big. The rest framing is now a share of the screen's height, and the arm is worked out from it (`armForShare` in `scene/cameraFraming.ts`), so nothing about a room's size is in the rig.
+
+- `CAMERA_SUBJECT` in `packages/content/src/camera.ts`: `presets { roomInView: 0.2, closer: 0.25 }`, `rest: 'roomInView'`, pinch from 0.16 to 0.30, kept between sessions. Changing the default is that one word.
+- Upright, 18 degrees down, 70 degree lens: 20 percent is a 4.58 m arm, 25 percent is 3.67 m. The only clamp is the room's own ceiling.
+
+Measured by the outline of his posed vertices (`tools/dev/shoot-camera.ts`, build 0d5b181f3, 390x844, he is placed at each spot, software renderer). Sheet: `docs/screens/t22-controls/pair-20-vs-25-390x844.jpg`; tables in `docs/screens/t22-controls/measured/w20-*.json` and `w25-*.json`.
+
+| Place     | 20 percent preset | 25 percent preset |
+| --------- | ----------------- | ----------------- |
+| Hall      | 20.0% (169 px)    | 25.2% (213 px)    |
+| Living A  | 22.2% (187 px)    | 27.1% (229 px)    |
+| Living B  | 21.3% (180 px)    | 28.2% (238 px)    |
+| Kitchen   | 21.8% (184 px)    | 27.6% (233 px)    |
+| Bathroom  | 22.2% (187 px)    | 28.1% (237 px)    |
+| Bedroom A | 20.0% (169 px)    | 25.9% (219 px)    |
+| Bedside   | 20.3% (171 px)    | 24.6% (208 px)    |
+| Bedroom C | 21.3% (180 px)    | 27.6% (233 px)    |
+
+He is whole in all sixteen. The preset is exact where he stands on the aim; he reads up to 2 points over at 20 and 3 over at 25 where the room frame slides him lower in the picture, nearer the lens. At 20 percent his feet are at 501 to 537 px and the controls' top is at 730 px.
+
+Seen in the sheet and not fixed, because this flat is being replaced: dark faces of the kitchen run fill the lower left of both kitchen frames; the shower screen stands ghosted over him in the bathroom; a choice card covers the lower half of the 20 percent kitchen frame (the still was taken with a scene up).
+
+### The first look on arrival
+
+On arriving, the lens stands a quarter to his front, holds two seconds and eases round behind him; walking ends it at once (`scene/camera/arrival.ts`, `CAMERA_ARRIVAL`). World's first-frame shots showed the two seconds were spent before anyone could see him. Two causes, both mine: the clock ran from the first frame his body was live, and the frames just after a room appears are long ones. The clock now counts only while the loading card and the curtain are off and he is drawn, and a frame counts for at most 100 ms. `arrival.test.ts` holds both.
 
 ## Camera, first look (before any camera change)
 

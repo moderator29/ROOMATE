@@ -148,10 +148,9 @@ export function Characters(): React.JSX.Element {
                       <img
                         src={CAST_CUT(one.id)}
                         alt=""
-                        width={768}
-                        height={1114}
                         loading="lazy"
                         decoding="async"
+                        draggable={false}
                         className={styles.cut}
                       />
                     </span>
@@ -160,9 +159,9 @@ export function Characters(): React.JSX.Element {
                         <img
                           src={CAST_CUT(one.id, act.second)}
                           alt=""
-                          width={768}
-                          height={1114}
+                          loading="lazy"
                           decoding="async"
+                          draggable={false}
                           className={styles.cut}
                         />
                       </span>

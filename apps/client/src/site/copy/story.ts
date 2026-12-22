@@ -269,6 +269,8 @@ export const EARLY = {
 export const FAQ_BLOCK = {
   title: 'Questions people ask at 3am',
   all: 'Read every answer',
+  /** Behind one of the four doors, for whoever opens them all. */
+  bowl: { on: 'friends', label: 'A bowl of cereal', says: 'I was only keeping it cold.' },
 } as const;
 
 export const FINAL = {

@@ -22,8 +22,22 @@
   opacity: 0.88;
 }
 
+/* The first second after a dark hall: everything is too bright. */
+.glare {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% 46%,
+    var(--site-pearl-light),
+    var(--site-sunrise) 62%,
+    var(--site-sunrise-shade)
+  );
+  pointer-events: none;
+}
+
 /* The dock has its whole height here, so the words stand above it. */
 .stage .words {
+  will-change: transform, opacity;
   bottom: var(--site-dock);
 }
 
@@ -245,7 +259,8 @@
   }
 
   .left,
-  .right {
+  .right,
+  .glare {
     display: none;
   }
 }

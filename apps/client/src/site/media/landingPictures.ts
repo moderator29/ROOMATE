@@ -16,10 +16,13 @@ const both = (name: string): TwoWays => ({
 });
 
 /**
- * The hero is one render in two pixel-aligned files: everything, and the
- * flatmates alone. The headline is set between them.
+ * The hero is one street in two pixel-aligned files: nobody in it, and the
+ * four alone with their shadows. The headline is set between them.
  */
-export const HERO_SCENE = both('hero');
+export const HERO_SCENE: TwoWays = {
+  wide: `${AT}/hero-wide-empty.webp`,
+  tall: `${AT}/hero-tall-empty.webp`,
+};
 export const HERO_CAST: TwoWays = {
   wide: `${AT}/hero-wide-cast.webp`,
   tall: `${AT}/hero-tall-cast.webp`,
@@ -61,9 +64,9 @@ export const FLAT_FIRST = { wide: [52, 45], tall: [46, 52] } as const;
 /** The fifth of the rent: an outline of a raccoon, until somebody moves in. */
 export const YOU = `${AT}/you.webp`;
 
-/** Full-length flatmates on nothing, for the rent. */
-export const CUTOUT = (id: string): string => `/assets/portraits/${id}-body.png`;
+/** The breakfast somebody ate. */
+export const BOWL = `${AT}/bowl.webp`;
 
 /** Any of the cast at full height, cut out of the game; `second` is the pose they jump into. */
 export const CAST_CUT = (id: string, second = false): string =>
-  `/media/landing/cast/${id}${second ? '-poked' : ''}.webp`;
+  `${AT}/cast/${id}${second ? '-poked' : ''}.webp`;

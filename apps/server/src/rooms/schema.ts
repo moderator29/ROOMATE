@@ -131,6 +131,8 @@ export class FlatmateState extends Schema {
   @type('uint8') seat = 0;
   /** The room's sim minute this leg or this use began. */
   @type('number') since = 0;
+  /** A comedy bit is directing them: the stage's directions move the body, not these fields. */
+  @type('boolean') staged = false;
 }
 
 /** One raccoon who lives in the flat, as everybody in it reads them. */

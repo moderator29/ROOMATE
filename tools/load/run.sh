@@ -6,6 +6,9 @@
 # Run it through tools/dev/heavy.sh.
 #
 #   tools/dev/heavy.sh tools/load/run.sh [port] [seconds] "flats:places ..."
+#
+# LOAD_PER sets the players in each flat (4 unless said). Server switches are
+# taken from the environment: ROOM_SERVER_FLATMATES=1 tools/load/run.sh ...
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -30,7 +33,7 @@ for scenario in $scenarios; do
   cd "$root"
   echo "== flats $flats, places $places, $seconds s"
   node --import tsx tools/load/bots.ts --url "http://localhost:$port" \
-    --flats "$flats" --per 4 --places "$places" --area "$area" --seconds "$seconds" || true
+    --flats "$flats" --per "${LOAD_PER:-4}" --places "$places" --area "$area" --seconds "$seconds" || true
   kill "$server" 2>/dev/null || true
   wait "$server" 2>/dev/null || true
   server=""

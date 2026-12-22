@@ -61,6 +61,8 @@ export interface FlatmateView {
   readonly seat: number;
   /** The room's sim minute this leg or this use began. */
   readonly since: number;
+  /** A comedy bit is directing them: the stage's directions move the body, not this. */
+  readonly staged: boolean;
 }
 
 export interface FlatCast {
@@ -103,7 +105,7 @@ function absoluteMinute(clock: SimClock): number {
   return clock.day * 1440 + clock.minuteOfDay;
 }
 
-function viewOf(agent: Agent, interior: InteriorDef, since: number): FlatmateView {
+function viewOf(agent: Agent, interior: InteriorDef, since: number, staged: boolean): FlatmateView {
   const target =
     agent.targetObjectId === null
       ? undefined
@@ -124,6 +126,7 @@ function viewOf(agent: Agent, interior: InteriorDef, since: number): FlatmateVie
     verb: agent.verb ?? '',
     seat: agent.seat,
     since,
+    staged,
   };
 }
 
@@ -145,13 +148,17 @@ function viewsOf(
   kept: Readonly<Record<string, FlatmateView>>,
   interior: InteriorDef,
   since: number,
+  staged: readonly string[] = [],
 ): Record<string, FlatmateView> {
   const views: Record<string, FlatmateView> = {};
   for (const agent of after.agents) {
     const was = before?.agents.find((other) => other.id === agent.id);
     const old = kept[agent.id];
+    const onStage = staged.includes(agent.id);
     views[agent.id] =
-      old !== undefined && !turned(was, agent) ? old : viewOf(agent, interior, since);
+      old !== undefined && old.staged === onStage && !turned(was, agent)
+        ? old
+        : viewOf(agent, interior, since, onStage);
   }
   return views;
 }
@@ -265,7 +272,14 @@ export function stepCast(cast: FlatCast, input: CastStepInput): CastStep {
     (a, b) => order.indexOf(a.id) - order.indexOf(b.id),
   );
   const agents: AgentsState = { ...result.state, agents: stepped, reservations };
-  const views = viewsOf(cast.agents, agents, cast.views, input.interior, absoluteMinute(input.now));
+  const views = viewsOf(
+    cast.agents,
+    agents,
+    cast.views,
+    input.interior,
+    absoluteMinute(input.now),
+    input.staged,
+  );
   const changed = Object.keys(views).filter((id) => views[id] !== cast.views[id]);
   return {
     cast: {

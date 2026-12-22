@@ -246,11 +246,21 @@ describe('a flatmate a bit is directing', () => {
     if (staged === undefined) throw new Error('no flatmates');
     const during = run(before, HOUR, { staged: [staged.id] });
     expect(during.agents.agents.find((agent) => agent.id === staged.id)).toBe(staged);
-    expect(during.views[staged.id]).toBe(before.views[staged.id]);
+    // The view says so once, and then does not change while the bit has them.
+    const was = before.views[staged.id];
+    expect(during.views[staged.id]).toMatchObject({
+      id: staged.id,
+      activity: was?.activity,
+      objectId: was?.objectId,
+      seat: was?.seat,
+      staged: true,
+    });
+    expect(run(during, 5, { staged: [staged.id] }).views[staged.id]).toBe(during.views[staged.id]);
     expect(during.agents.agents.map((agent) => agent.id)).toEqual(
       before.agents.agents.map((agent) => agent.id),
     );
     const after = run(during, HOUR * 4);
+    expect(after.views[staged.id]?.staged).toBe(false);
     expect(after.agents.agents.find((agent) => agent.id === staged.id)).not.toBe(staged);
   });
 });

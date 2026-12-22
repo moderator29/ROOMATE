@@ -1540,6 +1540,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       state.verb = view.verb;
       state.seat = view.seat;
       state.since = view.since;
+      state.staged = view.staged;
     }
   }
 

@@ -72,14 +72,15 @@ export const LIFT_SPECS: Readonly<Record<string, LiftSpec>> = {
         notCloth: [...GREY_FUR, DARK_PAW, [120, 62, 30], [70, 36, 20]],
       },
     ],
-    keepShare: 0.01,
+    /* His ruff is two loose pieces of 92 and 98 triangles against the suit's three thousand. */
+    keepShare: 0.1,
+    reach: 0.722,
+    level: { from: [-0.14, 0.3, -1], to: [0.14, 0.385, 0.2] },
     /* The hems and the cuffs: a clean dark end that a foot or a paw comes out of. */
     caps: [...FEET, 'LeftLeg', 'RightLeg', 'LeftForeArm', 'RightForeArm', 'LeftHand', 'RightHand'],
-    /*
-     * The Banker's trousers stop at his shoe tops; a lower shoe or a bare
-     * ankle showed a gap under them. Let down to just over the instep.
-     */
-    hemTo: { LeftFoot: -0.9, RightFoot: -0.9, LeftLeg: -0.9, RightLeg: -0.9 },
+    /* The Banker's trousers break on his shoe tops; a lower shoe or a bare ankle showed a gap. */
+    letDown: { from: -0.72, by: 1.38 },
+    collarFloor: 0.31,
     notFor: {
       landlord: 'his own coat skirt hangs clear of the jacket behind, where a tail would',
       caretaker: 'a scrap of her own overalls shows at the root of the tail',
@@ -180,7 +181,7 @@ export const LIFT_SPECS: Readonly<Record<string, LiftSpec>> = {
     onlyFor: [],
     keepShare: 0.02,
     caps: [...FEET, 'LeftLeg', 'RightLeg'],
-    hemTo: { LeftFoot: -0.9, RightFoot: -0.9, LeftLeg: -0.9, RightLeg: -0.9 },
+    letDown: { from: -0.72, by: 1.38 },
   },
   /* The Freeloader's yellow T-shirt: the plain top that goes under a jacket. */
   'faded-tee': {

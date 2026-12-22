@@ -9,9 +9,16 @@
  * a player sees. `pose` and `turn` (degrees) change the stance and the angle;
  * `close` shows the two three-quarter views alone, twice the size. `bare-feet`
  * among the garments takes the wearer's own shoes off and gives him feet.
+ *
+ * Each cell carries `data-who` and, once he is dressed, `data-marks`: where
+ * his neck, wrists and ankles are in the picture, so a close crop is cut at
+ * the collar, the cuff and the hem and never guessed at. A `#turn=180` turns
+ * everyone where they stand, without loading the page again.
  */
 
 import { useEffect, useRef, useState } from 'react';
+import { invalidate } from '@react-three/fiber';
+import { Vector3, type Camera, type SkinnedMesh, type WebGLRenderer } from 'three';
 import {
   CHARACTERS,
   LIFTED_MODELS,
@@ -38,6 +45,36 @@ function outfitOf(itemIds: readonly string[]): Outfit {
   return outfit;
 }
 
+/** The joints a close crop is cut at: the collar, the cuffs and the hems. */
+const MARKS = ['Neck', 'LeftHand', 'RightHand', 'LeftFoot', 'RightFoot'] as const;
+
+const marked = new WeakSet<SkinnedMesh>();
+
+/** Writes where a dressed raccoon's `MARKS` are on the page to the cell he stands in. */
+function mark(mesh: SkinnedMesh): void {
+  if (marked.has(mesh)) return;
+  marked.add(mesh);
+  const at = new Vector3();
+  mesh.onBeforeRender = (renderer: WebGLRenderer, _scene, camera: Camera) => {
+    const cell = renderer.domElement.closest<HTMLElement>('[data-who]');
+    if (cell === null) return;
+    const box = renderer.domElement.getBoundingClientRect();
+    const marks: Record<string, readonly [number, number]> = {};
+    for (const bone of mesh.skeleton.bones) {
+      const name = MARKS.find((one) => bone.name.replace(/^mixamorig:?/, '') === one);
+      if (name === undefined) continue;
+      at.setFromMatrixPosition(bone.matrixWorld).project(camera);
+      marks[name] = [
+        Math.round(box.left + ((at.x + 1) / 2) * box.width),
+        Math.round(box.top + ((1 - at.y) / 2) * box.height),
+      ];
+    }
+    cell.dataset['marks'] = JSON.stringify(marks);
+  };
+  /* A still stage has drawn its last frame already: one more, to write them. */
+  invalidate();
+}
+
 function Cell({
   who,
   worn,
@@ -54,9 +91,15 @@ function Cell({
   readonly onSeated: () => void;
 }): React.JSX.Element {
   const turn = useRef<StageTurn>({ yaw: facing, dragging: false });
+  useEffect(() => {
+    turn.current.yaw = facing;
+    /* A stage of its own on this page draws on demand: ask them all for a frame. */
+    invalidate();
+  }, [facing]);
   return (
     <div
       data-rm="day"
+      data-who={who}
       style={{ position: 'relative', minWidth: 0, minHeight: 0, overflow: 'hidden' }}
     >
       <RaccoonStage
@@ -77,12 +120,30 @@ function castId(asked: string | null, otherwise: CharacterId): CharacterId {
   return CHARACTERS.find((character) => character.id === asked)?.id ?? otherwise;
 }
 
+/** The angle a `#turn=180` asks for, in degrees, or null. */
+function turnOf(hash: string): number | null {
+  const asked = new URLSearchParams(hash.slice(1)).get('turn');
+  return asked === null || !Number.isFinite(Number(asked)) ? null : Number(asked);
+}
+
 export function GarmentSheet({ query }: { readonly query: URLSearchParams }): React.JSX.Element {
   const itemIds = (query.get('garments') ?? '').split(',').filter((id) => id !== '');
   const wearer = castId(query.get('on'), 'student');
   const source = castId(query.get('beside'), 'banker');
   const pose = POSES.find((one) => one === query.get('pose')) ?? 'idle';
-  const turn = ((Number(query.get('turn') ?? '35') || 35) * Math.PI) / 180;
+  const [turned, setTurned] = useState(() => turnOf(window.location.hash));
+  useEffect(() => {
+    const read = (): void => {
+      setTurned(turnOf(window.location.hash));
+      /* Asked for the angle he is already at, he is still drawn again. */
+      invalidate();
+    };
+    window.addEventListener('hashchange', read);
+    return () => {
+      window.removeEventListener('hashchange', read);
+    };
+  }, []);
+  const turn = ((turned ?? Number(query.get('turn') ?? '35')) * Math.PI) / 180;
   const moving = query.get('moving') !== null;
   /* `over=denim-jacket`: a jacket over whatever top is worn (see `wearOver`). */
   wearOver(query.get('over'));
@@ -93,7 +154,9 @@ export function GarmentSheet({ query }: { readonly query: URLSearchParams }): Re
   const [seated, setSeated] = useState<readonly number[]>([]);
   useEffect(() => {
     const timer = window.setInterval(() => {
-      setDressed(liftedOnNow());
+      const on = liftedOnNow();
+      setDressed(on.size);
+      on.forEach(mark);
     }, 500);
     return () => {
       window.clearInterval(timer);

@@ -1,0 +1,585 @@
+/**
+ * The wearer under a garment: tucked in, never cut open.
+ *
+ * Leaving out every triangle of his that lay near the cloth cut his paws,
+ * his shoes and the fur of his neck along the edges of triangles, and the
+ * teeth of that cut were what a close picture showed at every cuff, hem and
+ * collar. So the question is asked of his vertices instead. One that is
+ * under the cloth stays; one of his own clothes that stands outside it is
+ * brought in under it; a triangle is left out only when all three of its
+ * corners are under. What crosses the edge of the cloth is therefore whole,
+ * and its cut end is always inside the garment.
+ *
+ * A triangle between his fur and his own clothes, tucked, would smear his
+ * shirt's colour over the gap: it is given the colour of the fur or the paw
+ * it runs into. His model is not touched: this makes a second set of
+ * numbers over the same skeleton.
+ */
+
+import { ClothGrid, weld } from './clothGrid.ts';
+import { COVER, type ClothSurface, type CoverRule, type SkinnedSurface } from './liftedFit.ts';
+import { BEYOND, LEG, LIMBS, OWN, beyond, jointAt, reachOf } from './liftedReach.ts';
+
+export interface TuckBody extends SkinnedSurface {
+  readonly uv: ArrayLike<number>;
+}
+
+export interface TuckOptions {
+  /**
+   * The garment replaces his own top to the neck: his own collar goes under
+   * it. An open jacket or a pair of trousers leaves it alone.
+   */
+  readonly closed: boolean;
+  /** One entry a triangle, 1 where the model has his own clothes there (`meshPart`), if there is a list. */
+  readonly clothes?: ArrayLike<number> | undefined;
+}
+
+export interface Tucked {
+  /** One entry a triangle: 1 where it is not drawn. */
+  readonly hides: Uint8Array<ArrayBuffer>;
+  /** His vertices, those outside the cloth that belong under it brought in. */
+  readonly position: Float32Array<ArrayBuffer>;
+  /**
+   * Triangles to be drawn in one flat colour: the triangle, and the vertex
+   * place on his colour map it takes it from (three numbers each: t, u, v).
+   */
+  readonly flat: Float32Array<ArrayBuffer>;
+}
+
+/** How far inside the cloth a tucked vertex lies. */
+const INSIDE = 0.014;
+/** A paw or a shoe fatter than its cuff by no more than this is let in under it. */
+const PAW_IN = 0.05;
+const SHOE_IN = 0.045;
+/** Fur that lies on the cloth, facing as it does, is let in; a ruff that hangs over a shoulder is not. */
+const FUR_IN = 0.03;
+/** Past a cuff his own sleeve is drawn back this far up inside it. */
+const UP_THE_SLEEVE = 0.04;
+/** His own collar is drawn in to this share of the garment's, and this far under its edge. */
+const COLLAR_IN = 0.72;
+const COLLAR_UNDER = 0.05;
+/** From this far under the neck joint up, a trunk vertex is judged as a neck. */
+const NECK_FROM = 0.1;
+/** Bins round a neck. */
+const SIDES = 16;
+/** Behind the legs by this he is certainly tail; by a little, the seat it may come out of. */
+const TAIL_CLEAR = 0.17;
+const TAIL_ROOT = 0.04;
+const TAIL_ON_THIGH = 0.2;
+/** Behind a leg he is surely tail only past this: a big thigh stands out behind its own bone. */
+const TAIL_PAST_LEG = 0.28;
+/** Under the hips by this and lower is where a tail hangs; over it, only what stands far behind his back. */
+const TAIL_UNDER_HIPS = 0.06;
+const PAST_BACK = 0.33;
+
+const HAND = /Hand/;
+const FOOT = /Foot|Toe/;
+const HEAD = /Head|headfront/;
+
+const OPEN = 0;
+const UNDER = 1;
+/** Under the cloth, and brought there: what joins it to the open is recoloured. */
+const DRAWN_IN = 2;
+/** Behind his legs and outside the cloth: tail if his tail reaches it, clothes if not. */
+const MAYBE_TAIL = 3;
+
+export function tuck(
+  body: TuckBody,
+  cloth: ClothSurface,
+  rimEdge: ArrayLike<number>,
+  options: TuckOptions,
+  rule: CoverRule = COVER,
+): Tucked {
+  const count = body.position.length / 3;
+  const triangles = body.index.length / 3;
+  const welded = weld(body.position);
+  const position = Float32Array.from(body.position);
+  const reach = Math.max(rule.own, rule.under, rule.island);
+  const grid = new ClothGrid(cloth, rimEdge, 0.04, reach);
+  const lies = reachOf(body, cloth);
+  const joint = leadOf(body);
+  const { normal, fur, dressed, links } = survey(body, welded, options.clothes);
+  const collar = options.closed ? collarOf(body, cloth) : null;
+
+  let clothFoot = Infinity;
+  let clothTop = -Infinity;
+  for (let i = 1; i < cloth.position.length; i += 3) {
+    clothFoot = Math.min(clothFoot, cloth.position[i] ?? 0);
+    clothTop = Math.max(clothTop, cloth.position[i] ?? 0);
+  }
+  /* A top reaches his chest; trousers stop at the waist. */
+  const isTop = clothTop >= (jointAt(body, 'Spine1')?.[1] ?? -Infinity);
+  const { legBack, waist } = tailPlace(body);
+  const neck = jointAt(body, 'Neck')?.[1] ?? Infinity;
+  const neckFrom = neck - NECK_FROM;
+  const hips = jointAt(body, 'Hips')?.[1] ?? 0;
+  const ruff = collar === null ? null : ruffOf(body, welded, links, dressed, normal, grid, neck);
+
+  const state = new Uint8Array(count);
+  const to = new Float32Array(3);
+  const sure: number[] = [];
+  /** Just inside the cloth where it is nearest. */
+  const inside = (): void => {
+    for (let axis = 0; axis < 3; axis += 1)
+      to[axis] = (grid.at[axis] ?? 0) - (grid.face[axis] ?? 0) * INSIDE;
+  };
+
+  for (let v = 0; v < count; v += 1) {
+    if (welded[v] !== v) continue;
+    const x = body.position[v * 3] ?? 0;
+    const y = body.position[v * 3 + 1] ?? 0;
+    const z = body.position[v * 3 + 2] ?? 0;
+    const j = joint[v] ?? 0;
+    const name = body.joints[j] ?? '';
+    grid.nearest(x, y, z);
+    const near = grid.distance;
+    const none = near === Infinity;
+    const out = grid.side >= 0;
+    let now = OPEN;
+    const back = legBack - z;
+    const behind =
+      dressed[v] !== 1 && y < waist && (y < hips - TAIL_UNDER_HIPS || back > PAST_BACK) ? back : 0;
+
+    if (
+      behind > (LIMBS.has(name) ? TAIL_PAST_LEG : TAIL_CLEAR) &&
+      (none || (out && near > rule.through))
+    )
+      sure.push(v);
+    else if (dressed[v] === 1 && (HAND.test(name) || FOOT.test(name))) {
+      /* His own cuff or turn-up goes back up the sleeve it came out of. */
+      if (!none && !grid.rim) {
+        if (out) inside();
+        now = out ? DRAWN_IN : UNDER;
+      } else if (!none) {
+        const limb = body.joints.indexOf(limbOf(name));
+        upTheSleeve(lies.bone, limb, grid.at, to);
+        now = DRAWN_IN;
+      }
+    } else if (HAND.test(name) || FOOT.test(name)) {
+      if (!none && !grid.rim) {
+        if (!out)
+          now = near <= rule.under && sheathed(body, v, name, lies.bone, grid) ? UNDER : OPEN;
+        else if (near <= (HAND.test(name) ? PAW_IN : SHOE_IN) && facing(normal, v, grid) > 0.3) {
+          inside();
+          now = UNDER;
+        }
+      }
+    } else if (HEAD.test(name) && dressed[v] !== 1) {
+      now = OPEN;
+    } else if (ruff?.[v] === 1) {
+      /* His ruff hangs over his shoulders, whichever joint the rigger gave it to. */
+      if (!none && !grid.rim && out && near <= FUR_IN && facing(normal, v, grid) > 0.3) {
+        inside();
+        now = UNDER;
+      }
+    } else if (LIMBS.has(name) && !(behind > TAIL_ON_THIGH && /UpLeg/.test(name) && out && !none)) {
+      const sleeved = lies.sleeves[j] === true;
+      if (none) now = OPEN;
+      else if (!sleeved && beyond(lies, j, x, y, z)) {
+        if (!grid.rim && near <= rule.through) {
+          if (out) inside();
+          now = out ? DRAWN_IN : UNDER;
+        }
+      } else if (grid.rim) {
+        if (sleeved) {
+          upTheSleeve(lies.bone, j, grid.at, to);
+          now = DRAWN_IN;
+        } else if (!out) now = UNDER;
+      } else if (!out) now = near <= rule.under ? UNDER : OPEN;
+      else {
+        inside();
+        now = DRAWN_IN;
+      }
+    } else if (collar !== null && y > neckFrom && dressed[v] === 1) {
+      /* His own collar goes down inside the garment's. */
+      if (!none && !out && !grid.rim) now = UNDER;
+      else {
+        collar.within(x, y, z, to);
+        now = DRAWN_IN;
+      }
+    } else if (name === 'Neck') {
+      now = OPEN;
+    } else if (OWN.has(name) || LEG.test(name)) {
+      if (none || (out && near > rule.own)) {
+        if (options.closed && dressed[v] === 1 && !none) {
+          inside();
+          now = DRAWN_IN;
+        }
+      } else if (behind > TAIL_ROOT && out) now = MAYBE_TAIL;
+      else if (y < clothFoot - BEYOND) {
+        if (!grid.rim && near <= rule.through) {
+          if (out) inside();
+          now = out ? DRAWN_IN : UNDER;
+        }
+      } else if (
+        grid.rim &&
+        !grid.hits(
+          x,
+          y,
+          z,
+          normal[v * 3] ?? 0,
+          normal[v * 3 + 1] ?? 0,
+          normal[v * 3 + 2] ?? 0,
+          rule.under,
+        ) &&
+        !options.closed
+      )
+        now = OPEN;
+      else if (!out) now = near <= rule.under ? UNDER : OPEN;
+      else if (near <= rule.through || isTop) {
+        inside();
+        now = DRAWN_IN;
+      }
+    }
+    if (now === DRAWN_IN || (now === UNDER && out && !none)) position.set(to, v * 3);
+    state[v] = now;
+  }
+
+  /* The root of the tail is what his tail runs back to, a little way; the rest behind him is his coat. */
+  tailRoots(state, sure, links, body.position, rule.tailRoot);
+  for (let v = 0; v < count; v += 1) {
+    if (welded[v] !== v || state[v] !== MAYBE_TAIL) continue;
+    grid.nearest(
+      body.position[v * 3] ?? 0,
+      body.position[v * 3 + 1] ?? 0,
+      body.position[v * 3 + 2] ?? 0,
+    );
+    inside();
+    position.set(to, v * 3);
+    state[v] = DRAWN_IN;
+  }
+  if (options.closed) hideLoose(state, body, links, welded, joint, dressed, new Set(sure));
+  for (let v = 0; v < count; v += 1) {
+    const w = welded[v] ?? v;
+    if (w === v) continue;
+    state[v] = state[w] ?? OPEN;
+    for (let axis = 0; axis < 3; axis += 1) position[v * 3 + axis] = position[w * 3 + axis] ?? 0;
+  }
+
+  const hides = new Uint8Array(triangles);
+  const flat: number[] = [];
+  for (let t = 0; t < triangles; t += 1) {
+    const corners = [0, 1, 2].map((k) => body.index[t * 3 + k] ?? 0);
+    const open = corners.filter((v) => state[v] === OPEN);
+    if (open.length === 0) {
+      hides[t] = 1;
+      continue;
+    }
+    if (!corners.some((v) => state[v] === DRAWN_IN)) continue;
+    const beside = fur[welded[open[0] ?? 0] ?? 0] ?? -1;
+    const from = beside >= 0 ? beside : t;
+    let u = 0;
+    let w = 0;
+    for (let k = 0; k < 3; k += 1) {
+      const c = body.index[from * 3 + k] ?? 0;
+      u += (body.uv[c * 2] ?? 0) / 3;
+      w += (body.uv[c * 2 + 1] ?? 0) / 3;
+    }
+    flat.push(t, u, w);
+  }
+  return { hides, position, flat: Float32Array.from(flat) };
+}
+
+/** The joint that moves most of each vertex. */
+function leadOf(body: SkinnedSurface): Uint16Array {
+  const out = new Uint16Array(body.position.length / 3);
+  for (let v = 0; v < out.length; v += 1) {
+    let best = 0;
+    for (let k = 1; k < 4; k += 1)
+      if ((body.skinWeight[v * 4 + k] ?? 0) > (body.skinWeight[v * 4 + best] ?? 0)) best = k;
+    out[v] = body.skinIndex[v * 4 + best] ?? 0;
+  }
+  return out;
+}
+
+interface Survey {
+  /** Each welded vertex's own outward way. */
+  readonly normal: Float32Array;
+  /** A triangle at each welded vertex that is his fur or paw and not his clothes, the farthest along; -1 for none. */
+  readonly fur: Int32Array;
+  /** 1 where most of the triangles round a welded vertex are his own clothes. */
+  readonly dressed: Uint8Array;
+  /** The welded vertices each one shares an edge with. */
+  readonly links: readonly number[][];
+}
+
+function survey(
+  body: SkinnedSurface,
+  welded: Uint32Array,
+  clothes: ArrayLike<number> | undefined,
+): Survey {
+  const count = welded.length;
+  const normal = new Float32Array(count * 3);
+  const fur = new Int32Array(count).fill(-1);
+  const round = new Uint16Array(count);
+  const worn = new Uint16Array(count);
+  const links: number[][] = Array.from({ length: count }, () => []);
+  for (let t = 0; t < body.index.length / 3; t += 1) {
+    const c = [0, 1, 2].map((k) => welded[body.index[t * 3 + k] ?? 0] ?? 0);
+    const at = (k: number, axis: number): number => body.position[(c[k] ?? 0) * 3 + axis] ?? 0;
+    const u = [0, 1, 2].map((axis) => at(1, axis) - at(0, axis));
+    const w = [0, 1, 2].map((axis) => at(2, axis) - at(0, axis));
+    const n = [
+      (u[1] ?? 0) * (w[2] ?? 0) - (u[2] ?? 0) * (w[1] ?? 0),
+      (u[2] ?? 0) * (w[0] ?? 0) - (u[0] ?? 0) * (w[2] ?? 0),
+      (u[0] ?? 0) * (w[1] ?? 0) - (u[1] ?? 0) * (w[0] ?? 0),
+    ];
+    for (let k = 0; k < 3; k += 1) {
+      const v = c[k] ?? 0;
+      for (let axis = 0; axis < 3; axis += 1)
+        normal[v * 3 + axis] = (normal[v * 3 + axis] ?? 0) + (n[axis] ?? 0);
+      round[v] = (round[v] ?? 0) + 1;
+      if (clothes?.[t] === 1) worn[v] = (worn[v] ?? 0) + 1;
+      else fur[v] = t;
+      links[v]?.push(c[(k + 1) % 3] ?? 0, c[(k + 2) % 3] ?? 0);
+    }
+  }
+  for (let v = 0; v < count; v += 1) {
+    const length =
+      Math.hypot(normal[v * 3] ?? 0, normal[v * 3 + 1] ?? 0, normal[v * 3 + 2] ?? 0) || 1;
+    for (let axis = 0; axis < 3; axis += 1)
+      normal[v * 3 + axis] = (normal[v * 3 + axis] ?? 0) / length;
+  }
+  const dressed = Uint8Array.from(round, (all, v) => ((worn[v] ?? 0) * 2 > all ? 1 : 0));
+  return { normal, fur, dressed, links };
+}
+
+function facing(normal: Float32Array, v: number, grid: ClothGrid): number {
+  return (
+    (normal[v * 3] ?? 0) * grid.face[0] +
+    (normal[v * 3 + 1] ?? 0) * grid.face[1] +
+    (normal[v * 3 + 2] ?? 0) * grid.face[2]
+  );
+}
+
+/** From the edge of a cuff, back up the sleeve and in towards the bone. */
+function upTheSleeve(
+  bone: Float32Array,
+  joint: number,
+  edge: readonly number[],
+  to: Float32Array,
+): void {
+  const o = joint * 7;
+  const length = Math.sqrt(bone[o + 6] ?? 1);
+  let along = 0;
+  for (let axis = 0; axis < 3; axis += 1)
+    along +=
+      (((edge[axis] ?? 0) - (bone[o + axis] ?? 0)) * (bone[o + 3 + axis] ?? 0)) /
+      (bone[o + 6] ?? 1);
+  for (let axis = 0; axis < 3; axis += 1) {
+    const run = bone[o + 3 + axis] ?? 0;
+    const on = (bone[o + axis] ?? 0) + run * along;
+    to[axis] = on + ((edge[axis] ?? 0) - on) * 0.8 - (run / length) * UP_THE_SLEEVE;
+  }
+}
+
+/**
+ * Whether a paw or a foot is up inside a sleeve or a trouser leg here:
+ * looking out from the limb's bone there is cloth all round it. Depth alone
+ * called a toe under a hem covered, and left holes in the shoe.
+ */
+function sheathed(
+  body: SkinnedSurface,
+  v: number,
+  name: string,
+  bone: Float32Array,
+  grid: ClothGrid,
+): boolean {
+  const o = body.joints.indexOf(limbOf(name)) * 7;
+  const x = body.position[v * 3] ?? 0;
+  const y = body.position[v * 3 + 1] ?? 0;
+  const z = body.position[v * 3 + 2] ?? 0;
+  const p = [x, y, z];
+  let along = 0;
+  for (let axis = 0; axis < 3; axis += 1)
+    along +=
+      (((p[axis] ?? 0) - (bone[o + axis] ?? 0)) * (bone[o + 3 + axis] ?? 0)) / (bone[o + 6] ?? 1);
+  const off = p.map((at, axis) => at - (bone[o + axis] ?? 0) - (bone[o + 3 + axis] ?? 0) * along);
+  const far = Math.hypot(off[0] ?? 0, off[1] ?? 0, off[2] ?? 0) || 1;
+  const [dx = 0, dy = 0, dz = 0] = off.map((one) => one / far);
+  return grid.hits(x, y, z, dx, dy, dz, 0.2) && grid.hits(x, y, z, -dx, -dy, -dz, 0.4);
+}
+
+/** The limb a paw or a foot is on the end of. */
+function limbOf(name: string): string {
+  const side = name.startsWith('Left') ? 'Left' : 'Right';
+  return HAND.test(name) ? `${side}ForeArm` : `${side}Leg`;
+}
+
+/** Fur this far over the neck joint is certainly his head. */
+const HEAD_OVER = 0.12;
+/** Fur that lies along the garment within this is his own shoulder, not a ruff over it. */
+const SHOULDER_NEAR = 0.12;
+
+/**
+ * His ruff: the fur that runs down from his head, along his own surface, as
+ * far as his clothes or the shoulder it hangs over. The rigging gave it to
+ * the shoulders and the arms as often as to the head, so no joint says it.
+ */
+function ruffOf(
+  body: SkinnedSurface,
+  welded: Uint32Array,
+  links: readonly number[][],
+  dressed: Uint8Array,
+  normal: Float32Array,
+  grid: ClothGrid,
+  neck: number,
+): Uint8Array {
+  const out = new Uint8Array(welded.length);
+  const stack: number[] = [];
+  for (let v = 0; v < welded.length; v += 1) {
+    if (welded[v] !== v || (body.position[v * 3 + 1] ?? 0) < neck + HEAD_OVER) continue;
+    out[v] = 1;
+    stack.push(v);
+  }
+  for (let v = stack.pop(); v !== undefined; v = stack.pop())
+    for (const other of links[v] ?? []) {
+      if (out[other] === 1 || dressed[other] === 1) continue;
+      const x = body.position[other * 3] ?? 0;
+      const y = body.position[other * 3 + 1] ?? 0;
+      const z = body.position[other * 3 + 2] ?? 0;
+      if (y < neck - NECK_FROM) continue;
+      grid.nearest(x, y, z);
+      if (grid.distance < SHOULDER_NEAR && !grid.rim && facing(normal, other, grid) > 0.3) continue;
+      out[other] = 1;
+      stack.push(other);
+    }
+  return out;
+}
+
+interface Collar {
+  /** Where a point of his own collar goes: inside the garment's, under its edge. */
+  within: (x: number, y: number, z: number, to: Float32Array) => void;
+}
+
+/** The garment's collar as it stands round his neck: how wide it is each way, and how high. */
+function collarOf(body: SkinnedSurface, cloth: ClothSurface): Collar | null {
+  const neck = jointAt(body, 'Neck');
+  if (neck === null) return null;
+  const wide = new Float32Array(SIDES).fill(Infinity);
+  const high = new Float32Array(SIDES).fill(-Infinity);
+  const side = (x: number, z: number): number =>
+    Math.floor(((Math.atan2(z - neck[2], x - neck[0]) / (2 * Math.PI) + 1) % 1) * SIDES) % SIDES;
+  for (const v of new Set(Array.from(cloth.index))) {
+    const x = cloth.position[v * 3] ?? 0;
+    const y = cloth.position[v * 3 + 1] ?? 0;
+    const z = cloth.position[v * 3 + 2] ?? 0;
+    const far = Math.hypot(x - neck[0], z - neck[2]);
+    if (y < neck[1] - NECK_FROM || far > 0.3) continue;
+    const s = side(x, z);
+    wide[s] = Math.min(wide[s] ?? Infinity, far);
+    high[s] = Math.max(high[s] ?? -Infinity, y);
+  }
+  const known = wide.filter((far) => far < Infinity);
+  if (known.length === 0) return null;
+  const least = Math.min(...known);
+  return {
+    within: (x, y, z, to) => {
+      const s = side(x, z);
+      const far = Math.hypot(x - neck[0], z - neck[2]);
+      const most = COLLAR_IN * ((wide[s] ?? Infinity) < Infinity ? (wide[s] ?? least) : least);
+      const share = far > 0 ? Math.min(1, most / far) : 1;
+      const top = (high[s] ?? -Infinity) > -Infinity ? (high[s] ?? neck[1]) : neck[1];
+      to[0] = neck[0] + (x - neck[0]) * share;
+      to[1] = Math.min(y, top - COLLAR_UNDER);
+      to[2] = neck[2] + (z - neck[2]) * share;
+    },
+  };
+}
+
+/** Where his legs and hips stand: a tail is what runs out behind them, below the waist. */
+function tailPlace(body: SkinnedSurface): { legBack: number; waist: number } {
+  let low = Infinity;
+  let high = -Infinity;
+  for (let i = 1; i < body.position.length; i += 3) {
+    low = Math.min(low, body.position[i] ?? 0);
+    high = Math.max(high, body.position[i] ?? 0);
+  }
+  let legBack = Infinity;
+  let waist = -Infinity;
+  body.joints.forEach((name, j) => {
+    if (name === 'Hips') waist = (body.jointPosition[j * 3 + 1] ?? 0) + 0.1 * (high - low);
+    if (LEG.test(name)) legBack = Math.min(legBack, body.jointPosition[j * 3 + 2] ?? 0);
+  });
+  return { legBack, waist };
+}
+
+/** Turns what the tail runs back to, along his surface and no further than `reach`, open. */
+function tailRoots(
+  state: Uint8Array,
+  sure: readonly number[],
+  links: readonly number[][],
+  position: ArrayLike<number>,
+  reach: number,
+): void {
+  const walked = new Float32Array(state.length).fill(Infinity);
+  const queue = [...sure];
+  for (const v of sure) {
+    walked[v] = 0;
+    state[v] = OPEN;
+  }
+  const reached = new Set<number>();
+  for (let v = queue.pop(); v !== undefined; v = queue.pop()) {
+    for (const other of links[v] ?? []) {
+      if (state[other] !== MAYBE_TAIL) continue;
+      const far =
+        (walked[v] ?? 0) +
+        Math.hypot(
+          (position[v * 3] ?? 0) - (position[other * 3] ?? 0),
+          (position[v * 3 + 1] ?? 0) - (position[other * 3 + 1] ?? 0),
+          (position[v * 3 + 2] ?? 0) - (position[other * 3 + 2] ?? 0),
+        );
+      if (far > reach || far >= (walked[other] ?? Infinity)) continue;
+      walked[other] = far;
+      reached.add(other);
+      queue.push(other);
+    }
+  }
+  for (const v of reached) state[v] = OPEN;
+}
+
+/**
+ * What hangs loose on his own clothes (a pass on its cord, a drawstring, a
+ * tool pouch) goes with them. A loose piece is one no edge joins to the rest
+ * of him; if any of it is under the garment and none of it is his head, paw,
+ * foot or tail, it is all under.
+ */
+function hideLoose(
+  state: Uint8Array,
+  body: SkinnedSurface,
+  links: readonly number[][],
+  welded: Uint32Array,
+  joint: Uint16Array,
+  dressed: Uint8Array,
+  tail: ReadonlySet<number>,
+): void {
+  const seen = new Uint8Array(state.length);
+  const pieces: number[][] = [];
+  for (let start = 0; start < state.length; start += 1) {
+    if (welded[start] !== start || seen[start] === 1) continue;
+    const piece: number[] = [];
+    const stack = [start];
+    seen[start] = 1;
+    for (let v = stack.pop(); v !== undefined; v = stack.pop()) {
+      piece.push(v);
+      for (const other of links[v] ?? []) {
+        if (seen[other] === 1) continue;
+        seen[other] = 1;
+        stack.push(other);
+      }
+    }
+    pieces.push(piece);
+  }
+  const most = Math.max(...pieces.map((piece) => piece.length));
+  for (const piece of pieces) {
+    if (piece.length === most || piece.length > state.length / 20) continue;
+    if (piece.some((v) => tail.has(v))) continue;
+    const under = piece.filter((v) => state[v] !== OPEN).length;
+    const own = piece.every((v) => {
+      const name = body.joints[joint[v] ?? 0] ?? '';
+      return !HEAD.test(name) && !HAND.test(name) && !FOOT.test(name);
+    });
+    const worn = piece.filter((v) => dressed[v] === 1).length * 3 > piece.length;
+    if ((own && under > 0) || worn) for (const v of piece) state[v] = UNDER;
+  }
+}

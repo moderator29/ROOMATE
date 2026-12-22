@@ -27,7 +27,9 @@ import {
   Vector3,
   type Material,
   type Object3D,
+  type InterleavedBufferAttribute,
   type Texture,
+  type TypedArray,
 } from 'three';
 import {
   BARE_FEET,
@@ -40,7 +42,6 @@ import {
 } from '@roomate/content';
 import {
   carry,
-  covered,
   fitted,
   openEdges,
   capsOf,
@@ -50,6 +51,8 @@ import {
   type FitSkeleton,
   type SkinnedSurface,
 } from './liftedFit.ts';
+import { drapeHems } from './liftedHem.ts';
+import { tuck, type Tucked } from './liftedTuck.ts';
 import { mendSkin } from './tailWeights.ts';
 
 function isSkinned(object: Object3D): object is SkinnedMesh {
@@ -108,8 +111,8 @@ function skeletonOf(mesh: SkinnedMesh): FitSkeleton {
 interface Dressed {
   /** His geometry as the model has it. */
   readonly whole: BufferGeometry;
-  /** What each garment on him hides: one entry a triangle. */
-  readonly hides: Map<string, Uint8Array>;
+  /** What each garment on him hides, and where it tucks him in. */
+  readonly tucks: Map<string, Under>;
   /** The geometry drawn now, when it is not `whole`. */
   view: BufferGeometry | null;
   /** The garments on him, by item: each one's mesh and fit. */
@@ -118,30 +121,85 @@ interface Dressed {
 
 const DRESSED = new WeakMap<SkinnedMesh, Dressed>();
 
-/** Draw the body without whatever his garments hide, over the same vertices. */
+/** An attribute with room for more vertices at the end, each a copy of one it has. */
+function longer(
+  attribute: BufferAttribute | InterleavedBufferAttribute,
+  copies: readonly number[],
+): BufferAttribute {
+  const { count, itemSize, normalized } = attribute;
+  const Numbers = attribute.array.constructor as new (length: number) => TypedArray;
+  const made = new BufferAttribute(
+    new Numbers((count + copies.length) * itemSize),
+    itemSize,
+    normalized,
+  );
+  for (let i = 0; i < count + copies.length; i += 1) {
+    const from = i < count ? i : (copies[i - count] ?? 0);
+    for (let k = 0; k < itemSize; k += 1) made.setComponent(i, k, attribute.getComponent(from, k));
+  }
+  return made;
+}
+
+/**
+ * Draw the body without whatever his garments hide and tucked in under them:
+ * the same skeleton and, where nothing moved, the same vertices.
+ */
 function redrawBody(body: SkinnedMesh, state: Dressed): void {
   state.view?.dispose();
   state.view = null;
-  if (state.hides.size === 0) {
+  if (state.tucks.size === 0) {
     body.geometry = state.whole;
     DRESSED.delete(body);
     return;
   }
-  const index = state.whole.getIndex();
+  const { whole } = state;
+  const index = whole.getIndex();
   if (index === null) return;
-  const kept: number[] = [];
-  const masks = [...state.hides.values()];
-  for (let t = 0; t < index.count / 3; t += 1) {
-    if (masks.some((mask) => mask[t] === 1)) continue;
-    kept.push(index.getX(t * 3), index.getX(t * 3 + 1), index.getX(t * 3 + 2));
+  const tucks = [...state.tucks.values()];
+  const own = plain(whole.getAttribute('position'));
+  const position = Float32Array.from(own);
+  const flat = new Map<number, readonly [number, number]>();
+  for (const { position: tucked, flat: coloured } of tucks) {
+    if (tucked === undefined || coloured === undefined) continue;
+    for (let i = 0; i < own.length; i += 3) {
+      if (tucked[i] === own[i] && tucked[i + 1] === own[i + 1] && tucked[i + 2] === own[i + 2])
+        continue;
+      for (let axis = 0; axis < 3; axis += 1) position[i + axis] = tucked[i + axis] ?? 0;
+    }
+    for (let i = 0; i < coloured.length; i += 3)
+      flat.set(coloured[i] ?? 0, [coloured[i + 1] ?? 0, coloured[i + 2] ?? 0]);
   }
-  /* The same attributes, so no vertex is copied or uploaded twice. */
+  const kept: number[] = [];
+  const copies: number[] = [];
+  const places: (readonly [number, number])[] = [];
+  const first = own.length / 3;
+  for (let t = 0; t < index.count / 3; t += 1) {
+    if (tucks.some((one) => one.hides[t] === 1)) continue;
+    const colour = flat.get(t);
+    for (let k = 0; k < 3; k += 1) {
+      const v = index.getX(t * 3 + k);
+      if (colour === undefined) kept.push(v);
+      else {
+        kept.push(first + copies.length);
+        copies.push(v);
+        places.push(colour);
+      }
+    }
+  }
   const view = new BufferGeometry();
-  for (const [name, attribute] of Object.entries(state.whole.attributes))
-    view.setAttribute(name, attribute);
+  for (const [name, attribute] of Object.entries(whole.attributes)) {
+    if (name === 'position') continue;
+    view.setAttribute(name, copies.length === 0 ? attribute : longer(attribute, copies));
+  }
+  const places3 = new BufferAttribute(position, 3);
+  view.setAttribute('position', copies.length === 0 ? places3 : longer(places3, copies));
+  const uv = view.getAttribute('uv');
+  places.forEach(([u, v], i) => {
+    uv.setXY(first + i, u, v);
+  });
   view.setIndex(kept);
-  view.boundingBox = state.whole.boundingBox;
-  view.boundingSphere = state.whole.boundingSphere;
+  view.boundingBox = whole.boundingBox;
+  view.boundingSphere = whole.boundingSphere;
   state.view = view;
   body.geometry = view;
 }
@@ -193,15 +251,15 @@ function relayer(state: Dressed): void {
 function hide(
   body: SkinnedMesh,
   itemId: string,
-  mask: Uint8Array,
+  under: Under,
   cloth: { readonly mesh: SkinnedMesh; readonly fit: Fit },
 ): void {
   let state = DRESSED.get(body);
   if (state === undefined) {
-    state = { whole: body.geometry, hides: new Map(), view: null, cloths: new Map() };
+    state = { whole: body.geometry, tucks: new Map(), view: null, cloths: new Map() };
     DRESSED.set(body, state);
   }
-  state.hides.set(itemId, mask);
+  state.tucks.set(itemId, under);
   state.cloths.set(itemId, cloth);
   relayer(state);
   redrawBody(body, state);
@@ -209,7 +267,7 @@ function hide(
 
 function unhide(body: SkinnedMesh, itemId: string): void {
   const state = DRESSED.get(body);
-  if (state === undefined || !state.hides.delete(itemId)) return;
+  if (state === undefined || !state.tucks.delete(itemId)) return;
   const gone = state.cloths.get(itemId);
   if (gone !== undefined && gone.mesh.geometry !== gone.fit.geometry) gone.mesh.geometry.dispose();
   state.cloths.delete(itemId);
@@ -226,9 +284,12 @@ function wholeOf(body: SkinnedMesh): BufferGeometry {
 /* The fit: one garment on one model, worked out once                   */
 /* ------------------------------------------------------------------ */
 
+/** What of the wearer is under a garment: bare feet leave his shoes out and tuck nothing. */
+type Under = Pick<Tucked, 'hides'> & Partial<Tucked>;
+
 interface Fit {
   readonly geometry: BufferGeometry;
-  readonly hides: Uint8Array;
+  readonly under: Under;
   /** The fitted cloth as numbers, for laying another garment over it. */
   readonly cloth: SkinnedSurface & ClothSurface;
   /** The triangles that close its hems and cuffs, which are not in `cloth`. */
@@ -248,20 +309,24 @@ function fitFor(
   const key = `${whole.uuid}:${itemId}`;
   const known = FITS.get(key);
   if (known !== undefined) return known;
-  const made = fit(body, whole, cloth, itemId === BARE_FEET ? characterId : null);
+  const made = fit(body, whole, cloth, characterId, itemId === BARE_FEET);
   FITS.set(key, made);
   return made;
 }
 
+/** A joint of the chest: a dark floor moved by it is the inside of a closed collar. */
+const CHEST = /^Spine2$/;
+
 /**
- * `shoesOf` is set for bare feet: nothing of the wearer is under them, and
+ * `feet` is set for bare feet: nothing of the wearer is under them, and
  * what is left out instead is his model's own shoes.
  */
 function fit(
   body: SkinnedMesh,
   whole: BufferGeometry,
   cloth: SkinnedMesh,
-  shoesOf: CharacterId | null,
+  characterId: CharacterId,
+  feet: boolean,
 ): Fit | null {
   const bodyIndex = whole.getIndex();
   const clothIndex = cloth.geometry.getIndex();
@@ -286,18 +351,37 @@ function fit(
   for (let i = 0; i < skinIndex.length; i += 1) joints[i] = renumber[skinIndex[i] ?? 0] ?? 0;
 
   const uvs = plain(uv);
+  const index = Uint32Array.from(clothIndex.array);
+  const solid = withoutCaps(index, uvs);
+  const caps = capsOf(index, uvs);
+  const bare = {
+    position: plain(whole.getAttribute('position')),
+    index: bodyIndex.array,
+    uv: plain(whole.getAttribute('uv')),
+    skinIndex: plain(whole.getAttribute('skinIndex')),
+    skinWeight: plain(whole.getAttribute('skinWeight')),
+    joints: to.joints,
+    jointPosition: to.jointPosition,
+  };
+  const listed = meshPart(characterId, 'clothes');
+  /* A list made for another model would call the wrong triangles his clothes. */
+  const clothes = listed?.length === bodyIndex.count / 3 ? listed : undefined;
+  if (!feet)
+    drapeHems(
+      position,
+      { index: solid, skinIndex: joints, skinWeight, joints: to.joints },
+      bare,
+      clothes,
+    );
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new BufferAttribute(position, 3));
   geometry.setAttribute('normal', new BufferAttribute(normal, 3));
   geometry.setAttribute('uv', new BufferAttribute(uvs, 2));
   geometry.setAttribute('skinIndex', new BufferAttribute(joints, 4));
   geometry.setAttribute('skinWeight', new BufferAttribute(skinWeight, 4));
-  const index = Uint32Array.from(clothIndex.array);
   geometry.setIndex(new BufferAttribute(index, 1));
   geometry.computeBoundingSphere();
 
-  const solid = withoutCaps(index, uvs);
-  const caps = capsOf(index, uvs);
   const fittedCloth = {
     position,
     index: solid,
@@ -306,25 +390,17 @@ function fit(
     joints: to.joints,
     jointPosition: to.jointPosition,
   };
-  if (shoesOf !== null) {
-    const shoes = meshPart(shoesOf, 'shoes');
+  if (feet) {
+    const shoes = meshPart(characterId, 'shoes');
     /* A list made for another model would leave the wrong triangles out. */
     if (shoes === undefined || shoes.length !== bodyIndex.count / 3) return null;
-    return { geometry, hides: shoes, cloth: fittedCloth, caps };
+    return { geometry, under: { hides: shoes }, cloth: fittedCloth, caps };
   }
-  const hides = covered(
-    {
-      position: plain(whole.getAttribute('position')),
-      index: bodyIndex.array,
-      skinIndex: plain(whole.getAttribute('skinIndex')),
-      skinWeight: plain(whole.getAttribute('skinWeight')),
-      joints: to.joints,
-      jointPosition: to.jointPosition,
-    },
-    fittedCloth,
-    openEdges(position, solid),
-  );
-  return { geometry, hides, cloth: fittedCloth, caps };
+  const beneath = tuck(bare, fittedCloth, openEdges(position, solid), {
+    closed: caps.some((v) => CHEST.test(to.joints[joints[v * 4] ?? 0] ?? '')),
+    clothes,
+  });
+  return { geometry, under: beneath, cloth: fittedCloth, caps };
 }
 
 /* ------------------------------------------------------------------ */
@@ -364,9 +440,9 @@ function clothMaterial(body: SkinnedMesh, itemId: string, map: Texture | null): 
   return material;
 }
 
-/** How many lifted garments are on a raccoon now: the dev sheet waits for it before a picture. */
-let onNow = 0;
-export function liftedOnNow(): number {
+/** The lifted garments on a raccoon now: the dev sheet waits for them, and finds a collar or a cuff by their joints. */
+const onNow = new Set<SkinnedMesh>();
+export function liftedOnNow(): ReadonlySet<SkinnedMesh> {
   return onNow;
 }
 
@@ -418,8 +494,8 @@ function Lifted({ itemId, model, root, characterId }: LiftedGarmentProps): null 
     if (placed.current !== null) {
       placed.current.mesh.removeFromParent();
       unhide(placed.current.body, itemId);
+      onNow.delete(placed.current.mesh);
       placed.current = null;
-      onNow -= 1;
     }
     if (body === null || body.parent === null) return;
     const cloth = largestSkinned(gltf.scene, true);
@@ -448,9 +524,9 @@ function Lifted({ itemId, model, root, characterId }: LiftedGarmentProps): null 
     whole.computeBoundingBox();
     const box = whole.boundingBox;
     if (box !== null) mendSkin(mesh, 'cloth', box.max.y - box.min.y);
-    hide(body, itemId, made.hides, { mesh, fit: made });
+    hide(body, itemId, made.under, { mesh, fit: made });
     placed.current = { mesh, body };
-    onNow += 1;
+    onNow.add(mesh);
     invalidate();
   });
 
@@ -460,8 +536,8 @@ function Lifted({ itemId, model, root, characterId }: LiftedGarmentProps): null 
       if (now === null) return;
       now.mesh.removeFromParent();
       unhide(now.body, itemId);
+      onNow.delete(now.mesh);
       placed.current = null;
-      onNow -= 1;
     },
     [itemId],
   );

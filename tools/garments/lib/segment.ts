@@ -36,6 +36,10 @@ export interface LiftSpec {
   readonly parts: readonly LiftPart[];
   /** Pieces smaller than this share of the whole cut are dropped. */
   readonly keepShare: number;
+  /** A sleeve is cut off square this far from the middle along X (`cutSleeves`): at its cuff, not the wrist fur after it. */
+  readonly reach?: number;
+  /** An open edge brought up level: a back collar's notch the fur hung over (`levelEdge`). */
+  readonly level?: { readonly from: readonly number[]; readonly to: readonly number[] };
   /** Joints whose open ends are closed with a dark cap: the hems and cuffs (`cap.ts`). */
   readonly caps: readonly string[];
   /**
@@ -51,8 +55,10 @@ export interface LiftSpec {
    * Left out, the measure decides.
    */
   readonly onlyFor?: readonly string[];
-  /** Hems let down before they are closed: the height each named joint's hem is dropped to. */
-  readonly hemTo?: Readonly<Record<string, number>>;
+  /** A trouser leg let down before its hem is closed: from this height, drawn out by this much. */
+  readonly letDown?: { readonly from: number; readonly by: number };
+  /** The height of the dark floor inside a closed collar (`plugCollar`): a top that replaces the wearer's own. */
+  readonly collarFloor?: number;
 }
 
 /** Hue matters more than light: a fold in navy is still navy, and the map has shading baked in. */
@@ -133,6 +139,9 @@ export function leadJoint(body: Body): Uint16Array {
   return out;
 }
 
+/** Triangles this far past a sleeve's cut are taken, for the cut to go through. */
+const PAST_THE_CUT = 0.03;
+
 /** One entry a triangle: 1 where it is the garment. */
 export function segment(body: Body, spec: LiftSpec): Uint8Array {
   const count = body.index.length / 3;
@@ -146,6 +155,13 @@ export function segment(body: Body, spec: LiftSpec): Uint8Array {
     if (part === undefined) continue;
     const first = (body.index[t * 3] ?? 0) * 3;
     if (part.front !== undefined && (body.position[first + 2] ?? 0) < part.front) continue;
+    if (spec.reach !== undefined) {
+      const x = [0, 1, 2].reduce(
+        (sum, k) => sum + (body.position[(body.index[t * 3 + k] ?? 0) * 3] ?? 0) / 3,
+        0,
+      );
+      if (Math.abs(x) > spec.reach + PAST_THE_CUT) continue;
+    }
     const height = body.position[first + 1] ?? 0;
     if (part.band !== undefined && (height < part.band[0] || height > part.band[1])) continue;
     const a = body.index[t * 3] ?? 0;
@@ -217,6 +233,33 @@ export function segment(body: Body, spec: LiftSpec): Uint8Array {
     if (id >= 0 && (sizes[id] ?? 0) < total * spec.keepShare) kept[t] = 0;
   }
   return kept;
+}
+
+/** 1 for every triangle of the model's largest connected piece: him, without what hangs loose on him. */
+export function largestPiece(body: Body): Uint8Array {
+  const count = body.index.length / 3;
+  const beside = neighbours(body.index, weld(body.position));
+  const seen = new Uint8Array(count);
+  let most: number[] = [];
+  for (let start = 0; start < count; start += 1) {
+    if (seen[start] === 1) continue;
+    const members: number[] = [];
+    const stack = [start];
+    seen[start] = 1;
+    for (let t = stack.pop(); t !== undefined; t = stack.pop()) {
+      members.push(t);
+      for (let e = 0; e < 3; e += 1) {
+        const n = beside[t * 3 + e] ?? -1;
+        if (n < 0 || seen[n] === 1) continue;
+        seen[n] = 1;
+        stack.push(n);
+      }
+    }
+    if (members.length > most.length) most = members;
+  }
+  const out = new Uint8Array(count);
+  for (const t of most) out[t] = 1;
+  return out;
 }
 
 /** A lens comes within this of the front of its frame; an eye behind it does not. */

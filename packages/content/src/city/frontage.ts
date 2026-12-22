@@ -111,7 +111,6 @@ export const FRONTAGE = {
   },
 } as const;
 
-/** The gutter in winter: the ridge of ploughed snow, and the slush beside it. */
 /** How far over the pavement the light a lit window throws is laid, metres: over the snow swept aside there. */
 export const WINDOW_LIGHT_LIFT_M = 0.08;
 
@@ -160,6 +159,7 @@ export const SNOW_RELIEF = {
   },
 } as const;
 
+/** The gutter in winter: the ridge of ploughed snow, and the slush beside it. */
 export const KERB_SNOW = {
   /**
    * The ploughed bank along each kerb (16 December, the founder circled the

@@ -127,6 +127,9 @@ Founder: `docs/refs/chat-prompts/2026-12-22-living-universe-transformation.md`. 
 - [ ] Loft 3B, the rebuilt home (`docs/design/LOFT-3B-PLAN.md`)
   - [x] The kit: wall treatments per room, ceiling per interior, lamps by the hour, rooms drawn only in view
   - [x] The living room's first view (6.5 from the lead and the coordinator), then reframed: two storeys, gallery, street outside, real fire, quiet rug (`docs/screens/t22-world/loft/`)
+  - [x] Three places in the living room: fire and sofa, puzzle table, games corner under a clock that tells the game's time; coats, mirror and bicycle in the hall; proof through the game's own camera at 20 percent
+  - [ ] The kitchen, to the reach rules in the plan (0.60 m tops, 0.08 m from the edge, a place for the step stool)
+  - [ ] Swap `outdoorHour` for the shared winter clock when it is on the base, and `LOFT_CUT` for lane bodies' table
   - [ ] A stair and a second floor in the sim, so the gallery can be walked (needs a ruling)
   - [ ] The rest of the living room (south and east sides), then the kitchen under the cooker rule, on the lead's word
   - [ ] The leaning sofa pose from `t22-motion`; the seat figures from `REST` when `d21-bodies` lands

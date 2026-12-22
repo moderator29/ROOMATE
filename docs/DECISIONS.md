@@ -4393,6 +4393,11 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **The loft's living room is double height with a book gallery.** Why: the founder asked for very huge rooms; height is what an upright phone can show of size. The gallery is not walkable until the sim has a second floor.
 - **The fire is a shader, not shapes** (`scene/home/HearthFire.tsx`): flame, sparks and the hearth's glow in one draw, so it costs less than the cones it replaced and never repeats.
 - **`loft-3b`'s address is `LOFT_UNIT`** (`.../number-14/f3/loft-3b`), with its place row in `LOFT_PLACE`. Neither the place list nor `INTERIORS` holds it while `HOME_FLAG.live` is `flat`, so nothing can offer it early. The flag has three states: `flat`, `alone` (players on their own; a shared flat keeps the old one until the server serves `loft-3b`) and `everyone`.
+- **The loft's shadows are kept between frames** (`useStillShadows` in `HomeLamps`): its furniture never moves, so the key's map is drawn again only when the hour turns the light. That paid for two more places in the room.
+- **What a frame of the home may cost is data by device** (`HOME_BUDGET`), and `tools/world/shoot-home.ts` fails a still over it. The numbers are guesses until a real phone runs the room.
+- **In a home on the kit a near wall ends in a clean line**, not a band of dots: the dots showed as a ragged seam where a faded wall met a beam that stays. A second seam, down the doorways, was two rooms' linings drawn in one plane; each now stops at the middle of its wall.
+- **Nothing the player should see stands on the line from him to the lens.** The game clears furniture that hides him, so a chair placed there is a chair nobody ever sees.
+- **The cat's wool game belongs to the home** (`HomeShell.cat`), so she is in the game and not only in the preview.
 
 ## 22 December 2026, midday: camera, names, needs, winter light, the long walk home
 

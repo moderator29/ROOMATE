@@ -89,6 +89,7 @@ const ROOMS: readonly InteriorRoomDef[] = [
     x: [0, 10],
     z: [0, DAY],
     floor: 'board',
+    surface: 'oak-wide',
     walls: 'old-brick',
     ceiling: LIVING_HEIGHT,
   },
@@ -117,7 +118,14 @@ const ROOMS: readonly InteriorRoomDef[] = [
     floor: 'tile',
     warmth: 'cool',
   },
-  { id: 'loft-terrace', name: 'Terrace', x: [22.5, W], z: [0, DAY], floor: 'board' },
+  {
+    id: 'loft-terrace',
+    name: 'Terrace',
+    x: [22.5, W],
+    z: [0, DAY],
+    floor: 'board',
+    surface: 'oak-wide',
+  },
   {
     id: 'loft-hall',
     name: 'Hall',
@@ -127,7 +135,14 @@ const ROOMS: readonly InteriorRoomDef[] = [
     walls: 'forest-paint',
   },
   { id: 'loft-store', name: 'Store', x: [0, 4], z: [13.5, D], floor: 'tile', surface: 'concrete' },
-  { id: 'loft-gallery', name: 'Gallery', x: [4, W], z: [DAY, PRIVATE], floor: 'board' },
+  {
+    id: 'loft-gallery',
+    name: 'Gallery',
+    x: [4, W],
+    z: [DAY, PRIVATE],
+    floor: 'board',
+    surface: 'oak-wide',
+  },
   {
     id: 'loft-boss',
     name: 'The Boss’s room',
@@ -142,6 +157,7 @@ const ROOMS: readonly InteriorRoomDef[] = [
     x: [8.2, 11.8],
     z: [PRIVATE, D],
     floor: 'board',
+    surface: 'oak-wide',
   },
   {
     id: 'loft-bathroom',
@@ -151,15 +167,30 @@ const ROOMS: readonly InteriorRoomDef[] = [
     floor: 'tile',
     warmth: 'cool',
   },
-  { id: 'loft-yours', name: 'Your room', x: [15.2, 19.2], z: [PRIVATE, D], floor: 'board' },
+  {
+    id: 'loft-yours',
+    name: 'Your room',
+    x: [15.2, 19.2],
+    z: [PRIVATE, D],
+    floor: 'board',
+    surface: 'oak-wide',
+  },
   {
     id: 'loft-freeloader',
     name: 'Freeloader’s room',
     x: [19.2, 22.4],
     z: [PRIVATE, D],
     floor: 'board',
+    surface: 'oak-wide',
   },
-  { id: 'loft-bosslady', name: 'Boss Lady’s room', x: [22.4, W], z: [PRIVATE, D], floor: 'board' },
+  {
+    id: 'loft-bosslady',
+    name: 'Boss Lady’s room',
+    x: [22.4, W],
+    z: [PRIVATE, D],
+    floor: 'board',
+    surface: 'oak-wide',
+  },
 ];
 
 const outer = (

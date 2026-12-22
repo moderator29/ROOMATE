@@ -88,6 +88,16 @@ export const FLOOR_SURFACES: Readonly<Record<FloorSurface, FloorSurfaceDef>> = {
     pbr: 'oak-floor',
     set: 'oak-boards',
   },
+  'oak-wide': {
+    /* Loft 3B's boards: the one oak again, wide and long, its joints barely a shade. */
+    base: MATERIAL_LIBRARY.oak.colour,
+    detail: '#a98a66',
+    pattern: 'planks',
+    module: [0.25, 2],
+    variation: 0.07,
+    roughness: MATERIAL_LIBRARY.oak.roughness,
+    set: 'oak-wide',
+  },
   walnut: {
     base: '#6f4b34',
     detail: '#45291a',

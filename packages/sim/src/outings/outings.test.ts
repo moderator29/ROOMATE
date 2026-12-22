@@ -6,34 +6,12 @@ import {
   FLATMATES,
   GROCER,
   HARDWARE_STALL,
-  MARKET_BUILDING,
   OUTINGS,
   SHOWROOM,
-  SOCIAL_VENUE,
-  SQUARE_BLOCK,
   type CharacterId,
 } from '@roomate/content';
-import {
-  milkOwed,
-  mateWhereabouts,
-  outingsOn,
-  stayIn,
-  walkMinutes,
-  type OutingWorld,
-} from './outings.js';
+import { milkOwed, mateWhereabouts, outingsOn, stayIn, type OutingWorld } from './outings.js';
 
-/** Metres of pavement from Number 14, near enough: the client measures its own. */
-const METRES: Readonly<Record<string, number>> = {
-  [CORNER_SHOP]: 27,
-  [CLOTHING_STALL]: 37,
-  [GROCER]: 58,
-  [HARDWARE_STALL]: 58,
-  [MARKET_BUILDING]: 73,
-  [SQUARE_BLOCK]: 87,
-  [DEALER]: 120,
-  [SHOWROOM]: 127,
-  [SOCIAL_VENUE]: 164,
-};
 const HOURS: Readonly<Record<string, readonly [number, number]>> = {
   [CORNER_SHOP]: [7, 23],
   [CLOTHING_STALL]: [8, 13],
@@ -52,10 +30,6 @@ const SUNDAY = 3;
 const worldOf = (cast: readonly CharacterId[], seed = 'flat'): OutingWorld => ({
   cast,
   seed,
-  walk: (place) => {
-    const metres = METRES[place];
-    return metres === undefined ? null : walkMinutes(metres);
-  },
   open: (place, minute) => {
     const [from, to] = HOURS[place] ?? [0, 24];
     return minute >= from * 60 && minute < to * 60;
@@ -74,19 +48,19 @@ const said = (day: number, cast: readonly CharacterId[]): string[] =>
 describe('the flatmates’ week', () => {
   it('is Tuesday and Saturday as they were written', () => {
     expect(said(TUESDAY, ALL)).toEqual([
-      '08:00-09:17 bosslady one-hook hooks',
+      '08:00-09:15 bosslady one-hook hooks',
       '09:30-11:50 boss in-talks brochure',
-      '13:22-17:38 freeloader market-hall carrots',
-      '17:50-19:06 billpayer the-right-milk milk',
-      '21:30-22:21 freeloader just-looking crisps',
+      '13:26-17:34 freeloader market-hall carrots',
+      '17:50-19:05 billpayer the-right-milk milk',
+      '21:30-22:20 freeloader just-looking crisps',
     ]);
     expect(said(SATURDAY, ALL)).toEqual([
-      '08:44-11:16 billpayer venue-corner-shop receipts',
-      '11:25-12:27 bosslady a-whistle whistle',
-      '13:22-17:38 freeloader market-hall lamp',
-      '17:45-19:33 boss the-bench -',
-      '20:20-21:02 billpayer the-late-milk milk',
-      '22:00-01:27 freeloader somebody-elses-hat hat',
+      '08:50-11:10 billpayer venue-corner-shop receipts',
+      '11:25-12:25 bosslady a-whistle whistle',
+      '13:26-17:34 freeloader market-hall lamp',
+      '17:45-19:35 boss the-bench -',
+      '20:20-21:00 billpayer the-late-milk milk',
+      '22:00-01:30 freeloader somebody-elses-hat hat',
     ]);
   });
 
@@ -147,9 +121,9 @@ describe('the flatmates’ week', () => {
     expect(at('freeloader', 22 + 1 / 60)).toMatchObject({ at: 'stairs', back: false });
     expect(at('freeloader', 22.5)).toMatchObject({ at: 'way', back: false });
     expect(at('freeloader', 23.6)).toMatchObject({ at: 'place' });
-    expect(at('freeloader', 24.5)).toMatchObject({ at: 'way', back: true });
-    expect(at('freeloader', 25 + 26 / 60)).toMatchObject({ at: 'stairs', back: true });
-    expect(at('freeloader', 25.5)).toEqual({ at: 'home' });
+    expect(at('freeloader', 25)).toMatchObject({ at: 'way', back: true });
+    expect(at('freeloader', 25 + 29 / 60)).toMatchObject({ at: 'stairs', back: true });
+    expect(at('freeloader', 25.6)).toEqual({ at: 'home' });
   });
 
   it('stays in when he is needed as he was to leave, and forgets it two days later', () => {

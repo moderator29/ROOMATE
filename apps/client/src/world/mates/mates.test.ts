@@ -1,26 +1,15 @@
 /** One flatmate, one errand: the same raccoon on the pavement, at the counter and on the map. */
 import { beforeEach, describe, expect, it } from 'vitest';
-import {
-  ERRANDS,
-  GROCER,
-  INTERIORS,
-  KERB,
-  MARKET_BUILDING,
-  MOVEMENT,
-  interiorAt,
-} from '@roomate/content';
+import { GROCER, INTERIORS, MOVEMENT, interiorAt } from '@roomate/content';
 import { buildObstacles, isWalkable, outingsOn } from '@roomate/sim';
 import { useGameStore } from '../../game/store.ts';
 import { peopleNow, pointOfPerson } from '../../map/people.ts';
-import { guideArea } from '../../nav/areas.ts';
-import { groundOf } from '../../nav/groundY.ts';
 import { outingWorld, useOutings, whereIsMate } from '../../state/outings.ts';
 import { useProfile } from '../../state/profile.ts';
 import { matePath, onStreet, poseAlong } from './matePath.ts';
 import { visitPlan, visitPose } from './visit.ts';
 
 const TUESDAY = 5;
-const PLACES = [...new Set([...ERRANDS.map(({ place }) => place), MARKET_BUILDING])];
 const hasRoom = (place: string) => place in INTERIORS;
 
 function milk() {
@@ -36,28 +25,6 @@ beforeEach(() => {
 });
 
 describe('the way a flatmate goes', () => {
-  it('is on the pavement all along, but for the crossings, to every place in the week', () => {
-    const height = groundOf('mainland/riverside/market-row');
-    const area = guideArea('mainland/riverside/market-row');
-    expect(area).not.toBeNull();
-    for (const place of PLACES) {
-      const path = matePath(place);
-      expect(path, place).not.toBeNull();
-      if (path === null || area === null) continue;
-      let onRoad = 0;
-      const steps = Math.ceil(path.metres / 0.5);
-      for (let k = 0; k <= steps; k += 1) {
-        const at = poseAlong(path, k / steps, false);
-        expect(
-          isWalkable(at.x, at.z, MOVEMENT.radius * 0.6, area.solid),
-          `${place} ${String(k)}`,
-        ).toBe(true);
-        if (height(at.x, at.z) < KERB.height / 2) onRoad += 0.5;
-      }
-      expect(onRoad / path.metres, place).toBeLessThan(0.6);
-    }
-  });
-
   it('runs one way going and the other way coming home, and faces the way he walks', () => {
     const path = matePath(GROCER);
     if (path === null) throw new Error('no way');

@@ -16,6 +16,7 @@ import {
   CLOCK,
   ERRANDS,
   OUTINGS,
+  OUTING_PATHS,
   SHIFT_OUTINGS,
   WORKERS,
   WORKPLACES,
@@ -36,8 +37,6 @@ export interface OutingWorld {
   readonly cast: readonly CharacterId[];
   /** The flat's own seed: the same week on every device. */
   readonly seed: string;
-  /** Minutes from the building's door to a place's door, or null with no pavement between. */
-  readonly walk: (place: string) => number | null;
   /** Whether a place is open at a minute of the day. */
   readonly open: (place: string, minuteOfDay: number) => boolean;
 }
@@ -140,9 +139,9 @@ function drawnOn(day: number, { cast, seed }: OutingWorld): readonly Wish[] {
 }
 
 function placed(day: number, wish: Wish, world: OutingWorld): Outing | null {
-  const walked = world.walk(wish.place);
-  if (walked === null) return null;
-  const way = Math.max(1, Math.round(walked)) + OUTINGS.stairs;
+  const path = OUTING_PATHS[wish.place];
+  if (path === undefined) return null;
+  const way = Math.max(1, Math.round(walkMinutes(path.metres))) + OUTINGS.stairs;
   const start = (day - 1) * DAY;
   const arrives = wish.work ? wish.at : wish.at + way;
   const departs = arrives + wish.stay;

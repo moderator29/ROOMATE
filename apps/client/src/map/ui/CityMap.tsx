@@ -90,6 +90,8 @@ const LIGHT_STEP = 10;
 const STREET_SPAN_M = 150;
 const PLACE_SPAN_M = 74;
 const PERSON_SPAN_M = 110;
+/** Two faces this close would be one face. */
+const ASIDE_PX = 38;
 /** Two on a phone, with room to say how far and whether it is open; three where there is width. */
 const QUICK_PICKS = { phone: 2, wide: 3 } as const;
 const QUICK_WIDE_PX = 600;
@@ -470,9 +472,11 @@ function OpenMap(): React.JSX.Element {
         ? []
         : people.flatMap(({ id }) => {
             const at = pointOfPerson(id);
-            return at === null ? [] : [{ id, name: nameOfPerson(id), at }];
+            if (at === null) return [];
+            const near = Math.hypot(at.x - player.x, at.z - player.z) * (settled?.view.scale ?? 1);
+            return [{ id, name: nameOfPerson(id), at, aside: near < ASIDE_PX ? ASIDE_PX : 0 }];
           }),
-    [people, narrowed],
+    [people, narrowed, player, settled],
   );
   const person = people.find(({ id }) => id === personId) ?? null;
 

@@ -101,6 +101,8 @@ export interface PersonPin {
   readonly id: CharacterId;
   readonly name: string;
   readonly at: CityPoint;
+  /** Pixels he stands aside, so as not to be under the player's own face from far off. */
+  readonly aside: number;
 }
 
 export interface MapPinsProps {
@@ -222,7 +224,7 @@ function MapPinsInner({
         </Carried>
       ))}
 
-      {people.map(({ id, name, at }) => (
+      {people.map(({ id, name, at, aside }) => (
         <Carried
           key={id}
           engine={engine}
@@ -230,7 +232,10 @@ function MapPinsInner({
           at={at}
           className={id === followed ? styles.onTop : undefined}
         >
-          <span className={cx(styles.person, id === followed && styles.personOn)}>
+          <span
+            className={cx(styles.person, id === followed && styles.personOn)}
+            style={vars({ '--aside': `${String(aside)}px` })}
+          >
             <PersonKey
               label={t('nav.person', { name })}
               onClick={() => {

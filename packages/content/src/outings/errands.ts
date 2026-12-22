@@ -71,7 +71,7 @@ export const ERRANDS: readonly ErrandDef[] = [
     id: 'one-hook',
     who: 'bosslady',
     place: HARDWARE_STALL,
-    stay: 15,
+    stay: 29,
     anyDay: { from: 8, to: 11 },
     brings: 'hooks',
     lines: {
@@ -84,7 +84,7 @@ export const ERRANDS: readonly ErrandDef[] = [
     id: 'a-whistle',
     who: 'bosslady',
     place: CLOTHING_STALL,
-    stay: 20,
+    stay: 32,
     anyDay: { from: 9, to: 11.5 },
     brings: 'whistle',
     lines: {
@@ -97,7 +97,7 @@ export const ERRANDS: readonly ErrandDef[] = [
     id: 'in-talks',
     who: 'boss',
     place: DEALER,
-    stay: 20,
+    stay: 42,
     anyDay: { from: 9.5, to: 15 },
     brings: 'brochure',
     lines: {
@@ -110,7 +110,7 @@ export const ERRANDS: readonly ErrandDef[] = [
     id: 'the-bench',
     who: 'boss',
     place: SQUARE_BLOCK,
-    stay: 20,
+    stay: 40,
     anyDay: { from: 14, to: 17 },
     brings: null,
     lines: {
@@ -123,7 +123,7 @@ export const ERRANDS: readonly ErrandDef[] = [
     id: 'no-milk-here',
     who: 'boss',
     place: SHOWROOM,
-    stay: 25,
+    stay: 54,
     anyDay: null,
     brings: 'lamp',
     lines: {
@@ -136,7 +136,7 @@ export const ERRANDS: readonly ErrandDef[] = [
     id: 'the-right-milk',
     who: 'billpayer',
     place: GROCER,
-    stay: 14,
+    stay: 43,
     anyDay: { from: 10, to: 17.5 },
     brings: 'milk',
     lines: {
@@ -149,7 +149,7 @@ export const ERRANDS: readonly ErrandDef[] = [
     id: 'the-late-milk',
     who: 'billpayer',
     place: CORNER_SHOP,
-    stay: 10,
+    stay: 20,
     anyDay: null,
     brings: 'milk',
     lines: {
@@ -162,7 +162,7 @@ export const ERRANDS: readonly ErrandDef[] = [
     id: 'just-looking',
     who: 'freeloader',
     place: CORNER_SHOP,
-    stay: 19,
+    stay: 30,
     anyDay: { from: 15, to: 21.5 },
     brings: 'crisps',
     lines: {
@@ -175,7 +175,7 @@ export const ERRANDS: readonly ErrandDef[] = [
     id: 'somebody-elses-hat',
     who: 'freeloader',
     place: SOCIAL_VENUE,
-    stay: 45,
+    stay: 118,
     anyDay: null,
     brings: 'hat',
     lines: {

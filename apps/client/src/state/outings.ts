@@ -3,13 +3,13 @@
  * street, the shops and the map ask here and are told the same.
  *
  * The timetable is the simulation's (`packages/sim/src/outings`). This gives
- * it the world it needs (how long each walk is, which doors are open) and
+ * it what it needs of the city (which doors are open) and
  * keeps the one thing it cannot work out: which outings were called off
  * because somebody was needed at home.
  */
 
 import { create } from 'zustand';
-import { CHAPTERS, CLOCK, FLAT_3B, HOME_UNIT, OUTINGS, type CharacterId } from '@roomate/content';
+import { CHAPTERS, CLOCK, FLAT_3B, OUTINGS, type CharacterId } from '@roomate/content';
 import {
   currentObjective,
   mateWhereabouts,
@@ -18,8 +18,6 @@ import {
   outingsOn,
   rotaMinute,
   stayIn,
-  walkMinutes,
-  walkRoute,
   type MateWhereabouts,
   type Outing,
   type OutingWorld,
@@ -27,34 +25,16 @@ import {
 } from '@roomate/sim';
 import { houseCast } from '../game/household.ts';
 import { useGameStore } from '../game/store.ts';
-import { REGISTRY, STREETS, playerPoint, recordOf } from '../map/registry.ts';
+import { REGISTRY } from '../map/registry.ts';
 import { useNetStore } from '../net/store.ts';
 import { useProfile } from './profile.ts';
 import { useStorySave } from './storySave.ts';
 
 const AT_HOME: MateWhereabouts = { at: 'home' };
 
-/** Minutes of pavement from the building's door to a place's, or null where there is none. */
-function walkTo(place: string): number | null {
-  const record = recordOf(place);
-  if (record === null) return null;
-  const way = walkRoute(STREETS, playerPoint(HOME_UNIT, null), record.door ?? record.point);
-  return way.basis === 'street' ? walkMinutes(way.metres) : null;
-}
-
-const walks = new Map<string, number | null>();
-
 const worldFor = (player: CharacterId): OutingWorld => ({
   cast: houseCast(player).map(({ id }) => id),
   seed: FLAT_3B.id,
-  walk: (place) => {
-    let known = walks.get(place);
-    if (known === undefined) {
-      known = walkTo(place);
-      walks.set(place, known);
-    }
-    return known;
-  },
   open: (place, minuteOfDay) => {
     const record = REGISTRY.byId.get(place);
     return record !== undefined && openStateAt(record.hours, minuteOfDay).open;

@@ -41,6 +41,20 @@ export function glide(a: StillLens, b: StillLens, t: number, from: number, to: n
   return { pos: mixed(a.pos, b.pos, u), look: mixed(a.look, b.look, u), fov: mix(a.fov, b.fov, u) };
 }
 
+/** A crane: from one framing over a point in the air to another, in one curve. */
+export function crane(
+  a: StillLens,
+  over: Vec3,
+  b: StillLens,
+  t: number,
+  from: number,
+  to: number,
+): StillLens {
+  const u = ease(t, from, to);
+  const pos = mixed(mixed(a.pos, over, u), mixed(over, b.pos, u), u);
+  return { pos, look: mixed(a.look, b.look, u), fov: mix(a.fov, b.fov, u) };
+}
+
 /** The red chair's seat above the floor, metres. */
 const CHAIR_SEAT = 0.3;
 

@@ -89,6 +89,12 @@ The lowest of the eight lines is the score. "New" is a still shot on this branch
 
 **Opening three seconds:** a chair walking by itself.
 
+## The 45-second film
+
+Ten shots that stand alone, drawn before all others: `ridge` 4.5, `map-day` 5, `queue` 5, `platform` 3.5, `taken` 4, `escalator` 4, `sunset` 5, `supper` 3, `dance-floor` 5, `sits` 5. That is 44 seconds, and the end card. It has the errand, the lie, seven places, the friends who feed him, and the last line.
+
+`map-dusk` is the first to add: the game itself says "Nearly there."
+
 ## Cuts that match
 
 | From            | To              | What carries the eye                                                    |

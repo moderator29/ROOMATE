@@ -1,7 +1,7 @@
 /** Market Row: a chair going along the street above the ploughed snow, all by itself. Then him. */
 
 import type { StillActor } from '../../../apps/client/src/stills/stillStage.ts';
-import { glide, onHead, walk, type ActedShot } from '../shot.ts';
+import { crane, glide, onHead, walk, type ActedShot } from '../shot.ts';
 
 /** The pavement outside the shops, and its height. */
 const PAVEMENT = { z: 19.9, y: 0.14 } as const;
@@ -17,12 +17,12 @@ export const ROW: readonly ActedShot[] = [
     stage: 'acted',
     page: 'index.html',
     query: 'play&at=home-kerb&debug=1&hour=9.6&weather=bright',
-    seconds: 4,
+    seconds: 4.5,
     at: (t) => {
       const s = walk(
         [
           [-33.4, PAVEMENT.z],
-          [-27.2, PAVEMENT.z],
+          [-22, PAVEMENT.z],
         ],
         1.55,
         t,
@@ -43,12 +43,14 @@ export const ROW: readonly ActedShot[] = [
         without: ['street-traffic'],
         light: { haze: 0.0015, fill: 0, room: 0.55 },
         sun: { from: [58, 24], at: [-28, 0.5, 20], power: 3.2, color: '#ffc890', reach: 14 },
-        cam: glide(
-          { pos: [s.x + 4, 1.6, 27], look: [s.x - 0.1, 1.86, 19.9], fov: 18 },
-          { pos: [s.x + 3.4, 2.95, 26.2], look: [s.x - 0.35, 1.22, 19.6], fov: 23 },
+        /* Over the snow and down on its other side: first only the chair, then all of him. */
+        cam: crane(
+          { pos: [s.x + 3.6, 1.75, 26.4], look: [s.x, 1.9, 19.9], fov: 20 },
+          [s.x + 3.8, 3.4, 23],
+          { pos: [s.x + 3.1, 1.15, 21.1], look: [s.x - 0.5, 0.95, 19.6], fov: 42 },
           t,
-          1.7,
-          2.9,
+          1.1,
+          3.1,
         ),
         banks: [
           { x: -29.5, y: 0, z: 22.6, width: 15, depth: 1.7, height: 1.45, round: 0.5, seed: 4 },

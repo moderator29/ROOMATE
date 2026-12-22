@@ -77,8 +77,8 @@ export const RAIL: readonly ActedShot[] = [
     at: (t) => {
       const s = walk(
         [
-          [14, -36],
-          [18.6, -35.9],
+          [14, -35.65],
+          [18.6, -35.6],
         ],
         1.3,
         t,
@@ -96,8 +96,8 @@ export const RAIL: readonly ActedShot[] = [
         sun: { ...SUN, at: [18, 0.5, -35.5] },
         light: { room: 0.6 },
         cam: glide(
-          { pos: [19.6, 1.1, -36.35], look: [14.6, 1.05, -35.8], fov: 42 },
-          { pos: [22, 1.05, -36.35], look: [18.5, 1.0, -35.85], fov: 40 },
+          { pos: [19.6, 1.1, -36.35], look: [14.6, 1.05, -35.5], fov: 42 },
+          { pos: [22, 1.05, -36.35], look: [18.5, 1.0, -35.55], fov: 40 },
           t,
           0,
           3.5,
@@ -105,7 +105,7 @@ export const RAIL: readonly ActedShot[] = [
         chair: onHead(him),
         cast: [
           him,
-          { id: 'student', x: 16.5, z: -36.75, facing: 20, face: 'surprised', look: seen },
+          { id: 'student', x: 17.2, z: -36.4, facing: 20, face: 'surprised', look: seen },
           {
             id: 'nurse',
             x: 17.6,
@@ -137,8 +137,8 @@ export const RAIL: readonly ActedShot[] = [
     at: (t) => ({
       ...aboard(0),
       cam: glide(
-        { pos: [16.7, 1.25, -31.45], look: [20.2, 0.75, -31.35], fov: 52 },
-        { pos: [17.1, 1.1, -31.45], look: [20.2, 0.7, -31.35], fov: 48 },
+        { pos: [16.2, 1.85, -31.45], look: [20.4, 0.5, -31.35], fov: 50 },
+        { pos: [16.7, 1.75, -31.45], look: [20.3, 0.5, -31.35], fov: 47 },
         t,
         0,
         1.8,

@@ -78,7 +78,13 @@ export const ALREADY_LAUGHING = shot('laughing', {
 
 const FINE = L + 0.2;
 const IN = FINE + 2.1;
-/** 16. The Bill-Payer gives in. */
+const WALKS_IN = IN - 0.9;
+/** The lens, for whoever looks into it over a shoulder. */
+const LENS: PlanPoint = [3.4, 0.6];
+/**
+ * 16. The Bill-Payer gives in. A hug leans each head to its own right, so it
+ * is seen from the window: his face comes over the shoulder on that side.
+ */
 export const QUICK_HUG = shot(
   'hug',
   {
@@ -92,11 +98,11 @@ export const QUICK_HUG = shot(
         {
           id: 'billpayer',
           blocking: [
-            { from: 0, to: IN, at: [4.0, 2.2], look: 'freeloader', expression: 'embarrassed' },
+            { from: 0, to: IN, at: [3.9, 2.3], look: 'freeloader', expression: 'embarrassed' },
             {
               from: IN,
               to: 20,
-              at: [4.0, 2.2],
+              at: [3.9, 2.3],
               look: 'freeloader',
               clip: 'hug',
               expression: 'happy',
@@ -108,41 +114,49 @@ export const QUICK_HUG = shot(
           blocking: [
             {
               from: 0,
-              to: IN - 0.6,
-              at: [4.95, 2.25],
+              to: WALKS_IN,
+              at: [5.35, 2.3],
               look: 'billpayer',
               crumbs: 1,
               expression: 'pleading',
             },
             {
-              from: IN - 0.6,
+              from: WALKS_IN,
               to: IN,
               path: [
-                [4.95, 2.25],
-                [4.56, 2.23],
+                [5.35, 2.3],
+                [4.72, 2.3],
               ],
               crumbs: 1,
               expression: 'happy',
             },
             {
               from: IN,
-              to: 20,
-              at: [4.56, 2.23],
+              to: IN + 1,
+              at: [4.72, 2.3],
               look: 'billpayer',
               clip: 'hug',
               crumbs: 1,
               expression: 'happy',
             },
+            {
+              from: IN + 1,
+              to: 20,
+              at: [4.72, 2.3],
+              facing: 270,
+              clip: 'hug',
+              crumbs: 1,
+              expression: 'smug',
+            },
           ],
         },
-        party('boss', [3.35, 1.55], 'billpayer', 'cheer', 'laughing'),
-        party('bosslady', [5.25, 1.55], 'freeloader', 'pose-arms-folded', 'happy'),
+        party('boss', [3.05, 3.05], 'billpayer', 'cheer', 'happy'),
+        party('bosslady', [5.75, 2.95], LENS, 'pose-arms-folded', 'side-eye'),
       ],
       camera: [
-        /* Side on throughout: two faces, one of them over a shoulder. */
-        { t: 0, target: [4.4, 0.82, 2.15], azimuth: 14, pitch: 10, distance: 2.7, fov: 38 },
-        { t: IN, target: [4.3, 0.86, 2.2], azimuth: 8, pitch: 10, distance: 2.4, fov: 38 },
-        { t: L + 5.2, target: [4.28, 0.9, 2.2], azimuth: -4, pitch: 9, distance: 1.9, fov: 38 },
+        { t: 0, target: [4.55, 0.82, 2.4], azimuth: 182, pitch: 11, distance: 1.95, fov: 50 },
+        { t: IN, target: [4.35, 0.84, 2.35], azimuth: 196, pitch: 11, distance: 1.95, fov: 46 },
+        { t: L + 5.2, target: [4.3, 0.9, 2.3], azimuth: 208, pitch: 10, distance: 1.7, fov: 42 },
       ],
     },
   },

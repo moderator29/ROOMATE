@@ -37,12 +37,12 @@ export const GREEN_PLAN = {
     [25, -7],
     [25.4, 1],
     [29, 8],
-    [36, 13],
-    [42, 13],
-    [45, 8.5],
-    [50, 4.6],
-    [57, 5.2],
-    [63, 10],
+    [35.5, 11.5],
+    [41.6, 10.8],
+    [45, 6],
+    [50, 2],
+    [57, 2.6],
+    [63.5, 8],
     [68, 18],
     [77, 26],
     [92, 28],
@@ -60,7 +60,7 @@ export const GREEN_PLAN = {
   bridge: { from: [77, -30.6], to: [76.2, -16.6], rise: 1.5, width: 1.9 },
   /** The boathouse: the middle of its lake front, and the way that front looks (radians off straight back at the arrival). */
   boathouse: {
-    at: [49.6, 6.6],
+    at: [49.6, 4],
     turn: -0.72,
     width: 8.4,
     depth: 11,
@@ -73,18 +73,18 @@ export const GREEN_PLAN = {
   loop: { out: 4.6, width: 2.4 },
   /** From the gate, over the rise and down to the lake path. */
   walk: {
-    width: 2.3,
+    width: 2.1,
     through: [
       [-16, -1.2],
       [-8, -0.6],
       [-1.5, 0.15],
-      [4, 1.15],
-      [10, 1.3],
-      [15, -0.4],
+      [4, 0.72],
+      [9.5, 0.5],
+      [15, -0.9],
       [20.6, -3.6],
     ],
   },
-  fog: { near: 90, far: 900 },
+  fog: { near: 130, far: 1700 },
   /** How far a raccoon may go: the hedge line. */
   bounds: { minX: -80, maxX: 64, minZ: -80, maxZ: 64 },
 } as const;
@@ -97,6 +97,66 @@ export function greenPoint([ahead, right]: GreenPoint): { readonly x: number; re
   return { x: x + ahead * sin - right * cos, z: z + ahead * cos + right * sin };
 }
 
+/** A footpath with a name, for the map, the signs and anyone giving directions. */
+export interface GreenPath {
+  readonly id: string;
+  /** `docs/world/NAMING.md`: invented, and the same in any country. */
+  readonly name: string;
+  readonly kind: 'walk' | 'loop' | 'bridge' | 'jetty';
+  readonly width: number;
+  /** In the district's own metres, in order. A `loop` closes on itself. */
+  readonly points: readonly { readonly x: number; readonly z: number }[];
+}
+
+/** The jetty, from the deck out over the lake, in the boathouse's own frame: +x right, +z over the water. */
+export const GREEN_JETTY = { x: -4, from: 4.6, to: 10.6, width: 1.5 } as const;
+
+function jettyPoint(along: number): { readonly x: number; readonly z: number } {
+  const { at, turn } = GREEN_PLAN.boathouse;
+  const base = greenPoint(at);
+  const facing = greenBearing(Math.PI + turn);
+  return {
+    x: base.x + GREEN_JETTY.x * Math.cos(facing) + along * Math.sin(facing),
+    z: base.z - GREEN_JETTY.x * Math.sin(facing) + along * Math.cos(facing),
+  };
+}
+
+/**
+ * Every path in the park. There are no roads here, so there is no road
+ * network: these lines are what the map draws and names instead. The lake
+ * path is given as the shore it follows, `GREEN_PLAN.loop.out` metres out.
+ */
+export const GREEN_PATHS: readonly GreenPath[] = [
+  {
+    id: 'crumb-walk',
+    name: 'Crumb Walk',
+    kind: 'walk',
+    width: GREEN_PLAN.walk.width,
+    points: GREEN_PLAN.walk.through.map((point) => greenPoint(point)),
+  },
+  {
+    id: 'the-long-waddle',
+    name: 'The Long Waddle',
+    kind: 'loop',
+    width: GREEN_PLAN.loop.width,
+    points: GREEN_PLAN.shore.map((point) => greenPoint(point)),
+  },
+  {
+    id: 'second-thoughts-bridge',
+    name: 'Second Thoughts Bridge',
+    kind: 'bridge',
+    width: GREEN_PLAN.bridge.width,
+    points: [greenPoint(GREEN_PLAN.bridge.from), greenPoint(GREEN_PLAN.bridge.to)],
+  },
+  {
+    id: 'plug-jetty',
+    name: 'Plug Jetty',
+    kind: 'jetty',
+    width: GREEN_JETTY.width,
+    points: [jettyPoint(GREEN_JETTY.from), jettyPoint(GREEN_JETTY.to)],
+  },
+];
+
 /** A bearing measured from the way he arrives facing, as the district's own. */
 export function greenBearing(off: number): number {
   return GREEN_PLAN.arrival.facing + off;
@@ -106,7 +166,8 @@ export function greenBearing(off: number): number {
 export const GREEN_SEAT = { top: 0.3, depth: 0.35, width: 1.7, table: 0.56 } as const;
 
 export interface GreenTree {
-  readonly species: 'avenue-oak' | 'avenue-lime' | 'young-birch' | 'flowering-cherry' | 'field-maple';
+  readonly species:
+    'avenue-oak' | 'avenue-lime' | 'young-birch' | 'flowering-cherry' | 'field-maple';
   readonly at: GreenPoint;
   readonly height: number;
   readonly spread: number;
@@ -115,11 +176,11 @@ export interface GreenTree {
 /** The trees that make the first view: everything else is scattered over the banks. */
 export const GREEN_TREES: readonly GreenTree[] = [
   { species: 'avenue-oak', at: [7.6, -3.5], height: 12, spread: 12.5 },
-  { species: 'avenue-lime', at: [2, 8.5], height: 13, spread: 11 },
+  { species: 'avenue-lime', at: [13, 14.5], height: 13, spread: 11 },
+  { species: 'field-maple', at: [-2.6, 7.8], height: 9.5, spread: 8.2 },
   { species: 'flowering-cherry', at: [23, 12.5], height: 5.2, spread: 4.8 },
   { species: 'young-birch', at: [17.5, -11], height: 6.4, spread: 3.2 },
   { species: 'young-birch', at: [19.5, -13.4], height: 5.4, spread: 2.8 },
-  { species: 'field-maple', at: [66, 20.5], height: 7.6, spread: 5.6 },
   { species: 'avenue-lime', at: [60, 26], height: 13.5, spread: 11.5 },
   { species: 'avenue-oak', at: [45, 25], height: 12.5, spread: 12.5 },
   { species: 'flowering-cherry', at: [79.4, -12.6], height: 4.6, spread: 4.4 },
@@ -135,8 +196,7 @@ export const GREEN_BENCHES: readonly { readonly at: GreenPoint; readonly look: n
 
 /** Low lanterns along the walk and the water: warm pools by night, dark lawns between. */
 export const GREEN_LANTERNS: readonly GreenPoint[] = [
-  [6.4, 3],
-  [14.8, -2.7],
+  [12.4, -2.9],
   [17.6, 5.2],
   [21.4, -12],
   [30, 14.6],
@@ -156,7 +216,7 @@ export const GREEN_TUBS: readonly {
   readonly start: number;
   readonly paint: TubPaint;
 }[] = [
-  { at: [35.5, -4.6], round: [2.6, 3.2], seconds: 74, start: 0.5, paint: 'rose' },
+  { at: [31.6, -2.4], round: [1.9, 2.3], seconds: 74, start: 0.5, paint: 'rose' },
   { at: [46, -9], round: [4.5, 5], seconds: 96, start: 2.4, paint: 'mint' },
   { at: [62, -4], round: [4, 5.4], seconds: 110, start: 4.6, paint: 'cream' },
   { at: [92, 8], round: [8, 11], seconds: 150, start: 1.2, paint: 'rose' },
@@ -169,16 +229,19 @@ export const GREEN_DUCKS: readonly {
   readonly seconds: number;
   readonly count: number;
 }[] = [
-  { at: [29.6, -5.4], round: [1.7, 3.2], seconds: 58, count: 5 },
+  { at: [33, -10.4], round: [1.6, 2.6], seconds: 58, count: 5 },
   { at: [38, 3.6], round: [2.2, 3.4], seconds: 70, count: 3 },
   { at: [70, 8], round: [5, 3], seconds: 90, count: 4 },
 ];
 
+/** The patrol: ducks on foot, going to and fro over the walk as if checking tickets. */
+export const GREEN_PATROL = { at: [4.1, 1.28], round: [0.75, 0.4], seconds: 46, count: 3 } as const;
+
 export const GREEN_COLOURS = {
-  lawn: '#c3e07e',
+  lawn: '#c2ea86',
   shallow: '#5d9287',
   deep: '#1d4b56',
-  gravel: '#d2b384',
+  gravel: '#ead2a8',
   edging: '#a89a86',
   boards: '#f6efdf',
   tiles: '#d3694a',

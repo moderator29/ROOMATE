@@ -7,7 +7,7 @@
  * Each is a CC0 set from ambientCG (https://docs.ambientcg.com/license/),
  * fetched as the 1K JPG archive and written to
  * `apps/client/public/assets/districts/textures/green/<id>/` as `color.webp`
- * and `normal.webp` at the size in `GREEN_SURFACES`. Logged in `ASSETS.csv`.
+ * (its occlusion laid in) and `normal.webp` at the size in `GREEN_SURFACES`. Logged in `ASSETS.csv`.
  */
 
 import { execFileSync } from 'node:child_process';
@@ -37,10 +37,28 @@ for (const [id, surface] of Object.entries(GREEN_SURFACES)) {
     ] as const) {
       const name = names.find((entry) => entry.endsWith(`_${map}.jpg`));
       if (name === undefined) throw new Error(`${surface.source}: no ${map} map`);
-      const info = await sharp(join(work, name))
-        .resize(surface.pixels, surface.pixels)
-        .webp({ quality })
-        .toFile(join(target, `${out}.webp`));
+      let picture = sharp(join(work, name)).resize(surface.pixels, surface.pixels);
+      const shade = names.find((entry) => entry.endsWith('_AmbientOcclusion.jpg'));
+      if (map === 'Color') {
+        /* Spread the tones, then lay the set's own occlusion in, so gaps and laps are dark. */
+        const { channels } = await sharp(join(work, name)).stats();
+        const middle = channels.slice(0, 3).map((channel) => channel.mean);
+        picture = picture.removeAlpha().linear(
+          middle.map(() => surface.contrast),
+          middle.map((mean) => mean * (1 - surface.contrast)),
+        );
+        if (shade !== undefined) {
+          const occlusion = await sharp(join(work, shade))
+            .resize(surface.pixels, surface.pixels)
+            .toColourspace('srgb')
+            .png()
+            .toBuffer();
+          picture = sharp(await picture.png().toBuffer()).composite([
+            { input: occlusion, blend: 'multiply' },
+          ]);
+        }
+      }
+      const info = await picture.webp({ quality }).toFile(join(target, `${out}.webp`));
       process.stdout.write(`${id}/${out}.webp ${String(Math.round(info.size / 1024))} KB\n`);
     }
   } finally {

@@ -26,9 +26,10 @@ import {
   type TubPaint,
 } from '@roomate/content';
 import { Batch } from '../districts/batch.ts';
+import { hash2 } from '../districts/noise.ts';
 import { rod } from './boathouse.ts';
 import { stand, type Kit } from './build.ts';
-import { groundAt, RUG } from './greenPlan.ts';
+import { BEDS, beside, groundAt, RUG } from './greenPlan.ts';
 import { SIGN_UV } from './greenMaterials.ts';
 
 const G = GREEN_PLAN;
@@ -50,18 +51,40 @@ function bench(kit: Kit): void {
     rod(kit.plain, [x, 0, depth / 2 - 0.03], [x, top - 0.03, depth / 2 - 0.06], 0.026, IRON);
     rod(kit.plain, [x, 0, -depth / 2 - 0.05], [x, top + 0.42, -depth / 2 - 0.12], 0.026, IRON);
     rod(kit.plain, [x, top - 0.04, depth / 2], [x, top - 0.04, -depth / 2 - 0.06], 0.024, IRON);
-    rod(kit.plain, [x, top + 0.18, depth / 2 - 0.02], [x, top + 0.2, -depth / 2 - 0.08], 0.022, IRON);
-    rod(kit.plain, [x, top - 0.04, depth / 2 - 0.02], [x, top + 0.18, depth / 2 - 0.02], 0.02, IRON);
+    rod(
+      kit.plain,
+      [x, top + 0.18, depth / 2 - 0.02],
+      [x, top + 0.2, -depth / 2 - 0.08],
+      0.022,
+      IRON,
+    );
+    rod(
+      kit.plain,
+      [x, top - 0.04, depth / 2 - 0.02],
+      [x, top + 0.18, depth / 2 - 0.02],
+      0.02,
+      IRON,
+    );
     const curl = new TorusGeometry(0.05, 0.016, 6, 14);
     curl.rotateY(Math.PI / 2);
     curl.translate(x, top + 0.14, depth / 2 + 0.03);
     kit.plain.add(curl, IRON);
   }
   for (let k = 0; k < 5; k++) {
-    kit.plain.box([0, top - 0.012, depth / 2 - 0.035 - k * 0.074], [width, 0.026, 0.058], SLAT.clone().multiplyScalar(0.92 + (k % 3) * 0.08));
+    kit.plain.box(
+      [0, top - 0.012, depth / 2 - 0.035 - k * 0.074],
+      [width, 0.026, 0.058],
+      SLAT.clone().multiplyScalar(0.92 + (k % 3) * 0.08),
+    );
   }
   for (let k = 0; k < 4; k++) {
-    kit.plain.box([0, top + 0.13 + k * 0.088, -depth / 2 - 0.055 - k * 0.012], [width, 0.062, 0.024], SLAT.clone().multiplyScalar(0.96 + (k % 2) * 0.08), 0, -0.14);
+    kit.plain.box(
+      [0, top + 0.13 + k * 0.088, -depth / 2 - 0.055 - k * 0.012],
+      [width, 0.062, 0.024],
+      SLAT.clone().multiplyScalar(0.96 + (k % 2) * 0.08),
+      0,
+      -0.14,
+    );
   }
 }
 
@@ -85,7 +108,14 @@ function lantern(kit: Kit): void {
   kit.glow.add(new CylinderGeometry(0.15, 0.1, 0.32, 6).translate(0, 2.45, 0), LAMP);
   for (let k = 0; k < 6; k++) {
     const a = (k / 6) * Math.PI * 2;
-    rod(kit.plain, [Math.sin(a) * 0.11, 2.28, Math.cos(a) * 0.11], [Math.sin(a) * 0.17, 2.62, Math.cos(a) * 0.17], 0.012, IRON, 5);
+    rod(
+      kit.plain,
+      [Math.sin(a) * 0.11, 2.28, Math.cos(a) * 0.11],
+      [Math.sin(a) * 0.17, 2.62, Math.cos(a) * 0.17],
+      0.012,
+      IRON,
+      5,
+    );
   }
   kit.plain.add(new CylinderGeometry(0.05, 0.23, 0.15, 6).translate(0, 2.69, 0), IRON);
   kit.plain.add(new SphereGeometry(0.04, 8, 6).translate(0, 2.8, 0), BRASS);
@@ -110,15 +140,24 @@ function bin(kit: Kit): void {
     const a = (k / 14) * Math.PI * 2;
     kit.plain.box([Math.sin(a) * 0.235, 0.36, Math.cos(a) * 0.235], [0.05, 0.56, 0.02], SLAT, a);
   }
-  kit.plain.add(new TorusGeometry(0.235, 0.025, 6, 18).rotateX(Math.PI / 2).translate(0, 0.67, 0), IRON);
+  kit.plain.add(
+    new TorusGeometry(0.235, 0.025, 6, 18).rotateX(Math.PI / 2).translate(0, 0.67, 0),
+    IRON,
+  );
 }
 
 /** The bandstand: eight white posts, a railing, and a roof like a bell. */
 function bandstand(kit: Kit): void {
   const r = 2.9;
   const base = 0.55;
-  kit.stone.add(new CylinderGeometry(r + 0.42, r + 0.5, base, 8).rotateY(Math.PI / 8).translate(0, base / 2, 0));
-  kit.planks.add(new CylinderGeometry(r + 0.34, r + 0.34, 0.06, 8).rotateY(Math.PI / 8).translate(0, base + 0.02, 0));
+  kit.stone.add(
+    new CylinderGeometry(r + 0.42, r + 0.5, base, 8).rotateY(Math.PI / 8).translate(0, base / 2, 0),
+  );
+  kit.planks.add(
+    new CylinderGeometry(r + 0.34, r + 0.34, 0.06, 8)
+      .rotateY(Math.PI / 8)
+      .translate(0, base + 0.02, 0),
+  );
   const corner = (k: number, radius: number): readonly [number, number] => [
     Math.sin((k / 8) * Math.PI * 2 + Math.PI / 8) * radius,
     Math.cos((k / 8) * Math.PI * 2 + Math.PI / 8) * radius,
@@ -131,7 +170,14 @@ function bandstand(kit: Kit): void {
     rod(kit.plain, [x, base + 2.72, z], [nx, base + 2.72, nz], 0.06, WHITE);
     /* A bracket each way at the head of every post. */
     for (const [ox, oz] of [corner(k + 1, r), corner(k + 7, r)]) {
-      rod(kit.plain, [x, base + 2.2, z], [x + (ox - x) * 0.2, base + 2.68, z + (oz - z) * 0.2], 0.03, WHITE, 6);
+      rod(
+        kit.plain,
+        [x, base + 2.2, z],
+        [x + (ox - x) * 0.2, base + 2.68, z + (oz - z) * 0.2],
+        0.03,
+        WHITE,
+        6,
+      );
     }
     /* Railings on seven sides: the eighth is the way in. */
     if (k === 6) continue;
@@ -160,7 +206,11 @@ function bandstand(kit: Kit): void {
   const flat = bell.toNonIndexed();
   flat.computeVertexNormals();
   kit.tiles.add(flat, new Color('#6fb0a0'));
-  const under = new LatheGeometry([new Vector2(r + 0.72, 2.78 + base), new Vector2(0.05, 3.1 + base)], 8, Math.PI / 8);
+  const under = new LatheGeometry(
+    [new Vector2(r + 0.72, 2.78 + base), new Vector2(0.05, 3.1 + base)],
+    8,
+    Math.PI / 8,
+  );
   kit.plain.add(under, CREAM);
   kit.plain.add(new SphereGeometry(0.17, 12, 8).translate(0, base + 5.45, 0), BRASS);
   rod(kit.plain, [0, base + 5.5, 0], [0, base + 6.05, 0], 0.025, BRASS);
@@ -170,7 +220,12 @@ function bandstand(kit: Kit): void {
     const x = Math.sin(a) * 1.5;
     const z = Math.cos(a) * 1.5;
     kit.plain.box([x, base + 0.28, z], [0.4, 0.04, 0.36], RED, a);
-    kit.plain.box([x + Math.sin(a) * 0.17, base + 0.5, z + Math.cos(a) * 0.17], [0.4, 0.34, 0.03], RED, a);
+    kit.plain.box(
+      [x + Math.sin(a) * 0.17, base + 0.5, z + Math.cos(a) * 0.17],
+      [0.4, 0.34, 0.03],
+      RED,
+      a,
+    );
   }
 }
 
@@ -185,12 +240,36 @@ function bridge(kit: Kit): void {
     for (let i = 0; i < steps; i++) {
       const t = (i + 0.5) / steps;
       const tilt = -Math.atan2((y(t + 0.01) - y(t - 0.01)) / 0.02, long);
-      own.planks.box([0, y(t), t * long], [G.bridge.width, 0.07, (long / steps) * 0.94], undefined, 0, tilt);
+      own.planks.box(
+        [0, y(t), t * long],
+        [G.bridge.width, 0.07, (long / steps) * 0.94],
+        undefined,
+        0,
+        tilt,
+      );
       for (const s of [-1, 1] as const) {
-        own.plain.box([s * (G.bridge.width / 2), y(t) - 0.12, t * long], [0.1, 0.26, long / steps + 0.03], WHITE, 0, tilt);
-        own.plain.box([s * (G.bridge.width / 2), y(t) + 0.66, t * long], [0.07, 0.06, long / steps + 0.03], WHITE, 0, tilt);
-        if (i % 2 === 0) own.plain.box([s * (G.bridge.width / 2), y(t) + 0.34, t * long], [0.035, 0.62, 0.035], WHITE);
-        if (i % 11 === 0) own.plain.box([s * (G.bridge.width / 2), y(t) + 0.42, t * long], [0.1, 0.84, 0.1], WHITE);
+        own.plain.box(
+          [s * (G.bridge.width / 2), y(t) - 0.12, t * long],
+          [0.1, 0.26, long / steps + 0.03],
+          WHITE,
+          0,
+          tilt,
+        );
+        own.plain.box(
+          [s * (G.bridge.width / 2), y(t) + 0.66, t * long],
+          [0.07, 0.06, long / steps + 0.03],
+          WHITE,
+          0,
+          tilt,
+        );
+        if (i % 2 === 0)
+          own.plain.box(
+            [s * (G.bridge.width / 2), y(t) + 0.34, t * long],
+            [0.035, 0.62, 0.035],
+            WHITE,
+          );
+        if (i % 11 === 0)
+          own.plain.box([s * (G.bridge.width / 2), y(t) + 0.42, t * long], [0.1, 0.84, 0.1], WHITE);
       }
     }
   });
@@ -201,7 +280,12 @@ function picnic(kit: Kit): void {
   const rug = [RED, CREAM];
   for (let i = 0; i < 7; i++) {
     for (let j = 0; j < 5; j++) {
-      const colour = (i + j) % 2 === 0 ? RED : i % 2 === 0 ? CREAM : (rug[1] ?? CREAM).clone().multiplyScalar(0.9);
+      const colour =
+        (i + j) % 2 === 0
+          ? RED
+          : i % 2 === 0
+            ? CREAM
+            : (rug[1] ?? CREAM).clone().multiplyScalar(0.9);
       kit.plain.box([-0.9 + i * 0.3, 0.035, -0.6 + j * 0.3], [0.3, 0.02, 0.3], colour);
     }
   }
@@ -209,17 +293,108 @@ function picnic(kit: Kit): void {
   kit.plain.box([0.02, 0.31, -0.38], [0.55, 0.03, 0.37], OAK);
   kit.plain.add(new TorusGeometry(0.2, 0.018, 6, 16, Math.PI).translate(0.02, 0.31, -0.38), OAK);
   kit.plain.add(new CylinderGeometry(0.16, 0.13, 0.02, 16).translate(0.05, 0.06, 0.16), WHITE);
-  kit.plain.add(new CylinderGeometry(0.12, 0.12, 0.1, 16, 1, false, 0.5, 5).translate(0.05, 0.12, 0.16), new Color('#e8b7a6'));
-  kit.plain.add(new CylinderGeometry(0.122, 0.122, 0.025, 16, 1, false, 0.5, 5).translate(0.05, 0.18, 0.16), WHITE);
+  kit.plain.add(
+    new CylinderGeometry(0.12, 0.12, 0.1, 16, 1, false, 0.5, 5).translate(0.05, 0.12, 0.16),
+    new Color('#e8b7a6'),
+  );
+  kit.plain.add(
+    new CylinderGeometry(0.122, 0.122, 0.025, 16, 1, false, 0.5, 5).translate(0.05, 0.18, 0.16),
+    WHITE,
+  );
   for (const [x, z] of [
     [-0.36, 0.42],
     [0.42, 0.36],
   ] as const) {
-    kit.plain.add(new CylinderGeometry(0.035, 0.03, 0.08, 10).translate(x, 0.09, z), new Color('#7ba79a'));
+    kit.plain.add(
+      new CylinderGeometry(0.035, 0.03, 0.08, 10).translate(x, 0.09, z),
+      new Color('#7ba79a'),
+    );
+  }
+}
+
+/** A tulip or a poppy: a stem, two leaves and a cup of petals. */
+function flower(
+  b: Kit['detail'],
+  x: number,
+  y: number,
+  z: number,
+  tall: number,
+  seed: number,
+  petal: Color,
+): void {
+  const green = new Color('#4f8a3a');
+  const lean = (hash2(seed, 1.3) - 0.5) * 0.12;
+  const top = y + tall;
+  b.add(
+    new CylinderGeometry(0.008, 0.01, tall, 3, 1, true).translate(x + lean / 2, y + tall / 2, z),
+    green,
+  );
+  for (const s of [-1, 1] as const) {
+    const leaf = new CylinderGeometry(0.002, 0.03, tall * 0.7, 3, 1, true);
+    leaf.scale(1, 1, 0.3);
+    leaf.rotateZ(s * 0.34);
+    leaf.rotateY(seed);
+    leaf.translate(x + s * 0.04, y + tall * 0.32, z);
+    b.add(leaf, green);
+  }
+  const cup = new CylinderGeometry(0.052, 0.022, 0.085, 6, 1, true);
+  cup.translate(x + lean, top, z);
+  b.add(cup, petal);
+  b.add(
+    new CylinderGeometry(0.03, 0.045, 0.03, 6).translate(x + lean, top + 0.03, z),
+    petal.clone().multiplyScalar(0.72),
+  );
+}
+
+/** The beds that open the view, either side of the walk, and what has blown onto the gravel. */
+function bedsAndLeaves(kit: Kit): void {
+  const petals = ['#e2503d', '#f4c542', '#fbf4e6', '#ea8fa6', '#e2503d', '#f0893a'].map(
+    (c) => new Color(c),
+  );
+  let seed = 0;
+  for (const bed of BEDS) {
+    for (let a = bed.from; a < bed.to; a += 0.17) {
+      for (let row = 0; row < 4; row++) {
+        seed += 1;
+        const off = G.walk.width / 2 + 0.3 + row * 0.2 + hash2(seed, 2.1) * 0.14;
+        const p = beside(a + hash2(seed, 3.7) * 0.15, bed.side * off);
+        /* Planted in drifts of one colour, never confetti. */
+        const drift = Math.floor(a * 0.9 + row * 0.35 + (bed.side > 0 ? 2 : 0));
+        flower(
+          kit.detail,
+          p.x,
+          groundAt(p.x, p.z),
+          p.z,
+          0.2 + row * 0.055 + hash2(seed, 5.5) * 0.09,
+          seed,
+          petals[drift % petals.length] ?? WHITE,
+        );
+      }
+    }
+  }
+  const fallen = ['#b9813a', '#8f9a3f', '#d9a441', '#7f8c3a', '#c9643a'].map((c) => new Color(c));
+  for (let i = 0; i < 240; i++) {
+    const a = -3 + hash2(i, 6.1) * 22;
+    const side = (hash2(i, 7.3) - 0.5) * 2;
+    /* The wind leaves them along the edges. */
+    const p = beside(a, Math.sign(side) * Math.abs(side) ** 0.45 * (G.walk.width / 2 - 0.05));
+    const leaf = new PlaneGeometry(0.05 + hash2(i, 1.9) * 0.045, 0.1 + hash2(i, 8.8) * 0.05, 1, 2);
+    const at = leaf.getAttribute('position');
+    at.setX(0, 0);
+    at.setX(1, 0.004);
+    at.setX(4, -0.006);
+    at.setX(5, 0.006);
+    at.setZ(2, 0.014);
+    at.setZ(3, 0.014);
+    leaf.rotateX(-Math.PI / 2 + (hash2(i, 2.7) - 0.5) * 0.3);
+    leaf.rotateY(hash2(i, 9.9) * Math.PI * 2);
+    leaf.translate(p.x, groundAt(p.x, p.z) + 0.066, p.z);
+    kit.detail.add(leaf, fallen[i % fallen.length]);
   }
 }
 
 export function addPark(kit: Kit): void {
+  bedsAndLeaves(kit);
   for (const b of GREEN_BENCHES) {
     const p = greenPoint(b.at);
     stand(kit, p.x, groundAt(p.x, p.z), p.z, greenBearing(b.look), bench);
@@ -228,8 +403,8 @@ export function addPark(kit: Kit): void {
     const p = greenPoint(at);
     stand(kit, p.x, groundAt(p.x, p.z) - 0.02, p.z, 0.4, lantern);
   }
-  const sign = greenPoint([5.2, 2.55]);
-  stand(kit, sign.x, groundAt(sign.x, sign.z), sign.z, greenBearing(Math.PI + 0.24), board);
+  const sign = greenPoint([8.2, 2.3]);
+  stand(kit, sign.x, groundAt(sign.x, sign.z), sign.z, greenBearing(Math.PI + 0.2), board);
   const can = greenPoint([13.4, 4.9]);
   stand(kit, can.x, groundAt(can.x, can.z), can.z, 0, bin);
   const islet = greenPoint(G.islet.at);
@@ -254,7 +429,10 @@ export function tubGeometry(paint: TubPaint): BufferGeometry {
   const b = new Batch();
   const [outer, sail] = PAINTS[paint];
   const shell = (points: readonly (readonly [number, number])[], colour: Color): void => {
-    const g = new LatheGeometry(points.map(([x, y]) => new Vector2(x, y)), 28);
+    const g = new LatheGeometry(
+      points.map(([x, y]) => new Vector2(x, y)),
+      28,
+    );
     const at = g.getAttribute('position');
     for (let i = 0; i < at.count; i++) {
       const z = at.getZ(i) * 1.02;
@@ -266,9 +444,36 @@ export function tubGeometry(paint: TubPaint): BufferGeometry {
     g.computeVertexNormals();
     b.add(g, colour);
   };
-  shell([[0.02, 0], [0.55, 0], [0.74, 0.08], [0.86, 0.3], [0.92, 0.56]], new Color(outer));
-  shell([[0.92, 0.55], [0.99, 0.57], [1.01, 0.61], [0.98, 0.65], [0.91, 0.65], [0.87, 0.6]], new Color('#fbf8f0'));
-  shell([[0.87, 0.61], [0.82, 0.34], [0.68, 0.14], [0.02, 0.12]], new Color('#efeae0'));
+  shell(
+    [
+      [0.02, 0],
+      [0.55, 0],
+      [0.74, 0.08],
+      [0.86, 0.3],
+      [0.92, 0.56],
+    ],
+    new Color(outer),
+  );
+  shell(
+    [
+      [0.92, 0.55],
+      [0.99, 0.57],
+      [1.01, 0.61],
+      [0.98, 0.65],
+      [0.91, 0.65],
+      [0.87, 0.6],
+    ],
+    new Color('#fbf8f0'),
+  );
+  shell(
+    [
+      [0.87, 0.61],
+      [0.82, 0.34],
+      [0.68, 0.14],
+      [0.02, 0.12],
+    ],
+    new Color('#efeae0'),
+  );
   /* A plank across, brass taps in the bow, and the plug on its chain. */
   b.box([0, 0.5, -0.12], [0.86, 0.04, 0.26], OAK);
   for (const s of [-1, 1] as const) {
@@ -276,10 +481,16 @@ export function tubGeometry(paint: TubPaint): BufferGeometry {
     b.box([s * 0.1, 0.81, 0.93], [0.11, 0.022, 0.03], BRASS);
     b.box([s * 0.1, 0.81, 0.93], [0.03, 0.022, 0.11], BRASS);
   }
-  b.add(new TorusGeometry(0.07, 0.02, 6, 12, Math.PI).rotateY(Math.PI / 2).translate(0, 0.74, 0.86), BRASS);
+  b.add(
+    new TorusGeometry(0.07, 0.02, 6, 12, Math.PI).rotateY(Math.PI / 2).translate(0, 0.74, 0.86),
+    BRASS,
+  );
   /* The mast and its ring, then the curtain hanging in folds and bellied by the wind. */
   b.add(new CylinderGeometry(0.022, 0.026, 2.1, 8).translate(0, 1.55, 0.42), BRASS);
-  b.add(new CylinderGeometry(0.018, 0.018, 1.36, 8).rotateZ(Math.PI / 2).translate(0, 2.5, 0.42), BRASS);
+  b.add(
+    new CylinderGeometry(0.018, 0.018, 1.36, 8).rotateZ(Math.PI / 2).translate(0, 2.5, 0.42),
+    BRASS,
+  );
   const bands = 6;
   for (let k = 0; k < bands; k++) {
     const width = 1.26 / bands;
@@ -316,8 +527,17 @@ export function tubGeometry(paint: TubPaint): BufferGeometry {
 /** A duck, beak to +z, its water line at zero. */
 export function duckGeometry(): BufferGeometry {
   const b = new Batch();
-  const ball = (r: number, sx: number, sy: number, sz: number, x: number, y: number, z: number, colour: string): void => {
-    const g = new SphereGeometry(r, 12, 9);
+  const ball = (
+    r: number,
+    sx: number,
+    sy: number,
+    sz: number,
+    x: number,
+    y: number,
+    z: number,
+    colour: string,
+  ): void => {
+    const g = new SphereGeometry(r, r > 0.06 ? 10 : 6, r > 0.06 ? 7 : 4);
     g.scale(sx, sy, sz);
     g.translate(x, y, z);
     b.add(g, new Color(colour));
@@ -330,6 +550,11 @@ export function duckGeometry(): BufferGeometry {
   ball(0.07, 0.94, 1, 1.08, 0, 0.27, 0.19, '#1f6b4c');
   ball(0.045, 0.8, 0.34, 1.5, 0, 0.25, 0.28, '#e3a02c');
   for (const s of [-1, 1] as const) ball(0.011, 1, 1, 1, s * 0.055, 0.29, 0.225, '#15120f');
+  /* Legs and feet, under the water line until he walks. */
+  for (const s of [-1, 1] as const) {
+    b.box([s * 0.055, -0.07, 0.01], [0.018, 0.13, 0.018], new Color('#e08a2c'));
+    b.box([s * 0.055, -0.135, 0.05], [0.075, 0.012, 0.11], new Color('#e08a2c'));
+  }
   const built = b.build();
   if (built === null) throw new Error('A duck has no parts.');
   return built;

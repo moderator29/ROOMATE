@@ -9,6 +9,7 @@
 import {
   GREEN_BENCHES,
   GREEN_DUCKS,
+  GREEN_PATROL,
   GREEN_PLAN,
   GREEN_SEAT,
   GREEN_TREES,
@@ -20,7 +21,13 @@ import {
   type TowerFacade,
 } from '@roomate/content';
 import type { Bounds, Obstacles } from '@roomate/sim';
-import { towerBoxes, type CameraBlocker, type CityTower, type PlantRecord, type TowerBox } from '@roomate/world';
+import {
+  towerBoxes,
+  type CameraBlocker,
+  type CityTower,
+  type PlantRecord,
+  type TowerBox,
+} from '@roomate/world';
 import { fbm2, hash2 } from '../districts/noise.ts';
 
 const G = GREEN_PLAN;
@@ -115,7 +122,18 @@ export const LOOP: readonly P[] = (() => {
     const l = h.local(p.x, p.z);
     return !(Math.abs(l.x) < 7.6 && l.z < 7 && l.z > -13);
   });
-  const back = [h.world(9, 1.5), h.world(8.4, -6), h.world(5.4, -13.6), h.world(-1, -15)];
+  const back = curve(
+    [
+      [9.6, -3],
+      [8.3, -6.6],
+      [7.8, -10.4],
+      [6.3, -13.8],
+      [3.6, -15.8],
+      [1.4, -17.2],
+    ].map(([x = 0, z = 0]) => h.world(x, z)),
+    false,
+    4,
+  );
   /* Put the detour where the shore's own points were taken out. */
   let cut = 0;
   let widest = 0;
@@ -203,7 +221,8 @@ function shaped(x: number, z: number): number {
   const side = 2.2 * ease(14, 40, Math.abs(view.right)) * (1 - ease(20, 50, view.ahead));
   const roll = (fbm2(x * 0.045 + 3, z * 0.045 + 7, 2) - 0.5) * 0.9 * ease(4, 16, d);
   const islet = Math.hypot(x - ISLET.x, z - ISLET.z) < G.islet.radius ? G.islet.height : 0;
-  const land = Math.max(rise + side, bank) + roll * ease(3, 9, distanceTo(WALK, false, x, z)) + 0.12;
+  const land =
+    Math.max(rise + side, bank) + roll * ease(3, 9, distanceTo(WALK, false, x, z)) + 0.12;
   return lerp(-0.12, Math.max(land, islet), ease(0, 2.6, d));
 }
 
@@ -338,6 +357,14 @@ export function ducksAt(seconds: number): DuckAt[] {
   );
 }
 
+/** The ducks on foot. */
+export function patrolAt(seconds: number): DuckAt[] {
+  return Array.from({ length: GREEN_PATROL.count }, (_, k): DuckAt => {
+    const turn = 1.9 + (seconds / GREEN_PATROL.seconds) * Math.PI * 2 - k * 1.05;
+    return { ...onOval(GREEN_PATROL.at, GREEN_PATROL.round, turn), lead: k === 0 };
+  });
+}
+
 export const DUCK_COUNT = GREEN_DUCKS.reduce((sum, family) => sum + family.count, 0);
 
 /** A point some metres along the lake path, and the way it runs there. */
@@ -351,7 +378,11 @@ const LOOP_LENGTHS = (() => {
 })();
 export const LOOP_METRES = LOOP_LENGTHS[LOOP_LENGTHS.length - 1] ?? 1;
 
-export function onLoop(metres: number): { readonly x: number; readonly z: number; readonly facing: number } {
+export function onLoop(metres: number): {
+  readonly x: number;
+  readonly z: number;
+  readonly facing: number;
+} {
   const m = ((metres % LOOP_METRES) + LOOP_METRES) % LOOP_METRES;
   let i = 0;
   while (i < LOOP.length - 1 && (LOOP_LENGTHS[i + 1] ?? Infinity) < m) i += 1;
@@ -402,16 +433,61 @@ export function greenTrees(): PlantRecord[] {
     'scots-pine',
     'young-birch',
   ];
+  /* The far bank first: two staggered rows behind the lake path, so the water ends in trees. */
+  let since = 0;
+  LOOP.forEach((p, i) => {
+    const next = LOOP[(i + 1) % LOOP.length] ?? p;
+    since += Math.hypot(next.x - p.x, next.z - p.z);
+    const view = ahead(p.x, p.z);
+    if (since < 5.2 || view.ahead < 64) return;
+    since = 0;
+    const from = greenPoint([68, 0]);
+    const length = Math.hypot(p.x - from.x, p.z - from.z);
+    for (const [row, off] of [
+      [0, 5.5 + hash2(i, 1.2) * 3],
+      [1, 15 + hash2(i, 2.2) * 6],
+    ] as const) {
+      const x = p.x + ((p.x - from.x) / length) * off;
+      const z = p.z + ((p.z - from.z) / length) * off;
+      const pick = hash2(i, row + 4.2);
+      const species: SpeciesId =
+        row === 1
+          ? pick > 0.5
+            ? 'avenue-lime'
+            : 'avenue-oak'
+          : pick > 0.6
+            ? 'field-maple'
+            : pick > 0.25
+              ? 'avenue-oak'
+              : 'flowering-cherry';
+      const tall = row === 1 ? 14 : species === 'avenue-oak' ? 10.5 : 6.6;
+      out.push(
+        plant(
+          species,
+          x,
+          z,
+          tall * (0.85 + pick * 0.3),
+          tall * 0.86 * (0.85 + pick * 0.3),
+          2000 + i * 2 + row,
+        ),
+      );
+    }
+  });
   const h = house();
-  for (let i = 0; i < 900 && out.length < 118; i++) {
+  const most = out.length + 46;
+  for (let i = 0; i < 900 && out.length < most; i++) {
     const x = lerp(-128, 96, hash2(i, 11.3));
     const z = lerp(-128, 96, hash2(i, 29.7));
     const d = shoreDistance(x, z);
     const view = ahead(x, z);
     if (d < 9 || d > 62) continue;
     /* The rise keeps its view: no tree between the arrival and the water. */
-    if (view.ahead < 34 && view.ahead > -6 && Math.abs(view.right) < 7 + view.ahead * 0.42) continue;
+    if (view.ahead < 34 && view.ahead > -6 && Math.abs(view.right) < 7 + view.ahead * 0.42)
+      continue;
+    if (view.ahead > 92) continue;
     if (view.ahead < -4 && Math.abs(view.right) < 7) continue;
+    /* Nor on the side the afternoon sun comes from: he arrives in the light. */
+    if (view.ahead > -13 && view.ahead < 14 && view.right > 0 && view.right < 24) continue;
     if (hash2(i, 3.1) > ease(6, 30, d) * 0.85 + 0.1) continue;
     if (pathDistance(x, z) < 3.4) continue;
     const l = h.local(x, z);
@@ -434,6 +510,25 @@ export function greenTrees(): PlantRecord[] {
   return out;
 }
 
+/** The flower beds along the walk: which side, and from how far ahead to how far. */
+export const BEDS = [
+  { side: -1, from: 2.2, to: 6.6 },
+  { side: 1, from: 4.4, to: 7.4 },
+  { side: 1, from: 9.4, to: 13.4 },
+  { side: -1, from: 9, to: 14 },
+] as const;
+
+/** A point beside the walk: this far ahead of the arrival, this far right of the walk's middle. */
+export function beside(aheadBy: number, right: number): P {
+  const near = WALK.reduce((best, p) =>
+    Math.abs(ahead(p.x, p.z).ahead - aheadBy) < Math.abs(ahead(best.x, best.z).ahead - aheadBy)
+      ? p
+      : best,
+  );
+  const at = ahead(near.x, near.z);
+  return greenPoint([aheadBy, at.right + right]);
+}
+
 /** Everything low: beds beside the walk, reeds at the water, shrubs at the boathouse. */
 export function greenBeds(): PlantRecord[] {
   const out: PlantRecord[] = [];
@@ -443,24 +538,17 @@ export function greenBeds(): PlantRecord[] {
     const grown = 0.82 + hash2(seed, 8.8) * 0.36;
     out.push(plant(species, p.x, p.z, height * grown, spread * grown, seed));
   };
-  /* Two beds that spill over the edging as he sets off, one each side. */
-  for (const [side, from, to] of [
-    [1, 3.2, 8.4],
-    [-1, 4.6, 7.4],
-    [-1, 9.6, 14],
-  ] as const) {
-    for (let a = from; a < to; a += 0.42) {
-      const near = WALK.reduce((best, p) =>
-        Math.abs(ahead(p.x, p.z).ahead - a) < Math.abs(ahead(best.x, best.z).ahead - a) ? p : best,
+  /* Behind the flowers of each bed: lavender, then something taller and looser. */
+  for (const bed of BEDS) {
+    for (let a = bed.from + 0.1; a < bed.to; a += 0.5) {
+      const off = G.walk.width / 2 + 1.25;
+      add('lavender', beside(a, bed.side * off), 0.5, 0.6);
+      add(
+        hash2(a, 4.4) > 0.4 ? 'hydrangea' : 'feather-grass',
+        beside(a + 0.2, bed.side * (off + 0.55)),
+        0.8,
+        0.95,
       );
-      const right = ahead(near.x, near.z).right;
-      for (let row = 0; row < 3; row++) {
-        const off = G.walk.width / 2 + 0.34 + row * 0.46 + hash2(a, row) * 0.16;
-        const species: SpeciesId =
-          row === 0 ? 'bed-flowers' : row === 1 ? 'lavender' : hash2(a, 4.4) > 0.5 ? 'hydrangea' : 'feather-grass';
-        const tall = row === 0 ? 0.32 : row === 1 ? 0.52 : 0.85;
-        add(species, greenPoint([a + hash2(a, row + 9) * 0.2, right + side * off]), tall, tall * 1.15);
-      }
     }
   }
   /* Reeds and rushes in clumps along the water, left open where people come down to it. */
@@ -553,16 +641,34 @@ export function greenPeople(): GreenPerson[] {
   return out;
 }
 
-/** People out walking round the water: how far along, how fast, which way round. */
-export const WALKERS: readonly { readonly from: number; readonly speed: number }[] = [
-  { from: 4, speed: 1.05 },
-  { from: 5.1, speed: 1.05 },
-  { from: 60, speed: -0.95 },
-  { from: 118, speed: 2.5 },
-  { from: 170, speed: -1.1 },
-  { from: 226, speed: 1 },
-  { from: 262, speed: -1.2 },
-];
+/** How far along the lake path its nearest point to somewhere is. */
+function alongLoop(point: GreenPoint): number {
+  const at = greenPoint(point);
+  let best = 0;
+  let least = Infinity;
+  LOOP.forEach((p, i) => {
+    const away = Math.hypot(p.x - at.x, p.z - at.z);
+    if (away < least) {
+      least = away;
+      best = LOOP_LENGTHS[i] ?? 0;
+    }
+  });
+  return best;
+}
+
+/** People out walking round the water: how far along they start, how fast, which way round. */
+export const WALKERS: readonly { readonly from: number; readonly speed: number }[] = (
+  [
+    /* Two together and a jogger, crossing the foot of the walk about when he arrives. */
+    [[21, 9], 1.0, 0],
+    [[21, 9], 1.0, -1.1],
+    [[24, -14], -2.3, 0],
+    [[60, -34], 1.1, 0],
+    [[112, 10], -0.95, 0],
+    [[70, 24], 1.05, 0],
+    [[100, -30], -1.2, 0],
+  ] as const
+).map(([point, speed, behind]) => ({ from: alongLoop(point) + behind, speed }));
 
 /** Solid things, and the lake as a stack of strips a raccoon slides along. */
 export function greenObstacles(): Obstacles {
@@ -617,11 +723,7 @@ export function wetAt(x: number, z: number): boolean {
   if (shoreAt(x, z) > -0.25) return false;
   const l = house().local(x, z);
   const b = G.boathouse;
-  return !(
-    Math.abs(l.x) < b.deck.width / 2 - 0.35 &&
-    l.z < b.deck.depth - 0.35 &&
-    l.z > -b.depth
-  );
+  return !(Math.abs(l.x) < b.deck.width / 2 - 0.35 && l.z < b.deck.depth - 0.35 && l.z > -b.depth);
 }
 
 /** The city past the trees: how far off the first view's middle, how far away, how big. */
@@ -633,18 +735,18 @@ const SKYLINE: readonly (readonly [
   facade: TowerFacade,
   stepped: boolean,
 ])[] = [
-  [-0.62, 460, 34, 24, 'curtain', false],
-  [-0.44, 520, 38, 34, 'stoneglass', true],
-  [-0.3, 430, 30, 20, 'curtain', false],
-  [-0.17, 540, 36, 40, 'curtain', true],
-  [-0.085, 470, 30, 25, 'fins', false],
-  [-0.01, 560, 40, 47, 'diagrid', true],
-  [0.07, 500, 32, 29, 'curtain', false],
-  [0.13, 590, 38, 38, 'stoneglass', true],
-  [0.2, 450, 30, 21, 'curtain', false],
-  [0.3, 540, 40, 36, 'curtain', true],
-  [0.45, 480, 34, 26, 'fins', false],
-  [0.62, 560, 38, 33, 'curtain', true],
+  [-0.62, 667, 34, 25, 'curtain', false],
+  [-0.44, 754, 38, 36, 'stoneglass', true],
+  [-0.3, 624, 30, 21, 'curtain', false],
+  [-0.17, 783, 36, 42, 'curtain', true],
+  [-0.085, 682, 30, 26, 'fins', false],
+  [-0.01, 812, 40, 49, 'diagrid', true],
+  [0.07, 725, 32, 30, 'curtain', false],
+  [0.13, 856, 38, 40, 'stoneglass', true],
+  [0.2, 652, 30, 22, 'curtain', false],
+  [0.3, 783, 40, 38, 'curtain', true],
+  [0.45, 696, 34, 27, 'fins', false],
+  [0.62, 812, 38, 35, 'curtain', true],
 ];
 
 export function greenTowers(): readonly TowerBox[] {

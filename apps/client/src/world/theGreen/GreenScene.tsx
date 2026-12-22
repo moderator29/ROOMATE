@@ -15,12 +15,13 @@ import { Planting } from '../landscape/Planting.tsx';
 import { StageRaccoon } from '../recs/StageRaccoon.tsx';
 import { SeaEnvironment } from '../sea/SeaEnvironment.tsx';
 import { SkyDome } from '../sea/SkyDome.tsx';
+import { BankTrees } from './BankTrees.tsx';
 import { addBoathouse } from './boathouse.ts';
 import { emptyKit, stand } from './build.ts';
 import { GrassNear } from './GrassNear.tsx';
-import { CASTS, GREEN_KEYS, greenMaterials, lightMaterials } from './greenMaterials.ts';
+import { CASTS, GREEN_KEYS, greenMaterials, lightMaterials, MIRRORS } from './greenMaterials.ts';
 import { GreenLife } from './GreenLife.tsx';
-import { greenBeds, greenTowers, greenTrees, groundAt, house } from './greenPlan.ts';
+import { ahead, greenBeds, greenTowers, greenTrees, groundAt, house } from './greenPlan.ts';
 import { GreenWater, MIRRORED } from './GreenWater.tsx';
 import { addPaths, lawnGeometry } from './landGeometry.ts';
 import { addPark } from './parkPieces.ts';
@@ -60,7 +61,7 @@ function useLand(night: number): React.JSX.Element {
         geometry === null ? null : (
           <mesh
             key={key}
-            name={`green-${key}`}
+            name={MIRRORS.has(key) ? MIRRORED : `green-${key}`}
             geometry={geometry}
             material={materials[key]}
             castShadow={CASTS.has(key)}
@@ -92,8 +93,16 @@ export function GreenScene({
 }: GreenSceneProps): React.JSX.Element {
   const hours = minuteOfDay / 60;
   const night = hours < 6.2 || hours > 19 ? 1 : hours > 17.8 ? (hours - 17.8) / 1.2 : 0;
-  const trees = useMemo(greenTrees, []);
-  const beds = useMemo(greenBeds, []);
+  /*
+   * Trees across the water are in the mirror; the few round the walk are not,
+   * or their undersides would fill it with leaves.
+   */
+  const trees = useMemo(() => {
+    const all = greenTrees();
+    const close = (p: { readonly x: number; readonly z: number }): boolean =>
+      ahead(p.x, p.z).ahead < 36;
+    return { near: [...all.filter(close), ...greenBeds()], over: all.filter((p) => !close(p)) };
+  }, []);
   const towers = useMemo(greenTowers, []);
   /* Without a player, the camera is who things are measured from. */
   const lens = useRef({ x: viewer.x, z: viewer.z });
@@ -107,14 +116,15 @@ export function GreenScene({
   return (
     <>
       <SeaEnvironment hours={hours} />
+      {/* The districts' shared sun and air, untouched: a new one arrives here by merging. */}
       <DistrictLight hours={hours} fogNear={G.fog.near} fogFar={G.fog.far} reach={62} />
       <group name={MIRRORED}>
         <SkyDome hours={hours} tier="mid" />
-        <Land night={night} />
         <CityTowers boxes={towers} night={night} shadows={false} hour={hours} />
-        <Planting plants={trees} wind={0.3} castShadow={shadows} />
+        <BankTrees trees={trees.over} shadows={shadows} />
       </group>
-      <Planting plants={beds} wind={0.35} />
+      <Land night={night} />
+      <Planting plants={trees.near} wind={0.3} castShadow={shadows} />
       <GreenWater hours={hours} secondsRef={seconds} />
       <GrassNear viewerRef={here} />
       <GreenLife secondsRef={seconds} viewerRef={here} shadows={shadows} />

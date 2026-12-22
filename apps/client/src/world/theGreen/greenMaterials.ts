@@ -65,6 +65,7 @@ export type GreenKey =
   | 'stone'
   | 'planks'
   | 'plain'
+  | 'detail'
   | 'glass'
   | 'glow'
   | 'signs';
@@ -77,13 +78,31 @@ export const GREEN_KEYS: readonly GreenKey[] = [
   'stone',
   'planks',
   'plain',
+  'detail',
   'glass',
   'glow',
   'signs',
 ];
 
+/** What the lake shows. Cups, louvres and petals are too small to be missed in it. */
+export const MIRRORS: ReadonlySet<GreenKey> = new Set([
+  'boards',
+  'tiles',
+  'stone',
+  'planks',
+  'plain',
+  'glow',
+  'signs',
+]);
+
 /** Which materials throw a shadow: the ground takes them and throws none. */
-export const CASTS: ReadonlySet<GreenKey> = new Set(['boards', 'tiles', 'stone', 'plain', 'planks']);
+export const CASTS: ReadonlySet<GreenKey> = new Set([
+  'boards',
+  'tiles',
+  'stone',
+  'plain',
+  'planks',
+]);
 
 /** Where each board is on the painted sheet, as u0, v0, u1, v1. */
 export const SIGN_UV = {
@@ -195,6 +214,7 @@ export function greenMaterials(): GreenMaterials {
     envMapIntensity: 1.6,
     depthWrite: false,
   });
+  const plain = new MeshStandardMaterial({ vertexColors: true, roughness: 0.6 });
   return {
     lawn,
     gravel: wearing('gravel', GREEN_COLOURS.gravel, 0.95, 2.2),
@@ -202,7 +222,8 @@ export function greenMaterials(): GreenMaterials {
     tiles: wearing('tiles', GREEN_COLOURS.tiles, 0.78, 1.2),
     stone: wearing('stone', '#e8dfcc', 0.92, 1),
     planks: wearing('planks', '#e2c79c', 0.82, 0.9),
-    plain: new MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }),
+    plain,
+    detail: plain,
     glass,
     glow: new MeshBasicMaterial({ vertexColors: true }),
     signs,

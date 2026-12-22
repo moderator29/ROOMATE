@@ -114,7 +114,7 @@ const FRAGMENT = /* glsl */ `
     vec2 c = texture2D(uNormals, p * 0.27 + vec2(-uTime * 0.03, uTime * 0.022)).xy * 2.0 - 1.0;
     /* Breaths of wind: some of the lake ruffled, some of it glass. */
     float gust = texture2D(uNormals, p * 0.0065 + vec2(uTime * 0.0022, -uTime * 0.0014)).x;
-    float ruffle = mix(0.35, 1.25, smoothstep(0.42, 0.62, gust));
+    float ruffle = mix(0.4, 1.1, smoothstep(0.42, 0.62, gust));
     vec2 slope = (a * 0.55 + b * 0.7 + c * 0.32) * ruffle;
 
     /* Rings spreading from whatever is moving, and a wake drawn out behind it. */
@@ -129,7 +129,7 @@ const FRAGMENT = /* glsl */ `
         slope += (off / max(r, 0.05)) * cos(r * (26.0 / reach) - uTime * 3.2) * fade * fade * behind * 1.5;
       }
     }
-    slope *= 0.09;
+    slope *= 0.036;
     vec3 n = normalize(vec3(slope.x, 1.0, slope.y));
 
     vec2 uv = vMirror.xy / vMirror.w;
@@ -137,7 +137,7 @@ const FRAGMENT = /* glsl */ `
     vec3 mirror = texture2D(uReflection, clamp(uv, 0.002, 0.998)).rgb;
 
     float facing = clamp(dot(n, view), 0.0, 1.0);
-    float fresnel = mix(0.12, 1.0, pow(1.0 - facing, 3.4));
+    float fresnel = mix(0.1, 0.86, pow(1.0 - facing, 3.4));
     vec3 body = mix(uShallow, uDeep, smoothstep(0.0, 7.0, d));
     vec3 colour = mix(body, mirror, fresnel);
 
@@ -291,8 +291,15 @@ export function GreenWater({ hours, secondsRef }: GreenWaterProps): React.JSX.El
       .multiply(eye.projectionMatrix)
       .multiply(eye.matrixWorldInverse);
     /* Nothing under the water may show in it: the near plane is laid along the surface. */
-    work.plane.setFromNormalAndCoplanarPoint(work.normal, work.at).applyMatrix4(eye.matrixWorldInverse);
-    work.clip.set(work.plane.normal.x, work.plane.normal.y, work.plane.normal.z, work.plane.constant);
+    work.plane
+      .setFromNormalAndCoplanarPoint(work.normal, work.at)
+      .applyMatrix4(eye.matrixWorldInverse);
+    work.clip.set(
+      work.plane.normal.x,
+      work.plane.normal.y,
+      work.plane.normal.z,
+      work.plane.constant,
+    );
     const m = eye.projectionMatrix.elements;
     work.q.set(
       (Math.sign(work.clip.x) + m[8]) / m[0],

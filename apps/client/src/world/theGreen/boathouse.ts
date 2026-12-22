@@ -16,7 +16,7 @@ import {
   TorusGeometry,
   Vector3,
 } from 'three';
-import { GREEN_COLOURS, GREEN_PLAN, GREEN_SEAT } from '@roomate/content';
+import { GREEN_COLOURS, GREEN_JETTY, GREEN_PLAN, GREEN_SEAT } from '@roomate/content';
 import { wire } from '../districts/utility.ts';
 import type { Kit } from './build.ts';
 import { DECK_TABLES } from './greenPlan.ts';
@@ -37,7 +37,14 @@ const STONE = new Color('#cfc6b4');
 type At = readonly [number, number, number];
 
 /** A round post or rail between two points. */
-export function rod(b: Kit['plain'], from: At, to: At, radius: number, colour: Color, sides = 8): void {
+export function rod(
+  b: Kit['plain'],
+  from: At,
+  to: At,
+  radius: number,
+  colour: Color,
+  sides = 8,
+): void {
   const a = new Vector3(...from);
   const z = new Vector3(...to);
   const dir = z.clone().sub(a);
@@ -71,7 +78,13 @@ function holePath(h: Hole): Path {
 const THICK = 0.18;
 
 /** A boarded wall with real openings, standing on the floor and facing +z before it is turned. */
-function wall(kit: Kit, outline: readonly (readonly [number, number])[], holes: readonly Hole[], at: At, turn: number): void {
+function wall(
+  kit: Kit,
+  outline: readonly (readonly [number, number])[],
+  holes: readonly Hole[],
+  at: At,
+  turn: number,
+): void {
   const shape = new Shape();
   outline.forEach(([x, y], i) => {
     if (i === 0) shape.moveTo(x, y);
@@ -87,17 +100,18 @@ function wall(kit: Kit, outline: readonly (readonly [number, number])[], holes: 
 }
 
 /** The frame, bars, sill and glass that fill a hole in a wall. */
-function glaze(kit: Kit, h: Hole, across: number, up: number, at: At, turn: number, sill = true): void {
+function glaze(
+  kit: Kit,
+  h: Hole,
+  across: number,
+  up: number,
+  at: At,
+  turn: number,
+  sill = true,
+): void {
   const sin = Math.sin(turn);
   const cos = Math.cos(turn);
-  const put = (
-    b: Kit['plain'],
-    x: number,
-    y: number,
-    z: number,
-    size: At,
-    colour: Color,
-  ): void => {
+  const put = (b: Kit['plain'], x: number, y: number, z: number, size: At, colour: Color): void => {
     b.box([at[0] + x * cos + z * sin, at[1] + y, at[2] - x * sin + z * cos], size, colour, turn);
   };
   const t = 0.09;
@@ -107,7 +121,14 @@ function glaze(kit: Kit, h: Hole, across: number, up: number, at: At, turn: numb
   put(kit.plain, h.x, h.y + h.h - t / 2, 0.02, [h.w, t, 0.12], TRIM);
   put(kit.plain, h.x, h.y + t / 2, 0.02, [h.w, t, 0.12], TRIM);
   for (let i = 1; i < across; i++) {
-    put(kit.plain, h.x - h.w / 2 + (h.w * i) / across, h.y + h.h / 2, -0.05, [0.045, h.h, 0.05], FRAME);
+    put(
+      kit.plain,
+      h.x - h.w / 2 + (h.w * i) / across,
+      h.y + h.h / 2,
+      -0.05,
+      [0.045, h.h, 0.05],
+      FRAME,
+    );
   }
   for (let i = 1; i < up; i++) {
     put(kit.plain, h.x, h.y + (h.h * i) / up, -0.05, [h.w, 0.045, 0.05], FRAME);
@@ -140,19 +161,19 @@ function glaze(kit: Kit, h: Hole, across: number, up: number, at: At, turn: numb
 export function cafeTable(kit: Kit, x: number, y: number, z: number, parasol: Color | null): void {
   const top = new CylinderGeometry(0.42, 0.42, 0.045, 20);
   top.translate(x, y + GREEN_SEAT.table, z);
-  kit.plain.add(top, CREAM);
-  rod(kit.plain, [x, y, z], [x, y + GREEN_SEAT.table, z], 0.04, DARK);
-  kit.plain.add(new CylinderGeometry(0.2, 0.24, 0.04, 14).translate(x, y + 0.02, z), DARK);
+  kit.detail.add(top, CREAM);
+  rod(kit.detail, [x, y, z], [x, y + GREEN_SEAT.table, z], 0.04, DARK);
+  kit.detail.add(new CylinderGeometry(0.2, 0.24, 0.04, 14).translate(x, y + 0.02, z), DARK);
   for (const side of [-1, 1] as const) {
     const sx = x + side * 0.74;
-    kit.plain.add(
+    kit.detail.add(
       new CylinderGeometry(0.21, 0.2, 0.06, 16).translate(sx, y + GREEN_SEAT.top - 0.03, z),
       OAK,
     );
     for (let k = 0; k < 4; k++) {
       const a = Math.PI / 4 + (k * Math.PI) / 2;
       rod(
-        kit.plain,
+        kit.detail,
         [sx + Math.cos(a) * 0.2, y, z + Math.sin(a) * 0.2],
         [sx + Math.cos(a) * 0.13, y + GREEN_SEAT.top - 0.05, z + Math.sin(a) * 0.13],
         0.018,
@@ -162,9 +183,18 @@ export function cafeTable(kit: Kit, x: number, y: number, z: number, parasol: Co
     }
     /* A cup and a saucer, and the biscuit. */
     const cx = x + side * 0.2;
-    kit.plain.add(new CylinderGeometry(0.075, 0.06, 0.012, 14).translate(cx, y + 0.59, z + 0.06), WHITE);
-    kit.plain.add(new CylinderGeometry(0.042, 0.03, 0.06, 12).translate(cx, y + 0.625, z + 0.06), WHITE);
-    kit.plain.add(new CylinderGeometry(0.03, 0.03, 0.014, 10).translate(cx + 0.02, y + 0.603, z - 0.05), OAK);
+    kit.detail.add(
+      new CylinderGeometry(0.075, 0.06, 0.012, 14).translate(cx, y + 0.59, z + 0.06),
+      WHITE,
+    );
+    kit.detail.add(
+      new CylinderGeometry(0.042, 0.03, 0.06, 12).translate(cx, y + 0.625, z + 0.06),
+      WHITE,
+    );
+    kit.detail.add(
+      new CylinderGeometry(0.03, 0.03, 0.014, 10).translate(cx + 0.02, y + 0.603, z - 0.05),
+      OAK,
+    );
   }
   if (parasol === null) return;
   rod(kit.plain, [x, y, z], [x, y + 2.35, z], 0.028, FRAME);
@@ -173,11 +203,19 @@ export function cafeTable(kit: Kit, x: number, y: number, z: number, parasol: Co
     const colour = k % 2 === 0 ? parasol : CREAM;
     const from = (k / 8) * Math.PI * 2;
     kit.plain.add(
-      new CylinderGeometry(0.02, 1.12, 0.42, 1, 1, true, from, Math.PI / 4).translate(x, y + 2.16, z),
+      new CylinderGeometry(0.02, 1.12, 0.42, 1, 1, true, from, Math.PI / 4).translate(
+        x,
+        y + 2.16,
+        z,
+      ),
       colour,
     );
     kit.plain.add(
-      new CylinderGeometry(1.12, 1.12, 0.14, 1, 1, true, from, Math.PI / 4).translate(x, y + 1.88, z),
+      new CylinderGeometry(1.12, 1.12, 0.14, 1, 1, true, from, Math.PI / 4).translate(
+        x,
+        y + 1.88,
+        z,
+      ),
       colour,
     );
   }
@@ -203,25 +241,55 @@ function roof(kit: Kit): void {
       const cy = y - along * Math.sin(B.pitch) + 0.1;
       const shadeOf = 0.9 + ((i * 37) % 11) / 60;
       kit.tiles.add(
-        slab(long, 0.07, slope / courses + 0.05, side * (B.pitch - 0.07), cx, cy, -B.depth / 2 + 0.1),
+        slab(
+          long,
+          0.07,
+          slope / courses + 0.05,
+          side * (B.pitch - 0.07),
+          cx,
+          cy,
+          -B.depth / 2 + 0.1,
+        ),
         WHITE.clone().multiplyScalar(shadeOf),
       );
     }
     /* Soffit boards, bargeboards front and back, and a gutter. */
     kit.planks.add(
-      slab(long - 0.1, 0.05, slope - 0.06, side * B.pitch, (side * slope * Math.cos(B.pitch)) / 2, y - (slope * Math.sin(B.pitch)) / 2 + 0.02, -B.depth / 2 + 0.1),
+      slab(
+        long - 0.1,
+        0.05,
+        slope - 0.06,
+        side * B.pitch,
+        (side * slope * Math.cos(B.pitch)) / 2,
+        y - (slope * Math.sin(B.pitch)) / 2 + 0.02,
+        -B.depth / 2 + 0.1,
+      ),
       CREAM,
     );
     for (const z of [0.88, -B.depth - 0.66]) {
       kit.plain.add(
-        slab(0.07, 0.28, slope + 0.05, side * B.pitch, (side * slope * Math.cos(B.pitch)) / 2, y - (slope * Math.sin(B.pitch)) / 2 + 0.02, z),
+        slab(
+          0.07,
+          0.28,
+          slope + 0.05,
+          side * B.pitch,
+          (side * slope * Math.cos(B.pitch)) / 2,
+          y - (slope * Math.sin(B.pitch)) / 2 + 0.02,
+          z,
+        ),
         TRIM,
       );
     }
     const gx = side * (half + over);
     const gy = y - slope * Math.sin(B.pitch) + 0.02;
     rod(kit.plain, [gx, gy, 0.86], [gx, gy, -B.depth - 0.64], 0.06, TRIM);
-    rod(kit.plain, [side * (half + 0.08), B.floor, -B.depth + 0.3], [side * (half + 0.08), gy - 0.2, -B.depth + 0.3], 0.045, TRIM);
+    rod(
+      kit.plain,
+      [side * (half + 0.08), B.floor, -B.depth + 0.3],
+      [side * (half + 0.08), gy - 0.2, -B.depth + 0.3],
+      0.045,
+      TRIM,
+    );
     /* Brackets under the eaves. */
     for (let z = -0.4; z > -B.depth; z -= 1.7) {
       rod(
@@ -234,14 +302,21 @@ function roof(kit: Kit): void {
       );
     }
   }
-  rod(kit.tiles, [0, y + 0.12, 0.9], [0, y + 0.12, -B.depth - 0.68], 0.13, new Color('#d8d0c8'), 10);
+  rod(
+    kit.tiles,
+    [0, y + 0.12, 0.9],
+    [0, y + 0.12, -B.depth - 0.68],
+    0.13,
+    new Color('#d8d0c8'),
+    10,
+  );
   /* The lantern on the ridge: louvres, a small roof, and a duck for a weathervane. */
   const lz = -B.depth * 0.42;
   kit.boards.box([0, y + 0.42, lz], [1.15, 0.9, 1.15], WHITE);
   for (const s of [-1, 1] as const) {
     for (let k = 0; k < 4; k++) {
-      kit.plain.box([0, y + 0.3 + k * 0.14, lz + s * 0.585], [0.76, 0.05, 0.04], TRIM, 0, s * 0.5);
-      kit.plain.box([s * 0.585, y + 0.3 + k * 0.14, lz], [0.04, 0.05, 0.76], TRIM);
+      kit.detail.box([0, y + 0.3 + k * 0.14, lz + s * 0.585], [0.76, 0.05, 0.04], TRIM, 0, s * 0.5);
+      kit.detail.box([s * 0.585, y + 0.3 + k * 0.14, lz], [0.04, 0.05, 0.76], TRIM);
     }
   }
   kit.plain.box([0, y + 0.9, lz], [1.4, 0.08, 1.4], TRIM);
@@ -263,14 +338,26 @@ function roof(kit: Kit): void {
   kit.plain.box([half * 0.56, y + 0.74, -B.depth + 1.6], [0.9, 0.12, 0.9], STONE);
   for (const s of [-0.16, 0.16]) {
     kit.plain.add(
-      new CylinderGeometry(0.1, 0.12, 0.34, 10).translate(half * 0.56 + s, y + 0.96, -B.depth + 1.6),
+      new CylinderGeometry(0.1, 0.12, 0.34, 10).translate(
+        half * 0.56 + s,
+        y + 0.96,
+        -B.depth + 1.6,
+      ),
       new Color('#b9694c'),
     );
   }
 }
 
 /** A slab lying along z, tipped about z by `tilt`, its middle at a point. */
-function slab(long: number, thick: number, wide: number, tilt: number, x: number, y: number, z: number): ExtrudeGeometry {
+function slab(
+  long: number,
+  thick: number,
+  wide: number,
+  tilt: number,
+  x: number,
+  y: number,
+  z: number,
+): ExtrudeGeometry {
   const s = new Shape();
   s.moveTo(-wide / 2, -thick / 2);
   s.lineTo(wide / 2, -thick / 2);
@@ -291,15 +378,21 @@ function deck(kit: Kit): void {
   const rail = y + 0.62;
   /* Boards laid across, a joint between each. */
   for (let z = 0.09; z < d; z += 0.19) {
-    kit.planks.box([0, y - 0.03, z], [w, 0.06, 0.172], WHITE.clone().multiplyScalar(0.92 + ((z * 97) % 1) * 0.14));
+    kit.planks.box(
+      [0, y - 0.03, z],
+      [w, 0.06, 0.172],
+      WHITE.clone().multiplyScalar(0.92 + ((z * 97) % 1) * 0.14),
+    );
   }
   kit.planks.box([0, y - 0.16, d - 0.05], [w, 0.22, 0.1], CREAM);
-  for (const s of [-1, 1] as const) kit.planks.box([s * (w / 2 - 0.05), y - 0.16, d / 2], [0.1, 0.22, d], CREAM);
+  for (const s of [-1, 1] as const)
+    kit.planks.box([s * (w / 2 - 0.05), y - 0.16, d / 2], [0.1, 0.22, d], CREAM);
   for (let x = -w / 2 + 0.2; x <= w / 2; x += (w - 0.4) / 5) {
-    for (const z of [0.6, d - 0.25]) rod(kit.plain, [x, GREEN_PLAN.water.bed, z], [x, y - 0.06, z], 0.11, OAK, 10);
+    for (const z of [0.6, d - 0.25])
+      rod(kit.plain, [x, GREEN_PLAN.water.bed, z], [x, y - 0.06, z], 0.11, OAK, 10);
   }
   /* Posts and two rails, open where the jetty leaves. */
-  const jetty = -w / 2 + 2.2;
+  const jetty = GREEN_JETTY.x;
   for (let i = 0; i <= 7; i++) {
     const x = -w / 2 + 0.1 + ((w - 0.2) * i) / 7;
     if (Math.abs(x - jetty) < 0.8) continue;
@@ -311,24 +404,44 @@ function deck(kit: Kit): void {
     [jetty + 0.9, w / 2 - 0.1],
   ] as const) {
     if (to - from < 0.3) continue;
-    for (const ry of [rail, y + 0.34]) kit.plain.box([(from + to) / 2, ry, d - 0.08], [to - from, 0.05, 0.05], FRAME);
+    for (const ry of [rail, y + 0.34])
+      kit.plain.box([(from + to) / 2, ry, d - 0.08], [to - from, 0.05, 0.05], FRAME);
   }
   for (const s of [-1, 1] as const) {
-    for (const z of [0.4, 1.8, 3.2]) kit.plain.box([s * (w / 2 - 0.1), y + 0.33, z], [0.09, 0.66, 0.09], FRAME);
-    for (const ry of [rail, y + 0.34]) kit.plain.box([s * (w / 2 - 0.1), ry, d / 2], [0.05, 0.05, d - 0.3], FRAME);
+    for (const z of [0.4, 1.8, 3.2])
+      kit.plain.box([s * (w / 2 - 0.1), y + 0.33, z], [0.09, 0.66, 0.09], FRAME);
+    for (const ry of [rail, y + 0.34])
+      kit.plain.box([s * (w / 2 - 0.1), ry, d / 2], [0.05, 0.05, d - 0.3], FRAME);
   }
   /* The jetty, its board, and two posts to tie a tub to. */
-  for (let z = d + 0.08; z < d + 6; z += 0.19) {
-    kit.planks.box([jetty, y - 0.16, z], [1.5, 0.06, 0.172], WHITE.clone().multiplyScalar(0.9 + ((z * 61) % 1) * 0.16));
+  for (let z = d + 0.08; z < GREEN_JETTY.to; z += 0.19) {
+    kit.planks.box(
+      [jetty, y - 0.16, z],
+      [GREEN_JETTY.width, 0.06, 0.172],
+      WHITE.clone().multiplyScalar(0.9 + ((z * 61) % 1) * 0.16),
+    );
   }
-  for (let z = d + 0.4; z < d + 6; z += 1.8) {
+  for (let z = d + 0.4; z < GREEN_JETTY.to; z += 1.8) {
     for (const s of [-1, 1] as const) {
-      rod(kit.plain, [jetty + s * 0.7, GREEN_PLAN.water.bed, z], [jetty + s * 0.7, y + 0.28, z], 0.08, OAK, 10);
+      rod(
+        kit.plain,
+        [jetty + s * 0.7, GREEN_PLAN.water.bed, z],
+        [jetty + s * 0.7, y + 0.28, z],
+        0.08,
+        OAK,
+        10,
+      );
     }
   }
   const by = y + 1.55;
   for (const s of [-1, 1] as const) {
-    rod(kit.plain, [jetty + s * 0.86, y, d - 0.08], [jetty + s * 0.86, by + 0.42, d - 0.08], 0.05, FRAME);
+    rod(
+      kit.plain,
+      [jetty + s * 0.86, y, d - 0.08],
+      [jetty + s * 0.86, by + 0.42, d - 0.08],
+      0.05,
+      FRAME,
+    );
   }
   kit.plain.box([jetty, by + 0.1, d - 0.1], [1.72, 0.78, 0.05], RED);
   kit.signs.quad([jetty, by + 0.1, d - 0.07], 1.62, 0.7, 0, SIGN_UV.tubs);
@@ -337,12 +450,27 @@ function deck(kit: Kit): void {
   });
   /* Lamps on a string, eaves to posts and back. */
   for (const s of [-1, 1] as const) {
-    rod(kit.plain, [s * (w / 2 - 0.1), y, d - 0.1], [s * (w / 2 - 0.1), y + 2.9, d - 0.1], 0.045, FRAME);
+    rod(
+      kit.plain,
+      [s * (w / 2 - 0.1), y, d - 0.1],
+      [s * (w / 2 - 0.1), y + 2.9, d - 0.1],
+      0.045,
+      FRAME,
+    );
   }
   const lines: readonly (readonly [At, At])[] = [
-    [[-B.width / 2, y + B.eaves, 0.2], [-w / 2 + 0.1, y + 2.9, d - 0.1]],
-    [[B.width / 2, y + B.eaves, 0.2], [w / 2 - 0.1, y + 2.9, d - 0.1]],
-    [[-w / 2 + 0.1, y + 2.9, d - 0.1], [w / 2 - 0.1, y + 2.9, d - 0.1]],
+    [
+      [-B.width / 2, y + B.eaves, 0.2],
+      [-w / 2 + 0.1, y + 2.9, d - 0.1],
+    ],
+    [
+      [B.width / 2, y + B.eaves, 0.2],
+      [w / 2 - 0.1, y + 2.9, d - 0.1],
+    ],
+    [
+      [-w / 2 + 0.1, y + 2.9, d - 0.1],
+      [w / 2 - 0.1, y + 2.9, d - 0.1],
+    ],
   ];
   for (const [a, z] of lines) {
     const sag = 0.42;
@@ -352,7 +480,7 @@ function deck(kit: Kit): void {
     for (let k = 1; k < count; k++) {
       const t = k / count;
       kit.glow.add(
-        new SphereGeometry(0.065, 8, 6).translate(
+        new SphereGeometry(0.065, 6, 4).translate(
           a[0] + (z[0] - a[0]) * t,
           a[1] + (z[1] - a[1]) * t - sag * 4 * t * (1 - t) - 0.07,
           a[2] + (z[2] - a[2]) * t,
@@ -371,31 +499,40 @@ function inside(kit: Kit): void {
   /* Panelled inner faces, so the room is a room and not the back of its boards. */
   const lining = new Color('#dfd2b4');
   for (const s of [-1, 1] as const) {
-    kit.plain.box([s * (w - 0.02), y + 0.45, -B.depth / 2], [0.05, 0.9, B.depth - 0.4], TRIM);
+    kit.detail.box([s * (w - 0.02), y + 0.45, -B.depth / 2], [0.05, 0.9, B.depth - 0.4], TRIM);
   }
-  kit.plain.box([0, y + 1.65, -B.depth + THICK + 0.03], [w * 2, 3.3, 0.05], lining);
+  kit.detail.box([0, y + 1.65, -B.depth + THICK + 0.03], [w * 2, 3.3, 0.05], lining);
   /* The counter across the back: top 0.80, a front in panels, a glass case of biscuits. */
   const cz = -B.depth + 2.6;
-  kit.plain.box([0.6, y + 0.38, cz], [4.6, 0.76, 0.6], TRIM);
-  for (let k = 0; k < 6; k++) kit.plain.box([-1.3 + k * 0.76, y + 0.4, cz + 0.31], [0.6, 0.52, 0.03], new Color('#3d7263'));
+  kit.detail.box([0.6, y + 0.38, cz], [4.6, 0.76, 0.6], TRIM);
+  for (let k = 0; k < 6; k++)
+    kit.detail.box([-1.3 + k * 0.76, y + 0.4, cz + 0.31], [0.6, 0.52, 0.03], new Color('#3d7263'));
   kit.planks.box([0.6, y + 0.79, cz], [4.8, 0.06, 0.74], OAK);
-  kit.plain.box([-0.7, y + 0.95, cz], [1.2, 0.26, 0.42], CREAM);
+  kit.detail.box([-0.7, y + 0.95, cz], [1.2, 0.26, 0.42], CREAM);
   kit.glass.box([-0.7, y + 1.1, cz], [1.3, 0.6, 0.5]);
   for (let k = 0; k < 10; k++) {
-    kit.plain.add(
-      new CylinderGeometry(0.05, 0.05, 0.03, 10).translate(-1.15 + (k % 5) * 0.22, y + 1.1, cz + (k > 4 ? 0.1 : -0.08)),
+    kit.detail.add(
+      new CylinderGeometry(0.05, 0.05, 0.03, 10).translate(
+        -1.15 + (k % 5) * 0.22,
+        y + 1.1,
+        cz + (k > 4 ? 0.1 : -0.08),
+      ),
       k % 3 === 0 ? BRASS : OAK,
     );
   }
-  kit.plain.box([1.7, y + 1.04, cz], [0.7, 0.44, 0.44], new Color('#c9c4bb'));
-  kit.plain.box([1.7, y + 1.29, cz], [0.76, 0.05, 0.48], RED);
+  kit.detail.box([1.7, y + 1.04, cz], [0.7, 0.44, 0.44], new Color('#c9c4bb'));
+  kit.detail.box([1.7, y + 1.29, cz], [0.76, 0.05, 0.48], RED);
   /* Shelves of cups and jars behind it. */
   for (let row = 0; row < 3; row++) {
     kit.planks.box([0.6, y + 1.3 + row * 0.42, -B.depth + 0.42], [4.4, 0.04, 0.3], OAK);
     for (let k = 0; k < 13; k++) {
       const tall = 0.11 + ((k * 5 + row * 3) % 4) * 0.035;
-      kit.plain.add(
-        new CylinderGeometry(0.06, 0.055, tall, 10).translate(-1.4 + k * 0.33, y + 1.32 + row * 0.42 + tall / 2, -B.depth + 0.42),
+      kit.detail.add(
+        new CylinderGeometry(0.06, 0.055, tall, 10).translate(
+          -1.4 + k * 0.33,
+          y + 1.32 + row * 0.42 + tall / 2,
+          -B.depth + 0.42,
+        ),
         [WHITE, RED, new Color('#7ba79a'), BRASS][(k + row) % 4] ?? WHITE,
       );
     }
@@ -409,8 +546,11 @@ function inside(kit: Kit): void {
     [2.5, -4.9],
   ] as const) {
     cafeTable(kit, x, y, z, null);
-    rod(kit.plain, [x, y + 2.2, z], [x, y + 4.4, z], 0.01, DARK, 5);
-    kit.plain.add(new CylinderGeometry(0.06, 0.26, 0.2, 16, 1, true).translate(x, y + 2.16, z), RED);
+    rod(kit.detail, [x, y + 2.2, z], [x, y + 4.4, z], 0.01, DARK, 5);
+    kit.detail.add(
+      new CylinderGeometry(0.06, 0.26, 0.2, 16, 1, true).translate(x, y + 2.16, z),
+      RED,
+    );
     kit.glow.add(new SphereGeometry(0.085, 10, 8).translate(x, y + 2.07, z), LAMP);
   }
   /* Tie beams, and a retired tub hung from them. */
@@ -451,7 +591,8 @@ export function addBoathouse(kit: Kit): void {
     kit.plain.box([s * 1.28, y + 1.14, 0.03], [0.1, 2.26, 0.26], TRIM);
     kit.plain.box([s * 1.32, y + 1.1, 0.62], [0.06, 2.16, 0.1], TRIM);
     kit.plain.box([s * 1.32, y + 1.1, 0.09], [0.06, 2.16, 0.1], TRIM);
-    for (const h of [0.16, 0.85, 2.1]) kit.plain.box([s * 1.32, y + h, 0.36], [0.06, 0.12, 0.6], TRIM);
+    for (const h of [0.16, 0.85, 2.1])
+      kit.plain.box([s * 1.32, y + h, 0.36], [0.06, 0.12, 0.6], TRIM);
     kit.glass.quad([s * 1.32, y + 1.45, 0.36], 0.5, 1.2, Math.PI / 2);
   }
   kit.plain.box([0, y + 2.32, 0.05], [2.9, 0.16, 0.2], TRIM);
@@ -460,36 +601,88 @@ export function addBoathouse(kit: Kit): void {
   kit.signs.quad([0, y + 2.82, 0.17], 4.36, 0.76 * 1.43, 0, SIGN_UV.cafe);
   for (const s of [-1.3, 1.3]) {
     rod(kit.plain, [s, y + 3.3, 0.1], [s, y + 3.46, 0.5], 0.018, DARK, 6);
-    kit.plain.add(new CylinderGeometry(0.03, 0.13, 0.13, 12, 1, true).translate(s, y + 3.42, 0.52), DARK);
+    kit.plain.add(
+      new CylinderGeometry(0.03, 0.13, 0.13, 12, 1, true).translate(s, y + 3.42, 0.52),
+      DARK,
+    );
     kit.glow.add(new SphereGeometry(0.055, 8, 6).translate(s, y + 3.36, 0.52), LAMP);
   }
   /* Corner boards, and a plate where the gable begins. */
   for (const s of [-1, 1] as const) {
-    for (const z of [0.02, -B.depth - 0.02]) kit.plain.box([s * w, y + top / 2, z], [0.2, top, 0.2], FRAME);
+    for (const z of [0.02, -B.depth - 0.02])
+      kit.plain.box([s * w, y + top / 2, z], [0.2, top, 0.2], FRAME);
   }
   /* The long sides: four tall windows each, a striped awning over the landward one. */
-  const holes: Hole[] = [1.6, 4.2, 6.8, 9.4].map((x) => ({ x: x - B.depth / 2, y: 0.62, w: 1.4, h: 1.75 }));
+  const holes: Hole[] = [1.6, 4.2, 6.8, 9.4].map((x) => ({
+    x: x - B.depth / 2,
+    y: 0.62,
+    w: 1.4,
+    h: 1.75,
+  }));
   for (const s of [-1, 1] as const) {
     const turn = (s * Math.PI) / 2;
     const at: At = [s * w, y, -B.depth / 2];
-    wall(kit, [[-B.depth / 2, 0], [B.depth / 2, 0], [B.depth / 2, top], [-B.depth / 2, top]], holes, at, turn);
+    wall(
+      kit,
+      [
+        [-B.depth / 2, 0],
+        [B.depth / 2, 0],
+        [B.depth / 2, top],
+        [-B.depth / 2, top],
+      ],
+      holes,
+      at,
+      turn,
+    );
     for (const h of holes) {
       glaze(kit, h, 2, 3, at, turn);
       /* Shutters, and a window box with something alive in it. */
       const z = at[2] - h.x * Math.sin(turn);
       for (const side of [-1, 1] as const) {
         kit.plain.box([s * (w + 0.04), y + 1.5, z + side * 0.92], [0.05, 1.75, 0.36], TRIM);
-        for (let k = 0; k < 6; k++) kit.plain.box([s * (w + 0.075), y + 0.85 + k * 0.26, z + side * 0.92], [0.02, 0.05, 0.28], new Color('#4a7d6d'));
+        for (let k = 0; k < 6; k++)
+          kit.detail.box(
+            [s * (w + 0.075), y + 0.85 + k * 0.26, z + side * 0.92],
+            [0.02, 0.05, 0.28],
+            new Color('#4a7d6d'),
+          );
       }
       kit.plain.box([s * (w + 0.2), y + 0.44, z], [0.26, 0.2, 1.36], OAK);
       for (let k = 0; k < 7; k++) {
-        const petal = [RED, new Color('#f2c14e'), new Color('#f6efe2'), new Color('#d9748c')][k % 4] ?? RED;
-        kit.plain.add(new SphereGeometry(0.1, 6, 5).translate(s * (w + 0.2), y + 0.58 + (k % 2) * 0.05, z - 0.55 + k * 0.185), new Color('#58813f'));
-        kit.plain.add(new SphereGeometry(0.055, 6, 5).translate(s * (w + 0.24), y + 0.67 + (k % 3) * 0.03, z - 0.55 + k * 0.185), petal);
+        const petal =
+          [RED, new Color('#f2c14e'), new Color('#f6efe2'), new Color('#d9748c')][k % 4] ?? RED;
+        kit.detail.add(
+          new SphereGeometry(0.1, 6, 5).translate(
+            s * (w + 0.2),
+            y + 0.58 + (k % 2) * 0.05,
+            z - 0.55 + k * 0.185,
+          ),
+          new Color('#58813f'),
+        );
+        kit.detail.add(
+          new SphereGeometry(0.055, 6, 5).translate(
+            s * (w + 0.24),
+            y + 0.67 + (k % 3) * 0.03,
+            z - 0.55 + k * 0.185,
+          ),
+          petal,
+        );
       }
     }
   }
-  wall(kit, [[-w, 0], [w, 0], [w, top], [0, top + rise], [-w, top]], [], [0, y, -B.depth], Math.PI);
+  wall(
+    kit,
+    [
+      [-w, 0],
+      [w, 0],
+      [w, top],
+      [0, top + rise],
+      [-w, top],
+    ],
+    [],
+    [0, y, -B.depth],
+    Math.PI,
+  );
   roof(kit);
   deck(kit);
   inside(kit);

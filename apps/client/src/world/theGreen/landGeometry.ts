@@ -7,6 +7,7 @@
 import { BufferGeometry, Color, Float32BufferAttribute } from 'three';
 import { GREEN_COLOURS, GREEN_PLAN } from '@roomate/content';
 import type { Batch } from '../districts/batch.ts';
+import { adopt, layTexture, TILE_METRES } from './build.ts';
 import { fbm2, hash2 } from '../districts/noise.ts';
 import { GRID, groundAt, LOOP, pathDistance, SHORE, shoreAt, WALK, type P } from './greenPlan.ts';
 
@@ -18,9 +19,9 @@ export function lawnGeometry(): BufferGeometry {
   const w = xs.length;
   const positions = new Float32Array(w * zs.length * 3);
   const colours = new Float32Array(w * zs.length * 3);
-  const fresh = new Color('#ffffff');
-  const dry = new Color('#e9e2a4');
-  const deep = new Color('#7fa36a');
+  const fresh = new Color(1.25, 1.42, 1.05);
+  const dry = new Color(1.4, 1.36, 0.8);
+  const deep = new Color(0.62, 0.86, 0.5);
   const mud = new Color('#8b7a5c');
   const at = new Color();
   zs.forEach((z, j) => {
@@ -48,9 +49,9 @@ export function lawnGeometry(): BufferGeometry {
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new Float32BufferAttribute(positions, 3));
   geometry.setAttribute('color', new Float32BufferAttribute(colours, 3));
-  geometry.setAttribute('uv', new Float32BufferAttribute(new Float32Array(w * zs.length * 2), 2));
   geometry.setIndex(index);
   geometry.computeVertexNormals();
+  layTexture(geometry, TILE_METRES.lawn ?? 2);
   return geometry;
 }
 
@@ -61,7 +62,13 @@ interface Strip {
 }
 
 /** One strip of ground along a line, between two offsets from it, following the land. */
-function strip(line: readonly P[], closed: boolean, s: Strip, across: number, flat = false): BufferGeometry {
+function strip(
+  line: readonly P[],
+  closed: boolean,
+  s: Strip,
+  across: number,
+  flat = false,
+): BufferGeometry {
   const positions: number[] = [];
   const index: number[] = [];
   const count = line.length;
@@ -102,22 +109,49 @@ function strip(line: readonly P[], closed: boolean, s: Strip, across: number, fl
     geometry.setIndex(index.map((_, i) => index[i - (i % 3) + (2 - (i % 3))] ?? 0));
     geometry.computeVertexNormals();
   }
+  layTexture(geometry, TILE_METRES.gravel ?? 4);
   return geometry;
+}
+
+/** Trodden pale down the middle, dark with soil and moss along its edges, never one flat tone. */
+function worn(geometry: BufferGeometry, row: number): BufferGeometry {
+  const at = geometry.getAttribute('position');
+  const colours = new Float32Array(at.count * 3);
+  const soil = new Color('#7d6a48');
+  const pale = new Color(1.22, 1.17, 1.08);
+  const c = new Color();
+  for (let i = 0; i < at.count; i++) {
+    const across = Math.abs(((i % row) / (row - 1)) * 2 - 1);
+    const patch = fbm2(at.getX(i) * 0.7, at.getZ(i) * 0.7, 3);
+    c.copy(pale).lerp(soil, Math.min(1, across ** 3 * 0.75 + Math.max(0, patch - 0.42) * 1.5));
+    colours.set([c.r, c.g, c.b], i * 3);
+  }
+  geometry.setAttribute('color', new Float32BufferAttribute(colours, 3));
+  const flat = geometry.toNonIndexed();
+  geometry.dispose();
+  return flat;
 }
 
 /** The parts of a line the ribbon is drawn on: the walk stops where it meets the lake path. */
 export function addPaths(gravel: Batch, plain: Batch): void {
   const edging = new Color(GREEN_COLOURS.edging);
-  const shade = new Color('#c9b48f');
   const pebbles = new Color('#8f8672');
   const paths = [
     { line: WALK, closed: false, half: G.walk.width / 2, lift: 0.05 },
     { line: LOOP, closed: true, half: G.loop.width / 2, lift: 0.045 },
   ] as const;
   for (const path of paths) {
-    gravel.add(
-      strip(path.line, path.closed, { from: -path.half, to: path.half, lift: [path.lift, path.lift] }, 4),
-      path.closed ? shade.clone().lerp(new Color('#ffffff'), 0.6) : undefined,
+    adopt(
+      gravel,
+      worn(
+        strip(
+          path.line,
+          path.closed,
+          { from: -path.half, to: path.half, lift: [path.lift, path.lift] },
+          6,
+        ),
+        7,
+      ),
     );
     /* Setts along both sides, each a stone of its own. */
     let run = 0;
@@ -166,7 +200,10 @@ function nearLine(line: readonly P[], closed: boolean, x: number, z: number): nu
     if (Math.abs(a.x - x) > 6 || Math.abs(a.z - z) > 6) continue;
     const dx = b.x - a.x;
     const dz = b.z - a.z;
-    const t = Math.min(1, Math.max(0, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1)));
+    const t = Math.min(
+      1,
+      Math.max(0, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1)),
+    );
     best = Math.min(best, Math.hypot(x - a.x - dx * t, z - a.z - dz * t));
   }
   return best;

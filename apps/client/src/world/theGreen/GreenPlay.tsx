@@ -15,6 +15,7 @@ import { CameraRig } from '../../scene/CameraRig.tsx';
 import { LocalPlayer } from '../../scene/LocalPlayer.tsx';
 import { CharacterEnvIntensity, OUTDOOR_ENV_INTENSITY } from '../../scene/lighting/characterEnv.ts';
 import type { Motion } from '../../scene/motion.ts';
+import { StreetCostProbe } from '../StreetCostProbe.tsx';
 import { greenCameraBlockers, floorAt, greenObstacles } from './greenPlan.ts';
 import { GreenScene } from './GreenScene.tsx';
 
@@ -74,7 +75,11 @@ export function GreenPlay({
     <Canvas
       shadows={{ enabled: true, type: PCFShadowMap }}
       dpr={[1, 2]}
-      gl={{ antialias: true, powerPreference: 'high-performance', toneMapping: AgXToneMapping }}
+      gl={{
+        antialias: true,
+        powerPreference: 'high-performance',
+        toneMapping: AgXToneMapping,
+      }}
       camera={{ fov: 50, near: 0.3, far: 2400, position: [start.x, 8, start.z + 10] }}
       data-testid="green-play"
     >
@@ -86,6 +91,7 @@ export function GreenPlay({
         raccoon={null}
       />
       <AdaptiveQuality />
+      <StreetCostProbe />
       <CameraRig
         target={[start.x, ground + AIM, start.z]}
         targetRef={focusRef}

@@ -110,9 +110,9 @@
   align-items: center;
   position: relative;
   gap: var(--s-2);
-  min-height: var(--key);
+  min-height: var(--hud-key);
   padding: 0 var(--s-3);
-  border: 1px solid var(--hud-edge);
+  border: 0;
   border-radius: var(--hud-radius);
   background: var(--hud-glass);
   box-shadow: var(--shadow-ambient);
@@ -130,7 +130,7 @@
 .chipButton::before {
   content: '';
   position: absolute;
-  inset: calc(-1 * var(--key-reach));
+  inset: calc((var(--hud-key) - var(--touch-min)) / 2);
 }
 
 .chipButton:active {

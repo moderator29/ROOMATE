@@ -59,8 +59,8 @@ const legacy = (path: string): boolean => !inKit(path) && !path.startsWith('site
 
 /** Counted on 22 December 2026, after the HUD moved onto the kit's tokens. These may fall, never rise. */
 const BASELINE: Readonly<Record<Pattern, number>> = {
-  uppercase: 50,
-  letterspacing: 75,
+  uppercase: 49,
+  letterspacing: 73,
   glass: 27,
   gradient: 86,
 };

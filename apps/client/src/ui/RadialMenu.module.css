@@ -12,6 +12,14 @@
 
 .centre {
   composes: iconKey from './family.module.css';
+}
+
+.item {
+  composes: iconKey from './family.module.css';
+}
+
+/* Doubled with the wheel: a composed key is `relative` and square, these are not. */
+.wheel .centre {
   position: absolute;
   left: 0;
   top: 0;
@@ -25,15 +33,19 @@
   transform: translate(-50%, -50%) scale(0.94);
 }
 
-.item {
-  composes: iconKey from './family.module.css';
+.wheel .item {
   position: absolute;
   left: 0;
   top: 0;
   display: inline-flex;
   align-items: center;
   gap: var(--s-2);
+  width: auto;
+  height: var(--touch-min);
+  padding: 0 var(--s-3);
+  font-family: var(--font-display);
   font-size: var(--t-small);
+  font-weight: 700;
   white-space: nowrap;
   transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y)));
   animation: fly var(--dur-base) var(--ease) backwards;

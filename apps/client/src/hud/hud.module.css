@@ -688,12 +688,14 @@
  */
 .sheetGroup {
   margin: var(--s-2) 0 0;
-  padding-bottom: var(--s-1);
-  border-bottom: 1px solid var(--c-night-line);
   font-family: var(--font-display);
   font-size: var(--t-small);
-  font-weight: 800;
-  color: var(--c-gold);
+  font-weight: 700;
+  color: var(--rm-text-soft);
+}
+
+.sheetGroup::first-letter {
+  text-transform: uppercase;
 }
 
 .sheetGroup:first-child {
@@ -711,6 +713,14 @@
   text-align: left;
   font-size: var(--t-small);
   animation: rise var(--dur-base) var(--ease) backwards;
+}
+
+/* One thing to do: its name and its joke, and nothing to count. */
+.choice.verb {
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 56px;
+  border: 0;
+  background: var(--rm-surface-raised);
 }
 
 .choiceNumber {
@@ -1676,7 +1686,7 @@
  * that glows. Everything else on the glass is ink.
  */
 .hud .actionButton {
-  min-height: 0;
+  min-height: var(--bar-key);
   background: var(--hud-gold);
   border: 0;
   border-radius: var(--hud-radius);

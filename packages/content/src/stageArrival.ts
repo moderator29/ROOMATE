@@ -129,7 +129,7 @@ export const STAGE_VIBES: Readonly<Record<PersonalityId, StageAct>> = {
   /* You look like somebody who needs a fourth job. */
   hustler: { clip: 'pose-wink', seconds: 1.6, face: 'scheming' },
   /* Awake at three, and there is a tune in it. */
-  nightowl: { clip: 'broom-guitar', seconds: 2.8, face: 'happy' },
+  nightowl: { clip: 'dance-groove', seconds: 2.6, face: 'sleepy' },
   /* He has written the rota. He is waiting. */
   bossy: { clip: 'pose-arms-folded', seconds: 2.2, face: 'deadpan' },
 };

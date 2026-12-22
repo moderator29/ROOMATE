@@ -38,7 +38,7 @@ export class PartInTheHall {
   private lifting = 0;
 
   constructor(id: CharacterId, standing: boolean) {
-    this.walk = standing ? new HallWalk([0, 0]) : new HallWalk(run.from, -Math.PI / 2, true);
+    this.walk = standing ? new HallWalk([0, 0]) : new HallWalk(run.from, run.setsOff, true);
     this.lastSpeed = this.walk.speed;
     this.since = standing ? 0 : null;
     this.natural = (runCycle.metres[id] ?? 1.7) / runCycle.seconds;

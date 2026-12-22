@@ -3,11 +3,22 @@ import { STAGE_HOME } from '@roomate/content';
 import { HallWalk } from './hallWalk.ts';
 
 const { run, boxes, wall, door } = STAGE_HOME;
+const LENS = 4.07;
+/**
+ * How far right an upright phone sees at this depth: the lens stands 4.07 m
+ * before his mark, and the picture is 1.09 m either side at the wall.
+ */
+const edgeAt = (z: number): number => (1.09 * (LENS - z)) / (LENS - wall.z);
+/** How far right of his feet he reaches: half a head face on, and his lean at a run side on. Read off the film. */
+const reach = (heading: number): number =>
+  0.37 * Math.abs(Math.cos(heading)) + 0.5 * Math.max(0, Math.sin(heading));
+/** The tip of an ear. */
+const HAIR = 0.02;
 /** How far his tail reaches behind him, and half its width: the longest of the cast. */
 const tail = 0.55;
 const tailHalf = 0.13;
 
-const comingIn = (): HallWalk => new HallWalk(run.from, -Math.PI / 2, true);
+const comingIn = (): HallWalk => new HallWalk(run.from, run.setsOff, true);
 
 function until(walk: HallWalk, done: () => boolean, frame = 1 / 60): number {
   let seconds = 0;
@@ -22,15 +33,25 @@ describe('crossing the hall', () => {
   it('is through the door and readable within 400 ms, and on his mark within the second', () => {
     const walk = comingIn();
     walk.go(run.inBy, true);
-    /* All of him inside an upright phone's right-hand edge, a metre off at the wall. */
-    const seen = until(walk, () => walk.x + 0.24 < 1);
-    expect(seen).toBeLessThan(0.32);
-    const rest = until(walk, () => {
-      expect(walk.x + 0.24, 'he goes out of the picture again').toBeLessThan(1);
+    const seen = until(walk, () => walk.z > wall.z);
+    expect(seen).toBeLessThan(0.48);
+    const rest = until(walk, () => walk.arrived());
+    expect(rest).toBeLessThan(0.55);
+    expect(Math.hypot(walk.x, walk.z)).toBeLessThan(0.03);
+  });
+
+  it('is never cut by an upright phone, and nobody sees him waiting', () => {
+    const walk = comingIn();
+    /* Behind the wall, from the widest screen there is: the doorpost hides all of him. */
+    const post = door.x - door.width / 2;
+    expect(walk.x + reach(walk.heading)).toBeLessThan((post * (LENS - walk.z)) / (LENS - wall.z));
+    walk.go(run.inBy, true);
+    until(walk, () => {
+      expect(walk.x + reach(walk.heading), `cut off at ${walk.z.toFixed(2)}`).toBeLessThan(
+        edgeAt(walk.z) + HAIR,
+      );
       return walk.arrived();
     });
-    expect(rest).toBeLessThan(0.7);
-    expect(Math.hypot(walk.x, walk.z)).toBeLessThan(0.03);
   });
 
   it('brakes into the mark and ends facing the lens', () => {

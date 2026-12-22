@@ -202,16 +202,21 @@ export const STAGE_HOME = {
    * Metres, seconds and radians.
    */
   run: {
-    from: [1.88, -2.06] as const,
+    from: [0, -3.6] as const,
     /**
-     * Off the foot of the stairs and slantwise through the doorway to his
-     * mark. From this side he only ever comes further into an upright phone's
-     * picture; from the other he crossed the doorway and out past its edge.
+     * He waits at the back of the landing, behind the hall's own wall, where
+     * no screen however wide can see him, and comes out from behind the
+     * doorpost nearly face on. From the stairs' side, or straight along the
+     * landing, he leans half a metre ahead of his own feet and an upright
+     * phone cuts him in half; the doorway's near side is all the room there is.
      */
     inBy: [
-      [0.86, -1.62],
+      [0.7, -2.2],
+      [0.62, -1.15],
       [0, 0],
     ] as const,
+    /** The way he faces as he sets off: along the first of it. */
+    setsOff: 0.47,
     outBy: [
       [-0.5, 0.36],
       [-3.4, 0.46],
@@ -338,7 +343,7 @@ export const STAGE_HOME = {
   skirting: { height: 0.16, depth: 0.04, colour: '#5168b0' },
   /** The open doorway: its middle, width and height, and its joinery. */
   door: {
-    x: 0.92,
+    x: 0.86,
     width: 0.92,
     height: 2.24,
     /** The moulding round it, as a profile: across it from the opening, and out from the wall. */
@@ -439,8 +444,8 @@ export const STAGE_HOME = {
     crouch: 0.13,
     outBy: [
       [0.5, -0.5],
-      [0.93, -1.15],
-      [0.95, -2.02],
+      [0.87, -1.15],
+      [0.89, -2.02],
       [2.1, -2.1],
     ] as const,
     outAt: 1.75,

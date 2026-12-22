@@ -15,8 +15,9 @@
  * Moving in. Everything that was his to choose steps back, and he has the
  * hall to himself.
  */
+/* The words under him go; the floor still runs down into the ink they sat on. */
 .leaving .pane,
-.leaving .caption,
+.leaving .caption > *,
 .leaving .top {
   opacity: 0;
   transform: translateY(var(--rm-sp-4));

@@ -11,7 +11,8 @@
  * - `window.motionRead()` gives where his feet, hips and head really are.
  *
  * `&view=side|front|top|quarter|foot` picks the camera, `&walk=<m/s>` puts him
- * on a striped floor at that speed with the camera riding along, and
+ * on a striped floor at that speed with the camera riding along,
+ * `&otherside` starts him on the far side of the thing, and
  * `&room` draws the whole room round him instead of the one object.
  */
 
@@ -131,6 +132,7 @@ function Actor({
   clip,
   walk,
   settled,
+  far,
   focus,
 }: {
   readonly characterId: CharacterId;
@@ -139,6 +141,7 @@ function Actor({
   readonly clip: CharacterClip | null;
   readonly walk: number;
   readonly settled: boolean;
+  readonly far: boolean;
   readonly focus: { readonly current: Vector3 };
 }): React.JSX.Element {
   const frame: RestFrame | null = useMemo(
@@ -148,8 +151,13 @@ function Actor({
   const start = useMemo(() => {
     if (object === undefined) return { x: 0, z: 0, facing: 0 };
     const spot = interactSpot(object);
-    return { x: spot.x, z: spot.z, facing: (object.interactAt?.facing ?? 0) * DEG };
-  }, [object]);
+    const facing = (object.interactAt?.facing ?? 0) * DEG;
+    /* `&otherside`: from the other side of the thing, as somebody coming round it would. */
+    if (far) {
+      return { x: 2 * object.x - spot.x, z: 2 * object.z - spot.z, facing: facing + Math.PI };
+    }
+    return { x: spot.x, z: spot.z, facing };
+  }, [object, far]);
   const motion = useRef<Motion>({
     x: start.x,
     z: start.z,
@@ -279,6 +287,7 @@ export function MotionStage({ query }: { readonly query: URLSearchParams }): Rea
             clip={clip}
             walk={walk}
             settled={query.has('settled')}
+            far={query.has('otherside')}
             focus={focus}
           />
         </Suspense>

@@ -125,6 +125,7 @@ import {
   bedShift,
   createBedMoment,
   type BedPlan,
+  type BedRest,
   type Point,
 } from './bedStage.ts';
 
@@ -403,10 +404,10 @@ function GlbRig({
     const focus = cutaway.uCutRadius.value > 0 ? cutaway.uCutFocus.value : null;
     /*
      * Only someone standing in the way fades. The player never does, and
-     * nobody lying in bed does: a sleeper is below every line of sight, and
-     * a body lying across the bed the camera is watching is the subject.
+     * nobody in bed or on his way in or out of one does: a sleeper is below
+     * every line of sight, and going to bed is the thing being watched.
      */
-    const inBed = (lie?.current.tip ?? 0) > 0.01;
+    const inBed = (lie?.current.pose ?? null) !== null;
     /* And nobody near the lens stands behind a thumb (`cornerFade`). */
     onScreen.copy(nearPoint).project(camera);
     const playCamera = playCameraLive();
@@ -896,6 +897,8 @@ function tiltOf(hips: Object3D, head: Object3D): number {
 }
 
 const UPWARD = new Vector3(0, 1, 0);
+const ACROSS_BED = new Vector3(1, 0, 0);
+const bedTurn = new Quaternion();
 const shift = new Vector3();
 
 /** The bones a bed is solved from (`bedStage.ts`). */
@@ -1057,6 +1060,9 @@ export function CharacterRig({
   const bedBones = useRef<BedBoneSet | null>(null);
   /** His ankle over his sole, read while he still stands. */
   const ankleM = useRef(0);
+  /** How far his body slopes from his propped head down to his hips, once lying. */
+  const slope = useRef<number>(REST.bed.slopeGuess);
+  const bedRest = useMemo<BedRest>(() => ({ slope: 0 }), []);
   /** How far onto the furniture the raccoon is, 0 on its feet, 1 settled. */
   const settled = useRef(0);
   /** The cover pulled up over him in bed, and the clock his breathing runs on. */
@@ -1165,6 +1171,7 @@ export function CharacterRig({
       lie.current.tuck = 0;
       planned.current = null;
       bedBones.current = null;
+      slope.current = REST.bed.slopeGuess;
       if (tipper) {
         tipper.quaternion.identity();
         tipper.position.set(0, 0, 0);
@@ -1198,11 +1205,16 @@ export function CharacterRig({
       g.position.set(plan.anchor.x, plan.anchor.y, plan.anchor.z);
       g.rotation.y = plan.facing;
       if (tipper) {
-        tipper.quaternion.setFromAxisAngle(UPWARD, -plan.facing).multiply(moment.turn);
         if (bedBones.current === null) bedBones.current = findBedBones(tipper);
         const bones = bedBones.current;
         const room = g.parent;
-        if (bones !== null && room !== null) {
+        /* Twice: the slope found on the first pass is stood on by the second. */
+        for (let pass = 0; pass < 2; pass += 1) {
+          tipper.quaternion
+            .setFromAxisAngle(ACROSS_BED, slope.current * moment.lying * moment.lying)
+            .multiply(bedTurn.setFromAxisAngle(UPWARD, -plan.facing))
+            .multiply(moment.turn);
+          if (bones === null || room === null) break;
           g.updateMatrixWorld(true);
           const read = readBedBones(bones, room);
           if (k < 0.02 || ankleM.current === 0) {
@@ -1213,11 +1225,18 @@ export function CharacterRig({
                 : REST.bed.footM * 2 * scale[1];
           }
           const body = bedBody(seatBody(characterId), scale[0], scale[1], ankleM.current);
-          bedShift(plan, moment, read, body, 0, shift);
+          bedShift(plan, moment, read, body, 0, shift, bedRest);
           /* The room's move, in the bed's frame. */
           shift.applyAxisAngle(UPWARD, -plan.facing);
           tipper.position.add(shift);
-        } else {
+          if (moment.lying < 0.98) break;
+          slope.current = MathUtils.clamp(
+            slope.current + bedRest.slope * REST.bed.slopeGain,
+            0,
+            REST.bed.slopeMost,
+          );
+        }
+        if (bones === null || room === null) {
           /* No body yet: his shadow waits where the held point will be. */
           tipper.position
             .set(moment.x - plan.anchor.x, -plan.anchor.y * (1 - moment.lift), moment.z - plan.anchor.z)

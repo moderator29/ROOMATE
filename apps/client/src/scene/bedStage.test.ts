@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Quaternion, Vector3 } from 'three';
+import { Vector3, type Quaternion } from 'three';
 import { BED_BEATS, REST, SEAT_BODY_DEFAULT } from '@roomate/content';
 import type { RestFrame } from '@roomate/sim';
 import {
@@ -115,7 +115,9 @@ describe('getting into bed', () => {
     for (let i = 1; i <= frames; i++) {
       const next = bodyAt(plan, i / frames).bones;
       for (const part of ['hips', 'head'] as const) {
-        expect(next[part].distanceTo(last[part] as Vector3)).toBeLessThan(0.09);
+        const a = next[part];
+        const b = last[part];
+        expect(Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z)).toBeLessThan(0.09);
       }
       last = next;
     }

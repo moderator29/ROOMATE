@@ -79,6 +79,18 @@ export function releaseBedClip(bed: BedClip): void {
     if (m.userData['bedCopy'] === true) m.dispose();
   }
   bed.clipped.clear();
-  for (const [mesh, was] of bed.swapped) mesh.material = was;
+  for (const [mesh, was] of bed.swapped) {
+    /*
+     * A far level that arrived while he was in bed copied his material with
+     * the plane in it, frozen where it was that frame. Put back as it came,
+     * it cut him in half for good the moment he stood up.
+     */
+    for (const m of Array.isArray(was) ? was : [was]) {
+      if (m.clippingPlanes === null || m.clippingPlanes.length === 0) continue;
+      m.clippingPlanes = [];
+      m.needsUpdate = true;
+    }
+    mesh.material = was;
+  }
   bed.swapped.clear();
 }

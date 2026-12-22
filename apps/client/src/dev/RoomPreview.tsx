@@ -284,6 +284,7 @@ export function RoomPreview({ query }: RoomPreviewProps): React.JSX.Element {
       <HouseScene
         plan={query.has('plan')}
         focus={aim}
+        {...(query.has('distance') ? { distance: Number(query.get('distance')) } : {})}
         extras={mess}
         {...(interior === undefined ? {} : { interior })}
       >

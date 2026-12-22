@@ -200,6 +200,18 @@ function over(point: Point, under: number, surface: number, weight: number): num
   return point.y - under - surface + (1 - weight) * NOT_YET;
 }
 
+/** What `bedShift` finds besides the move. */
+export interface BedRest {
+  /**
+   * Radians more his body should slope from his head down to his hips. His
+   * head is the biggest thing on him: with it on the pillow and his body
+   * level, his hips hang over the mattress. A sleeper's body lies on the
+   * bed and his head is propped, so the rig turns him by this about the
+   * bed's width until both are carried.
+   */
+  slope: number;
+}
+
 /**
  * The move, in the room, that puts the held point where `moment` holds it
  * and rests him on what is under him. `floorY` is the room's floor.
@@ -211,6 +223,7 @@ export function bedShift(
   body: BedBody,
   floorY: number,
   into: Vector3,
+  rest?: BedRest,
 ): Vector3 {
   const pinX = mix(bones.hips.x, bones.head.x, moment.pin);
   const pinZ = mix(bones.hips.z, bones.head.z, moment.pin);
@@ -219,9 +232,14 @@ export function bedShift(
   if (!Number.isFinite(onFloor)) onFloor = 0;
   const bed = floorY + plan.mattressY - REST.bed.sinkM;
   const { lying, legsUp } = moment;
-  let onBed = over(bones.hips, mix(body.seat, body.hipSide, lying), bed, 1);
+  const hipsOver = over(bones.hips, mix(body.seat, body.hipSide, lying), bed, 1);
+  const headOver = over(bones.head, body.headSide, bed + REST.bed.pillowM, lying);
+  let onBed = Math.min(hipsOver, headOver);
   onBed = Math.min(onBed, over(bones.chest, body.chestSide, bed, lying));
-  onBed = Math.min(onBed, over(bones.head, body.headSide, bed + REST.bed.pillowM, lying));
+  if (rest !== undefined) {
+    const apart = Math.hypot(bones.hips.x - bones.head.x, bones.hips.z - bones.head.z);
+    rest.slope = Math.atan2(hipsOver - headOver, Math.max(0.2, apart));
+  }
   for (const knee of bones.knees) onBed = Math.min(onBed, over(knee, REST.bed.kneeM, bed, legsUp));
   for (const ankle of bones.ankles) {
     onBed = Math.min(onBed, over(ankle, REST.bed.footM, bed, legsUp));

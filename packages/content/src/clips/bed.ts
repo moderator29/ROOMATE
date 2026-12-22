@@ -57,11 +57,11 @@ const CURLED: KeyPose = {
   rArm: { dir: [0.3, -0.25, 0.92] },
   rFore: { dir: [0.5, 0.72, 0.48] },
   rHand: { x: -14 },
-  /* Knees drawn up and down onto the mattress, the top one further so it rests ahead of the other. */
-  lThigh: { x: -52, z: 24 },
+  /* Knees drawn up, the top one a little further so it rests ahead of the other. */
+  lThigh: { x: -52, z: 4 },
   lShin: { x: 78 },
   lFoot: { x: 22 },
-  rThigh: { x: -74, z: 32 },
+  rThigh: { x: -74, z: 10 },
   rShin: { x: 88 },
   rFoot: { x: 26 },
 };

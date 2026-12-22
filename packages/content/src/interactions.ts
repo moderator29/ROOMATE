@@ -134,7 +134,7 @@ export const REST = {
     /** Past his toes, before it tucks in at the foot. */
     footMargin: 0.26,
     /** Feet to where it stops below his chin. */
-    reachShare: 0.57,
+    reachShare: 0.4,
     /** One cell of the drape. */
     cell: 0.035,
     /** Softening passes over the drape: more is a heavier, smoother duvet. */
@@ -146,7 +146,7 @@ export const REST = {
      */
     sag: 0.012,
     /** How fast the cloth falls away from the nearest part of him, metres per metre. */
-    fall: 1.6,
+    fall: 0.95,
     /**
      * The share of his depth the cloth follows below the turned-back edge.
      * What it no longer clears is not drawn (`bedClip.ts`), so a round
@@ -159,7 +159,7 @@ export const REST = {
     readSeconds: 3,
     /** The sheet turned back over the top edge: how deep, and how far it rolls up. */
     /** `slope`: how far the turned edge runs out as it comes down, per metre of height. */
-    fold: { depth: 0.1, roll: 0.018, slope: 0.35 },
+    fold: { depth: 0.08, roll: 0.018, slope: 0.9 },
     /** His own blanket, on top of the made bed: a colour the bedding is not. */
     colour: '#6c86a8',
     sheetColour: '#f1ece2',
@@ -195,6 +195,14 @@ export const REST = {
     /** Under a knee and under a foot, lying. */
     kneeM: 0.06,
     footM: 0.045,
+    /**
+     * Lying, his body slopes from his propped head down to his hips: where
+     * the rig starts from, radians, how fast it closes on what it measures
+     * each pass, and the most it may be.
+     */
+    slopeGuess: 0.3,
+    slopeGain: 0.6,
+    slopeMost: 0.6,
     /** How high the hop over the edge of the mattress goes. */
     hopM: 0.07,
     /** The cover is pulled up over this share of getting in, ending at the end. */

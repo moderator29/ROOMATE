@@ -66,6 +66,7 @@ import { HeroCorner } from './heroCorner/HeroCorner.tsx';
 import { Frontage } from './frontage/Frontage.tsx';
 import { DeepEndFront } from './nightlife/deepEnd/DeepEndFront.tsx';
 import { KerbSnow } from './winter/KerbSnow.tsx';
+import { snowReliefGeometry } from './winter/snowRelief.ts';
 import { PawPrints } from './winter/PawPrints.tsx';
 import {
   HOME_LANDMARK,
@@ -292,6 +293,7 @@ export function StreetScene({
   );
   const streetLevel = useMemo(() => streetLevelAsked(), []);
   const winter = useMemo(() => winterAsked(), []);
+  const lying = useMemo(() => (winter ? snowReliefGeometry() : undefined), [winter]);
   /* A winter afternoon is short: the light runs ahead of the clock (`winter/light.ts`). */
   const sky = useMemo(() => (winter ? winterSky(clockSky) : clockSky), [winter, clockSky]);
   const filming = useMemo(() => filmAsked(), []);
@@ -613,6 +615,7 @@ export function StreetScene({
           counters={MARKET_ROW_KIT_PLAN.counters}
           night={sky.night}
           shadows={settings.shadows}
+          lying={lying}
         />
         <FacadeLife layout={MARKET_ROW_BOX_LAYOUT} cold={winter || isWetWeather(weather.id)} />
         <Pigeons

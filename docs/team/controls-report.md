@@ -123,18 +123,18 @@ The founder still read him as big. The rest framing is now a share of the screen
 - `CAMERA_SUBJECT` in `packages/content/src/camera.ts`: `presets { roomInView: 0.2, closer: 0.25 }`, `rest: 'roomInView'`, pinch from 0.16 to 0.30, kept between sessions. Changing the default is that one word.
 - Upright, 18 degrees down, 70 degree lens: 20 percent is a 4.72 m arm, 25 percent is 3.78 m. The only clamp is the room's own ceiling.
 
-The pair, at 390x844: `docs/screens/t22-controls/pair-20-vs-25-390x844.jpg`. At each spot the moment is held (`?debug=1`, `__roomateHold`: the flat's sim and every animation stand still, the camera goes on) and both framings are taken of the same instant, so hour, pose and flatmates are the same and only the framing differs. Between spots the clock runs, 14:11 to 14:17. Stills are what the browser drew, then scaled into the sheet. Height is his posed outline: every third vertex of the skinned meshes, posed, through the real camera (`__roomateDrawnBox`). "Hidden" is a line from the lens to his feet, chest and head. Full rows in `measured/pair-20-390x844.json` and `pair-25-390x844.json`.
+The pair, at 390x844: `docs/screens/t22-controls/pair-20-vs-25-390x844.jpg`. At each spot the moment is held (`?debug=1`, `__roomateHold`: the flat's sim and every animation stand still, the camera goes on) and both framings are taken of the same instant, so hour, pose and flatmates are the same and only the framing differs. Between spots the clock runs, 14:12 to 14:17. Stills are what the browser drew, then scaled into the sheet. Height is his posed outline: every third vertex of the skinned meshes, posed, through the real camera (`__roomateDrawnBox`). "Hidden" is a line from the lens to his feet, chest and head. Full rows in `measured/pair-20-390x844.json` and `pair-25-390x844.json`.
 
 | Place     | 20 percent       | 25 percent       | Hidden       |
 | --------- | ---------------- | ---------------- | ------------ |
-| Hall      | 20.5% (172.9 px) | 25.8% (217.4 px) | 0 and 0 of 3 |
-| Living A  | 20.6% (173.9 px) | 26% (219.4 px)   | 0 and 0 of 3 |
-| Living B  | 20.6% (173.8 px) | 26% (219.3 px)   | 0 and 0 of 3 |
-| Kitchen   | 20.3% (171.3 px) | 25.6% (216 px)   | 0 and 0 of 3 |
-| Bathroom  | 20.6% (173.6 px) | 25.9% (218.4 px) | 0 and 0 of 3 |
-| Bedroom A | 20.1% (169.5 px) | 25.2% (212.9 px) | 0 and 0 of 3 |
-| Bedside   | 20.2% (170.3 px) | 25.3% (213.6 px) | 0 and 0 of 3 |
-| Bedroom C | 20.7% (174.4 px) | 26.1% (220 px)   | 0 and 0 of 3 |
+| Hall      | 20% (169 px)     | 25.1% (212.1 px) | 0 and 0 of 3 |
+| Living A  | 20.7% (174.4 px) | 26% (219.8 px)   | 0 and 0 of 3 |
+| Living B  | 20.2% (170.5 px) | 25.5% (214.9 px) | 0 and 0 of 3 |
+| Kitchen   | 20.2% (170.9 px) | 25.5% (215.3 px) | 0 and 0 of 3 |
+| Bathroom  | 20.4% (172.1 px) | 25.6% (216.4 px) | 0 and 0 of 3 |
+| Bedroom A | 20.3% (171.2 px) | 25.5% (214.9 px) | 0 and 0 of 3 |
+| Bedside   | 20.4% (171.8 px) | 25.6% (215.9 px) | 0 and 0 of 3 |
+| Bedroom C | 20.6% (174.2 px) | 26% (219.6 px)   | 0 and 0 of 3 |
 
 He is whole in all sixteen. What is left over 20 and 25 is the breath he is on and the reach of his muzzle toward the lens.
 

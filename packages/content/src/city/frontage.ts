@@ -156,6 +156,11 @@ export const KERB_SNOW = {
    * pavement. Metres clear, how far off the kerb can be, how steeply the
    * snow falls to a gap, and how many of the player's own places are kept.
    */
+  /**
+   * Beside parking the plough cuts the bank back to a steep edge: a parked
+   * car stands this far off the kerb, and the snow stays between the two.
+   */
+  bay: { carOffKerbM: 0.35 },
   gap: { doorM: 1.5, doorReachM: 9, carM: 2.8, carReachM: 3, taperM: 1.2, ownCars: 3 },
   /** The wet slush on the road in front of the bank: dark, glossy, ragged. */
   slush: {

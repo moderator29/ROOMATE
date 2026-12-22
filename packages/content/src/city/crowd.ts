@@ -1412,8 +1412,10 @@ export const CITY_PASSERS = {
    */
   welcome: {
     groups: 3,
-    min: 7,
-    max: 24,
+    min: 4,
+    max: 22,
+    /** Out from the middle of the pavement, on the right of the way they walk. */
+    laneM: 0.85,
     acrossM: 3,
     /** Coming home with the shopping, or lit by a phone. */
     carry: ['shopping', 'phone', 'shopping'],
@@ -1518,6 +1520,12 @@ export const SNOW_CREW = {
   /** A gritter's pace, metres a second: pushing a full bin. */
   gritPace: 0.55,
   workwear: 'hi-vis',
+  /**
+   * Two neighbours beside Number 14's door, each brushing his snow onto the
+   * other's step: one heap, and it never gets smaller. By the wall, so the
+   * middle of the pavement stays open. District metres.
+   */
+  feud: { x: -24.3, z: 16.95, reachM: 0.72, heapM: 0.34 },
 } as const;
 
 /**

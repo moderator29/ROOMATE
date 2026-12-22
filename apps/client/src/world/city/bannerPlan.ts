@@ -79,6 +79,15 @@ function slotOf(lamp: StreetlightSpot): { segment: string; side: string; index: 
   return { segment: found[1] ?? '', side: found[2] ?? '', index: Number(found[3]) };
 }
 
+/** Whether a lamp column carries a printed pair, so nothing else is hung on it. */
+export function wearsBanners(lampId: string): boolean {
+  const segment = LAMP_SLOT.exec(lampId)?.[1];
+  return (
+    segment !== undefined &&
+    STREET_BANNERS.lamp.streets.some((street) => segment.includes(street.match))
+  );
+}
+
 function poleBanners(
   lamps: readonly StreetlightSpot[],
   faces: BannerFace[],

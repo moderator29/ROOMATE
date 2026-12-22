@@ -124,3 +124,16 @@ export const WINTER = {
    */
   light: { shiftH: 1.75, rampFrom: 12, fullFrom: 16.5, holdTo: 18.8, endAt: 24 },
 } as const;
+
+/**
+ * Snow lying on a car (`snowOnCar`): how long it takes to settle on one left
+ * standing and to blow off one that is driven, seconds. The bonnet is warm,
+ * so it is the last to whiten and the first to clear.
+ */
+export const CAR_SNOW = {
+  settle: { roof: 240, bonnet: 420 },
+  clear: { roof: 60, bonnet: 20 },
+  /** Where the roof and the bonnet begin, as shares of the car's height: below is bumpers and sills. */
+  roofAbove: 0.82,
+  bonnetAbove: 0.52,
+} as const;

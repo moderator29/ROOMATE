@@ -334,8 +334,13 @@ export function createPassers(
     group.s = sample.s;
     group.out = false;
     group.stopped = 0;
-    group.dir = host % 2 === 0 ? 1 : -1;
-    group.lane = group.dir * P.laneM;
+    /* All but one come towards him, on the kerb side, where he does not hide them. */
+    const ring = rings[sample.ring];
+    if (ring === undefined) return;
+    along(ring, sample.s, at);
+    const towards = (viewer.x - at.x) * at.tx + (viewer.z - at.z) * at.tz > 0 ? 1 : -1;
+    group.dir = (host === 1) === (towards === 1) ? -1 : 1;
+    group.lane = group.dir * P.welcome.laneM;
     group.cross = null;
     group.carry = P.welcome.carry[host % P.welcome.carry.length] ?? null;
   };

@@ -7,27 +7,51 @@
 
 import type { CrowdPerson } from '@roomate/sim';
 
-/** Metres: the ground kept clear, how far away the kept-back return, and a step too long to be a walk. */
-export const ARRIVAL_ROOM = { clearM: 5, returnM: 16, jumpM: 6 } as const;
+/**
+ * Metres: the ground kept clear behind him and round him, how far away the
+ * kept-back return, and a step too long to be a walk. For `holdS` seconds
+ * nobody comes up from behind the lens either, so the first picture is his.
+ */
+export const ARRIVAL_ROOM = { clearM: 5, spotM: 1.6, holdS: 8, returnM: 16, jumpM: 6 } as const;
 
 export interface ArrivalRoom {
   /** Takes the kept-back out of `people`, in place. */
-  step(people: CrowdPerson[], viewer: { readonly x: number; readonly z: number }): void;
+  step(
+    people: CrowdPerson[],
+    viewer: { readonly x: number; readonly z: number },
+    /** Which way the picture looks, flat on the ground. */
+    look: { readonly x: number; readonly z: number },
+    dt: number,
+  ): void;
 }
 
 export function createArrivalRoom(): ArrivalRoom {
   const kept = new Set<string>();
   let last: { x: number; z: number } | null = null;
+  let since = 0;
   return {
-    step(people, viewer) {
+    step(people, viewer, look, dt) {
       const far = (p: CrowdPerson): number => Math.hypot(p.x - viewer.x, p.z - viewer.z);
       const landed =
         last === null || Math.hypot(viewer.x - last.x, viewer.z - last.z) > ARRIVAL_ROOM.jumpM;
       last = { x: viewer.x, z: viewer.z };
       if (landed) {
         kept.clear();
-        for (const person of people) if (far(person) < ARRIVAL_ROOM.clearM) kept.add(person.id);
+        since = 0;
+        for (const person of people) {
+          const ahead = (person.x - viewer.x) * look.x + (person.z - viewer.z) * look.z > 0;
+          /* Somebody a few steps in front of him is the welcome, not in the way. */
+          if (far(person) < (ahead ? ARRIVAL_ROOM.spotM : ARRIVAL_ROOM.clearM)) kept.add(person.id);
+        }
       }
+      since += dt;
+      if (since < ARRIVAL_ROOM.holdS)
+        for (const person of people) {
+          const behind = (person.x - viewer.x) * look.x + (person.z - viewer.z) * look.z < 0;
+          const followsLens =
+            Math.sin(person.facing) * look.x + Math.cos(person.facing) * look.z > 0.3;
+          if (behind && followsLens && far(person) < ARRIVAL_ROOM.clearM) kept.add(person.id);
+        }
       if (kept.size === 0) return;
       let to = 0;
       for (const person of people) {

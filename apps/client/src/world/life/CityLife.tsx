@@ -46,6 +46,7 @@ import { createSnowCrew } from './snowCrew.ts';
 import { createTerrace } from './terrace.ts';
 import { createArrivalRoom } from './arrivalRoom.ts';
 import { createCounterQueue } from './counterQueue.ts';
+import { roundLens } from './roundLens.ts';
 import { createNudges } from './nudge.ts';
 import {
   reportCharacters,
@@ -285,7 +286,9 @@ export function CityLife({
     for (const person of sittersNear.current) all.push(person);
     for (const person of queueNear.current) all.push(person);
     /* Nobody on the spot he lands on. */
-    room.step(all, viewerRef.current, LOOK, dt);
+    room.step(all, viewerRef.current, LOOK, dt, useWorldLoad.getState().stage === 'ready');
+    /* And nobody walks through the camera. */
+    roundLens(all, camera.position, LOOK);
     reportCharacters(presence, all);
     /* Whoever an impatient car has crept up on, hopping back and telling it off. */
     nudges.step(all, vehicles.current, frozen ? 0 : dt);

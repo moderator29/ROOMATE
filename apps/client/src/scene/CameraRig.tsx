@@ -72,7 +72,7 @@ import {
 } from './camera/streetHeading.ts';
 import { useDriving } from '../state/driving.ts';
 import { playerLoading } from '../perf/playerFirst.ts';
-import { useWorldLoad, worldPending } from '../perf/worldLoad.ts';
+import { roomInSight, useWorldLoad } from '../perf/worldLoad.ts';
 import { clampPosition, restAt } from '../input/zoomGesture.ts';
 import { useGameStore } from '../game/store.ts';
 import { debugEnabled, perfStats } from '../perf/stats.ts';
@@ -211,8 +211,7 @@ function measureBox(
 
 /** Whether the player can see the world this frame: the loading card and the curtain are off it, and he is drawn. */
 function inView(): boolean {
-  const { curtainUp, veilUp } = useWorldLoad.getState();
-  return !playerLoading() && !worldPending() && !curtainUp && !veilUp;
+  return !playerLoading() && roomInSight();
 }
 
 export function worldMarkOpacity(position: number): number {

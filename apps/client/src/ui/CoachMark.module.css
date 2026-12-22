@@ -6,6 +6,15 @@
   transition: opacity var(--motion-smooth) var(--ease-smooth);
 }
 
+/* On its way out. */
+.host[data-leaving] {
+  opacity: 0;
+}
+
+.host[data-leaving] .card {
+  pointer-events: none;
+}
+
 /* A thumb on the stick is walking, not reading. */
 :global(html):has([data-testid='joystick'][data-held]) .host {
   opacity: 0;

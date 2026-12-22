@@ -80,6 +80,17 @@ export function worldReady(): void {
   useWorldLoad.setState({ stage: 'ready', fraction: 1 });
 }
 
+/**
+ * Whether the player can see the room: no loading card, no curtain, and a
+ * world behind them. The one answer to "may anything be shown or asked yet,
+ * and does his time count": the tour, the flat's scenes and the camera's
+ * first look all wait for it.
+ */
+export function roomInSight(): boolean {
+  const { stage, curtainUp, veilUp } = useWorldLoad.getState();
+  return stage === 'ready' && !curtainUp && !veilUp;
+}
+
 /** Whether a world is still being got ready. */
 export function worldPending(): boolean {
   return useWorldLoad.getState().stage !== 'ready';

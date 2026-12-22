@@ -4424,3 +4424,11 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **Pavement height is for drawing only.** Everyone stands on the pavement as drawn (0.14 m), through one shared function; the sim, the prediction and the server stay flat.
 - **On the landing page, the line that says what the game is sits above the headline**, in the sky, and Play stands alone at the bottom. A night picture ships only when a real night frame passes the contrast test.
 - **Nothing in the game mentions an activity nobody can reach yet**, and none scoring under 7 opens.
+
+## 22 December 2026: the tour never keeps the flat's comedy from anybody
+
+- Nothing opens over a new player while a tour card is up: no scene, no staged night, no house event. It used to wait for the first two of six cards only.
+- A card goes when he has done what it asks. One he ignores eases out after 60 seconds of play. The action key and the needs card may come back once, and then hold nothing.
+- The tour holds nothing past three minutes of play into a new life, and scenes stop waiting for a first step after three minutes of any visit.
+- A house event waits for him while he is busy, and is put to him at the latest as the next part of the day begins.
+- His time counts from when the room can be seen (`roomInSight` in `perf/worldLoad.ts`), not from behind the loading door. Numbers in `packages/content/src/tour.ts`.

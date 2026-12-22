@@ -1,5 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { COMEDY_TUNING, FLAT_3B, bitById, type InteractionVerb } from '@roomate/content';
+import {
+  CLOCK,
+  COMEDY_TUNING,
+  FLAT_3B,
+  TOUR,
+  bitById,
+  type InteractionVerb,
+} from '@roomate/content';
 import { buildObstacles, stepMovement, type MoverState } from '@roomate/sim';
 
 /*
@@ -45,13 +52,20 @@ const STEP = 1 / 20;
 const PLAYED_MS = 60_000;
 const CHORES: readonly InteractionVerb[] = ['wash', 'tidy', 'fold', 'dry', 'water'];
 
-async function play(day: number, hour: number, seed: string) {
+async function play(
+  day: number,
+  hour: number,
+  seed: string,
+  { touring = false, behindTheDoor = false } = {},
+) {
   const { createLocalGame } = await import('./localGame.ts');
   const { useGameStore } = await import('./store.ts');
   const { useComedy } = await import('../state/comedy.ts');
   const { useProfile } = await import('../state/profile.ts');
   const { useShowcase } = await import('../comedy/showcase/useShowcase.ts');
-  useProfile.setState({ welcome: { done: [], skipped: true } });
+  const { worldReady } = await import('../perf/worldLoad.ts');
+  if (!behindTheDoor) worldReady();
+  useProfile.setState({ welcome: { done: [], skipped: !touring } });
   const held = useGameStore.getState();
   useGameStore.setState({
     clock: { day, minuteOfDay: hour * 60 },
@@ -148,6 +162,126 @@ describe('a job the player chose finishes before a scene starts', () => {
     flat.run(60, () => flat.scene() !== null);
     expect(flat.scene()).toBe('The Midnight Snack');
   });
+});
+
+const LIFE_BEGAN = CLOCK.startDay * 1440 + CLOCK.startHour * 60;
+const livedMinutes = (flat: Flat): number => {
+  const { day, minuteOfDay } = flat.hud().clock;
+  return day * 1440 + minuteOfDay - LIFE_BEGAN;
+};
+const somethingOpen = (flat: Flat): boolean =>
+  flat.scene() !== null || flat.hud().pendingEvent !== null;
+const SEEDS = ['a', 'b', 'c', 'd', 'e'];
+
+describe('a brand new life, on the tour', () => {
+  it(
+    'touching nothing, he is left alone while the tour holds, and has his opening the moment it cannot',
+    async () => {
+      for (const seed of SEEDS) {
+        vi.resetModules();
+        const flat = await play(1, CLOCK.startHour, seed, { touring: true });
+        const { useTourCard } = await import('../state/tourCard.ts');
+        flat.run(5);
+        expect(useTourCard.getState().card).toBe('move');
+        flat.run(400, () => somethingOpen(flat));
+        expect(livedMinutes(flat), seed).toBeGreaterThanOrEqual(TOUR.holdsUntilMinutes);
+        expect(livedMinutes(flat), seed).toBeLessThan(TOUR.holdsUntilMinutes + 2);
+        /* And no card is left standing beside the choice. */
+        flat.run(0.2);
+        expect(useTourCard.getState().card).toBeNull();
+      }
+    },
+    PLAYED_MS,
+  );
+
+  it('behind the loading door his time has not begun, and no card stands on it', async () => {
+    const flat = await play(1, CLOCK.startHour, 'a', { touring: true, behindTheDoor: true });
+    const { useTourCard } = await import('../state/tourCard.ts');
+    const { worldReady } = await import('../perf/worldLoad.ts');
+    const behind = 60;
+    flat.run(behind, () => useTourCard.getState().card !== null || somethingOpen(flat));
+    expect(useTourCard.getState().card).toBeNull();
+    expect(somethingOpen(flat)).toBe(false);
+    const unseen = livedMinutes(flat);
+    expect(unseen).toBeGreaterThan(behind / 1.5 - 1);
+    worldReady();
+    flat.run(1);
+    expect(useTourCard.getState().card).toBe('move');
+    flat.run(400, () => somethingOpen(flat));
+    expect(livedMinutes(flat) - unseen).toBeGreaterThanOrEqual(TOUR.holdsUntilMinutes);
+    expect(livedMinutes(flat) - unseen).toBeLessThan(TOUR.holdsUntilMinutes + 2);
+  });
+
+  it(
+    'doing chores all the while, nothing opens before the tour has let go',
+    async () => {
+      for (const seed of SEEDS) {
+        vi.resetModules();
+        const flat = await play(1, CLOCK.startHour, seed, { touring: true });
+        flat.run(400, () => {
+          if (!busy(flat)) flat.game.interactNearest(CHORES);
+          return somethingOpen(flat) || livedMinutes(flat) >= TOUR.holdsUntilMinutes;
+        });
+        expect(somethingOpen(flat), seed).toBe(false);
+      }
+    },
+    PLAYED_MS,
+  );
+
+  it('has the flat to himself for a moment after the last card, and then his opening', async () => {
+    const flat = await play(1, CLOCK.startHour + 0.5, 'a', { touring: true });
+    const { useProfile } = await import('../state/profile.ts');
+    flat.run(70);
+    expect(flat.scene()).toBeNull();
+    for (const card of ['move', 'interact', 'needs', 'quest', 'interface', 'freeplay'] as const)
+      useProfile.getState().completeWelcomeStep(card);
+    /* Sim minutes to real seconds at 90 seconds a sim hour. */
+    const breath = TOUR.afterMinutes * 1.5;
+    const waited = flat.run(200, () => flat.scene() !== null);
+    expect(waited).toBeGreaterThan(breath - 0.3);
+    expect(livedMinutes(flat)).toBeLessThan(TOUR.holdsUntilMinutes + 2);
+  });
+
+  it('replayed late in his life, the tour keeps nothing from him', async () => {
+    const flat = await play(2, 2.9, 'a', { touring: true });
+    flat.run(60, () => flat.scene() !== null);
+    expect(flat.scene()).toBe('The Midnight Snack');
+  });
+});
+
+describe('what the house puts to him', () => {
+  /** Whether the house had something for him, and what he was at when it came. */
+  async function acrossTheEvening(seed: string, working: boolean) {
+    vi.resetModules();
+    const flat = await play(3, CLOCK.phaseStart.evening - 0.1, seed);
+    if (working) flat.game.interactNearest(CHORES);
+    flat.run(20, () => flat.hud().pendingEvent !== null);
+    let cut = false;
+    flat.run(200, () => {
+      const open = flat.hud().pendingEvent !== null;
+      cut = open && busy(flat);
+      return open;
+    });
+    return { event: flat.hud().pendingEvent?.title ?? null, cut };
+  }
+
+  it(
+    'waits for the job he is at, and comes all the same',
+    async () => {
+      let came = 0;
+      for (let i = 0; i < 24; i += 1) {
+        const idle = await acrossTheEvening(`s${String(i)}`, false);
+        const working = await acrossTheEvening(`s${String(i)}`, true);
+        expect(working.cut, `s${String(i)}`).toBe(false);
+        if (idle.event !== null) {
+          came += 1;
+          expect(working.event, `s${String(i)}`).toBe(idle.event);
+        }
+      }
+      expect(came).toBeGreaterThan(0);
+    },
+    PLAYED_MS,
+  );
 });
 
 describe('the 3am thief', () => {

@@ -22,6 +22,17 @@ const pages = [
   'nightlife',
   'lift',
   'mall',
+  'airport',
+  'cabin',
+  'car',
+  'coast',
+  'districts',
+  'homes',
+  'activity',
+  'sea',
+  'nav',
+  'vehicles',
+  'architecture',
 ];
 
 export default mergeConfig(

@@ -13,6 +13,12 @@ export const EVERYDAY_CLIP_NAMES = [
   'drink-bottle',
   /* The same, down the wrong pipe: coughed back, a long look at the bottle. */
   'drink-bottle-splutter',
+  /* The bottle as the grand drink it: the label read like a vintage, chin up, a paw on the belly. */
+  'drink-bottle-grand',
+  /* As the nervy do: who is looking, quick small gulps, a freeze, the level checked. */
+  'drink-bottle-nervy',
+  /* As a freeloader does: all of it, the last drop shaken out, a look inside, the empty put back. */
+  'drink-bottle-greedy',
   /* A mug of tea: lifted, blown on, two careful sips, put down. */
   'sip-mug',
   /* The same without the blowing: scalded, fanned, blown on late, sipped with suspicion. */
@@ -31,6 +37,9 @@ export const EVERYDAY_CLIP_FALLBACK: Readonly<
 > = {
   'drink-bottle': ['eat', 'reach'],
   'drink-bottle-splutter': ['eat', 'reach'],
+  'drink-bottle-grand': ['eat', 'reach'],
+  'drink-bottle-nervy': ['eat', 'reach'],
+  'drink-bottle-greedy': ['eat', 'reach'],
   'sip-mug': ['eat', 'reach'],
   'sip-mug-hot': ['eat', 'reach'],
   'eat-sandwich': ['eat', 'reach'],

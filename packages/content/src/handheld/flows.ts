@@ -12,6 +12,7 @@
  */
 
 import { CLOCK } from '../clock.js';
+import type { CharacterId } from '../characters.js';
 import type { NeedKey } from '../needs.js';
 import { EVERYDAY_CLIP_DEFS } from './clips.js';
 import type { EverydayClip } from './names.js';
@@ -28,6 +29,44 @@ export interface HandheldOutcome {
   readonly cleanlinessDelta?: number;
   /** What he says as he finishes. Twelve words or fewer. */
   readonly line?: string;
+  /** How a manner of raccoon does the same thing in his own way (`MANNERS`): his clip, his line. */
+  readonly manners?: Partial<
+    Record<Manner, { readonly clip: EverydayClip; readonly line?: string }>
+  >;
+}
+
+/**
+ * How each of them does everything. The same bottle of water is an event to
+ * The Boss, evidence to The Student and an opportunity to The Freeloader.
+ */
+export type Manner = 'grand' | 'nervy' | 'greedy' | 'plain';
+export const MANNERS: Readonly<Record<CharacterId, Manner>> = {
+  boss: 'grand',
+  billpayer: 'plain',
+  freeloader: 'greedy',
+  bosslady: 'grand',
+  landlord: 'grand',
+  cryptodegen: 'nervy',
+  nightowl: 'nervy',
+  gymbro: 'greedy',
+  rider: 'greedy',
+  shopkeeper: 'plain',
+  cook: 'greedy',
+  server: 'plain',
+  caretaker: 'plain',
+  meterreader: 'nervy',
+  nurse: 'plain',
+  student: 'nervy',
+  influencer: 'grand',
+  musician: 'greedy',
+  techbro: 'plain',
+  banker: 'grand',
+};
+
+/** An outcome as this raccoon plays it: his own clip and line where his manner has them. */
+export function outcomeAs(outcome: HandheldOutcome, who: CharacterId): HandheldOutcome {
+  const own = outcome.manners?.[MANNERS[who]];
+  return own === undefined ? outcome : { ...outcome, ...own };
 }
 
 /**
@@ -70,6 +109,9 @@ export const EVERYDAY_PHASES: Readonly<
   Record<EverydayClip, { readonly holdFrom: number; readonly leaveFrom: number }>
 > = {
   'drink-bottle': { holdFrom: 2.8, leaveFrom: 7.25 },
+  'drink-bottle-grand': { holdFrom: 2.8, leaveFrom: 8.55 },
+  'drink-bottle-nervy': { holdFrom: 3.15, leaveFrom: 7.3 },
+  'drink-bottle-greedy': { holdFrom: 2.8, leaveFrom: 9.15 },
   'drink-bottle-splutter': { holdFrom: 2.8, leaveFrom: 6.5 },
   'sip-mug': { holdFrom: 1.9, leaveFrom: 8.6 },
   'sip-mug-hot': { holdFrom: 1.8, leaveFrom: 9.2 },
@@ -101,7 +143,16 @@ export const HANDHELD_FLOWS: Readonly<Record<string, HandheldFlow>> = {
     prop: 'water-bottle',
     changes: [{ what: 'water-bottle-level', stays: true }],
     outcomes: [
-      { id: 'fine', weight: 6, clip: 'drink-bottle' },
+      {
+        id: 'fine',
+        weight: 6,
+        clip: 'drink-bottle',
+        manners: {
+          grand: { clip: 'drink-bottle-grand', line: 'Hm. A very good year for water.' },
+          nervy: { clip: 'drink-bottle-nervy', line: 'It was that full when I found it.' },
+          greedy: { clip: 'drink-bottle-greedy', line: 'I left you the bottle.' },
+        },
+      },
       {
         id: 'splutter',
         weight: 1,

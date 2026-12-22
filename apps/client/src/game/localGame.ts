@@ -59,6 +59,7 @@ import {
   PICKED_UP,
   bodyClipAt,
   type InteractionDef,
+  outcomeAs,
   type HandheldOutcome,
   INSULATION,
   weeklyRentForHome,
@@ -1303,13 +1304,16 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
      */
     const went = rollHandheld(state.rng, result.effects.interactionId);
     state.rng = went.rng;
+    /* As he would do it: The Boss reads the label, The Freeloader leaves the bottle (`MANNERS`). */
+    const outcome =
+      went.outcome === null ? null : outcomeAs(went.outcome, options.playerId ?? 'boss');
     const effects =
-      went.outcome === null ? result.effects : withHandheldOutcome(result.effects, went.outcome);
+      outcome === null ? result.effects : withHandheldOutcome(result.effects, outcome);
     // Optimistic: the action shows the instant it is asked for, before any
     // authority has agreed. The server's answer replaces it, it never waits.
     state.action = {
       effects,
-      outcome: went.outcome,
+      outcome,
       tag: def?.tag ?? VERB_LABEL[verb],
       label: def?.label ?? VERB_LABEL[verb],
       verbLabel: VERB_LABEL[verb],

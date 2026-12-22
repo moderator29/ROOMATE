@@ -19,7 +19,6 @@ import {
   Vector3,
   type Group,
   type Material,
-  type Mesh,
 } from 'three';
 import { CHARACTERS, isAuthoredClip, type CharacterId } from '@roomate/content';
 import '../styles/fonts.css';
@@ -50,7 +49,7 @@ const first = query.get('clip');
 function Bench(): React.JSX.Element {
   const scene = useThree((s) => s.scene);
   const camera = useThree((s) => s.camera);
-  const top = useRef<Mesh>(null);
+  const top = useRef<Group>(null);
   const actor = useRef<Group>(null);
   const motion = useMemo<{ current: Motion }>(
     () => ({ current: { x: 0, z: 0, facing: 0, speed: 0, action: null, clip: null } }),
@@ -124,7 +123,7 @@ function Bench(): React.JSX.Element {
         low = Math.min(low, thing.position.y);
     }
     if (Number.isFinite(low) && slab.userData['set'] !== true) {
-      slab.position.y = low - 0.02;
+      slab.position.y = low;
       slab.userData['set'] = true;
       slab.visible = true;
     }
@@ -152,10 +151,20 @@ function Bench(): React.JSX.Element {
         <planeGeometry args={[12, 12]} />
         <meshStandardMaterial color="#d9d2c3" roughness={0.9} />
       </mesh>
-      {/* A worktop built for a raccoon: a slab on a plinth, in front of him. */}
-      <mesh ref={top} position={[0, 0.5, 0.52]} visible={false} castShadow receiveShadow>
-        <boxGeometry args={[1.1, 0.04, 0.5]} />
-        <meshStandardMaterial color="#c9a57a" roughness={0.7} />
+      {/* A worktop built for a raccoon, a cupboard under it, and a wall behind him. */}
+      <group ref={top} position={[0, 0.5, 0.52]} visible={false}>
+        <mesh position-y={-0.02} castShadow receiveShadow>
+          <boxGeometry args={[1.3, 0.04, 0.5]} />
+          <meshStandardMaterial color="#b98a5a" roughness={0.55} />
+        </mesh>
+        <mesh position={[0, -0.54, 0]} castShadow receiveShadow>
+          <boxGeometry args={[1.24, 1, 0.44]} />
+          <meshStandardMaterial color="#2f5148" roughness={0.6} />
+        </mesh>
+      </group>
+      <mesh position={[0, 1.5, -1.1]} receiveShadow>
+        <planeGeometry args={[8, 4]} />
+        <meshStandardMaterial color="#8fa79b" roughness={0.95} />
       </mesh>
       <group ref={actor}>
         <Suspense fallback={null}>

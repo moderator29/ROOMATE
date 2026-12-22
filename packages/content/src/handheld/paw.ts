@@ -1,10 +1,11 @@
 /**
  * Where a held thing sits in a paw, as numbers.
  *
- * The cast's hands are one welded mitten on one joint: no fingers to close.
- * So a grip is a place and a turn in the paw's own frame, chosen so the
- * mitten lies on the part of the thing a hand would cover, the thing sunk
- * a little into the fur so it reads as held and not as stuck on.
+ * A grip is a place and a turn in the paw's own frame, chosen so the palm
+ * lies on the part of the thing a hand would cover, the thing sunk a little
+ * into the fur. The fingers then close until they meet the thing's own
+ * shape (`HeldSolid`), each body's by as much as his own fingers need
+ * (`scene/handheld/pawJoints.ts`, `pawFit.ts`).
  *
  * The right paw's frame, metres from the wrist joint, read off the twenty
  * shipped bodies on 22 December (`scene/handheld/handheld.testkit.ts`):
@@ -44,6 +45,88 @@ export const PAW = {
   /** The share of a round thing's radius that sinks into the mitten. */
   sink: 0.3,
 } as const;
+
+/**
+ * The joints a paw is given (`scene/handheld/pawJoints.ts`): the tool that
+ * rigged the cast gave each whole paw one. Shares are of the paw's own
+ * length, wrist to fingertip.
+ */
+export const PAW_JOINTS = {
+  /** Where the fingers bend from the palm, and in their own middle. */
+  knuckleAt: 0.46,
+  fingerAt: 0.72,
+  /** Half the crease each bend is spread over. */
+  blend: 0.09,
+  /** The thumb's joint: this far under the fork it makes with the first finger, and in from its side. */
+  thumbUnderWeb: 0.1,
+  thumbInM: 0.004,
+  /** How far from the thumb the palm still goes with it. */
+  thumbBlend: 0.16,
+  /** Skin counts as the paw's when the hand carries this much of it. */
+  ownShare: 0.3,
+  leastPoints: 60,
+  /** The thumb starts at least this far across the paw; skin closer than this is one piece. */
+  thumbPast: 0.6,
+  seamM: 0.001,
+  longM: 0.15,
+  /** A paw with nothing in it, at its ease, degrees: knuckles and fingers. */
+  easy: [14, 12] as readonly [number, number],
+  /** The furthest each closes, degrees, and the step it is tried by. */
+  mostKnuckle: 84,
+  mostFinger: 88,
+  stepDegrees: 4,
+  /** How deep a fingertip presses into what it holds. */
+  pressM: 0.006,
+  /** And how much further the pads at the root of the fingers are squashed. */
+  rootGiveM: 0.008,
+  /** Pressing past that is allowed, by this much at most, at this price against a gap of the same. */
+  mostPressM: 0.006,
+  pressCost: 4,
+  /** The thumb: how far it folds over the thing, and swings towards the wrist or the fingers. */
+  thumbFold: [0, 84] as readonly [number, number],
+  thumbSwing: [-56, 40] as readonly [number, number],
+  /** What a degree of turning it costs, in metres of gap: it does not wander for nothing. */
+  thumbEffort: 2e-5,
+  /** Seconds the paw closes in before it takes a thing, and opens in after. */
+  closeSeconds: 0.26,
+} as const;
+
+/**
+ * What a thing is to a paw closing on it, in the thing's own frame, metres:
+ * something turned about its own upright (each step its height, and its
+ * radius there), or a block standing on its base (across, tall, deep).
+ */
+export type HeldSolid =
+  | { readonly kind: 'round'; readonly profile: readonly (readonly [number, number])[] }
+  | { readonly kind: 'block'; readonly size: PawVec; readonly at?: PawVec };
+
+/** How far outside a thing's surface a point is, metres: negative inside it. */
+export function clearOf(solid: HeldSolid, [x, y, z]: PawVec): number {
+  if (solid.kind === 'block') {
+    const [ax, ay, az] = solid.at ?? [0, 0, 0];
+    const [w, t, d] = solid.size;
+    const over = [
+      Math.abs(x - ax) - w / 2,
+      Math.abs(y - ay - t / 2) - t / 2,
+      Math.abs(z - az) - d / 2,
+    ];
+    const out = Math.hypot(...over.map((v) => Math.max(0, v)));
+    return out > 0 ? out : Math.max(...over);
+  }
+  const { profile } = solid;
+  const first = profile[0] ?? [0, 0];
+  const last = profile[profile.length - 1] ?? first;
+  let radius = y <= first[0] ? first[1] : last[1];
+  for (let i = 1; i < profile.length; i += 1) {
+    const a = profile[i - 1] ?? first;
+    const b = profile[i] ?? last;
+    if (y >= a[0] && y <= b[0])
+      radius = a[1] + ((b[1] - a[1]) * (y - a[0])) / Math.max(1e-6, b[0] - a[0]);
+  }
+  const side = Math.hypot(x, z) - radius;
+  const end = Math.max(first[0] - y, y - last[0]);
+  return side > 0 && end > 0 ? Math.hypot(side, end) : Math.max(side, end);
+}
 
 const cross = (a: PawVec, b: PawVec): PawVec => [
   a[1] * b[2] - a[2] * b[1],

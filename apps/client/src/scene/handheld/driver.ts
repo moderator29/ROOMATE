@@ -29,6 +29,7 @@ import {
   DROP,
   HANDHELD_PROPS,
   PAW,
+  PAW_JOINTS,
   REACH,
   bitesBy,
   eased,
@@ -43,6 +44,7 @@ import {
 } from '@roomate/content';
 import { gripPaws, type Arm } from '../pawGrip.ts';
 import { palmOf } from './palm.ts';
+import { EASY, closePaw, fitPaw, pawBones, type PawBones, type PawClose } from './pawFit.ts';
 
 /** What a thing looks like right now, beyond where it is. */
 export interface PropState {
@@ -78,7 +80,15 @@ interface Side {
   readonly arm: Arm;
   /** +1 for the right paw's own frame, -1 for the mirror. */
   readonly sign: 1 | -1;
+  /** His fingers and thumb, when this paw has them (`pawJoints.ts`). */
+  readonly paw: PawBones | null;
 }
+
+/** A paw with nothing done to it: as it was modelled. */
+const OPEN: PawClose = { knuckle: 0, finger: 0, fold: 0, swing: 0 };
+
+/** How fast an empty paw goes back to as it was modelled once a clip is over. */
+const LOOSEN_PER_FRAME = 0.1;
 
 const UP = new Vector3(0, 1, 0);
 const shoulder = new Vector3();
@@ -199,7 +209,10 @@ export class HandheldDriver {
     this.sides =
       left === undefined || right === undefined
         ? null
-        : { right: { arm: right, sign: 1 }, left: { arm: left, sign: -1 } };
+        : {
+            right: { arm: right, sign: 1, paw: pawBones(right.hand, 1) },
+            left: { arm: left, sign: -1, paw: pawBones(left.hand, -1) },
+          };
   }
 
   /** This body's palm (`palmOf`), read at the first clip, and the grips worked out for it. */
@@ -216,6 +229,58 @@ export class HandheldDriver {
     made.at.x += (paw === 'right' ? -1 : 1) * ((this.palm ?? PAW.palmM) - PAW.palmM);
     this.holds.set(key, made);
     return made;
+  }
+
+  /** How this body's paw closes on each thing (`pawFit.ts`), worked out the first time it does. */
+  private readonly closes = new Map<string, PawClose>();
+  /** How far from as-modelled his paws are, 0 to 1: they ease back when a clip is over. */
+  private loose = 0;
+
+  private closeOn(prop: HandheldPropId, paw: Paw, base: Object3D, metres: number): PawClose {
+    const key = `${prop}|${paw}`;
+    const known = this.closes.get(key);
+    if (known !== undefined) return known;
+    const side = this.sides?.[paw];
+    const made =
+      side === undefined || side.paw === null
+        ? OPEN
+        : fitPaw(
+            base,
+            side.arm.hand,
+            side.paw,
+            HANDHELD_PROPS[prop].solid,
+            this.holdFor(prop, paw),
+            metres,
+          );
+    this.closes.set(key, made);
+    return made;
+  }
+
+  /** Closes each paw on what the cues say it holds, and leaves an empty one at its ease. */
+  private close(cues: ClipCues, seconds: number, base: Object3D, metres: number): void {
+    for (const paw of ['right', 'left'] as const) {
+      const bones = this.sides?.[paw].paw;
+      if (bones === undefined || bones === null) continue;
+      let share = 0;
+      let on: PawClose = EASY;
+      for (const cue of cues.props) {
+        if (cue.paw !== paw) continue;
+        const take = cue.take ?? Number.NEGATIVE_INFINITY;
+        const till = Math.min(cue.dropped ?? Infinity, cue.release ?? Infinity);
+        const near = Math.max(
+          Math.min(
+            MathUtils.smoothstep(seconds, take - PAW_JOINTS.closeSeconds, take),
+            1 - MathUtils.smoothstep(seconds, till, till + PAW_JOINTS.closeSeconds),
+          ),
+          within(cue.steadied, seconds, PAW_JOINTS.closeSeconds),
+        );
+        if (near <= share) continue;
+        share = near;
+        on = this.closeOn(cue.prop, paw, base, metres);
+      }
+      closePaw(bones, EASY, on, share);
+    }
+    this.loose = 1;
   }
 
   private view(prop: HandheldPropId): Placed {
@@ -309,10 +374,10 @@ export class HandheldDriver {
     if (cues !== undefined && this.sides !== null) {
       base.updateWorldMatrix(true, true);
       const size = base.getWorldScale(scaleRead).y;
-      if (this.palm === null) {
-        const hand = this.sides.right.arm.hand;
-        this.palm = palmOf(base, hand, hand.getWorldScale(scaleRead).x / Math.max(1e-6, size));
-      }
+      const palmHand = this.sides.right.arm.hand;
+      const metres = palmHand.getWorldScale(scaleRead).x / Math.max(1e-6, size);
+      this.palm ??= palmOf(base, palmHand, metres);
+      this.close(cues, seconds, base, metres);
       (base.parent ?? base).getWorldQuaternion(bodyTurn);
       this.sounds(cues, clip, seconds);
       const state: PropState = {
@@ -361,6 +426,10 @@ export class HandheldDriver {
       }
       this.centre.copy(this.latchedCentre).applyQuaternion(bodyTurn).add(baseAt);
       for (const cue of cues.props) this.place(cue, cues, seconds, size, state);
+    } else if (this.loose > 0 && this.sides !== null) {
+      this.loose = Math.max(0, this.loose - LOOSEN_PER_FRAME);
+      for (const { paw } of [this.sides.right, this.sides.left])
+        if (paw !== null) closePaw(paw, OPEN, EASY, this.loose);
     }
     this.last = { clip, seconds };
     for (const placed of this.views.values()) placed.view.root.visible = placed.seen;

@@ -78,7 +78,7 @@ describe.each(CAST)('$id drinks a mug of tea', ({ model }) => {
     for (const at of [TAKE + 0.05, 3.1, 5.5, 8.0, RELEASE - 0.05]) {
       const near = pawToAxis(he.at('sip-mug', at));
       expect(near).toBeLessThan(RADIUS + 0.004);
-      expect(near).toBeGreaterThan(RADIUS - 0.022);
+      expect(near, `at ${at}`).toBeGreaterThan(RADIUS - 0.022);
     }
   });
 

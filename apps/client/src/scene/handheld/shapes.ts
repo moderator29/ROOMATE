@@ -22,10 +22,21 @@ import {
   type BufferGeometry,
   type Object3D,
 } from 'three';
-import { HANDHELD_PROPS, MUG, SANDWICH, SPLASH, type HandheldPropId } from '@roomate/content';
+import {
+  BOTTLE_FULL,
+  BOTTLE_INSIDE,
+  HANDHELD_PROPS,
+  MUG,
+  MUG_FULL,
+  SANDWICH,
+  SPLASH,
+  WATER_LOOK,
+  type HandheldPropId,
+} from '@roomate/content';
 import { foodParts, type FoodKind } from '../props/food/index.ts';
 import { strand, turned } from '../props/food/form.ts';
 import { glass, gloss, matte, type Piece } from '../props/food/piece.ts';
+import { liquid } from './liquid.ts';
 import { paintedMaterialFor } from '../props/materials.ts';
 import { paintParts, placeParts, type Part } from '../props/shapes.tsx';
 import type { PropState, PropView } from './driver.ts';
@@ -109,18 +120,17 @@ function drops(
  */
 function waterBottle(): PropView {
   const tall = HANDHELD_PROPS['water-bottle'].size[1];
-  const [water, ...rest] = foodParts('food-water-bottle' satisfies FoodKind, tall).map(meshOf);
+  /* All of the shop's bottle but its water, which here has to be drunk. */
+  const [, ...rest] = foodParts('food-water-bottle' satisfies FoodKind, tall).map(meshOf);
   const cap = rest[1];
+  const water = liquid(BOTTLE_INSIDE, WATER_LOOK);
   const spilt = drops(HANDHELD_PROPS['water-bottle'].mouth?.point ?? [0, tall, 0]);
-  const root = group(...(water === undefined ? [] : [water]), ...rest, spilt.root);
+  const root = group(water.mesh, ...rest, spilt.root);
   return {
     root,
-    set: ({ level, open, splash }: PropState) => {
+    set: ({ level, open, splash, seconds }: PropState) => {
       spilt.fly(splash);
-      if (water !== undefined) {
-        water.scale.y = Math.max(0.02, level);
-        water.visible = level > 0.02;
-      }
+      water.fill(level * BOTTLE_FULL, seconds);
       if (cap !== undefined) cap.visible = !open;
     },
   };
@@ -239,26 +249,20 @@ function mug(): PropView {
     ),
   );
   const inside = r - wall - 0.0005;
-  const tea = pieceMesh(
-    gloss(
-      MUG.tea,
-      turned(
-        [
-          [0, 0],
-          [inside, 0],
-        ],
-        24,
-      ),
-    ),
+  const floor = wall + 0.005;
+  const tea = liquid(
+    [
+      [floor, inside],
+      [tall - 0.001, inside],
+    ],
+    MUG.tea,
   );
-  const floor = wall + 0.006;
-  const brim = tall - 0.012;
   const vapour = steam(tall);
-  const spilt = drops([0, tall, 0], MUG.tea);
+  const spilt = drops([0, tall, 0], MUG.tea.colour);
   return {
-    root: group(body, handle, tea, vapour.root, spilt.root),
+    root: group(body, handle, tea.mesh, vapour.root, spilt.root),
     set: (state: PropState) => {
-      tea.position.y = floor + (brim - floor) * Math.max(0, Math.min(1, state.level));
+      tea.fill(state.level * MUG_FULL, state.seconds);
       vapour.rise(state);
       spilt.fly(state.splash);
     },

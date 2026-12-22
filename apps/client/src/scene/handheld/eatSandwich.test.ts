@@ -8,7 +8,7 @@
 
 import { beforeAll, describe, expect, it } from 'vitest';
 import { Matrix4, type Vector3 } from 'three';
-import { CHARACTERS, HANDHELD_CUES, HANDHELD_PROPS, SANDWICH } from '@roomate/content';
+import { PAW, CHARACTERS, HANDHELD_CUES, HANDHELD_PROPS, SANDWICH } from '@roomate/content';
 import { loadPerformer, type Moment, type Performer } from './handheld.testkit.ts';
 
 const BUILDS = ['boss', 'billpayer', 'landlord', 'bosslady', 'cook'] as const;
@@ -38,13 +38,18 @@ function upOf(moment: Moment): Vector3 {
     .normalize();
 }
 
-/** How high the paw under it comes against its underside: 0 touching, more is sunk in. */
+/**
+ * How high the paw under it comes against its underside: 0 touching, more is
+ * sunk in. The ends of his fingers come up its sides, pressed into the
+ * bread, so this is the middle of it, where only his palm can be.
+ */
 function pawUnder(moment: Moment): number {
   const local = inSandwich(moment);
   return Math.max(
     ...moment.paw('Right').map((point) => {
       const at = local(point);
-      const under = Math.abs(at.x) < SANDWICH.wideM / 2 && Math.abs(at.z) < SANDWICH.longM / 2;
+      const under =
+        Math.abs(at.x) < SANDWICH.wideM / 2 - 0.02 && Math.abs(at.z) < SANDWICH.longM / 2 - 0.02;
       return under ? at.y : Number.NEGATIVE_INFINITY;
     }),
   );
@@ -90,8 +95,8 @@ describe.each(CAST)('$id eats a sandwich', ({ model }) => {
   it('carries it on his paw: the paw against its underside, not through it', () => {
     for (const at of [1.75, 2.5, 3.6, 4.9, 6.2, 7.2, 8.6]) {
       const under = pawUnder(he.at('eat-sandwich', at));
-      /* Within a fur's depth of it: never a gap you could see through. */
-      expect(under).toBeGreaterThan(-0.008);
+      /* No further under the middle of it than the hollow of a cupped paw: that he touches it is `everydayClips.test.ts`. */
+      expect(under).toBeGreaterThan(-PAW.cuppedM);
       expect(under).toBeLessThan(SANDWICH.thickM * 0.55);
     }
   });

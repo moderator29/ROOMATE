@@ -85,6 +85,8 @@ import { CarriedThing } from './CarriedThing.tsx';
 import { HeldTools, type PlayingClip } from './HeldTool.tsx';
 import { HandheldDriver } from './handheld/driver.ts';
 import { HandheldProps, handheldReady } from './handheld/HandheldProps.tsx';
+import { jointPaws } from './handheld/pawJoints.ts';
+import { mendWeights } from './tailWeights.ts';
 import { buildProp } from './handheld/shapes.ts';
 import { playSound } from '../audio/bus.ts';
 import { applyLife, createLifeState, eyesFor, lookToward, resolveLifeRig } from './motionLife.ts';
@@ -229,7 +231,13 @@ function GlbRig({
   // Object3D.clone does not rebind a skeleton to the cloned bones, which
   // leaves the mesh skinned to the original and standing in the wrong place;
   // SkeletonUtils.clone is the one that rebinds.
-  const scene = useMemo(() => cloneSkeleton(gltf.scene), [gltf.scene]);
+  const scene = useMemo(() => {
+    const own = cloneSkeleton(gltf.scene);
+    /* The skin on the right joints first, then the paws' own (`handheld/pawJoints.ts`). */
+    mendWeights(own);
+    jointPaws(own);
+    return own;
+  }, [gltf.scene]);
   const pose = useMemo(() => resolvePose(scene, characterId), [scene, characterId]);
   const gestures = useMemo(() => resolveGestures(scene), [scene]);
   /*

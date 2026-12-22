@@ -28,12 +28,15 @@ declare global {
   }
 }
 
-const OUT = 'docs/screens/everyday';
+const OUT = process.env['EVERYDAY_OUT'] ?? 'docs/screens/everyday';
 const CLIP = process.env['EVERYDAY_CLIP'] ?? 'drink-bottle';
 const WHO = process.env['EVERYDAY_WHO'] ?? 'boss';
 const AT = (process.env['EVERYDAY_AT'] ?? '0.4,0.9,2.3,3.4,4.6,5.6,7.9,9.3').split(',').map(Number);
 /** Where the camera stands from his head, metres: to his left, level, in front. */
-const FROM = (process.env['EVERYDAY_FROM'] ?? '0.75,0.0,1.55').split(',').map(Number);
+const FROM = (process.env['EVERYDAY_FROM'] ?? '1.45,0.25,2.9').split(',').map(Number);
+/** What it looks at, off his head, and how wide: whole upper body by default, a paw when asked. */
+const LOOK = (process.env['EVERYDAY_LOOK'] ?? '-0.06,-0.2,0.12').split(',').map(Number);
+const FOV = Number(process.env['EVERYDAY_FOV'] ?? '32');
 const TAG = process.env['EVERYDAY_TAG'] ?? '';
 
 test('an everyday action, frame by frame', async ({ page }, info) => {
@@ -54,11 +57,16 @@ test('an everyday action, frame by frame', async ({ page }, info) => {
     () => window.roomateEveryday?.find() ?? { head: [0, 0.8, 0] },
   );
   const [hx = 0, hy = 0.8, hz = 0] = head;
-  const at = [hx - 0.06, hy - 0.16, hz + 0.12];
-  await page.evaluate(
-    ([from, to]) => window.roomateEveryday?.look(from ?? [], to ?? [], 26),
-    [[at[0] + (FROM[0] ?? 0), at[1] + (FROM[1] ?? 0) + 0.12, at[2] + (FROM[2] ?? 1.5)], at],
-  );
+  const at: readonly [number, number, number] = [
+    hx + (LOOK[0] ?? 0),
+    hy + (LOOK[1] ?? 0),
+    hz + (LOOK[2] ?? 0),
+  ];
+  await page.evaluate(({ from, to, fov }) => window.roomateEveryday?.look(from, to, fov), {
+    from: [at[0] + (FROM[0] ?? 0), at[1] + (FROM[1] ?? 0), at[2] + (FROM[2] ?? 1.5)],
+    to: at,
+    fov: FOV,
+  });
   /* Well ahead of the page's clock: on a slow machine the round trip alone takes seconds. */
   await page.clock.pauseAt(await page.evaluate(() => Date.now() + 20_000));
   await page.evaluate((clip) => window.roomateEveryday?.play(clip), CLIP);
@@ -71,7 +79,9 @@ test('an everyday action, frame by frame', async ({ page }, info) => {
     await page.clock.runFor(Math.min(68, ahead));
     now = seconds;
     await page.screenshot({
-      path: `${OUT}/${CLIP}-${WHO}${TAG}-${String(i + 1)}-${seconds.toFixed(1)}s.png`,
+      path: `${OUT}/${CLIP}-${WHO}${TAG}-${String(i + 1)}-${seconds.toFixed(1)}s.jpg`,
+      type: 'jpeg',
+      quality: 82,
     });
   }
   expect(errors).toEqual([]);

@@ -5,9 +5,12 @@ import {
   HANDHELD_CUES,
   HANDHELD_FLOWS,
   INTERACTIONS,
+  MANNERS,
   NEED_KEYS,
   clipMinutes,
+  outcomeAs,
   phaseSeconds,
+  type EverydayClip,
 } from '@roomate/content';
 import { createRng, type RngState } from '../core/rng.js';
 import { levelAfter, rollHandheld, withHandheldOutcome } from './handheld.js';
@@ -84,6 +87,40 @@ describe('an everyday thing in the paw', () => {
     const b = rollHandheld(rng, 'fridge-water');
     expect(a.outcome).toBe(b.outcome);
     expect(a.rng).not.toEqual(rng);
+  });
+
+  it('is done by each raccoon in his own way, and takes as long as he takes', () => {
+    const [drink] = HANDHELD_FLOWS['fridge-water']?.outcomes ?? [];
+    if (drink === undefined) throw new Error('nothing to drink');
+    const his = {
+      boss: 'drink-bottle-grand',
+      student: 'drink-bottle-nervy',
+      freeloader: 'drink-bottle-greedy',
+      billpayer: 'drink-bottle',
+    } as const;
+    for (const [who, clip] of Object.entries(his) as [keyof typeof his, EverydayClip][]) {
+      const own = outcomeAs(drink, who);
+      expect(own.clip).toBe(clip);
+      const effects = withHandheldOutcome(effectsOf('fridge-water'), own);
+      expect(effects.durationMinutes).toBeCloseTo(clipMinutes(clip), 6);
+      /* Only the way it looks is his: nobody drinks more good out of it than anybody else. */
+      expect(effects.needDeltas).toEqual(
+        withHandheldOutcome(effectsOf('fridge-water'), drink).needDeltas,
+      );
+    }
+    expect(levelAfter('drink-bottle-greedy')).toBeLessThan(0.03);
+  });
+
+  it('has a clip behind every manner, holding the same thing, and a line short enough to read', () => {
+    for (const flow of Object.values(HANDHELD_FLOWS)) {
+      for (const outcome of flow.outcomes) {
+        for (const own of Object.values(outcome.manners ?? {})) {
+          expect(HANDHELD_CUES[own.clip]?.props.some((cue) => cue.prop === flow.prop)).toBe(true);
+          expect((own.line ?? '').split(/\s+/).filter(Boolean).length).toBeLessThanOrEqual(12);
+        }
+      }
+    }
+    expect(Object.keys(MANNERS)).toHaveLength(20);
   });
 
   it('leaves the dice alone for an action with nothing in the paw', () => {

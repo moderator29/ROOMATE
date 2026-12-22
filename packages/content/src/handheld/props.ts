@@ -8,7 +8,7 @@
  * than life so that a thing fills a paw, as the foods are.
  */
 
-import { onPalm, wrapped, type InPaw, type PawVec } from './paw.js';
+import { onPalm, wrapped, type HeldSolid, type InPaw, type PawVec } from './paw.js';
 
 export const HANDHELD_PROP_IDS = ['water-bottle', 'bottle-cap', 'mug', 'sandwich'] as const;
 export type HandheldPropId = (typeof HANDHELD_PROP_IDS)[number];
@@ -20,6 +20,8 @@ export interface HandheldProp {
   readonly size: PawVec;
   /** How the right paw holds it. The left is the mirror. */
   readonly grip: InPaw;
+  /** The shape his fingers close on. */
+  readonly solid: HeldSolid;
   /** The point that meets his lips, on the thing, and the way from the paw to it. */
   readonly mouth?: { readonly point: PawVec; readonly axis: PawVec };
   /** Holds a drink: the level falls as he drinks. */
@@ -70,6 +72,18 @@ export const HANDHELD_PROPS: Readonly<Record<HandheldPropId, HandheldProp>> = {
     food: 'water-bottle',
     size: [0.082, 0.236, 0.082],
     grip: wrapped(0.038, 0.162),
+    /* The shop bottle's own outline (`food/firstWeek.ts`). */
+    solid: {
+      kind: 'round',
+      profile: [
+        [0, 0.034],
+        [0.008, 0.04],
+        [0.14, 0.04],
+        [0.166, 0.038],
+        [0.204, 0.016],
+        [0.236, 0.0175],
+      ],
+    },
     mouth: { point: [0, 0.236, 0], axis: UP },
     liquid: true,
     level: true,
@@ -83,6 +97,14 @@ export const HANDHELD_PROPS: Readonly<Record<HandheldPropId, HandheldProp>> = {
   mug: {
     size: [0.08, 0.088, 0.08],
     grip: wrapped(0.04, 0.044, 0),
+    solid: {
+      kind: 'round',
+      profile: [
+        [0, 0.036],
+        [0.012, 0.04],
+        [0.088, 0.04],
+      ],
+    },
     mouth: { point: MUG_LIP, axis: UP },
     liquid: true,
     level: true,
@@ -98,6 +120,7 @@ export const HANDHELD_PROPS: Readonly<Record<HandheldPropId, HandheldProp>> = {
   sandwich: {
     size: [SANDWICH.wideM, SANDWICH.thickM, SANDWICH.longM],
     grip: onPalm(0.02),
+    solid: { kind: 'block', size: [SANDWICH.wideM, SANDWICH.thickM, SANDWICH.longM] },
     mouth: { point: [0, SANDWICH.thickM / 2, SANDWICH.longM / 2 - 0.02], axis: [0, 0, 1] },
     bites: 3,
     level: true,
@@ -106,13 +129,20 @@ export const HANDHELD_PROPS: Readonly<Record<HandheldPropId, HandheldProp>> = {
   'bottle-cap': {
     size: [0.036, 0.018, 0.036],
     grip: wrapped(0.018, 0.009),
+    solid: {
+      kind: 'round',
+      profile: [
+        [0, 0.0175],
+        [0.018, 0.016],
+      ],
+    },
   },
 };
 
 /** What a mug is made of and how its tea steams (`scene/handheld/shapes.ts`). */
 export const MUG = {
   glaze: '#f1e7d6',
-  tea: '#8a4a22',
+  tea: { colour: '#7a3d18', surface: '#a35a28', opacity: 1 },
   wallM: 0.005,
   handleM: 0.006,
   steam: {
@@ -129,7 +159,7 @@ export const MUG = {
   },
 } as const satisfies {
   glaze: string;
-  tea: string;
+  tea: { colour: string; surface: string; opacity: number };
   wallM: number;
   handleM: number;
   steam: {

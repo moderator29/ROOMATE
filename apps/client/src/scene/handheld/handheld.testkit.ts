@@ -22,6 +22,7 @@ import { authoredClips } from '../clips/authorClips.ts';
 import { loadFile } from '../clips/posedBody.testkit.ts';
 import { findArms } from '../pawGrip.ts';
 import { mendWeights } from '../tailWeights.ts';
+import { jointPaws } from './pawJoints.ts';
 import { HandheldDriver, type PropState } from './driver.ts';
 
 export interface PlacedThing {
@@ -48,11 +49,20 @@ export interface Moment {
 }
 
 export interface Performer {
+  /** His skin's triangles, three at a time, into `Moment.points`. */
+  readonly triangles: readonly number[];
   /** The body `seconds` into a clip, the driver run from the clip's start to there. */
   at(clip: string, seconds: number): Moment;
 }
 
-export async function loadPerformer(url: string): Promise<Performer> {
+export async function loadPerformer(
+  url: string,
+  /**
+   * False leaves his paws as the files have them: one joint, no fingers to
+   * close. 'open' gives him fingers that nothing closes.
+   */
+  { fingers = true }: { readonly fingers?: boolean | 'open' } = {},
+): Promise<Performer> {
   const gltf = await loadFile(url);
   mendWeights(gltf.scene);
   const clips: readonly AnimationClip[] = [
@@ -60,6 +70,7 @@ export async function loadPerformer(url: string): Promise<Performer> {
     ...authoredClips(gltf.scene, gltf.animations),
   ];
   const scene = cloneSkeleton(gltf.scene);
+  if (fingers !== false) jointPaws(scene);
   const wrapper = new Group();
   wrapper.add(scene);
   const lean = new Group();
@@ -97,6 +108,23 @@ export async function loadPerformer(url: string): Promise<Performer> {
   };
   const paws = { Right: pawOf('Right'), Left: pawOf('Left') };
   const arms = findArms(find);
+  /* Hung off the hand and not the knuckle, a finger is in the same place and no paw the driver can close. */
+  if (fingers === 'open') {
+    for (const { hand } of arms) {
+      const knuckle = hand.children.find((child) => child.name.endsWith('Knuckle'));
+      const finger = knuckle?.children[0];
+      if (knuckle === undefined || finger === undefined) continue;
+      finger.position.add(knuckle.position);
+      hand.add(finger);
+    }
+  }
+  const triangles: number[] = [];
+  let before = 0;
+  for (const mesh of meshes) {
+    const index = mesh.geometry.getIndex();
+    for (let i = 0; i < (index?.count ?? 0); i += 1) triangles.push(before + (index?.getX(i) ?? 0));
+    before += mesh.geometry.getAttribute('position').count;
+  }
 
   const play = (name: string, seconds: number): (() => void) => {
     const clip = clips.find((c) => c.name === name);
@@ -151,6 +179,7 @@ export async function loadPerformer(url: string): Promise<Performer> {
   driver.holder.userData['surface'] = true;
 
   return {
+    triangles,
     at: (name, seconds) => {
       /* The first frame of the clip, where the driver reads his reach, then the frame asked for. */
       let stop = play(name, 0);

@@ -71,7 +71,10 @@ export interface HandheldCue {
    * feet and lies there for the rest of the clip (`DROP`).
    */
   readonly dropped?: number;
-  /** Spans it is not kept level: tipped to a mouth, tipped out over a pan. */
+  /**
+   * Spans it is not kept level: from when it is at his lips to when it
+   * leaves them, never before (it is full, and open). Tipped to a mouth, tipped out over a pan.
+   */
   readonly tipped?: readonly (readonly [number, number])[];
   /** Turned this far about its own upright at its spot, degrees. */
   readonly spotTurn?: number;
@@ -88,6 +91,8 @@ export interface ClipCues {
   readonly props: readonly HandheldCue[];
   /** How full the drink is, 0 to 1, by time: steps down with each swallow. */
   readonly level?: readonly Keyed[];
+  /** Moments the thing is at his lips: a swallow, a sip. */
+  readonly lips?: readonly number[];
   /** When each bite is taken. */
   readonly bites?: readonly number[];
   /** The span the bottle's cap is off, or the paste is on the brush. */
@@ -203,16 +208,17 @@ export const HANDHELD_CUES: Readonly<Partial<Record<EverydayClip, ClipCues>>> = 
         release: 9.2,
         presented: [
           [1.75, 2.75],
-          [7.3, 8.25],
+          [7.55, 8.25],
         ],
         tipped: [
-          [2.9, 5.2],
-          [5.7, 7.1],
+          [3.3, 5.0],
+          [6.2, 6.85],
         ],
       },
       { prop: 'bottle-cap', paw: 'left', take: 2.3, release: 7.9, from: 'on', to: 'on' },
     ],
     open: [2.3, 7.9],
+    lips: [3.7, 4.7, 6.8],
     /* Full until the first swallow; each swallow takes its share and then it waits. */
     level: [
       { at: 3.4, value: 1 },
@@ -243,7 +249,7 @@ export const HANDHELD_CUES: Readonly<Partial<Record<EverydayClip, ClipCues>>> = 
           [1.75, 2.75],
           [6.75, 7.75],
         ],
-        tipped: [[2.9, 4.3]],
+        tipped: [[3.3, 4.3]],
       },
       { prop: 'bottle-cap', paw: 'left', take: 2.3, release: 7.4, from: 'on', to: 'on' },
     ],
@@ -266,6 +272,113 @@ export const HANDHELD_CUES: Readonly<Partial<Record<EverydayClip, ClipCues>>> = 
       { at: 8.6, sound: 'putDown' },
     ],
   },
+  /* Read like a vintage to 4.05, one long drink 4.6 to 6.75, cap on at 9.5, back at 10.8. */
+  'drink-bottle-grand': {
+    props: [
+      {
+        prop: 'water-bottle',
+        paw: 'right',
+        take: 0.9,
+        release: 10.8,
+        presented: [
+          [1.75, 4.05],
+          [8.85, 9.85],
+        ],
+        tipped: [[4.6, 6.75]],
+      },
+      { prop: 'bottle-cap', paw: 'left', take: 2.3, release: 9.5, from: 'on', to: 'on' },
+    ],
+    open: [2.3, 9.5],
+    level: [
+      { at: 4.7, value: 1 },
+      { at: 5.0, value: 0.86 },
+      { at: 5.2, value: 0.86 },
+      { at: 5.6, value: 0.7 },
+      { at: 5.8, value: 0.7 },
+      { at: 6.2, value: 0.55 },
+      { at: 6.3, value: 0.55 },
+      { at: 6.6, value: 0.44 },
+    ],
+    lips: [5.1, 5.7, 6.3],
+    sounds: [
+      { at: 0.9, sound: 'pickUp' },
+      { at: 2.3, sound: 'latch' },
+      { at: 9.5, sound: 'latch' },
+      { at: 10.8, sound: 'putDown' },
+    ],
+  },
+  /* Two looks first: taken 1.6, three quick gulps 3.7 to 4.7, frozen to 5.8, the level checked, back at 9.1. */
+  'drink-bottle-nervy': {
+    props: [
+      {
+        prop: 'water-bottle',
+        paw: 'right',
+        take: 1.6,
+        release: 9.1,
+        presented: [
+          [2.35, 3.05],
+          [6.35, 8.0],
+        ],
+        tipped: [[3.6, 4.65]],
+      },
+      { prop: 'bottle-cap', paw: 'left', take: 2.8, release: 7.7, from: 'on', to: 'on' },
+    ],
+    open: [2.8, 7.7],
+    level: [
+      { at: 3.7, value: 1 },
+      { at: 3.85, value: 0.93 },
+      { at: 4.05, value: 0.93 },
+      { at: 4.25, value: 0.85 },
+      { at: 4.45, value: 0.85 },
+      { at: 4.65, value: 0.77 },
+    ],
+    lips: [3.85, 4.25, 4.6],
+    sounds: [
+      { at: 1.6, sound: 'pickUp' },
+      { at: 2.8, sound: 'latch' },
+      { at: 7.7, sound: 'latch' },
+      { at: 9.1, sound: 'putDown' },
+    ],
+  },
+  /* All of it, 3.4 to 6.2; the last drops shaken out to 7.5; looked into; the empty back at 11.05. */
+  'drink-bottle-greedy': {
+    props: [
+      {
+        prop: 'water-bottle',
+        paw: 'right',
+        take: 0.9,
+        release: 11.05,
+        presented: [
+          [1.75, 2.75],
+          [8.4, 10.05],
+        ],
+        tipped: [[3.3, 7.65]],
+      },
+      { prop: 'bottle-cap', paw: 'left', take: 2.3, release: 9.75, from: 'on', to: 'on' },
+    ],
+    open: [2.3, 9.75],
+    level: [
+      { at: 3.4, value: 1 },
+      { at: 3.7, value: 0.84 },
+      { at: 3.9, value: 0.84 },
+      { at: 4.2, value: 0.66 },
+      { at: 4.4, value: 0.66 },
+      { at: 4.7, value: 0.48 },
+      { at: 4.9, value: 0.48 },
+      { at: 5.2, value: 0.3 },
+      { at: 5.4, value: 0.3 },
+      { at: 5.7, value: 0.14 },
+      { at: 5.8, value: 0.14 },
+      { at: 6.2, value: 0 },
+    ],
+    lips: [3.7, 4.7, 5.7],
+    sounds: [
+      { at: 0.9, sound: 'pickUp' },
+      { at: 2.3, sound: 'latch' },
+      { at: 9.75, sound: 'latch' },
+      { at: 11.05, sound: 'putDown' },
+    ],
+  },
   /* A mug of tea: taken 0.9, blown on 2.5 to 4.1, sips at 5.0 and 7.2, down at 9.55. */
   'sip-mug': {
     props: [
@@ -277,8 +390,8 @@ export const HANDHELD_CUES: Readonly<Partial<Record<EverydayClip, ClipCues>>> = 
         /* Held out in front to be blown across: clear of every chest and chin. */
         presented: [[2.2, 4.5]],
         tipped: [
-          [4.7, 5.8],
-          [6.9, 8.3],
+          [5.0, 5.55],
+          [7.2, 8.05],
         ],
       },
     ],
@@ -288,6 +401,7 @@ export const HANDHELD_CUES: Readonly<Partial<Record<EverydayClip, ClipCues>>> = 
       { at: 7.4, value: 0.92 },
       { at: 8.0, value: 0.76 },
     ],
+    lips: [5.5, 8.0],
     /* Steam off it, leaning away under each breath (`blow`). */
     smoke: [
       { at: 0, value: 1 },
@@ -313,8 +427,8 @@ export const HANDHELD_CUES: Readonly<Partial<Record<EverydayClip, ClipCues>>> = 
         release: 9.9,
         presented: [[5.3, 7.8]],
         tipped: [
-          [2.05, 2.85],
-          [8.0, 9.0],
+          [2.35, 2.85],
+          [8.3, 8.8],
         ],
       },
     ],

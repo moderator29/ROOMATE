@@ -12,6 +12,7 @@
  */
 
 import { test, expect, type CDPSession, type Page } from '@playwright/test';
+import { answerAnyBeat } from './helpers/comedy.ts';
 import { where, type Where } from './helpers/walk.ts';
 
 const PROFILE = {
@@ -131,7 +132,9 @@ async function openFlat(page: Page): Promise<string[]> {
   await page.waitForFunction(() => (window.__roomatePerf?.x ?? 0) !== 0, undefined, {
     timeout: 120_000,
   });
-  await page.waitForTimeout(1500);
+  /* The opening scene holds the controls until it is answered (`helpers/comedy.ts`). */
+  await answerAnyBeat(page, 12_000);
+  await page.waitForTimeout(800);
   return errors;
 }
 

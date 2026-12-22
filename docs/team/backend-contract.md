@@ -161,7 +161,7 @@ A flat's room keeps one household: the rent jar, the rent day, the dirt and the 
 | off (today) | told, `dayDone` with `paid: false`; `state.household.live` is `false` | pays, as it does now                                        |
 | on          | pays when clean and present; `live` is `true`                         | refused with `unknown`                                      |
 
-`householdRoom.test.ts` holds both rows. The switch goes on when the client draws `state.household` and shows the bonus from `dayDone`, and stops stepping its own household in a shared flat.
+`householdRoom.test.ts` holds both rows. The device's own day watch (`apps/client/src/state/dayRecap.ts`) follows the same rule by reading the room through `net/household.ts`: with `live` true, or a bonus already paid that day by a room, it adds nothing to the device's purse (`tools/net/oneDayBonus.test.ts`). The switch goes on when the client draws `state.household` and shows the bonus from `dayDone`, and stops stepping its own household in a shared flat.
 
 **Not covered, and said plainly:**
 

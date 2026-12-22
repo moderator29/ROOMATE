@@ -431,11 +431,17 @@ const SWITCHES = {
   shared: SHARED,
   flatmates: process.env['ROOM_SERVER_FLATMATES'] === '1',
   devices: process.env['ROOM_SERVER_DEVICES'] === '1',
+  sendCoin: process.env['PURSE_SEND_COIN'] === '1',
 } as const;
 
 // `ROOM_SERVER_FLATMATES=1`: a flat's room simulates its flatmates, once, for everybody in it.
 // `ROOM_SERVER_DEVICES=1`: a flat's room keeps what each fan, AC and television is set to.
-setRoomSwitches({ flatmates: SWITCHES.flatmates, devices: SWITCHES.devices });
+// `PURSE_SEND_COIN=1`: a player may send Coin to another. Off: every send is refused.
+setRoomSwitches({
+  flatmates: SWITCHES.flatmates,
+  devices: SWITCHES.devices,
+  sendCoin: SWITCHES.sendCoin,
+});
 // The first room should not pay for the engine compiling the agents' code.
 if (SWITCHES.flatmates) warmFlatmates();
 

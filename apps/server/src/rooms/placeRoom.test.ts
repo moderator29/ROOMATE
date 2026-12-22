@@ -73,6 +73,9 @@ async function balance(playerId: string): Promise<number> {
   return (await purse.view(playerId)).balanceMinor;
 }
 
+/** What `PURSE_SEND_COIN` is, for the rooms of this file. */
+let sendCoinOn = true;
+
 /** The place room with a Supabase that answers from the table above. */
 class TestPlaceRoom extends PlaceRoom {
   protected override coinDesk(): CoinDesk {
@@ -81,6 +84,10 @@ class TestPlaceRoom extends PlaceRoom {
 
   protected override purse(): Purse {
     return purse;
+  }
+
+  protected override sendsCoin(): boolean {
+    return sendCoinOn;
   }
 }
 
@@ -327,6 +334,39 @@ describe('sending Coin to the raccoon in front of you', () => {
     expect(a.results[2]).toEqual({ ok: false, requestId: 'send-0002', code: 'too-soon' });
     expect(await balance(PURSE_B)).toBe(hadB + 700);
     expect(b.received).toHaveLength(1);
+    await a.room.leave();
+    await b.room.leave();
+  });
+
+  it('refuses every send while the server has it switched off, and writes nothing to either purse', async () => {
+    const a = await stepIn(SEED_DISTRICT, 'Jo', { accessToken: TOKEN_A });
+    const b = await stepIn(SEED_DISTRICT, 'Kit', {
+      pose: { x: 1, z: 0, facing: 0, speed: 0 },
+      accessToken: TOKEN_B,
+    });
+    await until(() => playersOf(a.room).get(b.room.sessionId)?.signedIn === true);
+    const before = [await purse.read(PURSE_A), await purse.read(PURSE_B)];
+    const send = (requestId: string, amountMinor: unknown): void => {
+      a.room.send(PRESENCE_MESSAGE.coinSend, { requestId, to: b.room.sessionId, amountMinor });
+    };
+    sendCoinOn = false;
+    try {
+      // A good send, one there is not the Coin for, and one that is not a send at all.
+      send('off-000001', 100);
+      send('off-000002', COIN_SEND.maxMinor * 10);
+      send('off-000003', 'all of it');
+      await until(() => a.results.length === 2);
+      await settle(200);
+    } finally {
+      sendCoinOn = true;
+    }
+    expect(a.results).toEqual([
+      { ok: false, requestId: 'off-000001', code: 'unavailable' },
+      { ok: false, requestId: 'off-000002', code: 'unavailable' },
+    ]);
+    expect(b.received).toEqual([]);
+    // The records themselves, versions and debts included: nothing was written.
+    expect([await purse.read(PURSE_A), await purse.read(PURSE_B)]).toEqual(before);
     await a.room.leave();
     await b.room.leave();
   });

@@ -1322,6 +1322,11 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     return roomSwitches().devices;
   }
 
+  /** Whether Coin may be sent from one player to another. A test says so for itself. */
+  protected sendsCoin(): boolean {
+    return roomSwitches().sendCoin;
+  }
+
   /** Whether this room simulates its flatmates. A test says so for itself. */
   protected runsFlatmates(): boolean {
     return roomSwitches().flatmates;
@@ -2407,11 +2412,22 @@ export class HouseRoom extends Room<{ state: HouseState }> {
    * (`Purse.give`). The amount the client named is the only number that
    * crosses, and it is checked against the balance inside that write. Both
    * must spend a purse that lasts: a visit's pocket money is not Coin.
+   *
+   * Off unless the server was started with `PURSE_SEND_COIN=1`.
    */
   async #sendCoin(
     client: Client,
     intent: { requestId: string; to: string; amountMinor: number },
   ): Promise<void> {
+    const refuse = (code: CoinRefusal): void => {
+      const result: CoinResult = { ok: false, requestId: intent.requestId, code };
+      client.send(PRESENCE_MESSAGE.coinResult, result);
+    };
+    // Before anything is looked up: a client that hides its button is not a rule.
+    if (!this.sendsCoin()) {
+      refuse('unavailable');
+      return;
+    }
     const fromId = client.sessionId;
     const answerKey = `${fromId}:${intent.requestId}`;
     const answered = this.#coinAnswers.get(answerKey);
@@ -2419,10 +2435,6 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       client.send(PRESENCE_MESSAGE.coinResult, answered);
       return;
     }
-    const refuse = (code: CoinRefusal): void => {
-      const result: CoinResult = { ok: false, requestId: intent.requestId, code };
-      client.send(PRESENCE_MESSAGE.coinResult, result);
-    };
 
     const giver = this.state.players.get(fromId);
     const taker = this.state.players.get(intent.to);

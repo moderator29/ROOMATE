@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Client } from '@colyseus/sdk';
 import { PURSE } from '@roomate/content';
-import { PURSE_ROUTES, purseGuestSchema } from '@roomate/shared';
+import { PRESENCE_MESSAGE, PURSE_ROUTES, purseGuestSchema } from '@roomate/shared';
 import { freePort } from './rooms/freePort.js';
 
 const SERVER_DIR = fileURLToPath(new URL('..', import.meta.url));
@@ -77,6 +77,7 @@ describe('a server started with nothing set', () => {
         shared: false,
         flatmates: false,
         devices: false,
+        sendCoin: false,
       },
     });
   });
@@ -146,6 +147,16 @@ describe('a server started with nothing set', () => {
     expect(seen()?.live).toBe(false);
     expect(seen()?.saved).toBe(false);
     expect(seen()?.members.length).toBe(0);
+    // PURSE_SEND_COIN off: a send is refused before the room asks who it is for.
+    const answers: unknown[] = [];
+    room.onMessage(PRESENCE_MESSAGE.coinResult, (answer: unknown) => answers.push(answer));
+    room.send(PRESENCE_MESSAGE.coinSend, {
+      requestId: 'defaults-send-1',
+      to: 'nobody-here',
+      amountMinor: 100,
+    });
+    await until('the send is answered', () => answers.length === 1);
+    expect(answers[0]).toEqual({ ok: false, requestId: 'defaults-send-1', code: 'unavailable' });
     // ROOM_SERVER_FLATMATES off: the room runs no flatmates; each device runs its own.
     const state = room.state as {
       flatmatesLive?: boolean;

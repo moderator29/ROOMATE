@@ -118,7 +118,7 @@ export type CoinSendIntent = z.infer<typeof coinSendIntentSchema>;
 
 /** Why a send did not happen, as a code the client turns into words. */
 export const COIN_REFUSALS = [
-  /** The server has no Supabase project to move real Coin through. */
+  /** Sending Coin is switched off on this server (`PURSE_SEND_COIN`). */
   'unavailable',
   /** One of the two is not signed in, so there is no wallet to move between. */
   'sign-in',

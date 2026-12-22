@@ -4401,3 +4401,9 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **Budgets kept.** `crowdNear` stays 8; the HUD covers at most 35 percent upright and 55 sideways; a media street shot may hold the render lock six minutes.
 - **Disk.** New worktrees are sparse (no `docs/screens`, no `docs/refs`); finished, clean, pushed worktrees are removed; no frame dumps are committed.
 - **Still the founder's alone:** pushing to `main`, any deploy or preview, spending money or credits, the game server's host, a new logo, which Rider picture is right, the Boss's chain.
+
+## 22 December 2026: who pays a day, sending Coin, and the jacket's slot (lane `backend`)
+
+- **One side pays a day's bonus.** The device's day watch added `PURSE.dayBonus` to the browser's purse on every clean day, whatever the server did. With `PURSE_SERVER_HOUSEHOLD=1` the room also paid the server's purse, so one day paid 60 Coin twice, into two purses (measured by `tools/net/oneDayBonus.test.ts`: 6,000 minor units in each). The switch is off today, so no player was paid twice. Now the device stands down in a room whose household is live, and on a day a room has already paid for; its recap shows what the server paid. A device with no room, or in a room that keeps notes only, pays as before.
+- **Sending Coin between players is off unless the server says `PURSE_SEND_COIN=1`.** The refusal (`unavailable`) comes before a purse is read. The client's button has its own switch, `VITE_SEND_COIN`; hiding a button is not a rule. Priced gifts inside a flat also move Coin, with a daily limit, and are left as they are: a separate feature nobody has asked to stop.
+- **`outer` is a slot on the wire before the catalogue has it,** so a jacket over a shirt can be claimed, worn and saved the day commerce adds the slot. The wire may be ahead of content by `outer` and by nothing else, which a test holds.

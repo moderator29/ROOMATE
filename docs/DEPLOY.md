@@ -497,3 +497,5 @@ The game server connects as a database role of its own that can do exactly this:
 To take it back: remove `PURSE_DATABASE_URL` (purses fall back to `PURSE_DIR` or memory; balances written to Postgres stay there), then `drop role roomate_game_server;`.
 
 **Also the founder's, when the client is ready:** `PURSE_CLAIM_OPEN=1` switches on the one-time claim of a browser's old save. Leave it unset until the lead says the client sends the whole save.
+
+**Sending Coin between players is off** unless the game server has `PURSE_SEND_COIN=1`. Unset, or anything but `1`: every send is refused (`unavailable`) before a purse is read. The button is the client's own switch, `VITE_SEND_COIN`, set on Vercel at build time. Turn the server on first, then the client; turn the client off first, then the server. `/health` shows it under `switches.sendCoin`. Priced gifts inside a flat are a separate feature with their own daily limit and are not touched by it.

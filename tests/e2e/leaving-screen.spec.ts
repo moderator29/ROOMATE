@@ -104,3 +104,60 @@ for (const [from, to] of [
     expect(errors).toEqual([]);
   });
 }
+
+/**
+ * The day in the store trails the running game by up to an eighth of a
+ * second. A second copy of the flat, mounted as the first one went, started
+ * from the store and saved over the real last moment.
+ */
+test('leaving play never saves an older day over a newer one', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone-upright', 'A rule, checked once.');
+  test.setTimeout(170_000);
+  const profile = {
+    name: 'Maple',
+    characterId: 'boss',
+    personality: 'chill',
+    created: true,
+    coinsMinor: 32_000,
+    level: 1,
+    xp: 0,
+    settings: { muted: true, quality: 'low', reducedMotion: false },
+    welcome: { done: [], skipped: true },
+    coached: true,
+  };
+  await page.addInitScript(`
+    window.localStorage.setItem('roomate.profile.v2', ${JSON.stringify(JSON.stringify(profile))});
+    window.__days = [];
+    const put = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === 'roomate.flat.v1') {
+        const { clock } = JSON.parse(value);
+        window.__days.push(clock.day * 1440 + clock.minuteOfDay);
+      }
+      return put.call(this, key, value);
+    };
+  `);
+  await page.clock.install();
+  await page.goto('/#play');
+  await expect(page.getByTestId('clock-pill')).toBeVisible({ timeout: 120_000 });
+  await page.clock.pauseAt(new Date(Date.now() + 3_600_000));
+
+  /* A roommate's opening bit holds the flat's clock while it is read: sit it out. */
+  await page.clock.fastForward(60_000);
+  await page.clock.runFor(50);
+  /* One long frame, so the store is written on it; five short ones after, and it is behind. */
+  await page.clock.fastForward(1_000);
+  await page.clock.runFor(80);
+  const before = await page.evaluate<number>('window.__days.length');
+  await page.evaluate(`location.hash = '#/home'`);
+  await expect(page.locator('[data-page="going"]')).toHaveCount(1);
+  await page.clock.runFor(1_000);
+  await expect(page.locator('[data-page]')).toHaveCount(1);
+
+  const days = await page.evaluate<number[]>('window.__days');
+  expect(days.length, 'the flat saved as he left').toBeGreaterThan(before);
+  expect(days.at(-1), 'the day was running').toBeGreaterThan(days[0] ?? 0);
+  expect(days, 'an older day was saved over a newer one').toEqual(
+    [...days].sort((a, b) => a - b),
+  );
+});

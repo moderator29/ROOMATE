@@ -1818,7 +1818,15 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       frame = requestAnimationFrame(loop);
     },
     stop: () => {
-      if (running) save();
+      if (running) {
+        /*
+         * The flat is rebuilt from the store when he comes back, and the
+         * store trails the game by up to one push: a meal finished in that
+         * gap was eaten and then had never happened.
+         */
+        push();
+        save();
+      }
       running = false;
       delete window.__roomateQuestMoment;
       useComedy.getState().setAnswerer('solo', null);

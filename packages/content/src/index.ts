@@ -165,6 +165,7 @@ export * from './social/duets.js';
 export * from './clips/keys.js';
 export * from './clips/knock.js';
 export * from './clips/seatBody.js';
+export * from './clips/stageRoom.js';
 export * from './clips/chores.js';
 export * from './clips/handTools.js';
 export * from './clips/bodyWork.js';

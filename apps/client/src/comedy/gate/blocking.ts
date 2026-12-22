@@ -14,6 +14,7 @@
  */
 
 import {
+  headRoom,
   BEAT_CLIP,
   BEAT_EXPRESSION,
   CAMERA,
@@ -36,6 +37,7 @@ import {
   type StageDirection,
   type StageMark,
 } from '@roomate/content';
+import { keepApart, stepAside, type ApartPlan } from '@roomate/sim';
 
 /** How long a turn on the spot takes. */
 const TURN_MS = 380;
@@ -145,6 +147,8 @@ export interface Blocking {
   readonly props: readonly PropSpan[];
   readonly stings: readonly { readonly at: number; readonly sting: ComedySting }[];
   readonly catches: readonly Timed<string>[];
+  /** Who steps aside for whom, so nobody is inside anybody (`keepApart`). */
+  readonly apart: ApartPlan;
 }
 
 export interface ActorPose {
@@ -575,9 +579,11 @@ export function blockScene(
     props.push({ ...shown, to: Infinity });
     open.delete(key);
   }
+  const actors = [...tracks.values()];
   return {
     endMs,
-    actors: [...tracks.values()],
+    actors,
+    apart: apartIn(actors, endMs),
     bubbles: bubbles.map((b) => {
       /* A speaker's next line takes the bubble over: no two from one mouth. */
       const next = bubbles.find((o) => o.who === b.who && o.from > b.from);
@@ -665,9 +671,32 @@ function actorAt(track: ActorTrack, t: number): ActorPose {
   };
 }
 
+/** Tipped this far a body is on the floor, and stays where it fell, radians. */
+const FALLEN = 0.5;
+
+function apartIn(tracks: readonly ActorTrack[], endMs: number): ApartPlan {
+  return keepApart(0, endMs / 1000, (t) =>
+    tracks
+      .map((track) => actorAt(track, t * 1000))
+      .filter((actor) => actor.onStage)
+      .map(({ id, character, x, z, facing, clip, pitch, roll }) => ({
+        id,
+        x,
+        z,
+        facing,
+        head: headRoom(character, clip, false),
+        held: Math.hypot(pitch, roll) > FALLEN,
+      })),
+  );
+}
+
 /** Everything on stage at `t` milliseconds into the scene. */
 export function poseAt(blocking: Blocking, t: number): StagePose {
-  const actors = blocking.actors.map((track) => actorAt(track, t));
+  const actors = blocking.actors.map((track) => {
+    const actor = actorAt(track, t);
+    const aside = stepAside(blocking.apart, track.id, t / 1000);
+    return { ...actor, x: actor.x + aside.x, z: actor.z + aside.z };
+  });
   const caught = latest(blocking.catches, t)?.value ?? null;
   const on = actors.filter((a) => a.onStage);
   const held = caught === null ? undefined : on.find((a) => a.id === caught);

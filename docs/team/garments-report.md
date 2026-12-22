@@ -33,6 +33,35 @@ How to run it: `tools/garments/README.md`. Pictures: `docs/screens/t22-garments/
 | Tail                                 | Leaves the seat cleanly                                                           | The tail runs on into the open, so it is never hidden                       | None needed standing; sitting to be shown                                                                                          |
 | A round, long-furred body (the Boss) | Fur stands out through the suit everywhere (`03-preview-suit-on-boss-breaks.jpg`) | The suit is the Banker's girth and is never widened                         | Needs a ruling: a second, wider cut of each garment made by the tool, or the Boss does not wear slim cuts                          |
 
+## For bodies: how a lifted garment is loaded
+
+`LiftedGarment.tsx` loads the file with `useGLTF`, reads the cloth's positions,
+normals, joints and weights from its one skinned mesh (named `garment-<item id>`),
+carries the positions to the wearer in `fitFor` and builds a new geometry whose
+`skinIndex` is renumbered to the wearer's joints and whose `skinWeight` is the
+source raccoon's, unchanged. It is bound to the wearer's own skeleton
+(`mesh.bind(body.skeleton, body.bindMatrix)`). A mend of weights belongs in
+`fit()` in that file, on `skinIndex` and `skinWeight` before the geometry is
+made, or on the mesh by name afterwards. The collar is the part that needs it.
+
+## For motion: shoes a model wears as part of its mesh
+
+- **Can the tool mark them? Yes.** The same colour-and-joint cut marks the
+  Student's trainers: 1,304 triangles on the foot and shin joints
+  (`x-shoes-marked-then-hidden-student.jpg`, top). The game can skip them with a
+  second index over the same vertices, exactly as it skips a body under cloth.
+- **What is underneath: a hole.** The models are one surface; a shoe is the
+  surface, with no foot inside it. Skipped, the trouser leg ends in nothing
+  (same picture, bottom). It is not patched here.
+- **What would fill it:** bare feet lifted from a barefoot raccoon (the Boss,
+  Cook, Server, Shopkeeper and Caretaker have them) by this same tool, fitted
+  at the ankle and tinted to the wearer's fur. Not built yet.
+- **Who wears shoes in the mesh:** Bill-Payer, Freeloader (sandals), Crypto
+  Degen (slides), Night Owl (slippers), Gym Bro, Rider, Meter Reader, Nurse,
+  Student, Influencer, Musician, Tech Bro, Banker. Barefoot: Boss, Shopkeeper,
+  Cook, Server, Caretaker. Read off the cast picture; each to be confirmed by
+  its own cut.
+
 ## Which of the 103 inventory items this method can make
 
 A first list from the cast picture; each is confirmed only when lifted and seen.

@@ -49,6 +49,8 @@ export interface StillProps {
   /** The first picture of a page: asked for at once. */
   readonly first?: boolean | undefined;
   readonly style?: CSSProperties | undefined;
+  /** Shown while the picture itself has not been taken. */
+  readonly spare?: string | undefined;
 }
 
 export function Still({
@@ -59,10 +61,18 @@ export function Still({
   className,
   first = false,
   style,
+  spare,
 }: StillProps): React.JSX.Element {
   const { width, height, widths, blur } = ALBUM[id];
   /* Named but not taken yet: the frame stays, plain. */
-  if (widths.length === 0) return <span className={styles.frame} />;
+  if (widths.length === 0)
+    return (
+      <span className={styles.frame}>
+        {spare === undefined ? null : (
+          <img src={spare} alt={alt} className={cx(styles.picture, className)} loading="lazy" />
+        )}
+      </span>
+    );
   return (
     <picture className={styles.frame}>
       {tall === undefined ? null : (

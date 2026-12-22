@@ -23,6 +23,7 @@ import { SHEET, pinAt } from '../world/mapPlan.ts';
 import { SectionHead } from './SectionHead.tsx';
 import { StatusBadge } from './StatusBadge.tsx';
 import shared from './sections.module.css';
+import screen from './screen.module.css';
 import styles from './world.module.css';
 
 /** The most pixels the painted city may take, so a phone's memory is safe. */
@@ -163,57 +164,64 @@ export function WorldExplorer(): React.JSX.Element {
       className={cx(shared.section, shared.noon, styles.world)}
       aria-labelledby="world-title"
     >
-      <div className={shared.inner}>
-        <SectionHead id="world-title" title={WORLD.title} lede={WORLD.lede} />
-      </div>
+      <div className={cx(screen.screen, styles.first)} data-scene="">
+        <div className={styles.across}>
+          <SectionHead
+            id="world-title"
+            title={WORLD.title}
+            lede={WORLD.lede}
+            className={screen.head}
+          />
+        </div>
 
-      <div ref={near} className={styles.stage}>
-        <div
-          ref={view}
-          className={styles.view}
-          role="group"
-          aria-label={WORLD.mapLabel}
-          onPointerDown={down}
-          onPointerMove={drift}
-          onPointerUp={up}
-          onPointerCancel={up}
-        >
-          <div ref={sheet} className={styles.sheet}>
-            <canvas
-              ref={canvas}
-              className={cx(styles.city, seen && styles.cityOn)}
-              aria-hidden="true"
-            />
-            <ul className={styles.pins}>
-              {WORLD.places.map((spot, index) => {
-                const pin = pinAt(spot.plot);
-                return (
-                  <li
-                    key={spot.id}
-                    className={cx(styles.pin, index === chosen && styles.pinOn)}
-                    style={vars({
-                      '--x': `${String(pin.x * 100)}%`,
-                      '--y': `${String(pin.y * 100)}%`,
-                    })}
-                  >
-                    <button
-                      type="button"
-                      className={styles.name}
-                      aria-pressed={index === chosen}
-                      onClick={() => {
-                        show(index);
-                      }}
+        <div ref={near} className={styles.stage}>
+          <div
+            ref={view}
+            className={styles.view}
+            role="group"
+            aria-label={WORLD.mapLabel}
+            onPointerDown={down}
+            onPointerMove={drift}
+            onPointerUp={up}
+            onPointerCancel={up}
+          >
+            <div ref={sheet} className={styles.sheet}>
+              <canvas
+                ref={canvas}
+                className={cx(styles.city, seen && styles.cityOn)}
+                aria-hidden="true"
+              />
+              <ul className={styles.pins}>
+                {WORLD.places.map((spot, index) => {
+                  const pin = pinAt(spot.plot);
+                  return (
+                    <li
+                      key={spot.id}
+                      className={cx(styles.pin, index === chosen && styles.pinOn)}
+                      style={vars({
+                        '--x': `${String(pin.x * 100)}%`,
+                        '--y': `${String(pin.y * 100)}%`,
+                      })}
                     >
-                      <StatusBadge status={spot.status} label={spot.name} />
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
+                      <button
+                        type="button"
+                        className={styles.name}
+                        aria-pressed={index === chosen}
+                        onClick={() => {
+                          show(index);
+                        }}
+                      >
+                        <StatusBadge status={spot.status} label={spot.name} />
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
           </div>
         </div>
-        <p className={styles.key}>{WORLD.key}</p>
       </div>
+      <p className={styles.key}>{WORLD.key}</p>
 
       <div className={styles.strip}>
         <ol ref={rail} className={styles.rail} onScroll={read} aria-label={WORLD.pick}>

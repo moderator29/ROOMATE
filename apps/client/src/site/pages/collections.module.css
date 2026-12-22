@@ -240,7 +240,7 @@
   height: 56px;
   border-radius: 50%;
   background: var(--site-ink);
-  color: var(--site-text);
+  color: var(--site-snow);
 }
 
 .media figcaption {

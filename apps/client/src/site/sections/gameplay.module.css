@@ -1,16 +1,18 @@
 /* A strip of film, edge to edge: no frame, no panel, square to the screen's sides. */
 
 .reel {
-  --frame: min(84vw, 1080px);
+  /* As wide as leaves the whole frame, its words and its keys in one screen. */
+  --frame: min(84vw, calc((100svh - var(--site-dock) - 420px) * 16 / 9), 1280px);
 
   overflow: clip;
+  padding-top: 0;
   padding-right: 0;
   padding-left: 0;
 }
 
-.reel > :first-child {
-  padding: 0 max(var(--site-gutter), env(safe-area-inset-right, 0px)) 0
-    max(var(--site-gutter), env(safe-area-inset-left, 0px));
+.across {
+  padding-right: max(var(--site-gutter), env(safe-area-inset-right, 0px));
+  padding-left: max(var(--site-gutter), env(safe-area-inset-left, 0px));
 }
 
 .strip {
@@ -45,20 +47,24 @@
   object-position: var(--at) 50%;
 }
 
-.words {
-  display: grid;
-  gap: 4px 48px;
-  padding: 20px 4px 0;
-  opacity: 0;
-  transform: translateY(12px);
-  transition:
-    opacity var(--motion-smooth) var(--ease-smooth),
-    transform var(--motion-smooth) var(--ease-enter);
+.plate {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 14px;
 }
 
-.middle .words {
-  opacity: 1;
-  transform: none;
+.words {
+  min-width: 0;
+  animation: change var(--motion-smooth) var(--ease-enter);
+}
+
+@keyframes change {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
 }
 
 .words h3 {
@@ -71,17 +77,17 @@
 
 .words p {
   max-width: 40ch;
-  margin: 0;
+  min-height: 2.7em;
+  margin: 4px 0 0;
   color: var(--site-text-soft);
-  font-size: var(--site-t-lede);
-  line-height: 1.45;
+  font-size: var(--site-t-body);
+  line-height: 1.35;
 }
 
 .keys {
   display: flex;
-  justify-content: center;
+  flex: none;
   gap: 12px;
-  margin-top: 28px;
 }
 
 .keys button {
@@ -92,7 +98,7 @@
   border: 0;
   border-radius: 50%;
   background: var(--site-ink);
-  color: var(--site-text);
+  color: var(--site-snow);
   cursor: pointer;
   transition: opacity var(--motion-state) var(--ease-smooth);
 }
@@ -102,26 +108,30 @@
   cursor: default;
 }
 
-@media (min-width: 760px) {
-  .words {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
 /* Upright, each frame is taller than it is wide, framed on its own subject. */
 @media (max-aspect-ratio: 1/1) {
   .frame video {
     aspect-ratio: 4 / 5;
+  }
+
+  .reel {
+    --frame: min(84vw, calc((100svh - var(--site-dock) - 440px) * 4 / 5));
   }
 }
 
 /* A phone on its side: the whole frame has to fit the height. */
 @media (max-height: 560px) {
   .reel {
-    --frame: min(84vw, calc(72vh * 16 / 9));
+    --frame: min(84vw, calc((100svh - var(--site-dock) - 100px) * 16 / 9));
   }
 }
 
 .step {
   composes: press from '../keys.module.css';
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .words {
+    animation: none;
+  }
 }

@@ -25,6 +25,7 @@ import { lessMotion } from '../day/useScene.ts';
 import { useInView } from '../useInView.ts';
 import { SectionHead } from './SectionHead.tsx';
 import shared from './sections.module.css';
+import screen from './screen.module.css';
 import styles from './characters.module.css';
 
 /** Who is at the front to begin with: one with company on both sides. */
@@ -95,95 +96,118 @@ export function Characters(): React.JSX.Element {
       className={cx(shared.section, shared.snow, styles.cast)}
       aria-labelledby="characters-title"
     >
-      <div className={shared.inner}>
-        <SectionHead id="characters-title" title={CHARACTERS.title} lede={CHARACTERS.lede} />
-      </div>
+      <div className={screen.screen} data-scene="">
+        <div className={styles.across}>
+          <SectionHead
+            id="characters-title"
+            title={CHARACTERS.title}
+            lede={CHARACTERS.lede}
+            className={screen.head}
+          />
+        </div>
 
-      <div ref={stage} className={cx(styles.stage, seen && styles.stageOn)}>
-        <p
-          key={chosen.id}
-          className={styles.name}
-          style={vars({ '--letters': String(bare.length) })}
-          aria-hidden="true"
-        >
-          {bare}
-        </p>
-        <ol
-          ref={queue}
-          className={styles.queue}
-          onScroll={read}
-          aria-label={CHARACTERS.queue}
-          tabIndex={0}
-          onKeyDown={(event) => {
-            const way = event.key.endsWith('Right') ? 1 : event.key.endsWith('Left') ? -1 : 0;
-            if (way === 0) return;
-            event.preventDefault();
-            call(front + way);
-          }}
-        >
-          {cast.map((one, index) => {
-            const act = ACTS[one.id];
-            const isFront = index === front;
-            const isPoked = isFront && poked === one.id;
-            return (
-              <li key={one.id} className={cx(styles.spot, isFront && styles.front)}>
-                <button
-                  type="button"
-                  className={cx(styles.body, isPoked && styles.poked)}
-                  data-move={act.move}
-                  tabIndex={isFront ? 0 : -1}
-                  aria-label={isFront ? `${CHARACTERS.poke} ${one.name}` : one.name}
-                  onClick={() => {
-                    if (isFront) setPoked(isPoked ? null : one.id);
-                    else call(index);
-                  }}
-                >
-                  <span className={styles.pose}>
-                    <Still id={act.still} alt="" sizes={SIZES} className={styles.cut} />
-                  </span>
-                  {isFront ? (
-                    <span className={cx(styles.pose, styles.second)}>
-                      <Still id={act.poked} alt="" sizes={SIZES} className={styles.cut} />
+        <div ref={stage} className={cx(styles.stage, seen && styles.stageOn)}>
+          <p
+            key={chosen.id}
+            className={styles.name}
+            style={vars({ '--letters': String(bare.length) })}
+            aria-hidden="true"
+          >
+            {bare}
+          </p>
+          <ol
+            ref={queue}
+            className={styles.queue}
+            onScroll={read}
+            aria-label={CHARACTERS.queue}
+            tabIndex={0}
+            onKeyDown={(event) => {
+              const way = event.key.endsWith('Right') ? 1 : event.key.endsWith('Left') ? -1 : 0;
+              if (way === 0) return;
+              event.preventDefault();
+              call(front + way);
+            }}
+          >
+            {cast.map((one, index) => {
+              const act = ACTS[one.id];
+              const isFront = index === front;
+              const isPoked = isFront && poked === one.id;
+              return (
+                <li key={one.id} className={cx(styles.spot, isFront && styles.front)}>
+                  <button
+                    type="button"
+                    className={cx(styles.body, isPoked && styles.poked)}
+                    data-move={act.move}
+                    tabIndex={isFront ? 0 : -1}
+                    aria-label={isFront ? `${CHARACTERS.poke} ${one.name}` : one.name}
+                    onClick={() => {
+                      if (isFront) setPoked(isPoked ? null : one.id);
+                      else call(index);
+                    }}
+                  >
+                    <span className={styles.pose}>
+                      <Still
+                        id={act.still}
+                        spare={one.body}
+                        alt=""
+                        sizes={SIZES}
+                        className={styles.cut}
+                      />
                     </span>
+                    {isFront ? (
+                      <span className={cx(styles.pose, styles.second)}>
+                        <Still
+                          id={act.poked}
+                          spare={one.body}
+                          alt=""
+                          sizes={SIZES}
+                          className={styles.cut}
+                        />
+                      </span>
+                    ) : null}
+                  </button>
+                  {isPoked && one.greeting !== null ? (
+                    <p className={styles.says}>{one.greeting}</p>
                   ) : null}
-                </button>
-                {isPoked && one.greeting !== null ? (
-                  <p className={styles.says}>{one.greeting}</p>
-                ) : null}
-              </li>
-            );
-          })}
-        </ol>
-        <div className={styles.steps}>
-          <button
-            type="button"
-            className={styles.step}
-            aria-label={CHARACTERS.previous}
-            disabled={front === 0}
-            onClick={() => {
-              call(front - 1);
-            }}
-          >
-            <ChevronLeft size={22} />
-          </button>
-          <button
-            type="button"
-            className={styles.step}
-            aria-label={CHARACTERS.next}
-            disabled={front === cast.length - 1}
-            onClick={() => {
-              call(front + 1);
-            }}
-          >
-            <ChevronRight size={22} />
-          </button>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+        <div className={cx(styles.across, styles.plate)}>
+          <div aria-live="polite">
+            <h3 className={styles.who}>{chosen.name}</h3>
+            <p className={styles.tagline}>{chosen.tagline}</p>
+          </div>
+          <div className={styles.steps}>
+            <button
+              type="button"
+              className={styles.step}
+              aria-label={CHARACTERS.previous}
+              disabled={front === 0}
+              onClick={() => {
+                call(front - 1);
+              }}
+            >
+              <ChevronLeft size={22} />
+            </button>
+            <button
+              type="button"
+              className={styles.step}
+              aria-label={CHARACTERS.next}
+              disabled={front === cast.length - 1}
+              onClick={() => {
+                call(front + 1);
+              }}
+            >
+              <ChevronRight size={22} />
+            </button>
+          </div>
         </div>
       </div>
 
-      <div className={cx(shared.inner, styles.about)} aria-live="polite">
+      <div className={cx(shared.inner, styles.about)}>
         <div>
-          <h3 className={styles.who}>{chosen.name}</h3>
-          <p className={styles.tagline}>{chosen.tagline}</p>
           <p className={styles.where}>
             {chosen.flatmate ? CHARACTERS.flatmate : CHARACTERS.inCity}
             {chosen.playable ? `. ${CHARACTERS.playable}.` : '.'}

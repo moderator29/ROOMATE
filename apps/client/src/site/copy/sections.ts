@@ -176,7 +176,7 @@ export interface TraitDef {
 }
 
 export const CHARACTERS = {
-  title: 'These are your flatmates. Sorry.',
+  title: 'These are your flatmates. Also sorry.',
   lede: 'Push the queue along. They will not like it.',
   queue: 'The raccoons, in a queue. Drag it, or use the arrows.',
   previous: 'Previous raccoon',
@@ -209,7 +209,7 @@ export interface Clip {
 
 export const GAMEPLAY = {
   title: 'Nobody told them they were being filmed.',
-  lede: 'The game, running. No trailer tricks.',
+  lede: 'Scenes from the game, staged for the camera. Everybody overacted.',
   reel: 'Clips from the game. Swipe or use the arrows.',
   previous: 'Previous clip',
   next: 'Next clip',
@@ -217,16 +217,16 @@ export const GAMEPLAY = {
   play: 'Play the clips',
   clips: [
     {
+      id: 'gate',
+      title: 'Gate one',
+      line: 'It was his protein bar. It was in your pocket.',
+      at: '42%',
+    },
+    {
       id: 'kiosk',
       title: 'The Salty Gull',
       line: 'Three stools, one ice cream, no change.',
       at: '52%',
-    },
-    {
-      id: 'flat',
-      title: 'House meeting',
-      line: 'Nobody called it. Everybody came.',
-      at: '72%',
     },
     {
       id: 'check-in',
@@ -235,10 +235,10 @@ export const GAMEPLAY = {
       at: '36%',
     },
     {
-      id: 'gate',
-      title: 'Gate one',
-      line: 'It was his protein bar. It was in your pocket.',
-      at: '42%',
+      id: 'flat',
+      title: 'House meeting',
+      line: 'Nobody called it. Everybody came.',
+      at: '72%',
     },
     {
       id: 'take-off',

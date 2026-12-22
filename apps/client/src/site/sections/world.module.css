@@ -4,15 +4,17 @@
  */
 
 .world {
-  /* The model's width: all of it on a desk, a stretch of it to push about on a phone. */
-  --sheet: max(104vw, 900px);
+  /* The model's width: as large as one screen holds under the title. On a phone
+     that is wider than the screen, a stretch of it to push about. */
+  --sheet: clamp(560px, calc((100svh - var(--site-dock) - 230px) / 0.635), 1200px);
 
   overflow: clip;
+  padding-top: 0;
   padding-right: 0;
   padding-left: 0;
 }
 
-.world > :first-child {
+.across {
   padding: 0 max(var(--site-gutter), env(safe-area-inset-right, 0px)) 0
     max(var(--site-gutter), env(safe-area-inset-left, 0px));
 }
@@ -23,14 +25,34 @@
 
 /* Room for it to stand beside the title rather than under it. */
 @media (min-width: 1000px) {
-  .stage {
-    margin-top: -15vw;
+  .world {
+    --sheet: min(100vw, calc((100svh - var(--site-dock) - 96px) / 0.635));
   }
 
-  .world > :first-child {
+  .first {
     position: relative;
+    justify-content: flex-end;
+  }
+
+  .stage {
+    width: var(--sheet);
+    margin-left: auto;
+  }
+
+  .across {
+    position: absolute;
     z-index: 1;
+    top: clamp(64px, 9svh, 104px);
+    left: 0;
     pointer-events: none;
+  }
+
+  .across h2 {
+    max-width: 8ch;
+  }
+
+  .across p {
+    max-width: 26ch;
   }
 }
 
@@ -95,7 +117,7 @@
   padding: 0 14px;
   border: 0;
   border-radius: 10px;
-  background: var(--site-text);
+  background: var(--site-snow);
   box-shadow: 0 1px 0 var(--site-snow-shade);
   color: var(--site-ink);
   cursor: pointer;
@@ -129,7 +151,7 @@
 .pinOn button,
 .pinOn button:hover {
   background: var(--site-ink);
-  color: var(--site-text);
+  color: var(--site-snow);
 }
 
 .key {
@@ -262,7 +284,7 @@
     border: 0;
     border-radius: 50%;
     background: var(--site-ink);
-    color: var(--site-text);
+    color: var(--site-snow);
     cursor: pointer;
     transition: opacity var(--motion-state) var(--ease-smooth);
   }
@@ -279,11 +301,28 @@
     justify-content: center;
     width: 44px;
     padding: 0;
+    background: none;
+    box-shadow: none;
+    transform: translate(-50%, -50%);
+  }
+
+  /* No name and no pole: a dot in the snow, with a finger's room round it. */
+  .pin:not(.pinOn) button::after {
+    display: none;
   }
 
   .pin:not(.pinOn) button > span {
     gap: 0;
     font-size: 0;
+  }
+
+  .pin:not(.pinOn) button > span::before {
+    width: 16px;
+    height: 16px;
+    border: 3px solid var(--site-ink);
+    border-radius: 50%;
+    background: var(--site-gold);
+    opacity: 1;
   }
 }
 

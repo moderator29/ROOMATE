@@ -35,6 +35,8 @@ import { CatAndWool } from './CatAndWool.tsx';
 import { HearthFire } from './HearthFire.tsx';
 import { lightHour } from '../../world/winter/light.ts';
 import { HobLife } from './HobLife.tsx';
+import { HomeStage } from './HomeStage.tsx';
+import { stageOf } from './homeStage.ts';
 import { HomeGlows } from './HomeGlows.tsx';
 import { HomeLamps } from './HomeLamps.tsx';
 import { ObjectShades } from './ObjectShades.tsx';
@@ -148,6 +150,13 @@ export function HomeInterior({
   const built = useRef(new Set<string>());
   for (const id of inView) built.current.add(id);
   const room = home.rooms.find((r) => r.id === here) ?? home.rooms[0];
+  const stage = useMemo(
+    () =>
+      room === undefined || !shell.stage.rooms.includes(room.id)
+        ? null
+        : stageOf(home, shell, room),
+    [home, shell, room],
+  );
   /* A wall of his own room that the lens stands inside of is never in the way. */
   useEffect(() => {
     if (room === undefined) return undefined;
@@ -160,6 +169,9 @@ export function HomeInterior({
     <>
       {room === undefined ? null : <HomeLamps shell={shell} room={room} hour={hour} />}
       <StreetOutlook hour={hour} west={here === 'loft-yours'} />
+      {stage === null ? null : (
+        <HomeStage room={stage.room} seesOut={stage.seesOut} colour={shell.stage.colour} />
+      )}
       <BodyShades />
       {shell.cat === undefined ? null : (
         <Suspense fallback={null}>
@@ -198,7 +210,11 @@ export function HomeInterior({
   );
 }
 
-/** The street's side of the outer walls: what keeps the daylight out except through the glass. */
+/**
+ * The street's side of the outer walls: what keeps the daylight out except
+ * through the glass. Nobody is ever out there to see it; what shows is the
+ * thickness of a wall that ends, so it is the stage's own dark.
+ */
 function Outside({
   faces,
   objects,
@@ -216,7 +232,7 @@ function Outside({
     const heights = { ...heightsOf(shell), full };
     return faces
       .filter((face) => face.room === null)
-      .flatMap((face) => faceParts({ ...face, treatment: 'old-brick' }, objects, heights));
+      .flatMap((face) => faceParts({ ...face, treatment: 'cut-edge' }, objects, heights));
   }, [faces, objects, rooms, shell]);
   return <Scenery objects={[]} structure={NOTHING} walls={parts} closed still />;
 }

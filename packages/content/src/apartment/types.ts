@@ -52,7 +52,7 @@ export type FloorSurface =
   'oak' | 'oak-wide' | 'checks' | 'walnut' | 'porcelain' | 'terrazzo' | 'concrete' | 'vinyl';
 
 /** The wall treatments: `interior/treatments.ts` says how each is drawn. */
-export type WallTreatmentId = 'plaster' | 'old-brick' | 'forest-paint';
+export type WallTreatmentId = 'plaster' | 'old-brick' | 'forest-paint' | 'cut-edge';
 
 /** The interior kit's styles: `interior/styles.ts`. */
 export type InteriorStyleId = 'modern-home' | 'clinical';

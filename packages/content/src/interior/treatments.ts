@@ -33,6 +33,8 @@ export const WALL_TREATMENTS: Readonly<Record<WallTreatmentId, WallTreatment>> =
   },
   /** The mill's own brick, cleaned and left: a little of the red taken out. */
   'old-brick': { surface: 'old-brick', colour: '#cfc6a8', lining: '#2b2a29' },
+  /** The outside of a home seen only from inside it: where a wall is cut, its thickness. */
+  'cut-edge': { surface: 'solid', colour: '#0c0a09', lining: '#0c0a09' },
   'forest-paint': {
     surface: 'plaster',
     colour: '#4c6152',

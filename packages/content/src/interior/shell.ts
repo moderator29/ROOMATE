@@ -54,6 +54,18 @@ export interface HomeShell {
   /** Floor to ceiling, in metres, for this home alone. A room may say its own. */
   readonly ceiling: number;
   readonly ceilingColour: string;
+  /**
+   * What closes the home off from everything that is not it, where the lens
+   * stands outside the room to see him whole: one quiet dark. It is drawn
+   * round the room he is in, and round the whole home for the rooms that run
+   * into each other and are seen `together`.
+   */
+  readonly stage: {
+    readonly colour: string;
+    readonly together: readonly string[];
+    /** The rooms it is drawn round. */
+    readonly rooms: readonly string[];
+  };
   /** Timber under the ceiling: along z, one every `pitch` metres. */
   readonly beams?: {
     readonly pitch: number;

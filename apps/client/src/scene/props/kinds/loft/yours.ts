@@ -691,32 +691,83 @@ export function flatPack(o: InteriorObjectDef): Part[] {
         { ...GLOSS, turn: [Math.PI / 2, next() * 6, 0] },
       ),
     ),
-    /* His tea, from before the instructions. */
+  ];
+}
+
+/** The good mug, on the newspaper it was wrapped in, with its handle beside it and the glue out. */
+export function goodMug(o: InteriorObjectDef): Part[] {
+  const { width: w, depth: d } = o;
+  const news = '#ddd6c6';
+  const ink = '#8b8579';
+  const next = stock(4);
+  const page = (s: number): Part[] => [
+    box(news, [s * w * 0.245, 0.006, 0], [w * 0.49, 0.003, d], { turn: [0, 0, s * 0.035] }),
+    box(C.slate, [s * w * 0.245, 0.0085 + 0.002, -d * 0.4], [w * 0.4, 0.001, d * 0.07], {
+      turn: [0, 0, s * 0.035],
+    }),
+    ...Array.from({ length: 16 }, (_, i) => {
+      const column = i % 2;
+      return box(
+        ink,
+        [
+          s * w * 0.245 + (column - 0.5) * w * 0.21,
+          0.0105,
+          -d * 0.28 + Math.floor(i / 2) * d * 0.085,
+        ],
+        [w * (0.13 + next() * 0.05), 0.001, 0.007],
+        { turn: [0, 0, s * 0.035] },
+      );
+    }),
+  ];
+  const glaze = '#2f7f86';
+  return [
+    ...page(-1),
+    ...page(1),
     lathe(
-      '#d9694a',
-      [-w / 2 - 0.16, 0, 0.3],
+      glaze,
+      [-0.06, 0.012, 0.02],
       [
         [0.001, 0],
-        [0.038, 0.003],
-        [0.043, 0.09],
-        [0.037, 0.09],
-        [0.033, 0.074],
-        [0.001, 0.073],
+        [0.046, 0.003],
+        [0.052, 0.105],
+        [0.046, 0.105],
+        [0.042, 0.014],
+        [0.001, 0.012],
       ],
-      { ...GLOSS, sides: 16 },
+      { ...GLOSS, sides: 20 },
     ),
-    tube(
-      '#d9694a',
-      [-w / 2 - 0.16, 0, 0.3],
+    lathe(
+      '#f1e6cf',
+      [-0.06, 0.05, 0.02],
       [
-        [0.04, 0.07, 0],
-        [0.068, 0.058, 0],
-        [0.062, 0.03, 0],
-        [0.036, 0.024, 0],
+        [0.0505, 0],
+        [0.0518, 0.026],
       ],
-      0.0055,
-      { ...GLOSS, sides: 6 },
+      { ...GLOSS, sides: 20 },
     ),
+    /* Where the handle was. */
+    ...[0.035, 0.085].map((y) => ball('#f1e6cf', [-0.012, y, 0.034], 0.0085)),
+    tube(
+      glaze,
+      [0.09, 0.02, 0.07],
+      [
+        [0, 0, -0.028],
+        [0.034, 0.002, -0.022],
+        [0.034, 0.002, 0.022],
+        [0, 0, 0.028],
+      ],
+      0.0085,
+      { ...GLOSS, sides: 8 },
+    ),
+    soft('#e2b33c', [0.17, 0.022, -0.06], [0.105, 0.02, 0.032], 0.009, {
+      smooth: true,
+      turn: [0, 0.7, 0],
+    }),
+    cylinder('#c8432f', [0.222, 0.022, -0.103], [0.008, 0.011, 0.026], {
+      turn: [0, 0.7, -Math.PI / 2],
+    }),
+    /* A bead of it, already on the paper. */
+    ball('#f6f0d8', [0.12, 0.012, 0.004], 0.009, GLOSS),
   ];
 }
 

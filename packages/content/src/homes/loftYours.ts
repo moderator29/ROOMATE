@@ -148,6 +148,11 @@ export const LOFT_YOURS: readonly InteriorObjectDef[] = [
     look: 'loft',
     kit: 'loft/flat-pack',
   }),
+  /* Out of the box first, and why he stopped unpacking. */
+  piece('yours-mug', 'basket', [4.3, 16.72], [0.62, 0.46, 0.1], 36, {
+    look: 'loft',
+    kit: 'loft/good-mug',
+  }),
   piece('yours-tins', 'basket', [2.0, 13.85], [0.6, 0.34, 0.2], 24, {
     look: 'loft',
     kit: 'loft/paint-tins',
@@ -181,34 +186,30 @@ export const YOUR_LIGHT = {
   from: [-8.2, 5.4, -1.9],
 } as const;
 
+/** Yellower than the kitchen's bulbs: on cream walls an orange one comes out pink. */
+const BULB = '#ffdf9e';
+const PENDANT = { x: 2.2, z: 14.6 } as const;
+
 export const YOURS_LAMPS: readonly RoomLamp[] = [
   {
     id: 'colander',
     room: YOURS,
-    at: [2.2, 2, 14.6],
-    colour: '#ffcb88',
-    evening: 6.2,
-    day: 0.4,
-    reach: 5,
+    at: [PENDANT.x, 1.95, PENDANT.z],
+    colour: BULB,
+    evening: 2.6,
+    day: 0.2,
+    reach: 4.2,
   },
   {
     id: 'bedside',
     room: YOURS,
-    at: [1.8, 0.78, 13.05],
-    colour: '#ffb866',
-    evening: 5,
+    at: [1.86, 0.8, 13.16],
+    colour: '#ffcf82',
+    evening: 6.5,
     day: 0.2,
-    reach: 2.8,
+    reach: 3,
   },
-  {
-    id: 'string',
-    room: YOURS,
-    at: [0.55, 2.4, 14],
-    colour: '#ffc27c',
-    evening: 2.4,
-    day: 0,
-    reach: 3.2,
-  },
+  { id: 'string', room: YOURS, at: [0.6, 2.35, 14], colour: BULB, evening: 1.6, day: 0, reach: 3 },
   /* The daylight that has been round the room once. */
   {
     id: 'window',
@@ -224,48 +225,72 @@ export const YOURS_LAMPS: readonly RoomLamp[] = [
     id: 'near',
     room: YOURS,
     at: [4.7, 2.3, 16.3],
-    colour: '#ffe4bd',
-    evening: 9,
-    day: 2.6,
-    reach: 5.4,
+    colour: '#fff0d8',
+    evening: 4.8,
+    day: 2.2,
+    reach: 4.8,
   },
 ];
 
+/** What gets out through a colander: three rings of holes, thrown on the ceiling. */
+const DOTS: readonly GlowPatch[] = (
+  [
+    [0.34, 10, 0.055],
+    [0.62, 14, 0.07],
+    [0.98, 16, 0.09],
+  ] as const
+).flatMap(([out, count, size], ring) =>
+  Array.from({ length: count }, (_, i): GlowPatch => {
+    const a = (i / count) * Math.PI * 2 + ring * 0.37;
+    return {
+      room: YOURS,
+      at: [PENDANT.x + Math.cos(a) * out, 3.2, PENDANT.z + Math.sin(a) * out],
+      size: [size, size],
+      faces: 'down',
+      colour: '#ffe2a6',
+      strength: 1.15 - ring * 0.25,
+      day: 0.015,
+    };
+  }),
+);
+
 export const YOURS_GLOWS: readonly GlowPatch[] = [
+  /* The pool the bedside lamp makes: up the paint, over the edge of the bed, on the boards. */
   {
     room: YOURS,
-    at: [1.82, 0.95, NORTH],
-    size: [0.62, 0.72],
+    at: [1.86, 0.98, NORTH],
+    size: [0.72, 0.78],
     faces: 'south',
-    colour: '#ffb866',
-    strength: 0.4,
+    colour: '#ffc46a',
+    strength: 0.5,
     day: 0.05,
+  },
+  {
+    room: YOURS,
+    at: [2.02, 0.03, 13.45],
+    size: [0.95, 0.85],
+    faces: 'up',
+    colour: '#ffc064',
+    strength: 0.42,
+    day: 0.02,
+  },
+  {
+    room: YOURS,
+    at: [1.2, 0.5, 13.45],
+    size: [0.5, 0.6],
+    faces: 'up',
+    colour: '#ffc978',
+    strength: 0.2,
+    day: 0,
   },
   ...[-1.1, -0.36, 0.38, 1.12].map((dz): GlowPatch => ({
     room: YOURS,
     at: [WEST, 2.86, WINDOW.z + dz],
     size: [0.4, 0.24],
     faces: 'east',
-    colour: '#ffc074',
+    colour: '#ffcb78',
     strength: 0.26,
     day: 0.02,
   })),
-  {
-    room: YOURS,
-    at: [2.2, 0.03, 14.6],
-    size: [1.4, 1.2],
-    faces: 'up',
-    colour: '#ffca86',
-    strength: 0.12,
-    day: 0,
-  },
-  {
-    room: YOURS,
-    at: [2.2, 3.18, 14.6],
-    size: [0.6, 0.6],
-    faces: 'down',
-    colour: '#ffca86',
-    strength: 0.16,
-    day: 0.02,
-  },
+  ...DOTS,
 ];

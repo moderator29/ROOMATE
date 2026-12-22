@@ -2,6 +2,20 @@
 
 Kept by the homes lane (`t22-world`). Loft 3B stays shut (`HOME_FLAG.live: 'flat'`, held by `tools/guards/loftShut.test.ts`) until every line here is done.
 
+## Opening day
+
+Nothing else is done by this lane until this list is (coordinator, 22 December). Roommates' rooms, kitchen polish, night drinks and a box a day come after.
+
+1. [ ] Your room, bathroom, hall, living room and kitchen, good at every playing size, nothing empty or see-through in reach. The hall still has no front door to go out by.
+2. [ ] Eight locked doors with a note each (four roommates', study, utility, store, terrace), and the gallery's missing rung. A door that is only ever locked needs no new code: `PORTALS` has `to: null` with a `shutLine`.
+3. [ ] The game reads the home the player lives in. The Loft takes over the address the flat has (`HOME_UNIT`), so the map, journeys, story and landing stay as they are and only what is behind the door changes. That leaves the files below, and the words "Flat 3B" where they are said.
+4. [ ] The roommates go home at night: their real beds stand behind their doors, their own walls have those doors open, and the player's have them shut (`localGame.ts` already hands each their own). A knock gets a funny answer.
+5. [ ] Backend's steps, and from `t22-backend` only `servedHomes.ts`, its test and what they need, as one commit once the next base is out.
+6. [ ] Sleeping and sitting judged on the base after next, which measures every raccoon from the idle's first frame. No furniture is moved to suit what is seen before it.
+7. [ ] The move: a new player starts in the Loft; one with a save is asked and loses nothing either way. Coin, things, needs, day and friends belong to the player already. What he has placed is kept by its spot in the old flat, so it goes to his bag.
+8. [ ] The rent: `tierForHome` does not know `loft-3b` and falls back to the shared flat's, which is right, and should be said.
+9. [ ] A whole day lived there in a browser, upright, with a save made in the flat.
+
 ## Client files that name the old flat
 
 Each reads `FLAT_3B` itself, so in the loft it would act on the wrong home. To be done by this lane once the base with motion and the loft is out. All paths are under `apps/client/src/`.

@@ -554,6 +554,11 @@ const SHELL_WINDOWS: readonly InteriorObjectDef[] = [
 const SHELL: HomeShell = {
   ceiling: 3.2,
   ceilingColour: '#fbf3e4',
+  stage: {
+    colour: '#1d1815',
+    rooms: ['loft-yours'],
+    together: ['loft-living', 'loft-kitchen', 'loft-hall', 'loft-gallery'],
+  },
   cat: { at: [7.4, 0, 5.7], facing: 0.4, naps: { 'loft-yours': YOUR_CAT } },
   beams: { pitch: 1.65, width: 0.17, depth: 0.22, colour: '#7a5638' },
   light: {

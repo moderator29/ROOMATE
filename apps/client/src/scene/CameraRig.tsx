@@ -689,7 +689,13 @@ export function CameraRig({
     fadeFocus[0] = t[0];
     fadeFocus[1] = t[1];
     fadeFocus[2] = t[2];
-    stepForegroundFade(fadeEye, fadeFocus, wallFadeUniforms.uFadeStrength.value, delta);
+    stepForegroundFade(
+      fadeEye,
+      fadeFocus,
+      wallFadeUniforms.uFadeStrength.value,
+      delta,
+      Math.tan((fov * Math.PI) / 360) * aspect,
+    );
 
     // What the world lane reads to decide what to stream, and what the debug
     // read-out and the camera spec check.

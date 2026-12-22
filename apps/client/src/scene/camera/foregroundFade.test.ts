@@ -13,36 +13,50 @@ const FOCUS = [0, 1.15, 0] as const;
 const chair = { reach: 0.35, top: 0.85, hung: false };
 
 describe('furniture in the way of the low camera', () => {
-  it('ghosts a chair standing right in front of him, which would cover his legs', () => {
-    expect(foregroundOpacity({ ...chair, x: 0, z: 0.8 }, EYE, FOCUS)).toBeCloseTo(
+  const wardrobe = { reach: 0.6, top: 2, hung: false };
+
+  it('ghosts a wardrobe standing in front of him, which would cover him above the waist', () => {
+    expect(foregroundOpacity({ ...wardrobe, x: 0, z: 1.1 }, EYE, FOCUS)).toBeCloseTo(
       CAMERA_FOREGROUND.ghost,
     );
   });
 
-  it('leaves the same chair whole behind him, beside him, and off to the side', () => {
-    expect(foregroundOpacity({ ...chair, x: 0, z: -1 }, EYE, FOCUS)).toBe(1);
-    expect(foregroundOpacity({ ...chair, x: 0.5, z: 0.2 }, EYE, FOCUS)).toBe(1);
-    expect(foregroundOpacity({ ...chair, x: 1.6, z: 0.8 }, EYE, FOCUS)).toBe(1);
-  });
-
-  it('leaves a low thing half way to the lens whole: it covers nothing of him', () => {
+  it('leaves a desk or a chair in front of his legs alone', () => {
+    expect(foregroundOpacity({ ...chair, x: 0, z: 0.7 }, EYE, FOCUS)).toBe(1);
     expect(
-      foregroundOpacity({ reach: 0.3, top: 0.45, hung: false, x: 0, z: 1.7 }, EYE, FOCUS),
+      foregroundOpacity({ reach: 0.8, top: 0.75, hung: false, x: 0, z: 0.8 }, EYE, FOCUS),
     ).toBe(1);
   });
 
-  it('ghosts a sofa right under the lens, which would fill the bottom of the frame', () => {
-    expect(
-      foregroundOpacity({ reach: 1.1, top: 0.8, hung: false, x: 0.6, z: 2.9 }, EYE, FOCUS),
-    ).toBeCloseTo(CAMERA_FOREGROUND.ghost);
+  it('leaves the wardrobe whole behind him, beside him, and off to the side', () => {
+    expect(foregroundOpacity({ ...wardrobe, x: 0, z: -1 }, EYE, FOCUS)).toBe(1);
+    expect(foregroundOpacity({ ...wardrobe, x: 0.9, z: 0.2 }, EYE, FOCUS)).toBe(1);
+    expect(foregroundOpacity({ ...wardrobe, x: 2.2, z: 1.1 }, EYE, FOCUS)).toBe(1);
   });
 
-  it('goes gradually as a piece comes into the line, with no step', () => {
+  it('clears a sofa close under the lens entirely: no fog across the bottom of the frame', () => {
+    expect(
+      foregroundOpacity({ reach: 1.1, top: 0.8, hung: false, x: 0.4, z: 3.0 }, EYE, FOCUS),
+    ).toBe(0);
+  });
+
+  it('clears a chair close under the lens, and leaves one half way to him', () => {
+    expect(foregroundOpacity({ ...chair, x: 0, z: 3.2 }, EYE, FOCUS)).toBe(0);
+    expect(foregroundOpacity({ ...chair, x: 0, z: 1.6 }, EYE, FOCUS)).toBe(1);
+  });
+
+  it('leaves a piece near the lens but out of the frame alone, and sees more on a wide screen', () => {
+    const offSide = { ...chair, x: 1.4, z: 2.6 };
+    expect(foregroundOpacity(offSide, EYE, FOCUS, 1, 0.35)).toBe(1);
+    expect(foregroundOpacity(offSide, EYE, FOCUS, 1, 1.5)).toBeLessThan(1);
+  });
+
+  it('goes gradually as he walks toward a piece, with no step', () => {
     let previous = 1;
-    for (let x = 1.6; x >= 0; x -= 0.02) {
-      const now = foregroundOpacity({ ...chair, x, z: 0.8 }, EYE, FOCUS);
-      expect(now).toBeLessThanOrEqual(previous + 1e-9);
-      expect(previous - now).toBeLessThan(0.08);
+    for (let z = 0; z <= 2; z += 0.02) {
+      /* The lens and the raccoon move north together; the chair stays. */
+      const now = foregroundOpacity({ ...chair, x: 0, z: 1.6 }, [0, 2.5, 3.7 - z], [0, 1.15, -z]);
+      expect(Math.abs(previous - now)).toBeLessThan(0.12);
       previous = now;
     }
   });
@@ -54,14 +68,16 @@ describe('furniture in the way of the low camera', () => {
   });
 
   it('fades nothing at the map stops', () => {
-    expect(foregroundOpacity({ ...chair, x: 0, z: 0.8 }, EYE, FOCUS, 0)).toBe(1);
+    expect(foregroundOpacity({ ...wardrobe, x: 0, z: 1.1 }, EYE, FOCUS, 0)).toBe(1);
   });
 });
 
 describe('the pass over the pieces', () => {
   it('eases a piece out and back, and puts it back whole when it is unregistered', () => {
     const seen: number[] = [];
-    const stop = watchForeground({ ...chair, x: 0, z: 0.8 }, (opacity) => seen.push(opacity));
+    const stop = watchForeground({ reach: 0.6, top: 2, hung: false, x: 0, z: 1.1 }, (opacity) =>
+      seen.push(opacity),
+    );
     stepForegroundFade(EYE, FOCUS, 1, 0.05);
     const first = seen.at(-1) ?? 1;
     expect(first).toBeLessThan(1);
@@ -78,8 +94,9 @@ describe('the pass over the pieces', () => {
 
   it('never ghosts the piece he is using', () => {
     const seen: number[] = [];
-    const stop = watchForeground({ ...chair, id: 'sofa', x: 0, z: 0.8 }, (opacity) =>
-      seen.push(opacity),
+    const stop = watchForeground(
+      { reach: 0.6, top: 2, hung: false, id: 'sofa', x: 0, z: 1.1 },
+      (opacity) => seen.push(opacity),
     );
     keepForeground('sofa');
     for (let frame = 0; frame < 20; frame += 1) stepForegroundFade(EYE, FOCUS, 1, 0.05);

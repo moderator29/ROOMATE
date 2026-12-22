@@ -752,28 +752,32 @@ export const CAMERA_LOCATOR = {
  *
  * A wall between the lens and him fades in the shader. A piece of furniture
  * drawn from a model cannot be cut that way without showing its hollow
- * inside, so the whole piece goes to a ghost instead, in two cases: it
- * stands between the lens and him and is tall enough to cover part of him,
- * or it stands right under the lens and would fill the bottom of the frame.
+ * inside, so the whole piece goes instead, in two cases:
+ *
+ * - It stands close under the lens, where anything in view is a blur across
+ *   the bottom of the frame. It goes entirely: a ghost of a pale sofa that
+ *   near reads as fog.
+ * - It stands between the lens and him and is tall enough to cover him above
+ *   the waist. It goes to a ghost, so the room still has a wardrobe in it.
+ *
+ * A desk or a chair in front of his legs is left alone: legs behind a desk
+ * is what a desk looks like.
  */
 export const CAMERA_FOREGROUND = {
   /** Nearer him than this, on the camera's side, a piece is beside him, not in front. Metres. */
   margin: 0.35,
-  /** How far to the side of the line from the lens to him a piece still counts, beyond its own half width. */
+  /** How far to the side of the line from the lens to him a covering piece counts, beyond its own half width. */
   sideReach: 0.4,
-  /** The same, for a piece right under the lens. */
-  nearSideReach: 1.0,
-  /**
-   * Within this of the lens, along the floor, a piece is "right under" it;
-   * a wide piece counts from further off, by this share of its half width,
-   * because a sofa two metres away fills more frame than a stool at one.
-   */
-  nearLens: 1.2,
-  nearReachShare: 0.9,
-  /** How much of a piece in the way is left: enough to know a chair is there. */
+  /** The share of his height a piece must reach, seen from the lens, to count as covering him. */
+  coverShare: 0.5,
+  /** How much of a covering piece is left: enough to know it is there. */
   ghost: 0.14,
-  /** A piece must stand this far over the line from the lens to his feet to count as covering him. */
-  coverRise: 0.08,
+  /** Nothing drawn from a model stands within this of the lens, in metres. */
+  nearLens: 2.4,
+  /** A wide piece is cleared from further off: when its half width is this share of its distance. */
+  nearSpread: 0.45,
+  /** The clearing eases in over this many metres, so a piece does not pop as he walks. */
+  nearSoft: 0.5,
   /** How long a piece takes to go and come back, in milliseconds. Nothing pops. */
   easeMs: 220,
 } as const;

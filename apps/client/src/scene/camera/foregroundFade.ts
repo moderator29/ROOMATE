@@ -8,7 +8,7 @@
  * fade uses, so a wall and the picture on it leave together.
  */
 
-import { CAMERA_FOREGROUND, CAMERA_INDOOR } from '@roomate/content';
+import { CAMERA_FOREGROUND, CAMERA_INDOOR, CAMERA_READABILITY } from '@roomate/content';
 import { wallFadeAt } from './wallFade.ts';
 
 type Vec3 = readonly [number, number, number];
@@ -35,13 +35,17 @@ function smooth(t: number): number {
 /**
  * How solid a piece is drawn, 1 whole to 0 gone, with the lens at `eye`
  * watching the raccoon whose feet are under `focus`. `strength` is the wall
- * fade's own: 0 at the map stops, where nothing fades.
+ * fade's own: 0 at the map stops, where nothing fades. `sideSlope` is the
+ * tangent of half the lens's sideways angle: how fast the frame widens with
+ * distance, which is not the same on a phone held upright and one held
+ * sideways.
  */
 export function foregroundOpacity(
   thing: Standing,
   eye: Vec3,
   focus: Vec3,
   strength = 1,
+  sideSlope = 0.35,
   tuning: typeof CAMERA_FOREGROUND = CAMERA_FOREGROUND,
 ): number {
   if (strength <= 0) return 1;
@@ -63,19 +67,20 @@ export function foregroundOpacity(
   const before = span - along;
   if (before < tuning.margin || along < -thing.reach) return 1;
 
-  /* Between the lens and him, and standing over the line from the lens to his feet. */
-  const feetLine = eye[1] * (before / span);
-  const covers =
-    thing.top > feetLine + tuning.coverRise
-      ? 1 - smooth((aside - thing.reach) / tuning.sideReach)
-      : 0;
-  /* Right under the lens, where anything in view is the bottom of the frame. */
-  const under =
-    along < tuning.nearLens + thing.reach * tuning.nearReachShare
-      ? 1 - smooth((aside - thing.reach) / tuning.nearSideReach)
-      : 0;
-  const inTheWay = Math.max(covers, under) * strength;
-  return 1 - (1 - tuning.ghost) * inTheWay;
+  /* Close under the lens and in view: gone, eased in over the last half metre. */
+  const drop = Math.max(0, eye[1] - thing.top);
+  const away = Math.hypot(Math.max(0, Math.hypot(px, pz) - thing.reach), drop);
+  const clearWithin = Math.max(tuning.nearLens, thing.reach / tuning.nearSpread);
+  const inView = aside < Math.max(along, 0) * sideSlope + thing.reach + 0.2;
+  const cleared = inView ? smooth((clearWithin - away) / tuning.nearSoft) : 0;
+
+  /* Between the lens and him, and over the line from the lens to his waist: a ghost. */
+  const waist = CAMERA_READABILITY.characterHeight * tuning.coverShare;
+  const waistLine = waist + (eye[1] - waist) * (before / span);
+  const covers = thing.top > waistLine ? 1 - smooth((aside - thing.reach) / tuning.sideReach) : 0;
+
+  const ghosted = 1 - (1 - tuning.ghost) * covers * strength;
+  return Math.min(ghosted, 1 - cleared * strength);
 }
 
 interface Watched {
@@ -110,13 +115,19 @@ export function foregroundWatched(): number {
 }
 
 /** One pass over every registered piece. Called by the rig, once a frame. */
-export function stepForegroundFade(eye: Vec3, focus: Vec3, strength: number, delta: number): void {
+export function stepForegroundFade(
+  eye: Vec3,
+  focus: Vec3,
+  strength: number,
+  delta: number,
+  sideSlope = 0.35,
+): void {
   const ease = 1 - Math.exp((-delta * 1000) / CAMERA_FOREGROUND.easeMs);
   for (const entry of watched) {
     const wanted =
       kept !== null && entry.thing.id === kept && !entry.thing.hung
         ? 1
-        : foregroundOpacity(entry.thing, eye, focus, strength);
+        : foregroundOpacity(entry.thing, eye, focus, strength, sideSlope);
     if (Math.abs(wanted - entry.shown) < 0.004) {
       if (entry.shown !== wanted && (wanted === 1 || wanted === 0)) {
         entry.shown = wanted;

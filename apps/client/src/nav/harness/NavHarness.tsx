@@ -15,8 +15,9 @@
  */
 
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
-import { SEED_DISTRICT } from '@roomate/content';
-import type { MoverState } from '@roomate/sim';
+import { useFrame } from '@react-three/fiber';
+import { CLOCK, SEED_DISTRICT } from '@roomate/content';
+import { createClock, signalSeconds, tickClock, type MoverState } from '@roomate/sim';
 import { StreetHud } from '../../hud/StreetHud.tsx';
 import { Joystick } from '../../input/Joystick.tsx';
 import { useInput, type InputSource } from '../../input/useInput.ts';
@@ -29,8 +30,10 @@ import { usePlace } from '../../world/place/placeStore.ts';
 import { GuideTrail } from '../GuideTrail.tsx';
 import { SlotMap } from '../MiniMap.tsx';
 import { useGuidePose, type GuidePoseRef } from '../guidePose.ts';
-import { wayLeft } from '../paintMini.ts';
+import { crossingAhead } from '../crossingAhead.ts';
 import { guideNow, useGuide } from '../guideStore.ts';
+import { signalNow, useSignalClock } from '../signalClock.ts';
+import { steerAlong } from '../steer.ts';
 import styles from './harness.module.css';
 
 const StreetScene = lazy(() =>
@@ -47,31 +50,87 @@ function startAt(): MoverState {
   return { ...streetDoorstep(), speed: 0 };
 }
 
-/** `?walk=1`: the stick, held along the way being shown. Let go when there is none. */
-function alongTheWay(own: InputSource, at: GuidePoseRef): InputSource {
-  return {
-    setStick: own.setStick,
-    read: () => {
-      const { route } = useGuide.getState();
-      const along = guideNow.following?.along;
-      if (route === null || along === undefined) return own.read();
-      const ahead = wayLeft(route.points, along + 0.9)[0];
-      if (ahead === undefined) return own.read();
-      const dx = ahead.x - at.current.x;
-      const dz = ahead.z - at.current.z;
-      const metres = Math.hypot(dx, dz);
-      return metres < 0.15 ? own.read() : { x: dx / metres, z: dz / metres, run: false };
-    },
-  };
+/** `?walk=1`: he walks the way by himself, and waits at a red figure. */
+function byHimself(own: InputSource, at: GuidePoseRef): InputSource {
+  return { setStick: own.setStick, read: () => steerAlong(at.current) ?? own.read() };
+}
+
+/**
+ * The street's signal clock, kept a second time: the same start and the same
+ * ticks as `CityLife` gives the poles, until the street lends its own.
+ */
+function SignalClockTwin({ hour }: { readonly hour: number }): null {
+  const seconds = useRef(0);
+  const clock = useRef(createClock(2, hour));
+  useSignalClock(seconds);
+  useFrame((_, delta) => {
+    clock.current = tickClock(clock.current, Math.min(delta, CLOCK.maxFrameSeconds));
+    seconds.current = signalSeconds(clock.current.day, clock.current.minuteOfDay);
+  });
+  return null;
+}
+
+/** For a shooting script: every stand in one page load. */
+interface NavStage {
+  readonly stand: (x: number, z: number, facing: number, to: string) => void;
+  readonly toPoint: (x: number, z: number) => void;
+  readonly stop: () => void;
+  readonly now: () => string;
+}
+
+declare global {
+  interface Window {
+    __navStage?: NavStage;
+  }
 }
 
 export function NavHarness(): React.JSX.Element {
-  const [start] = useState(startAt);
+  const [stand, setStand] = useState(() => ({ start: startAt(), arrivals: 0 }));
+  const { start, arrivals } = stand;
   const own = useInput();
   const focus = useRef<[number, number, number]>([start.x, 0.6, start.z]);
   const motion = useRef<Motion>({ ...start, action: null });
   useGuidePose(motion);
-  const input = useMemo(() => (query.get('walk') === '1' ? alongTheWay(own, motion) : own), [own]);
+  const [hour] = useState(() => {
+    const asked = debugHour() ?? 14;
+    /* Before the street mounts: it reads the day off the game's clock once. */
+    useGameStore.getState().patch({ clock: { day: 2, minuteOfDay: Math.round(asked * 60) } });
+    return asked;
+  });
+  const input = useMemo(() => (query.get('walk') === '1' ? byHimself(own, motion) : own), [own]);
+
+  useEffect(() => {
+    window.__navStage = {
+      stand: (x, z, facing, to) => {
+        useGuide.getState().stop();
+        setStand((was) => ({ start: { x, z, facing, speed: 0 }, arrivals: was.arrivals + 1 }));
+        motion.current = Object.assign(motion.current, { x, z, facing });
+        if (to !== '') useGuide.getState().toPlace(`${SEED_DISTRICT}/${to}`);
+      },
+      toPoint: (x, z) => {
+        useGuide.getState().toPoint(SEED_DISTRICT, { x, z });
+      },
+      stop: () => {
+        useGuide.getState().stop();
+      },
+      now: () => {
+        const { status, steps } = useGuide.getState();
+        const crossing = crossingAhead();
+        return JSON.stringify({
+          status,
+          at: [motion.current.x.toFixed(1), motion.current.z.toFixed(1)],
+          left: guideNow.following?.leftM.toFixed(1),
+          crossing: crossing?.says,
+          junction: crossing?.step.junction,
+          seconds: signalNow()?.toFixed(1),
+          steps: steps.map((step) => `${step.say}@${step.along.toFixed(0)}`).join(' '),
+        });
+      },
+    };
+    return () => {
+      delete window.__navStage;
+    };
+  }, []);
 
   useEffect(() => {
     usePlace.getState().placeAt(SEED_DISTRICT, start);
@@ -81,7 +140,9 @@ export function NavHarness(): React.JSX.Element {
       .patch({ clock: { day: 2, minuteOfDay: Math.round((debugHour() ?? 14) * 60) } });
     const to = query.get('to');
     if (to !== null) useGuide.getState().toPlace(`${SEED_DISTRICT}/${to}`);
-  }, [start]);
+    /* Once: a stand sets its own way. */
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <div className={styles.page}>
@@ -89,12 +150,13 @@ export function NavHarness(): React.JSX.Element {
         <StreetScene
           characterId="billpayer"
           start={start}
-          arrivals={0}
+          arrivals={arrivals}
           input={input}
           focusRef={focus}
           motionRef={motion}
         >
           <WorldWarmUp />
+          <SignalClockTwin hour={hour} />
           <GuideTrail />
         </StreetScene>
       </Suspense>

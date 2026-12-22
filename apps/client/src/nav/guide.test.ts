@@ -1,16 +1,19 @@
 /** The guide's wiring: the shared pin, the way out of a room, and the map's own geometry. */
 
 import { afterEach, describe, expect, test } from 'vitest';
-import { HOME_UNIT, SEED_DISTRICT, TOWER_QUAY } from '@roomate/content';
-import { lineIsClear } from '@roomate/sim';
+import { GUIDE_PRINTS, HOME_UNIT, SEED_DISTRICT, TOWER_QUAY } from '@roomate/content';
+import { lineIsClear, secondsUntilWalk, startFollowing } from '@roomate/sim';
 import { usePin } from '../map/pins.ts';
 import { guidePlan } from './areas.ts';
+import { crossingAhead } from './crossingAhead.ts';
 import { feedDrive } from './driveFeed.ts';
 import { lendPose, poseNow } from './guidePose.ts';
-import { guideToPin, useGuide } from './guideStore.ts';
-import { pinShown, printsOf } from './GuideTrail.tsx';
+import { guideNow, guideToPin, useGuide } from './guideStore.ts';
+import { footfallsOf, printsShown } from './prints.ts';
 import { sayStep } from './MiniMap.tsx';
 import { placeOn, wayLeft } from './paintMini.ts';
+import { lendSignalClock } from './signalClock.ts';
+import { steerAlong } from './steer.ts';
 import { planFrom } from './useGuideFollower.ts';
 
 afterEach(() => {
@@ -109,8 +112,8 @@ describe('the map’s face', () => {
   });
 });
 
-test('prints alternate paws, keep their stride and stay put', () => {
-  const prints = printsOf({
+describe('his prints', () => {
+  const falls = footfallsOf({
     kind: 'foot',
     area: SEED_DISTRICT,
     points: [
@@ -119,21 +122,51 @@ test('prints alternate paws, keep their stride and stay put', () => {
     ],
     metres: 22,
   });
-  expect(prints.length).toBeGreaterThan(18);
-  const [a, b, c] = prints;
-  expect(Math.sign((a?.z ?? 0) - 19.3)).toBe(-Math.sign((b?.z ?? 0) - 19.3));
-  expect((a?.x ?? 0) - (c?.x ?? 0)).toBeCloseTo(1.6);
+
+  test('fall left and right at his own step, and stay where they are', () => {
+    const [a, b, c] = falls;
+    expect(Math.sign((a?.z ?? 0) - 19.3)).toBe(-Math.sign((b?.z ?? 0) - 19.3));
+    expect((a?.x ?? 0) - (c?.x ?? 0)).toBeCloseTo(2 * GUIDE_PRINTS.stepM);
+  });
+
+  test('show a few steps ahead and fade behind, with one next', () => {
+    const shown = printsShown(falls, 8);
+    const ahead = shown.filter((print) => print.fall.along >= 8);
+    const behind = shown.filter((print) => print.fall.along < 8);
+    expect(ahead.length).toBe(GUIDE_PRINTS.ahead);
+    expect(behind.length).toBe(GUIDE_PRINTS.behind);
+    expect(shown.filter((print) => print.next)).toEqual([ahead[0]]);
+    for (let k = 1; k < ahead.length; k += 1) {
+      expect(ahead[k]?.strength).toBeLessThan(ahead[k - 1]?.strength ?? 0);
+    }
+    for (let k = 1; k < behind.length; k += 1) {
+      expect(behind[k]?.strength).toBeGreaterThan(behind[k - 1]?.strength ?? 0);
+    }
+  });
+
+  test('stop at the kerb while the figure is red', () => {
+    const held = printsShown(falls, 8, 9);
+    expect(held.every((print) => print.fall.along <= 9)).toBe(true);
+    expect(held.length).toBeLessThan(printsShown(falls, 8).length);
+  });
 });
 
 test('the words name the corner when there is one', () => {
   const at = { x: 0, z: 0 };
-  expect(sayStep({ say: 'left', along: 50, at, by: 'Green Crate', onto: null }, 43)).toEqual({
+  expect(
+    sayStep({ say: 'left', along: 50, at, by: 'Green Crate', onto: null, junction: null }, 43),
+  ).toEqual({
     far: '45 m',
     words: 'Left at Green Crate',
   });
-  expect(sayStep({ say: 'left', along: 50, at, by: null, onto: null }, 1).far).toBe('Now');
+  expect(sayStep({ say: 'left', along: 50, at, by: null, onto: null, junction: null }, 1).far).toBe(
+    'Now',
+  );
   expect(
-    sayStep({ say: 'left', along: 50, at, by: 'Green Crate', onto: 'Plumb Lane' }, 43).words,
+    sayStep(
+      { say: 'left', along: 50, at, by: 'Green Crate', onto: 'Plumb Lane', junction: null },
+      43,
+    ).words,
   ).toBe('Left into Plumb Lane');
 });
 
@@ -159,14 +192,45 @@ describe('getting in and getting out', () => {
     expect(poseNow()).toMatchObject({ x: 81 });
     feet.x = 5;
     expect(poseNow()).toMatchObject({ x: 5 });
+    /* The drive that moves his feet with the car: out where the car is, no jump either way. */
+    for (const x of [6, 40, 80]) {
+      feet.x = x;
+      car(x, true);
+      expect(poseNow()).toMatchObject({ x });
+    }
+    car(80, false);
+    expect(poseNow()).toMatchObject({ x: 80 });
+    feet.x = 81.4;
+    expect(poseNow()).toMatchObject({ x: 81.4 });
     giveBack();
     expect(poseNow()).toBeNull();
   });
 });
 
-test('the marker is gone before it can fill the screen, and whole from a street away', () => {
-  expect(pinShown(3)).toBe(0);
-  expect(pinShown(5)).toBe(0);
-  expect(pinShown(6.5)).toBeCloseTo(0.5);
-  expect(pinShown(20)).toBe(1);
+describe('at the lights on Market Row', () => {
+  const seconds = { current: 0 };
+
+  test('walking by himself he stands at red and crosses at green; the words agree', () => {
+    const giveBack = lendSignalClock(seconds);
+    /* From the flat's side of the Row to the hall's: over a signalled arm of the crossroads. */
+    const from = { x: -7, z: 17.4, facing: 0 };
+    expect(useGuide.getState().toPoint(SEED_DISTRICT, { x: -7, z: 34 })).toBe(true);
+    planFrom(SEED_DISTRICT, from, false, null);
+    const { steps, route } = useGuide.getState();
+    const cross = steps.find((step) => step.say === 'cross');
+    expect(cross?.junction).toMatch(/x2z2$/);
+    if (cross === undefined || cross.junction === null || route === null) throw new Error('no way');
+    guideNow.following = { ...startFollowing(route), along: cross.along };
+    const at = { ...(wayLeft(route.points, cross.along)[0] ?? from), facing: 0 };
+    seconds.current = 0;
+    seconds.current = secondsUntilWalk(cross.junction, 0) + 0.5;
+    expect(crossingAhead()?.says).toBe('go');
+    const step = steerAlong(at);
+    expect(Math.hypot(step?.x ?? 0, step?.z ?? 0)).toBeCloseTo(1);
+    seconds.current += 20;
+    expect(crossingAhead()?.says).toBe('wait');
+    expect(steerAlong(at)).toEqual({ x: 0, z: 0, run: false });
+    giveBack();
+    expect(crossingAhead()?.says).toBe('look');
+  });
 });

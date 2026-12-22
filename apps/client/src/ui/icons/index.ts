@@ -173,6 +173,7 @@ export const PanelRightClose = familyIcon(Lucide.PanelRightClose);
 export const PanelRightOpen = familyIcon(Lucide.PanelRightOpen);
 export const PartyPopper = familyIcon(Lucide.PartyPopper);
 export const Pause = familyIcon(Lucide.Pause);
+export const PawPrint = familyIcon(Lucide.PawPrint);
 export const Pencil = familyIcon(Lucide.Pencil);
 export const PencilRuler = familyIcon(Lucide.PencilRuler);
 export const PersonStanding = familyIcon(Lucide.PersonStanding);

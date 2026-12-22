@@ -11,18 +11,18 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { GUIDE_COPY, MINI_MAP, type MiniMapMode } from '@roomate/content';
-import { nextStep, type GuideStep } from '@roomate/sim';
+import { nextStep, type CrossingSays, type GuideStep } from '@roomate/sim';
 import { useGameStore } from '../game/store.ts';
 import { lightAt, paletteAt } from '../map/draw/colours.ts';
 import { useRouter } from '../state/router.ts';
 import { cameraView } from '../scene/cameraView.ts';
 import { cx } from '../ui/cx.ts';
 import {
-  ArrowUp,
   CornerUpLeft,
   CornerUpRight,
   Flag,
-  Footprints,
+  Hand,
+  PawPrint,
   Route,
   SquareParking,
   Undo2,
@@ -32,6 +32,7 @@ import { usePlace } from '../world/place/placeStore.ts';
 import { useGround } from '../kit/index.ts';
 import { weatherToday } from '../world/weatherNow.ts';
 import { GUIDED_AREAS, guideArea } from './areas.ts';
+import { crossingAhead } from './crossingAhead.ts';
 import { useParkedVehicles, type ParkedVehicle } from './driveFeed.ts';
 import { poseNow } from './guidePose.ts';
 import { guideNow, useGuide, type GuideStatus } from './guideStore.ts';
@@ -44,9 +45,9 @@ const ICONS: Readonly<Record<GuideStep['say'], IconComponent>> = {
   left: CornerUpLeft,
   right: CornerUpRight,
   back: Undo2,
-  cross: Footprints,
+  cross: PawPrint,
   park: SquareParking,
-  arrive: ArrowUp,
+  arrive: PawPrint,
 };
 
 const NO_CARS: readonly ParkedVehicle[] = [];
@@ -79,15 +80,37 @@ interface Said {
   readonly icon: IconComponent;
   readonly far: string;
   readonly words: string;
+  readonly wait?: boolean;
 }
 
-/** What the map says now. Null with nowhere to go. */
+const CROSSING_ICON: Readonly<Record<CrossingSays, IconComponent>> = {
+  go: PawPrint,
+  wait: Hand,
+  look: PawPrint,
+};
+
+/**
+ * What the map says now, or null with nowhere to go. A number is always a
+ * distance to one of two things and the picture beside it says which: an
+ * arrow for the next turn, his paw for the place itself. A crossing has no
+ * number: it is said at the kerb, and says cross or wait.
+ */
 function said(status: GuideStatus, steps: readonly GuideStep[], note: string | null): Said | null {
   if (status === 'none') return null;
   if (status === 'arrived') return { icon: Flag, far: GUIDE_COPY.here, words: note ?? '' };
   if (status !== 'guiding') return { icon: Route, far: GUIDE_COPY.map, words: note ?? '' };
+  const crossing = crossingAhead();
+  if (crossing !== null) {
+    return {
+      icon: CROSSING_ICON[crossing.says],
+      far: GUIDE_COPY.crossing[crossing.says],
+      words: GUIDE_COPY.crossingWords[crossing.says],
+      wait: crossing.says === 'wait',
+    };
+  }
   const following = guideNow.following;
-  const next = following === null ? null : nextStep(steps, following.along);
+  const turns = steps.filter((step) => step.say !== 'cross');
+  const next = following === null ? null : nextStep(turns, following.along);
   if (next === null) return null;
   const { far, words } = sayStep(next.step, next.inM);
   return { icon: ICONS[next.step.say], far, words: note ?? words };
@@ -243,7 +266,10 @@ function Map({
     const look = (): void => {
       const next = said(status, steps, note);
       setLine((was) =>
-        was?.far === next?.far && was?.words === next?.words && was?.icon === next?.icon
+        was?.far === next?.far &&
+        was?.words === next?.words &&
+        was?.icon === next?.icon &&
+        was?.wait === next?.wait
           ? was
           : next,
       );
@@ -273,7 +299,7 @@ function Map({
       <canvas ref={canvas} className={styles.face} aria-hidden />
       {line === null || Icon === undefined ? null : (
         <span className={styles.step} data-testid="mini-map-step">
-          <span className={styles.lead}>
+          <span className={styles.lead} data-wait={line.wait === true}>
             <Icon size={mode === 'drive' ? 20 : 16} aria-hidden />
             <strong>{line.far}</strong>
           </span>

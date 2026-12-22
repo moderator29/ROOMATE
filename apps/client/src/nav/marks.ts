@@ -175,57 +175,77 @@ export function drawCar(
   ctx.restore();
 }
 
-/** Rubs chalk out of what is drawn, the same grains every time. */
-function wear(ctx: Ink, size: number): void {
-  ctx.save();
-  ctx.globalCompositeOperation = 'destination-out';
-  let seed = 7;
-  const roll = (): number => {
-    seed = (seed * 16807) % 2147483647;
-    return seed / 2147483647;
-  };
-  for (let k = 0; k < 900; k += 1) {
-    ctx.globalAlpha = 0.25 + roll() * 0.6;
-    const r = size * (0.003 + roll() * roll() * 0.013);
-    oval(ctx, roll() * size, roll() * size, r * (1 + roll()), r, roll() * Math.PI);
+/** The palm and five fingers of his print, toes up, filling two thirds of a square. */
+function pawShape(ctx: Ink, size: number, grow: number): void {
+  const at = (share: number): number => share * size;
+  oval(ctx, at(0.5), at(0.66), at(0.165 + grow), at(0.15 + grow));
+  const toes = [
+    [0.27, 0.53, -0.8],
+    [0.35, 0.34, -0.32],
+    [0.5, 0.26, 0],
+    [0.65, 0.34, 0.32],
+    [0.73, 0.53, 0.8],
+  ] as const;
+  for (const [x, y, turn] of toes) {
+    oval(ctx, at(x), at(y), at(0.052 + grow), at(0.095 + grow), turn);
   }
-  ctx.restore();
 }
 
-/** One print, going up the canvas: a raccoon's hand of five on foot, a chevron at the wheel, in worn chalk. */
-export function drawPrint(ctx: Ink, size: number, kind: 'foot' | 'drive', ink: string): void {
-  const at = (share: number): number => share * size;
-  if (kind === 'drive') {
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    const chevron = (width: number, colour: string): void => {
-      ctx.strokeStyle = colour;
-      ctx.lineWidth = at(width);
-      ctx.beginPath();
-      ctx.moveTo(at(0.18), at(0.66));
-      ctx.lineTo(at(0.5), at(0.34));
-      ctx.lineTo(at(0.82), at(0.66));
-      ctx.stroke();
-    };
-    chevron(0.26, PAPER);
-    chevron(0.16, ink);
-    wear(ctx, size);
+/** How a mark is cut: his print on foot, a chevron at the wheel, white where it is. */
+export function drawMark(ctx: Ink, size: number, kind: 'foot' | 'drive'): void {
+  ctx.fillStyle = PAPER;
+  if (kind === 'foot') {
+    pawShape(ctx, size, 0);
     return;
   }
-  const paw = (grow: number, colour: string): void => {
-    ctx.fillStyle = colour;
-    oval(ctx, at(0.5), at(0.68), at(0.2 + grow), at(0.17 + grow));
-    const toes = [
-      [0.21, 0.5, -0.75],
-      [0.32, 0.29, -0.3],
-      [0.5, 0.21, 0],
-      [0.68, 0.29, 0.3],
-      [0.79, 0.5, 0.75],
-    ] as const;
-    for (const [x, y, turn] of toes)
-      oval(ctx, at(x), at(y), at(0.066 + grow), at(0.12 + grow), turn);
-  };
-  paw(0.045, PAPER);
-  paw(0, ink);
-  wear(ctx, size);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = PAPER;
+  ctx.lineWidth = size * 0.17;
+  ctx.beginPath();
+  ctx.moveTo(size * 0.18, size * 0.66);
+  ctx.lineTo(size * 0.5, size * 0.34);
+  ctx.lineTo(size * 0.82, size * 0.66);
+  ctx.stroke();
+}
+
+/** A soft round light, strongest at the middle. */
+export function drawGlow(ctx: Ink, size: number): void {
+  const half = size / 2;
+  const glow = ctx.createRadialGradient(half, half, 0, half, half, half);
+  glow.addColorStop(0, 'rgba(255, 255, 255, 0.9)');
+  glow.addColorStop(0.45, 'rgba(255, 255, 255, 0.45)');
+  glow.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, size, size);
+}
+
+/** Light round a door: a tall soft panel, brightest at the threshold. */
+export function drawDoorLight(ctx: Ink, size: number): void {
+  const across = ctx.createLinearGradient(0, 0, size, 0);
+  across.addColorStop(0, 'rgba(255, 255, 255, 0)');
+  across.addColorStop(0.25, 'rgba(255, 255, 255, 1)');
+  across.addColorStop(0.75, 'rgba(255, 255, 255, 1)');
+  across.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  ctx.fillStyle = across;
+  ctx.fillRect(0, 0, size, size);
+  ctx.globalCompositeOperation = 'destination-in';
+  const up = ctx.createLinearGradient(0, 0, 0, size);
+  up.addColorStop(0, 'rgba(255, 255, 255, 0)');
+  up.addColorStop(0.3, 'rgba(255, 255, 255, 0.45)');
+  up.addColorStop(1, 'rgba(255, 255, 255, 1)');
+  ctx.fillStyle = up;
+  ctx.fillRect(0, 0, size, size);
+  ctx.globalCompositeOperation = 'source-over';
+}
+
+/** A raccoon's raised palm on a red disc: wait. */
+export function drawHand(ctx: Ink, size: number, red: string): void {
+  const half = size / 2;
+  ctx.fillStyle = PAPER;
+  oval(ctx, half, half, half * 0.96, half * 0.96);
+  ctx.fillStyle = red;
+  oval(ctx, half, half, half * 0.86, half * 0.86);
+  ctx.fillStyle = PAPER;
+  pawShape(ctx, size, 0.012);
 }

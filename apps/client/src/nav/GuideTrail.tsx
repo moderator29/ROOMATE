@@ -1,99 +1,79 @@
 /**
- * The way, on the ground itself: his own paw prints down the pavement ahead
- * of him, or chevrons down the lane at the wheel, and a pin over the end.
+ * The way, on the ground itself: his own prints pressed into the paving a few
+ * steps ahead of him, worn gold chevrons down the lane at the wheel, a pin
+ * over the door he is going to, and the door lit as he reaches it.
  *
  * Mounted inside the street's canvas as `<GuideTrail />`. It asks for nothing:
- * the way comes from the guide's store. Two draw calls while a way is being
- * followed and none when there is none.
+ * the way comes from the guide's store. Nothing is built until a way has been
+ * asked for, and nothing is drawn while there is none.
  *
- * Each print belongs to a spot on the route and stays there. Walking towards
- * them does not push them along: he comes up to a print and it has gone.
+ * The prints are one mesh lit by the street, so a lamp, a shadow and the sky
+ * fall on them as they fall on the slab they are in.
  */
 
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import {
+  AdditiveBlending,
+  BufferAttribute,
+  BufferGeometry,
   CanvasTexture,
   Color,
-  DoubleSide,
-  type InstancedMesh,
-  Matrix4,
+  Group,
+  Mesh,
   MeshBasicMaterial,
+  MeshStandardMaterial,
+  PerspectiveCamera,
   PlaneGeometry,
-  Quaternion,
   SRGBColorSpace,
-  type Sprite,
+  Sprite,
   SpriteMaterial,
-  Vector3,
+  type Camera,
 } from 'three';
-import { GUIDE_TRAIL, GUIDE_WALK, KERB } from '@roomate/content';
-import { squareAt, type GuidePoint, type GuideRoute } from '@roomate/sim';
+import {
+  GUIDE_CHEVRONS,
+  GUIDE_DOOR,
+  GUIDE_HAND,
+  GUIDE_MARKER,
+  GUIDE_PRINTS,
+  GUIDE_WALK,
+  KERB,
+} from '@roomate/content';
+import { markerLook, shareOfView, squareAt, type GuidePoint, type GuideRoute } from '@roomate/sim';
 import { MAP_DAY } from '../map/draw/colours.ts';
-import { drawPin, drawPrint } from './marks.ts';
+import { seasonNow } from '../world/winter/season.ts';
 import { guidePlan } from './areas.ts';
-import { guideNow, useGuide } from './guideStore.ts';
+import { crossingAhead } from './crossingAhead.ts';
+import { poseNow } from './guidePose.ts';
+import { guideNow, useGuide, type GuideDoor } from './guideStore.ts';
+import { drawDoorLight, drawHand, drawPin } from './marks.ts';
+import { wayLeft } from './paintMini.ts';
+import { PRINT_CELL, pressedTextures } from './pressed.ts';
+import {
+  chevronsShown,
+  footfallsOf,
+  printsShown,
+  type Footfall,
+  type ShownPrint,
+} from './prints.ts';
 
-interface Print {
-  readonly along: number;
-  readonly x: number;
-  readonly y: number;
-  readonly z: number;
-  readonly facing: number;
-}
+/** Quads the one mesh can hold: the prints, the glow, or the chevrons. */
+const MOST = 32;
+/** How fast a mark comes and goes, a second. */
+const EASE_RATE = 9;
+const RED = '#c8322b';
 
-/** The ground under a point: the road, or the pavement a kerb above it. */
-export function groundUnder(area: string, at: GuidePoint): number {
+/** Whether a point is on the road, by the guide's own ground. */
+function onRoad(area: string, at: GuidePoint): boolean {
   const ground = guidePlan(area)?.walk.ground;
-  if (ground === undefined) return 0;
+  if (ground === undefined) return false;
   const cost = ground.cost[squareAt(ground, at)] ?? 0;
-  const onRoad =
-    cost >= GUIDE_WALK.cost.carriageway ||
-    Math.abs(cost - GUIDE_WALK.cost.crossing) < 1e-3 ||
-    Math.abs(cost - GUIDE_WALK.cost.crossing - GUIDE_WALK.elbowCost) < 1e-3;
-  return onRoad ? 0 : KERB.height;
-}
-
-/** Every print of a route, start to end, at an even stride. */
-export function printsOf(route: GuideRoute): readonly Print[] {
-  const feel = GUIDE_TRAIL[route.kind];
-  const prints: Print[] = [];
-  let walked = 0;
-  let due = feel.startM;
-  for (let k = 1; k < route.points.length; k += 1) {
-    const a = route.points[k - 1];
-    const b = route.points[k];
-    if (a === undefined || b === undefined) continue;
-    const span = Math.hypot(b.x - a.x, b.z - a.z);
-    if (span === 0) continue;
-    const dir = { x: (b.x - a.x) / span, z: (b.z - a.z) / span };
-    for (; due <= walked + span; due += feel.everyM) {
-      const side = prints.length % 2 === 0 ? feel.sideM : -feel.sideM;
-      const at = {
-        x: a.x + dir.x * (due - walked) - dir.z * side,
-        z: a.z + dir.z * (due - walked) + dir.x * side,
-      };
-      const y = route.kind === 'drive' ? 0 : groundUnder(route.area, at);
-      prints.push({
-        along: due,
-        ...at,
-        y: y + GUIDE_TRAIL.liftM,
-        facing: Math.atan2(dir.x, dir.z) + Math.PI,
-      });
-    }
-    walked += span;
-  }
-  return prints;
-}
-
-const smooth = (t: number): number => {
-  const held = Math.min(1, Math.max(0, t));
-  return held * held * (3 - 2 * held);
-};
-
-/** How much of the marker is drawn at this distance from the lens: none right in front of it. */
-export function pinShown(metres: number): number {
-  const { goneM, wholeM } = GUIDE_TRAIL.pin;
-  return smooth((metres - goneM) / (wholeM - goneM));
+  const { crossing, carriageway } = GUIDE_WALK.cost;
+  return (
+    cost >= carriageway ||
+    Math.abs(cost - crossing) < 1e-3 ||
+    Math.abs(cost - crossing - GUIDE_WALK.elbowCost) < 1e-3
+  );
 }
 
 function painted(size: number, draw: (ctx: CanvasRenderingContext2D) => void): CanvasTexture {
@@ -104,121 +84,321 @@ function painted(size: number, draw: (ctx: CanvasRenderingContext2D) => void): C
   if (ctx !== null) draw(ctx);
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
-  texture.anisotropy = 4;
   return texture;
 }
 
-export function GuideTrail(): React.JSX.Element | null {
-  const route = useGuide((s) => s.route);
-  const status = useGuide((s) => s.status);
-  if (route === null || status !== 'guiding') return null;
-  return <Trail route={route} />;
+const WET = new Color(GUIDE_PRINTS.wet.colour);
+const SNOW = new Color(GUIDE_PRINTS.snow.colour);
+const GLOW = new Color(GUIDE_PRINTS.glow.colour);
+const GOLD = new Color(GUIDE_CHEVRONS.colour);
+
+class Trail {
+  readonly group = new Group();
+  private readonly prints: Mesh<BufferGeometry, MeshStandardMaterial>;
+  private readonly pin: Sprite;
+  private readonly hand: Sprite;
+  private readonly light: Mesh<PlaneGeometry, MeshBasicMaterial>;
+  private readonly winter = seasonNow() === 'winter';
+  private kind: GuideRoute['kind'] | null = null;
+  private route: GuideRoute | null = null;
+  private falls: readonly Footfall[] = [];
+  private roads: readonly boolean[] = [];
+  private door: GuideDoor | null = null;
+  private end: GuidePoint | null = null;
+  private shown = 0;
+  private pinShown = 0;
+  private handShown = 0;
+  private lit = 0;
+
+  constructor() {
+    this.group.name = 'guide-trail';
+    const shape = new BufferGeometry();
+    shape.setAttribute('position', new BufferAttribute(new Float32Array(MOST * 12), 3));
+    shape.setAttribute('uv', new BufferAttribute(new Float32Array(MOST * 8), 2));
+    shape.setAttribute('color', new BufferAttribute(new Float32Array(MOST * 16), 4));
+    const up = new Float32Array(MOST * 12);
+    const index: number[] = [];
+    for (let quad = 0; quad < MOST; quad += 1) {
+      for (let corner = 0; corner < 4; corner += 1) up[quad * 12 + corner * 3 + 1] = 1;
+      const at = quad * 4;
+      index.push(at, at + 1, at + 2, at, at + 2, at + 3);
+    }
+    shape.setAttribute('normal', new BufferAttribute(up, 3));
+    shape.setIndex(index);
+    const ground = new MeshStandardMaterial({
+      vertexColors: true,
+      transparent: true,
+      depthWrite: false,
+      roughness: 0.42,
+      metalness: 0,
+      polygonOffset: true,
+      polygonOffsetFactor: -3,
+      polygonOffsetUnits: -3,
+    });
+    /* He has just pressed them: the lying snow does not cover them again. */
+    ground.userData['roomateSnow'] = true;
+    this.prints = new Mesh(shape, ground);
+    this.prints.receiveShadow = true;
+    this.prints.frustumCulled = false;
+    this.prints.renderOrder = 2;
+
+    this.pin = new Sprite(
+      new SpriteMaterial({
+        map: painted(128, (ctx) => {
+          drawPin(ctx, 64, 118, 100, MAP_DAY.pin);
+        }),
+        transparent: true,
+        depthWrite: false,
+        toneMapped: false,
+      }),
+    );
+    this.hand = new Sprite(
+      new SpriteMaterial({
+        map: painted(128, (ctx) => {
+          drawHand(ctx, 128, RED);
+        }),
+        transparent: true,
+        depthWrite: false,
+        toneMapped: false,
+      }),
+    );
+    this.light = new Mesh(
+      new PlaneGeometry(GUIDE_DOOR.widthM, GUIDE_DOOR.heightM),
+      new MeshBasicMaterial({
+        map: painted(128, (ctx) => {
+          drawDoorLight(ctx, 128);
+        }),
+        color: GUIDE_DOOR.colour,
+        transparent: true,
+        depthWrite: false,
+        blending: AdditiveBlending,
+        toneMapped: false,
+      }),
+    );
+    this.pin.renderOrder = 3;
+    this.hand.renderOrder = 3;
+    this.light.renderOrder = 3;
+    this.group.add(this.prints, this.pin, this.hand, this.light);
+    for (const child of this.group.children) child.visible = false;
+  }
+
+  /** The mark is cut for walking or for driving, the first time each is wanted. */
+  private cut(kind: GuideRoute['kind']): void {
+    if (this.kind === kind) return;
+    this.kind = kind;
+    const { material } = this.prints;
+    material.map?.dispose();
+    material.normalMap?.dispose();
+    const made = pressedTextures(kind);
+    const fresh = material.map === null;
+    material.map = made?.cover ?? null;
+    material.normalMap = made?.lean ?? null;
+    if (fresh) material.needsUpdate = true;
+  }
+
+  private take(route: GuideRoute): void {
+    this.route = route;
+    this.cut(route.kind);
+    this.falls = footfallsOf(route);
+    this.roads = this.falls.map((fall) => route.kind === 'drive' || onRoad(route.area, fall));
+    this.shown = 0;
+  }
+
+  frame(camera: Camera, seconds: number, elapsed: number): void {
+    const { route, status, target } = useGuide.getState();
+    const him = poseNow();
+    if (route !== null && route !== this.route) this.take(route);
+    const guiding = route !== null && status === 'guiding';
+    const near = 1 - Math.exp(-seconds * EASE_RATE);
+    const ease = (now: number, want: number): number => {
+      const next = now + (want - now) * near;
+      return next < 0.004 && want === 0 ? 0 : next;
+    };
+    this.shown = ease(this.shown, guiding ? 1 : 0);
+    const along = guideNow.following?.along ?? 0;
+    const crossing = guiding && route.kind === 'foot' ? crossingAhead() : null;
+    const held = crossing !== null && crossing.says === 'wait' ? crossing.step.along : undefined;
+    this.lay(along, held);
+
+    /* The door and the pin outlast the way by the moment it takes them to go. */
+    if (target !== null && (guiding || status === 'arrived')) {
+      this.door = target.door;
+      this.end = target.spot.at;
+    }
+    const fov =
+      camera instanceof PerspectiveCamera ? (camera.fov * Math.PI) / 180 : (45 * Math.PI) / 180;
+    this.hang(camera, fov, him, guiding && target?.spot.area === route.area, near, elapsed);
+    this.lightDoor(him, target !== null && (guiding || status === 'arrived'), near);
+
+    const kerb = held === undefined || route === null ? undefined : wayLeft(route.points, held)[0];
+    this.handShown = ease(this.handShown, kerb === undefined ? 0 : 1);
+    this.hand.visible = this.handShown > 0;
+    this.hand.material.opacity = this.handShown;
+    if (kerb !== undefined) {
+      this.hand.position.set(kerb.x, GUIDE_HAND.overM, kerb.z);
+      const metres = camera.position.distanceTo(this.hand.position);
+      this.hand.scale.setScalar(
+        Math.min(GUIDE_HAND.heightM, GUIDE_HAND.mostShare / shareOfView(1, metres, fov)),
+      );
+    }
+  }
+
+  private hang(
+    camera: Camera,
+    fov: number,
+    him: GuidePoint | null,
+    wanted: boolean,
+    near: number,
+    elapsed: number,
+  ): void {
+    const at = this.door ?? this.end;
+    if (at === null) return;
+    const { overM, bobM, bobSeconds } = GUIDE_MARKER;
+    const y = overM + Math.sin((elapsed / bobSeconds) * Math.PI * 2) * bobM;
+    const look = markerLook(
+      camera.position,
+      him === null ? { x: at.x + 99, y: 0, z: at.z } : { x: him.x, y: 0.8, z: him.z },
+      { x: at.x, y, z: at.z },
+      fov,
+    );
+    const want = wanted ? look.opacity : 0;
+    /* Going is at once where it would be in the way; coming back is eased. */
+    this.pinShown = Math.min(want, this.pinShown + (want - this.pinShown) * near + 0.004);
+    this.pin.visible = this.pinShown > 0.004;
+    this.pin.material.opacity = this.pinShown;
+    this.pin.position.set(at.x, y, at.z);
+    /* The pin is drawn 100 tall in a square of 128. */
+    this.pin.scale.setScalar(look.heightM * 1.28);
+  }
+
+  private lightDoor(him: GuidePoint | null, wanted: boolean, near: number): void {
+    const { door } = this;
+    const { fromM, fullM, opacity, heightM } = GUIDE_DOOR;
+    let want = 0;
+    if (door !== null && him !== null && wanted) {
+      const metres = Math.hypot(him.x - door.x, him.z - door.z);
+      want = Math.min(1, Math.max(0, (fromM - metres) / (fromM - fullM)));
+    }
+    this.lit += (want - this.lit) * near;
+    if (want === 0 && this.lit < 0.004) this.lit = 0;
+    this.light.visible = this.lit > 0;
+    this.light.material.opacity = this.lit * opacity;
+    if (door === null) return;
+    this.light.position.set(door.x, KERB.height + heightM / 2, door.z);
+    this.light.rotation.y = door.facing + Math.PI;
+  }
+
+  private lay(along: number, holdAt: number | undefined): void {
+    const { geometry } = this.prints;
+    const { route } = this;
+    let quads = 0;
+    if (route !== null && this.shown > 0) {
+      const driving = route.kind === 'drive';
+      const seen = driving
+        ? chevronsShown(this.falls, along)
+        : printsShown(this.falls, along, holdAt);
+      const first = seen[0];
+      const from = first === undefined ? 0 : this.falls.indexOf(first.fall);
+      const next = seen.find((print) => print.next);
+      if (next !== undefined) {
+        const road = this.roads[from + seen.indexOf(next)] === true;
+        const { glow } = GUIDE_PRINTS;
+        this.quad(0, next, road, 'glow', glow.sizeM, GLOW, glow.opacity * this.shown);
+        quads = 1;
+      }
+      seen.forEach((print, k) => {
+        if (quads >= MOST) return;
+        const road = this.roads[from + k] === true;
+        const press = this.winter && !road ? GUIDE_PRINTS.snow : GUIDE_PRINTS.wet;
+        this.quad(
+          quads,
+          print,
+          road,
+          'mark',
+          driving ? GUIDE_CHEVRONS.sizeM : GUIDE_PRINTS.sizeM,
+          driving ? GOLD : this.winter && !road ? SNOW : WET,
+          (driving ? GUIDE_CHEVRONS.opacity : press.opacity) * print.strength * this.shown,
+        );
+        quads += 1;
+      });
+    }
+    this.prints.visible = quads > 0;
+    geometry.setDrawRange(0, quads * 6);
+    for (const name of ['position', 'uv', 'color']) {
+      const attribute = geometry.getAttribute(name);
+      if (attribute instanceof BufferAttribute) attribute.needsUpdate = true;
+    }
+  }
+
+  private quad(
+    k: number,
+    { fall }: ShownPrint,
+    road: boolean,
+    cell: keyof typeof PRINT_CELL,
+    size: number,
+    colour: Color,
+    opacity: number,
+  ): void {
+    const { geometry } = this.prints;
+    const position = geometry.getAttribute('position');
+    const uv = geometry.getAttribute('uv');
+    const ink = geometry.getAttribute('color');
+    const y = (road ? 0 : KERB.height) + GUIDE_PRINTS.liftM;
+    const ahead = { x: Math.sin(fall.facing), z: Math.cos(fall.facing) };
+    const [low, high] = PRINT_CELL[cell];
+    const half = size / 2;
+    /* Heel left, heel right, toe right, toe left, seen from above with the toes ahead. */
+    const corners = [
+      [-1, -1],
+      [1, -1],
+      [1, 1],
+      [-1, 1],
+    ] as const;
+    corners.forEach(([right, toe], c) => {
+      const at = k * 4 + c;
+      position.setXYZ(
+        at,
+        fall.x + (-ahead.z * right + ahead.x * toe) * half,
+        y,
+        fall.z + (ahead.x * right + ahead.z * toe) * half,
+      );
+      uv.setXY(at, right < 0 ? low : high, toe < 0 ? 0 : 1);
+      ink.setXYZW(at, colour.r, colour.g, colour.b, opacity);
+    });
+  }
+
+  dispose(): void {
+    const { material, geometry } = this.prints;
+    material.map?.dispose();
+    material.normalMap?.dispose();
+    material.dispose();
+    geometry.dispose();
+    for (const part of [this.pin, this.hand, this.light]) {
+      part.material.map?.dispose();
+      part.material.dispose();
+    }
+    this.light.geometry.dispose();
+  }
 }
 
-function Trail({ route }: { readonly route: GuideRoute }): React.JSX.Element {
-  const mesh = useRef<InstancedMesh>(null);
-  const pin = useRef<Sprite>(null);
-  const prints = useMemo(() => printsOf(route), [route]);
-  const kind = route.kind;
+export function GuideTrail(): React.JSX.Element | null {
+  /* Made the first time a way is asked for, and kept: a player who never asks pays nothing. */
+  const asked = useGuide((s) => s.target !== null);
+  const [wanted, setWanted] = useState(asked);
+  if (asked && !wanted) setWanted(true);
+  return wanted ? <Laid /> : null;
+}
 
-  const made = useMemo(() => {
-    const plane = new PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
-    const print = new MeshBasicMaterial({
-      map: painted(256, (ctx) => {
-        drawPrint(ctx, 256, kind, MAP_DAY.route);
-      }),
-      color: new Color('#ffffff'),
-      transparent: true,
-      opacity: GUIDE_TRAIL.opacity,
-      depthWrite: false,
-      side: DoubleSide,
-      toneMapped: false,
-    });
-    const marker = new SpriteMaterial({
-      map: painted(128, (ctx) => {
-        drawPin(ctx, 64, 118, 100, MAP_DAY.pin);
-      }),
-      transparent: true,
-      depthWrite: false,
-      toneMapped: false,
-    });
-    return { plane, print, marker };
-  }, [kind]);
-
+function Laid(): React.JSX.Element {
+  const trail = useMemo(() => new Trail(), []);
   useEffect(
     () => () => {
-      made.plane.dispose();
-      made.print.map?.dispose();
-      made.print.dispose();
-      made.marker.map?.dispose();
-      made.marker.dispose();
+      trail.dispose();
     },
-    [made],
+    [trail],
   );
-
-  const work = useMemo(
-    () => ({
-      matrix: new Matrix4(),
-      turn: new Quaternion(),
-      up: new Vector3(0, 1, 0),
-      at: new Vector3(),
-      size: new Vector3(),
-      drawn: -1,
-    }),
-    [],
-  );
-  useEffect(() => {
-    work.drawn = -1;
-  }, [prints, work]);
-
-  useFrame(({ clock, camera }) => {
-    const sprite = pin.current;
-    const end = route.points[route.points.length - 1];
-    const { heightM, bobM, bobSeconds } = GUIDE_TRAIL.pin;
-    if (sprite !== null && end !== undefined) {
-      const bob = Math.sin((clock.elapsedTime / bobSeconds) * Math.PI * 2) * bobM;
-      sprite.position.set(end.x, heightM + bob, end.z);
-      made.marker.opacity = pinShown(camera.position.distanceTo(sprite.position));
-      sprite.visible = made.marker.opacity > 0;
-    }
-    const ring = mesh.current;
-    const along = guideNow.following?.along ?? 0;
-    if (ring === null || Math.abs(along - work.drawn) < 0.04) return;
-    work.drawn = along;
-    const feel = GUIDE_TRAIL[kind];
-    const ease = GUIDE_TRAIL.easeM[kind];
-    let count = 0;
-    for (const print of prints) {
-      const ahead = print.along - along;
-      if (ahead < feel.startM * 0.5) continue;
-      if (ahead > feel.aheadM || count >= GUIDE_TRAIL.most) break;
-      const grown =
-        smooth((ahead - feel.startM * 0.5) / (ease * 0.2)) * smooth((feel.aheadM - ahead) / ease);
-      if (grown <= 0.02) continue;
-      work.turn.setFromAxisAngle(work.up, print.facing);
-      work.at.set(print.x, print.y, print.z);
-      work.size.setScalar(feel.sizeM * grown);
-      ring.setMatrixAt(count, work.matrix.compose(work.at, work.turn, work.size));
-      count += 1;
-    }
-    ring.count = count;
-    ring.instanceMatrix.needsUpdate = true;
+  useFrame(({ camera, clock }, delta) => {
+    trail.frame(camera, Math.min(delta, 0.1), clock.elapsedTime);
   });
-
-  return (
-    <group name="guide-trail">
-      <instancedMesh
-        ref={mesh}
-        args={[made.plane, made.print, GUIDE_TRAIL.most]}
-        frustumCulled={false}
-        renderOrder={2}
-      />
-      <sprite
-        ref={pin}
-        material={made.marker}
-        scale={[GUIDE_TRAIL.pin.sizeM, GUIDE_TRAIL.pin.sizeM, 1]}
-        renderOrder={3}
-      />
-    </group>
-  );
+  return <primitive object={trail.group} />;
 }

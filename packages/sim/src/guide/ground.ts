@@ -168,6 +168,9 @@ export function walkGround(area: GuideArea): WalkGround {
       const a = line[k - 1];
       const b = line[k];
       if (a === undefined || b === undefined) continue;
+      squaresAlong(shape, a, b, half + GUIDE_WALK.kerbM, (square) => {
+        if (cost[square] === price.pavement) cost[square] = price.pavement + GUIDE_WALK.kerbCost;
+      });
       squaresAlong(shape, a, b, half, (square) => {
         cost[square] = price.carriageway;
       });

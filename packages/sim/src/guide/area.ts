@@ -27,6 +27,8 @@ export interface NoGo {
 export interface GuideCrossing {
   readonly a: GuidePoint;
   readonly b: GuidePoint;
+  /** The signalled junction whose walking figure rules it, or null for a plain zebra. */
+  readonly junction: string | null;
 }
 
 /** Something a direction can be given by: "left at Green Crate". */

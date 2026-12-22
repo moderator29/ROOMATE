@@ -31,17 +31,74 @@ export const MINI_MAP = {
   sayMs: 2600,
 } as const;
 
-/** Paw prints on the pavement on foot, chevrons down the lane at the wheel. */
-export const GUIDE_TRAIL = {
-  foot: { everyM: 0.8, sizeM: 0.72, sideM: 0.24, startM: 0.9, aheadM: 22 },
-  drive: { everyM: 4.2, sizeM: 1.5, sideM: 0, startM: 6, aheadM: 90 },
-  most: 32,
-  /** Metres over which the trail comes up from nothing at each end. */
-  easeM: { foot: 3, drive: 12 },
+/**
+ * The trail: his own prints, pressed into the ground a few steps ahead of him.
+ *
+ * Wet and dark on paving and road, a dent in the snow, and a little gold round
+ * the next one only. They are laid at his own step, so he walks in them.
+ */
+export const GUIDE_PRINTS = {
+  /** One foot to the other, metres: the step the footfalls are heard at. */
+  stepM: 0.42,
+  /** Each foot this far off the middle line, and turned out by this much. */
+  sideM: 0.1,
+  toeOutRad: 0.14,
+  /** Across the square a print is drawn in; the print itself is two thirds of it. */
+  sizeM: 0.4,
+  /** Steps shown in front of him and behind, and how strong the first and last are. */
+  ahead: 9,
+  behind: 4,
+  nearest: 1,
+  farthest: 0.3,
+  /** The colour pressed into each ground, and how much of it. */
+  wet: { colour: '#120f0d', opacity: 0.62 },
+  snow: { colour: '#7d93b3', opacity: 0.85 },
+  /** Round the next print only. */
+  glow: { colour: '#ffc02e', opacity: 0.4, sizeM: 0.74 },
   /** Clear of the paving's own surface, so the two never fight. */
-  liftM: 0.035,
-  opacity: 0.92,
-  /** The marker over the end of the way. */
-  /* Nearer the lens than `goneM` it would stand between the player and his raccoon. */
-  pin: { sizeM: 0.85, heightM: 1.9, bobM: 0.08, bobSeconds: 2.4, goneM: 5, wholeM: 8 },
+  liftM: 0.012,
 } as const;
+
+/** At the wheel, worn gold chevrons down the lane. */
+export const GUIDE_CHEVRONS = {
+  everyM: 4.2,
+  sizeM: 1.5,
+  startM: 6,
+  aheadM: 90,
+  easeM: 12,
+  colour: '#ffc02e',
+  opacity: 0.8,
+} as const;
+
+/** The pin over the door he is going to, ruled by the screen it is seen on. */
+export const GUIDE_MARKER = {
+  /** Its own height in the street, metres, where the shares below allow it. */
+  heightM: 1,
+  /** Never taller than this share of the view, nor smaller than this one. */
+  mostShare: 0.08,
+  leastShare: 0.035,
+  /** The middle of it, above the ground: over a shop's door. */
+  overM: 2.7,
+  /** Gone when he is this near, whole from here. The door takes over. */
+  goneWithinM: 3,
+  wholeFromM: 5.5,
+  /** Gone when it comes this near the line from the lens to him, clear past this. */
+  sightGoneM: 1.1,
+  sightClearM: 2,
+  bobM: 0.06,
+  bobSeconds: 2.4,
+} as const;
+
+/** The door itself, lit as he reaches it. */
+export const GUIDE_DOOR = {
+  widthM: 1.5,
+  heightM: 2.5,
+  colour: '#ffcf6a',
+  opacity: 0.55,
+  /** From nothing at the first to full at the second, metres from it. */
+  fromM: 3.6,
+  fullM: 2,
+} as const;
+
+/** The small red hand over the kerb while the figure is red. */
+export const GUIDE_HAND = { heightM: 0.42, overM: 1.35, mostShare: 0.05 } as const;

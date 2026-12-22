@@ -16,6 +16,8 @@ import {
   SEED_DISTRICT,
   TOWER_QUAY,
   TOWER_QUAY_ROADS,
+  streetName,
+  type RoadNetwork,
 } from '@roomate/content';
 import {
   ancestorOfKind,
@@ -26,6 +28,7 @@ import {
   type DestinationRecord,
   type DriveNet,
   type GuideArea,
+  type GuideCrossing,
   type GuideLandmark,
   type GuidePlan,
   type GuidePoint,
@@ -34,10 +37,11 @@ import {
 import { DOORS, REGISTRY } from '../map/registry.ts';
 import { targetFor } from '../map/travelWorld.ts';
 import { roomArea } from './indoors.ts';
+import type { GuideDoor } from './guideStore.ts';
 import { coastObstacles } from '../world/coast/play/coastGround.ts';
 import { MARKET_ROW_LAYOUT } from '../world/marketRowLayout.ts';
 import { marketRowObstacles, marketRowRoads } from '../world/marketRowSolid.ts';
-import { layoutRoads } from '../world/road/layout.ts';
+import { layoutRoads, type RoadLayout } from '../world/road/layout.ts';
 import { pedCrossings } from '../world/road/pedCrossings.ts';
 import { quayKitPlan, quayDoors, quayObstacles } from '../world/towerQuay/quayPlan.ts';
 
@@ -56,6 +60,21 @@ function namedDoors(district: string): readonly GuideLandmark[] {
   );
 }
 
+/** The painted crossings, each with the junction whose figure rules it. */
+function crossingsOf(roads: RoadLayout): readonly GuideCrossing[] {
+  return pedCrossings(roads).map(({ a, b, nodeId }) => ({ a, b, junction: nodeId }));
+}
+
+/** What each piece of a district's roads is called, for the pieces that have a name. */
+function namesOf(district: string, roads: RoadNetwork): ReadonlyMap<string, string> {
+  return new Map(
+    roads.segments.flatMap(({ id }): readonly (readonly [string, string])[] => {
+      const name = streetName(district, id);
+      return name === null ? [] : [[id, name]];
+    }),
+  );
+}
+
 function marketRow(): GuideArea {
   const roads = marketRowRoads();
   return {
@@ -63,10 +82,10 @@ function marketRow(): GuideArea {
     solid: marketRowObstacles(),
     noGo: [],
     roads: roads.network,
-    crossings: pedCrossings(roads),
+    crossings: crossingsOf(roads),
     parked: MARKET_ROW_LAYOUT.dressing.filter((item) => item.kind === 'car'),
     landmarks: namedDoors(SEED_DISTRICT),
-    streetNames: new Map(),
+    streetNames: namesOf(SEED_DISTRICT, roads.network),
   };
 }
 
@@ -78,7 +97,7 @@ function towerQuay(): GuideArea {
     solid: quayObstacles(),
     noGo: [],
     roads: TOWER_QUAY_ROADS,
-    crossings: pedCrossings(layoutRoads(TOWER_QUAY_ROADS)),
+    crossings: crossingsOf(layoutRoads(TOWER_QUAY_ROADS)),
     parked: [],
     landmarks: plots.flatMap((plot, k): readonly GuideLandmark[] => {
       const door = doors[k];
@@ -86,7 +105,7 @@ function towerQuay(): GuideArea {
         ? []
         : [{ name: plot.shop.name, x: door.x, z: door.z }];
     }),
-    streetNames: new Map(),
+    streetNames: namesOf(TOWER_QUAY, TOWER_QUAY_ROADS),
   };
 }
 
@@ -173,6 +192,20 @@ export function spotOf(place: string): GuideSpot | null {
   const local: GuidePoint = { x: city.x - origin.x, z: city.z - origin.z };
   const at = nearestOpen(plan.walk, local);
   return at === null ? null : { area: district, at };
+}
+
+/** A doorstep is a pace out from the entrance, and the entrance stands out from the wall. */
+const DOORSTEP_TO_DOOR_M = 2.35;
+
+/** A building's own street door, against its wall. Null for a square, which has none. */
+export function doorOf(place: string): GuideDoor | null {
+  const step = DOORS.get(place);
+  if (step === undefined || place === MARKET_ROW_LAYOUT.square?.id) return null;
+  return {
+    x: step.x + Math.sin(step.facing) * DOORSTEP_TO_DOOR_M,
+    z: step.z + Math.cos(step.facing) * DOORSTEP_TO_DOOR_M,
+    facing: step.facing,
+  };
 }
 
 /** The street a point of the city is on, in that street's own metres. Null between them. */

@@ -22,12 +22,20 @@ import {
 import { usePin, type MapPin } from '../map/pins.ts';
 import { REGISTRY } from '../map/registry.ts';
 import { targetFor } from '../map/travelWorld.ts';
-import { guidePlan, spotOf, streetUnder } from './areas.ts';
+import { doorOf, guidePlan, spotOf, streetUnder } from './areas.ts';
+
+/** The door of a building that has one, against its wall. */
+export interface GuideDoor extends GuidePoint {
+  /** Radians: the way somebody walking up to it looks. */
+  readonly facing: number;
+}
 
 export interface GuideTarget {
   readonly kind: 'place' | 'pin' | 'car';
   readonly name: string;
   readonly spot: GuideSpot;
+  /** Null for a pin, a car, a square and a room. */
+  readonly door: GuideDoor | null;
   /** Where a journey there would put the player, for a target on another street. */
   readonly landing: GuideSpot;
 }
@@ -86,6 +94,7 @@ export const useGuide = create<GuideStore>((set) => {
         kind: 'place',
         name: REGISTRY.byId.get(place)?.name ?? REGISTRY.places.get(place)?.name ?? '',
         spot,
+        door: doorOf(place),
         landing: { area: travel.place, at: travel.landing },
       });
     },
@@ -95,12 +104,12 @@ export const useGuide = create<GuideStore>((set) => {
       const open = plan === null ? null : nearestOpen(plan.walk, at);
       if (open === null || Math.hypot(open.x - at.x, open.z - at.z) > PIN_SLACK_M) return false;
       const spot = { area, at: open };
-      return aim({ kind: 'pin', name: GUIDE_COPY.pin, spot, landing: spot });
+      return aim({ kind: 'pin', name: GUIDE_COPY.pin, spot, door: null, landing: spot });
     },
 
     toCar: ({ x, z }, area) => {
       const spot = { area, at: { x, z } };
-      return aim({ kind: 'car', name: GUIDE_COPY.car, spot, landing: spot });
+      return aim({ kind: 'car', name: GUIDE_COPY.car, spot, door: null, landing: spot });
     },
 
     stop: () => {

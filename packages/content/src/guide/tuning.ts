@@ -16,6 +16,12 @@ export const GUIDE_WALK = {
    * middle of the road still gets a way off it.
    */
   cost: { pavement: 1, crossing: 1.15, carriageway: 9 },
+  /**
+   * Added within this of the road's edge: the middle of the pavement is where
+   * a person walks, and in winter the kerb is where the snow is banked.
+   */
+  kerbM: 0.9,
+  kerbCost: 0.6,
   /** Ground this close to something solid costs a little more: nobody hugs a wall. */
   elbowRoomM: 1.1,
   elbowCost: 0.5,
@@ -65,6 +71,9 @@ export const GUIDE_FOLLOW = {
   /** How far back along the route a player may be found before it counts as leaving it. */
   behindM: 8,
 } as const;
+
+/** At a crossing: how near its kerb the guide starts to talk about it. */
+export const GUIDE_CROSSING = { sayWithinM: 3.5 } as const;
 
 /** What counts as a turn worth saying. */
 export const GUIDE_TURN = {

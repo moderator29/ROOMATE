@@ -24,6 +24,8 @@ export interface GuideStep {
   readonly by: string | null;
   /** The street turned into, when it has a name. */
   readonly onto: string | null;
+  /** At a crossing, the junction whose lights rule it. Null at a zebra, and everywhere else. */
+  readonly junction: string | null;
 }
 
 function placeBy(area: GuideArea, at: GuidePoint): string | null {
@@ -57,10 +59,11 @@ interface CrossingLine {
   readonly to: GuidePoint;
   /** Kerb to middle, metres. */
   readonly half: number;
+  readonly junction: string | null;
 }
 
 function crossingLines(area: GuideArea): readonly CrossingLine[] {
-  return area.crossings.map(({ a, b }) => {
+  return area.crossings.map(({ a, b, junction }) => {
     const dir = headingBetween(a, b);
     const mid = { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 };
     const reach = 2.2;
@@ -68,6 +71,7 @@ function crossingLines(area: GuideArea): readonly CrossingLine[] {
       from: { x: mid.x - dir.z * reach, z: mid.z + dir.x * reach },
       to: { x: mid.x + dir.z * reach, z: mid.z - dir.x * reach },
       half: apartM(a, b) / 2,
+      junction,
     };
   });
 }
@@ -82,7 +86,7 @@ function footSteps(area: GuideArea, route: FootRoute): readonly GuideStep[] {
     const b = points[k];
     if (a === undefined || b === undefined) continue;
     const span = apartM(a, b);
-    for (const { from: c, to: d, half } of crossings) {
+    for (const { from: c, to: d, half, junction } of crossings) {
       const t = meets(a, b, c, d);
       if (t === null) continue;
       const at = { x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t };
@@ -93,6 +97,7 @@ function footSteps(area: GuideArea, route: FootRoute): readonly GuideStep[] {
         at,
         by: null,
         onto: null,
+        junction,
       });
     }
     walked += span;
@@ -115,7 +120,7 @@ function footSteps(area: GuideArea, route: FootRoute): readonly GuideStep[] {
     if (angle >= GUIDE_TURN.leastRad) {
       const right = -comes.z * goes.x + comes.x * goes.z > 0;
       const say = angle >= GUIDE_TURN.backRad ? 'back' : right ? 'right' : 'left';
-      steps.push({ say, along: walked, at: b, by: placeBy(area, b), onto: null });
+      steps.push({ say, along: walked, at: b, by: placeBy(area, b), onto: null, junction: null });
       walked += bent;
       k = far;
     }
@@ -137,6 +142,7 @@ export function stepsOf(
     at: end,
     by: to,
     onto: null,
+    junction: null,
   };
   const steps =
     route.kind === 'foot'
@@ -151,6 +157,7 @@ export function stepsOf(
                   at: turn.at,
                   by: placeBy(area, turn.at),
                   onto: area.streetNames.get(turn.onto) ?? null,
+                  junction: null,
                 },
               ],
         );

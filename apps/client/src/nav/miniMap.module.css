@@ -74,6 +74,10 @@
   white-space: nowrap;
 }
 
+.lead[data-wait='true'] {
+  color: var(--rm-bad);
+}
+
 .lead strong {
   font-weight: var(--rm-fw-strong);
 }

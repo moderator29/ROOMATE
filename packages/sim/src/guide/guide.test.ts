@@ -4,12 +4,21 @@
  */
 
 import { describe, expect, test } from 'vitest';
-import { GUIDE_FOLLOW, GUIDE_WALK, MOVEMENT, type RoadNetwork } from '@roomate/content';
+import {
+  GUIDE_FOLLOW,
+  GUIDE_MARKER,
+  GUIDE_WALK,
+  MOVEMENT,
+  type RoadNetwork,
+} from '@roomate/content';
+import { secondsUntilWalk, signalAt } from '../road/signal.js';
 import { apartM, guideSolids, type GuideArea, type GuidePoint } from './area.js';
 import { driveRoute } from './drive.js';
 import { follow, nextStep, startFollowing } from './follow.js';
 import { squareAt } from './ground.js';
+import { crossingSays } from './crossing.js';
 import { driveNet } from './lanes.js';
+import { markerLook, shareOfView } from './marker.js';
 import { planTrip } from './trip.js';
 import { stepsOf } from './turns.js';
 import { footRoute, joinSquare, lineIsClear, nearestOpen, walkGuide } from './walk.js';
@@ -54,7 +63,7 @@ const AREA: GuideArea = {
   },
   noGo: [{ why: 'water', bounds: box(20, 50, -34, -16) }],
   roads: ROADS,
-  crossings: [{ a: { x: -40, z: 6.5 }, b: { x: -40, z: -6.5 } }],
+  crossings: [{ a: { x: -40, z: 6.5 }, b: { x: -40, z: -6.5 }, junction: null }],
   parked: [{ x: 30, z: 4.6 }],
   landmarks: [{ name: 'The Corner', x: -13, z: 11 }],
   streetNames: new Map([['s', 'South Street']]),
@@ -237,5 +246,75 @@ describe('a whole trip', () => {
       }),
     );
     expect(legs.map((leg) => leg.kind)).toEqual(['ride', 'foot']);
+  });
+});
+
+describe('at a crossing', () => {
+  test('it says cross only while the pole shows the walking figure', () => {
+    let walks = 0;
+    for (let second = 0; second < 120; second += 0.5) {
+      const shown = signalAt('mid', second).walk;
+      expect(crossingSays('mid', second)).toBe(shown === 'walk' ? 'go' : 'wait');
+      if (shown === 'walk') walks += 1;
+    }
+    expect(walks).toBeGreaterThan(10);
+    expect(crossingSays('mid', secondsUntilWalk('mid', 0) + 0.1)).toBe('go');
+  });
+
+  test('a zebra has no light, and lights nobody can read are not guessed at', () => {
+    expect(crossingSays(null, null)).toBe('go');
+    expect(crossingSays('mid', null)).toBe('look');
+  });
+
+  test('the step carries the junction that rules it', () => {
+    const ruled = { ...AREA, crossings: AREA.crossings.map((c) => ({ ...c, junction: 'mid' })) };
+    const route = must(footRoute(guide, { x: -20, z: 9 }, { x: -20, z: -9 }));
+    expect(stepsOf(ruled, route, null).find((step) => step.say === 'cross')?.junction).toBe('mid');
+  });
+});
+
+describe('the marker over the door', () => {
+  const fov = (42 * Math.PI) / 180;
+  const him = { x: 0, y: 0.8, z: 0 };
+
+  test('never covers more than its share of the screen, at any distance or angle', () => {
+    let seen = 0;
+    for (let far = 0.3; far < 60; far += 0.37) {
+      for (let turn = 0; turn < 6.28; turn += 0.5) {
+        const at = { x: Math.sin(turn) * 9, y: 2.7, z: Math.cos(turn) * 9 };
+        const lens = {
+          x: at.x + Math.sin(turn * 3) * far,
+          y: 2.2,
+          z: at.z + Math.cos(turn * 3) * far,
+        };
+        const metres = Math.hypot(lens.x - at.x, lens.y - at.y, lens.z - at.z);
+        const { heightM } = markerLook(lens, him, at, fov);
+        expect(shareOfView(heightM, metres, fov)).toBeLessThanOrEqual(
+          GUIDE_MARKER.mostShare + 1e-9,
+        );
+        seen += 1;
+      }
+    }
+    expect(seen).toBeGreaterThan(1000);
+  });
+
+  test('is gone by the time he is at the door', () => {
+    const lens = { x: 8, y: 3, z: 8 };
+    const shown = (metres: number) =>
+      markerLook(lens, him, { x: -metres, y: 2.7, z: 0 }, fov).opacity;
+    expect(shown(2)).toBe(0);
+    expect(shown(3)).toBe(0);
+    expect(shown(4)).toBeGreaterThan(0);
+    expect(shown(4)).toBeLessThan(shown(5));
+    expect(shown(6)).toBe(1);
+  });
+
+  test('is never drawn between the lens and him', () => {
+    /* The frame that swallowed the screen: he walks at the lens, the door between them. */
+    const lens = { x: 0, y: 2.6, z: 12 };
+    expect(markerLook(lens, him, { x: 0, y: 1.7, z: 6 }, fov).opacity).toBe(0);
+    /* Well off to one side, or past him, it stays. */
+    expect(markerLook(lens, him, { x: 5, y: 2.7, z: 6 }, fov).opacity).toBe(1);
+    expect(markerLook(lens, him, { x: 0, y: 2.7, z: -9 }, fov).opacity).toBe(1);
   });
 });

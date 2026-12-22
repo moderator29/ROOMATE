@@ -28,6 +28,16 @@ export const GUIDE_COPY = {
   /** Read out by a screen reader for the whole mini map. */
   map: 'Map',
   openMap: 'Open the map',
+  /** At a crossing, by the figure on the pole. `look` is for lights nobody can read out. */
+  crossing: { go: 'Cross', wait: 'Wait', look: 'Crossing' },
+  crossingWords: {
+    go: 'Cross now',
+    wait: 'Wait for the green figure',
+    look: 'Cross with the lights',
+  },
+  /** Read out: what the distance is a distance to. */
+  toTurn: '{metres} to the turn',
+  toPlace: '{metres} to {place}',
   /** "40 m" and "now". */
   metres: '{metres} m',
   now: 'Now',

@@ -22,6 +22,13 @@ export interface DriveBench {
   readonly now: typeof driveNow;
   /** The numbers of the view and of the driver, to try others in one page load. */
   readonly tune: { readonly chase: object; readonly life: object };
+  /** Everything the car has met since the page opened, for a run to say what it touched. */
+  readonly bumps: {
+    readonly what: string;
+    readonly x: number;
+    readonly z: number;
+    readonly kph: number;
+  }[];
   /** Whether the world is drawn yet: `stage` is `ready` when it is. */
   readonly load: typeof useWorldLoad;
 }
@@ -38,10 +45,16 @@ const bench: DriveBench = {
   now: driveNow,
   load: useWorldLoad,
   tune: { chase: DRIVE_VIEW.chase, life: DRIVER_LIFE },
+  bumps: [],
 };
 
 if (import.meta.env.DEV && typeof window !== 'undefined' && debugEnabled()) {
   window.__drive = bench;
+}
+
+/** Keeps a bump for the bench. Nothing outside the dev server. */
+export function noteBump(what: string, x: number, z: number, speedMps: number): void {
+  if (import.meta.env.DEV) bench.bumps.push({ what, x, z, kph: speedMps * 3.6 });
 }
 
 /** Seconds of driving for each second of frame: 1 outside the dev server. */

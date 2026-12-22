@@ -21,12 +21,10 @@ import {
 import {
   clearOfFeet,
   createTraffic,
-  footprintBounds,
   seedTraffic,
   stepTraffic,
   trafficCapacity,
   vehiclePose,
-  type Bounds,
   type SignalNode,
   type TrafficLane,
   type TrafficState,
@@ -34,7 +32,12 @@ import {
 import { TrafficEar } from '../../audio/TrafficEar.tsx';
 import { playAt } from '../../audio/engine/engine.ts';
 import { characterSpots, type CharacterSpot } from '../presence/characterSpots.ts';
-import { reportVehicles, useVehicleSource } from '../presence/vehicleFootprints.ts';
+import {
+  reportVehicles,
+  useVehicleSource,
+  vehicleBox,
+  type VehicleBox,
+} from '../presence/vehicleFootprints.ts';
 import type { DrawnVehicle } from '../vehicle/drawn.ts';
 import { VehicleFleetMesh, useFleetHandle } from '../vehicle/VehicleFleet.tsx';
 import { Ploughs } from '../life/Ploughs.tsx';
@@ -201,11 +204,11 @@ export function Traffic({
     () =>
       parked.map((vehicle) => {
         const kind = vehicleKind(vehicle.kindId);
-        return footprintBounds(vehicle.x, vehicle.z, vehicle.facing, kind.length, kind.width);
+        return vehicleBox(vehicle, kind);
       }),
     [parked],
   );
-  const footprints = useRef<Bounds[]>([]);
+  const footprints = useRef<VehicleBox[]>([]);
   const hoursRef = useRef(hours);
   const sampled = useRef(0);
   const movedM = useRef(0);
@@ -372,7 +375,7 @@ export function Traffic({
     solid.length = 0;
     for (const vehicle of fleet) {
       const kind = vehicleKind(vehicle.kindId);
-      solid.push(footprintBounds(vehicle.x, vehicle.z, vehicle.facing, kind.length, kind.width));
+      solid.push(vehicleBox(vehicle, kind));
     }
     for (const box of kerb) solid.push(box);
     reportVehicles(footprintSource, solid);

@@ -122,6 +122,8 @@ export interface Walker {
   readonly z: number;
   /** Set for someone keeping a lane of their own: see `CorridorCharacter`. */
   readonly facing?: number;
+  /** Room kept behind it: see `CorridorCharacter`. */
+  readonly roomM?: number;
 }
 
 /**

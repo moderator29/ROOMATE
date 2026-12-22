@@ -163,6 +163,8 @@ export function roadShiver(coveredM: number, speedShare: number): number {
 export interface BodySpot extends Spot {
   /** So a vehicle passing alongside in its own lane is not held up by it. */
   readonly facing: number;
+  /** So one behind it leaves the player's lens its place. */
+  readonly roomM: number;
 }
 
 /**
@@ -184,6 +186,7 @@ export function bodySpots(state: DriveState, kind: VehicleKind): readonly BodySp
         x: state.x + sin * along + cos * side,
         z: state.z + cos * along - sin * side,
         facing: state.facing,
+        roomM: DRIVE_FEEL.roomBehindM,
       });
     }
   }

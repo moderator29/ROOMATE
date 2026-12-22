@@ -23,7 +23,6 @@ import {
   type CollectionModel,
   type VehicleKindId,
 } from '@roomate/content';
-import { footprintBounds } from '@roomate/sim';
 import { createGradientEnvironment } from '../../scene/lighting/gradientEnvironment.ts';
 import type { DrawnVehicle } from '../vehicle/drawn.ts';
 import { NIGHT_STREET_SKY } from '../vehicle/VehicleFleet.tsx';
@@ -31,7 +30,7 @@ import { disposeVehicle, setVehicleEnvironment, type BuiltVehicle } from './buil
 import { buildVehicle, poseVehicle } from './vehicle.ts';
 import { PlayerBikes } from './PlayerBike.tsx';
 import { StreetHeroCars } from './hero/StreetHeroCars.tsx';
-import { reportVehicles, useVehicleSource } from '../presence/vehicleFootprints.ts';
+import { reportVehicles, useVehicleSource, vehicleBox } from '../presence/vehicleFootprints.ts';
 
 /**
  * Whether an owned vehicle is drawn here. A kind the street fleet draws as a
@@ -142,7 +141,7 @@ export function HeroVehicles({
       footprintSource,
       parked.map((vehicle) => {
         const kind = vehicleKind(vehicle.kindId);
-        return footprintBounds(vehicle.x, vehicle.z, vehicle.facing, kind.length, kind.width);
+        return vehicleBox(vehicle, kind);
       }),
     );
   }, [parked, footprintSource]);

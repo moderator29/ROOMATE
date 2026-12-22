@@ -12,6 +12,7 @@ import {
   type ChaseInput,
   type ChaseState,
   type ChasedCar,
+  type OtherVehicle,
 } from './chase.ts';
 
 const drivable = VEHICLE_KINDS.filter((kind) => kind.priceMinor > 0);
@@ -102,6 +103,7 @@ describe('one frame of the view at the wheel', () => {
     drag: { yaw: 0, tilt: 0, held: false },
     footWay: 90,
     openArm: () => 1,
+    others: [],
     reducedMotion: false,
   };
   const run = (from: ChaseState, input: ChaseInput, seconds: number, dt = 1 / 30): ChaseState => {
@@ -169,6 +171,46 @@ describe('one frame of the view at the wheel', () => {
       last = frame.shot;
     }
     expect(last?.fov).toBeCloseTo(DRIVE_VIEW.chase.wide.fov, 0);
+  });
+
+  it('is never inside a van, pulling out from between two of them, and never jumps', () => {
+    const van = (z: number): OtherVehicle => ({
+      minX: -1,
+      maxX: 1,
+      minZ: z - 2.5,
+      maxZ: z + 2.5,
+      topM: 2.55,
+    });
+    /* One a metre off his tail, one in front, and one that comes up the lane beside him. */
+    const parked = [van(-5.8), van(6.2)];
+    let state = ON_FOOT;
+    let [x, z, facing, speedMps] = [0, 0, 0, 0];
+    let last: { x: number; y: number; z: number } | null = null;
+    for (let t = 0; t < 9; t += 1 / 30) {
+      if (t > 3) {
+        speedMps = Math.min(9, speedMps + 4 / 30);
+        facing = t < 3.8 ? facing + 0.8 / 30 : Math.max(0, facing - 0.8 / 30);
+        x += (Math.sin(facing) * speedMps) / 30;
+        z += (Math.cos(facing) * speedMps) / 30;
+      }
+      const passing = { ...van(-30 + t * 8), minX: 2.2, maxX: 4.2 };
+      const others = [...parked, passing];
+      const car = { ...HATCH, x, z, facing };
+      const frame = stepChase(state, { ...STILL, car, speedMps, others }, 1 / 30);
+      state = frame.state;
+      if (frame.shot === null) throw new Error('no view');
+      const { eye } = blendShots(foot, frame.shot, frame.weight, car, others);
+      for (const box of others) {
+        const over = eye.x > box.minX && eye.x < box.maxX && eye.z > box.minZ && eye.z < box.maxZ;
+        if (over) expect(eye.y, `at ${t.toFixed(2)} s`).toBeGreaterThan(box.topM + 0.2);
+      }
+      if (last !== null)
+        expect(
+          Math.hypot(eye.x - last.x, eye.y - last.y, eye.z - last.z),
+          `at ${t.toFixed(2)} s`,
+        ).toBeLessThan(0.75);
+      last = eye;
+    }
   });
 
   it('stands on his side of the car while he waits, square behind once he is away, and never turns the stick', () => {

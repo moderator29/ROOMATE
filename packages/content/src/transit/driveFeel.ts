@@ -53,10 +53,10 @@ export const DRIVE_FEEL = {
   },
   /** The body on its springs: roll out of a turn, nose down on the brake. */
   lean: {
-    rollPerMps2: 0.0075,
-    rollMaxRad: 0.05,
-    pitchPerMps2: 0.0045,
-    pitchMaxRad: 0.032,
+    rollPerMps2: 0.009,
+    rollMaxRad: 0.09,
+    pitchPerMps2: 0.0062,
+    pitchMaxRad: 0.055,
     /** Two wheels lean the other way, into the turn, and further. */
     twoWheelRollPerMps2: 0.03,
     twoWheelRollMaxRad: 0.2,
@@ -94,10 +94,10 @@ export const DRIVE_FEEL = {
     exhaust: {
       /** Puffs a second standing still, and flat out. */
       idleHz: 5,
-      runHz: 14,
-      lifeS: 1.3,
+      runHz: 8,
+      lifeS: 1,
       startM: 0.06,
-      endM: 0.7,
+      endM: 0.45,
       opacity: 0.32,
       /** Ticking over, a thread of it: this share of the puff he pulls away with. */
       idleShare: 0.35,
@@ -107,7 +107,7 @@ export const DRIVE_FEEL = {
       driftMps: 1.1,
       riseMps: 0.32,
       /** By this speed the wind has torn all but the rest of it away: left whole, it was a row of balls behind him. */
-      thinned: 0.8,
+      thinned: 0.9,
       thinnedMps: 7,
     },
     spray: {
@@ -127,6 +127,8 @@ export const DRIVE_FEEL = {
    * apart than this, so a van behind stops at the bumper, not at the middle.
    */
   bodySpotEveryM: 0.9,
+  /** Traffic keeps this much further back from a car a player drives: his view stands there. */
+  roomBehindM: 6,
   /** The read-out: at or under this many metres a second it shows zero. */
   readoutZeroMps: 0.25,
 } as const;

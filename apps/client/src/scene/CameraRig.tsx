@@ -85,6 +85,7 @@ import { roomShare } from './roomShare.ts';
 import { PlayerLocator } from './PlayerLocator.tsx';
 import { registerPlayCamera } from './nearFade.ts';
 import { ON_FOOT, blendShots, stepChase } from '../world/transit/chase.ts';
+import { vehicleFootprints } from '../world/presence/vehicleFootprints.ts';
 import './worldMarks.css';
 
 /**
@@ -681,6 +682,7 @@ export function CameraRig({
               { x: car.x, y: upM, z: car.z },
               { x: -Math.sin(bearing) * backM, y: 0, z: -Math.cos(bearing) * backM },
             ),
+          others: vehicleFootprints(),
           reducedMotion,
         },
         delta,
@@ -692,6 +694,7 @@ export function CameraRig({
           frame.shot,
           frame.weight,
           car,
+          vehicleFootprints(),
         );
         camera.position.set(seen.eye.x, seen.eye.y, seen.eye.z);
         camera.lookAt(held.set(seen.look.x, seen.look.y, seen.look.z));

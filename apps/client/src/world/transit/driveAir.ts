@@ -133,7 +133,10 @@ export function createDriveAir(): DriveAirState {
               dx: -sin * push + scatter(count, 1) * 0.12,
               dy: e.riseMps * (1 + scatter(count, 2) * 0.3),
               dz: -cos * push + scatter(count, 3) * 0.12,
-              life: e.lifeS * (1 + scatter(count, 4) * 0.2),
+              life:
+                e.lifeS *
+                (1 + scatter(count, 4) * 0.2) *
+                (1 - 0.6 * Math.min(1, pace / e.thinnedMps)),
               startM: e.startM,
               endM: e.endM,
               opacity:

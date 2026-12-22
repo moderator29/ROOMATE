@@ -62,6 +62,14 @@ function clamp(value: number, low: number, high: number): number {
   return Math.min(high, Math.max(low, value));
 }
 
+/** The fastest it is let go with the wheel this far over: its top speed, or a corner's pace. */
+export function paceInCorner(kind: VehicleKind, steer: number): number {
+  const { fromSteer, fullSteer, mps } = DRIVING.corner;
+  const top = topSpeedOf(kind);
+  const over = clamp((Math.abs(steer) - fromSteer) / (fullSteer - fromSteer), 0, 1);
+  return top + (Math.min(top, mps) - top) * over;
+}
+
 /**
  * One step of a drive.
  *
@@ -96,7 +104,11 @@ export function stepDrive(
       const drop = handling.brakeMps2 * Math.abs(asked) * seconds;
       speed = speed > 0 ? Math.max(0, speed - drop) : Math.min(0, speed + drop);
     } else {
-      speed += asked * handling.accelMps2 * seconds;
+      const pace = asked > 0 ? paceInCorner(kind, input.steer) : top;
+      speed =
+        speed > pace
+          ? Math.max(pace, speed - DRIVING.corner.easeMps2 * seconds)
+          : Math.min(asked > 0 ? pace : top, speed + asked * handling.accelMps2 * seconds);
     }
   } else {
     const drop = DRIVING.coastMps2 * seconds;
@@ -125,7 +137,8 @@ export function stepDrive(
    */
   const fast = Math.min(1, Math.abs(speed) / Math.max(top, 0.001));
   const bite = 1 - (1 - DRIVING.steerAtSpeed) * fast;
-  const turn = steer * handling.turnPerSteer * bite * speed * seconds;
+  const most = DRIVING.corner.yawMostRadPerS;
+  const turn = clamp(steer * handling.turnPerSteer * bite * speed, -most, most) * seconds;
   const facing = state.facing + turn;
 
   const step = speed * seconds;

@@ -46,6 +46,7 @@ import {
   bodySpots,
   AT_REST_ON_SPRINGS,
   kickSprings,
+  LEVEL,
   leanOf,
   roadShiver,
   stepSprings,
@@ -74,7 +75,7 @@ import { seatFrameOf, worldOf } from '../vehicles/seat.ts';
 import { seatRest, waitSpot } from '../vehicles/hero/ride.ts';
 import { characterSpots } from '../presence/characterSpots.ts';
 import { reportDrivenCar, soundDrivenHorn } from '../presence/drivenCar.ts';
-import { vehicleFootprints } from '../presence/vehicleFootprints.ts';
+import { vehicleFootprints, vehicleTopM } from '../presence/vehicleFootprints.ts';
 import { playSound } from '../../audio/bus.ts';
 import { leaveTheWheel } from './driverSeat.ts';
 import { poseRider, riderPoints, rides } from './riderPose.ts';
@@ -83,7 +84,7 @@ import { nextGetInGag, playGetInGag, type GetInGag } from './getInGag.ts';
 import { wheelGrip } from '../vehicles/hero/wheelGrip.ts';
 import { endDrive, reportDrive, roadAt } from './driveNav.ts';
 import { MARKET_ROW_LAYOUT } from '../marketRowLayout.ts';
-import { drivePace } from './driveBench.ts';
+import { drivePace, noteBump } from './driveBench.ts';
 import {
   BEAT_START,
   GET_IN,
@@ -94,6 +95,7 @@ import {
   stepBeat,
   walkUp,
 } from './heroBeats.ts';
+import { useProfile } from '../../state/profile.ts';
 import { drivenRig, openDoor } from '../vehicles/hero/drivenRig.ts';
 
 export interface DriveSeatProps {
@@ -204,6 +206,8 @@ export function DriveSeat({
   const windowDown = useRef(0);
   const armOut = useRef(0);
   const hanging = useRef(0);
+  /* With less motion asked for, the body neither rolls nor dips nor shivers; a two-wheeler still leans to turn. */
+  const calm = useProfile((profile) => profile.settings.reducedMotion);
   /* The one small thing that happens on getting in, and whether it has. */
   const gag = useRef<GetInGag | null>(null);
   const wait = useRef<YieldWait>(NOT_WAITING);
@@ -260,9 +264,11 @@ export function DriveSeat({
       drivenRef.current = null;
       rideRef.current = null;
       reportDrivenCar(null);
+      /* A car left at the kerb holds nobody up. */
+      walkersRef.current = [];
       endDrive();
     },
-    [park, vehicle.vehicleId, day, drivenRef, rideRef],
+    [park, vehicle.vehicleId, day, drivenRef, rideRef, walkersRef],
   );
 
   /* Before everything that draws from it: the car, then him in it, then the lens. */
@@ -321,7 +327,8 @@ export function DriveSeat({
         const cue = bumpSound(among.bump);
         playSound(cue.sound, cue.options);
         perfStats.driveBumps += 1;
-        body.current = kickSprings(body.current, among.bump, from.speedMps >= 0);
+        noteBump(among.bump.what, from.x, from.z, among.bump.speedMps);
+        if (!calm) body.current = kickSprings(body.current, among.bump, from.speedMps >= 0);
       }
       /* However hard the stick is pushed, nobody on foot is driven through:
          the car stops short of them or is held off their toes (DECISIONS
@@ -337,7 +344,8 @@ export function DriveSeat({
         playSound('hornCar');
         soundDrivenHorn();
       }
-      body.current = stepSprings(body.current, leanOf(from, past.state, dt, kind), dt, kind);
+      const lean = calm && rider === null ? LEVEL : leanOf(from, past.state, dt, kind);
+      body.current = stepSprings(body.current, lean, dt, kind);
       spin.current =
         (spin.current + (past.state.coveredM - from.coveredM) / kind.wheelRadius) % (Math.PI * 2);
       state.current = past.state;
@@ -376,7 +384,7 @@ export function DriveSeat({
     const slowing = asked.brake || Math.sign(asked.throttle) * next.speedMps < -0.05;
 
     const share = Math.min(1, Math.abs(next.speedMps) / Math.max(topSpeedOf(kind), 0.001));
-    const bounce = body.current.heave + roadShiver(next.coveredM, share);
+    const bounce = calm ? 0 : body.current.heave + roadShiver(next.coveredM, share);
     driveView.pace = share;
 
     /* The window goes down once the engine runs, and he hangs out of it with an arm over the sill. */
@@ -557,7 +565,7 @@ export function DriveSeat({
       length: kind.length,
       width: kind.width,
       /* Body, cabin and the air under it; on two wheels, him. */
-      height: kind.wheels === 2 ? 1.8 : kind.height + kind.cabinHeight + 0.3,
+      height: kind.wheels === 2 ? 1.8 : vehicleTopM(kind),
     });
     /* The over-the-shoulder view follows this; driving, the shoulder is the
        car's. A camera still pinned to the raccoon's last heading on foot

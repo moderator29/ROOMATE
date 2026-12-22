@@ -309,3 +309,17 @@ describe('walking into a vehicle', () => {
     expect(walls.boxes).toHaveLength(0);
   });
 });
+
+describe('the room behind a car somebody drives', () => {
+  const van = { x: 0, z: 0, facing: 0, length: 5, width: 2, speedMps: 4 };
+  const tail = { x: 0, z: 9, facing: 0 };
+
+  it('is kept by whoever comes up behind it, and by nobody else', () => {
+    const plain = corridorGap(van, [tail]);
+    expect(corridorGap(van, [{ ...tail, roomM: 4 }])).toBeCloseTo(plain - 4);
+    expect(corridorGap(van, [{ ...tail, roomM: 40 }])).toBe(0);
+    /* Crossing behind it, or meeting it head on, is not following it. */
+    expect(corridorGap(van, [{ ...tail, facing: Math.PI / 2, roomM: 4 }])).toBeCloseTo(plain);
+    expect(corridorGap(van, [{ ...tail, facing: Math.PI, roomM: 4 }])).toBeCloseTo(plain);
+  });
+});

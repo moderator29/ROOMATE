@@ -554,6 +554,13 @@ export const DRIVING = {
   steerRateRadPerS: 2.6,
   steerAtSpeed: 0.2,
   /**
+   * A corner is taken at a corner's pace. With the wheel further over than
+   * `fromSteer` the car eases itself down, all the way at `fullSteer`, to a
+   * speed a right angle between two of our streets fits in; as the wheel
+   * comes back it pulls away again. Less wheel than that costs no speed.
+   */
+  corner: { fromSteer: 0.35, fullSteer: 0.65, mps: 7.2, easeMps2: 5, yawMostRadPerS: 1.7 },
+  /**
    * How much of the steering becomes a turn, as radians a second per metre
    * a second. Multiplied by the speed, so a standing car does not pivot.
    */
@@ -630,6 +637,14 @@ export const DRIVE_VIEW = {
     /** Never nearer the bodywork than this; with no room for it, over the roof by `roofM`. */
     offCarM: 0.7,
     roofM: 0.45,
+    /**
+     * Other vehicles behind him: the arm stops this far short of one, and
+     * where it cannot, the lens goes over its roof, rising from this far off.
+     */
+    offOthersM: 0.5,
+    overOthersM: 1.8,
+    othersInMs: 220,
+    othersOutMs: 800,
     /** Off a wall fast, and out again slowly. */
     wallInMs: 90,
     wallOutMs: 420,

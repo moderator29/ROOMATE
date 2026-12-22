@@ -37,6 +37,8 @@ export interface CorridorCharacter {
    * to its lane and is not in the way.
    */
   readonly facing?: number;
+  /** Room kept behind it, metres, by whoever comes up behind it going its way. */
+  readonly roomM?: number;
 }
 
 /**
@@ -96,7 +98,9 @@ export function corridorGap(
     /* Beside the body, past the nose line only in the margin: alongside, as
        at a car door or on the kerb, not in the way. Touching it still is. */
     if (along < nose && lateral > vehicle.width / 2 + c.characterRadiusM) continue;
-    const ahead = along - nose - c.characterRadiusM;
+    const following =
+      character.facing !== undefined && Math.cos(character.facing - vehicle.facing) > PARALLEL_COS;
+    const ahead = along - nose - c.characterRadiusM - (following ? (character.roomM ?? 0) : 0);
     if (ahead > reach) continue;
     nearest = Math.min(nearest, Math.max(0, ahead));
   }

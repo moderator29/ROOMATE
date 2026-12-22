@@ -8,20 +8,41 @@
  */
 
 import { useEffect, useId } from 'react';
-import type { Bounds } from '@roomate/sim';
+import type { VehicleKind } from '@roomate/content';
+import { footprintBounds, type Bounds } from '@roomate/sim';
 
-const sources = new Map<string, readonly Bounds[]>();
-const gathered: Bounds[] = [];
+/** A vehicle's footprint, and how high it stands: what a lens has to stay out of. */
+export interface VehicleBox extends Bounds {
+  readonly topM: number;
+}
+
+/** Bodywork, cabin and the air under them, metres. */
+export function vehicleTopM(kind: VehicleKind): number {
+  return kind.height + kind.cabinHeight + 0.3;
+}
+
+export function vehicleBox(
+  at: { readonly x: number; readonly z: number; readonly facing: number },
+  kind: VehicleKind,
+): VehicleBox {
+  return {
+    ...footprintBounds(at.x, at.z, at.facing, kind.length, kind.width),
+    topM: vehicleTopM(kind),
+  };
+}
+
+const sources = new Map<string, readonly VehicleBox[]>();
+const gathered: VehicleBox[] = [];
 let stale = true;
 
 /** This source's vehicles, now. Replaces what it said before. */
-export function reportVehicles(source: string, footprints: readonly Bounds[]): void {
+export function reportVehicles(source: string, footprints: readonly VehicleBox[]): void {
   sources.set(source, footprints);
   stale = true;
 }
 
 /** Every vehicle reported, from every source. Shared: read, do not keep. */
-export function vehicleFootprints(): readonly Bounds[] {
+export function vehicleFootprints(): readonly VehicleBox[] {
   if (stale) {
     gathered.length = 0;
     for (const footprints of sources.values()) {

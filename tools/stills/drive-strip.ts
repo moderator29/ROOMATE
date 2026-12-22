@@ -305,6 +305,17 @@ async function main(): Promise<void> {
       await run(2);
     };
 
+    const tune = async (set: Record<string, unknown>): Promise<void> => {
+      await page.evaluate((entries) => {
+        for (const [path, value] of entries) {
+          const keys = path.split('.');
+          const last = keys.pop() ?? '';
+          let at = (globalThis as Bench).__drive?.tune as Record<string, unknown>;
+          for (const key of keys) at = at[key] as Record<string, unknown>;
+          at[last] = value;
+        }
+      }, Object.entries(set));
+    };
     const play = async (part: string): Promise<void> => {
       if (part === 'climb') {
         await getIn(HOME);
@@ -412,13 +423,14 @@ async function main(): Promise<void> {
       if (part === 'held') {
         /* Over the mid-block zebra outside home again and again: who holds him, how long, does he get his turn. */
         for (let pass = 1; left() > 25_000; pass += 1) {
-          await drivable({ x: -24, z: 23.2, facing: -Math.PI / 2 });
+          /* From his own bay: put down in the lane, he can land on somebody. */
+          await drivable(HOME);
           await touch('touchStart', centre);
           const from = await read(page);
           let r = from;
           let since: { readonly who: string; readonly beat: number } | null = null;
           while (left() > 20_000 && r.x > -44) {
-            await push(r, -1, 0);
+            await push(r, -1, Math.abs(r.x - from.x) < 9 ? 0.3 : 0);
             await run(1);
             r = await read(page);
             if (since !== null && r.held !== since.who) {
@@ -427,6 +439,8 @@ async function main(): Promise<void> {
             }
             if (since === null && r.held !== '') since = { who: r.held, beat: r.beat };
           }
+          if (since !== null)
+            say(`  still held, ${(r.beat - since.beat).toFixed(1)} s so far, by: ${since.who}`);
           const how = r.x > -44 ? `NOT over, at ${r.x.toFixed(1)}` : 'over';
           say(`pass ${String(pass)}: ${how} after ${(r.beat - from.beat).toFixed(1)} s`);
           await leave();
@@ -434,19 +448,30 @@ async function main(): Promise<void> {
         return;
       }
 
+      if (part === 'roof') {
+        /* Walked round the car while he sits in it: out of the window, through the glass, over the roof. */
+        await drivable(HOME);
+        await run(25);
+        for (const [name, sideDeg, upM, pitchDeg] of [
+          ['roof-side', 70, 1.7, 6],
+          ['roof-front', 160, 1.7, 6],
+          ['roof-above', 35, 3.2, 26],
+        ] as const) {
+          await tune({
+            'chase.sideDeg': sideDeg,
+            'chase.upright.backM': 4.6,
+            'chase.upright.upM': upM,
+            'chase.upright.pitchDeg': pitchDeg,
+            'chase.upright.fov': 50,
+          });
+          await run(3);
+          await shot(name);
+        }
+        return;
+      }
+
       if (part === 'look') {
         /* The same place standing, then the same road flat out, once for each set of numbers. */
-        const tune = async (set: Record<string, unknown>): Promise<void> => {
-          await page.evaluate((entries) => {
-            for (const [path, value] of entries) {
-              const keys = path.split('.');
-              const last = keys.pop() ?? '';
-              let at = (globalThis as Bench).__drive?.tune as Record<string, unknown>;
-              for (const key of keys) at = at[key] as Record<string, unknown>;
-              at[last] = value;
-            }
-          }, Object.entries(set));
-        };
         await drivable(HOME);
         for (const [i, set] of TUNE.entries()) {
           await tune(set);
@@ -473,6 +498,8 @@ async function main(): Promise<void> {
 
       if (part === 'city') {
         await drivable(HOME);
+        /* His window down, the roof open and him settled under it. */
+        await run(Math.ceil(2500 / STEP_MS));
         await shot('seated');
         await touch('touchStart', centre);
         const begun = await read(page);

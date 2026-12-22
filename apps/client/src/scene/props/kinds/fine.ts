@@ -691,7 +691,7 @@ const DOUBLE_FROM = 1.25;
 /** How far the made duvet reaches up the bed from its foot, as a share of the mattress. */
 const DUVET_REACH = 0.66;
 const DUVET_THICK = 0.11;
-const PILLOW = { width: 0.56, depth: 0.38, height: 0.12 } as const;
+const PILLOW = { width: 0.62, depth: 0.38, height: 0.12 } as const;
 
 /** The duvet names a bed of this width carries. */
 export function bedDuvetNodes(width: number): readonly string[] {
@@ -728,20 +728,18 @@ export function bed(o: InteriorObjectDef): Part[] {
   const throwCloth = kit ? KIT_COLOURS.timber : PROPS.linenBlue;
   /* Where each head lies, in the bed's own frame: the rest anchors, turned back by the bed's rotation. */
   const turn = (o.rotation * Math.PI) / 180;
-  const heads = (o.restAt ?? []).map((rest): readonly [number, number] => {
+  const heads = (o.restAt ?? []).map((rest): readonly [number, number, number] => {
     const dx = rest.x - o.x;
     const dz = rest.z - o.z;
-    return [dx * Math.cos(turn) - dz * Math.sin(turn), dx * Math.sin(turn) + dz * Math.cos(turn)];
+    return [
+      dx * Math.cos(turn) - dz * Math.sin(turn),
+      dx * Math.sin(turn) + dz * Math.cos(turn),
+      rest.pillowM ?? PILLOW.height,
+    ];
   });
-  const lying = heads.length > 0 ? heads : [[0, head + 0.36] as const];
-  /* A single has a pillow each side of the one head, as a made bed has; a double has one a head. */
-  const pillows: readonly (readonly [number, number])[] =
-    lying.length === 1
-      ? [-1, 1].map(
-          (side) => [(lying[0]?.[0] ?? 0) + side * w * 0.225, lying[0]?.[1] ?? 0] as const,
-        )
-      : lying;
-  const pillowWidth = Math.min(PILLOW.width, w / pillows.length - 0.08);
+  /* One pillow under each head, as high as the contract says it stands (`RestAnchor.pillowM`). */
+  const pillows = heads.length > 0 ? heads : [[0, head + 0.36, PILLOW.height] as const];
+  const pillowWidth = Math.min(PILLOW.width, w / pillows.length - 0.16);
   const duvetLength = length * DUVET_REACH;
   const duvetZ = d / 2 - 0.04 - duvetLength / 2;
   const halves = bedDuvetNodes(w);
@@ -798,14 +796,19 @@ export function bed(o: InteriorObjectDef): Part[] {
       [w - 0.07, 0.04, length * (1 - DUVET_REACH) + 0.1],
       0.018,
     ),
-    /* Plump pillows: a rounded cushion inside its flanged case. */
-    ...pillows.flatMap(([x, z]) => {
-      const pz = Math.max(z, head + 0.14 + PILLOW.depth / 2);
+    /* A plump pillow under each head: a rounded cushion inside its flanged case. */
+    ...pillows.flatMap(([x, z, high]) => {
+      const pz = Math.max(z, head + 0.16 + PILLOW.depth / 2);
       return [
-        ball(white, [x, top + PILLOW.height * 0.42, pz], 0.5, {
-          scale: [pillowWidth * 0.98, PILLOW.height * 1.16, PILLOW.depth * 0.98],
+        ball(white, [x, top + high * 0.42, pz], 0.5, {
+          scale: [pillowWidth * 0.98, high * 1.16, PILLOW.depth * 0.98],
         }),
         soft(white, [x, top + 0.016, pz], [pillowWidth + 0.03, 0.022, PILLOW.depth + 0.03], 0.01),
+        /* And a second one stood against the headboard behind it, as a made bed has. */
+        ball(stitch, [x, top + 0.2, head + 0.15], 0.5, {
+          scale: [pillowWidth * 0.94, PILLOW.depth * 0.92, 0.15],
+          turn: [-0.22, 0, 0],
+        }),
       ];
     }),
   ];

@@ -87,6 +87,10 @@ describe.each(CAST)('$id', ({ model }) => {
       throw new Error('no chest or no head');
     const mixer = new AnimationMixer(root);
     mixer.clipAction(stand).play();
+    mixer.setTime(0);
+    /* The life goes over the stand afresh each frame, as the rig lays it, and never adds up. */
+    const stood = new Map<Object3D, Quaternion>();
+    root.traverse((bone) => stood.set(bone, bone.quaternion.clone()));
     const state = createLifeState(1);
     const delta = 1 / 30;
     let most = 0;
@@ -103,7 +107,7 @@ describe.each(CAST)('$id', ({ model }) => {
       const yaw =
         t < ahead ? 0 : t < ahead + 3 ? 1.9 : Math.PI * Math.sin((t - ahead - 3) * 0.7 + 0.65);
       const look = { yaw, pitch: 0 };
-      mixer.setTime(t);
+      for (const [bone, turn] of stood) bone.quaternion.copy(turn);
       applyLife(rig, state, {
         delta,
         speed: 0,

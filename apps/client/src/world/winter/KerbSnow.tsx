@@ -12,6 +12,7 @@ import type { DistrictLayout } from '@roomate/world';
 import { districtRoads } from '../road/districtRoads.ts';
 import { kerbGaps } from './kerbGaps.ts';
 import { bankStretches, kerbBankGeometry } from './kerbSnow.ts';
+import { snowReliefGeometry } from './snowRelief.ts';
 import { addSnowGrain } from './snowGrain.ts';
 import { tileGeometry } from '../../perf/tileGeometry.ts';
 import { TileBatch } from '../../render/TileBatch.tsx';
@@ -32,7 +33,7 @@ function inFilmStreets(x: number, z: number): boolean {
 }
 
 export function KerbSnow({ layout }: { readonly layout: DistrictLayout }): React.JSX.Element {
-  const { banks, snow, slush, wet } = useMemo(() => {
+  const { banks, snow, slush, wet, relief } = useMemo(() => {
     const roads = districtRoads(layout);
     const stretches = bankStretches(roads, inFilmStreets, kerbGaps(layout));
     const shapes = kerbBankGeometry(roads, stretches);
@@ -66,20 +67,29 @@ export function KerbSnow({ layout }: { readonly layout: DistrictLayout }): React
       tileGeometry(shapes.bank, BANK_TILE_M),
       tileGeometry(plain.bank, BANK_TILE_M),
     );
-    return { banks, snow, slush: tileGeometry(shapes.slush, BANK_TILE_M), wet };
+    return {
+      banks,
+      snow,
+      slush: tileGeometry(shapes.slush, BANK_TILE_M),
+      wet,
+      relief: snowReliefGeometry(),
+    };
   }, [layout]);
   useEffect(
     () => () => {
       for (const tile of [...banks.flatMap(({ near, far }) => [near, far]), ...slush])
         tile.dispose();
+      relief.dispose();
       snow.dispose();
       wet.dispose();
     },
-    [banks, snow, slush, wet],
+    [banks, snow, slush, wet, relief],
   );
   return (
     <>
       <LevelTileBatch tiles={banks} material={snow} castShadow receiveShadow />
+      {/* No shadow of its own: nothing in it stands higher than a paw. */}
+      <mesh geometry={relief} material={snow} receiveShadow />
       <TileBatch tiles={slush} material={wet} castShadow={false} receiveShadow renderOrder={1} />
     </>
   );

@@ -231,7 +231,7 @@ export function ActivityDesk({
             setOpen(false);
           }}
           testId="activity-card"
-          finish="light"
+          ground="day"
         >
           <div className={styles.card}>
             <div className={styles.head}>

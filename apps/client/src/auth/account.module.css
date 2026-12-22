@@ -216,6 +216,15 @@
   justify-content: space-between;
 }
 
+/*
+ * 44 to the eye as well as to the thumb, on every screen: the family's key
+ * drops to 36 on a short one. Doubled so it beats the family's own floor
+ * whichever stylesheet loads first.
+ */
+.link.link {
+  min-height: var(--touch-min);
+}
+
 .link {
   composes: control ghost from '../ui/family.module.css';
   max-width: 100%;
@@ -238,7 +247,7 @@
  * links beside them. Three fields is then 290px including the card's own
  * padding, and nothing is shrunk to make it fit.
  */
-@media (max-height: 560px) {
+@media (max-height: 560px) and (orientation: landscape) {
   .card {
     grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
     padding: var(--s-3);
@@ -261,8 +270,7 @@
 }
 
 /*
- * One column only where there is genuinely no width for two: a phone held
- * upright, where the rotate card is what a player should be reading anyway.
+ * One column where there is no width for two: a phone held upright.
  */
 @media (max-width: 620px) {
   .card {

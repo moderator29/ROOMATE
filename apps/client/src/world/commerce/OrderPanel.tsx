@@ -138,7 +138,7 @@ export function OrderPanel({
   };
 
   return (
-    <Sheet open title={brand.name} onClose={onClose} testId="order-panel" finish="light">
+    <Sheet open title={brand.name} onClose={onClose} testId="order-panel" ground="day">
       <div
         className={styles.counter}
         style={{ '--brand': brand.palette.primary } as React.CSSProperties}

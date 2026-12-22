@@ -24,11 +24,14 @@ import {
   SEAT_BODY,
   SEAT_CUSHION_M,
   SEAT_HIP_M,
+  SEAT_SIDE,
+  SEAT_SPINE,
+  SPINE_HEIGHTS_M,
   cabinSitForward,
   type CharacterId,
 } from '@roomate/content';
 import { loadBody, type LoadedBody, type PosedBody } from './posedBody.testkit.ts';
-import { backDepth, lapOutline } from './seatMeasure.testkit.ts';
+import { backDepth, backReach, lapOutline } from './seatMeasure.testkit.ts';
 
 /** How far a measurement may stray, metres. */
 const SNUG_M = 0.015;
@@ -101,6 +104,17 @@ describe.each(CAST)('$id in a seat', ({ id }) => {
         0.012,
       );
     });
+  });
+
+  it('matches the line of his back that a sofa meets, and how wide he sits on it', () => {
+    const loaded = bodies.get(id);
+    if (loaded === undefined) throw new Error(`${id} was not loaded`);
+    const body = sat(id);
+    SPINE_HEIGHTS_M.forEach((height, i) => {
+      const reach = Math.max(0, backReach(loaded, body, body.hip.y + height, -1) + body.hip.z);
+      expect(Math.abs((SEAT_SPINE[id]?.[i] ?? 0) - reach), `back at ${height}`).toBeLessThan(0.012);
+    });
+    expect(SEAT_SIDE[id], 'a SEAT_SIDE entry').toBeDefined();
   });
 });
 

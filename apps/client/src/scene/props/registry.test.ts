@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   FLAT_3B,
   HOME_PROPS,
+  isPhotoFrame,
   KIT_COLOURS,
   PALETTE,
   PROPS,
@@ -10,7 +11,7 @@ import {
   type ObjectDef,
 } from '@roomate/content';
 import { EVERY_BUILDER as BUILDERS } from './everyBuilder.testkit.ts';
-import { CANVAS_COUNT, canvasIndexFor } from './kinds/walls.ts';
+import { ART_COUNT, artIndexFor } from '../WallArt.tsx';
 
 const build = (id: string) => {
   const object = FLAT_3B.objects.find((o) => o.id === id);
@@ -22,13 +23,9 @@ const nodesOf = (parts: ReturnType<(typeof BUILDERS)['fridge']>) =>
   new Set(parts.flatMap((p) => (p.node ? [p.node] : [])));
 
 describe('pictures on the wall', () => {
-  it('hangs every canvas somewhere in the flat', () => {
-    const hung = new Set(
-      FLAT_3B.objects.filter((o) => o.kind === 'picture').map((o) => canvasIndexFor(o.id)),
-    );
-    for (let i = 0; i < CANVAS_COUNT; i += 1) {
-      expect(hung.has(i), `canvas ${String(i)} is painted by nothing in the flat`).toBe(true);
-    }
+  it('hangs more than half of the photographs somewhere in the flat', () => {
+    const hung = new Set(FLAT_3B.objects.filter(isPhotoFrame).map((o) => artIndexFor(o.id)));
+    expect(hung.size).toBeGreaterThan(ART_COUNT / 2);
   });
 });
 

@@ -6,6 +6,7 @@
  * Units are metres, Y up, as in BUILD_SPEC "Apartment world spec".
  */
 
+import type { HomeShell } from '../interior/shell.js';
 import type { GoodsKind } from '../props/goods.js';
 import type { GoodsBayKind } from '../props/goodsBays.js';
 
@@ -49,7 +50,11 @@ export type FloorKind = 'board' | 'tile' | 'stone' | 'asphalt';
 export type RoomWarmth = 'warm' | 'cool';
 
 /** The interior kit's floor materials: `interior/styles.ts` says how each is laid. */
-export type FloorSurface = 'oak' | 'walnut' | 'porcelain' | 'terrazzo' | 'concrete' | 'vinyl';
+export type FloorSurface =
+  'oak' | 'oak-wide' | 'checks' | 'walnut' | 'porcelain' | 'terrazzo' | 'concrete' | 'vinyl';
+
+/** The wall treatments: `interior/treatments.ts` says how each is drawn. */
+export type WallTreatmentId = 'plaster' | 'old-brick' | 'forest-paint';
 
 /** The interior kit's styles: `interior/styles.ts`. */
 export type InteriorStyleId = 'modern-home' | 'clinical';
@@ -73,6 +78,13 @@ export interface InteriorRoomDef extends Rect {
    * Read only when the interior has a `style`.
    */
   readonly surface?: FloorSurface;
+  /**
+   * What this room's own faces of its walls are finished in. Read only when
+   * the interior has a `shell`; left out, the style's plaster.
+   */
+  readonly walls?: WallTreatmentId;
+  /** Floor to ceiling in metres, where this room is not the home's own height (`HomeShell.ceiling`). */
+  readonly ceiling?: number;
 }
 
 export interface RoomDef extends InteriorRoomDef {
@@ -97,7 +109,18 @@ export interface WallDef {
   /** Painted in the style's feature colour rather than its wall colour. */
   readonly feature?: boolean;
   /** Openings along the wall, as distances from `from`, for doors and arches. */
-  readonly openings?: readonly { readonly at: number; readonly width: number }[];
+  readonly openings?: readonly WallOpening[];
+  /** What both faces of this wall are finished in, over what the rooms say. */
+  readonly treatment?: WallTreatmentId;
+}
+
+export interface WallOpening {
+  readonly at: number;
+  readonly width: number;
+  /** Floor to the top of the opening, when it is not the kit's door head. */
+  readonly head?: number;
+  /** A way through that never had a door in it: no leaf is hung. */
+  readonly doorless?: boolean;
 }
 
 export type Verb = 'open' | 'close' | 'use';
@@ -539,7 +562,7 @@ export type ObjectKind =
   | 'towel-rail';
 
 /** The interior kit's builds of an existing kind (`ObjectDef.look`). */
-export type ObjectLook = 'modern' | 'corner' | 'island' | 'bath' | 'open';
+export type ObjectLook = 'modern' | 'corner' | 'island' | 'bath' | 'open' | 'loft';
 
 export interface ObjectDef {
   readonly id: string;
@@ -580,7 +603,8 @@ export interface ObjectDef {
    * interior kit's modern one (`interior/kit.ts`). The look changes the art
    * only; the kind, its verbs and its anchors stay the same. `corner` is an
    * L-shaped sofa, `island` a kitchen island, `bath` a bath under a shower, `open` a
-   * sofa with nothing loose on it, so a raccoon can sit right back.
+   * sofa with nothing loose on it, so a raccoon can sit right back; `loft` is the
+   * rebuilt home's own piece, cut to a raccoon's sizes.
    */
   readonly look?: ObjectLook;
   /**
@@ -677,6 +701,12 @@ export interface InteriorDef {
    * were furnished to a style (`homes/styles.ts`).
    */
   readonly surfaces?: InteriorFinish;
+  /**
+   * The home kit (`interior/shell.ts`): a ceiling height and beams of its
+   * own, wall treatments room by room, real lamps by the hour, and rooms
+   * drawn only when they are in view.
+   */
+  readonly shell?: HomeShell;
 }
 
 /**

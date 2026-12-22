@@ -45,6 +45,7 @@ export function doorways(
     const length = Math.hypot(x2 - x1, z2 - z1);
     if (length < 0.05) continue;
     for (const opening of wall.openings ?? []) {
+      if (opening.doorless === true) continue;
       if (opening.width < AUTO_DOOR.minWidth || opening.width > AUTO_DOOR.doubleUpTo) continue;
       if (
         opening.at - opening.width / 2 < -0.01 ||

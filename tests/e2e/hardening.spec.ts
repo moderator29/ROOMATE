@@ -34,6 +34,35 @@ function watch(page: Page, errors: string[]): void {
   page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
 }
 
+/**
+ * Something to look at from the first paint, and then words.
+ *
+ * The game is a download of its own (`site/Entrance.tsx`), and until it is
+ * here the page is the brand's mark on the night colour. The mark is drawn,
+ * not written, so reading the page's text the instant after `goto` found
+ * nothing on a screen that was not blank.
+ */
+async function showsSomething(page: Page, where: string): Promise<void> {
+  const written = async (): Promise<number> =>
+    (await page.locator('body').innerText()).trim().length;
+  const cover = page.getByTestId('site-curtain').getByRole('img');
+  await expect
+    .poll(async () => (await written()) > 0 || (await cover.count()) > 0, {
+      message: `${where} was blank`,
+      timeout: 2_000,
+    })
+    .toBe(true);
+  await expect
+    .poll(written, { message: `${where} rendered nothing`, timeout: 30_000 })
+    .toBeGreaterThan(0);
+}
+
+/** Opens one row of the creator. On a roomy screen every row is already open. */
+async function createStep(page: Page, name: string): Promise<void> {
+  const tab = page.getByTestId('create-steps').getByRole('tab', { name });
+  if ((await tab.count()) > 0) await tab.click();
+}
+
 test('a brand new player walks the whole flow', async ({ page }) => {
   test.setTimeout(240_000);
   const errors: string[] = [];
@@ -51,16 +80,19 @@ test('a brand new player walks the whole flow', async ({ page }) => {
   await throughTheDoor(page);
   await page.getByTestId('play-button').click();
   await expect(page.getByTestId('flat-screen')).toBeVisible({ timeout: 60_000 });
-  await expect(page.getByTestId('flat-coach')).toContainText('Learn to move', { timeout: 60_000 });
+  await expect(page.getByTestId('flat-coach')).toContainText('Find your feet', { timeout: 60_000 });
 
   // And the creator is still there, one tap from the title screen.
   await page.goto('/#create');
   await expect(page.getByTestId('create-screen')).toBeVisible();
-  /* The creator is one panel since 9 December: cast, personality and build
-   * are steppers beside the raccoon, not steps behind a Next key. */
+  /* The creator since 22 December: the raccoon on his stage and three rows of
+   * keys (who, name, vibe), as steps on a narrow screen and all at once
+   * on a roomy one. Move in works from any of them. */
   await page.getByTestId('pedestal-freeloader').click();
-  await page.getByTestId('personality-stepper-on').click();
-  await expect(page.getByTestId('build-stepper')).toBeVisible();
+  await createStep(page, 'Vibe');
+  await page.getByTestId('personality-messy').click();
+  await expect(page.getByTestId('personality-messy')).toHaveAttribute('aria-pressed', 'true');
+  await createStep(page, 'Name');
   await page.getByTestId('name-field').fill('Scrapper');
   await page.getByTestId('start-button').click();
   await expect(page.getByTestId('flat-screen')).toBeVisible({ timeout: 60_000 });
@@ -92,23 +124,26 @@ test('doing it wrong on purpose never leaves a blank screen', async ({ page }) =
   // Deep links with no profile at all.
   for (const route of ROUTES) {
     await page.goto(`/#${route}`);
-    const body = await page.locator('body').innerText();
-    expect(body.trim().length, `#${route} rendered nothing`).toBeGreaterThan(0);
+    await showsSomething(page, `#${route}`);
   }
 
   // A hash that means nothing, on a cold load and as a navigation.
   await page.goto('/#not-a-screen');
-  await page.waitForTimeout(400);
-  expect((await page.locator('body').innerText()).trim().length).toBeGreaterThan(0);
+  await showsSomething(page, 'an address that means nothing');
   expect(page.url()).not.toContain('not-a-screen');
 
   // Names that should be refused, and one that should pass.
   await page.goto('/#create');
   const field = page.getByTestId('name-field');
   const start = page.getByTestId('start-button');
+  await createStep(page, 'Name');
+  /* The key is never dead: pressed on a bad name it stays on the screen and
+   * says what is wrong under the field. */
   for (const bad of ['A', '   ', '🦝🦝', '....']) {
     await field.fill(bad);
-    await expect(start, `"${bad}" was accepted`).toBeDisabled();
+    await start.click();
+    await expect(page.getByTestId('create-screen'), `"${bad}" was accepted`).toBeVisible();
+    await expect(page.getByTestId('create-screen').getByRole('alert')).toBeVisible();
   }
   // Forty characters is not refused, it is truncated at the field.
   await field.fill('A'.repeat(40));
@@ -125,8 +160,7 @@ test('doing it wrong on purpose never leaves a blank screen', async ({ page }) =
   for (const route of ROUTES) {
     await page.goto(`/#${route}`);
     await page.goBack();
-    const body = await page.locator('body').innerText();
-    expect(body.trim().length, `back from #${route} rendered nothing`).toBeGreaterThan(0);
+    await showsSomething(page, `back from #${route}`);
   }
 
   expect(errors, errors.join(' | ')).toEqual([]);

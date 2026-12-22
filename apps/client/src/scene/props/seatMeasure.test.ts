@@ -19,7 +19,16 @@ const NEAR_M = 0.06;
 const { cut } = REST.seat;
 
 /** Kinds with nothing behind the sitter. */
-const BACKLESS = ['stool', 'bar-stool', 'ottoman', 'exam-bed', 'lounger', 'deck-steps'];
+const BACKLESS = [
+  /* A lid and a cistern, which nobody leans on. */
+  'toilet',
+  'stool',
+  'bar-stool',
+  'ottoman',
+  'exam-bed',
+  'lounger',
+  'deck-steps',
+];
 
 const SEATS = Object.entries(INTERIORS).flatMap(([place, { objects }]) =>
   objects.flatMap((object) =>

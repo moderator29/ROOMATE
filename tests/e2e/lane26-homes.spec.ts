@@ -76,7 +76,6 @@ for (const { tag, place, focus } of HOMES) {
     test(`${tag} is furnished and never floats in void (${view.tag})`, async ({
       page,
     }, testInfo) => {
-      test.skip(testInfo.project.name === 'phone-upright', 'Upright shows the rotate card.');
       test.setTimeout(120_000);
       await mkdir(OUT, { recursive: true });
       const errors: string[] = [];

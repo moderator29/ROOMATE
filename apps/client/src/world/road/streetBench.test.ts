@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { STREET_KIT } from '@roomate/content';
-import { benchPieces } from './streetBench.ts';
+import { benchPieces, benchSnow } from './streetBench.ts';
 
 const pieces = benchPieces();
 const topOf = (role: string): number =>
@@ -28,5 +28,15 @@ describe('the street bench, against a raccoon', () => {
     const lowest = Math.min(...pieces.map((p) => p.at[1] - p.size[1] / 2));
     expect(lowest).toBeGreaterThanOrEqual(0);
     expect(lowest).toBeLessThan(0.02);
+  });
+
+  it('has its snow lying on the seat and along the top of the back, never in the air', () => {
+    const snow = benchSnow();
+    expect(snow).toHaveLength(4);
+    const tops = pieces.map((p) => p.at[1] + (p.role === 'back' ? p.size[2] : p.size[1]) / 2);
+    for (const { at, size } of snow) {
+      const under = at[1] - size[1] / 2;
+      expect(Math.min(...tops.map((top) => Math.abs(top - under)))).toBeLessThan(0.006);
+    }
   });
 });

@@ -1,447 +1,59 @@
-/*
- * Pause (FRONTEND-INVENTORY 5.1): where a lost player finds out what the
- * game wants from them. On the neutral base (design system v2): charcoal
- * cards with hairline edges, figures in the display face, small-caps
- * kickers in off-white. Gold is kept for money and things earned only; a
- * hover lightens the edge, a press sinks a step. Dense, never a list of
- * links on a flat page.
- */
+/* Paused, and the help behind it: the kit's rows on the sheet's own ground. */
 
 .stack {
   display: flex;
   flex-direction: column;
-  gap: var(--s-3);
+  gap: var(--rm-sp-4);
 }
 
-/* Settings and Leave, side by side under Resume: one look, no scrolling. */
-.topRow {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--s-2);
-}
-
-.lead {
-  font-size: var(--t-small);
-  line-height: var(--lh-body);
-  color: var(--c-cream-soft);
-}
-
-/* ---------------------------------------------------------------- a card */
-
-/*
- * Every card is a door. The whole plate is the target, so the hit area is
- * the card and not a word inside it, and it answers on hover, on press and
- * when there is nothing behind it.
- */
-.card {
-  composes: card from '../../ui/surface.module.css';
-  display: block;
-  width: 100%;
-  text-align: left;
-  padding: var(--s-3);
-  color: var(--c-cream);
-  transition:
-    transform var(--dur-fast) var(--ease),
-    border-color var(--dur-fast) var(--ease),
-    box-shadow var(--dur-fast) var(--ease);
-}
-
-@media (hover: hover) {
-  .card:hover:not(:disabled) {
-    border-color: var(--c-night-edge);
-  }
-}
-
-.card:active:not(:disabled) {
-  transform: scale(0.98);
-  box-shadow: var(--shadow-press);
-}
-
-.card:disabled {
-  opacity: 0.55;
-  box-shadow: none;
-}
-
-/* The one card that leads: the rent, which is the clock the game runs on. */
-.leadCard {
-  border-color: var(--c-night-edge);
-}
-
-.cardHead {
+.where {
   display: flex;
-  align-items: center;
-  gap: var(--s-2);
-  margin-bottom: var(--s-2);
-}
-
-.cardTitle {
-  font-family: var(--font-display);
-  font-size: var(--t-small);
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--c-gold);
-}
-
-.cardMark {
-  display: grid;
-  place-items: center;
-  color: var(--c-gold);
-}
-
-.chevron {
-  margin-left: auto;
-  color: var(--c-cream-soft);
-}
-
-.figureRow {
-  display: flex;
-  align-items: baseline;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: var(--s-2);
+  gap: var(--rm-sp-1) var(--rm-sp-3);
+  margin: 0;
+  color: var(--rm-text-soft);
+  font-size: var(--rm-fs-body);
+  font-variant-numeric: tabular-nums;
 }
-
-.figure {
-  display: flex;
-  align-items: center;
-  gap: var(--s-2);
-  font-family: var(--font-display);
-  font-size: var(--t-title);
-  font-weight: 700;
-  line-height: var(--lh-heading);
-  color: var(--c-cream);
-}
-
-.figureMark {
-  color: var(--c-gold);
-}
-
-.when {
-  font-family: var(--font-display);
-  font-size: var(--t-small);
-  font-weight: 700;
-  padding: var(--s-1) var(--s-2);
-  border-radius: var(--radius-pill);
-  border: var(--outline-w) solid var(--c-night-edge);
-  color: var(--c-cream);
-  white-space: nowrap;
-}
-
-.whenSoon {
-  border-color: var(--c-coral);
-  color: var(--c-coral-text);
-}
-
-.meter {
-  margin-top: var(--s-3);
-}
-
-.line {
-  margin-top: var(--s-2);
-  font-size: var(--t-small);
-  line-height: var(--lh-body);
-  color: var(--c-cream-soft);
-}
-
-.strong {
-  color: var(--c-cream);
-  font-weight: 700;
-}
-
-.condition {
-  font-size: var(--t-body);
-  line-height: var(--lh-body);
-  color: var(--c-cream);
-}
-
-.questName {
-  font-family: var(--font-display);
-  font-size: var(--t-heading);
-  font-weight: 700;
-  line-height: var(--lh-heading);
-  color: var(--c-cream);
-}
-
-/* ------------------------------------------------------- what to do next */
 
 .next {
   display: grid;
   grid-template-columns: auto 1fr;
   align-items: center;
-  gap: var(--s-3);
-  padding: var(--s-3);
-  border-radius: var(--radius-l);
-  border: var(--outline-w) dashed var(--c-night-edge);
-  background: color-mix(in srgb, var(--c-scrim) 35%, transparent);
+  gap: var(--rm-sp-3);
+  padding: var(--rm-sp-3);
+  border-radius: var(--rm-r-m);
+  background: var(--rm-surface-sunken);
+  color: var(--rm-text-soft);
+  font-size: var(--rm-fs-body);
+  line-height: var(--rm-lh-text);
 }
 
-.nextMark {
-  composes: disc from '../../ui/surface.module.css';
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  color: var(--c-gold);
+.next p {
+  margin: 0;
 }
 
-.nextTitle {
+.next strong {
   display: block;
-  font-family: var(--font-display);
-  font-size: var(--t-small);
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--c-gold);
+  color: var(--rm-text);
+  font-weight: var(--rm-fw-strong);
 }
 
-.nextLine {
-  font-size: var(--t-small);
-  line-height: var(--lh-body);
-  color: var(--c-cream);
-}
-
-/* ------------------------------------------------------------- the flat */
-
-.mates {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-2);
-  list-style: none;
-}
-
-.mate {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: var(--s-3);
-  align-items: center;
-}
-
-.mateText {
-  min-width: 0;
-}
-
-.mateTop {
-  display: flex;
-  align-items: baseline;
-  gap: var(--s-2);
-}
-
-.mateName {
-  font-family: var(--font-display);
-  font-size: var(--t-body);
-  font-weight: 700;
-  color: var(--c-cream);
-}
-
-.mateDoing {
-  font-size: var(--t-small);
-  color: var(--c-gold);
-}
-
-.mateWants {
-  display: block;
-  font-size: var(--t-small);
-  line-height: var(--lh-body);
-  color: var(--c-cream-soft);
-  overflow-wrap: anywhere;
-}
-
-/* --------------------------------------------------- everywhere you can go */
-
-.group {
-  margin-top: var(--s-4);
-}
-
-.groupTitle {
-  font-family: var(--font-display);
-  font-size: var(--t-body);
-  font-weight: 700;
-  color: var(--c-cream);
-}
-
-.groupNote {
-  margin-bottom: var(--s-2);
-  font-size: var(--t-small);
-  line-height: var(--lh-body);
-  color: var(--c-cream-soft);
-}
-
-/*
- * One row per screen, not a grid of one-word tiles: a tile cannot carry the
- * line that says what is behind the door, and the line is the whole point
- * of this part of pause. Two columns on a tablet, where there is room.
- */
-.wayList {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--s-2);
-}
-
-@media (min-width: 768px) {
-  .wayList {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-.wayRow {
-  composes: own from '../../ui/family.module.css';
-  composes: card from '../../ui/surface.module.css';
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--s-3);
-  width: 100%;
-  min-height: var(--touch-min);
-  padding: var(--s-2) var(--s-3);
-  color: var(--c-cream);
-  text-align: left;
-  transition:
-    transform var(--dur-fast) var(--ease),
-    border-color var(--dur-fast) var(--ease),
-    box-shadow var(--dur-fast) var(--ease);
-}
-
-.wayText {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.wayLine {
-  font-size: var(--t-small);
-  line-height: var(--lh-body);
-  color: var(--c-cream-soft);
-}
-
-@media (hover: hover) {
-  .wayRow:hover:not(:disabled) {
-    border-color: var(--c-night-edge);
-  }
-}
-
-.wayRow:active:not(:disabled) {
-  transform: scale(0.98);
-  box-shadow: var(--shadow-press);
-}
-
-.wayRow:disabled {
-  opacity: 0.55;
-  box-shadow: none;
-}
-
-.tileMark {
-  display: grid;
-  place-items: center;
-  color: var(--c-gold);
-}
-
-.tileLabel {
-  font-family: var(--font-display);
-  font-size: var(--t-body);
-  font-weight: 700;
-  line-height: var(--lh-heading);
-}
-
-/* ------------------------------------------------------------- the rest */
-
-.ways {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-2);
-  padding-top: var(--s-3);
-  margin-top: var(--s-2);
-  border-top: 1px solid var(--c-night-line);
-}
-
-.pockets {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-2);
-  padding-top: var(--s-3);
-  margin-top: var(--s-2);
-  border-top: 1px solid var(--c-night-line);
-}
-
-.pocketsTitle {
-  font-family: var(--font-display);
-  font-size: var(--t-body);
-  font-weight: 700;
-  color: var(--c-cream);
-}
-
-.note {
-  font-size: var(--t-small);
-  line-height: var(--lh-body);
-  color: var(--c-cream-soft);
-}
-
-/* The how-to-play list, which pause keeps as its own small sub-view. */
 .help {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-2);
+  display: grid;
+  gap: var(--rm-sp-3);
+  margin: 0;
+  padding: 0 var(--rm-sp-1);
   list-style: none;
 }
 
-.helpRow {
+.help li {
   display: grid;
   grid-template-columns: auto 1fr;
   align-items: center;
-  gap: var(--s-3);
-  padding: var(--s-3);
-  border: var(--outline-w) solid var(--c-night-line);
-  border-radius: var(--radius-m);
-  background: color-mix(in srgb, var(--c-scrim) 35%, transparent);
-  font-size: var(--t-small);
-  color: var(--c-cream);
-  line-height: var(--lh-body);
-}
-
-.helpIcon {
-  composes: disc from '../../ui/surface.module.css';
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  color: var(--c-gold);
-}
-
-/* The door at the foot of a plate. Full width, so the thumb cannot miss it. */
-.cardGo {
-  composes: own from '../../ui/family.module.css';
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--s-2);
-  width: 100%;
-  min-height: var(--touch-min);
-  margin-top: var(--s-3);
-  padding: var(--s-2) var(--s-3);
-  border-radius: var(--radius-pill);
-  border: var(--outline-w) solid var(--c-night-edge);
-  background: color-mix(in srgb, var(--c-scrim) 35%, transparent);
-  font-family: var(--font-display);
-  font-size: var(--t-small);
-  font-weight: 700;
-  color: var(--c-cream);
-  transition:
-    transform var(--dur-fast) var(--ease),
-    border-color var(--dur-fast) var(--ease),
-    background var(--dur-fast) var(--ease);
-}
-
-@media (hover: hover) {
-  .cardGo:hover:not(:disabled) {
-    border-color: var(--c-night-edge);
-    background: var(--c-night);
-  }
-}
-
-.cardGo:active:not(:disabled) {
-  transform: scale(0.98);
-  box-shadow: var(--shadow-press);
-}
-
-.cardGo:disabled {
-  opacity: 0.55;
+  gap: var(--rm-sp-3);
+  color: var(--rm-text);
+  font-size: var(--rm-fs-body);
+  line-height: var(--rm-lh-text);
 }

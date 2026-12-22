@@ -73,8 +73,8 @@ export interface InteriorFloorsProps {
 
 export function InteriorFloors({ rooms, style }: InteriorFloorsProps): React.JSX.Element {
   const gl = useThree((state) => state.gl);
+  /* Never disposed here: one picture is kept per renderer, and the raccoons and the furniture wear it too. */
   const environment = useMemo(() => createRoomEnvironment(gl), [gl]);
-  useEffect(() => () => environment.dispose(), [environment]);
 
   const meshes = useMemo(() => {
     const bySurface = new Map<FloorSurface, InteriorRoomDef[]>();

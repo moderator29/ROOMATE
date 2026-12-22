@@ -82,3 +82,20 @@ export function mapMinute(clock: { readonly day: number; readonly minuteOfDay: n
   const started = clock.minuteOfDay > 0 || clock.day > CLOCK.startDay;
   return started ? clock.minuteOfDay : CLOCK.startHour * 60;
 }
+
+/** Every minute of the day at which some door opens or shuts, in order. */
+export function openingEdges(records: readonly DestinationRecord[]): readonly number[] {
+  const edges = records.flatMap(({ hours }) =>
+    hours === null || hours.opens === hours.closes ? [] : [hours.opens, hours.closes],
+  );
+  return [...new Set(edges.map((edge) => edge % CLOCK.minutesPerDay))].sort((a, b) => a - b);
+}
+
+/**
+ * The last minute at which a door changed: everything the map says about
+ * opening hours is the same from there until the next one, so nothing that
+ * reads this has to be drawn again in between.
+ */
+export function hoursStep(edges: readonly number[], minuteOfDay: number): number {
+  return edges.filter((edge) => edge <= minuteOfDay).at(-1) ?? edges.at(-1) ?? 0;
+}

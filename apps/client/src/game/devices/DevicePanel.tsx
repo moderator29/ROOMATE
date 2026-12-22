@@ -1,17 +1,19 @@
 /**
  * The devices in the room the raccoon is standing in, and how it feels.
  *
- * A small plate on the right edge, above the action keys: one row per
- * device in this room (a fan's speed, the AC's power and degrees) and the
- * room's comfort word. It is the working control until Lane 4's radial on
+ * One chip on the right edge under the top row, saying how the room feels.
+ * A tap opens a row per device in this room (a fan's speed, the AC's power
+ * and degrees); another tap, or the next room, puts them away, so the room
+ * itself is what the player sees. It is the working control until Lane 4's radial on
  * the object's tag replaces it (`docs/design/HOMES.md` §15); both send the
  * same intent, `setDevice`, and the flat decides.
  *
  * Silent, like every control: the AC beeps from the wall, not from here.
  */
 
-import { Fan, Minus, Plus, Power, Snowflake } from '../../ui/icons/index.ts';
-import { COMFORT_WORD, DEVICES, HOME_COMFORT } from '@roomate/content';
+import { useState } from 'react';
+import { ChevronDown, Fan, Minus, Plus, Power, Snowflake } from '../../ui/icons/index.ts';
+import { COMFORT_WORD, DEVICES, HOME_COMFORT, t } from '@roomate/content';
 import type { DeviceState } from '@roomate/sim';
 import { feedback } from '../../ui/feedback.ts';
 import { cx } from '../../ui/cx.ts';
@@ -27,24 +29,39 @@ export function DevicePanel({ game }: DevicePanelProps): React.JSX.Element | nul
   const roomId = useGameStore((s) => s.roomId);
   const devices = useGameStore((s) => s.devices);
   const climate = useGameStore((s) => s.climate);
+  /* Open for one room only: walking out of it closes the rows. */
+  const [openRoom, setOpenRoom] = useState<string | null>(null);
   if (roomId === null) return null;
   const here = devices.filter((d) => d.room === roomId && d.kind !== 'tv');
   if (here.length === 0) return null;
   const air = climate.find((c) => c.room === roomId);
+  const open = openRoom === roomId;
 
   return (
-    <div className={styles.plate} data-testid="device-panel" data-room={roomId}>
-      {air === undefined ? null : (
-        <div
-          className={cx(styles.comfort, styles[air.band])}
-          data-testid="comfort-word"
-          data-band={air.band}
-          data-felt={air.feltC.toFixed(1)}
-        >
-          {COMFORT_WORD[air.band]}
-        </div>
-      )}
-      {here.map((device) =>
+    <div
+      className={styles.plate}
+      data-testid="device-panel"
+      data-room={roomId}
+      data-hud-rest="aside"
+      data-due="phone"
+    >
+      <button
+        type="button"
+        className={cx(styles.comfort, air !== undefined && styles[air.band])}
+        aria-label={t(open ? 'hud.devices.close' : 'hud.devices.open')}
+        aria-expanded={open}
+        data-testid="comfort-word"
+        data-band={air?.band}
+        data-felt={air?.feltC.toFixed(1)}
+        onClick={() => {
+          setOpenRoom(open ? null : roomId);
+        }}
+      >
+        <Fan size={16} aria-hidden />
+        {air === undefined ? null : COMFORT_WORD[air.band]}
+        <ChevronDown size={16} className={cx(styles.turn, open && styles.turned)} aria-hidden />
+      </button>
+      {(open ? here : []).map((device) =>
         device.kind === 'ac-split' ? (
           <AcRow key={device.objectId} device={device} game={game} />
         ) : (

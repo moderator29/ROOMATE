@@ -1,0 +1,655 @@
+[
+  {
+    "id": "flat",
+    "tier": "mid",
+    "frames": 13,
+    "calls": 98.9,
+    "triangles": 123987.3,
+    "passes": {
+      "1 1024x1024": {
+        "calls": 37.1,
+        "tris": 59818,
+        "full": 1
+      },
+      "2 390x844": {
+        "calls": 44.8,
+        "tris": 64152.3,
+        "full": 0
+      },
+      "3 390x844": {
+        "calls": 1,
+        "tris": 1,
+        "full": 1
+      },
+      "4 195x422": {
+        "calls": 1,
+        "tris": 1,
+        "full": 1
+      },
+      "5 98x211": {
+        "calls": 1,
+        "tris": 1,
+        "full": 1
+      },
+      "6 49x106": {
+        "calls": 1,
+        "tris": 1,
+        "full": 1
+      },
+      "7 25x53": {
+        "calls": 1,
+        "tris": 1,
+        "full": 1
+      },
+      "8 13x27": {
+        "calls": 1,
+        "tris": 1,
+        "full": 1
+      },
+      "9 7x14": {
+        "calls": 1,
+        "tris": 1,
+        "full": 1
+      },
+      "10 4x7": {
+        "calls": 1,
+        "tris": 1,
+        "full": 1
+      },
+      "11 2x4": {
+        "calls": 1,
+        "tris": 1,
+        "full": 1
+      },
+      "12 4x7": {
+        "calls": 1,
+        "tris": 1,
+        "full": 1
+      },
+      "13 7x14": {
+        "calls": 1,
+        "tris": 1,
+        "full": 1
+      },
+      "14 13x27": {
+        "calls": 1,
+        "tris": 1,
+        "full": 1
+      },
+      "15 25x53": {
+        "calls": 1,
+        "tris": 1,
+        "full": 1
+      },
+      "16 49x106": {
+        "calls": 1,
+        "tris": 1,
+        "full": 1
+      },
+      "17 98x211": {
+        "calls": 1,
+        "tris": 1,
+        "full": 1
+      },
+      "18 195x422": {
+        "calls": 1,
+        "tris": 1,
+        "full": 1
+      },
+      "screen 390x844": {
+        "calls": 1,
+        "tris": 1,
+        "full": 1
+      }
+    },
+    "uploadBytes": 24818.8,
+    "commits": 2.2,
+    "rendered": [
+      [
+        "Live",
+        6
+      ],
+      [
+        "PatchCrumbs",
+        4
+      ],
+      [
+        "Navigation",
+        2
+      ],
+      [
+        "DevicePanel",
+        1
+      ],
+      [
+        "WayOut",
+        1
+      ],
+      [
+        "HotKey",
+        1
+      ],
+      [
+        "?",
+        1
+      ],
+      [
+        "Sheet",
+        1
+      ],
+      [
+        "CounterPrompt",
+        1
+      ],
+      [
+        "OrderPrompt",
+        1
+      ],
+      [
+        "ActivityDesk",
+        1
+      ],
+      [
+        "CounterPanel",
+        1
+      ],
+      [
+        "OrderPanel",
+        1
+      ],
+      [
+        "Phone",
+        1
+      ],
+      [
+        "JourneySheet",
+        1
+      ],
+      [
+        "FlatCat",
+        1
+      ],
+      [
+        "FlatFloorCrumbs",
+        1
+      ],
+      [
+        "FloorCrumbs",
+        1
+      ],
+      [
+        "LandlordPeople",
+        1
+      ],
+      [
+        "Mark",
+        0.4
+      ],
+      [
+        "FloorMarks",
+        0.2
+      ],
+      [
+        "Appear",
+        0.1
+      ],
+      [
+        "CatRig",
+        0.1
+      ]
+    ],
+    "began": [
+      [
+        "Live[hook 1: {\"day\":1,\"minuteOfDay\":845.4333333333321} > {\"day\":1,\"minuteOfDay\":845.5999999999988}]",
+        0.5
+      ],
+      [
+        "Live[hook 1: {\"day\":1,\"minuteOfDay\":845.5999999999988} > {\"day\":1,\"minuteOfDay\":845.7666666666654}]",
+        0.5
+      ],
+      [
+        "Live[hook 1: {\"day\":1,\"minuteOfDay\":845.7666666666654} > {\"day\":1,\"minuteOfDay\":845.933333333332}]",
+        0.5
+      ],
+      [
+        "Live[hook 1: {\"day\":1,\"minuteOfDay\":845.933333333332} > {\"day\":1,\"minuteOfDay\":846.0999999999987}]",
+        0.5
+      ],
+      [
+        "Live[hook 1: {\"day\":1,\"minuteOfDay\":846.0999999999987} > {\"day\":1,\"minuteOfDay\":846.2666666666653}]",
+        0.5
+      ],
+      [
+        "Live[hook 1: {\"day\":1,\"minuteOfDay\":846.2666666666653} > {\"day\":1,\"minuteOfDay\":846.4333333333319}]",
+        0.5
+      ],
+      [
+        "Live[hook 1: {\"day\":1,\"minuteOfDay\":846.4333333333319} > {\"day\":1,\"minuteOfDay\":846.5999999999985}]",
+        0.5
+      ],
+      [
+        "Live[hook 1: {\"day\":1,\"minuteOfDay\":846.5999999999985} > {\"day\":1,\"minuteOfDay\":846.7666666666652}]",
+        0.5
+      ],
+      [
+        "Live[hook 1: {\"day\":1,\"minuteOfDay\":846.7666666666652} > {\"day\":1,\"minuteOfDay\":846.9333333333318}]",
+        0.5
+      ],
+      [
+        "Live[hook 1: {\"day\":1,\"minuteOfDay\":846.9333333333318} > {\"day\":1,\"minuteOfDay\":847.0999999999984}]",
+        0.5
+      ],
+      [
+        "Live[hook 1: {\"day\":1,\"minuteOfDay\":847.0999999999984} > {\"day\":1,\"minuteOfDay\":847.2666666666651}]",
+        0.5
+      ],
+      [
+        "Live[hook 1: {\"day\":1,\"minuteOfDay\":847.2666666666651} > {\"day\":1,\"minuteOfDay\":847.4333333333317}]",
+        0.5
+      ],
+      [
+        "Live[hook 1: {\"day\":1,\"minuteOfDay\":847.4333333333317} > {\"day\":1,\"minuteOfDay\":847.5999999999983}]",
+        0.5
+      ],
+      [
+        "DevicePanel[hook 7: [{\"room\":\"hall\",\"tempC\":28.022515099554063,\"feltC\":28.422515 > [{\"room\":\"hall\",\"tempC\":28.023201726255607,\"feltC\":28.423201]",
+        0.1
+      ],
+      [
+        "Phone[hook 51: {\"day\":1,\"minuteOfDay\":845.4333333333321} > {\"day\":1,\"minuteOfDay\":845.5999999999988}]",
+        0.1
+      ],
+      [
+        "JourneySheet[hook 13: {\"day\":1,\"minuteOfDay\":845.4333333333321} > {\"day\":1,\"minuteOfDay\":845.5999999999988}]",
+        0.1
+      ],
+      [
+        "FlatCat[hook 1: {\"day\":1,\"minuteOfDay\":845.4333333333321} > {\"day\":1,\"minuteOfDay\":845.5999999999988}]",
+        0.1
+      ],
+      [
+        "FlatFloorCrumbs[hook 1: {\"kitchen\":22.92728888888864,\"living\":22.695466666666494,\"ha > {\"kitchen\":22.955733333333058,\"living\":22.716799999999807,\"h]",
+        0.1
+      ],
+      [
+        "LandlordPeople[hook 1: {\"day\":1,\"minuteOfDay\":845.4333333333321} > {\"day\":1,\"minuteOfDay\":845.5999999999988}]",
+        0.1
+      ],
+      [
+        "FloorMarks[hook 0: [{\"actorId\":\"freeloader\",\"mark\":\"working\",\"live\":true}] > [{\"actorId\":\"billpayer\",\"mark\":\"working\",\"live\":true},{\"acto]",
+        0.1
+      ],
+      [
+        "DevicePanel[hook 7: [{\"room\":\"hall\",\"tempC\":28.023201726255607,\"feltC\":28.423201 > [{\"room\":\"hall\",\"tempC\":28.0238881145451,\"feltC\":28.42388811]",
+        0.1
+      ],
+      [
+        "Phone[hook 31: [{\"id\":\"boss\",\"name\":\"The Boss\",\"level\":5,\"online\":true,\"hos > [{\"id\":\"boss\",\"name\":\"The Boss\",\"level\":5,\"online\":true,\"hos]",
+        0.1
+      ],
+      [
+        "JourneySheet[hook 13: {\"day\":1,\"minuteOfDay\":845.5999999999988} > {\"day\":1,\"minuteOfDay\":845.7666666666654}]",
+        0.1
+      ],
+      [
+        "FlatCat[hook 1: {\"day\":1,\"minuteOfDay\":845.5999999999988} > {\"day\":1,\"minuteOfDay\":845.7666666666654}]",
+        0.1
+      ],
+      [
+        "FlatFloorCrumbs[hook 1: {\"kitchen\":22.955733333333058,\"living\":22.716799999999807,\"h > {\"kitchen\":22.984177777777553,\"living\":22.73813333333318,\"ha]",
+        0.1
+      ]
+    ],
+    "owners": [
+      {
+        "who": "shadow Catch > ArriveFade > GlbRig",
+        "calls": 3,
+        "tris": 31069
+      },
+      {
+        "who": "picture Catch > Apartment > Scenery",
+        "calls": 13,
+        "tris": 23370
+      },
+      {
+        "who": "shadow Catch > Apartment > Scenery",
+        "calls": 3,
+        "tris": 21450
+      },
+      {
+        "who": "picture Catch > ArriveFade > FurnitureModelView",
+        "calls": 3,
+        "tris": 10836
+      },
+      {
+        "who": "picture ModelBoundary > Catch > FurnitureModelView",
+        "calls": 11,
+        "tris": 10597
+      },
+      {
+        "who": "picture Catch > ArriveFade > GlbRig",
+        "calls": 1,
+        "tris": 10463
+      },
+      {
+        "who": "shadow FlatCat > Appear > CatRig",
+        "calls": 1,
+        "tris": 6214
+      },
+      {
+        "who": "picture FlatCat > Appear > CatRig",
+        "calls": 1,
+        "tris": 6214
+      },
+      {
+        "who": "picture Catch > Surround > Scenery",
+        "calls": 2,
+        "tris": 4704
+      },
+      {
+        "who": "shadow Catch > Surround > Scenery",
+        "calls": 1,
+        "tris": 4668
+      },
+      {
+        "who": "picture FlatFloorCrumbs > FloorCrumbs > PatchCrumbs",
+        "calls": 4,
+        "tris": 3204
+      },
+      {
+        "who": "shadow Apartment > Scenery > NodeMeshes",
+        "calls": 13,
+        "tris": 1912
+      },
+      {
+        "who": "picture Apartment > Scenery > NodeMeshes",
+        "calls": 3,
+        "tris": 276
+      },
+      {
+        "who": "shadow Apartment > AutoDoors > DoorLeaves",
+        "calls": 12,
+        "tris": 144
+      },
+      {
+        "who": "picture Catch > Surround > ViewHorizon",
+        "calls": 1,
+        "tris": 96
+      },
+      {
+        "who": "picture ModelBoundary > Catch > FocusRing",
+        "calls": 1,
+        "tris": 96
+      },
+      {
+        "who": "shadow Catch > Apartment > KitLife",
+        "calls": 1,
+        "tris": 60
+      },
+      {
+        "who": "shadow Catch > FlatBreeze > Breeze",
+        "calls": 3,
+        "tris": 36
+      },
+      {
+        "who": "picture Apartment > AutoDoors > DoorLeaves",
+        "calls": 3,
+        "tris": 36
+      },
+      {
+        "who": "picture Catch > Apartment > InteriorFloors",
+        "calls": 2,
+        "tris": 18
+      },
+      {
+        "who": "shadow Mesh",
+        "calls": 17,
+        "tris": 17
+      },
+      {
+        "who": "picture Catch > Apartment > WallArt",
+        "calls": 1,
+        "tris": 16
+      },
+      {
+        "who": "picture ErrorBoundary > SunRig > Backdrop",
+        "calls": 1,
+        "tris": 2
+      },
+      {
+        "who": "shadow still-shadows",
+        "calls": 1,
+        "tris": 1
+      }
+    ],
+    "scriptMs": 207.05,
+    "profile": [
+      {
+        "where": ":0 run",
+        "totalMs": 69.55,
+        "selfMs": 2.28
+      },
+      {
+        "where": "react-three-fiber.esm-BNxYvn3M.js:10142 loop",
+        "totalMs": 62.81,
+        "selfMs": 0.29
+      },
+      {
+        "where": "react-three-fiber.esm-BNxYvn3M.js:10121 update",
+        "totalMs": 62.27,
+        "selfMs": 2.48
+      },
+      {
+        "where": "react-three-fiber.esm-BNxYvn3M.js:7267 Zm",
+        "totalMs": 39.94,
+        "selfMs": 0
+      },
+      {
+        "where": "react-three-fiber.esm-BNxYvn3M.js:3369 (anonymous)",
+        "totalMs": 39.44,
+        "selfMs": 0.05
+      },
+      {
+        "where": "react-three-fiber.esm-BNxYvn3M.js:3316 gl",
+        "totalMs": 39.39,
+        "selfMs": 0.04
+      },
+      {
+        "where": "client-DFEXdV58.js:8410 performWorkOnRoot",
+        "totalMs": 39.29,
+        "selfMs": 0
+      },
+      {
+        "where": "react-three-fiber.esm-BNxYvn3M.js:3293 Ur",
+        "totalMs": 38.84,
+        "selfMs": 0.07
+      },
+      {
+        "where": "react-three-fiber.esm-BNxYvn3M.js:3359 _c",
+        "totalMs": 38.77,
+        "selfMs": 0.05
+      },
+      {
+        "where": "client-DFEXdV58.js:9598 (anonymous)",
+        "totalMs": 38.48,
+        "selfMs": 0.43
+      },
+      {
+        "where": "client-DFEXdV58.js:9489 flushSyncWorkAcrossRoots_impl",
+        "totalMs": 38.06,
+        "selfMs": 0.13
+      },
+      {
+        "where": "client-DFEXdV58.js:9516 processRootScheduleInMicrotask",
+        "totalMs": 38.06,
+        "selfMs": 0
+      },
+      {
+        "where": "client-DFEXdV58.js:9584 performSyncWorkOnRoot",
+        "totalMs": 37.93,
+        "selfMs": 0.04
+      },
+      {
+        "where": "client-DFEXdV58.js:693 runWithFiberInDEV",
+        "totalMs": 35.07,
+        "selfMs": 0.25
+      },
+      {
+        "where": "client-DFEXdV58.js:8736 renderRootSync",
+        "totalMs": 34.55,
+        "selfMs": 0.3
+      },
+      {
+        "where": "client-DFEXdV58.js:8895 performUnitOfWork",
+        "totalMs": 33.82,
+        "selfMs": 0.23
+      },
+      {
+        "where": "client-DFEXdV58.js:8792 workLoopSync",
+        "totalMs": 33.82,
+        "selfMs": 0
+      },
+      {
+        "where": "react-three-fiber.esm-BNxYvn3M.js:2950 B",
+        "totalMs": 33.42,
+        "selfMs": 0.17
+      },
+      {
+        "where": "react-three-fiber.esm-BNxYvn3M.js:7598 rg",
+        "totalMs": 33.11,
+        "selfMs": 0.46
+      },
+      {
+        "where": "react_jsx-dev-runtime.js:192 exports.jsxDEV",
+        "totalMs": 32.87,
+        "selfMs": 23.62
+      },
+      {
+        "where": "client-DFEXdV58.js:6077 beginWork",
+        "totalMs": 32.77,
+        "selfMs": 0.27
+      },
+      {
+        "where": "react-three-fiber.esm-BNxYvn3M.js:7476 Qp",
+        "totalMs": 32.68,
+        "selfMs": 0.08
+      },
+      {
+        "where": "react-three-fiber.esm-BNxYvn3M.js:7518 ng",
+        "totalMs": 31.98,
+        "selfMs": 0
+      },
+      {
+        "where": "react-three-fiber.esm-BNxYvn3M.js:5466 Su",
+        "totalMs": 30.9,
+        "selfMs": 0.56
+      },
+      {
+        "where": "PostStack.tsx:125 (anonymous)",
+        "totalMs": 29.52,
+        "selfMs": 0.07
+      },
+      {
+        "where": "postprocessing.js:1157 render",
+        "totalMs": 29.44,
+        "selfMs": 0.06
+      },
+      {
+        "where": "react-three-fiber.esm-BNxYvn3M.js:5149 Ea",
+        "totalMs": 28.69,
+        "selfMs": 0.05
+      },
+      {
+        "where": "client-DFEXdV58.js:4141 renderWithHooks",
+        "totalMs": 28.62,
+        "selfMs": 2.07
+      },
+      {
+        "where": "three.module-CeTeN_xH.js:52639 WebGLRenderer.render",
+        "totalMs": 28.22,
+        "selfMs": 0.07
+      },
+      {
+        "where": "react-three-fiber.esm-BNxYvn3M.js:4122 ap",
+        "totalMs": 27.84,
+        "selfMs": 0.41
+      },
+      {
+        "where": "react-three-fiber.esm-BNxYvn3M.js:8406 react_stack_bottom_frame",
+        "totalMs": 27.35,
+        "selfMs": 0.86
+      },
+      {
+        "where": "client-DFEXdV58.js:13884 react_stack_bottom_frame",
+        "totalMs": 26.35,
+        "selfMs": 0.84
+      },
+      {
+        "where": "postprocessing.js:6171 render",
+        "totalMs": 25.16,
+        "selfMs": 0
+      },
+      {
+        "where": "client-DFEXdV58.js:5516 updateFunctionComponent",
+        "totalMs": 23.77,
+        "selfMs": 0.07
+      },
+      {
+        "where": "CharacterRig.tsx:267 (anonymous)",
+        "totalMs": 21.37,
+        "selfMs": 1.55
+      },
+      {
+        "where": "three.module-CeTeN_xH.js:52429 WebGLRenderer.renderBufferDirect",
+        "totalMs": 17.99,
+        "selfMs": 0.44
+      },
+      {
+        "where": "three.module-CeTeN_xH.js:38748 clipAction",
+        "totalMs": 14.74,
+        "selfMs": 0
+      },
+      {
+        "where": "@react-three_drei.js:76535 get",
+        "totalMs": 14.74,
+        "selfMs": 0
+      },
+      {
+        "where": "bus.ts:145 unlockAudio",
+        "totalMs": 14.58,
+        "selfMs": 0.09
+      },
+      {
+        "where": "unlockAudioOnFirstTap.ts:41 start",
+        "totalMs": 14.58,
+        "selfMs": 0
+      },
+      {
+        "where": "three.module-CeTeN_xH.js:37921 AnimationAction",
+        "totalMs": 14.39,
+        "selfMs": 0.05
+      },
+      {
+        "where": "authorClips.ts:386 get",
+        "totalMs": 14.34,
+        "selfMs": 0.39
+      },
+      {
+        "where": "authorClips.ts:272 buildTracks",
+        "totalMs": 13.94,
+        "selfMs": 3.93
+      },
+      {
+        "where": "three.module-CeTeN_xH.js:52767 renderScene",
+        "totalMs": 13.71,
+        "selfMs": 0.04
+      },
+      {
+        "where": "three.module-CeTeN_xH.js:52981 setProgram",
+        "totalMs": 13.3,
+        "selfMs": 1
+      }
+    ],
+    "errors": []
+  }
+]

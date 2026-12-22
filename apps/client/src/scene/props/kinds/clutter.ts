@@ -56,15 +56,6 @@ export function bowl(o: InteriorObjectDef): Part[] {
   ];
 }
 
-export function bottle(o: InteriorObjectDef): Part[] {
-  const { width: w, height: h } = o;
-  return [
-    cylinder(PROPS.leafDeep, [0, h * 0.34, 0], [w * 0.34, w * 0.36, h * 0.68]),
-    cylinder(PROPS.leafDeep, [0, h * 0.78, 0], [w * 0.14, w * 0.3, h * 0.22]),
-    cylinder(PROPS.charcoal, [0, h * 0.94, 0], [w * 0.15, w * 0.15, h * 0.1]),
-  ];
-}
-
 /**
  * A laptop, open.
  *

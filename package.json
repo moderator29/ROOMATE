@@ -44,6 +44,7 @@
     "assets:diet": "tsx tools/assets/diet.ts",
     "brand:icons": "tsx tools/brand/make-icons.ts",
     "portraits": "tsx tools/portraits/render-portraits.ts",
+    "object-pictures": "tsx tools/portraits/render-objects.ts",
     "meshy:characters": "tsx tools/meshy/make-characters.ts",
     "meshy:extend": "tsx tools/meshy/extend-clips.ts",
     "meshy:cat": "tsx tools/meshy/make-cat.ts",

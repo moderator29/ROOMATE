@@ -13,12 +13,13 @@ import {
   isLit,
   lampsAlong,
   paintLampPost,
-  paintPools,
+  poolSlices,
   paintSpills,
   shining,
   type Spill,
 } from './glow.ts';
 import { nearness, screenX, screenY, type MapFrame, type Projector } from './projection.ts';
+import { paintPrints, paintSmall } from './paintSmalls.ts';
 import { rollFrom } from './shapes.ts';
 import { paintAll, type Slices } from './slices.ts';
 import type { CityDrawing, CityPoint, DrawnSolid, DrawnTree } from './types.ts';
@@ -790,6 +791,8 @@ function paintTree(ctx: Ink, p: Projector, tree: DrawnTree, palette: MapPalette)
 
 /** A lamp has a post from here in, in pixels a metre. */
 const POSTS_FROM = 1.1;
+/** And the small things on open ground are worth drawing from here. */
+const SMALLS_FROM = 1.4;
 
 export function paintSolids(
   ctx: Ink,
@@ -803,6 +806,8 @@ export function paintSolids(
 
 /** This many houses and trees are painted before a slice may end. */
 const A_FEW = 24;
+/** And the light out of this many. */
+const A_ROW = 160;
 
 export function* solidSlices(
   ctx: Ink,
@@ -831,7 +836,10 @@ export function* solidSlices(
   yield;
   paintShadows(ctx, p, solids, trees, palette);
   yield;
-  paintLightOnGround(ctx, p, solids, palette);
+  for (let from = 0; from < solids.length; from += A_ROW) {
+    paintLightOnGround(ctx, p, solids.slice(from, from + A_ROW), palette);
+    yield;
+  }
   const lamps =
     palette.light.dark < 0.2 || scale < LAMPS_FROM
       ? []
@@ -839,7 +847,12 @@ export function* solidSlices(
           .filter(isLit)
           .flatMap(lampsAlong)
           .filter((lamp) => seen(lamp.x, lamp.z, 12, 6));
-  paintPools(ctx, p, lamps, palette);
+  yield* poolSlices(ctx, p, lamps, palette);
+  const smalls =
+    scale < SMALLS_FROM
+      ? []
+      : drawing.smalls.filter((small) => seen(small.x, small.z, small.long / 2 + 2, 2));
+  for (const small of smalls) if (small.kind === 'prints') paintPrints(ctx, p, small, palette);
   yield;
 
   /* Nearest last. A landmark's parts are painted together, from the ground up. */
@@ -874,6 +887,15 @@ export function* solidSlices(
         step: 0,
         draw: () => {
           paintLampPost(ctx, p, lamp, palette);
+        },
+      });
+  for (const small of smalls)
+    if (small.kind !== 'prints')
+      items.push({
+        key: nearness(p, small.x, small.z),
+        step: 0,
+        draw: () => {
+          paintSmall(ctx, p, small, palette);
         },
       });
   items.sort((a, b) => a.key - b.key || a.step - b.step);

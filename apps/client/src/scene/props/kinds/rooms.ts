@@ -67,19 +67,6 @@ export function wardrobe(o: InteriorObjectDef): Part[] {
   ];
 }
 
-export function desk(o: InteriorObjectDef): Part[] {
-  const { width: w, depth: d, height: h } = o;
-  return [
-    round(PROPS.woodPale, [0, h - 0.03, 0], [w, 0.06, d]),
-    round(PALETTE.woodWarm, [-w / 2 + 0.16, (h - 0.06) / 2, 0], [0.3, h - 0.06, d - 0.06]),
-    box(PROPS.woodPale, [-w / 2 + 0.16, h * 0.62, d / 2 + 0.008], [0.26, 0.14, 0.015]),
-    ...[w / 2 - 0.06].flatMap((x) => [
-      box(PALETTE.woodWarm, [x, (h - 0.06) / 2, -d / 2 + 0.06], [0.05, h - 0.06, 0.05]),
-      box(PALETTE.woodWarm, [x, (h - 0.06) / 2, d / 2 - 0.06], [0.05, h - 0.06, 0.05]),
-    ]),
-  ];
-}
-
 export function mirror(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   return [

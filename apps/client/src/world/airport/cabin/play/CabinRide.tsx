@@ -31,6 +31,7 @@ export function CabinRide({ characterId, seat, worn }: CabinRideProps): React.JS
   const secondsRef = useRef(useCabinRide.getState().seconds);
   return (
     <Canvas
+      resize={{ offsetSize: true }}
       dpr={[1, 2]}
       gl={{ antialias: true, toneMapping: AgXToneMapping, toneMappingExposure: 1.1 }}
       camera={{ fov: FLIGHT_RIDE_LENS.seat.fov, near: 0.05, far: 80 }}

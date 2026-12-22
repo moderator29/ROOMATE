@@ -86,3 +86,9 @@ export class PadMachine {
     this.armed = false;
   }
 }
+
+/** The pads the browser has, or none where it has no such thing. */
+export function connectedPads(): readonly (PadSnapshot | null)[] {
+  if (typeof navigator === 'undefined' || typeof navigator.getGamepads !== 'function') return [];
+  return navigator.getGamepads();
+}

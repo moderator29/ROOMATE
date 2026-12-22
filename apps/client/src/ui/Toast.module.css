@@ -175,3 +175,12 @@
     opacity: 0;
   }
 }
+
+/* Held upright the bottom edge is both thumbs': a notice drops in under the
+   two rows along the top instead. */
+@media (orientation: portrait) {
+  .host {
+    top: calc(var(--safe-top) + 120px);
+    bottom: auto;
+  }
+}

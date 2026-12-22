@@ -8,23 +8,17 @@
  */
 
 export const CREATE_COPY = {
-  /** The ribbon across the top of the panel. */
-  banner: 'Create your raccoon',
+  /** The screen's name, read out for the row of steps. */
+  banner: 'Make your raccoon',
   rowName: 'Name',
   rowRaccoon: 'Raccoon',
-  rowStyle: 'Style',
-  rowBottoms: 'Bottoms',
-  rowAccessories: 'Accessories',
   rowPersonality: 'Personality',
-  rowBuild: 'Build',
   /** The dice beside the name field. */
   rollName: 'Roll a name',
-  /** The two arrows on every stepper, with the row's own label filled in. */
-  stepBack: 'Previous {row}',
-  stepOn: 'Next {row}',
-  start: 'Start game',
-  /** Several accessories on, named by the first: "Cap and 2 more". */
-  andMore: '{first} and {n} more',
-  /** Said once, under the hero, so the turntable is known to be draggable. */
-  turnHint: 'Drag to turn',
+  start: 'Move in',
+  /** The key that rolls a whole raccoon. */
+  surprise: 'Surprise me',
+  nameHint: 'What the flat will call you.',
+  /** The rows of choices, one word each. */
+  steps: { who: 'Who', name: 'Name', look: 'Look', vibe: 'Vibe' },
 } as const;

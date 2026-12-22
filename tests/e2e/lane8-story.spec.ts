@@ -18,6 +18,7 @@
 
 import { execFileSync } from 'node:child_process';
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { openPair } from './helpers/pair.ts';
 
 /** Shots are committed as JPEG, at most 1280 wide (14 December, the disk ruling). */
 const SHOT_MAX_W = 1280;
@@ -165,8 +166,12 @@ test('chapter one opens: the note, a roommate, and the fridge', async ({ page },
   await snap(page, shot('04-objective'));
 
   await travel(page, 'flat-3b');
-  const hello = page.getByTestId('pair-chip-greet');
-  await expect(hello).toBeVisible({ timeout: 30_000 });
+  /* The main key while they are a stranger, the folded list after that. */
+  const hello = page.getByTestId('greet-button').or(page.getByTestId('pair-chip-greet')).first();
+  await expect(async () => {
+    await openPair(page);
+    await expect(hello).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: 30_000 });
   await hello.click();
   await missionDone(page, 10);
 

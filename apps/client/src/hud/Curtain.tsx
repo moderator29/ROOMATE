@@ -26,12 +26,13 @@
  * context cannot be escaped from the inside, however high the number is.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { HUD_CURTAIN } from '@roomate/content';
 import { useLeaving } from '../ui/leaving.ts';
 import { playerLoading } from '../perf/playerFirst.ts';
 import { perfStats } from '../perf/stats.ts';
+import { useWorldLoad } from '../perf/worldLoad.ts';
 import { prefersReducedMotion } from '../ui/index.ts';
 import styles from './hud.module.css';
 
@@ -83,6 +84,14 @@ export function Curtain(): React.JSX.Element | null {
       window.clearTimeout(timer);
     };
   }, []);
+
+  /* For whoever must know the room cannot be seen yet: the camera reads it. */
+  useLayoutEffect(() => {
+    useWorldLoad.setState({ curtainUp: up });
+    return () => {
+      useWorldLoad.setState({ curtainUp: false });
+    };
+  }, [up]);
 
   if (!up || leaving) return null;
 

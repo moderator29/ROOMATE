@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { REST } from '@roomate/content';
 import type { RestFrame } from '@roomate/sim';
-import { fitRestFrame, lieStage, sitDropFor } from './restFit.ts';
+import { fitRestFrame, sitDropFor } from './restFit.ts';
 
 const SEAT = 0.445;
 
@@ -47,52 +47,5 @@ describe('a seat fitted to the body on it', () => {
   it('leaves a lying body where the sim laid it', () => {
     const lying: RestFrame = { ...sitting(), pose: 'lie' };
     expect(fitRestFrame(lying, 1.0)).toBe(lying);
-  });
-});
-
-describe('getting into bed, staged', () => {
-  /* Bed A in flat 3B: pillow at z 6.88, the bed running towards +Z. */
-  const bed: RestFrame = {
-    origin: { x: 1.2, y: 0.56 + REST.lieLift, z: 6.88 + REST.lieLength },
-    head: { x: 1.2, z: 6.88 },
-    facing: 0,
-    pose: 'lie',
-  };
-  const standing = { x: 2.25, z: 7.5, facing: (270 * Math.PI) / 180 };
-  const height = 1.408;
-
-  it('starts exactly where he stopped, on his feet', () => {
-    const start = lieStage(bed, standing, 0, height);
-    expect(start.x).toBeCloseTo(standing.x, 6);
-    expect(start.z).toBeCloseTo(standing.z, 6);
-    expect(start.y).toBe(0);
-    expect(start.tip).toBe(0);
-  });
-
-  it('sits on the edge on the side he came from before lying back', () => {
-    const edge = lieStage(bed, standing, REST.lieEdgeShare, height);
-    expect(edge.pose).toBe('sit');
-    expect(edge.tip).toBe(0);
-    expect(edge.x).toBeGreaterThan(1.2);
-    expect(edge.y).toBeGreaterThan(0.2);
-  });
-
-  it('ends flat on his back with his head on the pillow, on top of the quilt', () => {
-    const down = lieStage(bed, standing, 1, height);
-    expect(down.tip).toBe(1);
-    expect(down.pose).toBe('idle');
-    expect(down.facing).toBeCloseTo(0, 6);
-    expect(down.z - height * REST.lieHeadShare).toBeCloseTo(6.88, 6);
-    expect(down.y).toBeGreaterThan(0.56);
-  });
-
-  it('never jumps between two frames', () => {
-    let last = lieStage(bed, standing, 0, height);
-    for (let i = 1; i <= 200; i++) {
-      const next = lieStage(bed, standing, i / 200, height);
-      expect(Math.hypot(next.x - last.x, next.y - last.y, next.z - last.z)).toBeLessThan(0.05);
-      expect(Math.abs(next.tip - last.tip)).toBeLessThan(0.05);
-      last = next;
-    }
   });
 });

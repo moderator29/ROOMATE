@@ -19,7 +19,13 @@
  */
 
 import { Matrix4, Quaternion, Vector3, type AnimationAction, type Object3D } from 'three';
-import { GAIT_FEEL, PLAIN_MANNER, type CharacterStride, type GaitManner } from '@roomate/content';
+import {
+  GAIT_FEEL,
+  PLAIN_MANNER,
+  isStandClip,
+  type CharacterStride,
+  type GaitManner,
+} from '@roomate/content';
 import { CHARACTER_HEIGHT_M } from '../normaliseCharacter.ts';
 import { reachFoot } from '../footPlant.ts';
 import type { GroundHeight } from '@roomate/world';
@@ -106,7 +112,19 @@ const newHold = (): FootHold => ({
  * the move. Every other clip poses the legs itself (a seat, a chore, a fall).
  */
 export function feetAreHis(clip: string): boolean {
-  return clip === 'idle' || clip === 'walk' || clip === 'run';
+  return clip === 'idle' || clip === 'walk' || clip === 'run' || isStandClip(clip);
+}
+
+/** Metres a second from which a step aside takes his feet with it: a hair's breadth is not a step. */
+const STEP_ASIDE_SPEED = 0.5;
+
+/**
+ * How fast his feet have to go: his own pace, or that of the step aside he is
+ * drawn at to let somebody by (`MakeWay.tsx`), whichever is more. It is walked,
+ * not slid, though he himself is asked to stand.
+ */
+export function paceOf(own: number, stepAside: number): number {
+  return Math.max(own, stepAside > STEP_ASIDE_SPEED ? stepAside : 0);
 }
 
 const RAD = Math.PI / 180;

@@ -10,7 +10,7 @@ import { Canvas, useFrame } from '@react-three/fiber';
 import { AgXToneMapping } from 'three';
 import { MEET_FPS, MEET_MOTTO, meetSet } from '@roomate/content';
 import { CharacterRig } from '../../scene/CharacterRig.tsx';
-import { ModelBoundary } from '../../scene/ModelBoundary.tsx';
+import { ModelBoundary, ShownAtOnce } from '../../scene/ModelBoundary.tsx';
 import type { Motion } from '../../scene/motion.ts';
 import { filmSeconds, smooth, useFilmFrame } from '../clock.ts';
 import styles from './endCard.module.css';
@@ -87,9 +87,11 @@ export function EndCardSet(): React.JSX.Element {
           <ambientLight intensity={0.7} />
           <directionalLight position={[-2, 3, 4]} intensity={2.2} color="#ffe9cf" />
           <directionalLight position={[3, 1.5, -2]} intensity={1.2} color="#9fb8ff" />
-          <ModelBoundary name="end card raccoon">
-            <Peeker />
-          </ModelBoundary>
+          <ShownAtOnce value>
+            <ModelBoundary name="end card raccoon">
+              <Peeker />
+            </ModelBoundary>
+          </ShownAtOnce>
         </Canvas>
       </div>
     </div>

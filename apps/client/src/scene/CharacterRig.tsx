@@ -1749,21 +1749,20 @@ export function CharacterRig({
           {carrying === undefined || carrying.length === 0 || !mounted ? null : (
             <CarriedThing root={buildGroup.current} lines={carrying} />
           )}
+          {/*
+            What he wears comes with him, never before him: outside the
+            boundary the Boss Lady's bun, whistle and clipboard hung in the
+            air on their own until her body was ready. Inside the build
+            wrapper, beside the model rather than parented to its bones: a
+            metre here is a metre on the raccoon.
+          */}
+          {worn === undefined || !mounted ? null : (
+            <WornItems outfit={worn} characterId={characterId} root={buildGroup.current} />
+          )}
+          {trimmings === undefined || !mounted ? null : (
+            <Trimmings pieces={trimmings} root={buildGroup.current} handsBusy={handsBusy} />
+          )}
         </ModelBoundary>
-        {/*
-          Inside the build wrapper, beside the model rather than parented to
-          its bones: a metre here is a metre on the raccoon, and the piece
-          grows with the player's own height instead of being authored per
-          model. It is outside the Suspense boundary on purpose, so a cap
-          bought a second ago is on the head while the model is still loading
-          rather than appearing a beat later than the receipt said it would.
-        */}
-        {worn === undefined || !mounted ? null : (
-          <WornItems outfit={worn} characterId={characterId} root={buildGroup.current} />
-        )}
-        {trimmings === undefined || !mounted ? null : (
-          <Trimmings pieces={trimmings} root={buildGroup.current} handsBusy={handsBusy} />
-        )}
       </group>
     </group>
   );

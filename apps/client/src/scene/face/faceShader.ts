@@ -406,7 +406,9 @@ if (vRoomateMask > 0.01 && roomateFaceStyle.z > 0.5) {
     float w = roomateFaceBrow.w * (1.0 - 0.4 * (tb + 1.0) * 0.5) * (0.6 + 0.4 * sqrt(max(1.0 - tb * tb, 0.0)));
     float d = max(abs(p.y - yc) - w * 0.5, abs(xb) - L * 0.5) + fur * 0.005;
     // Behind shades the brow is bigger, so its edge is softer: fur, not paint.
-    float browSoft = max(0.0012, w * roomateFaceF.z);
+    float browSoft = max(0.0012, w * mix(roomateFaceF.z, 0.12, roomateFaceFixed.w));
+    // With a sculpted grin the brows say it all: crisp, and there only when he feels something, over his own.
+    float felt = mix(1.0, smoothstep(0.12, 0.45, abs(roomateFaceC.x) + 0.5 * abs(roomateFaceB.w)), roomateFaceFixed.w);
     // On a hat there is no brow: a raised one goes up under the brim.
     float onHat = 0.0;
     #ifdef USE_MAP
@@ -416,7 +418,7 @@ if (vRoomateMask > 0.01 && roomateFaceStyle.z > 0.5) {
       onHat = 1.0 - smoothstep(${n(hatNear)}, ${n(hatFar)}, distance(cloth, roomateFaceFixed.rgb));
     }
     #endif
-    float brow = roomateCover(d, px, browSoft) * (1.0 - onHat);
+    float brow = roomateCover(d, px, browSoft) * (1.0 - onHat) * felt;
     // Always his own colour. Where the fur under it is as dark, the shape
     // carries it and its value moves one small step off the fur, never to a
     // pale patch: the Boss is deep brown all over, brows too.
@@ -430,7 +432,7 @@ if (vRoomateMask > 0.01 && roomateFaceStyle.z > 0.5) {
     vec3 bc = roomateFaceBrowColour * (apart * apart) / max(own, 0.0001);
     bc *= 0.88 + 0.24 * roomateNoise(p * 220.0);
     // A soft edge in the other tone, so the stroke reads at any size.
-    float edge = roomateCover(d - w * 0.28, px, browSoft) * (1.0 - brow) * (1.0 - roomateFaceF.z) * (1.0 - onHat);
+    float edge = roomateCover(d - w * 0.28, px, browSoft) * (1.0 - brow) * (1.0 - roomateFaceF.z) * (1.0 - onHat) * felt;
     vec3 edgeCol = mix(col, under > 0.45 ? ${rgb(browLight)} : ${rgb(browDark)}, 0.35);
     col = mix(col, edgeCol, edge * mask);
     col = mix(col, bc, brow * mask);

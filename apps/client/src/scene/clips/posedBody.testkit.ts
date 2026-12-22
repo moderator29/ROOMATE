@@ -35,7 +35,7 @@ import type { RestFrame } from '@roomate/sim';
 import { seatOrigin } from '../restFit.ts';
 import { findArms, restPaws } from '../pawGrip.ts';
 import { bendLegs, findLegs } from '../seatedLegs.ts';
-import { tailOnHips } from '../tailWeights.ts';
+import { mendWeights } from '../tailWeights.ts';
 import { authoredClips } from './authorClips.ts';
 
 const PUBLIC = resolve(import.meta.dirname, '../../../public');
@@ -84,8 +84,8 @@ export async function loadFile(url: string): Promise<GLTF> {
 /** Reads one shipped model with its skin, ready to pose. */
 export async function loadBody(url: string): Promise<LoadedBody> {
   const gltf = await loadFile(url);
-  /* The tail follows the hips on the source body, before anything is built from it. */
-  tailOnHips(gltf.scene);
+  /* The skin follows the right joints on the source body, before anything is built from it. */
+  mendWeights(gltf.scene);
   /* Built from the source body and played on a clone of it, as in the game. */
   const clips: readonly AnimationClip[] = [
     ...gltf.animations,

@@ -12,7 +12,7 @@
  * phone held upright sees 26 cm to each side for every metre ahead.
  */
 
-import { CAMERA } from '../../palette.js';
+import { CAMERA } from '../../camera.js';
 
 /** Metres ahead of the arrival, and metres to its right. */
 export type GreenPoint = readonly [ahead: number, right: number];

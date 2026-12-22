@@ -20,7 +20,6 @@ const VIEWS = (process.env['FURNITURE_VIEWS'] ?? 'flat-living:/?room&debug=1&res
 
 for (const [name, url] of VIEWS) {
   test(`real furniture: ${name}`, async ({ page }, info) => {
-    test.skip(info.project.name === 'phone-upright', 'Upright is only the rotate card.');
     test.setTimeout(240_000);
     await mkdir(OUT, { recursive: true });
     const errors: string[] = [];

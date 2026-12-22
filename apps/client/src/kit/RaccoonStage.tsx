@@ -9,8 +9,8 @@ import {
 } from '@roomate/content';
 import { cx } from '../ui/cx.ts';
 import { ErrorBoundary } from '../ui/ErrorBoundary.tsx';
-import { RaccoonMark } from '../ui/RaccoonMark.tsx';
 import type { StageClip, StageTurn } from '../scene/studio/RaccoonStage.tsx';
+import { Portrait } from './Portrait.tsx';
 import { Progress } from './Progress.tsx';
 import type { Ground } from './Surface.tsx';
 import styles from './RaccoonStage.module.css';
@@ -47,6 +47,8 @@ export interface RaccoonStageProps {
    * the interface's palette. Off where the screen itself is the backdrop.
    */
   readonly plate?: boolean;
+  /** Hold him on one frame: no idle, no blink. For a still picture or a measurement. */
+  readonly still?: boolean;
   /** Drag, or the arrow keys, turn him round. */
   readonly interactive?: boolean;
   readonly pose?: RaccoonPose;
@@ -77,6 +79,7 @@ export function RaccoonStage({
   worn,
   ground = 'day',
   plate = true,
+  still: held = false,
   interactive = true,
   pose = 'idle',
   facing,
@@ -96,7 +99,6 @@ export function RaccoonStage({
   /* A raccoon with no model yet, or one that will not load: the portrait stays. */
   const still = failed || getCharacter(characterId).model === null;
   const [inView, setInView] = useState(true);
-  const [height, setHeight] = useState(320);
 
   const outfit = useMemo<Outfit>(() => (worn ?? []).reduce(equip, BARE), [worn]);
 
@@ -115,14 +117,9 @@ export function RaccoonStage({
     const seen = new IntersectionObserver(([entry]) => {
       setInView(entry?.isIntersecting ?? true);
     });
-    const sized = new ResizeObserver(([entry]) => {
-      if (entry !== undefined) setHeight(Math.round(entry.contentRect.height));
-    });
     seen.observe(element);
-    sized.observe(element);
     return () => {
       seen.disconnect();
-      sized.disconnect();
     };
   }, []);
   /* He is hidden until he is measured and seated. Two frames after that the
@@ -137,11 +134,7 @@ export function RaccoonStage({
 
   const portrait = (
     <span className={styles.portrait}>
-      <RaccoonMark
-        characterId={characterId}
-        variant="body"
-        size={Math.max(80, Math.round((height * 0.78) / 1.45))}
-      />
+      <Portrait characterId={characterId} cut="body" size="fill" label={name} />
     </span>
   );
 
@@ -181,14 +174,19 @@ export function RaccoonStage({
           }
         : {})}
     >
-      {ready ? null : <div className={styles.layer}>{portrait}</div>}
+      {ready ? null : (
+        /* Keyed, so a change of raccoon steps in rather than popping. */
+        <div className={cx(styles.layer, styles.swap)} key={characterId}>
+          {portrait}
+        </div>
+      )}
       <div className={styles.layer}>
         <ErrorBoundary fallback={<Failed onFail={fail} />} resetKey={characterId}>
           <Suspense fallback={null}>
             <div className={cx(styles.lit, ready && styles.litIn)}>
               <Studio
                 characterId={characterId}
-                animated={inView}
+                animated={inView && !held}
                 clip={pose}
                 turn={turn}
                 rock={false}

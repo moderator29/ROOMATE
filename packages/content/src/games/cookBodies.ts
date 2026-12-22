@@ -36,7 +36,7 @@ export const COOK_BODIES: Readonly<Record<CharacterId, CookBody>> = {
     rightX: -0.18,
     shoulderZ: 0.3,
     arm: 0.35,
-    belly: 0.46,
+    belly: 0.42,
   },
   bosslady: {
     shoulderY: 0.83,

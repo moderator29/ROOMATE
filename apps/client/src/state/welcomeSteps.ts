@@ -135,20 +135,6 @@ export const FLAT_STEPS: readonly WelcomeStep[] = WELCOME_STEPS.filter(
   (step) => step.phase === 'flat',
 );
 
-export const FLAT_STEP_COUNT = FLAT_STEPS.length;
-
-/**
- * Where a step sits among the ones taught in the flat.
- *
- * The flat counts its own steps rather than the whole journey's: Play goes
- * straight into the flat, so a player may never have seen the cards before
- * it, and "step six of eleven" would be counting five things that never
- * happened to them.
- */
-export function flatStepNumber(id: WelcomeStepId): number {
-  return FLAT_STEPS.findIndex((step) => step.id === id) + 1;
-}
-
 /** Where a step sits in the journey, counting from one, for the progress dots. */
 export function welcomeStepNumber(id: WelcomeStepId): number {
   return WELCOME_STEPS.findIndex((step) => step.id === id) + 1;

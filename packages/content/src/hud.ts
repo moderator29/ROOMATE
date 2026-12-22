@@ -28,3 +28,22 @@ export const HUD_CURTAIN = {
   /** How long the room takes to fade up once the curtain starts lifting. */
   liftMs: 420,
 } as const;
+
+/**
+ * The first minute's HUD. A new player starts with the stick and the way out,
+ * and each part of the interface comes in when the tour reaches it, or after
+ * this many seconds in the room at the latest, so a tour that stalls never
+ * keeps a control from anybody. Everything is in by the last one.
+ */
+export const HUD_FIRST_MINUTE = {
+  /** The key that does things to things. */
+  act: 15,
+  /** How he is, the hour and the purse. */
+  self: 30,
+  /** What to do next, and the way to it. */
+  errand: 45,
+  /** The phone, and putting the buttons away. */
+  phone: 60,
+  /** Do and React. */
+  all: 75,
+} as const;

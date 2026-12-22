@@ -92,23 +92,26 @@ export function planFrom(
   });
 }
 
+/**
+ * The pin dropped on any map becomes the way, and lifting it ends it. Called
+ * once by whoever puts the small map up, because the small map itself is only
+ * there while there is a way to show.
+ */
+export function useGuidePin(): void {
+  useEffect(() => {
+    const { pin } = usePin.getState();
+    /* One dropped before the street was here. */
+    if (pin !== null && useGuide.getState().target === null) guideToPin(pin);
+    return usePin.subscribe((now, was) => {
+      if (now.pin !== was.pin) guideToPin(now.pin);
+    });
+  }, []);
+}
+
 export function useGuideFollower(place: string): void {
   const target = useGuide((s) => s.target);
   const driving = useDriving((s) => s.riding !== null);
   const drivingId = useDriving((s) => s.riding?.vehicleId ?? null);
-
-  useEffect(
-    () =>
-      usePin.subscribe((now, was) => {
-        if (now.pin !== was.pin) guideToPin(now.pin);
-      }),
-    [],
-  );
-  /* A pin dropped while no map was on screen. */
-  useEffect(() => {
-    const { pin } = usePin.getState();
-    if (pin !== null && useGuide.getState().target === null) guideToPin(pin);
-  }, []);
 
   useEffect(() => {
     if (target === null) return;

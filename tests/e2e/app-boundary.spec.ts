@@ -9,10 +9,7 @@
 import { test, expect } from '@playwright/test';
 import { jpegShot } from './helpers/jpegShot.ts';
 
-test('a screen that throws lands on the failure screen, not a blank page', async ({
-  page,
-}, info) => {
-  test.skip(info.project.name === 'phone-upright', 'Upright only proves the rotate prompt.');
+test('a screen that throws lands on the failure screen, not a blank page', async ({ page }) => {
   const view = page.viewportSize();
   if (!view) throw new Error('This spec needs a fixed viewport.');
   const size = `${String(view.width)}x${String(view.height)}`;

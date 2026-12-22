@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Spinner } from './Spinner.tsx';
 import { feedback } from './feedback.ts';
 import styles from './HotKey.module.css';
 
@@ -9,6 +10,8 @@ export interface HotKeyProps {
   readonly label: string;
   readonly onClick: () => void;
   readonly disabled?: boolean;
+  /** Already doing what it was asked: the glyph turns, and a second tap waits. */
+  readonly busy?: boolean;
   readonly testId?: string;
 }
 
@@ -26,13 +29,15 @@ export function HotKey({
   label,
   onClick,
   disabled = false,
+  busy = false,
   testId,
 }: HotKeyProps): React.JSX.Element {
   return (
     <button
       type="button"
       className={styles.key}
-      disabled={disabled}
+      disabled={disabled || busy}
+      aria-busy={busy}
       onClick={() => {
         feedback('tap');
         onClick();
@@ -40,7 +45,7 @@ export function HotKey({
       data-testid={testId}
     >
       <span className={styles.icon} aria-hidden="true">
-        {icon}
+        {busy ? <Spinner size={20} tone="current" /> : icon}
       </span>
       <span className={styles.label}>{label}</span>
     </button>

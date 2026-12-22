@@ -42,8 +42,9 @@ void main() {
   vec3 col = mix(uHorizon, uMid, smoothstep(0.0, 0.16, h));
   col = mix(col, uZenith, smoothstep(0.12, 0.6, h));
   float s = max(dot(d, uSun), 0.0);
-  col += uSunGlow * (pow(s, 6.0) * 0.55 + pow(s, 40.0) * 0.6);
-  col = mix(col, uSunCore, smoothstep(0.9993, 0.9997, s));
+  col += uSunGlow * (pow(s, 6.0) * 0.24 + pow(s, 40.0) * 0.4);
+  /* Never darker than the glow it sits in, or the sun reads as a grey disc. */
+  col = mix(col, max(col, uSunCore * 1.1), smoothstep(0.9993, 0.9997, s));
   if (d.y > 0.0) {
     vec2 uv = d.xz / (d.y + 0.08);
     uv.x *= 0.35;
@@ -96,7 +97,8 @@ void main() {
   float shore = 1.0 - smoothstep(0.0, 2.6, uShoreZ - vWorld.z);
   float lace = smoothstep(0.55, 0.85, hash(floor(p * 3.0 + vec2(uTime * 0.6, 0.0))));
   col = mix(col, uFoam, shore * (0.55 + 0.35 * lace) * (0.6 + 0.4 * sin(uTime * 1.3 + p.x * 0.3)));
-  col = mix(col, uHaze, smoothstep(80.0, 900.0, dist) * 0.92);
+  /* Far water takes the sky's own colour, so the two meet without a line. */
+  col = mix(col, mix(uHaze, uSky, smoothstep(200.0, 1100.0, dist)), smoothstep(80.0, 900.0, dist));
   gl_FragColor = vec4(col, 1.0);
   #include <colorspace_fragment>
 }`;

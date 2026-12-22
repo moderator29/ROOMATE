@@ -11,10 +11,7 @@ import { jpegShot } from './helpers/jpegShot.ts';
 
 const OUT = 'docs/screens/recap-light';
 
-test('the recap is paper, and Continue is gold and never below the fold', async ({
-  page,
-}, info) => {
-  test.skip(info.project.name === 'phone-upright', 'Upright only proves the rotate prompt.');
+test('the recap is paper, and Continue is gold and never below the fold', async ({ page }) => {
   const view = page.viewportSize();
   if (!view) throw new Error('This spec needs a fixed viewport.');
   const size = `${String(view.width)}x${String(view.height)}`;

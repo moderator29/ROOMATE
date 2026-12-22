@@ -439,12 +439,12 @@ test.describe('buying something means owning it', () => {
     await atScreen(page, 'play-screen');
     await page.waitForTimeout(2_000);
     /* The opening scene puts every HUD key away until it is answered. */
-    await answerAnyBeat(page, 20_000);
+    await answerAnyBeat(page);
 
     // The pocket sheet is where a thing is used, because that is where the
     // needs bar is in front of you.
-    await page.getByTestId('pause-button').click();
-    await expect(page.getByTestId('pause-sheet')).toBeVisible();
+    await page.getByTestId('hud-status-toggle').click();
+    await page.getByTestId('pockets-open').click();
     await expect(page.getByTestId('pockets')).toBeVisible();
     await page.screenshot({ path: `${OUT}/${info.project.name}-pockets.png` });
     await page.getByTestId(`pockets-use-${FOOD}`).click();
@@ -454,7 +454,8 @@ test.describe('buying something means owning it', () => {
       .toBe(1);
 
     // The last one taken leaves no empty row behind.
-    await page.getByTestId('pause-button').click();
+    await page.getByTestId('hud-status-toggle').click();
+    await page.getByTestId('pockets-open').click();
     await expect(page.getByTestId('pockets')).toBeVisible();
     await page.getByTestId(`pockets-use-${FOOD}`).click();
     await expect.poll(async () => (await things(page)).items.length, { timeout: 5_000 }).toBe(0);

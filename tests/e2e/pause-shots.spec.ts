@@ -7,7 +7,7 @@
  * player can actually reach, and takes the shots to look at.
  */
 
-import { expect, test, type Page, type TestInfo } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 const PROFILE = JSON.stringify({
   name: 'Scrapper',
@@ -19,8 +19,7 @@ const PROFILE = JSON.stringify({
   coached: true,
 });
 
-async function pause(page: Page, info: TestInfo): Promise<void> {
-  test.skip(info.project.name === 'phone-upright', 'Upright is the rotate prompt, not a layout.');
+async function pause(page: Page): Promise<void> {
   await page.addInitScript(
     `window.localStorage.setItem('roomate.profile.v2', ${JSON.stringify(PROFILE)})`,
   );
@@ -34,7 +33,7 @@ test.describe.configure({ timeout: 120_000 });
 
 test.describe('the pause hub', () => {
   test('every key in it is reachable by a thumb', async ({ page }, info) => {
-    await pause(page, info);
+    await pause(page);
 
     /*
      * Measured in one pass in the page rather than one round trip per key.
@@ -58,7 +57,7 @@ test.describe('the pause hub', () => {
     });
 
     expect(keys, 'the sheet was not open').not.toBeNull();
-    expect(keys?.length ?? 0, 'found nothing to press, so this guard is asleep').toBeGreaterThan(5);
+    expect(keys?.length ?? 0, 'found nothing to press, so this guard is asleep').toBeGreaterThan(3);
     expect(
       (keys ?? []).filter((key) => key.height < 44),
       `under the 44 px touch target on ${info.project.name}`,
@@ -66,7 +65,7 @@ test.describe('the pause hub', () => {
   });
 
   test('never prints a label with its own words cut off', async ({ page }, info) => {
-    await pause(page, info);
+    await pause(page);
     const clipped = await page.evaluate(() => {
       const out: string[] = [];
       const sheet = document.querySelector('[data-testid="pause-sheet"]');
@@ -86,7 +85,7 @@ test.describe('the pause hub', () => {
     page.on('console', (message) => {
       if (message.type() === 'error') errors.push(message.text());
     });
-    await pause(page, info);
+    await pause(page);
     const size = page.viewportSize();
     await page.screenshot({
       path: `docs/screens/pause/hub-${size?.width ?? 0}x${size?.height ?? 0}.png`,

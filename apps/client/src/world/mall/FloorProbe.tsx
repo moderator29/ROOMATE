@@ -63,6 +63,8 @@ export function FloorProbe({ eyeY }: { readonly eyeY: number }): React.JSX.Eleme
         material.needsUpdate = true;
       }
       probe.target.dispose();
+      /* If React puts this effect back, the floor is captured again. */
+      frames.current = 0;
     },
     [probe],
   );

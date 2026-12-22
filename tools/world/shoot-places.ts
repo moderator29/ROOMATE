@@ -9,7 +9,8 @@
  * game has gone on drawing, and saves two pictures: the camera the player
  * gets, and the same spot with the wheel rolled back to the room stop so
  * the whole place can be read. It prints what the renderer counted for the
- * last frame of each. Nothing is retouched.
+ * last frame of each. Nothing is retouched. A place that never arrives is a
+ * failure: exit code 1, and its picture is named `NOT-ARRIVED-`.
  *
  * Options: `--size 390x844` (default), `--suffix <-after>`, `--yaw <drag px>`
  * to orbit before the wide picture, `--wide-only`, `--near-only`, `--tier mid`.
@@ -128,17 +129,22 @@ async function shoot(browser: Browser, at: string, shot: Shot): Promise<void> {
     await frames(page, 6, 30_000);
     const stem = `${at === '' ? 'flat' : at.replaceAll(':', '-')}${shot.suffix}-${width}x${height}`;
 
-    if (!has('wide-only')) {
-      await page.screenshot({ path: join(shot.out, `${stem}.png`), timeout: 60_000 });
-      console.log(`${stem}: ${JSON.stringify(await counted(page))}${steady ? '' : ' NOT STEADY'}`);
-    }
     if (!steady) {
+      /* Never saved under a place's name: a picture of the loading card is not a picture of a place. */
       const seen = await page.evaluate(
         `({ frames: ${FRAMES}, place: document.querySelector('[data-testid=play-screen]')?.getAttribute('data-place') ?? null, canvases: document.querySelectorAll('canvas').length })`,
       );
-      console.log(`  after ${String(PATIENCE_MS / 1000)} s: ${JSON.stringify(seen)}`);
+      await page.screenshot({ path: join(shot.out, `NOT-ARRIVED-${stem}.png`), timeout: 60_000 });
+      for (const error of [...new Set(errors)].slice(0, 12)) console.log(`  ERROR ${error}`);
+      throw new Error(
+        `never arrived in ${String(PATIENCE_MS / 1000)} s: ${JSON.stringify({ ...(await counted(page)), ...(seen as object) })}`,
+      );
     }
-    if (has('near-only') || !steady) {
+    if (!has('wide-only')) {
+      await page.screenshot({ path: join(shot.out, `${stem}.png`), timeout: 60_000 });
+      console.log(`${stem}: ${JSON.stringify(await counted(page))}`);
+    }
+    if (has('near-only')) {
       for (const error of [...new Set(errors)].slice(0, 12)) console.log(`  ERROR ${error}`);
       return;
     }
@@ -181,8 +187,9 @@ async function main(): Promise<void> {
     for (const at of (flag('at') ?? '').split(',')) {
       await shoot(browser, at, shot).catch((error: unknown) => {
         console.log(
-          `${at}: FAILED ${(error instanceof Error ? error.message : String(error)).slice(0, 160)}`,
+          `${at}: FAILED ${(error instanceof Error ? error.message : String(error)).slice(0, 240)}`,
         );
+        process.exitCode = 1;
       });
     }
   } finally {

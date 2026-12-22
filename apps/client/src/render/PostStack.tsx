@@ -20,7 +20,7 @@
  * before bloom and tone mapping.
  */
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { AgXToneMapping, Color, HalfFloatType, NoToneMapping, type Texture } from 'three';
 import {
@@ -82,7 +82,16 @@ export function PostStack({ settings, lut, sky }: PostStackProps): null {
 
   const { postSamples, ambientOcclusion, bloom, bloomSteps, edgeFilter } = settings;
   const Occlusion = useOcclusion(ambientOcclusion);
-  const composer = useMemo(() => {
+  const composer = useRef<EffectComposer | null>(null);
+  const get = useThree((state) => state.get);
+
+  /*
+   * Built and let go by one effect. It used to be a memo that an effect
+   * disposed: React may take effects down and put them back with the memos
+   * kept (StrictMode does, to what mounts after the canvas), and what came back
+   * was a composer with no passes, holding the frame and drawing nothing.
+   */
+  useEffect(() => {
     const made = new EffectComposer(gl, {
       frameBufferType: HalfFloatType,
       multisampling: Math.min(postSamples, gl.capabilities.maxSamples),
@@ -126,25 +135,25 @@ export function PostStack({ settings, lut, sky }: PostStackProps): null {
       ...(edgeFilter ? [new SMAAEffect({ preset: SMAAPreset.MEDIUM })] : []),
     ];
     made.addPass(new EffectPass(camera, ...effects));
-    return made;
-  }, [gl, scene, camera, postSamples, Occlusion, bloom, bloomSteps, edgeFilter, lut, sky]);
+    const { width, height } = get().size;
+    made.setSize(width, height);
+    composer.current = made;
 
-  /* The stack is sized here, not when it is built: a resize resizes it
-     rather than rebuilding every pass. */
-  useEffect(() => {
-    composer.setSize(size.width, size.height);
-  }, [composer, size]);
-
-  useEffect(() => {
     const before = gl.toneMapping;
     gl.toneMapping = NoToneMapping;
     return () => {
+      composer.current = null;
       gl.toneMapping = before === NoToneMapping ? AgXToneMapping : before;
       gl.info.autoReset = true;
       perfStats.postPasses = 0;
-      composer.dispose();
+      made.dispose();
     };
-  }, [gl, composer]);
+  }, [gl, scene, camera, get, postSamples, Occlusion, bloom, bloomSteps, edgeFilter, lut, sky]);
+
+  /* A resize resizes the stack rather than rebuilding every pass. */
+  useEffect(() => {
+    composer.current?.setSize(size.width, size.height);
+  }, [size]);
 
   /*
    * The whole frame's cost, every pass of it. Three resets its counters on
@@ -154,13 +163,14 @@ export function PostStack({ settings, lut, sky }: PostStackProps): null {
    */
   useFrame((_, delta) => {
     /* Still behind its loading card: `perf/WorldWarmUp.tsx` says when. */
-    if (drawingHeld()) return;
+    const stack = composer.current;
+    if (stack === null || drawingHeld()) return;
     gl.info.autoReset = false;
     gl.info.reset();
-    composer.render(delta);
+    stack.render(delta);
     perfStats.drawCalls = gl.info.render.calls;
     perfStats.triangles = gl.info.render.triangles;
-    perfStats.postPasses = composer.passes.length;
+    perfStats.postPasses = stack.passes.length;
   }, 1);
 
   return null;

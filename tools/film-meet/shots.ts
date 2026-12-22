@@ -111,6 +111,14 @@ const PLAYED: readonly FilmShot[] = [
     lead: 12.5,
     /* He is asked about it himself: we are the one with the crumbs. */
     player: { id: 'freeloader' },
+    /* From over the dining chairs, them on the left and the card on the right. */
+    move: {
+      kind: 'keys',
+      keys: [
+        { t: 0, pos: [7.2, 1.9, 4.6], look: [4.2, 0.65, 1.4] },
+        { t: 5, pos: [6.9, 1.85, 4.45], look: [4.2, 0.65, 1.4] },
+      ],
+    },
     hands: [{ kind: 'tap', t: 1.5, on: id('comedy-answer-blame') }],
   },
   {
@@ -123,7 +131,7 @@ const PLAYED: readonly FilmShot[] = [
     /* The district, the house in it, and off. */
     hands: [
       { kind: 'tap', t: 0.6, on: id('mark-mainland/riverside/larkhill') },
-      { kind: 'tap', t: 1.8, on: `${id('panel-inside')} li:nth-child(1) button` },
+      { kind: 'tap', t: 1.8, on: `${id('panel-inside')} button` },
       { kind: 'tap', t: 3.1, on: id('panel-go') },
     ],
   },

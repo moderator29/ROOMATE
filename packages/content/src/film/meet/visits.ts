@@ -29,14 +29,17 @@ const KNOCKS: PlanPoint = [
   DOOR_12A.z + DOOR_12A.half + (KNOCK_REACH_M.billpayer ?? KNOCK_REACH_DEFAULT_M),
 ];
 const SHUT = L + 0.04;
-/** A door holds shut only for somebody knocking, so he is at it before we look, and starts again. */
-const RAP = SHUT + 0.05;
+/**
+ * The door opens for whoever stands at it and is not knocking, so until the
+ * first frame he waits down the landing. The cut starts just after.
+ */
+const WAITS: PlanPoint = [9.4, 2.4];
 
 /** 9. The knock at 12A, and three behind him who are not with him. */
 export const THE_KNOCK = shot('knock', {
   light: 'day',
   interior: TERN_LANDING_12,
-  sounds: [{ at: RAP + DOOR_KNOCK_RAPS.soundAt, sound: 'knock', gain: 0.3 }],
+  sounds: [{ at: SHUT + DOOR_KNOCK_RAPS.soundAt, sound: 'knock', gain: 0.3 }],
   scene: {
     seconds: SHUT + 3.4,
     hour: 11,
@@ -44,9 +47,15 @@ export const THE_KNOCK = shot('knock', {
       {
         id: 'billpayer',
         blocking: [
-          { from: 0, to: SHUT, at: KNOCKS, facing: 180, clip: 'door-knock', expression: 'nervous' },
-          { from: SHUT, to: RAP, at: KNOCKS, facing: 180, clip: 'listen', expression: 'nervous' },
-          { from: RAP, to: 20, at: KNOCKS, facing: 180, clip: 'door-knock', expression: 'nervous' },
+          { from: 0, to: SHUT, at: WAITS, facing: 180, expression: 'nervous' },
+          {
+            from: SHUT,
+            to: 20,
+            at: KNOCKS,
+            facing: 180,
+            clip: 'door-knock',
+            expression: 'nervous',
+          },
         ],
       },
       stays('boss', [4.7, 0.9], { look: [7.6, 2.8], expression: 'smug' }),
@@ -55,7 +64,7 @@ export const THE_KNOCK = shot('knock', {
         clip: 'pose-arms-folded',
         expression: 'side-eye',
       }),
-      stays('freeloader', [5.1, 1.65], { look: [5.7, 0.6], crumbs: 1, expression: 'hungry' }),
+      stays('freeloader', [4.95, 1.85], { look: [5.7, 0.6], crumbs: 1, expression: 'hungry' }),
     ],
     camera: [
       /* From his right, which is the paw he knocks with. */

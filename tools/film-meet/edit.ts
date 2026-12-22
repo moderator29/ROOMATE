@@ -44,7 +44,7 @@ const CUTS: readonly Cut[] = [
   },
   { shot: 'question', from: 0.2, to: 3.4 },
   { shot: 'map', from: 0.4, to: 3.4 },
-  { shot: 'knock', titles: [place('Tern House', 'Twelfth floor. 11:00')] },
+  { shot: 'knock', from: 0.13, titles: [place('Tern House', 'Twelfth floor. 11:00')] },
   { shot: 'nightowl', titles: [name('nightowl', 'The Night Owl', 'Studio 12A', 0.3, 2.4)] },
   { shot: 'fridge' },
   { shot: 'fire', titles: [place('Glasshouse', 'Fern Close. 13:00')] },

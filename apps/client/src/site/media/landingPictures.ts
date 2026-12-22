@@ -40,6 +40,9 @@ export const FACADE_GLASS: { readonly wide: Rect; readonly tall: Rect } = {
   tall: [30.56, 50.93, 38.8, 21.48],
 };
 
+/** One window of the same building at night, with nothing behind the glass. */
+export const WINDOW_FRAME = `${AT}/window-frame.webp`;
+
 export const FLAT_ROOM = both('flat');
 export const FLAT_SPOTS: Readonly<
   Record<
@@ -51,6 +54,9 @@ export const FLAT_SPOTS: Readonly<
   cooker: { wide: [66.5, 36], tall: [74, 38] },
   sofa: { wide: [44, 70], tall: [30, 73] },
 };
+
+/** The fifth of the rent: an outline of a raccoon, until somebody moves in. */
+export const YOU = `${AT}/you.webp`;
 
 /** Full-length flatmates on nothing, for the rent. */
 export const CUTOUT = (id: string): string => `/assets/portraits/${id}-body.png`;

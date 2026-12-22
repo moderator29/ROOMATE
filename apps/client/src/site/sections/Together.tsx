@@ -12,7 +12,7 @@ import { cx } from '../../ui/cx.ts';
 import { vars } from '../../ui/style.ts';
 import { useSiteAccount } from '../account/siteAccount.ts';
 import { RENT_COINS, TOGETHER } from '../copy/story.ts';
-import { CUTOUT } from '../media/landingPictures.ts';
+import { CUTOUT, YOU } from '../media/landingPictures.ts';
 import { useInView } from '../useInView.ts';
 import { SectionHead } from './SectionHead.tsx';
 import shared from './sections.module.css';
@@ -75,6 +75,13 @@ export function Together(): React.JSX.Element {
                 </li>
               );
             })}
+            <li
+              className={cx(styles.you, paying === 1 && styles.alone)}
+              style={vars({ '--i': String(TOGETHER.friends.length) })}
+            >
+              <img src={YOU} alt="" loading="lazy" decoding="async" />
+              <span>{TOGETHER.you}</span>
+            </li>
           </ul>
         </div>
 

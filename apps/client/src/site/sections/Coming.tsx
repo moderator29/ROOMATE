@@ -3,8 +3,8 @@
  *
  * Every window is a thing. A lit one is in the game today, a half-lit one
  * is being built and a dark one is only planned. They come on one after
- * another as the building is reached; a tap opens the blind and says what
- * is inside. The list is `copy/story.ts`, so moving a thing on is one word.
+ * another as the building is reached; a tap brings the blind
+ * down with the answer written on it. The list is `copy/story.ts`, so moving a thing on is one word.
  */
 
 import { useState } from 'react';
@@ -13,9 +13,18 @@ import { vars } from '../../ui/style.ts';
 import { STATUS_LABEL, type Status } from '../copy/sections.ts';
 import { COMING } from '../copy/story.ts';
 import { useInView } from '../useInView.ts';
+import { CUTOUT, WINDOW_FRAME } from '../media/landingPictures.ts';
 import { SectionHead } from './SectionHead.tsx';
 import shared from './sections.module.css';
 import styles from './coming.module.css';
+
+/** Who is standing in each lit window. */
+const HOME: Readonly<Record<string, string>> = {
+  flat: 'freeloader',
+  weather: 'boss',
+  travel: 'nightowl',
+  cars: 'bosslady',
+};
 
 const ORDER: readonly Status[] = ['available', 'building', 'planned'];
 
@@ -46,22 +55,38 @@ export function Coming(): React.JSX.Element {
       <ul ref={ref} className={cx(styles.house, seen && styles.on)} aria-label={COMING.pick}>
         {COMING.items.map((item, index) => {
           const chosen = open === item.id;
+          const home = HOME[item.id];
           return (
             <li key={item.id} style={vars({ '--i': String((index * 7) % 10) })}>
               <button
                 type="button"
-                className={cx(styles.window, styles[item.status], chosen && styles.open)}
+                className={cx(styles.window, styles[item.status])}
                 aria-expanded={chosen}
                 onClick={() => {
                   setOpen(chosen ? null : item.id);
                 }}
                 data-testid={`site-coming-${item.id}`}
               >
-                <span className={styles.light} aria-hidden="true" />
-                <span className={styles.name}>{item.title}</span>
-                <span className={styles.inside} hidden={!chosen}>
-                  {item.body}
+                <span className={styles.frame}>
+                  <span className={styles.glass}>
+                    <span className={styles.room}>
+                      {home === undefined ? null : (
+                        <img
+                          src={CUTOUT(home)}
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                          className={styles.somebody}
+                        />
+                      )}
+                    </span>
+                  </span>
+                  <img src={WINDOW_FRAME} alt="" loading="lazy" decoding="async" />
+                  <span className={styles.note} hidden={!chosen}>
+                    {item.body}
+                  </span>
                 </span>
+                <span className={styles.name}>{item.title}</span>
                 <span className={styles.status}>{STATUS_LABEL[item.status]}</span>
               </button>
             </li>

@@ -44,6 +44,8 @@ export const RENT_COINS = 1200;
 
 /** One rent jar, and nobody but the player reaching for it: how the game works. */
 export const TOGETHER = {
+  /** Written inside the empty outline beside the flatmates. */
+  you: 'you',
   title: 'Rent is due. Who has it?',
   lede: '1200 coins, every seven days. Tap a flatmate to ask for their share.',
   friendsLabel: 'Ask a flatmate for the rent',
@@ -113,7 +115,7 @@ export const COMING = {
     {
       id: 'seasons',
       title: 'Seasonal events',
-      body: 'The city dressed for the time of year, with things to do that only happen then.',
+      body: 'The city dressed for the time of year, with things to do only then.',
       status: 'planned',
     },
     {
@@ -168,7 +170,7 @@ export const NEWS = {
       dateTime: '2026-12-21',
       title: 'Hold your phone however you like',
       body: 'The game now plays upright. Turn the phone sideways if you want more city.',
-      image: '/media/world/flat.webp',
+      image: '/media/landing/flat-wide.webp',
     },
     {
       id: 'sleet',
@@ -192,7 +194,7 @@ export const NEWS = {
       dateTime: '2026-12-15',
       title: 'The Boss Lady moves in',
       body: 'Flat 3B gets a fourth flatmate, a clipboard and a whistle. The Boss is staying too.',
-      image: '/media/clips/table.webp',
+      image: '/media/landing/news-bosslady.webp',
     },
   ] satisfies readonly NewsItem[],
 } as const;

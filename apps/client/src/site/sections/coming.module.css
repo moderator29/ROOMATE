@@ -1,4 +1,4 @@
-/* Eight in the evening: the front of a building, ten windows, no cards. */
+/* Eight in the evening: the front of a building, ten windows, ten things. */
 
 .coming {
   padding-bottom: 0;
@@ -27,98 +27,156 @@
   list-style: none;
 }
 
-/* The building fills the screen from edge to edge and stands on the ground. */
+/* The building fills the screen from edge to edge, snow along its roof. */
 .house {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: clamp(20px, 3vw, 56px) clamp(12px, 2.6vw, 52px);
-  padding: clamp(28px, 4vw, 72px) max(var(--site-gutter), env(safe-area-inset-right, 0px))
-    max(calc(var(--site-dock) + 16px), 9vw);
+  gap: clamp(28px, 3.4vw, 64px) clamp(16px, 3.6vw, 76px);
+  padding: clamp(36px, 4.4vw, 84px) max(var(--site-gutter), env(safe-area-inset-right, 0px))
+    max(calc(var(--site-dock) + 24px), 8vw);
   margin: 0 calc(-1 * var(--site-gutter));
   border-top: 14px solid var(--site-snow);
-  background: var(--site-night-1);
+  background: url('/media/landing/brick-night.webp') center top / 560px auto;
   list-style: none;
 }
 
 .window {
   composes: press from '../keys.module.css';
-  position: relative;
-  display: flex;
-  flex-direction: column;
+  display: block;
   width: 100%;
-  height: clamp(236px, 24vw, 420px);
-  padding: clamp(14px, 1.5vw, 26px);
-  overflow: hidden;
-  border-bottom: 8px solid var(--site-snow);
-  background: var(--site-night-2);
-  color: var(--site-text);
-  text-align: left;
+  color: var(--site-snow);
+  text-align: center;
 }
 
-/* The light in the room, switched on when the building is reached. */
-.light {
+.frame {
+  position: relative;
+  display: block;
+  aspect-ratio: 536 / 604;
+}
+
+.frame > img {
   position: absolute;
   inset: 0;
-  background: var(--site-gold);
+  width: 100%;
+  height: 100%;
+}
+
+/* What is behind the glass; the numbers are the hole in the frame's picture. */
+.glass,
+.note {
+  position: absolute;
+  top: 18.54%;
+  left: 12.31%;
+  width: 75.37%;
+  height: 74.01%;
+  overflow: hidden;
+}
+
+.glass {
+  container-type: size;
+  background: linear-gradient(118deg, transparent 42%, var(--site-night-2) 42% 58%, transparent 58%)
+    var(--site-night-1);
+}
+
+.room {
+  position: absolute;
+  inset: 0;
   opacity: 0;
   transition: opacity var(--motion-state) var(--ease-standard);
   transition-delay: calc(400ms + var(--i) * 130ms);
 }
 
-.on .available .light {
+.on .room {
   opacity: 1;
 }
 
-.on .available {
+/* Somebody is in: a warm wall, curtains, and whoever it is against the light. */
+.available .room {
+  background: radial-gradient(circle at 50% 30%, var(--site-pearl-light), var(--site-gold) 78%);
+}
+
+.available .room::before,
+.available .room::after {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  bottom: 0;
+  width: 17%;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--site-evening) 0 5cqw,
+    var(--site-evening-shade) 5cqw 8cqw
+  );
+  content: '';
+}
+
+.available .room::before {
+  left: 0;
+}
+
+.available .room::after {
+  right: 0;
+}
+
+.somebody {
+  position: absolute;
+  bottom: -34cqh;
+  left: 50%;
+  width: 76cqw;
+  max-width: none;
+  height: auto;
+  filter: brightness(0);
+  opacity: 0.82;
+  translate: -50% 0;
+}
+
+/* Being built: the blind is most of the way down over a bare bulb. */
+.building .room {
+  background:
+    repeating-linear-gradient(var(--site-evening) 0 6cqh, var(--site-evening-shade) 6cqh 7cqh) 0 0 /
+      100% 63% no-repeat,
+    radial-gradient(circle at 50% 76%, var(--site-snow) 0 4cqw, var(--site-gold) 5cqw);
+}
+
+/* The blind that comes down with the answer written on it. */
+.note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 8px;
+  background: var(--site-pearl-light);
   color: var(--site-ink);
-  transition: color var(--motion-state) var(--ease-standard);
-  transition-delay: calc(400ms + var(--i) * 130ms);
+  font-size: clamp(0.875rem, 1.16vw, 1.25rem);
+  font-weight: 600;
+  line-height: 1.24;
+  animation: blind var(--motion-cinema) var(--ease-enter);
 }
 
-/* Half lit: the blind is most of the way down. */
-.building .light {
-  top: auto;
-  height: 22%;
-}
-
-.on .building .light {
-  opacity: 1;
-}
-
-/* The word turns dark with its own light, never before it. */
-.on .building .status {
-  color: var(--site-ink);
-  transition: color var(--motion-state) var(--ease-standard);
-  transition-delay: calc(400ms + var(--i) * 130ms);
-}
-
-.name,
-.inside,
-.status {
-  position: relative;
+.note[hidden] {
+  display: none;
 }
 
 .name {
-  font-size: clamp(1.1875rem, 1.75vw, 2rem);
+  display: block;
+  margin-top: 12px;
+  font-size: clamp(1.0625rem, 1.5vw, 1.75rem);
   font-stretch: 112%;
   font-weight: 800;
-  line-height: 1.05;
-  letter-spacing: -0.03em;
-  overflow-wrap: anywhere;
-}
-
-.inside {
-  margin-top: 10px;
-  font-size: clamp(0.9375rem, 1.1vw, 1.1875rem);
-  font-weight: 500;
-  line-height: 1.32;
-  animation: open var(--motion-smooth) var(--ease-enter);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
 }
 
 .status {
-  margin-top: auto;
+  display: block;
+  margin-top: 6px;
+  color: var(--site-text-soft);
   font-size: var(--site-t-caption);
-  font-weight: 700;
+  font-weight: 650;
+}
+
+.available .status {
+  color: var(--site-gold);
 }
 
 @media (hover: hover) {
@@ -129,27 +187,50 @@
   }
 }
 
-@keyframes open {
+@keyframes blind {
   from {
-    opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(-101%);
   }
 }
 
-@media (max-width: 1000px) {
-  .house {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 720px) {
+@media (max-width: 900px) {
   .head {
-    flex: 1 0 100%;
+    flex-basis: 100%;
     max-width: none;
   }
+}
 
+@media (max-aspect-ratio: 1/1) {
   .house {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  /* Four to a row, and the last two in the middle. */
+  .house > li {
+    width: 21%;
+  }
+}
+
+@media (max-width: 700px) {
+  .house {
+    display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px 14px;
+  }
+
+  .house > li {
+    width: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .room {
+    opacity: 1;
+    transition: none;
+  }
+
+  .note {
+    animation: none;
   }
 }

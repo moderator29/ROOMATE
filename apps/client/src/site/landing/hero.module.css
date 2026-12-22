@@ -42,14 +42,15 @@
 /* Two lines in the gap of sky the street leaves, pinned to the picture. */
 .title {
   position: absolute;
-  top: 9.5%;
-  left: 51.5%;
+  top: 9%;
+  left: 51.4%;
   margin: 0;
-  font-size: calc(var(--w) * 0.077);
+  font-size: calc(var(--w) * 0.071);
   font-stretch: var(--site-wide);
   font-weight: 850;
   line-height: 0.86;
   letter-spacing: -0.05em;
+  word-spacing: 0.09em;
   text-align: center;
   white-space: nowrap;
   translate: -50% 0;
@@ -128,6 +129,7 @@
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.04em;
+  word-spacing: 0.09em;
   text-wrap: balance;
 }
 
@@ -194,9 +196,9 @@
   }
 
   .title {
-    top: 14.5%;
+    top: 11.5%;
     left: 50%;
-    font-size: calc(var(--w) * 0.168);
+    font-size: calc(var(--w) * 0.158);
   }
 
   .words {
@@ -239,11 +241,11 @@
 /* A tablet held upright: the picture runs taller than the screen, so it moves up. */
 @media (min-aspect-ratio: 3/5) and (max-aspect-ratio: 1/1) {
   .box {
-    --fy: 0.6;
+    --fy: 0.44;
   }
 
   .title {
-    top: 20.5%;
+    top: 16.5%;
   }
 
   .play {
@@ -260,7 +262,7 @@
 
   .title {
     top: 14.5%;
-    font-size: calc(var(--w) * 0.066);
+    font-size: calc(var(--w) * 0.062);
   }
 
   .says {

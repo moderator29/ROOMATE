@@ -51,6 +51,7 @@
 
 /* The other help pages, one line of words; on a phone it slides. */
 .pages {
+  position: relative;
   display: flex;
   gap: clamp(20px, 2.6vw, 40px);
   margin: 0 calc(-1 * var(--site-gutter)) clamp(32px, 6vh, 72px);

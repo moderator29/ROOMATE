@@ -24,6 +24,7 @@ import {
   type Scene,
   SkinnedMesh,
   Vector3,
+  Vector4,
   type WebGLRenderer,
 } from 'three';
 import { CharacterRig } from '../scene/CharacterRig.tsx';
@@ -42,6 +43,7 @@ function vec(v: Vector3): Vec3 {
 }
 
 const RED = new MeshBasicMaterial({ color: '#ff0000', toneMapped: false, fog: false });
+const BOTH = new MeshBasicMaterial({ color: '#ff00ff', toneMapped: false, fog: false });
 const GREEN = new MeshBasicMaterial({ color: '#00ff00', toneMapped: false, fog: false });
 const BLACK = new MeshBasicMaterial({ color: '#000000', toneMapped: false, fog: false });
 
@@ -56,7 +58,7 @@ function drawMatte(gl: WebGLRenderer, scene: Scene, camera: Camera, cast: Object
       const own = mesh.material;
       const first = Array.isArray(own) ? own[0] : own;
       /* See-through parts, such as lens glare, are not the raccoon's outline. */
-      if (first?.transparent === true && material === RED) {
+      if (first?.transparent === true && material !== BLACK) {
         if (node.visible) shown.push(node);
         node.visible = false;
         return;
@@ -83,7 +85,7 @@ function drawMatte(gl: WebGLRenderer, scene: Scene, camera: Camera, cast: Object
   scene.traverseVisible((node) => {
     if (node.name === 'still-bank') dress(node, BLACK);
   });
-  dress(cast, RED);
+  for (const one of cast.children) dress(one, one.userData['apart'] === true ? BOTH : RED);
   const { background } = scene;
   scene.background = new Color('#000000');
   gl.setRenderTarget(null);
@@ -102,6 +104,18 @@ function drawSky(gl: WebGLRenderer, scene: Scene, camera: Camera): void {
   gl.render(scene, camera);
   scene.background = background;
   scene.overrideMaterial = overrideMaterial;
+}
+
+/** Slides the painted brows off the face: the fur under them is what is left. */
+function shaveBrows(gl: WebGLRenderer, root: Object3D): void {
+  root.traverse((node) => {
+    if (!(node instanceof SkinnedMesh)) return;
+    const { uniforms } = gl.properties.get((node as SkinnedMesh).material) as {
+      uniforms?: Readonly<Record<string, { value: unknown } | undefined>>;
+    };
+    const brow = uniforms?.['roomateFaceBrow']?.value;
+    if (brow instanceof Vector4) brow.set(9, 9, 0.001, 0.0001);
+  });
 }
 
 /** The screen box of one raccoon, from every vertex as posed. */
@@ -159,7 +173,11 @@ function Actor({
       actor.look === undefined ? null : { x: actor.look[0], y: actor.look[1], z: actor.look[2] };
   }, [actor, motion]);
   return (
-    <group name={`still-${actor.id}`} position-y={actor.y ?? 0}>
+    <group
+      name={`still-${actor.id}`}
+      position-y={actor.y ?? 0}
+      userData={{ apart: actor.apart === true, browless: actor.browless === true }}
+    >
       <CharacterRig characterId={actor.id} motion={motion} framed worn={actor.worn} />
       {outdoor ? <FootShadow x={actor.x} z={actor.z} size={actor.shadow ?? 0.95} /> : null}
     </group>
@@ -240,6 +258,8 @@ export function StillStage(): React.JSX.Element {
         if (node.name === `trimming-${name}`)
           for (const shape of node.children) shape.visible = false;
       });
+    for (const one of cast.current?.children ?? [])
+      if (one.userData['browless'] === true) shaveBrows(gl, one);
     if (spec.cam === undefined) return;
     lens.position.set(...spec.cam.pos);
     lens.lookAt(look.set(...spec.cam.look));

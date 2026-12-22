@@ -33,8 +33,6 @@ export interface KitDistrict {
   readonly kit: DistrictKit;
   /** Asked for, never held: laying a network out is work the first screen must not pay for. */
   readonly roads: () => RoadNetwork;
-  /** What its streets are called, by the start of a segment's id. */
-  readonly roadNames: readonly { readonly starts: string; readonly name: string }[];
   readonly solids: () => readonly LocalSolid[];
 }
 
@@ -208,18 +206,12 @@ export const KIT_DISTRICTS: readonly KitDistrict[] = [
     id: 'market-row',
     kit: MARKET_ROW_KIT,
     roads: () => districtRoadNetwork(MARKET_ROW_LAYOUT),
-    roadNames: [],
     solids: marketRowSolids,
   },
   {
     id: 'tower-quay',
     kit: TOWER_QUAY_KIT,
     roads: () => TOWER_QUAY_ROADS,
-    roadNames: [
-      { starts: 'quay-street', name: 'Quay Street' },
-      { starts: 'plumb-lane', name: 'Plumb Lane' },
-      { starts: 'halyard-street', name: 'Halyard Street' },
-    ],
     solids: towerQuaySolids,
   },
 ];

@@ -61,6 +61,10 @@ export interface Blocking {
   readonly held?: HandTool;
   /** Sauce round his mouth, 0 to 1 (`FaceDials.sauce`): the evidence. */
   readonly sauce?: number;
+  /** Crumbs on his chin, 0 to 1 (`Motion.crumbs`). He has not noticed. */
+  readonly crumbs?: number;
+  /** Still eating: the jaw works, with nothing in his paws to explain it. */
+  readonly chews?: true;
 }
 
 /** A line said over a raccoon's head, as a bubble. */
@@ -83,10 +87,14 @@ export interface DoorCue {
 /** A thing on a surface that is there until somebody takes it. */
 export interface SceneProp {
   readonly id: string;
-  readonly kind: 'pizza-box' | 'pizza-slice';
+  readonly kind: 'pizza-box' | 'pizza-slice' | 'cereal-box' | 'empty-bowl' | 'cereal-crumbs';
   readonly at: readonly [number, number, number];
   /** Degrees about y. */
   readonly turn: number;
+  /** Upright, for a box that is otherwise on its side. */
+  readonly standing?: true;
+  /** A name on it, on a strip of paper. */
+  readonly label?: string;
   /** Seconds it is picked up; left out, it stays. */
   readonly takenAt?: number;
 }
@@ -107,6 +115,8 @@ export interface ShotKey {
   readonly pitch: number;
   /** Metres from the target. */
   readonly distance: number;
+  /** Degrees the lens sees, top to bottom. The home camera's own, unless it says. */
+  readonly fov?: number;
   /** A hard cut to this key: the glide before it holds, and starts again here. */
   readonly cut?: boolean;
 }

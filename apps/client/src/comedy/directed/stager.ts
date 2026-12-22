@@ -44,6 +44,8 @@ export interface ActorState {
   readonly carry: readonly string[];
   readonly held: HandTool | null;
   readonly sauce: number;
+  readonly crumbs: number;
+  readonly chews: boolean;
 }
 
 /** Where another raccoon is standing at a time, for `look`. */
@@ -211,6 +213,8 @@ export function stateAt(blocking: readonly Blocking[], time: number, locate: Loc
     carry: beat.carry ?? [],
     held: beat.held ?? null,
     sauce: beat.sauce ?? 0,
+    crumbs: beat.crumbs ?? 0,
+    chews: beat.chews ?? false,
   };
 }
 

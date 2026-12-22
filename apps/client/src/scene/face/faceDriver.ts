@@ -363,7 +363,7 @@ export class FaceDriver {
     );
     slots.e.set(n.blush, n.sweat, Math.max(n.sauce, sauce), this.seconds);
     slots.f.x = peer;
-    slots.g.set(n.tears, n.sparkle, n.cheeksIn, 0);
+    slots.g.set(n.tears, n.sparkle, n.cheeksIn, act.crumbs ?? 0);
   }
 }
 
@@ -381,6 +381,8 @@ export interface FaceAct {
   readonly gulp?: number;
   /** How small the head is on screen, 0 close to 1 far (`FACE_DRAW.shaded.far`). */
   readonly far?: number;
+  /** Crumbs on the chin, 0 to 1. */
+  readonly crumbs?: number;
 }
 
 /** One syllable's mouth: see `LIP_SHAPES`. */

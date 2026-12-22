@@ -41,7 +41,9 @@ export const CLOCK = {
    */
   sleepTimeScale: 12,
   /**
-   * A new raccoon moves in after lunch.
+   * A new raccoon moves in after lunch, unless his day begins with
+   * "Breakfast" (`comedy/breakfast.ts`), which has everybody up at eight and
+   * counts as having met them.
    *
    * It used to be nine in the morning, which looked right on the clock chip
    * and was wrong for the game: the Freeloader sleeps until noon, a sleeping

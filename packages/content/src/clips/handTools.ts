@@ -38,6 +38,7 @@ export const HAND_TOOLS = [
   'bin-bag',
   'plug',
   'remote',
+  'log',
 ] as const;
 export type HandTool = (typeof HAND_TOOLS)[number];
 
@@ -151,6 +152,8 @@ export const TOOL_LOOK = {
     sock: '#f3f1ea',
     sockStripe: '#c94f4f',
     letters: '#f6f1e3',
+    log: '#4a5d8a',
+    pencil: '#e0a83a',
     mug: '#e46e55',
     binBag: '#2f3437',
     plug: '#2f3437',

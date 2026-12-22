@@ -70,7 +70,7 @@ uniform vec4 roomateFaceC;        // brow tilt, mouth curve, mouth open, mouth w
 uniform vec4 roomateFaceD;        // mouth skew, wobble, teeth, tongue
 uniform vec4 roomateFaceE;        // blush, sweat, sauce, seconds
 uniform vec4 roomateFaceF;        // peer over the shades, brow move, brow softness, mouth widening
-uniform vec4 roomateFaceG;        // tears, sparkle, cheeks in, spare
+uniform vec4 roomateFaceG;        // tears, sparkle, cheeks in, crumbs
 
 float roomateHash(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
@@ -286,6 +286,17 @@ if (vRoomateMask > 0.01 && roomateFaceStyle.z > 0.5) {
   float sauce = max(max(smoothstep(0.4, 0.48, sauceN + 0.3 * sauceZone) * sauceZone, sauceCore), sauceDrip) * roomateFaceE.z;
   col = mix(col, vec3(0.66, 0.06, 0.03), sauce * mask);
   rough = mix(rough, 0.22, sauce);
+  // Crumbs: a few dry golden flakes under the lip and off to one side, lit
+  // at the top edge and dark under it, so they sit on the fur.
+  vec2 crumbAt = p - vec2(hw * 0.2, my - 0.036);
+  float crumbZone = roomateCover(roomateEllipse(crumbAt, vec2(hw * 1.5, 0.05)), px, 0.014);
+  float crumbN = roomateNoise(p * 58.0 + 7.7);
+  float crumbLit = roomateNoise((p - vec2(0.0, 0.005)) * 58.0 + 7.7);
+  float crumb = smoothstep(0.6, 0.66, crumbN + 0.08 * crumbZone) * crumbZone * roomateFaceG.w;
+  float crumbShade = smoothstep(0.6, 0.66, crumbLit + 0.08 * crumbZone) * crumbZone * roomateFaceG.w;
+  col = mix(col, col * 0.45, crumbShade * mask);
+  col = mix(col, mix(vec3(0.55, 0.27, 0.06), vec3(0.93, 0.62, 0.22), smoothstep(0.62, 0.8, crumbN)), crumb * mask);
+  rough = mix(rough, 0.85, crumb);
 
   // The lens, where there is one: blush, sweat and a peeking eye keep clear of its frame.
   float hasLens = step(0.001, roomateFaceLens.z);

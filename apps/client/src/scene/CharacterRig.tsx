@@ -584,6 +584,7 @@ function GlbRig({
           sip: sippingNow(current.current, actions[current.current]?.time ?? 0),
           gulp: gulpNow(current.current, actions[current.current]?.time ?? 0),
           far: farRead(renderer, camera, group),
+          crumbs: motion.current.crumbs ?? 0,
         },
       );
     }

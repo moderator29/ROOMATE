@@ -261,6 +261,7 @@ export const FLAT_SCARS = [
   'fridge-lock',
   'fridge-camera',
   'rota-on-wall',
+  'forms-on-fridge',
   'thermostat-sign',
   'smoke-stain',
   'bathroom-timer',
@@ -367,6 +368,8 @@ export interface BitWhen {
 export interface CallbackDef {
   /** Days after the bit. One is the next morning. */
   readonly afterDays: number;
+  /** Only when that was the answer. Left out, whatever it was. */
+  readonly when?: ChoiceKind;
   readonly who: BitRole;
   readonly beats: readonly BitBeat[];
 }
@@ -393,6 +396,8 @@ export interface BitDef {
   readonly cooldownDays: number;
   /** How readily the director picks it among the eligible. */
   readonly weight: number;
+  /** Everybody in it has their own lines already, so nobody reacts on top of them. */
+  readonly alreadySaid?: true;
 }
 
 /** How one personality meets a moment: its beats and what it leaves. */

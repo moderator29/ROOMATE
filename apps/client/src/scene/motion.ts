@@ -78,6 +78,8 @@ export interface Motion {
   inHand?: HandTool | null;
   /** Sauce round the mouth, 0 to 1: evidence the face cannot hide. */
   sauce?: number;
+  /** Crumbs on the chin, 0 to 1: the quieter kind of evidence. */
+  crumbs?: number;
   /**
    * How loud his voice is this frame, 0 to 1: the mouth flaps to it
    * (`scene/face/lipFlap.ts` reads it off a voice take or the babble).

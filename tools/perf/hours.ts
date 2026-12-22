@@ -8,7 +8,8 @@
  * `--weather overcast`, `--face 270` (the low street camera on a bearing), `--size 390x844`, `--dsf 2`, `--turn <degrees>`
  * (drags the camera round first), `--district id` (a place on the districts review page
  * in place of Market Row, with `--view`), `--patch x,y,w,h` (the mean colour of
- * a part of each picture, CSS pixels), `--no-pools` (the painted lamp pools hidden), `--no-air` (the physical sky's air pass
+ * a part of each picture, CSS pixels), `--radii 0,1,2,4` (a picture for each softness of the sun's shadow),
+ * `--no-pools` (the painted lamp pools hidden), `--no-air` (the physical sky's air pass
  * switched off, to see what it draws). Prints each hour's calls and
  * triangles, and what a white card reads in the sun and in the shade. An hour
  * already in `<dir>` is left as it is, so a run that was cut short goes on.
@@ -71,7 +72,7 @@ const CARD = `(({ gl, scene, camera }) => {
 })`;
 
 /** Tells the street what hour its light is, the way its crowd's clock does, and draws it. */
-const TELL = `(async (hour, night, noAir, noPools, patch) => {
+const TELL = `(async (hour, night, noAir, noPools, patch, radius) => {
   const state = ${FIND_STORE};
   if (!state) return null;
   const find = (test) => {
@@ -109,9 +110,19 @@ const TELL = `(async (hour, night, noAir, noPools, patch) => {
     return false;
   });
   if (noPools) state.getState().scene.traverse((o) => { if (o.isInstancedMesh && o.geometry.type === 'CircleGeometry' && o.material.vertexColors) o.visible = false; });
+  if (radius !== null) state.getState().scene.traverse((o) => { if (o.isDirectionalLight && o.castShadow) o.shadow.radius = radius; });
+  /* One whole frame: every pass of it counted, and how much of it was the shadows'. */
+  const { gl } = state.getState(); const { info, shadowMap } = gl;
+  const auto = info.autoReset; const drawShadows = shadowMap.render; const shadows = { calls: 0, triangles: 0 };
+  info.autoReset = false; info.reset();
+  shadowMap.render = (...given) => {
+    const { calls, triangles } = info.render;
+    drawShadows.apply(shadowMap, given);
+    shadows.calls += info.render.calls - calls; shadows.triangles += info.render.triangles - triangles;
+  };
   frame();
-  const { render } = state.getState().gl.info;
-  const cost = { calls: render.calls, triangles: render.triangles, programs: state.getState().gl.info.programs.length };
+  const cost = { calls: info.render.calls, triangles: info.render.triangles, programs: info.programs.length, shadows };
+  shadowMap.render = drawShadows; info.autoReset = auto;
   let mean = null;
   if (patch) {
     const from = state.getState().gl.domElement; const k = from.width / innerWidth; const [x, y, w, h] = patch;
@@ -131,6 +142,8 @@ interface Drawn {
   readonly calls: number;
   readonly triangles: number;
   readonly programs: number;
+  /** The share of the calls and triangles that drew shadows. */
+  readonly shadows: { readonly calls: number; readonly triangles: number };
   readonly shot: string;
   readonly mean: readonly number[] | null;
 }
@@ -153,11 +166,16 @@ async function main(): Promise<void> {
   const baseUrl = flag('base-url');
   const out = flag('out');
   if (baseUrl === undefined || out === undefined) throw new Error('Needs --base-url and --out.');
-  const still = (hour: number): string => join(out, `${String(hour).padStart(2, '0')}.jpg`);
+  const radii = flag('radii')?.split(',').map(Number) ?? [null];
+  const still = (hour: number, radius: number | null): string =>
+    join(
+      out,
+      `${String(hour).padStart(2, '0')}${radius === null ? '' : `-r${String(radius)}`}.jpg`,
+    );
   const hours = (flag('hours') ?? '6,7,8,12,16,18,20,23')
     .split(',')
     .map(Number)
-    .filter((hour) => !existsSync(still(hour)));
+    .filter((hour) => radii.some((radius) => !existsSync(still(hour, radius))));
   if (hours.length === 0) return;
   const [width = 390, height = 844] = (flag('size') ?? '390x844').split('x').map(Number);
   mkdirSync(out, { recursive: true });
@@ -220,23 +238,25 @@ async function main(): Promise<void> {
         await page.waitForSelector('canvas', { timeout: 120_000 });
         await page.waitForTimeout(Number(flag('settle') ?? '20000'));
       }
-      const drawn = await page.evaluate<Drawn | null>(
-        `${TELL}(${String(hour)}, ${String(lamps(hour))}, ${String(process.argv.includes('--no-air'))}, ${String(process.argv.includes('--no-pools'))}, ${patch === undefined ? 'null' : `[${patch}]`})`,
-      );
-      if (drawn === null) throw new Error('No scene on the page.');
-      console.log(
-        `${String(hour)}:00 ${String(drawn.calls)} calls, ${String(drawn.triangles)} triangles, ${String(drawn.programs)} programs; ` +
-          (drawn.mean === null ? '' : `patch ${drawn.mean.map(Math.round).join(', ')}; `) +
-          (drawn.card === null
-            ? 'no card'
-            : (['ground', 'wall'] as const)
-                .map((side) => {
-                  const { sun, shade } = drawn.card?.[side] ?? { sun: 0, shade: 0 };
-                  return `${side} in sun ${sun.toFixed(2)}, in shade ${shade.toFixed(2)} (${(shade / sun).toFixed(2)})`;
-                })
-                .join(', ')),
-      );
-      writeFileSync(still(hour), Buffer.from(drawn.shot.split(',')[1] ?? '', 'base64'));
+      for (const radius of radii) {
+        const drawn = await page.evaluate<Drawn | null>(
+          `${TELL}(${String(hour)}, ${String(lamps(hour))}, ${String(process.argv.includes('--no-air'))}, ${String(process.argv.includes('--no-pools'))}, ${patch === undefined ? 'null' : `[${patch}]`}, ${String(radius)})`,
+        );
+        if (drawn === null) throw new Error('No scene on the page.');
+        console.log(
+          `${String(hour)}:00 ${String(drawn.calls)} calls, ${String(drawn.triangles)} triangles (shadows ${String(drawn.shadows.calls)}, ${String(drawn.shadows.triangles)}), ${String(drawn.programs)} programs; ` +
+            (drawn.mean === null ? '' : `patch ${drawn.mean.map(Math.round).join(', ')}; `) +
+            (drawn.card === null
+              ? 'no card'
+              : (['ground', 'wall'] as const)
+                  .map((side) => {
+                    const { sun, shade } = drawn.card?.[side] ?? { sun: 0, shade: 0 };
+                    return `${side} in sun ${sun.toFixed(2)}, in shade ${shade.toFixed(2)} (${(shade / sun).toFixed(2)})`;
+                  })
+                  .join(', ')),
+        );
+        writeFileSync(still(hour, radius), Buffer.from(drawn.shot.split(',')[1] ?? '', 'base64'));
+      }
     }
   } finally {
     await browser.close();

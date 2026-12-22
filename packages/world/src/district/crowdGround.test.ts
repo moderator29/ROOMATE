@@ -252,6 +252,20 @@ describe('the crowd ground', () => {
     }
   });
 
+  /* 22 December: shoppers nudged out of a counter came out beside the keeper and stayed there. */
+  it('brings anybody at or behind a shop counter out to the front of it', () => {
+    const counters = (ground.blocks ?? []).filter((block) => block.behind !== undefined);
+    expect(counters.length).toBeGreaterThan(3);
+    for (const { x, z, facing, halfThrough } of counters) {
+      const [sin, cos] = [Math.sin(facing), Math.cos(facing)];
+      for (const through of [0.3, -0.05, -0.6, -1]) {
+        const out = outOfBlocks(ground.blocks, x + sin * through, z + cos * through);
+        const now = (out.x - x) * sin + (out.z - z) * cos;
+        expect(now, `from ${String(through)}`).toBeGreaterThan(halfThrough - 0.01);
+      }
+    }
+  });
+
   it('leaves somebody on the pavement exactly where they were', () => {
     for (const ring of ground.ways.slice(0, 4)) {
       for (const point of ring.points) {

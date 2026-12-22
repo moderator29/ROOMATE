@@ -493,6 +493,7 @@ function counterBlocks(layout: DistrictLayout): readonly CrowdBlock[] {
       halfAlong: SHOP_COUNTER.width / 2 + SHOP_COUNTER.clearM,
       halfThrough: SHOP_COUNTER.depth / 2 + SHOP_COUNTER.clearM,
       facing,
+      behind: SHOP_COUNTER.behindM,
     };
   });
 }
@@ -505,11 +506,11 @@ function clearOfCounters(
   return ways.map((ring) => ({
     id: ring.id,
     points: ring.points.map((point) => {
-      for (const { x, z, halfAlong, halfThrough, facing } of counters) {
+      for (const { x, z, halfAlong, halfThrough, facing, behind = halfThrough } of counters) {
         const [sin, cos] = [Math.sin(facing), Math.cos(facing)];
         const along = (point.x - x) * cos - (point.z - z) * sin;
         const through = (point.x - x) * sin + (point.z - z) * cos;
-        if (Math.abs(along) > halfAlong || Math.abs(through) > halfThrough) continue;
+        if (Math.abs(along) > halfAlong || through > halfThrough || through < -behind) continue;
         const out = halfThrough - through;
         return { x: point.x + sin * out, z: point.z + cos * out };
       }

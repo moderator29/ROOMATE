@@ -110,6 +110,12 @@ export interface CrowdBlock {
   readonly halfThrough: number;
   /** Radians about Y, 0 is +Z: the way `through` points. */
   readonly facing: number;
+  /**
+   * Set where the far side is staff only: how far behind the middle it goes,
+   * metres. Anybody in there comes out of the front, never the nearer face,
+   * which is how shoppers came to stand beside the keeper.
+   */
+  readonly behind?: number;
 }
 
 /**
@@ -232,7 +238,7 @@ function indexOf(blocks: readonly CrowdBlock[]): BlockIndex {
   const cells = new Map<number, IndexedBlock[]>();
   for (const block of blocks) {
     const entry = { block, sin: Math.sin(block.facing), cos: Math.cos(block.facing) };
-    const reach = Math.hypot(block.halfAlong, block.halfThrough);
+    const reach = Math.hypot(block.halfAlong, Math.max(block.halfThrough, block.behind ?? 0));
     const x0 = Math.floor((block.x - reach) / cell);
     const x1 = Math.floor((block.x + reach) / cell);
     const z0 = Math.floor((block.z - reach) / cell);
@@ -281,8 +287,11 @@ export function outOfBlocks(
       const dz = outZ - block.z;
       const along = dx * cos - dz * sin;
       const through = dx * sin + dz * cos;
-      if (Math.abs(along) > block.halfAlong || Math.abs(through) > block.halfThrough) continue;
-      const side = through >= 0 ? 1 : -1;
+      const back = block.behind ?? block.halfThrough;
+      if (Math.abs(along) > block.halfAlong || through > block.halfThrough || through < -back) {
+        continue;
+      }
+      const side = through >= 0 || block.behind !== undefined ? 1 : -1;
       const shift = side * block.halfThrough - through;
       outX += shift * sin;
       outZ += shift * cos;

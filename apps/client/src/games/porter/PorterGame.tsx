@@ -506,7 +506,7 @@ function Result({
           </div>
         ))}
       </dl>
-      {practice ? <p className={styles.note}>{PORTER_COPY.practice}</p> : null}
+      <p className={styles.note}>{practice ? PORTER_COPY.practice : PORTER_COPY.wage}</p>
       <Button variant="primary" size="l" block onClick={onDone} testId="porter-finish">
         {PORTER_COPY.finish}
       </Button>

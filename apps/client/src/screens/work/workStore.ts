@@ -169,6 +169,8 @@ export interface ShiftRun {
   readonly reply: string | null;
   readonly minutesLate: number;
   readonly rostered: boolean;
+  /** Set when the shift was played as a game: the grades then never touch the pay. */
+  readonly played?: boolean;
 }
 
 /** What a finished job left on screen: the slip, and what it was for. */
@@ -191,7 +193,7 @@ export interface WorkStore extends PersistedWork {
   readonly answer: (optionId: string) => void;
   readonly carryOn: () => void;
   readonly finishShift: () => void;
-  /** The shift was played, not answered: one grade a beat, then the payslip. */
+  /** The shift was played, not answered: the listed wage, and the grades only for the slip's stamp. */
   readonly playedShift: (grades: readonly BeatGrade[]) => void;
   readonly walkOut: () => void;
   readonly takeOddJob: (jobId: string) => WorkResult;
@@ -369,6 +371,7 @@ export const useWork = create<WorkStore>((set, get) => {
         minutesLate: run.minutesLate,
         grades: run.grades,
         rostered: run.rostered,
+        played: run.played === true,
         /* The shifts worked here before this one: standing is what you had
            walking in, not a rise granted by the shift that is being paid. */
         shiftsHere: siteCount(get(), shift.placeId),
@@ -397,7 +400,7 @@ export const useWork = create<WorkStore>((set, get) => {
     playedShift: (grades) => {
       const run = get().run;
       if (run === null) return;
-      set({ run: { ...run, grades: grades.slice(0, run.beats.length) } });
+      set({ run: { ...run, grades: grades.slice(0, run.beats.length), played: true } });
       get().finishShift();
     },
 

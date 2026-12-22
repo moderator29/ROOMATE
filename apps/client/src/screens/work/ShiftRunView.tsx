@@ -14,6 +14,7 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Hammer } from '../../ui/icons/index.ts';
 import { BEATS_PER_SHIFT, formatNumber, shiftById, tw } from '@roomate/content';
+import { shiftRunId } from '@roomate/sim';
 import { Button, Meter, Panel } from '../../ui/index.ts';
 import { useWork, type ShiftRun } from './workStore.ts';
 import { ErrorBoundary } from '../../ui/ErrorBoundary.tsx';
@@ -46,7 +47,7 @@ export function ShiftRunView({ run }: ShiftRunViewProps): React.JSX.Element {
       <Suspense fallback={null}>
         <PorterGame
           characterId={characterId}
-          runId={`${run.shiftId}:${String(day)}`}
+          runId={shiftRunId(run.shiftId, day)}
           onShift={playedShift}
           onLeave={walkOut}
           onBroken={() => {

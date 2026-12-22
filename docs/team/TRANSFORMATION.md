@@ -25,7 +25,7 @@ He rates the game and the site about 2 to 2.5 out of 10 and wants at least 8 in 
 
 ## One look (decided 22 Dec; the design lane refines it, nobody forks it)
 
-ROOMATE's interface is daylight and ink: flat confident colour, one wide grotesk for display and one clean text face, deep ink navy for surfaces and type, warm gold for the one important action and anything earned. No purple haze, no glass cards, no hairline frames, no letterspaced capitals, no pill badges on everything. In the game the HUD is compact ink controls with light icons; glow is kept for the active or earned thing only. Visual size goes down, touch targets stay 44 px. Controls live on the edges; the middle is the game. The landing page's tokens (`apps/client/src/site/site.css` on `d21-landing`) are the starting point for the shared tokens.
+ROOMATE's interface is daylight and ink: flat confident colour, one wide grotesk for display and one clean text face, deep ink navy for surfaces and type, warm gold for the one important action and anything earned. No purple haze, no glass cards, no hairline frames, no letterspaced capitals, no pill badges on everything. In the game the HUD is compact ink controls with light icons; glow is kept for the active or earned thing only. Visual size goes down, touch targets stay 44 px. Controls live on the edges; the middle is the game. The landing page's tokens (`apps/client/src/styles/identity.css`, section "The public site", on `d21-landing`) are the starting point for the shared tokens.
 
 ## Who owns what
 

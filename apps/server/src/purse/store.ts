@@ -15,7 +15,7 @@
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { z } from 'zod';
-import { purseLineSchema, purseReceiptSchema } from '@roomate/shared';
+import { purseLineSchema, purseReceiptSchema, spinProofSchema } from '@roomate/shared';
 import type { FlatThings, PurseRecord } from './ledger.js';
 
 export interface PurseStore {
@@ -115,6 +115,24 @@ const recordSchema = z.object({
   flat: flatSchema,
   onceKeys: z.array(z.string()),
   claimedLocal: z.boolean(),
+  spin: z.object({
+    pending: z
+      .object({ ordinal: z.number().int().positive(), secret: z.string(), commit: z.string() })
+      .nullable(),
+    last: spinProofSchema.nullable(),
+    lastAt: z.number().nullable(),
+    spins: z.number().int().nonnegative(),
+  }),
+  owed: z.array(
+    z.object({
+      transferId: z.string(),
+      to: z.string(),
+      amountMinor: z.number().int().positive(),
+      note: z.string(),
+      type: z.string(),
+      id: z.string(),
+    }),
+  ),
   secretHash: z.string().optional(),
 });
 

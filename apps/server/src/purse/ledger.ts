@@ -21,7 +21,16 @@
  * 4. One new record: the coins, the things and the receipt, together.
  */
 
-import { PURSE, PURSE_SERVER, WEAR_SLOTS, buyable, slotFor, type WearSlot } from '@roomate/content';
+import {
+  PURSE,
+  PURSE_SERVER,
+  WEAR_SLOTS,
+  buyable,
+  slotFor,
+  venueById,
+  type WearSlot,
+} from '@roomate/content';
+import { NO_SPINS, type SpinBook } from './spin.js';
 import {
   EMPTY_GARAGE,
   acquire,
@@ -113,8 +122,28 @@ export interface PurseRecord {
   /** Every once-only earning already paid, oldest first. Never trimmed. */
   readonly onceKeys: readonly string[];
   readonly claimedLocal: boolean;
+  /** The character spin: what was dealt, and a spin begun and not revealed. */
+  readonly spin: SpinBook;
+  /**
+   * Coins taken from this purse for another and not yet written there. The
+   * taking and the owing are one write; the giving follows and is safe to
+   * repeat. See `Purse.give`.
+   */
+  readonly owed: readonly Owed[];
   /** For a guest: a hash of the secret their browser holds. Never the secret. */
   readonly secretHash?: string | undefined;
+}
+
+/** Coins on their way to another purse. */
+export interface Owed {
+  /** One per transfer. The line it becomes in the other purse carries it. */
+  readonly transferId: string;
+  readonly to: string;
+  readonly amountMinor: number;
+  readonly note: string;
+  /** What it was: `gift`. */
+  readonly type: string;
+  readonly id: string;
 }
 
 export interface Decision<A = PurseAnswer> {
@@ -164,6 +193,8 @@ export function openRecord(playerId: string, now: number, secretHash?: string): 
     flat: NO_FLAT_THINGS,
     onceKeys: [],
     claimedLocal: false,
+    spin: NO_SPINS,
+    owed: [],
     secretHash,
   };
 }
@@ -258,6 +289,8 @@ export interface Change {
   readonly flat?: FlatThings;
   readonly onceKey?: string | undefined;
   readonly claimedLocal?: boolean;
+  readonly spin?: SpinBook;
+  readonly owed?: readonly Owed[];
 }
 
 /**
@@ -290,6 +323,8 @@ export function adopt(
     flat: change.flat ?? record.flat,
     onceKeys: change.onceKey === undefined ? record.onceKeys : [...record.onceKeys, change.onceKey],
     claimedLocal: change.claimedLocal ?? record.claimedLocal,
+    spin: change.spin ?? record.spin,
+    owed: change.owed ?? record.owed,
   };
 }
 
@@ -328,12 +363,23 @@ const TILL_CODES: Readonly<Record<TillRefusalCode, PurseRefusal>> = {
   unknown: 'unknown',
   owned: 'owned',
   short: 'short',
-  refused: 'invalid',
+  refused: 'refused',
 };
 
 /** Buy a thing from the catalogue: commerce's `buyOnce`, and nothing else. */
 function decideItem(record: PurseRecord, intent: PurseIntent, now: number): Decision {
   const count = intent.what.count ?? 1;
+  /*
+   * A shop must charge what it shows. The one function that prices a thing
+   * at a venue is not written yet, so until it is the server will not sell
+   * at any venue whose price is not the catalogue's: charging the catalogue
+   * price there would take a different amount from the one on the shelf.
+   */
+  const venueId = intent.what.params?.['venueId'];
+  if (venueId !== undefined) {
+    const venue = typeof venueId === 'string' ? venueById(venueId) : undefined;
+    if (venue?.priceMultiplier !== 1) return refuse(record, 'refused');
+  }
   const result = buyOnce(
     record.till,
     { id: intent.intentId, itemId: intent.what.id, count },

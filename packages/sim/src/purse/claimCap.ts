@@ -13,7 +13,7 @@
 import { DAY_CHORE_TARGET, PURSE, PURSE_SERVER } from '@roomate/content';
 
 /** What the purse can earn in one day of doing everything. */
-export function honestDayEarningsMinor(): number {
+function honestDayEarningsMinor(): number {
   return DAY_CHORE_TARGET * PURSE.choreWage + PURSE.dayBonus;
 }
 

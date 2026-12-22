@@ -201,6 +201,8 @@ export const PURSE_REFUSALS = [
   'claimed',
   /** That intent id was already used for a different thing. A client fault. */
   'mismatch',
+  /** The rule said no for a reason of its own. Nothing moved. */
+  'refused',
   /** The one-time claim is not switched on yet on this server. */
   'not-open',
 ] as const;

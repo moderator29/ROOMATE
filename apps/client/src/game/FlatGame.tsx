@@ -121,6 +121,7 @@ import {
   AirportVisit,
   AirportWorld,
   CommercePlace,
+  DeepEndHall,
   FlightBoards,
   KerbTravellers,
   MendVisit,
@@ -187,12 +188,6 @@ import {
 } from '../story/missions/index.ts';
 import { StoryArc, storySteer, useStoryTravel } from '../story/cinema/index.ts';
 import { worldShotAsked } from '../film4/asked.ts';
-
-/* The Deep End's hall is fetched when somebody walks in, not on first load. */
-const DeepEndHall = lazy(async () => ({
-  default: (await loadChunk(() => import('../world/nightlife/deepEnd/DeepEndHall.tsx')))
-    .DeepEndHall,
-}));
 
 /**
  * Where the player lies in room 904: the bed as a rest object, through the

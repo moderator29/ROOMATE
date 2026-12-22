@@ -103,6 +103,7 @@ import { WalkRig, carriageFor, feetAreHis } from './walk/walkRig.ts';
 import { FurDriver, installFur, type FurUniforms } from './furLife.ts';
 import { installFace, type FaceSlots } from './face/faceMesh.ts';
 import { ArrivingShadow } from './ArrivingShadow.tsx';
+import { usePlayerShown } from './usePlayerShown.ts';
 import { markPlayerModelReady, registerPlayerRig } from '../perf/playerFirst.ts';
 import { FaceDriver } from './face/faceDriver.ts';
 import { bendLegs, findLegs } from './seatedLegs.ts';
@@ -1064,6 +1065,7 @@ export function CharacterRig({
 }: CharacterRigProps): React.JSX.Element {
   // The player's model jumps the queue ahead of the crowd's (`perf/playerFirst.ts`).
   useEffect(() => (player ? registerPlayerRig() : undefined), [player]);
+  const playerShown = usePlayerShown(player);
   const group = useRef<Group>(null);
   const buildGroup = useRef<Group>(null);
   /** Getting into bed: the clip to show and how far back he is tipped. */
@@ -1311,7 +1313,12 @@ export function CharacterRig({
       </mesh>
       {/* Build scales this wrapper, whose origin is the floor under the feet. */}
       <group ref={buildGroup} scale={scale}>
-        <ModelBoundary name={model} fallback={<ArrivingShadow />} broken={<ArrivingShadow />}>
+        <ModelBoundary
+          name={model}
+          fallback={<ArrivingShadow />}
+          broken={<ArrivingShadow />}
+          onShown={playerShown}
+        >
           <GlbRig
             url={model}
             motion={motion}

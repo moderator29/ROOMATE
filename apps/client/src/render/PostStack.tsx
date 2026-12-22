@@ -80,7 +80,7 @@ export function PostStack({ settings, lut, sky }: PostStackProps): null {
   const camera = useThree((state) => state.camera);
   const size = useThree((state) => state.size);
 
-  const { postSamples, ambientOcclusion, bloom, edgeFilter } = settings;
+  const { postSamples, ambientOcclusion, bloom, bloomSteps, edgeFilter } = settings;
   const Occlusion = useOcclusion(ambientOcclusion);
   const composer = useMemo(() => {
     const made = new EffectComposer(gl, {
@@ -108,6 +108,7 @@ export function PostStack({ settings, lut, sky }: PostStackProps): null {
               luminanceSmoothing: POST_FX.bloomSmoothing,
               intensity: POST_FX.bloomIntensity,
               mipmapBlur: true,
+              levels: bloomSteps,
             }),
           ]
         : []),

@@ -6,7 +6,7 @@
  */
 
 import { useEffect, useMemo } from 'react';
-import { Color, DoubleSide, Mesh, MeshStandardMaterial } from 'three';
+import { Color, DoubleSide, MeshStandardMaterial } from 'three';
 import { FRONTAGE_AREAS, KERB_SNOW } from '@roomate/content';
 import type { DistrictLayout } from '@roomate/world';
 import { districtRoadNetwork } from '../road/districtNetwork.ts';
@@ -30,7 +30,7 @@ function inFilmStreets(x: number, z: number): boolean {
 }
 
 export function KerbSnow({ layout }: { readonly layout: DistrictLayout }): React.JSX.Element {
-  const { banks, snow, slush } = useMemo(() => {
+  const { banks, snow, slush, wet } = useMemo(() => {
     const roads = layoutRoads(districtRoadNetwork(layout));
     const shapes = kerbBankGeometry(roads, bankStretches(roads, inFilmStreets));
     const snow = new MeshStandardMaterial({
@@ -56,24 +56,20 @@ export function KerbSnow({ layout }: { readonly layout: DistrictLayout }): React
     });
     wet.userData.roomateSnow = true;
     const banks = tileGeometry(shapes.bank, BANK_TILE_M);
-    const slush = new Mesh(shapes.slush, wet);
-    slush.receiveShadow = true;
-    slush.renderOrder = 1;
-    return { banks, snow, slush };
+    return { banks, snow, slush: tileGeometry(shapes.slush, BANK_TILE_M), wet };
   }, [layout]);
   useEffect(
     () => () => {
-      for (const tile of banks) tile.dispose();
+      for (const tile of [...banks, ...slush]) tile.dispose();
       snow.dispose();
-      slush.geometry.dispose();
-      slush.material.dispose();
+      wet.dispose();
     },
-    [banks, snow, slush],
+    [banks, snow, slush, wet],
   );
   return (
     <>
       <TileBatch tiles={banks} material={snow} castShadow receiveShadow />
-      <primitive object={slush} />
+      <TileBatch tiles={slush} material={wet} castShadow={false} receiveShadow renderOrder={1} />
     </>
   );
 }

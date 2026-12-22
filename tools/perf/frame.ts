@@ -285,7 +285,7 @@ async function measure(page: Page, base: string, scene: PerfScene, tier: DeviceT
       .map(([key, p]) => [key, { calls: per(p.calls), tris: per(p.tris), full: per(p.full) }]),
   );
   /* A tick of the clock in which the game drew nothing is not a frame. */
-  const log = counted.log.filter(([calls]) => calls > 0);
+  const log = counted.log.filter(([, triangles]) => triangles > 0);
   const cost: FrameCost = {
     steady,
     callSpread: spreadOf(log.map(([calls]) => calls)),

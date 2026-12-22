@@ -30,6 +30,7 @@ export function TileBatch({
   castShadow,
   receiveShadow,
   noSnow = false,
+  renderOrder = 0,
 }: {
   readonly tiles: readonly BufferGeometry[];
   readonly material: Material;
@@ -37,6 +38,7 @@ export function TileBatch({
   readonly receiveShadow: boolean;
   /** Lying snow keeps off it (`world/winter/snowCover.ts`): it has its own, or is a light. */
   readonly noSnow?: boolean;
+  readonly renderOrder?: number;
 }): React.JSX.Element | null {
   const batch = useMemo(
     () => (tiles.length === 0 ? null : batchTiles(tiles, material)),
@@ -51,6 +53,7 @@ export function TileBatch({
       object={batch}
       castShadow={castShadow}
       receiveShadow={receiveShadow}
+      renderOrder={renderOrder}
       userData-roomateNoSnow={noSnow}
     />
   );

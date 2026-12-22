@@ -37,6 +37,12 @@ export interface TierSettings {
   readonly ambientOcclusion: boolean;
   /** Glow on lamps, lit signs and tail lights. */
   readonly bloom: boolean;
+  /**
+   * Steps the glow is halved and grown back in, two full-screen passes each
+   * less one. A phone's screen is small enough that the last steps, a few
+   * pixels across, only lift the whole picture a hair.
+   */
+  readonly bloomSteps: number;
   /** Surface maps (normal, roughness, grain) streamed after first load. */
   readonly surfaceMaps: boolean;
   /**
@@ -88,6 +94,7 @@ export const GRAPHICS_TIERS: Readonly<Record<GraphicsTier, TierSettings>> = {
     post: false,
     ambientOcclusion: false,
     bloom: false,
+    bloomSteps: 5,
     surfaceMaps: false,
     postSamples: 0,
     edgeFilter: false,
@@ -104,6 +111,7 @@ export const GRAPHICS_TIERS: Readonly<Record<GraphicsTier, TierSettings>> = {
     post: true,
     ambientOcclusion: false,
     bloom: true,
+    bloomSteps: 5,
     surfaceMaps: true,
     postSamples: 4,
     /* Four samples a pixel already smooth the edges. */
@@ -121,6 +129,7 @@ export const GRAPHICS_TIERS: Readonly<Record<GraphicsTier, TierSettings>> = {
     post: true,
     ambientOcclusion: true,
     bloom: true,
+    bloomSteps: 8,
     surfaceMaps: true,
     postSamples: 4,
     edgeFilter: true,

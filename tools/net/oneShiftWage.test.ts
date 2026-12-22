@@ -8,10 +8,7 @@
  * one wage fuller each time, and nothing is called paid before it is.
  */
 
-import { createServer, type Server } from 'node:http';
-import type { AddressInfo } from 'node:net';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import express from '../../apps/server/node_modules/express/index.js';
 import { PURSE, WORK, coins, oddJobById, shiftById } from '../../packages/content/src/index.ts';
 import { purseGuestSchema } from '../../packages/shared/src/index.ts';
 import { STARTER_PURSE_RULES } from '../../packages/sim/src/index.ts';
@@ -21,16 +18,15 @@ import type * as GameModule from '../../apps/client/src/game/store.ts';
 import type * as JarModule from '../../apps/client/src/state/jar.ts';
 import type * as PlaceModule from '../../apps/client/src/world/place/placeStore.ts';
 import type * as ProfileModule from '../../apps/client/src/state/profile.ts';
-import { purseRoutes } from '../../apps/server/src/purse/routes.js';
 import { Purse } from '../../apps/server/src/purse/service.js';
 import { MemoryPurseStore } from '../../apps/server/src/purse/store.js';
+import { servePurse, type PurseServer } from '../../apps/server/src/purse/testPurseServer.js';
 
 const PORTER = 'hall-porter';
 const BINS = 'shift-the-bins';
 
-let server: Server;
+let server: PurseServer;
 let purse: Purse;
-let url = '';
 /** `drop`: the server settles the ask and the answer is lost on the way back. */
 let line: 'up' | 'down' | 'drop' = 'up';
 const saved = new Map<string, string>();
@@ -61,13 +57,8 @@ async function open(): Promise<Client> {
 
 async function serve(serverCoins: boolean): Promise<void> {
   purse = new Purse(new MemoryPurseStore(), STARTER_PURSE_RULES, Date.now, { serverCoins });
-  const app = express();
-  app.use(express.json());
-  app.use(purseRoutes({ purse, whoIs: () => Promise.resolve(null), writeAllowed: () => true }));
-  server = createServer(app);
-  await new Promise<void>((resolve) => server.listen(0, resolve));
-  url = `http://localhost:${String((server.address() as AddressInfo).port)}`;
-  vi.stubEnv('VITE_SERVER_URL', url);
+  server = await servePurse(purse);
+  vi.stubEnv('VITE_SERVER_URL', server.url);
 }
 
 const realFetch = globalThis.fetch;
@@ -96,7 +87,7 @@ beforeEach(() => {
 afterEach(async () => {
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
-  await new Promise<void>((resolve) => server.close(() => resolve()));
+  await server.stop();
 });
 
 function workShift({ work, game, place }: Client, id = PORTER, day = 3): void {

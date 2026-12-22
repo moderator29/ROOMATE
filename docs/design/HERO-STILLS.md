@@ -36,3 +36,19 @@ One grade, the same numbers over every pixel of the frame: saturation up 16 per 
 ## Words for the record
 
 "The running game's winter street, dressed and lit for a photograph: extra lamps, a dawn sky dome behind the city, and cereal, a bowl, paw prints and snow made as set pieces. Two arms were posed by hand. Nothing was painted on the picture; one even grade."
+
+## The evening: `hero-evening-tall-1.webp` and `hero-evening-wide-1.webp`
+
+Taken as the morning was: one render of the running game's street each, dressed for the photograph, then one grade. What is different:
+
+- **The sky is the game's own**, at 18:33 on a clear winter evening. There is no painted dome. The haze was thickened a little.
+- **Added:** the student riding a red city bicycle in the middle distance, on the game's own bicycle and by the game's own model, arms posed by hand to the bars.
+- **Turned down for the photograph:** the lights in the tower rooms and on the tower tops, the glass of the street lamps, and the smoke from the roofs. The stars were left out. In the upright picture the shop signs were turned down too. The shops' and the houses' own windows were left as the game has them.
+- **Extra lights:** two warm spot lamps that reach only the cast and the road near them, one from the front left and a weaker one behind, and the same soft fill at the camera.
+- **The cereal box** carries the label the shop's own box now has.
+- **The whistle** is left out in both.
+- **The grade:** the same as the morning's, and the whole frame 6 per cent darker.
+
+Words for the record:
+
+"The running game's winter street in the evening, dressed and lit for a photograph: two extra lamps, the city's lights and roof smoke turned down, a neighbour on a bicycle, and cereal, a bowl, paw prints and snow made as set pieces. Arms posed by hand. Nothing was painted on the picture; one even grade."

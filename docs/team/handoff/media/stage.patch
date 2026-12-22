@@ -1,0 +1,1974 @@
+diff --git a/apps/client/src/stills/FridgeSet.tsx b/apps/client/src/stills/FridgeSet.tsx
+new file mode 100644
+index 000000000..5577e39fd
+--- /dev/null
++++ b/apps/client/src/stills/FridgeSet.tsx
+@@ -0,0 +1,58 @@
++/**
++ * The light inside a fridge with nothing in it, for a paw cut out to reach
++ * into the drawn one: one cold lamp straight above, white walls giving it
++ * back, no floor. The pot stands with its lid's top at the origin; it hides
++ * what is behind it and is not drawn itself. A shot
++ * leaves it out with `without: ['still-pot']`.
++ */
++
++import { Canvas } from '@react-three/fiber';
++import { NeutralToneMapping, PCFShadowMap } from 'three';
++import { WorldLens } from '../film4/WorldLens.tsx';
++import { PropEnvironment } from '../scene/props/PropEnvironment.tsx';
++import { Shutter } from './StudioSet.tsx';
++
++/** The pot in the page's fridge, metres: its lid's half width and its height. */
++const POT = { radius: 0.075, tall: 0.1125 } as const;
++
++/** One cold lamp in the roof, warmer in the middle, and white walls all round. */
++export function FridgeSet(): React.JSX.Element {
++  return (
++    <div style={{ position: 'fixed', inset: 0 }}>
++      <Canvas
++        dpr={1}
++        shadows={{ type: PCFShadowMap }}
++        gl={{ antialias: true, alpha: true, toneMapping: NeutralToneMapping }}
++        camera={{ fov: 10, near: 0.1, far: 20, position: [0, 0, 2.4] }}
++      >
++        <hemisphereLight args={['#f2f7ff', '#8ea6d6', 1.15]} />
++        <directionalLight
++          position={[0, 3, 0.35]}
++          color="#f4f8ff"
++          intensity={2.9}
++          castShadow
++          shadow-mapSize={[4096, 4096]}
++          shadow-camera-left={-1}
++          shadow-camera-right={1}
++          shadow-camera-top={1}
++          shadow-camera-bottom={-1}
++          shadow-bias={-0.0004}
++          shadow-normalBias={0.006}
++          shadow-radius={5}
++        />
++        <pointLight position={[0.12, 0.5, 0.25]} color="#ffe9c8" intensity={0.25} decay={2} />
++        <directionalLight position={[-2, 0.2, 1.5]} color="#c4d6ff" intensity={0.5} />
++        <directionalLight position={[2, -1.4, 1]} color="#b4c9ff" intensity={0.4} />
++        <PropEnvironment />
++
++        <mesh position={[0, -POT.tall / 2, 0]} name="still-pot" renderOrder={-1}>
++          <cylinderGeometry args={[POT.radius, POT.radius * 0.97, POT.tall, 64]} />
++          <meshBasicMaterial colorWrite={false} />
++        </mesh>
++
++        <WorldLens />
++        <Shutter />
++      </Canvas>
++    </div>
++  );
++}
+diff --git a/apps/client/src/stills/PointingArm.tsx b/apps/client/src/stills/PointingArm.tsx
+deleted file mode 100644
+index 953dfd9e8..000000000
+--- a/apps/client/src/stills/PointingArm.tsx
++++ /dev/null
+@@ -1,65 +0,0 @@
+-/**
+- * Straightens a raccoon's right arm at something, on top of the clip he is
+- * playing: `argue-point` folds the elbow up to the face on the shorter arms,
+- * so a still that needs a real point poses it, the way a photographer would.
+- */
+-
+-import { useMemo } from 'react';
+-import { useFrame, useThree } from '@react-three/fiber';
+-import { type Object3D, Quaternion, Vector3 } from 'three';
+-import type { Vec3 } from './stillStage.ts';
+-
+-/** Shoulder to elbow, then elbow to wrist, then the paw carries the line on. */
+-const LIMBS = [
+-  ['RightArm', 'RightForeArm'],
+-  ['RightForeArm', 'RightHand'],
+-] as const;
+-
+-function boneNamed(root: Object3D, name: string): Object3D | null {
+-  let found: Object3D | null = null;
+-  root.traverse((node) => {
+-    if (found === null && node.name.replace(/[^A-Za-z0-9]/g, '') === `mixamorig${name}`)
+-      found = node;
+-  });
+-  return found;
+-}
+-
+-export function PointingArm({ who, at }: { readonly who: string; readonly at: Vec3 }): null {
+-  const scene = useThree((state) => state.scene);
+-  const kit = useMemo(
+-    () => ({
+-      from: new Vector3(),
+-      along: new Vector3(),
+-      want: new Vector3(),
+-      swing: new Quaternion(),
+-      own: new Quaternion(),
+-      parent: new Quaternion(),
+-    }),
+-    [],
+-  );
+-  /* After the clip has posed him, before what he holds is placed and the frame is drawn. */
+-  useFrame(() => {
+-    const root = scene.getObjectByName(`still-${who}`);
+-    if (root === undefined) return;
+-    for (const [limb, next] of LIMBS) {
+-      const bone = boneNamed(root, limb);
+-      const end = boneNamed(root, next);
+-      if (bone === null || end === null || bone.parent === null) return;
+-      root.updateWorldMatrix(true, true);
+-      bone.getWorldPosition(kit.from);
+-      end.getWorldPosition(kit.along).sub(kit.from).normalize();
+-      kit.want
+-        .set(...at)
+-        .sub(kit.from)
+-        .normalize();
+-      kit.swing.setFromUnitVectors(kit.along, kit.want);
+-      bone.getWorldQuaternion(kit.own).premultiply(kit.swing);
+-      bone.parent.getWorldQuaternion(kit.parent).invert();
+-      bone.quaternion.copy(kit.parent.multiply(kit.own));
+-    }
+-    const hand = boneNamed(root, 'RightHand');
+-    if (hand !== null) hand.quaternion.identity();
+-    root.updateWorldMatrix(false, true);
+-  }, 0.55);
+-  return null;
+-}
+diff --git a/apps/client/src/stills/PosedArm.tsx b/apps/client/src/stills/PosedArm.tsx
+new file mode 100644
+index 000000000..76fe98340
+--- /dev/null
++++ b/apps/client/src/stills/PosedArm.tsx
+@@ -0,0 +1,130 @@
++/**
++ * An arm the photographer poses, on top of the clip a raccoon is playing:
++ * which way his upper arm and his forearm run, and how his paw is turned.
++ * `argue-point` folds the elbow up to the face on the shorter arms, and no
++ * clip holds a thing out to a lens.
++ */
++
++import { useMemo, useRef } from 'react';
++import { useFrame, useThree } from '@react-three/fiber';
++import { Matrix4, type Object3D, Quaternion, Vector3 } from 'three';
++import { closePaw, pawBones, type PawClose } from '../scene/handheld/pawFit.ts';
++import { leaveOnlyArm } from './armAlone.ts';
++import type { ArmPose, Vec3 } from './stillStage.ts';
++
++/** One joint of a rig by its plain name, whatever the exporter put before it. */
++export function jointNamed(root: Object3D, name: string): Object3D | null {
++  let found: Object3D | null = null;
++  root.traverse((node) => {
++    if (found === null && node.name.replace(/[^A-Za-z0-9]/g, '') === `mixamorig${name}`)
++      found = node;
++  });
++  return found;
++}
++
++export function PosedArm({
++  who,
++  side,
++  facing,
++  pose,
++}: {
++  readonly who: string;
++  readonly side: 'Right' | 'Left';
++  /** Degrees, as the actor's own. */
++  readonly facing: number;
++  readonly pose: ArmPose;
++}): null {
++  const scene = useThree((state) => state.scene);
++  const kit = useMemo(
++    () => ({
++      from: new Vector3(),
++      along: new Vector3(),
++      want: new Vector3(),
++      palm: new Vector3(),
++      third: new Vector3(),
++      swing: new Quaternion(),
++      own: new Quaternion(),
++      parent: new Quaternion(),
++      basis: new Matrix4(),
++    }),
++    [],
++  );
++  const alone = useRef(false);
++  /* After the clip has posed him, before what he holds is placed and the frame is drawn. */
++  useFrame(() => {
++    const root = scene.getObjectByName(`still-${who}`);
++    if (root === undefined) return;
++    const turn = (facing * Math.PI) / 180;
++    const [sin, cos] = [Math.sin(turn), Math.cos(turn)];
++    /** Out to his own right, up, ahead of him: turned into the world's. */
++    const world = ([right, up, ahead]: Vec3, out: Vector3): Vector3 =>
++      out.set(-cos * right + sin * ahead, up, sin * right + cos * ahead).normalize();
++    const setWorld = (bone: Object3D, to: Quaternion): void => {
++      if (bone.parent === null) return;
++      bone.parent.getWorldQuaternion(kit.parent).invert();
++      bone.quaternion.copy(kit.parent.multiply(to));
++      bone.updateWorldMatrix(false, true);
++    };
++    root.updateWorldMatrix(true, true);
++    const limbs: readonly (readonly [string, string, Vec3])[] = [
++      [`${side}Arm`, `${side}ForeArm`, pose.elbow],
++      [`${side}ForeArm`, `${side}Hand`, pose.wrist],
++    ];
++    for (const [limb, next, way] of limbs) {
++      const bone = jointNamed(root, limb);
++      const end = jointNamed(root, next);
++      if (bone === null || end === null) return;
++      bone.getWorldPosition(kit.from);
++      end.getWorldPosition(kit.along).sub(kit.from).normalize();
++      kit.swing.setFromUnitVectors(kit.along, world(way, kit.want));
++      setWorld(bone, bone.getWorldQuaternion(kit.own).premultiply(kit.swing));
++    }
++    const hand = jointNamed(root, `${side}Hand`);
++    if (hand === null) return;
++    if (pose.fingers === undefined || pose.palm === undefined) {
++      hand.quaternion.identity();
++    } else {
++      /* The paw's own frame: fingers up its y, the palm out of its -x, or +x on the left. */
++      world(pose.fingers, kit.want);
++      world(pose.palm, kit.palm).multiplyScalar(side === 'Right' ? -1 : 1);
++      kit.third.crossVectors(kit.palm, kit.want).normalize();
++      kit.palm.crossVectors(kit.want, kit.third);
++      kit.basis.makeBasis(kit.palm, kit.want, kit.third);
++      const [upper, lower] = pose.twist ?? [0, 0];
++      const limb = jointNamed(root, `${side}ForeArm`);
++      if (limb !== null && upper + lower > 0) {
++        /* How far round the forearm the palm still has to go from where the elbow left it. */
++        hand.quaternion.identity();
++        hand.updateWorldMatrix(true, false);
++        hand.getWorldPosition(kit.along).sub(limb.getWorldPosition(kit.from)).normalize();
++        const now = new Vector3(1, 0, 0).applyQuaternion(hand.getWorldQuaternion(kit.own));
++        const [a, b] = [now.projectOnPlane(kit.along), kit.palm.clone().projectOnPlane(kit.along)];
++        const round = Math.atan2(a.clone().cross(b).dot(kit.along), a.dot(b));
++        for (const [name, share] of [
++          [`${side}Arm`, upper],
++          [`${side}ForeArm`, lower],
++        ] as const) {
++          const bone = jointNamed(root, name);
++          if (bone === null) continue;
++          kit.swing.setFromAxisAngle(kit.along, round * share);
++          setWorld(bone, bone.getWorldQuaternion(kit.own).premultiply(kit.swing));
++        }
++      }
++      setWorld(hand, kit.own.setFromRotationMatrix(kit.basis));
++    }
++    hand.updateWorldMatrix(false, true);
++    const paw = pose.close === undefined ? null : pawBones(hand, side === 'Right' ? 1 : -1);
++    if (paw !== null && pose.close !== undefined) {
++      const [knuckle, finger, fold, swing] = pose.close.map((angle) => (angle * Math.PI) / 180);
++      const shut = { knuckle, finger, fold, swing } as PawClose;
++      closePaw(paw, shut, shut, 1);
++    }
++    if (pose.at !== undefined) {
++      root.position.add(kit.want.set(...pose.at).sub(hand.getWorldPosition(kit.from)));
++      root.updateWorldMatrix(false, true);
++    }
++    if (pose.alone !== undefined && !alone.current)
++      alone.current = leaveOnlyArm(root, side, pose.alone);
++  }, 0.55);
++  return null;
++}
+diff --git a/apps/client/src/stills/RentSet.tsx b/apps/client/src/stills/RentSet.tsx
+new file mode 100644
+index 000000000..107ffbfed
+--- /dev/null
++++ b/apps/client/src/stills/RentSet.tsx
+@@ -0,0 +1,178 @@
++/**
++ * Rent day at six in the evening: a plaster wall, the game's oak dining table
++ * and the rent jar under one low sun through a tall window on the left. A
++ * shot leaves out what it does not want by name (`rent-wall`, `rent-window`,
++ * `rent-table`, `rent-jar`); the cast stand in the same light.
++ */
++
++import { useMemo } from 'react';
++import { Canvas } from '@react-three/fiber';
++import { useGLTF, useTexture } from '@react-three/drei';
++import {
++  Box3,
++  Mesh,
++  NeutralToneMapping,
++  Object3D,
++  PCFShadowMap,
++  RepeatWrapping,
++  SRGBColorSpace,
++  Vector3,
++} from 'three';
++import { WorldLens } from '../film4/WorldLens.tsx';
++import { PropEnvironment } from '../scene/props/PropEnvironment.tsx';
++import { rentJar } from './rentJar.ts';
++import { Shutter } from './StudioSet.tsx';
++
++const RAD = Math.PI / 180;
++/** The sun, degrees: round from +Z towards the left, and over the table. */
++const SUN = { round: -52, up: 30, far: 7 } as const;
++const TOWARD = new Vector3(
++  Math.sin(SUN.round * RAD) * Math.cos(SUN.up * RAD),
++  Math.sin(SUN.up * RAD),
++  Math.cos(SUN.round * RAD) * Math.cos(SUN.up * RAD),
++);
++/** Metres. The wall behind the table, and the table's own size. */
++const WALL_Z = -1.15;
++const TABLE = { wide: 1.9, tall: 0.6 } as const;
++const REACH = 3.2;
++
++function Table(): React.JSX.Element {
++  const { scene } = useGLTF('/assets/gallery/rm-dining-table-oak/rm-dining-table-oak.glb');
++  const table = useMemo(() => {
++    const made = scene.clone(true);
++    const box = new Box3().setFromObject(made);
++    const size = box.getSize(new Vector3());
++    /* Whole, up to the size a table has; its height is its own. */
++    made.scale.multiplyScalar(TABLE.wide / size.x);
++    made.position.y = TABLE.tall - (box.max.y * TABLE.wide) / size.x;
++    made.traverse((node) => {
++      if (!(node instanceof Mesh)) return;
++      node.castShadow = true;
++      node.receiveShadow = true;
++    });
++    return made;
++  }, [scene]);
++  return (
++    <group name="rent-table">
++      <primitive object={table} />
++    </group>
++  );
++}
++
++function Wall(): React.JSX.Element {
++  /* The game's own indoor plaster. */
++  const base = '/assets/textures/interior/plaster';
++  const maps = useTexture({
++    map: `${base}/color.webp`,
++    normalMap: `${base}/normal.webp`,
++    roughnessMap: `${base}/rough.webp`,
++  });
++  const dressed = useMemo(() => {
++    for (const one of Object.values(maps)) {
++      one.wrapS = one.wrapT = RepeatWrapping;
++      one.repeat.set(3, 2);
++    }
++    maps.map.colorSpace = SRGBColorSpace;
++    return maps;
++  }, [maps]);
++  return (
++    <mesh name="rent-wall" position={[0, 2, WALL_Z]} receiveShadow>
++      <planeGeometry args={[9, 6]} />
++      <meshStandardMaterial {...dressed} color="#f6c493" />
++    </mesh>
++  );
++}
++
++/** The window the sun comes in by: a wall with four tall panes cut out of it, square to the sun. */
++function Window(): React.JSX.Element {
++  const middle = useMemo(() => TOWARD.clone().multiplyScalar(3.4), []);
++  const aim = useMemo(() => {
++    const spot = new Object3D();
++    spot.position.copy(middle);
++    spot.lookAt(new Vector3());
++    return spot.quaternion;
++  }, [middle]);
++  const bars: readonly (readonly [number, number, number, number])[] = [
++    [0, 2.6, 9, 2.6],
++    [0, -2.6, 9, 2.6],
++    [-2.9, 0, 3.2, 3],
++    [2.9, 0, 3.2, 3],
++    [0, 0, 0.09, 3],
++    [0, 0.35, 3, 0.09],
++  ];
++  return (
++    <group name="rent-window" position={[middle.x, middle.y + 0.95, middle.z]} quaternion={aim}>
++      {bars.map(([x, y, w, h], i) => (
++        <mesh key={i} position={[x, y, 0]} castShadow>
++          <boxGeometry args={[w, h, 0.06]} />
++          <meshBasicMaterial colorWrite={false} depthWrite={false} />
++        </mesh>
++      ))}
++    </group>
++  );
++}
++
++function Jar(): React.JSX.Element {
++  const jar = useMemo(rentJar, []);
++  return <primitive object={jar} position={[0, TABLE.tall, 0]} />;
++}
++
++export function RentSet({ query }: { readonly query: URLSearchParams }): React.JSX.Element {
++  const aim = useMemo(() => {
++    const spot = new Object3D();
++    spot.position.set(0, 0.9, 0);
++    return spot;
++  }, []);
++  /* `floor=<y>` lays the game's shadow catcher at that height, for a piece cut out with its shadow. */
++  const floor = query.get('floor');
++  return (
++    <div style={{ position: 'fixed', inset: 0 }}>
++      <Canvas
++        dpr={1}
++        shadows={{ type: PCFShadowMap }}
++        gl={{
++          antialias: true,
++          alpha: true,
++          toneMapping: NeutralToneMapping,
++          toneMappingExposure: 1.05,
++        }}
++        camera={{ fov: 20, near: 0.1, far: 60, position: [0, 1, 5] }}
++      >
++        <primitive object={aim} />
++        <hemisphereLight args={['#ffe3c4', '#b06a44', 1.05]} />
++        <directionalLight
++          position={[TOWARD.x * SUN.far, 0.9 + TOWARD.y * SUN.far, TOWARD.z * SUN.far]}
++          target={aim}
++          color="#ffb46a"
++          intensity={3.6}
++          castShadow
++          shadow-mapSize={[4096, 4096]}
++          shadow-camera-left={-REACH}
++          shadow-camera-right={REACH}
++          shadow-camera-top={REACH}
++          shadow-camera-bottom={-REACH}
++          shadow-camera-far={16}
++          shadow-bias={-0.0004}
++          shadow-normalBias={0.012}
++          shadow-radius={4}
++        />
++        {/* What the lit wall gives back to the sides turned from the sun. */}
++        <directionalLight position={[3, 1.4, 1.5]} color="#ff9d6b" intensity={0.55} />
++        <directionalLight position={[1.5, 2, -3]} color="#ffd0a0" intensity={0.9} />
++        <PropEnvironment />
++        <Wall />
++        <Window />
++        <Table />
++        <Jar />
++        {floor === null ? null : (
++          <mesh position-y={Number(floor)} rotation-x={-Math.PI / 2} receiveShadow>
++            <planeGeometry args={[12, 12]} />
++            <shadowMaterial opacity={0.38} color="#4a1f0c" />
++          </mesh>
++        )}
++        <WorldLens />
++        <Shutter />
++      </Canvas>
++    </div>
++  );
++}
+diff --git a/apps/client/src/stills/SnowBank.tsx b/apps/client/src/stills/SnowBank.tsx
+index 7ef877a3e..4070554fb 100644
+--- a/apps/client/src/stills/SnowBank.tsx
++++ b/apps/client/src/stills/SnowBank.tsx
+@@ -25,9 +25,9 @@ function noise(x: number, z: number, seed: number): number {
+ }
+ 
+ /** The kerb banks' own snow (`KerbSnow`), without the dirt the traffic throws at them. */
+-function cleanSnow(): MeshStandardMaterial {
++function cleanSnow(color: string): MeshStandardMaterial {
+   const snow = new MeshStandardMaterial({
+-    color: '#f3f7fd',
++    color,
+     roughness: 0.9,
+     emissive: new Color(KERB_SNOW.glow),
+   });
+@@ -44,15 +44,37 @@ function cleanSnow(): MeshStandardMaterial {
+   return snow;
+ }
+ 
+-const NONE: readonly (readonly [number, number])[] = [];
++type Print = NonNullable<StillBank['prints']>[number];
++const NONE: readonly Print[] = [];
++
++/** A bare paw: the pad, and four toes ahead of it. Metres across and ahead, then the half sizes. */
++const PAW: readonly (readonly [number, number, number, number])[] = [
++  [0, 0, 0.055, 0.065],
++  [-0.062, 0.075, 0.022, 0.03],
++  [-0.022, 0.105, 0.022, 0.032],
++  [0.022, 0.105, 0.022, 0.032],
++  [0.062, 0.075, 0.022, 0.03],
++];
++const SOLE: typeof PAW = [[0, 0, 0.045, 0.07]];
+ 
+ /** How far feet pressed the snow down here: a paw's length deep, with a rim pushed up round it. */
+-function pressed(x: number, z: number, prints: readonly (readonly [number, number])[]): number {
++function pressed(x: number, z: number, prints: readonly Print[]): number {
+   let down = 0;
+-  for (const [px, pz] of prints) {
+-    const far = Math.hypot((x - px) / 0.045, (z - pz) / 0.07);
+-    if (far < 2)
+-      down += 0.045 * Math.exp(-(far ** 4)) - 0.012 * Math.exp(-(((far - 1.25) / 0.25) ** 2));
++  for (const [px, pz, turn] of prints) {
++    const [dx, dz] = [x - px, z - pz];
++    if (Math.abs(dx) > 0.25 || Math.abs(dz) > 0.25) continue;
++    const way = ((turn ?? 0) * Math.PI) / 180;
++    const [sin, cos] = [Math.sin(way), Math.cos(way)];
++    const [across, ahead] = [dx * cos - dz * sin, dx * sin + dz * cos];
++    let deepest = 0;
++    let rim = 0;
++    for (const [ax, az, rx, rz] of turn === undefined ? SOLE : PAW) {
++      const far = Math.hypot((across - ax) / rx, (ahead - az) / rz);
++      if (far > 2) continue;
++      deepest = Math.max(deepest, 0.045 * Math.exp(-(far ** 4)));
++      rim = Math.max(rim, 0.012 * Math.exp(-(((far - 1.25) / 0.25) ** 2)));
++    }
++    down += deepest - (deepest > 0.01 ? 0 : rim);
+   }
+   return down;
+ }
+@@ -67,6 +89,8 @@ export function SnowBank({ bank }: { readonly bank: StillBank }): React.JSX.Elem
+     prints = NONE,
+     slope = 0.6,
+     round = 1,
++    color = '#f3f7fd',
++    ragged = false,
+   } = bank;
+   const geometry = useMemo(() => {
+     const plane = new PlaneGeometry(
+@@ -84,6 +108,11 @@ export function SnowBank({ bank }: { readonly bank: StillBank }): React.JSX.Elem
+       /* Ploughed snow slumps: the end wanders in and out along its depth. */
+       const wander = round === 1 ? 0 : 0.09 * (noise(z * 5, 1.7, seed + 5) - 0.5);
+       const ends = Math.min(1, Math.max(0, width / 2 - Math.abs(x) + wander) / slope) ** round;
++      /* What a shovel missed: no straight side, thin towards the edge, with holes in it. */
++      const out = Math.hypot(x / (width / 2), z / (depth / 2)) ** 1.4;
++      const eaten =
++        0.75 * noise(x * 3.4, z * 3.4, seed + 6) + 0.35 * noise(x * 11, z * 11, seed + 7);
++      const patch = Math.min(1, Math.max(0, 1.25 - out - eaten) / 0.3);
+       const swell = 0.62 + 0.38 * noise(x * 0.7, z * 0.7, seed);
+       const lumps =
+         0.16 * noise(x * 3.1, z * 3.1, seed + 1) +
+@@ -92,15 +121,18 @@ export function SnowBank({ bank }: { readonly bank: StillBank }): React.JSX.Elem
+       const grain = 0.004 * noise(x * 60, z * 60, seed + 3);
+       heights.push(spots.getX(i));
+       heights.push(
+-        across ** 0.8 * ends * height * (swell + lumps) + grain - 0.01 - pressed(x, z, prints),
++        (ragged ? patch : across ** 0.8 * ends) * height * (swell + lumps) +
++          grain -
++          0.01 -
++          pressed(x, z, prints),
+       );
+       heights.push(spots.getZ(i));
+     }
+     plane.setAttribute('position', new Float32BufferAttribute(heights, 3));
+     plane.computeVertexNormals();
+     return plane;
+-  }, [width, depth, height, seed, points, prints, slope, round]);
+-  const snow = useMemo(cleanSnow, []);
++  }, [width, depth, height, seed, points, prints, slope, round, ragged]);
++  const snow = useMemo(() => cleanSnow(color), [color]);
+   useEffect(
+     () => () => {
+       geometry.dispose();
+diff --git a/apps/client/src/stills/StageBike.tsx b/apps/client/src/stills/StageBike.tsx
+new file mode 100644
+index 000000000..2f157972d
+--- /dev/null
++++ b/apps/client/src/stills/StageBike.tsx
+@@ -0,0 +1,80 @@
++/** One of the street's own bicycles, stood where a still wants it, for a raccoon to sit on. */
++
++import { useEffect, useMemo } from 'react';
++import type { BikeStyleId } from '@roomate/content';
++import { type BufferGeometry, Color, Float32BufferAttribute, MeshStandardMaterial } from 'three';
++import { BIKE_POINTS, buildBikeKit } from '../world/transit/bicycles.ts';
++import type { StillBike } from './stillStage.ts';
++
++/** The bikes are drawn in lengths of their rider's leg; this is one, metres. */
++const LEG_M = 0.55;
++const CRANK_TURN = 0.9;
++
++/** The street tints a frame in its batch; one bike alone has its colour laid on here. */
++function painted(shape: BufferGeometry, colour: string): BufferGeometry {
++  const made = shape.clone();
++  const paint = made.getAttribute('paint');
++  const old = made.getAttribute('color');
++  const coat = new Color(colour);
++  const colours: number[] = [];
++  for (let i = 0; i < old.count; i += 1) {
++    const share = paint.getX(i);
++    const tint = (own: number, over: number): number => own * (1 - share + share * over);
++    colours.push(tint(old.getX(i), coat.r), tint(old.getY(i), coat.g), tint(old.getZ(i), coat.b));
++  }
++  made.setAttribute('color', new Float32BufferAttribute(colours, 3));
++  return made;
++}
++
++export function StageBike({ bike }: { readonly bike: StillBike }): React.JSX.Element {
++  const style: BikeStyleId = bike.style ?? 'city';
++  const { kit, frame, front, coat } = useMemo(() => {
++    const made = buildBikeKit();
++    const material = new MeshStandardMaterial({ vertexColors: true, roughness: 0.5 });
++    material.userData['roomateSnow'] = true;
++    return {
++      kit: made,
++      frame: painted(made.shapes[style].frame, bike.colour),
++      front: painted(made.shapes[style].front, bike.colour),
++      coat: material,
++    };
++  }, [style, bike.colour]);
++  useEffect(
++    () => () => {
++      kit.dispose();
++      frame.dispose();
++      front.dispose();
++      coat.dispose();
++    },
++    [kit, frame, front, coat],
++  );
++  const shape = kit.shapes[style];
++  return (
++    <group
++      name="still-bike"
++      position={[bike.x, bike.y ?? 0, bike.z]}
++      rotation-y={(bike.facing * Math.PI) / 180}
++      scale={LEG_M}
++    >
++      <mesh geometry={frame} material={coat} castShadow receiveShadow />
++      <mesh geometry={front} material={coat} castShadow receiveShadow />
++      {[shape.rear, shape.wheel].map((wheel, i) => (
++        <mesh
++          key={i}
++          geometry={kit.wheel}
++          material={coat}
++          position={[...wheel.at]}
++          scale={[wheel.width, wheel.radius, wheel.radius]}
++          castShadow
++        />
++      ))}
++      <mesh
++        geometry={kit.cranks}
++        material={coat}
++        position={[...BIKE_POINTS.bb]}
++        rotation-x={CRANK_TURN}
++        castShadow
++      />
++    </group>
++  );
++}
+diff --git a/apps/client/src/stills/StageDimmer.tsx b/apps/client/src/stills/StageDimmer.tsx
+new file mode 100644
+index 000000000..0f55d69c2
+--- /dev/null
++++ b/apps/client/src/stills/StageDimmer.tsx
+@@ -0,0 +1,107 @@
++/**
++ * The dimmer board: the street's own far lights turned down for a still that
++ * a page writes over. It holds them down each frame, since the street sets
++ * them again as its clock runs. A picture taken with it says so in its row.
++ */
++
++import { useEffect, useRef } from 'react';
++import { useFrame, useThree } from '@react-three/fiber';
++import { TOWER_NIGHT } from '@roomate/content';
++import {
++  Color,
++  type Material,
++  Mesh,
++  MeshBasicMaterial,
++  MeshStandardMaterial,
++  type Object3D,
++  ShaderMaterial,
++} from 'three';
++import type { StillDim } from './stillStage.ts';
++
++/** Whatever is drawn brighter than white is a light's own lens. */
++const LENS = 1.05;
++
++function materialsIn(root: Object3D): Set<Material> {
++  const found = new Set<Material>();
++  root.traverse((node) => {
++    if (!(node instanceof Mesh)) return;
++    const own = (node as Mesh).material;
++    for (const one of Array.isArray(own) ? own : [own]) found.add(one);
++  });
++  return found;
++}
++
++export function StageDimmer({ dim }: { readonly dim: StillDim }): null {
++  const scene = useThree((state) => state.scene);
++  /* Each light, with how to hold it down and how to give it back. */
++  const held = useRef<(() => void)[]>([]);
++  useEffect(() => {
++    const hold: (() => void)[] = [];
++    const back: (() => void)[] = [];
++    const towers = scene.getObjectByName('street-skyline');
++    const { rooms, crowns, lenses, signs, smoke, stars } = dim;
++    if (towers !== undefined)
++      for (const one of materialsIn(towers)) {
++        /* The shops at the towers' feet are brighter than any room: they stay lit. */
++        if (rooms !== undefined && one instanceof MeshStandardMaterial && one.emissiveMap) {
++          const full = one.emissiveIntensity;
++          if (full <= TOWER_NIGHT.rooms) {
++            hold.push(() => (one.emissiveIntensity = full * rooms));
++            back.push(() => (one.emissiveIntensity = full));
++          }
++        }
++        /* A sign glows with its own face. */
++        if (signs !== undefined && one instanceof MeshStandardMaterial && one.map !== null) {
++          if (one.map === one.emissiveMap) {
++            const full = one.emissiveIntensity;
++            const face = one.color.clone();
++            hold.push(() => {
++              one.emissiveIntensity = full * signs;
++              one.color.copy(face).multiplyScalar(signs);
++            });
++            back.push(() => {
++              one.emissiveIntensity = full;
++              one.color.copy(face);
++            });
++          }
++        }
++        if (crowns !== undefined && one instanceof MeshBasicMaterial && one.map === null) {
++          const full = one.color.clone();
++          hold.push(() => one.color.copy(full).multiplyScalar(crowns));
++          back.push(() => one.color.copy(full));
++        }
++      }
++    for (const one of materialsIn(scene)) {
++      if (lenses !== undefined && one instanceof MeshBasicMaterial && one.color.r > LENS) {
++        const full = one.color.clone();
++        hold.push(() => one.color.copy(full).multiplyScalar(lenses));
++        back.push(() => one.color.copy(full));
++      }
++      /* The puffs off the flues are the only thing that takes a colour and a wind. */
++      if (smoke !== undefined && one instanceof ShaderMaterial && 'uDir' in one.uniforms) {
++        const colour = one.uniforms['uColour']?.value as unknown;
++        if (colour instanceof Color) {
++          const full = colour.clone();
++          hold.push(() => colour.copy(full).multiplyScalar(smoke));
++          back.push(() => colour.copy(full));
++        }
++      }
++      if (stars !== undefined && one instanceof ShaderMaterial && 'uCloudCover' in one.uniforms) {
++        const night = one.uniforms['uNight'];
++        if (night === undefined) continue;
++        const full = night.value as number;
++        hold.push(() => (night.value = full * stars));
++        back.push(() => (night.value = full));
++      }
++    }
++    held.current = hold;
++    return () => {
++      held.current = [];
++      for (const one of back) one();
++    };
++  }, [scene, dim]);
++  useFrame(() => {
++    for (const one of held.current) one();
++  }, 0.4);
++  return null;
++}
+diff --git a/apps/client/src/stills/StageLedges.tsx b/apps/client/src/stills/StageLedges.tsx
+new file mode 100644
+index 000000000..66f49b11c
+--- /dev/null
++++ b/apps/client/src/stills/StageLedges.tsx
+@@ -0,0 +1,118 @@
++/**
++ * Snow with a thickness on the ledges, sills and awnings of the street behind
++ * a still. The game's own cover whitens what faces up, which a lens at knee
++ * height never sees: here every such face near the set is raised by a few
++ * centimetres, so its edge shows from below. A set piece, built once.
++ */
++
++import { useEffect } from 'react';
++import { useThree } from '@react-three/fiber';
++import { KERB_SNOW } from '@roomate/content';
++import {
++  BatchedMesh,
++  BufferGeometry,
++  Color,
++  Float32BufferAttribute,
++  InstancedMesh,
++  type Material,
++  Matrix4,
++  Mesh,
++  MeshStandardMaterial,
++  type Object3D,
++  SkinnedMesh,
++  Vector3,
++} from 'three';
++import type { StillLedges } from './stillStage.ts';
++
++/** Faces lower than this are the ground, benches and heads. */
++const ABOVE_M = 2.4;
++/** How far a face may lean and still hold snow: the upright part of its normal. */
++const HOLDS = 0.72;
++/** A stop for a street that is all ledges. */
++const MOST_FACES = 40_000;
++
++/** Every up-facing face of one mesh inside the box, its corners in the world, three after three. */
++function facesOf(mesh: Mesh, place: Matrix4, { from, to }: StillLedges, out: number[]): void {
++  const spots = mesh.geometry.getAttribute('position');
++  const { index } = mesh.geometry;
++  const [a, b, c] = [new Vector3(), new Vector3(), new Vector3()];
++  const [ab, ac] = [new Vector3(), new Vector3()];
++  const count = index?.count ?? spots.count;
++  for (let i = 0; i + 2 < count && out.length < MOST_FACES * 9; i += 3) {
++    [a, b, c].forEach((corner, k) =>
++      corner.fromBufferAttribute(spots, index?.getX(i + k) ?? i + k).applyMatrix4(place),
++    );
++    if (a.y < ABOVE_M || a.x < from[0] || a.x > to[0] || a.z < from[1] || a.z > to[1]) continue;
++    const normal = ab.subVectors(b, a).cross(ac.subVectors(c, a));
++    const size = normal.length();
++    if (size < 1e-5 || normal.y / size < HOLDS) continue;
++    out.push(...a.toArray(), ...b.toArray(), ...c.toArray());
++  }
++}
++
++function drawable(node: Object3D): node is Mesh {
++  if (!(node instanceof Mesh) || node instanceof SkinnedMesh || node instanceof BatchedMesh)
++    return false;
++  const { material } = node as Mesh;
++  const first: Material | undefined = Array.isArray(material) ? material[0] : material;
++  return first?.transparent === false;
++}
++
++/** The faces raised by `deep`, with a wall down from each edge to the ledge. */
++function raised(faces: readonly number[], deep: number): BufferGeometry {
++  const spots: number[] = [];
++  for (let i = 0; i < faces.length; i += 9) {
++    const corner = (k: number, up: number): readonly number[] => {
++      const at = i + (k % 3) * 3;
++      return [faces[at] ?? 0, (faces[at + 1] ?? 0) + up, faces[at + 2] ?? 0];
++    };
++    spots.push(...corner(0, deep), ...corner(1, deep), ...corner(2, deep));
++    for (let k = 0; k < 3; k += 1) {
++      spots.push(...corner(k, 0), ...corner(k + 1, 0), ...corner(k + 1, deep));
++      spots.push(...corner(k, 0), ...corner(k + 1, deep), ...corner(k, deep));
++    }
++  }
++  const geometry = new BufferGeometry();
++  geometry.setAttribute('position', new Float32BufferAttribute(spots, 3));
++  geometry.computeVertexNormals();
++  return geometry;
++}
++
++export function StageLedges({ ledges }: { readonly ledges: StillLedges }): null {
++  const scene = useThree((state) => state.scene);
++  const asked = JSON.stringify(ledges);
++  useEffect(() => {
++    const want = JSON.parse(asked) as StillLedges;
++    const faces: number[] = [];
++    const each = new Matrix4();
++    scene.updateMatrixWorld();
++    scene.traverseVisible((node) => {
++      if (!drawable(node)) return;
++      if (!(node instanceof InstancedMesh)) {
++        facesOf(node, node.matrixWorld, want, faces);
++        return;
++      }
++      const many = node as InstancedMesh;
++      for (let i = 0; i < many.count; i += 1) {
++        many.getMatrixAt(i, each);
++        facesOf(many, each.premultiply(many.matrixWorld), want, faces);
++      }
++    });
++    const snow = new MeshStandardMaterial({
++      color: '#eef3fb',
++      roughness: 0.9,
++      emissive: new Color(KERB_SNOW.glow),
++    });
++    snow.userData['roomateSnow'] = true;
++    const drift = new Mesh(raised(faces, want.deep), snow);
++    drift.name = `still-ledges-${String(faces.length / 9)}`;
++    drift.receiveShadow = true;
++    scene.add(drift);
++    return () => {
++      scene.remove(drift);
++      drift.geometry.dispose();
++      snow.dispose();
++    };
++  }, [scene, asked]);
++  return null;
++}
+diff --git a/apps/client/src/stills/StageSky.tsx b/apps/client/src/stills/StageSky.tsx
+new file mode 100644
+index 000000000..f91a1a92e
+--- /dev/null
++++ b/apps/client/src/stills/StageSky.tsx
+@@ -0,0 +1,53 @@
++/**
++ * A painted sky hung behind the set, and the air in front of it in the same
++ * colours: for an hour the game's own sky does not paint yet. Any picture
++ * taken with it says so in its row.
++ */
++
++import { useEffect, useMemo } from 'react';
++import { useFrame, useThree } from '@react-three/fiber';
++import {
++  CanvasTexture,
++  Color,
++  EquirectangularReflectionMapping,
++  FogExp2,
++  SRGBColorSpace,
++} from 'three';
++import type { StillSky } from './stillStage.ts';
++
++const [WIDTH, HEIGHT] = [1024, 512];
++
++export function StageSky({ sky }: { readonly sky: StillSky }): null {
++  const scene = useThree((state) => state.scene);
++  const { bands, air } = sky;
++  const texture = useMemo(() => {
++    const canvas = document.createElement('canvas');
++    [canvas.width, canvas.height] = [WIDTH, HEIGHT];
++    const g = canvas.getContext('2d');
++    if (g !== null) {
++      const grad = g.createLinearGradient(0, 0, 0, HEIGHT);
++      /* The top row is overhead, the middle row the horizon. */
++      for (const [degrees, colour] of bands) grad.addColorStop(0.5 - degrees / 180, colour);
++      g.fillStyle = grad;
++      g.fillRect(0, 0, WIDTH, HEIGHT);
++    }
++    const made = new CanvasTexture(canvas);
++    made.mapping = EquirectangularReflectionMapping;
++    made.colorSpace = SRGBColorSpace;
++    return made;
++  }, [bands]);
++  const haze = useMemo(() => new Color(air), [air]);
++  useEffect(
++    () => () => {
++      if (scene.background === texture) scene.background = null;
++      texture.dispose();
++    },
++    [scene, texture],
++  );
++  /* The street puts its own back every frame, and the last to write wins. */
++  useFrame(() => {
++    scene.background = texture;
++    if (scene.fog instanceof FogExp2) scene.fog.color.copy(haze);
++  }, 0.5);
++  return null;
++}
+diff --git a/apps/client/src/stills/StageSteam.tsx b/apps/client/src/stills/StageSteam.tsx
+new file mode 100644
+index 000000000..0e9ab87c7
+--- /dev/null
++++ b/apps/client/src/stills/StageSteam.tsx
+@@ -0,0 +1,43 @@
++/** Steam off a drain, on the street's own puffs. */
++
++import { useEffect, useMemo } from 'react';
++import { useFrame } from '@react-three/fiber';
++import { Matrix4, PlaneGeometry } from 'three';
++import { instanced, puffMaterial } from '../world/life/StreetMotion.tsx';
++import type { Vec3 } from './stillStage.ts';
++
++const PUFFS = 12;
++const STEAM = {
++  lifeS: 4,
++  riseMps: 0.42,
++  startM: 0.3,
++  endM: 1.7,
++  opacity: 0.2,
++  colour: '#fff4ea',
++  driftMps: 0.12,
++};
++
++export function StageSteam({
++  drains,
++}: {
++  readonly drains: readonly Vec3[];
++}): React.JSX.Element | null {
++  const time = useMemo(() => ({ value: 3 }), []);
++  const mesh = useMemo(() => {
++    const matrices = drains.flatMap(([x, y, z]) =>
++      Array.from({ length: PUFFS }, () => new Matrix4().makeTranslation(x, y, z)),
++    );
++    const phases = Float32Array.from(matrices, (_, i) => (i % PUFFS) / PUFFS + i * 0.013);
++    return instanced(new PlaneGeometry(1, 1), puffMaterial(time, STEAM), { matrices, phases });
++  }, [drains, time]);
++  useEffect(
++    () => () => {
++      mesh?.geometry.dispose();
++    },
++    [mesh],
++  );
++  useFrame((_, delta) => {
++    time.value += Math.min(delta, 0.1);
++  });
++  return mesh === null ? null : <primitive object={mesh} renderOrder={8} />;
++}
+diff --git a/apps/client/src/stills/StillStage.tsx b/apps/client/src/stills/StillStage.tsx
+index 1dea1051d..5a25060f6 100644
+--- a/apps/client/src/stills/StillStage.tsx
++++ b/apps/client/src/stills/StillStage.tsx
+@@ -33,10 +33,16 @@ import { registerDirectorCamera } from '../scene/nearFade.ts';
+ import type { Motion } from '../scene/motion.ts';
+ import { CharacterEnvIntensity, OUTDOOR_ENV_INTENSITY } from '../scene/lighting/characterEnv.ts';
+ import { ROOM_ENV_INTENSITY } from '../scene/lighting/roomEnvironment.ts';
++import { roadUniforms } from '../world/road/roadMaterials.ts';
+ import { FoodStage } from './food/FoodStage.tsx';
+-import { PointingArm } from './PointingArm.tsx';
++import { PosedArm } from './PosedArm.tsx';
++import { StageBike } from './StageBike.tsx';
++import { StageDimmer } from './StageDimmer.tsx';
++import { StageLedges } from './StageLedges.tsx';
++import { StageSky } from './StageSky.tsx';
++import { StageSteam } from './StageSteam.tsx';
+ import { SnowBank } from './SnowBank.tsx';
+-import type { StillActor, StillSpec, Vec3 } from './stillStage.ts';
++import type { StillActor, StillLamp, StillSpec, Vec3 } from './stillStage.ts';
+ 
+ const DOWN = new Vector3(0, -1, 0);
+ 
+@@ -169,17 +175,44 @@ function Actor({ actor }: { readonly actor: StillActor }): React.JSX.Element {
+   return (
+     <group name={`still-${actor.id}`} position-y={actor.y ?? 0}>
+       <CharacterRig characterId={actor.id} motion={motion} framed worn={actor.worn} />
+-      {actor.point === undefined ? null : <PointingArm who={actor.id} at={actor.point} />}
++      {actor.right === undefined ? null : (
++        <PosedArm who={actor.id} side="Right" facing={actor.facing} pose={actor.right} />
++      )}
++      {actor.left === undefined ? null : (
++        <PosedArm who={actor.id} side="Left" facing={actor.facing} pose={actor.left} />
++      )}
+     </group>
+   );
+ }
+ 
+-/** Half the width of road the low sun's shadows are drawn over, metres. */
+-const SUN_REACH = 5;
++/** Half the width of road a lamp's shadows are drawn over, metres. */
++const LAMP_REACH = 5;
++/** How wide a spot opens, radians either side of its middle. */
++const SPOT_ANGLE = 0.42;
+ 
+-function LowSun({ sun }: { readonly sun: NonNullable<StillSpec['sun']> }): React.JSX.Element {
++function Lamp({ lamp: sun }: { readonly lamp: StillLamp }): React.JSX.Element {
+   const aim = useMemo(() => new Object3D(), []);
+   aim.position.set(...sun.at);
++  if (sun.reach !== undefined)
++    return (
++      <>
++        <primitive object={aim} />
++        <spotLight
++          target={aim}
++          position={[...sun.from]}
++          color={sun.color}
++          intensity={sun.power}
++          distance={sun.reach}
++          decay={0}
++          angle={SPOT_ANGLE}
++          penumbra={0.8}
++          castShadow={sun.soft !== true}
++          shadow-mapSize={[2048, 2048]}
++          shadow-bias={-0.0004}
++          shadow-normalBias={0.02}
++        />
++      </>
++    );
+   return (
+     <>
+       <primitive object={aim} />
+@@ -192,10 +225,10 @@ function LowSun({ sun }: { readonly sun: NonNullable<StillSpec['sun']> }): React
+         shadow-mapSize={[2048, 2048]}
+         shadow-bias={-0.0004}
+         shadow-normalBias={0.02}
+-        shadow-camera-left={-SUN_REACH}
+-        shadow-camera-right={SUN_REACH}
+-        shadow-camera-top={SUN_REACH}
+-        shadow-camera-bottom={-SUN_REACH}
++        shadow-camera-left={-LAMP_REACH}
++        shadow-camera-right={LAMP_REACH}
++        shadow-camera-top={LAMP_REACH}
++        shadow-camera-bottom={-LAMP_REACH}
+         shadow-camera-near={0.5}
+         shadow-camera-far={40}
+       />
+@@ -255,13 +288,16 @@ export function StillStage(): React.JSX.Element {
+           child.traverseVisible((node) => (meshes += node instanceof Mesh ? 1 : 0));
+           return `${child.name === '' ? child.type : child.name} ${String(meshes)}`;
+         }),
+-      floor: (x, y, z) => {
+-        const hit = new Raycaster(new Vector3(x, y, z), DOWN, 0, 200).intersectObjects(
+-          scene.children,
+-          true,
+-        )[0];
+-        return hit?.point.y ?? null;
+-      },
++      floor: (x, y, z) =>
++        new Raycaster(new Vector3(x, y, z), DOWN, 0, 200)
++          .intersectObjects(scene.children, true)
++          .filter(({ object }) => !(object instanceof SkinnedMesh) && object.visible)
++          .slice(0, 6)
++          .map(({ point, object }) => {
++            let named: Object3D | null = object;
++            while (named !== null && named.name === '') named = named.parent;
++            return `${point.y.toFixed(3)} ${named?.name ?? '?'} ${object.type}`;
++          }),
+     };
+     return () => {
+       delete window.roomateStill;
+@@ -271,9 +307,13 @@ export function StillStage(): React.JSX.Element {
+     const hidden: Object3D[] = [];
+     for (const name of spec.without ?? []) {
+       const part = scene.getObjectByName(name);
+-      if (part?.visible !== true) continue;
+-      part.visible = false;
+-      hidden.push(part);
++      /* A trimming shows itself again every frame: what is in it is hidden instead. */
++      const pieces = name.startsWith('trimming-') ? (part?.children ?? []) : part ? [part] : [];
++      for (const piece of pieces) {
++        if (!piece.visible) continue;
++        piece.visible = false;
++        hidden.push(piece);
++      }
+     }
+     return () => {
+       for (const part of hidden) part.visible = true;
+@@ -295,6 +335,10 @@ export function StillStage(): React.JSX.Element {
+     const { sky, haze, fill: bounce } = spec.light ?? {};
+     if (sky !== undefined) scene.backgroundIntensity = sky;
+     if (haze !== undefined && scene.fog instanceof FogExp2) scene.fog.density = haze;
++    /* A green light's streak down a wet road, straight through the words of a page. */
++    if (spec.light?.noGreen === true)
++      for (const glow of roadUniforms.uRoadLightColor.value)
++        if (glow.y > glow.x * 1.2) glow.multiplyScalar(0);
+     if (fill.current !== null) {
+       fill.current.intensity = bounce ?? 0;
+       fill.current.position.copy(lens.position).setY(lens.position.y + 0.1);
+@@ -312,12 +356,25 @@ export function StillStage(): React.JSX.Element {
+       ))}
+       {/* The photographer's bounce: it reaches the cast and dies before the houses. */}
+       <pointLight ref={fill} color="#fff3e2" distance={7} decay={2} intensity={0} />
+-      {spec.sun === undefined ? null : <LowSun sun={spec.sun} />}
++      {spec.lamps?.map((lamp, i) => (
++        <Lamp key={i} lamp={lamp} />
++      ))}
++      {spec.sky === undefined ? null : <StageSky sky={spec.sky} />}
++      {spec.dim === undefined ? null : <StageDimmer dim={spec.dim} />}
++      {spec.bikes?.map((bike, i) => (
++        <StageBike key={i} bike={bike} />
++      ))}
++      {spec.ledges === undefined ? null : <StageLedges ledges={spec.ledges} />}
++      {spec.drains === undefined ? null : <StageSteam drains={spec.drains} />}
+       {spec.food === undefined ? null : <FoodStage foods={spec.food} />}
+       <group ref={cast}>
+         <Suspense fallback={null}>
+           {(spec.cast ?? []).map((actor, i) => (
+-            <Actor key={`${actor.id}-${String(i)}`} actor={actor} />
++            /* A new mark is a new entrance: his feet are held where he last stood. */
++            <Actor
++              key={`${actor.id}-${String(i)}-${String(actor.x)}-${String(actor.z)}`}
++              actor={actor}
++            />
+           ))}
+         </Suspense>
+       </group>
+diff --git a/apps/client/src/stills/StudioSet.tsx b/apps/client/src/stills/StudioSet.tsx
+index 8aa7d430c..d5acf59aa 100644
+--- a/apps/client/src/stills/StudioSet.tsx
++++ b/apps/client/src/stills/StudioSet.tsx
+@@ -26,7 +26,7 @@ function numbers(raw: string | null): readonly number[] {
+ }
+ 
+ /** The still stage takes a turn in the frame, so here, with no post effect, the drawing is ours to do. */
+-function Shutter(): null {
++export function Shutter(): null {
+   useFrame(({ gl, scene, camera }) => {
+     gl.render(scene, camera);
+   }, 1);
+diff --git a/apps/client/src/stills/armAlone.ts b/apps/client/src/stills/armAlone.ts
+new file mode 100644
+index 000000000..4fbe551eb
+--- /dev/null
++++ b/apps/client/src/stills/armAlone.ts
+@@ -0,0 +1,48 @@
++/** One arm of a raccoon without the rest of him: the faces that hang on that arm's joints. */
++
++import { type Object3D, SkinnedMesh } from 'three';
++
++/** How much of a point must hang on the arm: low, so the sleeve runs on past the edge of the picture. */
++const REACHES = 0.12;
++
++/** Leaves only one arm of him drawn. False while his model is still on its way. */
++export function leaveOnlyArm(root: Object3D, side: 'Right' | 'Left', reaches = REACHES): boolean {
++  const skins: SkinnedMesh[] = [];
++  root.traverse((node) => {
++    if (node instanceof SkinnedMesh) skins.push(node as SkinnedMesh);
++  });
++  if (skins.length === 0) return false;
++  for (const mesh of skins) {
++    const arm = new Set<number>();
++    /* His cheek hangs a little on his shoulder: never that. */
++    const head = new Set<number>();
++    mesh.skeleton.bones.forEach((bone, i) => {
++      const name = bone.name.replace(/[^A-Za-z0-9]/g, '').replace('mixamorig', '');
++      if (name.startsWith(side) && /Arm|Hand|Knuckle|Finger|Thumb/.test(name)) arm.add(i);
++      if (/^(Head|Neck)/.test(name)) head.add(i);
++    });
++    const { geometry } = mesh;
++    const joints = geometry.getAttribute('skinIndex');
++    const weights = geometry.getAttribute('skinWeight');
++    const onArm = (i: number): boolean => {
++      let share = 0;
++      for (let s = 0; s < 4; s += 1) {
++        const joint = joints.getComponent(i, s);
++        const weight = weights.getComponent(i, s);
++        if (head.has(joint) && weight > 0) return false;
++        if (arm.has(joint)) share += weight;
++      }
++      return share > reaches;
++    };
++    const count = geometry.index?.count ?? joints.count;
++    const kept: number[] = [];
++    for (let i = 0; i + 2 < count; i += 3) {
++      const face = [0, 1, 2].map((k) => geometry.index?.getX(i + k) ?? i + k);
++      if (face.every(onArm)) kept.push(...face);
++    }
++    /* His own copy: the same model may be standing elsewhere on the set. */
++    mesh.geometry = geometry.clone().setIndex(kept);
++    mesh.geometry.clearGroups();
++  }
++  return true;
++}
+diff --git a/apps/client/src/stills/food/FoodStage.tsx b/apps/client/src/stills/food/FoodStage.tsx
+index f233d89b9..306441e99 100644
+--- a/apps/client/src/stills/food/FoodStage.tsx
++++ b/apps/client/src/stills/food/FoodStage.tsx
+@@ -3,14 +3,23 @@
+ import type { StillFood } from './stillFood.ts';
+ import { useEffect, useMemo, useRef, useState } from 'react';
+ import { useFrame, useThree } from '@react-three/fiber';
+-import { Box3, Group, Matrix4, Mesh, type Object3D, Vector3 } from 'three';
+-import { FOOD_PROPS } from '@roomate/content';
++import { Box3, Group, Matrix4, Mesh, type Object3D, Quaternion, SkinnedMesh, Vector3 } from 'three';
++import { FOOD_PROPS, MOUTH_UNDER_NOSE_M } from '@roomate/content';
+ import { type FoodKind, foodParts } from '../../scene/props/food/index.ts';
+ import { BUILDERS } from '../../scene/props/registry.ts';
+ import { paintedMaterialFor } from '../../scene/props/materials.ts';
+ import { paintParts, placeParts } from '../../scene/props/shapes.tsx';
++import {
++  closePaw,
++  fitPaw,
++  type PawBones,
++  type PawClose,
++  pawBones,
++} from '../../scene/handheld/pawFit.ts';
++import { palmOf } from '../../scene/handheld/palm.ts';
++import { jointNamed } from '../PosedArm.tsx';
+ import { bowl } from './bowl.ts';
+-import { bowlDropped, cerealSpill, pawPrints } from './spill.ts';
++import { bowlDropped, cerealMouthful, cerealSpill, pawPrints } from './spill.ts';
+ 
+ declare global {
+   interface Window {
+@@ -40,9 +49,36 @@ function bone(root: Object3D, name: string): Object3D | null {
+   return found;
+ }
+ 
++const SETTLED_FRAMES = 12;
++/** The paint has his lips this much lower on the muzzle than a can's rim is brought to. */
++const MUZZLE_M = 0.02;
++const MOUTHFUL = 'cereal-mouthful';
++/** How far off the middle of his face his nose can be, metres. */
++const NOSE_MIDDLE_M = 0.02;
++
++/** Where his lips are from his head's joint, in the joint's own frame: under the furthest-forward fur of his snout. */
++function lipsOf(holder: Object3D, head: Object3D, metres: number): Vector3 {
++  const back = new Matrix4().copy(head.matrixWorld).invert();
++  const nose = new Vector3(0, 0, -Infinity);
++  const at = new Vector3();
++  holder.traverse((node) => {
++    if (!(node instanceof SkinnedMesh)) return;
++    const mesh = node as SkinnedMesh;
++    mesh.skeleton.update();
++    const { count } = mesh.geometry.getAttribute('position');
++    for (let i = 0; i < count; i += 1) {
++      mesh.getVertexPosition(i, at).applyMatrix4(mesh.matrixWorld).applyMatrix4(back);
++      if (Math.abs(at.x) * metres < NOSE_MIDDLE_M && at.y > 0 && at.z > nose.z) nose.copy(at);
++    }
++  });
++  const [down, behind] = MOUTH_UNDER_NOSE_M;
++  return new Vector3(0, nose.y - (down + MUZZLE_M) / metres, nose.z - behind / metres);
++}
++
+ /** Drawn exactly as the game draws a prop: painted, merged, one mesh a surface. */
+ function stand({ id, far = false, prop, to = [0, 0.5] }: StillFood): Group {
+   if (id === 'cereal-spill') return cerealSpill(to);
++  if (id === MOUTHFUL) return cerealMouthful();
+   if (id === 'bowl-dropped') return bowlDropped();
+   if (id === 'paw-prints') return pawPrints(to);
+   const known = FOOD_PROPS[id];
+@@ -85,6 +121,7 @@ function Food({ food }: { readonly food: StillFood }): React.JSX.Element | null
+   const [palm, along] = useMemo(() => [new Vector3(), new Vector3()], []);
+   useFrame(() => {
+     if (held === undefined || spot.current === null) return;
++    if (food.grip !== undefined || id === MOUTHFUL) return;
+     const holder = scene.getObjectByName(`still-${held}`);
+     if (holder === undefined) return;
+     const hands = [
+@@ -106,13 +143,70 @@ function Food({ food }: { readonly food: StillFood }): React.JSX.Element | null
+     spot.current.position.y += food.y ?? 0;
+     spot.current.position.z += food.z ?? 0;
+   }, 0.6);
++  const lips = useRef<Vector3 | null>(null);
++  const waited = useRef(0);
++  useFrame(() => {
++    if (id !== MOUTHFUL || held === undefined || spot.current === null || shape === null) return;
++    const holder = scene.getObjectByName(`still-${held}`);
++    const head = holder === undefined ? null : jointNamed(holder, 'Head');
++    if (holder === undefined || head === null) return;
++    holder.updateWorldMatrix(true, true);
++    /* The rig is sized to him over its first frames. */
++    if (waited.current < SETTLED_FRAMES) {
++      waited.current += 1;
++      lips.current = null;
++    }
++    lips.current ??= lipsOf(holder, head, head.getWorldScale(along).x);
++    spot.current.position.copy(head.localToWorld(palm.copy(lips.current)));
++    head.getWorldQuaternion(spot.current.quaternion);
++  }, 0.61);
++  const gripped = useRef<{ paw: PawBones; close: PawClose; at: Vector3 } | null>(null);
++  useFrame(() => {
++    const { grip } = food;
++    if (grip === undefined || held === undefined || spot.current === null || shape === null) return;
++    const holder = scene.getObjectByName(`still-${held}`);
++    if (holder === undefined) return;
++    const [side, sign] = paw === 'left' ? (['Left', -1] as const) : (['Right', 1] as const);
++    const hand = jointNamed(holder, `${side}Hand`);
++    if (hand === null) return;
++    const metres = hand.getWorldScale(along).x;
++    const turn = new Quaternion().setFromRotationMatrix(
++      new Matrix4().makeBasis(
++        new Vector3(...grip.up).cross(new Vector3(...grip.front)),
++        new Vector3(...grip.up),
++        new Vector3(...grip.front),
++      ),
++    );
++    if (gripped.current === null) {
++      const bones = pawBones(hand, sign);
++      if (bones === null) return;
++      const at = new Vector3(...grip.at);
++      at.x -= sign * palmOf(holder, hand, metres);
++      const close = fitPaw(
++        holder,
++        hand,
++        bones,
++        grip.solid,
++        { at, turnInverse: turn.clone().invert() },
++        metres,
++      );
++      gripped.current = { paw: bones, close, at };
++    }
++    const { paw: bones, close, at } = gripped.current;
++    closePaw(bones, close, close, 1);
++    hand.updateWorldMatrix(true, true);
++    spot.current.position.copy(hand.localToWorld(palm.copy(at).divideScalar(metres)));
++    spot.current.quaternion.copy(hand.getWorldQuaternion(new Quaternion()).multiply(turn));
++  }, 0.62);
+   if (shape === null) return null;
+   return (
+     <group
+       ref={spot}
+       name={`food-${id}${far ? '-far' : ''}`}
+       position={[food.x ?? 0, food.y ?? 0, food.z ?? 0]}
+-      rotation-y={((food.turn ?? 0) * Math.PI) / 180}
++      {...(food.grip === undefined && id !== MOUTHFUL
++        ? { 'rotation-y': ((food.turn ?? 0) * Math.PI) / 180 }
++        : {})}
+       scale={food.size ?? 1}
+     >
+       <primitive object={shape} />
+diff --git a/apps/client/src/stills/food/spill.ts b/apps/client/src/stills/food/spill.ts
+index 1bc89a761..c3555bb76 100644
+--- a/apps/client/src/stills/food/spill.ts
++++ b/apps/client/src/stills/food/spill.ts
+@@ -5,16 +5,16 @@
+  */
+ 
+ import {
++  CanvasTexture,
+   CircleGeometry,
+   Group,
+   InstancedMesh,
+   Matrix4,
+   Mesh,
+   MeshStandardMaterial,
++  PlaneGeometry,
+   Quaternion,
+   Euler,
+-  ShapeGeometry,
+-  Shape,
+   TorusGeometry,
+   Vector3,
+ } from 'three';
+@@ -58,7 +58,7 @@ export function cerealSpill([dx, dz]: Reach): Group {
+     );
+     for (let i = 0; i < loops.count; i += 1) {
+       const far = roll() ** 1.9;
+-      const side = (roll() + roll() + roll() - 1.5) * (0.13 + far * 0.2);
++      const side = (roll() + roll() + roll() - 1.5) * (0.17 + far * 0.24);
+       const heap = Math.max(0, 1 - far * 5) * roll() * 0.035;
+       spot.set(ax * far * long - az * side, LIFT + 0.004 + heap, az * far * long + ax * side);
+       turn.setFromEuler(new Euler((roll() - 0.5) * 0.9, roll() * 3, (roll() - 0.5) * 0.9));
+@@ -69,6 +69,33 @@ export function cerealSpill([dx, dz]: Reach): Group {
+   return fresh(group);
+ }
+ 
++/** A mouthful too many: loops packed between his lips and spilling over them, crumbs on his chin. The lips are at the origin, ahead is +z. */
++export function cerealMouthful(): Group {
++  const roll = dice(17);
++  const ring = new TorusGeometry(0.0088, 0.0042, 8, 16);
++  const spot = new Vector3();
++  const turn = new Quaternion();
++  const size = new Vector3();
++  const group = new Group();
++  for (const color of ['#e9a23b', '#f0b95a', '#d98a2b']) {
++    const loops = new InstancedMesh(ring, new MeshStandardMaterial({ color, roughness: 0.8 }), 20);
++    for (let i = 0; i < loops.count; i += 1) {
++      const crumb = i >= 14;
++      const a = roll() * Math.PI * 2;
++      const r = Math.sqrt(roll());
++      spot.set(Math.cos(a) * r * 0.036, Math.sin(a) * r * 0.013, 0.004 + (1 - r) * 0.012);
++      if (crumb) spot.set((roll() - 0.5) * 0.09, -0.016 - roll() * 0.022, -0.006 * roll());
++      turn.setFromEuler(new Euler((roll() - 0.5) * 1.8, (roll() - 0.5) * 1.8, roll() * 3));
++      loops.setMatrixAt(
++        i,
++        new Matrix4().compose(spot, turn, size.setScalar(crumb ? 0.35 + roll() * 0.3 : 1)),
++      );
++    }
++    group.add(loops);
++  }
++  return fresh(group);
++}
++
+ /** The bowl on its face, the spoon thrown clear, and the milk it held. */
+ export function bowlDropped(): Group {
+   const dish = bowl();
+@@ -96,43 +123,119 @@ export function bowlDropped(): Group {
+   return fresh(new Group().add(wet, over, spoon));
+ }
+ 
+-/** A raccoon's bare print: a pad and five long toes, a paw's length ahead of the last. */
+-function print(): ShapeGeometry {
+-  const pad = new Shape().absellipse(0, 0, 0.04, 0.05, 0, Math.PI * 2);
+-  const toes = [-2, -1, 0, 1, 2].map((n) =>
+-    new Shape().absellipse(
+-      n * 0.021,
+-      0.083 - Math.abs(n) * 0.012,
+-      0.0088,
+-      0.024,
+-      0,
+-      Math.PI * 2,
+-      false,
+-      -n * 0.2,
+-    ),
++/** Texels of one print, and of the length and width it covers. */
++const PRINT_PX = 256;
++const PRINT_M = 0.27;
++
++/**
++ * One wet print, as the milk leaves it: a pad and five long toes, broken where
++ * the sole did not press, with a drop or two flicked off it.
++ */
++function wetPrint(roll: () => number, strength: number): CanvasTexture {
++  const canvas = document.createElement('canvas');
++  [canvas.width, canvas.height] = [PRINT_PX, PRINT_PX];
++  const g = canvas.getContext('2d');
++  if (g !== null) {
++    g.fillStyle = '#000';
++    g.fillRect(0, 0, PRINT_PX, PRINT_PX);
++    const blot = (x: number, y: number, rx: number, ry: number, lean: number, a: number): void => {
++      g.save();
++      g.translate(PRINT_PX * x, PRINT_PX * y);
++      g.rotate(lean);
++      g.filter = 'blur(5px)';
++      g.fillStyle = `rgba(255,255,255,${String(a)})`;
++      g.beginPath();
++      for (let i = 0; i <= 28; i += 1) {
++        const turn = (i / 28) * Math.PI * 2;
++        const wob = 1 + 0.1 * Math.sin(turn * 3 + rx * 90) + 0.06 * Math.sin(turn * 7 + ry * 50);
++        g.lineTo(Math.cos(turn) * rx * PRINT_PX * wob, Math.sin(turn) * ry * PRINT_PX * wob);
++      }
++      g.fill();
++      g.restore();
++    };
++    blot(0.5, 0.64, 0.17, 0.2, 0, strength);
++    for (const n of [-2, -1, 0, 1, 2])
++      blot(
++        0.5 + n * 0.095,
++        0.3 + Math.abs(n) * 0.05,
++        0.036,
++        0.115 - Math.abs(n) * 0.012,
++        n * 0.17,
++        strength * (0.55 + 0.45 * roll()),
++      );
++    /* Where the sole hardly touched, the road shows through. */
++    g.globalCompositeOperation = 'multiply';
++    for (let i = 0; i < 26; i += 1)
++      blotOut(
++        g,
++        0.3 + 0.4 * roll(),
++        0.42 + 0.42 * roll(),
++        0.02 + 0.045 * roll(),
++        0.35 + 0.4 * roll(),
++      );
++    g.globalCompositeOperation = 'source-over';
++    for (let i = 0; i < 4; i += 1)
++      blot(
++        0.1 + 0.8 * roll(),
++        0.1 + 0.8 * roll(),
++        0.012,
++        0.012 + 0.012 * roll(),
++        0,
++        strength * 0.8,
++      );
++  }
++  const made = new CanvasTexture(canvas);
++  made.anisotropy = 8;
++  return made;
++}
++
++function blotOut(g: CanvasRenderingContext2D, x: number, y: number, r: number, a: number): void {
++  const soft = g.createRadialGradient(
++    x * PRINT_PX,
++    y * PRINT_PX,
++    0,
++    x * PRINT_PX,
++    y * PRINT_PX,
++    r * PRINT_PX * 1.6,
++  );
++  const grey = Math.round(255 * (1 - a));
++  soft.addColorStop(0, `rgb(${String(grey)},${String(grey)},${String(grey)})`);
++  soft.addColorStop(1, 'rgb(255,255,255)');
++  g.fillStyle = soft;
++  g.fillRect(
++    (x - r * 1.6) * PRINT_PX,
++    (y - r * 1.6) * PRINT_PX,
++    r * 3.2 * PRINT_PX,
++    r * 3.2 * PRINT_PX,
+   );
+-  return new ShapeGeometry([pad, ...toes], 18).rotateX(-Math.PI / 2).scale(1.4, 1, 1.4);
+ }
+ 
+-const STRIDE = 0.26;
++const STRIDE = 0.27;
+ 
+-/** One line of them, left and right, smaller as the milk runs out. */
++/** One line of them, left and right, fainter as the milk runs out. */
+ export function pawPrints([dx, dz]: Reach): Group {
+   const long = Math.hypot(dx, dz);
+-  const shape = print();
+-  const wet = milk();
++  const roll = dice(23);
++  const shape = new PlaneGeometry(PRINT_M, PRINT_M).rotateX(-Math.PI / 2);
+   const group = new Group();
+   for (let i = 0; i * STRIDE < long; i += 1) {
+-    const mark = new Mesh(shape, wet);
+-    mark.scale.setScalar(1 - (0.25 * i * STRIDE) / long);
+-    const side = i % 2 === 0 ? 0.075 : -0.075;
++    const look = milk();
++    look.color.set('#d8d2ca');
++    look.alphaMap = wetPrint(roll, 0.46 - (0.32 * i * STRIDE) / long);
++    look.transparent = true;
++    look.depthWrite = false;
++    look.polygonOffset = true;
++    look.polygonOffsetFactor = -2;
++    const mark = new Mesh(shape, look);
++    const side = (i % 2 === 0 ? 0.07 : -0.07) + (roll() - 0.5) * 0.03;
++    const gone = i * STRIDE + (roll() - 0.5) * 0.05;
+     mark.position.set(
+-      (dx / long) * i * STRIDE - (dz / long) * side,
+-      LIFT + 0.001,
+-      (dz / long) * i * STRIDE + (dx / long) * side,
++      (dx / long) * gone - (dz / long) * side,
++      LIFT,
++      (dz / long) * gone + (dx / long) * side,
+     );
+     /* The toes point down -Z before the turn. */
+-    mark.rotation.y = Math.atan2(-dx, -dz);
++    mark.rotation.y = Math.atan2(-dx, -dz) + (roll() - 0.5) * 0.3;
+     group.add(mark);
+   }
+   return fresh(group);
+diff --git a/apps/client/src/stills/food/stillFood.ts b/apps/client/src/stills/food/stillFood.ts
+index cc99cf93f..e861d839e 100644
+--- a/apps/client/src/stills/food/stillFood.ts
++++ b/apps/client/src/stills/food/stillFood.ts
+@@ -1,8 +1,8 @@
+-import type { ObjectKind } from '@roomate/content';
++import type { HeldSolid, InPaw, ObjectKind } from '@roomate/content';
+ 
+ /** One food or thing placed in a still: on the floor, or held by a raccoon. */
+ export interface StillFood {
+-  /** A key of `FOOD_PROPS`, the website's own cereal `bowl`, or what became of it: `cereal-spill`, `bowl-dropped`, `paw-prints`. */
++  /** A key of `FOOD_PROPS`, the website's own cereal `bowl`, or what became of it: `cereal-spill`, `bowl-dropped`, `paw-prints`, or `cereal-mouthful`, which goes between the lips of whoever `held` names. */
+   readonly id: string;
+   /** Any of the game's own things in place of a food: a suitcase, a crate stack. */
+   readonly prop?: {
+@@ -13,6 +13,11 @@ export interface StillFood {
+   };
+   /** A spill or a line of prints: how far it runs from its spot, metres across and along. */
+   readonly to?: readonly [number, number];
++  /**
++   * Held properly in the one paw `paw` names: where it sits in the paw (its x
++   * measured from the palm's skin), and what his fingers close on.
++   */
++  readonly grip?: InPaw & { readonly solid: HeldSolid };
+   /** The version for hands across the room. */
+   readonly far?: boolean;
+   readonly x?: number;
+diff --git a/apps/client/src/stills/main.tsx b/apps/client/src/stills/main.tsx
+index 019fd0471..33b689dc9 100644
+--- a/apps/client/src/stills/main.tsx
++++ b/apps/client/src/stills/main.tsx
+@@ -1,19 +1,32 @@
+ /**
+  * The photographer's own sets at `/stills.html` (dev server only, never in
+  * a build): `?set=flat&hour=<h>[&fridge=1][&home=glasshouse]` is Flat 3B (or
+- * the glass house) as the game draws it, and `?set=studio` is a plain lit floor for cut-outs of the cast.
++ * the glass house) as the game draws it, `?set=studio` is a plain lit floor for
++ * cut-outs of the cast, and `?set=fridge` the light in a fridge for a paw reaching in,
++ * and `?set=rent` the kitchen on rent day.
+  */
+ 
+ import { createRoot } from 'react-dom/client';
+ import '../styles/fonts.css';
+ import '../styles/tokens.css';
+ import { FlatSet } from './FlatSet.tsx';
++import { FridgeSet } from './FridgeSet.tsx';
++import { RentSet } from './RentSet.tsx';
+ import { StudioSet } from './StudioSet.tsx';
+ 
+ const host = document.getElementById('root');
+ const query = new URLSearchParams(window.location.search);
+ if (host !== null) {
++  const set = query.get('set');
+   createRoot(host).render(
+-    query.get('set') === 'studio' ? <StudioSet query={query} /> : <FlatSet query={query} />,
++    set === 'studio' ? (
++      <StudioSet query={query} />
++    ) : set === 'fridge' ? (
++      <FridgeSet />
++    ) : set === 'rent' ? (
++      <RentSet query={query} />
++    ) : (
++      <FlatSet query={query} />
++    ),
+   );
+ }
+diff --git a/apps/client/src/stills/rentJar.ts b/apps/client/src/stills/rentJar.ts
+new file mode 100644
+index 000000000..2c79388f3
+--- /dev/null
++++ b/apps/client/src/stills/rentJar.ts
+@@ -0,0 +1,134 @@
++/** The rent jar for the website's rent day: glass, a paper label and one button. The game has no jar of its own. */
++
++import {
++  CanvasTexture,
++  CylinderGeometry,
++  DoubleSide,
++  FrontSide,
++  Group,
++  LatheGeometry,
++  Mesh,
++  MeshPhysicalMaterial,
++  MeshStandardMaterial,
++  SRGBColorSpace,
++  TorusGeometry,
++  Vector2,
++} from 'three';
++
++/** Metres, from the foot: a big pickle jar. */
++const [WIDE, TALL, NECK] = [0.062, 0.17, 0.049];
++const LABEL = { from: 0.052, tall: 0.054, half: 0.82 } as const;
++
++const OUTSIDE: readonly (readonly [number, number])[] = [
++  [0, 0.002],
++  [WIDE * 0.78, 0.001],
++  [WIDE * 0.93, 0.006],
++  [WIDE, 0.018],
++  [WIDE, 0.122],
++  [WIDE * 0.985, 0.132],
++  [WIDE * 0.92, 0.142],
++  [NECK * 1.02, 0.15],
++  [NECK, 0.155],
++  [NECK, TALL],
++];
++
++/** Glass seen edge on is nearly solid, and seen square on is nearly not there. */
++function glass(side: typeof FrontSide | typeof DoubleSide): MeshPhysicalMaterial {
++  const made = new MeshPhysicalMaterial({
++    color: '#e9f4ee',
++    roughness: 0.04,
++    clearcoat: 1,
++    transparent: true,
++    depthWrite: false,
++    side,
++  });
++  made.onBeforeCompile = (shader) => {
++    shader.fragmentShader = shader.fragmentShader.replace(
++      '#include <opaque_fragment>',
++      `float edge = pow( 1.0 - abs( dot( normalize( normal ), normalize( vViewPosition ) ) ), 2.2 );
++      float shine = dot( totalSpecular, vec3( 0.333 ) );
++      diffuseColor.a = clamp( 0.07 + edge * 0.62 + shine * 0.9, 0.0, 1.0 );
++      #include <opaque_fragment>`,
++    );
++  };
++  return made;
++}
++
++function label(): Mesh {
++  const canvas = document.createElement('canvas');
++  [canvas.width, canvas.height] = [1024, 540];
++  const g = canvas.getContext('2d');
++  if (g !== null) {
++    g.fillStyle = '#fff6df';
++    g.fillRect(0, 0, 1024, 540);
++    g.fillStyle = '#f0e2c0';
++    g.fillRect(0, 0, 1024, 26);
++    g.fillRect(0, 514, 1024, 26);
++    g.fillStyle = '#0d1730';
++    g.textAlign = 'center';
++    g.textBaseline = 'middle';
++    g.font = '850 300px "Mona Sans", sans-serif';
++    g.fillText('RENT', 512, 286, 900);
++  }
++  const map = new CanvasTexture(canvas);
++  map.colorSpace = SRGBColorSpace;
++  map.anisotropy = 8;
++  const { from, tall, half } = LABEL;
++  const paper = new Mesh(
++    new CylinderGeometry(WIDE + 0.0006, WIDE + 0.0006, tall, 48, 1, true, -half, half * 2),
++    new MeshStandardMaterial({ map, roughness: 0.9, side: DoubleSide }),
++  );
++  paper.position.y = from + tall / 2;
++  paper.renderOrder = 2;
++  paper.castShadow = true;
++  return paper;
++}
++
++/** A blue shirt button with its four holes, lying where it was dropped. */
++function button(): Group {
++  const made = new Group();
++  const plastic = new MeshStandardMaterial({ color: '#2f6bd8', roughness: 0.32 });
++  const hole = new MeshStandardMaterial({ color: '#12244c', roughness: 0.8 });
++  const rim = new Mesh(new TorusGeometry(0.0125, 0.0024, 12, 40), plastic);
++  rim.rotation.x = Math.PI / 2;
++  made.add(new Mesh(new CylinderGeometry(0.0125, 0.012, 0.003, 40), plastic), rim);
++  for (const [x, z] of [
++    [-1, -1],
++    [1, -1],
++    [-1, 1],
++    [1, 1],
++  ] as const) {
++    const eye = new Mesh(new CylinderGeometry(0.0021, 0.0021, 0.0036, 12), hole);
++    eye.position.set(x * 0.0036, 0, z * 0.0036);
++    made.add(eye);
++  }
++  made.position.set(0.012, 0.0075, 0.016);
++  made.rotation.set(0.34, 0.4, 0);
++  for (const one of made.children) if (one instanceof Mesh) one.castShadow = true;
++  return made;
++}
++
++export function rentJar(): Group {
++  const jar = new Group();
++  jar.name = 'rent-jar';
++  const outside = OUTSIDE.map(([x, y]) => new Vector2(x, y));
++  const far = new Mesh(new LatheGeometry(outside, 96), glass(DoubleSide));
++  far.renderOrder = 1;
++  const near = new Mesh(far.geometry, glass(FrontSide));
++  near.renderOrder = 3;
++  jar.add(far, near, label(), button());
++  /* The thick places: the rolled lip, the thread under it, the heel. */
++  for (const [y, radius, thick] of [
++    [TALL, NECK, 0.0032],
++    [0.161, NECK + 0.0008, 0.0014],
++    [0.005, WIDE * 0.88, 0.0022],
++  ] as const) {
++    const ring = new Mesh(new TorusGeometry(radius, thick, 16, 96), glass(FrontSide));
++    ring.rotation.x = Math.PI / 2;
++    ring.position.y = y;
++    ring.renderOrder = 4;
++    ring.castShadow = true;
++    jar.add(ring);
++  }
++  return jar;
++}
+diff --git a/apps/client/src/stills/stillStage.ts b/apps/client/src/stills/stillStage.ts
+index 050dc0f11..838744f83 100644
+--- a/apps/client/src/stills/stillStage.ts
++++ b/apps/client/src/stills/stillStage.ts
+@@ -9,6 +9,7 @@ import type { WorldStage } from '../perf/worldLoad.ts';
+ import type { StillFood } from './food/stillFood.ts';
+ import type {
+   AnimHint,
++  BikeStyleId,
+   CharacterClip,
+   CharacterId,
+   Expression,
+@@ -24,6 +25,43 @@ export interface StillLens {
+   readonly fov: number;
+ }
+ 
++/** Directions out to his own right, up, and ahead of him. */
++export interface ArmPose {
++  /** From the shoulder to the elbow, and from the elbow to the wrist. */
++  readonly elbow: Vec3;
++  readonly wrist: Vec3;
++  /** Which way the fingers run and the palm looks; without them the paw carries the forearm on. */
++  readonly fingers?: Vec3;
++  readonly palm?: Vec3;
++  /** How far the paw is closed, degrees: knuckles, fingers, the thumb folded over and swung. */
++  readonly close?: readonly [number, number, number, number];
++  /** How much of the paw's turn the upper arm and the forearm take, 0 to 1 each, so the wrist does not wring. */
++  readonly twist?: readonly [number, number];
++  /** Where the wrist is, in the set's own metres: the raccoon is moved until it is there. */
++  readonly at?: Vec3;
++  /** Only this arm is drawn, for a cut-out of a paw reaching in. */
++  readonly alone?: number;
++}
++
++/** A lamp far off, standing in for a low sun or a key light. */
++export interface StillLamp {
++  readonly from: Vec3;
++  readonly at: Vec3;
++  readonly power: number;
++  readonly color: string;
++  /** A spot that dies out this many metres off, so it lights the cast and not the city. */
++  readonly reach?: number;
++  /** A spot that throws no shadow, for one behind the cast. */
++  readonly soft?: boolean;
++}
++
++export interface StillSky {
++  /** Degrees above the horizon and the colour there, from 90 down to -90. */
++  readonly bands: readonly (readonly [number, string])[];
++  /** The colour of the haze. */
++  readonly air: string;
++}
++
+ export interface StillActor {
+   readonly id: CharacterId;
+   readonly x: number;
+@@ -37,8 +75,9 @@ export interface StillActor {
+   readonly action?: AnimHint | null;
+   readonly face?: Expression | null;
+   readonly look?: Vec3;
+-  /** What his right arm points at, held straight on top of the clip. */
+-  readonly point?: Vec3;
++  /** Arms the photographer poses, on top of the clip. */
++  readonly right?: ArmPose;
++  readonly left?: ArmPose;
+   readonly talk?: number;
+   /** Sat down: the height of the seat under him, metres. */
+   readonly seat?: number;
+@@ -71,8 +110,45 @@ export interface StillBank {
+   readonly slope?: number;
+   /** Below 1 the ends rise fast and then roll over, like a shoulder. Default 1. */
+   readonly round?: number;
+-  /** Where somebody walked, in the bank's own metres: along it, across it. */
+-  readonly prints?: readonly (readonly [number, number])[];
++  /** A thin patch with an uneven edge, in place of a ridge. */
++  readonly ragged?: boolean;
++  /** Snow trodden and in shade is greyer than a fresh heap. */
++  readonly color?: string;
++  /** Where somebody walked, in the bank's own metres: along it, across it, and for a bare paw which way it points, degrees. */
++  readonly prints?: readonly (readonly [number, number, number?])[];
++}
++
++/** Snow lying on the ledges between two corners of the street, x and z, and how deep it lies, metres. */
++export interface StillLedges {
++  readonly from: readonly [number, number];
++  readonly to: readonly [number, number];
++  readonly deep: number;
++}
++
++/** The street's own far lights, each as a share of itself. */
++export interface StillDim {
++  /** The rooms of the towers, never the shops at their feet. */
++  readonly rooms?: number;
++  /** The lit bands round the towers' tops. */
++  readonly crowns?: number;
++  /** The shop signs over the street. */
++  readonly signs?: number;
++  /** The lenses of the street lamps. */
++  readonly lenses?: number;
++  /** The puffs of steam and smoke. */
++  readonly smoke?: number;
++  readonly stars?: number;
++}
++
++/** A bicycle of the street's own, for one of the cast to be sat on. */
++export interface StillBike {
++  readonly x: number;
++  readonly y?: number;
++  readonly z: number;
++  /** Degrees, 0 is +Z. */
++  readonly facing: number;
++  readonly style?: BikeStyleId;
++  readonly colour: string;
+ }
+ 
+ export interface StillSpec {
+@@ -84,18 +160,25 @@ export interface StillSpec {
+   /** Names of parts of the page's scene to leave out: the traffic, the skyline. */
+   readonly without?: readonly string[];
+   /**
+-   * A lamp far off, standing in for a low sun: where it stands, what it falls
+-   * on, its strength and colour. Named in the first shot, or the whole street's
+-   * shaders are built again when it is lit.
++   * Lamps on the set. Named in the first shot, or the whole street's shaders
++   * are built again when one is lit.
+    */
+-  readonly sun?: {
+-    readonly from: Vec3;
+-    readonly at: Vec3;
+-    readonly power: number;
+-    readonly color: string;
+-  };
++  readonly lamps?: readonly StillLamp[];
++  /** A painted sky hung behind the set. */
++  readonly sky?: StillSky;
++  readonly ledges?: StillLedges;
++  readonly bikes?: readonly StillBike[];
++  readonly dim?: StillDim;
++  /** Drains that steam. */
++  readonly drains?: readonly Vec3[];
+   /** The photographer's light: how bright the sky is shown, how thick the air, how strong the bounce on the cast. */
+-  readonly light?: { readonly sky?: number; readonly haze?: number; readonly fill?: number };
++  readonly light?: {
++    readonly sky?: number;
++    readonly haze?: number;
++    readonly fill?: number;
++    /** Leaves the green of the traffic lights off the wet road. */
++    readonly noGreen?: boolean;
++  };
+   /** Under a sky rather than a room's lamps: softer reflections on the fur. */
+   readonly outdoor?: boolean;
+ }
+@@ -122,8 +205,8 @@ declare global {
+       tally: () => { readonly programs: number; readonly cast: number };
+       /** The page's own top-level parts, by name, with how much each draws. */
+       parts: () => string[];
+-      /** What a ray straight down from a point lands on: the floor's height. */
+-      floor: (x: number, y: number, z: number) => number | null;
++      /** What a ray straight down from a point goes through, raccoons apart: heights and names. */
++      floor: (x: number, y: number, z: number) => readonly string[];
+     };
+   }
+ }
+diff --git a/tools/stills/shoot.ts b/tools/stills/shoot.ts
+index 5c38680cb..bf0c73407 100644
+--- a/tools/stills/shoot.ts
++++ b/tools/stills/shoot.ts
+@@ -45,7 +45,7 @@ interface Plan {
+   readonly shots: readonly PlanShot[];
+   /** Print what is standing in the scene. */
+   readonly find?: boolean;
+-  /** Print the floor's height under these points. */
++  /** Print what lies under these points, the highest first. */
+   readonly floors?: readonly (readonly [number, number, number])[];
+   /** Pages with no still stage of their own: leave the camera alone. */
+   readonly own?: boolean;
+@@ -61,7 +61,7 @@ type Stage = typeof globalThis & {
+     /** Shader programs the renderer has built, and how many of the cast have arrived. */
+     tally: () => { readonly programs: number; readonly cast: number };
+     parts: () => string[];
+-    floor: (x: number, y: number, z: number) => number | null;
++    floor: (x: number, y: number, z: number) => readonly string[];
+   };
+ };
+ 

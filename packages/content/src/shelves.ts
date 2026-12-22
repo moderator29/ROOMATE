@@ -3,8 +3,10 @@
  *
  * Only things with real art are here (`hasArt`), so the shelf is short and
  * every card on it is a true picture. A shelf with nothing on it is not
- * returned, so a tab never opens onto an empty room. When a registry gains
- * models (food, clothes) those things appear without this file changing.
+ * returned, so a tab never opens onto an empty room, and a thin one is
+ * folded into its neighbour (`foldThin`) rather than standing as a tab with
+ * one plant behind it. When a registry gains models those things appear, and
+ * a shelf that fills up stands on its own again, without this file changing.
  */
 
 import { hasArt, onSale } from './art.js';
@@ -79,6 +81,37 @@ const SHELF_LINE: Readonly<Record<ShelfId, string>> = {
   kit: 'Tools. They make the chores hurt less.',
 };
 
+/** Fewer things than this is a thin shelf: two rows of a phone's grid is the least worth a tab. */
+export const SHELF_FOLDS_UNDER = 4;
+
+/**
+ * Where a thin shelf's things go, in the order they are folded. Food and
+ * clothes never fold: nobody looks for a jacket among the sofas.
+ */
+const FOLDS_INTO: readonly (readonly [ShelfId, ShelfId])[] = [
+  ['plants', 'home'],
+  ['kit', 'home'],
+  ['home', 'furniture'],
+];
+
+/** The furniture shelf once it holds more than furniture. */
+const FLAT_LABEL = 'For the flat';
+const FLAT_LINE = 'Somewhere to sit, and something alive to look at.';
+
+/** Fold every thin shelf into its neighbour. Nothing is lost, only moved. */
+export function foldThin<T>(
+  shelves: ReadonlyMap<ShelfId, readonly T[]>,
+): ReadonlyMap<ShelfId, readonly T[]> {
+  const folded = new Map(shelves);
+  for (const [from, into] of FOLDS_INTO) {
+    const things = folded.get(from) ?? [];
+    if (things.length === 0 || things.length >= SHELF_FOLDS_UNDER) continue;
+    folded.delete(from);
+    folded.set(into, [...(folded.get(into) ?? []), ...things]);
+  }
+  return folded;
+}
+
 /** What the shop says when every shelf is showing. */
 export const SHOP_LINE = 'Real things for a real flat. Rent not included.';
 
@@ -98,14 +131,18 @@ export function shopShelves(characterId?: string): readonly Shelf[] {
     if (item === undefined) continue;
     shelves.set(shelf, [...(shelves.get(shelf) ?? []), item]);
   }
+  const folded = foldThin(shelves);
+  /* Only a fold changes what is on the furniture shelf, so only then is it renamed. */
+  const mixed = folded.get('furniture')?.length !== shelves.get('furniture')?.length;
   return (Object.keys(SHELF_LABEL) as ShelfId[]).flatMap((id) => {
-    const items = shelves.get(id);
+    const items = folded.get(id);
     if (items === undefined) return [];
+    const flat = id === 'furniture' && mixed;
     return [
       {
         id,
-        label: SHELF_LABEL[id],
-        line: SHELF_LINE[id],
+        label: flat ? FLAT_LABEL : SHELF_LABEL[id],
+        line: flat ? FLAT_LINE : SHELF_LINE[id],
         /* Food is shelved best first: what fills most, then what costs least. */
         items: [...items].sort(
           (a, b) =>

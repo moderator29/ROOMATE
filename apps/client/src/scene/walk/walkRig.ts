@@ -115,6 +115,12 @@ const RAD = Math.PI / 180;
  * over whichever foot is taking the weight. Null before he has a rig to walk
  * with.
  */
+/** A weight put down: 0 as a foot lands, 1 soon after it, gone before the next. */
+function thudAt(steps: number): number {
+  const since = (steps - Math.floor(steps)) / GAIT_FEEL.thudPeak;
+  return since * Math.exp(1 - since);
+}
+
 export function carriageFor(
   manner: GaitManner,
   rig: WalkRig | null,
@@ -137,6 +143,8 @@ export function carriageFor(
     /* Most half way between the walk and the run, where the blend is a trot. */
     elbow: GAIT_FEEL.trotElbow * 4 * rig.gait.stroll * (1 - rig.gait.stroll),
     chest: manner.chest * RAD,
+    arms: manner.arms * RAD,
+    thud: manner.thud * thudAt(rig.gait.phase * 2),
     /* Twice a stride, once for each foot, and a beat after it. */
     bob:
       Math.sin((rig.gait.phase - GAIT_FEEL.headLate) * Math.PI * 4) *

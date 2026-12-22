@@ -617,6 +617,7 @@ function GlbRig({
             speed,
             phase: walkRig.current?.gait.phase ?? 0,
             pricks: motion.current.prick ?? 0,
+            belly: GAIT_MANNER[characterId].belly,
           },
         );
         fur.current.roomateFurTuck.value = Math.max(

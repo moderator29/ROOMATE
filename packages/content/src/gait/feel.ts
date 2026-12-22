@@ -77,6 +77,8 @@ export const GAIT_FEEL = {
   /** The head dips with each step, radians, this share of a stride after the foot lands. */
   headBob: 0.055,
   headLate: 0.09,
+  /** How far into a step a heavy landing is deepest, as a share of the step (`GaitManner.thud`). */
+  thudPeak: 0.16,
   /**
    * Up and down a kerb. The body starts to rise `leadSeconds` before he is
    * over it and gets there on a spring of `rate`; each foot stands on its own

@@ -43,6 +43,10 @@ export interface FurUniforms {
   /** Where the folded tail's root goes, off its own hinge, in the mesh's units. */
   readonly roomateFurTuckTo: { value: Vector3 };
   readonly roomateFurEarL: { value: number };
+  /** Where his belly is, how far round it reaches, and where it has swung to: the mesh's units. */
+  readonly roomateBellyAt: { value: Vector3 };
+  readonly roomateBellyReach: { value: Vector3 };
+  readonly roomateBellyBy: { value: Vector3 };
   readonly roomateFurEarR: { value: number };
   readonly roomateFurPivot: { value: Vector3 };
   readonly roomateFurEarY: { value: number };
@@ -61,10 +65,17 @@ uniform float roomateFurEarR;
 uniform vec3 roomateFurPivot;
 uniform float roomateFurEarY;
 uniform float roomateFurEarX;
+uniform vec3 roomateBellyAt;
+uniform vec3 roomateBellyReach;
+uniform vec3 roomateBellyBy;
 `;
 
 const VERTEX_BODY = /* glsl */ `
 {
+  /* The belly: most at its middle, none at its edge, so nothing creases. */
+  vec3 fromBelly = (position - roomateBellyAt) / roomateBellyReach;
+  float belly = max(0.0, 1.0 - dot(fromBelly, fromBelly));
+  transformed += roomateBellyBy * belly * belly;
   float tailW = ${ATTRIBUTE}.x;
   if (tailW > 0.001) {
     vec3 fromRoot = transformed - roomateFurPivot;
@@ -106,6 +117,8 @@ export interface FurShape {
   readonly earY: number;
   readonly earX: number;
   readonly hasEars: boolean;
+  /** Metres of the mesh's own, sole to crown. */
+  readonly height: number;
 }
 
 /**
@@ -181,6 +194,7 @@ export function markFur(geometry: BufferGeometry, hips: Vector3, head: Vector3 |
     earY,
     earX: headX,
     hasEars: ears > 0,
+    height,
   };
 }
 
@@ -221,7 +235,15 @@ export function installFur(root: Object3D): FurUniforms | null {
     if (hips === null) return;
     const shape = markFur(child.geometry, hips, bindPlace(child, /Head$/));
     if (shape.pivot === null && !shape.hasEars) return;
+    const [up, out] = FUR_LIFE.belly.at;
     const made: FurUniforms = {
+      roomateBellyAt: {
+        value: new Vector3(hips.x, hips.y + up * shape.height, hips.z + out * shape.height),
+      },
+      roomateBellyReach: {
+        value: new Vector3(...FUR_LIFE.belly.reach).multiplyScalar(shape.height),
+      },
+      roomateBellyBy: { value: new Vector3() },
       roomateFurTail: { value: 0 },
       roomateFurTip: { value: 0 },
       roomateFurLift: { value: 0 },
@@ -314,6 +336,8 @@ export interface FurBody {
   readonly phase: number;
   /** Counts things noticed: each rise twitches both ears at once. */
   readonly pricks: number;
+  /** How big his belly is (`GaitManner.belly`). */
+  readonly belly: number;
 }
 
 /** Times the tail's sway and flicks and the ears' twitches for one body. */
@@ -330,6 +354,11 @@ export class FurDriver {
   private readonly root = { at: 0, speed: 0 };
   private readonly tip = { at: 0, speed: 0 };
   private readonly rise = { at: 0, speed: 0 };
+  private readonly belly = [
+    { at: 0, speed: 0 },
+    { at: 0, speed: 0 },
+    { at: 0, speed: 0 },
+  ] as const;
   private lastSpeed = 0;
 
   constructor(seed: number) {
@@ -379,6 +408,11 @@ export class FurDriver {
     uniforms.roomateFurTip.value = this.tip.at - this.root.at;
     uniforms.roomateFurLift.value =
       f.lift * (0.4 + 0.6 * flickShape) + f.walkLift * (1 - still) + this.rise.at;
+    const tall = uniforms.roomateBellyReach.value.y / f.belly.reach[1];
+    const [across, up, out] = this.belly;
+    uniforms.roomateBellyBy.value
+      .set(across.at, up.at, out.at)
+      .multiplyScalar(tall * (body?.belly ?? 0));
     if (body !== null && body.pricks > this.pricks) this.twitch.fill(1);
     this.pricks = body?.pricks ?? this.pricks;
     for (const side of [0, 1] as const) {
@@ -419,6 +453,18 @@ export class FurDriver {
       spring(this.root, turn + swing, f.rate, f.damping, dt);
       spring(this.tip, this.root.at * f.tipReach, f.tipRate, f.tipDamping, dt);
       spring(this.rise, lift, f.rate, f.damping, dt);
+    }
+    if ((body?.belly ?? 0) <= 0) return;
+    /* The belly goes where his hips went, a beat after them; stopped, it arrives after he has. */
+    const b = FUR_LIFE.belly;
+    const [across, up, out] = this.belly;
+    const side = -Math.sin(step - b.late * Math.PI * 2) * b.across * moving;
+    const fall = -Math.cos(step * 2) * b.drop * moving;
+    const on = Math.min(b.most, Math.max(-b.most, -push * b.perPush));
+    for (let i = 0; i < steps; i += 1) {
+      spring(across, side, b.rate, b.damping, dt);
+      spring(up, fall, b.rate, b.damping, dt);
+      spring(out, on, b.rate, b.damping, dt);
     }
   }
 }

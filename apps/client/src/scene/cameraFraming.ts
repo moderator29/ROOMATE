@@ -63,12 +63,15 @@ export function indoorLens(aspect: number): {
   readonly pitch: number;
   readonly fov: number;
   readonly aimHeight: number;
+  /** Metres the aim stands to the side of him, toward the action keys. */
+  readonly sideShift: number;
 } {
-  const { upright, pitch, fov, aimHeight } = CAMERA_INDOOR;
+  const { upright, pitch, fov, aimHeight, sideShift } = CAMERA_INDOOR;
   return {
     pitch: shaped(upright.pitch, pitch, aspect),
     fov: shaped(upright.fov, fov, aspect),
     aimHeight: shaped(upright.aimHeight, aimHeight, aspect),
+    sideShift: shaped(upright.sideShift, sideShift, aspect),
   };
 }
 

@@ -55,6 +55,7 @@ import { orbitReturn } from '../input/orbitGesture.ts';
 import { indoorArm } from './camera/indoorArm.ts';
 import { wallFadeUniforms } from './camera/wallFade.ts';
 import { keepForeground, stepForegroundFade } from './camera/foregroundFade.ts';
+import { rememberedZoom, rememberZoom } from './camera/zoomMemory.ts';
 import { clampPosition, restAt } from '../input/zoomGesture.ts';
 import { useGameStore } from '../game/store.ts';
 import { debugEnabled, perfStats } from '../perf/stats.ts';
@@ -253,6 +254,7 @@ export function CameraRig({
    * screen with the street and the buildings above. BUILD-FLOW ruling 3.
    */
   const outdoors = !indoors && !manual;
+  const zoomPlace = indoors ? 'indoors' : 'outdoors';
 
   /**
    * The ceiling the player's pinch is held under: the lower of what the world
@@ -325,6 +327,8 @@ export function CameraRig({
    * reload, no cut, which is what the founder asked for on 2026-12-08.
    */
   const viewId = useProfile((s) => s.settings.cameraView);
+  /* Which thumb steers: the action keys stand on the other side. */
+  const stickSide = useProfile((s) => s.settings.stickSide);
   const view = CAMERA_VIEWS[viewId];
   // One re-render when a chore starts and one when it ends, not one a tick.
   const interacting = useGameStore((s) => s.action !== null);
@@ -344,9 +348,12 @@ export function CameraRig({
     // A caller naming close or wide is commanding a stop: the player's own
     // position follows it, and they can pinch away from it afterwards.
     if (lastZoom.current !== zoom) {
+      /* On arrival his own zoom wins over the place's default (`zoomMemory.ts`). */
+      const own = lastZoom.current === null && !manual ? rememberedZoom(zoomPlace) : null;
       lastZoom.current = zoom;
-      gesture.current.position = restFor(ZOOM_LEVEL[zoom], outdoors);
+      gesture.current.position = own ?? restFor(ZOOM_LEVEL[zoom], outdoors);
       gesture.current.movedAt = 0;
+      if (own !== null) easedPosition.current = clampPosition(own, ceiling.current);
     }
 
     // Picking a view in Settings is the same kind of command: it moves the
@@ -367,6 +374,7 @@ export function CameraRig({
     let lowShare = 0;
     let fov: number = CAMERA.fov;
     let aimLift = 0;
+    let sideShift = 0;
     if (manual) {
       const wanted = distance ?? distanceForAspect(aspect, CAMERA_ZOOM[zoom]);
       if (easedDistance.current === null) easedDistance.current = wanted;
@@ -400,11 +408,14 @@ export function CameraRig({
       if (resting && Math.abs(easedPosition.current - wantedPosition) < 0.005) {
         easedPosition.current = wantedPosition;
         held.position = wantedPosition;
+        /* What he chose and has come to rest at is his: kept for the next room and the next visit. */
+        if (held.movedAt > 0) rememberZoom(zoomPlace, wantedPosition);
       }
 
       const high = { ...framingAt(easedPosition.current, aspect), fov: CAMERA.fov, aimLift: 0 };
       lowShare = outdoors ? 0 : lowCameraShare(easedPosition.current);
       const low = indoorLens(aspect);
+      sideShift = low.sideShift;
       const framing = outdoors
         ? streetFramingAt(easedPosition.current, aspect)
         : lowShare <= 0
@@ -513,8 +524,19 @@ export function CameraRig({
     // Frame-rate independent easing: the same smoothing time whether the
     // phone is managing 30 fps or 60.
     const ease = 1 - Math.exp((-delta * 1000) / CAMERA.smoothingMs);
-    if (shot?.at === undefined) wantedPoint.current.set(t[0], t[1] + aimLift, t[2]);
-    else wantedPoint.current.set(shot.at.x, shot.at.y, shot.at.z);
+    if (shot?.at === undefined) {
+      /*
+       * Upright he stands a little toward the stick's side, so the action
+       * keys' column is clear of him: the aim is to his side, toward them.
+       */
+      const bearing = (easedYaw.current * Math.PI) / 180;
+      const aside = sideShift * lowShare * (stickSide === 'right' ? -1 : 1);
+      wantedPoint.current.set(
+        t[0] + Math.cos(bearing) * aside,
+        t[1] + aimLift,
+        t[2] - Math.sin(bearing) * aside,
+      );
+    } else wantedPoint.current.set(shot.at.x, shot.at.y, shot.at.z);
     const room =
       rooms !== undefined && indoors && !manual && shot?.at === undefined && lowShare < 1
         ? roomBoundsAt(rooms, t[0], t[2])

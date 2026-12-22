@@ -642,7 +642,13 @@ export const CAMERA_INDOOR = {
    * degrees lets the same arm run to nearly 4 m under the same ceiling, so
    * he is about a fifth of the screen with the room and its far wall ahead.
    */
-  upright: { pitch: 20, fov: 70, aimHeight: 1.15 },
+  upright: { pitch: 20, fov: 70, aimHeight: 1.15, sideShift: 0.3 },
+  /**
+   * How far the aim stands to the side of him, in metres, toward the action
+   * keys, so he stands a little toward the stick's side and the gold key's
+   * column is clear of him. None on a wide screen, where there is room.
+   */
+  sideShift: 0,
   /** The arm's length at the room stop and at the close stop, in metres, before the ceiling limits it. */
   roomArm: 4.2,
   closeArm: 2.6,
@@ -780,4 +786,9 @@ export const CAMERA_FOREGROUND = {
   nearSoft: 0.5,
   /** How long a piece takes to go and come back, in milliseconds. Nothing pops. */
   easeMs: 220,
+} as const;
+
+/** Where the player's own zoom is kept between rooms and sessions (`scene/camera/zoomMemory.ts`). */
+export const CAMERA_MEMORY = {
+  storageKey: 'roomate.camera.v1',
 } as const;

@@ -52,9 +52,15 @@ export function wakeDay(): void {
 function write(): void {
   sinceSave = 0;
   const { clock, household, needs } = useGameStore.getState();
-  /* The flat's comedy memory rides in the same save, and stays in it. */
-  const comedy = useComedy.getState().soloFlat ?? readFlatSave()?.comedy;
-  writeFlatSave({ clock, household, needs, ...(comedy === undefined ? {} : { comedy }) });
+  /* Whatever else the flat keeps in the same save (his hellos, its comedy) stays in it. */
+  const comedy = useComedy.getState().soloFlat;
+  writeFlatSave({
+    ...readFlatSave(),
+    clock,
+    household,
+    needs,
+    ...(comedy === null ? {} : { comedy }),
+  });
 }
 
 /** Spends sim minutes on the day: his needs, the flat's dirt and rent, and the hour. */

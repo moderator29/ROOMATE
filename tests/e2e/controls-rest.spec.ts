@@ -137,7 +137,7 @@ async function openFlat(page: Page): Promise<string[]> {
 
 test('the raccoon rests unless the player moves him', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'phone-upright', 'One size is enough for a rule test.');
-  test.setTimeout(900_000);
+  test.setTimeout(400_000);
   const errors = await openFlat(page);
 
   const zone = await stickZone(page);
@@ -183,6 +183,18 @@ test('the raccoon rests unless the player moves him', async ({ page }, testInfo)
     await page.waitForTimeout(MOMENT_MS);
   });
 
+  expect(errors, errors.join('\n')).toEqual([]);
+});
+
+test('the raccoon stops when the game is covered or left', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'phone-upright', 'One size is enough for a rule test.');
+  test.setTimeout(400_000);
+  const errors = await openFlat(page);
+
+  const zone = await stickZone(page);
+  const cx = zone.x + zone.width / 2;
+  const cy = zone.y + zone.height / 2;
+
   await test.step('9. the window losing focus with the stick held stops him', async () => {
     await page.mouse.move(cx, cy);
     await page.mouse.down();
@@ -226,6 +238,18 @@ test('the raccoon rests unless the player moves him', async ({ page }, testInfo)
     await expect(page.getByTestId('phone')).toBeHidden();
     expect.soft(await drift(page), 'after the sheet closes').toBeLessThan(STILL_M);
   });
+
+  expect(errors, errors.join('\n')).toEqual([]);
+});
+
+test('the raccoon stops for a swallowed key and a turned phone', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'phone-upright', 'One size is enough for a rule test.');
+  test.setTimeout(400_000);
+  const errors = await openFlat(page);
+
+  const zone = await stickZone(page);
+  const cx = zone.x + zone.width / 2;
+  const cy = zone.y + zone.height / 2;
 
   await test.step('a key whose release the browser swallowed does not walk him for ever', async () => {
     /* Holding the command key, the system eats the key-up of any other key. */

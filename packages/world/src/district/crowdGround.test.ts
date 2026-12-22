@@ -13,7 +13,6 @@ import {
   MARKET_ROW,
   MARKET_ROW_MARKET,
   MARKET_STALL,
-  SHOP_COUNTER,
   VENUES,
   VENUE_STOP_KIND,
   interiorAt,
@@ -29,7 +28,7 @@ import {
 } from '@roomate/sim';
 import { generateDistrict } from './generate.js';
 import { facingRadians } from './kit.js';
-import { crowdGroundFor } from './crowdGround.js';
+import { STREET_COUNTER, crowdGroundFor } from './crowdGround.js';
 import { districtSurfaceAt } from './surface.js';
 
 const layout = generateDistrict(MARKET_ROW);
@@ -128,9 +127,9 @@ describe('the crowd ground', () => {
       const inside = (at: { readonly x: number; readonly z: number }): boolean => {
         const [dx, dz] = [at.x - entrance.x, at.z - entrance.z];
         const along = Math.abs(dx * cos - dz * sin);
-        const through = Math.abs(dx * sin + dz * cos - SHOP_COUNTER.outM);
-        const room = SHOP_COUNTER.clearM - 0.01;
-        return along < SHOP_COUNTER.width / 2 + room && through < SHOP_COUNTER.depth / 2 + room;
+        const through = Math.abs(dx * sin + dz * cos - STREET_COUNTER.counter);
+        const room = STREET_COUNTER.clear - 0.01;
+        return along < STREET_COUNTER.width / 2 + room && through < STREET_COUNTER.depth / 2 + room;
       };
       const shop = station(`door-${id}`);
       const keeper = shop?.keeper;
@@ -148,8 +147,8 @@ describe('the crowd ground', () => {
       /* Nor does anybody walk through it: the crowd is pushed out, and no route aims in. */
       const middle = outOfBlocks(
         ground.blocks,
-        entrance.x + sin * SHOP_COUNTER.outM,
-        entrance.z + cos * SHOP_COUNTER.outM,
+        entrance.x + sin * STREET_COUNTER.counter,
+        entrance.z + cos * STREET_COUNTER.counter,
       );
       expect(inside(middle), `${id}: a passer-by`).toBe(false);
       for (const way of ground.ways)

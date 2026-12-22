@@ -223,15 +223,16 @@ const GLOW_THICKNESS = 0.06;
  * shortest person this city generates stands with their hip at **0.36 m**
  * — *below the seat*. Nobody on this street could sit on it. Against a
  * 1.70 m adult a real bench seat is 0.45 m, which is 26%, and a real bench
- * is 1.8 m wide, which is 1.06 times their height. The same two ratios
- * against 1.31 m are the numbers here, and `streetProps.test.ts` holds
- * them to the cast rather than to my eye.
+ * is 1.8 m wide, which is 1.06 times their height. The numbers here are the
+ * raccoon cut (`docs/DECISIONS.md`, 22 December), and `streetProps.test.ts`
+ * holds them to it as the bench is drawn.
  */
 export const BENCH = {
-  width: 1.4,
-  depth: 0.46,
-  /** The surface somebody sits on, not the middle of the slab. */
-  seatY: 0.34,
+  /** Two sitters at 0.75 m each. */
+  width: 1.5,
+  depth: 0.4,
+  /** The surface somebody sits on, not the middle of the slab: the raccoon cut, 0.30 m. */
+  seatY: 0.3,
   /** The slab itself, and how far the back stands above the seat. */
   slab: 0.1,
   backY: 0.2,
@@ -1020,7 +1021,9 @@ export function dressingParts(
   tier: LodTier,
   metal: string,
 ): readonly KitInstance[] {
-  return onRuler(item, builtDressing(item, tier, metal));
+  const parts = builtDressing(item, tier, metal);
+  /* A bench is written in the sitter's own metres (`BENCH`): scaled again it stood 7 cm over them. */
+  return item.kind === 'bench' ? parts : onRuler(item, parts);
 }
 
 /** One painted ladder across one carriageway, a stride back from a junction. */

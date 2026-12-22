@@ -37,6 +37,8 @@ export interface CrowdStation {
   readonly z: number;
   /** Which way they face when they stand here. Radians, 0 is +Z. */
   readonly facing: number;
+  /** Which way its queue stretches, radians: behind whoever is served, unless it is said here. */
+  readonly line?: number;
   /** Which ring this station hangs off, and the point on it nearest the door. */
   readonly way: number;
   readonly at: number;

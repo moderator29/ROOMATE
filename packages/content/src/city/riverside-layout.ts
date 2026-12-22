@@ -222,24 +222,33 @@ export const RING_ROAD = {
 } as const;
 
 /**
- * The river, west to east, as its centre line in city metres. It runs north
- * of the Old Lanes and The Green, past the harbour, then turns south to the
- * quay along Tower Quay's north edge and away east. The Tailway's landings
- * (`rail/network.ts`) sit on its banks.
+ * The river, west to east, as its centre line in city metres. It runs under
+ * The Green and the Old Lanes to the harbour, turns up between the Ring Road
+ * and Tower Quay, bends round the quay's north side, where it is at its widest
+ * and a player can stand at the rail (`QUAY_PLAN.river`), and leaves to the
+ * north-east, clear of the airport. Until 22 December it passed south of
+ * Tower Quay, where nobody could have seen it from the quay: built ground wins.
  */
 export const RIVER = {
   widthM: 46,
   course: [
-    { x: -1800, z: 440 },
-    { x: -390, z: 400 },
-    { x: -40, z: 425 },
-    { x: 250, z: 440 },
-    { x: 420, z: 400 },
-    { x: 560, z: 230 },
-    { x: 620, z: 180 },
-    { x: 1000, z: 150 },
-    { x: 1800, z: 120 },
-  ],
+    { x: -1800, z: 450 },
+    { x: -800, z: 468 },
+    { x: -390, z: 412 },
+    { x: -40, z: 452 },
+    { x: 230, z: 452 },
+    { x: 362, z: 408, widthM: 74 },
+    { x: 338, z: 300 },
+    { x: 282, z: 196, widthM: 42 },
+    { x: 268, z: 78, widthM: 40 },
+    { x: 296, z: -8, widthM: 56 },
+    { x: 380, z: -29, widthM: 78 },
+    { x: 610, z: -29, widthM: 78 },
+    { x: 760, z: -84, widthM: 58 },
+    { x: 880, z: -250 },
+    { x: 1010, z: -430 },
+    { x: 1800, z: -620 },
+  ] as readonly { readonly x: number; readonly z: number; readonly widthM?: number }[],
 } as const;
 
 /** Riverside Central, the hall every line meets at, in city metres. */

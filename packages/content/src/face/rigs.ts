@@ -150,8 +150,7 @@ export const FACE_RIGS: Partial<Readonly<Record<CharacterId, FaceRig>>> = {
   cryptodegen: {
     eye: { x: 0.15, y: 0.635, rx: 0.05, ry: 0.045, style: 'hidden', iris: 0x3a2418, lid: 0x272224 },
     lens: { x: 0.16, y: 0.635, rx: 0.14, ry: 0.065, colour: 0x272224 },
-    /* Across the pale patch over the frame, where near-black shows: his mouth cannot change. */
-    brow: { x: 0.15, y: 0.735, colour: 0x151316 },
+    brow: { x: 0.15, y: 0.745, colour: 0x383539 },
     nose: { y: 0.576, rx: 0.048, ry: 0.026 },
     mouth: { y: 0.47, halfWidth: 0.11, muzzle: 0xd8cfd1, sculpted: true },
     neutral: { mouthCurve: 0.95, mouthOpen: 0.75, teeth: 1, mouthWidth: 1.05 },

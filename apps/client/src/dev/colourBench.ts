@@ -102,8 +102,6 @@ const TALK_BEAT = 8;
 export interface Wearing {
   readonly expression: Expression;
   readonly talking: boolean;
-  /** Radians he is turned from the lens, for what only shows from the side. */
-  readonly turned?: number;
 }
 
 /** One raccoon at one stage, as a data URL; `head` fills the picture with his head. */
@@ -149,7 +147,6 @@ export async function draw(
   gl.toneMapping = stage === 'flat' && agx ? AgXToneMapping : NoToneMapping;
   gl.toneMappingExposure = stage === 'flat' ? LIGHTING.exposure : 1;
 
-  body.rotation.y = wearing.turned ?? 0;
   body.updateMatrixWorld(true);
   const box = new Box3();
   body.traverse((node) => {

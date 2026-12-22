@@ -10,16 +10,19 @@ import { Color, DoubleSide, MeshStandardMaterial } from 'three';
 import { FRONTAGE_AREAS, KERB_SNOW } from '@roomate/content';
 import type { DistrictLayout } from '@roomate/world';
 import { districtRoads } from '../road/districtRoads.ts';
+import { kerbGaps } from './kerbGaps.ts';
 import { bankStretches, kerbBankGeometry } from './kerbSnow.ts';
 import { addSnowGrain } from './snowGrain.ts';
 import { tileGeometry } from '../../perf/tileGeometry.ts';
 import { TileBatch } from '../../render/TileBatch.tsx';
+import { LevelTileBatch } from '../../render/LevelTileBatch.tsx';
+import { pairTiles } from '../../render/levelTiles.ts';
 
 /** How far past a film area the banks carry on, metres, so a shot's edge is not a cliff. */
 const MARGIN = 24;
 
 /** The banks run the length of the district and a phone sees one street of it. */
-const BANK_TILE_M = 32;
+const BANK_TILE_M = 12;
 
 function inFilmStreets(x: number, z: number): boolean {
   return FRONTAGE_AREAS.some(
@@ -31,7 +34,10 @@ function inFilmStreets(x: number, z: number): boolean {
 export function KerbSnow({ layout }: { readonly layout: DistrictLayout }): React.JSX.Element {
   const { banks, snow, slush, wet } = useMemo(() => {
     const roads = districtRoads(layout);
-    const shapes = kerbBankGeometry(roads, bankStretches(roads, inFilmStreets));
+    const stretches = bankStretches(roads, inFilmStreets, kerbGaps(layout));
+    const shapes = kerbBankGeometry(roads, stretches);
+    const plain = kerbBankGeometry(roads, stretches, true);
+    plain.slush.dispose();
     const snow = new MeshStandardMaterial({
       vertexColors: true,
       roughness: 0.9,
@@ -56,12 +62,16 @@ export function KerbSnow({ layout }: { readonly layout: DistrictLayout }): React
       polygonOffsetUnits: -2,
     });
     wet.userData.roomateSnow = true;
-    const banks = tileGeometry(shapes.bank, BANK_TILE_M);
+    const banks = pairTiles(
+      tileGeometry(shapes.bank, BANK_TILE_M),
+      tileGeometry(plain.bank, BANK_TILE_M),
+    );
     return { banks, snow, slush: tileGeometry(shapes.slush, BANK_TILE_M), wet };
   }, [layout]);
   useEffect(
     () => () => {
-      for (const tile of [...banks, ...slush]) tile.dispose();
+      for (const tile of [...banks.flatMap(({ near, far }) => [near, far]), ...slush])
+        tile.dispose();
       snow.dispose();
       wet.dispose();
     },
@@ -69,7 +79,7 @@ export function KerbSnow({ layout }: { readonly layout: DistrictLayout }): React
   );
   return (
     <>
-      <TileBatch tiles={banks} material={snow} castShadow receiveShadow />
+      <LevelTileBatch tiles={banks} material={snow} castShadow receiveShadow />
       <TileBatch tiles={slush} material={wet} castShadow={false} receiveShadow renderOrder={1} />
     </>
   );

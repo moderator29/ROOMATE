@@ -313,7 +313,13 @@ export function CoastSet(): React.JSX.Element {
 
   return (
     <FilmStage shots={SHOTS} tone="agx" exposure={1.0} far={2400}>
-      <Scene minuteOfDay={startMinute} frozen={false} viewer={viewer} raccoon={null} />
+      <Scene
+        minuteOfDay={startMinute}
+        lightAt={startMinute / 60}
+        frozen={false}
+        viewer={viewer}
+        raccoon={null}
+      />
       <Towel x={SPOT.billpayer.x - 0.2} z={-33.6} colour="#2f8f9c" turn={0.2} />
       <Towel x={SPOT.gymbro.x - 0.3} z={-34.4} colour="#e0533f" turn={0.5} />
       <Towel x={SPOT.towelFl.x} z={SPOT.towelFl.z - 0.9} colour="#f5b427" turn={-0.1} />

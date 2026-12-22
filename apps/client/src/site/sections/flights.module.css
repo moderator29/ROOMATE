@@ -1,0 +1,117 @@
+/* The flights of the stairwell: concrete with a lit nosing, and a rail as thick as an arm. */
+
+.flight {
+  position: relative;
+  display: block;
+  grid-column: 1 / -1;
+  width: calc(100% + var(--site-gutter) * 2);
+  height: 78px;
+  margin: 0 calc(var(--site-gutter) * -1);
+  background: linear-gradient(
+    color-mix(in srgb, var(--site-night-0) 70%, transparent),
+    transparent
+  );
+}
+
+/* Whoever sits on it is for a desk (`StairLife.tsx`). */
+.flight > :not(.stairs) {
+  display: none;
+}
+
+.stairs {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* The next one goes back the other way. */
+:nth-child(even) > .flight .stairs {
+  transform: scaleX(-1);
+}
+
+:last-child > .flight {
+  display: none;
+}
+
+.mass {
+  fill: var(--site-ink-soft);
+}
+
+.tread,
+.riser,
+.posts,
+.rail,
+.newel,
+.railLit {
+  fill: none;
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
+}
+
+.tread {
+  stroke: var(--site-text-soft);
+}
+
+.riser {
+  stroke: color-mix(in srgb, var(--site-night-1) 60%, var(--site-ink-soft));
+}
+
+.posts {
+  stroke: var(--site-night-0);
+}
+
+.rail,
+.newel {
+  stroke: color-mix(in srgb, var(--site-dusk-shade) 62%, var(--site-ink-warm));
+  stroke-linecap: round;
+  stroke-width: 9;
+}
+
+.railLit {
+  stroke: color-mix(in srgb, var(--site-dusk) 80%, var(--site-plaster));
+  stroke-linecap: round;
+  stroke-width: 2;
+  opacity: 0.7;
+}
+
+/* A desk: it comes down through the whole of the storey below. */
+@media (min-width: 1000px) and (min-aspect-ratio: 1/1) {
+  .flight {
+    position: absolute;
+    z-index: 1;
+    top: 100%;
+    left: 37%;
+    width: 27%;
+    height: calc(var(--below) - var(--slab));
+    margin: 0;
+    background: none;
+  }
+
+  .tread {
+    stroke-width: 7;
+  }
+
+  .riser,
+  .posts {
+    stroke-width: 5;
+  }
+
+  .rail,
+  .newel {
+    stroke-width: 15;
+  }
+
+  .railLit {
+    stroke-width: 3;
+  }
+
+  /* On the third step, where everybody has to go round it. */
+  .flight > :not(.stairs) {
+    position: absolute;
+    bottom: calc(100% * 7 / 9 - 2px);
+    left: calc(100% * 2 / 9 + 2px);
+    display: block;
+    width: 84px;
+  }
+}

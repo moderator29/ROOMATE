@@ -30,6 +30,7 @@ import { Threshold } from '../../threshold/Threshold.tsx';
 import { Button } from '../../ui/index.ts';
 import { motionMs } from '../../ui/motion.ts';
 import { WORLD } from './arrive.ts';
+import { tryAgain } from './placeCode.ts';
 import { usePlace } from './placeStore.ts';
 import styles from './transition.module.css';
 
@@ -48,7 +49,6 @@ export function PlaceTransition(): React.JSX.Element | null {
   const place = usePlace((s) => s.place);
   const settle = usePlace((s) => s.settle);
   const from = usePlace((s) => s.from);
-  const retry = usePlace((s) => s.retry);
   const goBack = usePlace((s) => s.goBack);
   /* Every arrival, and every fresh try at one, is a wait of its own. */
   const wait = usePlace((s) =>
@@ -127,7 +127,7 @@ export function PlaceTransition(): React.JSX.Element | null {
       {late ? <span>{t(door === 'slow' ? 'boot.label.slow' : 'arrival.stuck.line')}</span> : null}
       {door === 'stuck' ? (
         <span className={styles.ways}>
-          <Button variant="primary" onClick={retry} testId="arrival-retry">
+          <Button variant="primary" onClick={tryAgain} testId="arrival-retry">
             {t('error.action.retry')}
           </Button>
           {from === null ? null : (

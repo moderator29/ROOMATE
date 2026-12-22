@@ -309,13 +309,11 @@ function stationById(ground: CrowdGround, id: string | null): CrowdStation | und
   return id === null ? undefined : ground.stations.find((station) => station.id === id);
 }
 
-/** Where the nth person in a queue stands: behind the one in front. */
+/** Where the nth person in a queue stands: behind the one in front, along the station's line. */
 export function queueSpot(station: CrowdStation, place: number): { x: number; z: number } {
   const back = place * CROWD.queue.spacingMetres;
-  return {
-    x: station.x - Math.sin(station.facing) * back,
-    z: station.z - Math.cos(station.facing) * back,
-  };
+  const line = station.line ?? station.facing + Math.PI;
+  return { x: station.x + Math.sin(line) * back, z: station.z + Math.cos(line) * back };
 }
 
 function driftFor(personality: Citizen['personality']): Partial<Record<keyof Needs, number>> {

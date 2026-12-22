@@ -127,7 +127,10 @@ export function interactSpot(object: InteriorObjectDef): {
   return object.interactAt ?? { x: object.x, z: object.z };
 }
 
-export function distanceToObject(actor: ActorState, object: InteriorObjectDef): number {
+export function distanceToObject(
+  actor: Pick<ActorState, 'x' | 'z'>,
+  object: InteriorObjectDef,
+): number {
   const spot = interactSpot(object);
   return Math.hypot(actor.x - spot.x, actor.z - spot.z);
 }

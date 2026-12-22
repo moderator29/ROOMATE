@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { cx } from '../ui/cx.ts';
 import { motionMs } from '../ui/motion.ts';
 import { beginWorld, useWorldLoad } from '../perf/worldLoad.ts';
+import { isBack } from '../platform/comeBack.ts';
 import { useDoorPhase } from '../threshold/doorPhase.ts';
 import { SceneLoading } from './SceneLoading.tsx';
 import styles from './GameReveal.module.css';
@@ -46,6 +47,7 @@ export function GameReveal({ children }: { readonly children: ReactNode }): Reac
   useEffect(() => {
     if (!opened) return;
     const timer = window.setTimeout(() => {
+      isBack();
       setDone(true);
     }, motionMs('--motion-reveal'));
     return () => {

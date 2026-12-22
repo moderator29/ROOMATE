@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { MARKET_ROW, MARKET_ROW_MARKET } from '@roomate/content';
+import { CROWD, MARKET_ROW, MARKET_ROW_MARKET } from '@roomate/content';
 import {
   createClock,
   createCrowd,
   stepCrowd,
   tickClock,
+  type CrowdCastSpot,
   type CrowdGround,
   type CrowdPerson,
 } from '@roomate/sim';
@@ -16,10 +17,10 @@ import {
 } from '@roomate/world';
 import { districtRoads } from '../road/districtRoads.ts';
 import { pedCrossings } from '../road/pedCrossings.ts';
+import { andTownsfolk } from './givenRoom.ts';
 import { createPassers } from './passers.ts';
 
 const DT = 1 / 15;
-const SECONDS_AN_HOUR = 8;
 /** A body this far into a wall counts: less is a shoulder against it. */
 const INTO_M = 0.1;
 
@@ -31,8 +32,20 @@ const holds = ({ x, z, width, depth, facing }: BuildingRecord, person: CrowdPers
   );
 };
 
-/** Everybody found inside a building over a day, watched from another door each hour. */
-function insideOverADay(layout: DistrictLayout): {
+interface Watch {
+  readonly hours: readonly number[];
+  readonly seconds: number;
+  /** The door watched from at each hour: every hour another, unless one is named. */
+  readonly door?: string;
+}
+
+const A_DAY: Watch = { hours: Array.from({ length: 24 }, (_, hour) => hour), seconds: 8 };
+
+/** Everybody found inside a building, with the player standing at the door watched from. */
+function insideOver(
+  layout: DistrictLayout,
+  { hours, seconds, door }: Watch,
+): {
   readonly found: string[];
   readonly seen: number;
 } {
@@ -41,25 +54,31 @@ function insideOverADay(layout: DistrictLayout): {
     ...crowdGroundFor(layout, MARKET_ROW_MARKET),
     crossings: crossings.filter((crossing) => crossing.nodeId === null),
   };
-  const doors = ground.stations.filter((station) => station.id.startsWith('door-'));
+  const doors = ground.stations.filter(({ id }) =>
+    door === undefined ? id.startsWith('door-') : id === door,
+  );
+  expect(doors.length).toBeGreaterThan(0);
   const found = new Set<string>();
   let seen = 0;
-  for (let hour = 0; hour < 24; hour += 1) {
+  for (const hour of hours) {
     const viewer = doors[(hour * 7) % doors.length] ?? { x: 0, z: 0 };
     let clock = createClock(1, hour);
     let state = createCrowd(layout.def.seed, ground, clock);
     const passers = createPassers(layout.def.seed, ground, crossings);
-    for (let at = 0; at < SECONDS_AN_HOUR; at += DT) {
+    for (let at = 0; at < seconds; at += DT) {
       const previousClock = clock;
       clock = tickClock(clock, DT);
-      const stepped = stepCrowd(state, { clock, previousClock, viewer, dtSeconds: DT });
+      const cast: CrowdCastSpot[] = [
+        { x: viewer.x, z: viewer.z, room: CROWD.spacing.playerClearMetres },
+      ];
+      const stepped = stepCrowd(state, { clock, previousClock, viewer, dtSeconds: DT, cast });
       state = stepped.state;
       passers.step({
         dt: DT,
         hour,
         viewer,
         vehicles: [],
-        cast: [],
+        cast: andTownsfolk(cast, stepped.snapshot.people, viewer),
         weather: { density: 1, pace: 1 },
         snow: false,
         signalClock: at,
@@ -89,10 +108,18 @@ describe('nobody outdoors is inside a building', () => {
   it.each(STREETS)(
     'over a day on %s',
     (_, layout) => {
-      const { found, seen } = insideOverADay(layout);
+      const { found, seen } = insideOver(layout, A_DAY);
       expect(seen).toBeGreaterThan(100_000);
       expect(found).toEqual([]);
     },
     120_000,
   );
+
+  /* Where people fill the pavement from the shop to the kerb. */
+  it('at the crowded corner by Second Thread, a minute at noon and at the evening rush', () => {
+    const watch = { hours: [12, 17], seconds: 60, door: 'door-second-thread' };
+    const { found, seen } = insideOver(generateDistrict(MARKET_ROW), watch);
+    expect(seen).toBeGreaterThan(50_000);
+    expect(found).toEqual([]);
+  }, 60_000);
 });

@@ -27,9 +27,9 @@ import {
   CHECKIN_DESK_ID,
   HOSPITAL,
   KEYTURN_PLACE,
-  SHOP_COUNTER,
   SHORT_LEASE_SHOWROOM_PLACE,
   MEND_DESK_ID,
+  ROW_ARRIVAL,
   SOCIAL_VENUE,
   VENUES,
   interiorAt,
@@ -41,6 +41,7 @@ import {
 import { mendFrontStand } from '../hospital/mendFront.ts';
 import { overnightStand } from '../leisure/overnightStands.ts';
 import {
+  STREET_COUNTER,
   facingRadians,
   radiansFromDegrees,
   type BuildingRecord,
@@ -133,12 +134,12 @@ export function streetCounters(layout: DistrictLayout): readonly Counter[] {
     return [
       {
         venue,
-        x: building.entrance.x + out.x * SHOP_COUNTER.outM,
-        z: building.entrance.z + out.z * SHOP_COUNTER.outM,
+        x: building.entrance.x + out.x * STREET_COUNTER.counter,
+        z: building.entrance.z + out.z * STREET_COUNTER.counter,
         facing: inward + Math.PI,
         stand: {
-          x: building.entrance.x + out.x * SHOP_COUNTER.playerOutM,
-          z: building.entrance.z + out.z * SHOP_COUNTER.playerOutM,
+          x: building.entrance.x + out.x * STREET_COUNTER.stand,
+          z: building.entrance.z + out.z * STREET_COUNTER.stand,
         },
         entrance: { x: building.entrance.x, z: building.entrance.z },
         out,
@@ -207,6 +208,17 @@ function streetStand(
   };
 }
 
+/** `spot:<x>:<z>:<degrees>`: anywhere on the Row's ground, for a repeatable still of one view. */
+function spotStand(
+  layout: DistrictLayout,
+  id: string,
+): { readonly place: string; readonly landing: Landing } | null {
+  const [x, z, degrees] = id.split(':').slice(1).map(Number);
+  if (x === undefined || z === undefined || degrees === undefined) return null;
+  if (![x, z, degrees].every(Number.isFinite)) return null;
+  return { place: layout.def.id, landing: { x, z, facing: radiansFromDegrees(degrees) } };
+}
+
 function openPlace(
   layout: DistrictLayout,
   id: string,
@@ -224,6 +236,8 @@ function openPlace(
       },
     };
   }
+  /* Where a player first stands on the Row, looking along it. */
+  if (id === 'row') return { place: layout.def.id, landing: ROW_ARRIVAL };
   if (id === 'home-kerb') {
     /* The pavement outside Number 14, beside the kerb a bought vehicle
        stands at: where Lane 30's vehicle proof begins its walk. */
@@ -268,6 +282,7 @@ function openPlace(
     };
   }
   if (id.startsWith('street:')) return streetStand(layout, id);
+  if (id.startsWith('spot:')) return spotStand(layout, id);
   if (id.startsWith('the-overnight')) return overnightStand(layout, id);
   if (id === 'the-mend-front') {
     const stand = mendFrontStand(layout);

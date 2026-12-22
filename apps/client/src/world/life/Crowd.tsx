@@ -64,6 +64,7 @@ import {
   type CrowdModelId,
 } from '@roomate/content';
 import { conversationBeat, pastimeOf, type CrowdPerson, type TalkAct } from '@roomate/sim';
+import { useGround } from '../../scene/walk/ground.ts';
 import { shadowGeometry, shadowMaterial } from './GroundShadow.tsx';
 import { farSolid, leaveOut, lensIn } from './farCopy.ts';
 import { localFrustum } from './localFrustum.ts';
@@ -160,6 +161,9 @@ interface Viewer {
   readonly z: number;
   readonly floorY?: number;
 }
+
+/** The far copies are people: the winter's cover knows a body by its skin, and these have none. */
+const BODIES = { roomateNoSnow: true };
 
 /** A floor gap above this is another storey. */
 const STOREY_GAP_M = 2;
@@ -392,6 +396,7 @@ function CrowdDrawn({
     },
     [brollyParts],
   );
+  const groundAt = useGround();
   const drawn = useRef(new Map<string, Drawn>());
   useEffect(() => {
     const people = drawn.current;
@@ -656,7 +661,8 @@ function CrowdDrawn({
       s.rotation.identity();
       s.position.set(
         info.at.x - GROUND_SHADOW.offsetMetres,
-        ground + GROUND_SHADOW.heightMetres,
+        /* On the ground he stands on; the place knows it where he has not been told. */
+        (person.floorY ?? groundAt(info.at.x, info.at.z)) + GROUND_SHADOW.heightMetres,
         info.at.z - GROUND_SHADOW.offsetMetres,
       );
       const patch = GROUND_SHADOW.radiusMetres * (height / FIGURE_HEIGHT_M / 1.3);
@@ -787,6 +793,7 @@ function CrowdDrawn({
         ref={far}
         args={[bake.geometry, bake.material, farCapacity]}
         frustumCulled={false}
+        userData={BODIES}
         onUpdate={(mesh) => {
           mesh.setColorAt(0, new Color('#ffffff'));
           mesh.count = 0;
@@ -797,6 +804,7 @@ function CrowdDrawn({
           ref={farLite}
           args={[bake.lite.geometry, bake.lite.material, capacity]}
           frustumCulled={false}
+          userData={BODIES}
           onUpdate={(mesh) => {
             mesh.setColorAt(0, new Color('#ffffff'));
             mesh.count = 0;

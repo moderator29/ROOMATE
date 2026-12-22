@@ -19,6 +19,8 @@
  * - **Food and drink** have a model when the shared food registry
  *   (`FOOD_PROPS` in `props/food.ts`) holds a row for them. A food without
  *   one is still sold, as a name and a price (`foodWithoutArt.ts`).
+ * - **The shops' own goods**, from a hammer to a rubber duck, have one when
+ *   `soldAsGood` says so: built in code, looked at, and not held back.
  * - Anything else has none.
  *
  * An item with no art stays in the data, owned things stay owned and worn
@@ -30,6 +32,7 @@ import { buyable } from './buyables.js';
 import { sellableWithoutArt } from './foodWithoutArt.js';
 import { fitToSell } from './placeables.js';
 import { FOOD_PROPS } from './props/food.js';
+import { soldAsGood } from './shopGoods.js';
 import { hasWornModel, isReleased } from './wornModels.js';
 
 /** Whether the game has a real model, and so a real picture, of this thing. */
@@ -37,8 +40,8 @@ export function hasArt(itemId: string): boolean {
   const item = buyable(itemId);
   if (item === undefined) return false;
   if (item.wearSlot !== undefined) return hasWornModel(itemId);
-  if (item.consumable) return itemId in FOOD_PROPS;
-  return fitToSell(itemId);
+  if (item.consumable) return itemId in FOOD_PROPS || soldAsGood(itemId);
+  return fitToSell(itemId) || soldAsGood(itemId);
 }
 
 /**

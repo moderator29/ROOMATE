@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  brandOpenAt,
   ATRIUM_PLANTERS,
   MALL_BENCHES,
   MALL_KIOSKS,
@@ -14,7 +15,6 @@ import {
   type MallLevelId,
 } from '@roomate/content';
 import { floorRects } from '../plan.ts';
-import { openAt } from '../ShopFronts.tsx';
 import { mallCast } from './mallCast.ts';
 import { routePlan, routePose, type RoutePose } from './route.ts';
 
@@ -110,7 +110,7 @@ describe('the mall at one in the afternoon', () => {
   it('puts a cashier in every shop that is open', () => {
     const open = MALL_UNITS.filter((unit) => {
       const brand = unit.brandId === null ? undefined : mallTenantById(unit.brandId);
-      return brand !== undefined && openAt(brand, 13 * 60);
+      return brand !== undefined && brandOpenAt(brand, 13 * 60);
     });
     for (const unit of open) {
       expect(

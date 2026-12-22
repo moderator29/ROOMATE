@@ -19,6 +19,7 @@ import { catalogueItem } from './catalogue/index.js';
 import { sellableWithoutArt } from './foodWithoutArt.js';
 import { fitToSell } from './placeables.js';
 import { FOOD_PROPS } from './props/food.js';
+import { soldAsGood } from './shopGoods.js';
 import { wearableFor, type WearSlot } from './wearables.js';
 import { isReleased } from './wornModels.js';
 
@@ -125,12 +126,15 @@ function isWornThing(itemId: string): boolean {
  * - Food and drink with a model are sold with their picture; food without
  *   one is the one exception to "no art, no sale" (`foodWithoutArt.ts`).
  * - Everything else needs an object that is truly it good enough to
- *   charge for (`fitToSell`).
+ *   charge for: a piece that stands in a room (`fitToSell`), or one of the
+ *   shops' own goods (`soldAsGood`).
  *
  * `onSale` in `art.ts` is the same answer for the till, and adds the meals a
  * brand serves; `art.test.ts` holds the two together.
  */
 export function forSale(itemId: string): boolean {
   if (isWornThing(itemId)) return isReleased(itemId);
-  return sellableWithoutArt(itemId) || itemId in FOOD_PROPS || fitToSell(itemId);
+  return (
+    sellableWithoutArt(itemId) || itemId in FOOD_PROPS || fitToSell(itemId) || soldAsGood(itemId)
+  );
 }

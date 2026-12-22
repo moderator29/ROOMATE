@@ -362,6 +362,12 @@ export interface Brand {
   /** Twelve words or fewer, global, no slang a country owns. */
   readonly tagline: string;
   /**
+   * The words on the shutter of a shop that is not trading, twelve or fewer.
+   * With it the shop is dark and down at every hour: no keeper, no till,
+   * nobody sent in (`brandOpenAt`). For one whose goods are not fit to sell.
+   */
+  readonly shut?: string;
+  /**
    * What leaves the shop with you: box, cup, bag, receipt. Twelve words or
    * fewer. Props and the phone's order history draw from it.
    */

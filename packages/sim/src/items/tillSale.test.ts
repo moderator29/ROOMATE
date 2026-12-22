@@ -12,7 +12,6 @@ import {
   MARKET_ROW_MARKET,
   SHOP_ITEMS,
   VENUES,
-  WORN_MODELS,
   isReleased,
   onSale,
 } from '@roomate/content';
@@ -50,8 +49,8 @@ describe('what the till will sell', () => {
     expect(start.holdings.wallet.ledger).toHaveLength(1);
   });
 
-  it('refuses a keepsake and a tool with no model of their own', () => {
-    for (const itemId of ['lucky-key', 'tool-box', 'bean-bag']) {
+  it('refuses a thing whose model is held back or stands in for another', () => {
+    for (const itemId of ['telescope-small', 'fishing-rod', 'bean-bag']) {
       const review = reviewPurchase(rich().holdings, itemId);
       expect(review.ok ? '' : review.code, itemId).toBe('unknown');
     }
@@ -77,10 +76,8 @@ describe('whether a seller has anything to sell', () => {
     }
   });
 
-  it('finds the clothing stall bare until something worn is fitted', () => {
-    expect(hasStock({ kind: 'venue', id: 'clothing-stall' })).toBe(
-      Object.keys(WORN_MODELS).some((id) => isReleased(id)),
-    );
+  it('finds the clothing stall stocked with cloth while no garment is passed', () => {
+    expect(hasStock({ kind: 'venue', id: 'clothing-stall' })).toBe(true);
   });
 
   it('never calls a brand bare when it serves a menu, and knows no stranger', () => {
@@ -105,16 +102,6 @@ describe('whether a seller has anything to sell', () => {
     ];
     expect(bare).toMatchInlineSnapshot(`
       [
-        "clothing-stall",
-        "hardware-stall",
-        "well-kept",
-        "fullbar",
-        "laceway",
-        "mirror-test",
-        "velvet-hour",
-        "plumb-line",
-        "dog-ear-books",
-        "off-the-rail",
         "toe-room",
       ]
     `);

@@ -12,6 +12,7 @@
 
 import { at } from '../brands/build.js';
 import { BRANDS, brandById } from '../brands/index.js';
+import { GLINT_STAPLES, SPORT_STAPLES } from '../brands/untilClothes.js';
 import type {
   Brand,
   BrandCategory,
@@ -39,6 +40,7 @@ interface Specialist {
   readonly staffTitle: string;
   readonly duty: string;
   readonly shelves: readonly ShelfRule[];
+  readonly staples?: readonly string[];
 }
 
 function specialist(s: Specialist): Brand {
@@ -63,7 +65,11 @@ function specialist(s: Specialist): Brand {
       trim: 'accent',
       note: `${s.name} polo, ${s.name} lanyard.`,
     },
-    shelves: { rules: s.shelves, priceMultiplier: 1.1 },
+    shelves: {
+      rules: s.shelves,
+      ...(s.staples === undefined ? {} : { staples: s.staples }),
+      priceMultiplier: 1.1,
+    },
   };
 }
 
@@ -205,6 +211,7 @@ export const MALL_TENANTS: readonly Brand[] = [
     staffTitle: 'Jeweller',
     duty: 'Polishes the glass you leaned on.',
     shelves: [{ category: 'accessory', depth: 8, end: 'dear' }],
+    staples: GLINT_STAPLES,
   }),
   specialist({
     id: 'full-stretch',
@@ -259,6 +266,7 @@ export const MALL_TENANTS: readonly Brand[] = [
       { category: 'footwear', depth: 6, end: 'spread' },
       { category: 'clothing', depth: 6, end: 'spread' },
     ],
+    staples: SPORT_STAPLES,
   }),
   specialist({
     id: 'sugar-twist',

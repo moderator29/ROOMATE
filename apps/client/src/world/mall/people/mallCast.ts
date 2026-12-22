@@ -16,6 +16,7 @@
  */
 
 import {
+  brandOpenAt,
   mallLetBrands,
   ESCALATOR,
   MALL_BENCHES,
@@ -46,7 +47,6 @@ import {
   seeded,
   type Rand,
 } from './loops.ts';
-import { openAt } from '../ShopFronts.tsx';
 import { routePlan, type RoutePlan } from './route.ts';
 import { shopPeople, type StillPerson } from './shopPeople.ts';
 
@@ -202,7 +202,7 @@ function kioskPeople(hour: number, busy: number, rand: Rand): StillPerson[] {
   for (const kiosk of MALL_KIOSKS) {
     const brand = mallTenantById(kiosk.brandId);
     /* A kiosk outside its hours is shut: nobody at the hatch. */
-    if (brand === undefined || !openAt(brand, hour * 60)) continue;
+    if (brand === undefined || !brandOpenAt(brand, hour * 60)) continue;
     const facing = kiosk.faces > 0 ? 0 : Math.PI;
     out.push({
       id: `${kiosk.id}-seller`,

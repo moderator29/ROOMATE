@@ -149,6 +149,22 @@ describe('a hostile client', () => {
     await Promise.all([a.room.leave(), mal.room.leave()]);
   });
 
+  it('is disconnected for a message the protocol does not have', async () => {
+    const flat = await openFlat();
+    const a = await walkIn(test.endpoint, flat, 'Ada', { x: 6.4, z: 1.9 });
+    const mal = await walkIn(test.endpoint, flat, 'Mal', { x: 3, z: 3 });
+    mal.room.reconnection.enabled = false;
+    let left = false;
+    mal.room.onLeave(() => {
+      left = true;
+    });
+    mal.room.send('grantCoins', { amountMinor: 1_000_000 });
+    await until('the socket is closed', () => left);
+    await until('the row goes', () => Object.keys(playersSeenBy(a)).length === 1, 8000);
+    expect(playersSeenBy(a)[a.room.sessionId]?.coinsMinor).toBe(PURSE.start);
+    await a.room.leave();
+  }, 15_000);
+
   it('is cut off by the transport for a frame over 4 KB', async () => {
     const flat = await openFlat();
     const mal = await walkIn(test.endpoint, flat, 'Mal', { x: 3, z: 3 });

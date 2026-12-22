@@ -14,6 +14,17 @@ Priority A, the core experience:
 Priority B, connected lifestyle systems:
 - [ ] `commerce` (B): shops, wardrobe, inventory, wallet, history, streak and progression, wired end to end; suits and outfits that fit and survive a reload
 - [ ] `backend` (B): validation of every message, persistence, shared objects, reconnection, honest scale plan with measurements
+  - [x] One gate for every message; hostile-payload, flood and oversize tests (`gate.test.ts`)
+  - [x] Shared holds in room state; multi-client tests with a killed socket (`holdsRoom.test.ts`)
+  - [x] Poses stopped at walls, a run's pace indoors
+  - [x] Audit `docs/team/backend-audit.md`; contract `docs/team/backend-contract.md`
+  - [x] One server purse: ledger rules, file and memory stores, HTTP routes, one-time capped claim (`apps/server/src/purse`)
+  - [ ] Client mirror of the purse (`commerce`); `claim` and `release` sent by the action system (`motion`)
+  - [ ] Flat pocket money, tickets, stays and garage onto the purse
+  - [ ] Postgres purse store, migration with row level security (repo only, nothing applied)
+  - [ ] Worn items and profile on the server; the spin decided by the server
+  - [ ] Load tool under `tools/`, measured run, `docs/team/SCALE-PLAN.md`
+  - [ ] `docs/ARCHITECTURE.md`
 - [ ] Raccoon inventory: every model, rig, clip and garment audited; then the exact list of files the founder needs to send (owner: `motion` with `commerce`)
 - [ ] NPC routines, neighbours, street life with purpose (after `motion`'s action system lands)
 

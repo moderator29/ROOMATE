@@ -12,10 +12,10 @@ A seat, a bed, a cooker or a till is held by one player at a time. The client as
 
 ### What the client sends
 
-| Message | Payload | When |
-|---|---|---|
-| `claim` | `{ requestId, objectId, verb, seat? }` | The player picks the action. Again on arrival. Again every 15 s while still using it. |
-| `release` | `{ objectId? }` | The action ends or is interrupted. With no `objectId`, everything this player holds. |
+| Message   | Payload                                | When                                                                                  |
+| --------- | -------------------------------------- | ------------------------------------------------------------------------------------- |
+| `claim`   | `{ requestId, objectId, verb, seat? }` | The player picks the action. Again on arrival. Again every 15 s while still using it. |
+| `release` | `{ objectId? }`                        | The action ends or is interrupted. With no `objectId`, everything this player holds.  |
 
 - `verb` is any interaction verb (`sit`, `nap`, `sleep`, `cook`, `use` and the rest of `INTERACT_VERBS`).
 - `seat` is read only in a shared place (street, shop), where the server does not hold the furniture's data. In a flat the server picks the seat.
@@ -33,7 +33,9 @@ To the asker only, `claimResult`:
 To everybody, in room state, `state.holds` (a map keyed by slot: `chair-1`, or `sofa#0` and `sofa#1` for a shared thing):
 
 ```ts
-{ objectId, seat, by /* session id */, verb, phase }
+{
+  (objectId, seat, by /* session id */, verb, phase);
+}
 ```
 
 To the holder only, when the server lets go for them, `holdEnded`: `{ objectId, seat, why: 'walked-away' | 'not-renewed' | 'never-arrived' | 'dropped' }`.
@@ -69,21 +71,21 @@ One purse per player, owned by the server, in the game's own scale: minor units,
 
 ### Who the player is
 
-| Player | Header on every purse request |
-|---|---|
-| Signed in | `Authorization: Bearer <Supabase access token>` |
-| Guest | `Authorization: Guest <playerId>.<secret>` from `POST /purse/guest`, kept in this browser |
+| Player    | Header on every purse request                                                             |
+| --------- | ----------------------------------------------------------------------------------------- |
+| Signed in | `Authorization: Bearer <Supabase access token>`                                           |
+| Guest     | `Authorization: Guest <playerId>.<secret>` from `POST /purse/guest`, kept in this browser |
 
 A guest's purse belongs to that browser. Signing up later moves it into the account once (`POST /purse/link`, next).
 
 ### Routes (on the game server, same origin rules as `/rooms`)
 
-| Route | Body | Answer |
-|---|---|---|
-| `POST /purse/guest` | none | `{ playerId, secret }`. Rate limited per address. |
-| `GET /purse` | none | `PurseView` |
-| `POST /purse/intents` | `PurseIntent` | `PurseAnswer` |
-| `POST /purse/claim-local` | `{ intentId, statedMinor }` | `PurseAnswer`. Once per player, see below. |
+| Route                     | Body                        | Answer                                            |
+| ------------------------- | --------------------------- | ------------------------------------------------- |
+| `POST /purse/guest`       | none                        | `{ playerId, secret }`. Rate limited per address. |
+| `GET /purse`              | none                        | `PurseView`                                       |
+| `POST /purse/intents`     | `PurseIntent`               | `PurseAnswer`                                     |
+| `POST /purse/claim-local` | `{ intentId, statedMinor }` | `PurseAnswer`. Once per player, see below.        |
 
 ```ts
 // What the client sends. No amount, ever.
@@ -120,7 +122,7 @@ PurseAnswer =
   | { ok: true,  replayed: boolean, entry: PurseEntry, balanceMinor: number, owned: Record<string, number> }
   | { ok: false, code: PurseRefusal, balanceMinor: number, shortByMinor?: number }
 
-PurseRefusal = 'unknown' | 'invalid' | 'short' | 'owned' | 'done-already' | 'limit' | 'claimed'
+PurseRefusal = 'unknown' | 'invalid' | 'short' | 'owned' | 'done-already' | 'limit' | 'claimed' | 'mismatch'
 ```
 
 HTTP status: 200 for every decided answer, including a refusal. 401 with no valid identity. 429 too many requests. 503 the store did not answer; nothing was written, retry with the same `intentId`.
@@ -155,7 +157,26 @@ PurseQuote =
 
 ### The one-time claim of a local balance
 
-Existing players have a balance in this browser. `POST /purse/claim-local` with what the browser holds (`statedMinor`) sets the server purse to `min(statedMinor, cap)`, once per player, as a `claim-local` entry that records both the stated and the granted figure. The cap and the reason are in `docs/DECISIONS.md` (22 December, "One purse"). A second claim answers `claimed`. After it, the browser's number is a cache and nothing more.
+Existing players have a balance in this browser. `POST /purse/claim-local` with what the browser holds (`statedMinor`) replaces the purse's starting balance with `min(statedMinor, cap)`, once per player, as a `claim-local` entry that records both the stated and the granted figure. Anything already earned or spent on the server is kept. Call it before the first spend, on the first run after the update. The cap and the reason are in `docs/DECISIONS.md` (22 December, "One purse"). A second claim answers `claimed`. After it, the browser's number is a cache and nothing more.
+
+### Commerce's eight asks (`docs/team/commerce-backend-seam.md`): what is taken, in order
+
+| #   | Ask                                                   | Answer                                                                                                                                                                                                                                                                                              |
+| --- | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | One scale                                             | **Built.** The purse is in the game's minor units. `apps/client/src/lib/coin.ts` can go once no screen reads the database wallet; that deletion is commerce's.                                                                                                                                      |
+| 2   | One catalogue                                         | **Built.** Prices come from `packages/content` through a rule on the server. No price table in the database.                                                                                                                                                                                        |
+| 3   | A buy intent with a re-sendable answer                | **Built**, as the general `PurseIntent` above. Your `buyIntent { intentId, itemId, count, venueId }` is `{ intentId, kind: 'spend', what: { type: 'item', id: itemId, count, params: { venueId } } }`. Same id again: the first entry, `replayed: true`. Same id for a different thing: `mismatch`. |
+| 4   | A unique key on the intent id per player              | **Built** for the file store (the id is looked up in the kept entries, 500 deep). The Postgres store adds a unique index, which holds for ever. Next.                                                                                                                                               |
+| 8   | One-time capped claim of a local save                 | **Built** for the balance (`POST /purse/claim-local`, cap 5,000 Coin). Owned items in the claim: next, with ask 5, once the server stores your `Till`.                                                                                                                                              |
+| 5   | Purse, ledger and inventory pushed to their owner     | **Second.** `GET /purse` is there now (balance, owned counts, newest 50 entries). Next: paging for the history screen, owned lines with their place, and the balance mirrored in room state so a change shows without a request.                                                                    |
+| 6   | Wear and take off as intents, outfit on `PlayerState` | **Third.** Shape fixed here so you can build: `POST /purse/wear { intentId, itemId }` and `POST /purse/take-off { intentId, slot }`, answer `{ ok, worn: Record<slot, itemId> }` or `{ ok: false, code: 'not-owned'                                                                                 | 'not-worn-there' | 'unknown' }`; `PlayerState.worn` is a list of at most one item id per slot, written only by the server. |
+| 7   | Earning settled on the server                         | **Chore wage and day bonus are built** as starter rules (`chore`, `day-bonus`) with a once-key and an hourly ceiling. Streak milestones and the spin: fourth, with the spin moving to the server whole.                                                                                             |
+
+**Calling `buyOnce`.** The `item` rule today reads the catalogue price directly. When `t22-commerce` is merged into the base, the server calls `reviewPurchase` and `buyOnce` for `item` and stores your `Till` (wallet lines, inventory with places, receipts) as the player's holdings, so the receipt you designed is what comes back in `entry`. Until then the answer carries `PurseEntry`. Tell backend before the receipt shape changes; backend will not edit `till.ts`.
+
+**Guest and offline, as the lead decided (22 December).** Everyone, guests included, has a server purse keyed to an identity the device keeps. Signed in but offline is read only; the same `intentId` is resent on reconnect. A device purse exists only in a build with no server address at all: labelled, never able to send coins, earn shared rewards or appear on anything shared.
+
+**One fact that decides whether that works.** `apps/client/public/server.json` ships with an empty `url`, so the client finds the game server only if `VITE_SERVER_URL` is set in the build. Nothing in the repository says it is, and this lane may not look at the deploy. If the live build has no server address, every player is in the "no server at all" case and the device purse is the only purse. Somebody with the dashboard must confirm the address before the client mirror ships.
 
 ### Not yet
 

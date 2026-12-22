@@ -154,7 +154,7 @@
   box-shadow: 0 1px 0 var(--site-snow-shade);
   color: var(--site-ink);
   cursor: pointer;
-  transform: translate(-50%, calc(-100% - 26px));
+  transform: translate(-50%, calc(-100% - var(--pole, 26px)));
   transition:
     background-color var(--motion-state) var(--ease-smooth),
     color var(--motion-state) var(--ease-smooth);
@@ -163,10 +163,10 @@
 .pin button::after {
   content: '';
   position: absolute;
-  bottom: -26px;
+  bottom: calc(var(--pole, 26px) * -1);
   left: 50%;
   width: 3px;
-  height: 26px;
+  height: var(--pole, 26px);
   margin-left: -1.5px;
   background: var(--site-ink);
 }
@@ -383,4 +383,107 @@
 
 .name {
   composes: press from '../keys.module.css';
+}
+
+/* A photograph is shown once it has been taken; until then the words stand alone. */
+.print:not(:has(img)) {
+  display: none;
+}
+
+/* Upright: the words come up over the sea at the foot of the model. */
+@media (max-width: 999px) and (max-aspect-ratio: 1/1) {
+  .world {
+    --sheet: clamp(520px, calc((100svh - var(--site-dock) - 440px) / 0.635), 1100px);
+
+    padding-bottom: calc(var(--site-dock) + 24px);
+  }
+
+  .first {
+    min-height: 0;
+    padding-bottom: 0;
+  }
+
+  .key {
+    display: none;
+  }
+
+  .strip {
+    margin-top: -76px;
+  }
+}
+
+/* An upright tablet has the step keys too, and they stay off the dock. */
+@media (min-width: 760px) and (max-width: 999px) and (max-aspect-ratio: 1/1) {
+  .world {
+    --sheet: clamp(520px, calc((100svh - var(--site-dock) - 500px) / 0.635), 1000px);
+  }
+}
+
+/* A desk: one screen. The place you pressed is named beside its model. */
+@media (min-width: 1000px) and (min-height: 561px) {
+  .world {
+    padding-bottom: 0;
+  }
+
+  .across p {
+    max-width: 21ch;
+  }
+
+  .across h2 {
+    font-size: calc(var(--site-t-title) * 0.94);
+  }
+
+  .strip {
+    position: absolute;
+    z-index: 2;
+    bottom: calc(var(--site-dock) + 12px);
+    left: 0;
+    width: calc(var(--site-gutter) + 29vw);
+    margin: 0;
+  }
+
+  .rail {
+    gap: 0;
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .place {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 0 16px 0 var(--site-gutter);
+  }
+
+  .words {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    padding: 0;
+  }
+
+  .words h3 {
+    grid-row: auto;
+    font-size: clamp(2rem, 3.1vw, 3.5rem);
+    line-height: 1;
+  }
+
+  .words p {
+    font-size: var(--site-t-body);
+  }
+
+  .steps {
+    justify-content: flex-start;
+    margin-top: 14px;
+    padding-left: var(--site-gutter);
+  }
+
+  .steps button {
+    width: 48px;
+    height: 48px;
+  }
+
+  .key {
+    position: absolute;
+    right: 0;
+    bottom: calc(var(--site-dock) + 16px);
+  }
 }

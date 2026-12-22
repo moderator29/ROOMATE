@@ -128,6 +128,18 @@
   }
 }
 
+/* A desk: the title on one line, so the film gets the height. */
+@media (min-width: 1000px) and (min-height: 561px) {
+  .first {
+    --site-t-title: min(3.5vw, 4.5rem);
+  }
+
+  .first h2,
+  .first > .across:first-child p {
+    max-width: none;
+  }
+}
+
 /* A phone on its side: the words on the left, the film on the right. */
 @media (max-height: 560px) and (min-aspect-ratio: 1/1) {
   .first {

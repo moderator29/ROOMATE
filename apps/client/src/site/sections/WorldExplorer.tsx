@@ -30,6 +30,8 @@ import styles from './world.module.css';
 const MAX_PIXELS = 9_000_000;
 /** How far a flick carries the map, in seconds of its speed. */
 const GLIDE_S = 0.22;
+/** Neighbours in the middle of town stand on longer poles, clear of each other. */
+const POLES: Readonly<Record<number, string>> = { 0: '74px', 1: '58px' };
 
 interface Drag {
   readonly id: number;
@@ -201,6 +203,7 @@ export function WorldExplorer(): React.JSX.Element {
                       style={vars({
                         '--x': `${String(pin.x * 100)}%`,
                         '--y': `${String(pin.y * 100)}%`,
+                        ...(POLES[index] === undefined ? {} : { '--pole': POLES[index] }),
                       })}
                     >
                       <button

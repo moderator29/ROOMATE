@@ -18,7 +18,8 @@ export interface Plot {
   readonly d: number;
   readonly status: Status;
   /** What stands on it, which sets the shape of its buildings. */
-  readonly kind: 'street' | 'square' | 'towers' | 'low' | 'houses' | 'hall' | 'park' | 'airport' | 'beach';
+  readonly kind:
+    'street' | 'square' | 'towers' | 'low' | 'houses' | 'hall' | 'park' | 'airport' | 'beach';
 }
 
 export const PLOTS: readonly Plot[] = [
@@ -107,6 +108,10 @@ export function pinAt(id: string): { readonly x: number; readonly y: number } {
     return { x: (hx - SHEET.x) / SHEET.width, y: (hy - SHEET.y) / SHEET.height };
   }
   const plot = PLOTS.find((p) => p.id === id);
-  const [px, py] = project(plot?.x ?? 0, (plot?.z ?? 0) - (id === 'market-row' ? 24 : 0), plot?.kind === 'towers' ? 60 : 30);
+  const [px, py] = project(
+    plot?.x ?? 0,
+    (plot?.z ?? 0) - (id === 'market-row' ? 24 : 0),
+    plot?.kind === 'towers' ? 60 : 30,
+  );
   return { x: (px - SHEET.x) / SHEET.width, y: (py - SHEET.y) / SHEET.height };
 }

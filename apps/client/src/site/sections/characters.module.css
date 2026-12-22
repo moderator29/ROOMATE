@@ -316,7 +316,7 @@
 .about {
   display: grid;
   gap: 28px;
-  margin-top: 12px;
+  margin-top: -40px;
 }
 
 .who {
@@ -424,4 +424,59 @@
 
 .step {
   composes: press from '../keys.module.css';
+}
+
+/*
+ * A desk or a tablet on its side: one stage. The queue takes the whole
+ * height, the title stands over the left of it and who they are over the
+ * right, so nothing about them is a scroll away.
+ */
+@media (min-width: 1000px) and (min-height: 700px) and (min-aspect-ratio: 1/1) {
+  .cast {
+    --site-t-title: min(4.3vw, 5.4rem);
+    --spot: min(66svh, 40vw);
+
+    padding-bottom: 0;
+  }
+
+  .first > .across:first-child {
+    position: absolute;
+    z-index: 3;
+    top: clamp(64px, 9svh, 104px);
+    left: 0;
+    width: 38vw;
+    pointer-events: none;
+  }
+
+  .stage {
+    margin-top: 92px;
+  }
+
+  .name {
+    font-size: min(30rem, 24vw, calc(140vw / var(--letters)));
+  }
+
+  .body {
+    transform: scale(0.44);
+  }
+
+  .about {
+    position: absolute;
+    z-index: 3;
+    top: clamp(72px, 10svh, 120px);
+    right: 0;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    width: calc(clamp(260px, 21vw, 380px) + var(--site-gutter));
+    margin: 0;
+    padding-left: 0;
+  }
+
+  .habits p {
+    margin-bottom: 12px;
+  }
+
+  .keys {
+    gap: 2px;
+  }
 }

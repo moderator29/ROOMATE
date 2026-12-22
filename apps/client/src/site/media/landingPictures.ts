@@ -51,7 +51,7 @@ export const FLAT_SPOTS: Readonly<
   >
 > = {
   fridge: { wide: [57, 29], tall: [36, 30] },
-  cooker: { wide: [68.5, 31], tall: [74, 38] },
+  cooker: { wide: [69, 23], tall: [74, 38] },
   sofa: { wide: [45, 83], tall: [30, 73] },
 };
 

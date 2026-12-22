@@ -112,7 +112,11 @@ function windows(c: Context, box: Box, side: 'left' | 'right', roll: () => numbe
           ? project(box.x - box.w / 2 + t, box.z + box.d / 2, h)
           : project(box.x + box.w / 2, box.z + box.d / 2 - t, h);
       const lit = roll() < (box.status === 'available' ? 0.62 : 0.2);
-      shape(c, [at(a, low), at(b, low), at(b, low + 4.6), at(a, low + 4.6)], lit ? INK.window : INK.dark);
+      shape(
+        c,
+        [at(a, low), at(b, low), at(b, low + 4.6), at(a, low + 4.6)],
+        lit ? INK.window : INK.dark,
+      );
     }
   }
 }
@@ -224,12 +228,36 @@ function crane(c: Context, b: Box): void {
 
 function pine(c: Context, x: number, z: number, size: number): void {
   const [px, py] = project(x, z);
-  shape(c, [[px, py], [px + size * 1.1, py - size * 0.1], [px + size * 0.9, py + size * 0.3]], INK.shade);
+  shape(
+    c,
+    [
+      [px, py],
+      [px + size * 1.1, py - size * 0.1],
+      [px + size * 0.9, py + size * 0.3],
+    ],
+    INK.shade,
+  );
   for (let i = 0; i < 3; i += 1) {
     const y = py - i * size * 0.62;
     const w = size * (0.62 - i * 0.14);
-    shape(c, [[px - w, y], [px + w, y], [px, y - size]], INK.pine);
-    shape(c, [[px - w * 0.62, y - size * 0.38], [px + w * 0.2, y - size * 0.3], [px, y - size]], INK.pineSnow);
+    shape(
+      c,
+      [
+        [px - w, y],
+        [px + w, y],
+        [px, y - size],
+      ],
+      INK.pine,
+    );
+    shape(
+      c,
+      [
+        [px - w * 0.62, y - size * 0.38],
+        [px + w * 0.2, y - size * 0.3],
+        [px, y - size],
+      ],
+      INK.pineSnow,
+    );
   }
 }
 
@@ -294,7 +322,11 @@ function airport(c: Context, plot: Plot): void {
   const plane = (x: number, z: number): void => {
     const at = (dx: number, dz: number, h = 3): Corner => project(x + dx, z + dz, h);
     const wings = [at(-4, -17), at(2, -17), at(8, 0), at(2, 17), at(-4, 17), at(-1, 0)];
-    shape(c, wings.map(([a, b]) => [a + 4, b + 5]), INK.shade);
+    shape(
+      c,
+      wings.map(([a, b]) => [a + 4, b + 5]),
+      INK.shade,
+    );
     shape(c, wings, '#c3cfe6');
     shape(c, [at(-19, -3), at(15, -3), at(21, 0), at(15, 3), at(-19, 3)], '#4a54b8');
     shape(c, [at(-19, -3, 6), at(15, -3, 6), at(21, 0, 5), at(-19, 0, 6)], '#6f79dc');
@@ -321,7 +353,10 @@ function beach(c: Context, plot: Plot, roll: () => number): void {
   );
   const colours = ['#e2583e', '#ffc247', '#3f8a76', '#ffffff'];
   for (let i = 0; i < 16; i += 1) {
-    const [px, py] = project(plot.x - 44 + (i % 8) * 13 + roll() * 5, plot.z + 12 + Math.floor(i / 8) * 15);
+    const [px, py] = project(
+      plot.x - 44 + (i % 8) * 13 + roll() * 5,
+      plot.z + 12 + Math.floor(i / 8) * 15,
+    );
     c.fillStyle = 'rgba(90, 70, 40, 0.22)';
     c.beginPath();
     c.ellipse(px + 3, py + 1, 5.4, 2.4, 0, 0, Math.PI * 2);
@@ -426,8 +461,7 @@ export function paintCity(canvas: HTMLCanvasElement, scale: number): void {
       const hall = { w: 128, d: 22, h: 14, x: plot.x - 6, z: plot.z + 34 };
       things.push({
         depth: hall.x + hall.z,
-        draw: () =>
-          box(c, { ...hall, status: 'available', tone: 4, gable: false }, dice(77)),
+        draw: () => box(c, { ...hall, status: 'available', tone: 4, gable: false }, dice(77)),
       });
       const tower = { w: 11, d: 11, h: 52, x: plot.x + 70, z: plot.z + 14 };
       things.push({
@@ -442,7 +476,11 @@ export function paintCity(canvas: HTMLCanvasElement, scale: number): void {
         things.push({
           depth: shack.x + shack.z,
           draw: () =>
-            box(c, { ...shack, status: 'available', tone: 1, gable: true, tiles: true }, dice(90 + i)),
+            box(
+              c,
+              { ...shack, status: 'available', tone: 1, gable: true, tiles: true },
+              dice(90 + i),
+            ),
         });
       }
     }

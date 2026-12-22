@@ -55,7 +55,7 @@
   text-wrap: balance;
   visibility: hidden;
   opacity: 0;
-  transition: opacity var(--motion-smooth) var(--ease-smooth) 900ms;
+  transition: opacity var(--motion-smooth) var(--ease-smooth) 1300ms;
 }
 
 .open .inGame {
@@ -90,6 +90,7 @@
 }
 
 .open .key {
+  animation: key-in var(--motion-smooth) var(--ease-enter) 1300ms both;
   inset: auto 12px 10px auto;
   min-height: 48px;
   padding: 0 18px;
@@ -168,6 +169,19 @@
     inset 0 0 22px color-mix(in srgb, var(--site-evening) 35%, transparent);
   transform: translateZ(calc(var(--thick) * -1)) rotateY(180deg);
   backface-visibility: hidden;
+}
+
+/* Not before the door is out of its way. */
+@keyframes key-in {
+  from {
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  1% {
+    visibility: visible;
+  }
 }
 
 /*
@@ -558,16 +572,32 @@
 /* A phone on its side is shorter than the door was. */
 @media (max-height: 560px) {
   .fridge {
-    --room: 292px;
+    --room: 238px;
     --plinth: 60px;
   }
 
+  /* The dock lies over the foot of the fridge here, so its keys go to the head. */
+  .plinth {
+    top: 0;
+    bottom: auto;
+  }
+
+  .box,
+  .leaf,
+  .key {
+    inset: var(--plinth) 0 0;
+  }
+
+  .open .key {
+    inset: 6px 10px auto auto;
+  }
+
   .warning {
-    top: 40px;
+    top: 26px;
   }
 
   .list {
-    top: 28px;
+    top: 24px;
   }
 
   .handle {
@@ -575,10 +605,10 @@
   }
 
   .prints {
-    top: 176px;
+    display: none;
   }
 
   .magnets {
-    bottom: 22px;
+    bottom: 18px;
   }
 }

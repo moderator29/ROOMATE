@@ -1,18 +1,24 @@
 /**
- * Ten at night: the news, as headlines across the whole page. One is open
- * at a time (`name` makes the browser keep it that way) and shows its
- * picture. Real notes from the studio's own log, newest first.
+ * Ten at night: the stairwell of No. 14, cut in half like a doll's house.
+ *
+ * One story to a landing, the newest on the top floor, and what somebody
+ * from 3B said about it on the way past. The stairs are on a timer, so each
+ * landing's lamp comes on as it is reached and stays on. Upright the flights
+ * go down one under another; on a desk they climb across the page. It is all
+ * page art: no picture of the game is used, and the words need none of it.
  */
 
-import { NEWS, type NewsItem } from '../copy/story.ts';
 import { cx } from '../../ui/cx.ts';
+import { vars } from '../../ui/style.ts';
+import { WRITERS } from '../copy/day.ts';
+import { NEWS, type NewsItem } from '../copy/story.ts';
+import { useInView } from '../useInView.ts';
+import { Paw } from './Paw.tsx';
 import { SectionHead } from './SectionHead.tsx';
-import shared from './sections.module.css';
+import { FlightDown, FlightUp } from './Flights.tsx';
+import { Bike, Letterboxes, Lift, StairThing } from './StairThings.tsx';
 import styles from './news.module.css';
-
-/** Where the open story's picture fills the right of the screen (`news.module.css`). */
-const DESK =
-  '(min-width: 1000px) and (min-aspect-ratio: 1/1), (min-width: 640px) and (max-height: 560px)';
+import shared from './sections.module.css';
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -21,29 +27,64 @@ function isFresh(dateTime: string): boolean {
   return age >= 0 && age < WEEK_MS;
 }
 
+function Landing({
+  item,
+  index,
+}: {
+  readonly item: NewsItem;
+  readonly index: number;
+}): React.JSX.Element {
+  const [ref, seen] = useInView<HTMLLIElement>('0px 0px -30% 0px');
+  return (
+    <li
+      ref={ref}
+      className={cx(styles.landing, seen && styles.on)}
+      style={vars({ '--i': String(index) })}
+    >
+      <span className={styles.lamp} aria-hidden="true" />
+      <span className={styles.floor} aria-hidden="true">
+        {item.floor}
+      </span>
+      <div className={styles.words}>
+        <h3 className={styles.title}>{item.title}</h3>
+        <time className={styles.date} dateTime={item.dateTime}>
+          {isFresh(item.dateTime) ? <b>{NEWS.fresh}</b> : null}
+          {item.date}
+        </time>
+        <p className={styles.body}>{item.body}</p>
+        <p className={styles.said}>
+          {`“${item.said}”`}
+          <span className={styles.by}>
+            <Paw className={styles.paw} />
+            {WRITERS[item.by]}
+          </span>
+        </p>
+      </div>
+      <div className={styles.thing} aria-hidden="true">
+        <StairThing id={item.id} />
+      </div>
+      <span className={styles.slab} aria-hidden="true" />
+      <FlightDown />
+      <FlightUp />
+    </li>
+  );
+}
+
 export function News(): React.JSX.Element {
   return (
     <section id="s-news" className={cx(shared.section, styles.news)} aria-labelledby="news-title">
-      <div className={cx(shared.inner, styles.inner)}>
-        <SectionHead id="news-title" title={NEWS.title} />
-        {(NEWS.items as readonly NewsItem[]).map((item, index) => (
-          <details key={item.id} name="news" className={styles.item} open={index === 0}>
-            <summary className={styles.headline}>
-              <h3 className={styles.title}>{item.title}</h3>
-              <time className={styles.date} dateTime={item.dateTime}>
-                {isFresh(item.dateTime) ? <b>{NEWS.fresh}</b> : null}
-                {item.date}
-              </time>
-            </summary>
-            <div className={styles.story}>
-              <picture>
-                {item.tall === undefined ? null : <source media={DESK} srcSet={item.tall} />}
-                <img src={item.image} alt="" loading="lazy" decoding="async" />
-              </picture>
-              <p>{item.body}</p>
-            </div>
-          </details>
-        ))}
+      <div className={styles.stairs}>
+        <SectionHead id="news-title" title={NEWS.title} lede={NEWS.lede} className={styles.head} />
+        <ol className={styles.landings}>
+          {(NEWS.items as readonly NewsItem[]).map((item, index) => (
+            <Landing key={item.id} item={item} index={index} />
+          ))}
+        </ol>
+        <div className={styles.under} aria-hidden="true">
+          <Lift label={NEWS.lift} />
+          <Letterboxes label={NEWS.post} />
+          <Bike />
+        </div>
       </div>
     </section>
   );

@@ -1,254 +1,511 @@
-/* Ten at night: headlines, set as large as the page allows. */
+/*
+ * The stairwell of No. 14 at night: two coats of paint, a lamp to a landing
+ * and concrete between them. `--rise` is how far one landing is above the
+ * next when they climb across a desk.
+ */
 
 .news {
   --hour-before: var(--site-evening);
   --hour-after: var(--site-night-2);
+  --slab: 20px;
+  --step: 22px;
+
+  padding-bottom: calc(var(--site-dock) + 56px);
+  overflow: clip;
+  background: linear-gradient(var(--site-night-2), var(--site-night-1));
 }
 
-.item {
-  padding: clamp(14px, 1.6vw, 28px) 0;
+.stairs {
+  position: relative;
+  max-width: 1500px;
+  margin: 0 auto;
 }
 
-.headline {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 6px 40px;
-  color: var(--site-text-faint);
-  cursor: pointer;
+.head {
+  max-width: 12ch;
+  margin-bottom: 40px;
+}
+
+.landings {
+  display: grid;
+  margin: 0;
+  padding: 0;
   list-style: none;
-  transition: color var(--motion-state) var(--ease-smooth);
 }
 
-.headline::-webkit-details-marker {
-  display: none;
+/* ---------- A landing ---------- */
+
+/* The wall is painted to shoulder height, as every stairwell is. */
+.landing {
+  position: relative;
+  display: grid;
+  isolation: isolate;
+  grid-template-columns: minmax(0, 1fr) 104px;
+  gap: 14px;
+  align-items: end;
+  padding: 46px 0 0;
+}
+
+.landing::before {
+  position: absolute;
+  z-index: -2;
+  inset: 0 calc(var(--site-gutter) * -1) 0;
+  background:
+    linear-gradient(var(--site-night-3), var(--site-night-3)) 0 44% / 100% 3px no-repeat,
+    linear-gradient(
+      color-mix(in srgb, var(--site-night-3) 34%, var(--site-night-2)) 44%,
+      color-mix(in srgb, var(--site-evening) 58%, var(--site-night-1)) 44%
+    );
+  content: '';
+}
+
+/* The number of the floor, stencilled on the wall. */
+.floor {
+  position: absolute;
+  z-index: -1;
+  right: -8px;
+  top: 118px;
+  color: color-mix(in srgb, var(--site-sky) 15%, transparent);
+  font-family: var(--site-font-display);
+  font-size: 15rem;
+  font-stretch: var(--site-wide);
+  font-weight: 900;
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+}
+
+.words {
+  position: relative;
+  padding-bottom: 20px;
 }
 
 .title {
   margin: 0;
-  color: inherit;
-  font-size: clamp(1.75rem, 4.7vw, 5.25rem);
+  color: var(--site-snow);
+  font-size: clamp(1.5rem, 2.1vw, 2.125rem);
   font-stretch: 112%;
   font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.045em;
-  word-spacing: 0.09em;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
   text-wrap: balance;
 }
 
 .date {
-  color: var(--site-text-faint);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  margin-top: 8px;
+  color: var(--site-snow);
   font-size: var(--site-t-small);
 }
 
-.item[open] .headline {
-  color: var(--site-text);
+.date b {
+  color: var(--site-pearl-light);
 }
 
-@media (hover: hover) {
-  .headline:hover {
-    color: var(--site-text);
+.body {
+  max-width: 26rem;
+  margin: 10px 0 0;
+  color: var(--site-snow);
+  font-size: var(--site-t-body);
+  line-height: 1.42;
+  text-wrap: pretty;
+}
+
+/* Said out loud, so it is in a bubble; the tail points down the stairs. */
+.said {
+  position: relative;
+  display: grid;
+  gap: 7px;
+  width: fit-content;
+  max-width: 22rem;
+  margin: 14px 0 0;
+  padding: 13px 16px 12px;
+  border-radius: 16px 16px 16px 3px;
+  background: linear-gradient(172deg, var(--site-pearl-light), var(--site-plaster));
+  box-shadow: 0 14px 18px -8px color-mix(in srgb, var(--site-night-0) 80%, transparent);
+  color: var(--site-ink);
+  font-size: 1.0625rem;
+  font-weight: 750;
+  line-height: 1.25;
+  text-wrap: balance;
+  transform-origin: 0 100%;
+}
+
+.by {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--site-ink-warm);
+  font-size: var(--site-t-caption);
+  font-weight: 650;
+}
+
+.paw {
+  flex: none;
+  width: 16px;
+  transform: rotate(-14deg);
+}
+
+.thing {
+  position: relative;
+  display: grid;
+  align-self: stretch;
+  align-content: end;
+  justify-items: center;
+}
+
+/* ---------- The lamp ---------- */
+
+.lamp {
+  position: absolute;
+  z-index: 1;
+  top: 14px;
+  right: 24px;
+  width: 58px;
+  height: 20px;
+  border-radius: 30px 30px 5px 5px;
+  background: linear-gradient(
+    var(--site-text-faint),
+    var(--site-ink-soft) 40%,
+    var(--site-night-0)
+  );
+}
+
+/* The glass under the shade. */
+.lamp::before {
+  position: absolute;
+  top: 100%;
+  left: 10%;
+  width: 80%;
+  height: 8px;
+  border-radius: 0 0 20px 20px;
+  background: var(--site-pearl-light);
+  box-shadow: 0 0 22px 8px color-mix(in srgb, var(--site-plaster) 70%, transparent);
+  content: '';
+}
+
+/* What it throws: down the wall, and over the words. */
+.lamp::after {
+  position: absolute;
+  z-index: -1;
+  top: 8px;
+  left: 50%;
+  width: 760px;
+  height: 560px;
+  background: radial-gradient(
+    ellipse 50% 74% at 50% 0,
+    color-mix(in srgb, var(--site-pearl-light) 82%, transparent),
+    color-mix(in srgb, var(--site-plaster) 40%, transparent) 26%,
+    color-mix(in srgb, var(--site-dusk) 24%, transparent) 56%,
+    transparent
+  );
+  content: '';
+  pointer-events: none;
+  mask-image: linear-gradient(transparent, black 110px);
+  transform: translateX(-50%);
+}
+
+/* The landing in the dark, until the timer. Every word can still be read. */
+@media (prefers-reduced-motion: no-preference) {
+  .lamp::before,
+  .lamp::after {
+    opacity: 0.1;
+  }
+
+  .on .lamp::before,
+  .on .lamp::after {
+    animation: tube 900ms linear calc(var(--lag, 0) * 260ms) both;
+  }
+
+  /* The bulb on the second floor has been reported. */
+  .on:nth-child(2) .lamp::before,
+  .on:nth-child(2) .lamp::after {
+    animation:
+      tube 900ms linear calc(var(--lag, 0) * 260ms) both,
+      dying 7300ms linear 2400ms infinite;
+  }
+
+  .said {
+    opacity: 0;
+    transform: translateY(12px) scale(0.86);
+  }
+
+  .on .said {
+    animation: speak 520ms var(--ease-smooth) calc(520ms + var(--lag, 0) * 260ms) both;
   }
 }
 
-.story {
-  display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-  align-items: end;
-  gap: clamp(20px, 4vw, 72px);
-  padding: clamp(20px, 2.4vw, 44px) 0 clamp(16px, 2vw, 40px);
+@keyframes tube {
+  from,
+  12%,
+  26%,
+  38% {
+    opacity: 0.1;
+  }
+
+  14%,
+  24% {
+    opacity: 0.7;
+  }
+
+  40%,
+  46% {
+    opacity: 0.85;
+  }
+
+  50% {
+    opacity: 0.4;
+  }
+
+  56%,
+  to {
+    opacity: 1;
+  }
 }
 
-.item[open] .story {
-  animation: unfold var(--motion-cinema) var(--ease-enter);
+@keyframes dying {
+  from,
+  60%,
+  64%,
+  71%,
+  to {
+    opacity: 1;
+  }
+
+  62% {
+    opacity: 0.3;
+  }
+
+  66%,
+  69% {
+    opacity: 0.55;
+  }
 }
 
-.story img {
-  display: block;
-  width: 100%;
-  aspect-ratio: 2 / 1;
-  border-radius: var(--site-r);
-  object-fit: cover;
-}
-
-.story p {
-  max-width: 30rem;
-  margin: 0;
-  color: var(--site-text-soft);
-  font-size: var(--site-t-lede);
-  line-height: 1.45;
-}
-
-@keyframes unfold {
+@keyframes speak {
   from {
     opacity: 0;
-    transform: translateY(24px);
-  }
-}
-
-@media (max-width: 720px) {
-  .story {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .item[open] .story {
-    animation: none;
-  }
-}
-
-.date b {
-  margin-right: 0.8em;
-  color: var(--site-text);
-  font-weight: 750;
-}
-
-/*
- * A desk: the headlines down the left and the open one's picture filling
- * the whole right side of the screen, so all of it is read at once.
- */
-@media (min-width: 1000px) and (min-aspect-ratio: 1/1), (min-width: 640px) and (max-height: 560px) {
-  .news {
-    --site-t-title: min(3.9vw, 8svh);
-
-    display: flex;
-    align-items: center;
-    min-height: 100svh;
-    padding-top: 72px;
-    padding-bottom: calc(var(--site-dock) + 16px);
-    overflow: hidden;
+    transform: translateY(12px) scale(0.86);
   }
 
-  .inner {
-    width: 100%;
-  }
-
-  .inner h2 {
-    margin: 0;
-    white-space: nowrap;
-  }
-
-  .item {
-    width: 41vw;
-    padding: clamp(8px, 1.5svh, 20px) 0;
-  }
-
-  .headline {
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .title {
-    font-size: clamp(1.375rem, min(2.5vw, 4.4svh), 3rem);
-  }
-
-  .story {
-    display: block;
-    padding: 14px 0 0;
-  }
-
-  .item[open] .story {
-    animation: none;
-  }
-
-  .item[open] .story p {
-    animation: unfold var(--motion-cinema) var(--ease-enter);
-  }
-
-  .story img {
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 51vw;
-    height: 100%;
-    border-radius: 0;
-    aspect-ratio: auto;
-    animation: develop var(--motion-cinema) var(--ease-enter);
-  }
-}
-
-/* The picture slides in from the edge of the screen. */
-@keyframes develop {
-  from {
-    clip-path: inset(0 0 0 100%);
-    transform: scale(1.12);
+  62% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.03);
   }
 
   to {
-    clip-path: inset(0);
+    opacity: 1;
+    transform: none;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .item[open] .story p,
-  .story img {
-    animation: none;
+/* ---------- Concrete ---------- */
+
+/* A worn edge with the light on it, and the dark under it. */
+.slab {
+  grid-column: 1 / -1;
+  height: var(--slab);
+  margin: -14px calc(var(--site-gutter) * -1) 0;
+  background: linear-gradient(
+    var(--site-text-soft) 0 3px,
+    var(--site-text-faint) 3px 7px,
+    var(--site-ink-soft) 7px,
+    var(--site-night-2)
+  );
+}
+
+/* ---------- Under the stairs ---------- */
+
+.under {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 calc(var(--site-gutter) * -1);
+  padding: 34px var(--site-gutter) 16px;
+  background: linear-gradient(var(--site-night-0), var(--site-night-2));
+}
+
+.under > * {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+/* ---------- A sideways phone, an upright tablet ---------- */
+
+@media (min-width: 640px) {
+  .landing {
+    grid-template-columns: minmax(0, 1fr) 200px;
+    gap: 40px;
+  }
+
+  .lamp {
+    right: 92px;
+  }
+
+  .floor {
+    right: 180px;
   }
 }
 
-/* A phone on its side: the same page, set small. */
-@media (max-height: 560px) and (min-width: 640px) {
+/* ---------- A desk: the stairs climb across the page ---------- */
+
+@media (min-width: 1000px) and (min-aspect-ratio: 1/1) {
   .news {
-    --site-t-title: 1.75rem;
+    --rise: 92px;
+    --gap: 74px;
+    --under: color-mix(in srgb, var(--site-night-0) 50%, var(--site-night-1));
 
-    padding-top: 28px;
+    --mortar: color-mix(in srgb, var(--site-night-3) 26%, transparent);
+
+    padding-bottom: 0;
   }
 
-  .item {
-    padding: 5px 0;
+  .stairs {
+    min-height: max(100svh, 860px);
+    padding-bottom: calc(var(--site-dock) + 24px);
   }
 
-  .headline {
-    gap: 2px;
+  .head {
+    position: absolute;
+    top: 0;
+    left: 0;
+    max-width: 30rem;
+    margin: 0;
   }
 
-  .title {
-    font-size: 1.125rem;
-    line-height: 1.1;
-  }
-
-  .item:not([open]) .date {
-    display: none;
-  }
-
-  .story {
+  /* Laid out right to left, so the newest is the highest and the first read out. */
+  .landings {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: var(--gap);
+    align-items: end;
+    direction: rtl;
     padding-top: 6px;
   }
 
-  .story p {
-    font-size: 1rem;
-    line-height: 1.35;
+  .landing {
+    --lag: var(--i);
+
+    display: block;
+    min-height: 372px;
+    margin-bottom: calc((3 - var(--i)) * var(--rise));
+    padding: 62px 0 var(--slab);
+    direction: ltr;
+  }
+
+  .landing::before {
+    inset: auto 0 var(--slab) calc(var(--gap) * -1);
+    height: 118px;
+    border-top: 3px solid var(--site-night-3);
+    background: color-mix(in srgb, var(--site-evening) 50%, var(--site-night-1));
+  }
+
+  .landing:first-child::before,
+  .landing:first-child .slab {
+    right: -50vw;
+  }
+
+  .landing:last-child::before,
+  .landing:last-child .slab {
+    left: -50vw;
+  }
+
+  /* Everything under a landing is the inside of the building. */
+  .landing::after {
+    position: absolute;
+    z-index: -1;
+    top: 100%;
+    right: 0;
+    left: calc(var(--gap) * -1);
+    height: 100vh;
+    /* Painted brick, two courses to a repeat. */
+    background:
+      linear-gradient(90deg, var(--mortar) 3px, transparent 3px) 0 0 / 58px 44px,
+      linear-gradient(90deg, var(--mortar) 3px, transparent 3px) 29px 22px / 58px 44px,
+      linear-gradient(var(--mortar) 3px, transparent 3px) 0 0 / 100% 22px,
+      var(--under);
+    /* Under the landing itself, and then under its stairs. */
+    clip-path: polygon(
+      var(--gap) -1px,
+      100% -1px,
+      100% 100%,
+      0 100%,
+      0 calc(var(--rise) - var(--slab)),
+      var(--gap) calc(var(--rise) - var(--slab))
+    );
+    content: '';
+  }
+
+  .landing:first-child::after {
+    right: -50vw;
+  }
+
+  .landing:last-child::after {
+    left: -50vw;
+    clip-path: none;
+  }
+
+  .slab {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    margin: 0;
+  }
+
+  /* Its thing stands beside what was said, never in front of it. */
+  .said {
+    margin-right: 108px;
+  }
+
+  .thing {
+    position: absolute;
+    right: 0;
+    bottom: var(--slab);
+    width: 104px;
+    transform: scale(0.84);
+    transform-origin: 100% 100%;
+  }
+
+  .floor {
+    top: auto;
+    right: 0;
+    bottom: 0;
+    font-size: 17rem;
+  }
+
+  .lamp {
+    top: 14px;
+    right: 24px;
+  }
+
+  .under {
+    position: absolute;
+    right: 0;
+    bottom: calc(var(--site-dock) + 18px);
+    justify-content: flex-end;
+    gap: 56px;
+    margin: 0;
+    padding: 0 0 6px;
+    background: none;
   }
 }
 
-/* A tablet held upright: each of the night's sections has the screen to itself. */
-@media (min-width: 700px) and (max-width: 999px) and (min-height: 900px) {
+@media (min-width: 1000px) and (max-width: 1320px) and (min-aspect-ratio: 1/1) {
   .news {
-    min-height: 100svh;
+    --gap: 40px;
   }
 
-  .story {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 20px;
+  .said {
+    margin-right: 84px;
+    padding: 11px 12px 10px;
+    font-size: 1rem;
   }
 
-  .title {
-    font-size: 2.25rem;
-  }
-
-  .item:not([open]) .date b {
-    display: none;
-  }
-
-  /* The open story's picture takes the height the headlines leave. */
-  .story img {
-    height: max(320px, 100svh - 700px);
-    aspect-ratio: auto;
-  }
-
-  .story p {
-    max-width: 38rem;
+  .thing {
+    transform: scale(0.8);
+    transform-origin: 100% 100%;
   }
 }

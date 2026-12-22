@@ -1,0 +1,78 @@
+/* The two flights of the stairwell. Which one is drawn follows `news.module.css`. */
+
+.down {
+  position: relative;
+  display: block;
+  grid-column: 1 / -1;
+  width: calc(100% + var(--site-gutter) * 2);
+  height: 78px;
+  margin: 0 calc(var(--site-gutter) * -1);
+  overflow: visible;
+  background: linear-gradient(
+    color-mix(in srgb, var(--site-night-0) 70%, transparent),
+    transparent
+  );
+}
+
+/* The next one goes back the other way. */
+:nth-child(even) > .down {
+  transform: scaleX(-1);
+}
+
+:last-child > .down {
+  display: none;
+}
+
+.up {
+  position: absolute;
+  z-index: 0;
+  right: 100%;
+  bottom: calc(var(--rise) * -1 + var(--slab));
+  display: none;
+  width: var(--gap);
+  height: var(--rise);
+  overflow: visible;
+}
+
+:last-child > .up {
+  display: none;
+}
+
+.mass {
+  fill: var(--site-ink-soft);
+}
+
+.solid {
+  fill: var(--under);
+}
+
+.tread {
+  fill: none;
+  stroke: var(--site-text-soft);
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
+}
+
+.posts,
+.rail {
+  fill: none;
+  stroke: var(--site-night-0);
+  stroke-linecap: round;
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
+}
+
+.rail {
+  stroke: color-mix(in srgb, var(--site-dusk-shade) 62%, var(--site-ink-warm));
+  stroke-width: 9;
+}
+
+@media (min-width: 1000px) and (min-aspect-ratio: 1/1) {
+  .down {
+    display: none;
+  }
+
+  :not(:last-child) > .up {
+    display: block;
+  }
+}

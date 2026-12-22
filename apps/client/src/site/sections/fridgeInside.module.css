@@ -197,6 +197,19 @@
   text-align: center;
 }
 
+.place::after {
+  position: absolute;
+  z-index: 0;
+  right: -12px;
+  bottom: -7px;
+  left: -6px;
+  height: 15px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--site-ink) 40%, transparent);
+  filter: blur(6px);
+  content: '';
+}
+
 .place {
   position: relative;
   flex: none;
@@ -549,7 +562,10 @@
   .row,
   .rack,
   .salad {
-    zoom: 0.9;
+    /* The labels take it back, so they still read at 14 px. */
+    --small: 0.9;
+
+    zoom: var(--small);
   }
 }
 
@@ -560,7 +576,8 @@
     display: block;
   }
 
-  .row > .wide:nth-child(n + 8) {
+  .row > .wide:nth-child(n + 8),
+  .row > .pizza {
     display: none;
   }
 
@@ -597,7 +614,8 @@
 
 /* A wide fridge has bigger shopping in it, and a second drawer. */
 @media (min-width: 1100px) {
-  .row > .wide:nth-child(n + 8) {
+  .row > .wide:nth-child(n + 8),
+  .row > .pizza {
     display: block;
   }
 
@@ -645,40 +663,22 @@
   }
 }
 
-/* A phone on its side: everything a size down, so the whole fridge is on the screen. */
+/* A phone on its side: two shelves, full size, so all of it is on the screen at once. */
 @media (max-height: 560px) {
   .inside {
-    padding-top: 18px;
-  }
-
-  .row,
-  .rack,
-  .salad {
-    zoom: 0.8;
+    padding-top: 20px;
   }
 
   .shelf + .shelf {
     margin-top: 6px;
   }
 
-  .glass {
-    height: 24px;
-  }
-
   .foot {
-    margin-top: 8px;
-  }
-
-  .drawer {
-    min-height: 60px;
-  }
-
-  .front {
-    padding-top: 8px;
+    display: none;
   }
 
   .excuse {
-    top: 104px;
+    top: 98px;
   }
 }
 

@@ -1,9 +1,12 @@
 /**
- * The Freeloader's arm, reaching in from the side of the fridge: a yellow
- * sleeve, brown fur and a hand with pads and claws. It has two hands to
- * show: an open one while it makes its mind up, and one that takes hold of a
- * pot by the lid, so the label under it can still be read. The pot goes
- * between the two layers of the second.
+ * The Freeloader's arm, reaching in from the side of the fridge, drawn after
+ * his approved sheet: a loose yellow sleeve, a forearm of overlapping tufts
+ * and a smooth brown hand with three fingers and a thumb. He has no claws.
+ *
+ * There is not a line in it. Every part is shaped by the one lamp above:
+ * light on top, dark under, and a soft shadow on whatever it covers. It has
+ * two hands to show, an open one while it makes its mind up and one that
+ * holds a pot by the lid; the pot goes between the two layers of the second.
  *
  * Measured in the pot's own pixels: the pot stands from 0,0 to 88,66.
  */
@@ -13,94 +16,141 @@ import styles from './arm.module.css';
 
 const VIEW = '-60 -70 520 210';
 
-/** Where hair number `index` starts, 0 to 1 each way: spread evenly, with no rows in it. */
-const spread = (index: number): readonly [number, number] => [
-  (index * 0.754877) % 1,
-  (index * 0.56984) % 1,
-];
+type Point = readonly [x: number, y: number];
 
-interface Hair {
+const at = (x: number, y: number): string => `${x.toFixed(1)} ${y.toFixed(1)}`;
+
+/** A finger from its knuckle to its tip: thick, a little fuller past the middle, and blunt. */
+function finger([ax, ay]: Point, [bx, by]: Point, thick: number, bend: number): string {
+  const long = Math.hypot(bx - ax, by - ay);
+  const [ux, uy] = [(bx - ax) / long, (by - ay) / long];
+  /** A point `t` of the way along and `out` to the side, on a finger that curls by `bend`. */
+  const on = (t: number, out: number): string => {
+    const curl = bend * 4 * t * (1 - t);
+    return at(ax + ux * long * t - uy * (out + curl), ay + uy * long * t + ux * (out + curl));
+  };
+  const w = thick / 2;
+  return [
+    `M${on(-0.1, w * 1.05)}`,
+    `C${on(0.2, w * 0.98)} ${on(0.42, w * 0.9)} ${on(0.64, w * 0.98)}`,
+    `C${on(0.84, w * 1.04)} ${on(1.02, w * 0.74)} ${on(1.03, 0)}`,
+    `C${on(1.02, -w * 0.74)} ${on(0.84, -w * 1.04)} ${on(0.64, -w * 0.98)}`,
+    `C${on(0.42, -w * 0.9)} ${on(0.2, -w * 0.98)} ${on(-0.1, -w * 1.05)}`,
+    /* Round at the root too, where it goes into the hand. */
+    `C${on(-0.5, -w * 0.9)} ${on(-0.5, w * 0.9)} ${on(-0.1, w * 1.05)}Z`,
+  ].join('');
+}
+
+interface Tuft {
   readonly d: string;
-  readonly light: boolean;
+  /** 0 along the top of the arm to 1 underneath: which light it is in. */
+  readonly down: number;
 }
 
-/** Short strokes laid the way fur lies, back towards the wrist, the same every time. */
-function hairs(count: number, x: number, y: number, wide: number, tall: number): readonly Hair[] {
-  return Array.from({ length: count }, (_, index) => {
-    const [u, v] = spread(index + 1);
-    const long = 8 + (index % 5) * 1.5;
-    const at = `${(x + u * wide).toFixed(1)} ${(y + v * tall).toFixed(1)}`;
-    return {
-      d: `M${at}q${(-long / 2).toFixed(1)} .5 ${(-long).toFixed(1)} ${String(2 + (index % 3))}`,
-      light: v < 0.55 && index % 2 === 0,
-    };
-  });
-}
+/**
+ * The forearm's fur: long tufts with their points to the hand, laid from the
+ * wrist back so each covers the roots of the ones in front. No two lie quite
+ * the same way, and some lie together in a clump.
+ */
+const TUFTS: readonly Tuft[] = Array.from({ length: 118 }, (_, index) => {
+  const back = index / 118;
+  const u = (index * 0.754877) % 1;
+  const v = (index * 0.56984) % 1;
+  const x = 138 + back * 72 + u * 8;
+  const y = -23 + v * 64;
+  const long = 19 + ((index * 0.3819) % 1) * 17;
+  const half = 3.4 + u * 2.6;
+  /* Out at the edges, and a little up or down by clumps of five. */
+  const lie = (v - 0.5) * 11 + (((Math.floor(index / 5) * 0.618) % 1) - 0.5) * 9;
+  const tip = at(x - long, y + lie);
+  return {
+    d: `M${at(x + 9, y - half)}C${at(x - long * 0.3, y - half * 1.1)} ${at(x - long * 0.7, y + lie * 0.6 - half * 0.5)} ${tip}C${at(x - long * 0.6, y + lie * 0.5 + half)} ${at(x - long * 0.2, y + half * 1.2)} ${at(x + 9, y + half)}Z`,
+    down: Math.min(1, Math.max(0, v + (u - 0.5) * 0.24)),
+  };
+});
 
-const FOREARM_HAIR = hairs(110, 146, -16, 60, 58);
-const HAND_HAIR = hairs(34, 104, -20, 42, 46);
-
-function Fur({ hair }: { readonly hair: readonly Hair[] }): React.JSX.Element {
-  return (
-    <>
-      {hair.map(({ d, light }) => (
-        <path key={d} className={light ? styles.hairLight : styles.hair} d={d} />
-      ))}
-    </>
-  );
-}
-
-/** A tufted edge from right to left, for the outline of the forearm. */
-function tufts(from: number, to: number, y: number, out: 1 | -1): string {
-  const steps = 7;
-  const wide = (to - from) / steps;
-  return Array.from({ length: steps }, (_, index) => {
-    const deep = (4 + ((index * 5) % 6)) * out;
-    return `l${(wide * 0.72).toFixed(1)} ${String(deep)}L${(from + wide * (index + 1)).toFixed(1)} ${(y - out * index * 0.9).toFixed(1)}`;
-  }).join('');
-}
-
-const FOREARM = `M212 -26${tufts(212, 136, -24, -1)}L134 46${tufts(136, 212, 44, 1)}Z`;
+const LIGHTS = [styles.tuft0, styles.tuft1, styles.tuft2, styles.tuft3, styles.tuft4] as const;
 
 function Forearm(): React.JSX.Element {
   return (
     <>
-      <path className={styles.fur} d={FOREARM} />
-      {/* The side turned from the lamp, and the light along the top. */}
-      <path className={styles.shade} d="M136 34C170 40 210 46 250 48v12c-44 2-84-2-114-12Z" />
-      <Fur hair={FOREARM_HAIR} />
+      <path className={styles.under} d="M132-22C160-30 200-32 224-30V48c-30 6-66 4-94-4Z" />
+      {TUFTS.map(({ d, down }) => (
+        <path key={d} className={LIGHTS[Math.min(4, Math.floor(down * 5))]} d={d} />
+      ))}
+      {/* It goes round: the light along its top, and its own dark side. */}
+      <path className={styles.glow} d="M136-20c30-8 60-10 84-9v9c-28-2-58 2-84 8Z" />
+      <path className={styles.dark} d="M130 30c30 10 62 14 92 12v14c-34 4-68 0-92-10Z" />
+
+      <path className={styles.hole} d="M206-50c-12 34-12 82 2 118l18 4V-54Z" />
       <path
         className={styles.sleeve}
-        transform="translate(-40 0)"
-        d="M232-46c30-8 130-16 232-18V96c-100 2-200-4-228-12-10-36-12-90-4-130Z"
+        d="M208-52c40-10 150-18 252-20V94c-90 4-190-6-246-22 8-4 6-14 2-26-8-30-10-62-8-98Z"
       />
+      <path className={styles.sleeveDark} d="M214 58c60 18 160 26 246 22v16c-90 4-186-6-246-24Z" />
       <path
-        className={styles.fold}
-        transform="translate(-40 0)"
-        d="M262-38c-8 40-6 80 2 116M306-46c-12 30-6 60-16 104M360-50c-8 44 2 90-8 136"
+        className={styles.sleeveDark}
+        d="M252-46c-6 30 0 66 12 104 4-34-2-74 0-106ZM304-52c-14 34-12 74-2 112 8-36 6-78 14-114Z"
       />
-      <path
-        className={styles.hem}
-        transform="translate(-40 0)"
-        d="M232-46c-8 40-6 94 4 130l14 3c-10-40-12-92-4-136Z"
-      />
+      <path className={styles.sleeveLit} d="M214-44c60-12 150-18 246-20v9c-90 2-186 8-246 20Z" />
+      <path className={styles.stitch} d="M222-52c-8 36-6 82 6 124M227-53c-8 36-6 82 6 126" />
     </>
   );
 }
 
-const CLAW = 'M-4 0Q-3 10 0 13Q4 9 4 0Z';
+const OPEN: readonly string[] = [
+  finger([116, -8], [72, -40], 25, -4),
+  finger([112, 8], [54, -8], 27, -3),
+  finger([114, 24], [62, 32], 26, 3),
+];
+const OPEN_THUMB = finger([140, -10], [124, -50], 25, 4);
 
-/** Fingers of the open hand: where each starts, bends and ends. */
-const OPEN = [
-  { d: 'M112-8Q92-28 74-36', at: [70, -39, 118] },
-  { d: 'M104 2Q78-8 56-12', at: [51, -13, 100] },
-  { d: 'M102 14Q76 12 52 15', at: [47, 16, 86] },
-  { d: 'M106 26Q84 34 64 42', at: [60, 44, 68] },
-  { d: 'M130-14Q126-36 114-50', at: [112, -54, 150] },
-] as const;
+const HAND =
+  'M98-14C106-30 134-34 152-22c12 8 16 20 14 34-2 18-14 32-32 32-20 0-34-10-38-24-3-12-3-24 2-34Z';
 
-/** Where the fingertips come down over the lid. */
-const GRIP = [30, 47, 64, 81] as const;
+/** Three over the lid, side by side, and the thumb against the pot's side. */
+const GRIP: readonly string[] = [
+  finger([50, -24], [33, 13], 25, -5),
+  finger([72, -27], [56, 15], 26, -5),
+  finger([94, -23], [79, 12], 24, -5),
+];
+const GRIP_THUMB = finger([126, 14], [80, 40], 23, -6);
+
+const BACK =
+  'M34-8C36-32 66-44 100-42c32 2 56 14 66 24V36c-10 12-26 16-40 12-14-4-20-14-22-26L98 0 36 2Z';
+
+function Paints(): React.JSX.Element {
+  return (
+    <defs>
+      <linearGradient id="arm-hand" gradientUnits="userSpaceOnUse" x1="0" y1="-46" x2="0" y2="50">
+        <stop className={styles.lit} offset="0" />
+        <stop className={styles.mid} offset="0.42" />
+        <stop className={styles.low} offset="1" />
+      </linearGradient>
+      <linearGradient id="arm-finger" x1="0.1" y1="0" x2="0.5" y2="1">
+        <stop className={styles.lit} offset="0" />
+        <stop className={styles.mid} offset="0.45" />
+        <stop className={styles.low} offset="1" />
+      </linearGradient>
+      <linearGradient id="arm-sleeve" gradientUnits="userSpaceOnUse" x1="0" y1="-62" x2="0" y2="92">
+        <stop className={styles.teeLit} offset="0" />
+        <stop className={styles.tee} offset="0.4" />
+        <stop className={styles.teeLow} offset="1" />
+      </linearGradient>
+    </defs>
+  );
+}
+
+/** A finger as light sees it: what it darkens, itself, and the shine along its top. */
+function Finger({ d }: { readonly d: string }): React.JSX.Element {
+  return (
+    <>
+      <path className={styles.cast} d={d} transform="translate(3 4)" />
+      <path className={styles.finger} d={d} />
+      <path className={styles.sheen} d={d} transform="translate(1.500 -1)" />
+    </>
+  );
+}
 
 export function ArmBehind(): React.JSX.Element {
   return (
@@ -110,44 +160,28 @@ export function ArmBehind(): React.JSX.Element {
       aria-hidden="true"
       focusable="false"
     >
-      <defs>
-        <linearGradient id="raccoon-fur" x1="0" y1="0" x2="0" y2="1">
-          <stop className={styles.lit} offset="0" />
-          <stop className={styles.mid} offset="0.38" />
-          <stop className={styles.dim} offset="1" />
-        </linearGradient>
-      </defs>
-      <Forearm />
+      <Paints />
       <g className={styles.openHand}>
-        {OPEN.map(({ d, at: [x, y, turn] }) => (
-          <g key={d}>
-            <path
-              className={styles.claw}
-              d={CLAW}
-              transform={`translate(${String(x)} ${String(y)}) rotate(${String(turn)})`}
-            />
-            <path className={styles.finger} d={d} />
-            <path className={styles.fingerLight} d={d} />
-            <ellipse className={styles.pad} cx={x + 5} cy={y + 2} rx="7" ry="6" />
-          </g>
+        <Finger d={OPEN_THUMB} />
+        {OPEN.map((d) => (
+          <Finger key={d} d={d} />
         ))}
+        <path className={styles.hand} d={HAND} />
+        <path className={styles.glow} d="M106-16c10-10 30-12 44-3-14-4-32-2-44 9Z" />
         <path
-          className={styles.palm}
-          d="M104-18c22-12 46-4 50 14 6 22 0 44-20 50-20 4-36-8-40-26-2-16 0-32 10-38Z"
-        />
-        <path
-          className={styles.pad}
-          d="M108 2c8-8 20-6 26 2 8 8 8 24-2 28-8 2-10-4-18-4-10 0-14-16-6-26Z"
+          className={styles.dark}
+          d="M102 20c10 14 34 20 58 4-4 16-20 22-36 18-12-3-20-12-22-22Z"
         />
       </g>
       <g className={styles.gripHand}>
+        <path className={styles.hand} d={BACK} />
+        <path className={styles.glow} d="M50-28c24-14 70-14 100 2-34-9-70-8-100 6Z" />
         <path
-          className={styles.palm}
-          d="M28-6C34-28 74-38 108-32c26 4 46 20 46 40 0 22-14 38-32 38-12 0-18-10-20-24L96 2 28 4Z"
+          className={styles.dark}
+          d="M106 18c14 18 40 20 60 6v14c-14 14-34 14-46 6-8-6-12-14-14-26Z"
         />
-        <Fur hair={HAND_HAIR} />
-        <path className={styles.knuckles} d="M42-14q6-8 12-4M60-19q7-8 13-3M78-21q8-7 14-1" />
       </g>
+      <Forearm />
     </svg>
   );
 }
@@ -161,26 +195,15 @@ export function ArmFront(): React.JSX.Element {
       focusable="false"
     >
       <g className={styles.gripHand}>
-        {GRIP.map((x, index) => (
-          <g key={x}>
-            <path
-              className={styles.claw}
-              d={CLAW}
-              transform={`translate(${String(x)} ${String(12 + (index % 2) * 2)}) rotate(8)`}
-            />
-            <path
-              className={styles.finger}
-              d={`M${String(x + 8)} -13Q${String(x + 1)} -8 ${String(x)} ${String(6 + (index % 2) * 2)}`}
-            />
-            <path
-              className={styles.fingerLight}
-              d={`M${String(x + 8)} -13Q${String(x + 1)} -8 ${String(x)} ${String(6 + (index % 2) * 2)}`}
-            />
-          </g>
+        {/* What the hand does to the pot's own light. */}
+        <path
+          className={styles.onPot}
+          d="M22 10C30 26 74 30 84 14l-2 34c-6 8-14 6-16-2-14-14-38-8-46-24Z"
+        />
+        <Finger d={GRIP_THUMB} />
+        {GRIP.map((d) => (
+          <Finger key={d} d={d} />
         ))}
-        <path className={styles.claw} d={CLAW} transform="translate(77 42) rotate(72)" />
-        <path className={styles.finger} d="M118 20Q104 38 84 40" />
-        <path className={styles.fingerLight} d="M118 20Q104 38 84 40" />
       </g>
     </svg>
   );

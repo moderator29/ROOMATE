@@ -1,10 +1,9 @@
-/* The Freeloader's arm. Its colours are the cast's: brown fur, a yellow tee. */
+/*
+ * The Freeloader's arm, shaped by light alone: nothing in it is outlined.
+ * Its colours are his own (`--site-fur*`, `--site-tee*` in identity.css).
+ */
 
 .arm {
-  --fur: color-mix(in srgb, var(--site-dusk-shade) 50%, var(--site-ink-warm));
-  --fur-deep: color-mix(in srgb, var(--site-dusk-shade) 22%, var(--site-ink-warm));
-  --fur-light: color-mix(in srgb, var(--site-plaster-shade) 45%, var(--fur));
-
   position: absolute;
   top: -70px;
   left: -60px;
@@ -12,6 +11,9 @@
   height: 210px;
   overflow: visible;
   pointer-events: none;
+
+  /* Soft shadows are drawn once, then the whole arm only ever moves. */
+  will-change: transform;
 }
 
 .front {
@@ -19,94 +21,143 @@
 }
 
 .behind {
-  filter: drop-shadow(0 12px 9px color-mix(in srgb, var(--site-ink) 45%, transparent));
+  filter: drop-shadow(-3px 15px 10px color-mix(in srgb, var(--site-ink) 42%, transparent));
 }
 
-.fur,
-.palm {
-  fill: url('#raccoon-fur');
-}
-
-/* The lamp is above it. */
 .lit {
-  stop-color: color-mix(in srgb, var(--fur-light) 70%, var(--fur));
+  stop-color: var(--site-fur-lit);
 }
 
 .mid {
-  stop-color: var(--fur);
+  stop-color: var(--site-fur);
 }
 
-.dim {
-  stop-color: var(--fur-deep);
+.low {
+  stop-color: var(--site-fur-low);
 }
 
-.palm {
-  stroke: var(--fur-deep);
-  stroke-width: 2.5;
+.teeLit {
+  stop-color: var(--site-tee-lit);
 }
 
-.shade {
-  fill: var(--fur-deep);
-  opacity: 0.7;
+.tee {
+  stop-color: var(--site-tee);
 }
 
-.hair,
-.hairLight,
-.knuckles {
-  fill: none;
-  stroke: var(--fur-deep);
-  stroke-linecap: round;
-  stroke-width: 1.7;
+.teeLow {
+  stop-color: var(--site-tee-low);
 }
 
-.hairLight {
-  stroke: var(--fur-light);
-}
+/* ---------- The hand ---------- */
 
-.knuckles {
-  stroke: var(--fur-light);
-  stroke-width: 3;
+.hand {
+  fill: url('#arm-hand');
 }
 
 .finger {
+  fill: url('#arm-finger');
+}
+
+/* The dark a finger leaves on its neighbour. */
+.cast {
+  fill: var(--site-fur-deep);
+  filter: blur(3px);
+  opacity: 0.62;
+}
+
+/* A thin wet shine on the lit side, kept inside by its own softness. */
+.sheen {
   fill: none;
-  stroke: var(--fur-deep);
+  stroke: color-mix(in srgb, var(--site-fur-lit) 55%, var(--site-sunrise));
+  stroke-dasharray: 26 400;
+  stroke-dashoffset: -6;
   stroke-linecap: round;
-  stroke-width: 19;
+  stroke-width: 2.5;
+  filter: blur(2px);
+  opacity: 0.55;
 }
 
-/* The same finger again, thinner: lit, with the darker one left as its edge. */
-.fingerLight {
-  fill: none;
-  stroke: var(--fur);
-  stroke-linecap: round;
-  stroke-width: 14;
+.glow {
+  fill: color-mix(in srgb, var(--site-fur-lit) 60%, var(--site-sunrise));
+  filter: blur(4px);
+  opacity: 0.6;
 }
 
-.pad {
-  fill: color-mix(in srgb, var(--site-sunrise-shade) 82%, var(--fur-deep));
+.dark {
+  fill: var(--site-fur-deep);
+  filter: blur(6px);
+  opacity: 0.6;
 }
 
-.claw {
-  fill: color-mix(in srgb, var(--site-pearl-light) 70%, var(--fur-deep));
-  stroke: var(--fur-deep);
-  stroke-width: 1;
+.onPot {
+  fill: var(--site-ink-warm);
+  filter: blur(6px);
+  opacity: 0.42;
+}
+
+/* ---------- The fur ---------- */
+
+.under {
+  fill: var(--site-fur-low);
+}
+
+.tuft0 {
+  fill: var(--site-fur-lit);
+}
+
+.tuft1 {
+  fill: color-mix(in srgb, var(--site-fur-lit) 55%, var(--site-fur));
+}
+
+.tuft2 {
+  fill: var(--site-fur);
+}
+
+.tuft3 {
+  fill: color-mix(in srgb, var(--site-fur) 62%, var(--site-fur-low));
+}
+
+.tuft4 {
+  fill: color-mix(in srgb, var(--site-fur) 26%, var(--site-fur-low));
+}
+
+/* Each tuft is a little in the shade of the one over it. */
+.tuft0,
+.tuft1,
+.tuft2,
+.tuft3,
+.tuft4 {
+  filter: drop-shadow(-0.5px 1px 1.5px color-mix(in srgb, var(--site-fur-deep) 38%, transparent));
+}
+
+/* ---------- The sleeve ---------- */
+
+.hole {
+  fill: var(--site-fur-deep);
 }
 
 .sleeve {
-  fill: color-mix(in srgb, var(--site-plaster-shade) 55%, var(--site-dusk));
+  fill: url('#arm-sleeve');
 }
 
-.fold {
+.sleeveDark {
+  fill: var(--site-tee-low);
+  filter: blur(5px);
+  opacity: 0.6;
+}
+
+.sleeveLit {
+  fill: color-mix(in srgb, var(--site-tee-lit) 60%, var(--site-pearl-light));
+  filter: blur(3px);
+  opacity: 0.7;
+}
+
+.stitch {
   fill: none;
-  stroke: color-mix(in srgb, var(--site-dusk-shade) 80%, var(--site-ink-warm));
-  stroke-linecap: round;
-  stroke-width: 5;
-  opacity: 0.35;
-}
-
-.hem {
-  fill: color-mix(in srgb, var(--site-dusk-shade) 78%, var(--site-ink-warm));
+  stroke: var(--site-tee-low);
+  stroke-dasharray: 4 3;
+  stroke-width: 1.2;
+  opacity: 0.7;
 }
 
 /* Open until it touches; `fridgeInside.module.css` times the reach these belong to. */

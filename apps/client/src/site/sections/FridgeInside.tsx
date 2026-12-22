@@ -4,6 +4,7 @@
  * `styles.wide` marks the ones that wait for a wider one.
  */
 
+import { cx } from '../../ui/cx.ts';
 import { FRIDGE, WRITERS } from '../copy/day.ts';
 import {
   Bottle,
@@ -64,7 +65,7 @@ export function FridgeInside({
           <Lemon />
           <Swan label={IN.swan} className={styles.wide} />
           <Cake label={IN.cake} className={styles.wide} />
-          <PizzaBox label={IN.pizza} className={styles.wide} />
+          <PizzaBox label={IN.pizza} className={cx(styles.wide, styles.pizza)} />
           <Eggs className={styles.wide} />
           <div className={styles.place}>
             {open && !taken ? (

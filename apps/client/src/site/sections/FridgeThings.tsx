@@ -16,10 +16,14 @@ const mix = (a: string, share: number, b: string): string =>
 
 type Stop = readonly [at: number, colour: string, opacity?: number];
 
-/** Every paint runs across, lit from the left, unless it says `down`. */
+/**
+ * One lamp, over the middle of the shelf: every paint runs down and a little
+ * across. `down` runs straight down; `across` is for things with a fold in them.
+ */
 const PAINTS: readonly {
   readonly id: string;
   readonly down?: true;
+  readonly across?: true;
   readonly stops: readonly Stop[];
 }[] = [
   {
@@ -58,6 +62,7 @@ const PAINTS: readonly {
   },
   {
     id: 'carton',
+    across: true,
     stops: [
       [0, 'var(--site-snow)'],
       [0.66, 'var(--site-snow-shade)'],
@@ -76,6 +81,7 @@ const PAINTS: readonly {
   },
   {
     id: 'foil',
+    across: true,
     stops: [
       [0, 'var(--site-snow)'],
       [0.3, 'var(--site-text-faint)'],
@@ -109,19 +115,23 @@ const PAINTS: readonly {
   },
 ];
 
+const LIGHT = {
+  slant: { x1: 0.3, y1: 0, x2: 0.62, y2: 1 },
+  down: { x1: 0, y1: 0, x2: 0, y2: 1 },
+  across: { x1: 0, y1: 0, x2: 1, y2: 0 },
+} as const;
+
+function lie(down: true | undefined, across: true | undefined): keyof typeof LIGHT {
+  if (down === true) return 'down';
+  return across === true ? 'across' : 'slant';
+}
+
 export function FridgePaints(): React.JSX.Element {
   return (
     <svg className={styles.paints} aria-hidden="true" focusable="false">
       <defs>
-        {PAINTS.map(({ id, down, stops }) => (
-          <linearGradient
-            key={id}
-            id={`fridge-${id}`}
-            x1="0"
-            y1="0"
-            x2={down === true ? 0 : 1}
-            y2={down === true ? 1 : 0}
-          >
+        {PAINTS.map(({ id, down, across, stops }) => (
+          <linearGradient key={id} id={`fridge-${id}`} {...LIGHT[lie(down, across)]}>
             {stops.map(([at, colour, opacity = 1]) => (
               <stop key={at} offset={at} style={{ stopColor: colour, stopOpacity: opacity }} />
             ))}

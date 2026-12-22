@@ -20,7 +20,7 @@
   left: 0;
   height: 9px;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--site-ink) 55%, transparent);
+  background: color-mix(in srgb, var(--site-ink) 62%, transparent);
   filter: blur(3px);
   content: '';
 }
@@ -33,6 +33,7 @@
 
 .label {
   position: absolute;
+  z-index: 1;
   bottom: 13px;
   left: 50%;
   padding: 2px 7px 3px;
@@ -40,7 +41,7 @@
   background: var(--site-snow);
   box-shadow: 0 1px 2px color-mix(in srgb, var(--site-ink) 45%, transparent);
   color: var(--site-ink);
-  font-size: var(--site-t-caption);
+  font-size: calc(var(--site-t-caption) / var(--small, 1));
   font-weight: 800;
   line-height: 1.15;
   text-align: center;

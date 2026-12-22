@@ -113,6 +113,44 @@ test('the gold key reads at 4.5 to 1 or better', async ({ page }) => {
   expect(ratio).toBeGreaterThan(4.5);
 });
 
+test('there is never more than one gold Play on the screen', async ({ page }) => {
+  await open(page);
+  const gold = page.locator('a[href^="/play#"]');
+  const seen = async (): Promise<number> => {
+    /* The dock's key takes one calm transition to come and go. */
+    await page.waitForTimeout(900);
+    return gold.evaluateAll(
+      (keys) =>
+        keys.filter((key) => {
+          const box = key.getBoundingClientRect();
+          const on = box.width > 0 && box.bottom > 0 && box.top < window.innerHeight;
+          /* `--site-gold`, whatever the key says on it. */
+          const slab = getComputedStyle(key).backgroundColor;
+          return (
+            on &&
+            slab === 'rgb(255, 192, 46)' &&
+            key.closest('[inert]') === null &&
+            key.checkVisibility({ opacityProperty: true, visibilityProperty: true })
+          );
+        }).length,
+    );
+  };
+  expect(await seen()).toBe(1);
+  for (const id of ['s-day', 's-world', 's-news']) {
+    await page.locator(`#${id}`).evaluate((node) => {
+      node.scrollIntoView({ behavior: 'instant' });
+    });
+    expect(await seen(), id).toBe(1);
+  }
+  /* The last door, open: its own key is up and the dock's has gone. */
+  await page.locator('#s-final [data-scene]').evaluate((node) => {
+    const run = node.parentElement ?? node;
+    const box = run.getBoundingClientRect();
+    window.scrollTo({ top: box.bottom + window.scrollY - window.innerHeight, behavior: 'instant' });
+  });
+  expect(await seen()).toBe(1);
+});
+
 test('the day can be driven from the keyboard', async ({ page }) => {
   await open(page);
   const dial = page.getByTestId('site-dial');

@@ -103,11 +103,11 @@ interface CrowdProps {
   /** Who a place has cast itself, by id, because who fits where matters there (a cabin's seats). */
   readonly castRef?: { readonly current: ReadonlyMap<string, CrowdModelId> };
   /**
-   * Draw people this far from the camera, and further, as the welded far
+   * Draw people this far from the camera, and further, as the thinned far
    * figure (`crowdBake.ts`, `FarLite`): a few hundred triangles each. Off
    * unless a place asks for it, so every other place draws as it did.
    */
-  readonly lite?: { readonly fromMetres: number; readonly cell: number } | undefined;
+  readonly lite?: { readonly fromMetres: number } | undefined;
   /**
    * The share of people under an umbrella, in the wet (`SLEET.umbrellaShare`);
    * left out or 0, nobody. One instanced mesh, one draw call (`umbrella.ts`).
@@ -226,6 +226,8 @@ interface Drawn {
   readonly at: { x: number; z: number };
   /** How solid their far copy is (`farCopy.ts`); undefined until their first frame. */
   solid: number | undefined;
+  /** Drawn as the thinned figure (`FarLite`) when they are not near. */
+  thin: boolean;
 }
 
 /** Where in the baked pedal stroke a crank angle is, in frames from the top. */
@@ -343,13 +345,13 @@ function CrowdDrawn({
   readonly settled: { readonly current: (() => void) | null };
 }): React.JSX.Element {
   const gltfs = useGLTF(FAR_URLS) as unknown as GLTF[];
-  const liteCell = lite?.cell;
+  const thinned = lite !== undefined;
   const liteFrom = lite?.fromMetres ?? Infinity;
   /* The far draw keeps a slot for every rider the bikes can put out. */
   const farCapacity = capacity + (ride?.capacity ?? 0);
   const bake = useMemo(
-    () => bakeFar(gltfs, CROWD_MODEL_IDS, farCapacity, liteCell),
-    [gltfs, farCapacity, liteCell],
+    () => bakeFar(gltfs, CROWD_MODEL_IDS, farCapacity, thinned),
+    [gltfs, farCapacity, thinned],
   );
   useEffect(() => () => bake.dispose(), [bake]);
   useEffect(() => {
@@ -489,6 +491,7 @@ function CrowdDrawn({
             castAvoiding(person.id, roles.get(person.id), nearby),
           at: { x: person.x, z: person.z },
           solid: undefined,
+          thin: false,
         };
         drawn.current.set(person.id, info);
       }
@@ -659,7 +662,8 @@ function CrowdDrawn({
         s.scale.set(height, height * breath, height);
         s.matrix.compose(s.position, s.rotation, s.scale);
         const w = packed(blend, info.solid);
-        if (liteMesh !== null && liteData !== null && fromLens >= liteFrom) {
+        info.thin = fromLens >= liteFrom - (info.thin ? CROWD_LOD.liteBackM : 0);
+        if (liteMesh !== null && liteData !== null && info.thin) {
           liteMesh.setMatrixAt(liteCount, s.matrix);
           liteMesh.setColorAt(liteCount, s.colour);
           liteData.set([m, a, b, w], liteCount * 4);
@@ -688,8 +692,8 @@ function CrowdDrawn({
       shadeMesh.setMatrixAt(shadeCount, s.matrix);
       shadeCount += 1;
 
-      /* Something in their hands: a phone, a coffee, the shopping, a broom. */
-      const pastime = pastimeOf(person);
+      /* Something in their hands: a phone, a coffee, the shopping, a broom. Too small to see on the thinned figure. */
+      const pastime = info.thin && !drawnNear ? null : pastimeOf(person);
       if (pastime !== null) {
         placeProp(
           pastime,

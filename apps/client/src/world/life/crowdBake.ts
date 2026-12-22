@@ -108,9 +108,9 @@ export interface ModelMeasure {
 }
 
 /**
- * The far figure again with its vertices welded (`weldedCorners`): the same
- * frames, atlas and flipbook, a few hundred triangles instead of eleven
- * hundred. For the people furthest off, where a figure is a dozen pixels.
+ * The far figure again, thinned (`tools/roster/make-crowd-lod.ts`): the same
+ * points, frames, atlas and flipbook, three hundred triangles instead of
+ * eleven hundred. For the people furthest off, thirty pixels tall and less.
  */
 export interface FarLite {
   readonly geometry: BufferGeometry;
@@ -143,6 +143,12 @@ function skinnedIn(root: Object3D): SkinnedMesh | undefined {
     if (found === undefined && child instanceof SkinnedMesh) found = child;
   });
   return found;
+}
+
+/** The figure for the people furthest off, as the file carries it (`mesh.extras.lite`). */
+export function thinCorners(mesh: Object3D): readonly number[] {
+  const { lite } = mesh.userData as { readonly lite?: unknown };
+  return Array.isArray(lite) ? lite.filter((v): v is number => typeof v === 'number') : [];
 }
 
 function clipNamed(gltf: GLTF, name: string): AnimationClip | undefined {
@@ -311,19 +317,76 @@ interface ModelFrames {
   readonly normals: Float32Array[];
   readonly uv: Float32Array;
   readonly index: ArrayLike<number>;
+  /** The thinned figure's corners, into the same points. */
+  readonly thin: readonly number[];
   readonly seat: number;
   readonly walkSeconds: number;
   readonly ride: RideFit | null;
 }
 
-function normalsFor(positions: Float32Array, index: BufferAttribute | null): Float32Array {
-  const geometry = new BufferGeometry();
-  geometry.setAttribute('position', new BufferAttribute(positions, 3));
-  if (index !== null) geometry.setIndex(index);
-  geometry.computeVertexNormals();
-  const normal = geometry.getAttribute('normal').array;
-  geometry.dispose();
-  return Float32Array.from(normal);
+/**
+ * For each point, the first one standing in the same place. The files split
+ * a point wherever the texture has a seam, so one corner of a cheek is up to
+ * five points, and each lit by its own triangles alone it is five facets.
+ */
+export function placesOf(positions: ArrayLike<number>): Int32Array {
+  const first = new Map<string, number>();
+  const out = new Int32Array(positions.length / 3);
+  for (let v = 0; v < out.length; v += 1) {
+    const x = Math.round((positions[v * 3] ?? 0) * 1e5);
+    const y = Math.round((positions[v * 3 + 1] ?? 0) * 1e5);
+    const z = Math.round((positions[v * 3 + 2] ?? 0) * 1e5);
+    const at = `${x},${y},${z}`;
+    const known = first.get(at);
+    out[v] = known ?? v;
+    if (known === undefined) first.set(at, v);
+  }
+  return out;
+}
+
+/** The way each point faces: every triangle that meets at its place, by its size, seams or no seams. */
+export function sharedNormals(
+  positions: Float32Array,
+  corners: ArrayLike<number>,
+  places: Int32Array,
+): Float32Array {
+  /* Plain numbers throughout: this runs for every pose of every model as a place loads. */
+  const sum = new Float32Array(positions.length);
+  for (let c = 0; c + 2 < corners.length; c += 3) {
+    const a = corners[c] ?? 0;
+    const b = corners[c + 1] ?? 0;
+    const d = corners[c + 2] ?? 0;
+    const ax = positions[a * 3] ?? 0;
+    const ay = positions[a * 3 + 1] ?? 0;
+    const az = positions[a * 3 + 2] ?? 0;
+    const ux = (positions[b * 3] ?? 0) - ax;
+    const uy = (positions[b * 3 + 1] ?? 0) - ay;
+    const uz = (positions[b * 3 + 2] ?? 0) - az;
+    const vx = (positions[d * 3] ?? 0) - ax;
+    const vy = (positions[d * 3 + 1] ?? 0) - ay;
+    const vz = (positions[d * 3 + 2] ?? 0) - az;
+    const nx = uy * vz - uz * vy;
+    const ny = uz * vx - ux * vz;
+    const nz = ux * vy - uy * vx;
+    for (let k = 0; k < 3; k += 1) {
+      const to = (places[k === 0 ? a : k === 1 ? b : d] ?? 0) * 3;
+      sum[to] = (sum[to] ?? 0) + nx;
+      sum[to + 1] = (sum[to + 1] ?? 0) + ny;
+      sum[to + 2] = (sum[to + 2] ?? 0) + nz;
+    }
+  }
+  const out = new Float32Array(positions.length);
+  for (let v = 0; v < places.length; v += 1) {
+    const from = (places[v] ?? v) * 3;
+    const x = sum[from] ?? 0;
+    const y = sum[from + 1] ?? 0;
+    const z = sum[from + 2] ?? 0;
+    const long = Math.sqrt(x * x + y * y + z * z) || 1;
+    out[v * 3] = x / long;
+    out[v * 3 + 1] = y / long;
+    out[v * 3 + 2] = z / long;
+  }
+  return out;
 }
 
 function framesOf(gltf: GLTF, rides: boolean): ModelFrames | null {
@@ -424,11 +487,16 @@ function framesOf(gltf: GLTF, rides: boolean): ModelFrames | null {
     uv[i * 2 + 1] = uvAttribute === undefined ? 0 : uvAttribute.getY(i);
   }
   const corners = index === null ? Array.from({ length: count }, (_, i) => i) : index.array;
+  const bind = new Float32Array(count * 3);
+  for (let i = 0; i < count; i += 1)
+    bind.set([upright.getX(i), upright.getY(i), upright.getZ(i)], i * 3);
+  const places = placesOf(bind);
   return {
     frames,
-    normals: frames.map((frame) => normalsFor(frame, index)),
+    normals: frames.map((frame) => sharedNormals(frame, corners, places)),
     uv,
     index: corners,
+    thin: thinCorners(mesh),
     seat,
     walkSeconds,
     ride,
@@ -516,48 +584,6 @@ const FRAGMENT_GONE = /* glsl */ `
 if ( vCrowdGone > 0.0 && fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) ) < vCrowdGone ) discard;
 `;
 
-/**
- * A model's triangles with its vertices welded by where they stand: every
- * vertex in the same cube, `cell` of a unit-tall figure across, and on the
- * same patch of its texture, becomes the first of them, and the triangles
- * that fold to a line or a point are dropped. The survivors still name
- * vertices of the model, so they play the same baked frames.
- */
-export function weldedCorners(
-  index: ArrayLike<number>,
-  standing: ArrayLike<number>,
-  uv: ArrayLike<number>,
-  cell: number,
-): number[] {
-  const first = new Map<string, number>();
-  const welded = (v: number): number => {
-    const key = [
-      Math.floor((standing[v * 3] ?? 0) / cell),
-      Math.floor((standing[v * 3 + 1] ?? 0) / cell),
-      Math.floor((standing[v * 3 + 2] ?? 0) / cell),
-      Math.floor((uv[v * 2] ?? 0) * 4),
-      Math.floor((uv[v * 2 + 1] ?? 0) * 4),
-    ].join(',');
-    const known = first.get(key);
-    if (known !== undefined) return known;
-    first.set(key, v);
-    return v;
-  };
-  const out: number[] = [];
-  const seen = new Set<string>();
-  for (let t = 0; t + 2 < index.length; t += 3) {
-    const a = welded(index[t] ?? 0);
-    const b = welded(index[t + 1] ?? 0);
-    const c = welded(index[t + 2] ?? 0);
-    if (a === b || b === c || a === c) continue;
-    const key = [a, b, c].sort((x, y) => x - y).join(',');
-    if (seen.has(key)) continue;
-    seen.add(key);
-    out.push(a, b, c);
-  }
-  return out;
-}
-
 /** One figure's corners as a geometry: the corner number rides in position.x. */
 function cornerGeometry(
   corners: number,
@@ -579,14 +605,14 @@ function cornerGeometry(
 
 /**
  * Bakes the far copies of `ids`, in that order, into one instanced
- * figure. `gltfs[i]` is the far file of `ids[i]`. With `liteCell`, also
- * the welded figure (`FarLite`) on the same frames.
+ * figure. `gltfs[i]` is the far file of `ids[i]`. With `thinned`,
+ * also the figure for the people furthest off (`FarLite`), on the same frames.
  */
 export function bakeFar(
   gltfs: readonly GLTF[],
   ids: readonly CrowdModelId[],
   capacity: number,
-  liteCell?: number,
+  thinned = false,
 ): FarBake {
   const models = gltfs.map((gltf, m) => {
     const id = ids[m];
@@ -680,16 +706,14 @@ export function bakeFar(
 
   let lite: FarLite | null = null;
   let liteIndex: { texture: Texture; bytes: number } | null = null;
-  if (liteCell !== undefined) {
-    const welded = models.map((model) =>
-      model === null || model.frames[0] === undefined
-        ? []
-        : weldedCorners(model.index, model.frames[0], model.uv, liteCell),
-    );
-    const liteCorners = Math.max(3, ...welded.map((w) => w.length));
+  if (thinned) {
+    const thin = models.map((model) => model?.thin ?? []);
+    const liteCorners = Math.max(3, ...thin.map((corners) => corners.length));
     const index2 = new Float32Array(ids.length * liteCorners).fill(-1);
-    welded.forEach((w, m) => {
-      for (let c = 0; c < w.length; c += 1) index2[m * liteCorners + c] = w[c] ?? 0;
+    thin.forEach((corners, m) => {
+      corners.forEach((v, c) => {
+        index2[m * liteCorners + c] = v;
+      });
     });
     liteIndex = dataTexture(index2, RedFormat);
     const made = cornerGeometry(liteCorners, capacity);

@@ -914,8 +914,8 @@ export const GROUND_SHADOW = {
    * pavement, a mall's floor. The ground's own height is the caller's.
    */
   heightMetres: 0.015,
-  /** Sides on the fan. Sixteen is round at the distance it is seen from. */
-  sides: 16,
+  /** Sides on the fan: round at the distance it is seen from, and its edge is faded away. */
+  sides: 10,
   /**
    * How much of the disc is solid before the fade starts, as a fraction of
    * the radius. All fade and it reads as a smudge; none and it reads as a
@@ -1553,9 +1553,9 @@ export const NUDGE_REACTION = {
 } as const;
 
 /**
- * The busy city's people furthest off, drawn as the welded far figure
- * (`crowdBake.ts`, `FarLite`): a few hundred triangles instead of eleven
- * hundred, where a figure is a dozen pixels. The coast has done this since
+ * The busy city's people furthest off, drawn as the thinned far figure
+ * (`crowdBake.ts`, `FarLite`): three hundred triangles instead of eleven
+ * hundred, where a figure is thirty pixels and less. The coast has done this since
  * it was built (`COAST_CROWD_LITE`); the street, the station, the mall and
  * the airport do it since they got busy (16 December), so more than twice
  * the people cost about the triangles the quiet street did.
@@ -1563,7 +1563,7 @@ export const NUDGE_REACTION = {
  * `fromMetres` is the distance on the high tier; a phone's tiers bring it
  * closer (`GRAPHICS_TIERS.crowdLiteM`).
  */
-export const CITY_CROWD_LITE = { fromMetres: 46, cell: 0.11 } as const;
+export const CITY_CROWD_LITE = { fromMetres: 30 } as const;
 
 /**
  * What the crowd costs, and where it stops paying full price.
@@ -1599,6 +1599,10 @@ export const CROWD_LOD = {
   nearFetchMetres: 12,
   /** The far copy's triangle target, before meshoptimizer's own rounding. */
   farTriangles: 1100,
+  /** And of the figure furthest off, over the far copy's own points (`FarLite`). */
+  liteTriangles: 300,
+  /** Somebody drawn as that one comes this much nearer before he is the far copy again, metres. */
+  liteBackM: 1.5,
   farTexturePx: 256,
   /**
    * How near the lens the far copy may be drawn, metres: it starts to go at

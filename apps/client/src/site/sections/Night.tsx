@@ -74,7 +74,6 @@ export function Night(): React.JSX.Element {
   const { ref, near, here } = useHere<HTMLDivElement>();
   const [night, move] = useReducer(nightMove, EVENING);
   const keys = useRef(new Map<string, HTMLButtonElement>());
-  const again = useRef<HTMLButtonElement>(null);
   const { phase } = night;
 
   const speaking = NIGHT.windows.find((one) => windowId(one) === night.said);
@@ -180,7 +179,8 @@ export function Night(): React.JSX.Element {
               className={cx(
                 styles.word,
                 speaking.along === 0 && styles.wordRight,
-                speaking.along > 3 && styles.wordLeft,
+                speaking.along > 2 && styles.wordLeft,
+                speaking.floor === 5 && styles.wordUnder,
               )}
               style={spot(speaking)}
               aria-hidden="true"
@@ -210,7 +210,10 @@ export function Night(): React.JSX.Element {
         </p>
 
         {phase === 'up' ? null : (
-          <div className={cx(styles.end, phase === 'last' && styles.shown)} inert={phase !== 'last'}>
+          <div
+            className={cx(styles.end, phase === 'last' && styles.shown)}
+            inert={phase !== 'last'}
+          >
             <TwoShapes
               name="last"
               tall={[780, 1170]}
@@ -221,7 +224,6 @@ export function Night(): React.JSX.Element {
             />
             <p className={styles.where}>{NIGHT.end.where}</p>
             <button
-              ref={again}
               type="button"
               className={styles.again}
               onClick={() => {

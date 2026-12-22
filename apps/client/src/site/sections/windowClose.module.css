@@ -1,0 +1,392 @@
+/*
+ * A window, closer. The frame is that window's own photograph from lintel to
+ * sill; it starts as the window in the house and only grows. Places on it
+ * are in per cent, measured off the photograph.
+ */
+
+.near {
+  --dark: color-mix(in srgb, var(--site-night-0) 78%, var(--site-evening));
+  --tall: min(60svh, 560px);
+
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+}
+
+/* The rest of the street steps back. */
+.near::before {
+  position: absolute;
+  inset: 0;
+  background: var(--dark);
+  content: '';
+  opacity: 0.6;
+}
+
+/* Anywhere is the way back. */
+.key {
+  composes: press from '../keys.module.css';
+  position: absolute;
+  inset: 0;
+  width: 100%;
+}
+
+.key:focus-visible {
+  outline: none;
+}
+
+.frame {
+  position: absolute;
+  bottom: calc(var(--site-dock) + 64px);
+  left: max(var(--site-gutter), 4vw);
+  height: var(--tall);
+  aspect-ratio: 494 / 728;
+  box-shadow: 0 0 90px 6px color-mix(in srgb, var(--site-plaster-shade) 34%, transparent);
+  transform-origin: 0 0;
+}
+
+.key:focus-visible .frame {
+  outline: 3px solid var(--site-sky);
+  outline-offset: 4px;
+}
+
+.frame > picture img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.glass {
+  position: absolute;
+  top: 13.9%;
+  left: var(--glass-left, 14.2%);
+  width: 71.5%;
+  height: 76.9%;
+  overflow: hidden;
+}
+
+/* The sash up: the clear half of the same photograph, where the bars were. */
+.open {
+  position: absolute;
+  inset: var(--up, 7%) 0 0;
+  overflow: hidden;
+}
+
+.open > picture img {
+  position: absolute;
+  top: -142%;
+  left: calc(var(--glass-left, 14.2%) / -0.715);
+  width: 139.9%;
+  max-width: none;
+  height: 266.7%;
+}
+
+.sash {
+  position: absolute;
+  top: calc(13.9% + 76.9% * (var(--up-n, 7) / 100) - 1.4%);
+  left: calc(var(--glass-left, 14.2%) - 0.6%);
+  width: 72.7%;
+  height: 2.8%;
+  background: var(--site-night-0);
+}
+
+/* The blind stays where they left it, and this one was photographed a little to the left. */
+.of-3b-right {
+  --up: 22%;
+  --up-n: 22;
+  --glass-left: 12.9%;
+}
+
+/* The room's own light on him, and his shadow on the room. */
+.who {
+  position: absolute;
+  top: -13%;
+  left: 50%;
+  width: 148%;
+  max-width: none;
+  margin-left: -74%;
+  filter: sepia(0.28) saturate(1.12) brightness(0.92)
+    drop-shadow(14px 4px 10px color-mix(in srgb, var(--site-ink-warm) 40%, transparent));
+}
+
+/* She leans; he does not fit. */
+.who[data-who='bosslady'] {
+  left: 57%;
+}
+
+.who[data-who='boss'] {
+  top: -2%;
+  width: 128%;
+  margin-left: -64%;
+}
+
+/* The one nobody has seen. */
+.shadow {
+  position: absolute;
+  top: 20%;
+  left: 0;
+  width: 64%;
+  height: 90%;
+  border-radius: 48% 48% 20% 20%;
+  background: var(--site-ink-warm);
+  filter: blur(7px);
+  opacity: 0;
+}
+
+/* All you get of the dog: two ears, over the sill, at every bark. */
+.dog {
+  position: absolute;
+  bottom: 0;
+  left: 22%;
+  width: 46%;
+  height: 25%;
+  background: var(--site-fur-deep);
+  clip-path: polygon(
+    0 100%,
+    2% 42%,
+    8% 6%,
+    17% 0,
+    32% 30%,
+    50% 25%,
+    68% 30%,
+    83% 0,
+    92% 6%,
+    98% 42%,
+    100% 100%
+  );
+}
+
+.eyes {
+  position: absolute;
+  top: 56%;
+  left: 43.4%;
+  width: 12%;
+  height: 3.2%;
+  background:
+    radial-gradient(ellipse 16% 40% at 20% 50%, var(--site-pearl-light) 90%, transparent),
+    radial-gradient(ellipse 16% 40% at 80% 50%, var(--site-pearl-light) 90%, transparent);
+}
+
+.words {
+  position: absolute;
+  bottom: calc(var(--site-dock) + 8px);
+  left: max(var(--site-gutter), 4vw);
+  max-width: min(27rem, 38vw);
+  padding: 13px 20px 15px;
+  border-radius: 6px;
+  background: var(--site-pearl-light);
+  color: var(--site-ink);
+  font-size: clamp(1.125rem, 1.5vw, 1.5rem);
+  font-weight: 720;
+  line-height: 1.24;
+  text-wrap: balance;
+}
+
+.words small {
+  display: block;
+  color: var(--site-ink-soft);
+  font-size: 0.9375rem;
+  font-weight: 650;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .near {
+    --tall: min(100svh - 380px, 620px);
+  }
+
+  .frame {
+    bottom: calc(var(--site-dock) + 92px);
+    left: calc(50% - var(--tall) * 0.3393);
+  }
+
+  .words {
+    right: var(--site-gutter);
+    left: var(--site-gutter);
+    max-width: 30rem;
+    margin-inline: auto;
+    text-align: center;
+  }
+}
+
+@media (max-height: 480px) and (orientation: landscape) {
+  .near {
+    --tall: calc(100svh - 92px);
+    --stand: max(47vw, 100vw - 440px);
+  }
+
+  .frame {
+    bottom: 80px;
+    left: var(--stand);
+  }
+
+  .words {
+    right: var(--site-gutter);
+    bottom: 84px;
+    left: calc(var(--stand) + var(--tall) * 0.679 + 12px);
+    max-width: 15rem;
+    padding: 10px 14px 12px;
+    font-size: 1.0625rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .near::before {
+    animation: dim var(--motion-flow) var(--ease-smooth);
+  }
+
+  .frame {
+    animation: closer var(--motion-flow) var(--ease-smooth);
+  }
+
+  .words {
+    animation: rise var(--motion-smooth) var(--ease-enter) 420ms backwards;
+  }
+
+  .open {
+    animation: lift var(--motion-flow) var(--ease-smooth) 380ms backwards;
+  }
+
+  .sash {
+    animation: sash var(--motion-flow) var(--ease-smooth) 380ms backwards;
+  }
+
+  .who {
+    animation: come var(--motion-reveal) var(--ease-enter) 520ms backwards;
+  }
+
+  .shadow {
+    animation: seen 3.4s var(--ease-smooth) 700ms;
+  }
+
+  .dog {
+    animation: bark 2.6s var(--ease-smooth) 600ms infinite backwards;
+  }
+
+  .eyes {
+    animation: turn 5s var(--ease-smooth) 500ms infinite backwards;
+  }
+
+  .going .frame {
+    animation: further var(--motion-smooth) var(--ease-smooth) forwards;
+  }
+
+  .going .words,
+  .going::before {
+    opacity: 0;
+    transition: opacity var(--motion-state) var(--ease-smooth);
+  }
+}
+
+@keyframes closer {
+  from {
+    transform: translate(var(--from-x), var(--from-y)) scale(var(--from-scale));
+  }
+}
+
+@keyframes further {
+  to {
+    transform: translate(var(--from-x), var(--from-y)) scale(var(--from-scale));
+  }
+}
+
+@keyframes dim {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes lift {
+  from {
+    clip-path: inset(48% 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes sash {
+  from {
+    top: 51%;
+  }
+}
+
+@keyframes come {
+  from {
+    transform: translateY(80%);
+  }
+}
+
+@keyframes seen {
+  0% {
+    opacity: 0;
+    transform: translateX(-40%);
+  }
+
+  30% {
+    opacity: 0.4;
+  }
+
+  60% {
+    opacity: 0.4;
+    transform: translateX(34%);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateX(150%);
+  }
+}
+
+@keyframes bark {
+  0%,
+  46%,
+  100% {
+    transform: translateY(78%);
+  }
+
+  8%,
+  24% {
+    transform: none;
+  }
+
+  16%,
+  32% {
+    transform: translateY(26%);
+  }
+}
+
+@keyframes turn {
+  0%,
+  8% {
+    opacity: 0;
+  }
+
+  10%,
+  44% {
+    opacity: 1;
+    transform: none;
+  }
+
+  46%,
+  48% {
+    opacity: 0;
+  }
+
+  52%,
+  92% {
+    opacity: 1;
+    transform: translateX(-22%) scaleX(0.8);
+  }
+
+  100% {
+    opacity: 0;
+  }
+}

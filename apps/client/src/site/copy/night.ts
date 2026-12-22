@@ -121,7 +121,14 @@ const WINDOWS: readonly NightWindow[] = [
 export const NIGHT = {
   title: 'Who is still up?',
   lede: 'Tap a window. Some tell the truth.',
-  floors: ['Ground floor', 'First floor', 'Second floor', 'Third floor', 'Fourth floor', 'Top floor'],
+  floors: [
+    'Ground floor',
+    'First floor',
+    'Second floor',
+    'Third floor',
+    'Fourth floor',
+    'Top floor',
+  ],
   window: 'window',
   on: 'light on',
   off: 'dark',

@@ -15,6 +15,7 @@ import { Flat } from './Flat.tsx';
 import { Gameplay } from './Gameplay.tsx';
 import { LandlordFile } from './LandlordFile.tsx';
 import { News } from './News.tsx';
+import { Night } from './Night.tsx';
 import { Race } from './Race.tsx';
 import { Together } from './Together.tsx';
 import { Tomorrow } from './Tomorrow.tsx';
@@ -28,6 +29,7 @@ const SECTIONS = [
   WorldExplorer,
   Gameplay,
   Together,
+  Night,
   Coming,
   Tomorrow,
   News,

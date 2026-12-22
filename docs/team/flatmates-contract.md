@@ -1,6 +1,6 @@
 # Flatmates the room runs: the contract (22 December 2026)
 
-For the lanes that will draw this (bodies first, then scene and HUD), and for the coordinator to read before any room code is written. **Nothing here is built.** It is behind a new switch, `ROOM_SERVER_FLATMATES`, that will default off; off, a flat is exactly as it is today.
+For the lanes that will draw this (bodies first, then scene and HUD), and for the coordinator to read before any room code is written. **The server half is built** (22 December) behind a switch, `ROOM_SERVER_FLATMATES`, that is off by default; off, a flat is exactly as it is today. The client half is not built and is the bodies lane's.
 
 ## The gap
 
@@ -54,23 +54,26 @@ A client that has drifted corrects at the next leg, because every leg starts fro
 
 ## Tick rate and size
 
-|                                              | Value                                                                                      | Standing                                                                                                                                     |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| The room's tick                              | 10 times a second (`NET.tickHz`)                                                           | as today                                                                                                                                     |
-| Flatmates stepped                            | 5 times a second (every second tick, a 0.2 second step)                                    | proposed; decisions are by the sim minute and do not need more                                                                               |
-| One step of a full flat's cast (four agents) | 0.041 ms mean, at 20 steps a second for one sim day                                        | **measured** on this machine, 22 December, in a loop with no room around it                                                                  |
-| The worst single step in that run            | 45.9 ms                                                                                    | **measured**; one, and likely the first path search. It must be looked at before the switch is recommended: it is longer than a tick         |
-| State changes for the whole cast             | 0.42 a real second (913 over one sim day: 341 changes of activity or target, 572 new legs) | **measured** in the same run                                                                                                                 |
-| Bytes down per player for the flatmates      | about 10 to 20 a second                                                                    | **estimated**: 0.42 changes of roughly 25 to 45 bytes each. For scale, a player is sent 941 bytes a second today (`SCALE-PLAN.md` section 3) |
+|                                              | Value                                                             | Standing                                                                                                                          |
+| -------------------------------------------- | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| The room's tick                              | 10 times a second (`NET.tickHz`)                                  | as today                                                                                                                          |
+| Flatmates stepped                            | 5 times a second (every second tick, a 0.2 second step)           | built                                                                                                                             |
+| One step of a full flat's cast (four agents) | 0.04 ms mean (0.026 to 0.047 across five runs of a simulated day) | **measured** on this machine, in a loop with no room around it                                                                    |
+| The worst single step, engine cold           | 31 to 46 ms                                                       | **measured**, twice                                                                                                               |
+| The worst single step, engine warm           | 3 to 10 ms                                                        | **measured**, five runs                                                                                                           |
+| State changes for the whole cast             | 0.42 a real second (913 over one sim day)                         | **measured**                                                                                                                      |
+| Bytes down per player for the flatmates      | about 10 to 20 a second                                           | **estimated**: 0.42 changes of roughly 25 to 45 bytes each. A player is sent 941 bytes a second today (`SCALE-PLAN.md` section 3) |
 
-**Cost at the scale in `SCALE-PLAN.md`** (240 flats, 960 players, one process, 0.51 of a core measured): four agents at five steps a second is 240 x 5 x 0.041 ms, about 50 ms of each second, **about 0.05 of a core, a tenth more** (estimated from the measured step; on every tick it would be twice that). This is to be measured with the load tool, switch on, before anybody relies on it.
+**The slow step, found.** It is the cast's very first step, and it is two things at once. All four flatmates make their first decision on it, each with a path search (`decide` and `navigate`, in `stepAgents`); and it is the first time the engine runs that code, so it runs it uncompiled. Warm, the same step costs 3 to 10 ms; cold it cost 31 ms in one run and 46 in another. Neither is longer than the room's tick, which is 100 ms (I wrote that it was in the first draft of this page, from a wrong tick rate), but a third of a tick is too much to take from a room that has only just opened. So the server runs a throwaway cast for 400 steps when it starts with the switch on (`warmFlatmates`), before any room exists. `flatmates.test.ts` holds the bound: over a simulated day, after warming, no step takes more than a third of a tick of processor time, and the mean stays under a millisecond.
+
+**Cost at the scale in `SCALE-PLAN.md`** (240 flats, 960 players, one process, 0.51 of a core measured): four agents at five steps a second is 240 x 5 x 0.04 ms, about 50 ms of each second, **about 0.05 of a core, a tenth more** (estimated from the measured step). Not yet measured with the load tool and the switch on; it must be before anybody relies on it.
 
 ## Who is in the cast
 
 The sim's own rule, `flatCast(sleeps, seed, playerCharacter)`: the flat sleeps four; a player who is one of the flatmates takes that flatmate's place; when the flat is full one flatmate makes way, drawn from the seed. With several players the same rule is applied for all of them: the cast is the flatmates whose character no present player is playing, fewer by one for every player beyond the beds left.
 
 - A player **joins** as a character the room is running: that flatmate walks to the door and is gone from `state.flatmates`. No two of one raccoon.
-- A player **leaves**: their flatmate is back at the next sim hour, at a spawn point.
+- A player **leaves**: their flatmate is back at once, at a spawn point, with fresh needs.
 
 ## Holds and elbow room
 
@@ -79,7 +82,7 @@ One list of who has what. The room merges the two it has:
 - A flatmate using or walking to a thing holds it in the agents' own reservations. `claimHold` counts those as taken: a player's claim on a seat a flatmate has is refused `taken`, with `by` the flatmate's character id.
 - A player's hold is put into the reservations the agents are stepped with, so a flatmate never chooses a seat a player has.
 - Elbow room is the same two functions: `hasElbowRoom` over the merged reservations, and `placeIsFree` with every other body, flatmates through `bodyOfAgent`.
-- Who wins a tie: the player. A claim that lands in the same tick a flatmate chose the seat is granted, and the flatmate re-decides.
+- There are no ties: the room decides one thing at a time, so whoever asked first has it.
 - `state.holds` stays players only. A flatmate's seat is read from `state.flatmates`.
 
 ## A late joiner
@@ -102,10 +105,20 @@ One desk, in the room, as today. What changes is that the bodies it casts are th
 - **The room empties**: stepping stops. Nothing is simulated for nobody. When somebody comes back within the room's five minutes, the flatmates carry on from where they stood, with the clock as it now reads.
 - **The room closes**: the flatmates are not saved with the home in this cut. The next room starts them at the spawn points with fresh needs. Their grudges and fondness, which the local game does keep, are the first thing to add after.
 
-## What the sim cannot do yet
+## The known limit of this cut: the flatmates see one player
 
-- **`stepAgents` sees one player** (`player: { id, x, z } | null`). The room will pass the player nearest each decision's subject, which for the whole step means one: the longest-present player. A flatmate reacting to the second player's mess needs the sim to take a list. That is a change in `packages/sim/src/ai`, bodies' and motion's ground, and is asked for here, not made.
-- **The agents' household.** `stepAgents` takes and returns a `HouseholdState`. With `PURSE_SERVER_HOUSEHOLD` on it is the room's own book, so a flatmate's tidying cleans the one flat everybody reads. With it off, the agents get a household of their own that nothing else reads.
+`stepAgents` takes one player (`player: { id, x, z } | null`), and `packages/sim/src/ai` is not this lane's to change. The room passes **the player who has been in the flat longest**. Exactly what every other player loses, from reading the two places the sim uses that player:
+
+1. **On arriving at a thing with no seat of its own** (a run of counter, a mirror, the bins), a flatmate takes a last look at who is standing in the place (`placeIsFree`). It sees the other flatmates and the one player. A second player standing there is not seen: the flatmate may stop and work on top of them.
+2. **In choosing what to do** (`decide`), a flatmate knows who else is in the flat and where: the others and the one player. A second player is not company to seek out and not a crowd to avoid; nothing a flatmate chooses is because of them.
+
+What a second player does **not** lose: their seats. Every player's hold is in the list the flatmates choose from, so no flatmate takes a seat any player has, and no player is given a seat a flatmate has. And nothing breaks: a day with a second player in the flat leaves every flatmate's needs as real as the same day without (`flatmates.test.ts`).
+
+The sim change that would lift it: `player` becoming a list in `AgentsStepInput`, and the two places above reading all of it. Small, and bodies' and the coordinator's to decide.
+
+## The agents' household
+
+`stepAgents` takes and returns a `HouseholdState`. With `PURSE_SERVER_HOUSEHOLD` on it is the room's own book, so a flatmate's tidying cleans the one flat everybody reads. With it off, the agents get a household of their own that nothing else reads.
 
 ## The switch
 
@@ -119,8 +132,28 @@ One desk, in the room, as today. What changes is that the bodies it casts are th
 4. Switch off: the room's state and every existing test are as they are today.
 5. The step's cost and the bytes sent, measured with the load tool at 240 flats, in `SCALE-PLAN.md`.
 
+## What would be saved with the home (pending; nothing in `supabase/` yet)
+
+Flatmates are not saved in this cut: the next room starts them at the spawn points with fresh needs and no history. When they are, it is one more field in the home's record (`apps/server/src/home/record.ts`), which is already one `jsonb` body in the `homes` table, so **no new table and no new column**: the migration note is "the body gains a key". The shape:
+
+```ts
+flatmates?: {
+  [characterId: string]: {
+    needs: Needs;                 // the sim's own, as it stands
+    mood: Mood;
+    grievances: Grievance[];      // `packages/sim/src/ai/types.ts`: aboutId, kind, objectId, day
+    fondness: Fondness[];
+    relationships: Relationship[];
+  };
+}
+```
+
+- Kept: what makes a flatmate the same raccoon next time. Where one of those names a player (a grievance's `aboutId`), it is saved as their **purse id**, never session ids, which do not outlive a room; the room maps a purse to its session on the way in and back on the way out.
+- Not kept: where they stood, what they were walking to, their path and their seat. A room that reopens starts everybody at a spawn point deciding afresh, with the needs they had.
+- Bounded: the sim already caps and decays grievances and fondness; the record keeps what the sim keeps and no more.
+- Read with `.default({})`, so a home saved before this reads as a flat with fresh flatmates.
+
 ## Open, for the coordinator
 
-- The 45.9 ms worst step: is a path search that long acceptable once, or must searches be spread over ticks? I will find which call it is first.
-- Whether flatmates should be saved with the home in this cut, so a flat's grudges outlive its room. I have left it out to keep the first cut small.
-- `stepAgents` taking several players: who makes that change, and when.
+- `stepAgents` taking several players: who makes that change, and when. The limit above is what it costs until then.
+- The shared protocol's character list does not have `bosslady`, who is one of the four flatmates in content. The room sends a flatmate's id as content names it, so nothing here is blocked, but a player cannot join as her and anything typed against the shared list will not accept her.

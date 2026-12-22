@@ -49,7 +49,10 @@ Priority B, connected lifestyle systems:
   - [x] A home's members, kept with it; rent falls on members in or out; `homeJoin`, `homeLeave`, `homeRemove`; late fees collected
   - [x] The file purse store takes turns per purse across processes (the two-store race that failed under load); the home lease in the two-process CI job
   - [x] The room's comedy gated per player joining, a 90 second cap on waiting for a joiner, a gated player never cast, a seed per session, and a reading hold on `comedySheet`
-  - [ ] Needs on the server; `docs/team/server-switches.md`
+  - [x] `docs/team/server-switches.md`
+  - [x] Flatmates the room runs, behind `ROOM_SERVER_FLATMATES` (off): contract, cast, views, seats, two-client proof (`flatmatesRoom.test.ts`)
+  - [ ] Flatmates: the client's `net/flatmates.ts` source; saved with the home; measured with the load tool; several players seen by the sim (bodies')
+  - [ ] Needs on the server
   - [x] Eight more interiors enforced (ten in all), each walked by a bot in a real room; lift places and the airport wait
   - [x] A server with nothing set starts, serves `/health` and has every switch off (`defaults.test.ts`)
   - [ ] Pay a chore for the action once `motion` reports it; airport security line into `packages`; riding (proposal in `backend-contract.md` 5)

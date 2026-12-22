@@ -1,3 +1,5 @@
+import type { CharacterClip } from './authored.js';
+
 /**
  * How a raccoon acts with the others in a scene, as numbers: looking at
  * whoever speaks, nodding on a punchline, the ripple of heads turning when
@@ -20,6 +22,11 @@ export const LOOK_AT = {
    */
   mostYaw: 1.13,
   /**
+   * The furthest his chin is ever up, radians over level: past it a lens at
+   * his own height sees the underside of his jaw. A drink may tip it further.
+   */
+  mostUp: 0.35,
+  /**
    * What is further round than the head goes, his shoulders turn towards: this
    * share of the rest, no more than `most` radians, and after the head has
    * (a slower damping rate). Only on his feet and standing still.
@@ -37,6 +44,22 @@ export const LOOK_AT = {
   /** His eyes, as a share of his height above his feet. */
   eyeShareOfHeight: 0.86,
 } as const;
+
+/**
+ * Clips whose head turn is the act itself. In any other, a look he is given
+ * replaces the clip's own turn of the head: added to it, his eye line slid
+ * off whoever he was looking at as the clip went round (22 December).
+ */
+export const HEAD_ACTS: readonly CharacterClip[] = [
+  'double-take',
+  'eye-roll',
+  'look-around',
+  'sneak',
+  'hide-behind-back',
+  'caught-freeze',
+  'facepalm',
+  'react-jump',
+];
 
 /** A nod on the punchline (`Motion.nod`): down, and back up. */
 export const NOD = {

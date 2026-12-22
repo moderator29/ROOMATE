@@ -18,6 +18,7 @@ import {
   LOOK_AT,
   isAuthoredClip,
 } from '@roomate/content';
+import { ClipPose } from '../clipPose.ts';
 import { applyLife, createLifeState, eyesFor, resolveLifeRig } from '../motionLife.ts';
 import { authoredClips } from './authorClips.ts';
 import { faceOf, loadFile } from './posedBody.testkit.ts';
@@ -46,12 +47,14 @@ describe.each(CAST)('$id', ({ model }) => {
     if (chest === undefined || head === undefined || chestAhead === null || faceAhead === null)
       throw new Error('no chest or no head');
     const wrong = new Set<string>();
+    const own = new ClipPose(root);
     for (const clip of clips) {
       const mixer = new AnimationMixer(root);
       mixer.clipAction(clip).play();
       for (const yaw of LOOKS) {
         for (const at of [0.2, 0.5, 0.8]) {
           mixer.setTime(clip.duration * at);
+          own.take();
           /* A long step, so the look has got where it is going. */
           applyLife(rig, createLifeState(1), {
             delta: 10,
@@ -60,6 +63,7 @@ describe.each(CAST)('$id', ({ model }) => {
             lookAt: { yaw, pitch: 0 },
             posture: EXPRESSION_POSTURE['guilty'] ?? null,
           });
+          own.keep();
           const [body, face] = [heading(chest, chestAhead), heading(head, faceAhead)];
           if (body === null || face === null) continue;
           const turned = Math.abs(Math.atan2(Math.sin(face - body), Math.cos(face - body)));
@@ -133,5 +137,47 @@ describe.each(CAST)('$id', ({ model }) => {
       throw new Error(`something never came round: ${JSON.stringify(arrived)}`);
     expect(eyes).toBeLessThan(neck);
     expect(neck).toBeLessThan(shoulders);
+  }, 60_000);
+
+  it('keeps his eyes on somebody while the clip goes on, and his chin down', async () => {
+    const gltf = await loadFile(model);
+    const root = cloneSkeleton(gltf.scene);
+    const rig = resolveLifeRig(root);
+    const { head, faceAhead } = rig;
+    if (head === undefined || faceAhead === null) throw new Error('no head');
+    const clips = [
+      ...gltf.animations,
+      ...authoredClips(gltf.scene, gltf.animations, faceOf(model)),
+    ].filter(({ name }) => ['stand', 'talk', 'listen', 'hands-hips', 'seated'].includes(name));
+    expect(clips).toHaveLength(5);
+    const yaw = 0.6;
+    const wrong: string[] = [];
+    /* The clip's own pose under each look, as the rig keeps it. */
+    const own = new ClipPose(root);
+    for (const clip of clips) {
+      const mixer = new AnimationMixer(root);
+      mixer.clipAction(clip).play();
+      for (const at of [0.1, 0.35, 0.6, 0.85]) {
+        mixer.setTime(clip.duration * at);
+        own.take();
+        applyLife(rig, createLifeState(1), {
+          delta: 10,
+          speed: 0,
+          moving: 0,
+          lookAt: { yaw, pitch: 0 },
+          posture: EXPRESSION_POSTURE['proud'] ?? null,
+        });
+        own.keep();
+        const way = faceAhead.clone().applyQuaternion(head.getWorldQuaternion(new Quaternion()));
+        const off = Math.atan2(way.x, way.z) - yaw * (LOOK_AT.neck + LOOK_AT.head);
+        const when = `${clip.name} at ${String(at)}`;
+        if (Math.abs(off) > 0.2) wrong.push(`${when}: ${off.toFixed(2)} off`);
+        if (way.y > Math.sin(LOOK_AT.mostUp) + 0.02)
+          wrong.push(`${when}: chin up ${way.y.toFixed(2)}`);
+      }
+      mixer.stopAllAction();
+      mixer.uncacheRoot(root);
+    }
+    expect(wrong).toEqual([]);
   }, 60_000);
 });

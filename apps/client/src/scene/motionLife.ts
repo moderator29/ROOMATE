@@ -90,6 +90,8 @@ export interface LifeState {
   elapsed: number;
   lookYaw: number;
   lookPitch: number;
+  /** How much of the clip's own head turn a given look has taken over, 0 to 1. */
+  aimed: number;
   /** How far his shoulders have come round after a look his head cannot reach, radians. */
   shoulderYaw: number;
   /** Radians the idle clip may turn the head just now: eases between `IDLE_HEAD`'s two limits. */
@@ -111,6 +113,7 @@ export function createLifeState(seed: number): LifeState {
     elapsed: 0,
     lookYaw: 0,
     lookPitch: 0,
+    aimed: 0,
     shoulderYaw: 0,
     headLimit: IDLE_HEAD.maxYawDegrees * (Math.PI / 180),
     wantYaw: 0,
@@ -156,6 +159,8 @@ export interface LifeInput {
   readonly atRest?: boolean;
   /** Peering over his shades, 0 to 1 (`FaceDriver.peer`): the chin dips so the eyes clear the frame. */
   readonly peer?: number;
+  /** The clip's head turn is the act (`HEAD_ACTS`): a look goes on top of it, not in its place. */
+  readonly headActs?: boolean;
   /** On his feet with nothing to keep his shoulders where they are: they may follow a look round. */
   readonly standing?: boolean;
   /** Something at his lips, 0 to 1: his head keeps to it, whoever he is looking at (`LOOK_AT.sippingShare`). */
@@ -280,6 +285,7 @@ function holdIdleHead(rig: LifeRig, state: LifeState, input: LifeInput): void {
 }
 
 const chestNow = new Vector3();
+const axisUp = new Vector3();
 /** Nearer to straight up or down than this, a bone faces no way in particular. */
 const FACES_LEAST = 0.4;
 
@@ -291,8 +297,17 @@ function facesNow(bone: Object3D, ahead: Vector3, out: Vector3): boolean {
   return true;
 }
 
+/** Takes this share of whatever turn his head has now back towards the way his body faces. */
+function faceForward(rig: LifeRig, share: number): void {
+  if (share < 1e-3 || rig.head === undefined || rig.faceAhead === null) return;
+  if (!facesNow(rig.head, rig.faceAhead, faceNow)) return;
+  const yaw = Math.atan2(forward.z * faceNow.x - forward.x * faceNow.z, forward.dot(faceNow));
+  turnInWorld(rig.neck, UP, -yaw * share * IDLE_HEAD.neck);
+  turnInWorld(rig.head, UP, -yaw * share * (1 - IDLE_HEAD.neck));
+}
+
 /** Nobody looks past his own shoulder blade: gives back whatever is over `LOOK_AT.mostYaw`. */
-function holdNeck(rig: LifeRig): void {
+function holdNeck(rig: LifeRig, drinking: number): void {
   const { chest, head, chestAhead, faceAhead } = rig;
   if (chest === undefined || head === undefined || chestAhead === null || faceAhead === null)
     return;
@@ -301,6 +316,13 @@ function holdNeck(rig: LifeRig): void {
   const fix = MathUtils.clamp(yaw, -LOOK_AT.mostYaw, LOOK_AT.mostYaw) - yaw;
   turnInWorld(rig.neck, UP, fix * IDLE_HEAD.neck);
   turnInWorld(head, UP, fix * (1 - IDLE_HEAD.neck));
+  /* Nor so far up that we look at the underside of his chin. */
+  faceNow.copy(faceAhead).applyQuaternion(head.getWorldQuaternion(headTurn));
+  const up = Math.asin(MathUtils.clamp(faceNow.y, -1, 1));
+  const over = Math.max(0, up - LOOK_AT.mostUp) * (1 - drinking);
+  if (over < 1e-4) return;
+  axisUp.crossVectors(UP, faceNow).normalize();
+  turnInWorld(head, axisUp, over);
 }
 
 /**
@@ -455,6 +477,10 @@ export function applyLife(rig: LifeRig, state: LifeState, input: LifeInput): num
     state.wantYaw = MathUtils.clamp(target.yaw, -LOOK_AT.maxYaw, LOOK_AT.maxYaw);
     state.wantPitch = MathUtils.clamp(target.pitch, -LOOK_AT.maxPitch, LOOK_AT.maxPitch);
   }
+  /* Told where to look, he looks there: the clip's own turn of the head is given back first. */
+  const aimed = target !== null && input.headActs !== true ? 1 - (input.sipping ?? 0) : 0;
+  state.aimed = MathUtils.damp(state.aimed, aimed, LOOK_AT.rate, input.delta);
+  faceForward(rig, state.aimed);
   /* Eyes, then the head, then whatever is left over from the shoulders. */
   const { shoulders } = LOOK_AT;
   const rest = target === null || input.standing !== true ? 0 : target.yaw - state.wantYaw;
@@ -566,7 +592,7 @@ export function applyLife(rig: LifeRig, state: LifeState, input: LifeInput): num
       -life.talkGesture * 0.5 * (0.5 + 0.5 * Math.sin(beat * 0.7 + 1)),
     );
   }
-  holdNeck(rig);
+  holdNeck(rig, input.sipping ?? 0);
   return lift;
 }
 

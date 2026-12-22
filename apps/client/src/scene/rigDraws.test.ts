@@ -95,7 +95,7 @@ describe('the rig, whole', () => {
       innerWidth: 320,
       innerHeight: 240,
     });
-    extend(THREE);
+    extend(THREE as unknown as Parameters<typeof extend>[0]);
     const url = CHARACTERS.find(({ id }) => id === WHO)?.model ?? null;
     if (url === null) throw new Error('he has no model');
     files.set(url, await loadFile(url));

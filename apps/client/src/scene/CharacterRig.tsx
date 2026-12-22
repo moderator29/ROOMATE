@@ -64,6 +64,7 @@ import {
   REST,
   LOOK_SCALE,
   STRIDES,
+  HEAD_ACTS,
   GAIT_FEEL,
   CARRY_WEIGHT,
   GAIT_MANNER,
@@ -714,6 +715,7 @@ function GlbRig({
       peer: faceDriver.current?.peer() ?? 0,
       idleClip: current.current === 'idle',
       atRest,
+      headActs: (HEAD_ACTS as readonly string[]).includes(current.current),
       standing: onlyStanding(current.current, motion.current),
       /* A line being said or an emote being drawn: he faces the room, not where the idle looks. */
       acting: (motion.current.talk ?? 0) > 0.05 || gesture.current !== null,

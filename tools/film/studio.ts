@@ -51,6 +51,8 @@ type Stage = typeof globalThis & {
   __filmBlind?: boolean;
   __filmReal?: () => number;
   __filmNow?: () => number;
+  /** The browser's own animation frame, under the one the film has taken over. */
+  __filmPaint?: (call: () => void) => number;
   __filmSeed?: (from: number) => void;
   roomateWorldStart?: (atSeconds?: number) => void;
   roomateWorldShot?: (shot: object) => void;
@@ -75,6 +77,8 @@ const smallOf = (full: Size): Size => {
 const FRAME_MS = 1000 / FPS;
 /** A place that has worked this long and is not ready never will be. */
 const LONGEST_LOAD_MS = 240_000;
+/** Steps with nothing asked for and no word of a world: there is none. */
+const WORLDLESS = 80;
 /** While a place loads, time runs in longer steps. */
 const LOAD_MS = 60;
 /**
@@ -197,7 +201,7 @@ export class Studio {
       await pause(200);
       for (let i = 0; i < 12; i += 1) await this.step(place, shot, 0, 1, true);
     });
-    const hands = new Hands(page, place.cdp, shot.hands ?? [], full);
+    const hands = new Hands(page, place.cdp, shot.hands ?? [], full, exact);
     const total = Math.round(shot.seconds * FPS);
     let large = html;
     let next = 0;
@@ -273,6 +277,20 @@ export class Studio {
     await this.settled(place);
     if (html) {
       await this.step(place, shot, frame, 1, false);
+      /* The browser lays the canvas under the page in its own time: twice round, and this frame is up. */
+      await place.page.evaluate(
+        () =>
+          new Promise<void>((done) => {
+            const paint = (globalThis as Stage).__filmPaint;
+            if (paint === undefined) done();
+            else
+              paint(() => {
+                paint(() => {
+                  done();
+                });
+              });
+          }),
+      );
       const from = Date.now();
       const { data } = await place.cdp.send('Page.captureScreenshot', {
         format: kind,
@@ -399,7 +417,7 @@ export class Studio {
     /* A pose and a crossfade come to rest before the shutter opens. */
     if (shot.stage === 'acted')
       for (let i = 0; i < 16; i += 1) await this.step(place, shot, 0, STRIDE, true);
-    await this.step(place, shot, 0, 1, false);
+    for (let i = 0; i < SIGHTED; i += 1) await this.step(place, shot, 0, 1, false);
     await place.page.evaluate(() => {
       const g = globalThis as Stage;
       g.roomateWorldStart?.(0);
@@ -441,7 +459,7 @@ export class Studio {
     });`;
     const scripts = [
       /* tsx names functions with a helper the page does not have: give it one. */
-      `globalThis.__name = (f) => f; { const p = performance, n = p.now.bind(p); globalThis.__filmReal = n; }`,
+      `globalThis.__name = (f) => f; { const p = performance, n = p.now.bind(p); globalThis.__filmReal = n; globalThis.__filmPaint = requestAnimationFrame.bind(globalThis); }`,
       `(${takeClock.toString()})(); (${blindDraws.toString()})(); (${handScript.toString()})();`,
       playerScript(shot.player),
       `globalThis.__filmShot = ${JSON.stringify(lensOf(shot))};`,
@@ -481,6 +499,7 @@ export class Studio {
     let world: string | null = null;
     let same = 0;
     let waiting = -1;
+    let alone = 0;
     for (let frames = 0; frames < 24 || quiet < 8; frames += 1) {
       const from = Date.now();
       const state: Said = await place.page.evaluate(
@@ -527,13 +546,16 @@ export class Studio {
       await this.breathe();
       same = place.inFlight.count === waiting ? same + 1 : 0;
       waiting = place.inFlight.count;
+      /* The city map opened by its own address has no world behind it, and never says anything. */
+      const silent = state.canvas && state.world === null && state.covered === null;
+      alone = silent && waiting === 0 ? alone + 1 : 0;
       const busy =
         (!state.canvas && shot.html !== true) ||
         /* A request that never ends (a game server that is not there) does not hold the shot. */
         (waiting > 0 && same < 40) ||
         state.covered === true ||
         /* The game says itself when its world is drawn; its shots carry `debug=1` for that. */
-        (game && state.world !== 'ready') ||
+        (game && state.world !== 'ready' && !(alone > WORLDLESS)) ||
         (shot.stage === 'set' && state.film !== false) ||
         (shot.stage === 'acted' && (state.cast === null || state.cast < cast));
       quiet = busy ? 0 : quiet + 1;

@@ -29,7 +29,39 @@ export const ACTED: readonly ActedShot[] = [
   ...FLAT,
 ];
 
-export const SHOTS: readonly FilmShot[] = [...ACTED, ...MAPS].map((shot) => ({
-  ...shot,
-  ...CUES[shot.id],
-}));
+/** The running order. A shot that is not here is not in the first cut. */
+const ORDER = [
+  'ridge',
+  'map-day',
+  'map-ride',
+  'tub',
+  'queue',
+  'biscuit',
+  'map-train',
+  'platform',
+  'taken-wide',
+  'taken',
+  'escalator',
+  'map-dusk',
+  'gate',
+  'belted',
+  'sunset',
+  'lane',
+  'glasshouse',
+  'supper',
+  'map-night',
+  'dance-floor',
+  'row-night',
+  'hush',
+  'down',
+  'sits',
+] as const;
+
+const ALL: readonly FilmShot[] = [...ACTED, ...MAPS];
+
+/** The film, in the order it is seen, each shot with its captions and its sound. */
+export const SHOTS: readonly FilmShot[] = ORDER.map((id) => {
+  const shot = ALL.find((one) => one.id === id);
+  if (shot === undefined) throw new Error(`The running order names no such shot: ${id}`);
+  return { ...shot, ...CUES[id] };
+});

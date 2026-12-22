@@ -102,7 +102,7 @@ export function walk(
 }
 
 /** The chair on its back on his head, as he walks: how high it lies, and how far back its feet are. */
-const PERCH = { up: 0.44, back: 0.38 } as const;
+const PERCH = { up: 0.41, back: 0.38 } as const;
 
 export function onHead(who: StillActor): StageChair {
   return { at: [who.x, who.y ?? 0, who.z], turn: who.facing, on: { id: who.id, ...PERCH } };

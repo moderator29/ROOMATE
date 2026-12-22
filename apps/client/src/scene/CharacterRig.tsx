@@ -715,6 +715,7 @@ function GlbRig({
       peer: faceDriver.current?.peer() ?? 0,
       idleClip: current.current === 'idle',
       atRest,
+      standing: onlyStanding(current.current, motion.current),
       /* A line being said or an emote being drawn: he faces the room, not where the idle looks. */
       acting: (motion.current.talk ?? 0) > 0.05 || gesture.current !== null,
       posture: easePosture(
@@ -1459,6 +1460,17 @@ function readBedBones(
 const spotAt = new Vector3();
 const spotTo = new Vector3();
 const LOOK_AHEAD = { yaw: 0, pitch: 0 } as const;
+
+/** Only standing there, with nothing in his arms or under them: his shoulders may follow a look. */
+function onlyStanding(clip: string, motion: Motion): boolean {
+  const { rest, grip, action } = motion;
+  return (
+    (clip === 'idle' || isStandClip(clip)) &&
+    (rest ?? null) === null &&
+    (grip ?? null) === null &&
+    action === null
+  );
+}
 
 /** A seat he steps up to and sits down on: not a car's, and not one his legs lie out along. */
 function staysOnFeet(seat: RestFrame): boolean {

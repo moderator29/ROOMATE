@@ -50,28 +50,32 @@ export interface LifeRig {
   readonly lookScale: number;
   /** The way the face points, in the head bone's own space, read off the bind pose. */
   readonly faceAhead: Vector3 | null;
+  /** The same for his chest. */
+  readonly chestAhead: Vector3 | null;
 }
 
-/** The body's forward, carried into the head bone's space while the skeleton is in its bind pose. */
-function faceAheadOf(root: Object3D, head: Object3D): Vector3 {
+/** The body's forward, carried into a bone's own space while the skeleton is in its bind pose. */
+function aheadIn(root: Object3D, bone: Object3D): Vector3 {
   root.updateMatrixWorld(true);
   const rootTurn = root.getWorldQuaternion(new Quaternion());
-  const headTurnNow = head.getWorldQuaternion(new Quaternion());
-  return new Vector3(0, 0, 1).applyQuaternion(rootTurn).applyQuaternion(headTurnNow.invert());
+  const boneTurn = bone.getWorldQuaternion(new Quaternion());
+  return new Vector3(0, 0, 1).applyQuaternion(rootTurn).applyQuaternion(boneTurn.invert());
 }
 
 /** The bones the life layer turns, looked up once per skeleton. */
 export function resolveLifeRig(root: Object3D, skeleton: Object3D = root, lookScale = 1): LifeRig {
   const bone = (name: string): Object3D | undefined => findBone(skeleton, `mixamorig:${name}`);
   const head = bone('Head');
+  const chest = bone('Spine2');
   return {
     root,
     lookScale,
-    faceAhead: head === undefined ? null : faceAheadOf(root, head),
+    faceAhead: head === undefined ? null : aheadIn(root, head),
+    chestAhead: chest === undefined ? null : aheadIn(root, chest),
     spine: bone('Spine'),
-    chest: bone('Spine2'),
+    chest,
     neck: bone('Neck'),
-    head: bone('Head'),
+    head,
     arm: [bone('LeftArm'), bone('RightArm')],
     fore: [bone('LeftForeArm'), bone('RightForeArm')],
     hand: [bone('LeftHand'), bone('RightHand')],
@@ -86,6 +90,8 @@ export interface LifeState {
   elapsed: number;
   lookYaw: number;
   lookPitch: number;
+  /** How far his shoulders have come round after a look his head cannot reach, radians. */
+  shoulderYaw: number;
   /** Radians the idle clip may turn the head just now: eases between `IDLE_HEAD`'s two limits. */
   headLimit: number;
   wantYaw: number;
@@ -105,6 +111,7 @@ export function createLifeState(seed: number): LifeState {
     elapsed: 0,
     lookYaw: 0,
     lookPitch: 0,
+    shoulderYaw: 0,
     headLimit: IDLE_HEAD.maxYawDegrees * (Math.PI / 180),
     wantYaw: 0,
     wantPitch: 0,
@@ -149,6 +156,8 @@ export interface LifeInput {
   readonly atRest?: boolean;
   /** Peering over his shades, 0 to 1 (`FaceDriver.peer`): the chin dips so the eyes clear the frame. */
   readonly peer?: number;
+  /** On his feet with nothing to keep his shoulders where they are: they may follow a look round. */
+  readonly standing?: boolean;
   /** Something at his lips, 0 to 1: his head keeps to it, whoever he is looking at (`LOOK_AT.sippingShare`). */
   readonly sipping?: number;
   /** The idle clip is what is playing, so its head turn is held (`IDLE_HEAD`). */
@@ -268,6 +277,30 @@ function holdIdleHead(rig: LifeRig, state: LifeState, input: LifeInput): void {
   if (Math.abs(fix) < 1e-4) return;
   turnInWorld(rig.neck, UP, fix * IDLE_HEAD.neck);
   turnInWorld(rig.head, UP, fix * (1 - IDLE_HEAD.neck));
+}
+
+const chestNow = new Vector3();
+/** Nearer to straight up or down than this, a bone faces no way in particular. */
+const FACES_LEAST = 0.4;
+
+/** Which way a bone faces on the floor, or false when it faces the ceiling or the ground. */
+function facesNow(bone: Object3D, ahead: Vector3, out: Vector3): boolean {
+  out.copy(ahead).applyQuaternion(bone.getWorldQuaternion(headTurn)).setY(0);
+  if (out.length() < FACES_LEAST) return false;
+  out.normalize();
+  return true;
+}
+
+/** Nobody looks past his own shoulder blade: gives back whatever is over `LOOK_AT.mostYaw`. */
+function holdNeck(rig: LifeRig): void {
+  const { chest, head, chestAhead, faceAhead } = rig;
+  if (chest === undefined || head === undefined || chestAhead === null || faceAhead === null)
+    return;
+  if (!facesNow(chest, chestAhead, chestNow) || !facesNow(head, faceAhead, faceNow)) return;
+  const yaw = Math.atan2(chestNow.z * faceNow.x - chestNow.x * faceNow.z, chestNow.dot(faceNow));
+  const fix = MathUtils.clamp(yaw, -LOOK_AT.mostYaw, LOOK_AT.mostYaw) - yaw;
+  turnInWorld(rig.neck, UP, fix * IDLE_HEAD.neck);
+  turnInWorld(head, UP, fix * (1 - IDLE_HEAD.neck));
 }
 
 /**
@@ -422,6 +455,12 @@ export function applyLife(rig: LifeRig, state: LifeState, input: LifeInput): num
     state.wantYaw = MathUtils.clamp(target.yaw, -LOOK_AT.maxYaw, LOOK_AT.maxYaw);
     state.wantPitch = MathUtils.clamp(target.pitch, -LOOK_AT.maxPitch, LOOK_AT.maxPitch);
   }
+  /* Eyes, then the head, then whatever is left over from the shoulders. */
+  const { shoulders } = LOOK_AT;
+  const rest = target === null || input.standing !== true ? 0 : target.yaw - state.wantYaw;
+  const round = MathUtils.clamp(rest * shoulders.share, -shoulders.most, shoulders.most) * still;
+  state.shoulderYaw = MathUtils.damp(state.shoulderYaw, round, shoulders.rate, input.delta);
+  turnInWorld(rig.chest, UP, state.shoulderYaw);
   const rate = target === null ? life.look.rate : LOOK_AT.rate;
   state.lookYaw = MathUtils.damp(state.lookYaw, state.wantYaw, rate, input.delta);
   state.lookPitch = MathUtils.damp(state.lookPitch, state.wantPitch, rate, input.delta);
@@ -527,6 +566,7 @@ export function applyLife(rig: LifeRig, state: LifeState, input: LifeInput): num
       -life.talkGesture * 0.5 * (0.5 + 0.5 * Math.sin(beat * 0.7 + 1)),
     );
   }
+  holdNeck(rig);
   return lift;
 }
 

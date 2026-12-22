@@ -21,6 +21,7 @@ import {
 import { Scenery } from './props/Prop.tsx';
 import { placeParts } from './props/shapes.tsx';
 import { surroundParts, type Outlook, type PlanBounds } from './surround.ts';
+import { doorsOut, landingParts } from './outside/doorLanding.ts';
 import { ViewHorizon } from './outside/ViewHorizon.tsx';
 
 /** The town's lit windows, as `surround.ts` paints them. */
@@ -81,7 +82,10 @@ export function Surround({
       setting.ownGrounds === true
         ? []
         : placeParts(
-            surroundParts(planBounds(interior), setting, phase, outlookOf(interior, setting)),
+            [
+              ...surroundParts(planBounds(interior), setting, phase, outlookOf(interior, setting)),
+              ...doorsOut(interior, planBounds(interior)).flatMap(landingParts),
+            ],
             new Matrix4(),
           ),
     [interior, setting, phase],

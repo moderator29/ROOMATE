@@ -23,6 +23,7 @@ import { HERO_AREAS, HERO_ROADS, HERO_SOLIDS, heroTrees, landmarksIn, placeAt } 
 import { KIT_DISTRICTS } from './kitDistricts.ts';
 import { DECKS, WATERS, countryside } from './land.ts';
 import { sketchOf, type Clear } from './planned.ts';
+import { smallsRound } from './smalls.ts';
 import { cityness, suburbs } from './suburbs.ts';
 import { cityRoads } from './roads.ts';
 import { boxOf, clearOf, inRing, rollFrom, roundedBox } from './shapes.ts';
@@ -288,6 +289,15 @@ function build(): CityDrawing {
     return drawn === solid ? solid : { ...drawn, place: null };
   });
 
+  const TREES: readonly DrawnTree[] = [
+    ...countryTrees(),
+    ...meadowTrees(),
+    ...bankTrees(),
+    ...heroTrees(ROW.square),
+    ...SKETCHES.flatMap((sketch) => sketch.trees),
+    ...SUBURBS.trees,
+  ];
+
   return {
     districts: DISTRICTS,
     areas: [
@@ -323,14 +333,13 @@ function build(): CityDrawing {
     })),
     solids: STANDING,
     landmarks: landmarksIn(STANDING),
-    trees: [
-      ...countryTrees(),
-      ...meadowTrees(),
-      ...bankTrees(),
-      ...heroTrees(ROW.square),
-      ...SKETCHES.flatMap((sketch) => sketch.trees),
-      ...SUBURBS.trees,
-    ],
+    trees: TREES,
+    smalls: smallsRound({
+      blocks: ROW.blocks,
+      roads: [...SUBURBS.roads, ...SKETCHES.flatMap((sketch) => sketch.roads), ...ROADS],
+      solids: STANDING,
+      trees: TREES,
+    }),
   };
 }
 

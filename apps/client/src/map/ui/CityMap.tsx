@@ -9,21 +9,11 @@
  */
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import {
-  WINTER,
-  AIRPORT_DISTRICT,
-  PHASE_LABEL,
-  SEED_CITY,
-  t,
-  type PlaceCategory,
-  HOME_UNIT,
-} from '@roomate/content';
-import { clockPhase, discover, formatClock, simMinutesFor, type Measured } from '@roomate/sim';
+import { AIRPORT_DISTRICT, SEED_CITY, t, type PlaceCategory, HOME_UNIT } from '@roomate/content';
+import { discover, simMinutesFor, type CityPoint, type Measured } from '@roomate/sim';
 import { useGameStore } from '../../game/store.ts';
-import { skyIcon } from '../../hud/skyIcon.ts';
 import { Button, Icon, IconButton, useGround } from '../../kit/index.ts';
 import { useGarage } from '../../state/garage.ts';
-import { useJarClock } from '../../state/jar.ts';
 import { dayBegun, endWatch, minuteNow, wakeDay, watchFrame } from '../../state/oneClock.ts';
 import { useProfile } from '../../state/profile.ts';
 import { useRouter } from '../../state/router.ts';
@@ -34,7 +24,7 @@ import { weatherToday } from '../../world/weatherNow.ts';
 import { cityDrawing } from '../draw/city.ts';
 import { isDark, lightAt, paletteAt } from '../draw/colours.ts';
 import type { MapFrame, ScreenPoint } from '../draw/projection.ts';
-import { distanceLabel, mapMinute, openingOf } from '../format.ts';
+import { distanceLabel, hoursStep, mapMinute, openingEdges, openingOf } from '../format.ts';
 import { openNow, ownCarAt, vehiclesAt, whoIsIn } from '../live.ts';
 import { CITY_WITHIN, cityView, cornersOf, districtRecords, placeSpan } from '../cityView.ts';
 import { fitView, viewAt } from '../motion.ts';
@@ -43,10 +33,10 @@ import { openedSince } from '../lifted.ts';
 import { REGISTRY, WALK_KPH, cityOf, playerPoint, recordOf } from '../registry.ts';
 import { streetsAt, walkBetween } from '../streets.ts';
 import { useSavedPlaces } from '../saved.ts';
-import { startJourney } from '../startJourney.ts';
 import { useTravel } from '../travelStore.ts';
 import { pointAlong, waysTo } from '../ways.ts';
 import { BrowseList, OpenWord, PlaceDisc, type ListTab } from './BrowseList.tsx';
+import { SetOffKey, SkyKey } from './clockKeys.tsx';
 import { CloudCover } from './CloudCover.tsx';
 import { CompassKey } from './CompassKey.tsx';
 import { FloatKey, SignpostKey } from './controls.tsx';
@@ -78,11 +68,15 @@ const SIDE_PX = 364;
 const SIDE_FROM_PX = 900;
 /** How long a landmark's word stays up. */
 const SAID_MS = 2400;
+/** The light moves in steps of this many minutes: enough to see dusk come, cheap enough to paint. */
+const LIGHT_STEP = 10;
 const STREET_SPAN_M = 150;
 const PLACE_SPAN_M = 74;
 /** Two on a phone, with room to say how far and whether it is open; three where there is width. */
 const QUICK_PICKS = { phone: 2, wide: 3 } as const;
 const QUICK_WIDE_PX = 600;
+
+const OPENING_EDGES = openingEdges(REGISTRY.records);
 
 function useSize(target: React.RefObject<HTMLElement | null>): { width: number; height: number } {
   const [size, setSize] = useState({ width: window.innerWidth, height: window.innerHeight });
@@ -124,14 +118,17 @@ function OpenMap(): React.JSX.Element {
   const characterId = useProfile((s) => s.characterId);
   const balanceMinor = useProfile((s) => s.coinsMinor);
   const agents = useGameStore((s) => s.agents);
-  const clock = useGameStore((s) => s.clock);
+  const day = useGameStore((s) => s.clock.day);
+  /* The map is not drawn again for a minute that changes nothing on it: the clock key counts them. */
+  const hoursMinute = useGameStore((s) => hoursStep(OPENING_EDGES, mapMinute(s.clock)));
+  const lightStep = useGameStore((s) => Math.floor(mapMinute(s.clock) / LIGHT_STEP) * LIGHT_STEP);
+  const begun = useGameStore((s) => dayBegun(s.clock));
   const owned = useGarage((s) => s.garage.vehicles.length);
   const savedIds = useSavedPlaces((s) => s.ids);
   const toggleSaved = useSavedPlaces((s) => s.toggle);
   const journey = useTravel((s) => s.journey);
   const arrival = useTravel((s) => s.arrival);
   const journeyRoute = useTravel((s) => s.route);
-  const jarClock = useJarClock();
 
   const root = useRef<HTMLDivElement | null>(null);
   const stage = useRef<HTMLDivElement | null>(null);
@@ -185,11 +182,9 @@ function OpenMap(): React.JSX.Element {
 
   /* ---------- Where and when ---------- */
 
-  const minuteOfDay = mapMinute(clock);
-  const minute = clock.day * 1440 + minuteOfDay;
-  const weather = useMemo(() => weatherToday(clock.day), [clock.day]);
-  /* The light moves in ten-minute steps: enough to see dusk come, cheap enough to paint. */
-  const lightStep = Math.floor(minuteOfDay / 10) * 10;
+  /* What a way costs and when it leaves does turn on the minute. */
+  const wayMinute = useGameStore((s) => (view === 'go' ? mapMinute(s.clock) : null));
+  const weather = useMemo(() => weatherToday(day), [day]);
   const palette = useMemo(() => paletteAt(lightAt(lightStep, weather.id)), [lightStep, weather.id]);
 
   const self = agents.find((agent) => agent.id === characterId) ?? null;
@@ -291,10 +286,10 @@ function OpenMap(): React.JSX.Element {
 
   const ways = useMemo(
     () =>
-      selected === null || view !== 'go'
+      selected === null || wayMinute === null
         ? []
-        : waysTo(selected, player, minute, minuteOfDay, balanceMinor),
-    [selected, view, player, minute, minuteOfDay, balanceMinor],
+        : waysTo(selected, player, day * 1440 + wayMinute, wayMinute, balanceMinor),
+    [selected, player, day, wayMinute, balanceMinor],
   );
   const chosen =
     ways.find((way) => way.id === picked && way.available) ??
@@ -369,12 +364,12 @@ function OpenMap(): React.JSX.Element {
             record.stage === 'open' &&
             record.id !== hereId &&
             record.kind !== 'district' &&
-            openingOf(record, minuteOfDay).tone === 'open',
+            openingOf(record, hoursMinute).tone === 'open',
         )
         /* Away from his own street, the way home comes first. */
         .sort((a, b) => Number(isFarHome(b)) - Number(isFarHome(a)))
         .slice(0, width >= QUICK_WIDE_PX ? QUICK_PICKS.wide : QUICK_PICKS.phone),
-    [rows, hereId, width, minuteOfDay],
+    [rows, hereId, width, hoursMinute],
   );
 
   const near = useMemo(
@@ -463,6 +458,15 @@ function OpenMap(): React.JSX.Element {
     [side, sizes],
   );
 
+  const gather = useCallback((at: CityPoint) => {
+    const now = engineRef.current;
+    if (now === null) return;
+    now.fly({
+      ...viewAt(at, STREET_SPAN_M, frameRef.current),
+      scale: now.current.scale * 2.4,
+    });
+  }, []);
+
   const toList = useCallback(() => {
     setView('list');
     setSelectedId(null);
@@ -497,13 +501,11 @@ function OpenMap(): React.JSX.Element {
     };
   }, [view, stepBack]);
 
-  const phase = clockPhase({ day: clock.day, minuteOfDay });
   /* A winter city is snowing whatever the day's roll, as the HUD's clock says. Sleet names itself. */
   const snowing = palette.snowy && weather.id !== 'sleet';
   /* The sheet and the keys turn with the city's lamps, as every sheet of the game does. */
   /* Until the clock has run the map reads the hour a day begins at, and so must its sheet. */
-  const ground = useGround(minuteOfDay === clock.minuteOfDay ? 'clock-live' : 'day');
-  const time = formatClock({ day: clock.day, minuteOfDay });
+  const ground = useGround(begun ? 'clock-live' : 'day');
   const canGo =
     selected?.stage === 'open' && selected.kind !== 'district' && selected.id !== hereId;
 
@@ -538,7 +540,7 @@ function OpenMap(): React.JSX.Element {
           />
         ) : (
           <span className={styles.openCount} data-testid="map-open-count">
-            {t('nav.open.count', { count: String(openNow(minuteOfDay, city)) })}
+            {t('nav.open.count', { count: String(openNow(hoursMinute, city)) })}
           </span>
         )}
       </label>
@@ -559,7 +561,7 @@ function OpenMap(): React.JSX.Element {
                   <span className={styles.quickName}>{record.name}</span>
                   <span className={styles.quickTime}>
                     {distanceLabel(metres, basis, true)} ·{' '}
-                    <OpenWord record={record} minuteOfDay={minuteOfDay} />
+                    <OpenWord record={record} minuteOfDay={hoursMinute} />
                   </span>
                 </span>
               </span>
@@ -587,10 +589,10 @@ function OpenMap(): React.JSX.Element {
             {view === 'go'
               ? t('nav.from', { place: recordOf(hereId)?.name ?? t('map.here') })
               : selected.stage === 'open' && selected.id !== hereId
-                ? `${distanceLabel(measuredSelected.metres, measuredSelected.basis)} · ${openingOf(selected, minuteOfDay).text}`
+                ? `${distanceLabel(measuredSelected.metres, measuredSelected.basis)} · ${openingOf(selected, hoursMinute).text}`
                 : selected.id === hereId
                   ? t('map.here')
-                  : openingOf(selected, minuteOfDay).text}
+                  : openingOf(selected, hoursMinute).text}
           </p>
         </div>
         {selected.kind === 'district' || view === 'go' ? null : (
@@ -643,20 +645,7 @@ function OpenMap(): React.JSX.Element {
       </Button>
     );
   if (view === 'go' && !bare && selected !== null)
-    foot = (
-      <Button
-        variant="primary"
-        size="l"
-        block
-        disabled={chosen === null}
-        onClick={() => {
-          if (chosen !== null) startJourney(selected, chosen, jarClock);
-        }}
-        testId="go-confirm"
-      >
-        {t('nav.confirm.go')}
-      </Button>
-    );
+    foot = <SetOffKey record={selected} way={chosen} />;
 
   const middle = (): void => {
     engineRef.current?.fly(viewAt(player, STREET_SPAN_M, frameRef.current));
@@ -694,34 +683,13 @@ function OpenMap(): React.JSX.Element {
           said={said}
           car={settled?.level === 'city' ? null : car}
           onPick={pick}
-          onGather={(at) => {
-            const now = engineRef.current;
-            if (now === null) return;
-            now.fly({
-              ...viewAt(at, STREET_SPAN_M, frameRef.current),
-              scale: now.current.scale * 2.4,
-            });
-          }}
+          onGather={gather}
         />
       </div>
 
       <div className={styles.top} data-map-ui>
         <FloatKey icon={ArrowLeft} label={t('nav.back.game')} onClick={back} testId="map-back" />
-        <span
-          className={styles.sky}
-          role="img"
-          aria-label={t('nav.sky', {
-            time,
-            sky: t('hud.clock.sky', {
-              phase: PHASE_LABEL[phase],
-              weather: snowing ? WINTER.skyName : weather.name,
-            }),
-          })}
-          data-testid="map-sky"
-        >
-          <Icon icon={skyIcon(phase, weather.id, snowing)} size="m" />
-          <span aria-hidden="true">{time}</span>
-        </span>
+        <SkyKey weather={weather} snowing={snowing} />
       </div>
 
       {opened.slice(0, 1).map((id) => {
@@ -798,7 +766,7 @@ function OpenMap(): React.JSX.Element {
             onFilter={setFilter}
             searching={searching}
             rows={rows}
-            minuteOfDay={minuteOfDay}
+            minuteOfDay={hoursMinute}
             hereId={hereId}
             onPick={pick}
           />
@@ -808,7 +776,7 @@ function OpenMap(): React.JSX.Element {
             record={selected}
             measured={measuredSelected}
             near={near}
-            minuteOfDay={minuteOfDay}
+            minuteOfDay={hoursMinute}
             here={selected.id === hereId}
             who={whoIsIn(selected.place, place, agents)}
             palette={palette}

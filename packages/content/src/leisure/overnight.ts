@@ -606,6 +606,8 @@ const LOBBY_PIECES: readonly Piece[] = [
 export const OVERNIGHT_LOBBY_INTERIOR: InteriorDef = {
   id: 'overnight-lobby',
   name: 'The Overnight lobby',
+  style: 'hotel',
+  ceiling: 3.6,
   finish: OVERNIGHT_WALL_FINISH,
   width: LOBBY_W,
   depth: LOBBY_D,
@@ -787,6 +789,7 @@ const FLOOR_PIECES: readonly Piece[] = [
 export const OVERNIGHT_FLOOR_9_INTERIOR: InteriorDef = {
   id: 'overnight-floor-9',
   name: 'Ninth floor',
+  style: 'hotel',
   finish: OVERNIGHT_WALL_FINISH,
   width: FLOOR_W,
   depth: FLOOR_D,
@@ -1127,6 +1130,7 @@ const ROOM_PIECES: readonly Piece[] = [
 export const OVERNIGHT_ROOM_904_INTERIOR: InteriorDef = {
   id: 'overnight-room-904',
   name: 'Room 904',
+  style: 'hotel',
   finish: OVERNIGHT_WALL_FINISH,
   width: ROOM_W,
   depth: ROOM_D,

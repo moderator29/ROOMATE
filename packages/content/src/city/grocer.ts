@@ -335,6 +335,7 @@ const VENUE = venueById('grocer');
 export const GREEN_CRATE: InteriorDef = {
   id: 'green-crate',
   name: 'The Green Crate',
+  style: 'grocer',
   width: WIDTH,
   depth: DEPTH,
   cellSize: 0.25,

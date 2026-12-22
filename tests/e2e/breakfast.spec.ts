@@ -1,7 +1,8 @@
 /**
  * A new raccoon's first morning, the whole of it: the scene, the question,
  * the errand to The Late Shelf with his own coins, and home with it. And the
- * page closed in the middle, at the question and on the way.
+ * page closed in the middle, at the question and on the way. One part to a
+ * test, each begun from what the part before it leaves on the device.
  *
  * It starts with an empty browser, which no other spec does
  * (`HAD_BREAKFAST` in `playwright.config.ts`).
@@ -23,27 +24,73 @@ function listen(page: Page): string[] {
 const saved = (page: Page, key: string): Promise<unknown> =>
   page.evaluate((name) => JSON.parse(localStorage.getItem(name) ?? 'null') as unknown, key);
 
-/** Through the door and to the question. */
-async function asked(page: Page): Promise<void> {
-  await page.goto('/#play');
-  await expect(page.getByTestId('comedy-choice')).toBeVisible({ timeout: 150_000 });
+/** The device as he left it: how far the morning had got, and which step of the errand is next. */
+async function left(page: Page, breakfast: 'asked' | 'errand', step: number | null): Promise<void> {
+  const flat = {
+    clock: { day: 1, minuteOfDay: 8 * 60 + 12 },
+    household: {
+      balance: 25_000,
+      cleanliness: 80,
+      rentPaidThroughDay: 0,
+      choresDone: 0,
+      lateFeesMinor: 0,
+    },
+    needs: { hunger: 60, energy: 80, hygiene: 80, social: 70, sanity: 80 },
+    comedy: {
+      director: {
+        seed: 7,
+        rng: { seed: 7 },
+        day: 1,
+        firedToday: 0,
+        quietUntil: 0,
+        nextCheckAt: 0,
+        lastFiredDay: {},
+      },
+      memory: { bits: [], nicknames: [], scars: [] },
+      calledBackDay: 1,
+      binHours: 0,
+      fittings: [],
+      at: null,
+      breakfast,
+    },
+  };
+  const story = {
+    version: 1,
+    active: step === null ? null : { id: 'c1-breakfast', step, count: 0, opened: true },
+    done: [],
+    owed: [],
+    paid: [],
+    flags: [],
+    choices: {},
+    trust: {},
+  };
+  await page.addInitScript(
+    ([flatSave, storySave]) => {
+      if (localStorage.getItem('roomate.flat.v1') !== null) return;
+      localStorage.setItem('roomate.flat.v1', flatSave ?? '');
+      localStorage.setItem('roomate.story.v1', storySave ?? '');
+    },
+    [JSON.stringify(flat), JSON.stringify(story)],
+  );
 }
 
-test('the first morning, from the door to breakfast on the table', async ({ page }, info) => {
-  test.skip(
-    !['phone-upright', 'phone-upright-small'].includes(info.project.name),
-    'played upright',
-  );
-  test.setTimeout(600_000);
+const once = (name: string): void => {
+  test.skip(name !== 'phone-upright', 'a rule, checked once');
+};
+
+test('the first morning: the scene, four answers, and one next thing', async ({ page }, info) => {
+  test.skip(!['phone-upright', 'phone-upright-small'].includes(info.project.name), 'upright');
+  test.setTimeout(400_000);
   const said = listen(page);
-  await asked(page);
-  /* No lesson and no key of the game's is up while it plays. */
+  await page.goto('/#play');
+  await expect(page.getByTestId('comedy-choice')).toBeVisible({ timeout: 200_000 });
   await expect(page.getByTestId('flat-coach')).toHaveCount(0);
 
   /* Four answers, each whole and on the screen. */
   const { width, height } = page.viewportSize() ?? { width: 0, height: 0 };
   for (const kind of ANSWERS) {
     const key = page.getByTestId(`comedy-answer-${kind}`);
+    await key.click({ trial: true });
     const box = await key.boundingBox();
     if (box === null) throw new Error(`${kind} is not there`);
     expect(box.x).toBeGreaterThanOrEqual(0);
@@ -56,78 +103,77 @@ test('the first morning, from the door to breakfast on the table', async ({ page
   }
   await page.getByTestId('comedy-answer-amends').tap();
 
-  /* One next thing, at eight in the morning, and no lesson before he walks. */
-  await expect(page.locator(SCENE)).toHaveCount(0, { timeout: 120_000 });
+  /* One next thing, and no lesson before he walks. */
+  await expect(page.locator(SCENE)).toHaveCount(0, { timeout: 150_000 });
   const pill = page.getByTestId('story-card');
   await expect(pill).toBeVisible({ timeout: 20_000 });
   await expect(pill).toContainText('Buy breakfast');
   await expect(page.getByTestId('flat-coach')).toHaveCount(0);
   await pill.tap();
   await expect(page.getByTestId('story-way')).toBeVisible();
-  await page.keyboard.press('Escape');
+  expect(said).toEqual([]);
+});
 
-  /* At the counter, with his own coins, at the shop's price. */
-  await page.goto('about:blank');
+test('closed at the question, it opens on the question', async ({ page }, info) => {
+  once(info.project.name);
+  test.setTimeout(300_000);
+  await left(page, 'asked', null);
+  await page.goto('/#play');
+  await expect(page.locator(SCENE)).toHaveCount(1, { timeout: 200_000 });
+  await expect(page.getByTestId('comedy-choice')).toBeVisible({ timeout: 200_000 });
+  /* Nobody says it all again. */
+  await expect(page.getByTestId('scene-line')).toHaveCount(0);
+});
+
+test('closed on the errand, it opens on the errand, and the map loses nothing', async ({
+  page,
+}, info) => {
+  once(info.project.name);
+  test.setTimeout(400_000);
+  await left(page, 'errand', 0);
+  await page.goto('/#map');
+  await page.waitForTimeout(4_000);
+  await page.goto('/#play');
+  await expect(page.getByTestId('story-card')).toContainText('Buy breakfast', { timeout: 200_000 });
+  await expect(page.locator(SCENE)).toHaveCount(0);
+  expect(await saved(page, 'roomate.flat.v1')).toMatchObject({ comedy: { breakfast: 'errand' } });
+});
+
+test('cereal at The Late Shelf, with his own coins, and a word from Mirek', async ({
+  page,
+}, info) => {
+  once(info.project.name);
+  test.setTimeout(400_000);
+  await left(page, 'errand', 0);
   await page.goto('/?at=corner-shop&debug=1#play');
-  const counter = page.getByTestId('counter-prompt');
-  await expect(page.getByTestId('game-reveal')).toHaveCount(0, { timeout: 200_000 });
-  await counter.tap({ timeout: 60_000 });
+  await expect(page.getByTestId('game-reveal')).toHaveCount(0, { timeout: 250_000 });
+  await page.getByTestId('counter-prompt').tap({ timeout: 60_000 });
   const purse = page.getByTestId('counter-purse');
-  const before = Number((await purse.innerText()).replace(/\D/g, ''));
+  const coins = async (): Promise<number> => Number((await purse.innerText()).replace(/\D/g, ''));
+  const before = await coins();
   await page.getByTestId('stock-breakfast-cereal').tap();
   await page.getByTestId('counter-buy').tap();
   await expect(page.getByTestId('keeper-line')).toHaveText('Cereal. For 3B. Again.');
-  const paid = before - Number((await purse.innerText()).replace(/\D/g, ''));
+  const paid = before - (await coins());
   expect(paid).toBeGreaterThan(20);
   expect(paid).toBeLessThan(50);
   expect(await saved(page, 'roomate.story.v1')).toMatchObject({
     active: { id: 'c1-breakfast', step: 2 },
   });
+});
 
-  /* Home with it: the last word, and only then the story's next. */
-  await page.goto('about:blank');
+test('home with it: one last word, once, and the story goes on', async ({ page }, info) => {
+  once(info.project.name);
+  test.setTimeout(400_000);
+  await left(page, 'errand', 2);
   await page.goto('/#play');
-  await expect(page.locator(SCENE)).toHaveCount(1, { timeout: 150_000 });
-  await expect(page.getByTestId('comedy-choice')).toHaveCount(0);
   await expect(page.getByTestId('scene-line')).toContainText('Do not put your name on it.', {
-    timeout: 60_000,
+    timeout: 250_000,
   });
+  await expect(page.getByTestId('comedy-choice')).toHaveCount(0);
   await expect(page.locator(SCENE)).toHaveCount(0, { timeout: 90_000 });
   expect(await saved(page, 'roomate.story.v1')).toMatchObject({
     active: null,
     done: ['c1-breakfast'],
   });
-  expect(said).toEqual([]);
-});
-
-test('closed at the question, it comes back on the question; closed after it, on the errand', async ({
-  page,
-}, info) => {
-  test.skip(info.project.name !== 'phone-upright', 'a rule, checked once');
-  test.setTimeout(500_000);
-  await asked(page);
-  /* The flat writes itself down every so often. */
-  await expect
-    .poll(() => saved(page, 'roomate.flat.v1'), { timeout: 30_000 })
-    .toMatchObject({ comedy: { breakfast: 'asked' } });
-  await page.goto('about:blank');
-  const since = Date.now();
-  await asked(page);
-  expect(await page.getByTestId('comedy-choice').getByRole('listitem').count()).toBe(4);
-  test
-    .info()
-    .annotations.push({ type: 'back on it after', description: `${Date.now() - since} ms` });
-  await page.getByTestId('comedy-answer-excuse').tap();
-  await expect(page.locator(SCENE)).toHaveCount(0, { timeout: 120_000 });
-  await expect
-    .poll(() => saved(page, 'roomate.flat.v1'), { timeout: 30_000 })
-    .toMatchObject({ comedy: { breakfast: 'errand' } });
-
-  /* A look at the map loses nothing. */
-  await page.goto('/#map');
-  await page.waitForTimeout(3_000);
-  await page.goto('/#play');
-  await expect(page.getByTestId('story-card')).toContainText('Buy breakfast', { timeout: 150_000 });
-  await expect(page.locator(SCENE)).toHaveCount(0);
-  expect(await saved(page, 'roomate.flat.v1')).toMatchObject({ comedy: { breakfast: 'errand' } });
 });

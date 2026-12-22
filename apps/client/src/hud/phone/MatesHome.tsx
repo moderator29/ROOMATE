@@ -4,11 +4,11 @@
  * his row walks you over. Everybody else, and tonight, stand under them.
  */
 
-import { ChevronRight, Footprints, UserPlus, Users } from '../../ui/icons/index.ts';
+import { Footprints, UserPlus, Users } from '../../ui/icons/index.ts';
 import { isPrivateFlat, mp, t, type CharacterId } from '@roomate/content';
 import { contactKind } from '@roomate/sim';
 import { RaccoonMark, ReactionMark, tap, useIsUpright, vars } from '../../ui/index.ts';
-import { IconButton, Row } from '../../kit/index.ts';
+import { IconButton, List, Row } from '../../kit/index.ts';
 import { useGameStore } from '../../game/store.ts';
 import { usePlayNet } from '../../net/play/playStore.ts';
 import { usePlace } from '../../world/place/placeStore.ts';
@@ -134,27 +134,22 @@ export function MatesHome({
         ))}
       </ul>
       <Tonight />
-      {canInvite ? (
+      <List>
+        {canInvite ? (
+          <Row
+            icon={UserPlus}
+            title={mp('net.open')}
+            onClick={onTogether}
+            testId="phone-mates-together"
+          />
+        ) : null}
         <Row
-          icon={UserPlus}
-          title={mp('net.open')}
-          onClick={onTogether}
-          testId="phone-mates-together"
+          icon={Users}
+          title={t('phone.mates.friends')}
+          onClick={onFriends}
+          testId="phone-app-people"
         />
-      ) : null}
-      <button
-        type="button"
-        className={styles.friends}
-        onClick={() => {
-          tap();
-          onFriends();
-        }}
-        data-testid="phone-app-people"
-      >
-        <Users size={20} aria-hidden />
-        <span>{t('phone.mates.friends')}</span>
-        <ChevronRight size={18} aria-hidden />
-      </button>
+      </List>
     </div>
   );
 }

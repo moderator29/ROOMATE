@@ -7,7 +7,7 @@
 import { larderText, t } from '@roomate/content';
 import { Refrigerator } from '../../ui/icons/index.ts';
 import { Sheet } from '../../ui/index.ts';
-import { Row } from '../../kit/index.ts';
+import { List, Row } from '../../kit/index.ts';
 import { useRouter } from '../../state/router.ts';
 import { Pockets } from '../../screens/parts/Pockets.tsx';
 
@@ -21,16 +21,18 @@ export function PocketsSheet({ open, onClose }: PocketsSheetProps): React.JSX.El
   return (
     <Sheet open={open} title={t('flat.pockets.title')} onClose={onClose} testId="pockets-sheet">
       <Pockets onUsed={onClose} />
-      <Row
-        icon={Refrigerator}
-        title={larderText('larder.title')}
-        detail={t('flat.pockets.larder')}
-        onClick={() => {
-          onClose();
-          go('larder');
-        }}
-        testId="pockets-larder"
-      />
+      <List>
+        <Row
+          icon={Refrigerator}
+          title={larderText('larder.title')}
+          detail={t('flat.pockets.larder')}
+          onClick={() => {
+            onClose();
+            go('larder');
+          }}
+          testId="pockets-larder"
+        />
+      </List>
     </Sheet>
   );
 }

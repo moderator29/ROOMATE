@@ -26,8 +26,8 @@ import {
 } from '../../ui/icons/index.ts';
 import { formatNumber, t, tp } from '@roomate/content';
 import { formatClock } from '@roomate/sim';
-import { Button, Sheet } from '../../ui/index.ts';
-import { Icon, List, Row } from '../../kit/index.ts';
+import { Sheet } from '../../ui/index.ts';
+import { Button, Icon, List, Row } from '../../kit/index.ts';
 import { useGameStore } from '../../game/store.ts';
 import { useRouter } from '../../state/router.ts';
 import { useProfile } from '../../state/profile.ts';
@@ -176,7 +176,7 @@ export function PauseSheet({
           <Button
             variant="secondary"
             block
-            icon={<ArrowLeft size={18} />}
+            icon={ArrowLeft}
             onClick={() => {
               setHelping(false);
             }}
@@ -188,7 +188,14 @@ export function PauseSheet({
       ) : (
         <div className={styles.stack}>
           <WhereHeStands />
-          <Button block size="l" icon={<Play size={18} />} onClick={onResume} testId="pause-resume">
+          <Button
+            variant="primary"
+            block
+            size="l"
+            icon={Play}
+            onClick={onResume}
+            testId="pause-resume"
+          >
             {tp('pause.resume')}
           </Button>
           <List>

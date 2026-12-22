@@ -2078,6 +2078,14 @@
   visibility: hidden;
 }
 
+/* On a short sideways screen the card stands where the bar of keys is. */
+@media (orientation: landscape) and (max-height: 500px) {
+  :global(:root[data-comedy-sheet] [data-hud-rest='']:not([data-top-strip])) {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
 /*
  * The room's own controls hang down the edge a card or a side sheet comes in
  * on, so while anything is open they step right out rather than lie under it.

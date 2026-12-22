@@ -40,6 +40,7 @@
 .ask {
   margin: 0;
   font-size: var(--rm-fs-heading);
+  font-stretch: var(--rm-wide);
   font-weight: var(--rm-fw-display);
   line-height: var(--rm-lh-heading);
 }
@@ -157,7 +158,7 @@
     width: min(336px, 42vw);
     height: fit-content;
     max-height: calc(100% - var(--safe-top) - var(--safe-bottom) - 2 * var(--s-2));
-    margin-block: auto;
+    margin-block: auto 0;
     padding: var(--rm-sp-3);
     border-radius: var(--rm-r-l);
     animation-name: sheetIn;

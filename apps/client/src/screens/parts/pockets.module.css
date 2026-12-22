@@ -1,11 +1,12 @@
 /*
- * The pocket list inside the pause sheet: icon, what it is, what it fills,
+ * The pocket list on its sheet: icon, what it is, what it fills,
  * and one button. A row, not a tile, because the sheet is narrow and the
  * player is reading it while a day runs behind the scrim.
  */
 
 .list {
   composes: list from '../../ui/panelRow.module.css';
+  margin-bottom: var(--rm-sp-3);
 }
 
 .row {
@@ -44,9 +45,10 @@
 }
 
 .empty {
-  font-size: var(--t-small);
-  color: var(--c-cream-soft);
-  line-height: var(--lh-body);
+  margin: 0 0 var(--rm-sp-4);
+  font-size: var(--rm-fs-body);
+  color: var(--rm-text-soft);
+  line-height: var(--rm-lh-text);
 }
 
 @keyframes pocketIn {

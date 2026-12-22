@@ -8,6 +8,7 @@
  */
 
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import type { IconComponent } from '../ui/icons/index.ts';
 import { useGround } from '../kit/index.ts';
 import { useInputHold } from '../input/useInputHold.ts';
@@ -72,7 +73,8 @@ export function MoveCard({
     });
   }, [nudges]);
 
-  return (
+  /* Out of the HUD's own layer, or Go and the stick would stand on the answers. */
+  return createPortal(
     <section
       ref={card}
       className={styles.sheet}
@@ -86,7 +88,8 @@ export function MoveCard({
         {aside}
       </header>
       {children}
-    </section>
+    </section>,
+    document.body,
   );
 }
 

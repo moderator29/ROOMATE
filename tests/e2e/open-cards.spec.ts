@@ -124,22 +124,25 @@ test('an open card is clear of the player and of the room controls', async ({ pa
 
   /* One of the flat's own events, held open over the running game. */
   await page.getByTestId('comedy-choice').getByRole('button').first().click({ force: true });
-  await page.evaluate(async (event) => {
-    const { useGameStore } = (await import('/src/game/store.ts' as string)) as {
-      useGameStore: {
-        getState: () => { pendingEvent: unknown };
-        setState: (next: { pendingEvent: unknown }) => void;
-        subscribe: (then: () => void) => void;
+  await page.evaluate(
+    async ({ event, store }) => {
+      const { useGameStore } = (await import(store)) as {
+        useGameStore: {
+          getState: () => { pendingEvent: unknown };
+          setState: (next: { pendingEvent: unknown }) => void;
+          subscribe: (then: () => void) => void;
+        };
       };
-    };
-    const hold = (): void => {
-      if (useGameStore.getState().pendingEvent !== event) {
-        useGameStore.setState({ pendingEvent: event });
-      }
-    };
-    useGameStore.subscribe(hold);
-    hold();
-  }, EVENT);
+      const hold = (): void => {
+        if (useGameStore.getState().pendingEvent !== event) {
+          useGameStore.setState({ pendingEvent: event });
+        }
+      };
+      useGameStore.subscribe(hold);
+      hold();
+    },
+    { event: EVENT, store: '/src/game/store.ts' },
+  );
   await expect(page.getByTestId('event-sheet')).toBeVisible();
   await holdsAtEverySize(page, 'event-sheet');
 });

@@ -9,8 +9,8 @@
 
 import { formatPercent, t } from '@roomate/content';
 import { ArrowRight, Dices, X } from '../ui/icons/index.ts';
-import { Button, tap } from '../ui/index.ts';
-import { IconButton } from '../kit/index.ts';
+import { tap } from '../ui/index.ts';
+import { Button, IconButton } from '../kit/index.ts';
 import { useGameStore } from '../game/store.ts';
 import type { GameApi } from '../game/types.ts';
 import { MoveAnswer, MoveCard } from '../comedy/MoveCard.tsx';
@@ -77,7 +77,13 @@ export function EventSheet({ game }: EventSheetProps): React.JSX.Element | null 
         testId="event-outcome"
       >
         <p className={styles.line}>{outcome}</p>
-        <Button onClick={game.dismissEvent} block testId="event-outcome-ok">
+        <Button
+          variant="primary"
+          size="l"
+          onClick={game.dismissEvent}
+          block
+          testId="event-outcome-ok"
+        >
           {t('hud.event.dismiss')}
         </Button>
       </MoveCard>

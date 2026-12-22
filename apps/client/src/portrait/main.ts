@@ -290,7 +290,7 @@ function measureLocalBox(root: Group): Box3 {
 
 /** Turns a bone about a world axis, on top of its pose, whatever its parents are doing. */
 function lean(bone: Object3D | undefined, axis: Vector3, degrees: number): void {
-  if (bone?.parent == null) return;
+  if (bone === undefined || bone.parent === null) return;
   const local = axis
     .clone()
     .applyQuaternion(bone.parent.getWorldQuaternion(new Quaternion()).invert());
@@ -315,7 +315,7 @@ const LID_BEHIND_GLASS = 0.24;
  */
 function rigFor(characterId: CharacterId, mood: MoodFace): FaceRig | undefined {
   const rig = FACE_RIGS[characterId];
-  if (rig?.lens == null || mood !== 'asleep') return rig;
+  if (rig === undefined || rig.lens === null || mood !== 'asleep') return rig;
   const lid = new Color(rig.mouth.muzzle).multiplyScalar(LID_BEHIND_GLASS).getHex();
   return {
     ...rig,

@@ -101,31 +101,6 @@
   text-align: center;
 }
 
-.friends {
-  composes: own from '../../ui/family.module.css';
-  display: flex;
-  align-items: center;
-  gap: var(--rm-sp-3);
-  min-height: var(--rm-touch);
-  padding: 0 var(--rm-sp-2);
-  border: 0;
-  border-radius: var(--rm-r-m);
-  background: transparent;
-  color: var(--rm-text);
-  font-family: var(--rm-font);
-  font-size: var(--rm-fs-body);
-  font-weight: var(--rm-fw-strong);
-  text-align: start;
-}
-
-.friends > span {
-  flex: 1;
-}
-
-.friends:active {
-  background: var(--rm-quiet-press);
-}
-
 @keyframes arrive {
   from {
     opacity: 0;

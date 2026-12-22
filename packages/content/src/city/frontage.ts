@@ -112,6 +112,9 @@ export const FRONTAGE = {
 } as const;
 
 /** The gutter in winter: the ridge of ploughed snow, and the slush beside it. */
+/** How far over the pavement the light a lit window throws is laid, metres: over the snow swept aside there. */
+export const WINDOW_LIGHT_LIFT_M = 0.08;
+
 /**
  * What lies in the snow outside Number 14 (`world/winter/snowRelief.ts`):
  * the drift against the wall, the path swept from the door to the heap two
@@ -133,7 +136,8 @@ export const SNOW_RELIEF = {
   path: {
     stepM: 0.22,
     widthM: 0.72,
-    bermM: 0.09,
+    /** Under `WINDOW_LIGHT_LIFT_M`, or the light of the windows would pass below it. */
+    bermM: 0.05,
     line: [
       [-18.3, 17.1],
       [-18.7, 17.6],
@@ -222,7 +226,18 @@ export const KERB_SNOW = {
    * so it reads as packed crystals, not plaster, and the sparkle of the odd
    * crystal catching the light (share of the surface, brightness).
    */
-  grain: { scale: 0.045, bump: 0.16, sparkle: 0.02, glint: 1.2 },
+  /**
+   * `crystalM`: how big a glint is within `fineM` of the lens, metres, and past
+   * it. The one size made a scatter of white squares at his feet.
+   */
+  grain: {
+    scale: 0.045,
+    bump: 0.16,
+    sparkle: 0.02,
+    glint: 1.2,
+    crystalM: [0.005, 0.018],
+    fineM: 7,
+  },
   /** How high the tyre-grey foot reaches, metres. */
   dirtyToM: 0.12,
   /** A bank's light of its own, so it reads white in the shade and at dusk. */

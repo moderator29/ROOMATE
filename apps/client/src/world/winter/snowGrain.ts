@@ -62,7 +62,8 @@ export function addSnowGrain(shader: WebGLProgramParametersWithUniforms): void {
       '#include <emissivemap_fragment>',
       `#include <emissivemap_fragment>
 {
-  float crystal = snowHash( floor( vSnowWorld / 0.018 ) );
+  float size = length( vViewPosition ) < ${num(g.fineM)} ? ${num(g.crystalM[0])} : ${num(g.crystalM[1])};
+  float crystal = snowHash( floor( vSnowWorld / size ) );
   float facing = max( 0.0, dot( normal, normalize( vViewPosition ) ) );
   totalEmissiveRadiance += vec3( step( 1.0 - ${num(g.sparkle)}, crystal ) * ${num(g.glint)} * facing * facing );
 }`,

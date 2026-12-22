@@ -11,10 +11,10 @@
 
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react';
 import { cx } from '../../ui/cx.ts';
-import { ChevronLeft, ChevronRight } from '../../ui/icons/site.ts';
+import { CameraOff, ChevronLeft, ChevronRight } from '../../ui/icons/site.ts';
 import { vars } from '../../ui/style.ts';
 import { WORLD } from '../copy/sections.ts';
-import { Still } from '../media/Still.tsx';
+import { Still, taken } from '../media/Still.tsx';
 import { PlayKey } from '../PlayKey.tsx';
 import { lessMotion } from '../day/useScene.ts';
 import { useInView } from '../useInView.ts';
@@ -235,15 +235,27 @@ export function WorldExplorer(): React.JSX.Element {
         <ol ref={rail} className={styles.rail} onScroll={read} aria-label={WORLD.pick}>
           {WORLD.places.map((spot, index) => (
             <li key={spot.id} className={cx(styles.place, index === chosen && styles.placeOn)}>
-              <div className={styles.print}>
-                <Still
-                  id={spot.picture}
-                  tall={spot.tall}
-                  alt={spot.alt}
-                  sizes="(max-width: 700px) 86vw, (max-width: 1200px) 74vw, 1080px"
-                  className={styles.photo}
-                />
-              </div>
+              {taken(spot.picture) ? (
+                <div className={styles.print}>
+                  <Still
+                    id={spot.picture}
+                    tall={spot.tall}
+                    alt={spot.alt}
+                    sizes="(max-width: 700px) 86vw, (max-width: 1200px) 74vw, 1080px"
+                    className={styles.photo}
+                  />
+                </div>
+              ) : (
+                <div className={styles.unshot}>
+                  <p className={styles.sign} aria-hidden="true">
+                    {spot.name}
+                  </p>
+                  <p className={styles.note}>
+                    <CameraOff size={20} />
+                    {WORLD.unshot}
+                  </p>
+                </div>
+              )}
               <div className={styles.words}>
                 <h3>{spot.name}</h3>
                 <p>{spot.line}</p>

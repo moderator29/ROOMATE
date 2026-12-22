@@ -41,8 +41,12 @@ html:where([data-surface='site']) :where(a) {
   text-decoration: none;
 }
 
+/* A list that scrolls sideways takes the keyboard without a tabindex of its own. */
 html[data-surface='site'] a:focus-visible,
 html[data-surface='site'] button:focus-visible,
+html[data-surface='site'] summary:focus-visible,
+html[data-surface='site'] ol:focus-visible,
+html[data-surface='site'] ul:focus-visible,
 html[data-surface='site'] [tabindex]:focus-visible {
   outline: 3px solid currentcolor;
   outline-offset: 3px;

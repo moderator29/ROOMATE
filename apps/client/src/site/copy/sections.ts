@@ -45,6 +45,7 @@ export const WORLD = {
   previous: 'Previous place',
   next: 'Next place',
   building: 'Still being built. You can look, not touch.',
+  unshot: 'No photograph yet. The photographer missed the tram.',
   places: [
     {
       id: 'market-row',

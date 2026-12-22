@@ -14,7 +14,7 @@ import { Cast } from './Cast.tsx';
 import { Loads, towerTop } from './Loads.tsx';
 import { LAMP, VAN } from './bayShapes.ts';
 import { LOOK } from './look.ts';
-import { newFrame, type Loose, type PorterFrame, type PorterHandle } from './frame.ts';
+import { carriedY, newFrame, type Loose, type PorterFrame, type PorterHandle } from './frame.ts';
 
 /** The longest step the drawing takes, seconds: as the kit's loop. */
 const MOST_BEHIND = 0.1;
@@ -148,7 +148,7 @@ function happened(now: PorterFrame, event: PorterEvent): { x: number; y: number 
         now.loose.push({
           load: one.load,
           x: place.x,
-          y: place.y,
+          y: carriedY(now, place.y),
           z: 0,
           vx: event.way * (0.9 + i * 0.42),
           vy: 0.9 - i * 0.1,
@@ -306,8 +306,9 @@ export function PorterScene({ handle, characterId, calm }: PorterSceneProps): Re
       <JobLamp />
       <BayReflections />
       <BaySet />
-      <Loads frame={frame} />
+      {/* Him before what he carries: the load goes where his crown is this frame. */}
       <Cast frame={frame} characterId={characterId} />
+      <Loads frame={frame} />
     </>
   );
 }

@@ -36,7 +36,8 @@ import {
 import { VAN } from './bayShapes.ts';
 import { hazeTexture } from './bayTextures.ts';
 import { LOOK } from './look.ts';
-import { BOARD, type PorterFrame } from './frame.ts';
+import { STOOL } from './carry.ts';
+import { carriedY, type PorterFrame } from './frame.ts';
 
 const MOST_CRATES = 64;
 const MOST_EACH = 32;
@@ -169,6 +170,10 @@ class Stock {
   }
 }
 
+const { topOut, footOut, footDown } = STOOL.leg;
+const LEG_LONG = Math.hypot(footOut - topOut, footDown - STOOL.seat.thick);
+const SPLAY = Math.atan2(footOut - topOut, footDown - STOOL.seat.thick);
+
 const smooth = (k: number): number => k * k * (3 - 2 * k);
 const clamp01 = (k: number): number => Math.min(1, Math.max(0, k));
 
@@ -186,6 +191,7 @@ export function Loads({
   const edges = useRef<Group>(null);
   const shades = useRef<Group>(null);
   const flock = useRef<Group>(null);
+  const stool = useRef<Group>(null);
   /** The tower as it was when he started putting it down, a van at a time. */
   const carried = useRef<(readonly PorterHeld[])[]>([]);
 
@@ -252,7 +258,7 @@ export function Loads({
     [stock, materials],
   );
 
-  useFrame(({ clock }) => {
+  useFrame(() => {
     const now = frame.current;
     const { state } = now;
     if (state.tick === 0) carried.current = [];
@@ -293,7 +299,7 @@ export function Loads({
     const tower = (held: readonly PorterHeld[], sx: number, lean: number): void => {
       held.forEach((one, i) => {
         const place = porterPlace({ x: sx, held, lean }, i);
-        const y = BOARD.sits + (place.y - PORTER.trayHeight) * squash;
+        const y = carriedY(now, PORTER.trayHeight + (place.y - PORTER.trayHeight) * squash);
         put(
           one.load,
           place.x,
@@ -321,7 +327,7 @@ export function Loads({
         put(
           one.load,
           from.x + (pile[0] + one.off * 0.25 - from.x) * k,
-          from.y + (y - from.y) * k + Math.sin(Math.PI * k) * 0.75,
+          carriedY(now, from.y) * (1 - k) + y * k + Math.sin(Math.PI * k) * 0.75,
           pile[2] * k,
           0,
           ((i * 53) % 9) * 0.03 - 0.12 + k * Math.PI * (one.load === 'duck' ? 2 : 0),
@@ -341,7 +347,14 @@ export function Loads({
         const one = state.throws[i];
         if (one === undefined || state.phaseTick < one.tick) break;
         const ticks = state.phaseTick - one.tick;
-        const place = porterFlight(one, ticks);
+        const flight = porterFlight(one, ticks);
+        /* It comes down on to the tower where it is drawn, or past it to the floor. */
+        const above = flight.y - porterTop(state.held);
+        const meets =
+          flight.share < 0.4
+            ? 0
+            : Math.min(smooth(clamp01(1 - above / 0.9)), clamp01(flight.y / PORTER.trayHeight));
+        const place = { ...flight, y: flight.y + (carriedY(now, flight.y) - flight.y) * meets };
         const cross = clamp01(place.share / PORTER.crossShare);
         const z = (VAN.back - 0.25) * (1 - smooth(cross));
         const tumble = (1 - clamp01(place.share / 0.66)) * (i % 2 === 0 ? 1 : -1);
@@ -413,14 +426,10 @@ export function Loads({
     flock.current?.children.forEach((one, i) => {
       if (i >= duckAt) one.visible = false;
     });
-    const board = flock.current?.parent?.getObjectByName('board');
-    if (board !== undefined) {
-      const bob =
-        state.held.length === 0 && Math.abs(state.speed) > 0.2
-          ? Math.sin(clock.elapsedTime * 18) * 0.008
-          : 0;
-      board.position.set(state.x, BOARD.sits - 0.018 + bob - now.bounce * 0.03, 0);
-      board.rotation.z = -state.lean;
+    const under = stool.current;
+    if (under !== null) {
+      under.position.set(state.x, STOOL.sits + now.crown, 0);
+      under.rotation.z = -state.lean;
     }
   });
 
@@ -429,24 +438,24 @@ export function Loads({
       {stock.all().map((mesh) => (
         <primitive key={mesh.uuid} object={mesh} />
       ))}
-      {/* A plank with a grip hung from each end: what his paws are actually holding. */}
-      <group name="board">
-        {[-1, 1].map((side) => (
-          <group key={side} position={[side * BOARD.gripOut, 0, 0]}>
-            <mesh position-y={-BOARD.gripDown / 2} castShadow>
-              <cylinderGeometry args={[0.011, 0.011, BOARD.gripDown, 6]} />
-              <meshStandardMaterial color="#d9c39a" roughness={0.9} />
-            </mesh>
-            <mesh position-y={-BOARD.gripDown} rotation-x={Math.PI / 2} castShadow>
-              <cylinderGeometry args={[0.024, 0.024, 0.15, 10]} />
-              <meshStandardMaterial color="#c8472f" roughness={0.6} />
-            </mesh>
-          </group>
-        ))}
-        <mesh castShadow receiveShadow>
-          <boxGeometry args={[CRATE.width + 0.08, 0.035, CRATE.depth - 0.02]} />
+      {/* A stool, upside down to him: his crown under the seat, a paw round the end of each leg. */}
+      <group ref={stool} name="stool">
+        <mesh position-y={-STOOL.seat.thick / 2} castShadow receiveShadow>
+          <boxGeometry args={[STOOL.seat.width, STOOL.seat.thick, STOOL.seat.depth]} />
           <meshStandardMaterial map={materials.wood.map} color="#b98a55" roughness={0.7} />
         </mesh>
+        {[-1, 1].map((side) => (
+          <mesh
+            key={side}
+            position={[(side * (topOut + footOut)) / 2, -footDown / 2 - STOOL.seat.thick / 2, 0]}
+            rotation-z={side * SPLAY}
+            castShadow
+            receiveShadow
+          >
+            <boxGeometry args={[STOOL.leg.thick, LEG_LONG, STOOL.leg.depth]} />
+            <meshStandardMaterial map={materials.wood.map} color="#c8472f" roughness={0.6} />
+          </mesh>
+        ))}
       </group>
       <group ref={flock}>
         {ducks.map((one) => (
@@ -500,5 +509,5 @@ export function Loads({
 export function towerTop(now: PorterFrame): { x: number; y: number } {
   const { state } = now;
   const y = porterTop(state.held);
-  return { x: state.x + state.lean * (y - PORTER.trayHeight), y };
+  return { x: state.x + state.lean * (y - PORTER.trayHeight), y: carriedY(now, y) };
 }

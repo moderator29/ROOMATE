@@ -4,12 +4,9 @@
  */
 
 import type { PorterEvent, PorterState } from '@roomate/sim';
+import { STOOL } from './carry.ts';
 import type { GameHandle } from '../kit/index.ts';
 import { PORTER, type PorterLoad } from '@roomate/content';
-
-/** The board as it is drawn: on his ears, a little under where the rules hold it, a rope and a grip hung from each end,
- * as far down as a raccoon's arms go up. */
-export const BOARD = { sits: PORTER.trayHeight - 0.14, gripOut: 0.34, gripDown: 0.33 } as const;
 
 /** A thing nobody caught, on its way to the floor or on it. */
 export interface Loose {
@@ -50,6 +47,8 @@ export interface PorterFrame {
   crumbs: Crumb[];
   /** The tower's bounce from the last catch, and how long since each kind of moment. */
   bounce: number;
+  /** How far his crown is below where it is when he stands straight: the load goes with it. */
+  crown: number;
   /** Which side of the van the flatmate is on: one for the left. */
   throwSide: number;
   sinceCatch: number;
@@ -68,10 +67,19 @@ export function newFrame(handle: PorterHandle): PorterFrame {
     loose: [],
     crumbs: [],
     bounce: 0,
+    crown: 0,
     throwSide: 1,
     sinceCatch: 99,
     sinceMiss: 99,
     sinceTopple: 99,
     sinceThrow: 99,
   };
+}
+
+/**
+ * Where something in the tower is drawn, for where the rules hold it: they
+ * keep the lot at a height of their own, and he is as tall as he is.
+ */
+export function carriedY(now: PorterFrame, y: number): number {
+  return y - PORTER.trayHeight + STOOL.sits + now.crown;
 }

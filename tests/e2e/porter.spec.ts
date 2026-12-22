@@ -82,3 +82,12 @@ test('a bay that cannot be drawn hands the shift to the card', async ({ page }) 
   await page.getByRole('button', { name: 'Work it on paper' }).click({ timeout: 120_000 });
   await expect(page.getByTestId('beat-prompt')).toBeVisible();
 });
+
+test('a portrait that has arrived has no drawing left behind it', async ({ page }) => {
+  await seedWork(page);
+  await page.goto('/#create');
+  const arrived = page.locator('[data-portrait="rendered"]');
+  await expect(arrived.first()).toBeVisible({ timeout: 90_000 });
+  await expect(page.locator('[data-portrait="rendered"] > svg')).toHaveCount(0);
+  expect(await arrived.locator('img').count()).toBeGreaterThan(0);
+});

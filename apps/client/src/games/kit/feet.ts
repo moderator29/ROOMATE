@@ -147,6 +147,11 @@ const held = new Quaternion();
 const parent = new Quaternion();
 const UP = new Vector3(0, 1, 0);
 
+const wrists = [new Vector3(), new Vector3()] as const;
+
+/** Where the middle of the palm is, as a share of the way from the wrist to the fingertips. */
+const PALM = 0.5;
+
 /** A leg never quite locks: this much of its length is as far as it goes. */
 const LEG_REACH = 0.985;
 
@@ -161,13 +166,20 @@ function faceTo(bone: Object3D, world: Quaternion): void {
 export class Limbs {
   readonly legs: readonly Leg[];
   readonly #arms: readonly Arm[];
+  readonly #fingers: readonly (Object3D | undefined)[];
   /** How high his ankles are with his soles down, and where they rest under him. */
   readonly #ankleY: number;
   readonly rest: readonly [readonly [number, number], readonly [number, number]];
 
-  private constructor(legs: readonly Leg[], arms: readonly Arm[], body: Object3D) {
+  private constructor(
+    legs: readonly Leg[],
+    arms: readonly Arm[],
+    fingers: readonly (Object3D | undefined)[],
+    body: Object3D,
+  ) {
     this.legs = legs;
     this.#arms = arms;
+    this.#fingers = fingers;
     const [l, r] = legs.map((leg) => body.worldToLocal(leg.foot.getWorldPosition(new Vector3())));
     this.rest = [
       [l?.x ?? 0.1, l?.z ?? 0],
@@ -184,7 +196,8 @@ export class Limbs {
     });
     const find = (name: string): Object3D | undefined => bones.get(name.replace(':', ''));
     const legs = findLegs(find);
-    return legs.length === 0 ? null : new Limbs(legs, findArms(find), body);
+    const fingers = ['Left', 'Right'].map((side) => find(`mixamorig:${side}HandMiddle4`));
+    return legs.length === 0 ? null : new Limbs(legs, findArms(find), fingers, body);
   }
 
   /** How far the hips must come down for both feet to reach their spots, metres. `floor` is what he stands on. */
@@ -224,8 +237,34 @@ export class Limbs {
     });
   }
 
-  /** Both paws to their points, left then right. */
-  hold(points: readonly Vector3[], weight: number): void {
-    gripPaws(this.#arms, points, weight);
+  /** Where a shoulder is, in the world: 0 for his left. */
+  shoulder(which: 0 | 1, out: Vector3): Vector3 {
+    return this.#arms[which]?.upper.getWorldPosition(out) ?? out.set(0, 0, 0);
+  }
+
+  /**
+   * Both palms on to a thing, left then right: the middle of the palm at
+   * `palms`, the fingers pointing on to `tips`. An arm too short for it goes
+   * as far as it will.
+   */
+  grasp(palms: readonly Vector3[], tips: readonly Vector3[], weight: number): void {
+    this.#arms.forEach((arm, i) => {
+      const palm = palms[i];
+      const finger = this.#fingers[i];
+      const at = wrists[i === 0 ? 0 : 1];
+      if (palm === undefined) return;
+      arm.upper.getWorldPosition(hip);
+      arm.hand.getWorldPosition(ankle);
+      const long = finger === undefined ? 0 : finger.getWorldPosition(knee).distanceTo(ankle);
+      at.copy(palm).addScaledVector(bend.subVectors(palm, hip).normalize(), -long * PALM);
+    });
+    gripPaws(this.#arms, wrists, weight);
+    this.#arms.forEach((arm, i) => {
+      const tip = tips[i];
+      const finger = this.#fingers[i];
+      if (tip === undefined || finger === undefined) return;
+      arm.hand.getWorldPosition(ankle);
+      aim(arm.hand, finger, bend.subVectors(tip, ankle).normalize(), weight);
+    });
   }
 }

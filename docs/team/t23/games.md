@@ -129,12 +129,22 @@ Scores against `docs/design/THE-LEVEL.md`, by the lane that built it:
 
 |          | Draw calls    | Triangles            |
 | -------- | ------------- | -------------------- |
-| Upright  | 77, now 74    | 287,000, now 189,000 |
-| Sideways | 114, the same | 361,000, now 263,000 |
+| Upright  | 77, now 73    | 287,000, now 193,000 |
+| Sideways | 114, the same | 361,000, now 267,000 |
 
-The saving is blocks and planks worn only on the face that shows (`facedBox`). Shader programs in his canvas: 36 in the last count, 31 before. The set's three finishes already share theirs; the rest differ by map, instancing or shadow, so there was no family to join without changing how something looks. The rise was not traced.
+The saving is blocks and planks worn only on the face that shows (`facedBox`). Shader programs in his canvas: 38 in the last count, 31 before. The set's three finishes already share theirs; the rest differ by map, instancing or shadow, so there was no family to join without changing how something looks. The rise was not traced.
 
 **Feet, measured** on the Boss's own bones over a whole three-van run (`feet.test.ts`): 43 cm of slide a step under the walk and run clips, worst 143; **0.0002 cm now, worst 0.002**. The flatmate's feet are planted the same way and were looked at, not measured. The street's new walk (`scene/walk`) steps the way a body faces, and the porter runs sideways facing the player, so his steps stay his own; he takes its weight (`bodyWeight.ts`), at under half so the tower stays over him.
+
+**Paws, measured** in the running game over a whole run, 314 readings, the nearest skin of each paw to what carries the crates. Before, his paws reached for grips on ropes and touched nothing of it.
+
+|                  | Nearer paw          | Further paw         | One on it | Both on it |
+| ---------------- | ------------------- | ------------------- | --------- | ---------- |
+| The Boss, before | 20.7 cm, worst 34.5 | 24.2 cm, worst 38.1 | never     | never      |
+| The Boss, now    | 0, worst 0          | 0.04, worst 4.2     | always    | 99%        |
+| The Cook, now    | 0, worst 0          | 3.0, worst 13.1     | always    | 24%        |
+
+A raccoon's palms come up to his brow (the Boss: crown 1.28 m, highest palm about 1.1 m), so nothing on his ears can be held by its underside without stretching him or hiding his face. He now wears a stool upside down over his head: crown under the seat, a paw round the end of each red leg, crates on the seat. The ropes with pink ends were the old grips and are gone. `carry.ts` does it, `carry.test.ts` holds it for four raccoons with the idle held at one moment.
 
 **The world behind** (`useCoversWorld`, one line in `GameScreen`). The work board is a screen of its own today, with no flat behind it, so the porter gains nothing yet; a game opened from the world will. Measured by putting the porter over the running flat: the flat draws nothing while the porter loads, plays, is paused, or the tab goes and comes back. It drew again 9 and 16 ms after he closed, in two runs. The first two frames were 339 and 433 ms, then 680 and 780, where the flat's usual frame was about 300 in this software renderer: up to two and a half times one frame, on a shared machine, so worth a look on a phone.
 

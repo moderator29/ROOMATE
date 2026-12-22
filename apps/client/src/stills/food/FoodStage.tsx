@@ -1,5 +1,6 @@
 /** Stands the shop's foods on the studio floor or between a raccoon's paws. */
 
+import type { StillFood } from './stillFood.ts';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Box3, Group, Matrix4, Mesh, type Object3D, Vector3 } from 'three';
@@ -8,20 +9,6 @@ import { type FoodKind, foodParts } from '../../scene/props/food/index.ts';
 import { paintedMaterialFor } from '../../scene/props/materials.ts';
 import { paintParts, placeParts } from '../../scene/props/shapes.tsx';
 import { bowl } from './bowl.ts';
-
-export interface StillFood {
-  /** A key of `FOOD_PROPS`, or the website's own cereal `bowl`. */
-  readonly id: string;
-  /** The version for hands across the room. */
-  readonly far?: boolean;
-  readonly x?: number;
-  readonly y?: number;
-  readonly z?: number;
-  readonly turn?: number;
-  readonly size?: number;
-  /** The raccoon who holds it in both paws, in place of a spot on the floor. */
-  readonly held?: string;
-}
 
 declare global {
   interface Window {

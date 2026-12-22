@@ -333,39 +333,42 @@ const ROW: FilmShot = {
   id: 'row-play',
   stage: 'play',
   page: 'index.html',
-  query: `${STREET}&at=home-kerb&spot=6,18.9,270&hour=17.05`,
+  query: `${STREET}&at=home-kerb&spot=-25,18.6,90&hour=16.75`,
   seconds: 3.2,
   player: { id: 'gymbro', coins: 60, name: 'Gym Bro' },
   hands: [{ kind: 'stick', t: 0.3, until: 3.1, lean: [0, -1] }],
 };
 
-/** The way out: the four of them towards us along the pavement, the lit Row behind. */
+/**
+ * The way out: past their own front door towards us, the last sun in their
+ * faces. The pavement is wide here, with no shop counter to squeeze past.
+ */
 const OUT: FilmShot = {
   id: 'row-out',
   stage: 'acted',
   page: 'index.html',
-  query: `${STREET}&at=home-kerb&${away(24, 18.75)}&hour=17.05`,
+  query: `${STREET}&at=home-kerb&${away(34, 18.75)}&hour=16.75`,
   ...staged({
     seconds: 3.2,
     stage: {
       cast: [
-        actor('boss', -35.2, 18.1, 88, { y: PAVE, face: 'cheeky' }),
-        actor('gymbro', -35.75, 18.72, 80, { y: PAVE, face: 'giggle' }),
-        actor('freeloader', -36.7, 17.95, 94, { y: PAVE, face: 'happy' }),
-        actor('billpayer', -37.3, 18.6, 90, { y: PAVE, face: 'deadpan' }),
+        actor('boss', -15.4, 18.55, 270, { y: PAVE, face: 'cheeky' }),
+        actor('gymbro', -14.8, 19.15, 270, { y: PAVE, face: 'giggle' }),
+        actor('freeloader', -13.9, 18.35, 270, { y: PAVE, face: 'happy' }),
+        actor('billpayer', -13.1, 18.95, 270, { y: PAVE, face: 'deadpan' }),
       ],
     },
     walks: {
-      boss: [-31.4, 18.15],
-      gymbro: [-31.7, 18.75],
-      freeloader: [-33.1, 18.0],
-      billpayer: [-33.8, 18.6],
+      boss: [-19.6, 18.6],
+      gymbro: [-19.4, 19.2],
+      freeloader: [-18.0, 18.35],
+      billpayer: [-17.0, 18.95],
     },
     cuts: [
       {
         t: 0,
-        from: lens([-29.0, 0.9, 18.9], [-37, 0.95, 18.25], 40),
-        to: lens([-28.2, 0.9, 18.9], [-37, 0.95, 18.25], 40),
+        from: lens([-22.6, 0.85, 19.5], [-15, 0.95, 18.75], 38),
+        to: lens([-23.4, 0.85, 19.5], [-15, 0.95, 18.75], 38),
       },
     ],
   }),
@@ -491,7 +494,7 @@ const SAMPLE: FilmShot = {
         actor('freeloader', AISLE.x - 0.3, AISLE.z, 12, {
           y: L2,
           face: 'happy',
-          armful: { ahead: 0.3, up: 0.58, apart: 0.24 },
+          armful: { ahead: 0.38, up: 0.58, apart: 0.26 },
         }),
         actor('billpayer', AISLE.x + 0.6, AISLE.z + 0.3, 315, { y: L2, face: 'deadpan' }),
       ],

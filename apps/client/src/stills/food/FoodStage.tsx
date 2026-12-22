@@ -6,6 +6,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { Box3, Group, Matrix4, Mesh, type Object3D, Vector3 } from 'three';
 import { FOOD_PROPS } from '@roomate/content';
 import { type FoodKind, foodParts } from '../../scene/props/food/index.ts';
+import { BUILDERS } from '../../scene/props/registry.ts';
 import { paintedMaterialFor } from '../../scene/props/materials.ts';
 import { paintParts, placeParts } from '../../scene/props/shapes.tsx';
 import { bowl } from './bowl.ts';
@@ -39,11 +40,14 @@ function bone(root: Object3D, name: string): Object3D | null {
 }
 
 /** Drawn exactly as the game draws a prop: painted, merged, one mesh a surface. */
-function stand(id: string, far: boolean): Group {
+function stand({ id, far = false, prop }: StillFood): Group {
   const known = FOOD_PROPS[id];
-  if (known === undefined) return bowl();
+  if (known === undefined && prop === undefined) return bowl();
   const began = performance.now();
-  const parts = foodParts(known.kind as FoodKind, known.height, !far);
+  const parts =
+    prop !== undefined
+      ? BUILDERS[prop.kind]({ id, room: '', x: 0, z: 0, rotation: 0, solid: false, ...prop })
+      : foodParts(known?.kind as FoodKind, known?.height ?? 0, !far);
   const group = new Group();
   for (const mesh of paintParts(placeParts(parts, new Matrix4()))) {
     group.add(new Mesh(mesh.geometry, paintedMaterialFor(mesh.surface, mesh.opacity)));
@@ -56,11 +60,13 @@ function Food({ food }: { readonly food: StillFood }): React.JSX.Element | null 
   const scene = useThree((state) => state.scene);
   const [shape, setShape] = useState<Group | null>(null);
   const spot = useRef<Group>(null);
-  const { id, held, far = false } = food;
+  const { id, held, paw, far = false } = food;
+  const asked = useRef(food);
+  asked.current = food;
   useEffect(() => {
     let wanted = true;
     void document.fonts.load('800 40px "Mona Sans"').then(() => {
-      const made = stand(id, far);
+      const made = stand(asked.current);
       made.traverse((node) => {
         node.castShadow = true;
         node.receiveShadow = true;
@@ -76,7 +82,10 @@ function Food({ food }: { readonly food: StillFood }): React.JSX.Element | null 
     if (held === undefined || spot.current === null) return;
     const holder = scene.getObjectByName(`still-${held}`);
     if (holder === undefined) return;
-    const hands = [bone(holder, 'mixamorigRightHand'), bone(holder, 'mixamorigLeftHand')];
+    const hands = [
+      ...(paw === 'left' ? [] : [bone(holder, 'mixamorigRightHand')]),
+      ...(paw === 'right' ? [] : [bone(holder, 'mixamorigLeftHand')]),
+    ];
     spot.current.position.set(0, 0, 0);
     for (const hand of hands) {
       if (hand === null) return;

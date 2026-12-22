@@ -27,7 +27,7 @@ import type { Part } from './StreetFurniture.tsx';
 import { roadMaterials } from './roadMaterials.ts';
 
 const GRATE = new BoxGeometry(1, 1, 1);
-const COVER = new CylinderGeometry(1, 1, 1, 28, 1);
+const COVER = new CylinderGeometry(1, 1, 1, 20, 1);
 
 function place(mesh: InstancedMesh | null, matrices: readonly Matrix4[]): void {
   if (!mesh) return;

@@ -33,8 +33,7 @@ function channelsOf(source: BufferGeometry): readonly Channel[] {
 }
 
 /** An attribute as it is drawn: a normal in four signed bytes, anything else as it was. */
-function packed(name: string, size: number, data: Float32Array): BufferAttribute | null {
-  if (name === 'uv' && data.every((value) => value === 0)) return null;
+function packed(name: string, size: number, data: Float32Array): BufferAttribute {
   if (name !== 'normal') return new BufferAttribute(data, size);
   const bytes = new Int8Array((data.length / 3) * 4);
   for (let i = 0, o = 0; i < data.length; i += 3, o += 4) {
@@ -115,8 +114,7 @@ function cut(
     const own = new Float32Array(kept.length * size);
     for (let i = 0; i < kept.length; i += 1)
       for (let k = 0; k < size; k += 1) own[i * size + k] = data[(kept[i] ?? 0) * size + k] ?? 0;
-    const attribute = packed(name, size, own);
-    if (attribute !== null) out.setAttribute(name, attribute);
+    out.setAttribute(name, packed(name, size, own));
   }
   out.setIndex(new BufferAttribute(kept.length > 65_535 ? index : new Uint16Array(index), 1));
   out.computeBoundingSphere();
@@ -134,7 +132,10 @@ export function tileGeometry(
   tileM: number,
   wholeUnder = 0,
 ): readonly BufferGeometry[] {
-  const channels = channelsOf(source);
+  /* Decided for the whole source, so every tile of it has the same attributes. */
+  const channels = channelsOf(source).filter(
+    ({ name, data }) => name !== 'uv' || data.some((value) => value !== 0),
+  );
   const position = channels.find(({ name }) => name === 'position')?.data;
   if (position === undefined) return [];
   const vertices = position.length / 3;

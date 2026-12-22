@@ -319,6 +319,15 @@ export const FOOD_PROPS: Readonly<Record<string, FoodProp>> = {
     triangles: 690,
     thumbnail: '/media/food/hot-sauce.webp',
   },
+  'breakfast-cereal': {
+    kind: 'food-breakfast-cereal',
+    width: 0.243,
+    depth: 0.112,
+    height: 0.304,
+    grip: wrap(0.095, 0.12, 0.062),
+    triangles: 316,
+    thumbnail: '/media/food/breakfast-cereal.webp',
+  },
   'tea-bags': {
     kind: 'food-tea-bags',
     width: 0.162,

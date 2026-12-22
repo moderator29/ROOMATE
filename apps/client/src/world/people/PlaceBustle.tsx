@@ -1,6 +1,6 @@
 /**
  * The passing crowd in a place (`placeBustle.ts`), drawn by the street's
- * crowd renderer: instanced, a far figure past `CITY_CROWD_LITE.fromMetres`,
+ * crowd renderer: instanced, a far figure past the tier's `crowdLiteM`,
  * the things in their hands one draw call a kind. `PlacePeople` mounts it
  * for any place whose crowd declares a `bustle`, so a new place gets its
  * passers-by from its data alone.
@@ -8,12 +8,13 @@
 
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { CITY_CROWD_LITE, type PlaceCrowdDef } from '@roomate/content';
+import type { PlaceCrowdDef } from '@roomate/content';
 import type { CrowdPerson } from '@roomate/sim';
 import { useGameStore } from '../../game/store.ts';
 import { Crowd } from '../life/Crowd.tsx';
 import { spotsOfKind, type CharacterSpot } from '../presence/characterSpots.ts';
 import { createPlaceBustle, type PlaceBustle as Bustle } from './placeBustle.ts';
+import { useCrowdLite } from '../life/useCrowdLite.ts';
 
 const NO_ROLES: ReadonlyMap<string, string> = new Map();
 
@@ -24,6 +25,7 @@ function Drawn({ bustle }: { readonly bustle: Bustle }): React.JSX.Element {
   const seconds = useRef(0);
   const peopleRef = useRef<readonly CrowdPerson[]>(bustle.people);
   const rolesRef = useRef(NO_ROLES);
+  const lite = useCrowdLite();
   const viewerRef = useRef<{ x: number; z: number }>({ x: 0, z: 0 });
   const players = useRef<CharacterSpot[]>([]);
 
@@ -43,7 +45,7 @@ function Drawn({ bustle }: { readonly bustle: Bustle }): React.JSX.Element {
       capacity={bustle.capacity}
       viewerRef={viewerRef}
       rolesRef={rolesRef}
-      lite={CITY_CROWD_LITE}
+      lite={lite}
     />
   );
 }

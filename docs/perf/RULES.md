@@ -13,7 +13,7 @@ Gate tier is `mid`, an ordinary phone. Every pass counts: the picture, the shado
 | Outdoors | 150 | 300,000 | 150 MB | 64 MB | 300 MB |
 | Indoors | 120 | 220,000 | 110 MB | 48 MB | 300 MB |
 
-The flat and Market Row are over budget today, so a change there must take away at least what it adds. Raising a budget is a dated line in `docs/DECISIONS.md`.
+Market Row is still over on triangles, and on calls by night (`docs/perf/FRAME.md`), so a change there must take away at least what it adds. Raising a budget is a dated line in `docs/DECISIONS.md`.
 
 ## What one new thing may add
 
@@ -35,7 +35,7 @@ Start your own dev server, then take the render lock for one scene, under 3 minu
 
     flock -w 1500 /tmp/roomate-render.lock pnpm perf:frame --base-url http://127.0.0.1:<port> --scenes flat
 
-It walks a raccoon on an upright phone and prints calls and triangles for each pass, bytes uploaded, which React components rendered, and where the script time went. Run it before and after, and quote both. New place: add it to `tools/perf/scenes.ts` first.
+It waits until the place has stopped arriving, walks a raccoon on an upright phone for 120 frames, and prints the average, the least and the most. If it says NOT STEADY, run it again. It gives calls and triangles for each pass, bytes uploaded, which React components rendered, and where the script time went. Run it before and after, and quote both. New place: add it to `tools/perf/scenes.ts` first.
 
 - `pnpm perf:memory --scene <id>`: geometry by component, heap by function. `--snapshot` lists the heap by constructor.
 - `pnpm exec tsx tools/perf/sameFrame.ts`: draws one stopped frame with and without the culling and shadow shortcuts, and counts the pixels that differ.
@@ -50,13 +50,14 @@ It walks a raccoon on an upright phone and prints calls and triangles for each p
 4. **A `useMemo` keyed on a number that drifts.** The flat's furniture was built again whenever cleanliness ticked down. Key it on what really changes (`game/useMess.ts`).
 5. **A new shadow caster that never moves and is not registered.** Pass its mesh to `stillCaster` (`render/stillCasters.ts`) and its shadow is kept between frames. Never register something that moves, bends or dissolves. Small or flat things cast nothing.
 6. **Many small meshes.** Merge what shares a material, or draw copies with one `InstancedMesh`.
-7. **One huge merged mesh.** It is never off screen. Cut it with `perf/tileGeometry.ts`. **Measured** in Node over 32 views down Market Row: towers and road went from 495,000 triangles in view to 159,000, for about 48 more draw calls.
+7. **One huge merged mesh.** It is never off screen. Cut it with `perf/tileGeometry.ts` and draw the tiles with `render/TileBatch.tsx`: one draw call, and only the tiles in view. An `InstancedMesh` spread down a street has the same fault, since one copy in view draws them all.
 8. **`frustumCulled={false}`** without a comment saying why.
 9. **Walking the whole skeleton inside a loop.** Update only the limb that moved. **Measured**: fixing one such loop cut seat fitting to about a third, with identical clips.
 10. **A new full-screen pass, or a second set of edge samples.** The post stack has the only one.
 
 11. **A new list or object each render or push that says the same as the last.** React compares by identity. `items={[]}` rebuilt everything outside the flat's window; the store's `patch` now hands back what did not change (`game/keepSame.ts`), so add a worked-out field to its list.
 12. **One size for every device.** How many full raccoons, how near a car is drawn in full, which passes run: all in `GRAPHICS_TIERS` (`packages/content/src/graphics.ts`).
+13. **Cutting a straight line into metres.** `bendsOf` (`world/road/geometry2d.ts`) keeps the ends and the bends. **Measured**: the roads went from 181,000 triangles to 64,000 with the same ground covered.
 
 `perf:frame` names both ends of it: "set off by" is the state that began a render, with its old and new value, and "drawn" is the component behind each draw.
 

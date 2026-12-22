@@ -131,6 +131,11 @@ export interface Staged {
   readonly cuts: readonly Cut[];
   readonly beats?: readonly Beat[];
   readonly said?: readonly Said[];
+  /**
+   * Who walks the whole shot, from where he stands to here, at one even pace:
+   * his legs go by the ground he really covers, so no foot slides.
+   */
+  readonly walks?: Readonly<Partial<Record<Who, readonly [number, number]>>>;
   /** The second the phone's flash goes off: three frames up and out. */
   readonly flash?: number;
 }
@@ -138,8 +143,34 @@ export interface Staged {
 /** How bright the flash is at its height, and seconds it takes to die. */
 const FLASH = { fill: 260, dies: 0.16 } as const;
 
+function walked(
+  one: StillActor,
+  to: readonly [number, number] | undefined,
+  seconds: number,
+  t: number,
+): StillActor {
+  if (to === undefined) return one;
+  const [dx, dz] = [to[0] - one.x, to[1] - one.z];
+  const u = t / seconds;
+  return {
+    ...one,
+    x: one.x + dx * u,
+    z: one.z + dz * u,
+    facing: (Math.atan2(dx, dz) * 180) / Math.PI,
+    speed: Math.hypot(dx, dz) / seconds,
+  };
+}
+
 /** An acted shot's `at`, and the captions and voices that go with its lines. */
-export function staged({ seconds, stage, cuts, beats = [], said = [], flash }: Staged): {
+export function staged({
+  seconds,
+  stage,
+  cuts,
+  beats = [],
+  said = [],
+  walks = {},
+  flash,
+}: Staged): {
   readonly seconds: number;
   readonly at: (t: number) => StillSpec;
   readonly captions: readonly Caption[];
@@ -162,7 +193,7 @@ export function staged({ seconds, stage, cuts, beats = [], said = [], flash }: S
           ? {}
           : {
               cast: spec.cast.map((one) => ({
-                ...one,
+                ...walked(one, walks[one.id], seconds, t),
                 ...(one.id === talking ? { look: besideLens(cam) } : {}),
                 talk: mouth(one.id, said, t),
               })),

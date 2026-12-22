@@ -92,16 +92,24 @@ const UNREAD: FilmShot = {
 /* ----------------------------------------------------------- the Deep End */
 
 const CLUB = 'inside=deep-end&panel=off';
-/** Shoulders touching at the pool's edge; one raccoon's width is free at the right. */
-const AT_PHONE = [-13, 1.0, -0.05] as const;
+const AT_PHONE = [-12.4, 1.0, 0] as const;
+/**
+ * A huddle, not a row: one low in front, one squeezed in behind, heads
+ * together. The Freeloader's far arm is held out round nobody, and that is
+ * where the Night Owl would have stood.
+ */
 const PALS = [
-  actor('gymbro', -9.2, -1.35, 275, { face: 'giggle', look: AT_PHONE }),
-  actor('billpayer', -9.3, -0.78, 272, { face: 'happy', look: AT_PHONE }),
-  actor('boss', -9.15, -0.12, 270, { face: 'cheeky', look: AT_PHONE }),
-  actor('freeloader', -9.35, 0.52, 266, { face: 'giggle', look: AT_PHONE }),
+  actor('billpayer', -9.0, -0.95, 292, { face: 'deadpan', look: AT_PHONE }),
+  actor('gymbro', -9.75, -0.62, 262, { clip: 'basket-squat', face: 'giggle', look: AT_PHONE }),
+  actor('boss', -9.15, -0.3, 276, { face: 'cheeky', look: AT_PHONE }),
+  actor('freeloader', -9.3, 0.38, 258, {
+    face: 'happy',
+    look: AT_PHONE,
+    armful: { ahead: 0.12, up: 0.86, apart: 1.25 },
+  }),
 ];
 /** From the phone that takes the picture; its own light is the flash. */
-const PHONE_LENS = lens([-13, 1.0, -0.05], [-9, 0.78, -0.05], 34);
+const PHONE_LENS = lens([-12.4, 1.0, 0.15], [-9, 0.74, 0.15], 34);
 const PHONE_LAMP = 34;
 
 const HOOK: FilmShot = {
@@ -155,14 +163,16 @@ const PHOTO: FilmShot = {
     ],
     flash: 2.4,
     beats: [
-      { t: 2.0, cast: { gymbro: { clip: 'dance-party', face: 'cheeky' } } },
-      { t: 2.6, cast: { boss: { face: 'frustrated', facing: 310 }, gymbro: { clip: null } } },
+      /* A blink in the flash, and a kick nobody asked for. */
+      { t: 2.2, cast: { billpayer: { face: 'sleepy' }, gymbro: { clip: 'dance-party' } } },
+      { t: 2.6, cast: { boss: { face: 'suspicious', facing: 300 }, gymbro: { clip: null } } },
+      { t: 2.7, cast: { billpayer: { face: 'deadpan' } } },
       { t: 4.8, cast: { gymbro: { face: 'sad' } } },
     ],
     cuts: [
       { t: 0, from: PHONE_LENS },
       { t: 2.7, from: lens([-11.3, 1.0, -0.6], [-9.2, 0.85, -0.15], 34) },
-      { t: 4.9, from: lens([-11.2, 1.0, -1.2], [-9.2, 0.85, -1.35], 34) },
+      { t: 4.9, from: lens([-11.7, 0.95, -1.1], [-9.75, 0.8, -0.62], 32) },
     ],
   }),
 };
@@ -174,11 +184,14 @@ const STREET = 'play&debug=1&season=winter';
 const PAVE = 0.17;
 /** Number 14's door, and the line the four stand on. */
 const STEP = { x: -18.3, z: 18.75 } as const;
+/** The top of the front door's lower step, where he sits, metres. */
+const STEP_TOP = 0.31;
 
 /** The game's own player, put down behind the lens: he is the Boss too. */
 const away = (x: number, z: number): string => `spot=${String(x)},${String(z)},90`;
 
-const KEY_LENS = lens([STEP.x + 0.8, 1.15, 23.2], [STEP.x + 0.7, 0.95, 18.2], 38);
+/** Three-quarter on to the door, low, the lit window at their backs. */
+const KEY_LENS = lens([STEP.x + 3.1, 1.05, 22.3], [STEP.x + 0.15, 0.82, 17.9], 36);
 const speaker = (x: number, z: number, side: number): ReturnType<typeof lens> =>
   lens([x + side, 1.12, z + 2.1], [x, 1.02, z], 30);
 
@@ -191,10 +204,24 @@ const KEY: FilmShot = {
     seconds: 9.6,
     stage: {
       cast: [
-        actor('billpayer', STEP.x - 0.5, STEP.z + 0.35, 15, { y: PAVE, face: 'sleepy' }),
-        actor('boss', STEP.x + 0.35, STEP.z - 0.1, 10, { y: PAVE, face: 'cheeky' }),
-        actor('gymbro', STEP.x + 1.25, STEP.z + 0.2, 350, { y: PAVE, face: 'deadpan' }),
-        actor('freeloader', STEP.x + 2.1, STEP.z + 0.45, 335, { y: PAVE, face: 'happy' }),
+        /* Under the pot, where a sensible household would keep a spare. */
+        actor('billpayer', STEP.x + 1.55, STEP.z - 0.75, 205, {
+          y: PAVE,
+          clip: 'pick-up',
+          face: 'sleepy',
+        }),
+        actor('boss', STEP.x + 0.1, STEP.z - 0.35, 25, {
+          y: PAVE,
+          clip: 'hands-hips',
+          face: 'cheeky',
+        }),
+        /* The music stopped an hour ago. */
+        actor('gymbro', STEP.x - 1.5, STEP.z + 0.75, 55, {
+          y: PAVE,
+          clip: 'dance-groove',
+          face: 'deadpan',
+        }),
+        actor('freeloader', STEP.x + 0.75, 17.45, 20, { seat: STEP_TOP, face: 'sleepy' }),
       ],
       light: { fill: 14 },
     },
@@ -205,18 +232,20 @@ const KEY: FilmShot = {
       { id: 'F2-37', t: 6.75 },
     ],
     beats: [
-      { t: 4.4, cast: { boss: { face: 'suspicious', facing: 40 } } },
+      { t: 2.8, cast: { gymbro: { clip: null } } },
+      { t: 4.4, cast: { boss: { clip: 'look-around', face: 'suspicious' } } },
+      { t: 6.6, cast: { freeloader: { face: 'happy' } } },
       {
         t: 6.55,
         over: 0.4,
-        cast: { boss: { facing: 75 }, billpayer: { facing: 60, face: 'deadpan' } },
+        cast: { boss: { facing: 95 }, billpayer: { clip: null, facing: 320, face: 'deadpan' } },
       },
     ],
     cuts: [
       { t: 0, from: KEY_LENS },
-      { t: 2.85, from: speaker(STEP.x + 1.25, STEP.z + 0.2, -0.4) },
+      { t: 2.85, from: speaker(STEP.x - 1.5, STEP.z + 0.75, 0.7) },
       { t: 4.4, from: KEY_LENS },
-      { t: 6.65, from: speaker(STEP.x + 2.1, STEP.z + 0.45, -0.7) },
+      { t: 6.65, from: lens([STEP.x + 1.5, 0.85, 19.9], [STEP.x + 0.7, 0.72, 17.6], 34) },
     ],
   }),
 };
@@ -230,21 +259,15 @@ const WALK: FilmShot = {
     seconds: 3,
     stage: {
       cast: (['boss', 'billpayer', 'gymbro', 'freeloader'] as const).map((id, i) =>
-        actor(id, -26 - i * 1.4, 19.05, 90, { y: PAVE, speed: 1.2, face: 'sleepy' }),
+        actor(id, -26 - i * 1.4, 19.05, 90, { y: PAVE, face: 'sleepy' }),
       ),
     },
-    beats: [
-      {
-        t: 0,
-        over: 3,
-        cast: {
-          boss: { x: -22.4 },
-          billpayer: { x: -23.8 },
-          gymbro: { x: -25.2 },
-          freeloader: { x: -26.6 },
-        },
-      },
-    ],
+    walks: {
+      boss: [-22.6, 19.05],
+      billpayer: [-24.1, 19.05],
+      gymbro: [-25.5, 19.05],
+      freeloader: [-27.1, 19.05],
+    },
     cuts: [{ t: 0, from: lens([-42, 11, 27.5], [-18, 1, 19], 32) }],
   }),
 };
@@ -259,9 +282,13 @@ const ROPE: FilmShot = {
     seconds: 6.6,
     stage: {
       cast: [
-        actor('boss', -87.75, ROPE_Z + 0.55, 300, { y: PAVE, face: 'cheeky' }),
-        actor('billpayer', -86.75, ROPE_Z + 0.7, 310, { y: PAVE, face: 'deadpan' }),
-        actor('freeloader', -85.8, ROPE_Z + 0.55, 310, { y: PAVE, face: 'giggle' }),
+        actor('boss', -87.95, ROPE_Z + 0.5, 290, { y: PAVE, clip: 'hands-hips', face: 'cheeky' }),
+        actor('billpayer', -86.95, ROPE_Z + 0.95, 325, {
+          y: PAVE,
+          clip: 'pose-arms-folded',
+          face: 'deadpan',
+        }),
+        actor('freeloader', -86.45, ROPE_Z + 0.25, 285, { y: PAVE, clip: 'wave', face: 'happy' }),
       ],
       light: { fill: 12 },
     },
@@ -276,8 +303,8 @@ const ROPE: FilmShot = {
         from: lens([-79.5, 1.6, -28], [-88, 1.8, -34], 42),
         to: lens([-82.6, 1.4, -27.8], [-87.6, 1.3, -33.4], 38),
       },
-      { t: 2.95, from: lens([-88.3, 1.12, -30.2], [-86.75, 1.0, ROPE_Z + 0.7], 32) },
-      { t: 4.45, from: lens([-89.5, 1.12, -30.6], [-87.75, 0.95, ROPE_Z + 0.55], 32) },
+      { t: 2.95, from: lens([-88.4, 1.1, -29.9], [-86.95, 0.98, ROPE_Z + 0.95], 32) },
+      { t: 4.45, from: lens([-89.9, 1.08, -30.7], [-87.95, 0.95, ROPE_Z + 0.5], 32) },
     ],
   }),
 };
@@ -289,6 +316,38 @@ const ROW: FilmShot = {
   query: `${STREET}&at=home-kerb&spot=6,18.9,270&hour=17.05`,
   seconds: 3.2,
   hands: [{ kind: 'stick', t: 0.3, until: 3.1, lean: [0, -1] }],
+};
+
+/** The way out: the four of them towards us along the pavement, the lit Row behind. */
+const OUT: FilmShot = {
+  id: 'row-out',
+  stage: 'acted',
+  page: 'index.html',
+  query: `${STREET}&at=home-kerb&${away(24, 18.75)}&hour=17.05`,
+  ...staged({
+    seconds: 3.2,
+    stage: {
+      cast: [
+        actor('boss', -12.6, 19.0, 88, { y: PAVE, face: 'cheeky' }),
+        actor('gymbro', -13.5, 19.75, 80, { y: PAVE, face: 'giggle' }),
+        actor('freeloader', -13.9, 18.55, 94, { y: PAVE, face: 'happy' }),
+        actor('billpayer', -15.3, 19.2, 90, { y: PAVE, face: 'deadpan' }),
+      ],
+    },
+    walks: {
+      boss: [-8.2, 19.0],
+      gymbro: [-8.7, 19.7],
+      freeloader: [-9.7, 18.6],
+      billpayer: [-11.4, 19.2],
+    },
+    cuts: [
+      {
+        t: 0,
+        from: lens([-4.4, 0.85, 19.9], [-14, 1.0, 19.1], 40),
+        to: lens([-3.6, 0.85, 20.0], [-14, 1.0, 19.1], 40),
+      },
+    ],
+  }),
 };
 
 /* ------------------------------------------------------------ the station */
@@ -425,6 +484,7 @@ const AFTERS: FilmShot = {
 export const SHOTS: readonly FilmShot[] = [
   HOOK,
   PLAN,
+  OUT,
   ROW,
   SAMPLE,
   ROPE,

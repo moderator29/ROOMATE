@@ -29,6 +29,8 @@ export async function preview(
   headings: readonly number[],
   out: string,
   cell = 300,
+  /** Look closer: the height the picture is centred on, and how many times nearer. */
+  look: { readonly y: number; readonly times: number } = { y: 0, times: 1 },
 ): Promise<void> {
   const cellH = cell;
   const width = cell * headings.length;
@@ -36,7 +38,7 @@ export async function preview(
   const rgb = new Uint8Array(width * height * 3).fill(120);
   const depth = new Float32Array(width * height).fill(-Infinity);
   /* The cast's bind pose is a T two units tall about the origin; frame that. */
-  const scale = cell / 2.1;
+  const scale = (cell / 2.1) * look.times;
   const drawn = figures.flatMap((figure, row) =>
     (Array.isArray(figure) ? (figure as readonly PreviewMesh[]) : [figure as PreviewMesh]).map(
       (mesh) => ({ mesh, row }),
@@ -54,7 +56,7 @@ export async function preview(
         const y = mesh.position[i + 1] ?? 0;
         const z = mesh.position[i + 2] ?? 0;
         px[i] = ox + (x * cos + z * sin) * scale;
-        px[i + 1] = oy - y * scale;
+        px[i + 1] = oy - (y - look.y) * scale;
         px[i + 2] = (-x * sin + z * cos) * scale;
       }
       for (let t = 0; t < mesh.index.length; t += 3) {

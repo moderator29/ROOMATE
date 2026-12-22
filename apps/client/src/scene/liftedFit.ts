@@ -178,38 +178,6 @@ export interface ClothSkin {
   readonly skinWeight: ArrayLike<number>;
 }
 
-/**
- * Cloth is not moved by a head. The rig that skinned the cast gave part of a
- * collar to the head joint, so a nod sheared the collar up the face. Whatever
- * a vertex was given of the head goes to the neck instead, in place.
- */
-export function offTheHead(
-  skinIndex: Uint16Array | Float32Array,
-  skinWeight: Float32Array,
-  joints: readonly string[],
-): void {
-  const neck = joints.indexOf('Neck');
-  if (neck < 0) return;
-  const head = joints.map((name) => COLLAR.has(name) && name !== 'Neck');
-  for (let v = 0; v < skinIndex.length / 4; v += 1) {
-    let moved = 0;
-    let neckAt = -1;
-    let headAt = -1;
-    for (let k = 0; k < 4; k += 1) {
-      const joint = skinIndex[v * 4 + k] ?? 0;
-      if (head[joint] === true && (skinWeight[v * 4 + k] ?? 0) > 0) {
-        moved += skinWeight[v * 4 + k] ?? 0;
-        skinWeight[v * 4 + k] = 0;
-        headAt = k;
-      } else if (joint === neck) neckAt = k;
-    }
-    if (moved === 0) continue;
-    const at = neckAt >= 0 ? neckAt : headAt;
-    skinIndex[v * 4 + at] = neck;
-    skinWeight[v * 4 + at] = (skinWeight[v * 4 + at] ?? 0) + moved;
-  }
-}
-
 /** The cloth's vertices and normals where they sit on the wearer at bind. */
 export function fitted(
   cloth: ClothSkin,

@@ -30,15 +30,7 @@ import {
   type Texture,
 } from 'three';
 import { LIFTED_MODELS, WORN_MODELS } from '@roomate/content';
-import {
-  carry,
-  covered,
-  fitted,
-  offTheHead,
-  openEdges,
-  withoutCaps,
-  type FitSkeleton,
-} from './liftedFit.ts';
+import { carry, covered, fitted, openEdges, withoutCaps, type FitSkeleton } from './liftedFit.ts';
 
 function isSkinned(object: Object3D): object is SkinnedMesh {
   return (object as Partial<SkinnedMesh>).isSkinnedMesh === true;
@@ -184,8 +176,6 @@ function fit(body: SkinnedMesh, whole: BufferGeometry, cloth: SkinnedMesh): Fit 
   const to = skeletonOf(body);
   const skinIndex = plain(cloth.geometry.getAttribute('skinIndex'));
   const skinWeight = plain(cloth.geometry.getAttribute('skinWeight'));
-  /* The collar is the neck's, not the head's (bodies' mend of the same rig fault, for cloth). */
-  offTheHead(skinIndex, skinWeight, from.joints);
   const { position, normal } = fitted(
     {
       position: plain(cloth.geometry.getAttribute('position')),
@@ -338,6 +328,11 @@ export function LiftedGarment({ itemId, model, root }: LiftedGarmentProps): null
     mesh.scale.copy(body.scale);
     body.parent.add(mesh);
     mesh.bind(body.skeleton, body.bindMatrix);
+    /*
+     * The collar still carries the source's head and neck weights, so it
+     * follows a nod. Bodies' `mendSkin(mesh, 'cloth', bodyHeight)` goes here,
+     * on the bound mesh, when it ships with `mendWeights`.
+     */
     hide(body, itemId, made.hides);
     placed.current = { mesh, body };
     onNow += 1;

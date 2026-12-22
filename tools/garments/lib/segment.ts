@@ -23,6 +23,10 @@ export interface LiftPart {
   readonly cloth: readonly Rgb[];
   /** Colours on the same joints that are not this garment: fur, a paw, another garment. */
   readonly notCloth: readonly Rgb[];
+  /** Only what stands this far forward in the mesh's own space or further: a face, not a nape. */
+  readonly front?: number;
+  /** Only what lies between these two heights in the mesh's own space: eyes, not a nose. */
+  readonly band?: readonly [number, number];
 }
 
 export interface LiftSpec {
@@ -125,6 +129,10 @@ export function segment(body: Body, spec: LiftSpec): Uint8Array {
   for (let t = 0; t < count; t += 1) {
     const part = partOf.get(body.joints[lead[t] ?? 0] ?? '');
     if (part === undefined) continue;
+    const first = (body.index[t * 3] ?? 0) * 3;
+    if (part.front !== undefined && (body.position[first + 2] ?? 0) < part.front) continue;
+    const height = body.position[first + 1] ?? 0;
+    if (part.band !== undefined && (height < part.band[0] || height > part.band[1])) continue;
     const a = body.index[t * 3] ?? 0;
     const b = body.index[t * 3 + 1] ?? 0;
     const c = body.index[t * 3 + 2] ?? 0;
@@ -194,4 +202,45 @@ export function segment(body: Body, spec: LiftSpec): Uint8Array {
     if (id >= 0 && (sizes[id] ?? 0) < total * spec.keepShare) kept[t] = 0;
   }
   return kept;
+}
+
+/**
+ * What the marked triangles close off: every piece of the rest of the surface
+ * on `joints` that touches them and has fewer than `most` triangles. A pair of glasses is
+ * marked by its dark frame; the lenses are the two small pieces the frame
+ * rings, and they go with it.
+ */
+export function closedOff(
+  body: Body,
+  kept: Uint8Array,
+  joints: ReadonlySet<string>,
+  most: number,
+): Uint8Array {
+  const count = kept.length;
+  const lead = leadJoint(body);
+  const beside = neighbours(body.index, weld(body.position));
+  const piece = new Int32Array(count).fill(-1);
+  const out = Uint8Array.from(kept);
+  for (let start = 0; start < count; start += 1) {
+    if (kept[start] === 1 || piece[start] !== -1) continue;
+    const members: number[] = [];
+    const stack = [start];
+    piece[start] = start;
+    let touches = false;
+    for (let t = stack.pop(); t !== undefined; t = stack.pop()) {
+      members.push(t);
+      for (let e = 0; e < 3; e += 1) {
+        const n = beside[t * 3 + e] ?? -1;
+        if (n >= 0 && kept[n] === 1) touches = true;
+        if (n >= 0 && kept[n] !== 1 && piece[n] === -1) {
+          piece[n] = start;
+          stack.push(n);
+        }
+      }
+    }
+    if (!touches || members.length >= most) continue;
+    if (!members.every((t) => joints.has(body.joints[lead[t] ?? 0] ?? ''))) continue;
+    for (const t of members) out[t] = 1;
+  }
+  return out;
 }

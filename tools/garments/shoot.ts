@@ -1,6 +1,6 @@
 /**
- * Photographs the garment sheet (`/?garments=`) once every garment on it is
- * on its raccoon, all stills in one browser.
+ * Photographs the garment sheet (`/?garments=`) once every raccoon on it is
+ * seated and every garment is on, all stills in one browser.
  *
  *   flock -w 1500 /tmp/roomate-render.lock timeout 175 \
  *     pnpm tsx tools/garments/shoot.ts <baseUrl> <outDir> <name=query> ...
@@ -51,21 +51,33 @@ for (const shot of shots) {
   page.on('pageerror', (error) => said.add(error.message));
   await page.goto(`${base}/?garments=${query}`);
   const wearers = new URLSearchParams(query).get('close') === null ? 2 : 1;
+  /* Never a fixed wait: every raccoon seated, every garment on, then a few drawn frames. */
   try {
     await page.waitForFunction(
-      (count) =>
-        Number(
-          document.querySelector('[data-testid="garment-sheet"]')?.getAttribute('data-dressed') ??
-            '0',
-        ) >= count,
+      (count) => {
+        const sheet = document.querySelector('[data-testid="garment-sheet"]');
+        if (sheet === null) return false;
+        const read = (name: string): number => Number(sheet.getAttribute(name) ?? '0');
+        return read('data-seated') >= read('data-cells') && read('data-dressed') >= count;
+      },
       wearers,
-      { timeout: 60_000 },
+      { timeout: 90_000 },
     );
   } catch {
-    console.log(`${name}: the garments never arrived`);
+    console.log(`${name}: not every raccoon was seated and dressed`);
   }
-  /* The first draw compiles the shaders; then a settled frame. */
-  await page.waitForTimeout(4000);
+  await page.evaluate(
+    () =>
+      new Promise<void>((done) => {
+        let left = 12;
+        const step = (): void => {
+          left -= 1;
+          if (left <= 0) done();
+          else window.requestAnimationFrame(step);
+        };
+        window.requestAnimationFrame(step);
+      }),
+  );
   for (let frame = 0; frame < frames; frame += 1) {
     const file = frames === 1 ? `${name}.jpg` : `${name}-${String(frame)}.jpg`;
     await page.screenshot({ path: join(outDir, file), type: 'jpeg', quality: 88 });

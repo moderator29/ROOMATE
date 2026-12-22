@@ -1,13 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  carry,
-  covered,
-  fitted,
-  offTheHead,
-  openEdges,
-  withoutCaps,
-  type FitSkeleton,
-} from './liftedFit.ts';
+import { carry, covered, fitted, openEdges, withoutCaps, type FitSkeleton } from './liftedFit.ts';
 
 /** A square tube along Y from 0 to `length`, `half` wide, open at both ends, faces outward. */
 function tube(length: number, half: number): { position: Float32Array; index: Uint32Array } {
@@ -149,16 +141,5 @@ describe('caps and collars', () => {
     const index = [0, 1, 2, 3, 4, 5];
     const uv = [0, 0, 1, 0, 0, 1, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5];
     expect(Array.from(withoutCaps(index, uv))).toEqual([0, 1, 2]);
-  });
-
-  it('gives what the head had of a collar to the neck', () => {
-    const skinIndex = Uint16Array.from([0, 1, 2, 0, 1, 2, 0, 0]);
-    const skinWeight = Float32Array.from([0.5, 0.25, 0.25, 0, 0.5, 0.5, 0, 0]);
-    offTheHead(skinIndex, skinWeight, ['Spine2', 'Head', 'Neck']);
-    expect(Array.from(skinIndex.slice(0, 4))).toEqual([0, 1, 2, 0]);
-    expect(Array.from(skinWeight.slice(0, 4))).toEqual([0.5, 0, 0.5, 0]);
-    /* No neck on the vertex yet: the head's place becomes the neck's. */
-    expect(Array.from(skinIndex.slice(4, 8))).toEqual([1, 2, 0, 0]);
-    expect(Array.from(skinWeight.slice(4, 8))).toEqual([0, 1, 0, 0]);
   });
 });

@@ -42,12 +42,14 @@ function Cell({
   facing,
   clip,
   moving,
+  onSeated,
 }: {
   readonly who: CharacterId;
   readonly worn: Outfit;
   readonly facing: number;
   readonly clip: StageClip;
   readonly moving: boolean;
+  readonly onSeated: () => void;
 }): React.JSX.Element {
   const turn = useRef<StageTurn>({ yaw: facing, dragging: false });
   return (
@@ -63,6 +65,7 @@ function Cell({
         rock={false}
         worn={worn}
         set="day"
+        onSeated={onSeated}
       />
     </div>
   );
@@ -82,6 +85,8 @@ export function GarmentSheet({ query }: { readonly query: URLSearchParams }): Re
   const worn = outfitOf(itemIds);
   /* How many garments are on, for whoever is taking the picture to wait for. */
   const [dressed, setDressed] = useState(0);
+  /* Which cells have their raccoon measured and standing on the ground. */
+  const [seated, setSeated] = useState<readonly number[]>([]);
   useEffect(() => {
     const timer = window.setInterval(() => {
       setDressed(liftedOnNow());
@@ -102,6 +107,8 @@ export function GarmentSheet({ query }: { readonly query: URLSearchParams }): Re
     <div
       data-testid="garment-sheet"
       data-dressed={dressed}
+      data-seated={seated.length}
+      data-cells={cells.length}
       style={{
         height: '100%',
         display: 'grid',
@@ -117,6 +124,9 @@ export function GarmentSheet({ query }: { readonly query: URLSearchParams }): Re
           facing={cell.facing}
           clip={pose}
           moving={moving}
+          onSeated={() => {
+            setSeated((now) => (now.includes(at) ? now : [...now, at]));
+          }}
         />
       ))}
     </div>

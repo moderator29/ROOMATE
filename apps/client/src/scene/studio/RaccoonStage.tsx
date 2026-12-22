@@ -20,7 +20,6 @@ import { useAnimations, useGLTF } from '@react-three/drei';
 import { BufferAttribute, BufferGeometry, MathUtils, Mesh, type Group } from 'three';
 import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import {
-  DEFAULT_BUILD,
   STAGE_FACING,
   STAGE_SHOW,
   getCharacter,
@@ -132,7 +131,6 @@ interface ModelProps {
   readonly clip: StageClip;
   readonly turn: { readonly current: StageTurn };
   readonly rock: boolean;
-  readonly build: CharacterBuild;
   /** What the raccoon has on, for the wardrobe and the shop's try-on. */
   readonly worn?: Outfit | undefined;
   readonly settle: Settle;
@@ -146,7 +144,6 @@ function Model({
   clip,
   turn,
   rock,
-  build,
   worn,
   settle,
   onStats,
@@ -282,17 +279,14 @@ function Model({
     shown.rotation.z = shift.roll;
   });
 
-  // Height and build scale the whole raccoon, outside the group the
-  // normalisation seats, so the two never fight over one transform.
   return (
-    <group ref={seat} scale={[build.girth, build.height, build.girth]}>
+    <group ref={seat}>
       <group ref={breath}>
         <primitive ref={wrapper} object={scene} />
       </group>
       {/*
         The same sockets the flat uses, so the cap the wardrobe shows you is
-        the cap that walks around the living room. Inside the build wrapper,
-        where a metre is a metre on this raccoon.
+        the cap that walks around the living room.
       */}
       {worn === undefined || !mounted || !dressed ? null : (
         <WornItems outfit={worn} characterId={characterId} root={seat.current} />
@@ -340,7 +334,7 @@ export interface RaccoonStageProps {
   readonly turn: { readonly current: StageTurn };
   /** The slow turntable rock. Off on the creator, where he faces the player. */
   readonly rock?: boolean;
-  /** Height and build. Defaults to the raccoon exactly as it was generated. */
+  /** Taken and not drawn: every raccoon is shown as he was modelled (`buildScale`). */
   readonly build?: CharacterBuild;
   /** What the raccoon has on, by slot. */
   readonly worn?: Outfit | undefined;
@@ -361,7 +355,6 @@ export function RaccoonStage({
   clip = 'idle',
   turn,
   rock = true,
-  build = DEFAULT_BUILD,
   worn,
   onStats,
   set,
@@ -392,7 +385,6 @@ export function RaccoonStage({
         clip={clip}
         turn={turn}
         rock={rock}
-        build={build}
         worn={worn}
         settle={settle}
         onStats={onStats}

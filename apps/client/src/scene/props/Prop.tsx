@@ -39,6 +39,7 @@ import {
   type Vec3,
 } from './shapes.tsx';
 import { cutDepthMaterial, materialFor, paintedMaterialFor } from './materials.ts';
+import { hangsOnWall } from './wallMounts.ts';
 import { BUILDERS } from './registry.ts';
 import { FurnitureModelView } from './FurnitureModel.tsx';
 import { useDressingHere } from '../../perf/arriveLate.ts';
@@ -166,13 +167,13 @@ export function Scenery({
   walls = NO_WALLS,
   swap = NO_SWAP,
 }: SceneryProps): React.JSX.Element {
-  const wallMeshes = useMemo(
-    () => paintParts(walls.map((p) => ({ ...p, part: swapped(p.part, swap) }))),
-    [walls, swap],
-  );
-  useEffect(() => () => wallMeshes.forEach((m) => m.geometry.dispose()), [wallMeshes]);
-  const { merged, moving, modelled } = useMemo(() => {
+  const { merged, wallMeshes, moving, modelled } = useMemo(() => {
     const placed: PlacedPart[] = structure.map((p) => ({ ...p, part: swapped(p.part, swap) }));
+    /*
+     * What is fixed to a wall fades with it near the camera (`camera/wallFade.ts`),
+     * so it is merged with the walls: the same material, and no draw call of its own.
+     */
+    const onWalls: PlacedPart[] = walls.map((p) => ({ ...p, part: swapped(p.part, swap) }));
     const byObject = new Map<string, MovingObject>();
     const real: { readonly object: InteriorObjectDef; readonly model: FurnitureModel }[] = [];
 
@@ -210,9 +211,10 @@ export function Scenery({
       }
       const parts = (shadow ? [...built, shadow] : built).map((part) => swapped(part, swap));
 
+      const into = hangsOnWall(object) ? onWalls : placed;
       for (const part of parts) {
         if (!part.node || !animatable) {
-          placed.push({
+          into.push({
             part,
             matrix: world
               .clone()
@@ -234,19 +236,25 @@ export function Scenery({
       }
     }
 
-    return { merged: paintParts(placed), moving: [...byObject.values()], modelled: real };
-  }, [objects, structure, swap]);
+    return {
+      merged: paintParts(placed),
+      wallMeshes: paintParts(onWalls),
+      moving: [...byObject.values()],
+      modelled: real,
+    };
+  }, [objects, structure, swap, walls]);
 
   useEffect(() => () => merged.forEach((m) => m.geometry.dispose()), [merged]);
+  useEffect(() => () => wallMeshes.forEach((m) => m.geometry.dispose()), [wallMeshes]);
 
   return (
     <group>
       {[
-        ...merged.map((mesh) => ({ mesh, wall: false })),
-        ...wallMeshes.map((mesh) => ({ mesh, wall: true })),
-      ].map(({ mesh, wall }) => (
+        ...merged.map((mesh) => ({ mesh, wall: false, group: '' })),
+        ...wallMeshes.map((mesh) => ({ mesh, wall: true, group: 'wall|' })),
+      ].map(({ mesh, wall, group }) => (
         <mesh
-          key={`${wall ? 'wall|' : ''}${mesh.key}`}
+          key={`${group}${mesh.key}`}
           geometry={mesh.geometry}
           material={paintedMaterialFor(mesh.surface, mesh.opacity, wall)}
           castShadow={

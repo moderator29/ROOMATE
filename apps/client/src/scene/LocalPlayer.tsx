@@ -17,14 +17,13 @@ import { CharacterRig, type Motion } from './CharacterRig.tsx';
 import { reportCharacters, useCharacterSource } from '../world/presence/characterSpots.ts';
 import { vehicleFootprints } from '../world/presence/vehicleFootprints.ts';
 import type { InputSource } from '../input/useInput.ts';
-import { perfStats } from '../perf/stats.ts';
-import { playerFacing } from './cameraView.ts';
+import { debugEnabled, perfStats } from '../perf/stats.ts';
+import { playerBody, playerFacing } from './cameraView.ts';
 import type { AnimHint } from '@roomate/content';
 import type { Gesture, RestFrame } from '@roomate/sim';
 import { cancelKnock, stepKnock } from '../game/playerKnock.ts';
 import { FLAT_CAST, LOCAL_SPEAKER } from './acting/castActing.ts';
 import { nowSeconds } from './face/lipFlap.ts';
-import { useProfile } from '../state/profile.ts';
 
 /** Never step the sim with a huge delta after a tab has been in the background. */
 const MAX_STEP_SECONDS = 1 / 15;
@@ -134,8 +133,6 @@ export function LocalPlayer({
   clip = null,
   held = null,
 }: LocalPlayerProps): React.JSX.Element {
-  /* The height and build picked in the creator: his rig, not the cast member's. */
-  const build = useProfile((profile) => profile.build);
   const state = useRef<MoverState>(start);
   const motion = useRef<Motion>({
     x: start.x,
@@ -182,6 +179,22 @@ export function LocalPlayer({
     motion.current.rest = null;
     onMove?.(state.current);
   }, [arrivals, onMove]);
+
+  /*
+   * Behind `?debug=1` only: stand him somewhere, for the camera's measured
+   * stills (`tools/dev/shoot-camera.ts`). Nothing a player can reach.
+   */
+  useEffect(() => {
+    if (!debugEnabled()) return undefined;
+    const place = (x: number, z: number, facing: number): void => {
+      state.current = { x, z, facing, speed: 0 };
+    };
+    const host = window as unknown as { __roomatePlace?: typeof place };
+    host.__roomatePlace = place;
+    return () => {
+      if (host.__roomatePlace === place) delete host.__roomatePlace;
+    };
+  }, []);
 
   useFrame((_, delta) => {
     const dt = Math.min(delta, MAX_STEP_SECONDS);
@@ -249,6 +262,9 @@ export function LocalPlayer({
     motion.current.held = held;
     /* His mouth moves with his voice, and he looks at whoever talks to him. */
     FLAT_CAST.act(LOCAL_SPEAKER, motion.current, nowSeconds());
+    playerBody.x = body.x;
+    playerBody.z = body.z;
+    playerBody.stamp += 1;
     perfStats.bodyX = body.x;
     perfStats.bodyY = body.y;
     perfStats.bodyZ = body.z;
@@ -260,11 +276,11 @@ export function LocalPlayer({
     <CharacterRig
       characterId={characterId}
       motion={motion}
-      build={build}
       worn={worn}
       carrying={carrying}
       body={body}
       player
+      makesWay
     />
   );
 }

@@ -76,7 +76,7 @@ function Roommate({
   useEffect(() => () => FLAT_CAST.forget(characterId), [characterId]);
 
   if (!seed || !home) return null;
-  return <CharacterRig characterId={characterId} motion={motion} />;
+  return <CharacterRig characterId={characterId} motion={motion} makesWay />;
 }
 
 /**

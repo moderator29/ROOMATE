@@ -645,8 +645,8 @@ export const FLAT_3B: ApartmentDef = {
       id: 'bin-bag',
       kind: 'bin-bag',
       room: 'kitchen',
-      x: 8.45,
-      z: 2.3,
+      x: 11.62,
+      z: 3.97,
       width: 0.45,
       depth: 0.45,
       height: 0.6,
@@ -2410,6 +2410,7 @@ export const FLAT_3B: ApartmentDef = {
       height: 0.8,
       rotation: 180,
       solid: true,
+      restAt: [{ x: 16.5, z: 3.79, surfaceY: 0.4, facing: 180, pose: 'sit' }],
     },
     {
       id: 'armchair-terrace',

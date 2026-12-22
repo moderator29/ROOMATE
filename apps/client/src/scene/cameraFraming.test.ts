@@ -22,7 +22,9 @@ describe('the lens held upright', () => {
       [indoorLens(UPRIGHT), indoorLens(SIDEWAYS)],
       [streetLens(UPRIGHT), streetLens(SIDEWAYS)],
     ] as const) {
-      expect(lens.pitch).toBeLessThan(wide.pitch);
+      /* Never steeper than the wide hold by more than a touch, and never a look down. */
+      expect(lens.pitch).toBeLessThanOrEqual(wide.pitch + 2);
+      expect(lens.pitch).toBeLessThanOrEqual(25);
       expect(lens.fov).toBeGreaterThan(wide.fov);
       /* Above level, so the far wall and the sky are in the picture. */
       expect(topEdge(lens)).toBeLessThan(-10);

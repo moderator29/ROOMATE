@@ -38,6 +38,8 @@
   --v2-ink: color-mix(in srgb, #0d1730 70%, transparent);
   --v2-letterbox: #050a17;
   --v2-ink-strong: color-mix(in srgb, #0d1730 84%, transparent);
+  --v2-ink-row: color-mix(in srgb, #f3f7fc 6%, transparent);
+  --v2-ink-row-hover: color-mix(in srgb, #f3f7fc 11%, transparent);
   --v2-blur: blur(22px) saturate(1.35);
   --v2-line: color-mix(in srgb, var(--c-cream) 12%, transparent);
   --v2-line-strong: color-mix(in srgb, var(--c-cream) 24%, transparent);

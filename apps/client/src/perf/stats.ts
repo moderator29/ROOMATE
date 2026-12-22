@@ -70,6 +70,17 @@ export interface PerfStats {
    * him. And which control the player's own push came from. The spec that
    * proves he never moves by himself reads both.
    */
+  /**
+   * The camera as drawn this frame, for the measured shooter
+   * (`tools/dev/shoot-camera.ts`): pitch and lens in degrees, the indoor arm
+   * in metres as it is and as the stop asked for it, and the raccoon's box
+   * on screen in CSS pixels. Written only behind `?debug=1`.
+   */
+  cameraPitch: number;
+  cameraFov: number;
+  cameraArm: number;
+  cameraArmWanted: number;
+  playerBox: { left: number; top: number; right: number; bottom: number };
   driver: string;
   inputDevice: string;
   /** How hard the thumb stick is pushed as the input holds it, 0 to 1. Written when it changes, not when it is read. */
@@ -171,6 +182,11 @@ export const perfStats: PerfStats = {
   bodyHipY: 0,
   bodyToeY: 0,
   cameraDistance: 0,
+  cameraPitch: 0,
+  cameraFov: 0,
+  cameraArm: 0,
+  cameraArmWanted: 0,
+  playerBox: { left: 0, top: 0, right: 0, bottom: 0 },
   driver: 'nobody',
   inputDevice: 'none',
   stickPush: 0,

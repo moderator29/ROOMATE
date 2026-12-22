@@ -37,6 +37,8 @@ async function open(page: Page, address: string, saved: string): Promise<void> {
   await page.goto(address);
   await expect(page.getByTestId('hud')).toBeVisible({ timeout: 90_000 });
   await expect(page.getByTestId('pause-button')).toBeVisible({ timeout: 90_000 });
+  /* The loading cover is not the interface: count from when it has lifted. */
+  await expect(page.getByTestId('game-reveal')).toHaveCount(0, { timeout: 60_000 });
 }
 
 interface Cover {

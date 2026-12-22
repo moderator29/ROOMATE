@@ -14,7 +14,6 @@ import { type Group, PerspectiveCamera, Vector3 } from 'three';
 import {
   FLIGHT_RIDE_LENS as L,
   cabinSitForward,
-  type CharacterBuild,
   type CharacterClip,
   type CharacterId,
   type FlightRideShotId,
@@ -54,12 +53,10 @@ function clipFor(pose: FlightRidePose, aboard: boolean): CharacterClip | null {
 function Flyer({
   frameRef,
   characterId,
-  build,
   worn,
 }: {
   readonly frameRef: { readonly current: FlightRideFrame };
   readonly characterId: CharacterId;
-  readonly build?: CharacterBuild | undefined;
   readonly worn?: Outfit | undefined;
 }): React.JSX.Element {
   const motion = useMemo<MotionRef>(() => {
@@ -80,16 +77,7 @@ function Flyer({
   });
   /* Where his body really is, for the debug read-out (`?debug=1`): hips and toes off the floor. */
   const body = useMemo(() => ({ x: 0, y: 0, z: 0 }), []);
-  return (
-    <CharacterRig
-      characterId={characterId}
-      motion={motion}
-      build={build}
-      worn={worn}
-      body={body}
-      player
-    />
-  );
+  return <CharacterRig characterId={characterId} motion={motion} worn={worn} body={body} player />;
 }
 
 /** The cabin's sounds: the hum all flight, the runway under the wheels, the chime, the click. */
@@ -160,7 +148,6 @@ export interface FlightRideSceneProps {
   readonly secondsRef: { readonly current: number };
   readonly seat: CabinSeat;
   readonly characterId: CharacterId;
-  readonly build?: CharacterBuild | undefined;
   readonly worn?: Outfit | undefined;
   /** Hold one framing (the harness, for stills); the director cuts otherwise. */
   readonly shot?: FlightRideShotId | null;
@@ -174,7 +161,6 @@ export function FlightRideScene({
   secondsRef,
   seat,
   characterId,
-  build,
   worn,
   shot = null,
   eye = null,
@@ -225,7 +211,7 @@ export function FlightRideScene({
           signRef={signRef}
           entry
         />
-        <Flyer frameRef={frameRef} characterId={characterId} build={build} worn={worn} />
+        <Flyer frameRef={frameRef} characterId={characterId} worn={worn} />
         {look.belt !== null && <LapBelt x={sx} z={sz} who={characterId} closed={look.belt} />}
       </group>
     </>

@@ -72,8 +72,12 @@
 
 /* In a wide box it stands beside the map, and the map keeps the outer edge. */
 .map[data-layout='beside'] {
-  flex-direction: row-reverse;
+  flex-direction: row;
   align-items: center;
+}
+
+.map[data-layout='beside'][data-outer='right'] {
+  flex-direction: row-reverse;
 }
 
 .map[data-layout='beside'] .step {

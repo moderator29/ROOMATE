@@ -76,7 +76,7 @@ export const GUIDE_PARKING = {
 
 /** How a route is followed, on foot and at the wheel. */
 export const GUIDE_FOLLOW = {
-  foot: { offM: 5, offSeconds: 1.2, arriveM: 2.2, aheadM: 14, turnSoonM: 9 },
+  foot: { offM: 5, offSeconds: 1.2, arriveM: 1.2, aheadM: 14, turnSoonM: 9 },
   drive: { offM: 10, offSeconds: 1.1, arriveM: 4, aheadM: 60, turnSoonM: 32 },
   /** A new route is not worked out more often than this. */
   rerouteEverySeconds: 2,
@@ -86,6 +86,15 @@ export const GUIDE_FOLLOW = {
 
 /** At a crossing: how near its kerb the guide starts to talk about it. */
 export const GUIDE_CROSSING = { sayWithinM: 3.5 } as const;
+
+/**
+ * When a turn is said to a driver. It is told in time, not metres: the same
+ * seconds to act at any speed, and never later than `leastM`.
+ */
+export const GUIDE_CALL = {
+  soon: { seconds: 8, leastM: 60, mostM: 120 },
+  here: { seconds: 1.6, leastM: 7, mostM: 18 },
+} as const;
 
 /** What counts as a turn worth saying. */
 export const GUIDE_TURN = {

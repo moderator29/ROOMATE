@@ -48,7 +48,7 @@ export const GUIDE_PRINTS = {
   /** Across the square a print is drawn in; the print itself is two thirds of it. */
   sizeM: 0.4,
   /** Steps shown in front of him and behind, and how strong the first and last are. */
-  ahead: 11,
+  ahead: 20,
   behind: 4,
   nearest: 1,
   farthest: 0.45,
@@ -60,8 +60,12 @@ export const GUIDE_PRINTS = {
   /** Round the next print only. */
   /* `lift` is over one because it is lit by the street, and has to show in the shade. */
   glow: { colour: '#ffc02e', lift: 2.4, opacity: 0.55, sizeM: 0.8 },
+  /** And a pool of it on the ground where the way ends: what the prints lead to. */
+  pool: { sizeM: 3.2, opacity: 0.8, nearM: 1.2, farM: 45 },
   /** Clear of the paving's own surface, so the two never fight. */
   liftM: 0.012,
+  /** More than this from one corner to another is a kerb, not a slope. */
+  mostLeanM: 0.06,
 } as const;
 
 /**
@@ -79,7 +83,8 @@ export const GUIDE_RIBBON = {
   opacity: 0.74,
   plain: 0.5,
   turnFromM: 20,
-  turnPastM: 9,
+  /** Bright well past it, so with a car over the turn the far side still shows where it goes. */
+  turnPastM: 34,
   /** The middle of the car to its bumper. */
   noseM: 2.4,
   /** It has come into the lane by this far ahead. */
@@ -99,7 +104,7 @@ export const GUIDE_MARKER = {
   heightM: 1,
   /** Never taller than this share of the view, nor smaller than this one. */
   mostShare: 0.08,
-  leastShare: 0.035,
+  leastShare: 0.045,
   /** The middle of it, above the ground: over a shop's door. */
   overM: 2.7,
   /** Gone when he is this near, whole from here. The door takes over. */
@@ -108,6 +113,12 @@ export const GUIDE_MARKER = {
   /** Gone when it comes this near the line from the lens to him, clear past this. */
   sightGoneM: 1.1,
   sightClearM: 2,
+  /**
+   * Out of the picture, it waits at the edge of it on the side the door is, so
+   * the prints always lead to something he can see. Shares of the half view:
+   * never higher than `top`, where the corner map is.
+   */
+  edge: { side: 0.82, top: 0.42, bottom: -0.05, metres: 5 },
   bobM: 0.06,
   bobSeconds: 2.4,
 } as const;

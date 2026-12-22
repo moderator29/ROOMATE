@@ -1,15 +1,23 @@
 /** The guide's wiring: the shared pin, the way out of a room, and the map's own geometry. */
 
 import { afterEach, describe, expect, test } from 'vitest';
-import { GUIDE_PRINTS, GUIDE_RIBBON, HOME_UNIT, SEED_DISTRICT, TOWER_QUAY } from '@roomate/content';
+import {
+  GUIDE_PRINTS,
+  GUIDE_RIBBON,
+  HOME_UNIT,
+  KERB,
+  SEED_DISTRICT,
+  TOWER_QUAY,
+} from '@roomate/content';
 import { lineIsClear, secondsUntilWalk, startFollowing } from '@roomate/sim';
 import { MARKET_ROW_LAYOUT } from '../world/marketRowLayout.ts';
 import { usePin } from '../map/pins.ts';
-import { guidePlan } from './areas.ts';
+import { guideArea, guidePlan } from './areas.ts';
 import { crossingAhead } from './crossingAhead.ts';
 import { feedDrive } from './driveFeed.ts';
 import { lendPose, poseNow } from './guidePose.ts';
 import { guideNow, guideToPin, useGuide } from './guideStore.ts';
+import { groundOf } from './groundY.ts';
 import { footfallsOf, printsShown } from './prints.ts';
 import { fitOf, sayStep } from './MiniMap.tsx';
 import { placeOn, wayFrom, wayLeft } from './paintMini.ts';
@@ -17,6 +25,11 @@ import { ribbonOf } from './ribbon.ts';
 import { lendSignalClock } from './signalClock.ts';
 import { steerAlong } from './steer.ts';
 import { planFrom } from './useGuideFollower.ts';
+
+function must<T>(value: T | null | undefined): T {
+  if (value === null || value === undefined) throw new Error('missing');
+  return value;
+}
 
 afterEach(() => {
   useGuide.getState().stop();
@@ -269,6 +282,9 @@ describe('the ribbon on the road', () => {
     const brightest = ribbon.reduce((best, one) => (one.strength > best.strength ? one : best));
     expect(Math.hypot(brightest.x, brightest.z - 60)).toBeLessThan(4);
     expect(ribbon.at(-1)?.strength).toBeLessThan(0.05);
+    /* With a car over the turn, the far side of it still leads. */
+    const beyond = ribbon.filter((one) => one.x > 6 && one.x < 16);
+    expect(Math.min(...beyond.map((one) => one.strength))).toBeGreaterThan(0.7);
   });
 
   test('past the end it lies behind the car, and never under it', () => {
@@ -300,4 +316,31 @@ test('the line starts at the player, and runs back to the end once he is past it
     { x: 3, z: 16 },
     { x: 0, z: 10 },
   ]);
+});
+
+test('the marks lie on the street itself: the road, the pavement over a full kerb, and down a dropped one', () => {
+  const area = must(guideArea(SEED_DISTRICT));
+  const height = groundOf(SEED_DISTRICT);
+  const { arena } = area.solid;
+  const inside = area.crossings.filter(({ a, b }) =>
+    [a, b].every(
+      (end) =>
+        Math.min(end.x - arena.minX, arena.maxX - end.x, end.z - arena.minZ, arena.maxZ - end.z) >
+        6,
+    ),
+  );
+  expect(inside.length).toBeGreaterThan(20);
+  for (const { a, b } of inside) {
+    const long = Math.hypot(b.x - a.x, b.z - a.z);
+    const at = (m: number) =>
+      height(a.x + ((b.x - a.x) * m) / long, a.z + ((b.z - a.z) * m) / long);
+    expect(at(long / 2)).toBe(0);
+    /* Up the ramp it rises little by little, with no step in it. */
+    const ramp = Array.from({ length: 26 }, (_, k) => at(0.5 - k * 0.1));
+    expect(Math.max(...ramp)).toBeCloseTo(KERB.height);
+    for (let k = 1; k < ramp.length; k += 1)
+      expect(Math.abs((ramp[k] ?? 0) - (ramp[k - 1] ?? 0))).toBeLessThan(0.03);
+  }
+  /* Every door stands on something: nobody walks up to a light in a hole. */
+  for (const door of area.landmarks) expect(height(door.x, door.z)).toBeGreaterThan(0);
 });

@@ -16,6 +16,9 @@ export const GUIDE_COPY = {
   },
   /** A turn into a street that has a name: the arrow beside it says which way. Read out in full. */
   into: '{turn} into {street}',
+  /** At the wheel: nothing to do yet, and the moment to do it. */
+  ahead: 'Straight on',
+  here: { turn: 'Turn here', back: 'Turn round', park: 'Park here' },
   /** On the card once the way has been worked out again. */
   again: 'New way. Nobody saw.',
   parked: 'Walk from here.',
@@ -41,5 +44,5 @@ export const GUIDE_COPY = {
   /** "40 m" and "now". */
   metres: '{metres} m',
   now: 'Now',
-  here: 'Here',
+  there: 'Here',
 } as const;

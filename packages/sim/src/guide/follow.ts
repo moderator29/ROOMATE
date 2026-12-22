@@ -7,7 +7,7 @@
  * switched off. Pure: seconds come in from the caller's clock.
  */
 
-import { GUIDE_FOLLOW } from '@roomate/content';
+import { GUIDE_CALL, GUIDE_FOLLOW } from '@roomate/content';
 import { apartM, type GuidePoint } from './area.js';
 import type { GuideRoute, GuideStep } from './turns.js';
 
@@ -86,6 +86,16 @@ export function follow(
     offFor,
     leftM: near.off > feel.offM ? held.leftM : leftM,
   };
+}
+
+export type TurnCall = 'later' | 'soon' | 'here';
+
+/** Whether a turn this far off is worth saying yet to a driver going this fast, and whether it is now. */
+export function turnCall(inM: number, speedMps: number): TurnCall {
+  const within = ({ seconds, leastM, mostM }: (typeof GUIDE_CALL)[keyof typeof GUIDE_CALL]) =>
+    inM <= Math.min(mostM, Math.max(leastM, Math.abs(speedMps) * seconds));
+  if (within(GUIDE_CALL.here)) return 'here';
+  return within(GUIDE_CALL.soon) ? 'soon' : 'later';
 }
 
 /** The next thing to say, and how far off it is. */

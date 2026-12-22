@@ -28,6 +28,7 @@ import {
   SRGBColorSpace,
   Sprite,
   SpriteMaterial,
+  Vector3,
   type Camera,
 } from 'three';
 import {
@@ -37,15 +38,23 @@ import {
   GUIDE_PRINTS,
   GUIDE_RIBBON,
   GUIDE_WALK,
-  KERB,
 } from '@roomate/content';
-import { markerLook, shareOfView, squareAt, type GuidePoint, type GuideRoute } from '@roomate/sim';
+import {
+  markerLook,
+  markerSpot,
+  shareOfView,
+  squareAt,
+  type GuidePoint,
+  type GuideRoute,
+} from '@roomate/sim';
+import type { GroundHeight } from '@roomate/world';
 import { MAP_DAY } from '../map/draw/colours.ts';
 import { seasonNow } from '../world/winter/season.ts';
 import { guidePlan } from './areas.ts';
 import { crossingAhead } from './crossingAhead.ts';
 import { poseNow, type GuidePose } from './guidePose.ts';
 import { guideNow, useGuide, type GuideDoor } from './guideStore.ts';
+import { groundOf } from './groundY.ts';
 import { drawDoorLight, drawHand, drawPin } from './marks.ts';
 import { wayLeft } from './paintMini.ts';
 import { PRINT_CELL, pressedTextures } from './pressed.ts';
@@ -58,7 +67,7 @@ const MOST = GUIDE_RIBBON.spots;
 const EASE_RATE = 9;
 const RED = '#c8322b';
 
-/** Whether a point is on the road, by the guide's own ground. */
+/** Whether a point is on the road, where the snow is cleared: which ink a print is pressed in. */
 function onRoad(area: string, at: GuidePoint): boolean {
   const ground = guidePlan(area)?.walk.ground;
   if (ground === undefined) return false;
@@ -87,6 +96,8 @@ const SNOW = new Color(GUIDE_PRINTS.snow.colour);
 const GLOW = new Color(GUIDE_PRINTS.glow.colour).multiplyScalar(GUIDE_PRINTS.glow.lift);
 const GOLD = new Color(GUIDE_RIBBON.colour).multiplyScalar(GUIDE_RIBBON.lift);
 
+const SEEN = new Vector3();
+
 class Trail {
   readonly group = new Group();
   private readonly prints: Mesh<BufferGeometry, MeshStandardMaterial>;
@@ -99,6 +110,7 @@ class Trail {
   private falls: readonly Footfall[] = [];
   private roads: readonly boolean[] = [];
   private turns: readonly number[] = [];
+  private height: GroundHeight = () => 0;
   private door: GuideDoor | null = null;
   private end: GuidePoint | null = null;
   private shown = 0;
@@ -144,6 +156,8 @@ class Trail {
           drawPin(ctx, 64, 118, 100, MAP_DAY.pin);
         }),
         transparent: true,
+        /* A mark for him, not a thing in the street: an awning in front of the door does not hide it. */
+        depthTest: false,
         depthWrite: false,
         toneMapped: false,
       }),
@@ -198,6 +212,7 @@ class Trail {
   private take(route: GuideRoute): void {
     this.route = route;
     this.cut(route.kind);
+    this.height = groundOf(route.area);
     this.falls = footfallsOf(route);
     this.roads = this.falls.map((fall) => onRoad(route.area, fall));
     this.turns = route.kind === 'drive' ? route.turns.map((turn) => turn.along) : [];
@@ -236,7 +251,7 @@ class Trail {
     this.hand.visible = this.handShown > 0;
     this.hand.material.opacity = this.handShown;
     if (kerb !== undefined) {
-      this.hand.position.set(kerb.x, GUIDE_HAND.overM, kerb.z);
+      this.hand.position.set(kerb.x, this.height(kerb.x, kerb.z) + GUIDE_HAND.overM, kerb.z);
       const metres = camera.position.distanceTo(this.hand.position);
       this.hand.scale.setScalar(
         Math.min(GUIDE_HAND.heightM, GUIDE_HAND.mostShare / shareOfView(1, metres, fov)),
@@ -255,21 +270,40 @@ class Trail {
     const at = this.door ?? this.end;
     if (at === null) return;
     const { overM, bobM, bobSeconds } = GUIDE_MARKER;
-    const y = overM + Math.sin((elapsed / bobSeconds) * Math.PI * 2) * bobM;
+    const y =
+      this.height(at.x, at.z) + overM + Math.sin((elapsed / bobSeconds) * Math.PI * 2) * bobM;
     const look = markerLook(
       camera.position,
-      him === null ? { x: at.x + 99, y: 0, z: at.z } : { x: him.x, y: 0.8, z: him.z },
+      him === null
+        ? { x: at.x + 99, y: 0, z: at.z }
+        : { x: him.x, y: this.height(him.x, him.z) + 0.8, z: him.z },
       { x: at.x, y, z: at.z },
       fov,
     );
-    const want = wanted ? look.opacity : 0;
+    const { edge, leastShare } = GUIDE_MARKER;
+    const { metres } = edge;
+    const aspect = camera instanceof PerspectiveCamera ? camera.aspect : 1;
+    camera.updateMatrixWorld();
+    SEEN.set(at.x, y, at.z).applyMatrix4(camera.matrixWorldInverse);
+    const spot = markerSpot({ right: SEEN.x, up: SEEN.y, ahead: -SEEN.z }, fov, aspect);
+    const left = him === null ? 99 : Math.hypot(him.x - at.x, him.z - at.z);
+    /* At the edge it is over nobody: only his being there sends it away. */
+    const shown = spot.held && left > GUIDE_MARKER.goneWithinM ? 1 : look.opacity;
+    const want = wanted ? shown : 0;
     /* Going is at once where it would be in the way; coming back is eased. */
     this.pinShown = Math.min(want, this.pinShown + (want - this.pinShown) * near + 0.004);
     this.pin.visible = this.pinShown > 0.004;
     this.pin.material.opacity = this.pinShown;
-    this.pin.position.set(at.x, y, at.z);
+    let tall = look.heightM;
+    if (spot.held) {
+      const half = Math.tan(fov / 2) * metres;
+      this.pin.position
+        .set(spot.x * half * aspect, spot.y * half, -metres)
+        .applyMatrix4(camera.matrixWorld);
+      tall = leastShare / shareOfView(1, metres, fov);
+    } else this.pin.position.set(at.x, y, at.z);
     /* The pin is drawn 100 tall in a square of 128. */
-    this.pin.scale.setScalar(look.heightM * 1.28);
+    this.pin.scale.setScalar(tall * 1.28);
   }
 
   private lightDoor(him: GuidePoint | null, wanted: boolean, near: number): void {
@@ -287,7 +321,7 @@ class Trail {
     this.light.visible = this.lit > 0;
     this.light.material.opacity = this.lit * opacity;
     if (door === null) return;
-    this.light.position.set(door.x, KERB.height + heightM / 2, door.z);
+    this.light.position.set(door.x, this.height(door.x, door.z) + heightM / 2, door.z);
     this.light.rotation.y = door.facing + Math.PI;
   }
 
@@ -300,10 +334,18 @@ class Trail {
       const from = first === undefined ? 0 : this.falls.indexOf(first.fall);
       const next = seen.find((print) => print.next);
       if (next !== undefined) {
-        const road = this.roads[from + seen.indexOf(next)] === true;
         const { glow } = GUIDE_PRINTS;
-        this.quad(0, next, road, 'glow', glow.sizeM, GLOW, glow.opacity * this.shown);
+        this.quad(0, next, 'glow', glow.sizeM, GLOW, glow.opacity * this.shown);
         quads = 1;
+      }
+      const end = this.falls[this.falls.length - 1];
+      if (end !== undefined) {
+        const { sizeM, opacity, nearM, farM } = GUIDE_PRINTS.pool;
+        const left = end.along - along;
+        const near =
+          Math.min(1, Math.max(0, left / nearM)) * Math.min(1, Math.max(0, (farM - left) / 6));
+        this.quad(quads, { fall: end }, 'glow', sizeM, GLOW, opacity * near * this.shown);
+        quads += 1;
       }
       seen.forEach((print, k) => {
         if (quads >= MOST) return;
@@ -312,7 +354,6 @@ class Trail {
         this.quad(
           quads,
           print,
-          road,
           'mark',
           GUIDE_PRINTS.sizeM,
           this.winter && !road ? SNOW : WET,
@@ -355,7 +396,7 @@ class Trail {
         position.setXYZ(
           at,
           spot.x + spot.rightX * right,
-          GUIDE_PRINTS.liftM,
+          this.height(spot.x, spot.z) + GUIDE_PRINTS.liftM,
           spot.z + spot.rightZ * right,
         );
         uv.setXY(at, right < 0 ? low : high, 0.5);
@@ -378,8 +419,7 @@ class Trail {
 
   private quad(
     k: number,
-    { fall }: ShownPrint,
-    road: boolean,
+    { fall }: Pick<ShownPrint, 'fall'>,
     cell: keyof typeof PRINT_CELL,
     size: number,
     colour: Color,
@@ -389,7 +429,6 @@ class Trail {
     const position = geometry.getAttribute('position');
     const uv = geometry.getAttribute('uv');
     const ink = geometry.getAttribute('color');
-    const y = (road ? 0 : KERB.height) + GUIDE_PRINTS.liftM;
     const ahead = { x: Math.sin(fall.facing), z: Math.cos(fall.facing) };
     const [low, high] = PRINT_CELL[cell];
     const half = size / 2;
@@ -400,14 +439,20 @@ class Trail {
       [1, 1],
       [-1, 1],
     ] as const;
+    const spots = corners.map(([right, toe]) => {
+      const x = fall.x + (-ahead.z * right + ahead.x * toe) * half;
+      const z = fall.z + (ahead.x * right + ahead.z * toe) * half;
+      return { x, z, y: this.height(x, z) };
+    });
+    /* It leans with a dropped kerb. Over a full one it stays whole, on the side its middle is on. */
+    const ys = spots.map((spot) => spot.y);
+    const stepped = Math.max(...ys) - Math.min(...ys) > GUIDE_PRINTS.mostLeanM;
+    const flat = this.height(fall.x, fall.z);
     corners.forEach(([right, toe], c) => {
       const at = k * 4 + c;
-      position.setXYZ(
-        at,
-        fall.x + (-ahead.z * right + ahead.x * toe) * half,
-        y,
-        fall.z + (ahead.x * right + ahead.z * toe) * half,
-      );
+      const spot = spots[c];
+      if (spot === undefined) return;
+      position.setXYZ(at, spot.x, (stepped ? flat : spot.y) + GUIDE_PRINTS.liftM, spot.z);
       uv.setXY(at, right < 0 ? low : high, toe < 0 ? 0 : 1);
       ink.setXYZW(at, colour.r, colour.g, colour.b, opacity);
     });

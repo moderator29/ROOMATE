@@ -68,3 +68,33 @@ export function markerLook(lens: Point3, him: Point3, at: Point3, fovRadians: nu
   const clear = off === null ? 1 : ease((off - m.sightGoneM) / (m.sightClearM - m.sightGoneM));
   return { heightM, opacity: Math.min(arriving, clear) };
 }
+
+/** A place on the screen: -1 to 1 across and up. `held` when it was out of the picture. */
+export interface MarkerSpot {
+  readonly x: number;
+  readonly y: number;
+  readonly held: boolean;
+}
+
+/**
+ * Where the marker stands on the screen. `right`, `up` and `ahead` are metres
+ * from the lens along its own axes; `aspect` is the view's width over height.
+ */
+export function markerSpot(
+  { right, up, ahead }: { readonly right: number; readonly up: number; readonly ahead: number },
+  fovRadians: number,
+  aspect: number,
+): MarkerSpot {
+  const { side, top, bottom } = GUIDE_MARKER.edge;
+  const tall = Math.tan(fovRadians / 2);
+  /* Behind the lens there is no picture of it: only the side it is on is true. */
+  if (ahead <= 0.1) return { x: right < 0 ? -side : side, y: top, held: true };
+  const x = right / (ahead * tall * aspect);
+  const y = up / (ahead * tall);
+  const held = Math.abs(x) > side || y > top || y < bottom;
+  return {
+    x: Math.min(side, Math.max(-side, x)),
+    y: held ? Math.min(top, Math.max(bottom, y)) : y,
+    held,
+  };
+}

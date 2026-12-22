@@ -48,6 +48,9 @@ export interface ParkingSpot extends GuidePoint {
   readonly facing: number;
   /** Metres along the lane where the driver pulls in. */
   readonly along: number;
+  /** Metres along the road's own segment, and the side of it, looking along it. */
+  readonly segmentM: number;
+  readonly side: 'left' | 'right';
 }
 
 export interface DriveNet {
@@ -157,7 +160,7 @@ function baysOf(
   pullIn: number,
   side: 'left' | 'right',
   alongSegment: (alongLane: number) => number,
-  segmentM: number,
+  totalM: number,
 ): readonly ParkingSpot[] {
   const spots: ParkingSpot[] = [];
   const total = lengthOf(lane);
@@ -177,7 +180,7 @@ function baysOf(
     const halfCar = GUIDE_PARKING.carM.long / 2;
     if (kept.some((zone) => onSegment >= zone.from - halfCar && onSegment <= zone.to + halfCar))
       continue;
-    const toEnd = Math.min(onSegment, segmentM - onSegment);
+    const toEnd = Math.min(onSegment, totalM - onSegment);
     if (toEnd < GUIDE_PARKING.clearOfEndM) continue;
     const drives = (segment.driveways ?? []).filter((drive) => drive.side === side);
     if (drives.some((drive) => Math.abs(drive.along - onSegment) < drive.width / 2 + halfCar + 1))
@@ -212,9 +215,46 @@ function baysOf(
     const tail = { x: spot.x - dir.x * reach, z: spot.z - dir.z * reach };
     const nose = { x: spot.x + dir.x * reach, z: spot.z + dir.z * reach };
     if (!lineIsClear(solids, tail, nose, GUIDE_PARKING.carM.wide / 2)) continue;
-    spots.push({ ...spot, facing: Math.atan2(dir.x, dir.z), along });
+    spots.push({ ...spot, facing: Math.atan2(dir.x, dir.z), along, segmentM: onSegment, side });
   }
   return spots;
+}
+
+/** A length of kerb a car may be left at, bumper to bumper: every bay offered lies in one. */
+export interface BayStretch {
+  readonly segment: string;
+  readonly side: 'left' | 'right';
+  /** Metres along the segment, from its `from` end. */
+  readonly from: number;
+  readonly to: number;
+  /** The middle of a car stood at each end of it. */
+  readonly first: GuidePoint;
+  readonly last: GuidePoint;
+}
+
+/** The kerb the guide sends cars to, for whoever clears the snow from it. */
+export function bayStretches(net: DriveNet): readonly BayStretch[] {
+  const half = GUIDE_PARKING.carM.long / 2;
+  const out: BayStretch[] = [];
+  for (const lane of net.lanes) {
+    const bays = [...lane.bays].sort((a, b) => a.segmentM - b.segmentM);
+    let start = bays[0];
+    bays.forEach((bay, k) => {
+      const next = bays[k + 1];
+      if (start === undefined) return;
+      if (next !== undefined && next.segmentM - bay.segmentM < GUIDE_PARKING.stepM * 1.5) return;
+      out.push({
+        segment: lane.segment,
+        side: bay.side,
+        from: start.segmentM - half,
+        to: bay.segmentM + half,
+        first: { x: start.x, z: start.z },
+        last: { x: bay.x, z: bay.z },
+      });
+      start = next;
+    });
+  }
+  return out;
 }
 
 /** Every lane of a place a player may drive, and the junctions between them. */

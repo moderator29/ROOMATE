@@ -11,12 +11,13 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { GUIDE_COPY, MINI_MAP, type MiniMapMode } from '@roomate/content';
-import { nextStep, type CrossingSays, type GuideStep } from '@roomate/sim';
+import { nextStep, turnCall, type CrossingSays, type GuideStep } from '@roomate/sim';
 import { useGameStore } from '../game/store.ts';
 import { lightAt, paletteAt } from '../map/draw/colours.ts';
 import { useRouter } from '../state/router.ts';
 import { cameraView } from '../scene/cameraView.ts';
 import {
+  ArrowUp,
   CornerUpLeft,
   CornerUpRight,
   Flag,
@@ -32,7 +33,7 @@ import { useGround } from '../kit/index.ts';
 import { weatherToday } from '../world/weatherNow.ts';
 import { GUIDED_AREAS, guideArea } from './areas.ts';
 import { crossingAhead } from './crossingAhead.ts';
-import { useParkedVehicles, type ParkedVehicle } from './driveFeed.ts';
+import { driveNow, useParkedVehicles, type ParkedVehicle } from './driveFeed.ts';
 import { poseNow } from './guidePose.ts';
 import { guideNow, useGuide, type GuideStatus } from './guideStore.ts';
 import { paintMini, wayFrom } from './paintMini.ts';
@@ -96,10 +97,15 @@ const CROSSING_ICON: Readonly<Record<CrossingSays, IconComponent>> = {
  * arrow for the next turn, his paw for the place itself. A crossing has no
  * number: it is said at the kerb, and says cross or wait.
  */
-function said(status: GuideStatus, steps: readonly GuideStep[], note: string | null): Said | null {
+function said(
+  status: GuideStatus,
+  steps: readonly GuideStep[],
+  note: string | null,
+  driving: boolean,
+): Said | null {
   if (status === 'none') return null;
-  if (status === 'arrived') return { icon: Flag, far: GUIDE_COPY.here, words: note ?? '' };
-  if (status === 'parked') return { icon: SquareParking, far: GUIDE_COPY.here, words: note ?? '' };
+  if (status === 'arrived') return { icon: Flag, far: GUIDE_COPY.there, words: note ?? '' };
+  if (status === 'parked') return { icon: SquareParking, far: GUIDE_COPY.there, words: note ?? '' };
   if (status !== 'guiding') return { icon: Route, far: GUIDE_COPY.map, words: note ?? '' };
   const crossing = crossingAhead();
   if (crossing !== null) {
@@ -118,6 +124,20 @@ function said(status: GuideStatus, steps: readonly GuideStep[], note: string | n
   const last = next.step === turns[turns.length - 1];
   const inM = last && following !== null ? following.leftM : next.inM;
   const { far, words, aloud } = sayStep(next.step, inM);
+  if (driving) {
+    const { say } = next.step;
+    const call = turnCall(inM, driveNow().speedMps);
+    if (call === 'later') return { icon: ArrowUp, far, words: note ?? GUIDE_COPY.ahead };
+    if (call === 'here' && note === null) {
+      const { here } = GUIDE_COPY;
+      return {
+        icon: ICONS[say],
+        far: say === 'park' || say === 'back' ? here[say] : here.turn,
+        words,
+        aloud,
+      };
+    }
+  }
   return { icon: ICONS[next.step.say], far, words: note ?? words, aloud: note ?? aloud };
 }
 
@@ -288,9 +308,14 @@ function Map({
 
   /* The words change a few times a minute: four looks a second is plenty. */
   const [line, setLine] = useState<Said | null>(null);
+  const [outer, setOuter] = useState<'left' | 'right'>('right');
   useEffect(() => {
     const look = (): void => {
-      const next = said(status, steps, note);
+      const next = said(status, steps, note, mode === 'drive');
+      /* The slot changes sides with the stick: the map stays on the edge of the screen. */
+      const place = box.current?.getBoundingClientRect();
+      if (place !== undefined)
+        setOuter(place.left + place.width / 2 < window.innerWidth / 2 ? 'left' : 'right');
       setLine((was) =>
         was?.far === next?.far &&
         was?.words === next?.words &&
@@ -305,7 +330,7 @@ function Map({
     return () => {
       window.clearInterval(timer);
     };
-  }, [status, steps, note]);
+  }, [status, steps, note, mode]);
 
   const Icon = line?.icon;
   return (
@@ -315,6 +340,7 @@ function Map({
       type="button"
       className={styles.map}
       data-layout={layout}
+      data-outer={outer}
       data-status={status}
       data-testid={mode === 'drive' ? 'drive-map' : 'mini-map'}
       aria-label={

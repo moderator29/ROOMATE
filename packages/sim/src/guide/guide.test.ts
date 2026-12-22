@@ -14,11 +14,11 @@ import {
 import { secondsUntilWalk, signalAt } from '../road/signal.js';
 import { apartM, guideSolids, type GuideArea, type GuidePoint } from './area.js';
 import { driveRoute } from './drive.js';
-import { follow, nextStep, startFollowing } from './follow.js';
+import { follow, nextStep, startFollowing, turnCall } from './follow.js';
 import { squareAt } from './ground.js';
 import { crossingSays } from './crossing.js';
 import { driveNet } from './lanes.js';
-import { markerLook, shareOfView } from './marker.js';
+import { markerLook, markerSpot, shareOfView } from './marker.js';
 import { planTrip } from './trip.js';
 import { stepsOf } from './turns.js';
 import { footRoute, joinSquare, lineIsClear, nearestOpen, walkGuide } from './walk.js';
@@ -228,6 +228,26 @@ describe('following', () => {
     expect(follow(drive, held, past, GUIDE_FOLLOW.drive.offSeconds, true).status).toBe('left');
   });
 
+  test('a turn is said in time to act on it, at any speed', () => {
+    /* 5, 30 and 50 km/h, and faster than any street here allows. */
+    for (const speed of [1.4, 8.3, 13.9, 25]) {
+      const heard: string[] = [];
+      let soonAt = 0;
+      for (let left = 200; left >= 0; left -= 0.5) {
+        const call = turnCall(left, speed);
+        if (call !== heard.at(-1)) heard.push(call);
+        if (call === 'soon' && soonAt === 0) soonAt = left;
+      }
+      expect(heard).toEqual(['later', 'soon', 'here']);
+      expect(soonAt).toBeGreaterThanOrEqual(60);
+      expect(soonAt / speed).toBeGreaterThan(4.5);
+    }
+    expect(turnCall(100, 13.9)).toBe('soon');
+    expect(turnCall(100, 8.3)).toBe('later');
+    expect(turnCall(13, 8.3)).toBe('here');
+    expect(turnCall(13, 0)).toBe('soon');
+  });
+
   test('says the next step, not the one just done', () => {
     const steps = stepsOf(AREA, route, 'There');
     const first = must(steps[0]);
@@ -313,6 +333,23 @@ describe('the marker over the door', () => {
       }
     }
     expect(seen).toBeGreaterThan(1000);
+  });
+
+  test('waits at the edge on the door’s own side when the door is out of the picture', () => {
+    const { side, top, bottom } = GUIDE_MARKER.edge;
+    const spot = (right: number, up: number, ahead: number) =>
+      markerSpot({ right, up, ahead }, fov, 390 / 844);
+    expect(spot(0, 0.5, 20)).toMatchObject({ held: false, x: 0 });
+    expect(spot(-9, 0, 6)).toMatchObject({ held: true, x: -side });
+    expect(spot(9, 0, -6)).toMatchObject({ held: true, x: side });
+    /* Right overhead it comes down into view, and all the way round it never leaves the picture. */
+    expect(spot(0, 8, 2)).toMatchObject({ held: true, y: top });
+    for (let turn = 0; turn < 7; turn += 0.05) {
+      const { x, y } = spot(Math.sin(turn) * 9, 1, Math.cos(turn) * 9);
+      expect(Math.abs(x)).toBeLessThanOrEqual(side);
+      expect(y).toBeLessThanOrEqual(top);
+      expect(y).toBeGreaterThanOrEqual(bottom);
+    }
   });
 
   test('is gone by the time he is at the door', () => {

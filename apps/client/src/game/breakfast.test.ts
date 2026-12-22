@@ -3,7 +3,9 @@ import {
   afterBreakfast,
   BREAKFAST_FOOD,
   BREAKFAST_MISSION,
+  BREAKFAST_OPENS,
   breakfastTable,
+  CLOCK,
   CORNER_SHOP,
   FLAT_3B,
   HOME_UNIT,
@@ -23,6 +25,7 @@ let frame: ((at: number) => void) | null = null;
 const disk = new Map<string, string>();
 
 beforeEach(() => {
+  vi.stubEnv('VITE_BREAKFAST', 'on');
   disk.clear();
   nowMs = 1000;
   vi.stubGlobal('requestAnimationFrame', (run: (at: number) => void) => {
@@ -55,6 +58,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.unstubAllEnvs();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
@@ -99,6 +103,20 @@ async function open(playerId: CharacterId = 'boss') {
 
 const bought = (item: string = BREAKFAST_FOOD[0]) =>
   ({ type: 'bought', place: CORNER_SHOP, count: 1, item }) as const;
+
+describe('with the switch off', () => {
+  it('a newcomer has the afternoon he has always had', async () => {
+    vi.stubEnv('VITE_BREAKFAST', '');
+    expect(BREAKFAST_OPENS).toBe(false);
+    const flat = await open();
+    flat.start();
+    flat.run(1);
+    expect(flat.scene()).toBeNull();
+    expect(flat.active()).toBeNull();
+    expect(flat.phase()).toBeNull();
+    expect(Math.floor(flat.useGameStore.getState().clock.minuteOfDay / 60)).toBe(CLOCK.startHour);
+  });
+});
 
 describe('the first morning', () => {
   it.each(PLAYABLE_CHARACTER_IDS)('opens the flat of %s at eight, on the question', async (id) => {

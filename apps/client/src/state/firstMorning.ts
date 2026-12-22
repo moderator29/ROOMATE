@@ -18,8 +18,25 @@ import { useComedy } from './comedy.ts';
 import { readFlatSave } from './flatSave.ts';
 import { useStorySave } from './storySave.ts';
 
+/** Set on the device by the first morning's own spec, and heard only by a dev server. */
+const TRIED = 'roomate.try.breakfast';
+
+/**
+ * Whether it is on: for everybody (`BREAKFAST_OPENS`), in a build made with it
+ * on (`VITE_BREAKFAST=on`), or on a dev server for a page that asks. Nothing a
+ * player can type or open turns it on.
+ */
+function breakfastOn(): boolean {
+  if (BREAKFAST_OPENS || import.meta.env['VITE_BREAKFAST'] === 'on') return true;
+  return (
+    import.meta.env.DEV &&
+    typeof localStorage !== 'undefined' &&
+    localStorage.getItem(TRIED) === 'on'
+  );
+}
+
 export function breakfastWaits(): boolean {
-  if (!BREAKFAST_OPENS || inCompany()) return false;
+  if (!breakfastOn() || inCompany()) return false;
   const { story } = useStorySave.getState();
   const { day, minuteOfDay } = useGameStore.getState().clock;
   return (

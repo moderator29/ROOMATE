@@ -13,6 +13,11 @@ import { expect, test, type Page } from '@playwright/test';
 /* At one dot to a pixel: it is the morning that is checked here, not the drawing of it. */
 test.use({ storageState: { cookies: [], origins: [] }, deviceScaleFactor: 1 });
 
+/* `BREAKFAST_OPENS` is off: this page alone has it on (`state/firstMorning.ts`). */
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(`localStorage.setItem('roomate.try.breakfast', 'on')`);
+});
+
 const SCENE = '[data-testid="showcase-on"]';
 const ANSWERS = ['own-it', 'excuse', 'blame', 'amends'] as const;
 

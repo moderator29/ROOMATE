@@ -86,6 +86,7 @@ import {
   buildObstacles,
   addMess,
   caughtOut,
+  clearTheView,
   createAgents,
   cueExpression,
   reactionCues,
@@ -222,7 +223,7 @@ import { useNotices } from '../state/notices.ts';
 import { useNetStore } from '../net/store.ts';
 import { simHeldNow } from '../state/pause.ts';
 import { useTourCard } from '../state/tourCard.ts';
-import { roomInSight } from '../perf/worldLoad.ts';
+import { roomInSight, worldPending } from '../perf/worldLoad.ts';
 import { TOUR_START, stepTour, tourHolds, type Tour } from './tour.ts';
 import { useQuestsDone } from '../state/questsDone.ts';
 import { debugEnabled } from '../perf/stats.ts';
@@ -1579,6 +1580,8 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
   let tour: Tour = TOUR_START;
   /** Sim minutes of this visit that went by behind the loading door. */
   let unseenMinutes = 0;
+  /** The room has been made ready to be looked at, once, as its door is about to open. */
+  let shown = false;
   const soloShop: SoloShop = {
     buy: (buyableId) => useThings.getState().buy(buyableId, wholeMinute(state.clock)).ok,
     cook: (recipeId) => useLarder.getState().cookRecipe(recipeId, 'cooker', state.clock.day).ok,
@@ -1986,7 +1989,12 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     if (resume !== null && resume.count !== putDown) {
       putDown = resume.count;
       [state.x, state.z] = resume.at;
+      state.agents = clearTheView(state.agents, { x: state.x, z: state.z }, home.spawnPoints);
       arrival = { ...arriveAt(state.x, state.z), seconds: arrival.seconds };
+    }
+    if (!shown && !worldPending()) {
+      shown = true;
+      state.agents = clearTheView(state.agents, { x: state.x, z: state.z }, home.spawnPoints);
     }
     /* Behind the loading door the clock runs and he sees none of it: his own time has not begun. */
     const seen = roomInSight();

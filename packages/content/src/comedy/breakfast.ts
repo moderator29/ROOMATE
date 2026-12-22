@@ -26,7 +26,7 @@ import type { BitDef, BitRole, CallbackDef, ChoiceDef, ChoiceKind, RippleDef } f
 export const BREAKFAST_ASK_SECONDS = 60;
 
 /** Whether a new raccoon's first day opens on it. Off, the flat opens as it did before there was one. */
-export const BREAKFAST_OPENS: boolean = true;
+export const BREAKFAST_OPENS: boolean = false;
 
 /** The hour of it: what it is lit at, and when that day begins. */
 export const BREAKFAST_HOUR = 8;

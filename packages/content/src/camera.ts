@@ -923,3 +923,16 @@ export const CAMERA_ARRIVAL = {
    */
   longestFrameMs: 100,
 } as const;
+
+/**
+ * What has to be clear between the player and the lens when a room is first
+ * shown (`packages/sim/src/ai/clearView.ts`): the length of the indoor arm,
+ * at its longest.
+ */
+export const FIRST_LOOK = {
+  reachMetres: 6.2,
+  /** To either side of that line: a body's width and his own. */
+  sideMetres: 0.95,
+  /** Between two of them, wherever they are put instead. */
+  apartMetres: 0.9,
+} as const;

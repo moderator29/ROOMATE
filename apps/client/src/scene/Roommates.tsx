@@ -20,6 +20,7 @@ import { followStep } from './drawnFollow.ts';
 import { useGameStore } from '../game/store.ts';
 import { FLAT_CAST } from './acting/castActing.ts';
 import { nowSeconds } from './face/lipFlap.ts';
+import { roomInSight } from '../perf/worldLoad.ts';
 import { useArriveLate } from '../perf/arriveLate.ts';
 
 function Roommate({
@@ -53,7 +54,8 @@ function Roommate({
      * the eased body is still a hand's breadth short, and reading the sim
      * there put an idle clip on a raccoon who was still sliding.
      */
-    const drawn = followStep(here, agent, delta);
+    /* Behind a door that is still shut he is wherever he has been put: nobody sees him get there. */
+    const drawn = roomInSight() ? followStep(here, agent, delta) : { ...agent, speed: 0 };
     here.x = drawn.x;
     here.z = drawn.z;
     here.facing = drawn.facing;

@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { spreadOf, stallsIn, summariseProfile, type CpuProfile } from './frameProfile.ts';
+import {
+  spreadOf,
+  stallsIn,
+  summariseProfile,
+  workBetween,
+  type CpuProfile,
+} from './frameProfile.ts';
 
 const node = (id: number, functionName: string, children: readonly number[] = []) => ({
   id,
@@ -78,5 +84,12 @@ describe('stallsIn', () => {
 
   it('counts short work as no stall', () => {
     expect(stallsIn(profile, 100)).toEqual([]);
+  });
+
+  it('says what one frame was spent in, and leaves out the frames either side', () => {
+    expect(workBetween(profile, 20, 90)).toEqual([
+      { where: 'a.js:1 parse', totalMs: 60, selfMs: 60 },
+      { where: 'a.js:1 load', totalMs: 60, selfMs: 0 },
+    ]);
   });
 });

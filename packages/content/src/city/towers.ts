@@ -522,6 +522,12 @@ export const TOWER_SHADOW = {
   /** The sun's height (sine of its elevation) where the shadow starts and is full. */
   lowSun: 0.03,
   fullSun: 0.14,
+  /** Hours of the game between two pictures: ten minutes, about a minute of play. */
+  stepHours: 1 / 6,
+  /** Boxes whose shadows are painted in one frame. */
+  perFrame: 90,
+  /** Seconds over which a new picture takes over from the old one. */
+  blendSeconds: 3,
 } as const;
 
 /**

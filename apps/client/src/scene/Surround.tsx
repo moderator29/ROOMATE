@@ -25,6 +25,13 @@ import { ViewHorizon } from './outside/ViewHorizon.tsx';
 /** The town's lit windows, as `surround.ts` paints them. */
 const TOWN_GLOW = '#ffd29a';
 
+/**
+ * Views that have a baked still for each light of the day
+ * (`public/assets/backdrops/view-<view>-<phase>.webp`): our own lane,
+ * photographed from the home's storey.
+ */
+const BAKED_VIEWS: ReadonlySet<string> = new Set(['duplex-row']);
+
 /** The plan an interior covers: every room, whichever are being drawn. */
 export function planBounds(interior: InteriorDef): PlanBounds {
   return {
@@ -65,6 +72,11 @@ export function Surround({
         glow={windowViewFor(setting.view)?.glow ?? TOWN_GLOW}
         high={setting.storey >= VIEW_LIFE.highStorey}
         bounds={planBounds(interior)}
+        baked={
+          setting.view !== undefined && BAKED_VIEWS.has(setting.view)
+            ? `/assets/backdrops/view-${setting.view}-${phase}.webp`
+            : undefined
+        }
       />
     </>
   );

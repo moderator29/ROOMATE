@@ -41,7 +41,9 @@ Founder: `docs/refs/chat-prompts/2026-12-22-living-universe-transformation.md`. 
 - [x] Prop builder: turned, bent and eased shapes; a triangle ceiling for the flat
 - [x] Flat 3B close-range props rebuilt: coat stand, stools, pouf, WC, basin, desk, mug, bottle
 - [x] TV shows the game's own footage
-- [ ] Flat 3B: the view from every window (baked panorama, per time of day)
+- [x] Flat 3B: the horizon outside the windows is a baked still of our own lane, four lights of the day (not yet proved at the play camera)
+- [ ] Flat 3B: the near layer under the windows (the street three storeys down, in place of the slab and boxes)
+- [ ] Flat 3B: wall art from the game's own places in place of the print models
 - [ ] Flat 3B: slippers, baskets, laptop, books, bin bag, fan, air conditioners, curtains, pinboards; candle, alarm clock and dumbbell as themselves
 - [ ] Flat 3B: small props wait for the modelled piece under them
 - [ ] Doors: panelled leaf, frame, lever (after `bodies` merges `AutoDoors.tsx`)

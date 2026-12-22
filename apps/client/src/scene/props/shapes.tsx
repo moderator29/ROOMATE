@@ -324,9 +324,9 @@ export function geometryFor(shape: PartShape): BufferGeometry {
     case 'cylinder':
       return new CylinderGeometry(shape.top, shape.bottom, shape.height, shape.sides ?? SIDES);
     case 'cone':
-      return new ConeGeometry(shape.radius, shape.height, 10);
+      return new ConeGeometry(shape.radius, shape.height, 5);
     case 'ball':
-      return new SphereGeometry(shape.radius, 12, 8);
+      return new SphereGeometry(shape.radius, 8, 6);
     case 'lathe':
       return new LatheGeometry(
         shape.profile.map(([radius, y]) => new Vector2(radius, y)),

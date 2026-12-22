@@ -51,10 +51,14 @@ const block = ({ low, high }: Span): GoodsSolid => ({
 });
 
 /** The furthest and nearest the surface comes to the upright, all the way round, at one height. */
-function ringAt(points: readonly Vector3[], y: number): { most: number; least: number } {
+function ringAt(
+  points: readonly Vector3[],
+  y: number,
+  band = STEP,
+): { most: number; least: number } {
   const round = Array.from({ length: 12 }, () => 0);
   for (const p of points) {
-    if (Math.abs(p.y - y) > STEP) continue;
+    if (Math.abs(p.y - y) > band) continue;
     const at = Math.floor(((Math.atan2(p.x, p.z) + Math.PI) / (Math.PI * 2)) * 11.999);
     round[at] = Math.max(round[at] ?? 0, Math.hypot(p.x, p.z));
   }
@@ -117,10 +121,10 @@ export function heldGoods(id: GoodsId): GoodsHeld {
         return ring.least >= ring.most * ROUND;
       });
     if (isRound) {
-      const steps = Math.max(2, Math.round(height / 0.01));
+      const steps = Math.max(2, Math.round(height / 0.006));
       const profile = Array.from({ length: steps + 1 }, (_, i): [number, number] => {
-        const up = Math.min(height - STEP, Math.max(STEP, (i * height) / steps));
-        return [(i * height) / steps, ringAt(all, up).most];
+        const up = (i * height) / steps;
+        return [up, ringAt(all, up, height / steps / 2 + 0.0005).most];
       });
       return {
         take: { by: 'wrapped', at: point(0, y, 0), radius: mm(most), height: mm(y) },

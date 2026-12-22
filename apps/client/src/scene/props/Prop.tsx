@@ -11,7 +11,7 @@
  *     scene.getObjectByName('fridge')?.getObjectByName('door')
  */
 
-import { useEffect, useMemo } from 'react';
+import { Suspense, useEffect, useMemo } from 'react';
 import { Matrix4 } from 'three';
 import { ModelBoundary } from '../ModelBoundary.tsx';
 
@@ -20,6 +20,7 @@ import {
   DEVICE_OF_KIND,
   arrivesLate,
   furnitureModelFor,
+  isGoodsKind,
   LATE_DRESSING,
   PALETTE,
   swapColour,
@@ -40,6 +41,8 @@ import {
 } from './shapes.tsx';
 import { cutDepthMaterial, materialFor, paintedMaterialFor } from './materials.ts';
 import { BUILDERS } from './registry.ts';
+import { LateGoods } from './lateGoods.ts';
+import type { GoodsObject } from './goods/ShopGoods.tsx';
 import { FurnitureModelView } from './FurnitureModel.tsx';
 import { useDressingHere } from '../../perf/arriveLate.ts';
 import { stillCaster } from '../../render/stillCasters.ts';
@@ -178,15 +181,24 @@ export function Scenery({
     [walls, swap],
   );
   useEffect(() => () => wallMeshes.forEach((m) => m.geometry.dispose()), [wallMeshes]);
+  const goods = useMemo(
+    () => objects.filter((object): object is GoodsObject => isGoodsKind(object.kind)),
+    [objects],
+  );
   const { merged, moving, modelled } = useMemo(() => {
     const placed: PlacedPart[] = structure.map((p) => ({ ...p, part: swapped(p.part, swap) }));
     const byObject = new Map<string, MovingObject>();
     const real: { readonly object: InteriorObjectDef; readonly model: FurnitureModel }[] = [];
 
     for (const object of objects) {
-      const build = BUILDERS[object.kind];
       const world = objectMatrix(object);
       const shadow = contactShadow(object);
+      if (isGoodsKind(object.kind)) {
+        /* The shop's goods come with the shop (`LateGoods`); the shade under a bay is here already. */
+        if (shadow !== null) placed.push(...placeParts([swapped(shadow, swap)], world));
+        continue;
+      }
+      const build = BUILDERS[object.kind];
       // Only a prop a player can act on keeps its moving parts out of the
       // merge. A bedside lamp nobody can switch on is a mesh like any other.
       const animatable =
@@ -275,6 +287,11 @@ export function Scenery({
             <FurnitureModelView object={object} model={model} />
           </ModelBoundary>
         ))}
+      {goods.length > 0 && (
+        <Suspense fallback={null}>
+          <LateGoods objects={goods} swap={swap} still={still} />
+        </Suspense>
+      )}
       <LateDressing modelled={modelled.filter(({ object }) => arrivesLate(object))} />
       {moving.map((object) => (
         <group

@@ -7,13 +7,13 @@
  * tint the paper its own colour and one label serves every colourway.
  */
 
+import { SHEET_SIDE } from '../goodsPaper.ts';
 import {
   bubbles,
   carton,
   drop,
   flame,
   product,
-  SHEET_SIDE,
   SHEET_UNIT,
   spark,
   type Spec,

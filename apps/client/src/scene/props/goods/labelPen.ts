@@ -185,6 +185,5 @@ export const solid =
     words(g, second, w / 2, h * (0.67 + top * 0.8), h * 0.32, PAPER, w * 0.88);
   };
 
-/** Pixels on each side of the sheet, and of one unit of it. */
-export const SHEET_SIDE = 2048;
+/** Pixels on each side of one unit of the sheet (`goodsPaper.ts`). */
 export const SHEET_UNIT = 64;

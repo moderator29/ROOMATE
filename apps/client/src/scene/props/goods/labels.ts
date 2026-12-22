@@ -6,19 +6,11 @@
  * is built, never on the way into the game.
  */
 
-import { type BufferGeometry, CanvasTexture, SRGBColorSpace } from 'three';
+import type { BufferGeometry } from 'three';
 import { buyable, formatCoins } from '@roomate/content';
+import { goodsPaper, SHEET_SIDE } from '../goodsPaper.ts';
 import { ART, type LabelId, TICKET_ROWS } from './labelArt.ts';
-import {
-  type Draw,
-  INK,
-  PAPER,
-  type Pen,
-  SHEET_SIDE,
-  SHEET_UNIT,
-  wash,
-  words,
-} from './labelPen.ts';
+import { type Draw, INK, PAPER, SHEET_UNIT, wash, words } from './labelPen.ts';
 
 /** Kept clear round a label, so the next one never bleeds in at a distance. */
 const GUTTER = 3;
@@ -30,13 +22,13 @@ interface Cell {
   readonly draw: Draw;
 }
 
-let pen: Pen | null = null;
-let texture: CanvasTexture | null = null;
 const wanted = new Map<string, Cell>();
 let faced = false;
 
 function paint({ at, size, draw }: Cell): void {
-  if (pen === null) return;
+  const paper = goodsPaper();
+  if (paper === null || paper.pen === null) return;
+  const { pen, texture } = paper;
   const [w, h] = [size[0] * SHEET_UNIT - GUTTER * 2, size[1] * SHEET_UNIT - GUTTER * 2];
   pen.save();
   pen.translate(at[0] * SHEET_UNIT + GUTTER, at[1] * SHEET_UNIT + GUTTER);
@@ -45,25 +37,7 @@ function paint({ at, size, draw }: Cell): void {
   pen.clip();
   draw(pen, w, h);
   pen.restore();
-  if (texture !== null) texture.needsUpdate = true;
-}
-
-/** The sheet itself, for the one material that prints from it. */
-export function goodsSheet(): CanvasTexture | null {
-  if (texture !== null || typeof document === 'undefined') return texture;
-  const page = document.createElement('canvas');
-  page.width = SHEET_SIDE;
-  page.height = SHEET_SIDE;
-  pen = page.getContext('2d', { willReadFrequently: true });
-  if (pen !== null) {
-    /* Unpainted paper is white, so a label seen before its ink is plain, not black. */
-    pen.fillStyle = '#ffffff';
-    pen.fillRect(0, 0, SHEET_SIDE, SHEET_SIDE);
-  }
-  texture = new CanvasTexture(page);
-  texture.colorSpace = SRGBColorSpace;
-  texture.anisotropy = 4;
-  return texture;
+  texture.needsUpdate = true;
 }
 
 /** Fits a shape's own 0 to 1 onto a corner of the sheet, and has it painted. */
@@ -80,7 +54,7 @@ function printed(key: string, cell: Cell, shape: BufferGeometry): BufferGeometry
       1 - (y + edge + (1 - uv.getY(i)) * (h - edge * 2)),
     );
   }
-  if (goodsSheet() !== null && !wanted.has(key)) {
+  if (goodsPaper() !== null && !wanted.has(key)) {
     wanted.set(key, cell);
     paint(cell);
     if (!faced) {

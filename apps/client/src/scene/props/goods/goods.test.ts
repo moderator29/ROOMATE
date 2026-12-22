@@ -30,7 +30,8 @@ import { GOODS_BAY_BUILDERS } from './bays.ts';
 import { heldGoods, nearestPiece, PAW_REACH, PINCH_REACH } from './held.ts';
 import { GOODS_BUILDERS, GOODS_MAKERS, goodsPieces } from './index.ts';
 import { ART, TICKET_ROWS, type LabelId } from './labelArt.ts';
-import { SHEET_SIDE, SHEET_UNIT } from './labelPen.ts';
+import { SHEET_SIDE } from '../goodsPaper.ts';
+import { SHEET_UNIT } from './labelPen.ts';
 import { TICKETS } from './labels.ts';
 import { measureGoods } from './measure.ts';
 import { bayParts, joinedBays, stockParts } from './shelf.ts';
@@ -163,7 +164,8 @@ function outside(solid: GoodsSolid, p: Vector3): number {
     );
   }
   const { profile } = solid;
-  let r = 0;
+  /* Heights are written to the millimetre: the very top may stand a hair over the last. */
+  let r = profile[profile.length - 1]?.[1] ?? 0;
   profile.forEach(([y1, r1], i) => {
     const [y0, r0] = profile[i - 1] ?? [y1, r1];
     if (p.y >= y0 && p.y <= y1)

@@ -9,7 +9,7 @@ import {
   WALL_TRIM,
   type ObjectDef,
 } from '@roomate/content';
-import { BUILDERS } from './registry.ts';
+import { EVERY_BUILDER as BUILDERS } from './everyBuilder.testkit.ts';
 import { CANVAS_COUNT, canvasIndexFor } from './kinds/walls.ts';
 
 const build = (id: string) => {

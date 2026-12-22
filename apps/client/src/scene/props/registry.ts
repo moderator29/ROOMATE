@@ -7,7 +7,7 @@
  * thing in `packages/content` moves the art and the collision together.
  */
 
-import type { InteriorObjectDef, ObjectKind } from '@roomate/content';
+import type { GoodsObjectKind, InteriorObjectDef, ObjectKind } from '@roomate/content';
 import type { Part } from './shapes.tsx';
 import * as kitchen from './kinds/kitchen.ts';
 import * as living from './kinds/living.ts';
@@ -30,8 +30,6 @@ import * as kit from './kinds/kit.ts';
 import * as modern from './kinds/modern.ts';
 import * as market from './kinds/market.ts';
 import { FOOD_BUILDERS } from './food/index.ts';
-import { GOODS_BAY_BUILDERS } from './goods/bays.ts';
-import { GOODS_BUILDERS } from './goods/index.ts';
 
 export type PropBuilder = (object: InteriorObjectDef) => Part[];
 
@@ -41,10 +39,15 @@ const withLook =
   (object) =>
     object.look === undefined ? house(object) : kit(object);
 
-export const BUILDERS: Record<ObjectKind, PropBuilder> = {
+/**
+ * Every kind but the shop's goods: three hundred makers nobody needs before
+ * they walk into a shop, so `ShopGoods.tsx` draws those and is fetched with
+ * the place (`tools/guards/goodsLoadLate.test.ts` keeps it so).
+ */
+export type BuiltKind = Exclude<ObjectKind, GoodsObjectKind>;
+
+export const BUILDERS: Record<BuiltKind, PropBuilder> = {
   ...FOOD_BUILDERS,
-  ...GOODS_BUILDERS,
-  ...GOODS_BAY_BUILDERS,
 
   fridge: withLook(kitchen.fridge, modern.fridge),
   cooker: withLook(kitchen.cooker, modern.cooker),

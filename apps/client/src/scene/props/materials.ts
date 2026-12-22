@@ -29,7 +29,7 @@ import {
 import { CUTAWAY, IDLE, LIGHT_POOL, PROP_SURFACES } from '@roomate/content';
 import type { Surface } from './shapes.tsx';
 import { labelSheet } from './food/labels.ts';
-import { goodsSheet } from './goods/labels.ts';
+import { goodsPaper } from './goodsPaper.ts';
 import { fadeNearCamera } from '../camera/wallFade.ts';
 
 /** Shared clock for every shader that moves. `SceneLife` advances it. */
@@ -365,7 +365,7 @@ export function paintedMaterialFor(surface: Surface, opacity: number, wall = fal
   } else if (surface === 'print' || surface === 'goods-print') {
     /* The same lit paper for both sheets, so the second costs no new program. */
     const printed = light(UNPAINTED, false, true);
-    printed.map = surface === 'print' ? labelSheet() : goodsSheet();
+    printed.map = surface === 'print' ? labelSheet() : (goodsPaper()?.texture ?? null);
     material = printed;
   } else if (surface === 'plaster' || surface === 'oak-slats') {
     material = textured(surface);

@@ -1,4 +1,4 @@
-import type { ObjectKind } from '@roomate/content';
+import type { BuiltKind } from '../../scene/props/registry.ts';
 
 /** One food or thing placed in a still: on the floor, or held by a raccoon. */
 export interface StillFood {
@@ -6,7 +6,7 @@ export interface StillFood {
   readonly id: string;
   /** Any of the game's own things in place of a food: a suitcase, a crate stack. */
   readonly prop?: {
-    readonly kind: ObjectKind;
+    readonly kind: BuiltKind;
     readonly width: number;
     readonly depth: number;
     readonly height: number;

@@ -55,7 +55,8 @@ import '../../styles/fonts.css';
 import { createRoomEnvironment } from '../../scene/lighting/roomEnvironment.ts';
 import { goodsParts } from '../../scene/props/goods/index.ts';
 import { ART, type LabelId } from '../../scene/props/goods/labelArt.ts';
-import { goodsSheet, labelled } from '../../scene/props/goods/labels.ts';
+import { labelled } from '../../scene/props/goods/labels.ts';
+import { goodsPaper } from '../../scene/props/goodsPaper.ts';
 import { bayParts, stockParts } from '../../scene/props/goods/shelf.ts';
 import { paintedMaterialFor, setPropEnvironment } from '../../scene/props/materials.ts';
 import { BUILDERS } from '../../scene/props/registry.ts';
@@ -236,7 +237,7 @@ function sheetView(): void {
 /** Every label inked, and the sheet itself laid over the page. */
 function atlasView(): void {
   for (const id of Object.keys(ART) as LabelId[]) labelled(id, new PlaneGeometry(1, 1));
-  const page = goodsSheet()?.image;
+  const page = goodsPaper()?.texture.image;
   if (page === undefined) return;
   page.style.cssText = 'position:fixed;inset:0;width:100vmin;height:100vmin;';
   document.body.appendChild(page);

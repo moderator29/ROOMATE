@@ -227,7 +227,7 @@ export function LandlordFile(): React.JSX.Element {
               ) : null}
             </div>
             {page === undefined ? null : (
-              <span className={styles.stamp} aria-hidden="true">
+              <span className={styles.stamp} data-stamp="" aria-hidden="true">
                 {page.stamp}
               </span>
             )}

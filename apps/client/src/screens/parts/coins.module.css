@@ -10,7 +10,7 @@
 }
 
 .mark {
-  display: block;
+  display: inline-flex;
   flex: none;
 }
 
@@ -19,17 +19,23 @@
 }
 
 .hero {
+  --rm-coin: 34px;
+
   font-size: var(--t-display);
   line-height: var(--lh-heading);
   gap: var(--s-2);
 }
 
 .row {
+  --rm-coin: 20px;
+
   font-size: var(--t-heading);
   line-height: var(--lh-heading);
 }
 
 .small {
+  --rm-coin: 16px;
+
   font-size: var(--t-small);
   line-height: var(--lh-body);
   font-family: var(--font-text);

@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { SEASON } from '@roomate/content';
-import { MAP_DAY, MAP_WINTER_DAY, lightAt, paletteAt, awakeAt, roomsLit } from './colours.ts';
+import { SEASON, clockLabel } from '@roomate/content';
+import { groundAt } from '../../kit/useGround.ts';
+import {
+  MAP_DAY,
+  MAP_WINTER_DAY,
+  lightAt,
+  paletteAt,
+  awakeAt,
+  isDark,
+  roomsLit,
+} from './colours.ts';
 
 describe('the map and the season', () => {
   it('is in the season the street outside is in, without being told', () => {
@@ -15,6 +24,30 @@ describe('the map and the season', () => {
     expect(winter.tokens.land).toBe(MAP_WINTER_DAY.land);
     expect(summer.tokens.land).toBe(MAP_DAY.land);
     expect(summer.snowy).toBe(false);
+  });
+});
+
+describe('the map and the light of the street', () => {
+  it('turns its words with the lamps of the street and the sheet under them, to the minute', () => {
+    for (let minute = 0; minute < 1440; minute += 5) {
+      const light = lightAt(minute, 'bright');
+      expect(isDark(light), clockLabel(minute)).toBe(groundAt(minute) === 'ink');
+    }
+  });
+
+  it('never writes white on daylight or ink on the dark', () => {
+    for (const season of ['winter', 'summer'] as const)
+      for (let minute = 0; minute < 1440; minute += 5) {
+        const light = lightAt(minute, 'bright', season);
+        if (isDark(light)) expect(light.dark, clockLabel(minute)).toBeGreaterThan(0.45);
+        else expect(light.dark, clockLabel(minute)).toBeLessThan(0.7);
+      }
+  });
+
+  it('is a winter evening early, and leaves the day alone', () => {
+    expect(lightAt(17 * 60, 'bright', 'winter').lamps).toBe(true);
+    expect(lightAt(17 * 60, 'bright', 'summer').lamps).toBe(false);
+    for (const hour of [8, 11, 14, 15]) expect(lightAt(hour * 60, 'bright').dark).toBe(0);
   });
 });
 

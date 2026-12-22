@@ -36,6 +36,7 @@ import {
   type CharacterBuild,
   type Outfit,
   type PersonalityId,
+  refiled,
   type WearSlot,
 } from '@roomate/content';
 import {
@@ -220,6 +221,7 @@ export type PlayerStats = z.infer<typeof statsSchema>;
  */
 const outfitSchema: z.ZodType<Outfit> = z
   .partialRecord(z.enum(WEAR_SLOTS as [WearSlot, ...WearSlot[]]), z.string())
+  .transform(refiled)
   .catch({});
 
 const welcomeSchema = z

@@ -573,6 +573,7 @@ for (const { width, height } of [
   test(`the file: a page for each, one for you, at ${String(width)}x${String(height)}`, async ({
     page,
   }) => {
+    test.setTimeout(60_000);
     await page.setViewportSize({ width, height });
     await page.goto('/');
     const scene = page.locator('#s-characters');
@@ -584,6 +585,9 @@ for (const { width, height } of [
     await expect(sheet).toContainText('The Freeloader');
     /* Somebody to be, picked and kept. */
     await page.getByTestId('site-character-move-in').click();
+    await expect(page.getByTestId('account-scrim')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('account-scrim')).toBeHidden();
     await expect(page.getByTestId('site-character-move-in')).toContainText('This is you now');
 
     /* A page goes with a pull, and comes back with an arrow. */
@@ -599,10 +603,51 @@ for (const { width, height } of [
     await expect(sheet).toContainText('The Freeloader');
     await expect(sheet).toContainText('This is you now');
 
+    /* On every page the stamp lands clear of every word. */
     const next = page.getByTestId('site-file-next');
-    while (await next.isEnabled()) await next.click();
+    while (await next.isEnabled()) {
+      await page.waitForTimeout(1_000);
+      const covered = await sheet.evaluate((node) => {
+        const stamp = node.querySelector('[data-stamp]')?.getBoundingClientRect();
+        if (stamp === undefined) return ['no stamp'];
+        const words = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+        const under: string[] = [];
+        for (let one = words.nextNode(); one !== null; one = words.nextNode()) {
+          if (one.parentElement?.hasAttribute('data-stamp') === true) continue;
+          const range = document.createRange();
+          range.selectNodeContents(one);
+          for (const box of range.getClientRects())
+            if (
+              box.right > stamp.left &&
+              box.left < stamp.right &&
+              box.bottom > stamp.top + 2 &&
+              box.top < stamp.bottom - 2
+            )
+              under.push(one.textContent ?? '');
+        }
+        return under;
+      });
+      expect(covered).toEqual([]);
+      await next.click();
+    }
     await expect(sheet).toContainText('Nobody yet');
     await expect(sheet).toContainText('I leave the hall light on.');
     await expect(page.getByTestId('site-file-name')).toBeVisible();
   });
 }
+
+test('nothing of the shop run is fetched until it is near', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const asked: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().includes('/media/landing/race/')) asked.push(request.url());
+  });
+  await page.goto('/');
+  await page.locator('#s-final').waitFor({ state: 'attached' });
+  await page.waitForTimeout(1_500);
+  expect(asked).toEqual([]);
+  await page.locator('#s-race').evaluate((node) => {
+    node.scrollIntoView({ behavior: 'instant', block: 'start' });
+  });
+  await expect.poll(() => asked.length).toBeGreaterThan(5);
+});

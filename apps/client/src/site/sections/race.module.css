@@ -89,7 +89,12 @@
   position: relative;
   flex: 1;
   min-height: 0;
-  background: url('/media/landing/race/still-wide.webp') 50% 100% / cover;
+  background: 50% 100% / cover no-repeat;
+}
+
+/* Asked for one screen before it is reached, not with the page. */
+.near {
+  background-image: url('/media/landing/race/still-wide.webp');
 }
 
 .canvas {
@@ -186,7 +191,7 @@
     font-size: 1.625rem;
   }
 
-  .street {
+  .near {
     background-image: url('/media/landing/race/still-tall.webp');
   }
 

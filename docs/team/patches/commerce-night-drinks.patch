@@ -1,0 +1,173 @@
+diff --git a/apps/client/src/world/nightlife/tickets/DoorSheet.tsx b/apps/client/src/world/nightlife/tickets/DoorSheet.tsx
+index c8a6bae4b..cfd79e5da 100644
+--- a/apps/client/src/world/nightlife/tickets/DoorSheet.tsx
++++ b/apps/client/src/world/nightlife/tickets/DoorSheet.tsx
+@@ -158,7 +158,7 @@ export function DoorSheet({
+               data-testid={bar.kind === 'served' ? 'bar-served' : 'bar-refused'}
+             >
+               {bar.kind === 'served'
+-                ? nightCopy('bar.inHand', { name: bar.name, left: formatCoins(bar.leftMinor) })
++                ? `${nightCopy('bar.inHand', { name: bar.name, left: formatCoins(bar.leftMinor) })}${bar.felt === undefined ? '' : ` ${bar.felt}`}`
+                 : bar.reason}
+             </p>
+           )}
+diff --git a/apps/client/src/world/nightlife/tickets/nightOutStore.ts b/apps/client/src/world/nightlife/tickets/nightOutStore.ts
+index cc22e687a..9aa87cf9c 100644
+--- a/apps/client/src/world/nightlife/tickets/nightOutStore.ts
++++ b/apps/client/src/world/nightlife/tickets/nightOutStore.ts
+@@ -52,6 +52,8 @@ export type BarAnswer =
+       readonly name: string;
+       readonly paidMinor: number;
+       readonly leftMinor: number;
++      /** What it did to him, in the menu's own words. */
++      readonly felt?: string | undefined;
+     }
+   | { readonly kind: 'refused'; readonly reason: string; readonly shortByMinor: number };
+ 
+@@ -172,6 +174,7 @@ export const useNightOut = create<NightOutStore>((set, get) => ({
+           name: result.line.name,
+           paidMinor: result.line.priceMinor,
+           leftMinor: result.wallet.balanceMinor,
++          felt: result.line.felt,
+         },
+       },
+     });
+@@ -211,6 +214,7 @@ export const useNightOut = create<NightOutStore>((set, get) => ({
+           name: nightMenuLine(message.lineId)?.line.name ?? '',
+           paidMinor: message.paidMinor,
+           leftMinor: message.leftMinor,
++          felt: nightMenuLine(message.lineId)?.line.felt,
+         },
+       },
+     });
+diff --git a/packages/content/src/nightlife/types.ts b/packages/content/src/nightlife/types.ts
+index d7111c486..33e5900cc 100644
+--- a/packages/content/src/nightlife/types.ts
++++ b/packages/content/src/nightlife/types.ts
+@@ -139,7 +139,13 @@ export interface NightMenuLine {
+   /** For a combo: the line ids it holds. It is always cheaper than those. */
+   readonly contains?: readonly string[];
+   /** Needs it touches when finished, as the larder's food does. */
+-  readonly restores?: { readonly hunger?: number; readonly energy?: number };
++  readonly restores?: {
++    readonly hunger?: number;
++    readonly energy?: number;
++    readonly sanity?: number;
++  };
++  /** What it does to him, said once when it is served. Twelve words or fewer. */
++  readonly felt?: string;
+ }
+ 
+ export interface NightStaffRole {
+diff --git a/packages/content/src/nightlife/venues.ts b/packages/content/src/nightlife/venues.ts
+index 29bc75368..d73602bb8 100644
+--- a/packages/content/src/nightlife/venues.ts
++++ b/packages/content/src/nightlife/venues.ts
+@@ -26,7 +26,7 @@ function line(
+   kind: NightMenuLine['kind'],
+   price: number,
+   text: string,
+-  extra: Pick<NightMenuLine, 'contains' | 'restores'> = {},
++  extra: Pick<NightMenuLine, 'contains' | 'restores' | 'felt'> = {},
+ ): NightMenuLine {
+   return {
+     id: `${venue}-${slug}`,
+@@ -38,6 +38,7 @@ function line(
+       ? {}
+       : { contains: extra.contains.map((part) => `${venue}-${part}`) }),
+     ...(extra.restores === undefined ? {} : { restores: extra.restores }),
++    ...(extra.felt === undefined ? {} : { felt: extra.felt }),
+   };
+ }
+ 
+@@ -92,9 +93,18 @@ export const NIGHT_VENUES: readonly NightVenue[] = [
+     entry: { doorMinor: coins(40), groupCap: 6, dress: 'no-sleepwear', refuseWobbly: true },
+     music: 'House and disco; bass music on the late headline night.',
+     menu: [
+-      line(DEEP_END, 'cooler', 'Neon cooler', 'drink', 18, 'Glows a bit. Nobody asks why.'),
+-      line(DEEP_END, 'house-pour', 'House pour', 'drink', 14, 'Whatever is on tap tonight.'),
+-      line(DEEP_END, 'water', 'Bottle of water', 'soft', 5, 'The smartest order of the night.'),
++      line(DEEP_END, 'cooler', 'Neon cooler', 'drink', 18, 'Glows a bit. Nobody asks why.', {
++        restores: { sanity: 3, energy: -2 },
++        felt: 'He glows a bit too. It wears off.',
++      }),
++      line(DEEP_END, 'house-pour', 'House pour', 'drink', 14, 'Whatever is on tap tonight.', {
++        restores: { sanity: 2, energy: -3 },
++        felt: 'He nods at the DJ. The DJ does not nod.',
++      }),
++      line(DEEP_END, 'water', 'Bottle of water', 'soft', 5, 'The smartest order of the night.', {
++        restores: { energy: 6, sanity: 1 },
++        felt: 'Smug for an hour. Earned.',
++      }),
+     ],
+     staff: [
+       { id: 'door', title: 'Door host', count: 2, duty: 'Checks the list, the card and the mood.' },
+@@ -175,7 +185,15 @@ export const NIGHT_VENUES: readonly NightVenue[] = [
+     },
+     music: 'Downtempo and soul, low enough to talk over.',
+     menu: [
+-      line(THIN_AIR, 'spritz', 'Sunset spritz', 'drink', 22, 'Orange, bitter, tastes like a view.'),
++      line(
++        THIN_AIR,
++        'spritz',
++        'Sunset spritz',
++        'drink',
++        22,
++        'Orange, bitter, tastes like a view.',
++        { restores: { sanity: 3, energy: -2 }, felt: 'He says the word view four times.' },
++      ),
+       line(
+         THIN_AIR,
+         'lemonade',
+@@ -183,6 +201,7 @@ export const NIGHT_VENUES: readonly NightVenue[] = [
+         'soft',
+         12,
+         'Pressed lemons, mint, no altitude sickness.',
++        { restores: { energy: 5, sanity: 2 }, felt: 'So fresh he forgives a neighbour.' },
+       ),
+       line(
+         THIN_AIR,
+@@ -300,8 +319,12 @@ export const NIGHT_VENUES: readonly NightVenue[] = [
+         'drink',
+         12,
+         'Cold, cheap, sticky floor included.',
++        { restores: { sanity: 2, energy: -3 }, felt: 'He claps on one and three.' },
+       ),
+-      line(LOUD_NEIGHBOURS, 'cola', 'Cola', 'soft', 6, 'In a plastic cup. Gig rules.'),
++      line(LOUD_NEIGHBOURS, 'cola', 'Cola', 'soft', 6, 'In a plastic cup. Gig rules.', {
++        restores: { energy: 6 },
++        felt: 'He now knows every word. Wrongly.',
++      }),
+       line(
+         LOUD_NEIGHBOURS,
+         'pretzel',
+@@ -402,8 +425,12 @@ export const NIGHT_VENUES: readonly NightVenue[] = [
+         'drink',
+         8,
+         'For a quick one that never is.',
++        { restores: { sanity: 2, energy: -2 }, felt: 'Quick, for once. He looks at his watch.' },
+       ),
+-      line(HALF_MEASURES, 'full', 'Full house pour', 'drink', 14, 'The decision, made properly.'),
++      line(HALF_MEASURES, 'full', 'Full house pour', 'drink', 14, 'The decision, made properly.', {
++        restores: { sanity: 2, energy: -5 },
++        felt: 'No happier than the half. Much slower.',
++      }),
+       line(
+         HALF_MEASURES,
+         'cordial',
+@@ -411,6 +438,7 @@ export const NIGHT_VENUES: readonly NightVenue[] = [
+         'soft',
+         12,
+         'Fizzy, green, grown-up, alcohol-free.',
++        { restores: { sanity: 4, energy: 2 }, felt: 'Feels like somebody with a garden.' },
+       ),
+       line(HALF_MEASURES, 'nuts', 'Bowl of nuts', 'food', 6, 'Salted, shared, gone.', {
+         restores: { hunger: 4 },
+@@ -516,6 +544,7 @@ export const NIGHT_VENUES: readonly NightVenue[] = [
+       }),
+       line(SMALL_HOURS, 'tea', 'Hot tea', 'soft', 4, 'In a glass. Too hot. Worth it.', {
+         restores: { energy: 6 },
++        felt: 'Too hot. He holds it like a pet.',
+       }),
+       line(
+         SMALL_HOURS,

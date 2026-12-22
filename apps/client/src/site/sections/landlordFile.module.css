@@ -156,10 +156,11 @@
   cursor: grabbing;
 }
 
+/* His words sit at the foot of the photograph, and the stamp above them, on every page. */
 .top {
   display: grid;
   grid-template-columns: auto 1fr;
-  align-items: center;
+  align-items: end;
   gap: 18px;
 }
 
@@ -221,6 +222,7 @@
   font-weight: 800;
   line-height: 1.02;
   letter-spacing: -0.03em;
+  white-space: nowrap;
 }
 
 .lines {
@@ -296,14 +298,14 @@
 
 .stamp {
   position: absolute;
-  right: 6%;
-  bottom: 24px;
+  top: 14px;
+  right: 18px;
   padding: 1px 14px 3px;
   border: 4px solid var(--red);
   border-radius: 7px;
   color: var(--red);
   font-family: var(--site-font-display);
-  font-size: 2rem;
+  font-size: 1.625rem;
   font-stretch: var(--site-wide);
   font-weight: 900;
   line-height: 1.1;
@@ -311,7 +313,7 @@
   mix-blend-mode: multiply;
   pointer-events: none;
   text-transform: uppercase;
-  transform: rotate(-11deg);
+  transform: rotate(-7deg);
 }
 
 /* ---------- Turning the pages ---------- */
@@ -388,7 +390,9 @@
   }
 
   .stamp {
-    font-size: 2.75rem;
+    top: 26px;
+    right: 28px;
+    font-size: 2.125rem;
   }
 }
 
@@ -444,11 +448,11 @@
 
   45% {
     opacity: 1;
-    transform: rotate(-11deg) scale(0.94);
+    transform: rotate(-7deg) scale(0.94);
   }
 
   70% {
-    transform: rotate(-11deg) scale(1.03);
+    transform: rotate(-7deg) scale(1.03);
   }
 }
 
@@ -474,12 +478,13 @@
     grid-row: 2;
     align-self: end;
     justify-self: end;
-    height: calc((100% - 22px) / 0.68);
+    height: calc((100% - 16px) / 0.75);
     max-height: 500px;
-    margin: 0 -10px calc((100% - 22px) * -0.27);
+    margin: 0 -10px calc((100% - 16px) * -0.215);
   }
 
-  /* He bends to stamp it: lifted, so the folder does not hide his mouth. */
+  /* He bends to read it and to stamp it: lifted, so the folder never hides his mouth. */
+  .landlord picture:nth-child(1) img,
   .landlord picture:nth-child(3) img {
     top: -6%;
   }
@@ -500,6 +505,10 @@
     padding: 16px 18px 12px;
   }
 
+  .name {
+    font-size: 1.3125rem;
+  }
+
   .photo {
     width: 88px;
     height: 100px;
@@ -511,10 +520,9 @@
   }
 
   .stamp {
-    top: 10px;
-    right: 12px;
-    bottom: auto;
-    font-size: 1.375rem;
+    top: 6px;
+    right: 10px;
+    font-size: 1.25rem;
     border-width: 3px;
   }
 
@@ -621,7 +629,9 @@
   }
 
   .stamp {
-    font-size: 1.5rem;
+    top: 8px;
+    right: 12px;
+    font-size: 1.1875rem;
     border-width: 3px;
   }
 }

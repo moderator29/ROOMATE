@@ -10,14 +10,18 @@
  * them — the phone key, an app, a screen's own Back. Nothing is reached by
  * typing a route into the address bar, because a player cannot do that.
  *
- * What it cannot yet walk, named rather than skipped quietly:
+ * Three legs, one test each, so a break says which errand it is in. The way
+ * into them is the phone, and the phone is changing: today it is a page of
+ * apps, and when its new home lands it is five places with Work and the Shop
+ * inside the Flat. `errand` walks whichever is on the screen.
  *
- * - **Earning the money.** A shift happens at its own address, so working
- *   one means travelling there; the journey through the city is lane W's
- *   and the board already refuses with "Not here. It happens at the Market
- *   hall." The money here is seeded instead.
- * - **The dealer's own door.** The forecourt is reachable from the phone
- *   only until the dealership stands on the Row.
+ * What it does not walk, named rather than skipped quietly:
+ *
+ * - **Earning the money.** A shift happens at its own address, so working one
+ *   means travelling there, and the board refuses from the sofa with "Not
+ *   here. It happens at the Market hall." The money here is seeded.
+ * - **The forecourt from the five places.** They have no door to it; the
+ *   dealer is on the Row. That leg runs only while the phone has its app.
  */
 
 import { expect, test, type Page } from '@playwright/test';
@@ -41,43 +45,57 @@ async function enterTheFlat(page: Page): Promise<void> {
   await expect(page.getByTestId('hud')).toBeVisible();
 }
 
-/** Open the phone from its key, the way a thumb does. */
+/** Open the phone from its key, the way a thumb does, unless Back already did. */
 async function openPhone(page: Page): Promise<void> {
+  if (await page.getByTestId('phone').isVisible()) return;
   const key = page.getByTestId('phone-key');
   await expect(key).toBeVisible({ timeout: 30_000 });
   await key.click();
-  await expect(page.getByTestId('phone-apps')).toBeVisible();
+  await expect(page.getByTestId('phone')).toBeVisible();
 }
 
-/** Back out of a screen and prove the flat is underneath it again. */
+/** The phone's own way to an errand: an app, or the Flat place and its shortcut. */
+async function errand(page: Page, route: 'work' | 'shop'): Promise<void> {
+  await openPhone(page);
+  const app = page.getByTestId(`phone-app-${route}`);
+  const flat = page.getByTestId('phone-place-flat');
+  await expect(app.or(flat)).toBeVisible();
+  if (await app.isVisible()) {
+    await app.click();
+    return;
+  }
+  await flat.click();
+  await page.getByTestId(`quick-${route}`).click();
+}
+
+/** Back out, through the Flat place if that was the way in, to the flat itself. */
 async function backToTheFlat(page: Page): Promise<void> {
   await page.goBack();
-  await expect(page.getByTestId('play-screen')).toBeVisible({ timeout: 30_000 });
+  const play = page.getByTestId('play-screen');
+  const home = page.getByTestId('home-screen');
+  await expect(play.or(home)).toBeVisible({ timeout: 30_000 });
+  if (await home.isVisible()) await page.goBack();
+  await expect(play).toBeVisible({ timeout: 30_000 });
   await expect(page.getByTestId('hud')).toBeVisible();
 }
 
-/*
- * Landscape only. ROOMATE is played sideways, and at 390x844 the game shows
- * the rotate card instead of the flat — which is the right answer there and
- * not a journey a player ever takes.
- */
-test.skip(({ viewport }) => (viewport?.width ?? 0) < (viewport?.height ?? 0), 'landscape only');
-
-/* Three legs out of the flat and three back, and each return draws the room
-   again: on a desktop viewport that is well past the default budget. */
-test.setTimeout(240_000);
-
-test('a new player can find work, a shop and a forecourt from the flat', async ({ page }) => {
+/** The page's own errors, gathered from before it opens. */
+function listen(page: Page): string[] {
   const errors: string[] = [];
   page.on('console', (message) => {
     if (message.type() === 'error') errors.push(message.text());
   });
+  page.on('pageerror', (error) => errors.push(error.message));
+  return errors;
+}
 
+/* Each leg draws the flat twice, once on the way out and once coming home. */
+test.setTimeout(170_000);
+
+test('a new player can find work from the flat', async ({ page }) => {
+  const errors = listen(page);
   await enterTheFlat(page);
-
-  // Find a job: the phone, the Work app, a real job, and what it is.
-  await openPhone(page);
-  await page.getByTestId('phone-app-work').click();
+  await errand(page, 'work');
   await expect(page.getByTestId('work-screen')).toBeVisible();
   await expect(page.getByTestId('shift-hall-porter')).toBeVisible();
   await page.getByTestId('about-hall-porter').click();
@@ -85,29 +103,39 @@ test('a new player can find work, a shop and a forecourt from the flat', async (
   await expect(page.getByTestId('job-next')).toBeVisible();
   await page.getByTestId('job-sheet').getByRole('button').first().click();
   await backToTheFlat(page);
+  expect(errors, errors.join('\n')).toEqual([]);
+});
 
-  // Visit a shop and buy something, and watch the purse move.
-  await openPhone(page);
-  await page.getByTestId('phone-app-shop').click();
+test('a new player can find the shop, buy, and come home', async ({ page }) => {
+  const errors = listen(page);
+  await enterTheFlat(page);
+  await errand(page, 'shop');
   await expect(page.getByTestId('shop-screen')).toBeVisible();
   const before = await purse(page);
-  /* A basket: the shelf holds only things with a real picture of themselves. */
-  /* The shop opens on Food; the basket is on the whole shelf. */
-  await page.getByRole('tab', { name: 'All' }).click();
+  /* It opens on Food; the basket is on the flat's shelf. */
+  await page.getByRole('tab', { name: 'For the flat' }).click();
+  /* A tap puts it on the counter and spends nothing; Buy is the gold one. */
   await page.getByTestId('shop-buy-laundry-basket').click();
-  // The shop asks before it spends, as the forecourt does.
+  await expect(page.getByTestId('shop-confirm')).toBeEnabled();
+  expect(await purse(page)).toBe(before);
   await page.getByTestId('shop-confirm').click();
   await expect.poll(async () => purse(page)).toBeLessThan(before);
-  await page.getByTestId('shop-receipt-keep').click();
+  await expect(page.getByTestId('shop-flight')).toHaveCount(0);
   await backToTheFlat(page);
+  expect(errors, errors.join('\n')).toEqual([]);
+});
 
-  // And the forecourt, which is the newest door of the three.
+test('a new player can find the forecourt from the flat', async ({ page }) => {
+  const errors = listen(page);
+  await enterTheFlat(page);
   await openPhone(page);
-  await page.getByTestId('phone-app-yard').click();
+  const yard = page.getByTestId('phone-app-yard');
+  await expect(yard.or(page.getByTestId('phone-place-flat'))).toBeVisible();
+  test.skip(!(await yard.isVisible()), 'The five places have no door to the forecourt.');
+  await yard.click();
   await expect(page.getByTestId('forecourt-screen')).toBeVisible();
   await expect(page.getByTestId('offer-bicycle')).toBeVisible();
   await backToTheFlat(page);
-
   expect(errors, errors.join('\n')).toEqual([]);
 });
 

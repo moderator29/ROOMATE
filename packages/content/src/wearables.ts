@@ -23,7 +23,17 @@ import { SHOP_ITEMS } from './shop.js';
 import { WORN_MODELS, type WornModels } from './wornModels.js';
 
 /** Where a worn thing sits. One item per slot: putting one on takes the last one off. */
-export type WearSlot = 'head' | 'face' | 'neck' | 'body' | 'back' | 'legs' | 'hands' | 'feet';
+export type WearSlot =
+  | 'head'
+  | 'face'
+  | 'neck'
+  | 'body'
+  /** A jacket or a coat, over whatever is on the body. */
+  | 'outer'
+  | 'back'
+  | 'legs'
+  | 'hands'
+  | 'feet';
 
 /** Every slot, in the order a wardrobe screen should list them: top down. */
 export const WEAR_SLOTS: readonly WearSlot[] = [
@@ -31,6 +41,7 @@ export const WEAR_SLOTS: readonly WearSlot[] = [
   'face',
   'neck',
   'body',
+  'outer',
   'back',
   'legs',
   'hands',
@@ -43,6 +54,7 @@ export const SLOT_LABEL: Readonly<Record<WearSlot, string>> = {
   face: 'Face',
   neck: 'Neck',
   body: 'Body',
+  outer: 'Jacket',
   back: 'Back',
   legs: 'Legs',
   hands: 'Hands',
@@ -55,6 +67,7 @@ export const SLOT_EMPTY: Readonly<Record<WearSlot, string>> = {
   face: 'Nothing on your face',
   neck: 'Nothing round your neck',
   body: 'Nothing over your fur',
+  outer: 'No jacket on',
   back: 'Nothing on your back',
   legs: 'Nothing on your legs',
   hands: 'Bare paws',
@@ -72,6 +85,8 @@ export const SLOT_SOCKET: Readonly<Record<WearSlot, string>> = {
   face: 'eyes',
   neck: 'neck',
   body: 'chest',
+  /* Over the top, on the same part of the animal. */
+  outer: 'chest',
   /*
    * A bag rides the spine rather than the shoulders: the rigs carry no
    * shoulder joint a strap could hang from, and the spine is what leans when
@@ -163,6 +178,23 @@ export function takenOffBy(
     .filter(
       (wornId) => wornId !== itemId && slotsOf(wornId, models).some((slot) => taking.has(slot)),
     );
+}
+
+/**
+ * An outfit from a save, with everything in the slot it is kept in today.
+ *
+ * A thing can move: a rain coat was filed under `body` until jackets had a
+ * slot of their own. Read as it was written, that save says the coat is
+ * missing while it hangs in the wardrobe. An id nothing knows stays where it
+ * was, so a caller can still say what is gone.
+ */
+export function refiled(outfit: Outfit): Outfit {
+  const next: Partial<Record<WearSlot, string>> = {};
+  for (const entry of worn(outfit)) {
+    const slot = slotOf(entry.itemId) ?? entry.slot;
+    if (next[slot] === undefined) next[slot] = entry.itemId;
+  }
+  return next;
 }
 
 /** `equip` against a given registry of fitted models, for the rules' own tests. */

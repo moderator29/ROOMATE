@@ -44,6 +44,8 @@ export function speedOf(samples: readonly Sample[], now: number): { vx: number; 
 export function useMapGestures(
   target: React.RefObject<HTMLElement | null>,
   engineOf: React.RefObject<MapEngine | null>,
+  /** One quick tap on the city itself, not on a pin or a name. */
+  onTap: React.RefObject<(at: ScreenPoint) => void>,
 ): void {
   useEffect(() => {
     const element = target.current;
@@ -141,6 +143,8 @@ export function useMapGestures(
         Math.hypot(at.x - lastTap.x, at.y - lastTap.y) < DOUBLE_TAP_PX;
       lastTap = again ? null : at;
       if (again) engine.step(2.2, at);
+      else if (event.target instanceof Element && event.target.closest('button') === null)
+        onTap.current(at);
     };
 
     const click = (event: MouseEvent): void => {
@@ -213,5 +217,5 @@ export function useMapGestures(
       element.removeEventListener('wheel', wheel);
       element.removeEventListener('keydown', key);
     };
-  }, [target, engineOf]);
+  }, [target, engineOf, onTap]);
 }

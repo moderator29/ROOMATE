@@ -15,7 +15,7 @@ import shared from './sections.module.css';
 import styles from './race.module.css';
 
 export function Race(): React.JSX.Element {
-  const { canvas, his, hers, drawn, now, hurry, again } = useRace();
+  const { canvas, his, hers, near, drawn, now, hurry, again } = useRace();
   const home = now.phase === 'home';
   const time = clock(now.time);
   const ended =
@@ -68,7 +68,7 @@ export function Race(): React.JSX.Element {
             </div>
           </dl>
         </div>
-        <div className={styles.street}>
+        <div className={cx(styles.street, near && styles.near)}>
           <canvas
             ref={canvas}
             className={cx(styles.canvas, drawn && styles.drawn)}

@@ -35,6 +35,8 @@ export interface Racing {
   /** Two clocks, written straight to the page: his and hers. */
   readonly his: RefObject<HTMLSpanElement | null>;
   readonly hers: RefObject<HTMLSpanElement | null>;
+  /** One screen away: the still under it may be asked for. */
+  readonly near: boolean;
   /** The street is drawn: the still underneath can go. */
   readonly drawn: boolean;
   readonly now: RaceNow;
@@ -57,6 +59,7 @@ export function useRace(): Racing {
   const thumb = useRef(false);
   const [now, setNow] = useState<RaceNow>(() => said(READY));
   const [drawn, setDrawn] = useState(false);
+  const [close, setClose] = useState(false);
 
   useEffect(() => {
     const node = canvas.current;
@@ -158,6 +161,7 @@ export function useRace(): Racing {
       ([entry]) => {
         if (entry?.isIntersecting !== true || asked) return;
         asked = true;
+        setClose(true);
         void loadArt(node.clientHeight > node.clientWidth && window.devicePixelRatio < DENSE).then(
           (made) => {
             if (gone) return;
@@ -204,5 +208,5 @@ export function useRace(): Racing {
     race.current = start(READY);
     setNow(said(race.current));
   }, []);
-  return { canvas, his, hers, drawn, now, hurry, again };
+  return { canvas, his, hers, near: close, drawn, now, hurry, again };
 }

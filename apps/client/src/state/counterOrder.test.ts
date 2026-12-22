@@ -13,7 +13,13 @@ const NOON = { day: 2, minuteOfDay: 12 * 60 };
 const line = brandById('long-pull')?.menu?.[0];
 
 function reset(coinsMinor: number): void {
-  useCounterOrder.setState({ waiting: null, answer: null, receipts: [], sender: null });
+  useCounterOrder.setState({
+    waiting: null,
+    answer: null,
+    receipts: [],
+    unanswered: null,
+    sender: null,
+  });
   useProfile.setState({ coinsMinor, name: 'Scrapper' });
 }
 
